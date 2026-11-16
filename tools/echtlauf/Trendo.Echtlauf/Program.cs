@@ -35,7 +35,7 @@ try
     return args[1] switch
     {
         "godot" => await Godot(), "7zip" => SevenZip(), "ollama" => await Ollama(), "claude" => await Claude(), "sdcli" => SdCli(),
-        "acestep" => await AceStep(), "python" => PythonEnvs(), "unity" => Unity(),
+        "acestep" => await AceStep(), "python" => PythonEnvs(), "unity" => Unity(), "unreal" => Unreal(),
         _ => Blocked("Für dieses Werkzeug gibt es im Helfer keinen eigenen Fachlauf."),
     };
 }
@@ -315,6 +315,42 @@ int Unity()
     var res = EngineTargets.ParseUnityResults(File.ReadAllText(results));
     Say($"EditMode: {res}");
     return res is { Total: > 0, Failed: 0 } && res.Value.Passed == res.Value.Total ? 0 : 1;
+}
+
+// Unreal (T-0724): nur mit --langsam aus echtlauf.py. Trendo legt wie „Bauen“ im Programm „Spiele bauen“ ein C++-Spiel (3D-Level) in einem eigenen
+// Temp-Ordner an (GameDesign.BuildUnreal) und fährt genau die Schritte von „Kompilieren und prüfen“ (MainWindow.GameUnrealCheck): Build.bat,
+// Unreal-Tests (UnrealEditor-Cmd, Automation RunTests Trendo), Startlauf (-game -trendocheck ohne Grafik). Zeitgrenzen wie in der App
+// (30 / 15 / 15 min); bei Zeitüberschreitung beendet Cli.Run nur den eigenen Prozessbaum. Unreal selbst und fremde Projekte bleiben unberührt.
+int Unreal()
+{
+    var engine = GameStudio.FindEngines().FirstOrDefault(e => File.Exists(GameStudio.EditorExe(e)));
+    if (engine is null) return Blocked("Unreal Engine 5 fehlt (Epic Games Launcher, LauncherInstalled.dat).");
+    var d = new JsonObject { ["title"] = "Echtlauf Spiel", ["world3d"] = "level", ["genre"] = "Jump 'n' Run",
+        ["level"] = new JsonArray("..........", "S..o...E.Z", "##########"), ["lives"] = 3 };
+    var dir = GameDesign.BuildUnreal(d, outDir, engine.Version);
+    var uproject = Directory.GetFiles(dir, "*.uproject").Single();
+    Say($"Projekt angelegt: {Path.GetFileName(uproject)} (Unreal {engine.Version}, eigener Temp-Ordner)");
+    var logs = Path.Combine(dir, "Trendo-Pruefung"); Directory.CreateDirectory(logs);
+    string Log(string f, Cli.Result r) { var p = Path.Combine(logs, f); var t = File.Exists(p) ? File.ReadAllText(p) : r.Out + "\n" + r.Err; if (!File.Exists(p)) File.WriteAllText(p, t); return t; }
+    var sw = Stopwatch.StartNew();
+    var c = Run(UnrealGame.BuildBat(engine.Path), UnrealGame.CompileArgs(uproject), logs, 1_800_000);
+    var clog = Log("kompilieren.txt", c);
+    if (c.Exit == -2) { Say("Kompilieren: Zeitgrenze 30 min erreicht – eigener Prozessbaum beendet."); return 1; }
+    var cok = UnrealGame.CompileOk(clog); Say($"Kompilieren: {(cok ? "OK" : "FEHLER")} (Exit {c.Exit}, {sw.Elapsed.TotalMinutes:0.0} min)");
+    if (!cok) { foreach (var l in clog.Split('\n').Where(l => l.Contains("error", StringComparison.OrdinalIgnoreCase)).Take(20)) Console.WriteLine("  log| " + l.TrimEnd()); return 1; }
+    sw.Restart();
+    var tl = Path.Combine(logs, "tests.txt");
+    var t = Run(UnrealGame.EditorCmd(engine.Path), UnrealGame.TestArgs(uproject, tl), logs, 900_000);
+    var tests = UnrealGame.ParseTests(Log("tests.txt", t));
+    Say($"Unreal-Tests: {tests.Count(x => x.Ok)} von {tests.Count} bestanden ({string.Join(", ", tests.Select(x => x.Test + (x.Ok ? "" : " FEHLER")))}) – Exit {t.Exit}, {sw.Elapsed.TotalMinutes:0.0} min{(t.Exit == -2 ? ", Zeitgrenze 15 min erreicht" : "")}");
+    sw.Restart();
+    var sl = Path.Combine(logs, "start.txt");
+    var g = Run(UnrealGame.Editor(engine.Path), UnrealGame.CheckArgs(uproject, sl, screenshot: false), logs, 900_000);
+    var (gok, gtext) = UnrealGame.ParseCheck(Log("start.txt", g));
+    Say($"Startlauf: {(gok ? "OK" : "FEHLER")} – {gtext} (Exit {g.Exit}, {sw.Elapsed.TotalMinutes:0.0} min{(g.Exit == -2 ? ", Zeitgrenze 15 min erreicht" : "")})");
+    foreach (var f in Directory.GetFiles(logs)) Say($"  Protokoll {Path.GetFileName(f)}: {new FileInfo(f).Length / 1024} KB, SHA256 {Sha(f)}");
+    Say("Nicht geprüft: Open World (lädt 275 MB Fotomaterial), MetaHuman-Figur, Startlauf mit Grafik/Bildschirmfoto, gepacktes Spiel (BuildCookRun).");
+    return tests.Count > 0 && tests.All(x => x.Ok) && gok ? 0 : 1;
 }
 
 sealed record Found(string Id, string Name, string? Path, string How);
