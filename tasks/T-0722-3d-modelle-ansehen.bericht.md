@@ -58,7 +58,13 @@ Ursache: Seit T-0700 (V-07, `PathFieldLook`) sind Pfadfeld `xr-file-path` und Fo
 
 ## Tests
 
-ERGEBNISSE_HIER
+- `dotnet build Trendo.sln -c Release`: 0 Fehler (vor und nach dem Hereinholen des Integrationszweigs, Stand `1416ce7ea`).
+- Core gezielt (SPEC04, W6*, ScanXrPro, PromptAction inkl. Matrix, GltfTools, PlanPhoto, T0282, Evidence, QA015, QA019, VorbildAnalysen, NoFixedUser, StudioTeams/Ideas, HardwareCompat, WebsiteStudio, LetterF3, Connected): vor dem Merge 180 gesamt, 179 bestanden, 1 übersprungen, 0 Fehler (nach Matrix-Neuschrieb). Nach dem Merge: 178 bestanden, 1 übersprungen, **1 Fehler `EvidenceTests.Register_evidence_unchanged`** – „Beleg verändert: reports/echtlauf/2026-11-16/acestep.log, sdcli.log“. Kommt aus dem Integrationszweig (T-0724, Commit `bca6c8ed2` änderte die Logs, Prüfsummen in requirements.yaml nicht nachgezogen; Datei byte-gleich mit `origin/claude/T-0685-b1-integration`). Nicht von T-0722, Belege bewusst nicht angefasst.
+- App Lauf vor dem Merge: SPEC04_Ui, ScanXrPro_Ui, GltfUi, Library3D_Ui, Library3DPro_Ui, UebersichtEinfach_Ui, ProgramHeadDesign_Ui, T0710_MenuBar_Ui, StudioIconTests, FreigabenKernUi, PlanPhoto_Ui: 38, 0 Fehler (nach Testkorrektur Dreieckszahl); ClaudeEverywhere_Ui, DesignHonesty, EinfachBedienen_Ui, EveryButton_AllPages, EveryButton_Alltag, KiPy_Ui, ProgramCatalog_Ui, PromptBarTests, StudioBilder, StudioMcp_Ui, StudioTeams_Ui, StudiosAlle_Ui, StudiosTechnikWissen_Ui, W1_Search_Access: 178, 0 Fehler, 1 übersprungen.
+- App Lauf nach dem Merge (SPEC04_Ui, ScanXrPro_Ui, GltfUi, Library3D_Ui, Library3DPro_Ui, UebersichtEinfach_Ui, ProgramHeadDesign_Ui, T0710_MenuBar_Ui, StudioIconTests, FreigabenKernUi, PlanPhoto_Ui, EveryButton_AllPages, EveryButton_Alltag, PromptBarTests, ClaudeEverywhere_Ui, StudioTeams_Ui, W1_Search_Access, ProgramCatalog_Ui, StudiosTechnikWissen_Ui): 92, 0 Fehler, 1 übersprungen.
+- Paket-Tests `python -m unittest discover -s tests/claude_handoff`: 11 OK (Funktions-Baseline unverändert grün).
+- Echt statt ersetzt: Modell-Prüfer und KI-Auftrag lesen echte GLB-Dateien (Leseecke aus eingebauten Blender-Möbeln, Kugel mit ~360 000 Dreiecken). Ersetzt bleibt nur der Windows-Dateidialog (`PickOverride`) – der Klick auf „Datei wählen …“ und das Einlesen laufen echt.
+- Nachträglich angepasst: `VorbildAnalysenTests` Programmliste „VR & AR gestalten“ → „3D-Modelle ansehen“ (Umbenennung, nicht abgeschwächt), Vorbild-Analyse `modell-pruefer-gltf.md` mit Nachtrag T-0722.
 
 ## Bild geprüft
 
