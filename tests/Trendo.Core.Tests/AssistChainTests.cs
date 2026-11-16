@@ -49,6 +49,28 @@ public class AssistChainTests
         Assert.False(AssistPlanner.FromKi("Schreib weiter", answer, []).Understood);
     }
 
+    [Fact(DisplayName = "T-0707: echte Antwort von qwen3:14b (Tagesplaner) – fehlende Klammer wird ergänzt, überzählige nicht erraten, die ganze Liste wird verstanden")]
+    public void Real_answer_day_planner()
+    {
+        const string broken = """{"steps":[{"action":"dokument.setzen","args":{"pfad":"tasks","wert":[{"id":1,"title":"Wocheneinkauf","min":60,"imp":2,"due":"2026-11-16","done":false}]}],"frage":""}""";
+        var fixedPlan = AssistChain.FromKi("Trag den Wocheneinkauf ein", broken, []); // fehlende Klammer wird ergänzt
+        Assert.True(fixedPlan.Ready, fixedPlan.Summary);
+        Assert.StartsWith("[{", fixedPlan.Steps[0].Args["wert"]);
+        // zweiter echter Fall: vollständiger Plan, danach ein zweites Objekt – das erste vollständige Objekt gilt
+        const string trailing = """{"steps":[{"action":"dokument.setzen","args":{"pfad":"tasks/0","wert":{"id":"a1","title":"Wocheneinkauf","min":60}}}]},{"frage":""}""";
+        Assert.Equal("tasks/0", AssistChain.FromKi("x", trailing, []).Steps.Single().Args["pfad"]);
+        Assert.False(AssistChain.FromKi("x", """{"steps":[{"action":"dokument.setzen","args":{"pfad":"text","wert":"a"}]]""", []).Understood); // falsche Klammerart: nichts erraten
+        Assert.Equal("{\"a\":[{\"b\":\"}]\"}]}", AssistChain.CloseBrackets("{\"a\":[{\"b\":\"}]\"]}")); // Klammern in Texten zählen nicht
+        Assert.True(AssistChain.LooksLikePlan(broken));
+        Assert.False(AssistChain.LooksLikePlan("Gern, hier ist mein Vorschlag."));
+        const string answer = """{"steps":[{"action":"dokument.setzen","args":{"pfad":"tasks","wert":[{"id":1,"title":"Wocheneinkauf","min":60,"imp":2,"due":"2026-11-16","done":false}]}}],"frage":""}""";
+        var plan = AssistChain.FromKi("Trag den Wocheneinkauf ein", answer, []);
+        Assert.True(plan.Ready, plan.Summary);
+        var d = new JsonObject { ["tasks"] = new JsonArray() };
+        AssistChain.ApplyEdit(d, plan.Steps[0].Args["pfad"], plan.Steps[0].Args["wert"]);
+        Assert.Equal("Wocheneinkauf", d["tasks"]![0]!["title"]!.GetValue<string>());
+    }
+
     [Fact(DisplayName = "T-0707: Jede KI-Änderung wird geprüft – Freigabefelder gesperrt, Stelle muss es geben, Text bleibt Text, Liste bleibt Liste")]
     public void Check_edit()
     {
@@ -60,6 +82,10 @@ public class AssistChainTests
         AssistChain.ApplyEdit(d, "aufgaben/1", "{\"title\":\"B\",\"min\":\"60\"}"); // hinten anhängen
         Assert.Equal(2, ((JsonArray)d["aufgaben"]!).Count);
         AssistChain.ApplyEdit(d, "neu", "Feld"); // neues Feld in vorhandener Gruppe
+        AssistChain.ApplyEdit(d, "aufgaben[0]/title", "A2"); // echter Fall qwen3:14b: „tasks[0]“ statt „tasks/0“
+        Assert.Equal("A2", d["aufgaben"]![0]!["title"]!.GetValue<string>());
+        Assert.Null(d["aufgaben[0]"]);
+        Assert.Throws<ArgumentException>(() => AssistChain.CheckEdit(d, "aufgaben[9]", JsonValue.Create("x"))); // ohne Vereinheitlichung kein seltsamer Feldname
         Assert.Throws<ArgumentException>(() => AssistChain.ApplyEdit(d, "zustimmung/consent", "true"));
         AssistChain.ApplyEdit(d, "gruppe/neu/x", "1"); // fehlende Gruppen entstehen unterwegs (wie bei DocPath.Set)
         Assert.Equal(1, d["gruppe"]!["neu"]!["x"]!.GetValue<int>());

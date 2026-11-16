@@ -99,11 +99,70 @@ public static partial class AssistChain
     /// <summary>KI-Antwort für den Planer aufbereiten: Denkteil entfernen.</summary>
     public static string CleanAnswer(string answer) => Thinking().Replace(answer ?? "", "").Trim();
 
+    /// <summary>Sieht die Antwort nach einem Plan aus, der sich nicht lesen ließ (kaputtes JSON)? Dann fragt die Kette die KI genau einmal nach.</summary>
+    public static bool LooksLikePlan(string answer) => CleanAnswer(answer).Contains("\"steps\"", StringComparison.Ordinal);
+
+    /// <summary>Nachfrage an die KI, wenn ihr Plan kein gültiges JSON war.</summary>
+    public const string RepairPrompt = "Deine Antwort war kein gültiges JSON (eine Klammer fehlt oder ist zu viel). Antworte noch einmal mit genau demselben Plan als gültigem JSON, ohne Erklärung.";
+
     /// <summary>Plan aus der KI-Antwort: dieselbe strenge Prüfung wie <see cref="AssistPlanner.FromKi"/>, dazu <see cref="EditAction"/> mit beliebigem JSON-Wert.</summary>
     public static AssistPlan FromKi(string prompt, string answer, IReadOnlyList<AssistAction> actions)
     {
         var all = actions.Any(a => a.Id == EditAction) ? actions : [.. actions, EditActionDef];
-        return AssistPlanner.FromKi(prompt, CleanAnswer(answer), all);
+        var clean = CleanAnswer(answer);
+        var plan = AssistPlanner.FromKi(prompt, clean, all);
+        // Echter Fall (qwen3:14b, Tagesplaner): eine schließende Klammer fehlt vor „]“. Fehlende Klammern ergänzen – nur wenn danach gültiges JSON entsteht;
+        // der Plan läuft trotzdem durch dieselbe strenge Prüfung, Vorschau und Ja/Nein.
+        // Zweiter echter Fall: der Plan ist vollständig, danach folgt noch ein zweites Objekt („…]},{"frage":""}“) – dann gilt das erste vollständige Objekt.
+        if (!plan.Understood && LooksLikePlan(clean))
+            foreach (var candidate in new[] { FirstObject(clean), CloseBrackets(clean) })
+                if (candidate is { } c && c != clean && AssistPlanner.FromKi(prompt, c, all) is { Understood: true } repaired) return repaired;
+        return plan;
+    }
+
+    /// <summary>Das erste vollständige JSON-Objekt im Text (Klammern in Texten zählen nicht); null, wenn keins vollständig ist.</summary>
+    public static string? FirstObject(string text)
+    {
+        var start = text.IndexOf('{'); if (start < 0) return null;
+        int depth = 0; bool inText = false, escaped = false;
+        for (var i = start; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (inText) { if (escaped) escaped = false; else if (c == '\\') escaped = true; else if (c == '"') inText = false; continue; }
+            if (c == '"') inText = true;
+            else if (c is '{' or '[') depth++;
+            else if (c is '}' or ']' && --depth == 0) return c == '}' ? text[start..(i + 1)] : null;
+        }
+        return null;
+    }
+
+    /// <summary>Fehlende schließende Klammern ergänzen (auch mitten im Text, wenn eine andere Klammer zu früh schließt). Zeichen in Texten bleiben unberührt.
+    /// null, wenn der Text überzählige Klammern hat – dann wird nichts erraten.</summary>
+    public static string? CloseBrackets(string json)
+    {
+        var sb = new StringBuilder(json.Length + 8); var open = new Stack<char>(); bool inText = false, escaped = false;
+        foreach (var c in json)
+        {
+            if (inText)
+            {
+                sb.Append(c);
+                if (escaped) escaped = false; else if (c == '\\') escaped = true; else if (c == '"') inText = false;
+                continue;
+            }
+            switch (c)
+            {
+                case '"': inText = true; break;
+                case '{': open.Push('}'); break;
+                case '[': open.Push(']'); break;
+                case '}' or ']':
+                    while (open.Count > 0 && open.Peek() != c) sb.Append(open.Pop());
+                    if (open.Count == 0) return null;
+                    open.Pop(); break;
+            }
+            sb.Append(c);
+        }
+        while (open.Count > 0) sb.Append(open.Pop());
+        return sb.ToString();
     }
 
     /// <summary>Wert aus dem Plan in einen JSON-Wert für die Stelle verwandeln: steht dort Text, bleibt es Text; sonst gilt gültiges JSON.</summary>
@@ -125,6 +184,8 @@ public static partial class AssistChain
         if (ConsentPath().IsMatch(path!)) throw new ArgumentException("Einwilligungen und Freigaben trägt nur der Nutzer selbst ein.");
         if (value is not null && value.ToJsonString().Length > MaxValue) throw new ArgumentException("Der neue Inhalt ist zu groß für eine Stelle im Dokument.");
         var parent = DocPath.Get(document, string.Join('/', parts[..^1]));
+        // neue Felder nur mit einfachen Namen (kein „tasks[0]“ als Feldname)
+        if (DocPath.Get(document, path!) is null && parts.Any(p => !FieldName().IsMatch(p))) throw new ArgumentException($"„{path}“ ist keine gültige Stelle im Dokument.");
         if (parent is null) // wie DocPath.Set: fehlende Gruppen entstehen unterwegs – aber nur unter einer vorhandenen Gruppe und nie als Liste
         {
             var depth = parts.Length - 1;
@@ -147,9 +208,16 @@ public static partial class AssistChain
     };
     static string KindWord(JsonNode n) => Kind(n) switch { "objekt" => "eine Gruppe", "liste" => "eine Liste", "text" => "Text", "zahl" => "eine Zahl", "jn" => "Ja/Nein", _ => "nichts" };
 
+    [GeneratedRegex(@"\[(\d+)\]")] private static partial Regex IndexBrackets();
+    [GeneratedRegex(@"^[\p{L}\p{N}_-]+$")] private static partial Regex FieldName();
+
+    /// <summary>Pfad vereinheitlichen: „tasks[0]/title“ und „/tasks/0“ werden zu „tasks/0/title“ (so schreiben KIs Pfade oft).</summary>
+    public static string NormalizePath(string path) => IndexBrackets().Replace(path ?? "", "/$1").Replace('.', '/').Trim('/');
+
     /// <summary>Eine geprüfte Änderung an den Daten ausführen (ohne Rückgängig – das übernimmt der Aufrufer mit <see cref="ProgramDocument.Edit"/>).</summary>
     public static void ApplyEdit(JsonObject document, string path, string raw)
     {
+        path = NormalizePath(path);
         var value = ValueFor(document, path, raw);
         CheckEdit(document, path, value);
         DocPath.Set(document, path, value);

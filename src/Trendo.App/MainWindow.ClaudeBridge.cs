@@ -397,11 +397,13 @@ public partial class MainWindow
     /// <summary>Über die Freigabe-Prüfung des Systems: gilt einmal, läuft ab, steht im Protokoll und endet beim Not-Stopp.</summary>
     async Task<bool> BridgeConsent(BridgeRun run, string what)
     {
-        var request = _core.Approvals.Request(Principal.LocalOwner, "claude.programm", what, CurrentView, TimeSpan.FromMinutes(20));
-        var yes = await BridgeAsk(run, what);
-        if (!yes) { _core.Approvals.Deny(request.Id, Principal.LocalOwner); return false; }
-        _core.Approvals.Approve(request.Id, Principal.LocalOwner);
-        return _core.Approvals.Execute(request.Id, "claude.programm", CurrentView, () => true);
+        // B4/T-0707: freigeben darf nur die angemeldete Person mit Freigaberecht – Kinderprofil: sofort Nein, keine Rückfrage
+        if (!CanApprove) { _core.Audit.Append(CurrentPrincipal.Name, "freigabe.nicht.erlaubt", "claude.programm " + CurrentView); return false; }
+        var target = CurrentView;
+        if (!await BridgeAsk(run, what)) { _core.Audit.Append(CurrentPrincipal.Name, "freigabe.nein", "claude.programm " + target); return false; }
+        // „Ja“ auf der sichtbaren Zustimmungskarte im Claude-Bereich = Rückfrage-Karte: Anfrage im Kern und Freigabe durch die Person (CurrentPrincipal)
+        if (FreigabeAusRueckfrage(new Wirkung("claude.programm", target, what, "Claude möchte: " + what, "Ja")) is not { } id) return false;
+        return _core.Approvals.Execute(id, "claude.programm", target, () => true);
     }
 
     async Task<bool> BridgeAsk(BridgeRun run, string what)

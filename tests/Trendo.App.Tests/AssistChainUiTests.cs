@@ -126,6 +126,26 @@ public class AssistChain_Ui
         finally { MainWindow.AssistStepDelayMs = 140; w.KiBackendsOverride = null; w.Close(); try { Directory.Delete(dir, true); } catch (IOException) { } }
     }
 
+    [AvaloniaFact(DisplayName = "T-0707: KI liefert nicht reparierbares JSON – die Kette fragt einmal nach und arbeitet mit der Korrektur weiter")]
+    public async Task Broken_json_is_asked_again()
+    {
+        var (w, _, _) = Ui.Open(); var dir = TempDir();
+        MainWindow.AssistStepDelayMs = 0;
+        var n = 0;
+        var good = Edit("tasks/0", new JsonObject { ["id"] = "k1", ["title"] = "Wocheneinkauf", ["min"] = "60", ["imp"] = "2", ["due"] = "", ["done"] = "" });
+        var ki = new FixedKi(_ => n++ == 0 ? good[..(good.IndexOf("\"wert\"", StringComparison.Ordinal) + 7)] : good); // erste Antwort bricht mitten im Plan ab – nicht zu reparieren, also nachfragen
+        try
+        {
+            w.KiBackendsOverride = () => [ki];
+            var (_, file) = OpenSaved(w, Day, "leer", dir);
+            var (_, saved, _, _) = await Order(w, Day, "Nimm den Wocheneinkauf mit einer Stunde in meine Aufgaben auf", file);
+            Assert.Equal(2, n);
+            Assert.Equal("Wocheneinkauf", saved["tasks"]![0]!["title"]!.GetValue<string>());
+            Assert.Contains(w.Core.Audit.ReadAll(), a => a.Action == "assist.ki.nachfrage");
+        }
+        finally { MainWindow.AssistStepDelayMs = 140; w.KiBackendsOverride = null; w.Close(); try { Directory.Delete(dir, true); } catch (IOException) { } }
+    }
+
     [AvaloniaFact(DisplayName = "T-0707: Programme außerhalb der Hülle (Text, Tabelle, Geld …) – einheitlich „Noch nicht im Dokument möglich“, Liste aus dem Katalog")]
     public async Task Outside_shell_says_so()
     {

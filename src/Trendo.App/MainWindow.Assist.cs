@@ -152,7 +152,7 @@ public partial class MainWindow
         AssistOrder order;
         try { order = AssistChain.Validate(t.Key, prompt, entry); }
         catch (ArgumentException e) { AssistNote(host, e.Message); return true; }
-        if (AssistChain.RightsBlock(Principal.LocalOwner, _core.Approvals) is { } denied) { AssistNote(host, denied); _core.Audit.Append(Principal.LocalOwner.Name, "assist.rechte", $"{t.Key} {denied}"); return true; }
+        if (AssistChain.RightsBlock(CurrentPrincipal, _core.Approvals) is { } denied) { AssistNote(host, denied); _core.Audit.Append(Principal.LocalOwner.Name, "assist.rechte", $"{t.Key} {denied}"); return true; }
         prompt = order.Prompt;
         var prefs = new AssistPrefs(_core.DataRoot, t.Key);
         var rules = AssistPlanner.Plan(prompt, t.Actions, prefs.Values);
@@ -170,6 +170,13 @@ public partial class MainWindow
             AssistBusy(host, t.Title);
             var ki = await Intel.AskAsync(new KiRequest(prompt, system, PreferredModel: KiModelName, UseKnowledge: false));
             kiAnswered = ki.Ok; AssistLastKiAnswer = ki.Text;
+            // T-0707: kaputtes JSON (echter Fall mit qwen3:14b: eine schließende Klammer fehlte) – genau einmal nachfragen statt raten
+            if (ki.Ok && t is ProgramAssistTarget && !AssistChain.FromKi(prompt, ki.Text, t.Actions).Understood && AssistChain.LooksLikePlan(ki.Text))
+            {
+                _core.Audit.Append(Principal.LocalOwner.Name, "assist.ki.nachfrage", t.Key);
+                var again = await Intel.AskAsync(new KiRequest(AssistChain.RepairPrompt, system, PreferredModel: KiModelName, History: [new KiMessage("user", prompt), new KiMessage("assistant", AssistChain.CleanAnswer(ki.Text))], UseKnowledge: false));
+                if (again.Ok) { ki = again; AssistLastKiAnswer = ki.Text; }
+            }
             if (ki.Ok) { var kp = t is ProgramAssistTarget ? AssistChain.FromKi(prompt, ki.Text, t.Actions) : AssistPlanner.FromKi(prompt, ki.Text, t.Actions); kp.Source = $"KI ({ki.Backend}{(ki.Model is { Length: > 0 } km ? ", " + km : "")})"; if (kp.Understood) plan = kp; }
             else { _assistKiError = ki.Text; _core.Audit.Append(Principal.LocalOwner.Name, "assist.ki.fehler", $"{t.Key} {ki.Text}"); }
             if (!plan.Understood && ki.Ok) _core.Audit.Append(Principal.LocalOwner.Name, "assist.ki.ohneplan", $"{t.Key} antwort={ki.Text.Length} Zeichen");
