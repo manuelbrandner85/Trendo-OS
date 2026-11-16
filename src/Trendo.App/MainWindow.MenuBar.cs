@@ -344,7 +344,9 @@ public partial class MainWindow
 
     /// <summary>Programme außerhalb der Hülle mit Menüleiste: Seite → Menüs aus ihren vorhandenen Knöpfen. Kürzel stehen nur dort, wo das Programm sie selbst auslöst
     /// (geprüft im Code: Text <c>TextShortcut</c>, Tabelle/Präsentation <c>Command</c>, Geld <c>KeyDown</c>, CAD <c>CadWireInput</c>, 3D <c>Studio3DViewport</c>, Code-Editor).</summary>
-    public static readonly IReadOnlyList<string> ExternalMenuPages = ["text", "tabelle", "praesentation", "finanzen", "brief", "posteingang", "cad", "3d", "code"];
+    public static readonly IReadOnlyList<string> ExternalMenuPages = ["text", "tabelle", "praesentation", "finanzen", "brief", "posteingang", "cad", "3d", "code",
+        // T-0711: über ProgramLink angeschlossen (Rückgängig/Wiederholen der Hülle) – „Bearbeiten“ entsteht aus ihren Knöpfen, sobald der Editor offen ist
+        "editor", "post", "pdf", "musik-studio", "spiele", "roboter", "recherche", "ki-wissen", "ki-vorlagen", "ki-skills", "nachbau"];
 
     /// <summary>Menüleiste der Seite, die gerade gebaut wird – <see cref="PresentPage"/> setzt sie in die Titelleiste ihres Fensters.</summary>
     Menu? _titleMenu;
@@ -353,7 +355,7 @@ public partial class MainWindow
     /// die Arbeitsfläche von Text, 3D … wird nicht kleiner. Mac und GNOME behalten ihre eigene Art (Menüleiste oben bzw. ☰).</summary>
     Control WithExternalMenu(string key, Control view)
     {
-        if (!ExternalMenuPages.Contains(key) || Programs.ContainsKey(key) || OsStyle && _style != "windows") return view;
+        if (!(ExternalMenuPages.Contains(key) || _slots.Values.Any(x => x.Page == key)) || Programs.ContainsKey(key) || OsStyle && _style != "windows") return view;
         if (ExternalMenus(key, () => view) is { } menus) _titleMenu = MenuBarOf(menus);
         return view;
     }
@@ -428,7 +430,22 @@ public partial class MainWindow
             ],
             _ => [],
         };
-        if (m.Count == 0) return null;
+        // T-0711: über ProgramLink angeschlossene Programme (Editor, E-Mail, PDF ordnen, Musik, Spiele, Roboter, Recherche, Wissen, KI-Vorlagen, Skills, Nachbau) –
+        // „Bearbeiten“ ruft ihre Knöpfe Rückgängig/Wiederholen der Hülle (Namen „<Vorsilbe>-undo/-redo“ aus LinkButtons)
+        var linked = _slots.Values.Where(x => x.Page == key).ToList();
+        if (linked.Count > 0)
+        {
+            var edit = new List<MenuCmd>();
+            foreach (var x in linked)
+            {
+                if (edit.Count > 0) edit.Add(MenuCmd.Separator);
+                var what = linked.Count > 1 ? " – " + x.One.Split(' ', 2)[^1] : "";
+                edit.Add(B(x.Prefix + "-undo", "Rückgängig" + what)); edit.Add(B(x.Prefix + "-redo", "Wiederholen" + what));
+            }
+            m.Add(new(ProgramMenu.Bearbeiten, edit));
+            if (key == "editor") m.Insert(0, new(ProgramMenu.Datei, [B("ed-new", "Neu"), B("ed-open", "Öffnen …"), B("ed-save", "Speichern", S)]));
+        }
+        if (m.Count == 0 && !ExternalMenuPages.Contains(key)) return null;
         var title = TitleOfPage(key);
         m.Add(new(ProgramMenu.Ansicht, ProgramViewCmds(key)));
         m.Add(new(ProgramMenu.Ki, ProgramKiCmds(key)));

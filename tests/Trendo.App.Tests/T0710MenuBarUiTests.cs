@@ -176,7 +176,7 @@ public class T0710_MenuBar_Ui(ITestOutputHelper log)
         try
         {
             var missing = new List<string>();
-            foreach (var key in MainWindow.ExternalMenuPages)
+            foreach (var key in MainWindow.ExternalMenuPages.Take(9)) // die neun mit eigener Werkzeugleiste (V-14); die über ProgramLink angeschlossenen prüft der Test unten
             {
                 foreach (var old in w.Windows.Stack.Reverse().Skip(3).ToList()) w.CloseWindow(old.Id);
                 w.Show(key); Settle();
@@ -260,5 +260,45 @@ public class T0710_MenuBar_Ui(ITestOutputHelper log)
             Assert.Single(bandRows!.RowDefinitions);
         }
         finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0710: über ProgramLink angeschlossene Programme (T-0711) haben die Leiste – im Editor macht „Bearbeiten › Rückgängig“ (Alt+B, Enter) das Getippte rückgängig")]
+    public void Linked_programs_have_the_bar()
+    {
+        MainWindow.LinkTypingDelay = TimeSpan.FromMilliseconds(300);
+        var (w, _, _) = Ui.Open(); w.Width = Wide; w.Height = 1000;
+        try
+        {
+            var pages = new[] { "editor", "post", "pdf", "musik-studio", "spiele", "roboter", "recherche", "ki-wissen", "ki-vorlagen", "ki-skills", "nachbau" };
+            var missing = new List<string>();
+            foreach (var key in pages)
+            {
+                foreach (var old in w.Windows.Stack.Reverse().Skip(3).ToList()) w.CloseWindow(old.Id);
+                try { w.Show(key); } catch (Exception e) when (e is InvalidOperationException or KeyNotFoundException) { missing.Add(key + ": " + e.Message); continue; }
+                Settle();
+                if (w.ActiveMenuBar() is not { } bar) { missing.Add(key + ": keine Leiste"); continue; }
+                var names = bar.GetLogicalDescendants().OfType<MenuItem>().Select(m => m.Name).ToList();
+                log.WriteLine($"{key}: {string.Join(" ", names.Where(n => n?.StartsWith("menubar-") == true))}");
+                if (w.LinkSlots.Values.Where(x => x.Page == key).Any(x => !names.Contains("menu-" + x.Prefix + "-undo"))) missing.Add(key + ": Rückgängig fehlt im Menü");
+            }
+            Assert.Empty(missing);
+
+            foreach (var old in w.Windows.Stack.Reverse().Skip(3).ToList()) w.CloseWindow(old.Id);
+            w.Show("editor"); Settle();
+            var tb = w.ActivePageRoot!.GetLogicalDescendants().OfType<TextBox>().First(t => t.Name == "ed-text");
+            tb.Focus(); Settle();
+            var before = w.EdDocs[0].Text;
+            foreach (var ch in "Milch") { w.KeyTextInput(ch.ToString()); Settle(); }
+            var until = DateTime.Now + MainWindow.LinkTypingDelay + TimeSpan.FromMilliseconds(200);
+            while (DateTime.Now < until) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
+            Settle();
+            Assert.Contains("Milch", w.EdDocs[0].Text);
+            AltLetter(w, Key.B, PhysicalKey.B);
+            Assert.True(Top(w, "Bearbeiten").IsSubMenuOpen);
+            Assert.Equal("menu-ed-undo", Focused(w)?.Name);
+            Press(w, Key.Enter, p: PhysicalKey.Enter);
+            Assert.Equal(before, w.EdDocs[0].Text);
+        }
+        finally { MainWindow.LinkTypingDelay = TimeSpan.FromSeconds(1); w.Close(); }
     }
 }

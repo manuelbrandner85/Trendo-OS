@@ -30,7 +30,7 @@ public partial class MainWindow
         {
             if (FailNextPage == key) { FailNextPage = null; throw new InvalidOperationException("Testfehler"); }
             _titleMenu = null;
-            return WithPromptBar(key, InAppShell(key) ? SettingsShell(key, _showMap[key]()) : WithExternalMenu(key, _showMap[key]())); // T-0710: Menüleiste der Programme außerhalb der Hülle // E1/E2: Einstellungen wie Windows 11, KI-Zentrale wie LM Studio
+            return WithPromptBar(key, InAppShell(key) ? SettingsShell(key, WithExternalMenu(key, _showMap[key]())) : WithExternalMenu(key, _showMap[key]())); // T-0710: Menüleiste der Programme außerhalb der Hülle // E1/E2: Einstellungen wie Windows 11, KI-Zentrale wie LM Studio
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
