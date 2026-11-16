@@ -118,11 +118,14 @@ public class T0708_ProgramLinkTests(ITestOutputHelper output)
     [Fact(DisplayName = "T-0708 Absturz: angeschlossenes Programm – 16-mal hart beendet, die Notsicherung ist jedes Mal lesbar und wird beim Neustart zurückgeholt")]
     public void Kill_while_autosaving_link()
     {
-        var dir = Tmp(); var rnd = new Random(708); int during = 0, worst = 0;
+        var dir = Tmp(); var rnd = new Random(708); int during = 0, worst = 0, rounds = 0;
         try
         {
-            for (var round = 1; round <= 16; round++)
+            // mindestens 16 Abbrüche; unter Last (paralleler Testlauf) fallen weniger mitten ins Schreiben – dann weiter abbrechen,
+            // bis 8 davon mitten im Schreiben lagen (höchstens 48 Runden). Jede Runde prüft dasselbe wie vorher.
+            for (var round = 1; round <= 48 && (round <= 16 || during < 8); round++)
             {
+                rounds = round;
                 if (ProgramCrashTests.RunAndKill("link", dir, 2, rnd)) during++;
                 var (started, done, _) = ProgramCrashTests.ReadLog(dir);
                 var bak = Path.Combine(dir, "sicherung");
@@ -135,8 +138,8 @@ public class T0708_ProgramLinkTests(ITestOutputHelper output)
                 worst = Math.Max(worst, started - n);
             }
             Assert.True(worst <= 1, "Mehr als der eine laufende Schritt ging verloren: " + worst);
-            Assert.True(during >= 8, $"Nur {during} von 16 Abbrüchen fielen in einen laufenden Schreibvorgang – der Test taugt so nicht.");
-            output.WriteLine($"link: 16 harte Abbrüche, {during} mitten im Schreiben, höchstens {worst} Schritt verloren.");
+            Assert.True(during >= 8, $"Nur {during} von {rounds} Abbrüchen fielen in einen laufenden Schreibvorgang – der Test taugt so nicht.");
+            output.WriteLine($"link: {rounds} harte Abbrüche, {during} mitten im Schreiben, höchstens {worst} Schritt verloren.");
         }
         finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
     }
