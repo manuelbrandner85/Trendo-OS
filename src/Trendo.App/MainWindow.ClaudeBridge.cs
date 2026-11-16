@@ -191,9 +191,11 @@ public partial class MainWindow
                 }
                 var spec = BridgeSpec(run, a); var doc = BridgeOpenDoc(spec); var path = Need(a, "pfad");
                 if (System.Text.RegularExpressions.Regex.IsMatch(path, "consent|einwillig|freigabe|approved", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return McpResult.Fail("Einwilligungen und Freigaben trägt nur der Nutzer selbst ein.");
-                run.Page = spec.Key; ClaudeChangeBegin(spec.Key, doc);
                 var remove = a["loeschen"].AsBool();
-                doc.Edit("Claude: " + path, d => { if (remove) DocPath.Remove(d, path); else DocPath.Set(d, path, DocPath.Unwrap(a["wert"]?.DeepClone())); });
+                var value = remove ? null : DocPath.Unwrap(a["wert"]?.DeepClone());
+                if (!remove) try { AssistChain.CheckEdit(doc.Data, path, value); } catch (ArgumentException e) { return McpResult.Fail(e.Message); } // T-0707: dieselbe Prüfung wie der Assistent
+                run.Page = spec.Key; ClaudeChangeBegin(spec.Key, doc);
+                doc.Edit("Claude: " + path, d => { if (remove) DocPath.Remove(d, path); else DocPath.Set(d, path, value); });
                 ClaudeChangeAfter(spec.Key, doc);
                 if (CurrentView == spec.Key) Show(spec.Key);
                 await Pump();

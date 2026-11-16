@@ -256,6 +256,7 @@ public partial class MainWindow
         AutomationProperties.SetName(preview, "Vorschau");
         var detail = new TextBlock { Name = "auftrag-detail", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false };
         var pro = new TextBlock { Name = "auftrag-profi", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false };
+        var docNote = new TextBlock { Name = "auftrag-nicht-im-dokument", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false }; // T-0707
         var proOn = false;
         StudioExecutionResult? last = null;
         var ability = P(CapabilityCatalog.UiLine(studio, PromptFlow.Adapters) + " Cloud-KI ist aus.", null, 12);
@@ -341,8 +342,11 @@ public partial class MainWindow
 
         check.Click += async (_, _) =>
         {
+            // T-0707: eine Weiche für alle Einstiege (AssistRouteFor) – Claude-Bereich, Kette ins offene Dokument oder Studio-Ablauf ins Projekt
+            docNote.IsVisible = false;
+            var route = AssistRouteFor(key);
             // C1 (08.11.2026): ist Claude verbunden, setzt Claude den Auftrag um (rechts im Claude-Bereich, im Projekt des Studios); sonst plant Trendo selbst
-            if ((box.Text ?? "").Trim().Length > 0 && ClaudeTakesStudioPrompts)
+            if ((box.Text ?? "").Trim().Length > 0 && route == AssistRoute.ClaudeBereich)
             {
                 var asked = (box.Text ?? "").Trim();
                 check.IsEnabled = false;
@@ -355,12 +359,14 @@ public partial class MainWindow
                 }
                 finally { check.IsEnabled = true; }
             }
-            if (AssistTargetFor(key) is { } at && (box.Text ?? "").Trim().Length > 0)
+            if (route != AssistRoute.Projekt && AssistTargetFor(key) is { } at && (box.Text ?? "").Trim().Length > 0)
             {
                 check.IsEnabled = false;
-                try { liveThumb.Content = null; if (await AssistStart(at, box.Text ?? "", assistHost)) return; }
+                try { liveThumb.Content = null; if (await AssistStart(at, box.Text ?? "", assistHost, Trendo.Core.Programs.AssistEntry.Auftragszeile)) return; }
                 finally { check.IsEnabled = true; }
             }
+            // T-0707: Programm außerhalb der Programm-Hülle – sagen, dass das Ergebnis nicht ins offene Dokument kommt (statt still nur eine Projektdatei)
+            if ((box.Text ?? "").Trim().Length > 0 && AssistNotInDocument(key) is { } outside) { docNote.Text = outside; docNote.IsVisible = true; }
             status.Text = "Plan wird erstellt";
             check.IsEnabled = false;
             try
@@ -586,7 +592,7 @@ public partial class MainWindow
             {
                 Name = "auftrag-leiste", Background = Brush.Parse(_style == "mac" ? (_theme == "hell" ? "#FFECECEC" : "#FF2A2A2C") : (_theme == "hell" ? "#FFEBEBED" : "#FF2E2E32")),
                 BorderBrush = Edge, BorderThickness = new Avalonia.Thickness(0, 0, 0, 1), Padding = new Avalonia.Thickness(10, 6), Margin = new Avalonia.Thickness(0, 0, 0, 6),
-                Child = new StackPanel { Spacing = 4, Children = { row, PromptChipRow(studio, box), preview, liveThumb, AssistAttached(key, assistHost), detail, pro } }
+                Child = new StackPanel { Spacing = 4, Children = { row, PromptChipRow(studio, box), preview, liveThumb, AssistAttached(key, assistHost), docNote, detail, pro } }
             };
             ability.IsVisible = false; // wie im System: keine Zusatzzeile über der Titelleiste (steht im Tooltip)
             ToolTip.SetTip(box, ability.Text);
@@ -605,7 +611,7 @@ public partial class MainWindow
             CornerRadius = new Avalonia.CornerRadius(12),
             Padding = new Avalonia.Thickness(8, 6),
             Margin = new Avalonia.Thickness(0, 0, 0, 6),
-            Child = new StackPanel { Spacing = 4, Children = { ability, row, PromptChipRow(studio, box), preview, liveThumb, AssistAttached(key, assistHost), detail, pro } } // G3: Vorschlags-Chips
+            Child = new StackPanel { Spacing = 4, Children = { ability, row, PromptChipRow(studio, box), preview, liveThumb, AssistAttached(key, assistHost), docNote, detail, pro } } // G3: Vorschlags-Chips
         };
     }
 }
