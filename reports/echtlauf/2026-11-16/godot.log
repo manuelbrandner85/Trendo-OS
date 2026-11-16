@@ -1,13 +1,13 @@
 # Echtlauf godot – Godot-Projekt anlegen, importieren, prüfen, starten, Gegenprobe
-Datum: 2026-11-16T02:51:52
+Datum: 2026-11-16T21:41:26
 Fundort: C:\Users\<user>\Godot\Godot_v4.7.2-stable_win64_console.exe
 Suchweg: EngineTargets.FindGodot (Werkzeugordner, Benutzerordner\Godot, Programs, Program Files) – wie MainWindow.EngineDetect
 Version: 4.7.2.stable.official.ed1daf0bf
 
-## Fachlauf (Helfer: godot) – Exit 0, 16.0 s
-02:51:53 Projekt angelegt: Echtlauf-Spiel-Godot
-02:51:53 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-74128\godot\Echtlauf-Spiel-Godot --import
-02:51:56   Exit 0 nach 3,4 s
+## Fachlauf (Helfer: godot) – Exit 0, 11.6 s
+21:41:27 Projekt angelegt: Echtlauf-Spiel-Godot
+21:41:27 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\godot\Echtlauf-Spiel-Godot --import
+21:41:30   Exit 0 nach 2,9 s
   | Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
   | [   0% ] first_scan_filesystem | Started Projektinitialisierung (5 steps)
   | [   0% ] first_scan_filesystem | Lese Dateistrucktur …
@@ -18,15 +18,16 @@ Version: 4.7.2.stable.official.ed1daf0bf
   | [  83% ] first_scan_filesystem | Dateiscan starten …
   | [ DONE ] first_scan_filesystem
   | 
-  | [   0% ] update_scripts_classes | Started Globale Klassen registrieren … (8 steps)
+  | [   0% ] update_scripts_classes | Started Globale Klassen registrieren … (9 steps)
   | [   0% ] update_scripts_classes | 
-  | [  11% ] update_scripts_classes | 
-  | [  22% ] update_scripts_classes | 
-  | [  33% ] update_scripts_classes | 
-  | [  44% ] update_scripts_classes | 
-  | [  55% ] update_scripts_classes | 
-  | [  66% ] update_scripts_classes | 
-  | [  77% ] update_scripts_classes | 
+  | [  10% ] update_scripts_classes | 
+  | [  20% ] update_scripts_classes | 
+  | [  30% ] update_scripts_classes | 
+  | [  40% ] update_scripts_classes | 
+  | [  50% ] update_scripts_classes | 
+  | [  60% ] update_scripts_classes | 
+  | [  70% ] update_scripts_classes | 
+  | [  80% ] update_scripts_classes | 
   | [ DONE ] update_scripts_classes
   | 
   | [   0% ] loading_editor_layout | Started Editor laden (5 steps)
@@ -34,37 +35,37 @@ Version: 4.7.2.stable.official.ed1daf0bf
   | [  16% ] loading_editor_layout | Docks laden …
   | [ DONE ] loading_editor_layout
   | 
-02:51:56 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-74128\godot\Echtlauf-Spiel-Godot --script res://tests/check_level.gd
-02:51:56   Exit 0 nach 0,2 s
+21:41:30 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\godot\Echtlauf-Spiel-Godot --script res://tests/check_level.gd
+21:41:30   Exit 0 nach 0,2 s
   | Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
   | TRENDO-OK 2 Level
-02:51:56 Level-Prüfung: OK – 2 Level
-02:51:56 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-74128\godot\Echtlauf-Spiel-Godot --script res://tests/play_check.gd
-02:51:57   Exit 0 nach 1,2 s
+21:41:30 Level-Prüfung: OK – 2 Level
+21:41:30 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\godot\Echtlauf-Spiel-Godot --script res://tests/play_check.gd
+21:41:31   Exit 0 nach 1,1 s
   | Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
   | TRENDO-OK Spiel läuft, Figur steht
-02:51:57 Spiel-Prüfung: OK – Spiel läuft, Figur steht
-02:51:57 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-74128\godot\Echtlauf-Spiel-Godot --script res://tests/gameplay_check.gd
-02:51:58   Exit 0 nach 0,7 s
+21:41:31 Spiel-Prüfung: OK – Spiel läuft, Figur steht
+21:41:31 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\godot\Echtlauf-Spiel-Godot --script res://tests/gameplay_check.gd
+21:41:32   Exit 0 nach 0,6 s
   | Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
   | TRENDO-OK Gameplay: Inventar, Figur, Aufgabe, Schwert, Boss, Fahrzeug, Doppelsprung
-02:51:58 Spielablauf: OK – Gameplay: Inventar, Figur, Aufgabe, Schwert, Boss, Fahrzeug, Doppelsprung
-02:51:58 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-74128\godot\Echtlauf-Spiel-Godot --script res://tests/menu_check.gd
-02:51:59   Exit 0 nach 0,9 s
+21:41:32 Spielablauf: OK – Gameplay: Inventar, Figur, Aufgabe, Schwert, Boss, Fahrzeug, Doppelsprung
+21:41:32 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\godot\Echtlauf-Spiel-Godot --script res://tests/menu_check.gd
+21:41:32   Exit 0 nach 0,4 s
   | Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
   | TRENDO-OK Menü: Start, Einstellungen gespeichert, Pause, Weiter
-02:51:59 Menü: OK – Menü: Start, Einstellungen gespeichert, Pause, Weiter
-02:51:59 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-74128\godot\Echtlauf-Spiel-Godot --script res://tests/save_check.gd
-02:52:00   Exit 0 nach 0,6 s
+21:41:32 Menü: OK – Menü: Start, Einstellungen gespeichert, Pause, Weiter
+21:41:32 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\godot\Echtlauf-Spiel-Godot --script res://tests/save_check.gd
+21:41:32   Exit 0 nach 0,3 s
   | Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
   | TRENDO-OK Spielstand speichern, fortsetzen und prüfen
-02:52:00 Spielstand: OK – Spielstand speichern, fortsetzen und prüfen
-02:52:00 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-74128\godot\Echtlauf-Spiel-Godot --quit-after 300
-02:52:02   Exit 0 nach 2,5 s
+21:41:32 Spielstand: OK – Spielstand speichern, fortsetzen und prüfen
+21:41:32 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\godot\Echtlauf-Spiel-Godot --quit-after 300
+21:41:35   Exit 0 nach 2,3 s
   | Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
-02:52:02 Spiel gestartet und nach 300 Bildern beendet: Exit 0
-02:52:02 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-74128\godot\Echtlauf-Gegenprobe-Godot --import
-02:52:07   Exit 0 nach 4,4 s
+21:41:35 Spiel gestartet und nach 300 Bildern beendet: Exit 0
+21:41:35 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\godot\Echtlauf-Gegenprobe-Godot --import
+21:41:37   Exit 0 nach 2,5 s
   | Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
   | [   0% ] first_scan_filesystem | Started Projektinitialisierung (5 steps)
   | [   0% ] first_scan_filesystem | Lese Dateistrucktur …
@@ -75,15 +76,16 @@ Version: 4.7.2.stable.official.ed1daf0bf
   | [  83% ] first_scan_filesystem | Dateiscan starten …
   | [ DONE ] first_scan_filesystem
   | 
-  | [   0% ] update_scripts_classes | Started Globale Klassen registrieren … (8 steps)
+  | [   0% ] update_scripts_classes | Started Globale Klassen registrieren … (9 steps)
   | [   0% ] update_scripts_classes | 
-  | [  11% ] update_scripts_classes | 
-  | [  22% ] update_scripts_classes | 
-  | [  33% ] update_scripts_classes | 
-  | [  44% ] update_scripts_classes | 
-  | [  55% ] update_scripts_classes | 
-  | [  66% ] update_scripts_classes | 
-  | [  77% ] update_scripts_classes | 
+  | [  10% ] update_scripts_classes | 
+  | [  20% ] update_scripts_classes | 
+  | [  30% ] update_scripts_classes | 
+  | [  40% ] update_scripts_classes | 
+  | [  50% ] update_scripts_classes | 
+  | [  60% ] update_scripts_classes | 
+  | [  70% ] update_scripts_classes | 
+  | [  80% ] update_scripts_classes | 
   | [ DONE ] update_scripts_classes
   | 
   | [   0% ] loading_editor_layout | Started Editor laden (5 steps)
@@ -91,13 +93,13 @@ Version: 4.7.2.stable.official.ed1daf0bf
   | [  16% ] loading_editor_layout | Docks laden …
   | [ DONE ] loading_editor_layout
   | 
-02:52:07 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-74128\godot\Echtlauf-Gegenprobe-Godot --script res://tests/play_check.gd
-02:52:08   Exit 1 nach 1,8 s
+21:41:37 $ Godot_v4.7.2-stable_win64_console.exe --headless --path C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\godot\Echtlauf-Gegenprobe-Godot --script res://tests/play_check.gd
+21:41:38   Exit 1 nach 1,0 s
   | Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
   | TRENDO-FEHLER Figur steht nicht auf dem Boden
-02:52:08 Gegenprobe ohne Boden: scheitert wie erwartet – Figur steht nicht auf dem Boden
-02:52:08 Nicht geprüft: Export als Windows-Programm (dafür braucht Godot die Exportvorlagen, die hier nicht eingerichtet sind).
+21:41:38 Gegenprobe ohne Boden: scheitert wie erwartet – Figur steht nicht auf dem Boden
+21:41:38 Nicht geprüft: Export als Windows-Programm (dafür braucht Godot die Exportvorlagen, die hier nicht eingerichtet sind).
 
 
-ERGEBNIS: ECHT-GRÜN (16.0 s)
+ERGEBNIS: ECHT-GRÜN (11.6 s)
 - Fachlauf godot: ECHT-GRÜN – Nicht geprüft: Export als Windows-Programm (dafür braucht Godot die Exportvorlagen, die hier nicht eingerichtet sind).

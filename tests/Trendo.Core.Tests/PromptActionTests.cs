@@ -1287,24 +1287,26 @@ public partial class PromptActionTests
         Assert.DoesNotContain(fx.FilesTree(), f => f.EndsWith("hinweis.txt", StringComparison.OrdinalIgnoreCase));
     }
 
-    [Fact(DisplayName = "Bildzeit rechnet das Budget und startet keine Brille")]
-    public void Bildzeit_rechnet_das_Budget()
+    [Fact(DisplayName = "3D-Modell prüfen liest Maße, Dreiecke und Fehler und lässt das Modell unverändert (T-0722, ersetzt Bildzeit)")]
+    public void Modell_pruefen_liest_masse_und_fehler()
     {
         using var fx = new Fixture();
         var wf = new StudioWorkflow(fx.Core, PromptActions.CreateDefault());
-        var budget = XrInspector.FrameBudget(72, 10);
-        Assert.True(budget.Smooth);
-        var done = wf.Los(fx.Project, wf.Start(fx.Req("SPEC-04", "Rate: 72\nMessung: 10"), fx.Ctx()).RunId, fx.Ctx());
+        Directory.CreateDirectory(Path.Combine(fx.Files, "modelle"));
+        var glb = XrSample.Write(Path.Combine(fx.Files, "modelle", "leseecke.glb"));
+        var before = File.ReadAllBytes(glb);
+        var done = wf.Los(fx.Project, wf.Start(fx.Req("SPEC-04", "Datei: modelle/leseecke.glb"), fx.Ctx()).RunId, fx.Ctx());
         Assert.Equal(RunStatus.Verified, done.Status);
         var text = File.ReadAllText(fx.Core.Projects.ResolveInProject(fx.Project, done.Artifacts.Single().RelativePath));
-        Assert.Contains("Bildzeit " + Fach.F(budget.BudgetMs, 2) + " ms", text);
-        Assert.Contains("flüssig", text);
-        Assert.Contains("Keine Brille ist gelaufen.", text);
-        Assert.Equal(Fach.F(budget.BudgetMs, 2) + " ms · flüssig", done.Preview);
-        var slow = XrInspector.FrameBudget(72, 20);
-        Assert.False(slow.Smooth);
-        var late = wf.Los(fx.Project, wf.Start(fx.Req("SPEC-04", "Rate: 72\nMessung: 20", id: "langsam-1"), fx.Ctx()).RunId, fx.Ctx());
-        Assert.Contains("zu langsam", File.ReadAllText(fx.Core.Projects.ResolveInProject(fx.Project, late.Artifacts.Single().RelativePath)));
+        var mesh = Mesh3D.ReadMeshFile(glb);
+        Assert.Contains("- Dreiecke: " + Fach.F(mesh.Triangles, 0), text);
+        Assert.Contains("Maße: ", text); Assert.Contains("cm (Breite × Tiefe × Höhe)", text);
+        Assert.Contains("Maßstab plausibel", text); Assert.Contains("keine gefunden", text);
+        Assert.DoesNotContain("Brille", text); Assert.DoesNotContain("Bildzeit", text);
+        Assert.Equal(before, File.ReadAllBytes(glb)); // nur gelesen
+        Assert.Contains("Dreiecke", done.Preview);
+        var missing = wf.Los(fx.Project, wf.Start(fx.Req("SPEC-04", "Datei: modelle/fehlt.glb", id: "fehlt-1"), fx.Ctx()).RunId, fx.Ctx());
+        Assert.NotEqual(RunStatus.Verified, missing.Status); Assert.Empty(missing.Artifacts);
     }
 
     [Fact(DisplayName = "Scan erzeugt auch mit Freigabe keine Punktwolke")]

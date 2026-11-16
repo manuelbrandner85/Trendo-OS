@@ -62,7 +62,7 @@ public static class StudioNeeds
     {
         ["CORE-05"] = N(PerfProfile.Standard, PerfProfile.Professional, "Vorschau in niedriger Qualität, Rendern über Nacht", "blender"),
         ["CORE-06"] = N(PerfProfile.Standard, PerfProfile.Professional, "kleine 2D- und Retro-Spiele laufen auch auf Standard; Unreal nur mit starker Grafikkarte", "unreal"),
-        ["SPEC-04"] = N(PerfProfile.Professional, PerfProfile.Professional, "Räume planen geht ohne Brille und ohne starke Grafikkarte"),
+        ["SPEC-04"] = N(PerfProfile.Professional, PerfProfile.Professional, "3D-Modelle ansehen geht ohne starke Grafikkarte"),
         ["SPEC-09"] = N(PerfProfile.Standard, PerfProfile.Professional, "weniger Fotos je Scan, Ergebnis dauert länger", "meshroom"),
         ["CORE-08"] = N(PerfProfile.Basic, PerfProfile.Standard, "Vorschau in halber Auflösung, Export dauert länger", "ffmpeg"),
         ["SPEC-15"] = N(PerfProfile.Standard, PerfProfile.Standard, "niedrigere Streamauflösung", "obs"),

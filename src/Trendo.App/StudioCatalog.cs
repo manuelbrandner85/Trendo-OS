@@ -59,7 +59,7 @@ public static class StudioCatalog
         ["CORE-05"] = new("3D-Modelle erstellen", "3D-Modelle bauen und ansehen – Blender optional.", "3D, Spiele & VR"),
         ["STUDIO-CONSOLE-01"] = new("Konsolenspiele portieren", "Dein eigenes PS2-Spiel als Programm für PC, Steam Deck oder Handy.", "3D, Spiele & VR"),
         ["CORE-06"] = new("Spiele bauen", "Eigene Spiele bauen – auch mit der Unreal Engine.", "3D, Spiele & VR"),
-        ["SPEC-04"] = new("VR & AR gestalten", "Virtuelle Räume und 3D-Modelle für die Brille vorbereiten.", "3D, Spiele & VR"),
+        ["SPEC-04"] = new("3D-Modelle ansehen", "3D-Modelle ansehen, vermessen und auf Fehler prüfen – auch aus freien Quellen.", "3D, Spiele & VR"), // T-0722: früher „VR & AR gestalten“, VR-Teile entfernt
         ["SPEC-09"] = new("Gegenstände einscannen", "Gegenstände und Räume einscannen und vermessen.", "3D, Spiele & VR"),
 
         ["SPEC-01"] = new("Wohnung planen", "Räume ausmessen, Flächen berechnen und einrichten.", "Technik & Fachgebiete"),
@@ -144,7 +144,8 @@ public static class StudioCatalog
     /// <summary>Aus der Liste entfernt (SPEC-07 abgelehnt, die übrigen auf Wunsch vom 09.11.2026): nirgends mehr angeboten. Die Kennungen bleiben für Register und Modelle erhalten.
     /// T-0720 (Nutzerentscheidung 16.11.2026): SPEC-16 und CORE-09 sind gelöscht (Code, Seiten, KI-Auftrag, Tests); wie bei SPEC-07 bleiben nur Kennung, Name, Symbol und Bild,
     /// damit Einträge in requirements.yaml, alte Desktop-Symbole, Verläufe und Claude-Gespräche sauber ins Leere laufen. SPEC-04 bleibt entfernt, seine Seiten
-    /// Modell-Prüfer und 3D-Bibliothek bleiben, weil 3D-Druck und Architektur sie nutzen.</summary>
+    /// Modell-Prüfer und 3D-Bibliothek bleiben, weil 3D-Druck und Architektur sie nutzen. T-0722 (Nutzerentscheidung 16.11.2026): die VR-Teile sind entfernt,
+    /// die Seitengruppe heißt neutral „3D-Modelle ansehen“; erreichbar aus 3D-Druck, Architektur und über die Suche, nicht aus der Studio-Übersicht.</summary>
     public static readonly IReadOnlySet<string> Removed = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "SPEC-07", "SPEC-04", "SPEC-16", "CORE-09" };
 
     /// <summary>T-0720: gelöscht (Nutzerentscheidung 16.11.2026) – Teil von <see cref="Removed"/>. Es gibt keinen Code, keine Seite, keinen KI-Auftrag, kein Team, kein Profil und kein Fachwissen mehr;

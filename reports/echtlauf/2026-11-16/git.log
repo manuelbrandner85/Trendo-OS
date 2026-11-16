@@ -1,19 +1,19 @@
 # Echtlauf git – Software-Studio: Git-Stand anlegen und speichern
-Datum: 2026-11-16T02:36:49
+Datum: 2026-11-16T21:37:04
 Fundort: C:\Users\<user>\AppData\Local\TrendoWerkzeuge\git\cmd\git.exe
 Suchweg: DependencyManager, sonst PATH
 Version: git version 2.56.0.windows.3
 
-## Tests (core): „CORE-07: Git-Stand anlegen“ – 1 Ergebnis(se), 3.8 s
+## Tests (core): „CORE-07: Git-Stand anlegen“ – 1 Ergebnis(se), 2.9 s
 - Passed: CORE-07: Git-Stand anlegen, Änderung erkennen, speichern (echtes git)
-$ dotnet test C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0687\tests\Trendo.Core.Tests -c Release --no-build --filter FullyQualifiedName=W4_Core07_DevStudio.Git_roundtrip --logger trx;LogFileName=C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-77924\git-0.trx
+$ dotnet test C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0724\tests\Trendo.Core.Tests -c Release --no-build --filter FullyQualifiedName=W4_Core07_DevStudio.Git_roundtrip --logger trx;LogFileName=C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\git-0.trx
 Exit 0
-Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0687\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0724\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
 Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
-Ergebnisdatei: C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-77924\git-0.trx
+Ergebnisdatei: C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\git-0.trx
 
-Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 904 ms - Trendo.Core.Tests.dll (net10.0)
+Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 885 ms - Trendo.Core.Tests.dll (net10.0)
 
 
-ERGEBNIS: ECHT-GRÜN (5.7 s)
+ERGEBNIS: ECHT-GRÜN (3.0 s)
 - CORE-07: Git-Stand anlegen: 1 bestanden, 0 fehlgeschlagen, 0 übersprungen
