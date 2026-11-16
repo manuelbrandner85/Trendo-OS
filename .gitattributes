@@ -7,6 +7,7 @@ reports/t0224-desktop/** -text
 reports/t0223-office/** -text
 reports/r0910-setup/** -text
 reports/T-0724/** -text
+reports/T-0727/** -text
 # Linux-Abbild: Skripte und sudo-Regeln immer mit LF (CRLF bricht bash und sudo)
 linux-image/** text eol=lf
 reports/echtlauf/** -text

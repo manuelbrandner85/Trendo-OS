@@ -21,7 +21,7 @@ public partial class MainWindow
     /// <summary>Teil als Körper für die Arbeitsfläche (zwischengespeichert, solange sich das Teil nicht ändert).</summary>
     private Solid PartSolid(Part3D p)
     {
-        var key = System.Text.Json.JsonSerializer.Serialize(p);
+        var key = PartKey(p);
         if (_partSolids.TryGetValue(key, out var s)) return s;
         var m = Mesh3D.BuildWorld(p); s = new Solid { Smooth = p.Shape is "sphere" or "torus" || p.Ops.Any(o => o.Kind == "smooth") };
         for (var t = 0; t + 2 < m.I.Count; t += 3)
@@ -29,6 +29,25 @@ public partial class MainWindow
         if (_partSolids.Count > 200) _partSolids.Clear();
         return _partSolids[key] = s;
     }
+
+    /// <summary>T-0727: Schlüssel für <see cref="_partSolids"/> – alle Werte des Teils als JSON, das Netz (Punkte, Dreiecke) aber nur als SHA-256 seines Inhalts.
+    /// Vorher lief das ganze Netz bei jedem Aufruf durch JsonSerializer (40 000 Dreiecke ≈ 50 ms, mehrmals je Seitenaufbau); gleicher Inhalt = gleicher Schlüssel wie bisher.</summary>
+    internal static string PartKey(Part3D p)
+    {
+        var head = System.Text.Json.JsonSerializer.Serialize(p, PartKeyJson);
+        if (p.Positions is null && p.Indices is null) return head;
+        var sb = new System.Text.StringBuilder(head);
+        if (p.Positions is { } pos) sb.Append("|v").Append(pos.Length).Append(':').Append(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(pos.AsSpan()))));
+        if (p.Indices is { } idx) sb.Append("|i").Append(idx.Length).Append(':').Append(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(idx.AsSpan()))));
+        return sb.ToString();
+    }
+    static readonly System.Text.Json.JsonSerializerOptions PartKeyJson = new()
+    {
+        TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver
+        {
+            Modifiers = { ti => { if (ti.Type == typeof(Part3D)) foreach (var prop in ti.Properties) if (prop.Name is nameof(Part3D.Positions) or nameof(Part3D.Indices)) prop.ShouldSerialize = (_, _) => false; } }
+        }
+    };
 
     public IReadOnlyList<Part3D> Studio3DParts => _scene.Parts;
     public string? Studio3DSelected => _selId;
@@ -186,4 +205,52 @@ public partial class MainWindow
     }
 
     void SaveCam(CadView vp) { _vpYaw = vp.Yaw; _vpPitch = vp.Pitch; _vpZoom = vp.Zoom; }
+
+    /// <summary>T-0727: so viel 3D-Ansicht bleibt mindestens sichtbar (darunter wird die Seite verschiebbar) – 200 px wie die Abnahme in
+    /// W4_Core05_Ui.Preview_and_export_fit („bei üblichen Fenstergrößen ohne Scrollen“, Arbeitsfläche ≥ 200 px). Die Ansicht selbst ist weiter mindestens 320 px hoch
+    /// angeordnet wie bisher; ab 200 px sichtbarer Höhe bleibt alles wie vorher.</summary>
+    internal const double MinStage3D = 200;
+
+    /// <summary>T-0727: Seite, die die Fensterhöhe füllt – bliebe von <paramref name="stage"/> aber weniger als <paramref name="minVisible"/> sichtbar
+    /// wird die Ansicht nicht weiter zusammengedrückt (vorher: 3D-Ansicht im Programmfenster bei 1600 × 900 rund 180 px, bei 1366 × 768 rund 150 px hoch,
+    /// Seitenleisten unten abgeschnitten), sondern die Seite lässt sich senkrecht verschieben. Bei genug Höhe ist alles wie vorher.</summary>
+    static Control MinFill(Control page, Control stage, double minVisible = MinStage3D)
+    {
+        var sv = new ScrollViewer { Name = "page-minfill", HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
+        sv.Content = new MinFillHost(sv, stage, minVisible) { Child = page };
+        // Klick in die Ansicht fokussiert sie – die Seite soll dabei nicht springen (Maus-Loslassen läge sonst an anderer Stelle der Ansicht)
+        stage.AddHandler(RequestBringIntoViewEvent, (_, e) => { if (ReferenceEquals(e.TargetObject, stage)) e.Handled = true; });
+        return sv;
+    }
+
+    /// <summary>Misst die Seite mit der sichtbaren Höhe; bekommt <c>stage</c> dabei weniger als <c>minVisible</c>, wird die Seite um genau den Fehlbetrag höher.</summary>
+    sealed class MinFillHost(ScrollViewer owner, Control stage, double minVisible) : Decorator
+    {
+        bool _hooked;
+        public double Needed { get; private set; }
+
+        protected override Size MeasureOverride(Size available)
+        {
+            if (Child is not { } c) return default;
+            var h = owner.Bounds.Height > 1 ? owner.Bounds.Height : double.IsInfinity(available.Height) ? 900 : available.Height;
+            c.Measure(new Size(available.Width, h));
+            // die Ansicht meldet höchstens, was sie bekommt – fehlt ihr etwas bis minVisible, wird die Seite um genau so viel höher
+            Needed = c.DesiredSize.Height + Math.Max(0, minVisible - stage.DesiredSize.Height);
+            if (Needed > h + 0.5) { h = Math.Ceiling(Needed); c.Measure(new Size(available.Width, h)); }
+            return new Size(c.DesiredSize.Width, h);
+        }
+
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            Child?.Arrange(new Rect(finalSize));
+            return finalSize;
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            if (_hooked) return;
+            _hooked = true; owner.SizeChanged += (_, _) => InvalidateMeasure(); // neue Fensterhöhe → neu verteilen
+        }
+    }
 }

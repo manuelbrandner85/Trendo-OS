@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Trendo.Core;
 using Trendo.Core.Cad;
 
@@ -247,7 +248,10 @@ public sealed class CadView : Control
     }
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e) { base.OnPointerWheelChanged(e); Zoom = Math.Clamp(Zoom * (e.Delta.Y > 0 ? 1.12 : 1 / 1.12), 0.1, 20); InvalidateVisual(); e.Handled = true; }
 
-    readonly Dictionary<Solid, HashSet<((long, long, long), (long, long, long))>> _sharp = new(ReferenceEqualityComparer.Instance);
+    /// <summary>T-0727: Kanten je Körper über alle Ansichten hinweg merken (schwach gehalten, verschwindet mit dem Körper). Die 3D-Seite baut bei jedem Schritt eine
+    /// neue Ansicht, die Körper bleiben aber dieselben (<c>PartSolid</c>) – vorher rechnete jede neue Ansicht die Kanten neu (40 000 Dreiecke ≈ 120 ms).
+    /// Die Flächenzahl wird mitgeprüft: ändert jemand einen Körper an Ort und Stelle, wird neu gerechnet.</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Solid, Tuple<int, HashSet<((long, long, long), (long, long, long))>>> _sharp = [];
 
     static ((long, long, long), (long, long, long)) EdgeKey(Vec3 a, Vec3 b)
     {
@@ -258,10 +262,10 @@ public sealed class CadView : Control
     /// <summary>Echte Kanten (zwischen verschieden geneigten Flächen), je Körper einmal berechnet.</summary>
     HashSet<((long, long, long), (long, long, long))> SharpEdges(Solid s)
     {
-        if (_sharp.TryGetValue(s, out var set)) return set;
-        set = CadExport.FeatureEdges(s).Select(e => EdgeKey(e.A, e.B)).ToHashSet();
-        if (_sharp.Count > 32) _sharp.Clear();
-        return _sharp[s] = set;
+        if (_sharp.TryGetValue(s, out var hit) && hit.Item1 == s.Polys.Count) return hit.Item2;
+        var set = CadExport.FeatureEdges(s).Select(e => EdgeKey(e.A, e.B)).ToHashSet();
+        _sharp.AddOrUpdate(s, Tuple.Create(s.Polys.Count, set));
+        return set;
     }
 
     public override void Render(DrawingContext ctx)
@@ -301,8 +305,8 @@ public sealed class CadView : Control
             ctx.DrawLine(gridPen, new Point(a.X, a.Y), new Point(b.X, b.Y));
         }
         // Flächen nach Tiefe sortiert; Bodenflächen (waagrecht, ganz unten) zuerst, darauf die Schatten, dann der Rest
-        var faces = new List<(double D, Point[] Pts, IBrush Fill, bool Sel, List<(Point, Point)> Edges)>();
-        var ground = new List<(double D, Point[] Pts, IBrush Fill, bool Sel, List<(Point, Point)> Edges)>();
+        var faces = new List<(double D, Point[] Pts, ImmutableSolidColorBrush Fill, bool Sel, List<(Point, Point)> Edges)>();
+        var ground = new List<(double D, Point[] Pts, ImmutableSolidColorBrush Fill, bool Sel, List<(Point, Point)> Edges)>();
         var casters = new List<Poly>(); var groundZ = min.Z;
         for (var pi = 0; pi < Parts.Count; pi++)
         {
@@ -327,34 +331,34 @@ public sealed class CadView : Control
                 var edges = new List<(Point, Point)>();
                 for (var i = 0; i < poly.Verts.Count; i++) if (sharp.Contains(EdgeKey(poly.Verts[i], poly.Verts[(i + 1) % poly.Verts.Count]))) edges.Add((new Point(pts[i].X, pts[i].Y), new Point(pts[(i + 1) % pts.Count].X, pts[(i + 1) % pts.Count].Y)));
                 var screen = pts.Select(x => new Point(x.X, x.Y)).ToArray();
-                (isGround ? ground : faces).Add((pts.Average(x => x.D), screen, new SolidColorBrush(col), sel, edges));
+                (isGround ? ground : faces).Add((pts.Average(x => x.D), screen, new ImmutableSolidColorBrush(col), sel, edges)); // T-0727: unveränderliche Pinsel – gleiches Bild, ohne Eigenschaftssystem je Fläche
                 _hit.Add((pi, pts.Average(x => x.D), screen));
                 if (isGround) groundZ = Math.Max(groundZ, zMax);
             }
             foreach (var poly in solid.Polys) if (poly.Verts.Max(v => v.Z) > min.Z + groundTol * 8) casters.Add(poly);
         }
         var edge = new Pen(new SolidColorBrush(Color.Parse("#B0101826")), 1); var selEdge = new Pen(new SolidColorBrush(Color.Parse("#FFFACC15")), 1.4);
-        void DrawFace((double D, Point[] Pts, IBrush Fill, bool Sel, List<(Point, Point)> Edges) f, Pen edgePen, Pen selPen)
+        void DrawFace((double D, Point[] Pts, ImmutableSolidColorBrush Fill, bool Sel, List<(Point, Point)> Edges) f, Pen edgePen, Pen selPen)
         {
-            ctx.DrawGeometry(f.Fill, new Pen(f.Fill, 0.8), new PolylineGeometry(f.Pts, true));
+            ctx.DrawGeometry(f.Fill, new ImmutablePen(f.Fill, 0.8), new PolylineGeometry(f.Pts, true));
             foreach (var (a, b) in f.Edges) ctx.DrawLine(f.Sel ? selPen : edgePen, a, b);
         }
         foreach (var f in ground.OrderBy(f => f.D)) DrawFace(f, edge, selEdge);
         // Schlagschatten aller Körper auf den Boden (deckend in einer Deckkraft-Ebene – gleichmäßig dicht, auch wo Teile sich überlappen)
         if (casters.Count > 0)
         {
-            var shadeBrush = new SolidColorBrush(Color.FromRgb(6, 10, 18));
+            var shadeBrush = new ImmutableSolidColorBrush(Color.FromRgb(6, 10, 18)); var shadePen = new ImmutablePen(shadeBrush, 0.8);
             using (ctx.PushOpacity(0.32))
                 foreach (var poly in casters)
                 {
                     var pts = poly.Verts.Select(v => { var g = Proj(Shading.OnGround(v, groundZ)); return new Point(g.X, g.Y); }).ToArray();
-                    ctx.DrawGeometry(shadeBrush, new Pen(shadeBrush, 0.8), new PolylineGeometry(pts, true));
+                    ctx.DrawGeometry(shadeBrush, shadePen, new PolylineGeometry(pts, true));
                 }
         }
         foreach (var f in faces.OrderBy(f => f.D))
         {
-            var seeThrough = f.Fill is SolidColorBrush { Color.A: < 255 }; // Glas: ohne Fugenstrich, sonst doppelt deckende Ränder (Gitter)
-            ctx.DrawGeometry(f.Fill, seeThrough ? null : new Pen(f.Fill, 0.8), new PolylineGeometry(f.Pts, true)); // Fläche ohne Fugen
+            var seeThrough = f.Fill.Color.A < 255; // Glas: ohne Fugenstrich, sonst doppelt deckende Ränder (Gitter)
+            ctx.DrawGeometry(f.Fill, seeThrough ? null : new ImmutablePen(f.Fill, 0.8), new PolylineGeometry(f.Pts, true)); // Fläche ohne Fugen
             foreach (var (a, b) in f.Edges) ctx.DrawLine(f.Sel ? selEdge : edge, a, b);
         }
         // T-0691: Netz im Bearbeitungsmodus – Kanten, Punkte, gewählte Flächen

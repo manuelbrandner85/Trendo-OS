@@ -212,14 +212,8 @@ public class AssistChain_Ui
         try
         {
             w.KiBackendsOverride = () => [new OllamaBackend()];
-            w.VramOverride = () => SystemMetrics.GpuMemory()?.TotalGb ?? 0; // wie in der App: Grafikspeicher dieses PCs
-            // vorhandene Modelle so, wie Ollama sie meldet (/api/tags) – daraus wählt die Regel aus T-0703 das beste für diesen PC
-            using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) })
-            {
-                var list = JsonNode.Parse(await http.GetStringAsync("http://127.0.0.1:11434/api/tags"))!["models"]!.AsArray()
-                    .Select(m => new InstalledModel((string)m!["name"]!, (long)m["size"]!)).ToList();
-                w.InstalledModelsOverride = () => list;
-            }
+            Ui.UseRealModels(w); // T-0727: Modelle über den Weg der App (Ollama /api/tags) und Grafikspeicher dieses PCs – daraus wählt die Regel aus T-0703
+            _ = w.InstalledModels; Assert.Equal("ollama-api", w.LastModelScan?.Source); // läuft Ollama nicht, ist das kein Echtlauf
             if (Environment.GetEnvironmentVariable("TRENDO_ASSIST_MODELL") is { Length: > 0 } own) KiModel.Select(w.Core.DataRoot, own, w.Core.Audit);
             var choice = w.KiModelChoice;
             log.AppendLine("# T-0707 ECHT: eine Kette, lokale KI im offenen Dokument").AppendLine();
