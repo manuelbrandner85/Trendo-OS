@@ -43,10 +43,11 @@ public partial class MainWindow
             var wrap = new WrapPanel();
             foreach (var c in cats)
             {
+                var chosen = c.Id == d.Category; // V-17 (T-0700): gewählte Kachel mit dunkler Schrift auf Gold
                 var card = new StackPanel { Spacing = 3, Children = {
-                    new TextBlock { Text = c.Label, Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
-                    new TextBlock { Text = c.Subject.Length > 0 ? c.Subject : "Ohne Vorlage – du schreibst alles selbst.", Foreground = Muted, FontSize = 10.5, TextWrapping = TextWrapping.Wrap, MaxHeight = 30 } } };
-                if (c.Legal) card.Children.Add(new TextBlock { Text = "Fristen selbst prüfen", Foreground = Brush.Parse("#FACC15"), FontSize = 10 });
+                    new TextBlock { Text = c.Label, Foreground = chosen ? OnGold : Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+                    new TextBlock { Text = c.Subject.Length > 0 ? c.Subject : "Ohne Vorlage – du schreibst alles selbst.", Foreground = chosen ? OnGoldMuted : Muted, FontSize = 10.5, TextWrapping = TextWrapping.Wrap, MaxHeight = 30 } } };
+                if (c.Legal) card.Children.Add(new TextBlock { Text = "Fristen selbst prüfen", Foreground = chosen ? OnGold : Brush.Parse("#FACC15"), FontSize = 10 });
                 var b = new Button { Name = "letter-gallery-" + c.Id, Width = 172, MinHeight = 74, Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 8), CornerRadius = new CornerRadius(10),
                     HorizontalContentAlignment = HorizontalAlignment.Left, VerticalContentAlignment = VerticalAlignment.Top, Background = c.Id == d.Category ? Accent : TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1), Content = card };
                 b.Click += (_, _) =>

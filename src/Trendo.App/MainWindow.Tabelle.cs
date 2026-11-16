@@ -459,9 +459,21 @@ public partial class MainWindow
 
     // ---------- Oberfläche ----------
     private Control SheetPageView() => WithRecovery("tabelle", SheetDirty, SheetPageCore());
-    private Control SheetPageCore() => new Border { Name = "tabelle-page-root", Background = Brush.Parse(C("#F21A1A1A", "#F7F4F7FC")), CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = SheetStartVisible ? SheetStartPage() : SheetShell() };
+    private Control SheetPageCore() => new Border { Name = "tabelle-page-root", Background = PageSurface, CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = SheetStartVisible ? SheetStartPage() : SheetShell() };
 
     /// <summary>G1: Startseite mit „Neu“, Vorlagen, Zuletzt geöffnet und Öffnen.</summary>
+    /// <summary>V-17 (T-0700): einfarbige Symbole auf den Vorlagen-Kacheln (Tabelle, Präsentation) – in Gold, wie die übrigen Startseiten; unbekannte Vorlagen behalten ihr Zeichen.</summary>
+    Control TileIcon(string id, string fallback)
+    {
+        var path = id switch
+        {
+            "leer" => Mdi.ViewGrid, "haushalt" => Mdi.Home, "rechnung" => Mdi.FileDocument, "stunden" => Mdi.CalendarMonth, "einkauf" => Mdi.Cart,
+            "vortrag" => Mdi.Forum, "projekt" => Mdi.ChartLine, "fotoalbum" or "album" => Mdi.Image, _ => null,
+        };
+        if (path is null) return new TextBlock { Text = fallback, FontSize = 30, Foreground = Accent };
+        var ic = Ico(path, 32, Accent); ic.HorizontalAlignment = HorizontalAlignment.Left; ic.Name = "tile-icon-" + id; return ic;
+    }
+
     private Control SheetStartPage()
     {
         var sp = new StackPanel { Spacing = 14 };
@@ -473,7 +485,7 @@ public partial class MainWindow
             var id = t.Id;
             var b = new Button { Name = "tabelle-tpl-" + id, Width = 180, Height = 132, Margin = new Thickness(0, 0, 12, 12), Padding = new Thickness(12), CornerRadius = new CornerRadius(12), Background = TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1),
                 Content = new StackPanel { Spacing = 6, Children = {
-                    new TextBlock { Text = t.Icon, FontSize = 34 },
+                    TileIcon(id, t.Icon), // V-17 (T-0700): einfarbiges Symbol statt bunter Bildzeichen
                     new TextBlock { Text = t.Name, Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold },
                     new TextBlock { Text = t.Hint, Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap } } } };
             b.Click += (_, _) => { SheetNew(id); Show("tabelle"); };

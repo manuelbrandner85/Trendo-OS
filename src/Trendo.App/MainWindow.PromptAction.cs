@@ -166,6 +166,21 @@ public partial class MainWindow
         return dock;
     }
 
+    /// <summary>T-0700 (offener Punkt aus T-0686): „Los“ der KI-Leiste ist golden, solange die Seite keine eigene goldene Hauptaktion zeigt.
+    /// Sobald eine sichtbar ist (Hülle: die eine aus <see cref="ProgramOneGold"/>, sonst die goldene Aktion der Seite), wird „Los“ neutral – Enter und Klick bleiben gleich.</summary>
+    public void PromptGoLook()
+    {
+        if (ActivePageRoot is not { } root) return;
+        var go = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(root).OfType<Button>().FirstOrDefault(b => b.Name == "auftrag-pruefen");
+        if (go is null) return;
+        // die KI-Leiste ist das oberste Kind der Seite, in dem „Los“ steckt
+        var bar = Avalonia.LogicalTree.LogicalExtensions.GetLogicalAncestors(go).OfType<Control>().FirstOrDefault(c => ReferenceEquals(c.Parent, root)) ?? go;
+        bool InBar(Button b) => Avalonia.LogicalTree.LogicalExtensions.GetLogicalAncestors(b).Any(a => ReferenceEquals(a, bar)) || b.Name is { } n && n.StartsWith("auftrag-", StringComparison.Ordinal);
+        var pageGold = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(root).OfType<Button>().Any(b => !ReferenceEquals(b, go) && !InBar(b) && b.IsEffectivelyVisible && IsGold(b));
+        if (pageGold) { go.Background = Brushes.Transparent; go.BorderBrush = Edge; go.BorderThickness = new Avalonia.Thickness(1); go.Foreground = Text; go.Classes.Set("ruhig", true); }
+        else { go.Background = Accent; go.ClearValue(Button.BorderBrushProperty); go.ClearValue(Button.BorderThicknessProperty); go.Foreground = Brushes.White; go.Classes.Set("ruhig", false); }
+    }
+
     /// <summary>E1 (T-0616, freigegeben 14.11.2026): ein Knopf „KI ▾“ neben „Los“ statt einer Reihe von KI-Knöpfen – im Klappmenü Claude, Markierung an Claude,
     /// Weiter mit dem letzten Projekt, kie.ai und Hinzufügen. Die Einträge behalten ihre Namen (Tests, Claude-Brücke) und stehen auch geschlossen im logischen Baum.
     /// Einträge mit eigenem Klappfeld (kie.ai) öffnen es am Knopf „KI ▾“.</summary>

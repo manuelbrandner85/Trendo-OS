@@ -372,7 +372,7 @@ public partial class MainWindow
         }
         toggle.Click += (_, _) => { _letterPreview = !_letterPreview; ApplyNarrow(grid.Bounds.Width); };
         grid.SizeChanged += (_, e) => ApplyNarrow(e.NewSize.Width);
-        var actions = new WrapPanel { Orientation = Orientation.Horizontal, Children = { save, Sp(export), Sp(pdf), Sp(send) } };
+        var actions = new WrapPanel { Orientation = Orientation.Horizontal, Children = { DocActions(save, null, null, export), Sp(pdf), Sp(send) } };
         var stack = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*") };
         var steps = LetterSteps(d);
         steps.IsVisible = ProgramLevel != Trendo.Core.Programs.UserLevel.Einfach; // V2 (T-0663): in „Einfach“ nur eine Schrittfolge (Was? → An wen? → Text & Design); die Fortschrittsleiste zeigen Erweitert und Profi

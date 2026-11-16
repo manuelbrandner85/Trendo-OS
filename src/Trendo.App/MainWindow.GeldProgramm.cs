@@ -92,7 +92,8 @@ public partial class MainWindow
         }
         var undo = Act("geld-undo", _geldUndo.TryPeek(out var u) ? "↶ " + u.Label : "↶ Rückgängig", () => GeldUndo()); undo.IsEnabled = _geldUndo.Count > 0; ToolTip.SetTip(undo, "Rückgängig (Strg+Z)");
         var redo = Act("geld-redo", "↷ Wiederholen", () => GeldRedo()); redo.IsEnabled = _geldRedo.Count > 0; ToolTip.SetTip(redo, "Wiederholen (Strg+Y)");
-        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { tabs, Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { undo, redo } }, 1) } };
+        // V-14 (T-0700): Rückgängig/Wiederholen am gemeinsamen Platz links oben (vorher rechts neben den Reitern)
+        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { DocActions(null, undo, redo), Pos(tabs, 1) } };
         var top = new StackPanel { Name = "geld-kopf", Spacing = 8, Children = { head } };
         var root = new StackPanel { Name = "geld", Spacing = 8, Focusable = true, Children = { top } };
         if (Money.RecoveryNote() is { } note) { top.Children.Add(GeldHinweis("geld-wiederhergestellt", "⚠ " + note)); Money.RecoveryNoteSeen(); }
@@ -607,7 +608,7 @@ public partial class MainWindow
             Act("geld-aw-pdf", "Als PDF speichern", () => GeldExport("pdf"), true), Act("geld-aw-xlsx", "Als Excel (XLSX)", () => GeldExport("xlsx")), Act("geld-aw-csv", "Als CSV", () => GeldExport("csv")));
         var kpis = new WrapPanel { Name = "geld-aw-kpis", Children = {
             Kpi("geld-aw-ein", "Einnahmen netto", GeldEuro(a.EinnahmenNetto), a.Titel, "#2FBF71", "#167A45"),
-            Kpi("geld-aw-aus", "Ausgaben netto", GeldEuro(a.AusgabenNetto), a.Titel, "#F0644B", "#B2361F"),
+            Kpi("geld-aw-aus", "Ausgaben netto", GeldEuro(a.AusgabenNetto), a.Titel, "#C9A227", "#8A6A12"),
             Kpi("geld-aw-ueberschuss", "Überschuss", GeldEuro(a.Ueberschuss), "Einnahmen − Ausgaben", "#C9A227", "#8A6A12"),
             Kpi("geld-aw-ust", "USt − Vorsteuer", GeldEuro(a.Zahllast), $"{GeldEuro(a.Umsatzsteuer)} − {GeldEuro(a.Vorsteuer)}", "#64748B", "#334155") } };
         var chart = new BarChart { Name = "geld-aw-chart", Height = 200, Labels = MonthShort, Foreground = Muted };
@@ -687,7 +688,7 @@ public partial class MainWindow
         {
             sp.Children.Add(new WrapPanel { Name = "geld-kredit-kpis", Children = {
                 Kpi("geld-kredit-rate-kpi", "Monatsrate", GeldEuro(p.Monatsrate), p.Laufzeit, "#C9A227", "#8A6A12"),
-                Kpi("geld-kredit-zinsen", "Zinsen gesamt", GeldEuro(p.ZinsenGesamt), "Sondertilgungen " + GeldEuro(p.SonderGesamt), "#F0644B", "#B2361F"),
+                Kpi("geld-kredit-zinsen", "Zinsen gesamt", GeldEuro(p.ZinsenGesamt), "Sondertilgungen " + GeldEuro(p.SonderGesamt), "#C9A227", "#8A6A12"),
                 Kpi("geld-kredit-rest", "Restschuld am Ende", GeldEuro(p.Restschuld), $"nach {p.Monate} Monaten", "#64748B", "#334155"),
                 Kpi("geld-kredit-eff", "Effektivzins (Näherung)", p.EffektivPa.ToString("0.00", GeldDe) + " %", "p. a.", "#2FBF71", "#167A45") } });
             var chart = new BarChart { Name = "geld-kredit-chart", Height = 180, Labels = [.. p.Jahre.Select(j => j.Jahr.ToString(GeldDe))], Foreground = Muted };

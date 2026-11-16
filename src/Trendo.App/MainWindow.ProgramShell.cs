@@ -57,6 +57,11 @@ public sealed class ProgramSpec(string key, string studio, string title)
     public bool ScrollWorkspace { get; init; }
     /// <summary>T-0686 (V-02): erster Schritt im leeren Dokument (Text + Aktion); fehlt = kein Knopf.</summary>
     public ProgramFirstStep? FirstStep { get; init; }
+    /// <summary>T-0700 (offener Punkt aus T-0686): Programme ohne eigenen Hauptbefehl – die Ausgabe, um die es geht (Bericht, Druckdatei, fertiges Bild), ist die eine goldene Aktion.
+    /// Name eines Eintrags aus <see cref="Exports"/>; steht auch in „Einfach“ direkt im Menüband.</summary>
+    public string? PrimaryExport { get; init; }
+    /// <summary>V-09 (T-0700): Was die Hauptaktion gerade verhindert (fehlendes Modell, Werkzeug, Konto) – null, wenn nichts fehlt. Der Hinweis steht direkt neben der Hauptaktion.</summary>
+    public Func<ProgramDocument, ProgramBlocker?>? Blocker { get; init; }
     public int LevelOf(ProgramCmd c) => Math.Max(c.Level, CmdLevels.GetValueOrDefault(c.Name));
 }
 
@@ -698,13 +703,16 @@ public partial class MainWindow
     }
 
     /// <summary>Regel der Hülle: Von allen golden gefüllten Knöpfen der Ansicht bleibt genau einer – der erste Schritt im leeren Dokument, sonst eine Rückfrage-Karte
-    /// (Sicherung, Einführung, Fehler), sonst die Hauptaktion im Menüband. Alle anderen (auch die in der Arbeitsfläche) werden ruhig hervorgehoben; keine Funktion ändert sich.</summary>
+    /// (Sicherung, Einführung, Fehler), sonst die Hauptaktion im Menüband (Befehl mit <c>Primary</c> oder <see cref="ProgramSpec.PrimaryExport"/>), sonst eine Hauptaktion der Arbeitsfläche mit der Klasse „haupt“. Alle anderen (auch die in der Arbeitsfläche) werden ruhig hervorgehoben; keine Funktion ändert sich.</summary>
     void ProgramOneGold(Control root)
     {
         var gold = root.GetLogicalDescendants().OfType<Button>().Where(IsGold).ToList();
         static bool Inside(Button b) => b.GetLogicalAncestors().OfType<Control>().Any(c => c.Name is "prog-workspace" or "prog-properties" or "prog-bottom" or "prog-tools-panel" or "prog-level");
-        var keep = gold.FirstOrDefault(b => b.Name == "prog-first-step") ?? gold.FirstOrDefault(b => !Inside(b));
+        // T-0700: ohne Hauptbefehl im Menüband bleibt die Hauptaktion der Arbeitsfläche golden, wenn das Programm sie mit der Klasse „haupt“ kennzeichnet (z. B. „Spielen“)
+        var keep = gold.FirstOrDefault(b => b.Name == "prog-first-step") ?? gold.FirstOrDefault(b => !Inside(b)) ?? gold.FirstOrDefault(b => b.Classes.Contains("haupt") && b.IsVisible);
         foreach (var b in gold) if (!ReferenceEquals(b, keep)) QuietGold(b);
+        // die Akzentklasse (Fluent-Akzent) wird zur goldenen Fläche – keine Klasse „accent“ mehr in der Hülle
+        if (keep is not null && keep.Classes.Contains("accent")) { keep.Classes.Remove("accent"); keep.Background = Accent; keep.Foreground = Brushes.White; }
     }
 
     /// <summary>V-02: Eigenschaften-Spalte zeigen, auch wenn sie in „Einfach“ eingeklappt oder von Hand ausgeblendet ist (für erste Schritte wie „Namen eingeben“).</summary>
@@ -1026,20 +1034,29 @@ public partial class MainWindow
             ]),
         };
         var level = ProgramLevel;
+        var blocker = spec.Blocker?.Invoke(d); // V-09: fehlt etwas, ist „Jetzt einrichten“ der nächste Schritt (golden), die Hauptaktion bleibt bedienbar, aber ruhig
+        if (blocker is not null) goldGiven = true;
         foreach (var (g, cmds) in spec.Ribbon)
         {
             if (!UserLevel.Shows(level, spec.GroupLevels.GetValueOrDefault(g))) continue;
-            var shown = cmds.Where(c => UserLevel.Shows(level, spec.LevelOf(c))).Select(c => (Control)RBtn("prog-cmd-" + c.Name, c.Label, () => ProgramRun(key, () => c.Run(d)), c.Primary && !goldGiven && (goldGiven = true), c.Tip)).ToList();
+            var shown = new List<Control>();
+            foreach (var c in cmds.Where(c => UserLevel.Shows(level, spec.LevelOf(c))))
+            {
+                var cb = RBtn("prog-cmd-" + c.Name, c.Label, () => ProgramRun(key, () => c.Run(d)), c.Primary && !goldGiven && (goldGiven = true), c.Tip);
+                if (c.Name == blocker?.Replaces) cb.Tag = SimpleIntoMore; // tut dasselbe wie „Jetzt einrichten“ – in „Einfach“ unter „Mehr“ statt doppelt im Menüband
+                shown.Add(cb);
+                if (c.Primary && blocker is not null && !shown.Any(x => x.Name == "prog-blocker")) shown.Add(BlockerChip("prog-blocker", blocker));
+            }
             if (shown.Count > 0) groups.Add((g, shown));
         }
         if (spec.Exports.Count > 0)
-            groups.Add(("Exportieren", spec.Exports.Take(level == UserLevel.Einfach ? spec.SimpleExports : int.MaxValue).Select(x => (Control)RBtn("prog-export-" + x.Name, x.Label, () => ProgramRun(key, () =>
+            groups.Add(("Exportieren", spec.Exports.Where((x, i) => level != UserLevel.Einfach || i < spec.SimpleExports || x.Name == spec.PrimaryExport).Select(x => (Control)RBtn("prog-export-" + x.Name, x.Label, () => ProgramRun(key, () =>
             {
                 var file = Path.Combine(WorkFolder(spec.Folder), DevStudio.SafeName(d.Title) + x.Extension);
                 var res = x.Write(d, file);
                 _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
                 _progMsg[key] = "Exportiert: " + res; NotifyFileResult(_progMsg[key]);
-            }))).ToList()));
+            }), x.Name == spec.PrimaryExport && !goldGiven && (goldGiven = true))).ToList()));
         if (level == UserLevel.Profi) groups.Add(("Profi", ProTools(spec, d)));
         var help = new List<Control>();
         if (spec.Help.Length > 0) help.Add(RBtn("prog-help", "? Hilfe", () => Toast(spec.Help)));

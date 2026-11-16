@@ -53,6 +53,20 @@ public static class GlyphIcons
         ["●"] = G("M12,6A6,6 0 1,0 12,18A6,6 0 1,0 12,6Z", ""), ["⏺"] = G("M12,6A6,6 0 1,0 12,18A6,6 0 1,0 12,6Z", "Aufnahme"),
     };
 
+    /// <summary>T-0700: Ausrichtungs-Symbole (vier Zeilen, je nach Ausrichtung eingerückt) – statt Dreiecken, die nach „Abspielen“ oder „Zurück“ aussehen.</summary>
+    public static readonly IReadOnlyDictionary<string, string> AlignPaths = new Dictionary<string, string>
+    {
+        ["links"] = "M3,5H21V7H3ZM3,9H14V11H3ZM3,13H21V15H3ZM3,17H14V19H3Z",
+        ["mitte"] = "M3,5H21V7H3ZM7,9H17V11H7ZM3,13H21V15H3ZM7,17H17V19H7Z",
+        ["rechts"] = "M3,5H21V7H3ZM10,9H21V11H10ZM3,13H21V15H3ZM10,17H21V19H10Z",
+        ["block"] = "M3,5H21V7H3ZM3,9H21V11H3ZM3,13H21V15H3ZM3,17H21V19H3Z",
+    };
+
+    /// <summary>Ausrichtungs-Symbol in der Schriftfarbe von <paramref name="owner"/> (links, mitte, rechts, block).</summary>
+    public static Avalonia.Controls.Shapes.Path AlignIcon(string kind, Avalonia.Controls.Primitives.TemplatedControl owner, double size = 15) =>
+        new() { Name = "align-icon-" + kind, Data = Geometry.Parse(AlignPaths[kind]), Stretch = Stretch.Uniform, Width = size, Height = size,
+            [!Shape.FillProperty] = owner[!Avalonia.Controls.Primitives.TemplatedControl.ForegroundProperty] };
+
     static bool _on;
 
     /// <summary>V-05 (T-0684): Zeichen, die je nach Stelle etwas anderes bedeuten – das Dreieck ist „Abspielen“ in einer Abspiel-Leiste,

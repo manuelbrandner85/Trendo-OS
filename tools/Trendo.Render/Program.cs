@@ -812,6 +812,7 @@ else if (shot == "seite")
         win.BackupSelected = z; win.BackupFile = "Projekte/Brief an Erika Muster.txt"; win.Show("sicherung");
     }
     if (Environment.GetEnvironmentVariable("TRENDO_3D") is { Length: > 0 }) { win.Show("3d"); foreach (var sh in new[] { "cube", "sphere", "cylinder", "torus" }) win.Studio3DAddShape(sh); win.Studio3DSelect(1); } // 3D-Modelle erstellen mit Arbeitsfläche
+    if (Environment.GetEnvironmentVariable("TRENDO_PROGTPL") is not { Length: > 0 } && Environment.GetEnvironmentVariable("TRENDO_LEVEL") is { Length: > 0 } lvPage) { win.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Of(lvPage)); win.Show(page); } // T-0700: Stufe auch für Seiten ohne Vorlage
     if (Environment.GetEnvironmentVariable("TRENDO_PROGTPL") is { Length: > 0 } tpl) { if (Environment.GetEnvironmentVariable("TRENDO_LEVEL") is { Length: > 0 } lv) win.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Of(lv)); win.ProgramNew(page, tpl); if (Environment.GetEnvironmentVariable("TRENDO_GAMESEC") is { Length: > 0 } gs) win.GameSection = gs; win.Show(page); } // Programm mit Vorlage öffnen
     if (Environment.GetEnvironmentVariable("TRENDO_PROGDATA") is { Length: > 0 } progData && File.Exists(progData) && win.ProgramActive(page) is { } pdDoc
         && System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(progData).Replace("{root}", root.Replace("\\", "\\\\"))) is System.Text.Json.Nodes.JsonObject pdJson) // T-0699: Dokumentfelder setzen (z. B. echte Erkennungen, Szenen mit Bildern), um den Arbeitsstand im Bild zu prüfen

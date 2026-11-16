@@ -95,7 +95,13 @@ public partial class MainWindow
         var box = KrBox(d, "text", "book-text", "# Kapitel 1", true, Render);
         box.FontFamily = new FontFamily("Georgia, Cambria, serif"); box.FontSize = 15; box.MinHeight = 460;
         Render(d.Text("text"));
-        return new Grid { ColumnDefinitions = new ColumnDefinitions("2*,14,*"), Margin = new Thickness(4, 0, 10, 4), Children = { box, Pos(KrCard(right, "book-card"), 2) } };
+        // V-12 (T-0700): Kapitel, Fett, Kursiv und Liste per Knopf statt „#“ und „**“ tippen
+        var write = WithWriteMarks(box, "book",
+            (Trendo.Core.Text.WriteMarks.Kind.Heading, "Kapitelüberschrift", "Macht die Zeile zur Kapitelüberschrift (noch einmal: wieder normaler Text)"),
+            (Trendo.Core.Text.WriteMarks.Kind.Bold, "Fett", "Markiertes fett – ohne Markierung ein Beispielwort zum Überschreiben"),
+            (Trendo.Core.Text.WriteMarks.Kind.Italic, "Kursiv", "Markiertes schräg"),
+            (Trendo.Core.Text.WriteMarks.Kind.List, "Aufzählung", "Zeilen als Aufzählung"));
+        return new Grid { ColumnDefinitions = new ColumnDefinitions("2*,14,*"), Margin = new Thickness(4, 0, 10, 4), Children = { write, Pos(KrCard(right, "book-card"), 2) } };
     }
 
     Control BookProperties(ProgramDocument d)
@@ -705,6 +711,8 @@ public partial class MainWindow
         Workspace = ImgAiWorkspace,
         Properties = ImgAiProperties,
         Status = d => (CoverModel() is { } m ? "Bild-KI: " + m.Model.Name : ImageAiOverride is not null ? "Bild-KI: Test" : "Bild-KI nicht eingerichtet") + $" · {ImgList(d).Count} Bilder",
+        // V-09 (T-0700): fehlt die Bild-KI, steht das direkt an „Bilder malen“ – nicht nur in der Statuszeile
+        Blocker = _ => ImageAiOverride is null && (CoverModel() is null || _opt.Isolated) ? new ProgramBlocker("Bild-KI fehlt", "Jetzt einrichten", () => Show("ki-bibliothek"), "img-setup") : null,
         Help = "Beschreibe, was auf dem Bild sein soll, wähle oben Stil und Format und klicke „Bilder malen“. Beim ersten Mal richtest du die Bild-KI in der KI-Bibliothek ein. Keine echten Personen, keine fremden Marken oder Figuren. Neben jedem Bild liegt eine Datei mit dem Herkunftsnachweis.",
     }, "bild ki", "bilder mit ki", "ki bild", "bild erzeugen", "bild malen", "text zu bild", "stable diffusion", "sdxl", "ki-kunst", "illustration erzeugen");
 
