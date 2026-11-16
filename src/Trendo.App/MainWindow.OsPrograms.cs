@@ -86,7 +86,7 @@ public sealed partial class MainWindow
         Control Group(string g, List<Control> items, bool label)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
-            foreach (var it in items) { it.Margin = new Thickness(0); it.VerticalAlignment = VerticalAlignment.Center; Flatten(it, _style == "linux" && it.Name == "prog-save"); row.Children.Add(it); }
+            foreach (var it in items) { it.Margin = new Thickness(0); it.VerticalAlignment = VerticalAlignment.Center; Flatten(it, _style == "linux" ? it.Name == "prog-save" : it is Button gb && IsGold(gb)); row.Children.Add(it); } // T-0686 (V-03): Windows und Mac heben die eine Hauptaktion des Programms hervor; GNOME behält seine Gewohnheit (empfohlene Aktion „Speichern“ in der Kopfleiste)
             return label ? new StackPanel { Spacing = 1, Children = { row, new TextBlock { Text = g, FontSize = 10.5, Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center } } } : row;
         }
         Control Sep(double h) => new Border { Width = 1, Height = h, Background = Edge, Margin = new Thickness(8, 0), VerticalAlignment = VerticalAlignment.Center };
