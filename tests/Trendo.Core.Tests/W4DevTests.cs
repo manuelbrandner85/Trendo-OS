@@ -37,18 +37,24 @@ public class W4_Core07_DevStudio
     public void Templates_build()
     {
         var root = Tmp();
+        var fehlt = new List<string>();
         if (Cli.Find(OperatingSystem.IsWindows() ? "python" : "python3") is not null)
             Assert.True(DevStudio.RunTests(DevStudio.Create(root, "python", "py")).Ok);
+        else fehlt.Add("Python");
         if (Cli.Find("node") is not null)
         {
             var r = DevStudio.RunTests(DevStudio.Create(root, "node", "nd"));
             Assert.True(r.Ok, r.Err + r.Out);
         }
+        else fehlt.Add("Node.js");
         if (Cli.Find("dotnet") is not null)
         {
             var r = DevStudio.RunTests(DevStudio.Create(root, "dotnet-console", "cs"));
             Assert.True(r.Ok, r.Err + r.Out);
         }
+        else fehlt.Add(".NET");
         Assert.False(DevStudio.RunTests(DevStudio.Create(root, "web", "w")).Ok);
+        // T-0687: fehlt ein Werkzeug, ist dessen Vorlage ungeprüft – ehrlich überspringen statt grün melden
+        if (fehlt.Count > 0) Trendo.Core.Tests.Ueberspringen.Weil(string.Join(", ", fehlt) + " fehlt auf diesem PC – die Vorlage dazu wurde nicht gebaut und getestet.");
     }
 }

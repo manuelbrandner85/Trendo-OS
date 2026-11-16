@@ -1,0 +1,24 @@
+# Echtlauf 7zip – 7-Zip packt, Trendos Entpacker packt aus, byte-gleich
+Datum: 2026-11-16T02:45:24
+Fundort: C:\Users\<user>\AppData\Local\TrendoWerkzeuge\7zip\7z.exe
+Suchweg: DependencyManager
+Version: 26.05
+
+## Fachlauf (Helfer: 7zip) – Exit 0, 0.3 s
+02:45:24 $ 7z.exe a -t7z -mx=5 C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-77924\7zip\probe.7z .
+02:45:24   Exit 0 nach 0,1 s
+  | 7-Zip 26.05 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-10-21
+  | Scanning the drive:
+  | 1 folder, 2 files, 300061 bytes (294 KiB)
+  | Creating archive: C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-77924\7zip\probe.7z
+  | Add new data to archive: 1 folder, 2 files, 300061 bytes (294 KiB)
+  | Files read from disk: 2
+  | Archive size: 300281 bytes (294 KiB)
+  | Everything is Ok
+02:45:24 Archive7z.Extract: 2 Dateien
+02:45:24   brief.txt: gleich
+02:45:24   unter\daten.bin: gleich
+
+
+ERGEBNIS: ECHT-GRÜN (0.3 s)
+- Fachlauf 7zip: ECHT-GRÜN

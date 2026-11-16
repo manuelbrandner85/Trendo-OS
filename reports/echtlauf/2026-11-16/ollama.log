@@ -1,0 +1,13 @@
+# Echtlauf ollama – Lokale KI beantwortet eine Rechenfrage
+Datum: 2026-11-16T02:52:08
+Fundort: C:\Users\<user>\AppData\Local\TrendoWerkzeuge\ollama\ollama.exe
+Suchweg: DependencyManager (Vollpaket ollama/ollama.exe, bekannte Orte, winget, PATH)
+Version: ollama version is 0.40.11
+
+## Fachlauf (Helfer: ollama) – Exit 1, 4.0 s
+02:52:09 Ollama-Dienst läuft bereits – wird nur benutzt, nicht beendet.
+02:52:12 Antwort nach 3,6 s: 32
+
+
+ERGEBNIS: ROT (4.0 s)
+- Fachlauf ollama: ROT – Antwort nach 3,6 s: 32

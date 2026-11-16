@@ -1,0 +1,10 @@
+# Echtlauf unreal – Unreal-Projekt kompilieren und starten
+Datum: 2026-11-16T02:37:37
+Fundort: C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+Suchweg: GameStudio.FindEngines (LauncherInstalled.dat)
+Version: ++UE5+Release-5.8-CL-58902052
+
+BLOCKIERT: Nicht automatisiert: Trendos Unreal-Projekt enthält ein C++-Modul; Kompilieren und Shader dauern über 30 min. Letzte echte Belege: reports/paket01/unreal-*-e2e.md (ältere Stände).
+
+ERGEBNIS: BLOCKIERT (0.0 s)
+- Nicht automatisiert: Trendos Unreal-Projekt enthält ein C++-Modul; Kompilieren und Shader dauern über 30 min. Letzte echte Belege: reports/paket01/unreal-*-e2e.md (ältere Stände).
