@@ -246,6 +246,12 @@ public partial class MainWindow
                 Pos(KrBtn($"cards-g-{n}-del", "✕", () => CardChange(d, "Gast entfernt", x => x.Gaeste.RemoveAll(y => y.Id == id)), key: CardKey), 10) } });
         }
         sp.Children.Add(KrCard(g, "cards-guests-card"));
+        // T-0705: Foto auf die Arbeitsfläche ziehen = Bild der gewählten Seite; CSV = Gästeliste einlesen
+        BueroFileDrop(sp, CardKey, BueroExt(".jpg", ".jpeg", ".png", ".csv", ".txt"), "ein Foto (JPG, PNG) oder eine Gästeliste (CSV)", (dd, files) =>
+        {
+            foreach (var file in files)
+                if (Path.GetExtension(file).ToLowerInvariant() is ".csv" or ".txt") CardImportCsv(dd, file); else CardSetImage(dd, file);
+        });
         return sp;
     }
 

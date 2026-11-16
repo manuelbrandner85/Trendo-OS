@@ -82,7 +82,7 @@ public partial class MainWindow
             d => ProgramRun(ScanKey, () => { if (ScanPages(d).Count == 0) ScanSetModeAll(d, m.Id); else ScanSetMode(d, ScanSelected(d), m.Id); }),
             () => ProgramActive(ScanKey) is { } a && ScanModeOf(a, ScanSelected(a)) == m.Id))],
         // T-0702 (V-02): noch keine Seite – erst Fotos holen
-        FirstStep = new("Fotos hinzufügen …", "Wähl Fotos von Briefen, Rechnungen oder Whiteboards – Trendo findet das Blatt, rückt es gerade und macht daraus eine saubere PDF.",
+        FirstStep = new("Fotos hinzufügen …", "Wähl Fotos von Briefen, Rechnungen oder Whiteboards oder zieh sie hierher – Trendo findet das Blatt, rückt es gerade und macht daraus eine saubere PDF.",
             d => _ = ScanPickFiles(d), d => ScanPages(d).Count == 0),
         Workspace = DocScanWorkspace,
         Properties = DocScanProperties,
@@ -364,7 +364,15 @@ public partial class MainWindow
 
     // ---------- Oberfläche ----------
 
+    /// <summary>T-0705: Fotos aus dem Explorer auf die Arbeitsfläche ziehen (auch auf die Karte „erster Schritt“).</summary>
     Control DocScanWorkspace(ProgramDocument d)
+    {
+        var c = DocScanWorkspaceCore(d);
+        BueroFileDrop(c, ScanKey, BueroExt(ScanExt), "Fotos oder Bilder (JPG, PNG, WEBP, BMP, TIFF)", (dd, files) => ScanAddFiles(dd, files));
+        return c;
+    }
+
+    Control DocScanWorkspaceCore(ProgramDocument d)
     {
         var pages = ScanPages(d);
         if (pages.Count == 0)
@@ -391,6 +399,17 @@ public partial class MainWindow
                 Content = new StackPanel { Spacing = 2, Children = { thumb, new TextBlock { Text = $"Seite {i + 1} · {DocScan.ModeName(pages[i].Mode ?? d.Text("mode", "dokument"))}", FontSize = 10.5, Foreground = Muted } } } };
             ToolTip.SetTip(b, Path.GetFileName(pages[i].Src));
             b.Click += (_, _) => { ScanSelect(d, ii); Show(ScanKey); };
+            // T-0705: Seite in der Leiste an eine andere Stelle ziehen; Rechtsklick für Drehen, Ecken, Reihenfolge, Entfernen
+            BueroReorder(list, b, i, ScanKey, (from, to) => ScanMove(d, from, to - from));
+            b.ContextMenu = BueroMenu(ScanKey, "scan-thumb-menu-" + i, () => ScanSelect(d, ii),
+                ("scan-ctx-rotate", "⟳ Drehen", () => ScanRotate(d, ii, 1), true),
+                ("scan-ctx-auto", "Kanten finden", () => ScanAutoCorners(d, ii), true),
+                ("scan-ctx-full", "Ganzes Bild", () => ScanSetCorners(d, ii, null), true),
+                ("-", "", () => { }, true),
+                ("scan-ctx-up", "Nach vorn", () => ScanMove(d, ii, -1), ii > 0),
+                ("scan-ctx-down", "Nach hinten", () => ScanMove(d, ii, 1), ii < pages.Count - 1),
+                ("-", "", () => { }, true),
+                ("scan-ctx-del", "Seite entfernen", () => ScanDelete(d, ii), true));
             list.Children.Add(b);
         }
         var left = new ScrollViewer { Content = list, Width = 170, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };

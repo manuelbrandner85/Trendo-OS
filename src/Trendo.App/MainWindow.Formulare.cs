@@ -77,7 +77,7 @@ public partial class MainWindow
         ],
         Tools = [.. FoTools.Select(t => new ProgramTool("fo-tool-" + t.Id, t.Icon, t.Name, t.Tip, _ => FoMode = t.Id, () => FoMode == t.Id))],
         // T-0702 (V-02): noch kein Formular – erst öffnen
-        FirstStep = new("Formular öffnen …", "Öffne ein PDF-Formular – mit oder ohne Felder. Du füllst es direkt auf der Seite aus, das Original bleibt unverändert.",
+        FirstStep = new("Formular öffnen …", "Öffne ein PDF-Formular oder zieh es hierher – mit oder ohne Felder. Du füllst es direkt auf der Seite aus, das Original bleibt unverändert.",
             d => _ = FoPick(d), d => d.Text("file").Length == 0),
         Workspace = FoWorkspace,
         Properties = FoProperties,
@@ -307,7 +307,15 @@ public partial class MainWindow
 
     static Control Dock(Control c, Avalonia.Controls.Dock side) { DockPanel.SetDock(c, side); return c; }
 
+    /// <summary>T-0705: PDF-Formular aus dem Explorer auf die Arbeitsfläche ziehen = öffnen (auch auf die Karte „erster Schritt“).</summary>
     Control FoWorkspace(ProgramDocument d)
+    {
+        var c = FoWorkspaceCore(d);
+        BueroFileDrop(c, FoKey, BueroExt(".pdf"), "ein PDF-Formular", (dd, files) => FoOpen(dd, files[0]));
+        return c;
+    }
+
+    Control FoWorkspaceCore(ProgramDocument d)
     {
         var file = d.Text("file");
         if (file.Length == 0 || !File.Exists(file))
