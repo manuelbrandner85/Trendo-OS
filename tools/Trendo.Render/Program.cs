@@ -599,6 +599,14 @@ else if (shot == "seite")
         Cli.Run(ffm, ["-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=220:duration=20", M("musik.mp3")], md, 120000);
         win.ProgramNew("schnitt"); win.EditAdd(M("titelbild.png")); win.EditAdd(M("ausflug.mp4")); win.EditAdd(M("abendhimmel.mp4")); win.EditAdd(M("musik.mp3"), music: true);
         var doc = win.ProgramActive("schnitt")!; doc.Edit("Überblenden/Text", x => { Trendo.Core.Media.VideoEdit.SetClip(x, 0, 1, "Unser Ausflug"); Trendo.Core.Media.VideoEdit.SetClip(x, 1, 1.5, ""); }); doc.Set("playhead", 2.5); win.EditSelected = ("clips", 0); win.Show("schnitt");
+        if (Environment.GetEnvironmentVariable("TRENDO_SCHNITT") == "look") // T-0695: fertiges Vorschaubild (Look, Titel) mit echtem FFmpeg abwarten
+        {
+            win.EditFfmpegPath = ffm;
+            doc.Edit("Look", x => Trendo.Core.Media.VideoPro.SetFx(x, Trendo.Core.Media.VideoEdit.Clips(x)[0].Id, Trendo.Core.Media.VideoPro.Looks.First(l => l.Id == "warm").Fx));
+            win.Show("schnitt"); var lw0 = DateTime.UtcNow;
+            while ((win.EditLookTask is null || !win.EditLookTask.IsCompleted) && DateTime.UtcNow - lw0 < TimeSpan.FromSeconds(30)) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(30); }
+            win.Show("schnitt");
+        }
     }
     if (Environment.GetEnvironmentVariable("TRENDO_WF") is { Length: > 0 }) // Ablaufplan mit Vorlage
     {
