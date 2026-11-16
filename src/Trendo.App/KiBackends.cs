@@ -39,6 +39,18 @@ public sealed class OllamaBackend(string baseUrl = "http://127.0.0.1:11434", Htt
         catch { return []; }
     }
 
+    /// <summary>T-0712: vorhandene Modelle mit Größe von GET /api/tags. Null, wenn Ollama nicht läuft oder nicht antwortet.</summary>
+    public async Task<IReadOnlyList<InstalledModel>?> InstalledAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct); cts.CancelAfter(2000);
+            using var r = await _http.GetAsync("/api/tags", cts.Token);
+            return r.IsSuccessStatusCode ? KiModel.ParseTags(await r.Content.ReadAsStringAsync(cts.Token)) : null;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or OperationCanceledException) { return null; }
+    }
+
     /// <summary>Modell aus Ollama entfernen (DELETE /api/delete) – gibt den Speicherplatz frei.</summary>
     public async Task<bool> DeleteAsync(string model, CancellationToken ct = default)
     {

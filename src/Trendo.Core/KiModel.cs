@@ -156,43 +156,113 @@ public static class KiModel
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return []; }
     }
 
-    /// <summary>Vorhandene Ollama-Modelle aus den Manifesten (models/manifests/registry.ollama.ai/library/&lt;name&gt;/&lt;tag&gt;) – ohne laufendes Ollama.
-    /// Größe = Summe der Gewichte-Schichten (application/vnd.ollama.image.model und .projector).</summary>
+    /// <summary>Ablage der Manifeste je Ollama-Version: älter „manifests/registry.ollama.ai/library“, neuer zusätzlich „manifests-v2/ollama.com/library“.</summary>
+    static readonly string[][] ManifestLibs = [["manifests", "registry.ollama.ai", "library"], ["manifests-v2", "ollama.com", "library"]];
+
+    /// <summary>Vorhandene Ollama-Modelle aus den Manifesten (&lt;root&gt;/manifests/registry.ollama.ai/library/&lt;name&gt;/&lt;tag&gt;, neuere Ollama-Versionen
+    /// auch manifests-v2/ollama.com/library) – ohne laufendes Ollama. Größe = Summe der Gewichte-Schichten (application/vnd.ollama.image.model und .projector).</summary>
     public static IReadOnlyList<InstalledModel> ScanManifests(IEnumerable<string> modelRoots)
     {
         var res = new Dictionary<string, InstalledModel>();
         foreach (var root in modelRoots)
-        {
-            var lib = Path.Combine(root, "manifests", "registry.ollama.ai", "library");
-            if (!Directory.Exists(lib)) continue;
-            try
+            foreach (var parts in ManifestLibs)
             {
-                foreach (var dir in Directory.EnumerateDirectories(lib))
-                    foreach (var file in Directory.EnumerateFiles(dir))
-                    {
-                        var tag = Path.GetFileName(dir) + ":" + Path.GetFileName(file);
-                        if (res.ContainsKey(tag)) continue;
-                        try
+                var lib = Path.Combine([root, .. parts]);
+                if (!Directory.Exists(lib)) continue;
+                try
+                {
+                    foreach (var dir in Directory.EnumerateDirectories(lib))
+                        foreach (var file in Directory.EnumerateFiles(dir))
                         {
-                            using var doc = JsonDocument.Parse(File.ReadAllText(file));
-                            long bytes = 0;
-                            if (doc.RootElement.TryGetProperty("layers", out var layers))
-                                foreach (var l in layers.EnumerateArray())
-                                    if (l.TryGetProperty("mediaType", out var mt) && mt.GetString() is "application/vnd.ollama.image.model" or "application/vnd.ollama.image.projector" && l.TryGetProperty("size", out var s))
-                                        bytes += s.GetInt64();
-                            if (bytes > 0) res[tag] = new(tag, bytes);
+                            var tag = Path.GetFileName(dir) + ":" + Path.GetFileName(file);
+                            if (res.ContainsKey(tag)) continue;
+                            try
+                            {
+                                using var doc = JsonDocument.Parse(File.ReadAllText(file));
+                                long bytes = 0;
+                                if (doc.RootElement.TryGetProperty("layers", out var layers))
+                                    foreach (var l in layers.EnumerateArray())
+                                        if (l.TryGetProperty("mediaType", out var mt) && mt.GetString() is "application/vnd.ollama.image.model" or "application/vnd.ollama.image.projector" && l.TryGetProperty("size", out var s))
+                                            bytes += s.GetInt64();
+                                if (bytes > 0) res[tag] = new(tag, bytes);
+                            }
+                            catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException or InvalidOperationException or FormatException) { }
                         }
-                        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException or InvalidOperationException or FormatException) { }
-                    }
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        }
         return res.Values.OrderBy(m => m.Tag, StringComparer.Ordinal).ToList();
     }
 
-    /// <summary>Ordner, in denen Ollama Modelle ablegt: eigener Ordner der Person (~/.ollama/models) und Trendos Werkzeugordner (TrendoWerkzeuge/model).</summary>
-    public static IEnumerable<string> ModelRoots(string toolsRoot) =>
-        [Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ollama", "models"), Path.Combine(toolsRoot, "model")];
+    /// <summary>T-0712: Ordner, in denen Ollama Modelle ablegen kann, in dieser Reihenfolge und ohne Doppelte:
+    /// OLLAMA_MODELS aus der Prozessumgebung, OLLAMA_MODELS aus der Benutzerumgebung (nur gelesen – gilt für ein Ollama, das nach dem Setzen gestartet wurde),
+    /// der Standardordner ~/.ollama/models und Trendos eigener Ordner &lt;Werkzeuge&gt;/model (dorthin zeigt Trendo sein Ollama, <see cref="Vollpaket.ConfigureOllama"/>).
+    /// <paramref name="env"/> ersetzt das Lesen der Umgebung (Tests).</summary>
+    public static IReadOnlyList<string> ModelRoots(string toolsRoot, Func<string, EnvironmentVariableTarget, string?>? env = null)
+    {
+        env ??= ReadEnv;
+        var list = new List<string>();
+        void Add(string? p)
+        {
+            if (string.IsNullOrWhiteSpace(p)) return;
+            try { p = Path.GetFullPath(Environment.ExpandEnvironmentVariables(p.Trim().Trim('"'))); } catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return; }
+            if (!list.Any(x => string.Equals(x.TrimEnd('\\', '/'), p.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))) list.Add(p);
+        }
+        Add(env("OLLAMA_MODELS", EnvironmentVariableTarget.Process));
+        if (OperatingSystem.IsWindows()) Add(env("OLLAMA_MODELS", EnvironmentVariableTarget.User));
+        Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ollama", "models"));
+        Add(Path.Combine(toolsRoot, "model"));
+        return list;
+    }
+
+    static string? ReadEnv(string name, EnvironmentVariableTarget target)
+    {
+        try { return Environment.GetEnvironmentVariable(name, target); }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return null; }
+    }
+
+    /// <summary>Antwort von GET /api/tags (lokales Ollama) → Modelle mit Größe. Null bei unlesbarer Antwort.</summary>
+    public static IReadOnlyList<InstalledModel>? ParseTags(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("models", out var models) || models.ValueKind != JsonValueKind.Array) return null;
+            var res = new Dictionary<string, InstalledModel>();
+            foreach (var m in models.EnumerateArray())
+            {
+                var name = m.TryGetProperty("name", out var n) ? n.GetString() : m.TryGetProperty("model", out var n2) ? n2.GetString() : null;
+                if (string.IsNullOrWhiteSpace(name)) continue;
+                if (!name.Contains(':')) name += ":latest";
+                var size = m.TryGetProperty("size", out var s) && s.ValueKind == JsonValueKind.Number ? s.GetInt64() : 0;
+                if (size > 0) res[name] = new(name, size);
+            }
+            return res.Values.OrderBy(m => m.Tag, StringComparer.Ordinal).ToList();
+        }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException) { return null; }
+    }
+
+    /// <summary>Woher die Modellliste stammt und was dabei versucht wurde (für Beleg und Protokoll).</summary>
+    public sealed record ModelScan(IReadOnlyList<InstalledModel> Models, string Source, string Detail);
+
+    /// <summary>T-0712: vorhandene Modelle ermitteln. Reihenfolge: 1. das laufende Ollama selbst (<paramref name="api"/>, GET /api/tags) –
+    /// es kennt genau die Modelle, die es auch laden kann, egal in welchem Ordner sie liegen; 2. ist Ollama nicht erreichbar (null) oder meldet es
+    /// keine Modelle, die Manifeste in <paramref name="roots"/> (erster Ordner mit Modellen zuerst, Doppelte zählen einmal).</summary>
+    public static ModelScan Discover(Func<IReadOnlyList<InstalledModel>?>? api, IReadOnlyList<string> roots)
+    {
+        var apiNote = "Ollama-API nicht gefragt";
+        if (api is not null)
+        {
+            IReadOnlyList<InstalledModel>? fromApi = null;
+            try { fromApi = api(); } catch (Exception e) when (e is HttpRequestException or TaskCanceledException or OperationCanceledException or IOException or AggregateException) { }
+            if (fromApi is { Count: > 0 }) return new(fromApi.OrderBy(m => m.Tag, StringComparer.Ordinal).ToList(), "ollama-api", $"{fromApi.Count} Modelle von Ollama (GET /api/tags)");
+            apiNote = fromApi is null ? "Ollama-API nicht erreichbar" : "Ollama-API meldet keine Modelle";
+        }
+        var found = ScanManifests(roots);
+        var withModels = roots.Where(r => ScanManifests([r]).Count > 0).ToList();
+        return new(found, found.Count > 0 ? "manifeste" : "keine",
+            $"{apiNote}; Manifeste: {found.Count} Modelle" + (withModels.Count > 0 ? " in " + string.Join(", ", withModels) : $" (gesucht in {roots.Count} Ordnern)"));
+    }
 
     static string Size(long b) => b >= G ? (b / G).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) + " GB" : $"{b / (1024 * 1024)} MB";
 }
