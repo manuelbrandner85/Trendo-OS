@@ -807,6 +807,14 @@ else if (shot == "seite")
     }
     if (Environment.GetEnvironmentVariable("TRENDO_3D") is { Length: > 0 }) { win.Show("3d"); foreach (var sh in new[] { "cube", "sphere", "cylinder", "torus" }) win.Studio3DAddShape(sh); win.Studio3DSelect(1); } // 3D-Modelle erstellen mit Arbeitsfläche
     if (Environment.GetEnvironmentVariable("TRENDO_PROGTPL") is { Length: > 0 } tpl) { if (Environment.GetEnvironmentVariable("TRENDO_LEVEL") is { Length: > 0 } lv) win.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Of(lv)); win.ProgramNew(page, tpl); if (Environment.GetEnvironmentVariable("TRENDO_GAMESEC") is { Length: > 0 } gs) win.GameSection = gs; win.Show(page); } // Programm mit Vorlage öffnen
+    if (Environment.GetEnvironmentVariable("TRENDO_PROGDATA") is { Length: > 0 } progData && File.Exists(progData) && win.ProgramActive(page) is { } pdDoc
+        && System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(progData).Replace("{root}", root.Replace("\\", "\\\\"))) is System.Text.Json.Nodes.JsonObject pdJson) // T-0699: Dokumentfelder setzen (z. B. echte Erkennungen, Szenen mit Bildern), um den Arbeitsstand im Bild zu prüfen
+    {
+        if (pdJson["_kopie"] is System.Text.Json.Nodes.JsonObject kp && kp["von"]?.ToString() is { } von && kp["nach"]?.ToString() is { } nach && Directory.Exists(von))
+        { var to = Path.Combine(root, nach); Directory.CreateDirectory(to); foreach (var f in Directory.GetFiles(von)) File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true); }
+        pdJson.Remove("_kopie");
+        pdDoc.Edit("Stand", x => { foreach (var (k, v) in pdJson) x[k] = v?.DeepClone(); }); win.Show(page);
+    }
     if (Environment.GetEnvironmentVariable("TRENDO_FILM_DEMO") is { } filmDemo && win.ProgramActive("film-programm") is { } filmDoc) // T-0693: „Filme machen“, Schritt 3 – mit Einstellungen und (optional, durch ; getrennt) eigenen Bildern
     {
         if (Trendo.Core.Film.FilmCut.Shots(filmDoc.Data).Count == 0 && filmDemo != "leer") filmDoc.Set("script", Trendo.Core.Film.Fountain.InsertSuggestedShots(filmDoc.Text("script")), "Einstellungen vorgeschlagen");
