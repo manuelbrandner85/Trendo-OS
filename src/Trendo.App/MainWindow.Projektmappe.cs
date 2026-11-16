@@ -123,6 +123,8 @@ public partial class MainWindow
                 right.Children.Add(new DockPanel { Children = { Dk(new TextBlock { Text = v, Foreground = Text, FontSize = 12 }, Avalonia.Controls.Dock.Right), new TextBlock { Text = k, Foreground = Muted, FontSize = 12 } } });
             var note = new TextBox { Name = "proj-note", Text = _core.Projects.Note(pid), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 90, PlaceholderText = "Notiz zum Projekt – Ziel, Stand, Ideen …", FontSize = 12 };
             note.LostFocus += (_, _) => { if ((note.Text ?? "") != _core.Projects.Note(pid)) _core.Projects.SetNote(pid, note.Text ?? ""); };
+            // T-0726: Getipptes schon nach der Tipp-Pause speichern (vorher erst beim Verlassen des Felds – ein Absturz verlor die ganze Notiz)
+            SaveOnPause(note, () => { if ((note.Text ?? "") != _core.Projects.Note(pid)) _core.Projects.SetNote(pid, note.Text ?? ""); });
             right.Children.Add(H("Notiz", 13)); right.Children.Add(note);
             right.Children.Add(H("Aktionen", 13));
             var open = new Button { Name = "btn-open-folder-" + pid, Content = "Ordner im Explorer öffnen (Freigabe nötig)", FontSize = 12, HorizontalAlignment = HorizontalAlignment.Stretch };

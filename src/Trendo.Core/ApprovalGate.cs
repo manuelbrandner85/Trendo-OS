@@ -237,21 +237,50 @@ public sealed class ApprovalGate
     };
     sealed record StoreFile(int Version, List<Stored> Requests);
 
-    /// <summary>Nur offene, fortsetzbare, nicht abgelaufene Anfragen – atomar (alte oder neue Fassung, nie eine halbe). Aufruf unter <c>_lock</c>.</summary>
+    /// <summary>Nur offene, fortsetzbare, nicht abgelaufene Anfragen – atomar (alte oder neue Fassung, nie eine halbe). Aufruf unter <c>_lock</c>.
+    /// T-0726: zwischen Prozessen gesperrt (<see cref="LockStore"/>) und zusammengeführt – Anfragen, die ein anderes Trendo-Fenster mit demselben
+    /// Datenordner abgelegt hat, bleiben erhalten (vorher überschrieb jedes Fenster die Ablage mit nur seinen eigenen Anfragen).
+    /// Ausgenommen: was dieses Tor kennt (es hat entschieden oder hält sie offen) und was es beim Laden als abgelaufen/ungültig verworfen hat.</summary>
     private void Save()
     {
         if (_store is null) return;
-        var now = _time.GetLocalNow();
-        var keep = _requests.Values.Where(r => r.Resumable && r.State == ApprovalState.Pending && r.ExpiresAt >= now)
-            .Select(r => new Stored(r.Id, r.Action, r.Target, r.ExpiresAt)).ToList();
         try
         {
+            using var sperre = LockStore();
+            var now = _time.GetLocalNow();
+            var keep = _requests.Values.Where(r => r.Resumable && r.State == ApprovalState.Pending && r.ExpiresAt >= now)
+                .Where(r => !r.Restored || !ClosedElsewhere(r.Id, decisions: true)) // nach einem Neustart in zwei Fenstern geladen, im anderen schon entschieden
+                .Select(r => new Stored(r.Id, r.Action, r.Target, r.ExpiresAt)).ToList();
+            var others = ReadStore()?.Requests?.Where(x => x is not null && !string.IsNullOrEmpty(x.Id) && !_requests.ContainsKey(x.Id) && !_dropped.Contains(x.Id) && x.ExpiresAt >= now) ?? [];
+            keep.AddRange(others.DistinctBy(x => x.Id));
             if (keep.Count == 0) { if (File.Exists(_store)) File.Delete(_store); return; }
             AtomicFile.WriteAllText(_store, JsonSerializer.Serialize(new StoreFile(1, keep)));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             audit.Append("core", "approval.store.failed", e.GetType().Name); // Freigaben laufen weiter, nur der Neustart-Schutz fehlt
+        }
+    }
+
+    /// <summary>T-0726: beim Laden verworfene Einträge (abgelaufen, ungültig) – sie werden beim Zusammenführen nicht wieder übernommen.</summary>
+    private readonly HashSet<string> _dropped = new(StringComparer.Ordinal);
+
+    private StoreFile? ReadStore()
+    {
+        try { return File.Exists(_store) ? JsonSerializer.Deserialize<StoreFile>(File.ReadAllText(_store!)) : null; }
+        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return null; }
+    }
+
+    /// <summary>T-0726: Sperre der Ablage zwischen Prozessen – eine Sperrdatei neben offen.json, exklusiv geöffnet (das Betriebssystem gibt sie beim
+    /// Prozessende frei, auch nach einem Absturz). Wartet höchstens rund 1 s, dann <see cref="IOException"/> (die Ablage wird dann einmal nicht geschrieben).</summary>
+    private FileStream LockStore()
+    {
+        var f = _store + ".sperre";
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(f))!);
+        for (var i = 0; ; i++)
+        {
+            try { return new FileStream(f, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1); }
+            catch (IOException) when (i < 100) { Thread.Sleep(10); } // höchstens ~1 s (läuft unter _lock, z. B. auch beim Not-Stopp)
         }
     }
 
@@ -275,26 +304,26 @@ public sealed class ApprovalGate
     {
         if (_store is null || !File.Exists(_store)) return;
         StoreFile? file;
-        try { file = JsonSerializer.Deserialize<StoreFile>(File.ReadAllText(_store)); }
-        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { file = null; }
+        try { using (LockStore()) file = ReadStore(); } // T-0726: nicht mitten in den Schreibvorgang eines anderen Fensters hinein lesen
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { file = null; } // Start darf daran nie scheitern
         var now = _time.GetLocalNow();
         var restored = new List<string>();
         int expired = 0, rejected = 0;
         if (file is { Version: 1, Requests: { Count: > 0 } list })
         {
             IReadOnlyList<AuditEntry> log;
-            try { log = audit.Verify() ? audit.ReadAll() : []; }
+            try { log = audit.Trusted(); } // T-0726: mit Schlüssel nur gültig signierte Einträge (ein Abschnitt ohne Signatur zählt nicht)
             catch (Exception e) when (e is JsonException or IOException) { log = []; } // unlesbares Protokoll: nichts übernehmen
             var asked = log.Where(a => a.Action == "approval.requested").GroupBy(a => a.Detail, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
             var closed = log.Where(a => a.Action is "approval.approved" or "approval.denied" or "approval.withdrawn" or "approval.discarded" or "approval.expired" or "execution.start")
                 .Select(a => a.Detail.Split(' ')[0]).ToHashSet(StringComparer.Ordinal);
             foreach (var s in list.Where(x => x is not null).DistinctBy(x => x.Id))
             {
-                if (s.ExpiresAt < now) { expired++; continue; }
+                if (s.ExpiresAt < now) { expired++; Drop(s.Id); continue; }
                 if (string.IsNullOrEmpty(s.Id) || s.Action is null || s.Target is null || !ResumableAction(s.Action)
-                    || !asked.TryGetValue($"{s.Id} {s.Action} {s.Target}", out var entry) || closed.Contains(s.Id)) { rejected++; continue; }
+                    || !asked.TryGetValue($"{s.Id} {s.Action} {s.Target}", out var entry) || closed.Contains(s.Id)) { rejected++; Drop(s.Id); continue; }
                 var until = s.ExpiresAt < entry.At + MaxResumableTtl ? s.ExpiresAt : entry.At + MaxResumableTtl;
-                if (until < now) { expired++; continue; }
+                if (until < now) { expired++; Drop(s.Id); continue; }
                 _requests[s.Id] = new ApprovalRequest
                 {
                     Id = s.Id, Action = s.Action, Target = s.Target, Description = DescribeRestored(s.Action, s.Target), CreatedAt = entry.At, ExpiresAt = until,
@@ -304,6 +333,7 @@ public sealed class ApprovalGate
             }
         }
         else if (file is not { Version: 1 }) rejected++; // unlesbar oder fremde Fassung: nichts übernehmen
+        void Drop(string? id) { if (!string.IsNullOrEmpty(id)) _dropped.Add(id); }
         lock (_lock) Save(); // Datei auf den geprüften Stand bringen (Abgelaufenes und Ungültiges raus)
         try
         {

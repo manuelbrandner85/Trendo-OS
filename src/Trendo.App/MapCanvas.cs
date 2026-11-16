@@ -411,7 +411,7 @@ public sealed class MapCanvas : Control
         for (var lon = Math.Floor(tl.Lon / step) * step; lon <= br.Lon; lon += step) { var x = Screen(tl.Lat, lon).X; ctx.DrawLine(pen, new Point(x, 0), new Point(x, size.Height)); }
         for (var lat = Math.Floor(br.Lat / step) * step; lat <= tl.Lat; lat += step) { var y = Screen(lat, tl.Lon).Y; ctx.DrawLine(pen, new Point(0, y), new Point(size.Width, y)); }
         {
-            var msg = _s.Tiles ? "Kartenkacheln werden geladen … (offline: nur Gitter)" : "Kartenhintergrund aus – Gitter in Grad";
+            var msg = !_s.Tiles ? "Kartenhintergrund aus – Gitter in Grad" : _tiles.Online ? "Kartenkacheln werden geladen …" : "Ohne Karte aus dem Internet: Zwischenspeicher oder Gitter"; // T-0726
             var ft = new FormattedText(msg, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Face, 12, B(tilesOn ? "#4B5563" : "#9FB4D3"));
             ctx.DrawText(ft, new Point(size.Width - ft.Width - 12, 12));
         }

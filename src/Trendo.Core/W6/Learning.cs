@@ -150,11 +150,27 @@ public sealed partial class LearnBox(string dataRoot, Func<DateTime>? now = null
 
     public void Delete(string id) { Store.Cards.RemoveAll(c => c.Id == id); Save(); }
 
-    /// <summary>T-0725 (Audit D7, SPEC-06: „Rückgängig für Löschen“): Karte löschen und den alten Stand (mit Lernverlauf) zurückgeben.</summary>
-    public Flashcard? Take(string id) { var c = Store.Cards.FirstOrDefault(x => x.Id == id); if (c is null) return null; Store.Cards.Remove(c); Save(); return c; }
+    /// <summary>T-0726: Karte löschen und sie mit ihrer Stelle zurückgeben – für „Rückgängig“ (null: gab es nicht).</summary>
+    public (Flashcard Card, int Index)? Remove(string id)
+    {
+        var i = Store.Cards.FindIndex(c => c.Id == id);
+        if (i < 0) return null;
+        var c = Store.Cards[i]; Store.Cards.RemoveAt(i); Save();
+        return (c, i);
+    }
 
-    /// <summary>T-0725: gelöschte Karte samt Lernstand zurücklegen (nicht doppelt).</summary>
-    public void Restore(Flashcard c) { if (Store.Cards.Any(x => x.Id == c.Id)) return; Store.Cards.Add(c); Save(); }
+    /// <summary>T-0726: gelöschte Karte zurückholen – mit ihrem ganzen Lernstand (fällig, Abstand, Wiederholungen, Fehler, FSRS) an ihrer alten Stelle.</summary>
+    public void Restore(Flashcard card, int index)
+    {
+        if (Store.Cards.Any(c => c.Id == card.Id)) return;
+        Store.Cards.Insert(Math.Clamp(index, 0, Store.Cards.Count), card); Save();
+    }
+
+    /// <summary>T-0725: Karte löschen und zurückgeben (ohne Stelle) – nutzt <see cref="Remove"/>.</summary>
+    public Flashcard? Take(string id) => Remove(id)?.Card;
+
+    /// <summary>T-0725: gelöschte Karte samt Lernstand ans Ende zurücklegen (nicht doppelt) – nutzt <see cref="Restore(Flashcard, int)"/>.</summary>
+    public void Restore(Flashcard c) => Restore(c, int.MaxValue);
 
     // ---------- Ausbau ----------
 

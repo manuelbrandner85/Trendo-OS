@@ -61,14 +61,14 @@ public static class MediaStudio
     /// <summary>T-0715 (Programm-Hülle E3): Ergebnis atomar – FFmpeg schreibt in eine Zwischendatei neben dem Ziel (gleiche Endung, damit FFmpeg das Format erkennt),
     /// erst nach Erfolg wird sie unter den richtigen Namen geschoben. Ein Abbruch mitten im Umwandeln hinterlässt nie eine halbe Datei unter dem Ergebnisnamen.
     /// <paramref name="args"/> endet mit <paramref name="output"/> (wie <see cref="Args"/> und <see cref="ConcatArgs"/> sie bauen).</summary>
-    public static Cli.Result RunInto(string ffmpeg, string[] args, string output, string workDir)
+    public static Cli.Result RunInto(string ffmpeg, string[] args, string output, string workDir, int timeoutMs = 600000)
     {
         var full = Path.GetFullPath(output);
         var tmp = TempOf(full);
         var a = (string[])args.Clone(); a[^1] = tmp;
         try
         {
-            var r = Cli.Run(ffmpeg, a, workDir, 600000);
+            var r = Cli.Run(ffmpeg, a, workDir, timeoutMs);
             if (r.Ok && File.Exists(tmp) && new FileInfo(tmp).Length > 0) SafeFile.Move(tmp, full);
             return r;
         }
@@ -85,7 +85,8 @@ public static class MediaStudio
     public static string[] FrameArgs(string input, double at, string output) =>
         ["-hide_banner", "-loglevel", "error", "-y", "-ss", Inv(Math.Max(0, at)), "-i", input, "-frames:v", "1", "-vf", "scale=160:-2", output];
 
-    /// <summary>Zeitleiste: <paramref name="count"/> Vorschaubilder gleichmäßig verteilt; vorhandene Bilder werden wiederverwendet.</summary>
+    /// <summary>Zeitleiste: <paramref name="count"/> Vorschaubilder gleichmäßig verteilt; vorhandene Bilder werden wiederverwendet.
+    /// T-0726: jedes Bild atomar (<see cref="RunInto"/>) – unter dem Bildnamen liegt nur ein vollständiges Bild.</summary>
     public static IReadOnlyList<string> Frames(string ffmpeg, string input, double duration, int count, string dir)
     {
         Directory.CreateDirectory(dir);
@@ -94,7 +95,8 @@ public static class MediaStudio
         {
             var at = duration <= 0 ? 0 : duration * (i + 0.5) / count;
             var png = Path.Combine(dir, $"bild-{i:00}.png");
-            if (!File.Exists(png)) Cli.Run(ffmpeg, FrameArgs(input, at, png), dir, 30000);
+            // T-0726: atomar wie die Ergebnisse – ein abgebrochenes FFmpeg hinterließ sonst ein halbes Bild unter dem richtigen Namen, das danach für immer wiederverwendet wurde
+            if (!File.Exists(png)) RunInto(ffmpeg, FrameArgs(input, at, png), png, dir, 30000);
             if (File.Exists(png)) list.Add(png);
         }
         return list;

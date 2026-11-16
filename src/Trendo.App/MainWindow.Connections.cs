@@ -254,20 +254,38 @@ public partial class MainWindow
         string text;
         try
         {
-            var steps = GitHubLink.PublishSteps(chat.Folder, GitHubLink.SafeRepoName(repo), isPrivate);
+            if (_core.Offline) throw new InvalidOperationException("Offline-Modus: Trendo lädt nichts ins Internet hoch.");
             var gh = GhExe() ?? throw new InvalidOperationException("GitHub CLI fehlt.");
-            var env = GhEnv(); var outp = "";
-            foreach (var (exe, args) in steps)
+            var safe = GitHubLink.SafeRepoName(repo);
+            // T-0726: auch der GitHub-Upload nur über das Freigabe-Tor – Rückfrage mit Repo, Sichtbarkeit, Dateien und Größe; Ausführung mit genau dieser Freigabe
+            GitHubLink.EnsureIgnore(chat.Folder); // .gitignore gehört zum Upload – vor der Rückfrage, damit sie in der Liste steht
+            var up = GitHubLink.DescribeUpload(chat.Folder, _ghUser ?? "", safe, isPrivate, chat.Title);
+            if (await FreigabeAsync(new Wirkung(GitHubLink.ActionUpload, up.Target, up.Title, up.Text, "Hochladen", up.Preview)) is not { } id)
             {
-                var (code, o) = await ConnRun(exe == "gh" ? gh : "git", args, chat.Folder, env); outp = o;
-                if (code != 0) throw new InvalidOperationException($"„{exe} {args[0]}“ hat nicht geklappt: " + string.Join(" ", o.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).TakeLast(2)));
+                text = "GitHub: " + (CanApprove ? "Abgebrochen – es wurde nichts hochgeladen." : NurErwachsene);
+                CChats.Add(ChatStudio(dock), chat.Id, new ClaudeChats.Msg("assistant", text, [], DateTimeOffset.Now));
+                if (_chatUis.TryGetValue(dock, out var ui0)) ui0.Panel = null;
+                RenderChat(dock); return;
             }
+            // ändert sich das Projekt zwischen Rückfrage und Hochladen, passt das Ziel nicht mehr – der Kern führt dann nichts aus
+            var now = GitHubLink.DescribeUpload(chat.Folder, _ghUser ?? "", safe, isPrivate, chat.Title).Target;
+            var outp = await _core.Approvals.Execute(id, GitHubLink.ActionUpload, now, async () =>
+            {
+                var steps = GitHubLink.PublishSteps(chat.Folder, safe, isPrivate);
+                var env = GhEnv(); var last = "";
+                foreach (var (exe, args) in steps)
+                {
+                    var (code, o) = await ConnRun(exe == "gh" ? gh : "git", args, chat.Folder, env); last = o;
+                    if (code != 0) throw new InvalidOperationException($"„{exe} {args[0]}“ hat nicht geklappt: " + string.Join(" ", o.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).TakeLast(2)));
+                }
+                return last;
+            });
             LastGitHubRepo = System.Text.RegularExpressions.Regex.Match(outp, @"https://github\.com/\S+") is { Success: true } m ? m.Value.TrimEnd('.') : $"https://github.com/{_ghUser}/{GitHubLink.SafeRepoName(repo)}";
             _core.Audit.Append(Principal.LocalOwner.Name, "github.repo.hochgeladen", (isPrivate ? "privat " : "öffentlich ") + GitHubLink.SafeRepoName(repo));
             text = $"Auf GitHub hochgeladen ({(isPrivate ? "privat" : "öffentlich")}): {LastGitHubRepo}";
             var url = LastGitHubRepo; Toast("Auf GitHub hochgeladen", ("Ansehen", () => Launch(url)));
         }
-        catch (Exception e) when (e is InvalidOperationException or ArgumentException or IOException) { text = "GitHub: " + Trendo.Core.FriendlyError.Say(e); }
+        catch (Exception e) when (e is InvalidOperationException or ArgumentException or IOException or UnauthorizedAccessException or ApprovalException) { text = "GitHub: " + Trendo.Core.FriendlyError.Say(e); }
         CChats.Add(ChatStudio(dock), chat.Id, new ClaudeChats.Msg("assistant", text, [], DateTimeOffset.Now));
         if (_chatUis.TryGetValue(dock, out var ui)) ui.Panel = null;
         RenderChat(dock);
