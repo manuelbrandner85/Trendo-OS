@@ -113,7 +113,7 @@ public partial class MainWindow
         split.Children.Add(left); Grid.SetColumn(center, 1); split.Children.Add(center);
         Grid.SetColumn(right, 2); split.Children.Add(right);
         Simplify3D(header, left, right, objName);
-        return WithRecovery("3d", Scene3DDirty, FitKreativPage("3D-Modelle erstellen", header, split)); // T-0691: nach Absturz „Wiederherstellen“
+        return WithRecovery("3d", Scene3DDirty, MinFill(FitKreativPage("3D-Modelle erstellen", header, split), _viewport3d!)); // T-0691: nach Absturz „Wiederherstellen“; T-0727: nie weniger als 200 px Ansicht sichtbar
     }
 
     private Control BlenderRow()
@@ -757,7 +757,8 @@ public partial class MainWindow
 
     private byte[]? PreviewBytes()
     {
-        var key = _view3d + "|" + _scene.ToJson();
+        // T-0727: Schlüssel ohne das ganze Netz als Text (Netz nur als SHA-256 je Teil, wie PartKey) – vorher lief bei jedem Seitenaufbau die ganze Szene durch ToJson
+        var key = _view3d + "|" + System.Text.Json.JsonSerializer.Serialize(_scene, PartKeyJson) + string.Concat(_scene.Parts.Select(PartKey));
         if (key == _pngKey) return _png3d;
         _pngKey = key;
         _png3d = Mesh3D.RenderPng(_scene, _view3d, 480, 360);

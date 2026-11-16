@@ -43,6 +43,15 @@ public static class Ui
         Dispatcher.UIThread.RunJobs();
         return (w, l, root);
     }
+    /// <summary>T-0727: Echtläufe mit lokaler KI – das isolierte Testfenster soll dieselben Modelle sehen wie die installierte App. Es fragt dafür das laufende
+    /// Ollama über den Weg der App (<c>MainWindow.InstalledModels → KiModel.Discover → OllamaBackend.InstalledAsync</c>, GET /api/tags) und misst den Grafikspeicher
+    /// dieses PCs. Ohne diese Hilfe kennt das Testfenster absichtlich keine Modelle und wählt wie ein frischer PC das kleine Standardmodell (qwen2.5:0.5b) –
+    /// das ist für normale Tests gewollt (unabhängig vom PC), für Echtläufe aber falsch.</summary>
+    public static void UseRealModels(MainWindow w)
+    {
+        w.OllamaTagsOverride = () => Task.Run(() => new OllamaBackend().InstalledAsync()).GetAwaiter().GetResult();
+        w.VramOverride = () => SystemMetrics.GpuMemory()?.TotalGb ?? 0;
+    }
     public static T Find<T>(this Window w, string name) where T : Control =>
         w.GetLogicalDescendants().OfType<T>().First(c => c.Name == name);
     public static T? TryFind<T>(this Window w, string prefix) where T : Control =>

@@ -823,6 +823,8 @@ else if (shot == "seite")
         File.Delete(Path.Combine(broot, "Projekte", "Einkauf.txt")); File.WriteAllText(Path.Combine(broot, "Projekte", "Neu.txt"), "neu");
         win.BackupSelected = z; win.BackupFile = "Projekte/Brief an Erika Muster.txt"; win.Show("sicherung");
     }
+    if (Environment.GetEnvironmentVariable("TRENDO_3D_OBJ") is { Length: > 0 } obj3d && File.Exists(obj3d)) // T-0727: eigene Datei in „3D-Modelle erstellen“ einlesen (Bildvergleich vorher/nachher, große Netze)
+    { win.Show("3d"); var imp = win.Import3DFileAsync(obj3d); while (!imp.IsCompleted) Avalonia.Threading.Dispatcher.UIThread.RunJobs(); imp.GetAwaiter().GetResult(); win.Show("3d"); Console.WriteLine($"3D-Datei eingelesen: {win.Studio3DParts.Count} Teile"); }
     if (Environment.GetEnvironmentVariable("TRENDO_3D") is { Length: > 0 }) { win.Show("3d"); foreach (var sh in new[] { "cube", "sphere", "cylinder", "torus" }) win.Studio3DAddShape(sh); win.Studio3DSelect(1); } // 3D-Modelle erstellen mit Arbeitsfläche
     if (Environment.GetEnvironmentVariable("TRENDO_PROGTPL") is not { Length: > 0 } && Environment.GetEnvironmentVariable("TRENDO_LEVEL") is { Length: > 0 } lvPage) { win.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Of(lvPage)); win.Show(page); } // T-0700: Stufe auch für Seiten ohne Vorlage
     if (page == "posteingang" && Environment.GetEnvironmentVariable("TRENDO_MAIL_COMPOSE") is { Length: > 0 }) { win.MailCompose(new Trendo.Core.MailDraft("kunde@example.org", "Angebot", "Guten Tag,\n\nanbei das Angebot.")); win.Show(page); } // T-0709: Schreibfenster zeigen (V-14: Speichern links oben)
