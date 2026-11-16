@@ -643,7 +643,7 @@ public partial class MainWindow
     public const long VisionMaxBytes = 60L * 1024 * 1024, VisionMaxPixels = 100_000_000;
     static readonly string[] VisionExt = [".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp", ".tif", ".tiff"];
 
-    static JsonObject VisionDoc(string image = "") => new() { ["image"] = image, ["folder"] = "", ["limit"] = "100", ["text"] = "" };
+    static JsonObject VisionDoc(string image = "") => new() { ["image"] = image, ["folder"] = "", ["limit"] = "100", ["text"] = "", ["query"] = "", ["recog"] = new JsonArray() };
     static double ViLimit(ProgramDocument d) => double.TryParse(d.Text("limit").Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var l) && l is > 0 and < 100000 ? l : VisionKit.DefaultSharpLimit;
 
     void ViState(ProgramDocument d)
@@ -778,7 +778,7 @@ public partial class MainWindow
 
     private void InitVision() => RegisterProgram(FachTabs, new ProgramSpec(VisionKey, "STUDIO-VISION-01", "Bilder erkennen")
     {
-        Sentence = "Bilder ohne Internet prüfen: Größe, Aufnahmedaten, Hauptfarben, Helligkeit, Schärfe und Text im Bild – auch ganze Ordner.",
+        Sentence = "Bilder auf deinem PC erkennen: Objekte und Personen mit Rahmen, Beschreibung und Schlagworte, Text im Bild – für ganze Ordner, mit Suche („zeig alle Fotos mit Hund“). Dazu Aufnahmedaten, Farben, Helligkeit und Schärfe.",
         Folder = "Bilder erkennen",
         ScrollWorkspace = true,
         Templates =
@@ -789,8 +789,13 @@ public partial class MainWindow
         Ribbon =
         [
             ("Bild", [
-                new ProgramCmd("vi-open", "Bild öffnen …", d => _ = ViPick(d), Primary: true),
+                new ProgramCmd("vi-recognize-folder", "Ordner erkennen …", d => _ = ViPickRecognizeFolder(d), Primary: true, Tip: "Erkennt alle Bilder eines Ordners: Objekte, Beschreibung, Schlagworte, Text. Fotos bleiben unverändert."),
+                new ProgramCmd("vi-open", "Bild öffnen …", d => _ = ViPick(d)),
                 new ProgramCmd("vi-folder", "Ordner prüfen …", d => _ = ViPickFolder(d), Tip: "Findet unscharfe, zu dunkle und zu helle Fotos."),
+            ]),
+            ("Erkennen", [
+                new ProgramCmd("vi-recognize", "Bild erkennen", d => _ = VisionRecognizeCurrent(d), Tip: "Erkennt das geöffnete Bild."),
+                new ProgramCmd("vi-stop", "Anhalten", d => _viCancel?.Cancel(), Tip: "Hält das Erkennen eines Ordners an."),
             ]),
             ("Text", [
                 new ProgramCmd("vi-ocr", "Text im Bild erkennen", d => _ = VisionOcr(d), Tip: "Mit Tesseract, ohne Internet."),
@@ -803,13 +808,16 @@ public partial class MainWindow
         Exports =
         [
             new("md", "Bildbericht (.md)", ".md", (d, f) => { File.WriteAllText(f, VisionKit.Markdown(ViAll(d), "Bildbericht")); return f; }),
-            new("csv", "Liste (.csv)", ".csv", (d, f) => { File.WriteAllText(f, VisionKit.Csv(ViAll(d)), new UTF8Encoding(true)); return f; }),
+            // erkannte Bilder: Liste mit Schlagworten, Beschreibung, Objekten und Text; sonst die Prüfliste
+            new("csv", "Liste (.csv)", ".csv", (d, f) => { var rec = VisionResults(d); File.WriteAllText(f, rec.Count > 0 ? VisionTags.Csv(VisionTags.Search(rec, d.Text("query"))) : VisionKit.Csv(ViAll(d)), new UTF8Encoding(true)); return f; }),
         ],
+        FirstStep = new("Ordner erkennen …", "Wähle einen Bildordner: Trendo erkennt darin Objekte, Personen, Szenen und Text. Danach findest du Fotos mit der Suche, z. B. „zeig alle Fotos mit Hund“.",
+            d => _ = ViPickRecognizeFolder(d), d => d.Text("image").Length == 0 && d.List("recog").Count == 0 && (_viFor != d.Id || _viFolder is null)),
         Workspace = VisionWorkspace,
         Properties = VisionProperties,
-        Status = d => (_viReport is { } r && _viFor == d.Id ? $"{Path.GetFileName(r.File)} · {r.Light.Verdict} · {r.Sharp.Verdict}" : "Noch kein Bild") + (_viFolder is { } f && _viFor == d.Id ? $" · Ordner: {f.Count} Bilder, {f.Count(VisionKit.Problem)} auffällig" : ""),
-        Help = "„Bild öffnen“ zeigt Größe, Aufnahmedatum und Kamera (EXIF), Hauptfarben, Helligkeit und Schärfe. „Ordner prüfen“ listet unscharfe und falsch belichtete Fotos. Text im Bild liest Tesseract, wenn es eingerichtet ist. Alles bleibt auf deinem Rechner; nur „Mit Claude beschreiben“ gibt das Bild an deinen Claude-Zugang.",
-    }, "bilder erkennen", "bild analysieren", "bilderkennung", "exif", "unscharfe fotos", "schärfe prüfen", "hauptfarben", "ocr", "text im bild", "texterkennung", "bild beschreiben");
+        Status = d => (_viReport is { } r && _viFor == d.Id ? $"{Path.GetFileName(r.File)} · {r.Light.Verdict} · {r.Sharp.Verdict}" : "Noch kein Bild") + (_viFolder is { } f && _viFor == d.Id ? $" · Ordner: {f.Count} Bilder, {f.Count(VisionKit.Problem)} auffällig" : "") + (d.List("recog").Count is > 0 and var n ? $" · {n} erkannt" : ""),
+        Help = "„Ordner erkennen“ geht alle Bilder eines Ordners durch: Objekte und Personen mit Rahmen (YOLOX), Beschreibung mit Schlagworten (Bildverstehens-Modell aus der KI-Bibliothek) und Text im Bild (Tesseract). Danach findest du Fotos mit der Suche, z. B. „zeig alle Fotos mit Hund“. Die Schlagworte stehen zusätzlich in einer Seitendatei neben dem Foto (foto.jpg.xmp) – das Foto selbst bleibt unverändert. „Bild öffnen“ zeigt Aufnahmedaten, Hauptfarben, Helligkeit und Schärfe; „Ordner prüfen“ listet unscharfe und falsch belichtete Fotos. Alles läuft auf deinem Rechner; nur wenn du es erlaubst, beschreibt Claude über deinen Zugang.",
+    }, "bilder erkennen", "objekte erkennen", "fotos durchsuchen", "schlagworte", "foto suche", "bild analysieren", "bilderkennung", "exif", "unscharfe fotos", "schärfe prüfen", "hauptfarben", "ocr", "text im bild", "texterkennung", "bild beschreiben");
 
     async Task ViPick(ProgramDocument d)
     {
@@ -837,18 +845,31 @@ public partial class MainWindow
         if (_viReport is null && !_viBusy && KreativSafe.LocalFile(img, VisionMaxBytes))
             try { _viReport = VisionAnalyze(img, ViLimit(d)); } catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException or ArgumentException) { _progMsg[VisionKey] = ex.Message; }
         var sp = new StackPanel { Name = "vi-workspace", Spacing = 12, Margin = new Thickness(4, 0, 10, 4) };
-        var open = new Button { Name = "vi-open-big", Content = _viBusy ? "Prüft …" : "Bild öffnen …", Padding = new Thickness(14, 6), IsEnabled = !_viBusy }; open.Classes.Add("accent");
+        var results = VisionResults(d);
+        var current = results.FirstOrDefault(x => string.Equals(x.File, img, StringComparison.OrdinalIgnoreCase));
+        // genau eine goldene Hauptaktion: ohne offenes, unerkanntes Bild „Ordner erkennen“, sonst „Dieses Bild erkennen“
+        var imageFirst = KreativSafe.LocalFile(img, VisionMaxBytes) && current is null;
+        var recFolder = new Button { Name = "vi-recognize-folder-big", Content = _viBusy ? "Arbeitet …" : "Ordner erkennen …", Padding = new Thickness(14, 6), IsEnabled = !_viBusy };
+        recFolder.Click += (_, _) => _ = ViPickRecognizeFolder(d);
+        var recOne = new Button { Name = "vi-recognize-now", Content = "Dieses Bild erkennen", Padding = new Thickness(14, 6), Margin = new Thickness(8, 0, 0, 0), IsEnabled = !_viBusy && KreativSafe.LocalFile(img, VisionMaxBytes) };
+        recOne.Click += (_, _) => _ = VisionRecognizeCurrent(d);
+        (imageFirst ? recOne : recFolder).Classes.Add("accent");
+        var open = new Button { Name = "vi-open-big", Content = "Bild öffnen …", Padding = new Thickness(14, 6), Margin = new Thickness(8, 0, 0, 0), IsEnabled = !_viBusy };
         open.Click += (_, _) => _ = ViPick(d);
         var folder = new Button { Name = "vi-folder-big", Content = "Ordner prüfen …", Padding = new Thickness(14, 6), Margin = new Thickness(8, 0, 0, 0), IsEnabled = !_viBusy };
         folder.Click += (_, _) => _ = ViPickFolder(d);
-        sp.Children.Add(new WrapPanel { Children = { open, folder } });
+        var row = new WrapPanel { Children = { recFolder, recOne, open, folder } };
+        if (_viBusy && _viCancel is not null) { var stop = new Button { Name = "vi-stop-big", Content = "Anhalten", Padding = new Thickness(14, 6), Margin = new Thickness(8, 0, 0, 0) }; stop.Click += (_, _) => _viCancel?.Cancel(); row.Children.Add(stop); }
+        sp.Children.Add(row);
+        if (results.Count > 0) sp.Children.Add(ViSearchBox(d));
+        var toolsTop = results.Count == 0 && _viReport is null && !KreativSafe.LocalFile(img, VisionMaxBytes);
+        if (toolsTop) sp.Children.Add(ViToolsCard(d)); // im Leerzustand oben; mit Bild oder Ergebnissen rückt die Werkzeugzeile nach unten
 
         if (_viReport is { } r)
         {
-            var pic = new Image { Name = "vi-preview", Stretch = Stretch.Uniform, MaxHeight = 380 };
-            try { using var fs = File.OpenRead(r.File); pic.Source = Bitmap.DecodeToWidth(fs, 900); }
-            catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException) { pic.IsVisible = false; }
+            var pic = ViBoxedPreview(r.File, current);
             var facts = new StackPanel { Name = "vi-facts", Spacing = 5 };
+            if (current is not null) facts.Children.Add(ViRecognitionPanel(current));
             void Row(string k, string v, IBrush? c = null) => facts.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("110,*"), Children = { new TextBlock { Text = k, Foreground = Muted, FontSize = 12 }, Pos(new TextBlock { Text = v, Foreground = c ?? Text, FontSize = 12, TextWrapping = TextWrapping.Wrap }, 1) } });
             facts.Children.Add(H(Path.GetFileName(r.File), 14));
             Row("Format", $"{r.Format}, {r.Width} × {r.Height} Bildpunkte");
@@ -876,7 +897,9 @@ public partial class MainWindow
             if (d.Text("text").Length > 0) facts.Children.Add(new TextBox { Name = "vi-text", Text = d.Text("text"), IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 200 });
             sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,14,340"), Children = { new Border { CornerRadius = new CornerRadius(8), ClipToBounds = true, Background = Brush.Parse("#0A0F1A"), Child = pic }, Pos(KrCard(facts, "vi-facts-card"), 2) } });
         }
-        else if (!_viBusy) sp.Children.Add(KrCard(P("Öffne ein Bild oder prüfe einen ganzen Ordner. Alles läuft auf deinem Rechner, ohne Internet.", Muted, 12)));
+        else if (!_viBusy && results.Count == 0) sp.Children.Add(KrCard(P("Erster Schritt: „Ordner erkennen …“ wählt einen Bildordner. Trendo erkennt darin Objekte, Personen, Szenen und Text – danach findest du Fotos mit der Suche, z. B. „zeig alle Fotos mit Hund“. Alles läuft auf deinem Rechner.", Muted, 12), "vi-empty"));
+        if (results.Count > 0) sp.Children.Add(ViGallery(d, results));
+        if (!toolsTop) sp.Children.Add(ViToolsCard(d));
 
         if (_viFolder is { } list)
         {
