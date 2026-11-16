@@ -158,5 +158,13 @@ public sealed class KiSourceSettings
 
     public void ToggleCloud(string id) { if (KiCatalog.Cloud.All(c => c.Id != id)) return; if (!Cloud.Remove(id)) Cloud.Add(id); }
 
+    /// <summary>B4 (T-0706): Aktionsname im Freigabe-Tor für „Fragen dürfen an diesen KI-Dienst den PC verlassen“.</summary>
+    public const string CloudOnAction = "ki.cloud.on";
+
+    /// <summary>B4 (T-0706): Einschalten eines Online-KI-Dienstes nur mit gültiger, einmaliger Freigabe genau dieses Dienstes
+    /// (sonst <see cref="ApprovalException"/>, nichts ändert sich). Ausschalten braucht keine Freigabe.</summary>
+    public static KiSourceSettings EnableCloud(string root, ApprovalGate gate, string approvalId, string id) =>
+        gate.Execute(approvalId, CloudOnAction, id, () => Update(root, s => { if (!s.Cloud.Contains(id)) s.ToggleCloud(id); }));
+
     public IReadOnlyList<KiSourceInfo> Active() => Order.Where(id => !Disabled.Contains(id)).Select(id => KiCatalog.Sources.First(s => s.Id == id)).ToList();
 }

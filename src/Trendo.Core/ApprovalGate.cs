@@ -15,6 +15,8 @@ public sealed class ApprovalRequest
     public ApprovalState State { get; internal set; } = ApprovalState.Pending;
     /// <summary>T-0005 Änderungsvorschau: was genau passiert (Dateien, Ziele), vor der Freigabe sichtbar.</summary>
     public string? Preview { get; init; }
+    /// <summary>B4 (T-0706): wer angefragt hat – nur diese Person (oder wer freigeben darf) kann die Anfrage zurückziehen.</summary>
+    public string RequestedBy { get; init; } = "";
 }
 
 /// <summary>Plan → Freigabe → Ausführung. Ohne gültige, einmalige, nicht abgelaufene Freigabe wird nichts ausgeführt.</summary>
@@ -72,7 +74,7 @@ public sealed class ApprovalGate(AuditLog audit, TimeProvider? time = null)
         var r = new ApprovalRequest
         {
             Id = Convert.ToHexString(RandomNumberGenerator.GetBytes(8)),
-            Action = action, Description = description, Target = target, Preview = preview,
+            Action = action, Description = description, Target = target, Preview = preview, RequestedBy = by.Name,
             CreatedAt = _time.GetLocalNow(), ExpiresAt = _time.GetLocalNow() + (ttl ?? TimeSpan.FromMinutes(10))
         };
         lock (_lock) _requests[r.Id] = r;
@@ -88,6 +90,21 @@ public sealed class ApprovalGate(AuditLog audit, TimeProvider? time = null)
     /// <summary>Nur die Rolle Owner darf freigeben oder ablehnen.</summary>
     public void Approve(string id, Principal by) => Decide(id, ApprovalState.Approved, by);
     public void Deny(string id, Principal by) => Decide(id, ApprovalState.Denied, by);
+
+    /// <summary>B4 (T-0706): Die anfragende Seite zieht eine offene Anfrage zurück (Person hat „Abbrechen“ gewählt, oder ein Kinderprofil
+    /// darf nicht freigeben). Braucht nur das Recht anzufragen; kann nie etwas freigeben. Nicht offene Anfragen bleiben unverändert.</summary>
+    public void Withdraw(string id, Principal by)
+    {
+        Rbac.Demand(by, Permission.RequestAction, audit);
+        lock (_lock)
+        {
+            if (!_requests.TryGetValue(id, out var r) || r.State != ApprovalState.Pending) return;
+            if (r.RequestedBy != by.Name && !Rbac.Has(by, Permission.ApproveAction))
+                throw new UnauthorizedAccessException("Nur wer angefragt hat, kann diese Anfrage zurückziehen.");
+            r.State = ApprovalState.Denied;
+        }
+        audit.Append(by.Name, "approval.withdrawn", id);
+    }
 
     private void Decide(string id, ApprovalState s, Principal by)
     {

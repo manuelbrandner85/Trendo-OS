@@ -397,7 +397,7 @@ public sealed partial class MainWindow
 
     private async Task RunSetupInstall(string model)
     {
-        if (!_deps.HasConsent) _deps.GiveConsent(Principal.LocalOwner);
+        if (!_deps.HasConsent) _deps.GiveConsent(CurrentPrincipal); // B4: Rolle der angemeldeten Person
         var list = SetupPacks.ComponentsFor(_settings.StudioPacks).ToList();
         if (_settings.StudioPacks.Contains("ki") && model == DependencyCatalog.LargeModel) list.Add(DependencyCatalog.Get("model-7b"));
         var todo = list.Where(c => !_deps.IsInstalled(c) && c.Mode is DeliveryMode.AutoUser or DeliveryMode.AutoElevated or DeliveryMode.Included).ToList();

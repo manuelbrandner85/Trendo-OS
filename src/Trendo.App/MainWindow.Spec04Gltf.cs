@@ -47,10 +47,9 @@ public partial class MainWindow
         if (which == "validator")
         {
             var comp = DependencyCatalog.Get("gltf-validator");
-            var req = _core.Approvals.Request(Principal.LocalOwner, "deps.install", "glTF-Validator (Khronos) einrichten", comp.Id); _core.Approvals.Approve(req.Id, Principal.LocalOwner);
-            if (!_deps.HasConsent) _deps.GiveConsent(Principal.LocalOwner);
-            _gltfMsg = "glTF-Validator wird eingerichtet (offizieller Download, ~2 MB, Prüfsumme wird geprüft) …"; Show("xr");
-            var ok = !_opt.Isolated && await Task.Run(() => _deps.InstallAsync(Principal.LocalOwner, comp));
+            // B4 (T-0706): eigene Rückfrage, dann nur über den Kern mit genau dieser Freigabe
+            var res = await InstallMitFreigabe(comp, "3D-Dateien für Web und Brille offiziell prüfen", () => { _gltfMsg = "glTF-Validator wird eingerichtet (offizieller Download, ~2 MB, Prüfsumme wird geprüft) …"; Show("xr"); });
+            if (res is not { } ok) { _gltfMsg = "glTF-Validator: abgebrochen – es wurde nichts eingerichtet."; Show("xr"); return; }
             _gltfMsg = ok ? "✓ glTF-Validator ist eingerichtet." : _opt.Isolated ? "Testmodus: nichts installiert." : "⚠ glTF-Validator konnte nicht eingerichtet werden.";
         }
         else
@@ -60,9 +59,13 @@ public partial class MainWindow
             else if (npm is null) _gltfMsg = "⚠ Node.js mit npm fehlt – zuerst unter Programme „Node.js“ einrichten.";
             else
             {
+                // B4 (T-0706): auch das npm-Paket nur nach eigener Rückfrage und über das Freigabe-Tor
+                var pkg = "@gltf-transform/cli@" + GltfTools.TransformVersion;
+                var w = new Wirkung("deps.npm", pkg, "glTF-Transform einrichten?", $"Paket: {pkg} (MIT)\nWoher: offizielle npm-Quelle, feste Fassung, ohne Installationsskripte\nZiel: Trendo-Ordner für Zusatzprogramme\n\nTrendo lädt das Paket mit npm auf diesen PC.", "Einrichten");
+                if (await FreigabeAsync(w) is not { } npmId) { _gltfMsg = "glTF-Transform: abgebrochen – es wurde nichts eingerichtet."; Show("xr"); return; }
                 _gltfMsg = "glTF-Transform wird aus der offiziellen npm-Quelle geladen (feste Fassung, ohne Installationsskripte) …"; Show("xr");
                 Directory.CreateDirectory(GltfTransformDir);
-                var r = await Task.Run(() => Cli.Run(npm, GltfTools.InstallArgs(GltfTransformDir), GltfTransformDir, 600_000));
+                var r = await _core.Approvals.Execute(npmId, "deps.npm", pkg, () => Task.Run(() => Cli.Run(npm, GltfTools.InstallArgs(GltfTransformDir), GltfTransformDir, 600_000)));
                 var ok = r.Ok && File.Exists(GltfTools.CliJs(GltfTransformDir));
                 _core.Audit.Append(Principal.LocalOwner.Name, "deps.npm", "@gltf-transform/cli@" + GltfTools.TransformVersion + (ok ? "" : " (fehlgeschlagen)"));
                 _gltfMsg = ok ? "✓ glTF-Transform ist eingerichtet." : "⚠ Einrichten ging nicht: " + Short(r.Err.Length > 0 ? r.Err : r.Out);

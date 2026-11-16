@@ -168,7 +168,7 @@ public sealed class WorkflowEngine
     public void Update(Workflow w) { w.FailCount = 0; Save(); _audit.Append(Principal.LocalOwner.Name, "workflow.update", $"{w.Id} hash={w.Hash()}"); }
     public bool Remove(string id) { var n = _items.RemoveAll(w => w.Id == id); Save(); return n > 0; }
 
-    public ApprovalRequest RequestApproval(Workflow w, string? preview = null) => _gate.Request(Principal.LocalOwner, "workflow.approve", $"Ablauf „{w.Name}“ darf Dateien verschieben/umbenennen", $"{w.Id}:{w.Hash()}", TimeSpan.FromHours(1), preview);
+    public ApprovalRequest RequestApproval(Workflow w, string? preview = null, Principal? by = null) => _gate.Request(by ?? Principal.LocalOwner, "workflow.approve", $"Ablauf „{w.Name}“ darf Dateien verschieben/umbenennen", $"{w.Id}:{w.Hash()}", TimeSpan.FromHours(1), preview);
 
     public void ApplyApproval(Workflow w, string requestId)
     {

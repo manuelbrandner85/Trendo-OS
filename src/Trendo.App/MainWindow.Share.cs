@@ -54,7 +54,7 @@ public partial class MainWindow
             _shareMsg = "Freigabe abgelehnt";
             return false;
         }
-        _core.Approvals.Approve(req.Id, Principal.LocalOwner);
+        if (!FreigabeErteilen(req.Id)) { _shareMsg = "Freigabe nicht erteilt – es wird nichts geteilt."; return false; } // B4: Rolle der angemeldeten Person
         ActiveShare = _core.Approvals.Execute(req.Id, "share.start", folder, () => new ShareServer(new FolderShare(folder, dur), ip, _core.Audit));
         _shareMsg = "Freigabe läuft. Öffne den Link auf dem Handy oder einem anderen PC im selben WLAN.";
         return true;
