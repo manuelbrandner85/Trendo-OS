@@ -217,7 +217,7 @@ public class DesignPaket3_Ui
         var w = Open();
         try
         {
-            foreach (var (page, names) in new[] { ("text", new[] { "text-save", "text-undo", "text-redo" }), ("finanzen", new[] { "geld-undo", "geld-redo" }), ("brief", new[] { "letter-save", "letter-export" }) })
+            foreach (var (page, names) in new[] { ("text", new[] { "text-save", "text-undo", "text-redo" }), ("finanzen", new[] { "geld-undo", "geld-redo" }), ("brief", new[] { "letter-save", "letter-undo", "letter-redo", "letter-export" }) /* T-0708: Briefe haben jetzt Rückgängig und Wiederholen */ })
             {
                 Go(w, page);
                 var group = Need<StackPanel>(w, MainWindow.DocActionsName);

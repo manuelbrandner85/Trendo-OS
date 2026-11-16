@@ -454,7 +454,12 @@ public partial class MainWindow
         var newName = new TextBox { Name = "ce-new-name", PlaceholderText = "Name, z. B. src/hallo.py", Width = 220, FontSize = 12.5, Margin = new Thickness(0, 0, 4, 0) };
         bar.Children.Add(newName);
         bar.Children.Add(Btn("ce-new", "＋ Datei", "Neue Datei im Projekt anlegen", () => CodeNewFile((newName.Text ?? "").Trim() is { Length: > 0 } n ? n : throw new InvalidOperationException("Bitte einen Dateinamen eingeben."))));
-        bar.Children.Add(Btn("ce-save", "Speichern", "Strg+S", () => CodeSave()));
+        // T-0708 (V-14): Speichern · Rückgängig · Wiederholen am gemeinsamen Platz links oben (Rückgängig des Editors: je Datei, wie in VS Code)
+        var ceDoc = _ceActive >= 0 && _ceActive < _ceFiles.Count ? _ceFiles[_ceActive].Doc : null;
+        var ceUndo = Btn("ce-undo", "Rückgängig", "Strg+Z", () => ceDoc?.UndoStack.Undo()); ceUndo.IsEnabled = ceDoc?.UndoStack.CanUndo == true;
+        var ceRedo = Btn("ce-redo", "Wiederholen", "Strg+Y", () => ceDoc?.UndoStack.Redo()); ceRedo.IsEnabled = ceDoc?.UndoStack.CanRedo == true;
+        if (ceDoc is not null) ceDoc.UndoStack.PropertyChanged += (_, _) => { ceUndo.IsEnabled = ceDoc.UndoStack.CanUndo; ceRedo.IsEnabled = ceDoc.UndoStack.CanRedo; };
+        bar.Children.Insert(0, DocActions(Btn("ce-save", "Speichern", "Strg+S", () => CodeSave()), ceUndo, ceRedo));
         bar.Children.Add(Btn("ce-save-all", "Alle speichern", "Strg+Umschalt+S", () => CodeSave(true)));
         var runBtn = Btn("ce-run", "▶ Ausführen", "F5 – Python-, JavaScript- oder PowerShell-Datei starten, sonst das ganze Projekt (dotnet run, main.py, Web-App)", () => CodeRun(false), _ceRoot is not null);
         var buildBtn = Btn("ce-build", "Bauen", "Strg+Umschalt+B – .NET übersetzen, Python/Node auf Schreibfehler prüfen", CodeBuild);

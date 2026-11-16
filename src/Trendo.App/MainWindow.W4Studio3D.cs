@@ -69,6 +69,19 @@ public partial class MainWindow
                 FileBlock(objName),
             },
         };
+        // T-0708 (V-14): Speichern · Rückgängig · Wiederholen · Exportieren links oben, in jeder Bedienstufe sichtbar
+        var exp3d = Act("3d-export", "Exportieren", () => { });
+        var em3d = new ContextMenu();
+        foreach (var (n, h, go) in new (string, string, Action)[] { ("3d-x-obj", "Als OBJ", () => ExportNative(objName, ".obj")), ("3d-x-stl", "Als STL", () => ExportNative(objName, ".stl")), ("3d-x-glb", "Als GLB", () => ExportNative(objName, ".glb")),
+            ("3d-x-gltf", "Als glTF", () => ExportNative(objName, ".gltf")), ("3d-x-fbx", "Als FBX", () => ExportFbx(objName)), ("3d-x-blend", "Als Blender-Datei", () => _ = ExportWithBlender(objName, ".blend")) })
+        { var mi = new MenuItem { Name = n, Header = h }; mi.Click += (_, _) => go(); em3d.Items.Add(mi); }
+        exp3d.ContextMenu = em3d; exp3d.Click += (_, _) => em3d.Open(exp3d);
+        // ohne zusätzliche Zeile (die 3D-Fläche darf nicht kleiner werden): in „Einfach“ teilt sich die Gruppe die Zeile mit der Eingabe (Simplify3D),
+        // sonst steht sie am Anfang der Dateizeile (Datei öffnen, Als OBJ …)
+        var docActions3d = DocActions(Act("3d-save", "Speichern", () => SaveScene(objName)), Act("3d-undo", "Rückgängig", UndoScene), Act("3d-redo", "Wiederholen", RedoScene), exp3d);
+        if (IsSimple) header.Children.Insert(0, new Grid { Name = Head3DRow, ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { docActions3d } });
+        else if (header.Children.OfType<Border>().FirstOrDefault(b => b.Name == "3d-drop") is { Child: StackPanel { Children: [WrapPanel fileRow, ..] } }) fileRow.Children.Insert(0, docActions3d);
+        else header.Children.Insert(0, docActions3d);
         // Masterprompt 131: links Teile und Objekt, Mitte die 3D-Arbeitsfläche, rechts die Werte des gewählten Teils und Werkzeuge
         Control Side(string name, params Control[] cards)
         {
@@ -78,7 +91,7 @@ public partial class MainWindow
         var left = Side("3d-left",
             Card(new StackPanel { Spacing = 8, Children = {
                 H("Objekt", 14),
-                new WrapPanel { Children = { Labeled("Name", objName), Act("3d-save", "Speichern", () => SaveScene(objName)), Act("3d-new", "Neues Objekt", () => NewScene(objName)), Act("3d-undo", "Rückgängig", UndoScene), Act("3d-redo", "Wiederholen", RedoScene) } },
+                new WrapPanel { Children = { Labeled("Name", objName), Act("3d-new", "Neues Objekt", () => NewScene(objName)) } }, // T-0708: Speichern/Rückgängig/Wiederholen stehen jetzt links oben (V-14)
                 H("Szene", 14), SceneTree(objName) } }),
             PrintAndModelsCard(objName),
             Card(SavedBlock()),

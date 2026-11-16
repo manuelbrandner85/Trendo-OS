@@ -434,7 +434,7 @@ public partial class MainWindow
                         Act("letter-serial-close", "Zurück zum Entwurf", () => { _letterSerial = null; _letterSerialIdx = 0; _letterSync?.Invoke(); }) } } });
             _letterStepSync?.Invoke();
         }
-        _letterSync = Sync; Sync();
+        _letterSync = () => { Sync(); LetterTyped(); }; Sync(); // T-0708: jede Feldänderung wird nach einer Tipp-Pause ein Rückgängig-Schritt
         var sheet = new Border { Name = "letter-preview", Background = Brush.Parse("#E6EBF0"), CornerRadius = new CornerRadius(8), Padding = new Thickness(10), MinWidth = 180, VerticalAlignment = VerticalAlignment.Stretch,
             Child = new ScrollViewer { Content = pagesHost, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto } };
         var wrap = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*") };

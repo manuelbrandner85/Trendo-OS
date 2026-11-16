@@ -104,7 +104,7 @@ public partial class MainWindow
     public void CadUndo() { if (_cadUndo.Count == 0) return; _cadRedo.Add(Cad); Cad = _cadUndo[^1]; _cadUndo.RemoveAt(_cadUndo.Count - 1); CadAfterSwap(); }
     public void CadRedo() { if (_cadRedo.Count == 0) return; _cadUndo.Add(Cad); Cad = _cadRedo[^1]; _cadRedo.RemoveAt(_cadRedo.Count - 1); CadAfterSwap(); }
     void CadAfterSwap() { CadBodyIndex = Math.Min(CadBodyIndex, Cad.Bodies.Count - 1); CadFeatureIndex = Math.Min(CadFeatureIndex, CurBody.Features.Count - 1); CadDirty = true; _cadBuilt = Cad.Build(); }
-    void CadSnapshot() { _cadUndo.Add(Cad.Clone()); if (_cadUndo.Count > 80) _cadUndo.RemoveAt(0); _cadRedo.Clear(); }
+    void CadSnapshot() { _cadUndo.Add(Cad.Clone()); if (_cadUndo.Count > Trendo.Core.Programs.ProgramDocument.MaxUndo) _cadUndo.RemoveAt(0); _cadRedo.Clear(); }
     void CadChanged() { CadDirty = true; _cadBuilt = Cad.Build(); }
 
     public void CadSave(string path) { Cad.Save(path); CadPath = path; CadDirty = false; RecoveryClear("cad"); _cadMsg = $"Gespeichert: {Path.GetFileName(path)}"; _core.Audit.Append(Principal.LocalOwner.Name, "cad.save", Path.GetFileName(path)); }
@@ -190,6 +190,14 @@ public partial class MainWindow
         file.ContextMenu = fm; file.Click += (_, _) => fm.Open(file);
         var groups = new WrapPanel();
         groups.Children.Add(new Border { Child = file, Margin = new Thickness(0, 0, 8, 0) });
+        // T-0708 (V-14): Speichern · Rückgängig · Wiederholen · Exportieren am gemeinsamen Platz links oben
+        var exp = CB("cad-export", "⇪", "Exportieren", () => { }, "Exportieren: STL, 3MF, STEP, DXF oder technische Zeichnung (PDF)");
+        var em = new ContextMenu();
+        foreach (var (n, h, k) in new[] { ("cad-x-stl", "Als STL (3D-Druck)", "stl"), ("cad-x-3mf", "Als 3MF (3D-Druck mit Farben)", "3mf"), ("cad-x-step", "Als STEP – facettiert", "step"), ("cad-x-pdf", "Technische Zeichnung (PDF)", "pdf") })
+            em.Items.Add(Mi(n, h, () => CadExportClick(k)));
+        em.Items.Add(Mi("cad-x-dxf", "Als DXF (Zeichnung und Umriss von oben)", () => { try { var f = CadExportDxf(); Toast(_cadMsg, ("Ordner öffnen", new Action(() => Launch(Path.GetDirectoryName(f)!)))); } catch (Exception ex) when (ex is CadError or IOException or UnauthorizedAccessException) { _cadMsg = "Speichern ging nicht: " + Trendo.Core.FriendlyError.Say(ex); } }));
+        exp.ContextMenu = em; exp.Click += (_, _) => em.Open(exp);
+        groups.Children.Add(DocActions(CB("cad-save", "⤓", "Speichern", CadSaveHere, "Speichern (Strg+S)"), CB("cad-undo", "↶", "Zurück", CadUndo, "Rückgängig (Strg+Z)"), CB("cad-redo", "↷", "Vor", CadRedo, "Wiederholen (Strg+Y)"), exp));
         groups.Children.Add(RibbonGroup("Grundkörper",
             CB("cad-add-quader", "▣", "Quader", () => CadAdd(CadOp.Quader), "Quader hinzufügen"),
             CB("cad-add-zylinder", "◯", "Zylinder", () => CadAdd(CadOp.Zylinder), "Zylinder hinzufügen"),
@@ -212,8 +220,6 @@ public partial class MainWindow
             CB("cad-view-iso", "◇", "Schräg", () => CadCanvas?.SetView("iso"), "Ansicht schräg von oben"),
             CB("cad-view-front", "▭", "Vorne", () => CadCanvas?.SetView("vorne"), "Vorderansicht"),
             CB("cad-view-top", "▦", "Oben", () => CadCanvas?.SetView("oben"), "Draufsicht"),
-            CB("cad-undo", "↶", "Zurück", CadUndo, "Rückgängig"),
-            CB("cad-redo", "↷", "Vor", CadRedo, "Wiederholen"),
             CB("cad-print", "🖨", "3D-Druck", () => { try { var f = CadExportAs("3mf"); Open3dPrint(f); } catch (CadError ex) { _cadMsg = ex.Message; } }, "Als 3MF speichern und zum 3D-Druck (Bambu Lab) weitergeben")));
         return groups;
     }

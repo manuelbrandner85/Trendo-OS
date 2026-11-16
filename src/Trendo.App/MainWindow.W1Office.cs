@@ -140,6 +140,7 @@ public partial class MainWindow
     private Control LetterView()
     {
         var d = Letter;
+        LetterCommit(); // T-0708: jede Aktion, nach der die Seite neu aufgebaut wird, ist ein Rückgängig-Schritt (gleicher Stand: nichts)
         var form = new StackPanel { Spacing = 4 };
         var hiddenCats = new StackPanel { Height = 0, Opacity = 0, IsHitTestVisible = false };
         foreach (var c in Letters.Categories)
@@ -263,7 +264,7 @@ public partial class MainWindow
             if (string.IsNullOrWhiteSpace(_settings.Name)) _settings.Name = d.SenderName;
             SaveSettings();
             var (docx, _, v) = new LetterArchive(ProjectsRoot).Save(d);
-            _letterSaved = true; _letterStepSync?.Invoke();
+            _letterSaved = true; _letterStepSync?.Invoke(); LetterSavedNow(); // T-0708: gespeichert – Notsicherung weg
             _core.Audit.Append(Principal.LocalOwner.Name, "letter.save", $"{Path.GetFileName(docx)} v{v}");
             msg.Text = _letterMsg = $"{verb}: {Path.GetFileName(docx)}{(v > 1 ? $" (Version {v})" : "")}";
             if (asPdf)
@@ -332,6 +333,8 @@ public partial class MainWindow
         done.Click += async (_, _) => await SafeSave(pdf.IsEnabled, "Fertig – gespeichert");
         s3.Children.Add(new WrapPanel { Children = { Nav("letter-wiz-back-3", "← Zurück", 2), done } });
         form.Children.Insert(1, msg);
+        if (_letterRecoverMsg.Length > 0) { msg.Text = _letterMsg = _letterRecoverMsg; _letterRecoverMsg = ""; }
+        if (LetterRecoveryCard() is { } recCard) form.Children.Insert(1, recCard); // T-0708: Wiederherstellen-Karte
         if (_letterSendOpen && _letterPdf is { } sentPdf && File.Exists(sentPdf)) form.Children.Insert(2, LetterSendCard(d, sentPdf));
         form.Children.Add(new Expander { Name = "letter-more", Header = "Mehr – Ort, Anlagen, Frist, Serienbrief, Druck", IsExpanded = _letterAll, HorizontalAlignment = HorizontalAlignment.Stretch,
             Content = new StackPanel { Spacing = 4, Children = { more, LetterTools(d) } } });
@@ -344,7 +347,7 @@ public partial class MainWindow
             {
                 var r = (Border)FileRow(new FileInfo(f), i, "letter-arch");
                 var edit = new Button { Name = $"letter-edit-{i}", Content = "Weiterschreiben", FontSize = 11, Padding = new Thickness(10, 2), IsEnabled = LetterArchive.Load(f) is not null };
-                edit.Click += (_, _) => { if (LetterArchive.Load(f) is { } old) { _letter = old; _letter.Date = DateTime.Today; _letterStep = 3; Show("brief"); } };
+                edit.Click += (_, _) => { if (LetterArchive.Load(f) is { } old) { _letter = old; _letter.Date = DateTime.Today; _letterStep = 3; LetterOpened(); Show("brief"); } };
                 var del = new Button { Name = $"letter-del-{i}", Content = "🗑", FontSize = 11, Padding = new Thickness(8, 2) };
                 ToolTip.SetTip(del, "Brief löschen (kommt in den Papierkorb, zurückholbar)");
                 del.Click += (_, _) => LetterTrashed(new LetterArchive(ProjectsRoot).Delete(f), "brief");
@@ -372,7 +375,14 @@ public partial class MainWindow
         }
         toggle.Click += (_, _) => { _letterPreview = !_letterPreview; ApplyNarrow(grid.Bounds.Width); };
         grid.SizeChanged += (_, e) => ApplyNarrow(e.NewSize.Width);
-        var actions = new WrapPanel { Orientation = Orientation.Horizontal, Children = { DocActions(save, null, null, export), Sp(pdf), Sp(send) } };
+        // T-0708: Rückgängig/Wiederholen über die Hülle (ProgramLink) – V-14-Gruppe Speichern · Rückgängig · Wiederholen · Exportieren
+        var undo = Act("letter-undo", "Rückgängig", Mdi.Undo); var redo = Act("letter-redo", "Wiederholen", Mdi.Redo);
+        ToolTip.SetTip(undo, "Rückgängig (bis 100 Schritte)"); ToolTip.SetTip(redo, "Wiederholen");
+        undo.Click += (_, _) => { if (LetterUndo()) { _letterMsg = "Rückgängig gemacht."; Show("brief"); } };
+        redo.Click += (_, _) => { if (LetterRedo()) { _letterMsg = "Wiederholt."; Show("brief"); } };
+        _letterUndoRefresh = () => { undo.IsEnabled = LetterLink.CanUndo || _letterTyping?.IsEnabled == true; redo.IsEnabled = LetterLink.CanRedo; };
+        _letterUndoRefresh();
+        var actions = new WrapPanel { Orientation = Orientation.Horizontal, Children = { DocActions(save, undo, redo, export), Sp(pdf), Sp(send) } };
         var stack = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*") };
         var steps = LetterSteps(d);
         steps.IsVisible = ProgramLevel != Trendo.Core.Programs.UserLevel.Einfach; // V2 (T-0663): in „Einfach“ nur eine Schrittfolge (Was? → An wen? → Text & Design); die Fortschrittsleiste zeigen Erweitert und Profi

@@ -443,7 +443,7 @@ public sealed class LetterArchive(string projectsFolder)
         while (File.Exists(Path.Combine(Dir, Name(stem, v) + ".docx"))) v++;
         var docx = Path.Combine(Dir, Name(stem, v) + ".docx"); var json = Path.ChangeExtension(docx, ".trendo-brief.json");
         Letters.WriteDocx(d, docx);
-        File.WriteAllText(json, JsonSerializer.Serialize(d, J));
+        AtomicFile.WriteAllText(json, JsonSerializer.Serialize(d, J)); // T-0708: nie eine halbe Briefdatei
         return (docx, json, v);
     }
     private static string Name(string stem, int v) => v == 1 ? stem : $"{stem}-v{v}";

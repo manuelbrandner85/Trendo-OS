@@ -104,6 +104,8 @@ public partial class MainWindow
 
     // ---------- 3D-Modelle erstellen ----------
     private bool _simple3dMore;
+    /// <summary>T-0708: oberste Kopfzeile von „3D-Modelle erstellen“ (V-14-Gruppe, in „Einfach“ dazu die Eingabe).</summary>
+    const string Head3DRow = "3d-head-row";
 
     private void Simplify3D(Control header, Control left, Control right, TextBox objName)
     {
@@ -115,13 +117,15 @@ public partial class MainWindow
         var rsAll = (StackPanel)((ScrollViewer)right).Content!;
         if (header is Panel top && rsAll.Children.Count >= 3) // die Eingabe „Was soll dieses Studio tun?“ braucht die volle Breite
         {
-            var prompt = rsAll.Children[^3]; rsAll.Children.Remove(prompt); top.Children.Add(prompt);
+            var prompt = rsAll.Children[^3]; rsAll.Children.Remove(prompt);
+            if (top.Children.OfType<Grid>().FirstOrDefault(g => g.Name == Head3DRow) is { } row) { Grid.SetColumn(prompt, 1); row.Children.Add(prompt); } // T-0708: neben Speichern · Rückgängig …
+            else top.Children.Add(prompt);
         }
         if (_simple3dMore) return;
         foreach (var c in ls.Children.Skip(3)) c.IsVisible = false; // Gespeichertes, Engine-Export, Vorschaubilder, Umwandeln
         var rs = (StackPanel)((ScrollViewer)right).Content!;
         rs.Children[^1].IsVisible = false; // komplexe Figuren über Blender
-        if (header is Panel hp) foreach (var c in hp.Children.SkipLast(1)) c.IsVisible = false; // Blender-Hinweis, Datei- und Exportzeile
+        if (header is Panel hp) foreach (var c in hp.Children.Where(c => c.Name != Head3DRow)) c.IsVisible = false; // Blender-Hinweis, Datei- und Exportzeile; die Zeile mit Speichern · Rückgängig … und der Eingabe bleibt (T-0708)
     }
 
     /// <summary>Wunsch 08.11.2026: Bambu Studio, Drucker und freie Modellseiten direkt aus dem 3D-Studio, in jeder Stufe.</summary>
