@@ -125,6 +125,8 @@ public class UebersichtEinfach_Ui(ITestOutputHelper log)
         ("hub-install-", "über „Alle … zeigen“ der Gruppe"), ("hub-open-", "über „Alle … zeigen“ der Gruppe"), ("hub-yes-", "über „Alle … zeigen“ der Gruppe"), ("hub-no-", "über „Alle … zeigen“ der Gruppe"),
         ("hub-remove-", "über „Alle … zeigen“ der Gruppe"), ("hub-update-", "über „Alle … zeigen“ der Gruppe"),
         ("text-rib-", "weitere Reiter über „Mehr ▾“ im Menüband"),
+        ("mk-tiles-allow", "T-0726: „Karte aus dem Internet …“ im Menüband (Reiter Start) – dieselbe Rückfrage im Freigabe-Tor"),
+        ("mk-tiles-stop", "T-0726: „Karte aus dem Internet …“ im Menüband (Reiter Start) schaltet wieder aus"),
     ];
 
     /// <summary>Was „Einfach“ schon vor T-0663 bewusst nicht baute (Stand origin/main 1fc842acc) – siehe Kopf der Datei.</summary>

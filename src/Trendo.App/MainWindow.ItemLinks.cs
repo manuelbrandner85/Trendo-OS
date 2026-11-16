@@ -119,17 +119,21 @@ public partial class MainWindow
     static LinkField ComboField(string key, ComboBox cb) =>
         new(key, () => cb.SelectedIndex.ToString(), v => { if (int.TryParse(v, out var i) && i >= 0 && i < cb.ItemCount) cb.SelectedIndex = i; }, h => cb.SelectionChanged += (_, _) => h());
 
-    /// <summary>Getipptes in einem Feld sofort (nach der Tipp-Pause) speichern, ohne die Seite neu aufzubauen – der Cursor bleibt, wo er ist.</summary>
+    /// <summary>Getipptes in einem Feld sofort (nach der Tipp-Pause) speichern, ohne die Seite neu aufzubauen – der Cursor bleibt, wo er ist.
+    /// T-0726: Die Pause misst ein Zeitgeber des Systems (<see cref="System.Threading.Timer"/>), gespeichert wird auf dem Oberflächen-Thread (Post) – ein neuer Tastendruck
+    /// schiebt den Zeitpunkt hinaus. Vorher ein DispatcherTimer, der bei jedem Tastendruck neu gestartet wurde; im Test-Dispatcher feuerte er teils nie
+    /// (betraf Tafel, Projekt-Notiz, Lernkarten, Sendeablauf).</summary>
     void SaveOnPause(TextBox tb, Action save)
     {
-        DispatcherTimer? t = null;
+        System.Threading.Timer? t = null; var pending = false;
+        void Due() => Dispatcher.UIThread.Post(() => { if (!pending) return; pending = false; save(); });
         tb.TextChanged += (_, _) =>
         {
             if (!tb.IsFocused) return; // nur echtes Tippen (nicht das Füllen beim Aufbau)
-            t ??= new DispatcherTimer { Interval = LinkTypingDelay };
-            t.Tick -= Tick; t.Tick += Tick; t.Stop(); t.Interval = LinkTypingDelay; t.Start();
+            pending = true;
+            t ??= new System.Threading.Timer(_ => Due());
+            t.Change(LinkTypingDelay, Timeout.InfiniteTimeSpan);
         };
-        tb.DetachedFromVisualTree += (_, _) => { if (t?.IsEnabled == true) { t.Stop(); save(); } };
-        void Tick(object? _, EventArgs e) { t!.Stop(); save(); }
+        tb.DetachedFromVisualTree += (_, _) => { t?.Dispose(); t = null; if (pending) { pending = false; save(); } };
     }
 }

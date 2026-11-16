@@ -127,6 +127,22 @@ public sealed partial class LearnBox(string dataRoot, Func<DateTime>? now = null
 
     public void Delete(string id) { Store.Cards.RemoveAll(c => c.Id == id); Save(); }
 
+    /// <summary>T-0726: Karte löschen und sie mit ihrer Stelle zurückgeben – für „Rückgängig“ (null: gab es nicht).</summary>
+    public (Flashcard Card, int Index)? Remove(string id)
+    {
+        var i = Store.Cards.FindIndex(c => c.Id == id);
+        if (i < 0) return null;
+        var c = Store.Cards[i]; Store.Cards.RemoveAt(i); Save();
+        return (c, i);
+    }
+
+    /// <summary>T-0726: gelöschte Karte zurückholen – mit ihrem ganzen Lernstand (fällig, Abstand, Wiederholungen, Fehler, FSRS) an ihrer alten Stelle.</summary>
+    public void Restore(Flashcard card, int index)
+    {
+        if (Store.Cards.Any(c => c.Id == card.Id)) return;
+        Store.Cards.Insert(Math.Clamp(index, 0, Store.Cards.Count), card); Save();
+    }
+
     // ---------- Ausbau ----------
 
     /// <summary>F07: Stapel als CSV (Frage;Antwort), passend zum Import.</summary>

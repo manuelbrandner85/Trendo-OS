@@ -21,9 +21,12 @@ public partial class MainWindow
     private TileCache? _tileCache;
     // Kacheln nur online und nicht im abgeschotteten Testbetrieb; das Screenshot-Werkzeug darf sie mit TRENDO_TILES=1 laden
     TileCache Tiles => _tileCache ??= MakeTiles();
+    /// <summary>T-0726: Kacheln aus dem Internet nur mit Zustimmung der Person über das Freigabe-Tor (<see cref="TileConsent"/>), nie offline.
+    /// Im abgeschotteten Testbetrieb nie – außer das Screenshot-Werkzeug setzt ausdrücklich TRENDO_TILES=1.</summary>
+    bool TilesNet => !_core.Offline && (_opt.Isolated ? Environment.GetEnvironmentVariable("TRENDO_TILES") == "1" : TileConsent.Allowed(_core.DataRoot) && CanApprove); // Kinderprofil: keine Dauerfreigabe
     TileCache MakeTiles()
     {
-        var t = new TileCache(Path.Combine(_core.DataRoot, "karten", "kacheln"), !_core.Offline && (!_opt.Isolated || Environment.GetEnvironmentVariable("TRENDO_TILES") == "1"));
+        var t = new TileCache(Path.Combine(_core.DataRoot, "karten", "kacheln"), TilesNet);
         if (MapPackPath is { Length: > 0 } vp && IsVectorPack(vp)) { try { _vec = new VectorMap(vp); _vecNote = $"Vektorkarte „{_vec.Name}“."; } catch (Exception ex) when (ex is ArgumentException or InvalidDataException or IOException or UnauthorizedAccessException) { } return t; } // Alle Studios, Runde 1
         if (MapPackPath is { Length: > 0 } pp) try { t.Pack = new TilePack(pp); } catch (Exception ex) when (ex is ArgumentException or InvalidDataException or IOException or UnauthorizedAccessException) { } // Paket fehlt inzwischen
         return t;
@@ -55,6 +58,7 @@ public partial class MainWindow
             ("Karte", [
                 new ProgramCmd("mk-gpx-open", "GPX-Datei öffnen …", _ => MapPickGpx(), false, "Tour von Uhr, Handy oder Navi laden – oder die Datei auf die Karte ziehen"),
                 new ProgramCmd("mk-tiles", "Hintergrund an/aus", _ => MapState.Tiles = !MapState.Tiles, false, "OpenStreetMap-Karte oder nur Gitter"),
+                new ProgramCmd("mk-tiles-net", "Karte aus dem Internet …", d => { if (TileConsent.Allowed(_core.DataRoot)) MapTilesStop(); else _ = MapTilesAllow(); }, false, "Kartenbilder von OpenStreetMap laden erlauben oder wieder ausschalten"),
                 new ProgramCmd("mk-fit", "Alles zeigen", _ => MapState.Fitted = false, false, "Ansicht auf alle Spuren und Punkte"),
             ]),
         ],
@@ -217,7 +221,13 @@ public partial class MainWindow
             LiveCalc(calcs, "geo-time", "Wanderzeit (DIN 33466)", [("km", "Strecke (km)", "12", null), ("up", "Aufstieg (m)", "800", null), ("down", "Abstieg (m)", "800", null)],
                 v => { var t = GeoPlus.HikingTime(Fach.Num(v("km")), Fach.Num(v("up")), Fach.Num(v("down"))); return $"Gehzeit ca. {(int)t.TotalHours}:{t.Minutes:00} h (ohne Pausen)"; });
             sp.Children.Add(new Expander { Name = "mk-calcs", Header = "Rechner (Koordinaten, UTM, Wanderzeit …)", IsExpanded = false, Content = calcs });
-            sp.Children.Add(P(Tiles.Online ? "Kartendaten © OpenStreetMap-Mitwirkende (ODbL). Kacheln werden zwischengespeichert." : "Offline: Karte aus dem Zwischenspeicher, sonst Gitter.", null, 11));
+            sp.Children.Add(P(Tiles.Online ? "Kartendaten © OpenStreetMap-Mitwirkende (ODbL). Kacheln werden zwischengespeichert." : _core.Offline ? "Offline: Karte aus dem Zwischenspeicher, sonst Gitter."
+                : TileConsent.Allowed(_core.DataRoot) ? "Karte aus dem Internet ist erlaubt (im Testbetrieb wird nichts geladen)." : "Karte aus dem Internet ist nicht erlaubt: Zwischenspeicher, Offline-Paket oder Gitter.", null, 11));
+            // T-0726: Kacheln aus dem Internet nur nach Zustimmung über das Freigabe-Tor; jederzeit wieder ausschaltbar
+            if (!_core.Offline)
+                sp.Children.Add(TileConsent.Allowed(_core.DataRoot)
+                    ? Act2("mk-tiles-stop", "Karte nicht mehr aus dem Internet laden", MapTilesStop)
+                    : Act2("mk-tiles-allow", "Karte aus dem Internet erlauben …", () => _ = MapTilesAllow()));
             // T-0274b: Offline-Kartenpaket (Ordner oder ZIP mit z/x/y.png)
             sp.Children.Add(H("Offline-Kartenpaket", 12));
             var pack = Field("mk-pack-path", "Kartenpaket (.mbtiles, .pmtiles, .zip) oder Kachel-Ordner", 150, MapPackPath); sp.Children.Add(pack);
@@ -229,6 +239,32 @@ public partial class MainWindow
             if (_mapNetMsg.Length > 0 && sel is null) sp.Children.Add(new TextBlock { Name = "mk-net-msg", Text = _mapNetMsg, FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse(_mapNetMsg.StartsWith('⚠') ? "#F87171" : "#E8C873") });
         }
         return sp;
+    }
+
+    /// <summary>T-0726: einmalige Zustimmung „Kartenbilder aus dem Internet laden“ – Anfrage im Freigabe-Tor, eigene Rückfrage, Ausführung (Einstellung speichern)
+    /// mit genau dieser Freigabe. Kinderprofil: keine Zustimmung (der Kern lehnt ab). Offline-Modus: nichts.</summary>
+    public async Task<bool> MapTilesAllow()
+    {
+        if (_core.Offline) { _mapNetMsg = "Offline-Modus: Trendo lädt keine Karte aus dem Internet."; Show(MK); return false; }
+        if (await FreigabeAsync(new Wirkung(TileConsent.Action, TileConsent.Target, "Karte aus dem Internet laden?", TileConsent.Text, "Erlauben")) is not { } id)
+        {
+            _mapNetMsg = CanApprove ? "Nicht erlaubt – die Karte zeigt weiter Zwischenspeicher, Offline-Paket oder Gitter." : NurErwachsene;
+            Show(MK); return false;
+        }
+        try { _core.Approvals.Execute(id, TileConsent.Action, TileConsent.Target, () => { TileConsent.Grant(_core.DataRoot, id); return true; }); }
+        catch (ApprovalException ex) { _mapNetMsg = "⚠ " + ex.Message; Show(MK); return false; } // z. B. Not-Stopp
+        Tiles.Online = TilesNet;
+        _mapNetMsg = "Karte aus dem Internet erlaubt. Ausschalten jederzeit hier oder im Menüband „Karte aus dem Internet …“.";
+        Show(MK); return true;
+    }
+
+    /// <summary>T-0726: Zustimmung zurücknehmen – ab sofort keine Kacheln mehr aus dem Internet.</summary>
+    public void MapTilesStop()
+    {
+        TileConsent.Revoke(_core.DataRoot); Tiles.Online = false;
+        _core.Audit.Append(CurrentPrincipal.Name, "karten.kacheln.aus", "");
+        _mapNetMsg = "Die Karte lädt nichts mehr aus dem Internet (Zwischenspeicher, Offline-Paket oder Gitter).";
+        Show(MK);
     }
 
     // ---------- T-0274: Höhen und Routing (Dienste im Internet – nur nach Zustimmung, offline gesperrt) ----------

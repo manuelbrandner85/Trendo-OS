@@ -59,6 +59,23 @@ public partial class MainWindow
 
     void BcRun(Action a) { try { a(); } catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or FormatException or UnauthorizedAccessException) { _bcMsg = "⚠ " + ex.Message; } Show("sendung"); }
 
+    /// <summary>T-0726: Feld des Sendeablaufs. Getipptes wird schon nach der Tipp-Pause gespeichert (ohne Neuaufbau, Cursor bleibt) und ist ein Rückgängig-Schritt –
+    /// vorher erst beim Verlassen oder mit Enter, ein Absturz verlor den Text der Zelle mit Fokus. Ungültiges (leerer Titel, „2:x“) wartet bis zum Verlassen
+    /// und meldet sich dann wie bisher. Verglichen wird mit dem gespeicherten Stand, damit das Verlassen nach dem Speichern die Seite nicht neu aufbaut.</summary>
+    TextBox BcField(string name, string text, Func<string> current, Action<string> set, double width = double.NaN, Thickness? margin = null)
+    {
+        var t = new TextBox { Name = name, Text = text, Width = width, Margin = margin ?? new Thickness(2, 0) };
+        void Commit() { if ((t.Text ?? "") != current()) BcRun(() => { set(t.Text ?? ""); Broadcast.Save(); }); }
+        t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+        SaveOnPause(t, () =>
+        {
+            if ((t.Text ?? "") == current()) return;
+            try { set(t.Text ?? ""); } catch (Exception ex) when (ex is ArgumentException or FormatException) { return; } // noch unfertig getippt
+            Broadcast.Save(); var l = BcLink; LinkCommit(l, "Text geschrieben"); l.Refresh?.Invoke(); // Rückgängig sofort möglich
+        });
+        return t;
+    }
+
     /// <summary>On-Air-Uhr nachziehen: was läuft, wie lange noch, was kommt.</summary>
     public void BcTick()
     {
@@ -87,13 +104,13 @@ public partial class MainWindow
             var mid = id; var b = Btn("bc-mode-" + id, label, () => { BcMode = mid; Show("sendung"); }); if (BcMode == id) { b.Background = Accent; b.Foreground = Brushes.White; }
             bar.Children.Add(b);
         }
-        TextBox Head(string name, string text, double w, Action<string> set) { var t = new TextBox { Name = name, Text = text, Width = w, Margin = new Thickness(6, 0, 0, 4) }; void C() { if ((t.Text ?? "") != text) BcRun(() => { set(t.Text ?? ""); Broadcast.Save(); }); } t.LostFocus += (_, _) => C(); OnEnter(t, C); return t; }
+        TextBox Head(string name, Func<string> cur, double w, Action<string> set) => BcField(name, cur(), cur, set, w, new Thickness(6, 0, 0, 4));
         bar.Children.Add(new TextBlock { Text = "Sendung", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 4) });
-        bar.Children.Add(Head("bc-show", Broadcast.Plan.Show, 180, v => Broadcast.Plan.Show = v.Trim()));
+        bar.Children.Add(Head("bc-show", () => Broadcast.Plan.Show, 180, v => Broadcast.Plan.Show = v.Trim()));
         bar.Children.Add(new TextBlock { Text = "Beginn", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 4) });
-        bar.Children.Add(Head("bc-start", Broadcast.Plan.Start.ToString("dd.MM.yyyy HH:mm"), 140, v => Broadcast.Plan.Start = DateTime.TryParseExact(v.Trim(), "dd.MM.yyyy HH:mm", Fach.De, System.Globalization.DateTimeStyles.None, out var st) ? st : throw new FormatException("Beginn bitte als „21.10.2026 20:00“.")));
+        bar.Children.Add(Head("bc-start", () => Broadcast.Plan.Start.ToString("dd.MM.yyyy HH:mm"), 140, v => Broadcast.Plan.Start = DateTime.TryParseExact(v.Trim(), "dd.MM.yyyy HH:mm", Fach.De, System.Globalization.DateTimeStyles.None, out var st) ? st : throw new FormatException("Beginn bitte als „21.10.2026 20:00“.")));
         bar.Children.Add(new TextBlock { Text = "Sendeplatz (min)", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 4) });
-        bar.Children.Add(Head("bc-slot", Broadcast.Plan.SlotMinutes.ToString(), 60, v => Broadcast.Plan.SlotMinutes = int.TryParse(v.Trim(), out var m) && m > 0 ? m : throw new FormatException("Sendeplatz bitte in ganzen Minuten.")));
+        bar.Children.Add(Head("bc-slot", () => Broadcast.Plan.SlotMinutes.ToString(), 60, v => Broadcast.Plan.SlotMinutes = int.TryParse(v.Trim(), out var m) && m > 0 ? m : throw new FormatException("Sendeplatz bitte in ganzen Minuten.")));
         bar.Children.Add(Btn("bc-start-now", "Beginn = jetzt", () => BcRun(() => { var n = DateTime.Now; Broadcast.Plan.Start = new DateTime(n.Year, n.Month, n.Day, n.Hour, n.Minute, 0); Broadcast.Save(); BcMode = "onair"; })));
         if (_bcMsg.Length == 0 && _w45Msg.Length > 0) bar.Children.Add(new TextBlock { Name = "bc-app-msg", Text = _w45Msg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4), TextWrapping = TextWrapping.Wrap, MaxWidth = 520, FontSize = 12, Foreground = Brush.Parse(_w45Msg.StartsWith('⚠') ? "#F87171" : "#7FD3FF") }); // Meldungen von „In OBS öffnen“
         // T-0715: Rückgängig · Wiederholen (Hülle, 100 Schritte) in der vorhandenen Zeile hinter den Modi – keine zusätzliche Zeile
@@ -150,14 +167,14 @@ public partial class MainWindow
         foreach (var r in rows)
         {
             var i = r.Index; var seg = Broadcast.Plan.Segments[i];
-            TextBox Cell(string key, string val, Action<string> set) { var t = new TextBox { Name = $"bc-{key}-{i}", Text = val, Margin = new Thickness(2, 0) }; void C() { if ((t.Text ?? "") != val) BcRun(() => { set(t.Text ?? ""); Broadcast.Save(); }); } t.LostFocus += (_, _) => C(); OnEnter(t, C); return t; }
+            TextBox Cell(string key, Func<string> cur, Action<string> set) => BcField($"bc-{key}-{i}", cur(), cur, set);
             Button Small(string name, string label, string tip, Action go) { var b = new Button { Name = name, Content = label, Padding = new Thickness(6, 2), Margin = new Thickness(1, 0) }; ToolTip.SetTip(b, tip); b.Click += (_, _) => BcRun(go); return b; }
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("30,80,*,70,*,Auto"), Children = {
                 new TextBlock { Text = (i + 1).ToString(), Foreground = Muted, VerticalAlignment = VerticalAlignment.Center },
                 Pos(new TextBlock { Name = $"bc-row-{i}", Text = r.Start.ToString("HH:mm:ss"), Foreground = Text, VerticalAlignment = VerticalAlignment.Center, FontFamily = new FontFamily("Consolas, monospace") }, 1),
-                Pos(Cell("title", seg.Title, v => seg.Title = v.Trim().Length > 0 ? v.Trim() : throw new ArgumentException("Der Titel darf nicht leer sein.")), 2),
-                Pos(Cell("dur", BroadcastDesk.Clock(TimeSpan.FromSeconds(seg.Seconds)), v => seg.Seconds = BroadcastDesk.ParseDuration(v)), 3),
-                Pos(Cell("note", seg.Note, v => seg.Note = v.Trim()), 4),
+                Pos(Cell("title", () => seg.Title, v => seg.Title = v.Trim().Length > 0 ? v.Trim() : throw new ArgumentException("Der Titel darf nicht leer sein.")), 2),
+                Pos(Cell("dur", () => BroadcastDesk.Clock(TimeSpan.FromSeconds(seg.Seconds)), v => seg.Seconds = BroadcastDesk.ParseDuration(v)), 3),
+                Pos(Cell("note", () => seg.Note, v => seg.Note = v.Trim()), 4),
                 Pos(new StackPanel { Orientation = Orientation.Horizontal, Children = { Small($"bc-up-{i}", "↑", "nach oben", () => Broadcast.Move(i, -1)), Small($"bc-down-{i}", "↓", "nach unten", () => Broadcast.Move(i, 1)), Small($"bc-del-{i}", "✕", "entfernen", () => Broadcast.Remove(i)) } }, 5) } };
             table.Children.Add(g);
         }

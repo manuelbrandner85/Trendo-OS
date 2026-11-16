@@ -62,7 +62,7 @@ public partial class MainWindow
         foreach (var f in all ? _ceFiles : _ceFiles.Skip(Math.Max(0, _ceActive)).Take(_ceActive >= 0 ? 1 : 0))
         {
             if (!f.Dirty) continue;
-            CodeProject.WriteText(f.Path, f.Doc.Text); f.Saved = f.Doc.Text; CodeDrafts.Delete(_core.DataRoot, f.Path);
+            CodeProject.WriteText(f.Path, f.Doc.Text); f.Saved = f.Doc.Text; CodeDrafts.Delete(_core.DataRoot, f.Path, ProgLocks);
             _core.Audit.Append(Principal.LocalOwner.Name, "code.save", Path.GetFileName(f.Path));
         }
         _ceOut = all ? "Alle Dateien gespeichert." : CodeActiveFile is { } a ? $"„{Path.GetFileName(a)}“ gespeichert." : "Keine Datei offen.";
@@ -329,13 +329,24 @@ public partial class MainWindow
     {
         if (_ceRoot is null) return;
         if (CodeAutoSave && _ceFiles.Any(f => f.Dirty)) { try { CodeSave(all: true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } return; }
+        // T-0726: mit der Sperre der Programm-Hülle – ein zweites Trendo-Fenster überschreibt oder löscht den Entwurf dieses Fensters nicht
+        var busy = new List<string>();
         foreach (var f in _ceFiles)
-            try { if (f.Dirty) CodeDrafts.Save(_core.DataRoot, _ceRoot, f.Path, f.Doc.Text, CodeDrafts.ShaOf(f.Path)); else CodeDrafts.Delete(_core.DataRoot, f.Path); }
+            try
+            {
+                if (!f.Dirty) CodeDrafts.Delete(_core.DataRoot, f.Path, ProgLocks);
+                else if (CodeDrafts.Save(_core.DataRoot, _ceRoot, f.Path, f.Doc.Text, CodeDrafts.ShaOf(f.Path), locks: ProgLocks) is not null) busy.Add(Path.GetFileName(f.Path));
+            }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        CodeDraftBusy = busy;
+        if (busy.Count > 0) _ceOut = $"Achtung: {string.Join(", ", busy)} ist auch in einem anderen Trendo-Fenster geändert – dessen Sicherung bleibt erhalten, hier mit Strg+S speichern.";
     }
 
+    /// <summary>T-0726: Dateien, deren Entwurf gerade ein anderes Trendo-Fenster hält (letzter Durchlauf).</summary>
+    public IReadOnlyList<string> CodeDraftBusy { get; private set; } = [];
+
     /// <summary>Entwürfe von früher (z. B. nach einem Absturz), die noch nicht offen sind.</summary>
-    public List<CodeDrafts.Draft> CodePendingDrafts() => CodeDrafts.All(_core.DataRoot).Where(d => _ceFiles.All(f => !string.Equals(f.Path, d.File, StringComparison.OrdinalIgnoreCase))).ToList();
+    public List<CodeDrafts.Draft> CodePendingDrafts() => CodeDrafts.All(_core.DataRoot, ProgLocks).Where(d => _ceFiles.All(f => !string.Equals(f.Path, d.File, StringComparison.OrdinalIgnoreCase))).ToList();
 
     /// <summary>Entwürfe wiederherstellen: Projekt und Dateien öffnen, Text des Entwurfs einsetzen (ungespeichert, ●).</summary>
     public int CodeRestoreDrafts()
@@ -355,7 +366,7 @@ public partial class MainWindow
         return n;
     }
 
-    public void CodeDiscardDrafts() { foreach (var d in CodePendingDrafts()) CodeDrafts.Delete(_core.DataRoot, d.File); _ceOut = "Alte Entwürfe verworfen."; }
+    public void CodeDiscardDrafts() { foreach (var d in CodePendingDrafts()) CodeDrafts.Delete(_core.DataRoot, d.File, ProgLocks); _ceOut = "Alte Entwürfe verworfen."; }
 
     /// <summary>Tastenkürzel: F5 Ausführen, Umschalt+F5 Abbrechen, Strg+Umschalt+B Bauen, Strg+Umschalt+T Testen.</summary>
     void CodeKeys(KeyEventArgs e)

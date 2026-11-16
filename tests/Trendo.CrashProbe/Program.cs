@@ -7,6 +7,13 @@ using Trendo.Core.Programs;
 // T-0691: „szene3d“ und „cad“ schreiben die automatische Sicherung des 3D-Studios (Scene3D.SaveTo) bzw. von Trendo CAD (CadDoc.Save) – wie die App alle 20 s.
 // Protokoll <ordner>/protokoll.txt: je Zeile „start <n>“ vor dem Schreiben und „fertig <n> <ms>“ nach dem Schreiben.
 // (Das Protokoll wird angehängt und nach jeder Zeile geleert; eine abgeschnittene letzte Zeile ignoriert der Test.)
+// T-0726: als „abgebrochenes FFmpeg“ aufgerufen (Vorschaubild, „-frames:v“): schreibt den Anfang eines PNG in die Zieldatei und bricht ab –
+// wie ein FFmpeg, das mitten im Schreiben beendet wird (Absturz, Abbruch, Zeitüberschreitung).
+if (Array.IndexOf(args, "-frames:v") >= 0)
+{
+    File.WriteAllBytes(args[^1], [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+    return 1;
+}
 if (args.Length < 2) { Console.Error.WriteLine("Aufruf: <speichern|sichern|sperre|roh> <ordner>"); return 2; }
 var mode = args[0]; var dir = args[1];
 Directory.CreateDirectory(dir);
@@ -14,10 +21,11 @@ var file = Path.Combine(dir, "arbeit.tdoc");
 var backup = Path.Combine(dir, "sicherung");
 const string Studio = "SPEC-08";
 
-if (mode == "sperre")
+// T-0726: „sperre-entwurf“ – wie ein zweites Trendo-Fenster mit dem Datenordner <ordner>: sperrt die Datei aus <ordner>/ziel.txt in <ordner>/programme/sperren
+if (mode is "sperre" or "sperre-entwurf")
 {
-    using var locks = new ProgramLocks(Path.Combine(dir, "sperren"));
-    var other = locks.Acquire(file);
+    using var locks = new ProgramLocks(mode == "sperre" ? Path.Combine(dir, "sperren") : Path.Combine(dir, "programme", "sperren"));
+    var other = locks.Acquire(mode == "sperre" ? file : File.ReadAllText(Path.Combine(dir, "ziel.txt")).Trim());
     File.WriteAllText(Path.Combine(dir, "sperre-" + Environment.ProcessId + ".txt"), other is null ? "gesperrt" : "besetzt " + other.Pid);
     Thread.Sleep(Timeout.Infinite);
     return 0;
