@@ -208,7 +208,11 @@ public partial class MainWindow
         {
             if (e.Handled || SetupOverlayOpen) return;
             if (e.Key == Key.F10 && e.KeyModifiers == KeyModifiers.None) { if (ActiveMenuBar() is { } b) { if (b.IsOpen) b.Close(); else MenuActivate(b); e.Handled = true; } return; }
-            if (e.KeyModifiers == KeyModifiers.Alt && KeyChar(e.Key) is var ch && ch != '\0' && MenuOpenTop(ch)) e.Handled = true;
+            if (e.KeyModifiers == KeyModifiers.Alt && KeyChar(e.Key) is var ch && ch != '\0' && MenuOpenTop(ch)) { e.Handled = true; return; }
+            // T-0728: Nach dem Neuzeichnen einer Programmseite hat oft kein Element den Fokus – dann kommt die Taste nur beim Fenster an.
+            // Die Kürzel der Menüleiste (Fachkürzel wie Videoschnitt S, Bildbearbeitung B) gelten trotzdem, wie in jedem Windows-Programm.
+            if (CurrentView is { } cv && Programs.ContainsKey(cv) && FocusManager?.GetFocusedElement() is var fe && (fe is null || ReferenceEquals(fe, this))
+                && ActiveMenuBar() is { Tag: IEnumerable<MenuTop> model } && MenuShortcut(model, e)) e.Handled = true;
         }, RoutingStrategies.Bubble, handledEventsToo: false);
     }
 
@@ -219,13 +223,29 @@ public partial class MainWindow
         foreach (var (_, c) in ProgramMenu.WithShortcuts(menus))
         {
             if (ShowOnlyShortcut.Contains(c.Id) || ProgramMenu.Parse(c.Shortcut) is not { } p) continue;
-            if (!Enum.TryParse<Key>(p.Key.Length == 1 && char.IsDigit(p.Key[0]) ? "D" + p.Key : p.Key == "Entf" ? "Delete" : p.Key, out var key) || key != e.Key) continue;
+            if (!Enum.TryParse<Key>(KeyName(p.Key), out var key) || key != e.Key) continue;
             var want = (p.Ctrl ? KeyModifiers.Control : 0) | (p.Shift ? KeyModifiers.Shift : 0) | (p.Alt ? KeyModifiers.Alt : 0);
             if (e.KeyModifiers != want) continue;
+            // T-0728: Fachkürzel ohne Strg/Alt (Videoschnitt S, Bildbearbeitung B …) nie beim Tippen in Feldern
+            if (!p.Ctrl && !p.Alt && TypingIn(e.Source)) continue;
             if (c.CanRun) c.Run!();
             return true;
         }
         return false;
+    }
+
+    /// <summary>Deutsche Tastennamen der Menüleiste → Avalonia-Taste (Entf, Leertaste, Pos1, Ende, Ziffern).</summary>
+    static string KeyName(string k) => k.Length == 1 && char.IsDigit(k[0]) ? "D" + k : k switch { "Entf" => "Delete", "Leertaste" => "Space", "Pos1" => "Home", "Ende" => "End", _ => k };
+
+    /// <summary>Tippt die Person gerade in ein Feld (Text, Zahl, Auswahl-Liste)? Dann gehören einfache Tasten dem Feld.</summary>
+    static bool TypingIn(object? source) => source is Control c && (c is TextBox or ComboBox or ListBox or AutoCompleteBox or NumericUpDown
+        || c.FindLogicalAncestorOfType<TextBox>() is not null || c.FindLogicalAncestorOfType<AutoCompleteBox>() is not null || c.FindLogicalAncestorOfType<NumericUpDown>() is not null);
+
+    /// <summary>T-0728: Kürzel am Ende einer Menüband-Beschriftung („Teilen (S)“, „Löschen (Entf)“) – in der Menüleiste steht es rechts und gilt im Programm.</summary>
+    internal static (string Label, string Keys) RibbonKey(string label)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(label, @"^(.*?)\s*\(((?:Strg|Alt|Umschalt)\+[^)]+|F\d{1,2}|Entf|Leertaste|Pos1|Ende|[A-Z0-9])\)\s*$");
+        return m.Success ? (m.Groups[1].Value.Trim(), m.Groups[2].Value) : (label, "");
     }
 
     /// <summary>Kürzel, die schon jemand anderes ausführt: Textfelder (Ausschneiden, Kopieren, Einfügen, Alles markieren) und das Fenster (Hilfe, Befehlsleiste, Fokusmodus).</summary>
@@ -543,11 +563,11 @@ public partial class MainWindow
 
         var menus = new List<MenuTop> { new(ProgramMenu.Datei, file), new(ProgramMenu.Bearbeiten, edit), new(ProgramMenu.Ansicht, view) };
         if (spec.Tools.Count > 0)
-            menus.Add(new("Werkzeuge", [.. spec.Tools.Select(t => new MenuCmd("tool-" + t.Name, t.Label, () => ProgramRun(key, () => t.Select(d)), Checked: t.Active, Tip: t.Tip))]));
+            menus.Add(new("Werkzeuge", [.. spec.Tools.Select(t => new MenuCmd("tool-" + t.Name, t.Label, () => ProgramRun(key, () => t.Select(d)), t.Shortcut, Checked: t.Active, Tip: t.Tip))]));
         foreach (var (g, cmds) in spec.Ribbon)
         {
             if (!UserLevel.Shows(level, spec.GroupLevels.GetValueOrDefault(g))) continue;
-            var items = cmds.Where(c => UserLevel.Shows(level, spec.LevelOf(c))).Select(c => new MenuCmd("prog-cmd-" + c.Name, c.Label, a.Cmd(c), Tip: c.Tip)).ToList();
+            var items = cmds.Where(c => UserLevel.Shows(level, spec.LevelOf(c))).Select(c => { var (lab, keys) = RibbonKey(c.Label); return new MenuCmd("prog-cmd-" + c.Name, lab, a.Cmd(c), keys, Tip: c.Tip); }).ToList();
             if (items.Count > 0) menus.Add(new(spec.MenuNames.GetValueOrDefault(g, g), items));
         }
         if (spec.Menus is { } extra) menus.AddRange(extra(d));

@@ -132,7 +132,7 @@ public static class StudioTeams
         T("CORE-12", "Prompt-Team",
             R("autor", "Prompt-Autor", "schreibt klare Anweisungen für die KI", "Ziel, Rolle, Beispiele, gewünschtes Format", true),
             R("tester", "Prompt-Tester", "prüft Anweisungen mit Beispielen vorher/nachher", "Schwächen und Missverständnisse aufzeigen")),
-        // 3D, Spiele & VR
+        // 3D & Spiele
         T("CORE-05", "3D-Team",
             R("modellierer", "3D-Modellierer", "baut Formen in echten Maßen mit sauberer Topologie", "Meter, gefaste Kanten, Proportionen wie in echt", true),
             R("material", "Material-Artist", "gestaltet physikalisch korrekte Materialien", "Albedo in realen Bereichen, Rauheit mit Variation, Gebrauchsspuren"),

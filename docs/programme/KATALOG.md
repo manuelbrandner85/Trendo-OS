@@ -49,15 +49,15 @@ Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funk
 | 🟢 100 | Bildbearbeitung | Videos & Fotos bearbeiten (CORE-08) | Kreativ & Medien | Bild-Arbeitsfläche (Ebenen) | 40 | 13 | ja | 16 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](bild/README.md) |
 | 🟢 100 | Medien bearbeiten | Videos & Fotos bearbeiten (CORE-08) | Kreativ & Medien | Bildansicht, Medien-Werkbank (Dateien, Werkzeuge, Ergebnis) | 40 | 9 | ja | 58 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](kreativ-medien/README.md) |
 | 🟢 100 | Videoschnitt | Videos & Fotos bearbeiten (CORE-08) | Kreativ & Medien | Video-Zeitleiste | 40 | 40 | ja | 9 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](schnitt/README.md) |
-| 🟢 99 | 3D | 3D-Modelle erstellen (CORE-05) | 3D, Spiele & VR | CAD-/3D-Zeichenfläche | 41 | 50 | ja | 28 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](3d/README.md) |
-| 🟢 99 | Trendo 3D-Druck | 3D-Modelle erstellen (CORE-05) | 3D, Spiele & VR | CAD-/3D-Zeichenfläche | 41 | 30 | ja | 15 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](3d-druck/README.md) |
-| 🟢 99 | Trendo CAD | 3D-Modelle erstellen (CORE-05) | 3D, Spiele & VR | CAD-/3D-Zeichenfläche | 41 | 33 | ja | 78 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](cad/README.md) |
-| 🟢 85 | Aus Fotos | Gegenstände einscannen (SPEC-09) | 3D, Spiele & VR | Fotoscan (Fotos, Rechnung, 3D-Ergebnis – wie Meshroom) | 20 | 30 | ja | 16 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](scan3d/README.md) |
-| 🟢 85 | Punktwolke | Gegenstände einscannen (SPEC-09) | 3D, Spiele & VR | Punktwolken-Ansicht | 20 | 27 | ja | 10 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](punktwolke/README.md) |
-| 🟡 70 | Konsolenspiele portieren | Konsolenspiele portieren (STUDIO-CONSOLE-01) | 3D, Spiele & VR | Bildansicht | – | 10 | – | 10 ms | ja | IN_PROGRESS / Test NOT_RUN | [Paket](konsole-programm/README.md) |
-| 🔴 70 | Spiele bauen | Spiele bauen (CORE-06) | 3D, Spiele & VR | keine eigene erkannt | 38 | 103 | ja | 16 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](spiele-programm/README.md) |
-| 🟢 100 | Werkstatt | Spiele bauen (CORE-06) | 3D, Spiele & VR | Bildansicht, Spielesammlung (Bibliothek, gewähltes Spiel mit Einstellungen, Neu und Unreal) | 38 | 35 | ja | 55 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](spiele/README.md) |
-| 🟢 85 | 3D-Modelle ansehen | 3D-Modelle ansehen (SPEC-04) | 3D, Spiele & VR | 3D-Ansicht | 16 | 19 | ja | 77 ms | ja | Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test NOT_RUN) | [Paket](xr/README.md) |
+| 🟢 99 | 3D | 3D-Modelle erstellen (CORE-05) | 3D & Spiele | CAD-/3D-Zeichenfläche | 41 | 50 | ja | 28 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](3d/README.md) |
+| 🟢 99 | Trendo 3D-Druck | 3D-Modelle erstellen (CORE-05) | 3D & Spiele | CAD-/3D-Zeichenfläche | 41 | 30 | ja | 15 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](3d-druck/README.md) |
+| 🟢 99 | Trendo CAD | 3D-Modelle erstellen (CORE-05) | 3D & Spiele | CAD-/3D-Zeichenfläche | 41 | 33 | ja | 78 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](cad/README.md) |
+| 🟢 85 | Aus Fotos | Gegenstände einscannen (SPEC-09) | 3D & Spiele | Fotoscan (Fotos, Rechnung, 3D-Ergebnis – wie Meshroom) | 20 | 30 | ja | 16 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](scan3d/README.md) |
+| 🟢 85 | Punktwolke | Gegenstände einscannen (SPEC-09) | 3D & Spiele | Punktwolken-Ansicht | 20 | 27 | ja | 10 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](punktwolke/README.md) |
+| 🟡 70 | Konsolenspiele portieren | Konsolenspiele portieren (STUDIO-CONSOLE-01) | 3D & Spiele | Bildansicht | – | 10 | – | 10 ms | ja | IN_PROGRESS / Test NOT_RUN | [Paket](konsole-programm/README.md) |
+| 🔴 70 | Spiele bauen | Spiele bauen (CORE-06) | 3D & Spiele | keine eigene erkannt | 38 | 103 | ja | 16 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](spiele-programm/README.md) |
+| 🟢 100 | Werkstatt | Spiele bauen (CORE-06) | 3D & Spiele | Bildansicht, Spielesammlung (Bibliothek, gewähltes Spiel mit Einstellungen, Neu und Unreal) | 38 | 35 | ja | 55 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](spiele/README.md) |
+| 🟢 85 | 3D-Modelle ansehen | 3D-Modelle ansehen (SPEC-04) | 3D & Spiele | 3D-Ansicht | 16 | 19 | ja | 77 ms | ja | Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test NOT_RUN) | [Paket](xr/README.md) |
 | 🟢 85 | CNC-Werkstatt | Fräsen & Fertigen (SPEC-14) | Technik & Fachgebiete | Werkzeugbahn-Ansicht | 20 | 13 | ja | 11 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](cnc/README.md) |
 | 🟢 85 | Geräte überwachen | Geräte überwachen (SPEC-10) | Technik & Fachgebiete | Diagramm/Zeichnung | 20 | 17 | ja | 27 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](zwilling/README.md) |
 | 🟢 85 | Karten & Touren | Routen & Karten (SPEC-13) | Technik & Fachgebiete | Karte | 20 | 16 | ja | 9 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](karten/README.md) |

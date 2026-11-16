@@ -787,7 +787,7 @@ public sealed partial class MainWindow : Window
         "Arbeiten & Büro" => "arbeiten",
         "Business & Geld" => "business",
         "Kreativ & Medien" => "kreativ",
-        "3D, Spiele & VR" => "spiele",
+        "3D & Spiele" => "spiele",
         "Technik & Fachgebiete" => "technik",
         "Wissen & Lernen" => "wissen",
         "KI & Automatik" => "ki",
@@ -983,21 +983,24 @@ public sealed partial class MainWindow : Window
         var sp = new StackPanel { Spacing = 6 };
         var choice = KiModelChoice;
         sp.Children.Add(P($"Modell: {choice.Model}. {choice.Reason}", Text));
-        var auto = new Button { Name = "btn-model-auto", Content = choice.ByUser ? "Automatisch wählen (empfohlen)" : "✓ Automatisch (empfohlen)", IsEnabled = choice.ByUser };
+        // T-0728 (offen aus T-0703): lange Beschriftungen in der schmalen Spalte brechen um, statt abgeschnitten zu werden – Knopf so breit wie die Spalte
+        static Button Wide(string name, string text, bool enabled) => new() { Name = name, Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsEnabled = enabled,
+            HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
+        var auto = Wide("btn-model-auto", choice.ByUser ? "Automatisch wählen (empfohlen)" : "✓ Automatisch (empfohlen)", choice.ByUser);
         auto.Click += async (_, _) => { KiModel.SelectAuto(_core.DataRoot, _core.Audit); _kiConnected = false; await RefreshKi(); Show("ki"); };
         sp.Children.Add(auto);
         var have = InstalledModels;
         foreach (var im in have.Where(h => KiModel.IsGeneralChat(h.Tag)).OrderByDescending(h => h.Bytes))
         {
             var tag = im.Tag; var on = choice.ByUser && choice.Model == tag;
-            var b = new Button { Name = "btn-model-use-" + tag.Replace(':', '-'), Content = on ? $"✓ {tag}" : $"{tag} verwenden ({im.Bytes / (1024.0 * 1024 * 1024):0.0} GB)", IsEnabled = !on };
+            var b = Wide("btn-model-use-" + tag.Replace(':', '-'), on ? $"✓ {tag}" : $"{tag} verwenden ({im.Bytes / (1024.0 * 1024 * 1024):0.0} GB)", !on);
             b.Click += async (_, _) => { KiModel.SelectInstalled(_core.DataRoot, tag, InstalledModels, _core.Audit); _kiConnected = false; await RefreshKi(); Show("ki"); };
             sp.Children.Add(b);
         }
         foreach (var (m, id, label) in new[] { (DependencyCatalog.LocalModel, "model", "Qwen2.5 0.5B (klein, schnell)"), (DependencyCatalog.LargeModel, "model-7b", "Qwen2.5 7B (besseres Deutsch, ~4,7 GB)") })
         {
             if (_deps.HasModel(m)) continue; // vorhandene stehen oben in der Liste
-            var b = new Button { Name = "btn-model-" + id, Content = $"{label} herunterladen (Zustimmung)", IsEnabled = !_depBusy };
+            var b = Wide("btn-model-" + id, $"{label} herunterladen (Zustimmung)", !_depBusy);
             b.Click += async (_, _) =>
             {
                 if (!_deps.IsInstalled(DependencyCatalog.Get(id)) && await InstallOneMitFreigabe(DependencyCatalog.Get(id), "KI auf diesem PC", refresh: false) is null) return; // B4: eigene Rückfrage
@@ -1027,8 +1030,9 @@ public sealed partial class MainWindow : Window
         var chat = new Border { Background = TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(14), MinHeight = 160, Child = new ScrollViewer { Content = _kiText } };
         var note = P(_kiConnected ? $"Die KI läuft auf diesem PC (Modell {KiModelName}). Nichts geht ins Internet, nichts kostet extra." : "Die KI ist noch nicht eingerichtet. Unter „Zusatzprogramme“ installiert Trendo sie kostenlos mit einem Klick.", Text);
         var center = new StackPanel { Spacing = 10, Children = { chat, note, Nav2("Zusatzprogramme öffnen", "components") } };
-        var side = new Border { Background = Brush.Parse(C("#55222222", "#CCFFFFFF")), BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(12), Child = new StackPanel { Spacing = 8, Children = { H("Modell und Status", 14), state, KiModelChooser() } } };
-        var cols = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,240"), ColumnSpacing = 12 };
+        var side = new Border { Background = Brush.Parse(C("#55222222", "#CCFFFFFF")), BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(12),
+            Child = new ScrollViewer { VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, Content = new StackPanel { Spacing = 8, Children = { H("Modell und Status", 14), state, KiModelChooser() } } } }; // T-0728: lange Modell-Liste scrollt statt unter die Eingabe zu rutschen
+        var cols = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,280"), ColumnSpacing = 12 };
         var navBox = new Border { Width = 200, IsVisible = !InAppShell("ki"), Background = Brush.Parse(C("#55222222", "#CCFFFFFF")), BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(8), Child = KiNav(vertical: true) };
         cols.Children.Add(navBox); Grid.SetColumn(center, 1); cols.Children.Add(center); Grid.SetColumn(side, 2); cols.Children.Add(side);
         return Page("KI", cols, inputBox);

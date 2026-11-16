@@ -75,6 +75,25 @@ public partial class MainWindow
             ]),
         ],
         GroupLevels = new() { ["Ansicht"] = 1, ["Spuren"] = 1, ["Werkzeug"] = 1 },
+        // T-0728 (offen aus T-0710): die Tasten der Zeitleiste stehen auch in der Menüleiste – derselbe Weg wie die Taste (EditKey), in jeder Stufe
+        Menus = d =>
+        [
+            new("Wiedergabe",
+            [
+                new("ve-key-j", "Rückwärts abspielen", () => EditKey(d, Key.J), "J", Tip: "Mehrfach drücken = schneller"),
+                new("ve-key-k", "Anhalten", () => EditKey(d, Key.K), "K"),
+                new("ve-key-l", "Vorwärts abspielen", () => EditKey(d, Key.L), "L", Tip: "Mehrfach drücken = schneller"),
+                MenuCmd.Separator,
+                new("ve-key-i", "Bereich ab hier", () => EditKey(d, Key.I), "I", Tip: "Anfang des Bereichs für „Nur einen Bereich“ exportieren"),
+                new("ve-key-o", "Bereich bis hier", () => EditKey(d, Key.O), "O"),
+                new("ve-key-m", "Marke setzen", () => ProgramRun(VK, () => EditKey(d, Key.M)), "M"),
+                MenuCmd.Separator,
+                new("ve-key-home", "Zum Anfang", () => ProgramRun(VK, () => EditKey(d, Key.Home)), "Pos1"),
+                new("ve-key-end", "Zum Ende", () => ProgramRun(VK, () => EditKey(d, Key.End)), "Ende"),
+                MenuCmd.Separator,
+                new("ve-key-f", "Vorschau im Vollbild", () => EditToggleFullscreen(d), "F"),
+            ]),
+        ],
         Exports = [new("mp4", "Video (MP4) sofort", ".mp4", (d, f) => EditExport(d, f))],
         Workspace = EditWorkspace,
         Properties = EditProperties,

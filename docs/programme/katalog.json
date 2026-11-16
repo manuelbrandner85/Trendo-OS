@@ -7069,7 +7069,7 @@
     "Name": "3D",
     "Studio": "CORE-05",
     "StudioName": "3D-Modelle erstellen",
-    "Area": "3D, Spiele & VR",
+    "Area": "3D & Spiele",
     "Type": [
       "CAD-/3D-Zeichenfläche"
     ],
@@ -7480,7 +7480,7 @@
     "Name": "Trendo 3D-Druck",
     "Studio": "CORE-05",
     "StudioName": "3D-Modelle erstellen",
-    "Area": "3D, Spiele & VR",
+    "Area": "3D & Spiele",
     "Type": [
       "CAD-/3D-Zeichenfläche"
     ],
@@ -7835,7 +7835,7 @@
     "Name": "Trendo CAD",
     "Studio": "CORE-05",
     "StudioName": "3D-Modelle erstellen",
-    "Area": "3D, Spiele & VR",
+    "Area": "3D & Spiele",
     "Type": [
       "CAD-/3D-Zeichenfläche"
     ],
@@ -8215,7 +8215,7 @@
     "Name": "Aus Fotos",
     "Studio": "SPEC-09",
     "StudioName": "Gegenstände einscannen",
-    "Area": "3D, Spiele & VR",
+    "Area": "3D & Spiele",
     "Type": [
       "Fotoscan (Fotos, Rechnung, 3D-Ergebnis – wie Meshroom)"
     ],
@@ -8429,7 +8429,7 @@
     "Name": "Punktwolke",
     "Studio": "SPEC-09",
     "StudioName": "Gegenstände einscannen",
-    "Area": "3D, Spiele & VR",
+    "Area": "3D & Spiele",
     "Type": [
       "Punktwolken-Ansicht"
     ],
@@ -8645,7 +8645,7 @@
     "Name": "Konsolenspiele portieren",
     "Studio": "STUDIO-CONSOLE-01",
     "StudioName": "Konsolenspiele portieren",
-    "Area": "3D, Spiele & VR",
+    "Area": "3D & Spiele",
     "Type": [
       "Bildansicht"
     ],
@@ -8736,7 +8736,7 @@
     "Name": "Spiele bauen",
     "Studio": "CORE-06",
     "StudioName": "Spiele bauen",
-    "Area": "3D, Spiele & VR",
+    "Area": "3D & Spiele",
     "Type": [],
     "Functions": [
       {
@@ -9140,7 +9140,7 @@
     "Name": "Werkstatt",
     "Studio": "CORE-06",
     "StudioName": "Spiele bauen",
-    "Area": "3D, Spiele & VR",
+    "Area": "3D & Spiele",
     "Type": [
       "Bildansicht",
       "Spielesammlung (Bibliothek, gewähltes Spiel mit Einstellungen, Neu und Unreal)"
@@ -9487,7 +9487,7 @@
     "Name": "3D-Modelle ansehen",
     "Studio": "SPEC-04",
     "StudioName": "3D-Modelle ansehen",
-    "Area": "3D, Spiele & VR",
+    "Area": "3D & Spiele",
     "Type": [
       "3D-Ansicht"
     ],
@@ -13892,7 +13892,7 @@
       "Arbeiten & Büro (13)",
       "Business & Geld (3)",
       "Kreativ & Medien (13)",
-      "3D, Spiele & VR (4)",
+      "3D & Spiele (4)",
       "Technik & Fachgebiete (5)",
       "Wissen & Lernen (5)",
       "KI & Automatik (10)",

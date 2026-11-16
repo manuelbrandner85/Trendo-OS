@@ -19,6 +19,8 @@ public sealed class TimelineBlock
     public bool Done { get; init; }
     /// <summary>Aufgabe mit Eintrag in der Aufgabenliste (dann gibt es „Erledigt“).</summary>
     public bool HasTask { get; init; }
+    /// <summary>T-0728: von Hand gesetzt oder verschoben – „Tag planen“ lässt den Block, wo er ist.</summary>
+    public bool Pinned { get; init; }
 }
 
 /// <summary>T-0719 (Audit D4 Tagesplaner): Zeitleiste eines Tages zum Anfassen wie in einem Kalenderprogramm – Block ziehen verschiebt,
@@ -86,7 +88,7 @@ public sealed class DayTimeline : Panel
         var (fill, edge) = b.Kind switch { Trendo.Core.Kreativ.DayPlanner.Fixed => (FixedFill, FixedEdge), Trendo.Core.Kreativ.DayPlanner.Pause => (PauseFill, PauseEdge), _ => (WorkFill, WorkEdge) };
         var title = new TextBlock { Name = $"{p}-blk-title-{i}", Text = b.Kind == Trendo.Core.Kreativ.DayPlanner.Pause ? "Pause" : b.Kind == Trendo.Core.Kreativ.DayPlanner.Fixed ? "Termin: " + b.Title : b.Title,
             Foreground = b.Done ? Soft : Ink, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, TextDecorations = b.Done ? TextDecorations.Strikethrough : null };
-        var time = new TextBlock { Name = $"{p}-blk-time-{i}", Text = $"{Hm(b.Start)}–{Hm(b.End)}", Foreground = Soft, FontSize = 11 };
+        var time = new TextBlock { Name = $"{p}-blk-time-{i}", Text = $"{Hm(b.Start)}–{Hm(b.End)}" + (b.Pinned ? " · festgehalten" : ""), Foreground = Soft, FontSize = 11 };
         Control head = title;
         if (b.Key == _editing)
         {

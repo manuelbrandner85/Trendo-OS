@@ -34,6 +34,12 @@ public partial class MainWindow
         ("heal", "✚ Reparieren", "Über Fleck, Kratzer oder Staub malen – wird aus der Umgebung aufgefüllt"),
         ("clone", "⎘ Klonen", "Erst klicken = Quelle, dann übermalen – kopiert von der Quelle"),
     ];
+    /// <summary>T-0728 (offen aus T-0710): Werkzeug-Tasten wie in Photoshop/GIMP – stehen im Menü „Werkzeuge“ und wählen das Werkzeug (nicht beim Tippen in Feldern).</summary>
+    static readonly Dictionary<string, string> ImgToolKeys = new()
+    {
+        ["move"] = "V", ["brush"] = "B", ["eraser"] = "E", ["text"] = "T", ["rect"] = "U", ["ellipse"] = "Q", ["crop"] = "C", ["vector"] = "P",
+        ["select"] = "M", ["gradient"] = "G", ["fill"] = "K", ["heal"] = "J", ["clone"] = "S",
+    };
     /// <summary>Auswahl-Rechteck (Leinwand-Pixel) – kein Bearbeitungsschritt, wie in GIMP.</summary>
     public Rect? ImgMarquee { get; set; }
     /// <summary>Lasso-Auswahl (Leinwand-Pixel); schließt Rechteck und Zauberstab aus.</summary>
@@ -101,7 +107,7 @@ public partial class MainWindow
             new("jpg", "JPG", ".jpg", (d, f) => ImageRender.Export(d.Data, f)),
             new("svg", "SVG (Vektor)", ".svg", (d, f) => { File.WriteAllText(f, Trendo.Core.Media.ImageVector.ToSvg(d.Data)); return f; }), // selbst statt Inkscape
         ],
-        Tools = [.. ImgTools.Select(t => new ProgramTool("img-tool-" + t.Id, t.Label[..t.Label.IndexOf(' ')], t.Label[(t.Label.IndexOf(' ') + 1)..], t.Tip, _ => ImgTool = t.Id, () => ImgTool == t.Id))],
+        Tools = [.. ImgTools.Select(t => new ProgramTool("img-tool-" + t.Id, t.Label[..t.Label.IndexOf(' ')], t.Label[(t.Label.IndexOf(' ') + 1)..], t.Tip, _ => ImgTool = t.Id, () => ImgTool == t.Id) { Shortcut = ImgToolKeys.GetValueOrDefault(t.Id, "") })],
         Workspace = ImgWorkspace,
         Properties = ImgProperties,
         Status = d => $"{(int)d.Number("width")} × {(int)d.Number("height")} px · {ImageDoc.Layers(d.Data).Count} Ebenen · Werkzeug: {ImgTools.First(t => t.Id == ImgTool).Label[2..]}",

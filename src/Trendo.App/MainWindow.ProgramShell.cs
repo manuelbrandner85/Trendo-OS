@@ -19,7 +19,11 @@ public sealed record ProgramTemplate(string Id, string Name, string Hint, Func<J
 public sealed record ProgramCmd(string Name, string Label, Action<ProgramDocument> Run, bool Primary = false, string? Tip = null, int Level = 0);
 public sealed record ProgramExport(string Name, string Label, string Extension, Func<ProgramDocument, string, string> Write);
 /// <summary>Paket F (A1 Profi-Bauplan): ein Werkzeug der Werkzeugleiste links – Zeichen, Name, Hinweis; <paramref name="Active"/> markiert das gewählte.</summary>
-public sealed record ProgramTool(string Name, string Icon, string Label, string Tip, Action<ProgramDocument> Select, Func<bool> Active);
+public sealed record ProgramTool(string Name, string Icon, string Label, string Tip, Action<ProgramDocument> Select, Func<bool> Active)
+{
+    /// <summary>T-0728: Taste, die das Werkzeug wählt (z. B. „B“ Pinsel wie in Photoshop) – steht in der Menüleiste unter „Werkzeuge“ und gilt im Programm, nicht in Textfeldern.</summary>
+    public string Shortcut { get; init; } = "";
+}
 /// <summary>Paket F (A1): Bereich unten (Zeitleiste, Ebenen, Messwerte …).</summary>
 public sealed record ProgramPanel(string Title, Func<ProgramDocument, Control> Build, double Height = 180);
 /// <summary>T-0686 (V-02): der erste Schritt in einem leeren Dokument – die Hülle zeigt dafür einen großen Knopf mitten auf der Arbeitsfläche.
@@ -1197,7 +1201,7 @@ public partial class MainWindow
                     b.HorizontalContentAlignment = HorizontalAlignment.Center; b.VerticalContentAlignment = VerticalAlignment.Center; if (two) b.Margin = new Thickness(2);
                 }
                 if (on) QuietGold(b); // V-03: „gewählt“ ist ein goldener Rand – golden gefüllt ist nur die Hauptaktion
-                ToolTip.SetTip(b, $"{t.Label} – {t.Tip}"); Avalonia.Automation.AutomationProperties.SetName(b, t.Label);
+                ToolTip.SetTip(b, $"{t.Label}{(t.Shortcut.Length > 0 ? $" ({t.Shortcut})" : "")} – {t.Tip}"); Avalonia.Automation.AutomationProperties.SetName(b, t.Label);
                 b.Click += (_, _) => ProgramRun(key, () => tt.Select(d));
                 rail.Children.Add(b);
             }
