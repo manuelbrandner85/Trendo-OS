@@ -145,14 +145,24 @@ public partial class MainWindow
         edit.Children.Add(Tool("3d-dup", "Verdoppeln", "Ausgewähltes Teil kopieren (Strg+D)", Studio3DDuplicate));
         edit.Children.Add(Tool("3d-drop-floor", "Auf den Boden", "Unterkante des ausgewählten Teils auf den Boden setzen", Studio3DDrop));
         edit.Children.Add(Tool("3d-remove", "Löschen", "Ausgewähltes Teil löschen (Entf)", Studio3DDeleteSelected));
+        // T-0704: in „Einfach“ stecken die sechs Ansichten in einem Knopf „Ansicht: … ▾“ (höchstens 40 Knöpfe je Ansicht), in den höheren Stufen stehen sie einzeln da
+        Panel views = IsSimple ? new WrapPanel { Name = "3d-view-list", MaxWidth = 280 } : edit;
+        var viewLabel = "Schräg";
         foreach (var (id, label, view) in new[] { ("angle", "Schräg", "iso"), ("front", "Vorne", "vorne"), ("top", "Oben", "oben"), ("right", "Rechts", "rechts") })
         {
             var b = Tool("3d-view-" + id, label, "Ansicht " + label.ToLowerInvariant(), () => { _view3d = id; vp.SetView(view); SaveCam(vp); Say("Ansicht " + label.ToLowerInvariant() + ".", "3d"); });
-            if (_view3d == id) { b.Background = Accent; b.Foreground = Brushes.White; }
-            edit.Children.Add(b);
+            if (_view3d == id) { b.Background = Accent; b.Foreground = Brushes.White; viewLabel = label; }
+            views.Children.Add(b);
         }
         // weitere Ansichten wie bisher (Bild für Export und Blender)
-        foreach (var (id, label) in new[] { ("back", "Hinten"), ("left", "Links") }) edit.Children.Add(Tool("3d-view-" + id, label, "Ansicht " + label.ToLowerInvariant(), () => SetView(id, "Ansicht von " + (id == "back" ? "hinten." : "links."))));
+        foreach (var (id, label) in new[] { ("back", "Hinten"), ("left", "Links") }) views.Children.Add(Tool("3d-view-" + id, label, "Ansicht " + label.ToLowerInvariant(), () => SetView(id, "Ansicht von " + (id == "back" ? "hinten." : "links."))));
+        if (IsSimple)
+        {
+            var viewMenu = Tool("3d-view-menu", "Ansicht: " + viewLabel + " ▾", "Blickrichtung wählen: schräg, vorne, oben, rechts, hinten, links", () => { });
+            viewMenu.Flyout = new Flyout { Content = views };
+            foreach (var vb in views.Children.OfType<Button>()) vb.Click += (_, _) => viewMenu.Flyout?.Hide();
+            edit.Children.Add(viewMenu);
+        }
         var sel = Selected;
         var info = new TextBlock { Name = "3d-vp-info", Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap,
             Text = MeshEditing ? "Klick wählt, Umschalt erweitert · 1/2/3 Punkte/Kanten/Flächen · E extrudieren · Rechtsklick: Werkzeuge · Tab: zurück"

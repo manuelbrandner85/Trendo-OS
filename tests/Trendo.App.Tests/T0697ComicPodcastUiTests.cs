@@ -294,4 +294,35 @@ public class T0697ComicPodcast_Ui
         }
         finally { w.Close(); }
     }
+
+    [AvaloniaFact(DisplayName = "T-0704 Comic in „Einfach“: Pinsel, Farbe, Strichstärke und Ebenen über die Zeichenleiste über der Seite – ohne die Eigenschaften aufzuklappen; der Strich hat die gewählte Farbe")]
+    public void Comic_Einfach_Zeichenleiste()
+    {
+        var (w, _, root) = Ui.Open(); Directory.CreateDirectory(root); w.Width = 1800; w.Height = 1400;
+        try
+        {
+            w.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Einfach);
+            w.Show(CK); Settle(); RealClick(w, w.Find<Button>("prog-tpl-leer")); Settle();
+            var d = w.ProgramActive(CK)!;
+            Assert.Null(w.TryFind<Border>("prog-properties")); // Eigenschaften in „Einfach“ eingeklappt
+            Assert.NotNull(w.Find<WrapPanel>("comic-drawbar"));
+            Button InFly(string bar, string name) => Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants((Control)((Flyout)w.Find<Button>(bar).Flyout!).Content!).OfType<Button>().Single(b => b.Name == name);
+            InFly("comic-bar-brush", "comic-brush-bleistift").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal("bleistift", w.ComicBrush); Assert.Equal("pinsel", w.ComicTool);
+            Assert.Contains("Bleistift", string.Join(" ", w.Find<Button>("comic-bar-brush").GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text)));
+            InFly("comic-bar-color", "comic-color-C0392B").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal("#C0392B", w.ComicColor);
+            w.Find<Slider>("comic-brush-size").Value = 14; Settle(); Assert.Equal(14, w.ComicSize);
+            Assert.NotNull(Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants((Control)((Flyout)w.Find<Button>("comic-bar-layers").Flyout!).Content!).OfType<CheckBox>().FirstOrDefault(c => c.Name!.StartsWith("comic-layer-vis-", StringComparison.Ordinal)));
+            // zeichnen mit der Wahl aus der Leiste
+            var v = w.Find<ComicPageView>("comic-view"); Settle();
+            var f0 = MainWindow.ComicOf(d).Pages[0].Panels[0].Bounds();
+            Drag(w, Screen(w, v, f0.X + 100, f0.Y + 200), Screen(w, v, f0.X + 300, f0.Y + 200));
+            var px = MainWindow.ComicOf(d).Pages[0].Paint().Composite(false).At((int)(f0.X + 200), (int)(f0.Y + 200));
+            Assert.True(px.A > 100 && px.R > 120 && px.G < 120, $"Strich in Rot erwartet: {px}");
+            // CBZ gehört in „Einfach“ dazu (im Menü „Mehr“)
+            Assert.NotNull(Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants((Control)((Flyout)w.Find<Button>("prog-more").Flyout!).Content!).OfType<Button>().FirstOrDefault(b => b.Name == "prog-export-cbz"));
+        }
+        finally { w.Close(); }
+    }
 }

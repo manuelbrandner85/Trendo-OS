@@ -113,11 +113,11 @@ public partial class MainWindow
             new("pdf", "Heft als PDF (Druck)", ".pdf", (d, f) => { ComicExport.Pdf(ComicOf(d), f); return f; }),
             new("png", "Seiten als PNG", ".png", ComicPngFiles),
             new("cbz", "Comic-Archiv (.cbz)", ".cbz", (d, f) => { ComicExport.Cbz(ComicPngs(d), f, ComicOf(d).Title.Length > 0 ? ComicOf(d).Title : d.Title); return f; }),
-            new("svg", "Diese Seite (.svg)", ".svg", (d, f) => { File.WriteAllText(f, ComicBook.Svg(ComicOf(d), ComicPageOf(d))); return f; }),
             new("frames", "Bildfelder als PNG-Folge", ".png", ComicFrameFiles),
+            new("svg", "Diese Seite (.svg)", ".svg", (d, f) => { File.WriteAllText(f, ComicBook.Svg(ComicOf(d), ComicPageOf(d))); return f; }),
             new("md", "Storyboard-Liste (.md)", ".md", (d, f) => { File.WriteAllText(f, ComicShotList(d)); return f; }),
         ],
-        SimpleExports = 2,
+        SimpleExports = 4, // T-0704: Heft (PDF), Seiten (PNG), Comic-Archiv (CBZ) und Bildfelder gehören zum Fach – SVG und Storyboard-Liste ab „Erweitert“
         Workspace = ComicWorkspace,
         Properties = ComicProperties,
         Status = d => { var b = ComicOf(d); var p = b.Pages[ComicPageOf(d)]; return $"Seite {ComicPageOf(d) + 1} von {b.Pages.Count} · {p.Panels.Count} Bildfelder · {p.Balloons.Count} Blasen/Texte" + (p.HasArt ? " · mit Zeichnung" : ""); },
@@ -395,7 +395,7 @@ public partial class MainWindow
         strip.Children.Add(add);
         var hint = new TextBlock { Text = ComicTool switch
         {
-            "pinsel" => "Zeichnen: Strich beginnt im Bildfeld und bleibt darin. Farbe, Größe und Ebenen rechts.",
+            "pinsel" => SimpleCollapsed(ComicKey) ? "Zeichnen: Strich beginnt im Bildfeld und bleibt darin. Pinsel, Farbe und Größe oben." : "Zeichnen: Strich beginnt im Bildfeld und bleibt darin. Farbe, Größe und Ebenen rechts.",
             "radierer" => "Radierer: über die Zeichnung fahren.",
             "feld" => "Bildfeld: mit der Maus ein Rechteck aufziehen.",
             "blase" => "Sprechblase: auf die Stelle klicken.",
@@ -403,7 +403,9 @@ public partial class MainWindow
         }, Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
         var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 0, 0, 6), Children = { strip, Pos(hint, 1) } };
         var frame = new Border { Name = "comic-page", CornerRadius = new CornerRadius(8), ClipToBounds = true, Child = view };
-        var dock = new DockPanel { LastChildFill = true }; DockPanel.SetDock(top, Avalonia.Controls.Dock.Top); dock.Children.Add(top); dock.Children.Add(frame);
+        var dock = new DockPanel { LastChildFill = true }; DockPanel.SetDock(top, Avalonia.Controls.Dock.Top); dock.Children.Add(top);
+        if (SimpleCollapsed(ComicKey)) { var bar = ComicDrawBar(d, page); DockPanel.SetDock(bar, Avalonia.Controls.Dock.Top); dock.Children.Add(bar); } // T-0704: Zeichnen auch in „Einfach“
+        dock.Children.Add(frame);
         Dispatcher.UIThread.Post(() => { if (view.IsAttachedToVisualTree() && !_comicFocusText) view.Focus(); }, DispatcherPriority.Background);
         return dock;
     }
@@ -538,44 +540,11 @@ public partial class MainWindow
 
         // Zeichnen: Pinsel, Farbe, Größe, Ebenen
         sp.Children.Add(H("Zeichnen", 13));
-        var brushes = new WrapPanel();
-        foreach (var b in BrushPreset.All.Where(b => !b.Erase))
-        {
-            var btn = new Button { Name = "comic-brush-" + b.Id, Content = b.Icon + " " + b.Name, Padding = new Thickness(7, 2), Margin = new Thickness(0, 0, 4, 4), FontSize = 11 };
-            if (b.Id == ComicBrush) { btn.BorderBrush = Accent; btn.BorderThickness = new Thickness(1.5); }
-            btn.Click += (_, _) => { ComicBrush = b.Id; ComicSize = b.Size; ComicTool = "pinsel"; Show(ComicKey); };
-            brushes.Children.Add(btn);
-        }
-        sp.Children.Add(brushes);
-        var swatches = new WrapPanel();
-        foreach (var c in new[] { "#111111", "#FFFFFF", "#C0392B", "#E67E22", "#F1C40F", "#27AE60", "#2E86C1", "#8E44AD", "#7F5539", "#F5CBA7" })
-        {
-            var sw = new Button { Name = "comic-color-" + c.TrimStart('#'), Width = 22, Height = 22, Padding = new Thickness(0), Margin = new Thickness(0, 0, 4, 4), Background = Brush.Parse(c), BorderBrush = c == ComicColor ? Accent : Brush.Parse("#55FFFFFF"), BorderThickness = new Thickness(c == ComicColor ? 2 : 1) };
-            ToolTip.SetTip(sw, c); sw.Click += (_, _) => { ComicColor = c; ComicTool = ComicTool == "radierer" ? "pinsel" : ComicTool; Show(ComicKey); };
-            swatches.Children.Add(sw);
-        }
-        sp.Children.Add(swatches);
-        var hex = new TextBox { Name = "comic-color", Text = ComicColor, Width = 100, HorizontalAlignment = HorizontalAlignment.Left };
-        hex.LostFocus += (_, _) => { if (PaintColors.IsHex(hex.Text) && hex.Text != ComicColor) { ComicColor = hex.Text!.ToUpperInvariant(); Show(ComicKey); } };
-        sp.Children.Add(hex);
-        var bsize = new Slider { Name = "comic-brush-size", Minimum = 1, Maximum = 80, Value = ComicSize };
-        bsize.PropertyChanged += (_, e) => { if (e.Property == RangeBase.ValueProperty) { ComicSize = Math.Round(bsize.Value); if (ComicViewForTests is { } v) v.BrushSize = ComicSize; } };
-        sp.Children.Add(P("Strichstärke", null, 11)); sp.Children.Add(bsize);
-        var (paint, _) = ComicArtOf(page);
+        sp.Children.Add(ComicBrushButtons());
+        foreach (var c in ComicColorControls()) sp.Children.Add(c);
+        sp.Children.Add(P("Strichstärke", null, 11)); sp.Children.Add(ComicSizeSlider());
         sp.Children.Add(P($"Ebenen auf Seite {pi + 1} (oberste zuletzt)", null, 11));
-        foreach (var l in paint.Layers)
-        {
-            var id = l.Id;
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-            var vis = new CheckBox { Name = "comic-layer-vis-" + id, IsChecked = l.Visible };
-            ToolTip.SetTip(vis, "Sichtbar");
-            vis.IsCheckedChanged += (_, _) => ProgramRun(ComicKey, () => ComicEdit(d, "Ebene ein/aus", (_, p) => { var pd = p.Paint(); pd.Get(id).Visible = vis.IsChecked == true; var j = pd.ToJson(); j["active"] = _comicLayer; p.Art = j; }));
-            var pickL = new Button { Name = "comic-layer-" + id, Content = l.Name, Padding = new Thickness(8, 2), FontSize = 11.5 };
-            if (id == _comicLayer) { pickL.BorderBrush = Accent; pickL.BorderThickness = new Thickness(1.5); }
-            pickL.Click += (_, _) => { _comicLayer = id; ComicTool = "pinsel"; Show(ComicKey); };
-            row.Children.Add(vis); row.Children.Add(pickL);
-            sp.Children.Add(row);
-        }
+        foreach (var row in ComicLayerRows(d, page)) sp.Children.Add(row);
 
         // alle Texte der Seite zum schnellen Schreiben
         if (page.Balloons.Count > 0)
@@ -596,5 +565,98 @@ public partial class MainWindow
             Dispatcher.UIThread.Post(() => { if (f.IsAttachedToVisualTree()) { f.Focus(); f.SelectAll(); } }, DispatcherPriority.Background);
         }
         return sp;
+    }
+
+    // ---------- Zeichnen: Pinsel, Farbe, Strichstärke, Ebenen (Eigenschaften und Zeichenleiste in „Einfach“) ----------
+    static readonly string[] ComicSwatches = ["#111111", "#FFFFFF", "#C0392B", "#E67E22", "#F1C40F", "#27AE60", "#2E86C1", "#8E44AD", "#7F5539", "#F5CBA7"];
+
+    WrapPanel ComicBrushButtons()
+    {
+        var brushes = new WrapPanel();
+        foreach (var b in BrushPreset.All.Where(b => !b.Erase))
+        {
+            var btn = new Button { Name = "comic-brush-" + b.Id, Content = b.Icon + " " + b.Name, Padding = new Thickness(7, 2), Margin = new Thickness(0, 0, 4, 4), FontSize = 11 };
+            if (b.Id == ComicBrush) { btn.BorderBrush = Accent; btn.BorderThickness = new Thickness(1.5); }
+            btn.Click += (_, _) => { ComicBrush = b.Id; ComicSize = b.Size; ComicTool = "pinsel"; Show(ComicKey); };
+            brushes.Children.Add(btn);
+        }
+        return brushes;
+    }
+
+    /// <summary>Farbfelder und das Feld für eine eigene Farbe (#RRGGBB).</summary>
+    List<Control> ComicColorControls()
+    {
+        var swatches = new WrapPanel();
+        foreach (var c in ComicSwatches)
+        {
+            var sw = new Button { Name = "comic-color-" + c.TrimStart('#'), Width = 22, Height = 22, Padding = new Thickness(0), Margin = new Thickness(0, 0, 4, 4), Background = Brush.Parse(c), BorderBrush = c == ComicColor ? Accent : Brush.Parse("#55FFFFFF"), BorderThickness = new Thickness(c == ComicColor ? 2 : 1) };
+            ToolTip.SetTip(sw, c); sw.Click += (_, _) => { ComicColor = c; ComicTool = ComicTool == "radierer" ? "pinsel" : ComicTool; Show(ComicKey); };
+            swatches.Children.Add(sw);
+        }
+        var hex = new TextBox { Name = "comic-color", Text = ComicColor, Width = 100, HorizontalAlignment = HorizontalAlignment.Left };
+        ToolTip.SetTip(hex, "Eigene Farbe als #RRGGBB");
+        hex.LostFocus += (_, _) => { if (PaintColors.IsHex(hex.Text) && hex.Text != ComicColor) { ComicColor = hex.Text!.ToUpperInvariant(); Show(ComicKey); } };
+        return [swatches, hex];
+    }
+
+    Slider ComicSizeSlider(double width = double.NaN)
+    {
+        var bsize = new Slider { Name = "comic-brush-size", Minimum = 1, Maximum = 80, Value = ComicSize, Width = width };
+        ToolTip.SetTip(bsize, "Strichstärke");
+        bsize.PropertyChanged += (_, e) => { if (e.Property == RangeBase.ValueProperty) { ComicSize = Math.Round(bsize.Value); if (ComicViewForTests is { } v) v.BrushSize = ComicSize; } };
+        return bsize;
+    }
+
+    List<Control> ComicLayerRows(ProgramDocument d, ComicPage page)
+    {
+        var (paint, _) = ComicArtOf(page);
+        var rows = new List<Control>();
+        foreach (var l in paint.Layers)
+        {
+            var id = l.Id;
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+            var vis = new CheckBox { Name = "comic-layer-vis-" + id, IsChecked = l.Visible };
+            ToolTip.SetTip(vis, "Sichtbar");
+            vis.IsCheckedChanged += (_, _) => ProgramRun(ComicKey, () => ComicEdit(d, "Ebene ein/aus", (_, p) => { var pd = p.Paint(); pd.Get(id).Visible = vis.IsChecked == true; var j = pd.ToJson(); j["active"] = _comicLayer; p.Art = j; }));
+            var pickL = new Button { Name = "comic-layer-" + id, Content = l.Name, Padding = new Thickness(8, 2), FontSize = 11.5 };
+            if (id == _comicLayer) { pickL.BorderBrush = Accent; pickL.BorderThickness = new Thickness(1.5); }
+            pickL.Click += (_, _) => { _comicLayer = id; ComicTool = "pinsel"; Show(ComicKey); };
+            row.Children.Add(vis); row.Children.Add(pickL);
+            rows.Add(row);
+        }
+        return rows;
+    }
+
+    /// <summary>T-0704: In „Einfach“ sind die Eigenschaften eingeklappt – Zeichnen gehört aber zum Kern eines Comic-Programms. Deshalb eine schlanke Leiste
+    /// über der Seite: Pinsel und Farbe als Aufklappknopf mit Wort, Strichstärke direkt, Ebenen aufklappbar. Dieselben Bedienelemente wie in den Eigenschaften.</summary>
+    Control ComicDrawBar(ProgramDocument d, ComicPage page)
+    {
+        Button Drop(string name, Control content, string tip, params Control[] parts)
+        {
+            var b = new Button { Name = name, Padding = new Thickness(10, 3), Margin = new Thickness(0, 0, 6, 0), FontSize = 12,
+                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 },
+                Flyout = new Flyout { Content = content } };
+            foreach (var p in parts) ((StackPanel)b.Content).Children.Add(p);
+            ToolTip.SetTip(b, tip);
+            return b;
+        }
+        var brush = BrushPreset.Get(ComicBrush);
+        var colors = new StackPanel { Spacing = 6, MaxWidth = 260 };
+        foreach (var c in ComicColorControls()) colors.Children.Add(c);
+        var layers = new StackPanel { Spacing = 4, Children = { P("Ebenen dieser Seite (oberste zuletzt)", null, 11) } };
+        foreach (var r in ComicLayerRows(d, page)) layers.Children.Add(r);
+        var addLayer = new Button { Name = "comic-bar-layer-add", Content = "Neue Ebene", Padding = new Thickness(8, 2), FontSize = 11.5 };
+        addLayer.Click += (_, _) => ProgramRun(ComicKey, () => ComicAddLayer(d));
+        layers.Children.Add(addLayer);
+        var bar = new WrapPanel { Name = "comic-drawbar", Margin = new Thickness(0, 0, 0, 6) };
+        bar.Children.Add(Drop("comic-bar-brush", new StackPanel { MaxWidth = 300, Children = { ComicBrushButtons() } }, "Pinsel wählen – schaltet auf Zeichnen (B)",
+            new TextBlock { Text = "Pinsel: " + brush.Name + " ▾", VerticalAlignment = VerticalAlignment.Center }));
+        bar.Children.Add(Drop("comic-bar-color", colors, "Farbe wählen",
+            new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(3), Background = Brush.Parse(PaintColors.IsHex(ComicColor) ? ComicColor : "#111111"), BorderBrush = Brush.Parse("#55FFFFFF"), BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Center },
+            new TextBlock { Text = "Farbe ▾", VerticalAlignment = VerticalAlignment.Center }));
+        bar.Children.Add(new TextBlock { Text = "Strichstärke", Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 6, 0) });
+        var size = ComicSizeSlider(140); size.Margin = new Thickness(0, 0, 10, 0); bar.Children.Add(size);
+        bar.Children.Add(Drop("comic-bar-layers", layers, "Ebenen zeigen, ausblenden und wählen", new TextBlock { Text = "Ebenen ▾", VerticalAlignment = VerticalAlignment.Center }));
+        return bar;
     }
 }

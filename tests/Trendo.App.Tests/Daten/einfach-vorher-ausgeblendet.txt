@@ -1958,3 +1958,22 @@ qualitaet: ql-open-117
 #   V-18 fix-* (Reparieren je Zeile im Systemcheck): in „Einfach“ unter „Einzelheiten“ (syscheck-details), sonst wie bisher sichtbar.
 #   V-05 result-copy unter kurzen Hinweisen: Rechtsklick auf die Meldung → „Kopieren“ (result-copy-menu); unter langen Ergebnissen bleibt der Knopf.
 #   V-16 todo-col-*, proj-right, big-details: erscheinen, sobald es eine Aufgabe, ein gewähltes Projekt oder ein Großprojekt gibt.
+# T-0704 (16.11.2026, Übersicht wieder grün): Comics zeigen Pinsel, Farbe, Strichstärke und Ebenen jetzt auch in „Einfach“ (Zeichenleiste über der Seite), dazu die Exporte CBZ und Bildfelder – dafür steht hier nichts.
+# Geld & Rechnungen (T-0694): DATEV-Buchungsstapel mit Berater-/Mandanten-/Bankkonto, Kredit-Sondertilgung/Zinsbindung/Gebühren und die Umsatzsteuersätze mit Stand sind Profi-Werkzeuge für Steuerberatung
+#   und Sonderfälle. In „Einfach“ rechnet der Kredit-Rechner mit Betrag, Zins und Laufzeit, Rechnungen nutzen die geltenden Sätze. Ersatzweg: Bedienstufe „Erweitert“ (Einstellungen → Bedienung → Sehen, level-erweitert).
+finanzen: geld-datev
+finanzen: geld-datev-bank
+finanzen: geld-datev-berater
+finanzen: geld-datev-mandant
+finanzen: geld-kredit-bindung
+finanzen: geld-kredit-gebuehr
+finanzen: geld-kredit-sonder
+finanzen: geld-steuer-save
+finanzen: geld-steuer-stand
+finanzen: geld-steuersaetze
+# Podcast (T-0697): Folgennummer und Jahr für die MP3-Tags stehen wie alle übrigen Felder (Titel, Beschreibung, Name, Autor …) in den Eigenschaften, die „Einfach“ eingeklappt zeigt; das Jahr ergänzt Trendo selbst.
+#   „Schnitt als WAV (ohne Lautheit)“ ist ein Zwischenstand für andere Programme – in „Einfach“ ist „Folge fertig machen (MP3)“ der Weg. Ersatzweg: „Mehr“ → „Mehr Werkzeuge (Erweitert)“ (prog-stufe-erweitert) bzw. Knopf „Eigenschaften“.
+podcast-programm (Dokument): podc-p-episode
+podcast-programm (Dokument): podc-p-year
+podcast-programm (Dokument): prog-export-wav
+# 3D (T-0691): die sechs Ansichten liegen in „Einfach“ im Knopf „Ansicht: … ▾“ (3d-view-menu) – alle bleiben dort erreichbar, deshalb keine Zeile.
