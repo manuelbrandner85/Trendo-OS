@@ -166,10 +166,12 @@ public class KiModelT0703Tests
 
         var thinker = new Fake(new()
         {
-            ["gross"] = async (d, ct) => { await Task.Delay(100, ct); for (var i = 0; i < 6; i++) { d(""); await Task.Delay(100, ct); } d("42"); return "42"; },
+            // Gesamtdauer ca. 2,3 s – mehr als die Zeitgrenze (1 s); nur die Lebenszeichen alle 150 ms verhindern das Ausweichen.
+            // (vorher 300 ms Grenze / 100 ms Takt: im vollen Testlauf unter Last wurde ein Takt länger als die Grenze)
+            ["gross"] = async (d, ct) => { await Task.Delay(150, ct); for (var i = 0; i < 15; i++) { d(""); await Task.Delay(150, ct); } d("42"); return "42"; },
             ["klein"] = (d, _) => { d("32"); return Task.FromResult("32"); },
         });
-        var (core2, failed2) = Core(thinker, TimeSpan.FromMilliseconds(300));
+        var (core2, failed2) = Core(thinker, TimeSpan.FromMilliseconds(1000));
         var b2 = await core2.AskAsync(new KiRequest("Frage", PreferredModel: "gross", UseKnowledge: false));
         Assert.True(b2.Ok); Assert.Equal("gross", b2.Model); Assert.Equal("42", b2.Text);
         Assert.Empty(failed2);
