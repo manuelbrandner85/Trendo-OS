@@ -159,7 +159,7 @@ public static class Interests
     public static readonly IReadOnlyList<Interest> All =
     [
         new("buero", "Büro & Briefe", "📄", ["office"], ["STUDIO-LETTER-01", "SYS-10", "page:handy"]),
-        new("kreativ", "Fotos, Videos & Musik", "🎨", ["kreativ"], ["CORE-08", "CORE-09"]),
+        new("kreativ", "Fotos, Videos & Musik", "🎨", ["kreativ"], ["CORE-08"]),
         new("spiele", "Spiele & 3D", "🎮", ["3d"], ["CORE-05", "CORE-06"]),
         new("lernen", "Lernen & Wissen", "📚", [], ["page:ki-wissen", "page:ki"]),
         new("business", "Business & Geld", "💼", ["office"], ["STUDIO-ONLINE-BUSINESS-01"]),

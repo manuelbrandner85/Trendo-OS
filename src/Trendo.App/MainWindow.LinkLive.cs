@@ -5,7 +5,7 @@ using Trendo.Core.Programs;
 
 namespace Trendo.App;
 
-/// <summary>T-0716 (B6 „Programm-Hülle für alle“, Etappe E4): Anschluss für Programme, die jede Änderung SOFORT speichern (Baukasten, Fahrzeugbuch, Anlagen-Monitor) –
+/// <summary>T-0716 (B6 „Programm-Hülle für alle“, Etappe E4): Anschluss für Programme, die jede Änderung SOFORT speichern (Baukasten, Anlagen-Monitor; das Fahrzeugbuch ist mit T-0720 entfernt) –
 /// derselbe Weg wie T-0711 (<see cref="ProgramLink"/>, <see cref="LinkSlot"/>, kein zweites System). Der Stand besteht aus
 /// <c>daten</c> (genau das, was das Programm speichert) und <c>eingaben</c> (in Feldern Getipptes, das noch nicht übernommen ist – Enter bzw. Feld verlassen –, mit <c>ort</c>,
 /// zu welcher Ansicht die Felder gehören).
@@ -14,14 +14,14 @@ namespace Trendo.App;
 /// schreibt den früheren Stand wieder in die Datei des Programms (wie vorher das eigene Rückgängig des Baukastens).</item>
 /// <item>Notsicherung (20-s-Takt der Hülle, atomar, für das Fenster gesperrt): nur wenn etwas getippt und noch nicht übernommen ist – alles andere ist schon gespeichert.</item>
 /// <item>Wiederherstellen-Karte: holt die getippten Eingaben zurück in ihre Felder; die gespeicherten Daten bleiben, wie sie auf der Platte sind (nichts Neueres wird überschrieben).</item>
-/// <item><c>keep</c>: Verträgt eine Änderung kein Zurücknehmen (Fahrtenbuch festgeschrieben, Anlage/Sensor angelegt, gelöscht oder umbenannt), beginnt der Verlauf dort neu.</item>
+/// <item><c>keep</c>: Verträgt eine Änderung kein Zurücknehmen (Anlage/Sensor angelegt, gelöscht oder umbenannt), beginnt der Verlauf dort neu.</item>
 /// </list></summary>
 public partial class MainWindow
 {
     readonly Dictionary<string, (Func<JsonNode?> Data, Func<string> Where, Func<JsonNode?, JsonNode?, bool>? Keep)> _liveSlots = [];
 
     /// <summary>Ein sofort speicherndes Programm anschließen. <paramref name="setData"/> übernimmt einen Stand der Daten UND speichert ihn (atomar, wie das Programm selbst);
-    /// <paramref name="where"/>/<paramref name="goTo"/>: Ansicht, zu der die Eingabefelder gehören (z. B. gewähltes Fahrzeug und Reiter).</summary>
+    /// <paramref name="where"/>/<paramref name="goTo"/>: Ansicht, zu der die Eingabefelder gehören (z. B. gewählte Anlage und Reiter).</summary>
     LinkSlot LiveSlot(string key, string studio, string page, string prefix, string one, string many, Func<JsonNode?> data, Action<JsonNode?> setData,
         Func<string> where, Action<string> goTo, Func<JsonNode?, JsonNode?, bool>? keep = null, Func<string>? title = null)
     {

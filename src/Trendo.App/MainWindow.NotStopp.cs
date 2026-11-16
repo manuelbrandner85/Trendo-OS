@@ -8,7 +8,7 @@ using Trendo.Core;
 namespace Trendo.App;
 
 /// <summary>T-0005 / IMP-19: Not-Stopp für alle lokalen Automationen. Ein Klick (oder die Pause-Taste) hält alles an:
-/// Freigaben verfallen, nichts wird mehr ausgeführt, Abläufe brechen ab, Freigabe im Netz, Download, Sendung und Roboterarm stoppen.</summary>
+/// Freigaben verfallen, nichts wird mehr ausgeführt, Abläufe brechen ab, Freigabe im Netz, Download und Sendung stoppen.</summary>
 public partial class MainWindow
 {
     private Button? _haltButton;
@@ -51,7 +51,6 @@ public partial class MainWindow
         if (claudeRuns.Count > 0) stopped.Add("Claude angehalten");
         if (ActiveShare is not null) { await StopShareAsync(); stopped.Add("Freigabe im Netz beendet"); }
         if (_live is { Mode: not LiveMode.Idle } live) { live.Stop(); stopped.Add("Sendung/Aufnahme beendet"); }
-        if (!Bench.Drive.Emergency) { Bench.Drive.EmergencyStop(); stopped.Add("Roboterarm Not-Aus"); }
         HaltSummary = stopped.Count == 0 ? "Nichts lief gerade. Ab jetzt wird nichts ausgeführt." : string.Join(" · ", stopped);
         MarkHalt();
         Show(CurrentView is "" ? "start" : CurrentView);

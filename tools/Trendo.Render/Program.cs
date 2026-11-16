@@ -926,10 +926,6 @@ else if (shot == "seite")
         foreach (var (t, sec, n) in new[] { ("Begrüßung", 90, "Kamera 1"), ("Nachrichten", 300, "Einspieler"), ("Gast im Studio: Erika Muster", 600, "Kamera 2, Ansteckmikro"), ("Musik", 240, ""), ("Wetter", 120, "Grafik"), ("Verabschiedung", 60, "") }) win.Broadcast.Add(t, sec, n);
         win.BcMode = bcMode; win.Show(page);
     }
-    if (page == "fahrzeug" && Environment.GetEnvironmentVariable("TRENDO_CAR") is { Length: > 0 } carTab) // Fahrzeugbuch mit Beispielfahrzeug
-    {
-        var demo = Trendo.Core.VehiclePlus.SeedDemo(win.Cars, DateTime.Today); win.CarSel = demo.Name; win.CarTab = carTab; win.Show(page);
-    }
     if (page == "bib3d" && Environment.GetEnvironmentVariable("TRENDO_BIB") is { Length: > 0 } bibQ) // 3D-Bibliothek: echte Live-Suche (Internet)
     {
         var parts = bibQ.Split(':'); if (parts.Length > 1) win.BibKind = parts[0]; win.BibQuery = parts[^1];
@@ -943,12 +939,12 @@ else if (shot == "seite")
     {
         Trendo.Core.TwinDemo.Seed(win.Twin, DateTime.Now); win.TwinSelect("Kühlraum", "Temperatur");
     }
-    if (Environment.GetEnvironmentVariable("TRENDO_RECOVERY_DEMO") == "e4" && page is "fahrzeug" or "baukasten") // T-0716: Wiederherstellen-Karte eines sofort speichernden Programms zeigen
+    if (Environment.GetEnvironmentVariable("TRENDO_RECOVERY_DEMO") == "e4" && page is "baukasten") // T-0716: Wiederherstellen-Karte eines sofort speichernden Programms zeigen (Fahrzeugbuch mit T-0720 entfernt)
     {
-        var slot = page == "fahrzeug" ? win.CarLink : win.BuilderLink;
-        var st = slot.Get()!.AsObject(); st["ort"] = page == "fahrzeug" ? $"{win.CarSel}\u001f{win.CarTab}" : "0";
-        st["eingaben"] = new System.Text.Json.Nodes.JsonObject { [page == "fahrzeug" ? "car-p-hu" : "builder-text-0"] = page == "fahrzeug" ? "05.2027" : "Willkommen bei uns" };
-        var old = new Trendo.Core.Programs.ProgramLink(page == "fahrzeug" ? "LINK-FAHRZEUG" : "LINK-BAUKASTEN", page, null, page == "fahrzeug" ? win.CarSel ?? "Fahrzeugbuch" : "Meine Seite"); // ohne Sperre: wie nach einem Absturz
+        var slot = win.BuilderLink;
+        var st = slot.Get()!.AsObject(); st["ort"] = "0";
+        st["eingaben"] = new System.Text.Json.Nodes.JsonObject { ["builder-text-0"] = "Willkommen bei uns" };
+        var old = new Trendo.Core.Programs.ProgramLink("LINK-BAUKASTEN", page, null, "Meine Seite"); // ohne Sperre: wie nach einem Absturz
         old.Track(st); old.Autosave(Path.Combine(root, "programme", "sicherung"));
         win.Show(page);
     }

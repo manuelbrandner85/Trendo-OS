@@ -167,14 +167,6 @@ public class T0711_HuelleEtappe1b_Ui
             also: (w, _) => { Assert.NotNull(w.GameEditing); Assert.Equal(8, (int)Get<NumericUpDown>(w, "game-speed").Value!); });
     }
 
-    [AvaloniaFact(DisplayName = "T-0711 Roboter-Werkstatt: Wegpunkte – Rückgängig, Notsicherung, Karte, Zurückholen")]
-    public void Robot_path()
-    {
-        Cycle("roboter", "rob", "LINK-ROBOTER", (w, _) => w.Show("roboter"),
-            w => Press(w, "rob-pt-add"), w => Press(w, "rob-pt-del-0"),
-            w => w.Bench.Points);
-    }
-
     [AvaloniaFact(DisplayName = "T-0711 Recherche: Notizfeld – bleibt beim Neuzeichnen, Rückgängig, Notsicherung, Karte, Zurückholen")]
     public void Research_note()
     {

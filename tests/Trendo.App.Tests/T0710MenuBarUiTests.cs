@@ -269,7 +269,7 @@ public class T0710_MenuBar_Ui(ITestOutputHelper log)
         var (w, _, _) = Ui.Open(); w.Width = Wide; w.Height = 1000;
         try
         {
-            var pages = new[] { "editor", "post", "pdf", "musik-studio", "spiele", "roboter", "recherche", "ki-wissen", "ki-vorlagen", "ki-skills", "nachbau" };
+            var pages = new[] { "editor", "post", "pdf", "musik-studio", "spiele", "recherche", "ki-wissen", "ki-vorlagen", "ki-skills", "nachbau" }; // „roboter“ mit T-0720 entfernt
             var missing = new List<string>();
             foreach (var key in pages)
             {

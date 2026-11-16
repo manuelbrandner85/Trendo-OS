@@ -492,7 +492,6 @@ elektronik: prog-level-einfach
 elektronik: prog-level-erweitert
 elektronik: prog-level-profi
 erweiterungen: page-team
-fahrzeug: page-team
 film-programm (Dokument): film-p-genre
 film-programm (Dokument): film-p-logline
 film-programm (Dokument): prog-close
@@ -1391,7 +1390,6 @@ ressourcen: settings-nav-system
 ressourcen: settings-nav-systemcheck
 ressourcen: settings-nav-teilen
 ressourcen: settings-nav-verbund
-roboter: page-team
 scan3d: page-freeki-Modell3D
 scan3d: page-team
 schnitt (Dokument): prog-close

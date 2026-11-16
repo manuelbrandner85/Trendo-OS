@@ -37,7 +37,7 @@ public static class PromptActions
             new RoomPlanAdapter(), new CircuitAdapter(), new BeamCheckAdapter(),
             new TwinSeriesAdapter(), new RouteAdapter(),
             new CncMachineAdapter(), new CncFeedAdapter(),
-            new VehicleCostAdapter(), new StatsAdapter(),
+            new StatsAdapter(),
             new KnowledgeRememberAdapter(), new LearnCardAdapter(), new PromptFillAdapter(), new FashionSizeAdapter(),
             new StreamSendAdapter(), new RundownAdapter(), new TvListAdapter(), new SongPlanAdapter(), new FilmOutlineAdapter(), new PodPriceAdapter(), new ConsolePlanAdapter(),
             new SummaryPromptAdapter(), new LogoPromptAdapter(), new PodcastPromptAdapter(), new ComicPromptAdapter(),
