@@ -1385,13 +1385,17 @@ public partial class MainWindow
         _progMsg[DayKey] = $"{day.ToString("dddd, d. MMMM", De)}: {open.Count} offene Aufgaben übernommen. Termine holst du mit „Termine aus dem Kalender“.";
     }
 
-    DayPlanner.Plan DpForExport(ProgramDocument d) => d.List("plan").Count > 0 ? DpStored(d) : DayPlanRun(d);
+    // T-0719: was auf der Zeitleiste steht (auch von Hand verschobene oder angelegte Blöcke); ohne Plan wird erst geplant
+    DayPlanner.Plan DpForExport(ProgramDocument d) => d.List("plan").Count > 0 ? DpView(d) : DayPlanRun(d);
 
     private void InitDayPlan() => RegisterProgram(FachTabs, new ProgramSpec(DayKey, "STUDIO-DAYPLAN-01", "Tagesplaner")
     {
         Sentence = "Aufgaben mit Dauer, Wichtigkeit und Frist um feste Termine herum in den Tag legen – mit Pausen; was nicht passt, kommt auf morgen.",
         Folder = "Tagesplaner",
         ScrollWorkspace = true,
+        // T-0719: erster Schritt im leeren Tag – direkt einen Block in die Zeitleiste legen
+        FirstStep = new("Ersten Block anlegen", "Leg einen Block in die Zeitleiste und gib ihm einen Namen. Danach ziehst du Blöcke mit der Maus, an der Unterkante änderst du die Dauer, Doppelklick legt weitere an.",
+            DayFirstBlock, d => DpItems(d).Count == 0 && d.List("appts").Count == 0 && d.List("plan").Count == 0),
         Templates =
         [
             new("leer", "Leerer Tag", "Heute planen", () => DayDoc(DayNow.Date)),
@@ -1409,6 +1413,7 @@ public partial class MainWindow
             ("Tag", [
                 new ProgramCmd("dp-today", "Heute", d => { d.Set("day", DayNow.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), "Heute"); }),
                 new ProgramCmd("dp-carry", "Unerledigtes auf morgen", d => DayPlanCarry(d), Tip: "Erledigtes fällt weg, der Rest zieht auf den nächsten Tag."),
+                new ProgramCmd("dp-ics-alle", "Kalenderdatei mit Terminen", d => DayExportWithAppointments(d), Tip: "Wie die Kalenderdatei, aber mit den festen Terminen (auch den hier angelegten) – zum Weitergeben."),
             ]),
         ],
         Exports =
@@ -1419,7 +1424,9 @@ public partial class MainWindow
         Workspace = DayWorkspace,
         Properties = DayProperties,
         Status = d => { var items = DpItems(d); var p = DpStored(d); return $"{DpDay(d).ToString("ddd d. MMM", De)} · {items.Count(i => !i.Done)} offen, {items.Count(i => i.Done)} erledigt" + (p.Blocks.Count > 0 ? $" · {p.Blocks.Count(b => b.Kind == DayPlanner.Work)} eingeplant" : " · noch nicht geplant"); },
-        Help = "Aufgaben links eintragen, z. B. „Angebot schreiben, 90 min, hoch, bis 20.11.“. Feste Termine darunter oder aus dem Kalender holen. „Tag planen“ legt alles in Zeitblöcke zwischen Arbeitsbeginn und -ende, um die Termine herum und mit Pausen. Was nicht passt, steht unter „Morgen“. Abends „Unerledigtes auf morgen“. Die Kalenderdatei öffnet jedes Kalenderprogramm.",
+        Help = "Aufgaben links eintragen, z. B. „Angebot schreiben, 90 min, hoch, bis 20.11.“. Feste Termine darunter oder aus dem Kalender holen. „Tag planen“ legt alles in Zeitblöcke zwischen Arbeitsbeginn und -ende, um die Termine herum und mit Pausen. Was nicht passt, steht unter „Morgen“. "
+             + "In der Zeitleiste: Block ziehen verschiebt, Unterkante ziehen ändert die Dauer, Doppelklick ins Leere legt eine Aufgabe an, Doppelklick auf einen Block benennt ihn um, Rechtsklick für Termin/Pause/Löschen, Pfeiltasten verschieben um 5 Minuten. Jeder Schritt lässt sich rückgängig machen (Strg+Z). „Tag planen“ verteilt neu. "
+             + "Abends „Unerledigtes auf morgen“. Die Kalenderdatei öffnet jedes Kalenderprogramm.",
     }, "tagesplaner", "tag planen", "tagesplan", "zeitblöcke", "timeboxing", "aufgaben planen", "to-do", "todo", "pausen", "morgen", "zeitplan");
 
     Control DayWorkspace(ProgramDocument d)
@@ -1481,30 +1488,12 @@ public partial class MainWindow
             right.Children.Add(P("Noch kein Plan. Trag Aufgaben und Termine ein und klick auf „Tag planen“.", Muted, 12));
             right.Children.Add(go);
         }
-        var byId = items.ToDictionary(i => i.Id);
-        var bi = 0;
-        foreach (var b in plan.Blocks)
-        {
-            var color = b.Kind switch { DayPlanner.Fixed => Brush.Parse("#5FA8D3"), DayPlanner.Pause => Brush.Parse("#6B7280"), _ => Accent };
-            var done = b.ItemId is { } iid && byId.TryGetValue(iid, out var item) && item.Done;
-            var label = new TextBlock { Text = b.Kind switch { DayPlanner.Fixed => "Termin: " + b.Title, DayPlanner.Pause => "Pause", _ => b.Title }, Foreground = b.Kind == DayPlanner.Pause ? Muted : done ? Muted : Text, FontSize = 13, TextWrapping = TextWrapping.Wrap,
-                TextDecorations = done ? TextDecorations.Strikethrough : null, VerticalAlignment = VerticalAlignment.Center };
-            Control tail = new Border();
-            if (b.Kind == DayPlanner.Work && b.ItemId is { } tid && byId.ContainsKey(tid))
-            {
-                var cb = new CheckBox { Name = "dp-block-done-" + bi, IsChecked = done }; ToolTip.SetTip(cb, "Erledigt");
-                cb.IsCheckedChanged += (_, _) => { if ((cb.IsChecked == true) != done) ProgramRun(DayKey, () => DayPlanToggle(d, tid, cb.IsChecked == true)); };
-                tail = cb;
-            }
-            bi++;
-            right.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("4,8,100,*,Auto"), MinHeight = Math.Clamp((b.End - b.Start).TotalMinutes * 0.5, 22, 90), Children = {
-                new Border { Background = color, CornerRadius = new CornerRadius(2) },
-                Pos(new TextBlock { Text = $"{b.Start:HH:mm}–{(b.End.Date > day ? "24:00" : b.End.ToString("HH:mm", CultureInfo.InvariantCulture))}", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, FontFamily = new FontFamily("Cascadia Code, Consolas, monospace") }, 2),
-                Pos(label, 3), Pos(tail, 4) } });
-        }
+        // T-0719: Zeitleiste zum Anfassen statt Liste (Termine und Plan-Blöcke ziehen, Dauer ändern, Doppelklick, Rechtsklick)
+        right.Children.Add(P("Ziehen verschiebt · Unterkante ziehen ändert die Dauer · Doppelklick legt an · Rechtsklick für mehr", Muted, 11));
+        right.Children.Add(DayTimelineView(d));
         if (plan.Blocks.Count > 0)
         {
-            var (pl, br, fr) = DayPlanner.Summary(plan, DpOptionsSafe(d));
+            var (pl, br, fr) = DayPlanner.Summary(DpView(d), DpOptionsSafe(d));
             right.Children.Add(P($"Geplant {pl} min · Pausen {br} min · frei {fr} min", Muted, 11));
         }
         if (plan.Tomorrow.Count > 0)
