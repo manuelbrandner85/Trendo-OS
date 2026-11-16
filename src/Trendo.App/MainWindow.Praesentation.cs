@@ -389,7 +389,13 @@ public partial class MainWindow
     Control DeckRibbon()
     {
         var tabRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Margin = new Thickness(0, 4, 0, 4) };
-        var file = new Button { Name = "praesentation-file", Content = "Datei", Focusable = false, Padding = new Thickness(10, 4), Background = Accent };
+        // V-14 (T-0709): Speichern · Rückgängig · Wiederholen · Als PDF links oben wie in Trendo Text und Tabelle; „Speichern“ ist die eine goldene Fläche
+        tabRow.Children.Add(DocActions(
+            DocBtn("praesentation-save", "Speichern", () => _ = DeckSaveClick(false), "Speichern (Strg+S)", "praesentation", gold: true),
+            DocBtn("praesentation-undo", "↶", DeckUndo, "Rückgängig (Strg+Z)", "praesentation"),
+            DocBtn("praesentation-redo", "↷", DeckRedo, "Wiederholen (Strg+Y)", "praesentation"),
+            DocBtn("praesentation-export", "Als PDF", () => DeckExportPdf(), "Als PDF speichern (weitere Formate – Handzettel, Bilder, Video – unter „Datei“)", "praesentation")));
+        var file = new Button { Name = "praesentation-file", Content = "Datei", Focusable = false, Padding = new Thickness(10, 4) };
         var fm = new ContextMenu();
         MenuItem Mi(string name, string header, Action a) { var m = new MenuItem { Name = name, Header = header }; m.Click += (_, _) => a(); return m; }
         fm.Items.Add(Mi("praesentation-m-start", "Startseite (Neu, Vorlagen, KI, Zuletzt)", () => { DeckStartVisible = true; Show("praesentation"); }));
@@ -488,9 +494,7 @@ public partial class MainWindow
                     AlignB(DB("praesentation-left", "", "Links", () => ForShape(s => s.Align = Align.Left), "Linksbündig", sel?.Align == Align.Left && sel is not null), "links"),
                     AlignB(DB("praesentation-center", "", "Mitte", () => ForShape(s => s.Align = Align.Center), "Zentriert", sel?.Align == Align.Center), "mitte"),
                     AlignB(DB("praesentation-right", "", "Rechts", () => ForShape(s => s.Align = Align.Right), "Rechtsbündig", sel?.Align == Align.Right), "rechts")));
-                groups.Children.Add(RibbonGroup("Bearbeiten",
-                    DB("praesentation-undo", "↶", "Zurück", DeckUndo, "Rückgängig (Strg+Z)"),
-                    DB("praesentation-redo", "↷", "Vor", DeckRedo, "Wiederholen (Strg+Y)"),
+                groups.Children.Add(RibbonGroup("Vorführen",
                     DB("praesentation-show", "▶", "Vorführen", () => StartShow(0), "Vorführung starten (F5)")));
                 break;
         }

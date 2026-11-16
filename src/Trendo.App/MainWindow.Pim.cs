@@ -125,7 +125,10 @@ public partial class MainWindow
         var occ = Cal.Occurrences(start, start.AddDays(42));
         var g = new Grid { Name = "cal-month", ColumnDefinitions = new ColumnDefinitions("*,*,*,*,*,*,*"), RowDefinitions = new RowDefinitions("Auto,*,*,*,*,*,*") };
         var days = new[] { "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So" };
-        for (var c = 0; c < 7; c++) { var h = new TextBlock { Text = days[c], Foreground = Muted, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center }; Grid.SetColumn(h, c); g.Children.Add(h); }
+        // V-21 (T-0709): Kalender mit Tageslinien – Wochentag steht über der Tageszahl (links bündig), jede Zelle hat sichtbare Linien wie in jedem Kalenderprogramm
+        var line = Brush.Parse("#33FFFFFF");
+        g.Children.Add(new Border { Name = "cal-month-frame", BorderBrush = line, BorderThickness = new Thickness(1, 1, 0, 0), [Grid.RowProperty] = 1, [Grid.RowSpanProperty] = 6, [Grid.ColumnSpanProperty] = 7, IsHitTestVisible = false });
+        for (var c = 0; c < 7; c++) { var h = new TextBlock { Text = days[c], Foreground = Muted, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(5, 0, 0, 4) }; Grid.SetColumn(h, c); g.Children.Add(h); }
         var k = 0;
         for (var i = 0; i < 42; i++)
         {
@@ -133,7 +136,7 @@ public partial class MainWindow
             var cell = new StackPanel { Spacing = 1, Children = { new TextBlock { Text = d.Day.ToString(De), FontSize = 12, FontWeight = d == DateTime.Today ? FontWeight.Bold : FontWeight.Normal, Foreground = d.Month == CalDay.Month ? Text : Muted } } };
             foreach (var o in occ.Where(o => o.Start.Date <= d && o.End > d).Take(3)) cell.Children.Add(EventChip(o, k++));
             var more = occ.Count(o => o.Start.Date <= d && o.End > d) - 3; if (more > 0) cell.Children.Add(new TextBlock { Text = $"+{more} weitere", FontSize = 11, Foreground = Muted });
-            var border = new Border { Name = $"cal-cell-{i}", Tag = d, Child = cell, MinHeight = 86, Padding = new Thickness(4), BorderBrush = Edge, BorderThickness = new Thickness(0.5), Background = d == DateTime.Today ? Brush.Parse("#22C9A227") : Brushes.Transparent };
+            var border = new Border { Name = $"cal-cell-{i}", Tag = d, Child = cell, MinHeight = 86, Padding = new Thickness(4), BorderBrush = line, BorderThickness = new Thickness(0, 0, 1, 1), Background = d == DateTime.Today ? Brush.Parse("#22C9A227") : Brushes.Transparent };
             var day = d; border.PointerPressed += (_, ev) => { if (ev.ClickCount == 2) { CalDay = day; CalMode = "tag"; Show("kalender"); } };
             Grid.SetRow(border, 1 + i / 7); Grid.SetColumn(border, i % 7); g.Children.Add(border);
         }

@@ -269,6 +269,11 @@ public partial class MainWindow
         if (composing) { Grid.SetColumn(readCard, 2); Grid.SetColumnSpan(readCard, 3); grid.Children.Add(readCard); }
         else { grid.Children.Add(Pos(Card(new ScrollViewer { Content = listBox, MaxHeight = 640 }), 2)); grid.Children.Add(Pos(readCard, 4)); }
         sp.Children.Add(grid);
+        // V-14 (T-0709): Speichern (Entwurf) · Rückgängig (KI-Text) · Exportieren (als .eml) stehen links oben in der Leiste – am selben Platz wie in Text, Tabelle und Präsentation.
+        // Gibt es gerade nichts davon (keine Nachricht offen, kein Schreibfenster), bleibt die Leiste wie sie ist. Senden bleibt unten im Schreibfenster mit Rückfrage.
+        Button? Here(string n) => Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(read).OfType<Button>().FirstOrDefault(b => b.Name == n);
+        var (draftBtn, kiUndo, emlBtn) = (Here("send-draft"), Here("send-ki-undo"), Here("inbox-export"));
+        if (draftBtn is not null || kiUndo is not null || emlBtn is not null) bar.Children.Insert(0, DocActions(draftBtn, kiUndo, null, emlBtn));
 
         // O6 Regelvorschläge (hinter „Regeln“, außer es gibt schon welche)
         if (_mailMoreOpen || MailRules.Count > 0)
