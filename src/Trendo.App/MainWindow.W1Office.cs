@@ -137,6 +137,32 @@ public partial class MainWindow
     private LetterDraft NewLetter() => new() { SenderName = _settings.Name, SenderStreet = _settings.SenderStreet, SenderCity = _settings.SenderCity, SenderContact = _settings.SenderContact,
         Place = System.Text.RegularExpressions.Regex.Replace(_settings.SenderCity, @"^\s*\d{4,5}\s*", ""), SignatureFile = _settings.LetterSignature };
 
+    async Task LetterPickForeign()
+    {
+        var req = new PickRequest("letter-open-foreign", false, false, LetterImport.Extensions);
+        string[]? got;
+        if (PickOverride is { } fake) got = await fake(req);
+        else got = (await StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions { Title = "Brief öffnen",
+            FileTypeFilter = [new Avalonia.Platform.Storage.FilePickerFileType("Brief") { Patterns = ["*.docx", "*.odt", "*.txt"] }] }))
+            .Select(f => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)).OfType<string>().ToArray();
+        if (got is [var f, ..]) LetterOpenForeign(f);
+    }
+
+    /// <summary>T-0725: fremden Brief in die Felder übernehmen. Ein Rückgängig-Schritt (die Hülle merkt den alten Stand beim Neuaufbau); Absender aus den Einstellungen bleibt.</summary>
+    public void LetterOpenForeign(string path)
+    {
+        try
+        {
+            var r = LetterImport.Read(path, NewLetter());
+            _letter = r.Draft; _letterSaved = false; _letterStep = 3; _letterPreview = true;
+            _letterMsg = $"„{Path.GetFileName(path)}“ übernommen – erkannt: {string.Join(", ", r.Found)}. Bitte kurz prüfen; gespeichert wird ein neuer Brief, das Original bleibt unverändert."
+                + (r.Report is { HasLoss: true } rep ? " Nicht übernommen: " + rep.Kurz() + "." : "");
+            _core.Audit.Append(Principal.LocalOwner.Name, "letter.open_foreign", Path.GetFileName(path));
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentException or UnauthorizedAccessException or System.Xml.XmlException) { _letterMsg = FriendlyError.From(ex).Sentence; }
+        Show("brief");
+    }
+
     private Control LetterView()
     {
         var d = Letter;
@@ -188,6 +214,11 @@ public partial class MainWindow
         var galleryToggle = new Button { Name = "letter-gallery-toggle", Content = galleryOpen ? "Vorlagen ausblenden" : $"Vorlage: {Letters.Category(d.Category).Label} – andere wählen …", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
         galleryToggle.Click += (_, _) => { _letterGallery = !galleryOpen; Show("brief"); };
         s1.Children.Add(FieldLabel("Vorlage")); s1.Children.Add(galleryToggle);
+        // T-0725 (Audit D7, STUDIO-LETTER-01): fremden Brief (Word, OpenDocument, Text) öffnen – gleich im ersten Schritt, die Felder werden erkannt, das Original bleibt unverändert
+        var foreign = new Button { Name = "letter-open-foreign", Content = "Vorhandenen Brief öffnen (Word, LibreOffice) …", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
+        ToolTip.SetTip(foreign, "Einen Brief aus Word (.docx), LibreOffice (.odt) oder eine Textdatei übernehmen. Gespeichert wird ein neuer Brief, das Original bleibt, wie es ist. Du kannst die Datei auch auf das Formular ziehen.");
+        foreign.Click += async (_, _) => await LetterPickForeign();
+        s1.Children.Add(foreign);
         if (galleryOpen) s1.Children.Add(LetterGallery(d));
         if (Letters.Category(d.Category).Legal)
             s1.Children.Add(P("Hinweis: Trendo hilft beim Formulieren, ersetzt aber keine Rechtsberatung. Fristen und Ansprüche bitte selbst prüfen oder beraten lassen.", Brush.Parse("#FACC15"), 11));
@@ -358,7 +389,11 @@ public partial class MainWindow
         }
 
         var preview = LetterPreview(d);
-        var formScroll = new ScrollViewer { Content = new Border { Background = Brush.Parse(C("#44222222", "#B3FFFFFF")), BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(12), Margin = new Thickness(0, 0, 8, 0), Child = form } };
+        var formScroll = new ScrollViewer { Name = "letter-form-scroll", Content = new Border { Background = Brush.Parse(C("#44222222", "#B3FFFFFF")), BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(12), Margin = new Thickness(0, 0, 8, 0), Child = form } };
+        // T-0725: Word-/OpenDocument-Brief aus dem Explorer auf das Formular ziehen
+        Avalonia.Input.DragDrop.SetAllowDrop(formScroll, true);
+        formScroll.AddHandler(Avalonia.Input.DragDrop.DragOverEvent, (_, e) => { e.DragEffects = BueroDropFiles(e).Any(BueroExt(".docx", ".odt", ".txt")) ? Avalonia.Input.DragDropEffects.Copy : Avalonia.Input.DragDropEffects.None; e.Handled = true; });
+        formScroll.AddHandler(Avalonia.Input.DragDrop.DropEvent, (_, e) => { if (BueroDropFiles(e).FirstOrDefault(BueroExt(".docx", ".odt", ".txt")) is { } f) { e.Handled = true; LetterOpenForeign(f); } });
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("200,*,*") };
         grid.Children.Add(LetterNav());
         Grid.SetColumn(formScroll, 1); grid.Children.Add(formScroll);

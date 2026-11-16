@@ -212,18 +212,60 @@ public partial class MainWindow
             void Save() { if (f.Text != c.Front || b.Text != c.Back) try { Learn.Edit(id, f.Text ?? "", b.Text ?? ""); } catch (ArgumentException ex) { _learnMsg = "⚠ " + ex.Message; Show("lernen"); } }
             f.LostFocus += (_, _) => Save(); b.LostFocus += (_, _) => Save(); OnEnter(f, Save); OnEnter(b, Save);
             var del = new Button { Name = $"learn-del-{i}", Content = "✕", Padding = new Thickness(8, 2) }; ToolTip.SetTip(del, "Karte löschen");
-            del.Click += (_, _) => { Learn.Delete(id); Show("lernen"); };
+            del.Click += (_, _) => { if (Learn.Take(id) is { } gone) { _learnDeleted.Add(gone); _learnMsg = $"„{gone.Front}“ gelöscht."; } Show("lernen"); }; // T-0725: mit Rückgängig
             var due = c.Due <= DateTime.Now ? "fällig" : $"in {(c.Due.Date - DateTime.Now.Date).Days} T.";
             list.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,6,*,8,Auto,8,Auto"), Children = { f, Pos(b, 2), Pos(P(due + (c.Lapses >= 3 ? " ⚠" : ""), null, 11), 4), Pos(del, 6) } });
         }
         if (cards.Count == 0) list.Children.Add(P("Keine Karten gefunden.", null, 12));
+        // T-0725 (Audit D7, SPEC-06): gelöschte Karten mit ihrem Lernstand zurückholen (letzte zuerst, bis zum Schließen von Trendo)
+        if (_learnDeleted.Count > 0)
+        {
+            var last = _learnDeleted[^1];
+            var undo = new Button { Name = "learn-undo-del", Content = $"↶ „{(last.Front.Length > 30 ? last.Front[..30] + "…" : last.Front)}“ zurückholen" + (_learnDeleted.Count > 1 ? $" ({_learnDeleted.Count} gelöscht)" : ""), Padding = new Thickness(12, 4), HorizontalAlignment = HorizontalAlignment.Left };
+            ToolTip.SetTip(undo, "Die zuletzt gelöschte Karte kommt mit Fälligkeit und Lernverlauf zurück.");
+            undo.Click += (_, _) => { var c = _learnDeleted[^1]; _learnDeleted.RemoveAt(_learnDeleted.Count - 1); Learn.Restore(c); _learnMsg = $"„{c.Front}“ ist wieder da."; Show("lernen"); };
+            sp.Children.Add(undo);
+        }
         sp.Children.Add(new ScrollViewer { MaxHeight = 520, Content = list });
         // Liste einfügen
         var paste = new TextBox { Name = "learn-import-text", AcceptsReturn = true, MinHeight = 70, PlaceholderText = "Liste einfügen: eine Karte pro Zeile „Frage;Antwort“ (oder Tab, z. B. aus Excel/Anki)", TextWrapping = TextWrapping.Wrap };
         var imp = new Button { Name = "learn-import", Content = "Liste übernehmen", Padding = new Thickness(12, 5) };
         imp.Click += (_, _) => { var n = Learn.Import(deck.Text?.Trim() is { Length: > 0 } d ? d : "Allgemein", paste.Text ?? ""); _learnMsg = $"{n} Karte(n) übernommen."; Show("lernen"); };
-        sp.Children.Add(new Expander { Name = "learn-import-box", Header = "Liste einfügen (Excel, Anki)", Content = new StackPanel { Spacing = 6, Children = { paste, imp } } });
+        // T-0725 (Audit D7, SPEC-06): Kartenliste als Datei (CSV, Excel-Text, Anki „Notizen als Klartext“) – Dialog oder Ablegen auf dem Feld
+        string Deck() => deck.Text?.Trim() is { Length: > 0 } dd ? dd : "Allgemein";
+        var file = new Button { Name = "learn-import-file", Content = "Datei öffnen …", Padding = new Thickness(12, 5) };
+        ToolTip.SetTip(file, "CSV („Frage;Antwort“), Tabelle mit Tab oder die Textausgabe von Anki („Notizen als Klartext“).");
+        file.Click += async (_, _) =>
+        {
+            var req = new PickRequest("learn-import-file", false, false, ["csv", "txt", "tsv"]);
+            string[]? got;
+            if (PickOverride is { } fake) got = await fake(req);
+            else got = (await StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions { Title = "Karten öffnen",
+                FileTypeFilter = [new Avalonia.Platform.Storage.FilePickerFileType("Kartenliste") { Patterns = ["*.csv", "*.txt", "*.tsv"] }] }))
+                .Select(f => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)).OfType<string>().ToArray();
+            if (got is [var f, ..]) LearnImportFile(Deck(), f);
+        };
+        DragDrop.SetAllowDrop(paste, true);
+        paste.AddHandler(DragDrop.DragOverEvent, (_, e) => { e.DragEffects = BueroDropFiles(e).Count > 0 ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; }, Avalonia.Interactivity.RoutingStrategies.Bubble | Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        paste.AddHandler(DragDrop.DropEvent, (_, e) => { if (BueroDropFiles(e) is [var f, ..]) { e.Handled = true; LearnImportFile(Deck(), f); } }, Avalonia.Interactivity.RoutingStrategies.Bubble | Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        sp.Children.Add(new Expander { Name = "learn-import-box", Header = "Liste einfügen oder Datei öffnen (Excel, Anki)", Content = new StackPanel { Spacing = 6, Children = { paste, new WrapPanel { Children = { imp, new Border { Width = 6 }, file } } } } });
         return sp;
+    }
+
+    /// <summary>Gelöschte Karten dieser Sitzung (für „zurückholen“).</summary>
+    readonly List<Trendo.Core.Flashcard> _learnDeleted = [];
+
+    /// <summary>T-0725: Kartenliste aus einer Datei in den Stapel.</summary>
+    public void LearnImportFile(string deck, string path)
+    {
+        try
+        {
+            var (a, s) = Learn.ImportFile(deck, path);
+            _learnMsg = $"„{Path.GetFileName(path)}“: {a} Karte(n) in „{deck}“ übernommen" + (s > 0 ? $", {s} übersprungen (leer oder schon da)." : ".");
+            LearnDeck = deck;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { _learnMsg = "⚠ " + ex.Message; }
+        Show("lernen");
     }
 
     Control LearnStats()

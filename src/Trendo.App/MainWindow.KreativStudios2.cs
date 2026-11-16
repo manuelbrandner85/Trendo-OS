@@ -43,6 +43,10 @@ public partial class MainWindow
         ],
         Ribbon =
         [
+            // T-0725 (Audit D7): fremdes Manuskript (Word, OpenDocument, Text, Markdown) übernehmen – ein Rückgängig-Schritt, Original bleibt unverändert
+            ("Datei", [
+                new ProgramCmd("book-open", "Manuskript öffnen …", d => _ = BookPick(d), Tip: "Word (.docx), OpenDocument (.odt), Text oder Markdown als Manuskript übernehmen – Rückgängig holt den alten Stand zurück."),
+            ]),
             ("Kapitel", [
                 new ProgramCmd("book-chapter", "Neues Kapitel", d => d.Set("text", BookKit.NextChapter(d.Text("text")), "Neues Kapitel"), Primary: true, Tip: "Hängt „# Kapitel N“ ans Ende an."),
             ]),
@@ -54,14 +58,41 @@ public partial class MainWindow
         Exports =
         [
             new("epub", "E-Book (.epub)", ".epub", (d, f) => { File.WriteAllBytes(f, BookKit.Epub(d.Text("title"), d.Text("author"), d.Text("text"), DateTimeOffset.UtcNow)); return f; }),
+            // T-0725: Word, OpenDocument und Druck-PDF über die Schreiber von Trendo Text (Titelseite, je Kapitel eine neue Seite, fett/kursiv/Aufzählung)
+            new("docx", "Word (.docx)", ".docx", (d, f) => { Trendo.Core.Office.DocxFormat.Write(BookKit.ToTextDoc(d.Text("title"), d.Text("author"), d.Text("text")), f); return f; }),
+            new("pdf", "Druck-PDF (.pdf)", ".pdf", (d, f) => { Trendo.Core.Office.TextPdf.Export(BookKit.ToTextDoc(d.Text("title"), d.Text("author"), d.Text("text")), f); return f; }),
+            new("odt", "OpenDocument (.odt)", ".odt", (d, f) => { Trendo.Core.Office.OdtFormat.Write(BookKit.ToTextDoc(d.Text("title"), d.Text("author"), d.Text("text")), f); return f; }),
             new("md", "Manuskript (.md)", ".md", (d, f) => { File.WriteAllText(f, d.Text("text")); return f; }),
             new("txt", "Nur Text (.txt)", ".txt", (d, f) => { File.WriteAllText(f, string.Join("\n\n", BookKit.Chapters(d.Text("text")).Select(c => c.Title.ToUpperInvariant() + "\n\n" + c.Body))); return f; }),
         ],
         Workspace = BookWorkspace,
         Properties = BookProperties,
+        SimpleExports = 4, // T-0725: E-Book, Word, Druck-PDF und OpenDocument auch in „Einfach“ (keine Funktion nur in „Erweitert“)
         Status = d => { var s = BookKit.Of(d.Text("text"), BookGoal(d)); return $"{s.Words:N0} Wörter · {s.Chapters} Kapitel · etwa {s.Pages} Seiten" + (BookGoal(d) > 0 ? $" · Ziel {s.GoalPercent.ToString("0.#", De)} %" : ""); },
         Help = "Jedes Kapitel beginnt mit „# Titel“, Absätze trennst du mit einer Leerzeile. **fett** und *kursiv* gehen auch. Rechts siehst du Kapitel, Wörter und dein Ziel. Das E-Book öffnet jeder E-Book-Leser.",
     }, "buch", "bücher", "roman", "manuskript", "kapitel", "ebook", "e-book", "epub", "kurzgeschichte", "autorin", "schreiben");
+
+    /// <summary>T-0725: Datei wählen (Dialog; im Test ersetzt) und als Manuskript übernehmen.</summary>
+    async Task BookPick(ProgramDocument d)
+    {
+        var req = new PickRequest("book-open", false, false, BookKit.ImportExtensions);
+        string[]? got;
+        if (PickOverride is { } fake) got = await fake(req);
+        else got = (await StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions { Title = "Manuskript öffnen",
+            FileTypeFilter = [new Avalonia.Platform.Storage.FilePickerFileType("Manuskript") { Patterns = ["*.docx", "*.odt", "*.txt", "*.md"] }] }))
+            .Select(f => f.TryGetLocalPath()).OfType<string>().ToArray();
+        if (got is [var f, ..]) ProgramRun(BookKey, () => BookOpenFile(d, f));
+    }
+
+    /// <summary>T-0725: Manuskript aus einer fremden Datei ins offene Buch (ein Rückgängig-Schritt). Was die Datei mehr enthält (Bilder, Kommentare …), steht in der Meldung.</summary>
+    public void BookOpenFile(ProgramDocument d, string path)
+    {
+        var r = BookKit.Import(path);
+        d.Edit("Manuskript öffnen", x => { x["text"] = r.Manuscript; if (r.Title.Length > 0) x["title"] = r.Title; });
+        _progMsg[BookKey] = $"„{Path.GetFileName(path)}“ übernommen: {r.Chapters} Kapitel, {BookKit.Words(r.Manuscript).ToString("N0", De)} Wörter. Das Original bleibt unverändert."
+            + (r.Report is { HasLoss: true } rep ? " Nicht übernommen: " + rep.Kurz() + "." : "");
+        _core.Audit.Append(Principal.LocalOwner.Name, "buch.oeffnen", Path.GetFileName(path));
+    }
 
     static string BookTail(string text) { var ch = BookKit.Chapters(text); return ch.Count == 0 ? "" : $"# {ch[^1].Title}\n\n{KreativSafe.Cut(ch[^1].Body, 12000)}"; }
 
@@ -93,6 +124,7 @@ public partial class MainWindow
             right.Children.Add(P($"{s.Words:N0} Wörter · etwa {s.Pages} Normseiten · {s.ReadMinutes} Minuten Lesezeit", Muted, 11));
         }
         var box = KrBox(d, "text", "book-text", "# Kapitel 1", true, Render);
+        BueroFileDrop(box, BookKey, BueroExt(".docx", ".odt", ".txt", ".md"), "ein Manuskript (.docx, .odt, .txt, .md)", (dd, files) => BookOpenFile(dd, files[0])); // T-0725: Datei aufs Manuskript ziehen
         box.FontFamily = new FontFamily("Georgia, Cambria, serif"); box.FontSize = 15; box.MinHeight = 460;
         Render(d.Text("text"));
         // V-12 (T-0700): Kapitel, Fett, Kursiv und Liste per Knopf statt „#“ und „**“ tippen
@@ -505,6 +537,12 @@ public partial class MainWindow
     // ---------------- Fotos verwalten ----------------
 
     List<Photo>? _photosScan; List<Move>? _photosPlan; bool _photosAsk, _photosBusy;
+    /// <summary>T-0725: im Raster gewähltes Foto (Pfad) – groß mit Angaben über dem Raster.</summary>
+    string? _photosPick;
+    /// <summary>T-0725: Doppelte (zweite und weitere Kopie gleichen Inhalts) des letzten Suchlaufs – einmal je Suche berechnet.</summary>
+    HashSet<string>? _photosDups;
+    /// <summary>T-0725: höchstens so viele Vorschaubilder im Raster (Bilder laden im Hintergrund, verkleinert).</summary>
+    public const int PhotosGridMax = 120;
 
     static JsonObject PhotosDoc() => new() { ["source"] = "", ["target"] = "", ["scheme"] = "jahr-monat", ["rename"] = "nein", ["mode"] = "kopieren", ["lastLog"] = "", ["lastKind"] = "" };
 
@@ -528,6 +566,72 @@ public partial class MainWindow
         Help = "1. Ordner mit den Fotos wählen. 2. Zielordner wählen. 3. „Probelauf“ zeigt, wohin jedes Foto käme. 4. „Einsortieren“ kopiert oder verschiebt erst nach deinem Ja. Doppelte werden übersprungen, nichts wird überschrieben. „Rückgängig“ macht den letzten Lauf rückgängig.",
     }, "fotos verwalten", "fotos sortieren", "fotos ordnen", "bilder sortieren", "exif", "aufnahmedatum", "doppelte fotos", "fotos umbenennen", "fotosammlung");
 
+    /// <summary>T-0725 (Audit D7, STUDIO-PHOTOS-01: „keine Bildansicht im Programm“): Raster mit echten Vorschaubildern der gefundenen Fotos,
+    /// Doppelte markiert, Ziel aus dem Probelauf unter dem Bild. Klick zeigt das Foto groß mit Aufnahmedatum, Größe und Ordner; Doppelklick oder Rechtsklick
+    /// „In Bildbearbeitung öffnen“ übergibt es an die Bildbearbeitung. Es wird nichts verändert.</summary>
+    Control PhotosGrid(ProgramDocument d, List<Photo> shots)
+    {
+        var box = new StackPanel { Name = "photos-grid-card", Spacing = 8 };
+        var dups = _photosDups ?? [];
+        var target = d.Text("target");
+        var dest = (_photosPlan ?? []).ToDictionary(m => m.From, m => m.To, StringComparer.OrdinalIgnoreCase);
+        if (_photosPick is { } pick && shots.FirstOrDefault(x => string.Equals(x.Path, pick, StringComparison.OrdinalIgnoreCase)) is { } sel)
+        {
+            var big = new Image { Name = "photos-big", Width = 420, Height = 300, Stretch = Stretch.Uniform };
+            Thumb(big, sel.Path, 840);
+            var open = new Button { Name = "photos-edit", Content = "In Bildbearbeitung öffnen", Padding = new Thickness(12, 5) };
+            open.Click += (_, _) => PhotosEdit(sel.Path);
+            var close = new Button { Name = "photos-big-close", Content = "Schließen", Padding = new Thickness(12, 5), Margin = new Thickness(8, 0, 0, 0) };
+            close.Click += (_, _) => { _photosPick = null; Show(PhotosKey); };
+            box.Children.Add(new StackPanel { Name = "photos-detail", Orientation = Orientation.Horizontal, Spacing = 14, Children = {
+                big,
+                new StackPanel { Spacing = 4, Width = 320, Children = {
+                    new TextBlock { Name = "photos-detail-name", Text = Path.GetFileName(sel.Path), Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+                    P($"{(sel.FromExif ? "Aufgenommen" : "Datei vom")} {sel.Taken:dd.MM.yyyy HH:mm}", Text, 12.5),
+                    P(DiskMapView.Size(sel.Bytes) + (!dups.Contains(sel.Path) ? "" : " · doppelt – wird beim Einsortieren übersprungen"), Muted, 12),
+                    P(Path.GetDirectoryName(sel.Path) ?? "", Muted, 11.5),
+                    P(dest.TryGetValue(sel.Path, out var to) && target.Length > 0 ? "Käme nach: " + Path.GetRelativePath(target, to) : "", Muted, 11.5),
+                    new WrapPanel { Margin = new Thickness(0, 6, 0, 0), Children = { open, close } } } } } });
+        }
+        box.Children.Add(H(shots.Count > PhotosGridMax ? $"Vorschau: die ersten {PhotosGridMax} von {shots.Count} Fotos" : $"Vorschau: {shots.Count} Fotos", 14));
+        var grid = new WrapPanel { Name = "photos-grid" };
+        foreach (var (ph, i) in shots.Take(PhotosGridMax).Select((x, i) => (x, i)))
+        {
+            var dup = dups.Contains(ph.Path);
+            var img = new Image { Width = 150, Height = 112, Stretch = Stretch.UniformToFill };
+            Thumb(img, ph.Path, 220);
+            var tile = new Border
+            {
+                Name = "photos-tile-" + i, Width = 160, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(5), CornerRadius = new CornerRadius(6), Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
+                Background = string.Equals(_photosPick, ph.Path, StringComparison.OrdinalIgnoreCase) ? Brush.Parse("#4A3D1C") : Brush.Parse("#1E2229"),
+                BorderBrush = dup ? Brush.Parse("#8A6D2B") : null, BorderThickness = new Thickness(dup ? 2 : 0),
+                Child = new StackPanel { Spacing = 2, Children = {
+                    img,
+                    new TextBlock { Text = ph.Taken.ToString("dd.MM.yyyy", De) + (dup ? " · doppelt" : ""), Foreground = dup ? Accent : Text, FontSize = 11.5 },
+                    new TextBlock { Text = dest.TryGetValue(ph.Path, out var t2) && target.Length > 0 ? "→ " + Path.GetDirectoryName(Path.GetRelativePath(target, t2)) : Path.GetFileName(ph.Path), Foreground = Muted, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis } } },
+            };
+            ToolTip.SetTip(tile, Path.GetFileName(ph.Path));
+            var path = ph.Path;
+            tile.PointerPressed += (_, e) =>
+            {
+                if (!e.GetCurrentPoint(tile).Properties.IsLeftButtonPressed) return;
+                if (e.ClickCount >= 2) { PhotosEdit(path); e.Handled = true; return; }
+                _photosPick = path; e.Handled = true; Show(PhotosKey);
+            };
+            tile.ContextMenu = BueroMenu(PhotosKey, "photos-tile-menu-" + i, () => _photosPick = path,
+                ("photos-m-show", "Groß ansehen", () => { }, true),
+                ("photos-m-edit", "In Bildbearbeitung öffnen", () => PhotosEdit(path), true),
+                ("photos-m-folder", "Im Ordner zeigen", () => Launch(Path.GetDirectoryName(path)!), true));
+            grid.Children.Add(tile);
+        }
+        box.Children.Add(grid);
+        box.Children.Add(P("Klick: groß ansehen · Doppelklick: in der Bildbearbeitung öffnen · Gold umrandet: doppelt, wird beim Einsortieren übersprungen.", Muted, 11.5));
+        return KrCard(box);
+    }
+
+    /// <summary>T-0725: Foto an die Bildbearbeitung übergeben (wie im Fotoalbum).</summary>
+    void PhotosEdit(string path) { ProgramRun(PhotosKey, () => ImgAddImage(path)); if (!_progErr.ContainsKey(PhotosKey)) Show("bild"); }
+
     async Task<string?> PickFolderPath(string title)
     {
         if (FolderPickOverride is { } o) return o(title);
@@ -546,6 +650,8 @@ public partial class MainWindow
         try
         {
             _photosScan = await Task.Run(() => Trendo.Core.Sys.PhotoAlbum.Scan([src], 20000));
+            var scanned = _photosScan; _photosPick = null;
+            _photosDups = await Task.Run(() => Trendo.Core.Sys.PhotoAlbum.Duplicates(scanned.OrderBy(p => p.Taken).ThenBy(p => p.Path, StringComparer.OrdinalIgnoreCase)).SelectMany(g => g.Skip(1)).Select(p => p.Path).ToHashSet(StringComparer.OrdinalIgnoreCase));
             var target = d.Text("target");
             _photosPlan = KreativSafe.LocalPath(target)
                 ? await Task.Run(() => PhotoOrganizer.Plan(_photosScan, target, d.Text("scheme"), d.Text("rename") == "ja")) : null;
@@ -631,6 +737,7 @@ public partial class MainWindow
             sum.Children.Add(P($"{noExif} ohne Aufnahmedatum (dann zählt das Änderungsdatum) · {dups} doppelt (werden übersprungen)", Muted, 12));
             sp.Children.Add(KrCard(sum));
         }
+        if (_photosScan is { Count: > 0 } shots) sp.Children.Add(PhotosGrid(d, shots));
         if (_photosPlan is { } pl)
         {
             var list = new StackPanel { Name = "photos-plan", Spacing = 2 };
