@@ -98,7 +98,7 @@ public partial class MainWindow
             tpl.Children.Add(b);
         }
         var nb = new Button { Name = "wf-new", Content = "+ Eigener Ablauf", Margin = new Thickness(0, 0, 6, 6) };
-        nb.Click += (_, _) => { _wfNew = !_wfNew; _wfDraft.Clear(); Show("ablaeufe"); };
+        nb.Click += (_, _) => { _wfNew = !_wfNew; if (!_wfNew) { _wfDraft.Clear(); LinkClose(WfDraftLink); } Show("ablaeufe"); }; // T-0717: Schließen verwirft den Entwurf (wie vorher), samt Notsicherung
         tpl.Children.Add(nb);
         left.Children.Add(tpl);
         if (SuggestionCard("ablaeufe", WorkflowSuggestions()) is { } sugg) left.Children.Add(WCard(sugg));
@@ -141,9 +141,14 @@ public partial class MainWindow
         if (all.Count == 0) left.Children.Add(P("Noch keine eigenen Abläufe – oben eine Vorlage antippen.", null, 12)); // Leerzustand groß in der Mitte (G6)
 
         var center = new StackPanel { Spacing = 8 };
-        var undo = new Button { Name = "wf-undo", Content = "Rückgängig", IsEnabled = _wfUndo.Count > 0 }; undo.Click += (_, _) => { WfUndo(); Show("ablaeufe"); };
-        center.Children.Add(new DockPanel { Children = { undo, new TextBlock { Name = "wf-msg", Text = _wfMsg, Foreground = Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0) } } });
-        DockPanel.SetDock(undo, Avalonia.Controls.Dock.Left);
+        // T-0717: Rückgängig/Wiederholen der Hülle (100 Schritte, vorher eigener Stapel mit 50 ohne Wiederholen)
+        var wfLink = WfLink;
+        var undo = new Button { Name = "wf-undo", Content = "Rückgängig", IsEnabled = wfLink.Link.CanUndo }; undo.Click += (_, _) => { WfUndo(); Show("ablaeufe"); };
+        var redo = ItemRedoButton(wfLink, WfRedo, "ablaeufe");
+        var undoRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { undo, redo } };
+        if (LinkRecoveryCard(WfDraftLink) is { } wfCard) center.Children.Add(wfCard); // T-0717: nicht gespeicherter neuer Ablauf aus einer früheren Sitzung
+        center.Children.Add(new DockPanel { Children = { undoRow, new TextBlock { Name = "wf-msg", Text = _wfMsg, Foreground = Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0) } } });
+        DockPanel.SetDock(undoRow, Avalonia.Controls.Dock.Left);
         var selW = WfSelected is { } sid ? Workflows.Get(sid) : null;
         if (_wfNew) center.Children.Add(WorkflowEditor());
         else if (selW is not null) center.Children.Add(WfFlow(selW));
@@ -157,7 +162,7 @@ public partial class MainWindow
         var right = selW is not null && !_wfNew ? WfInspector(selW) : new Panel();
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("300,12,*,12,320") };
         grid.Children.Add(left); grid.Children.Add(Pos(center, 2)); grid.Children.Add(Pos(right, 4));
-        grid.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Z && e.KeyModifiers == Avalonia.Input.KeyModifiers.Control) { WfUndo(); Show("ablaeufe"); e.Handled = true; } };
+        ItemKeys(grid, WfUndo, WfRedo, () => Show("ablaeufe")); // Strg+Z, Strg+Y
         return KiPage("Abläufe", new DockPanel { Children = { Dk(WfModeBar(), Avalonia.Controls.Dock.Top), WfPro ? N8nWorkspace() : grid } }); // Profi-Ebene n8n/Node-RED
     }
 
@@ -186,10 +191,20 @@ public partial class MainWindow
         var to = new TextBox { Name = "wfe-to", PlaceholderText = "Nach (Ordner/Datei), {datum} erlaubt", Width = 220 };
         var pat = new TextBox { Name = "wfe-pattern", PlaceholderText = "Muster, z. B. *.pdf", Width = 120 };
         var text = new TextBox { Name = "wfe-text", PlaceholderText = "Text (für „Textdatei schreiben“)" };
+        // T-0717: der neue Ablauf ist ein Entwurf an der Notsicherung der Hülle (Name, Auslöser, Zeit/Ordner, Schritte) – Rückgängig, 20-s-Takt, Wiederherstellen-Karte
+        var dl = WfDraftLink;
+        var stepsField = new LinkField("steps", () => _wfDraft.Count == 0 ? "" : System.Text.Json.JsonSerializer.Serialize(_wfDraft),
+            v => { _wfDraft.Clear(); if (v.Length > 0) try { _wfDraft.AddRange(System.Text.Json.JsonSerializer.Deserialize<List<WfStep>>(v) ?? []); } catch (System.Text.Json.JsonException) { } }, _ => { });
+        LinkFormFields(dl, "neu", [LinkField.Of("name", name), ComboField("trigger", trig), LinkField.Of("at", at), stepsField]);
         var steps = new StackPanel { Spacing = 2 };
         foreach (var s in _wfDraft) steps.Children.Add(P($"• {WorkflowEngine.StepLabel(s.Kind)} {s.From} {s.To} {s.Pattern}", null, 11));
         var add = new Button { Name = "wfe-add", Content = "Schritt hinzufügen" };
-        add.Click += (_, _) => { _wfDraft.Add(new WfStep { Kind = (StepKind)kind.SelectedIndex, From = from.Text ?? "", To = to.Text ?? "", Pattern = string.IsNullOrWhiteSpace(pat.Text) ? "*" : pat.Text, Text = text.Text ?? "" }); var nm = name.Text; Show("ablaeufe"); };
+        add.Click += (_, _) =>
+        {
+            _wfDraft.Add(new WfStep { Kind = (StepKind)kind.SelectedIndex, From = from.Text ?? "", To = to.Text ?? "", Pattern = string.IsNullOrWhiteSpace(pat.Text) ? "*" : pat.Text, Text = text.Text ?? "" });
+            if (dl.Live is not null) { dl.Live["steps"] = stepsField.Read(); LinkCommit(dl, "Schritt hinzugefügt"); }
+            Show("ablaeufe");
+        };
         var save = new Button { Name = "wfe-save", Content = "Ablauf speichern", Background = Accent };
         save.Click += (_, _) =>
         {
@@ -199,16 +214,15 @@ public partial class MainWindow
             if (w.Trigger == TriggerKind.Taeglich) w.At = TimeOnly.TryParse(a, out var t) ? t.ToString("HH:mm") : "08:00";
             if (w.Trigger == TriggerKind.Intervall) w.EveryMinutes = int.TryParse(a, out var m) && m > 0 ? m : 60;
             if (w.Trigger == TriggerKind.NeueDatei) { w.WatchFolder = a; w.WatchPattern = _wfDraft[0].Pattern; }
-            Workflows.Add(w); _wfDraft.Clear(); _wfNew = false; _wfMsg = $"„{w.Name}“ gespeichert. Mach zuerst einen Probelauf."; Show("ablaeufe");
+            Workflows.Add(w); _wfDraft.Clear(); _wfNew = false; LinkClose(dl); _wfMsg = $"„{w.Name}“ gespeichert. Mach zuerst einen Probelauf."; Show("ablaeufe");
         };
-        return WCard(new StackPanel { Spacing = 6, Children = { name, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { trig, at } },
+        return WCard(new StackPanel { Spacing = 6, Children = { LinkUndoRow(dl), name, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { trig, at } },
             new WrapPanel { Children = { kind, from, to, pat } }, text, steps, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { add, save } } } });
     }
     // ---------- Ablaufplan (Masterprompt 131): Auslöser und Schritte als verbundene Bausteine ----------
     public string? WfSelected { get; set; }
     /// <summary>−1 = Auslöser, sonst Schritt-Nummer.</summary>
     public int WfNode { get; set; } = -1;
-    private readonly List<(string Id, string Json)> _wfUndo = [];
 
     static string WfJson(Workflow w) => System.Text.Json.JsonSerializer.Serialize(new { w.Name, w.Trigger, w.At, w.EveryMinutes, w.WatchFolder, w.WatchPattern, w.Steps });
     void WfRestore(Workflow w, string json)
@@ -226,16 +240,14 @@ public partial class MainWindow
         try { change(w); }
         catch (InvalidOperationException ex) { WfRestore(w, before); _wfMsg = ex.Message; Show("ablaeufe"); return; }
         if (WfJson(w) == before) { Show("ablaeufe"); return; }
-        _wfUndo.Add((w.Id, before)); if (_wfUndo.Count > 50) _wfUndo.RemoveAt(0);
+        Items(WfLink).Record(msg, w.Id, before, WfJson(w)); // T-0717: Rückgängig der Hülle
         Workflows.Update(w); _wfMsg = msg + (w.NeedsApproval && !w.IsApproved ? " Der Ablauf braucht jetzt eine neue Freigabe." : ""); Show("ablaeufe");
     }
 
-    public void WfUndo()
-    {
-        if (_wfUndo.Count == 0) { _wfMsg = "Es gibt nichts rückgängig zu machen."; return; }
-        var (id, json) = _wfUndo[^1]; _wfUndo.RemoveAt(_wfUndo.Count - 1);
-        if (Workflows.Get(id) is { } w) { WfRestore(w, json); Workflows.Update(w); WfSelected = id; WfNode = Math.Min(WfNode, w.Steps.Count - 1); _wfMsg = "Rückgängig gemacht."; }
-    }
+    /// <summary>T-0717: Rückgängig/Wiederholen der Hülle (100 Schritte). Wie vorher: der Ablauf bekommt seinen früheren Inhalt; ändert sich dadurch der Inhalt eines
+    /// freigabepflichtigen Ablaufs, braucht er eine neue Freigabe (Freigabe-Regeln unverändert: sie prüfen den Inhalt).</summary>
+    public void WfUndo() { ItemStep(WfLink, true, out var m); _wfMsg = m; }
+    public void WfRedo() { ItemStep(WfLink, false, out var m); _wfMsg = m; }
 
     /// <summary>Schritt verschieben (Ziehen im Ablaufplan oder ↑/↓).</summary>
     public void WfMoveStep(Workflow w, int from, int to)

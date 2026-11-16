@@ -135,6 +135,48 @@ if (mode == "link-medien")
     }
 }
 
+// T-0717: „link-ablauf“ – Abläufe: der neue Ablauf als Entwurf an der Notsicherung der Hülle (Formular wie in der App: id, Name, Auslöser, Zeit, Schritte als JSON),
+// mit Sperre des Fensters. Beim Neustart wird die Sicherung des vorigen Laufs zurückgeholt und weitergearbeitet.
+if (mode == "link-ablauf")
+{
+    var linkDir = Path.Combine(dir, "sicherung");
+    using var locks = new ProgramLocks(Path.Combine(dir, "sperren"));
+    var link = new ProgramLink("LINK-ABLAEUFE", "ablaeufe-neu", null, "Ein neuer Ablauf") { Locks = locks };
+    if (link.Pending(linkDir) is [var last, ..]) link.Restore(last.File, linkDir);
+    var steps = new JsonArray(); for (var i = 0; i < (args.Length > 2 ? int.Parse(args[2]) : 6000); i++) steps.Add(new JsonObject { ["Kind"] = 0, ["From"] = "Downloads", ["To"] = "Dokumente/PDF", ["Pattern"] = "*.pdf", ["Text"] = "Schritt " + i });
+    var stepsJson = steps.ToJsonString();
+    var m = link.State?["name"]?.GetValue<string>() is { } nm && nm.StartsWith("Ablauf ") ? int.Parse(nm[7..], System.Globalization.CultureInfo.InvariantCulture) : 0;
+    var swa = new Stopwatch();
+    while (true)
+    {
+        m++;
+        link.Commit("Text geschrieben", new JsonObject { ["id"] = "neu", ["name"] = "Ablauf " + m, ["trigger"] = "1", ["at"] = "08:00", ["steps"] = stepsJson });
+        Log("start " + m); swa.Restart();
+        link.Autosave(linkDir);
+        Log($"fertig {m} {swa.ElapsedMilliseconds}");
+    }
+}
+
+// T-0717: „tafel“ – Produktion: die Tafel eines Großprojekts wird bei jeder Änderung sofort gespeichert (BigBoards.Save → ProjectStore.WriteFile, seit T-0717 atomar).
+// Vorher (File.WriteAllText) konnte ein Abbruch eine halbe tafel.json hinterlassen – Trendo hätte dann eine leere Tafel gezeigt.
+if (mode == "tafel")
+{
+    var store = new Trendo.Core.ProjectStore(Path.Combine(dir, "projekte"), new Trendo.Core.AuditLog(Path.Combine(dir, "audit.jsonl")));
+    if (!store.List().Any(p => p.Id == "hofladen")) store.Create("hofladen", "Hofladen online");
+    var board = Trendo.Core.BigBoards.Load(store, "hofladen");
+    var cards = args.Length > 2 ? Math.Max(100, int.Parse(args[2]) / 10) : 4000;
+    if (board.Cards.Count != cards) board.Cards = [.. Enumerable.Range(0, cards).Select(i => new Trendo.Core.BoardCard { Id = "k" + i, Title = "Karte " + i, Detail = "Texte für die Startseite schreiben, Fotos auswählen, Preise prüfen", Role = "Text" })];
+    var m = board.Goal.StartsWith("Stand ") ? int.Parse(board.Goal[6..], System.Globalization.CultureInfo.InvariantCulture) : 0;
+    var swb = new Stopwatch();
+    while (true)
+    {
+        m++; board.Goal = "Stand " + m; board.Cards[m % cards].Progress = m % 100;
+        Log("start " + m); swb.Restart();
+        Trendo.Core.BigBoards.Save(store, "hofladen", board);
+        Log($"fertig {m} {swb.ElapsedMilliseconds}");
+    }
+}
+
 // T-0714: „link-text“ und „link-tabelle“ – Trendo Text bzw. Trendo Tabelle an der einen Notsicherung der Hülle (vorher eigener Weg „wiederherstellen/“):
 // je Schritt ein geändertes Dokument, als DOCX bzw. XLSX über genau den Weg der App (ProgramLink.FileStateVia + Track + Autosave), mit Sperre des Fensters.
 // Beim Neustart wird – wie in der App – die Sicherung des vorigen Laufs zurückgeholt (Datei öffnen, Zähler aus dem Dokument) und weitergearbeitet.

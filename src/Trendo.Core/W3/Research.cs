@@ -119,6 +119,6 @@ public sealed partial class ResearchDesk
         var sb = new StringBuilder("# Recherche (Lesemodus)\n\n## Notizen\n").Append(Note()).Append("\n\n## Quellen\n");
         foreach (var s in SessionSources()) sb.Append($"- {s.At:dd.MM.yyyy HH:mm} [{s.Title}]({s.Url}) · SHA-256 {s.Sha256[..16]}…\n");
         sb.Append(MarksMarkdown(style));
-        File.WriteAllText(f, sb.ToString()); return f;
+        AtomicFile.WriteAllText(f, sb.ToString()); return f; // T-0717: atomar
     }
 }

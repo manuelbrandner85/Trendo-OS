@@ -79,8 +79,10 @@ public partial class MainWindow
         Btn("cal-today", "Heute", () => CalDay = DateTime.Today);
         Btn("cal-next", "▶", () => CalDay = CalMode switch { "tag" => CalDay.AddDays(1), "woche" => CalDay.AddDays(7), _ => CalDay.AddMonths(1) }, tip: CalMode switch { "tag" => "Nächster Tag", "woche" => "Nächste Woche", _ => "Nächster Monat" });
         foreach (var (m, l) in new[] { ("tag", "Tag"), ("woche", "Woche"), ("monat", "Monat") }) { var mm = m; Btn("cal-mode-" + m, l, () => CalMode = mm, CalMode == m); }
+        var calLink = CalLink; // T-0717: Rückgängig/Wiederholen der Hülle (100 Schritte)
         Btn("cal-undo", "Rückgängig", CalUndo);
-        if (_calUndo.Count == 0) ((Button)nav.Children[^1]).IsEnabled = false;
+        if (!calLink.Link.CanUndo) ((Button)nav.Children[^1]).IsEnabled = false;
+        nav.Children.Add(ItemRedoButton(calLink, CalRedo, "kalender"));
         var title = CalMode switch { "tag" => CalDay.ToString("dddd, d. MMMM yyyy", De), "woche" => $"Woche {ISOWeek.GetWeekOfYear(CalDay)} · {Monday(CalDay):d. MMM} – {Monday(CalDay).AddDays(6):d. MMM yyyy}", _ => CalDay.ToString("MMMM yyyy", De) };
         sp.Children.Add(new DockPanel { Children = { nav, new TextBlock { Name = "cal-title", Text = title, Foreground = Text, FontSize = 18, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0) } } });
         if (_pimMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "cal-msg", Text = _pimMsg, Foreground = Muted, FontSize = 13, TextWrapping = TextWrapping.Wrap });
@@ -90,7 +92,7 @@ public partial class MainWindow
         var split = new Grid { ColumnDefinitions = new ColumnDefinitions("*,12,330") };
         split.Children.Add(view); Grid.SetColumn(side, 2); split.Children.Add(side);
         sp.Children.Add(split);
-        sp.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Z && e.KeyModifiers == Avalonia.Input.KeyModifiers.Control) { CalUndo(); Show("kalender"); e.Handled = true; } }; // Strg+Z
+        ItemKeys(sp, CalUndo, CalRedo, () => Show("kalender")); // Strg+Z, Strg+Y
         return SysPage("Kalender", sp);
     }
 
@@ -146,25 +148,20 @@ public partial class MainWindow
     // ---------- Zeitachse (Woche, Tag): ziehen, Dauer ändern, neu anlegen ----------
     public string? CalSelected { get; set; }
     private bool _calDragged;
-    private readonly List<(string Uid, CalEvent? Before)> _calUndo = [];
     public CalTimeGrid? CalGridForTests { get; private set; }
 
     /// <summary>Kalender-Änderung mit Rückgängig: vorher merken, ändern, melden.</summary>
     void CalChange(string uid, Func<CalEvent> change, string msg)
     {
         var before = Cal.Get(uid);
-        try { var n = change(); _calUndo.Add((n.Uid, before)); if (_calUndo.Count > 50) _calUndo.RemoveAt(0); CalSelected = n.Uid; _pimMsg = msg; }
+        try { var n = change(); Items(CalLink).Record(msg.Length > 0 ? msg : "Termin geändert", n.Uid, Node(before), Node(Cal.Get(n.Uid))); CalSelected = n.Uid; _pimMsg = msg; } // T-0717: Rückgängig der Hülle
         catch (InvalidOperationException ex) { _pimMsg = ex.Message; }
         Show("kalender");
     }
 
-    public void CalUndo()
-    {
-        if (_calUndo.Count == 0) { _pimMsg = "Es gibt nichts rückgängig zu machen."; return; }
-        var (uid, before) = _calUndo[^1]; _calUndo.RemoveAt(_calUndo.Count - 1);
-        if (before is null) { Cal.Delete(uid); CalSelected = null; } else { Cal.Add(before); CalSelected = uid; }
-        _pimMsg = "Rückgängig gemacht.";
-    }
+    /// <summary>T-0717: Rückgängig/Wiederholen der Hülle (100 Schritte, vorher eigener Stapel mit 50 ohne Wiederholen).</summary>
+    public void CalUndo() { ItemStep(CalLink, true, out var m); _pimMsg = m; }
+    public void CalRedo() { ItemStep(CalLink, false, out var m); _pimMsg = m; }
 
     Control CalTimeView(DateTime first, int days, string name)
     {
@@ -239,7 +236,7 @@ public partial class MainWindow
             CalDay = s0.Date; CalChange(e.Uid, () => { Cal.Add(n); return n; }, $"„{n.Title}“ gespeichert.");
         };
         var del = new Button { Name = "cal-edit-delete", Content = "Löschen" };
-        del.Click += (_, _) => { var before = Cal.Get(e.Uid); Cal.Delete(e.Uid); if (before is not null) _calUndo.Add((e.Uid, before)); CalSelected = null; _pimMsg = $"„{e.Title}“ gelöscht – Rückgängig holt ihn zurück."; Show("kalender"); };
+        del.Click += (_, _) => { var before = Cal.Get(e.Uid); Cal.Delete(e.Uid); if (before is not null) Items(CalLink).Record($"„{e.Title}“ gelöscht", e.Uid, Node(before), null); CalSelected = null; _pimMsg = $"„{e.Title}“ gelöscht – Rückgängig holt ihn zurück."; Show("kalender"); };
         var close = new Button { Name = "cal-edit-close", Content = "Fertig" };
         close.Click += (_, _) => { CalSelected = null; Show("kalender"); };
         Control L(string label, Control c) => new StackPanel { Spacing = 2, Children = { new TextBlock { Text = label, Foreground = Muted, FontSize = 11.5 }, c } };
@@ -270,7 +267,8 @@ public partial class MainWindow
             var start = all ? d : d + (TimeSpan.TryParse((time.Text ?? "").Trim(), De, out var ts) ? ts : TimeSpan.FromHours(10));
             var end = all ? d.AddDays(1) : start.AddMinutes(int.TryParse(dur.Text, out var m) && m > 0 ? m : 60);
             var rmin = remind.SelectedIndex switch { 0 => -1, 1 => 5, 3 => 60, 4 => 1440, _ => 15 };
-            Cal.Add(new CalEvent(Guid.NewGuid().ToString("N"), start, end, t.Text!.Trim(), loc.Text?.Trim() ?? "", "", all, rmin, (Repeat)Math.Max(0, rep.SelectedIndex)));
+            var ev = new CalEvent(Guid.NewGuid().ToString("N"), start, end, t.Text!.Trim(), loc.Text?.Trim() ?? "", "", all, rmin, (Repeat)Math.Max(0, rep.SelectedIndex));
+            Cal.Add(ev); Items(CalLink).Record($"„{ev.Title}“ eingetragen", ev.Uid, null, Node(ev)); // T-0717: Eintragen ist jetzt auch rückgängig zu machen
             _pimMsg = $"„{t.Text!.Trim()}“ eingetragen."; CalDay = d; Show("kalender");
         };
         var ics = new Button { Name = "cal-export", Content = "Als ICS speichern" };
@@ -300,25 +298,19 @@ public partial class MainWindow
     // ---------- Aufgaben: Tafel (Offen · In Arbeit · Erledigt) ----------
     public string? TodoSelected { get; set; }
     public string TodoListFilter { get; set; } = "";
-    private readonly List<TodoItem?> _todoUndoBefore = [];
-    private readonly List<string> _todoUndoUid = [];
     static readonly string[] Stages = ["Offen", "In Arbeit", "Erledigt"];
 
     void TodoChange(string uid, Func<TodoItem?> change, string msg)
     {
         var before = Cal.GetTodo(uid);
-        try { change(); _todoUndoUid.Add(uid); _todoUndoBefore.Add(before); _pimMsg = msg; }
+        try { change(); Items(TodoLink).Record(msg.Length > 0 ? msg : "Aufgabe geändert", uid, Node(before), Node(Cal.GetTodo(uid))); _pimMsg = msg; } // T-0717: Rückgängig der Hülle
         catch (InvalidOperationException ex) { _pimMsg = ex.Message; }
         Show("aufgaben");
     }
 
-    public void TodoUndo()
-    {
-        if (_todoUndoUid.Count == 0) { _pimMsg = "Es gibt nichts rückgängig zu machen."; return; }
-        var uid = _todoUndoUid[^1]; var before = _todoUndoBefore[^1]; _todoUndoUid.RemoveAt(_todoUndoUid.Count - 1); _todoUndoBefore.RemoveAt(_todoUndoBefore.Count - 1);
-        if (before is null) Cal.DeleteTodo(uid); else Cal.AddTodo(before);
-        _pimMsg = "Rückgängig gemacht.";
-    }
+    /// <summary>T-0717: Rückgängig/Wiederholen der Hülle (100 Schritte, vorher eigener Stapel ohne Grenze und ohne Wiederholen).</summary>
+    public void TodoUndo() { ItemStep(TodoLink, true, out var m); _pimMsg = m; }
+    public void TodoRedo() { ItemStep(TodoLink, false, out var m); _pimMsg = m; }
 
     /// <summary>Aufgabe in eine Spalte setzen (auch für Tests und die KI).</summary>
     public void TodoMove(string uid, int stage) => TodoChange(uid, () => Cal.SetStage(uid, stage), $"„{Cal.GetTodo(uid)?.Title}“ → {Stages[Math.Clamp(stage, 0, 2)]}.");
@@ -339,9 +331,10 @@ public partial class MainWindow
             TodoChange(t.Uid, () => { Cal.AddTodo(t); return t; }, "");
         };
         title.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Enter) add.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); };
-        var undo = new Button { Name = "todo-undo", Content = "Rückgängig", IsEnabled = _todoUndoUid.Count > 0 };
+        var todoLink = TodoLink;
+        var undo = new Button { Name = "todo-undo", Content = "Rückgängig", IsEnabled = todoLink.Link.CanUndo };
         undo.Click += (_, _) => { TodoUndo(); Show("aufgaben"); };
-        sp.Children.Add(Card(new WrapPanel { Children = { title, new Border { Width = 4 }, due, new Border { Width = 4 }, prio, new Border { Width = 4 }, list, new Border { Width = 4 }, add, new Border { Width = 12 }, undo } }));
+        sp.Children.Add(Card(new WrapPanel { Children = { title, new Border { Width = 4 }, due, new Border { Width = 4 }, prio, new Border { Width = 4 }, list, new Border { Width = 4 }, add, new Border { Width = 12 }, undo, ItemRedoButton(todoLink, TodoRedo, "aufgaben") } }));
 
         if (SuggestionCard("aufgaben", TodoSuggestions()) is { } sugg) sp.Children.Add(Card(sugg));
         var todos = Cal.Todos();
@@ -388,7 +381,7 @@ public partial class MainWindow
             sp.Children.Add(split);
             sp.Children.Add(new TextBlock { Text = "Karte ziehen: in eine andere Spalte setzen · Klick: bearbeiten · Häkchen: erledigt", Foreground = Muted, FontSize = 11.5 });
         }
-        sp.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Z && e.KeyModifiers == Avalonia.Input.KeyModifiers.Control) { TodoUndo(); Show("aufgaben"); e.Handled = true; } };
+        ItemKeys(sp, TodoUndo, TodoRedo, () => Show("aufgaben")); // Strg+Z, Strg+Y
         return SysPage("Aufgaben", sp);
     }
 

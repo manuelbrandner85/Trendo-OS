@@ -59,6 +59,7 @@ public partial class MainWindow
         var side = new Border { Name = "learn-side", Width = 300, CornerRadius = new CornerRadius(14), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Padding = new Thickness(12), Child = new ScrollViewer { Content = LearnStats() } };
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("*,12,Auto"), Children = { mainBox, Pos(side, 2) } };
         var root = new DockPanel { Name = "learn-root" };
+        if (LinkRecoveryCard(LearnLink) is { } lcard) { DockPanel.SetDock(lcard, Avalonia.Controls.Dock.Top); root.Children.Add(lcard); } // T-0717: nicht angelegte Karte aus einer früheren Sitzung
         DockPanel.SetDock(modes, Avalonia.Controls.Dock.Top); root.Children.Add(modes); root.Children.Add(body);
         root.KeyDown += (_, e) =>
         {
@@ -191,9 +192,11 @@ public partial class MainWindow
         // Neue Karte
         var deck = new TextBox { Name = "learn-new-deck", Text = LearnDeck ?? "Allgemein", Width = 150, PlaceholderText = "Stapel" };
         var front = new TextBox { Name = "learn-new-front", PlaceholderText = "Frage", Width = 240 }; var back = new TextBox { Name = "learn-new-back", PlaceholderText = "Antwort", Width = 240 };
-        void AddCard() { try { Learn.Add(deck.Text ?? "", front.Text ?? "", back.Text ?? ""); _learnMsg = "Karte angelegt."; LearnDeck = deck.Text?.Trim(); } catch (ArgumentException ex) { _learnMsg = "⚠ " + ex.Message; } Show("lernen"); }
+        var ll = LearnLink; LinkForm(ll, "neu", ("front", front), ("back", back)); // T-0717: neue Karte als Entwurf (Rückgängig, Notsicherung, Karte)
+        void AddCard() { try { Learn.Add(deck.Text ?? "", front.Text ?? "", back.Text ?? ""); LinkClose(ll); _learnMsg = "Karte angelegt."; LearnDeck = deck.Text?.Trim(); } catch (ArgumentException ex) { _learnMsg = "⚠ " + ex.Message; } Show("lernen"); }
         OnEnter(back, AddCard);
         var add = new Button { Name = "learn-add", Content = "＋ Karte", Background = Accent, Foreground = Brushes.White, Padding = new Thickness(12, 5) }; add.Click += (_, _) => AddCard();
+        sp.Children.Add(LinkUndoRow(ll));
         sp.Children.Add(new WrapPanel { Children = { deck, new Border { Width = 6 }, front, new Border { Width = 6 }, back, new Border { Width = 6 }, add } });
         if (_learnMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "learn-msg", Text = _learnMsg, Foreground = Brush.Parse(_learnMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80"), FontSize = 12 });
         var search = new TextBox { Name = "learn-search", Text = _learnSearch, PlaceholderText = "Suchen …", Width = 240, HorizontalAlignment = HorizontalAlignment.Left };
@@ -265,7 +268,7 @@ public partial class MainWindow
             var rev = new Button { Name = "learn-reverse", Content = "Umgekehrt lernen", Padding = new Thickness(10, 4) };
             rev.Click += (_, _) => { var n = Learn.AddReversed(dk); _learnMsg = $"{n} umgekehrte Karte(n) im Stapel „{dk} (umgekehrt)“."; Show("lernen"); };
             var exp = new Button { Name = "learn-export", Content = "Als CSV speichern", Padding = new Thickness(10, 4) };
-            exp.Click += (_, _) => { var f = Path.Combine(WorkFolder("Karteikarten"), DevStudio.SafeName(dk) + ".csv"); File.WriteAllText(f, Learn.Export(dk)); _learnMsg = "Gespeichert: " + f; NotifyFileResult(_learnMsg); Show("lernen"); };
+            exp.Click += (_, _) => { var f = Path.Combine(WorkFolder("Karteikarten"), DevStudio.SafeName(dk) + ".csv"); AtomicFile.WriteAllText(f, Learn.Export(dk)); /* T-0717: atomar */ _learnMsg = "Gespeichert: " + f; NotifyFileResult(_learnMsg); Show("lernen"); };
             sp.Children.Add(new WrapPanel { Children = { rev, new Border { Width = 4 }, exp } });
         }
         return sp;
