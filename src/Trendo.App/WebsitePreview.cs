@@ -56,6 +56,17 @@ public static class WebsitePreview
         return File.Exists(pngPath) ? new(true, pngPath, width < 700 ? "Handy" : "Desktop") : new(false, "", "Die Vorschau hat kein Bild geschrieben.");
     }
 
+    /// <summary>T-0718: Eine schon ausgelieferte Seite (z. B. nach dem Hochladen auf den eigenen Server) unter ihrer Adresse in echtem Chrome öffnen –
+    /// Bild, Skriptfehler und nicht gefundene Dateien wie bei <see cref="CaptureAsync"/>.</summary>
+    public static async Task<WebsitePreviewResult> CaptureUrlAsync(string url, int width, int height, string pngPath, List<string>? errors = null, string? domPath = null, CancellationToken ct = default)
+    {
+        var browser = FindBrowser();
+        if (browser is null) return new(false, "", "Kein Chrome oder Chromium. Die Bildvorschau geht hier nicht.");
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(pngPath))!);
+        await ShotAsync(browser, url, width, height, pngPath, ct, errors, domPath);
+        return File.Exists(pngPath) ? new(true, pngPath, width < 700 ? "Handy" : "Desktop") : new(false, "", "Die Vorschau hat kein Bild geschrieben.");
+    }
+
     static Task ShotAsync(string browser, string url, int width, int height, string pngPath, CancellationToken ct, List<string>? errors = null, string? domPath = null) =>
         RunBrowserAsync(browser, width, height, 45, ct, errors is null ? null : e => Collect(e, errors), async (cdp, tok) =>
         {
