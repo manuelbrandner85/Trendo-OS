@@ -117,6 +117,29 @@ public partial class MainWindow
         return zip;
     }
 
+    /// <summary>T-0718: Ergebnis der letzten Veröffentlichung aus dem Baukasten (Tests, Anzeige).</summary>
+    public WebPublishing.Ergebnis? BuilderPublishResult { get; private set; }
+
+    /// <summary>T-0718: Baukasten-Seite in einen Ordner veröffentlichen – nur über das Freigabe-Tor (Rückfrage mit Ziel, Dateien, Größe),
+    /// ausgeführt vom Kern mit genau dieser Freigabe, danach Link- und Dateiprüfung. Kinderprofil: nichts passiert.</summary>
+    public async Task BuilderPublishToFolder()
+    {
+        const string V = "baukasten";
+        string dir;
+        try { dir = Path.GetDirectoryName(BuilderPublish())!; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Say("Nicht veröffentlicht: Die fertige Seite ließ sich nicht schreiben (" + e.Message + ").", V); return; }
+        var plan = WebDesignPublish.PrepareFolder(dir);
+        if (!plan.Ok) { Say("Nicht veröffentlicht, die Prüfung hat Fehler: " + plan.Blockers[0] + "\nWas tun: den Fehler in der Seite beheben und noch einmal veröffentlichen.", V); return; }
+        if (await PickFolderPath("Wohin soll die fertige Seite?") is not { } dest) return;
+        if (WebPublishing.FolderError(dir, dest) is { } fe) { BuilderPublishResult = fe; Say(fe.Text, V); return; }
+        var r = await WebPublishViaGate(WebPublishing.Describe(WebPublishing.Weg.Ordner, dest, plan),
+            id => Task.FromResult(WebPublishing.ToFolder(_core.Approvals, id, dir, plan, dest)));
+        if (r is null) { Say(CanApprove ? "Abgebrochen – es wurde nichts veröffentlicht." : "Nicht veröffentlicht: " + NurErwachsene, V); return; }
+        BuilderPublishResult = r;
+        _core.Audit.Append(CurrentPrincipal.Name, r.Dateien > 0 ? "web.veroeffentlicht" : "web.veroeffentlichen.fehler", $"baukasten {r.Dateien} Dateien → {r.Wo}; Befunde={r.Befunde.Count}");
+        Say(r.Text, V);
+    }
+
     /// <summary>Welcher Vorschau-Baustein liegt unter dem Zeiger? -1 = keiner; bei Leerraum unten = Ende.</summary>
     int BuilderHit(PointerEventArgs e)
     {
@@ -195,7 +218,8 @@ public partial class MainWindow
             Act("builder-view-desk", "Bildschirm", () => { BuilderPhone = false; Show(V); }, !BuilderPhone), new Border { Width = 12 }, undo, redo, new Border { Width = 6 },
             Act("builder-preview", "Ausprobieren im Browser", () => { PersistBuilder(); Launch(BuilderPublish()); }, true), new Border { Width = 4 },
             Act("builder-export", "Exportieren (ZIP)", () => Try(V, () => { var z = BuilderExport(); Say("Exportiert: " + z, V); })), new Border { Width = 4 },
-            Act("builder-folder", "Ordner mit fertiger Seite", () => { BuilderPublish(); Launch(Path.Combine(BuilderFolder, "fertig")); }) } };
+            Act("builder-folder", "Ordner mit fertiger Seite", () => { BuilderPublish(); Launch(Path.Combine(BuilderFolder, "fertig")); }), new Border { Width = 4 },
+            Act("builder-veroeffentlichen", "Veröffentlichen …", () => _ = BuilderPublishToFolder()) } };
         var center = new StackPanel { Spacing = 10, Children = { toolbar, new ScrollViewer { Content = frame, MaxHeight = 760, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto } } };
 
         // ── rechts: Eigenschaften ──
