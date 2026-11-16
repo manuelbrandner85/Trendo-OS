@@ -428,6 +428,9 @@ public partial class MainWindow
                 new(ProgramMenu.Bearbeiten, [B("ce-undo", "Rückgängig", K), B("ce-redo", "Wiederholen", Y)]),
                 new("Ausführen", [B("ce-run", "Ausführen", "F5")]),
             ],
+            // T-0715 (Hülle E3): Live streamen und Medien bearbeiten – „Datei“ ruft die vorhandenen Knöpfe, „Bearbeiten“ kommt unten aus ihrem ProgramLink
+            "sendung" => [new(ProgramMenu.Datei, [B("bc-export", "Ablaufplan als CSV"), B("bc-chapters", "YouTube-Kapitel"), B("bc-cards", "Moderationskarten")])],
+            "kreativ-medien" => [new(ProgramMenu.Datei, [B("media-cut", "Ausschnitt speichern"), B("img-save", "Bild speichern"), B("media-concat", "Clips aneinanderhängen"), MenuCmd.Separator, B("media-folder", "Medienordner öffnen")])],
             _ => [],
         };
         // T-0711: über ProgramLink angeschlossene Programme (Editor, E-Mail, PDF ordnen, Musik, Spiele, Roboter, Recherche, Wissen, KI-Vorlagen, Skills, Nachbau) –

@@ -54,10 +54,30 @@ public static class MediaStudio
         var job = Jobs.First(j => j.Id == jobId);
         if (!File.Exists(input)) return (new(-1, "", "Datei nicht gefunden."), "");
         var outp = OutputPath(input, job);
-        var r = Cli.Run(ffmpeg, Args(input, outp, jobId, start, length), Path.GetDirectoryName(Path.GetFullPath(input)), 600000);
-        if (!r.Ok && File.Exists(outp) && new FileInfo(outp).Length == 0) File.Delete(outp);
+        var r = RunInto(ffmpeg, Args(input, outp, jobId, start, length), outp, Path.GetDirectoryName(Path.GetFullPath(input))!);
         return (r, outp);
     }
+
+    /// <summary>T-0715 (Programm-Hülle E3): Ergebnis atomar – FFmpeg schreibt in eine Zwischendatei neben dem Ziel (gleiche Endung, damit FFmpeg das Format erkennt),
+    /// erst nach Erfolg wird sie unter den richtigen Namen geschoben. Ein Abbruch mitten im Umwandeln hinterlässt nie eine halbe Datei unter dem Ergebnisnamen.
+    /// <paramref name="args"/> endet mit <paramref name="output"/> (wie <see cref="Args"/> und <see cref="ConcatArgs"/> sie bauen).</summary>
+    public static Cli.Result RunInto(string ffmpeg, string[] args, string output, string workDir)
+    {
+        var full = Path.GetFullPath(output);
+        var tmp = TempOf(full);
+        var a = (string[])args.Clone(); a[^1] = tmp;
+        try
+        {
+            var r = Cli.Run(ffmpeg, a, workDir, 600000);
+            if (r.Ok && File.Exists(tmp) && new FileInfo(tmp).Length > 0) SafeFile.Move(tmp, full);
+            return r;
+        }
+        finally { try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
+    }
+
+    /// <summary>Name der Zwischendatei: „&lt;Name&gt;.~&lt;zufällig&gt;.teil&lt;Endung&gt;“ im Zielordner.</summary>
+    public static string TempOf(string output) =>
+        Path.Combine(Path.GetDirectoryName(output)!, Path.GetFileNameWithoutExtension(output) + ".~" + Guid.NewGuid().ToString("N")[..8] + ".teil" + Path.GetExtension(output));
 
     static string Inv(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
 
@@ -101,11 +121,10 @@ public static class MediaStudio
         if (files.Count < 2) return (new(-1, "", "Bitte mindestens zwei Clips in die Liste legen."), "");
         if (files.FirstOrDefault(f => !File.Exists(f)) is { } missing) return (new(-1, "", "Datei nicht gefunden: " + Path.GetFileName(missing)), "");
         Directory.CreateDirectory(folder);
-        var list = Path.Combine(folder, "clipliste.txt"); File.WriteAllText(list, ConcatList(files));
+        var list = Path.Combine(folder, "clipliste.txt"); AtomicFile.WriteAllText(list, ConcatList(files)); // T-0715: atomar
         var o = Path.Combine(folder, "zusammen.mp4");
         for (var i = 2; File.Exists(o); i++) o = Path.Combine(folder, $"zusammen-{i}.mp4");
-        var r = Cli.Run(ffmpeg, ConcatArgs(list, o), folder, 600000);
-        if (!r.Ok && File.Exists(o) && new FileInfo(o).Length == 0) File.Delete(o);
+        var r = RunInto(ffmpeg, ConcatArgs(list, o), o, folder); // T-0715: atomar
         return (r, o);
     }
 

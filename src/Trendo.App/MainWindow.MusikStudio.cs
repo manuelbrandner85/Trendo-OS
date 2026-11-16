@@ -489,9 +489,11 @@ public partial class MainWindow
     Control MsDetailPanel()
     {
         var s = _msSel is null ? null : Songs.Get(_msSel);
+        var stemCard = LinkRecoveryCard(MsStemLink); // T-0715: nicht gespeicherte Spuren-Mischung aus einer früheren Sitzung oder einem Absturz
         if (s is null || !File.Exists(s.File))
-            return MsCard("ms-detail", new StackPanel { Spacing = 8, Children = { H("Lied", 16), P("Wähle in der Mitte ein Lied – hier siehst du dann den Liedtext und kannst es weiterbearbeiten.", Muted, 12.5) } });
+            return MsCard("ms-detail", new StackPanel { Spacing = 8, Children = { stemCard ?? new Panel(), H("Lied", 16), P("Wähle in der Mitte ein Lied – hier siehst du dann den Liedtext und kannst es weiterbearbeiten.", Muted, 12.5) } });
         var sp = new StackPanel { Spacing = 8 };
+        if (stemCard is not null) sp.Children.Add(stemCard);
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { MsCover(s, File.Exists(s.CoverFile) ? 120 : 84),
             new StackPanel { VerticalAlignment = VerticalAlignment.Center, Width = 210, Children = { new TextBlock { Name = "ms-detail-title", Text = s.Title, Foreground = Text, FontSize = 16, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
                 new TextBlock { Text = s.Style, Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap } } } } });

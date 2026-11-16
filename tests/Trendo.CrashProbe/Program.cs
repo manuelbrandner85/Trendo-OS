@@ -91,6 +91,50 @@ if (mode == "link-editor")
     }
 }
 
+// T-0715: „sendung“ – Live streamen speichert jede Änderung sofort: Sendeablauf (BroadcastDesk.Save → fach/sendung/ablauf.json) und Studio (LiveShow.Save → szenen.json, atomar),
+// genau die Speicherwege der App. Je Schritt ändern sich Titel der Sendung und Name der ersten Szene („Stand <n>“). Beim Neustart wird – wie in der App – geladen und weitergezählt.
+if (mode == "sendung")
+{
+    var desk = new Trendo.Core.BroadcastDesk(dir);
+    var liveDir = Trendo.Core.Fach.StoreDir(dir, "sendung");
+    var show = Trendo.Core.LiveShow.Load(liveDir);
+    if (desk.Plan.Segments.Count == 0)
+        for (var i = 0; i < (args.Length > 2 ? int.Parse(args[2]) / 10 : 4000); i++) desk.Plan.Segments.Add(new Trendo.Core.Segment { Title = "Programmpunkt " + i, Seconds = 90, Note = "Kamera 2, Gast im Studio, Einspieler vorbereiten" });
+    for (var i = show.Scenes.Count; i < 12; i++) show.Scenes.Add(new Trendo.Core.LiveScene("s" + i, "Szene " + i, Trendo.Core.VideoKind.Screen, [.. Enumerable.Range(0, 400).Select(j => new Trendo.Core.LiveOverlay("o" + j, "text", "Bauchbinde " + j + " – Name, Funktion, Ort", 0.05, 0.78, 0.9))]));
+    var k = desk.Plan.Show.StartsWith("Stand ") ? int.Parse(desk.Plan.Show[6..], System.Globalization.CultureInfo.InvariantCulture) : 0;
+    var sws = new Stopwatch();
+    while (true)
+    {
+        k++;
+        desk.Plan.Show = "Stand " + k; show.Scenes[0] = show.Scenes[0] with { Name = "Stand " + k };
+        Log("start " + k); sws.Restart();
+        desk.Save(); show.Save(liveDir);
+        Log($"fertig {k} {sws.ElapsedMilliseconds}");
+    }
+}
+
+// T-0715: „link-medien“ – Arbeitsstand von „Medien bearbeiten“ (Datei, Ausschnitt, Clipliste, Bildeinstellungen) an der Notsicherung der Hülle (ProgramLink, mit Sperre),
+// in der Form, die die App schreibt (MainWindow.MediaState). Beim Neustart wird – wie in der App – die Sicherung zurückgeholt und weitergearbeitet.
+if (mode == "link-medien")
+{
+    var linkDir = Path.Combine(dir, "sicherung");
+    using var locks = new ProgramLocks(Path.Combine(dir, "sperren"));
+    var link = new ProgramLink("LINK-MEDIEN", "medien", new JsonObject(), "Medien-Bearbeitung") { Locks = locks };
+    if (link.Pending(linkDir) is [var last, ..]) link.Restore(last.File, linkDir);
+    var clips = Enumerable.Range(0, args.Length > 2 ? int.Parse(args[2]) * 2 : 80000).Select(i => @"C:\Videos\Urlaub 2026\Tag " + (i % 14) + @"\clip-" + i + ".mp4").ToArray();
+    var m = (int)ProgramDocument.ToNumber(link.State?["anfang"]);
+    var swm = new Stopwatch();
+    while (true)
+    {
+        m++;
+        link.Commit("Geändert", new JsonObject { ["datei"] = @"C:\Videos\film.mp4", ["anfang"] = m, ["ende"] = m + 10, ["clips"] = new JsonArray([.. clips.Select(c => (JsonNode?)c)]),
+            ["bild"] = new JsonObject { ["Brightness"] = m % 100, ["Format"] = ".jpg" } });
+        Log("start " + m); swm.Restart();
+        link.Autosave(linkDir);
+        Log($"fertig {m} {swm.ElapsedMilliseconds}");
+    }
+}
+
 // T-0714: „link-text“ und „link-tabelle“ – Trendo Text bzw. Trendo Tabelle an der einen Notsicherung der Hülle (vorher eigener Weg „wiederherstellen/“):
 // je Schritt ein geändertes Dokument, als DOCX bzw. XLSX über genau den Weg der App (ProgramLink.FileStateVia + Track + Autosave), mit Sperre des Fensters.
 // Beim Neustart wird – wie in der App – die Sicherung des vorigen Laufs zurückgeholt (Datei öffnen, Zähler aus dem Dokument) und weitergearbeitet.
