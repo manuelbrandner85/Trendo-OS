@@ -50,6 +50,26 @@ if (mode is "szene3d" or "cad")
     }
 }
 
+// T-0708: „link“ – ein angeschlossenes Programm außerhalb der Hülle (ProgramLink, z. B. Briefe): jede Änderung ein Schritt, danach die Notsicherung der Hülle.
+// Beim Neustart wird – wie in der App – die Sicherung des vorigen Laufs zurückgeholt und weitergearbeitet.
+if (mode == "link")
+{
+    var linkDir = Path.Combine(dir, "sicherung");
+    var link = new ProgramLink("STUDIO-LETTER-01", "brief", new JsonObject { ["n"] = 0 }, "Brief");
+    if (link.Pending(linkDir) is [var last, ..]) link.Restore(last.File, linkDir);
+    var big = new JsonArray(); for (var i = 0; i < (args.Length > 2 ? int.Parse(args[2]) : 6000); i++) big.Add("Zeile " + i + " – Sehr geehrte Damen und Herren, hiermit kündige ich");
+    var m = (int)ProgramDocument.ToNumber(link.State?["n"]);
+    var swl = new Stopwatch();
+    while (true)
+    {
+        m++;
+        link.Commit("Text geschrieben", new JsonObject { ["n"] = m, ["text"] = big.DeepClone() });
+        Log("start " + m); swl.Restart();
+        link.Autosave(linkDir);
+        Log($"fertig {m} {swl.ElapsedMilliseconds}");
+    }
+}
+
 // Fortsetzen, wo der letzte (abgebrochene) Lauf stand – wie ein Programm nach dem Neustart
 ProgramDocument doc;
 if (File.Exists(file)) doc = ProgramDocument.Load(file, Studio);

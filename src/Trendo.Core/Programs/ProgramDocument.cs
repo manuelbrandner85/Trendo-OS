@@ -114,6 +114,9 @@ public sealed class ProgramDocument
         _redo.Clear(); Dirty = true; Changed = DateTime.Now;
     }
 
+    /// <summary>T-0708: Der Stand wurde außerhalb gespeichert (eigenes Dateiformat eines angeschlossenen Programms, siehe <see cref="ProgramLink"/>) – gilt als gespeichert.</summary>
+    public void MarkClean() => Dirty = false;
+
     /// <summary>Begleitdaten ändern: kein Rückgängig-Schritt, aber das Dokument gilt als geändert.</summary>
     public void EditMeta(Action<JsonObject> change) { change(Meta); Dirty = true; Changed = DateTime.Now; }
 
