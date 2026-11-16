@@ -714,6 +714,20 @@ public partial class MainWindow
         if (_settings.HiddenPanels.Remove(key + ":eigenschaften")) SaveSettings();
     }
 
+    /// <summary>T-0702: Dokumente, deren erster Schritt „in ein Feld schreiben“ schon gewählt wurde – die Karte verschwindet dann, auch bevor etwas getippt ist (gilt bis zum Neustart).</summary>
+    private readonly HashSet<string> _progFirstDone = [];
+    public bool ProgramFirstDone(ProgramDocument d) => _progFirstDone.Contains(d.Id);
+
+    /// <summary>T-0702: erster Schritt „Feld ausfüllen“ – Karte ausblenden und nach dem Neuzeichnen das Eingabefeld <paramref name="field"/> in den Fokus holen (Text markiert).</summary>
+    public void ProgramFirstFocus(ProgramDocument d, string field)
+    {
+        _progFirstDone.Add(d.Id);
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == field) is { } box) { box.Focus(); box.SelectAll(); }
+        }, DispatcherPriority.Background);
+    }
+
     /// <summary>V-02: Dateiauswahl für einen ersten Schritt („Video hinzufügen“, „Foto öffnen“) – danach läuft <paramref name="use"/> als normaler Befehl (Fehler werden zur Meldung).
     /// Tests ersetzen die Auswahl über <see cref="PickOverride"/>.</summary>
     public async Task ProgramPickThen(string key, string field, string title, IReadOnlyList<string> extensions, bool multiple, Action<string[]> use)

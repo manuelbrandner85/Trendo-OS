@@ -20,6 +20,8 @@ public class T0201_PathFields
     [InlineData("txt-search", "Studios, Dateien und Einstellungen suchen", K.None)]
     [InlineData("startmenu-search", "Programme, Studios, Dateien und Einstellungen suchen", K.None)]
     [InlineData("txt-studio-search", "Studio suchen", K.None)]
+    // T-0702: die Auftragszeile ist Freitext – auch wenn der Programmname „Ordner“ oder „Datei“ enthält (Verträge-Ordner), kein „Ordner wählen …“
+    [InlineData("auftrag-prompt", "Schreib hier, was in „Verträge-Ordner“ entstehen oder sich ändern soll. Du siehst zuerst den Plan und entscheidest dann.", K.None)]
     [InlineData("backup-search", "🔎  Datei suchen …", K.None)]
     [InlineData("dok-suche", "Dokument suchen", K.None)]
     [InlineData("wissen-folder", "Ordner oder Datei (.txt, .md, .csv)", K.FileOrFolder)]

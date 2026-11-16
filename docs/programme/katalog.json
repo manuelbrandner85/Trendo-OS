@@ -1,5 +1,83 @@
 [
   {
+    "Id": "bewerbung-programm",
+    "Name": "Bewerbung & Lebenslauf",
+    "Studio": "STUDIO-CV-01",
+    "StudioName": "Bewerbung & Lebenslauf",
+    "Area": "Arbeiten & Büro",
+    "Type": [],
+    "Functions": [],
+    "Engine": [
+      "CvCheck",
+      "BewerbungsListe",
+      "Anschreiben",
+      "CvPdf",
+      "CvDate",
+      "CvText",
+      "BewerbungsAkte",
+      "LetterPdf",
+      "Mappe",
+      "CvBeispiel"
+    ],
+    "Tools": [
+      "Prüfen (Lebenslauf)",
+      "＋ Station (Lebenslauf)",
+      "＋ Ausbildung (Lebenslauf)",
+      "＋ Sprache (Lebenslauf)",
+      "Foto … (Lebenslauf)",
+      "Entwurf schreiben (Anschreiben)",
+      "Mit KI schreiben (Anschreiben)",
+      "In „Briefe schreiben“ öffnen (Anschreiben)",
+      "Anlage … (Mappe)",
+      "Mappe als PDF (Mappe)",
+      "Bewerbung eintragen (Übersicht)",
+      "Lebenslauf (PDF) (Exportieren)",
+      "Lebenslauf (Word) (Exportieren)",
+      "ATS-Textfassung (.txt) (Exportieren)",
+      "Anschreiben (PDF) (Exportieren)",
+      "Bewerbungsmappe (PDF) (Exportieren)",
+      "Bewerbungen (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".docx",
+      ".jpg",
+      ".pdf",
+      ".png",
+      ".tdoc",
+      ".txt"
+    ],
+    "Dependencies": [
+      "LibreOffice (optional)",
+      "PDFsharp (MIT)"
+    ],
+    "Rea": "docs/claude/vorbilder/bewerbung-reactive-resume-europass.md",
+    "ReaSummary": "Vorbild-Analyse Bewerbung: Reactive Resume, Europass, Canva-Lebenslauf (Clean-Room)",
+    "Ui": [
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Bewerbung & Lebenslauf"
+    ],
+    "Tests": [
+      "Arbeiten & Büro A: alle drei Studios haben eine eigene Seite und öffnen ihre Vorlagen",
+      "Bewerbung: Anschreiben – Entwurf ohne KI, Stichwörter der Anzeige, mit KI (Ersatz im Test), an „Briefe schreiben“; Mappe mit Anlage; Übersicht mit Frist",
+      "Bewerbung: Prüfen, Feld tippen → Prüfung meldet falsches Datum, Station löschen und Rückgängig, Layout wählen, Exporte PDF/DOCX/ATS",
+      "STUDIO-CV-01 Adapter: Lebenslauf aus Stichpunkten prüfen, ATS-Fassung und Abgleich – ohne Nebenwirkung, Pflichtfeld Name"
+    ],
+    "SourceFiles": [
+      "src/Trendo.App/MainWindow.Bewerbung.cs"
+    ],
+    "Status": "IN_PROGRESS / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
+    "Shell": true,
+    "WarmMs": 40,
+    "WindowsOnly": []
+  },
+  {
     "Id": "brief",
     "Name": "Briefe schreiben",
     "Studio": "STUDIO-LETTER-01",
@@ -265,9 +343,68 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 92,
+    "WarmMs": 87,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "scannen-programm",
+    "Name": "Dokumente scannen",
+    "Studio": "STUDIO-DOCSCAN-01",
+    "StudioName": "Dokumente scannen",
+    "Area": "Arbeiten & Büro",
+    "Type": [
+      "Bildansicht"
+    ],
+    "Functions": [],
+    "Engine": [],
+    "Tools": [
+      "Fotos hinzufügen … (Seiten)",
+      "Ordner … (Seiten)",
+      "⟳ Drehen (Seiten)",
+      "▲ (Seiten)",
+      "▼ (Seiten)",
+      "Seite entfernen (Seiten)",
+      "Kanten finden (Ecken)",
+      "Ganzes Bild (Ecken)",
+      "Als PDF ablegen (Ablegen)",
+      "Durchsuchbare PDF (Ablegen)",
+      "In Trendo PDF öffnen (Ablegen)",
+      "Scanner … (Ablegen)",
+      "PDF (alle Seiten) (Exportieren)",
+      "Aktuelle Seite als PNG (Exportieren)"
+    ],
+    "Formats": [
+      ".pdf",
+      ".png",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/scannen-lens-adobe-naps2.md",
+    "ReaSummary": "Vorbild-Analyse Scannen: Microsoft Lens, Adobe Scan, NAPS2 (Clean-Room)",
+    "Ui": [
+      "Bildansicht",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Dokumente scannen"
+    ],
+    "Tests": [
+      "Dokumente scannen: eigene Seite; Fotos über „Fotos hinzufügen“ – Blatt erkannt, Ergebnis entzerrt; als PDF mit Datum + Titel abgelegt, nichts überschrieben",
+      "SC-06: Seiten drehen, ordnen, entfernen und Modus je Seite/für alle – über Menüband, Werkzeugleiste und Seitenleiste",
+      "SC-09: Ecke im Original mit der Maus ziehen ändert das Viereck; „Ganzes Bild“ und „Kanten finden“",
+      "SC-10/11/12: Ordner einlesen (natürlich sortiert), Texterkennung ohne Tesseract mit Einrichtungs-Hinweis, mit Tesseract durchsuchbare PDF; Scanner-Hinweis",
+      "STUDIO-DOCSCAN-01 Adapter: Scan-Auftrag mit Dateiname und Ordner – ohne Nebenwirkung, Pflichtfeld Titel"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
+    "Shell": true,
+    "WarmMs": 39,
     "WindowsOnly": []
   },
   {
@@ -388,7 +525,7 @@
       "Termin nächste Woche Dienstag 10 Uhr",
       "Ungelesene Mails zusammenfassen",
       "Mehr",
-      "E-Mail & Kontakte",
+      "Schreiben",
       "Adressbuch",
       "Posteingang",
       "Kalender",
@@ -427,10 +564,10 @@
       "T-0307: Adressbuch – Neuer Kontakt bearbeiten/speichern, Karte, Gruppe, Favorit, Suche, Doppelte Nein/Ja, Geburtstage in den Kalender, E-Mail schreiben, Löschen Nein/Ja"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 48,
+    "WarmMs": 31,
     "WindowsOnly": []
   },
   {
@@ -439,9 +576,7 @@
     "Studio": "SYS-09",
     "StudioName": "E-Mails & Termine",
     "Area": "Arbeiten & Büro",
-    "Type": [
-      "Aufgabentafel"
-    ],
+    "Type": [],
     "Functions": [
       {
         "Nr": "EM-01",
@@ -551,7 +686,7 @@
       "Termin nächste Woche Dienstag 10 Uhr",
       "Ungelesene Mails zusammenfassen",
       "Mehr",
-      "E-Mail & Kontakte",
+      "Schreiben",
       "Adressbuch",
       "Posteingang",
       "Kalender",
@@ -563,9 +698,7 @@
     "Dependencies": [],
     "Rea": "docs/claude/vorbilder/aufgaben-todo-planka.md",
     "ReaSummary": "Vorbild-Analyse Aufgaben: Microsoft To Do, Todoist, Kanban-Tafeln (Clean-Room)",
-    "Ui": [
-      "Aufgabentafel"
-    ],
+    "Ui": [],
     "Tabs": [
       "Aufgaben"
     ],
@@ -581,10 +714,10 @@
       "Vorschläge UI: Kalender plant fällige Aufgabe ein (Ja, Rückgängig), Aufgaben aus E-Mails (Nein bleibt gemerkt), Abläufe, Videoschnitt-Stille"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 29,
+    "WarmMs": 22,
     "WindowsOnly": []
   },
   {
@@ -696,16 +829,12 @@
     ],
     "FunctionCatalog": "docs/spec/kataloge/SYS-09_KATALOG.md",
     "Engine": [
-      "MailFolders",
-      "MailDraft",
       "CalEvent",
-      "ImapSession",
-      "MailCenter",
-      "MailDates",
+      "MailFolders",
       "Repeat",
-      "TodoItem",
-      "Browsers",
-      "Button"
+      "Button",
+      "IcsForeign",
+      "TodoItem"
     ],
     "Tools": [
       "Los",
@@ -716,11 +845,12 @@
       "Termin nächste Woche Dienstag 10 Uhr",
       "Ungelesene Mails zusammenfassen",
       "Mehr",
-      "E-Mail & Kontakte",
+      "Schreiben",
       "Adressbuch",
       "Posteingang",
       "Kalender",
       "Aufgaben",
+      "Konto einrichten",
       "Prüfen",
       "Im Mailprogramm öffnen",
       "Als Link (Webmail)",
@@ -732,8 +862,6 @@
       "Zum Adressbuch (0 Kontakte) →"
     ],
     "Formats": [
-      ".docx",
-      ".eml",
       ".gltf",
       ".ics",
       ".jpg",
@@ -742,7 +870,6 @@
       ".mp3",
       ".mp4",
       ".ogg",
-      ".pdf",
       ".png",
       ".txt",
       ".wav",
@@ -785,15 +912,17 @@
       "SYS-09 UI: Kontakt anlegen, Entwurf prüfen und im Mailprogramm öffnen (nichts wird gesendet)",
       "SYS-09: Eingegangene E-Mail (multipart, quoted-printable) wird lesbar",
       "SYS-09: Entwurf als .eml (Umlaute korrekt, X-Unsent) und mailto; Prüfung findet Fehler",
-      "SYS-09: Kontakte speichern, vCard ein- und ausgeben, ungültige Adresse abgelehnt"
+      "SYS-09: Kontakte speichern, vCard ein- und ausgeben, ungültige Adresse abgelehnt",
+      "T-0689 KI im Mailprogramm: Zusammenfassen und Antwort vorschlagen für die offene Nachricht; Auftrag „E-Mail-Entwurf“ landet im Schreibfenster; zurücknehmbar – gesendet wird dabei nie",
+      "T-0689 Seite „Schreiben“: ohne Konto führt die goldene Aktion zum Konto-Assistenten (Text bleibt stehen), mit Konto ins Schreibfenster – „Im Mailprogramm öffnen“ bleibt erhalten"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Pim.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 21,
+    "WarmMs": 20,
     "WindowsOnly": []
   },
   {
@@ -914,7 +1043,7 @@
       "Termin nächste Woche Dienstag 10 Uhr",
       "Ungelesene Mails zusammenfassen",
       "Mehr",
-      "E-Mail & Kontakte",
+      "Schreiben",
       "Adressbuch",
       "Posteingang",
       "Kalender",
@@ -953,10 +1082,10 @@
       "Vorschläge UI: Kalender plant fällige Aufgabe ein (Ja, Rückgängig), Aufgaben aus E-Mails (Nein bleibt gemerkt), Abläufe, Videoschnitt-Stille"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 19,
+    "WarmMs": 22,
     "WindowsOnly": []
   },
   {
@@ -965,9 +1094,7 @@
     "Studio": "SYS-09",
     "StudioName": "E-Mails & Termine",
     "Area": "Arbeiten & Büro",
-    "Type": [
-      "Posteingang (Ordner, Liste, Lesebereich)"
-    ],
+    "Type": [],
     "Functions": [
       {
         "Nr": "EM-01",
@@ -1077,29 +1204,18 @@
       "Termin nächste Woche Dienstag 10 Uhr",
       "Ungelesene Mails zusammenfassen",
       "Mehr",
-      "E-Mail & Kontakte",
+      "Schreiben",
       "Adressbuch",
       "Posteingang",
       "Kalender",
       "Aufgaben",
-      "Konto speichern",
-      "Abrufen",
-      "Posteingang (0)",
-      "Ungelesen (0)",
-      "Entwürfe (0)",
-      "Gesendet (0)",
-      "Gemerkt (0)",
-      "Als Unterhaltungen",
-      "Neue Nachricht",
-      "Vorschläge aus dem Posteingang"
+      "Konto einrichten"
     ],
     "Formats": [],
     "Dependencies": [],
     "Rea": "docs/claude/vorbilder/mail-thunderbird-outlook.md",
     "ReaSummary": "Vorbild-Analyse E-Mail: Mozilla Thunderbird, Microsoft Outlook (Clean-Room)",
-    "Ui": [
-      "Posteingang (Ordner, Liste, Lesebereich)"
-    ],
+    "Ui": [],
     "Tabs": [
       "Posteingang"
     ],
@@ -1112,13 +1228,132 @@
       "SYS-09 UI: Kontakt anlegen, Entwurf prüfen und im Mailprogramm öffnen (nichts wird gesendet)",
       "SYS-09: Eingegangene E-Mail (multipart, quoted-printable) wird lesbar",
       "SYS-09: Entwurf als .eml (Umlaute korrekt, X-Unsent) und mailto; Prüfung findet Fehler",
-      "SYS-09: Kontakte speichern, vCard ein- und ausgeben, ungültige Adresse abgelehnt"
+      "SYS-09: Kontakte speichern, vCard ein- und ausgeben, ungültige Adresse abgelehnt",
+      "T-0689 KI im Mailprogramm: Zusammenfassen und Antwort vorschlagen für die offene Nachricht; Auftrag „E-Mail-Entwurf“ landet im Schreibfenster; zurücknehmbar – gesendet wird dabei nie",
+      "T-0689 Mailprogramm lesen: Leerzustand „Konto einrichten“ → Assistent → Ordner und Seiten vom Server (TLS) → HTML sicher, Bilder erst nach Klick, Link mit Rückfrage → Anhang bytegleich → gelesen, verschieben, Papierkorb, endgültig nur mit Rückfrage → Suche → ohne Netz lesbar",
+      "T-0689 Mailprogramm schreiben: Strg+N, Anhang, Blindkopie, formatiert → Rückfrage → echte Zustellung (SMTP) und Kopie in „Gesendet“ → Antwort mit Zitat und Bezug → Entwurf sichert sich selbst, übersteht den Neustart, liegt auch im Postfach"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
     "WarmMs": 14,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "formulare-programm",
+    "Name": "Formulare ausfüllen",
+    "Studio": "STUDIO-FORMS-01",
+    "StudioName": "Formulare ausfüllen",
+    "Area": "Arbeiten & Büro",
+    "Type": [
+      "Bildansicht"
+    ],
+    "Functions": [],
+    "Engine": [],
+    "Tools": [
+      "PDF öffnen … (Formular)",
+      "Meine Angaben einsetzen (Formular)",
+      "Pflichtfelder prüfen (Formular)",
+      "Alles leeren (Formular)",
+      "◀ Seite (Seite)",
+      "Seite ▶ (Seite)",
+      "Ausgefüllt speichern (Speichern)",
+      "Fertig speichern (geglättet) (Speichern)",
+      "Ausgefüllte PDF (Exportieren)",
+      "Fertige PDF (geglättet) (Exportieren)"
+    ],
+    "Formats": [
+      ".pdf",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/buero-fill-sign-xodo.md",
+    "ReaSummary": "Vorbild-Analyse Formulare: Adobe Fill & Sign, Xodo, PDF-XChange (Clean-Room)",
+    "Ui": [
+      "Bildansicht",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Formulare ausfüllen"
+    ],
+    "Tests": [
+      "FO-02/03/04 UI: auf der Seite tippen, ankreuzen, auswählen; Pflichtfeld-Hinweis verschwindet; geglättet speichern – Werte stehen fest im Text der Seite",
+      "FO-05 UI: Formular ohne Felder – Text, Datum und Häkchen per Klick setzen, Unterschrift zeichnen und setzen, speichern",
+      "FO-06 UI: „Meine Angaben“ speichern (IBAN geprüft), einsetzen – IBAN nur maskiert und nie im Dokument; beim Speichern steht sie in der PDF",
+      "Formulare: eigene Seite im Studio; Beispiel-Antrag zeigt Felder auf der Seite und in der Liste, leere Pflichtfelder sind markiert",
+      "STUDIO-FORMS-01 Adapter: Feldnamen werden „Meinen Angaben“ zugeordnet – ohne Werte, Pflichtfeld Felder"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
+    "Shell": true,
+    "WarmMs": 11,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "karten-programm",
+    "Name": "Karten & Einladungen",
+    "Studio": "STUDIO-CARDS-01",
+    "StudioName": "Karten & Einladungen",
+    "Area": "Arbeiten & Büro",
+    "Type": [],
+    "Functions": [],
+    "Engine": [
+      "KartenKit",
+      "Gaeste",
+      "KartenPdf",
+      "KartenVorlagen",
+      "Karte"
+    ],
+    "Tools": [
+      "＋ Text (Karte)",
+      "Bild … (Karte)",
+      "Prüfen (Karte)",
+      "Gästeliste laden (CSV) … (Gäste)",
+      "Druck-PDF (Druck)",
+      "Serienkarten (Druck)",
+      "Druck-PDF mit Beschnitt (Exportieren)",
+      "Serienkarten mit Namen (PDF) (Exportieren)",
+      "Gästeliste (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".jpg",
+      ".pdf",
+      ".png",
+      ".tdoc",
+      ".txt"
+    ],
+    "Dependencies": [
+      "PDFsharp (MIT)"
+    ],
+    "Rea": "docs/claude/vorbilder/karten-canva-greetings-island.md",
+    "ReaSummary": "Vorbild-Analyse Karten: Canva, Greetings Island, Paperless Post (Clean-Room)",
+    "Ui": [
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Karten & Einladungen"
+    ],
+    "Tests": [
+      "Arbeiten & Büro A: alle drei Studios haben eine eigene Seite und öffnen ihre Vorlagen",
+      "Karten: Seite wählen, Text anklicken und ändern, neuer Text, Gäste eintragen und Antwort wählen, Format wechseln, Druck-PDF und Serienkarten, CSV",
+      "STUDIO-CARDS-01 Adapter: Karte aus Anlass anlegen, Platzhalter füllen, Gäste zählen – ohne Nebenwirkung, Pflichtfeld Anlass"
+    ],
+    "SourceFiles": [
+      "src/Trendo.App/MainWindow.Karten.cs"
+    ],
+    "Status": "IN_PROGRESS / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
+    "Shell": true,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -1360,10 +1595,10 @@
       "src/Trendo.App/MainWindow.Helfer.cs",
       "src/Trendo.App/MainWindow.Sys02.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -1610,10 +1845,10 @@
       "src/Trendo.App/MainWindow.Helfer.cs",
       "src/Trendo.App/MainWindow.Sys02.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 8,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -1848,10 +2083,10 @@
       "src/Trendo.App/MainWindow.Helfer.cs",
       "src/Trendo.App/MainWindow.Sys02.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 19,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -1870,7 +2105,6 @@
       "Panel"
     ],
     "Tools": [
-      "Großprojekte umsetzen",
       "Los",
       "KI ▾",
       "Claude",
@@ -1939,10 +2173,131 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.W4Suite.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 22,
+    "WarmMs": 18,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "pdf-werkstatt-programm",
+    "Name": "PDF-Werkstatt",
+    "Studio": "STUDIO-PDFTOOLS-01",
+    "StudioName": "PDF-Werkstatt",
+    "Area": "Arbeiten & Büro",
+    "Type": [],
+    "Functions": [],
+    "Engine": [],
+    "Tools": [
+      "Dateien hinzufügen … (Dateien)",
+      "Ausführen (Dateien)",
+      "Liste leeren (Dateien)",
+      "⟲ Drehen (Seiten)",
+      "⟳ Drehen (Seiten)",
+      "Seiten löschen (Seiten)",
+      "Nach vorn (Seiten)",
+      "Nach hinten (Seiten)",
+      "Alle Seiten zurück (Seiten)",
+      "Ergebnis-Ordner öffnen (Ergebnis)",
+      "Ergebnisliste leeren (Ergebnis)",
+      "Ergebnis als PDF (Exportieren)",
+      "Vergleich als Text (.txt) (Exportieren)"
+    ],
+    "Formats": [
+      ".pdf",
+      ".tdoc",
+      ".txt"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/buero-pdf24-pdfsam.md",
+    "ReaSummary": "Vorbild-Analyse PDF-Werkzeuge: PDF24, PDFsam, Stirling-PDF, Acrobat (Clean-Room)",
+    "Ui": [
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "PDF-Werkstatt"
+    ],
+    "Tests": [
+      "PDF-Werkstatt: eigene Seite im Studio, Werkzeugleiste mit allen Werkzeugen, Vorlage wählt das Werkzeug",
+      "PW-01 UI: zwei PDFs hinzufügen, Reihenfolge tauschen, „Ausführen“ fügt zusammen; Ergebnis öffnet in Trendo PDF; Originale unverändert",
+      "PW-01/03 UI: Teilen nach Bereichen und Bilder zu PDF über die Werkstatt",
+      "PW-02 UI: Seiten ordnen – Seite anklicken, drehen, Seite löschen, nach vorn; Ergebnis hat die neue Folge",
+      "PW-04 UI: Komprimieren mit JPEG (SkiaSharp) – gemessen kleiner, Bild als JPEG gespeichert, Meldung nennt vorher/nachher",
+      "PW-05/06/07/08 UI: Stapel – Wasserzeichen und Seitenzahlen für jede Datei, Metadaten entfernen, Passwort setzen und mit Passwort entfernen",
+      "PW-09 UI: Schwärzen per Maus – Balken ziehen, Ausführen; der Text unter dem Balken ist in der Ergebnisdatei nicht mehr lesbar",
+      "PW-10 UI: Zwei PDFs vergleichen – Unterschiede mit Seitenangabe in der Arbeitsfläche und als Textdatei",
+      "STUDIO-PDFTOOLS-01 Adapter: Arbeitsauftrag mit aufgelösten Seiten, Pflichtfeld Aktion, falsche Seitenangabe wird gemeldet"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
+    "Shell": true,
+    "WarmMs": 10,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "praesentation-gestalten-programm",
+    "Name": "Präsentationen gestalten",
+    "Studio": "STUDIO-DECKDESIGN-01",
+    "StudioName": "Präsentationen gestalten",
+    "Area": "Arbeiten & Büro",
+    "Type": [
+      "Folienansicht",
+      "Texteditor"
+    ],
+    "Functions": [],
+    "Engine": [],
+    "Tools": [
+      "Gestalten (Gestalten)",
+      "Anderes Design (Gestalten)",
+      "Kontrast reparieren (Gestalten)",
+      "◀ (Folie)",
+      "▶ (Folie)",
+      "Folienart automatisch (Folie)",
+      "Mit der KI entwerfen (KI)",
+      "In Trendo Präsentation bearbeiten (Weitergeben)",
+      "Aus Trendo Präsentation holen (Weitergeben)",
+      "PowerPoint (.pptx) (Exportieren)",
+      "PDF (Exportieren)",
+      "Handzettel mit Notizen (PDF) (Exportieren)",
+      "Folienplan mit Zeiten (.txt) (Exportieren)"
+    ],
+    "Formats": [
+      ".pdf",
+      ".pptx",
+      ".tdoc",
+      ".txt"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/praesentation-gestalten-gamma-beautiful.md",
+    "ReaSummary": "Vorbild-Analyse Präsentationen gestalten: Gamma, Pitch, Beautiful.ai, PowerPoint Designer (Clean-Room)",
+    "Ui": [
+      "Folienansicht",
+      "Texteditor",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Präsentationen gestalten"
+    ],
+    "Tests": [
+      "DD-03/07/09: Gliederung tippen, „Gestalten“ – Regel teilt 8 Punkte; Export PPTX/PDF/Handzettel/Plan; Übergabe an Trendo Präsentation",
+      "DD-04: Design wechseln, eigene Farbe mit schlechtem Kontrast wird gemeldet und per Klick repariert",
+      "DD-08: Folienart der gewählten Folie von Hand wählen und wieder automatisch",
+      "DD-10: KI-Entwurf – Thema rein, Gliederung der (ersetzten) KI wird gestaltet; ohne Thema ein Hinweis",
+      "Präsentationen gestalten: eigene Seite, Vorlage zeigt gestaltete Folien mit Folienleiste; Klick wählt die Folie",
+      "STUDIO-DECKDESIGN-01 Adapter: PPTX und Folienplan im Projekt – ohne Nebenwirkung, Pflichtfeld Gliederung"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
+    "Shell": true,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -1959,7 +2314,10 @@
       "DayPlanner",
       "VisionKit",
       "KreativSafe",
+      "ClaudeCode",
       "CodeProject",
+      "FolderSnapshot",
+      "VisionTags",
       "RealProcessRunner"
     ],
     "Tools": [
@@ -2004,15 +2362,16 @@
       "Tagesplaner"
     ],
     "Tests": [
-      "Tagesplaner: Beispieltag planen, Pause und Morgen-Liste, abhaken, Kalenderdatei, Termine und Aufgaben aus dem Kalender, auf morgen schieben"
+      "Tagesplaner: Beispieltag planen, Pause und Morgen-Liste, abhaken, Kalenderdatei, Termine und Aufgaben aus dem Kalender, auf morgen schieben",
+      "V-01: der kurze Hinweis („Vorlage … geöffnet.“) steht in der Kopfzeile; lange Ergebnisse und Fehler bleiben eine Karte; „?“ zeigt die Hilfe; ab zwei Dokumenten erscheinen die Reiter"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.KreativStudios4.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 9,
+    "WarmMs": 8,
     "WindowsOnly": []
   },
   {
@@ -2198,7 +2557,8 @@
       "Heute",
       "7 Tage",
       "30 Tage",
-      "SCHRITTE.md"
+      "SCHRITTE.md",
+      "Beispiel-Antrag.pdf"
     ],
     "Formats": [
       ".csv",
@@ -2261,10 +2621,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys10.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 22,
+    "WarmMs": 16,
     "WindowsOnly": []
   },
   {
@@ -2426,7 +2786,8 @@
       "Lebenslauf modern gestalten",
       "Mehr",
       "PDF öffnen …",
-      "Neue leere PDF"
+      "Neue leere PDF",
+      "PDF"
     ],
     "Formats": [
       ".csv",
@@ -2491,10 +2852,10 @@
       "src/Trendo.App/MainWindow.Pdf.cs",
       "src/Trendo.App/MainWindow.Sys10.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 8,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -2748,14 +3109,15 @@
       "T-0229 P4/P5: Vorführung – Animationen per Klick, dann nächste Folie, schwarz, Laserpointer, Referentenansicht mit Notizen, Esc beendet",
       "T-0229 P6: Speichern als PPTX und wieder öffnen, Zuletzt geöffnet, Als PDF, Diagramm aus Trendo Tabelle",
       "T-0682 Präsentation: fremde PPTX – Strg+S lässt das Original bytegleich; Kopie und „Trotzdem“ mit Sicherung „Name.original.pptx“",
-      "T-0682: ODT wie DOCX geschützt; ODS und ODP kann Trendo nicht zurückschreiben – nur „Als Kopie speichern“ (XLSX/PPTX), Strg+S lässt das Original; ältere Sicherung wird nicht überschrieben"
+      "T-0682: ODT wie DOCX geschützt; ODS und ODP kann Trendo nicht zurückschreiben – nur „Als Kopie speichern“ (XLSX/PPTX), Strg+S lässt das Original; ältere Sicherung wird nicht überschrieben",
+      "T-0701 Präsentation: fremde PPTX – Design der Datei als eigene Kachel; im Textfeld auf der Folie ein Wort markieren und Strg+B/Strg+I nur dort; Strg+S behält Design, Animation und alle Textformate"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Praesentation.cs",
       "src/Trendo.App/MainWindow.Sys10.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
     "WarmMs": 12,
     "WindowsOnly": []
@@ -2929,10 +3291,18 @@
       "Kopieren",
       "Ausschneiden",
       "Fett",
+      "Kursiv",
+      "U̲",
       "Rahmen",
       "Füllfarbe",
+      "Links",
+      "Mitte",
+      "Rechts",
+      "Umbruch",
+      "Verbinden",
       "Euro",
       "Prozent",
+      "Eigenes",
       "Bedingt",
       "Als Tabelle",
       "Sortieren",
@@ -3018,6 +3388,7 @@
       "T-0254: Text und Tabelle – ungespeichert gesichert, nach Neustart „Wiederherstellen“; „Verwerfen“ löscht; Speichern räumt die Sicherung weg",
       "T-0682 Tabelle: fremde XLSX – Strg+S lässt das Original bytegleich; Kopie und „Trotzdem“ mit Sicherung „Name.original.xlsx“",
       "T-0682: ODT wie DOCX geschützt; ODS und ODP kann Trendo nicht zurückschreiben – nur „Als Kopie speichern“ (XLSX/PPTX), Strg+S lässt das Original; ältere Sicherung wird nicht überschrieben",
+      "T-0701 Tabelle: fremde XLSX öffnen – kein Verlust-Hinweis, verbundene Zelle wird als Ganzes gewählt; verbinden, kursiv (Strg+I), eigenes Zahlenformat, Rechtsklick-Menü; Strg+S schreibt alles in die Datei, Formatcode und Diagramm-Einzelheiten bleiben",
       "Tabelle F3: Autofilter – Knopf unter „Daten“, rechts je Spalte Werte mit Anzahl, Haken weg blendet Zeilen aus, „Alle“ und „Autofilter aus“",
       "Tabelle F3: Pivot – „⊞ Pivot“ öffnet den Bauer rechts mit Vorschlag (Kategorie/Betrag), erstellt ein neues Blatt mit Formeln, das mitrechnet"
     ],
@@ -3025,10 +3396,10 @@
       "src/Trendo.App/MainWindow.Sys10.cs",
       "src/Trendo.App/MainWindow.Tabelle.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 15,
+    "WarmMs": 17,
     "WindowsOnly": []
   },
   {
@@ -3037,9 +3408,7 @@
     "Studio": "SYS-10",
     "StudioName": "Texte & Tabellen",
     "Area": "Arbeiten & Büro",
-    "Type": [
-      "Dokumentseite (Textverarbeitung)"
-    ],
+    "Type": [],
     "Functions": [
       {
         "Nr": "SYS-10-P01",
@@ -3170,15 +3539,15 @@
     "FunctionCatalog": "docs/spec/kataloge/SYS-10_KATALOG.md",
     "Engine": [
       "TextDoc",
-      "ParaStyle",
-      "MarkKind",
+      "TextEdit",
       "ListKind",
       "Ooxml",
       "TextTools",
       "Align",
       "Spelling",
       "Writing",
-      "DocVersions"
+      "DocVersions",
+      "MarkKind"
     ],
     "Tools": [
       "Los",
@@ -3198,17 +3567,17 @@
       "Neu",
       "Öffnen …",
       "Speichern",
+      "• Liste",
+      "1. Liste",
+      "Mehr …",
       "Als PDF",
       "Drucken",
       "Texthervorhebung",
       "Zeilen",
       "Absatz",
-      "• Liste",
-      "1. Liste",
       "Suchen",
       "Schreibhilfe",
       "Rechtschreibung",
-      "Mehr …",
       "Format übertragen",
       "Speichern unter …",
       "Ausschneiden",
@@ -3250,9 +3619,7 @@
     ],
     "Rea": "docs/claude/vorbilder/text-word-writer.md",
     "ReaSummary": "Vorbild-Analyse Trendo Text: Microsoft Word, LibreOffice Writer (Clean-Room)",
-    "Ui": [
-      "Dokumentseite (Textverarbeitung)"
-    ],
+    "Ui": [],
     "Tabs": [
       "Trendo Text"
     ],
@@ -3335,6 +3702,11 @@
       "T-0682 Text: fremde DOCX – Hinweisleiste nennt, was fehlt; Strg+S und „Speichern“ lassen das Original bytegleich; „Als Kopie speichern“ schreibt „Name (Trendo).docx“",
       "T-0682 Text: „Trotzdem überschreiben“ fragt erst nach; nach „Ja“ liegt das Original bytegleich als „Name.original.docx“ daneben – einmalig",
       "T-0682: ODT wie DOCX geschützt; ODS und ODP kann Trendo nicht zurückschreiben – nur „Als Kopie speichern“ (XLSX/PPTX), Strg+S lässt das Original; ältere Sicherung wird nicht überschrieben",
+      "T-0692 UI: Maus – Klick setzt den Cursor, Umschalt+Klick markiert über Absatzgrenzen, Doppelklick markiert ein Wort, Dreifachklick den Absatz, Ziehen markiert",
+      "T-0692 UI: Tabelle im Text – in die Zelle klicken und tippen, Tab springt zur nächsten Zelle, fett in der Zelle, „Verbinden →“ verbindet, Speichern als DOCX und ODT behält Format und Verbindung",
+      "T-0692 UI: echte Seiten – 3 Seiten am Bildschirm wie im PDF, Status „Seite x von y“ folgt dem Cursor, Strg+Ende springt auf die letzte Seite, Strg+Enter macht einen Seitenumbruch",
+      "T-0692 UI: leere Seite zeigt „Hier schreiben …“, Tippen über die Tastatur, Enter teilt, Umschalt+Pfeil markiert über drei Absätze, Strg+B setzt alle fett, Weitertippen bleibt fett, Strg+Z",
+      "T-0692 V-20: „Einfach“ zeigt eine Werkzeugzeile mit den wichtigsten Formaten und genau einer goldenen Hauptaktion; alles Weitere liegt unter „Mehr …“ und geht nicht verloren",
       "Text F3: 1.-Liste, Enter und Tab rückt ein (a), Tab noch einmal (i.), Umschalt+Tab zurück; ⇤/⇥-Knöpfe; Rückgängig; Tab ohne Liste ändert nichts",
       "Text F3: „Formatierung löschen“ – erst nur das Markierte, ohne Markierung der ganze Absatz (Absatzart, Ausrichtung zurück)",
       "Unterlagen: nur Freigegebenes geht an Claude (als Datei im Projekt); passende Unterlagen werden vorgeschlagen – erst nach Ja",
@@ -3349,10 +3721,72 @@
       "src/Trendo.App/MainWindow.Sys10.cs",
       "src/Trendo.App/MainWindow.Text.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 27,
+    "WarmMs": 16,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "vertraege-programm",
+    "Name": "Verträge-Ordner",
+    "Studio": "STUDIO-CONTRACTS-01",
+    "StudioName": "Verträge-Ordner",
+    "Area": "Arbeiten & Büro",
+    "Type": [],
+    "Functions": [],
+    "Engine": [
+      "Vertraege",
+      "LetterPdf",
+      "VertragsOrdner"
+    ],
+    "Tools": [
+      "＋ Vertrag (Vertrag)",
+      "Dokument anhängen … (Vertrag)",
+      "Löschen (Vertrag)",
+      "Erinnerungen (Kalender) (Fristen)",
+      "Kündigung schreiben (Kündigen)",
+      "Kündigung als PDF (Kündigen)",
+      "Als gekündigt markieren (Kündigen)",
+      "Erinnerungen (.ics) (Exportieren)",
+      "Übersicht (CSV) (Exportieren)",
+      "Kündigungsschreiben (PDF) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".ics",
+      ".jpg",
+      ".pdf",
+      ".png",
+      ".tdoc"
+    ],
+    "Dependencies": [
+      "LibreOffice (optional)",
+      "PDFsharp (MIT)"
+    ],
+    "Rea": "docs/claude/vorbilder/vertraege-volders-aboalarm.md",
+    "ReaSummary": "Vorbild-Analyse Verträge: Volders, Aboalarm, Finanzguru (Clean-Room)",
+    "Ui": [
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Verträge-Ordner"
+    ],
+    "Tests": [
+      "Arbeiten & Büro A: alle drei Studios haben eine eigene Seite und öffnen ihre Vorlagen",
+      "STUDIO-CONTRACTS-01 Adapter: spätestes Kündigungsdatum mit Ampel und Kosten – ohne Nebenwirkung, Pflichtfeld Beginn",
+      "Verträge: Liste mit Ampel und Kosten, Vertrag wählen und Frist ändern, Erinnerungen als Kalenderdatei, Kündigung an „Briefe schreiben“, als gekündigt markieren"
+    ],
+    "SourceFiles": [
+      "src/Trendo.App/MainWindow.Vertraege.cs"
+    ],
+    "Status": "IN_PROGRESS / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
+    "Shell": true,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -3367,9 +3801,13 @@
     "Functions": [],
     "Engine": [
       "Finance",
-      "FinanceExtra",
       "LegalRates",
-      "Invoice"
+      "BankImport",
+      "FinanceExtra",
+      "Rechnungen",
+      "Invoice",
+      "RechnungPdf",
+      "SpaltenGedaechtnis"
     ],
     "Tools": [
       "Los",
@@ -3380,6 +3818,27 @@
       "Rechnung für Erika Muster schreiben",
       "Sparplan für 5.000 €",
       "Mehr",
+      "Übersicht",
+      "Buchungen",
+      "Rechnungen",
+      "Auswertung",
+      "Kredit",
+      "↶ Rückgängig",
+      "↷ Wiederholen",
+      "Kontoauszug öffnen …",
+      "+ Neue Rechnung",
+      "+ Angebot",
+      "Kleinunternehmer (§ 19 UStG – keine Umsatzsteuer)",
+      "Als Rechnungsentwurf anlegen",
+      "Kleinunternehmer (keine MwSt)",
+      "Rechnung erstellen",
+      "Rechnung + E-Rechnung (XRechnung) erstellen",
+      "Als PDF speichern",
+      "Als Excel (XLSX)",
+      "Als CSV",
+      "Übernehmen",
+      "ZIP erstellen",
+      "Tilgungsplan berechnen",
       "Budget setzen",
       "Heute",
       "Rückgängig",
@@ -3387,27 +3846,24 @@
       "Regel anlegen",
       "Auf alle Ausgaben anwenden",
       "Eintragen",
-      "Datei wählen …",
-      "Ansehen und übernehmen …",
       "Als CSV speichern",
-      "Kleinunternehmer (keine MwSt)",
-      "Rechnung erstellen",
-      "Rechnung + E-Rechnung (XRechnung) erstellen",
-      "Prüfen",
-      "Übernehmen",
-      "ZIP erstellen"
+      "Prüfen"
     ],
     "Formats": [
       ".csv",
       ".html",
       ".jpg",
       ".json",
+      ".pdf",
       ".png",
       ".svg",
       ".txt",
+      ".xml",
       ".zip"
     ],
-    "Dependencies": [],
+    "Dependencies": [
+      "PDFsharp (MIT)"
+    ],
     "Rea": "docs/claude/vorbilder/geld-gnucash-homebank.md",
     "ReaSummary": "Vorbild-Analyse Geld: HomeBank, GnuCash, Finanzguru (Clean-Room)",
     "Ui": [
@@ -3428,15 +3884,20 @@
       "SPEC-11: Rechnung – fortlaufende Nummer, Summen, Kleinunternehmer-Hinweis, keine doppelte Nummer",
       "Studio-Ordnung: Übersicht zeigt Unterteilungen und Anzahl; „Zuletzt benutzt“ erscheint nach dem Öffnen eines Studios und nicht bei der Suche",
       "T-0301: Ring-Klick filtert, Suche, Buchung ändern + Rückgängig, Monat blättern, Fixkosten, Kontoauszug erst Vorschau dann Ja, Regel anlegen",
+      "T-0694 UI: Angebot → Rechnung, Rechnung aus Beschreibung (auch für Claude), Storno mit eigener Nummer; neue Buchung ist rückgängig machbar",
+      "T-0694 UI: Auswertung als PDF, XLSX und CSV, DATEV-Buchungsstapel; Kredit-Rechner zeigt Rate und Restschuld 0,00 € und speichert den Tilgungsplan; Einfach blendet DATEV aus",
+      "T-0694 UI: Kontoauszug öffnen (CAMT.053) → Vorschau mit Kontrolle der Salden und Vorschlag „Rechnung bezahlt“ → Ja übernimmt Buchungen und markiert die Rechnung; MT940 derselben Buchungen wird als doppelt erkannt; unbekannte CSV fragt nach den Spalten",
+      "T-0694 UI: leeres Programm → Meine Firma → neue Rechnung mit zwei Steuersätzen → fehlende Pflichtangabe wird genau benannt → festschreiben → PDF, ZUGFeRD-PDF und XRechnung als echte Dateien; Zahlung zuordnen; Rückgängig und Wiederholen",
+      "T-0698 Werkzeug Studio: Studio-Aktion über den vorhandenen Studio-Ablauf (echter Adapter SPEC-11) legt eine Rechnung im Projekt an, bucht nichts",
       "§ 19 UStG (UI): Kleinunternehmer-Prüfung auf Geld- und Business-Seite"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.W5Finance.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 54,
+    "WarmMs": 46,
     "WindowsOnly": []
   },
   {
@@ -3553,9 +4014,11 @@
       ".jpg",
       ".json",
       ".md",
+      ".pdf",
       ".png",
       ".svg",
       ".txt",
+      ".xml",
       ".zip"
     ],
     "Dependencies": [],
@@ -3580,10 +4043,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.W5Business.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 12,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -3648,9 +4111,9 @@
       "src/Trendo.App/MainWindow.PodStudio.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 9,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -3704,9 +4167,9 @@
       "src/Trendo.App/MainWindow.KreativStudios2.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -3762,9 +4225,9 @@
       "src/Trendo.App/MainWindow.KreativStudios2.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -3776,28 +4239,65 @@
     "Type": [],
     "Functions": [],
     "Engine": [
-      "LogoKit",
-      "ComicKit",
-      "PodcastKit",
+      "ComicBook",
+      "ComicExport",
       "KreativSafe",
-      "SummaryKit"
+      "ComicBalloon",
+      "ComicPanel",
+      "AtomicFile",
+      "ComicPage",
+      "PngCodec",
+      "BrushPreset",
+      "KiActivityHub"
     ],
     "Tools": [
-      "Vier Bilder (Aufteilung)",
-      "Drei Reihen (Aufteilung)",
-      "Groß und zwei (Aufteilung)",
-      "Sechs Bilder (Aufteilung)",
-      "Geschichte mit Claude (Claude)",
-      "Seite (.svg) (Exportieren)",
+      "Sprechblase (Einfügen)",
+      "Gedankenblase (Einfügen)",
+      "Ausruf (Einfügen)",
+      "Textkasten (Einfügen)",
+      "Bild einsetzen … (Einfügen)",
+      "Neue Seite (Seite)",
+      "◀ Vorige (Seite)",
+      "Nächste ▶ (Seite)",
+      "Seite löschen (Seite)",
+      "Vier Bilder (Raster-Vorschlag)",
+      "Drei Reihen (Raster-Vorschlag)",
+      "Groß und zwei (Raster-Vorschlag)",
+      "Sechs Bilder (Raster-Vorschlag)",
+      "Ein Bild (Raster-Vorschlag)",
+      "Zwei Spalten (Raster-Vorschlag)",
+      "Storyboard 6 (Raster-Vorschlag)",
+      "Storyboard 4 (Raster-Vorschlag)",
+      "Neue Ebene (Zeichnen)",
+      "Geschichte mit KI (KI)",
+      "Storyboard-Ansicht (Storyboard)",
+      "An „Filme machen“ übergeben (Storyboard)",
+      "Heft als PDF (Druck) (Exportieren)",
+      "Seiten als PNG (Exportieren)",
+      "Comic-Archiv (.cbz) (Exportieren)",
+      "Diese Seite (.svg) (Exportieren)",
+      "Bildfelder als PNG-Folge (Exportieren)",
       "Storyboard-Liste (.md) (Exportieren)"
     ],
     "Formats": [
+      ".cbz",
+      ".jpg",
       ".md",
+      ".mp4",
+      ".ogg",
+      ".pdf",
+      ".png",
       ".svg",
-      ".tdoc"
+      ".tdoc",
+      ".wav",
+      ".xml"
     ],
     "Dependencies": [
-      "FFmpeg"
+      "FFmpeg",
+      "Krita (optional)",
+      "Inkscape (optional)",
+      "GIMP (optional)",
+      "PDFsharp (MIT)"
     ],
     "Ui": [
       "Menüband",
@@ -3809,15 +4309,22 @@
       "Comics & Storyboards"
     ],
     "Tests": [
-      "Comics: Seite mit Sprechblasen, Aufteilung wechseln ergänzt Bilder, Text bearbeiten, SVG-Export mit eingebettetem Bild"
+      "Comics: Seite mit Sprechblasen, Raster-Vorschlag ergänzt Bildfelder und behält die Texte, Text bearbeiten, SVG-Export mit eingebettetem Bild",
+      "T-0697 Comic: Bildfeld aufziehen, im Feld zeichnen (Strich bleibt im Feld), Sprechblase setzen, Dorn richten, Feld verformen, Entf, Rückgängig – drei Seiten als PDF, PNG und CBZ",
+      "T-0697 Comic: KI schreibt die Geschichte in die Bildfelder des offenen Hefts – ein Schritt, Rückgängig holt den alten Stand",
+      "T-0697 Comic: altes Dokument (feste Aufteilung, Texte je Bild) wird gelesen und als freie Blasen gezeigt",
+      "T-0697 Podcast echt mit FFmpeg: zwei Spuren aufnehmen (Mikrofon durch Test-WAV ersetzt), Stelle an der Welle löschen (Kapitel rückt), Pausen kürzen, fertig machen → ffprobe: Dauer, −16 LUFS ±1, Kapitel, Tags",
+      "T-0697 Podcast: ohne Mikrofon-Ersatz im Testmodus wird nichts vorgetäuscht – ehrlicher Hinweis, keine Spur",
+      "T-0697 Storyboard: Einstellung beschreiben, Bildfelder werden Einstellungen in „Filme machen“",
+      "V-02: erster Schritt im leeren Dokument – der große Knopf löst in „Einfach“ die echte Funktion aus, obwohl die rechte Spalte eingeklappt ist (Videoschnitt, Bildbearbeitung, Audio, Punktwolke, Logos, Comics); danach ist er weg"
     ],
     "SourceFiles": [
-      "src/Trendo.App/MainWindow.KreativStudios.cs"
+      "src/Trendo.App/MainWindow.ComicStudio.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 7,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -3833,11 +4340,18 @@
       "Fountain",
       "FilmBreakdowns",
       "ShotPlan",
+      "FilmCut",
       "TypstDoc"
     ],
     "Tools": [
+      "Film rendern (Ausgabe)",
+      "Clips und Fotos hinzufügen (Ausgabe)",
+      "Im Videoschnitt weiterbearbeiten (Ausgabe)",
       "Einstellungen vorschlagen (Planen)",
       "Figuren & Orte übernehmen (Planen)",
+      "Drehbuch mit KI schreiben (Planen)",
+      "Drehbuch öffnen (.fountain) (Planen)",
+      "Musik wählen (Planen)",
       "Drehbuch (.fountain) (Exportieren)",
       "Drehbuch (PDF) (Exportieren)",
       "Shotliste (CSV) (Exportieren)",
@@ -3868,14 +4382,19 @@
       "Filme machen"
     ],
     "Tests": [
+      "Film mit echtem FFmpeg, vom Klick bis zur Datei: Beispiel-Kurzfilm, Clips über die Dateiauswahl, Foto auf eine Einstellung gelegt, Musik, Klick auf „Film rendern“ → MP4 und SRT; ffprobe prüft Dauer, Spuren, Auflösung; danach „Im Videoschnitt weiterbearbeiten“",
+      "Film rendern: Fortschritt und Abbrechen (Export und Tafeln im Test ersetzt) – der Balken erscheint, „Abbrechen“ beendet den Lauf, es bleibt keine Datei",
+      "Film-KI: „Drehbuch mit KI schreiben“ schreibt Drehbuch und Shotliste ins offene Dokument (KI im Test ersetzt), ein Schritt, rückgängig; unbrauchbare Antwort ändert nichts; der KI-Auftrag „Drehbuch-Gerüst“ landet im Dokument; Rendern startet dabei nie",
       "Film: Beispiel öffnen, Drehbuch als Seite, Einstellungen vorschlagen, Figuren übernehmen, Beschreibung bleibt, Export und Rückgängig",
+      "Film: Drehbuch aus einer fremden Fountain-Datei öffnen; ein Dokument aus Teil 1 (ohne Material und Schnitt-Einstellungen) bleibt lesbar",
+      "Film: Leerzustand zeigt den ersten Schritt; Fotos ohne Drehbuch werden zu Einstellungen; Auswahl, Tastatur (Pfeile, Alt+Pfeil, Entf), Rechtsklick-Menü, Dauer ändern, Rückgängig",
       "Film: PDF ohne typst meldet verständlich, was fehlt"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.FilmStudio.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
     "WarmMs": 9,
     "WindowsOnly": []
@@ -3927,9 +4446,9 @@
       "src/Trendo.App/MainWindow.KreativStudios2.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 7,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -4093,10 +4612,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.W4Assets.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -4297,15 +4816,16 @@
       "T-0680 Beschädigte Datei: verständliche Meldung statt leerem Dokument, der letzte gesicherte Stand wird angeboten und geöffnet; eine Datei aus einer neueren Fassung wird mit Hinweis abgelehnt; kaputte Sicherungen auf der Startseite werden gemeldet",
       "T-0680 Verlust nach Absturz gemessen: Mit automatischem Speichern steht eine Änderung nach der kurzen Pause von selbst in der Datei; das neue Fenster macht dort weiter",
       "T-0680 Von außen geändert: Weder das automatische Speichern noch „Speichern“ überschreibt – es wird gefragt (meine speichern / als Kopie / die andere laden); die andere Fassung bleibt als Version",
-      "T-0680 Zweites Fenster: dieselbe Datei öffnet dort nur zum Lesen – nichts wird still überschrieben; angeboten wird „Nur lesen“ oder „Als Kopie“; nach dem Schließen im ersten Fenster ist sie frei"
+      "T-0680 Zweites Fenster: dieselbe Datei öffnet dort nur zum Lesen – nichts wird still überschrieben; angeboten wird „Nur lesen“ oder „Als Kopie“; nach dem Schließen im ersten Fenster ist sie frei",
+      "V-08: Speicherstand nur an einer Stelle und verständlich – „Nicht gespeichert –“ mit Knopf „Speichern“ (ohne automatisches Speichern), „Wird automatisch gespeichert“, „Gespeichert um HH:MM“"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.ProgMode.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 7,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -4375,9 +4895,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -4635,10 +5155,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec15.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 41,
+    "WarmMs": 79,
     "WindowsOnly": []
   },
   {
@@ -4651,9 +5171,6 @@
     "Functions": [],
     "Engine": [
       "LogoKit",
-      "ComicKit",
-      "PodcastKit",
-      "KreativSafe",
       "SummaryKit"
     ],
     "Tools": [
@@ -4694,9 +5211,9 @@
       "src/Trendo.App/MainWindow.KreativStudios.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 7,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -4710,28 +5227,43 @@
     ],
     "Functions": [],
     "Engine": [
-      "LogoKit",
-      "ComicKit",
+      "PodcastEdit",
       "PodcastKit",
-      "KreativSafe",
-      "SummaryKit"
+      "AudioFile",
+      "AudioEdit",
+      "KreativSafe"
     ],
     "Tools": [
-      "Aufnahme laden … (Ton)",
-      "Lautheit angleichen (Ton)",
-      "Aufnehmen (Ton)",
+      "● Aufnehmen (Aufnahme)",
+      "■ Stopp (Aufnahme)",
+      "Aufnahme laden … (Aufnahme)",
+      "▶ Anhören (Aufnahme)",
+      "Stelle löschen (Schnitt)",
+      "Pausen kürzen (Schnitt)",
+      "Kapitel an der Marke (Schnitt)",
+      "Intro wählen … (Musik)",
+      "Outro wählen … (Musik)",
+      "Folge fertig machen (MP3) (Fertig)",
       "Shownotes (.md) (Exportieren)",
+      "Podcast-Feed (.xml) (Exportieren)",
       "Kapiteldatei für FFmpeg (.txt) (Exportieren)",
-      "Podcast-Feed (.xml) (Exportieren)"
+      "Schnitt als WAV (ohne Lautheit) (Exportieren)"
     ],
     "Formats": [
+      ".jpg",
       ".md",
+      ".mp3",
+      ".mp4",
+      ".ogg",
+      ".png",
       ".tdoc",
       ".txt",
+      ".wav",
       ".xml"
     ],
     "Dependencies": [
-      "FFmpeg"
+      "FFmpeg",
+      "mpv (optional)"
     ],
     "Ui": [
       "Texteditor",
@@ -4745,15 +5277,21 @@
     ],
     "Tests": [
       "Podcast: Kapitel erscheinen wie im Player, Fehler werden genannt, Shownotes und Kapiteldatei, Feed nur mit Aufnahme und https",
-      "T-0681 Podcast: fehlt FFmpeg, nennt die Meldung den Einrichten-Weg – und „Lautheit angleichen“ geht danach weiter (Merker nicht hängen geblieben)"
+      "T-0681 Podcast: fehlt FFmpeg, nennt die Meldung den Einrichten-Weg – und „Lautheit angleichen“ geht danach weiter (Merker nicht hängen geblieben)",
+      "T-0697 Comic: Bildfeld aufziehen, im Feld zeichnen (Strich bleibt im Feld), Sprechblase setzen, Dorn richten, Feld verformen, Entf, Rückgängig – drei Seiten als PDF, PNG und CBZ",
+      "T-0697 Comic: KI schreibt die Geschichte in die Bildfelder des offenen Hefts – ein Schritt, Rückgängig holt den alten Stand",
+      "T-0697 Comic: altes Dokument (feste Aufteilung, Texte je Bild) wird gelesen und als freie Blasen gezeigt",
+      "T-0697 Podcast echt mit FFmpeg: zwei Spuren aufnehmen (Mikrofon durch Test-WAV ersetzt), Stelle an der Welle löschen (Kapitel rückt), Pausen kürzen, fertig machen → ffprobe: Dauer, −16 LUFS ±1, Kapitel, Tags",
+      "T-0697 Podcast: ohne Mikrofon-Ersatz im Testmodus wird nichts vorgetäuscht – ehrlicher Hinweis, keine Spur",
+      "T-0697 Storyboard: Einstellung beschreiben, Bildfelder werden Einstellungen in „Filme machen“"
     ],
     "SourceFiles": [
-      "src/Trendo.App/MainWindow.KreativStudios.cs"
+      "src/Trendo.App/MainWindow.PodcastStudio.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -5053,10 +5591,10 @@
       "Y1: YouTube-Link → Titel/Interpret per oEmbed (kein Download), Stil aus dem Web, Titel vorgeschlagen, Profi-Modus; falscher Link = Hinweis"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IN_PROGRESS / Test PC_VERIFIED",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 43,
+    "WarmMs": 42,
     "WindowsOnly": []
   },
   {
@@ -5119,9 +5657,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 7,
+    "WarmMs": 8,
     "WindowsOnly": []
   },
   {
@@ -5382,13 +5920,14 @@
       "AudioEdit",
       "MediaStudio",
       "VideoTools",
+      "AudioMulti",
       "VideoLanes",
       "AudioFile",
-      "AudioMulti",
       "VideoPro",
       "ImageOps"
     ],
     "Tools": [
+      "Tondatei öffnen (Bearbeiten)",
       "Ausschneiden (Bearbeiten)",
       "Kopieren (Bearbeiten)",
       "Einfügen (Bearbeiten)",
@@ -5489,10 +6028,10 @@
       "src/Trendo.App/MainWindow.VideoSchnitt.cs",
       "src/Trendo.App/MainWindow.W4Media.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -5753,13 +6292,14 @@
       "AudioEdit",
       "MediaStudio",
       "VideoTools",
+      "AudioMulti",
       "VideoLanes",
       "AudioFile",
-      "AudioMulti",
       "VideoPro",
       "ImageOps"
     ],
     "Tools": [
+      "Foto öffnen (Bild)",
       "＋ Mal-Ebene (Ebene)",
       "▲ Nach oben (Ebene)",
       "▼ Nach unten (Ebene)",
@@ -5816,10 +6356,10 @@
       "src/Trendo.App/MainWindow.VideoSchnitt.cs",
       "src/Trendo.App/MainWindow.W4Media.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 16,
     "WindowsOnly": []
   },
   {
@@ -6081,14 +6621,13 @@
       "AudioEdit",
       "MediaStudio",
       "VideoTools",
+      "AudioMulti",
       "VideoLanes",
       "AudioFile",
-      "AudioMulti",
       "VideoPro",
       "ImageOps"
     ],
     "Tools": [
-      "Freie Bilder & Klänge finden",
       "Los",
       "KI ▾",
       "Claude",
@@ -6103,7 +6642,6 @@
       "Videoschnitt",
       "Bildbearbeitung",
       "Audio bearbeiten",
-      "Kopieren",
       "Datei wählen …",
       "Übernehmen",
       "Medienordner",
@@ -6156,10 +6694,10 @@
       "src/Trendo.App/MainWindow.VideoSchnitt.cs",
       "src/Trendo.App/MainWindow.W4Media.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 35,
+    "WarmMs": 58,
     "WindowsOnly": []
   },
   {
@@ -6420,13 +6958,14 @@
       "AudioEdit",
       "MediaStudio",
       "VideoTools",
+      "AudioMulti",
       "VideoLanes",
       "AudioFile",
-      "AudioMulti",
       "VideoPro",
       "ImageOps"
     ],
     "Tools": [
+      "Video hinzufügen (Schneiden)",
       "Teilen (S) (Schneiden)",
       "Löschen (Entf) (Schneiden)",
       "Abspielen (Leertaste) (Schneiden)",
@@ -6489,6 +7028,8 @@
       "S3-17 Videoschnitt: Abspann aus „Rolle: Name“ als Clip ans Ende (rückgängig machbar); Schrift mit Einbett-Verbot wird vor der Freigabe abgewiesen",
       "S3-18 Videoschnitt: drei Fassungen in die Warteschlange (YouTube, Hochformat, ProRes) laufen nacheinander; entfernte Fassung läuft nicht; ein Fehler hält die Schlange nicht an",
       "S3-18/S3-20 Videoschnitt: „Film ausliefern“ legt einen Ordner mit Film, Stems, EDL, OTIO, Cue-Liste und Prüfbericht an; fehlendes Medium wird gemeldet statt verschleiert",
+      "T-0695 mit echtem FFmpeg, vom Ablegen bis zur Datei: Schwarzweiß-Look und Titel sind in der Vorschau zu sehen, beim Scrubben kommt die letzte Stelle, F zeigt Vollbild, die goldene Hauptaktion exportiert – Vorschau gleich dem Bild im MP4",
+      "T-0695: Dateien ablegen – Video an der Abwurfstelle in die Bildspur, Ton auf die Musikspur ab der Stelle, ein Schritt für Rückgängig; eine goldene Hauptaktion „Video exportieren“; Vollbild-Knopf",
       "V2: Einblendungen erscheinen auf der Zeitleiste und lassen sich auf eine zweite Bildspur ziehen",
       "V2: Tonspur hinzufügen, Musik mit der Maus auf die neue Spur ziehen, Stumm-Knopf greift, Rückgängig holt sie zurück",
       "V3: Pfeiltaste springt um genau ein Bild der Projekt-Bildrate, Anzeige zeigt den Zeitcode, Klick im Lineal rastet ein",
@@ -6517,10 +7058,10 @@
       "src/Trendo.App/MainWindow.VideoSchnitt.cs",
       "src/Trendo.App/MainWindow.W4Media.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -6795,7 +7336,6 @@
       "Programme hinzufügen …",
       "Mehr",
       "Ausblenden",
-      "Kopieren",
       "Blender einrichten",
       "In Blender öffnen",
       "Ordner zeigen",
@@ -6803,12 +7343,14 @@
       "Als OBJ",
       "Als STL",
       "Als GLB",
+      "Als glTF",
       "Als FBX",
       "Als Blender-Datei",
       "Los",
       "Speichern",
       "Neues Objekt",
       "Rückgängig",
+      "Wiederholen",
       "Drucken mit Bambu Studio",
       "Drucker steuern",
       "Freie 3D-Modelle suchen",
@@ -6835,6 +7377,8 @@
       "Rechts",
       "Hinten",
       "Links",
+      "Objekt",
+      "Bearbeiten",
       "1 Modellieren",
       "2 UV",
       "3 Material",
@@ -6845,10 +7389,7 @@
       "Übernehmen",
       "Kanten abrunden",
       "Loch bohren",
-      "Glätten",
-      "Spiegeln",
-      "Aushöhlen",
-      "Teile vorschlagen"
+      "Glätten"
     ],
     "Formats": [
       ".fbx",
@@ -6916,6 +7457,9 @@
       "CORE-05: Unbekannte Formate und Formen werden abgewiesen",
       "Startmenü: Suche und Enter starten das Studio, nicht die Übersicht",
       "Studio-Seiten: Überschrift ist der Name aus dem Studio-Katalog",
+      "T-0691 3D: Fremde Blender-Datei einlesen (wie Ziehen auf die Fläche), Punkt verschieben, Wiederherstellung nach Neustart bietet die ungespeicherte Szene vollständig an",
+      "T-0691 3D: Punkte-Modus – Punkt anklicken, Umschalt+Klick erweitert, Pfeil hoch verschiebt nur die Auswahl; Fläche füllen und Normalen über die Knöpfe",
+      "T-0691 3D: Würfel einsetzen → Tab (Bearbeiten) → Taste 3 → Fläche anklicken → E extrudiert → Strg+Z / Strg+Y → als glTF exportiert, Datei wieder lesbar",
       "Teams: jedes Studio (außer dem abgelehnten SPEC-07) hat ein Profi-Team; „Team“ im 3D-Studio öffnet „KI einsetzen“ mit dem 3D-Team; eigene Rolle nur mit Studio",
       "V4: im Fokusmodus und in „Erweitert“ bleibt 3D wie bisher – „Programme hinzufügen“ ist erreichbar",
       "Vorschlag 36: Studios zeigen „Freie KI hier“ – 3D-Studio schlägt „3D aus Bild“ vor, der Klick öffnet die KI-Bibliothek (geladen wird erst dort); jede Studio-Zuordnung gibt es wirklich",
@@ -6925,10 +7469,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.W4Studio3D.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 18,
+    "WarmMs": 28,
     "WindowsOnly": []
   },
   {
@@ -7280,10 +7824,10 @@
       "src/Trendo.App/MainWindow.Print3D.cs",
       "src/Trendo.App/MainWindow.W4Studio3D.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 11,
+    "WarmMs": 15,
     "WindowsOnly": []
   },
   {
@@ -7652,16 +8196,18 @@
       "CORE-05: Szenenbaum – Teile in Gruppen ordnen, Gruppe auswählen bewegt alle ihre Teile, Ausblenden nimmt Teile aus Ansicht und Render, Material für die ganze Gruppe",
       "CORE-05: Umrisse: Würfelschnitt ergibt einen geschlossenen Umriss (Umfang 80 mm, Fläche 400 mm²); zwei Körper zwei Umrisse",
       "CORE-05: Unbekannte Formate und Formen werden abgewiesen",
-      "N23: Bauschritte über das Menüband, Maß als Formel ändern, Parameter ändern rechnet neu, Rückgängig, Export 3MF/STEP/Zeichnung"
+      "N23: Bauschritte über das Menüband, Maß als Formel ändern, Parameter ändern rechnet neu, Rückgängig, Export 3MF/STEP/Zeichnung",
+      "T-0691 CAD: Fremd-DXF einlesen → Ebenen sichtbar → Kontur als Körper hochziehen → als DXF speichern; Strg+Z nimmt zurück; Wiederherstellung nach Neustart",
+      "T-0691 CAD: STL (von Blender) und facettiertes STEP als Referenzkörper; echtes B-Rep-STEP wird ehrlich abgelehnt; STEP-Export heißt „facettiert“"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Cad.cs",
       "src/Trendo.App/MainWindow.W4Studio3D.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 55,
+    "WarmMs": 78,
     "WindowsOnly": []
   },
   {
@@ -7809,7 +8355,6 @@
       "Mehr",
       "Gegenstände einscannen",
       "Aus Fotos",
-      "Kopieren",
       "Ordner wählen …",
       "Einlesen und prüfen",
       "Datei wählen …",
@@ -7873,10 +8418,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec09.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 12,
+    "WarmMs": 16,
     "WindowsOnly": []
   },
   {
@@ -8089,10 +8634,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec09.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -8117,8 +8662,8 @@
       "Erkläre mir den nächsten Schritt",
       "Was fehlt auf diesem PC?",
       "Bring es auf mein Steam Deck",
-      "Mehr Werkzeuge",
       "Speichern",
+      "Mehr Werkzeuge",
       "Rückgängig",
       "Mehr",
       "Bibliothek",
@@ -8181,9 +8726,9 @@
       "src/Trendo.App/MainWindow.ConsolePort.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 7,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -8482,6 +9027,8 @@
       "Automatik: Ordner besteht schon, das Spiel wird trotzdem gebaut und der Grund genannt",
       "Automatik: gewählte Godot-Engine beim Plattformer ergibt beim Bauen ohne weiteren Klick das Godot-Projekt",
       "Board: Stories aus der Spielbibel, Kriterien abhaken, erst dann fertig; Blockiert braucht einen Grund",
+      "Browser ECHT (ohne Ersatz): Spiel von der Seite in Chrome – laufen, Münze, Wand, mit der Leertaste darüber springen, Ziel = gewonnen; zweites Spiel: Stacheln mit einem Leben = verloren, Leertaste startet neu; eigenes Bild wird geladen",
+      "Browser ECHT (ohne Ersatz): Spiel von oben über die Oberfläche bauen und in Chrome mit echten Tasten durchspielen – Menü starten, laufen, Münze sammeln, Wand hält auf, Regel zählt, Ziel = gewonnen; „Im echten Browser prüfen“ meldet ✓",
       "CORE-06 (UI): Spiel anlegen öffnet es im Browser; ohne Unreal ehrlicher Hinweis, mit Unreal Projekt anlegen",
       "CORE-06 G1: Godot Asset Library – Suche mit Titel, Autor, Lizenz; Laden nur von GitHub/GitLab, ZIP sicher entpackt; fremde Download-Adresse abgelehnt",
       "CORE-06 G1–G3: Assets – Godot-Suche, neue Downloads übernehmen, Bildstreifen als Lauf-Animation (4 Bilder), Ton als Sprung-Geräusch, Asset-Liste mit Abspann, NC-Lizenz warnt beim Veröffentlichen",
@@ -8524,11 +9071,13 @@
       "Export: PDF ist der erste Export (Stufe Einfach zeigt nur ihn) und schreibt eine Datei",
       "Fahrzeug Editor: Werkzeug da; Art Ufo wählen und rückgängig; Probespiel: einsteigen, Status zeigt Ufo mit Treibstoff, E steigt aus",
       "Gameplay: Doppelsprung einschalten und rückgängig; Aufgabe „Sammler“ anlegen; Probespiel zeigt Fortschritt; gebautes Spiel enthält Fähigkeit und Aufgabe",
+      "Godot ECHT über die Oberfläche (ohne Ersatz): Spiel von oben bauen → „Als Godot-Projekt“ → „Godot prüfen“ startet die echte Engine; Bericht nennt jede Prüfung mit ✓ und die Durchspiel-Prüfung",
       "Ideen: Einstellungen gehen an die KI, Ablehnung beim nächsten Lauf; ohne Bild-KI nur ein Hinweis",
       "Ideen: Konzeptbild erscheint auf der Karte und landet im Abschnitt Idee",
       "Ideen: geführter Weg vom leeren Studio bis zum Spiel ohne Texteingabe; ohne KI aus dem Baukasten",
       "Ideen: „Neue Ideen“ zeigt ohne KI andere Themen; Abschnitt entfernen löscht seinen Verlauf",
       "Inventar Editor: Werkzeuge Gegenstand/Figur; Gegenstand „Apfel“ benennen; Figur sagt Text, wünscht Apfel, gibt +1 Leben; Rückgängig; Probespiel zeigt Inventar",
+      "Kachelspiel frei: Vorlage „Abenteuer von oben“ → Blick umschalten (Rückgängig), eigenes Level malen, Gegner verfolgt, eigenes Bild, Regel „alle Münzen“; Spielen im Fenster läuft in vier Richtungen bis zum Sieg; Bauen schreibt alles ins Spiel",
       "Kampf Editor: Schwert wählen und rückgängig; Gegner 3 Trefferpunkte; Probespiel: Schwertschlag trifft, Boss verliert einen Punkt; gebautes Spiel hat die Waffe",
       "Kette: Das Bildprogramm exportiert eine Figur, Spiele bauen übernimmt sie mit Projektbezug und baut sie ins Spiel",
       "Kette: Der Ablauf „Spielfigur → fertiges Spiel“ läuft nur nach Freigabe und liefert Bild, Dokument und spielbares Spiel",
@@ -8557,6 +9106,7 @@
       "Referenz: Startseite fragt „Was möchtest du machen?“ und zeigt fünf Aufgaben statt Fachbegriffe",
       "Referenz: Umschalten zwischen Einfach, Erweitert und Profi verändert keine Projektdaten",
       "Referenz: Veröffentlichen läuft nie ohne Zustimmung; Ablehnen ändert nichts",
+      "Spiel aus einem Satz: Übernehmen legt ein sofort spielbares, im Level-Editor änderbares Spiel an (Blick von oben) – Spielen läuft, Rückgängig nimmt den Auftrag zurück",
       "Spiel-Editor wie GDevelop/Construct: neue Kacheln malen (Feder, Speicherpunkt, Schlüssel, Tür), Regel „Wenn … dann …“ anlegen und löschen, Zeitlimit; Probespiel zeigt Schlüssel und Restzeit; Bauen schreibt Regeln",
       "Spiel-Editor: Gegner auswählen und Tempo setzen (Rückgängig), Münzwert, Spielregeln; Probespiel im Fenster läuft mit Tasten, Nochmal, Zurück; Bauen übernimmt die Eigenschaften",
       "Spiele Engines: ohne Unity „blockiert“ und Unity-Tests verweigert; Plattformer bauen → Unity- und Godot-Projekt; mit Engines laufen EditMode/PlayMode bzw. die Godot-Prüfung mit Bericht",
@@ -8579,10 +9129,10 @@
       "src/Trendo.App/MainWindow.ProgGame.cs",
       "src/Trendo.App/MainWindow.W4Game.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 16,
     "WindowsOnly": []
   },
   {
@@ -8844,7 +9394,6 @@
       "Mehr",
       "Spiele bauen",
       "Werkstatt",
-      "Kopieren",
       "Spielen",
       "Ordner",
       "Bearbeiten",
@@ -8854,7 +9403,7 @@
       "Als ZIP weitergeben",
       "Fertig",
       "Anlegen und spielen",
-      "Unreal-Projekt anlegen",
+      "Leeres Unreal-Projekt anlegen",
       "Projekt öffnen"
     ],
     "Formats": [
@@ -8927,10 +9476,10 @@
       "src/Trendo.App/MainWindow.ProgGame.cs",
       "src/Trendo.App/MainWindow.W4Game.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 19,
+    "WarmMs": 55,
     "WindowsOnly": []
   },
   {
@@ -9135,10 +9684,10 @@
       "src/Trendo.App/MainWindow.Library3D.cs",
       "src/Trendo.App/MainWindow.Spec04.cs"
     ],
-    "Status": "Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test PC_VERIFIED)",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test NOT_RUN)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 53,
+    "WarmMs": 77,
     "WindowsOnly": []
   },
   {
@@ -9338,10 +9887,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec16.cs"
     ],
-    "Status": "Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test PC_VERIFIED)",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test NOT_RUN)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 80,
+    "WarmMs": 104,
     "WindowsOnly": []
   },
   {
@@ -9532,10 +10081,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec14.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -9748,10 +10297,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec10.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 34,
+    "WarmMs": 27,
     "WindowsOnly": []
   },
   {
@@ -9980,10 +10529,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Core09.cs"
     ],
-    "Status": "Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test PC_VERIFIED)",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test NOT_RUN)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 27,
+    "WarmMs": 52,
     "WindowsOnly": []
   },
   {
@@ -10179,10 +10728,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec13.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -10358,10 +10907,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec02.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 9,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -10544,10 +11093,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec03.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -10742,10 +11291,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec01.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -10920,8 +11469,8 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec06.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
     "WarmMs": 9,
     "WindowsOnly": []
@@ -11106,10 +11655,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec05.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 9,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -11126,7 +11675,10 @@
       "DayPlanner",
       "VisionKit",
       "KreativSafe",
+      "ClaudeCode",
       "CodeProject",
+      "FolderSnapshot",
+      "VisionTags",
       "RealProcessRunner"
     ],
     "Tools": [
@@ -11185,9 +11737,9 @@
       "src/Trendo.App/MainWindow.KreativStudios4.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 7,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -11233,9 +11785,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -11291,9 +11843,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -11403,14 +11955,15 @@
       "SYS-05: Probelauf ändert nichts, Verschieben braucht Freigabe, Änderung verlangt neue Freigabe",
       "T-0201: jedes Pfad- oder Ordnerfeld hat „Datei wählen …“ bzw. „Ordner wählen …“",
       "T-0681 Abläufe UI: fehlgeschlagener Lauf steht mit Fehlerstand am Ablauf; beschädigte Ablaufdatei wird auf der Seite gemeldet",
+      "T-0698 UI +4: Abläufe – Baustein „Agent ausführen“ anhängen und Agent wählen (Zeitplan/Auslöser ohne zweiten Scheduler)",
       "Vorschläge UI: Kalender plant fällige Aufgabe ein (Ja, Rückgängig), Aufgaben aus E-Mails (Nein bleibt gemerkt), Abläufe, Videoschnitt-Stille",
       "X-01 (UI): Ohne Angaben gesperrt; Plan freigeben → Ja → alle Schritte ✓"
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -11429,12 +11982,18 @@
       "DayPlanner",
       "VisionKit",
       "KreativSafe",
+      "ClaudeCode",
       "CodeProject",
+      "FolderSnapshot",
+      "VisionTags",
       "RealProcessRunner"
     ],
     "Tools": [
+      "Ordner erkennen … (Bild)",
       "Bild öffnen … (Bild)",
       "Ordner prüfen … (Bild)",
+      "Bild erkennen (Erkennen)",
+      "Anhalten (Erkennen)",
       "Text im Bild erkennen (Text)",
       "Texterkennung einrichten (Text)",
       "Mit Claude beschreiben (Claude)",
@@ -11475,15 +12034,20 @@
       "Bilder erkennen"
     ],
     "Tests": [
-      "Bilder erkennen: Bild öffnen, Fakten und Hauptfarben, Ordner prüfen (unscharf, zu dunkel, unlesbar), OCR ohne Tesseract mit Hinweis, Exporte"
+      "Bilder erkennen: Bild öffnen, Fakten und Hauptfarben, Ordner prüfen (unscharf, zu dunkel, unlesbar), OCR ohne Tesseract mit Hinweis, Exporte",
+      "T-0699 Bilder erkennen: Leerzustand mit erstem Schritt, Ordner erkennen (Objekte mit Rahmen, Beschreibung, Schlagworte), Suche „zeig alle Fotos mit Hund“, Seitendatei, CSV, nach Neustart noch da",
+      "T-0699 Bilder erkennen: ohne jedes Werkzeug ehrlicher Hinweis mit Einrichten-Weg, nichts erfunden",
+      "T-0699 Echtlauf Bilder erkennen: echtes YOLOX-S erkennt Hund und Fahrrad, echtes Tesseract liest gedruckten Text; Suche findet beide Fotos, Seitendatei geschrieben",
+      "T-0699 Echtlauf Videos mit KI: echte Bild-KI malt 2 Schlüsselbilder, echte Stimme spricht, FFmpeg rendert MP4 mit Ton und Untertitel; ffprobe prüft, Standbilder einer Szene unterscheiden sich",
+      "T-0699 Videos mit KI: eine goldene Hauptaktion, Sprecher je Szene, Musik, Untertitelspur, Szene mit Video-KI bewegt → Clip statt Kamerafahrt; ohne Stimme ehrlicher Hinweis"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.KreativStudios4.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -11543,10 +12107,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.KreativStudios2.cs"
     ],
-    "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IN_PROGRESS / Test PC_VERIFIED",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -11565,7 +12129,10 @@
       "DayPlanner",
       "VisionKit",
       "KreativSafe",
+      "ClaudeCode",
       "CodeProject",
+      "FolderSnapshot",
+      "VisionTags",
       "RealProcessRunner"
     ],
     "Tools": [
@@ -11615,15 +12182,17 @@
       "Code mit KI"
     ],
     "Tests": [
-      "Code mit KI: Ordner öffnen, Datei bearbeiten und speichern, Schnappschuss und Zeilen-Diff, Tests erst nach zweitem Klick, Exporte"
+      "Code mit KI: Ordner öffnen, Datei bearbeiten und speichern, Schnappschuss und Zeilen-Diff, Tests erst nach zweitem Klick, Exporte",
+      "T-0688 Code mit KI: ohne Claude-Anmeldung klare Meldung, keine Datei geändert, keine Sicherung offen",
+      "T-0688 Code mit KI: „Mit Claude ändern“ – Claude (ersetzt) läuft im Projektordner und ändert Dateien, Diff je Datei, eine Datei zurücknehmen, Rest übernehmen"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.KreativStudios4.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -11641,10 +12210,10 @@
       "TextClassifier",
       "ImageAiKit",
       "AgentBlueprint",
-      "IntelligenceCore",
+      "AgentRunState",
       "AgentCenter",
-      "AgentRole",
-      "KiRequest"
+      "AgentTools",
+      "IntelligenceCore"
     ],
     "Tools": [
       "Trainieren (Training)",
@@ -11664,7 +12233,8 @@
     "Dependencies": [
       "Ollama – lokale KI (optional)",
       "FFmpeg",
-      "LibreOffice (optional)"
+      "LibreOffice (optional)",
+      "Piper (Vorlesen)"
     ],
     "Ui": [
       "Menüband",
@@ -11682,9 +12252,9 @@
       "src/Trendo.App/MainWindow.KreativStudios3.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 7,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -11720,7 +12290,6 @@
       "Online-Dienste",
       "Mehr",
       "Ausblenden",
-      "Kopieren",
       "Abläufe über mehrere Studios",
       "＋ Neues Großprojekt",
       "Anlegen"
@@ -11756,10 +12325,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.W5Fusion.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 14,
     "WindowsOnly": []
   },
   {
@@ -11774,14 +12343,10 @@
     "Functions": [],
     "Engine": [],
     "Tools": [
-      "Los",
       "KI ▾",
       "Claude",
       "kie.ai",
-      "Programme hinzufügen …",
-      "Erkläre mir Zinseszins",
-      "Plane meine Woche",
-      "Fasse diesen Text zusammen",
+      "Auftragszeile zeigen",
       "KI fragen",
       "Mit Claude verbinden",
       "KI-Bibliothek",
@@ -11823,10 +12388,10 @@
       "Studio-Seiten: Überschrift ist der Name aus dem Studio-Katalog"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -11841,17 +12406,10 @@
     "Functions": [],
     "Engine": [],
     "Tools": [
-      "KI-Anweisungen schreiben",
-      "KI-Team einsetzen",
-      "Kostenlose KI finden",
-      "Los",
       "KI ▾",
       "Claude",
       "kie.ai",
-      "Programme hinzufügen …",
-      "Erkläre mir Zinseszins",
-      "Plane meine Woche",
-      "Fasse diesen Text zusammen",
+      "Auftragszeile zeigen",
       "Trendo KI (lokal)",
       "Mit Claude verbinden",
       "KI-Bibliothek",
@@ -11907,10 +12465,10 @@
       "T-0316: Claude-Karte – nicht installiert → „Claude Code einrichten“, nicht angemeldet → „Mit Claude verbinden“, verbunden → „✓ Mit deinem Claude-Abo verbunden (Max)“"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 14,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -11929,9 +12487,6 @@
       "SkillFiles"
     ],
     "Tools": [
-      "KI-Anweisungen schreiben",
-      "KI-Team einsetzen",
-      "Kostenlose KI finden",
       "Los",
       "KI ▾",
       "Claude",
@@ -11987,10 +12542,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Skills.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -12054,10 +12609,10 @@
       "T-0225 UI: Schlüssel holen öffnet die Anbieterseite, Ersatz-KI erst mit gültigem Schlüssel, springt nur ein, wenn die lokale KI schweigt"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 18,
+    "WarmMs": 44,
     "WindowsOnly": []
   },
   {
@@ -12077,9 +12632,6 @@
       "ClaudeCode"
     ],
     "Tools": [
-      "KI-Anweisungen schreiben",
-      "KI-Team einsetzen",
-      "Kostenlose KI finden",
       "Los",
       "KI ▾",
       "Claude",
@@ -12151,10 +12703,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Connections.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 15,
+    "WarmMs": 18,
     "WindowsOnly": []
   },
   {
@@ -12174,12 +12726,14 @@
       "TextClassifier",
       "ImageAiKit",
       "AgentBlueprint",
-      "IntelligenceCore",
+      "AgentRunState",
       "AgentCenter",
-      "AgentRole",
-      "KiRequest"
+      "AgentTools",
+      "IntelligenceCore"
     ],
     "Tools": [
+      "Agent starten (Lauf)",
+      "Stopp (Lauf)",
       "Prüfen (Helfer)",
       "Kurzname vorschlagen (Helfer)",
       "Agent-Datei öffnen … (Helfer)",
@@ -12197,7 +12751,8 @@
     "Dependencies": [
       "Ollama – lokale KI (optional)",
       "FFmpeg",
-      "LibreOffice (optional)"
+      "LibreOffice (optional)",
+      "Piper (Vorlesen)"
     ],
     "Ui": [
       "Texteditor",
@@ -12210,15 +12765,22 @@
       "KI-Agenten bauen"
     ],
     "Tests": [
-      "KI-Agenten: Prüfung, Werkzeug mit Warnung, Speichern erst nach Ordnerwahl und nie überschreiben, Rolle im KI-Team, Export und Einlesen"
+      "KI-Agenten: Prüfung, Werkzeug mit Warnung, Speichern erst nach Ordnerwahl und nie überschreiben, Rolle im KI-Team, Export und Einlesen",
+      "T-0698 ECHT Claude: Agent mit Claude über das eigene Abo (nur mit TRENDO_AGENT_ECHT und angemeldetem Claude Code)",
+      "T-0698 ECHT Ollama: Agent mit lokalem Modell legt Datei an, liest sie, ergänzt sie (nur mit TRENDO_AGENT_ECHT)",
+      "T-0698 UI +1: Leerzustand zeigt den ersten Schritt; „Agent starten“ (gold) → Agent legt echte Datei an, liest und verbessert sie, Protokoll live, Agent in der Liste",
+      "T-0698 UI +2: Wirkung nach außen fragt in der Lauf-Ansicht – „Ablehnen“ blockiert, „Zustimmen“ führt über das Freigabe-Tor aus",
+      "T-0698 UI +3: Stopp-Knopf in der Lauf-Ansicht beendet einen laufenden Agenten",
+      "T-0698 UI +4: Abläufe – Baustein „Agent ausführen“ anhängen und Agent wählen (Zeitplan/Auslöser ohne zweiten Scheduler)",
+      "T-0698 UI +5: KI-Team – Rollen geben Dateien weiter, Prüfer gibt zurück, Ergebnis-Dateien im Projekt"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.KreativStudios3.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -12277,10 +12839,10 @@
       "CORE-12: Versionen speichern und zurückholen, Mitgelieferte nicht löschbar"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 11,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -12322,7 +12884,7 @@
       "Datei wählen …",
       "Aus Datei laden",
       "Ansehen",
-      "Alle 16 anzeigen",
+      "Mitgeliefert: alle 16 zeigen",
       "Liste holen"
     ],
     "Formats": [
@@ -12357,10 +12919,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Skills.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 19,
+    "WarmMs": 17,
     "WindowsOnly": []
   },
   {
@@ -12378,10 +12940,10 @@
       "TextClassifier",
       "ImageAiKit",
       "AgentBlueprint",
-      "IntelligenceCore",
+      "AgentRunState",
       "AgentCenter",
-      "AgentRole",
-      "KiRequest"
+      "AgentTools",
+      "IntelligenceCore"
     ],
     "Tools": [
       "Frage stellen (Vergleich)",
@@ -12399,7 +12961,8 @@
     "Dependencies": [
       "Ollama – lokale KI (optional)",
       "FFmpeg",
-      "LibreOffice (optional)"
+      "LibreOffice (optional)",
+      "Piper (Vorlesen)"
     ],
     "Ui": [
       "Menüband",
@@ -12417,9 +12980,9 @@
       "src/Trendo.App/MainWindow.KreativStudios3.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -12453,7 +13016,7 @@
       "Mehr",
       "Rollen",
       "+ Eigene Rolle",
-      "Alle 12 anzeigen",
+      "Alle 12 Einträge zeigen",
       "Rolle starten",
       "Team: Text schreiben & prüfen",
       "Team: Programm bauen & prüfen",
@@ -12474,11 +13037,12 @@
       "CORE-03: 12 Rollen mit eigenem Auftrag, Aufgabe nutzt Rollenanweisung",
       "CORE-03: Speichern nur mit Schreibrecht, nur nach Freigabe, nur im Projekt; Claude-Code-Auftrag ehrlich",
       "CORE-03: Team gibt Ergebnis weiter, Aufgaben sind je Projekt getrennt",
-      "I2/I4: KI-Rollen als Karten (Auftrag, Schreibrecht), Wahl markiert; Ablauf-Vorlagen als Karten, ohne Ablauf Leerzustand, Vorlage legt Ablauf an"
+      "I2/I4: KI-Rollen als Karten (Auftrag, Schreibrecht), Wahl markiert; Ablauf-Vorlagen als Karten, ohne Ablauf Leerzustand, Vorlage legt Ablauf an",
+      "T-0698 UI +5: KI-Team – Rollen geben Dateien weiter, Prüfer gibt zurück, Ergebnis-Dateien im Projekt"
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
     "WarmMs": 17,
     "WindowsOnly": []
@@ -12494,8 +13058,8 @@
     ],
     "Functions": [],
     "Engine": [
-      "KiKind",
       "KiLibrary",
+      "KiKind",
       "KiRuntime",
       "Archive7z",
       "HardwareInfo",
@@ -12531,7 +13095,7 @@
       "Wissen & Suche (2)",
       "Bilder erzeugen (2)",
       "Bilder verbessern (1)",
-      "Alle 14 anzeigen",
+      "Alle 14 Einträge zeigen",
       "Ollama jetzt starten",
       "Programme einrichten …",
       "Laden",
@@ -12578,10 +13142,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.KiLibrary.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 18,
+    "WarmMs": 17,
     "WindowsOnly": []
   },
   {
@@ -12664,10 +13228,10 @@
       "Übrige Seiten, Einfach: Rest hinter „Mehr anzeigen“ und nach einem Klick wieder da; Erweitert zeigt alles sofort"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 18,
+    "WarmMs": 30,
     "WindowsOnly": []
   },
   {
@@ -12729,10 +13293,10 @@
       "X-05: Zähler „ins Internet“ – zählt nur den heutigen Tag, am nächsten Tag wieder bei 0, keine Inhalte gespeichert"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 15,
+    "WarmMs": 17,
     "WindowsOnly": []
   },
   {
@@ -12747,9 +13311,6 @@
     "Functions": [],
     "Engine": [
       "LogoKit",
-      "ComicKit",
-      "PodcastKit",
-      "KreativSafe",
       "SummaryKit"
     ],
     "Tools": [
@@ -12785,9 +13346,9 @@
       "src/Trendo.App/MainWindow.KreativStudios.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -12807,16 +13368,18 @@
       "TextClassifier",
       "ImageAiKit",
       "AgentBlueprint",
-      "IntelligenceCore",
+      "AgentRunState",
       "AgentCenter",
-      "AgentRole",
-      "KiRequest"
+      "AgentTools",
+      "IntelligenceCore"
     ],
     "Tools": [
       "Szenen planen (Video)",
-      "Bilder malen (Video)",
+      "Schlüsselbilder malen (Video)",
       "Video bauen (Video)",
       "Bild-KI einrichten (Video)",
+      "Musik wählen … (Ton)",
+      "Musik entfernen (Ton)",
       "Quer 16:9 (Format)",
       "Hoch 9:16 (Format)",
       "Quadrat 1:1 (Format)",
@@ -12837,7 +13400,8 @@
     "Dependencies": [
       "Ollama – lokale KI (optional)",
       "FFmpeg",
-      "LibreOffice (optional)"
+      "LibreOffice (optional)",
+      "Piper (Vorlesen)"
     ],
     "Ui": [
       "Texteditor",
@@ -12850,15 +13414,20 @@
       "Videos mit KI"
     ],
     "Tests": [
+      "T-0699 Bilder erkennen: Leerzustand mit erstem Schritt, Ordner erkennen (Objekte mit Rahmen, Beschreibung, Schlagworte), Suche „zeig alle Fotos mit Hund“, Seitendatei, CSV, nach Neustart noch da",
+      "T-0699 Bilder erkennen: ohne jedes Werkzeug ehrlicher Hinweis mit Einrichten-Weg, nichts erfunden",
+      "T-0699 Echtlauf Bilder erkennen: echtes YOLOX-S erkennt Hund und Fahrrad, echtes Tesseract liest gedruckten Text; Suche findet beide Fotos, Seitendatei geschrieben",
+      "T-0699 Echtlauf Videos mit KI: echte Bild-KI malt 2 Schlüsselbilder, echte Stimme spricht, FFmpeg rendert MP4 mit Ton und Untertitel; ffprobe prüft, Standbilder einer Szene unterscheiden sich",
+      "T-0699 Videos mit KI: eine goldene Hauptaktion, Sprecher je Szene, Musik, Untertitelspur, Szene mit Video-KI bewegt → Clip statt Kamerafahrt; ohne Stimme ehrlicher Hinweis",
       "Videos mit KI: Szenen planen, ohne Bild-KI klarer Hinweis, Bilder mit Herkunftsnachweis, eigenes Bild, Video mit Einblendung, nie überschreiben, Exporte"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.KreativStudios3.cs"
     ],
     "Status": "IN_PROGRESS / Test NOT_RUN",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": true,
-    "WarmMs": 8,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -12883,7 +13452,6 @@
       "App für Einkaufslisten",
       "Vereins-App mit Terminen",
       "Mehr",
-      "Kopieren",
       "+ Überschrift",
       "+ Text",
       "+ Bild",
@@ -12936,10 +13504,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.W4Builder.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 17,
     "WindowsOnly": []
   },
   {
@@ -12961,7 +13529,6 @@
       "Claude",
       "kie.ai",
       "Mehr",
-      "Kopieren",
       "＋ Anlegen"
     ],
     "Formats": [
@@ -12986,10 +13553,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.W5CleanRoom.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -13015,7 +13582,6 @@
       "Claude",
       "kie.ai",
       "Mehr",
-      "Kopieren",
       "Notizen",
       "Bildbearbeitung",
       "Passwort-Manager",
@@ -13077,10 +13643,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.W4Oss.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 14,
     "WindowsOnly": []
   },
   {
@@ -13101,14 +13667,11 @@
       "SitePage"
     ],
     "Tools": [
-      "Programme nachbauen",
-      "Projekte von GitHub holen",
       "Los",
       "KI ▾",
       "Claude",
       "kie.ai",
       "Mehr",
-      "Kopieren",
       "Ja, installieren",
       "Abbrechen",
       "Datei wählen …",
@@ -13150,10 +13713,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.W5Ext.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -13167,22 +13730,21 @@
     ],
     "Functions": [],
     "Engine": [
-      "CodeProject"
+      "DevBuild",
+      "CodeProject",
+      "CodeDrafts",
+      "Button",
+      "Panel"
     ],
     "Tools": [
-      "Apps zusammenklicken",
-      "Los",
       "KI ▾",
       "Claude",
       "kie.ai",
-      "Programme hinzufügen …",
-      "Webseite für ein Café",
-      "Kontaktformular einbauen",
+      "Auftragszeile zeigen",
       "Mehr",
       "Ausblenden",
       "Webseite bauen",
       "Code-Editor",
-      "Kopieren",
       "Klar",
       "Verspielt",
       "Luxuriös",
@@ -13229,18 +13791,30 @@
       "Verbinden",
       "Prüfen und Dateiliste zeigen",
       "Beispielwürfel, wenn keine Datei da ist",
-      "Pixel Streaming nur dokumentieren"
+      "Pixel Streaming nur dokumentieren",
+      "Qualität prüfen",
+      "Jetzt beheben",
+      "Änderung ansehen",
+      "Paket vorbereiten",
+      "Genaue Barrierefreiheitsprüfung einrichten (axe-core, kostenlos)"
     ],
     "Formats": [
+      ".gltf",
       ".html",
       ".jpg",
       ".json",
       ".md",
+      ".mp4",
+      ".ogg",
       ".png",
       ".svg",
-      ".xml"
+      ".txt",
+      ".wav",
+      ".xml",
+      ".zip"
     ],
     "Dependencies": [
+      "FFmpeg",
       "Git",
       "Python (optional)",
       "Node.js (optional)"
@@ -13295,6 +13869,7 @@
       "T-0203: „In VS Code öffnen“ startet den Ordner, wenn --version schnell antwortet",
       "T-0206 (UI): Dateiliste, Editor mit Zeilennummern, Speichern; Änderung erst als Vorschau, dann übernehmen",
       "T-0662: Abgelehnter Plan bekommt genau eine Nachfrage mit der Meldung; die berichtigte Antwort wird zur Vorschau",
+      "T-0688 Software-Seite: „Testen“ blockiert nicht mehr – öffnet den Code-Editor, Test läuft im Hintergrund; neue Vorlage „Programm mit Fenster“",
       "Teams im Claude-Chat: vor dem Lauf liegt das Studio-Team als .claude/agents/trendo-*.md im Projektordner – Claude kann die Fachrollen hinzuziehen",
       "Unterlagen: nur Freigegebenes geht an Claude (als Datei im Projekt); passende Unterlagen werden vorgeschlagen – erst nach Ja",
       "V1: Webseite bauen in „Einfach“ – geführter Weg offen, Fachbereiche im Klappbereich „Mehr Werkzeuge“ (weiter im Baum)",
@@ -13317,11 +13892,13 @@
       "src/Trendo.App/MainWindow.CodeEditor.cs",
       "src/Trendo.App/MainWindow.W4Dev.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 48,
-    "WindowsOnly": []
+    "WarmMs": 52,
+    "WindowsOnly": [
+      "cmd.exe"
+    ]
   },
   {
     "Id": "teilen",
@@ -13345,7 +13922,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
       "Ordner wählen …",
       "Teilen starten",
@@ -13376,9 +13953,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 23,
+    "WarmMs": 30,
     "WindowsOnly": []
   },
   {
@@ -13403,7 +13980,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Ausblenden"
     ],
     "Formats": [],
@@ -13429,9 +14006,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 7,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -13457,7 +14034,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
       "Jetzt sichern",
       "restic einrichten (ca. 11 MB)",
@@ -13487,9 +14064,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 11,
+    "WarmMs": 16,
     "WindowsOnly": []
   },
   {
@@ -13513,7 +14090,7 @@
       "Sehen & Bedienhilfen",
       "Trendo-Updates",
       "Geräte & Laufwerke",
-      "Mehr Einstellungen (23)",
+      "Mehr Einstellungen (22)",
       "Ausblenden",
       "Jetzt sichern"
     ],
@@ -13540,9 +14117,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 8,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -13749,7 +14326,7 @@
       "Claude",
       "Ausblenden",
       "Alle",
-      "Arbeiten & Büro (6)",
+      "Arbeiten & Büro (13)",
       "Business & Geld (3)",
       "Kreativ & Medien (13)",
       "3D, Spiele & VR (4)",
@@ -13759,11 +14336,14 @@
       "Entwickeln (2)",
       "System & Sicherheit (6)",
       "Bereit",
+      "Webseite bauen",
+      "Trendo erweitern",
+      "Projekte von GitHub holen",
+      "Programme nachbauen",
       "KI fragen",
       "KI-Team einsetzen",
       "Aufgaben automatisieren",
       "Wissen merken",
-      "Projekte von GitHub holen",
       "Kostenlose KI finden",
       "Alle Projekte anzeigen",
       "＋ Erstes Projekt anlegen",
@@ -13805,9 +14385,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 14,
+    "WarmMs": 20,
     "WindowsOnly": []
   },
   {
@@ -14031,7 +14611,7 @@
       "Bilder",
       "Musik",
       "Videos",
-      "Lokaler Datenträger (C:\\Users\\manue\\AppData\\Local\\Temp\\trendo-auftrag-T-0687-render\\dateien-test)"
+      "Lokaler Datenträger (C:\\Users\\manue\\AppData\\Local\\Temp\\trendo-render\\dateien-test)"
     ],
     "Formats": [],
     "Dependencies": [],
@@ -14057,9 +14637,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 14,
     "WindowsOnly": []
   },
   {
@@ -14281,7 +14861,10 @@
       "E-Mails & Termine",
       "Neues Projekt starten",
       "Kleine Helfer & Musik",
+      "Präsentationen gestalten",
+      "Dokumente scannen",
       "Tagesplaner",
+      "Alle 13 Einträge zeigen",
       "Online verkaufen",
       "Print on Demand",
       "Geld & Rechnungen",
@@ -14293,7 +14876,6 @@
       "Logos & Marken",
       "Podcast aufnehmen",
       "Comics & Storyboards",
-      "Alle 13 anzeigen",
       "Texte zusammenfassen",
       "Bilder mit KI",
       "Videos mit KI",
@@ -14319,9 +14901,7 @@
       "Sicher recherchieren",
       "Recherche mit Quellen",
       "Webseite bauen",
-      "Trendo erweitern",
-      "Daten schützen",
-      "System auf Gefahren prüfen"
+      "Trendo erweitern"
     ],
     "Formats": [],
     "Dependencies": [],
@@ -14347,9 +14927,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 15,
+    "WarmMs": 22,
     "WindowsOnly": []
   },
   {
@@ -14556,7 +15136,7 @@
       "KI ▾",
       "Claude",
       "kie.ai",
-      "Alle 12 anzeigen",
+      "Alle 12 Einträge zeigen",
       "Eigenes Foto wählen …",
       "Mit der Kamera aufnehmen",
       "Weiter"
@@ -14588,9 +15168,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 7,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -14832,9 +15412,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 8,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -15098,14 +15678,15 @@
       "Startseite: die neun bekannten Studios öffnen aus dem Startmenü per echtem Mausklick eine eigene Seite",
       "T-0107: Sparsam – keine Hintergrund-Unschärfe, keine Schatten und Effekte, keine Übergänge; Auswahl in den Einstellungen",
       "T-0316: Studio – „Claude“ immer in der Auftragsleiste; das Claude-Projekt des Studios trägt seine Rolle, kein Terminal",
+      "V-19: jedes Symbol der Leiste am unteren Rand trägt ein Wort",
       "Viele Studiofenster: das erste bleibt, Hinweis statt stillem Schließen",
       "W0B-02/03 (UI): Rechtsklick-Menü öffnet Einstellungen; Hintergrund wählen, Farbe passend zum Hintergrund"
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 6,
+    "WarmMs": 8,
     "WindowsOnly": []
   },
   {
@@ -15130,7 +15711,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
       "Jetzt prüfen und reparieren"
     ],
@@ -15151,9 +15732,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 8,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -15177,7 +15758,7 @@
       "Sehen & Bedienhilfen",
       "Trendo-Updates",
       "Sicherung",
-      "Mehr Einstellungen (23)",
+      "Mehr Einstellungen (22)",
       "Mehr",
       "Geräte suchen"
     ],
@@ -15199,9 +15780,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 8,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -15226,7 +15807,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
       "Zuhause (im selben WLAN)",
       "Überall – auch unterwegs",
@@ -15272,9 +15853,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 37,
+    "WarmMs": 38,
     "WindowsOnly": []
   },
   {
@@ -15300,7 +15881,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
       "Ausblenden",
       "Leistung",
@@ -15327,9 +15908,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 8,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -15344,7 +15925,6 @@
     "Functions": [],
     "Engine": [],
     "Tools": [
-      "Handy verbinden",
       "Los",
       "KI ▾",
       "Claude",
@@ -15355,7 +15935,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
       "Koppeln",
       "Erreichbarkeit prüfen",
@@ -15389,9 +15969,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 11,
+    "WarmMs": 17,
     "WindowsOnly": []
   },
   {
@@ -15406,7 +15986,6 @@
     "Functions": [],
     "Engine": [],
     "Tools": [
-      "Programme starten",
       "Los",
       "KI ▾",
       "Claude",
@@ -15417,7 +15996,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
       "Suchen",
       "Installierte & Updates anzeigen",
@@ -15452,9 +16031,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 11,
+    "WarmMs": 16,
     "WindowsOnly": []
   },
   {
@@ -15610,10 +16189,10 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Ausblenden",
       "Installieren …",
-      "Alle 35 anzeigen"
+      "Alle 35 Einträge zeigen"
     ],
     "Formats": [
       ".csv",
@@ -15674,10 +16253,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys11.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 33,
+    "WarmMs": 20,
     "WindowsOnly": []
   },
   {
@@ -15833,7 +16412,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Alles",
       "Apps",
       "Programme",
@@ -15906,10 +16485,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys11.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 13,
+    "WarmMs": 21,
     "WindowsOnly": []
   },
   {
@@ -16065,9 +16644,8 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
-      "Kopieren",
       "Nach Updates schauen",
       "Datei wählen …",
       "Prüfen und entpacken",
@@ -16139,10 +16717,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys11.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 13,
+    "WarmMs": 22,
     "WindowsOnly": []
   },
   {
@@ -16298,7 +16876,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Ausblenden",
       "Fehlende Programme von GitHub nachladen",
       "Zustimmen & fehlende kostenlose Programme installieren",
@@ -16374,10 +16952,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys11.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 32,
+    "WarmMs": 43,
     "WindowsOnly": []
   },
   {
@@ -16568,10 +17146,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys13.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 27,
+    "WarmMs": 32,
     "WindowsOnly": []
   },
   {
@@ -16734,7 +17312,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr"
     ],
     "Formats": [
@@ -16775,10 +17353,10 @@
       "src/Trendo.App/MainWindow.Hardware.cs",
       "src/Trendo.App/MainWindow.Sys13.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 14,
+    "WarmMs": 21,
     "WindowsOnly": []
   },
   {
@@ -16933,11 +17511,10 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
       "Leistung",
       "Rückfall & Lizenzen",
-      "Kopieren",
       "Jetzt messen",
       "Kette prüfen"
     ],
@@ -16974,10 +17551,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys13.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 8,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -17132,7 +17709,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Ausblenden"
     ],
     "Formats": [
@@ -17213,10 +17790,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys13.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -17371,7 +17948,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Ausblenden"
     ],
     "Formats": [
@@ -17407,10 +17984,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys13.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 8,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -17552,16 +18129,10 @@
     ],
     "FunctionCatalog": "docs/spec/kataloge/SYS-12_KATALOG.md",
     "Engine": [
-      "A11y"
+      "A11y",
+      "Position"
     ],
     "Tools": [
-      "Desktop einrichten",
-      "Einrichten & Reparieren",
-      "Geräte erkennen",
-      "Leistung anzeigen",
-      "Qualität prüfen",
-      "Schrift & Farben anpassen",
-      "Startmodus wählen",
       "Los",
       "KI ▾",
       "Claude",
@@ -17571,7 +18142,8 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (23)",
+      "Mehr Einstellungen (22)",
+      "Mehr",
       "Ausblenden",
       "Aussehen",
       "Farbe",
@@ -17614,9 +18186,17 @@
       "Volle Effekte",
       "Sparsam (Raspberry Pi)",
       "Weitermachen",
-      "Aktuelle Projekte"
+      "Aktuelle Projekte",
+      "Welche KI hilft",
+      "Geräte und Messwerte",
+      "KI-Helfer bei der Arbeit",
+      "Studios auf dem Desktop",
+      "Freie Programme",
+      "Erdkugel mit Überblick (Dein Trendo)"
     ],
-    "Formats": [],
+    "Formats": [
+      ".json"
+    ],
     "Dependencies": [],
     "Rea": "docs/claude/vorbilder/system-einstellungen-windows-gnome.md",
     "ReaSummary": "Vorbild-Analyse System: Windows-Einstellungen, GNOME-Einstellungen, macOS Systemeinstellungen, Windows-Kurzhelfer (Clean-Room)",
@@ -17663,7 +18243,7 @@
       "Startmenü: Studio aus A–Z anheften, angeheftet öffnen, lösen; Zuletzt benutzt",
       "Stil Trendo bleibt unverändert: Trendo-Kopf, Seitenspalten, Dock – keine Fremd-Leisten",
       "Studio-Fenster wie im System: Mac und GNOME – KI-Zeile ist die Titelleiste (Ampel bzw. Schließen, Titel, Zurück), Windows behält die Titelleiste; Schließen in der Kopfleiste schließt das Fenster",
-      "Studio-Ordnung: Das aufnehmende Studio und die Einstellungen zeigen die Leiste, der Knopf öffnet den Bereich",
+      "Studio-Ordnung: Das aufnehmende Studio und die Einstellungen führen die Bereiche unter „Mehr“ → „Verwandte Programme“, der Eintrag öffnet den Bereich",
       "Studio-Seiten: Überschrift ist der Name aus dem Studio-Katalog",
       "T-0107: Sparsam – keine Hintergrund-Unschärfe, keine Schatten und Effekte, keine Übergänge; Auswahl in den Einstellungen",
       "Wie GNOME: schwarze Leiste mit Aktivitäten und Uhr in der Mitte, Übersicht mit Suche und Dash, nur Schließen-Knopf im Fenster, Dateien mit „Andere Orte“",
@@ -17674,10 +18254,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys12.cs"
     ],
-    "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IN_PROGRESS / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 100,
+    "WarmMs": 143,
     "WindowsOnly": []
   },
   {
@@ -17821,6 +18401,7 @@
       "A11y",
       "DeliveryMode",
       "LicenseVerifier",
+      "Position",
       "LicenseKeys",
       "LicenseStore"
     ],
@@ -17835,13 +18416,14 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
       "Freischalten",
-      "Alle 76 anzeigen",
+      "Studios auf diesem PC: alle 83 zeigen",
       "Systemcheck ansehen"
     ],
     "Formats": [
+      ".json",
       ".txt",
       ".zip"
     ],
@@ -17884,16 +18466,17 @@
       "SYS-12-P23: Fensterposition nur auf vorhandenem Bildschirm wiederherstellen",
       "SYS-12-P25: Bericht listet Befunde je Seite",
       "SYS-12: Anzeigegröße wird auf erlaubte Stufen begrenzt",
-      "SYS-12: Anzeigegröße „Sehr groß“ wird gespeichert; F1 zeigt die Hilfe"
+      "SYS-12: Anzeigegröße „Sehr groß“ wird gespeichert; F1 zeigt die Hilfe",
+      "Studio-Seiten: Überschrift ist der Name aus dem Studio-Katalog"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Lizenz.cs",
       "src/Trendo.App/MainWindow.Sys12.cs"
     ],
-    "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IN_PROGRESS / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 32,
+    "WarmMs": 41,
     "WindowsOnly": []
   },
   {
@@ -18034,7 +18617,8 @@
     ],
     "FunctionCatalog": "docs/spec/kataloge/SYS-12_KATALOG.md",
     "Engine": [
-      "A11y"
+      "A11y",
+      "Position"
     ],
     "Tools": [
       "Los",
@@ -18046,14 +18630,16 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (23)",
+      "Mehr Einstellungen (22)",
       "Jetzt sperren",
       "Anmeldung ändern",
       "Beim Start von Trendo nach PIN/Passwort fragen",
       "Hinzufügen",
       "Kind (einfache Bedienung, Installieren nur durch Erwachsene)"
     ],
-    "Formats": [],
+    "Formats": [
+      ".json"
+    ],
     "Dependencies": [],
     "Rea": "docs/claude/vorbilder/system-einstellungen-windows-gnome.md",
     "ReaSummary": "Vorbild-Analyse System: Windows-Einstellungen, GNOME-Einstellungen, macOS Systemeinstellungen, Windows-Kurzhelfer (Clean-Room)",
@@ -18083,10 +18669,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys12.cs"
     ],
-    "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IN_PROGRESS / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -18227,7 +18813,8 @@
     ],
     "FunctionCatalog": "docs/spec/kataloge/SYS-12_KATALOG.md",
     "Engine": [
-      "A11y"
+      "A11y",
+      "Position"
     ],
     "Tools": [
       "Los",
@@ -18239,12 +18826,11 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (23)",
+      "Mehr Einstellungen (22)",
       "Mehr",
       "Sehen",
       "Hilfen",
       "Prüfen",
-      "Kopieren",
       "Einfach",
       "Erweitert",
       "Professionell",
@@ -18260,7 +18846,9 @@
       "Bewegung reduzieren (keine Animationen)",
       "Windows-Einstellungen öffnen"
     ],
-    "Formats": [],
+    "Formats": [
+      ".json"
+    ],
     "Dependencies": [],
     "Rea": "docs/claude/vorbilder/system-einstellungen-windows-gnome.md",
     "ReaSummary": "Vorbild-Analyse System: Windows-Einstellungen, GNOME-Einstellungen, macOS Systemeinstellungen, Windows-Kurzhelfer (Clean-Room)",
@@ -18295,10 +18883,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys12.cs"
     ],
-    "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IN_PROGRESS / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 22,
+    "WarmMs": 18,
     "WindowsOnly": []
   },
   {
@@ -18439,7 +19027,8 @@
     ],
     "FunctionCatalog": "docs/spec/kataloge/SYS-12_KATALOG.md",
     "Engine": [
-      "A11y"
+      "A11y",
+      "Position"
     ],
     "Tools": [
       "Los",
@@ -18451,7 +19040,7 @@
       "Sehen & Bedienhilfen",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (23)",
+      "Mehr Einstellungen (22)",
       "Automatisch nach Updates suchen und laden",
       "Sofort, sobald es geladen ist – mit 30 Sekunden Hinweis, alles wird vorher gesichert",
       "Beim nächsten Start von Trendo",
@@ -18459,7 +19048,9 @@
       "Jetzt nach Updates suchen",
       "Was ist neu?"
     ],
-    "Formats": [],
+    "Formats": [
+      ".json"
+    ],
     "Dependencies": [],
     "Rea": "docs/claude/vorbilder/system-einstellungen-windows-gnome.md",
     "ReaSummary": "Vorbild-Analyse System: Windows-Einstellungen, GNOME-Einstellungen, macOS Systemeinstellungen, Windows-Kurzhelfer (Clean-Room)",
@@ -18489,10 +19080,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys12.cs"
     ],
-    "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IN_PROGRESS / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 14,
     "WindowsOnly": []
   },
   {
@@ -18517,7 +19108,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
       "Stick oder SSD schreiben …"
     ],
@@ -18538,9 +19129,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 14,
     "WindowsOnly": []
   },
   {
@@ -18700,7 +19291,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Ausblenden",
       "Herunterladen",
       "Im Standardbrowser öffnen",
@@ -18708,7 +19299,7 @@
       "Ordner öffnen",
       "Öffnen",
       "Ordner",
-      "Alle 26 anzeigen"
+      "Alle 26 Einträge zeigen"
     ],
     "Formats": [
       ".csv",
@@ -18771,10 +19362,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys03.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 21,
+    "WarmMs": 33,
     "WindowsOnly": []
   },
   {
@@ -18934,12 +19525,11 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
       "Sicher prüfen",
       "Laden & Speichern",
       "Browser",
-      "Kopieren",
       "Datei wählen …",
       "Vergleichen",
       "Prüfen",
@@ -19009,10 +19599,10 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys03.cs"
     ],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Status": "IMPLEMENTED / Test NOT_RUN",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 29,
+    "WarmMs": 21,
     "WindowsOnly": []
   },
   {
@@ -19037,7 +19627,7 @@
       "Trendo-Updates",
       "Geräte & Laufwerke",
       "Sicherung",
-      "Mehr Einstellungen (22)",
+      "Mehr Einstellungen (21)",
       "Mehr",
       "Datei wählen …",
       "Prüfen",
@@ -19063,9 +19653,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED",
-    "Version": "0.9.103 (Stand bf19f45)",
+    "Version": "0.9.103 (Stand 0262de0)",
     "Shell": false,
-    "WarmMs": 13,
+    "WarmMs": 19,
     "WindowsOnly": []
   }
 ]

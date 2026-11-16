@@ -678,9 +678,9 @@ public partial class MainWindow
         var calc = Act("geld-kredit-rechnen", "Tilgungsplan berechnen", () => GeldKreditRechnen(), true);
         var fields = new StackPanel { Spacing = 4, Children = {
             Line(P("Kreditbetrag €", Text), F("geld-kredit-betrag", "z. B. 10.000", _krBetrag, v => _krBetrag = v), P("Sollzins % p. a.", Text), F("geld-kredit-zins", "z. B. 5", _krZins, v => _krZins = v, 80)),
-            Line(P("Laufzeit (Monate)", Text), F("geld-kredit-monate", "z. B. 60", _krMonate, v => _krMonate = v, 80), P("oder Monatsrate €", Text), F("geld-kredit-rate", "leer = aus Laufzeit", _krRate, v => _krRate = v)) } };
+            Line(P("Dauer (Monate)", Text), F("geld-kredit-monate", "z. B. 60", _krMonate, v => _krMonate = v, 80), P("oder Monatsrate €", Text), F("geld-kredit-rate", "leer = aus der Dauer", _krRate, v => _krRate = v)) } };
         if (level >= Trendo.Core.Programs.UserLevel.Erweitert)
-            fields.Children.Add(Line(P("Sondertilgung je Jahr €", Text), F("geld-kredit-sonder", "0", _krSonder, v => _krSonder = v, 100), P("Zinsbindung (Monate)", Text), F("geld-kredit-bindung", "leer = ganze Laufzeit", _krBindung, v => _krBindung = v), P("Gebühren €", Text), F("geld-kredit-gebuehr", "0", _krGebuehr, v => _krGebuehr = v, 90)));
+            fields.Children.Add(Line(P("Sondertilgung je Jahr €", Text), F("geld-kredit-sonder", "0", _krSonder, v => _krSonder = v, 100), P("Zinsbindung (Monate)", Text), F("geld-kredit-bindung", "leer = ganze Dauer", _krBindung, v => _krBindung = v), P("Gebühren €", Text), F("geld-kredit-gebuehr", "0", _krGebuehr, v => _krGebuehr = v, 90)));
         fields.Children.Add(calc);
         var sp = new StackPanel { Spacing = 8, Children = { Card(new StackPanel { Spacing = 6, Children = { H("Kredit-Rechner (Annuitätendarlehen)", 15), fields, P(Kredit.Hinweis, Muted, 11) } }) } };
         if (GeldKreditPlan is { } p)
@@ -710,7 +710,7 @@ public partial class MainWindow
             decimal Num(string t, string what) => BizJson.TryBetrag(t.Replace("%", ""), out var d) ? d : throw new FormatException($"Bitte {what} als Zahl eintragen.");
             int? Months(string t) => t.Trim().Length == 0 ? null : int.TryParse(t.Trim(), out var n) ? n : throw new FormatException("Bitte die Monate als ganze Zahl eintragen.");
             var rate = _krRate.Trim().Length == 0 ? (decimal?)null : Num(_krRate, "die Monatsrate");
-            GeldKreditPlan = Kredit.Plan(Num(_krBetrag, "den Kreditbetrag"), Num(_krZins, "den Zins"), rate is null ? Months(_krMonate) ?? throw new FormatException("Bitte Laufzeit oder Monatsrate angeben.") : null, rate,
+            GeldKreditPlan = Kredit.Plan(Num(_krBetrag, "den Kreditbetrag"), Num(_krZins, "den Zins"), rate is null ? Months(_krMonate) ?? throw new FormatException("Bitte Dauer oder Monatsrate angeben.") : null, rate,
                 DateOnly.FromDateTime(DateTime.Today), _krSonder.Trim().Length == 0 ? 0 : Num(_krSonder, "die Sondertilgung"), null, Months(_krBindung), _krGebuehr.Trim().Length == 0 ? 0 : Num(_krGebuehr, "die Gebühren"));
             _geldMsg = "";
         }
