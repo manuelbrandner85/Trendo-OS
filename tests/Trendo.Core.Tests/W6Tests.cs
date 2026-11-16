@@ -82,20 +82,18 @@ public static class Glb
 
 public class SPEC04_Xr
 {
-    [Fact(DisplayName = "SPEC-04: GLB lesen, Dreiecke zählen, Geräte-Grenzen und Bildzeit prüfen")]
+    [Fact(DisplayName = "SPEC-04: GLB lesen, Dreiecke zählen, Fehler im Modell finden")]
     public void Inspect()
     {
         using var f = new Fixture(); Directory.CreateDirectory(f.Root);
         var small = XrInspector.Inspect(Glb.Write(f.Root, 1000));
         Assert.Equal(1000, small.Triangles); Assert.Equal(1, small.Primitives); Assert.Equal("Test", small.Generator);
-        Assert.All(XrInspector.Budgets, b => Assert.True(XrInspector.Check(small, b).Ok));
         var big = XrInspector.Inspect(Glb.Write(f.Root, 1_000_000, 50));
-        var q3 = XrInspector.Check(big, XrInspector.Budgets[0]);
-        Assert.False(q3.Ok); Assert.Contains(q3.Problems, p => p.Contains("Dreiecke")); Assert.Contains(q3.Problems, p => p.Contains("Texturen"));
-        Assert.True(XrInspector.Check(big, XrInspector.Budgets[3]).Ok);
+        Assert.Equal(1_000_000, big.Triangles); Assert.Equal(50, big.Textures);
+        Assert.DoesNotContain(XrInspector.Problems(new XrModelInfo("x", 10, 1, 1, 10, 10, 1, 0, 1, 0, "")), p => p.Contains("Kein Material"));
+        Assert.Contains(XrInspector.Problems(new XrModelInfo("leer.glb", 10, 0, 0, 0, 0, 0, 0, 1, 0, "")), p => p.Contains("Keine Dreiecke"));
         var bad = Path.Combine(f.Root, "x.glb"); File.WriteAllText(bad, "kaputt");
         Assert.Throws<InvalidOperationException>(() => XrInspector.Inspect(bad));
-        Assert.Equal((13.89, true, 13.6), XrInspector.FrameBudget(72, 12));
     }
 }
 
@@ -391,14 +389,13 @@ public static class Gltf
 public class SPEC04_Plus
 {
     [Fact(DisplayName = "SPEC-04 F02: glTF lesen")] public void F02() { using var f = new Fixture(); Directory.CreateDirectory(f.Root); var p = Path.Combine(f.Root, "a.gltf"); File.WriteAllText(p, "{\"asset\":{\"version\":\"2.0\"},\"meshes\":[{\"primitives\":[{\"attributes\":{\"POSITION\":0},\"indices\":1}]}],\"accessors\":[{\"count\":4},{\"count\":6}]}"); var i = XrInspector.Inspect(p); Assert.Equal(2, i.Triangles); Assert.Equal(4, i.Vertices); }
-    [Fact(DisplayName = "SPEC-04 F06: Material-Check")] public void F06() { var i = new XrModelInfo("x", 10, 1, 1, 10, 10, 0, 0, 1, 0, ""); Assert.Contains(XrInspector.Check(i, XrInspector.Budgets[0]).Problems, p => p.Contains("Kein Material")); }
+    [Fact(DisplayName = "SPEC-04 F06: Material-Check")] public void F06() { var i = new XrModelInfo("x", 10, 1, 1, 10, 10, 0, 0, 1, 0, ""); Assert.Contains(XrInspector.Problems(i), p => p.Contains("Kein Material")); }
     [Fact(DisplayName = "SPEC-04 F07: Texturgrößen & Grafikspeicher")] public void F07() { using var f = new Fixture(); Directory.CreateDirectory(f.Root); var d = XrPlus.Detail(Gltf.Write(f.Root)); var t = Assert.Single(d.Textures); Assert.Equal((1024, 512, "Holz_Farbe"), (t.Width, t.Height, t.Name)); Assert.Equal(2796202, t.VramBytes); var jpg = new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0, 4, 0, 0, 0xFF, 0xC0, 0, 11, 8, 0, 200, 1, 44, 3, 0, 0, 0 }; Assert.Equal((300, 200), XrPlus.ImageSize(jpg)); }
     [Fact(DisplayName = "SPEC-04 F08: Maßstab prüfen")] public void F08() { using var f = new Fixture(); Directory.CreateDirectory(f.Root); Assert.StartsWith("✓", XrPlus.ScaleVerdict(XrPlus.Detail(Gltf.Write(f.Root)))); Assert.Contains("falsche Einheit", XrPlus.ScaleVerdict(XrPlus.Detail(Gltf.Write(f.Root, 0.002)))); Assert.Contains("mm/cm", XrPlus.ScaleVerdict(XrPlus.Detail(Gltf.Write(f.Root, 2000)))); }
     [Fact(DisplayName = "SPEC-04 F09: Texel-Dichte")] public void F09() { Assert.Equal(1024, XrPlus.TexelDensity(2048, 2).PxPerM); Assert.StartsWith("✓", XrPlus.TexelDensity(2048, 2).Verdict); Assert.StartsWith("⚠", XrPlus.TexelDensity(256, 2).Verdict); }
-    [Fact(DisplayName = "SPEC-04 F10: Bewegungs-Komfort")] public void F10() { Assert.Equal(100, XrPlus.Comfort(1.4, 0, true, true).Score); var c = XrPlus.Comfort(4, 120, false, false, 2); Assert.Equal(25, c.Score); Assert.Equal(4, c.Tips.Count); }
     [Fact(DisplayName = "SPEC-04 F11: Szenenliste")] public void F11() { using var f = new Fixture(); Directory.CreateDirectory(f.Root); var d = XrPlus.Detail(Gltf.Write(f.Root)); Assert.Equal(["Stuhl", "Tisch"], d.Nodes); Assert.Equal(["StuhlMesh"], d.MeshNames); }
     [Fact(DisplayName = "SPEC-04 F12: Animationen")] public void F12() { using var f = new Fixture(); Directory.CreateDirectory(f.Root); Assert.Equal(["Wackeln"], XrPlus.Detail(Gltf.Write(f.Root)).Animations); }
-    [Fact(DisplayName = "SPEC-04 F13: Prüfbericht")] public void F13() { using var f = new Fixture(); Directory.CreateDirectory(f.Root); var r = XrPlus.Report(XrPlus.Detail(Gltf.Write(f.Root))); Assert.Contains("# VR/AR-Prüfbericht: szene.glb", r); Assert.Contains("Holz_Farbe: 1024 × 512", r); Assert.Contains("Meta Quest 3", r); }
+    [Fact(DisplayName = "SPEC-04 F13: Prüfbericht")] public void F13() { using var f = new Fixture(); Directory.CreateDirectory(f.Root); var r = XrPlus.Report(XrPlus.Detail(Gltf.Write(f.Root))); Assert.Contains("# 3D-Modell-Prüfbericht: szene.glb", r); Assert.Contains("Holz_Farbe: 1024 × 512", r); Assert.Contains("## Fehler im Modell", r); Assert.DoesNotContain("Quest", r); }
     [Fact(DisplayName = "SPEC-04 F14: LOD-Plan")] public void F14() { var l = XrPlus.LodPlan(200000, 2); Assert.Equal(4, l.Count); Assert.Equal((3, 25000L, 40.0), l[3]); Assert.Equal(0, l[0].FromM); }
     [Fact(DisplayName = "SPEC-04 F15: Zeichenaufrufe je Material")] public void F15() { using var f = new Fixture(); Directory.CreateDirectory(f.Root); var d = XrPlus.Detail(Gltf.Write(f.Root)).DrawCallsPerMaterial; Assert.Equal(2, d["Holz"]); Assert.Equal(1, d["(ohne Material)"]); }
     [Fact(DisplayName = "SPEC-04 F16: Erweiterungen")] public void F16() { using var f = new Fixture(); Directory.CreateDirectory(f.Root); var n = XrPlus.ExtensionNotes(XrPlus.Detail(Gltf.Write(f.Root))); Assert.Contains("Pflicht: KHR_draco_mesh_compression", Assert.Single(n)); Assert.Contains("unbekannt", XrPlus.ExtensionNotes(XrPlus.Detail(Gltf.Write(f.Root, 2, "VENDOR_x"))).Single()); }

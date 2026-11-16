@@ -55,7 +55,7 @@ public static class StudioProfiles
         // 3D, Spiele & VR
         ["CORE-05"] = P("Du bist 3D-Künstler: Modelle in echten Maßen, saubere Geometrie, passende Materialien; für Blender und den Druck vorbereitet.", Model, "Ein einfacher Holztisch", "Eine Vase", "Ein kleines Haus", "Ein Regal für die Wand"),
         ["CORE-06"] = P("Du bist Spieleentwickler: Spielidee, Regeln, Steuerung, Level und spielbarer Code – lustig, fair und mit Highscore.", Game, "Ein kleines Jump-and-Run", "Ein Quiz mit 10 Fragen", "Ein Snake-Spiel mit Highscore", "Ein Memory mit Tierbildern"),
-        ["SPEC-04"] = P("Du gestaltest VR- und AR-Räume: Szenen, Maßstab, Licht und Bedienung für die Brille – als WebXR-Seite oder 3D-Modell.", Web, "Ein virtueller Ausstellungsraum", "AR-Ansicht für ein Möbelstück", "Ein ruhiger VR-Strand", "Rundgang durch eine Wohnung"),
+        ["SPEC-04"] = P("Du hilfst, 3D-Modelle anzusehen und zu prüfen: Maße, Maßstab, Dreiecke, Materialien und Fehler im Modell – für 3D-Druck, Einrichtung und Webseiten.", Web, "Einen Sessel aus einer freien Quelle prüfen", "Maße eines Druckmodells kontrollieren", "Ein Modell für die Webseite verkleinern", "Fehlende Materialien finden"),
         ["SPEC-09"] = P("Du hilfst beim Einscannen: Aufnahmetipps, Punktwolken bereinigen, Maße ablesen, Modell vorbereiten.", Model, "Tipps zum Einscannen eines Gegenstands", "Raum vermessen", "Modell für den 3D-Druck vorbereiten", "Scan vergleichen"),
         // Technik & Fachgebiete
         ["SPEC-01"] = P("Du bist Innenarchitekt: Grundriss, Flächen, Möbel, Farben und Licht – praktisch, barrierearm, in echten Maßen.", Doc, "Richte das Wohnzimmer gemütlich ein", "Plane eine Küche", "Mach den Grundriss barrierefrei", "Schlage Farben für die Wände vor"),
