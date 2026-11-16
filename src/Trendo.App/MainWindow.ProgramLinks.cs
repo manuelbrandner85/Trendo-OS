@@ -23,7 +23,7 @@ public partial class MainWindow
     string _letterRecoverMsg = "";
 
     /// <summary>Anschluss von „Briefe schreiben“ an Rückgängig und Notsicherung der Hülle.</summary>
-    public ProgramLink LetterLink => _letterLink ??= new ProgramLink(LetterStudio, "brief", LetterState(), "Brief");
+    public ProgramLink LetterLink => _letterLink ??= new ProgramLink(LetterStudio, "brief", LetterState(), "Brief") { Locks = ProgLocks }; // T-0711: Sperre gegen ein zweites Fenster
 
     JsonNode LetterState() => JsonSerializer.SerializeToNode(Letter, LetterJsonOpts)!;
     static bool LetterWorth(LetterDraft d) => !string.IsNullOrWhiteSpace(d.Subject) || !string.IsNullOrWhiteSpace(d.Body) || !string.IsNullOrWhiteSpace(d.Recipient);
@@ -76,13 +76,14 @@ public partial class MainWindow
     /// <summary>Takt der Hülle: angeschlossene Programme sichern ungespeicherte Änderungen (atomar, programme/sicherung).</summary>
     void LinksAutosave()
     {
-        if (_letterLink is null) return;
-        try
-        {
-            if (_letterTyping?.IsEnabled == true) LetterCommit("Text geschrieben");
-            _letterLink.Autosave(ProgBackup, LetterWorth(Letter));
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        if (_letterLink is not null)
+            try
+            {
+                if (_letterTyping?.IsEnabled == true) LetterCommit("Text geschrieben");
+                _letterLink.Autosave(ProgBackup, LetterWorth(Letter));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        SlotsAutosave(); // T-0711: die übrigen angeschlossenen Programme
     }
 
     /// <summary>Gesicherte, nicht gespeicherte Briefe (neueste zuerst) – für die Wiederherstellen-Karte.</summary>
@@ -93,7 +94,7 @@ public partial class MainWindow
     {
         var all = LetterRecoveries(); if (index < 0 || index >= all.Count) return;
         var f = all[index].File;
-        if (!restore) { ProgramLink.Discard(f); _letterRecoverMsg = "Sicherung verworfen."; return; }
+        if (!restore) { ProgramLink.Discard(f, ProgLocks); _letterRecoverMsg = "Sicherung verworfen."; return; }
         LetterLink.Autosave(ProgBackup, LetterWorth(Letter)); // der offene Brief geht nicht verloren – er bleibt als Sicherung zum Zurückholen
         if (LetterLink.Restore(f, ProgBackup) is { } s) ApplyLetter(s);
         _letterStep = 3; _letterGallery = false;

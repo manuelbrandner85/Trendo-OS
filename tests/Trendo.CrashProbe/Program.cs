@@ -70,6 +70,27 @@ if (mode == "link")
     }
 }
 
+// T-0711: „link-editor“ – wie „link“, aber mit dem Stand des Editors der Übersicht (Reiter mit Text, Kodierung, Zeilenende) und mit der Sperre des Fensters
+// (ProgramLocks): Der harte Abbruch lässt die Sperrdatei liegen – sie muss als verwaist gelten, sonst würde die Sicherung nie wieder angeboten.
+if (mode == "link-editor")
+{
+    var linkDir = Path.Combine(dir, "sicherung");
+    using var locks = new ProgramLocks(Path.Combine(dir, "sperren"));
+    var link = new ProgramLink("LINK-EDITOR", "editor", new JsonObject { ["idx"] = 0, ["docs"] = new JsonArray() }, "Editor") { Locks = locks };
+    if (link.Pending(linkDir) is [var last, ..]) link.Restore(last.File, linkDir);
+    var text = string.Concat(Enumerable.Range(0, args.Length > 2 ? int.Parse(args[2]) * 4 : 24000).Select(i => "Zeile " + i + " – Einkaufsliste: Milch, Brot, Äpfel\r\n"));
+    var m = (int)ProgramDocument.ToNumber(link.State?["n"]);
+    var swe = new Stopwatch();
+    while (true)
+    {
+        m++;
+        link.Commit("Text geschrieben", new JsonObject { ["n"] = m, ["idx"] = 0, ["docs"] = new JsonArray { new JsonObject { ["path"] = null, ["text"] = text + m, ["enc"] = "UTF-8", ["bom"] = false, ["eol"] = "CRLF", ["dirty"] = true } } });
+        Log("start " + m); swe.Restart();
+        link.Autosave(linkDir);
+        Log($"fertig {m} {swe.ElapsedMilliseconds}");
+    }
+}
+
 // Fortsetzen, wo der letzte (abgebrochene) Lauf stand – wie ein Programm nach dem Neustart
 ProgramDocument doc;
 if (File.Exists(file)) doc = ProgramDocument.Load(file, Studio);

@@ -138,8 +138,11 @@ public partial class MainWindow
                 save = new Button { Name = "wissen-save", Content = "Speichern", Background = Accent };
                 save.Click += (_, _) => Try(V, () => { Wissen.Update(page.Id, title.Text ?? "", text.Text ?? ""); _wikiEdit = false; _wissenMsg = "Gespeichert."; Show(V); });
             }
-            var cancel = Act("wissen-cancel", "Abbrechen", () => { _wikiEdit = false; _wissenMsg = ""; Show(V); });
+            var wl = WikiLink; LinkForm(wl, page?.Id ?? "neu", ("title", title), ("text", text)); // T-0711: Entwurf, Rückgängig, Notsicherung
+            save.Click += (_, _) => { if (!_wikiEdit) LinkClose(wl); }; // gespeichert (Merken/Speichern hat das Bearbeiten beendet) – Entwurf und Sicherung weg
+            var cancel = Act("wissen-cancel", "Abbrechen", () => { LinkClose(wl); _wikiEdit = false; _wissenMsg = ""; Show(V); });
             if (page is null) center.Children.Add(P("Neue Seite. Was hier steht, liest die KI bei passenden Fragen mit. Alles bleibt auf diesem PC.", Muted, 12));
+            center.Children.Add(LinkUndoRow(wl));
             center.Children.Add(title);
             // V-12 (T-0700): Verweis, Überschrift, Fett und Liste per Knopf statt „[[…]]“ tippen
             center.Children.Add(WriteMarksBar(text, "wissen",
@@ -207,6 +210,7 @@ public partial class MainWindow
         Border Col(Control c, bool scroll = false) => new() { CornerRadius = new CornerRadius(14), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Padding = new Thickness(10), VerticalAlignment = VerticalAlignment.Top,
             Child = scroll ? new ScrollViewer { Content = c, MaxHeight = 720 } : c };
         var grid = new Grid { Name = "wissen-wiki", ColumnDefinitions = new ColumnDefinitions("250,12,*,12,280"), Children = { Col(left, true), Pos(center, 2), Pos(Col(right), 4) } };
+        if (LinkRecoveryCard(WikiLink) is { } wcard) center.Children.Insert(0, wcard); // T-0711: nicht gespeicherte Seiten aus einer früheren Sitzung
         return KiPage("Wissen", grid);
     }
 }
