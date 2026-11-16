@@ -215,8 +215,9 @@ public static class GameStudio
             s = s with { Images = imgs };
         }
         s = Validate(s);
-        File.WriteAllText(Path.Combine(dir, "spiel.json"), JsonSerializer.Serialize(s, new JsonSerializerOptions { WriteIndented = true }), new UTF8Encoding(false));
-        File.WriteAllText(Path.Combine(dir, "config.js"), ConfigJs(s), new UTF8Encoding(false));
+        // T-0711: atomar – nach einem Absturz liegt die alte oder die neue Fassung vollständig da, nie eine halbe
+        AtomicFile.WriteAllText(Path.Combine(dir, "spiel.json"), JsonSerializer.Serialize(s, new JsonSerializerOptions { WriteIndented = true }));
+        AtomicFile.WriteAllText(Path.Combine(dir, "config.js"), ConfigJs(s));
         return s;
     }
 

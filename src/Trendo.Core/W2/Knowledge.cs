@@ -100,7 +100,7 @@ public sealed partial class KnowledgeStore
 
     public string ExportJson() => JsonSerializer.Serialize(_items, new JsonSerializerOptions { WriteIndented = true });
 
-    private void Save() => File.WriteAllText(_file, JsonSerializer.Serialize(_items));
+    private void Save() => AtomicFile.WriteAllText(_file, JsonSerializer.Serialize(_items)); // T-0711: atomar
 
     private static readonly HashSet<string> Stop = ["der", "die", "das", "und", "oder", "ein", "eine", "einen", "ist", "sind", "was", "wie", "wo", "wer", "ich", "du", "mit", "von", "zu", "im", "in", "am", "an", "auf", "fuer", "den", "dem", "des", "es", "nicht", "the", "a", "of", "to"];
 

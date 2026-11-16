@@ -106,7 +106,7 @@ public sealed partial class ResearchDesk
     }
 
     public IReadOnlyList<ResearchSource> SessionSources() { var f = Path.Combine(_dir, "quellen.jsonl"); return !File.Exists(f) ? [] : File.ReadAllLines(f).Where(l => l.Length > 0).Select(l => JsonSerializer.Deserialize<ResearchSource>(l)!).ToList(); }
-    public void SaveNote(string text) => File.WriteAllText(Path.Combine(_dir, "notizen.txt"), text);
+    public void SaveNote(string text) => AtomicFile.WriteAllText(Path.Combine(_dir, "notizen.txt"), text); // T-0711: atomar
     public string Note() { var f = Path.Combine(_dir, "notizen.txt"); return File.Exists(f) ? File.ReadAllText(f) : ""; }
 
     /// <summary>Beendet die Sitzung: Quellenliste und Notizen werden gelöscht (flüchtig). Optional vorher als Bericht exportieren.</summary>

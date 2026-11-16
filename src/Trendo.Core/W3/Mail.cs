@@ -110,7 +110,7 @@ public sealed partial class MailCenter
         Directory.CreateDirectory(folder);
         var safe = new string(d.Subject.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray()).Trim();
         var f = Path.Combine(folder, $"{now:yyyy-MM-dd_HHmm} {(safe == "" ? "Entwurf" : safe[..Math.Min(60, safe.Length)])}.eml");
-        File.WriteAllText(f, ToEml(d, now));
+        AtomicFile.WriteAllText(f, ToEml(d, now)); // T-0711: atomar
         _audit.Append(Principal.LocalOwner.Name, "mail.draft", $"{Path.GetFileName(f)} an {d.To.Split(',').Length} Empfänger");
         return f;
     }

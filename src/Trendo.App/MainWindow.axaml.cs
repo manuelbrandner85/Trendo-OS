@@ -939,8 +939,30 @@ public sealed partial class MainWindow : Window
     public Func<double>? VramOverride { get; set; }
     public Func<IReadOnlyList<InstalledModel>>? InstalledModelsOverride { get; set; }
     private double VramGb => VramOverride?.Invoke() ?? (_opt.Isolated ? 0 : GpuTotalGb.Value);
-    /// <summary>Vorhandene Ollama-Modelle (aus den Manifesten auf der Platte, auch ohne laufendes Ollama).</summary>
-    internal IReadOnlyList<InstalledModel> InstalledModels => InstalledModelsOverride?.Invoke() ?? KiModel.ScanManifests(KiModel.ModelRoots(_deps.ToolsRoot));
+    /// <summary>T-0712: Ersatz für GET /api/tags in Tests (null = Ollama läuft nicht). Ohne Ersatz fragt nur die echte App (nicht das isolierte Testfenster) das lokale Ollama.</summary>
+    public Func<IReadOnlyList<InstalledModel>?>? OllamaTagsOverride { get => _ollamaTagsOverride; set { _ollamaTagsOverride = value; _modelScan = null; } }
+    private Func<IReadOnlyList<InstalledModel>?>? _ollamaTagsOverride;
+    private KiModel.ModelScan? _modelScan; private DateTime _modelScanAt;
+    /// <summary>Woher die Modellliste zuletzt kam (Beleg, Protokoll).</summary>
+    internal KiModel.ModelScan? LastModelScan => _modelScan;
+    private KiModel.ModelScan ScanModels()
+    {
+        var api = OllamaTagsOverride;
+        if (api is null && !_opt.Isolated)
+            api = () => { var t = Task.Run(() => new OllamaBackend().InstalledAsync()); return t.Wait(TimeSpan.FromSeconds(3)) ? t.Result : null; };
+        return KiModel.Discover(api, KiModel.ModelRoots(_deps.ToolsRoot));
+    }
+    /// <summary>Vorhandene Ollama-Modelle (T-0712): erst das laufende Ollama (/api/tags), sonst die Manifeste an allen bekannten Orten
+    /// (<see cref="KiModel.ModelRoots"/>). 30 s zwischengespeichert; „KI prüfen“ (<see cref="RefreshKi"/>) liest im Hintergrund neu.</summary>
+    internal IReadOnlyList<InstalledModel> InstalledModels
+    {
+        get
+        {
+            if (InstalledModelsOverride is { } o) return o();
+            if (_modelScan is not { } c || DateTime.UtcNow - _modelScanAt >= TimeSpan.FromSeconds(30)) { c = _modelScan = ScanModels(); _modelScanAt = DateTime.UtcNow; }
+            return c.Models;
+        }
+    }
     /// <summary>T-0703: Standard für Chat und Agenten – eigene Wahl, sonst das beste vorhandene Modell, das zum PC passt (Regel in <see cref="KiModel"/>).</summary>
     public ModelChoice KiModelChoice => KiModel.Choose(_core.DataRoot, TotalRam, VramGb, InstalledModels);
     private string KiModelName => KiModelChoice.Model;
@@ -1046,6 +1068,7 @@ public sealed partial class MainWindow : Window
 
     private async Task RefreshKi()
     {
+        if (InstalledModelsOverride is null) { var scan = await Task.Run(ScanModels); _modelScan = scan; _modelScanAt = DateTime.UtcNow; } // T-0712: Modellliste neu, ohne die Oberfläche anzuhalten
         var ok = !_opt.Isolated && await _ollama.HasModelAsync(KiModelName);
         if (ok == _kiConnected && _kiStatus.Text != "…") return;
         _kiConnected = ok;
