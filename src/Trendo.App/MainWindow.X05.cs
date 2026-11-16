@@ -110,6 +110,7 @@ public partial class MainWindow
             Show("ki-quellen");
         };
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { scan, srcMsg } });
+        sp.Children.Add(KiStandardLine("src-standard")); // T-0703: welches Modell gerade Standard ist und warum
         sp.Children.Add(H("Reihenfolge", 14));
         var n = 0;
         foreach (var id in set.Order)
