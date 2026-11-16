@@ -279,6 +279,42 @@ if (Environment.GetEnvironmentVariable("TRENDO_KATALOG") is { Length: > 0 } repo
     var trx = trxDir is { Length: > 0 } && Directory.Exists(trxDir) ? Directory.GetFiles(trxDir, "*.trx", SearchOption.AllDirectories) : [];
     var outcomes = trx.Length > 0 ? Trendo.Core.Programs.ProgramCatalog.ReadTrx(trx) : null;
     var req = File.ReadAllLines(Path.Combine(repo, "requirements.yaml")); var types = Trendo.Core.Programs.ProgramCatalog.CoreTypes(repo);
+    // T-0687: Allgemeine Einrichtungs-Typen sagen nichts über das Fach. Ihre Quelldateien (z. B. die Liste aller Zusatzprogramme) brachten dem
+    // 3D-Programm fremde Formate (.docx, .mp3, .pdf) und Abhängigkeiten (LibreOffice, OBS …) ein.
+    foreach (var infra in new[] { "DependencyCatalog", "DependencyManager", "DependencyChecks", "StudioTools", "DesktopPlatform", "Vollpaket", "ExternalApps", "DataLocation", "ProgramGuide" }) types.Remove(infra);
+    // T-0687: Tests je Test zuordnen statt je Datei. Abschnitt eines Tests = von seinem Namen bis zum nächsten; davor steht der Kopf der Klasse.
+    // Vorher zählte nur wörtlich Show("seite"); Tests mit „const string K = "buch-programm"; w.Show(K)“ fielen durch (16 Programme mit „Tests: []“),
+    // und eine Datei, die eine Seite irgendwo öffnet, gab alle ihre Tests an dieses Programm.
+    var katalogTestName = new System.Text.RegularExpressions.Regex("DisplayName = \"((?:[^\"\\\\]|\\\\.)*)\"");
+    var katalogTests = new List<(string Head, List<(string Name, string Body)> Tests)>();
+    foreach (var tf in Directory.EnumerateFiles(Path.Combine(repo, "tests"), "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")).OrderBy(f => f, StringComparer.Ordinal))
+    {
+        var tt = File.ReadAllText(tf); var tm = katalogTestName.Matches(tt); if (tm.Count == 0) continue;
+        var tl = new List<(string Name, string Body)>();
+        for (var i = 0; i < tm.Count; i++) tl.Add((System.Text.RegularExpressions.Regex.Unescape(tm[i].Groups[1].Value), tt[tm[i].Index..(i + 1 < tm.Count ? tm[i + 1].Index : tt.Length)]));
+        katalogTests.Add((tt[..tm[0].Index], tl));
+    }
+    // Kennungen der Seiten als öffentliche Konstanten des Programms (z. B. ArtKey = "kuenstler-programm"); Tests benutzen sie als MainWindow.ArtKey.
+    // Nur eindeutige Namen – kurze Namen wie „K“ gibt es in vielen Dateien mit verschiedenen Werten.
+    var katalogAppKeys = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+    foreach (var af in Directory.EnumerateFiles(Path.Combine(repo, "src", "Trendo.App"), "*.cs", SearchOption.TopDirectoryOnly))
+        foreach (System.Text.RegularExpressions.Match km in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(af), "\\b(\\w+Key) = \"([a-z0-9]+(?:-[a-z0-9]+)*)\"[;,]"))
+            (katalogAppKeys.TryGetValue(km.Groups[1].Value, out var ks) ? ks : katalogAppKeys[km.Groups[1].Value] = []).Add(km.Groups[2].Value);
+    List<string> KatalogTestsOf(Trendo.Core.Programs.ProgramEntry pe)
+    {
+        var pid = System.Text.RegularExpressions.Regex.Escape(pe.Id); var pst = System.Text.RegularExpressions.Regex.Escape(pe.Studio);
+        var keyNames = katalogAppKeys.Where(k => k.Value.Count == 1 && k.Value.Contains(pe.Id)).Select(k => System.Text.RegularExpressions.Regex.Escape(k.Key)).ToList();
+        var viaConst = keyNames.Count == 0 ? "" : $"|MainWindow\\.({string.Join("|", keyNames)})\\b";
+        var opens = new System.Text.RegularExpressions.Regex($"Show\\(\"{pid}\"\\)|\\w+ = \"{pid}\"[;,]|StudioPages\\[\"{pst}\"\\]" + viaConst);
+        var named = new System.Text.RegularExpressions.Regex($"(^|[^A-Z0-9-]){pst}([^0-9]|$)");
+        var names = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var (head, tests) in katalogTests)
+        {
+            var whole = opens.IsMatch(head);
+            foreach (var (name, body) in tests) if (whole || named.IsMatch(name) || opens.IsMatch(body)) names.Add(name);
+        }
+        return names.ToList();
+    }
     var entries = new List<Trendo.Core.Programs.ProgramEntry>();
     foreach (var e in win.ProgramCatalogRuntime())
     {
@@ -296,6 +332,15 @@ if (Environment.GetEnvironmentVariable("TRENDO_KATALOG") is { Length: > 0 } repo
         catch (Exception ex) when (ex is InvalidOperationException or IOException or ArgumentException) { }
         foreach (var old in win.Windows.Stack.Reverse().Skip(3).ToList()) win.CloseWindow(old.Id);
         var full = Trendo.Core.Programs.ProgramCatalog.Enrich(e with { WarmMs = warm, Type = ui, Tools = e.Tools.Count > 0 ? e.Tools : tools, Ui = ui.Concat(e.Shell ? ["Menüband", "Eigenschaften", "Statusleiste", "Dokument-Reiter"] : []).ToList() }, repo, req, types);
+        // T-0687: Tests je Test; Programme der Programm-Hülle, die sich eine Quelldatei mit anderen teilen, nennen nur ihre eigenen Exportformate
+        // (die Formate der ganzen Datei gehören nicht einem Programm); entfernte Studios gelten nicht mehr als geprüft.
+        var sharedFile = e.Shell && full.SourceFiles.Sum(sf => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(Path.Combine(repo, sf)), @"new ProgramSpec\(").Count) > 1;
+        full = full with
+        {
+            Tests = KatalogTestsOf(full),
+            Formats = sharedFile ? e.Formats.Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList() : full.Formats,
+            Status = Trendo.App.StudioCatalog.Removed.Contains(full.Studio) ? "Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: " + full.Status + ")" : full.Status,
+        };
         entries.Add(full);
         var dir = Path.Combine(outDir, full.Id); Directory.CreateDirectory(dir);
         foreach (var (name, text) in Trendo.Core.Programs.ProgramCatalog.Docs(full, outcomes, trx.Length > 0 ? string.Join(", ", trx.Select(Path.GetFileName)) : null)) // nur Dateinamen: keine Pfade mit Benutzer- oder Rechnernamen

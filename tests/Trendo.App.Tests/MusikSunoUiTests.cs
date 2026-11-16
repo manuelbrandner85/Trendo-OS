@@ -396,6 +396,8 @@ public class MusikSuno_Ui
             var rem = await w.MsRemaster(s.Id);
             Assert.NotNull(rem); Assert.Equal("Hafenlied – Remaster", rem!.Title); Assert.Equal("remaster", rem.Kind);
             Assert.Contains("task_type=cover", fake.Requests[^1]); Assert.Contains("audio_cover_strength=0.85", fake.Requests[^1]);
+            // T-0687: ohne FFmpeg sind Zuschneiden und Abschnitt entfernen ungeprüft – ehrlich überspringen statt grün melden
+            if (ff is null) Assert.Skip("Übersprungen – FFmpeg fehlt auf diesem PC: Zuschneiden und Abschnitt entfernen wurden nicht geprüft.");
         }
         finally { w.Close(); }
     }
