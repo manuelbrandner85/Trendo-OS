@@ -78,7 +78,7 @@ public sealed partial class MainWindow
     }
 
     /// <summary>Kopf eines Programms im Stil des Systems; liefert, was über die Arbeitsfläche kommt.</summary>
-    Control OsProgramChrome(ProgramSpec spec, List<(string Group, List<Control> Items)> groups, Control tabs, int docCount)
+    Control OsProgramChrome(ProgramSpec spec, List<(string Group, List<Control> Items)> groups, Control tabs, int docCount, Control? menuBar = null)
     {
         var model = OsMenuModel(groups);
         _osAppMenus[spec.Key] = (spec.Title, model);
@@ -95,8 +95,15 @@ public sealed partial class MainWindow
         {
             case "windows":
             {
-                var menu = new Menu { Name = "prog-menubar", Margin = new Thickness(0, 0, 0, 2) };
-                foreach (var (g, items) in model) { var top = new MenuItem { Name = "menubar-" + g, Header = g }; foreach (var i in items) top.Items.Add(ToMenuItem(i)); menu.Items.Add(top); }
+                // T-0710: dieselbe Menüleiste wie in allen Programmen (Kürzel rechts, ausgegraute Einträge, Untermenüs, Alt/F10); ohne sie die alte aus den Knöpfen
+                Control menu;
+                if (menuBar is not null) { menuBar.Margin = new Thickness(0, 0, 0, 2); menu = menuBar; }
+                else
+                {
+                    var m = new Menu { Name = "prog-menubar", Margin = new Thickness(0, 0, 0, 2) };
+                    foreach (var (g, items) in model) { var top = new MenuItem { Name = "menubar-" + g, Header = g }; foreach (var i in items) top.Items.Add(ToMenuItem(i)); m.Items.Add(top); }
+                    menu = m;
+                }
                 var band = new StackPanel { Name = "prog-ribbon", Orientation = Orientation.Horizontal };
                 foreach (var (g, items) in groups.Where(x => x.Group is not ("Datei" or "Hilfe")))
                 { if (band.Children.Count > 0) band.Children.Add(Sep(40)); band.Children.Add(Group(g, items, true)); }

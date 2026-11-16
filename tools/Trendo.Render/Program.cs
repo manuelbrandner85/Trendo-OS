@@ -1184,10 +1184,34 @@ if (Environment.GetEnvironmentVariable("TRENDO_PHONE") is { Length: > 0 } phoneA
 }
 for (var i = 0; i < (Environment.GetEnvironmentVariable("TRENDO_TILES") == "1" ? 200 : 40); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(50); } // Kartenkacheln brauchen etwas länger
 var frame = win.CaptureRenderedFrame();
+Avalonia.Media.Imaging.Bitmap? composed = null;
+if (Environment.GetEnvironmentVariable("TRENDO_MENU_OPEN") is { Length: > 0 } menuKey && frame is not null) // T-0710: Menü der Menüleiste aufgeklappt zeigen (Alt+Buchstabe), Klappliste ins Bild setzen
+{
+    win.MenuOpenTop(menuKey[0]);
+    for (var i = 0; i < 10; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(30); }
+    var open = win.ActiveMenuBar()?.GetLogicalDescendants().OfType<MenuItem>().LastOrDefault(m => m.IsSubMenuOpen);
+    var item = open?.Items.OfType<MenuItem>().FirstOrDefault();
+    if (open is not null && item is not null && TopLevel.GetTopLevel(item) is { } pop && !ReferenceEquals(pop, win))
+    {
+        frame = win.CaptureRenderedFrame()!;
+        var popFrame = pop.CaptureRenderedFrame();
+        var at = open.Parent is MenuItem ? open.TranslatePoint(new Point(open.Bounds.Width, 0), win) : open.TranslatePoint(new Point(0, open.Bounds.Height), win);
+        var rtb = new Avalonia.Media.Imaging.RenderTargetBitmap(frame.PixelSize, frame.Dpi);
+        using (var dc = rtb.CreateDrawingContext())
+        {
+            dc.DrawImage(frame, new Rect(frame.Size));
+            if (popFrame is not null && at is { } a) dc.DrawImage(popFrame, new Rect(a, popFrame.Size));
+        }
+        composed = rtb;
+        Console.WriteLine($"Menü offen: {open.Name} an {at}");
+    }
+    else if (open is not null && item is not null) { composed = win.CaptureRenderedFrame(); Console.WriteLine("Menü offen (Überlagerung im Fenster): " + open.Name); }
+    else Console.WriteLine($"Menü konnte nicht aufgeklappt gezeigt werden: open={open?.Name} item={item?.Name} top={(item is null ? null : TopLevel.GetTopLevel(item)?.GetType().Name)} bar={win.ActiveMenuBar()?.Name}");
+}
 if (Environment.GetEnvironmentVariable("TRENDO_DUMP") is { Length: > 0 } dump) // Lage benannter Bausteine ausgeben (Layout-Fehlersuche)
     foreach (var c in Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(win).OfType<Control>().Where(c => c.Name is { } n && dump.Split(',').Any(n.StartsWith)))
         Console.WriteLine($"{c.Name}: {c.Bounds} desired={c.DesiredSize} @ {c.TranslatePoint(new Point(0, 0), win)}");
-frame!.Save(outPath);
+if (composed is not null) composed.Save(outPath); else frame!.Save(outPath);
 Console.WriteLine($"OK {outPath}");
 foreach (var crash in CrashLog.List(root).Take(1)) Console.Error.WriteLine("ABSTURZ beim Rendern:" + Environment.NewLine + File.ReadAllText(crash));
 Directory.Delete(root, true);
