@@ -147,6 +147,10 @@ public static class StudioCatalog
     /// Modell-Prüfer und 3D-Bibliothek bleiben, weil 3D-Druck und Architektur sie nutzen.</summary>
     public static readonly IReadOnlySet<string> Removed = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "SPEC-07", "SPEC-04", "SPEC-16", "CORE-09" };
 
+    /// <summary>T-0720: gelöscht (Nutzerentscheidung 16.11.2026) – Teil von <see cref="Removed"/>. Es gibt keinen Code, keine Seite, keinen KI-Auftrag, kein Team, kein Profil und kein Fachwissen mehr;
+    /// nur Kennung, Name, Symbol und Bild bleiben (wie bei SPEC-07).</summary>
+    public static readonly IReadOnlySet<string> Deleted = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "SPEC-16", "CORE-09" };
+
     /// <summary>Zusammengelegt (Freigabe 09.11.2026): Das Studio steht nicht mehr in der Übersicht, bleibt aber über die Suche und die Leiste des aufnehmenden Studios erreichbar. Keine Funktion geht verloren.</summary>
     public static readonly IReadOnlyDictionary<string, string> FoldedInto = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
