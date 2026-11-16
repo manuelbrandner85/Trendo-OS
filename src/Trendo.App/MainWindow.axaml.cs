@@ -924,20 +924,53 @@ public sealed partial class MainWindow : Window
     }
 
     private static long TotalRam => GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
-    private string KiModelName => KiModel.Current(_core.DataRoot, TotalRam, _deps.HasModel);
+    /// <summary>T-0703: gesamter Grafikspeicher (NVIDIA, einmal gemessen); 0 = keine messbare Grafikkarte.</summary>
+    private static readonly Lazy<double> GpuTotalGb = new(() => SystemMetrics.GpuMemory()?.TotalGb ?? 0);
+    /// <summary>Für Tests: Grafikspeicher in GB und vorhandene Modelle ersetzen.</summary>
+    public Func<double>? VramOverride { get; set; }
+    public Func<IReadOnlyList<InstalledModel>>? InstalledModelsOverride { get; set; }
+    private double VramGb => VramOverride?.Invoke() ?? (_opt.Isolated ? 0 : GpuTotalGb.Value);
+    /// <summary>Vorhandene Ollama-Modelle (aus den Manifesten auf der Platte, auch ohne laufendes Ollama).</summary>
+    internal IReadOnlyList<InstalledModel> InstalledModels => InstalledModelsOverride?.Invoke() ?? KiModel.ScanManifests(KiModel.ModelRoots(_deps.ToolsRoot));
+    /// <summary>T-0703: Standard für Chat und Agenten – eigene Wahl, sonst das beste vorhandene Modell, das zum PC passt (Regel in <see cref="KiModel"/>).</summary>
+    public ModelChoice KiModelChoice => KiModel.Choose(_core.DataRoot, TotalRam, VramGb, InstalledModels);
+    private string KiModelName => KiModelChoice.Model;
+    /// <summary>Kleinere vorhandene Modelle, auf die die KI ausweicht, wenn das gewählte nicht lädt oder zu lange schweigt.</summary>
+    private IReadOnlyList<string> KiFallbacks(string model) => KiModel.Fallbacks(model, InstalledModels);
+    private void KiModelFailed(string model, string reason) { try { KiModel.Demote(_core.DataRoot, model, reason, _core.Audit); } catch (IOException) { } }
+
+    /// <summary>Ein Satz für KI-Quellen und KI-Bibliothek: welches Modell gerade Standard ist und warum.</summary>
+    private Control KiStandardLine(string name)
+    {
+        var c = KiModelChoice;
+        var t = new TextBlock { Name = name, Text = $"Standard für Chat und Agenten: {c.Model}. {c.Reason}", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+        return t;
+    }
 
     private Control KiModelChooser()
     {
         var sp = new StackPanel { Spacing = 6 };
-        sp.Children.Add(P($"Modell: {KiModelName}. Arbeitsspeicher: {TotalRam / (1024 * 1024 * 1024.0):0} GB – {(KiModel.RecommendLarge(TotalRam) ? "Qwen2.5 7B empfohlen" : "Qwen2.5 0.5B empfohlen")}.", Text));
+        var choice = KiModelChoice;
+        sp.Children.Add(P($"Modell: {choice.Model}. {choice.Reason}", Text));
+        var auto = new Button { Name = "btn-model-auto", Content = choice.ByUser ? "Automatisch wählen (empfohlen)" : "✓ Automatisch (empfohlen)", IsEnabled = choice.ByUser };
+        auto.Click += async (_, _) => { KiModel.SelectAuto(_core.DataRoot, _core.Audit); _kiConnected = false; await RefreshKi(); Show("ki"); };
+        sp.Children.Add(auto);
+        var have = InstalledModels;
+        foreach (var im in have.Where(h => KiModel.IsGeneralChat(h.Tag)).OrderByDescending(h => h.Bytes))
+        {
+            var tag = im.Tag; var on = choice.ByUser && choice.Model == tag;
+            var b = new Button { Name = "btn-model-use-" + tag.Replace(':', '-'), Content = on ? $"✓ {tag}" : $"{tag} verwenden ({im.Bytes / (1024.0 * 1024 * 1024):0.0} GB)", IsEnabled = !on };
+            b.Click += async (_, _) => { KiModel.SelectInstalled(_core.DataRoot, tag, InstalledModels, _core.Audit); _kiConnected = false; await RefreshKi(); Show("ki"); };
+            sp.Children.Add(b);
+        }
         foreach (var (m, id, label) in new[] { (DependencyCatalog.LocalModel, "model", "Qwen2.5 0.5B (klein, schnell)"), (DependencyCatalog.LargeModel, "model-7b", "Qwen2.5 7B (besseres Deutsch, ~4,7 GB)") })
         {
-            var have = _deps.HasModel(m);
-            var b = new Button { Name = "btn-model-" + id, Content = have ? (KiModelName == m ? $"{label}" : $"{label} verwenden") : $"{label} herunterladen (Zustimmung)", IsEnabled = !_depBusy, Background = KiModelName == m ? Accent : null };
+            if (_deps.HasModel(m)) continue; // vorhandene stehen oben in der Liste
+            var b = new Button { Name = "btn-model-" + id, Content = $"{label} herunterladen (Zustimmung)", IsEnabled = !_depBusy };
             b.Click += async (_, _) =>
             {
                 if (!_deps.IsInstalled(DependencyCatalog.Get(id))) { _deps.GiveConsent(Principal.LocalOwner); await InstallOne(DependencyCatalog.Get(id), refresh: false); }
-                if (_deps.HasModel(m)) { KiModel.Select(_core.DataRoot, m, _core.Audit); _kiConnected = false; await RefreshKi(); }
+                _kiConnected = false; await RefreshKi();
                 Show("ki");
             };
             sp.Children.Add(b);

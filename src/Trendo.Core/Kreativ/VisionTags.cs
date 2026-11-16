@@ -30,12 +30,17 @@ public static partial class VisionTags
     [GeneratedRegex(@"^\W*(?:schlagw(?:o|ö)rter?|stichw(?:o|ö)rter?|tags|keywords)\W*\s*:\s*(.+)$", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
     private static partial Regex TagLineRx();
 
+    /// <summary>T-0703: Qwen 2.5 VL schreibt die Schlagworte oft ohne Zeilenumbruch hinter den letzten Satz („… alltäglich. Schlagworte: Hund, …“).</summary>
+    [GeneratedRegex(@"(?<=[.!?…])\s*\W*(?:schlagw(?:o|ö)rter?|stichw(?:o|ö)rter?|tags|keywords)\W*\s*:\s*([^\n]+)$", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+    private static partial Regex TagInlineRx();
+
     /// <summary>Antwort des Modells in Beschreibung und Schlagworte trennen. Ohne Schlagwort-Zeile: nur Beschreibung, keine erfundenen Schlagworte.</summary>
     public static (string Description, IReadOnlyList<string> Tags) ParseDescription(string? answer)
     {
         var a = (answer ?? "").Replace("\r", "").Trim();
         if (a.Length == 0) return ("", []);
         var m = TagLineRx().Match(a);
+        if (!m.Success) m = TagInlineRx().Match(a);
         var tags = m.Success ? CleanTags(m.Groups[1].Value.Split([',', ';', '·', '|'])) : [];
         var desc = (m.Success ? a.Remove(m.Index, m.Length) : a).Replace("**", "").Trim();
         desc = Regex.Replace(desc, @"^\W*(?:beschreibung)\s*:\s*", "", RegexOptions.IgnoreCase).Trim();

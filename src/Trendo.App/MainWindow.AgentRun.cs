@@ -25,7 +25,7 @@ public partial class MainWindow
         IReadOnlyList<IKiBackend> All() => KiBackendsOverride?.Invoke() ?? DefaultKiBackends();
         return model == "claude"
             ? new IntelligenceCore(_core.DataRoot, _core.Audit, () => All().Where(b => b is IMainKiBackend).ToList())
-            : new IntelligenceCore(_core.DataRoot, _core.Audit, () => All().Where(b => b is not IRemoteKiBackend).ToList());
+            : new IntelligenceCore(_core.DataRoot, _core.Audit, () => All().Where(b => b is not IRemoteKiBackend).ToList()) { LocalFallbacks = KiFallbacks, LocalModelFailed = KiModelFailed };
     }
 
     /// <summary>Dienste für Agenten-Werkzeuge. <paramref name="page"/>: Seite, die live neu gezeichnet wird; null = Lauf ohne Person (Ablauf) – dann gibt es keine Zustimmung.</summary>

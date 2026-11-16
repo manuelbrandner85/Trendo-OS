@@ -152,7 +152,11 @@ int SevenZip()
 async Task<int> Ollama()
 {
     var exe = PathOf("ollama"); if (exe is null) return Blocked("Ollama fehlt (Vollpaket ollama/ollama.exe oder eigene Installation).");
-    if (!deps.HasModel(DependencyCatalog.LocalModel)) return Blocked($"Das Modell {DependencyCatalog.LocalModel} ist nicht geladen.");
+    // T-0703: dasselbe Modell, das Trendo automatisch wählt (bestes vorhandenes, das zum PC passt) – nicht mehr fest das kleinste
+    var have = KiModel.ScanManifests(KiModel.ModelRoots(tools));
+    var choice = KiModel.Best(have, (long)GC.GetGCMemoryInfo().TotalAvailableMemoryBytes, SystemMetrics.GpuMemory()?.TotalGb ?? 0);
+    if (have.All(h => h.Tag != choice.Model)) return Blocked("Es ist noch kein allgemeines Sprachmodell geladen.");
+    Say($"Automatisch gewählt: {choice.Model} – {choice.Reason}");
     using var http = new HttpClient { BaseAddress = new Uri("http://127.0.0.1:11434/"), Timeout = TimeSpan.FromMinutes(5) };
     async Task<bool> Up() { try { return (await http.GetAsync("api/tags")).IsSuccessStatusCode; } catch (HttpRequestException) { return false; } catch (TaskCanceledException) { return false; } }
     Process? mine = null;
@@ -168,7 +172,7 @@ async Task<int> Ollama()
     try
     {
         var sw = Stopwatch.StartNew();
-        var res = await http.PostAsJsonAsync("api/generate", new { model = DependencyCatalog.LocalModel, prompt = "Wie viel ist 17 plus 25? Antworte nur mit der Zahl.", stream = false, options = new { temperature = 0 } });
+        var res = await http.PostAsJsonAsync("api/generate", new { model = choice.Model, prompt = "Was ist 17 + 25? Antworte nur mit der Zahl.", stream = false, options = new { temperature = 0 } });
         var body = await res.Content.ReadAsStringAsync(); var answer = JsonNode.Parse(body)?["response"]?.GetValue<string>() ?? "";
         Say($"Antwort nach {sw.Elapsed.TotalSeconds:0.0} s: {answer.Trim()}");
         return res.IsSuccessStatusCode && answer.Contains("42") ? 0 : 1;
