@@ -108,14 +108,14 @@ public sealed partial class AgentCenter
         var id = $"eigen.{studio.ToLowerInvariant()}.{(slug.Length == 0 ? "rolle" : slug)}";
         for (var n = 2; list.Any(r => r.Id == id) || Roles.Any(r => r.Id == id); n++) id = $"eigen.{studio.ToLowerInvariant()}.{slug}-{n}";
         var role = new AgentRole(id, name.Trim(), does.Trim(), StudioTeams.Prompt(new StudioRole(id, name.Trim(), does.Trim().TrimEnd('.'), focus.Trim().Length > 0 ? focus.Trim() : "sorgfältig und ehrlich", mayWriteFiles), sn), mayWriteFiles, studio);
-        list.Add(role); File.WriteAllText(CustomFile, JsonSerializer.Serialize(list));
+        list.Add(role); AtomicFile.WriteAllText(CustomFile, JsonSerializer.Serialize(list)); // T-0717: atomar
         _audit.Append(Principal.LocalOwner.Name, "agent.rolle.neu", $"{id} studio={studio}");
         return role;
     }
     public bool RemoveCustomRole(string id)
     {
         var list = CustomRoles().ToList(); var n = list.RemoveAll(r => r.Id == id);
-        if (n > 0) { File.WriteAllText(CustomFile, JsonSerializer.Serialize(list)); _audit.Append(Principal.LocalOwner.Name, "agent.rolle.entfernt", id); }
+        if (n > 0) { AtomicFile.WriteAllText(CustomFile, JsonSerializer.Serialize(list)); _audit.Append(Principal.LocalOwner.Name, "agent.rolle.entfernt", id); }
         return n > 0;
     }
     /// <summary>Rolle mit eigenen Rollen dieser Person.</summary>
