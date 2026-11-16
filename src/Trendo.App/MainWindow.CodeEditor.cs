@@ -193,7 +193,7 @@ public partial class MainWindow
         CodeSave(all: true); _ceTab = "ausgabe";
         if (!CodeMayStart(out var why)) { _ceOut = why; return; }
         var p = DevBuild.Detect(root);
-        CodeStart("publish", "Paket wird gebaut … (beim ersten Mal lädt .NET die Laufzeit, das dauert)", async (line, ct) =>
+        CodeStart("publish", "Paket wird gebaut … (beim ersten Mal lädt .NET noch Bestandteile nach, das dauert)", async (line, ct) =>
         {
             var pkg = await DevBuild.PublishAsync(p, line, ct);
             _ui.Post(() => _cePkg = pkg);
