@@ -154,6 +154,18 @@ public sealed class ProgramDocument
         Data = JsonNode.Parse(m.Data)!.AsObject(); Dirty = m.Dirty; Changed = m.Changed; Restored?.Invoke(this);
     }
 
+    /// <summary>T-0728: Alle Rückgängig-Schritte seit <paramref name="since"/> werden EIN Schritt mit <paramref name="label"/> (Stand davor = Stand beim Merken).
+    /// Für Aufträge, die das Dokument in mehreren Zügen ändern (Claude-Brücke). Daten und Wiederholen bleiben unberührt. true = es wurde zusammengefasst.</summary>
+    public bool Squash(Mark since, string label)
+    {
+        var n = _undo.Count - since.Undo;
+        if (n < 2) return false;
+        (string Data, string Label) first = default;
+        for (var i = 0; i < n; i++) first = _undo.Pop();
+        _undo.Push((first.Data, label));
+        return true;
+    }
+
     static void Trim(Stack<(string, string)> s) { var keep = s.Take(MaxUndo).Reverse().ToList(); s.Clear(); foreach (var x in keep) s.Push(x); }
 
     // ---------- Werte bequem lesen/schreiben ----------

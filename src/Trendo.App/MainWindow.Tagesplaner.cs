@@ -1,7 +1,10 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Trendo.Core.Kreativ;
 using Trendo.Core.Programs;
 
@@ -34,7 +37,7 @@ public partial class MainWindow
             if (!DateTime.TryParse(Js(o["s"]), CultureInfo.InvariantCulture, DateTimeStyles.None, out var s) || !DateTime.TryParse(Js(o["e"]), CultureInfo.InvariantCulture, DateTimeStyles.None, out var e) || e <= s) continue;
             var kind = Js(o["kind"]) == DayPlanner.Pause ? DayPlanner.Pause : DayPlanner.Work;
             var item = Js(o["item"]) is { Length: > 0 } it && items.TryGetValue(it, out var x) ? x : null;
-            res.Add(new TimelineBlock { Key = "p:" + i, Title = item?.Title ?? Js(o["title"]), Kind = kind, Start = DpMin(s, day), End = DpMin(e, day), Done = item?.Done == true, HasTask = item is not null });
+            res.Add(new TimelineBlock { Key = "p:" + i, Title = item?.Title ?? Js(o["title"]), Kind = kind, Start = DpMin(s, day), End = DpMin(e, day), Done = item?.Done == true, HasTask = item is not null, Pinned = Js(o["pin"]) == "ja" });
         }
         return res;
     }
@@ -71,6 +74,7 @@ public partial class MainWindow
             }
             if ((x["plan"] as JsonArray)?[idx] is not JsonObject po) return;
             po["s"] = DpIso(day, start); po["e"] = DpIso(day, end);
+            po["pin"] = "ja"; // T-0728: von Hand verschoben – „Tag planen“ lässt ihn stehen
             if (end - start != old.End - old.Start && Js(po["item"]) is { Length: > 0 } item)
                 foreach (var t in (x["tasks"] as JsonArray ?? []).OfType<JsonObject>().Where(t => Js(t["id"]) == item)) t["min"] = (end - start).ToString(CultureInfo.InvariantCulture);
         });
@@ -98,7 +102,7 @@ public partial class MainWindow
             {
                 if (tid.Length > 0) { if (x["tasks"] is not JsonArray ts) x["tasks"] = ts = []; ts.Add(DpTaskJson(new DayPlanner.Item(tid, "Neue Aufgabe", len))); }
                 if (x["plan"] is not JsonArray p) x["plan"] = p = [];
-                p.Add(new JsonObject { ["s"] = DpIso(day, start), ["e"] = DpIso(day, end), ["title"] = tid.Length > 0 ? "Neue Aufgabe" : "Pause", ["kind"] = kind == DayPlanner.Pause ? DayPlanner.Pause : DayPlanner.Work, ["item"] = tid });
+                p.Add(new JsonObject { ["s"] = DpIso(day, start), ["e"] = DpIso(day, end), ["title"] = tid.Length > 0 ? "Neue Aufgabe" : "Pause", ["kind"] = kind == DayPlanner.Pause ? DayPlanner.Pause : DayPlanner.Work, ["item"] = tid, ["pin"] = "ja" });
                 key = "p:" + (p.Count - 1);
             });
         }
@@ -167,6 +171,7 @@ public partial class MainWindow
             if (b.HasTask && DpItemOf(d, k) is { } item) I("erledigt", b.Done ? "Wieder offen" : "Erledigt", () => DayPlanToggle(d, item, !b.Done));
             I("laenger", "15 Minuten länger", () => DayBlockChange(d, k, b.Start, Math.Min(24 * 60, b.End + 15)), b.End < 24 * 60);
             I("kuerzer", "15 Minuten kürzer", () => DayBlockChange(d, k, b.Start, b.End - 15), b.End - b.Start > 15);
+            if (b.Pinned) I("loesen", "Beim Planen neu verteilen", () => DayBlockUnpin(d, k)); // T-0728
             m.Items.Add(new Separator());
             I("loeschen", b.Kind == DayPlanner.Work ? "Aus dem Plan nehmen" : "Löschen", () => DayBlockDelete(d, k), gesture: "Delete");
         }
@@ -201,6 +206,120 @@ public partial class MainWindow
         };
         tl.MenuAt = (k, m) => DayMenu(d, k, m);
         return tl;
+    }
+
+    /// <summary>T-0728: Block wieder freigeben – „Tag planen“ darf ihn neu verteilen.</summary>
+    public void DayBlockUnpin(ProgramDocument d, string key)
+    {
+        if (DpKey(key) is not ("p", _, var idx)) return;
+        d.Edit("Wieder frei planen", x => { if ((x["plan"] as JsonArray)?[idx] is JsonObject po) po.Remove("pin"); });
+        _progMsg[DayKey] = "„Tag planen“ verteilt diesen Block wieder neu.";
+    }
+
+    // ───────────── T-0728 (offen aus T-0719): Wochenansicht ─────────────
+
+    /// <summary>Tag oder Woche rechts im Tagesplaner (gilt bis zum Neustart).</summary>
+    public bool DayWeek { get; set; }
+
+    Control DayViewSwitch()
+    {
+        Button B(string name, string text, bool on, bool week)
+        {
+            var b = new Button { Name = name, Content = text, Padding = new Thickness(12, 3), FontSize = 12, Background = Brushes.Transparent, Foreground = Text, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8) };
+            if (on) QuietGold(b);
+            b.Click += (_, _) => { DayWeek = week; Show(DayKey); };
+            return b;
+        }
+        return new StackPanel { Name = "dp-view", Orientation = Orientation.Horizontal, Spacing = 6, Children = { B("dp-view-tag", "Tag", !DayWeek, false), B("dp-view-woche", "Woche", DayWeek, true) } };
+    }
+
+    /// <summary>Montag der Woche, in der <paramref name="day"/> liegt.</summary>
+    static DateTime DpMonday(DateTime day) => day.Date.AddDays(-(((int)day.DayOfWeek + 6) % 7));
+
+    /// <summary>Tagespläne der Woche: offene Dokumente zuerst, dann gespeicherte Tagesplaner-Dateien (Arbeitsordner und „Zuletzt“). Datum → (offenes Dokument, Datei, Blöcke).</summary>
+    public Dictionary<DateTime, (ProgramDocument? Doc, string? File, List<TimelineBlock> Blocks)> DayWeekPlans(DateTime monday)
+    {
+        var res = new Dictionary<DateTime, (ProgramDocument?, string?, List<TimelineBlock>)>();
+        var open = _progDocs.GetValueOrDefault(DayKey) ?? [];
+        void Take(ProgramDocument doc, string? file)
+        {
+            var day = DpDay(doc);
+            if (day < monday || day >= monday.AddDays(7) || res.ContainsKey(day)) return;
+            res[day] = (file is null ? doc : null, file ?? doc.Path, DayBlocks(doc));
+        }
+        foreach (var doc in open) Take(doc, null);
+        var files = new List<string>();
+        try { var dir = WorkFolder("Tagesplaner"); if (Directory.Exists(dir)) files.AddRange(Directory.GetFiles(dir, "*" + ProgramDocument.Extension)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        files.AddRange(ProgRecent.Get("STUDIO-DAYPLAN-01"));
+        foreach (var f in files.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (open.Any(o => o.Path is { } p && ProgramDocument.SameFile(p, f))) continue;
+            try { Take(ProgramDocument.Load(f, "STUDIO-DAYPLAN-01"), f); }
+            catch (Exception e) when (e is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException or System.Text.Json.JsonException) { } // fremde oder kaputte Datei: in der Woche nicht zeigen
+        }
+        return res;
+    }
+
+    /// <summary>Wochenansicht: sieben Spalten Montag bis Sonntag mit den Blöcken der Tagespläne; Tage ohne Plan zeigen die Termine aus „E-Mails &amp; Termine“.
+    /// Klick auf einen Tag öffnet seinen Plan bzw. legt ihn an (danach wieder Tagesansicht).</summary>
+    Control DayWeekView(ProgramDocument d)
+    {
+        var day = DpDay(d); var monday = DpMonday(day); var plans = DayWeekPlans(monday);
+        var grid = new Grid { Name = "dp-week", ColumnDefinitions = new ColumnDefinitions("*,*,*,*,*,*,*"), ColumnSpacing = 4, Margin = new Thickness(0, 4, 0, 0) };
+        for (var i = 0; i < 7; i++)
+        {
+            var date = monday.AddDays(i); var col = new StackPanel { Name = "dp-week-day-" + i, Spacing = 3 };
+            var openBtn = new Button { Name = "dp-week-open-" + i, Content = new TextBlock { Text = date.ToString("ddd d.M.", De), FontSize = 12, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
+                HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, Padding = new Thickness(4, 3), Background = Brushes.Transparent, Foreground = Text, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8) };
+            if (date == day) QuietGold(openBtn);
+            ToolTip.SetTip(openBtn, plans.ContainsKey(date) ? "Diesen Tag öffnen" : "Für diesen Tag einen Plan anlegen");
+            var dd = date; openBtn.Click += (_, _) => ProgramRun(DayKey, () => DayOpenDate(dd));
+            col.Children.Add(openBtn);
+            List<(int S, int E, string Title, string Kind)> lines;
+            if (plans.TryGetValue(date, out var pl)) lines = [.. pl.Blocks.OrderBy(b => b.Start).Select(b => (b.Start, b.End, b.Title, b.Kind))];
+            else
+            {
+                lines = [];
+                try { foreach (var (e, s, en) in Cal.Occurrences(date, date.AddDays(1)).Where(o => !o.Event.AllDay)) lines.Add((DpMin(s < date ? date : s, date), DpMin(en, date), e.Title, DayPlanner.Fixed)); }
+                catch (Exception e) when (e is IOException or InvalidOperationException) { }
+                lines.Sort((a, b) => a.S.CompareTo(b.S));
+            }
+            if (lines.Count == 0) col.Children.Add(new TextBlock { Text = "frei", Foreground = Muted, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center });
+            foreach (var (s, _, title, kind) in lines.Take(14))
+            {
+                var edge = kind == DayPlanner.Work ? GoldEdge : kind == DayPlanner.Pause ? Brush.Parse("#6B7280") : Brush.Parse("#9CA3AF");
+                col.Children.Add(new Border { BorderBrush = edge, BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(5, 1), Background = Brush.Parse("#10FFFFFF"), CornerRadius = new CornerRadius(3),
+                    Child = new StackPanel { Children = {
+                        new TextBlock { Text = DayTimeline.Hm(s), Foreground = Muted, FontSize = 10 },
+                        new TextBlock { Text = kind == DayPlanner.Pause ? "Pause" : kind == DayPlanner.Fixed ? "Termin: " + title : title, Foreground = Text, FontSize = 11, TextWrapping = TextWrapping.Wrap, MaxHeight = 30, TextTrimming = TextTrimming.CharacterEllipsis } } } });
+            }
+            if (lines.Count > 14) col.Children.Add(new TextBlock { Text = $"+ {lines.Count - 14} weitere", Foreground = Muted, FontSize = 10 });
+            Grid.SetColumn(col, i); grid.Children.Add(col);
+        }
+        var minutes = plans.Values.Sum(p => p.Blocks.Where(b => b.Kind == DayPlanner.Work).Sum(b => b.End - b.Start));
+        return new StackPanel { Spacing = 4, Children = { grid, new TextBlock { Name = "dp-week-sum", Text = $"Woche {monday:d.M.}–{monday.AddDays(6):d.M.yyyy}: {plans.Count} {(plans.Count == 1 ? "Tag" : "Tage")} mit Plan, {minutes / 60} h {minutes % 60} min Aufgaben", Foreground = Muted, FontSize = 11 } } };
+    }
+
+    /// <summary>Tag aus der Woche öffnen: vorhandenen Plan (offen oder gespeichert) zeigen, sonst einen leeren Tag mit diesem Datum anlegen.</summary>
+    public ProgramDocument DayOpenDate(DateTime date)
+    {
+        date = date.Date; DayWeek = false;
+        var plans = DayWeekPlans(DpMonday(date));
+        ProgramDocument doc;
+        var known = plans.TryGetValue(date, out var p);
+        if (known && p.Doc is not null) { _progActive[DayKey] = _progDocs[DayKey].IndexOf(p.Doc); doc = p.Doc; }
+        else if (known && p.File is { } f) doc = ProgramOpen(DayKey, f);
+        else
+        {
+            doc = ProgramNew(DayKey, "leer");
+            doc.Set("day", date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), "Tag");
+            doc.Title = "Tagesplan " + date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
+        }
+        DaySel = null; DayEditing = null;
+        _progMsg[DayKey] = date.ToString("dddd, d. MMMM", De) + (known ? " ist offen." : " – neuer Tag angelegt. Aufgaben eintragen, dann „Tag planen“.");
+        Show(DayKey);
+        return doc;
     }
 
     /// <summary>T-0719: Kalenderdatei mit Aufgaben, Pausen und Terminen in den Arbeitsordner (die normale Kalenderdatei lässt Termine weg, weil sie meist schon im Kalender stehen).</summary>

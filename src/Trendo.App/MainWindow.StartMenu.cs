@@ -292,7 +292,7 @@ public partial class MainWindow
         "Arbeiten & Büro" => Mdi.FileDocumentOutline,
         "Business & Geld" => Mdi.Cart,
         "Kreativ & Medien" => Mdi.Palette,
-        "3D, Spiele & VR" => Mdi.CubeOutline,
+        "3D & Spiele" => Mdi.CubeOutline,
         "Technik & Fachgebiete" => Mdi.Tools,
         "Wissen & Lernen" => Mdi.Translate,
         "KI & Automatik" => Mdi.Robot,

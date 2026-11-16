@@ -1314,15 +1314,25 @@ public partial class MainWindow
     public DayPlanner.Plan DayPlanRun(ProgramDocument d)
     {
         var day = DpDay(d); var o = DpOptions(d);
-        var plan = DayPlanner.Make(day, DpItems(d), DpAppts(d), o, day == DayNow.Date ? DayNow : null);
+        // T-0728 (offen aus T-0719): von Hand gesetzte oder verschobene Blöcke („pin“) bleiben, wo sie sind – sie zählen beim Planen als belegte Zeit,
+        // ihre Aufgaben werden nicht noch einmal eingeplant. Vorher verteilte „Tag planen“ alles neu und überschrieb sie still.
+        static DateTime? At(JsonNode? n) => DateTime.TryParse(Js(n), CultureInfo.InvariantCulture, DateTimeStyles.None, out var t) ? t : null;
+        var pinned = d.List("plan").OfType<JsonObject>().Where(p => Js(p["pin"]) == "ja" && Js(p["kind"]) != DayPlanner.Fixed && At(p["s"]) is { } ps && At(p["e"]) is { } pe && pe > ps).ToList();
+        var pinnedItems = pinned.Select(p => Js(p["item"])).Where(i => i.Length > 0).ToHashSet();
+        var busy = pinned.Select((p, i) => new DayPlanner.Appointment("pin:" + i, Js(p["title"]), At(p["s"])!.Value, At(p["e"])!.Value));
+        var plan = DayPlanner.Make(day, DpItems(d).Where(i => !pinnedItems.Contains(i.Id)), DpAppts(d).Concat(busy), o, day == DayNow.Date ? DayNow : null);
+        var fresh = plan.Blocks.Where(b => !(b.Kind == DayPlanner.Fixed && b.ItemId?.StartsWith("pin:", StringComparison.Ordinal) == true)).ToList();
         d.Edit("Tag geplant", x =>
         {
-            x["plan"] = new JsonArray(plan.Blocks.Select(b => (JsonNode)new JsonObject { ["s"] = b.Start.ToString("s", CultureInfo.InvariantCulture), ["e"] = b.End.ToString("s", CultureInfo.InvariantCulture), ["title"] = b.Title, ["kind"] = b.Kind, ["item"] = b.ItemId ?? "" }).ToArray());
+            var blocks = fresh.Select(b => (S: b.Start, Node: (JsonNode)new JsonObject { ["s"] = b.Start.ToString("s", CultureInfo.InvariantCulture), ["e"] = b.End.ToString("s", CultureInfo.InvariantCulture), ["title"] = b.Title, ["kind"] = b.Kind, ["item"] = b.ItemId ?? "" }))
+                .Concat(pinned.Select(p => (S: At(p["s"])!.Value, Node: p.DeepClone())));
+            x["plan"] = new JsonArray(blocks.OrderBy(b => b.S).Select(b => b.Node).ToArray());
             x["later"] = new JsonArray(plan.Tomorrow.Select(l => (JsonNode)new JsonObject { ["id"] = l.Item.Id, ["why"] = l.Why }).ToArray());
         });
-        var n = plan.Blocks.Count(b => b.Kind == DayPlanner.Work);
-        _progMsg[DayKey] = $"{n} Aufgaben eingeplant" + (plan.Tomorrow.Count > 0 ? $", {plan.Tomorrow.Count} passen nicht mehr – stehen unter „Morgen“." : ".");
-        return plan;
+        var n = fresh.Count(b => b.Kind == DayPlanner.Work);
+        _progMsg[DayKey] = $"{n} Aufgaben eingeplant" + (plan.Tomorrow.Count > 0 ? $", {plan.Tomorrow.Count} passen nicht mehr – stehen unter „Morgen“." : ".")
+            + (pinned.Count == 0 ? "" : pinned.Count == 1 ? " Ein von Hand gesetzter Block bleibt, wo er ist." : $" {pinned.Count} von Hand gesetzte Blöcke bleiben, wo sie sind.");
+        return pinned.Count == 0 ? plan : DpStored(d);
     }
 
     /// <summary>Termine des Tages aus dem eigenen Kalender (SYS-09) übernehmen, ohne ganztägige und ohne doppelte.</summary>
@@ -1399,7 +1409,7 @@ public partial class MainWindow
         ScrollWorkspace = true,
         // T-0719: erster Schritt im leeren Tag – direkt einen Block in die Zeitleiste legen
         FirstStep = new("Ersten Block anlegen", "Leg einen Block in die Zeitleiste und gib ihm einen Namen. Danach ziehst du Blöcke mit der Maus, an der Unterkante änderst du die Dauer, Doppelklick legt weitere an.",
-            DayFirstBlock, d => DpItems(d).Count == 0 && d.List("appts").Count == 0 && d.List("plan").Count == 0),
+            DayFirstBlock, d => !DayWeek && DpItems(d).Count == 0 && d.List("appts").Count == 0 && d.List("plan").Count == 0), // T-0728: in der Wochenansicht nicht über den Tagen
         Templates =
         [
             new("leer", "Leerer Tag", "Heute planen", () => DayDoc(DayNow.Date)),
@@ -1484,7 +1494,7 @@ public partial class MainWindow
 
         // Plan
         var right = new StackPanel { Name = "dp-plan", Spacing = 4 };
-        right.Children.Add(H($"Plan für {day.ToString("dddd, d. MMMM yyyy", De)}", 14));
+        right.Children.Add(new DockPanel { Children = { Dk(DayViewSwitch(), Avalonia.Controls.Dock.Right), H($"Plan für {day.ToString("dddd, d. MMMM yyyy", De)}", 14) } }); // T-0728: Tag oder Woche rechts neben der Überschrift
         if (plan.Blocks.Count == 0)
         {
             var go = new Button { Name = "dp-plan-now", Content = "Tag planen", Padding = new Thickness(14, 6) }; go.Classes.Add("accent");
@@ -1493,8 +1503,12 @@ public partial class MainWindow
             right.Children.Add(go);
         }
         // T-0719: Zeitleiste zum Anfassen statt Liste (Termine und Plan-Blöcke ziehen, Dauer ändern, Doppelklick, Rechtsklick)
-        right.Children.Add(P("Ziehen verschiebt · Unterkante ziehen ändert die Dauer · Doppelklick legt an · Rechtsklick für mehr", Muted, 11));
-        right.Children.Add(DayTimelineView(d));
+        if (DayWeek) right.Children.Add(DayWeekView(d));
+        else
+        {
+            right.Children.Add(P("Ziehen verschiebt · Unterkante ziehen ändert die Dauer · Doppelklick legt an · Rechtsklick für mehr", Muted, 11));
+            right.Children.Add(DayTimelineView(d));
+        }
         if (plan.Blocks.Count > 0)
         {
             var (pl, br, fr) = DayPlanner.Summary(DpView(d), DpOptionsSafe(d));

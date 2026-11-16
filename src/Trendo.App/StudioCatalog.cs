@@ -10,7 +10,7 @@ public static class StudioCatalog
     /// <summary>Bereiche in Anzeigereihenfolge.</summary>
     public static readonly string[] Areas =
     [
-        "Arbeiten & Büro", "Business & Geld", "Kreativ & Medien", "3D, Spiele & VR", "Technik & Fachgebiete",
+        "Arbeiten & Büro", "Business & Geld", "Kreativ & Medien", "3D & Spiele", "Technik & Fachgebiete",
         "Wissen & Lernen", "KI & Automatik", "Entwickeln", "System & Sicherheit",
     ];
 
@@ -56,11 +56,11 @@ public static class StudioCatalog
         ["STUDIO-MODELS-01"] = new("KI-Modelle vergleichen", "Dieselbe Frage an mehrere KIs: Antworten nebeneinander, Zeit messen, blind bewerten, Ergebnis als Tabelle.", "KI & Automatik"),
         ["STUDIO-TRAIN-01"] = new("Eigene KI trainieren", "Eine kleine KI mit eigenen Beispielen trainieren, die Texte in Kategorien sortiert – auf deinem Rechner.", "KI & Automatik"),
 
-        ["CORE-05"] = new("3D-Modelle erstellen", "3D-Modelle bauen und ansehen – Blender optional.", "3D, Spiele & VR"),
-        ["STUDIO-CONSOLE-01"] = new("Konsolenspiele portieren", "Dein eigenes PS2-Spiel als Programm für PC, Steam Deck oder Handy.", "3D, Spiele & VR"),
-        ["CORE-06"] = new("Spiele bauen", "Eigene Spiele bauen – auch mit der Unreal Engine.", "3D, Spiele & VR"),
-        ["SPEC-04"] = new("3D-Modelle ansehen", "3D-Modelle ansehen, vermessen und auf Fehler prüfen – auch aus freien Quellen.", "3D, Spiele & VR"), // T-0722: früher „VR & AR gestalten“, VR-Teile entfernt
-        ["SPEC-09"] = new("Gegenstände einscannen", "Gegenstände und Räume einscannen und vermessen.", "3D, Spiele & VR"),
+        ["CORE-05"] = new("3D-Modelle erstellen", "3D-Modelle bauen und ansehen – Blender optional.", "3D & Spiele"),
+        ["STUDIO-CONSOLE-01"] = new("Konsolenspiele portieren", "Dein eigenes PS2-Spiel als Programm für PC, Steam Deck oder Handy.", "3D & Spiele"),
+        ["CORE-06"] = new("Spiele bauen", "Eigene Spiele bauen – auch mit der Unreal Engine.", "3D & Spiele"),
+        ["SPEC-04"] = new("3D-Modelle ansehen", "3D-Modelle ansehen, vermessen und auf Fehler prüfen – auch aus freien Quellen.", "3D & Spiele"), // T-0722: früher „VR & AR gestalten“, VR-Teile entfernt
+        ["SPEC-09"] = new("Gegenstände einscannen", "Gegenstände und Räume einscannen und vermessen.", "3D & Spiele"),
 
         ["SPEC-01"] = new("Wohnung planen", "Räume ausmessen, Flächen berechnen und einrichten.", "Technik & Fachgebiete"),
         ["SPEC-02"] = new("Schaltungen berechnen", "Widerstände, LEDs und Schaltungen berechnen.", "Technik & Fachgebiete"),

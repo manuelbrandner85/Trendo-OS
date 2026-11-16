@@ -359,6 +359,21 @@ public partial class MainWindow
                 }
                 finally { check.IsEnabled = true; }
             }
+            // T-0728 (offen aus T-0723): im Programm „Code mit KI“ ist die Auftragszeile derselbe Weg wie „Mit KI ändern“ – Wunsch ins Dokument,
+            // Plan mit Dateiblöcken, Vorschau als Unterschied, Ja/Nein je Änderung, ein Rückgängig-Schritt, Tests (statt der allgemeinen Kette über Dokumentfelder)
+            if (route != AssistRoute.Projekt && key == CodeAiKey && ProgramActive(CodeAiKey) is { } codeDoc && (box.Text ?? "").Trim().Length > 0)
+            {
+                check.IsEnabled = false;
+                try
+                {
+                    var wish = (box.Text ?? "").Trim();
+                    if (wish != codeDoc.Text("wish")) codeDoc.Set("wish", wish, "Wunsch an die KI");
+                    box.Text = "";
+                    await CodeAiKiPropose(codeDoc);
+                    return;
+                }
+                finally { check.IsEnabled = true; }
+            }
             if (route != AssistRoute.Projekt && AssistTargetFor(key) is { } at && (box.Text ?? "").Trim().Length > 0)
             {
                 check.IsEnabled = false;

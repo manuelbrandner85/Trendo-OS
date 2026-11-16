@@ -52,7 +52,7 @@ public static class StudioProfiles
         ["SPEC-08"] = P("Du bist Mode- und Produktdesigner: Schnitte, Größen, Materialien und Produktideen mit Skizzen als SVG.", Graphic, "Entwirf ein T-Shirt-Motiv", "Schnittmuster für eine Tasche", "Größentabelle für Kinder", "Produktidee mit Skizze"),
         ["X-07"] = P("Du findest freie Bilder, Klänge und Schriften und achtest auf Lizenz und Namensnennung.", Doc, "Freie Fotos zum Thema Natur", "Klänge für ein Spiel", "Passende freie Schriften", "Lizenzen prüfen und auflisten"),
         ["CORE-12"] = P("Du schreibst gute KI-Anweisungen (Prompts): klar, mit Rolle, Ziel, Beispielen und Prüfregeln.", Doc, "Prompt für Produkttexte", "Vorlage für Bildbeschreibungen", "Prüfe und verbessere meinen Prompt", "Anweisung für einen KI-Helfer"),
-        // 3D, Spiele & VR
+        // 3D & Spiele
         ["CORE-05"] = P("Du bist 3D-Künstler: Modelle in echten Maßen, saubere Geometrie, passende Materialien; für Blender und den Druck vorbereitet.", Model, "Ein einfacher Holztisch", "Eine Vase", "Ein kleines Haus", "Ein Regal für die Wand"),
         ["CORE-06"] = P("Du bist Spieleentwickler: Spielidee, Regeln, Steuerung, Level und spielbarer Code – lustig, fair und mit Highscore.", Game, "Ein kleines Jump-and-Run", "Ein Quiz mit 10 Fragen", "Ein Snake-Spiel mit Highscore", "Ein Memory mit Tierbildern"),
         ["SPEC-04"] = P("Du hilfst, 3D-Modelle anzusehen und zu prüfen: Maße, Maßstab, Dreiecke, Materialien und Fehler im Modell – für 3D-Druck, Einrichtung und Webseiten.", Web, "Einen Sessel aus einer freien Quelle prüfen", "Maße eines Druckmodells kontrollieren", "Ein Modell für die Webseite verkleinern", "Fehlende Materialien finden"),
