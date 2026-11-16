@@ -81,6 +81,10 @@ public partial class MainWindow
         ],
         Ribbon =
         [
+            // T-0725 (Audit D7, STUDIO-SUMMARY-01: „kein Dateiimport“): PDF, Word, OpenDocument, Text und Markdown einlesen
+            ("Datei", [
+                new ProgramCmd("sum-open", "Datei öffnen …", d => _ = SumPick(d), Tip: "PDF, Word (.docx), OpenDocument (.odt), Text oder Markdown – der Text kommt links hinein, die Datei bleibt unverändert."),
+            ]),
             ("Länge", [
                 new ProgramCmd("sum-kurz", "Kurz (3 Sätze)", d => d.Set("length", "kurz", "Länge kurz")),
                 new ProgramCmd("sum-mittel", "Mittel (5 Sätze)", d => d.Set("length", "mittel", "Länge mittel"), Primary: true),
@@ -99,6 +103,45 @@ public partial class MainWindow
         Status = d => { var s = SumOf(d); return $"{s.Words} Wörter · etwa {s.ReadMinutes} min Lesezeit · {s.Sentences.Count} Kernsätze"; },
         Help = "Text links einfügen. Rechts stehen sofort die wichtigsten Sätze in der ursprünglichen Reihenfolge. Oben wählst du die Länge. Für eine frei formulierte Fassung „Mit Claude ausführlicher“ nehmen.",
     }, "zusammenfassen", "zusammenfassung", "kurzfassung", "tldr", "protokoll kürzen", "text kürzen", "kernaussagen", "stichwörter");
+
+    public static readonly string[] SumExtensions = ["pdf", "docx", "odt", "txt", "md"];
+
+    /// <summary>T-0725: Text aus einer Datei – PDF über PDFium (Seite für Seite, höchstens 500 Seiten), DOCX/ODT über die Leser von Trendo Text, TXT/MD direkt.
+    /// Ein PDF ohne Textebene (Scan) wird ehrlich gemeldet statt still leer übernommen.</summary>
+    public static string SumReadFile(string path)
+    {
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        string text = ext switch
+        {
+            ".pdf" => string.Join("\n\n", Enumerable.Range(0, Math.Min(500, PdfView.PageCount(path))).Select(i => PdfView.Text(path, i))),
+            ".md" => File.ReadAllText(path),
+            ".docx" or ".odt" or ".txt" => Trendo.Core.Office.TextFiles.Open(path).PlainText(),
+            _ => throw new ArgumentException($"Das Format {ext} lässt sich hier nicht öffnen – bitte PDF, .docx, .odt, .txt oder .md."),
+        };
+        text = text.Replace("\r", "").Replace("\f", "\n\n").Trim();
+        if (text.Length == 0) throw new InvalidOperationException(ext == ".pdf" ? "Dieses PDF enthält keinen Text (vermutlich ein Scan). Mach es zuerst in „Dokumente scannen“ durchsuchbar." : "Die Datei enthält keinen Text.");
+        return text;
+    }
+
+    async Task SumPick(ProgramDocument d)
+    {
+        var req = new PickRequest("sum-open", false, false, SumExtensions);
+        string[]? got;
+        if (PickOverride is { } fake) got = await fake(req);
+        else got = (await StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions { Title = "Text zum Zusammenfassen öffnen",
+            FileTypeFilter = [new Avalonia.Platform.Storage.FilePickerFileType("PDF, Word, Text") { Patterns = SumExtensions.Select(e => "*." + e).ToList() }] }))
+            .Select(f => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)).OfType<string>().ToArray();
+        if (got is [var f, ..]) ProgramRun(SumKey, () => SumOpenFile(d, f));
+    }
+
+    /// <summary>T-0725: Datei einlesen → Text links (ein Rückgängig-Schritt), Überschrift aus dem Dateinamen, falls leer.</summary>
+    public void SumOpenFile(ProgramDocument d, string path)
+    {
+        var text = SumReadFile(path);
+        d.Edit("Datei öffnen", x => { x["text"] = text; if (string.IsNullOrWhiteSpace(Js(x["title"]))) x["title"] = Path.GetFileNameWithoutExtension(path); });
+        var s = SumOf(d);
+        _progMsg[SumKey] = $"„{Path.GetFileName(path)}“ eingelesen: {s.Words:N0} Wörter → {s.Sentences.Count} Kernsätze. Die Datei bleibt unverändert.";
+    }
 
     Control SumWorkspace(ProgramDocument d)
     {
@@ -119,6 +162,7 @@ public partial class MainWindow
         }
         var title = KrBox(d, "title", "sum-title", "Überschrift (optional)");
         var box = KrBox(d, "text", "sum-text", "Text hier einfügen …", true, Render);
+        BueroFileDrop(box, SumKey, BueroExt(".pdf", ".docx", ".odt", ".txt", ".md"), "ein PDF, eine Word-, OpenDocument- oder Textdatei", (dd, files) => SumOpenFile(dd, files[0])); // T-0725
         box.MinHeight = 380;
         Render(d.Text("text"));
         var left = new StackPanel { Spacing = 8, Children = { title, box } };

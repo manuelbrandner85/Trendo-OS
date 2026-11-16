@@ -42,6 +42,21 @@ public partial class MainWindow
         return add.Count;
     }
 
+    /// <summary>T-0725: Export in die Mappe des Vorhabens (atomar, überschreibt den eigenen letzten Export). Liefert den Pfad.</summary>
+    public string SuiteExport(string dir, string kind)
+    {
+        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(dir));
+        var (file, text, enc) = kind == "csv"
+            ? (Path.Combine(dir, name + " – Schritte.csv"), CreationSuite.ExportCsv(dir), (System.Text.Encoding)new System.Text.UTF8Encoding(true))
+            : (Path.Combine(dir, name + " – Zeitplan.ics"), CreationSuite.ExportIcs(dir), new System.Text.UTF8Encoding(false));
+        AtomicFile.WriteAllBytes(file, enc.GetPreamble().Concat(enc.GetBytes(text)).ToArray());
+        _core.Audit.Append(Principal.LocalOwner.Name, "vorhaben.export", $"{name} {kind}");
+        Say($"Gespeichert: {file}", "vorhaben");
+        SuiteLastExport = file;
+        return file;
+    }
+    public string? SuiteLastExport { get; private set; }
+
     private Control SuiteView()
     {
         _ = PlanLink; // T-0717: angeschlossen – „Bearbeiten“ in der Menüleiste (Rückgängig/Wiederholen des Zeitplans)
@@ -83,6 +98,10 @@ public partial class MainWindow
                 side.Children.Add(tb);
             }
             side.Children.Add(Act("suite-folder", "Ordner öffnen", () => Launch(cur)));
+            // T-0725 (Audit D7, X-11: „kein Export des Plans“): Schritte als Tabelle, Zeitplan als Kalenderdatei – landen in der Mappe des Vorhabens
+            side.Children.Add(new TextBlock { Text = "Weitergeben", Foreground = Muted, FontSize = 11, Margin = new Thickness(2, 10, 0, 0) });
+            side.Children.Add(Act("suite-export-csv", "Schritte als Tabelle (.csv)", () => Try(V, () => SuiteExport(cur, "csv"))));
+            side.Children.Add(Act("suite-export-ics", "Zeitplan als Kalenderdatei (.ics)", () => Try(V, () => SuiteExport(cur, "ics"))));
         }
 
         Control main = _suiteNew || _suiteOpen is null ? SuiteNewCard(dirs.Count > 0) : SuiteProject(_suiteOpen);

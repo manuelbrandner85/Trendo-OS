@@ -27,6 +27,23 @@ public partial class MainWindow
         ExtraPages.Add(("Wissen für die KI", "ki-wissen", ["wissen", "gedaechtnis", "merken", "notiz", "lernen", "wiki", "verweise"]));
     }
 
+    /// <summary>T-0725: Zielordner wählen (Dialog; im Test ersetzt), darin „Trendo-Wissen JJJJ-MM-TT“ mit einer .md je Seite.</summary>
+    async Task WissenExport()
+    {
+        if (await PickFolderPath("Wissen sichern nach") is not { } dir) return;
+        try
+        {
+            var target = Path.Combine(dir, "Trendo-Wissen " + DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+            var n = Wissen.ExportMarkdown(target);
+            _wissenMsg = $"{n} Seiten als Markdown gesichert in „{target}“. Über „Einlesen“ lassen sie sich wieder übernehmen.";
+            WissenLastExport = target;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { _wissenMsg = FriendlyError.From(ex).Sentence; }
+        Show("ki-wissen");
+    }
+    /// <summary>T-0725: Ordner des letzten Exports (für Tests und die Meldung).</summary>
+    public string? WissenLastExport { get; private set; }
+
     private IReadOnlyList<(string Title, string Text)> LookupKnowledge(string q, int n) => Wissen.Search(q, n).Where(h => h.Score > 0.5).Select(h => (h.Item.Title, h.Item.Text)).ToList();
 
     /// <summary>Seite öffnen (öffentlich für Tests); gibt es sie nicht, öffnet sich eine neue Seite mit diesem Titel.</summary>
@@ -96,6 +113,8 @@ public partial class MainWindow
         var (good, bad) = Wissen.FeedbackStats();
         left.Children.Add(new Border { Height = 8 });
         left.Children.Add(P("Dateien einlesen", Muted, 11)); left.Children.Add(folder); left.Children.Add(imp); left.Children.Add(WissenDocsButton(folder)); // Alle Studios, Runde 8: markitdown
+        // T-0725 (Audit D7, CORE-10): Export in der Oberfläche – jede Seite als Markdown-Datei, wieder einlesbar über „Einlesen“
+        if (Wissen.All().Count > 0) left.Children.Add(Act("wissen-export", "Als Markdown sichern …", () => _ = WissenExport()));
         left.Children.Add(P($"{Wissen.All().Count} Seiten · Rückmeldungen: {good} gut, {bad} verbesserungswürdig", null, 10.5));
         var trashed = Wissen.Trashed().Count;
         left.Children.Add(Act("wissen-trash", $"Papierkorb ({trashed})", () => { _wikiTrashView = true; _wikiId = null; _wikiEdit = false; Show(V); }));
