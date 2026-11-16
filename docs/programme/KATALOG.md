@@ -2,7 +2,7 @@
 
 Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funktionskataloge, Vorbild-Analysen, Tests). Nicht von Hand pflegen – neu erzeugen mit `TRENDO_KATALOG=. dotnet run --project tools/Trendo.Render -c Release`.
 
-125 Programme in 82 Studios.
+123 Programme in 80 Studios.
 
 | Ampel | Programm | Studio | Bereich | Arbeitsfläche | Funktionen | Tests | Vorbild-Analyse | Öffnen (warm) | Trendo OS (Linux) | Modulstatus | Doku |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -58,10 +58,8 @@ Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funk
 | 🔴 70 | Spiele bauen | Spiele bauen (CORE-06) | 3D, Spiele & VR | keine eigene erkannt | 38 | 103 | ja | 16 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](spiele-programm/README.md) |
 | 🟢 100 | Werkstatt | Spiele bauen (CORE-06) | 3D, Spiele & VR | Bildansicht, Spielesammlung (Bibliothek, gewähltes Spiel mit Einstellungen, Neu und Unreal) | 38 | 35 | ja | 55 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](spiele/README.md) |
 | 🟢 85 | VR & AR gestalten | VR & AR gestalten (SPEC-04) | 3D, Spiele & VR | 3D-Ansicht | 16 | 19 | ja | 77 ms | ja | Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test NOT_RUN) | [Paket](xr/README.md) |
-| 🟢 85 | Auto & Fahrten | Auto & Fahrten (SPEC-16) | Technik & Fachgebiete | Diagramm/Zeichnung | 20 | 13 | ja | 104 ms | ja | Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test NOT_RUN) | [Paket](fahrzeug/README.md) |
 | 🟢 85 | CNC-Werkstatt | Fräsen & Fertigen (SPEC-14) | Technik & Fachgebiete | Werkzeugbahn-Ansicht | 20 | 13 | ja | 11 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](cnc/README.md) |
 | 🟢 85 | Geräte überwachen | Geräte überwachen (SPEC-10) | Technik & Fachgebiete | Diagramm/Zeichnung | 20 | 17 | ja | 27 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](zwilling/README.md) |
-| 🟢 85 | Kameras & Roboter steuern | Kameras & Roboter steuern (CORE-09) | Technik & Fachgebiete | Bildansicht, Roboter-Ansicht | 20 | 28 | ja | 52 ms | ja | Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test NOT_RUN) | [Paket](roboter/README.md) |
 | 🟢 85 | Karten & Touren | Routen & Karten (SPEC-13) | Technik & Fachgebiete | Karte | 20 | 16 | ja | 9 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](karten/README.md) |
 | 🟢 85 | Schaltung & Simulation | Schaltungen berechnen (SPEC-02) | Technik & Fachgebiete | Schaltplan-Zeichenfläche | 16 | 17 | ja | 10 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](elektronik/README.md) |
 | 🟢 85 | Tragwerk & Mechanik | Statik nachrechnen (SPEC-03) | Technik & Fachgebiete | Tragwerks-Zeichenfläche | 16 | 20 | ja | 10 ms | ja | IMPLEMENTED / Test NOT_RUN | [Paket](technik/README.md) |

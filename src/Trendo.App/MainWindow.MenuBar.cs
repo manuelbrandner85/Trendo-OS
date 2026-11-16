@@ -346,7 +346,7 @@ public partial class MainWindow
     /// (geprüft im Code: Text <c>TextShortcut</c>, Tabelle/Präsentation <c>Command</c>, Geld <c>KeyDown</c>, CAD <c>CadWireInput</c>, 3D <c>Studio3DViewport</c>, Code-Editor).</summary>
     public static readonly IReadOnlyList<string> ExternalMenuPages = ["text", "tabelle", "praesentation", "finanzen", "brief", "posteingang", "cad", "3d", "code",
         // T-0711: über ProgramLink angeschlossen (Rückgängig/Wiederholen der Hülle) – „Bearbeiten“ entsteht aus ihren Knöpfen, sobald der Editor offen ist
-        "editor", "post", "pdf", "musik-studio", "spiele", "roboter", "recherche", "ki-wissen", "ki-vorlagen", "ki-skills", "nachbau"];
+        "editor", "post", "pdf", "musik-studio", "spiele", "recherche", "ki-wissen", "ki-vorlagen", "ki-skills", "nachbau"];
 
     /// <summary>Menüleiste der Seite, die gerade gebaut wird – <see cref="PresentPage"/> setzt sie in die Titelleiste ihres Fensters.</summary>
     Menu? _titleMenu;
@@ -433,7 +433,7 @@ public partial class MainWindow
             "kreativ-medien" => [new(ProgramMenu.Datei, [B("media-cut", "Ausschnitt speichern"), B("img-save", "Bild speichern"), B("media-concat", "Clips aneinanderhängen"), MenuCmd.Separator, B("media-folder", "Medienordner öffnen")])],
             _ => [],
         };
-        // T-0711: über ProgramLink angeschlossene Programme (Editor, E-Mail, PDF ordnen, Musik, Spiele, Roboter, Recherche, Wissen, KI-Vorlagen, Skills, Nachbau) –
+        // T-0711: über ProgramLink angeschlossene Programme (Editor, E-Mail, PDF ordnen, Musik, Spiele, Recherche, Wissen, KI-Vorlagen, Skills, Nachbau) –
         // „Bearbeiten“ ruft ihre Knöpfe Rückgängig/Wiederholen der Hülle (Namen „<Vorsilbe>-undo/-redo“ aus LinkButtons)
         var linked = _slots.Values.Where(x => x.Page == key).ToList();
         if (linked.Count > 0)

@@ -127,8 +127,8 @@ public class PromptBarTests
     [Fact(DisplayName = "Abdeckung und StudioCatalog nennen dieselben Kennungen, Titel und Bereiche")]
     public void Katalog_und_Abdeckung_stimmen()
     {
-        Assert.Equal(StudioCatalog.ById.Count, CapabilityCatalog.Ids.Count);
-        foreach (var (id, info) in StudioCatalog.ById)
+        Assert.Equal(StudioCatalog.ById.Count - StudioCatalog.Deleted.Count, CapabilityCatalog.Ids.Count); // T-0720: gelöschte Studios haben keinen Katalogeintrag mehr
+        foreach (var (id, info) in StudioCatalog.ById.Where(kv => !StudioCatalog.Deleted.Contains(kv.Key)))
         {
             var profile = CapabilityCatalog.Find(id);
             Assert.NotNull(profile);

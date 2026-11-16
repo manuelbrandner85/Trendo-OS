@@ -44,9 +44,9 @@ public class ClaudeEverywhere_Ui
     [Fact(DisplayName = "Claude in jedem Studio: jedes Studio aus dem Studio-Katalog hat ein eigenes Claude-Profil (Rolle, Lieferformat, vier Startideen)")]
     public void Every_studio_has_profile()
     {
-        var missing = StudioCatalog.ById.Keys.Where(id => !Trendo.Core.StudioProfiles.Has(id)).ToList();
+        var missing = StudioCatalog.ById.Keys.Where(id => !StudioCatalog.Deleted.Contains(id) && !Trendo.Core.StudioProfiles.Has(id)).ToList(); // T-0720: gelöschte Studios haben kein Profil mehr
         Assert.True(missing.Count == 0, "Ohne Profil: " + string.Join(", ", missing));
-        foreach (var id in StudioCatalog.ById.Keys)
+        foreach (var id in StudioCatalog.ById.Keys.Where(k => !StudioCatalog.Deleted.Contains(k)))
         {
             var p = Trendo.Core.StudioProfiles.For(id);
             Assert.Equal(4, p.Ideas.Count); Assert.StartsWith("Du ", p.Role); Assert.NotNull(p.Format);

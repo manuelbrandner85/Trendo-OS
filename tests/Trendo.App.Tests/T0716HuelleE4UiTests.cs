@@ -166,38 +166,6 @@ public class T0716_HuelleE4_Ui
         finally { w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0716 Fahrzeugbuch: Fahrzeug angelegt (gespeichert) + Ziel getippt – Rückgängig/Wiederholen, Notsicherung, Sperre, Karte, Zurückholen, Enter übernimmt")]
-    public void Vehicle_cycle()
-    {
-        Cycle("fahrzeug", "car", "LINK-FAHRZEUG",
-            w => { w.Show("fahrzeug"); Settle(); },
-            w => { Type(w, "car-new-name", "Kombi"); Press(w, "car-add"); },
-            w => { Type(w, "car-p-plate", "M-EM 42"); Enter(w, "car-p-plate"); },
-            w => Type(w, "car-p-hu", "05.2027"),
-            w => $"{string.Join(",", w.Cars.Garage.Vehicles.Select(v => v.Name + ":" + v.Plate + ":" + v.InspectionDue))}|{Inputs(w, "fahrzeug")}|{(Has(w, "car-p-hu") ? Field(w, "car-p-hu") : "-")}",
-            w => Enter(w, "car-p-hu"),
-            w => Disk(w, "fahrzeug", "garage"),
-            w => { Assert.Equal("M-EM 42", w.Cars.Get("Kombi").Plate); Assert.Equal(new DateTime(2027, 5, 1), w.Cars.Get("Kombi").InspectionDue); });
-    }
-
-    [AvaloniaFact(DisplayName = "T-0716 Fahrtenbuch: Festschreiben lässt sich nicht zurücknehmen – der Verlauf beginnt dort neu")]
-    public void Locked_trips_not_undone()
-    {
-        var (w, _, _) = Ui.Open(); w.Width = 1600; w.Height = 1100;
-        try
-        {
-            w.Show("fahrzeug"); Settle();
-            Type(w, "car-new-name", "Kombi"); Press(w, "car-add");
-            var d = new DateTime(DateTime.Today.Year, 1, 10);
-            w.Cars.Drive("Kombi", d, 100, 140, true, "Kundentermin"); w.Show("fahrzeug"); Settle();
-            Assert.True(Get<Button>(w, "car-undo").IsEnabled);
-            w.Cars.LockMonth("Kombi", d.Year, 1); w.Show("fahrzeug"); Settle();
-            Assert.False(Get<Button>(w, "car-undo").IsEnabled); // nichts vor dem Festschreiben erreichbar
-            Assert.True(w.Cars.Get("Kombi").Trips.Single().Locked);
-        }
-        finally { w.Close(); }
-    }
-
     [AvaloniaFact(DisplayName = "T-0716 Anlagen-Monitor: Grenze gesetzt (gespeichert) + zweite getippt – Rückgängig/Wiederholen, Notsicherung, Sperre, Karte, Zurückholen; Messwerte bleiben unberührt")]
     public void Twin_cycle()
     {
@@ -255,13 +223,13 @@ public class T0716_HuelleE4_Ui
         finally { MainWindow.WebDesignKiOverride = null; if (w.IsVisible) w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0716 Menüleiste (T-0710) auf Baukasten, Fahrzeugbuch und Anlagen-Monitor: „Bearbeiten“ ruft Rückgängig/Wiederholen der Hülle")]
+    [AvaloniaFact(DisplayName = "T-0716 Menüleiste (T-0710) auf Baukasten und Anlagen-Monitor (Fahrzeugbuch mit T-0720 entfernt): „Bearbeiten“ ruft Rückgängig/Wiederholen der Hülle")]
     public void Menu_bar_on_new_pages()
     {
         var (w, _, _) = Ui.Open(); w.Width = 1600; w.Height = 1100;
         try
         {
-            foreach (var (page, prefix) in new[] { ("baukasten", "builder"), ("fahrzeug", "car"), ("zwilling", "twin") })
+            foreach (var (page, prefix) in new[] { ("baukasten", "builder"), ("zwilling", "twin") })
             {
                 w.Show(page); Settle();
                 var bar = w.ActiveMenuBar() ?? throw new Xunit.Sdk.XunitException("keine Menüleiste auf " + page);

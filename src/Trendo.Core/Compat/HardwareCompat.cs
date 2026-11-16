@@ -72,7 +72,6 @@ public static class StudioNeeds
         ["STUDIO-PODCAST-01"] = N(PerfProfile.Basic, PerfProfile.Standard, "", "ffmpeg"),
         ["CORE-02"] = N(PerfProfile.Basic, PerfProfile.Standard, "kleines KI-Modell (Qwen2.5 0.5B) statt des großen", "ollama"),
         ["CORE-03"] = N(PerfProfile.Standard, PerfProfile.Professional, "weniger KI-Rollen gleichzeitig", "ollama"),
-        ["CORE-09"] = N(PerfProfile.Standard, PerfProfile.Standard, "niedrigere Bildrate der Kamera"),
         ["SPEC-14"] = N(PerfProfile.Basic, PerfProfile.Standard, "einfachere 3D-Vorschau"),
     };
 

@@ -141,8 +141,15 @@ public static class StudioCatalog
     /// <summary>Bereich „Einstellungen“ als Ziel einer Zusammenlegung.</summary>
     public const string SettingsHost = "settings";
 
-    /// <summary>Aus der Liste entfernt (SPEC-07 abgelehnt, die übrigen auf Wunsch vom 09.11.2026): nirgends mehr angeboten. Die Kennungen bleiben für Register und Modelle erhalten.</summary>
+    /// <summary>Aus der Liste entfernt (SPEC-07 abgelehnt, die übrigen auf Wunsch vom 09.11.2026): nirgends mehr angeboten. Die Kennungen bleiben für Register und Modelle erhalten.
+    /// T-0720 (Nutzerentscheidung 16.11.2026): SPEC-16 und CORE-09 sind gelöscht (Code, Seiten, KI-Auftrag, Tests); wie bei SPEC-07 bleiben nur Kennung, Name, Symbol und Bild,
+    /// damit Einträge in requirements.yaml, alte Desktop-Symbole, Verläufe und Claude-Gespräche sauber ins Leere laufen. SPEC-04 bleibt entfernt, seine Seiten
+    /// Modell-Prüfer und 3D-Bibliothek bleiben, weil 3D-Druck und Architektur sie nutzen.</summary>
     public static readonly IReadOnlySet<string> Removed = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "SPEC-07", "SPEC-04", "SPEC-16", "CORE-09" };
+
+    /// <summary>T-0720: gelöscht (Nutzerentscheidung 16.11.2026) – Teil von <see cref="Removed"/>. Es gibt keinen Code, keine Seite, keinen KI-Auftrag, kein Team, kein Profil und kein Fachwissen mehr;
+    /// nur Kennung, Name, Symbol und Bild bleiben (wie bei SPEC-07).</summary>
+    public static readonly IReadOnlySet<string> Deleted = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "SPEC-16", "CORE-09" };
 
     /// <summary>Zusammengelegt (Freigabe 09.11.2026): Das Studio steht nicht mehr in der Übersicht, bleibt aber über die Suche und die Leiste des aufnehmenden Studios erreichbar. Keine Funktion geht verloren.</summary>
     public static readonly IReadOnlyDictionary<string, string> FoldedInto = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
