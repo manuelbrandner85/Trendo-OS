@@ -943,6 +943,15 @@ else if (shot == "seite")
     {
         Trendo.Core.TwinDemo.Seed(win.Twin, DateTime.Now); win.TwinSelect("Kühlraum", "Temperatur");
     }
+    if (Environment.GetEnvironmentVariable("TRENDO_RECOVERY_DEMO") == "e4" && page is "fahrzeug" or "baukasten") // T-0716: Wiederherstellen-Karte eines sofort speichernden Programms zeigen
+    {
+        var slot = page == "fahrzeug" ? win.CarLink : win.BuilderLink;
+        var st = slot.Get()!.AsObject(); st["ort"] = page == "fahrzeug" ? $"{win.CarSel}\u001f{win.CarTab}" : "0";
+        st["eingaben"] = new System.Text.Json.Nodes.JsonObject { [page == "fahrzeug" ? "car-p-hu" : "builder-text-0"] = page == "fahrzeug" ? "05.2027" : "Willkommen bei uns" };
+        var old = new Trendo.Core.Programs.ProgramLink(page == "fahrzeug" ? "LINK-FAHRZEUG" : "LINK-BAUKASTEN", page, null, page == "fahrzeug" ? win.CarSel ?? "Fahrzeugbuch" : "Meine Seite"); // ohne Sperre: wie nach einem Absturz
+        old.Track(st); old.Autosave(Path.Combine(root, "programme", "sicherung"));
+        win.Show(page);
+    }
     if (page == "ki-bibliothek" && Enum.TryParse<KiKind>(Environment.GetEnvironmentVariable("TRENDO_KIKIND"), out var kind)) win.KiLibraryShow(kind); // Art der KI-Bibliothek
 }
 else if (shot == "brief")

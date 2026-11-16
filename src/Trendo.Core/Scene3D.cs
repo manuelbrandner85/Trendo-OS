@@ -48,9 +48,11 @@ public sealed partial class Scene3D
     public void SaveTo(string path) => AtomicFile.WriteAllText(path, ToJson());
     public static Scene3D Load(string path) => FromJson(File.ReadAllText(path));
 
-    public static Scene3D FromJson(string json)
+    public static Scene3D FromJson(string json) => Normalize(JsonSerializer.Deserialize<Scene3D>(json, Opt) ?? new Scene3D());
+
+    /// <summary>T-0716: Prüfen und Aufräumen nach dem Einlesen (Fassung, Namen, Farben, Kennungen) – für ganze Szenen und für Schnappschüsse des Rückgängig (<see cref="History"/>).</summary>
+    static Scene3D Normalize(Scene3D s)
     {
-        var s = JsonSerializer.Deserialize<Scene3D>(json, Opt) ?? new Scene3D();
         if (s.Version <= 0) s.Version = 1; // T-0714: fehlende Angabe = Fassung 1
         if (s.Version > FormatVersion)
             throw new InvalidDataException($"Diese Szene wurde mit einer neueren Trendo-Fassung gespeichert (Dateiformat {s.Version}, dieses Trendo kennt {FormatVersion}). Bitte aktualisiere Trendo – die Datei bleibt so lange unverändert.");

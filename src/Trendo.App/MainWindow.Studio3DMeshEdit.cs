@@ -334,7 +334,7 @@ public partial class MainWindow
         }
         Sep();
         Item("3d-ctx-undo", "Rückgängig", "Ctrl+Z", UndoScene, _undo3d.Count > 0);
-        Item("3d-ctx-redo", "Wiederholen", "Ctrl+Y", RedoScene, _redo3d.Count > 0);
+        Item("3d-ctx-redo", "Wiederholen", "Ctrl+Y", RedoScene, _undo3d.RedoCount > 0);
         return menu;
     }
 

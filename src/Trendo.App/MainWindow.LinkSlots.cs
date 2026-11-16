@@ -33,6 +33,11 @@ public partial class MainWindow
         public required Func<bool> Worth { get; init; }
         /// <summary>Titel für die Karte (aus dem Stand).</summary>
         public Func<string>? Title { get; init; }
+        /// <summary>T-0716: Übernahme eines zurückgeholten Stands, wenn sie anders ist als Rückgängig (sofort speichernde Programme: nur die getippten Eingaben,
+        /// die gespeicherten Daten bleiben). Fehlt: <see cref="Apply"/>.</summary>
+        public Action<JsonNode?>? Recovered { get; init; }
+        /// <summary>T-0716: Hinweis nach dem Zurückholen (Standard „Wiederhergestellt – bitte speichern.“).</summary>
+        public string? RecoveredMsg { get; init; }
         /// <summary>Für Formulare: der laufende Stand, solange er nicht gespeichert ist (Felder werden daraus gefüllt).</summary>
         public JsonObject? Live { get; set; }
         public DispatcherTimer? Typing;
@@ -167,8 +172,8 @@ public partial class MainWindow
         var f = all[index].File;
         if (!restore) { ProgramLink.Discard(f, ProgLocks); s.Msg = "Sicherung verworfen."; return; }
         LinkCommit(s); s.Link.Autosave(ProgBackup, s.Worth());
-        s.Apply(s.Link.Restore(f, ProgBackup));
-        s.Msg = "Wiederhergestellt – bitte speichern.";
+        (s.Recovered ?? s.Apply)(s.Link.Restore(f, ProgBackup));
+        s.Msg = s.RecoveredMsg ?? "Wiederhergestellt – bitte speichern.";
         _core.Audit.Append(Principal.LocalOwner.Name, "link.recover", s.Key + " " + all[index].Title);
     }
 
