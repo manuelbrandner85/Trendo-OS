@@ -64,6 +64,7 @@ public partial class MainWindow
 
     void CaState(ProgramDocument d)
     {
+        CkHook(d); // T-0723: Rückgängig/Wiederholen der Hülle nimmt KI-Änderungen an den Dateien mit
         if (_caFor == d.Id) return;
         _caFor = d.Id; _caDoc = null; _caDocFile = null; _caSaved = null; _caAsk = false; _caOut = ""; _caChanges = null; _caDiffPath = null; _caCollapsed.Clear();
         if (CaRoot(d) is { } r) foreach (var e in CodeProject.Tree(r).Where(e => e.IsDir)) _caCollapsed.Add(e.Path);
@@ -430,7 +431,7 @@ public partial class MainWindow
 
     private void InitCodeAi() => RegisterProgram(FachTabs, new ProgramSpec(CodeAiKey, "STUDIO-CODEAI-01", "Code mit KI")
     {
-        Sentence = "Projektordner öffnen, Dateien ansehen und bearbeiten, mit Claude erklären und ändern lassen, Tests ausführen und Änderungen vergleichen.",
+        Sentence = "Projektordner öffnen, Dateien ansehen und bearbeiten, mit KI ändern lassen (Vorschau, Ja/Nein je Änderung, Rückgängig), Tests ausführen und Änderungen vergleichen.",
         Folder = "Code mit KI",
         ScrollWorkspace = true,
         Templates =
@@ -445,7 +446,9 @@ public partial class MainWindow
                 new ProgramCmd("ca-save", "Datei speichern", d => CodeAiSaveFile(d), Tip: "Speichert die offene Datei (Zeilenenden bleiben)."),
                 new ProgramCmd("ca-editor", "Im Code-Editor öffnen", d => { var r = CaRoot(d) ?? throw new InvalidOperationException("Öffne zuerst einen Projektordner."); CodeOpenFolder(r); if (CaFile(d) is { } f) CodeOpenFile(f); Show(CEK); }, Tip: "Großer Editor mit Reitern, Suche und Git."),
             ]),
-            ("Claude", [
+            ("KI", [
+                new ProgramCmd("ca-ki", "Mit KI ändern", d => _ = CodeAiKiPropose(d), Tip: "Dein Wunsch steht über dem Editor. Die KI (Claude über dein Abo oder die KI auf diesem PC) plant die Änderung und zeigt sie als Unterschied; du nimmst jede Änderung mit Ja oder Nein an. Danach laufen die Tests (nach deiner Freigabe)."),
+
                 new ProgramCmd("ca-explain", "Mit Claude erklären", d => CaClaude(d, "erklaeren"), Tip: "Schickt die offene Datei an Claude (dein Zugang)."),
                 new ProgramCmd("ca-change", "Mit Claude ändern", d => CaClaude(d, "aendern"), Tip: "Dein Wunsch steht rechts. Claude ändert die Dateien im Projektordner; vorher sichert Trendo alles. Danach Zeile für Zeile prüfen und übernehmen oder zurücknehmen."),
                 new ProgramCmd("ca-testwrite", "Test schreiben mit Claude", d => CaClaude(d, "test")),
@@ -518,6 +521,7 @@ public partial class MainWindow
 
         // Editor
         var center = new StackPanel { Spacing = 12 };
+        center.Children.Add(CaKiCard(d)); // T-0723: Auftrag → Plan → Diff je Änderung → Ja/Nein → ein Rückgängig-Schritt → Tests
         if (_caDoc is not null && _caDocFile is not null)
         {
             CodeDarkColors();
@@ -622,7 +626,7 @@ public partial class MainWindow
     Control CodeAiProperties(ProgramDocument d)
     {
         var sp = new StackPanel { Spacing = 4 };
-        sp.Children.Add(P("Was soll Claude ändern?", null, 11));
+        sp.Children.Add(P("Was soll die KI ändern?", null, 11));
         var wish = KrBox(d, "wish", "ca-p-wish", "z. B. „Teilen durch null soll eine verständliche Meldung geben“", true); wish.MinHeight = 80;
         sp.Children.Add(wish);
         sp.Children.Add(P("Zeitlimit für Tests (Sekunden)", null, 11));

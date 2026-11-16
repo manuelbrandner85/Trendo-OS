@@ -6,7 +6,7 @@ einen echten kleinen Fachlauf über Trendos eigenen Code fährt.
 Aufruf (im Repository, nach `dotnet build Trendo.sln -c Release`):
     python tools/echtlauf/echtlauf.py                 # alle Werkzeuge, Beleg unter reports/echtlauf/<datum>/
     python tools/echtlauf/echtlauf.py --nur godot ffmpeg
-    python tools/echtlauf/echtlauf.py --langsam       # zusätzlich Unity (Projekt anlegen + EditMode-Tests, dauert)
+    python tools/echtlauf/echtlauf.py --langsam       # zusätzlich Unity (EditMode-Tests) und Unreal (C++-Spiel kompilieren, testen, starten; dauert)
     python tools/echtlauf/echtlauf.py --bauen         # vorher Trendo.sln und den Helfer bauen
 
 Ergebnis je Werkzeug: ECHT-GRÜN (alle Schritte liefen mit dem echten Werkzeug und bestanden), ROT (ein Schritt schlug fehl) oder
@@ -50,7 +50,7 @@ PLAN: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("python", "Python-Vorlage und alle KI-Python-Umgebungen", [("helfer", "python"), ("core", "CORE-07: Python- und .NET-Vorlage")]),
     ("chrome", "Webseite als PDF und Editor-Bündel in echtem Chrome", [("app", "SYS-03-P14: Seite als PDF"), ("app", "K1 und K2: Das echte Editor-Bündel in echtem Chrome")]),
     ("blender", "glTF/OBJ/STL/FBX über Blender, Kreatur mit Rig, Rundlauf FBX/GLB", [("core", "CORE-05: Echtes Blender"), ("core", "Kreatur-Baukasten: echter Blender"), ("core", "3D S2-17: echter Rundlauf")]),
-    ("unreal", "Unreal-Projekt kompilieren und starten", [("blockiert", "Nicht automatisiert: Trendos Unreal-Projekt enthält ein C++-Modul; Kompilieren und Shader dauern über 30 min. Letzte echte Belege: reports/paket01/unreal-*-e2e.md (ältere Stände).")]),
+    ("unreal", "Unreal: C++-Spiel anlegen, kompilieren, Unreal-Tests, Startlauf", [("helfer-langsam", "unreal")]),
     ("unity", "Unity-Projekt anlegen, EditMode-Tests", [("helfer-langsam", "unity")]),
     ("godot", "Godot-Projekt anlegen, importieren, prüfen, starten, Gegenprobe", [("helfer", "godot")]),
     ("libreoffice", "LibreOffice öffnet Trendos DOCX/XLSX/PPTX und wandelt nach PDF", [
@@ -203,7 +203,7 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description="Trendo Echtlauf-Station")
     ap.add_argument("--nur", nargs="*", help="nur diese Werkzeuge (Kennungen aus der Liste)")
-    ap.add_argument("--langsam", action="store_true", help="auch langsame Läufe (Unity)")
+    ap.add_argument("--langsam", action="store_true", help="auch langsame Läufe (Unity, Unreal)")
     ap.add_argument("--bauen", action="store_true", help="vorher Trendo.sln und den Helfer bauen")
     ap.add_argument("--ziel", help="Ausgabeordner (Standard reports/echtlauf/<datum>)")
     a = ap.parse_args()

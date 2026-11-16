@@ -124,18 +124,22 @@ public sealed class ProgramDocument
     /// <summary>Begleitdaten ändern: kein Rückgängig-Schritt, aber das Dokument gilt als geändert.</summary>
     public void EditMeta(Action<JsonObject> change) { change(Meta); Dirty = true; Changed = DateTime.Now; }
 
+    /// <summary>T-0723: Die Daten wurden durch Rückgängig, Wiederholen oder Zurücksetzen auf einen früheren Stand gebracht. Programme, deren Dokument
+    /// auf echte Dateien außerhalb des .tdoc zeigt (Code mit KI), bringen hier diese Dateien mit – so bleibt es EIN Rückgängig-Schritt.</summary>
+    public event Action<ProgramDocument>? Restored;
+
     public bool Undo()
     {
         if (_undo.Count == 0) return false;
         var (data, label) = _undo.Pop(); _redo.Push((Data.ToJsonString(), label));
-        Data = JsonNode.Parse(data)!.AsObject(); Dirty = true; Changed = DateTime.Now; return true;
+        Data = JsonNode.Parse(data)!.AsObject(); Dirty = true; Changed = DateTime.Now; Restored?.Invoke(this); return true;
     }
 
     public bool Redo()
     {
         if (_redo.Count == 0) return false;
         var (data, label) = _redo.Pop(); _undo.Push((Data.ToJsonString(), label));
-        Data = JsonNode.Parse(data)!.AsObject(); Dirty = true; Changed = DateTime.Now; return true;
+        Data = JsonNode.Parse(data)!.AsObject(); Dirty = true; Changed = DateTime.Now; Restored?.Invoke(this); return true;
     }
 
     /// <summary>T-0315: Stand merken (Daten, Rückgängig-Tiefe, „geändert“) – für Vorschau-Läufe des Assistenten.</summary>
@@ -147,7 +151,7 @@ public sealed class ProgramDocument
     {
         while (_undo.Count > m.Undo) _undo.Pop();
         if (_redo.Count == 0 && m.Redo > 0) { } // Wiederholen-Liste ist durch Bearbeiten geleert – sie bleibt leer (wie nach jeder Änderung)
-        Data = JsonNode.Parse(m.Data)!.AsObject(); Dirty = m.Dirty; Changed = m.Changed;
+        Data = JsonNode.Parse(m.Data)!.AsObject(); Dirty = m.Dirty; Changed = m.Changed; Restored?.Invoke(this);
     }
 
     static void Trim(Stack<(string, string)> s) { var keep = s.Take(MaxUndo).Reverse().ToList(); s.Clear(); foreach (var x in keep) s.Push(x); }
