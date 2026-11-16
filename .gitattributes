@@ -9,3 +9,4 @@ reports/r0910-setup/** -text
 # Linux-Abbild: Skripte und sudo-Regeln immer mit LF (CRLF bricht bash und sudo)
 linux-image/** text eol=lf
 reports/echtlauf/** -text
+reports/T-0689/** -text
