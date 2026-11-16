@@ -46,8 +46,8 @@ public partial class MainWindow
     private Control SellView()
     {
         const string V = "verkaufen";
-        if (_sellTab == "kasse") return BusinessPage("Verkaufen", new StackPanel { Spacing = 10, Children = { IdeaHeader(V), SellTabs(), KasseView() } });
-        if (_sellTab == "auswertung") return BusinessPage("Verkaufen", new StackPanel { Spacing = 10, Children = { IdeaHeader(V), SellTabs(), SalesStatsView() } });
+        if (_sellTab == "kasse") return SellPage("Verkaufen", new StackPanel { Spacing = 10, Children = { IdeaHeader(V), SellTabs(), KasseView() } });
+        if (_sellTab == "auswertung") return SellPage("Verkaufen", new StackPanel { Spacing = 10, Children = { IdeaHeader(V), SellTabs(), SalesStatsView() } });
         var shop = BizShop; var today = DateOnly.FromDateTime(DateTime.Today);
         var (month, year, customers, open) = shop.Figures(today);
         var y = Finance.Year(Money.All(), today.Year);
@@ -167,6 +167,6 @@ public partial class MainWindow
                 File.WriteAllText(f, Shop.ShopHtml(BizIdea.Name, shop.Products.All(), _settings.SmallBusiness)); Launch(f); Say("Gespeichert: " + f, V);
             }))), shopGrid)));
         sp.Children.Add(Card(Section("Print on Demand im Shop", "Produkte aus Printful, Bezahlung über dein eigenes Stripe-Konto. Bestellungen werden zuerst Entwürfe, Kosten entstehen erst nach deiner Freigabe.", PodShopCard())));
-        return BusinessPage("Online verkaufen", sp);
+        return SellPage("Online verkaufen", sp);
     }
 }

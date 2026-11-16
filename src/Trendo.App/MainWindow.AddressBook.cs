@@ -99,6 +99,13 @@ public partial class MainWindow
                 Say(n == 0 ? "Noch kein Kontakt hat einen Geburtstag eingetragen." : $"{n} Geburtstage stehen jährlich im Kalender (mit Erinnerung am Vortag).", AB);
             })) } };
         foreach (var c in head.Children.OfType<Control>()) c.Margin = new Thickness(0, 0, 6, 6);
+        // V-21 (T-0709): vor dem ersten Kontakt nur „+ Neuer Kontakt“ und Einlesen – Sichern, Tabelle, Nummern, Etiketten und Geburtstage erscheinen, sobald es Kontakte gibt.
+        // Die eine goldene Fläche ist dann der Knopf im Leerzustand; der Knopf oben bleibt ruhig hervorgehoben.
+        if (all.Count == 0)
+        {
+            foreach (var c in head.Children.OfType<Control>().Where(c => c.Name is "ab-vcf-export" or "ab-csv-export" or "ab-fix-phones" or "ab-label-sheet" or "ab-labels" or "ab-bday-cal")) c.IsVisible = false;
+            if (head.Children.OfType<Button>().FirstOrDefault(b => b.Name == "ab-new") is { } nb && IsGold(nb)) QuietGold(nb);
+        }
 
         // Mitte: Liste
         var find = new TextBox { Name = "ab-find", Text = _abFind, PlaceholderText = "Name, Firma, Ort, Nummer …" };

@@ -155,7 +155,8 @@ public partial class MainWindow
     private Control WfModeBar()
     {
         var mode = new WrapPanel { Name = "wf-mode", Margin = new Thickness(0, 0, 0, 8) };
-        foreach (var (pro, label) in new[] { (false, "Einfach: Trendo-Abläufe"), (true, "Profi: n8n und Node-RED") })
+        // V-15 (T-0709): „Einfach/Profi“ ist allein die Bedienstufe – hier heißen die beiden Werkzeuge nur noch beim Namen
+        foreach (var (pro, label) in new[] { (false, "Trendo-Abläufe"), (true, "n8n und Node-RED") })
         {
             var on = WfPro == pro; var pp = pro;
             var mb = new Button { Name = pro ? "wf-mode-pro" : "wf-mode-simple", Content = label, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(14), Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text };

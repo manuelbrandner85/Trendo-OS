@@ -26,4 +26,15 @@ public partial class MainWindow
         }
         return sp;
     }
+
+    /// <summary>T-0709 (V-14): schlanker Knopf für die Gruppe <see cref="DocActions"/> in Programmen mit eigenem Menüband (Tabelle, Präsentation) –
+    /// gleiche Größe wie in Trendo Text; <paramref name="gold"/> nur für „Speichern“ (die eine goldene Fläche des Programms).</summary>
+    private Button DocBtn(string name, string label, Action go, string tip, string page, bool gold = false)
+    {
+        var b = new Button { Name = name, Content = label, Focusable = false, Padding = new Thickness(9, 4), MinWidth = 30, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        if (gold) b.Background = Accent;
+        ToolTip.SetTip(b, tip); Avalonia.Automation.AutomationProperties.SetName(b, tip);
+        b.Click += (_, _) => { go(); Show(page); };
+        return b;
+    }
 }

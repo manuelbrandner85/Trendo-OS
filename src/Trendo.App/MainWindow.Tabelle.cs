@@ -558,7 +558,13 @@ public partial class MainWindow
     private Control SheetRibbon()
     {
         var tabRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Margin = new Thickness(0, 4, 0, 4) };
-        var file = new Button { Name = "tabelle-file", Content = "Datei", Focusable = false, Padding = new Thickness(10, 4), Background = Accent };
+        // V-14 (T-0709): Speichern · Rückgängig · Wiederholen · Als PDF links oben wie in Trendo Text; „Speichern“ ist die eine goldene Fläche, „Datei“ bleibt das Menü für alles Weitere
+        tabRow.Children.Add(DocActions(
+            DocBtn("tabelle-save", "Speichern", () => _ = SheetSaveClick(false), "Speichern (Strg+S)", "tabelle", gold: true),
+            DocBtn("tabelle-undo", "↶", SheetUndo, "Rückgängig (Strg+Z)", "tabelle"),
+            DocBtn("tabelle-redo", "↷", SheetRedo, "Wiederholen (Strg+Y)", "tabelle"),
+            DocBtn("tabelle-export", "Als PDF", SheetPdfClick, "Als PDF speichern – auf Seitenbreite angepasst, mit Diagrammen (weitere Formate unter „Datei“)", "tabelle")));
+        var file = new Button { Name = "tabelle-file", Content = "Datei", Focusable = false, Padding = new Thickness(10, 4) };
         var fm = new ContextMenu();
         MenuItem Mi(string name, string header, Action a) { var m = new MenuItem { Name = name, Header = header }; m.Click += (_, _) => a(); return m; }
         fm.Items.Add(Mi("tabelle-m-start", "Startseite (Neu, Vorlagen, Zuletzt)", () => { SheetShowStart(); Show("tabelle"); }));
@@ -661,9 +667,7 @@ public partial class MainWindow
                     SB("tabelle-astable", "▤", "Als Tabelle", () => SheetFormatAsTable(true), "Kopfzeile, Streifen, Rahmen und Summenzeile")));
                 groups.Children.Add(RibbonGroup("Bearbeiten",
                     SB("tabelle-sum", "Σ", "Summe", SheetAutoSum, "Summe der Zahlen darüber (wie AutoSumme)"),
-                    SB("tabelle-sort", "↑", "Sortieren", () => SheetSort(true), "Liste nach der aktiven Spalte sortieren"),
-                    SB("tabelle-undo", "↶", "Zurück", SheetUndo, "Rückgängig (Strg+Z)"),
-                    SB("tabelle-redo", "↷", "Vor", SheetRedo, "Wiederholen (Strg+Y)")));
+                    SB("tabelle-sort", "↑", "Sortieren", () => SheetSort(true), "Liste nach der aktiven Spalte sortieren")));
                 break;
         }
         return new StackPanel { Children = { tabRow, groups } };

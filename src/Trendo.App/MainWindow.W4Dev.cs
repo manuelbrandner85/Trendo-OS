@@ -65,6 +65,9 @@ public partial class MainWindow
             }
             i++;
         }
+        // V-03/V-22 (T-0709): genau eine goldene Hauptaktion – „Seite bauen“. Alle anderen Hauptknöpfe der Abschnitte (Editor, KI, Seiten, Gestaltung, Medien, Verbindungen …)
+        // bleiben ruhig hervorgehoben (goldener Rand), Klick und Name unverändert.
+        foreach (var b in Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(all).OfType<Button>().Where(b => b.Name != "web-build" && IsGold(b)).ToList()) QuietGold(b);
         return KreativPage("Webseite bauen", all); // T-0663: ein Name für Studio, linke Leiste und Fenster
     }
 

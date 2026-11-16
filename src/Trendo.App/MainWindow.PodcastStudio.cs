@@ -266,6 +266,66 @@ public partial class MainWindow
         _progMsg[PodcKey] = $"Kapitel bei {PodcastEdit.Clock(at)} – den Namen änderst du unten in der Kapitelliste.";
     }
 
+    /// <summary>V-12 (T-0709): „Kapitel hinzufügen“ – an der Marke in der Aufnahme, ohne Marke eine Minute nach dem letzten Kapitel (ein leeres Dokument beginnt bei 00:00).</summary>
+    public void PodcChapterAdd(ProgramDocument d)
+    {
+        if (PodcSel.A > 0.5) { PodcChapterHere(d); return; }
+        var ch = PodcastKit.ParseChapters(d.Text("chapters")).Chapters;
+        var at = ch.Count == 0 ? TimeSpan.Zero : ch.Max(c => c.Start) + TimeSpan.FromMinutes(1);
+        var lines = PodcChapterLines(d); lines.Add(PodcastEdit.Clock(at) + " Neues Kapitel");
+        d.Set("chapters", string.Join("\n", lines), "Kapitel bei " + PodcastEdit.Clock(at));
+        _progMsg[PodcKey] = $"Kapitel bei {PodcastEdit.Clock(at)} – Zeit und Namen änderst du direkt in der Liste.";
+    }
+
+    /// <summary>Zeilen der Kapitelliste, wie sie im Dokument stehen (auch fehlerhafte – nichts geht beim Bearbeiten in der Liste verloren).</summary>
+    static List<string> PodcChapterLines(ProgramDocument d) => d.Text("chapters").Replace("\r", "").Split('\n').Where(l => l.Trim().Length > 0).ToList();
+
+    /// <summary>„02:15 Wie alles anfing“ → („02:15“, „Wie alles anfing“); ohne Zeit vorn bleibt die Zeit leer.</summary>
+    public static (string Time, string Title) PodcSplit(string line)
+    {
+        var l = line.Trim(); var sp = l.IndexOf(' ');
+        var first = sp < 0 ? l : l[..sp];
+        return first.Length > 0 && first.All(c => char.IsDigit(c) || c is ':' or '.') && first.Any(char.IsDigit) ? (first, sp < 0 ? "" : l[(sp + 1)..].Trim()) : ("", l);
+    }
+
+    /// <summary>V-12 (T-0709): Kapitel als Liste – je Kapitel Zeit und Name in eigenen Feldern, „Entfernen“ nimmt es heraus, „+ Kapitel hinzufügen“ legt eins an.
+    /// Gespeichert wird weiter das bekannte Textformat („00:00 Titel“ je Zeile), Shownotes, Feed und MP3-Kapitel lesen es unverändert.</summary>
+    Control PodcChapterList(ProgramDocument d)
+    {
+        var lines = PodcChapterLines(d);
+        var list = new StackPanel { Name = "podc-ch-list", Spacing = 4 };
+        void Save(int i, string time, string title)
+        {
+            var now = PodcChapterLines(d);
+            var line = (time.Trim() + " " + title.Trim()).Trim();
+            if (i >= now.Count || now[i] == line) return;
+            if (line.Length == 0) now.RemoveAt(i); else now[i] = line;
+            d.Set("chapters", string.Join("\n", now), "Kapitel geändert");
+        }
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var idx = i; var (time, title) = PodcSplit(lines[i]);
+            var t = new TextBox { Name = $"podc-ch-time-{i}", Text = time, Width = 78, PlaceholderText = "00:00", FontFamily = new FontFamily("Consolas, Courier New, monospace") };
+            ToolTip.SetTip(t, "Beginn des Kapitels (Minuten:Sekunden)");
+            var n = new TextBox { Name = $"podc-ch-title-{i}", Text = title, PlaceholderText = "Name des Kapitels" };
+            void Commit() => Save(idx, t.Text ?? "", n.Text ?? "");
+            foreach (var tb in new[] { t, n })
+            {
+                tb.LostFocus += (_, _) => Commit();
+                tb.KeyDown += (_, e) => { if (e.Key == Key.Enter) { Commit(); Show(PodcKey); e.Handled = true; } };
+            }
+            var del = new Button { Name = $"podc-ch-del-{i}", Content = "Entfernen", Background = Brushes.Transparent, Foreground = Muted, FontSize = 12, Padding = new Thickness(8, 4), VerticalAlignment = VerticalAlignment.Center };
+            ToolTip.SetTip(del, "Kapitel entfernen"); Avalonia.Automation.AutomationProperties.SetName(del, "Kapitel entfernen");
+            del.Click += (_, _) => ProgramRun(PodcKey, () => { var now = PodcChapterLines(d); if (idx < now.Count) { now.RemoveAt(idx); d.Set("chapters", string.Join("\n", now), "Kapitel entfernt"); } });
+            list.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,6,*,4,Auto"), Children = { t, Pos(n, 2), Pos(del, 4) } });
+        }
+        var add = new Button { Name = "podc-ch-add", Content = "+ Kapitel hinzufügen", Padding = new Thickness(12, 6), CornerRadius = new CornerRadius(8), Background = Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(1), Foreground = Text };
+        ToolTip.SetTip(add, "Neues Kapitel – an der Marke in der Aufnahme, sonst eine Minute nach dem letzten (Taste K)");
+        add.Click += (_, _) => ProgramRun(PodcKey, () => PodcChapterAdd(d));
+        list.Children.Add(add);
+        return list;
+    }
+
     void PodcPlay(ProgramDocument d)
     {
         var a = PodcMix(d) ?? throw new InvalidOperationException("Erst eine Aufnahme machen oder laden (WAV oder MP3).");
@@ -383,7 +443,9 @@ public partial class MainWindow
         var music = new List<string>();
         if (d.Text("intro").Length > 0) music.Add("Intro: " + Path.GetFileName(d.Text("intro")));
         if (d.Text("outro").Length > 0) music.Add("Outro: " + Path.GetFileName(d.Text("outro")));
-        info.Children.Add(P((music.Count > 0 ? string.Join(" · ", music) + " · " : "") + "Ziel −16 LUFS, Spitze −1,5 dBTP, MP3 128 kbit/s mit Kapiteln und Tags. Die Aufnahmen bleiben unverändert.", Muted, 11));
+        info.Children.Add(P((music.Count > 0 ? string.Join(" · ", music) + " · " : "") + (IsSimple // V-11 (T-0709): in „Einfach“ ohne LUFS/dBTP/kbit/s – die Werte stehen ab „Erweitert“
+            ? "Zum Schluss gleicht Trendo die Lautstärke aus und speichert eine MP3 mit Kapiteln. Die Aufnahmen bleiben unverändert."
+            : "Ziel −16 LUFS, Spitze −1,5 dBTP, MP3 128 kbit/s mit Kapiteln und Tags. Die Aufnahmen bleiben unverändert."), Muted, 11));
         if (d.Text("master") is { Length: > 0 } fin && File.Exists(fin)) info.Children.Add(P("Fertige Folge: " + fin, Text, 11.5));
         var card = KrCard(info, "podc-audio-card");
         DragDrop.SetAllowDrop(card, true);
@@ -408,7 +470,11 @@ public partial class MainWindow
         var box = KrBox(d, "chapters", "podc-chapters", "00:00 Begrüßung", true, Render);
         box.FontFamily = new FontFamily("Consolas, Courier New, monospace"); box.MinHeight = 160;
         Render(d.Text("chapters"));
-        sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,14,*"), Children = { new StackPanel { Spacing = 4, Children = { H("Kapitel", 14), box } }, Pos(KrCard(new StackPanel { Spacing = 6, Children = { H("So sieht es im Player aus", 13), notes } }), 2) } });
+        // V-12 (T-0709): in „Einfach“ Kapitel als Liste mit Knöpfen statt Textformat („00:00 Titel“ je Zeile) – das Textfeld bleibt im Baum und ab „Erweitert“ sichtbar
+        var chapterEdit = new StackPanel { Spacing = 4, Children = { H("Kapitel", 14) } };
+        if (IsSimple) { box.IsVisible = false; chapterEdit.Children.Add(PodcChapterList(d)); }
+        chapterEdit.Children.Add(box);
+        sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,14,*"), Children = { chapterEdit, Pos(KrCard(new StackPanel { Spacing = 6, Children = { H("So sieht es im Player aus", 13), notes } }), 2) } });
 
         sp.KeyDown += (_, e) =>
         {

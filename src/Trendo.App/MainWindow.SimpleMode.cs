@@ -18,6 +18,19 @@ public partial class MainWindow
     public const int SimplePageButtons = 14;
 
     private bool IsSimple => ProgramLevel == UserLevel.Einfach;
+    /// <summary>T-0709: Büro-Studios, deren wichtigste Ausgaben (PDF, Word …) in „Einfach“ direkt im Menüband stehen statt hinter „Mehr“ –
+    /// das Ergebnis ist dort der Zweck des Programms. Wert: wie viele der ersten <see cref="ProgramSpec.Exports"/> (höchstens <see cref="ProgramSpec.SimpleExports"/>).
+    /// Zwei nur, wo beide in eine Menüband-Zeile passen (V-01: Arbeitsfläche beginnt im oberen Drittel); der Rest bleibt unter „Mehr“.</summary>
+    internal static readonly Dictionary<string, int> OfficeDirectExports = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [CvKey] = 2,          // Lebenslauf (PDF), Lebenslauf (Word)
+        [DeckDesignKey] = 2,  // PowerPoint, PDF
+        [CardKey] = 1,        // Druck-PDF mit Beschnitt
+        [PwKey] = 1,          // Ergebnis als PDF
+        [ScanKey] = 1,        // PDF (alle Seiten)
+        // Nicht nötig: Verträge („Erinnerungen (Kalender)“ und „Kündigung schreiben“ stehen schon als Befehle direkt da) und
+        // Formulare („Ausgefüllt speichern“ ist schon der PDF-Export) – ein zweiter Knopf würde dort nur das Menüband umbrechen.
+    };
     /// <summary>T-0700: Markierung (Tag) für Befehle, die in „Einfach“ unter „Mehr“ gehören, z. B. „Bild-KI einrichten“, solange daneben „Jetzt einrichten“ steht.</summary>
     internal const string SimpleIntoMore = "einfach-mehr";
 
@@ -28,6 +41,8 @@ public partial class MainWindow
         var direct = spec.Ribbon.SelectMany(g => g.Item2).OrderBy(c => c.Primary ? 0 : 1).Select(c => "prog-cmd-" + c.Name).Where(n => shown.Contains(n) && !intoMore.Contains(n)).Take(SimpleCommands).ToHashSet();
         direct.Add("prog-save"); direct.Add("prog-undo"); direct.Add("prog-blocker"); // V-09: der Hinweis „… fehlt – Jetzt einrichten“ bleibt neben der Hauptaktion
         if (spec.PrimaryExport is { } pe) direct.Add("prog-export-" + pe); // T-0700: Hauptaktion „Ergebnis speichern“ nie unter „Mehr“
+        if (OfficeDirectExports.TryGetValue(spec.Key, out var nDirect)) // T-0709 (aus T-0705): in den Büro-Studios bleiben die wichtigsten Ausgaben direkt sichtbar – ruhig, nicht golden
+            foreach (var x in spec.Exports.Take(Math.Min(nDirect, spec.SimpleExports))) direct.Add("prog-export-" + x.Name);
         var keep = groups.SelectMany(g => g.Items).Where(i => direct.Contains(i.Name ?? "")).ToList();
         var more = new Button { Name = "prog-more", Content = "Mehr", FontSize = 12.5, Padding = new Thickness(12, 6), CornerRadius = new CornerRadius(8), Background = Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(1), Foreground = Text };
         ToolTip.SetTip(more, "Alle weiteren Befehle");
