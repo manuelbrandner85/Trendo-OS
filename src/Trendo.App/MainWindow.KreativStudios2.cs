@@ -47,8 +47,8 @@ public partial class MainWindow
                 new ProgramCmd("book-chapter", "Neues Kapitel", d => d.Set("text", BookKit.NextChapter(d.Text("text")), "Neues Kapitel"), Primary: true, Tip: "Hängt „# Kapitel N“ ans Ende an."),
             ]),
             ("Claude", [
-                new ProgramCmd("book-claude-next", "Weiterschreiben mit Claude", d => _ = ClaudeFromStudioBar("STUDIO-BOOK-01", "Schreib das letzte Kapitel in meinem Stil weiter, etwa eine Seite, nur erfundene Figuren:\n\n" + BookTail(d.Text("text"))), Tip: "Nutzt deinen Claude-Zugang. Du entscheidest, was übernommen wird."),
-                new ProgramCmd("book-claude-edit", "Lektorat mit Claude", d => _ = ClaudeFromStudioBar("STUDIO-BOOK-01", "Lies dieses Kapitel wie eine Lektorin: Logik, Längen, Wiederholungen, Rechtschreibung. Mach Vorschläge als Liste:\n\n" + BookTail(d.Text("text")))),
+                new ProgramCmd("book-claude-next", "Weiterschreiben mit Claude", d => _ = AssistFromProgram(BookKey, "STUDIO-BOOK-01", "Schreib das letzte Kapitel in meinem Stil weiter, etwa eine Seite, nur erfundene Figuren:\n\n" + BookTail(d.Text("text"))), Tip: "Nutzt deinen Claude-Zugang. Du entscheidest, was übernommen wird."),
+                new ProgramCmd("book-claude-edit", "Lektorat mit Claude", d => _ = AssistFromProgram(BookKey, "STUDIO-BOOK-01", "Lies dieses Kapitel wie eine Lektorin: Logik, Längen, Wiederholungen, Rechtschreibung. Mach Vorschläge als Liste:\n\n" + BookTail(d.Text("text")))),
             ]),
         ],
         Exports =
@@ -297,7 +297,7 @@ public partial class MainWindow
                 new ProgramCmd("anim-gif", "GIF", d => _ = AnimVideo(d, gif: true), Tip: "Braucht FFmpeg. Bewegtes Bild für Chats und Webseiten, 15 Bilder je Sekunde."),
             ]),
             ("Claude", [
-                new ProgramCmd("anim-claude", "Bewegung mit Claude planen", d => _ = ClaudeFromStudioBar("STUDIO-ANIM-01", "Plane für meine Animation eine Bewegung in Schritten (Zeit in Sekunden, Position, Größe, Drehung, Deckkraft, Kurve gleichmäßig/weich/federnd). Formen auf der Bühne: " + string.Join(", ", AnimVec(d).Shapes.Select(s => s.Kind == "text" ? "Text „" + s.Text + "“" : VectorKit.Label(s.Kind)))), Tip: "Nutzt deinen Claude-Zugang."),
+                new ProgramCmd("anim-claude", "Bewegung mit Claude planen", d => _ = AssistFromProgram(AnimKey, "STUDIO-ANIM-01", "Plane für meine Animation eine Bewegung in Schritten (Zeit in Sekunden, Position, Größe, Drehung, Deckkraft, Kurve gleichmäßig/weich/federnd). Formen auf der Bühne: " + string.Join(", ", AnimVec(d).Shapes.Select(s => s.Kind == "text" ? "Text „" + s.Text + "“" : VectorKit.Label(s.Kind)))), Tip: "Nutzt deinen Claude-Zugang."),
             ]),
         ],
         GroupLevels = new() { ["Ausgabe"] = 1, ["Claude"] = 1 },

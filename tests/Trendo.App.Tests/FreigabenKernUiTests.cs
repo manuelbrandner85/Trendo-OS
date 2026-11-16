@@ -131,12 +131,12 @@ public class FreigabenKernUi
         var app = Path.Combine(RepoRoot(), "src", "Trendo.App");
         var files = Directory.GetFiles(app, "*.cs", SearchOption.TopDirectoryOnly);
         // erlaubt: der Freigabe-Baustein, die Kommandozeile (--approve, ausdrücklich), die Claude-Brücke (eigene Rückfrage-Karte im Chat; Bereich B5/B6)
-        var approveOk = new[] { "MainWindow.Freigabe.cs", "Program.cs", "MainWindow.ClaudeBridge.cs" };
+        var approveOk = new[] { "MainWindow.Freigabe.cs", "Program.cs" }; // T-0707: Claude-Brücke gibt nicht mehr selbst frei (FreigabeAusRueckfrage nach „Ja“ auf der Zustimmungskarte)
         string[] Hits(string pattern, params string[] ok) => files.Where(f => Regex.IsMatch(File.ReadAllText(f), pattern)).Select(f => Path.GetFileName(f)!).Where(n => !ok.Contains(n)).ToArray();
         Assert.Empty(Hits(@"\bApprovals\.Approve\(", approveOk));
         Assert.Empty(Hits(@"=\s*_?core\.Approvals\s*;")); // kein Umweg über eine zweite Variable
         // FreigabeAusRueckfrage / ExtApprove nur aus dem Ja-Knopf einer sichtbaren Rückfrage-Karte
-        Assert.Empty(Hits(@"FreigabeAusRueckfrage\(", "MainWindow.Freigabe.cs", "MainWindow.AddHub.cs", "MainWindow.axaml.cs", "MainWindow.Live.cs", "MainWindow.Phone.cs", "MainWindow.Programs.cs", "MainWindow.W5Ext.cs", "MainWindow.WebApps.cs"));
+        Assert.Empty(Hits(@"FreigabeAusRueckfrage\(", "MainWindow.Freigabe.cs", "MainWindow.AddHub.cs", "MainWindow.axaml.cs", "MainWindow.Live.cs", "MainWindow.Phone.cs", "MainWindow.Programs.cs", "MainWindow.W5Ext.cs", "MainWindow.WebApps.cs", "MainWindow.ClaudeBridge.cs")); // ClaudeBridge: Ja-Knopf der Zustimmungskarte im Claude-Bereich
         Assert.Empty(Hits(@"\bExtApprove\(", "MainWindow.W5Ext.cs", "MainWindow.W5ExtCat.cs"));
         // Installieren nur über den Kern mit Freigabe: kein direkter Aufruf, „ohne Freigabe“ nur Ersteinrichtung/„alle fehlenden“ (offener Punkt)
         Assert.Empty(Hits(@"_deps\.InstallAsync\(", "MainWindow.axaml.cs")); // nur in InstallOne selbst (Weg ohne Freigabe = Ersteinrichtung, offener Punkt)

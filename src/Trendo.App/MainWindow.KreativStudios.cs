@@ -87,7 +87,7 @@ public partial class MainWindow
                 new ProgramCmd("sum-lang", "Lang (8 Sätze)", d => d.Set("length", "lang", "Länge lang")),
             ]),
             ("Claude", [
-                new ProgramCmd("sum-claude", "Mit Claude ausführlicher", d => _ = ClaudeFromStudioBar("STUDIO-SUMMARY-01", "Fasse diesen Text auf Deutsch in einfachen Worten zusammen, mit den wichtigsten Punkten als Liste:\n\n" + d.Text("text"), null), Tip: "Nutzt deinen Claude-Zugang. Ohne Anmeldung bleibt es bei der eingebauten Zusammenfassung."),
+                new ProgramCmd("sum-claude", "Mit Claude ausführlicher", d => _ = AssistFromProgram(SumKey, "STUDIO-SUMMARY-01", "Fasse diesen Text auf Deutsch in einfachen Worten zusammen, mit den wichtigsten Punkten als Liste:\n\n" + d.Text("text")), Tip: "Nutzt deinen Claude-Zugang. Ohne Anmeldung bleibt es bei der eingebauten Zusammenfassung."),
             ]),
         ],
         Exports =
@@ -206,7 +206,7 @@ public partial class MainWindow
                 if (x["vector"] is JsonObject vo) { var v = VectorKit.FromJson(vo, 640, 180); foreach (var s in v.Shapes.Where(s => s.Kind == "text")) s.Font = f; x["vector"] = VectorKit.ToJson(v); }
             }), Tip: "Alle Texte im Logo bekommen diese Schrift")).ToList()),
             ("Claude", [
-                new ProgramCmd("logo-claude", "Ideen mit Claude", d => _ = ClaudeFromStudioBar("STUDIO-LOGO-01", $"Mach mir drei Ideen für ein Logo der Marke „{d.Text("name")}“ ({d.Text("tagline")}): Bildzeichen, Farben (#RRGGBB) und Schrift, jeweils mit einem Satz Begründung. Das Logo liegt als bearbeitbare Vektor-Zeichnung im Programm „Logos & Marken“."), Tip: "Nutzt deinen Claude-Zugang."),
+                new ProgramCmd("logo-claude", "Ideen mit Claude", d => _ = AssistFromProgram(LogoKey, "STUDIO-LOGO-01", $"Mach mir drei Ideen für ein Logo der Marke „{d.Text("name")}“ ({d.Text("tagline")}): Bildzeichen, Farben (#RRGGBB) und Schrift, jeweils mit einem Satz Begründung. Das Logo liegt als bearbeitbare Vektor-Zeichnung im Programm „Logos & Marken“."), Tip: "Nutzt deinen Claude-Zugang."),
             ]),
         ],
         GroupLevels = new() { ["Schrift"] = 1, ["Claude"] = 1 },
