@@ -163,6 +163,7 @@ public partial class MainWindow
             PdfTools.NewBlank(f); OpenPdf(f);
         }));
         head.Children.Add(new TextBlock { Name = "pdf-msg", Text = _pdfMsg, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 5), TextWrapping = TextWrapping.Wrap, MaxWidth = 760 });
+        if (LinkRecoveryCard(PdfLink) is { } recCard) head.Children.Add(recCard); // T-0711: nicht gespeicherte Seitenfolge aus einer früheren Sitzung
         Grid.SetColumnSpan(head, 2); root.Children.Add(head);
 
         if (PdfPath is null || !File.Exists(PdfPath))
@@ -199,7 +200,7 @@ public partial class MainWindow
         bar.Children.Add(B("pdf-double", _pdfDouble ? "Einzelseite" : "Doppelseite", () => _pdfDouble = !_pdfDouble));
         bar.Children.Add(B("pdf-rotate-view", "Ansicht drehen ⟳", () => _pdfRot = (_pdfRot + 90) % 360));
         bar.Children.Add(B("pdf-fullscreen", WindowState == WindowState.FullScreen ? "Vollbild aus" : "Vollbild", () => WindowState = WindowState == WindowState.FullScreen ? WindowState.Normal : WindowState.FullScreen));
-        var org = B("pdf-organize-start", _pdfOrg is null ? "Seiten ordnen" : "Ordnen beenden", () => { if (_pdfOrg is null) PdfOrgStart(); else { _pdfOrg = null; _pdfOrgSel.Clear(); } }); if (_pdfOrg is not null) org.Background = Accent;
+        var org = B("pdf-organize-start", _pdfOrg is null ? "Seiten ordnen" : "Ordnen beenden", () => { if (_pdfOrg is null) PdfOrgStart(); else PdfOrgCancel(); }); if (_pdfOrg is not null) org.Background = Accent;
         if (_pdfOrg is not null) bar.Children.Clear(); // beim Ordnen zählen nur die Ordnen-Werkzeuge
         bar.Children.Insert(0, org);
         Grid.SetRow(bar, 1); Grid.SetColumnSpan(bar, 2); root.Children.Add(bar);

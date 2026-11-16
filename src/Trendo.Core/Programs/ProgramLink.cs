@@ -14,6 +14,9 @@ public sealed class ProgramLink
     /// <summary>Art des Inhalts (z. B. „brief“) – eine Sicherung eines anderen Formats wird nicht eingespielt.</summary>
     public string Format { get; }
     public ProgramDocument Doc { get; private set; }
+    /// <summary>T-0711: Sperren dieses Fensters (wie bei der Hülle, <see cref="ProgramLocks"/>). Gesetzt: die eigene Notsicherung wird beim Schreiben für dieses Fenster gesperrt,
+    /// Sicherungen, die ein anderes noch laufendes Fenster hält, werden nicht angeboten und lassen sich nicht übernehmen. Eine Sperre eines abgestürzten Prozesses gilt als verwaist.</summary>
+    public ProgramLocks? Locks { get; set; }
 
     public ProgramLink(string studio, string format, JsonNode? state = null, string title = "Unbenannt")
     {
@@ -49,19 +52,25 @@ public sealed class ProgramLink
     public JsonNode? Redo() => Doc.Redo() ? State : null;
 
     /// <summary>Notsicherung schreiben, wenn es ungespeicherte Änderungen gibt (<paramref name="worth"/> = false: Stand ist nichts wert, z. B. leer).</summary>
-    public string? Autosave(string backupDir, bool worth = true) => worth ? Doc.Autosave(backupDir) : null;
+    public string? Autosave(string backupDir, bool worth = true)
+    {
+        if (!worth) return null;
+        var f = Doc.Autosave(backupDir);
+        if (f is not null) Locks?.Acquire(f); // T-0711: ein zweites Fenster bietet diese Sicherung nicht als „nicht gespeichert“ an
+        return f;
+    }
 
     /// <summary>Nach erfolgreichem Speichern im eigenen Format: gilt als gespeichert, Notsicherung weg.</summary>
     public void Saved(string backupDir) { Doc.MarkClean(); DropBackup(backupDir); }
 
-    void DropBackup(string backupDir) { try { var f = Doc.BackupFile(backupDir); if (File.Exists(f)) File.Delete(f); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
+    void DropBackup(string backupDir) { try { var f = Doc.BackupFile(backupDir); Locks?.Release(f); if (File.Exists(f)) File.Delete(f); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
 
     /// <summary>Lesbare Notsicherungen dieses Studios und Formats, neueste zuerst – ohne die des gerade offenen Dokuments.</summary>
     public List<(string File, string Title, DateTime When)> Pending(string backupDir)
     {
         var mine = Doc.BackupFile(backupDir);
         return ProgramDocument.OrphanScan(backupDir, Studio).Good
-            .Where(g => !ProgramDocument.SameFile(g.File, mine) && FormatOf(g.File) == Format).ToList();
+            .Where(g => !ProgramDocument.SameFile(g.File, mine) && FormatOf(g.File) == Format && Locks?.HeldByOther(g.File) is null).ToList();
     }
 
     static string? FormatOf(string file) { try { return ProgramDocument.Load(file).Data["format"].AsText(); } catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { return null; } }
@@ -72,10 +81,12 @@ public sealed class ProgramLink
     {
         var r = ProgramDocument.Restore(file);
         if (!r.Studio.Equals(Studio, StringComparison.OrdinalIgnoreCase) || r.Data["format"].AsText() != Format) throw new InvalidDataException("Diese Sicherung gehört zu einem anderen Programm.");
+        if (Locks?.Acquire(file) is { } other) // T-0711: in einem anderen Fenster schon zurückgeholt
+            throw new IOException($"Diese Sicherung ist gerade in einem anderen Trendo-Fenster offen (seit {other.Since:HH:mm} Uhr).");
         DropBackup(backupDir);
         Doc = r; return State;
     }
 
     /// <summary>Notsicherung verwerfen (sie wird gelöscht – sie ist nur eine Kopie ungespeicherter Änderungen).</summary>
-    public static void Discard(string file) { try { if (File.Exists(file)) File.Delete(file); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
+    public static void Discard(string file, ProgramLocks? locks = null) { try { locks?.Release(file); if (File.Exists(file)) File.Delete(file); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
 }

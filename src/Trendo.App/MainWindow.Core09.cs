@@ -24,6 +24,13 @@ public partial class MainWindow
 
     private void InitCore09() => RegisterTab(FachTabs, "roboter", "Roboter-Werkstatt", "CORE-09", RobotView, "roboter", "robotik", "roboterarm", "kamera", "bilderkennung", "vision", "servo", "kinematik", "greifer", "pick and place");
 
+    /// <summary>T-0711 (B6 Etappe 1b): Bahn des Arms (Ziel und Wegpunkte) an Rückgängig und Notsicherung der Hülle (ProgramLink) – vorher nur im Speicher.
+    /// Gespeichert wird weiter als Programm (CSV), jetzt atomar.</summary>
+    public LinkSlot RobLink => Slot("roboter", "LINK-ROBOTER", "bahn", "roboter", "rob", "Eine Roboterbahn", "Roboterbahnen",
+        () => new System.Text.Json.Nodes.JsonObject { ["x"] = Bench.X, ["y"] = Bench.Y, ["z"] = Bench.Z, ["points"] = Bench.Points },
+        st => { if (st is null) return; Bench.X = (string?)st["x"] ?? Bench.X; Bench.Y = (string?)st["y"] ?? Bench.Y; Bench.Z = (string?)st["z"] ?? Bench.Z; Bench.Points = (string?)st["points"] ?? Bench.Points; RobMode = "arm"; },
+        () => true, () => $"Bahn mit {Bench.Points.Split('|', StringSplitOptions.RemoveEmptyEntries).Length} Wegpunkten");
+
     void RobRun(Action a) { try { a(); } catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or FormatException or UnauthorizedAccessException or InvalidDataException) { _robMsg = "⚠ " + ex.Message; } Show("roboter"); }
 
     List<(double X, double Y, double Z)> RobPoints() => Bench.Points.Split('|', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries)).Where(p => p.Length == 3)
@@ -70,7 +77,12 @@ public partial class MainWindow
             bar.Children.Add(b);
         }
         if (_robMsg.Length > 0) bar.Children.Add(new TextBlock { Name = "rob-msg", Text = _robMsg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4), TextWrapping = TextWrapping.Wrap, MaxWidth = 640, FontSize = 12, Foreground = Brush.Parse(_robMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80") });
+        // T-0711: Rückgängig · Wiederholen der Bahn in der vorhandenen Zeile (keine zusätzliche Zeile – die Arbeitsfläche bleibt so hoch wie vorher), Karte nur bei Bedarf
+        var robLink = RobLink; LinkCommit(robLink);
+        var (robUndo, robRedo) = LinkButtons(robLink); bar.Children.Insert(2, robRedo); bar.Children.Insert(2, robUndo);
         var top = new StackPanel { Spacing = 6, Children = { EstopBar(), bar } };
+        if (LinkRecoveryCard(robLink) is { } robCard) top.Children.Add(robCard);
+        if (LinkMsg(robLink) is { } robLm) top.Children.Add(robLm);
         Control main = RobMode == "bild" ? RobImagePane() : RobArmPane();
         var mid2 = new Border { CornerRadius = new CornerRadius(14), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Padding = new Thickness(12), Child = main };
         var side = new StackPanel { Spacing = 10, Children = { DrivePanel(), CameraPanel(), RobCalcs() } };
@@ -108,7 +120,7 @@ public partial class MainWindow
         var actions = new WrapPanel { Children = {
             Btn("rob-pt-add", "＋ Ziel als Wegpunkt", () => RobRun(() => { var l = RobPoints(); var p = (Fach.Num(Bench.X, "x"), Fach.Num(Bench.Y, "y"), Fach.Num(Bench.Z, "z")); RobotArm.Inverse(arm, p.Item1, p.Item2, p.Item3); l.Add(p); RobSetPoints(l); _robMsg = ""; })),
             Btn("rob-sim", RobSimulating ? "Simulation stoppen" : "Weg simulieren", () => RobRun(() => RobSimulate()), true),
-            Btn("rob-csv", "Programm (CSV)", () => RobRun(() => { var p = RobotArm.Program(arm, Bench.Points.Replace('|', '\n')); var f = System.IO.Path.Combine(WorkFolder("Roboter"), "programm.csv"); File.WriteAllText(f, RobotArm.Csv(p)); _robMsg = $"Gesamt {Fach.F(p.Sum(s => s.Seconds), 2)} s – gespeichert: {f}"; NotifyFileResult(_robMsg); })),
+            Btn("rob-csv", "Programm (CSV)", () => RobRun(() => { var p = RobotArm.Program(arm, Bench.Points.Replace('|', '\n')); var f = System.IO.Path.Combine(WorkFolder("Roboter"), "programm.csv"); AtomicFile.WriteAllText(f, RobotArm.Csv(p)); LinkSaved(RobLink); _robMsg = $"Gesamt {Fach.F(p.Sum(s => s.Seconds), 2)} s – gespeichert: {f}"; NotifyFileResult(_robMsg); })),
             new TextBlock { Text = "Pick & Place von", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 4, 4) }, pick,
             new TextBlock { Text = "nach", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 4, 4) }, place,
             Btn("rob-pick", "Greifbahn erzeugen", () => RobRun(() => { (double, double, double) T(string s) { var p = s.Split(' ', StringSplitOptions.RemoveEmptyEntries); return p.Length == 3 ? (Fach.Num(p[0]), Fach.Num(p[1]), Fach.Num(p[2])) : throw new FormatException("Bitte „x y z“."); } var path = ArmPlus.PickPlace(T(pick.Text ?? ""), T(place.Text ?? ""), 40); var text = ArmPlus.ProgramText(path); RobotArm.Program(arm, text); Bench.Points = string.Join(" | ", text.Replace("\r", "").Split('\n').Where(l => l.Trim().Length > 0 && !l.TrimStart().StartsWith('#')).Select(l => string.Join(' ', l.Split([' ', ';', '\t'], StringSplitOptions.RemoveEmptyEntries).Take(3)))); _robMsg = "Greifbahn mit Anfahrhöhe 40 mm erzeugt."; })),
