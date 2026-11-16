@@ -56,56 +56,56 @@ public class T0682_ImportBericht
         finally { Directory.Delete(d, true); }
     }
 
-    [Fact(DisplayName = "T-0682: fremde XLSX – Bericht nennt genau Zahlenformat, verbundene Zellen und Diagramm-Einzelheiten; beim Speichern gehen sie wirklich verloren")]
+    [Fact(DisplayName = "T-0682/T-0701: fremde XLSX – verbundene Zellen, Zahlenformat „0.000 kg“, Achsentitel, Reihenfarben und Legende bleiben seit T-0701 erhalten; der Bericht ist deshalb leer, und die gespeicherte Datei enthält alles")]
     public void Xlsx_fremd()
     {
         var f = Fremd("fremd-tabelle.xlsx");
         var doc = SheetFiles.Open(f);
         var r = doc.Import!;
-        Assert.Equal(["xlsx.diagramm", "xlsx.verbunden", "xlsx.zahlenformat"], Ids(r));
-        Assert.Equal(1, One(r, "xlsx.verbunden").Anzahl); Assert.Contains("Tabelle1: A1:C1", One(r, "xlsx.verbunden").Wo);
-        Assert.Equal(6, One(r, "xlsx.zahlenformat").Anzahl); Assert.Contains("0.000", One(r, "xlsx.zahlenformat").Wo); // sechs Zahlenzellen mit dem Format
-        Assert.Contains("Messwerte je Probe", One(r, "xlsx.diagramm").Wo);
-
-        Assert.Equal("1,2345", doc.Sheets[0].Get("B3").Raw); Assert.Equal(NumFmt.Zahl, doc.Sheets[0].Get("B3").Format); // die Zahl bleibt; aus „0,000 kg“ wird Trendos „Zahl“ mit zwei Nachkommastellen ohne Einheit
-        Assert.Single(doc.Sheets[0].Charts); // das Diagramm selbst bleibt (Art, Bereich, Titel)
+        Assert.Empty(Ids(r)); Assert.False(r.HasLoss); // T-0682 meldete hier Zahlenformat, verbundene Zellen und Diagramm-Einzelheiten
+        var sh = doc.Sheets[0];
+        Assert.Equal(new MergeRange(0, 0, 0, 2), Assert.Single(sh.Merges));
+        Assert.Equal("1,2345", sh.Get("B3").Raw); Assert.Equal("0.000\" kg\"", sh.Get("B3").NumCode); Assert.Equal("1,235 kg", new SheetCalc(doc).Display(sh, 2, 1));
+        var ch = Assert.Single(sh.Charts);
+        Assert.Equal(("Probe", "Messwert", "r"), (ch.XTitle, ch.YTitle, ch.Legend)); Assert.Equal(["#C0504D", "#4F81BD"], ch.Colors!);
         var d = Tmp();
         try
         {
             var copy = Path.Combine(d, "kopie.xlsx"); SheetFiles.Save(doc, copy);
             var xml = AllXml(copy);
-            Assert.DoesNotContain("mergeCell", xml); Assert.DoesNotContain("0.000", xml); Assert.DoesNotContain("Messwert<", xml); Assert.DoesNotContain("C0504D", xml); // Achsentitel und Reihenfarben sind weg
+            Assert.Contains("<mergeCell ref=\"A1:C1\"/>", xml); Assert.Contains("formatCode=\"0.000&quot; kg&quot;\"", xml);
+            Assert.Contains(">Probe<", xml); Assert.Contains(">Messwert<", xml); Assert.Contains("C0504D", xml); Assert.Contains("4F81BD", xml); Assert.Contains("<c:legendPos val=\"r\"/>", xml);
             Assert.Contains("Messwerte je Probe", xml);
             Assert.False(ImportCheck.For(copy).HasLoss);
         }
         finally { Directory.Delete(d, true); }
     }
 
-    [Fact(DisplayName = "T-0682: fremde PPTX – Bericht nennt genau zwei Textformate in einem Feld, die Animation und das fremde Design; beim Speichern gehen sie wirklich verloren")]
+    [Fact(DisplayName = "T-0682/T-0701: fremde PPTX – zwei Textformate in einem Feld, die Animation „Drehen“ und das fremde Design bleiben seit T-0701 erhalten; der Bericht ist deshalb leer")]
     public void Pptx_fremd()
     {
         var f = Fremd("fremd-praesentation.pptx");
         var doc = SlideFiles.Open(f);
         var r = doc.Import!;
-        Assert.Equal(["pptx.animation", "pptx.design", "pptx.textformat"], Ids(r));
-        Assert.Equal(1, One(r, "pptx.animation").Anzahl); Assert.Equal("Folie 1", One(r, "pptx.animation").Wo);
-        Assert.Equal(1, One(r, "pptx.textformat").Anzahl); Assert.Contains("Der Umsatz ist um 12 Prozent gestiegen.", One(r, "pptx.textformat").Wo);
+        Assert.Empty(Ids(r)); // T-0682 meldete hier Animation, Design und Textformat
+        Assert.NotNull(doc.Design); Assert.True(doc.KeepsDesign); Assert.Equal("Office Theme", doc.Theme.Name);
 
         var box = doc.Slides[0].Shapes.Single(s => s.Text.Contains("12 Prozent"));
-        Assert.Equal(18, box.FontSize); Assert.False(box.Bold); Assert.Equal(Animation.Keine, box.Animation); // ein Format für das ganze Feld, keine Animation
+        Assert.Equal(18, box.FontSize); Assert.False(box.Bold);
+        Assert.Equal(["Der Umsatz ist um ", "12 Prozent", " gestiegen."], box.Runs!.Select(x => x.Text));
+        Assert.Equal(new TextRun("12 Prozent", 28, true, Color: "#C00000"), box.Runs![1]);
         var d = Tmp();
         try
         {
             var copy = Path.Combine(d, "kopie.pptx"); SlideFiles.Save(doc, copy);
             var xml = AllXml(copy);
-            Assert.Contains("2800", Part(f, "ppt/slides/slide1.xml")); Assert.Contains("animRot", Part(f, "ppt/slides/slide1.xml"));
-            Assert.DoesNotContain("C00000", xml); Assert.DoesNotContain("animRot", xml); Assert.DoesNotContain("Office Theme", xml);
+            Assert.Contains("sz=\"2800\" b=\"1\"", xml); Assert.Contains("C00000", xml); Assert.Contains("animRot", xml); Assert.Contains("Office Theme", xml);
             Assert.False(ImportCheck.For(copy).HasLoss);
         }
         finally { Directory.Delete(d, true); }
     }
 
-    [Fact(DisplayName = "T-0682/T-0692: fremde ODT, ODS und ODP – Bericht nennt Textrahmen, Feld, Zellformat, Notiz, Textformat und Animation; verbundene Zellen der ODT bleiben seit T-0692 erhalten")]
+    [Fact(DisplayName = "T-0682/T-0692/T-0701: fremde ODT, ODS und ODP – Bericht nennt Textrahmen, Feld, Textformat und Animation; verbundene Zellen der ODT (T-0692) und Zellformat, Notiz und verbundene Zellen der ODS (T-0701) bleiben erhalten")]
     public void Odf_fremd()
     {
         var t = TextFiles.Open(Fremd("fremd-text.odt"));
@@ -117,9 +117,10 @@ public class T0682_ImportBericht
         Assert.Equal("Musterverein e. V.", t.Page.Header); // die einfache Kopfzeile kommt an und steht deshalb nicht im Bericht
 
         var s = SheetFiles.Open(Fremd("fremd-tabelle.ods"));
-        Assert.Equal(["ods.format", "ods.notiz", "ods.verbunden"], Ids(s.Import!));
-        Assert.Equal("Fahrten", One(s.Import!, "ods.verbunden").Wo);
-        Assert.Equal("42,5", s.Sheets[0].Get("B2").Raw); Assert.Null(s.Sheets[0].Get("B2").Note); Assert.False(s.Sheets[0].Get("A1").Bold); // Wert da, Notiz und Fett nicht
+        Assert.Empty(Ids(s.Import!)); // T-0701: verbundene Zellen, Zellformat und Notiz liest Trendo jetzt (T-0682 meldete sie als Verlust)
+        var a1 = s.Sheets[0].Get("A1");
+        Assert.Equal("42,5", s.Sheets[0].Get("B2").Raw); Assert.Equal("geschaetzt", s.Sheets[0].Get("B2").Note);
+        Assert.True(a1.Bold); Assert.Equal("#C00000", a1.FontColor); Assert.Equal("#FFFF99", a1.Fill); Assert.Equal(new MergeRange(0, 0, 0, 1), Assert.Single(s.Sheets[0].Merges));
 
         var p = SlideFiles.Open(Fremd("fremd-praesentation.odp"));
         Assert.Equal(["odp.animation", "odp.design", "odp.textformat"], Ids(p.Import!));
@@ -169,7 +170,7 @@ public class T0682_ImportBericht
         }
     }
 
-    [Fact(DisplayName = "T-0682: weitere Verluste werden einzeln erkannt – Makros, eingebettete Dateien, gemeinsame Formeln, benannte Bereiche, gruppierte Objekte, unbekannte Bausteine")]
+    [Fact(DisplayName = "T-0682: weitere Verluste werden einzeln erkannt – Makros, eingebettete Dateien, Matrixformeln, benannte Bereiche, gruppierte Objekte, unbekannte Bausteine")]
     public void Einzelne_Verluste()
     {
         var d = Tmp();
@@ -186,12 +187,14 @@ public class T0682_ImportBericht
 
             // XLSX: gemeinsame Formel, benannter Bereich, kursive Schrift, ausgeblendetes Blatt, Pivot-Teil
             var xlsx = Path.Combine(d, "a.xlsx"); File.Copy(Fremd("fremd-tabelle.xlsx"), xlsx);
-            Edit(xlsx, "xl/worksheets/sheet1.xml", x => x.Replace("<c r=\"C5\" s=\"1\"><v>12</v></c>", "<c r=\"C5\" s=\"1\"><f t=\"shared\" si=\"0\"/><v>12</v></c><c r=\"D5\" s=\"2\"><v>1</v></c>"), ("xl/pivotTables/pivotTable1.xml", "<a/>"));
+            // T-0701: kursiv, Ausrichtung, Umbruch und gemeinsame Formeln bleiben jetzt – geprüft wird, was weiter verloren geht (hochgestellt, Leserichtung, Matrixformel)
+            Edit(xlsx, "xl/worksheets/sheet1.xml", x => x.Replace("<c r=\"C5\" s=\"1\"><v>12</v></c>", "<c r=\"C5\" s=\"1\"><f t=\"array\" ref=\"C5\">B5*4</f><v>12</v></c><c r=\"D5\" s=\"2\"><v>1</v></c>"), ("xl/pivotTables/pivotTable1.xml", "<a/>"));
             Edit(xlsx, "xl/workbook.xml", x => x.Replace("sheetId=\"1\"", "sheetId=\"1\" state=\"hidden\"").Replace("</sheets>", "</sheets><definedNames><definedName name=\"Steuersatz\">Tabelle1!$B$3</definedName></definedNames>"));
-            Edit(xlsx, "xl/styles.xml", x => x.Replace("<fonts count=\"1\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts>", "<fonts count=\"2\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font><font><i/><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts>")
-                .Replace("</cellXfs>", "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\"><alignment horizontal=\"center\" wrapText=\"1\"/></xf></cellXfs>"));
+            Edit(xlsx, "xl/styles.xml", x => x.Replace("<fonts count=\"1\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts>", "<fonts count=\"2\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font><font><i/><vertAlign val=\"superscript\"/><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts>")
+                .Replace("</cellXfs>", "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\"><alignment horizontal=\"center\" wrapText=\"1\" readingOrder=\"2\"/></xf></cellXfs>"));
             r = ImportCheck.For(xlsx);
-            foreach (var id in new[] { "xlsx.formel.gemeinsam", "xlsx.name", "xlsx.schrift", "xlsx.ausrichtung", "xlsx.blatt.versteckt", "xlsx.pivot" }) Assert.True(r.Has(id), id + " fehlt: " + r.Lang());
+            foreach (var id in new[] { "xlsx.formel.matrix", "xlsx.name", "xlsx.schrift", "xlsx.ausrichtung", "xlsx.blatt.versteckt", "xlsx.pivot" }) Assert.True(r.Has(id), id + " fehlt: " + r.Lang());
+            Assert.False(r.Has("xlsx.formel.gemeinsam")); Assert.False(r.Has("xlsx.verbunden"));
             Assert.Contains("Steuersatz", One(r, "xlsx.name").Wo);
 
             // PPTX: Gruppe, Form mit Verlauf, eingebettete Datei

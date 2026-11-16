@@ -129,7 +129,7 @@ public partial class MainWindow
             _ => new SlideShape { Kind = kind, X = 8, Y = 5, W = 16, H = 9 },
         };
         CurrentSlide.Shapes.Add(s); _dkSel = CurrentSlide.Shapes.Count - 1; DeckChanged();
-        _dkMsg = kind switch { ShapeKind.Tabelle => "Tabelle eingefügt – Doppelklick zum Bearbeiten (Zellen mit | trennen, Zeilen mit Enter).", ShapeKind.Diagramm => _dkMsg, _ => "Eingefügt – ziehen zum Verschieben, Ecke unten rechts für die Größe, Doppelklick für Text." };
+        _dkMsg = kind switch { ShapeKind.Tabelle => "Tabelle eingefügt – Doppelklick zum Bearbeiten (Zellen mit | trennen, Zeilen mit Enter).", ShapeKind.Diagramm => _dkMsg, _ => "Eingefügt – ziehen zum Verschieben, an den Griffen die Größe ändern, Doppelklick für Text." };
         return s;
     }
 
@@ -399,7 +399,7 @@ public partial class MainWindow
         foreach (var (id, label) in new[] { ("start", "Start"), ("einfuegen", "Einfügen"), ("entwurf", "Entwurf"), ("uebergaenge", "Übergänge"), ("animationen", "Animationen"), ("vorfuehren", "Vorführen") })
         {
             var key = id;
-            var b = new Button { Name = "praesentation-rib-" + id, Content = label, Focusable = false, Padding = new Thickness(12, 4), Background = _dkRibbon == id ? Brush.Parse("#332F86F6") : Brushes.Transparent, FontWeight = _dkRibbon == id ? FontWeight.SemiBold : FontWeight.Normal };
+            var b = new Button { Name = "praesentation-rib-" + id, Content = label, Focusable = false, Padding = new Thickness(12, 4), Background = _dkRibbon == id ? Brush.Parse("#33C9A227") : Brushes.Transparent, FontWeight = _dkRibbon == id ? FontWeight.SemiBold : FontWeight.Normal };
             b.Click += (_, _) => { _dkRibbon = key; Show("praesentation"); };
             tabRow.Children.Add(b);
         }
@@ -420,6 +420,16 @@ public partial class MainWindow
                 break;
             case "entwurf":
                 var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+                // T-0701: Design der geöffneten Datei – bleibt beim Speichern erhalten, bis man ein Trendo-Design wählt
+                if (Deck.Design is { } fd)
+                {
+                    var keeps = Deck.KeepsDesign; var dt = fd.Theme;
+                    var own = new Button { Name = "praesentation-theme-datei", Focusable = false, Width = 110, Height = 54, Padding = new Thickness(0), BorderThickness = new Thickness(keeps ? 3 : 1), BorderBrush = keeps ? Accent : Edge,
+                        Content = new Border { Background = Brush.Parse(dt.Background), Child = new StackPanel { Margin = new Thickness(6), Children = { new TextBlock { Text = "Design der Datei", Foreground = Brush.Parse(dt.Title), FontWeight = FontWeight.Bold, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis }, new Border { Height = 4, Width = 40, HorizontalAlignment = HorizontalAlignment.Left, Background = Brush.Parse(dt.Accent), Margin = new Thickness(0, 4, 0, 0) } } } } };
+                    ToolTip.SetTip(own, $"„{dt.Name}“ aus der geöffneten Datei – Folienmaster, Layouts und Farben bleiben beim Speichern unverändert");
+                    own.Click += (_, _) => { DeckSnapshot(); Deck.Theme = fd.Theme; DeckChanged(); _dkMsg = $"Design der Datei „{dt.Name}“ – bleibt beim Speichern erhalten."; Show("praesentation"); };
+                    row.Children.Add(own);
+                }
                 foreach (var th in SlideThemes.All)
                 {
                     var tid = th.Id;
@@ -463,7 +473,9 @@ public partial class MainWindow
                 groups.Children.Add(RibbonGroup("Schrift",
                     DB("praesentation-bigger", "A+", "Größer", () => ForShape(s => s.FontSize = Math.Min(120, Math.Round(s.FontSize * 1.15))), "Schrift größer"),
                     DB("praesentation-smaller", "A−", "Kleiner", () => ForShape(s => s.FontSize = Math.Max(8, Math.Round(s.FontSize / 1.15))), "Schrift kleiner"),
-                    DB("praesentation-bold", "𝐅", "Fett", () => ForShape(s => s.Bold = !s.Bold), "Fett", sel?.Bold == true),
+                    DB("praesentation-bold", "𝐅", "Fett", () => DeckFormatText("fett"), "Fett – im bearbeiteten Text nur die markierte Stelle (Strg+B)", sel?.Bold == true),
+                    DB("praesentation-italic", "K", "Kursiv", () => DeckFormatText("kursiv"), "Kursiv – im bearbeiteten Text nur die markierte Stelle (Strg+I)", sel?.Runs?.All(r => r.Italic == true) == true),
+                    DB("praesentation-underline", "U", "Unterstr.", () => DeckFormatText("unterstrichen"), "Unterstrichen – im bearbeiteten Text nur die markierte Stelle (Strg+U)", sel?.Runs?.All(r => r.Underline is not null) == true),
                     ColorPicker()));
                 groups.Children.Add(RibbonGroup("Absatz",
                     DB("praesentation-bullets", "•≡", "Aufzählung", () => ForShape(s => s.Bullets = !s.Bullets), "Aufzählungspunkte an/aus", sel?.Bullets == true),
@@ -578,7 +590,7 @@ public partial class MainWindow
         if (DeckCanvas is not { } v || _dkOverlay is null || index < 0 || index >= CurrentSlide.Shapes.Count) return;
         CloseDeckEditor(true);
         var s = CurrentSlide.Shapes[index];
-        if (s.Kind is ShapeKind.Bild or ShapeKind.Diagramm or ShapeKind.Medien) { _dkMsg = s.Kind == ShapeKind.Diagramm ? "Diagramme übernimmst du am einfachsten aus Trendo Tabelle." : "Ziehen zum Verschieben, Ecke unten rechts für die Größe."; return; }
+        if (s.Kind is ShapeKind.Bild or ShapeKind.Diagramm or ShapeKind.Medien) { _dkMsg = s.Kind == ShapeKind.Diagramm ? "Diagramme übernimmst du am einfachsten aus Trendo Tabelle." : "Ziehen zum Verschieben, an den Griffen die Größe ändern."; return; }
         var r = v.ShapeRect(s); var k = v.Frame().K;
         var tb = new TextBox
         {
@@ -589,8 +601,11 @@ public partial class MainWindow
         Canvas.SetLeft(tb, r.X); Canvas.SetTop(tb, r.Y);
         tb.KeyDown += (_, e) =>
         {
+            var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
             if (e.Key == Key.Escape) { CloseDeckEditor(false); v.Focus(); e.Handled = true; }
-            else if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control)) { CloseDeckEditor(true); v.Focus(); e.Handled = true; }
+            else if (e.Key == Key.Enter && ctrl) { CloseDeckEditor(true); v.Focus(); e.Handled = true; }
+            // T-0701: Strg+B/I/U formatiert nur die markierte Stelle – mehrere Textformate in einem Feld
+            else if (ctrl && e.Key is Key.B or Key.I or Key.U && s.Kind != ShapeKind.Tabelle) { DeckFormatText(e.Key == Key.B ? "fett" : e.Key == Key.I ? "kursiv" : "unterstrichen"); e.Handled = true; }
         };
         tb.LostFocus += (_, _) => { if (_dkEditor == tb) { CloseDeckEditor(true); Show("praesentation"); } };
         tb.Tag = index;
@@ -606,6 +621,44 @@ public partial class MainWindow
         var s = CurrentSlide.Shapes[i];
         var old = s.Kind == ShapeKind.Tabelle ? string.Join('\n', (s.Table ?? []).Select(row => string.Join(" | ", row))) : s.Text;
         if ((tb.Text ?? "") != old) DeckSetText(i, tb.Text ?? "");
+    }
+
+    /// <summary>T-0701: Fett, kursiv oder unterstrichen. Ist das Textfeld auf der Folie offen und etwas markiert, gilt es nur für die Markierung
+    /// (der getippte Text wird vorher übernommen, das Feld bleibt offen); sonst für den ganzen Text des gewählten Objekts.</summary>
+    public void DeckFormatText(string what)
+    {
+        if (_dkEditor is { Tag: int i } tb && i < CurrentSlide.Shapes.Count && tb.SelectionStart != tb.SelectionEnd)
+        {
+            var (a, b) = (Math.Min(tb.SelectionStart, tb.SelectionEnd), Math.Max(tb.SelectionStart, tb.SelectionEnd));
+            var s = CurrentSlide.Shapes[i];
+            if ((tb.Text ?? "") != s.Text) DeckSetText(i, tb.Text ?? "");
+            DeckFormatRange(i, a, b - a, what);
+            tb.SelectionStart = a; tb.SelectionEnd = b;
+            return;
+        }
+        if (DeckSelected is not { } sel) { _dkMsg = "Erst ein Objekt auf der Folie anklicken."; return; }
+        if (what == "fett") { ForShape(x => x.Bold = !x.Bold); return; }
+        DeckFormatRange(_dkSel, 0, sel.Text.Length, what);
+    }
+
+    /// <summary>Teil eines Textfelds formatieren („fett“, „kursiv“, „unterstrichen“ schalten um; „groesse:28“, „farbe:#C00000“ setzen). Rückgängig machbar.</summary>
+    public void DeckFormatRange(int index, int start, int length, string what)
+    {
+        if (index < 0 || index >= CurrentSlide.Shapes.Count || length <= 0) return;
+        var s = CurrentSlide.Shapes[index];
+        var at = s.RunAt(start);
+        DeckSnapshot();
+        s.FormatRange(start, length, r => what switch
+        {
+            "fett" => r with { Bold = !(at.Bold ?? s.Bold) },
+            "kursiv" => r with { Italic = at.Italic == true ? null : true },
+            "unterstrichen" => r with { Underline = at.Underline is null ? "sng" : null },
+            _ when what.StartsWith("groesse:", StringComparison.Ordinal) && double.TryParse(what[8..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var pt) => r with { Size = pt },
+            _ when what.StartsWith("farbe:", StringComparison.Ordinal) => r with { Color = what[6..] },
+            _ => r,
+        });
+        DeckChanged();
+        _dkMsg = $"„{s.Text.Substring(start, Math.Min(length, s.Text.Length - start)).Replace('\n', ' ')}“: {what.Split(':')[0]}.";
     }
 
     /// <summary>Für Tests: Text eines Objekts wie per Doppelklick bearbeiten.</summary>
@@ -629,7 +682,7 @@ public partial class MainWindow
             var del = DB("praesentation-shape-del", "✕", "Entfernen", DeckDeleteShape, "Objekt entfernen (Entf)");
             sp.Children.Add(del);
         }
-        sp.Children.Add(new TextBlock { Text = "So geht's: Objekt anklicken, ziehen zum Verschieben, die blaue Ecke für die Größe. Doppelklick bearbeitet den Text, Tab rückt Punkte ein. F5 startet die Vorführung.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
+        sp.Children.Add(new TextBlock { Text = "So geht's: Objekt anklicken, ziehen zum Verschieben, an den Griffen (Ecken und Kanten) die Größe ändern. Doppelklick bearbeitet den Text – ein Wort markieren und Strg+B/I/U formatiert nur dieses. Tab rückt Punkte ein. F5 startet die Vorführung.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
         return new ScrollViewer { Content = sp };
     }
 }

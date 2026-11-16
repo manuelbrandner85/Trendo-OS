@@ -482,6 +482,12 @@ else if (shot == "seite")
         win.Show(page);
     }
     if (Environment.GetEnvironmentVariable("TRENDO_TEAM_STUDIO") is { Length: > 0 } teamStudio) win.AgentsForStudio(teamStudio); // Profi-Team eines Studios unter „KI einsetzen“
+    if (Environment.GetEnvironmentVariable("TRENDO_OFFICE_OPEN") is { Length: > 0 } officeFile) // T-0701: fremde Office-Datei in Trendo Tabelle/Präsentation geöffnet zeigen (TRENDO_OFFICE_SELECT = Zellbereich bzw. Objekt-Nummer)
+    {
+        var sel = Environment.GetEnvironmentVariable("TRENDO_OFFICE_SELECT");
+        if (Path.GetExtension(officeFile).ToLowerInvariant() is ".pptx" or ".odp") { win.DeckOpen(officeFile); if (int.TryParse(sel, out var si)) win.DeckSelect(si); win.Show("praesentation"); }
+        else { win.SheetOpen(officeFile); if (sel is { Length: > 0 }) win.SheetSelect(sel); win.Show("tabelle"); }
+    }
     if (Environment.GetEnvironmentVariable("TRENDO_ICONS_DIR") is { Length: > 0 } iconDir) // Alle Studios, Runde 8: Reiter „Symbole“ mit Iconify-Daten aus einem Ordner (Name;Suche in TRENDO_ICONS_QUERY)
     {
         MainWindow.IconFetchOverride = u => Task.FromResult(File.ReadAllText(Path.Combine(iconDir, u[(u.LastIndexOf('/') + 1)..])));

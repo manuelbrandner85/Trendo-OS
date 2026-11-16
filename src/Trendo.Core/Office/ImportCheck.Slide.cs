@@ -22,16 +22,7 @@ public static partial class ImportCheck
         var pres = X(z, "ppt/presentation.xml"); if (pres?.Root is null) return;
         var presRels = RelsOf(z, "ppt/presentation.xml");
 
-        // Design: Trendo erkennt nur seine eigenen Designs am Namen – alles andere wird durch das Standarddesign ersetzt
-        var ownDesign = presRels.Values.FirstOrDefault(r => r.Type.EndsWith("/theme", StringComparison.Ordinal)) is { Target.Length: > 0 } tr && X(z, tr.Target)?.Root is { } theme && SlideThemes.All.Any(t => t.Name == (string?)theme.Attribute("name"));
-        if (!ownDesign) l.Add("pptx.design", "Design der Vorlage (Farben, Schriften und Platzhalter-Formate – Trendo setzt sein Standarddesign)");
-        var onMaster = 0;
-        foreach (var e in z.Entries.Where(e => (e.FullName.StartsWith("ppt/slideMasters/", StringComparison.Ordinal) || e.FullName.StartsWith("ppt/slideLayouts/", StringComparison.Ordinal)) && e.FullName.EndsWith(".xml", StringComparison.Ordinal) && !e.FullName.Contains("/_rels/")))
-        {
-            var tree = e.LoadXml().Root?.Element(Pn + "cSld")?.Element(Pn + "spTree"); if (tree is null) continue;
-            onMaster += tree.Elements(Pn + "pic").Count() + tree.Elements(Pn + "grpSp").Count() + tree.Elements(Pn + "cxnSp").Count() + tree.Elements(Pn + "sp").Count(sp => sp.Element(Pn + "nvSpPr")?.Element(Pn + "nvPr")?.Element(Pn + "ph") is null);
-        }
-        l.Add("pptx.vorlage", "Bilder und Formen aus der Folienvorlage (z. B. ein Logo auf jeder Folie)", onMaster);
+        // T-0701: Design der Vorlage (Folienmaster, Layouts, Theme samt Logos und Bildern darauf) schreibt Trendo unverändert zurück – kein Verlust mehr.
 
         var no = 0;
         foreach (var sid in pres.Root.Element(Pn + "sldIdLst")?.Elements(Pn + "sldId") ?? [])
@@ -39,8 +30,7 @@ public static partial class ImportCheck
             if ((string?)sid.Attribute(Rn + "id") is not { } rid || !presRels.TryGetValue(rid, out var rel) || X(z, rel.Target)?.Root is not { } sld) continue;
             var wo = "Folie " + ++no; var rels = RelsOf(z, rel.Target);
             if ((string?)sld.Attribute("show") is "0" or "false") l.Add("pptx.versteckt", "Ausgeblendete Folien (sind in Trendo sichtbar)", 1, wo);
-            var bg = sld.Element(Pn + "cSld")?.Element(Pn + "bg");
-            if (bg is not null && bg.Element(Pn + "bgPr")?.Element(An + "solidFill")?.Element(An + "srgbClr") is null) l.Add("pptx.hintergrund", "Folienhintergrund mit Bild, Verlauf oder Designfarbe", 1, wo);
+            // T-0701: Folienhintergrund (auch Bild, Verlauf, Designfarbe) wird unverändert zurückgeschrieben, solange er in Trendo nicht geändert wird
 
             var handled = new HashSet<string>();
             foreach (var el in sld.Element(Pn + "cSld")?.Element(Pn + "spTree")?.Elements() ?? [])
@@ -82,18 +72,11 @@ public static partial class ImportCheck
                 }
             }
 
-            // Übergang und Animationen
-            var trans = sld.Element(Pn + "transition");
-            if (trans is null && sld.Elements(Mc + "AlternateContent").Any(a => a.Descendants(Pn + "transition").Any())) l.Add("pptx.uebergang", "Folienübergänge, die Trendo nicht oder nur ähnlich kennt", 1, wo);
-            else if (trans?.Elements().FirstOrDefault()?.Name.LocalName is { } tn && tn is not ("fade" or "push" or "wipe")) l.Add("pptx.uebergang", "Folienübergänge, die Trendo nicht oder nur ähnlich kennt", 1, wo);
-            if (trans is not null && (trans.Attribute("advTm") is not null || trans.Elements().Any(e => e.Name.LocalName == "sndAc"))) l.Add("pptx.uebergang.zeit", "Automatischer Folienwechsel und Übergangston", 1, wo);
-            foreach (var ctn in sld.Element(Pn + "timing")?.Descendants(Pn + "cTn").Where(c => c.Attribute("presetClass") is not null) ?? [])
-            {
-                var cls = (string?)ctn.Attribute("presetClass"); var spid = (string?)ctn.Descendants(Pn + "spTgt").FirstOrDefault()?.Attribute("spid");
-                if (cls != "entr" || spid is null || !handled.Contains(spid)) l.Add("pptx.animation", "Animationen, die Trendo nicht kennt (z. B. Hervorheben, Ausgang, Bewegungspfad)", 1, wo);
-                else if ((string?)ctn.Attribute("presetID") is not ("10" or "2" or "23")) l.Add("pptx.animation.ersetzt", "Eingangs-Animationen, die Trendo durch „Einblenden“ ersetzt", 1, wo);
-                if (cls == "entr" && (string?)ctn.Attribute("nodeType") is "withEffect" or "afterEffect") l.Add("pptx.animation.zeit", "Zeitablauf von Animationen (automatisch oder gleichzeitig statt auf Klick)", 1, wo);
-            }
+            // T-0701: Übergänge und Animationen der Datei schreibt Trendo unverändert zurück (solange sie in Trendo nicht geändert werden).
+            // Verloren gehen Animationen nur, wenn eines ihrer Objekte in Trendo fehlt – dann ersetzt Trendo die Animationen der ganzen Folie durch seine eigenen.
+            var targets = sld.Element(Pn + "timing")?.Descendants(Pn + "spTgt").Select(t => (string?)t.Attribute("spid")).Where(t => t is not null).Distinct().ToList() ?? [];
+            if (targets.Any(t => !handled.Contains(t!)))
+                l.Add("pptx.animation", "Animationen von Objekten, die Trendo nicht übernimmt (die Animationen dieser Folie werden durch Trendos eigene ersetzt)", sld.Element(Pn + "timing")!.Descendants(Pn + "cTn").Count(c => c.Attribute("presetClass") is not null), wo);
             if (rels.Values.Any(r => r.Type.EndsWith("/comments", StringComparison.Ordinal) || r.Type.EndsWith("/2018/10/relationships/comments", StringComparison.Ordinal))) l.Add("pptx.kommentar", "Kommentare", 1, wo);
         }
 
@@ -106,7 +89,7 @@ public static partial class ImportCheck
             ("ppt/fonts/", "pptx.schrift", "Eingebettete Schriften"), ("ppt/activeX/", "pptx.formular", "Schaltflächen und Formularelemente"), ("ppt/ink/", "pptx.freihand", "Freihand-Zeichnungen"));
     }
 
-    /// <summary>Form oder Textfeld: Trendo hält je Objekt einen Text mit einer Schriftgröße, fett ja/nein und einer Farbe.</summary>
+    /// <summary>Form oder Textfeld. T-0701: Trendo hält mehrere Textformate je Feld (Größe, fett, kursiv, unterstrichen, Farbe, Schriftart).</summary>
     static void PptxShape(XElement sp, string wo, Losses l)
     {
         var spPr = sp.Element(Pn + "spPr");
@@ -119,32 +102,22 @@ public static partial class ImportCheck
             || spPr.Element(An + "xfrm") is { } xf && (Truthy((string?)xf.Attribute("rot")) || Truthy((string?)xf.Attribute("flipH")) || Truthy((string?)xf.Attribute("flipV"))));
         if (effects) l.Add("pptx.effekt", "Formeffekte (Rahmenlinie, Verlauf, Schatten, Drehung)", 1, at);
 
-        // Trendo schreibt Unterpunkte selbst in 85 % der Schriftgröße – das ist kein zweites Format
-        var baseSize = (int?)(sp.Descendants(An + "rPr").FirstOrDefault() ?? sp.Descendants(An + "endParaRPr").FirstOrDefault())?.Attribute("sz");
-        string Sig(XElement run)
-        {
-            var r = run.Element(An + "rPr");
-            var size = (int?)r?.Attribute("sz");
-            return string.Join('|', baseSize is int b && size is int s && (s == b || s == (int)Math.Round(b / 100.0 * 0.85 * 100)) ? "=" : size?.ToString(), Truthy((string?)r?.Attribute("b")), Truthy((string?)r?.Attribute("i")), Truthy((string?)r?.Attribute("u")), (string?)r?.Element(An + "solidFill")?.Elements().FirstOrDefault()?.Attribute("val"), (string?)r?.Element(An + "latin")?.Attribute("typeface"));
-        }
         var paras = sp.Element(Pn + "txBody")?.Elements(An + "p").ToList() ?? [];
-        var top = new HashSet<string>(); var mixed = false; var extra = false; var link = false; var numbered = false; var breaks = 0;
+        var extra = false; var link = false; var numbered = false; var breaks = 0; var effects2 = false;
         foreach (var p in paras)
         {
             var runs = p.Elements().Where(e => e.Name == An + "r" || e.Name == An + "fld").Where(r => (r.Element(An + "t")?.Value ?? "").Length > 0).ToList();
-            var sigs = runs.Select(Sig).Distinct().ToList();
-            if (sigs.Count > 1) mixed = true;
-            if (((int?)p.Element(An + "pPr")?.Attribute("lvl") ?? 0) == 0) foreach (var s in sigs) top.Add(s);
             foreach (var r in runs.Select(r => r.Element(An + "rPr")).OfType<XElement>())
             {
-                if (Truthy((string?)r.Attribute("i")) || Truthy((string?)r.Attribute("u")) || (string?)r.Attribute("strike") is not (null or "noStrike") || Truthy((string?)r.Attribute("baseline"))) extra = true;
+                if ((string?)r.Attribute("strike") is not (null or "noStrike") || Truthy((string?)r.Attribute("baseline")) || (string?)r.Attribute("cap") is not (null or "none")) extra = true;
                 if (r.Element(An + "hlinkClick") is not null) link = true;
+                if (r.Elements().Any(e => e.Name.LocalName is "gradFill" or "effectLst" or "ln" or "highlight")) effects2 = true;
             }
             if (p.Element(An + "pPr")?.Element(An + "buAutoNum") is not null) numbered = true;
             breaks += p.Elements(An + "br").Count();
         }
-        if (mixed || top.Count > 1) l.Add("pptx.textformat", "Mehrere Textformate in einem Textfeld (Trendo behält eines für das ganze Feld)", 1, at);
-        if (extra) l.Add("pptx.schriftschnitt", "Kursiv, unterstrichen, durchgestrichen, hoch- oder tiefgestellt", 1, at);
+        if (extra) l.Add("pptx.schriftschnitt", "Durchgestrichen, hoch- oder tiefgestellt, Großbuchstaben-Schnitt", 1, at);
+        if (effects2) l.Add("pptx.texteffekt", "Texteffekte (Verlauf, Kontur, Schatten, Hervorhebung im Text)", 1, at);
         if (link) l.Add("pptx.link", "Links im Text", 1, at);
         if (numbered) l.Add("pptx.nummer", "Nummerierte Listen (werden Aufzählungspunkte)", 1, at);
         l.Add("pptx.umbruch", "Zeilenumbrüche innerhalb eines Absatzes", breaks, at);
