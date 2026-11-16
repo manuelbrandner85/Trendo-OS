@@ -29,6 +29,15 @@ public class OfficeImportUiTests
 
     static string BannerText(MainWindow w, string kind) => w.Find<TextBlock>($"office-import-text-{kind}").Text ?? "";
 
+    /// <summary>T-0701: Seit T-0701 hält Trendo alles aus fremd-tabelle.xlsx/-praesentation.pptx/-tabelle.ods – für die Schutztests bekommt die Kopie
+    /// deshalb einen Teil, den Trendo weiterhin nicht übernimmt (Makros). So prüfen die Tests den Schutz weiter am echten Weg.</summary>
+    static string MitMakro(string file, string part)
+    {
+        using (var z = System.IO.Compression.ZipFile.Open(file, System.IO.Compression.ZipArchiveMode.Update))
+        using (var w = new StreamWriter(z.CreateEntry(part).Open())) w.Write("Makro");
+        return file;
+    }
+
     [AvaloniaFact(DisplayName = "T-0682 Text: fremde DOCX – Hinweisleiste nennt, was fehlt; Strg+S und „Speichern“ lassen das Original bytegleich; „Als Kopie speichern“ schreibt „Name (Trendo).docx“")]
     public void Text_Strg_S_schuetzt_Original_und_Kopie()
     {
@@ -106,10 +115,10 @@ public class OfficeImportUiTests
     public void Tabelle_schuetzt_Original()
     {
         var (w, _, root) = Ui.Open();
-        var f = Fremd(root, "fremd-tabelle.xlsx"); var before = File.ReadAllBytes(f); var dir = Path.GetDirectoryName(f)!;
+        var f = MitMakro(Fremd(root, "fremd-tabelle.xlsx"), "xl/vbaProject.bin"); var before = File.ReadAllBytes(f); var dir = Path.GetDirectoryName(f)!;
         w.SheetOpen(f); w.Show("tabelle"); Pump();
-        Assert.Equal(["xlsx.diagramm", "xlsx.verbunden", "xlsx.zahlenformat"], w.OfficeImportReport("tabelle")!.Verluste.Select(v => v.Id).Order());
-        Assert.Contains("Verbundene Zellen", BannerText(w, "tabelle")); Assert.Contains("Zahlenformate", BannerText(w, "tabelle"));
+        Assert.Equal(["xlsx.makro"], w.OfficeImportReport("tabelle")!.Verluste.Select(v => v.Id).Order()); // T-0701: verbundene Zellen, Zahlenformat und Diagramm-Einzelheiten bleiben jetzt
+        Assert.Contains("Makros", BannerText(w, "tabelle"));
         w.SheetSetCell("D1", "neu"); Assert.True(w.SheetDirty);
         w.Show("tabelle"); Pump();
         Key(w.Find<Control>("tabelle-grid"), Avalonia.Input.Key.S, KeyModifiers.Control);
@@ -137,10 +146,10 @@ public class OfficeImportUiTests
     public void Praesentation_schuetzt_Original()
     {
         var (w, _, root) = Ui.Open();
-        var f = Fremd(root, "fremd-praesentation.pptx"); var before = File.ReadAllBytes(f); var dir = Path.GetDirectoryName(f)!;
+        var f = MitMakro(Fremd(root, "fremd-praesentation.pptx"), "ppt/vbaProject.bin"); var before = File.ReadAllBytes(f); var dir = Path.GetDirectoryName(f)!;
         w.DeckOpen(f); w.Show("praesentation"); Pump();
-        Assert.Equal(["pptx.animation", "pptx.design", "pptx.textformat"], w.OfficeImportReport("praesentation")!.Verluste.Select(v => v.Id).Order());
-        Assert.Contains("Mehrere Textformate in einem Textfeld", BannerText(w, "praesentation")); Assert.Contains("Animationen", BannerText(w, "praesentation"));
+        Assert.Equal(["pptx.makro"], w.OfficeImportReport("praesentation")!.Verluste.Select(v => v.Id).Order()); // T-0701: Textformate, Animation und Design bleiben jetzt
+        Assert.Contains("Makros", BannerText(w, "praesentation"));
         Key(w.Find<Control>("praesentation-canvas"), Avalonia.Input.Key.S, KeyModifiers.Control);
         Assert.Equal(before, File.ReadAllBytes(f)); Assert.Single(Directory.GetFiles(dir));
         Assert.False(w.DeckSaveAs(f)); Assert.Equal(before, File.ReadAllBytes(f));
@@ -176,7 +185,7 @@ public class OfficeImportUiTests
         Assert.NotEqual(odtBefore, File.ReadAllBytes(odt));
 
         // ODS
-        var ods = Fremd(root, "fremd-tabelle.ods"); var odsBefore = File.ReadAllBytes(ods);
+        var ods = MitMakro(Fremd(root, "fremd-tabelle.ods"), "Basic/Standard/Modul1.xml"); var odsBefore = File.ReadAllBytes(ods);
         w.SheetOpen(ods); w.Show("tabelle"); Pump();
         Assert.Contains("Trendo kann dieses Format nicht speichern", BannerText(w, "tabelle"));
         Assert.Null(w.TryFind<Button>("office-import-overwrite-tabelle"));

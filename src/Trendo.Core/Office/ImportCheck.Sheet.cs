@@ -12,13 +12,11 @@ public static partial class ImportCheck
     static readonly XNamespace Xdr = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
 
     static readonly HashSet<string> XlsxSheetKnown = ["sheetData", "sheetViews", "cols", "sheetProtection", "conditionalFormatting", "dataValidations", "drawing",
-        "dimension", "sheetPr", "sheetFormatPr", "pageMargins", "pageSetup", "printOptions", "phoneticPr", "legacyDrawing", "legacyDrawingHF", "sheetCalcPr", "ignoredErrors", "sortState", "customSheetViews"];
+        "dimension", "sheetPr", "sheetFormatPr", "mergeCells", "pageMargins", "pageSetup", "printOptions", "phoneticPr", "legacyDrawing", "legacyDrawingHF", "sheetCalcPr", "ignoredErrors", "sortState", "customSheetViews"];
 
-    /// <summary>Zahlenformate, die Trendo unverändert zurückschreibt: Standard, „#.##0“, „#.##0,00“, „0,00 %“, Text.</summary>
-    static readonly HashSet<int> XlsxNumFmtKept = [0, 3, 4, 10, 49];
-    static readonly HashSet<string> XlsxNumCodeKept = ["GENERAL", "#,##0", "#,##0.00", "0.00%", "@", "#,##0.00 €", "DD.MM.YYYY", "DD.MM.YYYY HH:MM"];
-
-    static string NormCode(string code) => code.Replace("\\", "").Replace("\"", "").Replace("[$-407]", "").Replace("[$€-407]", "€").ToUpperInvariant().Trim();
+    /// <summary>T-0701: Jeder eigene Formatcode und jedes eingebaute Format aus <see cref="SheetNumberFormat.Builtin"/> bleibt unverändert erhalten.
+    /// Verloren geht nur ein eingebautes Format, dessen Nummer Trendo nicht kennt (z. B. länderabhängige Währungsformate ohne eigenen Code).</summary>
+    static bool XlsxNumKept(int id) => SheetNumberFormat.Builtin.ContainsKey(id);
 
     /// <summary>Bausteine eines Diagramms als „Eltern>Kind“: So fällt z. B. ein Achsentitel auf, obwohl es den Diagrammtitel auch bei Trendo gibt.</summary>
     static IEnumerable<string> ChartPairs(XElement root) => root.Descendants().Select(e => $"{e.Parent?.Name.LocalName}>{e.Name.LocalName}");
@@ -40,7 +38,7 @@ public static partial class ImportCheck
         sh.Get("A1").Raw = "Monat"; sh.Get("B1").Raw = "Wert"; sh.Get("A2").Raw = "Jan"; sh.Get("B2").Raw = "1"; sh.Get("A3").Raw = "Feb"; sh.Get("B3").Raw = "2";
         var calc = new SheetCalc(doc);
         foreach (var k in Enum.GetValues<ChartKind>())
-            foreach (var pair in ChartPairs(XDocument.Parse(SheetFiles.ChartXml(sh, calc, new SheetChart(k, "A1:B3", "Titel"))).Root!)) names.Add(pair);
+            foreach (var pair in ChartPairs(XDocument.Parse(SheetFiles.ChartXml(sh, calc, new SheetChart(k, "A1:B3", "Titel", "Monat", "Wert", ["#C0504D"], "r"))).Root!)) names.Add(pair);
         return names;
     });
 
@@ -56,32 +54,23 @@ public static partial class ImportCheck
         var fonts = st?.Element(Sn + "fonts")?.Elements(Sn + "font").ToList() ?? [];
         var fills = st?.Element(Sn + "fills")?.Elements(Sn + "fill").ToList() ?? [];
         var borders = st?.Element(Sn + "borders")?.Elements(Sn + "border").ToList() ?? [];
-        string? V(XElement? font, string n) => (string?)font?.Element(Sn + n)?.Attribute("val");
+        // T-0701: Schrift (fett, kursiv, Unterstreichung, durchgestrichen, Farbe auch aus dem Design, Größe, Schriftart), Füllfarbe, Rahmen je Seite und Ausrichtung hält Trendo jetzt.
+        // Verloren gehen nur noch hoch-/tiefgestellt, Kontur, Schatten, Füllmuster und Verläufe, Diagonalen sowie seltene Ausrichtungsangaben.
         bool FontLoss(XElement f)
         {
             bool On(string n) => f.Element(Sn + n) is { } x && Truthy((string?)x.Attribute("val") ?? "1");
-            var col = f.Element(Sn + "color");
-            var colored = col is not null && !((string?)col.Attribute("theme") == "1" || (string?)col.Attribute("auto") is "1" or "true" || (string?)col.Attribute("indexed") is "8" or "64" || ((string?)col.Attribute("rgb"))?.EndsWith("000000", StringComparison.Ordinal) == true);
-            return On("i") || On("u") || On("strike") || colored || fonts.Count > 0 && (V(f, "sz") != V(fonts[0], "sz") || V(f, "name") != V(fonts[0], "name"));
+            return On("outline") || On("shadow") || On("condense") || On("extend") || (string?)f.Element(Sn + "vertAlign")?.Attribute("val") is "superscript" or "subscript";
         }
-        bool FillLoss(XElement f) => f.Element(Sn + "gradientFill") is not null || f.Element(Sn + "patternFill") is { } p && (string?)p.Attribute("patternType") is { } pt && pt != "none"
-            && !(pt == "solid" && (string?)p.Element(Sn + "fgColor")?.Attribute("rgb") is { Length: >= 6 });
-        bool BorderLoss(XElement b)
-        {
-            var sides = new[] { "left", "right", "top", "bottom" }.Select(s => b.Element(Sn + s) ?? b.Element(Sn + (s == "left" ? "start" : s == "right" ? "end" : s))).Select(e => (string?)e?.Attribute("style")).ToList();
-            var diag = (string?)b.Element(Sn + "diagonal")?.Attribute("style") is not null;
-            if (sides.All(s => s is null) && !diag) return false;
-            var colored = b.Elements().Select(e => e.Element(Sn + "color")).Any(c => c is not null && !((string?)c.Attribute("auto") is "1" or "true" || (string?)c.Attribute("indexed") == "64" || ((string?)c.Attribute("rgb"))?.EndsWith("000000", StringComparison.Ordinal) == true));
-            return diag || colored || !sides.All(s => s == "thin");
-        }
+        bool FillLoss(XElement f) => f.Element(Sn + "gradientFill") is not null || f.Element(Sn + "patternFill") is { } p && (string?)p.Attribute("patternType") is { } pt && pt is not ("none" or "solid");
+        bool BorderLoss(XElement b) => (string?)b.Element(Sn + "diagonal")?.Attribute("style") is { } d && d != "none" || b.Elements().Any(e => e.Name.LocalName is "vertical" or "horizontal" && (string?)e.Attribute("style") is { } st && st != "none");
         var xfLoss = new List<(bool Num, string Code, bool Font, bool Fill, bool Border, bool Align)>();
         foreach (var xf in st?.Element(Sn + "cellXfs")?.Elements(Sn + "xf") ?? [])
         {
             int I(string a) => int.TryParse((string?)xf.Attribute(a), out var v) ? v : 0;
             var nf = I("numFmtId"); var code = codes.GetValueOrDefault(nf);
-            var numLoss = code is not null ? !XlsxNumCodeKept.Contains(NormCode(code)) : !XlsxNumFmtKept.Contains(nf);
+            var numLoss = code is null && !XlsxNumKept(nf);
             var al = xf.Element(Sn + "alignment");
-            var alignLoss = al is not null && ((string?)al.Attribute("horizontal") is not (null or "general") || (string?)al.Attribute("vertical") is not (null or "bottom") || Truthy((string?)al.Attribute("wrapText")) || Truthy((string?)al.Attribute("textRotation")) || Truthy((string?)al.Attribute("indent")) || Truthy((string?)al.Attribute("shrinkToFit")));
+            var alignLoss = al is not null && (Truthy((string?)al.Attribute("readingOrder")) || Truthy((string?)al.Attribute("justifyLastLine")) || Truthy((string?)al.Attribute("relativeIndent")));
             xfLoss.Add((numLoss, code ?? "Nr. " + nf, fonts.ElementAtOrDefault(I("fontId")) is { } f && FontLoss(f), fills.ElementAtOrDefault(I("fillId")) is { } fl && FillLoss(fl), borders.ElementAtOrDefault(I("borderId")) is { } bd && BorderLoss(bd), alignLoss));
         }
 
@@ -120,7 +109,7 @@ public static partial class ImportCheck
 
     static void XlsxSheet(ZipArchive z, ZipArchiveEntry part, string path, string name, List<(bool Num, string Code, bool Font, bool Fill, bool Border, bool Align)> xfLoss, Losses l)
     {
-        var used = new Dictionary<int, int>(); int shared = 0, array = 0, rowHeights = 0, groups = 0;
+        var used = new Dictionary<int, int>(); int array = 0, groups = 0;
         XElement? ws = null;
         part.ReadXml(x =>
         {
@@ -142,15 +131,13 @@ public static partial class ImportCheck
                     {
                         if (x.LocalName == "row")
                         {
-                            if (x.GetAttribute("customHeight") is "1" or "true") rowHeights++;
                             if (Truthy(x.GetAttribute("outlineLevel"))) groups++;
                         }
                         else if (x.LocalName == "c") { if (int.TryParse(x.GetAttribute("s"), out var si)) used[si] = used.GetValueOrDefault(si) + 1; }
                         else if (x.LocalName == "f")
                         {
                             var t = x.GetAttribute("t");
-                            if (t == "shared" && x.GetAttribute("ref") is null) shared++; // Folgezelle einer gemeinsamen Formel: Trendo liest dort nur den Wert
-                            else if (t is "array" or "dataTable") array++;
+                            if (t is "array" or "dataTable") array++; // gemeinsame Formeln liest Trendo seit T-0701 in jeder Folgezelle als Formel
                         }
                     }
                     x.Read();
@@ -165,14 +152,12 @@ public static partial class ImportCheck
             var hit = used.Where(kv => kv.Key < xfLoss.Count && pick(xfLoss[kv.Key])).ToList();
             l.Add(id, was, hit.Sum(kv => kv.Value), name + (code && hit.Count > 0 ? ": " + string.Join(", ", hit.Select(kv => xfLoss[kv.Key].Code).Distinct().Take(3)) : ""));
         }
-        Cells("xlsx.zahlenformat", "Zahlenformate, die Trendo nicht genau kennt (die Zahl bleibt, die Anzeige ändert sich)", s => s.Num, true);
-        Cells("xlsx.schrift", "Schrift in Zellen (kursiv, unterstrichen, Farbe, Größe, Schriftart)", s => s.Font);
-        Cells("xlsx.fuellung", "Füllmuster und Farben aus dem Design", s => s.Fill);
-        Cells("xlsx.rahmen", "Rahmenarten (Trendo kennt nur einen dünnen Rahmen rundum)", s => s.Border);
-        Cells("xlsx.ausrichtung", "Ausrichtung und Zeilenumbruch in Zellen", s => s.Align);
-        l.Add("xlsx.formel.gemeinsam", "Formeln, die Trendo nur als festen Wert übernimmt (gemeinsame Formeln)", shared, name);
+        Cells("xlsx.zahlenformat", "Eingebaute Zahlenformate, die Trendo nicht kennt (die Zahl bleibt, die Anzeige ändert sich)", s => s.Num, true);
+        Cells("xlsx.schrift", "Hoch- oder tiefgestellte Schrift, Kontur und Schatten", s => s.Font);
+        Cells("xlsx.fuellung", "Füllmuster und Farbverläufe (einfarbige Füllungen bleiben)", s => s.Fill);
+        Cells("xlsx.rahmen", "Diagonale Linien in Zellen", s => s.Border);
+        Cells("xlsx.ausrichtung", "Leserichtung und Blocksatz-Sonderfälle in Zellen", s => s.Align);
         l.Add("xlsx.formel.matrix", "Matrixformeln und Datentabellen", array, name);
-        l.Add("xlsx.zeilenhoehe", "Eigene Zeilenhöhen", rowHeights, name);
 
         foreach (var el in ws.Elements())
         {
@@ -180,7 +165,6 @@ public static partial class ImportCheck
             if (el.Name.Namespace != Sn) { l.Add("xlsx.unbekannt", "Angaben im Blatt, die Trendo nicht kennt", 1, $"{name}: {n}"); continue; }
             switch (n)
             {
-                case "mergeCells": l.Add("xlsx.verbunden", "Verbundene Zellen", el.Elements(Sn + "mergeCell").Count(), name + ": " + string.Join(", ", el.Elements(Sn + "mergeCell").Take(3).Select(m => (string?)m.Attribute("ref")))); break;
                 case "autoFilter": l.Add("xlsx.filter", "Filtereinstellungen", el.Elements(Sn + "filterColumn").Count(), name); break;
                 case "hyperlinks": l.Add("xlsx.link", "Links in Zellen", el.Elements(Sn + "hyperlink").Count(), name); break;
                 case "tableParts": l.Add("xlsx.tabellenbereich", "Als Tabelle formatierte Bereiche", el.Elements(Sn + "tablePart").Count(), name); break;
@@ -246,7 +230,7 @@ public static partial class ImportCheck
         var types = plot.Elements().Count(e => e.Name.LocalName.EndsWith("Chart", StringComparison.Ordinal));
         var own = OwnSheetChartNames.Value;
         if (!ChartKindKept(plot)) l.Add("xlsx.diagramm.art", "Diagrammarten, die Trendo nur ähnlich kennt (z. B. gestapelt, liegend, Fläche, Punkte)", 1, wo);
-        if (types > 1 || ChartPairs(chart).Any(p => !own.Contains(p))) l.Add("xlsx.diagramm", "Diagramm-Einzelheiten (Trendo behält Art, Datenbereich und Titel – nicht z. B. Achsentitel, Farben, Legende)", 1, wo);
+        if (types > 1 || ChartPairs(chart).Any(p => !own.Contains(p))) l.Add("xlsx.diagramm", "Diagramm-Einzelheiten (Trendo behält Art, Datenbereich, Titel, Achsentitel, Reihenfarben und Legende – nicht z. B. Datenbeschriftungen, Achsenformate, Schriften im Diagramm)", 1, wo);
     }
 
     // ======================= ODS =======================
@@ -255,31 +239,31 @@ public static partial class ImportCheck
         var content = X(z, "content.xml"); if (content?.Root is null) return;
         var styles = new Dictionary<string, XElement>();
         foreach (var s in content.Descendants(OStyle + "style")) styles.TryAdd((string?)s.Attribute(OStyle + "name") ?? "", s);
+        // T-0701: Schrift, Füllfarbe, Ausrichtung, Umbruch, Rahmen und Drehung liest Trendo jetzt aus den Zellvorlagen – gemeldet wird nur, was darüber hinausgeht
+        static bool Side(string n) => n.EndsWith("-asian", StringComparison.Ordinal) || n.EndsWith("-complex", StringComparison.Ordinal);
         bool Formatted(string? style)
         {
             if (style is null || !styles.TryGetValue(style, out var s)) return false;
-            return s.Element(OStyle + "text-properties")?.HasAttributes == true || s.Element(OStyle + "table-cell-properties")?.Attributes().Any(a => a.Name.LocalName is "background-color" or "border" or "border-left" or "border-top" or "border-bottom" or "border-right" or "wrap-option" or "rotation-angle" && a.Value is not ("none" or "transparent" or "no-wrap"))
-                == true || (string?)s.Element(OStyle + "paragraph-properties")?.Attribute(OFo + "text-align") is not (null or "start");
+            return s.Element(OStyle + "text-properties")?.Attributes().Any(a => !a.IsNamespaceDeclaration && !Side(a.Name.LocalName) && !SheetFiles.OdsTextKnown.Contains(a.Name.LocalName) && a.Value is not ("none" or "normal" or "0%" or "0pt")) == true
+                || s.Element(OStyle + "table-cell-properties")?.Attributes().Any(a => !a.IsNamespaceDeclaration && !SheetFiles.OdsCellKnown.Contains(a.Name.LocalName) && a.Value is not ("none" or "transparent" or "false")) == true
+                || s.Element(OStyle + "table-cell-properties")?.Attributes().Any(a => a.Name.LocalName is "diagonal-bl-tr" or "diagonal-tl-br" && a.Value != "none") == true
+                || s.Element(OStyle + "paragraph-properties")?.Attributes().Any(a => a.Name.LocalName is not ("text-align" or "margin-left" or "writing-mode") || a.Name.LocalName == "margin-left" && a.Value is not ("0cm" or "0in" or "0mm" or "0")) == true;
         }
         bool NumberStyle(string? style) => style is not null && styles.TryGetValue(style, out var s) && (string?)s.Attribute(OStyle + "data-style-name") is { Length: > 0 };
         foreach (var t in content.Descendants(OTable + "table").Where(t => !t.Ancestors(OTable + "table").Any()))
         {
             var name = (string?)t.Attribute(OTable + "name") ?? "";
-            int merged = 0, fmt = 0, num = 0, notes = 0, links = 0;
+            int fmt = 0, num = 0, links = 0; // T-0701: verbundene Zellen und Notizen liest Trendo jetzt aus ODS
             foreach (var c in t.Descendants(OTable + "table-cell"))
             {
-                if (int.TryParse((string?)c.Attribute(OTable + "number-columns-spanned"), out var cs) && cs > 1 || int.TryParse((string?)c.Attribute(OTable + "number-rows-spanned"), out var rs) && rs > 1) merged++;
                 var filled = c.Attribute(OOffice + "value-type") is not null || c.Attribute(OTable + "formula") is not null;
                 var sn = (string?)c.Attribute(OTable + "style-name");
                 if (filled && Formatted(sn)) fmt++;
                 if (filled && NumberStyle(sn) && (string?)c.Attribute(OOffice + "value-type") is "float") num++;
-                if (c.Element(OOffice + "annotation") is not null) notes++;
                 if (c.Descendants(OText + "a").Any()) links++;
             }
-            l.Add("ods.verbunden", "Verbundene Zellen", merged, name);
-            l.Add("ods.format", "Aussehen der Zellen (fett, Farben, Rahmen, Ausrichtung – Trendo liest aus ODS nur die Inhalte)", fmt, name);
+            l.Add("ods.format", "Besonderheiten im Aussehen der Zellen (z. B. Schatten, Diagonalen, Einzug, hochgestellt)", fmt, name);
             l.Add("ods.zahlenformat", "Zahlenformate (z. B. Nachkommastellen – die Zahl bleibt, die Anzeige ändert sich)", num, name);
-            l.Add("ods.notiz", "Notizen an Zellen", notes, name);
             l.Add("ods.link", "Links in Zellen", links, name);
             l.Add("ods.objekt", "Diagramme und eingebettete Objekte", t.Descendants(ODraw + "object").Count(), name);
             l.Add("ods.bild", "Bilder", t.Descendants(ODraw + "image").Count(i => i.Parent?.Element(ODraw + "object") is null), name);
