@@ -254,7 +254,7 @@ public static class KiModel
         if (api is not null)
         {
             IReadOnlyList<InstalledModel>? fromApi = null;
-            try { fromApi = api(); } catch (Exception e) when (e is HttpRequestException or TaskCanceledException or OperationCanceledException or IOException or AggregateException) { }
+            try { fromApi = api(); } catch (Exception e) when (e is TaskCanceledException or OperationCanceledException or IOException or AggregateException || e.GetType().Name == "HttpRequestException") { } // QA-019: Typ nur über den Namen
             if (fromApi is { Count: > 0 }) return new(fromApi.OrderBy(m => m.Tag, StringComparer.Ordinal).ToList(), "ollama-api", $"{fromApi.Count} Modelle von Ollama (GET /api/tags)");
             apiNote = fromApi is null ? "Ollama-API nicht erreichbar" : "Ollama-API meldet keine Modelle";
         }

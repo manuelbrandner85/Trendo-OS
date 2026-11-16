@@ -516,7 +516,7 @@ public static partial class DevBuild
                 default: return (false, "Für diese Projektart gibt es keine Startprobe.");
             }
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or System.ComponentModel.Win32Exception or InvalidOperationException or HttpRequestException) { return (false, e.Message); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or System.ComponentModel.Win32Exception or InvalidOperationException || e.GetType().Name == "HttpRequestException") { return (false, e.Message); } // QA-019: Kern ohne Netz-Bibliothek, Typ nur über den Namen
         finally { for (var i = 0; i < 20; i++) try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); break; } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { await Task.Delay(150, CancellationToken.None).ConfigureAwait(false); } }
     }
 
@@ -553,15 +553,25 @@ public static partial class DevBuild
         {
             if (await Task.WhenAny(ready.Task, run, Task.Delay(20000, ct)).ConfigureAwait(false) != ready.Task) return (false, "Der Server des Projekts hat sich nicht gemeldet.");
             var url = await ready.Task.ConfigureAwait(false);
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-            var page = await http.GetAsync(url + "/", ct).ConfigureAwait(false);
-            if (!page.IsSuccessStatusCode) return (false, $"Die Seite antwortet mit {(int)page.StatusCode}.");
-            var html = await page.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-            foreach (var u in refs) { var r = await http.GetAsync(url + "/" + u.TrimStart('/'), ct).ConfigureAwait(false); if (!r.IsSuccessStatusCode) return (false, $"„{u}“ antwortet mit {(int)r.StatusCode}."); }
+            var (status, html) = await LocalGet(url + "/", ct).ConfigureAwait(false);
+            if (status is < 200 or > 299) return (false, $"Die Seite antwortet mit {status}.");
+            foreach (var u in refs) { var (st, _) = await LocalGet(url + "/" + u.TrimStart('/'), ct).ConfigureAwait(false); if (st is < 200 or > 299) return (false, $"„{u}“ antwortet mit {st}."); }
             var title = Regex.Match(html, @"<title>(?<t>.*?)</title>", RegexOptions.IgnoreCase | RegexOptions.Singleline).Groups["t"].Value.Trim();
             return (true, $"aus leerem Ordner über den Server des Projekts ausgeliefert ({url}): Seite „{System.Net.WebUtility.HtmlDecode(title)}“ und {refs.Count} verknüpfte Dateien antworten mit 200.");
         }
         finally { cts.Cancel(); try { await run.ConfigureAwait(false); } catch (OperationCanceledException) { } }
+    }
+
+    /// <summary>QA-019: Der Kern hat keine Netz-Bibliothek. Die Seite des lokalen Projekt-Servers holt deshalb Node (das den Server ohnehin
+    /// ausführt) mit fetch – nur 127.0.0.1, Zeitgrenze 10 s. Erste Zeile der Ausgabe ist der HTTP-Status, danach der Inhalt.</summary>
+    static async Task<(int Status, string Body)> LocalGet(string url, CancellationToken ct)
+    {
+        if (!Regex.IsMatch(url, @"^https?://127\.0\.0\.1:\d+/")) throw new InvalidOperationException("Abgefragt wird nur der lokale Server des Projekts.");
+        const string js = "fetch(process.argv[1],{signal:AbortSignal.timeout(10000)}).then(async r=>{process.stdout.write(r.status+'\\n'+await r.text())}).catch(e=>{process.stderr.write(String(e));process.exit(2)})";
+        var r = await Task.Run(() => Cli.Run("node", ["-e", js, url], null, 15000, encoding: System.Text.Encoding.UTF8), ct).ConfigureAwait(false);
+        if (!r.Ok) return (0, r.Err);
+        var cut = r.Out.IndexOf('\n');
+        return int.TryParse(cut < 0 ? r.Out : r.Out[..cut], out var status) ? (status, cut < 0 ? "" : r.Out[(cut + 1)..]) : (0, r.Out);
     }
 
     public static string Size(long bytes) => bytes >= 1 << 20 ? (bytes / 1048576.0).ToString("0.0", CultureInfo.GetCultureInfo("de-DE")) + " MB" : bytes >= 1024 ? (bytes / 1024.0).ToString("0", CultureInfo.GetCultureInfo("de-DE")) + " KB" : bytes + " Bytes";
