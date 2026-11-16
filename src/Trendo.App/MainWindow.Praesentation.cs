@@ -77,7 +77,7 @@ public partial class MainWindow
     {
         if (ImportGuardStops("praesentation", path)) { _dkMsg = ImportStopMessage("praesentation"); return false; }
         SlideFiles.Save(Deck, path);
-        if (path.EndsWith(".pptx", StringComparison.OrdinalIgnoreCase)) { DeckPath = path; DeckDirty = false; RememberDeckRecent(path); RecoveryClear("praesentation"); ImportGuardClear("praesentation"); }
+        if (path.EndsWith(".pptx", StringComparison.OrdinalIgnoreCase)) { DeckPath = path; DeckDirty = false; RememberDeckRecent(path); OfficeSaved("praesentation"); ImportGuardClear("praesentation"); }
         _dkMsg = $"Gespeichert: {Path.GetFileName(path)}";
         _core.Audit.Append(Principal.LocalOwner.Name, "praesentation.save", Path.GetFileName(path));
         return true;
@@ -188,7 +188,7 @@ public partial class MainWindow
     // ---------- Innenleben ----------
     void ResetDeckState() { _dkUndo.Clear(); _dkRedo.Clear(); DeckIndex = 0; _dkSel = -1; DeckStartVisible = false; }
     void AfterDeckSwap() { DeckIndex = Math.Min(DeckIndex, Deck.Slides.Count - 1); _dkSel = -1; DeckDirty = true; }
-    void DeckSnapshot() { _dkUndo.Add(Deck.Clone()); if (_dkUndo.Count > 80) _dkUndo.RemoveAt(0); _dkRedo.Clear(); }
+    void DeckSnapshot() { _dkUndo.Add(Deck.Clone()); if (_dkUndo.Count > Trendo.Core.Programs.ProgramDocument.MaxUndo) _dkUndo.RemoveAt(0); _dkRedo.Clear(); } // T-0714: 100 Schritte wie die Hülle (vorher 80)
     void DeckChanged() { DeckDirty = true; DeckCanvas?.InvalidateVisual(); }
 
     string DeckRecentFile => Path.Combine(_core.DataRoot, "praesentation", "zuletzt.txt");

@@ -72,7 +72,7 @@ public partial class MainWindow
     {
         if (ImportGuardStops("text", path)) { _txMsg = ImportStopMessage("text"); return false; }
         TextFiles.Save(TextDocument, path);
-        if (!path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) { TextPath = path; TextDirty = false; RememberRecent(path); RecoveryClear("text"); ImportGuardClear("text"); }
+        if (!path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) { TextPath = path; TextDirty = false; RememberRecent(path); OfficeSaved("text"); ImportGuardClear("text"); }
         _txMsg = $"Gespeichert: {Path.GetFileName(path)}";
         _core.Audit.Append(Principal.LocalOwner.Name, "text.save", Path.GetFileName(path));
         return true;
@@ -137,7 +137,7 @@ public partial class MainWindow
 
     private void Snapshot()
     {
-        _txUndo.Add(TextDocument.Copy()); if (_txUndo.Count > 80) _txUndo.RemoveAt(0);
+        _txUndo.Add(TextDocument.Copy()); if (_txUndo.Count > Trendo.Core.Programs.ProgramDocument.MaxUndo) _txUndo.RemoveAt(0); // T-0714: 100 Schritte wie die Hülle (vorher 80)
         _txRedo.Clear();
         _txLastKind = ""; // jede andere Änderung beendet einen laufenden Tipp-Schritt
     }

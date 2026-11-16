@@ -442,7 +442,7 @@ public partial class MainWindow
             }
         }
         catch (Exception ex) { Say("Speichern nicht möglich: " + Trendo.Core.FriendlyError.Say(ex), "3d"); return; }
-        Scene3DDirty = false; RecoveryClear("3d");
+        Scene3DDirty = false; OfficeSaved("3d");
         Say($"Gespeichert im Projekt „{_scene.Name}“. Du findest es unter Projekte.", "3d");
     }
 

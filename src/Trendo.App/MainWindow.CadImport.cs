@@ -248,7 +248,7 @@ public partial class MainWindow
             var files = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? [];
             foreach (var f in files)
             {
-                if (Path.GetExtension(f).Equals(".tcad", StringComparison.OrdinalIgnoreCase)) { try { CadOpen(f); } catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException) { _cadMsg = "Öffnen ging nicht: " + Trendo.Core.FriendlyError.Say(ex); } }
+                if (Path.GetExtension(f).Equals(".tcad", StringComparison.OrdinalIgnoreCase)) { try { CadOpen(f); } catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException) { _cadMsg = "Öffnen ging nicht: " + Trendo.Core.FriendlyError.Say(ex); } }
                 else CadImportSafe(f);
             }
             e.Handled = true; Show("cad");

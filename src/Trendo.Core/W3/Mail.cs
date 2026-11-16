@@ -128,5 +128,5 @@ public sealed partial class MailCenter
     }
 
     private static string Esc(string s) => s.Replace("\\", "\\\\").Replace(",", "\\,").Replace(";", "\\;").Replace("\n", "\\n");
-    private void Save() => File.WriteAllText(_file, JsonSerializer.Serialize(_contacts));
+    private void Save() => AtomicFile.WriteAllText(_file, JsonSerializer.Serialize(_contacts)); // T-0714: Adressbuch nie halb (vorher File.WriteAllText)
 }

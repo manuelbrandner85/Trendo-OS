@@ -7,7 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
     <IsTestProject>false</IsTestProject>
-    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- T-0714: wie die App mit Ländereinstellungen (Trendo Tabelle braucht „de-DE“ für Zahlen und Datumswerte) -->
+    <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Trendo.Core\Trendo.Core.csproj" />

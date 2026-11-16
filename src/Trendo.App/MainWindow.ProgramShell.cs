@@ -494,8 +494,7 @@ public partial class MainWindow
     public void ProgramAutosaveAll()
     {
         foreach (var (key, l) in _progDocs) foreach (var d in l.ToList()) try { if (!ProgramAutoSave(key, d)) DocBackup(d); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-        OfficeAutosave(); // T-0254: Text, Tabelle, Präsentation
-        LinksAutosave(); // T-0708: angeschlossene Programme außerhalb der Hülle (Briefe …)
+        LinksAutosave(); // T-0708: angeschlossene Programme außerhalb der Hülle (Briefe …); T-0714: auch Text, Tabelle, Präsentation, CAD, 3D – eine Notsicherung
     }
 
     /// <summary>Eigenschaftsfelder übernehmen mit Enter (bei einzeiligen Feldern) oder beim Verlassen.</summary>

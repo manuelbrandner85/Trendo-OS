@@ -248,7 +248,7 @@ public partial class MainWindow
     {
         var ics = Path.Combine(Cases.Dir(c.Id), $"frist-{d.Date:yyyyMMdd}.ics");
         var esc = (string s) => s.Replace("\\", "\\\\").Replace(",", "\\,").Replace(";", "\\;").Replace("\n", "\\n");
-        File.WriteAllText(ics, $"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Trendo OS//Briefstudio//DE\r\nBEGIN:VEVENT\r\nUID:{c.Id}-{d.Date:yyyyMMdd}@trendo\r\nDTSTAMP:{DateTime.UtcNow:yyyyMMddTHHmmssZ}\r\nDTSTART;VALUE=DATE:{d.Date:yyyyMMdd}\r\nSUMMARY:{esc("Frist: " + c.Title)}\r\nDESCRIPTION:{esc(d.Text + " – Quelle: " + d.ConfirmedSource)}\r\nBEGIN:VALARM\r\nTRIGGER:-P3D\r\nACTION:DISPLAY\r\nDESCRIPTION:Frist in 3 Tagen\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n");
+        AtomicFile.WriteAllText(ics, $"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Trendo OS//Briefstudio//DE\r\nBEGIN:VEVENT\r\nUID:{c.Id}-{d.Date:yyyyMMdd}@trendo\r\nDTSTAMP:{DateTime.UtcNow:yyyyMMddTHHmmssZ}\r\nDTSTART;VALUE=DATE:{d.Date:yyyyMMdd}\r\nSUMMARY:{esc("Frist: " + c.Title)}\r\nDESCRIPTION:{esc(d.Text + " – Quelle: " + d.ConfirmedSource)}\r\nBEGIN:VALARM\r\nTRIGGER:-P3D\r\nACTION:DISPLAY\r\nDESCRIPTION:Frist in 3 Tagen\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n");
         _core.Audit.Append(Principal.LocalOwner.Name, "letter.deadline.calendar", $"{c.Id} {d.Date:yyyy-MM-dd}");
         _caseMsg = $"Frist bestätigt. Kalenderdatei angelegt: {Path.GetFileName(ics)} (Doppelklick übernimmt sie in deinen Kalender).";
     }

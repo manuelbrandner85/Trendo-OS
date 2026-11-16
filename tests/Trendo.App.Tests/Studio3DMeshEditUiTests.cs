@@ -135,15 +135,15 @@ public class Studio3DMeshEditUiTests
         w.Studio3DMeshSelect("punkt", 0); Assert.True(w.Studio3DMeshMove(new Vec3(0, 0, 5)));
         Assert.True(w.Scene3DDirty);
         var json = w.Studio3DScene.ToJson();
-        w.OfficeAutosave(); // läuft in der App alle 20 s und beim Schließen
-        Assert.True(w.RecoveryAvailable("3d"));
+        w.ProgramAutosaveAll(); // läuft in der App alle 20 s und beim Schließen (T-0714: Notsicherung der Hülle)
+        Assert.True(w.OfficeBackupPending("3d"));
         w.Close();
         var core = new TrendoCore(root, new InMemorySecretStore(), new FakeLauncher());
         var w2 = new MainWindow(core, new AppOptions(root, null, 0, Isolated: true), new Probe("browser")); w2.Show(); Settle();
         w2.Show("3d"); Settle();
-        RealClick(w2, V<Button>(w2, "office-restore-3d"));
+        RealClick(w2, V<Button>(w2, "office-restore-3d-0"));
         Assert.Equal(json, w2.Studio3DScene.ToJson()); // vollständig, Punkt für Punkt
-        Assert.True(w2.Scene3DDirty); Assert.False(w2.RecoveryAvailable("3d"));
+        Assert.True(w2.Scene3DDirty); Assert.Empty(w2.OfficeRecoveries("3d"));
         w2.Close();
     }
 
@@ -181,16 +181,16 @@ public class Studio3DMeshEditUiTests
         // Absturz: ungespeichertes Bauteil wird gesichert und nach Neustart angeboten
         Assert.True(w.CadDirty);
         var json = w.Cad.ToJson();
-        w.OfficeAutosave(); Assert.True(w.RecoveryAvailable("cad"));
+        w.ProgramAutosaveAll(); Assert.True(w.OfficeBackupPending("cad"));
         w.Close();
         var core = new TrendoCore(root, new InMemorySecretStore(), new FakeLauncher());
         var w2 = new MainWindow(core, new AppOptions(root, null, 0, Isolated: true), new Probe("browser")); w2.Show(); Settle();
         w2.Show("cad"); Settle();
-        RealClick(w2, V<Button>(w2, "office-restore-cad"));
+        RealClick(w2, V<Button>(w2, "office-restore-cad-0"));
         Assert.Equal(json, w2.Cad.ToJson()); Assert.True(w2.CadDirty); Assert.Null(w2.CadPath);
         // Speichern räumt die Sicherung weg
-        w2.OfficeAutosave(); Assert.True(w2.RecoveryAvailable("cad"));
-        w2.CadSave(Path.Combine(root, "halter.tcad")); Assert.False(w2.RecoveryAvailable("cad"));
+        w2.ProgramAutosaveAll(); Assert.True(w2.OfficeBackupPending("cad"));
+        w2.CadSave(Path.Combine(root, "halter.tcad")); Assert.False(w2.OfficeBackupPending("cad"));
         w2.Close();
     }
 

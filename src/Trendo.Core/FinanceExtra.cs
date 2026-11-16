@@ -260,7 +260,7 @@ public sealed class Shop(string dataRoot, string ideaId)
         var buyer = c is null ? o.Customer : string.Join("\n", new[] { c.Company, c.Name, c.Address }.Where(x => x.Trim().Length > 0));
         var inv = new Invoice(Finance.NextInvoiceNumber(ledger.InvoiceNumbers(), o.Date), o.Date, seller, buyer, o.Lines.Select(l => new InvoiceLine(l.Product, l.Qty, l.PriceNet)).ToList(), LegalRates.VatStandard, smallBusiness);
         var file = ledger.WriteInvoice(inv);
-        if (!string.IsNullOrWhiteSpace(logo)) File.WriteAllText(file, FinanceExtra.WithLogo(File.ReadAllText(file), logo));
+        if (!string.IsNullOrWhiteSpace(logo)) AtomicFile.WriteAllText(file, FinanceExtra.WithLogo(File.ReadAllText(file), logo)); // T-0714: Rechnung nie halb
         Set(o with { InvoiceNumber = inv.Number, InvoiceGross = Finance.Totals(inv).Gross, Payments = o.Payments ?? [], Status = o.Status is "offen" or "geliefert" ? "berechnet" : o.Status });
         return (inv, file);
     }
@@ -332,7 +332,7 @@ public sealed class FoundingSteps(string dataRoot)
     {
         var d = Load(); var l = d.TryGetValue(ideaId, out var x) ? x : [];
         if (!l.Remove(step)) l.Add(step);
-        d[ideaId] = l; Directory.CreateDirectory(Path.GetDirectoryName(F)!); File.WriteAllText(F, JsonSerializer.Serialize(d));
+        d[ideaId] = l; AtomicFile.WriteAllText(F, JsonSerializer.Serialize(d)); // T-0714: atomar
     }
     public int Percent(string ideaId) => Done(ideaId).Count * 100 / Steps.Length;
 }

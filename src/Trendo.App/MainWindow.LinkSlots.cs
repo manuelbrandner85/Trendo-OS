@@ -95,19 +95,30 @@ public partial class MainWindow
     /// <summary>Formular an seinen Entwurf binden: Gehört der Entwurf zu einem anderen Element (oder gibt es keinen), beginnt ein neuer – ein ungespeicherter alter
     /// bleibt dabei als Sicherung zum Zurückholen liegen. Sonst werden die Felder aus dem Entwurf gefüllt (nichts geht beim Neuzeichnen verloren).
     /// Jede Eingabe wird nach einer Tipp-Pause ein Rückgängig-Schritt.</summary>
-    void LinkForm(LinkSlot s, string id, params (string Key, TextBox Box)[] fields)
+    void LinkForm(LinkSlot s, string id, params (string Key, TextBox Box)[] fields) =>
+        LinkFormFields(s, id, fields.Select(f => new LinkField(f.Key, () => f.Box.Text ?? "", v => f.Box.Text = v, h => f.Box.TextChanged += (_, _) => h())).ToArray());
+
+    /// <summary>T-0714: ein Feld eines Formulars, gleich welcher Art (Textfeld, Ankreuzfeld „ja“/„nein“ …): lesen, setzen, bei Änderung melden.</summary>
+    sealed record LinkField(string Key, Func<string> Read, Action<string> Write, Action<Action> OnChange)
+    {
+        public static LinkField Of(string key, CheckBox cb) => new(key, () => cb.IsChecked == true ? "ja" : "nein", v => cb.IsChecked = v == "ja", h => cb.IsCheckedChanged += (_, _) => h());
+        public static LinkField Of(string key, TextBox tb) => new(key, () => tb.Text ?? "", v => tb.Text = v, h => tb.TextChanged += (_, _) => h());
+    }
+
+    /// <summary>Wie <see cref="LinkForm"/>, für beliebige Felder (T-0714, z. B. PDF-Formulare mit Ankreuzfeldern).</summary>
+    void LinkFormFields(LinkSlot s, string id, LinkField[] fields)
     {
         if (s.Live?["id"]?.GetValue<string>() != id)
         {
             if (s.Live is not null && s.Link.Dirty) { LinkCommit(s); try { s.Link.Autosave(ProgBackup, s.Worth()); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
-            var o = new JsonObject { ["id"] = id }; foreach (var (k, b) in fields) o[k] = b.Text ?? "";
+            var o = new JsonObject { ["id"] = id }; foreach (var f in fields) o[f.Key] = f.Read();
             s.Live = o; s.Typing?.Stop(); s.Link.Reset(s.Get(), s.Title?.Invoke()); // neuer Verlauf; die alte Sicherung (falls ungespeichert) bleibt
         }
-        else foreach (var (k, b) in fields) b.Text = s.Live[k]?.GetValue<string>() ?? "";
-        foreach (var (k, b) in fields)
+        else foreach (var f in fields) f.Write(s.Live[f.Key]?.GetValue<string>() ?? "");
+        foreach (var f in fields)
         {
-            var key = k; var box = b;
-            box.TextChanged += (_, _) => { if (s.Live is null || s.Live[key]?.GetValue<string>() == (box.Text ?? "")) return; s.Live[key] = box.Text ?? ""; LinkTyped(s); };
+            var fld = f;
+            fld.OnChange(() => { if (s.Live is null || s.Live[fld.Key]?.GetValue<string>() == fld.Read()) return; s.Live[fld.Key] = fld.Read(); LinkTyped(s); });
         }
         LinkCommit(s);
     }
@@ -191,21 +202,33 @@ public partial class MainWindow
     {
         List<(string File, string Title, DateTime When)> all;
         try { all = LinkRecoveries(s); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+        return RecoveryCardView(s.Prefix + "-recovery", (k, yes) => $"{s.Prefix}-{(yes ? "restore" : "discard")}-{k}", s.One, s.Many, all, (k, yes) =>
+        {
+            if (yes) { try { LinkRecover(s, k, true); } catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) { s.Msg = "Zurückholen ging nicht: " + FriendlyError.Say(ex); } }
+            else LinkRecover(s, k, false);
+            Show(s.Page);
+        });
+    }
+
+    /// <summary>T-0714: eine Karte für alle angeschlossenen Programme (vorher je Weg eigener Aufbau): Überschrift, je Stand Titel und Zeit, „Wiederherstellen“ / „Verwerfen“.
+    /// <paramref name="buttonName"/>(n, true) = Name von „Wiederherstellen“, (n, false) = „Verwerfen“; <paramref name="decide"/>(n, wiederherstellen?).</summary>
+    Control? RecoveryCardView(string cardName, Func<int, bool, string> buttonName, string one, string many, List<(string File, string Title, DateTime When)> all, Action<int, bool> decide)
+    {
         if (all.Count == 0) return null;
         var rows = new StackPanel { Spacing = 6 };
-        rows.Children.Add(new TextBlock { Text = all.Count == 1 ? $"{s.One} wurde nicht gespeichert, aber automatisch gesichert." : $"{all.Count} {s.Many} wurden nicht gespeichert, aber automatisch gesichert.", Foreground = Text, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+        rows.Children.Add(new TextBlock { Text = all.Count == 1 ? $"{one} wurde nicht gespeichert, aber automatisch gesichert." : $"{all.Count} {many} wurden nicht gespeichert, aber automatisch gesichert.", Foreground = Text, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         for (var i = 0; i < Math.Min(3, all.Count); i++)
         {
             var k = i; var o = all[i];
-            var yes = new Button { Name = $"{s.Prefix}-restore-{k}", Content = "Wiederherstellen", Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 0) };
-            yes.Click += (_, _) => { try { LinkRecover(s, k, true); } catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) { s.Msg = "Zurückholen ging nicht: " + FriendlyError.Say(ex); } Show(s.Page); };
-            var no = new Button { Name = $"{s.Prefix}-discard-{k}", Content = "Verwerfen", Padding = new Thickness(12, 4) };
-            no.Click += (_, _) => { LinkRecover(s, k, false); Show(s.Page); };
+            var yes = new Button { Name = buttonName(k, true), Content = "Wiederherstellen", Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 0) };
+            yes.Click += (_, _) => decide(k, true);
+            var no = new Button { Name = buttonName(k, false), Content = "Verwerfen", Padding = new Thickness(12, 4) };
+            no.Click += (_, _) => decide(k, false);
             rows.Children.Add(new DockPanel { Children = {
                 new StackPanel { Orientation = Orientation.Horizontal, [DockPanel.DockProperty] = Avalonia.Controls.Dock.Right, Children = { yes, no } },
                 new TextBlock { Text = $"„{o.Title}“ · gesichert {o.When:dd.MM.yyyy, HH:mm} Uhr", Foreground = Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center } } });
         }
-        return new Border { Name = s.Prefix + "-recovery", Background = Brush.Parse("#1AF5A524"), BorderBrush = Brush.Parse("#66F5A524"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8), Margin = new Thickness(0, 0, 0, 8), Child = rows };
+        return new Border { Name = cardName, Background = Brush.Parse("#1AF5A524"), BorderBrush = Brush.Parse("#66F5A524"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8), Margin = new Thickness(0, 0, 0, 8), Child = rows };
     }
 
     /// <summary>Alles zusammen für eine Seite: Karte (falls nötig), Hinweis und die Zeile Rückgängig · Wiederholen. Übernimmt vorher den jetzigen Stand als Schritt.</summary>

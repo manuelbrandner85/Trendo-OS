@@ -473,6 +473,18 @@ else if (shot == "fenster")
 else if (shot == "seite")
 {
     var page = Environment.GetEnvironmentVariable("TRENDO_STUDIO") is { Length: > 0 } sid ? win.PageForStudio(sid) ?? "studios" : args.Length > 3 ? args[3] : "studios"; // Studio per Katalog-Id
+    if (Environment.GetEnvironmentVariable("TRENDO_RECOVERY_DEMO") == "text") // T-0714: Wiederherstellen-Karte zeigen – eine ältere Sicherung in „wiederherstellen/“ wird übernommen und angeboten
+    {
+        var old = Path.Combine(root, "wiederherstellen"); Directory.CreateDirectory(old);
+        Trendo.Core.Office.TextFiles.Save(new Trendo.Core.Office.TextDoc { Blocks = [new Trendo.Core.Office.Para("Kündigung zum 31.12.")] }, Path.Combine(old, "text.docx"));
+    }
+    if (Environment.GetEnvironmentVariable("TRENDO_PDF_FORM") is { Length: > 0 }) // T-0714: PDF mit Formularfeldern offen (Formularwerte mit Rückgängig/Wiederholen)
+    {
+        var blank = Path.Combine(root, "leer.pdf"); var form = Path.Combine(root, "Antrag.pdf");
+        Trendo.Core.Sys.PdfTools.NewBlank(blank);
+        Trendo.Core.Sys.PdfFormular.AddFields(blank, form, [new("Name", "text", 0, 60, 100, 220, 20), new("Zustimmung", "haken", 0, 60, 140, 12, 12)]);
+        win.OpenPdf(form);
+    }
     win.Show(page);
     if (win.Windows.Active is { Maximized: false } pageWin) win.Windows.ToggleMaximize(pageWin.Id);
     win.Show(page);

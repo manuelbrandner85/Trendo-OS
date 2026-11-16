@@ -117,6 +117,10 @@ public sealed class ProgramDocument
     /// <summary>T-0708: Der Stand wurde außerhalb gespeichert (eigenes Dateiformat eines angeschlossenen Programms, siehe <see cref="ProgramLink"/>) – gilt als gespeichert.</summary>
     public void MarkClean() => Dirty = false;
 
+    /// <summary>T-0714: Inhalt ändern, ohne einen Rückgängig-Schritt anzulegen – für angeschlossene Programme, die ihr eigenes Rückgängig behalten
+    /// (Text, Tabelle, Präsentation, CAD, 3D) und die Hülle nur für die Notsicherung nutzen. Danach gilt das Dokument als geändert.</summary>
+    public void Track(Action<JsonObject> change) { change(Data); Dirty = true; Changed = DateTime.Now; }
+
     /// <summary>Begleitdaten ändern: kein Rückgängig-Schritt, aber das Dokument gilt als geändert.</summary>
     public void EditMeta(Action<JsonObject> change) { change(Meta); Dirty = true; Changed = DateTime.Now; }
 

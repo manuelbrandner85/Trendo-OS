@@ -91,6 +91,41 @@ if (mode == "link-editor")
     }
 }
 
+// T-0714: „link-text“ und „link-tabelle“ – Trendo Text bzw. Trendo Tabelle an der einen Notsicherung der Hülle (vorher eigener Weg „wiederherstellen/“):
+// je Schritt ein geändertes Dokument, als DOCX bzw. XLSX über genau den Weg der App (ProgramLink.FileStateVia + Track + Autosave), mit Sperre des Fensters.
+// Beim Neustart wird – wie in der App – die Sicherung des vorigen Laufs zurückgeholt (Datei öffnen, Zähler aus dem Dokument) und weitergearbeitet.
+if (mode is "link-text" or "link-tabelle")
+{
+    var isText = mode == "link-text";
+    var linkDir = Path.Combine(dir, "sicherung"); var scratch = Path.Combine(linkDir, ".arbeit");
+    using var locks = new ProgramLocks(Path.Combine(dir, "sperren"));
+    var studio = isText ? "LINK-TEXT" : "LINK-TABELLE"; var kind = isText ? "text" : "tabelle"; var name = isText ? "text.docx" : "tabelle.xlsx";
+    var link = new ProgramLink(studio, kind, null, isText ? "Neues Text-Dokument" : "Neue Tabelle") { Locks = locks };
+    var rows = args.Length > 2 ? Math.Max(50, int.Parse(args[2]) / 20) : 1500; // Testumfang 40 000 → 2 000 Absätze bzw. Zeilen (Schreiben dauert so einige zehn Millisekunden)
+    var m = 0;
+    if (link.Pending(linkDir) is [var last, ..])
+    {
+        var (_, bytes) = ProgramLink.FileOf(link.Restore(last.File, linkDir));
+        var back = Path.Combine(dir, "zurueck-" + name); File.WriteAllBytes(back, bytes);
+        m = isText ? int.Parse(Trendo.Core.Office.TextFiles.Open(back).Paras.First().Text.Split(' ')[1], System.Globalization.CultureInfo.InvariantCulture)
+                   : int.Parse(Trendo.Core.Office.SheetFiles.Open(back).Sheets[0].Raw(0, 0), System.Globalization.CultureInfo.InvariantCulture);
+    }
+    var text = new Trendo.Core.Office.TextDoc { Blocks = [new Trendo.Core.Office.Para("Stand 0"), .. Enumerable.Range(0, rows).Select(i => (Trendo.Core.Office.Block)new Trendo.Core.Office.Para("Absatz " + i + " – Sehr geehrte Damen und Herren, hiermit bestätige ich den Termin."))] };
+    var sheet = new Trendo.Core.Office.SheetDoc();
+    for (var r = 1; r <= rows; r++) { sheet.Sheets[0].Set(r, 0, "Posten " + r); sheet.Sheets[0].Set(r, 1, (r * 1.5).ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+    var swo = new Stopwatch();
+    while (true)
+    {
+        m++;
+        if (isText) ((Trendo.Core.Office.Para)text.Blocks[0]).Text = "Stand " + m; else sheet.Sheets[0].Set(0, 0, m.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Log("start " + m); swo.Restart();
+        link.Track(isText ? ProgramLink.FileStateVia(name, f => Trendo.Core.Office.TextFiles.Save(text, f), scratch) : ProgramLink.FileStateVia(name, f => Trendo.Core.Office.SheetFiles.Save(sheet, f), scratch));
+        link.Autosave(linkDir);
+        link.Track(null);
+        Log($"fertig {m} {swo.ElapsedMilliseconds}");
+    }
+}
+
 // Fortsetzen, wo der letzte (abgebrochene) Lauf stand – wie ein Programm nach dem Neustart
 ProgramDocument doc;
 if (File.Exists(file)) doc = ProgramDocument.Load(file, Studio);

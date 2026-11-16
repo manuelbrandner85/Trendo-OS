@@ -84,6 +84,7 @@ public partial class MainWindow
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         SlotsAutosave(); // T-0711: die übrigen angeschlossenen Programme
+        OfficeLinksAutosave(); // T-0714: Text, Tabelle, Präsentation, CAD, 3D (vorher eigener Weg „wiederherstellen/“)
     }
 
     /// <summary>Gesicherte, nicht gespeicherte Briefe (neueste zuerst) – für die Wiederherstellen-Karte.</summary>

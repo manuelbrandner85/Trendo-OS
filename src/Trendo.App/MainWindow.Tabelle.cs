@@ -62,7 +62,7 @@ public partial class MainWindow
     {
         if (ImportGuardStops("tabelle", path)) { _shMsg = ImportStopMessage("tabelle"); return false; }
         if (path.EndsWith(".csv", StringComparison.OrdinalIgnoreCase)) SheetFiles.WriteCsv(SheetDocument, ActiveSheet, path);
-        else { SheetFiles.Save(SheetDocument, path); if (!path.EndsWith(".ods", StringComparison.OrdinalIgnoreCase)) { SheetPath = path; SheetDirty = false; RecoveryClear("tabelle"); ImportGuardClear("tabelle"); } }
+        else { SheetFiles.Save(SheetDocument, path); if (!path.EndsWith(".ods", StringComparison.OrdinalIgnoreCase)) { SheetPath = path; SheetDirty = false; OfficeSaved("tabelle"); ImportGuardClear("tabelle"); } }
         RememberSheetRecent(path); _shMsg = $"Gespeichert: {Path.GetFileName(path)}";
         _core.Audit.Append(Principal.LocalOwner.Name, "tabelle.save", Path.GetFileName(path));
         return true;

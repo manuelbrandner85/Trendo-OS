@@ -57,7 +57,7 @@ public partial class MainWindow
     string PostDir { get { var d = Path.Combine(_core.DataRoot, "post"); Directory.CreateDirectory(d); return d; } }
     MailAccount? LoadMailAccount() { try { var f = Path.Combine(_core.DataRoot, "post", "konto.json"); return File.Exists(f) ? JsonSerializer.Deserialize<MailAccount>(File.ReadAllText(f)) : null; } catch (JsonException) { return null; } }
     List<MailRule> LoadRules() { try { var f = Path.Combine(_core.DataRoot, "post", "regeln.json"); return File.Exists(f) ? JsonSerializer.Deserialize<List<MailRule>>(File.ReadAllText(f)) ?? [] : []; } catch (JsonException) { return []; } }
-    void SaveRules() => File.WriteAllText(Path.Combine(PostDir, "regeln.json"), JsonSerializer.Serialize(MailRules));
+    void SaveRules() => AtomicFile.WriteAllText(Path.Combine(PostDir, "regeln.json"), JsonSerializer.Serialize(MailRules)); // T-0714: atomar
 
     /// <summary>O3: Erinnerungen aus dem Kalender (alle 30 Sekunden geprüft) als Benachrichtigung.</summary>
     public List<(CalEvent Event, DateTime Start)> CheckCalendarReminders(DateTime now)

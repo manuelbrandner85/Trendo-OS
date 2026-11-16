@@ -313,7 +313,7 @@ public partial class MainWindow
             canvas.Linked = (fromNo, toNo) => PlanChange(open, "Abhängigkeit", () => { CreationSuite.AddAfter(open, toNo, fromNo); return CreationSuite.Reschedule(open); });
             canvas.Clicked = row => { _planSel = row; Show(V); };
             var crit = bars.Count(b => b.Critical); var end = bars.Max(b => b.End);
-            var undo = Act("suite-plan-undo", _planUndo.TryPeek(out var u) ? "↶ " + u.Label : "Rückgängig", () => { if (_planUndo.TryPop(out var x)) { File.WriteAllText(x.File, x.Text); Show(V); } });
+            var undo = Act("suite-plan-undo", _planUndo.TryPeek(out var u) ? "↶ " + u.Label : "Rückgängig", () => { if (_planUndo.TryPop(out var x)) { AtomicFile.WriteAllText(x.File, x.Text); Show(V); } });
             undo.IsEnabled = _planUndo.Count > 0;
             sp.Children.Add(new WrapPanel { Children = {
                 new TextBlock { Name = "suite-plan-info", Text = $"Fertig am {end:ddd dd.MM.yyyy} · {(end - bars.Min(b => b.Start)).Days + 1} Tage · {crit} Schritte auf dem kritischen Pfad (rot)", Foreground = GoldText(), FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) },

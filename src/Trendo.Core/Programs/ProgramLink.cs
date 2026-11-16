@@ -47,6 +47,40 @@ public sealed class ProgramLink
         return Doc.Data.ToJsonString() != was;
     }
 
+    /// <summary>T-0714: Stand für die Notsicherung übernehmen, ohne Rückgängig-Schritt – für Programme mit eigenem Rückgängig (Text, Tabelle, Präsentation, CAD, 3D).
+    /// Danach gilt das Dokument als ungespeichert; <see cref="Autosave"/> schreibt es.</summary>
+    public void Track(JsonNode? state, string? title = null)
+    {
+        Doc.Track(d => d["inhalt"] = state);
+        if (!string.IsNullOrWhiteSpace(title)) Doc.Title = title.Trim();
+    }
+
+    /// <summary>T-0714: Stand eines Programms, das in einem eigenen Dateiformat speichert (DOCX, XLSX, PPTX, .tcad, Szene-JSON): Dateiname und Inhalt der Datei
+    /// genau so, wie das Programm sie selbst schreibt (Base64) – die Notsicherung verliert nichts, was die Datei kann.</summary>
+    public static JsonObject FileState(string name, byte[] bytes) => new() { ["datei"] = name, ["base64"] = Convert.ToBase64String(bytes) };
+
+    /// <summary>T-0714: <see cref="FileState"/> über das eigene Speichern des Programms (DOCX, XLSX, PPTX …): in eine Zwischendatei in <paramref name="scratchDir"/> schreiben,
+    /// Inhalt übernehmen, Zwischendatei löschen. Die App und das Absturz-Hilfsprogramm nutzen genau diesen Weg.</summary>
+    public static JsonObject FileStateVia(string name, Action<string> save, string scratchDir)
+    {
+        Directory.CreateDirectory(scratchDir);
+        var tmp = Path.Combine(scratchDir, Guid.NewGuid().ToString("N")[..10] + "-" + Path.GetFileName(name));
+        try { save(tmp); return FileState(name, File.ReadAllBytes(tmp)); }
+        finally { try { File.Delete(tmp); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
+    }
+
+    /// <summary>T-0714: Datei aus einem <see cref="FileState"/> zurück (Name, Inhalt). Unbrauchbarer Stand: <see cref="InvalidDataException"/>.</summary>
+    public static (string Name, byte[] Bytes) FileOf(JsonNode? state)
+    {
+        try
+        {
+            var name = state?["datei"]?.GetValue<string>(); var b64 = state?["base64"]?.GetValue<string>();
+            if (string.IsNullOrWhiteSpace(name) || b64 is null) throw new InvalidDataException("Die Sicherung enthält keine Datei.");
+            return (Path.GetFileName(name), Convert.FromBase64String(b64));
+        }
+        catch (Exception e) when (e is FormatException or InvalidOperationException) { throw new InvalidDataException("Die Sicherung ist beschädigt.", e); }
+    }
+
     /// <summary>Einen Schritt zurück; liefert den Stand, den das Programm übernehmen soll (null: nichts zurückzunehmen).</summary>
     public JsonNode? Undo() => Doc.Undo() ? State : null;
     public JsonNode? Redo() => Doc.Redo() ? State : null;
@@ -76,14 +110,16 @@ public sealed class ProgramLink
     static string? FormatOf(string file) { try { return ProgramDocument.Load(file).Data["format"].AsText(); } catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { return null; } }
 
     /// <summary>Notsicherung übernehmen: Das Dokument behält deren Kennung (die Sicherung verschwindet erst nach dem nächsten Speichern), gilt als ungespeichert.
-    /// Die bisherige Notsicherung des offenen Dokuments entfällt. Liefert den Stand für das Programm.</summary>
+    /// Die bisherige Notsicherung des offenen Dokuments entfällt – außer es war ungespeichert (T-0714): dann bleibt sie liegen und wird zum Zurückholen angeboten
+    /// (vorher galt das nur laut Kommentar der Aufrufer, die Sicherung wurde aber gelöscht). Liefert den Stand für das Programm.</summary>
     public JsonNode? Restore(string file, string backupDir)
     {
         var r = ProgramDocument.Restore(file);
         if (!r.Studio.Equals(Studio, StringComparison.OrdinalIgnoreCase) || r.Data["format"].AsText() != Format) throw new InvalidDataException("Diese Sicherung gehört zu einem anderen Programm.");
         if (Locks?.Acquire(file) is { } other) // T-0711: in einem anderen Fenster schon zurückgeholt
             throw new IOException($"Diese Sicherung ist gerade in einem anderen Trendo-Fenster offen (seit {other.Since:HH:mm} Uhr).");
-        DropBackup(backupDir);
+        if (Doc.Dirty) { try { Locks?.Release(Doc.BackupFile(backupDir)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
+        else DropBackup(backupDir);
         Doc = r; return State;
     }
 
