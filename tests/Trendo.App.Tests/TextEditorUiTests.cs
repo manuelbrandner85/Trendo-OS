@@ -154,12 +154,14 @@ public class T0692_TextEditorUi
             w.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Einfach);
             w.TextNew(); w.Show("text"); Pump();
             var bar = w.Find<WrapPanel>("text-toolbar");
-            var names = bar.Children.Select(c => c.Name).Where(n => n is not null).ToList();
+            // T-0700 V-14: Speichern · Rückgängig · Wiederholen · Exportieren stehen als Gruppe „doc-actions“ in der Zeile – ihre Knöpfe zählen mit
+            var items = bar.Children.SelectMany(c => c is StackPanel { Name: MainWindow.DocActionsName } g ? g.Children.Prepend(c) : [c]).ToList();
+            var names = items.Select(c => c.Name).Where(n => n is not null).ToList();
             foreach (var n in new[] { "text-save", "text-undo", "text-style", "text-size", "text-color", "text-bold", "text-italic", "text-underline", "text-bullets", "text-numbers", "text-align-left", "text-align-center", "text-more" }) Assert.Contains(n, names);
             foreach (var n in new[] { "text-pdf", "text-font", "text-find", "text-spell", "text-list-in", "text-align-justify" }) Assert.DoesNotContain(n, names);
             Assert.Null(w.TryFind<StackPanel>("text-style-gallery"));
             var gold = (Avalonia.Media.ISolidColorBrush)w.Find<Button>("text-save").Background!;
-            Assert.Single(bar.Children.OfType<Button>(), b => b.Background is Avalonia.Media.ISolidColorBrush s && s.Color == gold.Color); // genau eine goldene Hauptaktion
+            Assert.Single(items.OfType<Button>(), b => b.Background is Avalonia.Media.ISolidColorBrush s && s.Color == gold.Color); // genau eine goldene Hauptaktion
             var more = w.Find<WrapPanel>("text-more-bar"); Assert.False(more.IsVisible);
             Assert.Contains(more.Children, c => c.Name == "text-find"); Assert.Contains(more.Children, c => c.Name == "text-pdf"); // nichts geht verloren
             w.Find<Button>("text-more").Press(); Pump();

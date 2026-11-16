@@ -538,6 +538,14 @@ public partial class MainWindow
         return b;
     }
 
+    /// <summary>T-0700/V-17: Ausrichtungs-Knopf mit Ausrichtungs-Symbol statt Dreieck (das nach „Abspielen“ aussieht).</summary>
+    private Button SBAlign(string name, string kind, string label, Action go, string tip, bool on)
+    {
+        var b = SB(name, "", label, go, tip, on);
+        if (b.Content is StackPanel sp && sp.Children.Count > 0) sp.Children[0] = new Border { Height = 22, HorizontalAlignment = HorizontalAlignment.Center, Child = GlyphIcons.AlignIcon(kind, b, 16) };
+        return b;
+    }
+
     private static Control RibbonGroup(string title, params Control[] items)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal };
@@ -637,9 +645,9 @@ public partial class MainWindow
                 // T-0701: Ausrichtung, Umbruch und verbundene Zellen
                 var merged = ActiveSheet.MergeAt(_shActive.Row, _shActive.Col) is not null;
                 groups.Children.Add(RibbonGroup("Ausrichtung",
-                    SB("tabelle-align-left", "⯇", "Links", () => SheetSetAlign("left"), "Linksbündig", cur?.HAlign == "left"),
-                    SB("tabelle-align-center", "≡", "Mitte", () => SheetSetAlign("center"), "Zentriert", cur?.HAlign == "center"),
-                    SB("tabelle-align-right", "⯈", "Rechts", () => SheetSetAlign("right"), "Rechtsbündig", cur?.HAlign == "right"),
+                    SBAlign("tabelle-align-left", "links", "Links", () => SheetSetAlign("left"), "Linksbündig", cur?.HAlign == "left"),
+                    SBAlign("tabelle-align-center", "mitte", "Mitte", () => SheetSetAlign("center"), "Zentriert", cur?.HAlign == "center"),
+                    SBAlign("tabelle-align-right", "rechts", "Rechts", () => SheetSetAlign("right"), "Rechtsbündig", cur?.HAlign == "right"),
                     SB("tabelle-wrap", "↵", "Umbruch", SheetToggleWrap, "Text in der Zelle umbrechen (mehrere Zeilen)", cur?.Wrap == true),
                     SB("tabelle-merge", "⊞", merged ? "Verbund lösen" : "Verbinden", SheetToggleMerge, "Markierte Zellen zu einer verbinden – erneut = Verbund aufheben", merged)));
                 var fmt = new ComboBox { Name = "tabelle-format", Width = 130, Focusable = false, ItemsSource = Enum.GetNames<NumFmt>(), SelectedItem = (cur?.Format ?? NumFmt.Standard).ToString() };
