@@ -126,6 +126,31 @@ if (mode is "link-text" or "link-tabelle")
     }
 }
 
+// T-0716: „baukasten“ – der Baukasten (sofort speichernd, B6 Etappe E4): je Schritt die Seite in seite.json (SitePage.Save, seit T-0716 atomar) und – wie in der App
+// (LiveSlot) – der Stand mit getippten, noch nicht übernommenen Eingaben als Notsicherung der Hülle (ProgramLink mit Sperre des Fensters).
+// Beim Neustart: Zähler aus seite.json (muss sich öffnen lassen), Sicherung des vorigen Laufs zurückholen, weiterarbeiten.
+if (mode == "baukasten")
+{
+    var seite = Path.Combine(dir, "seite.json"); var linkDir = Path.Combine(dir, "sicherung");
+    using var locks = new ProgramLocks(Path.Combine(dir, "sperren"));
+    var link = new ProgramLink("LINK-BAUKASTEN", "baukasten", null, "Seite") { Locks = locks };
+    var m = File.Exists(seite) ? int.Parse(Trendo.Core.SitePage.Load(seite).Title.Split(' ')[1], System.Globalization.CultureInfo.InvariantCulture) : 0;
+    if (link.Pending(linkDir) is [var last, ..]) link.Restore(last.File, linkDir);
+    var rows = args.Length > 2 ? Math.Max(100, int.Parse(args[2]) / 10) : 3000;
+    var page = new Trendo.Core.SitePage { Blocks = [.. Enumerable.Range(0, rows).Select(i => new Trendo.Core.Block("p", "Absatz " + i + " – Willkommen auf meiner Seite, hier steht, was ich anbiete."))] };
+    var swb = new Stopwatch();
+    while (true)
+    {
+        m++;
+        page.Title = "Stand " + m;
+        Log("start " + m); swb.Restart();
+        page.Save(seite); // gespeicherte Änderung (sofort, wie die App)
+        link.Commit("Text geschrieben", new JsonObject { ["daten"] = JsonNode.Parse(page.ToJson()), ["ort"] = "0", ["eingaben"] = new JsonObject { ["builder-text-0"] = "getippt " + m } });
+        link.Autosave(linkDir);
+        Log($"fertig {m} {swb.ElapsedMilliseconds}");
+    }
+}
+
 // Fortsetzen, wo der letzte (abgebrochene) Lauf stand – wie ein Programm nach dem Neustart
 ProgramDocument doc;
 if (File.Exists(file)) doc = ProgramDocument.Load(file, Studio);

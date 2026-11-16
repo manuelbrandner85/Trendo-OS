@@ -274,6 +274,8 @@ public sealed class CadReference
     public float[] Positions { get; set; } = [];
     public int[] Indices { get; set; } = [];
     public CadReference Clone() => new() { Name = Name, Source = Source, Color = Color, Visible = Visible, Positions = (float[])Positions.Clone(), Indices = (int[])Indices.Clone() };
+    /// <summary>T-0716: wie <see cref="Clone"/>, das Netz wird geteilt (es wird nie verändert) – für Rückgängig-Schritte (<see cref="CadDoc.Snapshot"/>).</summary>
+    public CadReference Share() => new() { Name = Name, Source = Source, Color = Color, Visible = Visible, Positions = Positions, Indices = Indices };
 
     public Solid ToSolid()
     {

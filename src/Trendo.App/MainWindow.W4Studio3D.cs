@@ -24,9 +24,9 @@ public partial class MainWindow
     private Scene3D _scene = new();
     private string? _selId;
     private string _view3d = "angle";
-    private readonly List<string> _undo3d = [];
-    /// <summary>T-0691: Wiederholen (Strg+Y) – leert sich bei jeder neuen Änderung.</summary>
-    private readonly List<string> _redo3d = [];
+    /// <summary>T-0716: Rückgängig/Wiederholen (Strg+Z/Strg+Y, 100 Schritte, 150 Mio. Zeichen) als Deltas – unveränderte Teile werden zwischen den Schritten geteilt
+    /// (vorher je Schritt die ganze Szene; Messung im Bericht T-0716). Wiederholen leert sich bei jeder neuen Änderung.</summary>
+    private readonly Scene3D.History _undo3d = new();
     /// <summary>T-0691: ungespeicherte Änderungen; die automatische Sicherung (alle 20 s, beim Schließen) schreibt dann nach „wiederherstellen“.</summary>
     public bool Scene3DDirty { get; private set; }
     private List<Part3D>? _aiParts;
@@ -408,9 +408,7 @@ public partial class MainWindow
 
     private void UndoSceneSilent()
     {
-        if (_undo3d.Count == 0) return;
-        _scene = Scene3D.FromJson(_undo3d[^1]);
-        _undo3d.RemoveAt(_undo3d.Count - 1);
+        if (_undo3d.Drop() is { } s) _scene = s;
     }
 
     private void SaveScene(TextBox objName)
@@ -454,7 +452,7 @@ public partial class MainWindow
             _sceneEpoch++;
             _scene.ProjectId = id;
             _selId = _scene.Parts.FirstOrDefault()?.Id;
-            _undo3d.Clear(); _redo3d.Clear(); Scene3DDirty = false; MeshEditReset();
+            _undo3d.Clear(); Scene3DDirty = false; MeshEditReset();
             _aiParts = null;
             _pngKey = "";
             Say($"Projekt „{_scene.Name}“ geöffnet.", "3d");
@@ -476,10 +474,8 @@ public partial class MainWindow
 
     public void UndoScene()
     {
-        if (_undo3d.Count == 0) { Say("Nichts zum Rückgängigmachen.", "3d"); return; }
-        _redo3d.Add(_scene.ToJson());
-        _scene = Scene3D.FromJson(_undo3d[^1]);
-        _undo3d.RemoveAt(_undo3d.Count - 1);
+        if (_undo3d.Undo(_scene) is not { } s) { Say("Nichts zum Rückgängigmachen.", "3d"); return; }
+        _scene = s;
         AfterSwap3D();
         Say("Rückgängig.", "3d");
     }
@@ -487,10 +483,8 @@ public partial class MainWindow
     /// <summary>T-0691: zuletzt Rückgängiggemachtes wiederholen.</summary>
     public void RedoScene()
     {
-        if (_redo3d.Count == 0) { Say("Nichts zum Wiederholen.", "3d"); return; }
-        _undo3d.Add(_scene.ToJson());
-        _scene = Scene3D.FromJson(_redo3d[^1]);
-        _redo3d.RemoveAt(_redo3d.Count - 1);
+        if (_undo3d.Redo(_scene) is not { } s) { Say("Nichts zum Wiederholen.", "3d"); return; }
+        _scene = s;
         AfterSwap3D();
         Say("Wiederholt.", "3d");
     }
@@ -571,7 +565,9 @@ public partial class MainWindow
     /// <summary>T-0691: Import abwarten (Tests, Ziehen und Ablegen).</summary>
     public Task Import3DFileAsync(string path) => ImportPath(path);
     public int Undo3DCount => _undo3d.Count;
-    public int Redo3DCount => _redo3d.Count;
+    public int Redo3DCount => _undo3d.RedoCount;
+    /// <summary>T-0716: Zeichen, die das Rückgängig gerade wirklich belegt (für Tests und die Messung).</summary>
+    public long Undo3DChars => _undo3d.Chars;
     public Scene3D Studio3DScene => _scene;
 
     /// <summary>Ab dieser Größe liest Trendo im Hintergrund, damit die Oberfläche bedienbar bleibt. Kleinere Dateien sind sofort da.</summary>
@@ -770,11 +766,7 @@ public partial class MainWindow
 
     private void Push()
     {
-        _undo3d.Add(_scene.ToJson());
-        // T-0691: bis 100 Schritte, aber höchstens rund 300 MB Text (große eingelesene Netze)
-        long total = 0; foreach (var u in _undo3d) total += u.Length;
-        while (_undo3d.Count > 100 || _undo3d.Count > 1 && total > 150_000_000) { total -= _undo3d[0].Length; _undo3d.RemoveAt(0); }
-        _redo3d.Clear();
+        _undo3d.Push(_scene); // T-0691/T-0716: bis 100 Schritte, höchstens 150 Mio. Zeichen – jetzt als Deltas (unveränderte Teile geteilt)
         Scene3DDirty = true;
         _pngKey = "";
     }

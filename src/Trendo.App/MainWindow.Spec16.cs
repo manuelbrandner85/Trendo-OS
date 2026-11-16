@@ -24,12 +24,31 @@ public partial class MainWindow
 
     private static DateTime DateOr(string s) => s.Trim() == "" ? DateTime.Today : DateTime.TryParse(s, Fach.De, System.Globalization.DateTimeStyles.None, out var d) ? d : throw new FormatException("Datum bitte als TT.MM.JJJJ.");
 
+    /// <summary>T-0716 (B6 Etappe E4): Fahrzeugbuch an Rückgängig (100 Schritte), Notsicherung getippter, noch nicht übernommener Eingaben und Wiederherstellen-Karte
+    /// der Hülle (<see cref="LiveSlot"/>). Gespeichert wird weiter sofort (garage.json). Festgeschriebene Fahrten lassen sich nie zurücknehmen: Ändert sich an ihnen etwas
+    /// (Festschreiben, Stornieren), beginnt der Verlauf dort neu – Rückgängig kommt nie an einen Stand davor.</summary>
+    public LinkSlot CarLink => LiveSlot("fahrzeug", "LINK-FAHRZEUG", "fahrzeug", "car", "Eine Eingabe im Fahrzeugbuch", "Eingaben im Fahrzeugbuch",
+        () => LiveNode(Cars.Garage),
+        n => { var g = LiveObject<Garage>(n) ?? new Garage(); if (CarLocked(LiveNode(Cars.Garage)) != CarLocked(LiveNode(g))) throw new InvalidOperationException("Festgeschriebene Fahrten lassen sich nicht zurücknehmen.");
+               Cars.Garage.Vehicles.Clear(); Cars.Garage.Vehicles.AddRange(g.Vehicles); Cars.Save(); },
+        () => $"{CarSel}\u001f{CarTab}", o => { var p = o.Split('\u001f'); CarSel = p[0].Length > 0 ? p[0] : null; if (p.Length > 1) CarTab = p[1]; },
+        keep: (a, b) => CarLocked(a) == CarLocked(b), title: () => CarSel ?? "Fahrzeugbuch");
+
+    /// <summary>Alle festgeschriebenen Fahrten (als Text) – gleich vorher und nachher heißt: an ihnen hat sich nichts geändert.</summary>
+    static string CarLocked(System.Text.Json.Nodes.JsonNode? g) =>
+        string.Join("\n", (g?["Vehicles"] as System.Text.Json.Nodes.JsonArray ?? []).SelectMany(v => (v?["Trips"] as System.Text.Json.Nodes.JsonArray ?? []).Where(t => t?["Locked"]?.GetValue<bool>() == true).Select(t => (v?["Name"]?.GetValue<string>() ?? "") + ":" + t!.ToJsonString())));
+
+    /// <summary>Eingaben, die gesichert werden: Fahrzeug anlegen, Tank-/Fahrtenbuch-Zeilen und neue Einträge, Fahrzeugdaten – nicht Löschbestätigung, Korrektur-/Storno-Dialog und Rechner.</summary>
+    static bool CarField(string n) => (n.StartsWith("car-new-", StringComparison.Ordinal) || n.StartsWith("car-f-", StringComparison.Ordinal) || n.StartsWith("car-t-", StringComparison.Ordinal) || n.StartsWith("car-p-", StringComparison.Ordinal))
+        && !n.StartsWith("car-t-fix-", StringComparison.Ordinal) && !n.StartsWith("car-t-void-", StringComparison.Ordinal);
+
     void CarRun(Action a) { try { a(); } catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or FormatException or UnauthorizedAccessException) { _carMsg = "⚠ " + ex.Message; } Show("fahrzeug"); }
 
     private Control VehicleView()
     {
         if (CarSel is null || !Cars.Garage.Vehicles.Any(v => v.Name == CarSel)) CarSel = Cars.Garage.Vehicles.FirstOrDefault()?.Name;
         var car = CarSel is null ? null : Cars.Get(CarSel);
+        var link = CarLink; LiveSync(link); // T-0716: gespeicherte Änderung → Rückgängig-Schritt
         if (_carCalcFor != CarSel) // Rechner neu mit den Werten des gewählten Fahrzeugs vorbelegen
         {
             foreach (var k in _calcIn.Keys.Where(k => k is "car-year-c" or "car-year-p" or "car-share-c" or "car-share-p" or "car-company-priv" or "car-mile-km").ToList()) _calcIn.Remove(k);
@@ -69,11 +88,12 @@ public partial class MainWindow
                 "Links ein Fahrzeug anlegen – dann siehst du hier Verbrauch, Kosten je Monat, Tankbuch und Fahrtenbuch.",
                 Act("car-empty-demo", "Beispielfahrzeug laden", () => CarRun(() => { var v = VehiclePlus.SeedDemo(Cars, DateTime.Today); CarSel = v.Name; _carMsg = "Beispielfahrzeug mit erfundenen Werten geladen."; }), true))
             : CarTab switch { "tank" => CarFuel(car), "fahrten" => CarTrips(car), _ => CarOverview(car) };
-        var center = new DockPanel(); DockPanel.SetDock(tabs, Avalonia.Controls.Dock.Top); center.Children.Add(tabs); center.Children.Add(new ScrollViewer { Content = content });
+        var center = new DockPanel(); var undoBar = LinkBar(link); DockPanel.SetDock(undoBar, Avalonia.Controls.Dock.Top); center.Children.Add(undoBar); // T-0716: Karte, Rückgängig · Wiederholen
+        DockPanel.SetDock(tabs, Avalonia.Controls.Dock.Top); center.Children.Add(tabs); center.Children.Add(new ScrollViewer { Content = content });
         var mid = new Border { CornerRadius = new CornerRadius(14), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Padding = new Thickness(12), Child = center };
         var right = new Border { Name = "car-side", Width = 320, CornerRadius = new CornerRadius(14), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Padding = new Thickness(12), Child = new ScrollViewer { Content = CarSide(car) } };
         var body = new Grid { Name = "car-root", ColumnDefinitions = new ColumnDefinitions("Auto,12,*,12,Auto"), Children = { left, Pos(mid, 2), Pos(right, 4) } };
-        return FitPage("Fahrzeugbuch", new Panel(), body);
+        return LiveBind(link, FitPage("Fahrzeugbuch", new Panel(), body), CarField);
     }
 
     Control CarOverview(Vehicle v)
@@ -284,8 +304,8 @@ public partial class MainWindow
             sp.Children.Add(ev);
             var d = Fach.StoreDir(_core.DataRoot, "fahrzeug"); var safe = string.Concat(car.Name.Where(char.IsLetterOrDigit));
             sp.Children.Add(new WrapPanel { Children = {
-                B("car-export", "Fahrtenbuch (CSV)", () => { var p = Path.Combine(d, $"fahrtenbuch-{safe}.csv"); File.WriteAllText(p, VehicleBook.LogCsv(car)); _carMsg = "Gespeichert: " + p; NotifyFileResult(_carMsg); }),
-                B("car-export-fuel", car.Electric ? "Ladebuch (CSV)" : "Tankbuch (CSV)", () => { var p = Path.Combine(d, $"tankbuch-{safe}.csv"); File.WriteAllText(p, VehiclePlus.FuelCsv(car)); _carMsg = "Gespeichert: " + p; NotifyFileResult(_carMsg); }) } });
+                B("car-export", "Fahrtenbuch (CSV)", () => { var p = Path.Combine(d, $"fahrtenbuch-{safe}.csv"); AtomicFile.WriteAllText(p, VehicleBook.LogCsv(car)); _carMsg = "Gespeichert: " + p; NotifyFileResult(_carMsg); }),
+                B("car-export-fuel", car.Electric ? "Ladebuch (CSV)" : "Tankbuch (CSV)", () => { var p = Path.Combine(d, $"tankbuch-{safe}.csv"); AtomicFile.WriteAllText(p, VehiclePlus.FuelCsv(car)); _carMsg = "Gespeichert: " + p; NotifyFileResult(_carMsg); }) } });
             var conf = new TextBox { Name = "car-del-confirm", PlaceholderText = $"„{car.Name}“ zum Löschen" };
             sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,4,Auto"), Children = { conf, Pos(B("car-del", "Löschen", () => { if (!(conf.Text ?? "").Trim().Equals(car.Name, StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Zum Löschen bitte den Namen des Fahrzeugs eintippen."); Cars.Garage.Vehicles.Remove(car); Cars.Save(); CarSel = null; _carMsg = "Fahrzeug gelöscht."; }), 2) } });
         }

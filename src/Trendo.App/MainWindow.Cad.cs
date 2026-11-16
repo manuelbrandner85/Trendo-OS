@@ -104,7 +104,7 @@ public partial class MainWindow
     public void CadUndo() { if (_cadUndo.Count == 0) return; _cadRedo.Add(Cad); Cad = _cadUndo[^1]; _cadUndo.RemoveAt(_cadUndo.Count - 1); CadAfterSwap(); }
     public void CadRedo() { if (_cadRedo.Count == 0) return; _cadUndo.Add(Cad); Cad = _cadRedo[^1]; _cadRedo.RemoveAt(_cadRedo.Count - 1); CadAfterSwap(); }
     void CadAfterSwap() { CadBodyIndex = Math.Min(CadBodyIndex, Cad.Bodies.Count - 1); CadFeatureIndex = Math.Min(CadFeatureIndex, CurBody.Features.Count - 1); CadDirty = true; _cadBuilt = Cad.Build(); }
-    void CadSnapshot() { _cadUndo.Add(Cad.Clone()); if (_cadUndo.Count > Trendo.Core.Programs.ProgramDocument.MaxUndo) _cadUndo.RemoveAt(0); _cadRedo.Clear(); }
+    void CadSnapshot() { _cadUndo.Add(Cad.Snapshot()); /* T-0716: Netze der Referenzkörper geteilt (Delta) */ if (_cadUndo.Count > Trendo.Core.Programs.ProgramDocument.MaxUndo) _cadUndo.RemoveAt(0); _cadRedo.Clear(); }
     void CadChanged() { CadDirty = true; _cadBuilt = Cad.Build(); }
 
     public void CadSave(string path) { Cad.Save(path); CadPath = path; CadDirty = false; OfficeSaved("cad"); _cadMsg = $"Gespeichert: {Path.GetFileName(path)}"; _core.Audit.Append(Principal.LocalOwner.Name, "cad.save", Path.GetFileName(path)); }

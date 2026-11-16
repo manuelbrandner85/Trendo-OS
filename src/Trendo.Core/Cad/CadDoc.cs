@@ -63,6 +63,11 @@ public sealed class CadDoc
 
     public CadDoc Clone() => new() { Version = Version, Params = new(Params), Bodies = Bodies.Select(b => b.Clone()).ToList(), Segments = Segments, Drawing = Drawing?.Clone(), References = References.Select(r => r.Clone()).ToList() };
 
+    /// <summary>T-0716 (B6 Etappe E4, Audit 6.5): Kopie für einen Rückgängig-Schritt – wie <see cref="Clone"/>, aber die Netze der Referenzkörper (eingelesene STL/OBJ …,
+    /// oft viele MB) werden geteilt statt kopiert: Trendo CAD ändert sie nie, es fügt Referenzkörper nur hinzu oder entfernt sie (geprüft im Code, Bericht T-0716).
+    /// Gemessen: 100 Schritte mit einem großen Referenzkörper belegen damit nur noch einen Bruchteil des Speichers.</summary>
+    public CadDoc Snapshot() => new() { Version = Version, Params = new(Params), Bodies = Bodies.Select(b => b.Clone()).ToList(), Segments = Segments, Drawing = Drawing?.Clone(), References = References.Select(r => r.Share()).ToList() };
+
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
     public string ToJson() => JsonSerializer.Serialize(this, Json);
     public static CadDoc FromJson(string json) { var d = JsonSerializer.Deserialize<CadDoc>(json, Json) ?? new CadDoc(); d.References ??= []; d.Bodies ??= [new()]; return Upgrade(d); }
