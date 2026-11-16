@@ -41,7 +41,7 @@ public partial class MainWindow
             })) } }, 2) } };
         var kpis = new WrapPanel { Name = "hb-kpis", Children = {
             Kpi("hb-in", "Einnahmen", Eu(inc) + " €", title, "#2FBF71", "#167A45"),
-            Kpi("hb-out", "Ausgaben", Eu(exp) + " €", $"{month.Count(x => x.Entry.Amount < 0)} Buchungen", "#F0644B", "#B2361F"),
+            Kpi("hb-out", "Ausgaben", Eu(exp) + " €", $"{month.Count(x => x.Entry.Amount < 0)} Buchungen", "#C9A227", "#8A6A12"),
             Kpi("hb-left", "Übrig", Eu(left) + " €", inc > 0 ? $"Sparquote {rate * 100:0} %" : "keine Einnahmen", left >= 0 ? "#3D8BFF" : "#F0644B", left >= 0 ? "#1E4FD8" : "#B2361F") } };
 
         // Links: Ring mit Kategorien (Klick filtert), Budget je Kategorie

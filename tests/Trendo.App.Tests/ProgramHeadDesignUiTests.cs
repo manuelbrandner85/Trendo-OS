@@ -68,7 +68,8 @@ public class ProgramHeadDesign_Ui(ITestOutputHelper log)
                     // Regel: der erste Schritt des leeren Dokuments, sonst der erste sichtbare Hauptbefehl (Primary) des Programms
                     var firstStep = spec.FirstStep is { } fs && fs.Empty(d);
                     var primary = spec.Ribbon.Where(g => UserLevel.Shows(level, spec.GroupLevels.GetValueOrDefault(g.Group))).SelectMany(g => g.Cmds).FirstOrDefault(c => c.Primary && UserLevel.Shows(level, spec.LevelOf(c)));
-                    var expect = firstStep ? "prog-first-step" : primary is null ? null : "prog-cmd-" + primary.Name;
+                    // T-0700: fehlt ein Werkzeug (V-09), ist „Jetzt einrichten“ golden; ohne Hauptbefehl die Hauptausgabe (PrimaryExport)
+                    var expect = firstStep ? "prog-first-step" : spec.Blocker?.Invoke(d) is not null ? "prog-blocker-setup" : primary is not null ? "prog-cmd-" + primary.Name : spec.PrimaryExport is { } pe ? "prog-export-" + pe : null;
                     if (expect is null) { if (gold.Count == 0) none.Add($"{key}/{UserLevel.Id(level)}"); }
                     else if (gold.Count != 1 || gold[0].Name != expect) bad.Add($"{key} Dokument/{UserLevel.Id(level)}: erwartet {expect}, golden ist {string.Join(", ", gold.Select(b => b.Name).DefaultIfEmpty("nichts"))}");
                     w.ProgramClose(key, 0);

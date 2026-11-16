@@ -186,7 +186,7 @@ public partial class MainWindow
     }
 
     // ---------- Oberfläche ----------
-    private Control TextPageView() => new Border { Name = "text-page-root", Background = Brush.Parse(C("#F21A1A1A", "#F7F4F7FC")), CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = TextShell() };
+    private Control TextPageView() => new Border { Name = "text-page-root", Background = PageSurface, CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = TextShell() };
 
     private Control TextShell()
     {
@@ -252,6 +252,7 @@ public partial class MainWindow
             menu.Items.Add(mi);
         }
         newBtn.ContextMenu = menu; newBtn.Click += (_, _) => menu.Open(newBtn);
+        var docActions = new StackPanel(); bar.Children.Add(docActions); // V-14 (T-0700): Platzhalter – Speichern · Rückgängig · Wiederholen ganz links
         bar.Children.Add(newBtn);
         var open = new Button { Name = "text-open", Content = "Öffnen …", Focusable = false, Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(9, 4) };
         open.Click += async (_, _) => { if (await PickText(false, "") is { } f) { try { TextOpen(f); } catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentException or System.Xml.XmlException) { _txMsg = "Öffnen ging nicht: " + Trendo.Core.FriendlyError.Say(ex); } } Show("text"); };
@@ -265,9 +266,8 @@ public partial class MainWindow
             Add(TB("text-print", "Drucken", TextPrint, "Drucken (über PDF)"), false);
         }
         bar.Children.Add(new Border { Width = 10 });
-        bar.Children.Add(TB("text-undo", "↶", TextUndo, "Rückgängig (Strg+Z)", enabled: _txUndo.Count > 0));
-        bar.Children.Add(TB("text-redo", "↷", TextRedo, "Wiederholen (Strg+Y)", enabled: _txRedo.Count > 0));
-        bar.Children.Add(new Border { Width = 10 });
+        // V-14 (T-0700): gemeinsamer Platz für Speichern · Rückgängig · Wiederholen (wie im Menüband der Programm-Hülle)
+        bar.Children[bar.Children.IndexOf(docActions)] = DocActions(save, TB("text-undo", "↶", TextUndo, "Rückgängig (Strg+Z)", enabled: _txUndo.Count > 0), TB("text-redo", "↷", TextRedo, "Wiederholen (Strg+Y)", enabled: _txRedo.Count > 0));
         var style = new ComboBox { Name = "text-style", Focusable = false, Width = 140, Margin = new Thickness(0, 0, 4, 4), IsEnabled = para is not null };
         foreach (var s in Enum.GetValues<ParaStyle>()) style.Items.Add(TextDoc.StyleName(s));
         style.SelectedIndex = para is null ? 0 : (int)para.Style;
@@ -288,9 +288,12 @@ public partial class MainWindow
             Add(TB("text-list-in", "⇥", () => TextListLevel(1), "Listenebene tiefer (Tab) – 1. → a) → i. bzw. • → →", enabled: para is { List: not ListKind.None } && para.ListLevel < TextTools.MaxListLevel), false);
             Add(TB("text-clear-format", "A", TextClearFormat, "Formatierung löschen – Markiertes bzw. ganzen Absatz wieder schlicht (Links, Kommentare und Liste bleiben)", enabled: p is not null), false);
         }
-        foreach (var (a, label, tip) in new[] { (Align.Left, "⯇", "Linksbündig"), (Align.Center, "≡", "Zentriert"), (Align.Right, "⯈", "Rechtsbündig"), (Align.Justify, "☰", "Blocksatz") })
+        // T-0700: Ausrichtung mit Ausrichtungs-Symbolen statt Dreiecken („▶ Rechtsbündig“ sah aus wie Abspielen)
+        foreach (var (a, kind, tip) in new[] { (Align.Left, "links", "Linksbündig"), (Align.Center, "mitte", "Zentriert"), (Align.Right, "rechts", "Rechtsbündig"), (Align.Justify, "block", "Blocksatz") })
         {
-            Add(TB("text-align-" + a.ToString().ToLowerInvariant(), label, () => TextEachPara(x => x.Align = a), tip, p?.Align == a, p is not null), a != Align.Justify);
+            var ab = TB("text-align-" + a.ToString().ToLowerInvariant(), "", () => TextEachPara(x => x.Align = a), tip, p?.Align == a, p is not null);
+            ab.Content = GlyphIcons.AlignIcon(kind, ab);
+            Add(ab, a != Align.Justify);
         }
         bar.Children.Add(new Border { Width = 10 });
         {

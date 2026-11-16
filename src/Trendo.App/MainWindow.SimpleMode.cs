@@ -18,12 +18,16 @@ public partial class MainWindow
     public const int SimplePageButtons = 14;
 
     private bool IsSimple => ProgramLevel == UserLevel.Einfach;
+    /// <summary>T-0700: Markierung (Tag) für Befehle, die in „Einfach“ unter „Mehr“ gehören, z. B. „Bild-KI einrichten“, solange daneben „Jetzt einrichten“ steht.</summary>
+    internal const string SimpleIntoMore = "einfach-mehr";
 
     private List<(string, List<Control>)> SimpleRibbon(List<(string Name, List<Control> Items)> groups, ProgramSpec spec)
     {
         var shown = groups.SelectMany(g => g.Items).Select(i => i.Name).ToHashSet();
-        var direct = spec.Ribbon.SelectMany(g => g.Item2).OrderBy(c => c.Primary ? 0 : 1).Select(c => "prog-cmd-" + c.Name).Where(shown.Contains).Take(SimpleCommands).ToHashSet();
-        direct.Add("prog-save"); direct.Add("prog-undo");
+        var intoMore = groups.SelectMany(g => g.Items).Where(i => Equals(i.Tag, SimpleIntoMore)).Select(i => i.Name).ToHashSet();
+        var direct = spec.Ribbon.SelectMany(g => g.Item2).OrderBy(c => c.Primary ? 0 : 1).Select(c => "prog-cmd-" + c.Name).Where(n => shown.Contains(n) && !intoMore.Contains(n)).Take(SimpleCommands).ToHashSet();
+        direct.Add("prog-save"); direct.Add("prog-undo"); direct.Add("prog-blocker"); // V-09: der Hinweis „… fehlt – Jetzt einrichten“ bleibt neben der Hauptaktion
+        if (spec.PrimaryExport is { } pe) direct.Add("prog-export-" + pe); // T-0700: Hauptaktion „Ergebnis speichern“ nie unter „Mehr“
         var keep = groups.SelectMany(g => g.Items).Where(i => direct.Contains(i.Name ?? "")).ToList();
         var more = new Button { Name = "prog-more", Content = "Mehr", FontSize = 12.5, Padding = new Thickness(12, 6), CornerRadius = new CornerRadius(8), Background = Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(1), Foreground = Text };
         ToolTip.SetTip(more, "Alle weiteren Befehle");

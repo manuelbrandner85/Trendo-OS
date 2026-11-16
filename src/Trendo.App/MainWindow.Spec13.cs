@@ -64,6 +64,7 @@ public partial class MainWindow
         Workspace = MapWorkspace,
         Properties = MapProperties,
         Status = d => { var m = MapDoc.From(d.Data); var km = m.Tracks.Sum(t => t.Stats().DistanceKm); return $"{MapTools.FirstOrDefault(t => t.Id == MapState.Tool).Label} · {m.Tracks.Count} Spuren ({km:0.0} km) · {m.Waypoints.Count} Wegpunkte · {m.Areas.Count} Flächen · Karte {(MapState.Tiles ? (Tiles.Online ? "OpenStreetMap" : "offline (Zwischenspeicher)") : "aus")}"; },
+        PrimaryExport = "gpx", // T-0700: Karte: die Tour als GPX auf Uhr, Handy oder Navi bringen ist das Ziel
         Help = "Mausrad zoomt, Ziehen verschiebt die Karte. Route/Fläche: Punkte klicken, Doppelklick oder Enter beendet. Messen: Punkte klicken, Esc löscht. "
              + "Spur oder Wegpunkt anklicken für Höhenprofil, Werte und Namen. GPX-Dateien rechts unter „GPX laden“. Kartendaten © OpenStreetMap-Mitwirkende.",
     }, "karte", "gps", "gpx", "wandern", "route", "strecke", "koordinaten", "utm", "geojson", "höhenmeter", "tour", "kml");
@@ -228,7 +229,7 @@ public partial class MainWindow
         if (_mapAsk is { } ask)
         {
             var host = ask == "hoehen" ? ElevationService.Host : (Uri.TryCreate(MapRoutingServer, UriKind.Absolute, out var u) ? u.Host : "(keine Adresse)");
-            sp.Children.Add(new Border { Name = "mk-consent", Background = Brush.Parse("#332F86F6"), CornerRadius = new CornerRadius(8), Padding = new Thickness(8), Margin = new Thickness(0, 6, 0, 0), Child = new StackPanel { Spacing = 6, Children = {
+            sp.Children.Add(new Border { Name = "mk-consent", Background = Brush.Parse("#33C9A227"), CornerRadius = new CornerRadius(8), Padding = new Thickness(8), Margin = new Thickness(0, 6, 0, 0), Child = new StackPanel { Spacing = 6, Children = {
                 new TextBlock { Text = $"Dafür werden die Koordinaten dieser {(tr.Planned ? "Route" : "Spur")} an {host} gesendet. Ohne deine Zustimmung passiert nichts.", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap },
                 new WrapPanel { Children = { B("mk-consent-yes", "Ja, senden", () => { _mapAsk = null; _ = ask == "hoehen" ? MapFetchElevation(sel) : MapFetchRoute(sel); }), B("mk-consent-no", "Nein", () => { _mapAsk = null; _mapNetMsg = "Nichts gesendet."; Show(MK); }) } } } } });
         }

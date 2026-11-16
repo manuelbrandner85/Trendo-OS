@@ -298,7 +298,7 @@ public partial class MainWindow
 
     // ---------- Oberfläche ----------
     Control DeckPageView() => WithRecovery("praesentation", DeckDirty, DeckPageCore());
-    Control DeckPageCore() => new Border { Name = "praesentation-page-root", Background = Brush.Parse(C("#F2081329", "#F7F4F7FC")), CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = DeckStartVisible ? DeckStartPage() : DeckShell() };
+    Control DeckPageCore() => new Border { Name = "praesentation-page-root", Background = PageSurface, CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = DeckStartVisible ? DeckStartPage() : DeckShell() };
 
     /// <summary>G1: Startseite – Neu, Vorlagen, aus Stichpunkten, mit der KI, Zuletzt, Öffnen.</summary>
     Control DeckStartPage()
@@ -311,7 +311,7 @@ public partial class MainWindow
         {
             var tid = id;
             var b = new Button { Name = "praesentation-tpl-" + id, Width = 190, Height = 132, Margin = new Thickness(0, 0, 12, 12), Padding = new Thickness(12), CornerRadius = new CornerRadius(12), Background = TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1),
-                Content = new StackPanel { Spacing = 6, Children = { new TextBlock { Text = icon, FontSize = 34 }, new TextBlock { Text = name, Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold }, new TextBlock { Text = hint, Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap } } } };
+                Content = new StackPanel { Spacing = 6, Children = { TileIcon(tid, icon), new TextBlock { Text = name, Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold }, new TextBlock { Text = hint, Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap } } } };
             b.Click += (_, _) => { DeckNew(tid); Show("praesentation"); };
             tiles.Children.Add(b);
         }
@@ -379,6 +379,12 @@ public partial class MainWindow
 
     /// <summary>Menüband-Knopf (nimmt der Folie den Fokus nicht weg).</summary>
     Button DB(string name, string icon, string label, Action go, string tip, bool on = false) => SB(name, icon, label, go, tip, on, "praesentation");
+    /// <summary>T-0700: Ausrichtungs-Symbol statt Dreieck über dem Wort („Links“, „Mitte“, „Rechts“).</summary>
+    static Button AlignB(Button b, string kind)
+    {
+        if (b.Content is StackPanel sp && sp.Children.Count > 0) { var ic = GlyphIcons.AlignIcon(kind, b, 17); ic.HorizontalAlignment = HorizontalAlignment.Center; sp.Children[0] = ic; }
+        return b;
+    }
 
     Control DeckRibbon()
     {
@@ -399,7 +405,7 @@ public partial class MainWindow
         foreach (var (id, label) in new[] { ("start", "Start"), ("einfuegen", "Einfügen"), ("entwurf", "Entwurf"), ("uebergaenge", "Übergänge"), ("animationen", "Animationen"), ("vorfuehren", "Vorführen") })
         {
             var key = id;
-            var b = new Button { Name = "praesentation-rib-" + id, Content = label, Focusable = false, Padding = new Thickness(12, 4), Background = _dkRibbon == id ? Brush.Parse("#332F86F6") : Brushes.Transparent, FontWeight = _dkRibbon == id ? FontWeight.SemiBold : FontWeight.Normal };
+            var b = new Button { Name = "praesentation-rib-" + id, Content = label, Focusable = false, Padding = new Thickness(12, 4), Background = _dkRibbon == id ? Brush.Parse("#33C9A227") : Brushes.Transparent, FontWeight = _dkRibbon == id ? FontWeight.SemiBold : FontWeight.Normal };
             b.Click += (_, _) => { _dkRibbon = key; Show("praesentation"); };
             tabRow.Children.Add(b);
         }
@@ -467,9 +473,9 @@ public partial class MainWindow
                     ColorPicker()));
                 groups.Children.Add(RibbonGroup("Absatz",
                     DB("praesentation-bullets", "•≡", "Aufzählung", () => ForShape(s => s.Bullets = !s.Bullets), "Aufzählungspunkte an/aus", sel?.Bullets == true),
-                    DB("praesentation-left", "⯇", "Links", () => ForShape(s => s.Align = Align.Left), "Linksbündig", sel?.Align == Align.Left && sel is not null),
-                    DB("praesentation-center", "≡", "Mitte", () => ForShape(s => s.Align = Align.Center), "Zentriert", sel?.Align == Align.Center),
-                    DB("praesentation-right", "⯈", "Rechts", () => ForShape(s => s.Align = Align.Right), "Rechtsbündig", sel?.Align == Align.Right)));
+                    AlignB(DB("praesentation-left", "", "Links", () => ForShape(s => s.Align = Align.Left), "Linksbündig", sel?.Align == Align.Left && sel is not null), "links"),
+                    AlignB(DB("praesentation-center", "", "Mitte", () => ForShape(s => s.Align = Align.Center), "Zentriert", sel?.Align == Align.Center), "mitte"),
+                    AlignB(DB("praesentation-right", "", "Rechts", () => ForShape(s => s.Align = Align.Right), "Rechtsbündig", sel?.Align == Align.Right), "rechts")));
                 groups.Children.Add(RibbonGroup("Bearbeiten",
                     DB("praesentation-undo", "↶", "Zurück", DeckUndo, "Rückgängig (Strg+Z)"),
                     DB("praesentation-redo", "↷", "Vor", DeckRedo, "Wiederholen (Strg+Y)"),

@@ -72,6 +72,7 @@ public partial class MainWindow
         Folder = "Medien",
         // T-0686 (V-02): leere Fläche – „Foto öffnen“ öffnet die Dateiauswahl, auch wenn die Spalte „Bild hinzufügen“ in „Einfach“ eingeklappt ist
         FirstStep = new("Foto öffnen", "Öffne ein Foto – oder wähle links ein Werkzeug und male direkt los.", _ => ImgPickOpen(), d => ImageDoc.Layers(d.Data).Count == 0),
+        PrimaryExport = "png", // T-0700: nach dem ersten Foto ist „Als Bild speichern“ der nächste Schritt (leer bleibt „Foto öffnen“ golden)
         GroupLevels = new() { ["Ebene"] = 1 },
         Templates =
         [

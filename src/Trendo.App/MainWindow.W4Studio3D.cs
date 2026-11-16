@@ -207,7 +207,12 @@ public partial class MainWindow
         button.IsEnabled = aiOn;
         var box = new StackPanel { Spacing = 6, Children = { H("In einem Satz beschreiben", 14), sentence, button } };
         if (!aiOn)
-            box.Children.Add(new TextBlock { Name = "3d-ai-reason", Text = "Die lokale KI (Ollama) ist nicht verbunden. Deshalb ist „Teile vorschlagen“ aus.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        {
+            // V-09 (T-0700): was fehlt, steht direkt am Knopf – mit „Jetzt einrichten“ (Zusatzprogramme, dort nach Zustimmung)
+            box.Children.Remove(button);
+            box.Children.Add(new WrapPanel { Children = { button, BlockerChip("3d-ai-blocker", new ProgramBlocker("Lokale KI fehlt", "Jetzt einrichten", () => Show("components"))) } });
+            box.Children.Add(new TextBlock { Name = "3d-ai-reason", Text = IsSimple ? "„Teile vorschlagen“ braucht die lokale KI." : "Die lokale KI (Ollama) ist nicht verbunden. Deshalb ist „Teile vorschlagen“ aus.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        }
         if (_aiParts is { Count: > 0 })
         {
             box.Children.Add(P("Vorschlag, noch nicht gebaut. Die Zahlen kannst du vorher ändern:", Text));

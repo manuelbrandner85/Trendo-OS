@@ -120,7 +120,7 @@ public partial class MainWindow
         else if (_wikiEdit || page is null)
         {
             var title = new TextBox { Name = "wissen-title", PlaceholderText = "Titel der Seite", Text = page?.Title ?? _wikiNewTitle, FontSize = 15 };
-            var text = new TextBox { Name = "wissen-text", PlaceholderText = "Was soll Trendo wissen? z. B. „Meine Kundennummer bei den Stadtwerken ist …“ – mit [[Titel]] verweist du auf eine andere Seite.",
+            var text = new TextBox { Name = "wissen-text", PlaceholderText = IsSimple ? "Was soll Trendo wissen? z. B. „Meine Kundennummer bei den Stadtwerken ist …“" : "Was soll Trendo wissen? z. B. „Meine Kundennummer bei den Stadtwerken ist …“ – mit [[Titel]] verweist du auf eine andere Seite.",
                 Text = page?.Text ?? "", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 260 };
             Button save;
             if (page is null)
@@ -140,9 +140,16 @@ public partial class MainWindow
             }
             var cancel = Act("wissen-cancel", "Abbrechen", () => { _wikiEdit = false; _wissenMsg = ""; Show(V); });
             if (page is null) center.Children.Add(P("Neue Seite. Was hier steht, liest die KI bei passenden Fragen mit. Alles bleibt auf diesem PC.", Muted, 12));
-            center.Children.Add(title); center.Children.Add(text);
+            center.Children.Add(title);
+            // V-12 (T-0700): Verweis, Überschrift, Fett und Liste per Knopf statt „[[…]]“ tippen
+            center.Children.Add(WriteMarksBar(text, "wissen",
+                (Trendo.Core.Text.WriteMarks.Kind.Link, "Verweis auf Seite", "Markiertes wird zum Verweis auf eine andere Wissens-Seite (ohne Markierung: Beispiel zum Überschreiben)"),
+                (Trendo.Core.Text.WriteMarks.Kind.Heading, "Überschrift", "Zeile als Überschrift"),
+                (Trendo.Core.Text.WriteMarks.Kind.Bold, "Fett", "Markiertes fett"),
+                (Trendo.Core.Text.WriteMarks.Kind.List, "Aufzählung", "Zeilen als Aufzählung")));
+            center.Children.Add(text);
             center.Children.Add(new WrapPanel { Children = { save, new Border { Width = 6 }, cancel } });
-            center.Children.Add(P("Tipp: [[Seitentitel]] verlinkt eine Seite, [[Seitentitel|anderer Text]] zeigt einen anderen Text an.", Muted, 11));
+            center.Children.Add(P(IsSimple ? "Tipp: Text markieren und „Verweis auf Seite“ drücken – so verweist du auf eine andere Seite." : "Tipp: [[Seitentitel]] verlinkt eine Seite, [[Seitentitel|anderer Text]] zeigt einen anderen Text an.", Muted, 11));
         }
         else if (page is not null)
         {

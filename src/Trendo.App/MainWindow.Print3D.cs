@@ -234,7 +234,7 @@ public partial class MainWindow
         var work = new Grid { Name = "print-workspace", ColumnDefinitions = new ColumnDefinitions("300,10,*,10,320"), Children = {
             new ScrollViewer { Content = sp }, Pos(center, 2), Pos(Card(new ScrollViewer { Content = right }), 4) } };
         var page = new DockPanel { Children = { Dk(new StackPanel { Spacing = 6, Children = { PageHead("Trendo 3D-Druck"), Card(toolbar) } }, Avalonia.Controls.Dock.Top), work } };
-        return new Border { Name = "print-page-root", Background = Brush.Parse(C("#F21A1A1A", "#F7F4F7FC")), CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = page };
+        return new Border { Name = "print-page-root", Background = PageSurface, CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = page };
     }
 
     CheckBox TimelapseBox() { var cb = new CheckBox { Name = "print-confirm-timelapse", Content = "Zeitraffer aufnehmen", IsChecked = PrintTimelapse }; cb.IsCheckedChanged += (_, _) => PrintTimelapse = cb.IsChecked == true; return cb; }

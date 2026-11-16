@@ -124,7 +124,7 @@ public partial class MainWindow
     }
 
     /// <summary>Eigene dunkle Fläche: das Fensterglas lässt sonst den Desktop durchscheinen, Text und Werkzeuge wären schwer lesbar.</summary>
-    private Control PdfPageView() => new Border { Name = "pdf-page-root", Background = Brush.Parse(C("#F21A1A1A", "#F7F4F7FC")), CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = PdfShell() };
+    private Control PdfPageView() => new Border { Name = "pdf-page-root", Background = PageSurface, CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = PdfShell() };
 
     private Control PdfShell()
     {
