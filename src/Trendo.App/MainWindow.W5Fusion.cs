@@ -37,7 +37,7 @@ public partial class MainWindow
     {
         if (_fusionApproval is not { } id) return;
         var r = Fusion.Recipes[_fusionRecipe];
-        _core.Approvals.Approve(id, Principal.LocalOwner);
+        if (!FreigabeErteilen(id)) { _fusionApproval = null; Say(CanApprove ? "Nicht freigegeben – es lief nichts." : NurErwachsene, "produktion"); return; } // B4: zweiter, eigener Schritt
         _fusionResult = _core.Approvals.Execute(id, "fusion.run", r.Id, () => Fusion.Run(r, FusionCtx(r), _core.Audit));
         _fusionApproval = null;
         Say(_fusionResult.All(x => x.Ok) ? "Fertig. Alle Schritte haben geklappt." : "Angehalten – ein Schritt hat nicht geklappt. Details unten.", "produktion");

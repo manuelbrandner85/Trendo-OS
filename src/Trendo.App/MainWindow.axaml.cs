@@ -822,15 +822,24 @@ public sealed partial class MainWindow : Window
             var yes = new Button { Name = "btn-approve-" + r.Id, Content = live ? "Freigeben, noch nicht senden" : "Freigeben und ausführen", Background = Accent };
             var no = new Button { Name = "btn-deny-" + r.Id, Content = "Ablehnen" };
             if (_core.Approvals.Halted) { yes.IsEnabled = false; ToolTip.SetTip(yes, "Not-Stopp ist aktiv"); ToolTip.SetShowOnDisabled(yes, true); }
+            else if (!CanApprove) { yes.IsEnabled = false; ToolTip.SetTip(yes, NurErwachsene); ToolTip.SetShowOnDisabled(yes, true); }
+            // B4 (T-0706): Hier werden nur die eigenen Integrationen (Ordner, https-Adresse) und Livestreams freigegeben. Alles andere
+            // entscheidet die Person in der Rückfrage der Seite, die gefragt hat – deren Ziel ist kein Startziel.
+            var own = live || Integrations.Handles(r.Action);
+            Control yesCtl = own ? yes : new TextBlock { Name = "approval-elsewhere-" + r.Id, Text = "Wird auf der Seite entschieden, die gefragt hat.", Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
             yes.Click += (_, _) =>
             {
-                _core.Approvals.Approve(r.Id, Principal.LocalOwner);
+                if (!FreigabeErteilen(r.Id)) { Show("approvals"); return; }
                 if (live) { NoteLiveApproved(r.Id); Show("sendung"); return; }
-                _core.Integrations.Execute(r); Show("approvals");
+                try { _core.Integrations.Execute(r); }
+                catch (ApprovalException ex) { Toast(ex.Message); }
+                Show("approvals");
             };
             no.Click += (_, _) =>
             {
-                _core.Approvals.Deny(r.Id, Principal.LocalOwner);
+                try { _core.Approvals.Deny(r.Id, CurrentPrincipal); }
+                catch (UnauthorizedAccessException) { Toast(NurErwachsene); return; }
+                catch (ApprovalException ex) { Toast(ex.Message); Show("approvals"); return; }
                 if (live) { NoteLiveDenied(r.Id); Show("sendung"); return; }
                 Show("approvals");
             };
@@ -841,7 +850,7 @@ public sealed partial class MainWindow : Window
                     ? new Border { Name = "approval-preview-" + r.Id, Background = Brush.Parse(C("#661A1A1A", "#F1F5FB")), BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 6),
                         Child = new StackPanel { Spacing = 2, Children = { new TextBlock { Text = "Was passiert:", Foreground = Muted, FontSize = 11 }, new SelectableTextBlock { Text = pv.Length > 2000 ? pv[..2000] + " …" : pv, Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap } } } }
                     : P("Keine Änderungsvorschau für diese Aktion.", null, 11),
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { yes, no } } } } });
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { yesCtl, no } } } } });
         }
         return Page("Freigaben", sp);
     }
@@ -969,7 +978,7 @@ public sealed partial class MainWindow : Window
             var b = new Button { Name = "btn-model-" + id, Content = $"{label} herunterladen (Zustimmung)", IsEnabled = !_depBusy };
             b.Click += async (_, _) =>
             {
-                if (!_deps.IsInstalled(DependencyCatalog.Get(id))) { _deps.GiveConsent(Principal.LocalOwner); await InstallOne(DependencyCatalog.Get(id), refresh: false); }
+                if (!_deps.IsInstalled(DependencyCatalog.Get(id)) && await InstallOneMitFreigabe(DependencyCatalog.Get(id), "KI auf diesem PC", refresh: false) is null) return; // B4: eigene Rückfrage
                 _kiConnected = false; await RefreshKi();
                 Show("ki");
             };
@@ -1123,7 +1132,7 @@ public sealed partial class MainWindow : Window
                 else
                 {
                     var b = new Button { Name = "btn-install-" + c.Id, Content = c.Mode switch { DeliveryMode.Included => VollpaketHere || _deps.Offline ? "Aus dem Vollpaket einrichten" : "Installieren (offizielle Quelle)", DeliveryMode.AutoElevated => "Installieren (Admin)", _ => "Installieren" }, IsEnabled = !_depBusy && (c.Mode == DeliveryMode.Included || !_core.Offline) };
-                    b.Click += async (_, _) => await InstallOne(c);
+                    b.Click += async (_, _) => await InstallOneMitFreigabe(c, c.Purpose); // B4: eigene Rückfrage, Kern mit genau dieser Freigabe
                     right = b;
                 }
                 Grid.SetColumn(right, 1); row.Children.Add(right); sp.Children.Add(row);
@@ -1267,12 +1276,16 @@ public sealed partial class MainWindow : Window
                 var y = new Button { Name = "btn-yes-" + comp.Id, Content = comp.Mode switch { DeliveryMode.Included => "Ja, einrichten", DeliveryMode.AutoElevated => "Ja, installieren (Windows fragt nach Admin)", _ => "Ja, installieren" }, Background = Accent, IsEnabled = !_depBusy && (comp.Mode == DeliveryMode.Included || !_core.Offline) };
                 y.Click += async (_, _) =>
                 {
-                    // Freigabe protokolliert über das Approval-Gate (einmalig, zielgebunden)
-                    var req = _core.Approvals.Request(Principal.LocalOwner, "deps.install", $"{comp.Name} für {_depStudioTitle} installieren", comp.Id);
-                    _core.Approvals.Approve(req.Id, Principal.LocalOwner);
-                    if (!_deps.HasConsent) _deps.GiveConsent(Principal.LocalOwner);
-                    if (comp.Id == "model" && !_deps.IsInstalled(DependencyCatalog.Get("ollama"))) await InstallOne(DependencyCatalog.Get("ollama"), refresh: false);
-                    await InstallOne(comp, refresh: false);
+                    // B4 (T-0706): „Ja“ auf diese Rückfrage ist die Freigabe der angemeldeten Person; installiert wird nur über den Kern mit genau dieser Freigabe
+                    var wozu = $"für {_depStudioTitle}";
+                    if (comp.Id == "model" && !_deps.IsInstalled(DependencyCatalog.Get("ollama")))
+                    {
+                        var ol = DependencyCatalog.Get("ollama");
+                        if (FreigabeAusRueckfrage(InstallWirkung(ol, wozu)) is not { } olId) return;
+                        await InstallOne(ol, refresh: false, approvalId: olId);
+                    }
+                    if (FreigabeAusRueckfrage(InstallWirkung(comp, wozu)) is not { } id) return;
+                    await InstallOne(comp, refresh: false, approvalId: id);
                     await OpenStudio(_depStudio, _depStudioTitle);
                 };
                 btns.Children.Add(y);
@@ -1331,17 +1344,27 @@ public sealed partial class MainWindow : Window
             get.Click += (_, _) => _core.Integrations.LaunchDirect(Principal.LocalOwner, c.KeyUrl, _core.Audit);
             var save = new Button { Name = "btn-ki-savekey-" + c.Id, Content = "Prüfen & speichern", IsEnabled = !_core.Offline };
             var use = new CheckBox { Name = "ki-cloud-use-" + c.Id, Content = $"Als Ersatz-KI nutzen (Fragen gehen dann an {c.Name})", IsChecked = on, IsEnabled = has, Foreground = Text };
-            use.IsCheckedChanged += (_, _) =>
+            var reverting = false;
+            use.IsCheckedChanged += async (_, _) =>
             {
+                if (reverting) return;
                 var cur = KiSourceSettings.Load(_core.DataRoot);
                 if (use.IsChecked == true && !cur.Cloud.Contains(c.Id))
                 {
-                    // ausdrückliche Zustimmung als Freigabe: ab jetzt dürfen Chat-Fragen im Notfall an diesen Dienst
-                    var req = _core.Approvals.Request(Principal.LocalOwner, "ki.cloud.on", $"{c.Name} als Ersatz-KI: Chat-Fragen dürfen den PC verlassen", c.Id);
-                    _core.Approvals.Approve(req.Id, Principal.LocalOwner);
+                    // B4 (T-0706): Einschalten heißt „Fragen dürfen den PC verlassen“ – eigene Rückfrage, dann nur über den Kern mit genau dieser Freigabe
+                    var w = new Wirkung(KiSourceSettings.CloudOnAction, c.Id, $"{c.Name} als Ersatz-KI einschalten?",
+                        $"Dienst: {c.Name}\n\nAntwortet die KI auf diesem PC nicht, gehen deine Chat-Fragen an {c.Name} – sie verlassen dann den PC. Ausschalten kannst du das jederzeit hier.", "Einschalten");
+                    if (await FreigabeAsync(w) is not { } id) { reverting = true; use.IsChecked = false; reverting = false; return; }
+                    try { KiSourceSettings.EnableCloud(_core.DataRoot, _core.Approvals, id, c.Id); }
+                    catch (ApprovalException ex) { Toast(ex.Message); reverting = true; use.IsChecked = false; reverting = false; return; }
+                    _core.Audit.Append(CurrentPrincipal.Name, "ki.cloud.on", c.Id);
+                    return;
                 }
-                if ((use.IsChecked == true) != cur.Cloud.Contains(c.Id)) KiSourceSettings.Update(_core.DataRoot, s => { if ((use.IsChecked == true) != s.Cloud.Contains(c.Id)) s.ToggleCloud(c.Id); });
-                _core.Audit.Append(Principal.LocalOwner.Name, use.IsChecked == true ? "ki.cloud.on" : "ki.cloud.off", c.Id);
+                if (use.IsChecked != true && cur.Cloud.Contains(c.Id))
+                {
+                    KiSourceSettings.Update(_core.DataRoot, s => { if (s.Cloud.Contains(c.Id)) s.ToggleCloud(c.Id); });
+                    _core.Audit.Append(CurrentPrincipal.Name, "ki.cloud.off", c.Id);
+                }
             };
             save.Click += async (_, _) =>
             {
@@ -1423,7 +1446,7 @@ public sealed partial class MainWindow : Window
 
     private async Task InstallAll()
     {
-        if (!_deps.HasConsent) _deps.GiveConsent(Principal.LocalOwner);
+        if (!_deps.HasConsent) _deps.GiveConsent(CurrentPrincipal); // B4: Rolle der angemeldeten Person
         var todo = DependencyCatalog.All.Where(c => c.Mode is DeliveryMode.AutoUser or DeliveryMode.Included && !_deps.IsInstalled(c)).ToList();
         if (todo.Count > 0) BeginSetupOverlay("Programme werden installiert");
         try
@@ -1452,16 +1475,19 @@ public sealed partial class MainWindow : Window
     }
     DateTime _vpCheckedAt;
 
-    private async Task<bool> InstallOne(Component c, bool refresh = true)
+    /// <param name="approvalId">B4 (T-0706): Freigabe aus einer Rückfrage – dann installiert der Kern nur mit genau dieser Freigabe und mit der Rolle der angemeldeten Person.
+    /// Ohne: bisheriger Weg über die Lizenz-Zustimmung (Ersteinrichtung, „alle fehlenden installieren“) – offener Punkt, aber mit Rollenprüfung.</param>
+    private async Task<bool> InstallOne(Component c, bool refresh = true, string? approvalId = null)
     {
-        if (!_deps.HasConsent) _deps.GiveConsent(Principal.LocalOwner);
+        var by = CurrentPrincipal; // B4: Rolle der angemeldeten Person – ein Kinderprofil installiert nie (Kern lehnt ab)
         _depBusy = true; _depProgress.IsVisible = true; _depProgress.IsIndeterminate = true;
         _depLog.Text = $"Installiere {c.Name} …";
         bool ok;
         try
         {
-            ok = await Task.Run(() => _deps.InstallAsync(Principal.LocalOwner, c, line =>
-                _ui.Post(() => { if (!string.IsNullOrWhiteSpace(line)) _depLog.Text = $"{c.Name}: {line.Trim()}"; })));
+            if (!_deps.HasConsent) _deps.GiveConsent(by);
+            void Line(string line) => _ui.Post(() => { if (!string.IsNullOrWhiteSpace(line)) _depLog.Text = $"{c.Name}: {line.Trim()}"; });
+            ok = await Task.Run(() => approvalId is { } id ? _deps.InstallApprovedAsync(_core.Approvals, id, by, c, Line) : _deps.InstallAsync(by, c, Line));
             _depLog.Text = ok ? $"{c.Name}: installiert und erkannt" : $"{c.Name}: hat nicht geklappt – im Systemcheck kannst du es erneut versuchen";
         }
         catch (Exception ex) { ok = false; _depLog.Text = $"{c.Name}: {ex.Message}"; }

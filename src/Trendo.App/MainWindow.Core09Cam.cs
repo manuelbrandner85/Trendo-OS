@@ -464,7 +464,7 @@ public partial class MainWindow
         var id = Bench.PendingId; var cmd = Bench.PendingCommand; var pose = Bench.PendingPose;
         try
         {
-            _core.Approvals.Approve(id, Principal.LocalOwner);
+            if (!FreigabeErteilen(id)) throw new ApprovalException(CanApprove ? "Nicht freigegeben." : NurErwachsene); // B4: eigener Schritt, Rolle im Kern geprüft
             var report = Bench.Drive.Execute(cmd, pose, _core.Approvals, id);
             Bench.DriveStatus = report.Detail;
             _core.Audit.Append(Principal.LocalOwner.Name, "robot.move", cmd.Replace('\n', ' '));

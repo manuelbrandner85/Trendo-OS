@@ -74,7 +74,7 @@ public partial class MainWindow
                 _appMsg = $"{p.Name}: abgebrochen – es wurde nichts geändert.";
                 return;
             }
-            _core.Approvals.Approve(r.Id, Principal.LocalOwner);
+            if (!FreigabeErteilen(r.Id)) { _appMsg = $"{p.Name}: nicht freigegeben – es wurde nichts geändert."; return; } // B4: Rolle der angemeldeten Person
             var (ok, _) = await AppCenter.ExecuteAsync(r);
             _appMsg = ok ? $"{p.Name}: {(action == "install" ? "installiert" : action == "upgrade" ? "aktualisiert" : "entfernt")}." : $"{p.Name}: hat nicht geklappt. Windows hat vielleicht nach Erlaubnis gefragt – versuch es noch einmal.";
             if (ok && action != "install") _appUpdates = _appUpdates.Where(x => x.Id != p.Id).ToList();

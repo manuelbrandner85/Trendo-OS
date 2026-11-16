@@ -263,6 +263,14 @@ public sealed class DependencyManager(AuditLog audit, IProcessRunner runner, Fun
         }
     }
 
+    /// <summary>B4 (T-0706): Aktionsname im Freigabe-Tor für „Zusatzprogramm installieren“. Ziel ist die Komponenten-Id.</summary>
+    public const string InstallAction = "deps.install";
+
+    /// <summary>B4 (T-0706): Installieren nur mit einer gültigen, einmaligen Freigabe genau dieser Komponente.
+    /// Ohne Freigabe, nach Not-Stopp, abgelaufen, schon benutzt oder für ein anderes Ziel: <see cref="ApprovalException"/>, es wird nichts installiert.</summary>
+    public Task<bool> InstallApprovedAsync(ApprovalGate gate, string approvalId, Principal by, Component c, Action<string>? progress = null, CancellationToken ct = default) =>
+        gate.Execute(approvalId, InstallAction, c.Id, () => InstallAsync(by, c, progress, ct));
+
     /// <summary>Installiert automatisch (AutoUser/AutoElevated). Guided/Bundled werfen.</summary>
     public async Task<bool> InstallAsync(Principal by, Component c, Action<string>? progress = null, CancellationToken ct = default)
     {

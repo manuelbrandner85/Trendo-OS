@@ -119,8 +119,15 @@ public sealed class Integrations(ApprovalGate gate, ProjectStore projects, IProc
         launcher.OpenWithArgs(exe, args);
     }
 
-    public void Execute(ApprovalRequest r) =>
+    /// <summary>Nur die eigenen Integrationen (Projektordner, https-Adresse). B4 (T-0706): Andere Anfragen (Installieren, Ablauf, Roboter …)
+    /// gehören zu ihrer Seite – ihr Ziel ist kein Startziel und wird hier nie geöffnet.</summary>
+    public static bool Handles(string action) => action is OpenFolder or OpenUrl;
+
+    public void Execute(ApprovalRequest r)
+    {
+        if (!Handles(r.Action)) throw new ApprovalException($"Ausführung blockiert: „{r.Action}“ wird auf der Seite ausgeführt, die gefragt hat.");
         gate.Execute(r.Id, r.Action, r.Target, () => { launcher.Open(r.Target); return true; });
+    }
 }
 
 public sealed class OfflineException(string msg) : Exception(msg);

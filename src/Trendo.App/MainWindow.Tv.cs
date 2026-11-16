@@ -166,13 +166,12 @@ public partial class MainWindow
 
     List<TvChannel> TvChannels() => _tvChannels ??= Tv.Channels();
 
-    /// <summary>Player mpv einrichten: aus dem Vollpaket – oder ohne Vollpaket aus der offiziellen Quelle (der Klick ist die Zustimmung).</summary>
+    /// <summary>Player mpv einrichten: aus dem Vollpaket – oder ohne Vollpaket aus der offiziellen Quelle (nach eigener Rückfrage, B4).</summary>
     async Task TvSetupPlayer()
     {
         var mpv = DependencyCatalog.Get("mpv");
-        if (!_deps.HasConsent) _deps.GiveConsent(Principal.LocalOwner);
         _tvMsg = "Player wird eingerichtet …"; Show("tv");
-        await InstallOne(mpv);
+        if (await InstallOneMitFreigabe(mpv, "Fernsehen abspielen") is null) { _tvMsg = "Abgebrochen – es wurde nichts eingerichtet."; Show("tv"); return; } // B4: eigene Rückfrage
         _tvMsg = MpvExe is not null ? "✓ Player ist eingerichtet – Sender antippen und los." : "✗ Der Player ließ sich nicht einrichten. Ist Internet da? Sonst das Trendo-Vollpaket anschließen.";
         Show("tv");
     }

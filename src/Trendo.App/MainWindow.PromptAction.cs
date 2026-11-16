@@ -427,7 +427,7 @@ public partial class MainWindow
             approve.IsEnabled = false;
             try
             {
-                var result = await Task.Run(() => PromptFlow.Approve(_promptProject, _promptRun, Principal.LocalOwner, Ctx(_promptProject)));
+                var result = await Task.Run(() => PromptFlow.Approve(_promptProject, _promptRun, CurrentPrincipal, Ctx(_promptProject)));
                 await _ui.InvokeAsync(() => ShowResult(result));
             }
             catch (Exception ex)
