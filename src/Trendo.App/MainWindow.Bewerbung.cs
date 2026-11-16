@@ -292,7 +292,16 @@ public partial class MainWindow
         Control left = view switch { "anschreiben" => CvLetterView(d, a), "mappe" => CvMappeView(d, a), "uebersicht" => CvListView(d, a), _ => CvEditor(d, a) };
         _cvPreviewHost = new Border { Name = "cv-preview-host", Child = view == "anschreiben" ? CvLetterPreview(a) : CvPreview(a.Cv) };
         Control grid = view == "uebersicht" ? left : new Grid { ColumnDefinitions = new ColumnDefinitions("*,14,Auto"), Children = { left, Pos(_cvPreviewHost, 2) } };
-        return new StackPanel { Margin = new Thickness(4, 0, 10, 4), Children = { tabs, grid } };
+        var root = new StackPanel { Margin = new Thickness(4, 0, 10, 4), Children = { tabs, grid } };
+        // T-0705: Zeugnisse und Zertifikate (PDF, Bild) auf die Arbeitsfläche ziehen = Anlage der Mappe; im Lebenslauf ein Foto = Bewerbungsfoto
+        BueroFileDrop(root, CvKey, BueroExt([.. Mappe.AnlageEndungen]), "Anlagen als PDF, PNG oder JPG", (dd, files) =>
+        {
+            if (dd.Text("view", "lebenslauf") == "lebenslauf" && files is [var one] && !one.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+            { CvChange(dd, "Foto", x => x.Cv.Person.Foto = one); _progMsg[CvKey] = "Foto eingefügt: " + Path.GetFileName(one); return; }
+            foreach (var f in files) CvAddAttachment(dd, f);
+            _progMsg[CvKey] = $"{files.Count} Anlage(n) zur Mappe hinzugefügt – „Mappe als PDF“ fügt sie hinten an.";
+        });
+        return root;
     }
 
     /// <summary>Nach dem Tippen nur die Vorschau neu zeichnen (das Eingabefeld behält den Cursor).</summary>

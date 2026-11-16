@@ -102,7 +102,7 @@ public partial class MainWindow
         ],
         Tools = [.. PwTools.Select(t => new ProgramTool("pw-tool-" + t.Id, t.Icon, t.Name, t.What, d => PwSetTool(d, t.Id), () => ProgramActive(PwKey)?.Text("tool") == t.Id))],
         // T-0702 (V-02): leere Liste – erst Dateien holen
-        FirstStep = new("Dateien hinzufügen …", "Wähl die PDFs (oder Bilder), mit denen du arbeiten willst – die Originale bleiben unverändert, jedes Ergebnis wird eine neue Datei.",
+        FirstStep = new("Dateien hinzufügen …", "Wähl die PDFs (oder Bilder) oder zieh sie aus dem Explorer hierher – die Originale bleiben unverändert, jedes Ergebnis wird eine neue Datei.",
             d => _ = PwPick(d), d => PwFiles(d).Count == 0 && d.List("results").Count == 0),
         Workspace = PwWorkspace,
         Properties = PwProperties,
@@ -198,6 +198,22 @@ public partial class MainWindow
         _pwSel.Clear(); for (var k = 0; k < moving.Count; k++) _pwSel.Add(at + k);
     }
     void PwResetPages(ProgramDocument d) => PwSetFiles(d, PwFiles(d), "Alle Seiten zurück");
+
+    /// <summary>T-0705: Seite <paramref name="from"/> an die Stelle von Seite <paramref name="to"/> ziehen (wie in PDF24/PDFsam). Ist die gezogene Seite gewählt,
+    /// wandern alle gewählten Seiten gemeinsam. Nach hinten gezogen landet sie hinter dem Ziel, nach vorn davor. Rückgängig machbar.</summary>
+    public void PwMoveTo(ProgramDocument d, int from, int to)
+    {
+        var l = PwPages(d);
+        if (from < 0 || from >= l.Count || to < 0 || to >= l.Count || from == to) return;
+        var moving = (_pwSel.Contains(from) ? [.. _pwSel.Order()] : new List<int> { from }).Where(i => i < l.Count).ToList();
+        if (moving.Contains(to)) return;
+        var rest = Enumerable.Range(0, l.Count).Where(i => !moving.Contains(i)).ToList();
+        var at = rest.IndexOf(to) + (to > from ? 1 : 0);
+        rest.InsertRange(at, moving);
+        PwSavePages(d, rest.Select(i => l[i]), moving.Count > 1 ? $"{moving.Count} Seiten verschieben" : "Seite verschieben");
+        _pwSel.Clear(); for (var k = 0; k < moving.Count; k++) _pwSel.Add(at + k);
+        _progMsg[PwKey] = (moving.Count > 1 ? $"{moving.Count} Seiten" : "Seite") + $" jetzt an Stelle {at + 1} – „Ausführen“ speichert die neue Reihenfolge als neue Datei.";
+    }
 
     /// <summary>Schwärz-Balken auf einer Seite der ersten PDF (Punkte von links/oben).</summary>
     public void PwAddBox(ProgramDocument d, int page, double x, double y, double w, double h)
@@ -507,6 +523,8 @@ public partial class MainWindow
                 Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { open, folder } }, 1) } });
         }
         root.Children.Add(KrCard(rl, "pw-results-card"));
+        // T-0705: PDFs und Bilder aus dem Explorer auf die Arbeitsfläche ziehen
+        BueroFileDrop(root, PwKey, f => Path.GetExtension(f).Equals(".pdf", StringComparison.OrdinalIgnoreCase) || PwIsImage(f), "PDFs oder Bilder (PNG, JPG)", (dd, add) => PwAddFiles(dd, add));
         return root;
     }
 
@@ -516,7 +534,7 @@ public partial class MainWindow
         var pages = PwPages(d);
         var sp = new StackPanel { Spacing = 6 };
         sp.Children.Add(H($"Seiten ({pages.Count})" + (_pwSel.Count > 0 ? $" · {_pwSel.Count} gewählt" : ""), 14));
-        sp.Children.Add(P("Anklicken wählt eine Seite (Strg: mehrere, Umschalt: Bereich). Oben im Menüband „Seiten“: drehen, löschen, verschieben. „Ausführen“ speichert die neue Reihenfolge.", Muted, 11));
+        sp.Children.Add(P("Anklicken wählt eine Seite (Strg: mehrere, Umschalt: Bereich). Seite mit der Maus an eine andere Stelle ziehen, Rechtsklick oder oben „Seiten“: drehen, löschen, verschieben. „Ausführen“ speichert die neue Reihenfolge.", Muted, 11));
         var wrap = new WrapPanel { Name = "pw-page-grid" };
         for (var i = 0; i < Math.Min(pages.Count, 400); i++)
         {
@@ -538,6 +556,17 @@ public partial class MainWindow
                 Show(PwKey);
             };
             b.AddHandler(PointerPressedEvent, (_, e) => _pwLastMods = e.KeyModifiers, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+            // T-0705: Seite mit der Maus an eine andere Stelle ziehen (gewählte Seiten wandern gemeinsam); Rechtsklick für Drehen, Löschen, Anfang/Ende
+            BueroReorder(wrap, b, i, PwKey, (from, to) => PwMoveTo(d, from, to));
+            var last = pages.Count - 1;
+            b.ContextMenu = BueroMenu(PwKey, "pw-page-menu-" + i, () => { if (!_pwSel.Contains(idx)) PwSelect(idx); },
+                ("pw-ctx-rot-left", "⟲ Nach links drehen", () => PwRotate(d, -90), true),
+                ("pw-ctx-rot-right", "⟳ Nach rechts drehen", () => PwRotate(d, 90), true),
+                ("-", "", () => { }, true),
+                ("pw-ctx-first", "An den Anfang", () => PwMoveTo(d, idx, 0), idx > 0),
+                ("pw-ctx-last", "Ans Ende", () => PwMoveTo(d, idx, last), idx < last),
+                ("-", "", () => { }, true),
+                ("pw-ctx-del", "Seite löschen", () => PwDeletePages(d), pages.Count > 1));
             wrap.Children.Add(b);
         }
         sp.Children.Add(wrap);

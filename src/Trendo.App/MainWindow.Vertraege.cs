@@ -202,6 +202,16 @@ public partial class MainWindow
                     Pos(new TextBlock { Name = "con-row-" + n + "-text", Text = s.Text, Foreground = s.Ampel is "rot" or "gelb" ? ConAmpel(s.Ampel) : Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }, 6) } },
             };
             row.Click += (_, _) => { d.Data["sel"] = id; Show(ConKey); };
+            // T-0705: Rechtsklick am Vertrag; Vertrag, Rechnung oder Foto direkt auf die Zeile ziehen = an diesen Vertrag hängen
+            var cancelled = Vertraege.Datum(v.GekuendigtZum) is not null;
+            row.ContextMenu = BueroMenu(ConKey, "con-row-menu-" + n, () => d.Data["sel"] = id,
+                ("con-ctx-letter", "Kündigung schreiben", () => ConToLetter(d), !cancelled),
+                ("con-ctx-letter-pdf", "Kündigung als PDF", () => ConLetterPdfNow(d), true),
+                ("con-ctx-done", "Als gekündigt markieren", () => ConMarkCancelled(d), !cancelled),
+                ("-", "", () => { }, true),
+                ("con-ctx-doc", "Dokument anhängen …", () => _ = ConPickDocument(d), true),
+                ("con-ctx-del", "Löschen", () => ConDelete(d), true));
+            BueroFileDrop(row, ConKey, BueroExt(ConDocExt), "PDFs oder Fotos (PNG, JPG)", (dd, files) => { dd.Data["sel"] = id; foreach (var f in files) ConAttach(dd, f); });
             list.Children.Add(row);
         }
         sp.Children.Add(KrCard(list, "con-list-card"));
@@ -219,8 +229,12 @@ public partial class MainWindow
             if (k.Gespart > 0) bars.Children.Add(P($"Durch Kündigungen gespart: {k.Gespart.ToString("0.00", ConDe)} € im Jahr", K4Good, 12));
             sp.Children.Add(KrCard(bars, "con-costs-card"));
         }
+        // T-0705: auf die freie Fläche gezogen hängt das Dokument am gewählten Vertrag (ohne Vertrag: neuer Vertrag mit dem Dokument)
+        BueroFileDrop(sp, ConKey, BueroExt(ConDocExt), "PDFs oder Fotos (PNG, JPG)", (dd, files) => { if (ConSelected(dd) is null) ConAdd(dd); foreach (var f in files) ConAttach(dd, f); });
         return sp;
     }
+
+    static readonly string[] ConDocExt = [".pdf", ".png", ".jpg", ".jpeg"];
 
     Control ConProperties(ProgramDocument d)
     {

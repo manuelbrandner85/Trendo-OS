@@ -446,6 +446,69 @@ public static class DeckDesign
         "Für eine Zeitleiste: Punkte, die mit Jahr oder Datum beginnen, z. B. \"  - 2025: Start\". Schreibe keine erfundenen Zahlen als Tatsachen – kennzeichne Schätzungen." +
         (minutes > 0 ? string.Create(CultureInfo.InvariantCulture, $"\nDie Redezeit ist {minutes:0} Minuten.") : "");
 
+    // ---------- Umsortieren (T-0705: Folien in der Leiste ziehen) ----------
+
+    /// <summary>Ist diese Zeile eine Folienzeile (gleiche Regel wie in <see cref="Parse"/>)?</summary>
+    static bool IsHeader(string raw)
+    {
+        var line = raw.TrimEnd(); var t = line.TrimStart();
+        if (t.Length == 0 || t is "---" or "```" || t.StartsWith("```", StringComparison.Ordinal) || t.StartsWith('>')) return false;
+        if (t.StartsWith("Notiz:", StringComparison.OrdinalIgnoreCase) || t.StartsWith("Bild:", StringComparison.OrdinalIgnoreCase)) return false;
+        var bullet = t.Length > 1 && t[0] is '-' or '•' or '*' or '–' && t[1] == ' ';
+        return t.StartsWith('#') || (line.Length == t.Length && !bullet);
+    }
+
+    /// <summary>Gliederung in Blöcke je Abschnitt teilen (ein Block = Folienzeile mit ihren Punkten, Notizen, Bild) – jede Zeile bleibt Zeichen für Zeichen erhalten.
+    /// Zeilen vor der ersten Folienzeile: eigener Block, wenn <see cref="Parse"/> daraus einen Abschnitt macht, sonst gehören sie zum ersten Block.</summary>
+    public static List<string> Blocks(string outline)
+    {
+        var blocks = new List<List<string>>(); var lead = new List<string>();
+        foreach (var l in (outline ?? "").Replace("\r\n", "\n").Split('\n'))
+        {
+            if (IsHeader(l)) blocks.Add([l]);
+            else if (blocks.Count == 0) lead.Add(l);
+            else blocks[^1].Add(l);
+        }
+        if (lead.Count > 0)
+        {
+            if (Parse(string.Join('\n', lead)).Count > 0 || blocks.Count == 0) blocks.Insert(0, lead);
+            else blocks[0].InsertRange(0, lead);
+        }
+        return [.. blocks.Select(b => string.Join('\n', b))];
+    }
+
+    /// <summary>Abschnitt <paramref name="from"/> an die Stelle <paramref name="to"/> verschieben (0-basiert, Abschnitte wie in <see cref="Parse"/>).
+    /// Jede Zeile bleibt, wie sie war; nur die Reihenfolge der Blöcke ändert sich.</summary>
+    public static string MoveSection(string outline, int from, int to)
+    {
+        var blocks = Blocks(outline);
+        if (from < 0 || from >= blocks.Count) throw new ArgumentOutOfRangeException(nameof(from), "Diesen Abschnitt gibt es nicht.");
+        to = Math.Clamp(to, 0, blocks.Count - 1);
+        if (from == to) return outline;
+        var b = blocks[from]; blocks.RemoveAt(from); blocks.Insert(to, b);
+        return string.Join('\n', blocks);
+    }
+
+    /// <summary>Abschnitt löschen (Folie entfernen). Der letzte Abschnitt bleibt.</summary>
+    public static string RemoveSection(string outline, int index)
+    {
+        var blocks = Blocks(outline);
+        if (index < 0 || index >= blocks.Count) throw new ArgumentOutOfRangeException(nameof(index), "Diesen Abschnitt gibt es nicht.");
+        if (blocks.Count == 1) throw new InvalidOperationException("Die letzte Folie bleibt – sonst wäre die Gliederung leer.");
+        blocks.RemoveAt(index);
+        return string.Join('\n', blocks);
+    }
+
+    /// <summary>Zu welchem Abschnitt gehört Folie <paramref name="slide"/>? Ein Abschnitt mit vielen Punkten wird auf mehrere Folien verteilt –
+    /// gezählt wird mit denselben Regeln wie beim Gestalten.</summary>
+    public static int SectionOfSlide(string outline, DeckOptions? options, int slide)
+    {
+        var o = options ?? new DeckOptions(); var sections = Parse(outline);
+        for (var i = 0; i < sections.Count; i++)
+            if (slide < ApplyRules([.. sections.Take(i + 1)], o, []).Count) return i; // ApplyRules arbeitet der Reihe nach – der Anfang zählt gleich
+        return Math.Max(0, sections.Count - 1);
+    }
+
     /// <summary>Folienplan als Text: Folie, Art, Zeit, Titel, Notiz – für den Ausdruck neben dem Rednerpult.</summary>
     public static string PlanText(DeckResult r)
     {

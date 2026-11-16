@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Trendo.Core;
 using Trendo.Core.Kreativ;
 using Trendo.Core.Office;
@@ -78,6 +79,7 @@ public partial class MainWindow
             ("Weitergeben", [
                 new ProgramCmd("dd-handover", "In Trendo Präsentation bearbeiten", d => DdHandover(d), Tip: "Die gestaltete Präsentation in „Trendo Präsentation“ öffnen – dort frei bearbeiten und vorführen."),
                 new ProgramCmd("dd-import", "Aus Trendo Präsentation holen", d => DdImportDeck(d), Tip: "Die offene Präsentation als Gliederung übernehmen und neu gestalten.", Level: 1),
+                new ProgramCmd("dd-open", "Präsentation öffnen …", d => _ = DdPickFile(d), Tip: "Vorhandene PowerPoint- oder Impress-Datei (.pptx, .odp) oder eine Textgliederung (.txt, .md) übernehmen und neu gestalten – das Original bleibt.", Level: 1),
             ]),
         ],
         Exports =
@@ -160,7 +162,9 @@ public partial class MainWindow
     public void DdSetTheme(ProgramDocument d, string id)
     {
         if (!DeckDesign.Themes.Any(t => t.Id == id)) throw new ArgumentException("Dieses Design gibt es nicht: " + id);
-        d.Edit("Design", x => { x["theme"] = id; x["bg"] = x["title"] = x["text"] = x["accent"] = x["font"] = ""; });
+        // T-0705: jede Eigenschaft bekommt ihren eigenen Wert – ein gemeinsamer JsonNode für alle fünf warf „hat schon ein Elternteil“, das Design wechselte
+        // dann ohne Rückgängig-Schritt und ohne „geändert“ (keine Notsicherung nach einem Absturz)
+        d.Edit("Design", x => { x["theme"] = id; foreach (var k in new[] { "bg", "title", "text", "accent", "font" }) x[k] = ""; });
         var t = DdTheme(d); var c = DeckDesign.CheckTheme(t);
         _progMsg[DeckDesignKey] = $"Design „{t.Name}“ ({t.Font})" + (c.Count == 0 ? " – alle Farben gut lesbar." : " – " + c[0]);
     }
@@ -196,6 +200,61 @@ public partial class MainWindow
         if (DeckStartVisible && Deck.Slides.Count <= 1 && Deck.Slides[0].Title is "Titel der Präsentation" or "") throw new InvalidOperationException("In „Trendo Präsentation“ ist noch keine Präsentation offen.");
         d.Edit("Aus Trendo Präsentation", x => { x["outline"] = DeckDesign.FromDeck(Deck); x["layouts"] = new JsonObject(); });
         DdRefresh(d);
+    }
+
+    static readonly string[] DdOpenExt = [".pptx", ".odp", ".txt", ".md"];
+
+    /// <summary>T-0705: vorhandene Präsentation (PowerPoint, Impress) oder Textgliederung als Gliederung übernehmen – Titel, Punkte und Sprechernotizen.
+    /// Die Datei selbst wird nicht verändert. Rückgängig holt die alte Gliederung zurück.</summary>
+    public void DdOpenFile(ProgramDocument d, string path)
+    {
+        if (!File.Exists(path)) throw new ArgumentException("Datei nicht gefunden: " + Path.GetFileName(path));
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        if (!DdOpenExt.Contains(ext)) throw new ArgumentException($"„{Path.GetFileName(path)}“ ist keine Präsentation (.pptx, .odp) und keine Gliederung (.txt, .md).");
+        string outline; int slides;
+        if (ext is ".txt" or ".md") { outline = File.ReadAllText(path); slides = DeckDesign.Parse(outline).Count; }
+        else { var deck = SlideFiles.Open(path); outline = DeckDesign.FromDeck(deck); slides = deck.Slides.Count; }
+        if (DeckDesign.Parse(outline).Count == 0) throw new InvalidDataException($"In „{Path.GetFileName(path)}“ steht nichts, woraus sich Folien machen lassen.");
+        d.Edit("Präsentation öffnen", x => { x["outline"] = outline; x["layouts"] = new JsonObject(); });
+        if (d.Title is "Unbenannt" or "" or "Leere Gliederung") d.Title = Path.GetFileNameWithoutExtension(path);
+        DdRefresh(d);
+        _progMsg[DeckDesignKey] = $"„{Path.GetFileName(path)}“ übernommen ({slides} Folien) – neu gestaltet. " + _progMsg[DeckDesignKey];
+        _core.Audit.Append(Principal.LocalOwner.Name, "praesentation-gestalten.oeffnen", Path.GetFileName(path));
+    }
+
+    async Task DdPickFile(ProgramDocument d)
+    {
+        var req = new PickRequest("dd-open", false, false, ["pptx", "odp", "txt", "md"]);
+        string[]? got;
+        if (PickOverride is { } fake) got = await fake(req);
+        else got = (await StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions { Title = "Präsentation öffnen",
+            FileTypeFilter = [new Avalonia.Platform.Storage.FilePickerFileType("Präsentation oder Gliederung") { Patterns = ["*.pptx", "*.odp", "*.txt", "*.md"] }] }))
+            .Select(f => f.TryGetLocalPath()).OfType<string>().ToArray();
+        if (got is [var f, ..]) ProgramRun(DeckDesignKey, () => DdOpenFile(d, f));
+    }
+
+    /// <summary>T-0705: Folie <paramref name="from"/> an die Stelle von Folie <paramref name="to"/> ziehen. Verschoben wird der ganze Abschnitt der Gliederung
+    /// (aufgeteilte Folien bleiben zusammen); von Hand gewählte Folienarten gelten je Folie und werden dabei zurückgesetzt.</summary>
+    public void DdMoveSlide(ProgramDocument d, int from, int to)
+    {
+        var o = DdOptions(d); var outline = d.Text("outline");
+        var a = DeckDesign.SectionOfSlide(outline, o, from); var b = DeckDesign.SectionOfSlide(outline, o, to);
+        if (a == b) { _progMsg[DeckDesignKey] = "Diese Folien gehören zum selben Abschnitt – er wurde nur auf mehrere Folien verteilt."; return; }
+        var hadLayouts = DdOverrides(d).Count > 0;
+        d.Edit("Folie verschieben", x => { x["outline"] = DeckDesign.MoveSection(outline, a, b); x["layouts"] = new JsonObject(); });
+        var r = DdBuild(d); var first = Enumerable.Range(0, r.Doc.Slides.Count).First(i => DeckDesign.SectionOfSlide(d.Text("outline"), o, i) == b);
+        DdSelect(d, first);
+        _progMsg[DeckDesignKey] = $"Folie jetzt an Stelle {first + 1} – die Gliederung links ist mitgewandert." + (hadLayouts ? " Von Hand gewählte Folienarten sind wieder automatisch." : "");
+    }
+
+    /// <summary>T-0705: Folie (ihren Abschnitt) aus der Gliederung entfernen – Rückgängig holt sie zurück.</summary>
+    public void DdRemoveSlide(ProgramDocument d, int slide)
+    {
+        var outline = d.Text("outline"); var s = DeckDesign.SectionOfSlide(outline, DdOptions(d), slide);
+        var title = DeckDesign.Parse(outline).ElementAtOrDefault(s)?.Title ?? "";
+        d.Edit("Folie entfernen", x => { x["outline"] = DeckDesign.RemoveSection(outline, s); x["layouts"] = new JsonObject(); });
+        DdSelect(d, slide);
+        _progMsg[DeckDesignKey] = $"Folie „{title}“ entfernt – Strg+Z holt sie zurück.";
     }
 
     /// <summary>Gliederung zu einem Thema mit der lokalen KI (im Test ersetzt). Das Ergebnis ist ein Vorschlag – prüfen und anpassen.</summary>
@@ -257,6 +316,15 @@ public partial class MainWindow
                         new TextBlock { Text = $"{i + 1} · {DeckDesign.Name(r.Layouts[i])} · {r.Minutes[i]:0.0} min", FontSize = 10.5, Foreground = Muted } } } };
                 ToolTip.SetTip(b, r.Doc.Slides[i].Title);
                 b.Click += (_, _) => { DdSelect(d, ii); Show(DeckDesignKey); };
+                // T-0705: Folie in der Leiste ziehen = Abschnitt der Gliederung verschieben; Rechtsklick für vor/zurück/entfernen
+                BueroReorder(strip, b, i, DeckDesignKey, (from, to) => DdMoveSlide(d, from, to));
+                var n = r.Doc.Slides.Count;
+                b.ContextMenu = BueroMenu(DeckDesignKey, "dd-thumb-menu-" + i, () => DdSelect(d, ii),
+                    ("dd-ctx-earlier", "Nach vorn", () => DdMoveSlide(d, ii, ii - 1), ii > 0),
+                    ("dd-ctx-later", "Nach hinten", () => DdMoveSlide(d, ii, ii + 1), ii < n - 1),
+                    ("dd-ctx-auto", "Folienart automatisch", () => DdSetLayout(d, ii, null), DdOverrides(d).ContainsKey(ii)),
+                    ("-", "", () => { }, true),
+                    ("dd-ctx-remove", "Folie entfernen", () => DdRemoveSlide(d, ii), n > 1));
                 strip.Children.Add(b);
             }
             center.Children.Add(strip);
@@ -269,7 +337,10 @@ public partial class MainWindow
             }
         }
         var scroll = new ScrollViewer { Content = center, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
-        return new Grid { ColumnDefinitions = new ColumnDefinitions("340,14,*"), Margin = new Thickness(4, 0, 10, 4), Children = { KrCard(new ScrollViewer { Content = left, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto }, "dd-outline-card"), Pos(KrCard(scroll, "dd-preview-card"), 2) } };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("340,14,*"), Margin = new Thickness(4, 0, 10, 4), Children = { KrCard(new ScrollViewer { Content = left, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto }, "dd-outline-card"), Pos(KrCard(scroll, "dd-preview-card"), 2) } };
+        // T-0705: PowerPoint/Impress-Datei oder Textgliederung auf die Arbeitsfläche ziehen
+        BueroFileDrop(grid, DeckDesignKey, BueroExt(DdOpenExt), "eine Präsentation (.pptx, .odp) oder eine Gliederung (.txt, .md)", (dd, files) => DdOpenFile(dd, files[0]));
+        return grid;
     }
 
     Control DdProperties(ProgramDocument d)
