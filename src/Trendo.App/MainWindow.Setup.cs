@@ -309,14 +309,13 @@ public sealed partial class MainWindow
                 sp.Children.Add(P("KI-Empfehlung für diesen PC: " + why, null, 11));
                 var comps = SetupPacks.ComponentsFor(_wizPacks).Where(c => !_deps.IsInstalled(c)).ToList();
                 sp.Children.Add(P(comps.Count == 0 ? "Alles Ausgewählte ist schon vorhanden." :
-                    $"Wird installiert: {string.Join(", ", comps.Select(c => c.Name))} (ca. {comps.Sum(c => c.ApproxMb)} MB). Mit „Zustimmen & installieren“ akzeptierst du die jeweiligen Lizenzen (siehe THIRD_PARTY.md). Programme, die nur systemweit installierbar sind, fragen einmal nach Administratorrechten.", null, 11));
+                    $"Wird installiert: {string.Join(", ", comps.Select(c => c.Name))} (ca. {comps.Sum(c => c.ApproxMb)} MB). Mit „Zustimmen & installieren“ siehst du jedes Programm mit Lizenz, Größe und Herkunft und wählst selbst aus (Lizenzen siehe THIRD_PARTY.md). Programme, die nur systemweit installierbar sind, fragen einmal nach Administratorrechten.", null, 11));
                 var go = new Button { Name = "wiz-install", Content = comps.Count == 0 ? "Weiter" : "Zustimmen & installieren", Background = Accent, Padding = new Thickness(16, 6), IsEnabled = !_depBusy };
                 go.Click += async (_, _) =>
                 {
                     go.IsEnabled = false; back.IsEnabled = false; go.Content = "Wird eingerichtet …"; // ausgegraut, kein zweiter Klick
                     _settings.StudioPacks = _wizPacks.ToList();
-                    if (comps.Count > 0) BeginSetupOverlay("Trendo OS wird eingerichtet");
-                    try { await RunSetupInstall(model); } finally { EndSetupOverlay(); }
+                    try { await RunSetupInstall(model); } finally { EndSetupOverlay(); } // T-0713: erst Sammel-Rückfrage, dann Einrichtung im Vollbild
                     _wizStep = 5; Show("einrichtung");
                 };
                 sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { back, go } });
@@ -395,20 +394,30 @@ public sealed partial class MainWindow
         return c;
     }
 
+    /// <summary>T-0713: Ersteinrichtung – eine Sammel-Rückfrage mit allen fehlenden Programmen der gewählten Pakete (je Eintrag abwählbar), daraus je
+    /// Komponente genau eine Freigabe; eingerichtet wird nur, was freigegeben ist, und nur über das Tor. Abgebrochen: Rest wird verworfen.</summary>
     private async Task RunSetupInstall(string model)
     {
-        if (!_deps.HasConsent) _deps.GiveConsent(CurrentPrincipal); // B4: Rolle der angemeldeten Person
         var list = SetupPacks.ComponentsFor(_settings.StudioPacks).ToList();
         if (_settings.StudioPacks.Contains("ki") && model == DependencyCatalog.LargeModel) list.Add(DependencyCatalog.Get("model-7b"));
-        var todo = list.Where(c => !_deps.IsInstalled(c) && c.Mode is DeliveryMode.AutoUser or DeliveryMode.AutoElevated or DeliveryMode.Included).ToList();
-        for (var i = 0; i < todo.Count; i++)
+        var missing = list.Where(c => !_deps.IsInstalled(c) && c.Mode is DeliveryMode.AutoUser or DeliveryMode.AutoElevated or DeliveryMode.Included).ToList();
+        var todo = await SammelFreigabeAsync(missing, "Programme für Trendo einrichten?");
+        if (missing.Count > 0 && todo.Count == 0) _depLog.Text = "Es wurde nichts eingerichtet. Fehlende Programme kannst du später unter „Zusatzprogramme“ einrichten.";
+        if (todo.Count > 0) BeginSetupOverlay("Trendo OS wird eingerichtet");
+        var i = 0;
+        try
         {
-            if (SetupCancelRequested) { _depLog.Text = "Einrichtung abgebrochen."; break; }
-            _depLog.Text = $"{i + 1}/{todo.Count}: {todo[i].Name} …";
-            SetupOverlayProgress(i, todo.Count, $"{todo[i].Name} wird eingerichtet …");
-            await InstallOne(todo[i], refresh: false);
+            for (; i < todo.Count; i++)
+            {
+                if (SetupCancelRequested || _core.Approvals.Halted) { _depLog.Text = "Einrichtung abgebrochen."; break; }
+                _depLog.Text = $"{i + 1}/{todo.Count}: {todo[i].C.Name} …";
+                SetupOverlayProgress(i, todo.Count, $"{todo[i].C.Name} wird eingerichtet …");
+                try { await InstallFreigegebenAsync(todo[i].C, todo[i].Id); }
+                catch (ApprovalException ex) { _depLog.Text = ex.Message; i++; break; } // Not-Stopp: Rest nicht mehr einrichten
+            }
         }
-        SetupOverlayProgress(todo.Count, todo.Count, "Fertig ✓");
+        finally { SammelVerwerfen(todo.Skip(i).Select(t => t.Id)); } // nie erteilte Freigaben liegen lassen
+        if (todo.Count > 0) SetupOverlayProgress(todo.Count, todo.Count, "Fertig ✓");
         if (_deps.HasModel(model)) KiModel.Select(_core.DataRoot, model, _core.Audit);
         ReloadStudios();
     }
@@ -509,7 +518,10 @@ public sealed partial class MainWindow
             b.Click += async (_, _) =>
             {
                 _repairMsg = $"{c.Name}: wird repariert …"; Show(CurrentView);
-                bool ok; try { ok = InstallOverride is { } fake ? await fake(c) : await InstallOne(c, refresh: false); } catch (Exception ex) { ok = false; _depLog.Text = ex.Message; }
+                // T-0713: Reparieren fragt wie die Ersteinrichtung (Liste mit Lizenz, Größe, Herkunft) und richtet nur mit dieser einen Freigabe ein
+                var granted = await SammelFreigabeAsync([c], $"„{c.Name}“ reparieren?");
+                if (granted.Count == 0) { _repairMsg = $"{c.Name}: nicht repariert – es wurde nichts geändert."; ReloadStudios(); Show(CurrentView); return; }
+                bool ok; try { ok = await InstallFreigegebenAsync(c, granted[0].Id); } catch (Exception ex) { ok = false; _depLog.Text = ex.Message; SammelVerwerfen([granted[0].Id]); }
                 _repairMsg = ok ? $"{c.Name}: repariert ✓" : $"{c.Name}: hat nicht geklappt{(_core.Offline ? " – keine Internetverbindung" : "")}. {_depLog.Text}".Trim();
                 ReloadStudios(); Show(CurrentView);
             };

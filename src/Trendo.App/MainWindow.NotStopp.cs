@@ -42,7 +42,7 @@ public partial class MainWindow
     public async Task HaltAll(string reason)
     {
         if (_core.Approvals.Halted) return;
-        var dropped = _core.Approvals.Halt(Principal.LocalOwner, reason);
+        var dropped = _core.Approvals.Halt(CurrentPrincipal, reason); // T-0713: im Protokoll steht, wer gestoppt hat (stoppen darf jeder)
         var stopped = new List<string>();
         if (dropped > 0) stopped.Add($"{dropped} Freigaben verworfen");
         if (_dlCts is { IsCancellationRequested: false } dl) { dl.Cancel(); stopped.Add("Download angehalten"); }
@@ -61,7 +61,9 @@ public partial class MainWindow
 
     public void ResumeAll()
     {
-        _core.Approvals.Resume(Principal.LocalOwner);
+        // T-0713: Fortsetzen nur mit Freigaberecht der angemeldeten Person – ein Kinderprofil hebt keinen Not-Stopp auf
+        try { _core.Approvals.Resume(CurrentPrincipal); }
+        catch (UnauthorizedAccessException) { Toast(NurErwachsene); return; }
         HaltSummary = "";
         MarkHalt();
         Show(CurrentView is "" ? "start" : CurrentView);

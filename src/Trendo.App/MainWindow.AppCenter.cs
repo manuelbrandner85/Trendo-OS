@@ -62,15 +62,15 @@ public partial class MainWindow
         try
         {
             var change = AppChangeFor(action, p);
-            var r = AppCenter.Plan(action, p);
+            var r = AppCenter.Plan(action, p, CurrentPrincipal); // T-0713: Rolle der angemeldeten Person
             // T-0681: Die Freigabe erteilt der Mensch, nicht derselbe Klick. Ohne ausdrückliches Ja wird sie abgelehnt und nichts geändert.
             bool yes;
             try { yes = await (AppConfirm ?? AppConfirmDialog)(change); }
             catch (Exception ex) when (ex is InvalidOperationException or OperationCanceledException) { yes = false; }
             if (!yes)
             {
-                _core.Approvals.Deny(r.Id, Principal.LocalOwner);
-                _core.Audit.Append(Principal.LocalOwner.Name, "app.abgelehnt", $"{action} {p.Id}");
+                Ablehnen(r.Id);
+                _core.Audit.Append(CurrentPrincipal.Name, "app.abgelehnt", $"{action} {p.Id}");
                 _appMsg = $"{p.Name}: abgebrochen – es wurde nichts geändert.";
                 return;
             }

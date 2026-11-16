@@ -1467,21 +1467,28 @@ public sealed partial class MainWindow : Window
         return r;
     }
 
+    /// <summary>T-0713: „Fehlende kostenlose Programme installieren“ – eine Sammel-Rückfrage (je Eintrag abwählbar), je Komponente eine Freigabe,
+    /// Einrichtung nur über das Tor. Bei Abbruch oder Fehler werden die übrigen Freigaben verworfen.</summary>
     private async Task InstallAll()
     {
-        if (!_deps.HasConsent) _deps.GiveConsent(CurrentPrincipal); // B4: Rolle der angemeldeten Person
-        var todo = DependencyCatalog.All.Where(c => c.Mode is DeliveryMode.AutoUser or DeliveryMode.Included && !_deps.IsInstalled(c)).ToList();
+        var missing = DependencyCatalog.All.Where(c => c.Mode is DeliveryMode.AutoUser or DeliveryMode.Included && !_deps.IsInstalled(c)).ToList();
+        var todo = await SammelFreigabeAsync(missing, "Fehlende Programme einrichten?");
+        if (missing.Count > 0 && todo.Count == 0) _depLog.Text = "Es wurde nichts eingerichtet.";
         if (todo.Count > 0) BeginSetupOverlay("Programme werden installiert");
+        var i = 0;
         try
         {
-            for (var i = 0; i < todo.Count; i++)
+            for (; i < todo.Count; i++)
             {
-                if (SetupCancelRequested) break;
-                SetupOverlayProgress(i, todo.Count, $"{todo[i].Name} wird installiert …");
-                if (!await InstallOne(todo[i], refresh: false)) break;
+                if (SetupCancelRequested || _core.Approvals.Halted) break;
+                SetupOverlayProgress(i, todo.Count, $"{todo[i].C.Name} wird installiert …");
+                bool ok;
+                try { ok = await InstallFreigegebenAsync(todo[i].C, todo[i].Id); }
+                catch (ApprovalException ex) { _depLog.Text = ex.Message; ok = false; }
+                if (!ok && !_opt.Isolated) { i++; break; } // Testmodus richtet nie etwas ein – dort weiter, damit jede Freigabe eingelöst wird
             }
         }
-        finally { EndSetupOverlay(); }
+        finally { SammelVerwerfen(todo.Skip(i).Select(t => t.Id)); EndSetupOverlay(); }
         ReloadStudios(); Show("components");
     }
 
@@ -1498,9 +1505,9 @@ public sealed partial class MainWindow : Window
     }
     DateTime _vpCheckedAt;
 
-    /// <param name="approvalId">B4 (T-0706): Freigabe aus einer Rückfrage – dann installiert der Kern nur mit genau dieser Freigabe und mit der Rolle der angemeldeten Person.
-    /// Ohne: bisheriger Weg über die Lizenz-Zustimmung (Ersteinrichtung, „alle fehlenden installieren“) – offener Punkt, aber mit Rollenprüfung.</param>
-    private async Task<bool> InstallOne(Component c, bool refresh = true, string? approvalId = null)
+    /// <param name="approvalId">B4 (T-0706): Freigabe aus einer Rückfrage – der Kern installiert nur mit genau dieser Freigabe und mit der Rolle der angemeldeten Person.
+    /// T-0713: Pflicht. Ersteinrichtung, „alle fehlenden installieren“ und „Reparieren“ holen sie über die Sammel-Rückfrage (<see cref="SammelFreigabeAsync"/>).</param>
+    private async Task<bool> InstallOne(Component c, string approvalId, bool refresh = true)
     {
         var by = CurrentPrincipal; // B4: Rolle der angemeldeten Person – ein Kinderprofil installiert nie (Kern lehnt ab)
         _depBusy = true; _depProgress.IsVisible = true; _depProgress.IsIndeterminate = true;
@@ -1510,7 +1517,7 @@ public sealed partial class MainWindow : Window
         {
             if (!_deps.HasConsent) _deps.GiveConsent(by);
             void Line(string line) => _ui.Post(() => { if (!string.IsNullOrWhiteSpace(line)) _depLog.Text = $"{c.Name}: {line.Trim()}"; });
-            ok = await Task.Run(() => approvalId is { } id ? _deps.InstallApprovedAsync(_core.Approvals, id, by, c, Line) : _deps.InstallAsync(by, c, Line));
+            ok = await Task.Run(() => _deps.InstallApprovedAsync(_core.Approvals, approvalId, by, c, Line));
             _depLog.Text = ok ? $"{c.Name}: installiert und erkannt" : $"{c.Name}: hat nicht geklappt – im Systemcheck kannst du es erneut versuchen";
         }
         catch (Exception ex) { ok = false; _depLog.Text = $"{c.Name}: {ex.Message}"; }

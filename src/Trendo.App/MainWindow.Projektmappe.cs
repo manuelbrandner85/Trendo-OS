@@ -69,7 +69,7 @@ public partial class MainWindow
         }
         var url = new Button { Name = "btn-open-url", Content = "Trendo im Browser öffnen", IsEnabled = !_core.Offline, FontSize = 11, Margin = new Thickness(0, 12, 0, 0) }; ToolTip.SetTip(url, "Trendo-Repository im Browser öffnen (Freigabe nötig)");
         if (_core.Offline) ToolTip.SetTip(url, "Offline-Modus: deaktiviert");
-        url.Click += (_, _) => { try { _core.Integrations.PlanOpenUrl(Principal.LocalOwner, "https://github.com/manuelbrandner85/Trendo-OS"); Show("approvals"); } catch (OfflineException ex) { msg.Text = ex.Message; } };
+        url.Click += (_, _) => { try { _core.Integrations.PlanOpenUrl(CurrentPrincipal, "https://github.com/manuelbrandner85/Trendo-OS"); Show("approvals"); } catch (OfflineException ex) { msg.Text = ex.Message; } };
         left.Children.Add(url);
 
         // ── Mitte: Dateien ──
@@ -126,7 +126,7 @@ public partial class MainWindow
             right.Children.Add(H("Notiz", 13)); right.Children.Add(note);
             right.Children.Add(H("Aktionen", 13));
             var open = new Button { Name = "btn-open-folder-" + pid, Content = "Ordner im Explorer öffnen (Freigabe nötig)", FontSize = 12, HorizontalAlignment = HorizontalAlignment.Stretch };
-            open.Click += (_, _) => { _core.Integrations.PlanOpenProjectFolder(Principal.LocalOwner, pid); Show("approvals"); };
+            open.Click += (_, _) => { _core.Integrations.PlanOpenProjectFolder(CurrentPrincipal, pid); Show("approvals"); };
             right.Children.Add(open);
             if (File.Exists(Path.Combine(_core.Projects.ProjectFilesRoot(pid), "3d", "szene.json")))
             {

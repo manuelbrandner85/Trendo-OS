@@ -138,9 +138,9 @@ public class FreigabenKernUi
         // FreigabeAusRueckfrage / ExtApprove nur aus dem Ja-Knopf einer sichtbaren Rückfrage-Karte
         Assert.Empty(Hits(@"FreigabeAusRueckfrage\(", "MainWindow.Freigabe.cs", "MainWindow.AddHub.cs", "MainWindow.axaml.cs", "MainWindow.Live.cs", "MainWindow.Phone.cs", "MainWindow.Programs.cs", "MainWindow.W5Ext.cs", "MainWindow.WebApps.cs", "MainWindow.ClaudeBridge.cs")); // ClaudeBridge: Ja-Knopf der Zustimmungskarte im Claude-Bereich
         Assert.Empty(Hits(@"\bExtApprove\(", "MainWindow.W5Ext.cs", "MainWindow.W5ExtCat.cs"));
-        // Installieren nur über den Kern mit Freigabe: kein direkter Aufruf, „ohne Freigabe“ nur Ersteinrichtung/„alle fehlenden“ (offener Punkt)
-        Assert.Empty(Hits(@"_deps\.InstallAsync\(", "MainWindow.axaml.cs")); // nur in InstallOne selbst (Weg ohne Freigabe = Ersteinrichtung, offener Punkt)
-        Assert.Empty(Hits(@"InstallOne\((?![^)]*approvalId)[^)]*\)", "MainWindow.Setup.cs", "MainWindow.axaml.cs", "MainWindow.Freigabe.cs"));
+        // Installieren nur über den Kern mit Freigabe – T-0713: ohne Ausnahme (Ersteinrichtung, „alle fehlenden“ und „Reparieren“ über die Sammel-Rückfrage)
+        Assert.Empty(Hits(@"_deps\.InstallAsync\("));
+        Assert.Empty(Hits(@"InstallOne\((?![^)]*approvalId)[^)]*\)"));
         Assert.Empty(Hits(@"GiveConsent\(Principal\.LocalOwner", "Program.cs"));
         // keine Stelle, die anfragt und wenige Zeilen später selbst freigibt
         var same = new List<string>();

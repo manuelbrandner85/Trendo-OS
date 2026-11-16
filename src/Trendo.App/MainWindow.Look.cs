@@ -373,6 +373,7 @@ public sealed partial class MainWindow
         sections.Children.Add(Section("mehr", "Mehr", new WrapPanel { Children = { Nav2("Zusatzprogramme", "components"), Nav2("Online-Dienste", "keys"), Nav2("Ersteinrichtung", "einrichtung"), Nav2("Systemcheck", "systemcheck") } }));
         sections.Children.Add(new TextBlock { Text = $"Version {CrashLog.AppVersion()} · Trendo-Logo: eigener Entwurf · Hintergründe: KI-erstellt für Trendo OS", Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = _settingsSection == "mehr" });
 
+        if (PinHinweisKarte() is { } pinHint) sections.Children.Insert(0, pinHint); // T-0713: über jedem Bereich sichtbar
         var nav = new StackPanel { Spacing = 4 };
         void NavItem(string id, string label, string icon)
         {

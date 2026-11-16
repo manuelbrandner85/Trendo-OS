@@ -337,6 +337,9 @@ public class W0_SetupWizard
         w.Find<CheckBox>("wiz-pack-office").IsChecked = false; w.Find<CheckBox>("wiz-pack-ki").IsChecked = false;
         w.Find<CheckBox>("wiz-pack-dev").IsChecked = true;
         w.Find<Button>("wiz-install").Press();
+        // T-0713: erst die Sammel-Rückfrage (echter Dialog, „Abbrechen“ vorbelegt) – hier „einrichten“ für alles Gewählte
+        for (var i = 0; i < 50 && w.OwnedWindows.Count == 0; i++) { await Task.Delay(10); Dispatcher.UIThread.RunJobs(); }
+        if (w.OwnedWindows.FirstOrDefault() is { } dlg) dlg.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "sammel-ja").Press();
         for (var i = 0; i < 100 && w.TryFind<Control>("wiz-hello") is null && w.Settings.StudioPacks.Count == 0; i++) { await Task.Delay(20); Dispatcher.UIThread.RunJobs(); }
         // Datenschutz, Handy, Personen: weiter bis „Fertig“
         for (var i = 0; i < 100 && w.TryFind<Button>("wiz-done") is null; i++) { if (w.TryFind<Button>("wiz-next") is { } n) n.Press(); await Task.Delay(20); Dispatcher.UIThread.RunJobs(); }

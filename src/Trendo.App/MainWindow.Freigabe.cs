@@ -85,6 +85,15 @@ public partial class MainWindow
         return true;
     }
 
+    /// <summary>T-0713: „Nein“ der Person auf eine Rückfrage. Erwachsene lehnen im Kern ab (im Protokoll mit ihrer Rolle), ein Kinderprofil zieht die
+    /// eigene Anfrage zurück – nie mehr „im Namen des Besitzers“. Schon entschiedene oder abgelaufene Anfragen bleiben, wie sie sind.</summary>
+    internal void Ablehnen(string id)
+    {
+        if (!CanApprove) { Zurueckziehen(id); return; }
+        try { _core.Approvals.Deny(id, CurrentPrincipal); }
+        catch (ApprovalException) { }
+    }
+
     /// <summary>Offene Anfrage zurückziehen (Kinderprofil, das selbst angefragt hat). Fremde Anfragen bleiben offen und verfallen nach Ablauf.</summary>
     void Zurueckziehen(string id)
     {
@@ -138,7 +147,7 @@ public partial class MainWindow
 
     /// <summary>Wie <see cref="InstallMitFreigabe"/>, aber mit der Fortschrittsanzeige der Komponenten-Seite (InstallOne). null = abgelehnt.</summary>
     internal async Task<bool?> InstallOneMitFreigabe(Component c, string wozu, bool refresh = true) =>
-        await FreigabeAsync(InstallWirkung(c, wozu)) is { } id ? await InstallOne(c, refresh, id) : null;
+        await FreigabeAsync(InstallWirkung(c, wozu)) is { } id ? await InstallOne(c, approvalId: id, refresh: refresh) : null;
 
     /// <summary>Zusatzprogramm nach eigener Rückfrage einrichten – Ausführung nur über den Kern mit genau dieser Freigabe.
     /// null = abgelehnt bzw. nicht erlaubt (nichts geändert); sonst Ergebnis der Installation.</summary>
@@ -149,5 +158,137 @@ public partial class MainWindow
         starting?.Invoke();
         if (_opt.Isolated) { _core.Approvals.Execute(id, DependencyManager.InstallAction, c.Id, () => false); return false; } // Testmodus: Freigabe einlösen, nichts installieren
         return await Task.Run(() => _deps.InstallApprovedAsync(_core.Approvals, id, CurrentPrincipal, c, progress));
+    }
+
+    // ───────────── T-0713: Sammel-Rückfrage für Ersteinrichtung, „alle fehlenden installieren“ und „Reparieren“ ─────────────
+
+    /// <summary>Tests: ersetzt den Sammel-Dialog. Bekommt die Liste, gibt die Ids der gewählten Komponenten zurück (null = Abbrechen).
+    /// Ohne diesen Ersatz, aber mit <see cref="FreigabeConfirm"/>, gilt dessen Antwort für die ganze Liste (alle oder keine).</summary>
+    public Func<IReadOnlyList<Component>, Task<IReadOnlyCollection<string>?>>? SammelConfirm { get; set; }
+    /// <summary>Zuletzt erteilte Sammel-Freigaben (Komponente → Freigabe-Id), für Tests und Anzeige.</summary>
+    public IReadOnlyList<(Component C, string Id)> LastSammel { get; private set; } = [];
+
+    /// <summary>Gültigkeit einer Sammel-Freigabe: lang genug für eine ganze Einrichtung nacheinander. Was nicht eingelöst wird, verwirft
+    /// <see cref="SammelVerwerfen"/> am Ende sofort.</summary>
+    internal static readonly TimeSpan SammelTtl = TimeSpan.FromHours(2);
+
+    /// <summary>Woher das Programm kommt (für die Rückfrage).</summary>
+    internal static string Herkunft(Component c) => c switch
+    {
+        { Mode: DeliveryMode.Included } => "Trendo-Vollpaket (Prüfsumme wird kontrolliert)" + (c.WingetId is { } w ? $", sonst offizielle Quelle über winget ({w})" : ""),
+        { PostInstall: not null } => "Ollama-Modellbibliothek (offizielle Quelle)",
+        { PortableZip: { } url } when Uri.TryCreate(url, UriKind.Absolute, out var u) => $"offizieller Download von {u.Host}, feste Prüfsumme",
+        { WingetId: { } w } => $"offizielle Quelle über winget ({w})",
+        { OfficialUrl: { } o } when Uri.TryCreate(o, UriKind.Absolute, out var u) => "offizielle Quelle " + u.Host,
+        _ => "offizielle Quelle",
+    };
+
+    /// <summary>Was die Einrichtung auf dem PC bewirkt (für die Rückfrage).</summary>
+    internal static string WirkungVon(Component c) => c.Mode == DeliveryMode.AutoElevated
+        ? "wird für alle Benutzer installiert – Windows fragt einmal nach Administratorrechten"
+        : c.PostInstall is not null ? "wird in die lokale KI geladen (bleibt auf diesem PC)" : "wird nur für dich eingerichtet, ohne Administratorrechte";
+
+    /// <summary>Eine Zeile je Komponente: Wofür, Wirkung, Lizenz, Größe, Herkunft.</summary>
+    internal static string SammelZeile(Component c) =>
+        $"Wofür: {c.Purpose}\nWirkung: {WirkungVon(c)}\nLizenz: {c.License} · Größe: {(c.ApproxMb > 0 ? $"etwa {c.ApproxMb} MB" : "klein")}\nWoher: {Herkunft(c)}";
+
+    /// <summary>Eine Rückfrage mit der Liste aller Komponenten (je Eintrag abwählbar, „Abbrechen“ vorbelegt). Für jede gewählte Komponente entsteht
+    /// genau EINE Freigabe im Kern (Anfrage → Freigabe durch die angemeldete Person); eingelöst wird sie nur über <see cref="InstallFreigegebenAsync"/>
+    /// bzw. <c>DependencyManager.InstallApprovedAsync</c>. Kinderprofil: keine Rückfrage, keine Freigabe. Leere Liste = nichts freigegeben.</summary>
+    internal async Task<IReadOnlyList<(Component C, string Id)>> SammelFreigabeAsync(IReadOnlyList<Component> comps, string titel)
+    {
+        LastSammel = [];
+        comps = comps.DistinctBy(c => c.Id).ToList();
+        if (comps.Count == 0) return [];
+        if (!CanApprove)
+        {
+            _core.Audit.Append(CurrentPrincipal.Name, "freigabe.nicht.erlaubt", $"{DependencyManager.InstallAction} sammel:{string.Join(",", comps.Select(c => c.Id))}");
+            Toast(NurErwachsene); return [];
+        }
+        IReadOnlyCollection<string>? chosen;
+        try
+        {
+            chosen = SammelConfirm is { } sc ? await sc(comps)
+                : FreigabeConfirm is { } fc ? (await fc(new Wirkung(DependencyManager.InstallAction, "sammel", titel, string.Join("\n\n", comps.Select(c => c.Name + "\n" + SammelZeile(c))), "Einrichten")) ? comps.Select(c => c.Id).ToList() : null)
+                : await SammelDialog(comps, titel);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or OperationCanceledException) { chosen = null; }
+        var pick = comps.Where(c => chosen?.Contains(c.Id) == true).ToList();
+        _core.Audit.Append(CurrentPrincipal.Name, pick.Count == 0 ? "freigabe.nein" : "freigabe.sammel",
+            $"gewählt={string.Join(",", pick.Select(c => c.Id))} abgewählt={string.Join(",", comps.Except(pick).Select(c => c.Id))}");
+        if (pick.Count == 0) return [];
+        var granted = new List<(Component, string)>();
+        foreach (var c in pick)
+        {
+            ApprovalRequest r;
+            try { r = _core.Approvals.Request(CurrentPrincipal, DependencyManager.InstallAction, $"„{c.Name}“ einrichten", c.Id, SammelTtl, SammelZeile(c)); }
+            catch (UnauthorizedAccessException) { Toast(NurErwachsene); break; }
+            LastFreigabe = r;
+            if (!FreigabeErteilen(r.Id)) { SammelVerwerfen(granted.Select(g => g.Item2).Append(r.Id)); return []; } // Not-Stopp o. Ä.: nichts halb freigegeben lassen
+            granted.Add((c, r.Id));
+        }
+        return LastSammel = granted;
+    }
+
+    /// <summary>Nicht eingelöste Sammel-Freigaben sofort verwerfen (Abbruch, Fehler). Danach kann keine davon mehr etwas ausführen.</summary>
+    internal void SammelVerwerfen(IEnumerable<string> ids)
+    {
+        foreach (var id in ids)
+            try { _core.Approvals.Discard(id, CurrentPrincipal); }
+            catch (UnauthorizedAccessException) { }
+    }
+
+    /// <summary>Eine Komponente mit genau ihrer Sammel-Freigabe einrichten. Testmodus: Freigabe einlösen, nichts installieren (wie <see cref="InstallMitFreigabe"/>);
+    /// mit <see cref="InstallOverride"/> läuft der Ersatz im Tor.</summary>
+    internal async Task<bool> InstallFreigegebenAsync(Component c, string approvalId)
+    {
+        if (!_deps.HasConsent) _deps.GiveConsent(CurrentPrincipal);
+        if (InstallOverride is { } fake) return await _core.Approvals.Execute(approvalId, DependencyManager.InstallAction, c.Id, () => fake(c));
+        if (_opt.Isolated)
+        {
+            _core.Approvals.Execute(approvalId, DependencyManager.InstallAction, c.Id, () => false);
+            _core.Audit.Append(CurrentPrincipal.Name, "deps.install.testmodus", c.Id);
+            return false;
+        }
+        return await InstallOne(c, approvalId: approvalId, refresh: false);
+    }
+
+    /// <summary>Sammel-Rückfrage im eigenen Fenster: je Komponente ein Haken (vorbelegt) mit Wofür, Wirkung, Lizenz, Größe und Herkunft.
+    /// „Abbrechen“ ist vorbelegt, Esc und Schließen lehnen alles ab. Ohne Haken ist „Einrichten“ gesperrt.</summary>
+    async Task<IReadOnlyCollection<string>?> SammelDialog(IReadOnlyList<Component> comps, string titel)
+    {
+        var dlg = new Window { Title = titel, Width = 560, MaxHeight = 720, SizeToContent = SizeToContent.Height, CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        var yes = new Button { Name = "sammel-ja", Background = Accent };
+        var no = new Button { Name = "sammel-nein", Content = "Abbrechen", IsDefault = true, IsCancel = true };
+        var sum = new TextBlock { Name = "sammel-summe", FontSize = 12, TextWrapping = TextWrapping.Wrap };
+        var boxes = new List<(CheckBox Box, Component C)>();
+        var list = new StackPanel { Spacing = 8 };
+        foreach (var c in comps)
+        {
+            var cb = new CheckBox { Name = "sammel-" + c.Id, IsChecked = true, Content = new StackPanel { Spacing = 2, Children = {
+                new TextBlock { Text = c.Name, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Name = "sammel-text-" + c.Id, Text = SammelZeile(c), FontSize = 11.5, TextWrapping = TextWrapping.Wrap } } } };
+            boxes.Add((cb, c)); list.Children.Add(cb);
+        }
+        void Update()
+        {
+            var on = boxes.Where(b => b.Box.IsChecked == true).Select(b => b.C).ToList();
+            sum.Text = $"{on.Count} von {comps.Count} ausgewählt · zusammen etwa {on.Sum(c => c.ApproxMb)} MB";
+            yes.Content = on.Count == 0 ? "Nichts ausgewählt" : $"{on.Count} einrichten";
+            yes.IsEnabled = on.Count > 0;
+        }
+        foreach (var (b, _) in boxes) b.IsCheckedChanged += (_, _) => Update();
+        Update();
+        yes.Click += (_, _) => dlg.Close(boxes.Where(b => b.Box.IsChecked == true).Select(b => b.C.Id).ToList());
+        no.Click += (_, _) => dlg.Close(null);
+        dlg.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Escape) { e.Handled = true; dlg.Close(null); } };
+        dlg.Content = new StackPanel { Margin = new Thickness(16), Spacing = 10, Children = {
+            new TextBlock { Text = titel, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+            new TextBlock { Name = "sammel-intro", Text = "Trendo lädt diese Programme und richtet sie auf diesem PC ein. Nimm den Haken weg bei allem, was du nicht möchtest. Jedes Programm wird nur mit deiner Freigabe eingerichtet und steht im Protokoll.", TextWrapping = TextWrapping.Wrap },
+            new ScrollViewer { MaxHeight = 440, Content = list },
+            sum,
+            new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { no, yes } } } };
+        dlg.Opened += (_, _) => no.Focus();
+        return await dlg.ShowDialog<List<string>?>(this);
     }
 }

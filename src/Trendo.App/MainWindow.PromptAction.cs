@@ -338,7 +338,7 @@ public partial class MainWindow
             }
         }
 
-        StudioExecutionContext Ctx(string project) => new(project, Principal.LocalOwner, CancellationToken.None, ResourceBudget.Default);
+        StudioExecutionContext Ctx(string project) => new(project, CurrentPrincipal, CancellationToken.None, ResourceBudget.Default);
 
         check.Click += async (_, _) =>
         {
@@ -417,7 +417,7 @@ public partial class MainWindow
             }
             try
             {
-                var result = PromptFlow.Cancel(_promptProject, _promptRun, Principal.LocalOwner, Ctx(_promptProject));
+                var result = PromptFlow.Cancel(_promptProject, _promptRun, CurrentPrincipal, Ctx(_promptProject));
                 ShowResult(result);
             }
             catch (Exception ex)

@@ -68,6 +68,7 @@ if (shot is "brief" or "fenster" or "seite")
         prepared.ProjectsFolder = Path.Combine(root, "projekte");
     }
     prepared.Save(root);
+    if (Environment.GetEnvironmentVariable("TRENDO_PIN_HINT") is { Length: > 0 }) new PersonStore(root).Add("Kind", "emoji:🐻", child: true); // T-0713: Kinderprofil neben Profil ohne PIN
 }
 var core = new TrendoCore(root, new InMemorySecretStore(), new NoopL());
 if (args.Length > 4) new UserSettings { Theme = args[4], SetupDone = true, Wallpaper = args.Length > 5 ? args[5] : "abendrot" }.Save(root);

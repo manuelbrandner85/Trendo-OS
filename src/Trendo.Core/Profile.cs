@@ -139,6 +139,17 @@ public sealed class PersonStore(string baseRoot)
     }
 
     void Save(List<Person> all) { Directory.CreateDirectory(baseRoot); File.WriteAllText(FileOf, JsonSerializer.Serialize(all)); }
+
+    /// <summary>T-0713: Erwachsenen-Profile ohne PIN oder Passwort – nur, solange es auch ein Kinderprofil gibt. Dann kann ein Kind über „Wechseln“
+    /// in ein solches Profil gehen und dort freigeben; die Rollentrennung wirkt nicht. Die Hauptperson hat die Kennung „haupt“. Nur ein Hinweis, nichts wird erzwungen.</summary>
+    public IReadOnlyList<(string Id, string Name)> AdultsWithoutLockBesideChild()
+    {
+        var main = UserSettings.Load(baseRoot);
+        var profiles = new List<(string Id, string Name, bool Child)> { ("haupt", main.Name, main.Child) };
+        foreach (var p in All()) profiles.Add((p.Id, p.Name, p.Child || UserSettings.Load(RootOf(p.Id)).Child));
+        if (!profiles.Any(p => p.Child)) return [];
+        return profiles.Where(p => !p.Child && !new ProfileLock(RootOf(p.Id)).Enabled).Select(p => (p.Id, p.Name)).ToList();
+    }
 }
 
 /// <summary>B3: Wofür nutzt du Trendo? Aus den Antworten werden Studio-Pakete und Desktop-/Handy-Symbole.</summary>

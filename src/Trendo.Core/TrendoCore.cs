@@ -21,7 +21,7 @@ public sealed class TrendoCore
         Directory.CreateDirectory(DataRoot);
         Audit = new AuditLog(Path.Combine(DataRoot, "audit", "audit.jsonl"));
         Projects = new ProjectStore(Path.Combine(DataRoot, "projects"), Audit);
-        Approvals = new ApprovalGate(Audit, time);
+        Approvals = new ApprovalGate(Audit, time, Path.Combine(DataRoot, "freigaben", "offen.json")); // T-0713: offene, fortsetzbare Anfragen überleben einen Neustart
         var store = secrets ?? SecretStoreFactory.CreateDefault();
         Secrets = PersonStore.IdOf(DataRoot) is { } person ? new ScopedSecretStore(store, "person-" + person) : store; // jede Person eigene Schlüssel
         Integrations = new Integrations(Approvals, Projects, launcher ?? new ShellProcessLauncher(), () => Offline);
