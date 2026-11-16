@@ -53,7 +53,10 @@ public class W4_Core07_DevStudio
             Assert.True(r.Ok, r.Err + r.Out);
         }
         else fehlt.Add(".NET");
-        Assert.False(DevStudio.RunTests(DevStudio.Create(root, "web", "w")).Ok);
+        // T-0688: die Web-Vorlage bringt jetzt echte Tests mit (node --test) – sie müssen bestehen; ein Ordner ohne Tests hat weiter keinen Test
+        if (Cli.Find("node") is not null) { var w = DevStudio.RunTests(DevStudio.Create(root, "web", "w")); Assert.True(w.Ok, w.Err + w.Out); }
+        var leer = Path.Combine(root, "leer"); Directory.CreateDirectory(leer); File.WriteAllText(Path.Combine(leer, "index.html"), "<p>x</p>");
+        Assert.False(DevStudio.RunTests(leer).Ok);
         // T-0687: fehlt ein Werkzeug, ist dessen Vorlage ungeprüft – ehrlich überspringen statt grün melden
         if (fehlt.Count > 0) Trendo.Core.Tests.Ueberspringen.Weil(string.Join(", ", fehlt) + " fehlt auf diesem PC – die Vorlage dazu wurde nicht gebaut und getestet.");
     }
