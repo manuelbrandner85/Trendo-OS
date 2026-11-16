@@ -12,7 +12,10 @@ public partial class MainWindow
 {
     private WorkflowEngine? _wf;
     public static string WorkflowHome { get; set; } = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-    public WorkflowEngine Workflows => _wf ??= new WorkflowEngine(_core.DataRoot, _core.Audit, _core.Approvals, [WorkflowHome]) { Summarize = async t => { var a = await Intel.AskAsync(new KiRequest("Fasse diesen Text in 5 Stichpunkten zusammen:\n\n" + (t.Length > 8000 ? t[..8000] : t), PreferredModel: KiModelName, UseKnowledge: false)); return a.Ok ? a.Text : null; } };
+    public WorkflowEngine Workflows => _wf ??= new WorkflowEngine(_core.DataRoot, _core.Audit, _core.Approvals, [WorkflowHome]) { Summarize = async t => { var a = await Intel.AskAsync(new KiRequest("Fasse diesen Text in 5 Stichpunkten zusammen:\n\n" + (t.Length > 8000 ? t[..8000] : t), PreferredModel: KiModelName, UseKnowledge: false)); return a.Ok ? a.Text : null; },
+        // T-0698: Schritt „Agent ausführen“ – Agent läuft im Takt des Ablaufs, ohne Person (Wirkungen nach außen bleiben blockiert)
+        RunAgent = (id, file, ct) => { var ki = AgentKi(Agents.Definition(id)?.Model ?? "", out var pref); return Agents.RunForWorkflowAsync(id, file, ki, AgentSvc(null), ct, pref); },
+        AgentName = id => Agents.Definition(id)?.Name };
     public WfRun? LastWfRun { get; private set; }
     /// <summary>Letzter Fehler des Zeitplans (null = keiner). Früher wurden Fehler hier stumm verschluckt (Prüfung 04.11.2026).</summary>
     public string? LastWfError { get; private set; }
@@ -268,10 +271,12 @@ public partial class MainWindow
             var sub = s.Kind switch
             {
                 StepKind.OrdnerAnlegen => HomePath(s.To), StepKind.TextSchreiben => HomePath(s.To), StepKind.Zippen => $"{HomePath(s.From)} → {HomePath(s.To)}",
-                StepKind.DatumVoranstellen => $"{s.Pattern} in {HomePath(s.From)}", _ => $"{s.Pattern} aus {HomePath(s.From)} → {HomePath(s.To)}",
+                StepKind.DatumVoranstellen => $"{s.Pattern} in {HomePath(s.From)}",
+                StepKind.AgentAusfuehren => Agents.Definition(s.Text)?.Name is { } an ? $"Agent „{an}“" : "",
+                _ => $"{s.Pattern} aus {HomePath(s.From)} → {HomePath(s.To)}",
             };
-            var risky = s.Kind is StepKind.Verschieben or StepKind.DatumVoranstellen;
-            var node = Node($"wf-node-{i}", i, s.Kind switch { StepKind.OrdnerAnlegen => "📁", StepKind.Kopieren => "📄", StepKind.Verschieben => "🚚", StepKind.DatumVoranstellen => "📅", StepKind.TextSchreiben => "✏", StepKind.Zippen => "🗜", _ => "✨" },
+            var risky = s.Kind is StepKind.Verschieben or StepKind.DatumVoranstellen or StepKind.AgentAusfuehren;
+            var node = Node($"wf-node-{i}", i, s.Kind switch { StepKind.OrdnerAnlegen => "📁", StepKind.Kopieren => "📄", StepKind.Verschieben => "🚚", StepKind.DatumVoranstellen => "📅", StepKind.TextSchreiben => "✏", StepKind.Zippen => "🗜", StepKind.AgentAusfuehren => "🤖", _ => "✨" },
                 $"{i + 1}. {WorkflowEngine.StepLabel(s.Kind)}" + (risky ? "  · braucht Freigabe" : ""), sub.Length == 0 ? "– noch nicht eingestellt –" : sub, risky ? "#B45309" : "#1D4ED8", WfNode == i, Badge(i).Text, Badge(i).Color, probing && _wfProbeStep == i);
             // ziehen = umsortieren, Klick = auswählen
             Point? from = null; var dragged = false;
@@ -343,9 +348,18 @@ public partial class MainWindow
             var del = new Button { Name = "wf-edit-delete", Content = "Schritt löschen" };
             del.Click += (_, _) => { WfChange(w, x => x.Steps.RemoveAt(idx), $"Schritt {idx + 1} gelöscht."); WfNode = Math.Min(idx, w.Steps.Count - 1); Show("ablaeufe"); };
             sp.Children.Add(H($"Schritt {idx + 1}", 14)); sp.Children.Add(L("Was", kind));
-            if (s.Kind is not (StepKind.OrdnerAnlegen or StepKind.TextSchreiben)) sp.Children.Add(L("Von Ordner", from));
-            if (s.Kind is not StepKind.DatumVoranstellen) sp.Children.Add(L(s.Kind is StepKind.OrdnerAnlegen ? "Ordner" : s.Kind is StepKind.TextSchreiben or StepKind.Zippen ? "Datei" : "Nach", to));
-            if (s.Kind is not (StepKind.OrdnerAnlegen or StepKind.TextSchreiben)) sp.Children.Add(L("Welche Dateien", pat));
+            if (s.Kind is StepKind.AgentAusfuehren)
+            {
+                // T-0698: Agent wählen (aus „KI-Agenten bauen“); die Kennung steht im Textfeld des Schritts
+                var defs = Agents.Definitions().ToList();
+                var pick = new ComboBox { Name = "wf-edit-agent", ItemsSource = defs.Select(x => x.Name).ToList(), SelectedIndex = defs.FindIndex(x => x.Id == s.Text), PlaceholderText = defs.Count == 0 ? "Noch kein Agent – erst unter „KI-Agenten bauen“ anlegen" : "Agent wählen", HorizontalAlignment = HorizontalAlignment.Stretch };
+                pick.SelectionChanged += (_, _) => { if (pick.SelectedIndex >= 0) text.Text = defs[pick.SelectedIndex].Id; };
+                sp.Children.Add(L("Welcher Agent", pick));
+                sp.Children.Add(P("Der Agent arbeitet in seinem eigenen Projekt. Bei „Neue Datei“ bekommt er die Datei in „eingang/“. Etwas nach außen geben kann er hier nicht – dafür fehlt deine Zustimmung im Moment des Laufs.", Muted, 11));
+            }
+            if (s.Kind is not (StepKind.OrdnerAnlegen or StepKind.TextSchreiben or StepKind.AgentAusfuehren)) sp.Children.Add(L("Von Ordner", from));
+            if (s.Kind is not (StepKind.DatumVoranstellen or StepKind.AgentAusfuehren)) sp.Children.Add(L(s.Kind is StepKind.OrdnerAnlegen ? "Ordner" : s.Kind is StepKind.TextSchreiben or StepKind.Zippen ? "Datei" : "Nach", to));
+            if (s.Kind is not (StepKind.OrdnerAnlegen or StepKind.TextSchreiben or StepKind.AgentAusfuehren)) sp.Children.Add(L("Welche Dateien", pat));
             if (s.Kind is StepKind.TextSchreiben) sp.Children.Add(L("Text", text));
             sp.Children.Add(new WrapPanel { Children = { save, new Border { Width = 6 }, up, new Border { Width = 4 }, down, new Border { Width = 6 }, del } });
             sp.Children.Add(P("Erlaubt sind nur Ordner unter deinem Benutzerordner. Verschieben und Umbenennen laufen erst nach deiner Freigabe.", Muted, 11));

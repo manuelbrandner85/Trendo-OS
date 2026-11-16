@@ -6,7 +6,8 @@ using System.Text.Json;
 namespace Trendo.Core;
 
 public enum TriggerKind { Manuell, Taeglich, Intervall, NeueDatei }
-public enum StepKind { OrdnerAnlegen, Kopieren, Verschieben, DatumVoranstellen, TextSchreiben, Zippen, KiZusammenfassen }
+/// <summary>T-0698: <see cref="AgentAusfuehren"/> hinten angehängt – gespeicherte Abläufe (Zahlwerte) bleiben lesbar.</summary>
+public enum StepKind { OrdnerAnlegen, Kopieren, Verschieben, DatumVoranstellen, TextSchreiben, Zippen, KiZusammenfassen, AgentAusfuehren }
 
 public sealed class WfStep
 {
@@ -39,7 +40,8 @@ public sealed class Workflow
     public DateTimeOffset? LastAttempt { get; set; }
 
     public string Hash() => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { Trigger, At, EveryMinutes, WatchFolder, WatchPattern, Steps }))))[..16];
-    public bool NeedsApproval => Steps.Any(s => s.Kind is StepKind.Verschieben or StepKind.DatumVoranstellen);
+    /// <summary>T-0698: Ein Agent handelt selbstständig – ein Ablauf mit „Agent ausführen“ braucht wie Verschieben/Umbenennen deine Freigabe.</summary>
+    public bool NeedsApproval => Steps.Any(s => s.Kind is StepKind.Verschieben or StepKind.DatumVoranstellen or StepKind.AgentAusfuehren);
     public bool IsApproved => !NeedsApproval || ApprovedHash == Hash();
 }
 
@@ -82,6 +84,10 @@ public sealed class WorkflowEngine
     private readonly IReadOnlyList<string> _allowed;
     private readonly List<Workflow> _items;
     public Func<string, Task<string?>>? Summarize { get; set; }
+    /// <summary>T-0698: Schritt „Agent ausführen“ – Agent-Kennung, auslösende Datei (oder null), Abbruch (Not-Stopp). Kein eigener Zeitgeber: der Agent läuft im Takt dieses Ablaufs.</summary>
+    public Func<string, string?, CancellationToken, Task<(bool Ok, string Summary)>>? RunAgent { get; set; }
+    /// <summary>T-0698: Anzeigename eines Agenten für Protokoll und Bausteine.</summary>
+    public Func<string, string?>? AgentName { get; set; }
     /// <summary>T-0681: So oft wird ein fehlgeschlagener Ablauf Takt für Takt erneut versucht; danach erst wieder zum nächsten regulären Zeitpunkt.</summary>
     public const int MaxRetries = 3;
     /// <summary>T-0681: Meldung, wenn die Ablaufdatei beim Start beschädigt oder nicht lesbar war (null = alles in Ordnung).</summary>
@@ -152,6 +158,7 @@ public sealed class WorkflowEngine
     {
         StepKind.OrdnerAnlegen => "Ordner anlegen", StepKind.Kopieren => "Dateien kopieren", StepKind.Verschieben => "Dateien verschieben",
         StepKind.DatumVoranstellen => "Datum vor den Namen setzen", StepKind.TextSchreiben => "Textdatei schreiben", StepKind.Zippen => "Als ZIP packen",
+        StepKind.AgentAusfuehren => "Agent ausführen",
         _ => "Mit KI zusammenfassen",
     };
 
@@ -271,6 +278,15 @@ public sealed class WorkflowEngine
                             if (r is null) throw new InvalidOperationException("Die KI ist gerade nicht erreichbar.");
                             Directory.CreateDirectory(Path.GetDirectoryName(dest)!); File.WriteAllText(dest, r);
                         }
+                        break;
+                    case StepKind.AgentAusfuehren:
+                        if (s.Text.Trim().Length == 0) throw new InvalidOperationException("Wähle den Agenten, der hier laufen soll.");
+                        lines.Add($"Agent ausführen: {AgentName?.Invoke(s.Text.Trim()) ?? s.Text.Trim()}{(triggerFile is null ? "" : $" mit {Path.GetFileName(triggerFile)}")}");
+                        if (dryRun) break;
+                        if (RunAgent is null) throw new InvalidOperationException("Agenten sind hier nicht angeschlossen.");
+                        var (agentOk, agentSum) = await RunAgent(s.Text.Trim(), triggerFile, halt);
+                        lines.Add(agentSum);
+                        if (!agentOk) throw new InvalidOperationException(agentSum);
                         break;
                 }
             }
