@@ -62,6 +62,12 @@ public sealed class ProgramSpec(string key, string studio, string title)
     public string? PrimaryExport { get; init; }
     /// <summary>V-09 (T-0700): Was die Hauptaktion gerade verhindert (fehlendes Modell, Werkzeug, Konto) – null, wenn nichts fehlt. Der Hinweis steht direkt neben der Hauptaktion.</summary>
     public Func<ProgramDocument, ProgramBlocker?>? Blocker { get; init; }
+    /// <summary>T-0710: Menü der Menüleiste je Menüband-Gruppe, wenn es anders heißen soll als die Gruppe (z. B. „Werkzeuge“ → „Bild“). Fehlt = Name der Gruppe;
+    /// „Datei“, „Bearbeiten“, „Ansicht“ und „Hilfe“ legen die Gruppe in das Standardmenü.</summary>
+    public Dictionary<string, string> MenuNames { get; init; } = [];
+    /// <summary>T-0710: fachliche Einträge, die nicht im Menüband stehen (eigene Menüs oder Ergänzungen der Standardmenüs) – mit denselben Handlern wie die Programmfunktionen.
+    /// Kürzel, die hier stehen, löst die Hülle im Programm aus.</summary>
+    public Func<ProgramDocument, IEnumerable<MenuTop>>? Menus { get; init; }
     public int LevelOf(ProgramCmd c) => Math.Max(c.Level, CmdLevels.GetValueOrDefault(c.Name));
 }
 
@@ -532,11 +538,13 @@ public partial class MainWindow
         cards.AddRange(ProgramSafetyCards(key, d)); // T-0680: Sicherung gefunden, anderes Fenster, von außen geändert, beschädigt
         if (ProgramIntro(key) is { } pi) cards.Add(pi); // E8: kurze Einführung beim ersten Öffnen
         Panel root;
+        List<MenuTop> menus;
         if (d is null)
         {
             // Startseite: Name und Erklärsatz stehen im Seitenkopf (und hinter „?“)
             if (errCard is not null) cards.Add(errCard); else if (msg is not null) cards.Add(ResultCard(msg));
-            root = new StackPanel { Name = "prog-root", Spacing = 10, Children = { ProgramStartBand(spec) } };
+            menus = ProgramStartMenus(spec);
+            root = new StackPanel { Name = "prog-root", Spacing = 10, Children = { ProgramStartBand(spec, OsStyle ? null : MenuBarOf(menus)) } };
             root.Children.AddRange(cards); root.Children.Add(ProgramStart(spec));
         }
         else
@@ -544,9 +552,11 @@ public partial class MainWindow
             // T-0686 (V-01): in jedem Programm derselbe schmale Kopf – eine Zeile mit Programmname, Dokumenttitel und Speicherstand, darunter sofort die Werkzeuge.
             // Vorher hatten nur die Programme in voller Fensterhöhe diesen Kopf; alle anderen bekamen zusätzlich Seitenkopf-Karte, Hinweis-Karte mit „Kopieren“ und eine eigene Reiterzeile.
             var parts = ProgramWorkParts(spec, d, docs);
+            menus = parts.Menus;
             // lange Ergebnisse und Fehler bleiben eine gut lesbare Karte; kurze Hinweise („Vorlage … geöffnet.“) stehen in der Kopfzeile
             var asCard = msg is not null && errCard is null && !spec.FillHeight && (isErr || msg.Length > 140 || msg.Contains('\n'));
-            var head = ProgramHead(spec, d, docs, parts.Tabs, errCard is null && !asCard ? msg : null, isErr);
+            // T-0710: die Menüleiste steht in der Kopfzeile (keine zusätzliche Zeile – die Arbeitsfläche bleibt im oberen Drittel); im Windows-Stil steht sie im Kopf des Stils
+            var head = ProgramHead(spec, d, docs, parts.Tabs, errCard is null && !asCard ? msg : null, isErr, OsStyle ? null : MenuBarOf(menus));
             if (errCard is not null) cards.Add(errCard); else if (asCard) cards.Add(ResultCard(msg!));
             if (spec.FillHeight)
             {
@@ -567,15 +577,17 @@ public partial class MainWindow
         }
         root.KeyDown += (_, e) =>
         {
-            if (e.KeyModifiers != KeyModifiers.Control) return;
-            switch (e.Key)
-            {
-                case Key.S when d is not null: ProgramRun(key, () => ProgramSave(key)); e.Handled = true; break;
-                case Key.Z when d is not null: ProgramRun(key, () => d.Undo()); e.Handled = true; break;
-                case Key.Y when d is not null: ProgramRun(key, () => d.Redo()); e.Handled = true; break;
-                case Key.N: ProgramRun(key, () => ProgramNew(key)); e.Handled = true; break;
-                case Key.W when d is not null: ProgramRun(key, () => { ProgramKeep(key, d); ProgramClose(key, _progActive.GetValueOrDefault(key)); }); e.Handled = true; break;
-            }
+            if (e.KeyModifiers == KeyModifiers.Control)
+                switch (e.Key)
+                {
+                    case Key.S when d is not null: ProgramRun(key, () => ProgramSave(key)); e.Handled = true; break;
+                    case Key.Z when d is not null: ProgramRun(key, () => d.Undo()); e.Handled = true; break;
+                    case Key.Y when d is not null: ProgramRun(key, () => d.Redo()); e.Handled = true; break;
+                    case Key.N: ProgramRun(key, () => ProgramNew(key)); e.Handled = true; break;
+                    case Key.W when d is not null: ProgramRun(key, () => { ProgramKeep(key, d); ProgramClose(key, _progActive.GetValueOrDefault(key)); }); e.Handled = true; break;
+                }
+            // T-0710: weitere Kürzel der Menüleiste (Strg+O, Strg+Umschalt+S …) – derselbe Eintrag wie im Menü
+            if (!e.Handled && MenuShortcut(menus, e)) e.Handled = true;
         };
         ProgramOneGold(root); // V-03: je Ansicht genau ein goldener Knopf
         if (d is { Dirty: true }) ProgramSaveSoon(); // E3: kurz nach der letzten Änderung von selbst speichern
@@ -583,19 +595,20 @@ public partial class MainWindow
     }
 
     /// <summary>Startseite (kein Dokument offen): nur die Stufenwahl; Programme in voller Fensterhöhe nennen hier ihren eigenen Namen (der Seitenkopf nennt das Studio).</summary>
-    Control ProgramStartBand(ProgramSpec spec)
+    Control ProgramStartBand(ProgramSpec spec, Control? menuBar = null)
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 10 };
+        if (menuBar is not null) grid.Children.Add(menuBar); // T-0710: Menüleiste auch auf der Startseite (Neu, Öffnen, Zuletzt, Bedienstufe, Hilfe)
         if (spec.FillHeight)
-            grid.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = {
+            grid.Children.Add(Pos(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = {
                 new TextBlock { Text = spec.Title, Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold },
-                new TextBlock { Text = spec.Sentence, Foreground = Muted, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis } } });
-        grid.Children.Add(Pos(LevelArea(spec.Key), 1));
+                new TextBlock { Text = spec.Sentence, Foreground = Muted, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis } } }, 1));
+        grid.Children.Add(Pos(LevelArea(spec.Key), 2));
         return new Border { Name = "prog-band", BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(2, 4, 2, 8), Child = grid };
     }
 
     /// <summary>T-0686 (V-01, V-08): die eine Kopfzeile eines offenen Dokuments – Programmname · Dokumenttitel (änderbar) · Reiter · kurzer Hinweis · Speicherstand · „Mehr Werkzeuge“ bzw. Stufenwahl · „?“.</summary>
-    Control ProgramHead(ProgramSpec spec, ProgramDocument d, List<ProgramDocument> docs, Panel? tabs, string? msg, bool msgIsError)
+    Control ProgramHead(ProgramSpec spec, ProgramDocument d, List<ProgramDocument> docs, Panel? tabs, string? msg, bool msgIsError, Control? menuBar = null)
     {
         var key = spec.Key;
         var name = new TextBlock { Name = "prog-name", Text = spec.Title, Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0) };
@@ -617,8 +630,10 @@ public partial class MainWindow
         ToolTip.SetTip(help, "Was kann ich hier tun?");
         help.Click += (_, _) => { if (_hintHost.Children.Count > 0) { _hintHost.Children.Clear(); return; } ShowHelp(key, force: true); };
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,*,Auto,Auto"), ColumnSpacing = 10 };
-        grid.Children.Add(name); grid.Children.Add(Pos(title, 1));
+        // T-0710: Spalte 0 = Menüleiste (Datei · Bearbeiten · …), dann Name, Titel, Reiter, Hinweis, Speicherstand, Stufe/Hilfe – eine Zeile
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*,Auto,Auto"), ColumnSpacing = 10, RowDefinitions = new RowDefinitions("Auto") };
+        if (menuBar is not null) grid.Children.Add(menuBar);
+        grid.Children.Add(Pos(name, 1)); grid.Children.Add(Pos(title, 2));
         if (tabs is not null)
         {
             // der Titel steht schon im Feld daneben: bei einem einzigen Dokument bleibt nur „×“ und „＋“ sichtbar, ab zwei Dokumenten die Reiter zum Wechseln
@@ -626,8 +641,8 @@ public partial class MainWindow
             // „Einfach“ mit einem Dokument: auch „＋“ bleibt weg („Neu“ steht unter „Mehr“, Strg+N geht weiter) – ein Knopf weniger in der Kopfzeile
             if (docs.Count == 1 && IsSimple && tabs.Children.Count > 0) tabs.Children[^1].IsVisible = false;
             tabs.VerticalAlignment = VerticalAlignment.Center;
-            if (docs.Count > 3) { grid.RowDefinitions = new RowDefinitions("Auto,Auto"); Grid.SetRow(tabs, 1); Grid.SetColumnSpan(tabs, 6); tabs.Margin = new Thickness(0, 6, 0, 0); grid.Children.Add(tabs); }
-            else grid.Children.Add(Pos(tabs, 2));
+            if (docs.Count > 3) { grid.RowDefinitions = new RowDefinitions("Auto,Auto"); Grid.SetRow(tabs, 1); Grid.SetColumnSpan(tabs, 7); tabs.Margin = new Thickness(0, 6, 0, 0); grid.Children.Add(tabs); }
+            else grid.Children.Add(Pos(tabs, 3));
         }
         // „Neues Dokument.“ / „Vorlage … geöffnet.“ sagt nur, was gerade geschah: nach ein paar Sekunden verschwindet es wieder (die Meldung selbst bleibt abrufbar)
         var passing = msg is not null && !msgIsError && (msg == "Neues Dokument." || msg.StartsWith("Vorlage „", StringComparison.Ordinal));
@@ -636,7 +651,7 @@ public partial class MainWindow
         {
             var note = new SelectableTextBlock { Name = "prog-msg", Text = msg, Foreground = msgIsError ? Text : Muted, FontSize = 12.5, FontWeight = msgIsError ? FontWeight.SemiBold : FontWeight.Normal, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
             ToolTip.SetTip(note, msg);
-            grid.Children.Add(Pos(note, 3));
+            grid.Children.Add(Pos(note, 4));
             if (passing && _progNoteTimed.Add(key + d.Id + msg)) // ein Zeitgeber je Hinweis, auch wenn die Seite inzwischen neu gezeichnet wird
             {
                 var gone = d.Id + msg; var text = msg;
@@ -647,9 +662,23 @@ public partial class MainWindow
                 }, PassingNoteTime);
             }
         }
-        grid.Children.Add(Pos(save, 4));
-        grid.Children.Add(Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { LevelArea(key), help } }, 5));
+        grid.Children.Add(Pos(save, 5));
+        grid.Children.Add(Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { LevelArea(key), help } }, 6));
+        if (menuBar is Menu mb) MenuBarFitIn(grid, mb);
         return new Border { Name = "prog-band", BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(2, 0, 2, 6), Child = grid };
+    }
+
+    /// <summary>T-0710: Menüleiste und Kopfzeile bleiben eine Zeile (die Arbeitsfläche bleibt im oberen Drittel). Reicht die Breite nicht (schmales Fenster, viele Fachmenüs),
+    /// stehen die hinteren Menüs unter „…“ – erreichbar mit Maus, Pfeiltasten und Alt+Buchstabe; nichts wird abgeschnitten.</summary>
+    void MenuBarFitIn(Grid grid, Menu menuBar)
+    {
+        void Fit()
+        {
+            if (grid.Bounds.Width <= 0) return;
+            var others = grid.Children.Where(c => !ReferenceEquals(c, menuBar) && Grid.GetRow(c) == 0 && c.IsVisible && Grid.GetColumn(c) != 4).ToList();
+            MenuBarFit(menuBar, grid.Bounds.Width - others.Sum(c => c.DesiredSize.Width) - grid.ColumnSpacing * others.Count - 4);
+        }
+        grid.SizeChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background);
     }
 
     /// <summary>V-01: so lange steht ein flüchtiger Hinweis („Vorlage … geöffnet.“) in der Kopfzeile.</summary>
@@ -904,7 +933,7 @@ public partial class MainWindow
                 Content = new StackPanel { Spacing = 4, Children = {
                     new TextBlock { Text = t.Id == "leer" ? "＋ " + t.Name : t.Name, Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
                     new TextBlock { Text = t.Hint, Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap } } } };
-            b.Click += (_, _) => ProgramRun(key, () => ProgramNew(key, tt.Id));
+            b.Click += (_, _) => ProgramNewAct(key, tt.Id)();
             tpl.Children.Add(b);
         }
         var recent = new StackPanel { Name = "prog-recent", Spacing = 3 };
@@ -915,7 +944,7 @@ public partial class MainWindow
             var b = new Button { Name = $"prog-recent-{i++}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Background = Brushes.Transparent, Padding = new Thickness(8, 5),
                 Content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new TextBlock { Text = Path.GetFileNameWithoutExtension(f), Foreground = Text, FontSize = 13 }, Pos(P(File.GetLastWriteTime(f).ToString("dd.MM.yyyy HH:mm", De), null, 11), 1) } } };
             ToolTip.SetTip(b, f);
-            b.Click += (_, _) => ProgramRun(key, () => ProgramOpen(key, path));
+            b.Click += (_, _) => ProgramOpenAct(key, path)();
             recent.Children.Add(b);
         }
         if (i == 0) recent.Children.Add(P("Noch nichts gespeichert.", null, 12));
@@ -970,9 +999,26 @@ public partial class MainWindow
     }
 
     /// <summary>V2/V9: Reiter, Menüband, Arbeitsfläche, Eigenschaften, Statusleiste. <c>Tabs</c> ist null, wenn der Bedienstil (Windows, Mac, GNOME) die Reiter selbst in seinen Kopf setzt.</summary>
-    private (Panel? Tabs, Control Top, Control Grid, Control Status) ProgramWorkParts(ProgramSpec spec, ProgramDocument d, List<ProgramDocument> docs)
+    private (Panel? Tabs, Control Top, Control Grid, Control Status, List<MenuTop> Menus) ProgramWorkParts(ProgramSpec spec, ProgramDocument d, List<ProgramDocument> docs)
     {
         var key = spec.Key;
+        // T-0710: die Handler der Datei- und Bearbeiten-Befehle – Knöpfe, Menüleiste und Tastenkürzel rufen genau diese (keine zweite Befehlslogik)
+        Action doNew = () => ProgramRun(key, () => ProgramNew(key));
+        Action doOpen = () => _ = ProgramOpenPick(key);
+        Action doSave = () => ProgramRun(key, () => ProgramSave(key));
+        Action doSaveAs = () => _ = ProgramSaveAsPick(key);
+        Action doClose = () => ProgramRun(key, () => { ProgramKeep(key, d); ProgramClose(key, _progActive.GetValueOrDefault(key)); });
+        Action doUndo = () => ProgramRun(key, () => { if (!d.Undo()) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); });
+        Action doRedo = () => ProgramRun(key, () => { if (!d.Redo()) throw new InvalidOperationException("Es gibt nichts zu wiederholen."); });
+        Action CmdRun(ProgramCmd c) => () => ProgramRun(key, () => c.Run(d));
+        Action ExportRun(ProgramExport x) => () => ProgramRun(key, () =>
+        {
+            var file = Path.Combine(WorkFolder(spec.Folder), DevStudio.SafeName(d.Title) + x.Extension);
+            var res = x.Write(d, file);
+            _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
+            _progMsg[key] = "Exportiert: " + res; NotifyFileResult(_progMsg[key]);
+        });
+        Action VersionRun((string File, DateTime When) v) => () => ProgramRun(key, () => { d.RestoreVersion(v.File); _progMsg[key] = $"Stand vom {v.When:dd.MM.yyyy HH:mm} zurückgeholt – Strg+Z macht es rückgängig."; });
         var goldGiven = false; // V-03: nur der erste sichtbare Hauptbefehl des Programms ist golden
         // V9: Reiter der offenen Dokumente
         var tabs = new WrapPanel { Name = "prog-tabs" };
@@ -997,7 +1043,7 @@ public partial class MainWindow
         List<Control> SaveAsControls()
         {
             var open = RBtn("prog-saveas-open", "Speichern unter …", () => { });
-            var pick = RBtn("prog-saveas-pick", "Ort wählen …", () => { open.Flyout?.Hide(); _ = ProgramSaveAsPick(key); }, true);
+            var pick = RBtn("prog-saveas-pick", "Ort wählen …", () => { open.Flyout?.Hide(); doSaveAs(); }, true);
             var go = RBtn("prog-saveas", "Speichern unter", () => { open.Flyout?.Hide(); ProgramRun(key, () => ProgramSave(key, Need(saveAs, "Ordner und Namen"))); });
             go.Margin = new Thickness(0, 6, 0, 0);
             open.Flyout = new Flyout { Content = new StackPanel { Width = 380, Spacing = 4, Children = { pick, P("oder Ordner und Dateinamen eintippen", null, 12), saveAs, go } } };
@@ -1013,7 +1059,7 @@ public partial class MainWindow
             {
                 var v = vs[i];
                 var b = new Button { Name = $"prog-version-{i}", Content = v.When.ToString("dd.MM.yyyy  HH:mm:ss"), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
-                b.Click += (_, _) => { open.Flyout?.Hide(); ProgramRun(key, () => { d.RestoreVersion(v.File); _progMsg[key] = $"Stand vom {v.When:dd.MM.yyyy HH:mm} zurückgeholt – Strg+Z macht es rückgängig."; }); };
+                var run = VersionRun(v); b.Click += (_, _) => { open.Flyout?.Hide(); run(); };
                 list.Children.Add(b);
             }
             open.Flyout = new Flyout { Content = new ScrollViewer { MaxHeight = 420, Content = list } };
@@ -1022,16 +1068,16 @@ public partial class MainWindow
         var groups = new List<(string, List<Control>)>
         {
             ("Datei", [
-                RBtn("prog-new", "Neu", () => ProgramRun(key, () => ProgramNew(key))),
-                RBtn("prog-save", "Speichern", () => ProgramRun(key, () => ProgramSave(key)), tip: AutoSaveDocs ? "Jetzt speichern (Strg+S) – Änderungen werden sonst von selbst gespeichert" : "Speichern (Strg+S)"), // V-03: nicht mehr golden – gespeichert wird von selbst
+                RBtn("prog-new", "Neu", doNew),
+                RBtn("prog-save", "Speichern", doSave, tip: AutoSaveDocs ? "Jetzt speichern (Strg+S) – Änderungen werden sonst von selbst gespeichert" : "Speichern (Strg+S)"), // V-03: nicht mehr golden – gespeichert wird von selbst
                 .. SaveAsControls(),
                 .. VersionControls(),
-                RBtn("prog-open-pick", "Öffnen …", () => _ = ProgramOpenPick(key)),
-                RBtn("prog-close", "Schließen", () => ProgramRun(key, () => { ProgramKeep(key, d); ProgramClose(key, _progActive.GetValueOrDefault(key)); })),
+                RBtn("prog-open-pick", "Öffnen …", doOpen),
+                RBtn("prog-close", "Schließen", doClose),
             ]),
             ("Bearbeiten", [
-                RBtn("prog-undo", "Rückgängig", () => ProgramRun(key, () => { if (!d.Undo()) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); }), tip: d.UndoLabel is { } u ? "Rückgängig: " + u : "Nichts rückgängig zu machen"),
-                RBtn("prog-redo", "Wiederholen", () => ProgramRun(key, () => { if (!d.Redo()) throw new InvalidOperationException("Es gibt nichts zu wiederholen."); })),
+                RBtn("prog-undo", "Rückgängig", doUndo, tip: d.UndoLabel is { } u ? "Rückgängig: " + u : "Nichts rückgängig zu machen"),
+                RBtn("prog-redo", "Wiederholen", doRedo),
             ]),
         };
         var level = ProgramLevel;
@@ -1043,7 +1089,7 @@ public partial class MainWindow
             var shown = new List<Control>();
             foreach (var c in cmds.Where(c => UserLevel.Shows(level, spec.LevelOf(c))))
             {
-                var cb = RBtn("prog-cmd-" + c.Name, c.Label, () => ProgramRun(key, () => c.Run(d)), c.Primary && !goldGiven && (goldGiven = true), c.Tip);
+                var cb = RBtn("prog-cmd-" + c.Name, c.Label, CmdRun(c), c.Primary && !goldGiven && (goldGiven = true), c.Tip);
                 if (c.Name == blocker?.Replaces) cb.Tag = SimpleIntoMore; // tut dasselbe wie „Jetzt einrichten“ – in „Einfach“ unter „Mehr“ statt doppelt im Menüband
                 shown.Add(cb);
                 if (c.Primary && blocker is not null && !shown.Any(x => x.Name == "prog-blocker")) shown.Add(BlockerChip("prog-blocker", blocker));
@@ -1051,14 +1097,9 @@ public partial class MainWindow
             if (shown.Count > 0) groups.Add((g, shown));
         }
         if (spec.Exports.Count > 0)
-            groups.Add(("Exportieren", spec.Exports.Where((x, i) => level != UserLevel.Einfach || i < spec.SimpleExports || x.Name == spec.PrimaryExport).Select(x => (Control)RBtn("prog-export-" + x.Name, x.Label, () => ProgramRun(key, () =>
-            {
-                var file = Path.Combine(WorkFolder(spec.Folder), DevStudio.SafeName(d.Title) + x.Extension);
-                var res = x.Write(d, file);
-                _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
-                _progMsg[key] = "Exportiert: " + res; NotifyFileResult(_progMsg[key]);
-            }), x.Name == spec.PrimaryExport && !goldGiven && (goldGiven = true))).ToList()));
-        if (level == UserLevel.Profi) groups.Add(("Profi", ProTools(spec, d)));
+            groups.Add(("Exportieren", spec.Exports.Where((x, i) => level != UserLevel.Einfach || i < spec.SimpleExports || x.Name == spec.PrimaryExport).Select(x => (Control)RBtn("prog-export-" + x.Name, x.Label, ExportRun(x), x.Name == spec.PrimaryExport && !goldGiven && (goldGiven = true))).ToList()));
+        var pro = level == UserLevel.Profi ? ProTools(spec, d) : [];
+        if (pro.Count > 0) groups.Add(("Profi", pro));
         var help = new List<Control>();
         if (spec.Help.Length > 0) help.Add(RBtn("prog-help", "? Hilfe", () => Toast(spec.Help)));
         help.Add(RBtn("prog-intro-show", "Einführung", () => ProgramIntroShow(key), tip: "Die drei kurzen Schritte zum Anfangen noch einmal zeigen"));
@@ -1068,13 +1109,15 @@ public partial class MainWindow
         if (!spec.FillHeight && FreeKiRow(spec.Studio) is Panel free)
             foreach (var fb in free.Children.OfType<Button>().ToList()) { free.Children.Remove(fb); fb.Padding = new Thickness(12, 6); fb.Background = Brushes.Transparent; fb.BorderBrush = Edge; fb.BorderThickness = new Thickness(1); ToolTip.SetTip(fb, "Freie KI: " + ToolTip.GetTip(fb)); help.Add(fb); }
         groups.Add(("Hilfe", help));
+        // T-0710: Menüleiste aus denselben Handlern (vor „Einfach“: dort wandern Knöpfe unter „Mehr“, die Leiste behält alles)
+        var menus = ShellMenus(spec, d, new ShellActs(doNew, doOpen, doSave, doSaveAs, doClose, doUndo, doRedo, CmdRun, ExportRun, VersionRun), help, pro);
         if (level == UserLevel.Einfach && !OsStyle)
         {
             // E2: die Bedienstufe bleibt auch im „Mehr“-Menü wählbar
             groups.Add(("Bedienstufe", [RBtn("prog-stufe-erweitert", "Mehr Werkzeuge (Erweitert)", () => ProgramSetLevel(UserLevel.Erweitert, key)), RBtn("prog-stufe-profi", "Alle Werkzeuge (Professionell)", () => ProgramSetLevel(UserLevel.Profi, key))]));
             groups = SimpleRibbon(groups, spec); // Wunsch 08.11.2026: Wichtigstes sichtbar, alles andere hinter „Mehr“
         }
-        Control? osChrome = OsStyle ? OsProgramChrome(spec, groups, tabs, docs.Count) : null; // Windows-Menüzeile, Mac-Menüleiste, GNOME-Kopfleiste
+        Control? osChrome = OsStyle ? OsProgramChrome(spec, groups, tabs, docs.Count, MenuBarOf(menus)) : null; // Windows-Menüzeile, Mac-Menüleiste, GNOME-Kopfleiste
         var ribbon = new WrapPanel { Name = osChrome is null ? "prog-ribbon" : "prog-ribbon-trendo" };
         string? lastGroup = null;
         foreach (var (g, items) in osChrome is null ? groups : [])
@@ -1174,7 +1217,7 @@ public partial class MainWindow
         {
             var b = new Button { Name = "prog-toggle-" + part, Content = icon, FontSize = 12, Padding = new Thickness(7, 1), Background = on ? Brush.Parse("#22FFFFFF") : Brushes.Transparent, Foreground = on ? Text : Muted, BorderThickness = new Thickness(0) };
             ToolTip.SetTip(b, (on ? "Einklappen: " : "Ausklappen: ") + label);
-            b.Click += (_, _) => { var id = key + ":" + part; if (!_settings.HiddenPanels.Remove(id)) _settings.HiddenPanels.Add(id); SaveSettings(); Show(key); };
+            b.Click += (_, _) => ProgramTogglePanel(key, part);
             toggles.Children.Add(b);
         }
         if (spec.Tools.Count > 0) Toggle("werkzeuge", "◧", "Werkzeuge", showTools);
@@ -1190,9 +1233,9 @@ public partial class MainWindow
                 // V-08 (T-0686): der Speicherstand steht nur noch in der Kopfzeile – hier nur, unter welchem Namen die Datei liegt (Hinweis: voller Pfad)
                 Pos(new TextBlock { Name = "prog-saved", Text = d.Path is null ? "" : Path.GetFileName(d.Path), [ToolTip.TipProperty] = d.Path, Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, 1),
                 Pos(toggles, 2) } } };
-        if (osChrome is not null) return (null, osChrome, grid, status);
+        if (osChrome is not null) return (null, osChrome, grid, status, menus);
         Control ribbonHost = DawLook ? new Border { Name = "prog-ribbon-strip", CornerRadius = new CornerRadius(12), Background = DawPanel, BorderBrush = DawEdge, BorderThickness = new Thickness(1), Padding = new Thickness(8, 2, 8, 0), Child = ribbon } : ribbon; // DAW-Werkzeugleiste
-        return (tabs, ribbonHost, grid, status);
+        return (tabs, ribbonHost, grid, status, menus);
 
         Button RBtn(string name, string label, Action go, bool primary = false, string? tip = null)
         {
@@ -1201,6 +1244,15 @@ public partial class MainWindow
             if (tip is not null) ToolTip.SetTip(b, tip);
             b.Click += (_, _) => go(); return b;
         }
+    }
+
+    /// <summary>Rand ein- oder ausklappen (gemerkt je Programm) – Schalter in der Statusleiste und Menü „Ansicht“. In „Einfach“ holt „Eigenschaften“ die eingeklappte Spalte.</summary>
+    public void ProgramTogglePanel(string key, string part)
+    {
+        var id = key + ":" + part;
+        if (part == "eigenschaften" && SimpleCollapsed(key)) { ProgramShowProperties(key); Show(key); return; }
+        if (!_settings.HiddenPanels.Remove(id)) _settings.HiddenPanels.Add(id);
+        SaveSettings(); Show(key);
     }
 
     // ---------- Masterprompt 131: Bedienstufen ----------
