@@ -381,11 +381,61 @@ public partial class MainWindow
 
     // ---------------- KI-Agenten bauen ----------------
 
-    static JsonObject AgentDoc(AgentBlueprint a) => new()
+    static JsonObject AgentDoc(AgentBlueprint a, string goal = "") => new()
     {
         ["name"] = a.Name, ["description"] = a.Description, ["instructions"] = a.Instructions, ["tools"] = new JsonArray(a.Tools.Select(t => (JsonNode)t).ToArray()),
         ["examples"] = a.Examples, ["limits"] = a.Limits, ["probe"] = "", ["studio"] = "STUDIO-AGENTS-01",
+        // T-0698: Lauf in Trendo – Ziel, Trendo-Werkzeuge, Modell, Grenzen
+        ["goal"] = goal, ["runtools"] = new JsonArray("lesen", "schreiben"), ["model"] = "", ["maxsteps"] = "12", ["maxmin"] = "10",
     };
+
+    /// <summary>T-0698: Agent für den Lauf in Trendo aus dem Dokument. Ältere Dokumente ohne Lauf-Felder bekommen „lesen + schreiben“, 12 Schritte, 10 Minuten.</summary>
+    static AgentDefinition AgentDefOf(ProgramDocument d)
+    {
+        var old = d.Text("maxsteps").Length == 0;
+        List<string> tools = old ? ["lesen", "schreiben"] : d.List("runtools").Select(Js).Where(t => t.Length > 0).Distinct().ToList();
+        var name = d.Text("name").Trim();
+        var instr = d.Text("instructions").Trim() + (d.Text("limits").Trim() is { Length: > 0 } lim ? "\n\nGrenzen:\n" + lim : "");
+        return new AgentDefinition
+        {
+            Id = AgentBlueprint.Slug(name), Name = name, Goal = d.Text("goal").Trim(), Instructions = instr, Tools = tools, Model = d.Text("model"),
+            MaxSteps = int.TryParse(d.Text("maxsteps", "12"), out var s) ? s : -1, MaxMinutes = int.TryParse(d.Text("maxmin", "10"), out var m) ? m : -1,
+        };
+    }
+
+    /// <summary>T-0698: „Agent starten“ – erst prüfen und speichern (Fehler als Meldung), dann im Hintergrund laufen lassen; das Protokoll erscheint live rechts.</summary>
+    void AgentStart(ProgramDocument d)
+    {
+        if (AgentRunning) throw new InvalidOperationException("Es läuft schon ein Agent. Erst „Stopp“ oder warten.");
+        var def = AgentDefOf(d);
+        if (def.Name.Length == 0) throw new InvalidOperationException("Gib dem Agenten oben einen Kurznamen.");
+        if (def.Goal.Length == 0) throw new InvalidOperationException("Schreib unter „Ziel des Laufs“, was der Agent erreichen soll.");
+        def = Agents.SaveDefinition(def);
+        _progMsg[AgentsKey] = $"Agent „{def.Name}“ läuft – das Protokoll steht rechts. Mit „Stopp“ hältst du ihn an.";
+        AgentTask0 = AgentRunUi(def);
+    }
+
+    /// <summary>Für Tests: der zuletzt gestartete Lauf aus „KI-Agenten bauen“.</summary>
+    public Task? AgentTask0 { get; private set; }
+
+    async Task AgentRunUi(AgentDefinition def)
+    {
+        try
+        {
+            var task = StartAgentAsync(def, AgentsKey); Show(AgentsKey);
+            var r = await task;
+            _progMsg[AgentsKey] = (r.State == AgentRunState.Fertig ? "✓ " : "⚠ ") + $"Agent {AgentCenter.StateLabel(r.State)} nach {r.Steps} Schritten. Ergebnis im Projekt: {r.ResultFile}";
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or ProjectIsolationException or IOException) { _progMsg[AgentsKey] = "✕ " + FriendlyError.Say(ex); }
+        Show(AgentsKey);
+    }
+
+    /// <summary>Gespeicherten Agenten ins offene Dokument laden (Lauf-Felder und Anweisungen).</summary>
+    static void AgentLoad(ProgramDocument d, AgentDefinition a) => d.Edit($"Agent „{a.Name}“ geladen", x =>
+    {
+        x["name"] = a.Name; x["goal"] = a.Goal; x["instructions"] = a.Instructions; x["model"] = a.Model;
+        x["runtools"] = new JsonArray(a.Tools.Select(t => (JsonNode)t).ToArray()); x["maxsteps"] = a.MaxSteps.ToString(); x["maxmin"] = a.MaxMinutes.ToString();
+    });
 
     static AgentBlueprint AgentOf(ProgramDocument d) => new(d.Text("name").Trim(), d.Text("description").Trim(), d.Text("instructions"), d.List("tools").Select(Js).Where(t => t.Length > 0).Distinct().ToList(), d.Text("examples"), d.Text("limits"));
 
@@ -462,18 +512,22 @@ public partial class MainWindow
 
     private void InitAgentsStudio() => RegisterProgram(FachTabs, new ProgramSpec(AgentsKey, "STUDIO-AGENTS-01", "KI-Agenten bauen")
     {
-        Sentence = "Eigene KI-Helfer entwerfen: Aufgabe, Anweisungen, erlaubte Werkzeuge, Beispiele und Grenzen – als Claude-Code-Agent oder als Rolle im KI-Team.",
+        Sentence = "Eigene KI-Agenten bauen und in Trendo laufen lassen: Ziel, erlaubte Werkzeuge, Modell und Grenzen – mit Protokoll, Stopp und Zustimmung bei allem, was nach außen geht. Auch als Claude-Code-Agent oder Rolle im KI-Team.",
         Folder = "KI-Agenten",
         ScrollWorkspace = true,
         Templates =
         [
             new("leer", "Neuer Helfer", "Alles selbst beschreiben", () => AgentDoc(new("", "", "", ["lesen"]))),
-            new("beispiel", "Beispiel: Briefe prüfen", "Liest Briefe und macht Vorschläge", () => AgentDoc(AgentSample)),
+            new("beispiel", "Beispiel: Briefe prüfen", "Liest Briefe und macht Vorschläge", () => AgentDoc(AgentSample, "Lies brief.md im Projekt und schreib deine Verbesserungsvorschläge als Liste in vorschlaege.md.")),
         ],
         Ribbon =
         [
+            ("Lauf", [
+                new ProgramCmd("agent-start", "Agent starten", AgentStart, Primary: true, Tip: "Speichert den Agenten und lässt ihn in Trendo arbeiten: Plan → Werkzeug → Ergebnis, jeder Schritt im Protokoll."),
+                new ProgramCmd("agent-stop", "Stopp", _ => { if (!AgentRunning) throw new InvalidOperationException("Gerade läuft kein Agent."); StopAgent(); _progMsg[AgentsKey] = "Agent wird angehalten …"; }, Tip: "Hält den laufenden Agenten sofort an. Was er bis dahin geschrieben hat, bleibt."),
+            ]),
             ("Helfer", [
-                new ProgramCmd("agent-check", "Prüfen", AgentCheck, Primary: true, Tip: "Kurzname, Pflichtfelder, Werkzeuge und ob ein Schlüssel im Text steht."),
+                new ProgramCmd("agent-check", "Prüfen", AgentCheck, Tip: "Kurzname, Pflichtfelder, Werkzeuge und ob ein Schlüssel im Text steht."),
                 new ProgramCmd("agent-slug", "Kurzname vorschlagen", d => { var s = AgentBlueprint.Slug(d.Text("name")); if (s.Length < 3) throw new InvalidOperationException("Schreib zuerst einen Namen."); d.Set("name", s, "Kurzname"); }),
                 new ProgramCmd("agent-import", "Agent-Datei öffnen …", d => _ = AgentImport(d), Tip: "Liest einen vorhandenen Claude-Code-Agenten (.md) ein."),
             ]),
@@ -497,7 +551,7 @@ public partial class MainWindow
         Workspace = AgentsWorkspace,
         Properties = AgentsProperties,
         Status = d => { var f = AgentOf(d).Check(); var e = f.Count(x => x.Error); return (e == 0 ? "Vollständig" : $"{e} offen") + $" · {AgentOf(d).Tools.Count} Werkzeuge · {AgentOf(d).ToClaudeMarkdown().Length:N0} Zeichen"; },
-        Help = "Gib dem Helfer einen Kurznamen (klein, mit Bindestrichen), schreib in einem Satz, wofür er da ist, und darunter, wie er arbeiten soll. Wähle nur die Werkzeuge, die er wirklich braucht – „Befehle ausführen“ nur mit Vorsicht. Schreib nie Passwörter oder Schlüssel hinein. „Prüfen“ zeigt, was fehlt. Gespeichert wird erst, wenn du einen Projektordner wählst; vorhandene Dateien bleiben.",
+        Help = "Agent starten: Kurzname und Ziel eintragen, Werkzeuge in Trendo ankreuzen, oben „Agent starten“ – rechts siehst du jeden Schritt; „Stopp“ hält ihn an, das Ergebnis liegt als Datei im Projekt des Agenten. Gib dem Helfer einen Kurznamen (klein, mit Bindestrichen), schreib in einem Satz, wofür er da ist, und darunter, wie er arbeiten soll. Wähle nur die Werkzeuge, die er wirklich braucht – „Befehle ausführen“ nur mit Vorsicht. Schreib nie Passwörter oder Schlüssel hinein. „Prüfen“ zeigt, was fehlt. Gespeichert wird erst, wenn du einen Projektordner wählst; vorhandene Dateien bleiben.",
     }, "agent", "agenten", "ki agent", "subagent", "eigener helfer", "assistent bauen", "claude agent", "ki helfer", "agent erstellen", "agenten bauen");
 
     Control AgentsWorkspace(ProgramDocument d)
@@ -533,7 +587,49 @@ public partial class MainWindow
         Box("examples", "Beispiele (optional)", "Eingabe und gute Antwort", true);
         Box("limits", "Grenzen", "Was der Helfer nie tun soll, z. B. nichts löschen, nichts senden.", true);
 
+        // T-0698: Lauf in Trendo – Ziel, Werkzeuge als Häkchen (feste Liste), Modell, Grenzen
+        var def = AgentDefOf(d);
+        var run = new StackPanel { Name = "agent-run-form", Spacing = 6 };
+        run.Children.Add(H("In Trendo ausführen", 14));
+        if (def.Name.Length == 0 || def.Goal.Length == 0)
+            run.Children.Add(new Border { Name = "agent-first-step", Padding = new Thickness(10, 8), CornerRadius = new CornerRadius(8), BorderBrush = Brush.Parse("#C9A227"), BorderThickness = new Thickness(1), Background = Brush.Parse("#22C9A227"),
+                Child = P(def.Name.Length == 0 ? "Erster Schritt: Gib dem Agenten oben einen Kurznamen und schreib hier sein Ziel – dann oben „Agent starten“." : "Nächster Schritt: Schreib hier das Ziel des Laufs – dann oben „Agent starten“.", Text, 12.5) });
+        run.Children.Add(P("Ziel des Laufs", def.Goal.Length == 0 ? WarnBrush : Text, 12));
+        var goalBox = KrBox(d, "goal", "agent-goal-run", "Was soll der Agent erreichen? z. B. „Lies notizen.md und schreib daraus eine Aufgabenliste aufgaben.md“", true); goalBox.MinHeight = 60;
+        run.Children.Add(goalBox);
+        run.Children.Add(P("Werkzeuge in Trendo (nur diese darf er benutzen)", def.Tools.Count == 0 ? ErrBrush : Text, 12));
+        var rt = new WrapPanel { Name = "agent-runtools" };
+        foreach (var t in AgentTools.All)
+        {
+            var tid = t.Id;
+            var cb = new CheckBox { Name = "agent-runtool-" + t.Id, Content = t.Label + (t.External ? " · nur mit Zustimmung" : ""), IsChecked = def.Tools.Contains(t.Id), Margin = new Thickness(0, 0, 14, 0) };
+            ToolTip.SetTip(cb, t.Help);
+            cb.IsCheckedChanged += (_, _) => ProgramRun(AgentsKey, () => d.Edit("Werkzeuge in Trendo", x =>
+            {
+                var cur = AgentDefOf(d).Tools.ToList();
+                if (cb.IsChecked == true) { if (!cur.Contains(tid)) cur.Add(tid); } else cur.Remove(tid);
+                x["runtools"] = new JsonArray(AgentTools.All.Where(z => cur.Contains(z.Id)).Select(z => (JsonNode)z.Id).ToArray());
+                if (x["maxsteps"] is null) { x["maxsteps"] = "12"; x["maxmin"] = "10"; }
+            }));
+            rt.Children.Add(cb);
+        }
+        run.Children.Add(rt);
+        var models = new[] { ("", "Haupt-KI von Trendo"), ("lokal", "Nur KI auf diesem PC"), ("claude", "Claude (dein Abo)") };
+        var model = new ComboBox { Name = "agent-model", ItemsSource = models.Select(m => m.Item2).ToList(), SelectedIndex = Math.Max(0, Array.FindIndex(models, m => m.Item1 == (def.Model.StartsWith("lokal", StringComparison.Ordinal) ? "lokal" : def.Model))), MinWidth = 200 };
+        model.SelectionChanged += (_, _) => { var v = models[Math.Max(0, model.SelectedIndex)].Item1; if (v != d.Text("model")) ProgramRun(AgentsKey, () => d.Set("model", v, "Modell")); };
+        var steps = KrBox(d, "maxsteps", "agent-maxsteps", "Schritte"); steps.Width = 70;
+        var mins = KrBox(d, "maxmin", "agent-maxmin", "Minuten"); mins.Width = 70;
+        run.Children.Add(new WrapPanel { Children = {
+            new StackPanel { Spacing = 2, Margin = new Thickness(0, 0, 14, 0), Children = { P("Modell", Muted, 11), model } },
+            new StackPanel { Spacing = 2, Margin = new Thickness(0, 0, 14, 0), Children = { P("Höchstens Schritte", Muted, 11), steps } },
+            new StackPanel { Spacing = 2, Children = { P("Höchstens Minuten", Muted, 11), mins } } } });
+        run.Children.Add(P("Der Agent arbeitet nur in seinem eigenen Projekt. Etwas nach außen geben (Datei hinauskopieren, Studio-Aktion mit Wirkung) passiert nur, wenn du im Lauf zustimmst. E-Mails werden nur als Entwurf abgelegt, nie gesendet.", Muted, 11));
+        // Lauf oben, damit der erste Schritt im Leerzustand sofort sichtbar ist; darunter die Beschreibung als Claude-Code-Agent
+        form.Children.Insert(2, run); // nach „Kurzname“
+        form.Children.Insert(3, new Border { Height = 1, Background = Brush.Parse("#33FFFFFF"), Margin = new Thickness(0, 8) });
+
         var right = new StackPanel { Name = "agent-preview", Spacing = 6 };
+        right.Children.Add(AgentRunView(def));
         right.Children.Add(H("Prüfung", 14));
         if (findings.Count == 0) right.Children.Add(P("✓ Alles vollständig.", OkBrush, 12));
         foreach (var f in findings) right.Children.Add(P((f.Error ? "✕ " : "⚠ ") + f.Message, f.Error ? ErrBrush : WarnBrush, 12));
@@ -542,9 +638,73 @@ public partial class MainWindow
         return new Grid { ColumnDefinitions = new ColumnDefinitions("3*,14,2*"), Margin = new Thickness(4, 0, 10, 4), Children = { KrCard(form, "agent-card"), Pos(KrCard(right, "agent-preview-card"), 2) } };
     }
 
+    /// <summary>T-0698: Lauf-Ansicht – Zustand, Stopp, offene Freigabe (Ja/Nein), Protokoll live, Ergebnisdatei.</summary>
+    Control AgentRunView(AgentDefinition def)
+    {
+        var sp = new StackPanel { Name = "agent-run-view", Spacing = 4 };
+        sp.Children.Add(H("Lauf", 14));
+        var live = AgentLive is { } l && l.AgentId == def.Id ? l : null;
+        var last = live ?? (def.Id.Length > 0 ? Agents.Runs(def.Id, 1).FirstOrDefault() : null);
+        if (last is null) { sp.Children.Add(P("Noch kein Lauf. Ziel eintragen, Werkzeuge wählen, dann oben „Agent starten“.", Muted, 12)); return sp; }
+        var running = AgentRunning && live is not null && live.State == AgentRunState.Laeuft;
+        sp.Children.Add(new TextBlock { Name = "agent-run-state", Text = running ? $"läuft · Schritt {last.Steps} von höchstens {def.MaxSteps}" : $"{AgentCenter.StateLabel(last.State)} · {last.Steps} Schritte · {last.Started:dd.MM. HH:mm}" + (last.Backend is null ? "" : $" · {last.Backend}{(last.Model is null ? "" : " (" + last.Model + ")")}"),
+            Foreground = last.State switch { AgentRunState.Fertig => OkBrush, AgentRunState.Fehler => ErrBrush, AgentRunState.Laeuft => Text, _ => WarnBrush }, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
+        if (running)
+        {
+            var stop = new Button { Name = "agent-run-stop", Content = "■ Stopp", Padding = new Thickness(10, 3) };
+            stop.Click += (_, _) => { StopAgent(); _progMsg[AgentsKey] = "Agent wird angehalten …"; Show(AgentsKey); };
+            sp.Children.Add(stop);
+        }
+        if (running && AgentAsking is { } ask)
+        {
+            var yes = new Button { Name = "agent-approve-yes", Content = "Zustimmen", Padding = new Thickness(10, 3) };
+            var no = new Button { Name = "agent-approve-no", Content = "Ablehnen", Padding = new Thickness(10, 3), Margin = new Thickness(6, 0, 0, 0) };
+            yes.Click += (_, _) => { AnswerAgentApproval(true); Show(AgentsKey); };
+            no.Click += (_, _) => { AnswerAgentApproval(false); Show(AgentsKey); };
+            sp.Children.Add(new Border { Name = "agent-approve", Padding = new Thickness(10, 8), CornerRadius = new CornerRadius(8), BorderBrush = WarnBrush, BorderThickness = new Thickness(1),
+                Child = new StackPanel { Spacing = 4, Children = { P("Der Agent möchte etwas nach außen geben:", Text, 12), P(ask.Description, Text, 12), P(ask.Preview ?? "", Muted, 11), new StackPanel { Orientation = Orientation.Horizontal, Children = { yes, no } } } } });
+        }
+        var log = new StackPanel { Name = "agent-log", Spacing = 2 };
+        List<AgentLogEntry> entries; lock (last) entries = [.. last.Log];
+        var i = 0;
+        foreach (var e in entries.TakeLast(40))
+        {
+            var icon = e.Kind switch { "werkzeug" => "🔧", "ergebnis" => "✓", "blockiert" => "⛔", "freigabe" => "❓", "fehler" => "✕", "fertig" => "🏁", "stopp" => "■", "grenze" => "⏱", "start" => "▶", _ => "💭" };
+            var brush = e.Kind switch { "blockiert" or "fehler" => ErrBrush, "freigabe" or "grenze" or "stopp" => WarnBrush, "fertig" or "ergebnis" => OkBrush, _ => Text };
+            log.Children.Add(new SelectableTextBlock { Name = $"agent-log-{i++}", Text = $"{e.At:HH:mm:ss}  {icon} {e.Text}", Foreground = brush, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, MaxHeight = 120 });
+        }
+        sp.Children.Add(new ScrollViewer { Content = log, MaxHeight = 320 });
+        if (last.ResultFile is { } rf && !running)
+        {
+            string? full = null; try { full = _core.Projects.ResolveInProject(last.ProjectId, rf); } catch (ProjectIsolationException) { }
+            sp.Children.Add(new SelectableTextBlock { Name = "agent-run-result", Text = "Ergebnis: " + (full ?? rf), Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap });
+            if (last.FilesWritten.Count > 0) sp.Children.Add(P("Geschriebene Dateien: " + string.Join(", ", last.FilesWritten.Distinct()), Muted, 11));
+        }
+        return sp;
+    }
+
     Control AgentsProperties(ProgramDocument d)
     {
         var sp = new StackPanel { Spacing = 4 };
+        // T-0698: Liste der gespeicherten Agenten – laden, letzter Lauf, entfernen (Zeitplan/Auslöser: in „Abläufe“ den Baustein „Agent ausführen“ wählen)
+        sp.Children.Add(H("Deine Agenten", 13));
+        var defs = Agents.Definitions();
+        if (defs.Count == 0) sp.Children.Add(P("Noch keiner gespeichert – „Agent starten“ speichert ihn automatisch.", Muted, 11));
+        var k = 0;
+        foreach (var a in defs)
+        {
+            var n = k++; var lastRun = Agents.Runs(a.Id, 1).FirstOrDefault();
+            var load = new Button { Name = $"agent-list-load-{n}", Content = "Laden", Padding = new Thickness(6, 1), FontSize = 11 };
+            load.Click += (_, _) => ProgramRun(AgentsKey, () => { if (ProgramActive(AgentsKey) is { } doc) AgentLoad(doc, a); });
+            var del = new Button { Name = $"agent-list-del-{n}", Content = "Entfernen", Padding = new Thickness(6, 1), FontSize = 11, Margin = new Thickness(4, 0, 0, 0) };
+            del.Click += (_, _) => ProgramRun(AgentsKey, () => { Agents.RemoveDefinition(a.Id); _progMsg[AgentsKey] = $"Agent „{a.Name}“ entfernt. Sein Projekt mit den Ergebnissen bleibt."; });
+            sp.Children.Add(new Border { Name = $"agent-list-{n}", Padding = new Thickness(8, 6), CornerRadius = new CornerRadius(6), Background = Brush.Parse("#18FFFFFF"), Margin = new Thickness(0, 0, 0, 4),
+                Child = new StackPanel { Spacing = 2, Children = {
+                    new TextBlock { Text = a.Name, Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold },
+                    P(string.Join(", ", a.Tools.Select(AgentTools.Label)) + (lastRun is null ? " · noch nie gelaufen" : $" · zuletzt {AgentCenter.StateLabel(lastRun.State)} ({lastRun.Started:dd.MM. HH:mm})"), Muted, 10.5),
+                    new StackPanel { Orientation = Orientation.Horizontal, Children = { load, del } } } } });
+        }
+        sp.Children.Add(P("Zeitplan oder „neue Datei“: unter „Abläufe“ den Baustein „Agent ausführen“ anhängen.", Muted, 11));
         sp.Children.Add(H("Ausprobieren", 13));
         var probe = KrBox(d, "probe", "agent-p-probe", "Was soll der Helfer zum Test tun?", true); probe.MinHeight = 70;
         sp.Children.Add(probe);

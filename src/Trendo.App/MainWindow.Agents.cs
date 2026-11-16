@@ -95,13 +95,20 @@ public partial class MainWindow
         foreach (var (id, name, rs) in teamList)
         {
             var b = new Button { Name = "team-" + id, Content = $"Team: {name}", Margin = new Thickness(0, 0, 6, 6), IsEnabled = !_agentBusy };
-            ToolTip.SetTip(b, string.Join(" → ", rs.Select(x => Agents.RoleOf(x).Name)));
-            b.Click += async (_, _) => { if (string.IsNullOrWhiteSpace(goal.Text)) { _agentMsg = "Bitte zuerst ein Ziel eintragen."; Show("ki-rollen"); return; } b.IsEnabled = false; await RunAgentAsync(goal.Text, id); Show("ki-rollen"); };
+            ToolTip.SetTip(b, string.Join(" → ", AgentCenter.Stages(rs).Select(st => string.Join(" + ", st.Select(x => Agents.RoleOf(x).Name)))) + " · jede Rolle arbeitet mit Dateien im Projekt und gibt ihr Ergebnis als Datei weiter; Prüfer können zurückgeben");
+            // T-0698: Team arbeitet mit Werkzeugen und Datei-Übergabe (statt Textkette), Stopp jederzeit
+            b.Click += async (_, _) => { if (string.IsNullOrWhiteSpace(goal.Text)) { _agentMsg = "Bitte zuerst ein Ziel eintragen."; Show("ki-rollen"); return; } b.IsEnabled = false; var run = RunTeamFilesAsync(goal.Text, id); Show("ki-rollen"); await run; Show("ki-rollen"); };
             teams.Children.Add(b);
         }
         sp.Children.Add(proj); sp.Children.Add(goal);
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { go } });
         sp.Children.Add(teams);
+        if (AgentRunning)
+        {
+            // T-0698: Stopp jederzeit, Fortschritt je Rolle live
+            sp.Children.Add(Act("agent-stop", "■ Stopp", StopAgent));
+            if (AgentLive is { } live) sp.Children.Add(P($"Läuft: {live.AgentName} · Schritt {live.Steps} · {live.Log.LastOrDefault()?.Text}", Muted, 11.5));
+        }
         sp.Children.Add(new TextBlock { Name = "agent-msg", Text = _agentMsg, Foreground = Text, TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(H("Aufgaben", 14));
         var tasks = Agents.Tasks(_agentProject).Take(15).ToList();
