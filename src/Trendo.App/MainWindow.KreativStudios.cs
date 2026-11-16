@@ -126,91 +126,150 @@ public partial class MainWindow
     }
 
     // ---------------- Logos & Marken ----------------
+    // T-0696: Das Formular (Name, Untertitel, Farben, Form, Schrift) ist nur noch die Hilfe „Vorschlag erzeugen“ –
+    // das Ergebnis ist ein bearbeitbares Vektor-Dokument („vector“), das im gemeinsamen Vektor-Editor frei weitergestaltet wird.
 
-    static JsonObject LogoDoc(string name, string tag, string primary, string accent, string layout) => new() { ["name"] = name, ["tagline"] = tag, ["primary"] = primary, ["accent"] = accent, ["layout"] = layout, ["font"] = LogoKit.Fonts[0] };
+    static JsonObject LogoDoc(string name, string tag, string primary, string accent, string layout)
+    {
+        var o = new JsonObject { ["name"] = name, ["tagline"] = tag, ["primary"] = primary, ["accent"] = accent, ["layout"] = layout, ["font"] = LogoKit.Fonts[0] };
+        o["vector"] = VectorKit.ToJson(VectorKit.FromLogo(new LogoKit.Spec(name, tag, primary, accent, layout, LogoKit.Fonts[0])));
+        return o;
+    }
     static LogoKit.Spec LogoSpec(ProgramDocument d) => new(d.Text("name"), d.Text("tagline"), LogoKit.IsHex(d.Text("primary")) ? d.Text("primary") : "#1E3A8A", LogoKit.IsHex(d.Text("accent")) ? d.Text("accent") : "#D4A017", d.Text("layout"), d.Text("font"));
+
+    /// <summary>Das bearbeitbare Logo. Ältere Dokumente (nur Formularfelder) bekommen es aus dem Vorschlag.</summary>
+    public static VDoc LogoVec(ProgramDocument d) => d.Data["vector"] is JsonObject v ? VectorKit.FromJson(v, 640, 180) : VectorKit.FromLogo(LogoSpec(d));
+    static void LogoSave(ProgramDocument d, VDoc v, string label) => d.Edit(label, x => x["vector"] = VectorKit.ToJson(v));
+
+    /// <summary>„Vorschlag erzeugen“: Logo aus dem Formular neu aufbauen (ersetzt die Zeichnung – Strg+Z holt sie zurück).</summary>
+    static void LogoSuggest(ProgramDocument d, string? layout = null)
+    {
+        if (string.IsNullOrWhiteSpace(d.Text("name"))) throw new ArgumentException("Gib zuerst einen Namen ein.");
+        d.Edit(layout is null ? "Vorschlag erzeugt" : "Vorschlag " + (LogoKit.Layouts.FirstOrDefault(l => l.Id == layout).Label ?? layout), x =>
+        {
+            if (layout is not null) x["layout"] = layout;
+            var s = new LogoKit.Spec(Js(x["name"]), Js(x["tagline"]), LogoKit.IsHex(Js(x["primary"])) ? Js(x["primary"]) : "#1E3A8A", LogoKit.IsHex(Js(x["accent"])) ? Js(x["accent"]) : "#D4A017", Js(x["layout"]), Js(x["font"]));
+            x["vector"] = VectorKit.ToJson(VectorKit.FromLogo(s));
+        });
+    }
+
+    /// <summary>Formularfeld ändern und die Zeichnung mitziehen, ohne Handarbeit zu verlieren: Name/Untertitel/Anfangsbuchstaben ersetzen den Text,
+    /// eine neue Haupt- oder Akzentfarbe färbt alles um, was die alte Farbe hatte. Ein Schritt für Rückgängig.</summary>
+    static void LogoField(ProgramDocument d, string key, string value, string label) => d.Edit(label, x =>
+    {
+        var old = Js(x[key]); x[key] = value;
+        var v = x["vector"] is JsonObject vo ? VectorKit.FromJson(vo, 640, 180) : null;
+        if (v is null) return;
+        switch (key)
+        {
+            case "name":
+                foreach (var s in v.Shapes.Where(s => s.Kind == "text" && s.Id == "name")) s.Text = value.Trim();
+                foreach (var s in v.Shapes.Where(s => s.Kind == "text" && s.Id == "zeichen-text")) s.Text = LogoKit.Initials(value);
+                break;
+            case "tagline": foreach (var s in v.Shapes.Where(s => s.Kind == "text" && s.Id == "untertitel")) s.Text = value.Trim(); break;
+            case "primary" or "accent" when LogoKit.IsHex(value) && LogoKit.IsHex(old):
+                foreach (var s in v.Shapes)
+                {
+                    if (string.Equals(s.Fill, old, StringComparison.OrdinalIgnoreCase)) s.Fill = value.ToUpperInvariant();
+                    if (string.Equals(s.Fill2, old, StringComparison.OrdinalIgnoreCase)) s.Fill2 = value.ToUpperInvariant();
+                    if (string.Equals(s.Stroke, old, StringComparison.OrdinalIgnoreCase)) s.Stroke = value.ToUpperInvariant();
+                }
+                break;
+        }
+        x["vector"] = VectorKit.ToJson(v);
+    });
 
     private void InitLogo() => RegisterProgram(FachTabs, new ProgramSpec(LogoKey, "STUDIO-LOGO-01", "Logos & Marken")
     {
-        Sentence = "Logo, Farben und Schrift für deine Marke – als SVG für Druck und Web, mit Kontrastprüfung.",
+        Sentence = "Logo frei gestalten: Formen, Pfade und Schrift auf der Fläche – mit Vorschlag zum Start, Kontrastprüfung und fertigem Marken-Paket.",
         Folder = "Logos",
+        FillHeight = true,
         // T-0686 (V-02): Name und Farben stehen in den Eigenschaften, die „Einfach“ einklappt – der erste Schritt holt sie
-        FirstStep = new("Namen eingeben", "Trag den Namen deiner Marke ein – Form und Farben wählst du danach.", _ => ProgramShowProperties(LogoKey),
+        FirstStep = new("Namen eingeben", "Trag den Namen deiner Marke ein – dann gestaltest du das Logo direkt auf der Fläche.", _ => ProgramShowProperties(LogoKey),
             d => SimpleCollapsed(LogoKey) && d.Text("name") is "Meine Marke" or ""),
         Templates =
         [
-            new("leer", "Neues Logo", "Name eintragen, Form und Farben wählen", () => LogoDoc("Meine Marke", "", "#1E3A8A", "#D4A017", "kreis")),
+            new("leer", "Neues Logo", "Name eintragen, Vorschlag wählen, frei weiterzeichnen", () => LogoDoc("Meine Marke", "", "#1E3A8A", "#D4A017", "kreis")),
             new("cafe", "Beispiel: Café", "Warme Farben, Schild-Form", () => LogoDoc("Café Morgenrot", "Röstet seit heute", "#7A2E1F", "#E0A458", "schild")),
             new("tech", "Beispiel: Technik", "Kühle Farben, Wortmarke", () => LogoDoc("Nordlicht Labs", "Software mit Ruhe", "#0F4C5C", "#5FA8D3", "wort")),
         ],
+        Tools = VecTools(LogoKey),
         Ribbon =
         [
-            ("Form", LogoKit.Layouts.Select((l, i) => new ProgramCmd("logo-form-" + l.Id, l.Label, d => d.Set("layout", l.Id, "Form " + l.Label), Primary: i == 0)).ToList()),
-            ("Schrift", LogoKit.Fonts.Select(f => new ProgramCmd("logo-font-" + f.Replace(' ', '-').ToLowerInvariant(), f, d => d.Set("font", f, "Schrift " + f))).ToList()),
+            ("Vorschlag", [
+                new ProgramCmd("logo-suggest", "Vorschlag erzeugen", d => LogoSuggest(d), Primary: true, Tip: "Baut das Logo aus Name, Farben, Form und Schrift neu auf. Deine Zeichnung holst du mit Strg+Z zurück."),
+                .. LogoKit.Layouts.Select(l => new ProgramCmd("logo-form-" + l.Id, l.Label, d => LogoSuggest(d, l.Id), Tip: "Vorschlag in dieser Form")),
+            ]),
+            ("Schrift", LogoKit.Fonts.Select(f => new ProgramCmd("logo-font-" + f.Replace(' ', '-').ToLowerInvariant(), f, d => d.Edit("Schrift " + f, x =>
+            {
+                x["font"] = f;
+                if (x["vector"] is JsonObject vo) { var v = VectorKit.FromJson(vo, 640, 180); foreach (var s in v.Shapes.Where(s => s.Kind == "text")) s.Font = f; x["vector"] = VectorKit.ToJson(v); }
+            }), Tip: "Alle Texte im Logo bekommen diese Schrift")).ToList()),
+            ("Claude", [
+                new ProgramCmd("logo-claude", "Ideen mit Claude", d => _ = ClaudeFromStudioBar("STUDIO-LOGO-01", $"Mach mir drei Ideen für ein Logo der Marke „{d.Text("name")}“ ({d.Text("tagline")}): Bildzeichen, Farben (#RRGGBB) und Schrift, jeweils mit einem Satz Begründung. Das Logo liegt als bearbeitbare Vektor-Zeichnung im Programm „Logos & Marken“."), Tip: "Nutzt deinen Claude-Zugang."),
+            ]),
         ],
-        GroupLevels = new() { ["Schrift"] = 1 },
+        GroupLevels = new() { ["Schrift"] = 1, ["Claude"] = 1 },
+        SimpleExports = 4, // Einfach: Paket, Bild, Druck, Favicon – SVG und Markenpaket stecken im Paket
         Exports =
         [
-            new("svg", "Logo (.svg)", ".svg", (d, f) => { File.WriteAllText(f, LogoKit.Svg(LogoSpec(d))); return f; }),
-            new("md", "Markenpaket (.md)", ".md", (d, f) => { File.WriteAllText(f, LogoKit.BrandMarkdown(LogoSpec(d))); return f; }),
+            new("paket", "Logo-Paket (.zip)", ".zip", (d, f) => { LogoPackage(LogoVec(d), d.Text("name"), f); return f; }),
+            new("png", "Bild (.png, 1024 px)", ".png", (d, f) => { File.WriteAllBytes(f, VectorRender.Png(LogoVec(d), 1024)); return f; }),
+            new("pdf", "Druck (.pdf)", ".pdf", (d, f) => { File.WriteAllBytes(f, VectorKit.Pdf(LogoVec(d))); return f; }),
+            new("ico", "Favicon (.ico)", ".ico", (d, f) => { File.WriteAllBytes(f, LogoIco(LogoVec(d))); return f; }),
+            new("svg", "Logo (.svg)", ".svg", (d, f) => { File.WriteAllText(f, VectorKit.ToSvg(LogoVec(d))); return f; }),
+            new("md", "Markenpaket (.md)", ".md", (d, f) => { File.WriteAllText(f, VectorKit.BrandMarkdown(LogoVec(d), d.Text("name"))); return f; }),
         ],
         Workspace = LogoWorkspace,
         Properties = LogoProperties,
-        Status = d => { var s = LogoSpec(d); return $"Kontrast Schrift auf Hauptfarbe {LogoKit.Contrast(s.Primary, LogoKit.TextOn(s.Primary)).ToString("0.0", De)}:1"; },
-        Help = "In den Eigenschaften Namen, Untertitel und Farben eintragen (in „Einfach“ über „Namen eingeben“ oder „Mehr Werkzeuge“), oben die Form wählen. Die Vorschau zeigt das Logo auf hellem und dunklem Grund. Vor einer Markenanmeldung prüfen, ob es den Namen schon gibt.",
-    }, "logo", "logos", "marke", "branding", "markenzeichen", "wortmarke", "firmenlogo", "corporate design", "markenfarben");
+        Status = d => { var v = LogoVec(d); var pal = VectorKit.Palette(v); var c = pal.Count > 0 ? Math.Max(LogoKit.Contrast(pal[0], "#FFFFFF"), LogoKit.Contrast(pal[0], "#000000")) : 0; return $"{v.Shapes.Count} Formen · {v.W:0} × {v.H:0} · Hauptfarbe {(pal.Count > 0 ? pal[0] : "–")}, Kontrast bis {c.ToString("0.0", De)}:1"; },
+        Help = "Links ein Werkzeug wählen und auf der Fläche ziehen: Rechteck, Ellipse, Vieleck, Stern, Linie, Zeichenstift (Bézier-Pfade) oder Text. Mit „Auswahl“ verschieben, an den Griffen Größe ändern, am runden Griff drehen; Doppelklick auf eine Form zeigt ihre Punkte. Rechtsklick: Anordnen, Gruppieren, Ausrichten. Ein eigenes SVG oder Bild ziehst du einfach auf die Fläche. „Vorschlag erzeugen“ baut aus Name und Farben neu auf. Das Logo-Paket enthält SVG, PNG in drei Größen, PDF, Favicon und hell/dunkel/einfarbig.",
+    }, "logo", "logos", "marke", "branding", "markenzeichen", "wortmarke", "firmenlogo", "corporate design", "markenfarben", "vektor", "svg");
 
-    /// <summary>Zeichnet das Logo nativ, gleiche Maße wie das SVG (640 × 180).</summary>
-    static Control LogoDraw(LogoKit.Spec s, IBrush bg)
-    {
-        var c = new Canvas { Width = 640, Height = 180, Background = bg };
-        IBrush P1 = Brush.Parse(s.Primary), A1 = Brush.Parse(s.Accent), On = Brush.Parse(LogoKit.TextOn(s.Primary));
-        var font = new FontFamily(LogoKit.Fonts.Contains(s.Font) ? s.Font : LogoKit.Fonts[0]);
-        void Add(Control x, double l, double t) { Canvas.SetLeft(x, l); Canvas.SetTop(x, t); c.Children.Add(x); }
-        TextBlock T(string text, double size, IBrush fg, bool bold = true) => new() { Text = text, FontSize = size, Foreground = fg, FontFamily = font, FontWeight = bold ? FontWeight.Bold : FontWeight.Normal };
-        void Ini(IBrush fg, double size, double cy)
-        {
-            var t = T(LogoKit.Initials(s.Name), size, fg); t.Width = 180; t.TextAlignment = TextAlignment.Center; Add(t, 0, cy - size * 0.68);
-        }
-        switch (s.Layout)
-        {
-            case "schild": Add(new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse("M40,20 H140 V90 Q140,140 90,160 Q40,140 40,90 Z"), Fill = P1 }, 0, 0); Ini(On, 52, 84); break;
-            case "quadrat": Add(new Rectangle { Width = 120, Height = 120, RadiusX = 26, RadiusY = 26, Fill = P1 }, 30, 30); Ini(On, 56, 88); break;
-            case "wort": break;
-            case "linie": Add(new Rectangle { Width = 120, Height = 8, Fill = A1 }, 30, 118); Ini(P1, 60, 84); break;
-            default: Add(new Ellipse { Width = 124, Height = 124, Fill = P1, Stroke = A1, StrokeThickness = 6 }, 28, 28); Ini(On, 52, 90); break;
-        }
-        var tx = s.Layout == "wort" ? 30 : 180;
-        Add(T(s.Name.Trim(), 44, P1), tx, 40);
-        if (s.Tagline.Trim().Length > 0) Add(T(s.Tagline.Trim(), 20, A1, false), tx, 104);
-        return new Viewbox { Stretch = Stretch.Uniform, Child = c };
-    }
+    /// <summary>Vorschau des echten Logos (aus dem Vektor-Dokument) – gleiche Darstellung wie der PNG-Export.</summary>
+    static Control LogoDraw(VDoc v, string bg) => new Viewbox { Stretch = Stretch.Uniform, Child = VectorRender.Stage(VectorKit.ForBackground(v, bg), bg) };
 
     Control LogoWorkspace(ProgramDocument d)
     {
-        var s = LogoSpec(d);
+        var v = LogoVec(d);
+        var ed = VecEditor(LogoKey, d, v, (nv, label) => LogoSave(d, nv, label));
         Border Stage(string label, string bg, string name) => new()
         {
-            Name = name, CornerRadius = new CornerRadius(10), Padding = new Thickness(18), Background = Brush.Parse(bg), BoxShadow = BoxShadows.Parse("0 6 20 0 #55000000"),
-            Child = new StackPanel { Spacing = 6, Children = { new TextBlock { Text = label, FontSize = 11, Foreground = Brush.Parse(bg == "#FFFFFF" ? "#6B7280" : "#9CA3AF") }, new Border { MaxHeight = 170, HorizontalAlignment = HorizontalAlignment.Left, Child = LogoDraw(s, Brush.Parse(bg)) } } },
+            Name = name, CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8), Background = Brush.Parse(bg), Margin = new Thickness(0, 0, 10, 0),
+            Child = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = label, FontSize = 11, Foreground = Brush.Parse(bg == "#FFFFFF" ? "#6B7280" : "#9CA3AF") }, new Border { Height = 80, HorizontalAlignment = HorizontalAlignment.Left, Child = LogoDraw(v, bg) } } },
         };
-        var sp = new StackPanel { Name = "logo-workspace", Spacing = 14, Margin = new Thickness(4, 0, 10, 4) };
-        if (string.IsNullOrWhiteSpace(s.Name)) { sp.Children.Add(P("Trag rechts einen Namen ein.", Muted, 13)); return sp; }
-        sp.Children.Add(Stage("Auf hellem Grund", "#FFFFFF", "logo-light"));
-        sp.Children.Add(Stage("Auf dunklem Grund", "#111827", "logo-dark"));
-        var row = new WrapPanel();
-        foreach (var size in new[] { 48.0, 96, 160 })
-            row.Children.Add(new Border { Margin = new Thickness(0, 0, 12, 0), Background = Brushes.White, CornerRadius = new CornerRadius(6), Padding = new Thickness(6), Child = new Viewbox { Height = size * 0.6, Child = LogoDraw(s, Brushes.White) } });
-        sp.Children.Add(P("Kleine Größen (Briefkopf, App-Symbol, Stempel)", Muted, 11));
-        sp.Children.Add(row);
-        return sp;
+        var strip = new Grid { Name = "logo-workspace", ColumnDefinitions = new ColumnDefinitions("*,*,Auto"), Margin = new Thickness(0, 8, 0, 0) };
+        strip.Children.Add(Stage("Auf hellem Grund", "#FFFFFF", "logo-light"));
+        strip.Children.Add(Pos(Stage("Auf dunklem Grund", "#111827", "logo-dark"), 1));
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Bottom };
+        foreach (var size in new[] { 24.0, 40, 64 })
+            row.Children.Add(new Border { Background = Brushes.White, CornerRadius = new CornerRadius(6), Padding = new Thickness(4), VerticalAlignment = VerticalAlignment.Bottom, Child = new Viewbox { Height = size, Child = VectorRender.Stage(v, "#FFFFFF") } });
+        strip.Children.Add(Pos(new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Bottom, Children = { P("Klein (Briefkopf, Symbol)", Muted, 11), row } }, 2));
+        DockPanel.SetDock(strip, Avalonia.Controls.Dock.Bottom);
+        var root = new DockPanel { Margin = new Thickness(4, 0, 6, 4), Children = { strip, ed } };
+        // kleines Fenster: die Fläche hat Vorrang, die Vorschau-Leiste kommt erst ab genug Höhe dazu
+        root.SizeChanged += (_, e) => strip.IsVisible = e.NewSize.Height >= 470;
+        return root;
     }
 
     Control LogoProperties(ProgramDocument d)
     {
         var s = LogoSpec(d);
         var sp = new StackPanel { Spacing = 4 };
-        void Txt(string key, string label) { sp.Children.Add(P(label, null, 11)); sp.Children.Add(KrBox(d, key, "logo-p-" + key, label)); }
+        sp.Children.Add(P("Für den Vorschlag – Name und Farben wirken auch auf die Zeichnung.", Muted, 11));
+        void Txt(string key, string label)
+        {
+            sp.Children.Add(P(label, null, 11));
+            var t = new TextBox { Name = "logo-p-" + key, Text = d.Text(key), PlaceholderText = label };
+            var shown = d.Text(key);
+            bool Commit() { var now = t.Text ?? ""; if (now == shown || now == d.Text(key)) return false; shown = now; LogoField(d, key, now, label); return true; }
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            timer.Tick += (_, _) => { timer.Stop(); Commit(); };
+            t.TextChanged += (_, _) => { timer.Stop(); if ((t.Text ?? "") != shown) timer.Start(); };
+            t.LostFocus += (_, _) => { timer.Stop(); if (Commit()) Avalonia.Threading.Dispatcher.UIThread.Post(() => Show(LogoKey)); };
+            t.DetachedFromVisualTree += (_, _) => { timer.Stop(); Commit(); };
+            sp.Children.Add(t);
+        }
         Txt("name", "Name der Marke");
         Txt("tagline", "Untertitel (optional)");
         Txt("primary", "Hauptfarbe (#RRGGBB)");
@@ -220,6 +279,14 @@ public partial class MainWindow
         sp.Children.Add(P($"Hauptfarbe zu Weiß {cw.ToString("0.0", De)}:1 · zu Schwarz {cb.ToString("0.0", De)}:1", Text, 12));
         sp.Children.Add(P(Math.Max(cw, cb) >= 4.5 ? "✓ Gut lesbar auch in kleiner Schrift." : "⚠ Unter 4,5:1 – für kleine Schrift eine kräftigere Farbe wählen.", Math.Max(cw, cb) >= 4.5 ? Brush.Parse("#4ADE80") : Brush.Parse("#F5A524"), 12));
         if (!LogoKit.IsHex(d.Text("primary")) || !LogoKit.IsHex(d.Text("accent"))) sp.Children.Add(P("Farben bitte als #RRGGBB eintragen, z. B. #1E3A8A.", Brush.Parse("#F5A524"), 12));
+        var pal = VectorKit.Palette(LogoVec(d));
+        if (pal.Count > 0)
+        {
+            sp.Children.Add(H("Farben im Logo", 13));
+            var wp = new WrapPanel { Name = "logo-palette" };
+            foreach (var c in pal.Take(8)) wp.Children.Add(new Border { Width = 26, Height = 26, Margin = new Thickness(0, 0, 4, 4), CornerRadius = new CornerRadius(5), Background = Brush.Parse(c), [ToolTip.TipProperty] = c });
+            sp.Children.Add(wp);
+        }
         return sp;
     }
 
