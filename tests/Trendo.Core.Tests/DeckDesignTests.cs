@@ -153,4 +153,26 @@ public class DeckDesignTests
         }
         finally { Directory.Delete(root, true); }
     }
+
+    [Fact(DisplayName = "T-0705 DD-Ordnen: Abschnitt verschieben und löschen – jede Zeile bleibt, nur die Reihenfolge ändert sich; Folie → Abschnitt auch bei aufgeteilten Folien")]
+    public void Move_sections()
+    {
+        const string o = "Titel\n  - Untertitel\n> Begrüßen\nA\n  - a1\nBild: x.png\n\nB\n  - b1\n  - b2";
+        Assert.Equal(["Titel\n  - Untertitel\n> Begrüßen", "A\n  - a1\nBild: x.png\n", "B\n  - b1\n  - b2"], DeckDesign.Blocks(o));
+        var moved = DeckDesign.MoveSection(o, 2, 0);
+        var p = DeckDesign.Parse(moved);
+        Assert.Equal(["B", "Titel", "A"], p.Select(s => s.Title));
+        Assert.Equal(["b1", "b2"], p[0].Points); Assert.Equal(["Begrüßen"], p[1].Notes); Assert.Equal("x.png", p[2].Image);
+        Assert.Equal(o.Split('\n').Order(), moved.Split('\n').Order()); // keine Zeile verloren oder erfunden
+        Assert.Equal(o, DeckDesign.MoveSection(moved, 0, 2));
+        Assert.Equal(["Titel", "B"], DeckDesign.Parse(DeckDesign.RemoveSection(o, 1)).Select(s => s.Title));
+        Assert.Throws<InvalidOperationException>(() => DeckDesign.RemoveSection("Nur\n  - eins", 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => DeckDesign.MoveSection(o, 5, 0));
+        // Punkte vor der ersten Folienzeile bilden (wie beim Lesen) einen eigenen Abschnitt
+        Assert.Equal(2, DeckDesign.Blocks("  - lose\nA\n  - a").Count);
+        // 9 Punkte bei höchstens 6 je Folie: Abschnitt „Viel“ ergibt die Folien 2 und 3
+        var many = "Start\nViel\n" + string.Concat(Enumerable.Range(1, 9).Select(i => $"  - Punkt {i}\n")) + "Ende\n  - x";
+        Assert.Equal(4, DeckDesign.Build(many, DeckDesign.Theme("gold")).Doc.Slides.Count);
+        Assert.Equal([0, 1, 1, 2], Enumerable.Range(0, 4).Select(i => DeckDesign.SectionOfSlide(many, null, i)));
+    }
 }

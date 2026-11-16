@@ -144,13 +144,14 @@ public partial class MainWindow
         return b;
     }
 
-    /// <summary>Laden: Ollama-Modell über Ollama, sonst Laufzeit (falls nötig) und Modelldateien von den offiziellen Quellen. Der Klick ist die Zustimmung,
-    /// bei Lizenzen mit eigenen Bedingungen steht das im Knopf. Freigabe und Ergebnis landen im Audit-Log.</summary>
+    /// <summary>Laden: Ollama-Modell über Ollama, sonst Laufzeit (falls nötig) und Modelldateien von den offiziellen Quellen.
+    /// B4 (T-0706): Der Klick allein lädt nichts – erst die eigene Rückfrage (Größe, Lizenz, Herkunft) und das Ja der angemeldeten Person.
+    /// Freigabe und Ergebnis landen im Audit-Log.</summary>
     public async Task KiLibraryInstall(KiLibraryModel m)
     {
         if (_depBusy || !m.Ready) return;
-        var req = _core.Approvals.Request(Principal.LocalOwner, "ki.pull", $"KI „{m.Name}“ laden ({m.License})", m.Id);
-        _core.Approvals.Approve(req.Id, Principal.LocalOwner);
+        if (await FreigabeAsync(KiPullWirkung(m.Id, m.Name, m.Bytes / (double)(1L << 30), m.License)) is not { } approvalId)
+        { _kiLibMsg = $"{m.Name}: abgebrochen – es wurde nichts geladen."; Show("ki-bibliothek"); return; }
         if (m.Runtime == KiRuntime.Ollama) // T-0703: Freigabe gilt für m.Id – vorher prüfte Execute gegen m.Tag und blockierte jedes Laden über Ollama
         {
             // T-0703: vorher Speicherplatz prüfen (Modell + 5 GB Reserve), dann mit Fortschritt laden; Ollama prüft jede Schicht gegen ihre SHA-256
@@ -180,7 +181,7 @@ public partial class MainWindow
                         : s.Status.StartsWith("verifying", StringComparison.Ordinal) ? $"{m.Name}: Prüfsumme wird kontrolliert …" : $"{m.Name}: {s.Status} …";
                     _ui.Post(() => { if (!_depBusy) return; _kiLibMsg = text; if (CurrentView == "ki-bibliothek") Show("ki-bibliothek"); }); // nach dem Ende keine alte Zwischenmeldung mehr
                 }
-                var ok = await _core.Approvals.Execute(req.Id, "ki.pull", m.Id, async () =>
+                var ok = await _core.Approvals.Execute(approvalId, "ki.pull", m.Id, async () =>
                 {
                     var (done, last) = OllamaPullOverride is { } o ? await o(m.Tag, Step) : await new OllamaBackend().PullStreamAsync(m.Tag, Step);
                     File.AppendAllText(log, $"{DateTimeOffset.Now:HH:mm:ss} Ende: {last}\n");
@@ -200,12 +201,15 @@ public partial class MainWindow
         var store = KiStore;
         try
         {
+            // B4 (T-0706): Laden und Einrichten laufen im Freigabe-Tor – ohne gültige Freigabe ApprovalException, Not-Stopp bricht zwischen den Dateien ab
+            await _core.Approvals.Execute(approvalId, KiPullAction, m.Id, async () =>
+            {
             if (KiPyApps.For(m.Runtime) is { } pyApp)
             {
                 await KiPyInstall(m, pyApp);
-                _core.Audit.Append(Principal.LocalOwner.Name, "ki.library.install", $"{m.Id} {m.License}");
+                _core.Audit.Append(CurrentPrincipal.Name, "ki.library.install", $"{m.Id} {m.License}");
                 _kiLibMsg = $"{m.Name} ist eingerichtet. Mit „Ausprobieren“ kannst du es gleich testen."; _kiTry = m.Id;
-                return;
+                return true;
             }
             var rt = KiLibrary.RuntimeInfo(m.Runtime);
             var steps = m.Files.Count + (store.RuntimeReady(m.Runtime) || rt.FromVollpaket ? 0 : 1); var step = 0;
@@ -221,6 +225,7 @@ public partial class MainWindow
             foreach (var f in m.Files)
             {
                 SetupToken.ThrowIfCancellationRequested();
+                if (_core.Approvals.Halted) throw new ApprovalException("Not-Stopp ist aktiv – Laden angehalten.");
                 if (new FileInfo(store.ModelFile(m, f)) is { Exists: true } fi && fi.Length == f.Bytes) { step++; continue; }
                 SetupOverlayProgress(step, steps, $"{f.FileName} wird geladen …");
                 var (file, sha) = await KiDownload(f.Url, f.FileName, f.Bytes, step, steps);
@@ -228,10 +233,13 @@ public partial class MainWindow
                 step++;
             }
             SetupOverlayProgress(steps, steps, "Fertig ✓");
-            _core.Audit.Append(Principal.LocalOwner.Name, "ki.library.install", $"{m.Id} {m.License}");
+            _core.Audit.Append(CurrentPrincipal.Name, "ki.library.install", $"{m.Id} {m.License}");
             _kiLibMsg = $"{m.Name} ist eingerichtet. Mit „Ausprobieren“ kannst du es gleich testen."; _kiTry = m.Id;
+            return true;
+            });
         }
         catch (OperationCanceledException) when (SetupCancelRequested) { _kiLibMsg = $"{m.Name}: Laden abgebrochen."; }
+        catch (ApprovalException ex) { _kiLibMsg = $"{m.Name}: nicht geladen – {ex.Message}"; }
         catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or IOException or UnauthorizedAccessException or TaskCanceledException or InvalidDataException)
         {
             _core.Audit.Append(Principal.LocalOwner.Name, "ki.library.failed", $"{m.Id}: {ex.Message}");

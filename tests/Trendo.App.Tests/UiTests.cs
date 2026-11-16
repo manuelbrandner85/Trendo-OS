@@ -36,6 +36,9 @@ public static class Ui
         var core = new TrendoCore(root, new InMemorySecretStore(), l, offline: offline);
         var w = new MainWindow(core, new AppOptions(root, null, 0, offline, Isolated: true), new Probe("browser"));
         w.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Erweitert); // Tests prüfen alle Fachwerkzeuge; neue Nutzer starten „Einfach“ (eigener Test)
+        // B4 (T-0706): Wirkungen fragen in einem eigenen Dialog nach. Hier antwortet die Person „Ja“ – Ablehnen, echter Dialog und
+        // „Klick allein führt nichts aus“ prüft FreigabenKernUi (setzt FreigabeConfirm selbst bzw. auf null).
+        w.FreigabeConfirm = _ => Task.FromResult(true);
         w.Show();
         Dispatcher.UIThread.RunJobs();
         return (w, l, root);

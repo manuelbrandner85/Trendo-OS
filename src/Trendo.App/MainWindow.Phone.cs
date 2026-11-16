@@ -243,11 +243,11 @@ public partial class MainWindow
     public async Task InstallPhoneToolAsync(string id)
     {
         var comp = DependencyCatalog.Get(id);
-        var req = _core.Approvals.Request(Principal.LocalOwner, "deps.install", $"{comp.Name} installieren", comp.Id);
-        _core.Approvals.Approve(req.Id, Principal.LocalOwner);
-        if (!_deps.HasConsent) _deps.GiveConsent(Principal.LocalOwner);
+        // B4 (T-0706): Aufruf nur aus „Ja, einrichten“ der Rückfrage-Karte (ToolAsk); installiert wird nur über den Kern mit dieser Freigabe
+        if (FreigabeAusRueckfrage(InstallWirkung(comp, "Handy verbinden")) is not { } approvalId) return;
+        if (!_deps.HasConsent) _deps.GiveConsent(CurrentPrincipal);
         W7Say($"{comp.Name} wird installiert …", "handy");
-        var ok = await _deps.InstallAsync(Principal.LocalOwner, comp);
+        var ok = await _deps.InstallApprovedAsync(_core.Approvals, approvalId, CurrentPrincipal, comp);
         if (id == "adb") PhoneAskAdb = !ok;
         if (id == "scrcpy") PhoneAskScrcpy = !ok;
         W7Say(ok

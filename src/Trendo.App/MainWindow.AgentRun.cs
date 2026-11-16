@@ -77,7 +77,7 @@ public partial class MainWindow
     public void AnswerAgentApproval(bool yes)
     {
         if (_agentAsk is not { } a) return;
-        try { if (yes) _core.Approvals.Approve(a.Req.Id, Principal.LocalOwner); else _core.Approvals.Deny(a.Req.Id, Principal.LocalOwner); }
+        try { if (yes) yes = FreigabeErteilen(a.Req.Id); else if (CanApprove) _core.Approvals.Deny(a.Req.Id, CurrentPrincipal); else Zurueckziehen(a.Req.Id); } // B4: Rolle der angemeldeten Person
         catch (ApprovalException) { yes = false; }
         _agentAsk = null;
         a.Tcs.TrySetResult(yes);
