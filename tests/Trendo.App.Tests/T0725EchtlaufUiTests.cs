@@ -27,7 +27,7 @@ public class T0725_Echtlauf_Ui
         public Beleg(string name)
         {
             _name = name;
-            Dir = Path.Combine(Environment.GetEnvironmentVariable("TRENDO_BELEG_DIR") is { Length: > 0 } d ? d : Path.Combine(Path.GetTempPath(), "trendo-t0725-beleg"), name);
+            Dir = Path.Combine(Environment.GetEnvironmentVariable("TRENDO_BELEG_DIR") is { Length: > 0 } d ? d : Path.Combine(global::Trendo.Core.TempDir.SystemTemp, "trendo-t0725-beleg"), name);
             Directory.CreateDirectory(Dir);
             Line($"# Echtlauf {name} – {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         }

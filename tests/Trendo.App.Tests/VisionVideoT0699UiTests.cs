@@ -141,7 +141,7 @@ public class VisionVideoT0699_Ui
 
     // ---------- Echtlauf Bilder erkennen ----------
 
-    static string YoloxDir => Path.Combine(Path.GetTempPath(), "trendo-tools-b", "yolox");
+    static string YoloxDir => Path.Combine(global::Trendo.Core.TempDir.SystemTemp, "trendo-tools-b", "yolox");
     static string YoloxPy => Path.Combine(YoloxDir, "venv", "Scripts", "python.exe");
     static string Repo() { var d = new DirectoryInfo(AppContext.BaseDirectory); while (d is not null && !File.Exists(Path.Combine(d.FullName, "Trendo.sln"))) d = d.Parent; return d!.FullName; }
     static string? Tesseract() => Cli.Find("tesseract") ?? new DependencyManager(new AuditLog(Path.Combine(Path.GetTempPath(), "trendo-t0699-needs.jsonl")), new RealProcessRunner()).ResolvePath(DependencyCatalog.Get("tesseract"));

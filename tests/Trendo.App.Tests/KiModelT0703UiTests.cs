@@ -193,7 +193,7 @@ public class KiModelT0703_Ui
     {
         if (Dir("TRENDO_ECHT_VLM") is not { } dir) return;
         if (!(await OllamaTags()).Contains("qwen2.5vl:7b")) { Assert.Skip("BLOCKIERT – qwen2.5vl:7b ist in Ollama nicht vorhanden."); return; }
-        var photo = Path.Combine(Path.GetTempPath(), "trendo-tools-b", "yolox", "dog.jpg");
+        var photo = Path.Combine(global::Trendo.Core.TempDir.SystemTemp, "trendo-tools-b", "yolox", "dog.jpg");
         if (!File.Exists(photo)) { Assert.Skip("Testfoto fehlt (%TEMP%/trendo-tools-b/yolox/dog.jpg)."); return; }
         const string K = "bilder-erkennen-programm";
         var (w, _, root) = Ui.Open(); Directory.CreateDirectory(root);

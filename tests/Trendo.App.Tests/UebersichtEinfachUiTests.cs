@@ -85,7 +85,7 @@ public class UebersichtEinfach_Ui(ITestOutputHelper log)
         finally { w.Close(); }
         var report = string.Join("\n", rows.OrderByDescending(r => r.Buttons).Select(r =>
             $"{r.Key}\tKnöpfe {r.Buttons}\tohneWort {r.NoWord}\tWörter {r.Words}\t{string.Join(" · ", r.NoWordNames)}\t{string.Join(" · ", r.All)}"));
-        File.WriteAllText(Path.Combine(Path.GetTempPath(), "trendo-uebersicht.txt"), $"{rows.Count} Ansichten\n" + report);
+        File.WriteAllText(Path.Combine(global::Trendo.Core.TempDir.SystemTemp, "trendo-uebersicht.txt"), $"{rows.Count} Ansichten\n" + report);
         log.WriteLine(report);
         Assert.True(rows.Count > 150, $"nur {rows.Count} Ansichten");
         var bad = rows.Where(r => !Exceptions.ContainsKey(r.Key) && (r.Buttons > MaxButtons || r.NoWord > MaxNoWord || r.Words > MaxWords))
@@ -157,7 +157,7 @@ public class UebersichtEinfach_Ui(ITestOutputHelper log)
                 }
         }
         finally { w.Close(); }
-        File.WriteAllText(Path.Combine(Path.GetTempPath(), "trendo-uebersicht-fehlt.txt"), string.Join(Environment.NewLine, missing));
+        File.WriteAllText(Path.Combine(global::Trendo.Core.TempDir.SystemTemp, "trendo-uebersicht-fehlt.txt"), string.Join(Environment.NewLine, missing));
         if (Environment.GetEnvironmentVariable("TRENDO_UEBERSICHT_NUR_BERICHT") == "1") return;
         Assert.Empty(missing);
     }

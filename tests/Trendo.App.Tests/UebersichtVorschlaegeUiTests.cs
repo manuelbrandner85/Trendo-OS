@@ -38,7 +38,7 @@ public class UebersichtVorschlaege_Ui
             }
         }
         finally { w.Close(); }
-        File.WriteAllLines(Path.Combine(Path.GetTempPath(), "trendo-leiste.txt"), rows);
+        File.WriteAllLines(Path.Combine(global::Trendo.Core.TempDir.SystemTemp, "trendo-leiste.txt"), rows);
         foreach (var r in rows.Select(r => r.Split('\t')).Where(r => r[0] is not ("side-start" or "side-studios")))
             Assert.True(r[2] == r[1], $"{r[0]}: Leiste „{r[1]}“, Fenster „{r[2]}“");
     }

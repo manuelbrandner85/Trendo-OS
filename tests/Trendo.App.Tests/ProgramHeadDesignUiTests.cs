@@ -116,7 +116,7 @@ public class ProgramHeadDesign_Ui(ITestOutputHelper log)
         }
         finally { w.ProgramSetLevel(UserLevel.Erweitert); w.Close(); }
         log.WriteLine(string.Join("\n", report));
-        File.WriteAllText(Path.Combine(Path.GetTempPath(), "trendo-t0686-arbeitsflaeche.txt"), string.Join(Environment.NewLine, report));
+        File.WriteAllText(Path.Combine(global::Trendo.Core.TempDir.SystemTemp, "trendo-t0686-arbeitsflaeche.txt"), string.Join(Environment.NewLine, report));
         Assert.Empty(bad);
     }
 

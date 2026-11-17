@@ -72,7 +72,7 @@ public class Pilot_TextLookUi
             w.TextSelect(150, 0, 6); sw.Restart();
             w.TextSetInk(MarkKind.Font, "Georgia"); w.Show("text"); Dispatcher.UIThread.RunJobs();
             var change = sw.ElapsedMilliseconds;
-            File.AppendAllText(Path.Combine(Path.GetTempPath(), "trendo-leistung-text.txt"), $"{DateTime.Now:s} aufbau={build}ms formatwechsel={change}ms" + Environment.NewLine);
+            File.AppendAllText(Path.Combine(global::Trendo.Core.TempDir.SystemTemp, "trendo-leistung-text.txt"), $"{DateTime.Now:s} aufbau={build}ms formatwechsel={change}ms" + Environment.NewLine);
             Assert.True(build < 3000, $"Seite aufbauen dauerte {build} ms");
             Assert.True(change < 1500, $"Formatwechsel dauerte {change} ms");
         }

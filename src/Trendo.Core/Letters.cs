@@ -482,7 +482,7 @@ public static class PdfExport
             return exit == 0 && File.Exists(pdf) ? (true, $"{format.ToUpperInvariant()} erstellt (SHA-256 {LetterKit.Sha(pdf)[..16]}…)", pdf) : (false, $"LibreOffice meldet Fehler (Exit {exit})", null);
         }
         catch (OperationCanceledException) { return (false, "LibreOffice hat zu lange gebraucht und wurde beendet", null); }
-        finally { try { if (Directory.Exists(profile)) Directory.Delete(profile, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        finally { TempDir.Delete(profile, attempts: 25, delayMs: 200); } // T-0729: LibreOffice gibt das Profil nach dem Beenden oft erst nach Sekunden frei
     }
 }
 
@@ -537,7 +537,7 @@ public static class Ocr
             return (true, text, conf, bad, $"Erkannt ({lang}) mit durchschnittlich {conf:0} % Sicherheit, {bad.Count} unsichere Wörter markiert.");
         }
         catch (OperationCanceledException) { return (false, "", 0, [], "Texterkennung hat zu lange gebraucht."); }
-        finally { foreach (var f in new[] { outBase + ".tsv" }) try { File.Delete(f); } catch { } }
+        finally { TempDir.Delete(outBase + ".tsv"); }
     }
 }
 

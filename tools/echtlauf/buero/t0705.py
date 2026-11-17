@@ -8,6 +8,7 @@ in Textdateien ersetzt (C:\\Users\\<user>, <pc>); Binärdateien, die den Benutze
 """
 from __future__ import annotations
 
+import atexit
 import hashlib
 import os
 import shutil
@@ -31,6 +32,7 @@ def main() -> int:
         print("Bitte zuerst bauen: dotnet build Trendo.sln -c Release")
         return 2
     raw = Path(tempfile.mkdtemp(prefix="trendo-t0705-roh-"))
+    atexit.register(shutil.rmtree, raw, True)  # T-0729: Rohordner auch bei Fehlern wegräumen
     env = dict(os.environ, TRENDO_BELEG_DIR=str(raw))
     started = datetime.now()
     p = subprocess.run([str(EXE), "-class", "Trendo.App.Tests.BueroEchtlauf_Ui", "-reporter", "verbose"], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")

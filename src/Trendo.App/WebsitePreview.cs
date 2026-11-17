@@ -218,8 +218,9 @@ public static class WebsitePreview
     /// <summary>Chrome ohne Fenster starten, mit dem Debug-Kanal verbinden und <paramref name="work"/> ausführen. Danach endet Chrome samt Hilfsprozessen sicher.</summary>
     static async Task RunBrowserAsync(string browser, int width, int height, int seconds, CancellationToken ct, Action<JsonElement>? onEvent, Func<Cdp, CancellationToken, Task> work)
     {
-        var profile = Path.Combine(Path.GetTempPath(), "trendo-chrome-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(profile);
+        // T-0729: eigenes Profil je Lauf; es wird unten erst nach dem Ende aller Chrome-Prozesse (Job) und mit Wiederholungen gelöscht
+        using var profileDir = TempDir.Create("trendo-chrome-");
+        var profile = profileDir.Path;
         var port = FreePort();
         var psi = new ProcessStartInfo(browser)
         {
@@ -264,7 +265,7 @@ public static class WebsitePreview
             try { socket?.Dispose(); } catch { /* schon zu */ }
             job.Dispose(); // beendet alle übrigen Chrome-Prozesse, danach ist das Profil frei
             try { process.WaitForExit(3000); } catch (InvalidOperationException) { }
-            try { Directory.Delete(profile, true); } catch { /* Chrome hält die Datei manchmal noch */ }
+            TempDir.Delete(profile, attempts: 25, delayMs: 200); // Chrome-Hilfsprozesse geben Dateien nach dem Job-Ende oft erst nach Sekunden frei (Befund: 585 Profile à 70 MB blieben liegen)
         }
 
         async Task Run()

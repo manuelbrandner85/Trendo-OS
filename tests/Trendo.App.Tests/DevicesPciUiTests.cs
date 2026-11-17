@@ -13,7 +13,7 @@ public class DevicesPci_Ui
         public Task<(int Exit, string Output)> RunAsync(string file, string args, Action<string>? line = null, CancellationToken ct = default) =>
             Task.FromResult((0, "\"Class\",\"FriendlyName\",\"Status\",\"InstanceId\"\n\"\",\"\",\"Error\",\"PCI\\VEN_10DE&DEV_2204&SUBSYS_1\\4\"\n\"Net\",\"Intel Ethernet\",\"OK\",\"PCI\\VEN_8086&DEV_1533\\9\"\n"));
     }
-    static string Real => Path.Combine(Path.GetTempPath(), "trendo-tools-b", "pciids", "pci.ids");
+    static string Real => Path.Combine(global::Trendo.Core.TempDir.SystemTemp, "trendo-tools-b", "pciids", "pci.ids");
 
     [AvaloniaFact(DisplayName = "Geräte: namenloses PCI-Gerät erscheint mit Kennung und Angebot; „Namen nachschlagen“ lädt die Liste (Prüfsumme) und zeigt Hersteller und Modell; danach kein Angebot mehr")]
     public async Task Names()

@@ -55,7 +55,7 @@ public class CliEncodingTests
 /// <summary>Echter Lauf: markitdown 0.1.9 auf echten Testdokumenten (Prüfumgebung %TEMP%\trendo-tools-b\markitdown, Freigabe 08.11.2026).</summary>
 public class DocMarkdownRealTests
 {
-    static string Dir => Path.Combine(Path.GetTempPath(), "trendo-tools-b", "markitdown");
+    static string Dir => Path.Combine(global::Trendo.Core.TempDir.SystemTemp, "trendo-tools-b", "markitdown");
     static string Py => Path.Combine(Dir, "venv", OperatingSystem.IsWindows() ? Path.Combine("Scripts", "python.exe") : Path.Combine("bin", "python"));
     public sealed class MdFactAttribute : FactAttribute { public MdFactAttribute() { if (!File.Exists(Py) || !Directory.Exists(Path.Combine(Dir, "dokumente"))) Skip = "Übersprungen – markitdown-Prüfumgebung fehlt."; } }
     static string Script()
