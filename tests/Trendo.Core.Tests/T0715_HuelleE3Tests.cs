@@ -102,7 +102,7 @@ public class T0715_HuelleE3Tests(ITestOutputHelper output)
         var dir = Tmp(); var rnd = new Random(715); int during = 0, worst = 0;
         try
         {
-            for (var round = 1; round <= 12; round++)
+            for (var round = 1; round <= 3 * 12 && (round <= 12 || during < 6); round++) // unter Last weiter abbrechen, bis genug mitten im Schreiben lagen (wie T0708)
             {
                 if (ProgramCrashTests.RunAndKill("sendung", dir, 2, rnd)) during++;
                 var (started, done, _) = ProgramCrashTests.ReadLog(dir);
@@ -133,7 +133,7 @@ public class T0715_HuelleE3Tests(ITestOutputHelper output)
         var dir = Tmp(); var rnd = new Random(7150); int during = 0, worst = 0;
         try
         {
-            for (var round = 1; round <= 12; round++)
+            for (var round = 1; round <= 3 * 12 && (round <= 12 || during < 6); round++) // unter Last weiter abbrechen, bis genug mitten im Schreiben lagen (wie T0708)
             {
                 if (ProgramCrashTests.RunAndKill("link-medien", dir, 2, rnd)) during++;
                 var (started, done, _) = ProgramCrashTests.ReadLog(dir);

@@ -107,7 +107,7 @@ public class T0711_LinkLocksTests(ITestOutputHelper output)
         var dir = Tmp(); var rnd = new Random(711); int during = 0, worst = 0;
         try
         {
-            for (var round = 1; round <= 12; round++)
+            for (var round = 1; round <= 3 * 12 && (round <= 12 || during < 6); round++) // unter Last weiter abbrechen, bis genug mitten im Schreiben lagen (wie T0708)
             {
                 if (ProgramCrashTests.RunAndKill("link-editor", dir, 2, rnd)) during++;
                 var (started, done, _) = ProgramCrashTests.ReadLog(dir);

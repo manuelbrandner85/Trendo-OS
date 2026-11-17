@@ -57,7 +57,7 @@ public class T0716_HuelleE4Tests(ITestOutputHelper output)
         var dir = Tmp(); var rnd = new Random(716); int during = 0, worst = 0; const int rounds = 10;
         try
         {
-            for (var round = 1; round <= rounds; round++)
+            for (var round = 1; round <= 3 * rounds && (round <= rounds || during < rounds / 2); round++) // unter Last weiter abbrechen, bis genug mitten im Schreiben lagen (wie T0708)
             {
                 if (ProgramCrashTests.RunAndKill("baukasten", dir, 2, rnd)) during++;
                 var (started, done, _) = ProgramCrashTests.ReadLog(dir);
