@@ -19,7 +19,9 @@ public class T0726Offen_Ui
     static T Get<T>(MainWindow w, string name) where T : Control { Settle(); return w.GetVisualDescendants().OfType<T>().Last(c => c.Name == name && c.IsEffectivelyVisible && c.Bounds.Width > 0); }
     static bool Has(MainWindow w, string name) { Settle(); return w.GetVisualDescendants().OfType<Control>().Any(c => c.Name == name && c.IsEffectivelyVisible); }
     static void Press(MainWindow w, string name) { var b = Get<Button>(w, name); b.BringIntoView(); Settle(); RealClick(w, Get<Button>(w, name)); Settle(); }
-    static void Type(MainWindow w, string name, string text) { var tb = Get<TextBox>(w, name); tb.BringIntoView(); Settle(); RealClick(w, Get<TextBox>(w, name)); tb = Get<TextBox>(w, name); tb.Focus(); tb.CaretIndex = tb.Text?.Length ?? 0; Settle(); foreach (var ch in text) { w.KeyTextInput(ch.ToString()); Settle(); } }
+    static void Type(MainWindow w, string name, string text) { var tb = Get<TextBox>(w, name); tb.BringIntoView(); Settle(); RealClick(w, Get<TextBox>(w, name)); tb = Get<TextBox>(w, name); tb.Focus(); Settle(); var end = tb.Text?.Length ?? 0; tb.SelectionStart = end; tb.SelectionEnd = end; tb.CaretIndex = end; Settle(); /* zwei Klicks auf dieselbe Stelle kurz nacheinander zählen als Doppelklick und markieren ein Wort (z. B. „:“) – Markierung aufheben, Cursor ans Ende */ foreach (var ch in text) { w.KeyTextInput(ch.ToString()); Settle(); } }
+    /// <summary>Tipp-Pause abwarten und dann bis zu 10 s auf das gespeicherte Ergebnis – im vollen Testlauf unter Last kommt der Speicher-Takt später.</summary>
+    static void PauseUntil(Func<bool> ok) { Pause(); var until = DateTime.Now + TimeSpan.FromSeconds(10); while (!ok() && DateTime.Now < until) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } Settle(); }
     static void Pause() { var until = DateTime.Now + MainWindow.LinkTypingDelay + TimeSpan.FromMilliseconds(150); while (DateTime.Now < until) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } Settle(); }
     static async Task Until(Func<bool> ok) { for (var i = 0; i < 300 && !ok(); i++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(20); } Settle(); Assert.True(ok()); }
 
@@ -32,10 +34,10 @@ public class T0726Offen_Ui
         {
             w.Core.Projects.Create("umzug", "Umzug"); w.ProjectSelected = "umzug";
             w.Show("projects"); Settle();
-            Type(w, "proj-note", "Kartons bestellen"); Assert.Equal("Kartons bestellen", Get<TextBox>(w, "proj-note").Text); Pause();
+            Type(w, "proj-note", "Kartons bestellen"); Assert.Equal("Kartons bestellen", Get<TextBox>(w, "proj-note").Text); PauseUntil(() => w.Core.Projects.Note("umzug") == "Kartons bestellen");
             Assert.True(Get<TextBox>(w, "proj-note").IsFocused); // nicht verlassen
             Assert.Equal("Kartons bestellen", w.Core.Projects.Note("umzug"));
-            Type(w, "proj-note", ", Helfer fragen"); Pause();
+            Type(w, "proj-note", ", Helfer fragen"); PauseUntil(() => w.Core.Projects.Note("umzug") == "Kartons bestellen, Helfer fragen");
             w.Close(); // Feld nicht verlassen
             Assert.Equal("Kartons bestellen, Helfer fragen", new ProjectStore(Path.Combine(root, "projects"), new AuditLog(Path.Combine(root, "audit", "audit.jsonl"))).Note("umzug"));
         }
@@ -86,7 +88,7 @@ public class T0726Offen_Ui
         {
             w.Broadcast.Add("Begrüßung", 90, ""); w.Broadcast.Add("Interview", 300, ""); w.Broadcast.Save();
             w.Show("sendung"); Settle();
-            Type(w, "bc-note-1", "Kamera 2, Gast"); Pause();
+            Type(w, "bc-note-1", "Kamera 2, Gast"); PauseUntil(() => new BroadcastDesk(root).Plan.Segments[1].Note == "Kamera 2, Gast");
             Assert.True(Get<TextBox>(w, "bc-note-1").IsFocused);
             Assert.Equal("Kamera 2, Gast", new BroadcastDesk(root).Plan.Segments[1].Note);
             // Rückgängig nimmt das Getippte als einen Schritt zurück
@@ -97,9 +99,10 @@ public class T0726Offen_Ui
             // Dauer halb getippt („5:“): nichts Ungültiges gespeichert, kein Fehler – erst vollständig
             var dur = Get<TextBox>(w, "bc-dur-0"); dur.Text = ""; Type(w, "bc-dur-0", "2:"); Pause();
             Assert.Equal(90, new BroadcastDesk(root).Plan.Segments[0].Seconds);
-            Type(w, "bc-dur-0", "30"); Pause();
+            Type(w, "bc-dur-0", "30"); PauseUntil(() => new BroadcastDesk(root).Plan.Segments[0].Seconds == 150);
+            Assert.True(new BroadcastDesk(root).Plan.Segments[0].Seconds == 150, $"gespeichert {new BroadcastDesk(root).Plan.Segments[0].Seconds} s, im Feld „{Get<TextBox>(w, "bc-dur-0").Text}“, Cursor {Get<TextBox>(w, "bc-dur-0").CaretIndex}");
             Assert.Equal(150, new BroadcastDesk(root).Plan.Segments[0].Seconds);
-            Type(w, "bc-title-0", " und Vorschau"); Pause();
+            Type(w, "bc-title-0", " und Vorschau"); PauseUntil(() => new BroadcastDesk(root).Plan.Segments[0].Title == "Begrüßung und Vorschau");
             w.Close(); // Feld nicht verlassen
             Assert.Equal("Begrüßung und Vorschau", new BroadcastDesk(root).Plan.Segments[0].Title);
         }

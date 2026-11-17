@@ -185,8 +185,9 @@ public class KiModelT0703Tests
             ["gross"] = async (_, ct) => { await Task.Delay(Timeout.Infinite, ct); return ""; },
             ["klein"] = (d, _) => { d("x"); return Task.FromResult("x"); },
         });
-        var (core, failed) = Core(b, TimeSpan.FromMilliseconds(200));
-        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+        // Abbruch durch die Person (0,5 s) kommt vor der Zeitgrenze (2 s) – gleiche Aussage wie vorher 100/200 ms, aber im vollen Testlauf unter Last stabil
+        var (core, failed) = Core(b, TimeSpan.FromMilliseconds(2000));
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => core.AskAsync(new KiRequest("Frage", PreferredModel: "gross", UseKnowledge: false), cts.Token));
         Assert.Empty(failed);
         Assert.Equal(["gross"], b.Asked);

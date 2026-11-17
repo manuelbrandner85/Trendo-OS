@@ -38,7 +38,9 @@ public partial class MainWindow
     {
         var shown = groups.SelectMany(g => g.Items).Select(i => i.Name).ToHashSet();
         var intoMore = groups.SelectMany(g => g.Items).Where(i => Equals(i.Tag, SimpleIntoMore)).Select(i => i.Name).ToHashSet();
-        var direct = spec.Ribbon.SelectMany(g => g.Item2).OrderBy(c => c.Primary ? 0 : 1).Select(c => "prog-cmd-" + c.Name).Where(n => shown.Contains(n) && !intoMore.Contains(n)).Take(spec.SimpleCommandCount ?? SimpleCommands).ToHashSet();
+        var prefer = spec.SimplePrefer?.ToList() ?? [];
+        int Rank(ProgramCmd c) => c.Primary ? -1 : prefer.IndexOf(c.Name) is var i && i >= 0 ? i : int.MaxValue; // Hauptaktion, dann Vorrang, dann Reihenfolge
+        var direct = spec.Ribbon.SelectMany(g => g.Item2).OrderBy(Rank).Select(c => "prog-cmd-" + c.Name).Where(n => shown.Contains(n) && !intoMore.Contains(n)).Take(SimpleCommands).ToHashSet();
         direct.Add("prog-save"); direct.Add("prog-undo"); direct.Add("prog-blocker"); // V-09: der Hinweis „… fehlt – Jetzt einrichten“ bleibt neben der Hauptaktion
         if (spec.PrimaryExport is { } pe) direct.Add("prog-export-" + pe); // T-0700: Hauptaktion „Ergebnis speichern“ nie unter „Mehr“
         if (OfficeDirectExports.TryGetValue(spec.Key, out var nDirect)) // T-0709 (aus T-0705): in den Büro-Studios bleiben die wichtigsten Ausgaben direkt sichtbar – ruhig, nicht golden

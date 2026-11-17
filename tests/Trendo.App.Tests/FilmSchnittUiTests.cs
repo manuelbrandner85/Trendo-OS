@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -68,6 +69,9 @@ public class FilmSchnitt_Ui
             Assert.Equal("bild", FilmCut.Shots(d.Data)[3].Kind);
             // Musik über die Dateiauswahl
             w.PickOverride = _ => Task.FromResult<string[]?>([P("musik.mp3")]);
+            // Das Einlesen davor baut die Seite im Hintergrund noch einmal neu – den Knopf erst danach greifen (im vollen Testlauf unter Last
+            // hielt der Test sonst den alten, schon ausgehängten Knopf: „nicht sichtbar“)
+            await Until(() => { Settle(); return w.Find<Button>("prog-cmd-film-import-music").TranslatePoint(default, w) is not null; });
             RealClick(w, w.Find<Button>("prog-cmd-film-import-music"));
             await Until(() => FilmCutOptions.Of(d.Data).Music.Length > 0);
             Assert.InRange(FilmCutOptions.Of(d.Data).MusicLength, 39, 41);

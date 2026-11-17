@@ -41,7 +41,10 @@ public class T0726OffenRot(ITestOutputHelper output)
                     catch (JsonException) { errors.Add("unlesbar"); }
                 }
             }
-            Parallel.Invoke(() => Writer(0), () => Writer(1), Reader);
+            // eigene Threads statt Parallel.Invoke: unter Last (voller Testlauf) lief der Leser sonst erst nach Ablauf der Zeit
+            var threads = new[] { new Thread(() => Writer(0)), new Thread(() => Writer(1)), new Thread(Reader) };
+            foreach (var t in threads) t.Start();
+            foreach (var t in threads) t.Join();
             Assert.True(errors.IsEmpty, $"{errors.Count} Fehler, z. B.: {errors.FirstOrDefault()}");
             Assert.True(readers > 0, "Der Leser kam nie zum Zug – Test taugt so nicht.");
             Assert.Equal(big.Count, Fach.Load<Probe>(dir, "monitor", "anlagen").Zeilen.Count);

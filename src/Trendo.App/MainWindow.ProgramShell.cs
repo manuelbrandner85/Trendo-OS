@@ -46,8 +46,9 @@ public sealed class ProgramSpec(string key, string studio, string title)
     public Func<Control>? StartTop { get; init; }
     /// <summary>Wie viele Exporte die Stufe Einfach zeigt (die ersten).</summary>
     public int SimpleExports { get; init; } = 1;
-    /// <summary>Wie viele Menüband-Befehle „Einfach“ direkt zeigt (neben der Hauptaktion); ohne Angabe <see cref="MainWindow.SimpleCommands"/>.</summary>
-    public int? SimpleCommandCount { get; init; }
+    /// <summary>Welche Menüband-Befehle „Einfach“ zuerst direkt zeigt (Namen ohne „prog-cmd-“), vor der übrigen Reihenfolge; die Zahl bleibt
+    /// <see cref="MainWindow.SimpleCommands"/> – der Rest liegt unter „Mehr“.</summary>
+    public IReadOnlyList<string>? SimplePrefer { get; init; }
     /// <summary>Paket F (A1): Werkzeugleiste links (wie in Profi-Programmen) – einklappbar.</summary>
     public List<ProgramTool> Tools { get; init; } = [];
     /// <summary>Paket F (A1): Bereich unten – einklappbar.</summary>

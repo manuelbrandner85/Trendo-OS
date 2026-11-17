@@ -245,9 +245,11 @@ public partial class MainWindow
     async Task CodeRunInBackground(string what, string root, Func<Action<string>, CancellationToken, Task<Cli.Result>> work, CancellationTokenSource cts)
     {
         var term = what == "terminal";
+        var streamed = new System.Text.StringBuilder(); // was schon laufend angezeigt wurde – bleibt auch nach „Abbrechen“ stehen
         // Ausgabe laufend: Zeilen kommen aus dem Hintergrund und werden in die Ausgabe geschrieben, ohne die Seite neu zu bauen
         void Line(string l) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
+            if (streamed.Length < CeOutMax) streamed.Append(l).Append('\n');
             if (!ReferenceEquals(_ceRunCts, cts)) return;
             if (term) { _ceTerm += l + "\n"; if (_ceTerm.Length > CeOutMax) _ceTerm = "… (Anfang gekürzt)\n" + _ceTerm[^(CeOutMax / 2)..]; if (_ceTermBox is { } tb) tb.Text = _ceTerm; return; }
             _ceOut += l + "\n"; if (_ceOut.Length > CeOutMax) _ceOut = "… (Anfang gekürzt)\n" + _ceOut[^(CeOutMax / 2)..];
@@ -260,12 +262,15 @@ public partial class MainWindow
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception or OperationCanceledException or UnauthorizedAccessException) { r = new(-1, "", ex.Message); }
         await _ui.InvokeAsync(() => { }, Avalonia.Threading.DispatcherPriority.Background); // ausstehende Zeilen zuerst
         // ab hier wieder im Oberflächen-Thread
-        var cancelled = r.Exit == Cli.Cancelled;
+        var cancelled = r.Exit == Cli.Cancelled || cts.IsCancellationRequested; // „Abbrechen“ kann auch als Ausnahme ankommen
         _ceRunCts = null; cts.Dispose();
         var action = what switch { "test" => "code.test", "build" => "code.build", "publish" => "code.publish", "terminal" => "code.terminal.ende", _ => "code.run" };
         _core.Audit.Append(Principal.LocalOwner.Name, action, $"{Path.GetFileName(root)} exit={r.Exit}{(cancelled ? " abgebrochen" : "")}");
         if (term) { _ceTerm += (r.Err.Length > 0 && !cancelled ? r.Err.TrimEnd() + "\n" : "") + (cancelled ? "■ Abgebrochen.\n" : $"(Exit {r.Exit})\n"); if (CurrentView == CEK) Show(CEK); return; }
-        var body = (r.Out + "\n" + r.Err).Trim(); if (body.Length > CeOutMax) body = "… (Anfang gekürzt)\n" + body[^(CeOutMax / 2)..];
+        var body = (r.Out + "\n" + r.Err).Trim();
+        // Abgebrochen: das Ergebnis des Prozesses ist dann oft leer – die schon laufend gezeigten Zeilen dürfen nicht verschwinden
+        if (cancelled && streamed.Length > 0 && !r.Out.Contains(streamed.ToString().Trim(), StringComparison.Ordinal)) body = (streamed.ToString() + (r.Err.Length > 0 && r.Err != r.Out ? "\n" + r.Err : "")).Trim();
+        if (body.Length > CeOutMax) body = "… (Anfang gekürzt)\n" + body[^(CeOutMax / 2)..];
         if (what == "publish") body = _ceOut.Trim() + (r.Err.Length > 0 ? "\n" + r.Err : "");
         if (what is "build" or "test" or "run") _ceProblems = DevBuild.Problems(body, root);
         string head;
