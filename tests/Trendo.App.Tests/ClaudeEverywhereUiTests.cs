@@ -21,6 +21,9 @@ public class ClaudeEverywhere_Ui
             foreach (var key in w.PageKeys.OrderBy(k => k, StringComparer.Ordinal).ToList())
             {
                 if (w.ModuleOf(key) is not { } studio || !w.ClaudeBelongs(key)) continue;
+                // wie UebersichtEinfach_Ui.MeasureAll: nur die letzten Fenster offen lassen – sonst stehen am Ende 168 Studio-Fenster offen,
+                // jede Anordnung misst alle (im Volltest unter Last > 8 GB und kein Ende mehr)
+                foreach (var old in w.Windows.Stack.Reverse().Skip(3).ToList()) w.CloseWindow(old.Id);
                 try { w.Show(key); Avalonia.Threading.Dispatcher.UIThread.RunJobs(); } catch (Exception ex) { missing.Add($"{key} ({studio}): Seite lädt nicht – {ex.GetType().Name}"); continue; }
                 // E1 (T-0616): Claude steht im Menü „KI ▾“ der Leiste (oder als schlanker Knopf) – sichtbar sein muss der Weg dorthin
                 if (w.TryFind<Button>("auftrag-claude") is null) { missing.Add($"{key} ({studio})"); continue; }

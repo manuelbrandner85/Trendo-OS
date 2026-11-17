@@ -30,7 +30,10 @@ public sealed class ScopedSecretStore(ISecretStore inner, string scope) : ISecre
 public static class SecretStoreFactory
 {
     public static ISecretStore CreateDefault() =>
-        OperatingSystem.IsWindows() ? new WindowsCredentialStore() : new InMemorySecretStore();
+        TestOverride?.Invoke() ?? (OperatingSystem.IsWindows() ? new WindowsCredentialStore() : new InMemorySecretStore());
+
+    /// <summary>Nur für Testprojekte (per ModuleInitializer gesetzt): Tests dürfen nie die echte Anmeldeinformationsverwaltung der Person anfassen.</summary>
+    public static Func<ISecretStore>? TestOverride { get; set; }
 }
 
 /// <summary>Nur für Tests/Nicht-Windows: hält Geheimnisse ausschließlich im Speicher, nie auf Platte.</summary>
