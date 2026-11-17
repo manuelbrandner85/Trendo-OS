@@ -11,16 +11,16 @@ Version: 6000.6.8f1_237b6593792b
   | VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 77196)
   | VBCSCompiler prewarm took 65.83 ms
   log| [Licensing::Module] Trying to connect to existing licensing client channel...
-  log| [Licensing::IpcConnector] Channel LicenseClient-manue doesn't exist
+  log| [Licensing::IpcConnector] Channel LicenseClient-<user> doesn't exist
   log| [Licensing::Module] Successfully launched the LicensingClient (PId: 45132)
   log| [Licensing::Module] Licensing is not yet initialized.
-  log| [Licensing::IpcConnector] Successfully connected to: "LicenseClient-manue" at "2026-11-16T20:40:24.9387033Z"
-  log| Waiting for clients to connect on \\.\pipe\Unity-LicenseClient-manue, press Ctrl-C to exit.
+  log| [Licensing::IpcConnector] Successfully connected to: "LicenseClient-<user>" at "2026-11-16T20:40:24.9387033Z"
+  log| Waiting for clients to connect on \\.\pipe\Unity-LicenseClient-<user>, press Ctrl-C to exit.
   log| [Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 45132, path: "C:/Program Files/Unity/Hub/Editor/6000.6.8f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
   log| [Licensing::Module] LicensingClient has failed validation; ignoring
   log| [Licensing::Client] Handshaking with LicensingClient:
-  log| [Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-manue" (connect: 1.93s, validation: 0.44s, handshake: 0.06s)
-  log| [Licensing::IpcConnector] Successfully connected to: "LicenseClient-manue-notifications" at "2026-11-16T20:40:25.4411242Z"
+  log| [Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-<user>" (connect: 1.93s, validation: 0.44s, handshake: 0.06s)
+  log| [Licensing::IpcConnector] Successfully connected to: "LicenseClient-<user>-notifications" at "2026-11-16T20:40:25.4411242Z"
   log| [Licensing::Module] Connected to LicensingClient (PId: 45132, launch time: 0.03, total connection time: 2.44s)
   log| [Licensing::Module] Error: Access token is unavailable; failed to update
   log| [Licensing::Client] Successfully resolved entitlement details

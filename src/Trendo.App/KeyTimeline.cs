@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Trendo.Core.Kreativ;
 
 namespace Trendo.App;
@@ -126,7 +127,8 @@ public sealed class KeyTimeline : Control
         Focus();
         if (pt.Properties.IsRightButtonPressed)
         {
-            if (KeyAt(p) is { } k) { ContextMenu = KeyMenu(k); }
+            // T-0730: kein altes Menü stehen lassen – Rechtsklick neben eine Raute öffnet kein Menü eines früheren Schlüssels
+            ContextMenu = KeyAt(p) is { } k ? KeyMenu(k) : null;
             return;
         }
         if (!pt.Properties.IsLeftButtonPressed) return;
@@ -168,16 +170,23 @@ public sealed class KeyTimeline : Control
     ContextMenu KeyMenu((string Id, string[] Props, double T) k)
     {
         var m = new ContextMenu { Name = "anim-key-menu" };
+        // T-0730: Der Schlüssel wird über Form, Eigenschaften und Zeit festgehalten (nicht über eine Position in einer Liste) und nur benutzt,
+        // wenn es ihn beim Klick noch gibt und diese Zeitleiste noch angezeigt wird – ein veraltetes Menü löscht nie einen anderen Schlüssel.
+        void Run(string cmd) { m.Close(); if (StillThere(k)) KeyCommand?.Invoke(k.Id, k.Props, k.T, cmd); }
         foreach (var (id, label) in AnimKit.Eases)
         {
             var i = new MenuItem { Header = "Kurve: " + label, Name = "anim-key-ease-" + id };
-            i.Click += (_, _) => KeyCommand?.Invoke(k.Id, k.Props, k.T, "ease:" + id);
+            i.Click += (_, _) => Run("ease:" + id);
             m.Items.Add(i);
         }
         m.Items.Add(new Separator());
         var del = new MenuItem { Header = "Schlüssel löschen", Name = "anim-key-delete" };
-        del.Click += (_, _) => KeyCommand?.Invoke(k.Id, k.Props, k.T, "delete");
+        del.Click += (_, _) => Run("delete");
         m.Items.Add(del);
         return m;
     }
+
+    /// <summary>T-0730: Gibt es den beim Öffnen des Menüs gemerkten Schlüssel noch (gleiche Form, gleiche Eigenschaften, gleiche Zeit) und ist die Zeitleiste noch sichtbar?</summary>
+    public bool StillThere((string Id, string[] Props, double T) k) =>
+        TopLevel.GetTopLevel(this) is not null && _doc.Find(k.Id) is { } s && MotionKit.KeyTimes(s, k.Props).Any(t => Math.Abs(t - k.T) < 0.005);
 }

@@ -110,12 +110,17 @@ public static partial class CodeKiChange
     {
         if (string.IsNullOrWhiteSpace(rel)) return "Die KI hat keinen Dateinamen genannt.";
         var r = rel.Trim().Replace('\\', '/');
+        // „:“ kommt in einem relativen Pfad nie vor – auch keine alternativen Datenströme („x.pem:stream“) und kein Laufwerk
         if (Path.IsPathRooted(r) || r.StartsWith('/') || r.Contains(':')) return $"„{rel}“ ist kein Pfad im Projekt (nur relative Pfade).";
         var parts = r.Split('/', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0 || parts.Any(p => p is "." or "..")) return $"„{rel}“ führt aus dem Projektordner hinaus.";
-        if (parts.Any(p => CodeProject.Hidden.Contains(p))) return $"„{rel}“ liegt in einem Bau-, Paket- oder Git-Ordner – dort ändert die KI nichts.";
-        var name = parts[^1];
-        if (SecretNames.Contains(name, StringComparer.OrdinalIgnoreCase) || name.StartsWith(".env", StringComparison.OrdinalIgnoreCase) || SecretExt.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase))
+        // T-0730: Windows schneidet Punkte und Leerzeichen am Namensende ab („geheim.env.“ wird „geheim.env“, „.git “ wird „.git“) –
+        // geprüft wird deshalb der Name, wie Windows ihn anlegt; bleibt nichts übrig („...“, „ “), ist es kein gültiger Name.
+        var norm = parts.Select(p => p.TrimEnd('.', ' ')).ToArray();
+        if (norm.Any(p => p.Length == 0)) return $"„{rel}“ ist kein gültiger Dateiname.";
+        if (norm.Any(p => CodeProject.Hidden.Contains(p))) return $"„{rel}“ liegt in einem Bau-, Paket- oder Git-Ordner – dort ändert die KI nichts.";
+        var name = norm[^1];
+        if (SecretNames.Contains(name, StringComparer.OrdinalIgnoreCase) || name.StartsWith(".env", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".env", StringComparison.OrdinalIgnoreCase) || SecretExt.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase))
             return $"„{rel}“ kann Zugangsdaten enthalten – solche Dateien ändert die KI nie.";
         if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return $"„{rel}“ ist kein gültiger Dateiname.";
         var full = Path.GetFullPath(Path.Combine(root, r.Replace('/', Path.DirectorySeparatorChar)));

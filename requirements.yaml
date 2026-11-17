@@ -631,9 +631,9 @@ modules:
   implementation_status: IN_PROGRESS
   test_status: PC_VERIFIED
   evidence: reports/echtlauf/2026-11-16/acestep.log
-  evidence_sha256: ad7f7d771ad8d75086e75f45f93d9e2f019bb181250ecdc7b72f3d716b098f06
+  evidence_sha256: f662e8ca3d56f53c955b12f01369628d77067388279ec58fa1acca6cdaf99c0a
   evidence_previous: 'tests/Trendo.App.Tests/MusikStudioUiTests.cs (Auftrag im Chat 03.11.2026)'
-  note: 'T-0702 (17.11.2026, Freigabe „requirements-delta übernehmen“): hochgestuft auf PC_VERIFIED für den belegten Fachlauf der Echtlauf-Station 16.11.2026 (ECHT-GRÜN, Rohlog + reports/echtlauf/2026-11-16/SHA256SUMS). Belegt ist ein Fachlauf, nicht jede Funktion des Studios; implementation_status bleibt IN_PROGRESS.'
+  note: 'T-0702 (17.11.2026, Freigabe „requirements-delta übernehmen“): hochgestuft auf PC_VERIFIED für den belegten Fachlauf der Echtlauf-Station 16.11.2026 (ECHT-GRÜN, Rohlog + reports/echtlauf/2026-11-16/SHA256SUMS). Belegt ist ein Fachlauf, nicht jede Funktion des Studios; implementation_status bleibt IN_PROGRESS. Beleg anonymisiert (T-0730), Inhalt sonst unverändert'
 - id: STUDIO-TV-01
   name: TV & Live (IPTV) Studio
   approved_expansion_functions: '0'

@@ -30,7 +30,7 @@ LogCsvProfiler: Display: Metadata set : asan="0"
 LogCsvProfiler: Display: Metadata set : mergedmodules="0"
 LogCsvProfiler: Display: Metadata set : compacttset="0"
 LogCsvProfiler: Display: Metadata set : commandline="" C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\unreal\EchtlaufSpiel\EchtlaufSpiel.uproject -game -trendocheck -nullrhi -unattended -nosplash -nopause -log -abslog=C:\Users\<user>\AppData\Local\Temp\trendo-echtlauf-30792\unreal\EchtlaufSpiel\Trendo-Pruefung\start.txt""
-LogCsvProfiler: Display: Metadata set : loginid="cf04d735e8d74752ae6f69da9ed24811"
+LogCsvProfiler: Display: Metadata set : loginid="<id>"
 LogCsvProfiler: Display: Metadata set : llm="0"
 LogModuleManager: InternalLoadLibrary: 'StorageServerClient' ('C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-StorageServerClient.dll')
 LogModuleManager: InternalLoadLibrary: 'CookOnTheFly' ('C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-CookOnTheFly.dll')
@@ -505,7 +505,7 @@ LogModuleManager: InternalLoadLibrary: 'AppleARKitPoseTrackingLiveLink' ('C:/Pro
 LogInit: ExecutableName: UnrealEditor.exe
 LogInit: Build: ++UE5+Release-5.8-CL-58902052
 LogInit: Platform=WindowsEditor
-LogInit: MachineId=cf04d735e8d74752ae6f69da9ed24811
+LogInit: MachineId=<id>
 LogInit: DeviceId=
 LogInit: Engine Version: 5.8.4-58902052+++UE5+Release-5.8
 LogInit: Compatible Engine Version: 5.8.0-55116800+++UE5+Release-5.8
@@ -890,7 +890,7 @@ LogConfig: CVar [[D3D12.Bindless.SamplerDescriptorHeapSize:2048]] deferred - dum
 [2026.11.16-20.40.08:955][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:\Users\<user>/AppData/Local/Temp/trendo-echtlauf-30792/unreal/EchtlaufSpiel/Saved/Config/WindowsEditor/Editor.ini]
 [2026.11.16-20.40.08:955][  0]LogConfig: Set CVar [[SplineComponent.OnlyUpdateActiveSpline:0]]
 [2026.11.16-20.40.08:955][  0]LogInit: Computer: <pc>
-[2026.11.16-20.40.08:955][  0]LogInit: User: manue
+[2026.11.16-20.40.08:955][  0]LogInit: User: <user>
 [2026.11.16-20.40.08:955][  0]LogInit: CPU Page size=4096, Cores=8
 [2026.11.16-20.40.08:955][  0]LogInit: High frequency timer resolution =10.000000 MHz
 [2026.11.16-20.40.08:955][  0]LogInit: Gaming Handheld Device: 0
@@ -1144,7 +1144,7 @@ LogConfig: CVar [[D3D12.Bindless.SamplerDescriptorHeapSize:2048]] deferred - dum
 [2026.11.16-20.40.14:620][  0]LogCollectionManager: Loaded 0 collections in 0.001481 seconds
 [2026.11.16-20.40.14:621][  0]LogModuleManager: InternalLoadLibrary: 'DirectoryWatcher' ('C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-DirectoryWatcher.dll')
 [2026.11.16-20.40.14:621][  0]LogFileCache: Scanning file cache for directory 'C:\Users\<user>/AppData/Local/Temp/trendo-echtlauf-30792/unreal/EchtlaufSpiel/Saved/Collections/' took 0.00s
-[2026.11.16-20.40.14:622][  0]LogFileCache: Scanning file cache for directory 'C:\Users\<user>/AppData/Local/Temp/trendo-echtlauf-30792/unreal/EchtlaufSpiel/Content/Developers/manue/Collections/' took 0.00s
+[2026.11.16-20.40.14:622][  0]LogFileCache: Scanning file cache for directory 'C:\Users\<user>/AppData/Local/Temp/trendo-echtlauf-30792/unreal/EchtlaufSpiel/Content/Developers/<user>/Collections/' took 0.00s
 [2026.11.16-20.40.14:623][  0]LogFileCache: Scanning file cache for directory 'C:\Users\<user>/AppData/Local/Temp/trendo-echtlauf-30792/unreal/EchtlaufSpiel/Content/Collections/' took 0.00s
 [2026.11.16-20.40.14:623][  0]LogCollectionManager: Fixed up redirectors for 0 collections in 0.000000 seconds (updated 0 objects)
 [2026.11.16-20.40.14:624][  0]LogModuleManager: InternalLoadLibrary: 'ToolMenus' ('C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-ToolMenus.dll')

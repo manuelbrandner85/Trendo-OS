@@ -33,7 +33,7 @@ public sealed class TempDir : IDisposable
         "trendo-kamera-", "trendo-mixamo-", "trendo-gh-", "trendo-druck-", "trendo-vorlage-", "trendo-untertitel-", "trendo-3d-",
         "trendo-seite-", "trendo-dl-", "trendo-glb-", "trendo-standbild-", "trendo-skizze-", "trendo-md-", "trendo-comp-", "trendo-foto-",
         "trendo-convert-", "trendo-startprobe-", "trendo-sig-", "trendo-deck-", "trendo-engine-export-", "trendo-schwaerzen-",
-        "trendo-masse-", "trendo-xr-", "trendo-audio-",
+        "trendo-masse-", "trendo-xr-",
         // Tests (tests/, tools/)
         TestRunPrefix, "trendo-ui-", "trendo-s02-", "trendo-s03-", "trendo-s10-", "trendo-web2", "trendo-web3", "trendo-webki-",
         "trendo-webdesign-", "trendo-webregel-", "trendo-w7-", "trendo-mui-", "trendo-abbild-", "trendo-t0705-roh-", "trendo-t0725-roh-",
@@ -46,6 +46,9 @@ public sealed class TempDir : IDisposable
         "trendo-auftrag-", "trendo-tools-b", "trendo-axe", "trendo-ue-e2e", "trendo-ps2", "trendo-abbild-latest", "trendo-abbild-0.",
         "trendo-ace-live", "trendo-z3-quellen", "trendo-render", "trendo-claude-frage", "trendo-schriftvorschau", "trendo-gh-teile",
         "trendo-live-pegel", "trendo-t0705-beleg", "trendo-t0725-beleg", "trendo-pdf-profil",
+        // Audio-Editor: ältere gespeicherte Projekte verweisen auf kopierte Ausschnitte in %TEMP%\trendo-audio-<pid>\clip-….wav –
+        // die Aufräumung darf sie nie löschen (neue Ausschnitte liegen im Arbeitsordner „Medien\Ausschnitte“).
+        "trendo-audio-",
     ];
 
     /// <summary>„trendo-…“ mit angehängter Guid (32 Hex-Zeichen, z. B. <c>Guid.NewGuid().ToString("N")</c>) – so benennt nur Trendo-Code seine Wegwerf-Ordner.</summary>
@@ -74,23 +77,40 @@ public sealed class TempDir : IDisposable
     {
         for (var i = 1; ; i++)
         {
-            try
-            {
-                if (Directory.Exists(path))
-                {
-                    if (!new DirectoryInfo(path).Attributes.HasFlag(FileAttributes.ReparsePoint)) ClearReadOnly(path);
-                    Directory.Delete(path, true);
-                }
-                else if (File.Exists(path)) { File.SetAttributes(path, FileAttributes.Normal); File.Delete(path); }
-                return true;
-            }
-            catch (DirectoryNotFoundException) { return true; }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                if (i >= attempts) return !Directory.Exists(path) && !File.Exists(path);
-                Thread.Sleep(delayMs);
-            }
+            if (TryDeleteOnce(path, out var gone)) return gone;
+            if (i >= attempts) return !Directory.Exists(path) && !File.Exists(path);
+            Thread.Sleep(delayMs);
         }
+    }
+
+    /// <summary>Wie <see cref="Delete"/>, blockiert aber keinen Thread: Löschen läuft im Thread-Pool, Wartezeiten mit <c>Task.Delay</c>.
+    /// Für Aufrufer auf dem Oberflächen-Thread (Chrome-Vorschau, LibreOffice-Export) – sonst friert das Fenster sekundenlang ein.</summary>
+    public static Task<bool> DeleteAsync(string path, int attempts = 10, int delayMs = 200) => Task.Run(async () =>
+    {
+        for (var i = 1; ; i++)
+        {
+            if (TryDeleteOnce(path, out var gone)) return gone;
+            if (i >= attempts) return !Directory.Exists(path) && !File.Exists(path);
+            await Task.Delay(delayMs).ConfigureAwait(false);
+        }
+    });
+
+    /// <summary>Ein Löschversuch. True: fertig (<paramref name="gone"/> = nichts mehr da); false: gesperrt, später erneut versuchen.</summary>
+    static bool TryDeleteOnce(string path, out bool gone)
+    {
+        gone = true;
+        try
+        {
+            if (Directory.Exists(path))
+            {
+                if (!new DirectoryInfo(path).Attributes.HasFlag(FileAttributes.ReparsePoint)) ClearReadOnly(path);
+                Directory.Delete(path, true);
+            }
+            else if (File.Exists(path)) { File.SetAttributes(path, FileAttributes.Normal); File.Delete(path); }
+            return true;
+        }
+        catch (DirectoryNotFoundException) { return true; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { gone = false; return false; }
     }
 
     static void ClearReadOnly(string dir)

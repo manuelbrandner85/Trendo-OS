@@ -11,14 +11,14 @@
     {
       "id": "tc5797f",
       "name": "Sprecher 1",
-      "file": "C:\\Users\\manue\\AppData\\Local\\Temp\\trendo-ui-1146be286d484313afdea2f0eb7de4ff\\ersatz-mikrofon-1.wav",
+      "file": "<testordner>\\ersatz-mikrofon-1.wav",
       "gain": 0,
       "muted": false
     },
     {
       "id": "t655e10",
       "name": "Sprecher 2",
-      "file": "C:\\Users\\manue\\AppData\\Local\\Temp\\trendo-ui-1146be286d484313afdea2f0eb7de4ff\\ersatz-mikrofon-2.wav",
+      "file": "<testordner>\\ersatz-mikrofon-2.wav",
       "gain": 0,
       "muted": false
     }
@@ -33,5 +33,5 @@
       "b": 9.75
     }
   ],
-  "master": "C:\\Users\\manue\\AppData\\Local\\Temp\\trendo-ui-1146be286d484313afdea2f0eb7de4ff\\ersatz-mikrofon-1-fertig.mp3"
+  "master": "<testordner>\\ersatz-mikrofon-1-fertig.mp3"
 }

@@ -66,13 +66,19 @@ public static class MediaStudio
         var full = Path.GetFullPath(output);
         var tmp = TempOf(full);
         var a = (string[])args.Clone(); a[^1] = tmp;
+        var moved = false;
         try
         {
             var r = Cli.Run(ffmpeg, a, workDir, timeoutMs);
-            if (r.Ok && File.Exists(tmp) && new FileInfo(tmp).Length > 0) SafeFile.Move(tmp, full);
+            if (r.Ok && File.Exists(tmp) && new FileInfo(tmp).Length > 0) { SafeFile.Move(tmp, full); moved = true; }
             return r;
         }
-        finally { try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
+        finally
+        {
+            // Ohne Umbenennen (Fehler, Zeitüberschreitung, Ausnahme) darf die „.~xxxx.teil.<Endung>“ nicht im Ordner des Nutzers liegen bleiben.
+            // Nach einer Zeitüberschreitung wird FFmpeg nur beendet, nicht abgewartet – die Datei ist dann oft noch kurz gesperrt, deshalb mit Wiederholungen.
+            if (!moved) TempDir.Delete(tmp, attempts: 25, delayMs: 200);
+        }
     }
 
     /// <summary>Name der Zwischendatei: „&lt;Name&gt;.~&lt;zufällig&gt;.teil&lt;Endung&gt;“ im Zielordner.</summary>

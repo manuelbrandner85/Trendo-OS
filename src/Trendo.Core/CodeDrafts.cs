@@ -60,7 +60,12 @@ public static class CodeDrafts
         {
             if (locks?.HeldByOther(f) is not null) continue;
             Draft? d = null;
-            try { d = JsonSerializer.Deserialize<Draft>(System.IO.File.ReadAllText(f)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { }
+            string raw;
+            // T-0730: Ein vorübergehender Lesefehler (Datei gerade gesperrt, wird geschrieben, Virenscanner) ist KEIN kaputter Entwurf – er bleibt liegen
+            // und wird beim nächsten Mal wieder geprüft. Gelöscht wird nur, was sich wirklich nicht als Entwurf lesen lässt.
+            try { raw = System.IO.File.ReadAllText(f); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
+            try { d = JsonSerializer.Deserialize<Draft>(raw); } catch (JsonException) { }
+            if (d is not null && (d.File is null || d.Text is null)) d = null; // Pflichtfelder fehlen → unbrauchbar
             string? disk = null;
             try { if (d is not null && System.IO.File.Exists(d.File)) disk = CodeProject.ReadText(d.File); } catch (Exception e) when (e is IOException or InvalidOperationException or UnauthorizedAccessException) { }
             if (d is null || disk is not null && disk.Replace("\r\n", "\n") == d.Text.Replace("\r\n", "\n")) { try { System.IO.File.Delete(f); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } continue; }

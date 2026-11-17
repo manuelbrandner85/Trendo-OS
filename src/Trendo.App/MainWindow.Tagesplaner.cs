@@ -15,6 +15,7 @@ namespace Trendo.App;
 /// Das Dateiformat bleibt: Termine in „appts“ (HH:mm), Plan-Blöcke in „plan“ (s/e als Datum mit Uhrzeit), Aufgaben in „tasks“.</summary>
 public partial class MainWindow
 {
+    bool _dayRefocus; // T-0730: Zeitleiste nach dem Umbenennen wieder fokussieren
     /// <summary>Gewählter Block der Zeitleiste („a:&lt;id&gt;“ Termin, „p:&lt;index&gt;“ Plan-Block).</summary>
     public string? DaySel { get; set; }
     /// <summary>Block, dessen Name gerade direkt in der Zeitleiste bearbeitet wird.</summary>
@@ -199,11 +200,13 @@ public partial class MainWindow
             CreateAt = m => ProgramRun(DayKey, () => DayBlockNew(d, m, DayPlanner.Work)),
             Select = k => DaySel = k,
             Rename = k => { DaySel = k; DayEditing = k; Show(DayKey); },
-            Renamed = (k, t) => ProgramRun(DayKey, () => DayBlockRename(d, k, t)),
-            CancelEdit = () => { DayEditing = null; Show(DayKey); },
+            Renamed = (k, t) => { _dayRefocus = true; ProgramRun(DayKey, () => DayBlockRename(d, k, t)); },
+            CancelEdit = () => { _dayRefocus = true; DayEditing = null; Show(DayKey); },
             Delete = k => ProgramRun(DayKey, () => DayBlockDelete(d, k)),
             Toggle = (k, done) => { if (DpItemOf(d, k) is { } item) ProgramRun(DayKey, () => DayPlanToggle(d, item, done)); },
         };
+        // T-0730: nach Enter/Esc beim Umbenennen bekommt die neu aufgebaute Zeitleiste den Fokus zurück – sonst wirken Pfeile, Entf und F2 erst nach einem neuen Klick
+        if (_dayRefocus) { _dayRefocus = false; tl.AttachedToVisualTree += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => tl.Focus()); }
         tl.MenuAt = (k, m) => DayMenu(d, k, m);
         return tl;
     }

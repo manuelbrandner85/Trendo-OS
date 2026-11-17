@@ -25,6 +25,65 @@ public class T0697ComicPodcast_Ui
     /// <summary>Optionaler Belegordner (reports/T-0697): Tests legen dort ihre Ausgaben ab, wenn TRENDO_BELEG gesetzt ist.</summary>
     static string? Beleg => Environment.GetEnvironmentVariable("TRENDO_BELEG") is { Length: > 0 } b ? Directory.CreateDirectory(b).FullName : null;
 
+    /// <summary>T-0730: Rohtext für Belege anonymisieren – Testordner → &lt;testordner&gt;, Benutzerordner → C:\Users\&lt;user&gt;, Benutzername → &lt;user&gt;.
+    /// Wirkt auf rohe und auf JSON-maskierte Pfade (doppelte Backslashes), damit auch fertige JSON-Ausgaben (ffprobe) sauber werden.</summary>
+    internal static string AnonBeleg(string s, string? root)
+    {
+        if (string.IsNullOrEmpty(s)) return s;
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile).TrimEnd('\\', '/');
+        var pairs = new List<(string From, string To)>();
+        if (root is { Length: > 3 }) pairs.Add((root.TrimEnd('\\', '/'), "<testordner>"));
+        if (home.Length > 3 && Path.GetDirectoryName(home) is { Length: > 0 } parent) pairs.Add((home, Path.Combine(parent, "<user>")));
+        foreach (var (from, to) in pairs.OrderByDescending(p => p.From.Length))
+            s = s.Replace(from, to, StringComparison.OrdinalIgnoreCase)
+                 .Replace(from.Replace("\\", "\\\\"), to.Replace("\\", "\\\\"), StringComparison.OrdinalIgnoreCase)
+                 .Replace(from.Replace('\\', '/'), to.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase);
+        foreach (var name in new[] { Path.GetFileName(home), Environment.UserName }.Distinct())
+            if (name is { Length: >= 3 })
+                s = System.Text.RegularExpressions.Regex.Replace(s, @"(?:(?<![A-Za-z0-9])|(?<=%5[Cc])|(?<=%2[Ff]))" + System.Text.RegularExpressions.Regex.Escape(name) + "(?![A-Za-z0-9])", "<user>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return s;
+    }
+
+    /// <summary>T-0730: alle Zeichenketten eines JSON-Baums vor dem Serialisieren anonymisieren (Kopie, das Original bleibt unverändert).</summary>
+    internal static JsonNode? AnonJson(JsonNode? n, string? root) => n switch
+    {
+        JsonObject o => new JsonObject(o.Select(kv => KeyValuePair.Create(kv.Key, AnonJson(kv.Value, root)))),
+        JsonArray a => new JsonArray(a.Select(x => AnonJson(x, root)).ToArray()),
+        JsonValue v when v.TryGetValue<string>(out var s) => JsonValue.Create(AnonBeleg(s, root)),
+        _ => n?.DeepClone(),
+    };
+
+    /// <summary>T-0730: Beleg-JSON wie bisher (Standard-Maskierung, eingerückt), nur die Platzhalter &lt;…&gt; bleiben lesbar.</summary>
+    internal static string BelegJson(JsonNode n, string? root) =>
+        AnonJson(n, root)!.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }).Replace("\\u003C", "<").Replace("\\u003E", ">");
+
+    [Fact(DisplayName = "T-0730 Podcast-Beleg: Pfade mit Testordner, Benutzerordner und Benutzername werden vor dem Serialisieren ersetzt – auch JSON-maskiert")]
+    public void Beleg_anonymisiert()
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var root = Path.Combine(home, "AppData", "Local", "Temp", "trendo-ui-test");
+        var data = new JsonObject
+        {
+            ["tracks"] = new JsonArray(new JsonObject { ["file"] = Path.Combine(root, "ersatz-mikrofon-1.wav") }),
+            ["master"] = Path.Combine(home, "AppData", "Local", "Temp", "anders", "fertig.mp3"),
+            ["n"] = 3,
+        };
+        var json = BelegJson(data, root);
+        var probe = new JsonObject { ["format"] = new JsonObject { ["filename"] = Path.Combine(home, "x.mp3") } }.ToJsonString(); // wie ffprobe: maskierte Backslashes
+        var probeAnon = AnonBeleg(probe, root);
+        foreach (var t in new[] { json, probeAnon })
+        {
+            Assert.DoesNotContain(home, t, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain(home.Replace("\\", "\\\\"), t, StringComparison.OrdinalIgnoreCase);
+            if (Environment.UserName.Length >= 3) Assert.DoesNotMatch(@"(?i)(?<![A-Za-z0-9])" + System.Text.RegularExpressions.Regex.Escape(Environment.UserName) + "(?![A-Za-z0-9])", t);
+        }
+        Assert.Contains("<testordner>", json);
+        Assert.Contains("<user>", json);
+        Assert.Contains("<user>", probeAnon);
+        Assert.Contains("\"n\": 3", json);
+        Assert.Equal(Path.Combine(root, "ersatz-mikrofon-1.wav"), (string?)data["tracks"]![0]!["file"]); // Original unverändert
+    }
+
     static Point Screen(MainWindow w, ComicPageView v, double x, double y)
     {
         var o = new Point((v.Bounds.Width - ComicBook.PageW * v.Scale) / 2, (v.Bounds.Height - ComicBook.PageH * v.Scale) / 2);
@@ -267,9 +326,10 @@ public class T0697ComicPodcast_Ui
             Assert.InRange(lufs, -17, -15);
             if (Beleg is { } b)
             {
-                File.WriteAllText(Path.Combine(b, "podcast-ffprobe.json"), pr.Out);
-                File.WriteAllText(Path.Combine(b, "podcast-ebur128.txt"), summary);
-                File.WriteAllText(Path.Combine(b, "podcast-schnitt.json"), d.Data.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }).Replace(root, "<testordner>"));
+                // T-0730: vor dem Serialisieren anonymisieren (sonst trifft Replace die JSON-maskierten Backslashes nicht)
+                File.WriteAllText(Path.Combine(b, "podcast-ffprobe.json"), AnonBeleg(pr.Out, root));
+                File.WriteAllText(Path.Combine(b, "podcast-ebur128.txt"), AnonBeleg(summary, root));
+                File.WriteAllText(Path.Combine(b, "podcast-schnitt.json"), BelegJson(d.Data, root));
             }
             // RSS-Feed nur als Datei, verweist auf die fertige MP3
             d.Set("baseUrl", "https://example.org/pod", "Adresse");

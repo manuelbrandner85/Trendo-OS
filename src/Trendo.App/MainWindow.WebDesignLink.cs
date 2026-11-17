@@ -48,11 +48,16 @@ public partial class MainWindow
     {
         var all = WebDesignRecoveries(); if (index < 0 || index >= all.Count) return;
         if (!restore) { ProgramLink.Discard(all[index].File, ProgLocks); _wdLinkMsg = "Sicherung verworfen."; return; }
+        // T-0730: ERST lesen und prüfen, DANN übernehmen. Vorher übernahm der Anschluss die Sicherung schon vor der Prüfung – bei einer unlesbaren Seite
+        // galt sie danach als „eigene“ Sicherung dieses Fensters, verschwand aus der Karte und wurde im nächsten Takt (Entwurf = gespeicherte Seite) gelöscht.
+        var check = ProgramDocument.Load(all[index].File);
+        if (!check.Studio.Equals(WebDesignLink.Studio, StringComparison.OrdinalIgnoreCase) || check.Data["format"].AsText() != WebDesignLink.Format) throw new InvalidDataException("Diese Sicherung gehört zu einem anderen Programm.");
+        var pre = check.Data["inhalt"];
+        if (pre?["seite"] is not JsonValue pv || !pv.TryGetValue<string>(out var page) || WebDesign.Validate(page).Json is not { } ok) throw new InvalidDataException("Die Sicherung enthält keine lesbare Seite – sie bleibt erhalten.");
         WebDesignAutosave();
         var st = WebDesignLink.Restore(all[index].File, ProgBackup);
-        if (st?["seite"]?.GetValue<string>() is not { } page || WebDesign.Validate(page).Json is not { } ok) throw new InvalidDataException("Die Sicherung enthält keine lesbare Seite.");
-        if (st["ordner"]?.GetValue<string>() is { } dir && Directory.Exists(dir)) _wdDir = dir;
-        _wdVariant = st["variante"]?.GetValue<string>();
+        if (st?["ordner"] is JsonValue ov && ov.TryGetValue<string>(out var dir) && Directory.Exists(dir)) _wdDir = dir;
+        _wdVariant = st?["variante"] is JsonValue vv && vv.TryGetValue<string>(out var variant) ? variant : null;
         _wdDraft = ok;
         WebDesignLink.Track(st);
         WebDesignReload(ok); // offener Editor zeigt den Entwurf sofort; sonst beim nächsten Öffnen („bereit“)

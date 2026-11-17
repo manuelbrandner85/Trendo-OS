@@ -341,9 +341,10 @@ public class T0701_TabellePraesentation
 
     static string Convert(string soffice, string src, string dir, string target)
     {
+        // kurze Namen: LibreOffice legt im Profil tiefe Unterordner an und scheitert still an langen Pfaden (seit T-0729 liegt Temp eine Ebene tiefer)
         var outDir = Path.Combine(dir, "lo-" + target.Split(':')[0] + "-aus-" + Path.GetExtension(src).TrimStart('.')); Directory.CreateDirectory(outDir);
         var psi = new ProcessStartInfo(soffice) { UseShellExecute = false, CreateNoWindow = true };
-        foreach (var x in new[] { "-env:UserInstallation=" + new Uri(Path.Combine(dir, "profil-" + Guid.NewGuid().ToString("N"))).AbsoluteUri, "--headless", "--norestore", "--convert-to", target, "--outdir", outDir, src }) psi.ArgumentList.Add(x);
+        foreach (var x in new[] { "-env:UserInstallation=" + new Uri(Path.Combine(dir, "p" + Guid.NewGuid().ToString("N")[..8])).AbsoluteUri, "--headless", "--norestore", "--convert-to", target, "--outdir", outDir, src }) psi.ArgumentList.Add(x);
         using (var p = Process.Start(psi)!) Assert.True(p.WaitForExit(180_000), "LibreOffice antwortet nicht");
         var res = Directory.GetFiles(outDir).Single();
         Assert.True(new FileInfo(res).Length > 0);

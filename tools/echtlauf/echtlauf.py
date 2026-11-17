@@ -83,9 +83,13 @@ def sanitize(text: str) -> str:
         text = re.sub(re.escape(v), lambda _m: "C:\\Users\\<user>", text, flags=re.IGNORECASE)
     if user and len(user) >= 3:
         text = re.sub(r"(?i)(users[\\/])" + re.escape(user) + r"\b", lambda m: m.group(1) + "<user>", text)
+        # T-0730: auch URL-kodiert (%5CUsers%5C<name>) und frei stehend (z. B. „LicenseClient-<name>“, „User: <name>“)
+        text = re.sub(r"(?i)(?:(?<![A-Za-z0-9])|(?<=%5C)|(?<=%2F))" + re.escape(user) + r"(?![A-Za-z0-9])", "<user>", text)
     pc = os.environ.get("COMPUTERNAME") or socket.gethostname()
     if pc and len(pc) >= 3:
         text = re.sub(r"\b" + re.escape(pc) + r"\b", "<pc>", text, flags=re.IGNORECASE)
+    # T-0730: Maschinen- und Login-IDs (z. B. Unreal „MachineId=…“, „loginid="…"“)
+    text = re.sub(r"(?i)\b((?:MachineId|LoginId)\s*[=:]\s*\"?)[0-9a-f]{16,}", lambda m: m.group(1) + "<id>", text)
     return text
 
 

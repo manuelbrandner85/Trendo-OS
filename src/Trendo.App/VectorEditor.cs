@@ -510,6 +510,11 @@ public sealed class VectorEditor : DockPanel
 
     public void Done(string label) => Commit(Doc.Clone(), label);
 
+    /// <summary>T-0730: letzter Hinweis an den Nutzer (z. B. „mindestens zwei Formen“) – kein Rückgängig-Schritt, das Dokument bleibt unverändert.
+    /// Das Rechtsklick-Menü graut „Gruppieren“ unter zwei Formen aus; Kürzel Strg+G und der Knopf unter „Anordnen“ landen hier.</summary>
+    public string LastHint { get; private set; } = "";
+    void Hint(string text) => LastHint = text;
+
     /// <summary>Anderen Stand zeigen (Animation: Bühne zu einer anderen Zeit), ohne neu aufzubauen.</summary>
     public void ShowDoc(VDoc d)
     {
@@ -609,7 +614,10 @@ public sealed class VectorEditor : DockPanel
             case "copy": VectorEditorState.Clipboard.Clear(); VectorEditorState.Clipboard.AddRange(sel.Select(s => s.Clone())); return;
             case "cut": VectorEditorState.Clipboard.Clear(); VectorEditorState.Clipboard.AddRange(sel.Select(s => s.Clone())); Act("delete"); return;
             case "paste": { if (VectorEditorState.Clipboard.Count == 0) return; var n = VectorKit.Duplicate(Doc, VectorEditorState.Clipboard); State.Selected.Clear(); State.Selected.UnionWith(n); Done("Eingefügt"); return; }
-            case "group": VectorKit.Group(Doc, ids); Done("Gruppiert"); return;
+            case "group":
+                // T-0730: Gruppieren braucht mindestens zwei Formen – sonst nur ein Hinweis, nie eine Ausnahme im Bedien-Handler
+                if (sel.Count < 2) { Hint("Zum Gruppieren mindestens zwei Formen wählen."); return; }
+                VectorKit.Group(Doc, ids); Done("Gruppiert"); return;
             case "ungroup": VectorKit.Ungroup(Doc, ids); Done("Gruppe gelöst"); return;
             case "topath": foreach (var s in sel) VectorKit.ToPath(s); State.Tool = "nodes"; Done("In Pfad umgewandelt"); return;
             case "dist-h": VectorKit.Distribute(Doc, ids, "h"); Done("Waagrecht verteilt"); return;

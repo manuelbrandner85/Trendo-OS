@@ -218,62 +218,71 @@ public static class WebsitePreview
     /// <summary>Chrome ohne Fenster starten, mit dem Debug-Kanal verbinden und <paramref name="work"/> ausführen. Danach endet Chrome samt Hilfsprozessen sicher.</summary>
     static async Task RunBrowserAsync(string browser, int width, int height, int seconds, CancellationToken ct, Action<JsonElement>? onEvent, Func<Cdp, CancellationToken, Task> work)
     {
-        // T-0729: eigenes Profil je Lauf; es wird unten erst nach dem Ende aller Chrome-Prozesse (Job) und mit Wiederholungen gelöscht
-        using var profileDir = TempDir.Create("trendo-chrome-");
-        var profile = profileDir.Path;
-        var port = FreePort();
-        var psi = new ProcessStartInfo(browser)
-        {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true
-        };
-        foreach (var arg in new[]
-        {
-            "--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--hide-scrollbars", "--no-first-run",
-            "--disable-extensions", "--disable-background-networking", "--remote-allow-origins=*",
-            "--remote-debugging-port=" + port, "--user-data-dir=" + profile, "--window-size=" + width + "," + height,
-            "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"
-        }) psi.ArgumentList.Add(arg);
-        using var job = new ProcessJob(); // Chrome-Hilfsprozesse enden mit dem Job – Kill(true) erwischt nicht alle
-        using var process = Process.Start(psi) ?? throw new InvalidOperationException("Chrome ließ sich nicht starten.");
-        job.Add(process);
-        _ = process.StandardOutput.ReadToEndAsync();
-        _ = process.StandardError.ReadToEndAsync();
-        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(seconds));
-        ClientWebSocket? socket = null;
-        // ReceiveAsync und GetStringAsync lassen den Abbruch auf diesem Chrome oft liegen. Dann bleibt der Prozess stehen.
-        using var wake = timeout.Token.Register(() => Cut(socket, http, process));
+        // T-0729: eigenes Profil je Lauf; es wird ganz unten genau einmal gelöscht – erst nach dem Ende aller Chrome-Prozesse (Job) und mit Wiederholungen.
+        // Das Löschen läuft ohne den Aufrufer-Thread zu blockieren (DeleteAsync), denn die Vorschau wird oft vom Oberflächen-Thread gestartet.
+        var profile = TempDir.Create("trendo-chrome-").Path;
         try
         {
-            var task = Run();
-            var done = await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(seconds))); // Prüfung 04.11.2026: unter Last (oder auf langsamen PCs) reichten 27 s nicht
-            if (done != task)
+            var port = FreePort();
+            var psi = new ProcessStartInfo(browser)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            foreach (var arg in new[]
+            {
+                "--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--hide-scrollbars", "--no-first-run",
+                "--disable-extensions", "--disable-background-networking", "--remote-allow-origins=*",
+                "--remote-debugging-port=" + port, "--user-data-dir=" + profile, "--window-size=" + width + "," + height,
+                "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"
+            }) psi.ArgumentList.Add(arg);
+            using var job = new ProcessJob(); // Chrome-Hilfsprozesse enden mit dem Job – Kill(true) erwischt nicht alle
+            using var process = Process.Start(psi) ?? throw new InvalidOperationException("Chrome ließ sich nicht starten.");
+            job.Add(process);
+            _ = process.StandardOutput.ReadToEndAsync();
+            _ = process.StandardError.ReadToEndAsync();
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(seconds));
+            ClientWebSocket? socket = null;
+            // ReceiveAsync und GetStringAsync lassen den Abbruch auf diesem Chrome oft liegen. Dann bleibt der Prozess stehen.
+            using var wake = timeout.Token.Register(() => Cut(socket, http, process));
+            try
+            {
+                var task = Run();
+                var done = await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(seconds))); // Prüfung 04.11.2026: unter Last (oder auf langsamen PCs) reichten 27 s nicht
+                if (done != task)
+                {
+                    Cut(socket, http, process);
+                    var again = await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(2)));
+                    if (again != task) throw new TimeoutException("Die Vorschau hat nicht rechtzeitig geantwortet.");
+                }
+                await task;
+            }
+            finally
             {
                 Cut(socket, http, process);
-                var again = await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(2)));
-                if (again != task) throw new TimeoutException("Die Vorschau hat nicht rechtzeitig geantwortet.");
+                try { socket?.Dispose(); } catch { /* schon zu */ }
+                job.Dispose(); // beendet alle übrigen Chrome-Prozesse, danach ist das Profil frei
+                // Warten auf das Prozessende im Thread-Pool, nicht auf dem Oberflächen-Thread
+                await Task.Run(() => { try { process.WaitForExit(3000); } catch (InvalidOperationException) { } }).ConfigureAwait(false);
             }
-            await task;
+
+            async Task Run()
+            {
+                var wsUrl = await PageSocket(http, port, timeout.Token);
+                socket = new ClientWebSocket();
+                await socket.ConnectAsync(new Uri(wsUrl), timeout.Token);
+                await work(new Cdp(socket) { OnEvent = onEvent }, timeout.Token);
+            }
         }
         finally
         {
-            Cut(socket, http, process);
-            try { socket?.Dispose(); } catch { /* schon zu */ }
-            job.Dispose(); // beendet alle übrigen Chrome-Prozesse, danach ist das Profil frei
-            try { process.WaitForExit(3000); } catch (InvalidOperationException) { }
-            TempDir.Delete(profile, attempts: 25, delayMs: 200); // Chrome-Hilfsprozesse geben Dateien nach dem Job-Ende oft erst nach Sekunden frei (Befund: 585 Profile à 70 MB blieben liegen)
-        }
-
-        async Task Run()
-        {
-            var wsUrl = await PageSocket(http, port, timeout.Token);
-            socket = new ClientWebSocket();
-            await socket.ConnectAsync(new Uri(wsUrl), timeout.Token);
-            await work(new Cdp(socket) { OnEvent = onEvent }, timeout.Token);
+            // Hier sind job und process schon entsorgt (Ende des using-Blocks oben) – Chrome ist also beendet.
+            // Chrome-Hilfsprozesse geben Dateien nach dem Job-Ende oft erst nach Sekunden frei (Befund: 585 Profile à 70 MB blieben liegen)
+            await TempDir.DeleteAsync(profile, attempts: 25, delayMs: 200).ConfigureAwait(false);
         }
     }
 

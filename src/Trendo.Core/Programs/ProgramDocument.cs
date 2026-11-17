@@ -48,7 +48,11 @@ public sealed class ProgramDocument
     public DateTime Created { get; }
     public DateTime Changed { get; private set; }
     public string Id { get; private set; } = Guid.NewGuid().ToString("N")[..10];
-    readonly Stack<(string Data, string Label)> _undo = new(), _redo = new();
+    /// <summary>T-0730: Jeder Rückgängig-Schritt trägt eine fortlaufende Nummer (<see cref="_pushes"/>). Eine Marke merkt sich die Nummer statt der
+    /// Stapelhöhe – die bleibt bei vollem Stapel (100) durch das Kürzen gleich, und Zurücksetzen bzw. Zusammenfassen träfe sonst nichts.</summary>
+    readonly Stack<(string Data, string Label, long Seq)> _undo = new(), _redo = new();
+    long _pushes;
+    void PushUndo(string data, string label) { _undo.Push((data, label, ++_pushes)); if (_undo.Count > MaxUndo) Trim(_undo); }
 
     /// <summary>T-0680: Fassung des Dateiformats, die dieses Programm schreibt und versteht. Neuere Dateien werden nicht geöffnet (sonst gingen beim Speichern Inhalte verloren).</summary>
     public const int FormatVersion = 1;
@@ -110,7 +114,7 @@ public sealed class ProgramDocument
         var before = Data.ToJsonString();
         change(Data);
         if (Data.ToJsonString() == before) return;
-        _undo.Push((before, label)); if (_undo.Count > MaxUndo) Trim(_undo);
+        PushUndo(before, label);
         _redo.Clear(); Dirty = true; Changed = DateTime.Now;
     }
 
@@ -131,42 +135,51 @@ public sealed class ProgramDocument
     public bool Undo()
     {
         if (_undo.Count == 0) return false;
-        var (data, label) = _undo.Pop(); _redo.Push((Data.ToJsonString(), label));
+        var (data, label, _) = _undo.Pop(); _redo.Push((Data.ToJsonString(), label, 0));
         Data = JsonNode.Parse(data)!.AsObject(); Dirty = true; Changed = DateTime.Now; Restored?.Invoke(this); return true;
     }
 
     public bool Redo()
     {
         if (_redo.Count == 0) return false;
-        var (data, label) = _redo.Pop(); _undo.Push((Data.ToJsonString(), label));
+        var (data, label, _) = _redo.Pop(); PushUndo(Data.ToJsonString(), label); // neue Nummer: gilt als nach einer Marke hinzugekommen
         Data = JsonNode.Parse(data)!.AsObject(); Dirty = true; Changed = DateTime.Now; Restored?.Invoke(this); return true;
     }
 
     /// <summary>T-0315: Stand merken (Daten, Rückgängig-Tiefe, „geändert“) – für Vorschau-Läufe des Assistenten.</summary>
-    public readonly record struct Mark(string Data, int Undo, int Redo, bool Dirty, DateTime Changed);
-    public Mark Remember() => new(Data.ToJsonString(), _undo.Count, _redo.Count, Dirty, Changed);
+    /// <param name="Seq">T-0730: Nummer des letzten Rückgängig-Schritts beim Merken – alles mit größerer Nummer kam danach hinzu.</param>
+    public readonly record struct Mark(string Data, int Undo, int Redo, bool Dirty, DateTime Changed, long Seq = 0);
+    public Mark Remember() => new(Data.ToJsonString(), _undo.Count, _redo.Count, Dirty, Changed, _pushes);
 
-    /// <summary>Genau auf den gemerkten Stand zurück: Daten, Rückgängig-Liste (seitdem hinzugekommene Schritte fallen weg), „geändert“.</summary>
+    /// <summary>T-0730: Anzahl der Schritte oben auf dem Stapel, die nach der Marke hinzugekommen sind (auch bei vollem, gekürztem Stapel richtig).</summary>
+    int SinceMark(Mark m) => _undo.TakeWhile(e => e.Seq > m.Seq).Count();
+
+    /// <summary>Genau auf den gemerkten Stand zurück: Daten, Rückgängig-Liste (seitdem hinzugekommene Schritte fallen weg), „geändert“.
+    /// T-0730: Es fallen genau die Schritte weg, die nach der Marke hinzukamen – auch wenn der Stapel voll ist. Wurden durch das Kürzen schon Schritte
+    /// unterhalb der Marke entfernt, bleibt eben nur das übrig, was unterhalb noch da ist; verworfene Stände kommen nie über Rückgängig zurück.</summary>
     public void Rollback(Mark m)
     {
-        while (_undo.Count > m.Undo) _undo.Pop();
+        for (var n = SinceMark(m); n > 0; n--) _undo.Pop();
         if (_redo.Count == 0 && m.Redo > 0) { } // Wiederholen-Liste ist durch Bearbeiten geleert – sie bleibt leer (wie nach jeder Änderung)
         Data = JsonNode.Parse(m.Data)!.AsObject(); Dirty = m.Dirty; Changed = m.Changed; Restored?.Invoke(this);
     }
 
     /// <summary>T-0728: Alle Rückgängig-Schritte seit <paramref name="since"/> werden EIN Schritt mit <paramref name="label"/> (Stand davor = Stand beim Merken).
-    /// Für Aufträge, die das Dokument in mehreren Zügen ändern (Claude-Brücke). Daten und Wiederholen bleiben unberührt. true = es wurde zusammengefasst.</summary>
+    /// Für Aufträge, die das Dokument in mehreren Zügen ändern (Claude-Brücke). Daten und Wiederholen bleiben unberührt. true = es wurde zusammengefasst.
+    /// T-0730: zählt über die Schrittnummer statt über die Stapelhöhe (bei vollem Stapel fasste es sonst nichts zusammen). Ist der älteste Schritt seit der
+    /// Marke schon weggekürzt, gilt als „Stand davor“ der gemerkte Stand.</summary>
     public bool Squash(Mark since, string label)
     {
-        var n = _undo.Count - since.Undo;
+        var n = SinceMark(since);
         if (n < 2) return false;
-        (string Data, string Label) first = default;
+        var trimmed = _undo.Count == n && _undo.Last().Seq != since.Seq + 1; // unterste Einträge seit der Marke fehlen
+        (string Data, string Label, long Seq) first = default;
         for (var i = 0; i < n; i++) first = _undo.Pop();
-        _undo.Push((first.Data, label));
+        PushUndo(trimmed ? since.Data : first.Data, label);
         return true;
     }
 
-    static void Trim(Stack<(string, string)> s) { var keep = s.Take(MaxUndo).Reverse().ToList(); s.Clear(); foreach (var x in keep) s.Push(x); }
+    static void Trim(Stack<(string, string, long)> s) { var keep = s.Take(MaxUndo).Reverse().ToList(); s.Clear(); foreach (var x in keep) s.Push(x); }
 
     // ---------- Werte bequem lesen/schreiben ----------
     public string Text(string key, string fallback = "") => Data[key]?.GetValueKind() == JsonValueKind.String ? Data[key]!.GetValue<string>() : fallback;

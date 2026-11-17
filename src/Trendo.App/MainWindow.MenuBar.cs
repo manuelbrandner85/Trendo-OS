@@ -390,10 +390,16 @@ public partial class MainWindow
             var others = g.Children.Where(c => !ReferenceEquals(c, slot) && c.IsVisible && Grid.GetColumn(c) != 3).Sum(c => c.DesiredSize.Width + c.Margin.Left + c.Margin.Right);
             MenuBarFit(bar, g.Bounds.Width - others - 160); // 160 px bleiben für den Fenstertitel
         }
-        g.SizeChanged -= OnSize; g.SizeChanged += OnSize;
+        // T-0730: OnSize ist bei jedem Aufbau ein neuer Delegat – „-= OnSize“ träfe den alten nie. Deshalb je Titelleiste genau einen Handler merken und vor dem neuen abmelden.
+        if (TitleFitHandlers.TryGetValue(g, out var old)) g.SizeChanged -= old;
+        EventHandler<SizeChangedEventArgs> handler = OnSize;
+        TitleFitHandlers.AddOrUpdate(g, handler); g.SizeChanged += handler;
         Avalonia.Threading.Dispatcher.UIThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background);
         void OnSize(object? _, SizeChangedEventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background);
     }
+
+    /// <summary>T-0730: angemeldeter Größen-Handler je Titelleisten-Raster (schwach gehalten, verschwindet mit dem Raster).</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Grid, EventHandler<SizeChangedEventArgs>> TitleFitHandlers = new();
 
     List<MenuTop>? ExternalMenus(string key, Func<Control?> page)
     {

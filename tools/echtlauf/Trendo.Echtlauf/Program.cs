@@ -24,7 +24,7 @@ if (args[0] == "finden")
 {
     var arr = new JsonArray(found.Select(f => (JsonNode)new JsonObject { ["id"] = f.Id, ["name"] = f.Name, ["pfad"] = f.Path, ["version"] = f.Path is null ? null : Version(f.Id, f.Path), ["suchweg"] = f.How }).ToArray());
     File.WriteAllText(args[1], arr.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
-    foreach (var f in found) Console.WriteLine($"{f.Id,-12} {(f.Path is null ? "FEHLT" : f.Path)}");
+    foreach (var f in found) Console.WriteLine($"{f.Id,-12} {(f.Path is null ? "FEHLT" : Anon(f.Path))}");
     return 0;
 }
 if (args[0] != "lauf" || args.Length < 3) { Console.Error.WriteLine("Unbekannter Befehl"); return 2; }
@@ -41,7 +41,7 @@ try
 }
 catch (Exception e) when (e is IOException or InvalidOperationException or UnauthorizedAccessException or HttpRequestException or TaskCanceledException or JsonException or ArgumentException or System.ComponentModel.Win32Exception)
 {
-    Console.WriteLine("FEHLER: " + e.GetType().Name + ": " + e.Message);
+    Console.WriteLine("FEHLER: " + e.GetType().Name + ": " + Anon(e.Message));
     return 1;
 }
 
@@ -93,14 +93,40 @@ string? Version(string id, string path)
     return line is null ? null : line.Length > 120 ? line[..120] : line;
 }
 
-int Blocked(string why) { Console.WriteLine("BLOCKIERT: " + why); return 3; }
-void Say(string s) => Console.WriteLine($"{DateTime.Now:HH:mm:ss} {s}");
+int Blocked(string why) { Console.WriteLine("BLOCKIERT: " + Anon(why)); return 3; }
+void Say(string s) => Console.WriteLine($"{DateTime.Now:HH:mm:ss} {Anon(s)}");
+
+// T-0730: zentrale Anonymisierung für alles, was als Beleg geschrieben wird (Konsole → Rohlog, Unreal-Protokolle).
+// Ersetzt den Benutzerordner (roh, mit /, JSON-maskiert, URL-kodiert), Benutzer- und Rechnernamen sowie Maschinen-/Login-IDs.
+static string Anon(string s)
+{
+    if (string.IsNullOrEmpty(s)) return s;
+    var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile).TrimEnd('\\', '/');
+    if (home.Length > 3 && System.IO.Path.GetDirectoryName(home) is { Length: > 0 } parent)
+    {
+        var anon = System.IO.Path.Combine(parent, "<user>");
+        (string From, string To)[] forms =
+        [
+            (home, anon),
+            (home.Replace('\\', '/'), anon.Replace('\\', '/')),
+            (home.Replace("\\", "\\\\"), anon.Replace("\\", "\\\\")),
+            (Uri.EscapeDataString(home), Uri.EscapeDataString(parent) + "%5C<user>"),
+        ];
+        foreach (var (from, to) in forms.OrderByDescending(f => f.From.Length))
+            s = s.Replace(from, to, StringComparison.OrdinalIgnoreCase);
+    }
+    // Namen auch frei stehend (z. B. „LicenseClient-<name>“, „C--Users-<name>-Desktop“, „User: <name>“) und nach %5C/%2F
+    foreach (var (name, rep) in new[] { (System.IO.Path.GetFileName(home), "<user>"), (Environment.UserName, "<user>"), (Environment.MachineName, "<pc>") })
+        if (name is { Length: >= 3 })
+            s = System.Text.RegularExpressions.Regex.Replace(s, @"(?:(?<![A-Za-z0-9])|(?<=%5[Cc])|(?<=%2[Ff]))" + System.Text.RegularExpressions.Regex.Escape(name) + "(?![A-Za-z0-9])", rep, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    return System.Text.RegularExpressions.Regex.Replace(s, @"(?i)\b((?:MachineId|LoginId)\s*[=:]\s*""?)[0-9a-f]{16,}", "$1<id>");
+}
 Cli.Result Run(string exe, IEnumerable<string> a, string? cwd = null, int ms = 300000)
 {
     var list = a.ToList(); Say("$ " + Path.GetFileName(exe) + " " + string.Join(" ", list.Select(x => x.Contains(' ') ? "\"" + x + "\"" : x)));
     var sw = Stopwatch.StartNew(); var r = Cli.Run(exe, list, cwd, ms, encoding: Encoding.UTF8);
     Say($"  Exit {r.Exit} nach {sw.Elapsed.TotalSeconds:0.0} s");
-    foreach (var l in (r.Out + "\n" + r.Err).Split('\n').Select(x => x.TrimEnd()).Where(x => x.Length > 0).TakeLast(40)) Console.WriteLine("  | " + l);
+    foreach (var l in (r.Out + "\n" + r.Err).Split('\n').Select(x => x.TrimEnd()).Where(x => x.Length > 0).TakeLast(40)) Console.WriteLine("  | " + Anon(l));
     return r;
 }
 static string Sha(string f) { using var s = File.OpenRead(f); return Convert.ToHexString(SHA256.HashData(s)).ToLowerInvariant(); }
@@ -273,7 +299,7 @@ async Task<int> AceStep()
     finally
     {
         try { if (!p.HasExited) { p.Kill(true); Say("eigener Server beendet"); } } catch (InvalidOperationException) { }
-        lock (serverLog) foreach (var l in serverLog.ToString().Split('\n').TakeLast(30)) Console.WriteLine("  srv| " + l.TrimEnd());
+        lock (serverLog) foreach (var l in serverLog.ToString().Split('\n').TakeLast(30)) Console.WriteLine("  srv| " + Anon(l.TrimEnd()));
     }
 }
 
@@ -310,7 +336,7 @@ int Unity()
     var dir = EngineTargets.CreateUnityProject(outDir, "EchtlaufSpiel", s);
     var results = Path.Combine(outDir, "unity-editmode.xml"); var log = Path.Combine(outDir, "unity-editmode.log");
     var r = Run(exe, EngineTargets.UnityTestArgs(dir, "EditMode", results, log), outDir, 3_600_000);
-    if (File.Exists(log)) foreach (var l in File.ReadLines(log).Where(l => l.Contains("error", StringComparison.OrdinalIgnoreCase) || l.Contains("licens", StringComparison.OrdinalIgnoreCase)).Take(20)) Console.WriteLine("  log| " + l);
+    if (File.Exists(log)) foreach (var l in File.ReadLines(log).Where(l => l.Contains("error", StringComparison.OrdinalIgnoreCase) || l.Contains("licens", StringComparison.OrdinalIgnoreCase)).Take(20)) Console.WriteLine("  log| " + Anon(l));
     if (!File.Exists(results)) return (File.Exists(log) && File.ReadAllText(log).Contains("licens", StringComparison.OrdinalIgnoreCase)) ? Blocked("Unity startet, aber ohne gültige Lizenz/Anmeldung im Unity Hub laufen keine Tests (macht der Nutzer selbst).") : 1;
     var res = EngineTargets.ParseUnityResults(File.ReadAllText(results));
     Say($"EditMode: {res}");
@@ -331,13 +357,14 @@ int Unreal()
     var uproject = Directory.GetFiles(dir, "*.uproject").Single();
     Say($"Projekt angelegt: {Path.GetFileName(uproject)} (Unreal {engine.Version}, eigener Temp-Ordner)");
     var logs = Path.Combine(dir, "Trendo-Pruefung"); Directory.CreateDirectory(logs);
-    string Log(string f, Cli.Result r) { var p = Path.Combine(logs, f); var t = File.Exists(p) ? File.ReadAllText(p) : r.Out + "\n" + r.Err; if (!File.Exists(p)) File.WriteAllText(p, t); return t; }
+    // T-0730: Protokoll wird als Beleg übernommen – deshalb anonymisiert zurückschreiben
+    string Log(string f, Cli.Result r) { var p = Path.Combine(logs, f); var raw = File.Exists(p) ? File.ReadAllText(p) : r.Out + "\n" + r.Err; var t = Anon(raw); if (!File.Exists(p) || t != raw) File.WriteAllText(p, t); return t; }
     var sw = Stopwatch.StartNew();
     var c = Run(UnrealGame.BuildBat(engine.Path), UnrealGame.CompileArgs(uproject), logs, 1_800_000);
     var clog = Log("kompilieren.txt", c);
     if (c.Exit == -2) { Say("Kompilieren: Zeitgrenze 30 min erreicht – eigener Prozessbaum beendet."); return 1; }
     var cok = UnrealGame.CompileOk(clog); Say($"Kompilieren: {(cok ? "OK" : "FEHLER")} (Exit {c.Exit}, {sw.Elapsed.TotalMinutes:0.0} min)");
-    if (!cok) { foreach (var l in clog.Split('\n').Where(l => l.Contains("error", StringComparison.OrdinalIgnoreCase)).Take(20)) Console.WriteLine("  log| " + l.TrimEnd()); return 1; }
+    if (!cok) { foreach (var l in clog.Split('\n').Where(l => l.Contains("error", StringComparison.OrdinalIgnoreCase)).Take(20)) Console.WriteLine("  log| " + Anon(l.TrimEnd())); return 1; }
     sw.Restart();
     var tl = Path.Combine(logs, "tests.txt");
     var t = Run(UnrealGame.EditorCmd(engine.Path), UnrealGame.TestArgs(uproject, tl), logs, 900_000);

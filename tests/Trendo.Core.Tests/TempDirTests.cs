@@ -46,6 +46,23 @@ public class TempDirTests
         Assert.False(Directory.Exists(t.Path));
     }
 
+    [Fact(DisplayName = "T-0729: DeleteAsync wartet auf gesperrte Dateien, ohne den aufrufenden Thread zu blockieren")]
+    public async Task DeleteAsync_does_not_block()
+    {
+        if (!OperatingSystem.IsWindows()) return; // Sperren mit FileShare.None gibt es so nur unter Windows
+        var t = TempDir.Create("trendo-chrome-");
+        var f = Path.Combine(t.Path, "Default", "Cookies"); Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+        var lockStream = new FileStream(f, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var del = TempDir.DeleteAsync(t.Path, attempts: 30, delayMs: 100);
+        Assert.True(sw.ElapsedMilliseconds < 400, "DeleteAsync hat den Aufrufer blockiert"); // Rückkehr sofort, gelöscht wird im Hintergrund
+        Assert.False(del.IsCompleted);
+        await Task.Delay(500); await lockStream.DisposeAsync();
+        Assert.True(await del);
+        Assert.False(Directory.Exists(t.Path));
+        Assert.True(await TempDir.DeleteAsync(t.Path)); // schon weg: sofort true
+    }
+
     [Fact(DisplayName = "T-0729: Startaufräumung löscht nur alte eigene Präfixe – fremde, geschützte, junge und lebende Ordner bleiben")]
     public void Sweep_only_old_own()
     {
@@ -110,6 +127,29 @@ public class TempDirTests
         Assert.True(TempDir.IsOwnName("trendo-ext-t-1"));
         Assert.False(TempDir.IsOwnName("Trendo"));
         Assert.False(TempDir.IsOwnName("andere-" + Guid.NewGuid().ToString("N")));
+    }
+
+    [Fact(DisplayName = "T-0729: Audio-Ausschnitte in trendo-audio-* überleben die Aufräumung – gespeicherte Projekte verweisen darauf")]
+    public void Sweep_keeps_audio_clips()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "t0729-audio-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var audio = Path.Combine(root, "trendo-audio-4242"); Directory.CreateDirectory(audio);
+            var clip = Path.Combine(audio, "clip-" + Guid.NewGuid().ToString("N") + ".wav"); File.WriteAllText(clip, "RIFF");
+            var audioGuid = Path.Combine(root, "trendo-audio-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(audioGuid); // auch mit Guid-Namen geschützt
+            var scratch = Path.Combine(root, "trendo-ui-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(scratch);
+            var old = DateTime.UtcNow.AddHours(-48);
+            Age(audio, old); Age(audioGuid, old); Age(scratch, old);
+            Assert.Equal(1, TempDir.SweepStale(root, ignoreSwitch: true));
+            Assert.True(File.Exists(clip));
+            Assert.True(Directory.Exists(audioGuid));
+            Assert.False(Directory.Exists(scratch));
+            Assert.True(TempDir.IsProtected("trendo-audio-4242"));
+            Assert.DoesNotContain("trendo-audio-", TempDir.OwnPrefixes);
+        }
+        finally { TempDir.Delete(root); }
     }
 
     [Fact(DisplayName = "T-0729: Testlauf schreibt in eigenen Laufordner, feste Prüfordner bleiben im echten Temp")]

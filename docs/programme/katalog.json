@@ -14174,7 +14174,7 @@
       "Bilder",
       "Musik",
       "Videos",
-      "Lokaler Datenträger (C:\\Users\\manue\\AppData\\Local\\Temp\\trendo-render\\dateien-test)"
+      "Lokaler Datenträger (C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-render\\dateien-test)"
     ],
     "Formats": [],
     "Dependencies": [],

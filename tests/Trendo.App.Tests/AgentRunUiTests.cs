@@ -12,6 +12,9 @@ namespace Trendo.App.Tests;
 /// ERSETZT: das KI-Modell (<see cref="ToolKi"/> gibt vorgegebene Werkzeugaufrufe zurück). Echt: Oberfläche, Lauf-Schleife, Werkzeuge, Projektdateien, Freigabe-Tor, Stopp, Abläufe.</summary>
 public class AgentRun_Ui
 {
+    /// <summary>„Start“ im Menüband: erst in den sichtbaren Bereich holen (wie ein Mensch hochscrollt) – nach einem Lauf steht die Seite unten bei der Freigabe-Karte.</summary>
+    static void StartAgent(MainWindow w) { var b = w.Find<Button>("prog-cmd-agent-start"); b.BringIntoView(); Settle(); RealClick(w, w.Find<Button>("prog-cmd-agent-start")); }
+
     const string K = "agenten-bauen-programm";
 
     /// <summary>ERSETZTES Modell: liefert Werkzeugaufrufe als JSON.</summary>
@@ -56,7 +59,7 @@ public class AgentRun_Ui
             w.Show(K); Settle(); RealClick(w, w.Find<Button>("prog-tpl-leer")); Settle();
             Assert.NotNull(w.TryFind<Border>("agent-first-step")); // erster Schritt im Leerzustand
             Assert.NotNull(w.TryFind<CheckBox>("agent-runtool-lesen")); Assert.NotNull(w.TryFind<ComboBox>("agent-model"));
-            RealClick(w, w.Find<Button>("prog-cmd-agent-start")); Settle();
+            StartAgent(w); Settle();
             Assert.Contains("Kurznamen", w.ProgramMessage(K)); // ohne Name kein Lauf
 
             var ki1 = new ToolKi((m, n) => n switch
@@ -69,7 +72,7 @@ public class AgentRun_Ui
             w.KiBackendsOverride = () => [ki1]; // einmal anlegen – die KI fragt die Liste bei jeder Frage neu ab
             var r = NewAgent(w, "aufgaben-helfer", "Lege eine Aufgabenliste an.", "lesen", "schreiben");
             Assert.Null(w.TryFind<Border>("agent-first-step"));
-            RealClick(w, w.Find<Button>("prog-cmd-agent-start")); Settle();
+            StartAgent(w); Settle();
             WaitFor(() => w.AgentTask0?.IsCompleted == true);
             w.Show(K); Settle();
             Assert.StartsWith("✓ Agent fertig nach 4 Schritten", w.ProgramMessage(K));
@@ -94,7 +97,7 @@ public class AgentRun_Ui
             var ki2 = new ToolKi((m, n) => (n % 3) switch { 1 => Call("datei.schreiben", new { pfad = "brief.md", inhalt = "Hallo" }), 2 => Call("datei.exportieren", new { pfad = "brief.md", ziel = outDir }), _ => Done("ok") });
             w.KiBackendsOverride = () => [ki2];
             NewAgent(w, "export-helfer", "Brief schreiben und hinauslegen.", "lesen", "schreiben", "export");
-            RealClick(w, w.Find<Button>("prog-cmd-agent-start")); Settle();
+            StartAgent(w); Settle();
             WaitFor(() => w.AgentAsking is not null); w.Show(K); Settle();
             Assert.True(w.TryFind<Border>("agent-approve") is not null, $"running={w.AgentRunning} live={w.AgentLive?.AgentId}/{w.AgentLive?.State} view={string.Join("|", w.Find<StackPanel>("agent-run-view").Children.OfType<TextBlock>().Select(t => t.Text))}");
             Tap(w, "agent-approve-no");
@@ -102,7 +105,7 @@ public class AgentRun_Ui
             Assert.False(File.Exists(Path.Combine(outDir, "brief.md")));
             Assert.Contains(w.Agents.Runs("export-helfer", 1)[0].Log, e => e.Kind == "blockiert");
 
-            RealClick(w, w.Find<Button>("prog-cmd-agent-start")); Settle();
+            StartAgent(w); Settle();
             WaitFor(() => w.AgentAsking is not null); w.Show(K); Settle();
             Tap(w, "agent-approve-yes");
             WaitFor(() => w.AgentTask0?.IsCompleted == true);
@@ -121,7 +124,7 @@ public class AgentRun_Ui
             var ki = new ToolKi((m, n) => Call("dateien.liste", new { })) { Before = (n, ct) => n >= 2 ? Task.Delay(30_000, ct) : Task.CompletedTask };
             w.KiBackendsOverride = () => [ki];
             NewAgent(w, "lang-laeufer", "Läuft lange.", "lesen");
-            RealClick(w, w.Find<Button>("prog-cmd-agent-start")); Settle();
+            StartAgent(w); Settle();
             WaitFor(() => w.AgentLive?.Steps >= 2); w.Show(K); Settle();
             Tap(w, "agent-run-stop");
             WaitFor(() => w.AgentTask0?.IsCompleted == true, 5000);

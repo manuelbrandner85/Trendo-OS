@@ -113,6 +113,7 @@ public partial class MainWindow
         foreach (var kind in OfficeKinds)
         {
             var old = Path.Combine(dir, OfficeFileName(kind));
+            OfficeReclaimMigration(old);
             if (!File.Exists(old)) continue;
             var claim = old + ".uebernahme-" + Environment.ProcessId;
             try
@@ -131,6 +132,30 @@ public partial class MainWindow
         return n;
     }
 
+    /// <summary>T-0730: Eine abgebrochene Umwandlung (Absturz oder Fehler zwischen Umbenennen und Sichern) hinterließ „&lt;Datei&gt;.uebernahme-&lt;PID&gt;“,
+    /// die nie wieder angeboten wurde. Gehört die Übernahme diesem Fenster oder einem nicht mehr laufenden Prozess, bekommt die Datei ihren alten Namen
+    /// zurück und wird gleich wieder umgewandelt. Liegt schon wieder eine Datei unter dem alten Namen, wartet die Übernahme bis zum nächsten Mal.</summary>
+    static void OfficeReclaimMigration(string old)
+    {
+        string[] claims;
+        try { claims = Directory.GetFiles(Path.GetDirectoryName(old)!, Path.GetFileName(old) + ".uebernahme-*"); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }
+        foreach (var claim in claims.Order(StringComparer.Ordinal))
+        {
+            if (!int.TryParse(claim[(claim.LastIndexOf('-') + 1)..], out var pid)) continue;
+            if (pid != Environment.ProcessId && ProcessAlive(pid)) continue; // ein anderes Fenster wandelt gerade um
+            if (File.Exists(old)) return;
+            try { File.Move(claim, old); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    static bool ProcessAlive(int pid)
+    {
+        try { using var p = System.Diagnostics.Process.GetProcessById(pid); return !p.HasExited; }
+        catch (ArgumentException) { return false; } // kein Prozess mit dieser Nummer
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { return true; } // nicht prüfbar → vorsichtshalber als laufend werten
+    }
+
     /// <summary>Gesicherten Stand übernehmen (nicht als gespeichert markiert – bitte speichern) bzw. verwerfen. Ist das offene Dokument ungespeichert,
     /// wird es vorher gesichert und bleibt zum Zurückholen liegen.</summary>
     public void OfficeRecover(string kind, int index, bool restore)
@@ -138,25 +163,50 @@ public partial class MainWindow
         var all = OfficeRecoveries(kind); if (index < 0 || index >= all.Count) return;
         var file = all[index].File;
         if (!restore) { ProgramLink.Discard(file, ProgLocks); return; }
-        if (OfficeDirty(kind)) OfficeAutosaveKind(kind); // bleibt laut ProgramLink.Restore liegen und wird angeboten
-        var (name, bytes) = ProgramLink.FileOf(OfficeLink(kind).Restore(file, ProgBackup));
-        OfficeLink(kind).Track(null);
+        // T-0730: ERST den Inhalt lesen und mit dem Programm öffnen, DANN die Sicherung übernehmen. Vorher übernahm der Anschluss die Sicherung
+        // (Kennung, „geändert“, Sperre) schon vor dem Öffnen – scheiterte das Öffnen (kaputtes Base64, neuere Fassung, beschädigte DOCX …),
+        // war die Sicherung aus dem Angebot verschwunden, der nächste 20-s-Takt überschrieb sie und das nächste Speichern löschte sie.
+        // Jetzt bleiben bei einem Fehler Anschluss und Sicherung unberührt, die Karte bietet sie weiter an.
+        var (name, bytes) = ProgramLink.FileOf(OfficeBackupState(kind, file));
         Directory.CreateDirectory(OfficeScratch);
         var tmp = Path.Combine(OfficeScratch, Guid.NewGuid().ToString("N")[..10] + "-" + (Path.GetExtension(name).Length > 0 ? name : OfficeFileName(kind)));
         try
         {
             File.WriteAllBytes(tmp, bytes);
+            object loaded;
+            try
+            {
+                loaded = kind switch
+                {
+                    "text" => (object)TextFiles.Open(tmp), "tabelle" => SheetFiles.Open(tmp), "3d" => Scene3D.Load(tmp),
+                    "cad" => Trendo.Core.Cad.CadDoc.Load(tmp), _ => SlideFiles.Open(tmp),
+                };
+            }
+            catch (Exception e) when (e is not (InvalidDataException or IOException or UnauthorizedAccessException or OutOfMemoryException or OperationCanceledException))
+            { throw new InvalidDataException("Die Sicherung lässt sich nicht öffnen – sie bleibt erhalten.", e); } // z. B. Fehler im Dateiaufbau einer DOCX/XLSX
+            // geöffnet – jetzt erst übernehmen
+            if (OfficeDirty(kind)) OfficeAutosaveKind(kind); // bleibt laut ProgramLink.Restore liegen und wird angeboten
+            OfficeLink(kind).Restore(file, ProgBackup);
+            OfficeLink(kind).Track(null);
             switch (kind)
             {
-                case "text": TextDocument = TextFiles.Open(tmp); TextPath = null; TextDirty = true; TextFocusBlock = 0; _txSel = _txSelLen = 0; _txUndo.Clear(); _txRedo.Clear(); _txMsg = "Wiederhergestellt – bitte speichern."; ImportGuardClear("text"); break;
-                case "tabelle": SheetDocument = SheetFiles.Open(tmp); SheetIndex = 0; ResetSheetState(); SheetPath = null; SheetDirty = true; _shMsg = "Wiederhergestellt – bitte speichern."; ImportGuardClear("tabelle"); break;
-                case "3d": Restore3D(Scene3D.Load(tmp)); break;
-                case "cad": CadRestore(tmp); break;
-                default: Deck = SlideFiles.Open(tmp); ResetDeckState(); DeckPath = null; DeckDirty = true; _dkMsg = "Wiederhergestellt – bitte speichern."; ImportGuardClear("praesentation"); break;
+                case "text": TextDocument = (TextDoc)loaded; TextPath = null; TextDirty = true; TextFocusBlock = 0; _txSel = _txSelLen = 0; _txUndo.Clear(); _txRedo.Clear(); _txMsg = "Wiederhergestellt – bitte speichern."; ImportGuardClear("text"); break;
+                case "tabelle": SheetDocument = (SheetDoc)loaded; SheetIndex = 0; ResetSheetState(); SheetPath = null; SheetDirty = true; _shMsg = "Wiederhergestellt – bitte speichern."; ImportGuardClear("tabelle"); break;
+                case "3d": Restore3D((Scene3D)loaded); break;
+                case "cad": CadRestore(tmp); break; // derselbe, eben geprüfte Inhalt
+                default: Deck = (SlideDoc)loaded; ResetDeckState(); DeckPath = null; DeckDirty = true; _dkMsg = "Wiederhergestellt – bitte speichern."; ImportGuardClear("praesentation"); break;
             }
         }
         finally { try { File.Delete(tmp); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
         _core.Audit.Append(Principal.LocalOwner.Name, "office.recover", kind);
+    }
+
+    /// <summary>T-0730: Stand einer Notsicherung lesen und prüfen, ohne den Anschluss anzufassen (gleiche Prüfung wie <see cref="ProgramLink.Restore"/>).</summary>
+    static System.Text.Json.Nodes.JsonNode? OfficeBackupState(string kind, string file)
+    {
+        var d = ProgramDocument.Load(file);
+        if (!d.Studio.Equals(OfficeStudio(kind), StringComparison.OrdinalIgnoreCase) || d.Data["format"].AsText() != kind) throw new InvalidDataException("Diese Sicherung gehört zu einem anderen Programm.");
+        return d.Data["inhalt"];
     }
 
     void OfficeSay(string kind, string msg)

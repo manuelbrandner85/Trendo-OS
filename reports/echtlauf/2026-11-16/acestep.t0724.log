@@ -55,7 +55,7 @@ Version: –
   srv| Using precomputed LM hints
   srv| Using precomputed LM hints
   srv| INFO:     127.0.0.1:54453 - "POST /query_result HTTP/1.1" 200 OK
-  srv| INFO:     127.0.0.1:54453 - "GET /v1/audio?path=C%3A%5CUsers%5Cmanue%5CAppData%5CLocal%5CTrendoWerkzeuge%5Cki%5Claufzeit%5Cacestep%5C.cache%5Cacestep%5Ctmp%5Capi_audio%5C3f3f98d7-37b9-f744-615c-0fc22168f1fb.mp3 HTTP/1.1" 200 OK
+  srv| INFO:     127.0.0.1:54453 - "GET /v1/audio?path=C%3A%5CUsers%5C<user>%5CAppData%5CLocal%5CTrendoWerkzeuge%5Cki%5Claufzeit%5Cacestep%5C.cache%5Cacestep%5Ctmp%5Capi_audio%5C3f3f98d7-37b9-f744-615c-0fc22168f1fb.mp3 HTTP/1.1" 200 OK
   srv| 
 
 

@@ -234,6 +234,9 @@ public sealed class DayTimeline : Panel
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+        // T-0730: Während im Block umbenannt wird (Textfeld dp-blk-edit), gehören Pfeile, Entf, F2 und Enter dem Textfeld –
+        // sie dürfen den Block weder verschieben noch löschen noch eine neue Umbenennung starten.
+        if (e.Handled || e.Source is TextBox) return; // nur Tasten aus dem Textfeld des Blocks (nicht „wird bearbeitet“ allein: nach Enter bleibt die Zeitleiste ohne Neuaufbau stehen)
         if (Selected is not { } key || _blocks.FirstOrDefault(x => x.Key == key) is not { } b) return;
         switch (e.Key)
         {

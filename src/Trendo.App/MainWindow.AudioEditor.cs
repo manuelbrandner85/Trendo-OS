@@ -198,7 +198,10 @@ public partial class MainWindow
     {
         var a = AuRendered(d) ?? throw new InvalidOperationException("Erst eine Tondatei öffnen.");
         var (s, e) = AuSel; if (e <= s) throw new InvalidOperationException("Erst einen Bereich wählen.");
-        var f = Path.Combine(AuTemp(), $"clip-{Guid.NewGuid():N}.wav");
+        // Der Ausschnitt wird beim Einfügen als Pfad im Projekt gespeichert – deshalb dauerhaft im Arbeitsordner statt in %TEMP%
+        // (alte Projekte mit Pfaden nach %TEMP%\trendo-audio-* lesen weiter, der Ordner ist vor der Aufräumung geschützt).
+        var dir = Path.Combine(WorkFolder("Medien"), "Ausschnitte"); Directory.CreateDirectory(dir);
+        var f = Path.Combine(dir, $"clip-{Guid.NewGuid():N}.wav");
         AudioFile.WriteWav(a.Slice((int)(s * a.Rate), (int)(e * a.Rate)), f, 24);
         _auClip = f; _progMsg[AUK] = $"{e - s:0.00} s gemerkt – mit „Einfügen“ an der Marke einsetzen.";
     }

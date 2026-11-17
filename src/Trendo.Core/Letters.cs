@@ -482,7 +482,9 @@ public static class PdfExport
             return exit == 0 && File.Exists(pdf) ? (true, $"{format.ToUpperInvariant()} erstellt (SHA-256 {LetterKit.Sha(pdf)[..16]}…)", pdf) : (false, $"LibreOffice meldet Fehler (Exit {exit})", null);
         }
         catch (OperationCanceledException) { return (false, "LibreOffice hat zu lange gebraucht und wurde beendet", null); }
-        finally { TempDir.Delete(profile, attempts: 25, delayMs: 200); } // T-0729: LibreOffice gibt das Profil nach dem Beenden oft erst nach Sekunden frei
+        // T-0729: LibreOffice gibt das Profil nach dem Beenden oft erst nach Sekunden frei. RunAsync ist hier schon zurück (Prozess beendet bzw. beim
+        // Abbruch beendet); die Wiederholungen warten mit Task.Delay im Thread-Pool und blockieren den Oberflächen-Thread nicht.
+        finally { await TempDir.DeleteAsync(profile, attempts: 25, delayMs: 200).ConfigureAwait(false); }
     }
 }
 

@@ -55,7 +55,7 @@ Version: –
   srv| 2026-11-16 02:44:07.756 | INFO     | acestep.inference:generate_music:682 - [Normalization] Audio 0 AFTER: Peak=0.8913
   srv| 2026-11-16 02:44:07.922 | DEBUG    | acestep.audio_utils:save_audio:207 - [AudioSaver] Fallback soundfile Saved audio to C:\Users\<user>\AppData\Local\TrendoWerkzeuge\ki\laufzeit\acestep\.cache\acestep\tmp\api_audio\a249238b-2b59-041a-54b1-6931d8f4f1e9.mp3 (mp3, 48000Hz)
   srv| INFO:     127.0.0.1:59590 - "POST /query_result HTTP/1.1" 200 OK
-  srv| INFO:     127.0.0.1:59590 - "GET /v1/audio?path=C%3A%5CUsers%5Cmanue%5CAppData%5CLocal%5CTrendoWerkzeuge%5Cki%5Claufzeit%5Cacestep%5C.cache%5Cacestep%5Ctmp%5Capi_audio%5Ca249238b-2b59-041a-54b1-6931d8f4f1e9.mp3 HTTP/1.1" 200 OK
+  srv| INFO:     127.0.0.1:59590 - "GET /v1/audio?path=C%3A%5CUsers%5C<user>%5CAppData%5CLocal%5CTrendoWerkzeuge%5Cki%5Claufzeit%5Cacestep%5C.cache%5Cacestep%5Ctmp%5Capi_audio%5Ca249238b-2b59-041a-54b1-6931d8f4f1e9.mp3 HTTP/1.1" 200 OK
   srv| 
 
 
