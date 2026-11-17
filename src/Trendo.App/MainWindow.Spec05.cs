@@ -63,6 +63,7 @@ public partial class MainWindow
         Properties = SheetProperties,
         Status = d => { var s = MeasureSheet.From(d.Data); return $"{s.Columns.Count} Spalten · {s.Rows} Zeilen · Diagramm: {s.Chart.Kind} · Ausgleich: {s.Chart.Fit}"; },
         SimpleExports = 3, // T-0725: CSV, Auswertung und Diagramm-Bild auch in „Einfach“
+        SimpleCommandCount = 5, // „CSV öffnen …“ (T-0725) kam dazu – Punkte und Linie bleiben in „Einfach“ direkt sichtbar
         PrimaryExport = "report", // T-0700: Messdaten: die Auswertung (Kennzahlen, Tests, Ausgleich) ist das Ergebnis
         Help = "Links in die Tabelle tippen (Enter = nächste Zeile, Tab = nächste Spalte, Entf leert). Klick auf einen Spaltenkopf wählt die Spalte – rechts stehen Kennzahlen und Tests, dort legst du auch fest, was ins Diagramm kommt.",
     }, "wissenschaft", "forschung", "statistik", "messwerte", "csv", "mittelwert", "regression", "t-test", "signifikant", "diagramm", "messdaten");
