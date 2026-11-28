@@ -177,8 +177,8 @@ public partial class MainWindow
         if (ImageAiKit.Blocked(prompt) is { } blocked) { FilmSay(blocked); return false; }
         var cm = ImageAiOverride is null ? CoverModel() : null;
         if (ImageAiOverride is null && (cm is null || _opt.Isolated)) { FilmSay("Die Bild-KI ist noch nicht eingerichtet (KI-Bibliothek). Bis dahin steht im Film eine Texttafel – oder du wählst ein eigenes Bild."); return false; }
-        var xl = cm?.Model.Id != "sd-turbo"; var o = FilmCutOptions.Of(d.Data);
-        var (w, h) = ImageAiKit.Size(o.Height > o.Width ? "hoch" : "quer", xl ? 1024 : 512);
+        var o = FilmCutOptions.Of(d.Data);
+        var (w, h) = ImageAiKit.Size(o.Height > o.Width ? "hoch" : "quer", cm?.Model.Image?.Size ?? 1024); // T-0790: Grundgröße aus den Modelldaten
         var seed = ImageAiKit.Seed(42, shot.Number);
         var png = Path.Combine(FilmDir(d), $"storyboard-{shot.Id}-{DateTime.Now:yyyyMMdd-HHmmss}.png");
         _filmBusy = true; FilmSay($"Male das Storyboard-Bild für {shot.Id} …");
@@ -190,17 +190,17 @@ public partial class MainWindow
                 if (ImageAiOverride is { } fake) ok = await fake(ImageAiKit.FullPrompt(prompt, "foto"), seed, png, w, h);
                 else
                 {
-                    var args = ImageAiKit.Args(KiStore.ModelFile(cm!.Value.Model, cm.Value.Model.Files[0]), prompt, "foto", "", png, w, h, seed, xl);
+                    var args = ImageModelArgs(cm!.Value.Model, prompt, "foto", "", png, w, h, seed);
                     var r = await Task.Run(() => RunWithInput(cm.Value.Exe, args, null));
-                    if (!r.Ok || !File.Exists(png)) r = await Task.Run(() => RunWithInput(cm.Value.Exe, [.. args, "--offload-to-cpu"], null));
+                    if ((!r.Ok || !File.Exists(png)) && !args.Contains("--offload-to-cpu")) r = await Task.Run(() => RunWithInput(cm.Value.Exe, [.. args, "--offload-to-cpu"], null));
                     ok = r.Ok;
                 }
             }
             if (!ok || !File.Exists(png)) { FilmSay("Die Bild-KI hat kein Bild geliefert. Ist die Grafikkarte gerade mit etwas anderem beschäftigt?"); return false; }
-            ImageAiKit.WriteProvenance(png, new("stable-diffusion.cpp", cm?.Model.Id ?? "test", prompt, "foto", "", seed, w, h, DateTime.UtcNow, ""));
+            ImageAiKit.WriteProvenance(png, new("stable-diffusion.cpp", cm?.Model.Id ?? "test", prompt, "foto", "", seed, w, h, DateTime.UtcNow, "", License: cm?.Model.License));
             d.Edit("Storyboard-Bild gemalt", x => { if (FilmCut.Shots(x).FirstOrDefault(s => s.Id == shot.Id) is { } now) FilmCut.Assign(x, now, png, 0, false, "ki"); });
             _core.Audit.Append(Principal.LocalOwner.Name, "film.storyboard", shot.Id);
-            FilmSay($"Storyboard-Bild für {shot.Id} ist da (von der Bild-KI gemalt).");
+            FilmSay($"Storyboard-Bild für {shot.Id} ist da (von der Bild-KI gemalt)." + (cm?.Model.Image?.LicenseNotice is { } lic ? " " + lic : ""));
             return true;
         }
         finally { _filmBusy = false; }

@@ -1,0 +1,92 @@
+T-0738 Echtlauf „Bilder mit KI“ 2026-11-28 21:01:31 +01:00
+Werkzeugordner: C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools
+sd-cli: C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\laufzeit\stablediffusioncpp\sd-cli.exe vorhanden=True
+Modell flux2-klein-4b (Apache-2.0, zugelassen=True): C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\flux2-klein-4b\flux-2-klein-4b.safetensors bereit=True
+Modell flux2-klein-4b (Apache-2.0, zugelassen=True): C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\flux2-klein-4b\qwen_3_4b.safetensors bereit=True
+Modell flux2-klein-4b (Apache-2.0, zugelassen=True): C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\flux2-klein-4b\flux2-vae.safetensors bereit=True
+Modell sd-turbo (Stability AI Community, zugelassen=False): C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\sd-turbo\sd_turbo.safetensors bereit=False
+Modell sdxl-turbo (Stability AI Community, zugelassen=False): C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\sdxl-turbo\sd_xl_turbo_1.0_fp16.safetensors bereit=False
+Gewählt: flux2-klein-4b
+Meldung der App: 1 Bild(er) fertig. Neben jedem Bild liegt der Herkunftsnachweis.
+Laufzeit vom Klick bis zur Meldung: 28,5 s
+
+--- Rohausgabe sd-cli ---
+$ sd-cli.exe --diffusion-model C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\flux2-klein-4b\flux-2-klein-4b.safetensors --vae C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\flux2-klein-4b\flux2-vae.safetensors --llm C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\flux2-klein-4b\qwen_3_4b.safetensors -p "ein alter Leuchtturm auf einer Klippe bei Sonnenuntergang, Wellen, Möwen, photorealistic photograph, natural light, realistic materials, high detail" -o C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-26852-6b0b3319\trendo-ui-01364d0c801d4f47b2fc28a6b762bf9f\ki-bilder\09bf03ddd4bc492c85712011e7348b4a\bild-20261128-210131-42.png --cfg-scale 1.0 --steps 4 -W 1024 -H 1024 --seed 42 --offload-to-cpu
+[Exitcode 0]
+[I] loading diffusion model from 'C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\flux2-klein-4b\flux-2-klein-4b.safetensors' --- diffusion_engine.cpp:692
+[I] load C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\flux2-klein-4b\flux-2-klein-4b.safetensors using safetensors format --- model_loader.cpp:222
+[I] loading llm from 'C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\flux2-klein-4b\qwen_3_4b.safetensors' --- diffusion_engine.cpp:749
+[I] load C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\flux2-klein-4b\qwen_3_4b.safetensors using safetensors format --- model_loader.cpp:222
+[I] loading vae from 'C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\flux2-klein-4b\flux2-vae.safetensors' --- diffusion_engine.cpp:763
+[I] load C:\Users\<user>\AppData\Local\Temp/trendo-t0790-echtlauf/tools\ki\modelle\flux2-klein-4b\flux2-vae.safetensors using safetensors format --- model_loader.cpp:222
+[I] Version: Flux.2 klein  --- diffusion_engine.cpp:975
+[I] Weight type stat:                      f32: 250  |     i32: 1    |    bf16: 547   --- diffusion_engine.cpp:1548
+[I] Conditioner weight type stat:         bf16: 398   --- diffusion_engine.cpp:1549
+[I] Diffusion model weight type stat:     bf16: 149   --- diffusion_engine.cpp:1550
+[I] VAE weight type stat:                  f32: 250  |     i32: 1     --- diffusion_engine.cpp:1551
+[I] using VAE for encoding / decoding --- model_builders.cpp:210
+[I] vae decoder: ch = 128 --- auto_encoder_kl.hpp:529
+[I] flash attention auto: Vulkan0 -> on (Vulkan NVIDIA RTX) --- flash_attn.cpp:78
+[I] conv2d direct auto: Vulkan0 -> off (probe: im2col 0.132 ms, direct 0.135 ms) --- conv_direct.cpp:83
+[I] conv3d direct auto: Vulkan0 -> on (probe: im2col 0.189 ms, direct 0.176 ms) --- conv_direct.cpp:83
+[I] total params memory size = 15225.08MB (VRAM 0.00MB, RAM 15225.08MB): text_encoders 7672.62MB(RAM), diffusion_model 7392.03MB(RAM), vae 160.43MB(RAM), controlnet 0.00MB(N/A), extensions 0.00MB(N/A) --- diffusion_engine.cpp:1438
+[I] running in Flux FLOW mode --- diffusion_engine.cpp:1483
+[I] generate_image 1024x1024 --- image.cpp:869
+[I] Using 'flux2' preset for reference images --- diffusion_engine.cpp:3103
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1186
+[I] sampling using Euler method --- request.cpp:477
+[I] qwen3 build cached graph cut plan done (taking 1 ms) --- ggml_graph_cut.cpp:1034
+  |##########                                        |  56/298 -   3.53GB/s  |##################                                | 104/298 -   3.81GB/s  |###########################                       | 155/298 -   3.98GB/s  |####################################              | 212/298 -   4.17GB/s  |#############################################     | 267/298 -   4.31GB/s  |##################################################| 298/298 -   4.82GB/s
+[I] loading tensors completed, taking 1.20s (read: 1.13s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1405
+[I] get_learned_condition completed, taking 3.68s --- image.cpp:580
+[I] generating image: 1/1 - seed 42 --- image.cpp:920
+[I] flux build cached graph cut plan done (taking 1 ms) --- ggml_graph_cut.cpp:1034
+  |#######                                           |  18/149 - 537.32MB/s  |##########                                        |  29/149 -   1.01GB/s  |##############                                    |  41/149 -   1.43GB/s  |##################                                |  51/149 -   1.55GB/s  |####################                              |  59/149 -   1.63GB/s  |#######################                           |  67/149 -   1.68GB/s  |#########################                         |  74/149 -   1.60GB/s  |############################                      |  83/149 -   1.66GB/s  |#############################                     |  86/149 -   1.57GB/s  |################################                  |  94/149 -   1.64GB/s  |###################################               | 103/149 -   1.73GB/s  |#####################################             | 110/149 -   1.71GB/s  |#######################################           | 115/149 -   1.73GB/s  |##########################################        | 123/149 -   1.76GB/s  |###########################################       | 126/149 -   1.67GB/s  |############################################      | 131/149 -   1.66GB/s  |################################################  | 143/149 -   1.79GB/s  |##################################################| 149/149 -   1.87GB/s
+[I] loading tensors completed, taking 3.87s (read: 3.76s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1405
+  |============>                                     | 1/4 -   8.68s/it - ETA 00:26  |=========================>                        | 2/4 -   1.34it/s - ETA 00:09  |=====================================>            | 3/4 -   1.34it/s - ETA 00:03  |==================================================| 4/4 -   1.34it/s
+[I] sampling completed, taking 11.11s --- image.cpp:953
+[I] generating 1 latent images completed, taking 11.11s --- image.cpp:967
+[I] decoding 1 latents --- image.cpp:605
+[I] vae build cached graph cut plan done (taking 0 ms) --- ggml_graph_cut.cpp:1034
+  |##################################################| 140/140 - 941.72MB/s
+[I] loading tensors completed, taking 0.20s (read: 0.08s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1405
+[W] ggml: ggml_vulkan: Failed to allocate pinned memory
+[W] model manager memory on Vulkan0: reported free 0.00 MB / total 11943.00 MB, tracked weights 94.72 MB / other runtime 0.00 MB / current runtime 10048.00 MB --- model_manager.cpp:1788
+[W] model manager cannot make enough memory available on Vulkan0: need 512.00 MB device / 10048.00 MB budget, available 0.00 MB device / unlimited budget --- model_manager.cpp:2018
+[W] Reducing VAE decode tiles from 1024x1024 to 512x512 image pixels --- backend_fit.cpp:515
+[W] VAE decode ran out of memory; retrying with spatial tiling --- backend_fit.cpp:519
+[I] vae build cached graph cut plan done (taking 0 ms) --- ggml_graph_cut.cpp:1034
+  |=====>                                            | 1/9 -   1.30it/s  |===========>                                      | 2/9 -   5.71it/s  |================>                                 | 3/9 -   5.71it/s  |======================>                           | 4/9 -   5.71it/s  |===========================>                      | 5/9 -   5.68it/s  |=================================>                | 6/9 -   5.71it/s  |======================================>           | 7/9 -   5.71it/s  |============================================>     | 8/9 -   5.68it/s  |==================================================| 9/9 -   5.68it/s
+[I] latent 1 decoded, taking 9.23s --- image.cpp:671
+[I] decode_first_stage completed, taking 9.23s --- image.cpp:675
+[I] generate_image completed in 24.13s --- image.cpp:1140
+[I] save result image 0 to 'C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-26852-6b0b3319\trendo-ui-01364d0c801d4f47b2fc28a6b762bf9f\ki-bilder\09bf03ddd4bc492c85712011e7348b4a\bild-20261128-210131-42.png' (success) --- main.cpp:495
+[I] 1/1 images saved --- main.cpp:571
+
+[Fehlerausgabe]
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = NVIDIA GeForce RTX 5070 (NVIDIA) | uma: 0 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: NV_coopmat2
+load_backend: loaded Vulkan backend from C:\Users\<user>\AppData\Local\Temp\trendo-t0790-echtlauf\tools\ki\laufzeit\stablediffusioncpp\ggml-vulkan.dll
+load_backend: loaded CPU backend from C:\Users\<user>\AppData\Local\Temp\trendo-t0790-echtlauf\tools\ki\laufzeit\stablediffusioncpp\ggml-cpu-haswell.dll
+[E] vae segment 1/1 (graph) failed during allocated capacity check --- ggml_runner.cpp:899
+[E] vae decode compute failed --- vae.hpp:377
+
+
+Bild im Projekt: C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-26852-6b0b3319\trendo-ui-01364d0c801d4f47b2fc28a6b762bf9f\ki-bilder\09bf03ddd4bc492c85712011e7348b4a\bild-20261128-210131-42.png
+Größe: 2299343 Bytes
+SHA-256: 616f26b983071bd7e68129636d05477e2e2e6b6db48217a22bb5eff70cba8a0f
+
+--- ffprobe (Fremdwerkzeug) ---
+[STREAM]
+codec_name=png
+codec_type=video
+width=1024
+height=1024
+[/STREAM]
+[FORMAT]
+format_name=png_pipe
+duration=N/A
+size=2299343
+[/FORMAT]
+
+Herkunft: Modell flux2-klein-4b, Lizenz Apache-2.0

@@ -234,18 +234,18 @@ async Task<int> Claude()
     return q.ExitCode == 0 && text.Contains("42") ? 0 : 1;
 }
 
-// Bild-KI: sd-cli mit dem ersten eingerichteten Bildmodell der KI-Bibliothek, Aufruf wie in der KI-Bibliothek der App; Bild wird gelesen und geprüft.
+// Bild-KI: sd-cli mit der Bild-KI, die Trendo nimmt (T-0790: FLUX.2 klein, SD/SDXL Turbo nur zugelassen), Aufruf aus den Modelldaten wie in der App; Bild wird gelesen und geprüft.
 int SdCli()
 {
     var exe = PathOf("sdcli"); if (exe is null) return Blocked("Die Bild-KI-Laufzeit (stable-diffusion.cpp) ist nicht eingerichtet.");
     var store = new KiLibraryStore(tools);
-    var model = KiLibrary.OfKind(KiKind.BildErzeugen).FirstOrDefault(store.ModelReady);
-    if (model is null) return Blocked("Kein Bildmodell der KI-Bibliothek ist geladen.");
-    var file = store.ModelFile(model, model.Files[0]); var o = Path.Combine(outDir, "bild.png");
-    var (w, h) = (512, 512); var steps = model.Id == "sdxl-turbo" ? "4" : "1";
+    var model = KiLibrary.ImageModels(store.ImageAllowed).FirstOrDefault(store.ModelReady);
+    if (model is null) return Blocked("Kein Bildmodell der KI-Bibliothek ist geladen (FLUX.2 klein fehlt, SD/SDXL Turbo ist nicht zugelassen).");
+    var o = Path.Combine(outDir, "bild.png");
+    var (w, h) = (512, 512);
     var prompt = ImageAiKit.FullPrompt("ein Leuchtturm an der Küste bei Sonnenuntergang", ImageAiKit.Styles[0].Id);
-    Say($"Modell {model.Name}, {w}×{h}, {steps} Schritte");
-    var r = Run(exe, ["-m", file, "-p", prompt, "-o", o, "--steps", steps, "--cfg-scale", "1.0", "-W", w.ToString(), "-H", h.ToString(), "-s", "42"], outDir, 1_200_000);
+    Say($"Modell {model.Name} ({model.License}), {w}×{h}, {model.Image!.Steps} Schritte");
+    var r = Run(exe, [.. KiLibrary.ImageArgs(model, f => store.ModelFile(model, f), prompt, o, w, h, 42)], outDir, 1_200_000);
     if (!r.Ok || !File.Exists(o)) return 1;
     var bytes = File.ReadAllBytes(o);
     var png = bytes.Length > 24 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G';

@@ -75,6 +75,20 @@ public partial class MainWindow
         return r.Ok;
     }
 
+    /// <summary>T-0790: Startbilder mit FLUX.2 klein (erste Wahl)?</summary>
+    bool MvStillFlux => VideoKiOverride is null && CoverModel() is { Model.Image.Layout: KiImageLayout.Flux2 };
+
+    /// <summary>T-0790: Argumente für Figuren- und Startbilder. FLUX.2 klein genau nach seiner Doku (4 Schritte, cfg 1.0, ohne Ausschlussliste);
+    /// ein ausdrücklich zugelassenes SD/SDXL Turbo wie bisher gemessen (6 Schritte, cfg 1.5, Ausschlussliste gegen verdoppelte Figuren).</summary>
+    IReadOnlyList<string> MvStillArgs(string prompt, string negative, string png, int w, int h, int seed)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        if (VideoKiOverride is null && CoverModel() is { } cm && cm.Model.Image is { Layout: KiImageLayout.Flux2 })
+            return KiLibrary.ImageArgs(cm.Model, f => KiStore.ModelFile(cm.Model, f), prompt, png, w, h, seed);
+        var model = VideoKiOverride is not null ? "bild.safetensors" : KiStore.ModelFile(CoverModel()!.Value.Model, CoverModel()!.Value.Model.Files[0]);
+        return ["-m", model, "-p", prompt, "-n", negative, "-o", png, "--steps", "6", "--cfg-scale", "1.5", "-W", w.ToString(inv), "-H", h.ToString(inv), "--seed", seed.ToString(inv), "--vae-tiling", "--offload-to-cpu"];
+    }
+
     /// <summary>B3: Figurenbild je Figur (einmal; danach Bezug für jede Einstellung).</summary>
     async Task<string?> FigureImage(MusicSong s, MusicScript.Figure f, CancellationToken ct)
     {
@@ -82,10 +96,9 @@ public partial class MainWindow
         if (File.Exists(png)) return png;
         var exe = VideoKiOverride is not null ? "sd-cli" : CoverModel() is { } cm ? cm.Exe : null;
         if (exe is null) return null;
-        var model = VideoKiOverride is not null ? "bild.safetensors" : KiStore.ModelFile(CoverModel()!.Value.Model, CoverModel()!.Value.Model.Files[0]);
         using var gpu = await GpuSlot("bild", "Figurenbild " + f.Role, ct);
-        var (fw, fh) = MusicVideoRender.KeyframeSize(_mvFmt == "9:16");
-        var ok = await Tool(exe, ["-m", model, "-p", MusicVideoRender.FigurePrompt(f, s.Style), "-n", MusicScript.Negative, "-o", png, "--steps", "6", "--cfg-scale", "1.5", "-W", fw.ToString(), "-H", fh.ToString(), "--seed", (4242 + f.Id.Sum(ch => ch)).ToString(), "--vae-tiling", "--offload-to-cpu"], ct);
+        var (fw, fh) = MusicVideoRender.KeyframeSize(_mvFmt == "9:16", MvStillFlux);
+        var ok = await Tool(exe, MvStillArgs(MusicVideoRender.FigurePrompt(f, s.Style), MusicScript.Negative, png, fw, fh, 4242 + f.Id.Sum(ch => ch)), ct);
         return ok && File.Exists(png) ? png : null;
     }
 
@@ -98,15 +111,14 @@ public partial class MainWindow
         if (File.Exists(png)) return png;
         var exe = VideoKiOverride is not null ? "sd-cli" : CoverModel() is { } cm ? cm.Exe : null;
         if (exe is null) return null;
-        var model = VideoKiOverride is not null ? "bild.safetensors" : KiStore.ModelFile(CoverModel()!.Value.Model, CoverModel()!.Value.Model.Files[0]);
-        var (w, h) = MusicVideoRender.KeyframeSize(_mvFmt == "9:16");
+        var (w, h) = MusicVideoRender.KeyframeSize(_mvFmt == "9:16", MvStillFlux);
         using var gpu = await GpuSlot("bild", "Startbild " + (x.Index + 1), ct);
         var people = MusicVideoRender.ExpectedPeople(x, sc0(s).Figures);
         // G vorab: das Startbild wird geprüft, bevor es bewegt wird – bis zu 3 Zufallswerte (z. B. gegen eine verdoppelte Figur)
         for (var k = 0; k < MusicVideoRender.MaxTries; k++)
         {
             var seed = x.Seed + k * 977;
-            var ok = await Tool(exe, ["-m", model, "-p", MusicVideoRender.KeyframePrompt(x, prompt, people), "-n", MusicVideoRender.KeyframeNegative(people), "-o", png, "--steps", "6", "--cfg-scale", "1.5", "-W", w.ToString(), "-H", h.ToString(), "--seed", seed.ToString(), "--vae-tiling", "--offload-to-cpu"], ct);
+            var ok = await Tool(exe, MvStillArgs(MusicVideoRender.KeyframePrompt(x, prompt, people), MusicVideoRender.KeyframeNegative(people), png, w, h, seed), ct);
             if (!ok || !File.Exists(png)) return null;
             if (!CheckReady) return png;
             var chk = await CheckClip(png, x, sc0(s), null, null, k + 1);

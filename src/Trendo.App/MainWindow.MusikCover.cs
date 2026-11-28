@@ -4,11 +4,12 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using SkiaSharp;
 using Trendo.Core;
+using Trendo.Core.Kreativ;
 
 namespace Trendo.App;
 
-/// <summary>Wunsch 03.11.2026: Cover-Bilder in Trendo Musik „perfekt wie ein Song-Cover“. Motiv aus der eingebauten Bild-KI (SDXL Turbo bzw. SD Turbo,
-/// lokal über stable-diffusion.cpp) passend zu Genre und Stimmung, Titel und Name mit echter Schrift in einem Profi-Layout (SkiaSharp), 1400 × 1400 als JPEG.
+/// <summary>Wunsch 03.11.2026: Cover-Bilder in Trendo Musik „perfekt wie ein Song-Cover“. Motiv aus der eingebauten Bild-KI (T-0790: FLUX.2 klein 4B,
+/// SD/SDXL Turbo nur ausdrücklich zugelassen; lokal über stable-diffusion.cpp) passend zu Genre und Stimmung, Titel und Name mit echter Schrift in einem Profi-Layout (SkiaSharp), 1400 × 1400 als JPEG.
 /// Ohne Bild-KI: eigenes Foto oder ein gestalteter Farbhintergrund. Beim MP3-Export kommt das Cover in die Datei.</summary>
 public partial class MainWindow
 {
@@ -16,14 +17,17 @@ public partial class MainWindow
     public static Func<string, int, string, Task<bool>>? CoverImageOverride { get; set; }
     bool _msArtBusy;
 
-    /// <summary>Bild-KI für Motive: zuerst SDXL Turbo (schöner), sonst SD Turbo – nur wenn Modell und Programm da sind.</summary>
+    /// <summary>Bild-KI für Motive und alle Bild-Studios (T-0790): zuerst FLUX.2 klein 4B (Apache-2.0); SD/SDXL Turbo nur, wenn die Person sie
+    /// in der KI-Bibliothek ausdrücklich zugelassen hat – automatisch nie. Nur wenn Modell und Programm da sind.</summary>
     (KiLibraryModel Model, string Exe)? CoverModel()
     {
         var store = KiStore;
-        foreach (var id in new[] { "sdxl-turbo", "sd-turbo" })
-            if (KiLibrary.Models.FirstOrDefault(m => m.Id == id) is { } m && store.ModelReady(m) && store.RuntimeReady(m.Runtime)) return (m, store.RuntimeExe(m.Runtime));
-        return null;
+        return store.ImageModel() is { } m ? (m, store.RuntimeExe(m.Runtime)) : null;
     }
+
+    /// <summary>T-0790: Argumente für ein Bild der gewählten Bild-KI – Schritte, Größe und Dateien aus den Modelldaten.</summary>
+    IReadOnlyList<string> ImageModelArgs(KiLibraryModel m, string prompt, string style, string negative, string png, int w, int h, int seed) =>
+        ImageAiKit.Args(m, f => KiStore.ModelFile(m, f), prompt, style, negative, png, w, h, seed);
 
     /// <summary>Motiv mit der Bild-KI malen (spart Grafikspeicher, damit es auch neben der Musik-KI läuft).</summary>
     async Task<string?> CoverMotif(string prompt, int seed, bool mayPauseMusicAi = true)
@@ -32,10 +36,10 @@ public partial class MainWindow
         var png = Path.Combine(Path.GetTempPath(), $"trendo-cover-{Guid.NewGuid():N}.png");
         if (CoverImageOverride is { } o) return await o(prompt, seed, png) && File.Exists(png) ? png : null;
         if (_opt.Isolated || CoverModel() is not { } cm) return null;
-        var xl = cm.Model.Id == "sdxl-turbo"; var size = xl ? "1024" : "512";
-        IReadOnlyList<string> args = ["-m", KiStore.ModelFile(cm.Model, cm.Model.Files[0]), "-p", prompt, "-o", png, "--steps", xl ? "4" : "1", "--cfg-scale", "1.0", "-W", size, "-H", size, "--seed", seed.ToString(System.Globalization.CultureInfo.InvariantCulture), "--vae-tiling"];
+        var size = cm.Model.Image!.Size; // T-0790: Größe aus den Modelldaten (FLUX.2 klein 1024, SD Turbo 512)
+        var args = KiLibrary.ImageArgs(cm.Model, f => KiStore.ModelFile(cm.Model, f), prompt, png, size, size, seed, vaeTiling: true);
         var r = await Task.Run(() => RunWithInput(cm.Exe, args, null));
-        if (!r.Ok || !File.Exists(png)) r = await Task.Run(() => RunWithInput(cm.Exe, [.. args, "--offload-to-cpu"], null)); // wenig Grafikspeicher: Teile in den Arbeitsspeicher
+        if ((!r.Ok || !File.Exists(png)) && !args.Contains("--offload-to-cpu")) r = await Task.Run(() => RunWithInput(cm.Exe, [.. args, "--offload-to-cpu"], null)); // wenig Grafikspeicher: Teile in den Arbeitsspeicher
         // Grafikkarte voll, weil die Musik-KI geladen ist (am 03.11.2026 auf der RTX 5070 gemessen: Vulkan sieht dann nur ~0,2 GB frei):
         // ist gerade kein Lied in Arbeit, pausiert Trendo seinen eigenen Musik-Server – er startet beim nächsten Lied von selbst wieder.
         if ((!r.Ok || !File.Exists(png)) && mayPauseMusicAi && _msRunning.Count == 0 && _aceServer is { HasExited: false } ace)
@@ -75,8 +79,8 @@ public partial class MainWindow
             Songs.Update(s.Id, x => { x.CoverFile = file; x.CoverLayout = lay; x.CoverSeed = sd; x.Artist = name; });
             if (old.Length > 0 && old != file && File.Exists(old) && Path.GetDirectoryName(old) == dir) try { File.Delete(old); } catch (IOException) { } // altes Cover desselben Lieds (von Trendo erzeugt)
             _msMsg = motif is null && !ownPhoto
-                ? "✓ Cover mit Farbfläche erstellt. Für ein gemaltes Motiv in der KI-Bibliothek unter „Bilder erzeugen“ SDXL Turbo einrichten – oder ein eigenes Foto wählen."
-                : "✓ Cover fertig – gefällt es nicht, „Neu würfeln“.";
+                ? "✓ Cover mit Farbfläche erstellt. Für ein gemaltes Motiv in der KI-Bibliothek unter „Bilder erzeugen“ FLUX.2 klein einrichten – oder ein eigenes Foto wählen."
+                : "✓ Cover fertig – gefällt es nicht, „Neu würfeln“." + (CoverModel() is { Model.Image.LicenseNotice: { } lic } && !ownPhoto ? " " + lic : "");
             _core.Audit.Append(Principal.LocalOwner.Name, "musik.cover", $"{s.Id} {lay} {(ownPhoto ? "foto" : motif is null ? "farbe" : "ki")}");
             return file;
         }
@@ -221,8 +225,10 @@ public partial class MainWindow
         });
         own.IsEnabled = !_msArtBusy;
         var hint = CoverModel() is null && CoverImageOverride is null
-            ? P("Für gemalte Motive: in der KI-Bibliothek unter „Bilder erzeugen“ SDXL Turbo einrichten. Bis dahin: eigenes Foto oder Farbfläche.", Muted, 11)
-            : P("Die Bild-KI malt ein Motiv zu Stil und Stimmung, Trendo setzt Titel und Name mit echter Schrift darauf (1400 × 1400).", Muted, 11);
+            ? P("Für gemalte Motive: in der KI-Bibliothek unter „Bilder erzeugen“ FLUX.2 klein einrichten (frei nutzbar, Apache-2.0). Bis dahin: eigenes Foto oder Farbfläche.", Muted, 11)
+            : CoverImageOverride is null && CoverModel() is { Model.Image.LicenseNotice: { } lic } // T-0790: SD/SDXL Turbo nur mit sichtbarem Lizenzhinweis
+                ? P("Die Bild-KI malt ein Motiv zu Stil und Stimmung, Trendo setzt Titel und Name mit echter Schrift darauf (1400 × 1400). ⚠ " + lic, Brush.Parse("#FACC15"), 11)
+                : P("Die Bild-KI malt ein Motiv zu Stil und Stimmung, Trendo setzt Titel und Name mit echter Schrift darauf (1400 × 1400).", Muted, 11);
         sp.Children.Add(layouts); sp.Children.Add(artist); sp.Children.Add(new WrapPanel { Children = { make, Spacer(own) } }); sp.Children.Add(hint);
         sp.Children.Add(MsCoverPlus(s)); // V15: Beschreibung, bewegtes Cover
         return sp;

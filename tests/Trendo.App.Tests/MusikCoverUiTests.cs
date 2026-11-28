@@ -80,7 +80,7 @@ public class MusikCoverUiTests
         try
         {
             var s = AddSong(w, root); await Pump();
-            Assert.Contains("SDXL Turbo einrichten", string.Join("|", w.GetLogicalTexts()));
+            Assert.Contains("FLUX.2 klein einrichten", string.Join("|", w.GetLogicalTexts())); // T-0790: früher „SDXL Turbo einrichten“
             var f = await w.MsMakeCover(s.Id, 5, "oben", null, "Erika Muster"); await Pump();
             Assert.True(File.Exists(f));
             Assert.Contains("Farbfläche", w.Find<TextBlock>("ms-msg").Text);

@@ -216,7 +216,8 @@ public partial class MainWindow
     KiLibraryModel? GameServiceModel(string tool)
     {
         if (!ClaudeTools.Kinds.TryGetValue(tool, out var info)) return null;
-        try { var store = KiStore; return KiLibrary.Models.FirstOrDefault(x => x.Kind == info.Kind && store.ModelReady(x) && store.RuntimeReady(x.Runtime)); }
+        // T-0790: Bilder wie KiToolRun – FLUX.2 klein oder ein ausdrücklich zugelassenes SD/SDXL Turbo, damit die Lizenz in der Asset-Liste stimmt
+        try { var store = KiStore; return info.Kind == KiKind.BildErzeugen ? store.ImageModel() : KiLibrary.Models.FirstOrDefault(x => x.Kind == info.Kind && store.ModelReady(x) && store.RuntimeReady(x.Runtime)); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { return null; }
     }
 

@@ -89,7 +89,7 @@ public class KreativStudios3_Ui
                 Assert.Equal(3, t2.Result); // Szene 1 hat schon ein eigenes Bild
                 Assert.Equal(3, calls.Count);
                 Assert.Contains("photorealistic", calls[0].P);
-                Assert.Equal((1344, 768), (calls[0].W, calls[0].H)); // quer, SDXL-Größe
+                Assert.Equal((1344, 768), (calls[0].W, calls[0].H)); // quer, 1024er Grundfläche (FLUX.2 klein und SDXL)
                 Assert.All(d.List("scenes").Skip(1), s => Assert.True(File.Exists(s!["image"]!.ToString() + ".json")));
                 w.Show(K); Settle();
                 Assert.DoesNotContain(w.Find<StackPanel>("video-scenes").GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "noch kein Bild");

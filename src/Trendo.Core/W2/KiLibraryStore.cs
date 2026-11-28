@@ -26,6 +26,34 @@ public sealed class KiLibraryStore(string toolsRoot)
 
     public string ModelFile(KiLibraryModel m, KiFile f) => Path.Combine(ModelDir(m), f.FileName);
 
+    /// <summary>T-0790: Liste der Bildmodelle mit Lizenz-Auflagen (SD/SDXL Turbo), die die Person ausdrücklich für Bilder zugelassen hat –
+    /// je Zeile eine Modell-Kennung in „ki/bild-zugelassen.txt“. Die Modelldateien selbst bleiben dabei unberührt.</summary>
+    public string ImageAllowedFile => Path.Combine(Root, "bild-zugelassen.txt");
+
+    public bool ImageAllowed(string id)
+    {
+        try { return File.Exists(ImageAllowedFile) && File.ReadAllLines(ImageAllowedFile).Any(l => l.Trim() == id); }
+        catch (IOException) { return false; }
+    }
+
+    /// <summary>T-0790: Modell mit Lizenz-Auflagen für Bilder zulassen oder wieder sperren (nur ausdrücklich, mit Audit-Eintrag).
+    /// Bildmodelle, die Trendo ohnehin selbst wählt (FLUX.2 klein), brauchen das nicht.</summary>
+    public void SetImageAllowed(Principal by, KiLibraryModel m, bool allowed, AuditLog? audit = null)
+    {
+        if (m.Image is not { Auto: false }) throw new ArgumentException($"{m.Name} braucht keine eigene Zulassung.", nameof(m));
+        Rbac.DemandSoftware(by, "ki.image.allow " + m.Id, audit);
+        var ids = File.Exists(ImageAllowedFile) ? File.ReadAllLines(ImageAllowedFile).Select(l => l.Trim()).Where(l => l.Length > 0).ToList() : [];
+        ids.Remove(m.Id);
+        if (allowed) ids.Add(m.Id);
+        Directory.CreateDirectory(Root);
+        AtomicFile.WriteAllText(ImageAllowedFile, string.Join("\n", ids) + (ids.Count > 0 ? "\n" : ""));
+        audit?.Append(by.Name, allowed ? "ki.image.allow" : "ki.image.revoke", $"{m.Id} {m.License}");
+    }
+
+    /// <summary>T-0790: Die Bild-KI, die Trendo jetzt nimmt – FLUX.2 klein, sonst ein ausdrücklich zugelassenes SD/SDXL Turbo; Modell und Programm müssen da sein.</summary>
+    public KiLibraryModel? ImageModel() =>
+        RuntimeReady(KiRuntime.StableDiffusionCpp) ? KiLibrary.ImageModels(ImageAllowed).FirstOrDefault(ModelReady) : null;
+
     /// <summary>Modell vollständig da? (Ollama-Modelle fragt die App bei Ollama selbst ab.)</summary>
     public bool ModelReady(KiLibraryModel m) =>
         m.Runtime != KiRuntime.Ollama && (m.Files.Count == 0 ? RuntimeReady(m.Runtime) : m.Files.All(f => new FileInfo(ModelFile(m, f)) is { Exists: true } fi && fi.Length == f.Bytes));

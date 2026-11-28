@@ -153,14 +153,15 @@ public partial class MainWindow
         if (_opt.Isolated) return (false, $"Testmodus: {info.Label} wird nicht ausgeführt.");
         using var gpu = kind is "bild" or "video" or "verbessern" or "musik" ? await GpuSlot(kind, info.Label) : null;
         var store = KiStore;
-        var m = KiLibrary.Models.FirstOrDefault(x => x.Kind == info.Kind && store.ModelReady(x) && store.RuntimeReady(x.Runtime));
+        // T-0790: Bilder nur mit FLUX.2 klein oder einem ausdrücklich zugelassenen SD/SDXL Turbo – nie automatisch mit Lizenz-Auflagen
+        var m = info.Kind == KiKind.BildErzeugen ? store.ImageModel() : KiLibrary.Models.FirstOrDefault(x => x.Kind == info.Kind && store.ModelReady(x) && store.RuntimeReady(x.Runtime));
         if (m is null) return (false, $"Für „{info.Label}“ ist noch keine kostenlose KI eingerichtet – in der KI-Bibliothek mit einem Klick (KI → Bibliothek).");
         var exe = store.RuntimeExe(m.Runtime); string F(int i) => store.ModelFile(m, m.Files[i]);
         Cli.Result r;
         switch (kind)
         {
             case "bild":
-                r = await Task.Run(() => RunWithInput(exe, ["-m", F(0), "-p", input, "-o", target, "--steps", m.Id == "sdxl-turbo" ? "4" : "1", "--cfg-scale", "1.0", "-W", "512", "-H", "512"], null)); break;
+                r = await Task.Run(() => RunWithInput(exe, KiLibrary.ImageArgs(m, f => store.ModelFile(m, f), input, target, m.Image!.Size, m.Image.Size), null)); break;
             case "video":
                 r = await Task.Run(() => RunWithInput(exe, ["-M", "vid_gen", "--diffusion-model", F(0), "--t5xxl", F(1), "--vae", F(2), "-p", input, "--cfg-scale", "6.0", "--sampling-method", "euler", "-W", "832", "-H", "480", "--video-frames", "33", "--flow-shift", "3.0", "--offload-to-cpu", "-o", target], null)); break;
             case "verbessern":

@@ -108,6 +108,7 @@ public partial class MainWindow
                 else
                 {
                     var t = new Button { Name = "kilib-try-" + m.Id, Content = "Ausprobieren", Background = Accent }; t.Click += (_, _) => KiLibraryShow(m.Kind, m.Id); buttons.Children.Add(t);
+                    if (m.Image is { Auto: false }) buttons.Children.Add(ImageAllowButton(m)); // T-0790: SD/SDXL Turbo nur ausdrücklich
                     if (m.Files.Count > 0) buttons.Children.Add(RemoveKiButton(m));
                 }
             }
@@ -133,10 +134,43 @@ public partial class MainWindow
             var shaTip = m.Files.FirstOrDefault(f => f.HasSha)?.ShaSource is { } shaSrc ? "Herkunft: " + shaSrc : null;
             if (simple || shaTip is not null) ToolTip.SetTip(shaLine, simple ? shaText + (shaTip is null ? "" : "\n" + shaTip) : shaTip);
             info.Children.Add(shaLine);
+            // T-0790: Lizenz-Auflagen (SD/SDXL Turbo) stehen deutlich auf der Karte – schon vor dem Einrichten
+            if (m.Image?.LicenseNotice is { } lic)
+            {
+                var allowed = got && store.ImageAllowed(m.Id);
+                var l = P("⚠ " + lic + (got ? allowed ? " – Du hast es für Bilder zugelassen; Trendo nimmt es nur, wenn FLUX.2 klein fehlt." : " – Liegt bereit, wird aber nicht genutzt, solange du es nicht zulässt." : ""),
+                    Brush.Parse("#FACC15"), 10.5);
+                l.Name = "kilib-license-" + m.Id; info.Children.Add(l);
+            }
+            else if (m.Image is { Auto: true }) { var l = P("✓ Frei nutzbar, auch für Verkauf (Lizenz Apache-2.0) – Trendo nimmt dieses Modell zuerst.", null, 10.5); l.Name = "kilib-license-" + m.Id; info.Children.Add(l); }
             sp.Children.Add(WCard(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { info, Pos(buttons, 1) } }));
             if (_kiTry == m.Id && got) sp.Children.Add(KiTryPanel(m));
         }
         return KiPage("KI-Bibliothek", sp);
+    }
+
+    /// <summary>T-0790: SD/SDXL Turbo für Bilder zulassen oder sperren. Zweistufig: erst der Klick, dann „Lizenz geprüft – zulassen“ –
+    /// so ist es eine ausdrückliche Wahl mit dem Lizenzhinweis direkt daneben. Die Modelldateien bleiben unberührt.</summary>
+    private Button ImageAllowButton(KiLibraryModel m)
+    {
+        var store = KiStore; var on = store.ImageAllowed(m.Id);
+        var key = "allow:" + m.Id; var armed = _confirmRemove.Contains(key);
+        var b = new Button { Name = "kilib-allow-" + m.Id, Content = on ? "Für Bilder sperren" : armed ? "Lizenz geprüft – zulassen" : "Für Bilder zulassen",
+            Background = armed ? Brush.Parse("#B45309") : Brushes.Transparent };
+        ToolTip.SetTip(b, KiLibrary.StabilityNotice);
+        b.Click += (_, _) =>
+        {
+            if (!on && !_confirmRemove.Remove(key)) { _confirmRemove.Add(key); _kiLibMsg = $"{m.Name}: {KiLibrary.StabilityNotice} Zum Zulassen noch einmal klicken."; Show("ki-bibliothek"); return; }
+            try
+            {
+                store.SetImageAllowed(CurrentPrincipal, m, !on, _core.Audit);
+                _kiLibMsg = on ? $"{m.Name} ist für Bilder gesperrt. Die Dateien bleiben liegen." : $"{m.Name} ist für Bilder zugelassen – Trendo nimmt es nur, wenn FLUX.2 klein fehlt. {KiLibrary.StabilityNotice}";
+            }
+            catch (UnauthorizedAccessException ex) { _kiLibMsg = ex.Message; }
+            catch (IOException ex) { _kiLibMsg = $"{m.Name}: {ex.Message}"; }
+            Show("ki-bibliothek");
+        };
+        return b;
     }
 
     private Button RemoveKiButton(KiLibraryModel m)
@@ -160,7 +194,7 @@ public partial class MainWindow
     public async Task KiLibraryInstall(KiLibraryModel m)
     {
         if (_depBusy || !m.Ready) return;
-        if (await FreigabeAsync(KiPullWirkung(m.Id, m.Name, m.Bytes / (double)(1L << 30), m.License)) is not { } approvalId)
+        if (await FreigabeAsync(KiPullWirkung(m.Id, m.Name, m.Bytes / (double)(1L << 30), m.License, m.Image?.LicenseNotice)) is not { } approvalId)
         { _kiLibMsg = $"{m.Name}: abgebrochen – es wurde nichts geladen."; Show("ki-bibliothek"); return; }
         if (m.Runtime == KiRuntime.Ollama) // T-0703: Freigabe gilt für m.Id – vorher prüfte Execute gegen m.Tag und blockierte jedes Laden über Ollama
         {
@@ -380,9 +414,11 @@ public partial class MainWindow
                 go.Click += async (_, _) =>
                 {
                     if (string.IsNullOrWhiteSpace(p.Text)) { status.Text = "Bitte zuerst beschreiben, was zu sehen sein soll."; return; }
-                    var o = Out(".png"); var steps = m.Id == "sdxl-turbo" ? "4" : "1";
-                    await Run(go, ["-m", F(0), "-p", p.Text!, "-o", o, "--steps", steps, "--cfg-scale", "1.0", "-W", "512", "-H", "512"], null, o, "Das Bild entsteht … (je nach PC einige Sekunden bis Minuten)");
+                    // T-0790: Schritte, Größe und Dateien aus den Modelldaten (FLUX.2 klein: 4 Schritte, 1024 × 1024, drei Dateien)
+                    var o = Out(".png"); var size = m.Image?.Size ?? 512;
+                    await Run(go, KiLibrary.ImageArgs(m, f => store.ModelFile(m, f), p.Text!, o, size, size), null, o, "Das Bild entsteht … (je nach PC einige Sekunden bis Minuten)");
                 };
+                if (m.Image?.LicenseNotice is { } lic) { var l = P("⚠ " + lic, Brush.Parse("#FACC15"), 11.5); l.Name = "kilib-try-license"; sp.Children.Add(l); }
                 sp.Children.Add(p); sp.Children.Add(go);
                 break;
             }

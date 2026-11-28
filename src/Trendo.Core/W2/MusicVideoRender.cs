@@ -46,8 +46,10 @@ public static class MusicVideoRender
     public static string KeyframeNegative(int people) => (people == 1 ? "two people, duplicate person, twins, crowd, " : "") + MusicScript.Negative;
 
     /// <summary>Bildgröße fürs Startbild. Gemessen 04.11.2026: SDXL Turbo verdoppelt Personen bei 1344 × 768 – bei 768 × 448 (nahe der
-    /// Trainingsgröße) bleibt es eine Person. Das Video skaliert ohnehin auf 832 × 480.</summary>
-    public static (int W, int H) KeyframeSize(bool portrait) => portrait ? (448, 768) : (768, 448);
+    /// Trainingsgröße) bleibt es eine Person. Das Video skaliert ohnehin auf 832 × 480.
+    /// T-0790: FLUX.2 klein ist auf etwa 1 Megapixel ausgelegt (Modellkarte: 1024 × 1024) – dort 1024 × 576 (16:9, Vielfache von 64).
+    /// Das Verdoppeln war ein SDXL-Befund; für FLUX.2 klein ist es nicht eigens gemessen, die Bildprüfung (G) greift weiter.</summary>
+    public static (int W, int H) KeyframeSize(bool portrait, bool flux2 = false) => flux2 ? (portrait ? (576, 1024) : (1024, 576)) : portrait ? (448, 768) : (768, 448);
 
     /// <summary>C1: Szene (Text + optional Figurenbild als Startbild).</summary>
     public static List<string> SceneArgs(SceneModels m, MusicScript.Shot s, string prompt, string? figureImage, string output, Quality q, int seed)

@@ -114,9 +114,8 @@ public partial class MainWindow
         if (todo.FirstOrDefault(x => ImageAiKit.Blocked(x.s.Prompt) is not null) is { s: not null } bad) { _progMsg[VideoAiKey] = $"Szene {bad.i + 1}: {ImageAiKit.Blocked(bad.s.Prompt)}"; Show(VideoAiKey); return 0; }
         var cm = ImageAiOverride is null ? CoverModel() : null;
         if (ImageAiOverride is null && (cm is null || _opt.Isolated)) { _progMsg[VideoAiKey] = "Die Bild-KI ist noch nicht eingerichtet. Oben „Bild-KI einrichten“ öffnet die KI-Bibliothek – oder wähle je Szene ein eigenes Bild."; Show(VideoAiKey); return 0; }
-        var xl = cm?.Model.Id != "sd-turbo";
         var fmt = d.Text("format");
-        var (w, h) = ImageAiKit.Size(fmt == "hoch" ? "hoch" : fmt == "quadrat" ? "quadrat" : "quer", xl ? 1024 : 512);
+        var (w, h) = ImageAiKit.Size(fmt == "hoch" ? "hoch" : fmt == "quadrat" ? "quadrat" : "quer", cm?.Model.Image?.Size ?? 1024); // T-0790: aus den Modelldaten
         var baseSeed = int.TryParse(d.Text("seed"), out var sd) ? sd : 42;
         var style = d.Text("style");
         var dir = VideoDir(d); Directory.CreateDirectory(dir);
@@ -134,21 +133,21 @@ public partial class MainWindow
                     if (ImageAiOverride is { } o) ok = await o(ImageAiKit.FullPrompt(s.Prompt, style), seed, png, w, h);
                     else
                     {
-                        var args = ImageAiKit.Args(KiStore.ModelFile(cm!.Value.Model, cm.Value.Model.Files[0]), s.Prompt, style, "", png, w, h, seed, xl);
+                        var args = ImageModelArgs(cm!.Value.Model, s.Prompt, style, "", png, w, h, seed);
                         var r = await Task.Run(() => RunWithInput(cm.Value.Exe, args, null));
-                        if (!r.Ok || !File.Exists(png)) r = await Task.Run(() => RunWithInput(cm.Value.Exe, [.. args, "--offload-to-cpu"], null));
+                        if ((!r.Ok || !File.Exists(png)) && !args.Contains("--offload-to-cpu")) r = await Task.Run(() => RunWithInput(cm.Value.Exe, [.. args, "--offload-to-cpu"], null));
                         ok = r.Ok;
                     }
                 }
                 if (!ok || !File.Exists(png)) { _progMsg[VideoAiKey] = "Die Bild-KI hat kein Bild geliefert. Ist die Grafikkarte gerade mit etwas anderem beschäftigt?"; break; }
-                ImageAiKit.WriteProvenance(png, new("stable-diffusion.cpp", cm?.Model.Id ?? "test", s.Prompt, style, "", seed, w, h, DateTime.UtcNow, ""));
+                ImageAiKit.WriteProvenance(png, new("stable-diffusion.cpp", cm?.Model.Id ?? "test", s.Prompt, style, "", seed, w, h, DateTime.UtcNow, "", License: cm?.Model.License));
                 VideoEditScene(d, i, "Bild gemalt", o => { if (Js(o["prompt"]) == s.Prompt) { o["image"] = png; o["source"] = "ki"; o["seed"] = seed; } });
                 made++;
             }
             if (made > 0)
             {
                 _core.Audit.Append(Principal.LocalOwner.Name, "video-ki.bilder", $"{made} Bilder");
-                if (made == todo.Count) _progMsg[VideoAiKey] = $"✓ {made} Bild(er) fertig. Jetzt „Video bauen“.";
+                if (made == todo.Count) _progMsg[VideoAiKey] = $"✓ {made} Bild(er) fertig. Jetzt „Video bauen“." + (cm?.Model.Image?.LicenseNotice is { } lic ? " " + lic : "");
             }
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { _progMsg[VideoAiKey] = ex.Message; }

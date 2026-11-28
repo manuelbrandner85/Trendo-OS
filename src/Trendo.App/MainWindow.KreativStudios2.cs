@@ -790,12 +790,16 @@ public partial class MainWindow
         if (ImageAiOverride is not null) return null;
         var store = KiStore;
         var exe = store.RuntimeReady(KiRuntime.StableDiffusionCpp);
-        var model = KiLibrary.Models.Any(m => m.Id is "sdxl-turbo" or "sd-turbo" && store.ModelReady(m));
+        // T-0790: zählt nur FLUX.2 klein oder ein ausdrücklich zugelassenes SD/SDXL Turbo – ein bloß vorhandenes SDXL wird nie von selbst genommen
+        var model = KiLibrary.ImageModels(store.ImageAllowed).Any(store.ModelReady);
         if (exe && model) return _opt.Isolated && !KiRealToolsInTests ? ("Bild-KI im Testmodus aus", "Im Testmodus startet Trendo keine Bild-KI.") : null;
-        var what = !exe && !model ? "das Programm stable-diffusion.cpp (sd-cli.exe) und ein Bildmodell (SDXL Turbo, 6,9 GB, oder SD Turbo, 5,2 GB)"
-            : !exe ? "das Programm stable-diffusion.cpp (sd-cli.exe)" : "ein Bildmodell (SDXL Turbo, 6,9 GB, oder SD Turbo, 5,2 GB)";
+        var flux = KiLibrary.ImageModels(_ => false).First();
+        var fluxText = $"ein Bildmodell ({flux.Name.Split(" (")[0]}, {flux.Bytes / (double)(1L << 30):0.#} GB, frei nutzbar)".Replace('.', ',');
+        var what = !exe && !model ? "das Programm stable-diffusion.cpp (sd-cli.exe) und " + fluxText : !exe ? "das Programm stable-diffusion.cpp (sd-cli.exe)" : fluxText;
         var shortText = !exe && !model ? "Bild-KI fehlt" : !exe ? "Bildprogramm fehlt" : "Bildmodell fehlt"; // kurz: der Hinweis steht im Menüband (V-01: Arbeitsfläche oben)
-        return (shortText, $"Die Bild-KI ist noch nicht eingerichtet. Es fehlt {what}. So richtest du sie ein: oben „Bild-KI einrichten“ öffnet die KI-Bibliothek, dort unter „Bilder erzeugen“ SDXL Turbo oder SD Turbo wählen (kostenlos, nur mit deiner Zustimmung).");
+        var stability = KiLibrary.OfKind(KiKind.BildErzeugen).Any(m => m.Image is { Auto: false } && store.ModelReady(m) && !store.ImageAllowed(m.Id))
+            ? " SDXL Turbo bzw. SD Turbo liegt schon da, wird wegen seiner Lizenz-Auflagen aber nur genutzt, wenn du es dort ausdrücklich „Für Bilder zulassen“ wählst." : "";
+        return (shortText, $"Die Bild-KI ist noch nicht eingerichtet. Es fehlt {what}. So richtest du sie ein: oben „Bild-KI einrichten“ öffnet die KI-Bibliothek, dort unter „Bilder erzeugen“ FLUX.2 klein laden (kostenlos, nur mit deiner Zustimmung).{stability}");
     }
 
     static JsonObject ImgDoc(string prompt, string style) => new() { ["dir"] = Guid.NewGuid().ToString("N"), ["prompt"] = prompt, ["style"] = style, ["format"] = "quadrat", ["count"] = "2", ["seed"] = "42", ["negative"] = "", ["images"] = new JsonArray() };
@@ -824,7 +828,7 @@ public partial class MainWindow
         Ribbon =
         [
             ("Malen", [
-                new ProgramCmd("img-generate", "Bilder malen", d => _ = ImgGenerate(d), Primary: true, Tip: "Nutzt SDXL Turbo oder SD Turbo aus der KI-Bibliothek. Alles bleibt auf deinem Rechner."),
+                new ProgramCmd("img-generate", "Bilder malen", d => _ = ImgGenerate(d), Primary: true, Tip: "Nutzt FLUX.2 klein aus der KI-Bibliothek (frei nutzbar, Apache-2.0). Alles bleibt auf deinem Rechner."),
                 new ProgramCmd("img-setup", "Bild-KI einrichten", d => Show("ki-bibliothek"), Tip: "Öffnet die KI-Bibliothek."),
             ]),
             ("Stil", ImageAiKit.Styles.Select(s => new ProgramCmd("img-style-" + s.Id, s.Label, d => d.Set("style", s.Id, "Stil " + s.Label))).ToList()),
@@ -842,7 +846,7 @@ public partial class MainWindow
         // V-09 (T-0700): fehlt die Bild-KI, steht das direkt an „Bilder malen“ – nicht nur in der Statuszeile
         Blocker = _ => ImgAiMissing() is { } miss ? new ProgramBlocker(miss.Short, "Jetzt einrichten", () => Show("ki-bibliothek"), "img-setup") : null,
         Help = "Beschreibe, was auf dem Bild sein soll, wähle oben Stil und Format und klicke „Bilder malen“. Beim ersten Mal richtest du die Bild-KI in der KI-Bibliothek ein. Keine echten Personen, keine fremden Marken oder Figuren. Neben jedem Bild liegt eine Datei mit dem Herkunftsnachweis.",
-    }, "bild ki", "bilder mit ki", "ki bild", "bild erzeugen", "bild malen", "text zu bild", "stable diffusion", "sdxl", "ki-kunst", "illustration erzeugen");
+    }, "bild ki", "bilder mit ki", "ki bild", "bild erzeugen", "bild malen", "text zu bild", "stable diffusion", "flux", "flux.2 klein", "sdxl", "ki-kunst", "illustration erzeugen");
 
     string ImgZip(ProgramDocument d, string file)
     {
@@ -865,8 +869,7 @@ public partial class MainWindow
         if (ImageAiKit.Blocked(prompt) is { } why) { _progMsg[ImgAiKey] = why; Show(ImgAiKey); return 0; }
         var cm = ImageAiOverride is null ? CoverModel() : null;
         if (ImgAiMissing() is not null || (ImageAiOverride is null && cm is null)) { _progMsg[ImgAiKey] = ImgAiMissing()?.Long ?? "Die Bild-KI ist noch nicht eingerichtet."; Show(ImgAiKey); return 0; }
-        var xl = cm?.Model.Id != "sd-turbo";
-        var (w, h) = ImageAiKit.Size(d.Text("format"), xl ? 1024 : 512);
+        var (w, h) = ImageAiKit.Size(d.Text("format"), cm?.Model.Image?.Size ?? 1024); // T-0790: Grundgröße aus den Modelldaten
         var count = int.TryParse(d.Text("count"), out var c) ? Math.Clamp(c, 1, 4) : 2;
         var baseSeed = int.TryParse(d.Text("seed"), out var s) ? s : 42;
         if (!ImgDirOk(d.Text("dir"))) d.Set("dir", Guid.NewGuid().ToString("N"), "Bildordner"); // ältere Dokumente: Ordner einmal festlegen
@@ -886,20 +889,20 @@ public partial class MainWindow
                     if (ImageAiOverride is { } o) ok = await o(ImageAiKit.FullPrompt(prompt, d.Text("style")), seed, png, w, h);
                     else
                     {
-                        var args = ImageAiKit.Args(KiStore.ModelFile(cm!.Value.Model, cm.Value.Model.Files[0]), prompt, d.Text("style"), d.Text("negative"), png, w, h, seed, xl);
+                        var args = ImageModelArgs(cm!.Value.Model, prompt, d.Text("style"), d.Text("negative"), png, w, h, seed);
                         var r = await Task.Run(() => RunWithInput(cm.Value.Exe, args, null));
                         ImgAiLog(cm.Value.Exe, args, r);
-                        if (!r.Ok || !File.Exists(png)) { r = await Task.Run(() => RunWithInput(cm.Value.Exe, [.. args, "--offload-to-cpu"], null)); ImgAiLog(cm.Value.Exe, [.. args, "--offload-to-cpu"], r); }
+                        if ((!r.Ok || !File.Exists(png)) && !args.Contains("--offload-to-cpu")) { r = await Task.Run(() => RunWithInput(cm.Value.Exe, [.. args, "--offload-to-cpu"], null)); ImgAiLog(cm.Value.Exe, [.. args, "--offload-to-cpu"], r); }
                         ok = r.Ok;
                         if (!ok || !File.Exists(png)) why2 = ImageAiKit.ErrorHint(r.Err + "\n" + r.Out);
                     }
                 }
                 if (!ok || !File.Exists(png)) { _progMsg[ImgAiKey] = "Die Bild-KI hat kein Bild geliefert. " + (why2 ?? "Ist die Grafikkarte gerade mit etwas anderem beschäftigt?"); break; }
-                ImageAiKit.WriteProvenance(png, new("stable-diffusion.cpp", cm?.Model.Id ?? "test", prompt, d.Text("style"), d.Text("negative"), seed, w, h, DateTime.UtcNow, ""));
+                ImageAiKit.WriteProvenance(png, new("stable-diffusion.cpp", cm?.Model.Id ?? "test", prompt, d.Text("style"), d.Text("negative"), seed, w, h, DateTime.UtcNow, "", License: cm?.Model.License));
                 made.Add(png);
                 d.Edit("Bild gemalt", x => { if (x["images"] is not JsonArray a) x["images"] = a = []; a.Add(png); });
             }
-            if (made.Count > 0) { _progMsg[ImgAiKey] = $"{made.Count} Bild(er) fertig. Neben jedem Bild liegt der Herkunftsnachweis."; _core.Audit.Append(Principal.LocalOwner.Name, "bild-ki.malen", $"{made.Count} Bilder"); }
+            if (made.Count > 0) { _progMsg[ImgAiKey] = $"{made.Count} Bild(er) fertig. Neben jedem Bild liegt der Herkunftsnachweis." + (cm?.Model.Image?.LicenseNotice is { } lic ? " " + lic : ""); _core.Audit.Append(Principal.LocalOwner.Name, "bild-ki.malen", $"{made.Count} Bilder"); }
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { _progMsg[ImgAiKey] = ex.Message; }
         finally { _imgAiBusy = false; Show(ImgAiKey); }
@@ -922,6 +925,8 @@ public partial class MainWindow
         go.Click += (_, _) => _ = ImgGenerate(d);
         sp.Children.Add(KrCard(new StackPanel { Spacing = 8, Children = { box, new WrapPanel { Children = { go, new TextBlock { Text = $"Stil: {style.Label} · Format: {fmt.Label}", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0) } } } } }, "img-card"));
         if (ImageAiKit.Blocked(d.Text("prompt")) is { } why && d.Text("prompt").Length > 0) sp.Children.Add(P("⚠ " + why, Brush.Parse("#F5A524"), 12));
+        // T-0790: Malt Trendo mit einem ausdrücklich zugelassenen SD/SDXL Turbo, steht der Lizenzhinweis deutlich über den Bildern
+        if (ImageAiOverride is null && CoverModel() is { Model.Image.LicenseNotice: { } lic } lm) { var l = P($"⚠ {lm.Model.Name}: {lic}", Brush.Parse("#FACC15"), 12); l.Name = "img-license"; sp.Children.Add(l); }
         var imgs = ImgList(d).Where(p => KreativSafe.LocalFile(p, KreativSafe.MaxImageBytes)).Reverse().ToList();
         var gallery = new WrapPanel { Name = "img-gallery" };
         foreach (var p in imgs.Take(48))

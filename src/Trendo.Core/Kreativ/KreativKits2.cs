@@ -339,7 +339,7 @@ public static partial class ImageAiKit
     public static readonly IReadOnlyList<(string Id, string Label, int W, int H)> Formats = [("quadrat", "Quadrat 1:1", 1, 1), ("quer", "Quer 16:9", 16, 9), ("hoch", "Hoch 9:16", 9, 16), ("foto", "Foto 4:3", 4, 3)];
     public const string Negative = "text, letters, watermark, logo, signature, blurry, deformed, extra fingers, bad anatomy, lowres";
 
-    /// <summary>Größe in Vielfachen von 64; Fläche wie Grundgröße² (SDXL 1024, SD 512).</summary>
+    /// <summary>Größe in Vielfachen von 64; Fläche wie Grundgröße² (aus den Modelldaten <see cref="KiImageGen.Size"/>: FLUX.2 klein und SDXL 1024, SD 512).</summary>
     public static (int W, int H) Size(string format, int baseSize)
     {
         var f = Formats.FirstOrDefault(x => x.Id == format); if (f.Id is null) f = Formats[0];
@@ -374,6 +374,12 @@ public static partial class ImageAiKit
          "--steps", xl ? "4" : "1", "--cfg-scale", "1.0", "-W", w.ToString(CultureInfo.InvariantCulture), "-H", h.ToString(CultureInfo.InvariantCulture),
          "--seed", seed.ToString(CultureInfo.InvariantCulture), "--vae-tiling"];
 
+    /// <summary>T-0790: Argumente aus den Modelldaten (<see cref="KiLibrary.ImageArgs"/>): Stil an die Beschreibung, Ausschlussliste und VAE-Kacheln nur
+    /// bei Modellen mit einer Datei (SD/SDXL Turbo) – FLUX.2 klein läuft genau nach seiner Doku.</summary>
+    public static IReadOnlyList<string> Args(KiLibraryModel m, Func<KiFile, string> file, string prompt, string style, string negative, string output, int w, int h, int seed) =>
+        KiLibrary.ImageArgs(m, file, FullPrompt(prompt, style), output, w, h, seed,
+            m.Image?.Layout == KiImageLayout.SingleFile ? (string.IsNullOrWhiteSpace(negative) ? Negative : negative) : null, vaeTiling: true);
+
     /// <summary>T-0738: Fehlerausgabe von sd-cli in einen Was-tun-Satz übersetzen (null = unbekannt). Grundlage sind die Meldungen von
     /// stable-diffusion.cpp/ggml (Vulkan) bei vollem Grafikspeicher, fehlender/kaputter Modelldatei und Zeitüberschreitung.</summary>
     public static string? ErrorHint(string? output)
@@ -389,7 +395,8 @@ public static partial class ImageAiKit
         return null;
     }
 
-    public sealed record Provenance(string Generator, string Model, string Prompt, string Style, string Negative, int Seed, int Width, int Height, DateTime CreatedUtc, string Sha256, bool AiGenerated = true);
+    /// <param name="License">T-0790: Lizenz des tatsächlich genutzten Modells (z. B. „Apache-2.0“ bei FLUX.2 klein).</param>
+    public sealed record Provenance(string Generator, string Model, string Prompt, string Style, string Negative, int Seed, int Width, int Height, DateTime CreatedUtc, string Sha256, bool AiGenerated = true, string? License = null);
 
     /// <summary>Herkunftsnachweis neben dem Bild (Datei.png.json): KI-erzeugt, Modell, Beschreibung, Startwert, Prüfsumme.</summary>
     public static string WriteProvenance(string png, Provenance p)

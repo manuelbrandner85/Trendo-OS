@@ -27,7 +27,7 @@ public sealed record KiFile(string Url, string FileName, long Bytes, string? Sha
 
 /// <summary>Ein Modell der KI-Bibliothek. Bei Ollama ist <see cref="Tag"/> der Name in der Ollama-Bibliothek, sonst steckt der Download in <see cref="Files"/>.</summary>
 public sealed record KiLibraryModel(string Id, KiKind Kind, KiRuntime Runtime, string Name, string Tag, double SizeGb, int MinRamGb, string License,
-    string GoodFor, string HowTo, IReadOnlyList<KiFile> Files, bool Ready = true)
+    string GoodFor, string HowTo, IReadOnlyList<KiFile> Files, bool Ready = true, KiImageGen? Image = null)
 {
     /// <summary>Freie Lizenz ohne Zusatzbedingungen: Trendo darf ohne eigene Lizenz-Rückfrage laden (sonst zeigt Trendo die Bedingungen vorher).</summary>
     public bool OpenLicense => License is "Apache-2.0" or "MIT" or "CC0-1.0" or "BSD-3-Clause";
@@ -41,6 +41,15 @@ public sealed record KiLibraryModel(string Id, KiKind Kind, KiRuntime Runtime, s
         : KiLibrary.RuntimeInfo(Runtime).Sha256.Length == 64 ? (true, "Prüfsumme: Programmpaket mit fester SHA-256")
         : (false, "ohne Prüfsumme – lädt seine Modelle beim ersten Start selbst");
 }
+
+/// <summary>T-0790: Wie stable-diffusion.cpp ein Bildmodell lädt. <c>SingleFile</c> = alles in einer Datei (<c>-m</c>, SD/SDXL Turbo);
+/// <c>Flux2</c> = Diffusionsmodell, Text-Encoder (Qwen3) und VAE getrennt (<c>--diffusion-model</c>, <c>--llm</c>, <c>--vae</c>) – Reihenfolge in <see cref="KiLibraryModel.Files"/>.</summary>
+public enum KiImageLayout { SingleFile, Flux2 }
+
+/// <summary>T-0790: Startdaten eines Bildmodells aus dem Katalog – statt <c>m.Id == "sdxl-turbo"</c>-Abfragen an jeder Stelle.
+/// <paramref name="Size"/> ist die Grundgröße (Fläche Size²), <paramref name="Auto"/> sagt, ob Trendo das Modell selbst wählen darf;
+/// <paramref name="LicenseNotice"/> steht beim Einrichten und Erzeugen sichtbar da (Stability-Modelle).</summary>
+public sealed record KiImageGen(KiImageLayout Layout, int Steps, int Size, double Cfg, bool Auto, bool OffloadToCpu = false, string? LicenseNotice = null);
 
 /// <summary>KI-Bibliothek: kostenlose Modelle nach Arten sortiert, jeweils mit Laufzeit, Lizenz, Größe, Speicherbedarf und Bedienhinweis.
 /// Alle Adressen sind offizielle Quellen (Ollama-Bibliothek, Hugging Face der Hersteller, GitHub der Projekte), geprüft am 26.10.2026.</summary>
@@ -157,14 +166,34 @@ public static class KiLibrary
         O("nomic-embed-text", KiKind.Wissen, "Nomic Embed Text", "nomic-embed-text", 0.3, 4, "Apache-2.0", "Dokumente nach Bedeutung durchsuchen"),
         O("bge-m3", KiKind.Wissen, "BGE-M3 (mehrsprachig)", "bge-m3", 1.2, 8, "MIT", "Suche in deutschen und gemischtsprachigen Dokumenten"),
         // Bilder erzeugen
-        new("sd-turbo", KiKind.BildErzeugen, KiRuntime.StableDiffusionCpp, "SD Turbo (schnell)", "", 5.2, 8, "Stability AI Community",
-            "Bild in wenigen Sekunden, 512 × 512", "Beschreibung eintippen, „Bild erzeugen“ – fertig in 1 Schritt.",
+        // T-0790 (Freigabe 26.11.2026): FLUX.2 [klein] 4B ist die erste Wahl. Lizenz an der Modellkarte nachgelesen am 28.11.2026:
+        // huggingface.co/black-forest-labs/FLUX.2-klein-4B → „license: apache-2.0“ (Ausgabe kommerziell frei); das Repack Comfy-Org/Flux-2-Klein-4B
+        // (Stand 5b3abca5) ebenfalls apache-2.0, nicht zugangsbeschränkt. NIE die 9B-Fassung (FLUX Non-Commercial License).
+        // Laufzeit: stable-diffusion.cpp kann FLUX.2 klein seit „add support for flux2 klein (#1193)“ vom 17.01.2026; die hinterlegte Fassung
+        // master-1015-e41fbcf (25.10.2026) ist neuer. Argumente laut docs/flux2.md genau dieser Fassung: --diffusion-model, --vae, --llm (Qwen3 4B),
+        // --cfg-scale 1.0, --steps 4, --offload-to-cpu. Modellkarte: 1024 × 1024, rund 13 GB Grafikspeicher – mit --offload-to-cpu reichen 12 GB
+        // (gemessen 28.11.2026 auf der RTX 5070: höchstens 10,1 GB belegt, 1024 × 1024 in 19 s; die Gewichte liegen dabei im Arbeitsspeicher).
+        new("flux2-klein-4b", KiKind.BildErzeugen, KiRuntime.StableDiffusionCpp, "FLUX.2 klein 4B (beste Wahl)", "", 15.0, 24, "Apache-2.0",
+            "fotoechte und gemalte Bilder, 1024 × 1024, frei nutzbar auch für Verkauf",
+            "Beschreibung eintippen, „Bild erzeugen“ – 4 Schritte, mit Grafikkarte (ab 12 GB) etwa 20 Sekunden. Rund 15 GB liegen dabei im Arbeitsspeicher.",
+            [new(Hf + "Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/diffusion_models/flux-2-klein-4b.safetensors", "flux-2-klein-4b.safetensors", 7_751_105_712,
+                "ec3d4e733a771f61c052fb4856c48b336c55eaf2c65487c2a1faeb9bbda7a343", HfLfsFlux2),
+             new(Hf + "Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors", "qwen_3_4b.safetensors", 8_044_982_048,
+                "6c671498573ac2f7a5501502ccce8d2b08ea6ca2f661c458e708f36b36edfc5a", HfLfsFlux2),
+             new(Hf + "Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors", "flux2-vae.safetensors", 336_211_292,
+                "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3", HfLfsFlux2)],
+            Image: new(KiImageLayout.Flux2, Steps: 4, Size: 1024, Cfg: 1.0, Auto: true, OffloadToCpu: true)),
+        // SD/SDXL Turbo bleiben wählbar, aber nie automatisch (T-0790): Stability AI Community License mit Umsatzgrenze, Registrierung und Hinweispflicht
+        new("sd-turbo", KiKind.BildErzeugen, KiRuntime.StableDiffusionCpp, "SD Turbo (schnell, Lizenz mit Auflagen)", "", 5.2, 8, "Stability AI Community",
+            "Bild in wenigen Sekunden, 512 × 512", "Nur nach eigener Lizenzprüfung: einrichten, dann „Für Bilder zulassen“. Trendo nutzt es nur, wenn FLUX.2 klein fehlt.",
             [new(Hf + "stabilityai/sd-turbo/resolve/main/sd_turbo.safetensors", "sd_turbo.safetensors", 5_214_561_328,
-                "3f067a1b943cf162f2b8f8588f6cf5824bd5b4c7d1d88d87164b9ca123616549", HfLfs)]),
-        new("sdxl-turbo", KiKind.BildErzeugen, KiRuntime.StableDiffusionCpp, "SDXL Turbo (schöner)", "", 6.9, 16, "Stability AI Community",
-            "detailreichere Bilder, 1024 × 1024", "Beschreibung eintippen, „Bild erzeugen“ – 1 bis 4 Schritte.",
+                "3f067a1b943cf162f2b8f8588f6cf5824bd5b4c7d1d88d87164b9ca123616549", HfLfs)],
+            Image: new(KiImageLayout.SingleFile, Steps: 1, Size: 512, Cfg: 1.0, Auto: false, LicenseNotice: StabilityNotice)),
+        new("sdxl-turbo", KiKind.BildErzeugen, KiRuntime.StableDiffusionCpp, "SDXL Turbo (Lizenz mit Auflagen)", "", 6.9, 16, "Stability AI Community",
+            "detailreichere Bilder, 1024 × 1024", "Nur nach eigener Lizenzprüfung: einrichten, dann „Für Bilder zulassen“. Trendo nutzt es nur, wenn FLUX.2 klein fehlt.",
             [new(Hf + "stabilityai/sdxl-turbo/resolve/main/sd_xl_turbo_1.0_fp16.safetensors", "sd_xl_turbo_1.0_fp16.safetensors", 6_938_081_905,
-                "e869ac7d6942cb327d68d5ed83a40447aadf20e0c3358d98b2cc9e270db0da26", HfLfs)]),
+                "e869ac7d6942cb327d68d5ed83a40447aadf20e0c3358d98b2cc9e270db0da26", HfLfs)],
+            Image: new(KiImageLayout.SingleFile, Steps: 4, Size: 1024, Cfg: 1.0, Auto: false, LicenseNotice: StabilityNotice)),
         // Bilder verbessern
         new("realesrgan-x4", KiKind.BildVerbessern, KiRuntime.RealEsrgan, "Real-ESRGAN 4× (Fotos und Zeichnungen)", "", 0.05, 4, "BSD-3-Clause",
             "Fotos und Grafiken 4-fach vergrößern", "Bild wählen, „Vergrößern“. Die Modelle stecken schon im Programm.", []),
@@ -261,4 +290,43 @@ public static class KiLibrary
 
     public static IEnumerable<KiLibraryModel> OfKind(KiKind k) => Models.Where(m => m.Kind == k);
     public static KiRuntimeInfo RuntimeInfo(KiRuntime r) => Runtimes.First(x => x.Id == r);
+
+    /// <summary>T-0790: Prüfsummen-Herkunft der FLUX.2-klein-Dateien (Hugging Face API „tree“ von Comfy-Org/Flux-2-Klein-4B, LFS-Kennung = SHA-256).</summary>
+    const string HfLfsFlux2 = "Hugging Face, SHA-256 des Git-LFS-Objekts (API tree von Comfy-Org/Flux-2-Klein-4B, Stand 5b3abca5, abgefragt am 28.11.2026)";
+
+    /// <summary>T-0790: Lizenzhinweis für SD/SDXL Turbo – steht beim Einrichten, beim Zulassen und bei jedem Erzeugen sichtbar da.
+    /// Inhalt nach LICENSE.md von stabilityai/sdxl-turbo (Stability AI Community License), nachgelesen am 28.11.2026.</summary>
+    public const string StabilityNotice = "Lizenzhinweis: Dieses Modell steht unter der Stability AI Community License. Kostenlos nur bis 1 Million US-Dollar Jahresumsatz; " +
+        "wer es geschäftlich nutzt, muss sich bei Stability AI registrieren (stability.ai/community-license). Wer Bilder, Produkte oder das Modell weitergibt, " +
+        "muss gut sichtbar „Powered by Stability AI“ angeben. Nutzung nur nach eigener Prüfung der Lizenz – frei nutzbar ist FLUX.2 klein (Apache-2.0).";
+
+    /// <summary>T-0790: Reihenfolge der Bild-KI. Zuerst die Modelle, die Trendo selbst wählen darf (FLUX.2 klein); SDXL/SD Turbo nur, wenn die Person
+    /// sie ausdrücklich zugelassen hat (<paramref name="allowed"/>) – automatisch nie.</summary>
+    public static IEnumerable<KiLibraryModel> ImageModels(Func<string, bool> allowed) =>
+        OfKind(KiKind.BildErzeugen).Where(m => m.Image is { Auto: true })
+            .Concat(OfKind(KiKind.BildErzeugen).Where(m => m.Image is { Auto: false } && allowed(m.Id)));
+
+    /// <summary>T-0790: Argumente für sd-cli aus den Modelldaten. FLUX.2 klein genau nach docs/flux2.md der hinterlegten Fassung
+    /// (--diffusion-model, --vae, --llm, --cfg-scale 1.0, --steps 4, --offload-to-cpu; ohne Ausschlussliste, die bei cfg 1.0 nicht wirkt);
+    /// SD/SDXL Turbo wie bisher mit einer Datei (-m).</summary>
+    public static IReadOnlyList<string> ImageArgs(KiLibraryModel m, Func<KiFile, string> file, string prompt, string output, int w, int h,
+        int? seed = null, string? negative = null, bool vaeTiling = false)
+    {
+        var g = m.Image ?? throw new ArgumentException($"{m.Id} ist kein Bildmodell.", nameof(m));
+        static string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var a = new List<string>();
+        if (g.Layout == KiImageLayout.Flux2)
+            a.AddRange(["--diffusion-model", file(m.Files[0]), "--vae", file(m.Files[2]), "--llm", file(m.Files[1]), "-p", prompt, "-o", output,
+                "--cfg-scale", g.Cfg.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture), "--steps", I(g.Steps), "-W", I(w), "-H", I(h)]);
+        else
+        {
+            a.AddRange(["-m", file(m.Files[0]), "-p", prompt]);
+            if (negative is not null) a.AddRange(["-n", negative]);
+            a.AddRange(["-o", output, "--steps", I(g.Steps), "--cfg-scale", g.Cfg.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture), "-W", I(w), "-H", I(h)]);
+        }
+        if (seed is { } s) a.AddRange(["--seed", I(s)]);
+        if (vaeTiling && g.Layout == KiImageLayout.SingleFile) a.Add("--vae-tiling");
+        if (g.OffloadToCpu) a.Add("--offload-to-cpu");
+        return a;
+    }
 }

@@ -375,22 +375,21 @@ public partial class MainWindow
             var png = Path.Combine(dir, $"idee-{DateTime.Now:yyyyMMdd-HHmmss}-{seed}.png");
             var full = prompt.Trim() + ", rough pencil concept sketch, loose lines, monochrome";
             _progMsg[ArtKey] = "Die lokale Bild-KI skizziert eine Idee …"; Show(ArtKey);
-            bool ok;
+            bool ok; var size = ImageAiOverride is null ? cm!.Value.Model.Image!.Size : 512; // T-0790: Größe aus den Modelldaten
             using (await GpuSlot("bild", "Ideenskizze"))
             {
-                if (ImageAiOverride is { } o) ok = await o(full, seed, png, 512, 512);
+                if (ImageAiOverride is { } o) ok = await o(full, seed, png, size, size);
                 else
                 {
-                    var xl = cm!.Value.Model.Id != "sd-turbo"; var size = xl ? 1024 : 512;
-                    var args = ImageAiKit.Args(KiStore.ModelFile(cm.Value.Model, cm.Value.Model.Files[0]), full, "", "", png, size, size, seed, xl);
+                    var args = ImageModelArgs(cm!.Value.Model, full, "", "", png, size, size, seed);
                     var r = await Task.Run(() => RunWithInput(cm.Value.Exe, args, null)); ok = r.Ok;
                 }
             }
             if (!ok || !File.Exists(png)) { _progMsg[ArtKey] = "Die Bild-KI hat keine Skizze geliefert."; return; }
-            ImageAiKit.WriteProvenance(png, new("stable-diffusion.cpp", cm?.Model.Id ?? "test", full, "", "", seed, 512, 512, DateTime.UtcNow, ""));
+            ImageAiKit.WriteProvenance(png, new("stable-diffusion.cpp", cm?.Model.Id ?? "test", full, "", "", seed, size, size, DateTime.UtcNow, "", License: cm?.Model.License));
             d.Edit("Ideenskizze", x => { if (x["refs"] is not JsonArray a) x["refs"] = a = []; a.Add(png); });
             _core.Audit.Append(Principal.LocalOwner.Name, "kuenstler.ideenskizze", "lokal");
-            _progMsg[ArtKey] = "Ideenskizze liegt rechts als Referenz – nur als Anregung, gemalt wird von dir.";
+            _progMsg[ArtKey] = "Ideenskizze liegt rechts als Referenz – nur als Anregung, gemalt wird von dir." + (cm?.Model.Image?.LicenseNotice is { } lic ? " " + lic : "");
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { _progMsg[ArtKey] = FriendlyError.Say(ex); }
         finally { _artAiBusy = false; Show(ArtKey); }

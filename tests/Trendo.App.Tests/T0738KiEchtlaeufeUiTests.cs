@@ -135,7 +135,7 @@ public class T0738_KiEchtlaeufe_Ui
             RealClick(w, w.Find<Button>("img-go")); Settle();
             WaitUntil(() => w.ProgramMessage(Img).Length > 0, TimeSpan.FromSeconds(10), "Meldung");
             var msg = w.ProgramMessage(Img);
-            Assert.Contains("sd-cli.exe", msg); Assert.Contains("SDXL Turbo", msg); Assert.Contains("KI-Bibliothek", msg);
+            Assert.Contains("sd-cli.exe", msg); Assert.Contains("FLUX.2 klein", msg); Assert.Contains("KI-Bibliothek", msg); // T-0790: früher „SDXL Turbo“
             Assert.Empty(d.List("images"));
 
             // nur das Programm da (leere Datei reicht für die Erkennung): jetzt fehlt nur noch das Modell
@@ -174,17 +174,18 @@ public class T0738_KiEchtlaeufe_Ui
         var log = new StringBuilder();
         try
         {
-            w.Deps.ToolsRoot = DataLocation.ToolsRoot(); // die echten Werkzeuge dieses PCs – nur lesen und ausführen, nichts einrichten
+            // die echten Werkzeuge dieses PCs – nur lesen und ausführen, nichts einrichten. T-0790: TRENDO_ECHT_KI_TOOLS zeigt auf einen eigenen
+            // Werkzeugordner (gleicher Aufbau „ki/laufzeit“, „ki/modelle“), damit die echte Installation unangetastet bleibt
+            w.Deps.ToolsRoot = Environment.GetEnvironmentVariable("TRENDO_ECHT_KI_TOOLS") is { Length: > 0 } own ? own : DataLocation.ToolsRoot();
             w.KiRealToolsInTests = true;
             log.Append($"T-0738 Echtlauf „Bilder mit KI“ {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}\n");
             log.Append($"Werkzeugordner: {w.Deps.ToolsRoot}\n");
             var exe = w.KiStore.RuntimeExe(KiRuntime.StableDiffusionCpp);
             log.Append($"sd-cli: {exe} vorhanden={File.Exists(exe)}\n");
-            foreach (var id in new[] { "sdxl-turbo", "sd-turbo" })
-            {
-                var m = KiLibrary.Models.First(x => x.Id == id);
-                log.Append($"Modell {id}: {w.KiStore.ModelFile(m, m.Files[0])} bereit={w.KiStore.ModelReady(m)}\n");
-            }
+            foreach (var m in KiLibrary.OfKind(KiKind.BildErzeugen)) // T-0790: alle Bildmodelle, jede Datei
+                foreach (var f in m.Files)
+                    log.Append($"Modell {m.Id} ({m.License}, zugelassen={m.Image?.Auto == true || w.KiStore.ImageAllowed(m.Id)}): {w.KiStore.ModelFile(m, f)} bereit={w.KiStore.ModelReady(m)}\n");
+            log.Append($"Gewählt: {w.KiStore.ImageModel()?.Id ?? "keins"}\n");
             if (w.ImgAiMissing() is { } miss)
             {
                 Beleg(beleg, "bild-ki-lauf.log", log + "BLOCKIERT: " + miss.Long + "\n");
@@ -219,6 +220,11 @@ public class T0738_KiEchtlaeufe_Ui
             var pr = Probe(fp!, copy);
             log.Append($"\n--- ffprobe (Fremdwerkzeug) ---\n{pr}\n");
             Assert.Contains("codec_name=png", pr); Assert.Contains("width=1024", pr); Assert.Contains("height=1024", pr);
+            // T-0790: Herkunft nennt das tatsächlich genutzte Modell und seine Lizenz
+            var used = w.KiStore.ImageModel()!;
+            var prov = File.ReadAllText(png + ".json");
+            Assert.Contains($"\"Model\": \"{used.Id}\"", prov); Assert.Contains($"\"License\": \"{used.License}\"", prov);
+            log.Append($"Herkunft: Modell {used.Id}, Lizenz {used.License}\n");
             w.Show(Img); Settle();
             Assert.Single(w.Find<WrapPanel>("img-gallery").Children);
             Sum(beleg, "bild-ki-leuchtturm.png"); Sum(beleg, "bild-ki-leuchtturm.png.json");

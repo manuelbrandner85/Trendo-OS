@@ -1,0 +1,14 @@
+{
+  "Generator": "stable-diffusion.cpp",
+  "Model": "flux2-klein-4b",
+  "Prompt": "ein alter Leuchtturm auf einer Klippe bei Sonnenuntergang, Wellen, M\u00F6wen",
+  "Style": "foto",
+  "Negative": "",
+  "Seed": 42,
+  "Width": 1024,
+  "Height": 1024,
+  "CreatedUtc": "2026-11-28T20:01:59.9864827Z",
+  "Sha256": "616f26b983071bd7e68129636d05477e2e2e6b6db48217a22bb5eff70cba8a0f",
+  "AiGenerated": true,
+  "License": "Apache-2.0"
+}

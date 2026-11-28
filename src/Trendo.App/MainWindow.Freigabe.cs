@@ -173,8 +173,10 @@ public partial class MainWindow
     public const string KiPullAction = "ki.pull";
 
     /// <summary>Rückfrage-Text für „KI-Modell laden“ (Größe, Lizenz, Herkunft).</summary>
-    internal static Wirkung KiPullWirkung(string target, string name, double sizeGb, string license) => new(KiPullAction, target, $"KI „{name}“ laden?",
-        $"KI-Modell: {name}\nGröße: etwa {sizeGb:0.0} GB\nLizenz: {license}\nWoher: offizielle Quelle, Prüfsumme wird kontrolliert.\n\nTrendo lädt das Modell auf diesen PC. Entfernen kannst du es jederzeit in der KI-Bibliothek.", "Laden");
+    /// <param name="notice">T-0790: Lizenzhinweis (SD/SDXL Turbo), steht deutlich in der Rückfrage.</param>
+    internal static Wirkung KiPullWirkung(string target, string name, double sizeGb, string license, string? notice = null) => new(KiPullAction, target, $"KI „{name}“ laden?",
+        $"KI-Modell: {name}\nGröße: etwa {sizeGb:0.0} GB\nLizenz: {license}\nWoher: offizielle Quelle, Prüfsumme wird kontrolliert.\n\nTrendo lädt das Modell auf diesen PC. Entfernen kannst du es jederzeit in der KI-Bibliothek."
+        + (notice is null ? "" : "\n\n⚠ " + notice), "Laden");
 
     /// <summary>Rückfrage-Text für „Zusatzprogramm einrichten“ aus dem Katalog (Name, Lizenz, Größe, Herkunft).</summary>
     internal static Wirkung InstallWirkung(Component c, string wozu) => new(DependencyManager.InstallAction, c.Id, $"„{c.Name}“ einrichten?",
