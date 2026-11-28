@@ -1,6 +1,6 @@
 # Online-Dienste – Produktionspaket
 
-Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `keys` · Stand: 0.9.115 (Stand b5aa122)
+Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `keys` · Stand: 0.9.116 (Stand 01bbea3)
 
 Arbeitsfläche: KI-Zentrale (Bereiche, Suche, Seite – wie LM Studio)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 7 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

@@ -1,6 +1,6 @@
 # Bilder mit KI – Architektur
 
-Studio: Bilder mit KI (STUDIO-IMAGEAI-01) · Bereich: KI & Automatik · Seite: `bild-ki-programm` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Bilder mit KI (STUDIO-IMAGEAI-01) · Bereich: KI & Automatik · Seite: `bild-ki-programm` · Stand: 0.9.116 (Stand 01bbea3)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.KreativStudios2.cs`
@@ -21,7 +21,7 @@ Studio: Bilder mit KI (STUDIO-IMAGEAI-01) · Bereich: KI & Automatik · Seite: `
 - `PhotoOrganizer`
 - `LogoKit`
 - `KiLibrary`
-- `KiRuntime`
+- `KiKind`
 
 ## Dateiformate (im Code belegt)
 - .png

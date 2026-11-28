@@ -1,5 +1,5 @@
 # Programmieren lernen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Programmieren lernen (STUDIO-CODELEARN-01) · Bereich: Wissen & Lernen · Seite: `programmieren-lernen-programm` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Programmieren lernen (STUDIO-CODELEARN-01) · Bereich: Wissen & Lernen · Seite: `programmieren-lernen-programm` · Stand: 0.9.116 (Stand 01bbea3)
 
 Für dieses Programm ist noch keine Vorbild-Analyse dokumentiert.

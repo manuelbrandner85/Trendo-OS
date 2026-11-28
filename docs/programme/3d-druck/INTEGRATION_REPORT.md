@@ -1,6 +1,6 @@
 # Trendo 3D-Druck – Einbindung in Trendo OS
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.115 (Stand b5aa122)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.116 (Stand 01bbea3)
 
 - Seite `3d-druck` im Studio „3D-Modelle erstellen“ (3D & Spiele) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

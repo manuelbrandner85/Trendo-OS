@@ -1,6 +1,6 @@
 # Medien bearbeiten – Einbindung in Trendo OS
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `kreativ-medien` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `kreativ-medien` · Stand: 0.9.116 (Stand 01bbea3)
 
 - Seite `kreativ-medien` im Studio „Videos & Fotos bearbeiten“ (Kreativ & Medien) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

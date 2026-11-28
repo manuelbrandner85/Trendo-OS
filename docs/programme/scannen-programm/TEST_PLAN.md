@@ -1,6 +1,6 @@
 # Dokumente scannen – Testplan
 
-Studio: Dokumente scannen (STUDIO-DOCSCAN-01) · Bereich: Arbeiten & Büro · Seite: `scannen-programm` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Dokumente scannen (STUDIO-DOCSCAN-01) · Bereich: Arbeiten & Büro · Seite: `scannen-programm` · Stand: 0.9.116 (Stand 01bbea3)
 
 31 Tests sprechen dieses Programm an.
 

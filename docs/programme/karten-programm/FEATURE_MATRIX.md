@@ -1,6 +1,6 @@
 # Karten & Einladungen – Funktionsmatrix
 
-Studio: Karten & Einladungen (STUDIO-CARDS-01) · Bereich: Arbeiten & Büro · Seite: `karten-programm` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Karten & Einladungen (STUDIO-CARDS-01) · Bereich: Arbeiten & Büro · Seite: `karten-programm` · Stand: 0.9.116 (Stand 01bbea3)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

@@ -1,6 +1,6 @@
 # Schaltung & Simulation – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Schaltungen berechnen (SPEC-02) · Bereich: Technik & Fachgebiete · Seite: `elektronik` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Schaltungen berechnen (SPEC-02) · Bereich: Technik & Fachgebiete · Seite: `elektronik` · Stand: 0.9.116 (Stand 01bbea3)
 
 Analyse: [Vorbild-Analyse Elektronik: Falstad Circuit Simulator (Clean-Room)](../../../docs/claude/vorbilder/schaltung-falstad.md)
 

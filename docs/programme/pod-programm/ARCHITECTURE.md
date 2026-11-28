@@ -1,6 +1,6 @@
 # Print on Demand – Architektur
 
-Studio: Print on Demand (STUDIO-POD-01) · Bereich: Business & Geld · Seite: `pod-programm` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Print on Demand (STUDIO-POD-01) · Bereich: Business & Geld · Seite: `pod-programm` · Stand: 0.9.116 (Stand 01bbea3)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.PodStudio.cs`

@@ -1,6 +1,6 @@
 # Karten & Touren – Testergebnisse
 
-Studio: Routen & Karten (SPEC-13) · Bereich: Technik & Fachgebiete · Seite: `karten` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Routen & Karten (SPEC-13) · Bereich: Technik & Fachgebiete · Seite: `karten` · Stand: 0.9.116 (Stand 01bbea3)
 
 Lauf: `api.trx, app.trx, core.trx`
 

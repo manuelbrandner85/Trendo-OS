@@ -1,6 +1,6 @@
 # Geräte überwachen – Testergebnisse
 
-Studio: Geräte überwachen (SPEC-10) · Bereich: Technik & Fachgebiete · Seite: `zwilling` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Geräte überwachen (SPEC-10) · Bereich: Technik & Fachgebiete · Seite: `zwilling` · Stand: 0.9.116 (Stand 01bbea3)
 
 Lauf: `api.trx, app.trx, core.trx`
 

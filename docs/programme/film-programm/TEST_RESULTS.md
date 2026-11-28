@@ -1,10 +1,10 @@
 # Filme machen – Testergebnisse
 
-Studio: Filme machen (STUDIO-FILM-01) · Bereich: Kreativ & Medien · Seite: `film-programm` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Filme machen (STUDIO-FILM-01) · Bereich: Kreativ & Medien · Seite: `film-programm` · Stand: 0.9.116 (Stand 01bbea3)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 7 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 8 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -15,3 +15,4 @@ Bestanden 7 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | Film: Drehbuch aus einer fremden Fountain-Datei öffnen; ein Dokument aus Teil 1 (ohne Material und Schnitt-Einstellungen) bleibt lesbar | ✓ bestanden |
 | Film: Leerzustand zeigt den ersten Schritt; Fotos ohne Drehbuch werden zu Einstellungen; Auswahl, Tastatur (Pfeile, Alt+Pfeil, Entf), Rechtsklick-Menü, Dauer ändern, Rückgängig | ✓ bestanden |
 | Film: PDF ohne typst meldet verständlich, was fehlt | ✓ bestanden |
+| T-0790 M2b Storyboard (Film): ohne Grafikkarte Warnung mit Dauer, „Abbrechen“ beendet sd-cli, kein Bild | ✓ bestanden |

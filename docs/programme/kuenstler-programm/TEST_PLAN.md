@@ -1,8 +1,8 @@
 # Künstlerstudio – Testplan
 
-Studio: Künstlerstudio (STUDIO-ART-01) · Bereich: Kreativ & Medien · Seite: `kuenstler-programm` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Künstlerstudio (STUDIO-ART-01) · Bereich: Kreativ & Medien · Seite: `kuenstler-programm` · Stand: 0.9.116 (Stand 01bbea3)
 
-9 Tests sprechen dieses Programm an.
+10 Tests sprechen dieses Programm an.
 
 - K1: Ebenen über Menüband und Liste – anlegen, Mischart, Deckkraft sperren, verbinden; Export PNG, ORA, PSD
 - K1: Mit der Maus auf der Fläche malen färbt das Bild; Rückgängig nimmt den Strich zurück; gesperrte Ebene meldet sich
@@ -13,3 +13,4 @@ Studio: Künstlerstudio (STUDIO-ART-01) · Bereich: Kreativ & Medien · Seite: `
 - STUDIO-ART-01 Adapter: Malvorlage mit Format, Spiegeln, Palette und Schritten – ohne Nebenwirkung, Pflichtfeld Motiv
 - T-0733 Künstlerstudio: Rechteck aufziehen, Inhalt mit der Maus verschieben und an der Ecke auf 200 % ziehen, Rückgängig je Schritt; Lasso und Skalieren per Zahl
 - T-0733 Tasten: Bildbearbeitung V B E M T Z im Menü „Werkzeuge“ und im Tooltip, ohne Konflikt; Z + Klick zoomt an der Stelle, Alt+Klick zurück; Künstlerstudio M = Auswahl
+- T-0790 M2b Ideenskizze (Künstlerstudio): ohne Grafikkarte Warnung mit Dauer, „Abbrechen“ beendet sd-cli

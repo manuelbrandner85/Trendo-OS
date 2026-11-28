@@ -1,6 +1,6 @@
 # Print on Demand – Funktionsmatrix
 
-Studio: Print on Demand (STUDIO-POD-01) · Bereich: Business & Geld · Seite: `pod-programm` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Print on Demand (STUDIO-POD-01) · Bereich: Business & Geld · Seite: `pod-programm` · Stand: 0.9.116 (Stand 01bbea3)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

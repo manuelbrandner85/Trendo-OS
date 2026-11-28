@@ -1,6 +1,6 @@
 # KI-Bibliothek – Funktionsmatrix
 
-Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bibliothek` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bibliothek` · Stand: 0.9.116 (Stand 01bbea3)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -32,7 +32,7 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - Bilder verstehen (3)
 - Übersetzen (2)
 - Wissen & Suche (2)
-- Bilder erzeugen (2)
+- Bilder erzeugen (3)
 - Bilder verbessern (1)
 - Alle 14 Einträge zeigen
 - Ollama jetzt starten

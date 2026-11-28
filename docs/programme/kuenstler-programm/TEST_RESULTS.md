@@ -1,10 +1,10 @@
 # Künstlerstudio – Testergebnisse
 
-Studio: Künstlerstudio (STUDIO-ART-01) · Bereich: Kreativ & Medien · Seite: `kuenstler-programm` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Künstlerstudio (STUDIO-ART-01) · Bereich: Kreativ & Medien · Seite: `kuenstler-programm` · Stand: 0.9.116 (Stand 01bbea3)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 9 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 10 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -17,3 +17,4 @@ Bestanden 9 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | STUDIO-ART-01 Adapter: Malvorlage mit Format, Spiegeln, Palette und Schritten – ohne Nebenwirkung, Pflichtfeld Motiv | ✓ bestanden |
 | T-0733 Künstlerstudio: Rechteck aufziehen, Inhalt mit der Maus verschieben und an der Ecke auf 200 % ziehen, Rückgängig je Schritt; Lasso und Skalieren per Zahl | ✓ bestanden |
 | T-0733 Tasten: Bildbearbeitung V B E M T Z im Menü „Werkzeuge“ und im Tooltip, ohne Konflikt; Z + Klick zoomt an der Stelle, Alt+Klick zurück; Künstlerstudio M = Auswahl | ✓ bestanden |
+| T-0790 M2b Ideenskizze (Künstlerstudio): ohne Grafikkarte Warnung mit Dauer, „Abbrechen“ beendet sd-cli | ✓ bestanden |

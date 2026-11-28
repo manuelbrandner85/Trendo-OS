@@ -1,6 +1,6 @@
 # Logos & Marken – Testplan
 
-Studio: Logos & Marken (STUDIO-LOGO-01) · Bereich: Kreativ & Medien · Seite: `logo-programm` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Logos & Marken (STUDIO-LOGO-01) · Bereich: Kreativ & Medien · Seite: `logo-programm` · Stand: 0.9.116 (Stand 01bbea3)
 
 8 Tests sprechen dieses Programm an.
 

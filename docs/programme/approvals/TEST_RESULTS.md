@@ -1,6 +1,6 @@
 # Freigaben – Testergebnisse
 
-Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `approvals` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `approvals` · Stand: 0.9.116 (Stand 01bbea3)
 
 Lauf: `api.trx, app.trx, core.trx`
 

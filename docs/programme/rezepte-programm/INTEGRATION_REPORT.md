@@ -1,6 +1,6 @@
 # Rezepte & Ernährung – Einbindung in Trendo OS
 
-Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.115 (Stand b5aa122)
+Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.116 (Stand 01bbea3)
 
 - Seite `rezepte-programm` im Studio „Rezepte & Ernährung“ (Wissen & Lernen) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)
