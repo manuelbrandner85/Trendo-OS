@@ -1,6 +1,6 @@
 # Werkstatt – Testergebnisse
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele` · Stand: 0.9.114 (Stand 99cbb5c)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele` · Stand: 0.9.115 (Stand b5aa122)
 
 Lauf: `api.trx, app.trx, core.trx`
 

@@ -1,6 +1,6 @@
 # Rezepte & Ernährung – Lizenzen
 
-Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.114 (Stand 9bc135a)
+Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.115 (Stand b5aa122)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 

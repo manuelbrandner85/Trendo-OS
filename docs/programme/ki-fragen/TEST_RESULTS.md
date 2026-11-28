@@ -1,6 +1,6 @@
 # KI fragen – Testergebnisse
 
-Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `ki-fragen` · Stand: 0.9.114 (Stand 99cbb5c)
+Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `ki-fragen` · Stand: 0.9.115 (Stand b5aa122)
 
 Lauf: `api.trx, app.trx, core.trx`
 

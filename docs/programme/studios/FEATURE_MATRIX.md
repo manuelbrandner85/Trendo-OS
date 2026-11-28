@@ -1,6 +1,6 @@
 # Alle Studios – Funktionsmatrix
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `studios` · Stand: 0.9.114 (Stand 99cbb5c)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `studios` · Stand: 0.9.115 (Stand b5aa122)
 
 Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 
@@ -48,7 +48,7 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 - Kreativ & Medien (13)
 - 3D & Spiele (4)
 - Technik & Fachgebiete (5)
-- Wissen & Lernen (12)
+- Wissen & Lernen (14)
 - KI & Automatik (12)
 - Entwickeln (2)
 - System & Sicherheit (6)

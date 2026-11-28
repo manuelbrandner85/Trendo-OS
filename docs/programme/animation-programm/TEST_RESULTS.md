@@ -1,6 +1,6 @@
 # Animation & Motion – Testergebnisse
 
-Studio: Animation & Motion (STUDIO-ANIM-01) · Bereich: Kreativ & Medien · Seite: `animation-programm` · Stand: 0.9.114 (Stand 99cbb5c)
+Studio: Animation & Motion (STUDIO-ANIM-01) · Bereich: Kreativ & Medien · Seite: `animation-programm` · Stand: 0.9.115 (Stand b5aa122)
 
 Lauf: `api.trx, app.trx, core.trx`
 

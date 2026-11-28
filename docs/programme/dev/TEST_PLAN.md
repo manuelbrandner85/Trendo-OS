@@ -1,6 +1,6 @@
 # Webseite bauen – Testplan
 
-Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.114 (Stand 99cbb5c)
+Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.115 (Stand b5aa122)
 
 67 Tests sprechen dieses Programm an.
 

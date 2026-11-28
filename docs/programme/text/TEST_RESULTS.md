@@ -1,10 +1,10 @@
 # Trendo Text – Testergebnisse
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.114 (Stand 99cbb5c)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.115 (Stand b5aa122)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 105 · Fehlgeschlagen 0 · Übersprungen 3 · nicht im Lauf 0
+Bestanden 109 · Fehlgeschlagen 0 · Übersprungen 3 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -107,6 +107,10 @@ Bestanden 105 · Fehlgeschlagen 0 · Übersprungen 3 · nicht im Lauf 0
 | T-0779 FREMD: Chrome spielt HTML-Quiz und Kurs durch, 7-Zip prüft/entpackt SCORM, Chrome öffnet entpackte index.html, pdftotext und qpdf lesen das PDF (nur mit TRENDO_T0779_FREMD) | übersprungen |
 | T-0779 Quiz: HTML ist eine Datei ohne fremde Quellen, Daten sicher eingebettet; PDF hat mindestens zwei Seiten (Fragen, Lösungsblatt; Text prüft der App-Test mit PDFium) | ✓ bestanden |
 | T-0780 H1 (2. Gegenprüfung): Claude-Brücke – „befehl“, „klicken“ und „feld_setzen“ kommen an Quellen-Sperre, Zitatprüfung und Ordner-Sperre nicht vorbei; Schritt wird zurückgerollt und Claude bekommt den Fehler | ✓ bestanden |
+| T-0788 Claude-Schutz: Brücke dokument_lesen/dokument_setzen mit Lebenden und Schutz an abgelehnt; ohne Lebende oder mit Schutz aus erlaubt | ✓ bestanden |
+| T-0788 Claude-Schutz: Chat mit Studio-.tdoc – Schutz an + Lebende: kein Claude-Aufruf, keine .tdoc, ehrliche Meldung; Schutz aus: Claude bekommt die .tdoc | ✓ bestanden |
+| T-0788 Claude-Schutz: Claudes .tdoc-Änderung wird nicht übernommen, wenn während des Laufs der Schutz eingeschaltet wurde (Rückweg des Abgleichs) | ✓ bestanden |
+| T-0788 Claude-Schutz: Plan-Zeilen (ClaudeRunPlan) im geschützten Stammbaum werden nicht ausgeführt; Schutz aus: ausgeführt | ✓ bestanden |
 | Text F3: 1.-Liste, Enter und Tab rückt ein (a), Tab noch einmal (i.), Umschalt+Tab zurück; ⇤/⇥-Knöpfe; Rückgängig; Tab ohne Liste ändert nichts | ✓ bestanden |
 | Text F3: „Formatierung löschen“ – erst nur das Markierte, ohne Markierung der ganze Absatz (Absatzart, Ausrichtung zurück) | ✓ bestanden |
 | Unterlagen: nur Freigegebenes geht an Claude (als Datei im Projekt); passende Unterlagen werden vorgeschlagen – erst nach Ja | ✓ bestanden |

@@ -1,6 +1,6 @@
 # Lernen mit Karteikarten – Einbindung in Trendo OS
 
-Studio: Lernen mit Karteikarten (SPEC-06) · Bereich: Wissen & Lernen · Seite: `lernen` · Stand: 0.9.114 (Stand 99cbb5c)
+Studio: Lernen mit Karteikarten (SPEC-06) · Bereich: Wissen & Lernen · Seite: `lernen` · Stand: 0.9.115 (Stand b5aa122)
 
 - Seite `lernen` im Studio „Lernen mit Karteikarten“ (Wissen & Lernen) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

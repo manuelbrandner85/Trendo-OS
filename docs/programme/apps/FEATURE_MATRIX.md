@@ -1,6 +1,6 @@
 # Apps – Funktionsmatrix
 
-Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `apps` · Stand: 0.9.114 (Stand 99cbb5c)
+Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `apps` · Stand: 0.9.115 (Stand b5aa122)
 
 Quelle: `docs/spec/kataloge/SYS-11_KATALOG.md`
 

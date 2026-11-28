@@ -1,6 +1,6 @@
 # Webseite bauen – Funktionsmatrix
 
-Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.114 (Stand 99cbb5c)
+Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.115 (Stand b5aa122)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

@@ -1,6 +1,6 @@
 # KI-Vorlagen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: KI-Anweisungen schreiben (CORE-12) · Bereich: KI & Automatik · Seite: `ki-vorlagen` · Stand: 0.9.114 (Stand 99cbb5c)
+Studio: KI-Anweisungen schreiben (CORE-12) · Bereich: KI & Automatik · Seite: `ki-vorlagen` · Stand: 0.9.115 (Stand b5aa122)
 
 Analyse: [Vorbild-Analyse KI-Anweisungen: Prompt-Bibliotheken (Clean-Room)](../../../docs/claude/vorbilder/ki-vorlagen-promptbibliothek.md)
 

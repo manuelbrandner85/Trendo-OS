@@ -1,6 +1,6 @@
 # Betriebsmodus – Funktionsmatrix
 
-Studio: Startmodus wählen (SYS-01) · Bereich: System & Sicherheit · Seite: `modus` · Stand: 0.9.114 (Stand 99cbb5c)
+Studio: Startmodus wählen (SYS-01) · Bereich: System & Sicherheit · Seite: `modus` · Stand: 0.9.115 (Stand b5aa122)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

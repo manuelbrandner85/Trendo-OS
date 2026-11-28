@@ -1,6 +1,6 @@
 # Sicherung – Funktionsmatrix
 
-Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `sicherung` · Stand: 0.9.114 (Stand 99cbb5c)
+Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `sicherung` · Stand: 0.9.115 (Stand b5aa122)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
