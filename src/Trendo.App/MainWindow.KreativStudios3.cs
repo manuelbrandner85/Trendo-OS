@@ -113,13 +113,15 @@ public partial class MainWindow
         if (todo.Count == 0) { _progMsg[VideoAiKey] = "✓ Jede Szene hat schon ein Bild."; Show(VideoAiKey); return 0; }
         if (todo.FirstOrDefault(x => ImageAiKit.Blocked(x.s.Prompt) is not null) is { s: not null } bad) { _progMsg[VideoAiKey] = $"Szene {bad.i + 1}: {ImageAiKit.Blocked(bad.s.Prompt)}"; Show(VideoAiKey); return 0; }
         var cm = ImageAiOverride is null ? CoverModel() : null;
-        if (ImageAiOverride is null && (cm is null || _opt.Isolated)) { _progMsg[VideoAiKey] = "Die Bild-KI ist noch nicht eingerichtet. Oben „Bild-KI einrichten“ öffnet die KI-Bibliothek – oder wähle je Szene ein eigenes Bild."; Show(VideoAiKey); return 0; }
+        if (ImageAiOverride is null && (cm is null || (_opt.Isolated && SdRunOverride is null))) // T-0790: Tests nur mit ersetztem sd-cli
+        { _progMsg[VideoAiKey] = "Die Bild-KI ist noch nicht eingerichtet. Oben „Bild-KI einrichten“ öffnet die KI-Bibliothek – oder wähle je Szene ein eigenes Bild."; Show(VideoAiKey); return 0; }
         var fmt = d.Text("format");
         var (w, h) = ImageAiKit.Size(fmt == "hoch" ? "hoch" : fmt == "quadrat" ? "quadrat" : "quer", cm?.Model.Image?.Size ?? 1024); // T-0790: aus den Modelldaten
         var baseSeed = int.TryParse(d.Text("seed"), out var sd) ? sd : 42;
         var style = d.Text("style");
         var dir = VideoDir(d); Directory.CreateDirectory(dir);
-        _videoBusy = true; var made = 0;
+        _videoBusy = true; var made = 0; var cancelled = false;
+        var bct = BildKiBegin(VideoAiKey, $"Die Bild-KI malt {todo.Count} Szenenbild(er) …"); // T-0790 (M2b): Karte mit „Abbrechen“
         try
         {
             foreach (var (s, i) in todo)
@@ -134,8 +136,8 @@ public partial class MainWindow
                     else
                     {
                         var args = ImageModelArgs(cm!.Value.Model, s.Prompt, style, "", png, w, h, seed);
-                        var r = await Task.Run(() => RunWithInput(cm.Value.Exe, args, null));
-                        if ((!r.Ok || !File.Exists(png)) && !args.Contains("--offload-to-cpu")) r = await Task.Run(() => RunWithInput(cm.Value.Exe, [.. args, "--offload-to-cpu"], null));
+                        var r = await SdRunMitHinweis(cm.Value.Model, cm.Value.Exe, args, png, w, h, todo.Count - made, t => BildKiSay(VideoAiKey, t), bct); // T-0790 (M2b)
+                        if (r.Exit == Cli.Cancelled) { TryDelete(png); cancelled = true; break; }
                         ok = r.Ok;
                     }
                 }
@@ -149,9 +151,10 @@ public partial class MainWindow
                 _core.Audit.Append(Principal.LocalOwner.Name, "video-ki.bilder", $"{made} Bilder");
                 if (made == todo.Count) _progMsg[VideoAiKey] = $"✓ {made} Bild(er) fertig. Jetzt „Video bauen“." + (cm?.Model.Image?.LicenseNotice is { } lic ? " " + lic : "");
             }
+            if (cancelled) _progMsg[VideoAiKey] = $"Abgebrochen – {made} Szenenbild(er) sind fertig, der Rest wurde nicht gemalt.";
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { _progMsg[VideoAiKey] = ex.Message; }
-        finally { _videoBusy = false; Show(VideoAiKey); }
+        finally { _videoBusy = false; BildKiEnd(); Show(VideoAiKey); }
         return made;
     }
 

@@ -176,12 +176,13 @@ public partial class MainWindow
         var prompt = $"{shot.Shot.Type}, {shot.Shot.Description}, {shot.Scene.Location}{(shot.Scene.Time.Length > 0 ? ", " + shot.Scene.Time : "")}" + (looks.Count > 0 ? ", " + string.Join(", ", looks) : "") + ", Filmstill";
         if (ImageAiKit.Blocked(prompt) is { } blocked) { FilmSay(blocked); return false; }
         var cm = ImageAiOverride is null ? CoverModel() : null;
-        if (ImageAiOverride is null && (cm is null || _opt.Isolated)) { FilmSay("Die Bild-KI ist noch nicht eingerichtet (KI-Bibliothek). Bis dahin steht im Film eine Texttafel – oder du wählst ein eigenes Bild."); return false; }
+        if (ImageAiOverride is null && (cm is null || (_opt.Isolated && SdRunOverride is null))) // T-0790: Tests nur mit ersetztem sd-cli
+        { FilmSay("Die Bild-KI ist noch nicht eingerichtet (KI-Bibliothek). Bis dahin steht im Film eine Texttafel – oder du wählst ein eigenes Bild."); return false; }
         var o = FilmCutOptions.Of(d.Data);
         var (w, h) = ImageAiKit.Size(o.Height > o.Width ? "hoch" : "quer", cm?.Model.Image?.Size ?? 1024); // T-0790: Grundgröße aus den Modelldaten
         var seed = ImageAiKit.Seed(42, shot.Number);
         var png = Path.Combine(FilmDir(d), $"storyboard-{shot.Id}-{DateTime.Now:yyyyMMdd-HHmmss}.png");
-        _filmBusy = true; FilmSay($"Male das Storyboard-Bild für {shot.Id} …");
+        _filmBusy = true; var bct = BildKiBegin(FilmKey, $"Male das Storyboard-Bild für {shot.Id} …"); FilmSay($"Male das Storyboard-Bild für {shot.Id} …");
         try
         {
             bool ok;
@@ -191,8 +192,8 @@ public partial class MainWindow
                 else
                 {
                     var args = ImageModelArgs(cm!.Value.Model, prompt, "foto", "", png, w, h, seed);
-                    var r = await Task.Run(() => RunWithInput(cm.Value.Exe, args, null));
-                    if ((!r.Ok || !File.Exists(png)) && !args.Contains("--offload-to-cpu")) r = await Task.Run(() => RunWithInput(cm.Value.Exe, [.. args, "--offload-to-cpu"], null));
+                    var r = await SdRunMitHinweis(cm.Value.Model, cm.Value.Exe, args, png, w, h, 1, t => BildKiSay(FilmKey, t), bct); // T-0790 (M2b)
+                    if (r.Exit == Cli.Cancelled) { TryDelete(png); FilmSay("Abgebrochen – es wurde kein Storyboard-Bild gemalt."); return false; }
                     ok = r.Ok;
                 }
             }
@@ -203,7 +204,7 @@ public partial class MainWindow
             FilmSay($"Storyboard-Bild für {shot.Id} ist da (von der Bild-KI gemalt)." + (cm?.Model.Image?.LicenseNotice is { } lic ? " " + lic : ""));
             return true;
         }
-        finally { _filmBusy = false; }
+        finally { _filmBusy = false; BildKiEnd(); Show(FilmKey); }
     }
 
     // ---------- Rohschnitt, Rendern, Übergabe ----------

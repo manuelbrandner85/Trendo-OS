@@ -140,7 +140,7 @@ public partial class MainWindow
                 var allowed = got && store.ImageAllowed(m.Id);
                 var l = P("⚠ " + lic + (got ? allowed ? " – Du hast es für Bilder zugelassen; Trendo nimmt es nur, wenn FLUX.2 klein fehlt." : " – Liegt bereit, wird aber nicht genutzt, solange du es nicht zulässt." : ""),
                     Brush.Parse("#FACC15"), 10.5);
-                l.Name = "kilib-license-" + m.Id; info.Children.Add(l);
+                l.Name = "kilib-license-" + m.Id; info.Children.Add(NieKuerzen(l));
             }
             else if (m.Image is { Auto: true }) { var l = P("✓ Frei nutzbar, auch für Verkauf (Lizenz Apache-2.0) – Trendo nimmt dieses Modell zuerst.", null, 10.5); l.Name = "kilib-license-" + m.Id; info.Children.Add(l); }
             sp.Children.Add(WCard(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { info, Pos(buttons, 1) } }));
@@ -420,7 +420,7 @@ public partial class MainWindow
                     var o = Out(".png"); var size = m.Image?.Size ?? 512;
                     await Run(go, KiLibrary.ImageArgs(m, f => store.ModelFile(m, f), p.Text!, o, size, size), null, o, "Das Bild entsteht … (je nach PC einige Sekunden bis Minuten)");
                 };
-                if (m.Image?.LicenseNotice is { } lic) { var l = P("⚠ " + lic, Brush.Parse("#FACC15"), 11.5); l.Name = "kilib-try-license"; sp.Children.Add(l); }
+                if (m.Image?.LicenseNotice is { } lic) { var l = P("⚠ " + lic, Brush.Parse("#FACC15"), 11.5); l.Name = "kilib-try-license"; sp.Children.Add(NieKuerzen(l)); }
                 sp.Children.Add(p); sp.Children.Add(go);
                 break;
             }

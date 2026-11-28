@@ -72,7 +72,21 @@ public partial class MainWindow
         if (VideoKiOverride is { } o) return await o(exe, args);
         if (_opt.Isolated) return false;
         ct.ThrowIfCancellationRequested();
-        var r = await Task.Run(() => Cli.Run(exe, args, timeoutMs: 3_600_000), ct);
+        // T-0790 (M2b): sd-cli über SdRun, alles andere zeilenweise mit Abbruch – „Abbrechen“ beendet den laufenden eigenen Prozess(baum) wirklich
+        var r = exe == KiStore.RuntimeExe(KiRuntime.StableDiffusionCpp) ? await SdRun(exe, args, _ => { }, ct) : await Cli.RunStreamAsync(exe, args, null, null, ct, 3_600_000);
+        if (r.Exit == Cli.Cancelled) throw new OperationCanceledException(ct);
+        return r.Ok;
+    }
+
+    /// <summary>T-0790 (M2b): Figuren- und Startbild mit Warnung „keine Grafikkarte“ im Musikvideo-Status; „Abbrechen“ beendet den eigenen sd-cli-Prozess.</summary>
+    async Task<bool> MvStill(string exe, IReadOnlyList<string> args, string png, int w, int h, CancellationToken ct)
+    {
+        if (SdRunOverride is null && VideoKiOverride is { } o) return await o(exe, args);
+        if (_opt.Isolated && SdRunOverride is null) return false;
+        ct.ThrowIfCancellationRequested();
+        if (CoverModel() is not { } cm) return false;
+        var r = await SdRunMitHinweis(cm.Model, exe, args, png, w, h, 1, t => { _mvKiStatus = t + " Zum Abbrechen: „Abbrechen“ im Musikvideo-Bereich."; _msMsg = _mvKiStatus; if (CurrentView == MS) Show(MS); }, ct);
+        if (r.Exit == Cli.Cancelled) { TryDelete(png); throw new OperationCanceledException(ct); }
         return r.Ok;
     }
 
@@ -110,7 +124,7 @@ public partial class MainWindow
         if (exe is null) return null;
         using var gpu = await GpuSlot("bild", "Figurenbild " + f.Role, ct);
         var (fw, fh) = MusicVideoRender.KeyframeSize(_mvFmt == "9:16", MvStillFlux);
-        var ok = await Tool(exe, MvStillArgs(MusicVideoRender.FigurePrompt(f, s.Style), MusicScript.Negative, png, fw, fh, 4242 + f.Id.Sum(ch => ch)), ct);
+        var ok = await MvStill(exe, MvStillArgs(MusicVideoRender.FigurePrompt(f, s.Style), MusicScript.Negative, png, fw, fh, 4242 + f.Id.Sum(ch => ch)), png, fw, fh, ct);
         if (ok && File.Exists(png)) MvStillProvenance(png, MusicVideoRender.FigurePrompt(f, s.Style), 4242 + f.Id.Sum(ch => ch), fw, fh);
         return ok && File.Exists(png) ? png : null;
     }
@@ -131,7 +145,7 @@ public partial class MainWindow
         for (var k = 0; k < MusicVideoRender.MaxTries; k++)
         {
             var seed = x.Seed + k * 977;
-            var ok = await Tool(exe, MvStillArgs(MusicVideoRender.KeyframePrompt(x, prompt, people), MusicVideoRender.KeyframeNegative(people), png, w, h, seed), ct);
+            var ok = await MvStill(exe, MvStillArgs(MusicVideoRender.KeyframePrompt(x, prompt, people), MusicVideoRender.KeyframeNegative(people), png, w, h, seed), png, w, h, ct);
             if (!ok || !File.Exists(png)) return null;
             MvStillProvenance(png, MusicVideoRender.KeyframePrompt(x, prompt, people), seed, w, h);
             if (!CheckReady) return png;
@@ -309,7 +323,7 @@ public partial class MainWindow
         sp.Children.Add(fmt);
         if (!SingReady) sp.Children.Add(P("Hinweis: Ohne „Wan 2.2 S2V“ werden Gesangs-Einstellungen als Szene ohne lippensynchrones Singen erzeugt.", Brush.Parse("#FACC15"), 11));
         if (!CheckReady) sp.Children.Add(P("Hinweis: Ohne „Artefakt-Prüfung“ prüft Trendo die Einstellungen nicht auf Fehlbildungen.", Brush.Parse("#FACC15"), 11));
-        if (MvStillNotice.Length > 0) { var lic = P(MvStillNotice.Trim(), Brush.Parse("#FACC15"), 11); lic.Name = "ms-vk-license"; sp.Children.Add(lic); } // T-0790 (M3)
+        if (MvStillNotice.Length > 0) { var lic = P(MvStillNotice.Trim(), Brush.Parse("#FACC15"), 11); lic.Name = "ms-vk-license"; sp.Children.Add(NieKuerzen(lic)); } // T-0790 (M3)
         var prev = ShotClips(s, "vorschau"); var fin = ShotClips(s, "final");
         if (_mvKiCts is not null)
         {

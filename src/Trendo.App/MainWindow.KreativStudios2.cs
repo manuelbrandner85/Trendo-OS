@@ -956,7 +956,7 @@ public partial class MainWindow
         if (_imgAiBusy && _imgAiCpu && !_imgAiCpuOk && ImageAiOverride is null && CoverModel() is { } cpuM)
         {
             var (cw, ch) = ImageAiKit.Size(d.Text("format"), cpuM.Model.Image?.Size ?? 1024);
-            var t = P(ImageAiKit.CpuNotice(cpuM.Model, cw, ch, 1), Brush.Parse("#FACC15"), 12.5); t.Name = "img-cpu-text";
+            var t = P(ImageAiKit.CpuNotice(cpuM.Model, cw, ch, 1), Brush.Parse("#FACC15"), 12.5); t.Name = "img-cpu-text"; NieKuerzen(t);
             var keep = new Button { Name = "img-cpu-continue", Content = "Weiterlaufen lassen" };
             keep.Click += (_, _) => { _imgAiCpuOk = true; Show(ImgAiKey); };
             var cancel = new Button { Name = "img-cpu-cancel", Content = "Abbrechen", Margin = new Thickness(6, 0, 0, 0) };
@@ -964,7 +964,7 @@ public partial class MainWindow
             sp.Children.Add(KrCard(new StackPanel { Spacing = 8, Children = { t, new WrapPanel { Children = { keep, cancel } } } }, "img-cpu"));
         }
         // T-0790: Malt Trendo mit einem ausdrücklich zugelassenen SD/SDXL Turbo, steht der Lizenzhinweis deutlich über den Bildern
-        if (ImageAiOverride is null && CoverModel() is { Model.Image.LicenseNotice: { } lic } lm) { var l = P($"⚠ {lm.Model.Name}: {lic}", Brush.Parse("#FACC15"), 12); l.Name = "img-license"; sp.Children.Add(l); }
+        if (ImageAiOverride is null && CoverModel() is { Model.Image.LicenseNotice: { } lic } lm) { var l = P($"⚠ {lm.Model.Name}: {lic}", Brush.Parse("#FACC15"), 12); l.Name = "img-license"; sp.Children.Add(NieKuerzen(l)); }
         var imgs = ImgList(d).Where(p => KreativSafe.LocalFile(p, KreativSafe.MaxImageBytes)).Reverse().ToList();
         var gallery = new WrapPanel { Name = "img-gallery" };
         foreach (var p in imgs.Take(48))

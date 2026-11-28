@@ -54,9 +54,14 @@ public partial class MainWindow
     }
 
     /// <summary>Gehört das Element zum Claude-Bereich oder zu einem dauerhaften Protokoll? Dort wird nie gekürzt (Chats und Inhalte der Person).
-    /// T-0790: Lizenzhinweise (Name enthält „-license“) und die Warnung „keine Grafikkarte“ („img-cpu-…“) stehen auch in „Einfach“ immer vollständig da.</summary>
-    static bool NeverShorten(Control c) => c.Name is "deps-log" || c.Name?.Contains("-license", StringComparison.Ordinal) == true || c.Name?.StartsWith("img-cpu", StringComparison.Ordinal) == true
+    /// T-0790: Nur die ausdrücklich gekennzeichneten Hinweise (<see cref="NieKuerzen"/>: Lizenzhinweise der Bild-KI, Warnung „keine Grafikkarte“)
+    /// stehen auch in „Einfach“ immer vollständig da – ältere Elemente mit „license“ im Namen verhalten sich wie bisher.</summary>
+    static bool NeverShorten(Control c) => c.Name is "deps-log" || c.Classes.Contains(NieKuerzenKlasse)
         || c.GetLogicalAncestors().OfType<Control>().Any(a => a.Name is "claude-dock" or "claude-chat-log" or "deps-log");
+
+    /// <summary>T-0790 (N6): Kennzeichen für Hinweise, die nie gekürzt werden dürfen (Lizenz, Grafikkarte).</summary>
+    internal const string NieKuerzenKlasse = "nie-kuerzen";
+    internal static T NieKuerzen<T>(T c) where T : Control { c.Classes.Add(NieKuerzenKlasse); return c; }
 
     /// <summary>Nach jedem Seitenaufbau: lange Listen kürzen, lange Beschreibungen einzeilig (nur in „Einfach“).</summary>
     void SimplifyView(string key, Control root)

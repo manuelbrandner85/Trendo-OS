@@ -35,11 +35,16 @@ public partial class MainWindow
         using var gpu = await GpuSlot("bild", "Cover-Bild");
         var png = Path.Combine(Path.GetTempPath(), $"trendo-cover-{Guid.NewGuid():N}.png");
         if (CoverImageOverride is { } o) return await o(prompt, seed, png) && File.Exists(png) ? png : null;
-        if (_opt.Isolated || CoverModel() is not { } cm) return null;
+        if ((_opt.Isolated && SdRunOverride is null) || CoverModel() is not { } cm) return null; // Tests: nur mit ersetztem sd-cli
         var size = cm.Model.Image!.Size; // T-0790: Größe aus den Modelldaten (FLUX.2 klein 1024, SD Turbo 512)
         var args = KiLibrary.ImageArgs(cm.Model, f => KiStore.ModelFile(cm.Model, f), prompt, png, size, size, seed, vaeTiling: true);
-        var r = await Task.Run(() => RunWithInput(cm.Exe, args, null));
-        if ((!r.Ok || !File.Exists(png)) && !args.Contains("--offload-to-cpu")) r = await Task.Run(() => RunWithInput(cm.Exe, [.. args, "--offload-to-cpu"], null)); // wenig Grafikspeicher: Teile in den Arbeitsspeicher
+        // T-0790 (M2b): ohne Grafikkarte sofort deutlich melden; „Cover abbrechen“ beendet nur den eigenen sd-cli-Prozess
+        _coverCts?.Dispose(); var cts = _coverCts = new CancellationTokenSource(); var ct = cts.Token;
+        void Say(string t) { _msMsg = t + " Zum Abbrechen: „Cover abbrechen“."; if (CurrentView == MS) Show(MS); }
+        try
+        {
+        var r = await SdRunMitHinweis(cm.Model, cm.Exe, args, png, size, size, 1, Say, ct); // mit zweitem Versuch „--offload-to-cpu“ (wenig Grafikspeicher)
+        if (r.Exit == Cli.Cancelled) { TryDelete(png); _coverCancelled = true; return null; }
         // Grafikkarte voll, weil die Musik-KI geladen ist (am 03.11.2026 auf der RTX 5070 gemessen: Vulkan sieht dann nur ~0,2 GB frei):
         // ist gerade kein Lied in Arbeit, pausiert Trendo seinen eigenen Musik-Server – er startet beim nächsten Lied von selbst wieder.
         if ((!r.Ok || !File.Exists(png)) && mayPauseMusicAi && _msRunning.Count == 0 && _aceServer is { HasExited: false } ace)
@@ -48,17 +53,26 @@ public partial class MainWindow
             try { ace.Kill(true); await ace.WaitForExitAsync(); } catch (InvalidOperationException) { }
             _core.Audit.Append(Principal.LocalOwner.Name, "musik.cover.ace-pause", "");
             await Task.Delay(1500);
-            r = await Task.Run(() => RunWithInput(cm.Exe, args, null));
+            r = await SdRun(cm.Exe, args, _ => { }, ct);
+            if (r.Exit == Cli.Cancelled) { TryDelete(png); _coverCancelled = true; return null; }
         }
         if (!r.Ok || !File.Exists(png))
         {
             // letzter Weg: auf dem Prozessor (langsam, einige Minuten – aber es klappt)
-            _msMsg = "Das Motiv entsteht auf dem Prozessor – das dauert einige Minuten …"; if (CurrentView == MS) Show(MS);
-            r = await Task.Run(() => RunWithInput(cm.Exe, [.. args, "--backend", "cpu"], null));
+            Say($"Das Motiv entsteht auf dem Prozessor – das dauert etwa {ImageAiKit.CpuMinutes(cm.Model, size, size)} Minuten …");
+            r = await SdRun(cm.Exe, [.. args, "--backend", "cpu"], _ => { }, ct);
+            if (r.Exit == Cli.Cancelled) { TryDelete(png); _coverCancelled = true; return null; }
         }
         _core.Audit.Append(Principal.LocalOwner.Name, "musik.cover.motiv", $"{cm.Model.Id} exit={r.Exit}");
         return r.Ok && File.Exists(png) ? png : null;
+        }
+        finally { if (ReferenceEquals(_coverCts, cts)) _coverCts = null; cts.Dispose(); }
     }
+
+    CancellationTokenSource? _coverCts;
+    bool _coverCancelled;
+    /// <summary>T-0790 (M2b): laufendes Cover-Motiv abbrechen – beendet nur den eigenen sd-cli-Prozess.</summary>
+    public void MsCoverCancel() => _coverCts?.Cancel();
 
     /// <summary>Cover für ein Lied erstellen: Motiv (KI, eigenes Foto oder Farbfläche) + Schrift im Layout. Gibt die Datei zurück.</summary>
     /// <param name="auto">Automatisch nach einem neuen Lied: pausiert die Musik-KI nie (dann notfalls auf dem Prozessor).</param>
@@ -67,11 +81,12 @@ public partial class MainWindow
         if (Songs.Get(songId) is not { } s) return null;
         var sd = seed ?? (s.CoverSeed == 0 ? Random.Shared.Next(1, 1_000_000) : s.CoverSeed);
         var lay = layout ?? s.CoverLayout; var name = artist ?? s.Artist;
-        _msArtBusy = true; _msMsg = "Das Cover entsteht …"; if (CurrentView == MS) Show(MS);
+        _msArtBusy = true; _coverCancelled = false; _msMsg = "Das Cover entsteht …"; if (CurrentView == MS) Show(MS);
         string? motif = null; var ownPhoto = photo is not null && File.Exists(photo);
         try
         {
             motif = ownPhoto ? photo : await CoverMotif(SongCover.Prompt(s.Style, s.Title, sd, s.CoverHint), sd, !auto);
+            if (_coverCancelled) { _msMsg = "Cover abgebrochen – das bisherige Cover bleibt."; _core.Audit.Append(Principal.LocalOwner.Name, "musik.cover.abgebrochen", s.Id); return null; } // T-0790 (M2b)
             var dir = Path.Combine(Path.GetDirectoryName(s.File)!, "Cover"); Directory.CreateDirectory(dir);
             var file = Path.Combine(dir, $"{DevStudio.SafeName(s.Title)}-{sd}.jpg");
             await Task.Run(() => File.WriteAllBytes(file, ComposeCover(motif, s.Title, name, lay, s.Id)));
@@ -224,12 +239,14 @@ public partial class MainWindow
             if (await PickMedia("ms-art-photo", ["*.png", "*.jpg", "*.jpeg", "*.webp"]) is { } f) await MsMakeCover(s.Id, null, null, f, (artist.Text ?? "").Trim());
         });
         own.IsEnabled = !_msArtBusy;
+        var coverStop = new Button { Name = "ms-cover-cancel", Content = "Cover abbrechen", FontSize = 12, IsVisible = _msArtBusy && _coverCts is not null }; // T-0790 (M2b)
+        coverStop.Click += (_, _) => { MsCoverCancel(); _msMsg = "Cover wird abgebrochen …"; Show(MS); };
         var hint = CoverModel() is null && CoverImageOverride is null
             ? P("Für gemalte Motive: in der KI-Bibliothek unter „Bilder erzeugen“ FLUX.2 klein einrichten (frei nutzbar, Apache-2.0). Bis dahin: eigenes Foto oder Farbfläche.", Muted, 11)
             : CoverImageOverride is null && CoverModel() is { Model.Image.LicenseNotice: { } lic } // T-0790: SD/SDXL Turbo nur mit sichtbarem Lizenzhinweis
-                ? P("Die Bild-KI malt ein Motiv zu Stil und Stimmung, Trendo setzt Titel und Name mit echter Schrift darauf (1400 × 1400). ⚠ " + lic, Brush.Parse("#FACC15"), 11)
+                ? NieKuerzen(P("Die Bild-KI malt ein Motiv zu Stil und Stimmung, Trendo setzt Titel und Name mit echter Schrift darauf (1400 × 1400). ⚠ " + lic, Brush.Parse("#FACC15"), 11))
                 : P("Die Bild-KI malt ein Motiv zu Stil und Stimmung, Trendo setzt Titel und Name mit echter Schrift darauf (1400 × 1400).", Muted, 11);
-        sp.Children.Add(layouts); sp.Children.Add(artist); sp.Children.Add(new WrapPanel { Children = { make, Spacer(own) } }); sp.Children.Add(hint);
+        sp.Children.Add(layouts); sp.Children.Add(artist); sp.Children.Add(new WrapPanel { Children = { make, Spacer(own), Spacer(coverStop) } }); sp.Children.Add(hint);
         sp.Children.Add(MsCoverPlus(s)); // V15: Beschreibung, bewegtes Cover
         return sp;
 

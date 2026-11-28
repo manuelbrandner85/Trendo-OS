@@ -234,4 +234,152 @@ public class T0790_FluxBildKi_Ui
         }
         finally { w.Close(); }
     }
+
+    // ---------- Korrekturrunde 2 (M2b): jeder Bild-Weg warnt ohne Grafikkarte und lässt sich abbrechen ----------
+
+    /// <summary>sd-cli-Ersatz, der wie auf einem PC ohne Grafikkarte startet und dann auf „Abbrechen“ wartet.</summary>
+    static Func<string, IReadOnlyList<string>, Action<string>, CancellationToken, Task<Cli.Result>> CpuFake(Action onCancel) => async (exe, args, line, ct) =>
+    {
+        line("[I] Version: Flux.2 klein  --- diffusion_engine.cpp:975");
+        line("[I] flash attention auto: CPU -> on (CPU) --- flash_attn.cpp:66");
+        try { await Task.Delay(TimeSpan.FromMinutes(5), ct); } catch (OperationCanceledException) { onCancel(); return new Cli.Result(Cli.Cancelled, "", "Abgebrochen"); }
+        return new Cli.Result(1, "", "zu lange");
+    };
+
+    static async Task Until(Func<bool> ok, string what) { for (var i = 0; i < 500 && !ok(); i++) await Pump(1); Assert.True(ok(), what); }
+
+    /// <summary>Studio-Programm: Karte mit Warnung und „Abbrechen“, Klick beendet den Lauf.</summary>
+    static async Task CardCancel(MainWindow w, string key, Task run)
+    {
+        w.Show(key); await Pump();
+        await Until(() => w.TryFind<TextBlock>("bildki-text")?.Text?.Contains("Keine passende Grafikkarte") == true, "Warnung in der Karte");
+        Assert.Contains("Minuten", w.Find<TextBlock>("bildki-text").Text);
+        Assert.Contains(MainWindow.NieKuerzenKlasse, w.Find<TextBlock>("bildki-text").Classes);
+        Tap(w, "bildki-cancel");
+        await Until(() => run.IsCompleted, "Lauf beendet");
+        w.Show(key); await Pump();
+        Assert.Null(w.TryFind<Border>("bildki-card"));
+        Assert.Contains("Abgebrochen", w.ProgramMessage(key));
+    }
+
+    [AvaloniaFact(DisplayName = "T-0790 M2b Storyboard (Film): ohne Grafikkarte Warnung mit Dauer, „Abbrechen“ beendet sd-cli, kein Bild")]
+    public async Task Storyboard_cpu_cancel()
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            MainWindow.ImageAiOverride = null; Runtime(w); Model(w, "flux2-klein-4b");
+            var cancelled = false; w.SdRunOverride = CpuFake(() => cancelled = true);
+            const string K = "film-programm";
+            w.Show(K); Settle(); RealClick(w, w.Find<Button>("prog-tpl-kurzfilm")); Settle(); RealClick(w, w.Find<Button>("prog-cmd-film-shots")); Settle();
+            var d = w.ProgramActive(K)!;
+            var run = w.FilmStoryboardImage(d);
+            await CardCancel(w, K, run);
+            Assert.False(await run); Assert.True(cancelled);
+            Assert.Empty(Directory.GetFiles(root, "storyboard-*.png", SearchOption.AllDirectories));
+        }
+        finally { w.SdRunOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0790 M2b Ideenskizze (Künstlerstudio): ohne Grafikkarte Warnung mit Dauer, „Abbrechen“ beendet sd-cli")]
+    public async Task Ideenskizze_cpu_cancel()
+    {
+        var (w, _, _) = Ui.Open();
+        try
+        {
+            MainWindow.ImageAiOverride = null; Runtime(w); Model(w, "flux2-klein-4b");
+            var cancelled = false; w.SdRunOverride = CpuFake(() => cancelled = true);
+            w.Show(MainWindow.ArtKey); Settle(); RealClick(w, w.Find<Button>("prog-tpl-quer")); Settle();
+            var d = w.ProgramActive(MainWindow.ArtKey)!;
+            var run = w.ArtIdeaSketch(d, "ein Baum am See");
+            await CardCancel(w, MainWindow.ArtKey, run);
+            Assert.True(cancelled); Assert.Empty(d.List("refs"));
+        }
+        finally { w.SdRunOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0790 M2b Szenenbilder (Videos mit KI): ohne Grafikkarte Warnung mit Dauer, „Abbrechen“ – keine weiteren Szenen")]
+    public async Task Szenenbilder_cpu_cancel()
+    {
+        var (w, _, _) = Ui.Open();
+        try
+        {
+            MainWindow.ImageAiOverride = null; Runtime(w); Model(w, "flux2-klein-4b");
+            var runs = 0; var inner = CpuFake(() => { });
+            w.SdRunOverride = (e, a, l, c) => { runs++; return inner(e, a, l, c); };
+            const string K = "video-ki-programm";
+            w.Show(K); Settle(); RealClick(w, w.Find<Button>("prog-tpl-beispiel")); Settle(); RealClick(w, w.Find<Button>("prog-cmd-video-plan")); Settle();
+            var d = w.ProgramActive(K)!;
+            var run = w.VideoImages(d);
+            await CardCancel(w, K, run);
+            Assert.Equal(0, await run); Assert.Equal(1, runs);
+        }
+        finally { w.SdRunOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0790 M2b Musik-Cover: ohne Grafikkarte Warnung mit Dauer, „Cover abbrechen“ beendet sd-cli, altes Cover bleibt")]
+    public async Task Cover_cpu_cancel()
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            MainWindow.CoverImageOverride = null; Runtime(w); Model(w, "flux2-klein-4b");
+            var cancelled = false; w.SdRunOverride = CpuFake(() => cancelled = true);
+            var dir = Path.Combine(root, "musik-test"); Directory.CreateDirectory(dir);
+            var f = Path.Combine(dir, "lied.mp3"); File.WriteAllBytes(f, "ID3"u8.ToArray());
+            var s = new SongLibrary(root).Add(new MusicSong { Title = "Lied", Style = "Jazz", Seconds = 30, File = f });
+            w.MusicStudioSelect(s.Id); w.Show("musik-studio"); await Pump();
+            var run = w.MsMakeCover(s.Id, 5);
+            await Until(() => w.MsMessage.Contains("Keine passende Grafikkarte"), "Warnung im Musik-Status");
+            Assert.Contains("Minuten", w.MsMessage); Assert.Contains("Cover abbrechen", w.MsMessage);
+            w.Show("musik-studio"); await Pump();
+            Assert.True(w.Find<Button>("ms-cover-cancel").IsVisible);
+            Tap(w, "ms-cover-cancel");
+            await Until(() => run.IsCompleted, "Cover beendet");
+            Assert.Null(await run); Assert.True(cancelled);
+            Assert.Contains("Cover abgebrochen", w.MsMessage);
+            Assert.Equal("", new SongLibrary(root).Get(s.Id)!.CoverFile);
+        }
+        finally { w.SdRunOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0790 M2b Musikvideo: Figurenbild ohne Grafikkarte – Warnung im Status, „Abbrechen“ beendet den laufenden sd-cli-Prozess")]
+    public async Task Musikvideo_cpu_cancel()
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            Runtime(w); Model(w, "flux2-klein-4b");
+            var cancelled = false; w.SdRunOverride = CpuFake(() => cancelled = true);
+            var f = Path.Combine(root, "lied.mp3"); File.WriteAllBytes(f, "ID3"u8.ToArray());
+            var s = new SongLibrary(root).Add(new MusicSong { Title = "Lied", Style = "pop", Lyrics = "[Strophe]\nIch warte am Meer", Seconds = 10, File = f });
+            w.StemSplitOverride = (src, dir) => { Directory.CreateDirectory(dir); File.WriteAllBytes(Path.Combine(dir, "begleitung.wav"), [1]); File.WriteAllBytes(Path.Combine(dir, "gesang.wav"), [1]); return Task.FromResult(true); };
+            w.SectionsOverride = _ => Task.FromResult<string?>("""{"bpm":120,"duration":10,"sections":[{"start":0,"end":10,"energy":1.0}]}""");
+            w.SingersOverride = _ => Task.FromResult<string?>("""{"singers":[{"id":0,"gender":"w","voice":"Alt"}],"phrases":[{"start":1,"end":5,"singer":0}]}""");
+            w.WordsOverride = _ => Task.FromResult<string?>(null);
+            w.ThemeOverride = _ => Task.FromResult<string?>(null);
+            var wan = 0;
+            w.VideoKiOverride = (exe, args) => { wan++; return Task.FromResult(true); };
+            w.MusicStudioSelect(s.Id); w.MsDetailTab("video"); w.Show("musik-studio"); await Pump();
+            await w.MsScriptPlan(s.Id); await Pump();
+            var run = w.MsRenderVideo(s.Id, preview: true);
+            await Until(() => w.MsMessage.Contains("Keine passende Grafikkarte"), "Warnung im Musikvideo-Status");
+            Assert.Contains("Minuten", w.MsMessage);
+            w.MsRenderCancel();
+            await Until(() => run.IsCompleted, "Musikvideo beendet");
+            Assert.Equal(0, await run); Assert.True(cancelled);
+            Assert.Equal(0, wan); // nach dem Abbruch startet keine Video-KI mehr
+            Assert.Contains("Abgebrochen", w.MsMessage);
+        }
+        finally { w.SdRunOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0790 N6: nur die gekennzeichneten T-0790-Hinweise bleiben in „Einfach“ ungekürzt – ältere „…-license“-Elemente wie auf main")]
+    public void NeverShorten_only_marked()
+    {
+        var text = string.Join(" ", Enumerable.Repeat("Wort", 40));
+        foreach (var name in new[] { "au-foley-license", "au-license", "fp-pick-license", "mb-license", "mb-license-badge", "kilib-license-x" })
+            Assert.True(MainWindow.CanOneLine(new TextBlock { Name = name, Text = text }), name); // der Name allein schützt nicht mehr
+        Assert.False(MainWindow.CanOneLine(MainWindow.NieKuerzen(new TextBlock { Name = "kilib-license-sdxl-turbo", Text = text })));
+    }
 }

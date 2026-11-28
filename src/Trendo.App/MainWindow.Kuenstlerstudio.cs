@@ -361,19 +361,21 @@ public partial class MainWindow
         _progMsg[ArtKey] = $"Posenpuppe „{pz.Name}“ liegt gesperrt ganz unten – darüber zeichnen. Später ausblenden oder löschen.";
     }
 
-    async Task ArtIdeaSketch(ProgramDocument d, string prompt)
+    internal async Task ArtIdeaSketch(ProgramDocument d, string prompt)
     {
         if (_artAiBusy) { _progMsg[ArtKey] = "Die Ideenskizze wird schon gemalt – einen Moment."; Show(ArtKey); return; }
         if (string.IsNullOrWhiteSpace(prompt)) { _progMsg[ArtKey] = "Beschreibe kurz, was die Skizze zeigen soll."; Show(ArtKey); return; }
         if (ImageAiKit.Blocked(prompt) is { } why) { _progMsg[ArtKey] = why; Show(ArtKey); return; }
         var cm = ImageAiOverride is null ? CoverModel() : null;
-        if (ImageAiOverride is null && (cm is null || _opt.Isolated)) { _progMsg[ArtKey] = "Die lokale Bild-KI ist noch nicht eingerichtet – unter „Bilder mit KI“ einrichten (kostenlos, läuft auf deinem PC)."; Show(ArtKey); return; }
+        if (ImageAiOverride is null && (cm is null || (_opt.Isolated && SdRunOverride is null))) // T-0790: Tests nur mit ersetztem sd-cli
+        { _progMsg[ArtKey] = "Die lokale Bild-KI ist noch nicht eingerichtet – unter „Bilder mit KI“ einrichten (kostenlos, läuft auf deinem PC)."; Show(ArtKey); return; }
         _artAiBusy = true;
         try
         {
             var dir = ArtDir("ideen"); var seed = Random.Shared.Next(1, 1_000_000);
             var png = Path.Combine(dir, $"idee-{DateTime.Now:yyyyMMdd-HHmmss}-{seed}.png");
             var full = prompt.Trim() + ", rough pencil concept sketch, loose lines, monochrome";
+            var bct = BildKiBegin(ArtKey, "Die lokale Bild-KI skizziert eine Idee …");
             _progMsg[ArtKey] = "Die lokale Bild-KI skizziert eine Idee …"; Show(ArtKey);
             bool ok; var size = ImageAiOverride is null ? cm!.Value.Model.Image!.Size : 512; // T-0790: Größe aus den Modelldaten
             using (await GpuSlot("bild", "Ideenskizze"))
@@ -382,7 +384,9 @@ public partial class MainWindow
                 else
                 {
                     var args = ImageModelArgs(cm!.Value.Model, full, "", "", png, size, size, seed);
-                    var r = await Task.Run(() => RunWithInput(cm.Value.Exe, args, null)); ok = r.Ok;
+                    var r = await SdRunMitHinweis(cm.Value.Model, cm.Value.Exe, args, png, size, size, 1, t => BildKiSay(ArtKey, t), bct); // T-0790 (M2b)
+                    if (r.Exit == Cli.Cancelled) { TryDelete(png); _progMsg[ArtKey] = "Abgebrochen – es wurde keine Skizze gemalt."; return; }
+                    ok = r.Ok;
                 }
             }
             if (!ok || !File.Exists(png)) { _progMsg[ArtKey] = "Die Bild-KI hat keine Skizze geliefert."; return; }
@@ -392,7 +396,7 @@ public partial class MainWindow
             _progMsg[ArtKey] = "Ideenskizze liegt rechts als Referenz – nur als Anregung, gemalt wird von dir." + (cm?.Model.Image?.LicenseNotice is { } lic ? " " + lic : "");
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { _progMsg[ArtKey] = FriendlyError.Say(ex); }
-        finally { _artAiBusy = false; Show(ArtKey); }
+        finally { _artAiBusy = false; BildKiEnd(); Show(ArtKey); }
     }
 
     // ---------- K6 Skizze säubern, Vorfärben ----------
