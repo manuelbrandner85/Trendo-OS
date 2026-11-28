@@ -242,7 +242,7 @@ int SdCli()
     var model = KiLibrary.ImageModels(store.ImageAllowed).FirstOrDefault(store.ModelReady);
     if (model is null) return Blocked("Kein Bildmodell der KI-Bibliothek ist geladen (FLUX.2 klein fehlt, SD/SDXL Turbo ist nicht zugelassen).");
     var o = Path.Combine(outDir, "bild.png");
-    var (w, h) = (512, 512);
+    var (w, h) = (model.Image!.Size, model.Image.Size); // T-0790 (N5): Größe aus den Modelldaten (FLUX.2 klein 1024)
     var prompt = ImageAiKit.FullPrompt("ein Leuchtturm an der Küste bei Sonnenuntergang", ImageAiKit.Styles[0].Id);
     Say($"Modell {model.Name} ({model.License}), {w}×{h}, {model.Image!.Steps} Schritte");
     var r = Run(exe, [.. KiLibrary.ImageArgs(model, f => store.ModelFile(model, f), prompt, o, w, h, 42)], outDir, 1_200_000);

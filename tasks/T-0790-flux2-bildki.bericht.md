@@ -64,5 +64,47 @@ Zweig `claude/T-0790-flux2-bildki`, Basis main `ede581291` (0.9.115). Version un
 - Mindest-RAM 24 GB für FLUX.2 klein ist eine Schätzung aus 15,2 GB Gewichten im Arbeitsspeicher; auf einem 16-GB-PC nicht gemessen. Eine GGUF-Fassung (leejet/FLUX.2-klein-4B-GGUF, unsloth/Qwen3-4B-GGUF, in der Doku genannt) wäre kleiner – Vorschlag für später.
 - `requirements.yaml` unverändert. Vorschlag: Eintrag für „Bild-KI FLUX.2 klein 4B (Apache-2.0), SD/SDXL nur zugelassen“ mit Beleg `reports/T-0790/`.
 
+## Korrekturrunde 1 (Gegenprüfung, 28.11.2026)
+- **H1:** `docs/improvement-42/studio-capability-matrix.md` mit `TRENDO_UPDATE_MATRIX=1` neu erzeugt (1 Zeile, Text aus `CapabilityCatalog.cs:54`). `PromptActionTests.Matrix_deckt_den_Katalog` lief danach wirklich grün. Korrektur zum ersten Bericht: Dort stand „Capability“ im Filter, `PromptActionTests` lief aber nicht mit. Diesmal liefen alle Core-Klassen zu geänderten Core-Dateien (Liste unten).
+- **M1:** Einrichtungstext formatiert nur die Zahl deutsch (de-DE); „FLUX.2“ bleibt. Test: `DoesNotContain("FLUX,2")`.
+- **M2:** „Bilder mit KI“ liest die sd-cli-Ausgabe zeilenweise (`Cli.RunStreamAsync`). Meldet sd-cli `auto: CPU ->` bzw. findet Vulkan kein Gerät, steht sofort da: „Keine passende Grafikkarte gefunden …, ein Bild dauert so etwa N Minuten (für 2 Bilder …)“, mit „Weiterlaufen lassen“ und „Abbrechen“ (auch in „Einfach“ ungekürzt). Die Schätzung beruht auf 193 s je Schritt, gemessen am 28.11.2026 auf einem Ryzen 7 5700X.
+  - „Abbrechen“ (immer sichtbar während des Malens) beendet über ein CancellationToken nur den eigenen sd-cli-Prozess samt Unterprozessen. Danach kein weiteres Bild, kein zweiter Versuch.
+  - In der Bedienzeile von FLUX.2 klein steht der Satz für PCs ohne passende Grafikkarte.
+  - Trendo setzt keine Treiber-Umgebungsvariablen und schreibt nichts in die Registry.
+  - Tests: `Cpu_detection` (Core, echte Rohlog-Zeilen) und `Cpu_notice_and_cancel` (UI, Fake-Ausgabe über `SdRunOverride`).
+- **M3:**
+  - Musikvideo: Lizenzhinweis im Bereich (`ms-vk-license`) und in der Abschlussmeldung, wenn die Start- und Figurenbilder mit zugelassenem SDXL/SD entstehen.
+  - Claude-Ausweichweg „bild“ (läuft jetzt über denselben `SdRun`): Bei Erfolg kommt der Hinweis als Rückmeldung zurück und steht im Chat, im Werkzeugschritt, beim Spiele-Konzeptbild und bei den UGS-Assets.
+  - Tests: `Claude_bild_notice`, `Musikvideo_notice_and_provenance`.
+- **N1:** Die Zulassungsdatei liest Trendo nur noch über eine abgesicherte Hilfe (IOException, UnauthorizedAccessException, SecurityException; über 64 KB oder unbekannte Kennungen zählen nicht). Beim Zulassen wird die Datei sauber neu geschrieben. Test `Allowed_file_garbage` (Binär-Müll und Ordner statt Datei).
+- **N3:** Lizenzhinweis nach der Lizenz vom 05.07.2024 vorsichtig formuliert:
+  - Umsatzgrenze 1 Mio. USD und Registrierung bleiben.
+  - „Powered by Stability AI“ gilt bei Weitergabe des Modells, abgeleiteter Modelle oder darauf beruhender Produkte.
+  - Erzeugte Bilder sind laut Begriffsbestimmung keine abgeleiteten Werke.
+  - „Bitte selbst prüfen …“.
+- **N4:**
+  - Neben jedem Musikvideo-Figuren- und Startbild liegt jetzt ein Herkunftsnachweis (Modell-Id und Lizenz).
+  - `VideoAiKit.SceneSource` hat `Model`/`License`; „Videos mit KI“ übernimmt sie je KI-Szenenbild aus dessen Nachweis.
+  - Tests: `Provenance_read_and_video` und `Musikvideo_notice_and_provenance`.
+- **N5:** Echtlauf-Station nimmt die Größe aus `Image.Size`. In `reports/T-0790/echtlauf-umgebung.txt` ist der überzählige Backslash entfernt, `SHA256SUMS` neu gerechnet (`sha256sum -c` OK).
+- **N2:** bleibt. Im Code kommentiert: „Ausprobieren“ ist eine ausdrückliche Einzelwahl mit Lizenzhinweis daneben.
+- **N6:** notiert, nicht umgesetzt.
+- **Rot:** M1 ist auf `afb9662` sicher rot (das alte `.Replace('.', ',')` erzeugt „FLUX,2“). M2, M3, N1 und N4 brauchen neue Schnittstellen (`SdRunOverride`, `CpuNotice`, `ProvenanceOf`, `SceneSource.Model`), die Tests übersetzen auf dem alten Stand also nicht. Die Rot-Prüfung lief diesmal nicht in einem eigenen Arbeitsbaum.
+- **Nicht im Bild geprüft:** die Warnkarte „keine Grafikkarte“. Sie erscheint nur während eines laufenden Malens und ist per UI-Test abgedeckt.
+- **Offen:** Die Prozessor-Erkennung mit Abbrechen gibt es nur in „Bilder mit KI“. Cover, Storyboard, Ideenskizze, Szenenbilder und Musikvideo rechnen ohne Grafikkarte weiter still. Cover hat schon einen eigenen Prozessor-Weg mit Meldung.
+- **Wirklich gelaufene Tests (Korrekturrunde 1):**
+  - **Core:** 32 Klassen in einem Lauf, 402 bestanden, 3 übersprungen (`*Real*`/Open3d ohne Werkzeug), 0 Fehler.
+    - PromptActionTests 87, NoFixedUserTests 1, GameStage3Tests 19, T0790FluxBildKiTests 9, KiLibraryTests 6, KiPyAppsTests 2, MusicVideoRenderTests 2, MusicToolsTests 6, VisionVideoT0699Tests 10
+    - KreativKitsTests 6, KreativKits2Tests 5, KreativKits3Tests 11, KreativKits4Tests 17, KuenstlerTests 25
+    - BueroTests 19, DeckDesignTests 10, DocMarkdownTests 3, DocMarkdownRealTests 1, DocScanTests 9, FormulareTests 8, PdfWerkstattTests 11
+    - ObjectDetectTests 6, ObjectDetectRealTests 2, Open3dTests 4, BasicPitchTests 8, CliEncodingTests 1, RechteKern 8
+    - T0779QuizKurseTests 14, T0788StammbaumTests 44, WebDesignSeiteAnlegenTests 11, WissenAdapterTests 2, WissenStudiosTests 38
+  - **App:** 22 Klassen.
+    - T0790_FluxBildKi_Ui 6/6, T0738_KiEchtlaeufe_Ui 5 (2 übersprungen ohne Umgebung), KiLibraryUiTests 4, MusikCoverUiTests 2
+    - KreativStudios2_Ui 5, KreativStudios3_Ui 5, Kuenstlerstudio_Ui 6, ClaudeFallback_Ui 3
+    - GameStage3_Ui 4, GameDesignDoc_Ui 13, GameUgs_Ui 3, MusikVideoKiUiTests 2, VideoGen_Ui 1, VisionVideoT0699_Ui 5 (2 übersprungen)
+    - KiChecksumLive_Ui 1 (übersprungen), KiPy_Ui 3, Kie_Ui 3, DesignPaket3_Ui 14, MusikSuno_Ui 11, UebersichtVorschlaege_Ui 13, KiTeamEchtlauf_Ui 1 (übersprungen)
+    - DesignPaket1_Ui 31: im ersten Lauf 1 Fehler („V-06: … Einleitung einer Seite wird nie gekürzt“), in zwei Wiederholungen direkt danach 31/31. Vermutlich ein wackliger Test, bitte im Volltest beachten.
+
 ## Berührte Dateien
-`.gitattributes`; `src/Trendo.Core/W2/KiLibrary.cs`, `KiLibraryStore.cs`, `MusicVideoRender.cs`, `src/Trendo.Core/Kreativ/KreativKits2.cs`, `src/Trendo.Core/PromptAction/CapabilityCatalog.cs`; `src/Trendo.App/MainWindow.ClaudeFallback.cs`, `.FilmSchnitt.cs`, `.Freigabe.cs`, `.KiLibrary.cs`, `.KreativStudios2.cs`, `.KreativStudios3.cs`, `.Kuenstlerstudio.cs`, `.MusikCover.cs`, `.MusikVideoKi.cs`, `.ProgGameStage3.cs`, `.Uebersicht.cs`; `tools/echtlauf/Trendo.Echtlauf/Program.cs`, `tools/Trendo.Render/Program.cs` (`TRENDO_KILIB_KIND`); Tests `tests/Trendo.Core.Tests/T0790FluxBildKiTests.cs`, `tests/Trendo.App.Tests/T0790FluxBildKiUiTests.cs`, `T0738KiEchtlaeufeUiTests.cs`, `MusikCoverUiTests.cs`, `KreativStudios3UiTests.cs`; `reports/T-0790/*`; `tasks/T-0790-flux2-bildki*.md`.
+`.gitattributes`; `src/Trendo.Core/W2/KiLibrary.cs`, `KiLibraryStore.cs`, `MusicVideoRender.cs`, `src/Trendo.Core/Kreativ/KreativKits2.cs`, `src/Trendo.Core/PromptAction/CapabilityCatalog.cs`; `src/Trendo.App/MainWindow.ClaudeFallback.cs`, `.FilmSchnitt.cs`, `.Freigabe.cs`, `.KiLibrary.cs`, `.KreativStudios2.cs`, `.KreativStudios3.cs`, `.Kuenstlerstudio.cs`, `.MusikCover.cs`, `.MusikVideoKi.cs`, `.ProgGameStage3.cs`, `.Uebersicht.cs`; `tools/echtlauf/Trendo.Echtlauf/Program.cs`, `tools/Trendo.Render/Program.cs` (`TRENDO_KILIB_KIND`); Tests `tests/Trendo.Core.Tests/T0790FluxBildKiTests.cs`, `tests/Trendo.App.Tests/T0790FluxBildKiUiTests.cs`, `T0738KiEchtlaeufeUiTests.cs`, `MusikCoverUiTests.cs`, `KreativStudios3UiTests.cs`; `reports/T-0790/*`; `tasks/T-0790-flux2-bildki*.md`.; Korrekturrunde 1 zusätzlich: `docs/improvement-42/studio-capability-matrix.md`, `src/Trendo.Core/Kreativ/KreativKits3.cs`, `src/Trendo.App/MainWindow.ProgGameDesign.cs`, `.ProgGameUgs.cs`.

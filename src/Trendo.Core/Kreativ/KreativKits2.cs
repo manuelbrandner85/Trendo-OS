@@ -380,6 +380,41 @@ public static partial class ImageAiKit
         KiLibrary.ImageArgs(m, file, FullPrompt(prompt, style), output, w, h, seed,
             m.Image?.Layout == KiImageLayout.SingleFile ? (string.IsNullOrWhiteSpace(negative) ? Negative : negative) : null, vaeTiling: true);
 
+    /// <summary>T-0790: Zeigt eine Zeile der sd-cli-Ausgabe, dass ohne Grafikkarte gerechnet wird? stable-diffusion.cpp meldet beim Start je Baustein,
+    /// auf welchem Gerät er läuft – „flash attention auto: CPU -> …“ bzw. „conv2d direct auto: CPU -> …“ (mit Grafikkarte steht dort „Vulkan0 -> …“).
+    /// Gesehen im Rohlog vom 28.11.2026 (Fassung master-1015-e41fbcf), dazu die ggml-Meldung, dass Vulkan kein Gerät fand.</summary>
+    public static bool RunsOnCpu(string? line) =>
+        line is not null && (Regex.IsMatch(line, @"\bauto: CPU ->") || line.Contains("ggml_vulkan: No devices found", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("ggml_vulkan: Found 0 Vulkan devices", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>T-0790: Grobe Dauer je Bild ohne Grafikkarte, in Minuten. Gemessen 28.11.2026 mit FLUX.2 klein 1024 × 1024 auf einem
+    /// AMD Ryzen 7 5700X: 193 s je Schritt – bei 4 Schritten plus Laden und Dekodieren rund 15 Minuten. Andere Modelle: nach Fläche und Schritten hochgerechnet.</summary>
+    public static int CpuMinutes(KiLibraryModel m, int w, int h)
+    {
+        var steps = m.Image?.Steps ?? 4;
+        var perStep = 193.0 * (w * (double)h) / (1024.0 * 1024) * (m.Image?.Layout == KiImageLayout.Flux2 ? 1 : 0.4);
+        return Math.Max(1, (int)Math.Ceiling((steps * perStep + 120) / 60));
+    }
+
+    /// <summary>T-0790: Deutliche Meldung, wenn sd-cli keine Grafikkarte findet.</summary>
+    public static string CpuNotice(KiLibraryModel m, int w, int h, int count) =>
+        $"⚠ Keine passende Grafikkarte gefunden – die Bild-KI rechnet jetzt auf dem Prozessor. Ein Bild dauert so etwa {CpuMinutes(m, w, h)} Minuten" +
+        (count > 1 ? $" (für {count} Bilder rund {CpuMinutes(m, w, h) * count} Minuten)" : "") + ". Du kannst es weiterlaufen lassen oder abbrechen.";
+
+    /// <summary>T-0790: Modell und Lizenz aus dem Herkunftsnachweis neben einem Bild (Datei.png.json) – null, wenn keiner da oder unlesbar.</summary>
+    public static (string? Model, string? License) ProvenanceOf(string png)
+    {
+        try
+        {
+            var f = png + ".json";
+            if (!File.Exists(f) || new FileInfo(f).Length > 256 * 1024) return (null, null);
+            using var j = JsonDocument.Parse(File.ReadAllText(f));
+            string? S(string k) => j.RootElement.ValueKind == JsonValueKind.Object && j.RootElement.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+            return (S("Model"), S("License"));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return (null, null); }
+    }
+
     /// <summary>T-0738: Fehlerausgabe von sd-cli in einen Was-tun-Satz übersetzen (null = unbekannt). Grundlage sind die Meldungen von
     /// stable-diffusion.cpp/ggml (Vulkan) bei vollem Grafikspeicher, fehlender/kaputter Modelldatei und Zeitüberschreitung.</summary>
     public static string? ErrorHint(string? output)

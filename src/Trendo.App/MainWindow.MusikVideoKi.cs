@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Trendo.Core;
+using Trendo.Core.Kreativ;
 using Trendo.Core.Media;
 
 namespace Trendo.App;
@@ -89,6 +90,17 @@ public partial class MainWindow
         return ["-m", model, "-p", prompt, "-n", negative, "-o", png, "--steps", "6", "--cfg-scale", "1.5", "-W", w.ToString(inv), "-H", h.ToString(inv), "--seed", seed.ToString(inv), "--vae-tiling", "--offload-to-cpu"];
     }
 
+    /// <summary>T-0790 (N4): Herkunft neben Figuren- und Startbild – Modell-Id und Lizenz der tatsächlich genutzten Bild-KI.</summary>
+    void MvStillProvenance(string png, string prompt, int seed, int w, int h)
+    {
+        var m = CoverModel()?.Model;
+        try { ImageAiKit.WriteProvenance(png, new("stable-diffusion.cpp", m?.Id ?? "test", prompt, "", "", seed, w, h, DateTime.UtcNow, "", License: m?.License)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _core.Audit.Append(Principal.LocalOwner.Name, "musik.video.herkunft.fehler", e.Message); }
+    }
+
+    /// <summary>T-0790 (M3): Lizenzhinweis, wenn die Start- und Figurenbilder mit einem zugelassenen SD/SDXL Turbo entstehen (sonst leer).</summary>
+    string MvStillNotice => CoverModel() is { Model.Image.LicenseNotice: { } lic } ? " ⚠ Start- und Figurenbilder: " + lic : "";
+
     /// <summary>B3: Figurenbild je Figur (einmal; danach Bezug für jede Einstellung).</summary>
     async Task<string?> FigureImage(MusicSong s, MusicScript.Figure f, CancellationToken ct)
     {
@@ -99,6 +111,7 @@ public partial class MainWindow
         using var gpu = await GpuSlot("bild", "Figurenbild " + f.Role, ct);
         var (fw, fh) = MusicVideoRender.KeyframeSize(_mvFmt == "9:16", MvStillFlux);
         var ok = await Tool(exe, MvStillArgs(MusicVideoRender.FigurePrompt(f, s.Style), MusicScript.Negative, png, fw, fh, 4242 + f.Id.Sum(ch => ch)), ct);
+        if (ok && File.Exists(png)) MvStillProvenance(png, MusicVideoRender.FigurePrompt(f, s.Style), 4242 + f.Id.Sum(ch => ch), fw, fh);
         return ok && File.Exists(png) ? png : null;
     }
 
@@ -120,6 +133,7 @@ public partial class MainWindow
             var seed = x.Seed + k * 977;
             var ok = await Tool(exe, MvStillArgs(MusicVideoRender.KeyframePrompt(x, prompt, people), MusicVideoRender.KeyframeNegative(people), png, w, h, seed), ct);
             if (!ok || !File.Exists(png)) return null;
+            MvStillProvenance(png, MusicVideoRender.KeyframePrompt(x, prompt, people), seed, w, h);
             if (!CheckReady) return png;
             var chk = await CheckClip(png, x, sc0(s), null, null, k + 1);
             if (chk is null || chk.Ok) return png;
@@ -229,7 +243,7 @@ public partial class MainWindow
                 _core.Audit.Append(Principal.LocalOwner.Name, "musik.video.einstellung", $"{s.Id} #{shot.Index} {(ok ? "ok" : "rot")}: {report}");
             }
             var red = done.Values.Count(c => !c.Ok);
-            Say($"✓ {(preview ? "Vorschau" : "Endfassung")}: {done.Values.Count(c => c.Ok)} von {sc.Shots.Count} Einstellungen fertig und geprüft" + (red > 0 ? $", {red} rot – bitte ansehen: neu würfeln, ändern oder ersetzen." : ".") + " „Im Videoschnitt zusammensetzen“ legt alles auf den Takt.");
+            Say($"✓ {(preview ? "Vorschau" : "Endfassung")}: {done.Values.Count(c => c.Ok)} von {sc.Shots.Count} Einstellungen fertig und geprüft" + (red > 0 ? $", {red} rot – bitte ansehen: neu würfeln, ändern oder ersetzen." : ".") + " „Im Videoschnitt zusammensetzen“ legt alles auf den Takt." + MvStillNotice);
         }
         catch (OperationCanceledException) { Say("Abgebrochen – fertige Einstellungen bleiben, beim nächsten Start geht es dort weiter."); }
         catch (Exception e) when (e is InvalidOperationException or IOException) { Say("Musikvideo ging nicht: " + Trendo.Core.FriendlyError.Say(e)); }
@@ -295,6 +309,7 @@ public partial class MainWindow
         sp.Children.Add(fmt);
         if (!SingReady) sp.Children.Add(P("Hinweis: Ohne „Wan 2.2 S2V“ werden Gesangs-Einstellungen als Szene ohne lippensynchrones Singen erzeugt.", Brush.Parse("#FACC15"), 11));
         if (!CheckReady) sp.Children.Add(P("Hinweis: Ohne „Artefakt-Prüfung“ prüft Trendo die Einstellungen nicht auf Fehlbildungen.", Brush.Parse("#FACC15"), 11));
+        if (MvStillNotice.Length > 0) { var lic = P(MvStillNotice.Trim(), Brush.Parse("#FACC15"), 11); lic.Name = "ms-vk-license"; sp.Children.Add(lic); } // T-0790 (M3)
         var prev = ShotClips(s, "vorschau"); var fin = ShotClips(s, "final");
         if (_mvKiCts is not null)
         {

@@ -47,7 +47,11 @@ public class T0790FluxBildKiTests
         Assert.Contains("1 Million US-Dollar", KiLibrary.StabilityNotice);
         Assert.Contains("registrieren", KiLibrary.StabilityNotice);
         Assert.Contains("Powered by Stability AI", KiLibrary.StabilityNotice);
-        Assert.Contains("eigener Prüfung", KiLibrary.StabilityNotice);
+        Assert.Contains("selbst prüfen", KiLibrary.StabilityNotice);
+        // N3: korrekt nach der Lizenz (Stand 05.07.2024) – Hinweispflicht bei Weitergabe von Modell/abgeleiteten Werken/Produkten, Bilder sind keine abgeleiteten Werke
+        Assert.Contains("05.07.2024", KiLibrary.StabilityNotice);
+        Assert.Contains("Erzeugte Bilder zählen laut Lizenz nicht als abgeleitete Werke", KiLibrary.StabilityNotice);
+        Assert.DoesNotContain("Wer Bilder", KiLibrary.StabilityNotice);
     }
 
     [Fact(DisplayName = "T-0790 Kein Automatismus: liegt nur SDXL Turbo da, nimmt Trendo es nicht – erst nach „zulassen“; Sperren lässt die Dateien liegen")]
@@ -126,6 +130,65 @@ public class T0790FluxBildKiTests
             Assert.Equal("flux2-klein-4b", j.RootElement.GetProperty("Model").GetString());
             Assert.Equal("Apache-2.0", j.RootElement.GetProperty("License").GetString());
             Assert.True(j.RootElement.GetProperty("AiGenerated").GetBoolean());
+        }
+        finally { Directory.Delete(d, true); }
+    }
+
+    [Fact(DisplayName = "T-0790 N1: Zulassungsdatei mit Müll- oder Binärinhalt – nichts gilt als zugelassen, kein Absturz; Zulassen schreibt sie sauber neu")]
+    public void Allowed_file_garbage()
+    {
+        var d = Temp();
+        try
+        {
+            var store = new KiLibraryStore(d);
+            Directory.CreateDirectory(store.Root);
+            var bytes = new byte[4096]; new Random(5).NextBytes(bytes); bytes[100] = (byte)'\n';
+            File.WriteAllBytes(store.ImageAllowedFile, [.. "flux2-klein-4b\nunbekannt\n"u8.ToArray(), .. bytes]);
+            Assert.False(store.ImageAllowed("sdxl-turbo")); Assert.False(store.ImageAllowed("sd-turbo"));
+            Assert.False(store.ImageAllowed("flux2-klein-4b")); // kein Modell mit Auflagen – zählt nicht
+            Assert.False(store.ImageAllowed("unbekannt"));
+            store.SetImageAllowed(Principal.LocalOwner, Get("sdxl-turbo"), true);
+            Assert.Equal("sdxl-turbo\n", File.ReadAllText(store.ImageAllowedFile)); // Müll verworfen
+            // gesperrte Datei (Ordner statt Datei → UnauthorizedAccessException beim Lesen): ebenfalls nichts zugelassen, kein Absturz
+            File.Delete(store.ImageAllowedFile); Directory.CreateDirectory(store.ImageAllowedFile);
+            Assert.False(store.ImageAllowed("sdxl-turbo"));
+        }
+        finally { Directory.Delete(d, true); }
+    }
+
+    [Fact(DisplayName = "T-0790 M2: Prozessor statt Grafikkarte wird an der sd-cli-Ausgabe erkannt; Meldung nennt geschätzte Dauer, weiterlaufen oder abbrechen")]
+    public void Cpu_detection()
+    {
+        Assert.True(ImageAiKit.RunsOnCpu("[I] flash attention auto: CPU -> on (CPU) --- flash_attn.cpp:66")); // Rohlog ohne Vulkan, 28.11.2026
+        Assert.True(ImageAiKit.RunsOnCpu("[I] conv2d direct auto: CPU -> off (no implicit GEMM path) --- conv_direct.cpp:90"));
+        Assert.True(ImageAiKit.RunsOnCpu("ggml_vulkan: No devices found."));
+        Assert.False(ImageAiKit.RunsOnCpu("[I] flash attention auto: Vulkan0 -> on (Vulkan NVIDIA RTX) --- flash_attn.cpp:78")); // mit Grafikkarte
+        Assert.False(ImageAiKit.RunsOnCpu("load_backend: loaded CPU backend from ggml-cpu-haswell.dll")); // steht auch mit Grafikkarte da
+        Assert.False(ImageAiKit.RunsOnCpu(null));
+        var flux = Get("flux2-klein-4b");
+        Assert.InRange(ImageAiKit.CpuMinutes(flux, 1024, 1024), 13, 16); // gemessen: 193 s je Schritt, 4 Schritte
+        var t = ImageAiKit.CpuNotice(flux, 1024, 1024, 2);
+        Assert.Contains("Keine passende Grafikkarte", t); Assert.Contains("Minuten", t); Assert.Contains("für 2 Bilder", t);
+        Assert.Contains("weiterlaufen lassen oder abbrechen", t);
+        Assert.Contains("Ohne passende Grafikkarte", flux.HowTo);
+    }
+
+    [Fact(DisplayName = "T-0790 N4: Herkunft eines Bildes lesen (Modell, Lizenz); Video-Herkunft nimmt sie je Szene auf; kaputter Nachweis → nichts")]
+    public void Provenance_read_and_video()
+    {
+        var d = Temp();
+        try
+        {
+            var png = Path.Combine(d, "s.png"); File.WriteAllBytes(png, [1, 2]);
+            Assert.Equal((null, null), ImageAiKit.ProvenanceOf(png));
+            ImageAiKit.WriteProvenance(png, new("stable-diffusion.cpp", "flux2-klein-4b", "p", "", "", 1, 1024, 576, DateTime.UtcNow, "", License: "Apache-2.0"));
+            Assert.Equal(("flux2-klein-4b", "Apache-2.0"), ImageAiKit.ProvenanceOf(png));
+            File.WriteAllText(png + ".json", "{ kaputt");
+            Assert.Equal((null, null), ImageAiKit.ProvenanceOf(png));
+            var mp4 = Path.Combine(d, "v.mp4"); File.WriteAllBytes(mp4, [0]);
+            var f = VideoAiKit.WriteProvenance(mp4, new("t", [new("p", 3, "zoom", "", "ki", "abc", "flux2-klein-4b", "Apache-2.0")], 1024, 576, 3, DateTime.UtcNow, ""));
+            var txt = File.ReadAllText(f);
+            Assert.Contains("\"Model\": \"flux2-klein-4b\"", txt); Assert.Contains("\"License\": \"Apache-2.0\"", txt);
         }
         finally { Directory.Delete(d, true); }
     }

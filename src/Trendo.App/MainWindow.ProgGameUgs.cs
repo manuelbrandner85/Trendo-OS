@@ -140,7 +140,7 @@ public partial class MainWindow
         else
         {
             var (ok, msg) = await KiToolRun(tool, prompt, folder, stem + ext);
-            _progMsg[GK] = ok ? $"Fertig: {stem}{ext} im Spielordner." : msg;
+            _progMsg[GK] = ok ? $"Fertig: {stem}{ext} im Spielordner." + (msg.Length > 0 ? " ⚠ " + msg : "") : msg; // T-0790: Lizenzhinweis
         }
         Show(GK); return true;
     }

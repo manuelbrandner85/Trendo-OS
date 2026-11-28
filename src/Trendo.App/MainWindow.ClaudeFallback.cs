@@ -71,7 +71,7 @@ public partial class MainWindow
                 // das Übernehmen arbeitet über das aktive Fenster: nur wenn das der Lauf ist, sonst bleibt die Karte stehen
                 if (ClaudeNoClicks && Windows.Active?.Id is { } activeId && _claudeDocks.TryGetValue(activeId, out var activeDock) && ReferenceEquals(activeDock, dock)) { await ClaudeDraftDecide(ui.Drafts.Count - 1, "ok"); taken = true; }
             }
-            steps.Add(new ClaudeChats.Step(ok ? $"{ClaudeTools.Kinds[call.Kind].Label}: {call.File}" + (taken ? "" : " – Entwurf wartet auf deine Freigabe") : msg, false, !ok));
+            steps.Add(new ClaudeChats.Step(ok ? $"{ClaudeTools.Kinds[call.Kind].Label}: {call.File}" + (taken ? "" : " – Entwurf wartet auf deine Freigabe") + (msg.Length > 0 ? " ⚠ " + msg : "") : msg, false, !ok));
         }
         return steps;
     }
@@ -100,7 +100,7 @@ public partial class MainWindow
             case "neu":
                 ui.Drafts[index] = d; ui.Running = true; RenderChat(dock);
                 var (ok, msg) = await KiToolRun(d.Kind, d.Input, d.Folder, d.File, DraftRoot(d.ChatId));
-                ui.Running = false; if (!ok) _claudeMsg = msg;
+                ui.Running = false; if (!ok || msg.Length > 0) _claudeMsg = msg; // T-0790: auch den Lizenzhinweis zeigen
                 _core.Audit.Append(Principal.LocalOwner.Name, "claude.entwurf.neu", d.File);
                 RenderChat(dock); return;
             default:
@@ -150,7 +150,7 @@ public partial class MainWindow
         string Src() => Path.GetFullPath(Path.Combine(folder, input.Replace('/', Path.DirectorySeparatorChar)));
         _core.Audit.Append(Principal.LocalOwner.Name, "claude.werkzeug", $"{kind} {Path.GetFileName(target)}");
         if (KiToolOverride is { } o) return await o(kind, input, target) ? (true, "") : (false, $"{info.Label} hat nicht geklappt.");
-        if (_opt.Isolated) return (false, $"Testmodus: {info.Label} wird nicht ausgeführt.");
+        if (_opt.Isolated && !(kind == "bild" && SdRunOverride is not null)) return (false, $"Testmodus: {info.Label} wird nicht ausgeführt.");
         using var gpu = kind is "bild" or "video" or "verbessern" or "musik" ? await GpuSlot(kind, info.Label) : null;
         var store = KiStore;
         // T-0790: Bilder nur mit FLUX.2 klein oder einem ausdrücklich zugelassenen SD/SDXL Turbo – nie automatisch mit Lizenz-Auflagen
@@ -161,7 +161,7 @@ public partial class MainWindow
         switch (kind)
         {
             case "bild":
-                r = await Task.Run(() => RunWithInput(exe, KiLibrary.ImageArgs(m, f => store.ModelFile(m, f), input, target, m.Image!.Size, m.Image.Size), null)); break;
+                r = await SdRun(exe, KiLibrary.ImageArgs(m, f => store.ModelFile(m, f), input, target, m.Image!.Size, m.Image.Size), _ => { }, CancellationToken.None); break; // T-0790: wie „Bilder mit KI“, 1 h Zeitlimit
             case "video":
                 r = await Task.Run(() => RunWithInput(exe, ["-M", "vid_gen", "--diffusion-model", F(0), "--t5xxl", F(1), "--vae", F(2), "-p", input, "--cfg-scale", "6.0", "--sampling-method", "euler", "-W", "832", "-H", "480", "--video-frames", "33", "--flow-shift", "3.0", "--offload-to-cpu", "-o", target], null)); break;
             case "verbessern":
@@ -191,7 +191,8 @@ public partial class MainWindow
                 catch (Exception e) when (e is HttpRequestException or InvalidOperationException or IOException or TaskCanceledException or System.Text.Json.JsonException) { return (false, "Musik: " + e.Message); }
             default: return (false, "Unbekanntes Werkzeug.");
         }
-        return r.Ok && File.Exists(target) ? (true, "") : (false, $"{info.Label} hat nicht geklappt: " + Short(string.IsNullOrWhiteSpace(r.Err) ? r.Out : r.Err));
+        // T-0790: Bei Erfolg mit einem zugelassenen SD/SDXL Turbo kommt der Lizenzhinweis als Meldung zurück (sonst leer)
+        return r.Ok && File.Exists(target) ? (true, kind == "bild" && m.Image?.LicenseNotice is { } lic ? lic : "") : (false, $"{info.Label} hat nicht geklappt: " + Short(string.IsNullOrWhiteSpace(r.Err) ? r.Out : r.Err));
     }
 
     /// <summary>Werkzeugleiste über dem Eingabefeld: Bild, Video, Verbessern, Musik, Vorlesen, Diktieren – kostenlos auf dem PC.</summary>
@@ -242,7 +243,7 @@ public partial class MainWindow
         ui.Running = false;
         var draft = Path.Combine(DraftRoot(chat.Id), file.Replace('/', Path.DirectorySeparatorChar));
         if (ok) ui.Drafts.Add(new ClaudeDraft(kind, input, file, draft, chat.Folder, chat.Id));
-        chats.Add(studio, chat.Id, new ClaudeChats.Msg("assistant", ok ? $"{label}: Entwurf fertig – sieh ihn dir an und übernimm ihn, wenn er passt." : "⚠ " + msg, [], DateTimeOffset.Now, null, 0, null, null, "KI-Bibliothek (auf diesem PC)"));
+        chats.Add(studio, chat.Id, new ClaudeChats.Msg("assistant", ok ? $"{label}: Entwurf fertig – sieh ihn dir an und übernimm ihn, wenn er passt." + (msg.Length > 0 ? " ⚠ " + msg : "") : "⚠ " + msg, [], DateTimeOffset.Now, null, 0, null, null, "KI-Bibliothek (auf diesem PC)"));
         RenderChatList(dock); RenderChat(dock);
         if (ok && kind == "vorlesen" && !_opt.Isolated) Launch(draft); // vorlesen: gleich anhören
     }

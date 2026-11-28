@@ -414,7 +414,9 @@ public partial class MainWindow
                 go.Click += async (_, _) =>
                 {
                     if (string.IsNullOrWhiteSpace(p.Text)) { status.Text = "Bitte zuerst beschreiben, was zu sehen sein soll."; return; }
-                    // T-0790: Schritte, Größe und Dateien aus den Modelldaten (FLUX.2 klein: 4 Schritte, 1024 × 1024, drei Dateien)
+                    // T-0790: Schritte, Größe und Dateien aus den Modelldaten (FLUX.2 klein: 4 Schritte, 1024 × 1024, drei Dateien).
+                    // N2 (Gegenprüfung): „Ausprobieren“ startet genau das angeklickte Modell, auch ein nicht zugelassenes SD/SDXL Turbo – das ist eine
+                    // ausdrückliche Einzelwahl der Person, der Lizenzhinweis steht direkt darüber (kilib-try-license). Keine automatische Wahl.
                     var o = Out(".png"); var size = m.Image?.Size ?? 512;
                     await Run(go, KiLibrary.ImageArgs(m, f => store.ModelFile(m, f), p.Text!, o, size, size), null, o, "Das Bild entsteht … (je nach PC einige Sekunden bis Minuten)");
                 };

@@ -175,7 +175,8 @@ public static class KiLibrary
         // (gemessen 28.11.2026 auf der RTX 5070: höchstens 10,1 GB belegt, 1024 × 1024 in 19 s; die Gewichte liegen dabei im Arbeitsspeicher).
         new("flux2-klein-4b", KiKind.BildErzeugen, KiRuntime.StableDiffusionCpp, "FLUX.2 klein 4B (beste Wahl)", "", 15.0, 24, "Apache-2.0",
             "fotoechte und gemalte Bilder, 1024 × 1024, frei nutzbar auch für Verkauf",
-            "Beschreibung eintippen, „Bild erzeugen“ – 4 Schritte, mit Grafikkarte (ab 12 GB) etwa 20 Sekunden. Rund 15 GB liegen dabei im Arbeitsspeicher.",
+            "Beschreibung eintippen, „Bild erzeugen“ – 4 Schritte, mit Grafikkarte (ab 12 GB) etwa 20 Sekunden. Rund 15 GB liegen dabei im Arbeitsspeicher. " +
+            "Ohne passende Grafikkarte rechnet der Prozessor – dann dauert ein Bild rund eine Viertelstunde; Trendo sagt das beim Malen und lässt dich abbrechen.",
             [new(Hf + "Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/diffusion_models/flux-2-klein-4b.safetensors", "flux-2-klein-4b.safetensors", 7_751_105_712,
                 "ec3d4e733a771f61c052fb4856c48b336c55eaf2c65487c2a1faeb9bbda7a343", HfLfsFlux2),
              new(Hf + "Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors", "qwen_3_4b.safetensors", 8_044_982_048,
@@ -295,10 +296,13 @@ public static class KiLibrary
     const string HfLfsFlux2 = "Hugging Face, SHA-256 des Git-LFS-Objekts (API tree von Comfy-Org/Flux-2-Klein-4B, Stand 5b3abca5, abgefragt am 28.11.2026)";
 
     /// <summary>T-0790: Lizenzhinweis für SD/SDXL Turbo – steht beim Einrichten, beim Zulassen und bei jedem Erzeugen sichtbar da.
-    /// Inhalt nach LICENSE.md von stabilityai/sdxl-turbo (Stability AI Community License), nachgelesen am 28.11.2026.</summary>
-    public const string StabilityNotice = "Lizenzhinweis: Dieses Modell steht unter der Stability AI Community License. Kostenlos nur bis 1 Million US-Dollar Jahresumsatz; " +
-        "wer es geschäftlich nutzt, muss sich bei Stability AI registrieren (stability.ai/community-license). Wer Bilder, Produkte oder das Modell weitergibt, " +
-        "muss gut sichtbar „Powered by Stability AI“ angeben. Nutzung nur nach eigener Prüfung der Lizenz – frei nutzbar ist FLUX.2 klein (Apache-2.0).";
+    /// Inhalt nach LICENSE.md von stabilityai/sdxl-turbo (Stability AI Community License, „Last Updated: July 5, 2024“), nachgelesen am 28.11.2026:
+    /// Umsatzgrenze 1 Mio. USD, Registrierung bei geschäftlicher Nutzung, „Powered by Stability AI“ bei Weitergabe des Modells, abgeleiteter Werke oder
+    /// darauf beruhender Produkte; erzeugte Bilder zählen laut Begriffsbestimmung nicht als „Derivative Works“. Bewusst vorsichtig formuliert.</summary>
+    public const string StabilityNotice = "Lizenzhinweis: Dieses Modell steht unter der Stability AI Community License (Stand 05.07.2024). Kostenlos ist es nur bis 1 Million US-Dollar Jahresumsatz; " +
+        "wer es geschäftlich nutzt, muss sich bei Stability AI registrieren (stability.ai/community-license). Wer das Modell, ein daraus abgeleitetes Modell oder ein Produkt, " +
+        "das darauf beruht, weitergibt, muss unter anderem „Powered by Stability AI“ angeben. Erzeugte Bilder zählen laut Lizenz nicht als abgeleitete Werke. " +
+        "Bitte selbst prüfen, ob die Lizenz zu deiner Nutzung passt – ohne diese Auflagen nutzbar ist FLUX.2 klein (Apache-2.0).";
 
     /// <summary>T-0790: Reihenfolge der Bild-KI. Zuerst die Modelle, die Trendo selbst wählen darf (FLUX.2 klein); SDXL/SD Turbo nur, wenn die Person
     /// sie ausdrücklich zugelassen hat (<paramref name="allowed"/>) – automatisch nie.</summary>

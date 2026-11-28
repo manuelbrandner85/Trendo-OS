@@ -85,7 +85,7 @@ public partial class MainWindow
         var file = $"medien/konzept-{DateTime.Now:yyyyMMdd-HHmmss}-{Math.Abs(idea.Title.GetHashCode()) % 1000}.png";
         _gcImageNotes[idea.Title] = "Bild wird erzeugt …"; Show(GK);
         var (ok, msg) = await KiToolRun("bild", GameConcept.ImagePrompt(idea), folder, file);
-        if (ok) { _gcImages[idea.Title] = Path.GetFullPath(Path.Combine(folder, file.Replace('/', Path.DirectorySeparatorChar))); _gcImageNotes.Remove(idea.Title); }
+        if (ok) { _gcImages[idea.Title] = Path.GetFullPath(Path.Combine(folder, file.Replace('/', Path.DirectorySeparatorChar))); if (msg.Length > 0) _gcImageNotes[idea.Title] = "⚠ " + msg; else _gcImageNotes.Remove(idea.Title); } // T-0790: Lizenzhinweis
         else _gcImageNotes[idea.Title] = "Kein Konzeptbild: " + msg;
         GameRefresh();
     }

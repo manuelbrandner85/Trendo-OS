@@ -251,7 +251,13 @@ public partial class MainWindow
                 _progMsg[VideoAiKey] = "FFmpeg konnte das Video nicht schreiben." + (last.Length > 0 ? " " + KreativSafe.Cut(last, 200) : "");
                 return null;
             }
-            var src = scenes.Select((s, i) => new VideoAiKit.SceneSource(s.Prompt, s.Seconds, s.Motion, s.Caption, s.Clip.Length > 0 ? "ki-video" : i < sources.Count ? sources[i] : "eigen", Sha256File(s.Clip.Length > 0 ? s.Clip : s.Image))).ToList();
+            // T-0790 (N4): bei KI-Szenenbildern Modell und Lizenz aus deren Herkunftsnachweis übernehmen
+            var src = scenes.Select((s, i) =>
+            {
+                var kind = s.Clip.Length > 0 ? "ki-video" : i < sources.Count ? sources[i] : "eigen";
+                var (model, license) = kind == "ki" && s.Image.Length > 0 ? ImageAiKit.ProvenanceOf(s.Image) : (null, null);
+                return new VideoAiKit.SceneSource(s.Prompt, s.Seconds, s.Motion, s.Caption, kind, Sha256File(s.Clip.Length > 0 ? s.Clip : s.Image), model, license);
+            }).ToList();
             var gen = "Trendo OS – Videos mit KI (FFmpeg: " + (scenes.Any(s => s.Clip.Length > 0) ? "KI-Videoclips Wan 2.2 und " : "") + "Schlüsselbilder mit Kamerafahrt" + (voices.Count > 0 ? ", Sprecher Piper" : "") + (music is not null ? ", Musik" : "") + (srt is not null ? ", Untertitel" : "") + ")";
             VideoAiKit.WriteProvenance(output, new(gen, src, w, h, VideoAiKit.Total(scenes.Select(s => s.Seconds).ToList()), DateTime.UtcNow, "", src.Any(s => s.Source is "ki" or "ki-video")));
             if (srt is not null && !File.Exists(Path.ChangeExtension(output, ".srt"))) File.Copy(srt, Path.ChangeExtension(output, ".srt"));

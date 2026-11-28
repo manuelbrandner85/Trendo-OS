@@ -267,7 +267,9 @@ public static partial class VideoAiKit
     /// <summary>Was die Szene im Video ist – ehrlich benannt.</summary>
     public static string Kind(Scene s) => s.Clip.Length > 0 ? "KI-Video (bewegt)" : s.Image.Length > 0 ? "Bild mit Kamerafahrt" : "noch kein Bild";
 
-    public sealed record SceneSource(string Prompt, double Seconds, string Motion, string Caption, string Source, string ImageSha);
+    /// <param name="Model">T-0790: Bild-KI, die das Szenenbild gemalt hat (z. B. „flux2-klein-4b“), sonst null.</param>
+    /// <param name="License">T-0790: Lizenz dieses Modells (z. B. „Apache-2.0“).</param>
+    public sealed record SceneSource(string Prompt, double Seconds, string Motion, string Caption, string Source, string ImageSha, string? Model = null, string? License = null);
     public sealed record Provenance(string Generator, IReadOnlyList<SceneSource> Scenes, int Width, int Height, double Seconds, DateTime CreatedUtc, string Sha256, bool AiGenerated = true);
 
     /// <summary>Herkunftsnachweis neben dem Video (Datei.mp4.json): Szenen, woher jedes Bild kommt (KI oder eigenes Bild), Prüfsummen.</summary>

@@ -794,7 +794,8 @@ public partial class MainWindow
         var model = KiLibrary.ImageModels(store.ImageAllowed).Any(store.ModelReady);
         if (exe && model) return _opt.Isolated && !KiRealToolsInTests ? ("Bild-KI im Testmodus aus", "Im Testmodus startet Trendo keine Bild-KI.") : null;
         var flux = KiLibrary.ImageModels(_ => false).First();
-        var fluxText = $"ein Bildmodell ({flux.Name.Split(" (")[0]}, {flux.Bytes / (double)(1L << 30):0.#} GB, frei nutzbar)".Replace('.', ',');
+        var gb = (flux.Bytes / (double)(1L << 30)).ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("de-DE")); // nur die Zahl deutsch – „FLUX.2“ bleibt
+        var fluxText = $"ein Bildmodell ({flux.Name.Split(" (")[0]}, {gb} GB, frei nutzbar)";
         var what = !exe && !model ? "das Programm stable-diffusion.cpp (sd-cli.exe) und " + fluxText : !exe ? "das Programm stable-diffusion.cpp (sd-cli.exe)" : fluxText;
         var shortText = !exe && !model ? "Bild-KI fehlt" : !exe ? "Bildprogramm fehlt" : "Bildmodell fehlt"; // kurz: der Hinweis steht im Menüband (V-01: Arbeitsfläche oben)
         var stability = KiLibrary.OfKind(KiKind.BildErzeugen).Any(m => m.Image is { Auto: false } && store.ModelReady(m) && !store.ImageAllowed(m.Id))
@@ -875,13 +876,15 @@ public partial class MainWindow
         if (!ImgDirOk(d.Text("dir"))) d.Set("dir", Guid.NewGuid().ToString("N"), "Bildordner"); // ältere Dokumente: Ordner einmal festlegen
         var dir = ImgDir(d);
         Directory.CreateDirectory(dir);
-        _imgAiBusy = true; var made = new List<string>(); string? why2 = null; ImgAiLastLog = "";
+        _imgAiBusy = true; var made = new List<string>(); string? why2 = null; ImgAiLastLog = ""; var cancelled = false;
+        var cts = _imgAiCts = new CancellationTokenSource(); _imgAiCpu = false; _imgAiCpuOk = false;
+        string Busy(int i) => (_imgAiCpu && cm is { } cpuM ? ImageAiKit.CpuNotice(cpuM.Model, w, h, count - i) + " " : "") + $"Male Bild {i + 1} von {count} …";
         try
         {
             for (var i = 0; i < count; i++)
             {
                 var seed = ImageAiKit.Seed(baseSeed, i); // gleicher Startwert = gleiche Bilder
-                _progMsg[ImgAiKey] = $"Male Bild {i + 1} von {count} …"; Show(ImgAiKey);
+                _progMsg[ImgAiKey] = Busy(i); Show(ImgAiKey);
                 var png = Path.Combine(dir, $"bild-{DateTime.Now:yyyyMMdd-HHmmss}-{seed}.png");
                 bool ok;
                 using (await GpuSlot("bild", "Bild mit KI"))
@@ -889,10 +892,21 @@ public partial class MainWindow
                     if (ImageAiOverride is { } o) ok = await o(ImageAiKit.FullPrompt(prompt, d.Text("style")), seed, png, w, h);
                     else
                     {
+                        // T-0790 (M2): Ausgabe zeilenweise lesen – findet sd-cli keine Grafikkarte, sagt Trendo das sofort mit geschätzter Dauer;
+                        // „Abbrechen“ beendet nur den eigenen sd-cli-Prozess (samt Unterprozessen). Trendo setzt dabei keine Treiber-Umgebung.
+                        var idx = i;
+                        void Line(string l)
+                        {
+                            if (_imgAiCpu || !ImageAiKit.RunsOnCpu(l)) return;
+                            _imgAiCpu = true;
+                            _core.Audit.Append(Principal.LocalOwner.Name, "bild-ki.prozessor", cm!.Value.Model.Id);
+                            _ui.Post(() => { if (!_imgAiBusy) return; _progMsg[ImgAiKey] = Busy(idx); if (CurrentView == ImgAiKey) Show(ImgAiKey); });
+                        }
                         var args = ImageModelArgs(cm!.Value.Model, prompt, d.Text("style"), d.Text("negative"), png, w, h, seed);
-                        var r = await Task.Run(() => RunWithInput(cm.Value.Exe, args, null));
+                        var r = await SdRun(cm.Value.Exe, args, Line, cts.Token);
                         ImgAiLog(cm.Value.Exe, args, r);
-                        if ((!r.Ok || !File.Exists(png)) && !args.Contains("--offload-to-cpu")) { r = await Task.Run(() => RunWithInput(cm.Value.Exe, [.. args, "--offload-to-cpu"], null)); ImgAiLog(cm.Value.Exe, [.. args, "--offload-to-cpu"], r); }
+                        if (r.Exit != Cli.Cancelled && (!r.Ok || !File.Exists(png)) && !args.Contains("--offload-to-cpu")) { r = await SdRun(cm.Value.Exe, [.. args, "--offload-to-cpu"], Line, cts.Token); ImgAiLog(cm.Value.Exe, [.. args, "--offload-to-cpu"], r); }
+                        if (r.Exit == Cli.Cancelled) { cancelled = true; TryDelete(png); break; }
                         ok = r.Ok;
                         if (!ok || !File.Exists(png)) why2 = ImageAiKit.ErrorHint(r.Err + "\n" + r.Out);
                     }
@@ -902,12 +916,22 @@ public partial class MainWindow
                 made.Add(png);
                 d.Edit("Bild gemalt", x => { if (x["images"] is not JsonArray a) x["images"] = a = []; a.Add(png); });
             }
-            if (made.Count > 0) { _progMsg[ImgAiKey] = $"{made.Count} Bild(er) fertig. Neben jedem Bild liegt der Herkunftsnachweis." + (cm?.Model.Image?.LicenseNotice is { } lic ? " " + lic : ""); _core.Audit.Append(Principal.LocalOwner.Name, "bild-ki.malen", $"{made.Count} Bilder"); }
+            if (cancelled) { _progMsg[ImgAiKey] = $"Abgebrochen – {made.Count} Bild(er) sind fertig, der Rest wurde nicht gemalt."; _core.Audit.Append(Principal.LocalOwner.Name, "bild-ki.abgebrochen", $"{made.Count} Bilder"); }
+            else if (made.Count > 0) { _progMsg[ImgAiKey] = $"{made.Count} Bild(er) fertig. Neben jedem Bild liegt der Herkunftsnachweis." + (cm?.Model.Image?.LicenseNotice is { } lic ? " " + lic : ""); _core.Audit.Append(Principal.LocalOwner.Name, "bild-ki.malen", $"{made.Count} Bilder"); }
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { _progMsg[ImgAiKey] = ex.Message; }
-        finally { _imgAiBusy = false; Show(ImgAiKey); }
+        finally { _imgAiBusy = false; _imgAiCts = null; cts.Dispose(); Show(ImgAiKey); }
         return made.Count;
     }
+
+    CancellationTokenSource? _imgAiCts;
+    bool _imgAiCpu, _imgAiCpuOk;
+    /// <summary>T-0790: Tests – sd-cli ersetzen (Programm, Argumente, Zeilen-Rückmeldung, Abbruch → Ergebnis). Ohne: der echte Prozess über <see cref="Cli.RunStreamAsync"/>.</summary>
+    public Func<string, IReadOnlyList<string>, Action<string>, CancellationToken, Task<Cli.Result>>? SdRunOverride { get; set; }
+    Task<Cli.Result> SdRun(string exe, IReadOnlyList<string> args, Action<string> onLine, CancellationToken ct) =>
+        SdRunOverride is { } o ? o(exe, args, onLine, ct) : Cli.RunStreamAsync(exe, args, Path.GetDirectoryName(exe), onLine, ct, timeoutMs: 3_600_000);
+    /// <summary>T-0790: Malen abbrechen – beendet nur den eigenen sd-cli-Prozess.</summary>
+    public void ImgCancel() => _imgAiCts?.Cancel();
 
     /// <summary>Rohausgabe eines sd-cli-Laufs festhalten (Befehl mit Argumenten, Exitcode, Ausgabe).</summary>
     void ImgAiLog(string exe, IReadOnlyList<string> args, Cli.Result r) =>
@@ -923,8 +947,22 @@ public partial class MainWindow
         var go = new Button { Name = "img-go", Content = _imgAiBusy ? "Malt …" : "Bilder malen", Padding = new Thickness(18, 8), IsEnabled = !_imgAiBusy, FontSize = 14 };
         go.Classes.Add("accent");
         go.Click += (_, _) => _ = ImgGenerate(d);
-        sp.Children.Add(KrCard(new StackPanel { Spacing = 8, Children = { box, new WrapPanel { Children = { go, new TextBlock { Text = $"Stil: {style.Label} · Format: {fmt.Label}", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0) } } } } }, "img-card"));
+        // T-0790 (M2): während des Malens abbrechen – beendet nur den eigenen sd-cli-Prozess
+        var stop = new Button { Name = "img-cancel", Content = "Abbrechen", Padding = new Thickness(14, 8), Margin = new Thickness(8, 0, 0, 0), IsVisible = _imgAiBusy && _imgAiCts is not null };
+        stop.Click += (_, _) => { ImgCancel(); _progMsg[ImgAiKey] = "Wird abgebrochen …"; Show(ImgAiKey); };
+        sp.Children.Add(KrCard(new StackPanel { Spacing = 8, Children = { box, new WrapPanel { Children = { go, stop, new TextBlock { Text = $"Stil: {style.Label} · Format: {fmt.Label}", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0) } } } } }, "img-card"));
         if (ImageAiKit.Blocked(d.Text("prompt")) is { } why && d.Text("prompt").Length > 0) sp.Children.Add(P("⚠ " + why, Brush.Parse("#F5A524"), 12));
+        // T-0790 (M2): ohne Grafikkarte deutlich fragen – weiterlaufen lassen oder abbrechen
+        if (_imgAiBusy && _imgAiCpu && !_imgAiCpuOk && ImageAiOverride is null && CoverModel() is { } cpuM)
+        {
+            var (cw, ch) = ImageAiKit.Size(d.Text("format"), cpuM.Model.Image?.Size ?? 1024);
+            var t = P(ImageAiKit.CpuNotice(cpuM.Model, cw, ch, 1), Brush.Parse("#FACC15"), 12.5); t.Name = "img-cpu-text";
+            var keep = new Button { Name = "img-cpu-continue", Content = "Weiterlaufen lassen" };
+            keep.Click += (_, _) => { _imgAiCpuOk = true; Show(ImgAiKey); };
+            var cancel = new Button { Name = "img-cpu-cancel", Content = "Abbrechen", Margin = new Thickness(6, 0, 0, 0) };
+            cancel.Click += (_, _) => { ImgCancel(); _progMsg[ImgAiKey] = "Wird abgebrochen …"; Show(ImgAiKey); };
+            sp.Children.Add(KrCard(new StackPanel { Spacing = 8, Children = { t, new WrapPanel { Children = { keep, cancel } } } }, "img-cpu"));
+        }
         // T-0790: Malt Trendo mit einem ausdrücklich zugelassenen SD/SDXL Turbo, steht der Lizenzhinweis deutlich über den Bildern
         if (ImageAiOverride is null && CoverModel() is { Model.Image.LicenseNotice: { } lic } lm) { var l = P($"⚠ {lm.Model.Name}: {lic}", Brush.Parse("#FACC15"), 12); l.Name = "img-license"; sp.Children.Add(l); }
         var imgs = ImgList(d).Where(p => KreativSafe.LocalFile(p, KreativSafe.MaxImageBytes)).Reverse().ToList();

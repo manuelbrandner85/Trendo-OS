@@ -30,19 +30,29 @@ public sealed class KiLibraryStore(string toolsRoot)
     /// je Zeile eine Modell-Kennung in „ki/bild-zugelassen.txt“. Die Modelldateien selbst bleiben dabei unberührt.</summary>
     public string ImageAllowedFile => Path.Combine(Root, "bild-zugelassen.txt");
 
-    public bool ImageAllowed(string id)
+    public bool ImageAllowed(string id) => AllowedIds().Contains(id);
+
+    /// <summary>T-0790: Zugelassene Kennungen lesen – nur bekannte Modelle mit Lizenz-Auflagen zählen. Fehlt die Datei, ist sie nicht lesbar,
+    /// zu groß oder voller Müll, gilt nichts als zugelassen (kein Absturz).</summary>
+    HashSet<string> AllowedIds()
     {
-        try { return File.Exists(ImageAllowedFile) && File.ReadAllLines(ImageAllowedFile).Any(l => l.Trim() == id); }
-        catch (IOException) { return false; }
+        try
+        {
+            var fi = new FileInfo(ImageAllowedFile);
+            if (!fi.Exists || fi.Length > 64 * 1024) return [];
+            var known = KiLibrary.Models.Where(m => m.Image is { Auto: false }).Select(m => m.Id).ToHashSet();
+            return File.ReadAllLines(ImageAllowedFile).Select(l => l.Trim()).Where(known.Contains).ToHashSet();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { return []; }
     }
 
     /// <summary>T-0790: Modell mit Lizenz-Auflagen für Bilder zulassen oder wieder sperren (nur ausdrücklich, mit Audit-Eintrag).
-    /// Bildmodelle, die Trendo ohnehin selbst wählt (FLUX.2 klein), brauchen das nicht.</summary>
+    /// Bildmodelle, die Trendo ohnehin selbst wählt (FLUX.2 klein), brauchen das nicht. Unlesbarer oder unbekannter Inhalt wird dabei verworfen.</summary>
     public void SetImageAllowed(Principal by, KiLibraryModel m, bool allowed, AuditLog? audit = null)
     {
         if (m.Image is not { Auto: false }) throw new ArgumentException($"{m.Name} braucht keine eigene Zulassung.", nameof(m));
         Rbac.DemandSoftware(by, "ki.image.allow " + m.Id, audit);
-        var ids = File.Exists(ImageAllowedFile) ? File.ReadAllLines(ImageAllowedFile).Select(l => l.Trim()).Where(l => l.Length > 0).ToList() : [];
+        var ids = AllowedIds().Order(StringComparer.Ordinal).ToList();
         ids.Remove(m.Id);
         if (allowed) ids.Add(m.Id);
         Directory.CreateDirectory(Root);

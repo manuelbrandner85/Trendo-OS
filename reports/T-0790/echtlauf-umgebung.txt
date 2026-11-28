@@ -2,7 +2,7 @@ T-0790 Echtlauf – Umgebung und Prüfsummen (28.11.2026)
 
 Laufzeit: stable-diffusion.cpp master-1015-e41fbcf, offizielles Release-Paket
   https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1015-e41fbcf/sd-master-e41fbcf-bin-win-vulkan-x64.zip
-  Größe 29744345 Bytes, SHA-256 \259ceeb62f1069190d24c85ea1c4549d2d61deb0ef712510dbe98d79ce93a38b (Katalog KiLibrary.RuntimeInfo: 29744345 / 259ceeb6…a38b)
+  Größe 29744345 Bytes, SHA-256 259ceeb62f1069190d24c85ea1c4549d2d61deb0ef712510dbe98d79ce93a38b (Katalog KiLibrary.RuntimeInfo: 29744345 / 259ceeb6…a38b)
   geladen in einen eigenen Temp-Ordner, nicht nach TrendoWerkzeuge
 
 Modelldateien: vorhandene ComfyUI-Dateien (models/diffusion_models, text_encoders, vae), nur gelesen; im eigenen Werkzeugordner als NTFS-Harte-Links eingehängt (nicht kopiert, nicht verschoben), SHA-256 gegen KiLibrary:
