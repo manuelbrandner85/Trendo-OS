@@ -29,13 +29,16 @@ public class T0792_Anhalten_Ui
             using var cts = new CancellationTokenSource();
             var text = new string('x', 300_000); // weit über dem Pipe-Puffer
             var sw = Stopwatch.StartNew();
-            var run = w.ToolRunAsync(Ping, ["-n", "120", "127.0.0.1"], text, cts.Token);
+            // T-0794 (4): das Programm läuft 600 s und liest nie – das Schreiben endet also frühestens nach 600 s. Die Schwelle ist großzügig
+            // (bis 120 s auf langsamen oder ausgelasteten PCs), bleibt aber weit vor dem Ende des Schreibens: der Abbruch greift, nicht das Programmende.
+            var run = w.ToolRunAsync(Ping, ["-n", "600", "127.0.0.1"], text, cts.Token);
             await Task.Delay(1500);
             Assert.False(run.IsCompleted);
+            var cancelAt = sw.Elapsed;
             cts.Cancel();
-            var r = await run.WaitAsync(TimeSpan.FromSeconds(45)); // großzügig, aber endlich – vorher blieb das Schreiben bis zum Programmende hängen
+            var r = await run.WaitAsync(TimeSpan.FromSeconds(300)); // endlich, aber weit weg von 600 s
             Assert.Equal(Cli.Cancelled, r.Exit);
-            Assert.True(sw.Elapsed < TimeSpan.FromSeconds(30), $"dauerte {sw.Elapsed.TotalSeconds:0} s");
+            Assert.True(sw.Elapsed - cancelAt < TimeSpan.FromSeconds(120), $"Abbruch dauerte {(sw.Elapsed - cancelAt).TotalSeconds:0} s – das Schreiben hätte erst nach 600 s geendet");
         }
         finally { w.Close(); }
     }
@@ -107,17 +110,16 @@ public class T0792_Anhalten_Ui
             // eigener Ersatz für den Musik-Server (harmloses Warteprogramm), damit sichtbar wird, ob Trendo ihn beendet
             dummy = Process.Start(new ProcessStartInfo(Ping, ["-n", "120", "127.0.0.1"]) { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true })!;
             typeof(MainWindow).GetField("_aceServer", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(w, dummy);
-            // 1. „Ausprobieren“ in der KI-Bibliothek erzeugt gerade Musik (wird nie fertig)
+            // T-0794: „Ausprobieren“ reiht sich jetzt wie Trendo Musik in die Grafikkarten-Warteschlange ein – darum zuerst Claude-Musik,
+            // dann die Probe (sie wartet und zählt schon als Nutzer des gemeinsamen Servers)
+            var folder = Path.Combine(root, "projekt"); Directory.CreateDirectory(folder);
+            using var cts = new CancellationTokenSource();
+            var run = w.KiToolRun("musik", "Pop", folder, "medien/lied.mp3", null, cts.Token, null);
+            await Until(() => ace.Queries > 2 || run.IsCompleted, "Claude-Musik läuft");
             w.Show("ki-bibliothek"); Settle(); w.KiLibraryShow(KiKind.Musik, "ace-step"); Settle();
             w.Find<TextBox>("kilib-prompt").Text = "ruhiger Jazz";
             var go = w.Find<Button>("kilib-run"); go.BringIntoView(); Settle(); RealClick(w, w.Find<Button>("kilib-run"));
-            await Until(() => ace.Queries > 0, "Bibliothek fragt nach dem Stand");
-            // 2. Claude-Musik startet und wird angehalten
-            var folder = Path.Combine(root, "projekt"); Directory.CreateDirectory(folder);
-            using var cts = new CancellationTokenSource();
-            var before = ace.Queries;
-            var run = w.KiToolRun("musik", "Pop", folder, "medien/lied.mp3", null, cts.Token, null);
-            await Until(() => ace.Queries > before + 2 || run.IsCompleted, "Claude-Musik läuft");
+            await Until(() => w.AceLibRuns > 0, "Probe wartet");
             cts.Cancel();
             var (ok, msg) = await run.WaitAsync(TimeSpan.FromSeconds(30));
             Assert.False(ok); Assert.Contains("angehalten", msg);

@@ -191,10 +191,11 @@ public partial class MainWindow
                 if (r.Ok && File.Exists(outBase + ".txt") && !File.Exists(target)) File.Move(outBase + ".txt", target);
                 break;
             case "musik":
+                string? aceTask = null;
                 try
                 {
                     if (!await EnsureAceServer(_ => { })) return (false, "Die Musik-KI ließ sich nicht starten.");
-                    var client = AceClient; var task = await client.SubmitAsync(new AceStepClient.Song(input, "", 60, "de"), ct);
+                    var client = AceClient; var task = aceTask = await client.SubmitAsync(new AceStepClient.Song(input, "", 60, "de"), ct);
                     for (var t0 = DateTime.UtcNow; DateTime.UtcNow - t0 < TimeSpan.FromMinutes(30); await Task.Delay(AceClientOverride is null ? 3000 : 10, ct))
                     {
                         var st = await client.QueryAsync(task, ct);
@@ -208,8 +209,14 @@ public partial class MainWindow
                     // T-0792 (M1): angehalten – nicht weiter warten, halbe Datei weg. Läuft sonst kein Lied, beendet Trendo seinen eigenen
                     // Musik-Server, damit das angefangene Stück nicht weiterrechnet (er startet beim nächsten Lied von selbst neu); nie einen fremden Prozess.
                     TryDelete(target);
-                    if (_msRunning.Count == 0 && Volatile.Read(ref _aceLibRuns) == 0) StopOwnAce("Claude-Musik angehalten"); // nur wenn sonst niemand den Server nutzt
-                    return (false, $"{info.Label}: angehalten – es wurde kein Entwurf erzeugt.");
+                    var stopped = false;
+                    if (_msRunning.Count == 0 && Volatile.Read(ref _aceLibRuns) == 0 && _aceServer is { HasExited: false }) { StopOwnAce("Claude-Musik angehalten"); stopped = _aceServer is null; } // nur wenn sonst niemand den Server nutzt
+                    // T-0794 (2): ACE-Step 1.5 kann einen einzelnen Auftrag nicht abbrechen. Die API kennt nur /release_task, /query_result,
+                    // /create_random_sample, /format_input, /v1/models, /v1/audio, /health (acestep/api_server.py, Stand 55476ee vom 28.08.2026) und die
+                    // Status 0 = wartet/läuft, 1 = fertig, 2 = fehlgeschlagen (docs/en/API.md, Abschnitt 3) – kein Abbruch-Endpunkt, kein Status „abgebrochen“.
+                    // Läuft der Server für andere weiter, rechnet das schon abgeschickte Stück also zu Ende – das sagt Trendo ehrlich.
+                    return (false, $"{info.Label}: angehalten – es wurde kein Entwurf erzeugt." + (aceTask is not null && !stopped
+                        ? " Die Musik-KI rechnet das schon begonnene Stück im Hintergrund noch zu Ende (ein einzelner Auftrag lässt sich dort nicht abbrechen); Trendo übernimmt es nicht." : ""));
                 }
                 catch (Exception e) when (e is HttpRequestException or InvalidOperationException or IOException or TaskCanceledException or System.Text.Json.JsonException) { return (false, "Musik: " + e.Message); }
             default: return (false, "Unbekanntes Werkzeug.");

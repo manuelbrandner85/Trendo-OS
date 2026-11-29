@@ -27,11 +27,14 @@ public partial class MainWindow
     private string _aceModel = AceStepClient.TurboModel;
     public string AceModel => _aceModel;
 
-    private async Task<bool> EnsureAceServer(Action<string> say, string model = AceStepClient.TurboModel)
+    /// <param name="probe">T-0794: Aufruf aus „Ausprobieren“ selbst – sonst darf der Server nicht umgestartet werden, solange eine Probe läuft.</param>
+    private async Task<bool> EnsureAceServer(Action<string> say, string model = AceStepClient.TurboModel, bool probe = false)
     {
         var client = AceClient;
         if (AceClientOverride is not null) { var ok = await client.HealthyAsync(); if (ok) _aceModel = model; return ok; }
         // anderes Modell nötig (M10): Trendos eigenen Server mit dem anderen Modell neu starten – beide zugleich passen nicht in den Grafikspeicher
+        if (model != _aceModel && _aceServer is { HasExited: false } && !probe && AceLibRuns > 0)
+        { say("Die Musik-KI wird gerade unter „Ausprobieren“ in der KI-Bibliothek genutzt – bitte warten, bis das Stück dort fertig ist."); return false; } // T-0794 (1)
         if (model != _aceModel && _aceServer is { HasExited: false } old)
         {
             say(model == AceStepClient.BaseModel ? "Musik-KI lädt das Grundmodell (für Verlängern) …" : "Musik-KI lädt wieder das schnelle Modell …");
@@ -89,6 +92,10 @@ public partial class MainWindow
         var lang = new ComboBox { Name = "kilib-language", ItemsSource = AceStepClient.Languages.Select(x => x.Name).ToArray(), SelectedIndex = 0, Width = 160 };
         ToolTip.SetTip(lang, "Sprache des Gesangs – ACE-Step singt in 50 Sprachen.");
         var go = new Button { Name = "kilib-run", Content = "Musik erzeugen", Background = Accent };
+        // T-0794 (1): die Probe reiht sich wie Trendo Musik in die Grafikkarten-Warteschlange ein und lässt sich abbrechen
+        var stop = new Button { Name = "kilib-music-cancel", Content = "Abbrechen", IsVisible = false };
+        CancellationTokenSource? probeCts = null;
+        stop.Click += (_, _) => { probeCts?.Cancel(); status.Text = "Wird abgebrochen …"; };
         var warned = false;
         go.Click += async (_, _) =>
         {
@@ -104,23 +111,26 @@ public partial class MainWindow
             var seconds = MusicLengths[Math.Clamp(len.SelectedIndex, 0, MusicLengths.Length - 1)].Seconds;
             var song = new AceStepClient.Song(style.Text!, lyrics.Text ?? "", seconds, AceStepClient.Languages[Math.Clamp(lang.SelectedIndex, 0, AceStepClient.Languages.Length - 1)].Code);
             Interlocked.Increment(ref _aceLibRuns); // T-0792 Korrektur 2 (N1): der gemeinsame Musik-Server wird gerade aus der KI-Bibliothek genutzt
+            var cts = probeCts = new CancellationTokenSource(); var ct = cts.Token; stop.IsVisible = true;
             try
             {
-                if (!await EnsureAceServer(t => status.Text = t)) { go.IsEnabled = true; return; }
+                status.Text = "Wartet auf die Grafikkarte …";
+                using var gpu = await GpuSlot("musik", "Musik ausprobieren", ct, ahead => _ui.Post(() => status.Text = $"Wartet auf die Grafikkarte – {ahead} Auftrag/Aufträge vorher …"));
+                if (!await EnsureAceServer(t => status.Text = t, probe: true)) { go.IsEnabled = true; return; }
                 var client = AceClient;
                 status.Text = "Das Lied entsteht …";
-                var task = await client.SubmitAsync(song);
+                var task = await client.SubmitAsync(song, ct);
                 _core.Audit.Append(Principal.LocalOwner.Name, "ki.musik.start", $"{seconds}s {song.Language}");
                 var t0 = DateTime.UtcNow;
                 while (true)
                 {
-                    await Task.Delay(AceClientOverride is null ? 3000 : 10);
-                    var st = await client.QueryAsync(task);
+                    await Task.Delay(AceClientOverride is null ? 3000 : 10, ct);
+                    var st = await client.QueryAsync(task, ct);
                     if (st.Status == 2) throw new InvalidOperationException(st.Error ?? "Erzeugen fehlgeschlagen.");
                     if (st.Status == 1 && st.AudioUrl is { } url)
                     {
                         var o = Path.Combine(KiOutFolder, $"musik-{DateTime.Now:yyyyMMdd-HHmmss}.mp3");
-                        await client.DownloadAsync(url, o);
+                        await client.DownloadAsync(url, o, ct);
                         _kiResult = o; _kiLibMsg = "Fertig. Gespeichert unter: " + o;
                         _core.Audit.Append(Principal.LocalOwner.Name, "ki.musik.done", Path.GetFileName(o));
                         Show("ki-bibliothek");
@@ -130,15 +140,21 @@ public partial class MainWindow
                     if (DateTime.UtcNow - t0 > MusicTimeout(seconds)) throw new InvalidOperationException("Das dauert ungewöhnlich lange – bitte erneut versuchen.");
                 }
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                // ACE-Step kennt keinen Abbruch einzelner Aufträge (siehe KiToolRun „musik“) – ehrlich sagen, was weiterläuft
+                status.Text = "Abgebrochen – Trendo übernimmt das Stück nicht. Hatte es schon begonnen, rechnet die Musik-KI es im Hintergrund noch zu Ende.";
+                go.IsEnabled = true;
+            }
             catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or IOException or TaskCanceledException or System.Text.Json.JsonException)
             {
                 status.Text = "Hat nicht geklappt: " + Trendo.Core.FriendlyError.Say(ex);
                 go.IsEnabled = true;
             }
-            finally { Interlocked.Decrement(ref _aceLibRuns); }
+            finally { Interlocked.Decrement(ref _aceLibRuns); stop.IsVisible = false; if (ReferenceEquals(probeCts, cts)) probeCts = null; cts.Dispose(); }
         };
         sp.Children.Add(style); sp.Children.Add(lyrics);
-        sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new TextBlock { Text = "Länge:", Foreground = Text, VerticalAlignment = VerticalAlignment.Center }, len, new TextBlock { Text = "Sprache:", Foreground = Text, VerticalAlignment = VerticalAlignment.Center }, lang, go } });
+        sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new TextBlock { Text = "Länge:", Foreground = Text, VerticalAlignment = VerticalAlignment.Center }, len, new TextBlock { Text = "Sprache:", Foreground = Text, VerticalAlignment = VerticalAlignment.Center }, lang, go, stop } });
         return sp;
     }
 }

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using SkiaSharp;
 using Trendo.Core;
 using Trendo.Core.Kreativ;
@@ -42,14 +43,20 @@ public partial class MainWindow
         _coverCts?.Dispose(); var cts = _coverCts = new CancellationTokenSource(); var ct = cts.Token;
         // T-0792 (N11): die Warnung steht im Cover-Bereich direkt beim Knopf „Cover abbrechen“ (oben nur ein kurzer Verweis)
         // T-0792 Korrektur M2: der Kasten wird beim ersten Mal in Sicht geholt; oben steht die Warnung ebenfalls (Warnfarbe) mit „Cover abbrechen“
-        void Say(string t) { if (_coverWarn.Length == 0) _coverWarnScroll = true; _coverWarn = t; _msMsg = t; if (CurrentView == MS) Show(MS); }
+        void Say(string t)
+        {
+            if (_coverWarn.Length == 0) _coverWarnScroll = true;
+            _coverWarn = t; _msMsg = t;
+            _coverWarnShort = $"⚠ Cover ohne Grafikkarte: etwa {ImageAiKit.CpuMinutes(cm.Model, size, size)} Min."; // T-0794 (3): knapp für die Statusleiste
+            if (CurrentView == MS) Show(MS);
+        }
         try
         {
         var r = await SdRunMitHinweis(cm.Model, cm.Exe, args, png, size, size, 1, Say, ct); // mit zweitem Versuch „--offload-to-cpu“ (wenig Grafikspeicher)
         if (r.Exit == Cli.Cancelled) { TryDelete(png); _coverCancelled = true; return null; }
         // Grafikkarte voll, weil die Musik-KI geladen ist (am 03.11.2026 auf der RTX 5070 gemessen: Vulkan sieht dann nur ~0,2 GB frei):
         // ist gerade kein Lied in Arbeit, pausiert Trendo seinen eigenen Musik-Server – er startet beim nächsten Lied von selbst wieder.
-        if ((!r.Ok || !File.Exists(png)) && mayPauseMusicAi && _msRunning.Count == 0 && _aceServer is { HasExited: false } ace)
+        if ((!r.Ok || !File.Exists(png)) && mayPauseMusicAi && _msRunning.Count == 0 && AceLibRuns == 0 && _aceServer is { HasExited: false } ace) // T-0794: nicht unter einer laufenden Probe
         {
             _msMsg = "Die Grafikkarte ist von der Musik-KI belegt – Trendo pausiert sie kurz für das Cover …"; if (CurrentView == MS) Show(MS);
             try { ace.Kill(true); await ace.WaitForExitAsync(); } catch (InvalidOperationException) { }
@@ -68,11 +75,22 @@ public partial class MainWindow
         _core.Audit.Append(Principal.LocalOwner.Name, "musik.cover.motiv", $"{cm.Model.Id} exit={r.Exit}");
         return r.Ok && File.Exists(png) ? png : null;
         }
-        finally { if (ReferenceEquals(_coverCts, cts)) { _coverCts = null; _coverWarn = ""; _coverWarnScroll = false; } cts.Dispose(); }
+        finally { if (ReferenceEquals(_coverCts, cts)) { _coverCts = null; _coverWarn = ""; _coverWarnShort = ""; _coverWarnScroll = false; } cts.Dispose(); }
+    }
+
+    /// <summary>T-0794 (3): Element nur im nächstgelegenen Bildlaufbereich in Sicht holen. <c>BringIntoView</c> reicht die Anfrage an alle äußeren
+    /// Bildlaufbereiche weiter – dabei rutschte die Seite „Erstellen“ mit „Idee des Tages“ aus dem Blick. So scrollt nur der Cover-Bereich.</summary>
+    static void ScrollOnlyNearest(Control c)
+    {
+        if (c.FindAncestorOfType<ScrollViewer>() is not { Content: Visual content } sv) return;
+        if (c.TranslatePoint(new Point(0, 0), content) is not { } p) return;
+        var top = sv.Offset.Y; var bottom = top + sv.Viewport.Height;
+        if (p.Y >= top && p.Y + c.Bounds.Height <= bottom) return; // schon sichtbar
+        sv.Offset = new Vector(sv.Offset.X, Math.Max(0, Math.Min(p.Y - 8, sv.Extent.Height - sv.Viewport.Height)));
     }
 
     /// <summary>T-0792 (N11): aktuelle Warnung zum laufenden Cover („keine Grafikkarte“), leer ohne Warnung.</summary>
-    string _coverWarn = "";
+    string _coverWarn = "", _coverWarnShort = "";
     bool _coverWarnScroll;
 
     /// <summary>T-0792 Korrektur M2: Statuszeile der Musik-Ansichten. Läuft ein Cover mit Warnung „keine Grafikkarte“, steht sie in Warnfarbe und mit
@@ -81,11 +99,16 @@ public partial class MainWindow
     {
         var t = new TextBlock { Name = "ms-msg", Text = _msMsg, Foreground = Text, FontSize = size, TextWrapping = TextWrapping.Wrap };
         if (_coverCts is null || _coverWarn.Length == 0 || _msMsg != _coverWarn) return t;
+        // T-0794 (3): in der festen Statusleiste nur die knappe Fassung (volle Warnung im Hinweis beim Darüberfahren und im Cover-Kasten) – die lange
+        // Fassung machte die Leiste so hoch, dass der Bildlaufbereich mit „Idee des Tages“ darüber fast verschwand
+        t.Text = _coverWarnShort.Length > 0 ? _coverWarnShort : _coverWarn; ToolTip.SetTip(t, _coverWarn);
         t.Foreground = Brush.Parse("#FACC15"); /* T-0792 N1: dasselbe Gelb wie „bildki-card“ und die Lizenzhinweise */ t.VerticalAlignment = VerticalAlignment.Center; NieKuerzen(t);
-        var stop = new Button { Name = "ms-msg-cover-cancel", Content = "Cover abbrechen", FontSize = 12, HorizontalAlignment = HorizontalAlignment.Left };
+        var stop = new Button { Name = "ms-msg-cover-cancel", Content = "Cover abbrechen", FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
         stop.Click += (_, _) => { MsCoverCancel(); _msMsg = "Cover wird abgebrochen …"; Show(MS); };
-        // untereinander: die Statuszeile steht oft in einer schmalen Spalte – nebeneinander würde der Text zu einem hohen Streifen
-        return new StackPanel { Name = "ms-msg-cover", Spacing = 4, Children = { t, stop } };
+        // T-0794 (3): knapper Text und Knopf in einer Zeile – die Statusleiste wächst kaum und verdrängt „Idee des Tages“ darüber nicht
+        var row = new DockPanel { Name = "ms-msg-cover", LastChildFill = true };
+        DockPanel.SetDock(stop, Avalonia.Controls.Dock.Right); row.Children.Add(stop); row.Children.Add(t);
+        return row;
     }
 
     CancellationTokenSource? _coverCts;
@@ -269,7 +292,7 @@ public partial class MainWindow
             var row = new DockPanel { Name = "ms-cover-warn", LastChildFill = true };
             DockPanel.SetDock(coverStop, Avalonia.Controls.Dock.Right); row.Children.Add(coverStop); row.Children.Add(warnText);
             var box = new Border { Name = "ms-cover-warn-box", Background = TileBg, BorderBrush = Accent, BorderThickness = new Thickness(4, 0, 0, 0), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8), Child = row };
-            if (_coverWarnScroll) box.AttachedToVisualTree += (_, _) => _ui.Post(() => { if (!_coverWarnScroll) return; _coverWarnScroll = false; box.BringIntoView(); }, Avalonia.Threading.DispatcherPriority.Background); // Korrektur M2 (a)
+            if (_coverWarnScroll) box.AttachedToVisualTree += (_, _) => _ui.Post(() => { if (!_coverWarnScroll) return; _coverWarnScroll = false; ScrollOnlyNearest(box); }, Avalonia.Threading.DispatcherPriority.Background); // Korrektur M2 (a); T-0794 (3): nur der Detailbereich scrollt
             coverWarn = box;
         }
         var hint = CoverModel() is null && CoverImageOverride is null

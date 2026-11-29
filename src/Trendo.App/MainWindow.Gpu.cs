@@ -40,6 +40,8 @@ public partial class MainWindow
     void StopOwnAce(string why)
     {
         if (_aceServer is not { HasExited: false } p) return;
+        // T-0794 (1): während „Ausprobieren“ in der KI-Bibliothek Musik erzeugt, beendet kein anderer Weg den gemeinsamen Server
+        if (AceLibRuns > 0) { _core.Audit.Append(Principal.LocalOwner.Name, "gpu.musik-ki.bleibt", why + " – Probe läuft"); return; }
         try { p.Kill(true); } catch (InvalidOperationException) { }
         _aceServer = null;
         _core.Audit.Append(Principal.LocalOwner.Name, "gpu.musik-ki.beendet", why);

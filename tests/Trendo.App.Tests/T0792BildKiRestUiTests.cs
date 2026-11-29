@@ -140,9 +140,10 @@ public class T0792_BildKiRest_Ui
             Assert.Contains("Minuten", text.Text);
             // Korrektur M2 (b): oben steht die Warnung ebenfalls in Warnfarbe, mit „Cover abbrechen“ im selben Kasten
             var top = w.Find<TextBlock>("ms-msg");
-            Assert.Contains("Keine passende Grafikkarte", top.Text);
+            Assert.Contains("ohne Grafikkarte", top.Text); // T-0794 (3): oben die knappe Fassung, die volle Warnung im Hinweis
+            Assert.Contains("Keine passende Grafikkarte", (string)ToolTip.GetTip(top)!);
             Assert.Equal(gelb, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(top.Foreground).Color);
-            Assert.Contains(w.Find<Button>("ms-msg-cover-cancel"), w.Find<StackPanel>("ms-msg-cover").GetLogicalChildren());
+            Assert.Contains(w.Find<Button>("ms-msg-cover-cancel"), w.Find<DockPanel>("ms-msg-cover").GetLogicalChildren());
             RealClick(w, w.Find<Button>("ms-cover-cancel")); // Korrektur M2 (a): der Kasten wurde in Sicht geholt – echter Klick an der Bildschirmstelle
             await Until(() => run.IsCompleted, "Cover beendet");
             Assert.True(cancelled); Assert.Null(await run);
