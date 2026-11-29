@@ -23,6 +23,8 @@ public partial class MainWindow
     public Func<string, string, Task<(string File, string? Sha256)>>? KiDownloadOverride { get; set; }
     /// <summary>Für Tests: ersetzt das Ausführen einer KI-Laufzeit.</summary>
     public Func<string, IReadOnlyList<string>, string?, Task<Cli.Result>>? KiRunOverride { get; set; }
+    /// <summary>T-0792 (N9): laufendes „Ausprobieren“ eines Bildmodells (Abbrechen) und die Warnung „keine Grafikkarte“.</summary>
+    CancellationTokenSource? _kiTryCts; string _kiTryCpu = "";
     /// <summary>Für Tests: ersetzt das Laden über Ollama (Modell, Fortschritt) → (fertig, letzter Zustand).</summary>
     public Func<string, Action<OllamaPullStep>, Task<(bool Ok, string Last)>>? OllamaPullOverride { get; set; }
     public KiLibraryStore KiStore => new(_deps.ToolsRoot);
@@ -410,16 +412,40 @@ public partial class MainWindow
             case KiKind.BildErzeugen:
             {
                 var p = Prompt("Beschreibe dein Bild, z. B. „ein Leuchtturm bei Sonnenuntergang, Ölgemälde“");
-                var go = new Button { Name = "kilib-run", Content = "Bild erzeugen", Background = Accent };
+                var go = new Button { Name = "kilib-run", Content = "Bild erzeugen", Background = Accent, IsEnabled = _kiTryCts is null };
                 go.Click += async (_, _) =>
                 {
                     if (string.IsNullOrWhiteSpace(p.Text)) { status.Text = "Bitte zuerst beschreiben, was zu sehen sein soll."; return; }
+                    if (_kiTryCts is not null) return;
                     // T-0790: Schritte, Größe und Dateien aus den Modelldaten (FLUX.2 klein: 4 Schritte, 1024 × 1024, drei Dateien).
                     // N2 (Gegenprüfung): „Ausprobieren“ startet genau das angeklickte Modell, auch ein nicht zugelassenes SD/SDXL Turbo – das ist eine
                     // ausdrückliche Einzelwahl der Person, der Lizenzhinweis steht direkt darüber (kilib-try-license). Keine automatische Wahl.
                     var o = Out(".png"); var size = m.Image?.Size ?? 512;
-                    await Run(go, KiLibrary.ImageArgs(m, f => store.ModelFile(m, f), p.Text!, o, size, size), null, o, "Das Bild entsteht … (je nach PC einige Sekunden bis Minuten)");
+                    var args = KiLibrary.ImageArgs(m, f => store.ModelFile(m, f), p.Text!, o, size, size);
+                    const string busy = "Das Bild entsteht … (je nach PC einige Sekunden bis Minuten)";
+                    if (KiRunOverride is not null && SdRunOverride is null) { await Run(go, args, null, o, busy); return; } // ältere Tests: Lauf ersetzt
+                    // T-0792 (N9): wie die anderen Bild-Wege – Warnung ohne Grafikkarte, „Abbrechen“ beendet nur den eigenen sd-cli-Prozess
+                    var cts = _kiTryCts = new CancellationTokenSource(); _kiTryCpu = ""; _kiLibMsg = busy; Show("ki-bibliothek");
+                    try
+                    {
+                        var r = await SdRunMitHinweis(m, exe, args, o, size, size, 1, t => { _kiTryCpu = t; if (CurrentView == "ki-bibliothek") Show("ki-bibliothek"); }, cts.Token);
+                        _core.Audit.Append(Principal.LocalOwner.Name, "ki.library.run", $"{m.Id} exit={r.Exit}");
+                        if (r.Exit == Cli.Cancelled) { TryDelete(o); _kiLibMsg = "Abgebrochen – es wurde kein Bild erzeugt."; }
+                        else if (r.Ok && File.Exists(o)) { _kiResult = o; _kiLibMsg = "Fertig. Gespeichert unter: " + o; }
+                        else _kiLibMsg = "Hat nicht geklappt: " + Short(string.IsNullOrWhiteSpace(r.Err) ? r.Out : r.Err);
+                    }
+                    finally { if (ReferenceEquals(_kiTryCts, cts)) { _kiTryCts = null; _kiTryCpu = ""; } cts.Dispose(); Show("ki-bibliothek"); }
                 };
+                if (_kiTryCts is not null)
+                {
+                    // T-0792 (N9): Warnung und „Abbrechen“ in einem Kasten (Warnfarbe aus dem Theme)
+                    var stop = new Button { Name = "kilib-cancel", Content = "Abbrechen", VerticalAlignment = VerticalAlignment.Center };
+                    stop.Click += (_, _) => { _kiTryCts?.Cancel(); _kiLibMsg = "Wird abgebrochen …"; Show("ki-bibliothek"); };
+                    var t = NieKuerzen(new TextBlock { Name = "kilib-cpu-text", Text = _kiTryCpu.Length > 0 ? _kiTryCpu : "Das Bild entsteht …", TextWrapping = TextWrapping.Wrap,
+                        Foreground = _kiTryCpu.Length > 0 ? WarnBrush : Text, VerticalAlignment = VerticalAlignment.Center });
+                    var row = new DockPanel { Name = "kilib-cpu", LastChildFill = true }; DockPanel.SetDock(stop, Avalonia.Controls.Dock.Right); row.Children.Add(stop); row.Children.Add(t);
+                    sp.Children.Add(row);
+                }
                 if (m.Image?.LicenseNotice is { } lic) { var l = P("⚠ " + lic, Brush.Parse("#FACC15"), 11.5); l.Name = "kilib-try-license"; sp.Children.Add(NieKuerzen(l)); }
                 sp.Children.Add(p); sp.Children.Add(go);
                 break;

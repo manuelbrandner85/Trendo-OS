@@ -58,7 +58,7 @@ public partial class MainWindow
         var stop = new Button { Name = "bildki-cancel", Content = "Abbrechen", Padding = new Thickness(12, 4), VerticalAlignment = VerticalAlignment.Center };
         stop.Click += (_, _) => { BildKiCancel(); _progMsg[key] = "Wird abgebrochen …"; Show(key); };
         var warn = _bildKiText.StartsWith('⚠');
-        var text = NieKuerzen(new TextBlock { Name = "bildki-text", Text = _bildKiText, Foreground = warn ? Brush.Parse("#FACC15") : Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+        var text = NieKuerzen(new TextBlock { Name = "bildki-text", Text = _bildKiText, Foreground = warn ? WarnBrush : Text /* T-0792: Warnfarbe aus dem Theme, wie beim Cover */, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
         var row = new DockPanel { LastChildFill = true }; DockPanel.SetDock(stop, Avalonia.Controls.Dock.Right); row.Children.Add(stop); row.Children.Add(text);
         return new Border { Name = "bildki-card", Background = TileBg, BorderBrush = Accent, BorderThickness = new Thickness(4, 0, 0, 0), CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 10), Child = row };
     }

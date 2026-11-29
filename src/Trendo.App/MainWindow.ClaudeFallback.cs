@@ -58,12 +58,15 @@ public partial class MainWindow
     string DraftRoot(string chatId) => System.IO.Path.Combine(_core.DataRoot, "claude-chats", "entwurf", chatId);
 
     /// <summary>Werkzeug-Bestellungen ausführen (Claude oder Ersatz-KI): jede Datei entsteht als Entwurf und wartet auf deine Freigabe.</summary>
-    async Task<List<ClaudeChats.Step>> ClaudeRunTools(ClaudeDock dock, string chatId, string answer, string folder)
+    /// <param name="ct">T-0792 (N9): Abbruch des Claude-Laufs (■ „Anhalten“) – beendet auch eine laufende Bild-KI.</param>
+    /// <param name="say">T-0792 (N9): Statuszeile im Chat für die Warnung „keine Grafikkarte“.</param>
+    async Task<List<ClaudeChats.Step>> ClaudeRunTools(ClaudeDock dock, string chatId, string answer, string folder, CancellationToken ct = default, Action<string>? say = null)
     {
         var steps = new List<ClaudeChats.Step>();
         foreach (var call in ClaudeTools.Parse(answer))
         {
-            var (ok, msg) = await KiToolRun(call.Kind, call.Input, folder, call.File, DraftRoot(chatId));
+            if (ct.IsCancellationRequested) break; // angehalten: keine weiteren Werkzeuge
+            var (ok, msg) = await KiToolRun(call.Kind, call.Input, folder, call.File, DraftRoot(chatId), ct, say);
             var taken = false;
             if (ok && _chatUis.TryGetValue(dock, out var ui))
             {
@@ -140,7 +143,9 @@ public partial class MainWindow
     }
 
     /// <summary>Ein kostenloses KI-Werkzeug der KI-Bibliothek ausführen (auf dem PC). Fehlt das Modell, sagt Trendo, wo es sich einrichten lässt.</summary>
-    public async Task<(bool Ok, string Msg)> KiToolRun(string kind, string input, string folder, string file, string? outRoot = null)
+    /// <param name="ct">T-0792 (N9): Abbruch – beendet nur den eigenen sd-cli-Prozess (bisher nur bei „bild“ ausgewertet).</param>
+    /// <param name="say">T-0792 (N9): Warnung „keine Grafikkarte“ mit Dauer für die Statuszeile des Aufrufers.</param>
+    public async Task<(bool Ok, string Msg)> KiToolRun(string kind, string input, string folder, string file, string? outRoot = null, CancellationToken ct = default, Action<string>? say = null)
     {
         if (!ClaudeTools.Kinds.TryGetValue(kind, out var info)) return (false, $"Unbekanntes Werkzeug „{kind}“.");
         var root = outRoot ?? folder; // Entwürfe entstehen außerhalb des Projekts
@@ -161,7 +166,10 @@ public partial class MainWindow
         switch (kind)
         {
             case "bild":
-                r = await SdRun(exe, KiLibrary.ImageArgs(m, f => store.ModelFile(m, f), input, target, m.Image!.Size, m.Image.Size), _ => { }, CancellationToken.None); break; // T-0790: wie „Bilder mit KI“, 1 h Zeitlimit
+                // T-0792 (N9): wie die anderen Bild-Wege – Zeilen-Rückmeldung, Warnung ohne Grafikkarte, Abbruch über den Claude-Lauf
+                r = await SdRunMitHinweis(m, exe, KiLibrary.ImageArgs(m, f => store.ModelFile(m, f), input, target, m.Image!.Size, m.Image.Size), target, m.Image.Size, m.Image.Size, 1, say ?? (_ => { }), ct);
+                if (r.Exit == Cli.Cancelled) { try { if (File.Exists(target)) File.Delete(target); } catch (IOException) { } return (false, $"{info.Label}: angehalten – es wurde kein Entwurf erzeugt."); }
+                break;
             case "video":
                 r = await Task.Run(() => RunWithInput(exe, ["-M", "vid_gen", "--diffusion-model", F(0), "--t5xxl", F(1), "--vae", F(2), "-p", input, "--cfg-scale", "6.0", "--sampling-method", "euler", "-W", "832", "-H", "480", "--video-frames", "33", "--flow-shift", "3.0", "--offload-to-cpu", "-o", target], null)); break;
             case "verbessern":
@@ -237,10 +245,15 @@ public partial class MainWindow
         if (kind == "verbessern") { var dst = Path.Combine(chat.Folder, "anhang", Path.GetFileName(input)); Directory.CreateDirectory(Path.GetDirectoryName(dst)!); if (!File.Exists(dst)) File.Copy(input, dst); input = "anhang/" + Path.GetFileName(dst); }
         var file = $"medien/{kind}-{DateTime.Now:yyyyMMdd-HHmmss}{ClaudeTools.Kinds[kind].Ext}";
         chats.Add(studio, chat.Id, new ClaudeChats.Msg("user", (kind is "bild" or "video" or "musik" ? $"{label}: " : "") + (kind == "vorlesen" ? "Letzte Antwort vorlesen" : input), [], DateTimeOffset.Now));
-        ui.Input.Text = ""; ui.Running = true; RenderChatList(dock); RenderChat(dock);
-        ui.Log.Children.Add(new TextBlock { Text = $"{label} … (kostenlos auf diesem PC)", Foreground = ClaudeAccent, FontSize = 13 });
-        var (ok, msg) = await KiToolRun(kind, input, chat.Folder, file, DraftRoot(chat.Id));
-        ui.Running = false;
+        // T-0792 (N9): Abbruch über den vorhandenen Knopf ■ „Anhalten“ (Senden-Knopf bei leerem Feld) – dazu bekommt der Werkzeuglauf ein eigenes Token
+        ui.Input.Text = ""; ui.Running = true; var toolCts = ui.Cts = new CancellationTokenSource();
+        ui.Send.Content = "■"; ToolTip.SetTip(ui.Send, "Anhalten"); Avalonia.Automation.AutomationProperties.SetName(ui.Send, "Anhalten");
+        RenderChatList(dock); RenderChat(dock);
+        var status = new TextBlock { Name = "claude-tool-status", Text = $"{label} … (kostenlos auf diesem PC)", Foreground = ClaudeAccent, FontSize = 13, TextWrapping = TextWrapping.Wrap };
+        ui.Log.Children.Add(NieKuerzen(status));
+        var (ok, msg) = await KiToolRun(kind, input, chat.Folder, file, DraftRoot(chat.Id), toolCts.Token, t => { status.Text = t + " Zum Anhalten: ■ neben dem Eingabefeld."; status.Foreground = WarnBrush; });
+        ui.Running = false; if (ReferenceEquals(ui.Cts, toolCts)) ui.Cts = null; toolCts.Dispose();
+        ui.Send.Content = "↑"; ToolTip.SetTip(ui.Send, "Senden (Enter) · neue Zeile mit Umschalt+Enter"); Avalonia.Automation.AutomationProperties.SetName(ui.Send, "Senden");
         var draft = Path.Combine(DraftRoot(chat.Id), file.Replace('/', Path.DirectorySeparatorChar));
         if (ok) ui.Drafts.Add(new ClaudeDraft(kind, input, file, draft, chat.Folder, chat.Id));
         chats.Add(studio, chat.Id, new ClaudeChats.Msg("assistant", ok ? $"{label}: Entwurf fertig – sieh ihn dir an und übernimm ihn, wenn er passt." + (msg.Length > 0 ? " ⚠ " + msg : "") : "⚠ " + msg, [], DateTimeOffset.Now, null, 0, null, null, "KI-Bibliothek (auf diesem PC)"));

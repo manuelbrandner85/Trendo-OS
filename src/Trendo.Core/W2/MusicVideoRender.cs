@@ -77,6 +77,31 @@ public static class MusicVideoRender
     public static string[] VocalClipArgs(string vocal, MusicScript.Shot s, string wav) =>
         ["-hide_banner", "-loglevel", "error", "-y", "-ss", N(s.Start), "-t", N(s.End - s.Start), "-i", vocal, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", wav];
 
+    /// <summary>T-0792 (N10): Gesangsausschnitt erst in eine Zwischendatei (<c>gesang###.wav.tmp</c>, Format ausdrücklich WAV) schreiben;
+    /// erst nach Exit-Code 0 wird sie umbenannt – ein abgebrochener Lauf hinterlässt nie eine halbe <c>gesang###.wav</c>.</summary>
+    public static string[] VocalClipTempArgs(string vocal, MusicScript.Shot s, string wav) =>
+        [.. VocalClipArgs(vocal, s, wav)[..^1], "-f", "wav", VocalTemp(wav)];
+
+    public static string VocalTemp(string wav) => wav + ".tmp";
+
+    /// <summary>T-0792 (N10): nur Trendos eigene Zwischendateien („gesang000.wav.tmp“ …) – andere Dateien im Ordner bleiben unberührt.</summary>
+    public static bool IsOwnVocalTemp(string fileName) => System.Text.RegularExpressions.Regex.IsMatch(fileName, @"^gesang\d{3}\.wav\.tmp$");
+
+    /// <summary>T-0792 (N10): Ist die WAV-Datei vollständig? FFmpeg trägt die RIFF-Länge erst am Ende ein – eine abgebrochene Datei (z. B. aus einer
+    /// älteren Fassung ohne Zwischendatei) hat dort 0 oder eine falsche Länge und wird nicht wiederverwendet.</summary>
+    public static bool WavComplete(string path)
+    {
+        try
+        {
+            using var f = File.OpenRead(path);
+            if (f.Length < 44) return false;
+            Span<byte> h = stackalloc byte[12];
+            if (f.Read(h) != 12 || h[0] != 'R' || h[1] != 'I' || h[2] != 'F' || h[3] != 'F' || h[8] != 'W' || h[9] != 'A' || h[10] != 'V' || h[11] != 'E') return false;
+            return BitConverter.ToUInt32(h[4..8]) + 8L == f.Length;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
     /// <summary>Clip auf die genaue Länge, Bildgröße und Bildrate des Projekts bringen (ohne Ton – der Ton kommt vom Lied).</summary>
     public static string[] NormalizeArgs(string input, double seconds, int w, int h, int fps, string output) =>
         ["-hide_banner", "-loglevel", "error", "-y", "-i", input, "-t", N(seconds), "-an",

@@ -40,7 +40,8 @@ public partial class MainWindow
         var args = KiLibrary.ImageArgs(cm.Model, f => KiStore.ModelFile(cm.Model, f), prompt, png, size, size, seed, vaeTiling: true);
         // T-0790 (M2b): ohne Grafikkarte sofort deutlich melden; „Cover abbrechen“ beendet nur den eigenen sd-cli-Prozess
         _coverCts?.Dispose(); var cts = _coverCts = new CancellationTokenSource(); var ct = cts.Token;
-        void Say(string t) { _msMsg = t + " Zum Abbrechen: „Cover abbrechen“."; if (CurrentView == MS) Show(MS); }
+        // T-0792 (N11): die Warnung steht im Cover-Bereich direkt beim Knopf „Cover abbrechen“ (oben nur ein kurzer Verweis)
+        void Say(string t) { _coverWarn = t; _msMsg = "Das Cover entsteht auf dem Prozessor – Hinweis und „Cover abbrechen“ stehen beim Cover-Bild."; if (CurrentView == MS) Show(MS); }
         try
         {
         var r = await SdRunMitHinweis(cm.Model, cm.Exe, args, png, size, size, 1, Say, ct); // mit zweitem Versuch „--offload-to-cpu“ (wenig Grafikspeicher)
@@ -53,7 +54,7 @@ public partial class MainWindow
             try { ace.Kill(true); await ace.WaitForExitAsync(); } catch (InvalidOperationException) { }
             _core.Audit.Append(Principal.LocalOwner.Name, "musik.cover.ace-pause", "");
             await Task.Delay(1500);
-            r = await SdRun(cm.Exe, args, _ => { }, ct);
+            r = await SdRunMitHinweis(cm.Model, cm.Exe, args, png, size, size, 1, Say, ct); // T-0792 (N12): auch hier Zeilen-Rückmeldung und Warnung
             if (r.Exit == Cli.Cancelled) { TryDelete(png); _coverCancelled = true; return null; }
         }
         if (!r.Ok || !File.Exists(png))
@@ -66,8 +67,11 @@ public partial class MainWindow
         _core.Audit.Append(Principal.LocalOwner.Name, "musik.cover.motiv", $"{cm.Model.Id} exit={r.Exit}");
         return r.Ok && File.Exists(png) ? png : null;
         }
-        finally { if (ReferenceEquals(_coverCts, cts)) _coverCts = null; cts.Dispose(); }
+        finally { if (ReferenceEquals(_coverCts, cts)) { _coverCts = null; _coverWarn = ""; } cts.Dispose(); }
     }
+
+    /// <summary>T-0792 (N11): aktuelle Warnung zum laufenden Cover („keine Grafikkarte“), leer ohne Warnung.</summary>
+    string _coverWarn = "";
 
     CancellationTokenSource? _coverCts;
     bool _coverCancelled;
@@ -239,14 +243,25 @@ public partial class MainWindow
             if (await PickMedia("ms-art-photo", ["*.png", "*.jpg", "*.jpeg", "*.webp"]) is { } f) await MsMakeCover(s.Id, null, null, f, (artist.Text ?? "").Trim());
         });
         own.IsEnabled = !_msArtBusy;
-        var coverStop = new Button { Name = "ms-cover-cancel", Content = "Cover abbrechen", FontSize = 12, IsVisible = _msArtBusy && _coverCts is not null }; // T-0790 (M2b)
-        coverStop.Click += (_, _) => { MsCoverCancel(); _msMsg = "Cover wird abgebrochen …"; Show(MS); };
+        // T-0792 (N11): Warnung und „Cover abbrechen“ in einem Kasten, Warnfarbe aus dem Theme (WarnBrush, wie die Karte „bildki-card“)
+        Control? coverWarn = null;
+        if (_msArtBusy && _coverCts is not null)
+        {
+            var coverStop = new Button { Name = "ms-cover-cancel", Content = "Cover abbrechen", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+            coverStop.Click += (_, _) => { MsCoverCancel(); _msMsg = "Cover wird abgebrochen …"; Show(MS); };
+            var warnText = NieKuerzen(new TextBlock { Name = "ms-cover-warn-text", Text = _coverWarn.Length > 0 ? _coverWarn : "Das Cover entsteht …", TextWrapping = TextWrapping.Wrap, FontSize = 12,
+                Foreground = _coverWarn.Length > 0 ? WarnBrush : Text, VerticalAlignment = VerticalAlignment.Center });
+            var row = new DockPanel { Name = "ms-cover-warn", LastChildFill = true };
+            DockPanel.SetDock(coverStop, Avalonia.Controls.Dock.Right); row.Children.Add(coverStop); row.Children.Add(warnText);
+            coverWarn = new Border { Background = TileBg, BorderBrush = Accent, BorderThickness = new Thickness(4, 0, 0, 0), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8), Child = row };
+        }
         var hint = CoverModel() is null && CoverImageOverride is null
             ? P("Für gemalte Motive: in der KI-Bibliothek unter „Bilder erzeugen“ FLUX.2 klein einrichten (frei nutzbar, Apache-2.0). Bis dahin: eigenes Foto oder Farbfläche.", Muted, 11)
             : CoverImageOverride is null && CoverModel() is { Model.Image.LicenseNotice: { } lic } // T-0790: SD/SDXL Turbo nur mit sichtbarem Lizenzhinweis
                 ? NieKuerzen(P("Die Bild-KI malt ein Motiv zu Stil und Stimmung, Trendo setzt Titel und Name mit echter Schrift darauf (1400 × 1400). ⚠ " + lic, Brush.Parse("#FACC15"), 11))
                 : P("Die Bild-KI malt ein Motiv zu Stil und Stimmung, Trendo setzt Titel und Name mit echter Schrift darauf (1400 × 1400).", Muted, 11);
-        sp.Children.Add(layouts); sp.Children.Add(artist); sp.Children.Add(new WrapPanel { Children = { make, Spacer(own), Spacer(coverStop) } }); sp.Children.Add(hint);
+        if (coverWarn is not null) sp.Children.Add(coverWarn); // gleich unter der Überschrift, nicht unten im Detailfenster
+        sp.Children.Add(layouts); sp.Children.Add(artist); sp.Children.Add(new WrapPanel { Children = { make, Spacer(own) } }); sp.Children.Add(hint);
         sp.Children.Add(MsCoverPlus(s)); // V15: Beschreibung, bewegtes Cover
         return sp;
 

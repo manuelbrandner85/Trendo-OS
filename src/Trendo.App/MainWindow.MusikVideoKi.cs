@@ -78,6 +78,24 @@ public partial class MainWindow
         return r.Ok;
     }
 
+    /// <summary>T-0792 (N10): Gesangsausschnitt sicher schreiben. Vorhandene Datei nur, wenn sie vollständig ist; sonst neu. FFmpeg schreibt in
+    /// „gesang###.wav.tmp“, erst nach Exit-Code 0 wird umbenannt. Bei Fehler oder Abbruch wird die Zwischendatei gelöscht.</summary>
+    async Task<bool> MvVocalClip(string ff, string vocal, MusicScript.Shot x, string vclip, CancellationToken ct)
+    {
+        if (File.Exists(vclip))
+        {
+            if (MusicVideoRender.WavComplete(vclip)) return true;
+            TryDelete(vclip); // halbe Datei aus einem früheren, abgebrochenen Lauf: nie wiederverwenden
+        }
+        var tmp = MusicVideoRender.VocalTemp(vclip);
+        TryDelete(tmp);
+        var ok = false;
+        try { ok = await Tool(ff, MusicVideoRender.VocalClipTempArgs(vocal, x, vclip), ct) && File.Exists(tmp); }
+        finally { if (!ok) TryDelete(tmp); }
+        if (ok) File.Move(tmp, vclip, true);
+        return ok;
+    }
+
     /// <summary>T-0790 (M2b): Figuren- und Startbild mit Warnung „keine Grafikkarte“ im Musikvideo-Status; „Abbrechen“ beendet den eigenen sd-cli-Prozess.</summary>
     async Task<bool> MvStill(string exe, IReadOnlyList<string> args, string png, int w, int h, CancellationToken ct)
     {
@@ -191,6 +209,8 @@ public partial class MainWindow
         var todo = sc.Shots.Where(x => only is null ? !(done.TryGetValue(x.Index, out var c) && c.Ok) : x.Index == only).ToList();
         var vocal = VocalStemOf(s)?.File;
         var lut = Path.Combine(dir, "look.cube"); await File.WriteAllTextAsync(lut, MusicVideo.Cube(sc.Look), ct);
+        // T-0792 (N10): verwaiste Zwischendateien eines abgebrochenen Laufs entfernen – nur Trendos eigene „gesang###.wav.tmp“ in diesem Ordner
+        foreach (var t in Directory.EnumerateFiles(dir, "gesang*.wav.tmp")) if (MusicVideoRender.IsOwnVocalTemp(Path.GetFileName(t))) TryDelete(t);
         var started = DateTime.Now; var n = 0; var okCount = 0;
         void Say(string t) { _mvKiStatus = t; _msMsg = t; if (CurrentView == MS) Show(MS); }
         try
@@ -220,7 +240,7 @@ public partial class MainWindow
                         if (sing)
                         {
                             vclip = Path.Combine(dir, $"gesang{x.Index:000}.wav");
-                            if (!File.Exists(vclip)) await Tool(ff, MusicVideoRender.VocalClipArgs(vocal!, x, vclip), ct);
+                            await MvVocalClip(ff, vocal!, x, vclip, ct); // T-0792 (N10): erst .tmp, nach Exit 0 umbenennen
                             var m = Model("wan2.2-singen"); var sm = Model("wan2.2-szenen");
                             var models = m is null || sm is null ? new MusicVideoRender.SingModels("s2v.gguf", "vae21", "t5", "w2v") : new(KiStore.ModelFile(m, m.Files[0]), KiStore.ModelFile(m, m.Files[2]), KiStore.ModelFile(sm, sm.Files[1]), KiStore.ModelFile(m, m.Files[1]));
                             gpu.Dispose(); // auch beim Singen: Startbild am Drehort statt Studio-Porträt (Befund 04.11.2026)

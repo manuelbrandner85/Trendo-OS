@@ -541,7 +541,8 @@ public partial class MainWindow
             }
         }
         // bestellte KI-Werkzeuge (Bild, Musik, …) kostenlos auf dem PC ausführen – die Dateien zählen zu den Änderungen dieser Antwort
-        if (error is null && ClaudeTools.Parse(say.ToString()).Count > 0) { thinking.Text = "Trendo erzeugt Bilder, Musik … (auf diesem PC)"; steps.AddRange(await ClaudeRunTools(dock, chat.Id, say.ToString(), folder)); }
+        if (error is null && ClaudeTools.Parse(say.ToString()).Count > 0) { thinking.Text = "Trendo erzeugt Bilder, Musik … (auf diesem PC)"; steps.AddRange(await ClaudeRunTools(dock, chat.Id, say.ToString(), folder, ui.Cts?.Token ?? default,
+            t => { thinking.Text = t + " Zum Anhalten: ■ neben dem Eingabefeld."; thinking.Foreground = WarnBrush; })); } // T-0792 (N9)
         var changes = snap?.Changes() ?? [];
         var changed = changes.Where(c => !c.File.Replace('\\', '/').StartsWith(".versionen/", StringComparison.Ordinal)).Select(c => $"{c.File} ({c.Change})").ToList(); // Versionsablage ist kein Ergebnis
         var answer = say.ToString().Trim();
