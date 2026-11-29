@@ -157,7 +157,11 @@ public partial class MainWindow
         if (KiToolOverride is { } o) return await o(kind, input, target) ? (true, "") : (false, $"{info.Label} hat nicht geklappt.");
         // Testmodus: nur mit ersetztem Werkzeug (sd-cli, übrige Programme bzw. Musik-KI)
         if (_opt.Isolated && !(kind == "bild" ? SdRunOverride is not null : kind == "musik" ? AceClientOverride is not null : KiToolRunOverride is not null)) return (false, $"Testmodus: {info.Label} wird nicht ausgeführt.");
-        using var gpu = kind is "bild" or "video" or "verbessern" or "musik" ? await GpuSlot(kind, info.Label) : null;
+        // T-0792 Korrektur 2 (N3): ■ „Anhalten“ wirkt auch, solange der Auftrag in der Warteschlange der Grafikkarte steht
+        IDisposable? gpu = null;
+        try { gpu = kind is "bild" or "video" or "verbessern" or "musik" ? await GpuSlot(kind, info.Label, ct) : null; }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { return (false, $"{info.Label}: angehalten – es wurde kein Entwurf erzeugt."); }
+        using var gpuSlot = gpu;
         var store = KiStore;
         // T-0790: Bilder nur mit FLUX.2 klein oder einem ausdrücklich zugelassenen SD/SDXL Turbo – nie automatisch mit Lizenz-Auflagen
         var m = info.Kind == KiKind.BildErzeugen ? store.ImageModel() : KiLibrary.Models.FirstOrDefault(x => x.Kind == info.Kind && store.ModelReady(x) && store.RuntimeReady(x.Runtime));
@@ -204,7 +208,7 @@ public partial class MainWindow
                     // T-0792 (M1): angehalten – nicht weiter warten, halbe Datei weg. Läuft sonst kein Lied, beendet Trendo seinen eigenen
                     // Musik-Server, damit das angefangene Stück nicht weiterrechnet (er startet beim nächsten Lied von selbst neu); nie einen fremden Prozess.
                     TryDelete(target);
-                    if (_msRunning.Count == 0) StopOwnAce("Claude-Musik angehalten");
+                    if (_msRunning.Count == 0 && Volatile.Read(ref _aceLibRuns) == 0) StopOwnAce("Claude-Musik angehalten"); // nur wenn sonst niemand den Server nutzt
                     return (false, $"{info.Label}: angehalten – es wurde kein Entwurf erzeugt.");
                 }
                 catch (Exception e) when (e is HttpRequestException or InvalidOperationException or IOException or TaskCanceledException or System.Text.Json.JsonException) { return (false, "Musik: " + e.Message); }

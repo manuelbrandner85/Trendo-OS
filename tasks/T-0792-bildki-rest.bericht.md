@@ -109,6 +109,28 @@ Damit ist die Zeile „Ehrlich: … Ausprobieren … noch keine Warnung“ aus 0
   - Musik: MusikBeat_Ui 1, MusikCancelUiTests 4, MusikCoverUiTests 2, MusikCoverVorlage_Ui 1, MusikCoverWerkstatt_Ui 3, MusikDaw_Ui 1, MusikExtendUiTests 5, MusikProfi26_Ui 1, MusikImport_Ui 1, MusikLiveTests 1 (übersprungen ohne Umgebung), MusikMitsingenUiTests 2, MusikNoten_Ui 1, MusikPlusUiTests 6, MusikProWerkzeuge_Ui 2, MusikProfiUiTests 4, MusikSpurenUiTests 2, MusikStems_Ui 1, MusikStimmeUiTests 2, MusikStudio_Ui 3, MusikSuno_Ui 11, MusikUiTests 5, MusikVideoKiUiTests 2, MusikVideoUiTests 2, MusikVoiceUiTests 3, MusikVoices_Ui 2.
 - **Zusätzlich berührt:** `src/Trendo.App/MainWindow.MusikSounds.cs`, `.MusikStudio.cs`, `.MusikSuno.cs`, `.MusikTexte.cs` (Statuszeile über `MsMsgView`).
 
+## Korrekturrunde 2 (Gegenprüfung, 29.11.2026)
+- **M1 – Standardeingabe beim Vorlesen:** In `ToolRunAsync` entsteht die Zeitgrenze jetzt vor dem Schreiben.
+  - Das Schreiben läuft als eigener Task mit Token. Gewartet wird nur auf `WaitForExitAsync(limit.Token)`.
+  - Bei Abbruch oder Zeitüberschreitung: `Kill(entireProcessTree: true)`, danach die Standardeingabe mit try/catch schließen.
+  - Liest ein Programm seine Eingabe nie (Text größer als der Pipe-Puffer), wirken ■ und die 30-Minuten-Grenze trotzdem.
+  - `ToolRunAsync` ist jetzt `internal`, damit der Test sie direkt mit einem echten Programm aufrufen kann.
+- **N1 – gemeinsamer Musik-Server:** neuer Zähler `_aceLibRuns` für „Ausprobieren“ (Musik) in der KI-Bibliothek. ■ im Claude-Weg beendet den eigenen Server nur, wenn weder Trendo Musik (`_msRunning`) noch die KI-Bibliothek ihn nutzt.
+  - Warum Zähler statt `GpuSlot("musik")` in der Bibliothek: Er greift sofort, ändert nicht die Reihenfolge der Grafikkarten-Warteschlange für bestehende Läufe und betrifft nur den Fall, den der Fehler beschreibt.
+- **N3:** `KiToolRun` gibt `ct` an `GpuSlot` weiter. ■ wirkt also auch, solange der Auftrag auf die Grafikkarte wartet: Das Werkzeug startet nicht, der Platz in der Schlange wird freigegeben, die Meldung lautet „angehalten“.
+- **N2, N4:** nur zur Kenntnis.
+- **Rot auf `f7b33d902`:** eigener Arbeitsbaum. Dort wurde nur `ToolRunAsync` auf `internal` gestellt, damit der Test übersetzt. 4 von 4 Tests in `T0792_Anhalten_Ui` rot:
+  - M1 Anhalten: Zeitüberschreitung, das Schreiben hing.
+  - M1 Zeitgrenze: Zeitüberschreitung.
+  - N3: Zeitüberschreitung, das Warten in der Schlange ließ sich nicht anhalten.
+  - N1: der Musik-Server wurde beendet.
+- **Grün, Core:** 19/19 – T0792GesangTmpTests 3, MusicVideoRenderTests 2, T0681_Cli 2, T0681_Sicherung 2, T0681_Sicherung_Pruefung 3, T0681_Ablaeufe 3, T0681_Ablaeufe_Fehlerstand 4.
+- **Grün, App:** 33 Klassen, alle 0 Fehler.
+  - Neue und geänderte Klassen: T0792_Anhalten_Ui 4, T0792_BildKiRest_Ui 6, T0792_ClaudeBild_Ui 5, T0790_FluxBildKi_Ui 12.
+  - Claude und KI-Bibliothek: ClaudeFallback_Ui 3, ClaudeWork_Ui 3, ClaudeMusik_Ui 1, KiLibraryUiTests 4.
+  - Musik: MusikBeat_Ui 1, MusikCancelUiTests 4, MusikCoverUiTests 2, MusikCoverVorlage_Ui 1, MusikCoverWerkstatt_Ui 3, MusikDaw_Ui 1, MusikExtendUiTests 5, MusikProfi26_Ui 1, MusikImport_Ui 1, MusikLiveTests 1 (übersprungen ohne Umgebung), MusikMitsingenUiTests 2, MusikNoten_Ui 1, MusikPlusUiTests 6, MusikProWerkzeuge_Ui 2, MusikProfiUiTests 4, MusikSpurenUiTests 2, MusikStems_Ui 1, MusikStimmeUiTests 2, MusikStudio_Ui 3, MusikSuno_Ui 11, MusikUiTests 5, MusikVideoKiUiTests 2, MusikVideoUiTests 2, MusikVoiceUiTests 3, MusikVoices_Ui 2.
+- **Berührt in Runde 2:** `src/Trendo.App/MainWindow.BildKiLauf.cs`, `.ClaudeFallback.cs`, `.Musik.cs`; Test `tests/Trendo.App.Tests/T0792AnhaltenUiTests.cs` (neu).
+
 ## Berührte Dateien
 - App (`src/Trendo.App/`): `MainWindow.KiLibrary.cs`, `.ClaudeFallback.cs`, `.ClaudeChat.cs`, `.MusikVideoKi.cs`, `.MusikCover.cs`, `.BildKiLauf.cs`, `.KreativStudios3.cs`
 - Core: `src/Trendo.Core/W2/MusicVideoRender.cs`

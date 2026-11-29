@@ -15,6 +15,10 @@ public partial class MainWindow
     /// <summary>Für Tests: ersetzt den lokalen Server.</summary>
     public AceStepClient? AceClientOverride { get; set; }
     private AceStepClient AceClient => AceClientOverride ?? new AceStepClient(AceHttp);
+    /// <summary>T-0792 Korrektur 2 (N1): laufende Musik-Läufe aus „Ausprobieren“ der KI-Bibliothek. ■ „Anhalten“ im Claude-Weg beendet den eigenen
+    /// Musik-Server nur, wenn weder Trendo Musik noch die KI-Bibliothek ihn gerade nutzt.</summary>
+    int _aceLibRuns;
+    internal int AceLibRuns => Volatile.Read(ref _aceLibRuns);
     /// <summary>Messung des Grafikspeichers (für Tests austauschbar).</summary>
     public Func<(double FreeGb, double TotalGb)?> GpuMemoryProbe { get; set; } = SystemMetrics.GpuMemory;
 
@@ -99,6 +103,7 @@ public partial class MainWindow
             go.IsEnabled = false;
             var seconds = MusicLengths[Math.Clamp(len.SelectedIndex, 0, MusicLengths.Length - 1)].Seconds;
             var song = new AceStepClient.Song(style.Text!, lyrics.Text ?? "", seconds, AceStepClient.Languages[Math.Clamp(lang.SelectedIndex, 0, AceStepClient.Languages.Length - 1)].Code);
+            Interlocked.Increment(ref _aceLibRuns); // T-0792 Korrektur 2 (N1): der gemeinsame Musik-Server wird gerade aus der KI-Bibliothek genutzt
             try
             {
                 if (!await EnsureAceServer(t => status.Text = t)) { go.IsEnabled = true; return; }
@@ -130,6 +135,7 @@ public partial class MainWindow
                 status.Text = "Hat nicht geklappt: " + Trendo.Core.FriendlyError.Say(ex);
                 go.IsEnabled = true;
             }
+            finally { Interlocked.Decrement(ref _aceLibRuns); }
         };
         sp.Children.Add(style); sp.Children.Add(lyrics);
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new TextBlock { Text = "Länge:", Foreground = Text, VerticalAlignment = VerticalAlignment.Center }, len, new TextBlock { Text = "Sprache:", Foreground = Text, VerticalAlignment = VerticalAlignment.Center }, lang, go } });

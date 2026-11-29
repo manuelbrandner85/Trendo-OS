@@ -35,7 +35,7 @@ public partial class MainWindow
 
     /// <summary>T-0792 (M1): Werkzeug ohne Shell starten, optional mit Text über die Standardeingabe, abbrechbar. Bei „Anhalten“ wird nur der eigene
     /// Prozess samt Unterprozessen beendet (Exit <see cref="Cli.Cancelled"/>); Zeitlimit wie bisher 30 Minuten.</summary>
-    async Task<Cli.Result> ToolRunAsync(string exe, IReadOnlyList<string> args, string? stdin, CancellationToken ct, int timeoutMs = 1_800_000)
+    internal async Task<Cli.Result> ToolRunAsync(string exe, IReadOnlyList<string> args, string? stdin, CancellationToken ct, int timeoutMs = 1_800_000)
     {
         if (KiToolRunOverride is { } o) return await o(exe, args, stdin, ct);
         if (stdin is null) return await Cli.RunStreamAsync(exe, args, Path.GetDirectoryName(exe), null, ct, timeoutMs);
@@ -47,15 +47,24 @@ public partial class MainWindow
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { return new(-1, "", ex.Message); }
         using (p)
         {
-            var o2 = p.StandardOutput.ReadToEndAsync(CancellationToken.None); var e2 = p.StandardError.ReadToEndAsync(CancellationToken.None);
-            try { await p.StandardInput.WriteAsync(stdin); p.StandardInput.Close(); } catch (IOException) { }
+            // T-0792 Korrektur 2 (M1): Zeitgrenze und Abbruch gelten schon während des Schreibens – liest das Programm die Standardeingabe nicht
+            // (Text größer als der Pipe-Puffer), blockiert das Schreiben nicht mehr ■ „Anhalten“ und die 30-Minuten-Grenze.
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct); limit.CancelAfter(timeoutMs);
+            var o2 = p.StandardOutput.ReadToEndAsync(CancellationToken.None); var e2 = p.StandardError.ReadToEndAsync(CancellationToken.None);
+            var write = Task.Run(async () =>
+            {
+                try { await p.StandardInput.WriteAsync(stdin.AsMemory(), limit.Token); p.StandardInput.Close(); }
+                catch (Exception ex) when (ex is IOException or OperationCanceledException or ObjectDisposedException or InvalidOperationException) { }
+            }, CancellationToken.None);
             try { await p.WaitForExitAsync(limit.Token); }
             catch (OperationCanceledException)
             {
                 try { p.Kill(entireProcessTree: true); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+                try { p.StandardInput.Close(); } catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException) { }
+                await Task.WhenAny(write, Task.Delay(2000, CancellationToken.None));
                 return ct.IsCancellationRequested ? new(Cli.Cancelled, "", "Angehalten") : new(-2, "", "Zeitüberschreitung");
             }
+            await Task.WhenAny(write, Task.Delay(2000, CancellationToken.None));
             return new(p.ExitCode, await o2, await e2);
         }
     }
