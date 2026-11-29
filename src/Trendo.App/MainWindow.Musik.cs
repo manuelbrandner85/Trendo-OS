@@ -18,6 +18,8 @@ public partial class MainWindow
     /// <summary>T-0792 Korrektur 2 (N1): laufende Musik-Läufe aus „Ausprobieren“ der KI-Bibliothek. ■ „Anhalten“ im Claude-Weg beendet den eigenen
     /// Musik-Server nur, wenn weder Trendo Musik noch die KI-Bibliothek ihn gerade nutzt.</summary>
     int _aceLibRuns;
+    /// <summary>T-0794 Korrektur (M2), Tests: Start des Musik-Servers ersetzen (eigenes harmloses Programm statt ACE-Step).</summary>
+    public Func<ProcessStartInfo, Process?>? AceServerStartOverride { get; set; }
     internal int AceLibRuns => Volatile.Read(ref _aceLibRuns);
     /// <summary>Messung des Grafikspeichers (für Tests austauschbar).</summary>
     public Func<(double FreeGb, double TotalGb)?> GpuMemoryProbe { get; set; } = SystemMetrics.GpuMemory;
@@ -28,10 +30,11 @@ public partial class MainWindow
     public string AceModel => _aceModel;
 
     /// <param name="probe">T-0794: Aufruf aus „Ausprobieren“ selbst – sonst darf der Server nicht umgestartet werden, solange eine Probe läuft.</param>
-    private async Task<bool> EnsureAceServer(Action<string> say, string model = AceStepClient.TurboModel, bool probe = false)
+    /// <param name="ct">T-0794 Korrektur (M2): Abbruch während des Hochfahrens (nur „Ausprobieren“ gibt eins mit; ohne verhält sich alles wie bisher).</param>
+    private async Task<bool> EnsureAceServer(Action<string> say, string model = AceStepClient.TurboModel, bool probe = false, CancellationToken ct = default)
     {
         var client = AceClient;
-        if (AceClientOverride is not null) { var ok = await client.HealthyAsync(); if (ok) _aceModel = model; return ok; }
+        if (AceClientOverride is not null && AceServerStartOverride is null) { var ok = await client.HealthyAsync(); if (ok) _aceModel = model; return ok; }
         // anderes Modell nötig (M10): Trendos eigenen Server mit dem anderen Modell neu starten – beide zugleich passen nicht in den Grafikspeicher
         if (model != _aceModel && _aceServer is { HasExited: false } && !probe && AceLibRuns > 0)
         { say("Die Musik-KI wird gerade unter „Ausprobieren“ in der KI-Bibliothek genutzt – bitte warten, bis das Stück dort fertig ist."); return false; } // T-0794 (1)
@@ -56,7 +59,7 @@ public partial class MainWindow
             foreach (var a in args) psi.ArgumentList.Add(a);
             foreach (var (k, v) in AceStepClient.ServerEnvironment(model)) psi.Environment[k] = v;
             var log = Path.Combine(KiStore.Root, "acestep-server.log");
-            _aceServer = Process.Start(psi);
+            _aceServer = AceServerStartOverride is { } so ? so(psi) : Process.Start(psi);
             if (_aceServer is null) { say("ACE-Step konnte nicht gestartet werden."); return false; }
             void Log(string? l) { if (l is null) return; try { File.AppendAllText(log, l + Environment.NewLine); } catch (IOException) { } }
             _aceServer.OutputDataReceived += (_, e) => Log(e.Data); _aceServer.ErrorDataReceived += (_, e) => Log(e.Data);
@@ -68,9 +71,9 @@ public partial class MainWindow
         while (DateTime.UtcNow - start < TimeSpan.FromMinutes(40))
         {
             if (_aceServer.HasExited) { say("ACE-Step wurde beendet. Einzelheiten: ki/acestep-server.log im Trendo-Werkzeugordner."); return false; }
-            if (await client.HealthyAsync()) return true;
+            if (await client.HealthyAsync(ct)) return true;
             say($"ACE-Step startet … {(int)(DateTime.UtcNow - start).TotalMinutes} min (beim ersten Mal werden die Modelle geladen, ca. 10 GB)");
-            await Task.Delay(3000);
+            await Task.Delay(3000, ct);
         }
         say("ACE-Step antwortet nicht. Bitte später erneut versuchen.");
         return false;
@@ -110,16 +113,22 @@ public partial class MainWindow
             go.IsEnabled = false;
             var seconds = MusicLengths[Math.Clamp(len.SelectedIndex, 0, MusicLengths.Length - 1)].Seconds;
             var song = new AceStepClient.Song(style.Text!, lyrics.Text ?? "", seconds, AceStepClient.Languages[Math.Clamp(lang.SelectedIndex, 0, AceStepClient.Languages.Length - 1)].Code);
-            Interlocked.Increment(ref _aceLibRuns); // T-0792 Korrektur 2 (N1): der gemeinsame Musik-Server wird gerade aus der KI-Bibliothek genutzt
             var cts = probeCts = new CancellationTokenSource(); var ct = cts.Token; stop.IsVisible = true;
+            IDisposable? gpu = null; var counted = false; string? task = null; Process? before = null; var ensured = false;
+            void Say(string t) { if (!ct.IsCancellationRequested) status.Text = t; } // nach „Abbrechen“ überschreibt nichts mehr „Wird abgebrochen …“
             try
             {
-                status.Text = "Wartet auf die Grafikkarte …";
-                using var gpu = await GpuSlot("musik", "Musik ausprobieren", ct, ahead => _ui.Post(() => status.Text = $"Wartet auf die Grafikkarte – {ahead} Auftrag/Aufträge vorher …"));
-                if (!await EnsureAceServer(t => status.Text = t, probe: true)) { go.IsEnabled = true; return; }
+                Say("Wartet auf die Grafikkarte …");
+                gpu = await GpuSlot("musik", "Musik ausprobieren", ct, ahead => _ui.Post(() => Say($"Wartet auf die Grafikkarte – {ahead} Auftrag/Aufträge vorher …")));
+                // T-0794 Korrektur (M1): erst jetzt zählt die Probe als Nutzer des Musik-Servers – solange sie nur in der Schlange wartet, darf ein
+                // anderer Auftrag, der vorher dran ist, den Server wie bisher beenden (Grafikspeicher freiräumen, Grundmodell wechseln)
+                Interlocked.Increment(ref _aceLibRuns); counted = true;
+                before = _aceServer; ensured = true;
+                var ready = await EnsureAceServer(Say, probe: true, ct: ct);
+                if (!ready) { go.IsEnabled = true; return; }
                 var client = AceClient;
-                status.Text = "Das Lied entsteht …";
-                var task = await client.SubmitAsync(song, ct);
+                Say("Das Lied entsteht …");
+                task = await client.SubmitAsync(song, ct);
                 _core.Audit.Append(Principal.LocalOwner.Name, "ki.musik.start", $"{seconds}s {song.Language}");
                 var t0 = DateTime.UtcNow;
                 while (true)
@@ -136,14 +145,16 @@ public partial class MainWindow
                         Show("ki-bibliothek");
                         return;
                     }
-                    status.Text = $"Das Lied entsteht … {(int)(DateTime.UtcNow - t0).TotalSeconds} s";
+                    Say($"Das Lied entsteht … {(int)(DateTime.UtcNow - t0).TotalSeconds} s");
                     if (DateTime.UtcNow - t0 > MusicTimeout(seconds)) throw new InvalidOperationException("Das dauert ungewöhnlich lange – bitte erneut versuchen.");
                 }
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
-                // ACE-Step kennt keinen Abbruch einzelner Aufträge (siehe KiToolRun „musik“) – ehrlich sagen, was weiterläuft
-                status.Text = "Abgebrochen – Trendo übernimmt das Stück nicht. Hatte es schon begonnen, rechnet die Musik-KI es im Hintergrund noch zu Ende.";
+                // ACE-Step kennt keinen Abbruch einzelner Aufträge (siehe KiToolRun „musik“) – ehrlich sagen, was weiterläuft; nur wenn wirklich
+                // ein Auftrag abgeschickt wurde (T-0794 Korrektur N4)
+                status.Text = task is null ? "Abgebrochen – es wurde kein Stück abgeschickt."
+                    : "Abgebrochen – Trendo übernimmt das Stück nicht. Die Musik-KI rechnet es im Hintergrund noch zu Ende (ein einzelner Auftrag lässt sich dort nicht abbrechen).";
                 go.IsEnabled = true;
             }
             catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or IOException or TaskCanceledException or System.Text.Json.JsonException)
@@ -151,7 +162,17 @@ public partial class MainWindow
                 status.Text = "Hat nicht geklappt: " + Trendo.Core.FriendlyError.Say(ex);
                 go.IsEnabled = true;
             }
-            finally { Interlocked.Decrement(ref _aceLibRuns); stop.IsVisible = false; if (ReferenceEquals(probeCts, cts)) probeCts = null; cts.Dispose(); }
+            finally
+            {
+                if (counted) Interlocked.Decrement(ref _aceLibRuns); // vor dem Freigeben der Grafikkarte, damit der nächste Auftrag den Server wieder beenden darf
+                // T-0794 Korrektur (M2): abgebrochen, während der eigens gestartete Server noch hochfuhr – diesen eigenen Prozess beenden, wenn sonst
+                // niemand ihn nutzt (Trendo Musik, andere Probe); fremde Prozesse nie
+                var started = ensured && _aceServer is { } now && !ReferenceEquals(now, before); // Server eigens für diese Probe gestartet
+                if (ct.IsCancellationRequested && task is null && started && _msRunning.Count == 0 && AceLibRuns == 0)
+                    StopOwnAce("Probe beim Start der Musik-KI abgebrochen");
+                gpu?.Dispose();
+                stop.IsVisible = false; if (ReferenceEquals(probeCts, cts)) probeCts = null; cts.Dispose();
+            }
         };
         sp.Children.Add(style); sp.Children.Add(lyrics);
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new TextBlock { Text = "Länge:", Foreground = Text, VerticalAlignment = VerticalAlignment.Center }, len, new TextBlock { Text = "Sprache:", Foreground = Text, VerticalAlignment = VerticalAlignment.Center }, lang, go, stop } });

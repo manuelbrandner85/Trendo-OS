@@ -110,16 +110,17 @@ public class T0792_Anhalten_Ui
             // eigener Ersatz für den Musik-Server (harmloses Warteprogramm), damit sichtbar wird, ob Trendo ihn beendet
             dummy = Process.Start(new ProcessStartInfo(Ping, ["-n", "120", "127.0.0.1"]) { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true })!;
             typeof(MainWindow).GetField("_aceServer", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(w, dummy);
-            // T-0794: „Ausprobieren“ reiht sich jetzt wie Trendo Musik in die Grafikkarten-Warteschlange ein – darum zuerst Claude-Musik,
-            // dann die Probe (sie wartet und zählt schon als Nutzer des gemeinsamen Servers)
-            var folder = Path.Combine(root, "projekt"); Directory.CreateDirectory(folder);
-            using var cts = new CancellationTokenSource();
-            var run = w.KiToolRun("musik", "Pop", folder, "medien/lied.mp3", null, cts.Token, null);
-            await Until(() => ace.Queries > 2 || run.IsCompleted, "Claude-Musik läuft");
+            // T-0794 Korrektur: die Probe zählt als Nutzer, solange sie die Grafikkarte hält – sie startet zuerst; Claude-Musik wartet hinter ihr
+            // und wird angehalten. Der gemeinsame Server muss bleiben.
             w.Show("ki-bibliothek"); Settle(); w.KiLibraryShow(KiKind.Musik, "ace-step"); Settle();
             w.Find<TextBox>("kilib-prompt").Text = "ruhiger Jazz";
             var go = w.Find<Button>("kilib-run"); go.BringIntoView(); Settle(); RealClick(w, w.Find<Button>("kilib-run"));
-            await Until(() => w.AceLibRuns > 0, "Probe wartet");
+            await Until(() => ace.Queries > 0, "Probe hält die Grafikkarte und rechnet");
+            Assert.Equal(1, w.AceLibRuns);
+            var folder = Path.Combine(root, "projekt"); Directory.CreateDirectory(folder);
+            using var cts = new CancellationTokenSource();
+            var run = w.KiToolRun("musik", "Pop", folder, "medien/lied.mp3", null, cts.Token, null);
+            await Pump(20);
             cts.Cancel();
             var (ok, msg) = await run.WaitAsync(TimeSpan.FromSeconds(30));
             Assert.False(ok); Assert.Contains("angehalten", msg);

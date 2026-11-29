@@ -99,6 +99,39 @@ Die dritte Zeile („… nachgestellter Bild-KI geprüft …“) bleibt.
 - Echte Abbrüche einzelner ACE-Step-Aufträge sind erst möglich, wenn ACE-Step selbst einen Endpunkt dafür anbietet.
 - Den Test zu „Idee des Tages“ habe ich im Testfenster gerechnet (1440 × 1000, nicht maximiert), aber nicht im Bild angesehen.
 
+## Korrekturrunde 1 (Gegenprüfung, 29.11.2026)
+
+Die folgenden Punkte ersetzen die entsprechenden Angaben weiter oben, wo sie sich widersprechen.
+
+- **M1 – eine wartende Probe blockierte das Freiräumen des Grafikspeichers.** Behoben.
+  - Die Probe zählt (`_aceLibRuns`) jetzt erst, wenn `GpuSlot` erfolgreich war, also nur solange sie die Grafikkarte wirklich hält.
+  - Sie zählt sich vor dem Freigeben der Grafikkarte wieder herunter.
+  - Wartet sie nur in der Schlange, darf der Auftrag vor ihr den Musik-Server wie bisher beenden: Grafikspeicher freiräumen, Grundmodell wechseln.
+  - Test `Waiting_probe_does_not_block`, nachgestellt: Ein Lied hält die Grafikkarte, ein Bild wartet, dann wartet die Probe. Ist das Lied fertig, malt das Bild bei beendetem Server.
+  - Der N1-Test in `T0792_Anhalten_Ui` prüft jetzt: Die Probe hält die Grafikkarte, also bleibt der Server.
+- **M2 – „Abbrechen“ beim Hochfahren der Musik-KI.** Behoben.
+  - `EnsureAceServer` hat einen optionalen Abbruch-Token. Nur „Ausprobieren“ gibt ihn mit; die anderen Aufrufer sind unverändert.
+  - Der Token wirkt auf die Gesundheitsabfrage und auf `Task.Delay(…, ct)`.
+  - Hat die Probe den Server eigens gestartet und nutzt ihn nach dem Herunterzählen niemand sonst (Trendo Musik, andere Probe), beendet Trendo diesen eigenen Prozess. Fremde Prozesse nie.
+  - Nach „Abbrechen“ überschreiben Zwischenmeldungen wie „ACE-Step startet …“ den Text „Wird abgebrochen …“ nicht mehr.
+  - Neuer Test-Haken `AceServerStartOverride`. Test `Probe_cancel_during_start`: Abbruch während des Hochfahrens. Danach ist die Markierung frei, der Platz an der Grafikkarte frei und der eigens gestartete Server beendet.
+- **N1 – `ScrollOnlyNearest` ist zurückgenommen.**
+  - Gemessen: Über dem Cover-Kasten liegt genau ein Bildlaufbereich (`ms-detail`). `BringIntoView` kann „Erstellen“ also nicht bewegen, ein Unterschied ist hier nicht möglich und darum auch nicht rot testbar.
+  - Es bleibt `BringIntoView`. Der Test (3) prüft zusätzlich: genau ein Bildlaufbereich über dem Kasten, Versatz von „Erstellen“ unverändert, Detailbereich gescrollt.
+  - Die eigentliche Behebung von (3) ist die knappe Statusleiste.
+- **N2 – ACE-Step-Beleg.** ACE-Step 1.5 hat keinen Endpunkt zum Abbrechen eines Generierungsauftrags.
+  - Geprüft in der hinterlegten Fassung portable-2026-02-17 (`7378a4e`, `acestep/api_server.py`) und im neueren Stand `55476ee`.
+  - Aufträge kennen nur die Status 0, 1 und 2 (`docs/en/API.md`, Abschnitt 3). `/v1/training/stop` betrifft nur das Training, nicht die Musikerzeugung.
+  - Der Kommentar im Code ist entsprechend umformuliert.
+- **N4:** Die Probe sagt „rechnet im Hintergrund noch zu Ende“ nur, wenn wirklich ein Auftrag abgeschickt wurde. Sonst kommt „Abgebrochen – es wurde kein Stück abgeschickt.“
+- **Test (2) angepasst:** Der zweite Nutzer des Servers ist jetzt ein wartendes Lied in Trendo Musik, wie im Auftrag beschrieben. Eine wartende Probe zählt nach M1 nicht mehr.
+- **Rot auf `adf88a8f9`:** eigener Arbeitsbaum; dort wurde nur der Test-Haken `AceServerStartOverride` eingebaut, damit der Test übersetzt.
+  - `Waiting_probe_does_not_block` rot (die wartende Probe zählte: 1 statt 0).
+  - `Probe_cancel_during_start` rot (kein „Abgebrochen“, „Abbrechen“ wirkte beim Hochfahren nicht).
+- **Grün, Core:** 8/8 (GpuQueueTests, T0792GesangTmpTests, T0681_Cli).
+- **Grün, App:** 36 Klassen, alle 0 Fehler: T0794_MusikRest_Ui 5, T0792_Anhalten_Ui 4, T0792_BildKiRest_Ui 6, T0792_ClaudeBild_Ui 5, T0790_FluxBildKi_Ui 12, KiLibraryUiTests 4, ClaudeFallback_Ui 3, ClaudeWork_Ui 3, ClaudeMusik_Ui 1, ClaudeChat_Ui 2, Modern_Ui 13 und alle 25 Musik-Klassen wie oben (MusikLiveTests 1 übersprungen ohne Umgebung).
+- **Zusätzlich berührt:** keine weiteren Dateien.
+
 ## Berührte Dateien
 - App (`src/Trendo.App/`): `MainWindow.Musik.cs`, `.Gpu.cs`, `.ClaudeFallback.cs`, `.MusikCover.cs`
 - Tests (`tests/Trendo.App.Tests/`): `T0794MusikRestUiTests.cs` (neu), `T0792AnhaltenUiTests.cs`, `T0792BildKiRestUiTests.cs`

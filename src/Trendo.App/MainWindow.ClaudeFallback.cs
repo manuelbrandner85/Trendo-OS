@@ -211,9 +211,9 @@ public partial class MainWindow
                     TryDelete(target);
                     var stopped = false;
                     if (_msRunning.Count == 0 && Volatile.Read(ref _aceLibRuns) == 0 && _aceServer is { HasExited: false }) { StopOwnAce("Claude-Musik angehalten"); stopped = _aceServer is null; } // nur wenn sonst niemand den Server nutzt
-                    // T-0794 (2): ACE-Step 1.5 kann einen einzelnen Auftrag nicht abbrechen. Die API kennt nur /release_task, /query_result,
-                    // /create_random_sample, /format_input, /v1/models, /v1/audio, /health (acestep/api_server.py, Stand 55476ee vom 28.08.2026) und die
-                    // Status 0 = wartet/läuft, 1 = fertig, 2 = fehlgeschlagen (docs/en/API.md, Abschnitt 3) – kein Abbruch-Endpunkt, kein Status „abgebrochen“.
+                    // T-0794 (2): ACE-Step 1.5 hat keinen Endpunkt zum Abbrechen eines Generierungsauftrags – weder in der hinterlegten Fassung
+                    // portable-2026-02-17 (7378a4e) noch im neueren Stand 55476ee vom 28.08.2026. Aufträge kennen nur die Status 0 = wartet/läuft,
+                    // 1 = fertig, 2 = fehlgeschlagen (docs/en/API.md, Abschnitt 3). /v1/training/stop betrifft nur das Training, nicht die Musikerzeugung.
                     // Läuft der Server für andere weiter, rechnet das schon abgeschickte Stück also zu Ende – das sagt Trendo ehrlich.
                     return (false, $"{info.Label}: angehalten – es wurde kein Entwurf erzeugt." + (aceTask is not null && !stopped
                         ? " Die Musik-KI rechnet das schon begonnene Stück im Hintergrund noch zu Ende (ein einzelner Auftrag lässt sich dort nicht abbrechen); Trendo übernimmt es nicht." : ""));

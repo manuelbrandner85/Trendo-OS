@@ -116,7 +116,10 @@ public class T0794_MusikRest_Ui
             using var cts = new CancellationTokenSource();
             var run = w.KiToolRun("musik", "Pop", folder, "medien/lied.mp3", null, cts.Token, null);
             await Until(() => ace.Releases > 0 && ace.Queries > 1, "Claude-Musik ist abgeschickt");
-            await StartProbe(w); // ein zweiter Nutzer wartet auf den Musik-Server
+            // in Trendo Musik entsteht gerade ein Lied (wartet auf die Grafikkarte) – es braucht den Musik-Server gleich wieder
+            var running = (System.Collections.IList)typeof(MainWindow).GetField("_msRunning", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(w)!;
+            using var songCts = new CancellationTokenSource();
+            running.Add(("Lied", DateTime.Now, songCts));
             cts.Cancel();
             var (ok, msg) = await run.WaitAsync(TimeSpan.FromSeconds(30));
             Assert.False(ok); Assert.Contains("angehalten", msg);
@@ -162,13 +165,89 @@ public class T0794_MusikRest_Ui
                 return hit is not null && (hit == t || hit.GetVisualAncestors().Contains(t) || t.GetVisualAncestors().Contains(hit));
             }
             Assert.True(IdeaVisible(), "vorher sichtbar");
+            var createSv = w.GetVisualDescendants().OfType<TextBlock>().First(x => x.Name == "ms-idea-text").FindAncestorOfType<ScrollViewer>()!;
+            var createOffset = createSv.Offset;
             var run = w.MsMakeCover(s.Id, 5);
             await Until(() => w.TryFind<TextBlock>("ms-cover-warn-text")?.Text?.Contains("Keine passende Grafikkarte") == true, "Warnung beim Cover");
             await Pump(); Settle(); w.UpdateLayout(); Settle();
             Assert.True(IdeaVisible(), "„Idee des Tages“ wurde weggescrollt");
+            // T-0794 Korrektur N1: der Cover-Kasten wird nur im eigenen Bildlaufbereich (ms-detail) in Sicht geholt – „Erstellen“ bewegt sich nicht.
+            // Gemessen: über dem Kasten liegt genau ein Bildlaufbereich; ein Unterschied zwischen BringIntoView und gezieltem Scrollen ist hier nicht möglich.
+            var box = w.GetVisualDescendants().OfType<Control>().First(x => x.Name == "ms-cover-warn-box");
+            var svs = box.GetVisualAncestors().OfType<ScrollViewer>().ToList();
+            Assert.Single(svs);
+            Assert.Equal(createOffset, w.GetVisualDescendants().OfType<TextBlock>().First(x => x.Name == "ms-idea-text").FindAncestorOfType<ScrollViewer>()!.Offset);
+            Assert.True(svs[0].Offset.Y > 0, "Cover-Kasten wurde im Detailbereich in Sicht geholt");
             RealClick(w, w.Find<Button>("ms-cover-cancel")); // Warnung und „Cover abbrechen“ sind trotzdem erreichbar
             await Until(() => run.IsCompleted, "Cover beendet");
         }
         finally { w.SdRunOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0794 Korrektur M1: wartet die Probe nur in der Schlange, darf der Auftrag vor ihr den Musik-Server wie bisher beenden (Grafikspeicher frei)")]
+    public async Task Waiting_probe_does_not_block()
+    {
+        var (w, _, root) = Ui.Open();
+        Process? dummy = null; IDisposable? song = null;
+        try
+        {
+            var ace = new SlowAce(); AceReady(w, ace);
+            dummy = Dummy(w);
+            w.FreeGpuOverride = () => 0.1; // Grafikspeicher knapp
+            song = await w.Gpu.AcquireAsync("musik", "Lied in Trendo Musik"); // 1. ein Lied läuft
+            var exe = w.KiStore.RuntimeExe(KiRuntime.StableDiffusionCpp); Directory.CreateDirectory(Path.GetDirectoryName(exe)!); File.WriteAllText(exe, "MZ");
+            var m = KiLibrary.Models.First(x => x.Id == "flux2-klein-4b"); foreach (var f in m.Files) Sparse(w.KiStore.ModelFile(m, f), f.Bytes);
+            var serverAtImage = true;
+            w.SdRunOverride = (e, a, l, c) => { serverAtImage = dummy is { HasExited: false }; File.WriteAllBytes(a[a.ToList().IndexOf("-o") + 1], [0x89, 0x50, 0x4E, 0x47]); return Task.FromResult(new Cli.Result(0, "", "")); };
+            var folder = Path.Combine(root, "projekt"); Directory.CreateDirectory(folder);
+            var img = w.KiToolRun("bild", "ein Haus", folder, "medien/haus.png", null, CancellationToken.None, null); // 2. ein Bild wartet
+            await Pump(20);
+            await StartProbe(w); // 3. die Probe wartet hinter dem Bild
+            await Until(() => w.Gpu.Items.Count(t => !t.Running) >= 2, "Bild und Probe warten");
+            Assert.Equal(0, w.AceLibRuns); // eine wartende Probe zählt nicht
+            song.Dispose(); song = null; // 4. das Lied ist fertig, das Bild ist dran
+            var (ok, _) = await img.WaitAsync(TimeSpan.FromSeconds(60));
+            Assert.True(ok);
+            Assert.False(serverAtImage, "der Musik-Server lief noch, als das Bild gemalt wurde"); // Grafikspeicher wurde freigeräumt
+            Assert.True(dummy.HasExited);
+        }
+        finally { song?.Dispose(); w.SdRunOverride = null; w.AceClientOverride = null; Kill(dummy); w.Close(); }
+    }
+
+    sealed class DownAce : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct) =>
+            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable)); // Server fährt noch hoch
+    }
+
+    [AvaloniaFact(DisplayName = "T-0794 Korrektur M2: „Abbrechen“ während die Musik-KI hochfährt – greift sofort, eigens gestarteter Server beendet, Grafikkarte frei")]
+    public async Task Probe_cancel_during_start()
+    {
+        var (w, _, _) = Ui.Open();
+        Process? dummy = null;
+        try
+        {
+            var py = w.KiStore.RuntimeExe(KiRuntime.AceStep); Directory.CreateDirectory(Path.GetDirectoryName(py)!); File.WriteAllText(py, "MZ");
+            w.AceClientOverride = new AceStepClient(new HttpClient(new DownAce()));
+            w.GpuMemoryProbe = () => null;
+            w.AceServerStartOverride = psi => dummy = Process.Start(new ProcessStartInfo(Ping, ["-n", "120", "127.0.0.1"]) { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true });
+            await StartProbe(w);
+            var status = w.Find<TextBlock>("kilib-status");
+            await Until(() => status.Text?.Contains("ACE-Step startet") == true, "Musik-KI fährt hoch");
+            Assert.Equal(1, w.AceLibRuns);
+            var stop = w.Find<Button>("kilib-music-cancel"); stop.BringIntoView(); Settle();
+            RealClick(w, w.Find<Button>("kilib-music-cancel"));
+            var sw = Stopwatch.StartNew(); var seenStart = false;
+            while (sw.Elapsed < TimeSpan.FromSeconds(30) && !(status.Text?.StartsWith("Abgebrochen", StringComparison.Ordinal) ?? false)) { if (status.Text?.Contains("startet") == true) seenStart = true; await Pump(1); }
+            Assert.StartsWith("Abgebrochen", status.Text);
+            Assert.False(seenStart, "„Wird abgebrochen“ wurde von „ACE-Step startet …“ überschrieben");
+            Assert.Contains("kein Stück abgeschickt", status.Text); // N4: nichts abgeschickt → kein „rechnet im Hintergrund“
+            Assert.True(sw.Elapsed < TimeSpan.FromSeconds(15), $"Abbruch dauerte {sw.Elapsed.TotalSeconds:0} s");
+            await Pump(20);
+            Assert.Equal(0, w.AceLibRuns);
+            Assert.DoesNotContain(w.Gpu.Items, t => t.Kind == "musik");
+            Assert.True(dummy is { HasExited: true }, "der eigens gestartete Server wurde nicht beendet");
+        }
+        finally { w.AceServerStartOverride = null; w.AceClientOverride = null; Kill(dummy); w.Close(); }
     }
 }

@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.VisualTree;
 using SkiaSharp;
 using Trendo.Core;
 using Trendo.Core.Kreativ;
@@ -76,17 +75,6 @@ public partial class MainWindow
         return r.Ok && File.Exists(png) ? png : null;
         }
         finally { if (ReferenceEquals(_coverCts, cts)) { _coverCts = null; _coverWarn = ""; _coverWarnShort = ""; _coverWarnScroll = false; } cts.Dispose(); }
-    }
-
-    /// <summary>T-0794 (3): Element nur im nächstgelegenen Bildlaufbereich in Sicht holen. <c>BringIntoView</c> reicht die Anfrage an alle äußeren
-    /// Bildlaufbereiche weiter – dabei rutschte die Seite „Erstellen“ mit „Idee des Tages“ aus dem Blick. So scrollt nur der Cover-Bereich.</summary>
-    static void ScrollOnlyNearest(Control c)
-    {
-        if (c.FindAncestorOfType<ScrollViewer>() is not { Content: Visual content } sv) return;
-        if (c.TranslatePoint(new Point(0, 0), content) is not { } p) return;
-        var top = sv.Offset.Y; var bottom = top + sv.Viewport.Height;
-        if (p.Y >= top && p.Y + c.Bounds.Height <= bottom) return; // schon sichtbar
-        sv.Offset = new Vector(sv.Offset.X, Math.Max(0, Math.Min(p.Y - 8, sv.Extent.Height - sv.Viewport.Height)));
     }
 
     /// <summary>T-0792 (N11): aktuelle Warnung zum laufenden Cover („keine Grafikkarte“), leer ohne Warnung.</summary>
@@ -292,7 +280,7 @@ public partial class MainWindow
             var row = new DockPanel { Name = "ms-cover-warn", LastChildFill = true };
             DockPanel.SetDock(coverStop, Avalonia.Controls.Dock.Right); row.Children.Add(coverStop); row.Children.Add(warnText);
             var box = new Border { Name = "ms-cover-warn-box", Background = TileBg, BorderBrush = Accent, BorderThickness = new Thickness(4, 0, 0, 0), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8), Child = row };
-            if (_coverWarnScroll) box.AttachedToVisualTree += (_, _) => _ui.Post(() => { if (!_coverWarnScroll) return; _coverWarnScroll = false; ScrollOnlyNearest(box); }, Avalonia.Threading.DispatcherPriority.Background); // Korrektur M2 (a); T-0794 (3): nur der Detailbereich scrollt
+            if (_coverWarnScroll) box.AttachedToVisualTree += (_, _) => _ui.Post(() => { if (!_coverWarnScroll) return; _coverWarnScroll = false; box.BringIntoView(); }, Avalonia.Threading.DispatcherPriority.Background); // Korrektur M2 (a); T-0794 Korrektur N1: gemessen hat der Kasten nur einen Bildlaufbereich über sich (ms-detail) – BringIntoView bewegt „Erstellen“ nicht (Test T0794 (3))
             coverWarn = box;
         }
         var hint = CoverModel() is null && CoverImageOverride is null
