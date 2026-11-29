@@ -1,6 +1,6 @@
 # Nachhilfe mit KI – Umsetzungsstand
 
-Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite: `nachhilfe-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite: `nachhilfe-programm` · Stand: 0.9.118 (Stand 77997d5)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 

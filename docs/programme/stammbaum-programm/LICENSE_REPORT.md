@@ -1,6 +1,6 @@
 # Stammbaum – Lizenzen
 
-Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stammbaum-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stammbaum-programm` · Stand: 0.9.118 (Stand 77997d5)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 

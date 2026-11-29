@@ -1,8 +1,8 @@
 # KI-Bibliothek – Testplan
 
-Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bibliothek` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bibliothek` · Stand: 0.9.118 (Stand 77997d5)
 
-14 Tests sprechen dieses Programm an.
+19 Tests sprechen dieses Programm an.
 
 - KI-Bibliothek (UI): alle Arten als Auswahl, jede Art zeigt ihre Modelle mit Lizenz und Größe
 - T-0739 ECHT: echte Modelldatei laden und per Katalog-SHA-256 prüfen; veränderte Bytes werden verworfen (nur mit TRENDO_ECHT_PRUEFSUMME)
@@ -13,6 +13,11 @@ Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bib
 - T-0790 Kein Automatismus: liegt nur SDXL Turbo da, fehlt der Bild-KI ein Modell – erst „Für Bilder zulassen“ (zweimal klicken) gibt es frei, mit Lizenzhinweis im Studio
 - T-0792 K2 N1: ■ im Claude-Weg „musik“ beendet den eigenen Musik-Server nicht, solange „Ausprobieren“ in der KI-Bibliothek ihn nutzt
 - T-0792 N9 KI-Bibliothek „Ausprobieren“: ohne Grafikkarte Warnung mit Dauer, Knopf „Abbrechen“ im selben Kasten beendet sd-cli
+- T-0794 (1): „Ausprobieren“ Musik läuft über die Grafikkarten-Warteschlange – ein Bildlauf wartet, der Musik-Server wird nicht beendet; Abbrechen gibt frei
+- T-0794 (2): Claude-Musik angehalten, während der Musik-Server weiter gebraucht wird – Meldung sagt ehrlich, dass das Stück im Hintergrund zu Ende rechnet
+- T-0794 (3): Cover-Warnung in Sicht – „Idee des Tages“ bleibt im sichtbaren Bereich
+- T-0794 Korrektur M1: wartet die Probe nur in der Schlange, darf der Auftrag vor ihr den Musik-Server wie bisher beenden (Grafikspeicher frei)
+- T-0794 Korrektur M2: „Abbrechen“ während die Musik-KI hochfährt – greift sofort, eigens gestarteter Server beendet, Grafikkarte frei
 - X-05 UI: Suche findet laufende Quelle, Fragen nutzt die Rückfallkette
 - X-05: Kostenlose Internet-KIs – nur Modelle ohne jeden Preis (auch Bild-Preis), „(free)“ aus dem Namen, Beschreibung gekürzt, größter Kontext zuerst; Liste speichern, nach 24 h veraltet
 - X-05: Nur freie Quellen auf diesem Gerät, Modelle passend zur Hardware

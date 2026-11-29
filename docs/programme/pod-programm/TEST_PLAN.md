@@ -1,6 +1,6 @@
 # Print on Demand – Testplan
 
-Studio: Print on Demand (STUDIO-POD-01) · Bereich: Business & Geld · Seite: `pod-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Print on Demand (STUDIO-POD-01) · Bereich: Business & Geld · Seite: `pod-programm` · Stand: 0.9.118 (Stand 77997d5)
 
 19 Tests sprechen dieses Programm an.
 

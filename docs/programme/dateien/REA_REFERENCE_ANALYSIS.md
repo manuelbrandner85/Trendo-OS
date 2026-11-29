@@ -1,6 +1,6 @@
 # Dateien – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `dateien` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `dateien` · Stand: 0.9.118 (Stand 77997d5)
 
 Analyse: [Vorbild-Analyse Dateien: Datei-Explorer, Finder, GNOME „Dateien“ (Clean-Room)](../../../docs/claude/vorbilder/dateien-explorer-finder-nautilus.md)
 

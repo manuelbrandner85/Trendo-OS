@@ -1,6 +1,6 @@
 # 3D – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d` · Stand: 0.9.118 (Stand 77997d5)
 
 Analyse: [Vorbild-Analyse 3D: Blender, SketchUp, Tinkercad (Clean-Room)](../../../docs/claude/vorbilder/3d-blender.md)
 

@@ -1,6 +1,6 @@
 # Grundriss & Wohnen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Wohnung planen (SPEC-01) · Bereich: Technik & Fachgebiete · Seite: `architektur` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Wohnung planen (SPEC-01) · Bereich: Technik & Fachgebiete · Seite: `architektur` · Stand: 0.9.118 (Stand 77997d5)
 
 Analyse: [Vorbild-Analyse Grundriss: Sweet Home 3D 7.5 (Clean-Room)](../../../docs/claude/vorbilder/grundriss-sweethome3d.md)
 

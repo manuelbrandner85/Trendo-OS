@@ -1,6 +1,6 @@
 # Karten & Einladungen – Architektur
 
-Studio: Karten & Einladungen (STUDIO-CARDS-01) · Bereich: Arbeiten & Büro · Seite: `karten-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Karten & Einladungen (STUDIO-CARDS-01) · Bereich: Arbeiten & Büro · Seite: `karten-programm` · Stand: 0.9.118 (Stand 77997d5)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.Karten.cs`

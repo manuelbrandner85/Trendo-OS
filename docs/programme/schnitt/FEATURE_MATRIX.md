@@ -1,6 +1,6 @@
 # Videoschnitt – Funktionsmatrix
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `schnitt` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `schnitt` · Stand: 0.9.118 (Stand 77997d5)
 
 Quelle: `docs/spec/kataloge/CORE-08_KATALOG.md`
 

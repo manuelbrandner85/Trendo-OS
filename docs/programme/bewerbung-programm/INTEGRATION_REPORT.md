@@ -1,6 +1,6 @@
 # Bewerbung & Lebenslauf – Einbindung in Trendo OS
 
-Studio: Bewerbung & Lebenslauf (STUDIO-CV-01) · Bereich: Arbeiten & Büro · Seite: `bewerbung-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Bewerbung & Lebenslauf (STUDIO-CV-01) · Bereich: Arbeiten & Büro · Seite: `bewerbung-programm` · Stand: 0.9.118 (Stand 77997d5)
 
 - Seite `bewerbung-programm` im Studio „Bewerbung & Lebenslauf“ (Arbeiten & Büro) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

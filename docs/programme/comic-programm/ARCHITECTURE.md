@@ -1,6 +1,6 @@
 # Comics & Storyboards – Architektur
 
-Studio: Comics & Storyboards (STUDIO-COMIC-01) · Bereich: Kreativ & Medien · Seite: `comic-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Comics & Storyboards (STUDIO-COMIC-01) · Bereich: Kreativ & Medien · Seite: `comic-programm` · Stand: 0.9.118 (Stand 77997d5)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.ComicStudio.cs`

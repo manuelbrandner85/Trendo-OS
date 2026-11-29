@@ -1,6 +1,6 @@
 # Künstlerstudio – Einbindung in Trendo OS
 
-Studio: Künstlerstudio (STUDIO-ART-01) · Bereich: Kreativ & Medien · Seite: `kuenstler-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Künstlerstudio (STUDIO-ART-01) · Bereich: Kreativ & Medien · Seite: `kuenstler-programm` · Stand: 0.9.118 (Stand 77997d5)
 
 - Seite `kuenstler-programm` im Studio „Künstlerstudio“ (Kreativ & Medien) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

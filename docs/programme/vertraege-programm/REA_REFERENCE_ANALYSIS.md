@@ -1,6 +1,6 @@
 # Verträge-Ordner – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Verträge-Ordner (STUDIO-CONTRACTS-01) · Bereich: Arbeiten & Büro · Seite: `vertraege-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Verträge-Ordner (STUDIO-CONTRACTS-01) · Bereich: Arbeiten & Büro · Seite: `vertraege-programm` · Stand: 0.9.118 (Stand 77997d5)
 
 Analyse: [Vorbild-Analyse Verträge: Volders, Aboalarm, Finanzguru (Clean-Room)](../../../docs/claude/vorbilder/vertraege-volders-aboalarm.md)
 

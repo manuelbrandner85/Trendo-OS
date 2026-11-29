@@ -1,6 +1,6 @@
 # Programme verwalten – Testergebnisse
 
-Studio: Programme installieren (SYS-04) · Bereich: System & Sicherheit · Seite: `appcenter` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Programme installieren (SYS-04) · Bereich: System & Sicherheit · Seite: `appcenter` · Stand: 0.9.118 (Stand 77997d5)
 
 Lauf: `api.trx, app.trx, core.trx`
 

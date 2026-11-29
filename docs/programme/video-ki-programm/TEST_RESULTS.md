@@ -1,6 +1,6 @@
 # Videos mit KI – Testergebnisse
 
-Studio: Videos mit KI (STUDIO-VIDEOAI-01) · Bereich: KI & Automatik · Seite: `video-ki-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Videos mit KI (STUDIO-VIDEOAI-01) · Bereich: KI & Automatik · Seite: `video-ki-programm` · Stand: 0.9.118 (Stand 77997d5)
 
 Lauf: `api.trx, app.trx, core.trx`
 

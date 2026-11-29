@@ -1,6 +1,6 @@
 # Adressbuch – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `kontakte` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `kontakte` · Stand: 0.9.118 (Stand 77997d5)
 
 Analyse: [Vorbild-Analyse Adressbuch: Google Kontakte, Outlook, Thunderbird (Clean-Room)](../../../docs/claude/vorbilder/adressbuch-contacts.md)
 

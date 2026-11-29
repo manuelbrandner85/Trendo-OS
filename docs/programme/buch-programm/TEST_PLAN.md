@@ -1,6 +1,6 @@
 # Bücher schreiben – Testplan
 
-Studio: Bücher schreiben (STUDIO-BOOK-01) · Bereich: Kreativ & Medien · Seite: `buch-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
+Studio: Bücher schreiben (STUDIO-BOOK-01) · Bereich: Kreativ & Medien · Seite: `buch-programm` · Stand: 0.9.118 (Stand 77997d5)
 
 16 Tests sprechen dieses Programm an.
 
