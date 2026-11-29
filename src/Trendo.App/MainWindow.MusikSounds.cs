@@ -93,7 +93,7 @@ public partial class MainWindow
             Padding = new Thickness(0, 10), CornerRadius = new CornerRadius(12), Background = Accent, Foreground = Brushes.White, BorderThickness = new Thickness(0) };
         go.Click += (_, _) => { _msSoundDesc = desc.Text ?? ""; try { _ = MsMakeSound(_msSoundDesc, _msSoundLoop, _msSoundBpm, _msSoundBars, _msSoundKey); } catch (ArgumentException e) { _msMsg = e.Message; Show(MS); } };
         sp.Children.Add(go);
-        if (_msMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "ms-msg", Text = _msMsg, Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
+        if (_msMsg.Length > 0) sp.Children.Add(MsMsgView(12.5));
         return sp;
     }
 
@@ -144,7 +144,7 @@ public partial class MainWindow
             Padding = new Thickness(0, 10), CornerRadius = new CornerRadius(12), Background = Accent, Foreground = Brushes.White, BorderThickness = new Thickness(0) };
         go.Click += (_, _) => { _msSpeechText = text.Text ?? ""; _msSpeechStyle = style.Text ?? ""; _ = MsMakeSpeech(_msSpeechText, _msSpeechStyle); };
         sp.Children.Add(go);
-        if (_msMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "ms-msg", Text = _msMsg, Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
+        if (_msMsg.Length > 0) sp.Children.Add(MsMsgView(12.5));
         return sp;
     }
 }

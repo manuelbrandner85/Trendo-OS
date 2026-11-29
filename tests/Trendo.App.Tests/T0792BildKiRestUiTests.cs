@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Avalonia.Controls;
+using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Trendo.App;
@@ -53,6 +54,11 @@ public class T0792_BildKiRest_Ui
             Assert.Contains("Minuten", w.Find<TextBlock>("kilib-cpu-text").Text);
             var box = w.Find<DockPanel>("kilib-cpu");
             Assert.Contains(w.Find<Button>("kilib-cancel"), box.GetLogicalChildren());
+            Assert.Equal(Avalonia.Media.Color.Parse("#FACC15"), Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(w.Find<TextBlock>("kilib-cpu-text").Foreground).Color); // N1
+            // Korrektur N2: der Kasten steht nur beim laufenden Modell, nicht bei einem anderen geöffneten
+            Model(w, "sd-turbo"); w.KiLibraryShow(KiKind.BildErzeugen, "sd-turbo"); Settle();
+            Assert.Null(w.TryFind<DockPanel>("kilib-cpu"));
+            w.KiLibraryShow(KiKind.BildErzeugen, "flux2-klein-4b"); Settle();
             Tap(w, "kilib-cancel");
             await Until(() => w.TryFind<DockPanel>("kilib-cpu") is null && w.TryFind<TextBlock>("kilib-msg")?.Text?.Contains("Abgebrochen") == true, "abgebrochen");
             Assert.True(cancelled);
@@ -123,15 +129,21 @@ public class T0792_BildKiRest_Ui
             var s = new SongLibrary(root).Add(new MusicSong { Title = "Lied", Style = "Jazz", Seconds = 30, File = f });
             w.MusicStudioSelect(s.Id); w.Show("musik-studio"); await Pump();
             var run = w.MsMakeCover(s.Id, 5);
-            await Until(() => { w.Show("musik-studio"); return w.TryFind<TextBlock>("ms-cover-warn-text")?.Text?.Contains("Keine passende Grafikkarte") == true; }, "Warnung beim Cover");
+            await Until(() => w.TryFind<TextBlock>("ms-cover-warn-text")?.Text?.Contains("Keine passende Grafikkarte") == true, "Warnung beim Cover");
+            await Pump(); Settle();
             var text = w.Find<TextBlock>("ms-cover-warn-text");
             var box = w.Find<DockPanel>("ms-cover-warn");
             Assert.Contains(text, box.GetLogicalChildren());
             Assert.Contains(w.Find<Button>("ms-cover-cancel"), box.GetLogicalChildren());
-            var warn = Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(typeof(MainWindow).GetField("WarnBrush", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)!.GetValue(null));
-            Assert.Same(warn, text.Foreground); // Theme-Pinsel, kein eigener
+            var gelb = Avalonia.Media.Color.Parse("#FACC15"); // Korrektur N1: dasselbe Gelb wie „bildki-card“ und die Lizenzhinweise
+            Assert.Equal(gelb, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(text.Foreground).Color);
             Assert.Contains("Minuten", text.Text);
-            w.Find<Button>("ms-cover-cancel").Press(); // im Detailbereich weiter unten in der Bildlaufleiste
+            // Korrektur M2 (b): oben steht die Warnung ebenfalls in Warnfarbe, mit „Cover abbrechen“ im selben Kasten
+            var top = w.Find<TextBlock>("ms-msg");
+            Assert.Contains("Keine passende Grafikkarte", top.Text);
+            Assert.Equal(gelb, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(top.Foreground).Color);
+            Assert.Contains(w.Find<Button>("ms-msg-cover-cancel"), w.Find<StackPanel>("ms-msg-cover").GetLogicalChildren());
+            RealClick(w, w.Find<Button>("ms-cover-cancel")); // Korrektur M2 (a): der Kasten wurde in Sicht geholt – echter Klick an der Bildschirmstelle
             await Until(() => run.IsCompleted, "Cover beendet");
             Assert.True(cancelled); Assert.Null(await run);
             Assert.Null(w.TryFind<DockPanel>("ms-cover-warn"));
@@ -165,5 +177,69 @@ public class T0792_BildKiRest_Ui
             Assert.True(cancelled);
         }
         finally { w.SdRunOverride = null; try { if (dummy is { HasExited: false }) dummy.Kill(); } catch (InvalidOperationException) { } dummy?.Dispose(); w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0792 Korrektur M2: „Cover abbrechen“ in der Statuszeile oben (Warnfarbe) bricht dasselbe Cover ab – echter Klick")]
+    public async Task Cover_top_cancel()
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            MainWindow.CoverImageOverride = null; Runtime(w); Model(w, "flux2-klein-4b");
+            var cancelled = false; w.SdRunOverride = CpuFake(() => cancelled = true);
+            var dir = Path.Combine(root, "musik-test"); Directory.CreateDirectory(dir);
+            var f = Path.Combine(dir, "lied.mp3"); File.WriteAllBytes(f, "ID3"u8.ToArray());
+            var s = new SongLibrary(root).Add(new MusicSong { Title = "Lied", Style = "Jazz", Seconds = 30, File = f });
+            w.MusicStudioSelect(s.Id); w.Show("musik-studio"); await Pump();
+            var run = w.MsMakeCover(s.Id, 5);
+            await Until(() => w.TryFind<Button>("ms-msg-cover-cancel") is not null, "Statuszeile mit „Cover abbrechen“");
+            await Pump(); Settle();
+            Assert.Equal(Avalonia.Media.Color.Parse("#FACC15"), Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(w.Find<TextBlock>("ms-msg").Foreground).Color);
+            var b = w.Find<Button>("ms-msg-cover-cancel"); b.BringIntoView(); Settle();
+            RealClick(w, w.Find<Button>("ms-msg-cover-cancel"));
+            await Until(() => run.IsCompleted, "Cover beendet");
+            Assert.True(cancelled); Assert.Null(await run);
+            Assert.Contains("Cover abgebrochen", w.MsMessage);
+        }
+        finally { w.SdRunOverride = null; w.Close(); }
+    }
+
+    sealed class SlowAce : HttpMessageHandler
+    {
+        public int Queries;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct)
+        {
+            static HttpResponseMessage J(string s) => new(System.Net.HttpStatusCode.OK) { Content = new StringContent(s, System.Text.Encoding.UTF8, "application/json") };
+            if (r.RequestUri!.AbsolutePath == "/query_result") Interlocked.Increment(ref Queries);
+            return Task.FromResult(r.RequestUri!.AbsolutePath switch
+            {
+                "/health" => J("{\"status\":\"ok\"}"),
+                "/release_task" => J("{\"data\":{\"task_id\":\"t1\"},\"code\":200}"),
+                "/query_result" => J("{\"data\":[{\"task_id\":\"t1\",\"status\":0}],\"code\":200}"), // wird nie fertig
+                _ => new HttpResponseMessage(System.Net.HttpStatusCode.NotFound),
+            });
+        }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0792 Korrektur M1 Claude-Werkzeug „musik“: ■ Anhalten beendet das Warten sofort, meldet „angehalten“, keine Datei")]
+    public async Task Claude_musik_anhalten()
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            var py = w.KiStore.RuntimeExe(KiRuntime.AceStep); Directory.CreateDirectory(Path.GetDirectoryName(py)!); File.WriteAllText(py, "MZ"); // Musik-KI gilt als eingerichtet
+            var ace = new SlowAce(); w.AceClientOverride = new AceStepClient(new HttpClient(ace));
+            var folder = Path.Combine(root, "projekt"); Directory.CreateDirectory(folder);
+            using var cts = new CancellationTokenSource();
+            var run = w.KiToolRun("musik", "ruhiger Jazz", folder, "medien/lied.mp3", null, cts.Token, null);
+            await Until(() => ace.Queries > 0 || run.IsCompleted, "Musik-KI fragt nach dem Stand");
+            Assert.False(run.IsCompleted, "läuft noch: " + (run.IsCompleted ? run.Result.Msg : ""));
+            cts.Cancel(); // wie ■ „Anhalten“
+            await Until(() => run.IsCompleted, "Lauf beendet");
+            var (ok, msg) = await run;
+            Assert.False(ok); Assert.Contains("angehalten", msg);
+            Assert.False(File.Exists(Path.Combine(folder, "medien", "lied.mp3")));
+        }
+        finally { w.AceClientOverride = null; w.Close(); }
     }
 }

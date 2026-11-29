@@ -155,7 +155,8 @@ public partial class MainWindow
         string Src() => Path.GetFullPath(Path.Combine(folder, input.Replace('/', Path.DirectorySeparatorChar)));
         _core.Audit.Append(Principal.LocalOwner.Name, "claude.werkzeug", $"{kind} {Path.GetFileName(target)}");
         if (KiToolOverride is { } o) return await o(kind, input, target) ? (true, "") : (false, $"{info.Label} hat nicht geklappt.");
-        if (_opt.Isolated && !(kind == "bild" && SdRunOverride is not null)) return (false, $"Testmodus: {info.Label} wird nicht ausgeführt.");
+        // Testmodus: nur mit ersetztem Werkzeug (sd-cli, übrige Programme bzw. Musik-KI)
+        if (_opt.Isolated && !(kind == "bild" ? SdRunOverride is not null : kind == "musik" ? AceClientOverride is not null : KiToolRunOverride is not null)) return (false, $"Testmodus: {info.Label} wird nicht ausgeführt.");
         using var gpu = kind is "bild" or "video" or "verbessern" or "musik" ? await GpuSlot(kind, info.Label) : null;
         var store = KiStore;
         // T-0790: Bilder nur mit FLUX.2 klein oder einem ausdrücklich zugelassenen SD/SDXL Turbo – nie automatisch mit Lizenz-Auflagen
@@ -170,35 +171,46 @@ public partial class MainWindow
                 r = await SdRunMitHinweis(m, exe, KiLibrary.ImageArgs(m, f => store.ModelFile(m, f), input, target, m.Image!.Size, m.Image.Size), target, m.Image.Size, m.Image.Size, 1, say ?? (_ => { }), ct);
                 if (r.Exit == Cli.Cancelled) { try { if (File.Exists(target)) File.Delete(target); } catch (IOException) { } return (false, $"{info.Label}: angehalten – es wurde kein Entwurf erzeugt."); }
                 break;
+            // T-0792 (M1): auch Video, Verbessern, Vorlesen und Mitschreiben lassen sich über ■ „Anhalten“ beenden (eigener Prozessbaum)
             case "video":
-                r = await Task.Run(() => RunWithInput(exe, ["-M", "vid_gen", "--diffusion-model", F(0), "--t5xxl", F(1), "--vae", F(2), "-p", input, "--cfg-scale", "6.0", "--sampling-method", "euler", "-W", "832", "-H", "480", "--video-frames", "33", "--flow-shift", "3.0", "--offload-to-cpu", "-o", target], null)); break;
+                r = await ToolRunAsync(exe, ["-M", "vid_gen", "--diffusion-model", F(0), "--t5xxl", F(1), "--vae", F(2), "-p", input, "--cfg-scale", "6.0", "--sampling-method", "euler", "-W", "832", "-H", "480", "--video-frames", "33", "--flow-shift", "3.0", "--offload-to-cpu", "-o", target], null, ct); break;
             case "verbessern":
                 if (!File.Exists(Src())) return (false, $"Bild „{input}“ gibt es im Projekt nicht.");
-                r = await Task.Run(() => RunWithInput(exe, ["-i", Src(), "-o", target, "-n", "realesrgan-x4plus"], null)); break;
+                r = await ToolRunAsync(exe, ["-i", Src(), "-o", target, "-n", "realesrgan-x4plus"], null, ct); break;
             case "vorlesen":
-                r = await Task.Run(() => RunWithInput(exe, ["--model", F(0), "--output_file", target], input)); break;
+                r = await ToolRunAsync(exe, ["--model", F(0), "--output_file", target], input, ct); break;
             case "mitschreiben":
                 if (!File.Exists(Src())) return (false, $"Aufnahme „{input}“ gibt es im Projekt nicht.");
                 var outBase = Path.ChangeExtension(target, null);
-                r = await Task.Run(() => RunWithInput(exe, ["-m", F(0), "-f", Src(), "-l", "de", "-otxt", "-of", outBase], null));
+                r = await ToolRunAsync(exe, ["-m", F(0), "-f", Src(), "-l", "de", "-otxt", "-of", outBase], null, ct);
+                if (r.Exit == Cli.Cancelled) TryDelete(outBase + ".txt");
                 if (r.Ok && File.Exists(outBase + ".txt") && !File.Exists(target)) File.Move(outBase + ".txt", target);
                 break;
             case "musik":
                 try
                 {
                     if (!await EnsureAceServer(_ => { })) return (false, "Die Musik-KI ließ sich nicht starten.");
-                    var client = AceClient; var task = await client.SubmitAsync(new AceStepClient.Song(input, "", 60, "de"));
-                    for (var t0 = DateTime.UtcNow; DateTime.UtcNow - t0 < TimeSpan.FromMinutes(30); await Task.Delay(3000))
+                    var client = AceClient; var task = await client.SubmitAsync(new AceStepClient.Song(input, "", 60, "de"), ct);
+                    for (var t0 = DateTime.UtcNow; DateTime.UtcNow - t0 < TimeSpan.FromMinutes(30); await Task.Delay(AceClientOverride is null ? 3000 : 10, ct))
                     {
-                        var st = await client.QueryAsync(task);
+                        var st = await client.QueryAsync(task, ct);
                         if (st.Status == 2) return (false, "Musik: " + (st.Error ?? "Erzeugen fehlgeschlagen."));
-                        if (st.Status == 1 && st.AudioUrl is { } url) { await client.DownloadAsync(url, target); return (true, ""); }
+                        if (st.Status == 1 && st.AudioUrl is { } url) { await client.DownloadAsync(url, target, ct); return (true, ""); }
                     }
                     return (false, "Musik: dauert ungewöhnlich lange.");
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    // T-0792 (M1): angehalten – nicht weiter warten, halbe Datei weg. Läuft sonst kein Lied, beendet Trendo seinen eigenen
+                    // Musik-Server, damit das angefangene Stück nicht weiterrechnet (er startet beim nächsten Lied von selbst neu); nie einen fremden Prozess.
+                    TryDelete(target);
+                    if (_msRunning.Count == 0) StopOwnAce("Claude-Musik angehalten");
+                    return (false, $"{info.Label}: angehalten – es wurde kein Entwurf erzeugt.");
                 }
                 catch (Exception e) when (e is HttpRequestException or InvalidOperationException or IOException or TaskCanceledException or System.Text.Json.JsonException) { return (false, "Musik: " + e.Message); }
             default: return (false, "Unbekanntes Werkzeug.");
         }
+        if (r.Exit == Cli.Cancelled) { TryDelete(target); return (false, $"{info.Label}: angehalten – es wurde kein Entwurf erzeugt."); } // T-0792 (M1): halbe Ausgabe weg
         // T-0790: Bei Erfolg mit einem zugelassenen SD/SDXL Turbo kommt der Lizenzhinweis als Meldung zurück (sonst leer)
         return r.Ok && File.Exists(target) ? (true, kind == "bild" && m.Image?.LicenseNotice is { } lic ? lic : "") : (false, $"{info.Label} hat nicht geklappt: " + Short(string.IsNullOrWhiteSpace(r.Err) ? r.Out : r.Err));
     }
@@ -251,7 +263,7 @@ public partial class MainWindow
         RenderChatList(dock); RenderChat(dock);
         var status = new TextBlock { Name = "claude-tool-status", Text = $"{label} … (kostenlos auf diesem PC)", Foreground = ClaudeAccent, FontSize = 13, TextWrapping = TextWrapping.Wrap };
         ui.Log.Children.Add(NieKuerzen(status));
-        var (ok, msg) = await KiToolRun(kind, input, chat.Folder, file, DraftRoot(chat.Id), toolCts.Token, t => { status.Text = t + " Zum Anhalten: ■ neben dem Eingabefeld."; status.Foreground = WarnBrush; });
+        var (ok, msg) = await KiToolRun(kind, input, chat.Folder, file, DraftRoot(chat.Id), toolCts.Token, t => { status.Text = t + " Zum Anhalten: ■ neben dem Eingabefeld."; status.Foreground = Brush.Parse("#FACC15"); });
         ui.Running = false; if (ReferenceEquals(ui.Cts, toolCts)) ui.Cts = null; toolCts.Dispose();
         ui.Send.Content = "↑"; ToolTip.SetTip(ui.Send, "Senden (Enter) · neue Zeile mit Umschalt+Enter"); Avalonia.Automation.AutomationProperties.SetName(ui.Send, "Senden");
         var draft = Path.Combine(DraftRoot(chat.Id), file.Replace('/', Path.DirectorySeparatorChar));

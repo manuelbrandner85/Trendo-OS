@@ -366,7 +366,7 @@ public partial class MainWindow
         foot.Children.Add(go);
         foot.Children.Add(P(MusicLengths[Math.Clamp(_msLen, 0, MusicLengths.Length - 1)].Seconds > AceStepClient.ThinkingMaxSeconds
             ? "Über 8 Minuten plant die KI das Stück nicht mit – sonst würde sie es kürzen." : "Läuft auf deinem PC (ACE-Step). Beim ersten Lied lädt die Musik-KI erst ihre Modelle (etwa 2 Minuten), ein kurzes Lied (30 Sekunden) brauchte bei unserer Messung dann etwa 2 bis 3 Minuten – je nach Grafikkarte auch länger.", Muted, 11));
-        if (_msMsg.Length > 0) foot.Children.Add(new TextBlock { Name = "ms-msg", Text = _msMsg, Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
+        if (_msMsg.Length > 0) foot.Children.Add(MsMsgView(12.5));
         var dock = new DockPanel();
         DockPanel.SetDock(foot, Avalonia.Controls.Dock.Bottom); dock.Children.Add(foot); // „Erstellen“ bleibt unten sichtbar
         dock.Children.Add(new ScrollViewer { Content = sp });

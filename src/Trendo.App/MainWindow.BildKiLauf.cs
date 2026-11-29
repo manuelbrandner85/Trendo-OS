@@ -30,6 +30,36 @@ public partial class MainWindow
         return r;
     }
 
+    /// <summary>T-0792 (M1): Tests – übrige KI-Werkzeuge des Claude-Bereichs ersetzen (Programm, Argumente, Standardeingabe, Abbruch → Ergebnis).</summary>
+    public Func<string, IReadOnlyList<string>, string?, CancellationToken, Task<Cli.Result>>? KiToolRunOverride { get; set; }
+
+    /// <summary>T-0792 (M1): Werkzeug ohne Shell starten, optional mit Text über die Standardeingabe, abbrechbar. Bei „Anhalten“ wird nur der eigene
+    /// Prozess samt Unterprozessen beendet (Exit <see cref="Cli.Cancelled"/>); Zeitlimit wie bisher 30 Minuten.</summary>
+    async Task<Cli.Result> ToolRunAsync(string exe, IReadOnlyList<string> args, string? stdin, CancellationToken ct, int timeoutMs = 1_800_000)
+    {
+        if (KiToolRunOverride is { } o) return await o(exe, args, stdin, ct);
+        if (stdin is null) return await Cli.RunStreamAsync(exe, args, Path.GetDirectoryName(exe), null, ct, timeoutMs);
+        var psi = new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            WorkingDirectory = Path.GetDirectoryName(exe)!, StandardInputEncoding = new System.Text.UTF8Encoding(false) };
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        System.Diagnostics.Process p;
+        try { p = System.Diagnostics.Process.Start(psi) ?? throw new InvalidOperationException("Das Programm ließ sich nicht starten."); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { return new(-1, "", ex.Message); }
+        using (p)
+        {
+            var o2 = p.StandardOutput.ReadToEndAsync(CancellationToken.None); var e2 = p.StandardError.ReadToEndAsync(CancellationToken.None);
+            try { await p.StandardInput.WriteAsync(stdin); p.StandardInput.Close(); } catch (IOException) { }
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct); limit.CancelAfter(timeoutMs);
+            try { await p.WaitForExitAsync(limit.Token); }
+            catch (OperationCanceledException)
+            {
+                try { p.Kill(entireProcessTree: true); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+                return ct.IsCancellationRequested ? new(Cli.Cancelled, "", "Angehalten") : new(-2, "", "Zeitüberschreitung");
+            }
+            return new(p.ExitCode, await o2, await e2);
+        }
+    }
+
     // ---------- Laufende Bild-KI in einem Studio-Programm (Storyboard, Ideenskizze, Szenenbilder) ----------
 
     CancellationTokenSource? _bildKiCts;
@@ -58,7 +88,7 @@ public partial class MainWindow
         var stop = new Button { Name = "bildki-cancel", Content = "Abbrechen", Padding = new Thickness(12, 4), VerticalAlignment = VerticalAlignment.Center };
         stop.Click += (_, _) => { BildKiCancel(); _progMsg[key] = "Wird abgebrochen …"; Show(key); };
         var warn = _bildKiText.StartsWith('⚠');
-        var text = NieKuerzen(new TextBlock { Name = "bildki-text", Text = _bildKiText, Foreground = warn ? WarnBrush : Text /* T-0792: Warnfarbe aus dem Theme, wie beim Cover */, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+        var text = NieKuerzen(new TextBlock { Name = "bildki-text", Text = _bildKiText, Foreground = warn ? Brush.Parse("#FACC15") : Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
         var row = new DockPanel { LastChildFill = true }; DockPanel.SetDock(stop, Avalonia.Controls.Dock.Right); row.Children.Add(stop); row.Children.Add(text);
         return new Border { Name = "bildki-card", Background = TileBg, BorderBrush = Accent, BorderThickness = new Thickness(4, 0, 0, 0), CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 10), Child = row };
     }

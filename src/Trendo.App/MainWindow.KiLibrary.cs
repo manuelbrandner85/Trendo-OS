@@ -24,7 +24,7 @@ public partial class MainWindow
     /// <summary>Für Tests: ersetzt das Ausführen einer KI-Laufzeit.</summary>
     public Func<string, IReadOnlyList<string>, string?, Task<Cli.Result>>? KiRunOverride { get; set; }
     /// <summary>T-0792 (N9): laufendes „Ausprobieren“ eines Bildmodells (Abbrechen) und die Warnung „keine Grafikkarte“.</summary>
-    CancellationTokenSource? _kiTryCts; string _kiTryCpu = "";
+    CancellationTokenSource? _kiTryCts; string _kiTryCpu = ""; string? _kiTryModel; // T-0792 N2: Kasten nur beim laufenden Modell
     /// <summary>Für Tests: ersetzt das Laden über Ollama (Modell, Fortschritt) → (fertig, letzter Zustand).</summary>
     public Func<string, Action<OllamaPullStep>, Task<(bool Ok, string Last)>>? OllamaPullOverride { get; set; }
     public KiLibraryStore KiStore => new(_deps.ToolsRoot);
@@ -425,7 +425,7 @@ public partial class MainWindow
                     const string busy = "Das Bild entsteht … (je nach PC einige Sekunden bis Minuten)";
                     if (KiRunOverride is not null && SdRunOverride is null) { await Run(go, args, null, o, busy); return; } // ältere Tests: Lauf ersetzt
                     // T-0792 (N9): wie die anderen Bild-Wege – Warnung ohne Grafikkarte, „Abbrechen“ beendet nur den eigenen sd-cli-Prozess
-                    var cts = _kiTryCts = new CancellationTokenSource(); _kiTryCpu = ""; _kiLibMsg = busy; Show("ki-bibliothek");
+                    var cts = _kiTryCts = new CancellationTokenSource(); _kiTryCpu = ""; _kiTryModel = m.Id; _kiLibMsg = busy; Show("ki-bibliothek");
                     try
                     {
                         var r = await SdRunMitHinweis(m, exe, args, o, size, size, 1, t => { _kiTryCpu = t; if (CurrentView == "ki-bibliothek") Show("ki-bibliothek"); }, cts.Token);
@@ -434,15 +434,15 @@ public partial class MainWindow
                         else if (r.Ok && File.Exists(o)) { _kiResult = o; _kiLibMsg = "Fertig. Gespeichert unter: " + o; }
                         else _kiLibMsg = "Hat nicht geklappt: " + Short(string.IsNullOrWhiteSpace(r.Err) ? r.Out : r.Err);
                     }
-                    finally { if (ReferenceEquals(_kiTryCts, cts)) { _kiTryCts = null; _kiTryCpu = ""; } cts.Dispose(); Show("ki-bibliothek"); }
+                    finally { if (ReferenceEquals(_kiTryCts, cts)) { _kiTryCts = null; _kiTryCpu = ""; _kiTryModel = null; } cts.Dispose(); Show("ki-bibliothek"); }
                 };
-                if (_kiTryCts is not null)
+                if (_kiTryCts is not null && _kiTryModel == m.Id)
                 {
                     // T-0792 (N9): Warnung und „Abbrechen“ in einem Kasten (Warnfarbe aus dem Theme)
                     var stop = new Button { Name = "kilib-cancel", Content = "Abbrechen", VerticalAlignment = VerticalAlignment.Center };
                     stop.Click += (_, _) => { _kiTryCts?.Cancel(); _kiLibMsg = "Wird abgebrochen …"; Show("ki-bibliothek"); };
                     var t = NieKuerzen(new TextBlock { Name = "kilib-cpu-text", Text = _kiTryCpu.Length > 0 ? _kiTryCpu : "Das Bild entsteht …", TextWrapping = TextWrapping.Wrap,
-                        Foreground = _kiTryCpu.Length > 0 ? WarnBrush : Text, VerticalAlignment = VerticalAlignment.Center });
+                        Foreground = _kiTryCpu.Length > 0 ? Brush.Parse("#FACC15") : Text, VerticalAlignment = VerticalAlignment.Center });
                     var row = new DockPanel { Name = "kilib-cpu", LastChildFill = true }; DockPanel.SetDock(stop, Avalonia.Controls.Dock.Right); row.Children.Add(stop); row.Children.Add(t);
                     sp.Children.Add(row);
                 }

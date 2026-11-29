@@ -330,11 +330,12 @@ public class T0790_FluxBildKi_Ui
             var s = new SongLibrary(root).Add(new MusicSong { Title = "Lied", Style = "Jazz", Seconds = 30, File = f });
             w.MusicStudioSelect(s.Id); w.Show("musik-studio"); await Pump();
             var run = w.MsMakeCover(s.Id, 5);
-            // T-0792 (N11): die Warnung steht beim Cover-Bild im selben Kasten wie „Cover abbrechen“, oben nur ein Verweis
-            await Until(() => { w.Show("musik-studio"); return w.TryFind<TextBlock>("ms-cover-warn-text")?.Text?.Contains("Keine passende Grafikkarte") == true; }, "Warnung beim Cover");
-            Assert.Contains("Minuten", w.Find<TextBlock>("ms-cover-warn-text").Text); Assert.Contains("Cover abbrechen", w.MsMessage);
+            // T-0792 (N11): die Warnung steht beim Cover-Bild im selben Kasten wie „Cover abbrechen“ (in Sicht geholt) und oben in Warnfarbe
+            await Until(() => w.TryFind<TextBlock>("ms-cover-warn-text")?.Text?.Contains("Keine passende Grafikkarte") == true, "Warnung beim Cover");
+            Assert.Contains("Minuten", w.Find<TextBlock>("ms-cover-warn-text").Text); Assert.Contains("Keine passende Grafikkarte", w.MsMessage);
             Assert.True(w.Find<Button>("ms-cover-cancel").IsVisible);
-            w.Find<Button>("ms-cover-cancel").Press();
+            await Pump(); Settle();
+            RealClick(w, w.Find<Button>("ms-cover-cancel")); // echt an der Bildschirmstelle – der Kasten wurde von Trendo in Sicht geholt
             await Until(() => run.IsCompleted, "Cover beendet");
             Assert.Null(await run); Assert.True(cancelled);
             Assert.Contains("Cover abgebrochen", w.MsMessage);

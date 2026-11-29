@@ -85,6 +85,30 @@ Damit ist die Zeile „Ehrlich: … Ausprobieren … noch keine Warnung“ aus 0
 - „Bilder mit KI“ behält seine eigene Warnung mit „Weiterlaufen lassen“ aus T-0790 und dort weiter den festen Gelbton.
 - Bei anderen Claude-Werkzeugen (Video, Musik, Vorlesen …) wirkt das Anhalten-Token noch nicht auf den laufenden Prozess. Nicht Teil dieses Pakets.
 
+## Korrekturrunde 1 (Gegenprüfung, 29.11.2026)
+- **M1 – ■ „Anhalten“ für alle Claude-Werkzeuge.** Vorher wirkte das Token nur bei „bild“. Jetzt gilt es für alle:
+  - **Video, Verbessern, Vorlesen, Mitschreiben:** Sie laufen über die neue Hilfe `ToolRunAsync` (`MainWindow.BildKiLauf.cs`) mit `ct`. Ohne Standardeingabe nutzt sie `Cli.RunStreamAsync`. Mit Standardeingabe (Vorlesen) startet sie den Prozess selbst und beendet ihn beim Anhalten mit `Kill(entireProcessTree: true)`. Danach kommt „…: angehalten – es wurde kein Entwurf erzeugt.“, die halbe Ausgabedatei wird gelöscht (bei Mitschreiben auch die `.txt`).
+  - **Musik:** Submit, Abfrage, Wartezeit (`Task.Delay(…, ct)`) und Download hängen am Token. Beim Anhalten wird die halbe Datei gelöscht. Läuft in Trendo Musik gerade kein Lied, beendet Trendo seinen eigenen Musik-Server (`StopOwnAce`), damit das angefangene Stück nicht weiterrechnet; fremde Prozesse nie.
+  - Damit ist jedes Werkzeug mit ■ anhaltbar. Der Hinweis „läuft – kann nicht angehalten werden“ ist deshalb nirgends nötig.
+  - Neue Test-Attrappe: `KiToolRunOverride`. Den Namen `ToolRunOverride` gab es schon für typst/mediamtx.
+- **M2 – Cover-Warnung:**
+  - (a) Beim ersten Auftreten der Warnung holt Trendo den Kasten `ms-cover-warn` per `BringIntoView` in Sicht.
+  - (b) Die Statuszeile oben (`ms-msg`, an allen fünf Stellen der Musik-Ansichten über `MsMsgView`) zeigt die Warnung jetzt in Warnfarbe. Darunter steht „Cover abbrechen“ (`ms-msg-cover-cancel`), derselbe Abbruch.
+  - Text und Knopf stehen untereinander. Nebeneinander wurde der Text in der schmalen linken Spalte zu einem 327 px hohen Streifen und lag unter der Abspielleiste. Das zeigte der echte Klick im Test.
+  - Die Tests klicken wieder echt an der Bildschirmstelle (`RealClick`), sowohl in `T0790FluxBildKiUiTests` als auch in `T0792BildKiRestUiTests`.
+- **N1 – Warnfarbe:** wieder #FACC15 über `Brush.Parse("#FACC15")`, die Quelle, die `bildki-card` vorher nutzte. Gilt für `bildki-card`, `ms-cover-warn`, die Statuszeile oben, `kilib-cpu` und `claude-tool-status`. Kein neuer statischer Pinsel. `WarnBrush` ist wieder `private static`.
+- **N2:** Der Kasten `kilib-cpu` erscheint nur beim gerade laufenden Modell (`_kiTryModel`).
+- **Rot auf `2bc5db4b7`:** eigener Arbeitsbaum, nur mit den Testdateien, die dort übersetzen.
+  - `T0792_BildKiRest_Ui`: 4 von 6 rot – N11 (Farbe #F5A524 statt #FACC15), M2 (kein „Cover abbrechen“ oben), N9/N2 (Farbe), M1 Musik (nicht angehalten).
+  - `T0790_FluxBildKi_Ui`: 1 von 12 rot – Cover, Warnung fehlte oben.
+  - Ohne eigenen Rot-Lauf: die neuen Tests in `T0792_ClaudeBild_Ui` für Video, Verbessern, Vorlesen und Mitschreiben. Sie brauchen die neue Attrappe `KiToolRunOverride` und übersetzen auf dem alten Stand nicht.
+- **Grün, Core:** 99/99 – PromptActionTests 87, T0790FluxBildKiTests 9, T0792GesangTmpTests 3.
+- **Grün, App:** 34 Klassen, alle 0 Fehler.
+  - Neue und geänderte Klassen: T0792_BildKiRest_Ui 6, T0792_ClaudeBild_Ui 5, T0790_FluxBildKi_Ui 12.
+  - KI-Bibliothek und Claude: KiLibraryUiTests 4, ClaudeFallback_Ui 3, ClaudeChat_Ui 2, ClaudeExtras_Ui 6, ClaudeMusik_Ui 1, ClaudeQueue_Ui 2.
+  - Musik: MusikBeat_Ui 1, MusikCancelUiTests 4, MusikCoverUiTests 2, MusikCoverVorlage_Ui 1, MusikCoverWerkstatt_Ui 3, MusikDaw_Ui 1, MusikExtendUiTests 5, MusikProfi26_Ui 1, MusikImport_Ui 1, MusikLiveTests 1 (übersprungen ohne Umgebung), MusikMitsingenUiTests 2, MusikNoten_Ui 1, MusikPlusUiTests 6, MusikProWerkzeuge_Ui 2, MusikProfiUiTests 4, MusikSpurenUiTests 2, MusikStems_Ui 1, MusikStimmeUiTests 2, MusikStudio_Ui 3, MusikSuno_Ui 11, MusikUiTests 5, MusikVideoKiUiTests 2, MusikVideoUiTests 2, MusikVoiceUiTests 3, MusikVoices_Ui 2.
+- **Zusätzlich berührt:** `src/Trendo.App/MainWindow.MusikSounds.cs`, `.MusikStudio.cs`, `.MusikSuno.cs`, `.MusikTexte.cs` (Statuszeile über `MsMsgView`).
+
 ## Berührte Dateien
 - App (`src/Trendo.App/`): `MainWindow.KiLibrary.cs`, `.ClaudeFallback.cs`, `.ClaudeChat.cs`, `.MusikVideoKi.cs`, `.MusikCover.cs`, `.BildKiLauf.cs`, `.KreativStudios3.cs`
 - Core: `src/Trendo.Core/W2/MusicVideoRender.cs`

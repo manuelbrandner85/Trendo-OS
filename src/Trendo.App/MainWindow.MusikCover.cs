@@ -41,7 +41,8 @@ public partial class MainWindow
         // T-0790 (M2b): ohne Grafikkarte sofort deutlich melden; „Cover abbrechen“ beendet nur den eigenen sd-cli-Prozess
         _coverCts?.Dispose(); var cts = _coverCts = new CancellationTokenSource(); var ct = cts.Token;
         // T-0792 (N11): die Warnung steht im Cover-Bereich direkt beim Knopf „Cover abbrechen“ (oben nur ein kurzer Verweis)
-        void Say(string t) { _coverWarn = t; _msMsg = "Das Cover entsteht auf dem Prozessor – Hinweis und „Cover abbrechen“ stehen beim Cover-Bild."; if (CurrentView == MS) Show(MS); }
+        // T-0792 Korrektur M2: der Kasten wird beim ersten Mal in Sicht geholt; oben steht die Warnung ebenfalls (Warnfarbe) mit „Cover abbrechen“
+        void Say(string t) { if (_coverWarn.Length == 0) _coverWarnScroll = true; _coverWarn = t; _msMsg = t; if (CurrentView == MS) Show(MS); }
         try
         {
         var r = await SdRunMitHinweis(cm.Model, cm.Exe, args, png, size, size, 1, Say, ct); // mit zweitem Versuch „--offload-to-cpu“ (wenig Grafikspeicher)
@@ -67,11 +68,25 @@ public partial class MainWindow
         _core.Audit.Append(Principal.LocalOwner.Name, "musik.cover.motiv", $"{cm.Model.Id} exit={r.Exit}");
         return r.Ok && File.Exists(png) ? png : null;
         }
-        finally { if (ReferenceEquals(_coverCts, cts)) { _coverCts = null; _coverWarn = ""; } cts.Dispose(); }
+        finally { if (ReferenceEquals(_coverCts, cts)) { _coverCts = null; _coverWarn = ""; _coverWarnScroll = false; } cts.Dispose(); }
     }
 
     /// <summary>T-0792 (N11): aktuelle Warnung zum laufenden Cover („keine Grafikkarte“), leer ohne Warnung.</summary>
     string _coverWarn = "";
+    bool _coverWarnScroll;
+
+    /// <summary>T-0792 Korrektur M2: Statuszeile der Musik-Ansichten. Läuft ein Cover mit Warnung „keine Grafikkarte“, steht sie in Warnfarbe und mit
+    /// „Cover abbrechen“ (derselbe Abbruch wie beim Cover-Bild); sonst wie bisher.</summary>
+    Control MsMsgView(double size)
+    {
+        var t = new TextBlock { Name = "ms-msg", Text = _msMsg, Foreground = Text, FontSize = size, TextWrapping = TextWrapping.Wrap };
+        if (_coverCts is null || _coverWarn.Length == 0 || _msMsg != _coverWarn) return t;
+        t.Foreground = Brush.Parse("#FACC15"); /* T-0792 N1: dasselbe Gelb wie „bildki-card“ und die Lizenzhinweise */ t.VerticalAlignment = VerticalAlignment.Center; NieKuerzen(t);
+        var stop = new Button { Name = "ms-msg-cover-cancel", Content = "Cover abbrechen", FontSize = 12, HorizontalAlignment = HorizontalAlignment.Left };
+        stop.Click += (_, _) => { MsCoverCancel(); _msMsg = "Cover wird abgebrochen …"; Show(MS); };
+        // untereinander: die Statuszeile steht oft in einer schmalen Spalte – nebeneinander würde der Text zu einem hohen Streifen
+        return new StackPanel { Name = "ms-msg-cover", Spacing = 4, Children = { t, stop } };
+    }
 
     CancellationTokenSource? _coverCts;
     bool _coverCancelled;
@@ -243,17 +258,19 @@ public partial class MainWindow
             if (await PickMedia("ms-art-photo", ["*.png", "*.jpg", "*.jpeg", "*.webp"]) is { } f) await MsMakeCover(s.Id, null, null, f, (artist.Text ?? "").Trim());
         });
         own.IsEnabled = !_msArtBusy;
-        // T-0792 (N11): Warnung und „Cover abbrechen“ in einem Kasten, Warnfarbe aus dem Theme (WarnBrush, wie die Karte „bildki-card“)
+        // T-0792 (N11): Warnung und „Cover abbrechen“ in einem Kasten, in der gemeinsamen Warnfarbe
         Control? coverWarn = null;
         if (_msArtBusy && _coverCts is not null)
         {
             var coverStop = new Button { Name = "ms-cover-cancel", Content = "Cover abbrechen", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
             coverStop.Click += (_, _) => { MsCoverCancel(); _msMsg = "Cover wird abgebrochen …"; Show(MS); };
             var warnText = NieKuerzen(new TextBlock { Name = "ms-cover-warn-text", Text = _coverWarn.Length > 0 ? _coverWarn : "Das Cover entsteht …", TextWrapping = TextWrapping.Wrap, FontSize = 12,
-                Foreground = _coverWarn.Length > 0 ? WarnBrush : Text, VerticalAlignment = VerticalAlignment.Center });
+                Foreground = _coverWarn.Length > 0 ? Brush.Parse("#FACC15") : Text, VerticalAlignment = VerticalAlignment.Center });
             var row = new DockPanel { Name = "ms-cover-warn", LastChildFill = true };
             DockPanel.SetDock(coverStop, Avalonia.Controls.Dock.Right); row.Children.Add(coverStop); row.Children.Add(warnText);
-            coverWarn = new Border { Background = TileBg, BorderBrush = Accent, BorderThickness = new Thickness(4, 0, 0, 0), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8), Child = row };
+            var box = new Border { Name = "ms-cover-warn-box", Background = TileBg, BorderBrush = Accent, BorderThickness = new Thickness(4, 0, 0, 0), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8), Child = row };
+            if (_coverWarnScroll) box.AttachedToVisualTree += (_, _) => _ui.Post(() => { if (!_coverWarnScroll) return; _coverWarnScroll = false; box.BringIntoView(); }, Avalonia.Threading.DispatcherPriority.Background); // Korrektur M2 (a)
+            coverWarn = box;
         }
         var hint = CoverModel() is null && CoverImageOverride is null
             ? P("Für gemalte Motive: in der KI-Bibliothek unter „Bilder erzeugen“ FLUX.2 klein einrichten (frei nutzbar, Apache-2.0). Bis dahin: eigenes Foto oder Farbfläche.", Muted, 11)

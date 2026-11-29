@@ -52,4 +52,44 @@ public class T0792_ClaudeBild_Ui
         }
         finally { w.SdRunOverride = null; w.Close(); }
     }
+
+    static void Ready(MainWindow w, string modelId)
+    {
+        var m = KiLibrary.Models.First(x => x.Id == modelId);
+        var exe = w.KiStore.RuntimeExe(m.Runtime); Directory.CreateDirectory(Path.GetDirectoryName(exe)!); if (!File.Exists(exe)) File.WriteAllText(exe, "MZ");
+        foreach (var f in m.Files) if (!File.Exists(w.KiStore.ModelFile(m, f))) Sparse(w.KiStore.ModelFile(m, f), f.Bytes);
+    }
+
+    [AvaloniaTheory(DisplayName = "T-0792 Korrektur M1: ■ Anhalten beendet auch Video, Verbessern, Vorlesen und Mitschreiben – „angehalten“, halbe Datei gelöscht")]
+    [InlineData("video", "wan2.1-t2v-1.3b", "medien/clip.webm", "-o")]
+    [InlineData("verbessern", "realesrgan-x4", "medien/gross.png", "-o")]
+    [InlineData("vorlesen", "piper-thorsten", "medien/text.wav", "--output_file")]
+    [InlineData("mitschreiben", "whisper-base", "medien/text.txt", "-of")]
+    public async Task Claude_tools_anhalten(string kind, string model, string file, string outArg)
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            Ready(w, model);
+            var folder = Path.Combine(root, "projekt"); Directory.CreateDirectory(folder);
+            File.WriteAllBytes(Path.Combine(folder, "eingabe.dat"), [1, 2, 3]); // Bild bzw. Aufnahme für Verbessern/Mitschreiben
+            string? partial = null; var cancelled = false; var started = false;
+            w.KiToolRunOverride = async (exe, args, stdin, ct) =>
+            {
+                var o = args[args.ToList().IndexOf(outArg) + 1]; partial = outArg == "-of" ? o + ".txt" : o;
+                File.WriteAllText(partial, "halb"); started = true; // das Werkzeug hat schon angefangen zu schreiben
+                try { await Task.Delay(TimeSpan.FromMinutes(5), ct); } catch (OperationCanceledException) { cancelled = true; return new Cli.Result(Cli.Cancelled, "", "Angehalten"); }
+                return new Cli.Result(1, "", "");
+            };
+            using var cts = new CancellationTokenSource();
+            var run = w.KiToolRun(kind, kind is "verbessern" or "mitschreiben" ? "eingabe.dat" : "Hallo", folder, file, null, cts.Token, null);
+            for (var i = 0; i < 1500 && !started && !run.IsCompleted; i++) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); await Task.Delay(10); }
+            Assert.True(started, run.IsCompleted ? run.Result.Msg : "nicht gestartet");
+            cts.Cancel();
+            var (ok, msg) = await run.WaitAsync(TimeSpan.FromMinutes(1));
+            Assert.False(ok); Assert.True(cancelled); Assert.Contains("angehalten", msg);
+            Assert.False(File.Exists(partial)); // halbe Ausgabe gelöscht
+        }
+        finally { w.KiToolRunOverride = null; w.Close(); }
+    }
 }

@@ -149,7 +149,7 @@ public partial class MainWindow
             _msMsg = _msRhymes.Count == 0 ? $"Keine Reime auf „{_msRhymeWord}“ gefunden." : $"Reime auf „{_msRhymeWord}“: {string.Join(" · ", _msRhymes.Take(14))}";
             Show(MS);
         }));
-        if (_msMsg.Length > 0) tools.Children.Add(new TextBlock { Name = "ms-msg", Text = _msMsg, Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        if (_msMsg.Length > 0) tools.Children.Add(MsMsgView(12));
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,14,Auto") };
         Grid.SetColumn(left, 0); grid.Children.Add(left);
         var sv = new ScrollViewer { Content = tools }; Grid.SetColumn(sv, 2); grid.Children.Add(sv);

@@ -96,7 +96,7 @@ public partial class MainWindow
         tabs.Children.Add(Tab("ms-mode-beat", "Beat", _msBeat, () => { _msBeat = true; _msNoten = false; }));
         tabs.Children.Add(Tab("ms-mode-noten", "Noten", _msNoten, () => { _msNoten = true; _msBeat = false; }));
         sp.Children.Add(tabs);
-        if (_msMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "ms-msg", Text = _msMsg, Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        if (_msMsg.Length > 0) sp.Children.Add(MsMsgView(12));
         if (_msBeat) sp.Children.Add(MsBeatPanel());
         else if (!_msNoten) sp.Children.Add(P("Das gewählte Lied als Arrangement: Abschnitte, Text, getrennte Spuren. „Im Mischpult öffnen“ legt die Spuren als Mehrspur-Projekt an – mit Effekten, Bussen, Automation und Plugins.", Muted, 12));
         return MsCard("ms-studio-tools", new ScrollViewer { Content = sp });
