@@ -1,6 +1,6 @@
 # Bilder erkennen – Einbindung in Trendo OS
 
-Studio: Bilder erkennen (STUDIO-VISION-01) · Bereich: KI & Automatik · Seite: `bilder-erkennen-programm` · Stand: 0.9.116 (Stand 01bbea3)
+Studio: Bilder erkennen (STUDIO-VISION-01) · Bereich: KI & Automatik · Seite: `bilder-erkennen-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
 
 - Seite `bilder-erkennen-programm` im Studio „Bilder erkennen“ (KI & Automatik) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

@@ -1,6 +1,6 @@
 # Kleidung & Produkte – Produktionspaket
 
-Studio: Kleidung & Produkte entwerfen (SPEC-08) · Bereich: Kreativ & Medien · Seite: `mode-programm` · Stand: 0.9.116 (Stand 01bbea3)
+Studio: Kleidung & Produkte entwerfen (SPEC-08) · Bereich: Kreativ & Medien · Seite: `mode-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
 
 Arbeitsfläche: Figur mit Maßen, Schnittlage (Teile auf der Stoffbahn)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 47 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

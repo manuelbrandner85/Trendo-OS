@@ -1,10 +1,10 @@
 # KI-Bibliothek – Testergebnisse
 
-Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bibliothek` · Stand: 0.9.116 (Stand 01bbea3)
+Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bibliothek` · Stand: 0.9.117 (Stand 4b0e0ed)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 11 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 13 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -15,6 +15,8 @@ Bestanden 11 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0790 KI-Bibliothek „Ausprobieren“ mit FLUX.2 klein: sd-cli bekommt --diffusion-model/--vae/--llm, 4 Schritte, cfg 1.0, 1024 × 1024, --offload-to-cpu | ✓ bestanden |
 | T-0790 KI-Bibliothek: SDXL/SD Turbo zeigen den Stability-Lizenzhinweis deutlich auf der Karte, FLUX.2 klein steht zuerst mit „Apache-2.0“ | ✓ bestanden |
 | T-0790 Kein Automatismus: liegt nur SDXL Turbo da, fehlt der Bild-KI ein Modell – erst „Für Bilder zulassen“ (zweimal klicken) gibt es frei, mit Lizenzhinweis im Studio | ✓ bestanden |
+| T-0792 K2 N1: ■ im Claude-Weg „musik“ beendet den eigenen Musik-Server nicht, solange „Ausprobieren“ in der KI-Bibliothek ihn nutzt | ✓ bestanden |
+| T-0792 N9 KI-Bibliothek „Ausprobieren“: ohne Grafikkarte Warnung mit Dauer, Knopf „Abbrechen“ im selben Kasten beendet sd-cli | ✓ bestanden |
 | X-05 UI: Suche findet laufende Quelle, Fragen nutzt die Rückfallkette | ✓ bestanden |
 | X-05: Kostenlose Internet-KIs – nur Modelle ohne jeden Preis (auch Bild-Preis), „(free)“ aus dem Namen, Beschreibung gekürzt, größter Kontext zuerst; Liste speichern, nach 24 h veraltet | ✓ bestanden |
 | X-05: Nur freie Quellen auf diesem Gerät, Modelle passend zur Hardware | ✓ bestanden |

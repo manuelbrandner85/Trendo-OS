@@ -1,6 +1,6 @@
 # Karten & Touren – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Routen & Karten (SPEC-13) · Bereich: Technik & Fachgebiete · Seite: `karten` · Stand: 0.9.116 (Stand 01bbea3)
+Studio: Routen & Karten (SPEC-13) · Bereich: Technik & Fachgebiete · Seite: `karten` · Stand: 0.9.117 (Stand 4b0e0ed)
 
 Analyse: [Vorbild-Analyse Karten: GPXSee, QGIS, Komoot (Clean-Room)](../../../docs/claude/vorbilder/karten-gpxsee.md)
 

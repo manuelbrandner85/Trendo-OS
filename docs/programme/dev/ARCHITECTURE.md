@@ -1,6 +1,6 @@
 # Webseite bauen – Architektur
 
-Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.116 (Stand 01bbea3)
+Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.117 (Stand 4b0e0ed)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.CodeEditor.cs`

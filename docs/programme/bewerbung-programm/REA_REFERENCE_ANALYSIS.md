@@ -1,6 +1,6 @@
 # Bewerbung & Lebenslauf – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Bewerbung & Lebenslauf (STUDIO-CV-01) · Bereich: Arbeiten & Büro · Seite: `bewerbung-programm` · Stand: 0.9.116 (Stand 01bbea3)
+Studio: Bewerbung & Lebenslauf (STUDIO-CV-01) · Bereich: Arbeiten & Büro · Seite: `bewerbung-programm` · Stand: 0.9.117 (Stand 4b0e0ed)
 
 Analyse: [Vorbild-Analyse Bewerbung: Reactive Resume, Europass, Canva-Lebenslauf (Clean-Room)](../../../docs/claude/vorbilder/bewerbung-reactive-resume-europass.md)
 

@@ -1,6 +1,6 @@
 # Freigaben – Architektur
 
-Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `approvals` · Stand: 0.9.116 (Stand 01bbea3)
+Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `approvals` · Stand: 0.9.117 (Stand 4b0e0ed)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

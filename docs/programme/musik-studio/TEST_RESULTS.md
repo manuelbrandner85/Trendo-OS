@@ -1,10 +1,10 @@
 # Trendo Musik – Testergebnisse
 
-Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.116 (Stand 01bbea3)
+Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.117 (Stand 4b0e0ed)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 73 · Fehlgeschlagen 0 · Übersprungen 2 · nicht im Lauf 0
+Bestanden 77 · Fehlgeschlagen 0 · Übersprungen 2 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -72,6 +72,10 @@ Bestanden 73 · Fehlgeschlagen 0 · Übersprungen 2 · nicht im Lauf 0
 | T-0790 M2b Musik-Cover: ohne Grafikkarte Warnung mit Dauer, „Cover abbrechen“ beendet sd-cli, altes Cover bleibt | ✓ bestanden |
 | T-0790 M2b Musikvideo: Figurenbild ohne Grafikkarte – Warnung im Status, „Abbrechen“ beendet den laufenden sd-cli-Prozess | ✓ bestanden |
 | T-0790 M3/N4: Musikvideo mit zugelassenem SDXL Turbo – Lizenzhinweis im Bereich und in der Abschlussmeldung, Herkunft neben Figuren- und Startbild | ✓ bestanden |
+| T-0792 Korrektur M2: „Cover abbrechen“ in der Statuszeile oben (Warnfarbe) bricht dasselbe Cover ab – echter Klick | ✓ bestanden |
+| T-0792 N10 Musikvideo: halbe gesang###.wav wird nicht wiederverwendet, FFmpeg schreibt erst .tmp, eigene verwaiste .tmp werden entfernt, fremde bleiben | ✓ bestanden |
+| T-0792 N11 Musik-Cover: Warnung und „Cover abbrechen“ im selben Kasten, Warnfarbe = Warn-Pinsel des Themes | ✓ bestanden |
+| T-0792 N12 Musik-Cover: auch der zweite Versuch nach der Musik-KI-Pause meldet „keine Grafikkarte“ | ✓ bestanden |
 | Trendo Musik DAW: Transportleiste zeigt Takt 1.1 und Tempo, Arrangement mit Abschnitten, Text und Gesang/Begleitung; Fortschritt bewegt Takt-Anzeige; Mischpult legt Mehrspur-Projekt mit den Spuren an | ✓ bestanden |
 | Trendo Musik Profi: Liedtext läuft mit (laufende Zeile gold), Zeile anklicken springt dorthin; Raster mit Tonart, Tonleiter, Takten; Fassungen A/B an gleicher Stelle | ✓ bestanden |
 | Trendo Musik „＋ Eigene Aufnahme“: Dialog bietet MP3, M4A, AAC, OPUS, WMA, MP4 … an; M4A und MP4 werden echt in WAV umgewandelt und landen in der Bibliothek; Datei ohne Ton wird gemeldet | ✓ bestanden |

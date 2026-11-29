@@ -1,6 +1,6 @@
 # KI-Bibliothek – Einbindung in Trendo OS
 
-Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bibliothek` · Stand: 0.9.116 (Stand 01bbea3)
+Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bibliothek` · Stand: 0.9.117 (Stand 4b0e0ed)
 
 - Seite `ki-bibliothek` im Studio „Kostenlose KI finden“ (KI & Automatik) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein
