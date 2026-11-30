@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace Trendo.Core.Tests;
@@ -10,7 +11,16 @@ public class T0796NurLokalTests
     static string Root([System.Runtime.CompilerServices.CallerFilePath] string f = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(f)!, "..", ".."));
 
     /// <summary>Verbotene Schreibweisen (wörtlich, ohne Groß-/Kleinschreibung).</summary>
-    internal static readonly string[] Verboten = ["http://+:", "http://*:", "IPAddress.Any", "IPv6Any", "0.0.0.0", "ListenAnyIP"];
+    internal static readonly string[] Verboten = ["http://+:", "http://*:", "IPAddress.Any", "IPv6Any", "0.0.0.0", "ListenAnyIP", "\"[::]\"", "--host ::", "new IPEndPoint(0,"];
+
+    /// <summary>T-0796 Korrektur K1: weitere Schreibweisen für „alle Karten“, als Muster je Dateiart (eng gefasst, damit es keine Fehlalarme gibt).</summary>
+    internal static readonly (string[] Ext, Regex Rx, string What)[] Muster =
+    [
+        ([".cs"], new(@"new\s+(System\.Net\.Sockets\.)?TcpListener\(\s*[^,()]+\)"), "TcpListener nur mit Port (lauscht auf allen Karten)"),
+        ([".cs"], new(@"IPAddress\.Parse\(\s*""::""\s*\)"), "IPAddress.Parse(\"::\")"),
+        ([".py"], new(@"\(\(\s*['""]{2}\s*,|(bind|Server)\s*\(\s*\(\s*['""]{2}\s*,"), "Python-Server mit leerem Host (\"\" = alle Karten)"),
+        ([".js", ".mjs", ".ts"], new(@"\.listen\(\s*[^,()]+\s*\)"), ".listen(port) ohne Adresse"),
+    ];
 
     /// <summary>Erlaubnisliste: Datei (relativ, mit „/“) und ein Stück der Zeile. Jede Ausnahme ist begründet und öffnet keinen Server.</summary>
     internal static readonly (string File, string LineContains, string Why)[] Erlaubt =
@@ -44,7 +54,8 @@ public class T0796NurLokalTests
                 foreach (var line in File.ReadLines(f))
                 {
                     i++;
-                    if (!Verboten.Any(v => line.Contains(v, StringComparison.OrdinalIgnoreCase))) continue;
+                    var ext = Path.GetExtension(f).ToLowerInvariant();
+                    if (!Verboten.Any(v => line.Contains(v, StringComparison.OrdinalIgnoreCase)) && !Muster.Any(m => m.Ext.Contains(ext) && m.Rx.IsMatch(line))) continue;
                     if (Erlaubt.Any(e => e.File == rel && line.Contains(e.LineContains, StringComparison.Ordinal))) continue;
                     hits.Add($"{rel}:{i}: {line.Trim()}");
                 }
@@ -59,6 +70,21 @@ public class T0796NurLokalTests
         var hits = Funde(Root());
         Assert.True(hits.Count == 0, "Lauscht auf allen Karten (nur 127.0.0.1 erlaubt):\n" + string.Join("\n", hits));
     }
+
+    [Theory(DisplayName = "T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen")]
+    [InlineData(".cs", "var l = new TcpListener(5000);", true)]
+    [InlineData(".cs", "var l = new System.Net.Sockets.TcpListener(port);", true)]
+    [InlineData(".cs", "var l = new TcpListener(IPAddress.Loopback, 0);", false)]
+    [InlineData(".cs", "var a = IPAddress.Parse(\"::\");", true)]
+    [InlineData(".cs", "var a = IPAddress.Parse(\"::1\");", false)]
+    [InlineData(".py", "srv = HTTPServer((\"\", 8000), H)", true)]
+    [InlineData(".py", "s.bind(('', 8000))", true)]
+    [InlineData(".py", "srv = HTTPServer(('127.0.0.1', 8000), H)", false)]
+    [InlineData(".py", "text = ANSI.sub(\"\", text)", false)]
+    [InlineData(".js", "server.listen(8080);", true)]
+    [InlineData(".js", "server.listen(port, '127.0.0.1', () => {});", false)]
+    public void Muster_treffen(string ext, string line, bool hit) =>
+        Assert.Equal(hit, Muster.Any(m => m.Ext.Contains(ext) && m.Rx.IsMatch(line)));
 
     [Fact(DisplayName = "T-0796 Wächter: jede Ausnahme der Erlaubnisliste gibt es noch (sonst veraltet und zu entfernen)")]
     public void Erlaubnisliste_aktuell()

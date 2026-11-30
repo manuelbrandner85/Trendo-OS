@@ -79,10 +79,31 @@ Gesucht wurde in `tests/`, `tools/` und `src/` nach: HttpListener-Präfixen, Tcp
 > - Im Testmodus suchen Handy-Suche, Handy-Zugang und „Ordner teilen“ nur noch auf diesem PC. Im normalen Betrieb funktionieren sie wie bisher im Heimnetz.
 > - Ein neuer Wächter-Test verhindert, dass Tests wieder auf allen Netzwerkkarten lauschen.
 > - Aufgeräumt: zwei Prüfungen aus der Musik-Probe, die nie greifen konnten.
+> - Ehrlich: Den echten Heimnetz-Weg (Begleiter mit „--lan“, Handy-Zugang über die Heimnetz-Adresse) prüfen die automatischen Tests nur noch, wenn TRENDO_LAN_TESTS=1 gesetzt ist.
 
 ## Offen
 - Den echten Heimnetz-Weg (Begleiter mit `--lan`, Handy-Zugang über die Heimnetz-Adresse) prüfen die Tests jetzt nur noch mit `TRENDO_LAN_TESTS=1`. Ohne diese Variable ist er nicht getestet.
 - Ob beim nächsten Volltest wirklich kein Firewall-Fenster mehr erscheint, zeigt erst dieser Volltest (main).
+
+## Korrekturrunde 1 (Gegenprüfung, 30.11.2026)
+- **M1:** `T0796_NurLokal_Ui` prüft jetzt auch den Handy-Zugang im Testfenster ohne `PhoneAddressesOverride` (`Handy_nur_lokal`) und „Ordner teilen“ über die Eingabeleiste (`Teilen_nur_lokal`, ruft `StartApprovedShare` auf).
+  - Geprüft wird mit echten Verbindungsversuchen: über 127.0.0.1 erreichbar, über die eigene Heimnetz-Adresse des PCs nicht.
+  - Warum nicht `GetActiveTcpListeners`: In dieser Arbeitsumgebung zeigt diese Liste die eigenen TCP-Ports nicht an. Gegenprobe: ein `TcpListener` auf 127.0.0.1 erschien nicht (0 von 7 Einträgen). Die UDP-Liste der LocalSend-Suche funktioniert dagegen.
+  - Ohne Heimnetz am PC wird der Test übersprungen, mit Begründung.
+  - Rot auf main `fb52b3f59`: Handy-Zugang „über 127.0.0.1 nicht erreichbar“ (er lauschte nur im Heimnetz), Teilen „teilt auf <Heimnetz-Adresse>“, LocalSend „lauscht auf 0.0.0.0“. Auf dem Zweig 3/3 grün.
+  - Hinweis: Dieser Rot-Lauf hat auf dem PC einmal im Heimnetz gelauscht und kann eine Firewall-Frage ausgelöst haben.
+- **K1:** Der Wächter kennt zusätzlich diese Schreibweisen:
+  - `"[::]"`, `--host ::`, `new IPEndPoint(0,`
+  - in .cs: `new TcpListener(<nur Port>)` und `IPAddress.Parse("::")`
+  - in .py: ein Server bzw. `bind` mit leerem Host `("", …)` / `(("", …))`
+  - in .js/.mjs/.ts: `.listen(port)` ohne Adresse
+  - Die Muster sind eng gefasst. Ein eigener Test (`Muster_treffen`, 11 Fälle) belegt Treffer und Nicht-Treffer, darunter `ANSI.sub("", text)` und `server.listen(port, '127.0.0.1', …)`.
+  - Neue Funde in tests/ und tools/: keine. Darum gibt es für K1 keinen roten Lauf gegen echte Dateien, nur den Mustertest.
+- **K3:** Der Parameter `probe` in `EnsureAceServer` ist entfernt, samt Aufruf in „Ausprobieren“. Der Doku-Kommentar beschreibt jetzt die Methode und warum der Schalter entfiel. T0794 und T0792 bleiben grün.
+- **K2:** Der Neuerungen-Vorschlag hat jetzt den ehrlichen Hinweis zu `TRENDO_LAN_TESTS=1`.
+- **Gezielte Läufe:**
+  - **Core:** 70/70 bestanden, 4 übersprungen – T0796NurLokalTests 13, W7Tests 12 (+4 übersprungen), TwinAlarmTests 44, NoFixedUserTests 1.
+  - **App:** 17 Klassen, alle 0 Fehler – T0796_NurLokal_Ui 3, LocalSend_Ui 2, PhoneEasyTests 6, PhoneSendT0767Tests 6, SYS06_Ui 6, T0794_MusikRest_Ui 5, T0792_Anhalten_Ui 4, T0792_BildKiRest_Ui 6, T0792_ClaudeBild_Ui 5, ClaudeFallback_Ui 3, ClaudeMusik_Ui 1, MusikCancelUiTests 4, MusikExtendUiTests 5, MusikStudio_Ui 3, MusikSuno_Ui 11, KiLibraryUiTests 4, Modern_Ui 13.
 
 ## Berührte Dateien
 - App (`src/Trendo.App/`): `MainWindow.ShareLocalSend.cs`, `.PhoneEasy.cs`, `.PromptAction.cs`, `.ClaudeFallback.cs`, `.Musik.cs`

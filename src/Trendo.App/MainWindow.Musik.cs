@@ -29,9 +29,11 @@ public partial class MainWindow
     private string _aceModel = AceStepClient.TurboModel;
     public string AceModel => _aceModel;
 
-    /// <param name="probe">T-0794: Aufruf aus „Ausprobieren“ selbst – sonst darf der Server nicht umgestartet werden, solange eine Probe läuft.</param>
+    /// <summary>Trendos eigenen Musik-Server (ACE-Step) bereitstellen: läuft er schon mit dem passenden Modell, sofort fertig; sonst mit dem gewünschten
+    /// Modell (neu) starten und warten, bis er antwortet. Alle Aufrufer halten dabei GpuSlot("musik"). T-0796: der frühere Schalter „probe“ entfiel –
+    /// er wurde nach dem Entfernen der unerreichbaren Ablehnung nicht mehr ausgewertet.</summary>
     /// <param name="ct">T-0794 Korrektur (M2): Abbruch während des Hochfahrens (nur „Ausprobieren“ gibt eins mit; ohne verhält sich alles wie bisher).</param>
-    private async Task<bool> EnsureAceServer(Action<string> say, string model = AceStepClient.TurboModel, bool probe = false, CancellationToken ct = default)
+    private async Task<bool> EnsureAceServer(Action<string> say, string model = AceStepClient.TurboModel, CancellationToken ct = default)
     {
         var client = AceClient;
         if (AceClientOverride is not null && AceServerStartOverride is null) { var ok = await client.HealthyAsync(); if (ok) _aceModel = model; return ok; }
@@ -124,7 +126,7 @@ public partial class MainWindow
                 // anderer Auftrag, der vorher dran ist, den Server wie bisher beenden (Grafikspeicher freiräumen, Grundmodell wechseln)
                 Interlocked.Increment(ref _aceLibRuns); counted = true;
                 before = _aceServer; ensured = true;
-                var ready = await EnsureAceServer(Say, probe: true, ct: ct);
+                var ready = await EnsureAceServer(Say, ct: ct);
                 if (!ready) { go.IsEnabled = true; return; }
                 var client = AceClient;
                 Say("Das Lied entsteht …");
