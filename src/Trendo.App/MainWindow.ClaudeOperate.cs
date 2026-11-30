@@ -78,6 +78,18 @@ public partial class MainWindow
             yield return c;
             if (c is Button { Flyout: Flyout { Content: Control fc } })
                 foreach (var f in fc.GetSelfAndLogicalDescendants().OfType<Control>()) yield return f;
+            // T-0799 K3: auch Einträge eines Überlauf-Menüs (MenuFlyout, z. B. „Mehr ▾“ im App-Baukasten) – über Name oder Beschriftung auslösbar,
+            // ohne dass das Menü offen sein muss
+            if (c is Button { Flyout: MenuFlyout mf })
+                foreach (var mi in MenuEintraege(mf.Items)) yield return mi;
+        }
+        static IEnumerable<MenuItem> MenuEintraege(System.Collections.IEnumerable items)
+        {
+            foreach (var mi in items.OfType<MenuItem>())
+            {
+                yield return mi;
+                foreach (var k in MenuEintraege(mi.Items)) yield return k;
+            }
         }
     }
 

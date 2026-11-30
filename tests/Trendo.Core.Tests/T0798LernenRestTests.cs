@@ -10,8 +10,25 @@ using Xunit.Abstractions;
 namespace Trendo.Core.Tests;
 
 /// <summary>T-0798 Lernen-Restpunkte: (x−1)^(−0,99) im Mathe-Helfer, Zeitgrenze, Nachhilfe-Filter, Zahlwort-Minus, SVG im Kurs-Export.</summary>
+[Collection("T0798 Zeitmessung")]
 public class T0798LernenRestTests(ITestOutputHelper log)
 {
+    /// <summary>T-0799 K2: Zeitmessung bester von drei Läufen (wie bei Benchmarks üblich): Fremdlast auf dem PC (parallele App-Tests, LibreOffice)
+    /// verlängert einzelne Läufe, nicht aber den schnellsten. Die Grenzen selbst bleiben (300 ms bzw. 1,5 s – „spürbar schnell“).
+    /// Ein Lauf, den die 3-s-Grenze des Kerns abbricht, zählt als 3 s.</summary>
+    long Bester(Func<Loesung> lauf, out Loesung? letzte)
+    {
+        var best = long.MaxValue; letzte = null;
+        for (var i = 0; i < 3; i++)
+        {
+            var sw = Stopwatch.StartNew();
+            try { letzte = lauf(); } catch (OperationCanceledException) { }
+            var ms = sw.ElapsedMilliseconds; log.WriteLine($"Lauf {i + 1}: {ms} ms");
+            best = Math.Min(best, letzte is null ? Math.Max(ms, 3000) : ms);
+        }
+        return best;
+    }
+
     static Loesung R(MatheArt art, string e, string? von = null, string? bis = null) => MatheKern.Rechne(new MatheAuftrag(art, e, null, von, bis));
     void Zeige(Loesung l) { log.WriteLine(l.Aufgabe + " → " + l.Ergebnis); foreach (var s in l.Schritte) log.WriteLine("  · " + s.Text + ": " + s.Formel); foreach (var p in l.Proben) log.WriteLine("  Probe: " + p.Text); }
 
@@ -86,22 +103,21 @@ public class T0798LernenRestTests(ITestOutputHelper log)
     public void Zu_gross_sofort()
     {
         R(MatheArt.Vereinfachen, "(a+b)^2"); // Aufwärmen
-        var sw = Stopwatch.StartNew();
-        var l = R(MatheArt.Ausmultiplizieren, "(x+y+z+w+v+1)^30");
-        log.WriteLine($"{sw.ElapsedMilliseconds} ms → {l.Ergebnis}");
-        Assert.True(sw.ElapsedMilliseconds < 300, $"{sw.ElapsedMilliseconds} ms");
+        var ms = Bester(() => R(MatheArt.Ausmultiplizieren, "(x+y+z+w+v+1)^30"), out var l);
+        log.WriteLine($"bester Lauf {ms} ms → {l?.Ergebnis}");
+        Assert.True(ms < 300, $"{ms} ms");
     }
 
     [Fact(DisplayName = "T-0798 P2: (x + y + 1)^60 (1891 Glieder) ausmultiplizieren deutlich unter der 3-s-Grenze (vorher 1,8–2,8 s)")]
     public void Ausmultiplizieren_schnell()
     {
         R(MatheArt.Vereinfachen, "(a+b)^2");
-        var sw = Stopwatch.StartNew();
-        var l = R(MatheArt.Ausmultiplizieren, "(x+y+1)^60");
-        log.WriteLine($"{sw.ElapsedMilliseconds} ms");
+        var ms = Bester(() => R(MatheArt.Ausmultiplizieren, "(x+y+1)^60"), out var l);
+        log.WriteLine($"bester Lauf {ms} ms");
+        Assert.NotNull(l);
         Assert.StartsWith("x^60 + 60x^59y", l.Ergebnis);
         Assert.True(l.ProbeOk);
-        Assert.True(sw.ElapsedMilliseconds < 1500, $"{sw.ElapsedMilliseconds} ms");
+        Assert.True(ms < 1500, $"{ms} ms");
     }
 
     [Fact(DisplayName = "T-0798 P2: Zeitgrenze greift beim Ausmultiplizieren zuverlässig (Prüfung nach Schleifendurchläufen, nicht nach Gliederzahl)")]
@@ -284,3 +300,7 @@ public class T0798LernenRestTests(ITestOutputHelper log)
         Assert.Equal(61, (Polynom.Variable("x").Hoch(100) + Polynom.Konstante(Bruch.Eins)).Hoch(60).Anzahl); // dünn besetzt, große Spanne
     }
 }
+
+/// <summary>T-0799 K2: die Zeitmessungen aus T-0798 laufen nicht parallel zu anderen Klassen dieses Testlaufs.</summary>
+[CollectionDefinition("T0798 Zeitmessung", DisableParallelization = true)]
+public class T0798Zeitmessung { }

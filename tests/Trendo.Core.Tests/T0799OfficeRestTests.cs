@@ -142,8 +142,31 @@ public class T0799MatheZeichnungTests
     [InlineData("x^(-1/3) + (x-2)^(1/2)", "Definitionsbereich: x ≥ 2")]
     [InlineData("x^(-1/3) + (x+2)^(1/2)", "Definitionsbereich: x ≥ −2 und x ≠ 0")]
     [InlineData("(x-1)^(-0,99)", "Definitionsbereich: x > 1")]
+    // T-0799 Korrekturrunde 1 (M1): „≠“ genau auf einer nicht strengen Grenze macht sie streng
+    [InlineData("(x-1)^(1/2)+(x-1)^(-1/3)", "Definitionsbereich: x > 1")]
+    [InlineData("(1-x)^(1/2)+(x-1)^(-1/3)", "Definitionsbereich: x < 1")]
+    [InlineData("(x-1)^(1/2)+(3-x)^(1/2)+(x-3)^(-1/3)", "Definitionsbereich: 1 ≤ x < 3")]
+    [InlineData("(x-1)^(1/2)+(1-x)^(1/2)+(x-1)^(-1/3)", "Definitionsbereich: keine reelle Zahl (die Bedingungen widersprechen sich)")]
     public void Definitionsbereich_zusammengefasst(string e, string soll) =>
         Assert.Contains(Trendo.Core.Wissen.MatheKern.Rechne(new Trendo.Core.Wissen.MatheAuftrag(Trendo.Core.Wissen.MatheArt.Vereinfachen, e)).Schritte, s => s.Text == soll);
+
+    [Theory(DisplayName = "T-0799 K1: ln|x| wird an der Stelle 0 bei jeder Abtastdichte getrennt (n = 8, 400, 5000, 20000)")]
+    [InlineData(8)]
+    [InlineData(400)]
+    [InlineData(5000)]
+    [InlineData(20000)]
+    public void Log_pol_jede_dichte(int n) => Assert.True(LueckeBei(P("ln(abs(x))", -1, 1.05, n), 0, Math.Max(0.002, 2.05 / n)), $"n = {n}");
+
+    [Theory(DisplayName = "T-0799 K1: Gegenproben bleiben verbunden – x·sin(1/x), exp(−1/x²), 1/(x² + 10⁻⁹), atan(10⁶x) bei verschiedenen Dichten")]
+    [InlineData("x*sin(1/x)")]
+    [InlineData("exp(-1/x^2)")]
+    [InlineData("1/(x^2+1e-9)")]
+    [InlineData("atan(1e6*x)")]
+    public void Gegenproben_verbunden(string f)
+    {
+        foreach (var n in new[] { 8, 400, 5000 })
+            Assert.DoesNotContain(P(f, -1, 1.05, n), q => double.IsNaN(q.Y) && Math.Abs(q.X) > 1e-6); // an x = 0 selbst ist x·sin(1/x) bzw. exp(−1/x²) nicht definiert
+    }
 
     [Fact(DisplayName = "T-0799 P5: widersprüchliche Bedingungen ergeben einen leeren Bereich")]
     public void Definitionsbereich_leer() =>

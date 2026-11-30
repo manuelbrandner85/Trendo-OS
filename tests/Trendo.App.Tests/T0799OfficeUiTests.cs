@@ -83,4 +83,36 @@ public class T0799OfficeUi(ITestOutputHelper log)
         }
         finally { w.Close(); }
     }
+
+    [AvaloniaFact(DisplayName = "T-0799 K3: Claude-Steuerung findet „Ordner mit fertiger Seite“ und „Veröffentlichen …“ im Überlauf „Mehr“ über Name und Beschriftung")]
+    public async Task Claude_findet_ueberlauf()
+    {
+        var (w, _, _) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        var folder = Path.Combine(Path.GetTempPath(), "trendo-t0799-k3-" + Guid.NewGuid().ToString("N")[..8]); Directory.CreateDirectory(folder);
+        try
+        {
+            var gefragt = new List<string>();
+            w.ClaudeConsentOverride = q => { gefragt.Add(q); return Task.FromResult(false); }; // nichts wirklich veröffentlichen
+            w.Show("baukasten"); Settle();
+            w.ActivePageRoot!.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "builder-tpl-einkaufsliste").Press(); Settle();
+            var m = w.ClaudeBridgeForTest(folder, "baukasten");
+            async Task<System.Text.Json.Nodes.JsonObject> Call(string tool, System.Text.Json.Nodes.JsonObject? args = null)
+            {
+                var t = m.HandleAsync(new System.Text.Json.Nodes.JsonObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = "tools/call", ["params"] = new System.Text.Json.Nodes.JsonObject { ["name"] = tool, ["arguments"] = args ?? [] } });
+                for (var i = 0; i < 3000 && !t.IsCompleted; i++) { Settle(); await Task.Delay(2); }
+                Settle(); return (await t)!["result"]!.AsObject();
+            }
+            var seite = (string)(await Call("seite_lesen"))["content"]![0]!["text"]!;
+            Assert.Contains("builder-folder", seite); Assert.Contains("builder-veroeffentlichen", seite);
+            foreach (var ziel in new[] { "builder-veroeffentlichen", "Veröffentlichen …" })
+            {
+                var r = await Call("klicken", new System.Text.Json.Nodes.JsonObject { ["ziel"] = ziel });
+                var text = (string)r["content"]![0]!["text"]!;
+                log.WriteLine($"{ziel}: {text[..Math.Min(160, text.Length)]}");
+                Assert.DoesNotContain("gibt es auf der Seite nicht", text);
+            }
+            Assert.NotEmpty(gefragt); // gefunden und – weil es nach außen geht – zuerst gefragt
+        }
+        finally { w.Close(); try { Directory.Delete(folder, true); } catch (IOException) { } }
+    }
 }

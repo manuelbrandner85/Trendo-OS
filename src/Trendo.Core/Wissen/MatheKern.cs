@@ -127,6 +127,11 @@ public static partial class MatheKern
                 if (oben is not { } o || w < o.W || w == o.W && streng) oben = (w, streng);
             }
         }
+        // T-0799 K1 (M1): ein „≠ w“ genau auf einer nicht strengen Grenze macht die Grenze streng (x ≥ 1 und x ≠ 1 → x > 1);
+        // bei x = w und x ≠ w bleibt nichts übrig (das ergibt unten der Widerspruch-Fall)
+        var ausgenommen = bed.Where(b => b.Op == "≠").Select(b => b.Wert).ToHashSet();
+        if (unten is { Streng: false } un && ausgenommen.Contains(un.W)) unten = (un.W, true);
+        if (oben is { Streng: false } ob && ausgenommen.Contains(ob.W)) oben = (ob.W, true);
         if (unten is { } uu && oben is { } oo && (uu.W > oo.W || uu.W == oo.W && (uu.Streng || oo.Streng)))
             return "keine reelle Zahl (die Bedingungen widersprechen sich)";
         bool Drin(Bruch w) => (unten is not { } u2 || w > u2.W) && (oben is not { } o2 || w < o2.W);

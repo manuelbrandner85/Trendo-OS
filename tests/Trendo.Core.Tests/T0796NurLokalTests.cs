@@ -22,8 +22,9 @@ public class T0796NurLokalTests
         ([".js", ".mjs", ".ts"], new(@"\.listen\(\s*[^,()]+\s*\)"), ".listen(port) ohne Adresse"),
         // T-0796 Korrektur 2 (M2)
         ([".js", ".mjs", ".ts"], new(@"\.listen\(\s*\)"), ".listen() ohne Port und Adresse"),
-        // T-0799: ein Bezeichner als zweites Argument gilt nur als Rückruf, wenn er nicht nach Adresse aussieht (HOST, host, bindAddress, ip …)
-        ([".js", ".mjs", ".ts"], new(@"\.listen\(\s*[^,()'""`]+\s*,\s*(\(|function\b|async\b|(?![\w$]*(?i:host|addr|bind|iface|interface|ip)(?![a-z]))[A-Za-z_$][\w$]*\s*(=>|\)\s*;?\s*$|\)\s*\)))"), ".listen(port, callback) ohne Adresse"),
+        // T-0799: ein Bezeichner als zweites Argument gilt nur als Rückruf, wenn er nicht nach Adresse aussieht. Korrekturrunde 1 (K4): nur ganze,
+        // typische Namen (host, hostname, HOST, addr, address, bind, bindAddress, ip, ipAddress, iface, interface, listenHost …) – „onSkip“ bleibt Rückruf
+        ([".js", ".mjs", ".ts"], new(@"\.listen\(\s*[^,()'""`]+\s*,\s*(\(|function\b|async\b|(?!(?i:host(?:name)?|addr(?:ess)?|bind(?:addr(?:ess)?)?|ip(?:addr(?:ess)?)?|iface|interface|listen(?:host|addr(?:ess)?)|server(?:host|addr(?:ess)?)|localhost)(?![\w$]))[A-Za-z_$][\w$]*\s*(=>|\)\s*;?\s*$|\)\s*\)))"), ".listen(port, callback) ohne Adresse"),
         ([".cs"], new(@"TcpListener\.Create\("), "TcpListener.Create (lauscht auf allen Karten)"),
     ];
 
@@ -34,6 +35,25 @@ public class T0796NurLokalTests
 
     /// <summary>T-0799: mehrzeilige Aufrufe (<c>listen(</c> über einen Zeilenumbruch) werden zu einer Zeile zusammengezogen.</summary>
     static string EineZeile(string text) => Regex.Replace(text, @"\s*\r?\n\s*", " ");
+
+    /// <summary>T-0799 Korrekturrunde 1 (K4): offene „(“/„[“ minus geschlossene – ohne Klammern in Zeichenketten ('…', "…", `…`) und Kommentaren
+    /// (// in C#/JS/TS, # in Python/Shell/PowerShell). So zieht eine Zeile wie <c>log("(")</c> keine Folgezeilen heran.</summary>
+    internal static int OffeneKlammern(string text, string ext)
+    {
+        var hash = ext is ".py" or ".sh" or ".ps1";
+        var n = 0; char? str = null;
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (str is { } q) { if (c == '\\') i++; else if (c == q) str = null; continue; }
+            if (c is '\'' or '"' or '`') { str = c; continue; }
+            if (c == '\n') continue;
+            if (!hash && c == '/' && i + 1 < text.Length && text[i + 1] == '/') { var nl = text.IndexOf('\n', i); if (nl < 0) break; i = nl; continue; }
+            if (hash && c == '#') { var nl = text.IndexOf('\n', i); if (nl < 0) break; i = nl; continue; }
+            if (c is '(' or '[') n++; else if (c is ')' or ']') n--;
+        }
+        return n;
+    }
 
     /// <summary>Trifft eines der Muster diese Zeile (je Dateiart)?</summary>
     internal static bool MusterTreffer(string ext, string line)
@@ -77,7 +97,7 @@ public class T0796NurLokalTests
                     var line = zeilen[i - 1];
                     // T-0799: offener Aufruf (mehr „(“/„[“ als „)“/„]“) – bis zu 5 Folgezeilen dazunehmen, damit „listen(⏎ 8080⏎)“ und
                     // subprocess.run([⏎ "python", "-m", "http.server" …]) erkannt werden
-                    for (var k = i; k < Math.Min(zeilen.Length, i + 5) && line.Count(c => c is '(' or '[') > line.Count(c => c is ')' or ']'); k++) line += "\n" + zeilen[k];
+                    for (var k = i; k < Math.Min(zeilen.Length, i + 5) && OffeneKlammern(line, ext) > 0; k++) line += "\n" + zeilen[k];
                     if (!Verboten.Any(v => line.Contains(v, StringComparison.OrdinalIgnoreCase)) && !MusterTreffer(ext, line)) continue;
                     if (Erlaubt.Any(e => e.File == rel && line.Contains(e.LineContains, StringComparison.Ordinal))) continue;
                     hits.Add($"{rel}:{i}: {line.Trim()}");
@@ -131,8 +151,22 @@ public class T0796NurLokalTests
     [InlineData(".py", "subprocess.run([\"python\", \"-m\", \"http.server\", \"8000\", \"--bind\", \"127.0.0.1\"])", false)]
     [InlineData(".js", "server.listen(\n  8080\n);", true)]
     [InlineData(".js", "server.listen(\n  8080,\n  '127.0.0.1'\n);", false)]
+    // T-0799 Korrekturrunde 1 (K4): Rückruf-Namen, die auf „ip“ enden, sind Rückrufe
+    [InlineData(".js", "srv.listen(port, onSkip);", true)]
+    [InlineData(".ts", "srv.listen(port, handleShip);", true)]
+    [InlineData(".js", "srv.listen(port, hostname);", false)]
+    [InlineData(".js", "srv.listen(port, ipAddress);", false)]
+    [InlineData(".mjs", "srv.listen(port, listenHost, () => {});", false)]
     public void Muster_treffen(string ext, string line, bool hit) =>
         Assert.Equal(hit, MusterTreffer(ext, line));
+
+    [Theory(DisplayName = "T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen")]
+    [InlineData(".js", "console.log('(');", 0)]
+    [InlineData(".js", "log(\"[\" + x", 1)]
+    [InlineData(".js", "server.listen( // (port", 1)]
+    [InlineData(".py", "subprocess.run([  # ( Kommentar", 2)]
+    [InlineData(".js", "a(`(${b})`);", 0)]
+    public void Klammern_zaehlen(string ext, string text, int offen) => Assert.Equal(offen, OffeneKlammern(text, ext));
 
     [Fact(DisplayName = "T-0796 Wächter: jede Ausnahme der Erlaubnisliste gibt es noch (sonst veraltet und zu entfernen)")]
     public void Erlaubnisliste_aktuell()

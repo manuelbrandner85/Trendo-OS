@@ -131,3 +131,83 @@ Build `Trendo.sln` Release: 0 Fehler. Kein Volltest (den macht main).
 - Durchgeführte Tests: siehe oben
 - Gemessene Verbesserungen: LibreOffice liest „nur Tabelle“ in 9,2 s statt nach 120 s abzubrechen (Exit −2)
 - Offene Probleme: siehe oben
+
+## Korrekturrunde 1
+
+Basis `2ea07f401`, neuer Commit auf demselben Zweig, kein force. Rot-Lauf gegen `2ea07f401`: `reports/T-0799/rot-korrektur1.txt`. **11 Core-Fälle und der App-Test waren rot**, alle bestehenden Fälle grün.
+
+### M1 – „≠“ auf einer nicht strengen Grenze (`MatheKern.Zusammenfassen`)
+- Liegt ein „≠ w“ genau auf einer nicht strengen Grenze, wird die Grenze streng.
+- Bei „x = w“ zusammen mit „≠ w“ entsteht damit der Widerspruch-Fall.
+- Beispiele:
+  - (x−1)^(1/2) + (x−1)^(−1/3) → „x > 1“ (vorher „x ≥ 1“)
+  - (1−x)^(1/2) + (x−1)^(−1/3) → „x < 1“
+  - … + (x−3)^(−1/3) → „1 ≤ x < 3“
+  - x = 1 und x ≠ 1 → „keine reelle Zahl (die Bedingungen widersprechen sich)“
+- Test: 4 neue Fälle in `Definitionsbereich_zusammengefasst`, alle vorher rot.
+
+### K1 – ln|x| unabhängig von der Abtastdichte (`Calc.Plot`, `Utilities.cs`)
+- **Ursache 1:** Der Maßstab für „glatt“ war der Funktionswert, bei ln|x| also −9. Die Mitte wich nur um 0,5 ab und galt deshalb als glatt.
+  - Jetzt sind es zwei dichteunabhängige Prüfungen:
+    - Abweichung der Mitte im Verhältnis zum Randunterschied.
+    - Vergleich der zweiten Differenz grob gegen fein über die Viertelpunkte (glatt heißt fa − 2·fm + fb ≈ 4·(fq1 − 2·fm + fq3)).
+  - Nur bei Unstimmigkeit wird gesucht.
+- **Ursache 2:** Der frühe Abbruch „|f| > 10⁶ · Start“ meldete auch einen hohen, aber endlichen Gipfel als Pol, z. B. 1/(x² + 10⁻⁹) bei grober Abtastung.
+  - Jetzt entscheidet, ob |f| über die letzten 10 Halbierungen bis zum Schluss weiter wächst. Das gilt für Pole und logarithmische Pole.
+- **Sprungprüfung:** Sie vergleicht jetzt die Schwankung je Hälfte über deren Mittelpunkt. Vorher wählte sie bei fast symmetrischen Rändern um einen ln-Pol die falsche Hälfte.
+- **Tests:**
+  - `Log_pol_jede_dichte` mit n = 8, 400, 5000, 20000: vorher alle 4 rot.
+  - `Gegenproben_verbunden`: x·sin(1/x), exp(−1/x²), 1/(x² + 10⁻⁹), atan(10⁶x), je bei n = 8, 400, 5000. Keine Lücke außer genau an x = 0, wo x·sin(1/x) und exp(−1/x²) nicht definiert sind. Das sind Schutzfälle, sie waren schon vorher grün.
+- **Laufzeit** (Bereich −10 … 10):
+
+  | Funktion | n | Zeit | Lücken |
+  |---|---|---|---|
+  | sin | 500 | 13 ms | – |
+  | sin | 5000 | 51 ms | – |
+  | x⁹ | 5000 | 57 ms | – |
+  | ln\|x\| | 20000 | 272 ms | 1 |
+  | tan | 600 | 17 ms | 6 |
+  | floor | 600 | 3 ms | 20 |
+
+  Die App zeichnet mit n = 500/600.
+
+### K2 – Zeittests T-0798 unter Volllast
+- `Zu_gross_sofort` und `Ausmultiplizieren_schnell` messen jetzt den **besten von drei Läufen**. Fremdlast verlängert einzelne Läufe, nicht den schnellsten.
+- Ein vom Kern nach 3 s abgebrochener Lauf zählt als 3 s.
+- Die Klasse läuft in der Sammlung „T0798 Zeitmessung“ ohne Parallelität zu anderen Klassen.
+- Die Grenzen bleiben unverändert: 300 ms und 1,5 s. Die Messung ist also nicht aufgeweicht.
+- Grün auch während paralleler App-Tests (Core-Lauf mit 311 Tests während `ClaudeBridge_Ui`).
+- Einen Rot-Beleg gibt es naturgemäß nicht; der Ausfall hing von der Last ab.
+
+### K3 – Claude-Steuerung und Überlauf „Mehr“
+- `PageControls` (`MainWindow.ClaudeOperate.cs`) liefert jetzt auch die Einträge eines `MenuFlyout` an einem Knopf, auch verschachtelt.
+- „Ordner mit fertiger Seite“ und „Veröffentlichen …“ sind damit für `seite_lesen` sichtbar und über `klicken` per Name oder Beschriftung auslösbar, ohne dass das Menü offen sein muss.
+- Die Rückfrage-Regeln bleiben: Veröffentlichen fragt zuerst.
+- Test `T0799OfficeUi.Claude_findet_ueberlauf`: vorher rot („gibt es auf der Seite nicht“).
+
+### K4 – Wächter
+- Die Adress-Ausnahme gilt nur noch für ganze, typische Namen: host, hostname, HOST, addr, address, bind, bindAddress, ip, ipAddress, iface, interface, listenHost/-Address, serverHost/-Address, localhost.
+- `onSkip` und `handleShip` sind wieder Rückrufe und damit Treffer.
+- Beim Zusammenziehen über mehrere Zeilen zählt `OffeneKlammern` keine Klammern in Zeichenketten ('…', "…", `…`) und keine in Kommentaren (// bzw. # in .py/.sh/.ps1).
+- `Muster_treffen`: 5 neue Fälle, davon 3 vorher rot. Dazu neu `Klammern_zaehlen` mit 5 Fällen.
+- `Nur_lokal` bleibt grün.
+
+### Gezielte Läufe nach der Korrektur
+- **Core:** 311 von 311 grün. Darin T0799*, T0796 (mit `Nur_lokal`), T0798, T0781*, MatheKern, Helfer, ClaudeAction, TrendoMcp.
+- **App:** alle ohne Fehler.
+  - T0799OfficeUi 4, T0765_AppBaukasten_Ui 3, T0718WebVeroeffentlichen_Ui 6
+  - ClaudeBridge_Ui 7, N5N20_HelferUi 5
+  - T0781Wissen_Ui 19 (2 übersprungen), T0796_NurLokal_Ui 3
+  - ClaudeOperate_Ui 3, T0728_Bedienung_Ui 7
+- Build `Trendo.sln` Release: 0 Fehler.
+- Datenschutz-Grep ohne Treffer.
+
+### Geänderte Dateien
+- `src/Trendo.Core/Wissen/MatheKern.cs`
+- `src/Trendo.Core/Utilities.cs`
+- `src/Trendo.App/MainWindow.ClaudeOperate.cs`
+- `tests/Trendo.Core.Tests/T0799OfficeRestTests.cs`
+- `tests/Trendo.Core.Tests/T0796NurLokalTests.cs`
+- `tests/Trendo.Core.Tests/T0798LernenRestTests.cs`
+- `tests/Trendo.App.Tests/T0799OfficeUiTests.cs`
+- neu: `reports/T-0799/rot-korrektur1.txt`

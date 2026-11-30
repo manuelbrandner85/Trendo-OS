@@ -161,7 +161,17 @@ public static class Calc
         // Startwerts wächst. Vorher war der Maßstab nur der Randwert: lagen beide Stützstellen auf Nullstellen (sin grob abgetastet, ≈ 10⁻¹⁶),
         // galt jeder Bogen als Pol.
         var basis = Math.Max(skala, Math.Abs(fmi));
-        if (Math.Abs(fmi - (fa + fb) / 2) <= 0.1 * basis) return Math.Abs(fb - fa) > 1e-6 * Math.Max(1, skala) ? Sprung(f, a, fa, b, fb) : null;
+        // T-0799 K1: Maßstab für „glatt“ ist der Unterschied der Ränder, nicht der Wert selbst – sonst rutschte ln|x| bei feiner Abtastung
+        // (Werte um −9, Abweichung der Mitte um 0,5) als glatt durch. Bei einer glatten Kurve weicht die Mitte nur um h²·f''/8 ab, also viel
+        // weniger als der Unterschied h·f'; bei einem Pol bleibt die Abweichung gleich groß, egal wie dicht abgetastet wird.
+        // Zweite Prüfung, unabhängig von der Abtastdichte: an Viertelpunkten die zweite Differenz vergleichen. Glatt heißt
+        // fa − 2·fm + fb ≈ 4·(fq1 − 2·fm + fq3); liegt ein Pol dazwischen (auch dicht an einem Rand), passt das nicht.
+        double q1 = (a + mi) / 2, q3 = (mi + b) / 2, fq1 = f(q1), fq3 = f(q3);
+        if (double.IsNaN(fq1)) return q1;
+        if (double.IsNaN(fq3)) return q3;
+        double grob = fa - 2 * fmi + fb, fein = 4 * (fq1 - 2 * fmi + fq3);
+        var stimmig = Math.Abs(grob - fein) <= 0.5 * Math.Max(Math.Abs(grob), Math.Abs(fein)) + 1e-9 * basis;
+        if (stimmig && Math.Abs(fmi - (fa + fb) / 2) <= 0.1 * Math.Max(Math.Abs(fb - fa), 1e-12 * basis)) return Math.Abs(fb - fa) > 1e-6 * Math.Max(1, skala) ? Sprung(f, a, fa, b, fb) : null;
         double x0 = a, y0 = Math.Abs(fa), x4 = b, y4 = Math.Abs(fb), x2 = mi, y2 = Math.Abs(fmi);
         var verlauf = new List<double>();
         for (var i = 0; i < 80 && x4 - x0 > 1e-15 * Math.Max(1, Math.Abs(x0)); i++)
@@ -171,13 +181,15 @@ public static class Calc
             if (double.IsNaN(y3v)) return x3;
             double y1 = Math.Abs(y1v), y3 = Math.Abs(y3v);
             var max = Math.Max(Math.Max(Math.Max(y0, y1), Math.Max(y2, y3)), y4);
-            if (max > 1e6 * basis) return max == y0 ? x0 : max == y1 ? x1 : max == y2 ? x2 : max == y3 ? x3 : x4;
+            // T-0799 K1: kein früher Abbruch bei „10⁶-mal größer“ mehr – 1/(x² + 10⁻⁹) ist hoch, aber endlich; entscheidend ist, ob |f| bis zum Schluss weiter wächst
+            if (double.IsInfinity(max)) return max == y0 ? x0 : max == y1 ? x1 : max == y2 ? x2 : max == y3 ? x3 : x4;
             verlauf.Add(max);
             if (max == y0 || max == y1) { (x4, y4) = (x2, y2); (x2, y2) = (x1, y1); }
             else if (max == y2) { (x0, y0) = (x1, y1); (x4, y4) = (x3, y3); }
             else { (x0, y0) = (x2, y2); (x2, y2) = (x3, y3); }
         }
-        // T-0799: noch am Ende (Abstand ≈ 10⁻¹⁵) wächst |f| je Halbierung spürbar → logarithmischer Pol (ln|x| um 0,69 je Schritt)
+        // T-0799: noch am Ende (Abstand ≈ 10⁻¹⁵) wächst |f| je Halbierung spürbar → Pol (1/x² ×4 je Schritt, ln|x| +0,69 je Schritt);
+        // ein endlicher Gipfel (1/(x² + 10⁻⁹), x·sin(1/x)) kommt zur Ruhe
         if (verlauf.Count > 10 && verlauf[^1] - verlauf[^11] > 0.05 * Math.Max(1, verlauf[^1])) return x2; // über die letzten 10 Halbierungen
         return Math.Abs(fb - fa) > 1e-6 * Math.Max(1, skala) ? Sprung(f, a, fa, b, fb) : null;
     }
@@ -186,15 +198,23 @@ public static class Calc
     /// schrumpft der Unterschied mit dem Abstand, bei einem Sprung bleibt er gleich groß. Gibt die Sprungstelle zurück, sonst null.</summary>
     static double? Sprung(Func<double, double> f, double a, double fa, double b, double fb)
     {
+        // T-0799 K1: Maß ist die Schwankung je Hälfte (über ihren Mittelpunkt), nicht nur der Randunterschied – sonst wählte die Suche bei
+        // ln|x| mit fast gleich weiten Rändern um 0 die falsche Hälfte (|f(a)| ≈ |f(m)|) und hielt den Pol für stetig.
         var d0 = Math.Abs(fb - fa); var mass = Math.Max(1, Math.Max(Math.Abs(fa), Math.Abs(fb)));
+        var m = (a + b) / 2; var fm = f(m);
+        if (double.IsNaN(fm)) return m;
+        var schwankung = Math.Abs(fm - fa) + Math.Abs(fb - fm);
         for (var i = 0; i < 70 && b - a > 1e-15 * Math.Max(1, Math.Abs(a)); i++)
         {
-            var m = (a + b) / 2; var fm = f(m);
-            if (double.IsNaN(fm)) return m;
-            if (Math.Abs(fm - fa) >= Math.Abs(fb - fm)) { b = m; fb = fm; } else { a = m; fa = fm; }
-            if (Math.Abs(fb - fa) <= 1e-6 * mass) return null; // schrumpft: stetig
+            double q1 = (a + m) / 2, q3 = (m + b) / 2, f1 = f(q1), f3 = f(q3);
+            if (double.IsNaN(f1)) return q1;
+            if (double.IsNaN(f3)) return q3;
+            double v1 = Math.Abs(f1 - fa) + Math.Abs(fm - f1), v3 = Math.Abs(f3 - fm) + Math.Abs(fb - f3);
+            if (v1 >= v3) { (b, fb) = (m, fm); (m, fm) = (q1, f1); schwankung = v1; }
+            else { (a, fa) = (m, fm); (m, fm) = (q3, f3); schwankung = v3; }
+            if (schwankung <= 1e-6 * mass) return null; // schrumpft: stetig
         }
-        return Math.Abs(fb - fa) > Math.Max(1e-6 * mass, 1e-3 * d0) ? (a + b) / 2 : null;
+        return schwankung > Math.Max(1e-6 * mass, 1e-3 * d0) ? m : null;
     }
 
     public static string Format(double v) => Math.Abs(v) is >= 1e15 or (> 0 and < 1e-9) ? v.ToString("0.##########E+0", CultureInfo.GetCultureInfo("de-DE")) : Math.Round(v, 10).ToString("#,##0.##########", CultureInfo.GetCultureInfo("de-DE"));
