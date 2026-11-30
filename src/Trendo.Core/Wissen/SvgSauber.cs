@@ -129,6 +129,8 @@ public static partial class SvgSauber
                 }
                 continue;
             }
+            // T-0798 K1 (K6): CSS-Escapes auch in Darstellungsattributen ablehnen (fill="u\72l(http://…)" ergäbe url(http://…))
+            if (an != "style" && a.Value.Contains('\\')) { entfernt.Add($"Attribut {an} an {name} (Escape)"); continue; }
             var wert = an == "style" ? Css(a.Value, entfernt) : a.Value;
             if (Gefaehrlich().IsMatch(Leer().Replace(wert, "")) || (an != "style" && !UrlsIntern(wert))) { entfernt.Add($"Attribut {an} an {name}"); continue; }
             if (wert.Length > 0) neu.SetAttributeValue(an, wert);

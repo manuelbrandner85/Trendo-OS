@@ -802,11 +802,28 @@ public static partial class MatheKern
             proben.Add(pd);
             return (aufgabe, $"{kopf} existiert nicht (das Integral divergiert bei {bei})" + (pd.Unsicher || unsicherBei.Count > 0 ? " (unsicher – siehe Probe)" : ""), $"\\int_{{{TermText.Latex(aT)}}}^{{{TermText.Latex(bT)}}} {TermText.Latex(f)}\\,d{x} \\text{{ existiert nicht}}");
         }
-        var nahe = Bruch.Naeherung(summe, 1000);
-        var text = Math.Abs(nahe.AlsDouble() - summe) < 1e-7 * Math.Max(1, Math.Abs(summe)) ? nahe + (nahe.IstGanz ? "" : " ≈ " + Zahlwort(Math.Round(summe, 8))) : "≈ " + Zahlwort(Math.Round(summe, 8));
-        schritte.Add(new Schritt("Teilstücke addieren", $"{kopf} = {text}"));
+        // T-0798 K1 (M2): einen Bruch nur zeigen, wenn er exakt hergeleitet ist (F an allen Teilstück-Enden exakt auswertbar und gleich dem
+        // Grenzwert) – vorher Bruch.Naeherung(summe, 1000) auf jeden Wert, z. B. (100/3)·3^0,01 als „23827/707“. Ohne exakte Herleitung nur ein
+        // kleiner Nenner (≤ 100), der auf 10⁻⁹ passt (z. B. ∫₀¹ ln x = −1 über die Extrapolation), sonst nur „≈ …“.
+        Bruch? exakt = Bruch.Null;
+        for (var i = 0; i + 1 < punkte.Count && exakt is not null; i++)
+            foreach (var (stelle, vz) in new[] { (punkte[i + 1], 1), (punkte[i], -1) })
+            {
+                var st = Bruch.Naeherung(stelle, 1_000_000);
+                Bruch? fe = null;
+                if (st.AlsDouble() == stelle) { try { fe = Auswertung.Exakt(V(F.Ersetze(x, new Zahl(st)))); } catch (Exception ex) when (ex is ArgumentException or DivideByZeroException or OverflowException or FormatException) { fe = null; } }
+                if (fe is not { } fw0 || !double.IsFinite(fw0.AlsDouble()) || Math.Abs(fw0.AlsDouble() - Fw(stelle)) > 1e-7 * Math.Max(1, Math.Abs(fw0.AlsDouble())) && !luecken.Contains(stelle)) { exakt = null; break; }
+                exakt = vz > 0 ? exakt + fw0 : exakt - fw0;
+            }
+        if (exakt is { } ex0 && a > b) exakt = -ex0;
+        if (exakt is { } ex1 && Math.Abs(ex1.AlsDouble() - summe) > 1e-7 * Math.Max(1, Math.Abs(summe))) exakt = null; // muss zum Grenzwert passen
+        var nahe = Bruch.Naeherung(summe, 100);
+        var bruch = exakt ?? (Math.Abs(nahe.AlsDouble() - summe) < 1e-9 * Math.Max(1, Math.Abs(summe)) ? nahe : (Bruch?)null);
+        var text = bruch is { } br ? br + (br.IstGanz ? "" : " ≈ " + Zahlwort(Math.Round(summe, 8))) : "≈ " + Zahlwort(Math.Round(summe, 8));
+        var gleich = text.StartsWith('≈') ? " " : " = ";
+        schritte.Add(new Schritt("Teilstücke addieren", $"{kopf}{gleich}{text}"));
         proben.Add(ProbeUneigentlich(fw, punkte, luecken, a > b ? -summe : summe, potenz));
-        return (aufgabe, $"{kopf} = {text}", $"\\int_{{{TermText.Latex(aT)}}}^{{{TermText.Latex(bT)}}} {TermText.Latex(f)}\\,d{x} = {Zahlwort(Math.Round(summe, 8)).Replace(",", "{,}")}");
+        return (aufgabe, $"{kopf}{gleich}{text}", $"\\int_{{{TermText.Latex(aT)}}}^{{{TermText.Latex(bT)}}} {TermText.Latex(f)}\\,d{x} = {Zahlwort(Math.Round(summe, 8)).Replace(",", "{,}")}");
     }
 
     /// <summary>T-0781 (3. Prüfrunde), T-0798 erweitert: ist f = c·(m·x + q)^a (c, m, q, a feste Zahlen, m ≠ 0, a &lt; 0)?
@@ -873,7 +890,11 @@ public static partial class MatheKern
                     for (var k = 0.5; k * laenge > rel * laenge * 1.0000001; k /= 10)
                     {
                         var innen = von + richtung * Math.Max(k / 10, rel) * laenge;
-                        t += Simpson(f, Math.Min(innen, aussen), Math.Max(innen, aussen), 1e-12, 50);
+                        // T-0798 K1 (M1): Genauigkeit relativ zum Stück. Bei (m·x + q)^a mit |m| ≠ 1 rauscht f dicht am Pol (3 − 3x löscht Stellen aus,
+                        // relativ ~10⁻⁸); mit fest 10⁻¹² erreichte Simpson das nie, lief in die 200 000-Aufrufe-Grenze und lieferte NaN („—“, Probe gelb).
+                        double su = Math.Min(innen, aussen), so = Math.Max(innen, aussen);
+                        var grob = Math.Abs((so - su) / 6 * (f(su) + 4 * f((su + so) / 2) + f(so)));
+                        t += Simpson(f, su, so, double.IsFinite(grob) ? Math.Max(1e-12, 1e-8 * grob) : 1e-12, 50);
                         aussen = innen;
                     }
                     return t + Rest(von, aussen);

@@ -344,6 +344,7 @@ public sealed class Polynom
     {
         var vars = Variablen; var k = vars.Count;
         var basis = _m.Values.Select(m => vars.Select(v => m.Exp.GetValueOrDefault(v)).ToArray()).ToList();
+        if (k <= 1 && EineVariableMehrAls(basis.Select(e => e.Length == 0 ? 0 : e[0]).ToList(), n, grenze) is { } schnell) return schnell;
         var vergleich = new ExpVergleich();
         var menge = new HashSet<int[]>(vergleich) { new int[k] };
         for (var i = 0; i < n; i++)
@@ -357,6 +358,38 @@ public sealed class Polynom
                     if (neu.Count > grenze) return true;
                 }
             menge = neu;
+            Rechenzeit.Pruefe();
+        }
+        return false;
+    }
+
+    /// <summary>T-0798 K3: eine Variable – Exponenten als Bitfeld (Summenmenge per Verschieben und Oder) statt Hash-Menge von Feldern.
+    /// Liegt schon die größtmögliche Zahl n·(max − min) + 1 unter der Grenze, entfällt das Zählen ganz (z. B. (x + 1)^n mit n·1 + 1 ≤ 5000).</summary>
+    static bool? EineVariableMehrAls(List<int> exps, int n, int grenze)
+    {
+        int lo = exps.Min(), hi = exps.Max();
+        var spanne = (long)n * (hi - lo) + 1;
+        if (spanne <= grenze) return false;
+        var abst = exps.Select(e => e - lo).Distinct().ToArray();
+        if (abst.Length == 2) return (long)n + 1 > grenze; // Binom: genau n + 1 Glieder (bei zwei Exponenten immer)
+        if (spanne > 64L * 1024 * 1024) return null; // sehr dünn besetzt (riesige Exponenten) – allgemeiner Weg zählt
+        var w = (int)((spanne + 63) / 64);
+        var menge = new ulong[w]; menge[0] = 1;
+        for (var i = 0; i < n; i++)
+        {
+            var neu = new ulong[w];
+            foreach (var d in abst)
+            {
+                int ws = d / 64, bs = d % 64;
+                for (var j = w - 1; j >= ws; j--)
+                {
+                    var v = menge[j - ws] << bs;
+                    if (bs > 0 && j - ws - 1 >= 0) v |= menge[j - ws - 1] >> (64 - bs);
+                    neu[j] |= v;
+                }
+            }
+            menge = neu;
+            if (menge.Sum(x => (long)System.Numerics.BitOperations.PopCount(x)) > grenze) return true;
             Rechenzeit.Pruefe();
         }
         return false;

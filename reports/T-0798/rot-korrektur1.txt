@@ -1,0 +1,47 @@
+# T-0798 Korrekturrunde 1 – Rot-Lauf gegen 1cd4c258a (Testdatei der Korrekturrunde, alle 45 Fälle)
+1.334 Failed T-0798 K1 K3: eine Variable – (x + 1)^6000 wird ohne teure Vorabzählung sofort abgelehnt, (x + 1)^60 läuft
+0.961 Failed T-0798 K1 M1: (m·x + q)^a mit |m| ≠ 1 nahe a = −1 – Wert stimmt und die Gegenrechnung ist grün (vorher NaN, Probe gelb)(f: "(3x-3)
+0.483 Passed T-0798 P2: (x + y + 1)^60 (1891 Glieder) ausmultiplizieren deutlich unter der 3-s-Grenze (vorher 1,8–2,8 s)
+0.167 Failed T-0798 K1 M1: (m·x + q)^a mit |m| ≠ 1 nahe a = −1 – Wert stimmt und die Gegenrechnung ist grün (vorher NaN, Probe gelb)(f: "(3-3x)
+0.15 Failed T-0798 K1 M2: irrationaler Grenzwert nur als „≈ …“, kein vorgetäuschter Bruch; echte Brüche bleiben
+0.127 Passed T-0798 P1: Graph – Polstelle zwischen zwei Abtaststellen wird nicht als Linie verbunden; glatte Kurven bleiben ohne Lücke
+0.122 Failed T-0798 K1 M1: (m·x + q)^a mit |m| ≠ 1 nahe a = −1 – Wert stimmt und die Gegenrechnung ist grün (vorher NaN, Probe gelb)(f: "(3-3x)
+0.117 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "fünf minus
+0.051 Passed T-0798 P5: Kurs-Webseite und SCORM-Paket enthalten das SVG nur bereinigt (harmloses SVG kommt vollständig an)
+0.049 Passed T-0798 P1: ∫ von 1 bis 2 (x − 1)^(−0,99) dx = 100 (konvergiert, a > −1) mit grüner Gegenrechnung – vorher „existiert vermutlich ni
+0.048 Passed T-0798 P1: ∫ von 1 bis 2 (x − 1)^(−0,99) dx = 100 (konvergiert, a > −1) mit grüner Gegenrechnung – vorher „existiert vermutlich ni
+0.047 Passed T-0798 P1: ∫ von 1 bis 2 (x − 1)^(−0,99) dx = 100 (konvergiert, a > −1) mit grüner Gegenrechnung – vorher „existiert vermutlich ni
+0.043 Passed T-0798 P1: Potenzregel auch für m·x + q: ∫₁³ (2x − 2)^(−1/2) = 2, ∫₀¹ (1 − x)^(−1/2) = 2; a ≤ −1 bleibt divergent
+0.031 Passed T-0798 P2: Zeitgrenze greift beim Ausmultiplizieren zuverlässig (Prüfung nach Schleifendurchläufen, nicht nach Gliederzahl)
+0.013 Passed T-0798 P5: böses SVG wird bereinigt – kein Skript, keine on…-Attribute, kein foreignObject, keine Verweise nach außen; Kreis bleib
+0.009 Passed T-0798 P1: Definitionsbereich ehrlich – (x − 1)^(−0,99) nur für x > 1, negative Basis ohne Wert (keine komplexen Zahlen)
+0.009 Passed T-0798 P3: Lösungs-Filter (VerraetLoesung) im Mittel unter 3 ms je KI-Antwort (vorher gut 15 ms)
+0.004 Failed T-0798 K1 K1: grobe Abtastung zerreißt glatte Kurven nicht (sin mit n = 10 auf Nullstellen), Pole bleiben getrennt
+0.004 Passed T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)(eingabe: "
+0.003 Passed T-0798 P2: zu große Potenz wird sofort abgelehnt (vorher 0,5–1,1 s Rechnen bis zur 5000-Glieder-Grenze)
+0.003 Passed T-0798 P5: böses SVG wird bereinigt – kein Skript, keine on…-Attribute, kein foreignObject, keine Verweise nach außen; Kreis bleib
+0.001 Failed T-0798 K1 K6: CSS-Escape in Darstellungsattributen (fill/stroke/mask/filter/clip-path/marker) wird entfernt
+0.001 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "minus drei
+0.001 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Das Ergebn
+0.001 Passed T-0798 P5: böses SVG wird bereinigt – kein Skript, keine on…-Attribute, kein foreignObject, keine Verweise nach außen; Kreis bleib
+0.001 Passed T-0798 P5: harmloses SVG (Verlauf, style mit url(#id), use #id, Text, eingebettetes PNG) bleibt unverändert
+0.001 Passed T-0798 P5: böses SVG wird bereinigt – kein Skript, keine on…-Attribute, kein foreignObject, keine Verweise nach außen; Kreis bleib
+0.0 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Das sind m
+0.0 Passed T-0798 P5: böses SVG wird bereinigt – kein Skript, keine on…-Attribute, kein foreignObject, keine Verweise nach außen; Kreis bleib
+0.0 Passed T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)(eingabe: "
+0.0 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Ein Minusz
+0.0 Passed T-0798 P5: böses SVG wird bereinigt – kein Skript, keine on…-Attribute, kein foreignObject, keine Verweise nach außen; Kreis bleib
+0.0 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Das sind m
+0.0 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Es kommt m
+0.0 Passed T-0798 P5: böses SVG wird bereinigt – kein Skript, keine on…-Attribute, kein foreignObject, keine Verweise nach außen; Kreis bleib
+0.0 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Das Ergebn
+0.0 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Das ist ne
+0.0 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "minus einh
+0.0 Passed T-0798 P5: böses SVG wird bereinigt – kein Skript, keine on…-Attribute, kein foreignObject, keine Verweise nach außen; Kreis bleib
+0.0 Passed T-0798 P5: böses SVG wird bereinigt – kein Skript, keine on…-Attribute, kein foreignObject, keine Verweise nach außen; Kreis bleib
+0.0 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "minus einh
+0.0 Passed T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)(eingabe: "
+0.0 Passed T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)(eingabe: "
+0.0 Passed T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)(eingabe: "
+0.0 Passed T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)(eingabe: "
+gesamt 45 nicht bestanden 7

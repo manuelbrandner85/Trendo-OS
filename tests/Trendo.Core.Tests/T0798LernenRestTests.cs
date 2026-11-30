@@ -221,4 +221,66 @@ public class T0798LernenRestTests(ITestOutputHelper log)
         }
         finally { dir.Delete(true); }
     }
+
+    // ---------- Korrekturrunde 1 ----------
+
+    [Theory(DisplayName = "T-0798 K1 M1: (m·x + q)^a mit |m| ≠ 1 nahe a = −1 – Wert stimmt und die Gegenrechnung ist grün (vorher NaN, Probe gelb)")]
+    [InlineData("(3-3x)^(-0,99)", "0", "1", 0.99)]
+    [InlineData("(3x-3)^(-0,99)", "1", "2", 0.99)]
+    [InlineData("(3-3x)^(-0,9)", "0", "1", 0.9)]
+    public void K1_gegenrechnung_steigung(string f, string von, string bis, double b)
+    {
+        var l = R(MatheArt.Integrieren, f, von, bis); Zeige(l);
+        var soll = Math.Pow(3, -b) / (1 - b); // ∫₀¹ (3t)^(−b) dt
+        var ist = double.Parse(l.Ergebnis.Split('≈')[^1].Trim().Replace(".", "").Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(soll, ist, 6);
+        Assert.True(l.ProbeOk, string.Join(" | ", l.Proben.Select(p => p.Text)));
+    }
+
+    [Fact(DisplayName = "T-0798 K1 M2: irrationaler Grenzwert nur als „≈ …“, kein vorgetäuschter Bruch; echte Brüche bleiben")]
+    public void K1_kein_falscher_bruch()
+    {
+        var l = R(MatheArt.Integrieren, "(3-3x)^(-0,99)", "0", "1"); Zeige(l);
+        Assert.DoesNotContain("/", l.Ergebnis.Split(" dx")[1]);
+        Assert.Contains("dx ≈ 33,7015564", l.Ergebnis);
+        Assert.EndsWith("= 100", R(MatheArt.Integrieren, "(x-1)^(-0,99)", "1", "2").Ergebnis);
+        Assert.EndsWith("= 15/4 ≈ 3,75", R(MatheArt.Integrieren, "x^(-2/3) + x^(1/3)", "0", "1").Ergebnis);
+        Assert.EndsWith("= 3/2 ≈ 1,5", R(MatheArt.Integrieren, "x^(-1/3)", "0", "1").Ergebnis);
+        Assert.EndsWith("= −1", R(MatheArt.Integrieren, "ln(x)", "0", "1").Ergebnis);
+    }
+
+    [Fact(DisplayName = "T-0798 K1 K1: grobe Abtastung zerreißt glatte Kurven nicht (sin mit n = 10 auf Nullstellen), Pole bleiben getrennt")]
+    public void K1_grobe_abtastung()
+    {
+        var p = Trendo.Core.Calc.Plot("sin(x)", 0, 10 * Math.PI, 10);
+        Assert.DoesNotContain(p, q => double.IsNaN(q.Y));
+        Assert.DoesNotContain(Trendo.Core.Calc.Plot("x^9 - 50x", -3, 3.01, 7), q => double.IsNaN(q.Y));
+        Assert.Contains(Trendo.Core.Calc.Plot("1/(x-1)", -10, 9.99, 20), q => double.IsNaN(q.Y));
+        Assert.Contains(Trendo.Core.Calc.Plot("1/(x-1)^2", -10, 9.99, 20), q => double.IsNaN(q.Y) && Math.Abs(q.X - 1) < 1e-3);
+        Assert.Contains(Trendo.Core.Calc.Plot("tan(x)", -1.7, 1.75, 9), q => double.IsNaN(q.Y));
+    }
+
+    [Fact(DisplayName = "T-0798 K1 K6: CSS-Escape in Darstellungsattributen (fill/stroke/mask/filter/clip-path/marker) wird entfernt")]
+    public void K1_escape_in_attributen()
+    {
+        var svg = """<svg xmlns="http://www.w3.org/2000/svg"><rect width="2" height="2" fill="u\72l(http://e/x#a)" stroke="\75rl(http://e/s)" mask="u\rl(http://e/m)" filter="ur\l(http://e/f)" clip-path="\000075rl(http://e/c)" marker-end="u\72 l(http://e/k)"/></svg>""";
+        var s = SvgSauber.Bereinige(svg, out var weg); log.WriteLine(s); log.WriteLine(string.Join("; ", weg));
+        Assert.NotNull(s);
+        Assert.DoesNotContain("\\", s); Assert.DoesNotContain("http://e", s);
+        Assert.Contains("<rect", s);
+        Assert.Equal(6, weg.Count(w => w.Contains("Escape")));
+    }
+
+    [Fact(DisplayName = "T-0798 K1 K3: eine Variable – (x + 1)^6000 wird ohne teure Vorabzählung sofort abgelehnt, (x + 1)^60 läuft")]
+    public void K1_eine_variable_schnell()
+    {
+        var b = Polynom.Variable("x") + Polynom.Konstante(Bruch.Eins);
+        b.Hoch(2);
+        var sw = Stopwatch.StartNew();
+        Assert.Throws<OverflowException>(() => b.Hoch(6000));
+        log.WriteLine($"{sw.Elapsed.TotalMilliseconds:0.0} ms");
+        Assert.True(sw.ElapsedMilliseconds < 50, $"{sw.ElapsedMilliseconds} ms");
+        Assert.Equal(61, b.Hoch(60).Anzahl);
+        Assert.Equal(61, (Polynom.Variable("x").Hoch(100) + Polynom.Konstante(Bruch.Eins)).Hoch(60).Anzahl); // dünn besetzt, große Spanne
+    }
 }

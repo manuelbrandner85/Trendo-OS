@@ -138,3 +138,34 @@ Rohdaten: `reports/T-0798/messung-volllast.txt`.
   - (x+y+1)^60: Faktor ≈ 4–5.
   - Zu große Potenz: Faktor ≈ 30–70.
 - Offene Probleme: siehe oben.
+
+## Korrekturrunde 1
+
+Basis `1cd4c258a`, neue Commits auf demselben Zweig, kein force. Die Gegenprüfung sagte „freigabefähig ja“; behoben sind die folgenden Funde, jeder mit einem Test, der vorher rot war. Rot-Lauf gegen `1cd4c258a`: `reports/T-0798/rot-korrektur1.txt`, alle 7 neuen Fälle rot, die 38 alten grün.
+
+| Fund | Ursache | Änderung | Test (`T0798LernenRestTests`) |
+|---|---|---|---|
+| M1: (3 − 3x)^(−0,99), (3x − 3)^(−0,99), (3 − 3x)^(−0,9): Wert richtig, Probe gelb („—“) | Nicht der Rest (f(p ± δ)·δ/(a + 1) gilt auch für m ≠ 1). Dicht am Pol löscht 3 − 3x Stellen aus, f rauscht relativ um etwa 10⁻⁸. Simpson mit fester Genauigkeit 10⁻¹² erreichte das nie, lief in die Grenze von 200 000 Aufrufen und gab NaN zurück. Bei x − 1 ist die Differenz exakt, daher dort grün. | `ProbeUneigentlich`: In den Zehnerstücken zum Pol hin ist die Simpson-Genauigkeit relativ zum Stück (10⁻⁸ · grobe Schätzung, mindestens 10⁻¹²). | `K1_gegenrechnung_steigung` (3 Fälle, Sollwert 3^(−b)/(1 − b) im Test selbst gerechnet) |
+| M2: „= 23827/707 ≈ 33,70…“ | `Bruch.Naeherung(summe, 1000)` für jeden Grenzwert | Ein Bruch erscheint nur, wenn er exakt hergeleitet ist: F an allen Teilstück-Enden exakt auswertbar (`Auswertung.Exakt`) und gleich dem Grenzwert. Ohne exakte Herleitung nur ein kleiner Nenner ≤ 100 auf 10⁻⁹ genau (z. B. ∫₀¹ ln x = −1 über die Extrapolation), sonst „∫ … dx ≈ 33,7015564“. Das doppelte „= ≈“ entfällt ebenfalls. | `K1_kein_falscher_bruch` (dazu 100, 15/4, 3/2, −1 weiter als Bruch) |
+| K1: `Calc.Plot("sin(x)", 0, 10π, 10)` mit 10 falschen Lücken | Maßstab war nur der Randwert (≈ 10⁻¹⁶ auf Nullstellen) | Ohne Vorzeichenwechsel: keine Suche, wenn die Mitte nahe der Geraden liegt. Sonst wird das Betragsmaximum gesucht (Fünf-Punkte-Schritt, auch zum Rand hin). Pol nur, wenn \|f\| über das 10⁶-Fache des größten Startwerts wächst. Neu erkannt wird auch 1/(x − 1)² mit dem Pol dicht neben einer Stützstelle. | `K1_grobe_abtastung` (sin n = 10, x⁹ − 50x grob ohne Lücke; 1/(x − 1), 1/(x − 1)², tan mit Lücke) |
+| K6: `fill="u\72l(http://e/x#a)"` blieb stehen | Escape-Prüfung nur im CSS | Jedes Attribut außer `style` mit Backslash fällt weg; `style` war schon gesperrt. | `K1_escape_in_attributen` (fill, stroke, mask, filter, clip-path, marker-end) |
+| K3: (x + 1)^6000 Vorabzählung 1,33 s | Hash-Menge für eine Variable | Eine Variable: Ist die Spanne n·(max − min) + 1 ≤ 5000, wird nicht gezählt. Bei zwei Exponenten genau n + 1. Sonst ein Bitfeld (Summenmenge per Verschieben/Oder). Bei sehr dünner Besetzung mit riesiger Spanne bleibt der allgemeine Weg. Jetzt 1,3 ms. | `K1_eine_variable_schnell` (auch (x¹⁰⁰ + 1)^60 = 61 Glieder) |
+
+Nur genannt, nicht geändert:
+- **K2:** „zwei minus fünf“ gilt bei der Lösung −3 als verraten. Das ist bewusst so, aus Vorsicht.
+- **K5:** Verhaltensänderung: Die Antwort „drei“ (Zahlwort ohne Minus) wird bei Zahl-Aufgaben jetzt als Zahl angenommen; vorher hieß es „Hier ist eine Zahl gefragt.“.
+- **K4:** Der Definitionsbereich wird nicht zusammengefasst, z. B. stehen zwei Bedingungen mit „und“ nebeneinander. Das bleibt offen.
+- **K7:** SVG mit DOCTYPE wurde schon vorher abgelehnt (`DtdProcessing.Prohibit`); keine Änderung.
+
+Gezielte Läufe nach der Korrektur:
+- Core, gleicher Filter wie oben: 420 Tests, davon 419 bestanden und 1 übersprungen (`T0782_Belege`). `T0798LernenRestTests` 45/45, `HelferTests` 25.
+- App: `T0781Wissen_Ui` 19 (2 übersprungen), `T0782Lernen_Ui` 9 (1 übersprungen), `T0782Gegenpruefung_Ui` 6/6, `T0779QuizKurse_Ui` 11 (1 übersprungen), `T0796_NurLokal_Ui` 3/3 – alle ohne Fehler. Build `Trendo.sln` Release 0 Fehler.
+- Datenschutz-Grep ohne Treffer.
+
+Geänderte Dateien:
+- `src/Trendo.Core/Wissen/MatheGleichung.cs`
+- `src/Trendo.Core/Utilities.cs`
+- `src/Trendo.Core/Wissen/Algebra.cs`
+- `src/Trendo.Core/Wissen/SvgSauber.cs`
+- `tests/Trendo.Core.Tests/T0798LernenRestTests.cs`
+- neu: `reports/T-0798/rot-korrektur1.txt`

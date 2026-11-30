@@ -152,16 +152,24 @@ public static class Calc
         }
         var mi = (a + b) / 2; var fmi = f(mi);
         if (double.IsNaN(fmi)) return mi;
-        if (Math.Abs(fmi) <= 2 * skala) return null;
-        for (var i = 0; i < 64 && b - a > 1e-15 * Math.Max(1, Math.Abs(a)); i++)
+        // T-0798 K1: Glatt zwischen den Stützstellen (Mitte nahe der Geraden) → keine Suche. Sonst das Betragsmaximum suchen (Fünf-Punkte-Schritt,
+        // auch zu einem Rand hin – 1/(x − 1)² mit dem Pol dicht neben einer Stützstelle). Pol nur, wenn |f| dabei über das 10⁶-Fache des größten
+        // Startwerts wächst. Vorher war der Maßstab nur der Randwert: lagen beide Stützstellen auf Nullstellen (sin grob abgetastet, ≈ 10⁻¹⁶),
+        // galt jeder Bogen als Pol.
+        var basis = Math.Max(skala, Math.Abs(fmi));
+        if (Math.Abs(fmi - (fa + fb) / 2) <= 0.1 * basis) return null;
+        double x0 = a, y0 = Math.Abs(fa), x4 = b, y4 = Math.Abs(fb), x2 = mi, y2 = Math.Abs(fmi);
+        for (var i = 0; i < 80 && x4 - x0 > 1e-15 * Math.Max(1, Math.Abs(x0)); i++)
         {
-            if (Math.Abs(fmi) > 1e6 * skala) return mi;
-            double q1 = (a + mi) / 2, q2 = (mi + b) / 2, f1 = f(q1), f2 = f(q2);
-            if (double.IsNaN(f1)) return q1;
-            if (double.IsNaN(f2)) return q2;
-            if (Math.Abs(f1) >= Math.Abs(fmi) && Math.Abs(f1) >= Math.Abs(f2)) { b = mi; mi = q1; fmi = f1; }
-            else if (Math.Abs(f2) >= Math.Abs(fmi)) { a = mi; mi = q2; fmi = f2; }
-            else { a = q1; b = q2; }
+            double x1 = (x0 + x2) / 2, x3 = (x2 + x4) / 2, y1v = f(x1), y3v = f(x3);
+            if (double.IsNaN(y1v)) return x1;
+            if (double.IsNaN(y3v)) return x3;
+            double y1 = Math.Abs(y1v), y3 = Math.Abs(y3v);
+            var max = Math.Max(Math.Max(Math.Max(y0, y1), Math.Max(y2, y3)), y4);
+            if (max > 1e6 * basis) return max == y0 ? x0 : max == y1 ? x1 : max == y2 ? x2 : max == y3 ? x3 : x4;
+            if (max == y0 || max == y1) { (x4, y4) = (x2, y2); (x2, y2) = (x1, y1); }
+            else if (max == y2) { (x0, y0) = (x1, y1); (x4, y4) = (x3, y3); }
+            else { (x0, y0) = (x2, y2); (x2, y2) = (x3, y3); }
         }
         return null;
     }
