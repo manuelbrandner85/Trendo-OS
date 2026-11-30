@@ -105,6 +105,27 @@ Gesucht wurde in `tests/`, `tools/` und `src/` nach: HttpListener-Präfixen, Tcp
   - **Core:** 70/70 bestanden, 4 übersprungen – T0796NurLokalTests 13, W7Tests 12 (+4 übersprungen), TwinAlarmTests 44, NoFixedUserTests 1.
   - **App:** 17 Klassen, alle 0 Fehler – T0796_NurLokal_Ui 3, LocalSend_Ui 2, PhoneEasyTests 6, PhoneSendT0767Tests 6, SYS06_Ui 6, T0794_MusikRest_Ui 5, T0792_Anhalten_Ui 4, T0792_BildKiRest_Ui 6, T0792_ClaudeBild_Ui 5, ClaudeFallback_Ui 3, ClaudeMusik_Ui 1, MusikCancelUiTests 4, MusikExtendUiTests 5, MusikStudio_Ui 3, MusikSuno_Ui 11, KiLibraryUiTests 4, Modern_Ui 13.
 
+## Korrekturrunde 2 (Gegenprüfung, 30.11.2026)
+- **M1:** `Handy_nur_lokal` hat jetzt zwei Prüfungen, die beide immer laufen.
+  - Die Adressliste des laufenden `PhoneLinkServer` (`w.PhoneServer.Addresses`) darf nur Loopback enthalten. Das läuft auch ohne Heimnetz.
+  - Gegentest mit echten Verbindungsversuchen über **alle** eigenen Nicht-Loopback-IPv4-Adressen (WLAN, Kabel, Tailscale, virtuelle Karten). Keine davon darf erreichbar sein.
+  - Vorher nahm der Test nur die erste erlaubte Adresse; auf diesem PC war das die Tailscale-Adresse.
+- **K-b:** `Teilen_nur_lokal` prüft `IsLoopback(share.Address)` immer und den Gegentest über alle eigenen Adressen. Ohne Netz ist die Liste leer, der Test wird nicht mehr übersprungen.
+- **Rot-Proben** für den Handy-Zugang: lokal, nicht committet. Der Handy-Zugang war im Testfenster absichtlich auf [Loopback, WLAN-Adresse] gebunden.
+  - Variante A (Test unverändert): rot mit „Handy-Zugang gebunden an eine Netzadresse“.
+  - Variante B (Adress-Prüfung aus, nur Gegentest): rot mit „über eine eigene Netzadresse erreichbar (Heimnetz/andere Karte) – lauscht im Netz“.
+  - Danach Probe zurückgenommen, auf dem Zweig grün.
+  - Hinweis: Die Probe hat einmal im Heimnetz gelauscht und kann eine Firewall-Frage ausgelöst haben.
+- **M2:** Der Wächter kennt zusätzlich:
+  - in JS/MJS/TS `.listen(port, callback)` ohne Host-String und `.listen()` ohne Argumente;
+  - in .NET `TcpListener.Create(`;
+  - in allen Dateiarten `-m http.server` ohne `--bind`/`-b 127.0.0.1|localhost|::1`.
+  - `Muster_treffen` hat jetzt 25 Fälle mit Treffern und Nicht-Treffern, darunter `server.listen(0, "127.0.0.1", r)` aus `tools/webdesign-editor/*.mjs`, `--bind 127.0.0.1`, `-b localhost` und `import http.server`.
+  - Fehlalarme im Repo: keine. `Nur_lokal` bleibt grün.
+- **Gezielte Läufe:**
+  - **Core:** 84/84 bestanden, 4 übersprungen (W7) – T0796NurLokalTests 27, W7Tests 12, TwinAlarmTests 44, NoFixedUserTests 1.
+  - **App:** alle 0 Fehler – T0796_NurLokal_Ui 3, LocalSend_Ui 2, PhoneEasyTests 6, PhoneSendT0767Tests 6, SYS06_Ui 6, SammelT0768KinderschutzUi 7.
+
 ## Berührte Dateien
 - App (`src/Trendo.App/`): `MainWindow.ShareLocalSend.cs`, `.PhoneEasy.cs`, `.PromptAction.cs`, `.ClaudeFallback.cs`, `.Musik.cs`
 - Tests: `tests/Trendo.Core.Tests/T0796NurLokalTests.cs` (neu), `tests/Trendo.App.Tests/T0796NurLokalUiTests.cs` (neu), `tests/Trendo.Core.Tests/W7Tests.cs`, `tests/Trendo.App.Tests/PhoneSendT0767Tests.cs`

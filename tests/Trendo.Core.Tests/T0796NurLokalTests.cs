@@ -20,7 +20,19 @@ public class T0796NurLokalTests
         ([".cs"], new(@"IPAddress\.Parse\(\s*""::""\s*\)"), "IPAddress.Parse(\"::\")"),
         ([".py"], new(@"\(\(\s*['""]{2}\s*,|(bind|Server)\s*\(\s*\(\s*['""]{2}\s*,"), "Python-Server mit leerem Host (\"\" = alle Karten)"),
         ([".js", ".mjs", ".ts"], new(@"\.listen\(\s*[^,()]+\s*\)"), ".listen(port) ohne Adresse"),
+        // T-0796 Korrektur 2 (M2)
+        ([".js", ".mjs", ".ts"], new(@"\.listen\(\s*\)"), ".listen() ohne Port und Adresse"),
+        ([".js", ".mjs", ".ts"], new(@"\.listen\(\s*[^,()'""`]+\s*,\s*(\(|function\b|async\b|[A-Za-z_$][\w$]*\s*(=>|\)\s*;?\s*$|\)\s*\)))"), ".listen(port, callback) ohne Adresse"),
+        ([".cs"], new(@"TcpListener\.Create\("), "TcpListener.Create (lauscht auf allen Karten)"),
     ];
+
+    /// <summary>T-0796 Korrektur 2 (M2): „python -m http.server“ lauscht ohne --bind/-b auf allen Karten – in jeder Datei (Skript, Doku-Befehl, Python).</summary>
+    static readonly Regex HttpServerModul = new(@"-m\s+http\.server\b");
+    static readonly Regex HttpServerLokal = new(@"(--bind|-b)\s+(127\.0\.0\.1|localhost|::1)\b");
+
+    /// <summary>Trifft eines der Muster diese Zeile (je Dateiart)?</summary>
+    internal static bool MusterTreffer(string ext, string line) =>
+        Muster.Any(m => m.Ext.Contains(ext) && m.Rx.IsMatch(line)) || (HttpServerModul.IsMatch(line) && !HttpServerLokal.IsMatch(line));
 
     /// <summary>Erlaubnisliste: Datei (relativ, mit „/“) und ein Stück der Zeile. Jede Ausnahme ist begründet und öffnet keinen Server.</summary>
     internal static readonly (string File, string LineContains, string Why)[] Erlaubt =
@@ -55,7 +67,7 @@ public class T0796NurLokalTests
                 {
                     i++;
                     var ext = Path.GetExtension(f).ToLowerInvariant();
-                    if (!Verboten.Any(v => line.Contains(v, StringComparison.OrdinalIgnoreCase)) && !Muster.Any(m => m.Ext.Contains(ext) && m.Rx.IsMatch(line))) continue;
+                    if (!Verboten.Any(v => line.Contains(v, StringComparison.OrdinalIgnoreCase)) && !MusterTreffer(ext, line)) continue;
                     if (Erlaubt.Any(e => e.File == rel && line.Contains(e.LineContains, StringComparison.Ordinal))) continue;
                     hits.Add($"{rel}:{i}: {line.Trim()}");
                 }
@@ -83,8 +95,23 @@ public class T0796NurLokalTests
     [InlineData(".py", "text = ANSI.sub(\"\", text)", false)]
     [InlineData(".js", "server.listen(8080);", true)]
     [InlineData(".js", "server.listen(port, '127.0.0.1', () => {});", false)]
+    // Korrektur 2 (M2)
+    [InlineData(".js", "server.listen(8080, () => console.log('läuft'));", true)]
+    [InlineData(".mjs", "app.listen(port, function () {});", true)]
+    [InlineData(".ts", "srv.listen(port, ready);", true)]
+    [InlineData(".js", "await new Promise((r) => server.listen(0, r));", true)]
+    [InlineData(".js", "server.listen();", true)]
+    [InlineData(".mjs", "await new Promise((r) => server.listen(0, \"127.0.0.1\", r));", false)]
+    [InlineData(".js", "server.listen(8080, 'localhost', () => {});", false)]
+    [InlineData(".cs", "var l = TcpListener.Create(5000);", true)]
+    [InlineData(".cs", "var l = new TcpListener(IPAddress.Loopback, 5000);", false)]
+    [InlineData(".ps1", "python -m http.server 8000", true)]
+    [InlineData(".sh", "python3 -m http.server 8000 --bind 0.1.2.3", true)]
+    [InlineData(".ps1", "python -m http.server 8000 --bind 127.0.0.1", false)]
+    [InlineData(".sh", "python3 -m http.server -b localhost 8000", false)]
+    [InlineData(".py", "import http.server", false)]
     public void Muster_treffen(string ext, string line, bool hit) =>
-        Assert.Equal(hit, Muster.Any(m => m.Ext.Contains(ext) && m.Rx.IsMatch(line)));
+        Assert.Equal(hit, MusterTreffer(ext, line));
 
     [Fact(DisplayName = "T-0796 Wächter: jede Ausnahme der Erlaubnisliste gibt es noch (sonst veraltet und zu entfernen)")]
     public void Erlaubnisliste_aktuell()

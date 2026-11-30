@@ -34,14 +34,14 @@ public class T0796_NurLokal_Ui
         finally { w.Close(); }
     }
 
-    /// <summary>Eigene Heimnetz-Adresse dieses PCs (IPv4, nicht Loopback) – null, wenn keine da ist.</summary>
-    static IPAddress? OwnLan() => NetworkInterface.GetAllNetworkInterfaces()
+    /// <summary>Alle eigenen IPv4-Adressen dieses PCs außer Loopback (WLAN, Kabel, Tailscale, virtuelle Karten) – der Gegentest prüft jede.</summary>
+    static List<IPAddress> OwnNonLoopback() => [.. NetworkInterface.GetAllNetworkInterfaces()
         .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
         .SelectMany(n => n.GetIPProperties().UnicastAddresses).Select(u => u.Address)
-        .FirstOrDefault(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && !IPAddress.IsLoopback(a) && PhoneAccess.AllowedAddress(a));
+        .Where(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && !IPAddress.IsLoopback(a)).Distinct()];
 
     /// <summary>Erreichbar? (Die Liste offener TCP-Ports zeigt in dieser Arbeitsumgebung die eigenen Ports nicht – darum echte Verbindungsversuche:
-    /// über 127.0.0.1 muss es gehen, über die eigene Heimnetz-Adresse nicht.)</summary>
+    /// über 127.0.0.1 muss es gehen, über keine eigene Nicht-Loopback-Adresse.)</summary>
     static async Task<bool> Reachable(IPAddress a, int port)
     {
         using var c = new System.Net.Sockets.TcpClient();
@@ -49,19 +49,29 @@ public class T0796_NurLokal_Ui
         catch (Exception e) when (e is System.Net.Sockets.SocketException or TimeoutException) { return false; }
     }
 
+    /// <summary>Gegentest: der Port ist über keine eigene Nicht-Loopback-Adresse erreichbar. Gibt die geprüften Adressen zurück (leer = kein Netz).</summary>
+    static async Task<int> NoneReachable(int port)
+    {
+        var all = OwnNonLoopback();
+        foreach (var a in all) Assert.False(await Reachable(a, port), $"über eine eigene Netzadresse erreichbar ({(PhoneAccess.IsTailscale(a) ? "Tailscale" : "Heimnetz/andere Karte")}) – lauscht im Netz");
+        return all.Count;
+    }
+
     [AvaloniaFact(DisplayName = "T-0796 Korrektur M1: Handy-Zugang im Testfenster (ohne vorgegebene Adressen) lauscht nur auf 127.0.0.1")]
     public async Task Handy_nur_lokal()
     {
-        var lan = OwnLan();
-        if (lan is null) { Assert.Skip("Kein Heimnetz an diesem PC – der Gegentest über die eigene Heimnetz-Adresse ist nicht möglich."); return; }
         var port = PhoneAccess.DefaultPort;
         if (await Reachable(IPAddress.Loopback, port)) { Assert.Skip($"Port {port} ist schon belegt (z. B. ein laufendes Trendo mit Handy-Zugang)."); return; }
         var (w, _, _) = Ui.Open();
         try
         {
             Assert.True(await w.EnsurePhoneServerAsync());
+            // immer, auch ohne Netz: der laufende Server ist nur an Loopback gebunden
+            var srv = w.PhoneServer!;
+            Assert.NotEmpty(srv.Addresses);
+            Assert.All(srv.Addresses, a => Assert.True(IPAddress.IsLoopback(a), "Handy-Zugang gebunden an eine Netzadresse"));
             Assert.True(await Reachable(IPAddress.Loopback, port), "über 127.0.0.1 nicht erreichbar");
-            Assert.False(await Reachable(lan, port), "über die Heimnetz-Adresse erreichbar – lauscht im Netz");
+            await NoneReachable(port); // Gegentest über alle eigenen Netzadressen (ohne Netz: nichts zu prüfen)
         }
         finally { w.Close(); }
     }
@@ -69,8 +79,6 @@ public class T0796_NurLokal_Ui
     [AvaloniaFact(DisplayName = "T-0796 Korrektur M1: „Ordner teilen“ über die Eingabeleiste lauscht im Testfenster nur auf 127.0.0.1")]
     public async Task Teilen_nur_lokal()
     {
-        var lan = OwnLan();
-        if (lan is null) { Assert.Skip("Kein Heimnetz an diesem PC – der Gegentest über die eigene Heimnetz-Adresse ist nicht möglich."); return; }
         var (w, _, root) = Ui.Open();
         try
         {
@@ -79,9 +87,9 @@ public class T0796_NurLokal_Ui
             var msg = (string)start.Invoke(w, [dir, TimeSpan.FromMinutes(5)])!;
             Assert.Contains("Geteilt", msg);
             var share = w.ActiveShare!;
-            Assert.True(IPAddress.IsLoopback(share.Address), $"teilt auf {share.Address}");
+            Assert.True(IPAddress.IsLoopback(share.Address), $"teilt auf {share.Address}"); // immer, auch ohne Netz
             Assert.True(await Reachable(IPAddress.Loopback, share.Port), "über 127.0.0.1 nicht erreichbar");
-            Assert.False(await Reachable(lan, share.Port), "über die Heimnetz-Adresse erreichbar – lauscht im Netz");
+            await NoneReachable(share.Port); // Gegentest über alle eigenen Netzadressen
             await share.DisposeAsync();
         }
         finally { w.Close(); }
