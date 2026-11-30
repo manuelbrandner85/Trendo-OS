@@ -43,7 +43,7 @@ public partial class MainWindow
 
     private string StartApprovedShare(string folder, TimeSpan duration)
     {
-        var addresses = ShareServer.LanAddresses();
+        var addresses = _opt.Isolated ? [] : ShareServer.LanAddresses(); // T-0796: im Testfenster nur 127.0.0.1
         var ip = addresses.Count > 0 ? addresses[0].Ip : IPAddress.Loopback;
         var server = new ShareServer(new FolderShare(folder, duration), ip, _core.Audit);
         // Freigabe läuft im Hintergrund (Task.Run): ActiveShare nur im UI-Thread tauschen, den Timer dort liest es auch

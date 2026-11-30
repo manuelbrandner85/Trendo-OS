@@ -305,6 +305,8 @@ public class W7Tests
         var portLan = FreePort();
         using var lan = new Trendo.Companion.CompanionServer(portLan, f, loopbackOnly: false);
         Assert.Equal($"http://+:{portLan}/", lan.ListenPrefix);
+        // T-0796: der echte Start auf allen Karten nur mit TRENDO_LAN_TESTS=1 – sonst lauscht kein Test im Netz (Firewall-Frage beim Volltest)
+        if (Environment.GetEnvironmentVariable("TRENDO_LAN_TESTS") != "1") return;
         lan.Start();
         using var viaLan = Client($"http://127.0.0.2:{portLan}/");
         var health = await viaLan.GetAsync("health");

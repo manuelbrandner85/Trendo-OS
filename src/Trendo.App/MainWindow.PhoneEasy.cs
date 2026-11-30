@@ -76,14 +76,16 @@ public partial class MainWindow
         // Neue Adresse dazugekommen (z. B. Tailscale gerade angemeldet oder anderes WLAN)? Dann neu starten, damit das Handy sie erreicht.
         if (_phoneServer is { } running)
         {
-            if (!PhoneAddresses().Except(running.Addresses).Any()) return true;
+            if (!(_opt.Isolated && PhoneAddressesOverride is null ? [IPAddress.Loopback] : PhoneAddresses()).Except(running.Addresses).Any()) return true;
             _phoneServer = null;
             await running.DisposeAsync();
         }
         try
         {
             _phoneRemote ??= new PhoneRemoteBridge(this);
-            _phoneServer = await PhoneLinkServer.StartAsync(PhoneAccess, PhoneAddresses(), PhoneAccess.DefaultPort, PhoneInbox, PhoneOutbox, _core.Audit,
+            // T-0796: im Testfenster (isoliert) ohne vorgegebene Adressen nur 127.0.0.1 – Tests lauschen nie im Heimnetz (sonst fragt die Firewall)
+            var addresses = _opt.Isolated && PhoneAddressesOverride is null ? [IPAddress.Loopback] : PhoneAddresses();
+            _phoneServer = await PhoneLinkServer.StartAsync(PhoneAccess, addresses, PhoneAccess.DefaultPort, PhoneInbox, PhoneOutbox, _core.Audit,
                 (dev, file) => _ui.Post(() => Toast($"Vom Handy ({dev}): {Path.GetFileName(file)}", ("Ordner öffnen", new Action(() => Launch(PhoneInbox))))),
                 (dev, text) => _ui.Post(() =>
                 {

@@ -257,7 +257,7 @@ public class PhoneSendT0767Tests
         {
             if (n.OperationalStatus != OperationalStatus.Up || n.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
             var p = n.GetIPProperties();
-            var gw = p.GatewayAddresses.Any(g => g.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && !g.Address.Equals(IPAddress.Any));
+            var gw = p.GatewayAddresses.Any(g => g.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && g.Address.GetAddressBytes().Any(x => x != 0)); // Gateway gesetzt (nicht „unbestimmt“)
             foreach (var u in p.UnicastAddresses)
                 if (u.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && PhoneAccess.AllowedAddress(u.Address) && !IPAddress.IsLoopback(u.Address))
                     nics.Add(new(u.Address, n.Name, gw, PhoneAccess.LooksVirtual(n.Description + " " + n.Name), n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211));
@@ -276,7 +276,9 @@ public class PhoneSendT0767Tests
         Directory.CreateDirectory(beleg);
         var log = new StringBuilder();
         var sw = Stopwatch.StartNew();
-        var lan = LanAddress();
+        // T-0796: Standard nur 127.0.0.1 (kein Lauschen im Heimnetz, keine Firewall-Frage beim Volltest). Den echten Heimnetz-Weg
+        // (QR-Adresse des PCs) prüft dieser Test nur mit TRENDO_LAN_TESTS=1.
+        var lan = Environment.GetEnvironmentVariable("TRENDO_LAN_TESTS") == "1" ? LanAddress() : null;
         var host = lan ?? IPAddress.Loopback;
         void L(string s) => log.AppendLine($"[{sw.Elapsed.TotalSeconds,7:0.000} s] {s}");
         L($"Browser: {Path.GetFileName(browser)} (headless, eigenes Profil) · Adresse: {(lan is null ? "127.0.0.1 (kein Heimnetz gefunden)" : "Heimnetz-Adresse dieses PCs (<lan-ip>)")}");

@@ -210,7 +210,9 @@ public partial class MainWindow
                     // Musik-Server, damit das angefangene Stück nicht weiterrechnet (er startet beim nächsten Lied von selbst neu); nie einen fremden Prozess.
                     TryDelete(target);
                     var stopped = false;
-                    if (_msRunning.Count == 0 && Volatile.Read(ref _aceLibRuns) == 0 && _aceServer is { HasExited: false }) { StopOwnAce("Claude-Musik angehalten"); stopped = _aceServer is null; } // nur wenn sonst niemand den Server nutzt
+                    // T-0796: Eine Probe zählt nur, solange sie die Grafikkarte hält (GpuQueue: ein Platz) – hier hält Claude-Musik selbst den Platz,
+                    // eine Probe-Abfrage wäre also immer 0 (entfernt). StopOwnAce prüft die Probe ohnehin noch einmal.
+                    if (_msRunning.Count == 0 && _aceServer is { HasExited: false }) { StopOwnAce("Claude-Musik angehalten"); stopped = _aceServer is null; } // nur wenn sonst niemand den Server nutzt
                     // T-0794 (2): ACE-Step 1.5 hat keinen Endpunkt zum Abbrechen eines Generierungsauftrags – weder in der hinterlegten Fassung
                     // portable-2026-02-17 (7378a4e) noch im neueren Stand 55476ee vom 28.08.2026. Aufträge kennen nur die Status 0 = wartet/läuft,
                     // 1 = fertig, 2 = fehlgeschlagen (docs/en/API.md, Abschnitt 3). /v1/training/stop betrifft nur das Training, nicht die Musikerzeugung.

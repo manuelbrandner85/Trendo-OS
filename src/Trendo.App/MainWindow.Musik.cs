@@ -35,9 +35,9 @@ public partial class MainWindow
     {
         var client = AceClient;
         if (AceClientOverride is not null && AceServerStartOverride is null) { var ok = await client.HealthyAsync(); if (ok) _aceModel = model; return ok; }
-        // anderes Modell nötig (M10): Trendos eigenen Server mit dem anderen Modell neu starten – beide zugleich passen nicht in den Grafikspeicher
-        if (model != _aceModel && _aceServer is { HasExited: false } && !probe && AceLibRuns > 0)
-        { say("Die Musik-KI wird gerade unter „Ausprobieren“ in der KI-Bibliothek genutzt – bitte warten, bis das Stück dort fertig ist."); return false; } // T-0794 (1)
+        // anderes Modell nötig (M10): Trendos eigenen Server mit dem anderen Modell neu starten – beide zugleich passen nicht in den Grafikspeicher.
+        // T-0796: Alle Aufrufer halten dabei GpuSlot("musik") (Trendo Musik, Claude-Musik, Probe), und eine Probe zählt nur, solange sie den
+        // einzigen Platz hält – ein Neustart unter einer laufenden Probe kann hier also nicht vorkommen (frühere Ablehnung war unerreichbar, entfernt).
         if (model != _aceModel && _aceServer is { HasExited: false } old)
         {
             say(model == AceStepClient.BaseModel ? "Musik-KI lädt das Grundmodell (für Verlängern) …" : "Musik-KI lädt wieder das schnelle Modell …");

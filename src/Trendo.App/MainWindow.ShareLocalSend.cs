@@ -18,18 +18,31 @@ public partial class MainWindow
     static readonly string LsFingerprint = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 
     /// <summary>Handys suchen: ankündigen und einige Sekunden auf Antworten hören (öffentlich für Tests, Gruppe/Port dort änderbar).</summary>
-    public async Task LocalSendDiscover(int seconds = 4, string group = LocalSend.MulticastAddress, int port = LocalSend.Port)
+    /// <param name="bind">T-0796: Adresse zum Lauschen. Standard: im Heimnetz (alle Karten – LocalSend-Geräte antworten per Multicast im WLAN);
+    /// im Testfenster (isoliert) nur 127.0.0.1, damit ein Test nie im Netz lauscht.</param>
+    public async Task LocalSendDiscover(int seconds = 4, string group = LocalSend.MulticastAddress, int port = LocalSend.Port, IPAddress? bind = null)
     {
+        bind ??= _opt.Isolated ? IPAddress.Loopback : IPAddress.Any;
+        var local = IPAddress.IsLoopback(bind);
         _lsMsg = "Suche Handys im Netz …"; Show("teilen");
         var found = new Dictionary<string, LocalSend.Peer>();
         try
         {
             using var udp = new UdpClient(AddressFamily.InterNetwork);
             udp.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-            udp.Client.Bind(new IPEndPoint(IPAddress.Any, port));
-            udp.JoinMulticastGroup(IPAddress.Parse(group));
+            udp.Client.Bind(new IPEndPoint(bind, port));
             var msg = Encoding.UTF8.GetBytes(LocalSend.Announcement(LsFingerprint));
-            await udp.SendAsync(msg, msg.Length, new IPEndPoint(IPAddress.Parse(group), port));
+            if (!local)
+            {
+                udp.JoinMulticastGroup(IPAddress.Parse(group));
+                await udp.SendAsync(msg, msg.Length, new IPEndPoint(IPAddress.Parse(group), port));
+            }
+            else
+            {
+                // nur lokal (Test): Multicast über die Loopback-Karte, wenn Windows es zulässt – sonst genügt das Zuhören auf 127.0.0.1
+                try { udp.JoinMulticastGroup(IPAddress.Parse(group), bind); await udp.SendAsync(msg, msg.Length, new IPEndPoint(IPAddress.Parse(group), port)); }
+                catch (SocketException) { }
+            }
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Clamp(seconds, 1, 15)));
             try
             {
