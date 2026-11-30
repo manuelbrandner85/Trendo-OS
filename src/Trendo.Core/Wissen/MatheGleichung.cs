@@ -718,15 +718,18 @@ public static partial class MatheKern
         // T-0781 (3. Prüfrunde): vorher feste Schwelle (Abstand ≤ 10⁻³) – langsam konvergente Integrale wie ∫x^(−2/3) galten als divergent.
         // Jetzt: für c·x^a an der Stelle 0 die exakte Regel (konvergent genau für a > −1), sonst Verhältnis aufeinanderfolgender Differenzen
         // von F an p ± 10⁻², 10⁻⁴ … 10⁻¹² mit Aitken-Extrapolation; was weder klar konvergiert noch klar divergiert, ist „unsicher“.
-        var potenz = PotenzBeiNull(f, x);
+        // T-0798: auch verschobene Potenzen c·(m·x + q)^a – vorher nur x^a an der Stelle 0, daher galt ∫ von 1 bis 2 (x − 1)^(−0,99) dx
+        // (= 100, konvergiert sehr langsam) als „divergiert vermutlich“: F nähert sich dem Grenzwert erst bei 10⁻¹⁰⁰ ganz.
+        var potenz = PotenzBeiStelle(f, x);
         (double? Wert, string Art) Grenzwert(double p, int seite) // seite +1: von rechts, −1: von links; Art: ok, divergent, unsicher, undefiniert
         {
             var skalaP = Math.Max(1, Math.Abs(p));
-            if (p == 0 && potenz is { } ea)
+            if (potenz is { } pz && Math.Abs(pz.Stelle - p) <= 1e-12 * skalaP && (p == 0 || !double.IsNaN(fw(p + seite * 1e-6 * skalaP))))
             {
+                var ea = pz.Exponent;
                 if (ea <= -1) return (null, "divergent");
-                var d0 = Fw(0);
-                if (double.IsFinite(d0)) { schritte.Add(new Schritt($"Potenzregel an der Stelle 0: ∫ {x}^a konvergiert genau für a > −1 (hier a = {Zahlwort(Math.Round(ea, 6))}), F ist dort stetig", $"F(0) = {Zahlwort(Math.Round(d0, 10))}")); return (d0, "ok"); }
+                var d0 = Fw(p);
+                if (double.IsFinite(d0)) { schritte.Add(new Schritt($"Potenzregel an der Stelle {Zahlwort(Math.Round(p, 10))}: ∫ ({pz.Basis})^a konvergiert dort genau für a > −1 (hier a = {Zahlwort(Math.Round(ea, 6))}), F ist dort stetig", $"F({Zahlwort(Math.Round(p, 10))}) = {Zahlwort(Math.Round(d0, 10))}")); return (d0, "ok"); }
             }
             var eps = new[] { 1e-2, 1e-4, 1e-6, 1e-8, 1e-10, 1e-12 };
             var werte = eps.Select(e => Fw(p + seite * e * skalaP)).ToList();
@@ -802,25 +805,29 @@ public static partial class MatheKern
         var nahe = Bruch.Naeherung(summe, 1000);
         var text = Math.Abs(nahe.AlsDouble() - summe) < 1e-7 * Math.Max(1, Math.Abs(summe)) ? nahe + (nahe.IstGanz ? "" : " ≈ " + Zahlwort(Math.Round(summe, 8))) : "≈ " + Zahlwort(Math.Round(summe, 8));
         schritte.Add(new Schritt("Teilstücke addieren", $"{kopf} = {text}"));
-        proben.Add(ProbeUneigentlich(fw, punkte, luecken, a > b ? -summe : summe));
+        proben.Add(ProbeUneigentlich(fw, punkte, luecken, a > b ? -summe : summe, potenz));
         return (aufgabe, $"{kopf} = {text}", $"\\int_{{{TermText.Latex(aT)}}}^{{{TermText.Latex(bT)}}} {TermText.Latex(f)}\\,d{x} = {Zahlwort(Math.Round(summe, 8)).Replace(",", "{,}")}");
     }
 
-    /// <summary>T-0781 (3. Prüfrunde): ist f = c·x^a (c, a feste Zahlen, a &lt; 0)? Dann gilt an der Stelle 0 die exakte Regel: konvergent genau für a &gt; −1.</summary>
-    static double? PotenzBeiNull(Term f, string x)
+    /// <summary>T-0781 (3. Prüfrunde), T-0798 erweitert: ist f = c·(m·x + q)^a (c, m, q, a feste Zahlen, m ≠ 0, a &lt; 0)?
+    /// Dann gilt an der Nullstelle −q/m der Basis die exakte Regel: konvergent genau für a &gt; −1.</summary>
+    static (double Stelle, double Exponent, string Basis)? PotenzBeiStelle(Term f, string x)
     {
-        static double? Exp(Term t, string x) => t switch
+        static (double, double, string)? Exp(Term t, string x)
         {
-            Var v when v.Name == x => 1,
-            Potenz { Basis: Var v } w when v.Name == x && !w.Exponent.Variablen().Any() && ((w.Exponent as Zahl)?.Wert ?? Auswertung.Exakt(w.Exponent)) is { } e => e.AlsDouble(),
-            _ => null,
-        };
+            if (t is Var v0 && v0.Name == x) return null; // Exponent 1 ist keine Lücke
+            if (t is not Potenz w || w.Exponent.Variablen().Any() || ((w.Exponent as Zahl)?.Wert ?? Auswertung.Exakt(w.Exponent)) is not { } e) return null;
+            if (w.Basis is Var v && v.Name == x) return (0, e.AlsDouble(), x);
+            if (Polynom.Aus(w.Basis) is { } p && p.Koeffizienten(x) is { } k && GradVon(k) == 1 && !k[1].IstNull && w.Basis.Variablen().All(n => n == x))
+                return (-k[0].AlsDouble() / k[1].AlsDouble(), e.AlsDouble(), A(w.Basis));
+            return null;
+        }
         var a = f switch
         {
-            Produkt p when p.Faktoren.Count(g => g.Variablen().Any()) == 1 && p.Faktoren.All(g => !g.Variablen().Any() || Exp(g, x) is not null) => Exp(p.Faktoren.First(g => g.Variablen().Any()), x),
+            Produkt p when p.Faktoren.Count(g => g.Variablen().Any()) == 1 => Exp(p.Faktoren.First(g => g.Variablen().Any()), x),
             _ => Exp(f, x),
         };
-        return a is { } w2 && w2 < 0 ? w2 : null;
+        return a is { } w2 && w2.Item2 < 0 ? w2 : null;
     }
 
     /// <summary>Adaptive Simpson-Regel (für die Gegenrechnung, rechnet nur mit f).</summary>
@@ -844,8 +851,12 @@ public static partial class MatheKern
         return double.IsFinite(ganz0) ? Rek(a, b, ganz0, eps, tiefe) : double.NaN;
     }
 
-    static Probe ProbeUneigentlich(Func<double, double> f, List<double> punkte, List<double> luecken, double wert)
+    static Probe ProbeUneigentlich(Func<double, double> f, List<double> punkte, List<double> luecken, double wert, (double Stelle, double Exponent, string Basis)? potenz = null)
     {
+        // T-0798: ist f = c·(m·x + q)^a mit −1 < a < 0, ist der ausgesparte Rest an der Nullstelle p der Basis exakt bekannt:
+        // ∫ über |t| ≤ δ von f = f(p ± δ)·δ/(a + 1). Ohne diesen Rest kam die Gegenrechnung bei a = −0,99 nur auf 16,8 statt 100.
+        double Rest(double stelle, double innen) => potenz is { } pz && pz.Exponent > -1 && Math.Abs(pz.Stelle - stelle) <= 1e-12 * Math.Max(1, Math.Abs(stelle))
+            ? f(innen) * Math.Abs(innen - stelle) / (pz.Exponent + 1) : 0;
         // Gegenrechnung mit f allein: an jeder Lücke ein kleines Stück aussparen (δ = 10⁻⁴, 10⁻⁶, 10⁻⁸ der Länge), adaptive Simpson-Regel.
         // T-0781 (3. Prüfrunde): bei langsamer Konvergenz (∫x^(−2/3): Rest 3·δ^(1/3)) den ausgesparten Rest aus den drei Summen geometrisch hochrechnen.
         double Summe(double rel)
@@ -865,7 +876,7 @@ public static partial class MatheKern
                         t += Simpson(f, Math.Min(innen, aussen), Math.Max(innen, aussen), 1e-12, 50);
                         aussen = innen;
                     }
-                    return t;
+                    return t + Rest(von, aussen);
                 }
                 sum += (luecken.Contains(l) ? Seite(l, m, true) : Simpson(f, l, m, 1e-11, 50)) + (luecken.Contains(r) ? Seite(r, m, true) : Simpson(f, m, r, 1e-11, 50));
             }
@@ -880,7 +891,7 @@ public static partial class MatheKern
             sum = s3 + d2 * q / (1 - q);
         }
         var ok = double.IsFinite(sum) && Math.Abs(sum - wert) <= 1e-3 * Math.Max(1, Math.Abs(wert));
-        return ok ? new Probe(true, $"✓ Gegenrechnung ohne Stammfunktion (adaptive Simpson-Regel, Lücken ausgespart{(sum != s3 ? ", ausgesparter Rest hochgerechnet" : "")}): {Zahlwort(Math.Round(sum, 6))}.")
+        return ok ? new Probe(true, $"✓ Gegenrechnung ohne Stammfunktion (adaptive Simpson-Regel, Lücken ausgespart{(sum != s3 ? ", ausgesparter Rest hochgerechnet" : "")}{(potenz is { Exponent: > -1 } ? ", Rest an der Polstelle mit der Potenzregel" : "")}): {Zahlwort(Math.Round(sum, 6))}.")
                   : Probe.Gelb($"Die Gegenrechnung ohne Stammfunktion ergibt {Zahlwort(Math.Round(sum, 6))} – der Grenzwert ist unsicher.");
     }
 

@@ -99,7 +99,53 @@ public static partial class MatheKern
             _ => throw new ArgumentException("Unbekannte Aufgabenart."),
         };
         // T-0781 (2. Prüfrunde): mehrdeutige Schreibweisen als erster Schritt zeigen
-        return TermLeser.Hinweise.Count == 0 ? l : l with { Schritte = [.. TermLeser.Hinweise.Select(h => new Schritt("Hinweis zur Schreibweise", h)), .. l.Schritte] };
+        var hinweise = TermLeser.Hinweise.ToList();
+        // T-0798: Definitionsbereich bei Potenzen mit nicht ganzzahligem Exponenten ehrlich nennen (z. B. (x − 1)^(−0,99) nur für x > 1)
+        if (art is not (MatheArt.Gleichungssystem or MatheArt.Bruchrechnen) && DefinitionsbereichPotenzen(eingabe, l.Variable) is { } db)
+            l = l with { Schritte = [new Schritt("Definitionsbereich: " + db.Bedingung, db.Grund), .. l.Schritte] };
+        return hinweise.Count == 0 ? l : l with { Schritte = [.. hinweise.Select(h => new Schritt("Hinweis zur Schreibweise", h)), .. l.Schritte] };
+    }
+
+    /// <summary>T-0798: Bedingungen aus Potenzen b^e mit festem, nicht ganzzahligem Exponenten e und linearer Basis b = m·x + q.
+    /// Gerader Nenner (oder keine Bruchzahl, etwa −0,99 = −99/100): reell nur für b &gt; 0 (e &lt; 0) bzw. b ≥ 0 (e &gt; 0).
+    /// Ungerader Nenner (∛ wie in der Schule): nur b ≠ 0 bei negativem e. Komplexe Werte zeigt der Helfer nie.</summary>
+    internal static (string Bedingung, string Grund)? DefinitionsbereichPotenzen(string eingabe, string x)
+    {
+        var bed = new List<string>(); var gruende = new List<string>();
+        void Walk(Term t)
+        {
+            switch (t)
+            {
+                case Summe s: foreach (var g in s.Glieder) Walk(g); break;
+                case Produkt p: foreach (var g in p.Faktoren) Walk(g); break;
+                case Fkt f: Walk(f.Argument); break;
+                case Potenz w:
+                    Walk(w.Basis); Walk(w.Exponent);
+                    if (w.Exponent.Variablen().Any() || ((w.Exponent as Zahl)?.Wert ?? Auswertung.Exakt(w.Exponent)) is not { } e || e.IstGanz) break;
+                    if (Polynom.Aus(w.Basis) is not { } poly || poly.Koeffizienten(x) is not { } k || GradVon(k) != 1 || w.Basis.Variablen().Any(n => n != x)) break;
+                    var stelle = A(new Zahl(-k[0] / k[1])); var steigt = k[1].Vorzeichen > 0;
+                    var basis = A(w.Basis); var expo = A(w.Exponent);
+                    if (e.N % 2 == 0)
+                    {
+                        var streng = e.Vorzeichen < 0;
+                        bed.Add($"{x} {(steigt ? (streng ? ">" : "≥") : (streng ? "<" : "≤"))} {stelle}");
+                        gruende.Add($"{basis} muss {(streng ? "größer als 0" : "mindestens 0")} sein: eine negative Basis hoch {expo} hat keinen reellen Wert{(streng ? ", und 0 hoch einer negativen Zahl gibt es nicht (Polstelle)" : "")} – komplexe Werte zeigt der Helfer nicht");
+                    }
+                    else if (e.Vorzeichen < 0)
+                    {
+                        bed.Add($"{x} ≠ {stelle}");
+                        gruende.Add($"{basis} darf nicht 0 sein (Polstelle); ungerade Wurzeln aus negativen Zahlen sind wie in der Schule reell");
+                    }
+                    break;
+            }
+        }
+        try
+        {
+            foreach (var seite in eingabe.Split('=')) if (seite.Trim().Length > 0) Walk(TermLeser.Lies(seite));
+        }
+        catch (Exception ex) when (ex is FormatException or ArgumentException or DivideByZeroException) { return null; }
+        if (bed.Count == 0) return null;
+        return (string.Join(" und ", bed.Distinct()), string.Join("; ", gruende.Distinct()));
     }
 
     // =====================================================================================
@@ -184,6 +230,7 @@ public static partial class MatheKern
                 Potenz fw when fw.Basis is Summe && fw.Exponent is Zahl { Wert.IstGanz: true } fz => [.. (Polynom.Aus(fw)?.AlsTerm() is Summe ps ? ps.Glieder : [Polynom.Aus(fw)!.AlsTerm()])],
                 _ => [f],
             };
+            if ((long)acc.Count * teil.Count > 400) return [poly.AlsTerm()]; // T-0798: vorher erst alle Produkte vereinfachen, dann verwerfen
             acc = [.. acc.SelectMany(x => teil.Select(y => V(Term.Mal(x, y))))];
             if (acc.Count > 400) return [poly.AlsTerm()];
         }

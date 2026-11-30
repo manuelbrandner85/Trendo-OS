@@ -118,14 +118,52 @@ public static class Calc
     {
         if (!(to > from)) throw new ArgumentException("Der Bereich muss von klein nach groß gehen.");
         Eval(expr, degrees, from + (to - from) / 3); // Fehler im Ausdruck sofort melden
-        var res = new List<(double, double)>(n + 1);
+        var res = new List<(double, double)>(n + 2);
+        double F(double xv) { try { var y = Eval(expr, degrees, xv); return double.IsFinite(y) ? y : double.NaN; } catch (Exception e) when (e is FormatException or DivideByZeroException) { return double.NaN; } }
+        double xAlt = double.NaN, yAlt = double.NaN;
         for (var k = 0; k <= n; k++)
         {
             var xv = from + (to - from) * k / n;
-            double y; try { y = Eval(expr, degrees, xv); } catch (Exception e) when (e is FormatException or DivideByZeroException) { y = double.NaN; }
-            res.Add((xv, double.IsFinite(y) ? y : double.NaN));
+            var y = F(xv);
+            // T-0798: Polstelle zwischen zwei Abtaststellen (z. B. 1/(x − 1) ohne Treffer genau bei 1) nicht als senkrechte Linie verbinden
+            if (double.IsFinite(y) && double.IsFinite(yAlt) && PolDazwischen(F, xAlt, yAlt, xv, y) is { } pol) res.Add((pol, double.NaN));
+            res.Add((xv, y));
+            (xAlt, yAlt) = (xv, y);
         }
         return res;
+    }
+
+    /// <summary>T-0798: liegt zwischen a und b eine Polstelle oder Lücke? Bei Vorzeichenwechsel halbieren: an einer Nullstelle werden beide
+    /// Ränder winzig, an einer Polstelle riesig. Ohne Vorzeichenwechsel nur, wenn die Mitte deutlich ausreißt – dann dem Anstieg folgen.
+    /// Eine glatte Kurve (auch ein spitzer Hoch- oder Tiefpunkt) bleibt beschränkt und wird weiter verbunden.</summary>
+    static double? PolDazwischen(Func<double, double> f, double a, double fa, double b, double fb)
+    {
+        var skala = Math.Max(1e-9, Math.Max(Math.Abs(fa), Math.Abs(fb)));
+        if (fa != 0 && fb != 0 && Math.Sign(fa) != Math.Sign(fb))
+        {
+            for (var i = 0; i < 64 && b - a > 1e-15 * Math.Max(1, Math.Abs(a)); i++)
+            {
+                var m = (a + b) / 2; var fm = f(m);
+                if (double.IsNaN(fm)) return m;
+                if (fm == 0) return null;
+                if (Math.Sign(fm) == Math.Sign(fa)) { a = m; fa = fm; } else { b = m; fb = fm; }
+            }
+            return Math.Min(Math.Abs(fa), Math.Abs(fb)) > 1e6 * skala ? (a + b) / 2 : null;
+        }
+        var mi = (a + b) / 2; var fmi = f(mi);
+        if (double.IsNaN(fmi)) return mi;
+        if (Math.Abs(fmi) <= 2 * skala) return null;
+        for (var i = 0; i < 64 && b - a > 1e-15 * Math.Max(1, Math.Abs(a)); i++)
+        {
+            if (Math.Abs(fmi) > 1e6 * skala) return mi;
+            double q1 = (a + mi) / 2, q2 = (mi + b) / 2, f1 = f(q1), f2 = f(q2);
+            if (double.IsNaN(f1)) return q1;
+            if (double.IsNaN(f2)) return q2;
+            if (Math.Abs(f1) >= Math.Abs(fmi) && Math.Abs(f1) >= Math.Abs(f2)) { b = mi; mi = q1; fmi = f1; }
+            else if (Math.Abs(f2) >= Math.Abs(fmi)) { a = mi; mi = q2; fmi = f2; }
+            else { a = q1; b = q2; }
+        }
+        return null;
     }
 
     public static string Format(double v) => Math.Abs(v) is >= 1e15 or (> 0 and < 1e-9) ? v.ToString("0.##########E+0", CultureInfo.GetCultureInfo("de-DE")) : Math.Round(v, 10).ToString("#,##0.##########", CultureInfo.GetCultureInfo("de-DE"));

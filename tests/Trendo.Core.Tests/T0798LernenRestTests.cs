@@ -1,0 +1,224 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json.Nodes;
+using System.Xml.Linq;
+using Trendo.Core.Lernen;
+using Trendo.Core.Wissen;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Trendo.Core.Tests;
+
+/// <summary>T-0798 Lernen-Restpunkte: (x−1)^(−0,99) im Mathe-Helfer, Zeitgrenze, Nachhilfe-Filter, Zahlwort-Minus, SVG im Kurs-Export.</summary>
+public class T0798LernenRestTests(ITestOutputHelper log)
+{
+    static Loesung R(MatheArt art, string e, string? von = null, string? bis = null) => MatheKern.Rechne(new MatheAuftrag(art, e, null, von, bis));
+    void Zeige(Loesung l) { log.WriteLine(l.Aufgabe + " → " + l.Ergebnis); foreach (var s in l.Schritte) log.WriteLine("  · " + s.Text + ": " + s.Formel); foreach (var p in l.Proben) log.WriteLine("  Probe: " + p.Text); }
+
+    // ---------- 1. (x − 1)^(−0,99) ----------
+
+    [Theory(DisplayName = "T-0798 P1: ∫ von 1 bis 2 (x − 1)^(−0,99) dx = 100 (konvergiert, a > −1) mit grüner Gegenrechnung – vorher „existiert vermutlich nicht“")]
+    [InlineData("(x-1)^(-0,99)")]
+    [InlineData("(x−1)^(−0,99)")]
+    [InlineData("(x-1)^(-0.99)")]
+    public void Integral_verschobene_potenz(string f)
+    {
+        var l = R(MatheArt.Integrieren, f, "1", "2"); Zeige(l);
+        Assert.EndsWith("= 100", l.Ergebnis);
+        Assert.DoesNotContain("existiert", l.Ergebnis);
+        Assert.True(l.ProbeOk, string.Join(" | ", l.Proben.Select(p => p.Text)));
+    }
+
+    [Fact(DisplayName = "T-0798 P1: Potenzregel auch für m·x + q: ∫₁³ (2x − 2)^(−1/2) = 2, ∫₀¹ (1 − x)^(−1/2) = 2; a ≤ −1 bleibt divergent")]
+    public void Integral_lineare_basis()
+    {
+        var a = R(MatheArt.Integrieren, "(2x-2)^(-1/2)", "1", "3"); Zeige(a);
+        Assert.EndsWith("= 2", a.Ergebnis); Assert.True(a.ProbeOk, string.Join(" | ", a.Proben.Select(p => p.Text)));
+        var b = R(MatheArt.Integrieren, "(1-x)^(-1/2)", "0", "1"); Zeige(b);
+        Assert.EndsWith("= 2", b.Ergebnis); Assert.True(b.ProbeOk, string.Join(" | ", b.Proben.Select(p => p.Text)));
+        var c = R(MatheArt.Integrieren, "(x-1)^(-1.01)", "1", "2"); Zeige(c);
+        Assert.Contains("existiert nicht", c.Ergebnis);
+        var d = R(MatheArt.Integrieren, "(x-1)^(-0,99)", "0", "2"); Zeige(d);
+        Assert.Contains("nicht definiert", d.Ergebnis); // links von 1 keine reellen Werte
+    }
+
+    [Fact(DisplayName = "T-0798 P1: Definitionsbereich ehrlich – (x − 1)^(−0,99) nur für x > 1, negative Basis ohne Wert (keine komplexen Zahlen)")]
+    public void Definitionsbereich()
+    {
+        foreach (var art in new[] { MatheArt.Vereinfachen, MatheArt.Ableiten, MatheArt.Integrieren })
+        {
+            var l = R(art, "(x-1)^(-0,99)"); Zeige(l);
+            var s = Assert.Single(l.Schritte, s => s.Text.StartsWith("Definitionsbereich"));
+            Assert.Equal("Definitionsbereich: x > 1", s.Text);
+            Assert.Contains("keinen reellen Wert", s.Formel);
+        }
+        Assert.Contains(R(MatheArt.Vereinfachen, "(3-x)^(1/2)").Schritte, s => s.Text == "Definitionsbereich: x ≤ 3");
+        Assert.Contains(R(MatheArt.Vereinfachen, "(x-1)^(-1/3)").Schritte, s => s.Text == "Definitionsbereich: x ≠ 1"); // ∛ wie in der Schule
+        Assert.DoesNotContain(R(MatheArt.Vereinfachen, "(x-1)^2").Schritte, s => s.Text.StartsWith("Definitionsbereich"));
+        // Werte: links von 1 nicht definiert (NaN), nie ein vorgetäuschter Wert
+        var f = TermLeser.Lies("(x-1)^(-0.99)");
+        Assert.True(double.IsNaN(Auswertung.Wert(f, new Dictionary<string, double> { ["x"] = 0.5 })));
+        Assert.True(double.IsNaN(Trendo.Core.Calc.Eval("(0.5-1)^(-0.99)")));
+    }
+
+    [Fact(DisplayName = "T-0798 P1: Graph – Polstelle zwischen zwei Abtaststellen wird nicht als Linie verbunden; glatte Kurven bleiben ohne Lücke")]
+    public void Graph_polstelle()
+    {
+        // 1/(x − 1): bei 500 Schritten von −10 bis 9,99 trifft keine Abtaststelle genau 1
+        var p = Trendo.Core.Calc.Plot("1/(x-1)", -10, 9.99, 500);
+        var links = p.FindLastIndex(q => q.X < 1 && double.IsFinite(q.Y)); var rechts = p.FindIndex(q => q.X > 1 && double.IsFinite(q.Y));
+        Assert.Contains(p.Skip(links).Take(rechts - links + 1), q => double.IsNaN(q.Y));
+        // (x − 1)^(−0,99): links von 1 kein einziger Wert, rechts endlich
+        var g = Trendo.Core.Calc.Plot("(x-1)^(-0.99)", -2, 4, 500);
+        Assert.All(g.Where(q => q.X <= 1), q => Assert.True(double.IsNaN(q.Y)));
+        Assert.All(g.Where(q => q.X > 1.001), q => Assert.True(double.IsFinite(q.Y)));
+        // tan: beide Polstellen bei ±π/2 getrennt
+        var t = Trendo.Core.Calc.Plot("tan(x)", -4, 4, 500);
+        foreach (var pol in new[] { -Math.PI / 2, Math.PI / 2 }) Assert.Contains(t, q => double.IsNaN(q.Y) && Math.Abs(q.X - pol) < 0.02);
+        // keine falschen Lücken: Parabel, Sinus (Nulldurchgänge), spitzes Maximum
+        foreach (var e in new[] { "x^2", "sin(x)", "1/(x^2+0.0001)", "x^3-x" })
+            Assert.DoesNotContain(Trendo.Core.Calc.Plot(e, -3, 3.01, 500), q => double.IsNaN(q.Y));
+    }
+
+    // ---------- 2. Zeitgrenze ----------
+
+    [Fact(DisplayName = "T-0798 P2: zu große Potenz wird sofort abgelehnt (vorher 0,5–1,1 s Rechnen bis zur 5000-Glieder-Grenze)")]
+    public void Zu_gross_sofort()
+    {
+        R(MatheArt.Vereinfachen, "(a+b)^2"); // Aufwärmen
+        var sw = Stopwatch.StartNew();
+        var l = R(MatheArt.Ausmultiplizieren, "(x+y+z+w+v+1)^30");
+        log.WriteLine($"{sw.ElapsedMilliseconds} ms → {l.Ergebnis}");
+        Assert.True(sw.ElapsedMilliseconds < 300, $"{sw.ElapsedMilliseconds} ms");
+    }
+
+    [Fact(DisplayName = "T-0798 P2: (x + y + 1)^60 (1891 Glieder) ausmultiplizieren deutlich unter der 3-s-Grenze (vorher 1,8–2,8 s)")]
+    public void Ausmultiplizieren_schnell()
+    {
+        R(MatheArt.Vereinfachen, "(a+b)^2");
+        var sw = Stopwatch.StartNew();
+        var l = R(MatheArt.Ausmultiplizieren, "(x+y+1)^60");
+        log.WriteLine($"{sw.ElapsedMilliseconds} ms");
+        Assert.StartsWith("x^60 + 60x^59y", l.Ergebnis);
+        Assert.True(l.ProbeOk);
+        Assert.True(sw.ElapsedMilliseconds < 1500, $"{sw.ElapsedMilliseconds} ms");
+    }
+
+    [Fact(DisplayName = "T-0798 P2: Zeitgrenze greift beim Ausmultiplizieren zuverlässig (Prüfung nach Schleifendurchläufen, nicht nach Gliederzahl)")]
+    public void Zeitgrenze_greift()
+    {
+        var sw = Stopwatch.StartNew();
+        Assert.Throws<OperationCanceledException>(() => MatheKern.Rechne(new MatheAuftrag(MatheArt.Ausmultiplizieren, "(x+y+1)^60"), TimeSpan.FromMilliseconds(30)));
+        Assert.True(sw.ElapsedMilliseconds < 1000, $"{sw.ElapsedMilliseconds} ms");
+    }
+
+    // ---------- 3. Nachhilfe-Filter ----------
+
+    [Fact(DisplayName = "T-0798 P3: Lösungs-Filter (VerraetLoesung) im Mittel unter 3 ms je KI-Antwort (vorher gut 15 ms)")]
+    public void Filter_schnell()
+    {
+        var text = "Gute Frage! Überleg mal: Wenn du von drei Äpfeln vier wegnimmst, wie viele fehlen dir dann? Denk an die Zahlengerade und an negative Zahlen. "
+                 + "Schau, was links von der Null liegt. Probier es mit einem Bild aus – zum Beispiel mit dreiviertel einer Pizza oder zweieinhalb Stücken.";
+        Nachhilfe.VerraetLoesung(text, ["-1"], "Rechne 3 − 4");
+        var sw = Stopwatch.StartNew();
+        for (var i = 0; i < 50; i++) Assert.False(Nachhilfe.VerraetLoesung(text, ["-1"], "Rechne 3 − 4"));
+        var ms = sw.Elapsed.TotalMilliseconds / 50;
+        log.WriteLine($"{ms:0.000} ms je Aufruf");
+        Assert.True(ms < 3, $"{ms:0.00} ms je Aufruf");
+    }
+
+    // ---------- 4. Zahlwort-Minus ----------
+
+    [Theory(DisplayName = "T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel")]
+    [InlineData("Das Ergebnis ist minus drei.", "-3", true)]
+    [InlineData("Das Ergebnis ist minus drei.", "3", false)]
+    [InlineData("Das ist negativ drei", "-3", true)]
+    [InlineData("Es kommt minus null heraus", "0", true)]
+    [InlineData("minus einhalb", "-0,5", true)]
+    [InlineData("minus einhalb", "0,5", false)]
+    [InlineData("minus dreieinhalb", "-3,5", true)]
+    [InlineData("Das sind minus drei viertel", "-3/4", true)]
+    [InlineData("Das sind minus drei viertel", "3/4", false)]
+    [InlineData("fünf minus drei", "2", true)]
+    [InlineData("Ein Minuszeichen vor der Drei ändert das Vorzeichen", "-3", false)]
+    public void Minus_im_text(string text, string antwort, bool verraet) =>
+        Assert.Equal(verraet, Nachhilfe.VerraetLoesung(text, [antwort], "Rechne"));
+
+    [Theory(DisplayName = "T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)")]
+    [InlineData("minus drei", true)]
+    [InlineData("minus 3", true)]
+    [InlineData("negativ drei", true)]
+    [InlineData("−3", true)]
+    [InlineData("drei", false)]
+    [InlineData("minus vier", false)]
+    public void Minus_als_antwort(string eingabe, bool richtig)
+    {
+        var p = Nachhilfe.Vergleiche(new Nachhilfe.Item("3 − 6 = ?", ["-3"], "", [], "zahl"), eingabe);
+        Assert.True(p.Zaehlt, p.Rueckmeldung);
+        Assert.Equal(richtig, p.Richtig);
+    }
+
+    // ---------- 5. SVG im Kurs-Export ----------
+
+    const string Harmlos = """
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="80" viewBox="0 0 120 80"><title>Dreieck</title><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D4A017"/><stop offset="1" stop-color="#2BB3A3"/></linearGradient></defs><style>.k { fill: url(#g); stroke: #222; }</style><polygon class="k" points="10,70 60,10 110,70"/><use xlink:href="#t" x="2"/><text id="t" x="60" y="76" text-anchor="middle" font-size="9">a² + b² = c²</text><image width="4" height="4" href="data:image/png;base64,iVBORw0KGgo="/></svg>
+""";
+
+    public static TheoryData<string, string, string> Boese => new()
+    {
+        { "script", """<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><circle r="5"/></svg>""", "script" },
+        { "onload", """<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><circle r="5" onclick="alert(2)"/></svg>""", "onload" },
+        { "xlink:href=javascript:", """<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="javascript:alert(1)"><circle r="5"/></a><use xlink:href=" java&#x09;script:alert(1)"/></svg>""", "javascript" },
+        { "foreignObject", """<svg xmlns="http://www.w3.org/2000/svg"><foreignObject width="10" height="10"><div xmlns="http://www.w3.org/1999/xhtml"><iframe src="https://example.org"></iframe></div></foreignObject><circle r="5"/></svg>""", "foreignObject" },
+        { "use href=http", """<svg xmlns="http://www.w3.org/2000/svg"><use href="http://example.org/x.svg#a"/><circle r="5"/></svg>""", "example.org" },
+        { "CSS url(javascript:)", """<svg xmlns="http://www.w3.org/2000/svg"><style>circle { fill: url(javascript:alert(1)); } @import url(http://example.org/a.css);</style><circle r="5" style="fill:url('javascript:alert(2)')"/><rect width="2" height="2" fill="url(http://example.org/p.svg#x)"/></svg>""", "javascript" },
+        { "CSS-Escape und @import", """<svg xmlns="http://www.w3.org/2000/svg"><style>@import url(http://example.org/a.css); rect { fill: url(\6a avascript:x) }</style><rect width="2" height="2"/></svg>""", "example.org" },
+        { "Animation setzt href", """<svg xmlns="http://www.w3.org/2000/svg"><a><circle r="5"/><set attributeName="href" to="javascript:alert(1)"/><animate attributeName="href" values="javascript:alert(1)"/></a></svg>""", "javascript" },
+        { "image nach außen", """<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.org/spur.png" width="1" height="1"/><image href="data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" width="1" height="1"/><circle r="5"/></svg>""", "example.org" },
+    };
+
+    [Theory(DisplayName = "T-0798 P5: böses SVG wird bereinigt – kein Skript, keine on…-Attribute, kein foreignObject, keine Verweise nach außen; Kreis bleibt")]
+    [MemberData(nameof(Boese))]
+    public void Svg_boese(string fall, string svg, string verboten)
+    {
+        var s = SvgSauber.Bereinige(svg, out var weg);
+        log.WriteLine($"{fall}: {s}"); log.WriteLine("  entfernt: " + string.Join("; ", weg));
+        Assert.NotNull(s);
+        Assert.DoesNotContain(verboten, s, StringComparison.OrdinalIgnoreCase);
+        foreach (var w in new[] { "<script", "onload", "onclick", "javascript", "foreignObject", "iframe", "http://example", "https://example", "@import", "<set", "<animate", "data:image/svg" })
+            Assert.DoesNotContain(w, s, StringComparison.OrdinalIgnoreCase);
+        Assert.NotEmpty(weg);
+        var doc = XDocument.Parse(s);
+        Assert.True(doc.Descendants().Any(e => e.Name.LocalName is "circle" or "rect"), "die eigentliche Zeichnung bleibt");
+    }
+
+    [Fact(DisplayName = "T-0798 P5: harmloses SVG (Verlauf, style mit url(#id), use #id, Text, eingebettetes PNG) bleibt unverändert")]
+    public void Svg_harmlos_unveraendert()
+    {
+        var s = SvgSauber.Bereinige(Harmlos, out var weg);
+        Assert.NotNull(s); Assert.Empty(weg);
+        Assert.True(XNode.DeepEquals(XDocument.Parse(Harmlos).Root, XDocument.Parse(s).Root), s);
+    }
+
+    [Fact(DisplayName = "T-0798 P5: Kurs-Webseite und SCORM-Paket enthalten das SVG nur bereinigt (harmloses SVG kommt vollständig an)")]
+    public void Kurs_export_bereinigt()
+    {
+        var dir = Directory.CreateTempSubdirectory("trendo-t0798-");
+        try
+        {
+            var boese = Path.Combine(dir.FullName, "boese.svg"); File.WriteAllText(boese, """<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><circle r="5"/></svg>""");
+            var gut = Path.Combine(dir.FullName, "gut.svg"); File.WriteAllText(gut, Harmlos);
+            var lek = new KursLektion { Titel = "Bilder" };
+            lek.Bloecke.Add(new KursBlock { Id = "b-boese", Art = "bild", Bild = boese, Text = "böse" });
+            lek.Bloecke.Add(new KursBlock { Id = "b-gut", Art = "bild", Bild = gut, Text = "gut" });
+            var k = new Kurs { Titel = "SVG-Test", Kapitel = [new KursKapitel { Lektionen = [lek] }] };
+            var html = KursHtml.Html(k);
+            var json = JsonNode.Parse(System.Text.RegularExpressions.Regex.Match(html, "<script id=\"k-data\" type=\"application/json\">(.*?)</script>", System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value.Replace("<\\/", "</"))!;
+            string Bild(string id) => Encoding.UTF8.GetString(Convert.FromBase64String(json["bilder"]![id]!.GetValue<string>().Split(',')[1]));
+            var b = Bild("b-boese"); log.WriteLine(b);
+            Assert.DoesNotContain("script", b); Assert.DoesNotContain("onload", b); Assert.Contains("circle", b);
+            Assert.True(XNode.DeepEquals(XDocument.Parse(Harmlos).Root, XDocument.Parse(Bild("b-gut")).Root));
+        }
+        finally { dir.Delete(true); }
+    }
+}

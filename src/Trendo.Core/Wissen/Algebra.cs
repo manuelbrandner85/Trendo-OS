@@ -277,7 +277,13 @@ public sealed class Polynom
     public bool IstNull => _m.Count == 0;
     public int Anzahl => _m.Count;
 
-    static string Key(SortedDictionary<string, int> e) => string.Join("*", e.Select(kv => kv.Key + "^" + kv.Value));
+    static string Key(SortedDictionary<string, int> e)
+    {
+        // T-0798: ohne LINQ/Zwischenstrings (vorher string.Join über Select – der größte Einzelposten beim Ausmultiplizieren)
+        var sb = new System.Text.StringBuilder();
+        foreach (var (v, n) in e) { if (sb.Length > 0) sb.Append('*'); sb.Append(v).Append('^').Append(n); }
+        return sb.ToString();
+    }
 
     public static Polynom Konstante(Bruch c) { var p = new Polynom(); p.Add([], c); return p; }
     public static Polynom Variable(string v) { var p = new Polynom(); p.Add(new SortedDictionary<string, int>(StringComparer.Ordinal) { [v] = 1 }, Bruch.Eins); return p; }
@@ -290,28 +296,76 @@ public sealed class Polynom
         else _m[k] = (new SortedDictionary<string, int>(e, StringComparer.Ordinal), c);
     }
 
+    /// <summary>Wie <see cref="Add"/>, übernimmt aber das frisch gebaute Exponenten-Wörterbuch ohne Kopie.</summary>
+    void AddEigen(SortedDictionary<string, int> e, Bruch c)
+    {
+        if (c.IstNull) return;
+        var k = Key(e);
+        if (_m.TryGetValue(k, out var have)) { var s = have.C + c; if (s.IstNull) _m.Remove(k); else _m[k] = (have.Exp, s); }
+        else _m[k] = (e, c);
+    }
+
     public static Polynom operator +(Polynom a, Polynom b) { var r = a.Kopie(); foreach (var (e, c) in b._m.Values) r.Add(e, c); return r; }
     public static Polynom operator -(Polynom a, Polynom b) => a + b * Konstante(Bruch.MinusEins);
+    /// <summary>Höchstzahl der Glieder eines Ergebnisses (sonst „zu groß“).</summary>
+    public const int MaxGlieder = 5000;
+
     public static Polynom operator *(Polynom a, Polynom b)
     {
-        var r = new Polynom();
+        // T-0798: Zeitprüfung nach Schleifendurchläufen (vorher nach r._m.Count & 255 – blieb die Gliederzahl stehen, wurde nie geprüft)
+        // und Abbruch, sobald das Ergebnis mehr als 5000 Glieder hat (vorher erst nach allen Paaren: bis zu 1,6 Mio. unnötige Produkte).
+        var r = new Polynom(); var schritte = 0;
         foreach (var (ea, ca) in a._m.Values)
             foreach (var (eb, cb) in b._m.Values)
             {
-                if ((r._m.Count & 255) == 0) Rechenzeit.Pruefe();
+                if ((++schritte & 1023) == 0) Rechenzeit.Pruefe();
                 var e = new SortedDictionary<string, int>(ea, StringComparer.Ordinal);
                 foreach (var (v, n) in eb) e[v] = e.GetValueOrDefault(v) + n;
-                r.Add(e, ca * cb);
+                r.AddEigen(e, ca * cb);
+                if (r._m.Count > MaxGlieder) throw new OverflowException("Das Ergebnis wird zu groß (mehr als 5000 Glieder).");
             }
-        if (r._m.Count > 5000) throw new OverflowException("Das Ergebnis wird zu groß (mehr als 5000 Glieder).");
         return r;
     }
     public Polynom Hoch(int n)
     {
         if (n < 0) throw new ArgumentException("negativer Exponent");
+        // T-0798: vorab nur die Exponenten zählen (ohne Bruchrechnung): hat schon die Hochzahl-Form mehr als 5000 verschiedene Glieder,
+        // sofort „zu groß“ statt sekundenlang Zwischenpotenzen wie b^16 auszurechnen. (x+y+z+w+v+1)^30 hätte 324 632 Glieder.
+        if (n > 1 && _m.Count > 1 && GliederVonPotenzMehrAls(n, MaxGlieder)) throw new OverflowException("Das Ergebnis wird zu groß (mehr als 5000 Glieder).");
         var r = Konstante(Bruch.Eins); var b = this;
         while (n > 0) { if ((n & 1) == 1) r *= b; n >>= 1; if (n > 0) b *= b; }
         return r;
+    }
+
+    /// <summary>T-0798: Anzahl verschiedener Exponenten-Kombinationen von this^n über eine Mengen-Faltung (Glied für Glied), Abbruch über <paramref name="grenze"/>.
+    /// Ohne Auslöschung ist das genau die Gliederzahl. Auslöschung ganzer Glieder in einer Potenz kommt bei Schulaufgaben praktisch nicht vor;
+    /// auch der alte Weg brach schon bei zu großen Zwischenpotenzen ab.</summary>
+    bool GliederVonPotenzMehrAls(int n, int grenze)
+    {
+        var vars = Variablen; var k = vars.Count;
+        var basis = _m.Values.Select(m => vars.Select(v => m.Exp.GetValueOrDefault(v)).ToArray()).ToList();
+        var vergleich = new ExpVergleich();
+        var menge = new HashSet<int[]>(vergleich) { new int[k] };
+        for (var i = 0; i < n; i++)
+        {
+            var neu = new HashSet<int[]>(vergleich);
+            foreach (var m in menge)
+                foreach (var g in basis)
+                {
+                    var e = new int[k]; for (var j = 0; j < k; j++) e[j] = m[j] + g[j];
+                    neu.Add(e);
+                    if (neu.Count > grenze) return true;
+                }
+            menge = neu;
+            Rechenzeit.Pruefe();
+        }
+        return false;
+    }
+
+    sealed class ExpVergleich : IEqualityComparer<int[]>
+    {
+        public bool Equals(int[]? x, int[]? y) => x!.AsSpan().SequenceEqual(y);
+        public int GetHashCode(int[] o) { var h = new HashCode(); foreach (var v in o) h.Add(v); return h.ToHashCode(); }
     }
     public Polynom Kopie() { var r = new Polynom(); foreach (var (e, c) in _m.Values) r.Add(e, c); return r; }
     public bool Gleich(Polynom o) => (this - o).IstNull;
@@ -352,9 +406,17 @@ public sealed class Polynom
     /// <summary>Polynom aus einem Term oder null (Funktionen, Wurzeln, Variablen im Nenner).</summary>
     public static Polynom? Aus(Term t)
     {
-        try { return A(t); }
-        catch (OverflowException) { return null; }
+        // T-0798: Ergebnis je Term-Objekt merken (Terme ändern sich nicht, Polynom-Ergebnisse werden nur über Operatoren neu gebaut).
+        // Vereinfachen rechnete (x+y+1)^60 fünfmal aus (Kern, Aufloesen zweimal, Probe) – 2,3 s statt 0,4 s.
+        if (_cache.TryGetValue(t, out var c)) return c.P;
+        Polynom? r;
+        try { r = A(t); }
+        catch (OverflowException) { r = null; }
+        _cache.AddOrUpdate(t, new Gemerkt(r));
+        return r;
     }
+    sealed record Gemerkt(Polynom? P);
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Term, Gemerkt> _cache = new();
 
     static Polynom? A(Term t)
     {
@@ -364,8 +426,9 @@ public sealed class Polynom
             case Var v: return Variable(v.Name);
             case Summe s:
                 {
+                    // T-0798: in ein Ergebnis hinein addieren (vorher r += p: jedes Glied kopierte das ganze bisherige Polynom – quadratisch)
                     var r = new Polynom();
-                    foreach (var g in s.Glieder) { if (A(g) is not { } p) return null; r += p; }
+                    foreach (var g in s.Glieder) { if (A(g) is not { } p) return null; foreach (var (e, c) in p._m.Values) r.Add(e, c); }
                     return r;
                 }
             case Produkt pr:

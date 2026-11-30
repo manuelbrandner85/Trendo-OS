@@ -89,7 +89,8 @@ public static partial class Nachhilfe
                         else return new(false, "Hier ist nur eine Zahl gefragt, ohne Einheit.", false);
                     }
                     if (Thousands().IsMatch(e)) return new(false, "„1.234“ ist nicht eindeutig – schreib Kommazahlen mit Komma (z. B. 2,5) und große Zahlen ohne Punkt.", false);
-                    if (!ZahlLesen(e, out var v)) return new(false, "Hier ist eine Zahl gefragt.", false);
+                    // T-0798: „minus drei“, „minus 3“, „negativ drei“ als Zahl lesen (vorher „Hier ist eine Zahl gefragt.“)
+                    if (!ZahlLesen(e, out var v) && !(e.Any(char.IsLetter) && ZahlLesen(Zahlwort(Flach(e)), out v))) return new(false, "Hier ist eine Zahl gefragt.", false);
                     return i.Antworten.Any(a => ZahlLesen(a, out var w) && Math.Abs(v - w) < 0.000001m) ? new(true, "Richtig!") : new(false, "Noch nicht richtig.");
                 }
                 case "bruch":
@@ -159,15 +160,41 @@ public static partial class Nachhilfe
 
     static readonly (string Wort, int Nenner)[] Bruchwoerter = [("halbe", 2), ("halb", 2), ("drittel", 3), ("viertel", 4), ("fuenftel", 5), ("sechstel", 6), ("siebtel", 7), ("achtel", 8), ("neuntel", 9), ("zehntel", 10), ("zwoelftel", 12), ("hundertstel", 100)];
 
+    /// <summary>T-0798: die drei Ersetzungsschritte als je ein vorkompilierter Ausdruck. Vorher liefen je Text gut 1 400 einzelne Regex.Replace-Aufrufe
+    /// (jedes Zahlwort mal jedes Bruchwort) mit wechselnden Mustern – der Regex-Zwischenspeicher (15 Einträge) hielt sie nicht, jedes Muster wurde neu übersetzt.
+    /// Die Alternativen stehen wie vorher längste zuerst; ein Muster greift nur auf ganze Wörter, daher gleiches Ergebnis wie die Einzelschritte.</summary>
+    sealed class ZahlwortMuster
+    {
+        public readonly Regex Einhalb, Brueche, Woerter, MinusVorne, MinusZwischen;
+        public readonly Dictionary<string, int> Wert, Nenner;
+        public ZahlwortMuster()
+        {
+            var liste = Zahlwoerter.Value;
+            Wert = liste.GroupBy(x => x.Wort).ToDictionary(g => g.Key, g => g.First().Zahl);
+            Nenner = Bruchwoerter.ToDictionary(x => x.Wort, x => x.Nenner);
+            static string Alt(IEnumerable<string> w) => string.Join("|", w.Select(Regex.Escape));
+            var unter100 = liste.Where(x => x.Zahl < 100).Select(x => x.Wort);
+            var bruchZahl = liste.Where(x => x.Zahl is > 0 and < 100).Select(x => x.Wort);
+            const RegexOptions o = RegexOptions.Compiled | RegexOptions.CultureInvariant;
+            Einhalb = new(@"(?<![\p{L}])(?:(" + Alt(unter100) + @")einhalb|einhalb)(?![\p{L}])", o);
+            Brueche = new(@"(?<![\p{L}])(" + Alt(bruchZahl) + @")\s*(" + Alt(Bruchwoerter.Select(b => b.Wort)) + @")(?![\p{L}])", o);
+            Woerter = new(@"(?<![\p{L}])(" + Alt(liste.Select(x => x.Wort)) + @")(?![\p{L}])", o);
+            // T-0798 (Zahlwort-Minus): „minus drei“ ist −3 („5 minus 3“ bleibt eine Rechnung 5 − 3)
+            MinusVorne = new(@"(?<![\d.]\s*)(?<![\p{L}])(?:minus|negativ)\s*(?=\d)", o);
+            MinusZwischen = new(@"(?<=\d\s*)(?<![\p{L}])minus\s*(?=\d)", o);
+        }
+    }
+    static readonly Lazy<ZahlwortMuster> ZwMuster = new(() => new ZahlwortMuster());
+
     static string Zahlwort(string s)
     {
+        var m = ZwMuster.Value;
         s = s.Replace("anderthalb", "1.5");
-        foreach (var (w, n) in Zahlwoerter.Value.Where(x => x.Zahl < 100)) s = Regex.Replace(s, @"(?<![\p{L}])" + w + @"einhalb(?![\p{L}])", n.ToString(CultureInfo.InvariantCulture) + ".5");
-        s = Regex.Replace(s, @"(?<![\p{L}])einhalb(?![\p{L}])", "0.5");
-        foreach (var (w, n) in Zahlwoerter.Value.Where(x => x.Zahl is > 0 and < 100))
-            foreach (var (bw, bn) in Bruchwoerter)
-                s = Regex.Replace(s, @"(?<![\p{L}])" + w + @"\s*" + bw + @"(?![\p{L}])", $"{n}/{bn}");
-        foreach (var (w, n) in Zahlwoerter.Value) s = Regex.Replace(s, @"(?<![\p{L}])" + w + @"(?![\p{L}])", n.ToString(CultureInfo.InvariantCulture));
+        s = m.Einhalb.Replace(s, x => x.Groups[1].Success ? m.Wert[x.Groups[1].Value].ToString(CultureInfo.InvariantCulture) + ".5" : "0.5");
+        s = m.Brueche.Replace(s, x => $"{m.Wert[x.Groups[1].Value]}/{m.Nenner[x.Groups[2].Value]}");
+        s = m.Woerter.Replace(s, x => m.Wert[x.Groups[1].Value].ToString(CultureInfo.InvariantCulture));
+        s = m.MinusZwischen.Replace(s, "- ");
+        s = m.MinusVorne.Replace(s, "-");
         return s;
     }
 

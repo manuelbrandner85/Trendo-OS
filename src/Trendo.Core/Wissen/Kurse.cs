@@ -348,7 +348,16 @@ kStart();
         var pics = new JsonObject();
         foreach (var (_, l) in KursKit.Lektionen(k))
             foreach (var b in l.Bloecke.Where(b => b.Art == "bild" && KursKit.BildOk(b.Bild)))
-                pics[b.Id] = $"data:{Mime(b.Bild)};base64,{Convert.ToBase64String(File.ReadAllBytes(b.Bild))}";
+            {
+                var bytes = File.ReadAllBytes(b.Bild);
+                // T-0798: SVG nur bereinigt einbetten (kein Skript, keine on…-Attribute, kein foreignObject, keine Verweise nach außen)
+                if (Mime(b.Bild) == "image/svg+xml")
+                {
+                    if (SvgSauber.Bereinige(bytes, out _) is not { } sauber) continue;
+                    bytes = sauber;
+                }
+                pics[b.Id] = $"data:{Mime(b.Bild)};base64,{Convert.ToBase64String(bytes)}";
+            }
         data["bilder"] = pics;
         foreach (var c in (data["kapitel"] as JsonArray)!.OfType<JsonObject>()) foreach (var l in (c["lektionen"] as JsonArray)!.OfType<JsonObject>()) foreach (var b in (l["bloecke"] as JsonArray)!.OfType<JsonObject>()) b["bild"] = ""; // keine lokalen Pfade weitergeben
         var sb = new StringBuilder();

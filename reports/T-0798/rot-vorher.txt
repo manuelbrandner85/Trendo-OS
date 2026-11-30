@@ -1,0 +1,31 @@
+# T-0798 Rot-Lauf gegen main e94b3c873 (nur neue Testdatei; die zwei reinen SvgSauber-Tests übersetzen dort nicht und sind herausgenommen)
+# dotnet test tests/Trendo.Core.Tests -c Release --filter FullyQualifiedName~T0798LernenRestTests
+2.766 Failed T-0798 P2: (x + y + 1)^60 (1891 Glieder) ausmultiplizieren deutlich unter der 3-s-Grenze (vorher 1,8–2,8 s)
+0.616 Failed T-0798 P3: Lösungs-Filter (VerraetLoesung) im Mittel unter 3 ms je KI-Antwort (vorher gut 15 ms)
+0.583 Failed T-0798 P2: zu große Potenz wird sofort abgelehnt (vorher 0,5–1,1 s Rechnen bis zur 5000-Glieder-Grenze)
+0.191 Passed T-0798 P1: Potenzregel auch für m·x + q: ∫₁³ (2x − 2)^(−1/2) = 2, ∫₀¹ (1 − x)^(−1/2) = 2; a ≤ −1 bleibt divergent
+0.116 Failed T-0798 P1: ∫ von 1 bis 2 (x − 1)^(−0,99) dx = 100 (konvergiert, a > −1) mit grüner Gegenrechnung – vorher „existiert vermutlich ni
+0.106 Failed T-0798 P1: Graph – Polstelle zwischen zwei Abtaststellen wird nicht als Linie verbunden; glatte Kurven bleiben ohne Lücke
+0.082 Failed T-0798 P1: ∫ von 1 bis 2 (x − 1)^(−0,99) dx = 100 (konvergiert, a > −1) mit grüner Gegenrechnung – vorher „existiert vermutlich ni
+0.082 Failed T-0798 P1: ∫ von 1 bis 2 (x − 1)^(−0,99) dx = 100 (konvergiert, a > −1) mit grüner Gegenrechnung – vorher „existiert vermutlich ni
+0.052 Failed T-0798 P5: Kurs-Webseite und SCORM-Paket enthalten das SVG nur bereinigt (harmloses SVG kommt vollständig an)
+0.051 Failed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "fünf minus
+0.048 Passed T-0798 P2: Zeitgrenze greift beim Ausmultiplizieren zuverlässig (Prüfung nach Schleifendurchläufen, nicht nach Gliederzahl)
+0.026 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Es kommt m
+0.025 Failed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Das Ergebn
+0.017 Failed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Das sind m
+0.016 Failed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "minus drei
+0.015 Passed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Ein Minusz
+0.015 Failed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Das ist ne
+0.015 Failed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "minus einh
+0.015 Failed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Das sind m
+0.014 Failed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "Das Ergebn
+0.014 Failed T-0798 P4: Zahlwörter mit Minus – „minus drei“ verrät −3, nicht 3; minus null, minus einhalb, minus drei viertel(text: "minus einh
+0.005 Failed T-0798 P1: Definitionsbereich ehrlich – (x − 1)^(−0,99) nur für x > 1, negative Basis ohne Wert (keine komplexen Zahlen)
+0.004 Failed T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)(eingabe: "
+0.0 Failed T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)(eingabe: "
+0.0 Passed T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)(eingabe: "
+0.0 Failed T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)(eingabe: "
+0.0 Failed T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)(eingabe: "
+0.0 Failed T-0798 P4: Antwort „minus drei“ / „minus 3“ / „negativ drei“ wird als −3 gelesen (vorher „Hier ist eine Zahl gefragt.“)(eingabe: "
+gesamt 28 nicht bestanden 23
