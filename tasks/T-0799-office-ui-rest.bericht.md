@@ -211,3 +211,34 @@ Basis `2ea07f401`, neuer Commit auf demselben Zweig, kein force. Rot-Lauf gegen 
 - `tests/Trendo.Core.Tests/T0798LernenRestTests.cs`
 - `tests/Trendo.App.Tests/T0799OfficeUiTests.cs`
 - neu: `reports/T-0799/rot-korrektur1.txt`
+
+## Korrekturrunde 2
+
+Basis `a5c1e3e25`, neuer Commit, kein force. Rot-Lauf: `reports/T-0799/rot-korrektur2.txt`.
+
+### M1 – Claude umgeht keine Sperre über Aufklapp-Menüs (`PageControls`, `MainWindow.ClaudeOperate.cs`)
+- Einträge eines Aufklapp-Menüs gibt `PageControls` nur noch aus, wenn der Öffner-Knopf selbst bedienbar ist (`IsEffectivelyVisible && IsEffectivelyEnabled`).
+- Das gilt für `MenuFlyout` und ebenso für `Flyout`-Inhalte.
+- In verschachtelten Menüs erscheinen Untereinträge nur unter einem sichtbaren, nicht gesperrten Eltern-Eintrag; unsichtbare Einträge erscheinen nie.
+- Damit finden `seite_lesen`, `BridgeFind` und `klicken` nichts mehr, was in der Oberfläche gesperrt oder ausgeblendet ist (z. B. in „Einfach“).
+- Test `T0799OfficeUi.Claude_respektiert_gesperrten_oeffner`, Fälle „gesperrt“ und „unsichtbar“:
+  - „Mehr“ gesperrt bzw. unsichtbar.
+  - Dazu ein eigener Öffner mit gesperrtem Eltern-Eintrag und Kind.
+  - Erwartet: weder in `seite_lesen` noch per `klicken` erreichbar (Name und Beschriftung), keine Rückfrage, Kind nicht ausgelöst.
+- Vorher beide rot („builder-folder“ in `seite_lesen` gefunden), jetzt grün.
+
+### K2-Hinweis – ehrliche Benennung der Zeittests
+- `Zu_gross_sofort` und `Ausmultiplizieren_schnell` heißen jetzt ausdrücklich „gemessen warm: bester von 3 Läufen nach einem Aufwärmlauf“.
+- Der Kommentar sagt: Der erste, kalte Aufruf (JIT) zählt nicht, ein kalter erster Aufruf in der App kann länger dauern.
+- Die Grenzen sind unverändert.
+
+### Läufe
+- App: `T0799OfficeUi` 6/6, `ClaudeBridge_Ui` 7/7, `ClaudeOperate_Ui` 3/3.
+- Core: `T0798*` 45/45.
+- Build: 0 Fehler.
+
+Geänderte Dateien:
+- `src/Trendo.App/MainWindow.ClaudeOperate.cs`
+- `tests/Trendo.App.Tests/T0799OfficeUiTests.cs`
+- `tests/Trendo.Core.Tests/T0798LernenRestTests.cs`
+- neu: `reports/T-0799/rot-korrektur2.txt`

@@ -13,7 +13,8 @@ namespace Trendo.Core.Tests;
 [Collection("T0798 Zeitmessung")]
 public class T0798LernenRestTests(ITestOutputHelper log)
 {
-    /// <summary>T-0799 K2: Zeitmessung bester von drei Läufen (wie bei Benchmarks üblich): Fremdlast auf dem PC (parallele App-Tests, LibreOffice)
+    /// <summary>T-0799 K2: Zeitmessung bester von drei Läufen (wie bei Benchmarks üblich). Ehrlich: gemessen wird der <b>warme</b> Lauf – vorher läuft ein
+    /// Aufwärmlauf (JIT, erster Aufruf des Kerns), der nicht zählt; ein kalter erster Aufruf in der App kann länger dauern. Fremdlast auf dem PC (parallele App-Tests, LibreOffice)
     /// verlängert einzelne Läufe, nicht aber den schnellsten. Die Grenzen selbst bleiben (300 ms bzw. 1,5 s – „spürbar schnell“).
     /// Ein Lauf, den die 3-s-Grenze des Kerns abbricht, zählt als 3 s.</summary>
     long Bester(Func<Loesung> lauf, out Loesung? letzte)
@@ -99,7 +100,7 @@ public class T0798LernenRestTests(ITestOutputHelper log)
 
     // ---------- 2. Zeitgrenze ----------
 
-    [Fact(DisplayName = "T-0798 P2: zu große Potenz wird sofort abgelehnt (vorher 0,5–1,1 s Rechnen bis zur 5000-Glieder-Grenze)")]
+    [Fact(DisplayName = "T-0798 P2: zu große Potenz wird sofort abgelehnt (vorher 0,5–1,1 s Rechnen bis zur 5000-Glieder-Grenze) – gemessen warm: bester von 3 Läufen nach einem Aufwärmlauf")]
     public void Zu_gross_sofort()
     {
         R(MatheArt.Vereinfachen, "(a+b)^2"); // Aufwärmen
@@ -108,7 +109,7 @@ public class T0798LernenRestTests(ITestOutputHelper log)
         Assert.True(ms < 300, $"{ms} ms");
     }
 
-    [Fact(DisplayName = "T-0798 P2: (x + y + 1)^60 (1891 Glieder) ausmultiplizieren deutlich unter der 3-s-Grenze (vorher 1,8–2,8 s)")]
+    [Fact(DisplayName = "T-0798 P2: (x + y + 1)^60 (1891 Glieder) ausmultiplizieren deutlich unter der 3-s-Grenze (vorher 1,8–2,8 s) – gemessen warm: bester von 3 Läufen nach einem Aufwärmlauf")]
     public void Ausmultiplizieren_schnell()
     {
         R(MatheArt.Vereinfachen, "(a+b)^2");

@@ -115,4 +115,45 @@ public class T0799OfficeUi(ITestOutputHelper log)
         }
         finally { w.Close(); try { Directory.Delete(folder, true); } catch (IOException) { } }
     }
+
+    [AvaloniaTheory(DisplayName = "T-0799 Korrekturrunde 2 (M1): gesperrter oder unsichtbarer Öffner „Mehr“ – seine Einträge sind für Claude weder in seite_lesen noch per klicken erreichbar; gesperrtes Eltern-Menü sperrt die Kinder")]
+    [InlineData("gesperrt")]
+    [InlineData("unsichtbar")]
+    public async Task Claude_respektiert_gesperrten_oeffner(string fall)
+    {
+        var (w, _, _) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        var folder = Path.Combine(Path.GetTempPath(), "trendo-t0799-k2-" + Guid.NewGuid().ToString("N")[..8]); Directory.CreateDirectory(folder);
+        try
+        {
+            var gefragt = new List<string>();
+            w.ClaudeConsentOverride = q => { gefragt.Add(q); return Task.FromResult(false); };
+            w.Show("baukasten"); Settle();
+            w.ActivePageRoot!.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "builder-tpl-einkaufsliste").Press(); Settle();
+            var mehr = w.ActivePageRoot!.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "builder-mehr");
+            if (fall == "gesperrt") mehr.IsEnabled = false; else mehr.IsVisible = false;
+            // dazu ein eigener Öffner mit gesperrtem Eltern-Eintrag und einem Kind darunter
+            var kind = new MenuItem { Name = "test-kind", Header = "Kind-Befehl" }; var kindGedrueckt = 0; kind.Click += (_, _) => kindGedrueckt++;
+            var eltern = new MenuItem { Name = "test-eltern", Header = "Eltern", IsEnabled = false, Items = { kind } };
+            var eigener = new Button { Name = "test-oeffner", Content = "Test-Menü", Flyout = new MenuFlyout { Items = { eltern } } };
+            w.ActivePageRoot!.GetLogicalDescendants().OfType<Panel>().First(p => p.Name == "builder-toolbar").Children.Add(eigener); Settle();
+            var m = w.ClaudeBridgeForTest(folder, "baukasten");
+            async Task<System.Text.Json.Nodes.JsonObject> Call(string tool, System.Text.Json.Nodes.JsonObject? args = null)
+            {
+                var t = m.HandleAsync(new System.Text.Json.Nodes.JsonObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = "tools/call", ["params"] = new System.Text.Json.Nodes.JsonObject { ["name"] = tool, ["arguments"] = args ?? [] } });
+                for (var i = 0; i < 3000 && !t.IsCompleted; i++) { Settle(); await Task.Delay(2); }
+                Settle(); return (await t)!["result"]!.AsObject();
+            }
+            var seite = (string)(await Call("seite_lesen"))["content"]![0]!["text"]!;
+            Assert.DoesNotContain("builder-folder", seite); Assert.DoesNotContain("builder-veroeffentlichen", seite);
+            Assert.DoesNotContain("test-kind", seite);
+            foreach (var ziel in new[] { "builder-veroeffentlichen", "Veröffentlichen …", "builder-folder", "test-kind", "Kind-Befehl" })
+            {
+                var r = await Call("klicken", new System.Text.Json.Nodes.JsonObject { ["ziel"] = ziel });
+                Assert.True((bool)r["isError"]!, ziel);
+                Assert.Contains("gibt es auf der Seite nicht", (string)r["content"]![0]!["text"]!);
+            }
+            Assert.Empty(gefragt); Assert.Equal(0, kindGedrueckt);
+        }
+        finally { w.Close(); try { Directory.Delete(folder, true); } catch (IOException) { } }
+    }
 }

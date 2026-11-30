@@ -76,6 +76,9 @@ public partial class MainWindow
         foreach (var c in root.GetLogicalDescendants().OfType<Control>())
         {
             yield return c;
+            // T-0799 Korrekturrunde 2 (M1): Inhalt eines Aufklapp-Menüs nur, wenn der Öffner selbst bedienbar ist (sichtbar und nicht gesperrt) –
+            // sonst umginge Claude eine Sperre der Oberfläche (z. B. in „Einfach“ ausgeblendete Knöpfe)
+            if (c is Button { Flyout: not null } opener && !(opener.IsEffectivelyVisible && opener.IsEffectivelyEnabled)) continue;
             if (c is Button { Flyout: Flyout { Content: Control fc } })
                 foreach (var f in fc.GetSelfAndLogicalDescendants().OfType<Control>()) yield return f;
             // T-0799 K3: auch Einträge eines Überlauf-Menüs (MenuFlyout, z. B. „Mehr ▾“ im App-Baukasten) – über Name oder Beschriftung auslösbar,
@@ -83,12 +86,14 @@ public partial class MainWindow
             if (c is Button { Flyout: MenuFlyout mf })
                 foreach (var mi in MenuEintraege(mf.Items)) yield return mi;
         }
+        // Untermenüs nur unter einem sichtbaren, nicht gesperrten Eltern-Eintrag
         static IEnumerable<MenuItem> MenuEintraege(System.Collections.IEnumerable items)
         {
             foreach (var mi in items.OfType<MenuItem>())
             {
+                if (!mi.IsVisible) continue;
                 yield return mi;
-                foreach (var k in MenuEintraege(mi.Items)) yield return k;
+                if (mi.IsEnabled) foreach (var k in MenuEintraege(mi.Items)) yield return k;
             }
         }
     }

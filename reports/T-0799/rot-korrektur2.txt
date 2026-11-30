@@ -1,0 +1,8 @@
+# T-0799 Korrekturrunde 2 – Rot-Lauf gegen a5c1e3e25 (neue App-Testdatei T0799OfficeUiTests)
+    T-0799 Korrekturrunde 2 (M1): gesperrter oder unsichtbarer Öffner „Mehr“ – seine Einträge sind für Claude weder in seite_lesen noch per klicken erreichbar; gesperrtes Eltern-Menü sperrt die Kinder(fall: "gesperrt") [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+      Found:  "builder-folder"
+    T-0799 Korrekturrunde 2 (M1): gesperrter oder unsichtbarer Öffner „Mehr“ – seine Einträge sind für Claude weder in seite_lesen noch per klicken erreichbar; gesperrtes Eltern-Menü sperrt die Kinder(fall: "unsichtbar") [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+      Found:  "builder-folder"
+   Trendo.App.Tests  Total: 6, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 10,556s
