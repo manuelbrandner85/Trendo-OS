@@ -73,6 +73,9 @@ public partial class MainWindow
             }
             var b = new Button { Name = prefix + "-tab-" + k, Content = content, Margin = compact ? new Thickness(0, 0, 4, 4) : new Thickness(0, 0, 6, 6), Padding = compact ? new Thickness(7, 3) : new Thickness(10, 6), CornerRadius = new CornerRadius(10), Foreground = Text, Background = CurrentView == k ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(CurrentView == k ? 0 : 1) };
             if (compact) b.FontSize = 12;
+            // T-0799 (Befund T-0764 „mehrere goldene Knöpfe auf Pflegen“): der gewählte Reiter ist „gewählt“, keine Hauptaktion – ruhig hervorgehoben
+            // (goldener Rand, zarter Goldton) statt golden gefüllt. Die goldene Fläche bleibt der einen Hauptaktion der Seite.
+            if (CurrentView == k) QuietGold(b);
             b.Click += (_, _) => { _w45Msg = ""; Show(k); }; row.Children.Add(b);
         }
         return TabsOrNothing(row);

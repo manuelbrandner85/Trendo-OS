@@ -161,7 +161,8 @@ public class T0765_AppBaukasten_Ui
             Assert.Equal(gold, ((ISolidColorBrush)Get<Button>(w, "builder-preview").Background!).Color);
             Assert.Contains("✓ Handy", w.GetLogicalTexts());
             Assert.Equal(1.0, Get<Button>(w, "builder-open").BorderThickness.Top); // als Knopf erkennbar (Rahmen)
-            Assert.Equal(1.0, Get<Button>(w, "builder-veroeffentlichen").BorderThickness.Top);
+            Assert.Equal(1.0, Get<Button>(w, "builder-mehr").BorderThickness.Top); // T-0799: „Veröffentlichen …“ liegt im Überlauf „Mehr“
+            Assert.Contains(((MenuFlyout)Get<Button>(w, "builder-mehr").Flyout!).Items.OfType<MenuItem>(), m => m.Name == "builder-veroeffentlichen");
             Assert.Contains(SitePage.StorageNote, w.GetLogicalTexts());
 
             // vorhandenes Bild im Baukasten-Ordner

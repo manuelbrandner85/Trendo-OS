@@ -1,0 +1,85 @@
+# T-0799 Rot-Lauf gegen main 520f217fd – Core (neue Testdateien; im Altstand ohne die zwei MitSchlussabsatz-Zeilen, T0796 mit altem Wächter-Code und den neuen Fällen)
+134.621 Failed T-0799 P1 echt: LibreOffice-Kopie liest DOCX mit Tabelle am Ende ohne Hängen (Zeitgrenze 120 s je Datei)
+0.778 Passed T-0796 Wächter: kein Test und kein Werkzeug lauscht auf allen Netzwerkkarten (http://+:, http://*:, IPAddress.Any, IPv6Any, 0.0.0.
+0.184 Failed T-0799 P5: widersprüchliche Bedingungen ergeben einen leeren Bereich
+0.151 Failed T-0799 P1: DocxFormat – endet das Dokument mit einer Tabelle, ist der letzte Body-Block ein Absatz; beim Einlesen bleibt es bei de
+0.112 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "s.bind((''
+0.031 Failed T-0799 P1: auch Sys10 (Ooxml.WriteDocxXml) setzt nach einer Schluss-Tabelle einen Absatz
+0.01 Passed T-0799 P1: ohne Tabelle am Ende bleibt der Inhalt unverändert (kein zusätzlicher Absatz)
+0.01 Failed T-0799 P1: DocxFormat – endet das Dokument mit einer Tabelle, ist der letzte Body-Block ein Absatz; beim Einlesen bleibt es bei de
+0.009 Passed T-0799 P5: stetige steile Kurven bleiben verbunden (x⁹, tan vor dem Pol, exp, x³ − x, sin grob)
+0.003 Failed T-0799 P5: Definitionsbereich exakt zusammengefasst(e: "x^(-1/3) + (x-2)^(1/2)", soll: "Definitionsbereich: x ≥ 2")
+0.002 Failed T-0799 P5: ln|x|, floor, sign, round und 1/x bei grober Abtastung – die Linie wird an der Stelle unterbrochen
+0.002 Passed T-0796 Wächter: jede Ausnahme der Erlaubnisliste gibt es noch (sonst veraltet und zu entfernen)
+0.001 Failed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "subprocess
+0.001 Failed T-0799 P5: Definitionsbereich exakt zusammengefasst(e: "(x-1)^(-1/2) + (3-x)^(1/2)", soll: "Definitionsbereich: 1 < x ≤ 3")
+0.001 Passed T-0799 P5: Definitionsbereich exakt zusammengefasst(e: "(x-1)^(-0,99)", soll: "Definitionsbereich: x > 1")
+0.0 Failed T-0799 P5: Definitionsbereich exakt zusammengefasst(e: "(x-1)^(1/2) + (1-x)^(1/2)", soll: "Definitionsbereich: x = 1")
+0.0 Failed T-0799 P5: Definitionsbereich exakt zusammengefasst(e: "(x-1)^(-1/2) + (x-1)^(1/2)", soll: "Definitionsbereich: x > 1")
+0.0 Failed T-0799 P5: Definitionsbereich exakt zusammengefasst(e: "x^(-1/3) + (x+2)^(1/2)", soll: "Definitionsbereich: x ≥ −2 und x ≠ 0")
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var a = IP
+0.0 Failed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".ts", line: "srv.listen
+0.0 Failed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.lis
+0.0 Failed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "subprocess
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "srv.listen
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".ps1", line: "python -m
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "srv = HTTP
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".mjs", line: "app.liste
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "await new 
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var l = ne
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".ps1", line: "python -m
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".ts", line: "srv.listen
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var l = ne
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.lis
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".sh", line: "python3 -m
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".sh", line: "python3 -m
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "subprocess
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var l = ne
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".mjs", line: "app.liste
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.lis
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "srv = HTTP
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var l = Tc
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.lis
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".mjs", line: "await new
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.lis
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.lis
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var l = ne
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "text = ANS
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.lis
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "import htt
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var a = IP
+0.0 Passed T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.lis
+gesamt 50 nicht bestanden 15
+
+# LibreOffice-Kopie (Altstand): nur-tabelle Exit -2 nach 120,1 s (Zeitüberschreitung) – Neustand: Exit 0 nach 9,2 s / text-tabelle 1,4 s
+
+# App T0799OfficeUi gegen 520f217fd (P3 mit Name builder-toolbar nachgetragen, damit die Leiste messbar ist)
+    T-0799 P2: „Pflegen“ hat genau eine goldene Hauptaktion („Nach Updates schauen“); die anderen Knöpfe sind normal und funktionieren [FAIL]
+      Expected: "upd-check"
+      Actual:   "prog-tab-prog-pflege"
+        golden: prog-tab-prog-pflege, upd-check
+    T-0799 P2: Systemseiten aus T-0763/T-0764 zeigen höchstens eine goldene Hauptaktion [FAIL]
+        prog-pflege: 2 golden (prog-tab-prog-pflege, upd-check)
+        prog-start: 2 golden (prog-tab-prog-start, sc-add)
+        prog-pruefen: 4 golden (prog-tab-prog-pruefen, req-check, int-test, sw-export)
+        prog-extern: 1 golden (prog-tab-prog-extern)
+        qual-check: 2 golden (qual-tab-qual-check, check-run)
+        qual-leistung: 2 golden (qual-tab-qual-leistung, perf-run)
+        qual-rueckfall: 2 golden (qual-tab-qual-rueckfall, rb-prepare)
+        heilung: 1 golden (heal-run)
+        ressourcen: 1 golden (res-tab-leistung)
+        geraete: 1 golden (dev-scan)
+    T-0799 P3: App-Baukasten bei 1600 px – Werkzeugleiste einzeilig (gleiche Oberkante), alle Befehle erreichbar; schmal bricht sie sauber um, nichts abgeschnitten [FAIL]
+   Trendo.App.Tests  Total: 3, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 4,354s
+    T-0799 P3: App-Baukasten bei 1600 px – Werkzeugleiste einzeilig (gleiche Oberkante), alle Befehle erreichbar; schmal bricht sie sauber um, nichts abgeschnitten [FAIL]
+      Assert.Single() Failure: The collection contained 5 items
+        builder-view-phone: x=0 y=2 b=110
+        builder-view-desk: x=114 y=2 b=146
+        builder-undo: x=272 y=0 b=182
+        builder-redo: x=460 y=0 b=196
+        builder-preview: x=0 y=33 b=300
+        builder-export: x=304 y=32 b=230
+        builder-folder: x=0 y=60 b=326
+        builder-veroeffentlichen: x=330 y=60 b=230
+        Leiste 810 px breit
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 3,162s

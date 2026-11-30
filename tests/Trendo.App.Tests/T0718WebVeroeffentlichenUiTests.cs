@@ -255,7 +255,7 @@ public class T0718WebVeroeffentlichen_Ui
             w.FreigabeConfirm = null;
             w.Show("baukasten"); await Settle();
             w.BuilderInsert("h1", 0); w.BuilderInsert("p", 1); await Settle();
-            w.Find<Button>("builder-veroeffentlichen").Press(); await Settle();
+            ((MenuFlyout)w.Find<Button>("builder-mehr").Flyout!).Items.OfType<MenuItem>().First(m => m.Name == "builder-veroeffentlichen").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent)); await Settle(); // T-0799: im Überlauf „Mehr“
             var dlg = Assert.Single(w.OwnedWindows);
             Assert.Contains("Ziel: " + dest, Dlg<TextBlock>(dlg, "freigabe-text").Text);
             Dlg<Button>(dlg, "freigabe-ja").Press(); await Until(() => w.BuilderPublishResult is not null);

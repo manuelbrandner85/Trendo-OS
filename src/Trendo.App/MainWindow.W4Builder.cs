@@ -464,14 +464,26 @@ public partial class MainWindow
             Child = inFrame };
         var (undo, redo) = LinkButtons(link, "builder-undo", "builder-redo"); // T-0716: Rückgängig/Wiederholen der Hülle, bis 100 Schritte
         ToolTip.SetTip(undo, "Rückgängig (Strg+Z)"); ToolTip.SetTip(redo, "Wiederholen (Strg+Y oder Strg+Umschalt+Z)");
-        var toolbar = new WrapPanel { Children = {
-            Act("builder-view-phone", (BuilderPhone ? "✓ " : "") + "Handy", () => { BuilderPhone = true; Show(V); }), new Border { Width = 4 },
-            Act("builder-view-desk", (BuilderPhone ? "" : "✓ ") + "Bildschirm", () => { BuilderPhone = false; Show(V); }), new Border { Width = 12 }, undo, redo, new Border { Width = 6 },
+        // T-0799 (Befund T-0765: Werkzeugleiste brach bei 1600 px in zwei Zeilen um): die Leiste steht jetzt über allen drei Spalten statt nur über der
+        // Vorschau, Handy/Bildschirm sitzt direkt über der Vorschau, und die seltenen Befehle („Ordner mit fertiger Seite“, „Veröffentlichen …“) liegen
+        // im Überlauf „Mehr“. Bei schmalem Fenster bricht die Leiste sauber um (WrapPanel), nichts wird abgeschnitten; keine Funktion fällt weg.
+        var mehr = new Button { Name = "builder-mehr", Content = "Mehr ▾", FontSize = 12, Padding = new Thickness(12, 6), CornerRadius = new CornerRadius(8), Foreground = Text, Background = Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(1) };
+        ToolTip.SetTip(mehr, "Ordner mit fertiger Seite, Veröffentlichen …");
+        var mFolder = new MenuItem { Name = "builder-folder", Header = "Ordner mit fertiger Seite" };
+        mFolder.Click += (_, _) => { BuilderPublish(); Launch(Path.Combine(BuilderFolder, "fertig")); };
+        var mPublish = new MenuItem { Name = "builder-veroeffentlichen", Header = "Veröffentlichen …" };
+        mPublish.Click += (_, _) => { _ = BuilderPublishToFolder(); };
+        mehr.Flyout = new MenuFlyout { Items = { mFolder, mPublish } };
+        var toolbar = new WrapPanel { Name = "builder-toolbar", Margin = new Thickness(0, 0, 0, 10), Children = {
+            undo, redo, new Border { Width = 6 },
             Act("builder-preview", "Ausprobieren im Browser", () => { PersistBuilder(); Launch(BuilderPublish()); }, !BuilderFresh), new Border { Width = 4 },
             Act("builder-export", "Exportieren (ZIP)", () => Try(V, () => { var z = BuilderExport(); Say("Exportiert: " + z, V); })), new Border { Width = 4 },
-            Act("builder-folder", "Ordner mit fertiger Seite", () => { BuilderPublish(); Launch(Path.Combine(BuilderFolder, "fertig")); }), new Border { Width = 4 },
-            Act("builder-veroeffentlichen", "Veröffentlichen …", () => { _ = BuilderPublishToFolder(); }) } };
-        var center = new StackPanel { Spacing = 10, Children = { toolbar, new ScrollViewer { Content = frame, MaxHeight = 760, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto } } };
+            mehr } };
+        foreach (var tb in toolbar.Children.OfType<Button>()) { tb.VerticalAlignment = VerticalAlignment.Top; tb.MinHeight = 32; tb.VerticalContentAlignment = VerticalAlignment.Center; tb.Margin = new Thickness(0, 0, tb == undo || tb == redo ? 6 : 0, 4); } // eine Zeile, gleiche Oberkante
+        var ansicht = new WrapPanel { Name = "builder-view", HorizontalAlignment = HorizontalAlignment.Center, Children = {
+            Act("builder-view-phone", (BuilderPhone ? "✓ " : "") + "Handy", () => { BuilderPhone = true; Show(V); }), new Border { Width = 4 },
+            Act("builder-view-desk", (BuilderPhone ? "" : "✓ ") + "Bildschirm", () => { BuilderPhone = false; Show(V); }) } };
+        var center = new StackPanel { Spacing = 10, Children = { ansicht, new ScrollViewer { Content = frame, MaxHeight = 760, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto } } };
 
         // ── rechts: Eigenschaften ──
         var props = new StackPanel { Name = "builder-props", Spacing = 6, Children = { H("App", 13) } };
@@ -591,7 +603,10 @@ public partial class MainWindow
         props.Children.Add(Act("builder-coll-add", "+ Datensammlung", () => BuilderAddCollection("Sammlung " + (BuilderPage.Collections.Count + 1), "Eintrag*")));
 
         Border Col(Control c) => new() { CornerRadius = new CornerRadius(14), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Padding = new Thickness(10), VerticalAlignment = VerticalAlignment.Top, Child = c };
-        var grid = new Grid { Name = "builder-designer", ColumnDefinitions = new ColumnDefinitions("200,12,*,12,280"), Children = { Col(palette), Pos(center, 2), Pos(Col(props), 4) } };
+        var palCol = Col(palette); var propCol = Col(props);
+        foreach (var c in new Control[] { palCol, center, propCol }) Grid.SetRow(c, 1);
+        Grid.SetColumnSpan(toolbar, 5);
+        var grid = new Grid { Name = "builder-designer", ColumnDefinitions = new ColumnDefinitions("200,12,*,12,280"), RowDefinitions = new RowDefinitions("Auto,*"), Children = { toolbar, palCol, Pos(center, 2), Pos(propCol, 4) } };
         grid.KeyDown += (_, e) =>
         {
             if (e.Source is TextBox) return; // im Feld bleibt Strg+Z das zeichenweise Rückgängig des Felds

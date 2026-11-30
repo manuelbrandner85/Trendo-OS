@@ -109,9 +109,42 @@ public static partial class MatheKern
     /// <summary>T-0798: Bedingungen aus Potenzen b^e mit festem, nicht ganzzahligem Exponenten e und linearer Basis b = m·x + q.
     /// Gerader Nenner (oder keine Bruchzahl, etwa −0,99 = −99/100): reell nur für b &gt; 0 (e &lt; 0) bzw. b ≥ 0 (e &gt; 0).
     /// Ungerader Nenner (∛ wie in der Schule): nur b ≠ 0 bei negativem e. Komplexe Werte zeigt der Helfer nie.</summary>
+    /// <summary>T-0799: Bedingungen exakt (mit Brüchen) zu einem Bereich zusammenfassen: größte untere und kleinste obere Grenze,
+    /// „≠“ nur, wenn die Stelle im Bereich liegt. Beispiele: x > 1 und x ≥ 1 → „x > 1“; x > 1 und x ≤ 3 → „1 < x ≤ 3“; widersprüchlich → leer.</summary>
+    internal static string Zusammenfassen(IReadOnlyList<(string Op, Bruch Wert)> bed, string x)
+    {
+        (Bruch W, bool Streng)? unten = null, oben = null;
+        foreach (var (op, w) in bed)
+        {
+            if (op is ">" or "≥")
+            {
+                var streng = op == ">";
+                if (unten is not { } u || w > u.W || w == u.W && streng) unten = (w, streng);
+            }
+            else if (op is "<" or "≤")
+            {
+                var streng = op == "<";
+                if (oben is not { } o || w < o.W || w == o.W && streng) oben = (w, streng);
+            }
+        }
+        if (unten is { } uu && oben is { } oo && (uu.W > oo.W || uu.W == oo.W && (uu.Streng || oo.Streng)))
+            return "keine reelle Zahl (die Bedingungen widersprechen sich)";
+        bool Drin(Bruch w) => (unten is not { } u2 || w > u2.W) && (oben is not { } o2 || w < o2.W);
+        var ungleich = bed.Where(b => b.Op == "≠").Select(b => b.Wert).Distinct().Where(Drin).Order().Select(w => $"{x} ≠ {A(new Zahl(w))}").ToList();
+        string? bereich = (unten, oben) switch
+        {
+            ({ } u3, { } o3) when u3.W == o3.W => $"{x} = {A(new Zahl(u3.W))}",
+            ({ } u3, { } o3) => $"{A(new Zahl(u3.W))} {(u3.Streng ? "<" : "≤")} {x} {(o3.Streng ? "<" : "≤")} {A(new Zahl(o3.W))}",
+            ({ } u3, null) => $"{x} {(u3.Streng ? ">" : "≥")} {A(new Zahl(u3.W))}",
+            (null, { } o3) => $"{x} {(o3.Streng ? "<" : "≤")} {A(new Zahl(o3.W))}",
+            _ => null,
+        };
+        return string.Join(" und ", new[] { bereich }.Concat(ungleich).Where(t => t is not null));
+    }
+
     internal static (string Bedingung, string Grund)? DefinitionsbereichPotenzen(string eingabe, string x)
     {
-        var bed = new List<string>(); var gruende = new List<string>();
+        var bed = new List<(string Op, Bruch Wert)>(); var gruende = new List<string>();
         void Walk(Term t)
         {
             switch (t)
@@ -123,17 +156,17 @@ public static partial class MatheKern
                     Walk(w.Basis); Walk(w.Exponent);
                     if (w.Exponent.Variablen().Any() || ((w.Exponent as Zahl)?.Wert ?? Auswertung.Exakt(w.Exponent)) is not { } e || e.IstGanz) break;
                     if (Polynom.Aus(w.Basis) is not { } poly || poly.Koeffizienten(x) is not { } k || GradVon(k) != 1 || w.Basis.Variablen().Any(n => n != x)) break;
-                    var stelle = A(new Zahl(-k[0] / k[1])); var steigt = k[1].Vorzeichen > 0;
+                    var stelleB = -k[0] / k[1]; var steigt = k[1].Vorzeichen > 0;
                     var basis = A(w.Basis); var expo = A(w.Exponent);
                     if (e.N % 2 == 0)
                     {
                         var streng = e.Vorzeichen < 0;
-                        bed.Add($"{x} {(steigt ? (streng ? ">" : "≥") : (streng ? "<" : "≤"))} {stelle}");
+                        bed.Add((steigt ? (streng ? ">" : "≥") : (streng ? "<" : "≤"), stelleB));
                         gruende.Add($"{basis} muss {(streng ? "größer als 0" : "mindestens 0")} sein: eine negative Basis hoch {expo} hat keinen reellen Wert{(streng ? ", und 0 hoch einer negativen Zahl gibt es nicht (Polstelle)" : "")} – komplexe Werte zeigt der Helfer nicht");
                     }
                     else if (e.Vorzeichen < 0)
                     {
-                        bed.Add($"{x} ≠ {stelle}");
+                        bed.Add(("≠", stelleB));
                         gruende.Add($"{basis} darf nicht 0 sein (Polstelle); ungerade Wurzeln aus negativen Zahlen sind wie in der Schule reell");
                     }
                     break;
@@ -145,7 +178,7 @@ public static partial class MatheKern
         }
         catch (Exception ex) when (ex is FormatException or ArgumentException or DivideByZeroException) { return null; }
         if (bed.Count == 0) return null;
-        return (string.Join(" und ", bed.Distinct()), string.Join("; ", gruende.Distinct()));
+        return (Zusammenfassen(bed, x), string.Join("; ", gruende.Distinct()));
     }
 
     // =====================================================================================

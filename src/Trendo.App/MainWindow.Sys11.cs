@@ -30,6 +30,8 @@ public partial class MainWindow
     private Control ProgCareView()
     {
         var sp = new StackPanel { Spacing = 10 }; const string V = "prog-pflege";
+        // T-0799: eine goldene Hauptaktion je Fläche – steht eine Rückfrage offen, ist deren „Ja“ die Hauptaktion, „Nach Updates schauen“ dann normal
+        var rueckfrage = _resetAsk || _offAsk.Ask || _progPurgeAsk is not null;
         sp.Children.Add(Card(Section("Updates anzeigen", "Trendo schaut nur nach – installiert wird nichts automatisch.",
             Line(Act("upd-check", "Nach Updates schauen", async () =>
             {
@@ -37,7 +39,7 @@ public partial class MainWindow
                 try { var u = await be.UpgradesAsync(); _progOut = Software.UpdateSummary(u) + "\n" + string.Join("\n", u.Select(p => $"• {p.Name}: {p.Version} → {p.Available}")); }
                 catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { _progOut = "Die Paketverwaltung ist hier nicht verfügbar (" + e.Message + ")."; }
                 Say("Update-Prüfung fertig.", V);
-            }, true)))));
+            }, !rueckfrage)))));
 
         var pz = Field("portable-zip", "ZIP-Datei des Programms"); var ps = Field("portable-sha", "Prüfsumme (SHA-256) vom Hersteller", 300); var pn = Field("portable-name", "Name, z. B. ffmpeg", 140);
         sp.Children.Add(Card(Section("Portable Programme", "Entpackt ein Programm ohne Installation in deinen Werkzeuge-Ordner – nur wenn die Prüfsumme stimmt.",
@@ -136,7 +138,7 @@ public partial class MainWindow
                 var sizes = Software.ToolSizes([Path.Combine(_core.DataRoot, "werkzeuge"), Path.Combine(_core.DataRoot, "tools")]);
                 _progOut = log + "\n\nPlatzbedarf:\n" + string.Join("\n", sizes.Select(s => $"{s.Name,-14} {s.Bytes / 1048576.0:0.0} MB"));
                 Say($"{tests.Count(t => t.Ok)} von {tests.Count} Programmen antworten.", V);
-            }), true), Act("selftest", "Selbsttest-Bericht", () => Try(V, () =>
+            }) /* T-0799: nicht golden – Hauptaktion der Seite ist „Prüfen“ */), Act("selftest", "Selbsttest-Bericht", () => Try(V, () =>
             {
                 var tests = DependencyCatalog.All.Where(c => ToolPath(c.Id) is not null).Select(c => Software.Test(c.Id, ToolPath(c.Id)!, c.Id == "ffmpeg" ? "-version" : "--version"));
                 var rep = Software.SelfTestReport(_core, tests, _core.Version); var f = Path.Combine(ProgFolder, $"selbsttest-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
@@ -154,7 +156,7 @@ public partial class MainWindow
                     Say($"{l.Count} Programme gespeichert: softwareliste.csv und wiederherstellen.json.", V);
                 }
                 catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { Say("Die Paketverwaltung ist hier nicht verfügbar.", V); }
-            }, true)),
+            } /* T-0799: nicht golden */)),
             Line(rf, Act("restore-show", "Liste anzeigen", () => Try(V, () =>
             { var ids = Software.ImportIds(File.ReadAllText(Clean(rf))); _progOut = $"{ids.Count} Programme. Auf dem neuen Rechner: winget import -i \"{Path.GetFileName(Clean(rf))}\"\n" + string.Join("\n", ids); Say("Liste gelesen.", V); }))))));
         if (_progOut.Length > 0) sp.Children.Add(Card(Out("prog-out")));

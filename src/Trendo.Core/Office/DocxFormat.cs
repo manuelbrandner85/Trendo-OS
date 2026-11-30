@@ -117,7 +117,7 @@ public static class DocxFormat
         if (page.PageBorder) sect.Append("<w:pgBorders w:offsetFrom=\"page\">" + string.Concat(new[] { "top", "left", "bottom", "right" }.Select(s => $"<w:{s} w:val=\"single\" w:sz=\"8\" w:space=\"24\" w:color=\"808080\"/>")) + "</w:pgBorders>");
         if (page.Columns > 1) sect.Append($"<w:cols w:num=\"{page.Columns}\" w:space=\"708\"/>");
         sect.Append("</w:sectPr>");
-        var docXml = $"{Xml}<w:document {Ns}><w:body>{body}{sect}</w:body></w:document>";
+        var docXml = $"{Xml}<w:document {Ns}><w:body>{MitSchlussabsatz(body.ToString())}{sect}</w:body></w:document>";
 
         var exts = ctx.Media.Select(m => Path.GetExtension(m.Name).TrimStart('.')).Distinct().Select(e => $"<Default Extension=\"{e}\" ContentType=\"image/{(e == "jpg" ? "jpeg" : e)}\"/>");
         const string Wml = "application/vnd.openxmlformats-officedocument.wordprocessingml.";
@@ -287,6 +287,11 @@ public static class DocxFormat
         return sb.Append("</w:r>").ToString();
     }
 
+    /// <summary>T-0799 (Befund T-0788): Endet der Body mit einer Tabelle, hängt LibreOffice beim Einlesen. Word legt dort immer einen Absatz an –
+    /// darum vor <c>w:sectPr</c> ein leerer Absatz, wenn der letzte Block eine Tabelle ist. Sonst bleibt der Inhalt unverändert.
+    /// Gilt für alle DOCX-Schreiber in Trendo (DocxFormat, Sys10.WriteDocxXml, Letters).</summary>
+    public static string MitSchlussabsatz(string bodyXml) => bodyXml.TrimEnd().EndsWith("</w:tbl>", StringComparison.Ordinal) ? bodyXml + "<w:p/>" : bodyXml;
+
     static string Esc(string s) => XmlSafe.Escape(s); // T-0780: Steuerzeichen raus (M2)
     static void Add(ZipArchive z, string n, string c) { using var w = new StreamWriter(z.CreateEntry(n).Open(), new UTF8Encoding(false)); w.Write(c); }
 
@@ -364,8 +369,12 @@ public static class DocxFormat
         var doc = new TextDoc();
         var body = main.Root?.Element(W + "body"); if (body is null) return TextDoc.Empty();
         var tocDepth = 0;
+        // T-0799: der leere Schlussabsatz nach einer Tabelle (MitSchlussabsatz, ebenso bei Word) ist kein Inhalt – sonst wüchse das Dokument beim Speichern
+        var bloecke = body.Elements().Where(e => e.Name != W + "sectPr").ToList();
+        var schlussLeer = bloecke.Count >= 2 && bloecke[^1].Name == W + "p" && !bloecke[^1].HasElements && bloecke[^1].Value.Length == 0 && bloecke[^2].Name == W + "tbl" ? bloecke[^1] : null;
         foreach (var el in body.Elements())
         {
+            if (el == schlussLeer) continue;
             if (el.Name == W + "p")
             {
                 // Inhaltsverzeichnis-Feld (TOC): Absätze bis zum Feldende werden ein Verzeichnis-Baustein

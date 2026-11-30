@@ -47,7 +47,7 @@ public sealed class NoteStore(string dataRoot)
 /// und einer Variablen x für die Grafikansicht. Winkel in Grad oder Bogenmaß. Kein eval, eigener Parser.</summary>
 public static class Calc
 {
-    public static readonly string[] Functions = ["sin", "cos", "tan", "asin", "acos", "atan", "sqrt", "ln", "log", "abs", "exp", "round"];
+    public static readonly string[] Functions = ["sin", "cos", "tan", "asin", "acos", "atan", "sqrt", "ln", "log", "abs", "exp", "round", "floor", "ceil", "sign"]; // T-0799: floor/ceil/sign (Sprungfunktionen)
 
     public static double Eval(string expr) => Eval(expr, true, null);
 
@@ -101,7 +101,7 @@ public static class Calc
                     "sqrt" => arg < 0 ? throw new FormatException("Keine Wurzel aus negativen Zahlen") : Math.Sqrt(arg),
                     "ln" => arg <= 0 ? throw new FormatException("Logarithmus nur für Zahlen größer 0") : Math.Log(arg),
                     "log" => arg <= 0 ? throw new FormatException("Logarithmus nur für Zahlen größer 0") : Math.Log10(arg),
-                    "abs" => Math.Abs(arg), "exp" => Math.Exp(arg), _ => Math.Round(arg, MidpointRounding.AwayFromZero),
+                    "abs" => Math.Abs(arg), "exp" => Math.Exp(arg), "floor" => Math.Floor(arg), "ceil" => Math.Ceiling(arg), "sign" => Math.Sign(arg), _ => Math.Round(arg, MidpointRounding.AwayFromZero),
                 };
             }
             var st2 = i; while (i < s.Length && (char.IsDigit(s[i]) || s[i] == '.')) i++;
@@ -135,20 +135,24 @@ public static class Calc
 
     /// <summary>T-0798: liegt zwischen a und b eine Polstelle oder Lücke? Bei Vorzeichenwechsel halbieren: an einer Nullstelle werden beide
     /// Ränder winzig, an einer Polstelle riesig. Ohne Vorzeichenwechsel nur, wenn die Mitte deutlich ausreißt – dann dem Anstieg folgen.
-    /// Eine glatte Kurve (auch ein spitzer Hoch- oder Tiefpunkt) bleibt beschränkt und wird weiter verbunden.</summary>
+    /// Eine glatte Kurve (auch ein spitzer Hoch- oder Tiefpunkt) bleibt beschränkt und wird weiter verbunden.
+    /// T-0799: zusätzlich logarithmische Pole (ln|x| wächst je Halbierung um gleich viel, eine glatte Kurve kommt zur Ruhe) und echte Sprünge
+    /// (floor, sign, round: der Unterschied zwischen den Rändern bleibt beim Halbieren gleich groß, bei einer stetigen Kurve schrumpft er).</summary>
     static double? PolDazwischen(Func<double, double> f, double a, double fa, double b, double fb)
     {
         var skala = Math.Max(1e-9, Math.Max(Math.Abs(fa), Math.Abs(fb)));
         if (fa != 0 && fb != 0 && Math.Sign(fa) != Math.Sign(fb))
         {
-            for (var i = 0; i < 64 && b - a > 1e-15 * Math.Max(1, Math.Abs(a)); i++)
+            double a1 = a, fa1 = fa, b1 = b, fb1 = fb;
+            for (var i = 0; i < 64 && b1 - a1 > 1e-15 * Math.Max(1, Math.Abs(a1)); i++)
             {
-                var m = (a + b) / 2; var fm = f(m);
+                var m = (a1 + b1) / 2; var fm = f(m);
                 if (double.IsNaN(fm)) return m;
                 if (fm == 0) return null;
-                if (Math.Sign(fm) == Math.Sign(fa)) { a = m; fa = fm; } else { b = m; fb = fm; }
+                if (Math.Sign(fm) == Math.Sign(fa1)) { a1 = m; fa1 = fm; } else { b1 = m; fb1 = fm; }
             }
-            return Math.Min(Math.Abs(fa), Math.Abs(fb)) > 1e6 * skala ? (a + b) / 2 : null;
+            if (Math.Min(Math.Abs(fa1), Math.Abs(fb1)) > 1e6 * skala) return (a1 + b1) / 2;
+            return Sprung(f, a, fa, b, fb); // z. B. sign(x): ±1 bleibt beim Halbieren stehen
         }
         var mi = (a + b) / 2; var fmi = f(mi);
         if (double.IsNaN(fmi)) return mi;
@@ -157,8 +161,9 @@ public static class Calc
         // Startwerts wächst. Vorher war der Maßstab nur der Randwert: lagen beide Stützstellen auf Nullstellen (sin grob abgetastet, ≈ 10⁻¹⁶),
         // galt jeder Bogen als Pol.
         var basis = Math.Max(skala, Math.Abs(fmi));
-        if (Math.Abs(fmi - (fa + fb) / 2) <= 0.1 * basis) return null;
+        if (Math.Abs(fmi - (fa + fb) / 2) <= 0.1 * basis) return Math.Abs(fb - fa) > 1e-6 * Math.Max(1, skala) ? Sprung(f, a, fa, b, fb) : null;
         double x0 = a, y0 = Math.Abs(fa), x4 = b, y4 = Math.Abs(fb), x2 = mi, y2 = Math.Abs(fmi);
+        var verlauf = new List<double>();
         for (var i = 0; i < 80 && x4 - x0 > 1e-15 * Math.Max(1, Math.Abs(x0)); i++)
         {
             double x1 = (x0 + x2) / 2, x3 = (x2 + x4) / 2, y1v = f(x1), y3v = f(x3);
@@ -167,11 +172,29 @@ public static class Calc
             double y1 = Math.Abs(y1v), y3 = Math.Abs(y3v);
             var max = Math.Max(Math.Max(Math.Max(y0, y1), Math.Max(y2, y3)), y4);
             if (max > 1e6 * basis) return max == y0 ? x0 : max == y1 ? x1 : max == y2 ? x2 : max == y3 ? x3 : x4;
+            verlauf.Add(max);
             if (max == y0 || max == y1) { (x4, y4) = (x2, y2); (x2, y2) = (x1, y1); }
             else if (max == y2) { (x0, y0) = (x1, y1); (x4, y4) = (x3, y3); }
             else { (x0, y0) = (x2, y2); (x2, y2) = (x3, y3); }
         }
-        return null;
+        // T-0799: noch am Ende (Abstand ≈ 10⁻¹⁵) wächst |f| je Halbierung spürbar → logarithmischer Pol (ln|x| um 0,69 je Schritt)
+        if (verlauf.Count > 10 && verlauf[^1] - verlauf[^11] > 0.05 * Math.Max(1, verlauf[^1])) return x2; // über die letzten 10 Halbierungen
+        return Math.Abs(fb - fa) > 1e-6 * Math.Max(1, skala) ? Sprung(f, a, fa, b, fb) : null;
+    }
+
+    /// <summary>T-0799: echter Sprung zwischen a und b? Halbieren zur Hälfte mit dem größeren Unterschied. Bei einer stetigen (auch steilen) Kurve
+    /// schrumpft der Unterschied mit dem Abstand, bei einem Sprung bleibt er gleich groß. Gibt die Sprungstelle zurück, sonst null.</summary>
+    static double? Sprung(Func<double, double> f, double a, double fa, double b, double fb)
+    {
+        var d0 = Math.Abs(fb - fa); var mass = Math.Max(1, Math.Max(Math.Abs(fa), Math.Abs(fb)));
+        for (var i = 0; i < 70 && b - a > 1e-15 * Math.Max(1, Math.Abs(a)); i++)
+        {
+            var m = (a + b) / 2; var fm = f(m);
+            if (double.IsNaN(fm)) return m;
+            if (Math.Abs(fm - fa) >= Math.Abs(fb - fm)) { b = m; fb = fm; } else { a = m; fa = fm; }
+            if (Math.Abs(fb - fa) <= 1e-6 * mass) return null; // schrumpft: stetig
+        }
+        return Math.Abs(fb - fa) > Math.Max(1e-6 * mass, 1e-3 * d0) ? (a + b) / 2 : null;
     }
 
     public static string Format(double v) => Math.Abs(v) is >= 1e15 or (> 0 and < 1e-9) ? v.ToString("0.##########E+0", CultureInfo.GetCultureInfo("de-DE")) : Math.Round(v, 10).ToString("#,##0.##########", CultureInfo.GetCultureInfo("de-DE"));
