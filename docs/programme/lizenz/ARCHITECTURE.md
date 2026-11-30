@@ -1,6 +1,6 @@
 # Konto, Lizenz & Vollversion – Architektur
 
-Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `lizenz` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `lizenz` · Stand: 0.9.120 (Stand 4966fd7)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.Lizenz.cs`

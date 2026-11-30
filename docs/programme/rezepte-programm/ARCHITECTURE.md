@@ -1,6 +1,6 @@
 # Rezepte & Ernährung – Architektur
 
-Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.120 (Stand 4966fd7)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

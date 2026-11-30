@@ -1,6 +1,6 @@
 # Bewerbung & Lebenslauf – Testergebnisse
 
-Studio: Bewerbung & Lebenslauf (STUDIO-CV-01) · Bereich: Arbeiten & Büro · Seite: `bewerbung-programm` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: Bewerbung & Lebenslauf (STUDIO-CV-01) · Bereich: Arbeiten & Büro · Seite: `bewerbung-programm` · Stand: 0.9.120 (Stand 4966fd7)
 
 Lauf: `api.trx, app.trx, core.trx`
 

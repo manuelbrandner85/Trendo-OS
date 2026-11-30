@@ -1,6 +1,6 @@
 # Alle Studios – Testergebnisse
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `studios` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `studios` · Stand: 0.9.120 (Stand 4966fd7)
 
 Lauf: `api.trx, app.trx, core.trx`
 

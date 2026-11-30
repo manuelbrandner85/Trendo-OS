@@ -1,6 +1,6 @@
 # Logos & Marken – Funktionsmatrix
 
-Studio: Logos & Marken (STUDIO-LOGO-01) · Bereich: Kreativ & Medien · Seite: `logo-programm` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: Logos & Marken (STUDIO-LOGO-01) · Bereich: Kreativ & Medien · Seite: `logo-programm` · Stand: 0.9.120 (Stand 4966fd7)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

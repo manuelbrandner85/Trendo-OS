@@ -1,6 +1,6 @@
 # Referate & Hausarbeiten – Testplan
 
-Studio: Referate & Hausarbeiten (STUDIO-REFERAT-01) · Bereich: Wissen & Lernen · Seite: `referate-programm` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: Referate & Hausarbeiten (STUDIO-REFERAT-01) · Bereich: Wissen & Lernen · Seite: `referate-programm` · Stand: 0.9.120 (Stand 4966fd7)
 
 17 Tests sprechen dieses Programm an.
 

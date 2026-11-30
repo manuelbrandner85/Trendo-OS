@@ -1,6 +1,6 @@
 # Sicherheits-Werkzeuge & Beweise – Testergebnisse
 
-Studio: System auf Gefahren prüfen (SPEC-12) · Bereich: System & Sicherheit · Seite: `forensik` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: System auf Gefahren prüfen (SPEC-12) · Bereich: System & Sicherheit · Seite: `forensik` · Stand: 0.9.120 (Stand 4966fd7)
 
 Lauf: `api.trx, app.trx, core.trx`
 

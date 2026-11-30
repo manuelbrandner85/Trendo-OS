@@ -1,6 +1,6 @@
 # Podcast aufnehmen – Funktionsmatrix
 
-Studio: Podcast aufnehmen (STUDIO-PODCAST-01) · Bereich: Kreativ & Medien · Seite: `podcast-programm` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: Podcast aufnehmen (STUDIO-PODCAST-01) · Bereich: Kreativ & Medien · Seite: `podcast-programm` · Stand: 0.9.120 (Stand 4966fd7)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

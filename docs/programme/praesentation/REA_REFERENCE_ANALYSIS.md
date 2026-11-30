@@ -1,6 +1,6 @@
 # Trendo Präsentation – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `praesentation` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `praesentation` · Stand: 0.9.120 (Stand 4966fd7)
 
 Analyse: [Vorbild-Analyse Trendo Präsentation: Microsoft PowerPoint, LibreOffice Impress (Clean-Room)](../../../docs/claude/vorbilder/praesentation-powerpoint-impress.md)
 

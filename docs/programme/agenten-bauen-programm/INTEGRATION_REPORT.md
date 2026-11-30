@@ -1,6 +1,6 @@
 # KI-Agenten bauen – Einbindung in Trendo OS
 
-Studio: KI-Agenten bauen (STUDIO-AGENTS-01) · Bereich: KI & Automatik · Seite: `agenten-bauen-programm` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: KI-Agenten bauen (STUDIO-AGENTS-01) · Bereich: KI & Automatik · Seite: `agenten-bauen-programm` · Stand: 0.9.120 (Stand 4966fd7)
 
 - Seite `agenten-bauen-programm` im Studio „KI-Agenten bauen“ (KI & Automatik) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

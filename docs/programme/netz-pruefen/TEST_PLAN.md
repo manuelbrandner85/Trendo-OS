@@ -1,6 +1,6 @@
 # Sicher prüfen – Testplan
 
-Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `netz-pruefen` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `netz-pruefen` · Stand: 0.9.120 (Stand 4966fd7)
 
 19 Tests sprechen dieses Programm an.
 

@@ -1,6 +1,6 @@
 # Recherche mit Quellen – Testplan
 
-Studio: Recherche mit Quellen (STUDIO-CITE-01) · Bereich: KI & Automatik · Seite: `quellen-programm` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: Recherche mit Quellen (STUDIO-CITE-01) · Bereich: KI & Automatik · Seite: `quellen-programm` · Stand: 0.9.120 (Stand 4966fd7)
 
 9 Tests sprechen dieses Programm an.
 

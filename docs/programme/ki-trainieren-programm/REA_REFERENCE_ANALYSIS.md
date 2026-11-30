@@ -1,5 +1,5 @@
 # Eigene KI trainieren – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.119 (Stand 924ed5f)
+Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.120 (Stand 4966fd7)
 
 Für dieses Programm ist noch keine Vorbild-Analyse dokumentiert.
