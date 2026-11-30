@@ -1,6 +1,6 @@
 # Rezepte & Ernährung – Produktionspaket
 
-Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.118 (Stand 77997d5)
+Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.119 (Stand 924ed5f)
 
 Arbeitsfläche: Texteditor  
 Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test TESTED (Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

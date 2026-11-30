@@ -1,6 +1,6 @@
 # Bewerbung & Lebenslauf – Testplan
 
-Studio: Bewerbung & Lebenslauf (STUDIO-CV-01) · Bereich: Arbeiten & Büro · Seite: `bewerbung-programm` · Stand: 0.9.118 (Stand 77997d5)
+Studio: Bewerbung & Lebenslauf (STUDIO-CV-01) · Bereich: Arbeiten & Büro · Seite: `bewerbung-programm` · Stand: 0.9.119 (Stand 924ed5f)
 
 8 Tests sprechen dieses Programm an.
 

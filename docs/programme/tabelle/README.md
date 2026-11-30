@@ -1,6 +1,6 @@
 # Trendo Tabelle – Produktionspaket
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `tabelle` · Stand: 0.9.118 (Stand 77997d5)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `tabelle` · Stand: 0.9.119 (Stand 924ed5f)
 
 Arbeitsfläche: Tabellenraster  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 42 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

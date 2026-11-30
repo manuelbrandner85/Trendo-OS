@@ -1,6 +1,6 @@
 # KI-Vorlagen – Testplan
 
-Studio: KI-Anweisungen schreiben (CORE-12) · Bereich: KI & Automatik · Seite: `ki-vorlagen` · Stand: 0.9.118 (Stand 77997d5)
+Studio: KI-Anweisungen schreiben (CORE-12) · Bereich: KI & Automatik · Seite: `ki-vorlagen` · Stand: 0.9.119 (Stand 924ed5f)
 
 8 Tests sprechen dieses Programm an.
 

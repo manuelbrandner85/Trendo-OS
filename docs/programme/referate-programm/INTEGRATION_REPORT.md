@@ -1,6 +1,6 @@
 # Referate & Hausarbeiten – Einbindung in Trendo OS
 
-Studio: Referate & Hausarbeiten (STUDIO-REFERAT-01) · Bereich: Wissen & Lernen · Seite: `referate-programm` · Stand: 0.9.118 (Stand 77997d5)
+Studio: Referate & Hausarbeiten (STUDIO-REFERAT-01) · Bereich: Wissen & Lernen · Seite: `referate-programm` · Stand: 0.9.119 (Stand 924ed5f)
 
 - Seite `referate-programm` im Studio „Referate & Hausarbeiten“ (Wissen & Lernen) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

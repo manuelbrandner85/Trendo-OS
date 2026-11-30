@@ -1,6 +1,6 @@
 # Posteingang – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `posteingang` · Stand: 0.9.118 (Stand 77997d5)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `posteingang` · Stand: 0.9.119 (Stand 924ed5f)
 
 Analyse: [Vorbild-Analyse E-Mail: Mozilla Thunderbird, Microsoft Outlook (Clean-Room)](../../../docs/claude/vorbilder/mail-thunderbird-outlook.md)
 

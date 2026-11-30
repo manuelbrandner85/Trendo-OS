@@ -1,6 +1,6 @@
 # Baukasten – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten` · Stand: 0.9.118 (Stand 77997d5)
+Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten` · Stand: 0.9.119 (Stand 924ed5f)
 
 Analyse: [Vorbild-Analyse Apps zusammenklicken: Carrd, Webflow, Google Sites (Clean-Room)](../../../docs/claude/vorbilder/baukasten-carrd-webflow.md)
 

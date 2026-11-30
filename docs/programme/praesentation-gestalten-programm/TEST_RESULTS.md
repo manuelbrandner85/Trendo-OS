@@ -1,6 +1,6 @@
 # Präsentationen gestalten – Testergebnisse
 
-Studio: Präsentationen gestalten (STUDIO-DECKDESIGN-01) · Bereich: Arbeiten & Büro · Seite: `praesentation-gestalten-programm` · Stand: 0.9.118 (Stand 77997d5)
+Studio: Präsentationen gestalten (STUDIO-DECKDESIGN-01) · Bereich: Arbeiten & Büro · Seite: `praesentation-gestalten-programm` · Stand: 0.9.119 (Stand 924ed5f)
 
 Lauf: `api.trx, app.trx, core.trx`
 

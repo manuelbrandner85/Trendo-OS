@@ -1,6 +1,6 @@
 # KI-Vorlagen – Architektur
 
-Studio: KI-Anweisungen schreiben (CORE-12) · Bereich: KI & Automatik · Seite: `ki-vorlagen` · Stand: 0.9.118 (Stand 77997d5)
+Studio: KI-Anweisungen schreiben (CORE-12) · Bereich: KI & Automatik · Seite: `ki-vorlagen` · Stand: 0.9.119 (Stand 924ed5f)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

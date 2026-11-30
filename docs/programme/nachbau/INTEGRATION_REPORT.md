@@ -1,6 +1,6 @@
 # Sauberer Nachbau – Einbindung in Trendo OS
 
-Studio: Programme nachbauen (X-10) · Bereich: Entwickeln · Seite: `nachbau` · Stand: 0.9.118 (Stand 77997d5)
+Studio: Programme nachbauen (X-10) · Bereich: Entwickeln · Seite: `nachbau` · Stand: 0.9.119 (Stand 924ed5f)
 
 - Seite `nachbau` im Studio „Programme nachbauen“ (Entwickeln) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

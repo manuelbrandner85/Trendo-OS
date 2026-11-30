@@ -1,6 +1,6 @@
 # 3D – Testplan
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d` · Stand: 0.9.118 (Stand 77997d5)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d` · Stand: 0.9.119 (Stand 924ed5f)
 
 59 Tests sprechen dieses Programm an.
 

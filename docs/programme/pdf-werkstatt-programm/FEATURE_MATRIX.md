@@ -1,6 +1,6 @@
 # PDF-Werkstatt – Funktionsmatrix
 
-Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite: `pdf-werkstatt-programm` · Stand: 0.9.118 (Stand 77997d5)
+Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite: `pdf-werkstatt-programm` · Stand: 0.9.119 (Stand 924ed5f)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

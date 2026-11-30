@@ -1,6 +1,6 @@
 # Podcast aufnehmen – Testergebnisse
 
-Studio: Podcast aufnehmen (STUDIO-PODCAST-01) · Bereich: Kreativ & Medien · Seite: `podcast-programm` · Stand: 0.9.118 (Stand 77997d5)
+Studio: Podcast aufnehmen (STUDIO-PODCAST-01) · Bereich: Kreativ & Medien · Seite: `podcast-programm` · Stand: 0.9.119 (Stand 924ed5f)
 
 Lauf: `api.trx, app.trx, core.trx`
 
