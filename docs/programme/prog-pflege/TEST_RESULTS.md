@@ -1,10 +1,10 @@
 # Pflegen – Testergebnisse
 
-Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `prog-pflege` · Stand: 0.9.120 (Stand 4966fd7)
+Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `prog-pflege` · Stand: 0.9.121 (Stand 6f3813e)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 25 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 26 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -33,3 +33,4 @@ Bestanden 25 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0764 UI: Erwachsene – Portable entpacken klappt weiter (Gegenprobe zum Kinderprofil) | ✓ bestanden |
 | T-0764 UI: Kinderprofil – geprüfter Offline-Installer startet auch nach „Ja, starten“ nicht | ✓ bestanden |
 | T-0764 UI: Kinderprofil – „Portable Programme: Prüfen und entpacken“ entpackt nichts (Kern lehnt ab), Erwachsene schon | ✓ bestanden |
+| T-0799 P2: „Pflegen“ hat genau eine goldene Hauptaktion („Nach Updates schauen“); die anderen Knöpfe sind normal und funktionieren | ✓ bestanden |

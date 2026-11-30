@@ -1,6 +1,6 @@
 # Zusatzprogramme – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `components` · Stand: 0.9.120 (Stand 4966fd7)
+Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `components` · Stand: 0.9.121 (Stand 6f3813e)
 
 Analyse: [Vorbild-Analyse Programme: Microsoft Store, WinGet/UniGetUI, GNOME Software, Flathub (Clean-Room)](../../../docs/claude/vorbilder/programme-winget-appcenter.md)
 

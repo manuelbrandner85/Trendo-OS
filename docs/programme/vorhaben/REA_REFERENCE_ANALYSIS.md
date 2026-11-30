@@ -1,6 +1,6 @@
 # Vorhaben – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Neues Projekt starten (X-11) · Bereich: Arbeiten & Büro · Seite: `vorhaben` · Stand: 0.9.120 (Stand 4966fd7)
+Studio: Neues Projekt starten (X-11) · Bereich: Arbeiten & Büro · Seite: `vorhaben` · Stand: 0.9.121 (Stand 6f3813e)
 
 Analyse: [Vorbild-Analyse Vorhaben: Notion-Projekte, Asana, Trello, MS Project (Clean-Room)](../../../docs/claude/vorbilder/vorhaben-notion-asana.md)
 

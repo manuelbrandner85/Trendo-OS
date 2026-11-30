@@ -1,6 +1,6 @@
 # Texte zusammenfassen – Einbindung in Trendo OS
 
-Studio: Texte zusammenfassen (STUDIO-SUMMARY-01) · Bereich: KI & Automatik · Seite: `zusammenfassen-programm` · Stand: 0.9.120 (Stand 4966fd7)
+Studio: Texte zusammenfassen (STUDIO-SUMMARY-01) · Bereich: KI & Automatik · Seite: `zusammenfassen-programm` · Stand: 0.9.121 (Stand 6f3813e)
 
 - Seite `zusammenfassen-programm` im Studio „Texte zusammenfassen“ (KI & Automatik) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

@@ -1,6 +1,6 @@
 # Betriebsmodus – Architektur
 
-Studio: Startmodus wählen (SYS-01) · Bereich: System & Sicherheit · Seite: `modus` · Stand: 0.9.120 (Stand 4966fd7)
+Studio: Startmodus wählen (SYS-01) · Bereich: System & Sicherheit · Seite: `modus` · Stand: 0.9.121 (Stand 6f3813e)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

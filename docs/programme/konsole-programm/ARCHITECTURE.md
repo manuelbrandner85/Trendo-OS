@@ -1,6 +1,6 @@
 # Konsolenspiele portieren – Architektur
 
-Studio: Konsolenspiele portieren (STUDIO-CONSOLE-01) · Bereich: 3D & Spiele · Seite: `konsole-programm` · Stand: 0.9.120 (Stand 4966fd7)
+Studio: Konsolenspiele portieren (STUDIO-CONSOLE-01) · Bereich: 3D & Spiele · Seite: `konsole-programm` · Stand: 0.9.121 (Stand 6f3813e)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.ConsolePort.cs`

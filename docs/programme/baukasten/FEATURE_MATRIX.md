@@ -1,6 +1,6 @@
 # Baukasten – Funktionsmatrix
 
-Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten` · Stand: 0.9.120 (Stand 4966fd7)
+Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten` · Stand: 0.9.121 (Stand 6f3813e)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -15,6 +15,11 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - Vorlage „Einkaufsliste“ nehmen
 - Leer anfangen
 - Zum Web-Design-Studio
+- builder-undo
+- builder-redo
+- Ausprobieren im Browser
+- Exportieren (ZIP)
+- Mehr ▾
 - ⌂ Start
 - + Seite
 - Öffnen (ZIP) …
@@ -30,12 +35,6 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - + Auswertung
 - ✓ Handy
 - Bildschirm
-- builder-undo
-- builder-redo
-- Ausprobieren im Browser
-- Exportieren (ZIP)
-- Ordner mit fertiger Seite
-- Veröffentlichen …
 - builder-accent-2F86F6
 - builder-accent-C8A04A
 - builder-accent-22B35E

@@ -1,6 +1,6 @@
 # PDF-Werkstatt – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite: `pdf-werkstatt-programm` · Stand: 0.9.120 (Stand 4966fd7)
+Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite: `pdf-werkstatt-programm` · Stand: 0.9.121 (Stand 6f3813e)
 
 Analyse: [Vorbild-Analyse PDF-Werkzeuge: PDF24, PDFsam, Stirling-PDF, Acrobat (Clean-Room)](../../../docs/claude/vorbilder/buero-pdf24-pdfsam.md)
 

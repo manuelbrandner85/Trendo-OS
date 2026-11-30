@@ -1,6 +1,6 @@
 # KI-Rollen und Teams – Testergebnisse
 
-Studio: KI-Team einsetzen (CORE-03) · Bereich: KI & Automatik · Seite: `ki-rollen` · Stand: 0.9.120 (Stand 4966fd7)
+Studio: KI-Team einsetzen (CORE-03) · Bereich: KI & Automatik · Seite: `ki-rollen` · Stand: 0.9.121 (Stand 6f3813e)
 
 Lauf: `api.trx, app.trx, core.trx`
 

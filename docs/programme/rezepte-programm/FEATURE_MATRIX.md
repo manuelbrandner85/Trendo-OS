@@ -1,6 +1,6 @@
 # Rezepte & Ernährung – Funktionsmatrix
 
-Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.120 (Stand 4966fd7)
+Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.121 (Stand 6f3813e)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
