@@ -1,0 +1,20 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:01.71]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:02.75]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:02.93]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:51.04]   Finished:    Trendo.Core.Tests
+  Bestanden T-0747-fix20: 3000 Platten mit Linie auf der Oberkante (unter 12 s; 70d4c6c74 ≈ 9 s, 137191e37 ≈ 17 s), 1000 mit Linie auf der Rechtskante und fein geteilte Kante (200 000 Punkte, große Ausdehnung) – Platten gefräst [48 s]
+  Standardausgabemeldungen:
+ oben: 6334 ms (Lastfaktor 1,60, Vergleich 72 / 73 ms, während 1,60), Grenze 12000 ms × 1,60 = 19219 ms
+ rechts: 1862 ms (Lastfaktor 1,52, Vergleich 71 / 68 ms, während 1,52), Grenze 6000 ms × 1,52 = 9131 ms
+ feine Kante: 581 ms (Lastfaktor 1,40, Vergleich 73 / 73 ms, während 1,40), Grenze 6000 ms × 1,40 = 8382 ms
+
+
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 1
+     Bestanden: 1
+ Gesamtzeit: 52,1544 Sekunden

@@ -766,6 +766,10 @@ public sealed class T0776_LoKopie : IDisposable
         // (Task.Run + Task.Delay(50)) und kam unter Volllast erst nach dem Prozessende dran. Jetzt: eigener Thread, Abtastung alle 20 ms, und eine
         // Abtastung sofort nach dem Start (der gestartete Prozess lebt dann sicher noch) – unabhängig von der Auslastung des Thread-Pools.
         // Korrekturrunde 1 (K4): ein Fehler im Beobachtungs-Thread beendet nicht den Testprozess, sondern wird nach dem Lauf im Test gemeldet
+        // T-0804 (Punkt 3): zusätzlich ereignisbasiert – der gestartete Prozess kommt sofort beim Start in ein eigenes Job-Objekt; Windows meldet jeden
+        // neuen Prozess im Job (auch Kindeskinder) über einen Completion-Port (JOB_OBJECT_MSG_NEW_PROCESS). Das verpasst keinen noch so kurzen
+        // Kindprozess, egal wie ausgelastet der Rechner ist. Die Abtastung bleibt als zweite Quelle (Vereinigung beider).
+        using var job = OperatingSystem.IsWindows() ? JobBeobachter.Neu() : null;
         Exception? watchError = null;
         var watcher = new Thread(() =>
         {
@@ -773,8 +777,12 @@ public sealed class T0776_LoKopie : IDisposable
             catch (Exception ex) { watchError = ex; }
         }) { IsBackground = true, Name = "T0776 Prozessbeobachtung" };
         watcher.Start();
-        var r = Cli.RunStreamAsync(exe, args, null, null, CancellationToken.None, timeoutMs, p => { Volatile.Write(ref pid, p); lock (own) Sample(); }, null, Encoding.UTF8).GetAwaiter().GetResult();
+        var r = Cli.RunStreamAsync(exe, args, null, null, CancellationToken.None, timeoutMs, p => { Volatile.Write(ref pid, p); job?.Aufnehmen(p); lock (own) Sample(); }, null, Encoding.UTF8).GetAwaiter().GetResult();
         stop.Cancel(); watcher.Join(); lock (own) Sample();
+        if (job is not null)
+            foreach (var (jp, jpath) in job.Ende())
+                lock (own) if (!own.TryGetValue(jp, out var o) || o.Path is null) own[jp] = (jpath is null ? (own.TryGetValue(jp, out var o2) ? o2.Name : "?") : Path.GetFileName(jpath), jpath ?? (own.TryGetValue(jp, out var o3) ? o3.Path : null));
+        if (job?.Fehler is { } jf) throw new InvalidOperationException("Ereignis-Beobachtung (Job-Objekt) ist ausgefallen: " + jf);
         if (watchError is not null) throw new InvalidOperationException("Prozessbeobachtung der LibreOffice-Kopie ist ausgefallen: " + watchError.Message, watchError);
         var ownList = own.OrderBy(kv => kv.Key).Select(kv => $"PID {kv.Key} {kv.Value.Name}: {kv.Value.Path ?? "(Pfad nicht lesbar)"}").ToList();
         // Ausnahme nur der Konsolen-Host von Windows (conhost.exe), den Windows für jedes Konsolenprogramm ohne Fenster anlegt
@@ -783,6 +791,85 @@ public sealed class T0776_LoKopie : IDisposable
         var noPath = own.Where(kv => kv.Value.Path is null).Select(kv => $"PID {kv.Key} {kv.Value.Name}").ToList();
         lock (_lock) _caseForeign.AddRange(foreign);
         return new(r, pid, ownList, outside, [.. foreign], noPath);
+    }
+
+    /// <summary>T-0804: ereignisbasierte Prozessbeobachtung über ein Job-Objekt mit Completion-Port. Jeder Prozess, der im Job entsteht (der gestartete und
+    /// alle Nachkommen), wird sofort gemeldet; sein Programmpfad wird beim Eintreffen der Meldung gelesen (bei extrem kurzlebigen Prozessen kann der Pfad
+    /// fehlen – dann steht er unter „Pfad nicht lesbar“, gezählt wird er trotzdem). Der Job beendet beim Schließen nichts (kein KILL_ON_JOB_CLOSE).</summary>
+    public sealed class JobBeobachter : IDisposable
+    {
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true, CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern IntPtr CreateJobObjectW(IntPtr attr, string? name);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateIoCompletionPort(IntPtr file, IntPtr existing, UIntPtr key, uint threads);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern bool SetInformationJobObject(IntPtr job, int cls, ref AssocPort info, uint len);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern bool GetQueuedCompletionStatus(IntPtr port, out uint bytes, out UIntPtr key, out IntPtr overlapped, uint ms);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)] static extern bool QueryFullProcessImageNameW(IntPtr h, int flags, StringBuilder name, ref int size);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct AssocPort { public IntPtr Key; public IntPtr Port; }
+        const int JobObjectAssociateCompletionPortInformation = 7; const uint MsgNewProcess = 6;
+
+        readonly IntPtr _job, _port; readonly Thread _t; volatile bool _stop;
+        readonly Dictionary<int, string?> _seen = []; readonly List<IntPtr> _handles = [];
+        public string? Fehler { get; private set; }
+
+        JobBeobachter(IntPtr job, IntPtr port)
+        {
+            _job = job; _port = port;
+            _t = new Thread(Lesen) { IsBackground = true, Name = "T0776 Job-Beobachtung" }; _t.Start();
+        }
+
+        public static JobBeobachter? Neu()
+        {
+            var job = CreateJobObjectW(IntPtr.Zero, null); if (job == IntPtr.Zero) return null;
+            var port = CreateIoCompletionPort(new IntPtr(-1), IntPtr.Zero, UIntPtr.Zero, 1);
+            var info = new AssocPort { Key = job, Port = port };
+            if (port == IntPtr.Zero || !SetInformationJobObject(job, JobObjectAssociateCompletionPortInformation, ref info, (uint)System.Runtime.InteropServices.Marshal.SizeOf<AssocPort>()))
+            { if (port != IntPtr.Zero) CloseHandle(port); CloseHandle(job); return null; }
+            return new JobBeobachter(job, port);
+        }
+
+        /// <summary>Den gerade gestarteten Prozess in den Job nehmen (seine künftigen Kindprozesse kommen automatisch mit).</summary>
+        public void Aufnehmen(int pid)
+        {
+            var h = OpenProcess(0x0001 /* TERMINATE */ | 0x0100 /* SET_QUOTA */ | 0x1000 /* QUERY_LIMITED */, false, pid);
+            if (h == IntPtr.Zero) { Fehler = $"Prozess {pid} ließ sich nicht öffnen ({System.Runtime.InteropServices.Marshal.GetLastWin32Error()})."; return; }
+            try { if (!AssignProcessToJobObject(_job, h)) Fehler = $"Prozess {pid} ließ sich nicht in den Job nehmen ({System.Runtime.InteropServices.Marshal.GetLastWin32Error()})."; }
+            finally { CloseHandle(h); }
+            lock (_seen) _seen.TryAdd(pid, PfadVon(pid));
+        }
+
+        void Lesen()
+        {
+            while (!_stop)
+            {
+                if (!GetQueuedCompletionStatus(_port, out var msg, out _, out var ov, 50)) continue;
+                if (msg != MsgNewProcess) continue;
+                var pid = (int)ov.ToInt64();
+                // Handle offen halten, damit der Pfad auch nach dem Ende des Prozesses lesbar bleibt (und die PID nicht neu vergeben wird)
+                var h = OpenProcess(0x1000, false, pid);
+                string? path = null;
+                if (h != IntPtr.Zero) { path = Pfad(h); lock (_seen) _handles.Add(h); }
+                lock (_seen) { if (!_seen.TryGetValue(pid, out var alt) || alt is null) _seen[pid] = path; }
+            }
+        }
+
+        static string? Pfad(IntPtr h) { var sb = new StringBuilder(1024); var n = sb.Capacity; return QueryFullProcessImageNameW(h, 0, sb, ref n) ? sb.ToString(0, n) : null; }
+        static string? PfadVon(int pid) { var h = OpenProcess(0x1000, false, pid); if (h == IntPtr.Zero) return null; try { return Pfad(h); } finally { CloseHandle(h); } }
+
+        /// <summary>Nach dem Lauf: noch ausstehende Meldungen abholen (kurz), dann alle gesehenen Prozesse mit Pfad.</summary>
+        public List<(int Pid, string? Path)> Ende()
+        {
+            Thread.Sleep(100); _stop = true; _t.Join();
+            lock (_seen) return [.. _seen.Select(kv => (kv.Key, kv.Value))];
+        }
+
+        public void Dispose()
+        {
+            _stop = true; if (_t.IsAlive) _t.Join();
+            lock (_seen) foreach (var h in _handles) CloseHandle(h);
+            CloseHandle(_port); CloseHandle(_job);
+        }
     }
 
     /// <summary>Ende eines Falls: Status des Originals – „unverändert“, „geändert“ (deutlicher Hinweis) oder „nicht prüfbar (fremder Zugriff)“.</summary>

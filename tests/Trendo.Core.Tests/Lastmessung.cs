@@ -33,19 +33,94 @@ public static class Lastmessung
         return sw.Elapsed.TotalMilliseconds;
     }
 
-    public sealed record Messung(long Ms, double Faktor, double RefVor, double RefNach)
+    /// <param name="Waehrend">T-0804: Lastfaktor aus den begleitenden Stichproben während der Messung (1, wenn zu wenige Stichproben).</param>
+    public sealed record Messung(long Ms, double Faktor, double RefVor, double RefNach, double Waehrend = 1)
     {
         public double Grenze(long limit) => limit * Faktor;
-        public override string ToString() => $"{Ms} ms (Lastfaktor {Faktor:0.00}, Vergleich {RefVor:0} / {RefNach:0} ms)";
+        public override string ToString() => $"{Ms} ms (Lastfaktor {Faktor:0.00}, Vergleich {RefVor:0} / {RefNach:0} ms, während {Waehrend:0.00})";
     }
 
-    /// <summary>Misst <paramref name="a"/> mit Vergleichsmessung davor und danach.</summary>
+    /// <summary>T-0804: höchster Lastfaktor – wie <see cref="Lastvergleich.MaxFaktor"/> (Begründung dort). Darüber sagt die Messung nichts mehr aus.</summary>
+    public const double MaxFaktor = Lastvergleich.MaxFaktor;
+
+    /// <summary>Ein kurzer, fester Rechenhappen der begleitenden Stichprobe (1/40 der Vergleichsarbeit, unbelastet etwa 1,4 ms).</summary>
+    const long Happen = Work / 40;
+
+    /// <summary>T-0804: begleitende Last-Stichprobe auf eigenem Thread. Rechnet fortlaufend kurze, feste Happen und misst zweierlei:
+    /// <list type="bullet">
+    /// <item>die mittlere Dauer der Happen – sie steigt, wenn der Kern langsamer rechnet (z. B. weil sich zwei Threads einen Kern per Hyperthreading teilen);</item>
+    /// <item>den Rechenzeit-Anteil des Begleiters (eigene CPU-Zeit / Wanduhr, Windows: GetThreadTimes) – er sinkt, wenn mehr Threads rechnen wollen,
+    /// als Kerne da sind (Zeitscheiben). Diesen Anteil verfälscht Hyperthreading nicht.</item>
+    /// </list>
+    /// Wird der Rechner während der Messung langsamer (Lastspitze), zeigt sich das in mindestens einer der beiden Größen – auch wenn vor und nach der
+    /// Messung Ruhe war.</summary>
+    sealed class Begleiter : IDisposable
+    {
+        readonly Thread _t; volatile bool _stop; double _sum; int _n; readonly object _lock = new();
+        long _cpu0 = -1, _cpu; double _wall0, _wall;
+        public Begleiter()
+        {
+            _t = new Thread(() =>
+            {
+                var uhr = Stopwatch.StartNew();
+                while (!_stop)
+                {
+                    var t0 = uhr.Elapsed.TotalMilliseconds; GC.KeepAlive(Spin(Happen)); var t1 = uhr.Elapsed.TotalMilliseconds;
+                    var cpu = ThreadCpu();
+                    lock (_lock)
+                    {
+                        _sum += t1 - t0; _n++;
+                        if (cpu >= 0) { if (_cpu0 < 0) { _cpu0 = cpu; _wall0 = t1; } _cpu = cpu; _wall = t1; }
+                    }
+                }
+            }) { IsBackground = true, Name = "Lastmessung-Begleiter" };
+            _t.Start();
+        }
+        /// <summary>Mittlere Happen-Dauer, Anzahl und Rechenzeit-Anteil (NaN, wenn nicht messbar).</summary>
+        public (double Mittel, int Anzahl, double Anteil) Stand
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    var anteil = _cpu0 >= 0 && _wall - _wall0 > 20 ? (_cpu - _cpu0) / 10_000.0 / (_wall - _wall0) : double.NaN; // CPU-Zeit in 100-ns-Schritten
+                    return (_n == 0 ? 0 : _sum / _n, _n, anteil);
+                }
+            }
+        }
+        public void Dispose() { _stop = true; _t.Join(); }
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetCurrentThread();
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GetThreadTimes(IntPtr h, out long creation, out long exit, out long kernel, out long user);
+        /// <summary>CPU-Zeit (Kern + Benutzer) des aufrufenden Threads in 100-ns-Schritten; −1 außerhalb von Windows.</summary>
+        static long ThreadCpu() => OperatingSystem.IsWindows() && GetThreadTimes(GetCurrentThread(), out _, out _, out var k, out var u) ? k + u : -1;
+    }
+
+    /// <summary>Misst <paramref name="a"/> mit Vergleichsmessung davor und danach – und (T-0804) mit begleitenden Stichproben währenddessen.
+    /// <para>Faktor = größter aus (a) vorher/nachher wie bisher (kleinere der beiden Vergleichsarbeiten / Bezugswert) und (b) „während“ =
+    /// Vergleichsarbeit vorher / Bezugswert × größere der beiden Verlangsamungen des Begleiters: Happen-Dauer (während / Bezug) und
+    /// Rechenzeit-Anteil (Bezug / während). Der Bezug für (b) ist eine zweite Vergleichsarbeit vorher MIT Begleiter, also unter denselben
+    /// Bedingungen wie die Messung (einfädig bzw. alle Kerne belegt + Begleiter): die eigene Rechenlast der geprüften Arbeit kürzt sich heraus.
+    /// Ein Rückschritt im Code macht die Arbeit länger, nicht die Happen und nicht den Anteil – er bleibt rot (Test T0804Lastmessung).
+    /// Begrenzt auf 1 … <see cref="MaxFaktor"/>.</para></summary>
     public static Messung Measure(Action a, bool parallel)
     {
+        var bezug = parallel ? BaseParallelMs : BaseSingleMs;
         var r0 = Reference(parallel);
-        var sw = Stopwatch.StartNew(); a(); var ms = sw.ElapsedMilliseconds;
+        (double Mittel, int Anzahl, double Anteil) c0;
+        using (var b = new Begleiter()) { Reference(parallel); c0 = b.Stand; }
+        (double Mittel, int Anzahl, double Anteil) cw; long ms;
+        using (var b = new Begleiter()) { var sw = Stopwatch.StartNew(); a(); ms = sw.ElapsedMilliseconds; cw = b.Stand; }
         var r1 = Reference(parallel);
-        return new Messung(ms, Math.Max(1, Math.Min(r0, r1) / (parallel ? BaseParallelMs : BaseSingleMs)), r0, r1);
+        var vorNach = Math.Min(r0, r1) / bezug;
+        var waehrend = 1.0;
+        if (c0.Anzahl >= 3 && cw.Anzahl >= 3 && c0.Mittel > 0)
+        {
+            var happen = cw.Mittel / c0.Mittel;
+            var anteil = double.IsNaN(c0.Anteil) || double.IsNaN(cw.Anteil) || cw.Anteil <= 0 ? 1 : c0.Anteil / cw.Anteil;
+            waehrend = Math.Max(1, r0 / bezug) * Math.Max(happen, anteil); // schnellerer Rechner als der Bezug: Verlangsamung gegenüber seinem eigenen ruhigen Stand
+        }
+        return new Messung(ms, Math.Clamp(Math.Max(vorNach, waehrend), 1, MaxFaktor), r0, r1, waehrend);
     }
 
     /// <summary>Kleinste von <paramref name="n"/> Messungen (bezogen auf ihre Grenze) – wie die bisherigen Min2/Min3.</summary>

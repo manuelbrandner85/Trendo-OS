@@ -1,0 +1,38 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:01.65]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:02.53]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:02.56]   Starting:    Trendo.Core.Tests
+  Bestanden T-0804 Gegenprobe: dreifache Arbeit ohne Fremdlast (echter Rückschritt) bleibt über der Grenze – der Begleiter kürzt die eigene Last heraus(parallel: True) [12 s]
+  Standardausgabemeldungen:
+ parallel: ruhig 1048 ms (Lastfaktor 1,00, Vergleich 70 / 69 ms, während 1,00); dreifach 3216 ms (Lastfaktor 1,03, Vergleich 69 / 70 ms, während 1,03); Grenze 1362 ms × 1,03 = 1403 ms
+
+
+  Bestanden T-0804 Gegenprobe: dreifache Arbeit ohne Fremdlast (echter Rückschritt) bleibt über der Grenze – der Begleiter kürzt die eigene Last heraus(parallel: False) [9 s]
+  Standardausgabemeldungen:
+ einfädig: ruhig 777 ms (Lastfaktor 1,26, Vergleich 52 / 53 ms, während 1,26); dreifach 2330 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms, während 0,98); Grenze 1010 ms × 1,00 = 1010 ms
+
+
+  Bestanden T-0804: Lastfaktor bleibt zwischen 1 und MaxFaktor (4) [226 ms]
+  Standardausgabemeldungen:
+ 65 ms (Lastfaktor 1,29, Vergleich 52 / 52 ms, während 1,29)
+
+
+  Bestanden T-0804: Lastspitze nur während der Messung – vorher/nachher allein ergäbe Faktor 1, der Begleiter erkennt sie (Faktor > 1,3)(parallel: True) [6 s]
+  Standardausgabemeldungen:
+ parallel: ruhig 1045 ms (Lastfaktor 1,04, Vergleich 68 / 67 ms, während 1,04); mit Spitze 3969 ms (Lastfaktor 2,54, Vergleich 67 / 68 ms, während 2,54); 3,80× langsamer; vorher/nachher allein 1,00
+
+
+[xUnit.net 00:00:36.32]   Finished:    Trendo.Core.Tests
+  Bestanden T-0804: Lastspitze nur während der Messung – vorher/nachher allein ergäbe Faktor 1, der Begleiter erkennt sie (Faktor > 1,3)(parallel: False) [4 s]
+  Standardausgabemeldungen:
+ einfädig: ruhig 776 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms, während 1,00); mit Spitze 2626 ms (Lastfaktor 2,63, Vergleich 52 / 52 ms, während 2,63); 3,38× langsamer; vorher/nachher allein 1,00
+
+
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 5
+     Bestanden: 5
+ Gesamtzeit: 37,3332 Sekunden

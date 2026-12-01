@@ -1,0 +1,21 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.27]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:00.93]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:00.96]   Starting:    Trendo.Core.Tests
+  Bestanden T-0777 Q4: kein Test schreibt „übersprungen/BLOCKIERT/NICHT GETESTET“ nur in die Ausgabe und kehrt still zurück [160 ms]
+  Bestanden T-0777 Q4: kein Echtlauf-Test kehrt ohne Belegordner still zurück – er meldet „übersprungen“ [166 ms]
+  Bestanden T-0777 Q4: Netz-Tests schlucken Verbindungsfehler nicht – ohne Netz melden sie „übersprungen“ [128 ms]
+  Bestanden T-0804: LibreOffice-Kopie – zwanzig kurzlebige Kindprozesse (hostname.exe) werden alle beobachtet, auch unter künstlicher Last [2 s]
+  Bestanden T-0802 (M4_registry_storage): Lern-Sandbox liest die Ausgabe auch bei ausgelastetem Thread-Pool (echtes Python im Container) [279 ms]
+  Bestanden T-0802 (M3_output_flood): Ausgabeflut wird auch bei ausgelastetem Thread-Pool erkannt und abgebrochen, nicht erst an der Zeitgrenze [263 ms]
+  Bestanden T-0802 (C): Cli.Run – hält ein Unterprogramm die Ausgabe offen, ist das Ergebnis kein Erfolg (eigener Status, Meldung), auch bei Exit 0 [10 s]
+[xUnit.net 00:00:14.72]   Finished:    Trendo.Core.Tests
+  Bestanden T-0802 K2: Defender – unvollständig gelesene Ausgabe meldet nie „Keine Bedrohung gefunden“, auch bei Exit 0 [4 ms]
+  Bestanden T-0802 (N11_names): Erweiterung wird auch bei ausgelastetem Thread-Pool übersetzt und läuft – nicht „Zeitgrenze schon beim Übersetzen“ [68 ms]
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 9
+     Bestanden: 9
+ Gesamtzeit: 15,2664 Sekunden

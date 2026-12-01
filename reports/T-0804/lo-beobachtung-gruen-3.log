@@ -1,0 +1,18 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.26]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:00.92]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:00.95]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:03.20]   Finished:    Trendo.Core.Tests
+  Bestanden T-0804: LibreOffice-Kopie – zwanzig kurzlebige Kindprozesse (hostname.exe) werden alle beobachtet, auch unter künstlicher Last [2 s]
+  Standardausgabemeldungen:
+ eigene (22): PID 468 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 1928 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 5096 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 5480 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 10076 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 14788 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 16848 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 18020 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 19004 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 19064 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 25688 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 27440 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 28008 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 28188 conhost.exe: C:\Windows\System32\conhost.exe; PID 28620 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 35060 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 36512 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 36892 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37140 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37600 soffice.exe: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-945955\libreoffice\program\soffice.exe; PID 37904 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 38596 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE
+
+
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 1
+     Bestanden: 1
+ Gesamtzeit: 3,6298 Sekunden
