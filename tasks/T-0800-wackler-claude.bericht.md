@@ -76,6 +76,8 @@ Die Änderung an `Cli` wirkt aber auf alle Werkzeugaufrufe über `Cli.Run`/`RunS
 - `src/Trendo.App/MainWindow.ClaudeOperate.cs`
 - `src/Trendo.App/MainWindow.ClaudeBridge.cs` (Korrekturrunde 1)
 - `src/Trendo.Core/W2/ClaudeExtras.cs` (Korrekturrunde 1, nur `MaxPromptButtons`)
+- `src/Trendo.App/MainWindow.OsPrograms.cs` (Korrekturrunde 2)
+- `tests/Trendo.App.Tests/OsStylesUiTests.cs` (Korrekturrunde 2, ein neuer Test)
 - `tests/Trendo.Core.Tests/GameplayTests.cs`
 - `tests/Trendo.Core.Tests/TonMedienT0732Tests.cs`
 - `tests/Trendo.Core.Tests/T0776FremdnachlaufTests.cs` (nur `T0776_LoKopie.Run`)
@@ -137,5 +139,38 @@ Die Änderung an `Cli` wirkt aber auf alle Werkzeugaufrufe über `Cli.Run`/`RunS
 - Der Lauf über alle Programme lief nur im Standard-Stil „trendo“. Die Systemstile Windows/Mac/GNOME (`OsPrograms.MenuHeader`) sind nur über den Baustein-Test mit derselben Kopf-Form abgedeckt, nicht im Fenster.
 - Auf Programmen mit mehr als 100 Knöpfen werden weiter Knöpfe abgeschnitten.
 
+## Korrekturrunde 2 (K-a, K-b)
+
+**K-a – Menü-Spiegel umging gesperrte Knöpfe** (`src/Trendo.App/MainWindow.OsPrograms.cs`)
+- Vorher: `OsMenuModel` löste `RaiseEvent(Click)` auch auf gesperrten Knöpfen aus. `ToMenuItem` übernahm den Sperr- und Sichtbarkeitszustand nicht.
+- Betroffen waren alle drei Systemstile, denn alle laufen über `ToMenuItem`: Windows-Ersatzleiste, wenn die Hülle keine eigene Menüleiste hat; Mac-Menüleiste; GNOME-Hauptmenü.
+- Jetzt:
+  - `OsMenuItem` kennt den Quell-Knopf.
+  - `IsEnabled` und `IsVisible` des Menüeintrags sind live an den Knopf gebunden.
+  - `Run` (Menüklick, `OsRunMenu`) tut nichts, wenn der Knopf ausgeblendet oder gesperrt ist; dabei zählt auch eine gesperrte Elternfläche (`IsEffectivelyEnabled`).
+- Plan-Weg und Brücke sehen den gesperrten Eintrag nicht bzw. können ihn nicht drücken (`IsEffectivelyEnabled`/`IsVisible`).
+- Die Hülle-Menüleiste (`MainWindow.MenuBar.cs`) prüft schon seit T-0710 den gespiegelten Knopf (`Enabled` sowie `CanRun` im Klick). Dort war nichts zu ändern.
+- Test `OsStyles_Ui.Gnome_menue_folgt_gesperrtem_knopf` (Stil GNOME, Programm „bild“, Knopf `prog-cmd-img-zoom-100`):
+  - gesperrt: Eintrag gesperrt; Menüklick, `OsRunMenu`, Plan-Weg und Brücke `klicken` lösen nichts aus;
+  - ausgeblendet: Eintrag ausgeblendet;
+  - entsperrt: Menüklick und Brücke lösen wieder aus.
+- Rot-Grün: mit altem `OsPrograms.cs` rot (gesperrter Knopf, Menüeintrag blieb bedienbar), jetzt grün.
+- Rest: Ist nur eine Elternfläche gesperrt, der Knopf selbst aber nicht, bleibt der Menüeintrag sichtbar aktiv. Der Klick tut dann aber nichts, und der Plan meldet den Schritt als ausgeführt. Kein Sicherheitsproblem, nur eine ungenaue Meldung.
+
+**K-b – Wächter-Rückrufnamen** (`AdressName`)
+- Die Verbliste war nicht robust: `announceAddress` und `welcomeHost` rutschten durch.
+- Neue Regel: Als Adresse gilt ein Name nur, wenn
+  - der letzte Wortteil ein Adress-Wort ist UND alle Wortteile davor bekannte Beinamen sind (my, server, public, local, api, web, app, proxy, dev, test …), oder
+  - der Name in derselben Datei mit einer Zeichenkette belegt wird (`const fooHost = '127.0.0.1'`).
+- Steht der Name in der Datei als Funktion (`function x`, `x = (…) =>`), ist er immer ein Rückruf.
+- Bewusst in Kauf genommene Fehlalarme auf der sicheren Seite: unbekannte Vorsilben wie `bindHost` oder `fooHost` ohne Belegung in der Datei werden gemeldet. Abhilfe: Namen in der Datei belegen oder Beinamen-Liste ergänzen.
+- Tests: `Muster_treffen` +4 (announceAddress, welcomeHost, apiHost, bindHost als dokumentierter Fehlalarm), `Zeilen_treffen` +3 (Belegung bzw. Funktion in derselben Datei).
+- Rot-Grün: Gegen die Logik der Korrekturrunde 1 sind 4 rot, jetzt 97/97 grün. `Nur_lokal` grün, also keine neuen Fehlalarme im Repo.
+
+**Gezielte Läufe**
+- Core `T0796NurLokalTests` 97/97.
+- App `T0800ClaudePlanUi`, `ClaudeOperate_Ui`, `ClaudeBridge_Ui`, `OsStyles_Ui` → 31/31 (`reports/T-0800/korrektur2-app-final.log`).
+- Belege: `reports/T-0800/rot-korrektur2.txt`, `korrektur2-*.log`.
+
 ## Status
-Umgesetzt, gezielt getestet, Branch gepusht (Korrekturrunde 1 als eigener Commit). Merge und Release nur nach OK.
+Umgesetzt, gezielt getestet, Branch gepusht (Korrekturrunden 1 und 2 als eigene Commits). Merge und Release nur nach OK.

@@ -1,0 +1,13 @@
+T-0800 Korrekturrunde 2 – Rot-Grün-Belege (Rot gegen den Stand der Korrekturrunde 1, e8e0eb764)
+
+K-a GNOME-Hauptmenü und gesperrter Knopf (OsStyles_Ui.Gnome_menue_folgt_gesperrtem_knopf)
+  Rot:  [FAIL] Assert.False() Failure – Expected: False, Actual: True
+        (OsStylesUiTests.cs, erste Prüfung: Menüeintrag blieb bei gesperrtem Knopf bedienbar)
+  Grün: Total 1, Failed 0 – gesperrt: Menüklick, OsRunMenu, Plan-Weg, Brücke lösen nichts aus;
+        ausgeblendet: Eintrag ausgeblendet; entsperrt: Menüklick und Brücke wirken wieder
+K-b Wächter-Rückrufnamen (T0796NurLokalTests)
+  Rot:  4 von 97 nicht bestanden – welcomeHost, announceAddress, „function serverHost …“,
+        „const welcomeHost = () => …“
+  Grün: 97/97, Nur_lokal grün
+
+Rohlogs: korrektur2-gnome-rot.log, korrektur2-waechter-rot.log, korrektur2-waechter-gruen.log, korrektur2-app-final.log

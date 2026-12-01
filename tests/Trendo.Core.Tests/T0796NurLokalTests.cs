@@ -110,44 +110,69 @@ public class T0796NurLokalTests
         return text[(k + 1)..(e + 1)] is "return" or "typeof" or "case" or "in" or "of" or "delete" or "void" or "throw" or "new" or "yield" or "await";
     }
 
-    /// <summary>T-0800: sieht der Name eines zweiten listen-Arguments nach einer Adresse aus (dann ist es kein Rückruf)? Typische ganze Namen wie bisher
-    /// (host, bindaddr, listenHost …) oder – Korrekturrunde 1 (K1) – ein Name, dessen LETZTER Wortteil host/hostname/addr/address/ip/iface/interface/localhost
-    /// ist (myHost, serverIp, HOST_ADDR, publicHost). Beginnt er mit einem Verb (log, print, show, bind, get, handle, on …), ist es ein Rückruf
-    /// (logAddress, printHost, showIp, bindRoutes, handleHost, onBind).</summary>
-    internal static bool AdressName(string name)
+    /// <summary>T-0800: sieht der Name eines zweiten listen-Arguments nach einer Adresse aus (dann ist es kein Rückruf)?
+    /// <list type="bullet">
+    /// <item>Typische ganze Namen wie bisher: host, hostname, addr, address, bind, bindAddr, ip, ipAddress, iface, interface, listenHost, serverHost, localhost.</item>
+    /// <item>Korrekturrunde 2 (K-b): sonst nur, wenn der LETZTE Wortteil ein Adress-Wort ist (host, hostname, addr, address, ip, iface, interface, localhost)
+    /// UND jeder Wortteil davor ein bekannter Beiname aus <see cref="Beinamen"/> ist (myHost, serverIp, HOST_ADDR, publicHost, apiHost).
+    /// Unbekannte Vorsilben (logAddress, announceAddress, welcomeHost, printHost, showIp, handleHost) gelten als Rückruf – also als Treffer.
+    /// Das ist bewusst die sichere Seite: Ein ungewöhnlicher Adress-Name wie bindHost oder fooHost meldet sich, bis er in der Datei mit einer
+    /// Zeichenkette belegt wird (<paramref name="zugewiesen"/>, z. B. <c>const fooHost = '127.0.0.1'</c>) oder in die Beinamen-Liste kommt.</item>
+    /// <item>Ein Name, der in derselben Datei als Funktion steht (<c>function x</c>, <c>x = (…) =&gt;</c>, <c>x = function</c>), ist immer ein Rückruf.</item>
+    /// </list></summary>
+    internal static bool AdressName(string name, IReadOnlySet<string>? zugewiesen = null, IReadOnlySet<string>? funktionen = null)
     {
+        if (funktionen?.Contains(name) == true) return false;
+        if (zugewiesen?.Contains(name) == true) return true;
         if (Regex.IsMatch(name, @"^(?i:host(?:name)?|addr(?:ess)?|bind(?:addr(?:ess)?)?|ip(?:addr(?:ess)?)?|iface|interface|listen(?:host|addr(?:ess)?)|server(?:host|addr(?:ess)?)|localhost)$")) return true;
         var teile = Regex.Matches(name, @"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])").Select(m => m.Value.ToLowerInvariant()).ToList();
-        if (teile.Count < 2 || Verben.Contains(teile[0])) return false;
-        return teile[^1] is "host" or "hostname" or "addr" or "address" or "ip" or "iface" or "interface" or "localhost";
+        if (teile.Count < 2 || !AdressWort(teile[^1])) return false;
+        return teile.Take(teile.Count - 1).All(t => Beinamen.Contains(t) || AdressWort(t));
     }
 
-    /// <summary>T-0800 K1: Vorsilben, mit denen Rückruf-Namen typischerweise beginnen.</summary>
-    static readonly HashSet<string> Verben = ["on", "handle", "log", "print", "show", "bind", "get", "set", "check", "resolve", "lookup", "format", "parse", "validate",
-        "update", "use", "fetch", "find", "load", "read", "write", "send", "emit", "notify", "report", "display", "render", "make", "create", "init", "start", "do", "run", "when", "after", "before"];
+    static bool AdressWort(string t) => t is "host" or "hostname" or "addr" or "address" or "ip" or "iface" or "interface" or "localhost";
+
+    /// <summary>T-0800 Korrekturrunde 2: Beinamen vor einem Adress-Wort, die eine Adresse beschreiben (keine Verben).</summary>
+    static readonly HashSet<string> Beinamen = ["my", "the", "server", "srv", "public", "local", "listen", "listening", "http", "https", "api", "web", "app", "default", "own",
+        "target", "dev", "proxy", "ws", "socket", "internal", "external", "lan", "wan", "test", "mock", "fake", "stub", "dummy", "backend", "frontend", "service",
+        "upstream", "remote", "client", "current", "config", "cfg", "env", "admin", "metrics", "debug", "health", "preview", "static", "loopback", "bound", "real", "base"];
+
+    /// <summary>T-0800 Korrekturrunde 2: Namen, die in der Datei mit einer Zeichenkette (Adresse) belegt werden, und Namen, die dort als Funktion stehen.</summary>
+    internal static (HashSet<string> Zugewiesen, HashSet<string> Funktionen) DateiNamen(IEnumerable<string> zeilen)
+    {
+        var z = new HashSet<string>(StringComparer.Ordinal); var f = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var l in zeilen)
+        {
+            foreach (Match m in Regex.Matches(l, @"(?<![\w$.])(?<n>[A-Za-z_$][\w$]*)\s*=\s*['""`]")) z.Add(m.Groups["n"].Value);
+            foreach (Match m in Regex.Matches(l, @"\bfunction\s+(?<n>[A-Za-z_$][\w$]*)|(?<![\w$.])(?<n>[A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)")) f.Add(m.Groups["n"].Value);
+        }
+        return (z, f);
+    }
 
     /// <summary>Trifft eines der Muster diese Zeile (je Dateiart)?</summary>
-    internal static bool MusterTreffer(string ext, string line)
+    internal static bool MusterTreffer(string ext, string line, IReadOnlySet<string>? zugewiesen = null, IReadOnlySet<string>? funktionen = null)
     {
         line = EineZeile(line);
-        return Muster.Any(m => m.Ext.Contains(ext) && m.Rx.Matches(line).Any(x => !(x.Groups["name"] is { Success: true } g && AdressName(g.Value))))
+        return Muster.Any(m => m.Ext.Contains(ext) && m.Rx.Matches(line).Any(x => !(x.Groups["name"] is { Success: true } g && AdressName(g.Value, zugewiesen, funktionen))))
             || (HttpServerModul.IsMatch(line) && !HttpServerLokal.IsMatch(line));
     }
 
     /// <summary>T-0800: Entscheidung des Wächters für eine (ggf. zusammengezogene) Zeile – wörtlich verbotene Schreibweise oder Muster.</summary>
-    internal static bool Treffer(string ext, string line) => Verboten.Any(v => line.Contains(v, StringComparison.OrdinalIgnoreCase)) || MusterTreffer(ext, line);
+    internal static bool Treffer(string ext, string line, IReadOnlySet<string>? zugewiesen = null, IReadOnlySet<string>? funktionen = null) =>
+        Verboten.Any(v => line.Contains(v, StringComparison.OrdinalIgnoreCase)) || MusterTreffer(ext, line, zugewiesen, funktionen);
 
     /// <summary>T-0800: Fundstellen einer Datei (Zeilennummer ab 1, zusammengezogene Zeile) – dieselbe Logik wie im Lauf über das Repo.</summary>
     internal static List<(int Nr, string Line)> TrefferZeilen(string[] zeilen, string ext)
     {
         var res = new List<(int, string)>();
+        var (zugewiesen, funktionen) = DateiNamen(zeilen); // T-0800 Korrekturrunde 2
         for (var i = 1; i <= zeilen.Length; i++)
         {
             var line = zeilen[i - 1];
             // T-0799: offener Aufruf (mehr „(“/„[“ als „)“/„]“) – bis zu 5 Folgezeilen dazunehmen, damit „listen(⏎ 8080⏎)“ und
             // subprocess.run([⏎ "python", "-m", "http.server" …]) erkannt werden
             for (var k = i; k < Math.Min(zeilen.Length, i + 5) && OffeneKlammern(line, ext) > 0; k++) line += "\n" + zeilen[k];
-            if (Treffer(ext, line)) res.Add((i, line));
+            if (Treffer(ext, line, zugewiesen, funktionen)) res.Add((i, line));
         }
         return res;
     }
@@ -256,6 +281,11 @@ public class T0796NurLokalTests
     [InlineData(".js", "server.listen(port, printHost);", true)]
     [InlineData(".js", "app.listen(PORT, bindRoutes);", true)]
     [InlineData(".js", "app.listen(PORT, showIp);", true)]
+    // Korrekturrunde 2 (K-b): unbekannte Vorsilbe = Rückruf
+    [InlineData(".js", "server.listen(port, announceAddress);", true)]
+    [InlineData(".js", "server.listen(port, welcomeHost);", true)]
+    [InlineData(".js", "server.listen(port, apiHost);", false)]
+    [InlineData(".js", "server.listen(port, bindHost);", true)] // dokumentierter Fehlalarm auf der sicheren Seite
     [InlineData(".py", "BIND_HOST = \"0.0.0.0\"", true)]
     [InlineData(".cs", "var bindAddr = IPAddress.Any; var l = new TcpListener(bindAddr, port);", true)]
     [InlineData(".cs", "var bindAddr = IPAddress.Loopback; var l = new TcpListener(bindAddr, port);", false)]
@@ -278,6 +308,10 @@ public class T0796NurLokalTests
     [InlineData(".py", "doc = '''Don't'''; srv = HTTPServer((\n    \"\", 8000), H)", true)]
     [InlineData(".py", "doc = \"\"\"Er sagt \"Hallo\" \"\"\"; srv = HTTPServer((\n    \"\", 8000), H)", true)]
     [InlineData(".py", "doc = '''Don't'''; srv = HTTPServer((\n    '127.0.0.1', 8000), H)", false)]
+    // Korrekturrunde 2 (K-b): Datei-Kontext – mit Zeichenkette belegter Name ist Adresse, als Funktion definierter Name ist Rückruf
+    [InlineData(".js", "const fooHost = '127.0.0.1';\nserver.listen(port, fooHost);", false)]
+    [InlineData(".js", "function serverHost() { console.log('bereit'); }\nserver.listen(port, serverHost);", true)]
+    [InlineData(".js", "const welcomeHost = () => console.log('hallo');\nserver.listen(port, welcomeHost);", true)]
     public void Zeilen_treffen(string ext, string text, bool hit) =>
         Assert.Equal(hit, TrefferZeilen(text.Split('\n'), ext).Count > 0);
 
