@@ -27,7 +27,9 @@ public static class Cli
         {
             var started = Stopwatch.StartNew();
             using var p = Process.Start(psi)!;
-            var o = p.StandardOutput.ReadToEndAsync(); var e = p.StandardError.ReadToEndAsync();
+            // T-0800: Ausgabe auf eigenen Threads lesen statt über den Thread-Pool. Unter Volllast (viele blockierte Pool-Threads) kam das Auslesen
+            // sonst erst nach Ablauf der Wartezeit dran – der Lauf galt als erfolgreich (Exit 0), die Ausgabe war aber leer.
+            var o = ReadAll(p.StandardOutput); var e = ReadAll(p.StandardError);
             if (!p.WaitForExit(timeoutMs)) { try { p.Kill(true); } catch { } return new(-2, o.IsCompleted ? o.Result : "", "Zeitüberschreitung"); }
             // Ein Kindprozess kann die geerbte Ausgabe offen halten: nicht unbegrenzt auf das Ende der Ausgabe warten
             // T-0620: auf langsamen oder ausgelasteten Rechnern braucht das Auslesen länger – der Rest des Zeitlimits, mindestens 10 s
@@ -36,6 +38,10 @@ public static class Cli
         }
         catch (Exception ex) { return new(-1, "", ex.Message); }
     }
+
+    /// <summary>T-0800: liest einen Datenstrom bis zum Ende auf einem eigenen Thread (unabhängig von einem ausgelasteten Thread-Pool).</summary>
+    static Task<string> ReadAll(StreamReader r) =>
+        Task.Factory.StartNew(r.ReadToEnd, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
     /// <summary>Exitcode von <see cref="RunStreamAsync"/> nach „Abbrechen“.</summary>
     public const int Cancelled = -3;
@@ -57,13 +63,16 @@ public static class Cli
         {
             onStart?.Invoke(p.Id);
             var o = new System.Text.StringBuilder(); var e = new System.Text.StringBuilder();
-            async Task Pump(StreamReader r, System.Text.StringBuilder sb)
+            // T-0800: Zeilen auf eigenen Threads lesen (nicht über den Thread-Pool) – unter Volllast blieb die Ausgabe sonst liegen und das
+            // gestartete Programm blockierte beim Schreiben
+            void Pump(StreamReader r, System.Text.StringBuilder sb)
             {
-                try { while (await r.ReadLineAsync().ConfigureAwait(false) is { } l) { lock (sb) sb.AppendLine(l); onLine?.Invoke(l); } }
+                try { while (r.ReadLine() is { } l) { lock (sb) sb.AppendLine(l); onLine?.Invoke(l); } }
                 catch (Exception ex) when (ex is IOException or ObjectDisposedException) { }
             }
             string Text(System.Text.StringBuilder sb) { lock (sb) return sb.ToString(); }
-            var pumps = Task.WhenAll(Task.Run(() => Pump(p.StandardOutput, o)), Task.Run(() => Pump(p.StandardError, e)));
+            Task Own(Action a) => Task.Factory.StartNew(a, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            var pumps = Task.WhenAll(Own(() => Pump(p.StandardOutput, o)), Own(() => Pump(p.StandardError, e)));
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
             limit.CancelAfter(timeoutMs);
             try { await p.WaitForExitAsync(limit.Token).ConfigureAwait(false); }

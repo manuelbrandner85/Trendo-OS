@@ -59,6 +59,11 @@ public partial class MainWindow
                     if (label.Length is > 0 and <= 60) buttons.Add(new(n, label));
                     break;
                 }
+                // T-0800: Einträge eines Überlauf-Menüs (MenuFlyout, z. B. „Mehr ▾“) wie Knöpfe – PageControls liefert sie nur unter einem bedienbaren
+                // Öffner und Eltern-Eintrag (T-0799 M1), damit gilt im Plan-Weg dieselbe Sperr-Regel wie in der MCP-Brücke
+                case MenuItem mi when mi.Name is { Length: > 0 } n && mi.IsEffectivelyEnabled && !n.StartsWith("claude-", StringComparison.Ordinal) && mi.Header?.ToString() is { Length: > 0 and <= 60 } label:
+                    buttons.Add(new(n, label));
+                    break;
                 case TextBlock t when t.Text is { Length: >= 3 and <= 160 } s && t.FindLogicalAncestorOfType<Button>() is null && texts.Count < 40 && !texts.Contains(s):
                     texts.Add(s); break;
             }
@@ -215,6 +220,7 @@ public partial class MainWindow
                     case ("feld", TextBox tb) when tb.IsEffectivelyEnabled: tb.Focus(); tb.Text = s.Value; ok = true; break; // wie getippt – beim Verlassen übernimmt das Programm
                     case ("wahl", ComboBox cb) when cb.IsEffectivelyEnabled && cb.Items.FirstOrDefault(i => ItemText(i).Equals(s.Value, StringComparison.OrdinalIgnoreCase)) is { } item: cb.SelectedItem = item; ok = true; break;
                     case ("klick", Button b) when b.IsEffectivelyEnabled: b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); ok = true; break;
+                    case ("klick", MenuItem m) when m.IsEffectivelyEnabled: m.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); ok = true; break; // T-0800: Überlauf-Menü (nur unter bedienbarem Öffner gefunden)
                     default: ok = ClaudeApplyExtra(plan.Page, s) || ClaudeMusicApply(plan.Page, s); break;
                 }
                 await _ui.InvokeAsync(() => { }, DispatcherPriority.Background); // Seite zeichnet sich nach jedem Schritt neu

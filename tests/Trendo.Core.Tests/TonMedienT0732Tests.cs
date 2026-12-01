@@ -20,6 +20,7 @@ public class TonMedienT0732Tests
     public async Task Record_until_stop_with_level()
     {
         var dir = Dir(); var wav = Path.Combine(dir, "aufnahme.wav");
+        var wall = System.Diagnostics.Stopwatch.StartNew(); // T-0800: Wanduhr ab dem Start – Obergrenze der WAV-Länge
         // Tonquelle in Echtzeit (-re) statt Mikrofon – FFmpeg, WAV-Schreiben, Pegelstrom und Stopp sind echt
         using var rec = MicRecorder.Start("ffmpeg", ["-re", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100:duration=600"], wav);
         var t = System.Diagnostics.Stopwatch.StartNew();
@@ -28,12 +29,14 @@ public class TonMedienT0732Tests
         Assert.InRange(rec.Level, 0.05, 1.0); // Sinus aus lavfi hat Amplitude 1/8
         Assert.InRange(MicRecorder.Db(rec.Level), -30, 0);
         var secs = rec.Seconds;
-        var got = rec.Stop();
+        var got = rec.Stop(); var wallSecs = wall.Elapsed.TotalSeconds;
         Assert.Equal(wav, got);
         var a = AudioFile.Read(wav); // wirft bei kaputtem Kopf
         Assert.Equal(44100, a.Rate); Assert.Equal(1, a.Channels);
         Assert.InRange(a.Seconds, secs - 0.5, secs + 1.0);
-        Assert.True(a.Seconds is > 2.0 and < 15, $"Länge {a.Seconds}");
+        // T-0800 (Wackler unter Volllast, „Länge 23,5“): die feste Obergrenze 15 s passte nicht, wenn der Testfaden nach Task.Delay erst spät
+        // wieder drankam – die Aufnahme lief dann zu Recht länger. Aussage bleibt: nicht länger als wirklich aufgenommen (Wanduhr bis Stopp)
+        Assert.True(a.Seconds > 2.0 && a.Seconds <= wallSecs + 1.0, $"Länge {a.Seconds}, Wanduhr bis Stopp {wallSecs}");
         Assert.InRange(AudioEdit.PeakDb(a), -24, 0);
         Assert.False(rec.Running);
     }
