@@ -1,0 +1,68 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0802\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0802\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:03.37]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:04.29]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:04.32]   Starting:    Trendo.Core.Tests
+  Bestanden T-0802 (M4_registry_storage): Lern-Sandbox liest die Ausgabe auch bei ausgelastetem Thread-Pool (echtes Python im Container) [417 ms]
+  Standardausgabemeldungen:
+ nach 0,3 s: „REG 0“ ok
+
+
+[xUnit.net 00:00:25.73]     T-0802 (M3_output_flood): Ausgabeflut wird auch bei ausgelastetem Thread-Pool erkannt und abgebrochen, nicht erst an der Zeitgrenze [FAIL]
+[xUnit.net 00:00:25.73]       abgebrochen: Zeitgrenze von 20 s überschritten
+[xUnit.net 00:00:25.73]       Stack Trace:
+[xUnit.net 00:00:25.73]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0802\tests\Trendo.Core.Tests\T0802WacklerTests.cs(50,0): at Trendo.Core.Tests.T0802Wackler.Lernsandbox_flut_unter_last()
+[xUnit.net 00:00:25.73]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:25.73]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:25.73]       Output:
+[xUnit.net 00:00:25.73]         abgebrochen: Zeitgrenze von 20 s überschritten
+  Fehler T-0802 (M3_output_flood): Ausgabeflut wird auch bei ausgelastetem Thread-Pool erkannt und abgebrochen, nicht erst an der Zeitgrenze [20 s]
+  Fehlermeldung:
+   abgebrochen: Zeitgrenze von 20 s überschritten
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0802Wackler.Lernsandbox_flut_unter_last() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0802\tests\Trendo.Core.Tests\T0802WacklerTests.cs:line 50
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Standardausgabemeldungen:
+ abgebrochen: Zeitgrenze von 20 s überschritten
+
+
+[xUnit.net 00:00:35.76]     T-0802 (C): Cli.Run – hält ein Unterprogramm die Ausgabe offen, ist das Ergebnis kein Erfolg (eigener Status, Meldung), auch bei Exit 0 [FAIL]
+[xUnit.net 00:00:35.76]       Assert.False() Failure
+[xUnit.net 00:00:35.76]       Expected: False
+[xUnit.net 00:00:35.76]       Actual:   True
+[xUnit.net 00:00:35.76]       Stack Trace:
+[xUnit.net 00:00:35.76]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0802\tests\Trendo.Core.Tests\T0802WacklerTests.cs(80,0): at Trendo.Core.Tests.T0802Wackler.Cli_unvollstaendig_ist_kein_erfolg()
+[xUnit.net 00:00:35.76]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:00:35.76]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:35.76]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:35.76]       Output:
+[xUnit.net 00:00:35.76]         Exit 0 nach 10,0 s, Fehler „Ausgabe unvollständig: ein gestartetes Unterprogramm läuft noch.“
+  Fehler T-0802 (C): Cli.Run – hält ein Unterprogramm die Ausgabe offen, ist das Ergebnis kein Erfolg (eigener Status, Meldung), auch bei Exit 0 [10 s]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0802Wackler.Cli_unvollstaendig_ist_kein_erfolg() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0802\tests\Trendo.Core.Tests\T0802WacklerTests.cs:line 80
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Standardausgabemeldungen:
+ Exit 0 nach 10,0 s, Fehler „Ausgabe unvollständig: ein gestartetes Unterprogramm läuft noch.“
+
+
+[xUnit.net 00:00:36.80]   Finished:    Trendo.Core.Tests
+  Bestanden T-0802 (N11_names): Erweiterung wird auch bei ausgelastetem Thread-Pool übersetzt und läuft – nicht „Zeitgrenze schon beim Übersetzen“ [1 s]
+  Standardausgabemeldungen:
+ nach 1,0 s: Ok=True 
+
+
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 4
+     Bestanden: 2
+     Nicht bestanden: 2
+ Gesamtzeit: 38,4184 Sekunden

@@ -213,20 +213,27 @@ public class T0766_Gegenpruefung2(ITestOutputHelper log)
         // Junction als Ziel und auf dem Weg: sofort abgewiesen, außerhalb entsteht nichts
         var outside = Path.Combine(Path.GetDirectoryName(data)!, "draussen"); Directory.CreateDirectory(outside);
         var mk = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{Path.Combine(data, "j")}\" \"{outside}\"") { CreateNoWindow = true, UseShellExecute = false })!; mk.WaitForExit();
-        if (Directory.Exists(Path.Combine(data, "j")))
+        var junction = Directory.Exists(Path.Combine(data, "j"));
+        if (junction)
         {
+            // T-0802 (Wackler unter Volllast): Vergleichsmessung im selben Lauf – zwei gewöhnliche Läufe desselben Moduls (abgewiesener Gerätename,
+            // gleicher Weg bis zur Namensprüfung). „Sofort abgewiesen“ heißt: nicht langsamer als 2 s bzw. das Doppelte dieser Vergleichsläufe.
+            var vgl = Stopwatch.StartNew();
+            ExtensionSandbox.Run(w, [], "nul.txt"u8.ToArray(), new(data), Fast); ExtensionSandbox.Run(w, [], "aux"u8.ToArray(), new(data), Fast);
+            var grenze = TimeSpan.FromTicks(Math.Max(TimeSpan.FromSeconds(2).Ticks, 2 * vgl.Elapsed.Ticks));
             var sw = Stopwatch.StartNew();
             Assert.Contains("Code 28", ExtensionSandbox.Run(w, [], "j"u8.ToArray(), new(data), Fast).Error);
             Assert.Contains("Code 28", ExtensionSandbox.Run(w, [], "j/x.txt"u8.ToArray(), new(data), Fast).Error);
-            Assert.True(sw.Elapsed < TimeSpan.FromSeconds(2), sw.Elapsed.ToString());
+            log.WriteLine($"Junction abgewiesen in {sw.Elapsed.TotalMilliseconds:0} ms, Vergleich {vgl.Elapsed.TotalMilliseconds:0} ms, Grenze {grenze.TotalMilliseconds:0} ms");
+            Assert.True(sw.Elapsed < grenze, $"{sw.Elapsed} (Grenze {grenze}, Vergleich {vgl.Elapsed})");
             Assert.Empty(Directory.EnumerateFileSystemEntries(outside));
             Directory.Delete(Path.Combine(data, "j"));
         }
-        else log.WriteLine("mklink /J nicht möglich – Junction-Teil übersprungen");
         // Ordner zählen mit: 999 Einträge vorhanden, neue Datei in neuem Ordner braucht zwei → Grenze
         Directory.Delete(Path.Combine(data, "ordner"));
         for (var i = 0; i < ExtensionSandbox.MaxDataFiles - 1; i++) Directory.CreateDirectory(Path.Combine(data, "d" + i));
         Assert.Contains("Datenordner-Grenze", ExtensionSandbox.Run(w, [], "neu/datei.txt"u8.ToArray(), new(data), Fast).Error);
         Assert.False(Directory.Exists(Path.Combine(data, "neu")));
+        if (!junction) Ueberspringen.Weil("mklink /J nicht möglich – Junction-Teil nicht geprüft (T-0802: als Überspringen gemeldet statt still).");
     }
 }

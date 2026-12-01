@@ -69,11 +69,14 @@ public sealed partial class MainWindow
         new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), MinWidth = 210, Children = { new TextBlock { Text = label }, Pos(new TextBlock { Text = shortcut, Opacity = 0.6, Margin = new Thickness(24, 0, 0, 0) }, 1) } };
 
     /// <summary>T-0800 Korrekturrunde 2: Knopf bedienbar? Eigener Zustand (gesperrt/ausgeblendet) und gesperrte Eltern zählen.</summary>
-    static bool Bedienbar(Button b) => b.IsVisible && b.IsEffectivelyEnabled;
+    static bool Bedienbar(Button b) => ClaudeBedienbar(b); // T-0802: auch ausgeblendete oder gesperrte Elternflächen zählen
 
     /// <summary>Menüeintrag zu einem Knopf. T-0800 Korrekturrunde 2: Gesperrt und Sichtbar folgen dem Knopf live (Bindung), der Klick prüft zusätzlich
     /// – so löst weder die Oberfläche noch Claude (Plan-Weg, Brücke) einen gesperrten Knopf über den Menü-Spiegel aus. Gilt für alle Stile (Windows-Ersatzleiste,
     /// Mac-Menüleiste, GNOME-Hauptmenü), die alle über diese Stelle laufen.</summary>
+    /// <summary>T-0802: Kennzeichen eines Menüeintrags, der im Systemstil einen Knopf spiegelt.</summary>
+    public sealed record OsSpiegel(Button Knopf);
+
     static MenuItem ToMenuItem(OsMenuItem i)
     {
         var m = new MenuItem { Name = "menu-" + i.Name, Header = MenuHeader(i.Label, i.Shortcut) };
@@ -81,6 +84,7 @@ public sealed partial class MainWindow
         {
             m.Bind(Avalonia.Input.InputElement.IsEnabledProperty, b.GetObservable(Avalonia.Input.InputElement.IsEnabledProperty));
             m.Bind(Visual.IsVisibleProperty, b.GetObservable(Visual.IsVisibleProperty));
+            m.Tag = new OsSpiegel(b); // T-0802: Claude prüft den gespiegelten Knopf mit (gesperrte/ausgeblendete Elternfläche)
         }
         m.Click += (_, _) => i.Run();
         return m;

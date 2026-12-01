@@ -405,4 +405,43 @@ public class OsStyles_Ui
         }
         finally { Back(w ?? w0); try { Directory.Delete(folder, true); } catch (IOException) { } }
     }
+    [AvaloniaTheory(DisplayName = "T-0802 B1: GNOME-Hauptmenü – Knopf selbst frei, aber Elternfläche gesperrt oder ausgeblendet: Menüklick, Plan-Weg und Brücke lösen ihn nicht aus; frei geht es wieder")]
+    [InlineData("gesperrt")]
+    [InlineData("ausgeblendet")]
+    public async Task Gnome_menue_folgt_gesperrter_elternflaeche(string fall)
+    {
+        var (w0, _, _) = Ui.Open(); MainWindow? w = null;
+        var folder = Path.Combine(Path.GetTempPath(), "trendo-t0802-os-" + Guid.NewGuid().ToString("N")[..8]); Directory.CreateDirectory(folder);
+        static IEnumerable<MenuItem> Alle(IEnumerable<object?> items) { foreach (var m in items.OfType<MenuItem>()) { yield return m; foreach (var k in Alle(m.Items)) yield return k; } }
+        try
+        {
+            w = Switch(w0, "linux"); w.Show("bild"); Pump(); w.ProgramNew("bild"); w.Show("bild"); Pump();
+            var knopf = w.ActivePageRoot!.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "prog-cmd-img-zoom-100");
+            var eltern = Assert.IsAssignableFrom<Control>(knopf.GetLogicalParent());
+            var menu = Assert.IsType<MenuFlyout>(w.Find<Button>("prog-mainmenu").Flyout);
+            MenuItem Eintrag() => Alle(menu.Items).First(m => m.Name == "menu-prog-cmd-img-zoom-100");
+            async Task<bool> BrueckeFehler()
+            {
+                var t = w!.ClaudeBridgeForTest(folder, "bild").HandleAsync(new System.Text.Json.Nodes.JsonObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = "tools/call",
+                    ["params"] = new System.Text.Json.Nodes.JsonObject { ["name"] = "klicken", ["arguments"] = new System.Text.Json.Nodes.JsonObject { ["ziel"] = "menu-prog-cmd-img-zoom-100" } } });
+                for (var i = 0; i < 3000 && !t.IsCompleted; i++) { Pump(); await Task.Delay(2); }
+                Pump(); return (bool?)(await t)!["result"]!["isError"] == true;
+            }
+            if (fall == "gesperrt") eltern.IsEnabled = false; else eltern.IsVisible = false;
+            Pump();
+            Assert.True(knopf.IsEnabled && knopf.IsVisible); // der Knopf selbst ist frei – nur die Elternfläche nicht
+            w.ImgZoom = 0;
+            Eintrag().RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent)); Pump();
+            w.OsRunMenu("bild", "prog-cmd-img-zoom-100"); Pump();
+            Assert.Equal(0, w.ImgZoom);
+            if (fall == "gesperrt") Assert.DoesNotContain(w.ClaudeReadPage("bild")!.Buttons, b => b.Name is "menu-prog-cmd-img-zoom-100" or "prog-cmd-img-zoom-100"); // ausgeblendet: gelistet, aber nicht ausführbar
+            Assert.True(await BrueckeFehler());
+            Assert.Equal(0, w.ImgZoom);
+            eltern.IsEnabled = true; eltern.IsVisible = true; Pump();
+            Assert.Contains(w.ClaudeReadPage("bild")!.Buttons, b => b.Name == "menu-prog-cmd-img-zoom-100");
+            Assert.False(await BrueckeFehler());
+            Assert.Equal(1, w.ImgZoom);
+        }
+        finally { Back(w ?? w0); try { Directory.Delete(folder, true); } catch (IOException) { } }
+    }
 }

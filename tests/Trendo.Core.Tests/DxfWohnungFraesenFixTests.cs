@@ -254,20 +254,21 @@ public class T0747_FixGegenpruefung(ITestOutputHelper log)
     public void Big_dxf_fast()
     {
         var dxf = CadDxf.Parse(BigDxf(10_000));
-        var sw = Stopwatch.StartNew();
-        var rep = PlanDxfImport.Import(new FloorPlan(), dxf);
-        var tPlan = sw.ElapsedMilliseconds; sw.Restart();
-        var cs = CncCam.Contours(dxf.Drawing);
-        var tChain = sw.ElapsedMilliseconds;
+        PlanDxfReport rep = null!; List<CadContour> cs = null!;
+        // T-0802 (Wackler unter Volllast, z. B. 14,2 s > 8 s): Zeit relativ zur Vergleichsarbeit im selben Lauf – die Grenze 8 s/3 s gilt unbelastet
+        // unverändert und wächst nur um den gemessenen Lastfaktor (Lastvergleich)
+        var (tPlan, fPlan) = Lastvergleich.Messen(() => rep = PlanDxfImport.Import(new FloorPlan(), dxf));
+        var (tChain, fChain) = Lastvergleich.Messen(() => cs = CncCam.Contours(dxf.Drawing));
         if (tPlan > 2000 || tChain > 1000) // T-0747-fix12: unter Fremdlast einmal wiederholt, die bessere Zeit zählt
         {
-            sw.Restart(); PlanDxfImport.Import(new FloorPlan(), dxf); tPlan = Math.Min(tPlan, sw.ElapsedMilliseconds);
-            sw.Restart(); CncCam.Contours(dxf.Drawing); tChain = Math.Min(tChain, sw.ElapsedMilliseconds);
+            var (t2, f2) = Lastvergleich.Messen(() => PlanDxfImport.Import(new FloorPlan(), dxf)); if (t2 / f2 < tPlan / fPlan) (tPlan, fPlan) = (t2, f2);
+            var (c2, g2) = Lastvergleich.Messen(() => CncCam.Contours(dxf.Drawing)); if (c2 / g2 < tChain / fChain) (tChain, fChain) = (c2, g2);
         }
-        log.WriteLine($"10 000 Linien: Grundriss-Import {tPlan} ms ({rep.Walls} Wände, {rep.Openings} Öffnungen), Konturen {tChain} ms ({cs.Count} Züge)");
+        log.WriteLine($"10 000 Linien: Grundriss-Import {tPlan} ms (Lastfaktor {fPlan:0.00}; {rep.Walls} Wände, {rep.Openings} Öffnungen), Konturen {tChain} ms (Lastfaktor {fChain:0.00}; {cs.Count} Züge)");
         Assert.True(rep.Walls >= 100 && rep.Openings >= 1000, rep.Text); // gleiches Ergebnis wie vor der Beschleunigung: 168 Wände, 4832 Öffnungen
         Assert.Equal((168, 4832), (rep.Walls, rep.Openings));
-        Assert.True(tPlan < 8000, $"Grundriss-Import {tPlan} ms"); Assert.True(tChain < 3000, $"Konturen {tChain} ms");
+        Assert.True(tPlan < 8000 * fPlan, $"Grundriss-Import {tPlan} ms, Grenze {8000 * fPlan:0} ms (Lastfaktor {fPlan:0.00})");
+        Assert.True(tChain < 3000 * fChain, $"Konturen {tChain} ms, Grenze {3000 * fChain:0} ms (Lastfaktor {fChain:0.00})");
         // Obergrenze
         var many = CadDxf.Parse(BigDxf(PlanDxfImport.MaxEntities + 1));
         var e = Assert.Throws<CadError>(() => PlanDxfImport.Import(new FloorPlan(), many));

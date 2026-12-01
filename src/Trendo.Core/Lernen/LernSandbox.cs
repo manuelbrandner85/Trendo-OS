@@ -372,12 +372,14 @@ public static class LernSandbox
     {
         readonly byte[] _ring = new byte[Math.Max(1024, keep)]; long _total; Task? _t;
         public long Total => Interlocked.Read(ref _total);
-        public void Start() => _t = Task.Run(() =>
+        // T-0802: eigener Thread statt Thread-Pool – unter Volllast begann das Lesen sonst erst nach dem Lauf (leere Ausgabe, „REG 0“ fehlte)
+        // bzw. gar nicht rechtzeitig, so dass die Ausgabegrenze nie griff und Python an der vollen Pipe hing (M3_output_flood)
+        public void Start() => _t = Task.Factory.StartNew(() =>
         {
             var buf = new byte[65536];
             try { int n; while ((n = s.Read(buf, 0, buf.Length)) > 0) lock (_ring) { for (var i = 0; i < n; i++) _ring[(int)((_total + i) % _ring.Length)] = buf[i]; Interlocked.Add(ref _total, n); } }
             catch (Exception e) when (e is IOException or ObjectDisposedException) { }
-        });
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         public void Wait(int ms) { try { _t?.Wait(ms); } catch (AggregateException) { } }
         public string Text
         {

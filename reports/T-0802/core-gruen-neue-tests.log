@@ -1,0 +1,48 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0802\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0802\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:02.48]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:04.03]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:04.06]   Starting:    Trendo.Core.Tests
+  Bestanden T-0802 Lastvergleich: Vergleichsarbeit misst, Lastfaktor ist nie kleiner als 1 [501 ms]
+  Standardausgabemeldungen:
+ Vergleichsarbeit: 97,8, 92,7, 96,4, 108,3, 92,2 ms (Nominal 80 ms)
+
+
+  Bestanden T-0766 N11: Gerätenamen, Punkt/Leerzeichen am Ende, zu tief/lang, Ordner zählen mit, Ordner und Junction als Ziel sofort abgewiesen [3 s]
+  Standardausgabemeldungen:
+ Junction abgewiesen in 12 ms, Vergleich 20 ms, Grenze 2000 ms
+
+
+  Bestanden T-0747-fix 4: 10 000 Linien – Grundriss-Import und Konturen in wenigen Sekunden; Obergrenze mit Meldung; Abbrechen [5 s]
+  Standardausgabemeldungen:
+ 10 000 Linien: Grundriss-Import 1253 ms (Lastfaktor 1,00; 168 Wände, 4832 Öffnungen), Konturen 84 ms (Lastfaktor 1,00; 8367 Züge)
+
+
+  Bestanden T-0802 (M4_registry_storage): Lern-Sandbox liest die Ausgabe auch bei ausgelastetem Thread-Pool (echtes Python im Container) [280 ms]
+  Standardausgabemeldungen:
+ nach 0,2 s: „REG 0“ ok
+
+
+  Bestanden T-0802 (M3_output_flood): Ausgabeflut wird auch bei ausgelastetem Thread-Pool erkannt und abgebrochen, nicht erst an der Zeitgrenze [270 ms]
+  Standardausgabemeldungen:
+ abgebrochen: zu viel Ausgabe oder zu große Dateien (Grenze 4 MB Ausgabe, 50 MB Dateien, 1024 KB Registry)
+
+
+  Bestanden T-0802 (C): Cli.Run – hält ein Unterprogramm die Ausgabe offen, ist das Ergebnis kein Erfolg (eigener Status, Meldung), auch bei Exit 0 [10 s]
+  Standardausgabemeldungen:
+ Exit 0 nach 10,0 s, Incomplete=True, Fehler „Ausgabe unvollständig: ein gestartetes Unterprogramm hält die Ausgabe noch offen – das Ergebnis gilt nicht als Erfolg.“
+
+
+[xUnit.net 00:00:20.17]   Finished:    Trendo.Core.Tests
+  Bestanden T-0802 (N11_names): Erweiterung wird auch bei ausgelastetem Thread-Pool übersetzt und läuft – nicht „Zeitgrenze schon beim Übersetzen“ [3 ms]
+  Standardausgabemeldungen:
+ nach 0,0 s: Ok=True 
+
+
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 7
+     Bestanden: 7
+ Gesamtzeit: 21,9490 Sekunden

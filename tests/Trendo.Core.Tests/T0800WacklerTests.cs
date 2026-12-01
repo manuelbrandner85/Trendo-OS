@@ -19,7 +19,7 @@ public class T0800Wackler(ITestOutputHelper log)
 {
     /// <summary>Blockiert den Thread-Pool: viele Arbeitspakete warten auf ein Signal. Neue Pool-Arbeit (Task.Run, ReadToEndAsync, Task.Delay-Fortsetzungen)
     /// kommt erst dran, wenn die Sperre fällt – spätestens nach <paramref name="maxMs"/> (eigener Zeitgeber-Thread, damit nichts hängen bleibt).</summary>
-    sealed class Hunger : IDisposable
+    internal sealed class Hunger : IDisposable // T-0802: auch von T0802Wackler genutzt
     {
         readonly ManualResetEventSlim _go = new(false);
         public Hunger(int maxMs)

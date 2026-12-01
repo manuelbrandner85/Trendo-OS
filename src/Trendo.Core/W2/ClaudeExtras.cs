@@ -192,6 +192,9 @@ public static partial class ClaudeActions
     public const int MaxSteps = 12;
     /// <summary>T-0800: so viele Knöpfe der Seite gehen an Claude (vorher 60).</summary>
     public const int MaxPromptButtons = 100;
+    /// <summary>T-0802: Knöpfe über <see cref="MaxPromptButtons"/> gehen nur mit Namen mit (kurz, ohne Beschriftung) – bis zu dieser Zahl insgesamt;
+    /// darüber nennt der Prompt nur die Anzahl. Ausführbar bleibt jeder Knopf der Seite (<see cref="Parse"/> prüft gegen die ganze Seite).</summary>
+    public const int MaxPromptButtonNames = 400;
 
     [GeneratedRegex(@"kostet geld|kostenpflichtig|senden|verschick|lösch|entfern|leeren|papierkorb|kauf|bezahl|bestell|zahlen|überweis|drucken|veröffentlich|hochlad|teilen|posten|abmeld|deinstall|formatier|überschreib|zurücksetz|endgültig|ausführen|starten|aufnahme", RegexOptions.IgnoreCase)]
     private static partial Regex RiskyRx();
@@ -249,6 +252,12 @@ public static partial class ClaudeActions
         // T-0800 Korrekturrunde 1 (M2): bis 100 Knöpfe – „Ton“ (66) und „Schnitt“ (89) verloren bei 60 ihre Arbeitsflächen-Knöpfe (au-insert, ve-export-go …);
         // Einträge aus Aufklapp-Menüs stehen in der Liste hinter allen Knöpfen
         if (p.Buttons.Count > 0) sb.Append("\nKnöpfe: " + string.Join("; ", p.Buttons.Take(MaxPromptButtons).Select(b => $"{b.Name} „{Cut(b.Label, 30)}“")));
+        // T-0802: mehr als 100 Knöpfe – die übrigen kompakt nur mit Namen (keine Prompt-Explosion), darüber hinaus nur die Anzahl
+        if (p.Buttons.Count > MaxPromptButtons)
+        {
+            var rest = p.Buttons.Skip(MaxPromptButtons).ToList(); var names = rest.Take(MaxPromptButtonNames - MaxPromptButtons).Select(b => b.Name).ToList();
+            sb.Append($"\nWeitere Knöpfe ({rest.Count}, nur Namen): " + string.Join(", ", names) + (rest.Count > names.Count ? $" … und {rest.Count - names.Count} weitere (Liste mit dem Werkzeug „seite_lesen“)" : ""));
+        }
         sb.Append("\nWillst du im Programm selbst etwas tun, schreib je Schritt eine eigene Zeile: [[trendo:feld | NAME | WERT]], [[trendo:wahl | NAME | EINTRAG]] oder [[trendo:klick | NAME]] (Namen aus der Liste oben). " +
                   "Trendo zeigt dem Nutzer die Schritte und führt sie erst nach seiner Freigabe aus. Passwörter und Bankdaten füllst du nie aus.");
         return sb.ToString();
