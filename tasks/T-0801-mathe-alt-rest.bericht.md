@@ -156,3 +156,14 @@ Basis `cec87727c`, neuer Commit auf demselben Zweig, kein force. Rot-Lauf gegen 
 **Offen:** Die Probe bleibt rot bei Ergebnissen mit Hochzahl über 4096, z. B. `x^196608y^110592`. Sie fällt dann auf Gleitkomma zurück; auf main ist das genauso.
 
 Geänderte Dateien: `src/Trendo.Core/Wissen/Algebra.cs`, `src/Trendo.Core/Wissen/MatheKern.cs` (`ProbeGleichwertig`), `tests/Trendo.Core.Tests/T0801MatheAltRestTests.cs`, neu `reports/T-0801/rot-korrektur1.txt`, ergänzt `reports/T-0801/messung.txt`.
+
+## Korrekturrunde 2
+
+Basis `a34cb1c5a`, neuer Commit auf demselben Zweig, kein force. Beleg: `reports/T-0801/rot-korrektur2.txt`. Last kam von 16 eigenen Rechenschleifen auf 16 logischen Kernen, danach per PID beendet.
+
+| Fund | Vorher (unter Last) | Änderung | Nachher |
+|---|---|---|---|
+| M1 `Potenz_schnell`, feste Grenze 75 ms | in 3 von 3 Läufen je 2 Fälle rot (86–106 ms bzw. 145–167 ms) | relativ: Der alte allgemeine Weg (Quadrieren, Bruch-Produkte, Exponenten-Wörterbuch und Schlüssel-Text je Paar) ist im Test nachgebaut und wird im selben Lauf gemessen, je bester von 3. Verlangt: neu ≤ 0,5 × alt, dazu fest < 400 ms gegen grobe Rückschritte. Beide Ergebnisse müssen Glied für Glied gleich sein. | ohne Last Verhältnis 0,13–0,20; unter Last 5 Läufe, alle grün, Verhältnis 0,06–0,25 (neu 34–120 ms, alt 450–695 ms) |
+| K1 `T0798 Filter_schnell`, < 3 ms aus einem Block | grün (0,20–0,30 ms), aber nur eine Messung | bester von 5 Blöcken à 50 Aufrufen, Grenze 3 ms bleibt | unter Last 0,22 ms je Aufruf, 5 von 5 grün |
+
+Gezielte Läufe: Core T0801, T0798, T0799, T0781, MatheKern, Kurs: **259/259** grün. Datenschutz-Grep ohne Treffer. Geändert sind nur Tests: `tests/Trendo.Core.Tests/T0801MatheAltRestTests.cs`, `tests/Trendo.Core.Tests/T0798LernenRestTests.cs`; neu `reports/T-0801/rot-korrektur2.txt`.

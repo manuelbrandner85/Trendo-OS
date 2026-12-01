@@ -1,0 +1,91 @@
+T-0801 Korrekturrunde 2 – Lastbeleg für die Zeittests Potenz_schnell (T0801) und Filter_schnell (T0798).
+Last: 16 eigene Rechenschleifen (powershell, while(true)), auf einem PC mit 16 logischen Kernen, nach dem Lauf per PID beendet (danach 0 übrig).
+
+== VORHER (Stand a34cb1c5a, feste Grenze 75 ms bzw. ein Block), 3 Läufe unter Last:
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x+y+z+1)^28")
+(x+y+z+1)^28: 4495 Glieder, bester Lauf 68 ms
+Fehler T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x/2+y/3+1)^64")
+(x/2+y/3+1)^64: 2145 Glieder, bester Lauf 91 ms
+Fehler T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x+y+z+1)^14*(x+y+z+2)^14")
+(x+y+z+1)^14*(x+y+z+2)^14: 4495 Glieder, bester Lauf 149 ms
+Bestanden T-0798 P3: Lösungs-Filter (VerraetLoesung) im Mittel unter 3 ms je KI-Antwort (vorher gut 15 ms) [295 ms]
+0,200 ms je Aufruf
+-- Lauf 1
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x+y+z+1)^28")
+(x+y+z+1)^28: 4495 Glieder, bester Lauf 73 ms
+Fehler T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x/2+y/3+1)^64")
+(x/2+y/3+1)^64: 2145 Glieder, bester Lauf 86 ms
+Fehler T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x+y+z+1)^14*(x+y+z+2)^14")
+(x+y+z+1)^14*(x+y+z+2)^14: 4495 Glieder, bester Lauf 145 ms
+Bestanden T-0798 P3: Lösungs-Filter (VerraetLoesung) im Mittel unter 3 ms je KI-Antwort (vorher gut 15 ms) [307 ms]
+0,275 ms je Aufruf
+-- Lauf 2
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x+y+z+1)^28")
+(x+y+z+1)^28: 4495 Glieder, bester Lauf 65 ms
+Fehler T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x/2+y/3+1)^64")
+(x/2+y/3+1)^64: 2145 Glieder, bester Lauf 106 ms
+Fehler T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x+y+z+1)^14*(x+y+z+2)^14")
+(x+y+z+1)^14*(x+y+z+2)^14: 4495 Glieder, bester Lauf 167 ms
+Bestanden T-0798 P3: Lösungs-Filter (VerraetLoesung) im Mittel unter 3 ms je KI-Antwort (vorher gut 15 ms) [352 ms]
+0,299 ms je Aufruf
+-- Lauf 3
+
+== NACHHER ohne Last:
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x/2+y/3+1)^64")
+(x/2+y/3+1)^64: 2145 Glieder, neu bester Lauf 43 ms, alter Weg 288 ms, Verhältnis 0,15
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x+y+z+1)^14*(x+y+z+2)^14")
+(x+y+z+1)^14*(x+y+z+2)^14: 4495 Glieder, neu bester Lauf 41 ms, alter Weg 209 ms, Verhältnis 0,20
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x+y+z+1)^28")
+(x+y+z+1)^28: 4495 Glieder, neu bester Lauf 25 ms, alter Weg 188 ms, Verhältnis 0,13
+Bestanden T-0798 P3: Lösungs-Filter (VerraetLoesung) im Mittel unter 3 ms je KI-Antwort (vorher gut 15 ms) [154 ms]
+0,121 ms je Aufruf (bester von 5 Blöcken)
+
+== NACHHER unter Last, 5 Läufe (20 von 20 Fällen bestanden, 0 Fehler):
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x/2+y/3+1)^64")
+(x/2+y/3+1)^64: 2145 Glieder, neu bester Lauf 119 ms, alter Weg 671 ms, Verhältnis 0,18
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x+y+z+1)^14*(x+y+z+2)^14")
+(x+y+z+1)^14*(x+y+z+2)^14: 4495 Glieder, neu bester Lauf 111 ms, alter Weg 450 ms, Verhältnis 0,25
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x+y+z+1)^28")
+(x+y+z+1)^28: 4495 Glieder, neu bester Lauf 36 ms, alter Weg 494 ms, Verhältnis 0,07
+Bestanden T-0798 P3: Lösungs-Filter (VerraetLoesung) im Mittel unter 3 ms je KI-Antwort (vorher gut 15 ms) [377 ms]
+0,223 ms je Aufruf (bester von 5 Blöcken)
+-- Lauf 1 unter Last
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x/2+y/3+1)^64")
+(x/2+y/3+1)^64: 2145 Glieder, neu bester Lauf 91 ms, alter Weg 678 ms, Verhältnis 0,13
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x+y+z+1)^14*(x+y+z+2)^14")
+(x+y+z+1)^14*(x+y+z+2)^14: 4495 Glieder, neu bester Lauf 118 ms, alter Weg 575 ms, Verhältnis 0,21
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x+y+z+1)^28")
+(x+y+z+1)^28: 4495 Glieder, neu bester Lauf 56 ms, alter Weg 503 ms, Verhältnis 0,11
+Bestanden T-0798 P3: Lösungs-Filter (VerraetLoesung) im Mittel unter 3 ms je KI-Antwort (vorher gut 15 ms) [354 ms]
+0,222 ms je Aufruf (bester von 5 Blöcken)
+-- Lauf 2 unter Last
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x/2+y/3+1)^64")
+(x/2+y/3+1)^64: 2145 Glieder, neu bester Lauf 120 ms, alter Weg 693 ms, Verhältnis 0,17
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x+y+z+1)^14*(x+y+z+2)^14")
+(x+y+z+1)^14*(x+y+z+2)^14: 4495 Glieder, neu bester Lauf 111 ms, alter Weg 521 ms, Verhältnis 0,21
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x+y+z+1)^28")
+(x+y+z+1)^28: 4495 Glieder, neu bester Lauf 34 ms, alter Weg 533 ms, Verhältnis 0,06
+Bestanden T-0798 P3: Lösungs-Filter (VerraetLoesung) im Mittel unter 3 ms je KI-Antwort (vorher gut 15 ms) [364 ms]
+0,227 ms je Aufruf (bester von 5 Blöcken)
+-- Lauf 3 unter Last
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x/2+y/3+1)^64")
+(x/2+y/3+1)^64: 2145 Glieder, neu bester Lauf 95 ms, alter Weg 663 ms, Verhältnis 0,14
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x+y+z+1)^14*(x+y+z+2)^14")
+(x+y+z+1)^14*(x+y+z+2)^14: 4495 Glieder, neu bester Lauf 116 ms, alter Weg 602 ms, Verhältnis 0,19
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x+y+z+1)^28")
+(x+y+z+1)^28: 4495 Glieder, neu bester Lauf 42 ms, alter Weg 503 ms, Verhältnis 0,08
+Bestanden T-0798 P3: Lösungs-Filter (VerraetLoesung) im Mittel unter 3 ms je KI-Antwort (vorher gut 15 ms) [361 ms]
+0,222 ms je Aufruf (bester von 5 Blöcken)
+-- Lauf 4 unter Last
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x/2+y/3+1)^64")
+(x/2+y/3+1)^64: 2145 Glieder, neu bester Lauf 99 ms, alter Weg 695 ms, Verhältnis 0,14
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x+y+z+1)^14*(x+y+z+2)^14")
+(x+y+z+1)^14*(x+y+z+2)^14: 4495 Glieder, neu bester Lauf 104 ms, alter Weg 575 ms, Verhältnis 0,18
+Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms(term: "(x+y+z+1)^28")
+(x+y+z+1)^28: 4495 Glieder, neu bester Lauf 72 ms, alter Weg 512 ms, Verhältnis 0,14
+Bestanden T-0798 P3: Lösungs-Filter (VerraetLoesung) im Mittel unter 3 ms je KI-Antwort (vorher gut 15 ms) [384 ms]
+0,225 ms je Aufruf (bester von 5 Blöcken)
+-- Lauf 5 unter Last
+
+== Gezielte Läufe (Core T0801, T0798, T0799, T0781, MatheKern, Kurs):
+Bestanden!   : Fehler:     0, erfolgreich:   259, übersprungen:     0, gesamt:   259, Dauer: 30 s - Trendo.Core.Tests.dll (net10.0)

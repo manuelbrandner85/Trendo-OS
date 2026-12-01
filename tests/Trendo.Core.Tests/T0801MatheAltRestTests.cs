@@ -50,17 +50,50 @@ public class T0801MatheAltRestTests(ITestOutputHelper log)
         return best;
     }
 
-    [Theory(DisplayName = "T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)")]
-    [InlineData("(x+y+z+1)^28", 4495)]
-    [InlineData("(x/2+y/3+1)^64", 2145)]
-    [InlineData("(x+y+z+1)^14*(x+y+z+2)^14", 4495)]
-    public void Potenz_schnell(string term, int glieder)
+    /// <summary>Referenz: der alte allgemeine Weg (bis T-0798) – Potenz durch Quadrieren, jedes Produkt zweier Glieder mit neuem Exponenten-Wörterbuch,
+    /// Schlüssel-Text und Bruch-Multiplikation (mit ggT). Nachgebaut im Test, weil der Kern ihn nicht mehr enthält; im selben Lauf gemessen.</summary>
+    static Dictionary<string, (SortedDictionary<string, int> E, Bruch C)> RefMal(Dictionary<string, (SortedDictionary<string, int> E, Bruch C)> a, Dictionary<string, (SortedDictionary<string, int> E, Bruch C)> b)
     {
-        Polynom? p = null;
-        var ms = Bester(() => p = Polynom.Aus(TermLeser.Lies(term))); // frisches Term-Objekt: der Merker greift nicht
-        log.WriteLine($"{term}: {p?.Anzahl} Glieder, bester Lauf {ms} ms");
+        var r = new Dictionary<string, (SortedDictionary<string, int> E, Bruch C)>();
+        foreach (var (ea, ca) in a.Values)
+            foreach (var (eb, cb) in b.Values)
+            {
+                var e = new SortedDictionary<string, int>(ea, StringComparer.Ordinal);
+                foreach (var (v, n) in eb) e[v] = e.GetValueOrDefault(v) + n;
+                var k = string.Join("*", e.Select(kv => kv.Key + "^" + kv.Value));
+                var c = ca * cb;
+                if (r.TryGetValue(k, out var have)) { var s = have.C + c; if (s.IstNull) r.Remove(k); else r[k] = (have.E, s); } else if (!c.IstNull) r[k] = (e, c);
+            }
+        return r;
+    }
+
+    static Dictionary<string, (SortedDictionary<string, int> E, Bruch C)> RefHoch(string basis, int n)
+    {
+        var b = Polynom.Aus(TermLeser.Lies(basis))!.Glieder.ToDictionary(g => string.Join("*", g.Exp.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Key + "^" + kv.Value)),
+            g => (new SortedDictionary<string, int>(g.Exp.ToDictionary(kv => kv.Key, kv => kv.Value), StringComparer.Ordinal), g.C));
+        var r = new Dictionary<string, (SortedDictionary<string, int> E, Bruch C)> { [""] = (new SortedDictionary<string, int>(StringComparer.Ordinal), Bruch.Eins) };
+        while (n > 0) { if ((n & 1) == 1) r = RefMal(r, b); n >>= 1; if (n > 0) b = RefMal(b, b); }
+        return r;
+    }
+
+    // T-0801 Korrekturrunde 2: Unter Volllast (16 Rechenschleifen) brauchte der neue Weg bis 167 ms – eine feste Grenze von 75 ms wackelte.
+    // Jetzt relativ: alter Weg (Referenz) und neuer Weg im selben Lauf, je bester von 3 – Fremdlast trifft beide. Verlangt: neu ≤ 0,5 × alt
+    // (gemessen ohne Last etwa 0,1–0,35). Dazu eine großzügige feste Obergrenze von 400 ms gegen grobe Rückschritte. Beide Ergebnisse müssen gleich sein.
+    [Theory(DisplayName = "T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze höchstens halb so lange wie der alte Weg (im selben Lauf gemessen, bester von 3) und unter 400 ms")]
+    [InlineData("(x+y+z+1)^28", 4495, "x+y+z+1", 28, null, 0)]
+    [InlineData("(x/2+y/3+1)^64", 2145, "x/2+y/3+1", 64, null, 0)]
+    [InlineData("(x+y+z+1)^14*(x+y+z+2)^14", 4495, "x+y+z+1", 14, "x+y+z+2", 14)]
+    public void Potenz_schnell(string term, int glieder, string basis1, int n1, string? basis2, int n2)
+    {
+        Polynom? p = null; Dictionary<string, (SortedDictionary<string, int> E, Bruch C)>? alt = null;
+        var neu = Bester(() => p = Polynom.Aus(TermLeser.Lies(term))); // frisches Term-Objekt: der Merker greift nicht
+        var ref_ = Bester(() => alt = basis2 is null ? RefHoch(basis1, n1) : RefMal(RefHoch(basis1, n1), RefHoch(basis2, n2)));
+        log.WriteLine($"{term}: {p?.Anzahl} Glieder, neu bester Lauf {neu} ms, alter Weg {ref_} ms, Verhältnis {(double)neu / Math.Max(1, ref_):0.00}");
         Assert.Equal(glieder, p!.Anzahl);
-        Assert.True(ms < 75, $"{ms} ms");
+        Assert.Equal(glieder, alt!.Count);
+        foreach (var (e, c) in p.Glieder) Assert.Equal(alt[string.Join("*", e.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Key + "^" + kv.Value))].C, c);
+        Assert.True(neu <= 0.5 * ref_, $"neu {neu} ms, alter Weg {ref_} ms");
+        Assert.True(neu < 400, $"{neu} ms");
     }
 
     [Fact(DisplayName = "T-0801 P2: Ergebnis der schnellen Potenz stimmt exakt (Einsetzen mit Brüchen gegen die Potenz der eingesetzten Basis)")]
