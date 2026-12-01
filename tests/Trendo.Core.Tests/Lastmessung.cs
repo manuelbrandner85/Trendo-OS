@@ -99,6 +99,9 @@ public static class Lastmessung
     /// <summary>Kürzeste von <paramref name="n"/> Messungen (nach Dauer, Korrekturrunde: nicht mehr nach Dauer/Faktor – das wählte systematisch den
     /// größten Faktor). T-0804: War die kürzeste Messung gestört (<see cref="Messung.Gestoert"/>: Fremdlast ≥ <see cref="FremdlastGestoert"/> oder GC-Pausen ≥ <see cref="GcGestoert"/>), wird bis zu <see cref="ExtraVersuche"/>-mal
     /// nachgemessen. Das kann eine Fremdlastspitze ausgleichen, nie einen Rückschritt verdecken: auch die ruhige Wiederholung ist dann zu langsam.</summary>
+    // Korrekturrunde 2 (K2): Die Nachmessungen sind bewusst auf ExtraVersuche (3) begrenzt. Ein Rückschritt, der nur GELEGENTLICH langsam ist
+    // (z. B. nur bei bestimmten Daten oder Zeitpunkten), würde bei beliebig vielen Versuchen eher einmal einen schnellen Lauf erwischen und so grün
+    // werden. Mehr Versuche als n + 3 gibt es deshalb nicht, und nachgemessen wird nur, wenn die bisher kürzeste Messung gestört war.
     public static Messung Best(int n, Action a, bool parallel)
     {
         Messung? best = null;

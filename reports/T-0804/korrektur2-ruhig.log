@@ -1,0 +1,106 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:11.44]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:12.20]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:12.23]   Starting:    Trendo.Core.Tests
+  Bestanden T-0777 Q4: kein Test schreibt „übersprungen/BLOCKIERT/NICHT GETESTET“ nur in die Ausgabe und kehrt still zurück [261 ms]
+  Bestanden T-0777 Q4: kein Echtlauf-Test kehrt ohne Belegordner still zurück – er meldet „übersprungen“ [215 ms]
+  Bestanden T-0777 Q4: Netz-Tests schlucken Verbindungsfehler nicht – ohne Netz melden sie „übersprungen“ [126 ms]
+  Bestanden T-0804: LibreOffice-Kopie – zwanzig kurzlebige Kindprozesse (hostname.exe) werden alle beobachtet, auch unter künstlicher Last [880 ms]
+  Standardausgabemeldungen:
+ eigene (22): PID 11472 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 12036 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 18940 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 25180 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 26884 soffice.exe: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-58dff2\libreoffice\program\soffice.exe; PID 27876 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 31280 conhost.exe: C:\Windows\System32\conhost.exe; PID 34104 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 34212 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 35416 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 36708 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37176 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37432 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37564 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 38536 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 40564 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 40704 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 41216 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 41628 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 42008 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 42124 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 42684 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE
+
+
+  Bestanden T-0804: Lastspitze nur VOR der Messung vergrößert den Faktor nicht (kleinere der beiden Vergleichsarbeiten zählt)(parallel: False) [703 ms]
+  Standardausgabemeldungen:
+ 393 ms (Lastfaktor 1,00, Vergleich 122 / 52 ms, Fremdlast während 15 %, GC-Pausen während 0 ms)
+
+
+  Bestanden T-0804: Lastspitze nur VOR der Messung vergrößert den Faktor nicht (kleinere der beiden Vergleichsarbeiten zählt)(parallel: True) [1 s]
+  Standardausgabemeldungen:
+ 559 ms (Lastfaktor 1,00, Vergleich 303 / 69 ms, Fremdlast während 15 %, GC-Pausen während 0 ms)
+
+
+  Bestanden T-0804 Gegenprobe: Rückschritt (dreifache Arbeit) bleibt rot – im selben Thread, mit eigenen Threads und unter Fremdlast(parallel: True, art: "selber Thread", fremdlast: False) [4 s]
+  Standardausgabemeldungen:
+ parallel, selber Thread: ruhig 522 ms (Lastfaktor 1,00, Vergleich 70 / 69 ms, Fremdlast während 3 %, GC-Pausen während 0 ms); Rückschritt 1569 ms (Lastfaktor 1,00, Vergleich 69 / 68 ms, Fremdlast während 3 %, GC-Pausen während 0 ms); Grenze 678 ms × 1,00 = 678 ms
+ parallel, selber Thread: ruhig 522 ms (Lastfaktor 1,00, Vergleich 70 / 69 ms, Fremdlast während 3 %, GC-Pausen während 0 ms); Rückschritt 1567 ms (Lastfaktor 1,00, Vergleich 68 / 68 ms, Fremdlast während 2 %, GC-Pausen während 0 ms); Grenze 678 ms × 1,00 = 678 ms
+
+
+  Bestanden T-0804 Gegenprobe: Rückschritt (dreifache Arbeit) bleibt rot – im selben Thread, mit eigenen Threads und unter Fremdlast(parallel: True, art: "eigene Threads", fremdlast: False) [11 s]
+  Standardausgabemeldungen:
+ parallel, eigene Threads: ruhig 522 ms (Lastfaktor 1,00, Vergleich 69 / 68 ms, Fremdlast während 5 %, GC-Pausen während 0 ms); Rückschritt 4838 ms (Lastfaktor 1,00, Vergleich 69 / 70 ms, Fremdlast während 4 %, GC-Pausen während 2 ms); Grenze 678 ms × 1,00 = 678 ms
+ parallel, eigene Threads: ruhig 522 ms (Lastfaktor 1,00, Vergleich 69 / 68 ms, Fremdlast während 5 %, GC-Pausen während 0 ms); Rückschritt 4684 ms (Lastfaktor 1,00, Vergleich 69 / 69 ms, Fremdlast während 3 %, GC-Pausen während 0 ms); Grenze 678 ms × 1,00 = 678 ms
+
+
+  Bestanden T-0804 Gegenprobe: Rückschritt (dreifache Arbeit) bleibt rot – im selben Thread, mit eigenen Threads und unter Fremdlast(parallel: False, art: "selber Thread", fremdlast: False) [3 s]
+  Standardausgabemeldungen:
+ einfädig, selber Thread: ruhig 393 ms (Lastfaktor 1,00, Vergleich 52 / 53 ms, Fremdlast während 1 %, GC-Pausen während 0 ms); Rückschritt 1193 ms (Lastfaktor 1,00, Vergleich 52 / 53 ms, Fremdlast während 3 %, GC-Pausen während 0 ms); Grenze 510 ms × 1,00 = 510 ms
+ einfädig, selber Thread: ruhig 393 ms (Lastfaktor 1,00, Vergleich 52 / 53 ms, Fremdlast während 1 %, GC-Pausen während 0 ms); Rückschritt 1191 ms (Lastfaktor 1,00, Vergleich 53 / 53 ms, Fremdlast während 4 %, GC-Pausen während 0 ms); Grenze 510 ms × 1,00 = 510 ms
+
+
+  Bestanden T-0804 Gegenprobe: Rückschritt (dreifache Arbeit) bleibt rot – im selben Thread, mit eigenen Threads und unter Fremdlast(parallel: True, art: "eigene Threads", fremdlast: True) [12 s]
+  Standardausgabemeldungen:
+ parallel, eigene Threads, Fremdlast: ruhig 527 ms (Lastfaktor 1,00, Vergleich 70 / 69 ms, Fremdlast während 2 %, GC-Pausen während 0 ms); Rückschritt 4994 ms (Lastfaktor 1,00, Vergleich 72 / 73 ms, Fremdlast während 3 %, GC-Pausen während 0 ms); Grenze 685 ms × 1,00 = 685 ms
+ parallel, eigene Threads, Fremdlast: ruhig 527 ms (Lastfaktor 1,00, Vergleich 70 / 69 ms, Fremdlast während 2 %, GC-Pausen während 0 ms); Rückschritt 4710 ms (Lastfaktor 1,00, Vergleich 72 / 64 ms, Fremdlast während 5 %, GC-Pausen während 2 ms); Grenze 685 ms × 1,00 = 685 ms
+
+
+  Bestanden T-0804 Gegenprobe: Rückschritt (dreifache Arbeit) bleibt rot – im selben Thread, mit eigenen Threads und unter Fremdlast(parallel: False, art: "eigene Threads", fremdlast: False) [6 s]
+  Standardausgabemeldungen:
+ einfädig, eigene Threads: ruhig 388 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms, Fremdlast während 8 %, GC-Pausen während 0 ms); Rückschritt 2806 ms (Lastfaktor 1,00, Vergleich 52 / 53 ms, Fremdlast während 3 %, GC-Pausen während 2 ms); Grenze 504 ms × 1,00 = 504 ms
+ einfädig, eigene Threads: ruhig 388 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms, Fremdlast während 8 %, GC-Pausen während 0 ms); Rückschritt 2925 ms (Lastfaktor 1,00, Vergleich 53 / 54 ms, Fremdlast während 4 %, GC-Pausen während 0 ms); Grenze 504 ms × 1,00 = 504 ms
+
+
+  Bestanden T-0804 Gegenprobe: Rückschritt (dreifache Arbeit) bleibt rot – im selben Thread, mit eigenen Threads und unter Fremdlast(parallel: False, art: "eigene Threads", fremdlast: True) [8 s]
+  Standardausgabemeldungen:
+ einfädig, eigene Threads, Fremdlast: ruhig 401 ms (Lastfaktor 1,00, Vergleich 54 / 53 ms, Fremdlast während 6 %, GC-Pausen während 0 ms); Rückschritt 3066 ms (Lastfaktor 1,07, Vergleich 59 / 59 ms, Fremdlast während 4 %, GC-Pausen während 0 ms); Grenze 521 ms × 1,07 = 555 ms
+ einfädig, eigene Threads, Fremdlast: ruhig 401 ms (Lastfaktor 1,00, Vergleich 54 / 53 ms, Fremdlast während 6 %, GC-Pausen während 0 ms); Rückschritt 3131 ms (Lastfaktor 1,06, Vergleich 59 / 59 ms, Fremdlast während 3 %, GC-Pausen während 2 ms); Grenze 521 ms × 1,06 = 555 ms
+
+
+  Bestanden T-0804: Lastfaktor bleibt zwischen 1 und MaxFaktor (4) [157 ms]
+  Standardausgabemeldungen:
+ 51 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms, Fremdlast während 0 %, GC-Pausen während 0 ms)
+
+
+  Bestanden T-0804: unbelastet ist der Lastfaktor über 10 Läufe immer ≤ 1,05 (einfädig und parallel)(parallel: True) [6 s]
+  Standardausgabemeldungen:
+ 458 ms (Lastfaktor 1,00, Vergleich 60 / 68 ms, Fremdlast während 4 %, GC-Pausen während 0 ms)
+ 450 ms (Lastfaktor 1,00, Vergleich 61 / 61 ms, Fremdlast während 2 %, GC-Pausen während 0 ms)
+ 450 ms (Lastfaktor 1,00, Vergleich 60 / 62 ms, Fremdlast während 4 %, GC-Pausen während 0 ms)
+ 525 ms (Lastfaktor 1,00, Vergleich 65 / 68 ms, Fremdlast während 4 %, GC-Pausen während 0 ms)
+ 531 ms (Lastfaktor 1,00, Vergleich 69 / 68 ms, Fremdlast während 3 %, GC-Pausen während 0 ms)
+ 526 ms (Lastfaktor 1,00, Vergleich 68 / 69 ms, Fremdlast während 5 %, GC-Pausen während 0 ms)
+ 528 ms (Lastfaktor 1,00, Vergleich 69 / 68 ms, Fremdlast während 3 %, GC-Pausen während 0 ms)
+ 465 ms (Lastfaktor 1,00, Vergleich 61 / 61 ms, Fremdlast während 3 %, GC-Pausen während 0 ms)
+ 462 ms (Lastfaktor 1,00, Vergleich 59 / 62 ms, Fremdlast während 2 %, GC-Pausen während 0 ms)
+ 458 ms (Lastfaktor 1,00, Vergleich 61 / 60 ms, Fremdlast während 2 %, GC-Pausen während 0 ms)
+
+
+  Bestanden T-0804: unbelastet ist der Lastfaktor über 10 Läufe immer ≤ 1,05 (einfädig und parallel)(parallel: False) [5 s]
+  Standardausgabemeldungen:
+ 398 ms (Lastfaktor 1,00, Vergleich 52 / 54 ms, Fremdlast während 5 %, GC-Pausen während 0 ms)
+ 399 ms (Lastfaktor 1,00, Vergleich 53 / 53 ms, Fremdlast während 5 %, GC-Pausen während 0 ms)
+ 394 ms (Lastfaktor 1,00, Vergleich 53 / 52 ms, Fremdlast während 3 %, GC-Pausen während 0 ms)
+ 398 ms (Lastfaktor 1,00, Vergleich 53 / 53 ms, Fremdlast während 1 %, GC-Pausen während 0 ms)
+ 391 ms (Lastfaktor 1,00, Vergleich 53 / 54 ms, Fremdlast während 6 %, GC-Pausen während 0 ms)
+ 399 ms (Lastfaktor 1,00, Vergleich 52 / 53 ms, Fremdlast während 5 %, GC-Pausen während 0 ms)
+ 403 ms (Lastfaktor 1,00, Vergleich 54 / 54 ms, Fremdlast während 3 %, GC-Pausen während 0 ms)
+ 401 ms (Lastfaktor 1,00, Vergleich 54 / 53 ms, Fremdlast während 2 %, GC-Pausen während 0 ms)
+ 400 ms (Lastfaktor 1,00, Vergleich 54 / 53 ms, Fremdlast während 4 %, GC-Pausen während 0 ms)
+ 401 ms (Lastfaktor 1,00, Vergleich 53 / 54 ms, Fremdlast während 3 %, GC-Pausen während 0 ms)
+
+
+[xUnit.net 00:01:21.35]   Finished:    Trendo.Core.Tests
+  Bestanden T-0804: Fremdlast anderer Prozesse wird gemessen, eigene Threads nicht; Best misst bei gestörter Messung nach [7 s]
+  Standardausgabemeldungen:
+ Fremdprozesse: 441 ms (Lastfaktor 1,06, Vergleich 59 / 59 ms, Fremdlast während 94 %, GC-Pausen während 0 ms); Best-Versuche unter Fremdlast: 5
+ Grundmessung: 389 ms (Lastfaktor 1,00, Vergleich 52 / 53 ms, Fremdlast während 2 %, GC-Pausen während 0 ms); eigene Threads: 3267 ms (Lastfaktor 1,00, Vergleich 53 / 53 ms, Fremdlast während 4 %, GC-Pausen während 0 ms)
+
+
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 16
+     Bestanden: 16
+ Gesamtzeit: 1,3916 Minuten

@@ -151,6 +151,20 @@ Produktcode ist nicht geändert; alle drei Punkte betreffen die Messung bzw. Beo
 
 **Läufe Korrekturrunde:** Alle Nutzer von `Lastmessung`/`Lastvergleich`, `T0804*`, `T0776_*`, `T0800/T0802Wackler` und `T0777StilleTests`, einmal unbelastet und einmal unter 32 eigenen Rechenprozessen (per PID beendet). Unbelastet 84/84; unter Last 83/84, rot nur `Edge_lines_fast` (siehe oben, Ursache GC statt CPU); Abschlusslauf 84/84. Logs: `reports/T-0804/korrektur-core-*.log`.
 
+## Korrekturrunde 2 (Nachprüfung zu 3cc471252)
+
+**M1 – feste Grenze „Fremdlast < 25 %“ in drei Tests**
+- Neben anderen Sitzungen lag die Grund-Fremdlast schon bei 29–36 %. Damit wären `Rueckschritt_bleibt_rot` (eigene Threads, ohne Fremdlast, einfädig und parallel) und `Fremdlast_gemessen` neue Wackler geworden.
+- `Rueckschritt_bleibt_rot` prüft die Fremdlast nicht mehr. Die eigentliche Aussage „Rückschritt bleibt rot“ wird in allen 6 Fällen weiter geprüft, auch unter Last, und nie übersprungen.
+- `Fremdlast_gemessen`:
+  - Teil 1 prüft weiter, dass fremde Prozesse erkannt werden (≥ 40 %) und `Best` nachmisst. Das gilt auch unter Last.
+  - Teil 2 „eigene Threads zählen nicht“ misst direkt davor eine Grund-Fremdlast ohne eigene Threads. Eigene Threads dürfen sie um höchstens 10 Prozentpunkte erhöhen.
+  - Liegt die Grund-Fremdlast schon bei 10 % oder mehr, meldet der Test sauber Überspringen (`Ueberspringen.Weil`).
+
+**K2:** In `Lastmessung.Best` steht jetzt, warum die Nachmessungen auf 3 begrenzt sind: Ein nur gelegentlich langsamer Rückschritt erwischt bei mehr Versuchen eher einen schnellen Lauf.
+
+**Läufe:** `T0804Lastmessung`, `T0804LoBeobachtung` und `T0777StilleTests`, einmal unbelastet und einmal unter 32 eigenen Rechenprozessen (per PID beendet). Unbelastet 16/16 grün. Unter Last 11 grün und 5 sauber übersprungen: Unbelastet_faktor_eins ×2, Spitze_vor_der_messung ×2, Fremdlast_gemessen Teil 2 (Grund-Fremdlast über 10 %). Alle 6 `Rueckschritt_bleibt_rot`-Fälle grün, also Rückschritt erkannt. Logs: `reports/T-0804/korrektur2-*.log`.
+
 ## Status
 
 Umgesetzt, gezielt getestet, Branch gepusht. Merge und Release nur nach OK.
