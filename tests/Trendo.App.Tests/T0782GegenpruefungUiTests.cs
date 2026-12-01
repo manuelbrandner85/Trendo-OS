@@ -176,7 +176,7 @@ public class T0782Gegenpruefung_Ui : T0782ProfilUiTest
     [AvaloniaFact(DisplayName = "App-Profil: Deinstallation entfernt das Profil (hier ein eigenes Test-Profil); eine Prüf-Instanz lässt es stehen")]
     public void Uninstall_removes_profile()
     {
-        if (!OperatingSystem.IsWindows()) Assert.Skip("Übersprungen – nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Assert.Skip("Übersprungen – nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var name = "Trendo.Lernen.Test" + Guid.NewGuid().ToString("N")[..8];
         var log = new List<string>();
         try

@@ -316,7 +316,7 @@ public class TwinAlarmTests
     [Fact(DisplayName = "Gegenprüfung: gleich lange neue Datei (Rotation) wird an der Dateikennung erkannt und von vorn gelesen")]
     public void Growing_file_rotation_same_length()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden // Dateikennung nur unter Windows
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden // Dateikennung nur unter Windows
         var d = Tmp();
         try
         {

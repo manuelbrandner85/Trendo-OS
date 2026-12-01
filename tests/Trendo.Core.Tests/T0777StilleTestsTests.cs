@@ -28,7 +28,7 @@ public class T0777StilleTests
     }
     // T-0805 (offener Punkt T-0777 b): „nur unter Windows“ still mit return beendet zählt unter Linux als bestanden
     static readonly Regex TheoryHead = new(@"\[(?:Avalonia)?Theory\([^\n]*\]\s*\n(?:\s*\[[^\n]*\]\s*\n)*\s*public [^\n]*\)\s*\n\s*\{\s*\n((?:[^\n]*\n){0,5})");
-    static readonly Regex SilentOs = new(@"if \(!OperatingSystem\.Is\w+\(\)\) return;");
+    static readonly Regex SilentOs = new(@"if \(!OperatingSystem\.Is\w+\(\)\)\s*(?:return;|\{\s*return;\s*\})"); // erlaubt: { Ueberspringen.Weil(…); return; } – CA1416 erkennt die Schranke
 
     /// <summary>T-0805: Fundstellen „if (!OperatingSystem.IsX()) return;“ am Anfang eines Tests (Fact oder Theory).</summary>
     internal static List<string> StilleBetriebssystemSchalter()

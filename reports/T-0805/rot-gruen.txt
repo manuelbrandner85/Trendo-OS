@@ -88,3 +88,10 @@ Fehler!      : Fehler:     1, erfolgreich:   410, übersprungen:     2, gesamt: 
 (Der Fehler T-0754 Papierkorb-Echtlauf: einzeln wiederholt bestanden, Wackler unter paralleler Last.)
 App gezielt (T0805Ehrlich_Ui, KreativStudios4_Ui, ClaudeOperate_Ui, T0802ClaudePlanUi, ClaudeChat_Ui, StudioMcp_Ui, BlenderLink_Ui, CodeEditor_Ui und die Klassen der geänderten App-Testdateien):
    Trendo.App.Tests  Total: 52, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 166,983s
+
+== Korrekturrunde (Kann-Punkte K1, K2, K4)
+CA1416-Warnungen (Build Trendo.sln Release --no-incremental, eindeutige Zeilen): vorher 35, nachher 17 (übrige 17 in nicht umgestellten Stellen: T0782Gegenpruefung2Tests, T0782GegenpruefungTests, T0757RestpunkteTests.NotDefault).
+Kern gezielt (Klassen der 31 umgestellten Testdateien, T0805 inkl. Herzschlag und Cli.Zusatz, T0777, BlenderLink, Cli):
+Bestanden!   : Fehler:     0, erfolgreich:   410, übersprungen:     2, gesamt:   412, Dauer: 4 m 25 s - Trendo.Core.Tests.dll (net10.0)
+App (T0805Ehrlich_Ui, KreativStudios4_Ui, CodeEditor_Ui, T0782Gegenpruefung_Ui, T0755_Ui):
+   Trendo.App.Tests  Total: 17, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 35,271s

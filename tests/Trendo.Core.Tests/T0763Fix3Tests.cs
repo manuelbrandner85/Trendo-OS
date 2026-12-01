@@ -15,7 +15,7 @@ public class T0763Fix3Tests
     [Fact(DisplayName = "T-0763 H1: tools.json und selbstheilung-letzte.json als Hardlink auf eine fremde Datei – Selbstheilung ersetzt, die fremde Datei bleibt unverändert")]
     public void H1_hardlinked_files_are_replaced_not_overwritten()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var root = Tmp(); var audit = new AuditLog(Path.Combine(root, "audit", "audit.jsonl"));
         foreach (var f in SelfHealer.Folders) Directory.CreateDirectory(Path.Combine(root, f));
         var outside = Path.Combine(Tmp(), "fremd-tools.json");

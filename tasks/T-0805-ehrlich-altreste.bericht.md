@@ -98,3 +98,20 @@ Nicht Teil des Pakets: 1–5 **NICHT GETESTET**. 6 (Bedienung): **NICHT GETESTET
 - Durchgeführte Tests: siehe oben.
 - Gemessene Verbesserungen: keine Leistungsänderung.
 - Offene Probleme: siehe oben.
+
+## Korrekturrunde (Kann-Punkte der Gegenprüfung)
+
+Neuer Commit auf demselben Zweig, kein force.
+
+- **K1 – CA1416:** Seit der Umstellung von `return` auf `Ueberspringen.Weil`/`Assert.Skip` erkannte der Analyzer die Betriebssystem-Schranke nicht mehr; `[DoesNotReturn]` zählt für CA1416 nicht.
+  - Jetzt steht überall `if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("…"); return; }` bzw. `{ Assert.Skip("…"); return; }` (62 Stellen, 31 Dateien).
+  - Der Wächter `No_silent_os_gate` lässt das zu, meldet aber weiter `… return;` und `… { return; }` ohne Meldung als still.
+  - **Build-Warnungen CA1416** (vollständiger Neuaufbau `--no-incremental`, eindeutige Zeilen): **vorher 35, nachher 17**.
+  - Die übrigen 17 liegen in nicht umgestellten Stellen und waren schon vorher da: `T0782Gegenpruefung2Tests` und `T0782GegenpruefungTests` (Skip über das Attribut `PyFact`), `T0757RestpunkteTests.NotDefault` (Registry-Hilfsmethode).
+- **K2 – „(Exit 0)“ bei roten Tests:** neu `Cli.Zusatz(r)`, leer bei Exit 0 ohne Unvollständigkeit, sonst „ (Exit N)“ bzw. der Grund. Damit zeigen `MainWindow.CodeAiKi.cs:221` und `MainWindow.CodeEditor.cs:289` „✕ Tests nicht bestanden: …“ ohne „(Exit 0)“. Test `T0805CliZusatzTests.Zusatz`.
+- **K4 – Herzschlag ohne Transport:** `T0805BlenderOhneTransportTests.Herzschlag_ohne_transport_getrennt`. Ablauf: Verbunden mit einem nachgebildeten offenen Blender, Herzschlag aktiv, dann fällt der Transport weg. Der Zustand wird „getrennt“ mit „Was tun“, es wird nichts gestartet.
+  - Ein Rot-Lauf gegen main ist **nicht gelaufen**: die Testdatei nutzt jetzt das neue `Cli.Zusatz` und übersetzt dort nicht.
+  - Per Code-Lesen: Auf main fing der Herzschlag die `InvalidOperationException` nur ins Protokoll ab, der Zustand blieb „verbunden“.
+- **Läufe:** siehe `reports/T-0805/rot-gruen.txt`, Abschnitt „Korrekturrunde“.
+
+Geänderte Dateien: `src/Trendo.Core/Cli.cs`, `src/Trendo.App/MainWindow.CodeAiKi.cs`, `src/Trendo.App/MainWindow.CodeEditor.cs`, `tests/Trendo.Core.Tests/T0777StilleTestsTests.cs`, `tests/Trendo.Core.Tests/T0805EhrlichTests.cs`, die 31 Testdateien mit Betriebssystem-Schalter (nur diese Zeile), `reports/T-0805/rot-gruen.txt`, dieser Bericht.

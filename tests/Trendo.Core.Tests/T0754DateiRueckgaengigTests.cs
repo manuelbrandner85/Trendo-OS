@@ -116,7 +116,7 @@ public class T0754DateiRueckgaengigTests
     [Fact(DisplayName = "T-0754: Echter Windows-Papierkorb – Löschen, Rückgängig holt die Datei zurück, Wiederholen löscht wieder; geleerter Papierkorb wird ehrlich gemeldet")]
     public void Windows_Papierkorb_echt()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden // nur unter Windows prüfbar
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden // nur unter Windows prüfbar
         var root = NewRoot();
         try
         {
@@ -241,7 +241,7 @@ public class T0754DateiRueckgaengigTests
     [Fact(DisplayName = "T-0754 Gegenprüfung 3: Mehrfachauswahl, eine Datei gesperrt – Rest bleibt als eigener Rückgängig-Schritt, Erledigtes als Wiederholen-Schritt")]
     public void Teilfehler_bleibt_in_der_Liste()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden // Sperre beim Verschieben nur unter Windows
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden // Sperre beim Verschieben nur unter Windows
         var root = NewRoot();
         try
         {
@@ -292,7 +292,7 @@ public class T0754DateiRueckgaengigTests
     [Fact(DisplayName = "T-0754 Zweitprüfung 1: SystemRecycle direkt auf einem echten SUBST-Laufwerk – kein stilles Löschen, Datei bleibt")]
     public void SystemRecycle_auf_Subst_loescht_nicht()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var root = NewRoot();
         var letter = "PONMLKJIHGFEDZYXWVUTSRQ".Select(c => c + ":").First(d => !Directory.Exists(d + "\\"));
         try
@@ -316,7 +316,7 @@ public class T0754DateiRueckgaengigTests
     [Fact(DisplayName = "T-0754 Zweitprüfung 2: Langer Pfad (328 Zeichen) – echt in den Papierkorb, als „im Papierkorb“ erkannt, Rückgängig holt zurück")]
     public void Langer_Pfad_echt()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var root = NewRoot();
         try
         {

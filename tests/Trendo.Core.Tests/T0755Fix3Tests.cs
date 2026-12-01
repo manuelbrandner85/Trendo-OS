@@ -15,7 +15,7 @@ public class T0755_Fix3
     [Fact(DisplayName = "T-0755 Fix3 MITTEL: dotnet.exe mit Bibliothek aus C:\\ProgramData ist nie grün (Code-Lader, ProgramData mindestens gelb)")]
     public void Dotnet_programdata_not_green()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var dotnet = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet", "dotnet.exe");
         if (!File.Exists(dotnet)) { Ueberspringen.Weil("dotnet.exe fehlt unter Programme\\dotnet."); return; }
         var f = SystemScan.Assess(Run($"\"{dotnet}\" C:\\ProgramData\\x\\evil.dll"), Ms);
@@ -29,7 +29,7 @@ public class T0755_Fix3
     [Fact(DisplayName = "T-0755 Fix3 MITTEL (echte Dateien): Microsoft-signierte Kopien im Benutzerordner mit Skript daneben sind rot – „eigener Programmordner“ gilt nur unter Programme/Windows")]
     public void Own_folder_exception_only_in_program_files()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var dir = TestDir(); Directory.CreateDirectory(Path.Combine(dir, "x"));
         try
         {
@@ -52,7 +52,7 @@ public class T0755_Fix3
     [Fact(DisplayName = "T-0755 Fix3 MITTEL (echte Datei): Squirrel-Update.exe --processStart, Skript-Argument (.js) und \"-enc\"/-enc: sind nie grün")]
     public void Squirrel_scripts_and_enc_variants()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var dir = TestDir(); Directory.CreateDirectory(dir);
         try
         {

@@ -47,7 +47,7 @@ public class T0763Fix1Tests
     [Fact(DisplayName = "T-0763 M2: Reparatur schreibt nie über eine Junction im Programmordner nach außen (echte Junction)")]
     public void M2_no_write_through_junction()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var root = Tmp(); var app = T0763SystemAlltagTests.FakeInstall(root);
         var outside = Path.Combine(Tmp(), "draussen"); Directory.CreateDirectory(outside);
         Directory.Delete(Path.Combine(app, "Assets"), true);
@@ -113,7 +113,7 @@ public class T0763Fix1Tests
     [Fact(DisplayName = "T-0763 N4: Zurückholen legt nichts über eine Junction im Datenordner nach außen (echte Junction)")]
     public void N4_restore_not_through_junction()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var root = Tmp(); var audit = new AuditLog(Path.Combine(root, "audit", "audit.jsonl"));
         Directory.CreateDirectory(Path.Combine(root, "ki")); File.WriteAllText(Path.Combine(root, "ki", "m.json"), "{x");
         new SelfHealer(root, audit) { FreeSpace = _ => 100L << 30 }.Run(true, DateTime.Now);

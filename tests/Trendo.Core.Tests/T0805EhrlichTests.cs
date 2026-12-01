@@ -41,4 +41,46 @@ public class T0805BlenderOhneTransportTests
             try { Directory.Delete(dir, true); } catch (IOException) { }
         }
     }
+
+    [Fact(DisplayName = "T-0805 KR K4: Herzschlag – verbundenes Blender, dann fällt der Transport weg: Zustand wird „getrennt“ mit „Was tun“ (vorher blieb „verbunden“ stehen, der Fehler landete nur im Protokoll)")]
+    public async Task Herzschlag_ohne_transport_getrennt()
+    {
+        BlenderTestWire.Install();
+        var alt = BlenderBridge.Wire;
+        var host = new BlenderLinkTests.FakeHost(() => 0);
+        var dir = Path.Combine(Path.GetTempPath(), "trendo-t0805-herz-" + Guid.NewGuid().ToString("N")[..6]);
+        var exe = Path.Combine(dir, "blender.exe"); Directory.CreateDirectory(dir); File.WriteAllText(exe, "");
+        var port = BlenderBridge.FreePort();
+        using var offen = new BlenderLinkTests.FakeAddon(port, 777); host.Foreign.Add(777); // ein schon offenes Blender (fremd, nachgebildet)
+        try
+        {
+            using var link = new BlenderLink(exe, host, port, stateDir: Path.Combine(dir, "zustand"))
+            { Heartbeat = TimeSpan.FromMilliseconds(40), ForeignProbeInterval = TimeSpan.FromMilliseconds(40), ProbeInterval = TimeSpan.FromMilliseconds(40) };
+            Assert.Equal(BlenderLinkState.Verbunden, (await link.EnsureAsync()).State);
+            using var halten = link.Keep(); // Herzschlag läuft
+            BlenderBridge.Wire = null; // Transport fällt weg
+            for (var i = 0; i < 150 && link.Status.State != BlenderLinkState.Getrennt; i++) await Task.Delay(20);
+            Assert.Equal(BlenderLinkState.Getrennt, link.Status.State);
+            Assert.Contains("Was tun", link.Status.Text);
+            Assert.Empty(host.Started);
+        }
+        finally
+        {
+            BlenderBridge.Wire = alt;
+            try { Directory.Delete(dir, true); } catch (IOException) { }
+        }
+    }
+}
+
+/// <summary>T-0805 Korrekturrunde K2: Zusatz zu „Tests nicht bestanden“ – kein „(Exit 0)“ bei roten Tests mit Exit 0.</summary>
+public class T0805CliZusatzTests
+{
+    [Fact(DisplayName = "T-0805 KR K2: „nicht bestanden“ mit Exit 0 ohne Zusatz, sonst Exit-Code bzw. Grund der unvollständigen Ausgabe")]
+    public void Zusatz()
+    {
+        Assert.Equal("", Cli.Zusatz(new Cli.Result(0, "", "")));
+        Assert.Equal(" (Exit 1)", Cli.Zusatz(new Cli.Result(1, "", "")));
+        Assert.Equal($" ({Cli.IncompleteText})", Cli.Zusatz(new Cli.Result(0, "", "", true)));
+        Assert.Equal("Exit 2", Cli.Grund(new Cli.Result(2, "", "")));
+    }
 }

@@ -213,7 +213,7 @@ public class T0801MatheAltRestTests(ITestOutputHelper log)
     [InlineData(1100)]
     public void Langer_pfad_endpfad(int laenge)
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         using var o = new LangerOrdner();
         var tief = o.Tief(laenge);
         var echtZiel = DataLocation.FinalPath(o.Ziel)!;
@@ -229,7 +229,7 @@ public class T0801MatheAltRestTests(ITestOutputHelper log)
     [Fact(DisplayName = "T-0801 P5: geschützter Ordner bleibt geschützt, auch über eine Junction in einem Pfad mit über 1024 Zeichen (vorher: nicht erkannt)")]
     public void Langer_pfad_schutz()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         using var o = new LangerOrdner();
         var tief = o.Tief(1100);
         ProtectedFolders.Protect(o.Ziel);

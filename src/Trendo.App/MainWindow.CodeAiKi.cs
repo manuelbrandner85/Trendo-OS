@@ -218,7 +218,7 @@ public partial class MainWindow
         try { Directory.Delete(results, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         var green = res.Ok && _ckTests.Failed == 0;
         var body = (res.Out + "\n" + res.Err).Trim(); if (body.Length > 20000) body = "… (Anfang gekürzt)\n" + body[^10000..];
-        _ckOut = (green ? "✓ " : "✕ ") + $"Tests {(green ? "bestanden" : "nicht bestanden")}: {_ckTests.Summary} ({(green ? "Exit 0" : Cli.Grund(res))})\n$ {cmd.Display}\n{body}";
+        _ckOut = (green ? "✓ " : "✕ ") + $"Tests {(green ? "bestanden" : "nicht bestanden")}: {_ckTests.Summary}{(green ? " (Exit 0)" : Cli.Zusatz(res))}\n$ {cmd.Display}\n{body}";
         _core.Audit.Append(Principal.LocalOwner.Name, "code-ki.ki.test", $"{name} exit={res.Exit} {_ckTests.Summary}");
         _ckPhase = green ? "gruen" : "rot";
         _ckMsg = green ? $"✓ Änderung übernommen und geprüft: {_ckTests.Summary}." : $"✕ Die Tests sind nach der KI-Änderung rot ({_ckTests.Summary}). KI-Änderung zurücknehmen?";

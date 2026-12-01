@@ -14,7 +14,7 @@ public class T0755_Fix4
     [Fact(DisplayName = "T-0755 Fix4 MITTEL (echte Datei): manipulierte Update.exe (ein Byte verändert, Signatur ungültig) mit --processStart ist rot, auch mit Adresse in --process-start-args")]
     public void Tampered_update_exe_is_red()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var src = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet", "dotnet.exe"); // eingebettet signiert
         if (!File.Exists(src)) { Ueberspringen.Weil("dotnet.exe fehlt unter Programme\\dotnet."); return; }
         var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "trendo-t0755-test-" + Guid.NewGuid().ToString("N")[..8]);
@@ -42,7 +42,7 @@ public class T0755_Fix4
     [Fact(DisplayName = "T-0755 Fix4: ungültige Signatur bei einem Windows-Werkzeug ist rot (vor dem Werkzeug-Zweig)")]
     public void Invalid_signature_before_tool_branch()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var bad = new SignatureInfo(SigState.Ungueltig, "Microsoft Corporation", "Die Datei wurde nach dem Signieren verändert.");
         var f = SystemScan.Assess(Run(Path.Combine(Environment.SystemDirectory, "regsvr32.exe") + " /s scrobj.dll"), bad);
         Assert.Equal(Ampel.Rot, f.Light); Assert.Equal("Signatur ungültig", f.Reason);
@@ -51,7 +51,7 @@ public class T0755_Fix4
     [Fact(DisplayName = "T-0755 Fix4 NIEDRIG: „Versteckter Befehl“ nur bei PowerShell – node -e und dotnet /e: nicht; dotnet --info mit passendem Text")]
     public void Encoded_only_for_powershell()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         const string B64 = "SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA";
         var k32 = Path.Combine(Environment.SystemDirectory, "kernel32.dll");
         StartEntry E(string cmd) => new(SystemScan.KindRun, "Test", "HKCU", cmd, k32);

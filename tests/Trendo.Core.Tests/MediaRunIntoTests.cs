@@ -19,7 +19,7 @@ public class MediaRunIntoTests
     [InlineData(true)]
     public void Leaves_no_part_file(bool hang)
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden // Ersatz-FFmpeg ist ein Windows-Skript
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden // Ersatz-FFmpeg ist ein Windows-Skript
         using var t = TempDir.Create("trendo-ui-");
         var ff = FakeFfmpeg(t.Path, hang);
         var output = Path.Combine(t.Path, "ergebnis.mp4");

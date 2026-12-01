@@ -21,7 +21,7 @@ public class T0757Fix3Tests
     [Fact(DisplayName = "T-0757 Fix3: echo\\..\\, rem\\..\\, cd && echo\\..\\, for ( cmd /c echo ) do powershell und if … ( cmd /c echo ) else powershell sind rot")]
     public void Echo_umgehungen_rot()
     {
-        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var cmd = Sys("cmd.exe");
         foreach (var c in new[]
         {

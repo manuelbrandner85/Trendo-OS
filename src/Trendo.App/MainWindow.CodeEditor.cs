@@ -286,7 +286,7 @@ public partial class MainWindow
             var p = DevBuild.Detect(root);
             _ceTests = DevBuild.ReadResults(p, _ceResults, r.Out + "\n" + r.Err);
             if (_ceResults is { } rd) try { Directory.Delete(rd, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-            head = _ceTests.Cases.Count == 0 ? (r.Ok ? "✓ Fertig (Exit 0)" : "✗ " + Cli.Grund(r)) : r.Ok && _ceTests.Failed == 0 ? $"✓ Tests bestanden: {_ceTests.Summary}" : $"✗ Tests nicht bestanden: {_ceTests.Summary} ({Cli.Grund(r)})";
+            head = _ceTests.Cases.Count == 0 ? (r.Ok ? "✓ Fertig (Exit 0)" : "✗ " + Cli.Grund(r)) : r.Ok && _ceTests.Failed == 0 ? $"✓ Tests bestanden: {_ceTests.Summary}" : $"✗ Tests nicht bestanden: {_ceTests.Summary}{Cli.Zusatz(r)}";
             if (_ceTests.Cases.Count > 0) _ceTab = "tests";
         }
         else if (what == "publish" && _cePkg is { } pkg)
