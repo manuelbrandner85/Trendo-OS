@@ -250,6 +250,9 @@ public static partial class MatheKern
     static Loesung GleichungPolynom(string eingabe, string aufgabe, Term links, Term rechts, string x, Polynom zaehler, Polynom? nenner)
     {
         var schritte = new List<Schritt>();
+        // T-0803: Grad zuerst aus den Gliedern (ohne Liste), damit ein riesiger Grad nicht erst Speicher belegt
+        if (zaehler.Variablen.All(v => v == x) && zaehler.Grad(x) is var gz && gz > MaxGrad)
+            throw new ArgumentException($"Die Gleichung hat Grad {gz} – der Mathe-Helfer löst Polynomgleichungen bis Grad {MaxGrad}. Bei höherem Grad könnte er die Vollständigkeit nicht sicher prüfen.");
         var k = zaehler.Koeffizienten(x) ?? throw new ArgumentException("Unerwartete Variable.");
         k = Kuerze(k);
         var grad = GradVon(k);
@@ -258,6 +261,7 @@ public static partial class MatheKern
         Bruch[]? nk = null;
         if (nenner is not null)
         {
+            if (nenner.Grad(x) > MaxGrad) throw new ArgumentException($"Der Nenner hat einen zu hohen Grad (über {MaxGrad}).");
             nk = Kuerze(nenner.Koeffizienten(x) ?? throw new ArgumentException("Unerwartete Variable."));
             if (GradVon(nk) > MaxGrad) throw new ArgumentException($"Der Nenner hat einen zu hohen Grad (über {MaxGrad}).");
             var nl = new List<(string Text, Bruch? Exakt, WurzelZahl? Wurzel, double Naeherung)>();
