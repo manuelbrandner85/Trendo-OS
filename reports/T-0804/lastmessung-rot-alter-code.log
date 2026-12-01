@@ -1,0 +1,69 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:01.20]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:01.97]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:02.00]   Starting:    Trendo.Core.Tests
+  Bestanden T-0804 Gegenprobe: dreifache Arbeit ohne Fremdlast (echter Rückschritt) bleibt über der Grenze – der Begleiter kürzt die eigene Last heraus(parallel: True) [12 s]
+  Standardausgabemeldungen:
+ parallel: ruhig 1025 ms (Lastfaktor 1,00, Vergleich 71 / 68 ms); dreifach 3095 ms (Lastfaktor 1,00, Vergleich 68 / 67 ms); Grenze 1332 ms × 1,00 = 1332 ms
+
+
+  Bestanden T-0804 Gegenprobe: dreifache Arbeit ohne Fremdlast (echter Rückschritt) bleibt über der Grenze – der Begleiter kürzt die eigene Last heraus(parallel: False) [9 s]
+  Standardausgabemeldungen:
+ einfädig: ruhig 776 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms); dreifach 2327 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms); Grenze 1008 ms × 1,00 = 1008 ms
+
+
+  Bestanden T-0804: Lastfaktor bleibt zwischen 1 und MaxFaktor (4) [159 ms]
+  Standardausgabemeldungen:
+ 52 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms)
+
+
+[xUnit.net 00:00:29.27]     T-0804: Lastspitze nur während der Messung – vorher/nachher allein ergäbe Faktor 1, der Begleiter erkennt sie (Faktor > 1,3)(parallel: True) [FAIL]
+[xUnit.net 00:00:29.27]       Begleiter hat die Spitze nicht gesehen: Faktor 1,00 bei 3,43× Verlangsamung
+[xUnit.net 00:00:29.28]       Stack Trace:
+[xUnit.net 00:00:29.28]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\T0804LastmessungTests.cs(46,0): at Trendo.Core.Tests.T0804Lastmessung.Spitze_waehrend_der_messung(Boolean parallel)
+[xUnit.net 00:00:29.28]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:00:29.28]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:29.28]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:29.28]       Output:
+[xUnit.net 00:00:29.28]         parallel: ruhig 1032 ms (Lastfaktor 1,00, Vergleich 67 / 67 ms); mit Spitze 3535 ms (Lastfaktor 1,00, Vergleich 66 / 67 ms); 3,43× langsamer; vorher/nachher allein 1,00
+  Fehler T-0804: Lastspitze nur während der Messung – vorher/nachher allein ergäbe Faktor 1, der Begleiter erkennt sie (Faktor > 1,3)(parallel: True) [5 s]
+  Fehlermeldung:
+   Begleiter hat die Spitze nicht gesehen: Faktor 1,00 bei 3,43× Verlangsamung
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0804Lastmessung.Spitze_waehrend_der_messung(Boolean parallel) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\T0804LastmessungTests.cs:line 46
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Standardausgabemeldungen:
+ parallel: ruhig 1032 ms (Lastfaktor 1,00, Vergleich 67 / 67 ms); mit Spitze 3535 ms (Lastfaktor 1,00, Vergleich 66 / 67 ms); 3,43× langsamer; vorher/nachher allein 1,00
+
+
+[xUnit.net 00:00:33.41]     T-0804: Lastspitze nur während der Messung – vorher/nachher allein ergäbe Faktor 1, der Begleiter erkennt sie (Faktor > 1,3)(parallel: False) [FAIL]
+[xUnit.net 00:00:33.41]       Begleiter hat die Spitze nicht gesehen: Faktor 1,00 bei 2,94× Verlangsamung
+[xUnit.net 00:00:33.41]       Stack Trace:
+[xUnit.net 00:00:33.41]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\T0804LastmessungTests.cs(46,0): at Trendo.Core.Tests.T0804Lastmessung.Spitze_waehrend_der_messung(Boolean parallel)
+[xUnit.net 00:00:33.41]            at InvokeStub_T0804Lastmessung.Spitze_waehrend_der_messung(Object, Span`1)
+[xUnit.net 00:00:33.41]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:33.41]       Output:
+[xUnit.net 00:00:33.41]         einfädig: ruhig 775 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms); mit Spitze 2277 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms); 2,94× langsamer; vorher/nachher allein 1,00
+[xUnit.net 00:00:33.42]   Finished:    Trendo.Core.Tests
+  Fehler T-0804: Lastspitze nur während der Messung – vorher/nachher allein ergäbe Faktor 1, der Begleiter erkennt sie (Faktor > 1,3)(parallel: False) [4 s]
+  Fehlermeldung:
+   Begleiter hat die Spitze nicht gesehen: Faktor 1,00 bei 2,94× Verlangsamung
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0804Lastmessung.Spitze_waehrend_der_messung(Boolean parallel) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\T0804LastmessungTests.cs:line 46
+   at InvokeStub_T0804Lastmessung.Spitze_waehrend_der_messung(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Standardausgabemeldungen:
+ einfädig: ruhig 775 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms); mit Spitze 2277 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms); 2,94× langsamer; vorher/nachher allein 1,00
+
+
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 5
+     Bestanden: 3
+     Nicht bestanden: 2
+ Gesamtzeit: 41,1716 Sekunden

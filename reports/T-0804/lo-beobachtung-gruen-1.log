@@ -1,0 +1,18 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:01.63]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:02.38]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:02.41]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:04.92]   Finished:    Trendo.Core.Tests
+  Bestanden T-0804: LibreOffice-Kopie – zwanzig kurzlebige Kindprozesse (hostname.exe) werden alle beobachtet, auch unter künstlicher Last [2 s]
+  Standardausgabemeldungen:
+ eigene (22): PID 6112 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 6244 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 6420 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 6644 soffice.exe: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-3b64d8\libreoffice\program\soffice.exe; PID 8608 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 12532 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 14752 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 19024 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 25536 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 27756 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 30320 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 30944 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 31776 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 32752 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 33236 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 34868 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 36428 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 36844 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37044 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37264 conhost.exe: C:\Windows\System32\conhost.exe; PID 37936 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 38460 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE
+
+
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 1
+     Bestanden: 1
+ Gesamtzeit: 6,2363 Sekunden

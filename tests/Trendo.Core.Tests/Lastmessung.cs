@@ -33,26 +33,84 @@ public static class Lastmessung
         return sw.Elapsed.TotalMilliseconds;
     }
 
-    public sealed record Messung(long Ms, double Faktor, double RefVor, double RefNach)
+    /// <param name="Fremdlast">T-0804: Anteil der Rechenzeit des ganzen Rechners, den ANDERE Prozesse während der Messung belegt haben (0 … 1;
+    /// Systemauslastung minus eigene Prozess-CPU, geteilt durch Wanduhr × Kerne). Nur Protokoll und Anlass für eine Wiederholung – nie Teil des Faktors.</param>
+    public sealed record Messung(long Ms, double Faktor, double RefVor, double RefNach, double Fremdlast = 0, double GcPauseMs = 0)
     {
         public double Grenze(long limit) => limit * Faktor;
-        public override string ToString() => $"{Ms} ms (Lastfaktor {Faktor:0.00}, Vergleich {RefVor:0} / {RefNach:0} ms)";
+        public override string ToString() => $"{Ms} ms (Lastfaktor {Faktor:0.00}, Vergleich {RefVor:0} / {RefNach:0} ms, Fremdlast während {Fremdlast:P0}, GC-Pausen während {GcPauseMs:0} ms)";
+        /// <summary>T-0804: gestört – Fremdlast oder GC-Pausen (auch durch andere Tests im selben Prozess) über <see cref="GcGestoert"/> der Dauer.</summary>
+        public bool Gestoert => Fremdlast >= FremdlastGestoert || Ms > 0 && GcPauseMs / Ms >= GcGestoert;
     }
 
-    /// <summary>Misst <paramref name="a"/> mit Vergleichsmessung davor und danach.</summary>
+    /// <summary>T-0804: höchster Lastfaktor – wie <see cref="Lastvergleich.MaxFaktor"/> (Begründung dort). Darüber sagt die Messung nichts mehr aus.</summary>
+    public const double MaxFaktor = Lastvergleich.MaxFaktor;
+
+    /// <summary>T-0804 (Korrekturrunde): Fremdlast während einer Messung – Systemzeiten (GetSystemTimes) minus eigene Prozesszeit (GetProcessTimes).
+    /// Eigene Threads der geprüften Arbeit zählen damit NIE als Fremdlast.</summary>
+    sealed class Fremdlastmesser
+    {
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GetProcessTimes(IntPtr h, out long creation, out long exit, out long kernel, out long user);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+        readonly long _idle, _kernel, _user, _own; readonly bool _ok;
+        public Fremdlastmesser() => _ok = Lesen(out _idle, out _kernel, out _user, out _own);
+        static bool Lesen(out long idle, out long kernel, out long user, out long own)
+        {
+            idle = kernel = user = own = 0;
+            if (!OperatingSystem.IsWindows()) return false;
+            if (!GetSystemTimes(out idle, out kernel, out user) || !GetProcessTimes(GetCurrentProcess(), out _, out _, out var k, out var u)) return false;
+            own = k + u; return true;
+        }
+        /// <summary>Anteil 0 … 1 der gesamten Rechenzeit aller Kerne, den andere Prozesse belegt haben.</summary>
+        public double Anteil()
+        {
+            if (!_ok || !Lesen(out var idle, out var kernel, out var user, out var own)) return 0;
+            double total = (kernel - _kernel) + (user - _user); // Kernzeit enthält die Leerlaufzeit
+            if (total <= 0) return 0;
+            var busy = total - (idle - _idle);
+            return Math.Clamp((busy - (own - _own)) / total, 0, 1);
+        }
+    }
+
+    /// <summary>Misst <paramref name="a"/> mit Vergleichsmessung davor und danach (Faktor aus der KLEINEREN der beiden – nur Last, die vorher UND nachher
+    /// da war, zählt). T-0804 Korrekturrunde: Die begleitende Stichprobe aus dem ersten T-0804-Stand ist wieder entfernt – sie schwankte ohne Last
+    /// (1,00 … 1,31), wurde durch eine Spitze vor der Messung zu groß und zählte eigene Threads eines Rückschritts als Last (Gegenprüfung M1/M2).
+    /// Lieber ein seltener Wackler als ein verdeckter Rückschritt. Neu ist nur die gemessene Fremdlast (<see cref="Messung.Fremdlast"/>): sie fließt
+    /// nicht in den Faktor, sondern veranlasst in <see cref="Best"/> zusätzliche Wiederholungen. Begrenzt auf 1 … <see cref="MaxFaktor"/>.</summary>
     public static Messung Measure(Action a, bool parallel)
     {
+        var bezug = parallel ? BaseParallelMs : BaseSingleMs;
         var r0 = Reference(parallel);
+        var fremd = new Fremdlastmesser(); var gc0 = GC.GetTotalPauseDuration();
         var sw = Stopwatch.StartNew(); a(); var ms = sw.ElapsedMilliseconds;
+        var anteil = fremd.Anteil(); var gcPause = (GC.GetTotalPauseDuration() - gc0).TotalMilliseconds;
         var r1 = Reference(parallel);
-        return new Messung(ms, Math.Max(1, Math.Min(r0, r1) / (parallel ? BaseParallelMs : BaseSingleMs)), r0, r1);
+        return new Messung(ms, Math.Clamp(Math.Min(r0, r1) / bezug, 1, MaxFaktor), r0, r1, anteil, gcPause);
     }
 
-    /// <summary>Kleinste von <paramref name="n"/> Messungen (bezogen auf ihre Grenze) – wie die bisherigen Min2/Min3.</summary>
+    /// <summary>Ab diesem Anteil Fremdlast während einer Messung gilt sie als gestört und <see cref="Best"/> misst bis zu <see cref="ExtraVersuche"/>-mal nach.</summary>
+    public const double FremdlastGestoert = 0.25;
+    public const int ExtraVersuche = 3;
+    /// <summary>GC-Pausen ab diesem Anteil der Dauer gelten als gestört. Ruhig liegt allokationsstarke Arbeit (Edge_lines_fast) schon bei ~38 % (2,5 s von 6,6 s),
+    /// daher höher als bei der Fremdlast.</summary>
+    public const double GcGestoert = 0.5;
+
+    /// <summary>Kürzeste von <paramref name="n"/> Messungen (nach Dauer, Korrekturrunde: nicht mehr nach Dauer/Faktor – das wählte systematisch den
+    /// größten Faktor). T-0804: War die kürzeste Messung gestört (<see cref="Messung.Gestoert"/>: Fremdlast ≥ <see cref="FremdlastGestoert"/> oder GC-Pausen ≥ <see cref="GcGestoert"/>), wird bis zu <see cref="ExtraVersuche"/>-mal
+    /// nachgemessen. Das kann eine Fremdlastspitze ausgleichen, nie einen Rückschritt verdecken: auch die ruhige Wiederholung ist dann zu langsam.</summary>
+    // Korrekturrunde 2 (K2): Die Nachmessungen sind bewusst auf ExtraVersuche (3) begrenzt. Ein Rückschritt, der nur GELEGENTLICH langsam ist
+    // (z. B. nur bei bestimmten Daten oder Zeitpunkten), würde bei beliebig vielen Versuchen eher einmal einen schnellen Lauf erwischen und so grün
+    // werden. Mehr Versuche als n + 3 gibt es deshalb nicht, und nachgemessen wird nur, wenn die bisher kürzeste Messung gestört war.
     public static Messung Best(int n, Action a, bool parallel)
     {
         Messung? best = null;
-        for (var i = 0; i < n; i++) { var m = Measure(a, parallel); if (best is null || m.Ms / m.Faktor < best.Ms / best.Faktor) best = m; }
+        for (var i = 0; i < n + ExtraVersuche; i++)
+        {
+            if (i >= n && !best!.Gestoert) break;
+            var m = Measure(a, parallel);
+            if (best is null || m.Ms < best.Ms) best = m;
+        }
         return best!;
     }
 

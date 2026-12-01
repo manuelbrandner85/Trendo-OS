@@ -1,0 +1,36 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:01.51]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:02.31]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:02.34]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:04.59]     T-0804: LibreOffice-Kopie – zwanzig kurzlebige Kindprozesse (hostname.exe) werden alle beobachtet, auch unter künstlicher Last [FAIL]
+[xUnit.net 00:00:04.59]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:04.59]       Expected: 20
+[xUnit.net 00:00:04.59]       Actual:   19
+[xUnit.net 00:00:04.59]       Stack Trace:
+[xUnit.net 00:00:04.59]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\T0804LoBeobachtungTests.cs(38,0): at Trendo.Core.Tests.T0804LoBeobachtung.Kurzlebige_kindprozesse()
+[xUnit.net 00:00:04.59]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:04.59]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:04.59]       Output:
+[xUnit.net 00:00:04.59]         eigene (22): PID 2872 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 2888 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 14788 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 17392 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 18440 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 20156 HOSTNAME.EXE: (Pfad nicht lesbar); PID 21204 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 25128 soffice.exe: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-efd3bc\libreoffice\program\soffice.exe; PID 27888 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 28484 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 31472 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 34448 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 35060 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 35232 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 35268 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 35608 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 36476 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37160 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37436 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 38372 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 38644 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 38672 conhost.exe: C:\Windows\System32\conhost.exe
+[xUnit.net 00:00:04.60]   Finished:    Trendo.Core.Tests
+  Fehler T-0804: LibreOffice-Kopie – zwanzig kurzlebige Kindprozesse (hostname.exe) werden alle beobachtet, auch unter künstlicher Last [2 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 20
+Actual:   19
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0804LoBeobachtung.Kurzlebige_kindprozesse() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\T0804LoBeobachtungTests.cs:line 38
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Standardausgabemeldungen:
+ eigene (22): PID 2872 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 2888 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 14788 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 17392 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 18440 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 20156 HOSTNAME.EXE: (Pfad nicht lesbar); PID 21204 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 25128 soffice.exe: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-efd3bc\libreoffice\program\soffice.exe; PID 27888 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 28484 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 31472 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 34448 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 35060 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 35232 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 35268 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 35608 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 36476 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37160 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37436 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 38372 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 38644 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 38672 conhost.exe: C:\Windows\System32\conhost.exe
+
+
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 1
+     Nicht bestanden: 1
+ Gesamtzeit: 15,5199 Sekunden

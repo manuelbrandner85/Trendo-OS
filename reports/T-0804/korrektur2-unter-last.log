@@ -1,0 +1,93 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0804\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.01] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.86]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:02.22]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:02.31]   Starting:    Trendo.Core.Tests
+  Bestanden T-0777 Q4: kein Test schreibt „übersprungen/BLOCKIERT/NICHT GETESTET“ nur in die Ausgabe und kehrt still zurück [343 ms]
+  Bestanden T-0777 Q4: kein Echtlauf-Test kehrt ohne Belegordner still zurück – er meldet „übersprungen“ [341 ms]
+  Bestanden T-0777 Q4: Netz-Tests schlucken Verbindungsfehler nicht – ohne Netz melden sie „übersprungen“ [259 ms]
+  Bestanden T-0804: LibreOffice-Kopie – zwanzig kurzlebige Kindprozesse (hostname.exe) werden alle beobachtet, auch unter künstlicher Last [4 s]
+  Standardausgabemeldungen:
+ eigene (22): PID 3572 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 9460 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 9472 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 17424 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 25800 conhost.exe: C:\Windows\System32\conhost.exe; PID 25840 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 27304 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 29036 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 32832 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 33272 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 35312 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 36080 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 36312 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37144 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 37848 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 38028 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 38976 soffice.exe: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-faba01\libreoffice\program\soffice.exe; PID 38980 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 41304 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 42592 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 42820 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE; PID 42836 HOSTNAME.EXE: C:\Windows\System32\HOSTNAME.EXE
+
+
+[xUnit.net 00:00:09.10]     T-0804: Lastspitze nur VOR der Messung vergrößert den Faktor nicht (kleinere der beiden Vergleichsarbeiten zählt)(parallel: False) [SKIP]
+[xUnit.net 00:00:09.10]       Übersprungen – Last auch nach der Messung (Vergleich nachher über dem Bezugswert) – nicht prüfbar: 624 ms (Lastfaktor 1,43, Vergleich 209 / 79 ms, Fremdlast während 95 %, GC-Pausen während 0 ms)
+  Übersprungen T-0804: Lastspitze nur VOR der Messung vergrößert den Faktor nicht (kleinere der beiden Vergleichsarbeiten zählt)(parallel: False) [1 ms]
+  Fehlermeldung:
+   Übersprungen – Last auch nach der Messung (Vergleich nachher über dem Bezugswert) – nicht prüfbar: 624 ms (Lastfaktor 1,43, Vergleich 209 / 79 ms, Fremdlast während 95 %, GC-Pausen während 0 ms)
+
+[xUnit.net 00:00:11.65]     T-0804: Lastspitze nur VOR der Messung vergrößert den Faktor nicht (kleinere der beiden Vergleichsarbeiten zählt)(parallel: True) [SKIP]
+[xUnit.net 00:00:11.65]       Übersprungen – Last auch nach der Messung (Vergleich nachher über dem Bezugswert) – nicht prüfbar: 1364 ms (Lastfaktor 2,18, Vergleich 505 / 187 ms, Fremdlast während 68 %, GC-Pausen während 0 ms)
+  Übersprungen T-0804: Lastspitze nur VOR der Messung vergrößert den Faktor nicht (kleinere der beiden Vergleichsarbeiten zählt)(parallel: True) [1 ms]
+  Fehlermeldung:
+   Übersprungen – Last auch nach der Messung (Vergleich nachher über dem Bezugswert) – nicht prüfbar: 1364 ms (Lastfaktor 2,18, Vergleich 505 / 187 ms, Fremdlast während 68 %, GC-Pausen während 0 ms)
+
+  Bestanden T-0804 Gegenprobe: Rückschritt (dreifache Arbeit) bleibt rot – im selben Thread, mit eigenen Threads und unter Fremdlast(parallel: True, art: "selber Thread", fremdlast: False) [18 s]
+  Standardausgabemeldungen:
+ parallel, selber Thread: ruhig 1329 ms (Lastfaktor 2,13, Vergleich 198 / 184 ms, Fremdlast während 65 %, GC-Pausen während 0 ms); Rückschritt 4612 ms (Lastfaktor 2,23, Vergleich 192 / 203 ms, Fremdlast während 70 %, GC-Pausen während 0 ms); Grenze 1727 ms × 2,23 = 3854 ms
+ parallel, selber Thread: ruhig 1329 ms (Lastfaktor 2,13, Vergleich 198 / 184 ms, Fremdlast während 65 %, GC-Pausen während 0 ms); Rückschritt 4326 ms (Lastfaktor 2,31, Vergleich 210 / 199 ms, Fremdlast während 68 %, GC-Pausen während 0 ms); Grenze 1727 ms × 2,31 = 3988 ms
+
+
+  Bestanden T-0804 Gegenprobe: Rückschritt (dreifache Arbeit) bleibt rot – im selben Thread, mit eigenen Threads und unter Fremdlast(parallel: True, art: "eigene Threads", fremdlast: False) [23 s]
+  Standardausgabemeldungen:
+ parallel, eigene Threads: ruhig 1035 ms (Lastfaktor 2,30, Vergleich 199 / 198 ms, Fremdlast während 54 %, GC-Pausen während 0 ms); Rückschritt 6607 ms (Lastfaktor 2,49, Vergleich 215 / 214 ms, Fremdlast während 38 %, GC-Pausen während 0 ms); Grenze 1345 ms × 2,49 = 3349 ms
+ parallel, eigene Threads: ruhig 1035 ms (Lastfaktor 2,30, Vergleich 199 / 198 ms, Fremdlast während 54 %, GC-Pausen während 0 ms); Rückschritt 7546 ms (Lastfaktor 2,29, Vergleich 221 / 197 ms, Fremdlast während 39 %, GC-Pausen während 12 ms); Grenze 1345 ms × 2,29 = 3084 ms
+
+
+  Bestanden T-0804 Gegenprobe: Rückschritt (dreifache Arbeit) bleibt rot – im selben Thread, mit eigenen Threads und unter Fremdlast(parallel: False, art: "selber Thread", fremdlast: False) [8 s]
+  Standardausgabemeldungen:
+ einfädig, selber Thread: ruhig 620 ms (Lastfaktor 1,54, Vergleich 85 / 85 ms, Fremdlast während 95 %, GC-Pausen während 0 ms); Rückschritt 1860 ms (Lastfaktor 1,47, Vergleich 84 / 81 ms, Fremdlast während 95 %, GC-Pausen während 0 ms); Grenze 806 ms × 1,47 = 1185 ms
+ einfädig, selber Thread: ruhig 620 ms (Lastfaktor 1,54, Vergleich 85 / 85 ms, Fremdlast während 95 %, GC-Pausen während 0 ms); Rückschritt 1844 ms (Lastfaktor 1,42, Vergleich 78 / 82 ms, Fremdlast während 95 %, GC-Pausen während 0 ms); Grenze 806 ms × 1,42 = 1148 ms
+
+
+  Bestanden T-0804 Gegenprobe: Rückschritt (dreifache Arbeit) bleibt rot – im selben Thread, mit eigenen Threads und unter Fremdlast(parallel: True, art: "eigene Threads", fremdlast: True) [26 s]
+  Standardausgabemeldungen:
+ parallel, eigene Threads, Fremdlast: ruhig 972 ms (Lastfaktor 2,25, Vergleich 225 / 193 ms, Fremdlast während 54 %, GC-Pausen während 0 ms); Rückschritt 9394 ms (Lastfaktor 2,78, Vergleich 318 / 239 ms, Fremdlast während 41 %, GC-Pausen während 13 ms); Grenze 1263 ms × 2,78 = 3515 ms
+ parallel, eigene Threads, Fremdlast: ruhig 972 ms (Lastfaktor 2,25, Vergleich 225 / 193 ms, Fremdlast während 54 %, GC-Pausen während 0 ms); Rückschritt 6583 ms (Lastfaktor 2,46, Vergleich 244 / 212 ms, Fremdlast während 39 %, GC-Pausen während 0 ms); Grenze 1263 ms × 2,46 = 3108 ms
+
+
+  Bestanden T-0804 Gegenprobe: Rückschritt (dreifache Arbeit) bleibt rot – im selben Thread, mit eigenen Threads und unter Fremdlast(parallel: False, art: "eigene Threads", fremdlast: False) [14 s]
+  Standardausgabemeldungen:
+ einfädig, eigene Threads: ruhig 611 ms (Lastfaktor 1,44, Vergleich 83 / 79 ms, Fremdlast während 95 %, GC-Pausen während 0 ms); Rückschritt 4944 ms (Lastfaktor 1,50, Vergleich 82 / 83 ms, Fremdlast während 46 %, GC-Pausen während 0 ms); Grenze 794 ms × 1,50 = 1188 ms
+ einfädig, eigene Threads: ruhig 611 ms (Lastfaktor 1,44, Vergleich 83 / 79 ms, Fremdlast während 95 %, GC-Pausen während 0 ms); Rückschritt 4929 ms (Lastfaktor 1,45, Vergleich 80 / 87 ms, Fremdlast während 46 %, GC-Pausen während 0 ms); Grenze 794 ms × 1,45 = 1155 ms
+
+
+  Bestanden T-0804 Gegenprobe: Rückschritt (dreifache Arbeit) bleibt rot – im selben Thread, mit eigenen Threads und unter Fremdlast(parallel: False, art: "eigene Threads", fremdlast: True) [14 s]
+  Standardausgabemeldungen:
+ einfädig, eigene Threads, Fremdlast: ruhig 578 ms (Lastfaktor 1,20, Vergleich 83 / 66 ms, Fremdlast während 94 %, GC-Pausen während 0 ms); Rückschritt 4925 ms (Lastfaktor 1,48, Vergleich 83 / 81 ms, Fremdlast während 45 %, GC-Pausen während 9 ms); Grenze 751 ms × 1,48 = 1111 ms
+ einfädig, eigene Threads, Fremdlast: ruhig 578 ms (Lastfaktor 1,20, Vergleich 83 / 66 ms, Fremdlast während 94 %, GC-Pausen während 0 ms); Rückschritt 4812 ms (Lastfaktor 1,42, Vergleich 78 / 79 ms, Fremdlast während 44 %, GC-Pausen während 0 ms); Grenze 751 ms × 1,42 = 1069 ms
+
+
+  Bestanden T-0804: Lastfaktor bleibt zwischen 1 und MaxFaktor (4) [223 ms]
+  Standardausgabemeldungen:
+ 66 ms (Lastfaktor 1,18, Vergleich 65 / 80 ms, Fremdlast während 100 %, GC-Pausen während 0 ms)
+
+
+[xUnit.net 00:02:18.35]     T-0804: unbelastet ist der Lastfaktor über 10 Läufe immer ≤ 1,05 (einfädig und parallel)(parallel: True) [SKIP]
+[xUnit.net 00:02:18.35]       Übersprungen – Rechner nicht ruhig genug (0/10 Läufe mit Fremdlast unter 10 %) – Aussage nicht prüfbar.
+  Übersprungen T-0804: unbelastet ist der Lastfaktor über 10 Läufe immer ≤ 1,05 (einfädig und parallel)(parallel: True) [1 ms]
+  Fehlermeldung:
+   Übersprungen – Rechner nicht ruhig genug (0/10 Läufe mit Fremdlast unter 10 %) – Aussage nicht prüfbar.
+
+[xUnit.net 00:02:26.26]     T-0804: unbelastet ist der Lastfaktor über 10 Läufe immer ≤ 1,05 (einfädig und parallel)(parallel: False) [SKIP]
+[xUnit.net 00:02:26.26]       Übersprungen – Rechner nicht ruhig genug (0/10 Läufe mit Fremdlast unter 10 %) – Aussage nicht prüfbar.
+  Übersprungen T-0804: unbelastet ist der Lastfaktor über 10 Läufe immer ≤ 1,05 (einfädig und parallel)(parallel: False) [1 ms]
+  Fehlermeldung:
+   Übersprungen – Rechner nicht ruhig genug (0/10 Läufe mit Fremdlast unter 10 %) – Aussage nicht prüfbar.
+
+[xUnit.net 00:02:37.79]     T-0804: Fremdlast anderer Prozesse wird gemessen, eigene Threads nicht; Best misst bei gestörter Messung nach [SKIP]
+[xUnit.net 00:02:37.79]       Übersprungen – Grund-Fremdlast 95 % (ab 10 % nicht prüfbar) – ob eigene Threads als Fremdlast zählen, lässt sich so nicht trennen.
+[xUnit.net 00:02:37.80]   Finished:    Trendo.Core.Tests
+  Übersprungen T-0804: Fremdlast anderer Prozesse wird gemessen, eigene Threads nicht; Best misst bei gestörter Messung nach [1 ms]
+  Fehlermeldung:
+   Übersprungen – Grund-Fremdlast 95 % (ab 10 % nicht prüfbar) – ob eigene Threads als Fremdlast zählen, lässt sich so nicht trennen.
+
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 16
+     Bestanden: 11
+    Übersprungen: 5
+ Gesamtzeit: 2,6700 Minuten
