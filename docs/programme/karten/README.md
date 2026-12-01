@@ -1,6 +1,6 @@
 # Karten & Touren – Produktionspaket
 
-Studio: Routen & Karten (SPEC-13) · Bereich: Technik & Fachgebiete · Seite: `karten` · Stand: 0.9.123 (Stand 78456dd)
+Studio: Routen & Karten (SPEC-13) · Bereich: Technik & Fachgebiete · Seite: `karten` · Stand: 0.9.124 (Stand 7cb2d95)
 
 Arbeitsfläche: Karte  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 22 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

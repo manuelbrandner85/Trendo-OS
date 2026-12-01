@@ -1,6 +1,6 @@
 # 3D – Einbindung in Trendo OS
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d` · Stand: 0.9.123 (Stand 78456dd)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d` · Stand: 0.9.124 (Stand 7cb2d95)
 
 - Seite `3d` im Studio „3D-Modelle erstellen“ (3D & Spiele) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

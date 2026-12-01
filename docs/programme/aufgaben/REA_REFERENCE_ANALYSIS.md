@@ -1,6 +1,6 @@
 # Aufgaben – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `aufgaben` · Stand: 0.9.123 (Stand 78456dd)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `aufgaben` · Stand: 0.9.124 (Stand 7cb2d95)
 
 Analyse: [Vorbild-Analyse Aufgaben: Microsoft To Do, Todoist, Kanban-Tafeln (Clean-Room)](../../../docs/claude/vorbilder/aufgaben-todo-planka.md)
 

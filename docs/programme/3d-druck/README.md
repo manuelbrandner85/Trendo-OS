@@ -1,6 +1,6 @@
 # Trendo 3D-Druck – Produktionspaket
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.123 (Stand 78456dd)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.124 (Stand 7cb2d95)
 
 Arbeitsfläche: CAD-/3D-Zeichenfläche  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 32 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

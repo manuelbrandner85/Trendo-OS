@@ -1,6 +1,6 @@
 # Videoschnitt – Testergebnisse
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `schnitt` · Stand: 0.9.123 (Stand 78456dd)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `schnitt` · Stand: 0.9.124 (Stand 7cb2d95)
 
 Lauf: `api.trx, app.trx, core.trx`
 

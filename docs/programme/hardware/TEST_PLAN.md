@@ -1,6 +1,6 @@
 # Hardware & Leistung – Testplan
 
-Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `hardware` · Stand: 0.9.123 (Stand 78456dd)
+Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `hardware` · Stand: 0.9.124 (Stand 7cb2d95)
 
 19 Tests sprechen dieses Programm an.
 

@@ -1,8 +1,8 @@
 # Baukasten – Testplan
 
-Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten` · Stand: 0.9.123 (Stand 78456dd)
+Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten` · Stand: 0.9.124 (Stand 7cb2d95)
 
-35 Tests sprechen dieses Programm an.
+36 Tests sprechen dieses Programm an.
 
 - App-Designer: Knopf aus der Leiste auf den ersten Baustein ziehen fügt ihn dort ein, Ziehen in der Vorschau sortiert um, Eigenschaften und Akzentfarbe wirken in der Vorschau, Rückgängig, ZIP
 - Baukasten übernimmt die neue Seite ins Formular
@@ -35,6 +35,7 @@ Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten`
 - T-0802 B2: 150 Knöpfe auf der Seite – jeder steht im Prompt (über 100 kompakt nur mit Namen) und ist per Plan ausführbar
 - T-0802 K-M1: Knopf in eingeklapptem Bereich (Expander) – gelistet, aber „nicht bedienbar“; Plan „aufklappen, dann drücken“ geht; Brücke ebenso
 - T-0802 K1: wird der Knopf während der Anzeige-Pause ausgeblendet, prüft der Plan direkt vor dem Klick erneut – „nicht bedienbar“, nichts gedrückt
+- T-0805 P3: ohne Trendo-Brücke („ohne Klicks“ aus) verweist der Claude-Prompt nicht auf das Werkzeug „seite_lesen“ (vorher nur abhängig vom Limit)
 - Trendo-Agent: Los → eine Rückfrage als Knopf → Umsetzen, Prüfung findet Fehler, bessert selbst nach → „Behalten?“; Nein stellt alles wieder her, Ja behält
 - X-03 (UI): Baustein hinzufügen, verschieben, entfernen, veröffentlichen
 - X-03: Bausteine werden zu sicherem HTML, Reihenfolge änderbar, Speichern und Laden

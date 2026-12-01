@@ -1,6 +1,6 @@
 # KI-Modelle vergleichen – Funktionsmatrix
 
-Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · Seite: `modelle-vergleichen-programm` · Stand: 0.9.123 (Stand 78456dd)
+Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · Seite: `modelle-vergleichen-programm` · Stand: 0.9.124 (Stand 7cb2d95)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

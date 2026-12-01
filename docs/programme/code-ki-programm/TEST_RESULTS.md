@@ -1,10 +1,10 @@
 # Code mit KI – Testergebnisse
 
-Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.123 (Stand 78456dd)
+Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.124 (Stand 7cb2d95)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 9 · Fehlgeschlagen 0 · Übersprungen 2 · nicht im Lauf 0
+Bestanden 10 · Fehlgeschlagen 0 · Übersprungen 2 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -19,3 +19,4 @@ Bestanden 9 · Fehlgeschlagen 0 · Übersprungen 2 · nicht im Lauf 0
 | T-0764 M1: Kind – „Code mit KI“ mit eingetipptem Autostart-Ordner legt keine start.bat an; Erwachsene wie bisher | ✓ bestanden |
 | T-0764 M2: Kind – „Viele Dateien umbenennen“: spiel → spiel.cmd nicht (auch nicht in der Vorschau), nichts außerhalb der Freigabe; Muster ohne neue Endung geht; Erwachsene wie bisher | ✓ bestanden |
 | T-0775 ECHT Code mit KI: „Mit Claude ändern“ ändert im Projektordner eine Python-Datei, Diff, „Zurücknehmen“ stellt sie her (nur mit TRENDO_ECHT_CLAUDE) | übersprungen |
+| T-0805 P2: Code mit KI – Exit 0 mit unvollständiger Ausgabe zeigt den echten Grund, nie „✕ Exit 0“ | ✓ bestanden |

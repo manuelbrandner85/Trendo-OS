@@ -1,6 +1,6 @@
 # Texte zusammenfassen – Testergebnisse
 
-Studio: Texte zusammenfassen (STUDIO-SUMMARY-01) · Bereich: KI & Automatik · Seite: `zusammenfassen-programm` · Stand: 0.9.123 (Stand 78456dd)
+Studio: Texte zusammenfassen (STUDIO-SUMMARY-01) · Bereich: KI & Automatik · Seite: `zusammenfassen-programm` · Stand: 0.9.124 (Stand 7cb2d95)
 
 Lauf: `api.trx, app.trx, core.trx`
 

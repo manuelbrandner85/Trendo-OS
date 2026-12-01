@@ -1,6 +1,6 @@
 # Mit Claude verbinden – Funktionsmatrix
 
-Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `claude-verbinden` · Stand: 0.9.123 (Stand 78456dd)
+Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `claude-verbinden` · Stand: 0.9.124 (Stand 7cb2d95)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

@@ -1,6 +1,6 @@
 # Trendo 3D-Druck – Architektur
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.123 (Stand 78456dd)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.124 (Stand 7cb2d95)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.Print3D.cs`

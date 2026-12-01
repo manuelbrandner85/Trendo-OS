@@ -1,6 +1,6 @@
 # Downloads & Links – Testplan
 
-Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `downloads` · Stand: 0.9.123 (Stand 78456dd)
+Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `downloads` · Stand: 0.9.124 (Stand 7cb2d95)
 
 20 Tests sprechen dieses Programm an.
 
