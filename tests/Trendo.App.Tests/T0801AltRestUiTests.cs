@@ -106,7 +106,7 @@ public class T0801AltRest_Ui(ITestOutputHelper log)
     [AvaloniaFact(DisplayName = "T-0801 P8: „Text prüfen“ (Büro-Helfer) nutzt das deutsche Wörterbuch aus dem LibreOffice im Trendo-Werkzeugordner (echte Kopie, nur gelesen)")]
     public void Text_pruefen_mit_werkzeugordner()
     {
-        if (EchtesWoerterbuch() is not { } echt) { log.WriteLine("übersprungen: kein LibreOffice-Wörterbuch im Trendo-Werkzeugordner"); return; }
+        if (EchtesWoerterbuch() is not { } echt) { Assert.Skip("Übersprungen – kein LibreOffice-Wörterbuch im Trendo-Werkzeugordner."); return; }
         var (w, _, root) = Ui.Open();
         try
         {

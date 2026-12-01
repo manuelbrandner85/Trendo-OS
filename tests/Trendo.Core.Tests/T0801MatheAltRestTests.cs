@@ -244,7 +244,7 @@ public class T0801MatheAltRestTests(ITestOutputHelper log)
     {
         var werkzeuge = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TrendoWerkzeuge");
         var soffice = Vollpaket.IncludedPath(werkzeuge, "libreoffice");
-        if (soffice is null || !File.Exists(soffice)) { log.WriteLine("übersprungen: kein LibreOffice im Trendo-Werkzeugordner"); return; }
+        if (soffice is null || !File.Exists(soffice)) { Ueberspringen.Weil("kein LibreOffice im Trendo-Werkzeugordner."); return; }
         log.WriteLine("LibreOffice: " + Path.GetRelativePath(werkzeuge, soffice));
         var dic = Speller.Woerterbuch(werkzeuge);
         Assert.NotNull(dic);
