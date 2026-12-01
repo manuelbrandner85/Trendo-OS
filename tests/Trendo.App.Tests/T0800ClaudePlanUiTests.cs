@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
@@ -139,5 +140,122 @@ public class T0800ClaudePlanUi(ITestOutputHelper log)
             Assert.Equal(vorher, l.Opened.Count);
         }
         finally { End(w); }
+    }
+
+    // ───────────── Korrekturrunde 1 ─────────────
+
+    static readonly System.Text.RegularExpressions.Regex Zugriff = new(@"(^|\p{L})_\p{L}");
+
+    static async Task<System.Text.Json.Nodes.JsonObject> Call(TrendoMcp m, string tool, System.Text.Json.Nodes.JsonObject? args = null)
+    {
+        var t = m.HandleAsync(new System.Text.Json.Nodes.JsonObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = "tools/call", ["params"] = new System.Text.Json.Nodes.JsonObject { ["name"] = tool, ["arguments"] = args ?? [] } });
+        for (var i = 0; i < 3000 && !t.IsCompleted; i++) { Settle(); await Task.Delay(2); }
+        Settle(); return (await t)!["result"]!.AsObject();
+    }
+
+    static void Open(MainWindow w, string key) { w.Show(key); Settle(); if (w.ProgramActive(key) is null) w.ProgramNew(key); w.Show(key); Settle(); }
+
+    [AvaloniaFact(DisplayName = "T-0800 K1 (a): alle Programme – Plan-Weg und Brücke zeigen keine Beschriftung „Avalonia.…“ oder mit Zugriffs-„_“; jeder Menüeintrag bekommt mindestens dieselbe Warnung und Zustimmung wie der Knopf, den er spiegelt")]
+    public async Task Alle_programme_menue_beschriftung_und_risiko()
+    {
+        var (w, _, _) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        var folder = Path.Combine(Path.GetTempPath(), "trendo-t0800-k1-" + Guid.NewGuid().ToString("N")[..8]); Directory.CreateDirectory(folder);
+        var bad = new List<string>(); var menues = 0; var gespiegelt = 0;
+        try
+        {
+            foreach (var key in MainWindow.Programs.Keys.ToList())
+            {
+                Open(w, key);
+                // Plan-Weg
+                var state = w.ClaudeReadPage(key)!;
+                foreach (var b in state.Buttons)
+                    if (b.Label.Contains("Avalonia.", StringComparison.Ordinal) || (b.Name.StartsWith("menu", StringComparison.Ordinal) && Zugriff.IsMatch(b.Label))) bad.Add($"{key} Plan {b.Name}: „{b.Label}“");
+                // Brücke
+                if (w.AssistLocalOnly(key)) continue; // T-0782: für Claude gesperrt
+                var seite = await Call(w.ClaudeBridgeForTest(folder, key), "seite_lesen");
+                if ((bool?)seite["isError"] == true) { bad.Add($"{key}: seite_lesen {seite["content"]![0]!["text"]}"); continue; }
+                var items = System.Text.Json.Nodes.JsonNode.Parse((string)seite["content"]![0]!["text"]!)!["elemente"]!.AsArray().Select(x => x!.AsObject()).ToList();
+                var knoepfe = items.Where(x => (string?)x["art"] == "knopf" && x["name"] is not null).GroupBy(x => (string)x["name"]!).ToDictionary(g => g.Key, g => (string)g.First()["text"]!);
+                var undoable = w.ProgramActive(key) is not null;
+                foreach (var mi in items.Where(x => (string?)x["art"] == "menue"))
+                {
+                    menues++;
+                    var name = (string?)mi["name"] ?? ""; var text = (string)mi["text"]!;
+                    if (text.Contains("Avalonia.", StringComparison.Ordinal) || Zugriff.IsMatch(text)) bad.Add($"{key} Brücke {name}: „{text}“");
+                    if (name.StartsWith("menu-", StringComparison.Ordinal) && knoepfe.TryGetValue(name["menu-".Length..], out var bt))
+                    {
+                        gespiegelt++;
+                        var bn = name["menu-".Length..];
+                        if (ClaudeActions.Risky(bt, bn) && !ClaudeActions.Risky(text, name)) bad.Add($"{key} {name}: Knopf „{bt}“ warnt, Menü „{text}“ nicht");
+                        if (ClaudeActions.NeedsConsent(bt, bn, undoable) && !ClaudeActions.NeedsConsent(text, name, undoable)) bad.Add($"{key} {name}: Knopf „{bt}“ fragt, Menü „{text}“ nicht");
+                    }
+                }
+            }
+            log.WriteLine($"{MainWindow.Programs.Count} Programme, {menues} Menüeinträge in der Brücke, davon {gespiegelt} mit gespiegeltem Knopf");
+            Assert.True(menues > 0 && gespiegelt > 0, "Lauf ohne Menüeinträge – keine Aussage");
+            Assert.True(bad.Count == 0, string.Join("\n", bad.Take(60)) + $"\n({bad.Count} Funde)");
+        }
+        finally { w.Close(); try { Directory.Delete(folder, true); } catch (IOException) { } }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0800 K1: Beschriftung von Menüköpfen wie in der Hülle (Raster mit Kürzel), im Systemstil (MenuHeader) und mit Zugriffszeichen")]
+    public void Menue_beschriftung_bausteine()
+    {
+        MenuItem M(object h) => new() { Header = h };
+        Assert.Equal("Löschen", MainWindow.MenuLabel(M("Lö_schen")));
+        Assert.Equal("A_B", MainWindow.MenuLabel(M("A__B")));
+        Assert.Equal("Aufnahme laden …", MainWindow.MenuLabel(M(new AccessText { Text = "A_ufnahme laden …" })));
+        var raster = new Grid(); raster.Children.Add(new AccessText { Text = "Lö_schen" }); raster.Children.Add(new TextBlock { Text = "Entf" });
+        Assert.Equal("Löschen", MainWindow.MenuLabel(M(raster)));
+        var sys = new Grid(); sys.Children.Add(new TextBlock { Text = "Speichern" }); sys.Children.Add(new TextBlock { Text = "Strg+S" });
+        Assert.Equal("Speichern", MainWindow.MenuLabel(M(sys)));
+        Assert.Equal("", MainWindow.MenuLabel(M(new Border())));
+    }
+
+    [AvaloniaFact(DisplayName = "T-0800 K1 (b): „Löschen“ aus der Menüleiste von „Schnitt“ läuft bei „ohne Klicks“ nicht von selbst")]
+    public async Task Menueleiste_loeschen_nicht_selbst()
+    {
+        var (w, _, _) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        var calls = new List<IReadOnlyList<string>>();
+        MainWindow.ClaudeStatusOverride = St; MainWindow.ClaudeStepDelay = 0;
+        MainWindow.ClaudeRunOverride = Fake(calls, _ => "Ich lösche den Clip.\n[[trendo:klick | menu-prog-cmd-ve-delete]]");
+        try
+        {
+            await Run(w.ClaudeCheck(true));
+            Open(w, "schnitt");
+            Assert.Contains(w.ActivePageRoot!.GetLogicalDescendants().OfType<MenuItem>(), m => m.Name == "menu-prog-cmd-ve-delete"); // Vorbedingung: den Eintrag gibt es
+            w.ClaudeDockToggle(MainWindow.Programs["schnitt"].Studio); w.Show("schnitt"); Settle();
+            if (w.Windows.Active?.Id is { } wid && w.ClaudeDockIsMax(wid)) w.Find<Button>("claude-dock-max").Press();
+            w.Show("schnitt"); Settle();
+            w.ClaudeNoClicks = true;
+            var vorher = w.Core.Audit.ReadAll().Count(a => a.Action == "claude.bedient");
+            await Run(w.ClaudeChatSend("Lösch den Clip")); Settle();
+            log.WriteLine(Last(w));
+            Assert.Equal(vorher, w.Core.Audit.ReadAll().Count(a => a.Action == "claude.bedient"));
+            Assert.DoesNotContain("Im Programm erledigt", Last(w));
+            if (w.ClaudePlanPending()) Assert.Contains("wirkt nach außen", w.Find<TextBlock>("claude-plan-step-0").Text);
+        }
+        finally { w.ClaudeNoClicks = false; End(w); }
+    }
+
+    [AvaloniaTheory(DisplayName = "T-0800 K1 (c): Claude bekommt in Hülle-Programmen die echten Knöpfe – Menüeinträge verdrängen sie nicht")]
+    [InlineData("ton", new[] { "au-insert", "au-foley-make", "prog-cmd-au-" })]
+    [InlineData("schnitt", new[] { "ve-export-go", "ve-subs", "ve-add" })]
+    [InlineData("pdf-werkstatt-programm", new[] { "pw-run-now", "prog-cmd-pw-" })]
+    public void Prompt_mit_echten_knoepfen(string key, string[] erwartet)
+    {
+        var (w, _, _) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        try
+        {
+            Open(w, key);
+            var state = w.ClaudeReadPage(key)!;
+            var prompt = ClaudeActions.Prompt(state);
+            var knoepfe = prompt[(prompt.IndexOf("\nKnöpfe: ", StringComparison.Ordinal) + 1)..];
+            knoepfe = knoepfe[..knoepfe.IndexOf('\n')];
+            log.WriteLine($"{state.Buttons.Count} Einträge: " + string.Join(", ", state.Buttons.Select(b => b.Name)));
+            foreach (var n in erwartet) Assert.Contains(n, knoepfe);
+            Assert.DoesNotContain("menu-prog-cmd-", knoepfe); // Menüleiste spiegelt nur die Knöpfe
+        }
+        finally { w.Close(); }
     }
 }

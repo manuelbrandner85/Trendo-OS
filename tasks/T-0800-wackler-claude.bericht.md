@@ -74,6 +74,8 @@ Die Änderung an `Cli` wirkt aber auf alle Werkzeugaufrufe über `Cli.Run`/`RunS
 - `src/Trendo.Core/Cli.cs`
 - `src/Trendo.Core/Media/MicRecorder.cs`
 - `src/Trendo.App/MainWindow.ClaudeOperate.cs`
+- `src/Trendo.App/MainWindow.ClaudeBridge.cs` (Korrekturrunde 1)
+- `src/Trendo.Core/W2/ClaudeExtras.cs` (Korrekturrunde 1, nur `MaxPromptButtons`)
 - `tests/Trendo.Core.Tests/GameplayTests.cs`
 - `tests/Trendo.Core.Tests/TonMedienT0732Tests.cs`
 - `tests/Trendo.Core.Tests/T0776FremdnachlaufTests.cs` (nur `T0776_LoKopie.Run`)
@@ -89,5 +91,51 @@ Die Änderung an `Cli` wirkt aber auf alle Werkzeugaufrufe über `Cli.Run`/`RunS
 - Claude kann jetzt auch Befehle aus Aufklapp-Menüs wie „Mehr ▾“ im App-Baukasten ausführen. Gesperrte Menüs bleiben tabu. „Veröffentlichen“ passiert weiterhin nur, wenn du ausdrücklich zustimmst.
 - Interner Schutz: Die Prüfung „Testserver nur auf diesem PC“ erkennt mehr Schreibweisen und meldet weniger Fehlalarme.
 
+## Korrekturrunde 1 (Gegenprüfung: M1, M2, K1, K4)
+
+**M1 – Menüeinträge mit falscher Beschriftung, dadurch ohne Warnung und Zustimmung**
+- Vorher hat der neue `case MenuItem` im Plan-Weg auch die Menüleiste der Hülle erfasst. Die Beschriftung kam aus `Header.ToString()`. Das ergab „Avalonia.Controls.Grid“ bei Einträgen mit Kürzel und „Lö_schen“ bei Zugriffszeichen. Dadurch griffen `Risky` und `NeedsConsent` nicht. `menu-prog-cmd-ve-delete` lief bei „ohne Klicks“ von selbst.
+- Die MCP-Brücke hatte dieselbe Schwäche seit T-0799 (`BridgeLabel`, `klicken`).
+- Jetzt gibt es den gemeinsamen Baustein `MainWindow.MenuLabel` (`MainWindow.ClaudeOperate.cs`):
+  - Menüleiste der Hülle: `MenuTag.Cmd.Label`, also dieselbe Beschriftung wie am Knopf.
+  - Sonst: Text aus Zeichenkette, AccessText/TextBlock oder dem ersten Textfeld eines Rasters (Hülle und `OsPrograms.MenuHeader`), ohne Zugriffs-„_“ („__“ wird zu „_“).
+  - Beide Wege nutzen den Baustein: Plan-Weg und Brücke (`BridgeLabel`, `klicken`).
+- Der Plan-Weg nimmt jetzt nur noch Einträge aus Aufklapp-Menüs eines Knopfs auf, die nicht im Baum der Seite hängen und damit unter einem bedienbaren Öffner stehen. Die Menüleiste spiegelt nur Knöpfe, die schon in der Liste sind.
+- Begründung: Das ist die kleinste Fläche und bringt keine doppelten Einträge. Die Brücke listet die Menüleiste wie seit T-0799 weiter, jetzt mit sauberer Beschriftung.
+
+**M2 – Menüeinträge verdrängten Knöpfe im Prompt**
+- Menüeinträge stehen jetzt hinter allen Knöpfen, die Menüleiste fällt im Plan-Weg weg.
+- Außerdem gehen bis zu 100 statt 60 Knöpfe an Claude (`ClaudeActions.MaxPromptButtons`, `ClaudeExtras.cs`).
+- Grund für die Erhöhung: „Ton“ hat 66 echte Knöpfe, „Schnitt“ 89. `au-insert`, `au-foley-make` (Platz 64–65) und `ve-export-go`, `ve-subs`, `ve-add` (Platz 63–84) lagen auch ohne Menüeinträge hinter Platz 60.
+
+**K1 – Rückrufnamen im Wächter**
+- `AdressName` wertet jetzt nur Namen, deren letzter Wortteil host/hostname/addr/address/ip/iface/interface/localhost ist.
+- Beginnen sie mit einem Verb (on, handle, log, print, show, bind, get, …), gelten sie als Rückruf.
+- Ganze typische Namen wie bindAddr und listenHost gelten wie bisher als Adresse.
+
+**K4 – Beobachtungs-Thread**
+- Ausnahmen im Thread werden gefangen.
+- Nach dem Lauf meldet der Test sie als `InvalidOperationException` mit Grund, statt den Prozess zu beenden.
+
+**Tests (Rot-Grün)** – Rot jeweils gegen den Stand des ersten T-0800-Commits 6e0daf753:
+
+| Fund | Test | Rot (vorher) | Grün |
+|---|---|---|---|
+| M1 (a) | `T0800ClaudePlanUi.Alle_programme_menue_beschriftung_und_risiko`: alle 49 Programme, Plan-Weg und Brücke (`seite_lesen`) | 6145 Funde, z. B. `schnitt Plan menu-prog-new: „Avalonia.Controls.Grid“` | 0 Funde; 4336 Menüeinträge in der Brücke, davon 112 mit gespiegeltem Knopf, alle mit Risky/NeedsConsent ≥ Knopf |
+| M1 | `Menue_beschriftung_bausteine` (Raster mit Kürzel, MenuHeader-Form, Zugriffszeichen) | Baustein fehlte (kein Rot-Lauf möglich) | grün |
+| M1 (b) | `Menueleiste_loeschen_nicht_selbst`: `[[trendo:klick \| menu-prog-cmd-ve-delete]]` bei „ohne Klicks“ | rot (Plan lief von selbst) | grün |
+| M2 (c) | `Prompt_mit_echten_knoepfen` für ton, schnitt, pdf-werkstatt-programm | 3× rot | 3× grün, kein `menu-prog-cmd-` im Prompt |
+| K1 | `Muster_treffen` +4 (logAddress, printHost, bindRoutes, showIp) | 4 rot | 90/90 grün, Host-Fälle bleiben grün |
+| K4 | Code-Änderung | ohne eigenen Rot-Test | Die Läufe von T0776_Korrektur und T0776_Fremdnachlauf (echtes LibreOffice) sind grün |
+
+**Gezielte Läufe**
+- Core: T0796, T0800Wackler, T0776_Korrektur, T0776_Fremdnachlauf, ClaudeExtras → 118/118.
+- App: T0800ClaudePlanUi, ClaudeOperate_Ui, ClaudeBridge_Ui, T0799OfficeUi, T0765_AppBaukasten_Ui, T0718WebVeroeffentlichen_Ui → 35/35 (`reports/T-0800/korrektur1-app-final.log`); dazu T0800ClaudePlanUi allein 10/10.
+- Rohbelege: `reports/T-0800/rot-korrektur1.txt` sowie `korrektur1-*.log`.
+
+**Nicht geprüft**
+- Der Lauf über alle Programme lief nur im Standard-Stil „trendo“. Die Systemstile Windows/Mac/GNOME (`OsPrograms.MenuHeader`) sind nur über den Baustein-Test mit derselben Kopf-Form abgedeckt, nicht im Fenster.
+- Auf Programmen mit mehr als 100 Knöpfen werden weiter Knöpfe abgeschnitten.
+
 ## Status
-Umgesetzt, gezielt getestet, Branch gepusht. Merge und Release nur nach OK.
+Umgesetzt, gezielt getestet, Branch gepusht (Korrekturrunde 1 als eigener Commit). Merge und Release nur nach OK.

@@ -1,0 +1,21 @@
+T-0800 Korrekturrunde 1 – Rot-Grün-Belege (Rot jeweils gegen den ersten T-0800-Commit 6e0daf753)
+
+M1 (a) Alle Programme, Plan-Weg und Brücke: Beschriftung und Risiko/Zustimmung ≥ gespiegelter Knopf
+  Rot:  Alle_programme_menue_beschriftung_und_risiko [FAIL] – 6145 Funde, z. B.
+        "schnitt Plan menu-prog-new: „Avalonia.Controls.Grid“"
+  Grün: 49 Programme, 4336 Menüeinträge in der Brücke, davon 112 mit gespiegeltem Knopf, 0 Funde
+M1 (b) [[trendo:klick | menu-prog-cmd-ve-delete]] bei „ohne Klicks“
+  Rot:  Menueleiste_loeschen_nicht_selbst [FAIL] (Plan lief von selbst)
+  Grün: kein „claude.bedient“, kein „Im Programm erledigt“
+M1 Baustein MenuLabel (Raster mit Kürzel, MenuHeader-Form, Zugriffszeichen)
+  Rot:  nicht lauffähig – Baustein existierte nicht
+  Grün: Menue_beschriftung_bausteine bestanden
+M2 (c) Prompt mit echten Knöpfen (ton, schnitt, pdf-werkstatt-programm)
+  Rot:  3× [FAIL]
+  Grün: 3× bestanden, kein "menu-prog-cmd-" im Prompt
+K1 Wächter-Rückrufnamen (logAddress, printHost, bindRoutes, showIp)
+  Rot:  4× Fehler in Muster_treffen (Gesamt 90, Nicht bestanden 4)
+  Grün: 90/90
+K4 Ausnahmen im Beobachtungs-Thread: ohne eigenen Rot-Test; T0776_Korrektur/T0776_Fremdnachlauf grün
+
+Rohlogs: korrektur1-app-rot.log, korrektur1-app-gruen.log, korrektur1-waechter-rot.log, korrektur1-core-gruen.log, korrektur1-app-final.log

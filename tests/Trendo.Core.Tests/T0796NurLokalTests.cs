@@ -111,15 +111,20 @@ public class T0796NurLokalTests
     }
 
     /// <summary>T-0800: sieht der Name eines zweiten listen-Arguments nach einer Adresse aus (dann ist es kein Rückruf)? Typische ganze Namen wie bisher
-    /// (host, bindaddr, listenHost …) oder ein Wortteil host/hostname/addr/address/bind/ip/iface/interface/localhost in camelCase oder mit „_“
-    /// (myHost, serverIp, HOST_ADDR, bindAddr). Namen, die mit „on“/„handle“ beginnen (onBind, handleHost), bleiben Rückrufe.</summary>
+    /// (host, bindaddr, listenHost …) oder – Korrekturrunde 1 (K1) – ein Name, dessen LETZTER Wortteil host/hostname/addr/address/ip/iface/interface/localhost
+    /// ist (myHost, serverIp, HOST_ADDR, publicHost). Beginnt er mit einem Verb (log, print, show, bind, get, handle, on …), ist es ein Rückruf
+    /// (logAddress, printHost, showIp, bindRoutes, handleHost, onBind).</summary>
     internal static bool AdressName(string name)
     {
         if (Regex.IsMatch(name, @"^(?i:host(?:name)?|addr(?:ess)?|bind(?:addr(?:ess)?)?|ip(?:addr(?:ess)?)?|iface|interface|listen(?:host|addr(?:ess)?)|server(?:host|addr(?:ess)?)|localhost)$")) return true;
         var teile = Regex.Matches(name, @"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])").Select(m => m.Value.ToLowerInvariant()).ToList();
-        if (teile.Count == 0 || teile[0] is "on" or "handle") return false;
-        return teile.Any(t => t is "host" or "hostname" or "addr" or "address" or "bind" or "ip" or "iface" or "interface" or "localhost");
+        if (teile.Count < 2 || Verben.Contains(teile[0])) return false;
+        return teile[^1] is "host" or "hostname" or "addr" or "address" or "ip" or "iface" or "interface" or "localhost";
     }
+
+    /// <summary>T-0800 K1: Vorsilben, mit denen Rückruf-Namen typischerweise beginnen.</summary>
+    static readonly HashSet<string> Verben = ["on", "handle", "log", "print", "show", "bind", "get", "set", "check", "resolve", "lookup", "format", "parse", "validate",
+        "update", "use", "fetch", "find", "load", "read", "write", "send", "emit", "notify", "report", "display", "render", "make", "create", "init", "start", "do", "run", "when", "after", "before"];
 
     /// <summary>Trifft eines der Muster diese Zeile (je Dateiart)?</summary>
     internal static bool MusterTreffer(string ext, string line)
@@ -246,6 +251,11 @@ public class T0796NurLokalTests
     [InlineData(".js", "srv.listen(port, onBind);", true)]
     [InlineData(".js", "srv.listen(port, handleHost);", true)]
     [InlineData(".js", "srv.listen(port, shipIt);", true)]
+    // Korrekturrunde 1 (K1): Rückrufe, deren Name auf einen Adress-Wortteil endet oder ihn enthält
+    [InlineData(".js", "server.listen(port, logAddress);", true)]
+    [InlineData(".js", "server.listen(port, printHost);", true)]
+    [InlineData(".js", "app.listen(PORT, bindRoutes);", true)]
+    [InlineData(".js", "app.listen(PORT, showIp);", true)]
     [InlineData(".py", "BIND_HOST = \"0.0.0.0\"", true)]
     [InlineData(".cs", "var bindAddr = IPAddress.Any; var l = new TcpListener(bindAddr, port);", true)]
     [InlineData(".cs", "var bindAddr = IPAddress.Loopback; var l = new TcpListener(bindAddr, port);", false)]

@@ -765,10 +765,17 @@ public sealed class T0776_LoKopie : IDisposable
         // T-0800 (Wackler „Kein eigener LibreOffice-Prozess beobachtet“ / LoKopie_watch „Collection: []“): die Beobachtung lief über den Thread-Pool
         // (Task.Run + Task.Delay(50)) und kam unter Volllast erst nach dem Prozessende dran. Jetzt: eigener Thread, Abtastung alle 20 ms, und eine
         // Abtastung sofort nach dem Start (der gestartete Prozess lebt dann sicher noch) – unabhängig von der Auslastung des Thread-Pools.
-        var watcher = new Thread(() => { while (!stop.IsCancellationRequested) { lock (own) Sample(); stop.Token.WaitHandle.WaitOne(20); } }) { IsBackground = true, Name = "T0776 Prozessbeobachtung" };
+        // Korrekturrunde 1 (K4): ein Fehler im Beobachtungs-Thread beendet nicht den Testprozess, sondern wird nach dem Lauf im Test gemeldet
+        Exception? watchError = null;
+        var watcher = new Thread(() =>
+        {
+            try { while (!stop.IsCancellationRequested) { lock (own) Sample(); stop.Token.WaitHandle.WaitOne(20); } }
+            catch (Exception ex) { watchError = ex; }
+        }) { IsBackground = true, Name = "T0776 Prozessbeobachtung" };
         watcher.Start();
         var r = Cli.RunStreamAsync(exe, args, null, null, CancellationToken.None, timeoutMs, p => { Volatile.Write(ref pid, p); lock (own) Sample(); }, null, Encoding.UTF8).GetAwaiter().GetResult();
         stop.Cancel(); watcher.Join(); lock (own) Sample();
+        if (watchError is not null) throw new InvalidOperationException("Prozessbeobachtung der LibreOffice-Kopie ist ausgefallen: " + watchError.Message, watchError);
         var ownList = own.OrderBy(kv => kv.Key).Select(kv => $"PID {kv.Key} {kv.Value.Name}: {kv.Value.Path ?? "(Pfad nicht lesbar)"}").ToList();
         // Ausnahme nur der Konsolen-Host von Windows (conhost.exe), den Windows für jedes Konsolenprogramm ohne Fenster anlegt
         var outside = own.Where(kv => kv.Value.Path is { } p && !Under(p, _copy) && !string.Equals(kv.Value.Name, "conhost.exe", StringComparison.OrdinalIgnoreCase))
