@@ -1,10 +1,10 @@
 # Bildbearbeitung – Testergebnisse
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `bild` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `bild` · Stand: 0.9.123 (Stand 78456dd)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 23 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 24 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -31,3 +31,4 @@ Bestanden 23 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0779 M2: Kurs bettet nur Bilder (PNG/JPG/GIF/WEBP/SVG, höchstens 15 MB) ein – andere Dateien sind ein Fehler in der Prüfung und fehlen im Export | ✓ bestanden |
 | T-0798 P5: Kurs-Webseite und SCORM-Paket enthalten das SVG nur bereinigt (harmloses SVG kommt vollständig an) | ✓ bestanden |
 | T-0800 Korrekturrunde 2: GNOME-Hauptmenü folgt dem gesperrten Knopf – weder Menüklick noch OsRunMenu, Claude-Plan-Weg oder Brücke lösen ihn aus; entsperrt geht es wieder | ✓ bestanden |
+| T-0802 B1: GNOME-Hauptmenü – Knopf selbst frei, aber Elternfläche gesperrt oder ausgeblendet: Menüklick, Plan-Weg und Brücke lösen ihn nicht aus; frei geht es wieder | ✓ bestanden |

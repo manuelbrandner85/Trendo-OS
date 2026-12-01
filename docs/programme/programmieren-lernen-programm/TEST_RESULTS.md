@@ -1,6 +1,6 @@
 # Programmieren lernen – Testergebnisse
 
-Studio: Programmieren lernen (STUDIO-CODELEARN-01) · Bereich: Wissen & Lernen · Seite: `programmieren-lernen-programm` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Programmieren lernen (STUDIO-CODELEARN-01) · Bereich: Wissen & Lernen · Seite: `programmieren-lernen-programm` · Stand: 0.9.123 (Stand 78456dd)
 
 Lauf: `api.trx, app.trx, core.trx`
 

@@ -1,6 +1,6 @@
 # Aus Fotos – Einbindung in Trendo OS
 
-Studio: Gegenstände einscannen (SPEC-09) · Bereich: 3D & Spiele · Seite: `scan3d` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Gegenstände einscannen (SPEC-09) · Bereich: 3D & Spiele · Seite: `scan3d` · Stand: 0.9.123 (Stand 78456dd)
 
 - Seite `scan3d` im Studio „Gegenstände einscannen“ (3D & Spiele) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

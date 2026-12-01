@@ -1,6 +1,6 @@
 # Videoschnitt – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `schnitt` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `schnitt` · Stand: 0.9.123 (Stand 78456dd)
 
 Analyse: [Vorbild-Analyse Video: Kdenlive, Shotcut, DaVinci Resolve (Clean-Room)](../../../docs/claude/vorbilder/video-kdenlive-resolve.md)
 

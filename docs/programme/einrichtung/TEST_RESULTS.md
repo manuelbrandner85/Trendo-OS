@@ -1,6 +1,6 @@
 # Ersteinrichtung – Testergebnisse
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `einrichtung` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `einrichtung` · Stand: 0.9.123 (Stand 78456dd)
 
 Lauf: `api.trx, app.trx, core.trx`
 

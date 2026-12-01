@@ -1,6 +1,6 @@
 # Messdaten & Auswertung – Testergebnisse
 
-Studio: Messwerte auswerten (SPEC-05) · Bereich: Wissen & Lernen · Seite: `wissenschaft` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Messwerte auswerten (SPEC-05) · Bereich: Wissen & Lernen · Seite: `wissenschaft` · Stand: 0.9.123 (Stand 78456dd)
 
 Lauf: `api.trx, app.trx, core.trx`
 

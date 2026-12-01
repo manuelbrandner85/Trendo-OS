@@ -1,6 +1,6 @@
 # Geld – Testergebnisse
 
-Studio: Geld & Rechnungen (SPEC-11) · Bereich: Business & Geld · Seite: `finanzen` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Geld & Rechnungen (SPEC-11) · Bereich: Business & Geld · Seite: `finanzen` · Stand: 0.9.123 (Stand 78456dd)
 
 Lauf: `api.trx, app.trx, core.trx`
 

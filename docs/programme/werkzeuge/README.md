@@ -1,6 +1,6 @@
 # Werkzeuge: Notizen, Rechner, Wecker – Produktionspaket
 
-Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `werkzeuge` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `werkzeuge` · Stand: 0.9.123 (Stand 78456dd)
 
 Arbeitsfläche: Helfer-Arbeitsfläche (Haftnotizen, Rechner mit Tastenfeld, Wecker)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 24 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

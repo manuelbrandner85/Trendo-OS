@@ -1,10 +1,10 @@
 # Einstellungen – Testergebnisse
 
-Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `settings` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `settings` · Stand: 0.9.123 (Stand 78456dd)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 45 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 46 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -49,6 +49,7 @@ Bestanden 45 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0686-Rest: Bedienstile Windows und GNOME zeigen den Akzent in Gold statt Blau | ✓ bestanden |
 | T-0713 UI: Hinweis-Karte in den Einstellungen, wenn ein Erwachsenen-Profil ohne PIN neben einem Kinderprofil besteht; „PIN festlegen“ führt zur Anmeldung; mit PIN verschwindet sie | ✓ bestanden |
 | T-0800 Korrekturrunde 2: GNOME-Hauptmenü folgt dem gesperrten Knopf – weder Menüklick noch OsRunMenu, Claude-Plan-Weg oder Brücke lösen ihn aus; entsperrt geht es wieder | ✓ bestanden |
+| T-0802 B1: GNOME-Hauptmenü – Knopf selbst frei, aber Elternfläche gesperrt oder ausgeblendet: Menüklick, Plan-Weg und Brücke lösen ihn nicht aus; frei geht es wieder | ✓ bestanden |
 | Wie GNOME: schwarze Leiste mit Aktivitäten und Uhr in der Mitte, Übersicht mit Suche und Dash, nur Schließen-Knopf im Fenster, Dateien mit „Andere Orte“ | ✓ bestanden |
 | Wie Windows 11: Taskleiste mit Start/Suche/Uhr, Startmenü mit Angeheftet und Suche (Trendo KI), Widgets mit allen Trendo-Karten, eckige Fensterknöpfe, Datei-Explorer mit „Dieser PC“ | ✓ bestanden |
 | Wie im Original: eine Kopfleiste in GNOME-Dateien/Finder, Uhr öffnet Mitteilungen + Monatskalender, Schnelleinstellungen mit Kacheln, „Nicht stören“, GNOME-Suche per Lupe/Lostippen, „Andere Orte“, Explorer springt beim Tippen | ✓ bestanden |

@@ -1,6 +1,6 @@
 # Dateien – Testplan
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `dateien` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `dateien` · Stand: 0.9.123 (Stand 78456dd)
 
 13 Tests sprechen dieses Programm an.
 

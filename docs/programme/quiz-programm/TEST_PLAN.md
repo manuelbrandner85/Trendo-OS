@@ -1,6 +1,6 @@
 # Quiz erstellen – Testplan
 
-Studio: Quiz erstellen (STUDIO-QUIZ-01) · Bereich: Wissen & Lernen · Seite: `quiz-programm` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Quiz erstellen (STUDIO-QUIZ-01) · Bereich: Wissen & Lernen · Seite: `quiz-programm` · Stand: 0.9.123 (Stand 78456dd)
 
 11 Tests sprechen dieses Programm an.
 

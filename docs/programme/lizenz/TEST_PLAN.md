@@ -1,6 +1,6 @@
 # Konto, Lizenz & Vollversion – Testplan
 
-Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `lizenz` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `lizenz` · Stand: 0.9.123 (Stand 78456dd)
 
 17 Tests sprechen dieses Programm an.
 

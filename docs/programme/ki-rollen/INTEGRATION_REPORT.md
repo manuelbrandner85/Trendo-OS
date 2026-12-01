@@ -1,6 +1,6 @@
 # KI-Rollen und Teams – Einbindung in Trendo OS
 
-Studio: KI-Team einsetzen (CORE-03) · Bereich: KI & Automatik · Seite: `ki-rollen` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: KI-Team einsetzen (CORE-03) · Bereich: KI & Automatik · Seite: `ki-rollen` · Stand: 0.9.123 (Stand 78456dd)
 
 - Seite `ki-rollen` im Studio „KI-Team einsetzen“ (KI & Automatik) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

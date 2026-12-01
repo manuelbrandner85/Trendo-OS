@@ -1,6 +1,6 @@
 # Zusatzprogramme – Testplan
 
-Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `components` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `components` · Stand: 0.9.123 (Stand 78456dd)
 
 32 Tests sprechen dieses Programm an.
 

@@ -1,6 +1,6 @@
 # Nachhilfe mit KI – Einbindung in Trendo OS
 
-Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite: `nachhilfe-programm` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite: `nachhilfe-programm` · Stand: 0.9.123 (Stand 78456dd)
 
 - Seite `nachhilfe-programm` im Studio „Nachhilfe mit KI“ (Wissen & Lernen) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

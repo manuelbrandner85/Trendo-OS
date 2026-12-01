@@ -1,6 +1,6 @@
 # KI-Quellen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-quellen` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-quellen` · Stand: 0.9.123 (Stand 78456dd)
 
 Analyse: [Vorbild-Analyse Kostenlose KI finden: Ollama, LM Studio, Pinokio, Hugging Face, OpenRouter (Clean-Room)](../../../docs/claude/vorbilder/ki-bibliothek-ollama-lmstudio.md)
 

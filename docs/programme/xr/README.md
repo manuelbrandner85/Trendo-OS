@@ -1,6 +1,6 @@
 # 3D-Modelle ansehen – Produktionspaket
 
-Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.123 (Stand 78456dd)
 
 Arbeitsfläche: 3D-Ansicht  
 Modulstatus (Register, Belege, Testlauf): Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test TESTED (Lauf: 16 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf))  

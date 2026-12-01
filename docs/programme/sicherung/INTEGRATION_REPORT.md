@@ -1,6 +1,6 @@
 # Sicherung – Einbindung in Trendo OS
 
-Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `sicherung` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `sicherung` · Stand: 0.9.123 (Stand 78456dd)
 
 - Seite `sicherung` im Studio „Daten schützen“ (System & Sicherheit) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

@@ -1,6 +1,6 @@
 # Kurse erstellen – Funktionsmatrix
 
-Studio: Kurse erstellen (STUDIO-COURSE-01) · Bereich: Wissen & Lernen · Seite: `kurse-programm` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Kurse erstellen (STUDIO-COURSE-01) · Bereich: Wissen & Lernen · Seite: `kurse-programm` · Stand: 0.9.123 (Stand 78456dd)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

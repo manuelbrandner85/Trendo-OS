@@ -1,6 +1,6 @@
 # Trendo CAD – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `cad` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `cad` · Stand: 0.9.123 (Stand 78456dd)
 
 Analyse: [Vorbild-Analyse Trendo CAD: FreeCAD, Fusion, Onshape (Clean-Room)](../../../docs/claude/vorbilder/cad-freecad-fusion.md)
 

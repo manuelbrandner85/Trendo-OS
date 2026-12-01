@@ -1,6 +1,6 @@
 # KI-Agenten bauen – Funktionsmatrix
 
-Studio: KI-Agenten bauen (STUDIO-AGENTS-01) · Bereich: KI & Automatik · Seite: `agenten-bauen-programm` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: KI-Agenten bauen (STUDIO-AGENTS-01) · Bereich: KI & Automatik · Seite: `agenten-bauen-programm` · Stand: 0.9.123 (Stand 78456dd)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

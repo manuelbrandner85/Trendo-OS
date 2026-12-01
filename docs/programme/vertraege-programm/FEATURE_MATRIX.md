@@ -1,6 +1,6 @@
 # Verträge-Ordner – Funktionsmatrix
 
-Studio: Verträge-Ordner (STUDIO-CONTRACTS-01) · Bereich: Arbeiten & Büro · Seite: `vertraege-programm` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: Verträge-Ordner (STUDIO-CONTRACTS-01) · Bereich: Arbeiten & Büro · Seite: `vertraege-programm` · Stand: 0.9.123 (Stand 78456dd)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

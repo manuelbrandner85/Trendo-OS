@@ -1,6 +1,6 @@
 # TV & Live – Einbindung in Trendo OS
 
-Studio: TV & Live (STUDIO-TV-01) · Bereich: Kreativ & Medien · Seite: `tv` · Stand: 0.9.122 (Stand 2f0efca)
+Studio: TV & Live (STUDIO-TV-01) · Bereich: Kreativ & Medien · Seite: `tv` · Stand: 0.9.123 (Stand 78456dd)
 
 - Seite `tv` im Studio „TV & Live“ (Kreativ & Medien) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein
