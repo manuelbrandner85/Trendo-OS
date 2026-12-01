@@ -770,6 +770,8 @@ public sealed class T0776_LoKopie : IDisposable
         // neuen Prozess im Job (auch Kindeskinder) über einen Completion-Port (JOB_OBJECT_MSG_NEW_PROCESS). Das verpasst keinen noch so kurzen
         // Kindprozess, egal wie ausgelastet der Rechner ist. Die Abtastung bleibt als zweite Quelle (Vereinigung beider).
         using var job = OperatingSystem.IsWindows() ? JobBeobachter.Neu() : null;
+        // K3: ohne Job-Objekt nur Abtastung – im Protokoll sichtbar machen
+        if (OperatingSystem.IsWindows() && job is null) lock (_lock) Note = (Note + " HINWEIS: Ereignis-Beobachtung (Job-Objekt) nicht verfügbar – nur Abtastung.").Trim();
         Exception? watchError = null;
         var watcher = new Thread(() =>
         {
@@ -806,6 +808,7 @@ public sealed class T0776_LoKopie : IDisposable
         [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
         [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)] static extern bool QueryFullProcessImageNameW(IntPtr h, int flags, StringBuilder name, ref int size);
         [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(IntPtr h, out uint code);
         [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct AssocPort { public IntPtr Key; public IntPtr Port; }
         const int JobObjectAssociateCompletionPortInformation = 7; const uint MsgNewProcess = 6;
 
@@ -834,23 +837,31 @@ public sealed class T0776_LoKopie : IDisposable
         {
             var h = OpenProcess(0x0001 /* TERMINATE */ | 0x0100 /* SET_QUOTA */ | 0x1000 /* QUERY_LIMITED */, false, pid);
             if (h == IntPtr.Zero) { Fehler = $"Prozess {pid} ließ sich nicht öffnen ({System.Runtime.InteropServices.Marshal.GetLastWin32Error()})."; return; }
-            try { if (!AssignProcessToJobObject(_job, h)) Fehler = $"Prozess {pid} ließ sich nicht in den Job nehmen ({System.Runtime.InteropServices.Marshal.GetLastWin32Error()})."; }
+            try
+            {
+                // K2: ist der Prozess schon beendet, ist das kein Ausfall der Beobachtung (es gibt nichts mehr zu beobachten)
+                if (!AssignProcessToJobObject(_job, h) && !(GetExitCodeProcess(h, out var code) && code != 259 /* STILL_ACTIVE */))
+                    Fehler = $"Prozess {pid} ließ sich nicht in den Job nehmen ({System.Runtime.InteropServices.Marshal.GetLastWin32Error()}).";
+            }
             finally { CloseHandle(h); }
             lock (_seen) _seen.TryAdd(pid, PfadVon(pid));
         }
 
-        void Lesen()
+        void Lesen() { while (!_stop) Eine(50); }
+
+        /// <summary>Eine Meldung abholen (höchstens <paramref name="ms"/> warten); false, wenn keine da war.</summary>
+        bool Eine(uint ms)
         {
-            while (!_stop)
             {
-                if (!GetQueuedCompletionStatus(_port, out var msg, out _, out var ov, 50)) continue;
-                if (msg != MsgNewProcess) continue;
+                if (!GetQueuedCompletionStatus(_port, out var msg, out _, out var ov, ms)) return false;
+                if (msg != MsgNewProcess) return true;
                 var pid = (int)ov.ToInt64();
                 // Handle offen halten, damit der Pfad auch nach dem Ende des Prozesses lesbar bleibt (und die PID nicht neu vergeben wird)
                 var h = OpenProcess(0x1000, false, pid);
                 string? path = null;
                 if (h != IntPtr.Zero) { path = Pfad(h); lock (_seen) _handles.Add(h); }
                 lock (_seen) { if (!_seen.TryGetValue(pid, out var alt) || alt is null) _seen[pid] = path; }
+                return true;
             }
         }
 
@@ -861,6 +872,7 @@ public sealed class T0776_LoKopie : IDisposable
         public List<(int Pid, string? Path)> Ende()
         {
             Thread.Sleep(100); _stop = true; _t.Join();
+            while (Eine(0)) { } // K1: Port nach dem Anhalten ohne Wartezeit leerlesen
             lock (_seen) return [.. _seen.Select(kv => (kv.Key, kv.Value))];
         }
 

@@ -7,6 +7,8 @@ Produktcode ist nicht geändert; alle drei Punkte betreffen die Messung bzw. Beo
 
 ## 1 – Lastspitzen während der Messung
 
+> **Überholt durch die Korrekturrunde (unten):** Der hier beschriebene Begleit-Thread ist wieder entfernt. Gültig ist die vorsichtige Regel „Last vorher UND nachher“. Die Fremdlast während der Messung wird nur noch protokolliert und löst Wiederholungen aus. Dieser Abschnitt bleibt als Verlauf stehen.
+
 **Befund:**
 - `Lastmessung.Measure` misst die Vergleichsarbeit nur vorher und nachher.
 - `Edge_lines_fast` im Katalog-Lauf 0.9.123: „oben: 12933 ms (Lastfaktor 1,00, Vergleich 60 / 69 ms) – Grenze 12000 ms“. Einzeln dauert es etwa 5,5 s.
@@ -101,8 +103,53 @@ Produktcode ist nicht geändert; alle drei Punkte betreffen die Messung bzw. Beo
 
 ## Vorschlag für `neuerungen/0.9.124.md`
 
-- Verlässlichere Prüfungen: Zeittests erkennen jetzt auch kurze Lastspitzen während einer Messung und werten sie fair. Ein echter Rückschritt im Programm fällt weiter auf.
+- Verlässlichere Prüfungen: Zeittests messen jetzt die Last anderer Programme während einer Messung und wiederholen gestörte Messungen. Ein echter Rückschritt im Programm fällt weiter sicher auf.
 - Die Prüfung der LibreOffice-Zusammenarbeit beobachtet gestartete Programme jetzt lückenlos über Windows-Ereignisse statt über Stichproben.
+
+## Korrekturrunde (Gegenprüfung zu 1c676bfce)
+
+**Rot (Befunde der Gegenprüfung)**
+- M1: Unbelastet schwankte der Faktor einfädig zwischen 1,00 und 1,28–1,31, parallel zwischen 1,02 und 1,22. `Best` wählte nach Ms/Faktor und damit den größten Faktor.
+- M1: Eine Spitze nur VOR der Messung ergab Faktor 2,00/2,10/3,07, weil „während“ nur r0 nutzte.
+- M2: Eigene Threads eines Rückschritts zählten als Last (Faktor 2,4–2,7). Unter Fremdlast war ein paralleler Rückschritt verdeckt (5087 ms gegen Grenze 5172 ms).
+
+**Entscheidung:** Zurück zur vorsichtigen Regel. Der Faktor kommt nur aus der **kleineren** der beiden Vergleichsarbeiten vorher/nachher, also nur aus Last, die vorher UND nachher da war (wie vor T-0804). Den Begleit-Thread habe ich entfernt.
+- Begründung: Die Fremdlast lässt sich zwar sauber von eigener Last trennen (siehe unten). Wie stark sie eine bestimmte Arbeit bremst, hängt aber von Hyperthreading, Thread-Zahl und Planung ab – das ließ sich nicht sicher in einen Faktor umrechnen.
+- Lieber ein seltener Wackler als ein verdeckter Rückschritt.
+
+**Was von Punkt 1 bleibt:**
+- `Lastmessung.Measure` misst jetzt die **Fremdlast während der Messung**: Systemzeiten (`GetSystemTimes`) minus eigene Prozesszeit (`GetProcessTimes`), geteilt durch Wanduhr × Kerne. Eigene Threads zählen nie mit.
+- Sie steht in jedem Protokoll („Fremdlast während …“) und fließt **nicht** in den Faktor.
+- `Best` wählt jetzt nach Dauer (Ms) statt Ms/Faktor.
+- War die kürzeste Messung gestört (Fremdlast ≥ 25 %), misst `Best` bis zu 3-mal nach. Das gleicht eine Fremdlastspitze aus (Fall `Edge_lines_fast`, `Best(2)`), kann aber keinen Rückschritt verdecken: Auch die ruhige Wiederholung ist dann zu langsam.
+- `Lastvergleich.Messen` läuft weiter über `Lastmessung.Measure`, also mit derselben vorsichtigen Regel. Das ist strenger als der T-0802-Stand (dort die größere Vergleichsarbeit / 80 ms).
+
+**Tests `T0804Lastmessung` (12, grün in 2 von 3 Läufen; Lauf 1 ist nicht mehr aussagekräftig, weil ich den Test danach geändert habe):**
+- `Unbelastet_faktor_eins` (einfädig/parallel): Über 10 Läufe ist der Faktor ≤ 1,05. Gezählt werden nur Läufe mit Fremdlast unter 10 %; sind es weniger als 5, meldet der Test echtes Überspringen.
+- `Spitze_vor_der_messung`: Eine Spitze nur während der Vergleichsarbeit vorher ergibt Faktor ≤ 1,05.
+- `Rueckschritt_bleibt_rot`, 6 Fälle (einfädig/parallel × selber Thread / eigene Threads (2 × Kerne) / eigene Threads unter Fremdlast durch eigene cmd-Prozesse, per PID beendet):
+  - Jede Messung wird einzeln geprüft, keine günstigste ausgewählt.
+  - Ergebnis z. B. parallel mit eigenen Threads 5063–5384 ms gegen Grenze 657–666 ms bei Faktor 1,00.
+  - Eigene Threads zählten nicht als Fremdlast (1–3 %).
+- `Fremdlast_gemessen`: Eigene Threads ergeben 1–2 %, fremde cmd-Prozesse 94 %. `Best(2)` misst unter Fremdlast 5-mal.
+- `Faktor_begrenzt`.
+
+**Neuer Befund zur Ursache von `Edge_lines_fast`**
+- Im Lauf unter eigener Last war `Edge_lines_fast` wieder rot: „oben: 12234 ms (Lastfaktor 1,00, Vergleich 62 / 61 ms, Fremdlast während 5 %)“.
+- Die Rechenprozesse hatten nach 600 s bereits aufgehört. Fremde CPU-Last war es also **nicht**: Fremdlast 5 %, Vergleichsarbeit ruhig.
+- Seitdem misst `Lastmessung` auch die **GC-Pausen** während der Messung (`GC.GetTotalPauseDuration`).
+- Schon ruhig verbringt `Edge_lines_fast` 2,5 s von 6,6 s in GC-Pausen (38 %). Im Abschlusslauf (Testklassen parallel im selben Prozess): 9252 ms, davon 4351 ms GC-Pausen (47 %), bei ruhiger Vergleichsarbeit (62/62 ms) und 4 % Fremdlast. Die Dauer wächst also mit den GC-Pausen.
+- Wahrscheinlichste Ursache des Wacklers: GC-Pausen, verstärkt durch andere Tests im selben Testprozess (Speicherdruck). Die Vergleichsarbeit belegt keinen Speicher und merkt davon nichts.
+- Folge: Eine Messung gilt auch bei GC-Pausen ≥ 50 % der Dauer als gestört, und `Best` misst bis zu 3-mal nach.
+- In den Faktor fließt das ebenfalls nicht. Mehr Speicherbedarf durch einen Rückschritt im Code bleibt in jeder Wiederholung sichtbar.
+- Nicht bewiesen: Die GC-Pausen in genau dem roten Lauf kenne ich nicht, weil die Messung erst danach eingebaut wurde. Der nächste rote Lauf zeigt sie im Protokoll.
+
+**Kann-Punkte**
+- K1: `JobBeobachter.Ende()` liest den Completion-Port nach dem Anhalten ohne Wartezeit leer.
+- K2: Scheitert `AssignProcessToJobObject` bei einem schon beendeten Prozess, ist das kein Ausfall mehr.
+- K3: Liefert `JobBeobachter.Neu()` null, steht ein Hinweis in `T0776_LoKopie.Note` (Rohlog).
+
+**Läufe Korrekturrunde:** Alle Nutzer von `Lastmessung`/`Lastvergleich`, `T0804*`, `T0776_*`, `T0800/T0802Wackler` und `T0777StilleTests`, einmal unbelastet und einmal unter 32 eigenen Rechenprozessen (per PID beendet). Unbelastet 84/84; unter Last 83/84, rot nur `Edge_lines_fast` (siehe oben, Ursache GC statt CPU); Abschlusslauf 84/84. Logs: `reports/T-0804/korrektur-core-*.log`.
 
 ## Status
 

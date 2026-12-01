@@ -32,8 +32,8 @@ public static class Lastvergleich
     public static double Faktor(double vorher, double nachher) => Math.Clamp(Math.Max(vorher, nachher) / NominalMs, 1, MaxFaktor);
 
     /// <summary>Misst <paramref name="werk"/> (einfädig) und liefert Dauer und Lastfaktor. T-0804: vereinheitlicht – läuft über
-    /// <see cref="Lastmessung.Measure"/> (Vergleich vorher/nachher und begleitende Stichproben während der Messung, Faktor 1 … <see cref="MaxFaktor"/>),
-    /// damit beide Zeittest-Helfer Lastspitzen während der Messung gleich behandeln.</summary>
+    /// <see cref="Lastmessung.Measure"/> (Faktor aus der kleineren der beiden Vergleichsarbeiten vorher/nachher, 1 … <see cref="MaxFaktor"/>; die
+    /// Fremdlast während der Messung wird nur protokolliert), damit beide Zeittest-Helfer dieselbe vorsichtige Regel haben.</summary>
     public static (long Ms, double Faktor) Messen(Action werk)
     {
         var m = Lastmessung.Measure(werk, parallel: false);
