@@ -89,7 +89,7 @@ public static partial class MatheKern
         var l = art switch
         {
             MatheArt.Vereinfachen => Vereinfachen(eingabe, false),
-            MatheArt.Ausmultiplizieren => Vereinfachen(eingabe, true),
+            MatheArt.Ausmultiplizieren => Vereinfachen(eingabe, true, ausdruecklich: a.Art == MatheArt.Ausmultiplizieren), // T-0803 K1: nur der ausdrückliche Befehl meldet „zu groß“ als Fehler
             MatheArt.Faktorisieren => Faktorisieren(eingabe, a.Variable),
             MatheArt.Gleichung => Gleichung(eingabe, a.Variable),
             MatheArt.Gleichungssystem => System(eingabe),
@@ -190,7 +190,7 @@ public static partial class MatheKern
     // Vereinfachen / Ausmultiplizieren
     // =====================================================================================
 
-    static Loesung Vereinfachen(string eingabe, bool ausmultiplizieren)
+    static Loesung Vereinfachen(string eingabe, bool ausmultiplizieren, bool ausdruecklich = false)
     {
         if (eingabe.Contains('=')) throw new FormatException("Das ist eine Gleichung – wähle „Gleichung lösen“.");
         var t = TermLeser.Lies(eingabe);
@@ -222,15 +222,19 @@ public static partial class MatheKern
             {
                 var warum = $"Ausmultipliziert hätte der Term mehr als {Polynom.MaxGlieder} Glieder – so viele zeigt der Mathe-Helfer nicht.";
                 const string wasTun = "Was tun: eine kleinere Hochzahl wählen, den Term in Teilen ausmultiplizieren (z. B. erst eine Klammer) oder mit „Rechnen“ Zahlen einsetzen.";
-                if (ausmultiplizieren) throw new ArgumentException(warum + " " + wasTun);
+                if (ausdruecklich) throw new ArgumentException(warum + " " + wasTun);
                 schritte.Add(new Schritt("Hinweis: " + warum + " " + wasTun, A(t)));
             }
             ergebnis = V(t);
             if (ergebnis.Schluessel != t.Schluessel) schritte.Add(new Schritt("Zahlen ausrechnen, gleiche Glieder und gleiche Basen zusammenfassen (Potenzgesetze)", A(t) + " = " + A(ergebnis)));
             // T-0803: eine Klammer hoch mehr als 64 (z. B. (x + 1)^100) blieb beim Ausmultiplizieren ebenso still stehen
             else if (ausmultiplizieren && Polynom.Grund(t) is { } g2 && g2.StartsWith("Exponent", StringComparison.Ordinal))
-                throw new ArgumentException("Eine Klammer mit mehreren Gliedern hoch mehr als 64 multipliziert der Mathe-Helfer nicht aus – das Ergebnis wäre zu groß. "
-                    + "Was tun: eine kleinere Hochzahl wählen, den Term in Teilen ausmultiplizieren oder mit „Rechnen“ Zahlen einsetzen.");
+            {
+                const string text = "Eine Klammer mit mehreren Gliedern hoch mehr als 64 multipliziert der Mathe-Helfer nicht aus – das Ergebnis wäre zu groß. "
+                    + "Was tun: eine kleinere Hochzahl wählen, den Term in Teilen ausmultiplizieren oder mit „Rechnen“ Zahlen einsetzen.";
+                if (ausdruecklich) throw new ArgumentException(text);
+                schritte.Add(new Schritt("Hinweis: " + text, A(t)));
+            }
         }
         if (schritte.Count == 0) schritte.Add(new Schritt("Der Term lässt sich nicht weiter vereinfachen.", A(t)));
         // T-0781 (Gegenprüfung): Wer kürzt, verliert Definitionslücken – x/x = 1 gilt nur für x ≠ 0
@@ -304,10 +308,12 @@ public static partial class MatheKern
     /// <summary>Probe für Umformungen: Polynome exakt vergleichen, sonst an Probestellen einsetzen.</summary>
     static Probe ProbeGleichwertig(Term vorher, Term nachher)
     {
+        var zuTeuer = false;
         // T-0801 (Korrekturrunde 1): ein fertiges Ergebnis aus Monomen mit Hochzahl über 64 (x^128) eigens begrenzt einlesen – die Gradgrenze 64 bleibt sonst überall
         // T-0803: Rücklesen bis Hochzahl 100 000 (vorher 4096); exakt entschieden wird nur, wenn beide Seiten an allen drei Stellen exakt ausrechenbar sind –
         // vorher hätte ein nicht ausrechenbares „nachher“ (null) als „nicht gleichwertig“ gegolten.
-        if (Polynom.Aus(vorher) is { } p1 && (Polynom.Aus(nachher) ?? Polynom.AusMonomen(nachher)) is { } p2)
+        // T-0803 K2: auch „vorher“ als Summe aus Monomen (x^1500·x^2), sonst wurde Einfaches nur mit Gleitkomma geprüft
+        if ((Polynom.Aus(vorher) ?? Polynom.AusMonomen(vorher)) is { } p1 && (Polynom.Aus(nachher) ?? Polynom.AusMonomen(nachher)) is { } p2)
         {
             // unabhängig vom Lösungsweg: an drei Stellen exakt einsetzen
             var vars = p1.Variablen.Union(p2.Variablen).Union(vorher.Variablen()).Union(nachher.Variablen()).Distinct().ToList(); // x⁰: Variable bleibt im Ausgangsterm
@@ -316,6 +322,9 @@ public static partial class MatheKern
             foreach (var (st, k) in stellen.Select((s, k) => (s, k)))
             {
                 var werte = vars.Select((v, i) => (v, stellen[(k + i) % stellen.Length] + new Bruch(i))).ToDictionary(x => x.v, x => x.Item2);
+                // T-0803 M1: Die Probe darf das Ergebnis nie kosten (sie läuft im 3-s-Budget mit). Vorher den Aufwand aus den Bitlängen schätzen;
+                // zu teuer → nicht exakt, sondern wie unten gelb „nicht sicher geprüft“.
+                if (Aufwand(vorher, werte).Kosten + Aufwand(nachher, werte).Kosten > ProbeMaxAufwand) { alle = false; zuTeuer = true; break; }
                 var a = Auswertung.Exakt(vorher, werte); var b = Auswertung.Exakt(nachher, werte);
                 if (a is null || b is null) { alle = false; break; }
                 ok &= a == b;
@@ -327,9 +336,42 @@ public static partial class MatheKern
         var hoch = Math.Max(HochzahlMax(vorher), HochzahlMax(nachher));
         // T-0803: bei riesigen Hochzahlen ist Gleitkomma nicht aussagekräftig (0,7^10000 = 0, 1,3^10000 = ∞) – ehrlich gelb statt grün bzw. rot
         if (hoch > GleitkommaMaxHoch && (pn.Ok || pn.Text.StartsWith("✗ Die Probe ließ sich an keiner Stelle", StringComparison.Ordinal)))
-            return Probe.Gelb($"Nicht sicher geprüft: Hochzahlen bis {hoch:N0} – exakt rechnet die Probe nur bis zu einer Hochzahl von {Polynom.ProbeMaxExp:N0} je Potenz "
+            return Probe.Gelb($"Nicht sicher geprüft: Hochzahlen bis {hoch:N0} – exakt rechnet die Probe nur bis zu einer Hochzahl von {Polynom.ProbeMaxExp:N0} je Potenz{(zuTeuer ? " und nur, solange der Vergleich schnell geht" : "")} "
                 + $"(und Zahlen bis {Bruch.MaxBits:N0} Binärstellen), mit Gleitkomma werden die Werte 0 oder unendlich. Das Ergebnis folgt den Potenzgesetzen.");
         return pn;
+    }
+
+    /// <summary>T-0803 M1: Obergrenze des geschätzten Aufwands der exakten Probe (Summe über alle Potenzen, Produkte und Summen von Bitlänge²). Gemessen:
+    /// x^8192·y^8192 + x^4096·y^12288 etwa 6·10⁸ (rund 20 ms); ((x^64)^24 + (y^64)^24 + 1)^20 ausmultipliziert (231 Glieder bis 64 000 Bit) etwa 10¹² (über 3 s).</summary>
+    const double ProbeMaxAufwand = 3e9;
+
+    /// <summary>T-0803 M1: Bitlänge des exakten Werts und grober Aufwand (Bitlänge² je Rechenschritt mit großen Zahlen), ohne zu rechnen.</summary>
+    static (double Bits, double Kosten) Aufwand(Term t, IReadOnlyDictionary<string, Bruch> werte)
+    {
+        static double B(Bruch b) => b.Z.GetBitLength() + b.N.GetBitLength() + 1;
+        switch (t)
+        {
+            case Zahl z: return (B(z.Wert), 0);
+            case Var v: return (werte.TryGetValue(v.Name, out var w) ? B(w) : 1, 0);
+            case Potenz { Exponent: Zahl e } p:
+                {
+                    var (bb, kb) = Aufwand(p.Basis, werte); var bits = bb * Math.Abs(e.Wert.AlsDouble());
+                    return (bits, kb + bits * bits / 64);
+                }
+            case Produkt pr:
+                {
+                    double bits = 0, k = 0;
+                    foreach (var f in pr.Faktoren) { var (fb, fk) = Aufwand(f, werte); bits += fb; k += fk + bits * bits / 64; }
+                    return (bits, k);
+                }
+            case Summe s:
+                {
+                    double bits = 0, k = 0;
+                    foreach (var g in s.Glieder) { var (gb, gk) = Aufwand(g, werte); bits = Math.Max(bits, gb); k += gk + bits * bits / 64; } // Bruch-Addition mit ggT
+                    return (bits + Math.Log2(Math.Max(1, s.Glieder.Count)), k);
+                }
+            default: return (1, 0); // Funktionen: Exakt liefert ohnehin nichts Großes
+        }
     }
 
     /// <summary>T-0803: ab dieser Hochzahl (über alle Klammern multipliziert) sagt eine Gleitkomma-Probe nichts mehr aus.</summary>
@@ -350,8 +392,12 @@ public static partial class MatheKern
     /// <summary>T-0803: sehr lange exakte Zahlen in der Probe kurz zeigen (Anfang und Zahl der Ziffern).</summary>
     static string Kurz(Bruch? b)
     {
-        var s = b?.ToString() ?? "—";
-        return s.Length <= 60 ? s : $"{s[..20]}… ({s.Length - 20} weitere Zeichen)";
+        if (b is not { } x) return "—";
+        // T-0803 M1: ohne volle Dezimal-Umwandlung – die Ziffernzahl folgt aus der Bitlänge (log10 2 ≈ 0,30103)
+        long bits = x.Z.GetBitLength() + x.N.GetBitLength();
+        if (bits <= 230) return x.ToString();
+        var stellenZ = (long)(x.Z.GetBitLength() * 0.30103) + 1; var stellenN = (long)(x.N.GetBitLength() * 0.30103) + 1;
+        return x.N.IsOne ? $"{(x.Vorzeichen < 0 ? "−" : "")}Zahl mit etwa {stellenZ:N0} Ziffern" : $"{(x.Vorzeichen < 0 ? "−" : "")}Bruch mit etwa {stellenZ:N0}/{stellenN:N0} Ziffern";
     }
 
     /// <summary>Stellen, an denen ein Nenner 0 wird („x ≠ 0“, „x ≠ 3/2“) – nur für lineare Nenner exakt, sonst „Nenner ≠ 0“.</summary>

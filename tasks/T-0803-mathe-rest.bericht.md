@@ -82,3 +82,23 @@ Zweig `claude/T-0803-mathe-rest`, Basis main `f3f1937fa` (0.9.122). Version, `in
 - Durchgeführte Tests: siehe oben.
 - Gemessene Verbesserungen: Speicher bei Grad 16,8 Mio. von 512 MB auf 0 MB, Zeit von 245 ms auf 3 ms.
 - Offene Probleme: siehe oben.
+
+## Korrekturrunde 1 (Gegenprüfung von 33710d3f9)
+
+Neuer Commit auf demselben Zweig, kein force. Rot-Lauf gegen `33710d3f9`: `reports/T-0803/rot-korrektur1.txt`. **Alle 6 neuen Fälle waren rot**: viermal Abbruch „über 3 s“, einmal die Ausnahme bei „Automatisch“, einmal Probe gelb statt grün.
+
+| Fund | Ursache | Änderung | Test (`T0803MatheRestTests`) |
+|---|---|---|---|
+| M1: Die exakte Probe kostete das Ergebnis. `((x^64)^24+(y^64)^24+1)^20` (main 16 ms) und drei weitere Fälle brachen nach 3 s ab | Die Probe läuft im 3-s-Budget des Kerns mit. Bis Hochzahl 100 000 wurde exakt eingesetzt: 231 Glieder mit Zahlen bis 64 000 Bit, Bruch-Addition mit ggT. `Kurz` wandelte zuerst die ganze Riesenzahl in Dezimalziffern um. | Vor dem exakten Einsetzen wird der Aufwand aus den Bitlängen geschätzt (`Aufwand`, Summe von Bitlänge² je Rechenschritt, Grenze 3·10⁹). Ist er zu groß, wird nicht exakt verglichen; die Probe wird gelb „nicht sicher geprüft … und nur, solange der Vergleich schnell geht“. Das Ergebnis bleibt. `Kurz` nennt die Ziffernzahl aus der Bitlänge, ohne Umwandlung. | `Kr_probe_kostet_nie_das_ergebnis` (4 Fälle: Ergebnis wie main, 32–220 ms, Probe grün oder gelb, großzügig unter 2 s) |
+| K1: „Automatisch“ warf bei `(x+y+z+1)^30` die 5000-Glieder-Ausnahme | „Automatisch“ wählt intern Ausmultiplizieren | Fehler nur beim ausdrücklichen Befehl „Ausmultiplizieren“. „Automatisch“ lässt den Term stehen und gibt im Lösungsweg einen Hinweis mit „Was tun“, ebenso bei `(x+1)^100`. | `Kr_automatisch_ohne_fehler` |
+| K2: `x^1500·x^2` → `x^1502` gelb (main grün) | „vorher“ war wegen x^1500 kein Polynom, die Probe lief mit Gleitkomma und wurde ab Hochzahl 1000 gelb | `Polynom.AusMonomen` auch für „vorher“: Die Probe ist wieder exakt und grün. | `Kr_einfaches_bleibt_gruen` |
+
+**Läufe:**
+- Build: 0 Fehler.
+- Core (T0803, T0801, T0798, T0799, T0781, MatheKern, Kurs, T0779, Helfer, T0777): **319/319** grün.
+- App `T0781Wissen_Ui` + `T0801AltRest_Ui`: 25 Tests, 0 Fehler, 2 übersprungen.
+- Datenschutz-Grep ohne Treffer.
+
+**Offen:** Die Aufwandsgrenze ist eine Schätzung. Liegt eine Probe knapp darunter, kann sie einige 100 ms dauern; gemessen höchstens etwa 220 ms für den ganzen Rechenweg.
+
+Geänderte Dateien: `src/Trendo.Core/Wissen/MatheKern.cs`, `tests/Trendo.Core.Tests/T0803MatheRestTests.cs`, neu `reports/T-0803/rot-korrektur1.txt`.

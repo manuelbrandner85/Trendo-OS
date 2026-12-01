@@ -1,0 +1,18 @@
+T-0803 Korrekturrunde – Rot-Lauf gegen 33710d3f9 (nur die erweiterte Testdatei, Filter T0803MatheRestTests.Kr_)
+
+Fehler T-0803 KR M1: Die exakte Probe kostet nie das Ergebnis – große Ausmultiplikationen kommen wie auf main (vorher Abbruch „über 3 s“), Probe grün oder gelb(term: "((x^64)^24+(y^64)^24+(z^64)^24+1)^24", anfang: "x^36864 + 24x^35328y^1536")
+Fehler T-0803 KR M1: Die exakte Probe kostet nie das Ergebnis – große Ausmultiplikationen kommen wie auf main (vorher Abbruch „über 3 s“), Probe grün oder gelb(term: "((x^64)^24+(y^64)^24+1)^64", anfang: "x^98304 + 64x^96768y^1536")
+Fehler T-0803 KR M1: Die exakte Probe kostet nie das Ergebnis – große Ausmultiplikationen kommen wie auf main (vorher Abbruch „über 3 s“), Probe grün oder gelb(term: "((x^64)^16+(y^64)^16+1)^64", anfang: "x^65536 + 64x^64512y^1024")
+Fehler T-0803 KR M1: Die exakte Probe kostet nie das Ergebnis – große Ausmultiplikationen kommen wie auf main (vorher Abbruch „über 3 s“), Probe grün oder gelb(term: "((x^64)^24+(y^64)^24+1)^20", anfang: "x^30720 + 20x^29184y^1536")
+Fehler T-0803 KR K1: „Automatisch“ lässt einen zu großen Term stehen und gibt den Hinweis mit „Was tun“ (wie auf main ohne Fehler); nur „Ausmultiplizieren“ meldet als Fehler
+Fehler T-0803 KR K2: Einfaches mit Hochzahl über 1000 bleibt grün und exakt (x^1500·x^2 = x^1502), lange Zahlen gekürzt ohne volle Umwandlung
+
+Fehlermeldungen (33710d3f9):
+      1 System.ArgumentException : Ausmultipliziert hätte der Term mehr als 5000 Glieder – so viele zeigt der Mathe-Helfer nicht. Was tun: eine kleinere Hochzahl wählen, den Term in Teilen ausmultiplizieren (z. B. erst eine Klammer) oder mit „Rechnen“ Zahlen einsetzen.
+      4 System.OperationCanceledException : Die Rechnung dauert zu lange (über 3 s) und wurde abgebrochen – bitte die Aufgabe kleiner machen.
+
+Grün nach der Korrektur:
+Core (T0803, T0801, T0798, T0799, T0781, MatheKern, Kurs, T0779, Helfer, T0777):
+Bestanden!   : Fehler:     0, erfolgreich:   319, übersprungen:     0, gesamt:   319, Dauer: 34 s - Trendo.Core.Tests.dll (net10.0)
+App T0781Wissen_Ui + T0801AltRest_Ui:
+   Trendo.App.Tests  Total: 25, Errors: 0, Failed: 0, Skipped: 2, Not Run: 0, Time: 29,904s
