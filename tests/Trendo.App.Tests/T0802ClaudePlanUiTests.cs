@@ -118,7 +118,8 @@ public class T0802ClaudePlanUi(ITestOutputHelper log)
             Assert.True(state.Buttons.Count > ClaudeActions.MaxPromptButtons + 40);
             var prompt = ClaudeActions.Prompt(state);
             log.WriteLine($"Prompt {prompt.Length} Zeichen");
-            for (var i = 0; i < 150; i++) Assert.Contains($"t0802-k-{i}", prompt);
+            // Korrekturrunde 1 (K4b): mit Wortgrenze – „t0802-k-14“ steckt sonst in „t0802-k-140“
+            for (var i = 0; i < 150; i++) Assert.Matches($@"(?<![\w-])t0802-k-{i}(?![\w-])", prompt);
             Assert.Contains("Weitere Knöpfe (", prompt);
             Assert.True(prompt.Length < 20_000, $"Prompt {prompt.Length} Zeichen"); // keine Explosion
             await Run(w.ClaudeChatSend("Drück den letzten Knopf")); Settle();
@@ -127,6 +128,75 @@ public class T0802ClaudePlanUi(ITestOutputHelper log)
             w.Find<Button>("claude-plan-run").Press(); await Run(Task.Delay(100)); Settle();
             Assert.Equal([149], gedrueckt);
             Assert.Contains("Im Programm erledigt", Last(w));
+        }
+        finally { End(w); }
+    }
+
+    // ───────────── Korrekturrunde 1 ─────────────
+
+    [AvaloniaFact(DisplayName = "T-0802 K-M1: Knopf in eingeklapptem Bereich (Expander) – gelistet, aber „nicht bedienbar“; Plan „aufklappen, dann drücken“ geht; Brücke ebenso")]
+    public async Task Eingeklappter_bereich()
+    {
+        var (w, _, _) = Ui.Open();
+        var calls = new List<IReadOnlyList<string>>();
+        MainWindow.ClaudeRunOverride = Fake(calls, n => n == 1 ? "Ich drücke den Knopf.\n[[trendo:klick | t0802-exp-knopf]]"
+            : "Erst aufklappen, dann drücken.\n[[trendo:klick | t0802-exp]]\n[[trendo:klick | t0802-exp-knopf]]");
+        try
+        {
+            await Baukasten(w);
+            var gedrueckt = 0;
+            var knopf = new Button { Name = "t0802-exp-knopf", Content = "Im Bereich" }; knopf.Click += (_, _) => gedrueckt++;
+            var exp = new Expander { Name = "t0802-exp", Header = "Mehr Einstellungen", IsExpanded = false, Content = new StackPanel { Children = { knopf } } };
+            Leiste(w).Children.Add(exp); Settle();
+            Assert.True(knopf.IsVisible && knopf.IsEnabled && !exp.IsExpanded);
+            Assert.False(MainWindow.ClaudeBedienbar(knopf)); // eingeklappt = nicht sichtbar
+            var state = w.ClaudeReadPage("baukasten")!;
+            Assert.Contains(state.Buttons, b => b.Name == "t0802-exp-knopf"); // gelistet: Claude kann den Bereich aufklappen
+            Assert.Contains(state.Buttons, b => b.Name == "t0802-exp" && b.Label.StartsWith("Aufklappen"));
+            // Brücke: eingeklappt nicht bedienbar
+            Assert.True((bool?)(await Klicken(w, "t0802-exp-knopf"))["isError"] == true);
+            Assert.Equal(0, gedrueckt);
+            // Plan nur mit dem Knopf: nicht bedienbar
+            await Run(w.ClaudeChatSend("Drück den Knopf im Bereich")); Settle();
+            w.Find<Button>("claude-plan-run").Press(); await Run(Task.Delay(100)); Settle();
+            log.WriteLine(Last(w));
+            Assert.Contains("nicht bedienbar", Last(w)); Assert.Equal(0, gedrueckt);
+            // Plan: erst aufklappen, dann drücken
+            if (exp.Parent is Panel alt && !ReferenceEquals(alt, Leiste(w))) { alt.Children.Remove(exp); Leiste(w).Children.Add(exp); Settle(); } // Seite neu aufgebaut
+            await Run(w.ClaudeChatSend("Dann klapp ihn auf")); Settle();
+            w.Find<Button>("claude-plan-run").Press(); await Run(Task.Delay(200)); Settle();
+            log.WriteLine(Last(w));
+            Assert.True(exp.IsExpanded);
+            Assert.Equal(1, gedrueckt);
+            Assert.DoesNotContain("nicht bedienbar", Last(w));
+        }
+        finally { End(w); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0802 K1: wird der Knopf während der Anzeige-Pause ausgeblendet, prüft der Plan direkt vor dem Klick erneut – „nicht bedienbar“, nichts gedrückt")]
+    public async Task Pruefung_direkt_vor_dem_klick()
+    {
+        var (w, _, _) = Ui.Open();
+        var calls = new List<IReadOnlyList<string>>();
+        MainWindow.ClaudeRunOverride = Fake(calls, _ => "Ich drücke den Knopf.\n[[trendo:klick | t0802-k1-knopf]]");
+        try
+        {
+            await Baukasten(w);
+            var gedrueckt = 0;
+            var knopf = new Button { Name = "t0802-k1-knopf", Content = "Test-Knopf" }; knopf.Click += (_, _) => gedrueckt++;
+            var huelle = new StackPanel { Name = "t0802-k1-huelle", Children = { knopf } };
+            Leiste(w).Children.Add(huelle); Settle();
+            await Run(w.ClaudeChatSend("Drück den Knopf")); Settle();
+            Assert.True(w.ClaudePlanPending());
+            MainWindow.ClaudeStepDelay = 1500; // Anzeige-Pause, in der sich die Seite ändert
+            w.Find<Button>("claude-plan-run").Press();
+            for (var i = 0; i < 20; i++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(20); } // Plan steht in der Pause
+            Assert.True(MainWindow.ClaudeBedienbar(knopf)); // Prüfung vor der Pause war bestanden
+            huelle.IsVisible = false;
+            for (var i = 0; i < 150 && !Last(w).Contains("Im Programm erledigt"); i++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(20); }
+            log.WriteLine(Last(w));
+            Assert.Equal(0, gedrueckt);
+            Assert.Contains("nicht bedienbar", Last(w));
         }
         finally { End(w); }
     }

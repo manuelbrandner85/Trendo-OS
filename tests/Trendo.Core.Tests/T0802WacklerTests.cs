@@ -84,4 +84,15 @@ public class T0802Wackler(ITestOutputHelper log)
         var ok = Cli.Run("cmd.exe", ["/c", "echo", "hallo"], null, 10000);
         Assert.True(ok.Ok); Assert.False(ok.Incomplete); Assert.Contains("hallo", ok.Out);
     }
+    [Fact(DisplayName = "T-0802 K2: Defender – unvollständig gelesene Ausgabe meldet nie „Keine Bedrohung gefunden“, auch bei Exit 0")]
+    public void Defender_unvollstaendig()
+    {
+        var unvollstaendig = new Cli.Result(0, "", Cli.IncompleteText, true);
+        var t = Trendo.Core.Sys.Web.DefenderResult(unvollstaendig);
+        log.WriteLine(t);
+        Assert.NotEqual("Keine Bedrohung gefunden.", t);
+        Assert.Contains("nicht abgeschlossen", t);
+        Assert.Equal("Keine Bedrohung gefunden.", Trendo.Core.Sys.Web.DefenderResult(new Cli.Result(0, "", ""))); // Gegenprobe: vollständiger Lauf
+        Assert.Contains("Bedrohung gefunden", Trendo.Core.Sys.Web.DefenderResult(new Cli.Result(2, "", "")));
+    }
 }

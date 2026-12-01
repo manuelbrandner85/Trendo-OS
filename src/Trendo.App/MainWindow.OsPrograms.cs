@@ -82,8 +82,11 @@ public sealed partial class MainWindow
         var m = new MenuItem { Name = "menu-" + i.Name, Header = MenuHeader(i.Label, i.Shortcut) };
         if (i.Source is { } b)
         {
-            m.Bind(Avalonia.Input.InputElement.IsEnabledProperty, b.GetObservable(Avalonia.Input.InputElement.IsEnabledProperty));
+            // T-0802 Korrekturrunde 1 (K3): gesperrt folgt dem wirksamen Zustand des Knopfs (auch über eine gesperrte Elternfläche), live;
+            // eine ausgeblendete Elternfläche wird beim Öffnen des Menüs geprüft – der Eintrag erscheint dann sichtbar gesperrt statt stumm nichts zu tun
+            m.Bind(Avalonia.Input.InputElement.IsEnabledProperty, b.GetObservable(Avalonia.Input.InputElement.IsEffectivelyEnabledProperty));
             m.Bind(Visual.IsVisibleProperty, b.GetObservable(Visual.IsVisibleProperty));
+            m.AttachedToVisualTree += (_, _) => m.SetCurrentValue(Avalonia.Input.InputElement.IsEnabledProperty, ClaudeFrei(b) && ClaudeSichtbar(b));
             m.Tag = new OsSpiegel(b); // T-0802: Claude prüft den gespiegelten Knopf mit (gesperrte/ausgeblendete Elternfläche)
         }
         m.Click += (_, _) => i.Run();

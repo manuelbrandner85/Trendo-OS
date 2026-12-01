@@ -430,6 +430,7 @@ public class OsStyles_Ui
             if (fall == "gesperrt") eltern.IsEnabled = false; else eltern.IsVisible = false;
             Pump();
             Assert.True(knopf.IsEnabled && knopf.IsVisible); // der Knopf selbst ist frei – nur die Elternfläche nicht
+            if (fall == "gesperrt") Assert.False(Eintrag().IsEnabled); // T-0802 K3: Menüeintrag erscheint sichtbar gesperrt (folgt dem wirksamen Zustand)
             w.ImgZoom = 0;
             Eintrag().RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent)); Pump();
             w.OsRunMenu("bild", "prog-cmd-img-zoom-100"); Pump();

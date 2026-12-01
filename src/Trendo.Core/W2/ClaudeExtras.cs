@@ -240,7 +240,9 @@ public static partial class ClaudeActions
     public static bool StepRisky(Step s, Page page) => s.Kind == "klick" && page.Buttons.First(b => b.Name == s.Target) is var b && Risky(b.Label, b.Name);
 
     /// <summary>Beschreibung der Seite für Claude (gekürzt) und wie Claude sie bedienen kann.</summary>
-    public static string Prompt(Page p)
+    /// <param name="werkzeuge">T-0802 K4: Claude hat die Trendo-Werkzeuge (MCP-Brücke mit „seite_lesen“). Ohne sie (Ersatz-KI) verweist der Hinweis auf
+    /// Knöpfe über 400 nicht auf ein Werkzeug, das es dort nicht gibt.</param>
+    public static string Prompt(Page p, bool werkzeuge = true)
     {
         static string Cut(string s, int n) { s = s.Replace('\n', ' ').Trim(); return s.Length > n ? s[..n] + "…" : s; }
         var sb = new System.Text.StringBuilder();
@@ -256,7 +258,9 @@ public static partial class ClaudeActions
         if (p.Buttons.Count > MaxPromptButtons)
         {
             var rest = p.Buttons.Skip(MaxPromptButtons).ToList(); var names = rest.Take(MaxPromptButtonNames - MaxPromptButtons).Select(b => b.Name).ToList();
-            sb.Append($"\nWeitere Knöpfe ({rest.Count}, nur Namen): " + string.Join(", ", names) + (rest.Count > names.Count ? $" … und {rest.Count - names.Count} weitere (Liste mit dem Werkzeug „seite_lesen“)" : ""));
+            sb.Append($"\nWeitere Knöpfe ({rest.Count}, nur Namen): " + string.Join(", ", names) + (rest.Count > names.Count ? $" … und {rest.Count - names.Count} weitere " + (werkzeuge
+                ? "(Liste mit dem Werkzeug „seite_lesen“)"
+                : "(hier nicht aufgeführt – brauchst du einen davon, beschreibe dem Nutzer, welchen Knopf er drücken soll)") : ""));
         }
         sb.Append("\nWillst du im Programm selbst etwas tun, schreib je Schritt eine eigene Zeile: [[trendo:feld | NAME | WERT]], [[trendo:wahl | NAME | EINTRAG]] oder [[trendo:klick | NAME]] (Namen aus der Liste oben). " +
                   "Trendo zeigt dem Nutzer die Schritte und führt sie erst nach seiner Freigabe aus. Passwörter und Bankdaten füllst du nie aus.");

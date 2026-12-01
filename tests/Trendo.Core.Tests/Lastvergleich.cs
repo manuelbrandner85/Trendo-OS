@@ -22,8 +22,14 @@ public static class Lastvergleich
         return sw.Elapsed.TotalMilliseconds;
     }
 
-    /// <summary>Lastfaktor ≥ 1: langsamere der beiden Vergleichsmessungen (vorher/nachher) geteilt durch <see cref="NominalMs"/>.</summary>
-    public static double Faktor(double vorher, double nachher) => Math.Max(1, Math.Max(vorher, nachher) / NominalMs);
+    /// <summary>Höchster Lastfaktor (T-0802 Korrekturrunde 1, K5). Begründung: Im Volltest 0.9.121/0.9.122 lagen die gemessenen Überschreitungen bei
+    /// höchstens rund dem Doppelten (14,2 s gegen 8 s, 23,5 s gegen 15 s); im eigenen Lastlauf (32 Rechenprozesse auf 16 Kernen) lag der Faktor bei 1,6–2,4.
+    /// Ein Faktor über 4 hieße, dass der Rechner so überlastet ist, dass die Messung nichts mehr über das Programm aussagt – dann soll der Test
+    /// nicht beliebig großzügig werden, sondern mit klarer Meldung scheitern.</summary>
+    public const double MaxFaktor = 4;
+
+    /// <summary>Lastfaktor zwischen 1 und <see cref="MaxFaktor"/>: langsamere der beiden Vergleichsmessungen (vorher/nachher) geteilt durch <see cref="NominalMs"/>.</summary>
+    public static double Faktor(double vorher, double nachher) => Math.Clamp(Math.Max(vorher, nachher) / NominalMs, 1, MaxFaktor);
 
     /// <summary>Misst <paramref name="werk"/> zwischen zwei Vergleichsarbeiten; liefert Dauer und Lastfaktor.</summary>
     public static (long Ms, double Faktor) Messen(Action werk)
@@ -45,5 +51,6 @@ public class LastvergleichTests(Xunit.Abstractions.ITestOutputHelper log)
         Xunit.Assert.All(t, x => Xunit.Assert.True(x > 0));
         Xunit.Assert.Equal(1, Lastvergleich.Faktor(0, 0));
         Xunit.Assert.Equal(3, Lastvergleich.Faktor(Lastvergleich.NominalMs, 3 * Lastvergleich.NominalMs), 6);
+        Xunit.Assert.Equal(Lastvergleich.MaxFaktor, Lastvergleich.Faktor(0, 100 * Lastvergleich.NominalMs)); // T-0802 K5: begrenzt
     }
 }

@@ -1,0 +1,24 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0802 K1: wird der Knopf während der Anzeige-Pause ausgeblendet, prüft der Plan direkt vor dem Klick erneut – „nicht bedienbar“, nichts gedrückt [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 0
+      Actual:   1
+      Stack Trace:
+        tests\Trendo.App.Tests\T0802ClaudePlanUiTests.cs(198,0): at Trendo.App.Tests.T0802ClaudePlanUi.Pruefung_direkt_vor_dem_klick()
+        --- End of stack trace from previous location ---
+      Output:
+        Im Programm erledigt:
+- „Test-Knopf“ klicken
+    T-0802 K-M1: Knopf in eingeklapptem Bereich (Expander) – gelistet, aber „nicht bedienbar“; Plan „aufklappen, dann drücken“ geht; Brücke ebenso [FAIL]
+      Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stack Trace:
+        tests\Trendo.App.Tests\T0802ClaudePlanUiTests.cs(152,0): at Trendo.App.Tests.T0802ClaudePlanUi.Eingeklappter_bereich()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '2694672ee31e957e7f5aedce69ddd71cb4c724daa2067fbabdfb245e35966126')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 2, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 6,297s

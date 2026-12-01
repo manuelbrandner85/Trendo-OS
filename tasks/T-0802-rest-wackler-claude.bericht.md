@@ -100,7 +100,55 @@ Rot-Läufe unter künstlichem Thread-Pool-Hunger nutzen `T0800Wackler.Hunger` (j
 - `tests/Trendo.Core.Tests/DxfWohnungFraesenFixTests.cs`
 - `tests/Trendo.App.Tests/T0802ClaudePlanUiTests.cs` (neu)
 - `tests/Trendo.App.Tests/OsStylesUiTests.cs` (ein neuer Test)
+- Korrekturrunde 1: `src/Trendo.App/MainWindow.ClaudeChat.cs`, `MainWindow.ProgGameEngines.cs`, `MainWindow.ProgGameUnreal.cs`, `MainWindow.Sys03.cs`, `src/Trendo.Core/Sys/Sys03.cs`, `src/Trendo.Core/ConsolePort/FreePort.cs`
 - `tasks/T-0802-*`, `reports/T-0802/*`
+
+## Korrekturrunde 1 (Gegenprüfung zu c0d25e9fe)
+
+**M1 – eingeklappte Expander und nicht gewählte Reiter galten als sichtbar**
+- Vorher: `ClaudeSichtbar` prüfte nur `IsVisible` der logischen Eltern. Ein eingeklappter Expander setzt das nicht. Der Prüfer fand dazu 26 Treffer im Musik-Studio, z. B. `cw-make` in `cw-box` und `ms-instr-*` in `ms-instruments-box`.
+- Jetzt gelten Vorfahren `Expander { IsExpanded: false }` und `TabItem { IsSelected: false }` als unsichtbar. Hängt ein Element im visuellen Baum, muss es zusätzlich `IsEffectivelyVisible` sein.
+- Damit Claude einen eingeklappten Bereich öffnen kann, steht ein benannter Expander jetzt in der Liste: im Plan-Weg als „Aufklappen: …“/„Zuklappen: …“, in der Brücke als Art „bereich“. `klicken` klappt ihn auf oder zu.
+- Der Inhalt eines eingeklappten Bereichs bleibt gelistet, ausgeführt wird er aber nur, wenn er wirklich sichtbar ist.
+- Test `T0802ClaudePlanUi.Eingeklappter_bereich`:
+  - Brücke und Plan nur mit dem Knopf: „nicht bedienbar“.
+  - Plan „erst aufklappen, dann drücken“: geht.
+  - Rot-Grün: gegen c0d25e9fe rot (`ClaudeBedienbar` war wahr), jetzt grün.
+
+**K1 – Prüfung direkt vor dem Klick**
+- In `ClaudeRunPlan` wird `ClaudeBedienbar` jetzt auch nach der Anzeige-Pause im Wächter-Schritt geprüft, unmittelbar vor dem Klick.
+- Test `Pruefung_direkt_vor_dem_klick`: Pause 1,5 s, in der Pause wird die Fläche ausgeblendet → „nicht bedienbar“, nichts gedrückt.
+- Rot-Grün: vorher rot, jetzt grün.
+
+**K2 – Aufrufer, die den Exitcode ungeprüft weiterreichen**
+- `MainWindow.ProgGameEngines.cs` (`EngineRun`) und `MainWindow.ProgGameUnreal.cs` melden bei unvollständiger Ausgabe `Cli.IncompleteExit` statt 0.
+- `MainWindow.Sys03.cs` nutzt das neue `Web.DefenderResult(Cli.Result)`: Ist die Ausgabe unvollständig, heißt es „Prüfung nicht abgeschlossen … Ergebnis unbekannt“, nie „Keine Bedrohung gefunden“.
+- `ConsolePort/FreePort.cs`: unvollständig ergibt Status „unklar“ statt „beendet“.
+- Test `T0802Wackler.Defender_unvollstaendig` mit Gegenproben für Exit 0 und 2.
+
+**K3 – Menüspiegel zeigt die Sperre**
+- Der Menüeintrag ist live an `IsEffectivelyEnabled` des Knopfs gebunden. Eine gesperrte Elternfläche macht ihn damit sichtbar gesperrt.
+- Eine ausgeblendete Elternfläche wird beim Öffnen des Menüs geprüft (`AttachedToVisualTree`). Der Eintrag erscheint dann gesperrt.
+- Der Schutz beim Klick bleibt.
+- Test: `OsStyles_Ui.Gnome_menue_folgt_gesperrter_elternflaeche` prüft im Fall „gesperrt“ zusätzlich den gesperrten Eintrag.
+- Ausgeblendet ist nur über den Klickschutz geprüft: Ein Untermenü lässt sich in diesem Test nicht öffnen.
+
+**K4 – Hinweis bei mehr als 400 Knöpfen**
+- `ClaudeActions.Prompt(page, werkzeuge)` verweist nur dann auf „seite_lesen“, wenn Claude die Trendo-Werkzeuge hat.
+- Ohne sie (Ersatz-KI bei erreichtem Limit, `CLimit.Active`) steht ein passender Hinweis ohne Werkzeug da.
+
+**K4b:** `Hundertfuenfzig_knoepfe` prüft jeden Namen mit Wortgrenze `(?<![\w-])t0802-k-N(?![\w-])`.
+
+**K5:** `Lastvergleich.Faktor` ist auf höchstens 4 begrenzt (`MaxFaktor`).
+- Begründung: Die gemessenen Überschreitungen im Volltest lagen bei etwa dem Doppelten, der eigene Lastlauf bei 1,6–2,4.
+- Darüber sagt die Messung nichts mehr aus; dann scheitert der Test mit klarer Meldung, statt beliebig großzügig zu werden.
+- Test: `LastvergleichTests` prüft die Grenze.
+
+**Läufe Korrekturrunde 1:**
+- Build 0 Fehler.
+- Core 116/116, darunter T0802/T0800-Wackler, Lastvergleich, N11, Big_dxf_fast, T0782 mit echtem Python, ClaudeExtras, Cli, DevBuild, T0777StilleTests, Sys03, FreePort/ConsolePort.
+- App 74/74: T0802- und T0800-Plan-Tests, ClaudeOperate, ClaudeBridge, OsStyles, T0799, CodeEditor, Connections, ClaudeMusik, GameEngines, GameUnreal, GameFree, GamePackage, GameStage3, Modern, MusikBeat.
+- Logs: `reports/T-0802/korrektur1-*.log`.
 
 ## Vorschlag für `neuerungen/0.9.123.md`
 

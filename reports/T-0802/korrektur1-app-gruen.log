@@ -1,0 +1,14 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0802 B2: 150 Knöpfe auf der Seite – jeder steht im Prompt (über 100 kompakt nur mit Namen) und ist per Plan ausführbar [OUTPUT] 191 Knöpfe auf der Seite
+    T-0802 B2: 150 Knöpfe auf der Seite – jeder steht im Prompt (über 100 kompakt nur mit Namen) und ist per Plan ausführbar [OUTPUT] Prompt 5361 Zeichen
+    T-0802 K1: wird der Knopf während der Anzeige-Pause ausgeblendet, prüft der Plan direkt vor dem Klick erneut – „nicht bedienbar“, nichts gedrückt [OUTPUT] Im Programm erledigt:\n\n\n⚠ Nicht möglich (Element nicht mehr da oder gesperrt):\n- „Test-Knopf“ klicken – nicht bedienbar (gesperrt oder ausgeblendet)
+    T-0802 B1: Knopf selbst bedienbar, Elternfläche ausgeblendet oder gesperrt – Plan meldet „nicht bedienbar“ statt „erledigt“, gesperrt fehlt er im Seitenlesen, die Brücke lehnt ab(fall: "ausgeblendet") [OUTPUT] Im Programm erledigt:\n\n\n⚠ Nicht möglich (Element nicht mehr da oder gesperrt):\n- „Test-Knopf“ klicken – nicht bedienbar (gesperrt oder ausgeblendet)
+    T-0802 B1: Knopf selbst bedienbar, Elternfläche ausgeblendet oder gesperrt – Plan meldet „nicht bedienbar“ statt „erledigt“, gesperrt fehlt er im Seitenlesen, die Brücke lehnt ab(fall: "gesperrt") [OUTPUT] Im Programm erledigt:\n\n\n⚠ Nicht möglich (Element nicht mehr da oder gesperrt):\n- „Test-Knopf“ klicken – nicht bedienbar (gesperrt oder ausgeblendet)
+    T-0802 K-M1: Knopf in eingeklapptem Bereich (Expander) – gelistet, aber „nicht bedienbar“; Plan „aufklappen, dann drücken“ geht; Brücke ebenso [OUTPUT] Im Programm erledigt:\n\n\n⚠ Nicht möglich (Element nicht mehr da oder gesperrt):\n- „Im Bereich“ klicken – nicht bedienbar (gesperrt oder ausgeblendet)
+    T-0802 K-M1: Knopf in eingeklapptem Bereich (Expander) – gelistet, aber „nicht bedienbar“; Plan „aufklappen, dann drücken“ geht; Brücke ebenso [OUTPUT] Im Programm erledigt:\n- „Aufklappen: Mehr Einstellungen“ klicken\n- „Im Bereich“ klicken
+  Finished:    Trendo.App.Tests (ID = '2694672ee31e957e7f5aedce69ddd71cb4c724daa2067fbabdfb245e35966126')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 5, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 28,374s

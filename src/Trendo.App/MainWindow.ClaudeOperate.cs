@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Trendo.Core;
 
 namespace Trendo.App;
@@ -68,6 +69,10 @@ public partial class MainWindow
                 case MenuItem mi when !tree.Contains(mi) && mi.Name is { Length: > 0 } n && ClaudeFrei(mi) && !n.StartsWith("claude-", StringComparison.Ordinal) && MenuLabel(mi) is { Length: > 0 and <= 60 } label:
                     menus.Add(new(n, label));
                     break;
+                // T-0802 Korrekturrunde 1 (M1): eingeklappte Bereiche – Claude kann sie auf- und zuklappen, damit ihr Inhalt bedienbar wird
+                case Expander ex when ex.Name is { Length: > 0 } n && ClaudeFrei(ex) && !n.StartsWith("claude-", StringComparison.Ordinal):
+                    buttons.Add(new(n, (ex.IsExpanded ? "Zuklappen: " : "Aufklappen: ") + (ex.Header as string ?? (ex.Header as TextBlock)?.Text ?? n)));
+                    break;
                 case TextBlock t when t.Text is { Length: >= 3 and <= 160 } s && t.FindLogicalAncestorOfType<Button>() is null && texts.Count < 40 && !texts.Contains(s):
                     texts.Add(s); break;
             }
@@ -79,8 +84,18 @@ public partial class MainWindow
         return new(program, title, sel, texts, fields, choices, buttons.Concat(menus).GroupBy(b => b.Name).Select(g => g.First()).ToList());
     }
 
-    /// <summary>T-0802: sichtbar heißt – das Element und alle logischen Eltern sind sichtbar (eine ausgeblendete Elternfläche blendet auch ihre Knöpfe aus).</summary>
-    public static bool ClaudeSichtbar(Control c) => c.GetSelfAndLogicalAncestors().OfType<Control>().All(a => a.IsVisible);
+    /// <summary>T-0802: sichtbar heißt – das Element und alle logischen Eltern sind sichtbar (eine ausgeblendete Elternfläche blendet auch ihre Knöpfe aus).
+    /// Korrekturrunde 1 (M1): auch ein eingeklappter Expander und ein nicht gewählter Reiter (TabItem) blenden ihren Inhalt aus – sie setzen kein
+    /// IsVisible. Hängt das Element im visuellen Baum, muss es außerdem wirklich sichtbar sein (IsEffectivelyVisible).</summary>
+    public static bool ClaudeSichtbar(Control c)
+    {
+        foreach (var a in c.GetSelfAndLogicalAncestors().OfType<Control>())
+        {
+            if (!a.IsVisible) return false;
+            if (!ReferenceEquals(a, c) && a is Expander { IsExpanded: false } or TabItem { IsSelected: false }) return false;
+        }
+        return !c.IsAttachedToVisualTree() || c.IsEffectivelyVisible;
+    }
 
     /// <summary>T-0802: bedienbar heißt – sichtbar (<see cref="ClaudeSichtbar"/>), selbst und alle logischen Eltern nicht gesperrt; ein Menüeintrag, der im
     /// Systemstil einen Knopf spiegelt (<see cref="OsSpiegel"/>), nur wenn auch dieser Knopf bedienbar ist. Gilt für Plan-Weg, Seitenlesen und Brücke.</summary>
@@ -249,11 +264,14 @@ public partial class MainWindow
             if (target is not null && !ClaudeBedienbar(target)) { failed.Add(text + " – nicht bedienbar (gesperrt oder ausgeblendet)"); continue; }
             if (target is not null) { ClaudeFlash(target); if (ClaudeStepDelay > 0) await Task.Delay(ClaudeStepDelay); } // Claude zeigt, wo es arbeitet
             // T-0780 (3. Gegenprüfung): jeder Plan-Schritt durch denselben Wächter wie die MCP-Brücke (Quellen-Sperre, Zitatprüfung, gesperrte Felder) – Verstoß: zurück und Plan endet
-            var ok = false;
+            var ok = false; var nichtBedienbar = false;
             var why = await KiStepGuarded(plan.Page, async () =>
             {
+                // T-0802 Korrekturrunde 1 (K1): während der Anzeige-Pause kann sich die Seite ändern – direkt vor dem Klick noch einmal prüfen
+                if (target is not null && !ClaudeBedienbar(target)) { nichtBedienbar = true; return; }
                 switch (s.Kind, target)
                 {
+                    case ("klick", Expander ex): ex.IsExpanded = !ex.IsExpanded; ok = true; break; // T-0802 Korrekturrunde 1 (M1): Bereich auf-/zuklappen
                     case ("feld", TextBox tb) when tb.IsEffectivelyEnabled: tb.Focus(); tb.Text = s.Value; ok = true; break; // wie getippt – beim Verlassen übernimmt das Programm
                     case ("wahl", ComboBox cb) when cb.IsEffectivelyEnabled && cb.Items.FirstOrDefault(i => ItemText(i).Equals(s.Value, StringComparison.OrdinalIgnoreCase)) is { } item: cb.SelectedItem = item; ok = true; break;
                     case ("klick", Button b) when b.IsEffectivelyEnabled: b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); ok = true; break;
@@ -263,6 +281,7 @@ public partial class MainWindow
                 await _ui.InvokeAsync(() => { }, DispatcherPriority.Background); // Seite zeichnet sich nach jedem Schritt neu
             });
             if (why is not null) { failed.Add(text + " – zurückgenommen: " + why); stopped = why; break; }
+            if (nichtBedienbar) { failed.Add(text + " – nicht bedienbar (gesperrt oder ausgeblendet)"); continue; }
             if (ok) done.Add(text); else failed.Add(text);
         }
         if (doc is not null)

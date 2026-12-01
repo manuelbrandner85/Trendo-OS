@@ -30,7 +30,7 @@ public partial class MainWindow
         var run = Cli.Run(exe, args, Path.GetDirectoryName(logFile), timeoutMs);
         var log = File.Exists(logFile) ? File.ReadAllText(logFile) : "";
         if (log.Length == 0) { log = run.Out + "\n" + run.Err; File.WriteAllText(logFile, log); }
-        return (run.Exit, log);
+        return (run.Incomplete && run.Exit == 0 ? Cli.IncompleteExit : run.Exit, log); // T-0802 K2: unvollständige Ausgabe ist kein Erfolg
     }
 
     /// <summary>Kompilieren, Unreal-Tests, Startlauf – Schritt für Schritt mit Meldung; Bericht im Projektordner „Trendo-Pruefung“.</summary>
