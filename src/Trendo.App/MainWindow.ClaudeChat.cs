@@ -885,11 +885,6 @@ public partial class MainWindow
     List<string>? _claudeRoots; DateTime _claudeRootsAt;
     static string DirKey(string dir) => FinalPath(Path.GetFullPath(dir)).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
 
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
-    static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
-    static extern uint GetFinalPathNameByHandleW(Microsoft.Win32.SafeHandles.SafeFileHandle handle, System.Text.StringBuilder buffer, uint length, uint flags);
-
     /// <summary>T-0788 (5. Prüfrunde): echter Endpfad – der tiefste vorhandene Teil des Pfads wird über das Dateisystem aufgelöst (Junctions, symbolische Verknüpfungen,
     /// Kurznamen ausgeschrieben; Windows: GetFinalPathNameByHandle, sonst ResolveLinkTarget je Teil), der noch nicht vorhandene Rest wird angehängt. Ohne Admin, ohne Registry.</summary>
     internal static string FinalPath(string path)
@@ -907,17 +902,8 @@ public partial class MainWindow
         {
             if (OperatingSystem.IsWindows())
             {
-                using var h = CreateFileW(cur, 0, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero); // FILE_SHARE_READ|WRITE|DELETE, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS (auch Ordner)
-                if (!h.IsInvalid)
-                {
-                    var sb = new System.Text.StringBuilder(1024);
-                    var n = GetFinalPathNameByHandleW(h, sb, (uint)sb.Capacity, 0);
-                    if (n > 0 && n < sb.Capacity)
-                    {
-                        var s = sb.ToString();
-                        resolved = s.StartsWith(@"\\?\UNC\", StringComparison.Ordinal) ? @"\\" + s[8..] : s.StartsWith(@"\\?\", StringComparison.Ordinal) ? s[4..] : s;
-                    }
-                }
+                // T-0801: gemeinsame Auflösung ohne feste 1024-Zeichen-Grenze und mit \\?\ für lange Pfade (vorher blieb ein langer Pfad unaufgelöst)
+                if (LangerPfad.Endpfad(cur) is { } fin) resolved = fin;
             }
             else
             {

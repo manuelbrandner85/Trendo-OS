@@ -44,6 +44,9 @@ public static partial class SvgSauber
         "href", // nur geprüft, siehe Verweis()
     };
 
+    /// <summary>T-0801: Attribute, die keinen Verweis tragen können – ein Backslash darin bleibt erhalten.</summary>
+    static readonly HashSet<string> BackslashErlaubt = new(StringComparer.Ordinal) { "id", "class", "font-family" };
+
     [GeneratedRegex(@"^data:image/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=\s]*$", RegexOptions.IgnoreCase)] private static partial Regex RasterDaten();
     [GeneratedRegex(@"url\(\s*(['""]?)(.*?)\1\s*\)", RegexOptions.IgnoreCase | RegexOptions.Singleline)] private static partial Regex CssUrl();
     [GeneratedRegex(@"@import[^;]*;?", RegexOptions.IgnoreCase)] private static partial Regex CssImport();
@@ -130,7 +133,9 @@ public static partial class SvgSauber
                 continue;
             }
             // T-0798 K1 (K6): CSS-Escapes auch in Darstellungsattributen ablehnen (fill="u\72l(http://…)" ergäbe url(http://…))
-            if (an != "style" && a.Value.Contains('\\')) { entfernt.Add($"Attribut {an} an {name} (Escape)"); continue; }
+            // T-0801: ausgenommen sind Namen und Schriftnamen (id, class, font-family) – sie verweisen nie nach außen, ein „\“ darin ist harmlos
+            // (z. B. font-family="Font\ Name", id="a\b"). Skript-Wörter und url(…) nach außen prüft die Zeile darunter weiter für alle Attribute.
+            if (an != "style" && !BackslashErlaubt.Contains(an) && a.Value.Contains('\\')) { entfernt.Add($"Attribut {an} an {name} (Escape)"); continue; }
             var wert = an == "style" ? Css(a.Value, entfernt) : a.Value;
             if (Gefaehrlich().IsMatch(Leer().Replace(wert, "")) || (an != "style" && !UrlsIntern(wert))) { entfernt.Add($"Attribut {an} an {name}"); continue; }
             if (wert.Length > 0) neu.SetAttributeValue(an, wert);

@@ -757,6 +757,34 @@ public static partial class MatheKern
             if (qMin >= 0.98) return (null, "divergent"); // gleich große (ln) oder wachsende Schritte (1/x)
             return (null, "unsicher");
         }
+        // T-0801: Grenzwert von F = Σ Fᵢ Glied für Glied. Exakt, wenn jedes Glied an der Stelle exakt auswertbar ist (z. B. 10·x^(1/10) → 0) und die
+        // Extrapolation dasselbe zeigt; ein Glied ohne exakten Wert (x·ln x − x → 0) zählt nur dann als Bruch mit kleinem Nenner (≤ 100), wenn dieser
+        // innerhalb des zehnfachen geschätzten Extrapolationsfehlers liegt (eine Geschwindigkeit je Glied – der Fehler ist dort gut geschätzt).
+        // Sonst gilt der Zahlenwert und das Ergebnis bleibt „≈ …“. Divergiert ein Glied oder ist es unsicher: null (dann zählt der Weg über ganz F).
+        var gliedExakt = new Dictionary<(double, int), Bruch>();
+        (double Wert, Bruch? Exakt)? Gliedweise(double p, int seite)
+        {
+            if (F is not Summe fs || fs.Glieder.Count < 2) return null;
+            var skalaP = Math.Max(1, Math.Abs(p));
+            var st = Bruch.Naeherung(p, 1_000_000); var stOk = st.AlsDouble() == p;
+            var summeG = 0.0; Bruch? exG = Bruch.Null;
+            foreach (var g in fs.Glieder)
+            {
+                double gw(double v) { try { return Auswertung.Wert(g, new Dictionary<string, double> { [x] = v }); } catch (ArgumentException) { return double.NaN; } }
+                Bruch? ge = null;
+                if (stOk) { try { ge = Auswertung.Exakt(V(g.Ersetze(x, new Zahl(st)))); } catch (Exception ex) when (ex is ArgumentException or DivideByZeroException or OverflowException or FormatException) { ge = null; } }
+                if (ge is { } g0 && !double.IsFinite(g0.AlsDouble())) ge = null;
+                var (lim, fehler) = GrenzwertEinzeln(gw, p, seite, skalaP);
+                // An der Stelle exakt auswertbar heißt dort stetig (Stammfunktionen des Helfers: Potenzen, ln, e, sin, cos) – auch wenn die Zahlenfolge
+                // zu langsam kommt (100·x^(1/100) → 0). Liefert die Extrapolation einen Wert, muss er dazu passen.
+                if (lim is not { } L) { if (ge is not { } gOnly) return null; summeG += gOnly.AlsDouble(); exG = exG is { } eo ? eo + gOnly : null; continue; }
+                if (ge is { } gx && Math.Abs(gx.AlsDouble() - L) > 10 * fehler + 1e-6 * Math.Max(1, Math.Abs(L))) return null; // passt nicht: lieber der Weg über ganz F
+                if (ge is null) { var nah = Bruch.Naeherung(L, 100); if (Math.Abs(nah.AlsDouble() - L) <= 10 * fehler + 1e-12 * Math.Max(1, Math.Abs(L))) ge = nah; }
+                summeG += ge?.AlsDouble() ?? L;
+                exG = ge is { } e2 && exG is { } e1 ? e1 + e2 : null;
+            }
+            return (summeG, exG);
+        }
         var punkte = new List<double> { lo }; punkte.AddRange(luecken.Where(l => l > lo && l < hi)); punkte.Add(hi);
         var summe = 0.0; var divergent = new List<double>(); var unsicherBei = new List<double>(); var undefiniertBei = new List<double>();
         for (var i = 0; i + 1 < punkte.Count; i++)
@@ -766,6 +794,9 @@ public static partial class MatheKern
             {
                 if (!luecken.Contains(stelle)) { var v = Fw(stelle); if (!double.IsFinite(v)) divergent.Add(stelle); return double.IsFinite(v) ? v : null; }
                 var (w, art) = Grenzwert(stelle, seite);
+                // T-0801: F als Summe gliedweise – jedes Glied hat nur eine Konvergenz-Geschwindigkeit, die Extrapolation trifft dann genau.
+                // Vorher über ganz F: bei x^(−0,9) + x^(−0,85) + ln x mischten sich drei Geschwindigkeiten (≈ 15,632 statt 47/3), x^(−0,99) + ln x galt als „unsicher“.
+                if (art != "undefiniert" && Gliedweise(stelle, seite) is { } gw) { (w, art) = (gw.Wert, "ok"); if (gw.Exakt is { } gex) gliedExakt[(stelle, seite)] = gex; }
                 if (art == "undefiniert") undefiniertBei.Add(stelle); else if (art == "unsicher") unsicherBei.Add(stelle); else if (w is null || !double.IsFinite(w.Value)) divergent.Add(stelle);
                 return w is { } ww && double.IsFinite(ww) ? ww : null;
             }
@@ -812,6 +843,7 @@ public static partial class MatheKern
                 var st = Bruch.Naeherung(stelle, 1_000_000);
                 Bruch? fe = null;
                 if (st.AlsDouble() == stelle) { try { fe = Auswertung.Exakt(V(F.Ersetze(x, new Zahl(st)))); } catch (Exception ex) when (ex is ArgumentException or DivideByZeroException or OverflowException or FormatException) { fe = null; } }
+                if (fe is null && gliedExakt.TryGetValue((stelle, vz > 0 ? -1 : +1), out var gliedweise)) fe = gliedweise; // T-0801: gliedweise exakt hergeleitet
                 if (fe is not { } fw0 || !double.IsFinite(fw0.AlsDouble()) || Math.Abs(fw0.AlsDouble() - Fw(stelle)) > 1e-7 * Math.Max(1, Math.Abs(fw0.AlsDouble())) && !luecken.Contains(stelle)) { exakt = null; break; }
                 exakt = vz > 0 ? exakt + fw0 : exakt - fw0;
             }
@@ -866,6 +898,25 @@ public static partial class MatheKern
         }
         var ganz0 = S(a, b);
         return double.IsFinite(ganz0) ? Rek(a, b, ganz0, eps, tiefe) : double.NaN;
+    }
+
+    /// <summary>T-0801: Grenzwert einer einzelnen Funktion an p (von rechts: seite +1, von links: −1) über F(p ± 10⁻², 10⁻⁴ … 10⁻¹²) mit Aitken-Schritt,
+    /// wie im Weg über ganz F. Fehler = Abstand der letzten zwei Aitken-Schätzungen (bzw. letzter Schritt, wenn die Folge schon steht). Null: divergent oder unsicher.</summary>
+    static (double? Wert, double Fehler) GrenzwertEinzeln(Func<double, double> g, double p, int seite, double skalaP)
+    {
+        var eps = new[] { 1e-2, 1e-4, 1e-6, 1e-8, 1e-10, 1e-12 };
+        var w = eps.Select(e => g(p + seite * e * skalaP)).ToArray();
+        if (w.Any(v => !double.IsFinite(v))) return (null, 0);
+        var d = Enumerable.Range(0, w.Length - 1).Select(i => w[i + 1] - w[i]).ToArray();
+        var skala = Math.Max(1, Math.Abs(w[^1]));
+        if (Math.Abs(d[^1]) <= 1e-12 * skala && Math.Abs(d[^2]) <= 1e-9 * skala) return (w[^1], Math.Abs(d[^1]));
+        var q = Enumerable.Range(1, d.Length - 1).Select(i => Math.Abs(d[i - 1]) < 1e-300 ? 0 : Math.Abs(d[i]) / Math.Abs(d[i - 1])).ToArray();
+        var gleich = d.Skip(1).All(v => Math.Sign(v) == Math.Sign(d[^1]) || Math.Abs(v) <= 1e-12 * skala);
+        double qMax = q.Skip(1).Max(), qMin = q.Skip(1).Min();
+        if (!(qMax < 0.9 && gleich && qMax - qMin < 0.2)) return (null, 0);
+        double Aitken(int k) => w[k] + d[k - 1] * q[k - 2] / (1 - q[k - 2]); // Schätzung aus w[k] und dem Schritt davor
+        var a1 = Aitken(w.Length - 1); var a0 = Aitken(w.Length - 2);
+        return (a1, Math.Abs(a1 - a0) + 1e-15 * skala);
     }
 
     static Probe ProbeUneigentlich(Func<double, double> f, List<double> punkte, List<double> luecken, double wert, (double Stelle, double Exponent, string Basis)? potenz = null)

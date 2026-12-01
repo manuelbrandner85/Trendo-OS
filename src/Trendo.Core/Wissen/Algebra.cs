@@ -314,6 +314,7 @@ public sealed class Polynom
     {
         // T-0798: Zeitprüfung nach Schleifendurchläufen (vorher nach r._m.Count & 255 – blieb die Gliederzahl stehen, wurde nie geprüft)
         // und Abbruch, sobald das Ergebnis mehr als 5000 Glieder hat (vorher erst nach allen Paaren: bis zu 1,6 Mio. unnötige Produkte).
+        if ((long)a._m.Count * b._m.Count >= 256) return MalGanz(a, b); // T-0801: große Produkte mit ganzen Zahlen und Zahlenfeldern
         var r = new Polynom(); var schritte = 0;
         foreach (var (ea, ca) in a._m.Values)
             foreach (var (eb, cb) in b._m.Values)
@@ -332,8 +333,80 @@ public sealed class Polynom
         // T-0798: vorab nur die Exponenten zählen (ohne Bruchrechnung): hat schon die Hochzahl-Form mehr als 5000 verschiedene Glieder,
         // sofort „zu groß“ statt sekundenlang Zwischenpotenzen wie b^16 auszurechnen. (x+y+z+w+v+1)^30 hätte 324 632 Glieder.
         if (n > 1 && _m.Count > 1 && GliederVonPotenzMehrAls(n, MaxGlieder)) throw new OverflowException("Das Ergebnis wird zu groß (mehr als 5000 Glieder).");
-        var r = Konstante(Bruch.Eins); var b = this;
-        while (n > 0) { if ((n & 1) == 1) r *= b; n >>= 1; if (n > 0) b *= b; }
+        if (n == 0) return Konstante(Bruch.Eins);
+        if (n == 1 || _m.Count <= 1)
+        {
+            var r = Konstante(Bruch.Eins); var b = this;
+            while (n > 0) { if ((n & 1) == 1) r *= b; n >>= 1; if (n > 0) b *= b; }
+            return r;
+        }
+        return HochSchrittweise(n);
+    }
+
+    /// <summary>T-0801: Potenz Schritt für Schritt (r ← r · b, n-mal) mit ganzen Zahlen statt Quadrieren mit Brüchen.
+    /// Vorher (T-0798) wurde quadriert: b², b⁴, b⁸, b¹⁶ und dann große mal große Zwischenpotenzen multipliziert – bei (x+y+z+1)^28 rund 440 000 Produkte
+    /// zweier Brüche, je mit neuem Exponenten-Wörterbuch, Schlüssel-Text und ggT. Jetzt: gemeinsamer Nenner D vorab (b = b'/D), b'^n mit ganzen Zahlen
+    /// (rund 126 000 Produkte), Exponenten als Zahlenfeld; erst am Ende je Glied ein Bruch c/Dⁿ. Ergebnis und Grenzen (5000 Glieder, Rechenzeit) unverändert.</summary>
+    Polynom HochSchrittweise(int n)
+    {
+        var vars = Variablen;
+        var (basis, nenner) = Ganz(this, vars);
+        var cur = new Dictionary<int[], BigInteger>(new ExpVergleich()) { [new int[vars.Count]] = BigInteger.One };
+        var schritte = 0;
+        for (var s = 0; s < n; s++) cur = Mal(cur, basis, vars.Count, ref schritte);
+        return AusGanz(cur, vars, BigInteger.Pow(nenner, n));
+    }
+
+    /// <summary>T-0801: Produkt zweier großer Polynome auf demselben Weg (ganze Zahlen, Exponenten als Zahlenfeld) – vorher je Paar ein neues
+    /// Exponenten-Wörterbuch, ein Schlüssel-Text und ein Bruch mit ggT; (x+y+z+1)^14 · (x+y+z+2)^14 (680 · 680 Paare) brauchte so rund 150 ms.</summary>
+    static Polynom MalGanz(Polynom a, Polynom b)
+    {
+        var vars = a.Variablen.Union(b.Variablen).Order(StringComparer.Ordinal).ToList();
+        var (ga, na) = Ganz(a, vars); var (gb, nb) = Ganz(b, vars);
+        var cur = new Dictionary<int[], BigInteger>(ga.Length, new ExpVergleich());
+        foreach (var (e, c) in ga) cur[e] = c; // Glieder eines Polynoms sind verschieden
+        var schritte = 0;
+        return AusGanz(Mal(cur, gb, vars.Count, ref schritte), vars, na * nb);
+    }
+
+    /// <summary>Polynom = (Summe ganzzahliger Glieder) / Nenner, Exponenten in der Reihenfolge von <paramref name="vars"/>.</summary>
+    static ((int[] E, BigInteger C)[] Glieder, BigInteger Nenner) Ganz(Polynom p, IReadOnlyList<string> vars)
+    {
+        var nenner = p._m.Values.Aggregate(BigInteger.One, (acc, m) => acc / BigInteger.GreatestCommonDivisor(acc, m.C.N) * m.C.N);
+        return (p._m.Values.Select(m => (vars.Select(v => m.Exp.GetValueOrDefault(v)).ToArray(), m.C.Z * (nenner / m.C.N))).ToArray(), nenner);
+    }
+
+    /// <summary>Alle Paare multiplizieren und gleiche Exponenten zusammenzählen; Zeitprüfung alle 1024 Paare, Abbruch über 5000 Glieder wie bisher.</summary>
+    static Dictionary<int[], BigInteger> Mal(Dictionary<int[], BigInteger> cur, (int[] E, BigInteger C)[] basis, int k, ref int schritte)
+    {
+        var next = new Dictionary<int[], BigInteger>((int)Math.Min(MaxGlieder + 1L, (long)cur.Count * basis.Length), new ExpVergleich());
+        var aktiv = 0;
+        foreach (var (e1, c1) in cur)
+            foreach (var (e2, c2) in basis)
+            {
+                if ((++schritte & 1023) == 0) Rechenzeit.Pruefe();
+                var e = new int[k]; for (var j = 0; j < k; j++) e[j] = e1[j] + e2[j];
+                ref var slot = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(next, e, out _);
+                var vorher = !slot.IsZero;
+                slot += c1 * c2;
+                if (!slot.IsZero != vorher && (aktiv += vorher ? -1 : 1) > MaxGlieder) // wie bisher: Abbruch, sobald mehr als 5000 Glieder (ohne ausgelöschte) da sind
+                    throw new OverflowException("Das Ergebnis wird zu groß (mehr als 5000 Glieder).");
+            }
+        foreach (var e in next.Where(kv => kv.Value.IsZero).Select(kv => kv.Key).ToList()) next.Remove(e); // Auslöschung ganzer Glieder
+        if (next.Count > MaxGlieder) throw new OverflowException("Das Ergebnis wird zu groß (mehr als 5000 Glieder).");
+        return next;
+    }
+
+    static Polynom AusGanz(Dictionary<int[], BigInteger> glieder, IReadOnlyList<string> vars, BigInteger nenner)
+    {
+        var r = new Polynom();
+        foreach (var (e, c) in glieder)
+        {
+            if (c.IsZero) continue;
+            var ex = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            for (var j = 0; j < e.Length; j++) if (e[j] != 0) ex[vars[j]] = e[j];
+            r.AddEigen(ex, new Bruch(c, nenner));
+        }
         return r;
     }
 
@@ -451,8 +524,33 @@ public sealed class Polynom
     sealed record Gemerkt(Polynom? P);
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Term, Gemerkt> _cache = new();
 
+    /// <summary>T-0801: einzelnes Glied c·x^a·y^b … direkt als Monom (ohne Polynom-Multiplikationen). Vorher lief jedes Glied über
+    /// Konstante · Hoch · Produkt – das Rück-Einlesen eines Ergebnisses mit 4495 Gliedern (Probe „gleichwertig“) dauerte so rund 140 ms.
+    /// Ein einzelnes x^128 ist hier erlaubt (kein Ausmultiplizieren): vorher warf es „Exponent zu groß“, die Probe fiel auf Gleitkomma zurück und
+    /// meldete bei (x − y)^64·(x + y)^64 fälschlich „nicht gleichwertig“.</summary>
+    static bool Monom(Term t, SortedDictionary<string, int> e, ref Bruch c)
+    {
+        switch (t)
+        {
+            case Zahl z: c *= z.Wert; return true;
+            case Var v: e[v.Name] = e.GetValueOrDefault(v.Name) + 1; return true;
+            case Potenz { Basis: Var bv, Exponent: Zahl { Wert: { IstGanz: true } ez } } when ez.Vorzeichen >= 0 && ez.Z <= 10_000:
+                if (!ez.IstNull) e[bv.Name] = e.GetValueOrDefault(bv.Name) + (int)ez.Z;
+                return true;
+            case Produkt pr:
+                foreach (var f in pr.Faktoren) if (!Monom(f, e, ref c)) return false;
+                return true;
+            default: return false;
+        }
+    }
+
     static Polynom? A(Term t)
     {
+        if (t is Var or Potenz { Basis: Var } or Produkt)
+        {
+            var e = new SortedDictionary<string, int>(StringComparer.Ordinal); var c = Bruch.Eins;
+            if (Monom(t, e, ref c)) { var m = new Polynom(); m.AddEigen(e, c); return m; }
+        }
         switch (t)
         {
             case Zahl z: return Konstante(z.Wert);
@@ -488,7 +586,7 @@ public sealed class Polynom
     {
         var glieder = _m.Values
             .OrderByDescending(m => m.Exp.Values.Sum())
-            .ThenBy(m => string.Join(",", m.Exp.Select(kv => kv.Key + (99 - kv.Value).ToString("00"))), StringComparer.Ordinal)
+            .ThenBy(m => string.Join(",", m.Exp.Select(kv => kv.Key + (99_999 - kv.Value).ToString("00000"))), StringComparer.Ordinal) // T-0801: fünfstellig – „99 − 128“ ergab „-29“ und brachte x^100 … durcheinander
             .Select(m => MonomTerm(m.Exp, m.C)).ToList();
         return glieder.Count switch { 0 => Term.Null, 1 => glieder[0], _ => new Summe(glieder) };
     }

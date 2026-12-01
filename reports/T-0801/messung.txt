@@ -1,0 +1,49 @@
+T-0801 Punkt 2: Potenzen nahe der 5000-Glieder-Grenze – Messung vorher/nachher auf demselben PC, nacheinander (kein paralleler Testlauf).
+Messprogramm: eigenes Konsolenprogramm (nicht im Repo) gegen src/Trendo.Core des jeweiligen Stands, Release, je Fall bester von 5 warmen Läufen.
+Hinweis: auf dem PC lief gleichzeitig die Sitzung von T-0800 (Fremdlast möglich).
+
+Stand: vorher 526981c89 | je Fall bester von 5 Läufen (warm), Polynom = Polynom.Aus mit frischem Term, gesamt = MatheKern.Rechne(Ausmultiplizieren)
+(x+y+z+1)^28                 Glieder  4495  Polynom  158 ms  gesamt  244 ms  Probe grün
+(x+y+z+w+1)^16               Glieder  4845  Polynom   82 ms  gesamt  166 ms  Probe grün
+(x+y+1)^60                   Glieder  1891  Polynom   78 ms  gesamt  108 ms  Probe grün
+(x+y+1)^64                   Glieder  2145  Polynom   98 ms  gesamt  143 ms  Probe grün
+(2x+3y-5z+7)^28              Glieder  4495  Polynom  170 ms  gesamt  254 ms  Probe grün
+(x/2+y/3+1)^64               Glieder  2145  Polynom  253 ms  gesamt  307 ms  Probe grün
+(x+y+z+1)^14*(x+y+z+2)^14    Glieder  4495  Polynom  160 ms  gesamt  240 ms  Probe grün
+(x+y+z+1)^28-(x+y+z)^28      Glieder  4060  Polynom  157 ms  gesamt  425 ms  Probe grün
+
+Stand: nachher T-0801 | je Fall bester von 5 Läufen (warm), Polynom = Polynom.Aus mit frischem Term, gesamt = MatheKern.Rechne(Ausmultiplizieren)
+(x+y+z+1)^28                 Glieder  4495  Polynom   23 ms  gesamt  200 ms  Probe grün
+(x+y+z+w+1)^16               Glieder  4845  Polynom    9 ms  gesamt  101 ms  Probe grün
+(x+y+1)^60                   Glieder  1891  Polynom   12 ms  gesamt   44 ms  Probe grün
+(x+y+1)^64                   Glieder  2145  Polynom   16 ms  gesamt   42 ms  Probe grün
+(2x+3y-5z+7)^28              Glieder  4495  Polynom   15 ms  gesamt   96 ms  Probe grün
+(x/2+y/3+1)^64               Glieder  2145  Polynom   20 ms  gesamt   58 ms  Probe grün
+(x+y+z+1)^14*(x+y+z+2)^14    Glieder  4495  Polynom   32 ms  gesamt   89 ms  Probe grün
+(x+y+z+1)^28-(x+y+z)^28      Glieder  4060  Polynom   12 ms  gesamt  120 ms  Probe grün
+
+T-0801 Punkt 3: Calc.Plot – Laufzeit und Lücken vorher/nachher (bester von 3)
+
+Stand: vorher 526981c89 | Calc.Plot über −10 … 10, bester von 3 Läufen
+sin(x)                 n=   500      7 ms  Lücken 0
+sin(x)                 n=  5000     49 ms  Lücken 0
+x^9                    n=  5000     44 ms  Lücken 0
+ln(abs(x))             n= 20000     67 ms  Lücken 1
+tan(x)                 n=   600      3 ms  Lücken 6
+floor(x)               n=   600      0 ms  Lücken 20
+sin(x)^2+cos(x)^2-1    n=  5000    126 ms  Lücken 0
+atan(1e6*x)            n=   600      0 ms  Lücken 0
+floor(x)/1e7           n=   600      0 ms  Lücken 0
+sign(x)*1e-9           n=   600      0 ms  Lücken 0
+
+Stand: nachher T-0801 | Calc.Plot über −10 … 10, bester von 3 Läufen
+sin(x)                 n=   500      7 ms  Lücken 0
+sin(x)                 n=  5000     59 ms  Lücken 0
+x^9                    n=  5000     49 ms  Lücken 0
+ln(abs(x))             n= 20000    106 ms  Lücken 1
+tan(x)                 n=   600      2 ms  Lücken 6
+floor(x)               n=   600      0 ms  Lücken 20
+sin(x)^2+cos(x)^2-1    n=  5000    124 ms  Lücken 0
+atan(1e6*x)            n=   600      2 ms  Lücken 0
+floor(x)/1e7           n=   600      1 ms  Lücken 20
+sign(x)*1e-9           n=   600      0 ms  Lücken 2

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Threading;
 using Trendo.Core.Programs;
 
@@ -59,9 +60,9 @@ public sealed class PlaytestCanvas : Control
         _wasOver = Sim.Over;
     }
 
-    static readonly IBrush UfoBrush = new SolidColorBrush(Color.Parse("#FF94A3B8"));
-    static readonly IBrush HpBar = new SolidColorBrush(Color.Parse("#FF22C55E"));
-    static readonly IBrush Hero = new SolidColorBrush(Color.Parse("#FF4FB3FF")), Shade = new SolidColorBrush(Color.Parse("#AA000000"));
+    static readonly IBrush UfoBrush = new ImmutableSolidColorBrush(Color.Parse("#FF94A3B8"));
+    static readonly IBrush HpBar = new ImmutableSolidColorBrush(Color.Parse("#FF22C55E"));
+    static readonly IBrush Hero = new ImmutableSolidColorBrush(Color.Parse("#FF4FB3FF")), Shade = new ImmutableSolidColorBrush(Color.Parse("#AA000000"));
 
     public override void Render(DrawingContext ctx)
     {

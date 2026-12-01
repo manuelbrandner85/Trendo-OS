@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Platform.Storage;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -124,7 +125,7 @@ public partial class MainWindow
     /// Regel: <see cref="PromptHighlightSpans"/> = <see cref="PromptLibrary.PlaceholderSpans"/> – dieselbe, nach der „Ausfüllen“ die Lücken liest.</summary>
     sealed class PlaceholderColorizer : DocumentColorizingTransformer
     {
-        static readonly IBrush Gold = new SolidColorBrush(Color.Parse("#F5B83D")), GoldBg = new SolidColorBrush(Color.Parse("#33F5B83D")), BadBg = new SolidColorBrush(Color.Parse("#55F87171"));
+        static readonly IBrush Gold = new ImmutableSolidColorBrush(Color.Parse("#F5B83D")), GoldBg = new ImmutableSolidColorBrush(Color.Parse("#33F5B83D")), BadBg = new ImmutableSolidColorBrush(Color.Parse("#55F87171"));
         object? _version; IReadOnlyList<(int Start, int Length, bool Ok)> _spans = [];
         protected override void ColorizeLine(DocumentLine line)
         {

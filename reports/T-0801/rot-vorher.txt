@@ -1,0 +1,81 @@
+T-0801 Rot-Lauf gegen main 526981c89 (0.9.121): nur die neuen Testdateien T0801MatheAltRestTests.cs und T0801AltRestUiTests.cs im alten Stand.
+Kern: dotnet test tests/Trendo.Core.Tests -c Release --filter FullyQualifiedName~T0801 (28 Fälle; die zwei P8-Kernfälle kamen erst danach dazu, sie nutzen die neue Schnittstelle Speller.Woerterbuch)
+
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "exp(x)")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "atan(1e6*x)")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "(x+1e-9)-x")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "(x+1e5)-x-1e5")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "atan(1e9*x)")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "x^9")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "1/(x^2+1e-9)")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "sin(x)^2+cos(x)^2-1")
+  Bestanden T-0801 P1: kein erfundener Bruch – irrationale Grenzwerte bleiben „≈ …“(f: "(x-1)^(-1/3)+ln(x)", von: "1", bis: "2", erwartet: "≈ 1,88629436")
+  Bestanden T-0801 P1: kein erfundener Bruch – irrationale Grenzwerte bleiben „≈ …“(f: "(3-3x)^(-0.99)", von: "0", bis: "1", erwartet: "≈ 33,7015564")
+  Bestanden T-0801 P1: kein erfundener Bruch – irrationale Grenzwerte bleiben „≈ …“(f: "ln(x)", von: "0", bis: "2", erwartet: "≈ −0,61370564")
+  Fehler T-0801 P1 (Befund T-0798 M2): Grenzwert gliedweise – ein exakt herleitbarer Bruch wird gezeigt, auch wenn die Extrapolation über ganz F daneben liegt(f: "x^(-0.99)+ln(x)", von: "0", bis: "1", bruch: "99")
+  Bestanden T-0801 P1 (Befund T-0798 M2): Grenzwert gliedweise – ein exakt herleitbarer Bruch wird gezeigt, auch wenn die Extrapolation über ganz F daneben liegt(f: "ln(x)", von: "0", bis: "1", bruch: "−1")
+  Fehler T-0801 P1 (Befund T-0798 M2): Grenzwert gliedweise – ein exakt herleitbarer Bruch wird gezeigt, auch wenn die Extrapolation über ganz F daneben liegt(f: "x^(-0.9)+x^(-0.85)+ln(x)", von: "0", bis: "1", bruch: "47/3")
+  Bestanden T-0801 P1 (Befund T-0798 M2): Grenzwert gliedweise – ein exakt herleitbarer Bruch wird gezeigt, auch wenn die Extrapolation über ganz F daneben liegt(f: "x^(-0.85)+ln(x)", von: "0", bis: "1", bruch: "17/3")
+  Fehler T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x+y+z+1)^28", glieder: 4495)
+  Fehler T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x/2+y/3+1)^64", glieder: 2145)
+  Fehler T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x+y+z+1)^14*(x+y+z+2)^14", glieder: 4495)
+  Fehler T-0801 P5: Endpfad löst eine Junction auch in langen Pfaden auf (400 und über 1024 Zeichen) – Datenordner-Prüfung und Laufwerks-Auflösung(laenge: 1100)
+  Fehler T-0801 P5: Endpfad löst eine Junction auch in langen Pfaden auf (400 und über 1024 Zeichen) – Datenordner-Prüfung und Laufwerks-Auflösung(laenge: 400)
+  Bestanden T-0801 P4: Skript-Wörter bleiben auch in id/class/font-family gesperrt(attr: "class", wert: "a url(http://e/x)")
+  Bestanden T-0801 P4: Skript-Wörter bleiben auch in id/class/font-family gesperrt(attr: "id", wert: "x\\\" onload=\\\"alert(1)")
+  Bestanden T-0801 P4: Skript-Wörter bleiben auch in id/class/font-family gesperrt(attr: "font-family", wert: "javascript:alert(1)")
+  Fehler T-0801 P3 (Befund T-0799): kleine, echte Sprünge werden getrennt – floor(x)/10⁷, sign(x)·10⁻⁹, sign(x − 0,1)·10⁻⁹
+  Fehler T-0801 P2: (x − y)^64·(x + y)^64 – Ordnung ab Hochzahl 100 richtig und Probe grün (vorher „47855699958816x^100y^28 − …“, Probe rot)
+  Fehler T-0801 P5: geschützter Ordner bleibt geschützt, auch über eine Junction in einem Pfad mit über 1024 Zeichen (vorher: nicht erkannt)
+  Fehler T-0801 P4 (Befund T-0798 K6): harmlose Namen mit Backslash bleiben (id, class, font-family), Verweise mit Escape fallen weiter weg
+  Bestanden T-0801 P2: Ergebnis der schnellen Potenz stimmt exakt (Einsetzen mit Brüchen gegen die Potenz der eingesetzten Basis)
+Gesamtzahl Tests: 28
+     Bestanden: 17
+
+Fehlermeldungen (Auszug):
+   Assert.Contains() Failure: Sub-string not found
+String:    "∫ von 0 bis 1 (1/(x^(99/100)) + ln(x)) dx"···
+   Assert.Contains() Failure: Sub-string not found
+String:    "∫ von 0 bis 1 (1/(x^(9/10)) + 1/(x^(17/20"···
+   Assert.StartsWith() Failure: String start does not match
+String:         "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-"···
+Expected start: "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-"···
+   Assert.StartsWith() Failure: String start does not match
+String:         "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-"···
+Expected start: "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-"···
+   Assert.Equal() Failure: Values differ
+Expected: 20
+Actual:   0
+   Assert.StartsWith() Failure: String start does not match
+String:         "47855699958816x^100y^28 − 13136858812224x"···
+Expected start: "x^128 − 64x^126y² + 2016x^124y⁴"
+  Fehler T-0801 P5: geschützter Ordner bleibt geschützt, auch über eine Junction in einem Pfad mit über 1024 Zeichen (vorher: nicht erkannt) [50 ms]
+   über die Junction im langen Pfad nicht erkannt
+   Assert.Equal() Failure: Strings differ
+Expected: "Font\\ Name"
+Actual:   null
+
+App: Trendo.App.Tests.exe -class Trendo.App.Tests.T0801AltRest_Ui
+    T-0801 P6: alle statischen Pinsel und Stifte der App sind unveränderlich (kein Thread-Besitz, kein versehentliches Umfärben aller Nutzer) [FAIL]
+    T-0801 P5: Endpfad der App löst eine Junction auch in einem Pfad mit über 1024 Zeichen auf (vorher blieb er unaufgelöst) [FAIL]
+    T-0801 P8: „Text prüfen“ (Büro-Helfer) nutzt das deutsche Wörterbuch aus dem LibreOffice im Trendo-Werkzeugordner (echte Kopie, nur gelesen) [FAIL]
+    T-0801 P7 (Befund T-0787): in „Einfach“ nach „Mehr Werkzeuge“ passt die Kopfzeile bei 1600 px – die Stufenwahl ragt nicht rechts hinaus und ist echt klickbar(key: "rezepte-programm") [FAIL]
+    T-0801 P7 (Befund T-0787): in „Einfach“ nach „Mehr Werkzeuge“ passt die Kopfzeile bei 1600 px – die Stufenwahl ragt nicht rechts hinaus und ist echt klickbar(key: "referate-programm") [FAIL]
+   Trendo.App.Tests  Total: 6, Errors: 0, Failed: 5, Skipped: 0, Not Run: 0, Time: 36,284s
+      Collection: ["PaintCanvas.AntsWhite", "PaintCanvas.AntsBlack", "PaintCanvas.GridPen", "PaintCanvas.GuidePen", "PaintCanvas.PointPen", ···]
+      Collection: []
+        installiertes LibreOffice-Wörterbuch vorhanden: False
+      prog-level-profi ragt hinaus: 1544 > 1428
+        rezepte-programm prog-level-einfach: rechts 1227 (Kopfzeile bis 1428, Fenster 1600)
+        rezepte-programm prog-level-erweitert: rechts 1360 (Kopfzeile bis 1428, Fenster 1600)
+        rezepte-programm prog-level-profi: rechts 1544 (Kopfzeile bis 1428, Fenster 1600)
+      prog-level-profi ragt hinaus: 1606 > 1428
+        referate-programm prog-level-einfach: rechts 1290 (Kopfzeile bis 1428, Fenster 1600)
+        referate-programm prog-level-erweitert: rechts 1423 (Kopfzeile bis 1428, Fenster 1600)
+        referate-programm prog-level-profi: rechts 1606 (Kopfzeile bis 1428, Fenster 1600)
+
+App, einzeln (Klasse noch nicht aufgebaut): -method Trendo.App.Tests.T0801AltRest_Ui.Pinsel_fremder_thread
+    T-0801 P6: Zeitleiste, Tagesplan und Comic zeichnen fehlerfrei, nachdem ihre statischen Pinsel auf einem fremden Thread entstanden sind [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["KeyTimeline.Gold: The calling thread cannot access"···, "KeyTimeline.GoldDim: The calling thread cannot acc"···, "KeyTimeline.Txt: The calling thread cannot access "···, "KeyTimeline.Muted: The calling thread cannot acces"···, "KeyTimeline.Lane: The calling thread cannot access"···, ···]
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 1,530s

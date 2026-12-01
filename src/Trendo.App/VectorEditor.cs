@@ -5,6 +5,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Trendo.Core.Kreativ;
@@ -800,8 +801,8 @@ public sealed class VectorOverlay(VectorEditor ed) : Control
 {
     public Viewbox? View { get; set; }
     public Rect? Band { get; set; }
-    static readonly IBrush Gold = new SolidColorBrush(Color.Parse("#FFD54F"));
-    static readonly IBrush Dark = new SolidColorBrush(Color.Parse("#111827"));
+    static readonly IBrush Gold = new ImmutableSolidColorBrush(Color.Parse("#FFD54F"));
+    static readonly IBrush Dark = new ImmutableSolidColorBrush(Color.Parse("#111827"));
 
     public override void Render(DrawingContext g)
     {

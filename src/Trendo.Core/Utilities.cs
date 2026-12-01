@@ -148,7 +148,7 @@ public static class Calc
             {
                 var m = (a1 + b1) / 2; var fm = f(m);
                 if (double.IsNaN(fm)) return m;
-                if (fm == 0) return null;
+                if (fm == 0) return Sprung(f, a, fa, b, fb); // T-0801: genau 0 getroffen – bei sign(x)·10⁻⁹ ist das die Sprungstelle, eine stetige Nullstelle verwirft Sprung
                 if (Math.Sign(fm) == Math.Sign(fa1)) { a1 = m; fa1 = fm; } else { b1 = m; fb1 = fm; }
             }
             if (Math.Min(Math.Abs(fa1), Math.Abs(fb1)) > 1e6 * skala) return (a1 + b1) / 2;
@@ -171,7 +171,7 @@ public static class Calc
         if (double.IsNaN(fq3)) return q3;
         double grob = fa - 2 * fmi + fb, fein = 4 * (fq1 - 2 * fmi + fq3);
         var stimmig = Math.Abs(grob - fein) <= 0.5 * Math.Max(Math.Abs(grob), Math.Abs(fein)) + 1e-9 * basis;
-        if (stimmig && Math.Abs(fmi - (fa + fb) / 2) <= 0.1 * Math.Max(Math.Abs(fb - fa), 1e-12 * basis)) return Math.Abs(fb - fa) > 1e-6 * Math.Max(1, skala) ? Sprung(f, a, fa, b, fb) : null;
+        if (stimmig && Math.Abs(fmi - (fa + fb) / 2) <= 0.1 * Math.Max(Math.Abs(fb - fa), 1e-12 * basis)) return Math.Abs(fb - fa) > SprungMin * Math.Max(1, skala) ? Sprung(f, a, fa, b, fb) : null;
         double x0 = a, y0 = Math.Abs(fa), x4 = b, y4 = Math.Abs(fb), x2 = mi, y2 = Math.Abs(fmi);
         var verlauf = new List<double>();
         for (var i = 0; i < 80 && x4 - x0 > 1e-15 * Math.Max(1, Math.Abs(x0)); i++)
@@ -191,7 +191,24 @@ public static class Calc
         // T-0799: noch am Ende (Abstand ≈ 10⁻¹⁵) wächst |f| je Halbierung spürbar → Pol (1/x² ×4 je Schritt, ln|x| +0,69 je Schritt);
         // ein endlicher Gipfel (1/(x² + 10⁻⁹), x·sin(1/x)) kommt zur Ruhe
         if (verlauf.Count > 10 && verlauf[^1] - verlauf[^11] > 0.05 * Math.Max(1, verlauf[^1])) return x2; // über die letzten 10 Halbierungen
-        return Math.Abs(fb - fa) > 1e-6 * Math.Max(1, skala) ? Sprung(f, a, fa, b, fb) : null;
+        return Math.Abs(fb - fa) > SprungMin * Math.Max(1, skala) ? Sprung(f, a, fa, b, fb) : null;
+    }
+
+    /// <summary>T-0801: kleinster Sprung, der getrennt wird – 10⁻¹² des Werts (mindestens 10⁻¹² absolut). Vorher 10⁻⁶: floor(x)/10⁷ und sign(x)·10⁻⁹
+    /// blieben verbunden. Darunter liegt Rechenrauschen (z. B. sin²x + cos²x − 1 ≈ 10⁻¹⁶); solche Sprünge bleiben bewusst verbunden.</summary>
+    public const double SprungMin = 1e-12;
+
+    /// <summary>T-0801: Gegenprobe an der gefundenen Stelle m. Bei einem echten Sprung bleibt die Lücke f(m + δ) − f(m − δ) gleich groß, wenn δ
+    /// hundertfach kleiner wird, und ist viel größer als die Änderung auf jeder Seite. Bei einer steilen, stetigen Kurve schrumpft sie mit δ,
+    /// bei Rechenrauschen ist sie nicht größer als das Rauschen je Seite.</summary>
+    static bool SeitenStabil(Func<double, double> f, double m, double breite)
+    {
+        var d2 = Math.Max(1e-11 * breite, 1e-13 * Math.Max(1, Math.Abs(m))); var d1 = Math.Min(100 * d2, breite / 4);
+        if (d1 <= d2) return true;
+        double l1 = f(m - d1), l2 = f(m - d2), r1 = f(m + d1), r2 = f(m + d2);
+        if (double.IsNaN(l1) || double.IsNaN(l2) || double.IsNaN(r1) || double.IsNaN(r2)) return true; // Lücke daneben: ohnehin getrennt
+        double g1 = Math.Abs(r1 - l1), g2 = Math.Abs(r2 - l2), seiten = Math.Abs(l1 - l2) + Math.Abs(r1 - r2);
+        return g2 >= 0.5 * g1 && g2 > 4 * seiten;
     }
 
     /// <summary>T-0799: echter Sprung zwischen a und b? Halbieren zur Hälfte mit dem größeren Unterschied. Bei einer stetigen (auch steilen) Kurve
@@ -200,7 +217,7 @@ public static class Calc
     {
         // T-0799 K1: Maß ist die Schwankung je Hälfte (über ihren Mittelpunkt), nicht nur der Randunterschied – sonst wählte die Suche bei
         // ln|x| mit fast gleich weiten Rändern um 0 die falsche Hälfte (|f(a)| ≈ |f(m)|) und hielt den Pol für stetig.
-        var d0 = Math.Abs(fb - fa); var mass = Math.Max(1, Math.Max(Math.Abs(fa), Math.Abs(fb)));
+        var d0 = Math.Abs(fb - fa); var mass = Math.Max(1, Math.Max(Math.Abs(fa), Math.Abs(fb))); var breite = b - a;
         var m = (a + b) / 2; var fm = f(m);
         if (double.IsNaN(fm)) return m;
         var schwankung = Math.Abs(fm - fa) + Math.Abs(fb - fm);
@@ -212,9 +229,9 @@ public static class Calc
             double v1 = Math.Abs(f1 - fa) + Math.Abs(fm - f1), v3 = Math.Abs(f3 - fm) + Math.Abs(fb - f3);
             if (v1 >= v3) { (b, fb) = (m, fm); (m, fm) = (q1, f1); schwankung = v1; }
             else { (a, fa) = (m, fm); (m, fm) = (q3, f3); schwankung = v3; }
-            if (schwankung <= 1e-6 * mass) return null; // schrumpft: stetig
+            if (schwankung <= Math.Max(SprungMin * mass, 1e-4 * d0)) return null; // schrumpft: stetig (ein Sprung ab 10⁻³ von d0 bleibt darüber stehen)
         }
-        return schwankung > Math.Max(1e-6 * mass, 1e-3 * d0) ? m : null;
+        return schwankung > Math.Max(SprungMin * mass, 1e-3 * d0) && SeitenStabil(f, m, breite) ? m : null;
     }
 
     public static string Format(double v) => Math.Abs(v) is >= 1e15 or (> 0 and < 1e-9) ? v.ToString("0.##########E+0", CultureInfo.GetCultureInfo("de-DE")) : Math.Round(v, 10).ToString("#,##0.##########", CultureInfo.GetCultureInfo("de-DE"));

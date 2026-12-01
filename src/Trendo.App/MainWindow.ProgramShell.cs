@@ -746,7 +746,17 @@ public partial class MainWindow
             }
         }
         grid.Children.Add(Pos(save, 5));
-        grid.Children.Add(Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { LevelArea(key), help } }, 6));
+        if (IsSimple && _simpleToolsOpen.Contains(key))
+        {
+            // T-0801 (Befund T-0787): in „Einfach“ nach „Mehr Werkzeuge“ war die eine Zeile voll – „Professionell“ ragte bei 1600 px rechts aus dem Fenster
+            // (Rezepte x = 1544, Referate 1606 bei Kopfzeile bis 1428). Stufenwahl und „Weniger Werkzeuge“ stehen dann in einer eigenen Zeile rechts darunter.
+            grid.Children.Add(Pos(help, 6));
+            var stufe = LevelArea(key); stufe.HorizontalAlignment = HorizontalAlignment.Right; stufe.Margin = new Thickness(0, 6, 0, 0);
+            grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            Grid.SetRow(stufe, grid.RowDefinitions.Count - 1); Grid.SetColumnSpan(stufe, 7);
+            grid.Children.Add(stufe);
+        }
+        else grid.Children.Add(Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { LevelArea(key), help } }, 6));
         if (menuBar is Menu mb) MenuBarFitIn(grid, mb);
         return new Border { Name = "prog-band", BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(2, 0, 2, 6), Child = grid };
     }
