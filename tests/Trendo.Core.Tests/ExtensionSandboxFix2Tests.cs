@@ -122,8 +122,11 @@ public class T0766_Gegenpruefung2(ITestOutputHelper log)
         if (compile < TimeSpan.FromMilliseconds(300)) { log.WriteLine("zu schnell für einen Abbruch-Nachweis – nur Zeitgrenze geprüft"); }
         else
         {
-            using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
-            sw.Restart();
+            // 0.9.123: Not-Stopp wie der Knopf direkt mit Cancel() auslösen, von einem eigenen Thread – ein Zeitgeber-Token feuert über den Thread-Pool
+            // und kam im Volltest unter Volllast erst nach rund 3 s an (gemessen 2971 ms); das war die Verzögerung des Tests, nicht der Sandbox.
+            using var cts = new CancellationTokenSource();
+            var stopper = new Thread(() => { Thread.Sleep(50); cts.Cancel(); }) { IsBackground = true };
+            sw.Restart(); stopper.Start();
             var r = ExtensionSandbox.Run(slow, [], [], new(), Fast with { Time = TimeSpan.FromMinutes(5) }, cts.Token);
             Assert.Contains("Not-Stopp", r.Error); log.WriteLine($"Not-Stopp beendet den Lauf nach {sw.Elapsed.TotalMilliseconds:0} ms");
             Assert.True(sw.Elapsed < compile / 2 + TimeSpan.FromMilliseconds(200), $"{sw.Elapsed} bei Übersetzen {compile}");
