@@ -19,10 +19,10 @@ namespace Trendo.App;
 public sealed partial class MainWindow : Window
 {
     // Farben: dunkles Blau, Glas-Panels, kühle Akzente
-    private static IBrush Glass = new SolidColorBrush(Color.Parse("#B31F1F1F"));
-    private static IBrush GlassStrong = new SolidColorBrush(Color.Parse("#F51B1B1B"));
-    private static IBrush TileBg = new SolidColorBrush(Color.Parse("#99303030"));
-    private static IBrush Edge = new SolidColorBrush(Color.Parse("#3355A8FF"));
+    private static IBrush Glass = new ImmutableSolidColorBrush(Color.Parse("#B31F1F1F"));
+    private static IBrush GlassStrong = new ImmutableSolidColorBrush(Color.Parse("#F51B1B1B"));
+    private static IBrush TileBg = new ImmutableSolidColorBrush(Color.Parse("#99303030"));
+    private static IBrush Edge = new ImmutableSolidColorBrush(Color.Parse("#3355A8FF"));
     private static IBrush Accent = Brush.Parse("#C9A227");
     private static IBrush Muted = Brush.Parse("#9DB0CF");
     private static IBrush Text = Brush.Parse("#EEF3FB");

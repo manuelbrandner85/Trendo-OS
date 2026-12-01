@@ -156,7 +156,7 @@ public partial class MainWindow
             }), true)))));
 
         var tx = new TextBox { Name = "text-input", PlaceholderText = "Text hier einfügen …", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Width = 620, MinHeight = 90 }; var to = new StackPanel { Name = "text-result" };
-        var dic = Speller.KnownPaths.Select(Environment.ExpandEnvironmentVariables).FirstOrDefault(File.Exists);
+        var dic = Speller.Woerterbuch(_deps.ToolsRoot); // T-0801: auch das LibreOffice im Trendo-Werkzeugordner
         sp.Children.Add(Card(Section("Text prüfen", (dic is null ? "Für die Rechtschreibprüfung fehlt ein deutsches Wörterbuch (kommt mit LibreOffice). " : "") + "Zählt Wörter und Sätze und schätzt, wie leicht der Text zu lesen ist.",
             tx, Line(Act("text-stats", "Zählen und bewerten", () => { var s = Writing.Analyze(tx.Text ?? ""); to.Children.Clear(); to.Children.Add(P($"{s.Words} Wörter · {s.Sentences} Sätze · {s.Chars} Zeichen · Lesbarkeit {s.Flesch:0} von 100 ({s.Level})", Text)); }, true),
                 Act("text-spell", "Rechtschreibung", () => Try(V, () =>

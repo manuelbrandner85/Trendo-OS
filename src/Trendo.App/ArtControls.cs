@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Trendo.Core.Kreativ;
@@ -66,8 +67,8 @@ public sealed class PaintCanvas : Control
     StrokeEngine? _stroke; Point? _panFrom; Point _hover; bool _space;
     // Auswahl: 1 = neu aufziehen, 2 = verschieben, 3 = Ecke ziehen (skalieren); Ecke 0..3 = oben links, oben rechts, unten rechts, unten links
     int _selDrag, _selCorner; (double X, double Y) _selFrom, _selAt; readonly List<(double X, double Y)> _selPts = [];
-    static readonly IPen AntsWhite = new Pen(Brushes.White, 1, new DashStyle([4, 4], 0));
-    static readonly IPen AntsBlack = new Pen(Brushes.Black, 1, new DashStyle([4, 4], 4));
+    static readonly IPen AntsWhite = new ImmutablePen(Brushes.White, 1, new ImmutableDashStyle([4, 4], 0));
+    static readonly IPen AntsBlack = new ImmutablePen(Brushes.Black, 1, new ImmutableDashStyle([4, 4], 4));
     const double HandleSize = 9;
 
     (double X, double Y, double W, double H)? SelBox => SelPoly is { Count: >= 3 } p ? Trendo.Core.Kreativ.PaintSelection.Bounds(p) : null;
@@ -102,11 +103,11 @@ public sealed class PaintCanvas : Control
         using (var c = g.Open()) { c.BeginFigure(ToScreen(pts[0].X, pts[0].Y), false); for (var i = 1; i < pts.Count; i++) c.LineTo(ToScreen(pts[i].X, pts[i].Y)); c.EndFigure(closed); }
         ctx.DrawGeometry(null, AntsBlack, g); ctx.DrawGeometry(null, AntsWhite, g);
     }
-    static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.Parse("#40808080")), 1);
-    static readonly IPen GuidePen = new Pen(new SolidColorBrush(Color.Parse("#B0E0A030")), 1.2, new DashStyle([6, 4], 0));
-    static readonly IPen PointPen = new Pen(new SolidColorBrush(Color.Parse("#FFE0A030")), 2);
-    static readonly IPen CursorPen = new Pen(new SolidColorBrush(Color.Parse("#C0FFFFFF")), 1);
-    static readonly IPen CursorPen2 = new Pen(new SolidColorBrush(Color.Parse("#80000000")), 1);
+    static readonly IPen GridPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#40808080")), 1);
+    static readonly IPen GuidePen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#B0E0A030")), 1.2, new ImmutableDashStyle([6, 4], 0));
+    static readonly IPen PointPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#FFE0A030")), 2);
+    static readonly IPen CursorPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#C0FFFFFF")), 1);
+    static readonly IPen CursorPen2 = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#80000000")), 1);
 
     public PaintCanvas() { Focusable = true; ClipToBounds = true; Cursor = new Cursor(StandardCursorType.Cross); }
 

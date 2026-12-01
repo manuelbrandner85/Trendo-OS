@@ -404,6 +404,13 @@ public sealed class Speller
     readonly List<(bool Suffix, char Flag, string Strip, string Add, Regex Cond)> _rules = [];
     readonly HashSet<string> _user = new(StringComparer.OrdinalIgnoreCase);
     public static readonly string[] KnownPaths = [@"%ProgramFiles%\LibreOffice\share\extensions\dict-de\de_DE_frami.dic", "/usr/share/hunspell/de_DE.dic", "/usr/share/hunspell/de_DE_frami.dic"];
+
+    /// <summary>T-0801: deutsches Wörterbuch zuerst aus dem LibreOffice im Trendo-Werkzeugordner (wie Trendo Text, Briefe und Reime), dann installiertes
+    /// LibreOffice und Linux-Pakete. Vorher suchte „Text prüfen“ (Büro-Helfer) nur unter Programme\LibreOffice und meldete bei einem LibreOffice
+    /// aus dem Werkzeugordner „Kein deutsches Wörterbuch gefunden – bitte LibreOffice installieren“. Nur lesen; .dic und .aff müssen beide da sein.</summary>
+    public static string? Woerterbuch(string toolsRoot) =>
+        Spelling.Candidates(toolsRoot).Concat(KnownPaths.Select(Environment.ExpandEnvironmentVariables))
+            .FirstOrDefault(p => File.Exists(p) && File.Exists(Path.ChangeExtension(p, ".aff")));
     public Speller(string dic, string aff, IEnumerable<string>? userWords = null)
     {
         var enc = Encoding.UTF8;

@@ -137,10 +137,16 @@ public class T0798LernenRestTests(ITestOutputHelper log)
         var text = "Gute Frage! Überleg mal: Wenn du von drei Äpfeln vier wegnimmst, wie viele fehlen dir dann? Denk an die Zahlengerade und an negative Zahlen. "
                  + "Schau, was links von der Null liegt. Probier es mit einem Bild aus – zum Beispiel mit dreiviertel einer Pizza oder zweieinhalb Stücken.";
         Nachhilfe.VerraetLoesung(text, ["-1"], "Rechne 3 − 4");
-        var sw = Stopwatch.StartNew();
-        for (var i = 0; i < 50; i++) Assert.False(Nachhilfe.VerraetLoesung(text, ["-1"], "Rechne 3 − 4"));
-        var ms = sw.Elapsed.TotalMilliseconds / 50;
-        log.WriteLine($"{ms:0.000} ms je Aufruf");
+        // T-0801 Korrekturrunde 2: bester von 5 Blöcken à 50 Aufrufen statt eines einzigen Blocks – Fremdlast im Volltest verlängert einzelne Blöcke,
+        // nicht den schnellsten. Die Grenze 3 ms bleibt (vorher gut 15 ms allein, 28–38 ms unter Last; neu um 0,1–0,3 ms auch unter 16 Rechenschleifen).
+        var ms = double.MaxValue;
+        for (var block = 0; block < 5; block++)
+        {
+            var sw = Stopwatch.StartNew();
+            for (var i = 0; i < 50; i++) Assert.False(Nachhilfe.VerraetLoesung(text, ["-1"], "Rechne 3 − 4"));
+            ms = Math.Min(ms, sw.Elapsed.TotalMilliseconds / 50);
+        }
+        log.WriteLine($"{ms:0.000} ms je Aufruf (bester von 5 Blöcken)");
         Assert.True(ms < 3, $"{ms:0.00} ms je Aufruf");
     }
 

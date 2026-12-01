@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.VisualTree;
 using Trendo.Core.Kreativ;
 
@@ -63,12 +64,12 @@ public sealed class KeyTimeline : Control
         return null;
     }
 
-    static readonly IBrush Gold = new SolidColorBrush(Color.Parse("#F5C542"));
-    static readonly IBrush GoldDim = new SolidColorBrush(Color.Parse("#8C7A3A"));
-    static readonly IBrush Txt = new SolidColorBrush(Color.Parse("#E5E7EB"));
-    static readonly IBrush Muted = new SolidColorBrush(Color.Parse("#9CA3AF"));
-    static readonly IBrush Lane = new SolidColorBrush(Color.Parse("#141B28"));
-    static readonly IBrush LaneSel = new SolidColorBrush(Color.Parse("#1D2638"));
+    static readonly IBrush Gold = new ImmutableSolidColorBrush(Color.Parse("#F5C542"));
+    static readonly IBrush GoldDim = new ImmutableSolidColorBrush(Color.Parse("#8C7A3A"));
+    static readonly IBrush Txt = new ImmutableSolidColorBrush(Color.Parse("#E5E7EB"));
+    static readonly IBrush Muted = new ImmutableSolidColorBrush(Color.Parse("#9CA3AF"));
+    static readonly IBrush Lane = new ImmutableSolidColorBrush(Color.Parse("#141B28"));
+    static readonly IBrush LaneSel = new ImmutableSolidColorBrush(Color.Parse("#1D2638"));
     static readonly Typeface Face = new("Segoe UI");
 
     static FormattedText Ft(string s, double size, IBrush b) => new(s, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Face, size, b);

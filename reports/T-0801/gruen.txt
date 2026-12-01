@@ -1,0 +1,46 @@
+T-0801 Grün-Läufe auf dem Zweigstand (Build Trendo.sln Release: 0 Fehler)
+
+Kern T0801 (neue Testdatei):
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "exp(x)")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "atan(1e6*x)")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "(x+1e-9)-x")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "(x+1e5)-x-1e5")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "atan(1e9*x)")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "x^9")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "1/(x^2+1e-9)")
+  Bestanden T-0801 P3: steile, stetige Kurven und Rechenrauschen bleiben verbunden(f: "sin(x)^2+cos(x)^2-1")
+  Bestanden T-0801 P1: kein erfundener Bruch – irrationale Grenzwerte bleiben „≈ …“(f: "(x-1)^(-1/3)+ln(x)", von: "1", bis: "2", erwartet: "≈ 1,88629436")
+  Bestanden T-0801 P1: kein erfundener Bruch – irrationale Grenzwerte bleiben „≈ …“(f: "(3-3x)^(-0.99)", von: "0", bis: "1", erwartet: "≈ 33,7015564")
+  Bestanden T-0801 P1: kein erfundener Bruch – irrationale Grenzwerte bleiben „≈ …“(f: "ln(x)", von: "0", bis: "2", erwartet: "≈ −0,61370564")
+  Bestanden T-0801 P1 (Befund T-0798 M2): Grenzwert gliedweise – ein exakt herleitbarer Bruch wird gezeigt, auch wenn die Extrapolation über ganz F daneben liegt(f: "x^(-0.99)+ln(x)", von: "0", bis: "1", bruch: "99")
+  Bestanden T-0801 P1 (Befund T-0798 M2): Grenzwert gliedweise – ein exakt herleitbarer Bruch wird gezeigt, auch wenn die Extrapolation über ganz F daneben liegt(f: "ln(x)", von: "0", bis: "1", bruch: "−1")
+  Bestanden T-0801 P1 (Befund T-0798 M2): Grenzwert gliedweise – ein exakt herleitbarer Bruch wird gezeigt, auch wenn die Extrapolation über ganz F daneben liegt(f: "x^(-0.9)+x^(-0.85)+ln(x)", von: "0", bis: "1", bruch: "47/3")
+  Bestanden T-0801 P1 (Befund T-0798 M2): Grenzwert gliedweise – ein exakt herleitbarer Bruch wird gezeigt, auch wenn die Extrapolation über ganz F daneben liegt(f: "x^(-0.85)+ln(x)", von: "0", bis: "1", bruch: "17/3")
+  Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x+y+z+1)^28", glieder: 4495)
+  Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x/2+y/3+1)^64", glieder: 2145)
+  Bestanden T-0801 P2: Potenz bzw. Produkt nahe der 5000-Glieder-Grenze als Polynom deutlich schneller (vorher 150–260 ms, gemessen warm: bester von 3)(term: "(x+y+z+1)^14*(x+y+z+2)^14", glieder: 4495)
+  Bestanden T-0801 P5: Endpfad löst eine Junction auch in langen Pfaden auf (400 und über 1024 Zeichen) – Datenordner-Prüfung und Laufwerks-Auflösung(laenge: 1100)
+  Bestanden T-0801 P5: Endpfad löst eine Junction auch in langen Pfaden auf (400 und über 1024 Zeichen) – Datenordner-Prüfung und Laufwerks-Auflösung(laenge: 400)
+  Bestanden T-0801 P4: Skript-Wörter bleiben auch in id/class/font-family gesperrt(attr: "class", wert: "a url(http://e/x)")
+  Bestanden T-0801 P4: Skript-Wörter bleiben auch in id/class/font-family gesperrt(attr: "id", wert: "x\\\" onload=\\\"alert(1)")
+  Bestanden T-0801 P4: Skript-Wörter bleiben auch in id/class/font-family gesperrt(attr: "font-family", wert: "javascript:alert(1)")
+  Bestanden T-0801 P3 (Befund T-0799): kleine, echte Sprünge werden getrennt – floor(x)/10⁷, sign(x)·10⁻⁹, sign(x − 0,1)·10⁻⁹
+  Bestanden T-0801 P2: (x − y)^64·(x + y)^64 – Ordnung ab Hochzahl 100 richtig und Probe grün (vorher „47855699958816x^100y^28 − …“, Probe rot)
+  Bestanden T-0801 P5: geschützter Ordner bleibt geschützt, auch über eine Junction in einem Pfad mit über 1024 Zeichen (vorher: nicht erkannt)
+  Bestanden T-0801 P4 (Befund T-0798 K6): harmlose Namen mit Backslash bleiben (id, class, font-family), Verweise mit Escape fallen weiter weg
+  Bestanden T-0801 P2: Ergebnis der schnellen Potenz stimmt exakt (Einsetzen mit Brüchen gegen die Potenz der eingesetzten Basis)
+Gesamtzahl Tests: 28
+     Bestanden: 28
+(danach + 2 P8-Kernfälle, im gezielten Lauf enthalten)
+
+Kern gezielt (T0801, T0798, T0799, T0781, MatheKern, Helfer, Sys10, DataLocation, DeviceEject, ProtectedFolders, ChildWrite, T0754, T0779, T0764, Spelling, Letter):
+Bestanden!   : Fehler:     0, erfolgreich:   364, übersprungen:     7, gesamt:   371, Dauer: 42 s - Trendo.Core.Tests.dll (net10.0)
+
+App gezielt, 90 Klassen (Zeichenflächen mit geänderten Pinseln, Kopfzeile/Stufen, Rezepte, Referate, Text, Sys10, T0801):
+   Trendo.App.Tests  Total: 197, Errors: 0, Failed: 0, Skipped: 2, Not Run: 0, Time: 277,667s
+App nach Rücknahme der Pinsel-Methoden (neu gebaut): T0801AltRest_Ui, ProgramHeadDesign_Ui, T0787Gegenpruefung_Ui:
+   Trendo.App.Tests  Total: 15, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 55,320s
+Sys10_Office_Ui, RechteKernFix1Ui: Total: 8, Failed: 0
+
+Einzeln: Pinsel_fremder_thread
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0,259s

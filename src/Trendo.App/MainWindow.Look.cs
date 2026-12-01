@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
@@ -95,7 +96,7 @@ public sealed partial class MainWindow
         if (_style != "trendo") ApplyOsPalette(s); // Farben wie im Original-System
     }
 
-    private static IBrush EdgeLit = new SolidColorBrush(Color.Parse("#33D4A84B"));
+    private static IBrush EdgeLit = new ImmutableSolidColorBrush(Color.Parse("#33D4A84B"));
     /// <summary>Realistisches Gold: heller Glanz oben links, sattes Gold in der Mitte, dunkles Bronze unten – dunkel genug für weiße Schrift.</summary>
     internal static LinearGradientBrush Gold() => new()
     {

@@ -245,14 +245,8 @@ public sealed class WindowsDiskResolver : IDiskResolver
         // existiert der Pfad nicht, den nächsten vorhandenen Oberordner auflösen (der Rest hängt dran)
         var probe = full; var rest = "";
         while (!Directory.Exists(probe) && !File.Exists(probe) && Path.GetDirectoryName(probe) is { } up) { rest = rest.Length == 0 ? Path.GetFileName(probe) : Path.Combine(Path.GetFileName(probe), rest); probe = up; }
-        using var h = CreateFileW(probe, 0, 7, IntPtr.Zero, 3, 0x02000000 /* FILE_FLAG_BACKUP_SEMANTICS (Ordner) */, IntPtr.Zero);
-        if (h.IsInvalid) return full;
-        var sb = new StringBuilder(1024);
-        var n = GetFinalPathNameByHandleW(h, sb, sb.Capacity, 0);
-        if (n == 0 || n >= sb.Capacity) return full;
-        var fin = sb.ToString();
-        if (fin.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase)) fin = @"\\" + fin[8..];
-        else if (fin.StartsWith(@"\\?\", StringComparison.Ordinal)) fin = fin[4..];
+        // T-0801: ohne feste 1024-Zeichen-Grenze und mit \\?\ für lange Pfade – vorher blieb ein langer Pfad unaufgelöst (Junction darin nicht erkannt)
+        if (LangerPfad.Endpfad(probe) is not { } fin) return full;
         return rest.Length == 0 ? fin : Path.Combine(fin, rest);
     }
 
@@ -268,8 +262,6 @@ public sealed class WindowsDiskResolver : IDiskResolver
     [StructLayout(LayoutKind.Sequential)] struct StorageNumber { public int DeviceType; public int DeviceNumber; public int PartitionNumber; }
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr sec, uint disposition, uint flags, IntPtr template);
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    static extern uint GetFinalPathNameByHandleW(Microsoft.Win32.SafeHandles.SafeFileHandle h, StringBuilder path, int len, uint flags);
     [DllImport("kernel32.dll", SetLastError = true)]
     static extern bool DeviceIoControl(Microsoft.Win32.SafeHandles.SafeFileHandle h, uint code, IntPtr inBuf, int inSize, out StorageNumber outBuf, int outSize, out int returned, IntPtr overlapped);
 }

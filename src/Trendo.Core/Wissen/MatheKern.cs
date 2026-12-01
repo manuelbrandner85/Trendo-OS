@@ -291,7 +291,8 @@ public static partial class MatheKern
     /// <summary>Probe für Umformungen: Polynome exakt vergleichen, sonst an Probestellen einsetzen.</summary>
     static Probe ProbeGleichwertig(Term vorher, Term nachher)
     {
-        if (Polynom.Aus(vorher) is { } p1 && Polynom.Aus(nachher) is { } p2)
+        // T-0801 (Korrekturrunde 1): ein fertiges Ergebnis aus Monomen mit Hochzahl über 64 (x^128) eigens begrenzt einlesen – die Gradgrenze 64 bleibt sonst überall
+        if (Polynom.Aus(vorher) is { } p1 && (Polynom.Aus(nachher) ?? Polynom.AusMonomen(nachher)) is { } p2)
         {
             // unabhängig vom Lösungsweg: an drei Stellen exakt einsetzen
             var vars = p1.Variablen.Union(p2.Variablen).Union(vorher.Variablen()).Union(nachher.Variablen()).Distinct().ToList(); // x⁰: Variable bleibt im Ausgangsterm

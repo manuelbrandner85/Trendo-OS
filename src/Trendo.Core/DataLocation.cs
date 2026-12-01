@@ -88,25 +88,9 @@ public static class DataLocation
         return null;
     }
 
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
-    static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr sec, uint disposition, uint flags, IntPtr template);
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
-    static extern uint GetFinalPathNameByHandleW(Microsoft.Win32.SafeHandles.SafeFileHandle h, char[] buffer, uint size, uint flags);
-
-    /// <summary>GetFinalPathNameByHandle (FILE_FLAG_BACKUP_SEMANTICS, ohne Zugriffsrechte) mit \\?\- bzw. \\?\UNC\-Präfix normalisiert.</summary>
-    static string? NativeFinal(string existing)
-    {
-        using var h = CreateFileW(existing, 0, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero);
-        if (h.IsInvalid) return null;
-        var buf = new char[1024];
-        var n = GetFinalPathNameByHandleW(h, buf, (uint)buf.Length, 0);
-        if (n > buf.Length) { buf = new char[n + 1]; n = GetFinalPathNameByHandleW(h, buf, (uint)buf.Length, 0); }
-        if (n == 0 || n > buf.Length) return null;
-        var s = new string(buf, 0, (int)n);
-        if (s.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase)) return @"\\" + s[8..];
-        if (s.StartsWith(@"\\?\", StringComparison.Ordinal)) s = s[4..];
-        return s;
-    }
+    /// <summary>GetFinalPathNameByHandle (FILE_FLAG_BACKUP_SEMANTICS, ohne Zugriffsrechte) mit \\?\- bzw. \\?\UNC\-Präfix normalisiert.
+    /// T-0801: gemeinsam über <see cref="LangerPfad.Endpfad"/> – vorher ohne \\?\ geöffnet, ab rund 260 Zeichen kam „nicht auflösbar“ (null).</summary>
+    static string? NativeFinal(string existing) => LangerPfad.Endpfad(existing);
 
     /// <summary>Ist der Pfad selbst oder ein Ordner darüber eine Verknüpfung?</summary>
     static bool LinkInPathOrChain(string full)

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 
+using Avalonia.Media.Immutable;
 namespace Trendo.App;
 
 /// <summary>Level-Editor der Spiele-Werkstatt: Kachelraster zum Malen. Linke Maustaste malt die gewählte Kachel (auch ziehend),
@@ -57,8 +58,8 @@ public sealed class LevelCanvas : Control
         if (_changed) { Rows = _grid.Select(r => new string(r)).ToList(); LevelChanged?.Invoke(Rows); }
     }
 
-    internal static readonly IBrush Sky = new SolidColorBrush(Color.Parse("#FF303030")), Ground = new SolidColorBrush(Color.Parse("#FF5B3A1E")), Grass = new SolidColorBrush(Color.Parse("#FF3FBF5A")),
-        Coin = new SolidColorBrush(Color.Parse("#FFFACC15")), Foe = new SolidColorBrush(Color.Parse("#FFE0475B")), Spike = new SolidColorBrush(Color.Parse("#FFC9CED6")), Start = new SolidColorBrush(Color.Parse("#FF4FB3FF")), White = Brushes.White;
+    internal static readonly IBrush Sky = new ImmutableSolidColorBrush(Color.Parse("#FF303030")), Ground = new ImmutableSolidColorBrush(Color.Parse("#FF5B3A1E")), Grass = new ImmutableSolidColorBrush(Color.Parse("#FF3FBF5A")),
+        Coin = new ImmutableSolidColorBrush(Color.Parse("#FFFACC15")), Foe = new ImmutableSolidColorBrush(Color.Parse("#FFE0475B")), Spike = new ImmutableSolidColorBrush(Color.Parse("#FFC9CED6")), Start = new ImmutableSolidColorBrush(Color.Parse("#FF4FB3FF")), White = Brushes.White;
 
     public override void Render(DrawingContext ctx)
     {
@@ -80,7 +81,7 @@ public sealed class LevelCanvas : Control
     }
 
     /// <summary>Eine Kachel zeichnen (auch im Probespiel): Boden mit Gras oben, Münze, Gegner, Stacheln, Start, Ziel-Flagge.</summary>
-    static readonly IBrush Wall = new SolidColorBrush(Color.Parse("#FF4B5563")), WallTop = new SolidColorBrush(Color.Parse("#FF6B7280"));
+    static readonly IBrush Wall = new ImmutableSolidColorBrush(Color.Parse("#FF4B5563")), WallTop = new ImmutableSolidColorBrush(Color.Parse("#FF6B7280"));
     internal static void DrawTile(DrawingContext ctx, char ch, Rect r, bool grassTop, bool topDown = false)
     {
         var c = r.Width;

@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Trendo.Core.Office;
@@ -181,8 +182,8 @@ public sealed class TextPageView : Control
     }
 
     // ---------- Zeichnen ----------
-    static readonly IBrush Paper = Brushes.White, Sel = new SolidColorBrush(Color.Parse("#66C9A227")), Hint = new SolidColorBrush(Color.Parse("#9AA5B1"));
-    static readonly IPen Edge = new Pen(new SolidColorBrush(Color.Parse("#33000000")), 1), Squiggle = new Pen(Brushes.Red, 1.2), BreakPen = new Pen(new SolidColorBrush(Color.Parse("#9AA5B1")), 1, new DashStyle([4, 3], 0)), ObjPen = new Pen(new SolidColorBrush(Color.Parse("#C9A227")), 1.5);
+    static readonly IBrush Paper = Brushes.White, Sel = new ImmutableSolidColorBrush(Color.Parse("#66C9A227")), Hint = new ImmutableSolidColorBrush(Color.Parse("#9AA5B1"));
+    static readonly IPen Edge = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#33000000")), 1), Squiggle = new ImmutablePen(Brushes.Red, 1.2), BreakPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#9AA5B1")), 1, new ImmutableDashStyle([4, 3], 0)), ObjPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#C9A227")), 1.5);
     static IBrush B(uint argb) => new SolidColorBrush(Color.FromUInt32(argb));
     static readonly Dictionary<uint, IBrush> Brs = [];
     static IBrush Br(uint argb) => Brs.TryGetValue(argb, out var b) ? b : Brs[argb] = B(argb);

@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Trendo.Core.Kreativ;
@@ -14,9 +15,9 @@ namespace Trendo.App;
 /// Dieselbe Zeichnung dient der Arbeitsfläche und dem Export (PNG, PDF, CBZ) – was man sieht, kommt heraus.</summary>
 public static class ComicDraw
 {
-    static readonly IPen Frame = new Pen(Brushes.Black, 4, lineJoin: PenLineJoin.Round);
-    static readonly IPen Ink = new Pen(Brushes.Black, 3, lineJoin: PenLineJoin.Round);
-    static readonly IBrush Paper = Brushes.White, BoxFill = new SolidColorBrush(Color.Parse("#FFF3B0")), Empty = new SolidColorBrush(Color.Parse("#F7F7F8")), Hint = new SolidColorBrush(Color.Parse("#B0B4BC"));
+    static readonly IPen Frame = new ImmutablePen(Brushes.Black, 4, lineJoin: PenLineJoin.Round);
+    static readonly IPen Ink = new ImmutablePen(Brushes.Black, 3, lineJoin: PenLineJoin.Round);
+    static readonly IBrush Paper = Brushes.White, BoxFill = new ImmutableSolidColorBrush(Color.Parse("#FFF3B0")), Empty = new ImmutableSolidColorBrush(Color.Parse("#F7F7F8")), Hint = new ImmutableSolidColorBrush(Color.Parse("#B0B4BC"));
 
     public static Geometry Poly(IEnumerable<Point> pts)
     {
@@ -154,9 +155,9 @@ public sealed class ComicPageView : Control
     enum Drag { None, Panel, Corner, Balloon, Resize, Tail, Crop, NewPanel, Stroke }
     Drag _drag; int _corner; Point _from; (double X, double Y) _start, _now; bool _moved;
     StrokeEngine? _stroke; Pixmap? _before, _comp; int _strokePanel = -1;
-    static readonly IPen SelPen = new Pen(new SolidColorBrush(Color.Parse("#E0A030")), 2, new DashStyle([5, 3], 0));
-    static readonly IBrush HandleFill = new SolidColorBrush(Color.Parse("#E0A030"));
-    static readonly IPen HandlePen = new Pen(Brushes.Black, 1);
+    static readonly IPen SelPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#E0A030")), 2, new ImmutableDashStyle([5, 3], 0));
+    static readonly IBrush HandleFill = new ImmutableSolidColorBrush(Color.Parse("#E0A030"));
+    static readonly IPen HandlePen = new ImmutablePen(Brushes.Black, 1);
 
     public ComicPageView() { Focusable = true; ClipToBounds = true; DragDrop.SetAllowDrop(this, true); }
 

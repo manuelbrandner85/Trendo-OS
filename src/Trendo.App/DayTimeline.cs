@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 
+using Avalonia.Media.Immutable;
 namespace Trendo.App;
 
 /// <summary>T-0719: ein Block der Tages-Zeitleiste – Termin („a:&lt;id&gt;“), Aufgabe oder Pause aus dem Plan („p:&lt;index&gt;“). Zeiten in Minuten ab Mitternacht.</summary>
@@ -78,9 +79,9 @@ public sealed class DayTimeline : Panel
     /// <summary>Lage eines Blocks auf der Leiste (für Tests und Menüs).</summary>
     public Rect BlockRect(string key) => _views[key].Bounds;
 
-    static readonly IBrush WorkFill = new SolidColorBrush(Color.Parse("#C9A227"), 0.26), WorkEdge = Brush.Parse("#D4A84B");
-    static readonly IBrush FixedFill = new SolidColorBrush(Color.Parse("#E5E7EB"), 0.13), FixedEdge = Brush.Parse("#9CA3AF");
-    static readonly IBrush PauseFill = new SolidColorBrush(Color.Parse("#6B7280"), 0.14), PauseEdge = Brush.Parse("#6B7280");
+    static readonly IBrush WorkFill = new ImmutableSolidColorBrush(Color.Parse("#C9A227"), 0.26), WorkEdge = Brush.Parse("#D4A84B");
+    static readonly IBrush FixedFill = new ImmutableSolidColorBrush(Color.Parse("#E5E7EB"), 0.13), FixedEdge = Brush.Parse("#9CA3AF");
+    static readonly IBrush PauseFill = new ImmutableSolidColorBrush(Color.Parse("#6B7280"), 0.14), PauseEdge = Brush.Parse("#6B7280");
     static readonly IBrush Ink = Brush.Parse("#F3F4F6"), Soft = Brush.Parse("#B8BEC8");
 
     Border View(TimelineBlock b, int i, string p)
