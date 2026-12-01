@@ -1,6 +1,6 @@
 # Alles prüfen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `qual-check` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `qual-check` · Stand: 0.9.122 (Stand 2f0efca)
 
 Analyse: [Vorbild-Analyse System: Windows-Einstellungen, GNOME-Einstellungen, macOS Systemeinstellungen, Windows-Kurzhelfer (Clean-Room)](../../../docs/claude/vorbilder/system-einstellungen-windows-gnome.md)
 

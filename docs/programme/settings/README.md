@@ -1,9 +1,9 @@
 # Einstellungen – Produktionspaket
 
-Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `settings` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `settings` · Stand: 0.9.122 (Stand 2f0efca)
 
 Arbeitsfläche: Bildansicht, Einstellungen-App (Bereiche, Suche, Seite – wie Windows 11)  
-Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test TESTED (Lauf: 44 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test TESTED (Lauf: 45 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): nein – eigene Arbeitsseite
 
 ## Inhalt

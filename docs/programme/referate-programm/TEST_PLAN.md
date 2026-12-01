@@ -1,8 +1,8 @@
 # Referate & Hausarbeiten – Testplan
 
-Studio: Referate & Hausarbeiten (STUDIO-REFERAT-01) · Bereich: Wissen & Lernen · Seite: `referate-programm` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: Referate & Hausarbeiten (STUDIO-REFERAT-01) · Bereich: Wissen & Lernen · Seite: `referate-programm` · Stand: 0.9.122 (Stand 2f0efca)
 
-17 Tests sprechen dieses Programm an.
+18 Tests sprechen dieses Programm an.
 
 - T-0780 (3. Gegenprüfung): Plan im Chat läuft durch denselben Wächter – [[trendo:klick]] auf „Buch“ und [[trendo:feld]] mit erfundenem Beleg werden zurückgerollt, ein erlaubter Plan wird übernommen
 - T-0780 (4. Gegenprüfung): Claude schreibt die Studio-.tdoc im Projektordner – neue Quelle oder erfundener Beleg wird nicht übernommen, die Datei steht wieder auf dem alten Stand, Claude bekommt die Meldung, Protokolleintrag; erlaubte Änderung wird übernommen
@@ -21,3 +21,4 @@ Studio: Referate & Hausarbeiten (STUDIO-REFERAT-01) · Bereich: Wissen & Lernen 
 - T-0780 Zeitleisten (UI): TimelineJS-Tabelle einlesen, Bild an ein Ereignis hängen (verkleinert, in SVG eingebettet), Zeilen aus Text einfügen
 - T-0780 Zeitleisten (UI): leere Vorlage → erstes Ereignis (44 v. Chr.) → Zeitraum → Spur → SVG, PNG, PDF, CSV, JSON als echte Dateien
 - T-0780 Zeitleisten KI: „Ereignisse aus Text einfügen“ – Vorschau ändert nichts, „Ja, behalten“ fügt die Ereignisse als EIN Rückgängig-Schritt ein; unlesbare Daten werden abgelehnt (KI ersetzt)
+- T-0801 P7 (Befund T-0787): in „Einfach“ nach „Mehr Werkzeuge“ passt die Kopfzeile bei 1600 px – die Stufenwahl ragt nicht rechts hinaus und ist echt klickbar

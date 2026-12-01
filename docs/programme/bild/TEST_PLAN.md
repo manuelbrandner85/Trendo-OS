@@ -1,8 +1,8 @@
 # Bildbearbeitung – Testplan
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `bild` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `bild` · Stand: 0.9.122 (Stand 2f0efca)
 
-22 Tests sprechen dieses Programm an.
+23 Tests sprechen dieses Programm an.
 
 - Bild-Dokument: Ebenen-Reihenfolge, Treffer oberste Ebene, Zuschnitt verschiebt Ebenen und Striche, Filter-Grenzen, Farbmatrix Invertieren
 - Bildbearbeitung Profi (Profi 24): Zauberstab wählt die Farbfläche, Maske daraus, Lasso umfährt, inhaltsbasiert füllen entfernt Fleck, Kurvenpunkte frei ziehen
@@ -26,3 +26,4 @@ Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seit
 - T-0779 Kurs: SCORM-1.2-Paket – Manifest mit Namensräumen, ein SCO auf index.html, Bestehensgrenze; Seite spricht die SCORM-API an; keine lokalen Pfade, Bilder eingebettet
 - T-0779 M2: Kurs bettet nur Bilder (PNG/JPG/GIF/WEBP/SVG, höchstens 15 MB) ein – andere Dateien sind ein Fehler in der Prüfung und fehlen im Export
 - T-0798 P5: Kurs-Webseite und SCORM-Paket enthalten das SVG nur bereinigt (harmloses SVG kommt vollständig an)
+- T-0800 Korrekturrunde 2: GNOME-Hauptmenü folgt dem gesperrten Knopf – weder Menüklick noch OsRunMenu, Claude-Plan-Weg oder Brücke lösen ihn aus; entsperrt geht es wieder

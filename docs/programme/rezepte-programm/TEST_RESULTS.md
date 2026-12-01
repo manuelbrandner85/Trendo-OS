@@ -1,10 +1,10 @@
 # Rezepte & Ernährung – Testergebnisse
 
-Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.122 (Stand 2f0efca)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 13 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -21,3 +21,4 @@ Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0787 R3-6: Sperre schon vor dem Dateidialog – ein zweiter Klick auf „Rezept öffnen …“ öffnet keinen zweiten Dialog | ✓ bestanden |
 | T-0787 Rezepte: leeres Buch → „Erstes Rezept anlegen“ → Name, Zutaten, Schritte tippen → Tabelle mit Gramm/kcal → für 8 anzeigen und übernehmen (ein Rückgängig-Schritt) → PDF, JSON-LD, HTML, DOCX | ✓ bestanden |
 | T-0787 Wochenplan und Einkaufsliste über die Oberfläche: Rezept aus Text, auf Tage legen, Liste zusammengefasst, abhaken, eigener Eintrag, Rechtsklick „auf Freitag“, Export PDF und CSV | ✓ bestanden |
+| T-0801 P7 (Befund T-0787): in „Einfach“ nach „Mehr Werkzeuge“ passt die Kopfzeile bei 1600 px – die Stufenwahl ragt nicht rechts hinaus und ist echt klickbar | ✓ bestanden |

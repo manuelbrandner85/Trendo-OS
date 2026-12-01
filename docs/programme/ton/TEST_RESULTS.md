@@ -1,6 +1,6 @@
 # Audio bearbeiten – Testergebnisse
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `ton` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `ton` · Stand: 0.9.122 (Stand 2f0efca)
 
 Lauf: `api.trx, app.trx, core.trx`
 

@@ -1,6 +1,6 @@
 # Trendo 3D-Druck – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.122 (Stand 2f0efca)
 
 Analyse: [Vorbild-Analyse Trendo 3D-Druck: PrusaSlicer, Cura, Bambu Studio (Clean-Room)](../../../docs/claude/vorbilder/druck-prusaslicer-cura.md)
 

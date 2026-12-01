@@ -1,6 +1,6 @@
 # Alle Studios – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `studios` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `studios` · Stand: 0.9.122 (Stand 2f0efca)
 
 Analyse: [Vorbild-Analyse Desktop: Windows 11, GNOME Shell, macOS Launchpad, VS Code Arbeitsbereiche (Clean-Room)](../../../docs/claude/vorbilder/desktop-windows11-gnome-shell.md)
 

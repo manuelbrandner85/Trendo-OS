@@ -1,6 +1,6 @@
 # Nachhilfe mit KI – Testplan
 
-Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite: `nachhilfe-programm` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite: `nachhilfe-programm` · Stand: 0.9.122 (Stand 2f0efca)
 
 19 Tests sprechen dieses Programm an.
 

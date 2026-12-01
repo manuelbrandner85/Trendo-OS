@@ -1,6 +1,6 @@
 # Audio bearbeiten – Funktionsmatrix
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `ton` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `ton` · Stand: 0.9.122 (Stand 2f0efca)
 
 Quelle: `docs/spec/kataloge/CORE-08_KATALOG.md`
 

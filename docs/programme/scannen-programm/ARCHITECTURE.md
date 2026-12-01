@@ -1,6 +1,6 @@
 # Dokumente scannen – Architektur
 
-Studio: Dokumente scannen (STUDIO-DOCSCAN-01) · Bereich: Arbeiten & Büro · Seite: `scannen-programm` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: Dokumente scannen (STUDIO-DOCSCAN-01) · Bereich: Arbeiten & Büro · Seite: `scannen-programm` · Stand: 0.9.122 (Stand 2f0efca)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

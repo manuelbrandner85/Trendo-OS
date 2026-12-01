@@ -1,6 +1,6 @@
 # 3D-Modelle ansehen – Testplan
 
-Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.122 (Stand 2f0efca)
 
 16 Tests sprechen dieses Programm an.
 

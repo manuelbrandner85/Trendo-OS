@@ -1,6 +1,6 @@
 # Hinzufügen – Funktionsmatrix
 
-Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `hinzufuegen` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `hinzufuegen` · Stand: 0.9.122 (Stand 2f0efca)
 
 Quelle: `docs/spec/kataloge/SYS-11_KATALOG.md`
 

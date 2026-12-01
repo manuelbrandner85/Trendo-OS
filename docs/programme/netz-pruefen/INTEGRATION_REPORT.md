@@ -1,6 +1,6 @@
 # Sicher prüfen – Einbindung in Trendo OS
 
-Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `netz-pruefen` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `netz-pruefen` · Stand: 0.9.122 (Stand 2f0efca)
 
 - Seite `netz-pruefen` im Studio „Downloads & Links“ (System & Sicherheit) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

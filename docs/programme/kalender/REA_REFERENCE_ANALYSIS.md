@@ -1,6 +1,6 @@
 # Kalender – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `kalender` · Stand: 0.9.121 (Stand 6f3813e)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `kalender` · Stand: 0.9.122 (Stand 2f0efca)
 
 Analyse: [Vorbild-Analyse Kalender: Thunderbird-Kalender, Outlook, Google Kalender (Clean-Room)](../../../docs/claude/vorbilder/kalender-outlook.md)
 
