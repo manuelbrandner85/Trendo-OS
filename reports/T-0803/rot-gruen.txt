@@ -1,0 +1,29 @@
+T-0803 Rot-Lauf gegen main f3f1937fa (0.9.122), nur die neue Testdatei T0803MatheRestTests.cs.
+
+Fehler T-0803 P1: Vereinfachen eines zu großen Terms bleibt beim Term, sagt aber im Lösungsweg warum (statt „lässt sich nicht weiter vereinfachen“)
+Fehler T-0803 P2: Jenseits der exakten Grenze sagt die Probe ehrlich „nicht sicher geprüft“ (gelb) – vorher scheinbar grün („0 und 0“) oder rot („an keiner Stelle“)(term: "(((x^10000)^64)^64)^64")
+Fehler T-0803 P2: Jenseits der exakten Grenze sagt die Probe ehrlich „nicht sicher geprüft“ (gelb) – vorher scheinbar grün („0 und 0“) oder rot („an keiner Stelle“)(term: "((x^64)^64)^48*((y^64)^64)^27+((x^64)^64)^27*((y^6"···)
+Fehler T-0803 P2: Ergebnis mit Hochzahlen über 4096 wird exakt geprüft (vorher Gleitkomma „0 und 0“)
+Fehler T-0803 P1: Ausmultiplizieren, das zu groß würde, meldet „Was tun“ statt den Term still unverändert zurückzugeben(term: "(x+y+z+w+v+1)^12", grund: "5000 Glieder")
+Fehler T-0803 P1: Ausmultiplizieren, das zu groß würde, meldet „Was tun“ statt den Term still unverändert zurückzugeben(term: "(x+y+z+1)^30", grund: "5000 Glieder")
+Fehler T-0803 P1: Ausmultiplizieren, das zu groß würde, meldet „Was tun“ statt den Term still unverändert zurückzugeben(term: "(x+1)^100", grund: "hoch mehr als 64")
+Bestanden T-0803 P1: Schutz – große Hochzahlen ohne Klammer-Ausmultiplizieren rechnen weiter wie bisher(term: "(((x^10000)^64)^64)^64", anfang: "x^2621440000")
+Bestanden T-0803 P1: Schutz – große Hochzahlen ohne Klammer-Ausmultiplizieren rechnen weiter wie bisher(term: "(x+y+1)^60*(x-y)", anfang: "x^61 + 59x^60y")
+Bestanden T-0803 P4: dokumentierte Grenze – ein Sprung unter 1/1000 der Änderung zwischen zwei Messpunkten bleibt verbunden, ab etwa 1/1000 wird getrennt
+Fehler T-0803 P3: Gleichung mit Grad 16 777 216 – gleiche Meldung, aber ohne 512 MB Koeffizienten-Liste (unter 16 MB belegt)
+Gesamtzahl Tests: 11
+
+Auszug Fehlermeldungen (main):
+      1 512,0 MB
+      1 512,0 MB belegt → Die Gleichung hat Grad 16777216 – der Mathe-Helfer löst Polynomgleichungen bis Grad 64. Bei höherem Grad könnte er die Vollständigkeit nicht sicher prüfen.
+      1 Assert.Contains() Failure: Filter not matched in collection
+      3 Assert.Throws() Failure: No exception was thrown
+      3 Assert.True() Failure
+
+Grün auf dem Zweig (gleiche Datei):
+Bestanden T-0803 P3: Gleichung mit Grad 16 777 216 – gleiche Meldung, aber ohn
+
+Gezielt (Core T0803, T0801, T0798, T0799, T0781, MatheKern, Kurs, T0779, Helfer, T0777):
+Bestanden!   : Fehler:     0, erfolgreich:   313, übersprungen:     0, gesamt:   313, Dauer: 35 s - Trendo.Core.Tests.dll (net10.0)
+App T0781Wissen_Ui + T0801AltRest_Ui:
+   Trendo.App.Tests  Total: 25, Errors: 0, Failed: 0, Skipped: 2, Not Run: 0, Time: 28,841s

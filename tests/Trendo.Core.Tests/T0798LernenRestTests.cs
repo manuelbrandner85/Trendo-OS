@@ -104,9 +104,17 @@ public class T0798LernenRestTests(ITestOutputHelper log)
     public void Zu_gross_sofort()
     {
         R(MatheArt.Vereinfachen, "(a+b)^2"); // Aufwärmen
-        var ms = Bester(() => R(MatheArt.Ausmultiplizieren, "(x+y+z+w+v+1)^30"), out var l);
-        log.WriteLine($"bester Lauf {ms} ms → {l?.Ergebnis}");
-        Assert.True(ms < 300, $"{ms} ms");
+        // T-0803: statt still unverändert kommt jetzt sofort die Meldung „mehr als 5000 Glieder … Was tun“ (ArgumentException, wie andere Grenzen)
+        var best = long.MaxValue; string? meldung = null;
+        for (var i = 0; i < 3; i++)
+        {
+            var sw = Stopwatch.StartNew();
+            meldung = Assert.Throws<ArgumentException>(() => R(MatheArt.Ausmultiplizieren, "(x+y+z+w+v+1)^30")).Message;
+            best = Math.Min(best, sw.ElapsedMilliseconds);
+        }
+        log.WriteLine($"bester Lauf {best} ms → {meldung}");
+        Assert.Contains("5000 Glieder", meldung); Assert.Contains("Was tun", meldung);
+        Assert.True(best < 300, $"{best} ms");
     }
 
     [Fact(DisplayName = "T-0798 P2: (x + y + 1)^60 (1891 Glieder) ausmultiplizieren deutlich unter der 3-s-Grenze (vorher 1,8–2,8 s) – gemessen warm: bester von 3 Läufen nach einem Aufwärmlauf")]

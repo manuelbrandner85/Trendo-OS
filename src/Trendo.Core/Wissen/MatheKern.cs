@@ -216,8 +216,21 @@ public static partial class MatheKern
         }
         else
         {
+            // T-0803: zu groß zum Ausmultiplizieren – vorher kam der Term still unverändert zurück („lässt sich nicht weiter vereinfachen“)
+            // Nur die Gliedergrenze: „Exponent zu groß“ (z. B. x^10000) rechnet V(t) weiter richtig über die Potenzgesetze.
+            if (Polynom.Grund(t) is { } grund && grund.Contains("5000", StringComparison.Ordinal))
+            {
+                var warum = $"Ausmultipliziert hätte der Term mehr als {Polynom.MaxGlieder} Glieder – so viele zeigt der Mathe-Helfer nicht.";
+                const string wasTun = "Was tun: eine kleinere Hochzahl wählen, den Term in Teilen ausmultiplizieren (z. B. erst eine Klammer) oder mit „Rechnen“ Zahlen einsetzen.";
+                if (ausmultiplizieren) throw new ArgumentException(warum + " " + wasTun);
+                schritte.Add(new Schritt("Hinweis: " + warum + " " + wasTun, A(t)));
+            }
             ergebnis = V(t);
             if (ergebnis.Schluessel != t.Schluessel) schritte.Add(new Schritt("Zahlen ausrechnen, gleiche Glieder und gleiche Basen zusammenfassen (Potenzgesetze)", A(t) + " = " + A(ergebnis)));
+            // T-0803: eine Klammer hoch mehr als 64 (z. B. (x + 1)^100) blieb beim Ausmultiplizieren ebenso still stehen
+            else if (ausmultiplizieren && Polynom.Grund(t) is { } g2 && g2.StartsWith("Exponent", StringComparison.Ordinal))
+                throw new ArgumentException("Eine Klammer mit mehreren Gliedern hoch mehr als 64 multipliziert der Mathe-Helfer nicht aus – das Ergebnis wäre zu groß. "
+                    + "Was tun: eine kleinere Hochzahl wählen, den Term in Teilen ausmultiplizieren oder mit „Rechnen“ Zahlen einsetzen.");
         }
         if (schritte.Count == 0) schritte.Add(new Schritt("Der Term lässt sich nicht weiter vereinfachen.", A(t)));
         // T-0781 (Gegenprüfung): Wer kürzt, verliert Definitionslücken – x/x = 1 gilt nur für x ≠ 0
@@ -292,22 +305,53 @@ public static partial class MatheKern
     static Probe ProbeGleichwertig(Term vorher, Term nachher)
     {
         // T-0801 (Korrekturrunde 1): ein fertiges Ergebnis aus Monomen mit Hochzahl über 64 (x^128) eigens begrenzt einlesen – die Gradgrenze 64 bleibt sonst überall
+        // T-0803: Rücklesen bis Hochzahl 100 000 (vorher 4096); exakt entschieden wird nur, wenn beide Seiten an allen drei Stellen exakt ausrechenbar sind –
+        // vorher hätte ein nicht ausrechenbares „nachher“ (null) als „nicht gleichwertig“ gegolten.
         if (Polynom.Aus(vorher) is { } p1 && (Polynom.Aus(nachher) ?? Polynom.AusMonomen(nachher)) is { } p2)
         {
             // unabhängig vom Lösungsweg: an drei Stellen exakt einsetzen
             var vars = p1.Variablen.Union(p2.Variablen).Union(vorher.Variablen()).Union(nachher.Variablen()).Distinct().ToList(); // x⁰: Variable bleibt im Ausgangsterm
             var stellen = new[] { new Bruch(2), new Bruch(-3, 2), new Bruch(7, 3) };
-            var ok = true; var txt = new List<string>();
+            var ok = true; var txt = new List<string>(); var alle = true;
             foreach (var (st, k) in stellen.Select((s, k) => (s, k)))
             {
                 var werte = vars.Select((v, i) => (v, stellen[(k + i) % stellen.Length] + new Bruch(i))).ToDictionary(x => x.v, x => x.Item2);
                 var a = Auswertung.Exakt(vorher, werte); var b = Auswertung.Exakt(nachher, werte);
-                ok &= a is not null && a == b;
-                if (k == 0) txt.Add($"Einsetzen {string.Join(", ", werte.Select(w => w.Key + " = " + w.Value))}: vorher {a}, nachher {b}");
+                if (a is null || b is null) { alle = false; break; }
+                ok &= a == b;
+                if (k == 0) txt.Add($"Einsetzen {string.Join(", ", werte.Select(w => w.Key + " = " + w.Value))}: vorher {Kurz(a)}, nachher {Kurz(b)}");
             }
-            return new Probe(ok, (ok ? "✓ Gleichwertig – " : "✗ Nicht gleichwertig – ") + string.Join("; ", txt) + " (dazu zwei weitere Stellen, exakt mit Brüchen).");
+            if (alle) return new Probe(ok, (ok ? "✓ Gleichwertig – " : "✗ Nicht gleichwertig – ") + string.Join("; ", txt) + " (dazu zwei weitere Stellen, exakt mit Brüchen).");
         }
-        return ProbeNumerisch(vorher, nachher, "Einsetzen an Probestellen");
+        var pn = ProbeNumerisch(vorher, nachher, "Einsetzen an Probestellen");
+        var hoch = Math.Max(HochzahlMax(vorher), HochzahlMax(nachher));
+        // T-0803: bei riesigen Hochzahlen ist Gleitkomma nicht aussagekräftig (0,7^10000 = 0, 1,3^10000 = ∞) – ehrlich gelb statt grün bzw. rot
+        if (hoch > GleitkommaMaxHoch && (pn.Ok || pn.Text.StartsWith("✗ Die Probe ließ sich an keiner Stelle", StringComparison.Ordinal)))
+            return Probe.Gelb($"Nicht sicher geprüft: Hochzahlen bis {hoch:N0} – exakt rechnet die Probe nur bis zu einer Hochzahl von {Polynom.ProbeMaxExp:N0} je Potenz "
+                + $"(und Zahlen bis {Bruch.MaxBits:N0} Binärstellen), mit Gleitkomma werden die Werte 0 oder unendlich. Das Ergebnis folgt den Potenzgesetzen.");
+        return pn;
+    }
+
+    /// <summary>T-0803: ab dieser Hochzahl (über alle Klammern multipliziert) sagt eine Gleitkomma-Probe nichts mehr aus.</summary>
+    const double GleitkommaMaxHoch = 1000;
+
+    /// <summary>T-0803: größte wirksame Hochzahl einer Variablen im Term, über verschachtelte Potenzen multipliziert ((x^64)^64 → 4096). Konstanten zählen nicht.</summary>
+    static double HochzahlMax(Term t) => t switch
+    {
+        Var => 1,
+        Potenz { Exponent: Zahl e } w => Math.Abs(e.Wert.AlsDouble()) * HochzahlMax(w.Basis),
+        Potenz w => Math.Max(HochzahlMax(w.Basis), HochzahlMax(w.Exponent)),
+        Summe s => s.Glieder.Select(HochzahlMax).DefaultIfEmpty(0).Max(),
+        Produkt p => p.Faktoren.Select(HochzahlMax).DefaultIfEmpty(0).Sum(),
+        Fkt f => HochzahlMax(f.Argument),
+        _ => 0,
+    };
+
+    /// <summary>T-0803: sehr lange exakte Zahlen in der Probe kurz zeigen (Anfang und Zahl der Ziffern).</summary>
+    static string Kurz(Bruch? b)
+    {
+        var s = b?.ToString() ?? "—";
+        return s.Length <= 60 ? s : $"{s[..20]}… ({s.Length - 20} weitere Zeichen)";
     }
 
     /// <summary>Stellen, an denen ein Nenner 0 wird („x ≠ 0“, „x ≠ 3/2“) – nur für lineare Nenner exakt, sonst „Nenner ≠ 0“.</summary>

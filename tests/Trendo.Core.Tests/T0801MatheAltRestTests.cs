@@ -291,9 +291,10 @@ public class T0801MatheAltRestTests(ITestOutputHelper log)
     public void Kr1_grosse_hochzahlen_wie_main()
     {
         var a = R(MatheArt.Ausmultiplizieren, "(((x^10000)^64)^64)^64"); log.WriteLine(a.Ergebnis);
-        Assert.Equal("x^2621440000", a.Ergebnis); Assert.True(a.ProbeOk);
+        // T-0803: Die Gleitkomma-Probe war hier nur scheinbar grün („0 und 0“ bei 0,7^2621440000) – jetzt ehrlich gelb (nicht sicher geprüft), Ergebnis wie main
+        Assert.Equal("x^2621440000", a.Ergebnis); Assert.True(a.Unsicher, string.Join(" | ", a.Proben.Select(p => p.Text)));
         var v = R(MatheArt.Vereinfachen, "(x^10000+1)^20-(x^10000+1)^20"); log.WriteLine(v.Ergebnis);
-        Assert.Equal("0", v.Ergebnis); Assert.True(v.ProbeOk);
+        Assert.Equal("0", v.Ergebnis); Assert.True(v.Unsicher, string.Join(" | ", v.Proben.Select(p => p.Text)));
         var d = R(MatheArt.Ableiten, "(x^100+1)^3"); log.WriteLine(d.Ergebnis);
         Assert.Equal("f'(x) = 300x^99(x^100 + 1)²", d.Ergebnis);
         Assert.Null(Polynom.Aus(TermLeser.Lies("x^100"))); // Gradgrenze 64 im normalen Weg

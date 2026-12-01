@@ -482,9 +482,15 @@ public sealed class Polynom
     public bool IstKonstant(out Bruch c) { c = _m.Count == 0 ? Bruch.Null : _m.Values.First().C; return _m.Count == 0 || _m.Count == 1 && _m.Values.First().Exp.Count == 0; }
 
     /// <summary>Koeffizienten nach Potenzen von <paramref name="v"/> (Index = Exponent); nur wenn keine andere Variable vorkommt.</summary>
+    /// <summary>T-0803: höchster Grad für die dichte Koeffizienten-Liste. Darüber null (wie „kein Polynom in einer Variablen“) statt einer riesigen Liste:
+    /// vorher legte x^16777216 − x − 2 vor jeder Prüfung 16,8 Mio. Einträge an (rund 512 MB). Alle Aufrufer brauchen kleine Grade (Gleichungen bis 64,
+    /// lineare/quadratische Erkennung, Faktorisieren) und haben für null schon einen anderen Weg.</summary>
+    public const int DichtMaxGrad = 10_000;
+
     public Bruch[]? Koeffizienten(string v)
     {
         if (Variablen.Any(x => x != v)) return null;
+        if (Grad(v) > DichtMaxGrad) return null;
         var r = new Bruch[Grad(v) + 1]; for (var k = 0; k < r.Length; k++) r[k] = Bruch.Null;
         foreach (var (e, c) in _m.Values) r[e.GetValueOrDefault(v)] += c;
         return r;
@@ -515,13 +521,17 @@ public sealed class Polynom
         // T-0798: Ergebnis je Term-Objekt merken (Terme ändern sich nicht, Polynom-Ergebnisse werden nur über Operatoren neu gebaut).
         // Vereinfachen rechnete (x+y+1)^60 fünfmal aus (Kern, Aufloesen zweimal, Probe) – 2,3 s statt 0,4 s.
         if (_cache.TryGetValue(t, out var c)) return c.P;
-        Polynom? r;
+        Polynom? r; string? grund = null;
         try { r = A(t); }
-        catch (OverflowException) { r = null; }
-        _cache.AddOrUpdate(t, new Gemerkt(r));
+        catch (OverflowException e) { r = null; grund = e.Message; }
+        _cache.AddOrUpdate(t, new Gemerkt(r, grund));
         return r;
     }
-    sealed record Gemerkt(Polynom? P);
+
+    /// <summary>T-0803: Warum <see cref="Aus"/> null lieferte, wenn das Polynom zu groß würde („mehr als 5000 Glieder“, „Exponent zu groß.“);
+    /// null, wenn es kein Größenproblem war (z. B. Wurzel, Funktion, Variable im Nenner).</summary>
+    public static string? Grund(Term t) { Aus(t); return _cache.TryGetValue(t, out var c) ? c.Grund : null; }
+    sealed record Gemerkt(Polynom? P, string? Grund = null);
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Term, Gemerkt> _cache = new();
 
     /// <summary>T-0801: einzelnes Glied c·x^a·y^b … direkt als Monom (ohne Polynom-Multiplikationen). Vorher lief jedes Glied über
@@ -545,8 +555,9 @@ public sealed class Polynom
         }
     }
 
-    /// <summary>Höchste Hochzahl je Variable beim Rück-Einlesen eines fertigen Ergebnisses für die Probe (z. B. x^128 aus (x − y)^64·(x + y)^64).</summary>
-    public const int ProbeMaxExp = 4096;
+    /// <summary>Höchste Hochzahl je Variable beim Rück-Einlesen eines fertigen Ergebnisses für die Probe (z. B. x^128 aus (x − y)^64·(x + y)^64).
+    /// T-0803: 100 000 statt 4096 – so weit rechnet <see cref="Bruch.Hoch"/> exakt (dazu dessen Grenze von 200 000 Binärstellen je Zahl).</summary>
+    public const int ProbeMaxExp = 100_000;
 
     /// <summary>T-0801 Korrekturrunde 1: nur für die Probe „gleichwertig“ – liest eine Summe aus Monomen c·x^a·y^b (a, b ≤ <see cref="ProbeMaxExp"/>)
     /// als Polynom ein. Kein Ausmultiplizieren, keine Klammern; alles andere: null (dann rechnet die Probe wie bisher mit Gleitkomma).
