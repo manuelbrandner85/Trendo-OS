@@ -405,7 +405,7 @@ public partial class MainWindow
         // Claude kennt das offene Programm: Seite lesen (nur wenn sie gerade offen ist) – Felder, Auswahl, Knöpfe; Claude kann es dann auch bedienen
         var pageState = !check && CurrentView == dock.Page ? ClaudeReadPage(dock.Page) : null;
         context ??= pageState is { } ps0 ? ps0.Program + (ps0.Title.Length > 0 ? " – " + ps0.Title : "") + (ps0.Selected is { Length: > 0 } sl0 ? $"; markiert: „{(sl0.Length > 80 ? sl0[..80] + " …" : sl0)}“" : "") : null;
-        var prompt = text + (attached.Count > 0 ? "\n\n(Angehängt: " + string.Join(", ", attached) + ")" : "") + (context is not null ? "\n\n[Gerade im Studio: " + context + "]" : "") + (pageState is not null ? ClaudeActions.Prompt(pageState) : "");
+        var prompt = text + (attached.Count > 0 ? "\n\n(Angehängt: " + string.Join(", ", attached) + ")" : "") + (context is not null ? "\n\n[Gerade im Studio: " + context + "]" : "") + (pageState is not null ? ClaudeActions.Prompt(pageState, !CLimit.Active(DateTimeOffset.Now)) : "") /* T-0802 K4: ohne Claude-Werkzeuge kein Verweis auf seite_lesen */;
         if (shot is not null) attached.Add(shot);
         chat = chats.Add(studio, chat.Id, new ClaudeChats.Msg(check ? "check" : "user", text, [], DateTimeOffset.Now, null, 0, attached.Count > 0 ? attached : null, context));
         ui.Input.Text = ""; ui.Running = true; ui.Cts = new CancellationTokenSource();

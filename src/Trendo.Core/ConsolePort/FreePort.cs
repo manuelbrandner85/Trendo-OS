@@ -574,6 +574,7 @@ public static class FreePort
         var (status, msg) = r.Exit switch
         {
             Cli.Cancelled => ("abgebrochen", "Probelauf abgebrochen, das Programm wurde beendet."),
+            _ when r.Incomplete => ("unklar", "Das Programm hat sich beendet, ein Unterprogramm hielt aber die Ausgabe offen – Ergebnis unvollständig, nicht als ordentlich beendet gewertet."), // T-0802 K2
             -2 when IsHang(all) => ("hängt", $"Das Programm hängt: {ticks} Meldungen [run:tick] mit stehender pc."),
             -2 when ticks == 0 => ("unklar", $"Das Programm lief {seconds} s, meldete aber kein [run:tick]. Ob das Spiel läuft, ist offen."),
             -2 => ("läuft", $"Das Programm lief {seconds} s ohne Absturz ({ticks} Meldungen [run:tick]) und wurde danach beendet."),

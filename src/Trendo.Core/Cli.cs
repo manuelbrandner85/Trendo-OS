@@ -5,7 +5,15 @@ namespace Trendo.Core;
 /// <summary>Startet ein Kommandozeilenprogramm ohne Shell, mit Zeitlimit. Gibt Exitcode und Ausgabe zurück.</summary>
 public static class Cli
 {
-    public sealed record Result(int Exit, string Out, string Err) { public bool Ok => Exit == 0; }
+    /// <param name="Incomplete">T-0802: Die Ausgabe ließ sich nicht bis zum Ende lesen (ein gestartetes Unterprogramm hielt sie offen, oder das Lesen lief ab).
+    /// Dann ist der Lauf nie <see cref="Result.Ok"/> – auch bei Exit 0 –, und <see cref="Result.Err"/> nennt den Grund.</param>
+    public sealed record Result(int Exit, string Out, string Err, bool Incomplete = false) { public bool Ok => Exit == 0 && !Incomplete; }
+
+    /// <summary>T-0802: Ersatz-Exitcode für Aufrufer, die nur den Exitcode weiterreichen – unvollständige Ausgabe bei Exit 0.</summary>
+    public const int IncompleteExit = -4;
+
+    /// <summary>T-0802: Meldung, wenn die Ausgabe unvollständig ist.</summary>
+    public const string IncompleteText = "Ausgabe unvollständig: ein gestartetes Unterprogramm hält die Ausgabe noch offen – das Ergebnis gilt nicht als Erfolg.";
 
     public static string? Find(string name)
     {
@@ -33,7 +41,7 @@ public static class Cli
             if (!p.WaitForExit(timeoutMs)) { try { p.Kill(true); } catch { } return new(-2, o.IsCompleted ? o.Result : "", "Zeitüberschreitung"); }
             // Ein Kindprozess kann die geerbte Ausgabe offen halten: nicht unbegrenzt auf das Ende der Ausgabe warten
             // T-0620: auf langsamen oder ausgelasteten Rechnern braucht das Auslesen länger – der Rest des Zeitlimits, mindestens 10 s
-            if (!Task.WaitAll([o, e], (int)Math.Max(10000, timeoutMs - started.ElapsedMilliseconds))) return new(p.ExitCode, o.IsCompleted ? o.Result : "", (e.IsCompleted ? e.Result + "\n" : "") + "Ausgabe unvollständig: ein gestartetes Unterprogramm läuft noch.");
+            if (!Task.WaitAll([o, e], (int)Math.Max(10000, timeoutMs - started.ElapsedMilliseconds))) return new(p.ExitCode, o.IsCompleted ? o.Result : "", (e.IsCompleted ? e.Result + "\n" : "") + IncompleteText, true); // T-0802: nicht als Erfolg melden
             return new(p.ExitCode, o.Result, e.Result);
         }
         catch (Exception ex) { return new(-1, "", ex.Message); }
@@ -84,7 +92,7 @@ public static class Cli
                 return ct.IsCancellationRequested ? new(Cancelled, Text(o), (Text(e) + "\nAbgebrochen").Trim()) : new(-2, Text(o), (Text(e) + "\nZeitüberschreitung").Trim());
             }
             // Ein Kindprozess kann die geerbte Ausgabe offen halten: nicht unbegrenzt auf das Ende der Ausgabe warten
-            if (await Task.WhenAny(pumps, Task.Delay(10000, CancellationToken.None)).ConfigureAwait(false) != pumps) return new(p.ExitCode, Text(o), (Text(e) + "\nAusgabe unvollständig: ein gestartetes Unterprogramm läuft noch.").Trim());
+            if (await Task.WhenAny(pumps, Task.Delay(10000, CancellationToken.None)).ConfigureAwait(false) != pumps) return new(p.ExitCode, Text(o), (Text(e) + "\n" + IncompleteText).Trim(), true); // T-0802: nicht als Erfolg melden
             return new(p.ExitCode, Text(o), Text(e));
         }
     }

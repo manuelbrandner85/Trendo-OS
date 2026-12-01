@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Trendo.Core;
 
 namespace Trendo.App;
@@ -36,26 +37,26 @@ public partial class MainWindow
     public ClaudeActions.Page? ClaudeReadPage(string page)
     {
         if (ActivePageRoot is not { } root) return null;
-        var all = PageControls(root).Where(c => c.IsVisible && !InsideClaude(c)).ToList();
+        var all = PageControls(root).Where(c => c.IsVisible && !InsideClaude(c)).ToList(); // T-0802: Elemente in ausgeblendeten Bereichen (z. B. anderer Reiter) bleiben sichtbar für Claude, ausführbar erst, wenn bedienbar
         var fields = new List<ClaudeActions.Field>(); var choices = new List<ClaudeActions.Choice>(); var buttons = new List<ClaudeActions.Button>(); var texts = new List<string>();
         var menus = new List<ClaudeActions.Button>();
         var tree = root.GetLogicalDescendants().ToHashSet(); // was im Baum der Seite hängt (Menüleiste); Aufklapp-Menüs eines Knopfs hängen dort nicht
         foreach (var c in all)
             switch (c)
             {
-                case TextBox tb when tb.Name is { Length: > 0 } n && tb.IsEffectivelyEnabled && !tb.IsReadOnly && tb.PasswordChar == default:
+                case TextBox tb when tb.Name is { Length: > 0 } n && ClaudeFrei(tb) && !tb.IsReadOnly && tb.PasswordChar == default:
                 {
                     var label = tb.PlaceholderText ?? Avalonia.Automation.AutomationProperties.GetName(tb) ?? n;
                     if (ClaudeActions.Secret(label, n)) break;
                     fields.Add(new(n, label, tb.Text ?? "")); break;
                 }
-                case ComboBox cb when cb.Name is { Length: > 0 } n && cb.IsEffectivelyEnabled:
+                case ComboBox cb when cb.Name is { Length: > 0 } n && ClaudeFrei(cb):
                 {
                     var opts = cb.Items.Select(ItemText).Where(x => x.Length > 0).Take(40).ToList();
                     if (opts.Count > 0) choices.Add(new(n, Avalonia.Automation.AutomationProperties.GetName(cb) ?? (ToolTip.GetTip(cb) as string) ?? n, cb.SelectedItem is { } si ? ItemText(si) : null, opts));
                     break;
                 }
-                case Button b when b.Name is { Length: > 0 } n && b.IsEffectivelyEnabled && !n.StartsWith("claude-", StringComparison.Ordinal) && !n.StartsWith("auftrag-", StringComparison.Ordinal) && n is not ("btn-help" or "ki-menu"):
+                case Button b when b.Name is { Length: > 0 } n && ClaudeFrei(b) && !n.StartsWith("claude-", StringComparison.Ordinal) && !n.StartsWith("auftrag-", StringComparison.Ordinal) && n is not ("btn-help" or "ki-menu"):
                 {
                     var label = ButtonText(b);
                     if (label.Length is > 0 and <= 60) buttons.Add(new(n, label));
@@ -65,8 +66,12 @@ public partial class MainWindow
                 // Öffner und Eltern-Eintrag (T-0799 M1), damit gilt im Plan-Weg dieselbe Sperr-Regel wie in der MCP-Brücke.
                 // Korrekturrunde 1: nur Aufklapp-Menüs von Knöpfen – die Menüleiste der Hülle spiegelt die Knöpfe nur (die Knöpfe selbst stehen schon
                 // in der Liste). Beschriftung sauber (MenuLabel), Menüeinträge hinter den Knöpfen, damit die Liste für Claude nicht von Menüs verdrängt wird.
-                case MenuItem mi when !tree.Contains(mi) && mi.Name is { Length: > 0 } n && mi.IsEffectivelyEnabled && !n.StartsWith("claude-", StringComparison.Ordinal) && MenuLabel(mi) is { Length: > 0 and <= 60 } label:
+                case MenuItem mi when !tree.Contains(mi) && mi.Name is { Length: > 0 } n && ClaudeFrei(mi) && !n.StartsWith("claude-", StringComparison.Ordinal) && MenuLabel(mi) is { Length: > 0 and <= 60 } label:
                     menus.Add(new(n, label));
+                    break;
+                // T-0802 Korrekturrunde 1 (M1): eingeklappte Bereiche – Claude kann sie auf- und zuklappen, damit ihr Inhalt bedienbar wird
+                case Expander ex when ex.Name is { Length: > 0 } n && ClaudeFrei(ex) && !n.StartsWith("claude-", StringComparison.Ordinal):
+                    buttons.Add(new(n, (ex.IsExpanded ? "Zuklappen: " : "Aufklappen: ") + (ex.Header as string ?? (ex.Header as TextBlock)?.Text ?? n)));
                     break;
                 case TextBlock t when t.Text is { Length: >= 3 and <= 160 } s && t.FindLogicalAncestorOfType<Button>() is null && texts.Count < 40 && !texts.Contains(s):
                     texts.Add(s); break;
@@ -78,6 +83,30 @@ public partial class MainWindow
         var sel = ClaudeSelection(page) ?? (_lastTextSel is { } ls && ls.Page == page ? ls.Text : null);
         return new(program, title, sel, texts, fields, choices, buttons.Concat(menus).GroupBy(b => b.Name).Select(g => g.First()).ToList());
     }
+
+    /// <summary>T-0802: sichtbar heißt – das Element und alle logischen Eltern sind sichtbar (eine ausgeblendete Elternfläche blendet auch ihre Knöpfe aus).
+    /// Korrekturrunde 1 (M1): auch ein eingeklappter Expander und ein nicht gewählter Reiter (TabItem) blenden ihren Inhalt aus – sie setzen kein
+    /// IsVisible. Hängt das Element im visuellen Baum, muss es außerdem wirklich sichtbar sein (IsEffectivelyVisible).</summary>
+    public static bool ClaudeSichtbar(Control c)
+    {
+        foreach (var a in c.GetSelfAndLogicalAncestors().OfType<Control>())
+        {
+            if (!a.IsVisible) return false;
+            if (!ReferenceEquals(a, c) && a is Expander { IsExpanded: false } or TabItem { IsSelected: false }) return false;
+        }
+        return !c.IsAttachedToVisualTree() || c.IsEffectivelyVisible;
+    }
+
+    /// <summary>T-0802: bedienbar heißt – sichtbar (<see cref="ClaudeSichtbar"/>), selbst und alle logischen Eltern nicht gesperrt; ein Menüeintrag, der im
+    /// Systemstil einen Knopf spiegelt (<see cref="OsSpiegel"/>), nur wenn auch dieser Knopf bedienbar ist. Gilt für Plan-Weg, Seitenlesen und Brücke.</summary>
+    public static bool ClaudeBedienbar(Control c) => ClaudeSichtbar(c) && ClaudeFrei(c) && (c is not MenuItem { Tag: OsSpiegel s } || ClaudeSichtbar(s.Knopf));
+
+    /// <summary>T-0802: frei heißt – nicht gesperrt, weder selbst noch über eine logische Elternfläche, bei einem Menüspiegel auch der Knopf nicht.
+    /// Seitenlesen listet nur freie Elemente (gesperrt = auch für Claude tabu); Elemente in einem ausgeblendeten Bereich (z. B. einem anderen Reiter)
+    /// bleiben in der Liste, damit Claude erst den Reiter wählen kann – ausgeführt wird ein Schritt aber nur, wenn er dann <see cref="ClaudeBedienbar"/> ist.</summary>
+    public static bool ClaudeFrei(Control c) =>
+        c.IsEffectivelyEnabled && c.GetSelfAndLogicalAncestors().OfType<InputElement>().All(a => a.IsEnabled)
+        && (c is not MenuItem { Tag: OsSpiegel s } || ClaudeFrei(s.Knopf));
 
     /// <summary>Alle Elemente der Seite – auch die in Aufklapp-Menüs (Flyout) von Knöpfen, die erst beim Aufklappen sichtbar werden.</summary>
     static IEnumerable<Control> PageControls(Control root)
@@ -230,14 +259,19 @@ public partial class MainWindow
         {
             var root = ActivePageRoot;
             var target = root is null ? null : PageControls(root).FirstOrDefault(c => c.Name == s.Target && !InsideClaude(c));
-            if (target is not null) { ClaudeFlash(target); if (ClaudeStepDelay > 0) await Task.Delay(ClaudeStepDelay); } // Claude zeigt, wo es arbeitet
             var text = ClaudeActions.Describe(s, plan.State);
+            // T-0802: gesperrt oder ausgeblendet – auch nur über eine Elternfläche oder den gespiegelten Knopf – heißt „nicht bedienbar“, nie „erledigt“
+            if (target is not null && !ClaudeBedienbar(target)) { failed.Add(text + " – nicht bedienbar (gesperrt oder ausgeblendet)"); continue; }
+            if (target is not null) { ClaudeFlash(target); if (ClaudeStepDelay > 0) await Task.Delay(ClaudeStepDelay); } // Claude zeigt, wo es arbeitet
             // T-0780 (3. Gegenprüfung): jeder Plan-Schritt durch denselben Wächter wie die MCP-Brücke (Quellen-Sperre, Zitatprüfung, gesperrte Felder) – Verstoß: zurück und Plan endet
-            var ok = false;
+            var ok = false; var nichtBedienbar = false;
             var why = await KiStepGuarded(plan.Page, async () =>
             {
+                // T-0802 Korrekturrunde 1 (K1): während der Anzeige-Pause kann sich die Seite ändern – direkt vor dem Klick noch einmal prüfen
+                if (target is not null && !ClaudeBedienbar(target)) { nichtBedienbar = true; return; }
                 switch (s.Kind, target)
                 {
+                    case ("klick", Expander ex): ex.IsExpanded = !ex.IsExpanded; ok = true; break; // T-0802 Korrekturrunde 1 (M1): Bereich auf-/zuklappen
                     case ("feld", TextBox tb) when tb.IsEffectivelyEnabled: tb.Focus(); tb.Text = s.Value; ok = true; break; // wie getippt – beim Verlassen übernimmt das Programm
                     case ("wahl", ComboBox cb) when cb.IsEffectivelyEnabled && cb.Items.FirstOrDefault(i => ItemText(i).Equals(s.Value, StringComparison.OrdinalIgnoreCase)) is { } item: cb.SelectedItem = item; ok = true; break;
                     case ("klick", Button b) when b.IsEffectivelyEnabled: b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); ok = true; break;
@@ -247,6 +281,7 @@ public partial class MainWindow
                 await _ui.InvokeAsync(() => { }, DispatcherPriority.Background); // Seite zeichnet sich nach jedem Schritt neu
             });
             if (why is not null) { failed.Add(text + " – zurückgenommen: " + why); stopped = why; break; }
+            if (nichtBedienbar) { failed.Add(text + " – nicht bedienbar (gesperrt oder ausgeblendet)"); continue; }
             if (ok) done.Add(text); else failed.Add(text);
         }
         if (doc is not null)

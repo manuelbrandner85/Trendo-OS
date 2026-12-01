@@ -47,7 +47,7 @@ public partial class MainWindow
         if (EngineRunOverride is { } o) return o(exe, args);
         if (_opt.Isolated) return (-1, "Testmodus: keine Engine gestartet.");
         var r = Cli.Run(exe, args, cwd, timeoutMs);
-        return (r.Exit, r.Out + "\n" + r.Err);
+        return (r.Incomplete && r.Exit == 0 ? Cli.IncompleteExit : r.Exit, r.Out + "\n" + r.Err); // T-0802 K2: unvollständige Ausgabe ist kein Erfolg
     }
 
     /// <summary>Trendo-Spiel (gebauter Plattformer) als Unity- oder Godot-Projekt anlegen.</summary>

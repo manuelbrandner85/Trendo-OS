@@ -46,7 +46,7 @@ public partial class MainWindow
         if (!DarfAusfuehrenStill("verbindung " + Path.GetFileName(exe), out var nein)) return (-1, nein); // T-0764 (6. Prüfrunde B): gh/git/claude (Erweiterungen, Hooks, Agent)
         if (ConnRunOverride is { } o) return await o(exe, args, cwd, env, visible);
         if (_opt.Isolated) throw new InvalidOperationException("Testmodus: es wird kein echtes Programm gestartet.");
-        if (!visible) { var r = await Task.Run(() => Cli.Run(exe, args, cwd, 300000, env.ToDictionary())); return (r.Exit, r.Out + "\n" + r.Err); }
+        if (!visible) { var r = await Task.Run(() => Cli.Run(exe, args, cwd, 300000, env.ToDictionary())); return (r.Incomplete && r.Exit == 0 ? Cli.IncompleteExit : r.Exit, r.Out + "\n" + r.Err); } // T-0802: unvollständige Ausgabe ist kein Erfolg
         var psi = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = false, WorkingDirectory = cwd };
         foreach (var a in args) psi.ArgumentList.Add(a);
         foreach (var (k, v) in env) psi.Environment[k] = v;

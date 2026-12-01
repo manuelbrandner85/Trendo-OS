@@ -182,6 +182,11 @@ public static partial class Web
     // P20 Defender
     public const string MpCmdRun = @"%ProgramFiles%\Windows Defender\MpCmdRun.exe";
     public static List<string> DefenderArgs(string file) => ["-Scan", "-ScanType", "3", "-File", file, "-DisableRemediation"];
+    /// <summary>T-0802 K2: Ergebnis eines Defender-Laufs. Unvollständig gelesene Ausgabe heißt „Ergebnis unbekannt“ – nie „Keine Bedrohung gefunden“.</summary>
+    public static string DefenderResult(Cli.Result r) => r.Incomplete
+        ? "Prüfung nicht abgeschlossen: Die Ausgabe von Defender kam nicht vollständig an – das Ergebnis ist unbekannt. Datei bitte noch nicht öffnen und die Prüfung wiederholen."
+        : DefenderResult(r.Exit, r.Out + r.Err);
+
     public static string DefenderResult(int exit, string output) => exit switch
     {
         0 => "Keine Bedrohung gefunden.", 2 => "Achtung: Defender hat eine Bedrohung gefunden. Datei nicht öffnen – am besten in die Quarantäne.",

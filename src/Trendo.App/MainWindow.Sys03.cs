@@ -67,7 +67,7 @@ public partial class MainWindow
                 {
                     if (mp is null || !File.Exists(mp)) throw new InvalidOperationException("Nicht möglich: Windows Defender ist hier nicht vorhanden (BLOCKED).");
                     var r = Cli.Run(mp, Web.DefenderArgs(Clean(qf)), timeoutMs: 300000); _core.Audit.Append("app", "defender.scan", $"{Path.GetFileName(Clean(qf))} exit={r.Exit}");
-                    Say(Web.DefenderResult(r.Exit, r.Out + r.Err), V);
+                    Say(Web.DefenderResult(r), V); // T-0802 K2: bei unvollständiger Ausgabe nie „Keine Bedrohung gefunden“
                 }))), ql)));
         return NetzPage("Sicher prüfen", sp);
     }

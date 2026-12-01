@@ -143,6 +143,7 @@ public partial class MainWindow
                     case ToggleButton t when t.IsEffectivelyEnabled: t.IsChecked = t.IsChecked != true; break;
                     case Button b when b.IsEffectivelyEnabled: b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); break;
                     case MenuItem m when m.IsEffectivelyEnabled: m.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); break;
+                    case Expander ex when ex.IsEffectivelyEnabled: ex.IsExpanded = !ex.IsExpanded; break; // T-0802 Korrekturrunde 1: Bereich auf-/zuklappen
                     default: return McpResult.Fail("Dieses Element lässt sich gerade nicht drücken.");
                 }
                 await Pump();
@@ -281,6 +282,8 @@ public partial class MainWindow
     {
         var name = c.Name ?? "";
         if (name.StartsWith("claude-", StringComparison.Ordinal) || name.StartsWith("ki-cloud-use-", StringComparison.Ordinal)) return McpResult.Fail("Rechte von Claude ändert nur der Nutzer selbst.");
+        // T-0802: gesperrt oder ausgeblendet (auch über eine Elternfläche oder den gespiegelten Knopf) – nicht bedienbar, nichts passiert
+        if (!ClaudeBedienbar(c)) return McpResult.Fail("Dieses Element ist gerade gesperrt oder ausgeblendet – nicht bedienbar.");
         if ((_core.Approvals.Pending().Count > 0 || ClaudeActions.NeedsConsent(BridgeLabel(c), name, BridgeDoc(run) is not null)) && !await BridgeConsent(run, what)) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
         return null;
     }
@@ -447,6 +450,7 @@ public partial class MainWindow
     {
         Button b => ButtonText(b),
         MenuItem m => MenuLabel(m), // T-0800 K1: nicht Header.ToString() („Avalonia.Controls.Grid“, „Lö_schen“)
+        Expander ex => ex.Header as string ?? (ex.Header as TextBlock)?.Text ?? "", // T-0802
         TextBox t => t.PlaceholderText ?? Avalonia.Automation.AutomationProperties.GetName(t) ?? "",
         ContentControl cc when cc.Content is string s => s,
         _ => Avalonia.Automation.AutomationProperties.GetName(c) ?? "",
@@ -465,6 +469,7 @@ public partial class MainWindow
                 case Slider s: { var o = Item("regler", s); o["wert"] = s.Value; o["min"] = s.Minimum; o["max"] = s.Maximum; items.Add(o); break; }
                 case NumericUpDown n: { var o = Item("zahl", n); o["wert"] = n.Value?.ToString(System.Globalization.CultureInfo.InvariantCulture); items.Add(o); break; }
                 case MenuItem m when BridgeLabel(m).Length > 0: items.Add(Item("menue", m)); break;
+                case Expander ex when ex.Name is { Length: > 0 }: { var o = Item("bereich", ex); o["wert"] = ex.IsExpanded ? "aufgeklappt" : "eingeklappt"; items.Add(o); break; } // T-0802: mit „klicken“ auf-/zuklappen
                 case SelectingItemsControl l: { var o = Item("auswahl", l); o["wert"] = l.SelectedItem is { } si ? ItemText(si) : null; o["eintraege"] = new JsonArray(l.Items.Select(ItemText).Where(x => x.Length > 0).Take(200).Select(x => (JsonNode)x).ToArray()); items.Add(o); break; }
                 case ToggleButton t: { var o = Item("schalter", t); o["wert"] = t.IsChecked == true; items.Add(o); break; }
                 case Button b when !(b.Name ?? "").StartsWith("claude-", StringComparison.Ordinal) && b.Name is not ("btn-help" or "ki-menu") && BridgeLabel(b).Length > 0: items.Add(Item("knopf", b)); break;

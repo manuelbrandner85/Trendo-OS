@@ -61,11 +61,12 @@ public static class ExtensionSandbox
     public const string CompileBusy = "Trendo übersetzt noch eine andere Erweiterung – bitte gleich noch einmal versuchen.";
 
     /// <summary>Übersetzen mit Platz im gemeinsamen Kontingent; der Platz wird erst frei, wenn die Übersetzung wirklich fertig ist.</summary>
-    static Task<Module> CompileAsync(Engine engine, byte[] wasm) => Task.Run(() =>
+    // T-0802: auf eigenem Thread – unter Volllast startete das Übersetzen über den Thread-Pool sonst erst nach Sekunden und lief in die Zeitgrenze.
+    static Task<Module> CompileAsync(Engine engine, byte[] wasm) => Task.Factory.StartNew(() =>
     {
         try { return Module.FromBytes(engine, "erweiterung", wasm); }
         finally { CompileSlots.Release(); }
-    });
+    }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
     /// <summary>Erlaubte WASI-Funktionen. Bewusst nicht dabei: sock_* (Netz), poll_oneoff (Warten ohne Zeitgrenze), path_symlink/path_link/path_readlink.</summary>
     public static readonly string[] AllowedImports =

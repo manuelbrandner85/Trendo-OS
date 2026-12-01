@@ -294,7 +294,7 @@ public partial class MainWindow
             head = pkg.Ok && pkg.ProbeOk ? $"✓ Paket fertig ({DevBuild.Size(pkg.ZipBytes)} ZIP) – Startprobe bestanden" : pkg.Ok ? "✗ Paket fertig, aber die Startprobe ist nicht gelungen" : cancelled ? "■ Abgebrochen – das Verpacken wurde beendet." : "✗ " + pkg.Message;
             if (pkg.Ok) _ceTab = "paket";
         }
-        else head = r.Ok ? "✓ Fertig (Exit 0)" : cancelled ? "■ Abgebrochen – das Programm wurde beendet." : $"✗ Exit {r.Exit}";
+        else head = r.Ok ? "✓ Fertig (Exit 0)" : cancelled ? "■ Abgebrochen – das Programm wurde beendet." : r.Incomplete ? "✗ " + Cli.IncompleteText : $"✗ Exit {r.Exit}"; // T-0802
         if (cancelled && what != "publish") head = "■ Abgebrochen – das Programm wurde beendet.";
         if (what == "build" && !cancelled) head = r.Ok ? $"✓ Gebaut (Exit 0){(_ceProblems.Count > 0 ? $" – {_ceProblems.Count} Hinweise" : "")}" : $"✗ Bauen fehlgeschlagen (Exit {r.Exit}) – {_ceProblems.Count(x => x.Error)} Fehler";
         if (!r.Ok && !cancelled && _ceProblems.Any(x => x.Error) && what != "test") _ceTab = "fehler";
