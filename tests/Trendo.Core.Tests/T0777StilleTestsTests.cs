@@ -26,6 +26,36 @@ public class T0777StilleTests
         var bad = Sources().SelectMany(f => File.ReadAllLines(f).Select((l, i) => (l, i)).Where(x => LogAndReturn.IsMatch(x.l)).Select(x => $"{Path.GetFileName(f)}:{x.i + 1}: {x.l.Trim()}")).ToList();
         Assert.True(bad.Count == 0, "still bestehende Tests:\n" + string.Join("\n", bad));
     }
+    // T-0805 (offener Punkt T-0777 b): „nur unter Windows“ still mit return beendet zählt unter Linux als bestanden
+    static readonly Regex TheoryHead = new(@"\[(?:Avalonia)?Theory\([^\n]*\]\s*\n(?:\s*\[[^\n]*\]\s*\n)*\s*public [^\n]*\)\s*\n\s*\{\s*\n((?:[^\n]*\n){0,5})");
+    static readonly Regex SilentOs = new(@"if \(!OperatingSystem\.Is\w+\(\)\)\s*(?:return;|\{\s*return;\s*\})"); // erlaubt: { Ueberspringen.Weil(…); return; } – CA1416 erkennt die Schranke
+
+    /// <summary>T-0805: Fundstellen „if (!OperatingSystem.IsX()) return;“ am Anfang eines Tests (Fact oder Theory).</summary>
+    internal static List<string> StilleBetriebssystemSchalter()
+    {
+        var bad = new List<string>();
+        foreach (var f in Sources())
+        {
+            var t = File.ReadAllText(f).Replace("\r\n", "\n");
+            foreach (var head in new[] { TestHead, TheoryHead })
+                foreach (Match m in head.Matches(t))
+                {
+                    var start = t[..m.Groups[1].Index].Count(c => c == '\n') + 1;
+                    var lines = m.Groups[1].Value.Split('\n');
+                    for (var i = 0; i < lines.Length; i++)
+                        if (SilentOs.IsMatch(lines[i])) bad.Add($"{Path.GetRelativePath(Repo(), f)}:{start + i}: {lines[i].Trim()}");
+                }
+        }
+        return bad;
+    }
+
+    [Fact(DisplayName = "T-0805 (T-0777 b): kein Test kehrt auf einem anderen Betriebssystem still mit return zurück – er meldet „übersprungen“")]
+    public void No_silent_os_gate()
+    {
+        var bad = StilleBetriebssystemSchalter();
+        Assert.True(bad.Count == 0, $"{bad.Count} still bestehende Betriebssystem-Schalter:\n" + string.Join("\n", bad));
+    }
+
     static readonly Regex SwallowedNet = new(@"catch \((?:HttpRequestException|TaskCanceledException)\) \{ \}");
     // Ausnahme mit Grund: ein zu großer Upload darf die Verbindung beenden statt 413 zu melden; danach prüft der Test, dass keine Datei entstand
     static readonly string[] SwallowAllowed = ["PhoneSendT0767Tests.cs"];

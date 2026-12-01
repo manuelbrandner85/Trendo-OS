@@ -132,7 +132,7 @@ public class T0801AltRest_Ui(ITestOutputHelper log)
     [AvaloniaFact(DisplayName = "T-0801 P5: Endpfad der App löst eine Junction auch in einem Pfad mit über 1024 Zeichen auf (vorher blieb er unaufgelöst)")]
     public void Langer_pfad_app()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Assert.Skip("Übersprungen – nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var root = Path.Combine(Path.GetTempPath(), "trendo-T0801-lang-" + Guid.NewGuid().ToString("N")[..8]);
         var ziel = Path.Combine(root, "ziel"); var link = Path.Combine(root, "verkn");
         Directory.CreateDirectory(ziel);

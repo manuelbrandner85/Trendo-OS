@@ -70,7 +70,7 @@ public class RechteKernFix1
     [Fact(DisplayName = "T-0764 M4 echt (nur lesen): Windows löst eine Junction zum Ziel auf und kennt den Datenträger des Systemlaufwerks")]
     public void Auswurf_Aufloesung_echt()
     {
-        if (!OperatingSystem.IsWindows()) return; // nicht anwendbar
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden // nicht anwendbar
         using var f = new Fixture();
         var target = Path.Combine(f.Root, "ziel"); Directory.CreateDirectory(target);
         var junction = Path.Combine(f.Root, "verknuepft");

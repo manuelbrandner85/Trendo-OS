@@ -41,7 +41,7 @@ public class T0755_Ui
     [AvaloniaFact(DisplayName = "T-0755 SYS-04 UI (ERSETZT: Testprogramm statt winget): Rückfrage zeigt den Befehl; Lauf zeigt Befehl, Fortschritt und Ausgabe live, schreibt ein Protokoll und prüft nach; Abbrechen beendet den Lauf")]
     public async Task AppCenter_run_visible()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Assert.Skip("Übersprungen – nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var (w, l, root) = Ui.Open();
         try
         {
@@ -195,7 +195,7 @@ public class T0755_Ui
     [AvaloniaFact(DisplayName = "T-0755 SPEC-12 UI (echte Dateien, echte Signaturprüfung): „System prüfen“ zeigt Ampel, Datei, Herausgeber, Erklärung; Filter; Bericht als HTML/CSV; nichts wird verändert")]
     public async Task System_scan_page()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Assert.Skip("Übersprungen – nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var (w, l, root) = Ui.Open();
         var start = Path.Combine(root, "Autostart"); Directory.CreateDirectory(start);
         var unsigned = Path.Combine(start, "testprogramm.exe"); File.Copy(typeof(SystemScan).Assembly.Location, unsigned);

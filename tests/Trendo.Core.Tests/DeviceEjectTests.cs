@@ -77,7 +77,7 @@ public class SYS07_Auswerfen
     [Fact(DisplayName = "SYS-07 T-0764 echt: Windows-Auswurf (cfgmgr32) für ein nicht vorhandenes Laufwerk meldet „nicht gefunden“ und wirft nichts aus")]
     public void Echt_nicht_vorhanden()
     {
-        if (!OperatingSystem.IsWindows()) return; // nicht anwendbar (kein Windows bzw. kein freier Buchstabe)
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden // nicht anwendbar (kein Windows bzw. kein freier Buchstabe)
         var used = DriveInfo.GetDrives().Select(d => char.ToUpperInvariant(d.Name[0])).ToHashSet();
         var free = "QRSTUVWXYZ".FirstOrDefault(c => !used.Contains(c));
         if (free == default) return; // nicht anwendbar (kein Windows bzw. kein freier Buchstabe)
@@ -91,7 +91,7 @@ public class SYS07_Auswerfen
     [Fact(DisplayName = "SYS-07 T-0764 echt (nur lesen): Zuordnung Laufwerk → Gerät über SetupAPI findet den Datenträger des Systemlaufwerks – ohne Auswurf")]
     public void Echt_Zuordnung_nur_lesen()
     {
-        if (!OperatingSystem.IsWindows()) return; // nicht anwendbar
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden // nicht anwendbar
         var sys = Path.GetPathRoot(Environment.SystemDirectory)!;
         Assert.NotEqual(0u, new WindowsDriveEjector().ResolveDeviceInstance(sys));
         Assert.True(new DriveInfo(sys).IsReady);

@@ -117,7 +117,7 @@ public class RechteKernFix4
     [Fact(DisplayName = "T-0764 M2 echt (nur lesen): Signaturprüfung mit Herausgeber-Abgleich – nur echte, passend signierte Datei zählt")]
     public void Signatur_Herausgeber()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var code = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Microsoft VS Code", "Code.exe");
         if (!File.Exists(code)) { Ueberspringen.Weil("VS Code ist nicht im Benutzerordner installiert – Authenticode-Teil nicht prüfbar."); return; } // VS Code nicht im Benutzerordner installiert – dieser Teil ist hier nicht prüfbar
         Assert.True(ProgramTrust.InFixedLocation(code)); // echte Authenticode-Prüfung über WinVerifyTrust, Herausgeber Microsoft Corporation

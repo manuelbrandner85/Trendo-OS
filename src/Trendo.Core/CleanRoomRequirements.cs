@@ -160,7 +160,7 @@ public static partial class CleanRoom
             var r = await Cli.RunStreamAsync(cmd.Exe, cmd.Args, cmd.Cwd, null, ct, timeoutMs, onStart, cmd.Env, cmd.Utf8 ? new UTF8Encoding(false) : null).ConfigureAwait(false);
             if (r.Exit == Cli.Cancelled) return (null, "Abgebrochen – der Testlauf wurde beendet.");
             var run = DevBuild.ReadResults(p, results, r.Out + "\n" + r.Err);
-            return (run, $"$ {cmd.Display}\n(Exit {r.Exit}) {run.Summary}");
+            return (run, $"$ {cmd.Display}\n({(r.Ok ? "Exit 0" : Cli.Grund(r))}) {run.Summary}");
         }
         finally { try { if (Directory.Exists(results)) Directory.Delete(results, true); } catch (IOException) { } }
     }

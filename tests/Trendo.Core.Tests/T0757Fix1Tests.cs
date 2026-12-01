@@ -27,7 +27,7 @@ public class T0757Fix1Tests(ITestOutputHelper output)
     [Fact(DisplayName = "T-0757 Fix1 HOCH: cmd-Varianten (call, /r, /q/c, if, for, start mit Schaltern, start/min, @ , ; /cpowershell), Pfade mit Leerzeichen, conhost mit Schaltern und forfiles sind rot")]
     public void Hoch_cmd_varianten_rot()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var cmd = Sys("cmd.exe"); var pwsh = @"C:\Program Files\PowerShell\7\pwsh.exe";
         foreach (var c in new[]
         {
@@ -57,7 +57,7 @@ public class T0757Fix1Tests(ITestOutputHelper output)
     [Fact(DisplayName = "T-0757 Fix1 MITTEL 2: auch mshta, pcalua, rundll32, bash und node, die PowerShell mit verschlüsseltem Befehl starten, sind rot")]
     public void Mittel_andere_startprogramme_rot()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         foreach (var c in new[]
         {
             $"{Sys("mshta.exe")} vbscript:Execute(\"CreateObject(\"\"WScript.Shell\"\").Run \"\"powershell -enc {B64}\"\",0:close\")",

@@ -14,7 +14,7 @@ public class T0755_Fix2
     [Fact(DisplayName = "T-0755 Fix2 HOCH (echte Datei): umbenannte Kopie von regsvr32.exe unter %LOCALAPPDATA%\\Programs mit /i:http-Aufruf ist rot, auch ohne Netz-Adresse")]
     public void Renamed_regsvr32_copy_is_red()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "trendo-t0755-test-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(dir);
         try
@@ -37,7 +37,7 @@ public class T0755_Fix2
     [Fact(DisplayName = "T-0755 Fix2 MITTEL: Werkzeuge außerhalb der alten Liste – odbcconf, pcalua, SyncAppvPublishingServer, hh – nie grün; URL macht jeden Eintrag mindestens gelb")]
     public void More_tools_and_any_url()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         Ampel L(string cmd) => SystemScan.Assess(Run(cmd), Ms).Light;
         Assert.Equal(Ampel.Rot, L(@"odbcconf /a {REGSVR C:\Users\Public\x.dll}"));
         Assert.Equal(Ampel.Rot, L(@"pcalua -a C:\Users\Public\x.exe"));
@@ -59,7 +59,7 @@ public class T0755_Fix2
     [Fact(DisplayName = "T-0755 Fix2 NIEDRIG: /enc und Gedankenstrich-Varianten als versteckter Befehl; Versionen mit < > oder Unknown nicht bestätigt; genaue Herausgeber-Varianten")]
     public void Small_fixes()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var ps = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
         const string B64 = "SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA";
         foreach (var sw in new[] { "/enc", "–enc", "—EncodedCommand", "/e" })

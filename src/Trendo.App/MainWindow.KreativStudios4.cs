@@ -228,7 +228,7 @@ public partial class MainWindow
                 : Task.Run(() => Cli.Run(cmd.Exe, cmd.Args, r, limit * 1000, env, kind.Id == "python" ? new UTF8Encoding(false) : null)));
             var all = (res.Out + "\n" + res.Err).Trim();
             if (all.Length > 20000) all = "… (gekürzt)\n" + all[^20000..];
-            var head = res.Ok ? "✓ Tests bestanden (Exit 0)" : res.Exit == -2 ? $"✕ Zeitlimit ({limit} s) überschritten – abgebrochen" : res.Exit == -1 ? "✕ Ließ sich nicht starten" : $"✕ Exit {res.Exit}";
+            var head = res.Ok ? "✓ Tests bestanden (Exit 0)" : res.Exit == -2 ? $"✕ Zeitlimit ({limit} s) überschritten – abgebrochen" : res.Exit == -1 ? "✕ Ließ sich nicht starten" : "✕ " + Cli.Grund(res); // T-0805: nie „✕ Exit 0“
             _caOut = $"{head}\n$ {cmd.Display}\n\n{all}";
             _progMsg[CodeAiKey] = head;
             _core.Audit.Append(Principal.LocalOwner.Name, "code-ki.test", $"{Path.GetFileName(r)} {cmd.Exe} exit={res.Exit}");

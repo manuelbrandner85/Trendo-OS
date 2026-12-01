@@ -25,7 +25,7 @@ public class T0770Korrektur3PfadTests
     [Fact(DisplayName = "T-0770 M-1: FinalPath löst ein subst-Laufwerk auf den echten Ordner auf")]
     public void FinalPath_resolves_subst()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var tmp = Directory.CreateTempSubdirectory("trendo-t0770-subst2-").FullName;
         var echt = Path.Combine(tmp, "echt"); Directory.CreateDirectory(Path.Combine(echt, "TrendoOS"));
         var drive = $"{FreeLetter() ?? throw new InvalidOperationException("kein freier Laufwerksbuchstabe")}:";
@@ -47,7 +47,7 @@ public class T0770Korrektur3PfadTests
     [Fact(DisplayName = "T-0770 M-2: MigrateLegacy verschiebt nichts, wenn der Altordner eine Verknüpfung ist oder in einer liegt")]
     public void Migrate_refuses_links()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var tmp = Directory.CreateTempSubdirectory("trendo-t0770-migr-").FullName;
         var fremd = Path.Combine(tmp, "fremd"); Directory.CreateDirectory(Path.Combine(fremd, "alt")); File.WriteAllText(Path.Combine(fremd, "alt", "daten.txt"), "bleibt");
         File.WriteAllText(Path.Combine(fremd, "einstellung.txt"), "bleibt");

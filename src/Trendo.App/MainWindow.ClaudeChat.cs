@@ -405,7 +405,7 @@ public partial class MainWindow
         // Claude kennt das offene Programm: Seite lesen (nur wenn sie gerade offen ist) – Felder, Auswahl, Knöpfe; Claude kann es dann auch bedienen
         var pageState = !check && CurrentView == dock.Page ? ClaudeReadPage(dock.Page) : null;
         context ??= pageState is { } ps0 ? ps0.Program + (ps0.Title.Length > 0 ? " – " + ps0.Title : "") + (ps0.Selected is { Length: > 0 } sl0 ? $"; markiert: „{(sl0.Length > 80 ? sl0[..80] + " …" : sl0)}“" : "") : null;
-        var prompt = text + (attached.Count > 0 ? "\n\n(Angehängt: " + string.Join(", ", attached) + ")" : "") + (context is not null ? "\n\n[Gerade im Studio: " + context + "]" : "") + (pageState is not null ? ClaudeActions.Prompt(pageState, !CLimit.Active(DateTimeOffset.Now)) : "") /* T-0802 K4: ohne Claude-Werkzeuge kein Verweis auf seite_lesen */;
+        var prompt = text + (attached.Count > 0 ? "\n\n(Angehängt: " + string.Join(", ", attached) + ")" : "") + (context is not null ? "\n\n[Gerade im Studio: " + context + "]" : "") + (pageState is not null ? ClaudeActions.Prompt(pageState, !CLimit.Active(DateTimeOffset.Now) && ClaudeNoClicks) : "") /* T-0802 K4: ohne Claude-Werkzeuge kein Verweis auf seite_lesen. T-0805: „seite_lesen“ gibt es nur über die Trendo-Brücke – und die öffnet nur bei „ohne Klicks“ (ClaudeBridgeOpen); vorher genügte „kein Limit“ */;
         if (shot is not null) attached.Add(shot);
         chat = chats.Add(studio, chat.Id, new ClaudeChats.Msg(check ? "check" : "user", text, [], DateTimeOffset.Now, null, 0, attached.Count > 0 ? attached : null, context));
         ui.Input.Text = ""; ui.Running = true; ui.Cts = new CancellationTokenSource();
@@ -502,6 +502,8 @@ public partial class MainWindow
                 if (usesBlender) mcpFile = ClaudeStudioMcp(folder, dock.Studio, out _); // Port der Verbindung (M3: kann gewechselt haben) in die .mcp.json
                 await using var bridge = await ClaudeBridgeOpen(dock, folder, chat.Id); // Claude bedient die Programme selbst
                 bridged = bridge is not null;
+                // T-0805: Brücke ließ sich nicht öffnen – dann auch im Prompt kein Verweis auf ihr Werkzeug „seite_lesen“
+                if (!bridged && pageState is not null) prompt = prompt.Replace(ClaudeActions.Prompt(pageState, true), ClaudeActions.Prompt(pageState, false));
                 var sys2 = (bridge is null ? system : system + TrendoMcp.HandsFreeRule) + (usesBlender ? "\n" + StudioMcp.BlenderRule(blenderMaySave) : "");
                 await Task.Run(() => ClaudeRun(ClaudeWithMcp(ClaudeCode.Args(prompt, ClaudeCode.Phase.Chat, chat.Session, sys2, model is { Length: > 0 } ? model : null, chat.FullWith(ClaudeAlways) ? ClaudeCode.Level.Voll : ClaudeCode.Level.Sicher), mcpFile, bridge?.ConfigFile), folder, OnLine, ui.Cts.Token));
             }

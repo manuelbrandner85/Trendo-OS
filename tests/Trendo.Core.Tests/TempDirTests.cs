@@ -33,7 +33,7 @@ public class TempDirTests
     [Fact(DisplayName = "T-0729: Löschen wartet, bis eine gesperrte Datei frei wird (wie bei Chrome/LibreOffice)")]
     public async Task Delete_retries_locked_file()
     {
-        if (!OperatingSystem.IsWindows()) return; // Sperren mit FileShare.None gibt es so nur unter Windows
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden // Sperren mit FileShare.None gibt es so nur unter Windows
         var t = TempDir.Create("trendo-chrome-");
         var f = Path.Combine(t.Path, "Default", "Cookies"); Directory.CreateDirectory(Path.GetDirectoryName(f)!);
         var lockStream = new FileStream(f, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
@@ -52,7 +52,7 @@ public class TempDirTests
     [Fact(DisplayName = "T-0729: DeleteAsync wartet auf gesperrte Dateien, ohne den aufrufenden Thread zu blockieren")]
     public async Task DeleteAsync_does_not_block()
     {
-        if (!OperatingSystem.IsWindows()) return; // Sperren mit FileShare.None gibt es so nur unter Windows
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden // Sperren mit FileShare.None gibt es so nur unter Windows
         var t = TempDir.Create("trendo-chrome-");
         var f = Path.Combine(t.Path, "Default", "Cookies"); Directory.CreateDirectory(Path.GetDirectoryName(f)!);
         var lockStream = new FileStream(f, FileMode.Create, FileAccess.ReadWrite, FileShare.None);

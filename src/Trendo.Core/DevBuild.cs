@@ -432,7 +432,7 @@ public static partial class DevBuild
                         "-p:DebugType=none", "-p:DebugSymbols=false", "--nologo", "-v", "m", "-o", dir], p.Root, NetEnv, true);
                     line("$ " + cmd.Display);
                     var r = await Cli.RunStreamAsync(cmd.Exe, cmd.Args, cmd.Cwd, line, ct, 900000, null, cmd.Env, new UTF8Encoding(false)).ConfigureAwait(false);
-                    if (!r.Ok) return Package.Fail(r.Exit == Cli.Cancelled ? "Abgebrochen." : $"Das Verpacken ist fehlgeschlagen (Exit {r.Exit}). Die Meldungen stehen in der Ausgabe.");
+                    if (!r.Ok) return Package.Fail(r.Exit == Cli.Cancelled ? "Abgebrochen." : $"Das Verpacken ist fehlgeschlagen ({Cli.Grund(r)}). Die Meldungen stehen in der Ausgabe.");
                     var name = Path.GetFileNameWithoutExtension(p.Main);
                     start = OperatingSystem.IsWindows() ? Directory.GetFiles(dir, "*.exe").OrderByDescending(f => string.Equals(Path.GetFileNameWithoutExtension(f), name, StringComparison.OrdinalIgnoreCase)).ThenByDescending(f => new FileInfo(f).Length).FirstOrDefault()
                         : File.Exists(Path.Combine(dir, name)) ? Path.Combine(dir, name) : null;
@@ -493,14 +493,14 @@ public static partial class DevBuild
                 {
                     if (!OperatingSystem.IsWindows()) try { File.SetUnixFileMode(start, File.GetUnixFileMode(start) | UnixFileMode.UserExecute); } catch (IOException) { }
                     var r = await Cli.RunStreamAsync(start, [], tmp, line, ct, 60000).ConfigureAwait(false);
-                    return (r.Ok, r.Ok ? $"gestartet aus leerem Ordner, Exit 0. Ausgabe: {First(r.Out)}" : $"Exit {r.Exit}. {First(r.Err + "\n" + r.Out)}");
+                    return (r.Ok, r.Ok ? $"gestartet aus leerem Ordner, Exit 0. Ausgabe: {First(r.Out)}" : $"{Cli.Grund(r)}. {First(r.Err + "\n" + r.Out)}");
                 }
                 case Kind.Python or Kind.Node:
                 {
                     if (Missing(p.Kind == Kind.Python ? "python" : "node") is { } m) return (false, m);
                     var r = OperatingSystem.IsWindows() ? await Cli.RunStreamAsync("cmd", ["/c", start], tmp, line, ct, 60000).ConfigureAwait(false)
                         : await Cli.RunStreamAsync("sh", [start], tmp, line, ct, 60000).ConfigureAwait(false);
-                    return (r.Ok, r.Ok ? $"Startskript aus leerem Ordner gestartet, Exit 0. Ausgabe: {First(r.Out)}" : $"Exit {r.Exit}. {First(r.Err + "\n" + r.Out)}");
+                    return (r.Ok, r.Ok ? $"Startskript aus leerem Ordner gestartet, Exit 0. Ausgabe: {First(r.Out)}" : $"{Cli.Grund(r)}. {First(r.Err + "\n" + r.Out)}");
                 }
                 case Kind.Web:
                 {

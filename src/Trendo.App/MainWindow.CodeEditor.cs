@@ -273,7 +273,7 @@ public partial class MainWindow
         _ceRunCts = null; cts.Dispose();
         var action = what switch { "test" => "code.test", "build" => "code.build", "publish" => "code.publish", "terminal" => "code.terminal.ende", _ => "code.run" };
         _core.Audit.Append(Principal.LocalOwner.Name, action, $"{Path.GetFileName(root)} exit={r.Exit}{(cancelled ? " abgebrochen" : "")}");
-        if (term) { _ceTerm += (r.Err.Length > 0 && !cancelled ? r.Err.TrimEnd() + "\n" : "") + (cancelled ? "■ Abgebrochen.\n" : $"(Exit {r.Exit})\n"); if (CurrentView == CEK) Show(CEK); return; }
+        if (term) { _ceTerm += (r.Err.Length > 0 && !cancelled ? r.Err.TrimEnd() + "\n" : "") + (cancelled ? "■ Abgebrochen.\n" : $"({(r.Ok ? "Exit 0" : Cli.Grund(r))})\n"); if (CurrentView == CEK) Show(CEK); return; }
         var body = (r.Out + "\n" + r.Err).Trim();
         // Abgebrochen: das Ergebnis des Prozesses ist dann oft leer – die schon laufend gezeigten Zeilen dürfen nicht verschwinden
         if (cancelled && streamed.Length > 0 && !r.Out.Contains(streamed.ToString().Trim(), StringComparison.Ordinal)) body = (streamed.ToString() + (r.Err.Length > 0 && r.Err != r.Out ? "\n" + r.Err : "")).Trim();
@@ -286,7 +286,7 @@ public partial class MainWindow
             var p = DevBuild.Detect(root);
             _ceTests = DevBuild.ReadResults(p, _ceResults, r.Out + "\n" + r.Err);
             if (_ceResults is { } rd) try { Directory.Delete(rd, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-            head = _ceTests.Cases.Count == 0 ? (r.Ok ? "✓ Fertig (Exit 0)" : $"✗ Exit {r.Exit}") : r.Ok && _ceTests.Failed == 0 ? $"✓ Tests bestanden: {_ceTests.Summary}" : $"✗ Tests nicht bestanden: {_ceTests.Summary} (Exit {r.Exit})";
+            head = _ceTests.Cases.Count == 0 ? (r.Ok ? "✓ Fertig (Exit 0)" : "✗ " + Cli.Grund(r)) : r.Ok && _ceTests.Failed == 0 ? $"✓ Tests bestanden: {_ceTests.Summary}" : $"✗ Tests nicht bestanden: {_ceTests.Summary}{Cli.Zusatz(r)}";
             if (_ceTests.Cases.Count > 0) _ceTab = "tests";
         }
         else if (what == "publish" && _cePkg is { } pkg)
@@ -294,9 +294,9 @@ public partial class MainWindow
             head = pkg.Ok && pkg.ProbeOk ? $"✓ Paket fertig ({DevBuild.Size(pkg.ZipBytes)} ZIP) – Startprobe bestanden" : pkg.Ok ? "✗ Paket fertig, aber die Startprobe ist nicht gelungen" : cancelled ? "■ Abgebrochen – das Verpacken wurde beendet." : "✗ " + pkg.Message;
             if (pkg.Ok) _ceTab = "paket";
         }
-        else head = r.Ok ? "✓ Fertig (Exit 0)" : cancelled ? "■ Abgebrochen – das Programm wurde beendet." : r.Incomplete ? "✗ " + Cli.IncompleteText : $"✗ Exit {r.Exit}"; // T-0802
+        else head = r.Ok ? "✓ Fertig (Exit 0)" : cancelled ? "■ Abgebrochen – das Programm wurde beendet." : "✗ " + Cli.Grund(r); // T-0802
         if (cancelled && what != "publish") head = "■ Abgebrochen – das Programm wurde beendet.";
-        if (what == "build" && !cancelled) head = r.Ok ? $"✓ Gebaut (Exit 0){(_ceProblems.Count > 0 ? $" – {_ceProblems.Count} Hinweise" : "")}" : $"✗ Bauen fehlgeschlagen (Exit {r.Exit}) – {_ceProblems.Count(x => x.Error)} Fehler";
+        if (what == "build" && !cancelled) head = r.Ok ? $"✓ Gebaut (Exit 0){(_ceProblems.Count > 0 ? $" – {_ceProblems.Count} Hinweise" : "")}" : $"✗ Bauen fehlgeschlagen ({Cli.Grund(r)}) – {_ceProblems.Count(x => x.Error)} Fehler";
         if (!r.Ok && !cancelled && _ceProblems.Any(x => x.Error) && what != "test") _ceTab = "fehler";
         _ceOut = head + "\n" + body;
         if (CurrentView == CEK) Show(CEK);

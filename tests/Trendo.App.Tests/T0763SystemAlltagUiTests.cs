@@ -168,7 +168,7 @@ public class T0763SystemAlltagUi
     [AvaloniaFact(DisplayName = "X-09 (T-0763, echt): hängendes Trendo-Werkzeug nach Rückfrage beenden (echter Prozess, per Kennung); fremdes Programm bleibt unberührt")]
     public async Task Kill_hanging_own_tool()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Assert.Skip("Übersprungen – nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var (w, _, root) = Ui.Open();
         var tool = Path.Combine(root, "werkzeuge", "haengt", "ping.exe"); Directory.CreateDirectory(Path.GetDirectoryName(tool)!);
         File.Copy(Path.Combine(Environment.SystemDirectory, "PING.EXE"), tool);
@@ -221,7 +221,7 @@ public class T0763SystemAlltagUi
     [AvaloniaFact(DisplayName = "X-02 (T-0763 Fix F4): Verknüpfung im Programmordner erscheint als eigener Hinweis in der Karte und gelb in „Alles prüfen“")]
     public async Task Links_in_app_folder()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Assert.Skip("Übersprungen – nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
         var (w, _, root) = Ui.Open();
         var app = FakeInstall(Path.Combine(root, "inst")); w.InstallDirOverride = app;
         var outside = Path.Combine(root, "draussen"); Directory.CreateDirectory(outside);
