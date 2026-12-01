@@ -13,7 +13,8 @@ namespace Trendo.App;
 /// GNOME: Kopfleiste mit „Neu“ links, „Speichern“ (blau, empfohlene Aktion) und Hauptmenü ☰ rechts, darunter die Werkzeuge; Reiter erst ab zwei Dokumenten.</summary>
 public sealed partial class MainWindow
 {
-    sealed record OsMenuItem(string Name, string Label, string Shortcut, Action Run);
+    /// <summary>T-0800 Korrekturrunde 2: <paramref name="Source"/> ist der Knopf, den der Eintrag spiegelt – sein Sperr- und Sichtbarkeitszustand gilt auch im Menü.</summary>
+    sealed record OsMenuItem(string Name, string Label, string Shortcut, Action Run, Button? Source = null);
     readonly Dictionary<string, (string Title, List<(string Group, List<OsMenuItem> Items)> Menus)> _osAppMenus = [];
     StackPanel? _macMenuHost;
     /// <summary>Menüeintrag eines Programms auslösen (wie ein Klick im Menü; für Tests und die KI).</summary>
@@ -52,8 +53,9 @@ public sealed partial class MainWindow
             foreach (var c in items.OfType<Button>())
             {
                 var b = c;
-                Action run = b.Flyout is { } f ? () => f.ShowAt(b) : () => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                mi.Add(new OsMenuItem(b.Name ?? "", CleanLabel(ButtonLabel(b)) + (b.Flyout is not null && !ButtonLabel(b).EndsWith('…') ? " …" : ""), OsShortcut(b.Name ?? ""), run));
+                // T-0800 Korrekturrunde 2: ein gesperrter oder ausgeblendeter Knopf wird auch über das Menü nicht ausgelöst (vorher: RaiseEvent auch auf gesperrten Knöpfen)
+                Action run = () => { if (!Bedienbar(b)) return; if (b.Flyout is { } f) f.ShowAt(b); else b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); };
+                mi.Add(new OsMenuItem(b.Name ?? "", CleanLabel(ButtonLabel(b)) + (b.Flyout is not null && !ButtonLabel(b).EndsWith('…') ? " …" : ""), OsShortcut(b.Name ?? ""), run, b));
             }
             if (mi.Count > 0) l.Add((OsGroupName(g), mi));
         }
@@ -66,7 +68,23 @@ public sealed partial class MainWindow
     static Control MenuHeader(string label, string shortcut) => shortcut.Length == 0 ? new TextBlock { Text = label } :
         new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), MinWidth = 210, Children = { new TextBlock { Text = label }, Pos(new TextBlock { Text = shortcut, Opacity = 0.6, Margin = new Thickness(24, 0, 0, 0) }, 1) } };
 
-    static MenuItem ToMenuItem(OsMenuItem i) { var m = new MenuItem { Name = "menu-" + i.Name, Header = MenuHeader(i.Label, i.Shortcut) }; m.Click += (_, _) => i.Run(); return m; }
+    /// <summary>T-0800 Korrekturrunde 2: Knopf bedienbar? Eigener Zustand (gesperrt/ausgeblendet) und gesperrte Eltern zählen.</summary>
+    static bool Bedienbar(Button b) => b.IsVisible && b.IsEffectivelyEnabled;
+
+    /// <summary>Menüeintrag zu einem Knopf. T-0800 Korrekturrunde 2: Gesperrt und Sichtbar folgen dem Knopf live (Bindung), der Klick prüft zusätzlich
+    /// – so löst weder die Oberfläche noch Claude (Plan-Weg, Brücke) einen gesperrten Knopf über den Menü-Spiegel aus. Gilt für alle Stile (Windows-Ersatzleiste,
+    /// Mac-Menüleiste, GNOME-Hauptmenü), die alle über diese Stelle laufen.</summary>
+    static MenuItem ToMenuItem(OsMenuItem i)
+    {
+        var m = new MenuItem { Name = "menu-" + i.Name, Header = MenuHeader(i.Label, i.Shortcut) };
+        if (i.Source is { } b)
+        {
+            m.Bind(Avalonia.Input.InputElement.IsEnabledProperty, b.GetObservable(Avalonia.Input.InputElement.IsEnabledProperty));
+            m.Bind(Visual.IsVisibleProperty, b.GetObservable(Visual.IsVisibleProperty));
+        }
+        m.Click += (_, _) => i.Run();
+        return m;
+    }
 
     /// <summary>Knopf im flachen Stil des Systems (kein Kartenhintergrund; GNOME: empfohlene Aktion blau).</summary>
     static void Flatten(Control c, bool suggested = false)

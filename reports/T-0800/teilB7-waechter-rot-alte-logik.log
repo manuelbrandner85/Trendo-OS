@@ -1,0 +1,403 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:01.59]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:02.24]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:02.29]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:02.34]     T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "return /(/.test(s) && f(", offen: 1) [FAIL]
+[xUnit.net 00:00:02.34]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.34]       Expected: 1
+[xUnit.net 00:00:02.34]       Actual:   2
+[xUnit.net 00:00:02.34]       Stack Trace:
+[xUnit.net 00:00:02.34]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(231,0): at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen)
+[xUnit.net 00:00:02.34]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.34]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.34]     T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".cs", text: "var j = \"\"\"\"x\"\"\"(\"\"\"\"; f(", offen: 1) [FAIL]
+[xUnit.net 00:00:02.34]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.34]       Expected: 1
+[xUnit.net 00:00:02.34]       Actual:   0
+[xUnit.net 00:00:02.34]       Stack Trace:
+[xUnit.net 00:00:02.34]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(231,0): at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen)
+[xUnit.net 00:00:02.34]            at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+[xUnit.net 00:00:02.34]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.35]     T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".cs", text: "var j = \"\"\"{\"a\":\"(\"}\"\"\"; f(", offen: 1) [FAIL]
+[xUnit.net 00:00:02.35]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.35]       Expected: 1
+[xUnit.net 00:00:02.35]       Actual:   2
+[xUnit.net 00:00:02.35]       Stack Trace:
+[xUnit.net 00:00:02.35]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(231,0): at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen)
+[xUnit.net 00:00:02.35]            at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+[xUnit.net 00:00:02.35]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.35]     T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".py", text: "doc = '''Don't'''; f(", offen: 1) [FAIL]
+[xUnit.net 00:00:02.35]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.35]       Expected: 1
+[xUnit.net 00:00:02.35]       Actual:   0
+[xUnit.net 00:00:02.35]       Stack Trace:
+[xUnit.net 00:00:02.35]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(231,0): at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen)
+[xUnit.net 00:00:02.35]            at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+[xUnit.net 00:00:02.35]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.35]     T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "const r = /\\(/g; f(", offen: 1) [FAIL]
+[xUnit.net 00:00:02.35]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.35]       Expected: 1
+[xUnit.net 00:00:02.35]       Actual:   2
+[xUnit.net 00:00:02.35]       Stack Trace:
+[xUnit.net 00:00:02.35]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(231,0): at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen)
+[xUnit.net 00:00:02.35]            at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+[xUnit.net 00:00:02.35]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "return /(/.test(s) && f(", offen: 1) [5 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   2
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 231
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".cs", text: "var j = \"\"\"\"x\"\"\"(\"\"\"\"; f(", offen: 1) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 231
+   at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "a(`(${b})`);", offen: 0) [< 1 ms]
+  Bestanden T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".py", text: "x = \"\"\"(\"\"\"; f(", offen: 1) [< 1 ms]
+  Fehler T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".cs", text: "var j = \"\"\"{\"a\":\"(\"}\"\"\"; f(", offen: 1) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   2
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 231
+   at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "console.log('(');", offen: 0) [< 1 ms]
+  Bestanden T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".py", text: "subprocess.run([  # ( Kommentar", offen: 2) [< 1 ms]
+  Fehler T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".py", text: "doc = '''Don't'''; f(", offen: 1) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 231
+   at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "const r = /\\(/g; f(", offen: 1) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   2
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 231
+   at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.35]     T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".cs", text: "var p = @\"C:\\a\\\"; f(", offen: 1) [FAIL]
+[xUnit.net 00:00:02.35]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.35]       Expected: 1
+[xUnit.net 00:00:02.35]       Actual:   0
+[xUnit.net 00:00:02.35]       Stack Trace:
+[xUnit.net 00:00:02.35]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(231,0): at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen)
+[xUnit.net 00:00:02.35]            at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+[xUnit.net 00:00:02.35]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.35]     T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "const r = /[(/]/g; f(", offen: 1) [FAIL]
+[xUnit.net 00:00:02.35]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.35]       Expected: 1
+[xUnit.net 00:00:02.35]       Actual:   2
+[xUnit.net 00:00:02.35]       Stack Trace:
+[xUnit.net 00:00:02.35]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(231,0): at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen)
+[xUnit.net 00:00:02.35]            at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+[xUnit.net 00:00:02.35]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.35]     T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "const q = /'/; f(", offen: 1) [FAIL]
+[xUnit.net 00:00:02.35]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.35]       Expected: 1
+[xUnit.net 00:00:02.35]       Actual:   0
+[xUnit.net 00:00:02.35]       Stack Trace:
+[xUnit.net 00:00:02.35]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(231,0): at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen)
+[xUnit.net 00:00:02.35]            at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+[xUnit.net 00:00:02.35]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.35]     T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".cs", text: "/* ( */ f(", offen: 1) [FAIL]
+[xUnit.net 00:00:02.35]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.35]       Expected: 1
+[xUnit.net 00:00:02.35]       Actual:   2
+[xUnit.net 00:00:02.35]       Stack Trace:
+[xUnit.net 00:00:02.35]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(231,0): at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen)
+[xUnit.net 00:00:02.35]            at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+[xUnit.net 00:00:02.35]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "server.listen( // (port", offen: 1) [< 1 ms]
+  Fehler T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".cs", text: "var p = @\"C:\\a\\\"; f(", offen: 1) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 231
+   at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "const r = /[(/]/g; f(", offen: 1) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   2
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 231
+   at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "log(\"[\" + x", offen: 1) [< 1 ms]
+  Bestanden T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "const x = a / b; f(", offen: 1) [< 1 ms]
+  Fehler T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".js", text: "const q = /'/; f(", offen: 1) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 231
+   at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".cs", text: "var s = @\"sagt \"\"(\"\" \"; f(", offen: 1) [< 1 ms]
+  Fehler T-0799 K4: offene Klammern ohne Zeichenketten und Kommentare zählen(ext: ".cs", text: "/* ( */ f(", offen: 1) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   2
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Klammern_zaehlen(String ext, String text, Int32 offen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 231
+   at InvokeStub_T0796NurLokalTests.Klammern_zaehlen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "srv.listen(port, onBind);", hit: True) [5 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "s.bind(('', 8000))", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var a = IPAddress.Parse(\"::1\");", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".ps1", line: "python -m http.server 8000", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "const HOST = process.env.HOST || '0.0.0.0';", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "await new Promise((r) => server.listen(0, r));", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "srv.listen(port, handleHost);", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var l = TcpListener.Create(5000);", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "BIND_HOST = \"0.0.0.0\"", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".sh", line: "python3 -m http.server 8000 --bind 0.1.2.3", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.listen(\n  8080\n);", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".ts", line: "srv.listen(port, handleShip);", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.listen(8080, 'localhost', () => {});", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "subprocess.Popen(['python3', '-m', 'http.server', "···, hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "srv.listen(port, onReady);", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var l = new TcpListener(5000);", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.listen(PORT, HOST);", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".mjs", line: "app.listen(port, host, () => {});", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.listen(\n  8080,\n  '127.0.0.1'\n);", hit: False) [< 1 ms]
+[xUnit.net 00:00:02.37]     T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "const myHost = '127.0.0.1'; srv.listen(port, myHos"···, hit: False) [FAIL]
+[xUnit.net 00:00:02.37]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.37]       Expected: False
+[xUnit.net 00:00:02.37]       Actual:   True
+[xUnit.net 00:00:02.37]       Stack Trace:
+[xUnit.net 00:00:02.37]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(191,0): at Trendo.Core.Tests.T0796NurLokalTests.Muster_treffen(String ext, String line, Boolean hit)
+[xUnit.net 00:00:02.37]            at InvokeStub_T0796NurLokalTests.Muster_treffen(Object, Span`1)
+[xUnit.net 00:00:02.37]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.37]     T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "srv.listen(PORT, HOST_ADDR);", hit: False) [FAIL]
+[xUnit.net 00:00:02.37]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.37]       Expected: False
+[xUnit.net 00:00:02.37]       Actual:   True
+[xUnit.net 00:00:02.37]       Stack Trace:
+[xUnit.net 00:00:02.37]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(191,0): at Trendo.Core.Tests.T0796NurLokalTests.Muster_treffen(String ext, String line, Boolean hit)
+[xUnit.net 00:00:02.37]            at InvokeStub_T0796NurLokalTests.Muster_treffen(Object, Span`1)
+[xUnit.net 00:00:02.37]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var l = new TcpListener(IPAddress.Loopback, 5000);", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.listen(8080, () => console.log('läuft'));", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".mjs", line: "srv.listen(port, listenHost, () => {});", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var l = new TcpListener(IPAddress.Loopback, 0);", hit: False) [< 1 ms]
+  Fehler T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "const myHost = '127.0.0.1'; srv.listen(port, myHos"···, hit: False) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Muster_treffen(String ext, String line, Boolean hit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 191
+   at InvokeStub_T0796NurLokalTests.Muster_treffen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "srv.listen(PORT, HOST_ADDR);", hit: False) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Muster_treffen(String ext, String line, Boolean hit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 191
+   at InvokeStub_T0796NurLokalTests.Muster_treffen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "subprocess.run([\"python\", \"-m\", \"http.server\"···, hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.listen();", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".ts", line: "srv.listen(port, ready);", hit: True) [< 1 ms]
+[xUnit.net 00:00:02.37]     T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".ts", line: "srv.listen(port, serverIp);", hit: False) [FAIL]
+[xUnit.net 00:00:02.37]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.37]       Expected: False
+[xUnit.net 00:00:02.37]       Actual:   True
+[xUnit.net 00:00:02.37]       Stack Trace:
+[xUnit.net 00:00:02.37]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(191,0): at Trendo.Core.Tests.T0796NurLokalTests.Muster_treffen(String ext, String line, Boolean hit)
+[xUnit.net 00:00:02.37]            at InvokeStub_T0796NurLokalTests.Muster_treffen(Object, Span`1)
+[xUnit.net 00:00:02.37]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.listen(8080);", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "srv.listen(port, shipIt);", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "var bindAddr = \"127.0.0.1\"; srv.listen(port, bin"···, hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "srv = HTTPServer(('127.0.0.1', 8000), H)", hit: False) [< 1 ms]
+  Fehler T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".ts", line: "srv.listen(port, serverIp);", hit: False) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Muster_treffen(String ext, String line, Boolean hit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 191
+   at InvokeStub_T0796NurLokalTests.Muster_treffen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var a = IPAddress.Parse(\"::\");", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "srv.listen(port, onSkip);", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "srv.listen(port, hostname);", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".mjs", line: "app.listen(port, function () {});", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "import http.server", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var bindAddr = IPAddress.Loopback; var l = new Tcp"···, hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var bindAddr = IPAddress.Any; var l = new TcpListe"···, hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "server.listen(port, '127.0.0.1', () => {});", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "srv.listen(port, ipAddress);", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".mjs", line: "await new Promise((r) => server.listen(0, \"127.0."···, hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".cs", line: "var l = new System.Net.Sockets.TcpListener(port);", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".mjs", line: "app.listen(port, publicHost, () => {});", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "text = ANSI.sub(\"\", text)", hit: False) [< 1 ms]
+[xUnit.net 00:00:02.37]     T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".js", text: "const q = /'/; server.listen(\n  8080\n);", hit: True) [FAIL]
+[xUnit.net 00:00:02.37]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.37]       Expected: True
+[xUnit.net 00:00:02.37]       Actual:   False
+[xUnit.net 00:00:02.37]       Stack Trace:
+[xUnit.net 00:00:02.37]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(210,0): at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit)
+[xUnit.net 00:00:02.37]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.37]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.38]     T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".cs", text: "var d = @$\"{root}\\\"; var l = new TcpListener(\n"···, hit: True) [FAIL]
+[xUnit.net 00:00:02.38]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.38]       Expected: True
+[xUnit.net 00:00:02.38]       Actual:   False
+[xUnit.net 00:00:02.38]       Stack Trace:
+[xUnit.net 00:00:02.38]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(210,0): at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit)
+[xUnit.net 00:00:02.38]            at InvokeStub_T0796NurLokalTests.Zeilen_treffen(Object, Span`1)
+[xUnit.net 00:00:02.38]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".sh", line: "python3 -m http.server -b localhost 8000", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".ps1", line: "python -m http.server 8000 --bind 127.0.0.1", hit: False) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "subprocess.run([\"python\", \"-m\", \"http.server\"···, hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".py", line: "srv = HTTPServer((\"\", 8000), H)", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".js", line: "var bindAddr = \"0.0.0.0\"; listen(port, bindAddr)", hit: True) [< 1 ms]
+  Bestanden T-0796 Korrektur K1: die Muster schlagen bei typischen „alle Karten“-Zeilen an und nicht bei lokalen(ext: ".ts", line: "srv.listen(port, bindAddress);", hit: False) [< 1 ms]
+  Fehler T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".js", text: "const q = /'/; server.listen(\n  8080\n);", hit: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 210
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Bestanden T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".js", text: "const q = /'/; server.listen(\n  8080,\n  '127.0.0"···, hit: False) [< 1 ms]
+  Fehler T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".cs", text: "var d = @$\"{root}\\\"; var l = new TcpListener(\n"···, hit: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 210
+   at InvokeStub_T0796NurLokalTests.Zeilen_treffen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.38]     T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".py", text: "doc = '''Don't'''; srv = HTTPServer((\n    \"\", 8"···, hit: True) [FAIL]
+[xUnit.net 00:00:02.38]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.38]       Expected: True
+[xUnit.net 00:00:02.38]       Actual:   False
+[xUnit.net 00:00:02.38]       Stack Trace:
+[xUnit.net 00:00:02.38]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(210,0): at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit)
+[xUnit.net 00:00:02.38]            at InvokeStub_T0796NurLokalTests.Zeilen_treffen(Object, Span`1)
+[xUnit.net 00:00:02.38]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.38]     T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".js", text: "/* ' */ server.listen(\n  8080\n);", hit: True) [FAIL]
+[xUnit.net 00:00:02.38]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.38]       Expected: True
+[xUnit.net 00:00:02.38]       Actual:   False
+[xUnit.net 00:00:02.38]       Stack Trace:
+[xUnit.net 00:00:02.38]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(210,0): at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit)
+[xUnit.net 00:00:02.38]            at InvokeStub_T0796NurLokalTests.Zeilen_treffen(Object, Span`1)
+[xUnit.net 00:00:02.38]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".js", text: "const q = /[\"/]/g; server.listen(\n  8080\n);", hit: True) [< 1 ms]
+  Bestanden T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".py", text: "doc = '''Don't'''; srv = HTTPServer((\n    '127.0."···, hit: False) [< 1 ms]
+  Bestanden T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".cs", text: "var s = @\"sagt \"\"hi\"\"\"; var l = new TcpListe"···, hit: True) [< 1 ms]
+  Fehler T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".py", text: "doc = '''Don't'''; srv = HTTPServer((\n    \"\", 8"···, hit: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 210
+   at InvokeStub_T0796NurLokalTests.Zeilen_treffen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".cs", text: "var d = @\"C:\\temp\\\"; var l = new TcpListener(\"···, hit: False) [< 1 ms]
+  Bestanden T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".py", text: "doc = \"\"\"Er sagt \"Hallo\" \"\"\"; srv = HTTPSe"···, hit: True) [< 1 ms]
+  Bestanden T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".cs", text: "var t = $\"\"\"{x}\"\"\"; var l = new TcpListener("···, hit: False) [< 1 ms]
+  Bestanden T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".ts", text: "const half = total / 2; server.listen(\n  8080\n);", hit: True) [< 1 ms]
+  Fehler T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".js", text: "/* ' */ server.listen(\n  8080\n);", hit: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 210
+   at InvokeStub_T0796NurLokalTests.Zeilen_treffen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.38]     T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".cs", text: "var d = $@\"{root}\\\"; var l = new TcpListener(\n"···, hit: True) [FAIL]
+[xUnit.net 00:00:02.38]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.38]       Expected: True
+[xUnit.net 00:00:02.38]       Actual:   False
+[xUnit.net 00:00:02.38]       Stack Trace:
+[xUnit.net 00:00:02.38]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(210,0): at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit)
+[xUnit.net 00:00:02.38]            at InvokeStub_T0796NurLokalTests.Zeilen_treffen(Object, Span`1)
+[xUnit.net 00:00:02.38]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.38]     T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".cs", text: "var t = \"\"\"a\"b\"\"\"; var l = new TcpListener("···, hit: True) [FAIL]
+[xUnit.net 00:00:02.38]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.38]       Expected: True
+[xUnit.net 00:00:02.38]       Actual:   False
+[xUnit.net 00:00:02.38]       Stack Trace:
+[xUnit.net 00:00:02.38]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(210,0): at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit)
+[xUnit.net 00:00:02.38]            at InvokeStub_T0796NurLokalTests.Zeilen_treffen(Object, Span`1)
+[xUnit.net 00:00:02.38]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.38]     T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".cs", text: "var d = @\"C:\\temp\\\"; var l = new TcpListener(\"···, hit: True) [FAIL]
+[xUnit.net 00:00:02.38]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.38]       Expected: True
+[xUnit.net 00:00:02.38]       Actual:   False
+[xUnit.net 00:00:02.38]       Stack Trace:
+[xUnit.net 00:00:02.38]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs(210,0): at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit)
+[xUnit.net 00:00:02.38]            at InvokeStub_T0796NurLokalTests.Zeilen_treffen(Object, Span`1)
+[xUnit.net 00:00:02.38]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.00]   Finished:    Trendo.Core.Tests
+  Fehler T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".cs", text: "var d = $@\"{root}\\\"; var l = new TcpListener(\n"···, hit: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 210
+   at InvokeStub_T0796NurLokalTests.Zeilen_treffen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".cs", text: "var t = \"\"\"a\"b\"\"\"; var l = new TcpListener("···, hit: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 210
+   at InvokeStub_T0796NurLokalTests.Zeilen_treffen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0800 Wächter-Grenzfälle: mehrzeilige Aufrufe hinter C#-Verbatim-/Raw-Strings, JS-Regex-Literalen, Blockkommentaren und Python-Dreifach-Anführungszeichen werden gefunden, lokale nicht(ext: ".cs", text: "var d = @\"C:\\temp\\\"; var l = new TcpListener(\"···, hit: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0796NurLokalTests.Zeilen_treffen(String ext, String text, Boolean hit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0796NurLokalTests.cs:line 210
+   at InvokeStub_T0796NurLokalTests.Zeilen_treffen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0796 Wächter: kein Test und kein Werkzeug lauscht auf allen Netzwerkkarten (http://+:, http://*:, IPAddress.Any, IPv6Any, 0.0.0.0, ListenAnyIP) [646 ms]
+  Bestanden T-0796 Wächter: jede Ausnahme der Erlaubnisliste gibt es noch (sonst veraltet und zu entfernen) [2 ms]
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 86
+     Bestanden: 67
+     Nicht bestanden: 19
+ Gesamtzeit: 4,3146 Sekunden

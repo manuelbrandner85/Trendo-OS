@@ -29,7 +29,9 @@ public class T0766ErweiterungenUi
         w.Find<TextBox>("ext-ws-f-cmd").Text = "Als zentrierte Tabelle";
         var src = w.Find<TextBox>("ext-ws-source");
         src.Text = src.Text!.Replace("(data (i32.const 40) \" --- |\")", "(data (i32.const 40) \" :-: |\")");
-        w.Find<Button>("ext-ws-export").Press(); Until(() => w.ExtWorkshopZip is { } z0 && File.Exists(z0)); // Befund M2: baut außerhalb des Oberflächen-Threads
+        // Befund M2: baut außerhalb des Oberflächen-Threads. T-0800 (Wackler unter Volllast): der Hintergrund-Lauf setzt die ZIP schon, bevor die
+        // Seite neu aufgebaut ist (Show nach dem await) – deshalb auf den sichtbaren Knopf warten, nicht nur auf die Datei
+        w.Find<Button>("ext-ws-export").Press(); Until(() => w.ExtWorkshopZip is { } z0 && File.Exists(z0) && w.TryFind<Button>("ext-ws-install") is not null, 60000);
         Assert.True(w.ExtWorkshopZip is { } z && File.Exists(z), w.Find<TextBlock>("ext-ws-msg").Text);
         // Installieren nur über die Rückfrage
         w.Find<Button>("ext-ws-install").Press();
@@ -61,7 +63,8 @@ public class T0766ErweiterungenUi
         Assert.Equal("kunden.csv", w.Find<ComboBox>("ext-cmd-file-0").SelectedItem);
         w.Find<Button>("ext-cmd-run-0").Press();
         var md = Path.Combine(w.Core.Projects.ProjectFilesRoot(pid), "kunden.md");
-        Until(() => File.Exists(md));
+        // T-0800: gleiche Ursache wie oben – die Datei entsteht im Hintergrund, Meldung und „Rückgängig“ erst nach dem await auf dem Oberflächen-Thread
+        Until(() => File.Exists(md) && w.TryFind<Button>("ext-cmd-undo") is not null, 60000);
         Assert.Equal("| Name | Ort |\n| :-: | :-: |\n| Erika Muster | Köln |\n", File.ReadAllText(md));
         Assert.Contains("kunden.md", w.ProjectMessage);
         // Rückgängig

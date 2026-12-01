@@ -86,6 +86,8 @@ public class GameplayTests
                 File.WriteAllText(Path.Combine(dir, "lauf.js"), Harness);
                 var r = Cli.Run(node, [Path.Combine(dir, "lauf.js"), Path.Combine(dir, "spiel.js"), after], dir, 30000);
                 Assert.True(r.Ok, r.Err + r.Out);
+                // T-0800: leere Ausgabe (unter Volllast las Cli.Run sie zu spät aus) mit klarer Meldung statt JsonReaderException
+                Assert.False(string.IsNullOrWhiteSpace(r.Out), "Node hat keine Ausgabe geliefert: " + r.Err);
                 return r.Out.Trim().Split('\n')[^1];
             }
             const string air = "pl.on=false;pl.vy=3;air=1;key('Space');out({vy:pl.vy,air});";

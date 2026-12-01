@@ -1,0 +1,115 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0800 K1 (a): alle Programme – Plan-Weg und Brücke zeigen keine Beschriftung „Avalonia.…“ oder mit Zugriffs-„_“; jeder Menüeintrag bekommt mindestens dieselbe Warnung und Zustimmung wie der Knopf, den er spiegelt [FAIL]
+      schnitt Plan menubar-Datei: „_Datei“
+schnitt Plan menu-prog-new: „Avalonia.Controls.Grid“
+schnitt Plan menu-prog-new-from: „N_eu aus Vorlage“
+schnitt Plan menu-prog-tpl-leer: „_Neues Video (16:9, HD)“
+schnitt Plan menu-prog-tpl-fullhd: „_Full HD (1920 × 1080)“
+schnitt Plan menu-prog-tpl-hoch: „_Hochformat (1080 × 1920)“
+schnitt Plan menu-prog-open-pick: „Avalonia.Controls.Grid“
+schnitt Plan menu-prog-save: „Avalonia.Controls.Grid“
+schnitt Plan menu-prog-saveas: „Avalonia.Controls.Grid“
+schnitt Plan menu-prog-export: „E_xportieren“
+schnitt Plan menu-prog-export-mp4: „_Video (MP4) sofort“
+schnitt Plan menu-prog-close: „Avalonia.Controls.Grid“
+schnitt Plan menu-view-props: „_Eigenschaften“
+schnitt Plan menu-view-level: „_Bedienstufe“
+schnitt Plan menu-view-level-einfach: „_Einfach“
+schnitt Plan menu-view-level-erweitert: „E_rweitert“
+schnitt Plan menu-view-level-profi: „_Professionell“
+schnitt Plan menu-view-focus: „Avalonia.Controls.Grid“
+schnitt Plan menu-prog-cmd-ve-zoom-out: „－ Z_oom“
+schnitt Plan menu-prog-cmd-ve-start: „_Anfang“
+schnitt Plan menu-prog-cmd-ve-add-pick: „_Video hinzufügen“
+schnitt Plan menu-prog-cmd-ve-split: „Avalonia.Controls.Grid“
+schnitt Plan menu-prog-cmd-ve-delete: „Avalonia.Controls.Grid“
+schnitt Plan menu-prog-cmd-ve-play: „Avalonia.Controls.Grid“
+schnitt Plan menu-prog-cmd-ve-silence: „_Stille finden“
+schnitt Plan menu-prog-cmd-ve-left: „_Nach vorn“
+schnitt Plan menu-prog-cmd-ve-right: „Na_ch hinten“
+schnitt Plan menu-prog-cmd-ve-export-bg: „_Video exportieren“
+schnitt Plan menu-prog-cmd-ve-deliver: „_Film ausliefern“
+schnitt Plan menu-prog-cmd-ve-lane-video: „_Bildspur +“
+schnitt Plan menu-prog-cmd-ve-lane-audio: „_Tonspur +“
+schnitt Plan menu-prog-cmd-ve-lane-trim: „_Leere Spuren entfernen“
+schnitt Plan menu-prog-cmd-ve-tool-auswahl: „_Auswahl“
+schnitt Plan menu-prog-cmd-ve-tool-slip: „_Slip“
+schnitt Plan menu-prog-cmd-ve-tool-roll: „_Rolling“
+schnitt Plan menu-prog-cmd-ve-snap: „_Einrasten“
+schnitt Plan menu-prog-cmd-ve-ripple: „_Löschen und aufrücken“
+schnitt Plan menu-ve-key-j: „Avalonia.Controls.Grid“
+schnitt Plan menu-ve-key-k: „Avalonia.Controls.Grid“
+schnitt Plan menu-ve-key-l: „Avalonia.Controls.Grid“
+schnitt Plan menu-ve-key-i: „Avalonia.Controls.Grid“
+schnitt Plan menu-ve-key-o: „Avalonia.Controls.Grid“
+schnitt Plan menu-ve-key-m: „Avalonia.Controls.Grid“
+schnitt Plan menu-ve-key-home: „Avalonia.Controls.Grid“
+schnitt Plan menu-ve-key-end: „Avalonia.Controls.Grid“
+schnitt Plan menu-ve-key-f: „Avalonia.Controls.Grid“
+schnitt Plan menu-ki-order: „_Auftrag an die KI …“
+schnitt Plan menu-ki-claude: „_Claude öffnen“
+schnitt Plan menu-help-show: „Avalonia.Controls.Grid“
+schnitt Plan menu-help-keys: „Avalonia.Controls.Grid“
+schnitt Plan menu-help-palette: „Avalonia.Controls.Grid“
+schnitt Plan menu-prog-help: „_Kurzhilfe“
+schnitt Plan menu-prog-intro-show: „_Einführung“
+schnitt Brücke menubar-Datei: „_Datei“
+schnitt Brücke menu-prog-new: „Avalonia.Controls.Grid“
+schnitt Brücke menu-prog-new-from: „N_eu aus Vorlage“
+schnitt Brücke menu-prog-tpl-leer: „_Neues Video (16:9, HD)“
+schnitt Brücke menu-prog-tpl-fullhd: „_Full HD (1920 × 1080)“
+schnitt Brücke menu-prog-tpl-hoch: „_Hochformat (1080 × 1920)“
+schnitt Brücke menu-prog-open-pick: „Avalonia.Controls.Grid“
+(6145 Funde)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0800ClaudePlanUiTests.cs(196,0): at Trendo.App.Tests.T0800ClaudePlanUi.Alle_programme_menue_beschriftung_und_risiko()
+        --- End of stack trace from previous location ---
+      Output:
+        49 Programme, 4336 Menüeinträge in der Brücke, davon 1124 mit gespiegeltem Knopf
+    T-0800 K1 (b): „Löschen“ aus der Menüleiste von „Schnitt“ läuft bei „ohne Klicks“ nicht von selbst [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 0
+      Actual:   1
+      Stack Trace:
+        tests\Trendo.App.Tests\T0800ClaudePlanUiTests.cs(220,0): at Trendo.App.Tests.T0800ClaudePlanUi.Menueleiste_loeschen_nicht_selbst()
+        --- End of stack trace from previous location ---
+      Output:
+        Ich lösche den Clip.
+[[trendo:klick | menu-prog-cmd-ve-delete]]
+    T-0800 K1 (c): Claude bekommt in Hülle-Programmen die echten Knöpfe – Menüeinträge verdrängen sie nicht(key: "ton", erwartet: ["au-insert", "au-foley-make", "prog-cmd-au-"]) [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "Knöpfe: fold-menu „Verwandte Programme ▾“; fold-op"···
+      Not found: "au-insert"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0800ClaudePlanUiTests.cs(242,0): at Trendo.App.Tests.T0800ClaudePlanUi.Prompt_mit_echten_knoepfen(String key, String[] erwartet)
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+      Output:
+        130 Einträge: fold-menu, fold-open-X-07, menubar-Datei, menu-prog-new, menu-prog-new-from, menu-prog-tpl-leer, menu-prog-tpl-stille, menu-prog-tpl-mehrspur, menu-prog-open-pick, menu-prog-save, menu-prog-saveas, menu-prog-export, menu-prog-export-wav, menu-prog-export-wav24, menu-prog-export-mp3, menu-prog-export-flac, menu-prog-export-ogg, menu-prog-close, menu-prog-cmd-au-open-pick, menu-prog-cmd-au-cut, menu-prog-cmd-au-copy, menu-prog-cmd-au-paste, menu-prog-cmd-au-del, menu-prog-cmd-au-keep, menu-prog-cmd-au-silence, menu-prog-cmd-au-dup, menu-view-props, menu-view-level, menu-view-level-einfach, menu-view-level-erweitert, menu-view-level-profi, menu-view-focus, menu-prog-cmd-au-fadein, menu-prog-cmd-au-fadeout, menu-prog-cmd-au-louder, menu-prog-cmd-au-quieter, menu-prog-cmd-au-norm, menu-prog-cmd-au-gate, menu-prog-cmd-au-noise-profile, menu-prog-cmd-au-denoise, menu-prog-cmd-au-dehum, menu-prog-cmd-au-truncate, menu-prog-cmd-au-loud-podcast, menu-prog-cmd-au-loud-music, menu-prog-cmd-au-spectral, menu-prog-cmd-au-play, menu-prog-cmd-au-stop, menu-prog-cmd-au-all, menu-prog-cmd-au-none, menu-prog-cmd-au-spectro, menu-prog-cmd-au-record, menu-prog-cmd-au-mixdown-cmd, menu-prog-cmd-au-qa-cmd, menu-prog-cmd-au-release-cmd, menu-prog-cmd-au-midi-cmd, menu-prog-cmd-au-plugins-cmd, menu-au-key-play, menu-au-key-rec, menu-ki-order, menu-ki-claude, menu-help-show, menu-help-keys, menu-help-palette, menu-prog-help, menu-prog-intro-show, menubar-mehr, prog-tab-close-0, prog-tab-new, prog-save-now, prog-level-einfach, prog-level-erweitert, prog-level-profi, prog-new, prog-save, prog-saveas-open, prog-saveas-pick, prog-saveas, prog-open-pick, prog-close, prog-undo, prog-redo, prog-cmd-au-open-pick, prog-cmd-au-cut, prog-cmd-au-copy, prog-cmd-au-paste, prog-cmd-au-del, prog-cmd-au-keep, prog-cmd-au-silence, prog-cmd-au-dup, prog-cmd-au-fadein, prog-cmd-au-fadeout, prog-cmd-au-louder, prog-cmd-au-quieter, prog-cmd-au-norm, prog-cmd-au-gate, prog-cmd-au-noise-profile, prog-cmd-au-denoise, prog-cmd-au-dehum, prog-cmd-au-truncate, prog-cmd-au-loud-podcast, prog-cmd-au-loud-music, prog-cmd-au-spectral, prog-cmd-au-play, prog-cmd-au-stop, prog-cmd-au-all, prog-cmd-au-none, prog-cmd-au-spectro, prog-cmd-au-record, prog-cmd-au-mixdown-cmd, prog-cmd-au-qa-cmd, prog-cmd-au-release-cmd, prog-cmd-au-midi-cmd, prog-cmd-au-plugins-cmd, prog-export-wav, prog-export-wav24, prog-export-mp3, prog-export-flac, prog-export-ogg, prog-help, prog-intro-show, prog-toggle-eigenschaften, au-tp-start, au-tp-play, au-tp-stop, au-tp-end, prog-first-step, au-file-pick, au-insert, au-foley-make, au-sfx-make
+    T-0800 K1 (c): Claude bekommt in Hülle-Programmen die echten Knöpfe – Menüeinträge verdrängen sie nicht(key: "schnitt", erwartet: ["ve-export-go", "ve-subs", "ve-add"]) [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "Knöpfe: fold-menu „Verwandte Programme ▾“; fold-op"···
+      Not found: "ve-export-go"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0800ClaudePlanUiTests.cs(242,0): at Trendo.App.Tests.T0800ClaudePlanUi.Prompt_mit_echten_knoepfen(String key, String[] erwartet)
+           at InvokeStub_T0800ClaudePlanUi.Prompt_mit_echten_knoepfen(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+      Output:
+        144 Einträge: fold-menu, fold-open-X-07, menubar-Datei, menu-prog-new, menu-prog-new-from, menu-prog-tpl-leer, menu-prog-tpl-fullhd, menu-prog-tpl-hoch, menu-prog-open-pick, menu-prog-save, menu-prog-saveas, menu-prog-export, menu-prog-export-mp4, menu-prog-close, menu-view-props, menu-view-level, menu-view-level-einfach, menu-view-level-erweitert, menu-view-level-profi, menu-view-focus, menu-prog-cmd-ve-zoom-in, menu-prog-cmd-ve-zoom-out, menu-prog-cmd-ve-start, menu-prog-cmd-ve-add-pick, menu-prog-cmd-ve-split, menu-prog-cmd-ve-delete, menu-prog-cmd-ve-play, menu-prog-cmd-ve-silence, menu-prog-cmd-ve-left, menu-prog-cmd-ve-right, menu-prog-cmd-ve-export-bg, menu-prog-cmd-ve-deliver, menu-prog-cmd-ve-lane-video, menu-prog-cmd-ve-lane-audio, menu-prog-cmd-ve-lane-trim, menu-prog-cmd-ve-tool-auswahl, menu-prog-cmd-ve-tool-slip, menu-prog-cmd-ve-tool-roll, menu-prog-cmd-ve-snap, menu-prog-cmd-ve-ripple, menu-ve-key-j, menu-ve-key-k, menu-ve-key-l, menu-ve-key-i, menu-ve-key-o, menu-ve-key-m, menu-ve-key-home, menu-ve-key-end, menu-ve-key-f, menu-ki-order, menu-ki-claude, menu-help-show, menu-help-keys, menu-help-palette, menu-prog-help, menu-prog-intro-show, menubar-mehr, prog-tab-close-0, prog-tab-new, prog-save-now, prog-level-einfach, prog-level-erweitert, prog-level-profi, prog-new, prog-save, prog-saveas-open, prog-saveas-pick, prog-saveas, prog-open-pick, prog-close, prog-undo, prog-redo, prog-cmd-ve-add-pick, prog-cmd-ve-split, prog-cmd-ve-delete, prog-cmd-ve-play, prog-cmd-ve-silence, prog-cmd-ve-left, prog-cmd-ve-right, prog-cmd-ve-export-bg, prog-cmd-ve-deliver, prog-cmd-ve-lane-video, prog-cmd-ve-lane-audio, prog-cmd-ve-lane-trim, prog-cmd-ve-tool-auswahl, prog-cmd-ve-tool-slip, prog-cmd-ve-tool-roll, prog-cmd-ve-snap, prog-cmd-ve-ripple, prog-cmd-ve-zoom-in, prog-cmd-ve-zoom-out, prog-cmd-ve-start, prog-export-mp4, prog-help, prog-intro-show, prog-toggle-eigenschaften, ve-tp-full, ve-tp-zoom-out, ve-tp-zoom-in, ve-tp-start, ve-tp-back, ve-tp-play, ve-tp-fwd, ve-tp-end, ve-lane-audio-0-m, ve-lane-audio-0-s, prog-first-step, ve-tab-medien, ve-tab-auswahl, ve-tab-mischpult, ve-tab-export, ve-proxy-make, ve-shotlist, ve-storyboard, ve-mc-files-pick, ve-mc-sync, ve-lip-run, ve-file-pick, ve-add, ve-add-music, ve-add-overlay, ve-mix-m--1, ve-mix-s--1, ve-mix-set--1, ve-mix-m-0, ve-mix-s-0, ve-mix-set-0, ve-preset-projekt, ve-preset-yt1080, ve-preset-yt4k, ve-preset-hoch, ve-preset-feed, ve-preset-whatsapp, ve-preset-av1, ve-preset-ton, ve-loud, ve-range, ve-subs, ve-credits-add, ve-export-go, ve-queue-add, ve-edl, ve-fcpxml, ve-exports-folder
+    T-0800 K1 (c): Claude bekommt in Hülle-Programmen die echten Knöpfe – Menüeinträge verdrängen sie nicht(key: "pdf-werkstatt-programm", erwartet: ["pw-run-now", "prog-cmd-pw-"]) [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "Knöpfe: menubar-Datei „_Datei“; menu-prog-new „Ava"···
+      Not found: "pw-run-now"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0800ClaudePlanUiTests.cs(242,0): at Trendo.App.Tests.T0800ClaudePlanUi.Prompt_mit_echten_knoepfen(String key, String[] erwartet)
+           at InvokeStub_T0800ClaudePlanUi.Prompt_mit_echten_knoepfen(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+      Output:
+        104 Einträge: menubar-Datei, menu-prog-new, menu-prog-new-from, menu-prog-tpl-zusammenfuegen, menu-prog-tpl-teilen, menu-prog-tpl-ordnen, menu-prog-tpl-komprimieren, menu-prog-tpl-bilder, menu-prog-tpl-schwaerzen, menu-prog-tpl-vergleichen, menu-prog-open-pick, menu-prog-save, menu-prog-saveas, menu-prog-export, menu-prog-export-pdf, menu-prog-export-vergleich, menu-prog-close, menu-view-tools, menu-view-props, menu-view-level, menu-view-level-einfach, menu-view-level-erweitert, menu-view-level-profi, menu-view-focus, menu-tool-pw-tool-zusammenfuegen, menu-tool-pw-tool-teilen, menu-tool-pw-tool-ordnen, menu-tool-pw-tool-bilder, menu-tool-pw-tool-komprimieren, menu-tool-pw-tool-wasserzeichen, menu-tool-pw-tool-stempel, menu-tool-pw-tool-seitenzahlen, menu-tool-pw-tool-metadaten, menu-tool-pw-tool-passwort, menu-tool-pw-tool-schwaerzen, menu-tool-pw-tool-vergleichen, menu-prog-cmd-pw-add, menu-prog-cmd-pw-run, menu-prog-cmd-pw-clear, menu-prog-cmd-pw-rot-left, menu-prog-cmd-pw-rot-right, menu-prog-cmd-pw-del, menu-prog-cmd-pw-earlier, menu-prog-cmd-pw-later, menu-prog-cmd-pw-reset, menu-prog-cmd-pw-folder, menu-prog-cmd-pw-results-clear, menu-ki-order, menu-ki-claude, menu-help-show, menu-help-keys, menu-help-palette, menu-prog-help, menu-prog-intro-show, menu-page-team, menubar-mehr, prog-tab-close-0, prog-tab-new, prog-save-now, prog-level-einfach, prog-level-erweitert, prog-level-profi, prog-new, prog-save, prog-saveas-open, prog-saveas-pick, prog-saveas, prog-open-pick, prog-close, prog-undo, prog-redo, prog-cmd-pw-add, prog-cmd-pw-run, prog-cmd-pw-clear, prog-cmd-pw-rot-left, prog-cmd-pw-rot-right, prog-cmd-pw-del, prog-cmd-pw-earlier, prog-cmd-pw-later, prog-cmd-pw-reset, prog-cmd-pw-folder, prog-cmd-pw-results-clear, prog-export-pdf, prog-export-vergleich, prog-help, prog-intro-show, page-team, prog-cmd-pw-tool-zusammenfuegen, prog-cmd-pw-tool-teilen, prog-cmd-pw-tool-ordnen, prog-cmd-pw-tool-bilder, prog-cmd-pw-tool-komprimieren, prog-cmd-pw-tool-wasserzeichen, prog-cmd-pw-tool-stempel, prog-cmd-pw-tool-seitenzahlen, prog-cmd-pw-tool-metadaten, prog-cmd-pw-tool-passwort, prog-cmd-pw-tool-schwaerzen, prog-cmd-pw-tool-vergleichen, pw-add-now, pw-run-now, prog-first-step, prog-toggle-werkzeuge, prog-toggle-eigenschaften
+  Finished:    Trendo.App.Tests (ID = '39ca778bed0e3bf0245ae56358bc5f6951489d79cf37fa8fcc8585bcf411c4c4')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 9, Errors: 0, Failed: 5, Skipped: 0, Not Run: 0, Time: 78,884s

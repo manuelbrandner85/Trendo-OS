@@ -133,7 +133,7 @@ public partial class MainWindow
             T("klicken", "Drückt einen Knopf oder Menüeintrag der offenen Seite. Danach kommt der neue Stand zurück.", TrendoMcp.Schema(("ziel", "string", "Name oder Beschriftung", true)), async a =>
             {
                 var c = BridgeFind(Need(a, "ziel")) ?? throw new ArgumentException("Dieses Element gibt es auf der Seite nicht: " + Need(a, "ziel"));
-                var label = c is Button bt ? ButtonText(bt) : c is MenuItem mi0 ? mi0.Header?.ToString() ?? "" : "";
+                var label = c is Button bt ? ButtonText(bt) : c is MenuItem mi0 ? MenuLabel(mi0) : ""; // T-0800 K1: saubere Beschriftung, sonst greift die Zustimmung nicht
                 if (await BridgeControlGuard(run, c, $"„{label}“ im Programm drücken") is { } refused) return refused;
                 var page = BridgeKey(run); var doc = page is null ? null : ProgramActive(page);
                 if (doc is not null) ClaudeChangeBegin(page!, doc);
@@ -446,7 +446,7 @@ public partial class MainWindow
     static string BridgeLabel(Control c) => c switch
     {
         Button b => ButtonText(b),
-        MenuItem m => m.Header?.ToString() ?? "",
+        MenuItem m => MenuLabel(m), // T-0800 K1: nicht Header.ToString() („Avalonia.Controls.Grid“, „Lö_schen“)
         TextBox t => t.PlaceholderText ?? Avalonia.Automation.AutomationProperties.GetName(t) ?? "",
         ContentControl cc when cc.Content is string s => s,
         _ => Avalonia.Automation.AutomationProperties.GetName(c) ?? "",

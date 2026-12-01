@@ -38,6 +38,8 @@ public partial class MainWindow
         if (ActivePageRoot is not { } root) return null;
         var all = PageControls(root).Where(c => c.IsVisible && !InsideClaude(c)).ToList();
         var fields = new List<ClaudeActions.Field>(); var choices = new List<ClaudeActions.Choice>(); var buttons = new List<ClaudeActions.Button>(); var texts = new List<string>();
+        var menus = new List<ClaudeActions.Button>();
+        var tree = root.GetLogicalDescendants().ToHashSet(); // was im Baum der Seite hängt (Menüleiste); Aufklapp-Menüs eines Knopfs hängen dort nicht
         foreach (var c in all)
             switch (c)
             {
@@ -59,6 +61,13 @@ public partial class MainWindow
                     if (label.Length is > 0 and <= 60) buttons.Add(new(n, label));
                     break;
                 }
+                // T-0800: Einträge eines Überlauf-Menüs (MenuFlyout, z. B. „Mehr ▾“) wie Knöpfe – PageControls liefert sie nur unter einem bedienbaren
+                // Öffner und Eltern-Eintrag (T-0799 M1), damit gilt im Plan-Weg dieselbe Sperr-Regel wie in der MCP-Brücke.
+                // Korrekturrunde 1: nur Aufklapp-Menüs von Knöpfen – die Menüleiste der Hülle spiegelt die Knöpfe nur (die Knöpfe selbst stehen schon
+                // in der Liste). Beschriftung sauber (MenuLabel), Menüeinträge hinter den Knöpfen, damit die Liste für Claude nicht von Menüs verdrängt wird.
+                case MenuItem mi when !tree.Contains(mi) && mi.Name is { Length: > 0 } n && mi.IsEffectivelyEnabled && !n.StartsWith("claude-", StringComparison.Ordinal) && MenuLabel(mi) is { Length: > 0 and <= 60 } label:
+                    menus.Add(new(n, label));
+                    break;
                 case TextBlock t when t.Text is { Length: >= 3 and <= 160 } s && t.FindLogicalAncestorOfType<Button>() is null && texts.Count < 40 && !texts.Contains(s):
                     texts.Add(s); break;
             }
@@ -67,7 +76,7 @@ public partial class MainWindow
         var program = Windows.Active?.Title is { Length: > 0 } wt ? wt : StudioCatalog.NameOf(ModuleOf(page) ?? "", page);
         var title = ClaudeFocus(page) ?? (Programs.ContainsKey(page) && ProgramActive(page) is { } doc ? "Dokument „" + doc.Title + "“" : "");
         var sel = ClaudeSelection(page) ?? (_lastTextSel is { } ls && ls.Page == page ? ls.Text : null);
-        return new(program, title, sel, texts, fields, choices, buttons.GroupBy(b => b.Name).Select(g => g.First()).ToList());
+        return new(program, title, sel, texts, fields, choices, buttons.Concat(menus).GroupBy(b => b.Name).Select(g => g.First()).ToList());
     }
 
     /// <summary>Alle Elemente der Seite – auch die in Aufklapp-Menüs (Flyout) von Knöpfen, die erst beim Aufklappen sichtbar werden.</summary>
@@ -145,6 +154,23 @@ public partial class MainWindow
         return null;
     }
 
+    /// <summary>T-0800 Korrekturrunde 1: lesbare Beschriftung eines Menüeintrags für Claude und die Risiko-/Zustimmungsprüfung – nie „Avalonia.Controls.Grid“,
+    /// nie Zugriffs-Unterstriche. Menüleiste der Hülle: Beschriftung des Befehls (<see cref="MenuTag"/>, dieselbe wie am Knopf); sonst der Text aus dem
+    /// Kopf (Zeichenkette, AccessText/TextBlock, erstes Textfeld eines Rasters mit Kürzel), ohne „_“-Zugriffszeichen („__“ bleibt „_“).</summary>
+    public static string MenuLabel(MenuItem m)
+    {
+        if (m.Tag is MenuTag t) return t.Cmd.Label;
+        var raw = m.Header switch
+        {
+            string s => s,
+            TextBlock tb => tb.Text, // auch AccessText
+            Panel p => p.Children.OfType<TextBlock>().FirstOrDefault()?.Text,
+            ContentControl { Content: string cs } => cs,
+            _ => null,
+        } ?? "";
+        return raw.Replace("__", "\u0001", StringComparison.Ordinal).Replace("_", "", StringComparison.Ordinal).Replace('\u0001', '_').Trim();
+    }
+
     static string ItemText(object? o) => o switch
     {
         null => "",
@@ -215,6 +241,7 @@ public partial class MainWindow
                     case ("feld", TextBox tb) when tb.IsEffectivelyEnabled: tb.Focus(); tb.Text = s.Value; ok = true; break; // wie getippt – beim Verlassen übernimmt das Programm
                     case ("wahl", ComboBox cb) when cb.IsEffectivelyEnabled && cb.Items.FirstOrDefault(i => ItemText(i).Equals(s.Value, StringComparison.OrdinalIgnoreCase)) is { } item: cb.SelectedItem = item; ok = true; break;
                     case ("klick", Button b) when b.IsEffectivelyEnabled: b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); ok = true; break;
+                    case ("klick", MenuItem m) when m.IsEffectivelyEnabled: m.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); ok = true; break; // T-0800: Überlauf-Menü (nur unter bedienbarem Öffner gefunden)
                     default: ok = ClaudeApplyExtra(plan.Page, s) || ClaudeMusicApply(plan.Page, s); break;
                 }
                 await _ui.InvokeAsync(() => { }, DispatcherPriority.Background); // Seite zeichnet sich nach jedem Schritt neu

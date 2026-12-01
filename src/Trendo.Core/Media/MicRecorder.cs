@@ -27,7 +27,9 @@ public sealed class MicRecorder : IDisposable
         _p = p; Wav = wav;
         p.ErrorDataReceived += (_, e) => { if (e.Data is { } l) lock (_err) { if (_err.Length < 8000) _err.AppendLine(l); } };
         p.BeginErrorReadLine();
-        _pump = Task.Run(Pump);
+        // T-0800: eigener Thread statt Thread-Pool – unter Volllast startete das Auslesen sonst verspätet: Pegel und Dauer standen still,
+        // und FFmpeg blockierte beim Schreiben des Pegel-Stroms (damit auch die Aufnahme)
+        _pump = Task.Factory.StartNew(Pump, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 
     /// <summary>Windows-Mikrofon (DirectShow) als Eingabe.</summary>

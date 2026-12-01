@@ -1,0 +1,86 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:02.80]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:03.45]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:03.48]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:19.90]     T-0800 (Record_until_stop_with_level): Aufnahme zählt Dauer und Pegel auch bei ausgelastetem Thread-Pool (echtes FFmpeg) [FAIL]
+[xUnit.net 00:00:19.90]       Pegel-Strom stand still: nur 0,00 s gezählt
+[xUnit.net 00:00:19.90]       Stack Trace:
+[xUnit.net 00:00:19.90]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0800WacklerTests.cs(78,0): at Trendo.Core.Tests.T0800Wackler.Aufnahme_pegel_unter_last()
+[xUnit.net 00:00:19.90]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:19.90]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:19.90]       Output:
+[xUnit.net 00:00:19.90]         gezählt 0,00 s, Pegel 0,000, lief True
+  Fehler T-0800 (Record_until_stop_with_level): Aufnahme zählt Dauer und Pegel auch bei ausgelastetem Thread-Pool (echtes FFmpeg) [16 s]
+  Fehlermeldung:
+   Pegel-Strom stand still: nur 0,00 s gezählt
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0800Wackler.Aufnahme_pegel_unter_last() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0800WacklerTests.cs:line 78
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Standardausgabemeldungen:
+ gezählt 0,00 s, Pegel 0,000, lief True
+
+
+[xUnit.net 00:00:30.16]     T-0800 (Browser_js): Cli.Run liefert die Ausgabe auch, wenn der Thread-Pool ausgelastet ist – nicht Exit 0 mit leerer Ausgabe [FAIL]
+[xUnit.net 00:00:30.16]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:30.16]       String:    ""
+[xUnit.net 00:00:30.16]       Not found: "hallo-t0800"
+[xUnit.net 00:00:30.16]       Stack Trace:
+[xUnit.net 00:00:30.16]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0800WacklerTests.cs(56,0): at Trendo.Core.Tests.T0800Wackler.Cli_run_ausgabe_unter_last()
+[xUnit.net 00:00:30.16]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:00:30.16]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:30.16]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:30.16]       Output:
+[xUnit.net 00:00:30.16]         Exit 0 nach 10,3 s, Ausgabe „“, Fehler „Ausgabe unvollständig: ein gestartetes Unterprogramm läuft noch.“
+  Fehler T-0800 (Browser_js): Cli.Run liefert die Ausgabe auch, wenn der Thread-Pool ausgelastet ist – nicht Exit 0 mit leerer Ausgabe [10 s]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    ""
+Not found: "hallo-t0800"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0800Wackler.Cli_run_ausgabe_unter_last() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0800WacklerTests.cs:line 56
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Standardausgabemeldungen:
+ Exit 0 nach 10,3 s, Ausgabe „“, Fehler „Ausgabe unvollständig: ein gestartetes Unterprogramm läuft noch.“
+
+
+  Bestanden T-0800 Gegenprobe: unter künstlichem Hunger kommt Thread-Pool-Arbeit 2 s lang nicht dran [2 s]
+  Standardausgabemeldungen:
+ Pool-Threads 50, wartend 1955, Testfaden aus dem Pool: True
+
+
+[xUnit.net 00:00:38.22]     T-0800 (LoKopie_watch / LoConvert): Prozessbeobachtung der LibreOffice-Kopie sieht gestarteten Prozess und Kindprozess auch bei ausgelastetem Thread-Pool [FAIL]
+[xUnit.net 00:00:38.22]       Assert.Contains() Failure: Filter not matched in collection
+[xUnit.net 00:00:38.22]       Collection: []
+[xUnit.net 00:00:38.22]       Stack Trace:
+[xUnit.net 00:00:38.22]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0800WacklerTests.cs(106,0): at Trendo.Core.Tests.T0800Wackler.LoKopie_beobachtung_unter_last()
+[xUnit.net 00:00:38.22]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:00:38.22]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:38.22]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:38.22]       Output:
+[xUnit.net 00:00:38.22]         nach 6,0 s, eigene: ; außerhalb: 
+[xUnit.net 00:00:38.23]   Finished:    Trendo.Core.Tests
+  Fehler T-0800 (LoKopie_watch / LoConvert): Prozessbeobachtung der LibreOffice-Kopie sieht gestarteten Prozess und Kindprozess auch bei ausgelastetem Thread-Pool [6 s]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: []
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0800Wackler.LoKopie_beobachtung_unter_last() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0800\tests\Trendo.Core.Tests\T0800WacklerTests.cs:line 106
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Standardausgabemeldungen:
+ nach 6,0 s, eigene: ; außerhalb: 
+
+
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 4
+     Bestanden: 1
+     Nicht bestanden: 3
+ Gesamtzeit: 39,5132 Sekunden

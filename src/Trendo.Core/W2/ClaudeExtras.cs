@@ -190,6 +190,8 @@ public static partial class ClaudeActions
     public sealed record Page(string Program, string Title, string? Selected, IReadOnlyList<string> Texts, IReadOnlyList<Field> Fields, IReadOnlyList<Choice> Choices, IReadOnlyList<Button> Buttons);
 
     public const int MaxSteps = 12;
+    /// <summary>T-0800: so viele Knöpfe der Seite gehen an Claude (vorher 60).</summary>
+    public const int MaxPromptButtons = 100;
 
     [GeneratedRegex(@"kostet geld|kostenpflichtig|senden|verschick|lösch|entfern|leeren|papierkorb|kauf|bezahl|bestell|zahlen|überweis|drucken|veröffentlich|hochlad|teilen|posten|abmeld|deinstall|formatier|überschreib|zurücksetz|endgültig|ausführen|starten|aufnahme", RegexOptions.IgnoreCase)]
     private static partial Regex RiskyRx();
@@ -244,7 +246,9 @@ public static partial class ClaudeActions
         if (p.Texts.Count > 0) sb.Append("\nZu sehen: " + Cut(string.Join(" · ", p.Texts), 900));
         if (p.Fields.Count > 0) sb.Append("\nFelder: " + string.Join("; ", p.Fields.Take(30).Select(f => $"{f.Name} „{Cut(f.Label, 40)}“" + (f.Value.Length > 0 ? $" = „{Cut(f.Value, 80)}“" : ""))));
         if (p.Choices.Count > 0) sb.Append("\nAuswahl: " + string.Join("; ", p.Choices.Take(15).Select(c => $"{c.Name} „{Cut(c.Label, 40)}“ = „{c.Selected}“ [{string.Join(" | ", c.Options.Take(12))}]")));
-        if (p.Buttons.Count > 0) sb.Append("\nKnöpfe: " + string.Join("; ", p.Buttons.Take(60).Select(b => $"{b.Name} „{Cut(b.Label, 30)}“")));
+        // T-0800 Korrekturrunde 1 (M2): bis 100 Knöpfe – „Ton“ (66) und „Schnitt“ (89) verloren bei 60 ihre Arbeitsflächen-Knöpfe (au-insert, ve-export-go …);
+        // Einträge aus Aufklapp-Menüs stehen in der Liste hinter allen Knöpfen
+        if (p.Buttons.Count > 0) sb.Append("\nKnöpfe: " + string.Join("; ", p.Buttons.Take(MaxPromptButtons).Select(b => $"{b.Name} „{Cut(b.Label, 30)}“")));
         sb.Append("\nWillst du im Programm selbst etwas tun, schreib je Schritt eine eigene Zeile: [[trendo:feld | NAME | WERT]], [[trendo:wahl | NAME | EINTRAG]] oder [[trendo:klick | NAME]] (Namen aus der Liste oben). " +
                   "Trendo zeigt dem Nutzer die Schritte und führt sie erst nach seiner Freigabe aus. Passwörter und Bankdaten füllst du nie aus.");
         return sb.ToString();
