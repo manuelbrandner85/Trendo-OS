@@ -26,7 +26,7 @@ public class T0763Fix2Tests
     [Fact(DisplayName = "T-0763 F1: vorab gelegte Zwischendatei als Hardlink nach außen – Reparatur schreibt nicht hinein, Ziel mit zweitem Hardlink wird ersetzt statt überschrieben")]
     public void F1_hardlink_temp_and_target()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var root = Tmp(); var app = T0763SystemAlltagTests.FakeInstall(root);
         var outside = Path.Combine(Tmp(), "fremd.txt"); File.WriteAllText(outside, "ORIGINAL");
         var target = Path.Combine(app, "Trendo.Core.dll"); File.Delete(target);
@@ -58,7 +58,7 @@ public class T0763Fix2Tests
     [Fact(DisplayName = "T-0763 F2: Ordner „quarantaene“ und „logs“ als Junction nach außen – Selbstheilung und Zurückholen schreiben dort nichts hin")]
     public void F2_data_folders_as_junction()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var root = Tmp(); var audit = new AuditLog(Path.Combine(root, "audit", "audit.jsonl"));
         var h = new SelfHealer(root, audit) { FreeSpace = _ => 100L << 30 };
         h.Run(true, DateTime.Now); // Ordner anlegen
@@ -80,7 +80,7 @@ public class T0763Fix2Tests
     [Fact(DisplayName = "T-0763 F2: Zurückholen schreibt die Listen nicht über eine Junction „logs“ nach außen")]
     public void F2_restore_logs_junction()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var root = Tmp(); var audit = new AuditLog(Path.Combine(root, "audit", "audit.jsonl"));
         File.WriteAllText(Path.Combine(root, "settings.json"), "{kaputt");
         new SelfHealer(root, audit) { FreeSpace = _ => 100L << 30 }.Run(true, DateTime.Now);
@@ -115,7 +115,7 @@ public class T0763Fix2Tests
     [Fact(DisplayName = "T-0763 F4: Verknüpfung (Junction) im Programmordner ist ein eigener gelber Hinweis")]
     public void F4_links_in_app_folder()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var root = Tmp(); var app = T0763SystemAlltagTests.FakeInstall(root);
         Assert.True(Junction(Path.Combine(app, "plugins"), Tmp()));
         var a = Checkup.Installation(InstallIntegrity.Check(app));

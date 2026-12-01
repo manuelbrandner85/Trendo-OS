@@ -169,7 +169,7 @@ public class T0763SystemAlltagTests
     [Fact(DisplayName = "X-09 (T-0763, echt): Lastprobe – Prozessorlast eines ausgelasteten Prozesses weicht höchstens 5 Prozentpunkte von den Windows-Leistungsindikatoren ab")]
     public void Load_probe_against_performance_counters()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var cores = Environment.ProcessorCount;
         // Last: eine PowerShell, die einen Kern voll auslastet, bis dieser Test sie beendet (T-0768: ohne feste Laufzeit – unter Last dauern die drei Messfenster länger)
         var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -Command \"while($true){}\"") { UseShellExecute = false, CreateNoWindow = true };

@@ -158,7 +158,7 @@ public class T0757RestpunkteTests(ITestOutputHelper output)
     [Fact(DisplayName = "T-0757 B (echt, nur lesend): ohne MaxCapacity gilt die Windows-Formel 10 % der ersten 40 GB + 5 % vom Rest, nicht 5 %")]
     public void B_windows_formel_echt()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var r = Root();
         try
         {
@@ -179,7 +179,7 @@ public class T0757RestpunkteTests(ITestOutputHelper output)
     [Fact(DisplayName = "T-0757 B (echt): eine Junction als Element zählt mit Größe 0 – der Inhalt des Ziels wird nicht mitgezählt")]
     public void B_junction_groesse_null()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var r = Root();
         try
         {
@@ -218,7 +218,7 @@ public class T0757RestpunkteTests(ITestOutputHelper output)
     [Fact(DisplayName = "T-0757 C: cmd mit ^ – powershell^.exe, p^owershell, -e^nc und Base64 mit ^ sind rot „Versteckter Befehl“")]
     public void C_caret_rot()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var b64c = B64[..10] + "^" + B64[10..20] + "^^" + B64[20..];
         foreach (var cmd in new[]
         {
@@ -238,7 +238,7 @@ public class T0757RestpunkteTests(ITestOutputHelper output)
     [Fact(DisplayName = "T-0757 C: dotnet tool --shell powershell -e … ist kein „Versteckter Befehl“; cmd /c echo powershell -e … seit Fix3 bewusst rot")]
     public void C_kein_fehlalarm()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         // T-0757 Fix3: echo ist keine Ausnahme mehr – bewusster Fehlalarm, sichere Seite
         Assert.Equal("Versteckter Befehl", SystemScan.Assess(Run($"{Sys("cmd.exe")} /c echo powershell -e {B64}"), Ms).Reason);
         Assert.Equal("Versteckter Befehl", SystemScan.Assess(Run($"{Sys("cmd.exe")} /c echo powershell -enc {B64} > notiz.txt"), Ms).Reason);

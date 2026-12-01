@@ -181,7 +181,7 @@ public class FreePortTests(ITestOutputHelper output)
     [Fact(DisplayName = "Freies Spiel N1: gesperrte ELF-Datei wird als ✕-Zeile gemeldet statt zu werfen")]
     public void Locked_elf_does_not_throw()
     {
-        if (!OperatingSystem.IsWindows()) return; // Dateisperren gibt es so nur unter Windows
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden // Dateisperren gibt es so nur unter Windows
         var r = Root(); var lic = License(r); var elf = Elf(r);
         using var lockIt = new FileStream(elf, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         var e = FreePort.Prerequisites(Own, lic, elf, Recomp(r), AllThere).Single(c => c.Id == "elf");
@@ -192,7 +192,7 @@ public class FreePortTests(ITestOutputHelper output)
     [Fact(DisplayName = "Freies Spiel N4: CMake nur als .exe, eine .cmd im Suchpfad zählt nicht")]
     public void FindExe_only_exe()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var r = Root(); File.WriteAllText(Path.Combine(r, "trendofp-werkzeug.cmd"), "@echo x");
         var old = Environment.GetEnvironmentVariable("PATH");
         try

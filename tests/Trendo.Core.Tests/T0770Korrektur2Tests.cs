@@ -26,7 +26,7 @@ public class T0770Korrektur2Tests
     [Fact(DisplayName = "T-0770 M-A: Werkzeugordner hinter einer Junction in der Elternkette wird beim Deinstallieren nicht gelöscht")]
     public void Removable_tools_rejects_reparse_parent()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var tmp = Directory.CreateTempSubdirectory("trendo-t0770-kette-").FullName;
         var real = Path.Combine(tmp, "echt"); Directory.CreateDirectory(Path.Combine(real, DataLocation.ToolsFolderName));
         File.WriteAllText(Path.Combine(real, DataLocation.ToolsFolderName, "bleibt.txt"), "x");

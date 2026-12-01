@@ -88,7 +88,7 @@ public class T0755_Programme
     [Fact(DisplayName = "T-0755 SYS-04 (ERSETZT: Testprogramm statt winget): Installieren mit Protokoll, Rückgabewert und Nachprüfung; Entfernen prüft nach; Fehler wird erkannt")]
     public async Task Run_with_log_and_verify()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         using var f = new Fixture();
         var exe = FakeWinget.Create(Path.Combine(f.Root, "ersatz"));
         var c = new AppCenter(new WingetBackend(new RealProcessRunner(), exe), f.Core.Approvals, f.Core.Audit);
@@ -122,7 +122,7 @@ public class T0755_Programme
     [Fact(DisplayName = "T-0755 SYS-04 (ERSETZT: Testprogramm statt winget): Abbrechen beendet den Lauf samt Kindprozess, Protokoll sagt „abgebrochen“, Nachprüfung: nicht installiert")]
     public async Task Cancel_kills_run()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         using var f = new Fixture();
         var exe = FakeWinget.Create(Path.Combine(f.Root, "ersatz"));
         var c = new AppCenter(new WingetBackend(new RealProcessRunner(), exe), f.Core.Approvals, f.Core.Audit);
@@ -156,7 +156,7 @@ public class T0755_Gefahren
     [Fact(DisplayName = "T-0755 SPEC-12 (echt): Signaturprüfung – Windows-Datei gültig von Microsoft, eingebettete Signatur gültig, unsignierte Datei erkannt, veränderte Datei ungültig")]
     public void Real_signatures()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var k = Authenticode.Check(Path.Combine(Environment.SystemDirectory, "kernel32.dll"));
         Assert.Equal(SigState.Gueltig, k.State); Assert.Contains("Microsoft", k.Publisher);
         var ex = Authenticode.Check(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"));
@@ -208,7 +208,7 @@ public class T0755_Gefahren
     [Fact(DisplayName = "T-0755 SPEC-12 (echt): Autostart-Ordner mit echten Verknüpfungen und einer unsignierten Temp-Datei – Ampel je Eintrag, Bericht HTML und CSV")]
     public void Startup_folder_real_files()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var dir = Path.Combine(Path.GetTempPath(), "trendo-t0755-auto-" + Guid.NewGuid().ToString("N")); var start = Path.Combine(dir, "Autostart"); Directory.CreateDirectory(start);
         try
         {
@@ -239,7 +239,7 @@ public class T0755_Gefahren
     [Fact(DisplayName = "T-0755 SPEC-12 (echt, nur lesend): Prüfung dieses PCs – Run-Schlüssel, geplante Aufgaben und installierte Programme werden gelesen und bewertet")]
     public void Real_system_read_only()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var run = SystemScan.FromRunKeys().ToList(); // darf leer sein, darf nicht scheitern
         Assert.All(run, e => Assert.Equal(SystemScan.KindRun, e.Kind));
         var tasks = SystemScan.FromScheduledTasks(out var skipped);

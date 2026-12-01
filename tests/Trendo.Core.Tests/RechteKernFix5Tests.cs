@@ -48,7 +48,7 @@ public class RechteKernFix5
     [Fact(DisplayName = "T-0764 H2/N1 echt: kopierte cmd.exe als Code.exe zählt nicht (nur Katalog-Signatur, falsche Versionsinfos); echtes VS Code mit eingebetteter Signatur und Sperrlisten-Prüfung schon")]
     public void Signatur_streng()
     {
-        if (!OperatingSystem.IsWindows()) return; // nicht anwendbar
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden // nicht anwendbar
         using var f = new Fixture();
         var copy = Path.Combine(f.Root, "Code.exe"); Directory.CreateDirectory(f.Root); File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), copy);
         Assert.True(Authenticode.Check(copy).ViaCatalog); // der alte Weg hätte sie über den Windows-Katalog als „Microsoft“ gezählt

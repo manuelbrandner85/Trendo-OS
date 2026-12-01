@@ -16,7 +16,7 @@ public class T0755_Fix5
     [Fact(DisplayName = "T-0755 Fix5 MITTEL: cmd /c powershell -enc, start /min powershell.exe -w hidden -enc, conhost --headless powershell -enc und forfiles /c \"powershell -enc\" sind rot „Versteckter Befehl“")]
     public void Encoded_powershell_inside_arguments()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var ps = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
         foreach (var cmd in new[]
         {

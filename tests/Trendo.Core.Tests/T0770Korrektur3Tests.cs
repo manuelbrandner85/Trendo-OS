@@ -25,7 +25,7 @@ public class T0770Korrektur3Tests
     [Fact(DisplayName = "T-0770 M-1: subst-Laufwerk wird auf den echten Pfad aufgelöst – über, auf oder unter einem (künstlichen) echten Ordner abgelehnt")]
     public void Subst_drive_resolved()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var tmp = Directory.CreateTempSubdirectory("trendo-t0770-subst-").FullName;
         var echt = Path.Combine(tmp, "echt"); var real = Path.Combine(echt, "TrendoOS"); Directory.CreateDirectory(real);
         var letter = FreeLetter() ?? throw new InvalidOperationException("kein freier Laufwerksbuchstabe");
@@ -51,7 +51,7 @@ public class T0770Korrektur3Tests
     [Fact(DisplayName = "T-0770 M-1/N-6: Junction auf einen künstlichen echten Ordner oder dessen Elternordner wird nicht als Instanz angenommen")]
     public void Junction_to_artificial_real_rejected()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var tmp = Directory.CreateTempSubdirectory("trendo-t0770-j3-").FullName;
         var echt = Path.Combine(tmp, "echt"); var real = Path.Combine(echt, "TrendoWerkzeuge"); Directory.CreateDirectory(real);
         var j1 = Path.Combine(tmp, "auf-eltern"); var j2 = Path.Combine(tmp, "auf-echt");
@@ -69,7 +69,7 @@ public class T0770Korrektur3Tests
     [Fact(DisplayName = "T-0770 M-2: Verknüpfung unterhalb einer gültigen Instanz (TrendoOS-alt, TrendoWerkzeuge, TrendoOS) macht die Instanz ungültig")]
     public void Link_below_instance_rejected()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var tmp = Directory.CreateTempSubdirectory("trendo-t0770-unter-").FullName;
         var real = Path.Combine(tmp, "echt", "TrendoOS"); Directory.CreateDirectory(real);
         IReadOnlyList<string> roots = [real];

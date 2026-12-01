@@ -15,6 +15,10 @@ public static class Cli
     /// <summary>T-0802: Meldung, wenn die Ausgabe unvollständig ist.</summary>
     public const string IncompleteText = "Ausgabe unvollständig: ein gestartetes Unterprogramm hält die Ausgabe noch offen – das Ergebnis gilt nicht als Erfolg.";
 
+    /// <summary>T-0805: echter Grund eines nicht erfolgreichen Laufs für Meldungen – bei unvollständiger Ausgabe <see cref="IncompleteText"/>, sonst „Exit N“.
+    /// Vorher zeigten Meldungen bei Exit 0 mit unvollständiger Ausgabe „✕ Exit 0“.</summary>
+    public static string Grund(Result r) => r.Incomplete ? IncompleteText : $"Exit {r.Exit}";
+
     public static string? Find(string name)
     {
         if (Path.IsPathRooted(name)) return File.Exists(name) ? name : null;

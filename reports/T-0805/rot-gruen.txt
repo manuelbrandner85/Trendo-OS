@@ -1,0 +1,90 @@
+T-0805 Rot-Lauf gegen main e61497c66 (0.9.123): nur T0805EhrlichTests.cs, T0805EhrlichUiTests.cs und das erweiterte T0777StilleTestsTests.cs im alten Stand.
+
+Kern (Filter T0805 und T0777StilleTests):
+Bestanden T-0777 Q4: Netz-Tests schlucken Verbindungsfehler nicht – ohne Netz melden sie „übersprungen“
+Bestanden T-0777 Q4: kein Echtlauf-Test kehrt ohne Belegordner still zurück – er meldet „übersprungen“
+Bestanden T-0777 Q4: kein Test schreibt „übersprungen/BLOCKIERT/NICHT GETESTET“ nur in die Ausgabe und kehrt still zurück
+Fehler T-0805 (T-0777 b): kein Test kehrt auf einem anderen Betriebssystem still mit return zurück – er meldet „übersprungen“
+Fehler T-0805 P1: ohne Transport – Verbinden, Neu verbinden und Auftrag melden „getrennt“ mit „Was tun“, keine InvalidOperationException, nichts gestartet
+62 still bestehende Betriebssystem-Schalter:
+System.InvalidOperationException : Kein Transport zur Blender-Brücke gesetzt (BlenderBridge.Wire).
+Fundstellen der stillen Betriebssystem-Schalter (vorher):
+tests\Trendo.App.Tests\T0755UiTests.cs:198: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.App.Tests\T0755UiTests.cs:44: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.App.Tests\T0763SystemAlltagUiTests.cs:171: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.App.Tests\T0763SystemAlltagUiTests.cs:224: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.App.Tests\T0782GegenpruefungUiTests.cs:179: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.App.Tests\T0801AltRestUiTests.cs:135: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\DeviceEjectTests.cs:80: if (!OperatingSystem.IsWindows()) return; // nicht anwendbar (kein Windows bzw. kein freier Buchstabe)
+tests\Trendo.Core.Tests\DeviceEjectTests.cs:94: if (!OperatingSystem.IsWindows()) return; // nicht anwendbar
+tests\Trendo.Core.Tests\FreePortTests.cs:184: if (!OperatingSystem.IsWindows()) return; // Dateisperren gibt es so nur unter Windows
+tests\Trendo.Core.Tests\FreePortTests.cs:195: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\MediaRunIntoTests.cs:22: if (!OperatingSystem.IsWindows()) return; // Ersatz-FFmpeg ist ein Windows-Skript
+tests\Trendo.Core.Tests\RechteKernFix1Tests.cs:73: if (!OperatingSystem.IsWindows()) return; // nicht anwendbar
+tests\Trendo.Core.Tests\RechteKernFix4Tests.cs:120: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\RechteKernFix5Tests.cs:51: if (!OperatingSystem.IsWindows()) return; // nicht anwendbar
+tests\Trendo.Core.Tests\T0754DateiRueckgaengigTests.cs:119: if (!OperatingSystem.IsWindows()) return; // nur unter Windows prüfbar
+tests\Trendo.Core.Tests\T0754DateiRueckgaengigTests.cs:244: if (!OperatingSystem.IsWindows()) return; // Sperre beim Verschieben nur unter Windows
+tests\Trendo.Core.Tests\T0754DateiRueckgaengigTests.cs:295: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0754DateiRueckgaengigTests.cs:319: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Fix2Tests.cs:17: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Fix2Tests.cs:40: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Fix2Tests.cs:62: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Fix3Tests.cs:18: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Fix3Tests.cs:32: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Fix3Tests.cs:55: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Fix4Tests.cs:17: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Fix4Tests.cs:45: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Fix4Tests.cs:54: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Fix5Tests.cs:19: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755GegenpruefungTests.cs:17: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Tests.cs:125: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Tests.cs:159: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Tests.cs:211: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Tests.cs:242: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0755Tests.cs:91: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0757Fix1Tests.cs:30: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0757Fix1Tests.cs:60: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0757Fix2Tests.cs:25: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0757Fix2Tests.cs:58: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0757Fix3Tests.cs:24: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0757RestpunkteTests.cs:161: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0757RestpunkteTests.cs:182: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0757RestpunkteTests.cs:221: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0757RestpunkteTests.cs:241: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0763Fix1Tests.cs:116: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0763Fix1Tests.cs:50: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0763Fix2Tests.cs:118: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0763Fix2Tests.cs:29: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0763Fix2Tests.cs:61: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0763Fix2Tests.cs:83: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0763Fix3Tests.cs:18: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0763SystemAlltagTests.cs:172: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0770Korrektur2Tests.cs:29: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0770Korrektur3PfadTests.cs:28: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0770Korrektur3PfadTests.cs:50: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0770Korrektur3Tests.cs:28: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0770Korrektur3Tests.cs:54: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0770Korrektur3Tests.cs:72: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0801MatheAltRestTests.cs:216: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\T0801MatheAltRestTests.cs:232: if (!OperatingSystem.IsWindows()) return;
+tests\Trendo.Core.Tests\TempDirTests.cs:36: if (!OperatingSystem.IsWindows()) return; // Sperren mit FileShare.None gibt es so nur unter Windows
+tests\Trendo.Core.Tests\TempDirTests.cs:55: if (!OperatingSystem.IsWindows()) return; // Sperren mit FileShare.None gibt es so nur unter Windows
+tests\Trendo.Core.Tests\TwinAlarmTests.cs:319: if (!OperatingSystem.IsWindows()) return; // Dateikennung nur unter Windows
+
+App (Trendo.App.Tests.exe -class Trendo.App.Tests.T0805Ehrlich_Ui):
+T-0805 P2: Code mit KI – Exit 0 mit unvollständiger Ausgabe zeigt den echten Grund, nie „✕ Exit 0“ [FAIL]
+String: "✕ Exit 0"
+Found:  "Exit 0"
+T-0805 P3: ohne Trendo-Brücke („ohne Klicks“ aus) verweist der Claude-Prompt nicht auf das Werkzeug „seite_lesen“ (vorher nur abhängig vom Limit) [FAIL]
+String: ···"(Liste mit dem Werkzeug „seite_lesen“)\nWillst du i"···
+Found:  "seite_lesen"
+Trendo.App.Tests  Total: 2, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 6,334s
+
+Grün auf dem Zweig:
+Kern gezielt (Klassen der 31 geänderten Testdateien, T0805, T0777, BlenderLink, BlenderBridge, Cli, DevBuild, CleanRoom):
+  Fehler T-0754: Echter Windows-Papierkorb – Löschen, Rückgängig holt die Datei zurück, Wiederholen löscht wieder; geleerter Papierkorb wird ehrlich gemeldet [2 s]
+Fehler!      : Fehler:     1, erfolgreich:   410, übersprungen:     2, gesamt:   413, Dauer: 9 m 11 s - Trendo.Core.Tests.dll (net10.0)
+(Der Fehler T-0754 Papierkorb-Echtlauf: einzeln wiederholt bestanden, Wackler unter paralleler Last.)
+App gezielt (T0805Ehrlich_Ui, KreativStudios4_Ui, ClaudeOperate_Ui, T0802ClaudePlanUi, ClaudeChat_Ui, StudioMcp_Ui, BlenderLink_Ui, CodeEditor_Ui und die Klassen der geänderten App-Testdateien):
+   Trendo.App.Tests  Total: 52, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 166,983s

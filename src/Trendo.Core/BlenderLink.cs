@@ -22,11 +22,18 @@ public static class BlenderBridge
     /// <summary>QA-019: Der Kern hat keine Netz-Abhängigkeit. Den Transport zur Brücke (nur 127.0.0.1) setzt die App beim Start
     /// (<c>Trendo.App.LoopbackBlenderWire</c>); Tests setzen eine eigene Umsetzung.</summary>
     public static IBlenderWire? Wire { get; set; }
-    internal static IBlenderWire W => Wire ?? throw new InvalidOperationException("Kein Transport zur Blender-Brücke gesetzt (BlenderBridge.Wire).");
+
+    /// <summary>T-0805: Text für „kein Transport gesetzt“ – vorher warf jeder Zugriff eine InvalidOperationException, die bis in die Oberfläche durchschlug.</summary>
+    public const string OhneTransport = "Blender ist getrennt: Trendo hat gerade keinen Verbindungsweg zur Blender-Brücke (dieser Programmteil wurde nicht gestartet). "
+        + "Was tun: Trendo neu starten; hilft das nicht, Trendo über „Zusatzprogramme“ reparieren.";
+
+    /// <summary>Transport oder eine verständliche <see cref="BlenderBridgeException"/> („getrennt“) statt einer InvalidOperationException.</summary>
+    internal static IBlenderWire W => Wire ?? throw new BlenderBridgeException(BlenderBridgeError.Refused, OhneTransport);
 
     /// <summary>Nimmt jemand auf dem Port an? (Betriebssystem-Ebene – klappt auch, wenn Blender gerade lange rechnet.)</summary>
     public static async Task<bool> ListeningAsync(int port, TimeSpan timeout, CancellationToken ct = default)
     {
+        if (Wire is null) return false; // T-0805: ohne Transport lauscht für Trendo niemand
         var (state, stream, _) = await W.ConnectAsync(port, timeout, ct);
         stream?.Dispose();
         return state == WireConnect.Ok;
@@ -628,6 +635,8 @@ public sealed class BlenderLink : IDisposable
 
     async Task<BlenderLinkStatus> EnsureLockedAsync(CancellationToken ct)
     {
+        // T-0805: ohne Transport „getrennt“ mit „Was tun“ – nichts starten (ein Blender ohne Weg zur Brücke wäre nicht bedienbar)
+        if (BlenderBridge.Wire is null) { Set(BlenderLinkState.Getrennt, BlenderBridge.OhneTransport); return Status; }
         IBlenderProc? own; lock (_lock) own = _proc;
         var (info, slow) = await PingExAsync(ct);
         if (info is not null)
@@ -1008,6 +1017,7 @@ public sealed class BlenderLink : IDisposable
         try
         {
             HeartbeatPings++;
+            if (BlenderBridge.Wire is null) { Set(BlenderLinkState.Getrennt, BlenderBridge.OhneTransport); return; } // T-0805
             var (state, stream, _) = await BlenderBridge.W.ConnectAsync(Port, BlenderBridge.ConnectTimeout, ct);
             if (state == WireConnect.Timeout) { Busy(own); return; } // Warteschlange voll / beschäftigt: arbeitet
             if (state == WireConnect.Refused || stream is null) { Refused(own); return; }

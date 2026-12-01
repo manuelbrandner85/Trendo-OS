@@ -22,7 +22,7 @@ public class T0757Fix2Tests(ITestOutputHelper output)
     [Fact(DisplayName = "T-0757 Fix2/Fix3 MITTEL: „echo“/„rem“ verhindern den Fund nicht – als Fenstertitel, Variable, vor ; und (Fix3) auch als erstes Befehlswort rot")]
     public void Mittel_echo_nur_als_erstes_wort()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var cmd = Sys("cmd.exe");
         foreach (var c in new[]
         {
@@ -55,7 +55,7 @@ public class T0757Fix2Tests(ITestOutputHelper output)
     [Fact(DisplayName = "T-0757 Fix2 NIEDRIG 2: Verschleierung mit Anführungszeichen und „/“ am Programmnamen ist rot")]
     public void Niedrig_verschleierung()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("nur unter Windows prüfbar"); // T-0805: nicht still bestanden
         var cmd = Sys("cmd.exe");
         foreach (var c in new[]
         {
