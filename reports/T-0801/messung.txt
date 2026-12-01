@@ -47,3 +47,24 @@ sin(x)^2+cos(x)^2-1    n=  5000    124 ms  Lücken 0
 atan(1e6*x)            n=   600      2 ms  Lücken 0
 floor(x)/1e7           n=   600      1 ms  Lücken 20
 sign(x)*1e-9           n=   600      0 ms  Lücken 2
+
+== Korrekturrunde 1: Punkt 2 neu gemessen (main und Korrekturstand nacheinander, bester von 5 warmen Läufen)
+Stand: vorher main 526981c89 | je Fall bester von 5 Läufen (warm), Polynom = Polynom.Aus mit frischem Term, gesamt = MatheKern.Rechne(Ausmultiplizieren)
+(x+y+z+1)^28                 Glieder  4495  Polynom  161 ms  gesamt  243 ms  Probe grün
+(x+y+z+w+1)^16               Glieder  4845  Polynom   88 ms  gesamt  178 ms  Probe grün
+(x+y+1)^60                   Glieder  1891  Polynom   83 ms  gesamt  112 ms  Probe grün
+(x+y+1)^64                   Glieder  2145  Polynom  107 ms  gesamt  146 ms  Probe grün
+(2x+3y-5z+7)^28              Glieder  4495  Polynom  172 ms  gesamt  268 ms  Probe grün
+(x/2+y/3+1)^64               Glieder  2145  Polynom  250 ms  gesamt  302 ms  Probe grün
+(x+y+z+1)^14*(x+y+z+2)^14    Glieder  4495  Polynom  162 ms  gesamt  246 ms  Probe grün
+(x+y+z+1)^28-(x+y+z)^28      Glieder  4060  Polynom  161 ms  gesamt  434 ms  Probe grün
+
+Stand: nachher T-0801 Korrekturrunde 1 | je Fall bester von 5 Läufen (warm), Polynom = Polynom.Aus mit frischem Term, gesamt = MatheKern.Rechne(Ausmultiplizieren)
+(x+y+z+1)^28                 Glieder  4495  Polynom   20 ms  gesamt  132 ms  Probe grün
+(x+y+z+w+1)^16               Glieder  4845  Polynom   13 ms  gesamt   88 ms  Probe grün
+(x+y+1)^60                   Glieder  1891  Polynom    9 ms  gesamt   49 ms  Probe grün
+(x+y+1)^64                   Glieder  2145  Polynom   29 ms  gesamt   45 ms  Probe grün
+(2x+3y-5z+7)^28              Glieder  4495  Polynom   22 ms  gesamt  104 ms  Probe grün
+(x/2+y/3+1)^64               Glieder  2145  Polynom   19 ms  gesamt   76 ms  Probe grün
+(x+y+z+1)^14*(x+y+z+2)^14    Glieder  4495  Polynom   65 ms  gesamt  121 ms  Probe grün
+(x+y+z+1)^28-(x+y+z)^28      Glieder  4060  Polynom   13 ms  gesamt  126 ms  Probe grün

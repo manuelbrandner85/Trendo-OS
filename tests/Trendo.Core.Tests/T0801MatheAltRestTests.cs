@@ -7,8 +7,9 @@ using Xunit.Abstractions;
 
 namespace Trendo.Core.Tests;
 
-/// <summary>T-0801 Mathe-/Kurs-Rest (Teil C) und lange Pfade (Teil D, Punkt 5). Alle Fälle nutzen nur Schnittstellen, die es schon vor T-0801 gab –
-/// so laufen sie auch gegen den alten Stand (Rot-Beleg).</summary>
+/// <summary>T-0801 Mathe-/Kurs-Rest (Teil C), lange Pfade (Punkt 5) und Wörterbuch (Punkt 8). Die Fälle zu Punkt 1–5 und der Korrekturrunde 1 nutzen nur
+/// Schnittstellen, die es schon vor T-0801 gab (Rot-Beleg gegen den alten Stand); die P8-Fälle nutzen die neue <c>Speller.Woerterbuch</c>
+/// (Rot-Beleg für P8: App-Test <c>T0801AltRest_Ui.Text_pruefen_mit_werkzeugordner</c>).</summary>
 [Collection("T0798 Zeitmessung")]
 public class T0801MatheAltRestTests(ITestOutputHelper log)
 {
@@ -235,5 +236,47 @@ public class T0801MatheAltRestTests(ITestOutputHelper log)
             Assert.Equal(Path.Combine(d, "de_DE_frami.dic"), Speller.Woerterbuch(root));
         }
         finally { try { Directory.Delete(root, true); } catch (IOException) { } }
+    }
+
+    // ---------- Korrekturrunde 1 (Gegenprüfung M1, K1): Gradgrenze 64 bleibt, kein Überlauf, Ordnung ohne feste Stellenzahl ----------
+    // Erwartet ist jeweils das Ergebnis von main 526981c89 (vor T-0801); nur x^128 in der Probe und die Ordnung ab Hochzahl 100 sind neu.
+
+    [Theory(DisplayName = "T-0801 KR1 M1: Gleichungen mit Hochzahl über 64 als Monom werden wie auf main gelöst (nicht „Grad 65 … bis Grad 64“)")]
+    [InlineData("x^65=2", "x = 2^(1/65) ≈ 1,01072086")]
+    [InlineData("x^100=1", "x₁ = 1;  x₂ = −1")]
+    [InlineData("2*x^70=4", "x₁ = 2^(1/70) ≈ 1,00995129;  x₂ = −2^(1/70) ≈ −1,00995129")]
+    [InlineData("x^10000=1", "x₁ = 1;  x₂ = −1")]
+    [InlineData("(x^10000)^64=1", "x₁ = 1;  x₂ = −1")]
+    public void Kr1_gleichung_wie_main(string g, string erwartet)
+    {
+        var l = R(MatheArt.Gleichung, g); log.WriteLine(l.Ergebnis);
+        Assert.Equal(erwartet, l.Ergebnis);
+        Assert.True(l.ProbeOk);
+    }
+
+    [Fact(DisplayName = "T-0801 KR1 M1: Ausmultiplizieren, Vereinfachen, Ableiten mit großen Hochzahlen wie auf main (kein Überlauf „1/x^…“, Probe grün, Ableitung kompakt)")]
+    public void Kr1_grosse_hochzahlen_wie_main()
+    {
+        var a = R(MatheArt.Ausmultiplizieren, "(((x^10000)^64)^64)^64"); log.WriteLine(a.Ergebnis);
+        Assert.Equal("x^2621440000", a.Ergebnis); Assert.True(a.ProbeOk);
+        var v = R(MatheArt.Vereinfachen, "(x^10000+1)^20-(x^10000+1)^20"); log.WriteLine(v.Ergebnis);
+        Assert.Equal("0", v.Ergebnis); Assert.True(v.ProbeOk);
+        var d = R(MatheArt.Ableiten, "(x^100+1)^3"); log.WriteLine(d.Ergebnis);
+        Assert.Equal("f'(x) = 300x^99(x^100 + 1)²", d.Ergebnis);
+        Assert.Null(Polynom.Aus(TermLeser.Lies("x^100"))); // Gradgrenze 64 im normalen Weg
+    }
+
+    [Fact(DisplayName = "T-0801 KR1: Hochzahl-Überlauf wird abgefangen – (((((x^64)^64)^64)^64)^64)^64 ergibt x^68719476736 statt x⁰ (auch auf main falsch)")]
+    public void Kr1_kein_ueberlauf()
+    {
+        var l = R(MatheArt.Ausmultiplizieren, "(((((x^64)^64)^64)^64)^64)^64"); log.WriteLine(l.Ergebnis);
+        Assert.Equal("x^68719476736", l.Ergebnis);
+    }
+
+    [Fact(DisplayName = "T-0801 KR1 K1: Ordnung gleich hoher Glieder ab Hochzahl 100 000 richtig (größere Hochzahl von x zuerst)")]
+    public void Kr1_ordnung_grosse_hochzahl()
+    {
+        var l = R(MatheArt.Ausmultiplizieren, "((x^64)^64)^48*((y^64)^64)^27+((x^64)^64)^27*((y^64)^64)^48"); log.WriteLine(l.Ergebnis);
+        Assert.Equal("x^196608y^110592 + x^110592y^196608", l.Ergebnis);
     }
 }

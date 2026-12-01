@@ -122,3 +122,37 @@ Paket aus Restpunkten, je Punkt ein Kern- oder Oberflächen-Beleg.
 - Durchgeführte Tests: siehe oben.
 - Gemessene Verbesserungen: `Polynom` Faktor 5–13 (z. B. 253 → 20 ms), ganzer Rechenweg bis Faktor 5.
 - Offene Probleme: siehe oben.
+
+## Korrekturrunde 1
+
+Basis `cec87727c`, neuer Commit auf demselben Zweig, kein force. Rot-Lauf gegen `cec87727c`: `reports/T-0801/rot-korrektur1.txt`. Alle 8 neuen Fälle (5 Gleichungen, große Hochzahlen, Überlauf, Ordnung) waren rot; `Hochzahl_ueber_99` blieb grün. Die Datei enthält auch die Ergebnisse von main, Zweig und Korrektur nebeneinander.
+
+| Fund | Ursache | Änderung | Test (`T0801MatheAltRestTests`) |
+|---|---|---|---|
+| M1: `Monom` umging die Gradgrenze 64. Gleichungen `x^65=2`, `x^100=1`, `2*x^70=4`, `x^10000=1`, `(x^10000)^64=1` wurden abgelehnt; `(((x^10000)^64)^64)^64` ergab `1/(x^1673527296)`; Probe rot bei `(x^10000+1)^20−…`; Ableitung von `(x^100+1)^3` ausmultipliziert | Der Kurzweg nahm Hochzahlen bis 10 000 an, der allgemeine Weg nur bis 64. Die Hochzahl-Summe lief ungeschützt in `int`. | `Monom` mit Obergrenze: im normalen Weg (`Polynom.Aus`) wie auf main 64. Für die Rücklese-Probe gibt es einen eigenen, begrenzten Weg `Polynom.AusMonomen` (nur Summen aus Monomen, Hochzahl ≤ 4096); ihn nutzt nur `ProbeGleichwertig`, wenn `Aus` null liefert. Ergebnisse jetzt wie main; `x^128` aus `(x−y)^64·(x+y)^64` hat weiter eine grüne Probe. | `Kr1_gleichung_wie_main` (5 Fälle, Ergebnistext von main), `Kr1_grosse_hochzahlen_wie_main` (`x^2621440000`, `0` mit grüner Probe, `300x^99(x^100 + 1)²`, `Polynom.Aus("x^100")` = null) |
+| Überlauf (zusätzlich gesucht) | Hochzahlen werden in `operator *`, beim schrittweisen Potenzieren, bei der Vorabzählung und in `Monom` als `int` addiert. | Alle diese Summen sind jetzt `checked`; ein Überlauf gilt als „zu groß“ (`Aus` → null, dann rechnet der allgemeine Weg). Die Summe für die Ordnung läuft über `long`. **Auf main falsch:** `(((((x^64)^64)^64)^64)^64)^64` ergab `x⁰`, jetzt `x^68719476736`. | `Kr1_kein_ueberlauf` |
+| K1: Sortierschlüssel `99_999 − Hochzahl` kippte ab 100 000 | Text-Schlüssel mit fester Stellenzahl | `Polynom.Reihenfolge`: Variable für Variable vergleichen (Name, dann größere Hochzahl zuerst; kürzeres Glied zuerst), ohne Text. Bis Hochzahl 99 gleich wie früher. | `Kr1_ordnung_grosse_hochzahl` (`x^196608y^110592` vor `x^110592y^196608`; main und Zweig umgekehrt) |
+| K5: Kopfkommentar der Testdatei | – | berichtigt: Die P8-Fälle nutzen die neue Schnittstelle, ihr Rot-Beleg ist der App-Test. | – |
+
+**Punkt 2 neu gemessen** (main und Korrekturstand nacheinander, bester von 5 warmen Läufen, `reports/T-0801/messung.txt` am Ende):
+
+| Fall | Polynom main | Polynom KR1 | gesamt main | gesamt KR1 |
+|---|---|---|---|---|
+| (x+y+z+1)^28 | 161 ms | 20 ms | 243 ms | 132 ms |
+| (x+y+z+w+1)^16 | 88 ms | 13 ms | 178 ms | 88 ms |
+| (2x+3y−5z+7)^28 | 172 ms | 22 ms | 268 ms | 104 ms |
+| (x/2+y/3+1)^64 | 250 ms | 19 ms | 302 ms | 76 ms |
+| (x+y+z+1)^14·(x+y+z+2)^14 | 162 ms | 65 ms* | 246 ms | 121 ms |
+| (x+y+z+1)^28 − (x+y+z)^28 | 161 ms | 13 ms | 434 ms | 126 ms |
+
+\* In früheren Läufen 32–42 ms. Die Schwankung kommt von Fremdlast (T-0800 lief parallel); die Testgrenze 75 ms bleibt (bester von 3).
+
+**Läufe:**
+- Build `Trendo.sln` Release: 0 Fehler.
+- Core (T0801, T0798, T0799, T0781, MatheKern, Kurs, T0779): **264/264** grün.
+- App `T0801AltRest_Ui`: 6/6.
+- Datenschutz-Grep ohne Treffer.
+
+**Offen:** Die Probe bleibt rot bei Ergebnissen mit Hochzahl über 4096, z. B. `x^196608y^110592`. Sie fällt dann auf Gleitkomma zurück; auf main ist das genauso.
+
+Geänderte Dateien: `src/Trendo.Core/Wissen/Algebra.cs`, `src/Trendo.Core/Wissen/MatheKern.cs` (`ProbeGleichwertig`), `tests/Trendo.Core.Tests/T0801MatheAltRestTests.cs`, neu `reports/T-0801/rot-korrektur1.txt`, ergänzt `reports/T-0801/messung.txt`.

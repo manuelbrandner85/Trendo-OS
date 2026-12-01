@@ -321,7 +321,7 @@ public sealed class Polynom
             {
                 if ((++schritte & 1023) == 0) Rechenzeit.Pruefe();
                 var e = new SortedDictionary<string, int>(ea, StringComparer.Ordinal);
-                foreach (var (v, n) in eb) e[v] = e.GetValueOrDefault(v) + n;
+                foreach (var (v, n) in eb) e[v] = checked(e.GetValueOrDefault(v) + n); // T-0801 K: Überlauf → „zu groß“ statt falscher Hochzahl
                 r.AddEigen(e, ca * cb);
                 if (r._m.Count > MaxGlieder) throw new OverflowException("Das Ergebnis wird zu groß (mehr als 5000 Glieder).");
             }
@@ -385,7 +385,7 @@ public sealed class Polynom
             foreach (var (e2, c2) in basis)
             {
                 if ((++schritte & 1023) == 0) Rechenzeit.Pruefe();
-                var e = new int[k]; for (var j = 0; j < k; j++) e[j] = e1[j] + e2[j];
+                var e = new int[k]; for (var j = 0; j < k; j++) e[j] = checked(e1[j] + e2[j]);
                 ref var slot = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(next, e, out _);
                 var vorher = !slot.IsZero;
                 slot += c1 * c2;
@@ -426,7 +426,7 @@ public sealed class Polynom
             foreach (var m in menge)
                 foreach (var g in basis)
                 {
-                    var e = new int[k]; for (var j = 0; j < k; j++) e[j] = m[j] + g[j];
+                    var e = new int[k]; for (var j = 0; j < k; j++) e[j] = checked(m[j] + g[j]);
                     neu.Add(e);
                     if (neu.Count > grenze) return true;
                 }
@@ -526,22 +526,45 @@ public sealed class Polynom
 
     /// <summary>T-0801: einzelnes Glied c·x^a·y^b … direkt als Monom (ohne Polynom-Multiplikationen). Vorher lief jedes Glied über
     /// Konstante · Hoch · Produkt – das Rück-Einlesen eines Ergebnisses mit 4495 Gliedern (Probe „gleichwertig“) dauerte so rund 140 ms.
-    /// Ein einzelnes x^128 ist hier erlaubt (kein Ausmultiplizieren): vorher warf es „Exponent zu groß“, die Probe fiel auf Gleitkomma zurück und
-    /// meldete bei (x − y)^64·(x + y)^64 fälschlich „nicht gleichwertig“.</summary>
-    static bool Monom(Term t, SortedDictionary<string, int> e, ref Bruch c)
+    /// Korrekturrunde 1 (M1): Hochzahlen nur bis <paramref name="maxExp"/>. Im normalen Weg (<see cref="Aus"/>) gilt wie bisher 64 – sonst entfiele die
+    /// Gradgrenze für Gleichungen, Ableiten und Vereinfachen (x^65 = 2 wurde abgelehnt). Nur die Rücklese-Probe (<see cref="AusMonomen"/>) erlaubt mehr.
+    /// Summen der Hochzahlen sind überlaufgeschützt (checked) – kein falsches „1/x^…“ mehr.</summary>
+    static bool Monom(Term t, SortedDictionary<string, int> e, ref Bruch c, int maxExp)
     {
         switch (t)
         {
             case Zahl z: c *= z.Wert; return true;
-            case Var v: e[v.Name] = e.GetValueOrDefault(v.Name) + 1; return true;
-            case Potenz { Basis: Var bv, Exponent: Zahl { Wert: { IstGanz: true } ez } } when ez.Vorzeichen >= 0 && ez.Z <= 10_000:
-                if (!ez.IstNull) e[bv.Name] = e.GetValueOrDefault(bv.Name) + (int)ez.Z;
-                return true;
+            case Var v: e[v.Name] = checked(e.GetValueOrDefault(v.Name) + 1); return e[v.Name] <= maxExp;
+            case Potenz { Basis: Var bv, Exponent: Zahl { Wert: { IstGanz: true } ez } } when ez.Vorzeichen >= 0 && ez.Z <= maxExp:
+                if (!ez.IstNull) e[bv.Name] = checked(e.GetValueOrDefault(bv.Name) + (int)ez.Z);
+                return e.GetValueOrDefault(bv.Name) <= maxExp;
             case Produkt pr:
-                foreach (var f in pr.Faktoren) if (!Monom(f, e, ref c)) return false;
+                foreach (var f in pr.Faktoren) if (!Monom(f, e, ref c, maxExp)) return false;
                 return true;
             default: return false;
         }
+    }
+
+    /// <summary>Höchste Hochzahl je Variable beim Rück-Einlesen eines fertigen Ergebnisses für die Probe (z. B. x^128 aus (x − y)^64·(x + y)^64).</summary>
+    public const int ProbeMaxExp = 4096;
+
+    /// <summary>T-0801 Korrekturrunde 1: nur für die Probe „gleichwertig“ – liest eine Summe aus Monomen c·x^a·y^b (a, b ≤ <see cref="ProbeMaxExp"/>)
+    /// als Polynom ein. Kein Ausmultiplizieren, keine Klammern; alles andere: null (dann rechnet die Probe wie bisher mit Gleitkomma).
+    /// Die Gradgrenze 64 im normalen Weg bleibt unberührt.</summary>
+    public static Polynom? AusMonomen(Term t)
+    {
+        var r = new Polynom();
+        try
+        {
+            foreach (var g in t is Summe s ? s.Glieder : [t])
+            {
+                var e = new SortedDictionary<string, int>(StringComparer.Ordinal); var c = Bruch.Eins;
+                if (!Monom(g, e, ref c, ProbeMaxExp)) return null;
+                r.Add(e, c);
+            }
+        }
+        catch (OverflowException) { return null; }
+        return r;
     }
 
     static Polynom? A(Term t)
@@ -549,7 +572,7 @@ public sealed class Polynom
         if (t is Var or Potenz { Basis: Var } or Produkt)
         {
             var e = new SortedDictionary<string, int>(StringComparer.Ordinal); var c = Bruch.Eins;
-            if (Monom(t, e, ref c)) { var m = new Polynom(); m.AddEigen(e, c); return m; }
+            if (Monom(t, e, ref c, 64)) { var m = new Polynom(); m.AddEigen(e, c); return m; } // wie der allgemeine Weg: höchstens x^64
         }
         switch (t)
         {
@@ -581,12 +604,38 @@ public sealed class Polynom
         }
     }
 
+    /// <summary>T-0801 (Korrekturrunde 1, K1): Ordnung gleich hoher Glieder ohne Text-Schlüssel fester Stellenzahl – Variable für Variable
+    /// (Name aufsteigend, dann größere Hochzahl zuerst; ein Glied, das früher endet, kommt zuerst). Gleich wie der alte Schlüssel „Name + (99 − Hochzahl)“
+    /// bis Hochzahl 99; vorher kippte die Ordnung ab 100 (bzw. mit fünf Stellen ab 100 000).</summary>
+    public sealed class Reihenfolge : IComparer<IReadOnlyDictionary<string, int>>
+    {
+        public static readonly Reihenfolge Instanz = new();
+        public int Compare(IReadOnlyDictionary<string, int>? a, IReadOnlyDictionary<string, int>? b)
+        {
+            using var ea = Sortiert(a!).GetEnumerator();
+            using var eb = Sortiert(b!).GetEnumerator();
+            while (true)
+            {
+                bool ha = ea.MoveNext(), hb = eb.MoveNext();
+                if (!ha || !hb) return ha == hb ? 0 : ha ? 1 : -1;
+                var c = string.CompareOrdinal(ea.Current.Key, eb.Current.Key);
+                if (c != 0) return c;
+                c = eb.Current.Value.CompareTo(ea.Current.Value);
+                if (c != 0) return c;
+            }
+        }
+
+        /// <summary>Die Glieder des Polynoms sind schon nach Namen (ordinal) sortiert – dann ohne neues Sortieren.</summary>
+        static IEnumerable<KeyValuePair<string, int>> Sortiert(IReadOnlyDictionary<string, int> d) =>
+            d is SortedDictionary<string, int> sd && ReferenceEquals(sd.Comparer, StringComparer.Ordinal) ? sd : d.OrderBy(kv => kv.Key, StringComparer.Ordinal);
+    }
+
     /// <summary>Als Term, höchste Potenz zuerst.</summary>
     public Term AlsTerm()
     {
         var glieder = _m.Values
-            .OrderByDescending(m => m.Exp.Values.Sum())
-            .ThenBy(m => string.Join(",", m.Exp.Select(kv => kv.Key + (99_999 - kv.Value).ToString("00000"))), StringComparer.Ordinal) // T-0801: fünfstellig – „99 − 128“ ergab „-29“ und brachte x^100 … durcheinander
+            .OrderByDescending(m => m.Exp.Values.Sum(v => (long)v))
+            .ThenBy(m => (IReadOnlyDictionary<string, int>)m.Exp, Reihenfolge.Instanz)
             .Select(m => MonomTerm(m.Exp, m.C)).ToList();
         return glieder.Count switch { 0 => Term.Null, 1 => glieder[0], _ => new Summe(glieder) };
     }
