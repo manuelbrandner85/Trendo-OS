@@ -1,8 +1,8 @@
 # Code mit KI – Testplan
 
-Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.125 (Stand 4170ccc)
 
-12 Tests sprechen dieses Programm an.
+14 Tests sprechen dieses Programm an.
 
 - Code mit KI: Ordner öffnen, Datei bearbeiten und speichern, Schnappschuss und Zeilen-Diff, Tests erst nach zweitem Klick, Exporte
 - T-0688 Code mit KI: ohne Claude-Anmeldung klare Meldung, keine Datei geändert, keine Sicherung offen
@@ -16,3 +16,5 @@ Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `cod
 - T-0764 M2: Kind – „Viele Dateien umbenennen“: spiel → spiel.cmd nicht (auch nicht in der Vorschau), nichts außerhalb der Freigabe; Muster ohne neue Endung geht; Erwachsene wie bisher
 - T-0775 ECHT Code mit KI: „Mit Claude ändern“ ändert im Projektordner eine Python-Datei, Diff, „Zurücknehmen“ stellt sie her (nur mit TRENDO_ECHT_CLAUDE)
 - T-0805 P2: Code mit KI – Exit 0 mit unvollständiger Ausgabe zeigt den echten Grund, nie „✕ Exit 0“
+- T-0806 Gegenprüfung M1: Claude über die Brücke – Löschen und Umbenennen im Dateibaum (Code mit KI und Code-Editor) fragen in Windows-, Mac- und GNOME-Stil immer nach; ohne Ja bleibt die Datei; die Meldung nennt das Ergebnis
+- T-0806 N2: Code mit KI – derselbe Dateibaum-Rechtsklick: Umbenennen der offenen Datei, Neue Datei; Claude erreicht die Einträge und legt per Plan eine Datei an

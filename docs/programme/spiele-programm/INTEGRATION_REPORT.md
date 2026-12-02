@@ -1,6 +1,6 @@
 # Spiele bauen – Einbindung in Trendo OS
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.125 (Stand 4170ccc)
 
 - Seite `spiele-programm` im Studio „Spiele bauen“ (3D & Spiele) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

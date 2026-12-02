@@ -1,6 +1,6 @@
 # Trendo Musik – Einbindung in Trendo OS
 
-Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.125 (Stand 4170ccc)
 
 - Seite `musik-studio` im Studio „Trendo Musik“ (Kreativ & Medien) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

@@ -1,6 +1,6 @@
 # Kurse erstellen – Testplan
 
-Studio: Kurse erstellen (STUDIO-COURSE-01) · Bereich: Wissen & Lernen · Seite: `kurse-programm` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Kurse erstellen (STUDIO-COURSE-01) · Bereich: Wissen & Lernen · Seite: `kurse-programm` · Stand: 0.9.125 (Stand 4170ccc)
 
 11 Tests sprechen dieses Programm an.
 

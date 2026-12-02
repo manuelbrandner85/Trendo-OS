@@ -1,6 +1,6 @@
 # Aus Fotos – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Gegenstände einscannen (SPEC-09) · Bereich: 3D & Spiele · Seite: `scan3d` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Gegenstände einscannen (SPEC-09) · Bereich: 3D & Spiele · Seite: `scan3d` · Stand: 0.9.125 (Stand 4170ccc)
 
 Analyse: [Vorbild-Analyse Aus Fotos: Meshroom, COLMAP, RealityScan (Clean-Room)](../../../docs/claude/vorbilder/scan-meshroom-reality.md)
 

@@ -1,10 +1,10 @@
 # Open Source – Testergebnisse
 
-Studio: Projekte von GitHub holen (X-06) · Bereich: Entwickeln · Seite: `oss` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Projekte von GitHub holen (X-06) · Bereich: Entwickeln · Seite: `oss` · Stand: 0.9.125 (Stand 4170ccc)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 26 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 33 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -31,6 +31,13 @@ Bestanden 26 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0762 X-06: Entfernen löscht Ordner (auch schreibgeschützte Git-Dateien) und Herkunftsdatei – kein Rest; nur Ordner direkt im Open-Source-Ordner | ✓ bestanden |
 | T-0762 X-06: Installer-Ampel – gültig = Grün ohne Häkchen, nicht prüfbar = Gelb, unsigniert/ungültig = Rot mit Risiko-Bestätigung, fehlend = gesperrt | ✓ bestanden |
 | T-0762 X-06: echte Authenticode-Prüfung einer Windows-Programmdatei ergibt Grün (nur Windows) | ✓ bestanden |
+| T-0807 X-06: 403 mit x-ratelimit-remaining 0 → Bremse mit Wartezeit aus x-ratelimit-reset (lokaler Server) | ✓ bestanden |
+| T-0807 X-06: 403 mit „secondary rate limit“ ohne Kopfzeilen → Bremse ohne Zeitangabe (lokaler Server) | ✓ bestanden |
+| T-0807 X-06: 429 mit Retry-After 120 → Bremse, „in 2 Minuten“ (lokaler Server) | ✓ bestanden |
+| T-0807 X-06: Wartezeit aus Retry-After als Datum und aus vergangenem Reset (0), Meldung „in einer Minute“ | ✓ bestanden |
+| T-0807 X-06: anderes 403 (ohne Bremsen-Hinweis) ist KEINE Bremse – der Live-Test bliebe rot (lokaler Server) | ✓ bestanden |
+| T-0807 X-06: gültige Antwort (lokaler Server) liefert die Treffer wie bisher | ✓ bestanden |
+| T-0807 X-06: kaputte Antwort (200, kein JSON) ist KEINE Bremse – Fehler bleibt (lokaler Server) | ✓ bestanden |
 | X-06 (UI): Suche zeigt Treffer mit Lizenz, ohne Lizenz kein Herunterladen | ✓ bestanden |
 | X-06: GitHub-Antwort wird gelesen, Lizenz verständlich erklärt | ✓ bestanden |
 | X-06: Kopie holen (echtes git, lokales Quell-Repo) mit Herkunftsdatei; unsichere Adressen abgewiesen | ✓ bestanden |

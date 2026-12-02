@@ -1,6 +1,6 @@
 # Spiele bauen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.125 (Stand 4170ccc)
 
 Analyse: [Vorbild-Analyse Spiele: Godot, GDevelop, Construct, Unreal Engine (Clean-Room)](../../../docs/claude/vorbilder/spiele-godot-gdevelop.md)
 

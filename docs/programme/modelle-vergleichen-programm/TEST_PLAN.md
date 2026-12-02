@@ -1,6 +1,6 @@
 # KI-Modelle vergleichen – Testplan
 
-Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · Seite: `modelle-vergleichen-programm` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · Seite: `modelle-vergleichen-programm` · Stand: 0.9.125 (Stand 4170ccc)
 
 6 Tests sprechen dieses Programm an.
 

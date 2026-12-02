@@ -1,6 +1,6 @@
 # Print on Demand – Testergebnisse
 
-Studio: Print on Demand (STUDIO-POD-01) · Bereich: Business & Geld · Seite: `pod-programm` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Print on Demand (STUDIO-POD-01) · Bereich: Business & Geld · Seite: `pod-programm` · Stand: 0.9.125 (Stand 4170ccc)
 
 Lauf: `api.trx, app.trx, core.trx`
 

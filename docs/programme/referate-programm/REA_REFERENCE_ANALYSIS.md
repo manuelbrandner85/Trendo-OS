@@ -1,5 +1,5 @@
 # Referate & Hausarbeiten – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Referate & Hausarbeiten (STUDIO-REFERAT-01) · Bereich: Wissen & Lernen · Seite: `referate-programm` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Referate & Hausarbeiten (STUDIO-REFERAT-01) · Bereich: Wissen & Lernen · Seite: `referate-programm` · Stand: 0.9.125 (Stand 4170ccc)
 
 Für dieses Programm ist noch keine Vorbild-Analyse dokumentiert.

@@ -1,6 +1,6 @@
 # Projekte – Funktionsmatrix
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `projects` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `projects` · Stand: 0.9.125 (Stand 4170ccc)
 
 Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 

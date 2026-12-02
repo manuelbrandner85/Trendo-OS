@@ -1,6 +1,6 @@
 # Konto, Lizenz & Vollversion – Funktionsmatrix
 
-Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `lizenz` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `lizenz` · Stand: 0.9.125 (Stand 4170ccc)
 
 Quelle: `docs/spec/kataloge/SYS-12_KATALOG.md`
 

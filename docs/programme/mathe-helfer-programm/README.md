@@ -1,6 +1,6 @@
 # Mathe-Helfer – Produktionspaket
 
-Studio: Mathe-Helfer (STUDIO-MATH-01) · Bereich: Wissen & Lernen · Seite: `mathe-helfer-programm` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Mathe-Helfer (STUDIO-MATH-01) · Bereich: Wissen & Lernen · Seite: `mathe-helfer-programm` · Stand: 0.9.125 (Stand 4170ccc)
 
 Arbeitsfläche: keine eigene Arbeitsfläche erkannt (Seite aus Listen, Feldern und Knöpfen)  
 Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test TESTED (Lauf: 11 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

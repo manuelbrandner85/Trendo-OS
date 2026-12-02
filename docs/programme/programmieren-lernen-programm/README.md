@@ -1,6 +1,6 @@
 # Programmieren lernen – Produktionspaket
 
-Studio: Programmieren lernen (STUDIO-CODELEARN-01) · Bereich: Wissen & Lernen · Seite: `programmieren-lernen-programm` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Programmieren lernen (STUDIO-CODELEARN-01) · Bereich: Wissen & Lernen · Seite: `programmieren-lernen-programm` · Stand: 0.9.125 (Stand 4170ccc)
 
 Arbeitsfläche: Code-Editor (Dateibaum, Reiter, Farben je Sprache – wie VS Code)  
 Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test TESTED (Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

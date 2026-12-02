@@ -1,8 +1,8 @@
 # Open Source – Testplan
 
-Studio: Projekte von GitHub holen (X-06) · Bereich: Entwickeln · Seite: `oss` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Projekte von GitHub holen (X-06) · Bereich: Entwickeln · Seite: `oss` · Stand: 0.9.125 (Stand 4170ccc)
 
-27 Tests sprechen dieses Programm an.
+34 Tests sprechen dieses Programm an.
 
 - Beschreibung: README wird beim Aufklappen geladen; geholte Projekte lassen sich mit Rückfrage entfernen
 - GitHub (UI): Treffer mit Beschreibung, „Zustimmen & installieren“ richtet ein, Programmseite zeigt Starten/Entfernen
@@ -27,6 +27,13 @@ Studio: Projekte von GitHub holen (X-06) · Bereich: Entwickeln · Seite: `oss` 
 - T-0762 X-06: Entfernen löscht Ordner (auch schreibgeschützte Git-Dateien) und Herkunftsdatei – kein Rest; nur Ordner direkt im Open-Source-Ordner
 - T-0762 X-06: Installer-Ampel – gültig = Grün ohne Häkchen, nicht prüfbar = Gelb, unsigniert/ungültig = Rot mit Risiko-Bestätigung, fehlend = gesperrt
 - T-0762 X-06: echte Authenticode-Prüfung einer Windows-Programmdatei ergibt Grün (nur Windows)
+- T-0807 X-06: 403 mit x-ratelimit-remaining 0 → Bremse mit Wartezeit aus x-ratelimit-reset (lokaler Server)
+- T-0807 X-06: 403 mit „secondary rate limit“ ohne Kopfzeilen → Bremse ohne Zeitangabe (lokaler Server)
+- T-0807 X-06: 429 mit Retry-After 120 → Bremse, „in 2 Minuten“ (lokaler Server)
+- T-0807 X-06: Wartezeit aus Retry-After als Datum und aus vergangenem Reset (0), Meldung „in einer Minute“
+- T-0807 X-06: anderes 403 (ohne Bremsen-Hinweis) ist KEINE Bremse – der Live-Test bliebe rot (lokaler Server)
+- T-0807 X-06: gültige Antwort (lokaler Server) liefert die Treffer wie bisher
+- T-0807 X-06: kaputte Antwort (200, kein JSON) ist KEINE Bremse – Fehler bleibt (lokaler Server)
 - X-06 (UI): Suche zeigt Treffer mit Lizenz, ohne Lizenz kein Herunterladen
 - X-06: GitHub-Antwort wird gelesen, Lizenz verständlich erklärt
 - X-06: Kopie holen (echtes git, lokales Quell-Repo) mit Herkunftsdatei; unsichere Adressen abgewiesen

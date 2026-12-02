@@ -1,6 +1,6 @@
 # 3D-Modelle ansehen – Funktionsmatrix
 
-Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.125 (Stand 4170ccc)
 
 Quelle: `docs/w6-katalog/SPEC-04.md`
 

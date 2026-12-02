@@ -1,6 +1,6 @@
 # Dokumente scannen – Funktionsmatrix
 
-Studio: Dokumente scannen (STUDIO-DOCSCAN-01) · Bereich: Arbeiten & Büro · Seite: `scannen-programm` · Stand: 0.9.124 (Stand 7cb2d95)
+Studio: Dokumente scannen (STUDIO-DOCSCAN-01) · Bereich: Arbeiten & Büro · Seite: `scannen-programm` · Stand: 0.9.125 (Stand 4170ccc)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
