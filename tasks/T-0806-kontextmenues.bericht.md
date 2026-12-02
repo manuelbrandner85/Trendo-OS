@@ -80,13 +80,34 @@
 
 ## Geänderte Dateien
 - neu: `src/Trendo.Core/CodeTreeOps.cs`, `src/Trendo.App/MainWindow.Kontextmenues.cs`, `tests/Trendo.Core.Tests/T0806CodeTreeOpsTests.cs`, `tests/Trendo.App.Tests/T0806KontextmenueUiTests.cs`, `reports/T-0806/*`, `tasks/T-0806-kontextmenues.md`, `tasks/T-0806-kontextmenues.bericht.md`
-- geändert: `src/Trendo.App/MainWindow.W1Office.cs`, `MainWindow.LetterPro.cs`, `MainWindow.MenuBar.cs`, `MainWindow.ClaudeOperate.cs`, `MainWindow.CodeEditor.cs`, `MainWindow.KreativStudios4.cs`, `tools/Trendo.Render/Program.cs`, `.gitattributes`
+- geändert: `src/Trendo.App/MainWindow.W1Office.cs`, `MainWindow.LetterPro.cs`, `MainWindow.MenuBar.cs`, `MainWindow.ClaudeOperate.cs`, `MainWindow.CodeEditor.cs`, `MainWindow.KreativStudios4.cs`, `tools/Trendo.Render/Program.cs`, `.gitattributes`; Korrekturrunde zusätzlich `src/Trendo.Core/W2/TrendoMcp.cs`, `src/Trendo.Core/W2/ClaudeExtras.cs`
 
 ## Vorschlag für `neuerungen/0.9.125.md`
 - Briefe schreiben: Rechtsklick in einem Feld zeigt Ausschneiden, Kopieren, Einfügen und Alles markieren. Bei Tippfehlern stehen Vorschläge ganz oben, dazu „Zum Wörterbuch hinzufügen“, „Brief prüfen“, „Text von der KI verbessern lassen“ und „Markierung an Claude“. Was gerade nicht geht, ist ausgegraut.
 - Code-Editor und Code mit KI: Rechtsklick im Dateibaum – Neue Datei, Neuer Ordner, Umbenennen (F2), Löschen (Entf, in den Papierkorb), Pfad kopieren, Im Explorer zeigen. Falsche Namen erklärt Trendo mit „Was tun“, nichts wird überschrieben, und es geht nur innerhalb des Projekts.
 - Die Rechtsklick-Menüs sehen im Windows-, Mac- und GNOME-Stil aus wie im System, mit passenden Kürzeln (Mac: ⌘).
-- Claude kann diese Menüeinträge ebenfalls bedienen.
+- Claude kann diese Menüeinträge ebenfalls bedienen. Löschen und Umbenennen von Dateien fragt dabei immer erst dich; ein Rechtschreibvorschlag gilt nur für das Wort, zu dem er gehört.
+- Code-Editor und Code mit KI arbeiten auch mit einem Projekt direkt auf einem Laufwerk (z. B. D:\); bei schreibgeschützten Dateien sagt Trendo genau das.
+
+## Korrekturrunde nach der unabhängigen Gegenprüfung (zweiter Commit)
+| Befund | Was war (Beleg) | Was ist jetzt | Test (vorher rot → nachher grün) |
+|---|---|---|---|
+| **M1** Claude löscht über die Brücke ohne Rückfrage | `klicken ziel=ca-tree-delete` → `failed=False`, 0 Rückfragen, Datei weg, Meldung „Geöffnet: main.py“ (Rohbeleg `reports/T-0806/korrektur-rot-vorher.txt`) | `ClaudeActions.NeedsConsent`/`Risky`: Namen `*-tree-delete`, `*-tree-rename`, `*-tree-name-ok`, `*-tree-nuke-yes` brauchen **immer** Zustimmung – unabhängig von Beschriftung, Stil und Dokumentprogramm (`FileOperation`). Die Baum-Aktion schreibt ihr Ergebnis in die Programm-Meldung (Code mit KI `_progMsg`, Code-Editor Ausgabe) – die Brücke meldet „„main.py“ liegt im Papierkorb.“ statt „Geöffnet“. | App `M1_bridge_tree_ops_need_consent` (Brücke, ca und ce, Windows/Mac/GNOME: Löschen, Umbenennen, „Umbenennen“ bestätigen ohne Ja abgelehnt, Datei bleibt; mit Ja Papierkorb + Meldung) · Kern `M1_Dateioperation_immer_mit_Zustimmung` |
+| **S1** Plan-Ziel `letter-body-ctx-spell-0` hängt von der Schreibmarke ab | Plan „Dankee→Danke“, Marke danach in „Mühee“ → korrigiert „Mühee“ | Einträge heißen jetzt `…-spell-<Wort>-<Stelle>-<n>` und `…-spell-own-<Wort>`; wandert die Marke, gibt es den Eintrag nicht mehr → Plan meldet „Nicht möglich“, nichts ersetzt | App `S1_spell_plan_bound_to_word` |
+| **S2** gemerkte Stelle passt nicht → Regex ersetzt alle Vorkommen | „Dankee und Dankee“ → Text verschoben → „1 Danke und Danke“ | `LetterSpellReplace` mit Stelle, die nicht passt: nichts ersetzen, Meldung mit „Was tun“ (Brief-Meldung + Hinweis); ohne Stelle (Prüfleiste „alle Stellen“) unverändert | App `S2_stale_position_replaces_nothing` (vorher rot über den alten Eintragsnamen – das alte Verhalten „alle ersetzen“ beschreibt die Gegenprüfung) |
+| **H1** Projekt auf Laufwerkswurzel | „D:\“ behält den Trenner → alles „außerhalb“ | `Inside` und `CtUnder` vergleichen mit Trenner nur, wenn er fehlt | Kern `H1_Laufwerkswurzel` (echte Wurzel des Temp-Laufwerks) |
+| **H2** reservierte Namen | COM¹/²/³, LPT¹/²/³, CONIN$, CONOUT$, „nul .txt“ durchgelassen | in der Liste; Stamm ohne Leerzeichen/Punkte am Ende | Kern `H2_H3_Namen_und_Datenstrom` |
+| **H3** „a.txt:strom“ galt als innen | — | `Inside` weist Doppelpunkt im Projektteil ab | Kern `H2_H3_Namen_und_Datenstrom` |
+| **H4** schreibgeschützt → „in anderem Programm offen“ | endgültig löschen einer schreibgeschützten Datei | `UnauthorizedAccessException` bei schreibgeschütztem Ziel → „„x“ ist schreibgeschützt. Was tun: …“; eigene Meldungen (Kinderprofil) bleiben, sonst „Dafür fehlt die Berechtigung“ | App `H4_readonly_message` |
+
+Bestehende Tests angepasst (nicht geschwächt): Eintragsnamen `letter-body-ctx-spell-Dankee-7-0` / `…-spell-own-Trendoteam` statt `spell-0`/`spell-own`.
+
+**Läufe Korrekturrunde:**
+- `dotnet build Trendo.sln -c Release`: 0 Fehler.
+- Rot (alter Stand des Zweigs, neue Tests): Kern 3 neue Tests rot (H1, M1, H2/H3), App M1/S1/S2/H4 je rot (`reports/T-0806/korrektur-rot-vorher.txt`).
+- Kern gezielt (T0806CodeTreeOps, T0777Stille, NoFixedUser, RechteKernFix1/2/13, ClaudeExtras, TrendoMcp, CodeProject, Spelling, ProgramMenu): **65 gesamt, 63 bestanden, 2 übersprungen** (Wörterbuch fehlt), 0 Fehler.
+- App gezielt, 51 Klassen (wie oben + AssistChain_Ui wegen der Zustimmungsregel): **Total 258, Failed 0, Skipped 8** (nur Echtläufe mit Variable), 644 s (`reports/T-0806/korrektur-app-gezielt-rohlog.txt`).
+- `T0806Kontextmenue_Ui` allein: 11/11, Kern `T0806CodeTreeOps` 8/8.
 
 ## Status
-Umgesetzt und gezielt getestet; Branch gepusht, nicht gemergt.
+Umgesetzt, Gegenprüfung eingearbeitet und gezielt getestet; Branch gepusht, nicht gemergt.

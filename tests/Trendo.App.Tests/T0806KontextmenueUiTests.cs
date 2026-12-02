@@ -119,7 +119,7 @@ public class T0806Kontextmenue_Ui
         MainWindow.ClaudeRunOverride = (args, _, line, _) =>
         {
             calls.Add(args);
-            var text = "Ich korrigiere das Wort.\n[[trendo:klick | letter-body-ctx-spell-0]]";
+            var text = "Ich korrigiere das Wort.\n[[trendo:klick | letter-body-ctx-spell-Dankee-7-0]]";
             static string J(object o) => JsonSerializer.Serialize(o);
             line(J(new { type = "system", subtype = "init", session_id = "s1", model = "claude" }));
             line(J(new { type = "assistant", message = new { content = new object[] { new { type = "text", text } } } }));
@@ -136,18 +136,18 @@ public class T0806Kontextmenue_Ui
             body.RaiseEvent(args); Settle();
             var m = body.ContextMenu!;
             Assert.True(m.IsOpen);
-            var s0 = Item(m, "letter-body-ctx-spell-0");
+            var s0 = Item(m, "letter-body-ctx-spell-Dankee-7-0");
             Assert.Equal("Danke", MainWindow.MenuLabel(s0));
-            Click(m, "letter-body-ctx-spell-0");
+            Click(m, "letter-body-ctx-spell-Dankee-7-0");
             Assert.Equal("Vielen Danke für Ihre Mühe. Dankee!", body.Text); // nur die Stelle, nicht alle
             Assert.Equal(body.Text, w.Letter.Body);
             // „Zum Wörterbuch hinzufügen“
             body.Text = "Grüße vom Trendoteam"; body.CaretIndex = 12; Settle();
             body.RaiseEvent(new ContextRequestedEventArgs { RoutedEvent = Control.ContextRequestedEvent }); Settle();
-            Click(body.ContextMenu!, "letter-body-ctx-spell-own");
+            Click(body.ContextMenu!, "letter-body-ctx-spell-own-Trendoteam");
             Assert.Contains("Trendoteam", File.ReadAllText(Path.Combine(root, "text", "eigene-woerter.txt")));
             body.RaiseEvent(new ContextRequestedEventArgs { RoutedEvent = Control.ContextRequestedEvent }); Settle();
-            Assert.False(body.ContextMenu!.Items.OfType<MenuItem>().Any(x => x.Name == "letter-body-ctx-spell-own"), // jetzt bekannt
+            Assert.False(body.ContextMenu!.Items.OfType<MenuItem>().Any(x => x.Name == "letter-body-ctx-spell-own-Trendoteam"), // jetzt bekannt
                 $"Schreibmarke {body.CaretIndex} in „{body.Text}“, Einträge: " + string.Join(", ", body.ContextMenu!.Items.OfType<MenuItem>().Select(MainWindow.MenuLabel)));
             body.ContextMenu!.Close(); Settle();
 
@@ -156,7 +156,7 @@ public class T0806Kontextmenue_Ui
             await Run(w.ClaudeCheck(true));
             Assert.True(w.ClaudeBelongs("brief"), "Claude gehört nicht zum Brief");
             var page = w.ClaudeReadPage("brief")!;
-            Assert.Contains(page.Buttons, b => b.Name == "letter-body-ctx-spell-0" && b.Label == "Danke");
+            Assert.Contains(page.Buttons, b => b.Name == "letter-body-ctx-spell-Dankee-7-0" && b.Label == "Danke");
             Assert.False(page.Buttons.Any(b => b.Name == "letter-body-ctx-edit-copy"), $"gesperrt (keine Markierung) = für Claude tabu; Markierung {body.SelectionStart}–{body.SelectionEnd}, Eintrag aktiv: {Item(body.ContextMenu!, "letter-body-ctx-edit-copy").IsEnabled}");
             w.ClaudeDockToggle(w.ClaudeStudioOf("brief")); w.Show("brief"); Settle();
             if (w.Windows.Active?.Id is { } wid && w.ClaudeDockIsMax(wid)) w.Find<Button>("claude-dock-max").Press();
@@ -166,7 +166,7 @@ public class T0806Kontextmenue_Ui
             var body2 = w.Find<TextBox>("letter-body"); Assert.True(body2.IsEffectivelyVisible, "Brieftext nicht sichtbar");
             body2.CaretIndex = 9; Settle(); // Seite wurde neu aufgebaut: Schreibmarke wieder in „Dankee“
             await Run(w.ClaudeChatSend("Korrigier den Tippfehler im Text"));
-            Assert.Contains("letter-body-ctx-spell-0", calls[0][1]);
+            Assert.Contains("letter-body-ctx-spell-Dankee-7-0", calls[0][1]);
             Assert.True(w.ClaudePlanPending());
             Assert.Equal("Vielen Dankee für Ihre Mühe.", w.Letter.Body); // noch nichts geändert
             await Run(w.ClaudeRunPlan()); Settle();
@@ -391,5 +391,144 @@ public class T0806Kontextmenue_Ui
         }
         finally { try { w = Switch(w, "trendo"); } catch (InvalidOperationException) { } w.Close(); }
     }
-}
 
+    // ---------- Gegenprüfung (Korrekturrunde) ----------
+
+    static async Task<System.Text.Json.Nodes.JsonObject> Call(TrendoMcp m, string tool, System.Text.Json.Nodes.JsonObject? args = null)
+    {
+        var t = m.HandleAsync(new System.Text.Json.Nodes.JsonObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = "tools/call", ["params"] = new System.Text.Json.Nodes.JsonObject { ["name"] = tool, ["arguments"] = args ?? [] } });
+        for (var i = 0; i < 3000 && !t.IsCompleted; i++) { Settle(); await Task.Delay(2); }
+        Settle();
+        return (await t)!["result"]!.AsObject();
+    }
+    static string Text(System.Text.Json.Nodes.JsonObject r) => (string)r["content"]![0]!["text"]!;
+    static bool Failed(System.Text.Json.Nodes.JsonObject r) => (bool)r["isError"]!;
+    static System.Text.Json.Nodes.JsonObject Ziel(string z) => new() { ["ziel"] = z };
+
+    [AvaloniaFact(DisplayName = "T-0806 Gegenprüfung M1: Claude über die Brücke – Löschen und Umbenennen im Dateibaum (Code mit KI und Code-Editor) fragen in Windows-, Mac- und GNOME-Stil immer nach; ohne Ja bleibt die Datei; die Meldung nennt das Ergebnis")]
+    public async Task M1_bridge_tree_ops_need_consent()
+    {
+        var (w0, _, root) = Ui.Open(); var w = w0;
+        try
+        {
+            foreach (var style in new[] { "windows", "mac", "linux" })
+            {
+                w = Switch(w, style); Assert.Equal(style, MainWindow.StyleNow);
+                foreach (var prefix in new[] { "ca", "ce" })
+                {
+                    var proj = Path.Combine(root, $"m1-{style}-{prefix}"); Directory.CreateDirectory(Path.Combine(proj, "src"));
+                    File.WriteAllText(Path.Combine(proj, "main.py"), "print('Hallo')\n");
+                    string page;
+                    if (prefix == "ca") { page = "code-ki-programm"; var d = w.ProgramNew(page); w.CodeAiOpenFolder(d, proj); }
+                    else { page = "code"; w.CodeOpenFolder(proj); }
+                    w.Show(page); Settle();
+                    var asks = new List<string>(); var yes = false;
+                    w.ClaudeConsentOverride = what => { asks.Add(what); return Task.FromResult(yes); };
+                    var folder = Path.Combine(root, "bruecke-" + style + prefix); Directory.CreateDirectory(folder);
+                    var m = w.ClaudeBridgeForTest(folder, page);
+                    var node = Node(w, prefix, "main.py").Name!;
+                    Assert.False(Failed(await Call(m, "klicken", Ziel(node))), "Knoten wählen");
+                    Assert.Equal(Path.Combine(proj, "main.py"), w.CodeTreeSelected(prefix));
+                    // Löschen ohne Ja: abgelehnt, eine Rückfrage, Datei bleibt
+                    var r = await Call(m, "klicken", Ziel(prefix + "-tree-delete"));
+                    Assert.True(Failed(r), $"{style}/{prefix}: Löschen lief ohne Zustimmung: " + Text(r));
+                    Assert.Single(asks); Assert.True(File.Exists(Path.Combine(proj, "main.py")));
+                    // Umbenennen ohne Ja: abgelehnt
+                    r = await Call(m, "klicken", Ziel(prefix + "-tree-rename"));
+                    Assert.True(Failed(r), $"{style}/{prefix}: Umbenennen lief ohne Zustimmung"); Assert.Equal(2, asks.Count); Assert.Null(w.CodeTreeAsk(prefix));
+                    // Umbenennen mit Ja, aber „Umbenennen“ bestätigen ohne Ja: Datei bleibt, wie sie war
+                    yes = true; Assert.False(Failed(await Call(m, "klicken", Ziel(prefix + "-tree-rename")))); Assert.Equal("umbenennen", w.CodeTreeAsk(prefix));
+                    Assert.False(Failed(await Call(m, "feld_setzen", new System.Text.Json.Nodes.JsonObject { ["ziel"] = prefix + "-tree-name", ["wert"] = "start.py" })));
+                    yes = false; r = await Call(m, "klicken", Ziel(prefix + "-tree-name-ok"));
+                    Assert.True(Failed(r)); Assert.Equal(4, asks.Count); Assert.True(File.Exists(Path.Combine(proj, "main.py"))); Assert.False(File.Exists(Path.Combine(proj, "start.py")));
+                    w.Show(page); Settle();
+                    // Löschen mit Ja: in den Papierkorb, die Meldung sagt das (nicht „Geöffnet: main.py“)
+                    yes = true; Assert.False(Failed(await Call(m, "klicken", Ziel(Node(w, prefix, "main.py").Name!))));
+                    r = await Call(m, "klicken", Ziel(prefix + "-tree-delete"));
+                    Assert.False(Failed(r), Text(r)); Assert.False(File.Exists(Path.Combine(proj, "main.py")));
+                    Assert.Equal(5, asks.Count);
+                    if (prefix == "ca") { Assert.Contains("Papierkorb", Text(r)); Assert.DoesNotContain("Geöffnet", Text(r)); }
+                    else Assert.Contains("Papierkorb", w.CodeOutput);
+                    w.ClaudeConsentOverride = null;
+                }
+            }
+        }
+        finally { try { w = Switch(w, "trendo"); } catch (InvalidOperationException) { } w.ClaudeConsentOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0806 Gegenprüfung S1: Claude-Plan auf einen Rechtschreibvorschlag – wandert die Schreibmarke vor „Ausführen“ auf ein anderes Wort, wird nichts ersetzt (Eintrag gehört zu Wort und Stelle)")]
+    public async Task S1_spell_plan_bound_to_word()
+    {
+        var (w, _, root) = Ui.Open();
+        MiniDictionary(root);
+        MainWindow.ClaudeStatusOverride = () => Task.FromResult(new ClaudeCode.Status(true, true, "claude.ai", "max", @"C:\x\claude.exe"));
+        MainWindow.ClaudeStepDelay = 0;
+        MainWindow.ClaudeRunOverride = (args, _, line, _) =>
+        {
+            var text = "Ich korrigiere „Dankee“.\n[[trendo:klick | letter-body-ctx-spell-Dankee-7-0]]";
+            static string J(object o) => JsonSerializer.Serialize(o);
+            line(J(new { type = "system", subtype = "init", session_id = "s1", model = "claude" }));
+            line(J(new { type = "assistant", message = new { content = new object[] { new { type = "text", text } } } }));
+            line(J(new { type = "result", subtype = "success", is_error = false, result = text, session_id = "s1", num_turns = 1 }));
+            return Task.FromResult(0);
+        };
+        try
+        {
+            Letter(w);
+            await Run(w.ClaudeCheck(true));
+            w.ClaudeDockToggle(w.ClaudeStudioOf("brief")); w.Show("brief"); Settle();
+            if (w.Windows.Active?.Id is { } wid && w.ClaudeDockIsMax(wid)) w.Find<Button>("claude-dock-max").Press();
+            w.Show("brief"); Settle();
+            if (!w.Find<TextBox>("letter-body").IsEffectivelyVisible && w.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "letter-preview-toggle" && b.IsEffectivelyVisible) is { } tg) { tg.Press(); Settle(); }
+            var body = w.Find<TextBox>("letter-body");
+            body.Text = "Vielen Dankee für Ihre Mühee."; body.CaretIndex = 9; Settle();
+            await Run(w.ClaudeChatSend("Korrigier den Tippfehler"));
+            Assert.True(w.ClaudePlanPending());
+            body = w.Find<TextBox>("letter-body");
+            body.CaretIndex = body.Text!.IndexOf("Mühee", StringComparison.Ordinal) + 2; Settle(); // die Person setzt die Marke in „Mühee“
+            await Run(w.ClaudeRunPlan()); Settle();
+            Assert.Equal("Vielen Dankee für Ihre Mühee.", w.Letter.Body); // weder „Mühee“ noch sonst etwas ersetzt
+            Assert.Contains("Nicht möglich", w.ClaudeChatCurrent()!.Messages[^1].Text);
+        }
+        finally { MainWindow.ClaudeStepDelay = 350; MainWindow.ClaudeStatusOverride = null; MainWindow.ClaudeRunOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0806 Gegenprüfung S2: Vorschlag aus dem Menü, aber der Text hat sich inzwischen verschoben – nichts ersetzen (nie alle Stellen), Meldung mit „Was tun“")]
+    public void S2_stale_position_replaces_nothing()
+    {
+        var (w, _, root) = Ui.Open();
+        MiniDictionary(root);
+        try
+        {
+            Letter(w);
+            var body = Get<TextBox>(w, "letter-body");
+            body.Text = "Dankee und Dankee"; body.CaretIndex = 13; Settle(); // zweites „Dankee“
+            body.RaiseEvent(new ContextRequestedEventArgs { RoutedEvent = Control.ContextRequestedEvent }); Settle();
+            var item = Item(body.ContextMenu!, "letter-body-ctx-spell-Dankee-11-0");
+            body.Text = "1 Dankee und Dankee"; // vor dem Klick verschoben (Menü noch offen)
+            item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); Settle();
+            Assert.Equal("1 Dankee und Dankee", body.Text); Assert.Equal("1 Dankee und Dankee", w.Letter.Body);
+            Assert.Contains("Was tun", w.LetterMessage);
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0806 Gegenprüfung H4: Schreibgeschützte Datei endgültig löschen – Meldung „schreibgeschützt“ mit „Was tun“, nicht „in einem anderen Programm offen“")]
+    public void H4_readonly_message()
+    {
+        var (w, _, root) = Ui.Open();
+        var proj = Project(root); var f = Path.Combine(proj, "main.py");
+        try
+        {
+            File.SetAttributes(f, FileAttributes.ReadOnly);
+            w.CodeOpenFolder(proj); w.Show("code"); Settle();
+            w.CodeTreeFiles.RecycleBinCheck = _ => false;
+            var m = RightClick(w, Node(w, "ce", "main.py")); Click(m, "ce-tree-delete");
+            Get<Button>(w, "ce-tree-nuke-yes").Press(); Settle();
+            Assert.True(File.Exists(f));
+            Assert.Contains("schreibgeschützt", w.CodeTreeMessage("ce")); Assert.Contains("Was tun", w.CodeTreeMessage("ce"));
+            Assert.DoesNotContain("anderen Programm", w.CodeTreeMessage("ce"));
+        }
+        finally { if (File.Exists(f)) File.SetAttributes(f, FileAttributes.Normal); w.Close(); }
+    }
+}

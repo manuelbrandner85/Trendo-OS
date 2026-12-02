@@ -317,6 +317,9 @@ public partial class MainWindow
         return bar;
     }
 
+    /// <summary>Für Tests: letzte Meldung im Brief.</summary>
+    public string LetterMessage => _letterMsg;
+
     /// <summary>T-0806 (N1): Rechtschreibvorschlag übernehmen – aus der Leiste unter dem Text (alle Stellen) und aus dem Rechtsklick-Menü
     /// (<paramref name="at"/>: nur das Wort an dieser Stelle, wie in Word). Danach Prüfung und Vorschau neu.</summary>
     void LetterSpellReplace(LetterDraft d, TextBox tf, string word, string best, int? at = null)
@@ -324,6 +327,13 @@ public partial class MainWindow
         var text = tf.Text ?? "";
         if (at is int i && i >= 0 && i + word.Length <= text.Length && string.CompareOrdinal(text, i, word, 0, word.Length) == 0)
         { tf.Text = text[..i] + best + text[(i + word.Length)..]; tf.CaretIndex = i + best.Length; }
+        else if (at is not null) // Gegenprüfung S2: die gemerkte Stelle passt nicht mehr (Text geändert) – nichts ersetzen, schon gar nicht alle Stellen
+        {
+            _letterMsg = $"Nicht ersetzt: An der Stelle steht nicht mehr „{word}“ – der Text hat sich geändert. Was tun: noch einmal mit der rechten Maustaste auf das Wort klicken.";
+            Toast(_letterMsg); _letterSync?.Invoke();
+            if (ActivePageRoot?.GetLogicalDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Name == "letter-msg") is { } lm) lm.Text = _letterMsg;
+            return;
+        }
         else tf.Text = System.Text.RegularExpressions.Regex.Replace(text, $@"(?<![\p{{L}}]){System.Text.RegularExpressions.Regex.Escape(word)}(?![\p{{L}}])", best);
         if (tf.Name == "letter-body") d.Body = tf.Text ?? ""; else if (tf.Name == "letter-subject") d.Subject = tf.Text ?? "";
         _letterSpellSync?.Invoke(); _letterSync?.Invoke();

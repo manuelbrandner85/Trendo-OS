@@ -104,9 +104,12 @@ public partial class MainWindow
             if (spell && LetterMistakeAt(box) is { } m && LetterSpelling() is { } sp)
             {
                 var sug = sp.Suggest(m.Word).Take(5).ToList();
-                if (sug.Count == 0) l.Add(new MenuCmd("spell-none", "(Keine Vorschläge)", () => { }, Enabled: () => false));
-                for (var i = 0; i < sug.Count; i++) { var s = sug[i]; l.Add(new MenuCmd($"spell-{i}", s, () => LetterSpellReplace(d, box, m.Word, s, m.Start), Tip: $"„{m.Word}“ durch „{s}“ ersetzen")); }
-                l.Add(new MenuCmd("spell-own", "Zum Wörterbuch hinzufügen", () => { LetterSpellOwn(m.Word); CmdMenuRefresh(cm); }, Tip: $"„{m.Word}“ ist richtig – ins eigene Wörterbuch"));
+                // Gegenprüfung S1: Wort und Stelle stehen im Namen des Eintrags – ein Plan, der „spell-Dankee-7-0“ drückt, trifft nie ein anderes Wort;
+                // wandert die Schreibmarke, gibt es den Eintrag nicht mehr (Plan meldet „nicht möglich“), und LetterSpellReplace prüft Wort und Stelle noch einmal
+                var key = $"{SpellKey(m.Word)}-{m.Start}";
+                if (sug.Count == 0) l.Add(new MenuCmd($"spell-none-{key}", "(Keine Vorschläge)", () => { }, Enabled: () => false));
+                for (var i = 0; i < sug.Count; i++) { var s = sug[i]; l.Add(new MenuCmd($"spell-{key}-{i}", s, () => LetterSpellReplace(d, box, m.Word, s, m.Start), Tip: $"„{m.Word}“ durch „{s}“ ersetzen")); }
+                l.Add(new MenuCmd($"spell-own-{SpellKey(m.Word)}", "Zum Wörterbuch hinzufügen", () => { LetterSpellOwn(m.Word); CmdMenuRefresh(cm); }, Tip: $"„{m.Word}“ ist richtig – ins eigene Wörterbuch"));
                 l.Add(MenuCmd.Separator);
             }
             l.AddRange(ClipboardCmds(() => box, () => clip));
@@ -144,12 +147,16 @@ public partial class MainWindow
         return cm;
     }
 
+    /// <summary>Wort als Teil eines Element-Namens (nur Buchstaben und Ziffern).</summary>
+    static string SpellKey(string word) => string.Concat(word.Where(char.IsLetterOrDigit));
+
     // ───────────── N2: Rechtsklick im Dateibaum ─────────────
 
     /// <summary>Stand eines Dateibaums: gewähltes Element, offene Rückfrage (Name für Neue Datei/Neuer Ordner/Umbenennen, endgültig löschen), Meldung.</summary>
     sealed class CodeTreeState
     {
         public string? Sel; public string? Ask; public string? AskPath; public string Draft = ""; public string Msg = ""; public bool Bad;
+        public string? Work; // Element der laufenden Aktion (für die Fehlermeldung, z. B. schreibgeschützt)
     }
     readonly Dictionary<string, CodeTreeState> _ctState = [];
     FileBrowser? _ctFiles;
@@ -162,7 +169,7 @@ public partial class MainWindow
 
     /// <summary>Ein Baum: Vorsilbe („ce“ Code-Editor, „ca“ Code mit KI), Projektordner, neu zeichnen, Datei öffnen, ungespeicherte Änderungen
     /// (Grund oder null), verschoben/gelöscht melden (alt, neu bzw. null), optional „Terminal hier“.</summary>
-    sealed record CodeTreeHost(string Prefix, string Root, Action Rerender, Action<string> OpenFile, Func<string, string?> Unsaved, Action<string, string?> Moved, Action? Terminal = null);
+    sealed record CodeTreeHost(string Prefix, string Root, Action Rerender, Action<string> OpenFile, Func<string, string?> Unsaved, Action<string, string?> Moved, Action? Terminal = null, Action<string>? Message = null);
 
     /// <summary>Knoten im Baum (Tag des Knopfs).</summary>
     sealed record CtNode(string Path);
@@ -223,14 +230,34 @@ public partial class MainWindow
     void CtRun(CodeTreeHost h, Action a, bool rerender = true)
     {
         var s = CtState(h.Prefix);
+        s.Work = null;
         try { a(); }
         catch (CodeTreeOps.Problem p) { s.Msg = p.Sentence + " Was tun: " + p.WhatToDo; s.Bad = true; }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        catch (UnauthorizedAccessException e) when (s.Work is { } w && CtReadOnly(w)) // Gegenprüfung H4: schreibgeschützt statt „in einem anderen Programm offen“
+        { _ = e; s.Msg = $"„{Path.GetFileName(Path.TrimEndingDirectorySeparator(w))}“ ist schreibgeschützt. Was tun: im Explorer unter „Eigenschaften“ den Haken „Schreibgeschützt“ entfernen und es noch einmal versuchen."; s.Bad = true; }
+        catch (UnauthorizedAccessException e)
+        {
+            var f = FriendlyError.From(e); // eigene Meldungen (z. B. Kinderprofil) bleiben, wie sie sind
+            s.Msg = FriendlyError.IsOwnMessage(e.Message) ? e.Message : "Dafür fehlt die Berechtigung. Was tun: einen Ordner wählen, in dem du schreiben darfst, oder eine erwachsene Person fragen."; _ = f; s.Bad = true;
+        }
+        catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException)
         {
             var f = FriendlyError.From(e);
             s.Msg = f.Sentence + (f.Sentence.Contains("Was tun", StringComparison.Ordinal) ? "" : " Was tun: prüfen, ob die Datei gerade in einem anderen Programm offen ist, und es noch einmal versuchen."); s.Bad = true;
         }
+        if (s.Msg.Length > 0) h.Message?.Invoke(s.Msg); // Gegenprüfung M1: die Programm-Meldung (auch für Claude) nennt das Ergebnis, nicht einen alten Stand
         if (rerender) h.Rerender();
+    }
+
+    /// <summary>Schreibgeschützte Datei – oder ein Ordner, der schreibgeschützte Dateien enthält.</summary>
+    static bool CtReadOnly(string p)
+    {
+        try
+        {
+            if (File.Exists(p)) return File.GetAttributes(p).HasFlag(FileAttributes.ReadOnly);
+            return Directory.Exists(p) && Directory.EnumerateFiles(p, "*", SearchOption.AllDirectories).Take(2000).Any(f => File.GetAttributes(f).HasFlag(FileAttributes.ReadOnly));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
 
     void CtStartAsk(CodeTreeHost h, string ask)
@@ -258,6 +285,7 @@ public partial class MainWindow
         if (s.Ask is not ("datei" or "ordner" or "umbenennen") || s.AskPath is not { } at) return;
         CtRun(h, () =>
         {
+            s.Work = at;
             var name = s.Draft;
             if (CodeTreeOps.NameProblem(name) is { } bad) throw bad;
             switch (s.Ask)
@@ -303,6 +331,7 @@ public partial class MainWindow
         if (target is null) return;
         CtRun(h, () =>
         {
+            s.Work = target;
             s.Ask = null; s.AskPath = null; s.Bad = false;
             if (h.Unsaved(target) is { } why) throw new CodeTreeOps.Problem(why, "erst speichern (Strg+S) oder die Änderungen verwerfen, dann löschen.");
             UserFile(target);

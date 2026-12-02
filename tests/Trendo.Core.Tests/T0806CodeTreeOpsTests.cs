@@ -136,4 +136,53 @@ public class T0806CodeTreeOpsTests
         }
         finally { Directory.Delete(root, true); }
     }
+
+    // ---------- Gegenprüfung (Korrekturrunde) ----------
+
+    [Fact(DisplayName = "T-0806 Gegenprüfung M1: Dateibaum-Aktionen auf der Platte (Löschen, Umbenennen, Anlegen bestätigen, endgültig löschen) brauchen für Claude immer Zustimmung – in jedem Stil, auch im Dokumentprogramm")]
+    public void M1_Dateioperation_immer_mit_Zustimmung()
+    {
+        foreach (var p in new[] { "ca", "ce" })
+            foreach (var (name, label) in new[] { ("tree-delete", "Löschen"), ("tree-delete", "In den Papierkorb legen"), ("tree-delete", "In den Papierkorb verschieben"), ("tree-rename", "Umbenennen …"), ("tree-name-ok", "Anlegen"), ("tree-name-ok", "Umbenennen"), ("tree-nuke-yes", "Ja, endgültig löschen") })
+            {
+                Assert.True(ClaudeActions.NeedsConsent(label, p + "-" + name, undoableDocument: true), $"{p}-{name} „{label}“ fragt nicht");
+                Assert.True(ClaudeActions.Risky(label, p + "-" + name), $"{p}-{name} „{label}“ nicht als Wirkung markiert");
+            }
+        Assert.False(ClaudeActions.NeedsConsent("Pfad kopieren", "ca-tree-copy-path", true));
+        Assert.False(ClaudeActions.NeedsConsent("Neue Datei …", "ca-tree-new-file", true)); // öffnet nur die Rückfrage; angelegt wird mit „Anlegen“ (fragt)
+    }
+
+    [Fact(DisplayName = "T-0806 Gegenprüfung H1: Projekt direkt auf einer Laufwerkswurzel (z. B. Laufwerk D) – Dateien darin gelten als innen")]
+    public void H1_Laufwerkswurzel()
+    {
+        var root = NewRoot();
+        try
+        {
+            var drive = Path.GetPathRoot(root)!;
+            var f = Path.Combine(root, "a.txt"); File.WriteAllText(f, "x");
+            Assert.Equal(f, CodeTreeOps.Inside(drive, f));
+            Assert.Equal(Path.Combine(root, "b.txt"), CodeTreeOps.NewFile(drive, root, "b.txt"));
+            Assert.Equal(drive, CodeTreeOps.TargetDir(drive, null));
+            Assert.Throws<CodeTreeOps.Problem>(() => CodeTreeOps.Delete(drive, drive, new FileBrowser { Root = root }, null)); // die Wurzel selbst nie
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Fact(DisplayName = "T-0806 Gegenprüfung H2/H3: COM¹/LPT³, CONIN$/CONOUT$, „nul .txt“ und verdeckte Datenströme („a.txt:strom“) werden abgewiesen")]
+    public void H2_H3_Namen_und_Datenstrom()
+    {
+        foreach (var bad in new[] { "COM¹", "com².txt", "LPT³.log", "lpt¹", "CONIN$", "conout$.txt", "nul .txt", "con .py", "aux..txt" })
+            Assert.NotNull(CodeTreeOps.NameProblem(bad));
+        Assert.Null(CodeTreeOps.NameProblem("console.txt")); Assert.Null(CodeTreeOps.NameProblem("com10.txt")); Assert.Null(CodeTreeOps.NameProblem("nul-datei.txt"));
+        var root = NewRoot();
+        try
+        {
+            File.WriteAllText(Path.Combine(root, "a.txt"), "x");
+            Assert.Throws<CodeTreeOps.Problem>(() => CodeTreeOps.Inside(root, "a.txt:strom"));
+            Assert.Throws<CodeTreeOps.Problem>(() => CodeTreeOps.Inside(root, Path.Combine(root, "a.txt:strom")));
+            Assert.Throws<CodeTreeOps.Problem>(() => CodeTreeOps.Delete(root, "a.txt:strom", new FileBrowser { Root = root }, null));
+            Assert.Equal("x", File.ReadAllText(Path.Combine(root, "a.txt")));
+        }
+        finally { Directory.Delete(root, true); }
+    }
 }

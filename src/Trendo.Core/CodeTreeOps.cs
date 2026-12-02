@@ -19,6 +19,7 @@ public static class CodeTreeOps
     {
         "CON", "PRN", "AUX", "NUL", "COM0", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
         "LPT0", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+        "COM¹", "COM²", "COM³", "LPT¹", "LPT²", "LPT³", "CONIN$", "CONOUT$", // Gegenprüfung H2: hochgestellte Ziffern und Konsolen-Geräte
     };
 
     /// <summary>Ist der Name als Datei- oder Ordnername gültig (auf allen drei Systemen)? Null = ja, sonst das Problem mit „Was tun“.</summary>
@@ -31,7 +32,7 @@ public static class CodeTreeOps
         if (n.IndexOfAny(Bad) >= 0 || n.Any(c => c < 32)) return new("Der Name enthält ein Zeichen, das Windows nicht erlaubt: \\ / : * ? \" < > |", "diese Zeichen weglassen oder durch „-“ ersetzen.");
         if (n != n.TrimEnd() || n.EndsWith('.')) return new("Ein Name darf nicht mit einem Punkt oder Leerzeichen enden.", "den Punkt bzw. das Leerzeichen am Ende entfernen.");
         if (n != n.TrimStart()) return new("Ein Name darf nicht mit einem Leerzeichen beginnen.", "das Leerzeichen am Anfang entfernen.");
-        var stem = n.Split('.')[0];
+        var stem = n.Split('.')[0].TrimEnd(' ', '.'); // Gegenprüfung H2: „nul .txt“ – Windows schneidet Leerzeichen und Punkte am Ende des Stamms ab
         if (Reserved.Contains(stem)) return new($"„{stem}“ ist unter Windows ein reservierter Name (Gerät).", "einen anderen Namen wählen, z. B. „" + stem.ToLowerInvariant() + "-datei" + System.IO.Path.GetExtension(n) + "“.");
         if (n.Length > 255) return new("Der Name ist zu lang (höchstens 255 Zeichen).", "einen kürzeren Namen wählen.");
         return null;
@@ -42,13 +43,16 @@ public static class CodeTreeOps
     public static string Inside(string root, string path, bool allowLinkItself = false)
     {
         var r = System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(root));
+        var rp = r.EndsWith(System.IO.Path.DirectorySeparatorChar) ? r : r + System.IO.Path.DirectorySeparatorChar; // Gegenprüfung H1: Laufwerkswurzel „D:\“ behält ihren Trenner
         var full = System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(System.IO.Path.IsPathRooted(path) ? path : System.IO.Path.Combine(r, path)));
         var cmp = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-        if (!string.Equals(full, r, cmp) && !full.StartsWith(r + System.IO.Path.DirectorySeparatorChar, cmp))
+        if (!string.Equals(full, r, cmp) && !full.StartsWith(rp, cmp))
             throw new Problem("Das liegt außerhalb des geöffneten Projekts.", "nur Dateien und Ordner im Projektordner bearbeiten – andere Orte im Programm „Dateien“.");
         // Jeder Ordner zwischen Projekt und Ziel: keine Verknüpfung (sonst landet man woanders, z. B. über eine Junction auf C:\Windows)
         var rel = System.IO.Path.GetRelativePath(r, full);
         if (rel == ".") return full;
+        // Gegenprüfung H3: „a.txt:strom“ (verdeckter Datenstrom unter Windows) ist keine Datei im Baum
+        if (rel.Contains(':')) throw new Problem("Ein Name darf keinen Doppelpunkt enthalten.", "den Doppelpunkt weglassen oder durch „-“ ersetzen.");
         var parts = rel.Split(System.IO.Path.DirectorySeparatorChar);
         var cur = r;
         for (var i = 0; i < parts.Length; i++)

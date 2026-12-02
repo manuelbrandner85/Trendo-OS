@@ -512,7 +512,7 @@ public partial class MainWindow
                 if (_caDocFile is null || !CtUnder(_caDocFile, old)) return;
                 if (now is null) { _caDoc = null; _caDocFile = null; _caSaved = null; d.Set("file", "", "Datei"); return; }
                 _caDocFile = now + _caDocFile[Path.TrimEndingDirectorySeparator(old).Length..]; if (_caDoc is not null) _caDoc.FileName = _caDocFile; d.Set("file", _caDocFile, "Datei");
-            });
+            }, Message: m => _progMsg[CodeAiKey] = m); // T-0806 Gegenprüfung M1: Programm-Meldung nennt das Ergebnis der Baum-Aktion
         tree.Children.Add(CodeTreeAskPanel(ctHost));
         var entries = CodeProject.Tree(root, _caCollapsed, 4000);
         _caFileCount = entries.Count(e => !e.IsDir);

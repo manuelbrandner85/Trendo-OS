@@ -1,0 +1,17 @@
+  Fehler T-0806 Gegenprüfung H1: Projekt direkt auf einer Laufwerkswurzel (z. B. Laufwerk D) – Dateien darin gelten als innen [4 ms]
+  Fehler T-0806 Gegenprüfung M1: Dateibaum-Aktionen auf der Platte (Löschen, Umbenennen, Anlegen bestätigen, endgültig löschen) brauchen für Claude immer Zustimmung – in jedem Stil, auch im Dokumentprogramm [12 ms]
+  Fehler T-0806 Gegenprüfung H2/H3: COM¹/LPT³, CONIN$/CONOUT$, „nul .txt“ und verdeckte Datenströme („a.txt:strom“) werden abgewiesen [< 1 ms]
+    T-0806 Gegenprüfung M1: Claude über die Brücke – Löschen und Umbenennen im Dateibaum (Code mit KI und Code-Editor) fragen in Windows-, Mac- und GNOME-Stil immer nach; ohne Ja bleibt die Datei; die Meldung nennt das Ergebnis [FAIL]
+      windows/ca: Löschen lief ohne Zustimmung: {"ok":true,"seite":"code-ki-programm","meldung":"Ge\u00F6ffnet: main.py","status":"m1-windows-ca \u00B7 Projektart unbekannt \u00B7 0 Dateien"}
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 5,629s
+    T-0806 Gegenprüfung S1: Claude-Plan auf einen Rechtschreibvorschlag – wandert die Schreibmarke vor „Ausführen“ auf ein anderes Wort, wird nichts ersetzt (Eintrag gehört zu Wort und Stelle) [FAIL]
+      Assert.True() Failure
+      Expected: True
+      Actual:   False
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 3,385s
+    T-0806 Gegenprüfung S2: Vorschlag aus dem Menü, aber der Text hat sich inzwischen verschoben – nichts ersetzen (nie alle Stellen), Meldung mit „Was tun“ [FAIL]
+      System.InvalidOperationException : letter-body-ctx-spell-Dankee-11-0 fehlt; da: letter-body-ctx-spell-0, letter-body-ctx-spell-1, letter-body-ctx-spell-own, letter-body-ctx-edit-cut, letter-body-ctx-edit-copy, letter-body-ctx-edit-paste, letter-body-ctx-edit-selectall, letter-body-ctx-check, letter-body-ctx-ki, letter-body-ctx-claude
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 2,382s
+    T-0806 Gegenprüfung H4: Schreibgeschützte Datei endgültig löschen – Meldung „schreibgeschützt“ mit „Was tun“, nicht „in einem anderen Programm offen“ [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 2,205s

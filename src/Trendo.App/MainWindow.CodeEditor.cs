@@ -106,7 +106,11 @@ public partial class MainWindow
     }
 
     /// <summary>Liegt <paramref name="p"/> gleich <paramref name="dir"/> oder darin?</summary>
-    static bool CtUnder(string p, string dir) { var d = Path.TrimEndingDirectorySeparator(dir); return string.Equals(p, d, StringComparison.OrdinalIgnoreCase) || p.StartsWith(d + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase); }
+    static bool CtUnder(string p, string dir)
+    {
+        var d = Path.TrimEndingDirectorySeparator(dir); var dp = d.EndsWith(Path.DirectorySeparatorChar) ? d : d + Path.DirectorySeparatorChar; // Gegenprüfung H1: Laufwerkswurzel „D:\“
+        return string.Equals(Path.TrimEndingDirectorySeparator(p), d, StringComparison.OrdinalIgnoreCase) || p.StartsWith(dp, StringComparison.OrdinalIgnoreCase);
+    }
 
     public List<CodeProject.Hit> CodeSearch(string q) { _ceQuery = q; _ceTab = "suche"; return _ceRoot is null ? [] : CodeProject.Search(_ceRoot, q); }
 
@@ -526,7 +530,7 @@ public partial class MainWindow
 
         // Links: Projektbaum – T-0806 (N2): Rechtsklick-Menü wie in VS Code (Neue Datei, Neuer Ordner, Umbenennen, Löschen, Pfad kopieren, Im Explorer zeigen)
         var tree = new StackPanel { Name = "ce-tree", Spacing = 0 };
-        var ctHost = _ceRoot is null ? null : new CodeTreeHost("ce", _ceRoot, () => Show(CEK), f => CodeOpenFile(f), CeUnsaved, CeMoved, () => { _ceTab = "terminal"; Show(CEK); });
+        var ctHost = _ceRoot is null ? null : new CodeTreeHost("ce", _ceRoot, () => Show(CEK), f => CodeOpenFile(f), CeUnsaved, CeMoved, () => { _ceTab = "terminal"; Show(CEK); }, m => _ceOut = m);
         if (ctHost is not null) tree.Children.Add(CodeTreeAskPanel(ctHost));
         if (_ceRoot is null) tree.Children.Add(P("Noch kein Projekt. „Ordner öffnen …“ – oder auf der Software-Seite „Bearbeiten“.", Muted, 12));
         else
