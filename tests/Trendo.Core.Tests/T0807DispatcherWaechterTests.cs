@@ -14,13 +14,17 @@ public class T0807DispatcherWaechter
     /// maßgeblich ist <c>UIThread . CheckAccess/Invoke/InvokeAsync (</c> mit beliebigem Leerraum. Kommentare zählen nicht. Nicht erkannt wird ein Umweg über eine
     /// Variable (<c>var d = Dispatcher.UIThread; d.Invoke(…)</c>) – den fängt der Schutz im Testrahmen (TestApp) ab.</summary>
     static readonly System.Text.RegularExpressions.Regex Verboten = new(@"\bUIThread\s*\.\s*(CheckAccess|InvokeAsync|Invoke)\s*(<[^>]*>)?\s*\(", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
-    static readonly System.Text.RegularExpressions.Regex Kommentar = new(@"//[^\n]*|/\*.*?\*/", System.Text.RegularExpressions.RegexOptions.Singleline);
+    /// <summary>H-c: Zeichenketten werden mitgefunden und unverändert gelassen (rohe <c>"""…"""</c>, wörtliche <c>@"…"</c>, normale <c>"…"</c>, Zeichen
+    /// <c>'…'</c>) – sonst schnitte „https://“ in einer Zeichenkette den Rest der Zeile als Kommentar ab. Nur echte Kommentare werden ausgeblendet.</summary>
+    static readonly System.Text.RegularExpressions.Regex Kommentar = new(""""
+        """[\s\S]*?"""|@"(?:[^"]|"")*"|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])'|//[^\n]*|/\*[\s\S]*?\*/
+        """");
 
     /// <summary>Zeilennummern (1-basiert) der verbotenen Zugriffe in einem Quelltext.</summary>
     internal static List<int> Stellen(string text)
     {
         // Kommentare durch gleich viele Leerzeichen/Zeilenumbrüche ersetzen – Zeilennummern bleiben gleich
-        var ohne = Kommentar.Replace(text, m => new string(m.Value.Select(c => c == '\n' ? '\n' : ' ').ToArray()));
+        var ohne = Kommentar.Replace(text, m => m.Value[0] != '/' ? m.Value : new string(m.Value.Select(c => c == '\n' ? '\n' : ' ').ToArray()));
         return [.. Verboten.Matches(ohne).Select(m => ohne.AsSpan(0, m.Index).Count('\n') + 1)];
     }
 
@@ -35,6 +39,15 @@ public class T0807DispatcherWaechter
         Assert.Equal([1], Stellen("await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync<int>(() => 1);"));
         Assert.Empty(Stellen("// Dispatcher.UIThread.CheckAccess()\n/* Dispatcher.UIThread.Invoke(x) */\n/// <c>Dispatcher.UIThread.InvokeAsync(</c>"));
         Assert.Empty(Stellen("_ui.CheckAccess(); UiThread.CheckAccess(); Dispatcher.UIThread.Post(a);"));
+    }
+
+    [Fact(DisplayName = "T-0807 H-c: „//“ oder „/*“ in Zeichenketten ist kein Kommentar – der Zugriff dahinter wird erkannt")]
+    public void Waechter_zeichenketten_sind_keine_kommentare()
+    {
+        Assert.Equal([1], Stellen("""var u = "https://example.org"; if (Dispatcher.UIThread.CheckAccess()) { }"""));
+        Assert.Equal([2], Stellen("var u = @\"C:\\x//y\"\"z\"; var c = '/';\nDispatcher.UIThread.Invoke(a); // Dispatcher.UIThread.Invoke(b)"));
+        Assert.Equal([1], Stellen("""var g = "/*"; Dispatcher.UIThread.InvokeAsync(a); var h = "*/";"""));
+        Assert.Equal([3], Stellen("var j = \"\"\"\n  // kein Kommentar\n  \"\"\"; Dispatcher.UIThread.CheckAccess();"));
     }
 
     [Fact(DisplayName = "T-0807: kein Dispatcher.UIThread.CheckAccess/Invoke/InvokeAsync in src/Trendo.App – Prüfen und Aufrufen über _ui bzw. UiThread")]
