@@ -111,8 +111,8 @@ public class KreativStudios2_Ui
             Assert.False(Directory.Exists(dst)); // Probelauf ändert nichts
             Tap(w, "photos-apply"); Settle();
             Assert.False(Directory.Exists(dst)); // erst fragen
-            Assert.StartsWith("Ja, 3 Fotos kopieren", w.Find<Button>("photos-apply").Content?.ToString());
-            Tap(w, "photos-apply"); Settle();
+            Assert.StartsWith("Ja, 3 Fotos kopieren", w.Find<Button>("photos-apply-yes").Content?.ToString()); // T-0808 S2: der ausführende Knopf heißt eigenständig
+            Tap(w, "photos-apply-yes"); Settle();
             Assert.Equal(3, Directory.GetFiles(dst, "*.jpg", SearchOption.AllDirectories).Length);
             Assert.Equal(3, Directory.GetFiles(src).Length);
             Assert.True(File.Exists(Path.Combine(dst, "2026", "02 Februar", "p1.jpg")));

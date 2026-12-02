@@ -1,0 +1,21 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0808 Runde 2 (H1): Trendo Musik „⋯“ – Untereinträge von Playlist/Album/Arbeitsbereich haben feste Namen (ms-menu-<n>-<menü>-<id>), kein unbenannter Eintrag [FAIL]
+      Assert.Contains() Failure: Filter not matched in collection
+      Collection: [MenuItem { ActualThemeVariant = null, AutoScrollToSelectedItem = True, Background = null, BackgroundSizing = CenterBorder, BorderBrush = null, ··· }, MenuItem { ActualThemeVariant = null, AutoScrollToSelectedItem = True, Background = null, BackgroundSizing = CenterBorder, BorderBrush = null, ··· }, MenuItem { ActualThemeVariant = null, AutoScrollToSelectedItem = True, Background = null, BackgroundSizing = CenterBorder, BorderBrush = null, ··· }, MenuItem { ActualThemeVariant = null, AutoScrollToSelectedItem = True, Background = null, BackgroundSizing = CenterBorder, BorderBrush = null, ··· }, MenuItem { ActualThemeVariant = null, AutoScrollToSelectedItem = True, Background = null, BackgroundSizing = CenterBorder, BorderBrush = null, ··· }, ···]
+      Stack Trace:
+        tests\Trendo.App.Tests\T0808ZustimmungPlatteUiTests.cs(341,0): at Trendo.App.Tests.T0808ZustimmungPlatte_Ui.Music_collection_items_named()
+        --- End of stack trace from previous location ---
+    T-0808 Runde 2 (H1): Menüeintrag ohne Namen – allgemeiner Kartentext ohne „Das ändert Dateien auf deinem PC.“, Nein lässt alles stehen [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+                                           ↓ (pos 132)
+      String: ···"eien ändern) – erlauben? Das ändert Dateien auf de"···
+      Found:  "Das ändert Dateien auf deinem PC"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0808ZustimmungPlatteUiTests.cs(321,0): at Trendo.App.Tests.T0808ZustimmungPlatte_Ui.Unnamed_item_general_card()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'f8f5707235010910fd3f3dbb880956ec373822b4b32ebcccd5bc581238681f05')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 2, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 4,788s

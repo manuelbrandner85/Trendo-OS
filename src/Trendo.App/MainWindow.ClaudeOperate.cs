@@ -225,7 +225,7 @@ public partial class MainWindow
         {
             var s = plan.Steps[i]; var r = ClaudeActions.StepRisky(s, plan.State); risky |= r;
             var pv = ClaudeExtraPreview(plan.Page, s) ?? ClaudeMusicPreview(plan.Page, s);
-            sp.Children.Add(new TextBlock { Name = $"claude-plan-step-{i}", Text = $"{i + 1}. {ClaudeActions.Describe(s, plan.State)}" + (r ? "  ⚠ wirkt nach außen" : ""), Foreground = r ? Brush.Parse("#FFF8B26A") : ClaudeFg, FontSize = 13, TextWrapping = TextWrapping.Wrap });
+            sp.Children.Add(new TextBlock { Name = $"claude-plan-step-{i}", Text = $"{i + 1}. {ClaudeActions.Describe(s, plan.State)}" + (s.Kind == "klick" && ClaudeActions.DiskEffectText(s.Target) is { } pw ? $"  ⚠ ändert Dateien: {pw}" : r ? "  ⚠ wirkt nach außen" : ""), /* T-0808: Plattenwirkung in Alltagswörtern */ Foreground = r ? Brush.Parse("#FFF8B26A") : ClaudeFg, FontSize = 13, TextWrapping = TextWrapping.Wrap });
             if (pv is not null) sp.Children.Add(pv);
         }
         if (risky) sp.Children.Add(new TextBlock { Text = "⚠ Darunter ist etwas, das nach außen wirkt oder sich nicht zurücknehmen lässt (z. B. senden, löschen, kaufen). Es passiert nur, wenn du „Ausführen“ klickst.", Foreground = Brush.Parse("#FFF8B26A"), FontSize = 12, TextWrapping = TextWrapping.Wrap });

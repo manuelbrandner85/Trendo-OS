@@ -715,7 +715,8 @@ public partial class MainWindow
         if (_photosPlan is { Count: > 0 } plan)
         {
             var verb = d.Text("mode") == "verschieben" ? "verschieben" : "kopieren";
-            var go = new Button { Name = "photos-apply", Content = _photosAsk ? $"Ja, {plan.Count} Fotos {verb}" : "4 · Einsortieren …", Padding = new Thickness(14, 6), Margin = new Thickness(8, 0, 0, 0) };
+            // T-0808 Korrektur S2: der erste Klick fragt nur nach („photos-apply“), der ausführende Knopf heißt eigenständig „photos-apply-yes“ – nur er steht in der Zustimmungsliste
+            var go = new Button { Name = _photosAsk ? "photos-apply-yes" : "photos-apply", Content = _photosAsk ? $"Ja, {plan.Count} Fotos {verb}" : "4 · Einsortieren …", Padding = new Thickness(14, 6), Margin = new Thickness(8, 0, 0, 0) };
             if (_photosAsk) go.Classes.Add("accent");
             go.Click += (_, _) => ProgramRun(PhotosKey, () => { if (!_photosAsk) { _photosAsk = true; _progMsg[PhotosKey] = $"Wirklich {plan.Count} Fotos {verb}? Nochmal klicken zum Bestätigen."; } else PhotosApply(d); Show(PhotosKey); });
             actions.Children.Add(go);

@@ -1,0 +1,27 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0808 Dateien: Claude darf ausschneiden (nichts passiert auf der Platte), „Einfügen“ (verschieben) und „Löschen“ nur mit Ja; ohne Ja bleibt alles; eigene Klicks wie bisher [FAIL]
+      Einfügen (Verschieben) lief ohne Zustimmung: {"ok":true,"seite":"dateien","meldung":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0808ZustimmungPlatteUiTests.cs(135,0): at Trendo.App.Tests.T0808ZustimmungPlatte_Ui.Dateien_paste_and_delete()
+        --- End of stack trace from previous location ---
+    T-0808 Videoschnitt: „🗑“ bei Meine Exporte – Claude über die Brücke nur mit Ja („Claude möchte ein exportiertes Video in den Papierkorb legen – erlauben?“); ohne Ja bleibt die Datei; der eigene Klick löscht ohne Rückfrage [FAIL]
+      Claude hat ohne Zustimmung gelöscht: {"ok":true,"seite":"schnitt","meldung":"\u201EUnbenannt.mp4\u201C liegt im Papierkorb.","status":"1 St\u00FCcke \u00B7 Musik 0 \u00B7 L\u00E4nge 0:04 \u00B7 1280 \u00D7 720"}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0808ZustimmungPlatteUiTests.cs(64,0): at Trendo.App.Tests.T0808ZustimmungPlatte_Ui.Video_export_delete()
+        --- End of stack trace from previous location ---
+    T-0808 Plan-Weg: Claude plant „🗑“ bei Meine Exporte – auch im Modus „ohne Klicks“ erst die Plan-Karte mit „⚠ ändert Dateien: …“; vor „Ausführen“ bleibt die Datei, danach liegt sie im Papierkorb [FAIL]
+      Plan lief ohne „Ausführen“
+      Stack Trace:
+        tests\Trendo.App.Tests\T0808ZustimmungPlatteUiTests.cs(183,0): at Trendo.App.Tests.T0808ZustimmungPlatte_Ui.Plan_needs_run_click()
+        --- End of stack trace from previous location ---
+    T-0808 Fotos ordnen: „Einsortieren“ / „Ja, 3 Fotos kopieren“ – Claude nur mit Ja; ohne Ja entsteht im Ziel nichts; der eigene Klick sortiert wie bisher ein [FAIL]
+      Einsortieren lief ohne Zustimmung
+      Stack Trace:
+        tests\Trendo.App.Tests\T0808ZustimmungPlatteUiTests.cs(97,0): at Trendo.App.Tests.T0808ZustimmungPlatte_Ui.Photos_apply()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'f8f5707235010910fd3f3dbb880956ec373822b4b32ebcccd5bc581238681f05')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 4, Errors: 0, Failed: 4, Skipped: 0, Not Run: 0, Time: 27,656s

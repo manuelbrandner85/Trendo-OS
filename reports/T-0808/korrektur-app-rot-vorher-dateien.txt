@@ -1,0 +1,12 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0808 Dateien (Windows, Mac, GNOME): Claude darf ausschneiden; Einfügen (auch über die Beschriftung „Einfügen“ im „⋯“/„☰“-Menü) und In den Papierkorb nur mit Ja; ohne Ja bleibt alles; eigene Klicks wie bisher [FAIL]
+      mac: Einfügen (Verschieben) lief ohne Zustimmung: {"ok":true,"seite":"dateien","meldung":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0808ZustimmungPlatteUiTests.cs(139,0): at Trendo.App.Tests.T0808ZustimmungPlatte_Ui.Dateien_paste_and_delete()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'f8f5707235010910fd3f3dbb880956ec373822b4b32ebcccd5bc581238681f05')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 4,322s

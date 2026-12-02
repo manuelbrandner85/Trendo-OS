@@ -195,7 +195,7 @@ public static partial class ClaudeActions
 
     public static bool NeedsConsent(string label, string name, bool undoableDocument)
     {
-        if (FileOperation(name)) return true; // T-0806 M1
+        if (DiskEffect(name)) return true; // T-0806 M1 Dateibaum, T-0808: alle Knöpfe mit Wirkung auf der Platte (zentrale Liste PlattenKnoepfe)
         if (SoftwareNameRx().IsMatch(name ?? "") || SoftwareTextRx().IsMatch(label ?? "")) return true; // T-0764: Programme laden/installieren/entfernen
         var text = label + " " + name;
         if (!ConsentRx().IsMatch(text)) return false;
