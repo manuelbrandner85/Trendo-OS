@@ -123,4 +123,22 @@ public class T0807GitHubBremse
         Assert.Contains("in einer Minute", GitHubBremse.Meldung(TimeSpan.FromSeconds(20)));
         Assert.False(GitHubBremse.Ist(500, _ => null, "rate limit")); Assert.False(GitHubBremse.Ist(404, _ => "0", null));
     }
+
+    [Fact(DisplayName = "T-0807 Gegenprüfung S2: unsinnige Wartezeiten – riesige Zahlen werden auf 24 h geklemmt, „1.5“ ist keine Angabe, Datum nur im HTTP-Format (RFC 1123)")]
+    public void Wartezeit_grenzfaelle()
+    {
+        var jetzt = new DateTimeOffset(2026, 12, 2, 10, 0, 0, TimeSpan.Zero);
+        Func<string, string?> K(string name, string wert) => n => n == name ? wert : null;
+        Assert.Equal(TimeSpan.FromHours(24), GitHubBremse.Wartezeit(K("retry-after", "99999999999999"), jetzt));
+        Assert.Equal(TimeSpan.FromHours(24), GitHubBremse.Wartezeit(K("x-ratelimit-reset", "99999999999999"), jetzt));
+        Assert.Equal(TimeSpan.FromHours(24), GitHubBremse.Wartezeit(K("x-ratelimit-reset", "900000000000"), jetzt));
+        Assert.Equal(TimeSpan.FromHours(24), GitHubBremse.Wartezeit(K("retry-after", "99999999999999999999999"), jetzt)); // zu groß für long
+        Assert.Null(GitHubBremse.Wartezeit(K("retry-after", "1.5"), jetzt));
+        Assert.Null(GitHubBremse.Wartezeit(K("retry-after", "-5"), jetzt));
+        Assert.Null(GitHubBremse.Wartezeit(K("retry-after", "2026-12-02 10:05"), jetzt)); // kein HTTP-Datum
+        Assert.Equal(TimeSpan.FromMinutes(5), GitHubBremse.Wartezeit(K("retry-after", "Wed, 02 Dec 2026 10:05:00 GMT"), jetzt));
+        Assert.Equal(TimeSpan.Zero, GitHubBremse.Wartezeit(K("retry-after", "0"), jetzt));
+        Assert.Contains("in 1440 Minuten", GitHubBremse.Meldung(GitHubBremse.Wartezeit(K("x-ratelimit-reset", "900000000000"), jetzt)));
+        Assert.DoesNotContain("2147483647", GitHubBremse.Meldung(TimeSpan.MaxValue));
+    }
 }
