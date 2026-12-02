@@ -1,0 +1,7 @@
+  Fehler T-0807: kein Dispatcher.UIThread.CheckAccess/Invoke/InvokeAsync in src/Trendo.App – Prüfen und Aufrufen über _ui bzw. UiThread [3 s]
+  Fehlermeldung:
+   Dispatcher.UIThread statt _ui/UiThread: MainWindow.ClaudeExtras.cs:69, MainWindow.FreePort.cs:222, MainWindow.PhoneRemote.cs:494, MainWindow.PhoneRemote.cs:495, MainWindow.PhoneRemote.cs:496, MainWindow.PhoneRemote.cs:497, MainWindow.PhoneRemote.cs:498, MainWindow.PhoneRemote.cs:499, MainWindow.PhoneRemote.cs:500, MainWindow.PhoneRemote.cs:501, MainWindow.PhoneRemote.cs:502, MainWindow.PhoneRem
+  Fehler T-0807: das Fenster-Aufräumen nach JEDEM Test (auch gewöhnliche [Fact] auf fremden Threads) fasst Dispatcher.UIThread nicht an [7 ms]
+  Fehlermeldung:
+   FensterAufraeumen greift auf Dispatcher.UIThread zu: FensterAufraeumen.cs:31
+Fehler!      : Fehler:     2, erfolgreich:     0, übersprungen:     0, gesamt:     2, Dauer: 3 s - Trendo.Core.Tests.dll (net10.0)

@@ -1,0 +1,3 @@
+    T-0749 Echtlauf: Fotos → COLMAP → Netz im Scan-Arbeitsplatz → OBJ/STL/GLB [SKIP]
+    T-0749 Echtlauf: „Stopp“ beendet COLMAP sofort, es bleibt kein Prozess und kein halbes Modell [SKIP]
+   Trendo.App.Tests  Total: 71, Errors: 0, Failed: 0, Skipped: 2, Not Run: 0, Time: 105,915s

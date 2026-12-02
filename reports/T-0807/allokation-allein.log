@@ -1,0 +1,4 @@
+T-0807 Punkt 2 – Many_circles_fast allein (unbelastet), Allokationen über GC.GetTotalAllocatedBytes
+vorher (main): 24134 ms, GC-Pausen 2876 ms, allokiert 48261 MB, Gen2 6 | 24583 ms, GC 3087 ms
+Zwischenstände: 37312 MB (G-Code ohne Zwischen-Zeichenketten, Schnittprüfung erst ohne Liste, Bogen ohne LINQ, Messpunkt-Liste vorab) → 33506 MB (Prüf-Funktionen je Bahn) → 30013 MB (Streckenliste vorab, Along) 
+nachher (Zweig, Endstand): 24847 ms, GC-Pausen 2158 ms, allokiert 29246 MB, Gen2 5 | 25438 ms, GC 2349 ms, allokiert 29336 MB, Gen2 5 (Fremdlast anderer Programme 13–16 %)

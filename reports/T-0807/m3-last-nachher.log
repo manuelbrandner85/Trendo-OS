@@ -1,0 +1,6 @@
+T-0807 Punkt 3 – NACHHER (Zweig, UntilStatus ereignisbasiert), gleiche Diagnose-Theorie, je N 5 Läufe
+ Blocker 64: Zeiten 13195, 13197, 10675, 10739, 7777 ms, Fehler 0
+ Blocker 256: Zeiten 175166, 7810, 7807, 7805, 7801 ms, Fehler 0
+ Blocker 0: Zeiten 7779, 7783, 7779, 7783, 7772 ms, Fehler 0
+ Gesamtzeit: 5,0358 Minuten
+Sicherheitsgrenze danach von 180 auf 300 s angehoben (ein ganzer Lauf unter 256 Blockern: 175 s).

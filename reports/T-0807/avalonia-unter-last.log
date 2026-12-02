@@ -1,0 +1,8 @@
+16 eigene Rechenprozesse (python spin), Klassen T0742_Ui, DesignPaket4_Ui, T0807AvaloniaStart_Ui, T0771Dispatcher_Ui, W4_X06_Ui, T0807GitHubBremse, QA017_Keyboard, ConsolePort_Ui – 3 Läufe
+== Lauf 1
+   Trendo.App.Tests  Total: 32, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 129,052s
+== Lauf 2
+   Trendo.App.Tests  Total: 32, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 96,734s
+== Lauf 3
+   Trendo.App.Tests  Total: 32, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 113,829s
+Rechenprozesse per PID beendet: 16
