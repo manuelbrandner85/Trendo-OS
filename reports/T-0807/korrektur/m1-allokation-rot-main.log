@@ -1,0 +1,4 @@
+[xUnit.net 00:00:27.86]       Speicherumsatz 48261 MB über 35 GB (gemessen 29,3 GB)
+  Fehler T-0807: Speicherumsatz der Fräsbahnen für 50 001 Kreise höchstens 35 GB und GC-Pausen höchstens 30 % (allein gemessen; nicht parallel) [24 s]
+   Speicherumsatz 48261 MB über 35 GB (gemessen 29,3 GB)
+ 50 001 Kreise: 50000 Bahnen in 23695 ms, allokiert 48261 MB, GC-Pausen 2843 ms (12 %)

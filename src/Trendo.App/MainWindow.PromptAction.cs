@@ -49,7 +49,7 @@ public partial class MainWindow
         // Freigabe läuft im Hintergrund (Task.Run): ActiveShare nur im UI-Thread tauschen, den Timer dort liest es auch
         ShareServer? previous = null;
         void Swap() { previous = ActiveShare; ActiveShare = server; }
-        if (Dispatcher.UIThread.CheckAccess()) Swap(); else Dispatcher.UIThread.Invoke(Swap);
+        if (_ui.CheckAccess()) Swap(); else _ui.Invoke(Swap);
         if (previous is not null) previous.DisposeAsync().AsTask().Wait(1000);
         return "Geteilt, nur lesen, bis " + server.Share.Expires.ToString("HH:mm") + " Uhr: " + server.Url;
     }

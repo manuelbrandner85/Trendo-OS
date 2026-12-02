@@ -25,6 +25,9 @@ public class W4_X06_Ui
         try { Assert.NotEmpty(await MainWindow.OssSearchHttp(new HttpClient { Timeout = TimeSpan.FromSeconds(15) }, "avalonia", ct: TestContext.Current.CancellationToken)); }
         catch (HttpRequestException e) { Assert.Skip("Übersprungen – keine Verbindung zu GitHub: " + e.Message); }
         catch (TaskCanceledException) { Assert.Skip("Übersprungen – GitHub antwortet nicht rechtzeitig."); }
+        // T-0807: nur die echte Bremse (429 bzw. 403 mit Rest 0, Retry-After oder „rate limit“) ist ein ehrlicher Grund zum Überspringen –
+        // eine kaputte Antwort oder ein anderes 403 bleibt rot (T-0777). Unterscheidung geprüft in T0807GitHubBremse mit lokalem Server.
+        catch (GitHubBremseException e) { Assert.Skip("Übersprungen – " + e.Message); }
         // T-0777: nur ohne Netz überspringen – ist das Netz da (z. B. GitHub bremst, Antwort kaputt), schlägt der Test fehl
         catch (InvalidOperationException) when (!NetworkReachable()) { Assert.Skip("Übersprungen – kein Netz (api.github.com nicht auflösbar)."); }
     }

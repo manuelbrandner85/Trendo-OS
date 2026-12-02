@@ -1,0 +1,3 @@
+  Bestanden T-0807: kein Dispatcher.UIThread.CheckAccess/Invoke/InvokeAsync in src/Trendo.App – Prüfen und Aufrufen über _ui bzw. UiThread [93 ms]
+  Bestanden T-0807 H2: Wächter erkennt auch Zugriffe über mehrere Zeilen und mit Alias, nicht aber Kommentare [8 ms]
+  Bestanden T-0807: das Fenster-Aufräumen nach JEDEM Test (auch gewöhnliche [Fact] auf fremden Threads) fasst Dispatcher.UIThread nicht an [< 1 ms]

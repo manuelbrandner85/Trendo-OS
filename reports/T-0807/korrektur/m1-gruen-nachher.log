@@ -1,0 +1,15 @@
+  Bestanden T-0807: Speicherumsatz der Fräsbahnen für 50 001 Kreise höchstens 35 GB und GC-Pausen höchstens 30 % (allein gemessen; nicht parallel) [24 s]
+ 50 001 Kreise: 50000 Bahnen in 24013 ms, allokiert 29252 MB, GC-Pausen 2089 ms (9 %)
+  Bestanden T-0807 Gegenprüfung: Prüfling legt zusätzlich 35 Mio. langlebige Objekte an – der GC-lastige Rückschritt bleibt rot [3 s]
+ ruhig 260 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms, Fremdlast während 7 %, GC-Pausen während 0 ms, allokiert 0 MB, Gen2-Läufe 0); Rückschritt 1906 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms, Fremdlast während 11 %, GC-Pausen während 906 ms, allokiert 1335 MB, Gen2-Läufe 2); GC-Anteil 48 %; Grenze 1596 ms × 1,00 = 1596 ms; gesamt 2010 ms
+  Bestanden T-0807 Gegenprüfung: eigene GC-Pausen über 15 % (z. B. 58 %) verlängern die Grenze nicht – nur der gemessene Lastfaktor zählt [< 1 ms]
+  Bestanden T-0807: Speicherumsatz der Fräsbahnen für 50 001 Kreise höchstens 35 GB und GC-Pausen höchstens 30 % (allein gemessen; nicht parallel) [24 s]
+ 50 001 Kreise: 50000 Bahnen in 23927 ms, allokiert 29241 MB, GC-Pausen 2078 ms (9 %)
+  Bestanden T-0807 Gegenprüfung: Prüfling legt zusätzlich 35 Mio. langlebige Objekte an – der GC-lastige Rückschritt bleibt rot [3 s]
+ ruhig 258 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms, Fremdlast während 0 %, GC-Pausen während 0 ms, allokiert 0 MB, Gen2-Läufe 0); Rückschritt 1881 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms, Fremdlast während 3 %, GC-Pausen während 830 ms, allokiert 1335 MB, Gen2-Läufe 2); GC-Anteil 44 %; Grenze 1606 ms × 1,00 = 1606 ms; gesamt 1985 ms
+  Bestanden T-0807 Gegenprüfung: eigene GC-Pausen über 15 % (z. B. 58 %) verlängern die Grenze nicht – nur der gemessene Lastfaktor zählt [< 1 ms]
+  Bestanden T-0807: Speicherumsatz der Fräsbahnen für 50 001 Kreise höchstens 35 GB und GC-Pausen höchstens 30 % (allein gemessen; nicht parallel) [23 s]
+ 50 001 Kreise: 50000 Bahnen in 22629 ms, allokiert 29189 MB, GC-Pausen 2023 ms (9 %)
+  Bestanden T-0807 Gegenprüfung: Prüfling legt zusätzlich 35 Mio. langlebige Objekte an – der GC-lastige Rückschritt bleibt rot [3 s]
+ ruhig 258 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms, Fremdlast während 7 %, GC-Pausen während 0 ms, allokiert 0 MB, Gen2-Läufe 0); Rückschritt 1900 ms (Lastfaktor 1,00, Vergleich 52 / 52 ms, Fremdlast während 2 %, GC-Pausen während 833 ms, allokiert 1335 MB, Gen2-Läufe 2); GC-Anteil 44 %; Grenze 1625 ms × 1,00 = 1625 ms; gesamt 2004 ms
+  Bestanden T-0807 Gegenprüfung: eigene GC-Pausen über 15 % (z. B. 58 %) verlängern die Grenze nicht – nur der gemessene Lastfaktor zählt [< 1 ms]

@@ -1,0 +1,3 @@
+    T-0807 Gegenprüfung S2: unsinnige Wartezeiten – riesige Zahlen werden auf 24 h geklemmt, „1.5“ ist keine Angabe, Datum nur im HTTP-Format (RFC 1123) [FAIL]
+      System.ArgumentOutOfRangeException : TimeSpan overflowed because the duration is too long.
+   Trendo.App.Tests  Total: 8, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 1,920s

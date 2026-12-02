@@ -55,6 +55,10 @@ public static partial class CncCam
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
     static string I(double v) => Math.Round(v, 4).ToString("0.####", Inv);
+    /// <summary>T-0807: wie <see cref="I"/>, aber direkt in den StringBuilder (ohne Zwischen-Zeichenkette je Zahl) – gleiche Zeichen.</summary>
+    static StringBuilder AppendI(StringBuilder g, double v) => g.Append(Inv, $"{Math.Round(v, 4):0.####}");
+    /// <summary>T-0807: „G1 X… Y…“ ohne Zwischen-Zeichenketten – gleiche Zeichen wie <c>$"G1 X{I(x)} Y{I(y)}"</c>.</summary>
+    static StringBuilder AppendG1(StringBuilder g, double x, double y) => AppendI(AppendI(g.Append("G1 X"), x).Append(" Y"), y);
     static string F(double v, string fmt = "0.###") => v.ToString(fmt, De);
 
     /// <summary>T-0747-fix: so viel darf die Fräsermitte näher als der Radius an eine Kontur kommen (Rechenungenauigkeit), sonst wird die Bahn weggelassen.</summary>
@@ -1031,6 +1035,10 @@ public static partial class CncCam
         }
     }
 
+    /// <summary>T-0807: Stegrenzen auf dem Stück [pos, pos + len) – eigene Methode, damit die Schleife ohne Stege keine Hilfsobjekte je Strecke anlegt.</summary>
+    static List<double> TabCuts(List<(double S, double E)> tabs, double pos, double len, double e) =>
+        tabs.SelectMany(t => new[] { t.S, t.E }).Where(t => t >= pos - e && t < pos + len - e).OrderBy(t => t).ToList();
+
     /// <summary>Eine Runde fahren; in den Stegbereichen auf Steghöhe anheben. Rückgabe: Anzahl der Anhebungen.
     /// T-0747-fix3: Steggrenzen genau auf einem Bahnpunkt werden erkannt (jede Strecke deckt [Anfang, Ende) ab), vorher fielen sie still weg.</summary>
     static int Loop(StringBuilder g, List<(double X, double Y)> pts, bool closed, double z, List<(double S, double E)> tabs, double zTab, CamSettings s, CancellationToken ct = default)
@@ -1043,17 +1051,18 @@ public static partial class CncCam
         {
             if ((i & 4095) == 0) ct.ThrowIfCancellationRequested(); // T-0758
             var a = seq[i - 1]; var b = seq[i]; var len = Math.Sqrt(D2(a, b)); if (len < 1e-9) continue;
-            // Grenzen der Stege auf diesem Stück (einschließlich einer Grenze genau am Anfangspunkt)
-            var cuts = tabs.SelectMany(t => new[] { t.S, t.E }).Where(t => t >= pos - e && t < pos + len - e).OrderBy(t => t).ToList();
+            // Grenzen der Stege auf diesem Stück (einschließlich einer Grenze genau am Anfangspunkt). T-0807: ohne Stege keine Suche (vorher je Strecke
+            // vier LINQ-Objekte und eine leere Liste – bei 50 000 Kreisen Gigabytes an kurzlebigem Speicher)
+            var cuts = tabs.Count == 0 ? [] : TabCuts(tabs, pos, len, e);
             foreach (var c in cuts)
             {
                 var f = Math.Clamp((c - pos) / len, 0, 1);
-                if (f * len > 1e-9) { var (x, y) = (a.X + (b.X - a.X) * f, a.Y + (b.Y - a.Y) * f); g.Append($"G1 X{I(x)} Y{I(y)}{F()}\n"); }
+                if (f * len > 1e-9) { var (x, y) = (a.X + (b.X - a.X) * f, a.Y + (b.Y - a.Y) * f); AppendG1(g, x, y).Append(F()).Append('\n'); }
                 var inTab = tabs.Any(t => c + e >= t.S && c + e < t.E);
                 if (inTab && !up) { g.Append($"G1 Z{I(zTab)}\n"); up = true; lifts++; }
                 else if (!inTab && up) { g.Append($"G1 Z{I(z)} F{I(s.Plunge)}\n"); up = false; first = true; }
             }
-            g.Append($"G1 X{I(b.X)} Y{I(b.Y)}{F()}\n");
+            AppendG1(g, b.X, b.Y).Append(F()).Append('\n');
             pos += len;
         }
         if (up) g.Append($"G1 Z{I(z)} F{I(s.Plunge)}\n");
@@ -1168,8 +1177,10 @@ public static partial class CncCam
         {
             if ((k & 255) == 0) ct.ThrowIfCancellationRequested();
             var a = raw[k]; var b = raw[(k + 1) % m]; var kk = k;
-            foreach (var j in rawGrid.Near(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.X, b.X), Math.Max(a.Y, b.Y), hitExpand,
-                j => !(j <= kk || j == kk + 1 || kk == 0 && j == m - 1) && Hit(a, b, raw[j], raw[(j + 1) % m]) is not null))
+            Func<int, bool> schnitt = j => !(j <= kk || j == kk + 1 || kk == 0 && j == m - 1) && Hit(a, b, raw[j], raw[(j + 1) % m]) is not null;
+            // T-0807: erst ohne Liste fragen, ob es überhaupt einen Schnitt gibt (gleiche Kandidaten wie Near, siehe RefGrid.Any) – meist nicht
+            if (!rawGrid.Any(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.X, b.X), Math.Max(a.Y, b.Y), hitExpand, schnitt)) continue;
+            foreach (var j in rawGrid.Near(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.X, b.X), Math.Max(a.Y, b.Y), hitExpand, schnitt))
             {
                 var c = raw[j]; var d = raw[(j + 1) % m];
                 if (Hit(a, b, c, d) is not { } h) continue;
@@ -1270,7 +1281,8 @@ public static partial class CncCam
                 var m = Math.Max(1, (int)Math.Ceiling(CadContours.Segments(Math.Abs(dist), 2 * Math.PI, chord) * Math.Abs(turn) / (2 * Math.PI)));
                 var a0 = Math.Atan2(n0.Y, n0.X); var rr = dist / Math.Cos(turn / (2 * m));
                 res.Add((cur.X + n0.X * dist, cur.Y + n0.Y * dist)); src.Add(-i - 1);
-                arcs[i] = Enumerable.Range(0, m + 1).Select(j => (sg * Math.Cos(a0 + turn * j / m), sg * Math.Sin(a0 + turn * j / m))).ToArray();
+                var w = arcs[i] = new (double X, double Y)[m + 1]; // T-0807: ohne LINQ, gleiche Werte
+                for (var j = 0; j <= m; j++) w[j] = (sg * Math.Cos(a0 + turn * j / m), sg * Math.Sin(a0 + turn * j / m));
                 for (var k = 1; k <= m; k++) { var a = a0 + turn * (k - 0.5) / m; res.Add((cur.X + Math.Cos(a) * rr, cur.Y + Math.Sin(a) * rr)); src.Add(-i - 1); }
                 res.Add((cur.X + n1.X * dist, cur.Y + n1.Y * dist)); src.Add(i);
             }
@@ -1421,12 +1433,15 @@ public static partial class CncCam
         var reach = r + Math.Max(0.5 * r, 0.2);
         var grid = new RefGrid(loops.Select(l => ((IReadOnlyList<(double X, double Y)>)l, true, 0)), r, ct, reach); // T-0758: feineres Raster, gleiche Treffer
         var total = Length(contour, true); var step = Math.Clamp(r / 8, 0.02, 0.25); if (total / step > 50_000) step = total / 50_000; // T-0747-fix2: feiner, damit auch kurze Engstellen auffallen
-        var samples = new List<((double X, double Y) P, bool Ok)>();
+        var est = total / step + contour.Count + 1; var samples = new List<((double X, double Y) P, bool Ok)>(double.IsFinite(est) && est > 0 ? (int)Math.Min(1_000_000, est) : 0); // T-0807: ohne Umkopieren beim Wachsen
+        // T-0807: wie grid.AnyWithin(q, reach) (reach > 0), nur mit EINER Abfrage-Funktion für alle Messpunkte statt einer je Punkt
+        (double X, double Y) mp = default;
+        Func<int, bool> nah = i => SegDist(mp, grid.Segs[i].A, grid.Segs[i].B) < reach;
         for (var i = 0; i < contour.Count; i++)
         {
             var a = contour[i]; var b = contour[(i + 1) % contour.Count]; var len = Math.Sqrt(D2(a, b)); var k = Math.Max(1, (int)Math.Ceiling(len / step));
             if ((i & 255) == 0) ct.ThrowIfCancellationRequested();
-            for (var j = 0; j < k; j++) { (double X, double Y) q = (a.X + (b.X - a.X) * j / k, a.Y + (b.Y - a.Y) * j / k); samples.Add((q, grid.AnyWithin(q, reach))); }
+            for (var j = 0; j < k; j++) { mp = (a.X + (b.X - a.X) * j / k, a.Y + (b.Y - a.Y) * j / k); samples.Add((mp, grid.Any(mp.X - reach, mp.Y - reach, mp.X + reach, mp.Y + reach, 0, nah))); }
         }
         var res = new List<(double X, double Y)>(); var ns = samples.Count;
         if (ns == 0) return res;
@@ -1459,12 +1474,14 @@ public static partial class CncCam
                 }, cur)) return (-1, double.MaxValue);
         }
         var any = false; var mm = closed ? path.Count : path.Count - 1;
+        // T-0807: eine Prüf-Funktion je Bahn statt je Strecke (sie liest die gerade geprüfte Strecke a0–b0) – gleiche Rechnung, weniger kurzlebiger Speicher
+        (double X, double Y) a0 = default, b0 = default;
+        Func<int, bool> zuNah = j => obstacles.Segs[j].Tag != skip && SegSeg(a0, b0, obstacles.Segs[j].A, obstacles.Segs[j].B) < limit;
         for (var i = 0; i < mm && !any; i++)
         {
             if ((i & 1023) == 0) ct.ThrowIfCancellationRequested();
-            var a0 = path[i]; var b0 = path[(i + 1) % path.Count];
-            any = obstacles.AnyNear(a0, b0, limit, 1e-6, // T-0772: lange Strecken stückweise (gleiches Ergebnis)
-                j => obstacles.Segs[j].Tag != skip && SegSeg(a0, b0, obstacles.Segs[j].A, obstacles.Segs[j].B) < limit, cur);
+            a0 = path[i]; b0 = path[(i + 1) % path.Count];
+            any = obstacles.AnyNear(a0, b0, limit, 1e-6, zuNah, cur); // T-0772: lange Strecken stückweise (gleiches Ergebnis)
         }
         if (!any) return (-1, double.MaxValue);
         var best = (Tag: -1, D: double.MaxValue); var m = closed ? path.Count : path.Count - 1;
@@ -1880,6 +1897,7 @@ public static partial class CncCam
                 }
             }
             Fine = new SegGrid(fine); _same = fine == _ref; _along = new(BuildAlong);
+            Fine.Segs.Capacity = (int)Math.Min(n, int.MaxValue / 64); // T-0807: Streckenliste gleich in passender Größe (vorher je Raster mehrfach umkopiert)
             var m = 0;
             foreach (var (pts, closed, tag) in list) for (var i = 0; i < pts.Count - (closed ? 0 : 1); i++) { if ((++m & 4095) == 0) ct.ThrowIfCancellationRequested(); Fine.Add(pts[i], pts[(i + 1) % pts.Count], tag); }
         }
@@ -1924,12 +1942,13 @@ public static partial class CncCam
             var len = Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y)); var step = 16 * Fine.CellSize;
             var n = (int)Math.Max(1, Math.Min(1 << 20, Math.Ceiling(len / step))); // T-0772-fix1: Länge 0 (a = b) ist ein Stück, nicht keins
             var m = limit + 1e-9 * (1 + Math.Abs(a.X) + Math.Abs(a.Y) + Math.Abs(b.X) + Math.Abs(b.Y) + len); // Reserve gegen Rundung der Teilpunkte
+            Func<int, bool> beide = j => orig(j) && visit(j); // T-0807: einmal je Aufruf statt je Stück
             for (var k = 0; k < n; k++)
             {
                 double t0 = (double)k / n, t1 = (double)(k + 1) / n;
                 double x0 = a.X + (b.X - a.X) * t0, y0 = a.Y + (b.Y - a.Y) * t0;
                 double x1 = k == n - 1 ? b.X : a.X + (b.X - a.X) * t1, y1 = k == n - 1 ? b.Y : a.Y + (b.Y - a.Y) * t1;
-                if (Rect(cur, Math.Min(x0, x1) - m, Math.Min(y0, y1) - m, Math.Max(x0, x1) + m, Math.Max(y0, y1) + m, j => orig(j) && visit(j))) return;
+                if (Rect(cur, Math.Min(x0, x1) - m, Math.Min(y0, y1) - m, Math.Max(x0, x1) + m, Math.Max(y0, y1) + m, beide)) return;
             }
         }
         /// <summary>T-0772: Index der langen Strecken (grobes Raster) entlang ihres Verlaufs: Zellen der Größe 8 × Feinzelle, eingetragen alle

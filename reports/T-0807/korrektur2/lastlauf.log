@@ -1,0 +1,16 @@
+== 16 eigene Rechenschleifen (python spin); Klassen T0747_Fix5FuenftePruefung, T0807LastGc, T0807DispatcherWaechter
+ 50 001 Kreise: 50000 Bahnen, 1 Hinweise
+ 50 001 Kreise: 54343 ms (Lastfaktor 4,00, Vergleich 415 / 443 ms, Fremdlast während 77 %, GC-Pausen während 11969 ms, allokiert 29544 MB, Gen2-Läufe 5), Grenze 120000 ms × 4,00 = 480000 ms
+ Abbrechen nach 0,2 s: 342 ms (Lastfaktor 3,64, Vergleich 313 / 445 ms, Fremdlast während 96 %, GC-Pausen während 0 ms, allokiert 2 MB, Gen2-Läufe 0), Grenze 10000 ms × 3,64 = 36434 ms
+Rechenschleifen per PID beendet: 16
+== 32 eigene Rechenschleifen (python spin); Klassen T0747_Fix5FuenftePruefung, T0807LastGc, T0807DispatcherWaechter
+ 50 001 Kreise: 50000 Bahnen, 1 Hinweise
+ 50 001 Kreise: 81050 ms (Lastfaktor 4,00, Vergleich 599 / 473 ms, Fremdlast während 85 %, GC-Pausen während 38407 ms, allokiert 29541 MB, Gen2-Läufe 5), Grenze 120000 ms × 4,00 = 480000 ms
+ Abbrechen nach 0,2 s: 247 ms (Lastfaktor 3,36, Vergleich 289 / 382 ms, Fremdlast während 96 %, GC-Pausen während 0 ms, allokiert 2 MB, Gen2-Läufe 0), Grenze 10000 ms × 3,36 = 33553 ms
+Rechenschleifen per PID beendet: 32
+== Wiederholung mit Zählern: 16 eigene Rechenschleifen
+Bestanden!   : Fehler:     0, erfolgreich:    12, übersprungen:     0, gesamt:    12, Dauer: 55 s - Trendo.Core.Tests.dll (net10.0)
+Rechenschleifen per PID beendet: 16
+== Wiederholung mit Zählern: 32 eigene Rechenschleifen
+Bestanden!   : Fehler:     0, erfolgreich:    12, übersprungen:     0, gesamt:    12, Dauer: 1 m 31 s - Trendo.Core.Tests.dll (net10.0)
+Rechenschleifen per PID beendet: 32

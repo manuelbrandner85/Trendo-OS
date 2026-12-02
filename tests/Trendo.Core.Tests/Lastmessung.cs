@@ -35,10 +35,14 @@ public static class Lastmessung
 
     /// <param name="Fremdlast">T-0804: Anteil der Rechenzeit des ganzen Rechners, den ANDERE Prozesse während der Messung belegt haben (0 … 1;
     /// Systemauslastung minus eigene Prozess-CPU, geteilt durch Wanduhr × Kerne). Nur Protokoll und Anlass für eine Wiederholung – nie Teil des Faktors.</param>
-    public sealed record Messung(long Ms, double Faktor, double RefVor, double RefNach, double Fremdlast = 0, double GcPauseMs = 0)
+    /// <param name="AllokiertBytes">T-0807: prozessweit allokierte Bytes während der Messung (nur Protokoll; geprüft wird der Umsatz des Prüflings in einem
+    /// eigenen, nicht parallelen Allokationstest, z. B. <see cref="T0807LastGc"/>).</param>
+    public sealed record Messung(long Ms, double Faktor, double RefVor, double RefNach, double Fremdlast = 0, double GcPauseMs = 0, long AllokiertBytes = 0, int Gen2 = 0)
     {
+        /// <summary>Grenze × Lastfaktor. T-0807 Korrekturrunde: KEINE Gutschrift für GC-Pausen – <c>GC.GetTotalPauseDuration()</c> ist prozessweit, eigene
+        /// und fremde Pausen lassen sich nicht trennen; eine Gutschrift verdeckte in der Gegenprüfung einen Allokations-Rückschritt.</summary>
         public double Grenze(long limit) => limit * Faktor;
-        public override string ToString() => $"{Ms} ms (Lastfaktor {Faktor:0.00}, Vergleich {RefVor:0} / {RefNach:0} ms, Fremdlast während {Fremdlast:P0}, GC-Pausen während {GcPauseMs:0} ms)";
+        public override string ToString() => $"{Ms} ms (Lastfaktor {Faktor:0.00}, Vergleich {RefVor:0} / {RefNach:0} ms, Fremdlast während {Fremdlast:P0}, GC-Pausen während {GcPauseMs:0} ms, allokiert {AllokiertBytes / 1048576.0:0} MB, Gen2-Läufe {Gen2})";
         /// <summary>T-0804: gestört – Fremdlast oder GC-Pausen (auch durch andere Tests im selben Prozess) über <see cref="GcGestoert"/> der Dauer.</summary>
         public bool Gestoert => Fremdlast >= FremdlastGestoert || Ms > 0 && GcPauseMs / Ms >= GcGestoert;
     }
@@ -82,11 +86,12 @@ public static class Lastmessung
     {
         var bezug = parallel ? BaseParallelMs : BaseSingleMs;
         var r0 = Reference(parallel);
-        var fremd = new Fremdlastmesser(); var gc0 = GC.GetTotalPauseDuration();
+        var fremd = new Fremdlastmesser(); var gc0 = GC.GetTotalPauseDuration(); var alloc0 = GC.GetTotalAllocatedBytes(false); var g20 = GC.CollectionCount(2);
         var sw = Stopwatch.StartNew(); a(); var ms = sw.ElapsedMilliseconds;
         var anteil = fremd.Anteil(); var gcPause = (GC.GetTotalPauseDuration() - gc0).TotalMilliseconds;
+        var alloc = GC.GetTotalAllocatedBytes(false) - alloc0; var g2 = GC.CollectionCount(2) - g20; // T-0807: Prozess-weit (auch andere Tests)
         var r1 = Reference(parallel);
-        return new Messung(ms, Math.Clamp(Math.Min(r0, r1) / bezug, 1, MaxFaktor), r0, r1, anteil, gcPause);
+        return new Messung(ms, Math.Clamp(Math.Min(r0, r1) / bezug, 1, MaxFaktor), r0, r1, anteil, gcPause, alloc, g2);
     }
 
     /// <summary>Ab diesem Anteil Fremdlast während einer Messung gilt sie als gestört und <see cref="Best"/> misst bis zu <see cref="ExtraVersuche"/>-mal nach.</summary>

@@ -28,7 +28,9 @@ public sealed class FensterAufraeumenAttribute : BeforeAfterTestAttribute
 
     public override void After(MethodInfo methodUnderTest, IXunitTest test)
     {
-        if (!Dispatcher.UIThread.CheckAccess()) return; // nur Tests auf dem UI-Thread (AvaloniaFact) öffnen Fenster
+        // nur Tests auf dem UI-Thread (AvaloniaFact) öffnen Fenster. T-0807: NICHT über Dispatcher.UIThread prüfen – nach einem gewöhnlichen [Fact]
+        // liefe das auf einem fremden Test-Thread und legte dort den Dispatcher an, falls die Testsitzung ihn gerade zurückgesetzt hat.
+        if (TestApp.SitzungsThread is not { } sitzung || Thread.CurrentThread != sitzung) return;
         List<Window> zu;
         lock (Gate)
         {

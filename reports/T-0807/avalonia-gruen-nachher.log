@@ -1,0 +1,7 @@
+== Avalonia-Start NACHHER (Schutz im Testrahmen, 3 Läufe)
+   Zugriffe des Störers: 240.843.875; vom Testrahmen erkannte und behobene Übernahmen: 288
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0,317s
+   Zugriffe des Störers: 274.763.311; vom Testrahmen erkannte und behobene Übernahmen: 93
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0,323s
+   Zugriffe des Störers: 242.739.852; vom Testrahmen erkannte und behobene Übernahmen: 370
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0,315s

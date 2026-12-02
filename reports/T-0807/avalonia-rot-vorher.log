@@ -1,0 +1,15 @@
+== Lauf 1 (main 7dfbde1ea, ohne Schutz)
+    T-0807: fremder Thread fragt Dispatcher.UIThread, während der Testrahmen die Anwendung 40× neu aufsetzt – jeder Start gehört dem Oberflächen-Thread [FAIL]
+      40 von 40 Starts gescheitert: Start 1: The calling thread cannot access this object because a different thread owns it. | Start 2: The calling thread cannot access this object because a different thread owns it. | Start 3: The calling thread cannot access this object because a different thread owns it.
+        Zugriffe des Störers: 35.016.084; vom Testrahmen erkannte und behobene Übernahmen: 0
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 0,190s
+== Lauf 2 (main 7dfbde1ea, ohne Schutz)
+    T-0807: fremder Thread fragt Dispatcher.UIThread, während der Testrahmen die Anwendung 40× neu aufsetzt – jeder Start gehört dem Oberflächen-Thread [FAIL]
+      40 von 40 Starts gescheitert: Start 1: The calling thread cannot access this object because a different thread owns it. | Start 2: The calling thread cannot access this object because a different thread owns it. | Start 3: The calling thread cannot access this object because a different thread owns it.
+        Zugriffe des Störers: 31.430.431; vom Testrahmen erkannte und behobene Übernahmen: 0
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 0,192s
+== Lauf 3 (main 7dfbde1ea, ohne Schutz)
+    T-0807: fremder Thread fragt Dispatcher.UIThread, während der Testrahmen die Anwendung 40× neu aufsetzt – jeder Start gehört dem Oberflächen-Thread [FAIL]
+      40 von 40 Starts gescheitert: Start 1: The calling thread cannot access this object because a different thread owns it. | Start 2: The calling thread cannot access this object because a different thread owns it. | Start 3: The calling thread cannot access this object because a different thread owns it.
+        Zugriffe des Störers: 35.835.831; vom Testrahmen erkannte und behobene Übernahmen: 0
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 0,191s

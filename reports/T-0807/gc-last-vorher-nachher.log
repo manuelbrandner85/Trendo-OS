@@ -1,0 +1,20 @@
+T-0807 Punkt 2 – Lastbeleg Many_circles_fast: 8 eigene Rechenprozesse (python spin, per PID beendet) + im selben Testprozess ein GC-Störer (20 Mio. lebende kleine Objekte, 2 Threads bauen laufend um – wie Speicher paralleler Tests im Katalog)
+== VORHER (main 7dfbde1ea: alte Allokationen, GC-Pausen nicht eingerechnet)
+Rechenprozesse gestartet: 8
+  Bestanden Trendo.Core.Tests.T0807GcStoererTmp.Unter_gc_last [2 m 23 s]
+ 50 001 Kreise: 50000 Bahnen, 1 Hinweise
+ 50 001 Kreise: 136222 ms (Lastfaktor 1,44, Vergleich 124 / 250 ms, Fremdlast während 55 %, GC-Pausen während 83453 ms), Grenze 120000 ms × 1,44 = 172644 ms
+ Abbrechen nach 0,2 s: 953 ms (Lastfaktor 4,00, Vergleich 519 / 599 ms, Fremdlast während 62 %, GC-Pausen während 843 ms), Grenze 10000 ms × 4,00 = 40000 ms
+ Störer: lebend 20.000.000 Objekte; GC-Pausen gesamt 87,6 s, Gen0-Läufe 4654, Gen2-Läufe 28
+     Bestanden: 1
+Rechenprozesse per PID beendet: 8
+
+== NACHHER (Zweig: Allokationen gesenkt, fremde GC-Pausen über 15 % eingerechnet)
+Rechenprozesse gestartet: 8
+  Bestanden Trendo.Core.Tests.T0807GcStoererTmp.Unter_gc_last [2 m 13 s]
+ 50 001 Kreise: 50000 Bahnen, 1 Hinweise
+ 50 001 Kreise: 127096 ms (Lastfaktor 1,39, Vergleich 120 / 161 ms, Fremdlast während 57 %, GC-Pausen während 84280 ms, davon fremd über 15 % eigenem Anteil 65215 ms, allokiert 52507 MB, Gen2-Läufe 22), Grenze 120000 ms × 1,39 + fremde GC-Pausen 65215 ms = 232079 ms (höchstens × 4)
+ Abbrechen nach 0,2 s: 232 ms (Lastfaktor 1,77, Vergleich 152 / 189 ms, Fremdlast während 57 %, GC-Pausen während 63 ms, allokiert 29 MB, Gen2-Läufe 0), Grenze 10000 ms × 1,77 = 17701 ms (höchstens × 4)
+ Störer: lebend 20.000.000 Objekte; GC-Pausen gesamt 86,8 s, Gen0-Läufe 3467, Gen2-Läufe 24
+     Bestanden: 1
+Rechenprozesse per PID beendet: 8

@@ -301,7 +301,18 @@ public partial class MainWindow
         req.Headers.UserAgent.Add(new ProductInfoHeaderValue("TrendoOS", "1.0"));
         req.Headers.Accept.ParseAdd("application/vnd.github+json");
         using var res = await http.SendAsync(req, ct);
-        if ((int)res.StatusCode == 403) throw new InvalidOperationException("GitHub bremst gerade. Versuch es in einer Minute noch mal.");
+        if ((int)res.StatusCode is 403 or 429)
+        {
+            // T-0807: echte Bremse (429, oder 403 mit Rest 0 / Retry-After / „rate limit“) mit Wartezeit melden; andere 403 sind keine Bremse
+            string? Kopf(string n) => res.Headers.TryGetValues(n, out var v) ? v.FirstOrDefault() : res.Content.Headers.TryGetValues(n, out var c) ? c.FirstOrDefault() : null;
+            var body = await res.Content.ReadAsStringAsync(ct);
+            if (GitHubBremse.Ist((int)res.StatusCode, Kopf, body))
+            {
+                var warten = GitHubBremse.Wartezeit(Kopf, DateTimeOffset.UtcNow);
+                throw new GitHubBremseException(GitHubBremse.Meldung(warten), warten);
+            }
+            throw new InvalidOperationException("GitHub hat die Suche abgelehnt (HTTP 403). Versuch es später noch mal.");
+        }
         res.EnsureSuccessStatusCode();
         return OpenSource.Parse(await res.Content.ReadAsStringAsync(ct));
     }

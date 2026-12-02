@@ -12,6 +12,7 @@ namespace Trendo.Core.Tests;
 /// <summary>T-0747-fix5: Befunde der fünften Prüfung – 3D-Polylinien liegen in Weltkoordinaten (Normale gilt nicht), nicht lesbare Umrisse
 /// (ELLIPSE wird jetzt abgetastet; Blockverweise, SPLINE, schräge Normale machen das Innere unsicher), schnelle Doppel-Prüfung, unsinnige Zahlen,
 /// Kommentare im Kopf, negative Radien, PEDIT-Spline-Rahmenpunkte, NaN.</summary>
+[Collection("T0747 Zeitmessung")] // T-0807: Many_circles_fast nicht parallel zu anderen Tests (Zeit und Speicherumsatz im selben Lauf)
 public class T0747_Fix5FuenftePruefung(ITestOutputHelper log)
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -143,9 +144,15 @@ public class T0747_Fix5FuenftePruefung(ITestOutputHelper log)
         sb.Append(Circle(0, 0, 3)); // ein Doppel
         var cs = CncCam.Contours(CadDxf.Parse(Dxf(sb.ToString())).Drawing);
         CamResult r = null!;
+        // T-0807: Katalog 0.9.124 162 s mit 53 s GC-Pausen (Ursache nicht sicher getrennt: Rechenlast anderer Prozesse dehnt die Pausen ebenso wie Speicher
+        // paralleler Tests). Die Klasse läuft in der nicht parallelen Sammlung „T0747 Zeitmessung“; keine GC-Gutschrift (siehe T0807LastGc).
         var m = Lastmessung.Measure(() => r = CncCam.Generate(cs, new CamSettings { ToolD = 1, Depth = 1, StepDown = 1 }), parallel: true);
         log.WriteLine($"50 001 Kreise: {r.Paths.Count} Bahnen, {r.Warnings.Count} Hinweise");
         Assert.Equal(50_000, r.Paths.Count); Assert.Contains(r.Warnings, w => w.Contains("doppelt gezeichnet", StringComparison.Ordinal));
+        // T-0807: Speicherumsatz im selben Lauf begrenzen (nicht parallele Sammlung: prozessweit gezählt sind das der Prüfling und die nicht allokierende
+        // Vergleichsarbeit). Gemessen vorher 48 261 MB, nach dem Allokations-Fix 29 189–29 551 MB (auch unter 32 Rechenschleifen); 35 GB lässt ~20 % Spielraum
+        // und fängt einen Rückschritt auf das alte Maß sicher ab. Bewusst KEINE Grenze für den GC-Anteil – der hängt an der Fremdlast (unter 32 Schleifen 47 %).
+        Assert.True(m.AllokiertBytes <= 35L * 1024 * 1024 * 1024, $"Speicherumsatz {m.AllokiertBytes / 1048576.0:0} MB über 35 GB (gemessen 29,2–29,6 GB): {m}");
         // T-0747-fix8: Grenze großzügig (einzeln etwa 20 s); T-0760: unter Fremdlast × gemessener Lastfaktor statt Fehlschlag
         Lastmessung.Below(log, "50 001 Kreise", m, 120_000);
         var c = Lastmessung.Measure(() =>

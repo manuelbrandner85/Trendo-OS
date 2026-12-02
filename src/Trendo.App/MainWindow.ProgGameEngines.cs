@@ -106,7 +106,7 @@ public partial class MainWindow
     }
 
     /// <summary>Meldung der Engine-Prüfung: läuft sie im Hintergrund (Karte „Engine einrichten“), geht sie über den UI-Thread.</summary>
-    void GameEngineSay(string m) { if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess()) _progMsg[GK] = m; else _ui.Post(() => _progMsg[GK] = m); }
+    void GameEngineSay(string m) { if (_ui.CheckAccess()) _progMsg[GK] = m; else _ui.Post(() => _progMsg[GK] = m); }
 
     private Control GameEnginesView(ProgramDocument d)
     {

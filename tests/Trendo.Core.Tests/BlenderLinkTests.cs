@@ -156,6 +156,25 @@ public class BlenderLinkTests
         Assert.True(ok(), "Bedingung nicht erreicht");
     }
 
+    /// <summary>T-0807: wartet auf den Statuswechsel selbst (Ereignis <see cref="BlenderLink.Changed"/>) statt in 25-ms-Schritten zu zählen. Für Tests, die
+    /// das ERGEBNIS prüfen, nicht die Dauer (M3: kein zweites Blender, verständliche Meldung). Unbelastet braucht M3 nach dem Absturz rund 4 s – Windows
+    /// braucht für jeden Verbindungsversuch auf einen geschlossenen Port auf 127.0.0.1 etwa 2 s, und es sind zwei Kennungsabfragen. Im Katalog 0.9.124
+    /// reichte die gezählte 10-s-Grenze nicht (Thread-Pool unter Last, Abbruch nach 1 m 17 s; nachgestellt mit 64 blockierenden Pool-Arbeiten: 1 von 5 rot
+    /// nach 60 s). Die Sicherheitsgrenze ist deshalb großzügig in echter Zeit (300 s; unter 256 blockierenden Pool-Arbeiten dauerte ein ganzer Lauf 175 s); die Aussage (Zustand, Text, Zahl der Starts) bleibt unverändert.</summary>
+    static async Task UntilStatus(BlenderLink link, Func<BlenderLinkStatus, bool> ok, int maxSekunden = 300)
+    {
+        var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void Pruefen(BlenderLinkStatus st) { if (ok(st)) tcs.TrySetResult(); }
+        link.Changed += Pruefen;
+        try
+        {
+            Pruefen(link.Status); // schon erreicht?
+            var fertig = await Task.WhenAny(tcs.Task, Task.Delay(TimeSpan.FromSeconds(maxSekunden)));
+            Assert.True(fertig == tcs.Task || ok(link.Status), $"Zustand nicht erreicht nach {maxSekunden} s: {link.Status.State} – {link.Status.Text}");
+        }
+        finally { link.Changed -= Pruefen; }
+    }
+
     [Fact(DisplayName = "T-0785: Blender startet einmal sichtbar mit Projekt und Brücke – fünf gleichzeitige Anfragen, kein doppelter Start")]
     public async Task Start_once()
     {
@@ -523,7 +542,7 @@ public class BlenderLinkTests
         using var keep = r.Link.Keep();
         r.Host.Foreign.Add(777);
         r.Host.End(r.Host.Last);
-        await Until(() => r.Link.Status.State == BlenderLinkState.Getrennt);
+        await UntilStatus(r.Link, s => s.State == BlenderLinkState.Getrennt);
         Assert.Contains("anderes Blender offen", r.Link.Status.Text); Assert.Equal(1, r.Link.Starts);
     }
 

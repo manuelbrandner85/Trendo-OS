@@ -26,6 +26,11 @@ public static class UiThread
     /// <summary>Der gemerkte Dispatcher; vor dem ersten Fenster der von Avalonia.</summary>
     public static Dispatcher Current => s_main ?? Dispatcher.UIThread;
 
+    /// <summary>T-0807: Läuft der Aufrufer auf dem Oberflächen-Thread? Anders als <c>Dispatcher.UIThread.CheckAccess()</c> legt diese Prüfung NIE einen
+    /// Dispatcher an (sonst würde ein Hintergrund-Thread im Augenblick ohne Dispatcher selbst zum „UI-Thread“). Ohne gemerkten Dispatcher gilt:
+    /// Nur ein Thread, der schon einen Dispatcher hat, kann der Oberflächen-Thread sein.</summary>
+    public static bool CheckAccess() => s_main?.CheckAccess() ?? Dispatcher.FromThread(Thread.CurrentThread) is not null;
+
     /// <summary>Wie <see cref="Dispatcher.Post(Action, DispatcherPriority)"/> auf dem gemerkten Dispatcher.</summary>
     public static void Post(Action action, DispatcherPriority priority = default) => Current.Post(action, priority);
 }

@@ -1,0 +1,8 @@
+T-0807 Punkt 3 – BlenderLinkTests.M3_restart_foreign unter Thread-Pool-Mangel (Diagnose-Theorie: N Pool-Arbeiten, die je einen Pool-Thread mit Thread.Sleep(50)-Schleife belegen; je N 5 Läufe hintereinander)
+== VORHER (main 7dfbde1ea, Until zählt 400 × 25 ms)
+ Lauf 0: Bedingung nicht erreicht
+ Blocker 64: Zeiten 60575, 7810, 7821, 7794, 7816 ms, Fehler 1
+ Blocker 256: Zeiten 181434, 7811, 7806, 7806, 7791 ms, Fehler 0
+ Blocker 0: Zeiten 7802, 7811, 7813, 7804, 7782 ms, Fehler 0
+
+Zeitspur eines unbelasteten Laufs (vorher): 3062 ms Startet · 3583 ms Verbunden · Absturz bei ~3600 ms · 5721 ms abbruch erkannt (eine Kennungsabfrage ~2,1 s) · 5722 ms VerbindetNeu · 7821 ms Getrennt (zweite Kennungsabfrage ~2,1 s). Windows: Verbindungsversuch auf geschlossenen Port 127.0.0.1 ≈ 2 s.

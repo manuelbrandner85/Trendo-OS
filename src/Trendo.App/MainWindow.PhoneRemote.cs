@@ -488,21 +488,22 @@ public partial class MainWindow
         })));
     }
 
-    /// <summary>Brücke vom Handy-Server (eigener Thread) in die Oberfläche (UI-Thread).</summary>
+    /// <summary>Brücke vom Handy-Server (eigener Thread) in die Oberfläche (UI-Thread). T-0807: über den Dispatcher des Fensters (<c>_ui</c>), nicht
+    /// <c>Dispatcher.UIThread</c> – der Zugriff vom Server-Thread legte sonst im Augenblick ohne Dispatcher einen eigenen an.</summary>
     sealed class PhoneRemoteBridge(MainWindow w) : IPhoneRemote
     {
-        public IReadOnlyList<PhoneApp> Apps() => Dispatcher.UIThread.Invoke(w.PhoneApps);
-        public async Task<string?> OpenAsync(string id) => await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => w.PhoneOpen(id));
-        public async Task<string?> BackAsync() => await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(w.PhoneBack);
-        public async Task<PhoneFrame?> ScreenAsync(int width, int height, double scale, bool desktop) => await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => w.PhoneScreen(width, height, scale, desktop));
-        public async Task<PhoneHit> TapAsync(double fx, double fy, bool desktop) => await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => w.PhoneTapAt(fx, fy, desktop));
-        public async Task SetTextAsync(string text) => await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => w.PhoneSetText(text));
-        public async Task ChooseAsync(int index) => await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => w.PhoneChoose(index));
-        public async Task KeyAsync(string key) => await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => w.PhoneKey(key));
-        public async Task ScrollAsync(double fx, double fy, double dy, bool desktop) => await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => w.PhoneScroll(fx, fy, dy, desktop));
+        public IReadOnlyList<PhoneApp> Apps() => w._ui.Invoke(w.PhoneApps);
+        public async Task<string?> OpenAsync(string id) => await w._ui.InvokeAsync(() => w.PhoneOpen(id));
+        public async Task<string?> BackAsync() => await w._ui.InvokeAsync(w.PhoneBack);
+        public async Task<PhoneFrame?> ScreenAsync(int width, int height, double scale, bool desktop) => await w._ui.InvokeAsync(() => w.PhoneScreen(width, height, scale, desktop));
+        public async Task<PhoneHit> TapAsync(double fx, double fy, bool desktop) => await w._ui.InvokeAsync(() => w.PhoneTapAt(fx, fy, desktop));
+        public async Task SetTextAsync(string text) => await w._ui.InvokeAsync(() => w.PhoneSetText(text));
+        public async Task ChooseAsync(int index) => await w._ui.InvokeAsync(() => w.PhoneChoose(index));
+        public async Task KeyAsync(string key) => await w._ui.InvokeAsync(() => w.PhoneKey(key));
+        public async Task ScrollAsync(double fx, double fy, double dy, bool desktop) => await w._ui.InvokeAsync(() => w.PhoneScroll(fx, fy, dy, desktop));
         public byte[]? Icon() => PhoneIcon();
-        public async Task<byte[]?> AppIconAsync(string id) => await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => w.PhoneAppIcon(id));
+        public async Task<byte[]?> AppIconAsync(string id) => await w._ui.InvokeAsync(() => w.PhoneAppIcon(id));
         public void Started(string device) => Trendo.App.UiThread.Post(() => w.PhoneRemoteStarted(device));
-        public async Task<string> TvAsync(string cmd) => await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => w.TvRemote(cmd)); // TV-Fernbedienung vom Handy
+        public async Task<string> TvAsync(string cmd) => await w._ui.InvokeAsync(() => w.TvRemote(cmd)); // TV-Fernbedienung vom Handy
     }
 }
