@@ -1,0 +1,37 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0710: Rückgängig über „Bearbeiten“ (Alt+B, Enter); ausgegrauter Eintrag tut nichts – weder Buchstabe noch Pfeil erreichen ihn [STARTING]
+    T-0710: Rückgängig über „Bearbeiten“ (Alt+B, Enter); ausgegrauter Eintrag tut nichts – weder Buchstabe noch Pfeil erreichen ihn [FINISHED] Time: 5,4214279s
+    T-0806 N1: Rechtschreibvorschläge im Rechtsklick (nur das Wort an der Stelle) und „Zum Wörterbuch hinzufügen“ – derselbe Weg wie die Prüfleiste; Claude erreicht den Vorschlag als Eintrag [STARTING]
+    T-0806 N1: Rechtschreibvorschläge im Rechtsklick (nur das Wort an der Stelle) und „Zum Wörterbuch hinzufügen“ – derselbe Weg wie die Prüfleiste; Claude erreicht den Vorschlag als Eintrag [FINISHED] Time: 2,0745383s
+    T-0710: Alt+D öffnet „Datei“, Pfeil runter bis „Speichern“, Enter schreibt die echte Datei – in fünf Programmen aus verschiedenen Fächern [STARTING]
+    T-0710: Alt+D öffnet „Datei“, Pfeil runter bis „Speichern“, Enter schreibt die echte Datei – in fünf Programmen aus verschiedenen Fächern [FINISHED] Time: 2,8682098s
+    T-0806 N2: Code mit KI – derselbe Dateibaum-Rechtsklick: Umbenennen der offenen Datei, Neue Datei; Claude erreicht die Einträge und legt per Plan eine Datei an [STARTING]
+    T-0806 N2: Code mit KI – derselbe Dateibaum-Rechtsklick: Umbenennen der offenen Datei, Neue Datei; Claude erreicht die Einträge und legt per Plan eine Datei an [FINISHED] Time: 1,5878609s
+    T-0710: Kürzel der Menüleiste wirken – Strg+O öffnet die Dateiauswahl, Strg+Umschalt+S speichert unter neuem Namen (echte Datei) [STARTING]
+    T-0710: Kürzel der Menüleiste wirken – Strg+O öffnet die Dateiauswahl, Strg+Umschalt+S speichert unter neuem Namen (echte Datei) [FINISHED] Time: 0,424217s
+    T-0806 N2: Löschen nie still endgültig – ohne Papierkorb fragt Trendo („Ja, endgültig löschen“), Abbrechen lässt alles stehen [STARTING]
+    T-0806 N2: Löschen nie still endgültig – ohne Papierkorb fragt Trendo („Ja, endgültig löschen“), Abbrechen lässt alles stehen [FINISHED] Time: 0,4416503s
+    T-0710: alle Hüllen-Programme – eine schmale Zeile, nichts golden, keine Kürzel-Konflikte, Datei/Bearbeiten/Ansicht/KI/Hilfe; „Einfach“ hat jeden Eintrag aus „Erweitert“ [STARTING]
+    T-0710: alle Hüllen-Programme – eine schmale Zeile, nichts golden, keine Kürzel-Konflikte, Datei/Bearbeiten/Ansicht/KI/Hilfe; „Einfach“ hat jeden Eintrag aus „Erweitert“ [FINISHED] Time: 31,9713281s
+    T-0806 Punkt 3: Rechtsklick-Menüs im Systemstil – Windows (Ecken 8, „Löschen“, „Im Explorer zeigen“, Strg+C), Mac (Ecken 6, „In den Papierkorb legen“, „Im Finder zeigen“, ⌘C), GNOME (Ecken 12, „In den Papierkorb verschieben“, „Im Dateimanager zeigen“); Hintergrund bleibt dunkel, kein Blau [STARTING]
+    T-0806 Punkt 3: Rechtsklick-Menüs im Systemstil – Windows (Ecken 8, „Löschen“, „Im Explorer zeigen“, Strg+C), Mac (Ecken 6, „In den Papierkorb legen“, „Im Finder zeigen“, ⌘C), GNOME (Ecken 12, „In den Papierkorb verschieben“, „Im Dateimanager zeigen“); Hintergrund bleibt dunkel, kein Blau [FINISHED] Time: 3,1541236s
+    T-0710: schmales Fenster – hintere Menüs stehen unter „…“, die Kopfzeile bleibt eine Zeile; Alt+B öffnet „Bearbeiten“ trotzdem und Enter macht rückgängig [STARTING]
+    T-0710: schmales Fenster – hintere Menüs stehen unter „…“, die Kopfzeile bleibt eine Zeile; Alt+B öffnet „Bearbeiten“ trotzdem und Enter macht rückgängig [FINISHED] Time: 0,4168362s
+    T-0806 N2: Code-Editor – Rechtsklick im Dateibaum: Neue Datei, Neuer Ordner, Umbenennen (F2), Löschen in den Papierkorb (Entf), Pfad kopieren, Im Explorer zeigen; offene Reiter folgen [STARTING]
+    T-0806 N2: Code-Editor – Rechtsklick im Dateibaum: Neue Datei, Neuer Ordner, Umbenennen (F2), Löschen in den Papierkorb (Entf), Pfad kopieren, Im Explorer zeigen; offene Reiter folgen [FINISHED] Time: 0,7933129s
+    T-0710: über ProgramLink angeschlossene Programme (T-0711) haben die Leiste – im Editor macht „Bearbeiten › Rückgängig“ (Alt+B, Enter) das Getippte rückgängig [STARTING]
+    T-0710: über ProgramLink angeschlossene Programme (T-0711) haben die Leiste – im Editor macht „Bearbeiten › Rückgängig“ (Alt+B, Enter) das Getippte rückgängig [FINISHED] Time: 1,7549305s
+    T-0806 N2: Kein Ausbruch über eine Junction im Projekt – Neue Datei darin wird abgewiesen, außerhalb entsteht nichts [STARTING]
+    T-0806 N2: Kein Ausbruch über eine Junction im Projekt – Neue Datei darin wird abgewiesen, außerhalb entsteht nichts [FINISHED] Time: 0,2512888s
+    T-0710: Programme außerhalb der Hülle haben die Leiste – Trendo Text: Alt+D, Pfeil runter bis „Speichern“, Enter schreibt die DOCX-Datei [STARTING]
+    T-0710: Programme außerhalb der Hülle haben die Leiste – Trendo Text: Alt+D, Pfeil runter bis „Speichern“, Enter schreibt die DOCX-Datei [FINISHED] Time: 1,680636s
+    T-0806 N1: Rechtsklick im Brief – Ausschneiden/Kopieren gesperrt ohne Markierung, Einfügen gesperrt bei leerer Zwischenablage; Kopieren, Alles markieren, Einfügen wirken wie Strg+C/A/V; gleiche Befehle wie die Menüleiste [STARTING]
+    T-0806 N1: Rechtsklick im Brief – Ausschneiden/Kopieren gesperrt ohne Markierung, Einfügen gesperrt bei leerer Zwischenablage; Kopieren, Alles markieren, Einfügen wirken wie Strg+C/A/V; gleiche Befehle wie die Menüleiste [FINISHED] Time: 0,6802289s
+    T-0710: Alt allein und F10 holen die Leiste, Pfeil rechts wandert, Esc schließt und gibt den Fokus an die Arbeit zurück [STARTING]
+    T-0710: Alt allein und F10 holen die Leiste, Pfeil rechts wandert, Esc schließt und gibt den Fokus an die Arbeit zurück [FINISHED] Time: 0,2157308s
+  Finished:    Trendo.App.Tests (ID = 'de246c67d9c95445db5b8d41f5832b6b713d8f3e99a38e385bab3cc702f589da')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 15, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 53,977s

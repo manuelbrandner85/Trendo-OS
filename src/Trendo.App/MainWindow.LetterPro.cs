@@ -302,13 +302,11 @@ public partial class MainWindow
                 fix.Click += (_, _) =>
                 {
                     if (best is null) return;
-                    tf.Text = System.Text.RegularExpressions.Regex.Replace(tf.Text ?? "", $@"(?<![\p{{L}}]){System.Text.RegularExpressions.Regex.Escape(word)}(?![\p{{L}}])", best);
-                    if (ReferenceEquals(tf, body)) d.Body = tf.Text ?? ""; else d.Subject = tf.Text ?? "";
-                    Sync(); _letterSync?.Invoke();
+                    LetterSpellReplace(d, tf, word, best); // T-0806: derselbe Weg wie der Vorschlag im Rechtsklick-Menü
                 };
                 var own = new Button { Name = $"letter-spell-own-{n}", Content = "+", FontSize = 11.5, Padding = new Thickness(6, 2), Margin = new Thickness(0, 0, 10, 4) };
                 ToolTip.SetTip(own, $"„{word}“ ist richtig – ins eigene Wörterbuch");
-                own.Click += (_, _) => { sp.AddOwn(word); Sync(); _letterSync?.Invoke(); };
+                own.Click += (_, _) => LetterSpellOwn(word);
                 bar.Children.Add(fix); bar.Children.Add(own);
             }
             if (changed) _letterSync?.Invoke();
@@ -317,6 +315,25 @@ public partial class MainWindow
         subject.TextChanged += (_, _) => LetterSpellLater(); body.TextChanged += (_, _) => LetterSpellLater();
         Sync();
         return bar;
+    }
+
+    /// <summary>T-0806 (N1): Rechtschreibvorschlag übernehmen – aus der Leiste unter dem Text (alle Stellen) und aus dem Rechtsklick-Menü
+    /// (<paramref name="at"/>: nur das Wort an dieser Stelle, wie in Word). Danach Prüfung und Vorschau neu.</summary>
+    void LetterSpellReplace(LetterDraft d, TextBox tf, string word, string best, int? at = null)
+    {
+        var text = tf.Text ?? "";
+        if (at is int i && i >= 0 && i + word.Length <= text.Length && string.CompareOrdinal(text, i, word, 0, word.Length) == 0)
+        { tf.Text = text[..i] + best + text[(i + word.Length)..]; tf.CaretIndex = i + best.Length; }
+        else tf.Text = System.Text.RegularExpressions.Regex.Replace(text, $@"(?<![\p{{L}}]){System.Text.RegularExpressions.Regex.Escape(word)}(?![\p{{L}}])", best);
+        if (tf.Name == "letter-body") d.Body = tf.Text ?? ""; else if (tf.Name == "letter-subject") d.Subject = tf.Text ?? "";
+        _letterSpellSync?.Invoke(); _letterSync?.Invoke();
+    }
+
+    /// <summary>T-0806 (N1): Wort ins eigene Wörterbuch – aus der Leiste („+“) und aus dem Rechtsklick-Menü.</summary>
+    void LetterSpellOwn(string word)
+    {
+        LetterSpelling()?.AddOwn(word);
+        _letterSpellSync?.Invoke(); _letterSync?.Invoke();
     }
 
     /// <summary>Brieftext der Vorschau mit rot unterstrichenen unbekannten Wörtern.</summary>

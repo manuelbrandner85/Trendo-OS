@@ -88,6 +88,26 @@ public partial class MainWindow
         CodeOpenFile(full); _ceOut = $"„{relative}“ angelegt.";
     }
 
+    /// <summary>T-0806: ungespeicherte Änderungen an dieser Datei oder an Dateien in diesem Ordner (Grund) – sonst null.</summary>
+    string? CeUnsaved(string path) => _ceFiles.FirstOrDefault(f => f.Dirty && CtUnder(f.Path, path)) is { } d ? $"„{Path.GetFileName(d.Path)}“ hat ungespeicherte Änderungen." : null;
+
+    /// <summary>T-0806: Datei oder Ordner wurde umbenannt (neu) bzw. gelöscht (null) – offene Reiter folgen bzw. schließen sich.</summary>
+    void CeMoved(string old, string? now)
+    {
+        for (var i = _ceFiles.Count - 1; i >= 0; i--)
+        {
+            var f = _ceFiles[i];
+            if (!CtUnder(f.Path, old)) continue;
+            if (now is null) { _ceFiles.RemoveAt(i); if (_ceActive >= _ceFiles.Count || _ceActive > i) _ceActive = Math.Max(-1, _ceActive - 1); continue; }
+            f.Path = now + f.Path[Path.TrimEndingDirectorySeparator(old).Length..]; f.Doc.FileName = f.Path;
+        }
+        if (_ceActive >= _ceFiles.Count) _ceActive = _ceFiles.Count - 1;
+        if (now is not null && _ceCollapsed.Remove(old)) _ceCollapsed.Add(now);
+    }
+
+    /// <summary>Liegt <paramref name="p"/> gleich <paramref name="dir"/> oder darin?</summary>
+    static bool CtUnder(string p, string dir) { var d = Path.TrimEndingDirectorySeparator(dir); return string.Equals(p, d, StringComparison.OrdinalIgnoreCase) || p.StartsWith(d + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase); }
+
     public List<CodeProject.Hit> CodeSearch(string q) { _ceQuery = q; _ceTab = "suche"; return _ceRoot is null ? [] : CodeProject.Search(_ceRoot, q); }
 
     // T-0681: „Ausführen“ und „Testen“ laufen im Hintergrund – die Oberfläche bleibt bedienbar, die Ausgabe kommt laufend, „Abbrechen“ beendet das Programm.
@@ -504,8 +524,10 @@ public partial class MainWindow
         auto.IsCheckedChanged += (_, _) => Try(CEK, () => CodeAutoSave = auto.IsChecked == true);
         bar.Children.Add(auto);
 
-        // Links: Projektbaum
+        // Links: Projektbaum – T-0806 (N2): Rechtsklick-Menü wie in VS Code (Neue Datei, Neuer Ordner, Umbenennen, Löschen, Pfad kopieren, Im Explorer zeigen)
         var tree = new StackPanel { Name = "ce-tree", Spacing = 0 };
+        var ctHost = _ceRoot is null ? null : new CodeTreeHost("ce", _ceRoot, () => Show(CEK), f => CodeOpenFile(f), CeUnsaved, CeMoved, () => { _ceTab = "terminal"; Show(CEK); });
+        if (ctHost is not null) tree.Children.Add(CodeTreeAskPanel(ctHost));
         if (_ceRoot is null) tree.Children.Add(P("Noch kein Projekt. „Ordner öffnen …“ – oder auf der Software-Seite „Bearbeiten“.", Muted, 12));
         else
         {
@@ -518,17 +540,15 @@ public partial class MainWindow
                 var b = new Button { Name = $"ce-node-{i++}", Content = new TextBlock { Text = $"{icon}  {e.Name}" } /* Text statt Zeichenkette: „_“ ist sonst ein Tastenkürzel */, Background = active ? Brush.Parse("#2A2410") : Brushes.Transparent, Foreground = active ? gold : open ? Text : Brush.Parse("#B8C0CC"),
                     BorderThickness = new Thickness(0), FontSize = 12.5, Padding = new Thickness(6 + e.Depth * 14, 3, 6, 3), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(5) };
                 ToolTip.SetTip(b, Path.GetRelativePath(_ceRoot, e.Path));
-                b.Click += (_, _) => Try(CEK, () => { if (en.IsDir) { if (!_ceCollapsed.Remove(en.Path)) _ceCollapsed.Add(en.Path); } else CodeOpenFile(en.Path); Show(CEK); });
-                var menu = new ContextMenu();
-                if (!en.IsDir) { var mo = new MenuItem { Header = "Öffnen" }; mo.Click += (_, _) => Try(CEK, () => { CodeOpenFile(en.Path); Show(CEK); }); menu.Items.Add(mo); }
-                var mf = new MenuItem { Header = "Im Ordner zeigen" }; mf.Click += (_, _) => Launch(en.IsDir ? en.Path : Path.GetDirectoryName(en.Path)!); menu.Items.Add(mf);
-                var mt = new MenuItem { Header = "Terminal hier" }; mt.Click += (_, _) => { _ceTab = "terminal"; Show(CEK); }; menu.Items.Add(mt);
-                b.ContextMenu = menu;
-                tree.Children.Add(b);
+                b.Tag = new CtNode(e.Path);
+                if (CodeTreeSelected("ce") is { } sel && string.Equals(sel, e.Path, StringComparison.OrdinalIgnoreCase) && !active) b.Background = Brush.Parse("#1F2633"); // gewählt (Rechtsklick, Ordner)
+                b.Click += (_, _) => Try(CEK, () => { CodeTreeSelect("ce", en.Path); if (en.IsDir) { if (!_ceCollapsed.Remove(en.Path)) _ceCollapsed.Add(en.Path); } else CodeOpenFile(en.Path); Show(CEK); });
+                tree.Children.Add(b); // Rechtsklick: ein Menü für den ganzen Baum (CodeTreeHook) – es wirkt auf den Knoten unter der Maus
             }
         }
         var left = new Border { Name = "ce-explorer", Width = 250, Background = panelBg, BorderBrush = edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(6, 8), Margin = new Thickness(0, 0, 8, 0),
             Child = new ScrollViewer { Content = tree } };
+        if (ctHost is not null) CodeTreeHook(ctHost, left);
 
         // Mitte: Reiter + Editor
         var tabs = new StackPanel { Name = "ce-tabs", Orientation = Orientation.Horizontal }; _ceTabLabels.Clear();

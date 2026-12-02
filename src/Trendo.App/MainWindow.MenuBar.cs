@@ -254,16 +254,18 @@ public partial class MainWindow
     // ---------- gemeinsame Einträge ----------
 
     /// <summary>Bearbeiten: Ausschneiden · Kopieren · Einfügen · Alles markieren – wirken auf das zuletzt benutzte Textfeld der Seite (wie unter Windows).</summary>
-    List<MenuCmd> ClipboardCmds()
+    /// <remarks>T-0806 (N1): dieselben Befehle stehen im Rechtsklick-Menü eines Textfelds – dort mit festem Feld (<paramref name="target"/>) statt des zuletzt
+    /// benutzten. Einfügen ist dort zusätzlich gesperrt, wenn die Zwischenablage keinen Text hat (<paramref name="clipHasText"/>).</remarks>
+    List<MenuCmd> ClipboardCmds(Func<TextBox?>? target = null, Func<bool>? clipHasText = null)
     {
-        TextBox? Box() => _menuWorkFocus is TextBox t && t.IsAttachedToVisualTree() && ActivePageRoot is { } r && t.GetVisualAncestors().Contains(r) ? t : null;
+        TextBox? Box() => target is not null ? target() : _menuWorkFocus is TextBox t && t.IsAttachedToVisualTree() && ActivePageRoot is { } r && t.GetVisualAncestors().Contains(r) ? t : null;
         bool Sel() => Box() is { } t && t.SelectionStart != t.SelectionEnd;
         return
         [
             new("edit-cut", "Ausschneiden", () => { if (Box() is { } t) { t.Focus(); t.Cut(); } }, ProgramMenu.Keys.Ausschneiden, () => Sel() && Box()!.IsReadOnly == false),
             new("edit-copy", "Kopieren", () => { if (Box() is { } t) { t.Focus(); t.Copy(); } }, ProgramMenu.Keys.Kopieren, Sel),
-            new("edit-paste", "Einfügen", () => { if (Box() is { } t) { t.Focus(); t.Paste(); } }, ProgramMenu.Keys.Einfuegen, () => Box() is { IsReadOnly: false }),
-            new("edit-selectall", "Alles markieren", () => { if (Box() is { } t) { t.Focus(); t.SelectAll(); } }, ProgramMenu.Keys.AllesMarkieren, () => Box() is not null),
+            new("edit-paste", "Einfügen", () => { if (Box() is { } t) { t.Focus(); t.Paste(); } }, ProgramMenu.Keys.Einfuegen, () => Box() is { IsReadOnly: false } && (clipHasText?.Invoke() ?? true)),
+            new("edit-selectall", "Alles markieren", () => { if (Box() is { } t) { t.Focus(); t.SelectAll(); } }, ProgramMenu.Keys.AllesMarkieren, () => target is null ? Box() is not null : Box() is { Text.Length: > 0 }),
         ];
     }
 
@@ -431,7 +433,7 @@ public partial class MainWindow
             "brief" =>
             [
                 new(ProgramMenu.Datei, [B("letter-new", "Neuer Brief"), MenuCmd.Separator, B("letter-save", "Speichern"), B("letter-export", "Exportieren …"), B("letter-pdf", "Als PDF"), MenuCmd.Separator, B("letter-send", "Senden …")]),
-                new(ProgramMenu.Bearbeiten, [B("letter-undo", "Rückgängig"), B("letter-redo", "Wiederholen"), MenuCmd.Separator, B("letter-check", "Brief prüfen")]),
+                new(ProgramMenu.Bearbeiten, [B("letter-undo", "Rückgängig"), B("letter-redo", "Wiederholen"), MenuCmd.Separator, .. ClipboardCmds(), MenuCmd.Separator, B("letter-check", "Brief prüfen")]), // T-0806: Ausschneiden … wie im Rechtsklick-Menü
             ],
             "posteingang" =>
             [

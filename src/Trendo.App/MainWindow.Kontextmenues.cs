@@ -1,0 +1,368 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.LogicalTree;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.VisualTree;
+using Trendo.Core;
+using Trendo.Core.Office;
+using Trendo.Core.Programs;
+using Trendo.Core.Shell;
+
+namespace Trendo.App;
+
+/// <summary>T-0806: Kennzeichen an einem Rechtsklick-Menü (ContextMenu.Tag) – seine Einträge sind wie Knöpfe für Claude erreichbar
+/// (Seitenlesen, Plan-Weg und MCP-Brücke, <see cref="MainWindow.ClaudeReadPage"/>), solange das Element, an dem es hängt, bedienbar ist.</summary>
+public sealed class ClaudeKontext
+{
+    public static readonly ClaudeKontext Ja = new();
+    ClaudeKontext() { }
+}
+
+/// <summary>T-0806 (T-0775 N1/N2): Rechtsklick-Menüs wie in Profi-Programmen – im Brief (Ausschneiden, Kopieren, Einfügen, Alles markieren,
+/// Rechtschreibvorschläge, Brief prüfen, KI, Claude) und im Dateibaum von Code-Editor und „Code mit KI“ (Neue Datei, Neuer Ordner, Umbenennen,
+/// Löschen in den Papierkorb, Pfad kopieren, Im Explorer zeigen). Die Einträge sind dieselben Befehle (<see cref="MenuCmd"/>) wie Menüleiste und
+/// Tastenkürzel; gesperrte Einträge stehen sichtbar ausgegraut da. Das Aussehen kommt aus dem Systemstil (<c>OsMenuStyles</c>), Kürzel und
+/// Beschriftungen folgen Windows, Mac und GNOME.</summary>
+public partial class MainWindow
+{
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<ContextMenu, Action> _cmdMenuFill = [];
+
+    /// <summary>Kürzeltext im Systemstil: Mac „⌘X“, „⇧⌘A“; sonst „Strg+X“.</summary>
+    internal static string OsKeys(string keys) => _style != "mac" || keys.Length == 0 ? keys
+        : keys.Replace("Strg+Umschalt+", "⇧⌘", StringComparison.Ordinal).Replace("Strg+", "⌘", StringComparison.Ordinal).Replace("Umschalt+", "⇧", StringComparison.Ordinal).Replace("Entf", "⌘⌫", StringComparison.Ordinal);
+
+    /// <summary>Rechtsklick-Menü aus Befehlen – gleiche Einträge, Kürzel und Sperren wie in der Menüleiste. Namen „{prefix}-{id}“.
+    /// Die Einträge entstehen beim Öffnen neu (und auf <see cref="CmdMenuRefresh"/>), damit Sperren und Vorschläge zum Stand passen.</summary>
+    internal ContextMenu CmdMenu(string prefix, Func<IReadOnlyList<MenuCmd>> build)
+    {
+        var cm = new ContextMenu { Tag = ClaudeKontext.Ja };
+        void Fill()
+        {
+            var keep = cm.Items.OfType<MenuItem>().Where(m => m.Name == "claude-context-ask").ToList(); // „Claude fragen“ (OnClaudeContext) bleibt oben
+            cm.Items.Clear();
+            foreach (var k in keep) cm.Items.Add(k);
+            foreach (var c in build())
+            {
+                if (c.IsSeparator) { if (cm.Items.Count > 0 && cm.Items[^1] is not Separator) cm.Items.Add(new Separator()); continue; }
+                object header = c.Label;
+                if (c.Shortcut.Length > 0)
+                    header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), MinWidth = 200, Children = {
+                        new TextBlock { Text = c.Label, VerticalAlignment = VerticalAlignment.Center },
+                        Pos(new TextBlock { Name = "menu-keys", Text = OsKeys(c.Shortcut), Foreground = Muted, Margin = new Thickness(28, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }, 1) } };
+                var mi = new MenuItem { Name = $"{prefix}-{c.Id}", Header = header, Tag = new MenuTag(c, '\0') };
+                if (c.Tip is { Length: > 0 } tip) ToolTip.SetTip(mi, tip);
+                var cmd = c;
+                mi.Click += (_, e) => { e.Handled = true; if (cmd.CanRun) cmd.Run!(); };
+                Paint(mi, c);
+                cm.Items.Add(mi);
+            }
+            if (cm.Items.Count > 0 && cm.Items[^1] is Separator) cm.Items.RemoveAt(cm.Items.Count - 1);
+        }
+        Fill();
+        cm.Opening += (_, _) => Fill();
+        _cmdMenuFill.AddOrUpdate(cm, Fill);
+        return cm;
+    }
+
+    /// <summary>Einträge eines Befehlsmenüs neu aufbauen (Auswahl, Zwischenablage oder Vorschläge haben sich geändert).</summary>
+    internal void CmdMenuRefresh(ContextMenu? cm) { if (cm is not null && _cmdMenuFill.TryGetValue(cm, out var f)) f(); }
+
+    // ───────────── N1: Rechtsklick im Brief ─────────────
+
+    /// <summary>Rechtschreibfehler an der Schreibmarke (bzw. am Anfang der Markierung) – nur Betreff und Text, wie die Prüfleiste.</summary>
+    Spelling.Mistake? LetterMistakeAt(TextBox box)
+    {
+        if (LetterSpelling() is not { } sp || box.Text is not { Length: > 0 } text) return null;
+        var at = Math.Min(box.SelectionStart, box.SelectionEnd);
+        if (box.SelectionStart == box.SelectionEnd) at = box.CaretIndex;
+        return sp.CheckText(text).FirstOrDefault(m => at >= m.Start && at <= m.Start + m.Length);
+    }
+
+    /// <summary>Rechtsklick-Menü eines Brieffelds: Rechtschreibvorschläge zum Wort (nur Betreff und Text), Ausschneiden · Kopieren · Einfügen ·
+    /// Alles markieren (dieselben Befehle wie „Bearbeiten“ in der Menüleiste und Strg+X/C/V/A), Brief prüfen, Text von der KI verbessern lassen,
+    /// Markierung an Claude. Gesperrt (ausgegraut): Ausschneiden/Kopieren ohne Markierung, Einfügen bei leerer Zwischenablage, Alles markieren im leeren Feld.</summary>
+    internal ContextMenu LetterFieldMenu(LetterDraft d, TextBox box, bool spell)
+    {
+        var clip = true; // letzter bekannter Stand der Zwischenablage (beim Öffnen und beim Betreten des Felds neu gelesen)
+        ContextMenu? cm = null;
+        async void ReadClip()
+        {
+            try
+            {
+                var has = Clipboard is { } cb && !string.IsNullOrEmpty(await cb.TryGetTextAsync());
+                if (has != clip) { clip = has; CmdMenuRefresh(cm); }
+            }
+            catch (Exception e) when (e is InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.COMException or TimeoutException) { }
+        }
+        IReadOnlyList<MenuCmd> Build()
+        {
+            var l = new List<MenuCmd>();
+            if (spell && LetterMistakeAt(box) is { } m && LetterSpelling() is { } sp)
+            {
+                var sug = sp.Suggest(m.Word).Take(5).ToList();
+                if (sug.Count == 0) l.Add(new MenuCmd("spell-none", "(Keine Vorschläge)", () => { }, Enabled: () => false));
+                for (var i = 0; i < sug.Count; i++) { var s = sug[i]; l.Add(new MenuCmd($"spell-{i}", s, () => LetterSpellReplace(d, box, m.Word, s, m.Start), Tip: $"„{m.Word}“ durch „{s}“ ersetzen")); }
+                l.Add(new MenuCmd("spell-own", "Zum Wörterbuch hinzufügen", () => { LetterSpellOwn(m.Word); CmdMenuRefresh(cm); }, Tip: $"„{m.Word}“ ist richtig – ins eigene Wörterbuch"));
+                l.Add(MenuCmd.Separator);
+            }
+            l.AddRange(ClipboardCmds(() => box, () => clip));
+            l.Add(MenuCmd.Separator);
+            l.Add(ByControl(() => ActivePageRoot, "letter-check", "Brief prüfen", id: "check"));
+            l.Add(ByControl(() => ActivePageRoot, "letter-ki", "Text von der KI verbessern lassen", id: "ki"));
+            if (ClaudeBelongs("brief"))
+                l.Add(new MenuCmd("claude", "Markierung an Claude", () => ClaudeAskSelection("brief"), "Strg+Umschalt+A", () => box.SelectionStart != box.SelectionEnd));
+            return l;
+        }
+        cm = CmdMenu(box.Name + "-ctx", Build);
+        cm.Opening += (_, _) => ReadClip();
+        box.GotFocus += (_, _) => ReadClip();
+        // Rechtsklick setzt die Schreibmarke an die Stelle (wie in Word), außer er trifft die Markierung
+        box.AddHandler(ContextRequestedEvent, (_, e) =>
+        {
+            try
+            {
+                if (box.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault() is not { } tp || !e.TryGetPosition(tp, out var p)) return;
+                var at = tp.TextLayout.HitTestPoint(p).TextPosition;
+                var (s0, s1) = (Math.Min(box.SelectionStart, box.SelectionEnd), Math.Max(box.SelectionStart, box.SelectionEnd));
+                if (s0 == s1 || at < s0 || at > s1) { box.SelectionStart = box.SelectionEnd = at; box.CaretIndex = at; }
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NullReferenceException) { }
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        // Stand für Claude aktuell halten (Markierung, Schreibmarke, Text) – gesammelt, nicht bei jedem Zeichen einzeln
+        var pending = false;
+        box.PropertyChanged += (_, e) =>
+        {
+            if (pending || !(e.Property == TextBox.SelectionStartProperty || e.Property == TextBox.SelectionEndProperty || e.Property == TextBox.CaretIndexProperty || e.Property == TextBox.TextProperty)) return;
+            pending = true;
+            Trendo.App.UiThread.Post(() => { pending = false; CmdMenuRefresh(cm); }, Avalonia.Threading.DispatcherPriority.Background);
+        };
+        box.ContextFlyout = null; // das Standardmenü des Themas (nur Ausschneiden/Kopieren/Einfügen) ersetzt dieses Menü
+        return cm;
+    }
+
+    // ───────────── N2: Rechtsklick im Dateibaum ─────────────
+
+    /// <summary>Stand eines Dateibaums: gewähltes Element, offene Rückfrage (Name für Neue Datei/Neuer Ordner/Umbenennen, endgültig löschen), Meldung.</summary>
+    sealed class CodeTreeState
+    {
+        public string? Sel; public string? Ask; public string? AskPath; public string Draft = ""; public string Msg = ""; public bool Bad;
+    }
+    readonly Dictionary<string, CodeTreeState> _ctState = [];
+    FileBrowser? _ctFiles;
+    /// <summary>Papierkorb für den Dateibaum: echtes System; im Testmodus nur im Datenordner des Testlaufs (Papierkorb „.Papierkorb“ dort).
+    /// Dieselbe Kinderschutz-Prüfung wie im Programm „Dateien“.</summary>
+    /// <summary>Für Tests: Papierkorb des Dateibaums (z. B. „kein Papierkorb“ nachbilden).</summary>
+    public FileBrowser CodeTreeFiles => CtFiles;
+    FileBrowser CtFiles => _ctFiles ??= new FileBrowser { Root = _opt.Isolated ? _core.DataRoot : null, WriteGuard = Files.WriteGuard, Style = _style };
+    CodeTreeState CtState(string prefix) => _ctState.TryGetValue(prefix, out var s) ? s : _ctState[prefix] = new();
+
+    /// <summary>Ein Baum: Vorsilbe („ce“ Code-Editor, „ca“ Code mit KI), Projektordner, neu zeichnen, Datei öffnen, ungespeicherte Änderungen
+    /// (Grund oder null), verschoben/gelöscht melden (alt, neu bzw. null), optional „Terminal hier“.</summary>
+    sealed record CodeTreeHost(string Prefix, string Root, Action Rerender, Action<string> OpenFile, Func<string, string?> Unsaved, Action<string, string?> Moved, Action? Terminal = null);
+
+    /// <summary>Knoten im Baum (Tag des Knopfs).</summary>
+    sealed record CtNode(string Path);
+
+    /// <summary>Für Tests und Claude: gewähltes Element, offene Rückfrage und Meldung eines Dateibaums.</summary>
+    public string? CodeTreeSelected(string prefix) => CtState(prefix).Sel;
+    public string? CodeTreeAsk(string prefix) => CtState(prefix).Ask;
+    public string CodeTreeMessage(string prefix) => CtState(prefix).Msg;
+
+    /// <summary>Knoten gewählt (Linksklick, Rechtsklick, Tastatur).</summary>
+    void CodeTreeSelect(string prefix, string? path) => CtState(prefix).Sel = path;
+
+    string CtDeleteLabel => _style switch { "mac" => "In den Papierkorb legen", "linux" => "In den Papierkorb verschieben", _ => "Löschen" };
+    string CtRevealLabel => _style switch { "mac" => "Im Finder zeigen", "linux" => "Im Dateimanager zeigen", _ => "Im Explorer zeigen" };
+
+    /// <summary>Menü, Rechtsklick-Auswahl und Tasten (F2 Umbenennen, Entf Löschen; Mac zusätzlich ⌘⌫) an den Baum hängen.</summary>
+    void CodeTreeHook(CodeTreeHost h, Control container)
+    {
+        var s = CtState(h.Prefix);
+        if (s.Sel is { } old && (!File.Exists(old) && !Directory.Exists(old) || !CtUnder(old, h.Root))) s.Sel = null; // inzwischen gelöscht, verschoben oder anderes Projekt
+        if (s.AskPath is { } ap && !CtUnder(ap, h.Root)) { s.Ask = null; s.AskPath = null; s.Msg = ""; }
+        ContextMenu? cm = null;
+        bool IsDir() => s.Sel is { } p && Directory.Exists(p);
+        bool Item() => s.Sel is { } p && !SamePath(p, h.Root);
+        IReadOnlyList<MenuCmd> Build() =>
+        [
+            new("open", "Öffnen", () => CtRun(h, () => h.OpenFile(s.Sel!)), Enabled: () => s.Sel is { } p && File.Exists(p)),
+            MenuCmd.Separator,
+            new("new-file", "Neue Datei …", () => CtStartAsk(h, "datei")),
+            new("new-folder", "Neuer Ordner …", () => CtStartAsk(h, "ordner")),
+            MenuCmd.Separator,
+            new("rename", "Umbenennen …", () => CtStartAsk(h, "umbenennen"), "F2", Item),
+            new("delete", CtDeleteLabel, () => CtDelete(h, permanentOk: false), "Entf", Item, Tip: "Kommt in den Papierkorb – von dort zurückholbar. Gibt es keinen Papierkorb, fragt Trendo vorher."),
+            MenuCmd.Separator,
+            new("copy-path", "Pfad kopieren", () => CtCopy(h, relative: false)),
+            new("copy-rel", "Relativen Pfad kopieren", () => CtCopy(h, relative: true), Enabled: Item),
+            new("reveal", CtRevealLabel, () => CtRun(h, () => LaunchAs(s.Sel is { } p && !IsDir() ? Path.GetDirectoryName(p)! : s.Sel ?? h.Root))),
+            .. h.Terminal is { } term ? new[] { new MenuCmd("terminal", "Terminal hier", term) } : [],
+        ];
+        cm = CmdMenu(h.Prefix + "-tree", Build);
+        container.ContextMenu = cm;
+        // Rechtsklick wählt den Knoten darunter (leere Fläche: das Projekt) – vor dem Öffnen des Menüs
+        container.AddHandler(ContextRequestedEvent, (_, e) =>
+        {
+            var node = (e.Source as Control)?.GetSelfAndLogicalAncestors().OfType<Control>().Select(c => c.Tag).OfType<CtNode>().FirstOrDefault();
+            s.Sel = node?.Path;
+            CmdMenuRefresh(cm);
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        container.AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Source is TextBox) return;
+            if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None && Item()) { CtStartAsk(h, "umbenennen"); e.Handled = true; }
+            else if ((e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None || _style == "mac" && e.Key == Key.Back && e.KeyModifiers is KeyModifiers.Meta or KeyModifiers.Control) && Item()) { CtDelete(h, permanentOk: false); e.Handled = true; }
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        container.AddHandler(GotFocusEvent, (_, e) => { if ((e.Source as Control)?.Tag is CtNode n) { s.Sel = n.Path; CmdMenuRefresh(cm); } }, Avalonia.Interactivity.RoutingStrategies.Bubble);
+    }
+
+    void CtRun(CodeTreeHost h, Action a, bool rerender = true)
+    {
+        var s = CtState(h.Prefix);
+        try { a(); }
+        catch (CodeTreeOps.Problem p) { s.Msg = p.Sentence + " Was tun: " + p.WhatToDo; s.Bad = true; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        {
+            var f = FriendlyError.From(e);
+            s.Msg = f.Sentence + (f.Sentence.Contains("Was tun", StringComparison.Ordinal) ? "" : " Was tun: prüfen, ob die Datei gerade in einem anderen Programm offen ist, und es noch einmal versuchen."); s.Bad = true;
+        }
+        if (rerender) h.Rerender();
+    }
+
+    void CtStartAsk(CodeTreeHost h, string ask)
+    {
+        var s = CtState(h.Prefix);
+        CtRun(h, () =>
+        {
+            s.Ask = null; s.AskPath = null; s.Msg = ""; s.Bad = false;
+            string at, draft;
+            if (ask == "umbenennen")
+            {
+                var p = s.Sel ?? throw new CodeTreeOps.Problem("Es ist nichts gewählt.", "erst eine Datei oder einen Ordner im Baum anklicken.");
+                at = CodeTreeOps.Inside(h.Root, p, allowLinkItself: true); draft = Path.GetFileName(p);
+            }
+            else { at = CodeTreeOps.TargetDir(h.Root, s.Sel); draft = ""; } // wirft bei Ausbruch (Verknüpfung, außerhalb) – dann keine Rückfrage
+            s.Ask = ask; s.AskPath = at; s.Draft = draft;
+        });
+        if (s.Ask is not null) Trendo.App.UiThread.Post(() => { if (ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == h.Prefix + "-tree-name") is { } tb) { tb.Focus(); if (ask == "umbenennen") { tb.SelectionStart = 0; tb.SelectionEnd = Path.GetFileNameWithoutExtension(s.Draft).Length is > 0 and var n ? n : s.Draft.Length; } } });
+    }
+
+    /// <summary>Rückfrage bestätigen: Name anlegen bzw. umbenennen (öffentlich für Tests über den Knopf).</summary>
+    void CtConfirm(CodeTreeHost h)
+    {
+        var s = CtState(h.Prefix);
+        if (s.Ask is not ("datei" or "ordner" or "umbenennen") || s.AskPath is not { } at) return;
+        CtRun(h, () =>
+        {
+            var name = s.Draft;
+            if (CodeTreeOps.NameProblem(name) is { } bad) throw bad;
+            switch (s.Ask)
+            {
+                case "datei":
+                {
+                    UserFile(Path.Combine(at, name)); // T-0764: Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
+                    var f = CodeTreeOps.NewFile(h.Root, at, name);
+                    _core.Audit.Append(CurrentPrincipal.Name, "code.tree.new", Path.GetRelativePath(h.Root, f));
+                    s.Sel = f; s.Msg = $"„{name}“ angelegt."; h.OpenFile(f);
+                    break;
+                }
+                case "ordner":
+                {
+                    UserFile(Path.Combine(at, name));
+                    var f = CodeTreeOps.NewFolder(h.Root, at, name);
+                    _core.Audit.Append(CurrentPrincipal.Name, "code.tree.newfolder", Path.GetRelativePath(h.Root, f));
+                    s.Sel = f; s.Msg = $"Ordner „{name}“ angelegt.";
+                    break;
+                }
+                default:
+                {
+                    if (h.Unsaved(at) is { } why) throw new CodeTreeOps.Problem(why, "erst speichern (Strg+S) oder die Änderungen verwerfen, dann umbenennen.");
+                    UserFile(Path.Combine(Path.GetDirectoryName(at)!, name)); UserFile(at);
+                    var f = CodeTreeOps.Rename(h.Root, at, name);
+                    _core.Audit.Append(CurrentPrincipal.Name, "code.tree.rename", Path.GetRelativePath(h.Root, f));
+                    h.Moved(at, f); s.Sel = f; s.Msg = $"Umbenannt in „{name}“.";
+                    break;
+                }
+            }
+            s.Ask = null; s.AskPath = null; s.Bad = false;
+        });
+    }
+
+    void CtCancel(CodeTreeHost h) { var s = CtState(h.Prefix); s.Ask = null; s.AskPath = null; s.Msg = ""; s.Bad = false; h.Rerender(); }
+
+    /// <summary>Löschen: in den Papierkorb (Windows-Papierkorb, Mac/Linux-Papierkorb; Testmodus: Testordner). Gibt es keinen Papierkorb,
+    /// wird nichts gelöscht – erst nach „Ja, endgültig löschen“ (<paramref name="permanentOk"/>).</summary>
+    void CtDelete(CodeTreeHost h, bool permanentOk)
+    {
+        var s = CtState(h.Prefix);
+        var target = permanentOk ? s.AskPath : s.Sel;
+        if (target is null) return;
+        CtRun(h, () =>
+        {
+            s.Ask = null; s.AskPath = null; s.Bad = false;
+            if (h.Unsaved(target) is { } why) throw new CodeTreeOps.Problem(why, "erst speichern (Strg+S) oder die Änderungen verwerfen, dann löschen.");
+            UserFile(target);
+            string? bin;
+            try { bin = CodeTreeOps.Delete(h.Root, target, CtFiles, OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : null, permanentOk); }
+            catch (NoRecycleBinException e)
+            {
+                s.Ask = "endgueltig"; s.AskPath = target; s.Msg = e.Message + " Was tun: „Ja, endgültig löschen“ – oder abbrechen und die Datei vorher sichern."; s.Bad = true;
+                return;
+            }
+            _core.Audit.Append(CurrentPrincipal.Name, "code.tree.delete", Path.GetRelativePath(h.Root, target) + (bin is null ? " (endgültig)" : " (Papierkorb)"));
+            h.Moved(target, null);
+            var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(target));
+            s.Msg = bin is not null && CtFiles.IsTrashLocation(bin) ? $"„{name}“ liegt im Papierkorb." : $"„{name}“ wurde endgültig gelöscht.";
+            if (s.Sel is { } sel && (SamePath(sel, target) || sel.StartsWith(Path.TrimEndingDirectorySeparator(target) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))) s.Sel = null;
+        });
+    }
+
+    void CtCopy(CodeTreeHost h, bool relative)
+    {
+        var s = CtState(h.Prefix);
+        CtRun(h, () =>
+        {
+            var text = CodeTreeOps.CopyPath(h.Root, s.Sel ?? h.Root, relative);
+            LastClipboardText = text;
+            if (Clipboard is { } cb) _ = cb.SetTextAsync(text);
+            s.Msg = (relative ? "Relativer Pfad" : "Pfad") + " kopiert."; s.Bad = false;
+        });
+    }
+
+    /// <summary>Rückfrage und Meldung über dem Baum: Namensfeld mit „Anlegen“/„Umbenennen“ und „Abbrechen“ (Eingabe bestätigt, Esc bricht ab)
+    /// bzw. „Ja, endgültig löschen“/„Abbrechen“. Ohne Rückfrage nur die letzte Meldung.</summary>
+    Control CodeTreeAskPanel(CodeTreeHost h)
+    {
+        var s = CtState(h.Prefix); var p = h.Prefix;
+        var sp = new StackPanel { Name = p + "-tree-ask", Spacing = 4, Margin = new Thickness(2, 0, 2, 6) };
+        if (s.Ask is "datei" or "ordner" or "umbenennen" && s.AskPath is { } at)
+        {
+            var where = Path.GetRelativePath(h.Root, s.Ask == "umbenennen" ? at : at) is "." ? Path.GetFileName(Path.TrimEndingDirectorySeparator(h.Root)) : Path.GetRelativePath(h.Root, at);
+            sp.Children.Add(new TextBlock { Text = s.Ask switch { "datei" => $"Neue Datei in „{where}“:", "ordner" => $"Neuer Ordner in „{where}“:", _ => $"Neuer Name für „{Path.GetFileName(at)}“:" }, Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+            var tb = new TextBox { Name = p + "-tree-name", Text = s.Draft, PlaceholderText = s.Ask == "ordner" ? "z. B. tests" : "z. B. hallo.py", FontSize = 12 };
+            tb.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) s.Draft = tb.Text ?? ""; }; // sofort (TextChanged kommt verzögert)
+            tb.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; CtConfirm(h); } else if (e.Key == Key.Escape) { e.Handled = true; CtCancel(h); } };
+            var ok = new Button { Name = p + "-tree-name-ok", Content = s.Ask == "umbenennen" ? "Umbenennen" : "Anlegen", FontSize = 12, Padding = new Thickness(10, 3) };
+            ok.Click += (_, _) => CtConfirm(h);
+            var no = new Button { Name = p + "-tree-name-cancel", Content = "Abbrechen", FontSize = 12, Padding = new Thickness(10, 3), Margin = new Thickness(6, 0, 0, 0) };
+            no.Click += (_, _) => CtCancel(h);
+            sp.Children.Add(tb);
+            sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { ok, no } });
+        }
+        else if (s.Ask == "endgueltig" && s.AskPath is { } gone)
+        {
+            var yes = new Button { Name = p + "-tree-nuke-yes", Content = "Ja, endgültig löschen", FontSize = 12, Padding = new Thickness(10, 3), Background = Brush.Parse("#7F1D1D"), Foreground = Brushes.White };
+            yes.Click += (_, _) => CtDelete(h, permanentOk: true);
+            var no = new Button { Name = p + "-tree-nuke-no", Content = "Abbrechen", FontSize = 12, Padding = new Thickness(10, 3), Margin = new Thickness(6, 0, 0, 0) };
+            no.Click += (_, _) => { s.Ask = null; s.AskPath = null; s.Msg = "Abgebrochen – es wurde nichts gelöscht."; s.Bad = false; h.Rerender(); };
+            sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { yes, no } });
+            _ = gone;
+        }
+        if (s.Msg.Length > 0) sp.Children.Insert(s.Ask == "endgueltig" ? 0 : sp.Children.Count, new TextBlock { Name = p + "-tree-msg", Text = s.Msg, Foreground = s.Bad ? Brush.Parse("#FCA5A5") : Brush.Parse("#F5B83D"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+        return sp;
+    }
+}

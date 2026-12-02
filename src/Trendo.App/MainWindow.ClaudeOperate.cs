@@ -66,7 +66,7 @@ public partial class MainWindow
                 // Öffner und Eltern-Eintrag (T-0799 M1), damit gilt im Plan-Weg dieselbe Sperr-Regel wie in der MCP-Brücke.
                 // Korrekturrunde 1: nur Aufklapp-Menüs von Knöpfen – die Menüleiste der Hülle spiegelt die Knöpfe nur (die Knöpfe selbst stehen schon
                 // in der Liste). Beschriftung sauber (MenuLabel), Menüeinträge hinter den Knöpfen, damit die Liste für Claude nicht von Menüs verdrängt wird.
-                case MenuItem mi when !tree.Contains(mi) && mi.Name is { Length: > 0 } n && ClaudeFrei(mi) && !n.StartsWith("claude-", StringComparison.Ordinal) && MenuLabel(mi) is { Length: > 0 and <= 60 } label:
+                case MenuItem mi when (!tree.Contains(mi) || mi.Parent is ContextMenu { Tag: ClaudeKontext }) && mi.Name is { Length: > 0 } n && ClaudeFrei(mi) && !n.StartsWith("claude-", StringComparison.Ordinal) && MenuLabel(mi) is { Length: > 0 and <= 60 } label:
                     menus.Add(new(n, label));
                     break;
                 // T-0802 Korrekturrunde 1 (M1): eingeklappte Bereiche – Claude kann sie auf- und zuklappen, damit ihr Inhalt bedienbar wird
@@ -123,6 +123,9 @@ public partial class MainWindow
             // ohne dass das Menü offen sein muss
             if (c is Button { Flyout: MenuFlyout mf })
                 foreach (var mi in MenuEintraege(mf.Items)) yield return mi;
+            // T-0806: Rechtsklick-Menüs mit Kennzeichen (Brief-Felder, Dateibaum) – nur, wenn das Element, an dem das Menü hängt, sichtbar und frei ist
+            if (c.ContextMenu is { Tag: ClaudeKontext } cm && c.IsEffectivelyVisible && c.IsEffectivelyEnabled)
+                foreach (var mi in MenuEintraege(cm.Items)) yield return mi;
         }
         // Untermenüs nur unter einem sichtbaren, nicht gesperrten Eltern-Eintrag
         static IEnumerable<MenuItem> MenuEintraege(System.Collections.IEnumerable items)

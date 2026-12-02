@@ -503,8 +503,17 @@ public partial class MainWindow
             sp.Children.Add(KrCard(new StackPanel { Spacing = 8, Children = { H("Projekt öffnen", 15), P("Wähle den Ordner deines Programms. Trendo erkennt .NET, npm (JavaScript), Python, Cargo (Rust) und Go und schlägt den passenden Testbefehl vor.", Muted, 12), open } }, "ca-welcome"));
             return sp;
         }
-        // Dateibaum
+        // Dateibaum – T-0806 (N2): Rechtsklick-Menü (Neue Datei, Neuer Ordner, Umbenennen, Löschen, Pfad kopieren, Im Explorer zeigen)
         var tree = new StackPanel { Name = "ca-tree", Spacing = 1 };
+        var ctHost = new CodeTreeHost("ca", root, () => Show(CodeAiKey), f => CodeAiOpenFile(d, f),
+            p => _caDoc is not null && _caDocFile is not null && _caDoc.Text != _caSaved && CtUnder(_caDocFile, p) ? $"„{Path.GetFileName(_caDocFile)}“ hat ungespeicherte Änderungen." : null,
+            (old, now) =>
+            {
+                if (_caDocFile is null || !CtUnder(_caDocFile, old)) return;
+                if (now is null) { _caDoc = null; _caDocFile = null; _caSaved = null; d.Set("file", "", "Datei"); return; }
+                _caDocFile = now + _caDocFile[Path.TrimEndingDirectorySeparator(old).Length..]; if (_caDoc is not null) _caDoc.FileName = _caDocFile; d.Set("file", _caDocFile, "Datei");
+            });
+        tree.Children.Add(CodeTreeAskPanel(ctHost));
         var entries = CodeProject.Tree(root, _caCollapsed, 4000);
         _caFileCount = entries.Count(e => !e.IsDir);
         var i = 0;
@@ -514,8 +523,10 @@ public partial class MainWindow
             var b = new Button { Name = "ca-node-" + i++, Background = openFile ? Brush.Parse("#2A3A55") : Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(6 + 14 * e.Depth, 3, 6, 3), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
                 Content = new TextBlock { Text = (e.IsDir ? (_caCollapsed.Contains(e.Path) ? "▸ " : "▾ ") : "  ") + e.Name, Foreground = e.IsDir ? Text : Muted, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis } };
             ToolTip.SetTip(b, Path.GetRelativePath(root, e.Path));
+            b.Tag = new CtNode(e.Path);
             b.Click += (_, _) => ProgramRun(CodeAiKey, () =>
             {
+                CodeTreeSelect("ca", en.Path);
                 if (en.IsDir) { if (!_caCollapsed.Remove(en.Path)) _caCollapsed.Add(en.Path); }
                 else CodeAiOpenFile(d, en.Path);
             });
@@ -523,6 +534,7 @@ public partial class MainWindow
         }
         if (entries.Count > 800) tree.Children.Add(P($"… und {entries.Count - 800} weitere – im Code-Editor alle.", Muted, 11));
         var left = KrCard(new StackPanel { Spacing = 6, Children = { H(Path.GetFileName(root.TrimEnd(Path.DirectorySeparatorChar)), 14), new ScrollViewer { MaxHeight = 620, Content = tree } } }, "ca-tree-card");
+        CodeTreeHook(ctHost, left);
 
         // Editor
         var center = new StackPanel { Spacing = 12 };
