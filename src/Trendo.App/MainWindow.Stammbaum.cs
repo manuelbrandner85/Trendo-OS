@@ -368,7 +368,7 @@ public partial class MainWindow
     /// <summary>Datei lesen und zerlegen – ohne das Dokument anzufassen (darf im Hintergrund laufen).</summary>
     static FamilyTree FamParse(string file)
     {
-        FamImportOnUiThread = Avalonia.Threading.Dispatcher.UIThread.CheckAccess();
+        FamImportOnUiThread = Trendo.App.UiThread.CheckAccess(); // T-0807: legt keinen Dispatcher an
         if (!KreativSafe.LocalFile(file, Gedcom.MaxBytes)) throw new InvalidOperationException($"Wähle eine GEDCOM-Datei (.ged) auf diesem Rechner (höchstens {Gedcom.MaxBytes / 1_000_000} MB).");
         var t = FamilyKit.FromGedcom(File.ReadAllBytes(file));
         if (t.Persons.Count == 0 && t.Families.Count == 0) throw new InvalidDataException($"In „{Path.GetFileName(file)}“ stehen keine Personen. {t.ImportNote}");

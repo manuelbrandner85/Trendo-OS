@@ -147,7 +147,7 @@ public partial class MainWindow
         var idx = _scanSteps.IndexOf(text);
         if (idx < 0) { ScanStatus(text); return; }
         void Apply() { _scanStepIdx = idx; _scanStatus = text; if (CurrentView == "scan3d") Show("scan3d"); }
-        if (Dispatcher.UIThread.CheckAccess()) Apply(); else _ui.Post(Apply);
+        if (_ui.CheckAccess()) Apply(); else _ui.Post(Apply);
     }
 
     private void StopScan()
@@ -258,7 +258,7 @@ public partial class MainWindow
             foreach (var t in this.GetLogicalDescendants().OfType<TextBlock>())
                 if (t.Name == "scan-status") t.Text = text;
         }
-        if (Dispatcher.UIThread.CheckAccess()) Apply();
+        if (_ui.CheckAccess()) Apply();
         else _ui.Post(Apply);
     }
 }

@@ -17,7 +17,42 @@ namespace Trendo.App.Tests;
 
 public static class TestApp
 {
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+    public static AppBuilder BuildAvaloniaApp()
+    {
+        var b = AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+        // T-0807: als ALLERERSTER Schritt jeder Einrichtung (vor Laufzeit, Schrift, Zeichnen, Fenstern) den Dispatcher für den Thread der
+        // Testsitzung anlegen und prüfen, dass er ihm gehört. Begründung und Nachstellung: T0807AvaloniaStart_Ui.
+        var laufzeit = b.RuntimePlatformServicesInitializer;
+        return b.UseRuntimePlatformSubsystem(() => { DispatcherSichern(); laufzeit?.Invoke(); }, b.RuntimePlatformServicesName ?? "");
+    }
+
+    /// <summary>T-0807: Thread der Avalonia-Testsitzung (auf ihm laufen alle [AvaloniaFact]); null, bis der erste Oberflächentest begann.</summary>
+    public static Thread? SitzungsThread { get; private set; }
+
+    /// <summary>T-0807: wie oft ein fremder Thread den frisch zurückgesetzten Dispatcher übernommen hatte und der Testrahmen das behob.</summary>
+    public static int Uebernahmen => _uebernahmen;
+    static int _uebernahmen;
+
+    static readonly System.Reflection.MethodInfo ResetVorTest =
+        typeof(Dispatcher).GetMethod("ResetBeforeUnitTests", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)
+        ?? throw new InvalidOperationException("Avalonia: Dispatcher.ResetBeforeUnitTests fehlt – T-0807-Schutz im Testrahmen an die neue Avalonia-Version anpassen");
+
+    /// <summary>T-0807: Avalonia setzt vor jedem Oberflächentest <c>Dispatcher.UIThread</c> zurück und legt den neuen Dispatcher erst spät in der
+    /// Einrichtung an (<c>DefaultRenderLoop.Add</c>). Ein fremder Thread, der in dieser Lücke <c>Dispatcher.UIThread</c> anfasst, wird sonst
+    /// selbst zum „UI-Thread“ – der Testrahmen scheitert dann mit „The calling thread cannot access this object“. Hier holt sich die Sitzung den
+    /// Dispatcher sofort; hat ein fremder Thread im verbleibenden Augenblick gewonnen, wird erneut zurückgesetzt (wie Avalonia es selbst tut)
+    /// und neu angelegt. Am Programm ändert sich nichts.</summary>
+    static void DispatcherSichern()
+    {
+        SitzungsThread = Thread.CurrentThread;
+        for (var i = 0; i < 10_000; i++)
+        {
+            if (Dispatcher.UIThread.CheckAccess()) return;
+            Interlocked.Increment(ref _uebernahmen);
+            ResetVorTest.Invoke(null, null);
+        }
+        throw new InvalidOperationException("T-0807: Dispatcher wurde 10 000-mal hintereinander von einem fremden Thread übernommen");
+    }
 }
 
 public sealed class FakeLauncher : IProcessLauncher
