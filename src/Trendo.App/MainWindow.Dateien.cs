@@ -566,7 +566,7 @@ public partial class MainWindow
         if (FilesDir != PcPlace) DropTarget(area, areaDir);
         var areaMenu = new ContextMenu { Name = "fb-area-menu" }; foreach (var hm in HistoryItems()) areaMenu.Items.Add(hm); areaMenu.Items.Add(new Separator());
         area.ContextMenu = areaMenu;
-        foreach (var am in new[] { Mi("Neuer Ordner", () => FilesNewFolder()), Mi("Einfügen", FilesPaste), Mi("Aktualisieren", () => Show(FK)), Mi(view == "liste" ? "Als Symbole" : "Als Liste", () => { FilesView = view == "liste" ? "symbole" : "liste"; Show(FK); }) }) areaMenu.Items.Add(am);
+        foreach (var am in new[] { Mi("Neuer Ordner", () => FilesNewFolder(), "fb-area-newfolder"), Mi("Einfügen", FilesPaste, "fb-area-paste"), Mi("Aktualisieren", () => Show(FK), "fb-area-refresh"), Mi(view == "liste" ? "Als Symbole" : "Als Liste", () => { FilesView = view == "liste" ? "symbole" : "liste"; Show(FK); }, "fb-area-view") }) areaMenu.Items.Add(am);
 
         var count = FilesDir == PcPlace ? $"{Files.Drives().Count} Laufwerke" : $"{items.Count} {(items.Count == 1 ? "Element" : "Elemente")}" + (_fbSel.Count == 1 ? " · 1 Element ausgewählt" : _fbSel.Count > 1 ? $" · {_fbSel.Count} Elemente ausgewählt" : "");
         var status = new TextBlock { Name = "fb-status", Text = FilesMessage.Length > 0 ? count + "   ·   " + FilesMessage : count, FontSize = 11.5, Foreground = Muted, Margin = new Thickness(12, 4), VerticalAlignment = VerticalAlignment.Center };
@@ -582,7 +582,7 @@ public partial class MainWindow
                 var title = new TextBlock { Text = PlaceName(FilesDir), FontWeight = FontWeight.Bold, FontSize = 14, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0) };
                 var more = Tb("fb-more", G("⋯", 15), "Aktionen", () => { });
                 var macMenu = new MenuFlyout(); foreach (var hm in HistoryItems()) macMenu.Items.Add(hm); macMenu.Items.Add(new Separator()); more.Flyout = macMenu;
-                foreach (var am in new[] { Mi("Neuer Ordner", () => FilesNewFolder()), Mi("Umbenennen", () => { _fbRenaming = true; Show(FK); }), Mi("Kopieren", () => FilesCopy(false)), Mi("Ausschneiden", () => FilesCopy(true)), Mi("Einfügen", FilesPaste), Mi("In den Papierkorb legen", FilesTrash), Mi("Im System-Finder zeigen", () => { if (!_opt.Isolated) LaunchAs(CurDir); }) }) macMenu.Items.Add(am);
+                foreach (var am in new[] { Mi("Neuer Ordner", () => FilesNewFolder(), "fb-mi-newfolder"), Mi("Umbenennen", () => { _fbRenaming = true; Show(FK); }, "fb-mi-rename"), Mi("Kopieren", () => FilesCopy(false), "fb-mi-copy"), Mi("Ausschneiden", () => FilesCopy(true), "fb-mi-cut"), Mi("Einfügen", FilesPaste, "fb-mi-paste"), Mi("In den Papierkorb legen", FilesTrash, "fb-mi-trash"), Mi("Im System-Finder zeigen", () => { if (!_opt.Isolated) LaunchAs(CurDir); }, "fb-mi-system") }) macMenu.Items.Add(am);
                 var left = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center, Children = { back, fwd, title } };
                 if (WinCaps() is { } mcaps) { var sc = sideBox.Child; sideBox.Child = null; sideBox.Child = new DockPanel { Children = { DockTop(new Border { Height = 38, Child = mcaps }), sc! } }; Draggable(sideBox); } // Finder: Ampel oben in der Seitenleiste
                 var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Children = { viewBtn, sortBox, more, del, search } };
@@ -601,7 +601,7 @@ public partial class MainWindow
                 var pathPill = new Border { CornerRadius = new CornerRadius(8), Background = Brush.Parse(light ? "#14000000" : "#1AFFFFFF"), Padding = new Thickness(4, 0), Height = 34, Child = crumbs, VerticalAlignment = VerticalAlignment.Center };
                 var menu = Tb("fb-more", G("☰", 15), "Hauptmenü", () => { });
                 var gMenu = new MenuFlyout(); foreach (var hm in HistoryItems()) gMenu.Items.Add(hm); gMenu.Items.Add(new Separator()); menu.Flyout = gMenu;
-                foreach (var am in new[] { Mi("Neuer Ordner", () => FilesNewFolder()), Mi("Umbenennen …", () => { _fbRenaming = true; Show(FK); }), Mi("Kopieren", () => FilesCopy(false)), Mi("Ausschneiden", () => FilesCopy(true)), Mi("Einfügen", FilesPaste), Mi("In den Papierkorb verschieben", FilesTrash), Mi("Verborgene Dateien anzeigen", () => { Files.ShowHidden = !Files.ShowHidden; Show(FK); }) }) gMenu.Items.Add(am);
+                foreach (var am in new[] { Mi("Neuer Ordner", () => FilesNewFolder(), "fb-mi-newfolder"), Mi("Umbenennen …", () => { _fbRenaming = true; Show(FK); }, "fb-mi-rename"), Mi("Kopieren", () => FilesCopy(false), "fb-mi-copy"), Mi("Ausschneiden", () => FilesCopy(true), "fb-mi-cut"), Mi("Einfügen", FilesPaste, "fb-mi-paste"), Mi("In den Papierkorb verschieben", FilesTrash, "fb-mi-trash"), Mi("Verborgene Dateien anzeigen", () => { Files.ShowHidden = !Files.ShowHidden; Show(FK); }, "fb-mi-hidden") }) gMenu.Items.Add(am);
                 var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = {
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center, Children = { back, fwd } },
                     Pos(new Border { Margin = new Thickness(8, 0), Child = FilesSearchOpen || _fbQuery.Length > 0 ? SearchPill() : pathPill, HorizontalAlignment = HorizontalAlignment.Stretch }, 1),
@@ -658,11 +658,12 @@ public partial class MainWindow
             }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
             if (it.IsDir) DropTarget(b, p);
             var tabItem = Mi(_style == "mac" ? "In neuem Tab öffnen" : _style == "linux" ? "In neuem Reiter öffnen" : "In neuer Registerkarte öffnen", () => FilesNewTab(p)); tabItem.IsVisible = it.IsDir;
-            b.ContextMenu = new ContextMenu { Items = { Mi("Öffnen", () => FilesOpen(p)), tabItem, Mi("Ausschneiden", () => { if (!IsSel(p)) FilesSelected = p; FilesCopy(true); }), Mi("Kopieren", () => { if (!IsSel(p)) FilesSelected = p; FilesCopy(false); }),
-                Mi("Umbenennen", () => { FilesSelected = p; _fbRenaming = true; Show(FK); }), Mi(_style == "mac" ? "In den Papierkorb legen" : _style == "linux" ? "In den Papierkorb verschieben" : "Löschen", () => { if (!IsSel(p)) FilesSelected = p; FilesTrash(); }) } };
+            b.ContextMenu = new ContextMenu { Items = { Mi("Öffnen", () => FilesOpen(p), "fb-item-open"), tabItem, Mi("Ausschneiden", () => { if (!IsSel(p)) FilesSelected = p; FilesCopy(true); }, "fb-item-cut"), Mi("Kopieren", () => { if (!IsSel(p)) FilesSelected = p; FilesCopy(false); }, "fb-item-copy"),
+                Mi("Umbenennen", () => { FilesSelected = p; _fbRenaming = true; Show(FK); }, "fb-item-rename"), Mi(_style == "mac" ? "In den Papierkorb legen" : _style == "linux" ? "In den Papierkorb verschieben" : "Löschen", () => { if (!IsSel(p)) FilesSelected = p; FilesTrash(); }, "fb-item-trash") } };
             return b;
         }
-        static MenuItem Mi(string header, Action a) { var m = new MenuItem { Header = header }; m.Click += (_, _) => a(); return m; }
+        // T-0808 Korrektur M1: jeder Eintrag hat einen festen Namen – Claude findet ihn sonst nur über die Beschriftung, und die Zustimmungsliste greift nicht
+        static MenuItem Mi(string header, Action a, string? name = null) { var m = new MenuItem { Header = header, Name = name }; m.Click += (_, _) => a(); return m; }
 
         // Registerkartenleiste: Windows immer im Kopf (Karte mit runden oberen Ecken, „+“); Finder und GNOME erst ab zwei Tabs, gleich breit unter der Werkzeugleiste
         Control TabBar()

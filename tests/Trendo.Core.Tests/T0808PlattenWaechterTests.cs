@@ -18,9 +18,12 @@ namespace Trendo.Core.Tests;
 /// </list>
 /// <para>Jeder Fund muss in der zentralen Liste <see cref="ClaudeActions.PlattenKnoepfe"/> stehen (bzw. im Dateibaum-Muster) – oder hier unter
 /// <see cref="Ausnahmen"/>/<see cref="Intern"/> mit Grund (geprüft: nur eigene Zwischendateien, Ausgaben oder Rückgängig-Kopien von Trendo).</para>
-/// <para>Grenzen (ehrlich): Aufrufketten tiefer als eine App-Methode, mehrfach definierte Methodennamen (z. B. lokale <c>Run</c>/<c>B</c>), Knöpfe ohne Namen
-/// (für Claude ohnehin nicht erreichbar), Handler, die erst zur Laufzeit zusammengesetzt werden, und Kern-Methoden ohne Verb im Namen erkennt der Scan nicht.
-/// Er ersetzt keine Durchsicht, er hält nur den Stand fest und meldet Neues.</para></summary>
+/// <para>Stufe 2 (T-0808 Korrektur S3): Kern-Methoden mit Plattenwirkung werden über ihren Methodenkörper bestimmt (nicht über Verben im Namen); App-Aufrufe
+/// werden über <c>Klasse.Methode(</c> oder den deklarierten Typ des Empfängers (<c>SongLibrary Songs =&gt;</c>) zugeordnet. Kern-Methoden, die nur Trendo-eigene
+/// Dateien anfassen (Speichern über Zwischendatei, Rückgängig-Stände, Ausgaben), stehen mit Grund in <see cref="KernIntern"/>.</para>
+/// <para>Grenzen (ehrlich): Aufrufketten tiefer als eine App-Methode bzw. eine Kern-Methode, Empfänger ohne eindeutig deklarierten Typ (z. B. lokale Variablen),
+/// mehrfach definierte Methodennamen außerhalb ihrer Datei, Knöpfe ohne Namen (Brücke fragt bei ihnen immer, T-0808 M1), zur Laufzeit zusammengesetzte Namen
+/// („zip-conflict-“ + id) und Handler, die erst zur Laufzeit entstehen. Er ersetzt keine Durchsicht, er hält nur den Stand fest und meldet Neues.</para></summary>
 public class T0808PlattenWaechter(ITestOutputHelper log)
 {
     static string Repo() { var d = AppContext.BaseDirectory; while (!File.Exists(Path.Combine(d, "Trendo.sln"))) d = Path.GetDirectoryName(d)!; return d; }
@@ -31,7 +34,7 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
 
     static readonly Regex Disk = new(@"(?<![\w.])(File\.Delete|Directory\.Delete|File\.Move|Directory\.Move|File\.Replace|SafeFile\.Move|SafeFile\.MoveDirectory|RecycleBin\.Move|FileSystem\.Delete\w*)\s*\(|(File|Directory)Info\([^;\n]*\)\.(Delete|MoveTo)\(|SystemRecycle|SHFileOperation|(?<![\w.])File\.Copy\([^;\n]*,\s*(true|overwrite:\s*true)\s*\)");
     static readonly Regex TempLine = new(@"(?i)(tmp|temp|\.part\b|partfile|probe|lock|scratch|staging|partial|cache)");
-    static readonly Regex Qual = new(@"(?<![\w.])(Files\.(Trash|Rename|DeletePermanently|Paste|MoveAny|Restore)|CodeTreeOps\.(Delete|Rename)|Wissen\.Trash|CreationMappe\.Rename|PhotoOrganizer\.Run|Songs\.(Remove|Rename)|_core\.Projects\.Rename)\s*\(");
+    static readonly Regex Qual = new(@"(?<![\w.])(Files\.(Trash|Rename|DeletePermanently|Paste|MoveAny|Restore)|CodeTreeOps\.(Delete|Rename)|Wissen\.Trash|CreationSuite\.Rename|Renamer\.(Apply|Undo)|Archives\.(Unpack\w*|Pack)|PhotoOrganizer\.Run|Songs\.(Remove|Rename)|_core\.Projects\.Rename)\s*\(");
     static readonly Regex Verb = new("(?i)(delete|remove|trash|rename|move|purge|empty|clear|restore|reset|drop|quarantine|revert|discard|nuke|wipe|uninstall|recycle)");
     static readonly HashSet<string> Mehrdeutig = ["Remove", "Clear", "Move", "Drop", "Restore", "Revert", "Empty", "Rename", "Delete"]; // auch Listen/Dokumente – nur über Qual
     static readonly Regex Head = new(@"^[ \t]*(?:(?:public|private|internal|protected|static|async|override|partial|unsafe|readonly|new|virtual|sealed)[ \t]+)*([\w.]+(?:<[^>\n]*>)?(?:\[\])?\??)[ \t]+(\w+)(?:<[^>\n]*>)?[ \t]*\(", RegexOptions.Multiline);
@@ -76,6 +79,23 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["Move"] = "der Papierkorb-Helfer selbst (RecycleBin)",
     };
 
+    /// <summary>T-0808 S3: Kern-Methoden mit Plattenwirkung nur auf Trendo-eigenen Dateien (Speichern über Zwischendatei, Wiederherstellung, Downloads …).
+    /// „Klasse.*“ gilt für die ganze Klasse.</summary>
+    internal static readonly HashSet<string> KernIntern =
+    [
+        "AtomicFile.*", "CrashLog.*", "ProfileLock.*", "TempDir.*", "MpvSafe.*", // Speichern über Zwischendatei, eigene Protokolle/Sperren
+        "FolderSnapshot.*", "ExtensionResultUndo.*", "RechnungsBuchStore.*", "Shop.*", "WebDesignStates.*", "SelfHealer.*", "RunStore.*", "SichereDatei.*", "ProgramDocument.*", "ProgramLocks.*", // Rückgängig/Wiederherstellung/Sicherungskopien von Trendo
+        "PlanPhoto.*", "Foley.*", "SitePage.*", "CodeLernen.*", "ClaudeWeb.*", "CleanRoom.*", "ExtensionCatalog.*", "FreePort.RunAsync", "FreePort.Distribute", "GameAssets.*", "MixamoBlender.*", "MixamoUnreal.*",
+        "GameStudio.*", "GameRelease.*", "GameRuns.*", "UnrealGame.*", "UnrealNature.*", "UnrealPackage.*", "CaseStore.*", "ExternalApps.*", "PdfFormular.*", "PdfTools.*", "PodShopStore.*", "PodOrderStore.*", "PodPendingStore.*",
+        "VideoEnhance.*", "VideoEdit.*", "VideoProxy.*", "Multicam.*", "WebDesign.*", "WebDesignExport.*", "WebDesignModel.*", "WebsiteMedia.*", "WebsiteModels.*", "WebsiteStudio.*", "WebDesignAssets.*", "WebDesignCms.*", "WebDesignComponents.*", "WebDesignTokens.*",
+        "WebDesignI18n.Texts", "WebDesignI18n.AdoptProposal", "WebDesignI18n.Block", "WebDesignSite.WriteRaw", "WorkflowTaskPlan.*", "WorkflowEngine.*", "AgentCenter.*", "ForensicsLab.Add", "Ooxml.*", "DocVersions.*", "BusinessLaunch.*",
+        "FinanceExtra.*", "Ledger.*", "ModelConverter.*", "MediaFields.*", "StudioAgentsExport.*", "StudioMcp.*", "GameForge.*", "DevBuild.*", "CodeKiChange.*", "LicenseFetchAdapter.*", "DataLocation.*", "ClaudeDocs.Write",
+        "ResearchDesk.SetKeep", "VoiceBank.Delete", "BlenderLink.*", "PhoneTransfer.ReceiveAsync", "PhoneTransfer.Defuse", "GameLibrary.*", "FreeModels.*", "AssetLibrary.AddLocal", "AssetLibrary.Download", "KiModel.*", "MailStore.TryDelete",
+        // Programme/Erweiterungen einrichten oder schalten – Software-Regel T-0764 bzw. Freigabe (ApprovalGate)
+        "GitHubApps.*", "DependencyManager.*", "KiLibraryStore.*", "Software.InstallPortable", "Software.SetStartupEnabled", "Software.Writable", "ExtensionStore.SetEnabled", "ExtensionStore.RevokeRights", "ExtensionStore.PurgeLegacyCache",
+        "WebDesignMods.Install", "WebDesignMods.Prepare", "WebPublishing.*", "TileConsent.*", "ExtensionSandbox.*", "IntelligenceCore.ClearHistory",
+    ];
+
     /// <summary>Knöpfe, die der Scan meldet, die aber keine Nutzerdateien anfassen (geprüft in T-0808, Grund steht dabei).</summary>
     internal static readonly Dictionary<string, string> Ausnahmen = new()
     {
@@ -86,6 +106,13 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["claude-chat-del-no"] = "Nein – nichts passiert",
         ["fb-nuke-no"] = "Abbrechen – nichts passiert",
         ["ext-ask-no"] = "Nein – nur eigene Wartedatei",
+        ["ms-stem-get-*"] = "legt die getrennte Spur als neues Lied an (eigene Ausgabe)",
+        ["ms-stem-save"] = "speichert die Mischung als neues Lied; danach fällt nur die eigene Notsicherung weg",
+        ["vollpaket-install"] = "Installation – Software-Regel T-0764 und Freigabe",
+        ["disk-trash"] = "schaltet nur die Rückfrage scharf; gelöscht wird erst mit „disk-trash-yes“ (gekennzeichnet)",
+        ["photos-apply"] = "erster Klick fragt nur nach; ausgeführt wird mit „photos-apply-yes“ (gekennzeichnet)",
+        ["zip-unpack"] = "entpackt nur in neue Dateien; gibt es sie schon, fragt Trendo – „Ersetzen“ ist gekennzeichnet (zip-conflict-replace)",
+        ["zip-pack"] = "legt eine neue ZIP-Datei an; gibt es sie schon, fragt Trendo – „Ersetzen“ ist gekennzeichnet (zip-conflict-replace)",
         ["builder-page-del"] = "Seite im Dokument des Seitenbaukastens, rückgängig machbar (Namensgleichheit mit Notebook.DeletePage)",
         ["delete"] = "Eintrag des Dateibaum-Menüs, heißt dort „<präfix>-tree-delete“ – Dateibaum-Muster (T-0806)",
         ["ms-ctx-*"] = "Kontextmenü eines Lieds; der Eintrag „Löschen“ heißt „ms-ctx-*-delete“ und ist gekennzeichnet",
@@ -96,7 +123,11 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["mp4"] = "Export „Neuestes Video“ an den im Dialog gewählten Ort (Speichern unter)",
     };
 
-    internal sealed record Methode(string Datei, string Body, bool Ui);
+    internal sealed record Methode(string Datei, string Body, bool Ui, string Klasse);
+    static readonly Regex ClassDecl = new(@"\b(?:class|record|struct)\s+(\w+)");
+    static readonly Regex PropDecl = new(@"(?:public|private|internal|protected|readonly|static)\s+(?:(?:readonly|static|required)\s+)*([A-Z]\w+)\??\s+(_?[A-Za-z]\w*)\s*(?:=>|\{\s*get|=(?!=)|;)");
+    static readonly Regex InstCall = new(@"(?<![\w])(?:_core\.)?(_?[A-Za-z]\w*)\.(\w+)\s*\(");
+    static readonly Regex StaticCall = new(@"(?<![\w.])([A-Z]\w+)\.(\w+)\s*\(");
     internal sealed record Fund(string Name, string Ort, string Warum);
 
     static string Block(string t, int j)
@@ -138,14 +169,27 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
     {
         var all = new Dictionary<string, List<Methode>>();
         foreach (var (f, t) in src)
+        {
+            // Typen mit ihrem Block (innerster Typ, der die Methode umschließt – verschachtelte Records ohne Körper zählen nicht)
+            var classes = new List<(int Start, int End, string Value)>();
+            foreach (Match c in ClassDecl.Matches(t))
+            {
+                var b = t.IndexOf('{', c.Index); var semi = t.IndexOf(';', c.Index);
+                if (b < 0 || (semi >= 0 && semi < b)) continue;
+                var d = 0; var end = t.Length;
+                for (var q = b; q < t.Length; q++) { if (t[q] == '{') d++; else if (t[q] == '}' && --d == 0) { end = q; break; } }
+                classes.Add((b, end, c.Groups[1].Value));
+            }
             foreach (Match m in Head.Matches(t))
             {
                 var name = m.Groups[2].Value; if (Keyword.Contains(name)) continue;
                 var e = Close(t, m.Index + m.Length - 1) + 1; var k = e;
                 while (k < t.Length && char.IsWhiteSpace(t[k])) k++;
                 if (k >= t.Length || !(t[k] == '{' || (t[k] == '=' && k + 1 < t.Length && t[k + 1] == '>'))) continue;
-                (all.TryGetValue(name, out var l) ? l : all[name] = []).Add(new(f, Block(t, k), UiType.IsMatch(m.Groups[1].Value)));
+                var klasse = classes.Where(c => c.Start < m.Index && m.Index < c.End).OrderByDescending(c => c.Start).FirstOrDefault().Value ?? "";
+                (all.TryGetValue(name, out var l) ? l : all[name] = []).Add(new(f, Block(t, k), UiType.IsMatch(m.Groups[1].Value), klasse));
             }
+        }
         return all;
     }
 
@@ -154,17 +198,35 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
     {
         var app = Load("Trendo.App"); var core = Load("Trendo.Core");
         var cm = Methods(core); var am = Methods(app);
-        var coreDisk = cm.Where(kv => Verb.IsMatch(kv.Key) && !Mehrdeutig.Contains(kv.Key) && kv.Value.Any(x => Hits(x.Body).Count > 0)).Select(kv => kv.Key).ToHashSet();
-        List<string> Effect(string body) => [.. Hits(body), .. DotCall.Matches(body).Select(m => m.Groups[1].Value).Where(coreDisk.Contains).Select(n => "." + n), .. Qual.Matches(body).Select(m => m.Groups[1].Value)];
+        // T-0808 Korrektur S3, Stufe 2: Kern-Methoden mit Plattenwirkung über ihren Körper (File/Directory.Delete/Move/Replace, SafeFile, Papierkorb,
+        // File.Copy überschreibend) – nicht über Verben im Namen. Eine Ebene innerhalb des Kerns (Aufruf einer solchen Methode derselben Klasse oder Klasse.Methode).
+        var coreDirect = cm.SelectMany(kv => kv.Value.Where(x => x.Klasse.Length > 0 && x.Klasse != kv.Key && Hits(x.Body).Count > 0).Select(x => (x.Klasse, Name: kv.Key))).ToHashSet();
+        var coreBody = new HashSet<(string Klasse, string Name)>(coreDirect);
+        coreBody.RemoveWhere(c => KernIntern.Contains(c.Klasse + "." + c.Name) || KernIntern.Contains(c.Klasse + ".*"));
+        // Stufe 1 (zusätzlich, Aufrufe ohne bekannten Typ): Verb im Namen und die Plattenwirkung direkt im eigenen Körper
+        var verbDisk = coreDirect.Where(coreBody.Contains).Select(c => c.Name).Where(n => Verb.IsMatch(n) && !Mehrdeutig.Contains(n)).ToHashSet();
+        // Instanz-Aufrufe „x.Name(“: Typ von x über Deklarationen von Eigenschaften/Feldern in App und Kern („SongLibrary Songs =>“, „FileBrowser Files“);
+        // mehrdeutige Namen (verschiedene Typen) zählen nicht
+        var types = new Dictionary<string, HashSet<string>>();
+        foreach (var t in app.Values.Concat(core.Values))
+            foreach (Match m in PropDecl.Matches(t)) (types.TryGetValue(m.Groups[2].Value, out var h) ? h : types[m.Groups[2].Value] = []).Add(m.Groups[1].Value);
+        string? TypeOf(string recv) => types.TryGetValue(recv, out var h) && h.Count == 1 ? h.First() : null;
+        List<string> Effect(string body) => [.. Hits(body),
+            .. StaticCall.Matches(body).Where(m => coreBody.Contains((m.Groups[1].Value, m.Groups[2].Value))).Select(m => m.Groups[1].Value + "." + m.Groups[2].Value),
+            .. DotCall.Matches(body).Select(m => m.Groups[1].Value).Where(verbDisk.Contains).Select(n => "." + n), // zusätzlich: Verb im Namen (Stufe 1)
+            .. InstCall.Matches(body).Where(m => TypeOf(m.Groups[1].Value) is { } ty && coreBody.Contains((ty, m.Groups[2].Value))).Select(m => TypeOf(m.Groups[1].Value) + "." + m.Groups[2].Value),
+            .. Qual.Matches(body).Select(m => m.Groups[1].Value)];
         // direkte Methoden: eindeutig definiert, keine Oberflächen-Bauer, nicht als intern geprüft
         var direct = am.Where(kv => kv.Value.Count == 1 && !kv.Value[0].Ui && !Intern.ContainsKey(kv.Key) && Effect(kv.Value[0].Body).Count > 0).Select(kv => kv.Key).ToHashSet();
         var disk = new HashSet<string>(direct);
         foreach (var (n, l) in am)
             if (l.Count == 1 && !l[0].Ui && !Intern.ContainsKey(n) && Call.Matches(l[0].Body).Any(m => direct.Contains(m.Groups[1].Value))) disk.Add(n);
-        string? Why(string body)
+        // mehrfach definierte Namen (lokale Funktionen wie „Commit“): die Definition in derselben Datei zählt, wenn sie dort eindeutig ist (eine Ebene)
+        var perFile = am.SelectMany(kv => kv.Value.Where(x => !x.Ui && !Intern.ContainsKey(kv.Key)).GroupBy(x => x.Datei).Where(g => g.Count() == 1 && Effect(g.First().Body).Count > 0).Select(g => (g.Key, kv.Key))).ToHashSet();
+        string? Why(string body, string file)
         {
             var e = Effect(body);
-            var via = Call.Matches(body).Select(m => m.Groups[1].Value).Concat(Ident.Matches(body).Select(m => m.Groups[1].Value)).Where(disk.Contains).Distinct().ToList();
+            var via = Call.Matches(body).Select(m => m.Groups[1].Value).Concat(Ident.Matches(body).Select(m => m.Groups[1].Value)).Where(n => disk.Contains(n) || perFile.Contains((file, n))).Distinct().ToList();
             return e.Count + via.Count == 0 ? null : string.Join(",", e.Concat(via).Distinct());
         }
         static int Line(string t, int i) => t.Take(i).Count(c => c == '\n') + 1;
@@ -176,18 +238,18 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
             {
                 var seg = t.Substring(m.Index + m.Length, Math.Min(8000, t.Length - m.Index - m.Length));
                 var h = Regex.Match(seg, @"\b" + Regex.Escape(m.Groups[1].Value) + @"\.(Click|IsCheckedChanged)\s*\+=\s*");
-                if (h.Success && Why(Block(seg, h.Index + h.Length)) is { } w) found.Add(new(Pattern(m.Groups[2].Value), $"{Path.GetFileName(f)}:{Line(t, m.Index)}", w));
+                if (h.Success && Why(Block(seg, h.Index + h.Length), f) is { } w) found.Add(new(Pattern(m.Groups[2].Value), $"{Path.GetFileName(f)}:{Line(t, m.Index)}", w));
             }
             foreach (Match m in Helper.Matches(t))
             {
                 if (KeinHelfer.Contains(m.Groups[1].Value)) continue;
                 var p = t.IndexOf('(', m.Index); var args = t[p..(Close(t, p) + 1)];
-                if (Why(args) is { } w) found.Add(new(Pattern(m.Groups[2].Value), $"{Path.GetFileName(f)}:{Line(t, m.Index)}", w));
+                if (Why(args, f) is { } w) found.Add(new(Pattern(m.Groups[2].Value), $"{Path.GetFileName(f)}:{Line(t, m.Index)}", w));
             }
             foreach (Match m in Tuple.Matches(t))
             {
                 var p = m.Index; var tup = t[p..(Close(t, p) + 1)];
-                if (Why(tup) is { } w) found.Add(new("*-" + m.Groups[1].Value, $"{Path.GetFileName(f)}:{Line(t, m.Index)}", w));
+                if (Why(tup, f) is { } w) found.Add(new("*-" + m.Groups[1].Value, $"{Path.GetFileName(f)}:{Line(t, m.Index)}", w));
             }
         }
         // nur Namen, die wie Element-Namen aussehen (Kleinbuchstaben, Ziffern, Bindestrich, *) – Beschriftungen von Abschnitten und Karten sind keine Knöpfe

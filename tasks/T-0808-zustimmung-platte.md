@@ -13,3 +13,4 @@
 - [x] gezielte Läufe, `T0777StilleTests`, T-0806-Tests grün
 **Nicht tun:** Volltest, Claude-Echtlauf, Push nach main, Merge, Release, neue Rückfragen für eigene Klicks.
 **Am Ende:** Branch pushen, Bericht `tasks/T-0808-zustimmung-platte.bericht.md`.
+**Korrekturrunde:** Gegenprüfung M1–M4, S1–S4, H1, H-klein (siehe Bericht); zusätzlich `MainWindow.Dateien.cs`, `MainWindow.KreativStudios2.cs`, `KreativStudios2UiTests.cs`.

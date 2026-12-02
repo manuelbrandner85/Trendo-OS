@@ -1,0 +1,40 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0808 Dateien (Windows, Mac, GNOME): Claude darf ausschneiden; Einfügen (auch über die Beschriftung „Einfügen“ im „⋯“/„☰“-Menü) und In den Papierkorb nur mit Ja; ohne Ja bleibt alles; eigene Klicks wie bisher [FAIL]
+      mac: Ausschneiden
+      Stack Trace:
+        tests\Trendo.App.Tests\T0808ZustimmungPlatteUiTests.cs(136,0): at Trendo.App.Tests.T0808ZustimmungPlatte_Ui.Dateien_paste_and_delete()
+        --- End of stack trace from previous location ---
+    T-0808 Korrektur M2: Alltag › Dateien „Viele Dateien umbenennen“ – Claude nur mit Ja; ohne Ja bleiben die Namen; eigener Klick auf „Rückgängig“ wie bisher [FAIL]
+      Umbenennen lief ohne Zustimmung: {"ok":true,"seite":"alltag-dateien","meldung":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0808ZustimmungPlatteUiTests.cs(203,0): at Trendo.App.Tests.T0808ZustimmungPlatte_Ui.Alltag_ren_apply()
+        --- End of stack trace from previous location ---
+    T-0808 Korrektur H1: MCP-Werkzeug „exportieren“ überschreibt keine vorhandene Datei – zweiter Export bekommt „name (2)“ [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "MEINE NOTIZEN"
+      Actual:   "# Münzjäger\n\n**Umfang:** Retro (2D-Pixel) · **Genr"···
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0808ZustimmungPlatteUiTests.cs(230,0): at Trendo.App.Tests.T0808ZustimmungPlatte_Ui.Export_tool_never_overwrites()
+        --- End of stack trace from previous location ---
+    T-0808 Korrektur M1/S4: Menüeintrag ohne Namen fragt immer („keine feste Kennung“); Spiegel-Eintrag im Systemmenü (OsSpiegel) eines Plattenknopfs fragt wie der Knopf – ohne Ja passiert nichts [FAIL]
+      Assert.True() Failure
+      Expected: True
+      Actual:   False
+      Stack Trace:
+        tests\Trendo.App.Tests\T0808ZustimmungPlatteUiTests.cs(181,0): at Trendo.App.Tests.T0808ZustimmungPlatte_Ui.Unnamed_and_mirror_menu_items_ask()
+        --- End of stack trace from previous location ---
+    T-0808 Fotos ordnen: „Einsortieren …“ fragt in der Oberfläche nur nach, „Ja, 3 Fotos kopieren“ (photos-apply-yes) braucht Claudes Zustimmung – eine Rückfrage je Vorgang; ohne Ja entsteht im Ziel nichts; eigener Klick wie bisher [FAIL]
+      Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stack Trace:
+        tests\Trendo.App.Tests\T0808ZustimmungPlatteUiTests.cs(98,0): at Trendo.App.Tests.T0808ZustimmungPlatte_Ui.Photos_apply()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'f8f5707235010910fd3f3dbb880956ec373822b4b32ebcccd5bc581238681f05')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 8, Errors: 0, Failed: 5, Skipped: 0, Not Run: 0, Time: 21,264s

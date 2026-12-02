@@ -77,7 +77,7 @@ public class T0808ZustimmungPlatte_Ui
         finally { w.ClaudeConsentOverride = null; w.ExportRecycleOverride = null; w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0808 Fotos ordnen: „Einsortieren“ / „Ja, 3 Fotos kopieren“ – Claude nur mit Ja; ohne Ja entsteht im Ziel nichts; der eigene Klick sortiert wie bisher ein")]
+    [AvaloniaFact(DisplayName = "T-0808 Fotos ordnen: „Einsortieren …“ fragt in der Oberfläche nur nach, „Ja, 3 Fotos kopieren“ (photos-apply-yes) braucht Claudes Zustimmung – eine Rückfrage je Vorgang; ohne Ja entsteht im Ziel nichts; eigener Klick wie bisher")]
     public async Task Photos_apply()
     {
         var (w, _, root) = Ui.Open(); Directory.CreateDirectory(root);
@@ -94,66 +94,144 @@ public class T0808ZustimmungPlatte_Ui
             var asks = new List<string>(); var yes = false;
             w.ClaudeConsentOverride = what => { asks.Add(what); return Task.FromResult(yes); };
             var m = w.ClaudeBridgeForTest(Path.Combine(root, "bruecke"), K);
-            Assert.True(Failed(await Call(m, "klicken", Ziel("photos-apply"))), "Einsortieren lief ohne Zustimmung");
-            Assert.Single(asks); Assert.Contains("Fotos in Ordner verschieben oder kopieren", asks[0]);
-            w.Show(K); Settle();
-            // auch die Bestätigung „Ja, 3 Fotos kopieren“ (zweiter Klick) braucht das Ja – ohne Ja kein Ziel
-            yes = true; Assert.False(Failed(await Call(m, "klicken", Ziel("photos-apply")))); w.Show(K); Settle();
-            Assert.StartsWith("Ja, 3 Fotos kopieren", w.Find<Button>("photos-apply").Content?.ToString());
-            yes = false; Assert.True(Failed(await Call(m, "klicken", Ziel("photos-apply"))));
+            // erster Klick: nur die Nachfrage der Oberfläche – keine Rückfrage an Claude, nichts auf der Platte
+            Assert.False(Failed(await Call(m, "klicken", Ziel("photos-apply")))); w.Show(K); Settle();
+            Assert.Empty(asks); Assert.False(Directory.Exists(dst));
+            Assert.StartsWith("Ja, 3 Fotos kopieren", w.Find<Button>("photos-apply-yes").Content?.ToString());
+            Assert.True(Failed(await Call(m, "klicken", Ziel("photos-apply-yes"))), "Einsortieren lief ohne Zustimmung");
+            Assert.Contains("Fotos in Ordner verschieben oder kopieren", Assert.Single(asks));
             Assert.False(Directory.Exists(dst) && Directory.EnumerateFiles(dst, "*", SearchOption.AllDirectories).Any(), "ohne Ja wurde einsortiert");
             yes = true; w.Show(K); Settle();
-            Assert.False(Failed(await Call(m, "klicken", Ziel("photos-apply")))); Settle();
+            Assert.False(Failed(await Call(m, "klicken", Ziel("photos-apply-yes")))); Settle();
             Assert.Equal(3, Directory.EnumerateFiles(dst, "*.jpg", SearchOption.AllDirectories).Count());
-            Assert.Equal(4, asks.Count);
+            Assert.Equal(2, asks.Count); // eine abgelehnte, eine erteilte Rückfrage – keine doppelte je Vorgang
             // der Nutzer selbst: zwei Klicks wie bisher, keine Rückfrage an Claude
             w.ClaudeConsentOverride = what => throw new InvalidOperationException("eigener Klick darf nicht fragen: " + what);
             Directory.Delete(dst, true);
             t = w.PhotosScan(w.ProgramActive(K)!); WaitFor(() => t.IsCompleted); w.Show(K); Settle();
-            w.Find<Button>("photos-apply").Press(); Settle(); w.Find<Button>("photos-apply").Press(); Settle();
+            w.Find<Button>("photos-apply").Press(); Settle(); w.Find<Button>("photos-apply-yes").Press(); Settle();
             Assert.Equal(3, Directory.EnumerateFiles(dst, "*.jpg", SearchOption.AllDirectories).Count());
         }
         finally { MainWindow.FolderPickOverride = null; w.ClaudeConsentOverride = null; w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0808 Dateien: Claude darf ausschneiden (nichts passiert auf der Platte), „Einfügen“ (verschieben) und „Löschen“ nur mit Ja; ohne Ja bleibt alles; eigene Klicks wie bisher")]
+    static MainWindow Switch(MainWindow w, string style) { w.Show("settings"); Settle(); w.Find<Button>("style-" + style).Press(); Settle(); var n = w.ReopenedAs ?? w; Settle(); return n; }
+
+    [AvaloniaFact(DisplayName = "T-0808 Dateien (Windows, Mac, GNOME): Claude darf ausschneiden; Einfügen (auch über die Beschriftung „Einfügen“ im „⋯“/„☰“-Menü) und In den Papierkorb nur mit Ja; ohne Ja bleibt alles; eigene Klicks wie bisher")]
     public async Task Dateien_paste_and_delete()
+    {
+        var (w0, _, root) = Ui.Open(); var w = w0;
+        try
+        {
+            foreach (var (style, cut, paste, trash) in new[] { ("windows", "fb-cut", "fb-paste", "fb-delete"), ("mac", "Ausschneiden", "Einfügen", "fb-mi-trash"), ("linux", "fb-mi-cut", "fb-mi-paste", "In den Papierkorb verschieben") })
+            {
+                w = Switch(w, style); Assert.Equal(style, MainWindow.StyleNow);
+                w.Show("dateien"); Settle();
+                var home = w.Files.Home; var docs = w.Files.KnownFolders().First(k => k.Id == "dokumente").Path;
+                var f = Path.Combine(home, $"Rechnung-{style}.txt"); File.WriteAllText(f, "Betrag 12,50");
+                w.FilesGo(home); Settle(); w.FilesSelected = f; w.Show("dateien"); Settle();
+                var asks = new List<string>(); var yes = false;
+                w.ClaudeConsentOverride = what => { asks.Add(what); return Task.FromResult(yes); };
+                var m = w.ClaudeBridgeForTest(Path.Combine(root, "bruecke-" + style), "dateien");
+                Assert.False(Failed(await Call(m, "klicken", Ziel(cut))), style + ": Ausschneiden"); Assert.Empty(asks); // merkt nur vor
+                w.FilesGo(docs); Settle();
+                var r = await Call(m, "klicken", Ziel(paste));
+                Assert.True(Failed(r), $"{style}: Einfügen (Verschieben) lief ohne Zustimmung: " + Text(r));
+                Assert.True(File.Exists(f)); Assert.False(File.Exists(Path.Combine(docs, Path.GetFileName(f))));
+                Assert.Contains("verschieben oder kopieren", Assert.Single(asks));
+                yes = true; w.Show("dateien"); Settle();
+                Assert.False(Failed(await Call(m, "klicken", Ziel(paste))), style + ": Einfügen mit Ja");
+                var moved = Path.Combine(docs, Path.GetFileName(f));
+                Assert.False(File.Exists(f)); Assert.True(File.Exists(moved));
+                yes = false; w.FilesSelected = moved; w.Show("dateien"); Settle();
+                Assert.True(Failed(await Call(m, "klicken", Ziel(trash))), style + ": Löschen ohne Ja"); Assert.True(File.Exists(moved));
+                Assert.Contains("in den Papierkorb legen", asks[^1]);
+                yes = true; w.FilesSelected = moved; w.Show("dateien"); Settle();
+                Assert.False(Failed(await Call(m, "klicken", Ziel(trash)))); Assert.False(File.Exists(moved)); Assert.Contains("Papierkorb", w.FilesMessage);
+                Assert.Equal(4, asks.Count);
+                // der Nutzer selbst
+                w.ClaudeConsentOverride = what => throw new InvalidOperationException("eigener Klick darf nicht fragen: " + what);
+                var g = Path.Combine(docs, $"Brief-{style}.txt"); File.WriteAllText(g, "x");
+                w.FilesGo(docs); Settle(); w.FilesSelected = g; w.Show("dateien"); Settle();
+                w.FilesTrash(); Settle();
+                Assert.False(File.Exists(g));
+                w.ClaudeConsentOverride = null;
+            }
+        }
+        finally { try { w = Switch(w, "trendo"); } catch (InvalidOperationException) { } w.ClaudeConsentOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0808 Korrektur M1/S4: Menüeintrag ohne Namen fragt immer („keine feste Kennung“); Spiegel-Eintrag im Systemmenü (OsSpiegel) eines Plattenknopfs fragt wie der Knopf – ohne Ja passiert nichts")]
+    public async Task Unnamed_and_mirror_menu_items_ask()
+    {
+        var (w0, _, root) = Ui.Open(); var w = w0;
+        try
+        {
+            w = Switch(w, "mac");
+            w.Show("dateien"); Settle();
+            var a = Path.Combine(root, "a.txt"); var b = Path.Combine(root, "b.txt"); File.WriteAllText(a, "a"); File.WriteAllText(b, "b");
+            w.FilesGo(root); Settle(); w.FilesSelected = b; w.Show("dateien"); Settle(); // „In den Papierkorb“ ist nur mit Auswahl frei
+            var more = V<Button>(w, "fb-more"); var flyout = (MenuFlyout)more.Flyout!;
+            var unnamed = new MenuItem { Header = "Testeintrag ohne Namen" }; unnamed.Click += (_, _) => File.Delete(a);
+            var mirror = new MenuItem { Name = "menu-zz-test", Header = "Spiegel", Tag = new MainWindow.OsSpiegel(V<Button>(w, "fb-delete")) }; mirror.Click += (_, _) => File.Delete(b);
+            flyout.Items.Add(unnamed); flyout.Items.Add(mirror); Settle();
+            var asks = new List<string>();
+            w.ClaudeConsentOverride = what => { asks.Add(what); return Task.FromResult(false); };
+            var m = w.ClaudeBridgeForTest(Path.Combine(root, "bruecke"), "dateien");
+            Assert.True(Failed(await Call(m, "klicken", Ziel("Testeintrag ohne Namen")))); Assert.True(File.Exists(a));
+            Assert.Contains("keine feste Kennung", Assert.Single(asks));
+            Assert.True(Failed(await Call(m, "klicken", Ziel("menu-zz-test")))); Assert.True(File.Exists(b));
+            Assert.Contains("in den Papierkorb legen", asks[^1]);
+        }
+        finally { try { w = Switch(w, "trendo"); } catch (InvalidOperationException) { } w.ClaudeConsentOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0808 Korrektur M2: Alltag › Dateien „Viele Dateien umbenennen“ – Claude nur mit Ja; ohne Ja bleiben die Namen; eigener Klick auf „Rückgängig“ wie bisher")]
+    public async Task Alltag_ren_apply()
     {
         var (w, _, root) = Ui.Open();
         try
         {
-            w.Show("dateien"); Settle();
-            var home = w.Files.Home; var docs = w.Files.KnownFolders().First(k => k.Id == "dokumente").Path;
-            var f = Path.Combine(home, "Rechnung.txt"); File.WriteAllText(f, "Betrag 12,50");
-            w.FilesGo(home); Settle(); w.FilesSelected = f; w.Show("dateien"); Settle();
+            var dir = Path.Combine(w.Files.Home, "urlaub"); Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "a.jpg"), "a"); File.WriteAllText(Path.Combine(dir, "b.jpg"), "b");
+            w.Show("alltag-dateien"); Settle();
+            w.Find<TextBox>("ren-folder").Text = dir; w.Find<TextBox>("ren-pattern").Text = "Urlaub_{n:000}";
             var asks = new List<string>(); var yes = false;
             w.ClaudeConsentOverride = what => { asks.Add(what); return Task.FromResult(yes); };
-            var m = w.ClaudeBridgeForTest(Path.Combine(root, "bruecke"), "dateien");
-            Assert.False(Failed(await Call(m, "klicken", Ziel("fb-cut")))); Assert.Empty(asks); // Ausschneiden merkt nur vor
-            w.FilesGo(docs); Settle();
-            var r = await Call(m, "klicken", Ziel("fb-paste"));
-            Assert.True(Failed(r), "Einfügen (Verschieben) lief ohne Zustimmung: " + Text(r));
-            Assert.True(File.Exists(f)); Assert.False(File.Exists(Path.Combine(docs, "Rechnung.txt")));
-            Assert.Contains("verschieben oder kopieren", Assert.Single(asks));
-            yes = true; w.Show("dateien"); Settle();
-            Assert.False(Failed(await Call(m, "klicken", Ziel("fb-paste"))));
-            var moved = Path.Combine(docs, "Rechnung.txt");
-            Assert.False(File.Exists(f)); Assert.True(File.Exists(moved));
-            // Löschen: ohne Ja bleibt die Datei, mit Ja Papierkorb
-            yes = false; w.FilesSelected = moved; w.Show("dateien"); Settle();
-            Assert.True(Failed(await Call(m, "klicken", Ziel("fb-delete")))); Assert.True(File.Exists(moved));
-            Assert.Contains("in den Papierkorb legen", asks[^1]);
-            yes = true; w.FilesSelected = moved; w.Show("dateien"); Settle();
-            Assert.False(Failed(await Call(m, "klicken", Ziel("fb-delete")))); Assert.False(File.Exists(moved)); Assert.Contains("Papierkorb", w.FilesMessage);
-            Assert.Equal(4, asks.Count);
-            // der Nutzer selbst
+            var m = w.ClaudeBridgeForTest(Path.Combine(root, "bruecke"), "alltag-dateien");
+            var r = await Call(m, "klicken", Ziel("ren-apply"));
+            Assert.True(Failed(r), "Umbenennen lief ohne Zustimmung: " + Text(r));
+            Assert.True(File.Exists(Path.Combine(dir, "a.jpg"))); Assert.False(File.Exists(Path.Combine(dir, "Urlaub_001.jpg")));
+            Assert.Contains("viele Dateien auf einmal umbenennen", Assert.Single(asks));
+            yes = true;
+            Assert.False(Failed(await Call(m, "klicken", Ziel("ren-apply"))));
+            Assert.True(File.Exists(Path.Combine(dir, "Urlaub_001.jpg"))); Assert.False(File.Exists(Path.Combine(dir, "a.jpg")));
             w.ClaudeConsentOverride = what => throw new InvalidOperationException("eigener Klick darf nicht fragen: " + what);
-            var g = Path.Combine(docs, "Brief.txt"); File.WriteAllText(g, "x");
-            w.FilesGo(docs); Settle(); w.FilesSelected = g; w.Show("dateien"); Settle();
-            w.Find<Button>("fb-delete").Press(); Settle();
-            Assert.False(File.Exists(g));
+            w.Find<Button>("ren-undo").Press(); Settle();
+            Assert.True(File.Exists(Path.Combine(dir, "a.jpg")));
         }
         finally { w.ClaudeConsentOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0808 Korrektur H1: MCP-Werkzeug „exportieren“ überschreibt keine vorhandene Datei – zweiter Export bekommt „name (2)“")]
+    public async Task Export_tool_never_overwrites()
+    {
+        var (w, _, root) = Ui.Open();
+        var folder = Path.Combine(root, "export-projekt"); Directory.CreateDirectory(folder);
+        try
+        {
+            const string GK = "spiele-programm";
+            w.Show(GK); Settle();
+            var m = w.ClaudeBridgeForTest(folder, GK, "chat-1");
+            Assert.False(Failed(await Call(m, "programm_oeffnen", new System.Text.Json.Nodes.JsonObject { ["programm"] = GK, ["vorlage"] = "retro-plattform", ["neu"] = true })));
+            var first = Path.Combine(folder, "bibel.md"); File.WriteAllText(first, "MEINE NOTIZEN");
+            var r = await Call(m, "exportieren", new System.Text.Json.Nodes.JsonObject { ["format"] = "bible", ["datei"] = "bibel.md" });
+            Assert.False(Failed(r), Text(r));
+            Assert.Equal("MEINE NOTIZEN", File.ReadAllText(first)); // vorhandene Datei unverändert
+            Assert.True(File.Exists(Path.Combine(folder, "bibel (2).md")), "kein freier Name: " + string.Join(", ", Directory.GetFiles(folder).Select(Path.GetFileName)));
+            Assert.Contains("bibel (2).md", Text(r));
+        }
+        finally { w.Close(); }
     }
 
     [AvaloniaFact(DisplayName = "T-0808 Plan-Weg: Claude plant „🗑“ bei Meine Exporte – auch im Modus „ohne Klicks“ erst die Plan-Karte mit „⚠ ändert Dateien: …“; vor „Ausführen“ bleibt die Datei, danach liegt sie im Papierkorb")]

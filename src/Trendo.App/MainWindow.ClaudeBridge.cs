@@ -248,7 +248,7 @@ public partial class MainWindow
             {
                 var spec = BridgeSpec(run, a); var doc = BridgeOpenDoc(spec);
                 var export = spec.Exports.FirstOrDefault(x => x.Name == Need(a, "format") || x.Label.Equals(Need(a, "format"), StringComparison.OrdinalIgnoreCase)) ?? throw new ArgumentException("Dieses Format gibt es nicht.");
-                var path = BridgeInside(run, Need(a, "datei"));
+                var path = Trendo.Core.Sys.PdfTools.Free(BridgeInside(run, Need(a, "datei"))); // T-0808 Korrektur H1: vorhandene Datei nie überschreiben – „name (2).endung“
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 var note = export.Write(doc, path);
                 BigExported(spec.Key, doc, File.Exists(note) ? note : path); // T-0743: Ergebnis zurück an die Karte eines Großprojekts
@@ -287,9 +287,12 @@ public partial class MainWindow
         // T-0802: gesperrt oder ausgeblendet (auch über eine Elternfläche oder den gespiegelten Knopf) – nicht bedienbar, nichts passiert
         if (!ClaudeBedienbar(c)) return McpResult.Fail("Dieses Element ist gerade gesperrt oder ausgeblendet – nicht bedienbar.");
         // T-0808: Knopf mit Wirkung auf der Platte (zentrale Liste) – immer fragen, mit der Wirkung in Alltagswörtern („Claude möchte … löschen – erlauben?“)
-        var platte = ClaudeActions.DiskEffectText(name);
+        var platte = ClaudeActions.DiskEffectText(name)
+            ?? (c is MenuItem { Tag: OsSpiegel sp } ? ClaudeActions.DiskEffectText(sp.Knopf.Name) : null); // T-0808 Korrektur S4: Spiegel im Systemmenü wirkt wie sein Knopf
         if (platte is not null) what = $"{platte} (Knopf „{BridgeLabel(c)}“)";
-        if ((_core.Approvals.Pending().Count > 0 || ClaudeActions.NeedsConsent(BridgeLabel(c), name, BridgeDoc(run) is not null)) && !await BridgeConsent(run, what, platte is not null)) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
+        // T-0808 Korrektur M1: Menüeintrag ohne festen Namen – nicht prüfbar, ob er Dateien ändert, deshalb immer nachfragen
+        else if (c is MenuItem && string.IsNullOrEmpty(name)) { platte = $"den Menüeintrag „{BridgeLabel(c)}“ drücken (er hat keine feste Kennung und könnte Dateien ändern)"; what = platte; }
+        if ((_core.Approvals.Pending().Count > 0 || platte is not null || ClaudeActions.NeedsConsent(BridgeLabel(c), name, BridgeDoc(run) is not null)) && !await BridgeConsent(run, what, platte is not null)) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
         return null;
     }
 
@@ -298,7 +301,9 @@ public partial class MainWindow
     {
         if (_core.Approvals.Halted || _core.Approvals.Pending().Count > 0 || ClaudeBlockedPages.Contains(page) || ClaudeSensitivePages.Contains(page)) return false;
         var undoable = Programs.ContainsKey(page) && ProgramActive(page) is not null;
-        return steps.All(s => !ClaudeActions.StepRisky(s, state) && !ClaudeActions.NeedsConsent(ClaudeActions.Describe(s, state), s.Target, undoable)
+        var root = ActivePageRoot;
+        bool Spiegel(string target) => root is not null && PageControls(root).OfType<MenuItem>().Any(m => m.Name == target && m.Tag is OsSpiegel sp && ClaudeActions.DiskEffect(sp.Knopf.Name)); // T-0808 Korrektur S4
+        return steps.All(s => !ClaudeActions.StepRisky(s, state) && !ClaudeActions.NeedsConsent(ClaudeActions.Describe(s, state), s.Target, undoable) && !Spiegel(s.Target)
             && !s.Target.StartsWith("claude-", StringComparison.Ordinal) && !s.Target.StartsWith("ki-cloud-use-", StringComparison.Ordinal));
     }
 
