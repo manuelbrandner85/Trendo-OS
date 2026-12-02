@@ -1,0 +1,151 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0808\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0808\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:02.61]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:03.25]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:03.27]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:05.71]     T-0808 Punkt 3 Wächter: jeder Knopf, der auf der Platte löscht, verschiebt, umbenennt oder überschreibt, steht in der zentralen Liste (oder ist mit Grund als intern geprüft) [FAIL]
+[xUnit.net 00:00:05.72]       36 Knöpfe mit Wirkung auf der Platte ohne Kennzeichnung in ClaudeActions.PlattenKnoepfe:
+*-delete (MainWindow.MusikStudio.cs:264: RecycleBin.Move,Songs.Remove)
+ask-history-clear (MainWindow.ChatWindow.cs:296: .ClearHistory)
+backup-one-yes (MainWindow.BackupBrowser.cs:95: .RestoreOne)
+btn-src-runtimes-clean (MainWindow.SourceApps.cs:387: Directory.Delete)
+ca-claude-revert (MainWindow.KreativStudios4.cs:361: CodeAiClaudeRevert)
+ca-claude-revert-file (MainWindow.KreativStudios4.cs:366: CodeAiClaudeRevert)
+disk-trash (MainWindow.DiskMapPage.cs:101: DiskTrash)
+disk-trash-yes (MainWindow.DiskMapPage.cs:105: DiskTrash)
+fb-delete (MainWindow.Dateien.cs:388: FilesTrash)
+fb-nuke-yes (MainWindow.Dateien.cs:555: FilesNukeAnswer)
+fb-paste (MainWindow.Dateien.cs:386: FilesPaste)
+fp-clean-yes (MainWindow.FreePort.cs:183: FreePortCleanOld)
+game-mixamo-signout (MainWindow.ProgGameMixamo.cs:334: MixamoSignOut)
+ms-delete (MainWindow.MusikStudio.cs:572: RecycleBin.Move,Songs.Remove)
+nb-del (MainWindow.Helfer.cs:731: .DeletePage)
+nb-rename (MainWindow.Helfer.cs:729: .RenamePage)
+ov-delete (MainWindow.MusikEigeneStimme.cs:173: MsOwnVoiceDelete)
+phone-easy-remove- (MainWindow.PhoneEasy.cs:432: PhoneRemoveDevice)
+photo-dups-yes (MainWindow.Fotoalbum.cs:267: RecycleBin.Move)
+photo-trash-yes (MainWindow.Fotoalbum.cs:208: RecycleBin.Move)
+photos-apply (MainWindow.KreativStudios2.cs:718: PhotosApply)
+prog-discard-* (MainWindow.ProgramShell.cs:1067: File.Delete)
+prog-recover-no (MainWindow.ProgramShell.cs:366: ProgramRecoverApply)
+prog-restore-broken-drop (MainWindow.ProgramShell.cs:1074: File.Delete)
+q-add (MainWindow.Sys03.cs:65: .Quarantine)
+reset-yes (MainWindow.Sys11.cs:77: .ResetSettings)
+trash-empty (MainWindow.W1Letter.cs:400: RecycleBin.Move)
+trendo-prog-purge-yes-* (MainWindow.ProgrammSeite.cs:64: .Purge)
+vb-del- (MainWindow.MusikStimmen.cs:142: MsVoiceDelete)
+ve-exp-del (MainWindow.VideoExporte.cs:52: RecycleBin.Move)
+web-mod-weg-* (MainWindow.WebDesignMods.cs:90: WebDesignModRemove)
+web-sprache-weg-* (MainWindow.WebDesignSite.cs:183: WebDesignRemoveLanguage)
+web-supabase-trennen (MainWindow.WebDesignMods.cs:136: WebDesignSupabaseRemove)
+web-uebersetzung-weg-*-* (MainWindow.WebDesignSite.cs:197: .DiscardProposal)
+wissen-del (MainWindow.Wissen.cs:180: Wissen.Trash)
+wiz-img-finish (MainWindow.SetupAbbild.cs:126: StickOnlyFinish)
+[xUnit.net 00:00:05.72]       Stack Trace:
+[xUnit.net 00:00:05.72]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0808\tests\Trendo.Core.Tests\T0808PlattenWaechterTests.cs(219,0): at Trendo.Core.Tests.T0808PlattenWaechter.Neue_Plattenknoepfe_sind_gekennzeichnet()
+[xUnit.net 00:00:05.72]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.72]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0808 Punkt 3 Wächter: jeder Knopf, der auf der Platte löscht, verschiebt, umbenennt oder überschreibt, steht in der zentralen Liste (oder ist mit Grund als intern geprüft) [2 s]
+  Fehlermeldung:
+   36 Knöpfe mit Wirkung auf der Platte ohne Kennzeichnung in ClaudeActions.PlattenKnoepfe:
+*-delete (MainWindow.MusikStudio.cs:264: RecycleBin.Move,Songs.Remove)
+ask-history-clear (MainWindow.ChatWindow.cs:296: .ClearHistory)
+backup-one-yes (MainWindow.BackupBrowser.cs:95: .RestoreOne)
+btn-src-runtimes-clean (MainWindow.SourceApps.cs:387: Directory.Delete)
+ca-claude-revert (MainWindow.KreativStudios4.cs:361: CodeAiClaudeRevert)
+ca-claude-revert-file (MainWindow.KreativStudios4.cs:366: CodeAiClaudeRevert)
+disk-trash (MainWindow.DiskMapPage.cs:101: DiskTrash)
+disk-trash-yes (MainWindow.DiskMapPage.cs:105: DiskTrash)
+fb-delete (MainWindow.Dateien.cs:388: FilesTrash)
+fb-nuke-yes (MainWindow.Dateien.cs:555: FilesNukeAnswer)
+fb-paste (MainWindow.Dateien.cs:386: FilesPaste)
+fp-clean-yes (MainWindow.FreePort.cs:183: FreePortCleanOld)
+game-mixamo-signout (MainWindow.ProgGameMixamo.cs:334: MixamoSignOut)
+ms-delete (MainWindow.MusikStudio.cs:572: RecycleBin.Move,Songs.Remove)
+nb-del (MainWindow.Helfer.cs:731: .DeletePage)
+nb-rename (MainWindow.Helfer.cs:729: .RenamePage)
+ov-delete (MainWindow.MusikEigeneStimme.cs:173: MsOwnVoiceDelete)
+phone-easy-remove- (MainWindow.PhoneEasy.cs:432: PhoneRemoveDevice)
+photo-dups-yes (MainWindow.Fotoalbum.cs:267: RecycleBin.Move)
+photo-trash-yes (MainWindow.Fotoalbum.cs:208: RecycleBin.Move)
+photos-apply (MainWindow.KreativStudios2.cs:718: PhotosApply)
+prog-discard-* (MainWindow.ProgramShell.cs:1067: File.Delete)
+prog-recover-no (MainWindow.ProgramShell.cs:366: ProgramRecoverApply)
+prog-restore-broken-drop (MainWindow.ProgramShell.cs:1074: File.Delete)
+q-add (MainWindow.Sys03.cs:65: .Quarantine)
+reset-yes (MainWindow.Sys11.cs:77: .ResetSettings)
+trash-empty (MainWindow.W1Letter.cs:400: RecycleBin.Move)
+trendo-prog-purge-yes-* (MainWindow.ProgrammSeite.cs:64: .Purge)
+vb-del- (MainWindow.MusikStimmen.cs:142: MsVoiceDelete)
+ve-exp-del (MainWindow.VideoExporte.cs:52: RecycleBin.Move)
+web-mod-weg-* (MainWindow.WebDesignMods.cs:90: WebDesignModRemove)
+web-sprache-weg-* (MainWindow.WebDesignSite.cs:183: WebDesignRemoveLanguage)
+web-supabase-trennen (MainWindow.WebDesignMods.cs:136: WebDesignSupabaseRemove)
+web-uebersetzung-weg-*-* (MainWindow.WebDesignSite.cs:197: .DiscardProposal)
+wissen-del (MainWindow.Wissen.cs:180: Wissen.Trash)
+wiz-img-finish (MainWindow.SetupAbbild.cs:126: StickOnlyFinish)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0808PlattenWaechter.Neue_Plattenknoepfe_sind_gekennzeichnet() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0808\tests\Trendo.Core.Tests\T0808PlattenWaechterTests.cs:line 219
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0808 Punkt 1: Bestandsaufnahme – alle Funde des Scans mit Ort, Wirkung und Einordnung (gekennzeichnet, Ausnahme mit Grund) in die Testausgabe [1 s]
+  Standardausgabemeldungen:
+ *-delete | MainWindow.MusikStudio.cs:264 | RecycleBin.Move,Songs.Remove | UNGEKENNZEICHNET
+ ask-history-clear | MainWindow.ChatWindow.cs:296 | .ClearHistory | UNGEKENNZEICHNET
+ backup-one-yes | MainWindow.BackupBrowser.cs:95 | .RestoreOne | UNGEKENNZEICHNET
+ btn-src-runtimes-clean | MainWindow.SourceApps.cs:387 | Directory.Delete | UNGEKENNZEICHNET
+ builder-page-del | MainWindow.W4Builder.cs:512 | BuilderDeletePage | Ausnahme: Seite im Dokument des Seitenbaukastens, rückgängig machbar (Namensgleichheit mit Notebook.DeletePage)
+ ca-claude-revert | MainWindow.KreativStudios4.cs:361 | CodeAiClaudeRevert | UNGEKENNZEICHNET
+ ca-claude-revert-file | MainWindow.KreativStudios4.cs:366 | CodeAiClaudeRevert | UNGEKENNZEICHNET
+ delete | MainWindow.Kontextmenues.cs:205 | CtDelete | Ausnahme: Eintrag des Dateibaum-Menüs, heißt dort „<präfix>-tree-delete“ – Dateibaum-Muster (T-0806)
+ disk-trash | MainWindow.DiskMapPage.cs:101 | DiskTrash | UNGEKENNZEICHNET
+ disk-trash-yes | MainWindow.DiskMapPage.cs:105 | DiskTrash | UNGEKENNZEICHNET
+ fb-delete | MainWindow.Dateien.cs:388 | FilesTrash | UNGEKENNZEICHNET
+ fb-nuke-no | MainWindow.Dateien.cs:556 | FilesNukeAnswer | Ausnahme: Abbrechen – nichts passiert
+ fb-nuke-yes | MainWindow.Dateien.cs:555 | FilesNukeAnswer | UNGEKENNZEICHNET
+ fb-paste | MainWindow.Dateien.cs:386 | FilesPaste | UNGEKENNZEICHNET
+ fp-clean-yes | MainWindow.FreePort.cs:183 | FreePortCleanOld | UNGEKENNZEICHNET
+ game-mixamo-signout | MainWindow.ProgGameMixamo.cs:334 | MixamoSignOut | UNGEKENNZEICHNET
+ mp4 | MainWindow.KreativStudios3.cs:326 | File.Copy(v, f, true),File.Copy(v + ".json", f + ".json", true) | Ausnahme: Export „Neuestes Video“ an den im Dialog gewählten Ort (Speichern unter)
+ ms-ctx-* | MainWindow.MusikStudio.cs:455 | MsSongActions | Ausnahme: Kontextmenü eines Lieds; der Eintrag „Löschen“ heißt „ms-ctx-*-delete“ und ist gekennzeichnet
+ ms-delete | MainWindow.MusikStudio.cs:572 | RecycleBin.Move,Songs.Remove | UNGEKENNZEICHNET
+ ms-rename-ok | MainWindow.MusikStudio.cs:566 | Songs.Rename | Ausnahme: ändert nur den Titel in der Liederliste, die Datei bleibt
+ nb-del | MainWindow.Helfer.cs:731 | .DeletePage | UNGEKENNZEICHNET
+ nb-rename | MainWindow.Helfer.cs:729 | .RenamePage | UNGEKENNZEICHNET
+ new-odt | MainWindow.Sys10.cs:145 | File.Delete | Ausnahme: löscht nur die eigene Zwischendatei (DOCX vor ODT)
+ ov-delete | MainWindow.MusikEigeneStimme.cs:173 | MsOwnVoiceDelete | UNGEKENNZEICHNET
+ phone-easy-remove- | MainWindow.PhoneEasy.cs:432 | PhoneRemoveDevice | UNGEKENNZEICHNET
+ photo-dups-yes | MainWindow.Fotoalbum.cs:267 | RecycleBin.Move | UNGEKENNZEICHNET
+ photo-trash-yes | MainWindow.Fotoalbum.cs:208 | RecycleBin.Move | UNGEKENNZEICHNET
+ photos-apply | MainWindow.KreativStudios2.cs:718 | PhotosApply | UNGEKENNZEICHNET
+ png | MainWindow.KreativStudios2.cs:841 | File.Copy(l, f, true),File.Copy(l + ".json", f + ".json", true) | Ausnahme: Export „Neuestes Bild“ an den im Dialog gewählten Ort (Speichern unter)
+ prog-discard-* | MainWindow.ProgramShell.cs:1067 | File.Delete | UNGEKENNZEICHNET
+ prog-recover-no | MainWindow.ProgramShell.cs:366 | ProgramRecoverApply | UNGEKENNZEICHNET
+ prog-recover-yes | MainWindow.ProgramShell.cs:365 | ProgramRecoverApply | Ausnahme: übernimmt die gerettete Fassung ins Dokument, die Rettungsdatei ist danach überflüssig
+ prog-restore-broken-drop | MainWindow.ProgramShell.cs:1074 | File.Delete | UNGEKENNZEICHNET
+ proj-rename-go | MainWindow.Projektmappe.cs:140 | _core.Projects.Rename | Ausnahme: ändert nur den Anzeigenamen des Projekts, der Ordner bleibt
+ q-add | MainWindow.Sys03.cs:65 | .Quarantine | UNGEKENNZEICHNET
+ reset-yes | MainWindow.Sys11.cs:77 | .ResetSettings | UNGEKENNZEICHNET
+ trash-empty | MainWindow.W1Letter.cs:400 | RecycleBin.Move | UNGEKENNZEICHNET
+ trendo-prog-purge-yes-* | MainWindow.ProgrammSeite.cs:64 | .Purge | UNGEKENNZEICHNET
+ vb-del- | MainWindow.MusikStimmen.cs:142 | MsVoiceDelete | UNGEKENNZEICHNET
+ ve-exp-del | MainWindow.VideoExporte.cs:52 | RecycleBin.Move | UNGEKENNZEICHNET
+ web-mod-weg-* | MainWindow.WebDesignMods.cs:90 | WebDesignModRemove | UNGEKENNZEICHNET
+ web-sprache-weg-* | MainWindow.WebDesignSite.cs:183 | WebDesignRemoveLanguage | UNGEKENNZEICHNET
+ web-supabase-trennen | MainWindow.WebDesignMods.cs:136 | WebDesignSupabaseRemove | UNGEKENNZEICHNET
+ web-uebersetzung-weg-*-* | MainWindow.WebDesignSite.cs:197 | .DiscardProposal | UNGEKENNZEICHNET
+ wissen-del | MainWindow.Wissen.cs:180 | Wissen.Trash | UNGEKENNZEICHNET
+ wiz-img-finish | MainWindow.SetupAbbild.cs:126 | StickOnlyFinish | UNGEKENNZEICHNET
+ 46 Knöpfe, 93 interne Methoden geprüft
+
+
+[xUnit.net 00:00:07.73]   Finished:    Trendo.Core.Tests
+  Bestanden T-0808 Punkt 3: die Ausnahmen und internen Stellen des Wächters gibt es noch (sonst wären sie stille Lücken) [156 ms]
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 3
+     Bestanden: 2
+     Nicht bestanden: 1
+ Gesamtzeit: 18,6355 Sekunden

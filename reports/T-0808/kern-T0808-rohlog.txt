@@ -1,0 +1,69 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0808\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0808\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.26]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:00.82]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:00.84]   Starting:    Trendo.Core.Tests
+  Bestanden T-0808 Punkt 3: Kennzeichnung bleibt bei der Beschriftung unabhängig – ein Knopf mit leerer oder Symbol-Beschriftung („🗑“) fragt trotzdem [20 ms]
+  Bestanden T-0808 Punkt 2: jeder Eintrag der zentralen Liste gibt es im Quelltext (keine toten Einträge) und hat eine Wirkung in Alltagswörtern [227 ms]
+  Bestanden T-0808 Punkt 4 (Entscheidung): für jede Stelle der Liste fragt die gemeinsame Regel von Brücke und Plan-Weg – mit jeder Beschriftung, im Dokument und außerhalb [4 ms]
+  Bestanden T-0808 Punkt 3 Wächter: jeder Knopf, der auf der Platte löscht, verschiebt, umbenennt oder überschreibt, steht in der zentralen Liste (oder ist mit Grund als intern geprüft) [2 s]
+  Bestanden T-0808 Punkt 1: Bestandsaufnahme – alle Funde des Scans mit Ort, Wirkung und Einordnung (gekennzeichnet, Ausnahme mit Grund) in die Testausgabe [1 s]
+  Standardausgabemeldungen:
+ *-delete | MainWindow.MusikStudio.cs:264 | RecycleBin.Move,Songs.Remove | gekennzeichnet: Kontextmenü-Eintrag
+ ask-history-clear | MainWindow.ChatWindow.cs:296 | .ClearHistory | gekennzeichnet: den Verlauf von „KI fragen“ löschen
+ backup-one-yes | MainWindow.BackupBrowser.cs:95 | .RestoreOne | gekennzeichnet: eine Datei aus der Sicherung zurückholen (die heutige Fassung wird ersetzt)
+ btn-src-runtimes-clean | MainWindow.SourceApps.cs:387 | Directory.Delete | gekennzeichnet: nicht mehr gebrauchte Laufzeiten löschen
+ builder-page-del | MainWindow.W4Builder.cs:512 | BuilderDeletePage | Ausnahme: Seite im Dokument des Seitenbaukastens, rückgängig machbar (Namensgleichheit mit Notebook.DeletePage)
+ ca-claude-revert | MainWindow.KreativStudios4.cs:361 | CodeAiClaudeRevert | gekennzeichnet: die Dateien im Projekt auf den Stand vor Claude zurücksetzen (überschreibt)
+ ca-claude-revert-file | MainWindow.KreativStudios4.cs:366 | CodeAiClaudeRevert | gekennzeichnet: eine Datei im Projekt auf den Stand vor Claude zurücksetzen (überschreibt)
+ delete | MainWindow.Kontextmenues.cs:205 | CtDelete | Ausnahme: Eintrag des Dateibaum-Menüs, heißt dort „<präfix>-tree-delete“ – Dateibaum-Muster (T-0806)
+ disk-trash | MainWindow.DiskMapPage.cs:101 | DiskTrash | gekennzeichnet: eine Datei oder einen Ordner in den Papierkorb legen
+ disk-trash-yes | MainWindow.DiskMapPage.cs:105 | DiskTrash | gekennzeichnet: eine Datei oder einen Ordner in den Papierkorb legen
+ fb-delete | MainWindow.Dateien.cs:388 | FilesTrash | gekennzeichnet: die ausgewählten Dateien in den Papierkorb legen
+ fb-nuke-no | MainWindow.Dateien.cs:556 | FilesNukeAnswer | Ausnahme: Abbrechen – nichts passiert
+ fb-nuke-yes | MainWindow.Dateien.cs:555 | FilesNukeAnswer | gekennzeichnet: die Dateien endgültig löschen
+ fb-paste | MainWindow.Dateien.cs:386 | FilesPaste | gekennzeichnet: die Dateien hierher verschieben oder kopieren
+ fp-clean-yes | MainWindow.FreePort.cs:183 | FreePortCleanOld | gekennzeichnet: alte Spiel-Fassungen löschen
+ game-mixamo-signout | MainWindow.ProgGameMixamo.cs:334 | MixamoSignOut | gekennzeichnet: die Mixamo-Anmeldung auf diesem PC löschen
+ mp4 | MainWindow.KreativStudios3.cs:326 | File.Copy(v, f, true),File.Copy(v + ".json", f + ".json", true) | Ausnahme: Export „Neuestes Video“ an den im Dialog gewählten Ort (Speichern unter)
+ ms-ctx-* | MainWindow.MusikStudio.cs:455 | MsSongActions | Ausnahme: Kontextmenü eines Lieds; der Eintrag „Löschen“ heißt „ms-ctx-*-delete“ und ist gekennzeichnet
+ ms-delete | MainWindow.MusikStudio.cs:572 | RecycleBin.Move,Songs.Remove | gekennzeichnet: ein Lied in den Papierkorb legen
+ ms-rename-ok | MainWindow.MusikStudio.cs:566 | Songs.Rename | Ausnahme: ändert nur den Titel in der Liederliste, die Datei bleibt
+ nb-del | MainWindow.Helfer.cs:731 | .DeletePage | gekennzeichnet: eine Notizbuchseite löschen
+ nb-rename | MainWindow.Helfer.cs:729 | .RenamePage | gekennzeichnet: eine Notizbuchseite umbenennen
+ new-odt | MainWindow.Sys10.cs:145 | File.Delete | Ausnahme: löscht nur die eigene Zwischendatei (DOCX vor ODT)
+ ov-delete | MainWindow.MusikEigeneStimme.cs:173 | MsOwnVoiceDelete | gekennzeichnet: deine aufgenommene Stimme löschen
+ phone-easy-remove- | MainWindow.PhoneEasy.cs:432 | PhoneRemoveDevice | gekennzeichnet: ein Gerät mit seinen Übertragungsdaten entfernen
+ photo-dups-yes | MainWindow.Fotoalbum.cs:267 | RecycleBin.Move | gekennzeichnet: doppelte Fotos in den Papierkorb legen
+ photo-trash-yes | MainWindow.Fotoalbum.cs:208 | RecycleBin.Move | gekennzeichnet: ein Foto in den Papierkorb legen
+ photos-apply | MainWindow.KreativStudios2.cs:718 | PhotosApply | gekennzeichnet: die Fotos in Ordner verschieben oder kopieren und umbenennen
+ png | MainWindow.KreativStudios2.cs:841 | File.Copy(l, f, true),File.Copy(l + ".json", f + ".json", true) | Ausnahme: Export „Neuestes Bild“ an den im Dialog gewählten Ort (Speichern unter)
+ prog-discard-* | MainWindow.ProgramShell.cs:1067 | File.Delete | gekennzeichnet: eine ungespeicherte Fassung verwerfen (löschen)
+ prog-recover-no | MainWindow.ProgramShell.cs:366 | ProgramRecoverApply | gekennzeichnet: eine ungespeicherte Fassung verwerfen (löschen)
+ prog-recover-yes | MainWindow.ProgramShell.cs:365 | ProgramRecoverApply | Ausnahme: übernimmt die gerettete Fassung ins Dokument, die Rettungsdatei ist danach überflüssig
+ prog-restore-broken-drop | MainWindow.ProgramShell.cs:1074 | File.Delete | gekennzeichnet: eine beschädigte Datei verwerfen (löschen)
+ proj-rename-go | MainWindow.Projektmappe.cs:140 | _core.Projects.Rename | Ausnahme: ändert nur den Anzeigenamen des Projekts, der Ordner bleibt
+ q-add | MainWindow.Sys03.cs:65 | .Quarantine | gekennzeichnet: eine Datei in die Quarantäne verschieben
+ reset-yes | MainWindow.Sys11.cs:77 | .ResetSettings | gekennzeichnet: alle Einstellungen zurücksetzen (löschen)
+ trash-empty | MainWindow.W1Letter.cs:400 | RecycleBin.Move | gekennzeichnet: den Brief-Papierkorb leeren (alles in den Windows-Papierkorb)
+ trendo-prog-purge-yes-* | MainWindow.ProgrammSeite.cs:64 | .Purge | gekennzeichnet: die Daten eines Programms endgültig löschen
+ vb-del- | MainWindow.MusikStimmen.cs:142 | MsVoiceDelete | gekennzeichnet: eine Stimme aus der Stimmenbank löschen
+ ve-exp-del | MainWindow.VideoExporte.cs:52 | RecycleBin.Move | gekennzeichnet: ein exportiertes Video in den Papierkorb legen
+ web-mod-weg-* | MainWindow.WebDesignMods.cs:90 | WebDesignModRemove | gekennzeichnet: eine Mod aus der Website entfernen
+ web-sprache-weg-* | MainWindow.WebDesignSite.cs:183 | WebDesignRemoveLanguage | gekennzeichnet: eine Sprache der Website mit ihren Seiten löschen
+ web-supabase-trennen | MainWindow.WebDesignMods.cs:136 | WebDesignSupabaseRemove | gekennzeichnet: die Datenbank-Anbindung aus der Website entfernen
+ web-uebersetzung-weg-*-* | MainWindow.WebDesignSite.cs:197 | .DiscardProposal | gekennzeichnet: einen Übersetzungsvorschlag löschen
+ wissen-del | MainWindow.Wissen.cs:180 | Wissen.Trash | gekennzeichnet: eine Wissensseite in den Papierkorb legen
+ wiz-img-finish | MainWindow.SetupAbbild.cs:126 | StickOnlyFinish | gekennzeichnet: das heruntergeladene Abbild löschen
+ 46 Knöpfe, 93 interne Methoden geprüft
+
+
+[xUnit.net 00:00:05.05]   Finished:    Trendo.Core.Tests
+  Bestanden T-0808 Punkt 3: die Ausnahmen und internen Stellen des Wächters gibt es noch (sonst wären sie stille Lücken) [182 ms]
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 6
+     Bestanden: 6
+ Gesamtzeit: 5,4794 Sekunden

@@ -1,0 +1,246 @@
+using System.Reflection;
+using System.Text.RegularExpressions;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Trendo.Core.Tests;
+
+/// <summary>T-0808 Punkt 3: Wächter gegen neue Knöpfe mit Wirkung auf der Platte ohne Kennzeichnung.
+/// <para>So arbeitet er (Quelltext-Scan von <c>src/Trendo.App</c>, ohne Ausführen):</para>
+/// <list type="number">
+/// <item>Plattenwirkung heißt: <c>File.Delete/Move/Replace</c>, <c>Directory.Delete/Move</c>, <c>SafeFile.Move</c>, <c>RecycleBin.Move</c>,
+/// <c>FileSystem.Delete…</c>, <c>SHFileOperation</c>, <c>SystemRecycle</c>, <c>File.Copy(…, true)</c> (überschreiben), dazu Kern-Methoden mit einem
+/// Verb wie Delete/Remove/Trash/Rename/Purge/Quarantine/Uninstall im Namen, die selbst so etwas tun, und Aufrufe wie <c>Files.Trash</c>,
+/// <c>CodeTreeOps.Delete</c>, <c>Wissen.Trash</c>, <c>PhotoOrganizer.Run</c>, <c>Songs.Remove</c>. Zeilen mit tmp/temp/.part/cache/lock zählen nicht (Zwischendateien).</item>
+/// <item>Ein Knopf zählt, wenn sein Klick-Handler das direkt tut oder eine App-Methode aufruft, die es direkt tut (eine Ebene tief).</item>
+/// <item>Knöpfe: <c>var x = new Button/MenuItem/CheckBox { Name = "…" }</c> mit <c>x.Click</c>/<c>IsCheckedChanged</c>, Hilfsaufrufe <c>Act("…", …)</c>, <c>Btn</c>, <c>B</c>,
+/// <c>MenuCmd</c> … mit Lambda oder Methodengruppe, und Einträge <c>("id", "Text", () =&gt; …)</c> für Kontextmenüs.</item>
+/// </list>
+/// <para>Jeder Fund muss in der zentralen Liste <see cref="ClaudeActions.PlattenKnoepfe"/> stehen (bzw. im Dateibaum-Muster) – oder hier unter
+/// <see cref="Ausnahmen"/>/<see cref="Intern"/> mit Grund (geprüft: nur eigene Zwischendateien, Ausgaben oder Rückgängig-Kopien von Trendo).</para>
+/// <para>Grenzen (ehrlich): Aufrufketten tiefer als eine App-Methode, mehrfach definierte Methodennamen (z. B. lokale <c>Run</c>/<c>B</c>), Knöpfe ohne Namen
+/// (für Claude ohnehin nicht erreichbar), Handler, die erst zur Laufzeit zusammengesetzt werden, und Kern-Methoden ohne Verb im Namen erkennt der Scan nicht.
+/// Er ersetzt keine Durchsicht, er hält nur den Stand fest und meldet Neues.</para></summary>
+public class T0808PlattenWaechter(ITestOutputHelper log)
+{
+    static string Repo() { var d = AppContext.BaseDirectory; while (!File.Exists(Path.Combine(d, "Trendo.sln"))) d = Path.GetDirectoryName(d)!; return d; }
+    internal static Dictionary<string, string> AppSources() => Load("Trendo.App");
+    static Dictionary<string, string> Load(string sub) => Directory.EnumerateFiles(Path.Combine(Repo(), "src", sub), "*.cs", SearchOption.AllDirectories)
+        .Where(f => !f.Split(Path.DirectorySeparatorChar).Any(p => p is "obj" or "bin")).OrderBy(f => f, StringComparer.Ordinal)
+        .ToDictionary(f => Path.GetRelativePath(Repo(), f).Replace('\\', '/'), f => File.ReadAllText(f).Replace("\r\n", "\n"));
+
+    static readonly Regex Disk = new(@"(?<![\w.])(File\.Delete|Directory\.Delete|File\.Move|Directory\.Move|File\.Replace|SafeFile\.Move|SafeFile\.MoveDirectory|RecycleBin\.Move|FileSystem\.Delete\w*)\s*\(|(File|Directory)Info\([^;\n]*\)\.(Delete|MoveTo)\(|SystemRecycle|SHFileOperation|(?<![\w.])File\.Copy\([^;\n]*,\s*(true|overwrite:\s*true)\s*\)");
+    static readonly Regex TempLine = new(@"(?i)(tmp|temp|\.part\b|partfile|probe|lock|scratch|staging|partial|cache)");
+    static readonly Regex Qual = new(@"(?<![\w.])(Files\.(Trash|Rename|DeletePermanently|Paste|MoveAny|Restore)|CodeTreeOps\.(Delete|Rename)|Wissen\.Trash|CreationMappe\.Rename|PhotoOrganizer\.Run|Songs\.(Remove|Rename)|_core\.Projects\.Rename)\s*\(");
+    static readonly Regex Verb = new("(?i)(delete|remove|trash|rename|move|purge|empty|clear|restore|reset|drop|quarantine|revert|discard|nuke|wipe|uninstall|recycle)");
+    static readonly HashSet<string> Mehrdeutig = ["Remove", "Clear", "Move", "Drop", "Restore", "Revert", "Empty", "Rename", "Delete"]; // auch Listen/Dokumente – nur über Qual
+    static readonly Regex Head = new(@"^[ \t]*(?:(?:public|private|internal|protected|static|async|override|partial|unsafe|readonly|new|virtual|sealed)[ \t]+)*([\w.]+(?:<[^>\n]*>)?(?:\[\])?\??)[ \t]+(\w+)(?:<[^>\n]*>)?[ \t]*\(", RegexOptions.Multiline);
+    static readonly HashSet<string> Keyword = ["if", "for", "foreach", "while", "switch", "using", "lock", "catch", "return", "new", "await", "nameof", "typeof", "else", "var"];
+    static readonly Regex UiType = new(@"^(Control|Border|StackPanel|Grid|Panel|DockPanel|WrapPanel|Button|ScrollViewer|ContextMenu|TextBlock|Window|MenuFlyout)\b");
+    static readonly Regex Call = new(@"(?<![\w.])(\w+)\s*\(");
+    static readonly Regex DotCall = new(@"\.(\w+)\s*\(");
+    static readonly Regex Ident = new(@"(?<![\w.])([A-Z]\w+)\b(?!\s*[(.<])");
+    const string Lit = @"(\$?""(?:[^""\\]|\\.)*"")";
+    static readonly Regex Ctrl = new(@"(\w+)\s*=\s*new\s+(?:Button|MenuItem|CheckBox|ToggleButton|ToggleSwitch|RadioButton)\s*\{[^{}]*?\bName\s*=\s*" + Lit);
+    static readonly Regex Helper = new(@"(?<![\w.])(?:new\s+)?(\w+)\s*\(\s*" + Lit + @"\s*,");
+    static readonly Regex Tuple = new(@"(?<=[\[,]\s*)\(\s*""([a-z0-9-]+)""\s*,\s*[^;\n]*?=>");
+    static readonly HashSet<string> KeinHelfer = ["Name", "nameof", "Show", "Equals", "StartsWith", "EndsWith", "Append", "Combine", "Text", "Set", "Contains", "H", "Get", "Say", "Toast", "Replace", "Add", "Split", "Join", "Format", "WriteLine", "IndexOf", "Parse", "Find", "TryFind", "Fail", "Section", "Card", "Box", "RibbonGroup", "AmpelCard", "Try", "ProgramRun", "Run", "Line", "Dk", "Pos"];
+
+    /// <summary>App-Methoden mit Plattenwirkung, die nur Trendo-eigene Dateien betreffen (geprüft in T-0808, Grund steht dabei).</summary>
+    internal static readonly Dictionary<string, string> Intern = new()
+    {
+        ["AddGitHubPrograms"] = "Programm entfernen – Software-Regel T-0764 fragt", ["AddItems"] = "Programm entfernen – Software-Regel T-0764", ["IncludedExtras"] = "Programm entfernen – Software-Regel T-0764",
+        ["KiSourceRemove"] = "KI-Quelle entfernen – Software-Regel T-0764", ["RemoveWebApp"] = "Web-App entfernen – Software-Regel T-0764", ["AddSourcePrograms"] = "räumt beim Aufbau ungenutzte Quell-Ordner von Trendo auf",
+        ["AnimVideo"] = "eigener Zwischenordner", ["CvMappe"] = "eigener Zwischenordner", ["PdfMakeSearchable"] = "eigener Zwischenordner", ["PdfOcrPage"] = "eigener Zwischenordner", ["ScanSearchablePdf"] = "eigener Zwischenordner",
+        ["FilmPdf"] = "eigene Zwischendatei", ["FilmRender"] = "halbe eigene Ausgabe bei Abbruch", ["FoSample"] = "eigene Zwischendateien", ["ImgZip"] = "ersetzt die eigene ZIP-Ausgabe", ["PageImages"] = "eigene Vorschaubilder",
+        ["PodPng"] = "eigene Zwischendatei", ["PodToShop"] = "eigene Zwischendatei", ["PodcLoudness"] = "eigene Zwischendateien", ["VisionDescribe"] = "eigene Kopie", ["WebDesignAiSketch"] = "eigene Zwischendatei",
+        ["WebDesignSketchImage"] = "eigener Zwischenordner", ["WebDesignVariantPreviews"] = "eigene Vorschau-Ordner", ["RunAsync"] = "eigener Prüf-Ordner (Webdesign-Prüfung)", ["MsAnalyse"] = "eigene Zwischendatei",
+        ["MsImport"] = "halbe eigene Kopie bei Fehler", ["KiToolRun"] = "halbe eigene Ausgabe bei Abbruch", ["TryDelete"] = "eigene Zwischendateien", ["AuPluginRun"] = "eigener Zwischenordner", ["CkTest"] = "eigene Testergebnisse",
+        ["CodeRunInBackground"] = "eigene Testergebnisse", ["CaClaudeChangeRun"] = "eigene Sicherungskopie von Trendo", ["StartElevatedAsync"] = "eigene Ergebnisdatei", ["Ensure"] = "eigene Zwischendatei (mpv)",
+        ["ResetMeters"] = "eigene Pegel-Dateien", ["UpdatesOnStart"] = "eigene Fensterdatei", ["DisposeAsync"] = "eigene Brücken-Einstellung", ["StartAsync"] = "halb empfangene Dateien bei Abbruch", ["Undo"] = "halb empfangene Dateien bei Abbruch",
+        ["LibEnsureMgba"] = "eigenes Archiv nach dem Entpacken", ["LibDeleteTree"] = "lädt ein freies Spiel frisch (eigener Ordner)", ["MixamoCleanProfiles"] = "eigene alte Browser-Profile", ["GitHubCancelInstaller"] = "eigenes heruntergeladenes Installationsprogramm",
+        ["GitHubConfirmInstaller"] = "eigenes heruntergeladenes Installationsprogramm", ["GitHubDownload"] = "eigene Downloads", ["GitHubInstall"] = "eigenes Installationsprogramm nach dem Lauf – Installation fragt (T-0764)",
+        ["ExtAnswer"] = "eigene Wartedatei", ["ExtCatalogInstall"] = "eigene Wartedatei", ["ExtCatalogInstallNow"] = "eigene Wartedatei", ["ReplaceBackup"] = "Aktualisierung – eigene Reste", ["RollbackTo"] = "Aktualisierung – eigene Fassung",
+        ["SourceEnsureRuntime"] = "Laufzeit einrichten – Software-Regel", ["SourceSetup"] = "Programm einrichten – Software-Regel", ["ConsoleInstall"] = "Werkzeug einrichten (eigener Ordner)", ["ConsoleCopySkills"] = "eigene Vorlagen",
+        ["BibImport"] = "eigene umgewandelte Zwischendatei", ["WebDesignAssetImport"] = "eigener Download-Ordner",
+        ["ArtPortfolio"] = "ersetzt die eigene Portfolio-Ausgabe", ["MsMakeCover"] = "ersetzt das eigene alte Cover", ["MsMakeSound"] = "legt eigene Ausgabe ab", ["MsMakeSpeech"] = "legt eigene Ausgabe ab",
+        ["MsOwnVoiceRecord"] = "legt die neue Aufnahme ab", ["AuRecord"] = "legt die neue Aufnahme ab", ["AuRecordFinish"] = "legt die neue Aufnahme ab", ["AssetFetch"] = "legt den Download ab", ["ArchPhotoSave"] = "neue Datei mit Zeitstempel",
+        ["MixamoToGodot"] = "eigene Ausgabedatei mixamo.glb", ["InitImageAi"] = "Export an einen gewählten Ort (Speichern unter)", ["InitVideoAi"] = "Export an einen gewählten Ort (Speichern unter)",
+        ["EditCopySubs"] = "Untertitel neben den eigenen Export", ["EditSubtitles"] = "eigene Untertitel-Datei", ["PwRunTo"] = "Ergebnis an einen gewählten Ort (Speichern unter)", ["ScanUseGoodPhotos"] = "eigene Arbeitskopien",
+        ["ScanEdit"] = "Bearbeitung mit Sicherung „modell-vorher“ (Rückgängig)", ["ScanUndo"] = "Rückgängig der eigenen Bearbeitung", ["MsUnderstand"] = "eigene Zwischendatei",
+        ["ProgramAutoSave"] = "Wiederherstellung von Trendo", ["ProgramRescue"] = "Wiederherstellung von Trendo (rettet, löscht nichts)", ["DocAttach"] = "Begleitdatei folgt dem Dokument", ["OfficeMigrateOld"] = "Umzug alter Wiederherstellungsdateien",
+        ["OfficeReclaimMigration"] = "Umzug alter Wiederherstellungsdateien", ["ClaudeRelocateSidecars"] = "Begleitdateien folgen dem Dokument", ["ClaudeDropWorkFiles"] = "Arbeitskopien in Claudes Ordner (Schutz lebender Personen)",
+        ["KiFilesStepped"] = "Rückgängig/Wiederholen der KI-Schritte", ["KiMoveAside"] = "Rückgängig der KI-Schritte (zur Seite legen)", ["Apply"] = "leere Ordner nach KI-Schritt", ["LockedField"] = "leere Ordner nach KI-Schritt",
+        ["CodeAiClaudeAccept"] = "eigene Sicherungskopie von Trendo nach „Behalten“",
+        ["PodKittlSet"] = "Einstellungsmerker", ["PodPrintifyConnect"] = "Einstellungsmerker", ["PodPrintifyDisconnect"] = "Einstellungsmerker", ["PodPrintifySetManual"] = "Einstellungsmerker",
+        ["Move"] = "der Papierkorb-Helfer selbst (RecycleBin)",
+    };
+
+    /// <summary>Knöpfe, die der Scan meldet, die aber keine Nutzerdateien anfassen (geprüft in T-0808, Grund steht dabei).</summary>
+    internal static readonly Dictionary<string, string> Ausnahmen = new()
+    {
+        ["prog-recover-yes"] = "übernimmt die gerettete Fassung ins Dokument, die Rettungsdatei ist danach überflüssig",
+        ["prog-recover"] = "Karte, die Knöpfe darin sind einzeln geprüft",
+        ["prog-rescue-*"] = "rettet eine beschädigte Datei als Kopie, löscht nichts",
+        ["prog-tab-close-*"] = "schließt einen Reiter (Wiederherstellung von Trendo)",
+        ["claude-chat-del-no"] = "Nein – nichts passiert",
+        ["fb-nuke-no"] = "Abbrechen – nichts passiert",
+        ["ext-ask-no"] = "Nein – nur eigene Wartedatei",
+        ["builder-page-del"] = "Seite im Dokument des Seitenbaukastens, rückgängig machbar (Namensgleichheit mit Notebook.DeletePage)",
+        ["delete"] = "Eintrag des Dateibaum-Menüs, heißt dort „<präfix>-tree-delete“ – Dateibaum-Muster (T-0806)",
+        ["ms-ctx-*"] = "Kontextmenü eines Lieds; der Eintrag „Löschen“ heißt „ms-ctx-*-delete“ und ist gekennzeichnet",
+        ["ms-rename-ok"] = "ändert nur den Titel in der Liederliste, die Datei bleibt",
+        ["proj-rename-go"] = "ändert nur den Anzeigenamen des Projekts, der Ordner bleibt",
+        ["new-odt"] = "löscht nur die eigene Zwischendatei (DOCX vor ODT)",
+        ["png"] = "Export „Neuestes Bild“ an den im Dialog gewählten Ort (Speichern unter)",
+        ["mp4"] = "Export „Neuestes Video“ an den im Dialog gewählten Ort (Speichern unter)",
+    };
+
+    internal sealed record Methode(string Datei, string Body, bool Ui);
+    internal sealed record Fund(string Name, string Ort, string Warum);
+
+    static string Block(string t, int j)
+    {
+        var n = t.Length;
+        while (j < n && char.IsWhiteSpace(t[j])) j++;
+        if (j + 1 < n && t[j] == '=' && t[j + 1] == '>') j += 2;
+        while (j < n && char.IsWhiteSpace(t[j])) j++;
+        if (j < n && t[j] == '{')
+        {
+            var d = 0;
+            for (var k = j; k < n; k++) { if (t[k] == '{') d++; else if (t[k] == '}' && --d == 0) return t[j..(k + 1)]; }
+            return t[j..];
+        }
+        var depth = 0;
+        for (var k = j; k < n; k++)
+        {
+            var c = t[k];
+            if (c is '(' or '{' or '[') depth++;
+            else if (c is ')' or '}' or ']') { if (--depth < 0) return t[j..k]; }
+            else if (c is ';' or ',' && depth == 0) return t[j..k];
+        }
+        return t[j..];
+    }
+    static int Close(string t, int i) { var d = 0; for (var k = i; k < t.Length; k++) { if (t[k] == '(') d++; else if (t[k] == ')' && --d == 0) return k; } return t.Length - 1; }
+
+    static List<string> Hits(string body)
+    {
+        var l = new List<string>();
+        foreach (Match m in Disk.Matches(body))
+        {
+            var s = body.LastIndexOf('\n', Math.Max(0, m.Index - 1)) + 1; var e = body.IndexOf('\n', m.Index + m.Length); if (e < 0) e = body.Length;
+            if (!TempLine.IsMatch(body[s..e])) l.Add(m.Value.TrimEnd('('));
+        }
+        return l;
+    }
+
+    static Dictionary<string, List<Methode>> Methods(Dictionary<string, string> src)
+    {
+        var all = new Dictionary<string, List<Methode>>();
+        foreach (var (f, t) in src)
+            foreach (Match m in Head.Matches(t))
+            {
+                var name = m.Groups[2].Value; if (Keyword.Contains(name)) continue;
+                var e = Close(t, m.Index + m.Length - 1) + 1; var k = e;
+                while (k < t.Length && char.IsWhiteSpace(t[k])) k++;
+                if (k >= t.Length || !(t[k] == '{' || (t[k] == '=' && k + 1 < t.Length && t[k + 1] == '>'))) continue;
+                (all.TryGetValue(name, out var l) ? l : all[name] = []).Add(new(f, Block(t, k), UiType.IsMatch(m.Groups[1].Value)));
+            }
+        return all;
+    }
+
+    /// <summary>Alle Knöpfe mit Plattenwirkung laut Scan (ohne Ausnahmen/Intern).</summary>
+    internal static List<Fund> Scan()
+    {
+        var app = Load("Trendo.App"); var core = Load("Trendo.Core");
+        var cm = Methods(core); var am = Methods(app);
+        var coreDisk = cm.Where(kv => Verb.IsMatch(kv.Key) && !Mehrdeutig.Contains(kv.Key) && kv.Value.Any(x => Hits(x.Body).Count > 0)).Select(kv => kv.Key).ToHashSet();
+        List<string> Effect(string body) => [.. Hits(body), .. DotCall.Matches(body).Select(m => m.Groups[1].Value).Where(coreDisk.Contains).Select(n => "." + n), .. Qual.Matches(body).Select(m => m.Groups[1].Value)];
+        // direkte Methoden: eindeutig definiert, keine Oberflächen-Bauer, nicht als intern geprüft
+        var direct = am.Where(kv => kv.Value.Count == 1 && !kv.Value[0].Ui && !Intern.ContainsKey(kv.Key) && Effect(kv.Value[0].Body).Count > 0).Select(kv => kv.Key).ToHashSet();
+        var disk = new HashSet<string>(direct);
+        foreach (var (n, l) in am)
+            if (l.Count == 1 && !l[0].Ui && !Intern.ContainsKey(n) && Call.Matches(l[0].Body).Any(m => direct.Contains(m.Groups[1].Value))) disk.Add(n);
+        string? Why(string body)
+        {
+            var e = Effect(body);
+            var via = Call.Matches(body).Select(m => m.Groups[1].Value).Concat(Ident.Matches(body).Select(m => m.Groups[1].Value)).Where(disk.Contains).Distinct().ToList();
+            return e.Count + via.Count == 0 ? null : string.Join(",", e.Concat(via).Distinct());
+        }
+        static int Line(string t, int i) => t.Take(i).Count(c => c == '\n') + 1;
+        static string Pattern(string lit) => Regex.Replace(lit.TrimStart('$').Trim('"'), @"\{[^}]*\}", "*");
+        var found = new List<Fund>();
+        foreach (var (f, t) in app)
+        {
+            foreach (Match m in Ctrl.Matches(t))
+            {
+                var seg = t.Substring(m.Index + m.Length, Math.Min(8000, t.Length - m.Index - m.Length));
+                var h = Regex.Match(seg, @"\b" + Regex.Escape(m.Groups[1].Value) + @"\.(Click|IsCheckedChanged)\s*\+=\s*");
+                if (h.Success && Why(Block(seg, h.Index + h.Length)) is { } w) found.Add(new(Pattern(m.Groups[2].Value), $"{Path.GetFileName(f)}:{Line(t, m.Index)}", w));
+            }
+            foreach (Match m in Helper.Matches(t))
+            {
+                if (KeinHelfer.Contains(m.Groups[1].Value)) continue;
+                var p = t.IndexOf('(', m.Index); var args = t[p..(Close(t, p) + 1)];
+                if (Why(args) is { } w) found.Add(new(Pattern(m.Groups[2].Value), $"{Path.GetFileName(f)}:{Line(t, m.Index)}", w));
+            }
+            foreach (Match m in Tuple.Matches(t))
+            {
+                var p = m.Index; var tup = t[p..(Close(t, p) + 1)];
+                if (Why(tup) is { } w) found.Add(new("*-" + m.Groups[1].Value, $"{Path.GetFileName(f)}:{Line(t, m.Index)}", w));
+            }
+        }
+        // nur Namen, die wie Element-Namen aussehen (Kleinbuchstaben, Ziffern, Bindestrich, *) – Beschriftungen von Abschnitten und Karten sind keine Knöpfe
+        return found.Where(x => Regex.IsMatch(x.Name, @"^[a-z0-9*][a-z0-9*-]*$")).ToList();
+    }
+
+    /// <summary>Gekennzeichnet? Neu: <c>ClaudeActions.DiskEffect</c> (zentrale Liste). Alter Stand ohne diese Methode: nur das Dateibaum-Muster von T-0806.</summary>
+    internal static bool Marked(string pattern)
+    {
+        var de = typeof(ClaudeActions).GetMethod("DiskEffect", BindingFlags.Public | BindingFlags.Static);
+        bool Is(string n) => de is not null ? (bool)de.Invoke(null, [n])! : ClaudeActions.FileOperation(n);
+        if (pattern.StartsWith("*-", StringComparison.Ordinal)) // Kontextmenü-Eintrag („id“ hinter einem Präfix)
+        {
+            var list = typeof(ClaudeActions).GetField("PlattenKnoepfe", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) as System.Collections.IEnumerable;
+            return list?.Cast<object>().Select(o => (string)o.GetType().GetProperty("Muster")!.GetValue(o)!).Any(mu => mu.EndsWith(pattern[1..], StringComparison.Ordinal) && Is(mu.Replace("*", "1", StringComparison.Ordinal))) == true;
+        }
+        var s = pattern.Replace("*", "1", StringComparison.Ordinal);
+        return Is(s) || Is(s + "-1") || Is(s + "1");
+    }
+
+    static bool Excepted(string pattern) => Ausnahmen.ContainsKey(pattern);
+
+    [Fact(DisplayName = "T-0808 Punkt 3 Wächter: jeder Knopf, der auf der Platte löscht, verschiebt, umbenennt oder überschreibt, steht in der zentralen Liste (oder ist mit Grund als intern geprüft)")]
+    public void Neue_Plattenknoepfe_sind_gekennzeichnet()
+    {
+        var found = Scan();
+        Assert.True(found.Count >= 30, "Der Scan findet zu wenig – Muster kaputt? " + found.Count);
+        var bad = found.Where(f => !Excepted(f.Name) && !Marked(f.Name)).Select(f => $"{f.Name} ({f.Ort}: {f.Warum})").Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList();
+        Assert.True(bad.Count == 0, $"{bad.Count} Knöpfe mit Wirkung auf der Platte ohne Kennzeichnung in ClaudeActions.PlattenKnoepfe:\n" + string.Join("\n", bad));
+    }
+
+    [Fact(DisplayName = "T-0808 Punkt 1: Bestandsaufnahme – alle Funde des Scans mit Ort, Wirkung und Einordnung (gekennzeichnet, Ausnahme mit Grund) in die Testausgabe")]
+    public void Bestandsaufnahme()
+    {
+        var found = Scan();
+        foreach (var g in found.GroupBy(f => f.Name).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var f = g.First();
+            var te = typeof(ClaudeActions).GetMethod("DiskEffectText", BindingFlags.Public | BindingFlags.Static);
+            string? T(string n) => te?.Invoke(null, [n]) as string;
+            var art = Marked(g.Key) ? "gekennzeichnet: " + (T(g.Key.Replace("*", "1", StringComparison.Ordinal)) ?? T(g.Key.Replace("*", "1", StringComparison.Ordinal) + "-1") ?? "Kontextmenü-Eintrag")
+                : Ausnahmen.TryGetValue(g.Key, out var why) ? "Ausnahme: " + why : "UNGEKENNZEICHNET";
+            log.WriteLine($"{g.Key} | {string.Join(", ", g.Select(x => x.Ort).Distinct())} | {f.Warum} | {art}");
+        }
+        log.WriteLine($"{found.Select(f => f.Name).Distinct().Count()} Knöpfe, {Intern.Count} interne Methoden geprüft");
+        Assert.NotEmpty(found);
+    }
+
+    [Fact(DisplayName = "T-0808 Punkt 3: die Ausnahmen und internen Stellen des Wächters gibt es noch (sonst wären sie stille Lücken)")]
+    public void Ausnahmen_gibt_es_noch()
+    {
+        var app = string.Join("\n", Load("Trendo.App").Values);
+        foreach (var m in Intern.Keys) Assert.True(Regex.IsMatch(app, @"\b" + Regex.Escape(m) + @"\s*\("), $"interne Methode {m} gibt es nicht mehr – aus T0808PlattenWaechter.Intern streichen");
+        foreach (var a in Ausnahmen.Keys) Assert.True(app.Contains(a.Split('*')[0].TrimEnd('-'), StringComparison.Ordinal), $"Ausnahme {a} gibt es nicht mehr");
+    }
+}

@@ -56,7 +56,9 @@ public partial class MainWindow
     }
 
     /// <summary>Werkzeuge für Tests ohne Netz.</summary>
-    public TrendoMcp ClaudeBridgeForTest(string folder, string? page = null, string? chatId = null) => new(BridgeTools(new BridgeRun { Folder = folder, Page = page ?? CurrentView, ChatId = chatId }));
+    /// <param name="withDock">T-0808: Rückfragen erscheinen als Zustimmungskarte im Claude-Bereich des aktiven Fensters (wie im echten Lauf), statt nur über <see cref="ClaudeConsentOverride"/>.</param>
+    public TrendoMcp ClaudeBridgeForTest(string folder, string? page = null, string? chatId = null, bool withDock = false) => new(BridgeTools(new BridgeRun { Folder = folder, Page = page ?? CurrentView, ChatId = chatId,
+        Dock = withDock && Windows.Active?.Id is { } id && _claudeDocks.TryGetValue(id, out var dock) ? dock : null }));
 
     /// <summary>T-0782 (2. Gegenprüfung H1b): Programme, die nur die KI auf diesem PC fragen dürfen (Nachhilfe, Kinderprofil), sind für Claude gesperrt –
     /// jedes Werkzeug außer der Programmliste wird abgelehnt, wenn das Ziel oder die offene Seite so ein Programm ist. Eine einzige Prüfung vor der Verteilung.</summary>
@@ -284,7 +286,10 @@ public partial class MainWindow
         if (name.StartsWith("claude-", StringComparison.Ordinal) || name.StartsWith("ki-cloud-use-", StringComparison.Ordinal)) return McpResult.Fail("Rechte von Claude ändert nur der Nutzer selbst.");
         // T-0802: gesperrt oder ausgeblendet (auch über eine Elternfläche oder den gespiegelten Knopf) – nicht bedienbar, nichts passiert
         if (!ClaudeBedienbar(c)) return McpResult.Fail("Dieses Element ist gerade gesperrt oder ausgeblendet – nicht bedienbar.");
-        if ((_core.Approvals.Pending().Count > 0 || ClaudeActions.NeedsConsent(BridgeLabel(c), name, BridgeDoc(run) is not null)) && !await BridgeConsent(run, what)) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
+        // T-0808: Knopf mit Wirkung auf der Platte (zentrale Liste) – immer fragen, mit der Wirkung in Alltagswörtern („Claude möchte … löschen – erlauben?“)
+        var platte = ClaudeActions.DiskEffectText(name);
+        if (platte is not null) what = $"{platte} (Knopf „{BridgeLabel(c)}“)";
+        if ((_core.Approvals.Pending().Count > 0 || ClaudeActions.NeedsConsent(BridgeLabel(c), name, BridgeDoc(run) is not null)) && !await BridgeConsent(run, what, platte is not null)) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
         return null;
     }
 
@@ -524,30 +529,30 @@ public partial class MainWindow
     TaskCompletionSource<bool>? _claudeConsent;
 
     /// <summary>Über die Freigabe-Prüfung des Systems: gilt einmal, läuft ab, steht im Protokoll und endet beim Not-Stopp.</summary>
-    async Task<bool> BridgeConsent(BridgeRun run, string what)
+    async Task<bool> BridgeConsent(BridgeRun run, string what, bool platte = false)
     {
         // B4/T-0707: freigeben darf nur die angemeldete Person mit Freigaberecht – Kinderprofil: sofort Nein, keine Rückfrage
         if (!CanApprove) { _core.Audit.Append(CurrentPrincipal.Name, "freigabe.nicht.erlaubt", "claude.programm " + CurrentView); return false; }
         var target = CurrentView;
-        if (!await BridgeAsk(run, what)) { _core.Audit.Append(CurrentPrincipal.Name, "freigabe.nein", "claude.programm " + target); return false; }
+        if (!await BridgeAsk(run, what, platte)) { _core.Audit.Append(CurrentPrincipal.Name, "freigabe.nein", "claude.programm " + target); return false; }
         // „Ja“ auf der sichtbaren Zustimmungskarte im Claude-Bereich = Rückfrage-Karte: Anfrage im Kern und Freigabe durch die Person (CurrentPrincipal)
         if (FreigabeAusRueckfrage(new Wirkung("claude.programm", target, what, "Claude möchte: " + what, "Ja")) is not { } id) return false;
         return _core.Approvals.Execute(id, "claude.programm", target, () => true);
     }
 
-    async Task<bool> BridgeAsk(BridgeRun run, string what)
+    async Task<bool> BridgeAsk(BridgeRun run, string what, bool platte = false)
     {
         if (ClaudeConsentOverride is { } o) return await o(what);
         if (run.Dock is not { } dock || !_chatUis.TryGetValue(dock, out var ui)) return false;
         var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously); _claudeConsent = tcs;
-        var card = ConsentCard(what, tcs);
+        var card = ConsentCard(what, tcs, platte);
         ui.Log.Children.Add(card); ui.Scroll.ScrollToEnd();
         var finished = await Task.WhenAny(tcs.Task, Task.Delay(TimeSpan.FromMinutes(15)));
         ui.Log.Children.Remove(card); _claudeConsent = null;
         return finished == tcs.Task && tcs.Task.Result;
     }
 
-    Control ConsentCard(string what, TaskCompletionSource<bool> tcs)
+    Control ConsentCard(string what, TaskCompletionSource<bool> tcs, bool platte = false)
     {
         Button B(string name, string text, bool yes)
         {
@@ -556,7 +561,7 @@ public partial class MainWindow
             return b;
         }
         return Appear(CGlass(new StackPanel { Spacing = 6, Children = {
-            new TextBlock { Text = $"⚠ Claude möchte {what}. Das wirkt nach außen oder lässt sich nicht zurückholen.", Foreground = ClaudeFg, FontSize = 13.5, TextWrapping = TextWrapping.Wrap },
+            new TextBlock { Name = "claude-consent-text", Text = platte ? $"⚠ Claude möchte {what} – erlauben? Das ändert Dateien auf deinem PC." : $"⚠ Claude möchte {what}. Das wirkt nach außen oder lässt sich nicht zurückholen.", Foreground = ClaudeFg, FontSize = 13.5, TextWrapping = TextWrapping.Wrap },
             new StackPanel { Orientation = Orientation.Horizontal, Children = { B("claude-consent-yes", "Ja, machen", true), B("claude-consent-no", "Nein", false) } } } }, name: "claude-consent"));
     }
 }
