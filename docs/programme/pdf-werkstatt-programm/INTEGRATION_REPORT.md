@@ -1,6 +1,6 @@
 # PDF-Werkstatt – Einbindung in Trendo OS
 
-Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite: `pdf-werkstatt-programm` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite: `pdf-werkstatt-programm` · Stand: 0.9.126 (Stand 543a775)
 
 - Seite `pdf-werkstatt-programm` im Studio „PDF-Werkstatt“ (Arbeiten & Büro) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

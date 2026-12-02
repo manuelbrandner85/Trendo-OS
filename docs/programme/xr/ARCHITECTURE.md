@@ -1,6 +1,6 @@
 # 3D-Modelle ansehen – Architektur
 
-Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.126 (Stand 543a775)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.Library3D.cs`

@@ -1,6 +1,6 @@
 # Animation & Motion – Einbindung in Trendo OS
 
-Studio: Animation & Motion (STUDIO-ANIM-01) · Bereich: Kreativ & Medien · Seite: `animation-programm` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Animation & Motion (STUDIO-ANIM-01) · Bereich: Kreativ & Medien · Seite: `animation-programm` · Stand: 0.9.126 (Stand 543a775)
 
 - Seite `animation-programm` im Studio „Animation & Motion“ (Kreativ & Medien) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

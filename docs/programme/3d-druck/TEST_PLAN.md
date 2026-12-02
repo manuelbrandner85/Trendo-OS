@@ -1,6 +1,6 @@
 # Trendo 3D-Druck – Testplan
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.126 (Stand 543a775)
 
 32 Tests sprechen dieses Programm an.
 

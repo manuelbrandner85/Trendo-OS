@@ -1,6 +1,6 @@
 # 3D-Modelle ansehen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.126 (Stand 543a775)
 
 Analyse: [Vorbild-Analyse Modell-Prüfer: glTF-Viewer, Validator (Clean-Room)](../../../docs/claude/vorbilder/modell-pruefer-gltf.md)
 

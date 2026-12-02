@@ -1,6 +1,6 @@
 # Texte zusammenfassen – Funktionsmatrix
 
-Studio: Texte zusammenfassen (STUDIO-SUMMARY-01) · Bereich: KI & Automatik · Seite: `zusammenfassen-programm` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Texte zusammenfassen (STUDIO-SUMMARY-01) · Bereich: KI & Automatik · Seite: `zusammenfassen-programm` · Stand: 0.9.126 (Stand 543a775)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

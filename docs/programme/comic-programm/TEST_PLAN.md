@@ -1,6 +1,6 @@
 # Comics & Storyboards – Testplan
 
-Studio: Comics & Storyboards (STUDIO-COMIC-01) · Bereich: Kreativ & Medien · Seite: `comic-programm` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Comics & Storyboards (STUDIO-COMIC-01) · Bereich: Kreativ & Medien · Seite: `comic-programm` · Stand: 0.9.126 (Stand 543a775)
 
 10 Tests sprechen dieses Programm an.
 

@@ -1,6 +1,6 @@
 # Schutz & Datenschutz – Funktionsmatrix
 
-Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `schutz` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `schutz` · Stand: 0.9.126 (Stand 543a775)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

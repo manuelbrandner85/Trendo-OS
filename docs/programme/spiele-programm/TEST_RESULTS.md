@@ -1,10 +1,10 @@
 # Spiele bauen – Testergebnisse
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.126 (Stand 543a775)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 106 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 107 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -107,6 +107,7 @@ Bestanden 106 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0764 B: Kind – Godot- und Unity-Prüfung starten keine Engine (Rolle zuerst); Erwachsene: Engine-Lauf wie bisher | ✓ bestanden |
 | T-0764 B: Kind – Spiele-Bibliothek startet weder Godot noch den Emulator; Kittl über Claude fragt und öffnet nichts | ✓ bestanden |
 | T-0764 B: Kind – Unreal kompilieren/prüfen und „Spielen (Unreal)“ starten nichts (Build.bat, UnrealEditor-Cmd, Editor) | ✓ bestanden |
+| T-0808 Korrektur H1: MCP-Werkzeug „exportieren“ überschreibt keine vorhandene Datei – zweiter Export bekommt „name (2)“ | ✓ bestanden |
 | Team: KI-Antwort nur mit Fragen ändert nichts, bis eine Antwort gewählt ist | ✓ bestanden |
 | Tiled-Ausgabe: Plattform-Spiel mit 2 Leveln → 2 .tmj + Kachelbild + Welt; Level 1 zurückgelesen gleich; Münzwert aus Level 2 steht am Objekt | ✓ bestanden |
 | U1/U2: Rat-Modus umschalten, „Am Auftrag“ zeigt Fachleute, die Team-Anweisung enthält sie | ✓ bestanden |

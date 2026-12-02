@@ -1,6 +1,6 @@
 # Eigene KI trainieren – Funktionsmatrix
 
-Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.126 (Stand 543a775)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

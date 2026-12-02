@@ -1,6 +1,6 @@
 # Verkaufen – Testergebnisse
 
-Studio: Online verkaufen (STUDIO-ONLINE-BUSINESS-01) · Bereich: Business & Geld · Seite: `verkaufen` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Online verkaufen (STUDIO-ONLINE-BUSINESS-01) · Bereich: Business & Geld · Seite: `verkaufen` · Stand: 0.9.126 (Stand 543a775)
 
 Lauf: `api.trx, app.trx, core.trx`
 

@@ -1,6 +1,6 @@
 # Geräte überwachen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Geräte überwachen (SPEC-10) · Bereich: Technik & Fachgebiete · Seite: `zwilling` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Geräte überwachen (SPEC-10) · Bereich: Technik & Fachgebiete · Seite: `zwilling` · Stand: 0.9.126 (Stand 543a775)
 
 Analyse: [Vorbild-Analyse Anlagen-Monitor: Grafana, Home Assistant, ThingsBoard (Clean-Room)](../../../docs/claude/vorbilder/monitor-grafana.md)
 

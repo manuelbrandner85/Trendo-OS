@@ -1,6 +1,6 @@
 # Verträge-Ordner – Testergebnisse
 
-Studio: Verträge-Ordner (STUDIO-CONTRACTS-01) · Bereich: Arbeiten & Büro · Seite: `vertraege-programm` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Verträge-Ordner (STUDIO-CONTRACTS-01) · Bereich: Arbeiten & Büro · Seite: `vertraege-programm` · Stand: 0.9.126 (Stand 543a775)
 
 Lauf: `api.trx, app.trx, core.trx`
 

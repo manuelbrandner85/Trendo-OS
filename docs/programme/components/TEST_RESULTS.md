@@ -1,6 +1,6 @@
 # Zusatzprogramme – Testergebnisse
 
-Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `components` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `components` · Stand: 0.9.126 (Stand 543a775)
 
 Lauf: `api.trx, app.trx, core.trx`
 

@@ -1,6 +1,6 @@
 # Downloads & Links – Funktionsmatrix
 
-Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `downloads` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `downloads` · Stand: 0.9.126 (Stand 543a775)
 
 Quelle: `docs/spec/kataloge/SYS-03_KATALOG.md`
 

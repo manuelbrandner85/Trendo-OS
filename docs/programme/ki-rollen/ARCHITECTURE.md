@@ -1,6 +1,6 @@
 # KI-Rollen und Teams – Architektur
 
-Studio: KI-Team einsetzen (CORE-03) · Bereich: KI & Automatik · Seite: `ki-rollen` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: KI-Team einsetzen (CORE-03) · Bereich: KI & Automatik · Seite: `ki-rollen` · Stand: 0.9.126 (Stand 543a775)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

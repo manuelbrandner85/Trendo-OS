@@ -1,6 +1,6 @@
 # Naturwissenschaft – Testplan
 
-Studio: Naturwissenschaft (STUDIO-SCIENCE-01) · Bereich: Wissen & Lernen · Seite: `naturwissenschaft-programm` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Naturwissenschaft (STUDIO-SCIENCE-01) · Bereich: Wissen & Lernen · Seite: `naturwissenschaft-programm` · Stand: 0.9.126 (Stand 543a775)
 
 13 Tests sprechen dieses Programm an.
 

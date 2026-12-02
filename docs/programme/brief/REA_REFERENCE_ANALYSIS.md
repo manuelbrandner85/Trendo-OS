@@ -1,6 +1,6 @@
 # Briefe schreiben – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Briefe schreiben (STUDIO-LETTER-01) · Bereich: Arbeiten & Büro · Seite: `brief` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Briefe schreiben (STUDIO-LETTER-01) · Bereich: Arbeiten & Büro · Seite: `brief` · Stand: 0.9.126 (Stand 543a775)
 
 Analyse: [Vorbild-Analyse Briefe: Word-Briefvorlagen und Serienbrief, Writer-Seriendruck (Clean-Room)](../../../docs/claude/vorbilder/briefe-word-serienbrief.md)
 

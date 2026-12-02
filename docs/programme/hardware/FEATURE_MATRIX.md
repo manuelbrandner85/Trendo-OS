@@ -1,6 +1,6 @@
 # Hardware & Leistung – Funktionsmatrix
 
-Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `hardware` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `hardware` · Stand: 0.9.126 (Stand 543a775)
 
 Quelle: `docs/spec/kataloge/SYS-13_KATALOG.md`
 

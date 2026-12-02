@@ -1,6 +1,6 @@
 # Abläufe (Automatisch erledigen) – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `ablaeufe` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `ablaeufe` · Stand: 0.9.126 (Stand 543a775)
 
 Analyse: [Vorbild-Analyse Abläufe: Power Automate, n8n, Kurzbefehle (Clean-Room)](../../../docs/claude/vorbilder/ablaeufe-power-automate-n8n.md)
 

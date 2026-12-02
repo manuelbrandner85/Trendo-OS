@@ -1,6 +1,6 @@
 # Bilder erkennen – Testplan
 
-Studio: Bilder erkennen (STUDIO-VISION-01) · Bereich: KI & Automatik · Seite: `bilder-erkennen-programm` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Bilder erkennen (STUDIO-VISION-01) · Bereich: KI & Automatik · Seite: `bilder-erkennen-programm` · Stand: 0.9.126 (Stand 543a775)
 
 7 Tests sprechen dieses Programm an.
 

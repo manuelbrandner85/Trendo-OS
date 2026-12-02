@@ -1,6 +1,6 @@
 # Verkaufen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Online verkaufen (STUDIO-ONLINE-BUSINESS-01) · Bereich: Business & Geld · Seite: `verkaufen` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Online verkaufen (STUDIO-ONLINE-BUSINESS-01) · Bereich: Business & Geld · Seite: `verkaufen` · Stand: 0.9.126 (Stand 543a775)
 
 Analyse: [Vorbild-Analyse Verkaufen: SumUp, Square, Shopify POS, Loyverse (Clean-Room)](../../../docs/claude/vorbilder/verkaufen-kasse-shop.md)
 

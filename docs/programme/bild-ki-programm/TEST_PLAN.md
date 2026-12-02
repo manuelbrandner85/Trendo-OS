@@ -1,6 +1,6 @@
 # Bilder mit KI – Testplan
 
-Studio: Bilder mit KI (STUDIO-IMAGEAI-01) · Bereich: KI & Automatik · Seite: `bild-ki-programm` · Stand: 0.9.125 (Stand 4170ccc)
+Studio: Bilder mit KI (STUDIO-IMAGEAI-01) · Bereich: KI & Automatik · Seite: `bild-ki-programm` · Stand: 0.9.126 (Stand 543a775)
 
 18 Tests sprechen dieses Programm an.
 
