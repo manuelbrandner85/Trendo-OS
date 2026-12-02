@@ -143,7 +143,9 @@ public class T0747_Fix5FuenftePruefung(ITestOutputHelper log)
         sb.Append(Circle(0, 0, 3)); // ein Doppel
         var cs = CncCam.Contours(CadDxf.Parse(Dxf(sb.ToString())).Drawing);
         CamResult r = null!;
-        var m = Lastmessung.Measure(() => r = CncCam.Generate(cs, new CamSettings { ToolD = 1, Depth = 1, StepDown = 1 }), parallel: true);
+        // T-0807: allein verbringt die Arbeit 9–12 % ihrer Dauer in GC-Pausen (2,2–2,9 s von 23–26 s, nach dem Allokations-Fix 29 statt 48 GB);
+        // darüber hinaus zählen Pausen als fremd (im Volltest: Speicher paralleler Tests, Katalog 0.9.124: 53 s Pausen in 162 s). 15 % mit Reserve.
+        var m = Lastmessung.Measure(() => r = CncCam.Generate(cs, new CamSettings { ToolD = 1, Depth = 1, StepDown = 1 }), parallel: true, eigenGc: 0.15);
         log.WriteLine($"50 001 Kreise: {r.Paths.Count} Bahnen, {r.Warnings.Count} Hinweise");
         Assert.Equal(50_000, r.Paths.Count); Assert.Contains(r.Warnings, w => w.Contains("doppelt gezeichnet", StringComparison.Ordinal));
         // T-0747-fix8: Grenze großzügig (einzeln etwa 20 s); T-0760: unter Fremdlast × gemessener Lastfaktor statt Fehlschlag
