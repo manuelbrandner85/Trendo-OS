@@ -109,5 +109,22 @@
 - App gezielt (T0809 – jetzt 10 Tests –, T0806, T0808, CodeEditor, CodeAiKi, KreativStudios4): **Total 41, Failed 0, Skipped 1** (T-0723 Echtlauf, nur mit Variable) (`korrektur-app-gezielt-rohlog.txt`).
 - `FileBrowser.CopyDir` nicht geändert – deshalb keine weiteren Aufrufer-Tests nötig.
 
+## Korrekturrunde 2 (Nachprüfung von 94da47cf2, „Nachbessern“)
+| Befund | Was war (Beleg) | Was ist jetzt | Test (vorher rot → jetzt grün) |
+|---|---|---|---|
+| **M1** Auswahl nach Abschließen der Frage | Bei offener Kollisionsfrage F2/Entf auf „wichtig.txt“ wirkte auf das zuletzt Abgelegte („a.txt“), weil `CtQueueFinish` die Auswahl umsetzte (`korrektur2-app-rot-vorher.txt`: erwartet „wichtig.txt“, war „a.txt“) | `CtDelete` liest das Ziel, `CtStartAsk` die Auswahl VOR `CtQueueClose`; `CtQueueClose` stellt die Auswahl wieder her (gilt auch für Claude, gleicher Weg) | App `K2_M1_selection_survives_open_question` (F2 zeigt „wichtig.txt“, Entf löscht genau „wichtig.txt“, „src/c.txt“ bleibt) |
+| **S1-neu** Rückbau löschte Fremdes | P6: Datei entsteht nach der Prüfung am Ziel → „already exists“, danach `File.Delete(dst)` löschte sie; P7: `CreateDirectory` übernahm den Ordner der Person, danach `Directory.Delete(dst, true)` (`korrektur2-kern-rot-vorher.txt`: „Die Datei der Person wurde gelöscht“, „Der Ordner der Person wurde gelöscht“) | Kopieren nur noch unter eigenem Zwischennamen „.trendo-kopie-…“ neben dem Ziel, am Ende Umbenennen ohne Überschreiben (`File.Move(…, overwrite: false)` bzw. `Directory.Move`). Rückbau entfernt ausschließlich die eigene Zwischendatei bzw. den eigenen Zwischenordner; kein Löschen am Zielnamen, kein Übernehmen vorhandener Ordner. Entsteht das Ziel inzwischen, meldet Trendo „gibt es inzwischen … nichts überschrieben und nichts davon gelöscht“. Gilt auch für Wiederholen einer Kopie | Kern `K2_P6_fremde_Datei_bleibt`, `K2_P7_fremder_Ordner_bleibt` (Wettlauf über writeGuard; danach ist alles der Person da, keine Zwischenreste) |
+| **H1** Aufzählen beim Verschieben | `PlanTree` (bis 200 000) lief auch beim Verschieben ohne Kinderprofil – großer Ordner abgelehnt, Aufzählen im Bedienfaden | Plan nur bei Kopieren oder aktiver Kinderprofil-Prüfung; die Oberfläche gibt die Prüfung nur noch mit, wenn das Profil „Programme verwalten“ nicht hat (`CtWriteGuard`). Interne Grenze `planMax` für den Test | Kern `K2_H1_Verschieben_ohne_Aufzaehlen` (Grenze 3, 6 Dateien: Verschieben geht, Kopieren wird abgelehnt) – vorher nicht übersetzbar |
+| **H2** echte Pfade bei jedem DragOver | `RealPath` je DragOver und Quelle doppelt, synchron | Ergebnis der Prüfung je Ziehvorgang zwischengespeichert (geleert bei Verlassen und Ablegen); Zähler `CodeTreeOps.RealPathCalls` | App `K2_H2_realpath_cached_per_drag` (10 weitere DragOver: 0 neue Abfragen) – vorher nicht übersetzbar |
+
+**Läufe Korrekturrunde 2:**
+- Rot auf 94da47cf2: Kern P6/P7 2/2 rot, App M1 rot; H1/H2 nicht übersetzbar (4 Fehler) – `korrektur2-*-rot-vorher*.txt`.
+- `dotnet build Trendo.sln -c Release`: 0 Fehler.
+- Kern gezielt (T0809 – jetzt 20 Tests –, T0808, T0806, T0777, FileBrowser, FileUndo): **48/48** (`korrektur2-kern-gezielt-rohlog.txt`).
+- App gezielt (T0809 – jetzt 12 Tests –, T0806, T0808, CodeEditor, CodeAiKi, KreativStudios4): **Total 43, Failed 0, Skipped 1** (T-0723 Echtlauf, nur mit Variable) (`korrektur2-app-gezielt-rohlog.txt`).
+- `FileBrowser.CopyDir` weiterhin unverändert.
+
+**Grenze (neu):** Während des Kopierens liegt kurz ein versteckter Zwischenordner „.trendo-kopie-…“ im Zielordner; bricht Trendo mitten im Kopieren hart ab (Absturz), kann er liegen bleiben und muss von Hand entfernt werden.
+
 ## Status
-Umgesetzt, Gegenprüfung eingearbeitet und gezielt getestet; Branch gepusht, nicht gemergt.
+Umgesetzt, Gegenprüfung und Nachprüfung eingearbeitet und gezielt getestet; Branch gepusht, nicht gemergt.

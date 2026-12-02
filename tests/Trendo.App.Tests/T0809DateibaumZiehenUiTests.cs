@@ -458,4 +458,61 @@ public class T0809DateibaumZiehen_Ui
         }
         finally { Directory.Delete(bin, true); }
     }
+
+    // ---------- Korrekturrunde 2 ----------
+
+    [AvaloniaFact(DisplayName = "T-0809 Korrekturrunde 2 M1: bei offener Kollisionsfrage wirkt Entf bzw. F2 auf die gewählte Datei – nicht auf das zuletzt Abgelegte")]
+    public void K2_M1_selection_survives_open_question()
+    {
+        var (w, _, root) = Ui.Open();
+        var proj = Project(root);
+        File.WriteAllText(Path.Combine(proj, "a.txt"), "a"); File.WriteAllText(Path.Combine(proj, "b.txt"), "b-neu");
+        File.WriteAllText(Path.Combine(proj, "src", "b.txt"), "b-alt"); File.WriteAllText(Path.Combine(proj, "wichtig.txt"), "wichtig");
+        try
+        {
+            w.CodeOpenFolder(proj); w.Show("code"); Settle();
+            DropOn(w, Node(w, "ce", "src"), Inner(Path.Combine(proj, "a.txt"), Path.Combine(proj, "b.txt")));
+            Assert.Equal("konflikt", w.CodeTreeAsk("ce"));
+            // F2 auf „wichtig.txt“: die Rückfrage nennt „wichtig.txt“
+            Node(w, "ce", "wichtig.txt").Focus(); Settle();
+            Assert.Equal(Path.Combine(proj, "wichtig.txt"), w.CodeTreeSelected("ce"));
+            w.KeyPress(Key.F2, RawInputModifiers.None, PhysicalKey.F2, null); Settle();
+            Assert.Equal("umbenennen", w.CodeTreeAsk("ce"));
+            Assert.Equal("wichtig.txt", Get<TextBox>(w, "ce-tree-name").Text);
+            Get<Button>(w, "ce-tree-name-cancel").Press(); Settle();
+            // noch einmal mit offener Frage: Entf löscht genau „wichtig.txt“
+            DropOn(w, Node(w, "ce", "src"), Inner(Path.Combine(proj, "b.txt")));
+            Assert.Equal("konflikt", w.CodeTreeAsk("ce"));
+            File.WriteAllText(Path.Combine(proj, "c.txt"), "c");
+            w.Show("code"); Settle();
+            DropOn(w, Node(w, "ce", "src"), Inner(Path.Combine(proj, "c.txt"), Path.Combine(proj, "b.txt")));
+            Assert.Equal("konflikt", w.CodeTreeAsk("ce")); Assert.True(File.Exists(Path.Combine(proj, "src", "c.txt")));
+            Node(w, "ce", "wichtig.txt").Focus(); Settle();
+            w.KeyPress(Key.Delete, RawInputModifiers.None, PhysicalKey.Delete, null); Settle();
+            Assert.False(File.Exists(Path.Combine(proj, "wichtig.txt")), "gewählte Datei nicht gelöscht: " + w.CodeTreeMessage("ce"));
+            Assert.True(File.Exists(Path.Combine(proj, "src", "c.txt")), "das zuletzt Abgelegte wurde gelöscht");
+            Assert.True(File.Exists(Path.Combine(proj, "src", "a.txt")));
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0809 Korrekturrunde 2 H2: echte Pfade werden je Ziehvorgang nur einmal geprüft – wiederholtes DragOver über demselben Ziel fragt das Dateisystem nicht erneut")]
+    public void K2_H2_realpath_cached_per_drag()
+    {
+        var (w, _, root) = Ui.Open();
+        var proj = Project(root);
+        try
+        {
+            w.CodeOpenFolder(proj); w.Show("code"); Settle();
+            var target = Node(w, "ce", "src"); target.BringIntoView(); Settle(); w.UpdateLayout(); Settle();
+            var p = Center(w, target); var dt = Inner(Path.Combine(proj, "main.py"));
+            w.DragDrop(p, RawDragEventType.DragEnter, dt, DragDropEffects.Copy | DragDropEffects.Move, RawInputModifiers.None); Settle();
+            w.DragDrop(p, RawDragEventType.DragOver, dt, DragDropEffects.Copy | DragDropEffects.Move, RawInputModifiers.None); Settle();
+            var after1 = CodeTreeOps.RealPathCalls;
+            for (var i = 0; i < 10; i++) { w.DragDrop(p, RawDragEventType.DragOver, dt, DragDropEffects.Copy | DragDropEffects.Move, RawInputModifiers.None); Settle(); }
+            Assert.Equal(after1, CodeTreeOps.RealPathCalls);
+            w.DragDrop(p, RawDragEventType.DragLeave, dt, DragDropEffects.Copy | DragDropEffects.Move, RawInputModifiers.None); Settle();
+        }
+        finally { w.Close(); }
+    }
 }

@@ -385,4 +385,54 @@ public class T0809CodeTreeZiehen
         Assert.False(T0808PlattenWaechter.BaumEintrag(new("undo", "MainWindow.Tabelle.cs:10", "SheetUndo")), "„undo“ außerhalb des Dateibaums darf nicht als gekennzeichnet gelten");
         Assert.False(T0808PlattenWaechter.BaumEintrag(new("open", "MainWindow.Kontextmenues.cs:210", "x")), "ein Baum-Eintrag ohne Listeneintrag bleibt ungekennzeichnet");
     }
+
+    // ---------- Korrekturrunde 2 ----------
+
+    static void KeineZwischenreste(string dir) =>
+        Assert.Empty(Directory.EnumerateFileSystemEntries(dir, ".trendo-kopie-*", SearchOption.AllDirectories));
+
+    [Fact(DisplayName = "T-0809 Korrekturrunde 2 S1 (P6): Datei entsteht am Ziel, während Trendo kopiert (nach der Prüfung) – Trendo löscht sie nicht, meldet es und lässt nichts Eigenes liegen")]
+    public void K2_P6_fremde_Datei_bleibt()
+    {
+        using var l = new Lage();
+        var ext = Path.Combine(l.Base, "explorer"); Directory.CreateDirectory(ext); File.WriteAllText(Path.Combine(ext, "x.txt"), "neu");
+        var dst = Path.Combine(l.Src, "x.txt");
+        void Wettlauf(string p) { if (string.Equals(p, dst, StringComparison.OrdinalIgnoreCase) && !File.Exists(dst)) File.WriteAllText(dst, "fremd"); }
+        var ex = Assert.ThrowsAny<Exception>(() => CodeTreeOps.Transfer(l.Proj, Path.Combine(ext, "x.txt"), l.Src, true, CodeTreeOps.Clash.Ask, l.Files, null, Wettlauf));
+        Assert.True(File.Exists(dst), "Die Datei der Person wurde gelöscht: " + ex.Message);
+        Assert.Equal("fremd", File.ReadAllText(dst));
+        Assert.IsType<CodeTreeOps.Problem>(ex); Assert.Contains("nichts", ((CodeTreeOps.Problem)ex).Sentence);
+        KeineZwischenreste(l.Src);
+    }
+
+    [Fact(DisplayName = "T-0809 Korrekturrunde 2 S1 (P7): Ordner entsteht am Ziel, während Trendo kopiert – Trendo übernimmt ihn nicht, löscht nichts darin, entfernt nur die eigene Zwischenkopie")]
+    public void K2_P7_fremder_Ordner_bleibt()
+    {
+        using var l = new Lage();
+        var ext = Path.Combine(l.Base, "explorer", "pak"); Directory.CreateDirectory(ext);
+        File.WriteAllText(Path.Combine(ext, "1.txt"), "neu"); File.WriteAllText(Path.Combine(ext, "2.txt"), "neu2");
+        var dst = Path.Combine(l.Src, "pak");
+        void Wettlauf(string p)
+        {
+            if (string.Equals(p, dst, StringComparison.OrdinalIgnoreCase) && !Directory.Exists(dst))
+            { Directory.CreateDirectory(dst); File.WriteAllText(Path.Combine(dst, "1.txt"), "person"); File.WriteAllText(Path.Combine(dst, "eigen.txt"), "nur von der Person"); }
+        }
+        Assert.ThrowsAny<Exception>(() => CodeTreeOps.Transfer(l.Proj, ext, l.Src, true, CodeTreeOps.Clash.Ask, l.Files, null, Wettlauf));
+        Assert.True(Directory.Exists(dst), "Der Ordner der Person wurde gelöscht");
+        Assert.Equal("person", File.ReadAllText(Path.Combine(dst, "1.txt")));
+        Assert.Equal("nur von der Person", File.ReadAllText(Path.Combine(dst, "eigen.txt")));
+        Assert.False(File.Exists(Path.Combine(dst, "2.txt")), "Trendo hat in den fremden Ordner hineinkopiert");
+        KeineZwischenreste(l.Src);
+    }
+
+    [Fact(DisplayName = "T-0809 Korrekturrunde 2 H1: Verschieben eines großen Ordners im Projekt (ohne Kinderprofil) zählt nichts auf und wird nicht abgelehnt – Kopieren mit derselben Grenze schon")]
+    public void K2_H1_Verschieben_ohne_Aufzaehlen()
+    {
+        using var l = new Lage();
+        var big = Path.Combine(l.Proj, "node_modules_gross"); Directory.CreateDirectory(big);
+        for (var i = 0; i < 6; i++) File.WriteAllText(Path.Combine(big, $"m{i}.js"), "x");
+        var m = Done(CodeTreeOps.Transfer(l.Proj, big, l.Src, copy: false, CodeTreeOps.Clash.Ask, l.Files, null, writeGuard: null, planMax: 3));
+        Assert.Equal(6, Directory.GetFiles(m.To).Length);
+        Assert.Throws<CodeTreeOps.Problem>(() => CodeTreeOps.Transfer(l.Proj, m.To, l.Proj, copy: true, CodeTreeOps.Clash.Ask, l.Files, null, writeGuard: null, planMax: 3));
+    }
 }

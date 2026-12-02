@@ -277,7 +277,9 @@ public partial class MainWindow
     void CtStartAsk(CodeTreeHost h, string ask)
     {
         var s = CtState(h.Prefix);
+        var sel = s.Sel; // Korrekturrunde 2 (M1): Auswahl der Person VOR dem Abschließen lesen
         CtQueueClose(h); // T-0809 Gegenprüfung S2: offene Kollisionsfrage erst abschließen (Erledigtes als Schritt)
+        s.Sel = sel;
         CtRun(h, () =>
         {
             s.Ask = null; s.AskPath = null; s.Msg = ""; s.Bad = false;
@@ -355,8 +357,8 @@ public partial class MainWindow
     void CtDelete(CodeTreeHost h, bool permanentOk)
     {
         var s = CtState(h.Prefix);
-        CtQueueClose(h); // T-0809 Gegenprüfung S2
-        var target = permanentOk ? s.AskPath : s.Sel;
+        var target = permanentOk ? s.AskPath : s.Sel; // Korrekturrunde 2 (M1): Ziel VOR dem Abschließen einer offenen Frage lesen
+        CtQueueClose(h); // T-0809 Gegenprüfung S2 (ändert die Auswahl nicht)
         if (target is null) return;
         CtRun(h, () =>
         {

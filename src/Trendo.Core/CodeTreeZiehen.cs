@@ -55,6 +55,7 @@ public static partial class CodeTreeOps
     /// Gibt es das Element nicht, gilt der echte Pfad des nächsten vorhandenen Ordners darüber plus der Rest.</summary>
     public static string RealPath(string path)
     {
+        Interlocked.Increment(ref _realPathCalls);
         var full = System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(path));
         try
         {
@@ -89,6 +90,10 @@ public static partial class CodeTreeOps
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return full; }
     }
 
+    static int _realPathCalls;
+    /// <summary>Für Tests (Korrekturrunde 2 H2): wie oft <see cref="RealPath"/> das Dateisystem gefragt hat.</summary>
+    public static int RealPathCalls => Volatile.Read(ref _realPathCalls);
+
     static bool IsLink(FileSystemInfo fi) => fi.Attributes.HasFlag(FileAttributes.ReparsePoint) || fi.LinkTarget is not null;
 
     /// <summary>Gegenprüfung S3: Inhalt eines Ordners, genau so, wie er kopiert bzw. verschoben wird – Verknüpfungen (Junction, symbolische
@@ -116,18 +121,51 @@ public static partial class CodeTreeOps
         return new TreePlan(items, links);
     }
 
-    /// <summary>Ordner nach Plan kopieren (ohne Verknüpfungen, nie überschreiben). Bei einem Fehler wird die Teilkopie wieder entfernt.</summary>
+    /// <summary>Freier Zwischenname neben dem Ziel („.trendo-kopie-…“) – gehört ganz dieser Kopie.</summary>
+    static string TempNext(string dst)
+    {
+        var dir = System.IO.Path.GetDirectoryName(dst)!;
+        for (var i = 0; ; i++)
+        {
+            var t = System.IO.Path.Combine(dir, ".trendo-kopie-" + Guid.NewGuid().ToString("N")[..10]);
+            if (!Taken(t) || i > 20) return t;
+        }
+    }
+
+    /// <summary>Ordner nach Plan kopieren (ohne Verknüpfungen, nie überschreiben). Korrekturrunde 2 (S1-neu): kopiert wird unter einem eigenen
+    /// Zwischennamen, erst am Ende wird umbenannt – gibt es das Ziel inzwischen (z. B. von einem anderen Programm angelegt), schlägt das Umbenennen fehl,
+    /// und der Rückbau entfernt NUR den eigenen Zwischenordner. Ein Ordner der Person wird nie übernommen und nie gelöscht.</summary>
     internal static void CopyPlanned(string src, string dst, TreePlan plan)
     {
+        var tmp = TempNext(dst);
         try
         {
-            Directory.CreateDirectory(dst);
-            foreach (var (rel, isDir) in plan.Items.Where(x => x.IsDir).OrderBy(x => x.Rel.Length)) Directory.CreateDirectory(System.IO.Path.Combine(dst, rel));
-            foreach (var (rel, _) in plan.Items.Where(x => !x.IsDir)) File.Copy(System.IO.Path.Combine(src, rel), System.IO.Path.Combine(dst, rel), overwrite: false);
+            Directory.CreateDirectory(tmp);
+            foreach (var (rel, _) in plan.Items.Where(x => x.IsDir).OrderBy(x => x.Rel.Length)) Directory.CreateDirectory(System.IO.Path.Combine(tmp, rel));
+            foreach (var (rel, _) in plan.Items.Where(x => !x.IsDir)) File.Copy(System.IO.Path.Combine(src, rel), System.IO.Path.Combine(tmp, rel), overwrite: false);
+            if (Taken(dst)) throw new IOException($"„{System.IO.Path.GetFileName(dst)}“ gibt es inzwischen am Ziel – Trendo überschreibt nichts.");
+            Directory.Move(tmp, dst); // schlägt fehl, wenn das Ziel inzwischen existiert – nie übernehmen
         }
         catch
         {
-            try { if (Directory.Exists(dst)) Directory.Delete(dst, recursive: true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            try { if (Directory.Exists(tmp)) Directory.Delete(tmp, recursive: true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // nur der eigene Zwischenordner
+            throw;
+        }
+    }
+
+    /// <summary>Datei kopieren, nie überschreiben: erst unter eigenem Zwischennamen, dann ohne Überschreiben umbenennen. Bei einem Fehler wird nur die
+    /// eigene Zwischendatei entfernt – nie eine Datei, die inzwischen unter dem Zielnamen liegt.</summary>
+    internal static void CopyFileSafe(string src, string dst)
+    {
+        var tmp = TempNext(dst);
+        try
+        {
+            File.Copy(src, tmp, overwrite: false);
+            File.Move(tmp, dst, overwrite: false);
+        }
+        catch
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
             throw;
         }
     }
@@ -150,7 +188,7 @@ public static partial class CodeTreeOps
     /// Gegenprüfung S1: alle Prüfungen laufen, bevor etwas in den Papierkorb kommt; geht danach etwas schief, wird die Teilkopie entfernt und das
     /// Ersetzte zurückgeholt (geht das nicht: <see cref="TransferFailed"/>). S3: Verknüpfungen in Ordnern werden nicht verfolgt, sondern übersprungen
     /// (<see cref="Moved.SkippedLinks"/>); verschoben werden sie als Verknüpfung.</summary>
-    public static Outcome Transfer(string root, string src, string targetDir, bool copy, Clash clash, FileBrowser files, Action<string>? windowsRecycle, Action<string>? writeGuard = null)
+    public static Outcome Transfer(string root, string src, string targetDir, bool copy, Clash clash, FileBrowser files, Action<string>? windowsRecycle, Action<string>? writeGuard = null, int planMax = 200_000)
     {
         var dir = Inside(root, targetDir);
         if (!Directory.Exists(dir)) throw new Problem($"Den Ordner „{DirLabel(dir, root)}“ gibt es im Projekt nicht.", "einen vorhandenen Ordner wählen – oder vorher mit „Neuer Ordner …“ anlegen.");
@@ -188,7 +226,8 @@ public static partial class CodeTreeOps
             }
         }
         // ── Gegenprüfung S1/S3: ALLE Prüfungen vor der ersten Änderung – genau die Menge, die kopiert bzw. verschoben wird ──
-        var plan = Directory.Exists(s) && !IsLink(srcInfo) ? PlanTree(s) : null;
+        // Korrekturrunde 2 (H1): aufgezählt wird nur, wenn kopiert wird oder die Kinderprofil-Prüfung läuft – Verschieben (z. B. node_modules) ist ein Umbenennen
+        var plan = Directory.Exists(s) && !IsLink(srcInfo) && (copy || writeGuard is not null) ? PlanTree(s, planMax) : null;
         writeGuard?.Invoke(dst);
         if (writeGuard is not null && plan is not null)
             foreach (var (rel, _) in plan.Items.Concat(copy ? [] : plan.Links.Select(l => (l, false)))) writeGuard(System.IO.Path.Combine(dst, rel));
@@ -202,12 +241,13 @@ public static partial class CodeTreeOps
         }
         try
         {
-            if (copy) { if (plan is not null) CopyPlanned(s, dst, plan); else File.Copy(s, dst, overwrite: false); }
+            if (copy) { if (plan is not null) CopyPlanned(s, dst, plan); else CopyFileSafe(s, dst); }
             else FileBrowser.MoveAny(s, dst);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            if (copy && plan is null) try { if (File.Exists(dst)) File.Delete(dst); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { }
+            if (replaced is null && Taken(dst)) // Korrekturrunde 2: das Ziel ist inzwischen entstanden (anderes Programm) – nichts davon angefasst
+                throw new Problem($"„{System.IO.Path.GetFileName(dst)}“ gibt es inzwischen in „{DirLabel(dir, root)}“ – Trendo hat nichts überschrieben und nichts davon gelöscht.", "noch einmal ablegen; dann fragt Trendo, ob ersetzen oder beide behalten.");
             if (replaced is null) throw;
             var back = replacedTrash is not null && Taken(replacedTrash) && !Taken(replaced);
             var restored = false;
@@ -498,7 +538,7 @@ public sealed class CodeTreeUndo(FileBrowser files, Action<string>? windowsRecyc
             case Kind.NeuerOrdner: Directory.CreateDirectory(i.To!); i.After = FileUndo.Take(i.To!); break;
             case Kind.Umbenennen or Kind.Verschieben or Kind.Kopieren:
                 if (i.ReplacedPath is { } rp) { moves.Add((rp, null)); i.ReplacedTrash = Trash(rp, permanentOk); i.ReplacedStamp = i.ReplacedTrash is null ? null : FileUndo.Take(i.ReplacedTrash); }
-                if (k == Kind.Kopieren) { if (Directory.Exists(i.From)) CodeTreeOps.CopyPlanned(i.From, i.To!, CodeTreeOps.PlanTree(i.From)); else File.Copy(i.From, i.To!, overwrite: false); } // S3: ohne Verknüpfungen
+                if (k == Kind.Kopieren) { if (Directory.Exists(i.From)) CodeTreeOps.CopyPlanned(i.From, i.To!, CodeTreeOps.PlanTree(i.From)); else CodeTreeOps.CopyFileSafe(i.From, i.To!); } // S3: ohne Verknüpfungen
                 else { MoveCaseAware(i.From, i.To!); moves.Add((i.From, i.To)); }
                 i.After = FileUndo.Take(i.To!); break;
             case Kind.Loeschen:

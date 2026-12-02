@@ -39,8 +39,14 @@ public partial class MainWindow
         if (s.Ask != "konflikt" && s.Queue.Count == 0 && s.QueueDone.Count == 0) return;
         var rest = s.Queue.Count; s.Queue.Clear();
         if (s.Ask == "konflikt") { s.Ask = null; s.AskPath = null; }
+        var sel = s.Sel; // Korrekturrunde 2 (M1): danach folgt eine Aktion auf die Auswahl der Person – das Abschließen ändert sie nicht
         CtQueueFinish(h, rest > 0 ? [$"Die offene Frage wurde abgebrochen – {rest} Element(e) wurden nicht abgelegt."] : []);
+        s.Sel = sel;
     }
+
+    /// <summary>Kinderprofil-Prüfung für Baum-Aktionen – nur, wenn sie greifen kann (Profil ohne „Programme verwalten“); für Erwachsene null, dann wird
+    /// beim Verschieben nichts aufgezählt (Korrekturrunde 2 H1).</summary>
+    Action<string>? CtWriteGuard => Rbac.Has(CurrentPrincipal, Permission.ManageSoftware) ? null : p => UserFile(p);
 
     /// <summary>Für Tests und Claude: nächster Rückgängig- bzw. Wiederholen-Schritt eines Projekts (null = keiner).</summary>
     public string? CodeTreeUndoLabel(string root, bool redo = false) => redo ? CtUndoOf(root).RedoLabel : CtUndoOf(root).UndoLabel;
@@ -117,7 +123,7 @@ public partial class MainWindow
                     var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(src));
                     if (clash == CodeTreeOps.Clash.Replace && h.Unsaved(Path.Combine(dir, name)) is { } why2) throw new CodeTreeOps.Problem(why2, "erst speichern (Strg+S) oder die Änderungen verwerfen, dann ersetzen.");
                     CodeTreeOps.Outcome r;
-                    try { r = CodeTreeOps.Transfer(h.Root, src, dir, s.QueueCopy, clash, CtFiles, OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : null, p => UserFile(p)); }
+                    try { r = CodeTreeOps.Transfer(h.Root, src, dir, s.QueueCopy, clash, CtFiles, OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : null, CtWriteGuard); }
                     catch (CodeTreeOps.TransferFailed tf)
                     {
                         // S1: das Ersetzte liegt noch im Papierkorb – als Rückgängig-Schritt festhalten, damit Strg+Z es zurückholt
@@ -275,7 +281,14 @@ public partial class MainWindow
         bool Inner(DragEventArgs e) => e.DataTransfer.TryGetText() is { } t && t.StartsWith(CtDragPrefix, StringComparison.Ordinal);
         bool Copy(DragEventArgs e, List<string> src) =>
             !Inner(e) || src.Any(x => !CodeTreeOps.UnderOrSame(h.Root, x)) || e.KeyModifiers.HasFlag(KeyModifiers.Control) || _style == "mac" && (e.KeyModifiers.HasFlag(KeyModifiers.Alt) || e.KeyModifiers.HasFlag(KeyModifiers.Meta));
-        CodeTreeOps.Problem? Problem(List<string> src, string dir) => src.Select(x => CodeTreeOps.DropProblem(h.Root, x, dir)).FirstOrDefault(p => p is not null);
+        // Korrekturrunde 2 (H2): Prüfung je Ziehvorgang zwischenspeichern – DragOver kommt sehr oft, echte Pfade (Netzlaufwerk) können dauern
+        var cache = new Dictionary<string, CodeTreeOps.Problem?>(StringComparer.OrdinalIgnoreCase);
+        CodeTreeOps.Problem? Problem(List<string> src, string dir)
+        {
+            var key = dir + "|" + string.Join("|", src);
+            if (!cache.TryGetValue(key, out var p)) cache[key] = p = src.Select(x => CodeTreeOps.DropProblem(h.Root, x, dir)).FirstOrDefault(q => q is not null);
+            return p;
+        }
 
         DragDrop.SetAllowDrop(container, true);
         container.AddHandler(DragDrop.DragOverEvent, (_, e) =>
@@ -288,11 +301,11 @@ public partial class MainWindow
             e.DragEffects = bad is not null ? DragDropEffects.None : Copy(e, src) ? DragDropEffects.Copy : DragDropEffects.Move; // Zeiger zeigt „+“ beim Kopieren
             e.Handled = true;
         });
-        container.AddHandler(DragDrop.DragLeaveEvent, (_, _) => { CtMarkSet(h.Prefix, null, true); CtHintSet(h.Prefix, null); });
+        container.AddHandler(DragDrop.DragLeaveEvent, (_, _) => { CtMarkSet(h.Prefix, null, true); CtHintSet(h.Prefix, null); cache.Clear(); });
         container.AddHandler(DragDrop.DropEvent, (_, e) =>
         {
             e.Handled = true;
-            CtMarkSet(h.Prefix, null, true); CtHintSet(h.Prefix, null);
+            CtMarkSet(h.Prefix, null, true); CtHintSet(h.Prefix, null); cache.Clear();
             var src = Sources(e);
             if (src.Count == 0) return;
             var dir = TargetOf(e.Source);
