@@ -1,0 +1,10 @@
+  Bestanden T-0807: kein Dispatcher.UIThread.CheckAccess/Invoke/InvokeAsync in src/Trendo.App – Prüfen und Aufrufen über _ui bzw. UiThread [3 s]
+[xUnit.net 00:00:11.41]       Assert.Equal() Failure: Collections differ
+[xUnit.net 00:00:11.42]       Expected: [1]
+[xUnit.net 00:00:11.42]       Actual:   []
+  Bestanden T-0807 H2: Wächter erkennt auch Zugriffe über mehrere Zeilen und mit Alias, nicht aber Kommentare [9 ms]
+  Fehler T-0807 H-c: „//“ oder „/*“ in Zeichenketten ist kein Kommentar – der Zugriff dahinter wird erkannt [2 ms]
+   Assert.Equal() Failure: Collections differ
+Expected: [1]
+Actual:   []
+  Bestanden T-0807: das Fenster-Aufräumen nach JEDEM Test (auch gewöhnliche [Fact] auf fremden Threads) fasst Dispatcher.UIThread nicht an [1 ms]

@@ -115,8 +115,8 @@ Belege: `reports/T-0807/korrektur/`.
   - Im Volltest wäre der Rahmen durch fremde Allokationen stets überschritten (also keine Gutschrift, wo sie gebraucht wird).
   - Umgekehrt sähe ein eigener Rückschritt wie Fremdlast aus.
 - **Gleichwertig dichte Lösung:**
-  1. **Ursache beseitigt statt eingerechnet:** `T0747_Fix5FuenftePruefung` läuft in der bestehenden nicht parallelen Sammlung „T0747 Zeitmessung“ (wie Fix12–Fix20). Dort laufen keine anderen Tests im Prozess, deren Speicher Pausen auslösen könnte – das war die Ursache der 53 s im Katalog. Fremde Rechenlast aus anderen Prozessen fängt weiter der Lastfaktor (MaxFaktor 4) ab.
-  2. **Eigener Allokationstest (a):** `T0807LastGc.Fraesbahnen_speicherumsatz_begrenzt`, nicht parallel, deterministisch. Er misst `GC.GetTotalAllocatedBytes(true)` vor und nach `Generate` mit 50 001 Kreisen.
+  1. **Ursache beseitigt statt eingerechnet:** `T0747_Fix5FuenftePruefung` läuft in der bestehenden nicht parallelen Sammlung „T0747 Zeitmessung“ (wie Fix12–Fix20). Dort laufen keine anderen Tests im Prozess, deren Speicher Pausen auslösen könnte. (Korrekturrunde 2: dass das die Ursache der 53 s im Katalog war, ist NICHT belegt – siehe unten.) Fremde Rechenlast aus anderen Prozessen fängt weiter der Lastfaktor (MaxFaktor 4) ab.
+  2. **Eigener Allokationstest (a)** (Korrekturrunde 2: in `Many_circles_fast` zusammengelegt, 30-%-Prüfung gestrichen): `T0807LastGc.Fraesbahnen_speicherumsatz_begrenzt`, nicht parallel, deterministisch. Er misst `GC.GetTotalAllocatedBytes(true)` vor und nach `Generate` mit 50 001 Kreisen.
      - Speicherumsatz: Grenze 35 GB, gemessen 29 189–29 252 MB.
      - GC-Pausen: Grenze 30 % der Dauer, gemessen 9 %; die Gegenprüfung lag bei 48–58 %.
      - Mit dem alten `CncCam` (main) rot: „Speicherumsatz 48261 MB über 35 GB“ (`m1-allokation-rot-main.log`).
@@ -157,3 +157,53 @@ Belege: `reports/T-0807/korrektur/`.
 - Fräsen: Das Berechnen der Fräsbahnen für sehr viele Teile setzt rund 40 % weniger Arbeitsspeicher um (50 000 Kreise: 29 statt 48 GB kurzlebiger Speicher) – gleicher G-Code, ruhigerer Rechner. Ein eigener Test hält diese Grenze.
 - GitHub-Suche: Bremst GitHub die Anfragen ohne Anmeldung, sagt Trendo jetzt, wie lange man warten muss (höchstens 24 Stunden, auch bei unsinnigen Angaben des Servers). Andere Ablehnungen werden davon unterschieden.
 - Verlässlichere Prüfungen: Oberflächentests starten auch unter Last sauber, der große Fräs-Zeittest läuft ohne parallele Tests, und der Blender-Neustart-Test wartet auf das Ereignis statt auf eine knappe Zeit.
+
+## Korrekturrunde 2 (Nachprüfung)
+
+Belege: `reports/T-0807/korrektur2/`. M1, S1, S2 und H2 sind laut Nachprüfung bestätigt.
+
+**N1 – `Pruefer_reproduktion_bleibt_rot` wackelte unter Fremdlast.**
+- Die Grenze kam aus der Messung selbst (≈ 0,84 × Dauer) und wurde mit dem Lastfaktor multipliziert. Ab Faktor ~1,2 lag sie über der Dauer, und der Test meldete fälschlich „verdeckt“.
+- Behoben: Der Live-Teil ist gestrichen.
+- Dieselbe Aussage belegt jetzt deterministisch `T0807LastGc.Eigene_gc_pausen_ohne_gutschrift` mit den Zahlen der Gegenprüfung:
+  - 3274 ms bei 58 % Pausen und 2571 ms bei 48 % Pausen bleiben gegen 2500 ms rot.
+  - Pausen ändern die Grenze nie.
+- Damit hat dieser Test keine Messung mehr und kann nicht wackeln.
+
+**N2 – Grenze „GC-Pausen ≤ 30 %“ ohne Lastfaktor.**
+- Gestrichen, weil der GC-Anteil an der Fremdlast hängt: unter 32 Rechenschleifen 47 % (32 / 81 s im Beleg unten).
+- Es bleibt nur die 35-GB-Grenze. Sie hängt nicht an der Last: 29 541–29 544 MB unter 16 und 32 Schleifen.
+
+**H-b – Allokation und Dauer in einem Lauf.**
+- `T0807LastGc.Fraesbahnen_speicherumsatz_begrenzt` ist entfernt.
+- `T0747_Fix5FuenftePruefung.Many_circles_fast` prüft jetzt im selben Lauf die Zeit und `Messung.AllokiertBytes ≤ 35 GB`. Das ist zulässig, weil der Test in der nicht parallelen Sammlung läuft: prozessweit gezählt sind das der Prüfling und die nicht allokierende Vergleichsarbeit.
+- Das spart einen zweiten Lauf mit 50 001 Kreisen (rund 22–25 s im Katalog).
+- Rot gegen den alten `CncCam` von main: „Speicherumsatz 48262 MB über 35 GB“ (`hb-allokation-rot-main.log`).
+
+**H-a – Ursache der 53 s ehrlich formuliert.**
+- Dass die 53 s GC-Pausen im Katalog von Speicher paralleler Tests im selben Prozess kamen, ist NICHT belegt.
+- Laut Nachprüfung entstehen 41–45 s Pausen schon allein durch CPU-Überbuchung. Eigener Beleg: unter 32 Rechenschleifen 38 s Pausen in 81 s, ganz ohne parallele Tests.
+- Die nicht parallele Sammlung schließt nur EINE mögliche Quelle aus. Gegen CPU-Überbuchung wirken der Lastfaktor (bis 4) und der geringere Speicherumsatz, nicht die Sammlung.
+- Die frühere Aussage oben ist entsprechend markiert.
+
+**H-c – Kommentarfilter im Wächter griff in Zeichenketten.**
+- Zeichenketten (rohe `"""…"""`, wörtliche `@"…"`, normale `"…"`, Zeichen `'…'`) werden jetzt erkannt und unverändert gelassen; nur echte Kommentare werden ausgeblendet.
+- Test `T0807DispatcherWaechter.Waechter_zeichenketten_sind_keine_kommentare` (u. a. `"https://…"` und `"/*"` vor dem Zugriff): vorher rot, Erwartet `[1]`, Tatsächlich `[]` (`hc-rot-vorher.log`), nachher grün (`hc-gruen-nachher.log`).
+- `src/Trendo.App` ist mit dem genaueren Filter weiterhin frei.
+
+**Lastbelege** (`lastlauf.log`, eigene Python-Rechenschleifen, per PID beendet; Klassen `T0747_Fix5FuenftePruefung`, `T0807LastGc`, `T0807DispatcherWaechter`):
+
+| Last | `Many_circles_fast` | Lastfaktor / Grenze | GC-Pausen | Speicherumsatz | Testzahlen |
+|---|---|---|---|---|---|
+| 16 Schleifen | 54 343 ms | 4,00 / 480 000 ms | 11 969 ms | 29 544 MB | 12/12 (55 s) |
+| 32 Schleifen | 81 050 ms | 4,00 / 480 000 ms | 38 407 ms (47 %) | 29 541 MB | 12/12 (1 m 31 s) |
+
+**Läufe Korrekturrunde 2:**
+- Build: 0 Fehler.
+- Kern gezielt (alle CncCam-/Lastmessung-Klassen, T0804, T0807*, T0771-Wächter, BlenderLinkTests, T0777StilleTests): **214/214 bestanden**, 6 m 24 s (`core-gezielt.log`).
+- Kein Volltest.
+
+**Endgültiger Vorschlag für `neuerungen/0.9.125.md`** (ersetzt die Vorschläge oben):
+- Fräsen: Das Berechnen der Fräsbahnen für sehr viele Teile setzt rund 40 % weniger Arbeitsspeicher um (50 000 Kreise: 29 statt 48 GB kurzlebiger Speicher) – gleicher G-Code, ruhigerer Rechner. Ein Test hält diese Grenze.
+- GitHub-Suche: Bremst GitHub die Anfragen ohne Anmeldung, sagt Trendo jetzt, wie lange man warten muss (höchstens 24 Stunden, auch bei unsinnigen Angaben des Servers). Andere Ablehnungen werden davon unterschieden.
+- Verlässlichere Prüfungen: Oberflächentests starten auch unter Last sauber, der große Fräs-Zeittest läuft ohne parallele Tests und rechnet Pausen der Speicherbereinigung nicht mehr heraus, und der Blender-Neustart-Test wartet auf das Ereignis statt auf eine knappe Zeit.

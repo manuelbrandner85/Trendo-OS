@@ -1,0 +1,3 @@
+[xUnit.net 00:00:29.18]       Speicherumsatz 48262 MB über 35 GB (gemessen 29,2–29,6 GB): 23881 ms (Lastfaktor 1,00, Vergleich 71 / 68 ms, Fremdlast während 2 %, GC-Pausen während 2891 ms, allokiert 48262 MB, Gen2-Läufe 7)
+  Fehler T-0747-fix5 N1: 50 000 Kreise – Doppel-Prüfung, Tiefe mit Vorfilter, Bahnen parallel, unter 30 s; Abbrechen wirkt [24 s]
+   Speicherumsatz 48262 MB über 35 GB (gemessen 29,2–29,6 GB): 23881 ms (Lastfaktor 1,00, Vergleich 71 / 68 ms, Fremdlast während 2 %, GC-Pausen während 2891 ms, allokiert 48262 MB, Gen2-Läufe 7)
