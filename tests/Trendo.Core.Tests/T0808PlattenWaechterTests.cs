@@ -251,6 +251,8 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["zip-pack"] = "legt eine neue ZIP-Datei an; gibt es sie schon, fragt Trendo – „Ersetzen“ ist gekennzeichnet (zip-conflict-replace)",
         ["builder-page-del"] = "Seite im Dokument des Seitenbaukastens, rückgängig machbar (Namensgleichheit mit Notebook.DeletePage)",
         ["delete"] = "Eintrag des Dateibaum-Menüs, heißt dort „<präfix>-tree-delete“ – Dateibaum-Muster (T-0806)",
+        ["undo"] = "Eintrag des Dateibaum-Menüs, heißt dort „<präfix>-tree-undo“ – gekennzeichnet in PlattenKnoepfe (T-0809)",
+        ["redo"] = "Eintrag des Dateibaum-Menüs, heißt dort „<präfix>-tree-redo“ – gekennzeichnet in PlattenKnoepfe (T-0809)",
         ["ms-ctx-*"] = "Kontextmenü eines Lieds; der Eintrag „Löschen“ heißt „ms-ctx-*-delete“ und ist gekennzeichnet",
         ["ms-rename-ok"] = "ändert nur den Titel in der Liederliste, die Datei bleibt",
         ["proj-rename-go"] = "ändert nur den Anzeigenamen des Projekts, der Ordner bleibt",

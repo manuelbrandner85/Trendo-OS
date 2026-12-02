@@ -5,7 +5,7 @@ namespace Trendo.Core;
 /// <summary>T-0806 (N2): Dateioperationen für den Dateibaum im Code-Editor und in „Code mit KI“ – Neue Datei, Neuer Ordner, Umbenennen,
 /// Löschen (nur in den Papierkorb), Pfad kopieren. Alles nur innerhalb des geöffneten Projektordners: kein Ausbruch per „..“, absolutem Pfad
 /// oder Verknüpfung (Junction, symbolische Verknüpfung). Fehler sind verständliche Sätze mit „Was tun“.</summary>
-public static class CodeTreeOps
+public static partial class CodeTreeOps
 {
     /// <summary>Fehler einer Baum-Aktion: Satz für die Person und was sie tun kann.</summary>
     public sealed class Problem(string sentence, string whatToDo) : InvalidOperationException(sentence + " Was tun: " + whatToDo)

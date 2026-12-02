@@ -954,7 +954,18 @@ else if (shot == "seite")
         File.WriteAllText(Path.Combine(proj, "main.py"), "print('Hallo')\n"); File.WriteAllText(Path.Combine(proj, "src", "hilfe.py"), "x = 1\n");
         win.CodeOpenFolder(proj); win.Show(page);
         var ctTree = win.GetLogicalDescendants().OfType<Border>().First(b => b.Name == "ce-explorer");
-        ctTree.ContextMenu!.Items.OfType<MenuItem>().First(m => m.Name == "ce-tree-new-file").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        if (ctDemo == "konflikt") // T-0809: „main.py“ nach „src“ kopieren, wo es „main.py“ schon gibt – Rückfrage Ersetzen / Beide behalten / Abbrechen
+        {
+            File.WriteAllText(Path.Combine(proj, "src", "main.py"), "alt\n");
+            win.GetLogicalDescendants().OfType<Button>().First(b => b.Name?.StartsWith("ce-node-", StringComparison.Ordinal) == true && ToolTip.GetTip(b) as string == "main.py").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Knoten wählen (öffnet die Datei)
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            ctTree = win.GetLogicalDescendants().OfType<Border>().First(b => b.Name == "ce-explorer");
+            ctTree.ContextMenu!.Items.OfType<MenuItem>().First(m => m.Name == "ce-tree-copy-to").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            win.GetLogicalDescendants().OfType<TextBox>().First(t => t.Name == "ce-tree-name").Text = "src";
+            win.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "ce-tree-name-ok").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        }
+        else ctTree.ContextMenu!.Items.OfType<MenuItem>().First(m => m.Name == "ce-tree-new-file").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         if (ctDemo == "bad")
         {

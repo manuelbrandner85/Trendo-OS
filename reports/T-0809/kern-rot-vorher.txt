@@ -1,0 +1,5 @@
+    16 Warnung(en)
+    2 Fehler
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0809-rot\tests\Trendo.Core.Tests\T0809CodeTreeZiehenTests.cs(28,24): error CS0426: Der Typname "Moved" ist im Typ "CodeTreeOps" nicht vorhanden. [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0809-rot\tests\Trendo.Core.Tests\Trendo.Core.Tests.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0809-rot\tests\Trendo.Core.Tests\T0809CodeTreeZiehenTests.cs(28,47): error CS0426: Der Typname "Outcome" ist im Typ "CodeTreeOps" nicht vorhanden. [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0809-rot\tests\Trendo.Core.Tests\Trendo.Core.Tests.csproj]
+Fehler beim Buildvorgang.

@@ -95,6 +95,13 @@ public static partial class ClaudeActions
         new("web-uebersetzung-weg-*", "einen Übersetzungsvorschlag löschen"),
         new("web-mod-weg-*", "eine Mod aus der Website entfernen"),
         new("web-supabase-trennen", "die Datenbank-Anbindung aus der Website entfernen"),
+        // Dateibaum im Code-Editor und in „Code mit KI“ (T-0809): Rückgängig/Wiederholen und Namenskollision beim Ablegen; Verschieben/Kopieren
+        // bestätigt „*-tree-name-ok“ (seit T-0806 immer mit Zustimmung), Ziehen mit der Maus ist für Claude nicht bedienbar
+        new("*-tree-undo", "eine Aktion im Dateibaum zurücknehmen (verschiebt, löscht oder holt Dateien zurück)"),
+        new("*-tree-redo", "eine Aktion im Dateibaum wiederholen (verschiebt, kopiert oder löscht Dateien)"),
+        new("*-tree-undo-nuke-yes", "eine Datei im Projekt endgültig löschen, um eine Aktion zurückzunehmen oder zu wiederholen"),
+        new("*-tree-conflict-replace", "eine gleichnamige Datei im Projekt ersetzen (die alte kommt in den Papierkorb)"),
+        new("*-tree-conflict-both", "eine Datei im Projekt unter neuem Namen ablegen (beide behalten)"),
         // Code mit KI, Claude-Bereich
         new("ca-claude-revert", "die Dateien im Projekt auf den Stand vor Claude zurücksetzen (überschreibt)"),
         new("ca-claude-revert-file", "eine Datei im Projekt auf den Stand vor Claude zurücksetzen (überschreibt)"),
@@ -119,7 +126,7 @@ public static partial class ClaudeActions
         if (string.IsNullOrEmpty(name)) return null;
         name = Knopf(name);
         if (FileOperation(name)) return name.EndsWith("-tree-rename", StringComparison.OrdinalIgnoreCase) || name.EndsWith("-tree-name-ok", StringComparison.OrdinalIgnoreCase)
-            ? "eine Datei im Projekt anlegen oder umbenennen" : "eine Datei im Projekt löschen";
+            ? "eine Datei im Projekt anlegen, umbenennen, verschieben oder kopieren" : "eine Datei im Projekt löschen";
         foreach (var (rx, wirkung) in PlatteEinzeln)
             if (rx.IsMatch(name)) return wirkung;
         return null;
