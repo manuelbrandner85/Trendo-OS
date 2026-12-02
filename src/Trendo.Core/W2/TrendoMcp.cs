@@ -186,8 +186,16 @@ public static partial class ClaudeActions
     [GeneratedRegex(@"herunterlad|install|deinstall|auswerf|programm\w* (laden|einrichten|entfernen|starten)|ki laden|modell laden|zurück zu version|version zurück", RegexOptions.IgnoreCase)]
     private static partial Regex SoftwareTextRx();
 
+    /// <summary>T-0806 (Gegenprüfung M1): Dateioperationen des Dateibaums auf der Platte (Löschen, Umbenennen, Anlegen/Umbenennen bestätigen,
+    /// endgültig löschen) – für Claude immer mit Zustimmung, unabhängig von Beschriftung und Bedienstil („Löschen“ allein gälte sonst im Dokument
+    /// als rückgängig machbar).</summary>
+    [GeneratedRegex(@"-tree-(delete|rename|name-ok|nuke-yes)$", RegexOptions.IgnoreCase)]
+    private static partial Regex FileOpNameRx();
+    public static bool FileOperation(string name) => FileOpNameRx().IsMatch(name ?? "");
+
     public static bool NeedsConsent(string label, string name, bool undoableDocument)
     {
+        if (FileOperation(name)) return true; // T-0806 M1
         if (SoftwareNameRx().IsMatch(name ?? "") || SoftwareTextRx().IsMatch(label ?? "")) return true; // T-0764: Programme laden/installieren/entfernen
         var text = label + " " + name;
         if (!ConsentRx().IsMatch(text)) return false;

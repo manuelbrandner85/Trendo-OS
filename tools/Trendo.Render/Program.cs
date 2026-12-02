@@ -948,6 +948,21 @@ else if (shot == "seite")
     if (Environment.GetEnvironmentVariable("TRENDO_TOOLS_OPEN") == "1" && win.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "prog-tools-more") is { } more) { more.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); } // T-0801: „Einfach“ mit „Mehr Werkzeuge“ (Kopfzeile prüfen)
     if (Environment.GetEnvironmentVariable("TRENDO_RZ_MODE") is { Length: > 0 } rzMode && win.ProgramActive(Trendo.App.MainWindow.RzKey) is { } rzDoc) { win.RzSetMode(rzDoc, int.Parse(rzMode)); win.Show(page); } // T-0787: Rezepte – Ansicht 0 Rezepte, 1 Wochenplan, 2 Einkaufsliste
     if (Environment.GetEnvironmentVariable("TRENDO_DAY_WEEK") == "1") { win.DayWeek = true; win.Show(page); } // T-0728: Tagesplaner in der Wochenansicht
+    if (Environment.GetEnvironmentVariable("TRENDO_CODETREE_DEMO") is { Length: > 0 } ctDemo && page == "code") // T-0806: Dateibaum mit Rückfrage „Neue Datei“ (new) bzw. ungültigem Namen mit „Was tun“ (bad)
+    {
+        var proj = Path.Combine(root, "beispiel-projekt"); Directory.CreateDirectory(Path.Combine(proj, "src"));
+        File.WriteAllText(Path.Combine(proj, "main.py"), "print('Hallo')\n"); File.WriteAllText(Path.Combine(proj, "src", "hilfe.py"), "x = 1\n");
+        win.CodeOpenFolder(proj); win.Show(page);
+        var ctTree = win.GetLogicalDescendants().OfType<Border>().First(b => b.Name == "ce-explorer");
+        ctTree.ContextMenu!.Items.OfType<MenuItem>().First(m => m.Name == "ce-tree-new-file").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        if (ctDemo == "bad")
+        {
+            win.GetLogicalDescendants().OfType<TextBox>().First(t => t.Name == "ce-tree-name").Text = "con.py";
+            win.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "ce-tree-name-ok").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        }
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+    }
     if (Environment.GetEnvironmentVariable("TRENDO_PROGDATA") is { Length: > 0 } progData && File.Exists(progData) && win.ProgramActive(page) is { } pdDoc
         && System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(progData).Replace("{root}", root.Replace("\\", "\\\\"))) is System.Text.Json.Nodes.JsonObject pdJson) // T-0699: Dokumentfelder setzen (z. B. echte Erkennungen, Szenen mit Bildern), um den Arbeitsstand im Bild zu prüfen
     {

@@ -227,7 +227,9 @@ public partial class MainWindow
         TextBox Field(string name, string label, string value, Action<string> set, bool multi = false)
         {
             var t = new TextBox { Name = "letter-" + name, Text = value, PlaceholderText = label, AcceptsReturn = multi, TextWrapping = multi ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = multi ? 72 : 0, HorizontalAlignment = HorizontalAlignment.Stretch };
-            t.TextChanged += (_, _) => { set(t.Text ?? ""); _letterSync?.Invoke(); }; return t;
+            t.TextChanged += (_, _) => { set(t.Text ?? ""); _letterSync?.Invoke(); };
+            t.ContextMenu = LetterFieldMenu(d, t, spell: name is "subject" or "body"); // T-0806 (N1): Rechtsklick wie im Schreibprogramm
+            return t;
         }
         s2.Children.Add(FieldLabel("Absender (wird gemerkt)"));
         s2.Children.Add(Field("sender-name", "Dein Name", d.SenderName, v => d.SenderName = v));

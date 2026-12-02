@@ -1,0 +1,12 @@
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0806 N1: Rechtsklick im Brief – Ausschneiden/Kopieren gesperrt ohne Markierung, Einfügen gesperrt bei leerer Zwischenablage; Kopieren, Alles markieren, Einfügen wirken wie Strg+C/A/V; gleiche Befehle wie die Menüleiste [FAIL]
+      System.InvalidOperationException : kein Rechtsklick-Menü an letter-body
+      Stack Trace:
+        tests\Trendo.App.Tests\T0806KontextmenueUiTests.cs(38,0): at Trendo.App.Tests.T0806Kontextmenue_Ui.RightClick(MainWindow w, Control c)
+        tests\Trendo.App.Tests\T0806KontextmenueUiTests.cs(67,0): at Trendo.App.Tests.T0806Kontextmenue_Ui.Letter_menu_clipboard()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'de246c67d9c95445db5b8d41f5832b6b713d8f3e99a38e385bab3cc702f589da')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 5,072s

@@ -202,7 +202,7 @@ public static partial class ClaudeActions
     private static partial Regex SecretRx();
 
     /// <summary>Wirkt dieser Knopf nach außen oder unumkehrbar? Dann markiert der Plan ihn besonders.</summary>
-    public static bool Risky(string label, string name) => RiskyRx().IsMatch(label + " " + name);
+    public static bool Risky(string label, string name) => RiskyRx().IsMatch(label + " " + name) || FileOperation(name); // T-0806 M1: Dateioperation auf der Platte
     /// <summary>Feld mit Geheimnis (Passwort, Schlüssel, Bankdaten) – geht nie an Claude und wird nie von Claude ausgefüllt.</summary>
     public static bool Secret(string label, string name) => SecretRx().IsMatch(label + " " + name);
 

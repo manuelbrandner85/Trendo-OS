@@ -1,0 +1,18 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0806\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0806\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.27]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:00.83]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:00.85]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:01.09]   Finished:    Trendo.Core.Tests
+  Bestanden T-0806 N2: Ungültige Namen und Kollisionen – verständlicher Satz mit „Was tun“, nichts wird angelegt oder überschrieben [14 ms]
+  Bestanden T-0806 N2: Neue Datei, Neuer Ordner, Umbenennen (auch nur Groß-/Kleinschreibung) im Projekt – echte Dateien [10 ms]
+  Bestanden T-0806 N2: Kein Ausbruch aus dem Projekt – „..“, absolute Pfade und eine Junction/Verknüpfung auf einen anderen Ort werden abgewiesen [42 ms]
+  Bestanden T-0806 N2: Löschen geht in den Papierkorb (Testordner); ohne Papierkorb wird nichts gelöscht, endgültig nur nach ausdrücklichem Ja [4 ms]
+  Bestanden T-0806 N2 echt: Löschen aus dem Dateibaum legt die Datei in den echten Windows-Papierkorb (keine Nachbildung) [142 ms]
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 5
+     Bestanden: 5
+ Gesamtzeit: 1,5591 Sekunden
