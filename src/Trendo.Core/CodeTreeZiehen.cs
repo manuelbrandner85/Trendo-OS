@@ -125,11 +125,13 @@ public static partial class CodeTreeOps
     static string TempNext(string dst)
     {
         var dir = System.IO.Path.GetDirectoryName(dst)!;
-        for (var i = 0; ; i++)
+        for (var i = 0; i <= 20; i++)
         {
             var t = System.IO.Path.Combine(dir, ".trendo-kopie-" + Guid.NewGuid().ToString("N")[..10]);
-            if (!Taken(t) || i > 20) return t;
+            if (!Taken(t)) return t;
         }
+        // Nie einen belegten Zwischennamen zurückgeben: der Rückbau würde ihn sonst löschen (Gegenprüfung Runde 3, H1).
+        throw new System.IO.IOException("Trendo hat keinen freien Zwischennamen für die Kopie gefunden – nichts wurde kopiert.");
     }
 
     /// <summary>Ordner nach Plan kopieren (ohne Verknüpfungen, nie überschreiben). Korrekturrunde 2 (S1-neu): kopiert wird unter einem eigenen
