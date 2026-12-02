@@ -37,7 +37,9 @@ public static partial class ClaudeActions
         new("dlsort-apply", "die Downloads in Ordner einsortieren (verschiebt Dateien)"),
         new("dlsort-undo", "das Einsortieren der Downloads zurücknehmen (verschiebt Dateien zurück)"),
         new("zip-conflict-replace", "vorhandene Dateien beim Entpacken bzw. Packen ersetzen"),
-        new("trash-yes", "den Papierkorb von Trendo endgültig leeren"),
+        new("trash-yes", "den Papierkorb von Windows endgültig leeren (alles darin ist danach weg)"), // Sys02: Trash.List(WindowsBin(), LinuxTrash()) → Trash.Empty
+        // Abläufe (Workflows): „Ausführen“ verschiebt, benennt oder ersetzt Nutzerdateien – zusätzlich zur Ablauf-Freigabe
+        new("wf-run-*", "einen Ablauf ausführen, der Dateien verschiebt, umbenennt oder ersetzt"),
         // Sicherheit, Lizenz, Recherche, Programme
         new("for-del-*", "einen Forensik-Fall mit seinen Kopien löschen"),
         new("lic-remove", "die Lizenz von diesem PC entfernen"),
@@ -67,7 +69,9 @@ public static partial class ClaudeActions
         new("nb-rename", "eine Notizbuchseite umbenennen"),
         new("ask-history-clear", "den Verlauf von „KI fragen“ löschen"),
         // Programme: ungespeicherte Fassungen, Sicherung, Pflege, Einstellungen
-        new("*-discard-*", "eine ungespeicherte Fassung verwerfen (löschen)"), // prog-, letter-, office-, wd- und alle Wiederherstellen-Karten
+        // H2: bewusst breit – trifft alle „Verwerfen“-Knöpfe der Wiederherstellen-Karten (prog-, letter-, office-, wd-, LinkSlots-Präfixe);
+        // neue Verwerfen-Knöpfe nach dem Schema „<präfix>-discard-<n>“ fragen damit automatisch mit
+        new("*-discard-*", "eine ungespeicherte Fassung verwerfen (löschen)"),
         new("backup-restore-yes-*", "eine Sicherung zurückspielen (ersetzt die heutigen Dateien)"),
         new("q-restore-*", "eine Datei aus der Quarantäne zurücklegen"),
         new("prog-recover-no", "eine ungespeicherte Fassung verwerfen (löschen)"),

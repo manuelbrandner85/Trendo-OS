@@ -294,4 +294,54 @@ public class T0808ZustimmungPlatte_Ui
         }
         finally { MainWindow.ClaudeStatusOverride = null; w.ExportRecycleOverride = null; w.Close(); }
     }
+
+    [AvaloniaFact(DisplayName = "T-0808 Runde 2 (H1): Menüeintrag ohne Namen – allgemeiner Kartentext ohne „Das ändert Dateien auf deinem PC.“, Nein lässt alles stehen")]
+    public async Task Unnamed_item_general_card()
+    {
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000; Directory.CreateDirectory(root);
+        MainWindow.ClaudeStatusOverride = () => Task.FromResult(new ClaudeCode.Status(true, true, "claude.ai", "max", @"C:\x\claude.exe"));
+        try
+        {
+            await VideoWithExport(w, root);
+            await Run(w.ClaudeCheck(true));
+            w.ClaudeDockToggle(w.ClaudeStudioOf("schnitt")); w.Show("schnitt"); Settle();
+            if (w.Windows.Active?.Id is { } wid && w.ClaudeDockIsMax(wid)) w.Find<Button>("claude-dock-max").Press();
+            w.Show("schnitt"); Settle();
+            // ein Aufklapp-Menü mit einem Eintrag ohne Namen auf der offenen Seite (wie sie im Mac-/GNOME-Stil vorkommen)
+            var a = Path.Combine(root, "a.txt"); File.WriteAllText(a, "a");
+            var unnamed = new MenuItem { Header = "Testeintrag ohne Namen" }; unnamed.Click += (_, _) => File.Delete(a);
+            var host = (Panel)V<Button>(w, "ve-exp-del-0").Parent!;
+            host.Children.Add(new Button { Name = "t0808-mehr", Content = "⋯", Flyout = new MenuFlyout { Items = { unnamed } } }); Settle();
+            var m = w.ClaudeBridgeForTest(Path.Combine(root, "bruecke"), "schnitt", withDock: true);
+            var t = Call(m, "klicken", Ziel("Testeintrag ohne Namen"));
+            TextBlock? card = null;
+            for (var i = 0; i < 300 && card is null; i++) { Settle(); await Task.Delay(5); card = w.GetLogicalDescendants().OfType<TextBlock>().FirstOrDefault(x => x.Name == "claude-consent-text"); }
+            Assert.True(card is not null, "keine Karte: " + (t.IsCompleted ? Text(await t) : "läuft"));
+            Assert.Contains("keine feste Kennung", card!.Text);
+            Assert.DoesNotContain("Das ändert Dateien auf deinem PC", card.Text);
+            w.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "claude-consent-no").Press();
+            Assert.True(Failed(await t)); Assert.True(File.Exists(a));
+        }
+        finally { MainWindow.ClaudeStatusOverride = null; w.ExportRecycleOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0808 Runde 2 (H1): Trendo Musik „⋯“ – Untereinträge von Playlist/Album/Arbeitsbereich haben feste Namen (ms-menu-<n>-<menü>-<id>), kein unbenannter Eintrag")]
+    public async Task Music_collection_items_named()
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            var f = Path.Combine(root, "lied.mp3"); File.WriteAllBytes(f, "ID3"u8.ToArray());
+            new SongLibrary(root).Add(new MusicSong { Title = "Sommer", Style = "pop", Lyrics = "x", Seconds = 30, File = f });
+            var pl = w.MusicColl.Create(MusicCollections.Playlist, "Lieblinge"); w.MusicColl.Create(MusicCollections.Workspace, "Projekt A");
+            w.MusicStudioProMode(true); w.Show("musik-studio"); for (var i = 0; i < 8; i++) { Settle(); await Task.Delay(10); }
+            var flyout = (MenuFlyout)w.Find<Button>("ms-menu-0").Flyout!;
+            static IEnumerable<MenuItem> All(IEnumerable<object> items) => items.OfType<MenuItem>().SelectMany(m => new[] { m }.Concat(All(m.Items.Cast<object>())));
+            var all = All(flyout.Items.Cast<object>()).ToList();
+            Assert.Contains(all, m => m.Name == $"ms-menu-0-playlist-{pl.Id}" || (m.Name ?? "").EndsWith("-" + pl.Id, StringComparison.Ordinal));
+            var ohne = all.Where(m => string.IsNullOrEmpty(m.Name)).Select(m => m.Header?.ToString()).ToList();
+            Assert.True(ohne.Count == 0, "ohne Namen: " + string.Join(", ", ohne));
+        }
+        finally { w.Close(); }
+    }
 }

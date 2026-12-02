@@ -291,8 +291,9 @@ public partial class MainWindow
             ?? (c is MenuItem { Tag: OsSpiegel sp } ? ClaudeActions.DiskEffectText(sp.Knopf.Name) : null); // T-0808 Korrektur S4: Spiegel im Systemmenü wirkt wie sein Knopf
         if (platte is not null) what = $"{platte} (Knopf „{BridgeLabel(c)}“)";
         // T-0808 Korrektur M1: Menüeintrag ohne festen Namen – nicht prüfbar, ob er Dateien ändert, deshalb immer nachfragen
-        else if (c is MenuItem && string.IsNullOrEmpty(name)) { platte = $"den Menüeintrag „{BridgeLabel(c)}“ drücken (er hat keine feste Kennung und könnte Dateien ändern)"; what = platte; }
-        if ((_core.Approvals.Pending().Count > 0 || platte is not null || ClaudeActions.NeedsConsent(BridgeLabel(c), name, BridgeDoc(run) is not null)) && !await BridgeConsent(run, what, platte is not null)) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
+        var unbenannt = platte is null && c is MenuItem && string.IsNullOrEmpty(name); // T-0808 Korrektur M1: nicht prüfbar – immer fragen, allgemeiner Kartentext (H1, Runde 2)
+        if (unbenannt) what = $"den Menüeintrag „{BridgeLabel(c)}“ drücken (er hat keine feste Kennung, Trendo kann seine Wirkung nicht prüfen)";
+        if ((_core.Approvals.Pending().Count > 0 || platte is not null || unbenannt || ClaudeActions.NeedsConsent(BridgeLabel(c), name, BridgeDoc(run) is not null)) && !await BridgeConsent(run, what, platte is not null)) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
         return null;
     }
 

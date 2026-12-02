@@ -73,4 +73,11 @@ public class T0808PlattenListe
         Assert.True(ClaudeActions.DiskEffect("ce-tree-name-ok"));
         Assert.False(ClaudeActions.DiskEffect(null)); Assert.False(ClaudeActions.DiskEffect("")); Assert.False(ClaudeActions.DiskEffect("fb-delete-x y"));
     }
+
+    [Fact(DisplayName = "T-0808 Runde 2 (S2): „trash-yes“ leert den Papierkorb von Windows (System), nicht den von Trendo – der Text sagt das")]
+    public void Papierkorb_Text()
+    {
+        var t = ClaudeActions.DiskEffectText("trash-yes")!;
+        Assert.Contains("Papierkorb von Windows", t); Assert.Contains("endgültig", t); Assert.DoesNotContain("von Trendo", t);
+    }
 }

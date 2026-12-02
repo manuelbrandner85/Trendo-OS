@@ -1,0 +1,43 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0808\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0808\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:02.13]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:02.70]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:02.73]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:02.85]     T-0808 Korrekturrunde 2 (S1): interne Kern-Stellen haben je Eintrag einen Grund; Klassen-Platzhalter nur für reine Speicherklassen; Abläufe, Datenordner, PDF, Office, Medien nicht pauschal [FAIL]
+[xUnit.net 00:00:02.85]       Ablauf ausführen (verschiebt/benennt Nutzerdateien) nicht in der Liste
+[xUnit.net 00:00:02.85]       Stack Trace:
+[xUnit.net 00:00:02.85]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0808\tests\Trendo.Core.Tests\T0808PlattenWaechterTests.cs(448,0): at Trendo.Core.Tests.T0808PlattenWaechter.KernIntern_mit_Grund()
+[xUnit.net 00:00:02.85]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.85]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.85]     T-0808 Runde 2 (S2): „trash-yes“ leert den Papierkorb von Windows (System), nicht den von Trendo – der Text sagt das [FAIL]
+[xUnit.net 00:00:02.85]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:02.85]       String:    "den Papierkorb von Trendo endgültig leere"···
+[xUnit.net 00:00:02.85]       Not found: "Papierkorb von Windows"
+[xUnit.net 00:00:02.85]       Stack Trace:
+[xUnit.net 00:00:02.85]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0808\tests\Trendo.Core.Tests\T0808PlattenListeTests.cs(81,0): at Trendo.Core.Tests.T0808PlattenListe.Papierkorb_Text()
+[xUnit.net 00:00:02.85]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.85]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.86]   Finished:    Trendo.Core.Tests
+  Fehler T-0808 Runde 2 (S2): „trash-yes“ leert den Papierkorb von Windows (System), nicht den von Trendo – der Text sagt das [88 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "den Papierkorb von Trendo endgültig leere"···
+Not found: "Papierkorb von Windows"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0808PlattenListe.Papierkorb_Text() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0808\tests\Trendo.Core.Tests\T0808PlattenListeTests.cs:line 81
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0808 Korrekturrunde 2 (S1): interne Kern-Stellen haben je Eintrag einen Grund; Klassen-Platzhalter nur für reine Speicherklassen; Abläufe, Datenordner, PDF, Office, Medien nicht pauschal [85 ms]
+  Fehlermeldung:
+   Ablauf ausführen (verschiebt/benennt Nutzerdateien) nicht in der Liste
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0808PlattenWaechter.KernIntern_mit_Grund() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0808\tests\Trendo.Core.Tests\T0808PlattenWaechterTests.cs:line 448
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 2
+     Nicht bestanden: 2
+ Gesamtzeit: 4,2719 Sekunden

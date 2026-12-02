@@ -81,20 +81,156 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
 
     /// <summary>T-0808 S3: Kern-Methoden mit Plattenwirkung nur auf Trendo-eigenen Dateien (Speichern über Zwischendatei, Wiederherstellung, Downloads …).
     /// „Klasse.*“ gilt für die ganze Klasse.</summary>
-    internal static readonly HashSet<string> KernIntern =
-    [
-        "AtomicFile.*", "CrashLog.*", "ProfileLock.*", "TempDir.*", "MpvSafe.*", // Speichern über Zwischendatei, eigene Protokolle/Sperren
-        "FolderSnapshot.*", "ExtensionResultUndo.*", "RechnungsBuchStore.*", "Shop.*", "WebDesignStates.*", "SelfHealer.*", "RunStore.*", "SichereDatei.*", "ProgramDocument.*", "ProgramLocks.*", // Rückgängig/Wiederherstellung/Sicherungskopien von Trendo
-        "PlanPhoto.*", "Foley.*", "SitePage.*", "CodeLernen.*", "ClaudeWeb.*", "CleanRoom.*", "ExtensionCatalog.*", "FreePort.RunAsync", "FreePort.Distribute", "GameAssets.*", "MixamoBlender.*", "MixamoUnreal.*",
-        "GameStudio.*", "GameRelease.*", "GameRuns.*", "UnrealGame.*", "UnrealNature.*", "UnrealPackage.*", "CaseStore.*", "ExternalApps.*", "PdfFormular.*", "PdfTools.*", "PodShopStore.*", "PodOrderStore.*", "PodPendingStore.*",
-        "VideoEnhance.*", "VideoEdit.*", "VideoProxy.*", "Multicam.*", "WebDesign.*", "WebDesignExport.*", "WebDesignModel.*", "WebsiteMedia.*", "WebsiteModels.*", "WebsiteStudio.*", "WebDesignAssets.*", "WebDesignCms.*", "WebDesignComponents.*", "WebDesignTokens.*",
-        "WebDesignI18n.Texts", "WebDesignI18n.AdoptProposal", "WebDesignI18n.Block", "WebDesignSite.WriteRaw", "WorkflowTaskPlan.*", "WorkflowEngine.*", "AgentCenter.*", "ForensicsLab.Add", "Ooxml.*", "DocVersions.*", "BusinessLaunch.*",
-        "FinanceExtra.*", "Ledger.*", "ModelConverter.*", "MediaFields.*", "StudioAgentsExport.*", "StudioMcp.*", "GameForge.*", "DevBuild.*", "CodeKiChange.*", "LicenseFetchAdapter.*", "DataLocation.*", "ClaudeDocs.Write",
-        "ResearchDesk.SetKeep", "VoiceBank.Delete", "BlenderLink.*", "PhoneTransfer.ReceiveAsync", "PhoneTransfer.Defuse", "GameLibrary.*", "FreeModels.*", "AssetLibrary.AddLocal", "AssetLibrary.Download", "KiModel.*", "MailStore.TryDelete",
-        // Programme/Erweiterungen einrichten oder schalten – Software-Regel T-0764 bzw. Freigabe (ApprovalGate)
-        "GitHubApps.*", "DependencyManager.*", "KiLibraryStore.*", "Software.InstallPortable", "Software.SetStartupEnabled", "Software.Writable", "ExtensionStore.SetEnabled", "ExtensionStore.RevokeRights", "ExtensionStore.PurgeLegacyCache",
-        "WebDesignMods.Install", "WebDesignMods.Prepare", "WebPublishing.*", "TileConsent.*", "ExtensionSandbox.*", "IntelligenceCore.ClearHistory",
-    ];
+    /// T-0808 Korrekturrunde 2 (S1): je Eintrag ein Grund; Klassen-Platzhalter „Klasse.*“ nur für reine Trendo-Speicher-/Sperrklassen.
+    internal static readonly Dictionary<string, string> KernIntern = new()
+    {
+        ["AtomicFile.*"] = "reine Trendo-Speicher-/Sperrklasse (Zwischendatei, Protokoll, Sperre)",
+        ["CrashLog.*"] = "reine Trendo-Speicher-/Sperrklasse (Zwischendatei, Protokoll, Sperre)",
+        ["ProfileLock.*"] = "reine Trendo-Speicher-/Sperrklasse (Zwischendatei, Protokoll, Sperre)",
+        ["TempDir.*"] = "reine Trendo-Speicher-/Sperrklasse (Zwischendatei, Protokoll, Sperre)",
+        ["MpvSafe.*"] = "reine Trendo-Speicher-/Sperrklasse (Zwischendatei, Protokoll, Sperre)",
+        ["FolderSnapshot.Restore"] = "Sicherungskopie für Rückgängig des KI-Agenten (Trendo-Ordner)",
+        ["FolderSnapshot.Take"] = "Sicherungskopie für Rückgängig des KI-Agenten (Trendo-Ordner)",
+        ["ExtensionResultUndo.Undo"] = "Rückgängig eines Erweiterungs-Ergebnisses (nur von Trendo angelegte Dateien)",
+        ["RechnungsBuchStore.RohSetzen"] = "Rückgängig-/Wiederholen-Stände des Rechnungsbuchs (Trendo-Datenordner)",
+        ["Shop.ExportProductsCsv"] = "Rückgängig-Stände des Shop-Editors (Trendo-Datenordner)",
+        ["Shop.SaveUndo"] = "Rückgängig-Stände des Shop-Editors (Trendo-Datenordner)",
+        ["Shop.Undo"] = "Rückgängig-Stände des Shop-Editors (Trendo-Datenordner)",
+        ["Shop.Undoable"] = "Rückgängig-Stände des Shop-Editors (Trendo-Datenordner)",
+        ["WebDesignStates.Delete"] = "Stände/Varianten des Webdesigns für Rückgängig (Projektordner .stände)",
+        ["WebDesignStates.DeleteVariant"] = "Stände/Varianten des Webdesigns für Rückgängig (Projektordner .stände)",
+        ["WebDesignStates.Prune"] = "Stände/Varianten des Webdesigns für Rückgängig (Projektordner .stände)",
+        ["WebDesignStates.Restore"] = "Stände/Varianten des Webdesigns für Rückgängig (Projektordner .stände)",
+        ["WebDesignStates.WriteAtomic"] = "Stände/Varianten des Webdesigns für Rückgängig (Projektordner .stände)",
+        ["SelfHealer.Restore"] = "Selbstheilung stellt Trendo-eigene Dateien wieder her",
+        ["SelfHealer.Run"] = "Selbstheilung stellt Trendo-eigene Dateien wieder her",
+        ["RunStore.Save"] = "Sicherung .bak der eigenen Laufliste",
+        ["RunStore.TryRollback"] = "Sicherung .bak der eigenen Laufliste",
+        ["SichereDatei.Schreiben"] = "Sicherung .bak beim Speichern",
+        ["ProgramDocument.KeepVersion"] = "Wiederherstellungs-/Versionsdateien von Trendo",
+        ["ProgramDocument.TryDelete"] = "Wiederherstellungs-/Versionsdateien von Trendo",
+        ["ProgramLocks.TryDelete"] = "eigene Sperrdateien",
+        ["PlanPhoto.Render"] = "ersetzt das eigene Vorschaufoto im Cache",
+        ["Foley.Pack"] = "packt in einen eigenen Ausgabeordner",
+        ["SitePage.Publish"] = "Veröffentlichung in den eigenen Seitenordner",
+        ["CodeLernen.Testen"] = "eigener Testordner",
+        ["ClaudeWeb.SkillPackage"] = "eigenes Skill-Paket (Zwischendatei)",
+        ["CleanRoom.RunTestsAsync"] = "eigener Testordner",
+        ["ExtensionCatalog.BuildLocal"] = "eigener Katalog-Zwischenordner",
+        ["FreePort.RunAsync"] = "eigene Laufzeit-Kopie des Spiels",
+        ["FreePort.Distribute"] = "verteilt mitgelieferte Laufzeit-Dateien",
+        ["GameAssets.Add"] = "legt Asset-Kopien im Projekt ab bzw. eigene Downloads",
+        ["GameAssets.DownloadGodot"] = "legt Asset-Kopien im Projekt ab bzw. eigene Downloads",
+        ["MixamoBlender.Prep"] = "eigene Zwischendatei",
+        ["MixamoUnreal.Stage"] = "bereitgestellte Kopie im Unreal-Projekt (eigene Dateien)",
+        ["MixamoUnreal.Unstage"] = "bereitgestellte Kopie im Unreal-Projekt (eigene Dateien)",
+        ["GameStudio.Copy"] = "schreibt das eigene Browser-Spiel",
+        ["GameStudio.Save"] = "schreibt das eigene Browser-Spiel",
+        ["GameRelease.CopyDir"] = "eigene Ausgabe beim Packen",
+        ["GameRelease.Zip"] = "eigene Ausgabe beim Packen",
+        ["GameRuns.Prune"] = "eigene Spielstände/Läufe",
+        ["GameRuns.Save"] = "eigene Spielstände/Läufe",
+        ["UnrealGame.CopyAnimalPacks"] = "kopiert mitgelieferte Pakete ins Unreal-Projekt",
+        ["UnrealGame.CopyAnimals"] = "kopiert mitgelieferte Pakete ins Unreal-Projekt",
+        ["UnrealGame.CopyClothes"] = "kopiert mitgelieferte Pakete ins Unreal-Projekt",
+        ["UnrealNature.CopyTo"] = "kopiert mitgelieferte Pakete ins Unreal-Projekt",
+        ["UnrealPackage.Zip"] = "eigene ZIP-Ausgabe",
+        ["CaseStore.AddAttachment"] = "legt eine Kopie im Vorgang ab (Original bleibt)",
+        ["CaseStore.AddIncoming"] = "legt eine Kopie im Vorgang ab (Original bleibt)",
+        ["ExternalApps.Plan"] = "kopiert eigene Szenen-Vorlagen für OBS",
+        ["PdfFormular.AddFields"] = "schreibt das Ergebnis in eine eigene Ausgabedatei (Original bleibt)",
+        ["PdfFormular.Fill"] = "schreibt das Ergebnis in eine eigene Ausgabedatei (Original bleibt)",
+        ["PdfTools.Compress"] = "schreibt in eine Ausgabedatei mit freiem Namen (PdfTools.Free/PwOut, Beside, DocScan.Unique), das Original bleibt",
+        ["PdfTools.EditCopy"] = "schreibt in eine Ausgabedatei mit freiem Namen (PdfTools.Free/PwOut, Beside, DocScan.Unique), das Original bleibt",
+        ["PdfTools.OcrSearchableAsync"] = "schreibt in eine Ausgabedatei mit freiem Namen (PdfTools.Free/PwOut, Beside, DocScan.Unique), das Original bleibt",
+        ["PodShopStore.All"] = "Sicherung .kaputt einer unlesbaren eigenen Datei",
+        ["PodOrderStore.All"] = "Sicherung .kaputt einer unlesbaren eigenen Datei",
+        ["PodPendingStore.Clear"] = "eigene Warteliste",
+        ["VideoEnhance.Enhance"] = "eigene Zwischendateien",
+        ["VideoEnhance.TryDelete"] = "eigene Zwischendateien",
+        ["VideoEdit.ExportAsync"] = "eigener Zwischenordner beim Export",
+        ["VideoProxy.MakeAll"] = "eigene Vorschau-Kopien",
+        ["Multicam.Sync"] = "eigene Zwischendatei",
+        ["WebDesign.CopyImages"] = "Sicherung .bak bzw. Bilder/Schriften in den eigenen Export",
+        ["WebDesign.ExportAssets"] = "Sicherung .bak bzw. Bilder/Schriften in den eigenen Export",
+        ["WebDesign.Save"] = "Sicherung .bak bzw. Bilder/Schriften in den eigenen Export",
+        ["WebDesignExport.BackupForeign"] = "eigener Exportordner (fremde Dateien werden vorher gesichert)",
+        ["WebDesignExport.CopyBundle"] = "eigener Exportordner (fremde Dateien werden vorher gesichert)",
+        ["WebDesignExport.DataScripts"] = "eigener Exportordner (fremde Dateien werden vorher gesichert)",
+        ["WebDesignExport.RestoreForeign"] = "eigener Exportordner (fremde Dateien werden vorher gesichert)",
+        ["WebDesignModel.Scripts"] = "Skripte in den eigenen Export",
+        ["WebsiteMedia.CopyFrame"] = "Medien-Kopien im Website-Projekt",
+        ["WebsiteMedia.Place"] = "Medien-Kopien im Website-Projekt",
+        ["WebsiteModels.CopyCompanions"] = "Modell-Kopien im Website-Projekt",
+        ["WebsiteModels.CopyShipped"] = "Modell-Kopien im Website-Projekt",
+        ["WebsiteModels.Take"] = "Modell-Kopien im Website-Projekt",
+        ["WebsiteStudio.Build"] = "eigener Build-Ordner",
+        ["WebDesignAssets.Save"] = "Speichern über Zwischendatei (SafeFile)",
+        ["WebDesignCms.Save"] = "Speichern über Zwischendatei (SafeFile)",
+        ["WebDesignComponents.Save"] = "Speichern über Zwischendatei (SafeFile)",
+        ["WebDesignTokens.Save"] = "Speichern über Zwischendatei (SafeFile)",
+        ["WebDesignI18n.Texts"] = "eigene Übersetzungs-Zwischendatei",
+        ["WebDesignI18n.AdoptProposal"] = "übernimmt einen Vorschlag; die Vorschlagsdatei ist danach überflüssig",
+        ["WebDesignI18n.Block"] = "eigene Übersetzungs-Zwischendatei",
+        ["WebDesignSite.WriteRaw"] = "Speichern über Zwischendatei (SafeFile)",
+        ["WorkflowTaskPlan.Create"] = "eigene Aufgabenplanungs-Datei",
+        ["WorkflowEngine.Lease"] = "eigene Sperrdatei des Ablaufs",
+        ["WorkflowEngine.Load"] = "eigene Ablaufliste (Sicherung einer unlesbaren Datei)",
+        ["WorkflowEngine.Release"] = "eigene Sperrdatei des Ablaufs",
+        ["WorkflowEngine.RunLeasedAsync"] = "verschiebt/benennt Nutzerdateien – abgesichert durch die Ablauf-Freigabe (ApprovalGate) und den Knopf „Ausführen“ (wf-run-*, in der Liste)",
+        ["AgentCenter.RunForWorkflowAsync"] = "kopiert die Auslöser-Datei in den eigenen Lauf-Ordner",
+        ["ForensicsLab.Add"] = "legt eine Beweis-Kopie im Labor ab (Original bleibt)",
+        ["Ooxml.StripOfficeMeta"] = "schreibt die Kopie „…-ohne-metadaten“ neben die Datei (ersetzt nur eine frühere solche Kopie), das Original bleibt",
+        ["DocVersions.ExportPackage"] = "eigenes Paket (Zwischendatei)",
+        ["BusinessLaunch.Backup"] = "eigene Ausgaben (Site, Paket, Sicherung)",
+        ["BusinessLaunch.BuildSite"] = "eigene Ausgaben (Site, Paket, Sicherung)",
+        ["BusinessLaunch.Package"] = "eigene Ausgaben (Site, Paket, Sicherung)",
+        ["FinanceExtra.TaxExport"] = "eigene Zwischendatei beim Export",
+        ["Ledger.RecoveryNoteSeen"] = "eigener Hinweis-Merker",
+        ["ModelConverter.ToGlb"] = "eigene Zwischendatei",
+        ["MediaFields.Write"] = "kopiert die Quelle als neue Fassung „medien/v<n>/…“ ins Projekt, das Original bleibt",
+        ["StudioAgentsExport.Write"] = "eigene Zwischendatei",
+        ["StudioMcp.EnsureProjectConfig"] = "Sicherung .kaputt der eigenen Konfiguration",
+        ["GameForge.ExportSkills"] = "kopiert mitgelieferte Skills",
+        ["DevBuild.CopyProject"] = "eigener Build-Ordner",
+        ["DevBuild.FreshOut"] = "eigener Build-Ordner",
+        ["CodeKiChange.Write"] = "eigene Zwischendatei",
+        ["LicenseFetchAdapter.Commit"] = "eigener Lizenz-Zwischenordner",
+        ["LicenseFetchAdapter.SideEffect"] = "eigener Lizenz-Zwischenordner",
+        ["DataLocation.MigrateLegacy"] = "kein Knopf: einmaliger Umzug des alten Datenordners beim Start; verschiebt nur, wenn am Ziel nichts liegt",
+        ["ClaudeDocs.Write"] = "Speichern über Zwischendatei",
+        ["ResearchDesk.SetKeep"] = "verschiebt Funde zwischen „behalten“ und Zwischenablage der Sitzung (Trendo-Ordner)",
+        ["VoiceBank.Delete"] = "entfernt beim Lernen nur die gerade angelegte, fehlgeschlagene Stimme",
+        ["BlenderLink.DropRecovery"] = "eigene Wiederherstellungsdateien",
+        ["BlenderLink.OpenOrphan"] = "eigene Wiederherstellungsdateien",
+        ["BlenderLink.TakeRecovery"] = "eigene Wiederherstellungsdateien",
+        ["PhoneTransfer.ReceiveAsync"] = "halb empfangene Dateien bei Abbruch",
+        ["PhoneTransfer.Defuse"] = "entschärft empfangene ausführbare Dateien (Umbenennen der eigenen Ablage)",
+        ["GameLibrary.DownloadAsync"] = "eigener Download",
+        ["FreeModels.Download"] = "eigene Downloads/Kopien",
+        ["FreeModels.Pickup"] = "eigene Downloads/Kopien",
+        ["AssetLibrary.AddLocal"] = "legt eine Kopie in der eigenen Bibliothek ab",
+        ["AssetLibrary.Download"] = "eigener Download",
+        ["KiModel.SelectAuto"] = "eigene Auswahl-Datei",
+        ["MailStore.TryDelete"] = "eigene Zwischendatei",
+        ["GitHubApps.Install"] = "Programm einrichten – Software-Regel T-0764",
+        ["DependencyManager.InstallAsync"] = "Programm einrichten – Software-Regel T-0764",
+        ["KiLibraryStore.InstallModelFile"] = "KI-Modelle einrichten – Software-Regel T-0764",
+        ["KiLibraryStore.InstallRuntime"] = "KI-Modelle einrichten – Software-Regel T-0764",
+        ["KiLibraryStore.Reject"] = "KI-Modelle einrichten – Software-Regel T-0764",
+        ["Software.InstallPortable"] = "Programm einrichten – Software-Regel T-0764",
+        ["Software.SetStartupEnabled"] = "Autostart-Verknüpfung (Einstellung)",
+        ["Software.Writable"] = "Schreibprobe",
+        ["ExtensionStore.SetEnabled"] = "Schalter-Datei",
+        ["ExtensionStore.RevokeRights"] = "Rechte-Datei",
+        ["ExtensionStore.PurgeLegacyCache"] = "alter Zwischenspeicher",
+        ["WebDesignMods.Install"] = "Mod einrichten – Software-Regel",
+        ["WebDesignMods.Prepare"] = "eigener Prüf-Ordner",
+        ["WebPublishing.ToFolder"] = "nur mit Freigabe (ApprovalGate, approvalId)",
+        ["TileConsent.Revoke"] = "Einstellung (Kartenkacheln)",
+        ["ExtensionSandbox.DefineDataApi"] = "eigener Datenordner der Erweiterung",
+        ["IntelligenceCore.ClearHistory"] = "(Knopf ask-history-clear steht in der Liste)",
+    };
 
     /// <summary>Knöpfe, die der Scan meldet, die aber keine Nutzerdateien anfassen (geprüft in T-0808, Grund steht dabei).</summary>
     internal static readonly Dictionary<string, string> Ausnahmen = new()
@@ -202,7 +338,7 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         // File.Copy überschreibend) – nicht über Verben im Namen. Eine Ebene innerhalb des Kerns (Aufruf einer solchen Methode derselben Klasse oder Klasse.Methode).
         var coreDirect = cm.SelectMany(kv => kv.Value.Where(x => x.Klasse.Length > 0 && x.Klasse != kv.Key && Hits(x.Body).Count > 0).Select(x => (x.Klasse, Name: kv.Key))).ToHashSet();
         var coreBody = new HashSet<(string Klasse, string Name)>(coreDirect);
-        coreBody.RemoveWhere(c => KernIntern.Contains(c.Klasse + "." + c.Name) || KernIntern.Contains(c.Klasse + ".*"));
+        coreBody.RemoveWhere(c => KernIntern.ContainsKey(c.Klasse + "." + c.Name) || KernIntern.ContainsKey(c.Klasse + ".*"));
         // Stufe 1 (zusätzlich, Aufrufe ohne bekannten Typ): Verb im Namen und die Plattenwirkung direkt im eigenen Körper
         var verbDisk = coreDirect.Where(coreBody.Contains).Select(c => c.Name).Where(n => Verb.IsMatch(n) && !Mehrdeutig.Contains(n)).ToHashSet();
         // Instanz-Aufrufe „x.Name(“: Typ von x über Deklarationen von Eigenschaften/Feldern in App und Kern („SongLibrary Songs =>“, „FileBrowser Files“);
@@ -296,6 +432,21 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         }
         log.WriteLine($"{found.Select(f => f.Name).Distinct().Count()} Knöpfe, {Intern.Count} interne Methoden geprüft");
         Assert.NotEmpty(found);
+    }
+
+    [Fact(DisplayName = "T-0808 Korrekturrunde 2 (S1): interne Kern-Stellen haben je Eintrag einen Grund; Klassen-Platzhalter nur für reine Speicherklassen; Abläufe, Datenordner, PDF, Office, Medien nicht pauschal")]
+    public void KernIntern_mit_Grund()
+    {
+        string[] speicher = ["AtomicFile", "CrashLog", "TempDir", "ProfileLock", "MpvSafe"];
+        foreach (var (k, grund) in KernIntern)
+        {
+            Assert.True(grund.Length >= 10, $"{k}: Grund fehlt");
+            if (k.EndsWith(".*", StringComparison.Ordinal)) Assert.Contains(k[..^2], speicher);
+        }
+        foreach (var klasse in new[] { "WorkflowEngine", "DataLocation", "PdfTools", "Ooxml", "MediaFields" }) Assert.False(KernIntern.ContainsKey(klasse + ".*"), klasse + " pauschal ausgenommen");
+        Assert.Contains("ApprovalGate", KernIntern["WorkflowEngine.RunLeasedAsync"]);
+        Assert.True(ClaudeActions.DiskEffect("wf-run-0"), "Ablauf ausführen (verschiebt/benennt Nutzerdateien) nicht in der Liste");
+        Assert.False(ClaudeActions.DiskEffect("wf-dry-0")); // Probelauf ändert nichts
     }
 
     [Fact(DisplayName = "T-0808 Punkt 3: die Ausnahmen und internen Stellen des Wächters gibt es noch (sonst wären sie stille Lücken)")]

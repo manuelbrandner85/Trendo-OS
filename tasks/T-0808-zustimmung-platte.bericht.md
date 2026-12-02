@@ -109,6 +109,7 @@ Quelle: Quelltext-Scan `T0808PlattenWaechter.Bestandsaufnahme` (Rohlog `reports/
 
 ## Vorschlag für `neuerungen/0.9.126.md`
 - Claude fragt jetzt immer, bevor es auf deinem PC etwas löscht, in den Papierkorb legt, umbenennt, verschiebt oder überschreibt – in allen Programmen, nicht nur im Dateibaum. Beispiele: ein Video bei „Meine Exporte“ wegwerfen, Fotos einsortieren, Dateien einfügen (auch über das „⋯“- bzw. „☰“-Menü im Mac- und GNOME-Stil), viele Dateien umbenennen, eine Dateiaktion rückgängig machen, eine ungespeicherte Fassung verwerfen, eine Sicherung zurückspielen, Projektdateien auf den Stand vor Claude zurücksetzen.
+- Auch „Ablauf ausführen“ und „Papierkorb von Windows leeren“ fragen, wenn Claude sie drücken möchte.
 - Exportiert Claude ein Dokument unter einem Namen, den es schon gibt, legt Trendo eine neue Datei „name (2)“ an – nichts wird überschrieben.
 - Die Frage sagt in einfachen Worten, was passiert: „Claude möchte ein exportiertes Video in den Papierkorb legen – erlauben?“ Ohne dein Ja bleibt alles, wie es ist. Im Plan steht bei so einem Schritt „⚠ ändert Dateien: …“.
 - Deine eigenen Klicks funktionieren wie bisher, ohne zusätzliche Rückfrage.
@@ -133,5 +134,15 @@ Quelle: Quelltext-Scan `T0808PlattenWaechter.Bestandsaufnahme` (Rohlog `reports/
 - Kern gezielt (T0808, T0777Stille, T0806, ClaudeExtras, TrendoMcp, RechteKernFix1*/2, NoFixedUser): **188/188** (`korrektur-kern-gezielt-rohlog.txt`); T0808 allein 7/7, Bestandsaufnahme 64 Funde (`korrektur-kern-T0808-rohlog.txt`).
 - App gezielt: 58 Klassen (alle Claude*-Klassen, T0806, T0808, T0728, T0780/82/88, T0799, T0800/02, KreativStudios2, VideoSchnittPlus, T0754 Dateien, OsStyles, Sys02_Alltag, ZipConflict, RechteKernFix2/4/13, HelferFeedback, StudioHeading, EveryButton_Alltag, T0763SystemAlltag, W0_SetupWizard, ReferenzStudioSpiele, StudioUebergabe, Studios*, Kie): **Total 470, Failed 0, Skipped 6** (nur Echtläufe mit Variable), 588 s (`korrektur-app-gezielt-rohlog.txt`).
 
+## Korrekturrunde 2 (Nachprüfung auf c613cb561: freigabefähig, kleine Punkte)
+| Punkt | Was ist jetzt | Test (vorher rot) |
+|---|---|---|
+| **S2** Text `trash-yes` | „den Papierkorb von Windows endgültig leeren (alles darin ist danach weg)“ – der Knopf leert den System-Papierkorb (`Trash.List(WindowsBin(), LinuxTrash())` → `Trash.Empty`) | Kern `T0808PlattenListe.Papierkorb_Text` |
+| **S1** `KernIntern` | Dictionary mit Grund je Eintrag (146 Einträge); Platzhalter „Klasse.*“ nur noch für reine Speicher-/Sperrklassen (AtomicFile, CrashLog, TempDir, ProfileLock, MpvSafe). WorkflowEngine, DataLocation, PdfTools, Ooxml, MediaFields einzeln mit Grund: `WorkflowEngine.RunLeasedAsync` „verschiebt/benennt Nutzerdateien – abgesichert durch die Ablauf-Freigabe (ApprovalGate) und den Knopf ‚Ausführen‘“, `wf-run-*` neu in der Liste; `DataLocation.MigrateLegacy` ist kein Knopf (einmaliger Umzug beim Start, verschiebt nur, wenn am Ziel nichts liegt) – einen Knopf, der den Datenordner verschiebt, gibt es nicht (geprüft: keine Aufrufe in `src/Trendo.App`). PDF-Werkzeuge schreiben in Ausgabedateien mit freiem Namen (`PdfTools.Free`/`PwOut`, `Beside`, `DocScan.Unique`), Office-Metadaten in „…-ohne-metadaten“, Medien in „medien/v<n>/…“ | Kern `T0808PlattenWaechter.KernIntern_mit_Grund` |
+| **H1** Kartentext | Menüeintrag ohne Namen: allgemeine Karte („… hat keine feste Kennung, Trendo kann seine Wirkung nicht prüfen“) ohne „Das ändert Dateien auf deinem PC.“; Untereinträge von Playlist/Album/Arbeitsbereich im „⋯“-Menü von Trendo Musik heißen `ms-menu-<n>-<menü>-<id>` bzw. `-standard`/`-neu` | App `Unnamed_item_general_card`, `Music_collection_items_named` |
+| **H2** | Kommentar beim Muster `*-discard-*`: bewusst breit, neue Verwerfen-Knöpfe fragen automatisch mit | – |
+
+Läufe Runde 2: Rot auf c613cb561 (`reports/T-0808/runde2-*-rot-vorher.txt`: 2 Kern-, 2 App-Tests); Kern gezielt **190/190**; App gezielt 37 Klassen (alle Claude*-Klassen, T0806, T0808, T0800/02, Sys02_Alltag, KreativStudios2, OsStyles, MusikExtend, W2 (Abläufe), T0742, AssistChain): **Total 158, Failed 0, Skipped 6** (nur Echtläufe mit Variable), 422 s (`runde2-app-gezielt-rohlog.txt`).
+
 ## Status
-Umgesetzt, Gegenprüfung eingearbeitet und gezielt getestet; Branch gepusht, nicht gemergt.
+Umgesetzt, beide Gegenprüfungen eingearbeitet und gezielt getestet; Branch gepusht, nicht gemergt.

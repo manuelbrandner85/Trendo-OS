@@ -89,17 +89,17 @@ public partial class MainWindow
             foreach (var c in col.OfKind(kind))
             {
                 var cc = c; var inIt = kind == MusicCollections.Workspace ? col.WorkspaceOf(s.Id) == c.Id : c.SongIds.Contains(s.Id);
-                var item = new MenuItem { Header = (inIt ? "✓ " : "") + c.Name };
+                var item = new MenuItem { Name = $"ms-menu-{n}-{id}-{c.Id}", Header = (inIt ? "✓ " : "") + c.Name }; // T-0808 Runde 2 (H1): feste Namen für Claude
                 item.Click += (_, _) => { if (kind == MusicCollections.Workspace) col.MoveToWorkspace(s.Id, cc.Id); else if (inIt) col.RemoveSong(cc.Id, s.Id); else col.AddSong(cc.Id, s.Id); _msMsg = $"„{s.Title}“ → {cc.Name}"; Show(MS); };
                 mi.Items.Add(item);
             }
             if (kind == MusicCollections.Workspace)
             {
-                var home = new MenuItem { Header = (col.WorkspaceOf(s.Id) is null ? "✓ " : "") + MusicCollections.DefaultWorkspace };
+                var home = new MenuItem { Name = $"ms-menu-{n}-{id}-standard", Header = (col.WorkspaceOf(s.Id) is null ? "✓ " : "") + MusicCollections.DefaultWorkspace };
                 home.Click += (_, _) => { col.MoveToWorkspace(s.Id, null); Show(MS); };
                 mi.Items.Insert(0, home);
             }
-            var neu = new MenuItem { Header = "Neu anlegen … (Seite Bibliothek)" };
+            var neu = new MenuItem { Name = $"ms-menu-{n}-{id}-neu", Header = "Neu anlegen … (Seite Bibliothek)" };
             neu.Click += (_, _) => { _msSel = s.Id; MsPage("bibliothek"); };
             mi.Items.Add(neu);
             return mi;
