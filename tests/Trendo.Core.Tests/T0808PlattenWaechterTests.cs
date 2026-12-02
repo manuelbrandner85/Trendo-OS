@@ -408,12 +408,17 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
 
     static bool Excepted(string pattern) => Ausnahmen.ContainsKey(pattern);
 
+    /// <summary>T-0809 (Gegenprüfung H2): Einträge des Dateibaum-Menüs (<c>CodeTreeHook</c> in MainWindow.Kontextmenues.cs) heißen dort
+    /// „&lt;präfix&gt;-tree-&lt;id&gt;“. Sie gelten nur dann als gekennzeichnet, wenn sie aus genau dieser Datei stammen UND „*-tree-&lt;id&gt;“ in der
+    /// zentralen Liste steht – keine globale Ausnahme für das Wort (ein „undo“ anderswo bleibt rot).</summary>
+    internal static bool BaumEintrag(Fund f) => f.Ort.StartsWith("MainWindow.Kontextmenues.cs:", StringComparison.Ordinal) && Marked("*-tree-" + f.Name);
+
     [Fact(DisplayName = "T-0808 Punkt 3 Wächter: jeder Knopf, der auf der Platte löscht, verschiebt, umbenennt oder überschreibt, steht in der zentralen Liste (oder ist mit Grund als intern geprüft)")]
     public void Neue_Plattenknoepfe_sind_gekennzeichnet()
     {
         var found = Scan();
         Assert.True(found.Count >= 30, "Der Scan findet zu wenig – Muster kaputt? " + found.Count);
-        var bad = found.Where(f => !Excepted(f.Name) && !Marked(f.Name)).Select(f => $"{f.Name} ({f.Ort}: {f.Warum})").Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList();
+        var bad = found.Where(f => !Excepted(f.Name) && !Marked(f.Name) && !BaumEintrag(f)).Select(f => $"{f.Name} ({f.Ort}: {f.Warum})").Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList();
         Assert.True(bad.Count == 0, $"{bad.Count} Knöpfe mit Wirkung auf der Platte ohne Kennzeichnung in ClaudeActions.PlattenKnoepfe:\n" + string.Join("\n", bad));
     }
 

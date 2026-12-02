@@ -1,0 +1,15 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0809 Gegenprüfung H3: aus dem Explorer gezogen entscheidet die Herkunft – eine Datei, die im Projekt liegt, wird kopiert, nicht verschoben [FAIL]
+      Ablegen aus dem Explorer hat verschoben statt kopiert
+      Stack Trace:
+        tests\Trendo.App.Tests\T0809DateibaumZiehenUiTests.cs(438,0): at Trendo.App.Tests.T0809DateibaumZiehen_Ui.H3_explorer_origin_copies()
+    T-0809 Gegenprüfung S2: Strg+Z bei offener Kollisionsfrage – erst wie „Abbrechen“, das schon Verschobene wird ein eigener Schritt und genau dieser wird zurückgenommen (nicht ein älterer); eine neue Aktion schließt die Frage ebenso ab [FAIL]
+      Strg+Z hat nicht das halb erledigte Verschieben zurückgenommen: Rückgängig: Umbenennen von „main.py“ in „start.py“.
+      Stack Trace:
+        tests\Trendo.App.Tests\T0809DateibaumZiehenUiTests.cs(414,0): at Trendo.App.Tests.T0809DateibaumZiehen_Ui.S2_open_conflict_closes_first()
+  Finished:    Trendo.App.Tests (ID = '06de8214e70c2114ae39ada5afa9d0b6502f2c21fc4ea60effa700a4213d27df')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 2, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 14,978s

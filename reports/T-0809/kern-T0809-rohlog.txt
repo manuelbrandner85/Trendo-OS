@@ -1,0 +1,21 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0809\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.28]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:00.97]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:00.99]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:01.39]   Finished:    Trendo.Core.Tests
+  Bestanden T-0809 Punkt 4: Rückgängig/Wiederholen und Kollisionsknöpfe im Dateibaum brauchen für Claude immer Zustimmung (zentrale Liste); Abbrechen und Verschieben-Rückfrage nicht [18 ms]
+  Bestanden T-0809 Punkt 1: Kollision – nie still überschreiben: Fragen ändert nichts, „Beide behalten“ = „name (2)“, „Ersetzen“ legt das Alte in den Papierkorb [17 ms]
+  Bestanden T-0809 Punkt 3: Verlauf sinnvoll begrenzt (höchstens 50 Schritte), neue Aktion leert „Wiederholen“ [41 ms]
+  Bestanden T-0809 Punkt 3: echter Windows-Papierkorb – Löschen und Ersetzen im Baum, Rückgängig holt beides aus dem Papierkorb zurück [191 ms]
+  Bestanden T-0809 Punkt 1: Verschieben auf einen Ordner, Kopieren (Strg), Kopie in denselben Ordner heißt „name (2)“; liegt schon dort = nichts zu tun [8 ms]
+  Bestanden T-0809 Punkt 1: Kein Ausbruch – Ziel außerhalb, Ziel über eine echte Junction, Ordner in sich selbst/eigenen Unterordner, Projekt selbst: verständlich abgewiesen, nichts geändert [40 ms]
+  Bestanden T-0809 Punkt 3: Rückgängig/Wiederholen – Neue Datei, Neuer Ordner, Umbenennen, Verschieben, Kopieren, Ersetzen, Löschen (aus dem Papierkorb zurück) mit echten Dateien [23 ms]
+  Bestanden T-0809 Punkt 3: Außerhalb geändert – Rückgängig nicht blind: verständliche Meldung, nichts geändert; endgültig Gelöschtes ehrlich „geht nicht“; ohne Papierkorb erst fragen [8 ms]
+  Bestanden T-0809 Punkt 2: Ablegen von außen = kopieren (auch ohne Strg), Original bleibt; Kollision wie innen; Ordner von außen samt Inhalt [9 ms]
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 9
+     Bestanden: 9
+ Gesamtzeit: 1,8527 Sekunden

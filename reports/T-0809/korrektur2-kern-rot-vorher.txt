@@ -1,0 +1,14 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-t0809-rot2\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:04.16]     T-0809 Korrekturrunde 2 S1 (P6): Datei entsteht am Ziel, während Trendo kopiert (nach der Prüfung) – Trendo löscht sie nicht, meldet es und lässt nichts Eigenes liegen [FAIL]
+[xUnit.net 00:00:04.17]     T-0809 Korrekturrunde 2 S1 (P7): Ordner entsteht am Ziel, während Trendo kopiert – Trendo übernimmt ihn nicht, löscht nichts darin, entfernt nur die eigene Zwischenkopie [FAIL]
+  Fehler T-0809 Korrekturrunde 2 S1 (P6): Datei entsteht am Ziel, während Trendo kopiert (nach der Prüfung) – Trendo löscht sie nicht, meldet es und lässt nichts Eigenes liegen [100 ms]
+  Fehlermeldung:
+   Die Datei der Person wurde gelöscht: The file 'C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-42400-6b10a3b7\trendo-t0809-11641d59\projekt\src\x.txt' already exists.
+  Stapelverfolgung:
+  Fehler T-0809 Korrekturrunde 2 S1 (P7): Ordner entsteht am Ziel, während Trendo kopiert – Trendo übernimmt ihn nicht, löscht nichts darin, entfernt nur die eigene Zwischenkopie [17 ms]
+  Fehlermeldung:
+   Der Ordner der Person wurde gelöscht
+  Stapelverfolgung:
+
+Fehler!      : Fehler:     2, erfolgreich:     0, übersprungen:     0, gesamt:     2, Dauer: 118 ms - Trendo.Core.Tests.dll (net10.0)

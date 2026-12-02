@@ -1,0 +1,15 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0809 rot vorher: Umbenennen im Dateibaum, dann Strg+Z mit Fokus im Baum [FAIL]
+      Strg+Z im Dateibaum hat das Umbenennen nicht zurückgenommen
+      Stack Trace:
+        tests\Trendo.App.Tests\T0809RotVorher.cs(46,0): at Trendo.App.Tests.T0809RotVorher_Ui.Undo_rename_old()
+    T-0809 rot vorher: Datei aus dem Explorer auf Ordner im Dateibaum ablegen [FAIL]
+      Ablegen von außen hat nichts in den Ordner kopiert
+      Stack Trace:
+        tests\Trendo.App.Tests\T0809RotVorher.cs(27,0): at Trendo.App.Tests.T0809RotVorher_Ui.Drop_from_explorer_old()
+  Finished:    Trendo.App.Tests (ID = '06de8214e70c2114ae39ada5afa9d0b6502f2c21fc4ea60effa700a4213d27df')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 2, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 13,134s

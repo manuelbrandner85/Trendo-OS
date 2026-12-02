@@ -530,7 +530,7 @@ public partial class MainWindow
 
         // Links: Projektbaum – T-0806 (N2): Rechtsklick-Menü wie in VS Code (Neue Datei, Neuer Ordner, Umbenennen, Löschen, Pfad kopieren, Im Explorer zeigen)
         var tree = new StackPanel { Name = "ce-tree", Spacing = 0 };
-        var ctHost = _ceRoot is null ? null : new CodeTreeHost("ce", _ceRoot, () => Show(CEK), f => CodeOpenFile(f), CeUnsaved, CeMoved, () => { _ceTab = "terminal"; Show(CEK); }, m => _ceOut = m);
+        var ctHost = _ceRoot is null ? null : new CodeTreeHost("ce", _ceRoot, () => Show(CEK), f => CodeOpenFile(f), CeUnsaved, CeMoved, () => { _ceTab = "terminal"; Show(CEK); }, m => _ceOut = m, p => _ceCollapsed.Remove(p));
         if (ctHost is not null) tree.Children.Add(CodeTreeAskPanel(ctHost));
         if (_ceRoot is null) tree.Children.Add(P("Noch kein Projekt. „Ordner öffnen …“ – oder auf der Software-Seite „Bearbeiten“.", Muted, 12));
         else

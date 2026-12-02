@@ -157,6 +157,9 @@ public partial class MainWindow
     {
         public string? Sel; public string? Ask; public string? AskPath; public string Draft = ""; public string Msg = ""; public bool Bad;
         public string? Work; // Element der laufenden Aktion (für die Fehlermeldung, z. B. schreibgeschützt)
+        // T-0809: laufendes Ablegen (Warteschlange, Ziel, Kopieren?), schon Erledigtes (ein Rückgängig-Schritt), Rückfrage Rückgängig/Wiederholen endgültig
+        public List<string> Queue = []; public string? QueueDir; public bool QueueCopy; public List<CodeTreeOps.Moved> QueueDone = [];
+        public bool PermanentRedo;
     }
     readonly Dictionary<string, CodeTreeState> _ctState = [];
     FileBrowser? _ctFiles;
@@ -169,7 +172,7 @@ public partial class MainWindow
 
     /// <summary>Ein Baum: Vorsilbe („ce“ Code-Editor, „ca“ Code mit KI), Projektordner, neu zeichnen, Datei öffnen, ungespeicherte Änderungen
     /// (Grund oder null), verschoben/gelöscht melden (alt, neu bzw. null), optional „Terminal hier“.</summary>
-    sealed record CodeTreeHost(string Prefix, string Root, Action Rerender, Action<string> OpenFile, Func<string, string?> Unsaved, Action<string, string?> Moved, Action? Terminal = null, Action<string>? Message = null);
+    sealed record CodeTreeHost(string Prefix, string Root, Action Rerender, Action<string> OpenFile, Func<string, string?> Unsaved, Action<string, string?> Moved, Action? Terminal = null, Action<string>? Message = null, Action<string>? Expand = null); // T-0809: Expand = Ordner im Baum aufklappen (nach dem Ablegen)
 
     /// <summary>Knoten im Baum (Tag des Knopfs).</summary>
     sealed record CtNode(string Path);
@@ -194,8 +197,14 @@ public partial class MainWindow
         ContextMenu? cm = null;
         bool IsDir() => s.Sel is { } p && Directory.Exists(p);
         bool Item() => s.Sel is { } p && !SamePath(p, h.Root);
+        var undo = CtUndoOf(h.Root);
         IReadOnlyList<MenuCmd> Build() =>
         [
+            // T-0809: Rückgängig/Wiederholen für Baum-Aktionen, mit Namen des Schritts („Rückgängig: Umbenennen von …“) – wie im Explorer
+            // Namen „<präfix>-tree-undo“ und „<präfix>-tree-redo“: für Claude zustimmungspflichtig (ClaudeActions.PlattenKnoepfe)
+            new("undo", (_style == "mac" ? "Widerrufen" : "Rückgängig") + (undo.UndoLabel is { } ul ? ": " + ul : ""), () => CtUndoRedo(h, redo: false), "Strg+Z", () => undo.CanUndo),
+            new("redo", "Wiederholen" + (undo.RedoLabel is { } rl ? ": " + rl : ""), () => CtUndoRedo(h, redo: true), _style is "mac" or "linux" ? "Strg+Umschalt+Z" : "Strg+Y", () => undo.CanRedo),
+            MenuCmd.Separator,
             new("open", "Öffnen", () => CtRun(h, () => h.OpenFile(s.Sel!)), Enabled: () => s.Sel is { } p && File.Exists(p)),
             MenuCmd.Separator,
             new("new-file", "Neue Datei …", () => CtStartAsk(h, "datei")),
@@ -203,6 +212,9 @@ public partial class MainWindow
             MenuCmd.Separator,
             new("rename", "Umbenennen …", () => CtStartAsk(h, "umbenennen"), "F2", Item),
             new("delete", CtDeleteLabel, () => CtDelete(h, permanentOk: false), "Entf", Item, Tip: "Kommt in den Papierkorb – von dort zurückholbar. Gibt es keinen Papierkorb, fragt Trendo vorher."),
+            // T-0809: benannter Weg für Verschieben/Kopieren (Tastatur, Claude) – mit der Maus geht es per Ziehen (Strg = kopieren)
+            new("move", "Verschieben nach …", () => CtStartAsk(h, "verschieben"), Enabled: Item, Tip: "Zielordner im Projekt eingeben, z. B. „src“. Mit der Maus: auf einen Ordner ziehen."),
+            new("copy-to", "Kopieren nach …", () => CtStartAsk(h, "kopieren"), Enabled: Item, Tip: "Zielordner im Projekt eingeben. Mit der Maus: mit gedrückter Strg-Taste auf einen Ordner ziehen."),
             MenuCmd.Separator,
             new("copy-path", "Pfad kopieren", () => CtCopy(h, relative: false)),
             new("copy-rel", "Relativen Pfad kopieren", () => CtCopy(h, relative: true), Enabled: Item),
@@ -223,7 +235,9 @@ public partial class MainWindow
             if (e.Source is TextBox) return;
             if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None && Item()) { CtStartAsk(h, "umbenennen"); e.Handled = true; }
             else if ((e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None || _style == "mac" && e.Key == Key.Back && e.KeyModifiers is KeyModifiers.Meta or KeyModifiers.Control) && Item()) { CtDelete(h, permanentOk: false); e.Handled = true; }
+            else if (CtUndoKey(e.Key, e.KeyModifiers) is { } redo) { CtUndoRedo(h, redo); e.Handled = true; } // T-0809: Strg+Z / Strg+Y (Mac ⌘Z / ⇧⌘Z), nur wenn der Baum den Fokus hat
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        CodeTreeDragDrop(h, container); // T-0809: Ziehen und Ablegen
         container.AddHandler(GotFocusEvent, (_, e) => { if ((e.Source as Control)?.Tag is CtNode n) { s.Sel = n.Path; CmdMenuRefresh(cm); } }, Avalonia.Interactivity.RoutingStrategies.Bubble);
     }
 
@@ -263,14 +277,18 @@ public partial class MainWindow
     void CtStartAsk(CodeTreeHost h, string ask)
     {
         var s = CtState(h.Prefix);
+        var sel = s.Sel; // Korrekturrunde 2 (M1): Auswahl der Person VOR dem Abschließen lesen
+        CtQueueClose(h); // T-0809 Gegenprüfung S2: offene Kollisionsfrage erst abschließen (Erledigtes als Schritt)
+        s.Sel = sel;
         CtRun(h, () =>
         {
             s.Ask = null; s.AskPath = null; s.Msg = ""; s.Bad = false;
             string at, draft;
-            if (ask == "umbenennen")
+            if (ask is "umbenennen" or "verschieben" or "kopieren")
             {
                 var p = s.Sel ?? throw new CodeTreeOps.Problem("Es ist nichts gewählt.", "erst eine Datei oder einen Ordner im Baum anklicken.");
                 at = CodeTreeOps.Inside(h.Root, p, allowLinkItself: true); draft = Path.GetFileName(p);
+                if (ask != "umbenennen") draft = Path.GetRelativePath(h.Root, Path.GetDirectoryName(at)!) is "." ? "" : Path.GetRelativePath(h.Root, Path.GetDirectoryName(at)!).Replace('\\', '/'); // T-0809: Zielordner relativ zum Projekt
             }
             else { at = CodeTreeOps.TargetDir(h.Root, s.Sel); draft = ""; } // wirft bei Ausbruch (Verknüpfung, außerhalb) – dann keine Rückfrage
             s.Ask = ask; s.AskPath = at; s.Draft = draft;
@@ -282,7 +300,16 @@ public partial class MainWindow
     void CtConfirm(CodeTreeHost h)
     {
         var s = CtState(h.Prefix);
-        if (s.Ask is not ("datei" or "ordner" or "umbenennen") || s.AskPath is not { } at) return;
+        if (s.Ask is not ("datei" or "ordner" or "umbenennen" or "verschieben" or "kopieren") || s.AskPath is not { } at) return;
+        if (s.Ask is "verschieben" or "kopieren") // T-0809: Zielordner aus der Eingabe, dann derselbe Weg wie Ziehen und Ablegen (Kollision fragt)
+        {
+            var copy = s.Ask == "kopieren"; string? dir = null;
+            CtRun(h, () => { s.Work = at; dir = CodeTreeOps.FolderFromInput(h.Root, s.Draft); }, rerender: false);
+            if (dir is null) { h.Rerender(); return; }
+            s.Ask = null; s.AskPath = null;
+            CtTransfer(h, [at], dir, copy);
+            return;
+        }
         CtRun(h, () =>
         {
             s.Work = at;
@@ -295,6 +322,7 @@ public partial class MainWindow
                     UserFile(Path.Combine(at, name)); // T-0764: Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
                     var f = CodeTreeOps.NewFile(h.Root, at, name);
                     _core.Audit.Append(CurrentPrincipal.Name, "code.tree.new", Path.GetRelativePath(h.Root, f));
+                    CtUndoOf(h.Root).RecordNew(f, folder: false); // T-0809
                     s.Sel = f; s.Msg = $"„{name}“ angelegt."; h.OpenFile(f);
                     break;
                 }
@@ -303,6 +331,7 @@ public partial class MainWindow
                     UserFile(Path.Combine(at, name));
                     var f = CodeTreeOps.NewFolder(h.Root, at, name);
                     _core.Audit.Append(CurrentPrincipal.Name, "code.tree.newfolder", Path.GetRelativePath(h.Root, f));
+                    CtUndoOf(h.Root).RecordNew(f, folder: true); // T-0809
                     s.Sel = f; s.Msg = $"Ordner „{name}“ angelegt.";
                     break;
                 }
@@ -312,6 +341,7 @@ public partial class MainWindow
                     UserFile(Path.Combine(Path.GetDirectoryName(at)!, name)); UserFile(at);
                     var f = CodeTreeOps.Rename(h.Root, at, name);
                     _core.Audit.Append(CurrentPrincipal.Name, "code.tree.rename", Path.GetRelativePath(h.Root, f));
+                    if (!string.Equals(at, f, StringComparison.Ordinal)) CtUndoOf(h.Root).RecordRename(at, f); // T-0809
                     h.Moved(at, f); s.Sel = f; s.Msg = $"Umbenannt in „{name}“.";
                     break;
                 }
@@ -327,7 +357,8 @@ public partial class MainWindow
     void CtDelete(CodeTreeHost h, bool permanentOk)
     {
         var s = CtState(h.Prefix);
-        var target = permanentOk ? s.AskPath : s.Sel;
+        var target = permanentOk ? s.AskPath : s.Sel; // Korrekturrunde 2 (M1): Ziel VOR dem Abschließen einer offenen Frage lesen
+        CtQueueClose(h); // T-0809 Gegenprüfung S2 (ändert die Auswahl nicht)
         if (target is null) return;
         CtRun(h, () =>
         {
@@ -339,10 +370,11 @@ public partial class MainWindow
             try { bin = CodeTreeOps.Delete(h.Root, target, CtFiles, OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : null, permanentOk); }
             catch (NoRecycleBinException e)
             {
-                s.Ask = "endgueltig"; s.AskPath = target; s.Msg = e.Message + " Was tun: „Ja, endgültig löschen“ – oder abbrechen und die Datei vorher sichern."; s.Bad = true;
+                s.Ask = "endgueltig"; s.AskPath = target; s.Msg = e.Message + " Endgültig gelöscht lässt es sich nicht rückgängig machen. Was tun: „Ja, endgültig löschen“ – oder abbrechen und die Datei vorher sichern."; s.Bad = true;
                 return;
             }
             _core.Audit.Append(CurrentPrincipal.Name, "code.tree.delete", Path.GetRelativePath(h.Root, target) + (bin is null ? " (endgültig)" : " (Papierkorb)"));
+            CtUndoOf(h.Root).RecordDelete(target, bin is not null && CtFiles.IsTrashLocation(bin) ? bin : null); // T-0809: zurückholbar, wenn es im Papierkorb liegt
             h.Moved(target, null);
             var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(target));
             s.Msg = bin is not null && CtFiles.IsTrashLocation(bin) ? $"„{name}“ liegt im Papierkorb." : $"„{name}“ wurde endgültig gelöscht.";
@@ -368,14 +400,16 @@ public partial class MainWindow
     {
         var s = CtState(h.Prefix); var p = h.Prefix;
         var sp = new StackPanel { Name = p + "-tree-ask", Spacing = 4, Margin = new Thickness(2, 0, 2, 6) };
-        if (s.Ask is "datei" or "ordner" or "umbenennen" && s.AskPath is { } at)
+        if (s.Ask is "datei" or "ordner" or "umbenennen" or "verschieben" or "kopieren" && s.AskPath is { } at)
         {
             var where = Path.GetRelativePath(h.Root, s.Ask == "umbenennen" ? at : at) is "." ? Path.GetFileName(Path.TrimEndingDirectorySeparator(h.Root)) : Path.GetRelativePath(h.Root, at);
-            sp.Children.Add(new TextBlock { Text = s.Ask switch { "datei" => $"Neue Datei in „{where}“:", "ordner" => $"Neuer Ordner in „{where}“:", _ => $"Neuer Name für „{Path.GetFileName(at)}“:" }, Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
-            var tb = new TextBox { Name = p + "-tree-name", Text = s.Draft, PlaceholderText = s.Ask == "ordner" ? "z. B. tests" : "z. B. hallo.py", FontSize = 12 };
+            sp.Children.Add(new TextBlock { Text = s.Ask switch { "datei" => $"Neue Datei in „{where}“:", "ordner" => $"Neuer Ordner in „{where}“:",
+                "verschieben" => $"„{Path.GetFileName(at)}“ verschieben nach (Ordner im Projekt, leer = oberste Ebene):", "kopieren" => $"„{Path.GetFileName(at)}“ kopieren nach (Ordner im Projekt, leer = oberste Ebene):",
+                _ => $"Neuer Name für „{Path.GetFileName(at)}“:" }, Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+            var tb = new TextBox { Name = p + "-tree-name", Text = s.Draft, PlaceholderText = s.Ask switch { "ordner" => "z. B. tests", "verschieben" or "kopieren" => "z. B. src/tools", _ => "z. B. hallo.py" }, FontSize = 12 };
             tb.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) s.Draft = tb.Text ?? ""; }; // sofort (TextChanged kommt verzögert)
             tb.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; CtConfirm(h); } else if (e.Key == Key.Escape) { e.Handled = true; CtCancel(h); } };
-            var ok = new Button { Name = p + "-tree-name-ok", Content = s.Ask == "umbenennen" ? "Umbenennen" : "Anlegen", FontSize = 12, Padding = new Thickness(10, 3) };
+            var ok = new Button { Name = p + "-tree-name-ok", Content = s.Ask switch { "umbenennen" => "Umbenennen", "verschieben" => "Verschieben", "kopieren" => "Kopieren", _ => "Anlegen" }, FontSize = 12, Padding = new Thickness(10, 3) };
             ok.Click += (_, _) => CtConfirm(h);
             var no = new Button { Name = p + "-tree-name-cancel", Content = "Abbrechen", FontSize = 12, Padding = new Thickness(10, 3), Margin = new Thickness(6, 0, 0, 0) };
             no.Click += (_, _) => CtCancel(h);
@@ -391,7 +425,9 @@ public partial class MainWindow
             sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { yes, no } });
             _ = gone;
         }
-        if (s.Msg.Length > 0) sp.Children.Insert(s.Ask == "endgueltig" ? 0 : sp.Children.Count, new TextBlock { Name = p + "-tree-msg", Text = s.Msg, Foreground = s.Bad ? Brush.Parse("#FCA5A5") : Brush.Parse("#F5B83D"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+        else CodeTreeAskMore(h, sp); // T-0809: Namenskollision beim Ablegen, Rückgängig ohne Papierkorb
+        sp.Children.Add(CodeTreeDropHint(h)); // T-0809: Hinweis beim Ziehen (verbotenes Ziel)
+        if (s.Msg.Length > 0) sp.Children.Insert(s.Ask is "endgueltig" or "konflikt" or "undo-endgueltig" ? 0 : sp.Children.Count, new TextBlock { Name = p + "-tree-msg", Text = s.Msg, Foreground = s.Bad ? Brush.Parse("#FCA5A5") : Brush.Parse("#F5B83D"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
         return sp;
     }
 }

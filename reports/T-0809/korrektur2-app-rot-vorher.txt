@@ -1,0 +1,15 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0809 Korrekturrunde 2 M1: bei offener Kollisionsfrage wirkt Entf bzw. F2 auf die gewählte Datei – nicht auf das zuletzt Abgelegte [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "wichtig.txt"
+      Actual:   "a.txt"
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0809DateibaumZiehenUiTests.cs(481,0): at Trendo.App.Tests.T0809DateibaumZiehen_Ui.K2_M1_selection_survives_open_question()
+  Finished:    Trendo.App.Tests (ID = '428cedf13fff3ecf6df7d687ec9b7d0d6cf7c9c2fcff399a7329f63fefb41ad0')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 13,191s
