@@ -241,4 +241,148 @@ public class T0809CodeTreeZiehen
         }
         finally { try { Directory.Delete(root, true); } catch (IOException) { } }
     }
+
+    // ---------- Gegenprüfung (Korrekturrunde) ----------
+
+    static void Junction(string link, string target)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })!;
+            p.WaitForExit(15000);
+        }
+        else Directory.CreateSymbolicLink(link, target);
+        if (!Directory.Exists(link)) Ueberspringen.Weil("BLOCKIERT – Verknüpfung (Junction) ließ sich nicht anlegen");
+    }
+    static Action<string> KeinExe => p => { if (p.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) throw new UnauthorizedAccessException("Ausführbare Dateien sind im Kinderprofil nicht erlaubt."); };
+
+    [Fact(DisplayName = "T-0809 Gegenprüfung S1: „Ersetzen“ mit Kinderprofil-Sperre im Ordner – geprüft wird VOR dem Papierkorb: das Alte bleibt an seinem Platz, nichts liegt im Papierkorb")]
+    public void S1_Pruefen_vor_dem_Papierkorb()
+    {
+        using var l = new Lage();
+        var alt = Path.Combine(l.Src, "pak"); Directory.CreateDirectory(alt); File.WriteAllText(Path.Combine(alt, "alt.txt"), "alt");
+        var ext = Path.Combine(l.Base, "explorer", "pak"); Directory.CreateDirectory(ext);
+        File.WriteAllText(Path.Combine(ext, "1.txt"), "eins"); File.WriteAllText(Path.Combine(ext, "boese.exe"), "MZ");
+        Assert.Throws<UnauthorizedAccessException>(() => CodeTreeOps.Transfer(l.Proj, ext, l.Src, true, CodeTreeOps.Clash.Replace, l.Files, null, KeinExe));
+        Assert.Equal("alt", File.ReadAllText(Path.Combine(alt, "alt.txt")));
+        Assert.False(File.Exists(Path.Combine(alt, "1.txt")));
+        Assert.True(!Directory.Exists(l.Trash) || !Directory.EnumerateFileSystemEntries(l.Trash).Any(), "Das Alte darf nicht im Papierkorb liegen");
+    }
+
+    [Fact(DisplayName = "T-0809 Gegenprüfung S1: gesperrte Quelldatei beim Kopieren – keine Teilkopie bleibt im Projekt; beim Ersetzen liegt das Alte danach wieder an seinem Platz")]
+    public void S1_Fehler_beim_Kopieren_rueckbauen()
+    {
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("Sperre einer Datei (FileShare.None) nur unter Windows verlässlich");
+        using var l = new Lage();
+        var ext = Path.Combine(l.Base, "explorer", "pak"); Directory.CreateDirectory(ext);
+        File.WriteAllText(Path.Combine(ext, "1.txt"), "eins"); File.WriteAllText(Path.Combine(ext, "2.txt"), "zwei");
+        using (new FileStream(Path.Combine(ext, "2.txt"), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.ThrowsAny<IOException>(() => CodeTreeOps.Transfer(l.Proj, ext, l.Src, true, CodeTreeOps.Clash.Ask, l.Files, null));
+            Assert.False(Directory.Exists(Path.Combine(l.Src, "pak")), "Teilkopie „pak“ blieb im Projekt");
+            // mit Ersetzen: das Alte kommt zurück, keine Mischung aus Alt und Teilkopie
+            var alt = Path.Combine(l.Src, "pak"); Directory.CreateDirectory(alt); File.WriteAllText(Path.Combine(alt, "alt.txt"), "alt");
+            var p = Assert.Throws<CodeTreeOps.Problem>(() => CodeTreeOps.Transfer(l.Proj, ext, l.Src, true, CodeTreeOps.Clash.Replace, l.Files, null));
+            Assert.Contains("wieder an seinem Platz", p.Sentence); Assert.NotEmpty(p.WhatToDo);
+            Assert.Equal("alt", File.ReadAllText(Path.Combine(alt, "alt.txt"))); Assert.False(File.Exists(Path.Combine(alt, "1.txt")));
+        }
+    }
+
+    [Fact(DisplayName = "T-0809 Gegenprüfung S3: Junction im kopierten Ordner wird nicht verfolgt – übersprungen und gemeldet; das Ziel der Junction bleibt unberührt und wird nicht mitkopiert; Verschieben nimmt sie als Verknüpfung mit")]
+    public void S3_Junction_im_Ordner_nicht_verfolgen()
+    {
+        using var l = new Lage();
+        var aussen = Path.Combine(l.Base, "draussen"); Directory.CreateDirectory(aussen); File.WriteAllText(Path.Combine(aussen, "geheim.txt"), "geheim");
+        var pak = Path.Combine(l.Src, "pak"); Directory.CreateDirectory(pak); File.WriteAllText(Path.Combine(pak, "1.txt"), "eins");
+        Junction(Path.Combine(pak, "link"), aussen);
+        try
+        {
+            var c = Done(CodeTreeOps.Transfer(l.Proj, pak, l.Proj, copy: true, CodeTreeOps.Clash.Ask, l.Files, null));
+            Assert.True(File.Exists(Path.Combine(c.To, "1.txt")));
+            Assert.False(Directory.Exists(Path.Combine(c.To, "link")), "Junction wurde verfolgt und ihr Inhalt mitkopiert");
+            Assert.Equal(1, c.SkippedLinks);
+            // Kinderprofil-Prüfung prüft genau die kopierte Menge – nicht den Inhalt hinter der Junction
+            File.WriteAllText(Path.Combine(aussen, "boese.exe"), "MZ");
+            var c2 = Done(CodeTreeOps.Transfer(l.Proj, pak, l.Proj, copy: true, CodeTreeOps.Clash.KeepBoth, l.Files, null, KeinExe));
+            Assert.False(File.Exists(Path.Combine(c2.To, "link", "boese.exe")));
+            // Verschieben: die Junction wandert als Verknüpfung mit, ihr Ziel bleibt
+            var m = Done(CodeTreeOps.Transfer(l.Proj, pak, Path.Combine(l.Src, "tools"), copy: false, CodeTreeOps.Clash.Ask, l.Files, null));
+            Assert.True(new DirectoryInfo(Path.Combine(m.To, "link")).Attributes.HasFlag(FileAttributes.ReparsePoint));
+            Assert.Equal("geheim", File.ReadAllText(Path.Combine(aussen, "geheim.txt")));
+            Directory.Delete(Path.Combine(m.To, "link"));
+        }
+        finally { var j = Path.Combine(pak, "link"); if (Directory.Exists(j)) Directory.Delete(j); }
+    }
+
+    [Fact(DisplayName = "T-0809 Gegenprüfung S3: Junction auf einen übergeordneten Ordner (Schleife) – der Plan bleibt endlich, Kopieren endet sicher (Zeitgrenze 30 s) ohne Endloskopie")]
+    public void S3_Schleife_bricht_sicher_ab()
+    {
+        using var l = new Lage();
+        var pak = Path.Combine(l.Src, "pak"); Directory.CreateDirectory(pak); File.WriteAllText(Path.Combine(pak, "1.txt"), "eins");
+        Junction(Path.Combine(pak, "schleife"), l.Src); // zeigt auf den Ordner darüber
+        try
+        {
+            var plan = CodeTreeOps.PlanTree(pak, max: 1000); // zuerst der Plan: endlich, sonst bricht der Test hier ab (höchstens 1000 Einträge)
+            Assert.Contains("schleife", plan.Links); Assert.Single(plan.Items);
+            var t = Task.Run(() => CodeTreeOps.Transfer(l.Proj, pak, l.Proj, true, CodeTreeOps.Clash.Ask, l.Files, null));
+            Assert.True(t.Wait(TimeSpan.FromSeconds(30)), "Kopieren endet nicht – Schleife verfolgt");
+            var c = Done(t.Result);
+            Assert.Equal(["1.txt"], Directory.GetFileSystemEntries(c.To).Select(Path.GetFileName));
+        }
+        finally { var j = Path.Combine(pak, "schleife"); if (Directory.Exists(j)) Directory.Delete(j); }
+    }
+
+    [Fact(DisplayName = "T-0809 Gegenprüfung S3: „nicht in sich selbst“ mit echten Pfaden – über eine Junction außerhalb auf das Projekt gesehen, wird der eigene Ordner nicht in seinen Unterordner kopiert")]
+    public void S3_Selbst_mit_echtem_Pfad()
+    {
+        using var l = new Lage();
+        var alias = Path.Combine(l.Base, "alias"); Junction(alias, l.Proj);
+        try
+        {
+            var srcUeberAlias = Path.Combine(alias, "src");
+            Assert.NotNull(CodeTreeOps.DropProblem(l.Proj, srcUeberAlias, Path.Combine(l.Src, "tools"))); // Pfadtext sagt „außen“, echter Pfad „derselbe Ordner“
+            Assert.Equal(CodeTreeOps.RealPath(l.Src), CodeTreeOps.RealPath(srcUeberAlias), StringComparer.OrdinalIgnoreCase);
+            var p = Assert.Throws<CodeTreeOps.Problem>(() => CodeTreeOps.Transfer(l.Proj, srcUeberAlias, Path.Combine(l.Src, "tools"), true, CodeTreeOps.Clash.Ask, l.Files, null));
+            Assert.Contains("in sich selbst", p.Sentence);
+            Assert.False(Directory.Exists(Path.Combine(l.Src, "tools", "src")));
+        }
+        finally { if (Directory.Exists(alias)) Directory.Delete(alias); }
+    }
+
+    [Fact(DisplayName = "T-0809 Gegenprüfung H1: „A.txt“ ersetzt „a.txt“ – Rückgängig holt die alte Datei unter ihrem echten Namen „a.txt“ zurück")]
+    public void H1_Name_beim_Zurueckholen()
+    {
+        using var l = new Lage();
+        File.WriteAllText(Path.Combine(l.Src, "a.txt"), "alt");
+        var ext = Path.Combine(l.Base, "explorer"); Directory.CreateDirectory(ext); File.WriteAllText(Path.Combine(ext, "A.txt"), "neu");
+        var u = new CodeTreeUndo(l.Files);
+        var m = Done(CodeTreeOps.Transfer(l.Proj, Path.Combine(ext, "A.txt"), l.Src, true, CodeTreeOps.Clash.Replace, l.Files, null)); u.RecordTransfer([m], l.Proj);
+        Assert.True(u.Undo().Done);
+        var names = Directory.GetFiles(l.Src).Select(Path.GetFileName).ToList();
+        Assert.Contains("a.txt", names); Assert.DoesNotContain("A.txt", names);
+        Assert.Equal("alt", File.ReadAllText(Path.Combine(l.Src, "a.txt")));
+    }
+
+    [Fact(DisplayName = "T-0809 Gegenprüfung H4: Wiederholen einer Ordner-Kopie von außen prüft das Kinderprofil erneut – liegt inzwischen eine .exe darin, wird nichts kopiert")]
+    public void H4_Wiederholen_prueft_Kinderprofil()
+    {
+        using var l = new Lage();
+        var ext = Path.Combine(l.Base, "explorer", "pak"); Directory.CreateDirectory(ext); File.WriteAllText(Path.Combine(ext, "ok.txt"), "ok");
+        var u = new CodeTreeUndo(l.Files) { WriteGuard = KeinExe };
+        var m = Done(CodeTreeOps.Transfer(l.Proj, ext, l.Proj, true, CodeTreeOps.Clash.Ask, l.Files, null, KeinExe)); u.RecordTransfer([m], l.Proj);
+        Assert.True(u.Undo().Done); Assert.False(Directory.Exists(m.To));
+        File.WriteAllText(Path.Combine(ext, "boese.exe"), "MZ");
+        var r = u.Redo();
+        Assert.False(r.Done); Assert.Contains("nicht erlaubt", r.Message); Assert.False(Directory.Exists(m.To));
+    }
+
+    [Fact(DisplayName = "T-0809 Gegenprüfung H2: die Ausnahme des Wächters für „undo“/„redo“ gilt nur im Dateibaum-Menü (Kontextmenues.cs, mit „*-tree-…“ in der Liste) – anderswo bleibt der Wächter rot")]
+    public void H2_Waechter_Ausnahme_eng()
+    {
+        Assert.False(T0808PlattenWaechter.Ausnahmen.ContainsKey("undo")); Assert.False(T0808PlattenWaechter.Ausnahmen.ContainsKey("redo"));
+        Assert.True(T0808PlattenWaechter.BaumEintrag(new("undo", "MainWindow.Kontextmenues.cs:205", "CtUndoRedo")));
+        Assert.True(T0808PlattenWaechter.BaumEintrag(new("redo", "MainWindow.Kontextmenues.cs:206", "CtUndoRedo")));
+        Assert.False(T0808PlattenWaechter.BaumEintrag(new("undo", "MainWindow.Tabelle.cs:10", "SheetUndo")), "„undo“ außerhalb des Dateibaums darf nicht als gekennzeichnet gelten");
+        Assert.False(T0808PlattenWaechter.BaumEintrag(new("open", "MainWindow.Kontextmenues.cs:210", "x")), "ein Baum-Eintrag ohne Listeneintrag bleibt ungekennzeichnet");
+    }
 }

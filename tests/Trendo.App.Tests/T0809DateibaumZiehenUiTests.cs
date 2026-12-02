@@ -389,4 +389,73 @@ public class T0809DateibaumZiehen_Ui
         }
         finally { try { w = Switch(w, "trendo"); } catch (InvalidOperationException) { } w.Close(); }
     }
+
+    // ---------- Gegenprüfung (Korrekturrunde) ----------
+
+    [AvaloniaFact(DisplayName = "T-0809 Gegenprüfung S2: Strg+Z bei offener Kollisionsfrage – erst wie „Abbrechen“, das schon Verschobene wird ein eigener Schritt und genau dieser wird zurückgenommen (nicht ein älterer); eine neue Aktion schließt die Frage ebenso ab")]
+    public void S2_open_conflict_closes_first()
+    {
+        var (w, _, root) = Ui.Open();
+        var proj = Project(root);
+        File.WriteAllText(Path.Combine(proj, "a.txt"), "a"); File.WriteAllText(Path.Combine(proj, "b.txt"), "b-neu");
+        File.WriteAllText(Path.Combine(proj, "src", "b.txt"), "b-alt");
+        try
+        {
+            w.CodeOpenFolder(proj); w.Show("code"); Settle();
+            // älterer Schritt: Umbenennen
+            var m = RightClick(w, Node(w, "ce", "main.py")); Click(m, "ce-tree-rename");
+            Get<TextBox>(w, "ce-tree-name").Text = "start.py"; Get<Button>(w, "ce-tree-name-ok").Press(); Settle();
+            // zwei Dateien ziehen: a.txt wird verschoben, b.txt stößt auf die Kollisionsfrage
+            DropOn(w, Node(w, "ce", "src"), Inner(Path.Combine(proj, "a.txt"), Path.Combine(proj, "b.txt")));
+            Assert.Equal("konflikt", w.CodeTreeAsk("ce")); Assert.True(File.Exists(Path.Combine(proj, "src", "a.txt")));
+            Node(w, "ce", "src").Focus(); Settle();
+            w.KeyPress(Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z"); Settle();
+            Assert.Null(w.CodeTreeAsk("ce"));
+            Assert.True(File.Exists(Path.Combine(proj, "a.txt")), "Strg+Z hat nicht das halb erledigte Verschieben zurückgenommen: " + w.CodeTreeMessage("ce"));
+            Assert.True(File.Exists(Path.Combine(proj, "start.py")), "Strg+Z hat einen älteren Schritt zurückgenommen");
+            Assert.Equal("b-alt", File.ReadAllText(Path.Combine(proj, "src", "b.txt"))); Assert.True(File.Exists(Path.Combine(proj, "b.txt")));
+            Assert.Equal("Umbenennen von „main.py“ in „start.py“", w.CodeTreeUndoLabel(proj));
+            // neue Aktion bei offener Frage: Erledigtes wird zuerst als Schritt gespeichert
+            DropOn(w, Node(w, "ce", "src"), Inner(Path.Combine(proj, "a.txt"), Path.Combine(proj, "b.txt")));
+            Assert.Equal("konflikt", w.CodeTreeAsk("ce"));
+            m = RightClick(w, Node(w, "ce", "start.py")); Click(m, "ce-tree-new-file");
+            Assert.Equal("datei", w.CodeTreeAsk("ce"));
+            Assert.Equal("Verschieben von „a.txt“ nach „src“", w.CodeTreeUndoLabel(proj));
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0809 Gegenprüfung H3: aus dem Explorer gezogen entscheidet die Herkunft – eine Datei, die im Projekt liegt, wird kopiert, nicht verschoben")]
+    public void H3_explorer_origin_copies()
+    {
+        var (w, _, root) = Ui.Open();
+        var proj = Project(root);
+        try
+        {
+            w.CodeOpenFolder(proj); w.Show("code"); Settle();
+            DropOn(w, Node(w, "ce", "src"), Outer(Path.Combine(proj, "main.py")));
+            Assert.True(File.Exists(Path.Combine(proj, "src", "main.py")), w.CodeTreeMessage("ce"));
+            Assert.True(File.Exists(Path.Combine(proj, "main.py")), "Ablegen aus dem Explorer hat verschoben statt kopiert");
+            Assert.Contains("kopiert", w.CodeTreeMessage("ce"));
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0809 Gegenprüfung H4: Meldung nach „Ersetzen“ sagt „liegt im Papierkorb“ nur, wenn das Ersetzte wirklich dort liegt")]
+    public void H4_replaced_message_honest()
+    {
+        var bin = Path.Combine(Path.GetTempPath(), "trendo-t0809-h4-" + Guid.NewGuid().ToString("N")[..8]); Directory.CreateDirectory(bin);
+        try
+        {
+            var t = Path.Combine(bin, "a.txt"); File.WriteAllText(t, "alt");
+            var ok = MainWindow.CodeTreeDoneMessage([new CodeTreeOps.Moved(@"x\a.txt", @"p\src\a.txt", false, @"p\src\a.txt", t)], "src");
+            Assert.Contains("liegt im Papierkorb", ok);
+            var weg = MainWindow.CodeTreeDoneMessage([new CodeTreeOps.Moved(@"x\a.txt", @"p\src\a.txt", false, @"p\src\a.txt", null)], "src");
+            Assert.DoesNotContain("liegt im Papierkorb", weg); Assert.Contains("nicht im Papierkorb", weg);
+            File.Delete(t);
+            var geleert = MainWindow.CodeTreeDoneMessage([new CodeTreeOps.Moved(@"x\a.txt", @"p\src\a.txt", false, @"p\src\a.txt", t)], "src");
+            Assert.DoesNotContain("liegt im Papierkorb", geleert);
+        }
+        finally { Directory.Delete(bin, true); }
+    }
 }
