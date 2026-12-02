@@ -34,6 +34,8 @@ Belege: `reports/T-0807/`.
 - **Gleichheit belegt:** SHA-256 über G-Code, Hinweise und alle Bahnpunkte für 5 Zeichnungen (3000 Kreise, Platte mit Löchern und Stegen, Kamm, Stern mit Stegen, Gravur offen) vorher = nachher (`reports/T-0807/g-code-gleichheit.log`). Dazu alle Fräs-/CAM-Testklassen grün (siehe Läufe).
 - **Allokationen allein: 48 261 MB → 29 246–29 336 MB (−39 %)**, GC-Pausen allein 2,9–3,1 s → 2,2–2,3 s, Gen0-Läufe unter Störlast 4654 → 3467 (`reports/T-0807/allokation-allein.log`, `gc-last-vorher-nachher.log`). Die Wanduhr allein bleibt bei 23–26 s (die Arbeit ist rechenbegrenzt).
 
+> **Überholt durch die Korrekturrunde (unten, M1):** Die GC-Gutschrift ist wieder entfernt – sie verdeckte eigene Allokations-Rückschritte. Dieser Abschnitt bleibt als Verlauf stehen.
+
 **Fremde GC-Last fair eingerechnet** (`tests/Trendo.Core.Tests/Lastmessung.cs`):
 - `Measure(…, eigenGc:)` – optional, je Test gemessen und begründet. Nur GC-Pausen ÜBER diesem eigenen Anteil der Dauer zählen als fremd (`Messung.FremdGcMs`): Speicherbereinigung hält alle Threads des Prozesses an, im Katalog auch für Speicher paralleler Tests.
 - Grenze = min(Grenze × MaxFaktor, Grenze × Lastfaktor + fremde GC-Pausen). **MaxFaktor 4 bleibt.** Ohne `eigenGc` exakt wie bisher (alle anderen Zeittests unverändert).
@@ -98,3 +100,60 @@ Je Punkt des Auftrags: 1 VOLLWERTIG (Rot-Grün nachgestellt, Ursache aus dem Ava
 - Fräsen: Das Berechnen der Fräsbahnen für sehr viele Teile braucht rund 40 % weniger Arbeitsspeicher-Umsatz (50 000 Kreise: 29 statt 48 GB kurzlebiger Speicher) – gleicher G-Code, ruhigerer Rechner.
 - GitHub-Suche: Bremst GitHub die Anfragen ohne Anmeldung, sagt Trendo jetzt, wie lange man warten muss („Versuch es in 8 Minuten noch mal“). Andere Ablehnungen werden davon unterschieden.
 - Verlässlichere Prüfungen: Oberflächentests starten auch unter Last sauber, Zeittests rechnen Speicherbereinigung paralleler Tests begründet heraus, und der Blender-Neustart-Test wartet auf das Ereignis statt auf eine knappe Zeit.
+
+## Korrekturrunde (Gegenprüfung)
+
+Belege: `reports/T-0807/korrektur/`.
+
+**M1 – GC-Gutschrift verdeckte eigene Allokations-Rückschritte (MUSS).**
+- Befund bestätigt: `GC.GetTotalPauseDuration()` ist prozessweit. Pausen über 15 % wurden gutgeschrieben, auch die, die der Prüfling selbst verursacht.
+- Nachgebaut als `T0807LastGc.Pruefer_reproduktion_bleibt_rot`: dieselbe Rechenarbeit, einmal mit 35 Mio. zusätzlichen langlebigen Objekten (40–48 % GC-Anteil), Grenze wie in der Gegenprüfung knapp unter der Rückschritt-Dauer.
+  - Mit der alten Gutschrift (`eigenGc: 0.15`) war der Fall 3 von 3 rot, Rückschritt verdeckt: z. B. 2236 ms gegen eine Grenze mit Gutschrift von 2513 ms (`m1-rot-vorher.log`).
+  - Ebenso `Eigene_gc_pausen_ohne_gutschrift` mit den Zahlen der Gegenprüfung (3274 ms, 58 % Pausen, Grenze 2500 ms) und dem Katalogfall.
+- **Entscheidung:** keine GC-Gutschrift mehr. Eigene und fremde Pausen lassen sich im selben Prozess nicht trennen:
+  - Eine Bedingung „Allokation im Rahmen“ hilft nicht, weil `AllokiertBytes` ebenfalls prozessweit ist.
+  - Im Volltest wäre der Rahmen durch fremde Allokationen stets überschritten (also keine Gutschrift, wo sie gebraucht wird).
+  - Umgekehrt sähe ein eigener Rückschritt wie Fremdlast aus.
+- **Gleichwertig dichte Lösung:**
+  1. **Ursache beseitigt statt eingerechnet:** `T0747_Fix5FuenftePruefung` läuft in der bestehenden nicht parallelen Sammlung „T0747 Zeitmessung“ (wie Fix12–Fix20). Dort laufen keine anderen Tests im Prozess, deren Speicher Pausen auslösen könnte – das war die Ursache der 53 s im Katalog. Fremde Rechenlast aus anderen Prozessen fängt weiter der Lastfaktor (MaxFaktor 4) ab.
+  2. **Eigener Allokationstest (a):** `T0807LastGc.Fraesbahnen_speicherumsatz_begrenzt`, nicht parallel, deterministisch. Er misst `GC.GetTotalAllocatedBytes(true)` vor und nach `Generate` mit 50 001 Kreisen.
+     - Speicherumsatz: Grenze 35 GB, gemessen 29 189–29 252 MB.
+     - GC-Pausen: Grenze 30 % der Dauer, gemessen 9 %; die Gegenprüfung lag bei 48–58 %.
+     - Mit dem alten `CncCam` (main) rot: „Speicherumsatz 48261 MB über 35 GB“ (`m1-allokation-rot-main.log`).
+- `Lastmessung`: `EigenGc`/`FremdGcMs` entfernt, `Grenze = Grenze × Lastfaktor` wie vor T-0807. Allokationen und Gen2-Läufe stehen weiter im Protokoll.
+- Nachher 3 × 4/4 grün (`m1-gruen-nachher.log`). Die GC-lastige Nachstellung ist jetzt rot, wie gefordert.
+
+**S1 – Prüfsummen nach Checkout (SOLL).**
+- `.gitattributes` um `reports/T-0807/** -text` ergänzt.
+- Belege frisch ausgecheckt, `sha256sum -c`: 14/14 OK.
+- Für die neuen Belege gibt es `reports/T-0807/korrektur/SHA256SUMS.txt`.
+
+**S2 – unsinnige Wartezeiten (SOLL).**
+- `GitHubBremse.Wartezeit`:
+  - Sekunden nur, wenn die Angabe aus reinen Ziffern besteht.
+  - Ein Datum nur im HTTP-Format (RFC 1123, `TryParseExact("r")`).
+  - Alles wird auf 0 s bis 24 h geklemmt (`MaxWarten`).
+  - `x-ratelimit-reset` wird ohne `FromUnixTimeSeconds` gerechnet, also ohne Überlauf.
+- `Meldung` klemmt ebenfalls.
+- Test `T0807GitHubBremse.Wartezeit_grenzfaelle`:
+  - 99999999999999 als Retry-After und als Reset → 24 h; 900000000000 → 24 h bzw. „1440 Minuten“; zu große Ziffernfolge → 24 h.
+  - „1.5“, „-5“ und ein Nicht-HTTP-Datum → keine Angabe.
+  - Ein HTTP-Datum → 5 min.
+- Vorher rot mit `ArgumentOutOfRangeException` (`s2-rot-vorher.log`), nachher 3 × 10/10 grün inkl. `W4_X06_Ui` (`s2-gruen-nachher.log`).
+
+**H2 – Wächter mehrzeilig/Alias (optional, gemacht).**
+- `T0807DispatcherWaechter` sucht jetzt `UIThread . CheckAccess/Invoke/InvokeAsync (` mit beliebigem Leerraum (auch über Zeilen) und unabhängig vom Namen davor (Alias). Kommentare werden ausgeblendet, Zeilennummern bleiben richtig.
+- Neuer Test `Waechter_mehrzeilig_und_alias`. Der alte zeilenweise Vergleich auf „Dispatcher.UIThread.CheckAccess(“ hätte Alias und Zeilenumbruch nicht erkannt.
+- Nicht erkannt wird ein Umweg über eine Variable; den fängt der Schutz im Testrahmen ab.
+- `src/Trendo.App` ist auch mit dem schärferen Wächter frei (`h2-waechter.log`).
+
+**Läufe Korrekturrunde.**
+- Build: 0 Fehler.
+- Kern gezielt (alle CncCam-/Lastmessung-Klassen inkl. Fix12, T0804, T0807*, T0771-Wächter, BlenderLinkTests, T0777StilleTests): **215/215 bestanden**, 6 m 45 s (`core-gezielt.log`).
+- App: `T0807GitHubBremse` + `W4_X06_Ui` 3 × 10/10.
+- Kein Volltest.
+
+**Angepasster Vorschlag für `neuerungen/0.9.125.md`** (ersetzt den Vorschlag oben):
+- Fräsen: Das Berechnen der Fräsbahnen für sehr viele Teile setzt rund 40 % weniger Arbeitsspeicher um (50 000 Kreise: 29 statt 48 GB kurzlebiger Speicher) – gleicher G-Code, ruhigerer Rechner. Ein eigener Test hält diese Grenze.
+- GitHub-Suche: Bremst GitHub die Anfragen ohne Anmeldung, sagt Trendo jetzt, wie lange man warten muss (höchstens 24 Stunden, auch bei unsinnigen Angaben des Servers). Andere Ablehnungen werden davon unterschieden.
+- Verlässlichere Prüfungen: Oberflächentests starten auch unter Last sauber, der große Fräs-Zeittest läuft ohne parallele Tests, und der Blender-Neustart-Test wartet auf das Ereignis statt auf eine knappe Zeit.
