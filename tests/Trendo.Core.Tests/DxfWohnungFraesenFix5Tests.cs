@@ -12,6 +12,7 @@ namespace Trendo.Core.Tests;
 /// <summary>T-0747-fix5: Befunde der fünften Prüfung – 3D-Polylinien liegen in Weltkoordinaten (Normale gilt nicht), nicht lesbare Umrisse
 /// (ELLIPSE wird jetzt abgetastet; Blockverweise, SPLINE, schräge Normale machen das Innere unsicher), schnelle Doppel-Prüfung, unsinnige Zahlen,
 /// Kommentare im Kopf, negative Radien, PEDIT-Spline-Rahmenpunkte, NaN.</summary>
+[Collection("T0747 Zeitmessung")] // T-0807: Many_circles_fast ohne Speicherlast paralleler Tests
 public class T0747_Fix5FuenftePruefung(ITestOutputHelper log)
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -143,9 +144,9 @@ public class T0747_Fix5FuenftePruefung(ITestOutputHelper log)
         sb.Append(Circle(0, 0, 3)); // ein Doppel
         var cs = CncCam.Contours(CadDxf.Parse(Dxf(sb.ToString())).Drawing);
         CamResult r = null!;
-        // T-0807: allein verbringt die Arbeit 9–12 % ihrer Dauer in GC-Pausen (2,2–2,9 s von 23–26 s, nach dem Allokations-Fix 29 statt 48 GB);
-        // darüber hinaus zählen Pausen als fremd (im Volltest: Speicher paralleler Tests, Katalog 0.9.124: 53 s Pausen in 162 s). 15 % mit Reserve.
-        var m = Lastmessung.Measure(() => r = CncCam.Generate(cs, new CamSettings { ToolD = 1, Depth = 1, StepDown = 1 }), parallel: true, eigenGc: 0.15);
+        // T-0807: Katalog 0.9.124 162 s mit 53 s GC-Pausen – Speicher PARALLELER Tests im selben Prozess. Die Klasse läuft deshalb in der nicht
+        // parallelen Sammlung „T0747 Zeitmessung“ (keine GC-Gutschrift, siehe T0807LastGc); der Speicherumsatz ist in T0807LastGc begrenzt.
+        var m = Lastmessung.Measure(() => r = CncCam.Generate(cs, new CamSettings { ToolD = 1, Depth = 1, StepDown = 1 }), parallel: true);
         log.WriteLine($"50 001 Kreise: {r.Paths.Count} Bahnen, {r.Warnings.Count} Hinweise");
         Assert.Equal(50_000, r.Paths.Count); Assert.Contains(r.Warnings, w => w.Contains("doppelt gezeichnet", StringComparison.Ordinal));
         // T-0747-fix8: Grenze großzügig (einzeln etwa 20 s); T-0760: unter Fremdlast × gemessener Lastfaktor statt Fehlschlag

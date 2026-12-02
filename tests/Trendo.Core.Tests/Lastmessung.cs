@@ -35,19 +35,14 @@ public static class Lastmessung
 
     /// <param name="Fremdlast">T-0804: Anteil der Rechenzeit des ganzen Rechners, den ANDERE Prozesse während der Messung belegt haben (0 … 1;
     /// Systemauslastung minus eigene Prozess-CPU, geteilt durch Wanduhr × Kerne). Nur Protokoll und Anlass für eine Wiederholung – nie Teil des Faktors.</param>
-    /// <param name="EigenGc">T-0807: Anteil der Dauer, den die geprüfte Arbeit ALLEIN (ohne andere Tests im Prozess) höchstens in Speicherbereinigungs-Pausen
-    /// verbringt – je Test gemessen und begründet. Nur wenn gesetzt, zählen GC-Pausen darüber als fremd (siehe <see cref="FremdGcMs"/>); sonst wie bisher.</param>
-    public sealed record Messung(long Ms, double Faktor, double RefVor, double RefNach, double Fremdlast = 0, double GcPauseMs = 0, long AllokiertBytes = 0, int Gen2 = 0, double? EigenGc = null)
+    /// <param name="AllokiertBytes">T-0807: prozessweit allokierte Bytes während der Messung (nur Protokoll; geprüft wird der Umsatz des Prüflings in einem
+    /// eigenen, nicht parallelen Allokationstest, z. B. <see cref="T0807LastGc"/>).</param>
+    public sealed record Messung(long Ms, double Faktor, double RefVor, double RefNach, double Fremdlast = 0, double GcPauseMs = 0, long AllokiertBytes = 0, int Gen2 = 0)
     {
-        /// <summary>T-0807: GC-Pausen über dem eigenen Anteil (<see cref="EigenGc"/> × Dauer). Speicherbereinigung hält ALLE Threads des Prozesses an –
-        /// im Volltest auch für Speicher, den parallel laufende andere Tests belegen (Katalog 0.9.124: 53 s Pausen in 162 s, allein 2–3 s in 25 s). Diese
-        /// Zeit ist keine Rechenzeit des Programms. Ein Rückschritt im Programm bleibt rot: mehr Rechenzeit wird nie gutgeschrieben, und eigene Pausen
-        /// bis <see cref="EigenGc"/> zählen voll.</summary>
-        public double FremdGcMs => EigenGc is { } eigen ? Math.Max(0, GcPauseMs - eigen * Ms) : 0;
-        /// <summary>Grenze × Lastfaktor, dazu fremde GC-Pausen (<see cref="FremdGcMs"/>) – insgesamt höchstens Grenze × <see cref="MaxFaktor"/>.</summary>
-        public double Grenze(long limit) => Math.Min(limit * MaxFaktor, limit * Faktor + FremdGcMs);
-        public override string ToString() => $"{Ms} ms (Lastfaktor {Faktor:0.00}, Vergleich {RefVor:0} / {RefNach:0} ms, Fremdlast während {Fremdlast:P0}, GC-Pausen während {GcPauseMs:0} ms"
-            + (EigenGc is { } e ? $", davon fremd über {e:P0} eigenem Anteil {FremdGcMs:0} ms" : "") + $", allokiert {AllokiertBytes / 1048576.0:0} MB, Gen2-Läufe {Gen2})";
+        /// <summary>Grenze × Lastfaktor. T-0807 Korrekturrunde: KEINE Gutschrift für GC-Pausen – <c>GC.GetTotalPauseDuration()</c> ist prozessweit, eigene
+        /// und fremde Pausen lassen sich nicht trennen; eine Gutschrift verdeckte in der Gegenprüfung einen Allokations-Rückschritt.</summary>
+        public double Grenze(long limit) => limit * Faktor;
+        public override string ToString() => $"{Ms} ms (Lastfaktor {Faktor:0.00}, Vergleich {RefVor:0} / {RefNach:0} ms, Fremdlast während {Fremdlast:P0}, GC-Pausen während {GcPauseMs:0} ms, allokiert {AllokiertBytes / 1048576.0:0} MB, Gen2-Läufe {Gen2})";
         /// <summary>T-0804: gestört – Fremdlast oder GC-Pausen (auch durch andere Tests im selben Prozess) über <see cref="GcGestoert"/> der Dauer.</summary>
         public bool Gestoert => Fremdlast >= FremdlastGestoert || Ms > 0 && GcPauseMs / Ms >= GcGestoert;
     }
@@ -87,7 +82,7 @@ public static class Lastmessung
     /// (1,00 … 1,31), wurde durch eine Spitze vor der Messung zu groß und zählte eigene Threads eines Rückschritts als Last (Gegenprüfung M1/M2).
     /// Lieber ein seltener Wackler als ein verdeckter Rückschritt. Neu ist nur die gemessene Fremdlast (<see cref="Messung.Fremdlast"/>): sie fließt
     /// nicht in den Faktor, sondern veranlasst in <see cref="Best"/> zusätzliche Wiederholungen. Begrenzt auf 1 … <see cref="MaxFaktor"/>.</summary>
-    public static Messung Measure(Action a, bool parallel, double? eigenGc = null)
+    public static Messung Measure(Action a, bool parallel)
     {
         var bezug = parallel ? BaseParallelMs : BaseSingleMs;
         var r0 = Reference(parallel);
@@ -96,7 +91,7 @@ public static class Lastmessung
         var anteil = fremd.Anteil(); var gcPause = (GC.GetTotalPauseDuration() - gc0).TotalMilliseconds;
         var alloc = GC.GetTotalAllocatedBytes(false) - alloc0; var g2 = GC.CollectionCount(2) - g20; // T-0807: Prozess-weit (auch andere Tests)
         var r1 = Reference(parallel);
-        return new Messung(ms, Math.Clamp(Math.Min(r0, r1) / bezug, 1, MaxFaktor), r0, r1, anteil, gcPause, alloc, g2, eigenGc);
+        return new Messung(ms, Math.Clamp(Math.Min(r0, r1) / bezug, 1, MaxFaktor), r0, r1, anteil, gcPause, alloc, g2);
     }
 
     /// <summary>Ab diesem Anteil Fremdlast während einer Messung gilt sie als gestört und <see cref="Best"/> misst bis zu <see cref="ExtraVersuche"/>-mal nach.</summary>
@@ -127,7 +122,7 @@ public static class Lastmessung
     /// <summary>Prüft Dauer &lt; Grenze × Lastfaktor und schreibt Messwert, Faktor und Grenze ins Protokoll.</summary>
     public static void Below(ITestOutputHelper log, string name, Messung m, long limit)
     {
-        log.WriteLine($"{name}: {m}, Grenze {limit} ms × {m.Faktor:0.00}{(m.FremdGcMs > 0 ? $" + fremde GC-Pausen {m.FremdGcMs:0} ms" : "")} = {m.Grenze(limit):0} ms (höchstens × {MaxFaktor})");
-        Assert.True(m.Ms < m.Grenze(limit), $"{name}: {m} – Grenze {limit} ms × {m.Faktor:0.00}{(m.FremdGcMs > 0 ? $" + fremde GC-Pausen {m.FremdGcMs:0} ms" : "")} = {m.Grenze(limit):0} ms");
+        log.WriteLine($"{name}: {m}, Grenze {limit} ms × {m.Faktor:0.00} = {m.Grenze(limit):0} ms");
+        Assert.True(m.Ms < m.Grenze(limit), $"{name}: {m} – Grenze {limit} ms × {m.Faktor:0.00}");
     }
 }
