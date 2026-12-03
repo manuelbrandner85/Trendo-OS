@@ -1,0 +1,29 @@
+# T-0810 Korrektur 1 rot vorher: S1-A, S1-B, M1 (übersetzbar auf 90aec4de6) im eigenen Arbeitsbaum ausgeführt – S1-B zeigt den Datenverlust (a.txt und b.txt endgültig gelöscht)
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0810 K1 S1-B: „Verschieben nach …“ für a+b offen, dann main.py einzeln endgültig – nur main.py weg [FAIL]
+      2 Einträge gelöscht, davon 2 endgültig.
+      Stack Trace:
+        tests\Trendo.App.Tests\T0810Korrektur1UiTests.cs(104,0): at Trendo.App.Tests.T0810Korrektur1_Ui.S1_B_move_question_does_not_leak()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0810 K1 S1-A: Endgültig-Frage für a+b abgebrochen, dann main.py einzeln endgültig – nur main.py weg, a und b bleiben [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "Für „a.txt“ gibt es keinen Papierkorb (auf diesem "···
+      Not found: "„b.txt“"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0810Korrektur1UiTests.cs(73,0): at Trendo.App.Tests.T0810Korrektur1_Ui.S1_A_cancelled_question_does_not_leak()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0810 K1 M1: Zustimmung nennt die tatsächliche Menge – Löschen von 2 markierten, „Ersetzen“ mit „Für alle übernehmen“ nennt alle gleichnamigen [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "eine Datei im Projekt löschen (Knopf „Löschen (2)“"···
+      Not found: "2 Einträge im Projekt löschen"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0810Korrektur1UiTests.cs(144,0): at Trendo.App.Tests.T0810Korrektur1_Ui.M1_consent_names_amount()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '844dd504f8772cb83432c1f070dba5ae83d89ca4359cb255b6a061c1e8ff253f')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 3, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 6,107s

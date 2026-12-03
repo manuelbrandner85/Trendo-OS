@@ -965,6 +965,31 @@ else if (shot == "seite")
             win.GetLogicalDescendants().OfType<TextBox>().First(t => t.Name == "ce-tree-name").Text = "src";
             win.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "ce-tree-name-ok").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
+        else if (ctDemo == "mehrfach") // T-0810: drei Einträge mit Strg+Klick markiert (Dunkel-Gold), Rechtsklick-Menü zeigt die Anzahl
+        {
+            File.WriteAllText(Path.Combine(proj, "README.md"), "# Beispiel\n"); File.WriteAllText(Path.Combine(proj, "notizen.txt"), "Notizen\n");
+            win.Show(page); Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            foreach (var f in new[] { "main.py", "README.md", "notizen.txt" }) win.CodeTreeClick("ce", Path.Combine(proj, f), Avalonia.Input.KeyModifiers.Control);
+            win.Show(page);
+        }
+        else if (ctDemo == "fortschritt") // T-0810: großer Ordner wird kopiert – Fortschritt mit Einträgen, Bytes, aktueller Datei und „Abbrechen“
+        {
+            var daten = Path.Combine(proj, "daten"); Directory.CreateDirectory(daten);
+            for (var i = 0; i < 40; i++) File.WriteAllBytes(Path.Combine(daten, $"messung-{i:000}.csv"), new byte[300_000]);
+            win.Show(page); Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            var copied = 0;
+            win.CodeTreeProgressDelay = TimeSpan.Zero;
+            win.CodeTreeCopyPace = _ => { if (Interlocked.Increment(ref copied) > 13) Thread.Sleep(Timeout.Infinite); }; // nur für das Bild: bei Datei 14 anhalten (Hintergrund-Faden)
+            win.GetLogicalDescendants().OfType<Button>().First(b => b.Name?.StartsWith("ce-node-", StringComparison.Ordinal) == true && ToolTip.GetTip(b) as string == "daten").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            ctTree = win.GetLogicalDescendants().OfType<Border>().First(b => b.Name == "ce-explorer");
+            ctTree.ContextMenu!.Items.OfType<MenuItem>().First(m => m.Name == "ce-tree-copy-to").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            win.GetLogicalDescendants().OfType<TextBox>().First(t => t.Name == "ce-tree-name").Text = "src";
+            win.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "ce-tree-name-ok").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            for (var i = 0; i < 500 && !win.CodeTreeProgressText("ce").Contains("Kopiere 13 von", StringComparison.Ordinal); i++) { Thread.Sleep(10); Avalonia.Threading.Dispatcher.UIThread.RunJobs(); }
+            win.Show(page);
+        }
         else ctTree.ContextMenu!.Items.OfType<MenuItem>().First(m => m.Name == "ce-tree-new-file").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         if (ctDemo == "bad")

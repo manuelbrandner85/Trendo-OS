@@ -1,0 +1,36 @@
+# T-0810 Korrektur 2 rot vorher: T0810Korrektur2_Ui auf c7328c977 (eigener Arbeitsbaum) – 4/4 rot
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0810 K2 M1-Rest: Zustimmung zu „Ja, endgültig löschen“ nennt alle 3 Einträge und „endgültig … nicht rückgängig“; ohne Ja bleibt alles [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "eine Datei im Projekt löschen (Knopf „Ja, endgülti"···
+      Not found: "3 Einträge im Projekt endgültig löschen"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0810Korrektur2UiTests.cs(88,0): at Trendo.App.Tests.T0810Korrektur2_Ui.Nuke_consent_names_all()
+        --- End of stack trace from previous location ---
+    T-0810 K2 H9: Speichern sperrt auch die Datei, die gerade ersetzt wird; „Alles speichern“ speichert die übrigen und nennt die gesperrte [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "Alle Dateien gespeichert."
+      Not found: "„a.txt“ wird gerade"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0810Korrektur2UiTests.cs(183,0): at Trendo.App.Tests.T0810Korrektur2_Ui.Save_blocks_replace_target_and_saves_rest()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0810 K2 H7: Claude – „Alle markieren“, dann „Löschen“ (mit Zustimmung) wirkt in beiden Bäumen; vorher nichts gesperrt [FAIL]
+      ce: Dieses Element ist gerade gesperrt oder ausgeblendet – nicht bedienbar.
+      Stack Trace:
+        tests\Trendo.App.Tests\T0810Korrektur2UiTests.cs(139,0): at Trendo.App.Tests.T0810Korrektur2_Ui.Select_all_then_delete_both_trees()
+        --- End of stack trace from previous location ---
+    T-0810 K2 H6: ein veralteter „Ja, endgültig löschen“-Knopf schließt eine inzwischen offene Kollisionsfrage nicht und löscht nichts [FAIL]
+      Assert.Equal() Failure: Strings differ
+      Expected: "konflikt"
+      Actual:   null
+      Stack Trace:
+        tests\Trendo.App.Tests\T0810Korrektur2UiTests.cs(114,0): at Trendo.App.Tests.T0810Korrektur2_Ui.Stale_nuke_keeps_other_question()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '2f5cc1759485a1b51fe8c2bcc7143160945d603600a1c09a909540cd62602987')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 4, Errors: 0, Failed: 4, Skipped: 0, Not Run: 0, Time: 15,038s

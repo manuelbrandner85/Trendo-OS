@@ -1,0 +1,8 @@
+# T-0810 Korrektur 1 Plan-Weg (T0800ClaudePlanUi, T0802ClaudePlanUi, T0788ClaudeSchutz_Ui)
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+  Finished:    Trendo.App.Tests (ID = '877c94adaca4ded74f8ef49a70c3b14a2a65a5bf3d7e3662d6153de84877d558')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 19, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 77,030s

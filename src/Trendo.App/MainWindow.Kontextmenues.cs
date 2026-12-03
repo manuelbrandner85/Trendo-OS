@@ -155,11 +155,21 @@ public partial class MainWindow
     /// <summary>Stand eines Dateibaums: gewähltes Element, offene Rückfrage (Name für Neue Datei/Neuer Ordner/Umbenennen, endgültig löschen), Meldung.</summary>
     sealed class CodeTreeState
     {
-        public string? Sel; public string? Ask; public string? AskPath; public string Draft = ""; public string Msg = ""; public bool Bad;
+        public string? Sel; public string? AskPath; public string Draft = ""; public string Msg = ""; public bool Bad;
         public string? Work; // Element der laufenden Aktion (für die Fehlermeldung, z. B. schreibgeschützt)
         // T-0809: laufendes Ablegen (Warteschlange, Ziel, Kopieren?), schon Erledigtes (ein Rückgängig-Schritt), Rückfrage Rückgängig/Wiederholen endgültig
         public List<string> Queue = []; public string? QueueDir; public bool QueueCopy; public List<CodeTreeOps.Moved> QueueDone = [];
         public bool PermanentRedo;
+        // T-0810: Mehrfachauswahl (leer = Einzelauswahl über Sel), Anker für Umschalt+Klick, Zusatztasten des letzten Klicks, Einträge der offenen Rückfrage,
+        // laufender Auftrag im Hintergrund (Fortschritt, Abbrechen), „Für alle übernehmen“ bei der Kollisionsfrage
+        public List<string> Multi = []; public string? Anchor; public Avalonia.Input.KeyModifiers ClickMods;
+        // Korrektur 1 (S1): Jede neue oder geschlossene Rückfrage verwirft die Einträge der vorigen – „Ja, endgültig löschen“ wirkt nur auf die Liste,
+        // die genau in der angezeigten Frage stand (NukeSet, unveränderlich, beim Anzeigen festgehalten)
+        string? _ask;
+        public string? Ask { get => _ask; set { _ask = value; AskMany = null; NukeSet = null; } }
+        public List<string>? AskMany;
+        public IReadOnlyList<string>? NukeSet;
+        public CtJob? Job; public bool Busy; public bool ClashAll; public CodeTreeOps.Clash? ClashForAll;
     }
     readonly Dictionary<string, CodeTreeState> _ctState = [];
     FileBrowser? _ctFiles;
@@ -183,7 +193,7 @@ public partial class MainWindow
     public string CodeTreeMessage(string prefix) => CtState(prefix).Msg;
 
     /// <summary>Knoten gewählt (Linksklick, Rechtsklick, Tastatur).</summary>
-    void CodeTreeSelect(string prefix, string? path) => CtState(prefix).Sel = path;
+    void CodeTreeSelect(string prefix, string? path) { var s = CtState(prefix); s.Sel = path; s.Multi.Clear(); s.Anchor = path; } // T-0810: Klick ohne Zusatztaste = nur dieser
 
     string CtDeleteLabel => _style switch { "mac" => "In den Papierkorb legen", "linux" => "In den Papierkorb verschieben", _ => "Löschen" };
     string CtRevealLabel => _style switch { "mac" => "Im Finder zeigen", "linux" => "Im Dateimanager zeigen", _ => "Im Explorer zeigen" };
@@ -194,9 +204,13 @@ public partial class MainWindow
         var s = CtState(h.Prefix);
         if (s.Sel is { } old && (!File.Exists(old) && !Directory.Exists(old) || !CtUnder(old, h.Root))) s.Sel = null; // inzwischen gelöscht, verschoben oder anderes Projekt
         if (s.AskPath is { } ap && !CtUnder(ap, h.Root)) { s.Ask = null; s.AskPath = null; s.Msg = ""; }
+        s.Multi.RemoveAll(m => !File.Exists(m) && !Directory.Exists(m) || !CtUnder(m, h.Root) || SamePath(m, h.Root)); // T-0810: Weggefallenes aus der Mehrfachauswahl
+        _ctContainer[h.Prefix] = container; _ctHost[h.Prefix] = h;
         ContextMenu? cm = null;
         bool IsDir() => s.Sel is { } p && Directory.Exists(p);
-        bool Item() => s.Sel is { } p && !SamePath(p, h.Root);
+        bool Item() => s.Sel is { } p && !SamePath(p, h.Root) || s.Multi.Count > 0;
+        bool Single() => Item() && s.Multi.Count <= 1; // T-0810: Umbenennen nur für einen Eintrag
+        string Many(string text) => s.Multi.Count > 1 ? $"{text} ({s.Multi.Count})" : text;
         var undo = CtUndoOf(h.Root);
         IReadOnlyList<MenuCmd> Build() =>
         [
@@ -210,35 +224,45 @@ public partial class MainWindow
             new("new-file", "Neue Datei …", () => CtStartAsk(h, "datei")),
             new("new-folder", "Neuer Ordner …", () => CtStartAsk(h, "ordner")),
             MenuCmd.Separator,
-            new("rename", "Umbenennen …", () => CtStartAsk(h, "umbenennen"), "F2", Item),
-            new("delete", CtDeleteLabel, () => CtDelete(h, permanentOk: false), "Entf", Item, Tip: "Kommt in den Papierkorb – von dort zurückholbar. Gibt es keinen Papierkorb, fragt Trendo vorher."),
+            new("rename", "Umbenennen …", () => CtStartAsk(h, "umbenennen"), "F2", Single),
+            new("delete", Many(CtDeleteLabel), () => CtDelete(h, permanentOk: false), "Entf", Item, Tip: "Kommt in den Papierkorb – von dort zurückholbar. Gibt es keinen Papierkorb, fragt Trendo vorher."),
             // T-0809: benannter Weg für Verschieben/Kopieren (Tastatur, Claude) – mit der Maus geht es per Ziehen (Strg = kopieren)
-            new("move", "Verschieben nach …", () => CtStartAsk(h, "verschieben"), Enabled: Item, Tip: "Zielordner im Projekt eingeben, z. B. „src“. Mit der Maus: auf einen Ordner ziehen."),
-            new("copy-to", "Kopieren nach …", () => CtStartAsk(h, "kopieren"), Enabled: Item, Tip: "Zielordner im Projekt eingeben. Mit der Maus: mit gedrückter Strg-Taste auf einen Ordner ziehen."),
+            new("move", Many("Verschieben nach …"), () => CtStartAsk(h, "verschieben"), Enabled: Item, Tip: "Zielordner im Projekt eingeben, z. B. „src“. Mit der Maus: auf einen Ordner ziehen."),
+            new("copy-to", Many("Kopieren nach …"), () => CtStartAsk(h, "kopieren"), Enabled: Item, Tip: "Zielordner im Projekt eingeben. Mit der Maus: mit gedrückter Strg-Taste auf einen Ordner ziehen."),
             MenuCmd.Separator,
-            new("copy-path", "Pfad kopieren", () => CtCopy(h, relative: false)),
-            new("copy-rel", "Relativen Pfad kopieren", () => CtCopy(h, relative: true), Enabled: Item),
+            // T-0810: Mehrfachauswahl – mit der Maus Strg+Klick (Mac ⌘-Klick) bzw. Umschalt+Klick; „Mehrere markieren …“ für Tastatur und Claude (Namen nennen)
+            new("select-all", "Alle markieren", () => { CodeTreeSelectAll(h.Prefix); h.Message?.Invoke(s.Msg); }, "Strg+A"),
+            new("select", "Mehrere markieren …", () => CtStartAsk(h, "markieren"), Tip: "Namen im Projekt eingeben, getrennt durch Komma, z. B. „main.py, src/hilfe.py“. Mit der Maus: Strg+Klick bzw. Umschalt+Klick."),
+            MenuCmd.Separator,
+            new("copy-path", Many("Pfad kopieren"), () => CtCopy(h, relative: false)),
+            new("copy-rel", Many("Relativen Pfad kopieren"), () => CtCopy(h, relative: true), Enabled: Item),
             new("reveal", CtRevealLabel, () => CtRun(h, () => LaunchAs(s.Sel is { } p && !IsDir() ? Path.GetDirectoryName(p)! : s.Sel ?? h.Root))),
             .. h.Terminal is { } term ? new[] { new MenuCmd("terminal", "Terminal hier", term) } : [],
         ];
         cm = CmdMenu(h.Prefix + "-tree", Build);
+        _ctMenu[h.Prefix] = cm; // Korrektur 2 (H7): nach jeder Auswahländerung Sperren auffrischen
         container.ContextMenu = cm;
         // Rechtsklick wählt den Knoten darunter (leere Fläche: das Projekt) – vor dem Öffnen des Menüs
         container.AddHandler(ContextRequestedEvent, (_, e) =>
         {
             var node = (e.Source as Control)?.GetSelfAndLogicalAncestors().OfType<Control>().Select(c => c.Tag).OfType<CtNode>().FirstOrDefault();
             s.Sel = node?.Path;
+            // T-0810: Rechtsklick auf einen markierten Eintrag lässt die Auswahl stehen; auf einen anderen (oder die leere Fläche) setzt sie auf ihn – wie gewohnt
+            if (node is null || !s.Multi.Any(m => SamePath(m, node.Path))) { if (s.Multi.Count > 0) { s.Multi.Clear(); CtRefreshLook(h.Prefix); } s.Anchor = node?.Path; }
             CmdMenuRefresh(cm);
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         container.AddHandler(KeyDownEvent, (_, e) =>
         {
             if (e.Source is TextBox) return;
-            if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None && Item()) { CtStartAsk(h, "umbenennen"); e.Handled = true; }
+            if (e.Key == Key.A && (e.KeyModifiers == KeyModifiers.Control || _style == "mac" && e.KeyModifiers == KeyModifiers.Meta)) { CodeTreeSelectAll(h.Prefix); h.Message?.Invoke(s.Msg); e.Handled = true; } // T-0810
+            else if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && s.Multi.Count > 0) { s.Multi.Clear(); CtRefreshLook(h.Prefix); e.Handled = true; }
+            else if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None && Single()) { CtStartAsk(h, "umbenennen"); e.Handled = true; }
             else if ((e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None || _style == "mac" && e.Key == Key.Back && e.KeyModifiers is KeyModifiers.Meta or KeyModifiers.Control) && Item()) { CtDelete(h, permanentOk: false); e.Handled = true; }
             else if (CtUndoKey(e.Key, e.KeyModifiers) is { } redo) { CtUndoRedo(h, redo); e.Handled = true; } // T-0809: Strg+Z / Strg+Y (Mac ⌘Z / ⇧⌘Z), nur wenn der Baum den Fokus hat
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         CodeTreeDragDrop(h, container); // T-0809: Ziehen und Ablegen
         container.AddHandler(GotFocusEvent, (_, e) => { if ((e.Source as Control)?.Tag is CtNode n) { s.Sel = n.Path; CmdMenuRefresh(cm); } }, Avalonia.Interactivity.RoutingStrategies.Bubble);
+        CtRefreshLook(h.Prefix); // T-0810: Mehrfachauswahl in Dunkel-Gold
     }
 
     void CtRun(CodeTreeHost h, Action a, bool rerender = true)
@@ -246,21 +270,28 @@ public partial class MainWindow
         var s = CtState(h.Prefix);
         s.Work = null;
         try { a(); }
-        catch (CodeTreeOps.Problem p) { s.Msg = p.Sentence + " Was tun: " + p.WhatToDo; s.Bad = true; }
-        catch (UnauthorizedAccessException e) when (s.Work is { } w && CtReadOnly(w)) // Gegenprüfung H4: schreibgeschützt statt „in einem anderen Programm offen“
-        { _ = e; s.Msg = $"„{Path.GetFileName(Path.TrimEndingDirectorySeparator(w))}“ ist schreibgeschützt. Was tun: im Explorer unter „Eigenschaften“ den Haken „Schreibgeschützt“ entfernen und es noch einmal versuchen."; s.Bad = true; }
-        catch (UnauthorizedAccessException e)
-        {
-            var f = FriendlyError.From(e); // eigene Meldungen (z. B. Kinderprofil) bleiben, wie sie sind
-            s.Msg = FriendlyError.IsOwnMessage(e.Message) ? e.Message : "Dafür fehlt die Berechtigung. Was tun: einen Ordner wählen, in dem du schreiben darfst, oder eine erwachsene Person fragen."; _ = f; s.Bad = true;
-        }
-        catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException)
-        {
-            var f = FriendlyError.From(e);
-            s.Msg = f.Sentence + (f.Sentence.Contains("Was tun", StringComparison.Ordinal) ? "" : " Was tun: prüfen, ob die Datei gerade in einem anderen Programm offen ist, und es noch einmal versuchen."); s.Bad = true;
-        }
+        catch (Exception e) when (CtExplain(s, e)) { }
         if (s.Msg.Length > 0) h.Message?.Invoke(s.Msg); // Gegenprüfung M1: die Programm-Meldung (auch für Claude) nennt das Ergebnis, nicht einen alten Stand
         if (rerender) h.Rerender();
+    }
+
+    /// <summary>Fehler einer Baum-Aktion als verständliche Meldung mit „Was tun“ (T-0810: herausgelöst, damit Hintergrund-Aufträge dieselben Sätze nutzen).
+    /// false = kein bekannter Fehler (wird weitergereicht).</summary>
+    bool CtExplain(CodeTreeState s, Exception ex)
+    {
+        switch (ex)
+        {
+            case CodeTreeOps.Problem p: s.Msg = p.Sentence + " Was tun: " + p.WhatToDo; s.Bad = true; return true;
+            case UnauthorizedAccessException when s.Work is { } w && CtReadOnly(w): // Gegenprüfung H4: schreibgeschützt statt „in einem anderen Programm offen“
+                s.Msg = $"„{Path.GetFileName(Path.TrimEndingDirectorySeparator(w))}“ ist schreibgeschützt. Was tun: im Explorer unter „Eigenschaften“ den Haken „Schreibgeschützt“ entfernen und es noch einmal versuchen."; s.Bad = true; return true;
+            case UnauthorizedAccessException e:
+                // eigene Meldungen (z. B. Kinderprofil) bleiben, wie sie sind
+                s.Msg = FriendlyError.IsOwnMessage(e.Message) ? e.Message : "Dafür fehlt die Berechtigung. Was tun: einen Ordner wählen, in dem du schreiben darfst, oder eine erwachsene Person fragen."; s.Bad = true; return true;
+            case IOException or InvalidOperationException or ArgumentException:
+                var f = FriendlyError.From(ex);
+                s.Msg = f.Sentence + (f.Sentence.Contains("Was tun", StringComparison.Ordinal) ? "" : " Was tun: prüfen, ob die Datei gerade in einem anderen Programm offen ist, und es noch einmal versuchen."); s.Bad = true; return true;
+        }
+        return false;
     }
 
     /// <summary>Schreibgeschützte Datei – oder ein Ordner, der schreibgeschützte Dateien enthält.</summary>
@@ -277,21 +308,30 @@ public partial class MainWindow
     void CtStartAsk(CodeTreeHost h, string ask)
     {
         var s = CtState(h.Prefix);
-        var sel = s.Sel; // Korrekturrunde 2 (M1): Auswahl der Person VOR dem Abschließen lesen
+        if (CtBusyRefuse(h)) return; // T-0810: während im Hintergrund kopiert wird, keine zweite Aktion
+        var sel = s.Sel; var many = CtSelected(h); // Korrekturrunde 2 (M1): Auswahl der Person VOR dem Abschließen lesen
         CtQueueClose(h); // T-0809 Gegenprüfung S2: offene Kollisionsfrage erst abschließen (Erledigtes als Schritt)
         s.Sel = sel;
         CtRun(h, () =>
         {
-            s.Ask = null; s.AskPath = null; s.Msg = ""; s.Bad = false;
-            string at, draft;
-            if (ask is "umbenennen" or "verschieben" or "kopieren")
+            s.Ask = null; s.AskPath = null; s.AskMany = null; s.Msg = ""; s.Bad = false;
+            string at, draft; List<string>? askMany = null;
+            if (ask is "verschieben" or "kopieren" && s.Multi.Count > 0) // T-0810: alle markierten Einträge (Eltern + Kind nur einmal)
+            {
+                if (many.Count == 0) throw new CodeTreeOps.Problem("Es ist nichts markiert.", "erst Dateien oder Ordner im Baum markieren (Strg+Klick).");
+                foreach (var m in many) CodeTreeOps.Inside(h.Root, m, allowLinkItself: true);
+                at = many[0]; askMany = [.. many];
+                draft = Path.GetRelativePath(h.Root, Path.GetDirectoryName(at)!) is "." ? "" : Path.GetRelativePath(h.Root, Path.GetDirectoryName(at)!).Replace('\\', '/');
+            }
+            else if (ask is "umbenennen" or "verschieben" or "kopieren")
             {
                 var p = s.Sel ?? throw new CodeTreeOps.Problem("Es ist nichts gewählt.", "erst eine Datei oder einen Ordner im Baum anklicken.");
                 at = CodeTreeOps.Inside(h.Root, p, allowLinkItself: true); draft = Path.GetFileName(p);
                 if (ask != "umbenennen") draft = Path.GetRelativePath(h.Root, Path.GetDirectoryName(at)!) is "." ? "" : Path.GetRelativePath(h.Root, Path.GetDirectoryName(at)!).Replace('\\', '/'); // T-0809: Zielordner relativ zum Projekt
             }
+            else if (ask == "markieren") { at = h.Root; draft = string.Join(", ", CodeTreeSelection(h.Prefix).Where(x => !SamePath(x, h.Root)).Select(x => Path.GetRelativePath(h.Root, x).Replace('\\', '/'))); } // T-0810
             else { at = CodeTreeOps.TargetDir(h.Root, s.Sel); draft = ""; } // wirft bei Ausbruch (Verknüpfung, außerhalb) – dann keine Rückfrage
-            s.Ask = ask; s.AskPath = at; s.Draft = draft;
+            s.Ask = ask; s.AskPath = at; s.Draft = draft; s.AskMany = askMany; // nach Ask (der Setzer leert sie)
         });
         if (s.Ask is not null) Trendo.App.UiThread.Post(() => { if (ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == h.Prefix + "-tree-name") is { } tb) { tb.Focus(); if (ask == "umbenennen") { tb.SelectionStart = 0; tb.SelectionEnd = Path.GetFileNameWithoutExtension(s.Draft).Length is > 0 and var n ? n : s.Draft.Length; } } });
     }
@@ -300,14 +340,20 @@ public partial class MainWindow
     void CtConfirm(CodeTreeHost h)
     {
         var s = CtState(h.Prefix);
-        if (s.Ask is not ("datei" or "ordner" or "umbenennen" or "verschieben" or "kopieren") || s.AskPath is not { } at) return;
+        if (s.Ask is not ("datei" or "ordner" or "umbenennen" or "verschieben" or "kopieren" or "markieren") || s.AskPath is not { } at) return;
+        if (s.Ask == "markieren") // T-0810: Einträge nach Namen markieren – ändert nichts auf der Platte
+        {
+            CtRun(h, () => { CtSelectByNames(h, s.Draft); s.Ask = null; s.AskPath = null; s.Bad = false; });
+            return;
+        }
         if (s.Ask is "verschieben" or "kopieren") // T-0809: Zielordner aus der Eingabe, dann derselbe Weg wie Ziehen und Ablegen (Kollision fragt)
         {
             var copy = s.Ask == "kopieren"; string? dir = null;
             CtRun(h, () => { s.Work = at; dir = CodeTreeOps.FolderFromInput(h.Root, s.Draft); }, rerender: false);
             if (dir is null) { h.Rerender(); return; }
-            s.Ask = null; s.AskPath = null;
-            CtTransfer(h, [at], dir, copy);
+            var items = s.AskMany ?? [at]; // T-0810: mehrere markierte Einträge
+            s.Ask = null; s.AskPath = null; s.AskMany = null;
+            CtTransfer(h, items, dir, copy);
             return;
         }
         CtRun(h, () =>
@@ -350,15 +396,26 @@ public partial class MainWindow
         });
     }
 
-    void CtCancel(CodeTreeHost h) { var s = CtState(h.Prefix); s.Ask = null; s.AskPath = null; s.Msg = ""; s.Bad = false; h.Rerender(); }
+    void CtCancel(CodeTreeHost h) { var s = CtState(h.Prefix); s.Ask = null; s.AskPath = null; s.AskMany = null; s.Msg = ""; s.Bad = false; h.Rerender(); }
 
     /// <summary>Löschen: in den Papierkorb (Windows-Papierkorb, Mac/Linux-Papierkorb; Testmodus: Testordner). Gibt es keinen Papierkorb,
     /// wird nichts gelöscht – erst nach „Ja, endgültig löschen“ (<paramref name="permanentOk"/>).</summary>
-    void CtDelete(CodeTreeHost h, bool permanentOk)
+    void CtDelete(CodeTreeHost h, bool permanentOk, IReadOnlyList<string>? confirmed = null)
     {
         var s = CtState(h.Prefix);
-        var target = permanentOk ? s.AskPath : s.Sel; // Korrekturrunde 2 (M1): Ziel VOR dem Abschließen einer offenen Frage lesen
+        if (CtBusyRefuse(h)) return; // T-0810
+        if (permanentOk && (confirmed is null || s.Ask != "endgueltig" || !ReferenceEquals(confirmed, s.NukeSet)))
+        {
+            // Korrektur 1 (S1): endgültig nur, was in der gerade angezeigten Frage stand – sonst nichts.
+            // Korrektur 2 (H6): eine andere offene Frage (z. B. Namenskollision) bleibt unangetastet – geschlossen wird nur eine veraltete Endgültig-Frage
+            if (s.Ask == "endgueltig") { s.Ask = null; s.AskPath = null; s.Msg = "Diese Frage ist nicht mehr aktuell – es wurde nichts gelöscht. Was tun: noch einmal „Löschen“ wählen."; s.Bad = true; h.Rerender(); }
+            return;
+        }
+        var target = permanentOk ? confirmed![0] : s.Sel; // Korrekturrunde 2 (M1): Ziel VOR dem Abschließen einer offenen Frage lesen
+        List<string>? many = permanentOk ? [.. confirmed!] : s.Multi.Count > 0 ? [.. CtSelected(h)] : null; // T-0810: mehrere markierte Einträge
         CtQueueClose(h); // T-0809 Gegenprüfung S2 (ändert die Auswahl nicht)
+        if (many is { Count: > 1 }) { CtDeleteMany(h, many, permanentOk); return; }
+        if (many is { Count: 1 }) target = many[0];
         if (target is null) return;
         CtRun(h, () =>
         {
@@ -370,7 +427,7 @@ public partial class MainWindow
             try { bin = CodeTreeOps.Delete(h.Root, target, CtFiles, OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : null, permanentOk); }
             catch (NoRecycleBinException e)
             {
-                s.Ask = "endgueltig"; s.AskPath = target; s.Msg = e.Message + " Endgültig gelöscht lässt es sich nicht rückgängig machen. Was tun: „Ja, endgültig löschen“ – oder abbrechen und die Datei vorher sichern."; s.Bad = true;
+                s.Ask = "endgueltig"; s.AskPath = target; s.NukeSet = new[] { target }; s.Msg = e.Message + " Endgültig gelöscht lässt es sich nicht rückgängig machen. Was tun: „Ja, endgültig löschen“ – oder abbrechen und die Datei vorher sichern."; s.Bad = true;
                 return;
             }
             _core.Audit.Append(CurrentPrincipal.Name, "code.tree.delete", Path.GetRelativePath(h.Root, target) + (bin is null ? " (endgültig)" : " (Papierkorb)"));
@@ -382,11 +439,73 @@ public partial class MainWindow
         });
     }
 
+    /// <summary>T-0810: mehrere Einträge in den Papierkorb – EIN Rückgängig-Schritt. Erst alles prüfen (im Projekt, ungespeicherte Änderungen, Kinderprofil,
+    /// Papierkorb vorhanden), dann löschen. Fehlt für einen Eintrag der Papierkorb, fragt Trendo für alle („Ja, endgültig löschen“). Geht mitten drin etwas schief,
+    /// bleibt das schon Gelöschte ein Rückgängig-Schritt, und die Meldung sagt ehrlich, was schon im Papierkorb liegt.</summary>
+    void CtDeleteMany(CodeTreeHost h, IReadOnlyList<string> targets, bool permanentOk)
+    {
+        var s = CtState(h.Prefix);
+        CtRun(h, () =>
+        {
+            s.Ask = null; s.AskPath = null; s.AskMany = null; s.Bad = false;
+            foreach (var t in targets)
+            {
+                s.Work = t;
+                CodeTreeOps.Inside(h.Root, t, allowLinkItself: true);
+                if (SamePath(t, h.Root)) throw new CodeTreeOps.Problem("Den ganzen Projektordner löscht der Dateibaum nicht.", "einzelne Dateien oder Unterordner markieren.");
+                if (!File.Exists(t) && !Directory.Exists(t)) throw new CodeTreeOps.Problem($"„{Path.GetFileName(t)}“ gibt es nicht mehr.", "den Dateibaum neu laden.");
+                if (h.Unsaved(t) is { } why) throw new CodeTreeOps.Problem(why, "erst speichern (Strg+S) oder die Änderungen verwerfen, dann löschen.");
+                UserFile(t);
+            }
+            if (!permanentOk && targets.FirstOrDefault(t => CtFiles.TrashProblem(t) is not null) is { } nb)
+            {
+                s.Ask = "endgueltig"; s.AskPath = nb; s.NukeSet = targets.ToArray(); s.Bad = true;
+                s.Msg = $"Für „{Path.GetFileName(nb)}“ gibt es keinen Papierkorb ({CtFiles.TrashProblem(nb)}). Endgültig gelöscht lässt es sich nicht rückgängig machen. Was tun: „Ja, endgültig löschen“ für alle {targets.Count} Einträge ({CtNames(targets)}) – oder abbrechen und die Dateien vorher sichern.";
+                return;
+            }
+            var done = new List<(string From, string? Trash)>();
+            foreach (var t in targets)
+            {
+                s.Work = t;
+                string? bin;
+                try { bin = CodeTreeOps.Delete(h.Root, t, CtFiles, OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : null, permanentOk); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or CodeTreeOps.Problem)
+                {
+                    CtUndoOf(h.Root).RecordDeleteMany(done);
+                    CtExplain(s, e);
+                    if (done.Count > 0) s.Msg = $"Bei „{Path.GetFileName(t)}“ ging es nicht weiter: {s.Msg} Schon erledigt: {done.Count} von {targets.Count} Einträgen liegen im Papierkorb – Strg+Z holt sie zurück; die übrigen sind unverändert.";
+                    s.Sel = null; s.Multi.Clear();
+                    return;
+                }
+                var trash = bin is not null && CtFiles.IsTrashLocation(bin) ? bin : null;
+                done.Add((t, trash));
+                _core.Audit.Append(CurrentPrincipal.Name, "code.tree.delete", Path.GetRelativePath(h.Root, t) + (trash is null ? " (endgültig)" : " (Papierkorb)"));
+                h.Moved(t, null);
+            }
+            CtUndoOf(h.Root).RecordDeleteMany(done);
+            var inBin = done.Count(d => d.Trash is not null);
+            s.Msg = inBin == done.Count ? $"{done.Count} Einträge liegen im Papierkorb. Rückgängig: Strg+Z." : $"{done.Count} Einträge gelöscht, davon {done.Count - inBin} endgültig.";
+            s.Sel = null; s.Multi.Clear();
+        });
+    }
+
+    /// <summary>Korrektur 1: Namen für Rückfragen und Zustimmung („a.txt, b.txt und 3 weitere“).</summary>
+    static string CtNames(IReadOnlyList<string> paths, int max = 5) =>
+        string.Join(", ", paths.Take(max).Select(p => "„" + Path.GetFileName(Path.TrimEndingDirectorySeparator(p)) + "“")) + (paths.Count > max ? $" und {paths.Count - max} weitere" : "");
+
     void CtCopy(CodeTreeHost h, bool relative)
     {
         var s = CtState(h.Prefix);
         CtRun(h, () =>
         {
+            if (s.Multi.Count > 1) // T-0810: alle markierten Pfade, je Zeile einer
+            {
+                var all = string.Join(Environment.NewLine, s.Multi.Select(p => CodeTreeOps.CopyPath(h.Root, p, relative)));
+                LastClipboardText = all;
+                if (Clipboard is { } c) _ = c.SetTextAsync(all);
+                s.Msg = $"{s.Multi.Count} {(relative ? "relative Pfade" : "Pfade")} kopiert."; s.Bad = false;
+                return;
+            }
             var text = CodeTreeOps.CopyPath(h.Root, s.Sel ?? h.Root, relative);
             LastClipboardText = text;
             if (Clipboard is { } cb) _ = cb.SetTextAsync(text);
@@ -400,16 +519,20 @@ public partial class MainWindow
     {
         var s = CtState(h.Prefix); var p = h.Prefix;
         var sp = new StackPanel { Name = p + "-tree-ask", Spacing = 4, Margin = new Thickness(2, 0, 2, 6) };
-        if (s.Ask is "datei" or "ordner" or "umbenennen" or "verschieben" or "kopieren" && s.AskPath is { } at)
+        CodeTreeProgressPanel(h, sp); // T-0810: Fortschritt mit „Abbrechen“, solange im Hintergrund kopiert oder verschoben wird
+        if (s.Ask is "datei" or "ordner" or "umbenennen" or "verschieben" or "kopieren" or "markieren" && s.AskPath is { } at)
         {
             var where = Path.GetRelativePath(h.Root, s.Ask == "umbenennen" ? at : at) is "." ? Path.GetFileName(Path.TrimEndingDirectorySeparator(h.Root)) : Path.GetRelativePath(h.Root, at);
+            var what = s.AskMany is { Count: > 1 } am ? $"{am.Count} Einträge" : $"„{Path.GetFileName(at)}“"; // T-0810
             sp.Children.Add(new TextBlock { Text = s.Ask switch { "datei" => $"Neue Datei in „{where}“:", "ordner" => $"Neuer Ordner in „{where}“:",
-                "verschieben" => $"„{Path.GetFileName(at)}“ verschieben nach (Ordner im Projekt, leer = oberste Ebene):", "kopieren" => $"„{Path.GetFileName(at)}“ kopieren nach (Ordner im Projekt, leer = oberste Ebene):",
+                "verschieben" => $"{what} verschieben nach (Ordner im Projekt, leer = oberste Ebene):", "kopieren" => $"{what} kopieren nach (Ordner im Projekt, leer = oberste Ebene):",
+                "markieren" => "Diese Einträge markieren (Namen im Projekt, getrennt durch Komma):",
                 _ => $"Neuer Name für „{Path.GetFileName(at)}“:" }, Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
-            var tb = new TextBox { Name = p + "-tree-name", Text = s.Draft, PlaceholderText = s.Ask switch { "ordner" => "z. B. tests", "verschieben" or "kopieren" => "z. B. src/tools", _ => "z. B. hallo.py" }, FontSize = 12 };
+            var tb = new TextBox { Name = p + "-tree-name", Text = s.Draft, PlaceholderText = s.Ask switch { "ordner" => "z. B. tests", "verschieben" or "kopieren" => "z. B. src/tools", "markieren" => "z. B. main.py, src/hilfe.py", _ => "z. B. hallo.py" }, FontSize = 12 };
             tb.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) s.Draft = tb.Text ?? ""; }; // sofort (TextChanged kommt verzögert)
             tb.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; CtConfirm(h); } else if (e.Key == Key.Escape) { e.Handled = true; CtCancel(h); } };
-            var ok = new Button { Name = p + "-tree-name-ok", Content = s.Ask switch { "umbenennen" => "Umbenennen", "verschieben" => "Verschieben", "kopieren" => "Kopieren", _ => "Anlegen" }, FontSize = 12, Padding = new Thickness(10, 3) };
+            // „Markieren“ ändert nichts auf der Platte – eigener Name, damit Claude dafür keine Zustimmung braucht („*-tree-name-ok“ fragt immer)
+            var ok = new Button { Name = p + (s.Ask == "markieren" ? "-tree-select-ok" : "-tree-name-ok"), Content = s.Ask switch { "umbenennen" => "Umbenennen", "verschieben" => "Verschieben", "kopieren" => "Kopieren", "markieren" => "Markieren", _ => "Anlegen" }, FontSize = 12, Padding = new Thickness(10, 3) };
             ok.Click += (_, _) => CtConfirm(h);
             var no = new Button { Name = p + "-tree-name-cancel", Content = "Abbrechen", FontSize = 12, Padding = new Thickness(10, 3), Margin = new Thickness(6, 0, 0, 0) };
             no.Click += (_, _) => CtCancel(h);
@@ -419,7 +542,8 @@ public partial class MainWindow
         else if (s.Ask == "endgueltig" && s.AskPath is { } gone)
         {
             var yes = new Button { Name = p + "-tree-nuke-yes", Content = "Ja, endgültig löschen", FontSize = 12, Padding = new Thickness(10, 3), Background = Brush.Parse("#7F1D1D"), Foreground = Brushes.White };
-            yes.Click += (_, _) => CtDelete(h, permanentOk: true);
+            var nuke = s.NukeSet; // Korrektur 1 (S1): genau die Liste dieser Frage
+            yes.Click += (_, _) => CtDelete(h, permanentOk: true, nuke);
             var no = new Button { Name = p + "-tree-nuke-no", Content = "Abbrechen", FontSize = 12, Padding = new Thickness(10, 3), Margin = new Thickness(6, 0, 0, 0) };
             no.Click += (_, _) => { s.Ask = null; s.AskPath = null; s.Msg = "Abgebrochen – es wurde nichts gelöscht."; s.Bad = false; h.Rerender(); };
             sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { yes, no } });

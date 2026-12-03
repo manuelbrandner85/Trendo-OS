@@ -102,6 +102,8 @@ public static partial class ClaudeActions
         new("*-tree-undo-nuke-yes", "eine Datei im Projekt endgültig löschen, um eine Aktion zurückzunehmen oder zu wiederholen"),
         new("*-tree-conflict-replace", "eine gleichnamige Datei im Projekt ersetzen (die alte kommt in den Papierkorb)"),
         new("*-tree-conflict-both", "eine Datei im Projekt unter neuem Namen ablegen (beide behalten)"),
+        // T-0810: Abbrechen eines laufenden Kopierens/Verschiebens – entfernt die halbe Kopie, schon Erledigtes bleibt (über die Zustimmung, wie alle Baum-Aktionen)
+        new("*-tree-progress-cancel", "das laufende Kopieren oder Verschieben im Projekt abbrechen (die halbe Kopie wird entfernt, schon Erledigtes bleibt)"),
         // Code mit KI, Claude-Bereich
         new("ca-claude-revert", "die Dateien im Projekt auf den Stand vor Claude zurücksetzen (überschreibt)"),
         new("ca-claude-revert-file", "eine Datei im Projekt auf den Stand vor Claude zurücksetzen (überschreibt)"),

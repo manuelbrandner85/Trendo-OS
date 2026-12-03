@@ -19,7 +19,15 @@ namespace Trendo.App;
 public partial class MainWindow
 {
     const string CEK = "code";
-    sealed class CeFile(string path, TextDocument doc, string saved) { public string Path = path; public TextDocument Doc = doc; public string Saved = saved; public bool Dirty => Doc.Text != Saved; }
+    sealed class CeFile(string path, TextDocument doc, string saved)
+    {
+        public string Path = path; public TextDocument Doc = doc; public string Saved = saved; public bool Dirty => Doc.Text != Saved;
+        /// <summary>T-0810 Korrektur 3: Fingerabdruck der Datei nach dem letzten eigenen Schreiben – nur bei geretteten Reitern gesetzt; stimmt er beim
+        /// Speichern nicht mehr, wurde die Datei von außen ersetzt oder geändert, und Trendo überschreibt sie nicht.</summary>
+        public Trendo.Core.Shell.FileUndo.Stamp? Own;
+    }
+    /// <summary>Korrektur 3: geretteter Reiter ohne eigene Datei – Speichern darf nur neu anlegen, nie eine vorhandene Datei überschreiben.</summary>
+    static readonly Trendo.Core.Shell.FileUndo.Stamp CeNoFile = new(false, -1, -1, -1);
     readonly List<CeFile> _ceFiles = []; int _ceActive = -1; string? _ceRoot; string _ceOut = ""; string _ceTab = "ausgabe"; string _ceQuery = "";
     readonly HashSet<string> _ceCollapsed = new(StringComparer.OrdinalIgnoreCase);
     TextEditor? _ceEditor; static bool _ceDarkDone; readonly List<TextBlock> _ceTabLabels = []; TextBlock? _cePos;
@@ -41,6 +49,7 @@ public partial class MainWindow
     {
         if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("Ordner nicht gefunden: " + dir);
         UserDirFixedNames(dir); // T-0764 (12. Prüfrunde): Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
+        if (_ceRoot is not null && !string.Equals(_ceRoot, Path.GetFullPath(dir), StringComparison.OrdinalIgnoreCase)) CtAbandonJobs("ce", "ein anderes Projekt geöffnet wurde"); // T-0810 Korrektur 1 (H1)
         _ceRoot = Path.GetFullPath(dir); _ceCollapsed.Clear();
         // Unterordner beim Öffnen zugeklappt – übersichtlich auch bei großen Projekten
         foreach (var d in CodeProject.Tree(_ceRoot).Where(e => e.IsDir && e.Depth >= 0)) _ceCollapsed.Add(d.Path);
@@ -60,14 +69,19 @@ public partial class MainWindow
 
     public void CodeSave(bool all = false)
     {
+        var blocked = new List<string>();
         foreach (var f in all ? _ceFiles : _ceFiles.Skip(Math.Max(0, _ceActive)).Take(_ceActive >= 0 ? 1 : 0))
         {
             if (!f.Dirty) continue;
+            if (CtBusyWith(f.Path) is { } busy) { blocked.Add(busy); continue; }
+            if (f.Own is { } own && (ReferenceEquals(own, CeNoFile) ? File.Exists(f.Path) || Directory.Exists(f.Path) : !File.Exists(f.Path) || Trendo.Core.Shell.FileUndo.Take(f.Path) != own))
+            { blocked.Add($"„{Path.GetFileName(f.Path)}“ wurde inzwischen von außen angelegt oder geändert – Trendo überschreibt es nicht. Was tun: den Text in eine neue Datei kopieren oder den Reiter schließen."); continue; } // Korrektur 3: geretteter Reiter überschreibt nie Fremdes // T-0810 Korrektur 1 (H3) / Korrektur 2 (H9): nicht in eine Datei schreiben, die gerade verschoben wird – die übrigen trotzdem speichern
             UserFile(f.Path); // T-0764 (12. Prüfrunde): Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
-            CodeProject.WriteText(f.Path, f.Doc.Text); f.Saved = f.Doc.Text; CodeDrafts.Delete(_core.DataRoot, f.Path, ProgLocks);
+            CodeProject.WriteText(f.Path, f.Doc.Text); f.Saved = f.Doc.Text; if (f.Own is not null) f.Own = Trendo.Core.Shell.FileUndo.Take(f.Path); CodeDrafts.Delete(_core.DataRoot, f.Path, ProgLocks);
             _core.Audit.Append(Principal.LocalOwner.Name, "code.save", Path.GetFileName(f.Path));
         }
-        _ceOut = all ? "Alle Dateien gespeichert." : CodeActiveFile is { } a ? $"„{Path.GetFileName(a)}“ gespeichert." : "Keine Datei offen.";
+        _ceOut = blocked.Count > 0 ? (all ? "Die übrigen Dateien sind gespeichert. " : "") + string.Join(" ", blocked)
+            : all ? "Alle Dateien gespeichert." : CodeActiveFile is { } a ? $"„{Path.GetFileName(a)}“ gespeichert." : "Keine Datei offen.";
     }
 
     public void CodeClose(int i)
@@ -98,6 +112,26 @@ public partial class MainWindow
         {
             var f = _ceFiles[i];
             if (!CtUnder(f.Path, old)) continue;
+            if (now is null && f.Dirty) // T-0810 Korrektur 2: während eines Hintergrund-Auftrags geändert und dann ersetzt – Änderungen nie still verwerfen
+            {
+                // Korrektur 3: sofort als eigene neue Datei auf die Platte (CreateNew, freier Name, nie überschreiben) – der Reiter gehört danach zu ihr
+                var dir = Path.GetDirectoryName(f.Path) is { } pd && Directory.Exists(pd) ? pd : _ceRoot ?? Path.GetDirectoryName(f.Path)!;
+                var name = Path.GetFileName(f.Path);
+                try
+                {
+                    var keep = CodeTreeOps.RescueText(dir, name, f.Doc.Text, p => UserFile(p));
+                    _core.Audit.Append(CurrentPrincipal.Name, "code.tree.rescue", Path.GetFileName(keep));
+                    f.Path = keep; f.Doc.FileName = keep; f.Saved = f.Doc.Text; f.Own = Trendo.Core.Shell.FileUndo.Take(keep);
+                    _ceOut = _ctRescueNote["ce"] = $"„{name}“ wurde ersetzt, während du es geändert hast – deine Änderungen sind als „{Path.GetFileName(keep)}“ gesichert.";
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    // nicht sicherbar (z. B. Kinderprofil, Ordner gesperrt): Reiter bleibt offen und ungespeichert, ohne Datei – Speichern legt nur neu an (siehe CodeSave)
+                    f.Path = Path.Combine(dir, CodeTreeOps.Suggest(dir, name)); f.Doc.FileName = f.Path; f.Saved = "\u0000"; f.Own = CeNoFile;
+                    _ceOut = _ctRescueNote["ce"] = $"„{name}“ wurde ersetzt, während du es geändert hast – deine Änderungen sind noch offen, ließen sich aber nicht sichern ({e.Message}). Was tun: den Text kopieren und an einem erlaubten Ort speichern.";
+                }
+                continue;
+            }
             if (now is null) { _ceFiles.RemoveAt(i); if (_ceActive >= _ceFiles.Count || _ceActive > i) _ceActive = Math.Max(-1, _ceActive - 1); continue; }
             f.Path = now + f.Path[Path.TrimEndingDirectorySeparator(old).Length..]; f.Doc.FileName = f.Path;
         }
@@ -546,7 +580,7 @@ public partial class MainWindow
                 ToolTip.SetTip(b, Path.GetRelativePath(_ceRoot, e.Path));
                 b.Tag = new CtNode(e.Path);
                 if (CodeTreeSelected("ce") is { } sel && string.Equals(sel, e.Path, StringComparison.OrdinalIgnoreCase) && !active) b.Background = Brush.Parse("#1F2633"); // gewählt (Rechtsklick, Ordner)
-                b.Click += (_, _) => Try(CEK, () => { CodeTreeSelect("ce", en.Path); if (en.IsDir) { if (!_ceCollapsed.Remove(en.Path)) _ceCollapsed.Add(en.Path); } else CodeOpenFile(en.Path); Show(CEK); });
+                b.Click += (_, _) => Try(CEK, () => { if (CodeTreeClick("ce", en.Path)) return; /* T-0810: Strg/Umschalt+Klick = markieren */ CodeTreeSelect("ce", en.Path); if (en.IsDir) { if (!_ceCollapsed.Remove(en.Path)) _ceCollapsed.Add(en.Path); } else CodeOpenFile(en.Path); Show(CEK); });
                 tree.Children.Add(b); // Rechtsklick: ein Menü für den ganzen Baum (CodeTreeHook) – es wirkt auf den Knoten unter der Maus
             }
         }

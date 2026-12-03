@@ -113,6 +113,7 @@ public partial class MainWindow
     {
         if (!KreativSafe.LocalDir(dir)) throw new ArgumentException("Wähle einen Projektordner auf diesem Rechner.");
         var full = Path.GetFullPath(dir);
+        if (CaRoot(d) is { Length: > 0 } oldRoot && !string.Equals(Path.GetFullPath(oldRoot), full, StringComparison.OrdinalIgnoreCase)) CtAbandonJobs("ca", "ein anderes Projekt geöffnet wurde"); // T-0810 Korrektur 1 (H1)
         if (_caFor == d.Id && _caDoc is not null && _caDocFile is not null && _caDoc.Text != _caSaved && _caDiscard != full)
         { _caDiscard = full; throw new InvalidOperationException($"„{Path.GetFileName(_caDocFile)}“ hat ungespeicherte Änderungen. Erst speichern – oder nochmal öffnen, dann gehen sie verloren."); }
         d.Edit("Projekt geöffnet", x => { x["root"] = full; x["file"] = ""; x["kind"] = ""; });
@@ -144,6 +145,7 @@ public partial class MainWindow
         CaState(d);
         if (_caDoc is null || _caDocFile is null || CaFile(d) is not { } f || !string.Equals(f, _caDocFile, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Es ist keine Datei offen.");
         if (_caDoc.Text == _caSaved) { _progMsg[CodeAiKey] = "Nichts zu speichern."; return; }
+        if (CtBusyWith(f) is { } busy) throw new InvalidOperationException(busy); // T-0810 Korrektur 1 (H3)
         // inzwischen auf der Platte geändert (z. B. von Claude)? Nie ohne Rückfrage überschreiben
         if (File.Exists(f) && Sha(f) != _caDiskSha && !_caOverwrite)
         {
@@ -510,6 +512,24 @@ public partial class MainWindow
             (old, now) =>
             {
                 if (_caDocFile is null || !CtUnder(_caDocFile, old)) return;
+                if (now is null && _caDoc is not null && _caDoc.Text != _caSaved) // T-0810 Korrektur 2: während eines Hintergrund-Auftrags geändert und dann ersetzt – Änderungen unter neuem Namen sichern, nie überschreiben
+                {
+                    var dir = Path.GetDirectoryName(_caDocFile) is { } pd && Directory.Exists(pd) ? pd : root;
+                    var name = Path.GetFileName(_caDocFile);
+                    string keep;
+                    try { keep = CodeTreeOps.RescueText(dir, name, _caDoc.Text, p => UserFile(p)); } // Korrektur 3: im Wettlauf nächster freier Name, Kinderprofil-Prüfung
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                    {
+                        // nicht sicherbar: Dokument bleibt offen und ungespeichert (Speichern verlangt eine vorhandene Datei, überschreibt also nichts)
+                        _progMsg[CodeAiKey] = _ctRescueNote["ca"] = $"„{name}“ wurde ersetzt, während du es geändert hast – deine Änderungen sind noch offen, ließen sich aber nicht sichern ({e.Message}). Was tun: den Text kopieren und an einem erlaubten Ort speichern.";
+                        return;
+                    }
+                    _core.Audit.Append(CurrentPrincipal.Name, "code.tree.rescue", Path.GetFileName(keep));
+                    _progMsg[CodeAiKey] = _ctRescueNote["ca"] = $"„{name}“ wurde ersetzt, während du es geändert hast – deine Änderungen sind als „{Path.GetFileName(keep)}“ gesichert.";
+                    _caDocFile = keep; _caDoc.FileName = keep; _caSaved = _caDoc.Text; d.Set("file", keep, "Datei");
+                    try { _caDiskSha = Sha(keep); } catch (IOException) { }
+                    return;
+                }
                 if (now is null) { _caDoc = null; _caDocFile = null; _caSaved = null; d.Set("file", "", "Datei"); return; }
                 _caDocFile = now + _caDocFile[Path.TrimEndingDirectorySeparator(old).Length..]; if (_caDoc is not null) _caDoc.FileName = _caDocFile; d.Set("file", _caDocFile, "Datei");
             }, Message: m => _progMsg[CodeAiKey] = m, Expand: p => _caCollapsed.Remove(p)); // T-0806 Gegenprüfung M1: Programm-Meldung nennt das Ergebnis der Baum-Aktion
@@ -526,6 +546,7 @@ public partial class MainWindow
             b.Tag = new CtNode(e.Path);
             b.Click += (_, _) => ProgramRun(CodeAiKey, () =>
             {
+                if (CodeTreeClick("ca", en.Path)) return; // T-0810: Strg/Umschalt+Klick = markieren
                 CodeTreeSelect("ca", en.Path);
                 if (en.IsDir) { if (!_caCollapsed.Remove(en.Path)) _caCollapsed.Add(en.Path); }
                 else CodeAiOpenFile(d, en.Path);

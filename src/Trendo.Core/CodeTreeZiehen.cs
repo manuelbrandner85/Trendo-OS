@@ -100,7 +100,7 @@ public static partial class CodeTreeOps
     /// Verknüpfung) werden NICHT betreten, sondern einzeln aufgelistet; so gibt es keine Schleifen. Höchstens <paramref name="max"/> Einträge.</summary>
     public sealed record TreePlan(IReadOnlyList<(string Rel, bool IsDir)> Items, IReadOnlyList<string> Links);
 
-    public static TreePlan PlanTree(string dir, int max = 200_000)
+    public static TreePlan PlanTree(string dir, int max = PlanMaxDefault)
     {
         var items = new List<(string, bool)>(); var links = new List<string>();
         var todo = new Stack<string>(); todo.Push(dir);
@@ -137,39 +137,123 @@ public static partial class CodeTreeOps
     /// <summary>Ordner nach Plan kopieren (ohne Verknüpfungen, nie überschreiben). Korrekturrunde 2 (S1-neu): kopiert wird unter einem eigenen
     /// Zwischennamen, erst am Ende wird umbenannt – gibt es das Ziel inzwischen (z. B. von einem anderen Programm angelegt), schlägt das Umbenennen fehl,
     /// und der Rückbau entfernt NUR den eigenen Zwischenordner. Ein Ordner der Person wird nie übernommen und nie gelöscht.</summary>
-    internal static void CopyPlanned(string src, string dst, TreePlan plan)
+    internal static void CopyPlanned(string src, string dst, TreePlan plan, TransferProgress? progress = null, CancellationToken ct = default)
     {
         var tmp = TempNext(dst);
         try
         {
             Directory.CreateDirectory(tmp);
-            foreach (var (rel, _) in plan.Items.Where(x => x.IsDir).OrderBy(x => x.Rel.Length)) Directory.CreateDirectory(System.IO.Path.Combine(tmp, rel));
-            foreach (var (rel, _) in plan.Items.Where(x => !x.IsDir)) File.Copy(System.IO.Path.Combine(src, rel), System.IO.Path.Combine(tmp, rel), overwrite: false);
+            foreach (var (rel, _) in plan.Items.Where(x => x.IsDir).OrderBy(x => x.Rel.Length))
+            {
+                ct.ThrowIfCancellationRequested();
+                Directory.CreateDirectory(System.IO.Path.Combine(tmp, rel)); progress?.ItemDone();
+            }
+            foreach (var (rel, _) in plan.Items.Where(x => !x.IsDir)) CopyOne(System.IO.Path.Combine(src, rel), System.IO.Path.Combine(tmp, rel), progress, ct);
+            ct.ThrowIfCancellationRequested();
             if (Taken(dst)) throw new IOException($"„{System.IO.Path.GetFileName(dst)}“ gibt es inzwischen am Ziel – Trendo überschreibt nichts.");
             Directory.Move(tmp, dst); // schlägt fehl, wenn das Ziel inzwischen existiert – nie übernehmen
+            progress?.ItemDone(); // der Ordner selbst
         }
         catch
         {
-            try { if (Directory.Exists(tmp)) Directory.Delete(tmp, recursive: true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // nur der eigene Zwischenordner
+            DeleteOwn(tmp); // nur der eigene Zwischenordner – auch beim Abbrechen (T-0810): keine halbe Kopie
             throw;
         }
     }
 
     /// <summary>Datei kopieren, nie überschreiben: erst unter eigenem Zwischennamen, dann ohne Überschreiben umbenennen. Bei einem Fehler wird nur die
     /// eigene Zwischendatei entfernt – nie eine Datei, die inzwischen unter dem Zielnamen liegt.</summary>
-    internal static void CopyFileSafe(string src, string dst)
+    internal static void CopyFileSafe(string src, string dst, TransferProgress? progress = null, CancellationToken ct = default)
     {
         var tmp = TempNext(dst);
         try
         {
-            File.Copy(src, tmp, overwrite: false);
+            CopyOne(src, tmp, progress, ct);
+            ct.ThrowIfCancellationRequested();
             File.Move(tmp, dst, overwrite: false);
         }
         catch
         {
-            try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            DeleteOwn(tmp);
             throw;
         }
+    }
+
+    /// <summary>T-0810: Ab dieser Größe wird eine Datei in Stücken kopiert – mit Fortschritt in Bytes und Abbrechen mitten in der Datei.
+    /// Kleinere Dateien kopiert das System in einem Zug (<see cref="File.Copy(string, string, bool)"/>, wie bisher).</summary>
+    internal const long ChunkFrom = 4L << 20;
+
+    /// <summary>Eine Datei kopieren (Ziel darf es nicht geben). T-0810: Fortschritt (aktuelle Datei, Bytes) und Abbrechen; Änderungszeit und Merkmale
+    /// wie beim System-Kopieren. Bei Abbruch oder Fehler bleibt die halbe Zieldatei liegen – der Aufrufer entfernt seinen eigenen Zwischennamen.</summary>
+    static void CopyOne(string from, string to, TransferProgress? progress, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (progress is not null) { progress.Current = from; progress.BeforeFile?.Invoke(from); }
+        ct.ThrowIfCancellationRequested();
+        var info = new FileInfo(from);
+        if (info.Length < ChunkFrom) { File.Copy(from, to, overwrite: false); progress?.AddBytes(info.Length); }
+        else if (OperatingSystem.IsWindows()) CopyBigWindows(from, to, info.Length, progress, ct); // Korrektur 1 (H5): wie File.Copy (Datenströme, z. B. „aus dem Internet“-Vermerk)
+        else
+        {
+            var buf = new byte[1 << 20];
+            using (var i = new FileStream(from, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan))
+            using (var o = new FileStream(to, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 16))
+            {
+                int n;
+                while ((n = i.Read(buf, 0, buf.Length)) > 0)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    o.Write(buf, 0, n); progress?.AddBytes(n);
+                }
+            }
+            File.SetLastWriteTimeUtc(to, info.LastWriteTimeUtc);
+            File.SetAttributes(to, info.Attributes & ~(FileAttributes.Compressed | FileAttributes.Encrypted | FileAttributes.SparseFile | FileAttributes.ReparsePoint));
+        }
+        progress?.ItemDone();
+    }
+
+    delegate uint CopyProgressRoutine(long total, long done, long streamSize, long streamDone, uint stream, uint reason, IntPtr src, IntPtr dst, IntPtr data);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true, EntryPoint = "CopyFileExW")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    static extern bool CopyFileExW(string src, string dst, CopyProgressRoutine progress, IntPtr data, ref int cancel, uint flags);
+
+    /// <summary>Korrektur 1 (H5): große Datei unter Windows mit dem System-Kopieren (CopyFileEx – dasselbe wie <see cref="File.Copy(string, string, bool)"/>:
+    /// Merkmale, Zeiten, weitere Datenströme wie der „aus dem Internet“-Vermerk), aber mit Fortschritt in Bytes und Abbrechen mitten in der Datei.
+    /// Ziel darf es nicht geben (COPY_FILE_FAIL_IF_EXISTS); bei Abbruch löscht das System die halbe Zieldatei selbst.</summary>
+    static void CopyBigWindows(string from, string to, long length, TransferProgress? progress, CancellationToken ct)
+    {
+        long added = 0;
+        CopyProgressRoutine cb = (_, done, _, _, _, _, _, _, _) =>
+        {
+            var d = Math.Min(done, length) - added;
+            if (d > 0) { progress?.AddBytes(d); added += d; }
+            return ct.IsCancellationRequested ? 1u /* PROGRESS_CANCEL */ : 0u; // PROGRESS_CONTINUE
+        };
+        var cancel = 0;
+        var ok = CopyFileExW(from, to, cb, IntPtr.Zero, ref cancel, 0x1 /* COPY_FILE_FAIL_IF_EXISTS */);
+        var err = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
+        GC.KeepAlive(cb);
+        if (!ok)
+        {
+            if (err == 1235 /* ERROR_REQUEST_ABORTED */ || ct.IsCancellationRequested) throw new OperationCanceledException(ct);
+            throw new IOException($"Kopieren von „{System.IO.Path.GetFileName(from)}“ ging nicht ({new System.ComponentModel.Win32Exception(err).Message}).", err == 32 ? unchecked((int)0x80070020) : err);
+        }
+        if (length - added > 0) progress?.AddBytes(length - added);
+    }
+
+    /// <summary>Eigene Zwischendatei bzw. eigenen Zwischenordner („.trendo-kopie-…“) entfernen – auch mit schreibgeschützten Dateien darin. Nur für Namen,
+    /// die <see cref="TempNext"/> frei gefunden hat; nie für einen Zielnamen der Person.</summary>
+    static void DeleteOwn(string tmp)
+    {
+        try
+        {
+            if (File.Exists(tmp)) { File.SetAttributes(tmp, FileAttributes.Normal); File.Delete(tmp); return; }
+            if (!Directory.Exists(tmp)) return;
+            var opt = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0, IgnoreInaccessible = true };
+            foreach (var f in Directory.EnumerateFiles(tmp, "*", opt)) try { if (File.GetAttributes(f).HasFlag(FileAttributes.ReadOnly)) File.SetAttributes(f, FileAttributes.Normal); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            Directory.Delete(tmp, recursive: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     /// <summary>Gegenprüfung S1: Ablegen ging nach dem Ersetzen schief und das Alte ließ sich nicht zurückholen – es liegt im Papierkorb
@@ -190,25 +274,10 @@ public static partial class CodeTreeOps
     /// Gegenprüfung S1: alle Prüfungen laufen, bevor etwas in den Papierkorb kommt; geht danach etwas schief, wird die Teilkopie entfernt und das
     /// Ersetzte zurückgeholt (geht das nicht: <see cref="TransferFailed"/>). S3: Verknüpfungen in Ordnern werden nicht verfolgt, sondern übersprungen
     /// (<see cref="Moved.SkippedLinks"/>); verschoben werden sie als Verknüpfung.</summary>
-    public static Outcome Transfer(string root, string src, string targetDir, bool copy, Clash clash, FileBrowser files, Action<string>? windowsRecycle, Action<string>? writeGuard = null, int planMax = 200_000)
+    public static Outcome Transfer(string root, string src, string targetDir, bool copy, Clash clash, FileBrowser files, Action<string>? windowsRecycle, Action<string>? writeGuard = null, int planMax = PlanMaxDefault,
+        TransferProgress? progress = null, CancellationToken ct = default)
     {
-        var dir = Inside(root, targetDir);
-        if (!Directory.Exists(dir)) throw new Problem($"Den Ordner „{DirLabel(dir, root)}“ gibt es im Projekt nicht.", "einen vorhandenen Ordner wählen – oder vorher mit „Neuer Ordner …“ anlegen.");
-        var inProject = UnderOrSame(root, src);
-        string s;
-        if (inProject) s = Inside(root, src, allowLinkItself: true);
-        else
-        {
-            s = System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(src));
-            copy = true; // von außen immer kopieren – das Original bleibt, wo es ist
-        }
-        if (!Taken(s)) throw new Problem($"„{System.IO.Path.GetFileName(s)}“ gibt es nicht mehr.", "den Dateibaum neu laden – vielleicht wurde es schon verschoben.");
-        var srcInfo = Directory.Exists(s) ? (FileSystemInfo)new DirectoryInfo(s) : new FileInfo(s);
-        if (copy && IsLink(srcInfo))
-            throw new Problem($"„{System.IO.Path.GetFileName(s)}“ ist eine Verknüpfung auf einen anderen Ort – Trendo kopiert keine Verknüpfungen.", "die Dateien am eigentlichen Ort ziehen.");
-        if (DropProblem(root, s, dir) is { } dp) throw dp;
-        var name = System.IO.Path.GetFileName(s);
-        if (NameProblem(name) is { } np) throw np;
+        var (dir, s, srcInfo, name) = Prepare(root, src, targetDir, ref copy);
         if (!copy && string.Equals(System.IO.Path.GetDirectoryName(s), System.IO.Path.TrimEndingDirectorySeparator(dir), PathCmp))
             return new Outcome(null, null, $"„{name}“ liegt schon in „{DirLabel(dir, root)}“.");
         var dst = Inside(root, System.IO.Path.Combine(dir, name), allowLinkItself: true);
@@ -233,7 +302,8 @@ public static partial class CodeTreeOps
         writeGuard?.Invoke(dst);
         if (writeGuard is not null && plan is not null)
             foreach (var (rel, _) in plan.Items.Concat(copy ? [] : plan.Links.Select(l => (l, false)))) writeGuard(System.IO.Path.Combine(dst, rel));
-        // Ab hier wird geändert
+        // Ab hier wird geändert – T-0810: wer vorher abbricht, ändert nichts
+        ct.ThrowIfCancellationRequested();
         string? replaced = null, replacedTrash = null;
         if (replace)
         {
@@ -243,8 +313,21 @@ public static partial class CodeTreeOps
         }
         try
         {
-            if (copy) { if (plan is not null) CopyPlanned(s, dst, plan); else CopyFileSafe(s, dst); }
-            else FileBrowser.MoveAny(s, dst);
+            if (progress is not null) progress.Current = s;
+            if (copy) { if (plan is not null) CopyPlanned(s, dst, plan, progress, ct); else CopyFileSafe(s, dst, progress, ct); }
+            else
+            {
+                progress?.BeforeFile?.Invoke(s); ct.ThrowIfCancellationRequested(); // T-0810: Abbrechen wirkt vor jedem Eintrag
+                FileBrowser.MoveAny(s, dst); progress?.ItemDone(); // Verschieben im Projekt = Umbenennen, ein Schritt
+            }
+        }
+        catch (OperationCanceledException e) when (replaced is not null)
+        {
+            // T-0810: Abbrechen nach dem Ersetzen – die halbe Kopie ist schon entfernt, das Ersetzte kommt an seinen Platz zurück
+            if (replacedTrash is not null && Taken(replacedTrash) && !Taken(replaced))
+                try { files.Restore(replacedTrash, replaced); throw; } catch (Exception x) when (x is IOException or UnauthorizedAccessException or InvalidOperationException) { }
+            throw new TransferFailed($"Abgebrochen – das ersetzte „{System.IO.Path.GetFileName(replaced)}“ ließ sich nicht an seinen Platz zurücklegen.",
+                replacedTrash is not null ? "Strg+Z holt es aus dem Papierkorb zurück – oder dort selbst „Wiederherstellen“ wählen." : "im Papierkorb nachsehen; dort war es nicht zu finden.", replaced, replacedTrash, e);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -342,6 +425,15 @@ public sealed class CodeTreeUndo(FileBrowser files, Action<string>? windowsRecyc
     /// <summary>Löschen merken: <paramref name="trash"/> = Lage im Papierkorb (null = endgültig gelöscht – nicht zurückholbar).</summary>
     public void RecordDelete(string from, string? trash) =>
         Push(new Entry(Kind.Loeschen, [new Item(from, trash is not null && Exists(trash) ? trash : null) { After = trash is not null ? FileUndo.Take(trash) : null }], $"Löschen von „{N(from)}“"));
+
+    /// <summary>T-0810: Löschen mehrerer Einträge als EIN Schritt („Löschen von 3 Einträgen“) – Rückgängig holt alle aus dem Papierkorb zurück.</summary>
+    public void RecordDeleteMany(IReadOnlyList<(string From, string? Trash)> items)
+    {
+        if (items.Count == 0) return;
+        if (items.Count == 1) { RecordDelete(items[0].From, items[0].Trash); return; }
+        Push(new Entry(Kind.Loeschen, [.. items.Select(i => new Item(i.From, i.Trash is not null && Exists(i.Trash) ? i.Trash : null) { After = i.Trash is not null ? FileUndo.Take(i.Trash) : null })],
+            $"Löschen von {items.Count} Einträgen"));
+    }
 
     /// <summary>Ein Ablegen (Verschieben oder Kopieren, auch mehrere Elemente) als ein Schritt.</summary>
     public void RecordTransfer(IReadOnlyList<CodeTreeOps.Moved> done, string root)
