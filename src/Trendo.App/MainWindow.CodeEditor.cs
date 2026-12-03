@@ -575,10 +575,10 @@ public partial class MainWindow
             {
                 var en = e; var open = _ceFiles.Any(f => f.Path == e.Path); var active = CodeActiveFile == e.Path;
                 var icon = e.IsDir ? (_ceCollapsed.Contains(e.Path) ? "▸ 📁" : "▾ 📂") : CodeIcon(e.Name);
-                var b = new Button { Name = $"ce-node-{i++}", Content = new TextBlock { Text = $"{icon}  {e.Name}" } /* Text statt Zeichenkette: „_“ ist sonst ein Tastenkürzel */, Background = active ? Brush.Parse("#2A2410") : Brushes.Transparent, Foreground = active ? gold : open ? Text : Brush.Parse("#B8C0CC"),
+                var b = new CtTreeButton { Name = $"ce-node-{i++}", Content = new TextBlock { Text = $"{icon}  {e.Name}" } /* Text statt Zeichenkette: „_“ ist sonst ein Tastenkürzel */, Background = active ? Brush.Parse("#2A2410") : Brushes.Transparent, Foreground = active ? gold : open ? Text : Brush.Parse("#B8C0CC"),
                     BorderThickness = new Thickness(0), FontSize = 12.5, Padding = new Thickness(6 + e.Depth * 14, 3, 6, 3), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(5) };
                 ToolTip.SetTip(b, Path.GetRelativePath(_ceRoot, e.Path));
-                b.Tag = new CtNode(e.Path);
+                b.Tag = new CtNode(e.Path, e.IsDir); // T-0811 K1: Ordner? mitgeführt, Auswahl-Muster für Bildschirmleser (CtTreeButton)
                 if (CodeTreeSelected("ce") is { } sel && string.Equals(sel, e.Path, StringComparison.OrdinalIgnoreCase) && !active) b.Background = Brush.Parse("#1F2633"); // gewählt (Rechtsklick, Ordner)
                 b.Click += (_, _) => Try(CEK, () => { if (CodeTreeClick("ce", en.Path)) return; /* T-0810: Strg/Umschalt+Klick = markieren */ CodeTreeSelect("ce", en.Path); if (en.IsDir) { if (!_ceCollapsed.Remove(en.Path)) _ceCollapsed.Add(en.Path); } else CodeOpenFile(en.Path); Show(CEK); });
                 tree.Children.Add(b); // Rechtsklick: ein Menü für den ganzen Baum (CodeTreeHook) – es wirkt auf den Knoten unter der Maus

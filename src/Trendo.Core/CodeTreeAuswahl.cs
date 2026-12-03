@@ -28,14 +28,14 @@ public static class CodeTreeAuswahl
         [.. CodeProject.Tree(root, new CollapsedSet(isCollapsed), max).Select(e => e.Path)];
 
     /// <summary>Zeilen mit Tiefe und Ordner-Zustand zu den sichtbaren Einträgen.</summary>
-    public static IReadOnlyList<KeyRow> KeyRows(string root, IReadOnlyList<string> shown, Func<string, bool> isCollapsed)
+    public static IReadOnlyList<KeyRow> KeyRows(string root, IReadOnlyList<string> shown, Func<string, bool> isCollapsed, Func<string, bool>? isDir = null)
     {
         var r = Norm(System.IO.Path.GetFullPath(root));
         return [.. shown.Select(p =>
         {
             var rel = System.IO.Path.GetRelativePath(r, p);
             var depth = rel.Count(c => c == System.IO.Path.DirectorySeparatorChar || c == System.IO.Path.AltDirectorySeparatorChar);
-            var dir = Directory.Exists(p);
+            var dir = isDir?.Invoke(p) ?? Directory.Exists(p); // T-0811 K1 (M3): Angabe des Baums statt Plattenzugriff
             return new KeyRow(p, depth, dir, dir && isCollapsed(p));
         })];
     }
@@ -123,7 +123,10 @@ public static class CodeTreeAuswahl
         if (string.IsNullOrWhiteSpace(input)) return null;
         var t = input.Trim();
         if (t.StartsWith("von ", StringComparison.OrdinalIgnoreCase)) t = t[4..].Trim();
-        foreach (var sep in new[] { " bis ", " – ", " — ", " - ", "..", "…" })
+        // Korrektur 1 (H3): „ bis “ hat ausdrücklich Vorrang – Namen mit „ - “, „–“ oder „..“ bleiben dann ganz; die anderen Zeichen nur ohne „bis“
+        var kb = t.IndexOf(" bis ", StringComparison.OrdinalIgnoreCase);
+        if (kb >= 0) { var a0 = t[..kb].Trim(); var b0 = t[(kb + 5)..].Trim(); return a0.Length > 0 && b0.Length > 0 ? (a0, b0) : null; }
+        foreach (var sep in new[] { " – ", " — ", " - ", "..", "…" })
         {
             var k = t.IndexOf(sep, StringComparison.OrdinalIgnoreCase);
             if (k < 0) continue;

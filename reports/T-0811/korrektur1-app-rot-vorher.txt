@@ -1,0 +1,81 @@
+# T-0811 Korrektur 1 rot vorher (App) auf 05af717c8, nur die neue Testdatei dazu
+$ Trendo.App.Tests.exe -class Trendo.App.Tests.T0811Korrektur1_Ui
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0811 K1 M2: nach Entf liegt der Fokus auf dem Nachbarn (Tastaturfokus im Baum), Pfeile gehen weiter [FAIL]
+      Assert.Equal() Failure: Strings differ
+                                                                 ↓ (pos 116)
+      Expected: ···"i-d563d7d252c542459caac8e298e8f3ce\\projekt\\main.py"
+      Actual:   ···"i-d563d7d252c542459caac8e298e8f3ce\\projekt\\b.txt"
+                                                                 ↑ (pos 116)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur1UiTests.cs(142,0): at Trendo.App.Tests.T0811Korrektur1_Ui.M2_delete_focus_neighbor()
+    T-0811 K1 M1: Eingabe auf „Abbrechen“ beim Fortschritt bricht das Kopieren ab – keine halbe Kopie [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "„pak“ kopiert nach „src“. Rückgängig: Strg+Z."
+      Not found: "bgebrochen"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur1UiTests.cs(102,0): at Trendo.App.Tests.T0811Korrektur1_Ui.M1_enter_on_progress_cancel()
+    T-0811 K1 H5: Einträge haben das Auswahl-Muster (markiert?, wählen, dazu, weg) und eine Ebene; „Nichts markiert“ wird angesagt [FAIL]
+      Assert.IsAssignableFrom() Failure: Value is an incompatible type
+      Expected: typeof(Avalonia.Automation.Provider.ISelectionItemProvider)
+      Actual:   typeof(Avalonia.Automation.Peers.ButtonAutomationPeer)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur1UiTests.cs(298,0): at Trendo.App.Tests.T0811Korrektur1_Ui.H5_selection_pattern_and_announcement()
+    T-0811 K1 H2: Eingabe bei Mehrfachauswahl öffnet den fokussierten Eintrag und behält die Auswahl [FAIL]
+      Assert.Equal() Failure: Collections differ at index 0
+                 ↓ (pos 0)
+      Expected: "a.txt"
+      Actual:   "b.txt"
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur1UiTests.cs(261,0): at Trendo.App.Tests.T0811Korrektur1_Ui.H2_enter_keeps_selection()
+    T-0811 K1 M2: nach dem Umbenennen zeigen Fokus und Anker auf den neuen Namen, der Tastaturfokus ist zurück im Baum [FAIL]
+      Assert.Equal() Failure: Strings differ
+                                                                   ↓ (pos 117)
+      Expected: ···"ui-f07f924619a54661b0ed293d62ec89b2\\projekt\\a2.txt"
+      Actual:   ···"ui-f07f924619a54661b0ed293d62ec89b2\\projekt\\a.txt"
+                                                                   ↑ (pos 117)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur1UiTests.cs(123,0): at Trendo.App.Tests.T0811Korrektur1_Ui.M2_rename_then_shift_arrow()
+    T-0811 K1 M2: Tab auf einen Eintrag setzt den Anker – Umschalt+Pfeil geht von dort aus [FAIL]
+      Assert.Equal() Failure: Collections differ at index 0
+                 ↓ (pos 0)
+      Expected: "b.txt"
+      Actual:   "a.txt"
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur1UiTests.cs(168,0): at Trendo.App.Tests.T0811Korrektur1_Ui.M2_tab_sets_anchor()
+    T-0811 K1 H4: „Bereich markieren …“ nimmt nur, was der Baum zeigt – liegt das Ende jenseits der 800 gezeigten, sagt Trendo es und markiert nichts [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "813 Einträge markiert (von „a.txt“ bis „f810.txt“)"···
+      Not found: "nicht zu sehen"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur1UiTests.cs(279,0): at Trendo.App.Tests.T0811Korrektur1_Ui.H4_range_only_visible()
+    T-0811 K1 H1: Klick auf Überschrift, Meldung oder Statuszeile hebt die Auswahl nicht auf und startet keinen Rahmen [FAIL]
+      Assert.Equal() Failure: Collections differ
+                              ↓ (pos 0)
+      Expected: List<string> ["C:\\Users\\<user>"···, "C:\\Users\\<user>"···, "C:\\Users\\<user>"···, "C:\\Users\\<user>"···]
+      Actual:   string[]     []
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur1UiTests.cs(237,0): at Trendo.App.Tests.T0811Korrektur1_Ui.H1_labels_are_not_empty_area()
+    T-0811 K1 M1: Eingabe auf „Umbenennen“ (nach Tab) benennt um – der Baum fängt die Taste nicht ab [FAIL]
+      nicht umbenannt: 
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur1UiTests.cs(72,0): at Trendo.App.Tests.T0811Korrektur1_Ui.M1_enter_on_rename_button()
+    T-0811 K1 M3: bei 800 Einträgen braucht eine Pfeiltaste (auch mit Umschalt, Strg, Strg+Leertaste) im Mittel unter 15 ms [FAIL]
+      Pfeil 69,8 ms, Umschalt+Pfeil 80,5 ms, Strg+Pfeil 84,0 ms, Strg+Leertaste 43,7 ms (Mittel je Taste, 800 Einträge)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur1UiTests.cs(210,0): at Trendo.App.Tests.T0811Korrektur1_Ui.M3_speed_800()
+    T-0811 K1 H6: Strg+Leertaste in einem Baum verschluckt nicht die Leertaste im anderen Baum [FAIL]
+      Assert.NotNull() Failure: Value is null
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur1UiTests.cs(334,0): at Trendo.App.Tests.T0811Korrektur1_Ui.H6_space_flag_per_tree()
+  Finished:    Trendo.App.Tests (ID = '522c46dbd8d16d8f2d47b74c2e76e2a8829fd06fe7fdc478c2530bb6e7f9699a')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 11, Errors: 0, Failed: 11, Skipped: 0, Not Run: 0, Time: 36,937s
+Exitcode: 1
+Messung vorher:
+Pfeil 69,8 ms, Umschalt+Pfeil 80,5 ms, Strg+Pfeil 84,0 ms, Strg+Leertaste 43,7 ms (Mittel je Taste, 800 Einträge)

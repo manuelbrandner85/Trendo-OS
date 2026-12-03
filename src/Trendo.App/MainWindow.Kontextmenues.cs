@@ -188,7 +188,7 @@ public partial class MainWindow
         Action<string>? Collapse = null, Func<string, bool>? IsCollapsed = null); // T-0809: Expand = Ordner im Baum aufklappen (nach dem Ablegen); T-0811: Collapse/IsCollapsed für Pfeil links/rechts
 
     /// <summary>Knoten im Baum (Tag des Knopfs).</summary>
-    sealed record CtNode(string Path);
+    sealed record CtNode(string Path, bool? IsDir = null); // T-0811 Korrektur 1 (M3): Ordner? vom Neuzeichnen mitgeführt – kein Plattenzugriff je Taste
 
     /// <summary>Für Tests und Claude: gewähltes Element, offene Rückfrage und Meldung eines Dateibaums.</summary>
     public string? CodeTreeSelected(string prefix) => CtState(prefix).Sel;
@@ -208,7 +208,9 @@ public partial class MainWindow
         if (s.Sel is { } old && (!File.Exists(old) && !Directory.Exists(old) || !CtUnder(old, h.Root))) s.Sel = null; // inzwischen gelöscht, verschoben oder anderes Projekt
         if (s.AskPath is { } ap && !CtUnder(ap, h.Root)) { s.Ask = null; s.AskPath = null; s.Msg = ""; }
         s.Multi.RemoveAll(m => !File.Exists(m) && !Directory.Exists(m) || !CtUnder(m, h.Root) || SamePath(m, h.Root)); // T-0810: Weggefallenes aus der Mehrfachauswahl
+        var hadTreeFocus = FocusManager?.GetFocusedElement() is Control { Tag: CtNode fn } && CtUnder(fn.Path, h.Root); // T-0811 K1 (M2): Tastaturfokus lag im Baum
         _ctContainer[h.Prefix] = container; _ctHost[h.Prefix] = h;
+        CtIndexBuild(h, container, hadTreeFocus); // T-0811 K1: Knoten-Verzeichnis (M3), Fokus/Anker bereinigen, nach dem Löschen Fokus auf den Nachbarn (M2)
         ContextMenu? cm = null;
         bool IsDir() => s.Sel is { } p && Directory.Exists(p);
         bool Item() => s.Sel is { } p && !SamePath(p, h.Root) || s.Multi.Count > 0;
@@ -272,8 +274,13 @@ public partial class MainWindow
         {
             if ((e.Source as Control)?.Tag is not CtNode n) return;
             s.Focus = n.Path; // T-0811: Fokusrahmen folgt dem Tastatur-Fokus
-            if (!_ctNavFocusing) { s.Sel = n.Path; CmdMenuRefresh(cm); } // T-0811: Strg+Pfeil bewegt nur den Fokus, nicht die Auswahl
-            CtRefreshLook(h.Prefix);
+            if (_ctNavFocusing) return; // T-0811 K1 (M3): Tastatur-Bedienung hat schon neu gezeichnet; Strg+Pfeil bewegt nur den Fokus, nicht die Auswahl
+            s.Sel = n.Path;
+            // T-0811 K1 (M2): Tab oder Klick ohne Zusatztaste setzt auch den Anker (Umschalt/Strg-Klick brauchen den alten Anker bzw. die alte Auswahl)
+            var mods = e.NavigationMethod == NavigationMethod.Pointer ? s.ClickMods : e.KeyModifiers;
+            if (mods == KeyModifiers.None) s.Anchor = n.Path;
+            CmdMenuRefresh(cm);
+            CtRefreshLook(h.Prefix, menu: false);
         }, Avalonia.Interactivity.RoutingStrategies.Bubble);
         CtRefreshLook(h.Prefix); // T-0810: Mehrfachauswahl in Dunkel-Gold
         CtAfterHook(h); // T-0811: Fokus nach dem Neuzeichnen (Pfeil rechts/links, Eingabe) wieder auf den Eintrag
@@ -404,7 +411,7 @@ public partial class MainWindow
                     var f = CodeTreeOps.Rename(h.Root, at, name);
                     _core.Audit.Append(CurrentPrincipal.Name, "code.tree.rename", Path.GetRelativePath(h.Root, f));
                     if (!string.Equals(at, f, StringComparison.Ordinal)) CtUndoOf(h.Root).RecordRename(at, f); // T-0809
-                    h.Moved(at, f); s.Sel = f; s.Msg = $"Umbenannt in „{name}“.";
+                    h.Moved(at, f); s.Sel = f; s.Anchor = f; s.Focus = f; s.KeyNav = true; s.Msg = $"Umbenannt in „{name}“."; // T-0811 K1 (M2): Fokus/Anker auf den neuen Namen, Tastaturfokus zurück in den Baum
                     break;
                 }
             }

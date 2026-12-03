@@ -62,19 +62,12 @@ public class T0811DateibaumRahmen_Ui
     static Point Below(MainWindow w, string prefix)
     {
         var last = Nodes(w, prefix)[^1];
-        var p = last.TranslatePoint(new Point(40, last.Bounds.Height + 40), w)!.Value;
+        var p = last.TranslatePoint(new Point(40, last.Bounds.Height + 16), w)!.Value; // Korrektur 1: im freien Streifen unter dem letzten Eintrag
         var host = w.GetLogicalDescendants().OfType<Control>().First(c => c.Name == (prefix == "ce" ? "ce-explorer" : "ca-tree-card"));
         var hb = host.TranslatePoint(new Point(0, 0), w)!.Value;
         Assert.True(p.Y < hb.Y + host.Bounds.Height - 4, "kein leerer Bereich unter dem letzten Eintrag");
         return p;
     }
-    /// <summary>Punkt auf der Überschrift des Baums (Projektname) – oberhalb des ersten Eintrags, kein Knopf.</summary>
-    static Point Header(MainWindow w, string proj)
-    {
-        var t = w.GetLogicalDescendants().OfType<TextBlock>().First(x => x.Text == Path.GetFileName(proj).ToUpperInvariant());
-        return t.TranslatePoint(new Point(20, t.Bounds.Height / 2), w)!.Value;
-    }
-
     static void Band(MainWindow w, Point from, Point to, RawInputModifiers m = RawInputModifiers.None, Action? whileDown = null)
     {
         w.MouseMove(from, m); w.MouseDown(from, MouseButton.Left, m); Settle();
@@ -114,17 +107,18 @@ public class T0811DateibaumRahmen_Ui
             Assert.NotEqual(Gold, BorderOf(Node(w, "ce", "a.txt")));
             Assert.Equal("2 markiert", w.CodeTreeCountText("ce"));
             Assert.Equal(opened, w.CodeActiveFile); // der Rahmen öffnet nichts
-            // mit Strg: von der Überschrift bis „src“ – kommt dazu
-            Band(w, Header(w, proj), Center(w, Node(w, "ce", "src")), RawInputModifiers.Control);
-            Assert.Equal(["b.txt", "main.py", "src"], Rel(proj, w.CodeTreeSelection("ce")));
-            Assert.Equal("3 markiert", w.CodeTreeCountText("ce"));
-            // mit Strg über schon Markiertes: schaltet es weg
+            // mit Strg über schon Markiertes: schaltet es weg (Korrektur 1: Rahmen nur noch aus der Baumfläche, nicht von der Überschrift)
             Band(w, Below(w, "ce"), Center(w, Node(w, "ce", "main.py")), RawInputModifiers.Control);
-            Assert.Equal(["b.txt", "src"], Rel(proj, w.CodeTreeSelection("ce")));
+            Assert.Equal(["b.txt"], Rel(proj, w.CodeTreeSelection("ce")));
             Assert.NotEqual(Gold, BorderOf(Node(w, "ce", "main.py")));
+            Assert.Equal("1 markiert", w.CodeTreeCountText("ce"));
+            // mit Strg bis „src“: Neues kommt dazu, schon Markiertes (b.txt) fällt weg
+            Band(w, Below(w, "ce"), Center(w, Node(w, "ce", "src")), RawInputModifiers.Control);
+            Assert.Equal(["src", "a.txt", "main.py"], Rel(proj, w.CodeTreeSelection("ce")));
+            Assert.Equal("3 markiert", w.CodeTreeCountText("ce"));
             // ohne Strg: ersetzt die Auswahl
-            Band(w, Header(w, proj), Center(w, Node(w, "ce", "a.txt")));
-            Assert.Equal(["src", "a.txt"], Rel(proj, w.CodeTreeSelection("ce")));
+            Band(w, Below(w, "ce"), Center(w, Node(w, "ce", "a.txt")));
+            Assert.Equal(["a.txt", "b.txt", "main.py"], Rel(proj, w.CodeTreeSelection("ce")));
             // Code mit KI: derselbe Rahmen
             var d = w.ProgramNew("code-ki-programm"); w.CodeAiOpenFolder(d, proj); w.Show("code-ki-programm"); Settle();
             Band(w, Below(w, "ca"), Center(w, Node(w, "ca", "a.txt")));
@@ -162,7 +156,7 @@ public class T0811DateibaumRahmen_Ui
             Assert.Empty(w.CodeTreeSelection("ce"));
             Assert.All(Shown(w, "ce"), r => Assert.NotEqual(Gold, BorderOf(Node(w, "ce", r))));
             Assert.Equal("", w.CodeTreeCountText("ce"));
-            Assert.Null(Find<TextBlock>(w, "ce-tree-count"));
+            Assert.Equal("Nichts markiert", Find<TextBlock>(w, "ce-tree-count")?.Text); // Korrektur 1 (H5): die Zeile sagt es an, bis neu gezeichnet wird
             // ein kleiner Wackler (unter der Schwelle) gilt noch als Klick
             Band(w, Below(w, "ce"), Center(w, Node(w, "ce", "a.txt")));
             below = Below(w, "ce");
@@ -187,26 +181,35 @@ public class T0811DateibaumRahmen_Ui
             var sv = Node(w, "ce", "a.txt").FindAncestorOfType<ScrollViewer>()!;
             Assert.True(sv.Extent.Height > sv.Viewport.Height + 200, "Baum ist nicht länger als die Ansicht");
             Assert.Equal(0, sv.Offset.Y);
-            var hidden = Nodes(w, "ce").First(b => b.TranslatePoint(new Point(0, 0), sv)!.Value.Y > sv.Viewport.Height + 40);
+            // Korrektur 1: Rahmen nur aus der Baumfläche – ans Ende scrollen, im freien Streifen unter dem letzten Eintrag beginnen
+            sv.Offset = new Vector(0, Math.Max(0, sv.Extent.Height - sv.Viewport.Height)); Settle(); w.UpdateLayout(); Settle();
+            var endOff = sv.Offset.Y;
+            Assert.True(endOff > 200);
+            var hidden = Nodes(w, "ce").First(b => b.TranslatePoint(new Point(0, 0), sv)!.Value.Y < -40);
             var hiddenRel = (string)ToolTip.GetTip(hidden)!;
             var svTop = sv.TranslatePoint(new Point(0, 0), w)!.Value;
-            var edge = new Point(svTop.X + 60, svTop.Y + sv.Viewport.Height - 3);
-            Band(w, Header(w, proj), edge, whileDown: () =>
-            {
-                for (var i = 0; i < 40 && !w.CodeTreeSelection("ce").Any(x => x.EndsWith(hiddenRel, StringComparison.OrdinalIgnoreCase)); i++)
-                { w.MouseMove(edge, RawInputModifiers.LeftMouseButton); Thread.Sleep(20); Settle(); }
-            });
-            Assert.True(sv.Offset.Y > 0, "nicht mitgescrollt");
-            var sel = Rel(proj, w.CodeTreeSelection("ce"));
-            Assert.Contains(hiddenRel, sel);
-            Assert.Equal("src", sel[0]); // vom Anfang des Rahmens an
-            Assert.Equal(Shown(w, "ce").Take(sel.Length), sel); // lückenlos in Baum-Reihenfolge
-            // und nach oben: Rahmen aus dem leeren Rand links (Polster neben den Einträgen) an den oberen Rand – scrollt wieder hinauf
+            var start = Below(w, "ce");
+            Assert.True(start.Y < svTop.Y + sv.Viewport.Height, "Streifen nicht sichtbar");
             var top = new Point(svTop.X + 60, svTop.Y + 2);
-            var off = sv.Offset.Y;
-            var pad = w.Find<Border>("ce-explorer").TranslatePoint(new Point(2, 0), w)!.Value;
-            Band(w, new Point(pad.X, svTop.Y + sv.Viewport.Height / 2), top, whileDown: () => { Assert.True(w.CodeTreeBandShown("ce")); for (var i = 0; i < 40 && sv.Offset.Y > 0; i++) { w.MouseMove(top, RawInputModifiers.LeftMouseButton); Thread.Sleep(20); Settle(); } });
-            Assert.True(sv.Offset.Y < off, "nicht nach oben mitgescrollt");
+            var bottom = new Point(svTop.X + 60, svTop.Y + sv.Viewport.Height - 3);
+            double upOff = -1;
+            Band(w, start, top, whileDown: () =>
+            {
+                Assert.True(w.CodeTreeBandShown("ce"));
+                                for (var i = 0; i < 60 && !w.CodeTreeSelection("ce").Any(x => x.EndsWith(hiddenRel, StringComparison.OrdinalIgnoreCase)); i++)
+                { w.MouseMove(top, RawInputModifiers.LeftMouseButton); Thread.Sleep(20); Settle(); }
+                upOff = sv.Offset.Y;
+                var sel = Rel(proj, w.CodeTreeSelection("ce"));
+                Assert.Contains(hiddenRel, sel);
+                Assert.Equal("main.py", sel[^1]); // bis zum Anfang des Rahmens (letzter Eintrag)
+                var all = Shown(w, "ce"); var k = all.IndexOf(sel[0]);
+                Assert.Equal(all.Skip(k).Take(sel.Length), sel); // lückenlos in Baum-Reihenfolge
+                for (var i = 0; i < 10; i++) { w.MouseMove(bottom, RawInputModifiers.LeftMouseButton); Thread.Sleep(20); Settle(); } // und wieder nach unten
+            });
+            Assert.True(upOff < endOff, "nicht nach oben mitgescrollt");
+            Assert.True(sv.Offset.Y > upOff, "nicht nach unten mitgescrollt");
+            var shownAll = Shown(w, "ce");
+            Assert.Contains(hiddenRel, shownAll);
         }
         finally { w.Close(); }
     }
@@ -505,8 +508,8 @@ public class T0811DateibaumRahmen_Ui
             Assert.Equal([Path.Combine(proj, "b.txt")], w.CodeTreeSelection("ce"));
             Key(w, Avalonia.Input.Key.Space, RawInputModifiers.Meta);
             Assert.Equal(["b.txt", "main.py"], Rel(proj, w.CodeTreeSelection("ce")));
-            Band(w, Header(w, proj), Center(w, Node(w, "ce", "src")), RawInputModifiers.Meta);
-            Assert.Equal(["b.txt", "main.py", "src"], Rel(proj, w.CodeTreeSelection("ce")));
+            Band(w, Below(w, "ce"), Center(w, Node(w, "ce", "main.py")), RawInputModifiers.Meta); // ⌘ beim Rahmen schaltet um (Korrektur 1: aus der Baumfläche)
+            Assert.Equal(["b.txt"], Rel(proj, w.CodeTreeSelection("ce")));
             w = Switch(w, "windows");
             var proj2 = Project(root, "p-win");
             w.CodeOpenFolder(proj2); w.Show("code"); Settle();
