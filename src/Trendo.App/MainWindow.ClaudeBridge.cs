@@ -425,8 +425,9 @@ public partial class MainWindow
 
     /// <summary>T-0812 (H-b): Einmal je Fenster – merkt sich während eines Claude-Schritts jeden Fokuswechsel, den die Person selbst auslöst. Claudes Schritte
     /// (Klick über die Brücke, Feld setzen, Felder verlassen) setzen den Fokus nie per Maus oder Tab, sie zählen hier also nicht.
-    /// T-0812 Korrektur 1: Es zählen nur Wechsel auf der offenen Seite (<see cref="ActivePageRoot"/>). Die Zustimmungskarte, der Chat und das Claude-Dock liegen außerhalb –
-    /// ein Klick auf „Ja, machen“ ist eine Antwort an Claude, kein neuer Arbeitsplatz der Person (die Karte verschwindet danach ohnehin).</summary>
+    /// T-0812 Korrektur 1: Es zählen nur Wechsel unter <see cref="ActivePageRoot"/>. Achtung: Bei offenem Claude-Bereich ist das das Raster „claude-split“ (Seite + Claude-Bereich),
+    /// dann zählen Zustimmungskarte und Chat mit. Das ist gewollt und geprüft: Ein Fokus auf der danach verschwundenen Karte fällt in <see cref="KiGiveBackFocus"/> auf den Start-Fokus zurück,
+    /// ein Fokus im Chat bleibt erhalten (Gegenprüfung T-0812 Runde 2). Liegt der Chat je außerhalb dieser Wurzel, ist der Chat-Fall neu zu prüfen.</summary>
     void KiWatchFocus()
     {
         if (_kiFocusWatch) return;
@@ -439,7 +440,7 @@ public partial class MainWindow
         }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
     }
 
-    /// <summary>T-0812 Korrektur 1: Liegt das Element auf der offenen Seite (nicht im Claude-Dock, Chat oder auf einer Karte)?</summary>
+    /// <summary>T-0812 Korrektur 1: Liegt das Element unter <see cref="ActivePageRoot"/> (bei offenem Claude-Bereich inklusive Chat und Karte, siehe <see cref="KiWatchFocus"/>)?</summary>
     bool OnActivePage(Control c) => ActivePageRoot is { } root && (ReferenceEquals(c, root) || Avalonia.VisualTree.VisualExtensions.GetVisualAncestors(c).Contains(root));
 
     /// <summary>T-0812: Fokus der Person nach einem Claude-Schritt zurückgeben – als Kette (Korrektur 1): erst der Fokus, den die Person während des Schritts selbst gesetzt hat
