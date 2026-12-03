@@ -331,6 +331,7 @@ public partial class MainWindow
     {
         var s = CtState(h.Prefix);
         if (CtBusyRefuse(h)) return; // T-0810: während im Hintergrund kopiert wird, keine zweite Aktion
+        var hadTreeFocus = CtHadFocus(h); // T-0811 K3 (M): das Rückfragefeld bekommt den Fokus nur, wenn die Person im Baum war (nie bei Claudes Klick, nie aus einem fremden Feld)
         var sel = s.Sel; var many = CtSelected(h); // Korrekturrunde 2 (M1): Auswahl der Person VOR dem Abschließen lesen
         CtQueueClose(h); // T-0809 Gegenprüfung S2: offene Kollisionsfrage erst abschließen (Erledigtes als Schritt)
         s.Sel = sel;
@@ -356,7 +357,7 @@ public partial class MainWindow
             else { at = CodeTreeOps.TargetDir(h.Root, s.Sel); draft = ""; } // wirft bei Ausbruch (Verknüpfung, außerhalb) – dann keine Rückfrage
             s.Ask = ask; s.AskPath = at; s.Draft = draft; s.AskMany = askMany; // nach Ask (der Setzer leert sie)
         });
-        if (s.Ask is not null) Trendo.App.UiThread.Post(() => { if (ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == h.Prefix + "-tree-name") is { } tb) { tb.Focus(); if (ask == "umbenennen") { tb.SelectionStart = 0; tb.SelectionEnd = Path.GetFileNameWithoutExtension(s.Draft).Length is > 0 and var n ? n : s.Draft.Length; } } });
+        if (s.Ask is not null && hadTreeFocus) Trendo.App.UiThread.Post(() => { if (ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == h.Prefix + "-tree-name") is { } tb) { tb.Focus(); if (ask == "umbenennen") { tb.SelectionStart = 0; tb.SelectionEnd = Path.GetFileNameWithoutExtension(s.Draft).Length is > 0 and var n ? n : s.Draft.Length; } } });
     }
 
     /// <summary>Rückfrage bestätigen: Name anlegen bzw. umbenennen (öffentlich für Tests über den Knopf).</summary>

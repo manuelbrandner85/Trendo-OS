@@ -73,7 +73,7 @@ public partial class MainWindow
     string? _ctSpaceUp; // Korrektur 1 (H6): Baum, in dem Strg+Leertaste behandelt wurde – nur dort wird das Loslassen der Leertaste verschluckt
     string? _ctFocusOwner; // Korrektur 2: Baum, dem der Tastaturfokus zuletzt gehörte (Eintrag oder Rückfrage-/Fortschrittsfeld) – gilt weiter, wenn das Neuzeichnen das Element entfernt
     bool _ctFocusWatch;
-    string? _ctOtherFocus; // Korrektur 2: Name des zuletzt fokussierten fremden Elements (z. B. „ce-new-name“) – baut das Neuzeichnen die Seite neu, bekommt es den Fokus zurück
+    FocusMark? _ctOtherFocus; // Korrektur 2/3: zuletzt fokussiertes fremdes Element (z. B. „ce-new-name“, die Eingabefläche des Editors) – baut das Neuzeichnen die Seite neu, bekommt es den Fokus zurück
 
     static readonly IBrush CtBandFill = new SolidColorBrush(Color.FromArgb(0x38, 0xF5, 0xB8, 0x3D)); // Dunkel-Gold, halbtransparent
     static readonly IBrush CtFocusBrush = Brush.Parse("#C9B27A"); // Fokusrahmen: helles Gold, deutlich anders als die Markierung
@@ -245,16 +245,51 @@ public partial class MainWindow
         b.BringIntoView();
     }
 
-    /// <summary>Gehört das Element zum Baum <paramref name="prefix"/>? Einträge („…-node-…“) und Felder/Knöpfe der Rückfrage und des Fortschritts („…-tree-…“).</summary>
-    static bool CtOwns(string prefix, Control? c) =>
-        c?.Name is { } n && (n.StartsWith(prefix + "-node-", StringComparison.Ordinal) || n.StartsWith(prefix + "-tree-", StringComparison.Ordinal));
+    /// <summary>Gehört das Element zum Baum <paramref name="prefix"/>? Einträge („…-node-…“) und Felder/Knöpfe der Rückfrage und des Fortschritts („…-tree-…“) –
+    /// Korrektur 3 (H2/H3): und nur, wenn es im Baum-Container liegt (Vorfahre mit dem Namen des Containers, z. B. „ce-explorer“ bzw. „ca-tree-card“; auch das Menü des Baums).
+    /// Ein gleich benanntes Element außerhalb (gespiegelter Knopf, Werkzeugleiste) zählt nicht.</summary>
+    bool CtOwns(string prefix, Control? c)
+    {
+        if (c?.Name is not { } n || !(n.StartsWith(prefix + "-node-", StringComparison.Ordinal) || n.StartsWith(prefix + "-tree-", StringComparison.Ordinal))) return false;
+        if (!_ctContainer.TryGetValue(prefix, out var box)) return false;
+        foreach (var a in c.GetLogicalAncestors().OfType<Control>())
+            if (ReferenceEquals(a, box) || box.Name is { Length: > 0 } bn && a.Name == bn) return true;
+        return false;
+    }
 
     /// <summary>Korrektur 2: Lag der Tastaturfokus im Baum? Ist ein Element fokussiert, entscheidet es selbst (ein fremdes Feld wie „ce-new-name“ = nein).
-    /// Ist nichts mehr fokussiert, weil das Neuzeichnen das fokussierte Element entfernt hat, gilt der Baum, dem der Fokus zuletzt gehörte.</summary>
+    /// Ist nichts mehr fokussiert, weil das Neuzeichnen das fokussierte Element entfernt hat, gilt der Baum, dem der Fokus zuletzt gehörte.
+    /// Korrektur 3 (M): Während Claude einen Schritt ausführt (Brücke oder Plan im Chat), hat der Baum den Fokus nie – Claudes Klicks verschieben ihn nicht.</summary>
     bool CtHadFocus(CodeTreeHost h)
     {
+        if (KiActing) return false;
         if (FocusManager?.GetFocusedElement() is Control fe) return CtOwns(h.Prefix, fe);
         return _ctFocusOwner == h.Prefix;
+    }
+
+    /// <summary>Korrektur 3 (H1): gemerkter Tastaturfokus – vorrangig das Element selbst (schwach gehalten), der Name (eigener oder der des nächsten benannten Vorfahren,
+    /// z. B. „ce-editor“ für die Eingabefläche des Editors) nur als Ersatz, wenn das Element nicht mehr im Fenster hängt. Einträge des Baums nie über den Namen
+    /// (nach dem Neuzeichnen hieße „ce-node-2“ ein anderer Eintrag).</summary>
+    sealed record FocusMark(WeakReference<Control> El, string? Name, bool TreeNode);
+
+    static FocusMark? FocusMarkOf(Control? c)
+    {
+        if (c is null) return null;
+        var named = c.Name is { Length: > 0 } ? c : c.GetLogicalAncestors().OfType<Control>().FirstOrDefault(a => a.Name is { Length: > 0 });
+        return new FocusMark(new WeakReference<Control>(c), named?.Name, c.Tag is CtNode || c.FindLogicalAncestorOfType<CtTreeButton>() is not null);
+    }
+
+    /// <summary>Gemerkten Fokus zurückgeben (siehe <see cref="FocusMark"/>). Rückgabe: ob ein Ziel gefunden wurde.</summary>
+    bool FocusMarkGive(FocusMark? m)
+    {
+        if (m is null) return false;
+        Control? t = null;
+        if (m.El.TryGetTarget(out var el) && TopLevel.GetTopLevel(el) is not null && el.IsEffectivelyVisible && el.IsEffectivelyEnabled) t = el;
+        else if (!m.TreeNode && m.Name is { } n)
+            t = ActivePageRoot?.GetLogicalDescendants().OfType<Control>().FirstOrDefault(x => x.Name == n && x.IsEffectivelyVisible && x.IsEffectivelyEnabled && x.Focusable);
+        if (t is null) return false;
+        if (!ReferenceEquals(FocusManager?.GetFocusedElement(), t)) t.Focus();
+        return true;
     }
 
     /// <summary>Einmal je Fenster: merkt sich, welchem Baum der Tastaturfokus gehört (jeder Fokuswechsel im Fenster, auch außerhalb der Bäume).</summary>
@@ -266,7 +301,7 @@ public partial class MainWindow
         {
             var c = e.Source as Control;
             _ctFocusOwner = _ctHost.Keys.FirstOrDefault(k => CtOwns(k, c));
-            _ctOtherFocus = _ctFocusOwner is null ? c?.Name : null;
+            _ctOtherFocus = _ctFocusOwner is null ? FocusMarkOf(c) : null;
         }, RoutingStrategies.Bubble, handledEventsToo: true);
     }
 
@@ -276,6 +311,7 @@ public partial class MainWindow
     void CtAfterHook(CodeTreeHost h, bool hadTreeFocus)
     {
         var s = CtState(h.Prefix); var p = h.Prefix;
+        if (KiActing) { s.KeyNav = false; return; } // Korrektur 3 (M): Claudes Schritt – keine Baum-Aktion ändert den Fokus; den Fokus der Person gibt KiStepGuarded zurück
         if (s.KeyNav)
         {
             s.KeyNav = false;
@@ -286,11 +322,12 @@ public partial class MainWindow
         {
             // Korrektur 2 (M-neu-1): Der Fokus lag in einem fremden Feld (z. B. „ce-new-name“), und das Neuzeichnen hat die Seite neu gebaut – das neue Feld
             // mit demselben Namen bekommt ihn zurück, nie der Baum (sonst würde ein folgendes Entf eine Datei löschen)
-            if (_ctOtherFocus is not { Length: > 0 } other) return;
+            // Korrektur 3 (H1): vorrangig das Element selbst, der Name nur als Ersatz (auch die Eingabefläche des Editors ohne eigenen Namen)
+            if (_ctOtherFocus is not { } other) return;
             Trendo.App.UiThread.Post(() =>
             {
                 if (FocusManager?.GetFocusedElement() is Visual fe && TopLevel.GetTopLevel(fe) is not null) return;
-                if (ActivePageRoot?.GetLogicalDescendants().OfType<InputElement>().FirstOrDefault(x => (x as Control)?.Name == other && x.IsEffectivelyVisible && x.Focusable) is { } back) back.Focus();
+                FocusMarkGive(other);
             });
             return;
         }
