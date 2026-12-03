@@ -34,6 +34,15 @@ public partial class MainWindow
         return await StorageProvider.TryGetFileFromPathAsync(got[0]);
     }
 
+    /// <summary>Vorhandene Datei bzw. Ordner als Speicher-Element des Systems (z. B. für das Ziehen nach außen, T-0810) – nur der lokale Pfad, kein Dialog.
+    /// Liefert null, wenn das System es nicht sofort bereitstellt.</summary>
+    internal IStorageItem? StorageItemFromPath(string path)
+    {
+        if (Directory.Exists(path) && StorageProvider.TryGetFolderFromPathAsync(path) is { IsCompletedSuccessfully: true, Result: { } d }) return d;
+        if (File.Exists(path) && StorageProvider.TryGetFileFromPathAsync(path) is { IsCompletedSuccessfully: true, Result: { } f }) return f;
+        return null;
+    }
+
     /// <summary>Ordner wählen – Ersatz für <c>StorageProvider.OpenFolderPickerAsync</c>.</summary>
     internal async Task<IReadOnlyList<IStorageFolder>> PickFolders(FolderPickerOpenOptions o)
     {

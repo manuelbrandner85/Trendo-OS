@@ -343,11 +343,7 @@ public partial class MainWindow
     {
         try
         {
-            if (StorageProvider is { } sp)
-            {
-                if (Directory.Exists(path) && sp.TryGetFolderFromPathAsync(path) is { IsCompletedSuccessfully: true, Result: { } d }) return d;
-                if (File.Exists(path) && sp.TryGetFileFromPathAsync(path) is { IsCompletedSuccessfully: true, Result: { } f }) return f;
-            }
+            if (StorageProvider is not null && StorageItemFromPath(path) is { } item) return item; // Helfer in MainWindow.KidPicker.cs (Wächter T-0764 M)
         }
         catch (Exception e) when (e is NotSupportedException or InvalidOperationException or ArgumentException) { }
         try
