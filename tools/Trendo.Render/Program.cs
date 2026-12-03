@@ -990,7 +990,7 @@ else if (shot == "seite")
             for (var i = 0; i < 500 && !win.CodeTreeProgressText("ce").Contains("Kopiere 13 von", StringComparison.Ordinal); i++) { Thread.Sleep(10); Avalonia.Threading.Dispatcher.UIThread.RunJobs(); }
             win.Show(page);
         }
-        else if (ctDemo is "rahmen" or "fokus") // T-0811: Auswahlrahmen beim Aufziehen (rahmen) bzw. Fokusrahmen getrennt von der Markierung (fokus)
+        else if (ctDemo is "rahmen" or "fokus" or "rahmen-name") // T-0811: Auswahlrahmen beim Aufziehen (rahmen) bzw. Fokusrahmen getrennt von der Markierung (fokus); T-0812: Rahmen neben dem Namen
         {
             foreach (var f in new[] { "README.md", "notizen.txt", "daten.csv", "test_main.py" }) File.WriteAllText(Path.Combine(proj, f), "x\n");
             win.Show(page); Avalonia.Threading.Dispatcher.UIThread.RunJobs();
@@ -1005,6 +1005,14 @@ else if (shot == "seite")
                 win.MouseMove(from); win.MouseDown(from, Avalonia.Input.MouseButton.Left); CtPump();
                 win.MouseMove(new Point((from.X + to.X) / 2, (from.Y + to.Y) / 2), Avalonia.Input.RawInputModifiers.LeftMouseButton); CtPump();
                 win.MouseMove(to, Avalonia.Input.RawInputModifiers.LeftMouseButton); CtPump();
+            }
+            else if (ctDemo == "rahmen-name") // T-0812: im freien Bereich rechts neben „daten.csv“ drücken und bis neben „notizen.txt“ hinunterziehen – Maustaste bleibt gedrückt
+            {
+                Point Beside(string rel) { var b = CtNode(rel); var n = (Control)b.Content!; var r = n.TranslatePoint(new Point(n.Bounds.Width, 0), b)!.Value.X; return b.TranslatePoint(new Point(r + 30, b.Bounds.Height / 2), win)!.Value; }
+                var from = Beside("daten.csv"); var to = Beside("notizen.txt");
+                win.MouseMove(from); win.MouseDown(from, Avalonia.Input.MouseButton.Left); CtPump();
+                win.MouseMove(new Point(from.X + 35, (from.Y + to.Y) / 2), Avalonia.Input.RawInputModifiers.LeftMouseButton); CtPump();
+                win.MouseMove(to + new Point(70, 0), Avalonia.Input.RawInputModifiers.LeftMouseButton); CtPump();
             }
             else // README.md und test_main.py markiert (Strg+Klick), Fokus per Strg+Pfeil auf „daten.csv“ (nicht markiert): Fokusrahmen hell, Markierung Gold
             {

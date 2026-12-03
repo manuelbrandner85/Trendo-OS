@@ -1,0 +1,13 @@
+App gezielt T-0812 (45 Klassen, Trendo.App.Tests.exe -class …), Stand nach H-a-Korrektur
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0788 ECHT: lokale KI (Ollama) – „Personen aus Text“ im offenen Stammbaum, Prüfung, GEDCOM, Rückgängig (nur mit TRENDO_T0788_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0788_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0723 ECHT: lokale KI (Ollama, bestes Modell nach T-0703) ergänzt im Python-Beispielprojekt eine Funktion mit Test → Diff → Ja → echtes unittest → Rückgängig (nur mit TRENDO_CODEKI_ECHT) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_CODEKI_ECHT=<Belegordner> und laufendem Ollama.
+  Finished:    Trendo.App.Tests (ID = '4ed2f2d7d7a79a4be64329e54f938938de817d9f26dffc95fc269ca8bba0e45b')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 228, Errors: 0, Failed: 0, Skipped: 2, Not Run: 0, Time: 434,719s
+Waiting 10 seconds for foreground threads to exit...

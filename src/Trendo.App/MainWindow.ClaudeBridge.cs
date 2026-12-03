@@ -358,6 +358,8 @@ public partial class MainWindow
     async Task BridgeFlushFields()
     {
         if (FocusManager?.GetFocusedElement() is not TextBox tb) return;
+        // T-0812 (H-b): ein Feld, in das die Person während des Schritts selbst geklickt hat, bleibt fokussiert – es ist ihr Feld, nicht Claudes
+        if (_kiUserFocus?.El.TryGetTarget(out var own) == true && ReferenceEquals(own, tb)) return;
         // Fokus auf einen Knopf der Seite (wie ein Klick daneben) – das Feld meldet „verlassen“ und übernimmt den Wert
         var other = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(ActivePageRoot ?? (Control)this).OfType<Button>().FirstOrDefault(b => b.IsEffectivelyVisible && b.IsEffectivelyEnabled && b.Focusable);
         if (other is not null) other.Focus(); else Focus();
@@ -396,6 +398,7 @@ public partial class MainWindow
         // (z. B. ein Feld, in dem sie gerade tippt, oder der Editor) gibt es nach dem Schritt zurück – auch wenn Claude ein Feld gefüllt oder „Felder verlassen“ ihn bewegt hat.
         var outer = _kiActing++ == 0;
         var userFocus = outer ? FocusMarkOf(FocusManager?.GetFocusedElement() as Control) : null;
+        if (outer) { _kiUserFocus = null; KiWatchFocus(); } // T-0812 (H-b): eigene Fokuswechsel der Person während des Schritts
         try
         {
             var guarded = BridgeSnapshot();
@@ -412,8 +415,43 @@ public partial class MainWindow
         finally
         {
             _kiActing--;
-            if (outer) FocusMarkGive(userFocus);
+            if (outer) { var mine = _kiUserFocus; _kiUserFocus = null; KiGiveBackFocus(mine, userFocus); }
         }
+    }
+
+    /// <summary>T-0812 (H-b): Fokus, den die Person während eines Claude-Schritts selbst gesetzt hat (Maus, Tab, Pfeil) – er gilt danach, nicht der von vorher.</summary>
+    FocusMark? _kiUserFocus;
+    bool _kiFocusWatch;
+
+    /// <summary>T-0812 (H-b): Einmal je Fenster – merkt sich während eines Claude-Schritts jeden Fokuswechsel, den die Person selbst auslöst. Claudes Schritte
+    /// (Klick über die Brücke, Feld setzen, Felder verlassen) setzen den Fokus nie per Maus oder Tab, sie zählen hier also nicht.
+    /// T-0812 Korrektur 1: Es zählen nur Wechsel auf der offenen Seite (<see cref="ActivePageRoot"/>). Die Zustimmungskarte, der Chat und das Claude-Dock liegen außerhalb –
+    /// ein Klick auf „Ja, machen“ ist eine Antwort an Claude, kein neuer Arbeitsplatz der Person (die Karte verschwindet danach ohnehin).</summary>
+    void KiWatchFocus()
+    {
+        if (_kiFocusWatch) return;
+        _kiFocusWatch = true;
+        AddHandler(GotFocusEvent, (_, e) =>
+        {
+            if (KiActing && e.NavigationMethod is Avalonia.Input.NavigationMethod.Pointer or Avalonia.Input.NavigationMethod.Tab or Avalonia.Input.NavigationMethod.Directional
+                && e.Source is Control c && OnActivePage(c))
+                _kiUserFocus = FocusMarkOf(c);
+        }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
+    }
+
+    /// <summary>T-0812 Korrektur 1: Liegt das Element auf der offenen Seite (nicht im Claude-Dock, Chat oder auf einer Karte)?</summary>
+    bool OnActivePage(Control c) => ActivePageRoot is { } root && (ReferenceEquals(c, root) || Avalonia.VisualTree.VisualExtensions.GetVisualAncestors(c).Contains(root));
+
+    /// <summary>T-0812: Fokus der Person nach einem Claude-Schritt zurückgeben – als Kette (Korrektur 1): erst der Fokus, den die Person während des Schritts selbst gesetzt hat
+    /// (falls er noch im Fenster sichtbar und fokussierbar ist), sonst der Fokus vom Beginn des Schritts. Geht beides nicht (anderes Dokument, Element weg), behält kein Element der Seite
+    /// den Fokus, das Claudes Schritt dorthin gelegt hat – so landet keine Taste der Person auf einem Knopf oder Feld, das sie nicht gewählt hat. War vorher nichts fokussiert, bleibt alles, wie es ist.</summary>
+    void KiGiveBackFocus(FocusMark? mine, FocusMark? start)
+    {
+        if (mine is not null && FocusMarkGive(mine)) return;
+        var m = start ?? mine;
+        if (m is null || !ReferenceEquals(m, mine) && FocusMarkGive(m)) return;
+        if (FocusManager?.GetFocusedElement() is Visual fe && ActivePageRoot is { } root && (ReferenceEquals(fe, root) || Avalonia.VisualTree.VisualExtensions.GetVisualAncestors(fe).Contains(root)))
+            Focus(); // wie beim Verlassen der Felder: das Fenster selbst – kein Knopf, kein Feld
     }
 
     int _kiActing; // T-0811 Korrektur 3: > 0, solange ein Claude-Schritt läuft
@@ -509,6 +547,7 @@ public partial class MainWindow
             ["seite"] = CurrentView,
             ["dokument"] = BridgeDoc(run)?.Title,
             ["meldung"] = key is not null && _progMsg.TryGetValue(key, out var msg) ? msg : null,
+            ["dateibaum"] = BridgeTreeMsg(), // T-0812 (Punkt 3): vor den Elementen – bei 800 Einträgen wird die Liste gekürzt, die Meldung des Baums bleibt lesbar
             ["elemente"] = items,
             ["texte"] = new JsonArray(texts.Select(x => (JsonNode)x).ToArray()),
         }.ToJsonString();
@@ -522,9 +561,14 @@ public partial class MainWindow
         {
             ["ok"] = true, ["seite"] = CurrentView,
             ["meldung"] = key is not null && _progMsg.TryGetValue(key, out var msg) ? msg : null,
+            ["dateibaum"] = BridgeTreeMsg(),
             ["status"] = key is not null && doc is not null ? Programs[key].Status?.Invoke(doc) : null,
         }.ToJsonString());
     }
+
+    /// <summary>T-0812 (Punkt 3): Meldung des Dateibaums im Code-Editor (dieselbe Zeile, die unter dem Baum steht) – der Code-Editor ist kein Programm und hat
+    /// sonst keine „meldung“ für Claude; null = keine.</summary>
+    string? BridgeTreeMsg() => CurrentView == CEK && _ctState.TryGetValue("ce", out var s) && s.Msg.Length > 0 ? s.Msg : null;
 
     McpResult BridgeShot()
     {

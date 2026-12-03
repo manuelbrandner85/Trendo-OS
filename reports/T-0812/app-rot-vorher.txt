@@ -1,0 +1,70 @@
+App-Tests T0812DateibaumRest_Ui auf main cb5f43c6e (eigener Arbeitsbaum, nur die endgültigen Testdateien dazu)
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0812 Punkt 1: Rahmen rechts neben dem Namen aufziehen – ohne Strg ersetzt er, mit Strg schaltet er um (auch bei Einzelauswahl); öffnet nichts, startet kein Ziehen; auch in Code mit KI [FAIL]
+      Assert.Equal() Failure: Collections differ
+                          ↓ (pos 1)
+      Expected: ["b.txt", "main.py"]
+      Actual:   ["b.txt"]
+      Stack Trace:
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(112,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.<>c__DisplayClass23_0.<Band_beside_name_with_and_without_ctrl>b__0()
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(64,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.Band(MainWindow w, Point from, Point to, RawInputModifiers m, Action whileDown)
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(109,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.Band_beside_name_with_and_without_ctrl()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0812 Punkt 2: Strg+Umschalt+Pfeil/Pos1/Ende/Bild nimmt den Bereich vom Anker zur Auswahl dazu, die übrige Auswahl bleibt; Umschalt allein ersetzt weiter [FAIL]
+      Assert.Equal() Failure: Collections differ at index 0
+                 ↓ (pos 0)
+      Expected: "a.txt"
+      Actual:   "f00.txt"
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(232,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.Ctrl_shift_keys_add_range()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0812 Punkt 1: in einem langen Baum beginnt der Rahmen neben einem Namen oben und scrollt am unteren Rand mit (ohne ans Ende scrollen zu müssen) [FAIL]
+      Assert.True() Failure
+      Expected: True
+      Actual:   False
+      Stack Trace:
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(158,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.<>c__DisplayClass24_0.<Band_beside_name_auto_scroll>b__0()
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(64,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.Band(MainWindow w, Point from, Point to, RawInputModifiers m, Action whileDown)
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(156,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.Band_beside_name_auto_scroll()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0812 Punkt 4 H-a: Wechselt Claude in ein anderes Dokument, landet der gemerkte Fokus nicht im gleichnamigen Feld des neuen Dokuments – Tippen ändert es nicht; bei demselben Dokument kommt er zurück [FAIL]
+      Fokus im gleichnamigen Feld des neuen Dokuments: TextBox „prog-title“
+      Stack Trace:
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(360,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.Claude_opens_other_file_focus_not_in_new_document()
+        --- End of stack trace from previous location ---
+    T-0812 Punkt 4 H-c: Klickt Claude im Baum, während die Person im Baum steht, behält die Person den Tastaturfokus im Baum – Pfeiltasten wirken sofort [FAIL]
+      Fokus nicht im Baum: nichts
+      Stack Trace:
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(428,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.Claude_click_in_tree_keeps_person_tree_focus()
+        --- End of stack trace from previous location ---
+    T-0812 Punkt 4 H-b: Klickt die Person während Claude auf Zustimmung wartet in ein Feld, bleibt der Fokus danach dort (nicht im alten Feld, nicht auf einem Knopf) [FAIL]
+      Fokus liegt auf TextArea „“ statt im Feld, in das die Person geklickt hat
+      Stack Trace:
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(403,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.Person_focus_during_consent_wait_wins()
+        --- End of stack trace from previous location ---
+    T-0812 Punkt 3: „Bereich markieren …“ über mehr als 800 Einträge – Claude bekommt über die Brücke die Grenze („nur die ersten 800 von …“), nichts still gekürzt; Hinweis unter dem Baum, „Alle markieren“ nennt die Grenze [FAIL]
+      System.InvalidOperationException : kein Hinweis auf weitere Einträge im Code-Editor
+      Stack Trace:
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(302,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.Claude_range_beyond_800_names_limit()
+        --- End of stack trace from previous location ---
+    T-0812 Punkt 2: Mac-Stil – ⌘+Umschalt+Pfeil nimmt den Bereich dazu; Windows-Stil: Windows-Taste+Umschalt nicht [FAIL]
+      Assert.Equal() Failure: Collections differ at index 0
+                 ↓ (pos 0)
+      Expected: "a.txt"
+      Actual:   "b.txt"
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(279,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.Mac_cmd_shift_adds_range()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Finished:    Trendo.App.Tests (ID = 'f67b326aeb5dfdacabe8d342715924338bade217f1d23680551462adea3ae9fc')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 9, Errors: 0, Failed: 8, Skipped: 0, Not Run: 0, Time: 11,181s

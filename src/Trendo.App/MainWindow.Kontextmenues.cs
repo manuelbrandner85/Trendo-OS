@@ -237,7 +237,7 @@ public partial class MainWindow
             new("copy-to", Many("Kopieren nach …"), () => CtStartAsk(h, "kopieren"), Enabled: Item, Tip: "Zielordner im Projekt eingeben. Mit der Maus: mit gedrückter Strg-Taste auf einen Ordner ziehen."),
             MenuCmd.Separator,
             // T-0810: Mehrfachauswahl – mit der Maus Strg+Klick (Mac ⌘-Klick) bzw. Umschalt+Klick; „Mehrere markieren …“ für Tastatur und Claude (Namen nennen)
-            new("select-all", "Alle markieren", () => { CodeTreeSelectAll(h.Prefix); h.Message?.Invoke(s.Msg); }, "Strg+A"),
+            new("select-all", "Alle markieren", () => { CodeTreeSelectAll(h.Prefix); h.Message?.Invoke(s.Msg); if (CtIndex(h.Prefix)?.Nodes.Count >= CtDrawMax) h.Rerender(); }, "Strg+A"), // T-0812: gekürzter Baum – Grenze sichtbar unter dem Baum
             new("select", "Mehrere markieren …", () => CtStartAsk(h, "markieren"), Tip: "Namen im Projekt eingeben, getrennt durch Komma, z. B. „main.py, src/hilfe.py“. Mit der Maus: Strg+Klick bzw. Umschalt+Klick."),
             // T-0811: Bereich nach Namen („a.txt bis src/hilfe.py“) – für Tastatur und Claude; markiert nur, ändert nichts auf der Platte
             new("select-range", "Bereich markieren …", () => CtStartAsk(h, "bereich"), Tip: "Anfang und Ende im Projekt nennen, z. B. „a.txt bis src/hilfe.py“. Mit der Maus: im leeren Bereich einen Rahmen aufziehen; mit der Tastatur: Umschalt+Pfeil."),

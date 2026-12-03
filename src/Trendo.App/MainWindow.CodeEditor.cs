@@ -571,7 +571,8 @@ public partial class MainWindow
         {
             tree.Children.Add(new TextBlock { Text = Path.GetFileName(_ceRoot).ToUpperInvariant(), Foreground = gold, FontSize = 11, FontWeight = FontWeight.SemiBold, Margin = new Thickness(4, 0, 0, 6) });
             var i = 0;
-            foreach (var e in CodeProject.Tree(_ceRoot, _ceCollapsed).Take(800))
+            var all = CodeProject.Tree(_ceRoot, _ceCollapsed, 4001); // T-0812 (Punkt 3): mitzählen – der Baum zeigt höchstens 800 und sagt, wie viele fehlen
+            foreach (var e in all.Take(CtDrawMax))
             {
                 var en = e; var open = _ceFiles.Any(f => f.Path == e.Path); var active = CodeActiveFile == e.Path;
                 var icon = e.IsDir ? (_ceCollapsed.Contains(e.Path) ? "▸ 📁" : "▾ 📂") : CodeIcon(e.Name);
@@ -583,6 +584,7 @@ public partial class MainWindow
                 b.Click += (_, _) => Try(CEK, () => { if (CodeTreeClick("ce", en.Path)) return; /* T-0810: Strg/Umschalt+Klick = markieren */ CodeTreeSelect("ce", en.Path); if (en.IsDir) { if (!_ceCollapsed.Remove(en.Path)) _ceCollapsed.Add(en.Path); } else CodeOpenFile(en.Path); Show(CEK); });
                 tree.Children.Add(b); // Rechtsklick: ein Menü für den ganzen Baum (CodeTreeHook) – es wirkt auf den Knoten unter der Maus
             }
+            if (CtMoreLine("ce", all.Count, all.Count >= 4001) is { } more) tree.Children.Add(more);
         }
         var left = new Border { Name = "ce-explorer", Width = 250, Background = panelBg, BorderBrush = edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(6, 8), Margin = new Thickness(0, 0, 8, 0),
             Child = new DockPanel { Children = { CtCountLine("ce"),new ScrollViewer { Content = CtBandLayer("ce", tree) } } } }; // T-0811: Ebene für den Auswahlrahmen, Statuszeile „5 markiert“

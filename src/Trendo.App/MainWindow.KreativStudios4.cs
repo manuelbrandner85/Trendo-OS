@@ -537,7 +537,7 @@ public partial class MainWindow
         var entries = CodeProject.Tree(root, _caCollapsed, 4000);
         _caFileCount = entries.Count(e => !e.IsDir);
         var i = 0;
-        foreach (var e in entries.Take(800))
+        foreach (var e in entries.Take(CtDrawMax))
         {
             var en = e; var openFile = !e.IsDir && string.Equals(e.Path, _caDocFile, StringComparison.OrdinalIgnoreCase);
             var b = new CtTreeButton { Name = "ca-node-" + i++, Background = openFile ? Brush.Parse("#2A3A55") : Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(6 + 14 * e.Depth, 3, 6, 3), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
@@ -553,7 +553,7 @@ public partial class MainWindow
             });
             tree.Children.Add(b);
         }
-        if (entries.Count > 800) tree.Children.Add(P($"… und {entries.Count - 800} weitere – im Code-Editor alle.", Muted, 11));
+        if (CtMoreLine("ca", entries.Count, entries.Count >= 4000) is { } more) tree.Children.Add(more); // T-0812 (Punkt 3): ehrlich – auch der Code-Editor zeigt höchstens 800
         var left = KrCard(new StackPanel { Spacing = 6, Children = { H(Path.GetFileName(root.TrimEnd(Path.DirectorySeparatorChar)), 14), new ScrollViewer { MaxHeight = 620, Content = CtBandLayer("ca", tree) }, CtCountLine("ca") } }, "ca-tree-card"); // T-0811: Auswahlrahmen, Statuszeile
         CodeTreeHook(ctHost, left);
 
