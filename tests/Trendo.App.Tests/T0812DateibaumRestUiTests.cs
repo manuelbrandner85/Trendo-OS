@@ -410,6 +410,77 @@ public class T0812DateibaumRest_Ui
         finally { w.ClaudeConsentOverride = null; w.Close(); }
     }
 
+    [AvaloniaFact(DisplayName = "T-0812 Korrektur 1: Echte Zustimmungskarte im Claude-Bereich – „Ja, machen“ per Mausklick bzw. Tab+Eingabe; danach steht der Fokus wieder im Editor bzw. im Baum (nicht „nichts“)")]
+    public async Task Real_consent_card_gives_focus_back()
+    {
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        var proj = Project(root);
+        MainWindow.ClaudeStatusOverride = () => Task.FromResult(new ClaudeCode.Status(true, true, "claude.ai", "max", @"C:\x\claude.exe"));
+        try
+        {
+            var check = w.ClaudeCheck(true); while (!check.IsCompleted) { Settle(); await Task.Delay(20); } await check;
+            w.CodeOpenFolder(proj); w.Show("code"); Settle();
+            w.ClaudeDockToggle(w.ClaudeStudioOf("code")); w.Show("code"); Settle();
+            if (w.Windows.Active?.Id is { } wid && w.ClaudeDockIsMax(wid)) w.Find<Button>("claude-dock-max").Press();
+            w.Show("code"); Settle();
+            var folder = Path.Combine(root, "bruecke"); Directory.CreateDirectory(folder);
+            var m = w.ClaudeBridgeForTest(folder, "code", withDock: true); // Rückfragen kommen als echte Karte im Claude-Bereich, keine nachgebildete Zustimmung
+            var answered = new HashSet<Button>();
+            // Ein Claude-Schritt über die echte Brücke; erscheint die Zustimmungskarte, beantwortet die Person sie selbst (answer).
+            async Task<JsonObject> Step(string tool, JsonObject args, Action<Button> answer)
+            {
+                var t = m.HandleAsync(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = "tools/call", ["params"] = new JsonObject { ["name"] = tool, ["arguments"] = args } });
+                for (var i = 0; i < 2000 && !t.IsCompleted; i++)
+                {
+                    Settle(); await Task.Delay(2);
+                    if (w.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "claude-consent-yes" && b.IsEffectivelyVisible) is { } yes && answered.Add(yes)) answer(yes);
+                }
+                if (!t.IsCompleted)
+                {
+                    w.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "claude-consent-no")?.Press();
+                    for (var i = 0; i < 200 && !t.IsCompleted; i++) { Settle(); await Task.Delay(5); }
+                    Assert.Fail(tool + ": Schritt endete nicht (Antwort der Person kam nicht an)");
+                }
+                Settle();
+                var r = (await t)!["result"]!.AsObject();
+                Assert.False((bool)r["isError"]!, tool + ": " + Text(r));
+                return r;
+            }
+            void Mouse(Button yes) => ClickAt(w, yes); // echter Mausklick: der Knopf bekommt den Fokus, die Karte verschwindet danach
+            void TabEnter(Button yes) { yes.Focus(NavigationMethod.Tab); Settle(); Assert.Same(yes, Focused(w)); Key(w, Avalonia.Input.Key.Enter); }
+            static AvaloniaEdit.Editing.TextArea Area(MainWindow w) =>
+                (w.GetLogicalDescendants().OfType<AvaloniaEdit.TextEditor>().FirstOrDefault(e => e.Name == "ce-editor" && e.IsEffectivelyVisible) ?? throw new InvalidOperationException("Editor fehlt")).TextArea;
+
+            // 1) Die Person schreibt im Editor; Claude benennt a.txt um; jede Rückfrage beantwortet die Person mit der Maus
+            ClickAt(w, Node(w, "ce", "main.py"));
+            Area(w).Focus(); Settle();
+            await Step("klicken", Ziel(Node(w, "ce", "a.txt").Name!), Mouse);
+            Area(w).Focus(); Settle();
+            await Step("klicken", Ziel("ce-tree-rename"), Mouse);
+            Assert.True(Focused(w) is AvaloniaEdit.Editing.TextArea, "Maus (Umbenennen): Fokus liegt auf " + Describe(Focused(w)) + " statt im Editor");
+            await Step("feld_setzen", Feld("ce-tree-name", "a2.txt"), Mouse);
+            await Step("klicken", Ziel("ce-tree-name-ok"), Mouse);
+            Assert.True(File.Exists(Path.Combine(proj, "a2.txt")), w.CodeTreeMessage("ce"));
+            Assert.True(answered.Count >= 1, "keine Zustimmungskarte erschienen");
+            Assert.True(Focused(w) is AvaloniaEdit.Editing.TextArea, "Maus: Fokus liegt auf " + Describe(Focused(w)) + " statt im Editor");
+            var n1 = answered.Count;
+
+            // 2) Die Person steht im Baum auf b.txt; Claude benennt um; die Person bestätigt mit Tab auf „Ja, machen“ und Eingabe
+            ClickAt(w, Node(w, "ce", "b.txt"));
+            Assert.Same(Node(w, "ce", "b.txt"), Focused(w));
+            await Step("klicken", Ziel("ce-tree-rename"), TabEnter);
+            await Step("feld_setzen", Feld("ce-tree-name", "bb.txt"), TabEnter);
+            await Step("klicken", Ziel("ce-tree-name-ok"), TabEnter);
+            Assert.True(File.Exists(Path.Combine(proj, "bb.txt")), w.CodeTreeMessage("ce"));
+            Assert.True(answered.Count > n1, "keine Zustimmungskarte erschienen (Tab+Eingabe)");
+            Assert.True(Focused(w) is Button { Name: { } n } && n.StartsWith("ce-node-", StringComparison.Ordinal), "Tab+Eingabe: Fokus liegt auf " + Describe(Focused(w)) + " statt im Baum");
+            var sel = w.CodeTreeSelection("ce").ToArray();
+            Key(w, Avalonia.Input.Key.Down);
+            Assert.NotEqual(sel, w.CodeTreeSelection("ce").ToArray()); // Pfeiltasten wirken sofort im Baum
+        }
+        finally { MainWindow.ClaudeStatusOverride = null; w.Close(); }
+    }
+
     [AvaloniaFact(DisplayName = "T-0812 Punkt 4 H-c: Klickt Claude im Baum, während die Person im Baum steht, behält die Person den Tastaturfokus im Baum – Pfeiltasten wirken sofort")]
     public async Task Claude_click_in_tree_keeps_person_tree_focus()
     {

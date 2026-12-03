@@ -1,0 +1,13 @@
+Korrektur 1: Real_consent_card_gives_focus_back auf main cb5f43c6e (Gegenprobe; Teil 1 Maus/Editor besteht dort, Teil 2 Baum scheitert am dort noch offenen H-c)
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0812 Korrektur 1: Echte Zustimmungskarte im Claude-Bereich – „Ja, machen“ per Mausklick bzw. Tab+Eingabe; danach steht der Fokus wieder im Editor bzw. im Baum (nicht „nichts“) [FAIL]
+      Tab+Eingabe: Fokus liegt auf Button „auftrag-pruefen“ statt im Baum
+      Stack Trace:
+        tests\Trendo.App.Tests\T0812DateibaumRestUiTests.cs(476,0): at Trendo.App.Tests.T0812DateibaumRest_Ui.Real_consent_card_gives_focus_back()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '2eaf566a3a3ca89e74e82ec779fa162f285d35c41921324616c6c6ebd7c45373')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 6,026s
