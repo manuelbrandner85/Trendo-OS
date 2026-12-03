@@ -75,7 +75,7 @@ public partial class MainWindow
     bool _ctFocusWatch;
     FocusMark? _ctOtherFocus; // Korrektur 2/3: zuletzt fokussiertes fremdes Element (z. B. „ce-new-name“, die Eingabefläche des Editors) – baut das Neuzeichnen die Seite neu, bekommt es den Fokus zurück
 
-    static readonly IBrush CtBandFill = new SolidColorBrush(Color.FromArgb(0x38, 0xF5, 0xB8, 0x3D)); // Dunkel-Gold, halbtransparent
+    static readonly IBrush CtBandFill = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromArgb(0x38, 0xF5, 0xB8, 0x3D)); // Dunkel-Gold, halbtransparent; unveränderlich (Wächter T-0801 P6)
     static readonly IBrush CtFocusBrush = Brush.Parse("#C9B27A"); // Fokusrahmen: helles Gold, deutlich anders als die Markierung
     static readonly IBrush CtSingleBack = Brush.Parse("#1F2633"); // gewählt (Einzelauswahl), wie bisher beim Neuzeichnen
     static readonly StringComparer CtCmp = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
