@@ -1,6 +1,6 @@
 # Produktion – Testergebnisse
 
-Studio: Großprojekte umsetzen (X-01) · Bereich: KI & Automatik · Seite: `produktion` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Großprojekte umsetzen (X-01) · Bereich: KI & Automatik · Seite: `produktion` · Stand: 0.9.129 (Stand ddc303c)
 
 Lauf: `api.trx, app.trx, core.trx`
 

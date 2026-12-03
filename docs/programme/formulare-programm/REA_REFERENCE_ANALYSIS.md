@@ -1,6 +1,6 @@
 # Formulare ausfüllen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Formulare ausfüllen (STUDIO-FORMS-01) · Bereich: Arbeiten & Büro · Seite: `formulare-programm` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Formulare ausfüllen (STUDIO-FORMS-01) · Bereich: Arbeiten & Büro · Seite: `formulare-programm` · Stand: 0.9.129 (Stand ddc303c)
 
 Analyse: [Vorbild-Analyse Formulare: Adobe Fill & Sign, Xodo, PDF-XChange (Clean-Room)](../../../docs/claude/vorbilder/buero-fill-sign-xodo.md)
 

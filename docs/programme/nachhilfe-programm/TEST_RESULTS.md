@@ -1,6 +1,6 @@
 # Nachhilfe mit KI – Testergebnisse
 
-Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite: `nachhilfe-programm` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite: `nachhilfe-programm` · Stand: 0.9.129 (Stand ddc303c)
 
 Lauf: `api.trx, app.trx, core.trx`
 

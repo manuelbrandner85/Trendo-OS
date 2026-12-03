@@ -1,5 +1,5 @@
 # Recherche mit Quellen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Recherche mit Quellen (STUDIO-CITE-01) · Bereich: KI & Automatik · Seite: `quellen-programm` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Recherche mit Quellen (STUDIO-CITE-01) · Bereich: KI & Automatik · Seite: `quellen-programm` · Stand: 0.9.129 (Stand ddc303c)
 
 Für dieses Programm ist noch keine Vorbild-Analyse dokumentiert.

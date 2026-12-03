@@ -1,6 +1,6 @@
 # Dokumente scannen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Dokumente scannen (STUDIO-DOCSCAN-01) · Bereich: Arbeiten & Büro · Seite: `scannen-programm` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Dokumente scannen (STUDIO-DOCSCAN-01) · Bereich: Arbeiten & Büro · Seite: `scannen-programm` · Stand: 0.9.129 (Stand ddc303c)
 
 Analyse: [Vorbild-Analyse Scannen: Microsoft Lens, Adobe Scan, NAPS2 (Clean-Room)](../../../docs/claude/vorbilder/scannen-lens-adobe-naps2.md)
 

@@ -1,6 +1,6 @@
 # Trendo Text – Testergebnisse
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.129 (Stand ddc303c)
 
 Lauf: `api.trx, app.trx, core.trx`
 

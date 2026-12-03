@@ -1,6 +1,6 @@
 # Bilder erkennen – Testergebnisse
 
-Studio: Bilder erkennen (STUDIO-VISION-01) · Bereich: KI & Automatik · Seite: `bilder-erkennen-programm` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Bilder erkennen (STUDIO-VISION-01) · Bereich: KI & Automatik · Seite: `bilder-erkennen-programm` · Stand: 0.9.129 (Stand ddc303c)
 
 Lauf: `api.trx, app.trx, core.trx`
 

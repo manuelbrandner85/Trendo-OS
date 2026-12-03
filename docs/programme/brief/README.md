@@ -1,6 +1,6 @@
 # Briefe schreiben – Produktionspaket
 
-Studio: Briefe schreiben (STUDIO-LETTER-01) · Bereich: Arbeiten & Büro · Seite: `brief` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Briefe schreiben (STUDIO-LETTER-01) · Bereich: Arbeiten & Büro · Seite: `brief` · Stand: 0.9.129 (Stand ddc303c)
 
 Arbeitsfläche: Briefseite nach DIN 5008, Texteditor  
 Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test PC_VERIFIED (Beleg reports/w1/pc/README.md; Lauf: 46 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

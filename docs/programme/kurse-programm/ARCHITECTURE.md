@@ -1,6 +1,6 @@
 # Kurse erstellen – Architektur
 
-Studio: Kurse erstellen (STUDIO-COURSE-01) · Bereich: Wissen & Lernen · Seite: `kurse-programm` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Kurse erstellen (STUDIO-COURSE-01) · Bereich: Wissen & Lernen · Seite: `kurse-programm` · Stand: 0.9.129 (Stand ddc303c)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.QuizKurse.cs`

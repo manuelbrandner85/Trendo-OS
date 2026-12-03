@@ -1,6 +1,6 @@
 # Bildbearbeitung – Funktionsmatrix
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `bild` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `bild` · Stand: 0.9.129 (Stand ddc303c)
 
 Quelle: `docs/spec/kataloge/CORE-08_KATALOG.md`
 

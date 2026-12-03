@@ -1,8 +1,8 @@
 # Code mit KI – Testplan
 
-Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.129 (Stand ddc303c)
 
-22 Tests sprechen dieses Programm an.
+26 Tests sprechen dieses Programm an.
 
 - Code mit KI: Ordner öffnen, Datei bearbeiten und speichern, Schnappschuss und Zeilen-Diff, Tests erst nach zweitem Klick, Exporte
 - T-0688 Code mit KI: ohne Claude-Anmeldung klare Meldung, keine Datei geändert, keine Sicherung offen
@@ -26,3 +26,7 @@ Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `cod
 - T-0810 K2 M1-Rest: Zustimmung zu „Ja, endgültig löschen“ nennt alle 3 Einträge und „endgültig … nicht rückgängig“; ohne Ja bleibt alles
 - T-0810 K3 H: Code mit KI – Rettung entsteht unter freiem Namen (belegter Name übersprungen), nichts überschrieben
 - T-0810 Punkt 4: Claude markiert mehrere über „Mehrere markieren …“ (ohne Zustimmung, ändert nichts), Löschen aller und Abbrechen eines laufenden Kopierens nur mit Zustimmung
+- T-0811 K1 H6: Strg+Leertaste in einem Baum verschluckt nicht die Leertaste im anderen Baum
+- T-0811 Punkt 1: Rahmen im leeren Bereich aufziehen markiert alle berührten Einträge (Dunkel-Gold, halbtransparent); mit Strg dazu/umschalten; öffnet nichts
+- T-0811 Punkt 2: Pfeil rechts/links klappt auf/zu bzw. springt zum ersten Eintrag/Eltern-Ordner, Eingabe öffnet bzw. klappt; Fokus bleibt nach dem Neuzeichnen
+- T-0811 Punkt 3: Claude markiert einen Bereich („src/hilfe.py bis b.txt“) ohne Zustimmung – Löschen danach weiter nur mit Zustimmung

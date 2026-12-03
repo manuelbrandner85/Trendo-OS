@@ -1,6 +1,6 @@
 # Aufgaben – Architektur
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `aufgaben` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `aufgaben` · Stand: 0.9.129 (Stand ddc303c)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

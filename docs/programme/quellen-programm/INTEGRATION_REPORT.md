@@ -1,6 +1,6 @@
 # Recherche mit Quellen – Einbindung in Trendo OS
 
-Studio: Recherche mit Quellen (STUDIO-CITE-01) · Bereich: KI & Automatik · Seite: `quellen-programm` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Recherche mit Quellen (STUDIO-CITE-01) · Bereich: KI & Automatik · Seite: `quellen-programm` · Stand: 0.9.129 (Stand ddc303c)
 
 - Seite `quellen-programm` im Studio „Recherche mit Quellen“ (KI & Automatik) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

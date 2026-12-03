@@ -1,6 +1,6 @@
 # Kleidung & Produkte – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Kleidung & Produkte entwerfen (SPEC-08) · Bereich: Kreativ & Medien · Seite: `mode-programm` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Kleidung & Produkte entwerfen (SPEC-08) · Bereich: Kreativ & Medien · Seite: `mode-programm` · Stand: 0.9.129 (Stand ddc303c)
 
 Analyse: [Vorbild-Analyse Kleidung: Seamly2D, Valentina, CLO 3D (Clean-Room)](../../../docs/claude/vorbilder/mode-seamly2d.md)
 

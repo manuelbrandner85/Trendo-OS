@@ -1,6 +1,6 @@
 # Selbstheilung – Einbindung in Trendo OS
 
-Studio: Einrichten & Reparieren (X-02) · Bereich: System & Sicherheit · Seite: `heilung` · Stand: 0.9.128 (Stand 01b0e3a)
+Studio: Einrichten & Reparieren (X-02) · Bereich: System & Sicherheit · Seite: `heilung` · Stand: 0.9.129 (Stand ddc303c)
 
 - Seite `heilung` im Studio „Einrichten & Reparieren“ (System & Sicherheit) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein
