@@ -113,7 +113,7 @@ public partial class MainWindow
         CtRun(h, () => { s.Ask = null; s.AskPath = null; s.Bad = false; s.Msg = ""; CodeTreeOps.TransferPrecheck(h.Root, items, dir, copy); ok = true; }, rerender: false);
         if (!ok) { h.Rerender(); return; }
         s.Queue = [.. items]; s.QueueDir = dir; s.QueueCopy = copy; s.QueueDone = [];
-        s.Job = new CtJob(copy || items.Any(x => !CodeTreeOps.UnderOrSame(h.Root, x)), CodeTreeCopyPace) { Total = items.Count, Root = h.Root, Sources = [.. items] };
+        s.Job = new CtJob(copy || items.Any(x => !CodeTreeOps.UnderOrSame(h.Root, x)), CodeTreeCopyPace) { Total = items.Count, Root = h.Root, Sources = [.. items], TargetDir = dir };
         CtQueueRun(h, CodeTreeOps.Clash.Ask);
     }
 

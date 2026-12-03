@@ -512,6 +512,14 @@ public partial class MainWindow
             (old, now) =>
             {
                 if (_caDocFile is null || !CtUnder(_caDocFile, old)) return;
+                if (now is null && _caDoc is not null && _caDoc.Text != _caSaved) // T-0810 Korrektur 2: während eines Hintergrund-Auftrags geändert und dann ersetzt – Änderungen unter neuem Namen sichern, nie überschreiben
+                {
+                    var dir = Path.GetDirectoryName(_caDocFile) is { } pd && Directory.Exists(pd) ? pd : root;
+                    var keep = Path.Combine(dir, CodeTreeOps.Suggest(dir, Path.GetFileName(_caDocFile)));
+                    using (var w = new StreamWriter(new FileStream(keep, FileMode.CreateNew, FileAccess.Write))) w.Write(_caDoc.Text);
+                    _progMsg[CodeAiKey] = $"„{Path.GetFileName(_caDocFile)}“ wurde ersetzt, während du es geändert hast – deine Änderungen sind als „{Path.GetFileName(keep)}“ gesichert.";
+                    _caDocFile = keep; _caDoc.FileName = keep; _caSaved = _caDoc.Text; d.Set("file", keep, "Datei"); return;
+                }
                 if (now is null) { _caDoc = null; _caDocFile = null; _caSaved = null; d.Set("file", "", "Datei"); return; }
                 _caDocFile = now + _caDocFile[Path.TrimEndingDirectorySeparator(old).Length..]; if (_caDoc is not null) _caDoc.FileName = _caDocFile; d.Set("file", _caDocFile, "Datei");
             }, Message: m => _progMsg[CodeAiKey] = m, Expand: p => _caCollapsed.Remove(p)); // T-0806 Gegenprüfung M1: Programm-Meldung nennt das Ergebnis der Baum-Aktion

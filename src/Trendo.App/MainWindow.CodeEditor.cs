@@ -61,15 +61,17 @@ public partial class MainWindow
 
     public void CodeSave(bool all = false)
     {
+        var blocked = new List<string>();
         foreach (var f in all ? _ceFiles : _ceFiles.Skip(Math.Max(0, _ceActive)).Take(_ceActive >= 0 ? 1 : 0))
         {
             if (!f.Dirty) continue;
-            if (CtBusyWith(f.Path) is { } busy) { _ceOut = busy; return; } // T-0810 Korrektur 1 (H3): nicht in eine Datei schreiben, die gerade verschoben wird
+            if (CtBusyWith(f.Path) is { } busy) { blocked.Add(busy); continue; } // T-0810 Korrektur 1 (H3) / Korrektur 2 (H9): nicht in eine Datei schreiben, die gerade verschoben wird – die übrigen trotzdem speichern
             UserFile(f.Path); // T-0764 (12. Prüfrunde): Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
             CodeProject.WriteText(f.Path, f.Doc.Text); f.Saved = f.Doc.Text; CodeDrafts.Delete(_core.DataRoot, f.Path, ProgLocks);
             _core.Audit.Append(Principal.LocalOwner.Name, "code.save", Path.GetFileName(f.Path));
         }
-        _ceOut = all ? "Alle Dateien gespeichert." : CodeActiveFile is { } a ? $"„{Path.GetFileName(a)}“ gespeichert." : "Keine Datei offen.";
+        _ceOut = blocked.Count > 0 ? (all ? "Die übrigen Dateien sind gespeichert. " : "") + string.Join(" ", blocked)
+            : all ? "Alle Dateien gespeichert." : CodeActiveFile is { } a ? $"„{Path.GetFileName(a)}“ gespeichert." : "Keine Datei offen.";
     }
 
     public void CodeClose(int i)
@@ -100,6 +102,13 @@ public partial class MainWindow
         {
             var f = _ceFiles[i];
             if (!CtUnder(f.Path, old)) continue;
+            if (now is null && f.Dirty) // T-0810 Korrektur 2: während eines Hintergrund-Auftrags geändert und dann ersetzt – Änderungen nie still verwerfen
+            {
+                var dir = Path.GetDirectoryName(f.Path) is { } pd && Directory.Exists(pd) ? pd : _ceRoot ?? Path.GetDirectoryName(f.Path)!;
+                var keep = Path.Combine(dir, CodeTreeOps.Suggest(dir, Path.GetFileName(f.Path)));
+                _ceOut = $"„{Path.GetFileName(f.Path)}“ wurde ersetzt, während du es geändert hast – deine Änderungen sind als „{Path.GetFileName(keep)}“ offen (noch nicht gespeichert). Was tun: speichern oder schließen.";
+                f.Path = keep; f.Doc.FileName = keep; f.Saved = "\u0000"; /* nie gleich dem Text: bleibt „ungespeichert“ */ continue;
+            }
             if (now is null) { _ceFiles.RemoveAt(i); if (_ceActive >= _ceFiles.Count || _ceActive > i) _ceActive = Math.Max(-1, _ceActive - 1); continue; }
             f.Path = now + f.Path[Path.TrimEndingDirectorySeparator(old).Length..]; f.Doc.FileName = f.Path;
         }

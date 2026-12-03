@@ -93,8 +93,8 @@
 - Große Ordner kopiert Trendo jetzt im Hintergrund: Ein Balken zeigt, wie viele Einträge und wie viel schon kopiert ist und welche Datei gerade dran ist. „Abbrechen“ hinterlässt keine halbe Kopie. Ordner bis 500 000 Einträge.
 - Claude kann über „Mehrere markieren …“ mehrere Einträge auswählen; Löschen, Verschieben und Abbrechen macht Claude nur, wenn du zustimmst – und die Frage nennt, wie viele Einträge es sind und welche.
 - „Ja, endgültig löschen“ (auf Laufwerken ohne Papierkorb) löscht genau das, was in der Frage steht – sonst nichts.
-- Öffnest du während des Kopierens ein anderes Projekt oder schließt Trendo, wird der Auftrag sauber abgebrochen; es bleibt keine halbe Kopie liegen, und Trendo sagt, in welchem Projekt abgebrochen wurde.
-- Eine Datei, die gerade verschoben wird, lässt sich erst danach speichern – so geht nichts verloren.
+- Öffnest du während des Kopierens ein anderes Projekt oder schließt Trendo, wird der Auftrag sauber abgebrochen; es bleibt keine halbe Kopie liegen, und Trendo sagt, in welchem Projekt abgebrochen wurde. (Trendo wartet dafür höchstens 15 Sekunden.)
+- Eine Datei, die gerade verschoben, kopiert oder ersetzt wird, lässt sich erst danach speichern; „Alles speichern“ speichert die übrigen und nennt die gesperrte. Ändert man eine Datei, die dabei ersetzt wird, bleiben die Änderungen unter neuem Namen („a (2).txt“) erhalten – es geht nichts verloren.
 - **Ehrlich:** Bricht man ein Verschieben ab, bleibt das schon Verschobene am neuen Platz – Trendo sagt, wie viele es sind, und Strg+Z holt sie zurück. Geht mitten drin etwas schief (z. B. eine Datei ist in einem anderen Programm offen), steht in der Meldung, was schon erledigt ist. Ob der Explorer beim Hineinziehen wirklich kopiert, entscheidet am Ende der Explorer (mit Umschalt verschiebt er) – Trendo löscht nie selbst und sagt es, wenn das andere Programm verschoben hat. Geprüft im Testfenster ohne Bildschirm; das echte Ziehen in den Explorer ist nicht von Hand nachgeprüft. Kein Aufziehen eines Auswahlrahmens im Baum.
 
 ## Korrektur 1 (Gegenprüfung „Nachbessern“, Stand 90aec4de6)
@@ -117,5 +117,23 @@
 - Geändert zusätzlich: `src/Trendo.App/MainWindow.ClaudeBridge.cs`, `src/Trendo.App/MainWindow.ClaudeOperate.cs`, `src/Trendo.App/MainWindow.axaml.cs` (je 1 Zeile); neu `tests/Trendo.App.Tests/T0810Korrektur1UiTests.cs`.
 - Nicht geprüft: Abbrechen mitten in einer großen Datei über `CopyFileEx` (zu schnell für einen sicheren Test; Abbrechen vor der Datei ist geprüft); Schließen mit einem Auftrag, dessen Rückbau länger als 15 s braucht.
 
+## Korrektur 2 (Prüfrunde 2 „Nachbessern“, Stand c7328c977)
+| Befund | Was war (Beleg) | Was ist jetzt | Test (vorher rot → jetzt grün) |
+|---|---|---|---|
+| **M1-Rest** Zustimmung zu „Ja, endgültig löschen“ | Karte „eine Datei im Projekt löschen (Knopf „Ja, endgültig …“)“ bei 3 Einträgen (`korrektur2-app-rot-vorher.txt`) | `CodeTreeConsentText` kennt `*-tree-nuke-yes`: nennt die Liste der angezeigten Frage („3 Einträge im Projekt endgültig löschen („a.txt“, „b.txt“, „main.py“) – ohne Papierkorb, das lässt sich nicht rückgängig machen“) | `Nuke_consent_names_all` (Claude markiert 3, Löschen, „Ja, endgültig“ ohne Zustimmung → nichts gelöscht) |
+| **H6** veraltete Endgültig-Frage schloss andere Frage | veralteter „Ja“-Knopf setzte eine offene Kollisionsfrage auf null | Zweig „nicht mehr aktuell“ schließt nur eine Endgültig-Frage, sonst bleibt alles | `Stale_nuke_keeps_other_question` |
+| **H7** nach „Alle markieren“ war „Löschen“ für Claude gesperrt | „Dieses Element ist gerade gesperrt …“ (Menü-Sperren nicht aufgefrischt) | jede Auswahländerung frischt das Rechtsklick-Menü auf (`CtRefreshLook` → `CmdMenuRefresh`) | `Select_all_then_delete_both_trees` (Code-Editor und Code mit KI, mit Zustimmung) |
+| **H9** Speichern | Ziel beim Ersetzen nicht gesperrt; „Alles speichern“ brach beim ersten gesperrten ab | `CtBusyWith` deckt auch das Ziel (Zielordner + Name) ab; „Alles speichern“ speichert die übrigen und nennt die gesperrte. Dazu (bei der Prüfung gefunden): Wird eine Datei ersetzt, an der man während des Auftrags Änderungen gemacht hat, wurde ihr Reiter samt Änderungen geschlossen – jetzt bleibt sie unter neuem Namen („a (2).txt“) offen (Code-Editor) bzw. wird unter neuem Namen gesichert (Code mit KI, `FileMode.CreateNew`, nie überschreiben) | `Save_blocks_replace_target_and_saves_rest` (Code-Editor; der Weg in „Code mit KI“ ist nicht eigens getestet) |
+| **H1** CTS-Freigabe | `CtJobEnd` gab das Abbrechen-Signal frei, während der Hintergrund noch lief | Freigabe erst nach Ende des Hintergrund-Teils (`ContinueWith`) | durch `H1_switch_and_close_cancel_job` mit abgedeckt (kein eigener Test) |
+| **H8** | – | **Grenze, nicht geändert** (wie von der Prüfung vorgesehen) | – |
+
+**Grenze:** Beim Projektwechsel und beim Schließen wartet Trendo höchstens 15 s auf den Rückbau eines laufenden Auftrags; braucht er länger, kann ein versteckter Zwischenordner „.trendo-kopie-…“ liegen bleiben (steht auch im Neuerungstext).
+
+**Läufe Korrektur 2:**
+- Rot auf c7328c977: `T0810Korrektur2_Ui` 4/4 rot – `korrektur2-app-rot-vorher.txt`.
+- `dotnet build Trendo.sln -c Release`: 0 Fehler.
+- Kern gezielt: **62/62** – `korrektur2-kern-gezielt-rohlog.txt`.
+- App gezielt (T0810Korrektur2, T0810Korrektur1, T0810, T0809, T0806, T0808, CodeAiKi, CodeEditor, KreativStudios4, ClaudeBridge, ClaudeOperate, T0800/T0802 ClaudePlan, T0788ClaudeSchutz): **Total 92, Failed 0, Skipped 1** (T-0723 Echtlauf, nur mit Variable) – `korrektur2-app-gezielt-rohlog.txt`.
+
 ## Status
-Umgesetzt und gezielt getestet; Korrektur 1 eingearbeitet; Branch gepusht, nicht gemergt.
+Umgesetzt und gezielt getestet; Korrektur 1 und 2 eingearbeitet; Branch gepusht, nicht gemergt.

@@ -26,7 +26,7 @@ public partial class MainWindow
         public readonly System.Diagnostics.Stopwatch Watch = System.Diagnostics.Stopwatch.StartNew();
         public bool Copy = copy, Shown, Measured, CancelAsked;
         public int Total; // oberste Einträge des Auftrags
-        public string Root = ""; public IReadOnlyList<string> Sources = []; // Korrektur 1: Projekt und Quellen des Auftrags (H1 Wechsel, H3 Speichern)
+        public string Root = ""; public IReadOnlyList<string> Sources = []; public string? TargetDir; // Korrektur 1: Projekt und Quellen des Auftrags (H1 Wechsel, H3 Speichern)
         public Task? Running; public bool Abandoned; // Korrektur 1 (H1): laufender Hintergrund-Teil; beim Projektwechsel/Schließen aufgegeben
         public DispatcherTimer? Timer;
     }
@@ -39,6 +39,7 @@ public partial class MainWindow
 
     readonly Dictionary<string, Control> _ctContainer = [];
     readonly Dictionary<string, CodeTreeHost> _ctHost = [];
+    readonly Dictionary<string, ContextMenu> _ctMenu = [];
 
     /// <summary>Für Tests (Korrektur 1, H4): was der Baum <paramref name="prefix"/> nach einem Ziehen meldet – wie nach dem echten Ziehen mit diesem Ergebnis.</summary>
     public void CodeTreeAfterDrag(string prefix, IReadOnlyList<string> paths, DragDropEffects result) { if (_ctHost.TryGetValue(prefix, out var h)) CtDragOutResult(h, paths, result); }
@@ -129,6 +130,7 @@ public partial class MainWindow
     /// <summary>Markierung neu zeichnen (ohne den Baum neu aufzubauen – ein offenes Rechtsklick-Menü bleibt offen): Dunkel-Gold für markierte Einträge.</summary>
     void CtRefreshLook(string prefix)
     {
+        if (_ctMenu.TryGetValue(prefix, out var menu)) CmdMenuRefresh(menu); // Korrektur 2 (H7): „Löschen (3)“ usw. sofort frei – auch für Claude
         if (!_ctContainer.TryGetValue(prefix, out var c)) return;
         var s = CtState(prefix);
         foreach (var b in c.GetLogicalDescendants().OfType<Button>())
@@ -171,7 +173,7 @@ public partial class MainWindow
     internal string? CodeTreeConsentText(string? name)
     {
         if (string.IsNullOrEmpty(name)) return null;
-        var m = System.Text.RegularExpressions.Regex.Match(name, @"^(?:menu-)?(\w+)-tree-(delete|move|copy-to|name-ok|conflict-replace|conflict-both)$");
+        var m = System.Text.RegularExpressions.Regex.Match(name, @"^(?:menu-)?(\w+)-tree-(delete|move|copy-to|name-ok|conflict-replace|conflict-both|nuke-yes)$");
         if (!m.Success || !_ctState.TryGetValue(m.Groups[1].Value, out var s)) return null;
         switch (m.Groups[2].Value)
         {
@@ -180,6 +182,10 @@ public partial class MainWindow
                 var sel = CodeTreeOps.TopLevel(s.Multi.Count > 0 ? s.Multi : s.Sel is { } x ? [x] : []);
                 return sel.Count > 1 ? $"{sel.Count} Einträge im Projekt löschen ({CtNames(sel)})" : null;
             }
+            case "nuke-yes": // Korrektur 2 (M1-Rest): genau die Liste der angezeigten Endgültig-Frage, deutlich „endgültig“
+                return s.Ask == "endgueltig" && s.NukeSet is { Count: > 0 } ns
+                    ? $"{(ns.Count == 1 ? CtNames(ns) : $"{ns.Count} Einträge")} im Projekt endgültig löschen{(ns.Count > 1 ? $" ({CtNames(ns)})" : "")} – ohne Papierkorb, das lässt sich nicht rückgängig machen"
+                    : null;
             case "move" or "copy-to": return null; // öffnet nur die Rückfrage – die Wirkung bestätigt „…-tree-name-ok“
             case "name-ok":
                 return s.Ask is "verschieben" or "kopieren" && s.AskMany is { Count: > 1 } am
@@ -253,7 +259,8 @@ public partial class MainWindow
     internal string? CtBusyWith(string path)
     {
         foreach (var s in _ctState.Values)
-            if (s is { Busy: true, Job: { } j } && j.Sources.Any(x => CodeTreeOps.UnderOrSame(x, path)))
+            if (s is { Busy: true, Job: { } j } && (j.Sources.Any(x => CodeTreeOps.UnderOrSame(x, path))
+                || j.TargetDir is { } td && j.Sources.Any(x => CodeTreeOps.UnderOrSame(Path.Combine(td, Path.GetFileName(Path.TrimEndingDirectorySeparator(x))), path)))) // Korrektur 2 (H9): auch das Ziel (Ersetzen)
                 return $"„{Path.GetFileName(path)}“ wird gerade {(j.Copy ? "kopiert" : "verschoben")} – Speichern geht erst danach. Was tun: warten, bis der Fortschritt fertig ist (oder „Abbrechen“), dann speichern.";
         return null;
     }
@@ -282,7 +289,12 @@ public partial class MainWindow
     void CtJobEnd(string prefix)
     {
         var s = CtState(prefix);
-        if (s.Job is { } j) { j.Timer?.Stop(); j.Cts.Dispose(); }
+        if (s.Job is { } j)
+        {
+            j.Timer?.Stop();
+            // Korrektur 2 (H1): erst freigeben, wenn der Hintergrund-Teil fertig ist – er fragt das Abbrechen noch ab
+            if (j.Running is { IsCompleted: false } run) run.ContinueWith(_ => j.Cts.Dispose(), TaskScheduler.Default); else j.Cts.Dispose();
+        }
         s.Job = null; s.Busy = false; s.ClashForAll = null; s.ClashAll = false;
     }
 

@@ -240,6 +240,7 @@ public partial class MainWindow
             .. h.Terminal is { } term ? new[] { new MenuCmd("terminal", "Terminal hier", term) } : [],
         ];
         cm = CmdMenu(h.Prefix + "-tree", Build);
+        _ctMenu[h.Prefix] = cm; // Korrektur 2 (H7): nach jeder Auswahländerung Sperren auffrischen
         container.ContextMenu = cm;
         // Rechtsklick wählt den Knoten darunter (leere Fläche: das Projekt) – vor dem Öffnen des Menüs
         container.AddHandler(ContextRequestedEvent, (_, e) =>
@@ -405,8 +406,9 @@ public partial class MainWindow
         if (CtBusyRefuse(h)) return; // T-0810
         if (permanentOk && (confirmed is null || s.Ask != "endgueltig" || !ReferenceEquals(confirmed, s.NukeSet)))
         {
-            // Korrektur 1 (S1): endgültig nur, was in der gerade angezeigten Frage stand – sonst nichts
-            s.Ask = null; s.AskPath = null; s.Msg = "Diese Frage ist nicht mehr aktuell – es wurde nichts gelöscht. Was tun: noch einmal „Löschen“ wählen."; s.Bad = true; h.Rerender();
+            // Korrektur 1 (S1): endgültig nur, was in der gerade angezeigten Frage stand – sonst nichts.
+            // Korrektur 2 (H6): eine andere offene Frage (z. B. Namenskollision) bleibt unangetastet – geschlossen wird nur eine veraltete Endgültig-Frage
+            if (s.Ask == "endgueltig") { s.Ask = null; s.AskPath = null; s.Msg = "Diese Frage ist nicht mehr aktuell – es wurde nichts gelöscht. Was tun: noch einmal „Löschen“ wählen."; s.Bad = true; h.Rerender(); }
             return;
         }
         var target = permanentOk ? confirmed![0] : s.Sel; // Korrekturrunde 2 (M1): Ziel VOR dem Abschließen einer offenen Frage lesen

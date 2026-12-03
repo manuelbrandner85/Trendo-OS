@@ -1,0 +1,10 @@
+# T-0810 Korrektur 2 App gezielt (14 Klassen)
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0723 ECHT: lokale KI (Ollama, bestes Modell nach T-0703) ergänzt im Python-Beispielprojekt eine Funktion mit Test → Diff → Ja → echtes unittest → Rückgängig (nur mit TRENDO_CODEKI_ECHT) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_CODEKI_ECHT=<Belegordner> und laufendem Ollama.
+  Finished:    Trendo.App.Tests (ID = 'b47f7eadbf662dad8d1e90a8f0a3dc53ed58961423748e282275847479289e6a')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 92, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 330,969s
