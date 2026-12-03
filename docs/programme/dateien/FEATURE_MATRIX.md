@@ -1,6 +1,6 @@
 # Dateien – Funktionsmatrix
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `dateien` · Stand: 0.9.126 (Stand 543a775)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `dateien` · Stand: 0.9.127 (Stand b147aa1)
 
 Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 

@@ -1,6 +1,6 @@
 # Erweiterungen – Einbindung in Trendo OS
 
-Studio: Trendo erweitern (X-04) · Bereich: Entwickeln · Seite: `erweiterungen` · Stand: 0.9.126 (Stand 543a775)
+Studio: Trendo erweitern (X-04) · Bereich: Entwickeln · Seite: `erweiterungen` · Stand: 0.9.127 (Stand b147aa1)
 
 - Seite `erweiterungen` im Studio „Trendo erweitern“ (Entwickeln) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

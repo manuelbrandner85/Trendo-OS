@@ -1,6 +1,6 @@
 # Baukasten – Produktionspaket
 
-Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten` · Stand: 0.9.126 (Stand 543a775)
+Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten` · Stand: 0.9.127 (Stand b147aa1)
 
 Arbeitsfläche: App-Designer (Bausteine, Vorschau, Eigenschaften)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 36 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

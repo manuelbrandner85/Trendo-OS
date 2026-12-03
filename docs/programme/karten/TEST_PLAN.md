@@ -1,6 +1,6 @@
 # Karten & Touren – Testplan
 
-Studio: Routen & Karten (SPEC-13) · Bereich: Technik & Fachgebiete · Seite: `karten` · Stand: 0.9.126 (Stand 543a775)
+Studio: Routen & Karten (SPEC-13) · Bereich: Technik & Fachgebiete · Seite: `karten` · Stand: 0.9.127 (Stand b147aa1)
 
 22 Tests sprechen dieses Programm an.
 

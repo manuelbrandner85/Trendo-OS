@@ -1,6 +1,6 @@
 # Alles prüfen – Funktionsmatrix
 
-Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `qual-check` · Stand: 0.9.126 (Stand 543a775)
+Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `qual-check` · Stand: 0.9.127 (Stand b147aa1)
 
 Quelle: `docs/spec/kataloge/SYS-13_KATALOG.md`
 

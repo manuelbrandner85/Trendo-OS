@@ -1,6 +1,6 @@
 # Dokumente scannen – Testergebnisse
 
-Studio: Dokumente scannen (STUDIO-DOCSCAN-01) · Bereich: Arbeiten & Büro · Seite: `scannen-programm` · Stand: 0.9.126 (Stand 543a775)
+Studio: Dokumente scannen (STUDIO-DOCSCAN-01) · Bereich: Arbeiten & Büro · Seite: `scannen-programm` · Stand: 0.9.127 (Stand b147aa1)
 
 Lauf: `api.trx, app.trx, core.trx`
 

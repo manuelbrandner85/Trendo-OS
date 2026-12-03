@@ -1,6 +1,6 @@
 # Alles prüfen – Einbindung in Trendo OS
 
-Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `qual-check` · Stand: 0.9.126 (Stand 543a775)
+Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `qual-check` · Stand: 0.9.127 (Stand b147aa1)
 
 - Seite `qual-check` im Studio „Qualität prüfen“ (System & Sicherheit) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

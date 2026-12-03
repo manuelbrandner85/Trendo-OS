@@ -1,6 +1,6 @@
 # E-Mail & Kontakte – Testplan
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `post` · Stand: 0.9.126 (Stand 543a775)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `post` · Stand: 0.9.127 (Stand b147aa1)
 
 26 Tests sprechen dieses Programm an.
 

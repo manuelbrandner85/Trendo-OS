@@ -1,6 +1,6 @@
 # Ordner im Heimnetz teilen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Dateien teilen (SYS-06) · Bereich: System & Sicherheit · Seite: `teilen` · Stand: 0.9.126 (Stand 543a775)
+Studio: Dateien teilen (SYS-06) · Bereich: System & Sicherheit · Seite: `teilen` · Stand: 0.9.127 (Stand b147aa1)
 
 Analyse: [Vorbild-Analyse Netz, Teilen und Leistung: Windows Task-Manager, Free Download Manager, LocalSend, Windows-Freigaben (Clean-Room)](../../../docs/claude/vorbilder/netz-teilen-downloads-taskmanager.md)
 

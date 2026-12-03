@@ -1,6 +1,6 @@
 # Kleidung & Produkte – Einbindung in Trendo OS
 
-Studio: Kleidung & Produkte entwerfen (SPEC-08) · Bereich: Kreativ & Medien · Seite: `mode-programm` · Stand: 0.9.126 (Stand 543a775)
+Studio: Kleidung & Produkte entwerfen (SPEC-08) · Bereich: Kreativ & Medien · Seite: `mode-programm` · Stand: 0.9.127 (Stand b147aa1)
 
 - Seite `mode-programm` im Studio „Kleidung & Produkte entwerfen“ (Kreativ & Medien) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

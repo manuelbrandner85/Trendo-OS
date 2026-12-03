@@ -1,6 +1,6 @@
 # Medien – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `medien` · Stand: 0.9.126 (Stand 543a775)
+Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `medien` · Stand: 0.9.127 (Stand b147aa1)
 
 Analyse: [Vorbild-Analyse Medien: VLC, foobar2000, Windows Fotos (Clean-Room)](../../../docs/claude/vorbilder/medien-vlc-foobar.md)
 

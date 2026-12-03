@@ -1,6 +1,6 @@
 # Recherche im Lesemodus – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Sicher recherchieren (SYS-08) · Bereich: Wissen & Lernen · Seite: `recherche` · Stand: 0.9.126 (Stand 543a775)
+Studio: Sicher recherchieren (SYS-08) · Bereich: Wissen & Lernen · Seite: `recherche` · Stand: 0.9.127 (Stand b147aa1)
 
 Analyse: [Vorbild-Analyse Recherche: Zotero, Lesemodus der Browser (Clean-Room)](../../../docs/claude/vorbilder/recherche-zotero.md)
 

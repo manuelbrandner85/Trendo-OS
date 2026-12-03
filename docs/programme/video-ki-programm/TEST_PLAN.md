@@ -1,6 +1,6 @@
 # Videos mit KI – Testplan
 
-Studio: Videos mit KI (STUDIO-VIDEOAI-01) · Bereich: KI & Automatik · Seite: `video-ki-programm` · Stand: 0.9.126 (Stand 543a775)
+Studio: Videos mit KI (STUDIO-VIDEOAI-01) · Bereich: KI & Automatik · Seite: `video-ki-programm` · Stand: 0.9.127 (Stand b147aa1)
 
 7 Tests sprechen dieses Programm an.
 

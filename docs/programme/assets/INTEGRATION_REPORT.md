@@ -1,6 +1,6 @@
 # Freie Bilder & Klänge – Einbindung in Trendo OS
 
-Studio: Freie Bilder & Klänge finden (X-07) · Bereich: Kreativ & Medien · Seite: `assets` · Stand: 0.9.126 (Stand 543a775)
+Studio: Freie Bilder & Klänge finden (X-07) · Bereich: Kreativ & Medien · Seite: `assets` · Stand: 0.9.127 (Stand b147aa1)
 
 - Seite `assets` im Studio „Freie Bilder & Klänge finden“ (Kreativ & Medien) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

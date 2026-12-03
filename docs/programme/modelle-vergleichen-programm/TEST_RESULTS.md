@@ -1,6 +1,6 @@
 # KI-Modelle vergleichen – Testergebnisse
 
-Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · Seite: `modelle-vergleichen-programm` · Stand: 0.9.126 (Stand 543a775)
+Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · Seite: `modelle-vergleichen-programm` · Stand: 0.9.127 (Stand b147aa1)
 
 Lauf: `api.trx, app.trx, core.trx`
 

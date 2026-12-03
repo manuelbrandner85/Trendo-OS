@@ -1,6 +1,6 @@
 # Open Source – Produktionspaket
 
-Studio: Projekte von GitHub holen (X-06) · Bereich: Entwickeln · Seite: `oss` · Stand: 0.9.126 (Stand 543a775)
+Studio: Projekte von GitHub holen (X-06) · Bereich: Entwickeln · Seite: `oss` · Stand: 0.9.127 (Stand b147aa1)
 
 Arbeitsfläche: Programm-Store (Kategorien, Treffer, Eingerichtetes – wie Flathub)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 33 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

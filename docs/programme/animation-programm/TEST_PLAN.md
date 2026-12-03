@@ -1,6 +1,6 @@
 # Animation & Motion – Testplan
 
-Studio: Animation & Motion (STUDIO-ANIM-01) · Bereich: Kreativ & Medien · Seite: `animation-programm` · Stand: 0.9.126 (Stand 543a775)
+Studio: Animation & Motion (STUDIO-ANIM-01) · Bereich: Kreativ & Medien · Seite: `animation-programm` · Stand: 0.9.127 (Stand b147aa1)
 
 6 Tests sprechen dieses Programm an.
 

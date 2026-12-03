@@ -1,6 +1,6 @@
 # Stammbaum – Architektur
 
-Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stammbaum-programm` · Stand: 0.9.126 (Stand 543a775)
+Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stammbaum-programm` · Stand: 0.9.127 (Stand b147aa1)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

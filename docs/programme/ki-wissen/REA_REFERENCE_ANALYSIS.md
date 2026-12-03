@@ -1,6 +1,6 @@
 # Wissen für die KI – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Wissen merken (CORE-10) · Bereich: Wissen & Lernen · Seite: `ki-wissen` · Stand: 0.9.126 (Stand 543a775)
+Studio: Wissen merken (CORE-10) · Bereich: Wissen & Lernen · Seite: `ki-wissen` · Stand: 0.9.127 (Stand b147aa1)
 
 Analyse: [Vorbild-Analyse Wissen: Obsidian, OneNote, Notion (Clean-Room)](../../../docs/claude/vorbilder/wissen-obsidian.md)
 

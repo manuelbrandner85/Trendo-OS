@@ -1,6 +1,6 @@
 # Karten & Einladungen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Karten & Einladungen (STUDIO-CARDS-01) · Bereich: Arbeiten & Büro · Seite: `karten-programm` · Stand: 0.9.126 (Stand 543a775)
+Studio: Karten & Einladungen (STUDIO-CARDS-01) · Bereich: Arbeiten & Büro · Seite: `karten-programm` · Stand: 0.9.127 (Stand b147aa1)
 
 Analyse: [Vorbild-Analyse Karten: Canva, Greetings Island, Paperless Post (Clean-Room)](../../../docs/claude/vorbilder/karten-canva-greetings-island.md)
 

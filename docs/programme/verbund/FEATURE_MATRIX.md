@@ -1,6 +1,6 @@
 # Geräteverbund (PC, Pi, Android) – Funktionsmatrix
 
-Studio: PC, Pi & Handy verbinden (CORE-04) · Bereich: System & Sicherheit · Seite: `verbund` · Stand: 0.9.126 (Stand 543a775)
+Studio: PC, Pi & Handy verbinden (CORE-04) · Bereich: System & Sicherheit · Seite: `verbund` · Stand: 0.9.127 (Stand b147aa1)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
