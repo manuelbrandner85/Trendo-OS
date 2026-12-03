@@ -26,6 +26,8 @@ public partial class MainWindow
         public readonly System.Diagnostics.Stopwatch Watch = System.Diagnostics.Stopwatch.StartNew();
         public bool Copy = copy, Shown, Measured, CancelAsked;
         public int Total; // oberste Einträge des Auftrags
+        public string Root = ""; public IReadOnlyList<string> Sources = []; // Korrektur 1: Projekt und Quellen des Auftrags (H1 Wechsel, H3 Speichern)
+        public Task? Running; public bool Abandoned; // Korrektur 1 (H1): laufender Hintergrund-Teil; beim Projektwechsel/Schließen aufgegeben
         public DispatcherTimer? Timer;
     }
 
@@ -36,6 +38,12 @@ public partial class MainWindow
     public Action<string>? CodeTreeCopyPace { get; set; }
 
     readonly Dictionary<string, Control> _ctContainer = [];
+    readonly Dictionary<string, CodeTreeHost> _ctHost = [];
+
+    /// <summary>Für Tests (Korrektur 1, H4): was der Baum <paramref name="prefix"/> nach einem Ziehen meldet – wie nach dem echten Ziehen mit diesem Ergebnis.</summary>
+    public void CodeTreeAfterDrag(string prefix, IReadOnlyList<string> paths, DragDropEffects result) { if (_ctHost.TryGetValue(prefix, out var h)) CtDragOutResult(h, paths, result); }
+    /// <summary>Für Tests: neues Ziehen beginnt (wie beim Start mit der Maus).</summary>
+    public void CodeTreeDragBegins() => _ctDropSeen = false;
     readonly Dictionary<string, (TextBlock Text, TextBlock Current, ProgressBar Bar)> _ctProgress = [];
     readonly System.Runtime.CompilerServices.ConditionalWeakTable<Button, CtLook> _ctLook = new();
     sealed record CtLook(IBrush? Back, IBrush? Border, Thickness Thick);
@@ -158,6 +166,36 @@ public partial class MainWindow
         s.Msg = found.Count == 1 ? $"„{Path.GetFileName(found[0])}“ markiert." : $"{found.Count} Einträge markiert.";
     }
 
+    /// <summary>Korrektur 1 (M1): Zustimmungstext für Baum-Knöpfe mit der tatsächlichen Menge – „3 Einträge im Projekt löschen („a.txt“, …)“ statt „eine Datei“;
+    /// bei „Für alle übernehmen“ nennt „Ersetzen“/„Beide behalten“ alle betroffenen gleichnamigen Einträge. null = der feste Text der Liste genügt.</summary>
+    internal string? CodeTreeConsentText(string? name)
+    {
+        if (string.IsNullOrEmpty(name)) return null;
+        var m = System.Text.RegularExpressions.Regex.Match(name, @"^(?:menu-)?(\w+)-tree-(delete|move|copy-to|name-ok|conflict-replace|conflict-both)$");
+        if (!m.Success || !_ctState.TryGetValue(m.Groups[1].Value, out var s)) return null;
+        switch (m.Groups[2].Value)
+        {
+            case "delete":
+            {
+                var sel = CodeTreeOps.TopLevel(s.Multi.Count > 0 ? s.Multi : s.Sel is { } x ? [x] : []);
+                return sel.Count > 1 ? $"{sel.Count} Einträge im Projekt löschen ({CtNames(sel)})" : null;
+            }
+            case "move" or "copy-to": return null; // öffnet nur die Rückfrage – die Wirkung bestätigt „…-tree-name-ok“
+            case "name-ok":
+                return s.Ask is "verschieben" or "kopieren" && s.AskMany is { Count: > 1 } am
+                    ? $"{am.Count} Einträge im Projekt {(s.Ask == "kopieren" ? "kopieren" : "verschieben")} ({CtNames(am)}) nach „{(string.IsNullOrWhiteSpace(s.Draft) ? "oberste Ebene" : s.Draft.Trim())}“" : null;
+            default:
+            {
+                if (s.Ask != "konflikt" || s.QueueDir is not { } dir) return null;
+                var replace = m.Groups[2].Value == "conflict-replace";
+                var hits = s.Queue.Where(q => File.Exists(Path.Combine(dir, Path.GetFileName(Path.TrimEndingDirectorySeparator(q)))) || Directory.Exists(Path.Combine(dir, Path.GetFileName(Path.TrimEndingDirectorySeparator(q))))).ToList();
+                if (!s.ClashAll || hits.Count <= 1) return null;
+                return replace ? $"mit „Für alle übernehmen“ {hits.Count} gleichnamige Einträge im Projekt ersetzen ({CtNames(hits)}) – die alten kommen in den Papierkorb"
+                    : $"mit „Für alle übernehmen“ {hits.Count} Einträge im Projekt unter neuem Namen ablegen ({CtNames(hits)}, beide behalten)";
+            }
+        }
+    }
+
     // ───────────── Fortschritt und Abbrechen ─────────────
 
     /// <summary>Läuft gerade etwas im Hintergrund? Dann keine zweite Baum-Aktion – mit Hinweis, was zu tun ist.</summary>
@@ -177,10 +215,47 @@ public partial class MainWindow
         if (!job.Shown)
         {
             var left = CodeTreeProgressDelay - job.Watch.Elapsed;
+            job.Running = t;
             if (left > TimeSpan.Zero) try { t.Wait(left); } catch (AggregateException) { }
             if (!t.IsCompleted) CtShowProgress(h, job);
         }
+        job.Running = t;
         return await t;
+    }
+
+    bool _ctDropSeen; // Korrektur 1 (H4): beim letzten Ziehen wurde in einem Trendo-Baum abgelegt (gleich welcher)
+
+    /// <summary>Korrektur 1 (H1): laufende Aufträge eines Baums (oder aller) beim Projektwechsel bzw. Schließen abbrechen – Rückbau im Hintergrund abwarten
+    /// (höchstens 15 s), schon Erledigtes als Rückgängig-Schritt im alten Projekt merken, eine Meldung, die das alte Projekt beim Namen nennt.</summary>
+    internal void CtAbandonJobs(string? prefix, string why)
+    {
+        foreach (var (p, s) in _ctState.ToList())
+        {
+            if (prefix is not null && p != prefix || s.Job is not { } j) continue;
+            j.Abandoned = true;
+            try { j.Cts.Cancel(); } catch (ObjectDisposedException) { }
+            try { j.Running?.Wait(TimeSpan.FromSeconds(15)); } catch (AggregateException) { }
+            var done = s.QueueDone; s.QueueDone = []; var rest = s.Queue.Count; s.Queue.Clear();
+            if (done.Count > 0 && j.Root.Length > 0) CtUndoOf(j.Root).RecordTransfer(done, j.Root);
+            if (s.Ask == "konflikt") { s.Ask = null; s.AskPath = null; }
+            CtJobEnd(p);
+            var proj = Path.GetFileName(Path.TrimEndingDirectorySeparator(j.Root));
+            s.Msg = $"Das {(j.Copy ? "Kopieren" : "Verschieben")} im Projekt „{proj}“ wurde abgebrochen, weil {why}. "
+                + (j.Copy ? "Die halbe Kopie wurde entfernt. " : "") + (done.Count > 0 ? $"Schon erledigt: {done.Count} – im Projekt „{proj}“ mit Strg+Z zurücknehmen. " : "")
+                + (rest > 0 ? $"{rest} {(rest == 1 ? "Eintrag blieb" : "Einträge blieben")} unverändert." : "");
+            s.Bad = false;
+            try { _core.Audit.Append(CurrentPrincipal.Name, "code.tree.abbruch", s.Msg); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>Korrektur 1 (H3): Wird diese Datei gerade im Hintergrund verschoben oder kopiert? Dann nicht speichern (sonst entstünde sie am alten Platz neu
+    /// bzw. die Kopie wäre halb alt, halb neu). Rückgabe: Satz mit „Was tun“ oder null.</summary>
+    internal string? CtBusyWith(string path)
+    {
+        foreach (var s in _ctState.Values)
+            if (s is { Busy: true, Job: { } j } && j.Sources.Any(x => CodeTreeOps.UnderOrSame(x, path)))
+                return $"„{Path.GetFileName(path)}“ wird gerade {(j.Copy ? "kopiert" : "verschoben")} – Speichern geht erst danach. Was tun: warten, bis der Fortschritt fertig ist (oder „Abbrechen“), dann speichern.";
+        return null;
     }
 
     void CtShowProgress(CodeTreeHost h, CtJob job)
@@ -277,7 +352,7 @@ public partial class MainWindow
     void CtDragOutResult(CodeTreeHost h, IReadOnlyList<string> paths, DragDropEffects result)
     {
         var s = CtState(h.Prefix);
-        if (s.DropHere || result == DragDropEffects.None) return;
+        if (_ctDropSeen || result == DragDropEffects.None) return; // Korrektur 1 (H4): in einem Trendo-Baum abgelegt – kein „anderes Programm“
         var what = paths.Count == 1 ? $"„{Path.GetFileName(paths[0])}“" : $"{paths.Count} Einträge";
         var gone = paths.Count(p => !File.Exists(p) && !Directory.Exists(p));
         if (result.HasFlag(DragDropEffects.Move) && gone > 0)

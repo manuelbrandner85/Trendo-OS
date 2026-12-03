@@ -1,0 +1,6 @@
+# T-0810 Korrektur 1 rot vorher: Kern H5 (Grosse_Datei_behaelt_Datenstrom) auf 90aec4de6
+    0 Fehler
+  Fehler T-0810 Korrektur 1 H5: große Datei (ab 4 MB) behält wie File.Copy ihre weiteren Datenströme – z. B. den „aus dem Internet“-Vermerk (Zone.Identifier) [109 ms]
+  Fehlermeldung:
+   System.IO.FileNotFoundException : Could not find file 'C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-26552-6b10d7d0\trendo-t0810-4fc0b22f\projekt\src\download.bin:Zone.Identifier'.
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 109 ms - Trendo.Core.Tests.dll (net10.0)

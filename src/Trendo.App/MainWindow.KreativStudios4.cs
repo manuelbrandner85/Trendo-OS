@@ -113,6 +113,7 @@ public partial class MainWindow
     {
         if (!KreativSafe.LocalDir(dir)) throw new ArgumentException("Wähle einen Projektordner auf diesem Rechner.");
         var full = Path.GetFullPath(dir);
+        if (CaRoot(d) is { Length: > 0 } oldRoot && !string.Equals(Path.GetFullPath(oldRoot), full, StringComparison.OrdinalIgnoreCase)) CtAbandonJobs("ca", "ein anderes Projekt geöffnet wurde"); // T-0810 Korrektur 1 (H1)
         if (_caFor == d.Id && _caDoc is not null && _caDocFile is not null && _caDoc.Text != _caSaved && _caDiscard != full)
         { _caDiscard = full; throw new InvalidOperationException($"„{Path.GetFileName(_caDocFile)}“ hat ungespeicherte Änderungen. Erst speichern – oder nochmal öffnen, dann gehen sie verloren."); }
         d.Edit("Projekt geöffnet", x => { x["root"] = full; x["file"] = ""; x["kind"] = ""; });
@@ -144,6 +145,7 @@ public partial class MainWindow
         CaState(d);
         if (_caDoc is null || _caDocFile is null || CaFile(d) is not { } f || !string.Equals(f, _caDocFile, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Es ist keine Datei offen.");
         if (_caDoc.Text == _caSaved) { _progMsg[CodeAiKey] = "Nichts zu speichern."; return; }
+        if (CtBusyWith(f) is { } busy) throw new InvalidOperationException(busy); // T-0810 Korrektur 1 (H3)
         // inzwischen auf der Platte geändert (z. B. von Claude)? Nie ohne Rückfrage überschreiben
         if (File.Exists(f) && Sha(f) != _caDiskSha && !_caOverwrite)
         {

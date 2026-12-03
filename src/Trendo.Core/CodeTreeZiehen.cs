@@ -192,6 +192,7 @@ public static partial class CodeTreeOps
         ct.ThrowIfCancellationRequested();
         var info = new FileInfo(from);
         if (info.Length < ChunkFrom) { File.Copy(from, to, overwrite: false); progress?.AddBytes(info.Length); }
+        else if (OperatingSystem.IsWindows()) CopyBigWindows(from, to, info.Length, progress, ct); // Korrektur 1 (H5): wie File.Copy (Datenströme, z. B. „aus dem Internet“-Vermerk)
         else
         {
             var buf = new byte[1 << 20];
@@ -209,6 +210,35 @@ public static partial class CodeTreeOps
             File.SetAttributes(to, info.Attributes & ~(FileAttributes.Compressed | FileAttributes.Encrypted | FileAttributes.SparseFile | FileAttributes.ReparsePoint));
         }
         progress?.ItemDone();
+    }
+
+    delegate uint CopyProgressRoutine(long total, long done, long streamSize, long streamDone, uint stream, uint reason, IntPtr src, IntPtr dst, IntPtr data);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true, EntryPoint = "CopyFileExW")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    static extern bool CopyFileExW(string src, string dst, CopyProgressRoutine progress, IntPtr data, ref int cancel, uint flags);
+
+    /// <summary>Korrektur 1 (H5): große Datei unter Windows mit dem System-Kopieren (CopyFileEx – dasselbe wie <see cref="File.Copy(string, string, bool)"/>:
+    /// Merkmale, Zeiten, weitere Datenströme wie der „aus dem Internet“-Vermerk), aber mit Fortschritt in Bytes und Abbrechen mitten in der Datei.
+    /// Ziel darf es nicht geben (COPY_FILE_FAIL_IF_EXISTS); bei Abbruch löscht das System die halbe Zieldatei selbst.</summary>
+    static void CopyBigWindows(string from, string to, long length, TransferProgress? progress, CancellationToken ct)
+    {
+        long added = 0;
+        CopyProgressRoutine cb = (_, done, _, _, _, _, _, _, _) =>
+        {
+            var d = Math.Min(done, length) - added;
+            if (d > 0) { progress?.AddBytes(d); added += d; }
+            return ct.IsCancellationRequested ? 1u /* PROGRESS_CANCEL */ : 0u; // PROGRESS_CONTINUE
+        };
+        var cancel = 0;
+        var ok = CopyFileExW(from, to, cb, IntPtr.Zero, ref cancel, 0x1 /* COPY_FILE_FAIL_IF_EXISTS */);
+        var err = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
+        GC.KeepAlive(cb);
+        if (!ok)
+        {
+            if (err == 1235 /* ERROR_REQUEST_ABORTED */ || ct.IsCancellationRequested) throw new OperationCanceledException(ct);
+            throw new IOException($"Kopieren von „{System.IO.Path.GetFileName(from)}“ ging nicht ({new System.ComponentModel.Win32Exception(err).Message}).", err == 32 ? unchecked((int)0x80070020) : err);
+        }
+        if (length - added > 0) progress?.AddBytes(length - added);
     }
 
     /// <summary>Eigene Zwischendatei bzw. eigenen Zwischenordner („.trendo-kopie-…“) entfernen – auch mit schreibgeschützten Dateien darin. Nur für Namen,

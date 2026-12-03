@@ -287,7 +287,8 @@ public partial class MainWindow
         // T-0802: gesperrt oder ausgeblendet (auch über eine Elternfläche oder den gespiegelten Knopf) – nicht bedienbar, nichts passiert
         if (!ClaudeBedienbar(c)) return McpResult.Fail("Dieses Element ist gerade gesperrt oder ausgeblendet – nicht bedienbar.");
         // T-0808: Knopf mit Wirkung auf der Platte (zentrale Liste) – immer fragen, mit der Wirkung in Alltagswörtern („Claude möchte … löschen – erlauben?“)
-        var platte = ClaudeActions.DiskEffectText(name)
+        var platte = (ClaudeActions.DiskEffectText(name) is not null ? CodeTreeConsentText(name) : null) // T-0810 Korrektur 1 (M1): Dateibaum nennt die tatsächliche Menge
+            ?? ClaudeActions.DiskEffectText(name)
             ?? (c is MenuItem { Tag: OsSpiegel sp } ? ClaudeActions.DiskEffectText(sp.Knopf.Name) : null); // T-0808 Korrektur S4: Spiegel im Systemmenü wirkt wie sein Knopf
         if (platte is not null) what = $"{platte} (Knopf „{BridgeLabel(c)}“)";
         // T-0808 Korrektur M1: Menüeintrag ohne festen Namen – nicht prüfbar, ob er Dateien ändert, deshalb immer nachfragen

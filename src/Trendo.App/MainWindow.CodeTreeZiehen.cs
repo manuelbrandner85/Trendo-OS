@@ -113,11 +113,34 @@ public partial class MainWindow
         CtRun(h, () => { s.Ask = null; s.AskPath = null; s.Bad = false; s.Msg = ""; CodeTreeOps.TransferPrecheck(h.Root, items, dir, copy); ok = true; }, rerender: false);
         if (!ok) { h.Rerender(); return; }
         s.Queue = [.. items]; s.QueueDir = dir; s.QueueCopy = copy; s.QueueDone = [];
-        s.Job = new CtJob(copy || items.Any(x => !CodeTreeOps.UnderOrSame(h.Root, x)), CodeTreeCopyPace) { Total = items.Count };
+        s.Job = new CtJob(copy || items.Any(x => !CodeTreeOps.UnderOrSame(h.Root, x)), CodeTreeCopyPace) { Total = items.Count, Root = h.Root, Sources = [.. items] };
         CtQueueRun(h, CodeTreeOps.Clash.Ask);
     }
 
-    void CtQueueRun(CodeTreeHost h, CodeTreeOps.Clash clash) => _ = CtQueueRunAsync(h, clash);
+    void CtQueueRun(CodeTreeHost h, CodeTreeOps.Clash clash) => _ = CtQueueGuard(h, clash);
+
+    /// <summary>Korrektur 1 (H2): der Auftrag läuft ohne Aufrufer, der auf ihn wartet – eine Ausnahme, die die Fehlerbehandlung selbst noch wirft
+    /// (z. B. beim Neuzeichnen), wird hier abgefangen, als Meldung gezeigt und protokolliert statt still verloren.</summary>
+    async Task CtQueueGuard(CodeTreeHost h, CodeTreeOps.Clash clash)
+    {
+        var s = CtState(h.Prefix); var job = s.Job;
+        try { await CtQueueRunAsync(h, clash); }
+        catch (Exception e)
+        {
+            try { _core.Audit.Append(CurrentPrincipal.Name, "code.tree.fehler", e.GetType().Name + ": " + e.Message); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { }
+            CodeTreeLastError = e;
+            if (job is { Abandoned: true }) return;
+            if (ReferenceEquals(s.Job, job)) CtJobEnd(h.Prefix);
+            s.Msg = $"Beim Abschließen ist etwas schiefgegangen ({e.Message}). Was tun: im Dateibaum nachsehen, was schon erledigt ist – Strg+Z nimmt Erledigtes zurück."; s.Bad = true;
+            try { h.Message?.Invoke(s.Msg); h.Rerender(); } catch (Exception x) when (x is InvalidOperationException or NullReferenceException or ArgumentException) { }
+        }
+    }
+
+    /// <summary>Für Tests: letzte Ausnahme, die ein Auftrag im Hintergrund nach seiner Fehlerbehandlung noch geworfen hat (Korrektur 1, H2).</summary>
+    public Exception? CodeTreeLastError { get; private set; }
+
+    /// <summary>Für Tests: Fehler beim Abschließen eines Auftrags erzwingen (prüft, dass er als Meldung ankommt statt still verloren zu gehen).</summary>
+    public Action? CodeTreeFinishProbe { get; set; }
 
     /// <summary>Warteschlange abarbeiten – jeder Eintrag im Hintergrund (<see cref="CodeTreeOps.Transfer"/> mit Fortschritt und Abbrechen), Auswertung hier im
     /// Bedienfaden. Kleine Aktionen sind vor der Schwelle fertig und laufen wie bisher ohne Fortschrittsfenster durch.
@@ -138,6 +161,7 @@ public partial class MainWindow
                 job.Measured = true;
                 var list = s.Queue.ToList(); var copy = job.Copy; var ct = job.Cts.Token;
                 var (n, b) = await CtAwait(h, job, Task.Run(() => CodeTreeOps.Measure(list, copy, ct)));
+                if (job.Abandoned) return; // Korrektur 1 (H1): Projekt gewechselt bzw. Trendo geschlossen – nichts mehr am Baum ändern
                 job.Progress.SetTotals(n, b);
             }
             while (s.Queue.Count > 0 && s.QueueDir is { } dir)
@@ -154,6 +178,8 @@ public partial class MainWindow
                     Action<string>? recycle = OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : null;
                     r = await CtAwait(h, job, Task.Run(() => CodeTreeOps.Transfer(root, src, dir, copy, cl, files, recycle, guard, progress: pr, ct: ct)));
                 }
+                catch (Exception) when (job.Abandoned) { return; } // Korrektur 1 (H1): Rückbau ist im Kern geschehen; Meldung macht CtAbandonJobs
+
                 catch (CodeTreeOps.TransferFailed tf)
                 {
                     // S1: das Ersetzte liegt noch im Papierkorb – als Rückgängig-Schritt festhalten, damit Strg+Z es zurückholt
@@ -161,6 +187,11 @@ public partial class MainWindow
                     if (tf.TrashLocation is not null) CtUndoOf(h.Root).RecordDelete(tf.Replaced, tf.TrashLocation);
                     h.Moved(tf.Replaced, null);
                     throw new CodeTreeOps.Problem(tf.Sentence, tf.WhatToDo);
+                }
+                if (job.Abandoned) // Korrektur 1 (H1): fertig geworden, während das Projekt gewechselt wurde – als eigener Schritt im alten Projekt merken
+                {
+                    if (r.Done is { } late) CtUndoOf(job.Root).RecordTransfer([late], job.Root);
+                    return;
                 }
                 if (r.Clash is { } c)
                 {
@@ -187,6 +218,7 @@ public partial class MainWindow
         }
         catch (OperationCanceledException)
         {
+            if (job.Abandoned) return;
             var rest = s.Queue.Count; s.Queue.Clear();
             var done = s.QueueDone.Count; var copied = job.Copy;
             CtQueueFinish(h, notes);
@@ -195,7 +227,7 @@ public partial class MainWindow
                 : $"Abgebrochen. Schon erledigt: {done} von {total} {(copied ? "kopiert" : "verschoben")} – Strg+Z nimmt {(done == 1 ? "es" : "sie")} zurück. {(copied ? "Die halbe Kopie wurde entfernt; " : "")}{rest} {(rest == 1 ? "Eintrag blieb" : "Einträge blieben")} unverändert.";
             s.Bad = false;
         }
-        catch (Exception e)
+        catch (Exception e) when (!job.Abandoned)
         {
             s.Queue.Clear();
             var done = s.QueueDone.Count;
@@ -204,7 +236,8 @@ public partial class MainWindow
             if (!CtExplain(s, e)) { s.Msg = $"Das ging nicht ({e.Message}). Was tun: im Dateibaum nachsehen und es noch einmal versuchen."; s.Bad = true; } // nie still – der Auftrag läuft im Hintergrund
             if (done > 0) s.Msg = $"{(failed is not null ? $"Bei „{Path.GetFileName(Path.TrimEndingDirectorySeparator(failed))}“ ging es nicht weiter: " : "")}{s.Msg} Schon erledigt: {doneMsg}";
         }
-        CtJobEnd(h.Prefix);
+        if (ReferenceEquals(s.Job, job)) CtJobEnd(h.Prefix);
+        CodeTreeFinishProbe?.Invoke(); // nur Tests: Fehler nach der Fehlerbehandlung (H2)
         if (s.Msg.Length > 0) h.Message?.Invoke(s.Msg);
         h.Rerender();
     }
@@ -363,7 +396,7 @@ public partial class MainWindow
         container.AddHandler(DragDrop.DragLeaveEvent, (_, _) => { CtMarkSet(h.Prefix, null, true); CtHintSet(h.Prefix, null); cache.Clear(); });
         container.AddHandler(DragDrop.DropEvent, (_, e) =>
         {
-            e.Handled = true; s.DropHere = true; // T-0810: im Baum abgelegt (nicht in einem anderen Programm)
+            e.Handled = true; _ctDropSeen = true; // T-0810: in einem Trendo-Baum abgelegt (Korrektur 1 H4: auch im anderen Baum, nicht in einem anderen Programm)
             if (CtBusyRefuse(h)) return;
             CtMarkSet(h.Prefix, null, true); CtHintSet(h.Prefix, null); cache.Clear();
             var src = Sources(e);
@@ -391,7 +424,7 @@ public partial class MainWindow
             // T-0810: gezogen wird die ganze Auswahl, wenn der Knoten dazugehört (Eltern + Kind nur einmal) – sonst nur dieser Knoten
             var paths = s.Multi.Any(m => SamePath(m, path)) ? CtSelected(h) : [path];
             var dt = CtDragData(paths);
-            CodeTreeDragData = dt; s.DropHere = false;
+            CodeTreeDragData = dt; _ctDropSeen = false;
             DragDropEffects result = DragDropEffects.None;
             try { result = await DragDrop.DoDragDropAsync(pe, dt, DragDropEffects.Copy | DragDropEffects.Move); }
             catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or PlatformNotSupportedException)

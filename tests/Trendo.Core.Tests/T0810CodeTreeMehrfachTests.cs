@@ -146,6 +146,22 @@ public class T0810CodeTreeMehrfach
 
     static long CodeTreeOps_ChunkFrom() => 4L << 20; // Grenze für Kopieren in Stücken (CodeTreeOps.ChunkFrom, intern)
 
+    [Fact(DisplayName = "T-0810 Korrektur 1 H5: große Datei (ab 4 MB) behält wie File.Copy ihre weiteren Datenströme – z. B. den „aus dem Internet“-Vermerk (Zone.Identifier)")]
+    public void Grosse_Datei_behaelt_Datenstrom()
+    {
+        if (!OperatingSystem.IsWindows()) Ueberspringen.Weil("weitere Datenströme (NTFS) nur unter Windows");
+        using var l = new Lage();
+        var big = l.P("download.bin");
+        File.WriteAllBytes(big, new byte[(int)CodeTreeOps_ChunkFrom() + 1000]);
+        try { File.WriteAllText(big + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n"); }
+        catch (Exception e) when (e is IOException or NotSupportedException or UnauthorizedAccessException) { Ueberspringen.Weil("BLOCKIERT – Laufwerk ohne weitere Datenströme: " + e.Message); }
+        var pr = new TransferProgress();
+        var m = Done(CodeTreeOps.Transfer(l.Proj, big, l.Src, copy: true, CodeTreeOps.Clash.Ask, l.Files, null, progress: pr));
+        Assert.Equal("[ZoneTransfer]\r\nZoneId=3\r\n", File.ReadAllText(m.To + ":Zone.Identifier"));
+        Assert.Equal(new FileInfo(big).Length, pr.BytesDone); // Bytes nach Dateigröße, nicht doppelt
+        Assert.Empty(l.Reste);
+    }
+
     [Fact(DisplayName = "T-0810 Punkt 3: Abbrechen mitten im Ordner-Kopieren – keine halbe Kopie, kein Zwischenordner, Quelle unverändert")]
     public void Abbrechen_ohne_Reste()
     {

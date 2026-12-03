@@ -155,15 +155,21 @@ public partial class MainWindow
     /// <summary>Stand eines Dateibaums: gewähltes Element, offene Rückfrage (Name für Neue Datei/Neuer Ordner/Umbenennen, endgültig löschen), Meldung.</summary>
     sealed class CodeTreeState
     {
-        public string? Sel; public string? Ask; public string? AskPath; public string Draft = ""; public string Msg = ""; public bool Bad;
+        public string? Sel; public string? AskPath; public string Draft = ""; public string Msg = ""; public bool Bad;
         public string? Work; // Element der laufenden Aktion (für die Fehlermeldung, z. B. schreibgeschützt)
         // T-0809: laufendes Ablegen (Warteschlange, Ziel, Kopieren?), schon Erledigtes (ein Rückgängig-Schritt), Rückfrage Rückgängig/Wiederholen endgültig
         public List<string> Queue = []; public string? QueueDir; public bool QueueCopy; public List<CodeTreeOps.Moved> QueueDone = [];
         public bool PermanentRedo;
         // T-0810: Mehrfachauswahl (leer = Einzelauswahl über Sel), Anker für Umschalt+Klick, Zusatztasten des letzten Klicks, Einträge der offenen Rückfrage,
         // laufender Auftrag im Hintergrund (Fortschritt, Abbrechen), „Für alle übernehmen“ bei der Kollisionsfrage
-        public List<string> Multi = []; public string? Anchor; public Avalonia.Input.KeyModifiers ClickMods; public List<string>? AskMany;
-        public CtJob? Job; public bool Busy; public bool ClashAll; public CodeTreeOps.Clash? ClashForAll; public bool DropHere;
+        public List<string> Multi = []; public string? Anchor; public Avalonia.Input.KeyModifiers ClickMods;
+        // Korrektur 1 (S1): Jede neue oder geschlossene Rückfrage verwirft die Einträge der vorigen – „Ja, endgültig löschen“ wirkt nur auf die Liste,
+        // die genau in der angezeigten Frage stand (NukeSet, unveränderlich, beim Anzeigen festgehalten)
+        string? _ask;
+        public string? Ask { get => _ask; set { _ask = value; AskMany = null; NukeSet = null; } }
+        public List<string>? AskMany;
+        public IReadOnlyList<string>? NukeSet;
+        public CtJob? Job; public bool Busy; public bool ClashAll; public CodeTreeOps.Clash? ClashForAll;
     }
     readonly Dictionary<string, CodeTreeState> _ctState = [];
     FileBrowser? _ctFiles;
@@ -199,7 +205,7 @@ public partial class MainWindow
         if (s.Sel is { } old && (!File.Exists(old) && !Directory.Exists(old) || !CtUnder(old, h.Root))) s.Sel = null; // inzwischen gelöscht, verschoben oder anderes Projekt
         if (s.AskPath is { } ap && !CtUnder(ap, h.Root)) { s.Ask = null; s.AskPath = null; s.Msg = ""; }
         s.Multi.RemoveAll(m => !File.Exists(m) && !Directory.Exists(m) || !CtUnder(m, h.Root) || SamePath(m, h.Root)); // T-0810: Weggefallenes aus der Mehrfachauswahl
-        _ctContainer[h.Prefix] = container;
+        _ctContainer[h.Prefix] = container; _ctHost[h.Prefix] = h;
         ContextMenu? cm = null;
         bool IsDir() => s.Sel is { } p && Directory.Exists(p);
         bool Item() => s.Sel is { } p && !SamePath(p, h.Root) || s.Multi.Count > 0;
@@ -308,12 +314,12 @@ public partial class MainWindow
         CtRun(h, () =>
         {
             s.Ask = null; s.AskPath = null; s.AskMany = null; s.Msg = ""; s.Bad = false;
-            string at, draft;
+            string at, draft; List<string>? askMany = null;
             if (ask is "verschieben" or "kopieren" && s.Multi.Count > 0) // T-0810: alle markierten Einträge (Eltern + Kind nur einmal)
             {
                 if (many.Count == 0) throw new CodeTreeOps.Problem("Es ist nichts markiert.", "erst Dateien oder Ordner im Baum markieren (Strg+Klick).");
                 foreach (var m in many) CodeTreeOps.Inside(h.Root, m, allowLinkItself: true);
-                at = many[0]; s.AskMany = [.. many];
+                at = many[0]; askMany = [.. many];
                 draft = Path.GetRelativePath(h.Root, Path.GetDirectoryName(at)!) is "." ? "" : Path.GetRelativePath(h.Root, Path.GetDirectoryName(at)!).Replace('\\', '/');
             }
             else if (ask is "umbenennen" or "verschieben" or "kopieren")
@@ -324,7 +330,7 @@ public partial class MainWindow
             }
             else if (ask == "markieren") { at = h.Root; draft = string.Join(", ", CodeTreeSelection(h.Prefix).Where(x => !SamePath(x, h.Root)).Select(x => Path.GetRelativePath(h.Root, x).Replace('\\', '/'))); } // T-0810
             else { at = CodeTreeOps.TargetDir(h.Root, s.Sel); draft = ""; } // wirft bei Ausbruch (Verknüpfung, außerhalb) – dann keine Rückfrage
-            s.Ask = ask; s.AskPath = at; s.Draft = draft;
+            s.Ask = ask; s.AskPath = at; s.Draft = draft; s.AskMany = askMany; // nach Ask (der Setzer leert sie)
         });
         if (s.Ask is not null) Trendo.App.UiThread.Post(() => { if (ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == h.Prefix + "-tree-name") is { } tb) { tb.Focus(); if (ask == "umbenennen") { tb.SelectionStart = 0; tb.SelectionEnd = Path.GetFileNameWithoutExtension(s.Draft).Length is > 0 and var n ? n : s.Draft.Length; } } });
     }
@@ -393,12 +399,18 @@ public partial class MainWindow
 
     /// <summary>Löschen: in den Papierkorb (Windows-Papierkorb, Mac/Linux-Papierkorb; Testmodus: Testordner). Gibt es keinen Papierkorb,
     /// wird nichts gelöscht – erst nach „Ja, endgültig löschen“ (<paramref name="permanentOk"/>).</summary>
-    void CtDelete(CodeTreeHost h, bool permanentOk)
+    void CtDelete(CodeTreeHost h, bool permanentOk, IReadOnlyList<string>? confirmed = null)
     {
         var s = CtState(h.Prefix);
         if (CtBusyRefuse(h)) return; // T-0810
-        var target = permanentOk ? s.AskPath : s.Sel; // Korrekturrunde 2 (M1): Ziel VOR dem Abschließen einer offenen Frage lesen
-        var many = permanentOk ? s.AskMany : s.Multi.Count > 0 ? [.. CtSelected(h)] : null; // T-0810: mehrere markierte Einträge
+        if (permanentOk && (confirmed is null || s.Ask != "endgueltig" || !ReferenceEquals(confirmed, s.NukeSet)))
+        {
+            // Korrektur 1 (S1): endgültig nur, was in der gerade angezeigten Frage stand – sonst nichts
+            s.Ask = null; s.AskPath = null; s.Msg = "Diese Frage ist nicht mehr aktuell – es wurde nichts gelöscht. Was tun: noch einmal „Löschen“ wählen."; s.Bad = true; h.Rerender();
+            return;
+        }
+        var target = permanentOk ? confirmed![0] : s.Sel; // Korrekturrunde 2 (M1): Ziel VOR dem Abschließen einer offenen Frage lesen
+        List<string>? many = permanentOk ? [.. confirmed!] : s.Multi.Count > 0 ? [.. CtSelected(h)] : null; // T-0810: mehrere markierte Einträge
         CtQueueClose(h); // T-0809 Gegenprüfung S2 (ändert die Auswahl nicht)
         if (many is { Count: > 1 }) { CtDeleteMany(h, many, permanentOk); return; }
         if (many is { Count: 1 }) target = many[0];
@@ -413,7 +425,7 @@ public partial class MainWindow
             try { bin = CodeTreeOps.Delete(h.Root, target, CtFiles, OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : null, permanentOk); }
             catch (NoRecycleBinException e)
             {
-                s.Ask = "endgueltig"; s.AskPath = target; s.Msg = e.Message + " Endgültig gelöscht lässt es sich nicht rückgängig machen. Was tun: „Ja, endgültig löschen“ – oder abbrechen und die Datei vorher sichern."; s.Bad = true;
+                s.Ask = "endgueltig"; s.AskPath = target; s.NukeSet = new[] { target }; s.Msg = e.Message + " Endgültig gelöscht lässt es sich nicht rückgängig machen. Was tun: „Ja, endgültig löschen“ – oder abbrechen und die Datei vorher sichern."; s.Bad = true;
                 return;
             }
             _core.Audit.Append(CurrentPrincipal.Name, "code.tree.delete", Path.GetRelativePath(h.Root, target) + (bin is null ? " (endgültig)" : " (Papierkorb)"));
@@ -445,8 +457,8 @@ public partial class MainWindow
             }
             if (!permanentOk && targets.FirstOrDefault(t => CtFiles.TrashProblem(t) is not null) is { } nb)
             {
-                s.Ask = "endgueltig"; s.AskPath = nb; s.AskMany = [.. targets]; s.Bad = true;
-                s.Msg = $"Für „{Path.GetFileName(nb)}“ gibt es keinen Papierkorb ({CtFiles.TrashProblem(nb)}). Endgültig gelöscht lässt es sich nicht rückgängig machen. Was tun: „Ja, endgültig löschen“ für alle {targets.Count} Einträge – oder abbrechen und die Dateien vorher sichern.";
+                s.Ask = "endgueltig"; s.AskPath = nb; s.NukeSet = targets.ToArray(); s.Bad = true;
+                s.Msg = $"Für „{Path.GetFileName(nb)}“ gibt es keinen Papierkorb ({CtFiles.TrashProblem(nb)}). Endgültig gelöscht lässt es sich nicht rückgängig machen. Was tun: „Ja, endgültig löschen“ für alle {targets.Count} Einträge ({CtNames(targets)}) – oder abbrechen und die Dateien vorher sichern.";
                 return;
             }
             var done = new List<(string From, string? Trash)>();
@@ -474,6 +486,10 @@ public partial class MainWindow
             s.Sel = null; s.Multi.Clear();
         });
     }
+
+    /// <summary>Korrektur 1: Namen für Rückfragen und Zustimmung („a.txt, b.txt und 3 weitere“).</summary>
+    static string CtNames(IReadOnlyList<string> paths, int max = 5) =>
+        string.Join(", ", paths.Take(max).Select(p => "„" + Path.GetFileName(Path.TrimEndingDirectorySeparator(p)) + "“")) + (paths.Count > max ? $" und {paths.Count - max} weitere" : "");
 
     void CtCopy(CodeTreeHost h, bool relative)
     {
@@ -524,7 +540,8 @@ public partial class MainWindow
         else if (s.Ask == "endgueltig" && s.AskPath is { } gone)
         {
             var yes = new Button { Name = p + "-tree-nuke-yes", Content = "Ja, endgültig löschen", FontSize = 12, Padding = new Thickness(10, 3), Background = Brush.Parse("#7F1D1D"), Foreground = Brushes.White };
-            yes.Click += (_, _) => CtDelete(h, permanentOk: true);
+            var nuke = s.NukeSet; // Korrektur 1 (S1): genau die Liste dieser Frage
+            yes.Click += (_, _) => CtDelete(h, permanentOk: true, nuke);
             var no = new Button { Name = p + "-tree-nuke-no", Content = "Abbrechen", FontSize = 12, Padding = new Thickness(10, 3), Margin = new Thickness(6, 0, 0, 0) };
             no.Click += (_, _) => { s.Ask = null; s.AskPath = null; s.Msg = "Abgebrochen – es wurde nichts gelöscht."; s.Bad = false; h.Rerender(); };
             sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { yes, no } });

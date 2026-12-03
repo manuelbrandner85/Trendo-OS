@@ -41,6 +41,7 @@ public partial class MainWindow
     {
         if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("Ordner nicht gefunden: " + dir);
         UserDirFixedNames(dir); // T-0764 (12. Prüfrunde): Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
+        if (_ceRoot is not null && !string.Equals(_ceRoot, Path.GetFullPath(dir), StringComparison.OrdinalIgnoreCase)) CtAbandonJobs("ce", "ein anderes Projekt geöffnet wurde"); // T-0810 Korrektur 1 (H1)
         _ceRoot = Path.GetFullPath(dir); _ceCollapsed.Clear();
         // Unterordner beim Öffnen zugeklappt – übersichtlich auch bei großen Projekten
         foreach (var d in CodeProject.Tree(_ceRoot).Where(e => e.IsDir && e.Depth >= 0)) _ceCollapsed.Add(d.Path);
@@ -63,6 +64,7 @@ public partial class MainWindow
         foreach (var f in all ? _ceFiles : _ceFiles.Skip(Math.Max(0, _ceActive)).Take(_ceActive >= 0 ? 1 : 0))
         {
             if (!f.Dirty) continue;
+            if (CtBusyWith(f.Path) is { } busy) { _ceOut = busy; return; } // T-0810 Korrektur 1 (H3): nicht in eine Datei schreiben, die gerade verschoben wird
             UserFile(f.Path); // T-0764 (12. Prüfrunde): Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
             CodeProject.WriteText(f.Path, f.Doc.Text); f.Saved = f.Doc.Text; CodeDrafts.Delete(_core.DataRoot, f.Path, ProgLocks);
             _core.Audit.Append(Principal.LocalOwner.Name, "code.save", Path.GetFileName(f.Path));
