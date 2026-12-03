@@ -336,44 +336,39 @@ public class T0812DateibaumRest_Ui
 
     // ───────────── Punkt 4: Fokus-Restfälle ─────────────
 
-    [AvaloniaFact(DisplayName = "T-0812 Punkt 4 H-a: Öffnet Claude eine andere Datei, landet der gemerkte Fokus (Editor) nicht im Editor des neuen Dokuments – Tippen ändert sie nicht")]
+    [AvaloniaFact(DisplayName = "T-0812 Punkt 4 H-a: Wechselt Claude in ein anderes Dokument, landet der gemerkte Fokus nicht im gleichnamigen Feld des neuen Dokuments – Tippen ändert es nicht; bei demselben Dokument kommt er zurück")]
     public async Task Claude_opens_other_file_focus_not_in_new_document()
     {
         var (w, _, root) = Ui.Open();
-        var proj = Project(root);
         try
         {
-            w.CodeOpenFolder(proj); w.Show("code"); Settle();
-            ClickAt(w, Node(w, "ce", "main.py"));
-            static AvaloniaEdit.Editing.TextArea Area(MainWindow w) =>
-                (w.GetLogicalDescendants().OfType<AvaloniaEdit.TextEditor>().FirstOrDefault(e => e.Name == "ce-editor" && e.IsEffectivelyVisible) ?? throw new InvalidOperationException("Editor fehlt")).TextArea;
-            Area(w).Focus(); Settle();
-            Assert.True(Focused(w) is AvaloniaEdit.Editing.TextArea);
+            const string key = "code-ki-programm";
+            var d1 = w.ProgramNew(key); var d2 = w.ProgramNew(key); // zwei Dokumente, d2 ist offen
+            w.Show(key); Settle();
+            Assert.Same(d2, w.ProgramActive(key));
+            TextBox Title() => Find<TextBox>(w, "prog-title") ?? throw new InvalidOperationException("Titelfeld fehlt");
+            var t2 = Title();
+            t2.Focus(); Settle();
+            Assert.Same(t2, Focused(w));
             var folder = Path.Combine(root, "bruecke"); Directory.CreateDirectory(folder);
-            var m = w.ClaudeBridgeForTest(folder, "code");
-            await Ok(m, "klicken", Ziel(Node(w, "ce", "a.txt").Name!)); // Claude öffnet a.txt
-            Assert.Equal(Path.Combine(proj, "a.txt"), w.CodeActiveFile);
-            Assert.False(Focused(w) is AvaloniaEdit.Editing.TextArea, "Fokus im Editor des neuen Dokuments: " + Describe(Focused(w)));
+            var m = w.ClaudeBridgeForTest(folder, key);
+            var i1 = w.ProgramDocs(key).IndexOf(d1);
+            await Ok(m, "klicken", Ziel("prog-tab-" + i1)); // Claude wechselt in das andere Dokument – die Seite wird neu gebaut
+            Assert.Same(d1, w.ProgramActive(key));
+            var t1 = Title();
+            Assert.NotSame(t2, t1); // neues, gleichnamiges Feld
+            Assert.False(Focused(w) is TextBox { Name: "prog-title" }, "Fokus im gleichnamigen Feld des neuen Dokuments: " + Describe(Focused(w)));
             Assert.False(Focused(w) is Button, "Fokus auf einem Knopf, den die Person nicht gewählt hat: " + Describe(Focused(w)));
+            var t1Text = t1.Text;
             w.KeyTextInput("x"); Settle();
-            Assert.False(w.CodeDirty(Path.Combine(proj, "a.txt")), "Tippen landete im neuen Dokument");
-            Assert.Equal("A\n", File.ReadAllText(Path.Combine(proj, "a.txt")));
-            // Gegenprobe: gleiches Dokument (Claude benennt eine andere Datei um) – der Fokus kommt in den Editor zurück
-            Area(w).Focus(); Settle();
-            w.ClaudeConsentOverride = _ => Task.FromResult(true);
-            await Ok(m, "klicken", Ziel(Node(w, "ce", "b.txt").Name!));
-            Assert.Equal(Path.Combine(proj, "b.txt"), w.CodeActiveFile); // öffnet b.txt – wieder ein anderes Dokument
-            Area(w).Focus(); Settle();
-            await Ok(m, "klicken", Ziel("ce-tree-new-file"));
-            await Ok(m, "feld_setzen", Feld("ce-tree-name", "neu.txt"));
-            Area(w).Focus(); Settle();
-            var before = w.CodeActiveFile;
-            await Ok(m, "klicken", Ziel("ce-tree-name-ok")); // legt neu.txt an und öffnet sie – anderes Dokument
-            Assert.True(File.Exists(Path.Combine(proj, "neu.txt")));
-            Assert.NotEqual(before, w.CodeActiveFile);
-            Assert.False(Focused(w) is AvaloniaEdit.Editing.TextArea, "Fokus im Editor der neuen Datei: " + Describe(Focused(w)));
+            Assert.Equal(t1Text, Title().Text);
+            // Gegenprobe: dasselbe Dokument (Claude klickt den Reiter des offenen Dokuments, die Seite wird neu gebaut) – der Fokus kommt ins Titelfeld zurück
+            Title().Focus(); Settle();
+            await Ok(m, "klicken", Ziel("prog-tab-" + i1));
+            Assert.Same(d1, w.ProgramActive(key));
+            Assert.True(Focused(w) is TextBox { Name: "prog-title" }, "Gegenprobe: Fokus liegt auf " + Describe(Focused(w)));
         }
-        finally { w.ClaudeConsentOverride = null; w.Close(); }
+        finally { w.Close(); }
     }
 
     [AvaloniaFact(DisplayName = "T-0812 Punkt 4 H-b: Klickt die Person während Claude auf Zustimmung wartet in ein Feld, bleibt der Fokus danach dort (nicht im alten Feld, nicht auf einem Knopf)")]

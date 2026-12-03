@@ -321,14 +321,15 @@ public partial class MainWindow
     }
 
     /// <summary>Gemerkten Fokus zurückgeben (siehe <see cref="FocusMark"/>). Rückgabe: ob ein Ziel gefunden wurde.
-    /// T-0812: Ein Feld des Dokuments bekommt den Fokus nur zurück, wenn noch dasselbe Dokument offen ist (H-a – sonst landete er im gleichnamigen Feld des neuen);
+    /// T-0812 (H-a): Lebt das gemerkte Element noch, bekommt es den Fokus zurück (dasselbe Element). Ist es ersetzt, sucht der Rückgriff über den Namen nur dann, wenn
+    /// das Feld nicht zu einem Dokument gehört oder noch dasselbe Dokument offen ist – sonst landete der Fokus im gleichnamigen Feld des neuen Dokuments;
     /// ein Baum-Eintrag, den das Neuzeichnen ersetzt hat, gibt den Fokus an denselben Eintrag im neuen Baum zurück (H-c).</summary>
     bool FocusMarkGive(FocusMark? m)
     {
         if (m is null) return false;
-        if (m.DocBound && !FocusDocSame(m)) return false; // H-a: anderes Dokument – nicht umsetzen
         Control? t = null;
         if (m.El.TryGetTarget(out var el) && TopLevel.GetTopLevel(el) is not null && el.IsEffectivelyVisible && el.IsEffectivelyEnabled) t = el;
+        else if (m.DocBound && !FocusDocSame(m)) return false; // H-a: Element ersetzt und anderes Dokument – nicht umsetzen
         else if (m.TreePrefix is { } tp) return CtFocusTreeBack(tp, m.TreePath);
         else if (!m.TreeNode && m.Name is { } n)
             t = ActivePageRoot?.GetLogicalDescendants().OfType<Control>().FirstOrDefault(x => x.Name == n && x.IsEffectivelyVisible && x.IsEffectivelyEnabled && x.Focusable);

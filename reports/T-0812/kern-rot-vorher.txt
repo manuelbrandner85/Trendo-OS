@@ -1,0 +1,24 @@
+Kern-Tests T0812 auf main cb5f43c6e (eigener Arbeitsbaum, nur die endgültigen Testdateien dazu): nicht übersetzbar (Exitcode Build 1)
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(38,98): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "RangeAdd".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(40,89): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "RangeAdd".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(42,89): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "RangeAdd".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(44,122): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "RangeAdd".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(46,80): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "RangeAdd".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(47,71): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "RangeAdd".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(49,96): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "RangeAdd".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(59,34): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "RangeShown".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(64,35): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "RangeShown".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(69,56): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "RangeShown".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(71,37): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "RangeShown".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(72,52): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "RangeShown".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(74,104): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "LimitText".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(75,110): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "LimitText".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(76,42): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "LimitText".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(83,38): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "BesideName".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(84,38): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "BesideName".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(85,37): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "BesideName".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(86,37): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "BesideName".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(87,38): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "BesideName".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(88,38): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "BesideName".
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0812-alt\tests\Trendo.Core.Tests\T0812DateibaumRestKernTests.cs(89,38): error CS0117: "CodeTreeAuswahl" enthält keine Definition für "BesideName".
+Build-Ende Kern
