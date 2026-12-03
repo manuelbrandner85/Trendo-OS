@@ -53,6 +53,41 @@ public static class CodeTreeAuswahl
         return list;
     }
 
+    /// <summary>T-0812 (Punkt 2): Strg+Umschalt+Pfeil/Pos1/Ende/Bild – Bereich vom Anker bis <paramref name="to"/> zur Grundauswahl <paramref name="basis"/>
+    /// dazunehmen (Windows-Explorer / VS Code). Die Grundauswahl bleibt vorne in ihrer Reihenfolge, der Bereich kommt in Baum-Reihenfolge dahinter, nichts doppelt.
+    /// Wird der Bereich kleiner, fällt nur weg, was nicht zur Grundauswahl gehört. Unbekannter Anker = nur das Ziel; unbekanntes Ziel = Grundauswahl unverändert.</summary>
+    public static List<string> RangeAdd(IReadOnlyList<string> shown, IReadOnlyList<string> basis, string? anchor, string to)
+    {
+        var list = basis.ToList();
+        foreach (var x in Range(shown, anchor, to)) if (IndexOf(list, x) < 0) list.Add(x);
+        return list;
+    }
+
+    /// <summary>T-0812 (Punkt 3): Ergebnis von „Bereich markieren …“ über die gezeichneten Einträge – <paramref name="Range"/> (leer, wenn ein Ende dahinter liegt),
+    /// Zahl aller sichtbaren Einträge und das erste Ende jenseits der Grenze (null = beide Enden gezeichnet).</summary>
+    public readonly record struct Bereich(IReadOnlyList<string> Range, int Total, string? Beyond);
+
+    /// <summary>T-0812 (Punkt 3): Bereich von <paramref name="from"/> bis <paramref name="to"/>, aber nur aus den ersten <paramref name="max"/> sichtbaren Einträgen
+    /// (so viele zeichnet der Baum). Liegt ein Ende dahinter, wird nichts markiert und das Ende genannt – nie still gekürzt, denn Löschen und Verschieben wirken
+    /// auf die Auswahl, und die darf nichts enthalten, was man nicht sieht.</summary>
+    public static Bereich RangeShown(IReadOnlyList<string> visible, int max, string from, string to)
+    {
+        var shown = visible.Take(Math.Max(0, max)).ToList();
+        foreach (var x in new[] { from, to })
+            if (IndexOf(shown, x) < 0) return new Bereich([], visible.Count, x);
+        return new Bereich(Range(shown, from, to), visible.Count, null);
+    }
+
+    /// <summary>T-0812 (Punkt 3): die Grenze in Alltagswörtern – „Der Baum zeigt nur die ersten 800 von 837 sichtbaren Einträgen“; <paramref name="capped"/> = die
+    /// Zählung hat selbst aufgehört (dann „von über …“). Leer, wenn alles gezeichnet ist.</summary>
+    public static string LimitText(int max, int total, bool capped) =>
+        total <= max ? "" : $"Der Baum zeigt nur die ersten {max} von {(capped ? "über " + (total - 1) : total.ToString(System.Globalization.CultureInfo.InvariantCulture))} sichtbaren Einträgen";
+
+    /// <summary>T-0812 (Punkt 1): Liegt ein Druck bei <paramref name="x"/> (in der Zeile) im freien Bereich rechts neben dem Namen? Der Name endet bei
+    /// <paramref name="nameRight"/>; ein Abstand <paramref name="gap"/> direkt dahinter zählt noch zum Namen (Klick/Ziehen), der rechte Rand der Zeile nicht mehr.</summary>
+    public static bool BesideName(double x, double nameRight, double rowWidth, double gap = 8) =>
+        !double.IsNaN(x) && !double.IsNaN(nameRight) && x > nameRight + gap && x < rowWidth;
+
     /// <summary>Eintrag umschalten: markiert → weg, sonst dazu (hinten angehängt). Die Reihenfolge der übrigen bleibt.</summary>
     public static List<string> Toggle(IReadOnlyList<string> selection, string path)
     {

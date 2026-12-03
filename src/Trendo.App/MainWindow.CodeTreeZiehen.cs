@@ -414,6 +414,7 @@ public partial class MainWindow
             pressed = null;
             s.ClickMods = e.KeyModifiers; // T-0810: Strg/Umschalt für den folgenden Klick (Mehrfachauswahl)
             if (!e.GetCurrentPoint(container).Properties.IsLeftButtonPressed || NodeOf(e.Source) is not { } n || SamePath(n.Path, h.Root)) return;
+            if (CtBesideName(h.Prefix, e) is not null) return; // T-0812 (Punkt 1): rechts neben dem Namen beginnt ein Auswahlrahmen, kein Ziehen
             pressed = e; start = e.GetPosition(container); dragPath = n.Path;
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
         container.AddHandler(PointerReleasedEvent, (_, _) => pressed = null, RoutingStrategies.Tunnel, handledEventsToo: true);

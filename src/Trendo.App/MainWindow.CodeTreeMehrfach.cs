@@ -126,6 +126,9 @@ public partial class MainWindow
         s.Multi.Clear(); s.Multi.AddRange(shown);
         s.Sel = shown.FirstOrDefault(); s.Anchor = s.Sel;
         s.Msg = $"{shown.Count} Einträge markiert.";
+        // T-0812 (Punkt 3): ist der Baum gekürzt, sagt die Meldung es (für die Person und Claude) – markiert ist nur, was man sieht
+        if (shown.Count >= CtDrawMax && _ctHost.TryGetValue(prefix, out var h) && CtVisibleAll(h) is var (all, capped) && all.Count > CtDrawMax)
+            s.Msg = $"{shown.Count} Einträge markiert – {CodeTreeAuswahl.LimitText(CtDrawMax, all.Count, capped)}; die übrigen sind nicht markiert.";
         CtRefreshLook(prefix);
     }
 

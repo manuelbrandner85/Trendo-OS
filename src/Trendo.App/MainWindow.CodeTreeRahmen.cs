@@ -49,6 +49,7 @@ public partial class MainWindow
     sealed class CtBandDrag
     {
         public Point Start; public bool Moved; public bool Toggle; public List<string> Basis = [];
+        public bool OnRow; // T-0812 (Punkt 1): begonnen im freien Bereich rechts neben dem Namen eines Eintrags – ohne Bewegung bleibt es ein normaler Klick auf den Eintrag
         public Point LastView; public DispatcherTimer? Timer;
         public Vector C0; // Baum-Inhalt = Stelle in der Ansicht + Bildlauf + C0 (beim Drücken bestimmt; hängt nicht davon ab, ob das Layout nach dem Scrollen schon lief)
     }
@@ -79,6 +80,10 @@ public partial class MainWindow
     static readonly IBrush CtFocusBrush = Brush.Parse("#C9B27A"); // Fokusrahmen: helles Gold, deutlich anders als die Markierung
     static readonly IBrush CtSingleBack = Brush.Parse("#1F2633"); // gewählt (Einzelauswahl), wie bisher beim Neuzeichnen
     static readonly StringComparer CtCmp = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
+    /// <summary>T-0812 (Punkt 2): laufende Strg+Umschalt-Folge je Baum – Grundauswahl, zuletzt gesetzte Auswahl, Anker.</summary>
+    readonly Dictionary<string, (List<string> Basis, List<string> Last, string Anchor)> _ctAddRange = [];
+    static bool CtSameSet(IReadOnlyList<string> a, IReadOnlyList<string> b) => a.Count == b.Count && a.All(x => b.Any(y => CodeTreeAuswahl.Same(x, y)));
 
     /// <summary>Für Tests und Claude: Eintrag mit dem Tastatur-Fokus (null = keiner).</summary>
     public string? CodeTreeFocus(string prefix) => CtState(prefix).Focus;
@@ -270,26 +275,80 @@ public partial class MainWindow
     /// <summary>Korrektur 3 (H1): gemerkter Tastaturfokus – vorrangig das Element selbst (schwach gehalten), der Name (eigener oder der des nächsten benannten Vorfahren,
     /// z. B. „ce-editor“ für die Eingabefläche des Editors) nur als Ersatz, wenn das Element nicht mehr im Fenster hängt. Einträge des Baums nie über den Namen
     /// (nach dem Neuzeichnen hieße „ce-node-2“ ein anderer Eintrag).</summary>
-    sealed record FocusMark(WeakReference<Control> El, string? Name, bool TreeNode);
+    /// T-0812 (Punkt 4): dazu das Dokument, in dem gemerkt wurde (Seite, Programm-Dokument, offene Datei – schwach gehalten), ob das Element zum Dokument gehört
+    /// (Editor, Arbeitsfläche/Eigenschaften/Titel eines Programms) und – bei einem Baum-Eintrag – Baum und Pfad.
+    sealed record FocusMark(WeakReference<Control> El, string? Name, bool TreeNode)
+    {
+        public string View = ""; public WeakReference<object>? ProgDoc, FileDoc; public bool DocBound;
+        public string? TreePrefix, TreePath;
+    }
 
-    static FocusMark? FocusMarkOf(Control? c)
+    FocusMark? FocusMarkOf(Control? c)
     {
         if (c is null) return null;
         var named = c.Name is { Length: > 0 } ? c : c.GetLogicalAncestors().OfType<Control>().FirstOrDefault(a => a.Name is { Length: > 0 });
-        return new FocusMark(new WeakReference<Control>(c), named?.Name, c.Tag is CtNode || c.FindLogicalAncestorOfType<CtTreeButton>() is not null);
+        var node = c.Tag is CtNode ? c as Button : c.FindLogicalAncestorOfType<CtTreeButton>();
+        var (view, prog, file) = FocusDocNow();
+        return new FocusMark(new WeakReference<Control>(c), named?.Name, node is not null)
+        {
+            View = view, ProgDoc = prog is null ? null : new(prog), FileDoc = file is null ? null : new(file), DocBound = FocusDocBound(c),
+            TreePrefix = node is null ? null : _ctHost.Keys.FirstOrDefault(k => CtOwns(k, node)), TreePath = (node?.Tag as CtNode)?.Path,
+        };
     }
 
-    /// <summary>Gemerkten Fokus zurückgeben (siehe <see cref="FocusMark"/>). Rückgabe: ob ein Ziel gefunden wurde.</summary>
+    /// <summary>T-0812 (H-a): das gerade offene Dokument – Seite, Programm-Dokument, offene Datei im Code-Editor bzw. in „Code mit KI“.</summary>
+    (string View, object? Prog, object? File) FocusDocNow()
+    {
+        var v = CurrentView;
+        object? prog = Programs.ContainsKey(v) ? ProgramActive(v) : null;
+        object? file = v == CEK ? (_ceActive >= 0 && _ceActive < _ceFiles.Count ? _ceFiles[_ceActive].Doc : null) : v == CodeAiKey ? _caDoc : null;
+        return (v, prog, file);
+    }
+
+    /// <summary>T-0812 (H-a): Ist das noch dasselbe Dokument wie beim Merken?</summary>
+    bool FocusDocSame(FocusMark m)
+    {
+        var (v, prog, file) = FocusDocNow();
+        static bool Same(WeakReference<object>? w, object? now) => w is null ? now is null : w.TryGetTarget(out var o) && ReferenceEquals(o, now);
+        return m.View == v && Same(m.ProgDoc, prog) && Same(m.FileDoc, file);
+    }
+
+    /// <summary>T-0812 (H-a): Gehört das Element zum Dokument – Texteditor, Arbeitsfläche, Eigenschaften, unterer Bereich oder Titel eines Programms?</summary>
+    static bool FocusDocBound(Control c)
+    {
+        static bool Doc(Visual v) => v is AvaloniaEdit.TextEditor || v is Control { Name: "prog-workspace" or "prog-properties" or "prog-bottom" or "prog-title" };
+        return Doc(c) || c.GetVisualAncestors().Any(Doc) || c.GetLogicalAncestors().OfType<Visual>().Any(Doc);
+    }
+
+    /// <summary>Gemerkten Fokus zurückgeben (siehe <see cref="FocusMark"/>). Rückgabe: ob ein Ziel gefunden wurde.
+    /// T-0812: Ein Feld des Dokuments bekommt den Fokus nur zurück, wenn noch dasselbe Dokument offen ist (H-a – sonst landete er im gleichnamigen Feld des neuen);
+    /// ein Baum-Eintrag, den das Neuzeichnen ersetzt hat, gibt den Fokus an denselben Eintrag im neuen Baum zurück (H-c).</summary>
     bool FocusMarkGive(FocusMark? m)
     {
         if (m is null) return false;
+        if (m.DocBound && !FocusDocSame(m)) return false; // H-a: anderes Dokument – nicht umsetzen
         Control? t = null;
         if (m.El.TryGetTarget(out var el) && TopLevel.GetTopLevel(el) is not null && el.IsEffectivelyVisible && el.IsEffectivelyEnabled) t = el;
+        else if (m.TreePrefix is { } tp) return CtFocusTreeBack(tp, m.TreePath);
         else if (!m.TreeNode && m.Name is { } n)
             t = ActivePageRoot?.GetLogicalDescendants().OfType<Control>().FirstOrDefault(x => x.Name == n && x.IsEffectivelyVisible && x.IsEffectivelyEnabled && x.Focusable);
         if (t is null) return false;
         if (!ReferenceEquals(FocusManager?.GetFocusedElement(), t)) t.Focus();
         return true;
+    }
+
+    /// <summary>T-0812 (H-c): Tastaturfokus zurück in den Baum – auf den Eintrag, auf dem die Person stand (sonst den Fokus-Eintrag des Baums). Die Auswahl bleibt,
+    /// wie sie ist (z. B. Claudes Klick); nur der Fokusrahmen geht dorthin.</summary>
+    bool CtFocusTreeBack(string prefix, string? path)
+    {
+        var s = CtState(prefix);
+        foreach (var cand in new[] { path, s.Focus, s.Sel })
+            if (CtNodeButton(prefix, cand) is { } b && TopLevel.GetTopLevel(b) is not null && b.IsEffectivelyVisible)
+            {
+                CtFocusNode(prefix, cand);
+                return true;
+            }
+        return false;
     }
 
     /// <summary>Einmal je Fenster: merkt sich, welchem Baum der Tastaturfokus gehört (jeder Fokuswechsel im Fenster, auch außerhalb der Bäume).</summary>
@@ -349,14 +408,24 @@ public partial class MainWindow
     }
 
     /// <summary>Fokus bewegen: ohne Taste wandert die Auswahl mit (nur dieser), mit Umschalt Bereich vom Anker, mit Strg (Mac ⌘) nur der Fokus.</summary>
-    void CtMoveFocus(CodeTreeHost h, string target, bool range, bool focusOnly)
+    void CtMoveFocus(CodeTreeHost h, string target, bool range, bool focusOnly, bool add = false)
     {
         var s = CtState(h.Prefix);
         if (range)
         {
             var anchor = s.Anchor ?? s.Focus ?? s.Sel ?? target;
             s.Anchor = anchor;
-            s.Multi = [.. CodeTreeAuswahl.Range(CtIndex(h.Prefix)?.Paths ?? [], anchor, target)];
+            var shown = CtIndex(h.Prefix)?.Paths ?? [];
+            if (add)
+            {
+                // T-0812 (Punkt 2): Strg+Umschalt – Bereich zur Grundauswahl dazunehmen. Grundauswahl = was markiert war, als diese Strg+Umschalt-Folge begann
+                // (gleicher Anker, seither nichts anderes geändert); so wird ein Bereich beim Zurückgehen wieder kleiner, ohne die übrige Auswahl zu verlieren.
+                var cur = CodeTreeSelection(h.Prefix);
+                if (!_ctAddRange.TryGetValue(h.Prefix, out var g) || !CodeTreeAuswahl.Same(g.Anchor, anchor) || !CtSameSet(g.Last, cur)) g = ([.. cur], [], anchor);
+                s.Multi = CodeTreeAuswahl.RangeAdd(shown, g.Basis, anchor, target);
+                _ctAddRange[h.Prefix] = (g.Basis, [.. s.Multi], anchor);
+            }
+            else s.Multi = [.. CodeTreeAuswahl.Range(shown, anchor, target)];
             s.Sel = target;
         }
         else if (!focusOnly) { s.Multi.Clear(); s.Sel = target; s.Anchor = target; }
@@ -383,7 +452,7 @@ public partial class MainWindow
         };
         if (delta is { } d)
         {
-            if (CodeTreeAuswahl.Step(shown, cur, d) is { } t) CtMoveFocus(h, t, shift, mod && !shift);
+            if (CodeTreeAuswahl.Step(shown, cur, d) is { } t) CtMoveFocus(h, t, shift, mod && !shift, add: mod && shift); // T-0812: Strg+Umschalt (Mac ⌘⇧) nimmt dazu
             return true;
         }
         switch (e.Key)
@@ -456,6 +525,23 @@ public partial class MainWindow
         return full;
     }
 
+    /// <summary>T-0812 (Punkt 3): alle sichtbaren Einträge des Baums (Inhalt zugeklappter Ordner fehlt), höchstens 4000 gezählt – capped = die Zählung hat dort aufgehört.</summary>
+    static (IReadOnlyList<string> Visible, bool Capped) CtVisibleAll(CodeTreeHost h)
+    {
+        const int Cap = 4001;
+        var v = CodeTreeAuswahl.VisibleOrder(h.Root, x => h.IsCollapsed?.Invoke(x) == true, Cap);
+        return (v, v.Count >= Cap);
+    }
+
+    /// <summary>T-0812 (Punkt 3): Hinweis unter einem gekürzten Baum – „… und 24 weitere: der Baum zeigt nur die ersten 800 …“ (null = alles gezeichnet).</summary>
+    TextBlock? CtMoreLine(string prefix, int total, bool capped)
+    {
+        if (total <= CtDrawMax) return null;
+        var rest = capped ? "über " + (total - 1 - CtDrawMax) : (total - CtDrawMax).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return new TextBlock { Name = prefix + "-tree-more", Text = $"… und {rest} weitere – der Baum zeigt nur die ersten {CtDrawMax}. Was tun: Ordner zuklappen, die du gerade nicht brauchst.",
+            Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 4, 4, 0) };
+    }
+
     /// <summary>„Bereich markieren …“: alle Einträge von A bis B in Baum-Reihenfolge markieren (Ordner darüber klappen auf). Ändert nichts auf der Platte.
     /// Korrektur 1 (H4): nur, was der Baum zeigt (höchstens <see cref="CtDrawMax"/> Einträge) – nie Unsichtbares, denn Löschen/Verschieben wirkt auf die
     /// Auswahl. Liegt Anfang oder Ende jenseits davon, wird nichts markiert und die Meldung sagt es.</summary>
@@ -466,12 +552,17 @@ public partial class MainWindow
         var a = CtResolveName(h, r.From); var b = CtResolveName(h, r.To);
         foreach (var f in new[] { a, b })
             for (var d = Path.GetDirectoryName(f); d is not null && CodeTreeOps.UnderOrSame(h.Root, d) && !SamePath(d, h.Root); d = Path.GetDirectoryName(d)) h.Expand?.Invoke(d);
-        var shown = CodeTreeAuswahl.VisibleOrder(h.Root, x => h.IsCollapsed?.Invoke(x) == true).Take(CtDrawMax).ToList();
-        foreach (var (x, raw) in new[] { (a, r.From), (b, r.To) })
-            if (!shown.Any(y => CodeTreeAuswahl.Same(y, x)))
-                throw new CodeTreeOps.Problem($"„{raw}“ ist im Baum nicht zu sehen – er zeigt höchstens {CtDrawMax} Einträge, deshalb wurde nichts markiert.",
-                    "Ordner zuklappen, die nicht dazugehören, oder einen kleineren Bereich nennen.");
-        var range = CodeTreeAuswahl.Range(shown, a, b);
+        // T-0812 (Punkt 3): Entscheidung bleibt „nur, was der Baum zeigt“ (siehe oben) – aber die Rückmeldung nennt die Grenze mit Zahlen, damit Claude und die Person
+        // wissen, dass es nur die ersten 800 sichtbaren Einträge sind und nichts still gekürzt wurde
+        var (visible, capped) = CtVisibleAll(h);
+        var res = CodeTreeAuswahl.RangeShown(visible, CtDrawMax, a, b);
+        if (res.Beyond is { } beyond)
+        {
+            var raw = CodeTreeAuswahl.Same(beyond, a) ? r.From : r.To;
+            throw new CodeTreeOps.Problem($"„{raw}“ ist im Baum nicht zu sehen: {CodeTreeAuswahl.LimitText(CtDrawMax, res.Total, capped)}, „{raw}“ liegt dahinter – deshalb wurde nichts markiert (nicht still gekürzt).",
+                "Ordner zuklappen, die nicht dazugehören, oder einen kleineren Bereich innerhalb der ersten " + CtDrawMax + " Einträge nennen.");
+        }
+        var range = res.Range;
         s.Multi = [.. range]; s.Anchor = a; s.Sel = b; s.Focus = b;
         s.Msg = range.Count == 1 ? $"„{Path.GetFileName(range[0])}“ markiert." : $"{range.Count} Einträge markiert (von „{Path.GetFileName(a)}“ bis „{Path.GetFileName(b)}“).";
     }
@@ -495,20 +586,40 @@ public partial class MainWindow
         return e.GetPosition(ui.Layer).Y >= top.Y;
     }
 
+    /// <summary>T-0812 (Punkt 1): Liegt der Druck im freien Bereich rechts neben dem Namen eines Eintrags dieses Baums (wie im Windows-Explorer)? Dann der Eintrag,
+    /// sonst null. Auf Symbol, Aufklapp-Pfeil und Name (samt kleinem Abstand dahinter) bleibt es Klick bzw. Ziehen; Felder, Bildlaufleisten und fremde Knöpfe nie.</summary>
+    Button? CtBesideName(string prefix, PointerEventArgs e)
+    {
+        if (e.Source is not Visual v0 || CtIndex(prefix) is not { } ix) return null;
+        Button? b = null;
+        for (var v = v0; v is not null; v = v.GetVisualParent())
+        {
+            if (v is TextBox or ScrollBar or Avalonia.Controls.Primitives.Thumb) return null;
+            if (v is Button { Tag: CtNode } nb) { b = nb; break; }
+            if (v is Button || ReferenceEquals(v, ix.Container)) return null;
+        }
+        if (b?.Tag is not CtNode n || ix.Find(n.Path) is not (var i and >= 0) || !ReferenceEquals(ix.Nodes[i], b) || b.Content is not Control name) return null;
+        if (name.TranslatePoint(new Point(name.Bounds.Width, 0), b) is not { } right) return null;
+        return CodeTreeAuswahl.BesideName(e.GetPosition(b).X, right.X, b.Bounds.Width) ? b : null;
+    }
+
     /// <summary>Rahmen an den Baum hängen: Drücken im Leeren, Ziehen (ab 4 Bildpunkten), Loslassen. Ohne Bewegung = Klick ins Leere (Auswahl aufheben).</summary>
     void CodeTreeBandHook(CodeTreeHost h, Control container)
     {
         var p = h.Prefix;
         container.AddHandler(PointerPressedEvent, (_, e) =>
         {
-            if (!e.GetCurrentPoint(container).Properties.IsLeftButtonPressed || !_ctBandUi.TryGetValue(p, out var ui) || !CtTreeArea(p, e, container)) return;
+            if (!e.GetCurrentPoint(container).Properties.IsLeftButtonPressed || !_ctBandUi.TryGetValue(p, out var ui)) return;
+            var onRow = CtBesideName(p, e) is not null; // T-0812 (Punkt 1): auch im freien Bereich rechts neben dem Namen eines Eintrags
+            if (!onRow && !CtTreeArea(p, e, container)) return;
             if (_ctBandDrag.Remove(p, out var old)) old.Timer?.Stop();
-            var basis = CodeTreeSelection(p).ToList();
+            var basis = CodeTreeSelection(p).ToList(); // Auswahl vor dem Druck (der Druck auf eine Zeile fokussiert den Eintrag erst danach)
             var start = e.GetPosition(ui.Layer);
-            var d0 = new CtBandDrag { Start = start, Toggle = CtToggleMod(e.KeyModifiers), Basis = basis };
+            var d0 = new CtBandDrag { Start = start, Toggle = CtToggleMod(e.KeyModifiers), Basis = basis, OnRow = onRow };
             if (CtBandView(ui.Layer) is { } sv) { d0.LastView = e.GetPosition(sv); d0.C0 = start - d0.LastView - sv.Offset; }
             _ctBandDrag[p] = d0;
-            e.Pointer.Capture(container);
+            // Auf einer Zeile behält der Eintrag den Druck, bis sich der Zeiger bewegt – ohne Bewegung bleibt es ein Klick (wählen, öffnen, aufklappen, Doppelklick)
+            if (!onRow) e.Pointer.Capture(container);
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
         container.AddHandler(PointerMovedEvent, (_, e) =>
         {
@@ -517,6 +628,7 @@ public partial class MainWindow
             var view = CtBandView(ui.Layer);
             var pos = view is null ? e.GetPosition(ui.Layer) : e.GetPosition(view) + view.Offset + d.C0;
             if (!d.Moved && Math.Abs(pos.X - d.Start.X) < 4 && Math.Abs(pos.Y - d.Start.Y) < 4) return;
+            if (!d.Moved && d.OnRow) e.Pointer.Capture(container); // T-0812 (Punkt 1): ab jetzt Rahmen – der Eintrag verliert den Druck, beim Loslassen kein Klick
             d.Moved = true;
             if (view is not null) d.LastView = e.GetPosition(view);
             CtBandUpdate(h, pos);
@@ -526,6 +638,7 @@ public partial class MainWindow
         container.AddHandler(PointerReleasedEvent, (_, e) =>
         {
             if (!_ctBandDrag.TryGetValue(p, out var d)) return;
+            if (d.OnRow && !d.Moved) { _ctBandDrag.Remove(p); d.Timer?.Stop(); return; } // T-0812: Klick neben dem Namen = Klick auf den Eintrag (den macht der Knopf)
             CtBandStop(p, e.Pointer);
             var s = CtState(p);
             if (!d.Moved) // Klick ohne Bewegung ins Leere: Auswahl aufheben (der Fokus bleibt)
@@ -537,7 +650,8 @@ public partial class MainWindow
             }
             CtFocusNode(p, s.Focus);
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
-        container.AddHandler(PointerCaptureLostEvent, (_, _) => { if (_ctBandDrag.ContainsKey(p)) CtBandStop(p, null); });
+        // T-0812: nur, wenn der Baum selbst den Zeiger verliert – nicht, wenn ein Eintrag ihn beim Übergang zum Rahmen abgibt
+        container.AddHandler(PointerCaptureLostEvent, (_, e) => { if (ReferenceEquals(e.Source, container) && _ctBandDrag.ContainsKey(p)) CtBandStop(p, null); });
         container.AddHandler(KeyUpEvent, (_, e) => { if (e.Key == Key.Space && _ctSpaceUp == p) { _ctSpaceUp = null; e.Handled = true; } }, RoutingStrategies.Tunnel);
     }
 
