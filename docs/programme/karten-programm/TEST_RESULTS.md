@@ -1,6 +1,6 @@
 # Karten & Einladungen – Testergebnisse
 
-Studio: Karten & Einladungen (STUDIO-CARDS-01) · Bereich: Arbeiten & Büro · Seite: `karten-programm` · Stand: 0.9.129 (Stand ddc303c)
+Studio: Karten & Einladungen (STUDIO-CARDS-01) · Bereich: Arbeiten & Büro · Seite: `karten-programm` · Stand: 0.9.130 (Stand 5bf0f04)
 
 Lauf: `api.trx, app.trx, core.trx`
 

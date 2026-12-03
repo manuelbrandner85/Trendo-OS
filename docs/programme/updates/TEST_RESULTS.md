@@ -1,6 +1,6 @@
 # Trendo-Updates – Testergebnisse
 
-Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `updates` · Stand: 0.9.129 (Stand ddc303c)
+Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `updates` · Stand: 0.9.130 (Stand 5bf0f04)
 
 Lauf: `api.trx, app.trx, core.trx`
 

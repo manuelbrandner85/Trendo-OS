@@ -1,6 +1,6 @@
 # Eigene KI trainieren – Testergebnisse
 
-Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.129 (Stand ddc303c)
+Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.130 (Stand 5bf0f04)
 
 Lauf: `api.trx, app.trx, core.trx`
 

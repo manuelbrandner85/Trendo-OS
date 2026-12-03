@@ -1,6 +1,6 @@
 # Lernen mit Karteikarten – Testergebnisse
 
-Studio: Lernen mit Karteikarten (SPEC-06) · Bereich: Wissen & Lernen · Seite: `lernen` · Stand: 0.9.129 (Stand ddc303c)
+Studio: Lernen mit Karteikarten (SPEC-06) · Bereich: Wissen & Lernen · Seite: `lernen` · Stand: 0.9.130 (Stand 5bf0f04)
 
 Lauf: `api.trx, app.trx, core.trx`
 

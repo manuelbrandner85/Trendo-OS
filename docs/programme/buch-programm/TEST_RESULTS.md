@@ -1,6 +1,6 @@
 # Bücher schreiben – Testergebnisse
 
-Studio: Bücher schreiben (STUDIO-BOOK-01) · Bereich: Kreativ & Medien · Seite: `buch-programm` · Stand: 0.9.129 (Stand ddc303c)
+Studio: Bücher schreiben (STUDIO-BOOK-01) · Bereich: Kreativ & Medien · Seite: `buch-programm` · Stand: 0.9.130 (Stand 5bf0f04)
 
 Lauf: `api.trx, app.trx, core.trx`
 

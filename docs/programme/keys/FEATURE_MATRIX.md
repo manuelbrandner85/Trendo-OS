@@ -1,6 +1,6 @@
 # Online-Dienste – Funktionsmatrix
 
-Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `keys` · Stand: 0.9.129 (Stand ddc303c)
+Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `keys` · Stand: 0.9.130 (Stand 5bf0f04)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

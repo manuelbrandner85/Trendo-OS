@@ -1,6 +1,6 @@
 # Freie Bilder & Klänge – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Freie Bilder & Klänge finden (X-07) · Bereich: Kreativ & Medien · Seite: `assets` · Stand: 0.9.129 (Stand ddc303c)
+Studio: Freie Bilder & Klänge finden (X-07) · Bereich: Kreativ & Medien · Seite: `assets` · Stand: 0.9.130 (Stand 5bf0f04)
 
 Analyse: [Vorbild-Analyse Freie Medien: Openverse, Unsplash, Pexels, Pixabay, Freesound, Google Fonts (Clean-Room)](../../../docs/claude/vorbilder/medien-openverse-unsplash-fonts.md)
 

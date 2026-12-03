@@ -1,6 +1,6 @@
 # Präsentationen gestalten – Funktionsmatrix
 
-Studio: Präsentationen gestalten (STUDIO-DECKDESIGN-01) · Bereich: Arbeiten & Büro · Seite: `praesentation-gestalten-programm` · Stand: 0.9.129 (Stand ddc303c)
+Studio: Präsentationen gestalten (STUDIO-DECKDESIGN-01) · Bereich: Arbeiten & Büro · Seite: `praesentation-gestalten-programm` · Stand: 0.9.130 (Stand 5bf0f04)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

@@ -1,6 +1,6 @@
 # Print on Demand – Einbindung in Trendo OS
 
-Studio: Print on Demand (STUDIO-POD-01) · Bereich: Business & Geld · Seite: `pod-programm` · Stand: 0.9.129 (Stand ddc303c)
+Studio: Print on Demand (STUDIO-POD-01) · Bereich: Business & Geld · Seite: `pod-programm` · Stand: 0.9.130 (Stand 5bf0f04)
 
 - Seite `pod-programm` im Studio „Print on Demand“ (Business & Geld) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

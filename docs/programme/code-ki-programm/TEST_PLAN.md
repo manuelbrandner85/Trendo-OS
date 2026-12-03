@@ -1,8 +1,8 @@
 # Code mit KI – Testplan
 
-Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.129 (Stand ddc303c)
+Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.130 (Stand 5bf0f04)
 
-26 Tests sprechen dieses Programm an.
+29 Tests sprechen dieses Programm an.
 
 - Code mit KI: Ordner öffnen, Datei bearbeiten und speichern, Schnappschuss und Zeilen-Diff, Tests erst nach zweitem Klick, Exporte
 - T-0688 Code mit KI: ohne Claude-Anmeldung klare Meldung, keine Datei geändert, keine Sicherung offen
@@ -30,3 +30,6 @@ Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `cod
 - T-0811 Punkt 1: Rahmen im leeren Bereich aufziehen markiert alle berührten Einträge (Dunkel-Gold, halbtransparent); mit Strg dazu/umschalten; öffnet nichts
 - T-0811 Punkt 2: Pfeil rechts/links klappt auf/zu bzw. springt zum ersten Eintrag/Eltern-Ordner, Eingabe öffnet bzw. klappt; Fokus bleibt nach dem Neuzeichnen
 - T-0811 Punkt 3: Claude markiert einen Bereich („src/hilfe.py bis b.txt“) ohne Zustimmung – Löschen danach weiter nur mit Zustimmung
+- T-0812 Punkt 1: Rahmen rechts neben dem Namen aufziehen – ohne Strg ersetzt er, mit Strg schaltet er um (auch bei Einzelauswahl); öffnet nichts, startet kein Ziehen; auch in Code mit KI
+- T-0812 Punkt 3: „Bereich markieren …“ über mehr als 800 Einträge – Claude bekommt über die Brücke die Grenze („nur die ersten 800 von …“), nichts still gekürzt; Hinweis unter dem Baum, „Alle markieren“ nennt die Grenze
+- T-0812 Punkt 4 H-a: Wechselt Claude in ein anderes Dokument, landet der gemerkte Fokus nicht im gleichnamigen Feld des neuen Dokuments – Tippen ändert es nicht; bei demselben Dokument kommt er zurück

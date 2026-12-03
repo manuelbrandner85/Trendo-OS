@@ -1,6 +1,6 @@
 # Kalender – Funktionsmatrix
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `kalender` · Stand: 0.9.129 (Stand ddc303c)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `kalender` · Stand: 0.9.130 (Stand 5bf0f04)
 
 Quelle: `docs/spec/kataloge/SYS-09_KATALOG.md`
 

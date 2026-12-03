@@ -1,6 +1,6 @@
 # Texte zusammenfassen – Testplan
 
-Studio: Texte zusammenfassen (STUDIO-SUMMARY-01) · Bereich: KI & Automatik · Seite: `zusammenfassen-programm` · Stand: 0.9.129 (Stand ddc303c)
+Studio: Texte zusammenfassen (STUDIO-SUMMARY-01) · Bereich: KI & Automatik · Seite: `zusammenfassen-programm` · Stand: 0.9.130 (Stand 5bf0f04)
 
 3 Tests sprechen dieses Programm an.
 

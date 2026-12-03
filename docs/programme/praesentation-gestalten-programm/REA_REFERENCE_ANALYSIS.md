@@ -1,6 +1,6 @@
 # Präsentationen gestalten – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Präsentationen gestalten (STUDIO-DECKDESIGN-01) · Bereich: Arbeiten & Büro · Seite: `praesentation-gestalten-programm` · Stand: 0.9.129 (Stand ddc303c)
+Studio: Präsentationen gestalten (STUDIO-DECKDESIGN-01) · Bereich: Arbeiten & Büro · Seite: `praesentation-gestalten-programm` · Stand: 0.9.130 (Stand 5bf0f04)
 
 Analyse: [Vorbild-Analyse Präsentationen gestalten: Gamma, Pitch, Beautiful.ai, PowerPoint Designer (Clean-Room)](../../../docs/claude/vorbilder/praesentation-gestalten-gamma-beautiful.md)
 

@@ -1,6 +1,6 @@
 # Konsolenspiele portieren – Testplan
 
-Studio: Konsolenspiele portieren (STUDIO-CONSOLE-01) · Bereich: 3D & Spiele · Seite: `konsole-programm` · Stand: 0.9.129 (Stand ddc303c)
+Studio: Konsolenspiele portieren (STUDIO-CONSOLE-01) · Bereich: 3D & Spiele · Seite: `konsole-programm` · Stand: 0.9.130 (Stand 5bf0f04)
 
 12 Tests sprechen dieses Programm an.
 
