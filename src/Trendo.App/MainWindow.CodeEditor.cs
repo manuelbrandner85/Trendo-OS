@@ -564,7 +564,7 @@ public partial class MainWindow
 
         // Links: Projektbaum – T-0806 (N2): Rechtsklick-Menü wie in VS Code (Neue Datei, Neuer Ordner, Umbenennen, Löschen, Pfad kopieren, Im Explorer zeigen)
         var tree = new StackPanel { Name = "ce-tree", Spacing = 0 };
-        var ctHost = _ceRoot is null ? null : new CodeTreeHost("ce", _ceRoot, () => Show(CEK), f => CodeOpenFile(f), CeUnsaved, CeMoved, () => { _ceTab = "terminal"; Show(CEK); }, m => _ceOut = m, p => _ceCollapsed.Remove(p));
+        var ctHost = _ceRoot is null ? null : new CodeTreeHost("ce", _ceRoot, () => Show(CEK), f => CodeOpenFile(f), CeUnsaved, CeMoved, () => { _ceTab = "terminal"; Show(CEK); }, m => _ceOut = m, p => _ceCollapsed.Remove(p), p => _ceCollapsed.Add(p), p => _ceCollapsed.Contains(p)); // T-0811: Zuklappen/Zustand für Pfeil links/rechts
         if (ctHost is not null) tree.Children.Add(CodeTreeAskPanel(ctHost));
         if (_ceRoot is null) tree.Children.Add(P("Noch kein Projekt. „Ordner öffnen …“ – oder auf der Software-Seite „Bearbeiten“.", Muted, 12));
         else
@@ -575,17 +575,17 @@ public partial class MainWindow
             {
                 var en = e; var open = _ceFiles.Any(f => f.Path == e.Path); var active = CodeActiveFile == e.Path;
                 var icon = e.IsDir ? (_ceCollapsed.Contains(e.Path) ? "▸ 📁" : "▾ 📂") : CodeIcon(e.Name);
-                var b = new Button { Name = $"ce-node-{i++}", Content = new TextBlock { Text = $"{icon}  {e.Name}" } /* Text statt Zeichenkette: „_“ ist sonst ein Tastenkürzel */, Background = active ? Brush.Parse("#2A2410") : Brushes.Transparent, Foreground = active ? gold : open ? Text : Brush.Parse("#B8C0CC"),
+                var b = new CtTreeButton { Name = $"ce-node-{i++}", Content = new TextBlock { Text = $"{icon}  {e.Name}" } /* Text statt Zeichenkette: „_“ ist sonst ein Tastenkürzel */, Background = active ? Brush.Parse("#2A2410") : Brushes.Transparent, Foreground = active ? gold : open ? Text : Brush.Parse("#B8C0CC"),
                     BorderThickness = new Thickness(0), FontSize = 12.5, Padding = new Thickness(6 + e.Depth * 14, 3, 6, 3), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(5) };
                 ToolTip.SetTip(b, Path.GetRelativePath(_ceRoot, e.Path));
-                b.Tag = new CtNode(e.Path);
+                b.Tag = new CtNode(e.Path, e.IsDir); // T-0811 K1: Ordner? mitgeführt, Auswahl-Muster für Bildschirmleser (CtTreeButton)
                 if (CodeTreeSelected("ce") is { } sel && string.Equals(sel, e.Path, StringComparison.OrdinalIgnoreCase) && !active) b.Background = Brush.Parse("#1F2633"); // gewählt (Rechtsklick, Ordner)
                 b.Click += (_, _) => Try(CEK, () => { if (CodeTreeClick("ce", en.Path)) return; /* T-0810: Strg/Umschalt+Klick = markieren */ CodeTreeSelect("ce", en.Path); if (en.IsDir) { if (!_ceCollapsed.Remove(en.Path)) _ceCollapsed.Add(en.Path); } else CodeOpenFile(en.Path); Show(CEK); });
                 tree.Children.Add(b); // Rechtsklick: ein Menü für den ganzen Baum (CodeTreeHook) – es wirkt auf den Knoten unter der Maus
             }
         }
         var left = new Border { Name = "ce-explorer", Width = 250, Background = panelBg, BorderBrush = edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(6, 8), Margin = new Thickness(0, 0, 8, 0),
-            Child = new ScrollViewer { Content = tree } };
+            Child = new DockPanel { Children = { CtCountLine("ce"),new ScrollViewer { Content = CtBandLayer("ce", tree) } } } }; // T-0811: Ebene für den Auswahlrahmen, Statuszeile „5 markiert“
         if (ctHost is not null) CodeTreeHook(ctHost, left);
 
         // Mitte: Reiter + Editor

@@ -1,0 +1,7 @@
+# T-0811 Korrektur 1 rot vorher (Kern) auf 05af717c8, nur die neue Testdatei dazu
+$ dotnet build tests/Trendo.Core.Tests -c Release
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0811\tests\Trendo.Core.Tests\T0811Korrektur1KernTests.cs(21,36): error CS1501: Keine Überladung für die KeyRows-Methode nimmt 4 Argumente an. [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0811\tests\Trendo.Core.Tests\Trendo.Core.Tests.csproj]
+Fehler beim Buildvorgang.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0811\tests\Trendo.Core.Tests\T0811Korrektur1KernTests.cs(21,36): error CS1501: Keine Überladung für die KeyRows-Methode nimmt 4 Argumente an. [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0811\tests\Trendo.Core.Tests\Trendo.Core.Tests.csproj]
+    1 Fehler
+Exitcode: 1

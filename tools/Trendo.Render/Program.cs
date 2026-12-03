@@ -990,6 +990,30 @@ else if (shot == "seite")
             for (var i = 0; i < 500 && !win.CodeTreeProgressText("ce").Contains("Kopiere 13 von", StringComparison.Ordinal); i++) { Thread.Sleep(10); Avalonia.Threading.Dispatcher.UIThread.RunJobs(); }
             win.Show(page);
         }
+        else if (ctDemo is "rahmen" or "fokus") // T-0811: Auswahlrahmen beim Aufziehen (rahmen) bzw. Fokusrahmen getrennt von der Markierung (fokus)
+        {
+            foreach (var f in new[] { "README.md", "notizen.txt", "daten.csv", "test_main.py" }) File.WriteAllText(Path.Combine(proj, f), "x\n");
+            win.Show(page); Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Button CtNode(string rel) => win.GetLogicalDescendants().OfType<Button>().First(b => b.Name?.StartsWith("ce-node-", StringComparison.Ordinal) == true && ToolTip.GetTip(b) as string == rel);
+            void CtPump() { for (var i = 0; i < 6; i++) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); } }
+            CtPump();
+            if (ctDemo == "rahmen") // im leeren Bereich unter dem letzten Eintrag drücken und bis „main.py“ hinaufziehen – Maustaste bleibt gedrückt
+            {
+                var last = win.GetLogicalDescendants().OfType<Button>().Last(b => b.Name?.StartsWith("ce-node-", StringComparison.Ordinal) == true);
+                var from = last.TranslatePoint(new Point(150, last.Bounds.Height + 60), win)!.Value;
+                var to = CtNode("main.py").TranslatePoint(new Point(30, 10), win)!.Value;
+                win.MouseMove(from); win.MouseDown(from, Avalonia.Input.MouseButton.Left); CtPump();
+                win.MouseMove(new Point((from.X + to.X) / 2, (from.Y + to.Y) / 2), Avalonia.Input.RawInputModifiers.LeftMouseButton); CtPump();
+                win.MouseMove(to, Avalonia.Input.RawInputModifiers.LeftMouseButton); CtPump();
+            }
+            else // README.md und test_main.py markiert (Strg+Klick), Fokus per Strg+Pfeil auf „daten.csv“ (nicht markiert): Fokusrahmen hell, Markierung Gold
+            {
+                win.CodeTreeClick("ce", Path.Combine(proj, "README.md"), Avalonia.Input.KeyModifiers.Control);
+                win.CodeTreeClick("ce", Path.Combine(proj, "test_main.py"), Avalonia.Input.KeyModifiers.Control);
+                CtNode("main.py").Focus(); CtPump();
+                win.KeyPress(Avalonia.Input.Key.Up, Avalonia.Input.RawInputModifiers.Control, Avalonia.Input.PhysicalKey.None, null); CtPump();
+            }
+        }
         else ctTree.ContextMenu!.Items.OfType<MenuItem>().First(m => m.Name == "ce-tree-new-file").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         if (ctDemo == "bad")

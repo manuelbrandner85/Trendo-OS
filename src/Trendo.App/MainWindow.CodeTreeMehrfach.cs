@@ -77,8 +77,7 @@ public partial class MainWindow
     bool CtToggleMod(KeyModifiers m) => m.HasFlag(KeyModifiers.Control) || _style == "mac" && m.HasFlag(KeyModifiers.Meta);
 
     /// <summary>Sichtbare Knoten des Baums in Reihenfolge (für den Bereich mit Umschalt und Strg+A).</summary>
-    List<string> CtShown(string prefix) => _ctContainer.TryGetValue(prefix, out var c)
-        ? [.. c.GetLogicalDescendants().OfType<Button>().Select(b => b.Tag).OfType<CtNode>().Select(n => n.Path)] : [];
+    List<string> CtShown(string prefix) => CtIndex(prefix) is { } ix ? [.. ix.Paths] : []; // T-0811 K1 (M3): aus dem Knoten-Verzeichnis statt den ganzen Baum zu durchlaufen
 
     /// <summary>Klick auf einen Knoten mit Strg/Umschalt: Auswahl ändern statt öffnen bzw. aufklappen. Rückgabe true = so behandelt (der Aufrufer zeichnet neu).
     /// Ohne Zusatztaste false – dann gilt die gewohnte Einzelbedienung (wählen, Datei öffnen, Ordner auf-/zuklappen).</summary>
@@ -115,6 +114,7 @@ public partial class MainWindow
             else { s.Multi.Add(path); s.Sel = path; }
             s.Anchor = path;
         }
+        s.Focus = path; // T-0811: Fokusrahmen auf dem zuletzt angeklickten Eintrag
         CtRefreshLook(prefix);
         return true;
     }
@@ -130,21 +130,10 @@ public partial class MainWindow
     }
 
     /// <summary>Markierung neu zeichnen (ohne den Baum neu aufzubauen – ein offenes Rechtsklick-Menü bleibt offen): Dunkel-Gold für markierte Einträge.</summary>
-    void CtRefreshLook(string prefix)
+    void CtRefreshLook(string prefix, bool menu = true)
     {
-        if (_ctMenu.TryGetValue(prefix, out var menu)) CmdMenuRefresh(menu); // Korrektur 2 (H7): „Löschen (3)“ usw. sofort frei – auch für Claude
-        if (!_ctContainer.TryGetValue(prefix, out var c)) return;
-        var s = CtState(prefix);
-        foreach (var b in c.GetLogicalDescendants().OfType<Button>())
-        {
-            if (b.Tag is not CtNode n) continue;
-            if (!_ctLook.TryGetValue(b, out var look)) _ctLook.Add(b, look = new CtLook(b.Background, b.BorderBrush, b.BorderThickness));
-            var on = s.Multi.Count > 0 && s.Multi.Any(x => SamePath(x, n.Path));
-            b.Background = on ? CtSelBack : look.Back;
-            b.BorderBrush = on ? CtGoldBrush : look.Border;
-            b.BorderThickness = on ? new Thickness(1) : look.Thick;
-            b.Classes.Set("ct-markiert", on);
-        }
+        if (menu && _ctMenu.TryGetValue(prefix, out var m)) CmdMenuRefresh(m); // Korrektur 2 (H7): „Löschen (3)“ usw. sofort frei – auch für Claude
+        CtRefreshNodes(prefix); // T-0811 K1 (M3): nur Einträge, deren Zustand sich geändert hat (markiert, fokussiert, gewählt)
     }
 
     /// <summary>Einträge nach Namen markieren („Mehrere markieren …“, für Tastatur und Claude): Pfade im Projekt, getrennt durch Komma, Strichpunkt oder neue Zeile,

@@ -1,0 +1,36 @@
+# T-0811 Korrektur 3 – rot vorher (Stand 086f1e66e + neue Tests)
+$ tests/Trendo.App.Tests/bin/Release/net10.0/Trendo.App.Tests.exe -class Trendo.App.Tests.T0811Korrektur3_Ui
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0811 K3 H2/H3: ein Element mit Baum-Namen außerhalb des Baum-Containers zählt nicht als Baum – Umbenennen per Klick holt den Fokus nicht in den Baum [FAIL]
+      Fokus in den Baum geholt: CtTreeButton „ce-node-2“
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur3UiTests.cs(202,0): at Trendo.App.Tests.T0811Korrektur3_Ui.Name_outside_container_is_not_tree()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0811 K3 M: Claude benennt über die Brücke um (Eintrag, Menü, Feld, OK) – der Fokus bleibt im Feld der Person, Entf löscht nichts [FAIL]
+      Umbenennen: Fokus liegt auf Button „auftrag-pruefen“ statt im Feld der Person
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur3UiTests.cs(83,0): at Trendo.App.Tests.T0811Korrektur3_Ui.ClaudeFlowKeepsFocus(String what, Func`3 flow, Func`2 done)
+        --- End of stack trace from previous location ---
+    T-0811 K3 M: Claude legt über die Brücke eine neue Datei an – der Fokus bleibt im Feld der Person, Entf löscht nichts [FAIL]
+      Neue Datei: Fokus liegt auf Button „auftrag-pruefen“ statt im Feld der Person
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur3UiTests.cs(83,0): at Trendo.App.Tests.T0811Korrektur3_Ui.ClaudeFlowKeepsFocus(String what, Func`3 flow, Func`2 done)
+        --- End of stack trace from previous location ---
+    T-0811 K3 H1: Fokus im Texteditor (Eingabefläche ohne Namen) bleibt nach einem Umbenennen per Klick und nach Claudes Umbenennen dort [FAIL]
+      Klick: Fokus liegt auf nichts statt im Editor
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur3UiTests.cs(165,0): at Trendo.App.Tests.T0811Korrektur3_Ui.Editor_focus_survives_rename()
+        --- End of stack trace from previous location ---
+    T-0811 K3 M: Claude verschiebt über die Brücke („Verschieben nach …“) – der Fokus bleibt im Feld der Person, Entf löscht nichts [FAIL]
+      Verschieben: Fokus liegt auf Button „auftrag-pruefen“ statt im Feld der Person
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur3UiTests.cs(83,0): at Trendo.App.Tests.T0811Korrektur3_Ui.ClaudeFlowKeepsFocus(String what, Func`3 flow, Func`2 done)
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '522c46dbd8d16d8f2d47b74c2e76e2a8829fd06fe7fdc478c2530bb6e7f9699a')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 6, Errors: 0, Failed: 5, Skipped: 0, Not Run: 0, Time: 8,806s
+Exitcode: 1

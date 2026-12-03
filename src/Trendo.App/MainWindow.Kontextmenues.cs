@@ -170,6 +170,8 @@ public partial class MainWindow
         public List<string>? AskMany;
         public IReadOnlyList<string>? NukeSet;
         public CtJob? Job; public bool Busy; public bool ClashAll; public CodeTreeOps.Clash? ClashForAll;
+        // T-0811: Tastatur-Fokus (getrennt von der Markierung – Strg+Pfeil bewegt nur ihn), nach dem Neuzeichnen den Fokus wiederherstellen
+        public string? Focus; public bool KeyNav;
     }
     readonly Dictionary<string, CodeTreeState> _ctState = [];
     FileBrowser? _ctFiles;
@@ -182,10 +184,11 @@ public partial class MainWindow
 
     /// <summary>Ein Baum: Vorsilbe („ce“ Code-Editor, „ca“ Code mit KI), Projektordner, neu zeichnen, Datei öffnen, ungespeicherte Änderungen
     /// (Grund oder null), verschoben/gelöscht melden (alt, neu bzw. null), optional „Terminal hier“.</summary>
-    sealed record CodeTreeHost(string Prefix, string Root, Action Rerender, Action<string> OpenFile, Func<string, string?> Unsaved, Action<string, string?> Moved, Action? Terminal = null, Action<string>? Message = null, Action<string>? Expand = null); // T-0809: Expand = Ordner im Baum aufklappen (nach dem Ablegen)
+    sealed record CodeTreeHost(string Prefix, string Root, Action Rerender, Action<string> OpenFile, Func<string, string?> Unsaved, Action<string, string?> Moved, Action? Terminal = null, Action<string>? Message = null, Action<string>? Expand = null,
+        Action<string>? Collapse = null, Func<string, bool>? IsCollapsed = null); // T-0809: Expand = Ordner im Baum aufklappen (nach dem Ablegen); T-0811: Collapse/IsCollapsed für Pfeil links/rechts
 
     /// <summary>Knoten im Baum (Tag des Knopfs).</summary>
-    sealed record CtNode(string Path);
+    sealed record CtNode(string Path, bool? IsDir = null); // T-0811 Korrektur 1 (M3): Ordner? vom Neuzeichnen mitgeführt – kein Plattenzugriff je Taste
 
     /// <summary>Für Tests und Claude: gewähltes Element, offene Rückfrage und Meldung eines Dateibaums.</summary>
     public string? CodeTreeSelected(string prefix) => CtState(prefix).Sel;
@@ -193,7 +196,7 @@ public partial class MainWindow
     public string CodeTreeMessage(string prefix) => CtState(prefix).Msg;
 
     /// <summary>Knoten gewählt (Linksklick, Rechtsklick, Tastatur).</summary>
-    void CodeTreeSelect(string prefix, string? path) { var s = CtState(prefix); s.Sel = path; s.Multi.Clear(); s.Anchor = path; } // T-0810: Klick ohne Zusatztaste = nur dieser
+    void CodeTreeSelect(string prefix, string? path) { var s = CtState(prefix); s.Sel = path; s.Multi.Clear(); s.Anchor = path; if (path is not null) s.Focus = path; } // T-0810: Klick ohne Zusatztaste = nur dieser; T-0811: Fokus folgt
 
     string CtDeleteLabel => _style switch { "mac" => "In den Papierkorb legen", "linux" => "In den Papierkorb verschieben", _ => "Löschen" };
     string CtRevealLabel => _style switch { "mac" => "Im Finder zeigen", "linux" => "Im Dateimanager zeigen", _ => "Im Explorer zeigen" };
@@ -206,6 +209,9 @@ public partial class MainWindow
         if (s.AskPath is { } ap && !CtUnder(ap, h.Root)) { s.Ask = null; s.AskPath = null; s.Msg = ""; }
         s.Multi.RemoveAll(m => !File.Exists(m) && !Directory.Exists(m) || !CtUnder(m, h.Root) || SamePath(m, h.Root)); // T-0810: Weggefallenes aus der Mehrfachauswahl
         _ctContainer[h.Prefix] = container; _ctHost[h.Prefix] = h;
+        CtWatchFocus(); // T-0811 K2: merkt sich, welchem Baum der Tastaturfokus gehört
+        var hadTreeFocus = CtHadFocus(h); // T-0811 K1 (M2), K2: Tastaturfokus lag im Baum (Eintrag oder Rückfragefeld) – nicht in einem fremden Feld
+        CtIndexBuild(h, container, hadTreeFocus); // T-0811 K1: Knoten-Verzeichnis (M3), Fokus/Anker bereinigen, nach dem Löschen Fokus auf den Nachbarn (M2)
         ContextMenu? cm = null;
         bool IsDir() => s.Sel is { } p && Directory.Exists(p);
         bool Item() => s.Sel is { } p && !SamePath(p, h.Root) || s.Multi.Count > 0;
@@ -233,6 +239,8 @@ public partial class MainWindow
             // T-0810: Mehrfachauswahl – mit der Maus Strg+Klick (Mac ⌘-Klick) bzw. Umschalt+Klick; „Mehrere markieren …“ für Tastatur und Claude (Namen nennen)
             new("select-all", "Alle markieren", () => { CodeTreeSelectAll(h.Prefix); h.Message?.Invoke(s.Msg); }, "Strg+A"),
             new("select", "Mehrere markieren …", () => CtStartAsk(h, "markieren"), Tip: "Namen im Projekt eingeben, getrennt durch Komma, z. B. „main.py, src/hilfe.py“. Mit der Maus: Strg+Klick bzw. Umschalt+Klick."),
+            // T-0811: Bereich nach Namen („a.txt bis src/hilfe.py“) – für Tastatur und Claude; markiert nur, ändert nichts auf der Platte
+            new("select-range", "Bereich markieren …", () => CtStartAsk(h, "bereich"), Tip: "Anfang und Ende im Projekt nennen, z. B. „a.txt bis src/hilfe.py“. Mit der Maus: im leeren Bereich einen Rahmen aufziehen; mit der Tastatur: Umschalt+Pfeil."),
             MenuCmd.Separator,
             new("copy-path", Many("Pfad kopieren"), () => CtCopy(h, relative: false)),
             new("copy-rel", Many("Relativen Pfad kopieren"), () => CtCopy(h, relative: true), Enabled: Item),
@@ -259,10 +267,24 @@ public partial class MainWindow
             else if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None && Single()) { CtStartAsk(h, "umbenennen"); e.Handled = true; }
             else if ((e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None || _style == "mac" && e.Key == Key.Back && e.KeyModifiers is KeyModifiers.Meta or KeyModifiers.Control) && Item()) { CtDelete(h, permanentOk: false); e.Handled = true; }
             else if (CtUndoKey(e.Key, e.KeyModifiers) is { } redo) { CtUndoRedo(h, redo); e.Handled = true; } // T-0809: Strg+Z / Strg+Y (Mac ⌘Z / ⇧⌘Z), nur wenn der Baum den Fokus hat
+            else if (CtKeyNav(h, e)) e.Handled = true; // T-0811: Pfeile, Umschalt/Strg, Strg+Leertaste, Pos1/Ende, Bild auf/ab, rechts/links, Eingabe, Esc
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         CodeTreeDragDrop(h, container); // T-0809: Ziehen und Ablegen
-        container.AddHandler(GotFocusEvent, (_, e) => { if ((e.Source as Control)?.Tag is CtNode n) { s.Sel = n.Path; CmdMenuRefresh(cm); } }, Avalonia.Interactivity.RoutingStrategies.Bubble);
+        CodeTreeBandHook(h, container); // T-0811: Auswahlrahmen im leeren Bereich (nach dem Ziehen eingehängt – Ziehen auf einem Eintrag bleibt Ziehen)
+        container.AddHandler(GotFocusEvent, (_, e) =>
+        {
+            if ((e.Source as Control)?.Tag is not CtNode n) return;
+            s.Focus = n.Path; // T-0811: Fokusrahmen folgt dem Tastatur-Fokus
+            if (_ctNavFocusing) return; // T-0811 K1 (M3): Tastatur-Bedienung hat schon neu gezeichnet; Strg+Pfeil bewegt nur den Fokus, nicht die Auswahl
+            s.Sel = n.Path;
+            // T-0811 K1 (M2): Tab oder Klick ohne Zusatztaste setzt auch den Anker (Umschalt/Strg-Klick brauchen den alten Anker bzw. die alte Auswahl)
+            var mods = e.NavigationMethod == NavigationMethod.Pointer ? s.ClickMods : e.KeyModifiers;
+            if (mods == KeyModifiers.None) s.Anchor = n.Path;
+            CmdMenuRefresh(cm);
+            CtRefreshLook(h.Prefix, menu: false);
+        }, Avalonia.Interactivity.RoutingStrategies.Bubble);
         CtRefreshLook(h.Prefix); // T-0810: Mehrfachauswahl in Dunkel-Gold
+        CtAfterHook(h, hadTreeFocus); // T-0811: Fokus nach dem Neuzeichnen (Pfeil rechts/links, Eingabe, Strg+Z, Verschieben) wieder auf den Eintrag – K2: nur, wenn er vorher im Baum lag
     }
 
     void CtRun(CodeTreeHost h, Action a, bool rerender = true)
@@ -309,6 +331,7 @@ public partial class MainWindow
     {
         var s = CtState(h.Prefix);
         if (CtBusyRefuse(h)) return; // T-0810: während im Hintergrund kopiert wird, keine zweite Aktion
+        var hadTreeFocus = CtHadFocus(h); // T-0811 K3 (M): das Rückfragefeld bekommt den Fokus nur, wenn die Person im Baum war (nie bei Claudes Klick, nie aus einem fremden Feld)
         var sel = s.Sel; var many = CtSelected(h); // Korrekturrunde 2 (M1): Auswahl der Person VOR dem Abschließen lesen
         CtQueueClose(h); // T-0809 Gegenprüfung S2: offene Kollisionsfrage erst abschließen (Erledigtes als Schritt)
         s.Sel = sel;
@@ -330,20 +353,23 @@ public partial class MainWindow
                 if (ask != "umbenennen") draft = Path.GetRelativePath(h.Root, Path.GetDirectoryName(at)!) is "." ? "" : Path.GetRelativePath(h.Root, Path.GetDirectoryName(at)!).Replace('\\', '/'); // T-0809: Zielordner relativ zum Projekt
             }
             else if (ask == "markieren") { at = h.Root; draft = string.Join(", ", CodeTreeSelection(h.Prefix).Where(x => !SamePath(x, h.Root)).Select(x => Path.GetRelativePath(h.Root, x).Replace('\\', '/'))); } // T-0810
+            else if (ask == "bereich") { at = h.Root; draft = CtRangeDraft(h); } // T-0811: „a.txt bis src/hilfe.py“
             else { at = CodeTreeOps.TargetDir(h.Root, s.Sel); draft = ""; } // wirft bei Ausbruch (Verknüpfung, außerhalb) – dann keine Rückfrage
             s.Ask = ask; s.AskPath = at; s.Draft = draft; s.AskMany = askMany; // nach Ask (der Setzer leert sie)
         });
-        if (s.Ask is not null) Trendo.App.UiThread.Post(() => { if (ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == h.Prefix + "-tree-name") is { } tb) { tb.Focus(); if (ask == "umbenennen") { tb.SelectionStart = 0; tb.SelectionEnd = Path.GetFileNameWithoutExtension(s.Draft).Length is > 0 and var n ? n : s.Draft.Length; } } });
+        if (s.Ask is not null && hadTreeFocus) Trendo.App.UiThread.Post(() => { if (ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == h.Prefix + "-tree-name") is { } tb) { tb.Focus(); if (ask == "umbenennen") { tb.SelectionStart = 0; tb.SelectionEnd = Path.GetFileNameWithoutExtension(s.Draft).Length is > 0 and var n ? n : s.Draft.Length; } } });
     }
 
     /// <summary>Rückfrage bestätigen: Name anlegen bzw. umbenennen (öffentlich für Tests über den Knopf).</summary>
     void CtConfirm(CodeTreeHost h)
     {
         var s = CtState(h.Prefix);
-        if (s.Ask is not ("datei" or "ordner" or "umbenennen" or "verschieben" or "kopieren" or "markieren") || s.AskPath is not { } at) return;
-        if (s.Ask == "markieren") // T-0810: Einträge nach Namen markieren – ändert nichts auf der Platte
+        if (s.Ask is not ("datei" or "ordner" or "umbenennen" or "verschieben" or "kopieren" or "markieren" or "bereich") || s.AskPath is not { } at) return;
+        var hadTreeFocus = CtHadFocus(h); // T-0811 K2 (M-neu-1): Klick von außen (z. B. Claude) bei Fokus in einem fremden Feld – dann bleibt der Fokus dort
+        if (s.Ask is "markieren" or "bereich") // T-0810: Einträge nach Namen markieren; T-0811: Bereich „von – bis“ – ändert nichts auf der Platte
         {
-            CtRun(h, () => { CtSelectByNames(h, s.Draft); s.Ask = null; s.AskPath = null; s.Bad = false; });
+            var range = s.Ask == "bereich";
+            CtRun(h, () => { if (range) CtSelectRangeByNames(h, s.Draft); else CtSelectByNames(h, s.Draft); s.Ask = null; s.AskPath = null; s.Bad = false; });
             return;
         }
         if (s.Ask is "verschieben" or "kopieren") // T-0809: Zielordner aus der Eingabe, dann derselbe Weg wie Ziehen und Ablegen (Kollision fragt)
@@ -388,7 +414,7 @@ public partial class MainWindow
                     var f = CodeTreeOps.Rename(h.Root, at, name);
                     _core.Audit.Append(CurrentPrincipal.Name, "code.tree.rename", Path.GetRelativePath(h.Root, f));
                     if (!string.Equals(at, f, StringComparison.Ordinal)) CtUndoOf(h.Root).RecordRename(at, f); // T-0809
-                    h.Moved(at, f); s.Sel = f; s.Msg = $"Umbenannt in „{name}“.";
+                    h.Moved(at, f); s.Sel = f; s.Anchor = f; s.Focus = f; s.KeyNav = hadTreeFocus; s.Msg = $"Umbenannt in „{name}“."; // T-0811 K1 (M2): Fokus/Anker auf den neuen Namen; K2: Tastaturfokus nur zurück in den Baum, wenn er vorher dort lag
                     break;
                 }
             }
@@ -520,19 +546,20 @@ public partial class MainWindow
         var s = CtState(h.Prefix); var p = h.Prefix;
         var sp = new StackPanel { Name = p + "-tree-ask", Spacing = 4, Margin = new Thickness(2, 0, 2, 6) };
         CodeTreeProgressPanel(h, sp); // T-0810: Fortschritt mit „Abbrechen“, solange im Hintergrund kopiert oder verschoben wird
-        if (s.Ask is "datei" or "ordner" or "umbenennen" or "verschieben" or "kopieren" or "markieren" && s.AskPath is { } at)
+        if (s.Ask is "datei" or "ordner" or "umbenennen" or "verschieben" or "kopieren" or "markieren" or "bereich" && s.AskPath is { } at)
         {
             var where = Path.GetRelativePath(h.Root, s.Ask == "umbenennen" ? at : at) is "." ? Path.GetFileName(Path.TrimEndingDirectorySeparator(h.Root)) : Path.GetRelativePath(h.Root, at);
             var what = s.AskMany is { Count: > 1 } am ? $"{am.Count} Einträge" : $"„{Path.GetFileName(at)}“"; // T-0810
             sp.Children.Add(new TextBlock { Text = s.Ask switch { "datei" => $"Neue Datei in „{where}“:", "ordner" => $"Neuer Ordner in „{where}“:",
                 "verschieben" => $"{what} verschieben nach (Ordner im Projekt, leer = oberste Ebene):", "kopieren" => $"{what} kopieren nach (Ordner im Projekt, leer = oberste Ebene):",
                 "markieren" => "Diese Einträge markieren (Namen im Projekt, getrennt durch Komma):",
+                "bereich" => "Diesen Bereich markieren (Anfang „bis“ Ende, Namen im Projekt):",
                 _ => $"Neuer Name für „{Path.GetFileName(at)}“:" }, Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
-            var tb = new TextBox { Name = p + "-tree-name", Text = s.Draft, PlaceholderText = s.Ask switch { "ordner" => "z. B. tests", "verschieben" or "kopieren" => "z. B. src/tools", "markieren" => "z. B. main.py, src/hilfe.py", _ => "z. B. hallo.py" }, FontSize = 12 };
+            var tb = new TextBox { Name = p + "-tree-name", Text = s.Draft, PlaceholderText = s.Ask switch { "ordner" => "z. B. tests", "verschieben" or "kopieren" => "z. B. src/tools", "markieren" => "z. B. main.py, src/hilfe.py", "bereich" => "z. B. a.txt bis src/hilfe.py", _ => "z. B. hallo.py" }, FontSize = 12 };
             tb.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) s.Draft = tb.Text ?? ""; }; // sofort (TextChanged kommt verzögert)
             tb.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; CtConfirm(h); } else if (e.Key == Key.Escape) { e.Handled = true; CtCancel(h); } };
             // „Markieren“ ändert nichts auf der Platte – eigener Name, damit Claude dafür keine Zustimmung braucht („*-tree-name-ok“ fragt immer)
-            var ok = new Button { Name = p + (s.Ask == "markieren" ? "-tree-select-ok" : "-tree-name-ok"), Content = s.Ask switch { "umbenennen" => "Umbenennen", "verschieben" => "Verschieben", "kopieren" => "Kopieren", "markieren" => "Markieren", _ => "Anlegen" }, FontSize = 12, Padding = new Thickness(10, 3) };
+            var ok = new Button { Name = p + (s.Ask is "markieren" or "bereich" ? "-tree-select-ok" : "-tree-name-ok"), Content = s.Ask switch { "umbenennen" => "Umbenennen", "verschieben" => "Verschieben", "kopieren" => "Kopieren", "markieren" or "bereich" => "Markieren", _ => "Anlegen" }, FontSize = 12, Padding = new Thickness(10, 3) };
             ok.Click += (_, _) => CtConfirm(h);
             var no = new Button { Name = p + "-tree-name-cancel", Content = "Abbrechen", FontSize = 12, Padding = new Thickness(10, 3), Margin = new Thickness(6, 0, 0, 0) };
             no.Click += (_, _) => CtCancel(h);

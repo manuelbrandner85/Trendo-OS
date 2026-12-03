@@ -1,0 +1,7 @@
+# T-0811 Korrektur 1 – Messung M3: Mittel je Taste bei 800 Einträgen (Headless, Release; Taste + Auftragsschlange + Layout), Test T0811Korrektur1_Ui.M3_speed_800
+Vorher (05af717c8):
+Pfeil 69,8 ms, Umschalt+Pfeil 80,5 ms, Strg+Pfeil 84,0 ms, Strg+Leertaste 43,7 ms (Mittel je Taste, 800 Einträge)
+Nachher, drei Läufe:
+Pfeil 1,8 ms, Umschalt+Pfeil 2,7 ms, Strg+Pfeil 1,0 ms, Strg+Leertaste 2,0 ms (Mittel je Taste, 800 Einträge)
+Pfeil 1,7 ms, Umschalt+Pfeil 2,6 ms, Strg+Pfeil 1,0 ms, Strg+Leertaste 1,9 ms (Mittel je Taste, 800 Einträge)
+Pfeil 1,9 ms, Umschalt+Pfeil 2,8 ms, Strg+Pfeil 1,1 ms, Strg+Leertaste 2,0 ms (Mittel je Taste, 800 Einträge)

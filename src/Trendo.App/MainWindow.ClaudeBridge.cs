@@ -392,17 +392,33 @@ public partial class MainWindow
     async Task<string?> KiStepGuarded(string? page, Func<Task> step)
     {
         if (KiStepPreReject(page) is { } no) return no;
-        var guarded = BridgeSnapshot();
-        try { await step(); }
-        catch
+        // T-0811 Korrektur 3 (M): Claudes Schritt ist gekennzeichnet (KiActing) – Baum-Aktionen verschieben den Tastaturfokus dann nicht. Den Fokus der Person
+        // (z. B. ein Feld, in dem sie gerade tippt, oder der Editor) gibt es nach dem Schritt zurück – auch wenn Claude ein Feld gefüllt oder „Felder verlassen“ ihn bewegt hat.
+        var outer = _kiActing++ == 0;
+        var userFocus = outer ? FocusMarkOf(FocusManager?.GetFocusedElement() as Control) : null;
+        try
         {
-            try { await BridgeFlushFields(); } catch (Exception e) when (e is not OutOfMemoryException) { }
-            BridgeAfterStep(guarded);
-            throw;
+            var guarded = BridgeSnapshot();
+            try { await step(); }
+            catch
+            {
+                try { await BridgeFlushFields(); } catch (Exception e) when (e is not OutOfMemoryException) { }
+                BridgeAfterStep(guarded);
+                throw;
+            }
+            await BridgeFlushFields();
+            return BridgeAfterStep(guarded) is { } fail ? fail.Text.Replace("Zurückgenommen: ", "") : null;
         }
-        await BridgeFlushFields();
-        return BridgeAfterStep(guarded) is { } fail ? fail.Text.Replace("Zurückgenommen: ", "") : null;
+        finally
+        {
+            _kiActing--;
+            if (outer) FocusMarkGive(userFocus);
+        }
     }
+
+    int _kiActing; // T-0811 Korrektur 3: > 0, solange ein Claude-Schritt läuft
+    /// <summary>T-0811 Korrektur 3: Läuft gerade ein Claude-Schritt (MCP-Brücke oder Plan im Chat)? Dann ändert keine Baum-Aktion den Tastaturfokus.</summary>
+    bool KiActing => _kiActing > 0;
 
     /// <summary>T-0780 (4. Gegenprüfung): die eine Prüfung eines KI-Ergebnisses gegen den Stand davor – für jedes Programm mit KiLocked oder KiCheck und auf jedem Weg
     /// (MCP-Brücke, Plan im Chat, Claudes .tdoc im Projektordner; später auch Brief und Code). null = in Ordnung, sonst der Grund.</summary>

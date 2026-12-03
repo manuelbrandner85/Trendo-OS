@@ -1,0 +1,28 @@
+# T-0811 Korrektur 2 – rot vorher (Stand cc938cdc1 + neue Tests)
+$ tests/Trendo.App.Tests/bin/Release/net10.0/Trendo.App.Tests.exe -class Trendo.App.Tests.T0811Korrektur2_Ui
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0811 K2 H-neu-1: Entf, dann Strg+Z – der Tastaturfokus bleibt im Baum, Umschalt+Pfeil wirkt [FAIL]
+      kein Eintrag fokussiert, sondern nichts
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur2UiTests.cs(98,0): at Trendo.App.Tests.T0811Korrektur2_Ui.Undo_keeps_tree_focus()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0811 K2 M-neu-1: Umbenennen per Klick (z. B. Claude), während ein fremdes Feld den Fokus hat – der Fokus bleibt dort, Entf löscht nichts [FAIL]
+      Fokus geraubt, liegt auf CtTreeButton „ce-node-1“
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur2UiTests.cs(70,0): at Trendo.App.Tests.T0811Korrektur2_Ui.Rename_by_click_keeps_foreign_focus()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0811 K2 H-neu-1: zwei Einträge per Eingabe im Rückfragefeld verschieben – danach ist ein Eintrag fokussiert, ein Pfeil wirkt [FAIL]
+      kein Eintrag fokussiert, sondern nichts
+      Stack Trace:
+        tests\Trendo.App.Tests\T0811Korrektur2UiTests.cs(124,0): at Trendo.App.Tests.T0811Korrektur2_Ui.Move_two_by_enter_keeps_tree_focus()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '522c46dbd8d16d8f2d47b74c2e76e2a8829fd06fe7fdc478c2530bb6e7f9699a')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 3, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 5,991s
+Exitcode: 1
