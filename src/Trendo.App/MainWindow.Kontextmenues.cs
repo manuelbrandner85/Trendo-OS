@@ -208,8 +208,9 @@ public partial class MainWindow
         if (s.Sel is { } old && (!File.Exists(old) && !Directory.Exists(old) || !CtUnder(old, h.Root))) s.Sel = null; // inzwischen gelöscht, verschoben oder anderes Projekt
         if (s.AskPath is { } ap && !CtUnder(ap, h.Root)) { s.Ask = null; s.AskPath = null; s.Msg = ""; }
         s.Multi.RemoveAll(m => !File.Exists(m) && !Directory.Exists(m) || !CtUnder(m, h.Root) || SamePath(m, h.Root)); // T-0810: Weggefallenes aus der Mehrfachauswahl
-        var hadTreeFocus = FocusManager?.GetFocusedElement() is Control { Tag: CtNode fn } && CtUnder(fn.Path, h.Root); // T-0811 K1 (M2): Tastaturfokus lag im Baum
         _ctContainer[h.Prefix] = container; _ctHost[h.Prefix] = h;
+        CtWatchFocus(); // T-0811 K2: merkt sich, welchem Baum der Tastaturfokus gehört
+        var hadTreeFocus = CtHadFocus(h); // T-0811 K1 (M2), K2: Tastaturfokus lag im Baum (Eintrag oder Rückfragefeld) – nicht in einem fremden Feld
         CtIndexBuild(h, container, hadTreeFocus); // T-0811 K1: Knoten-Verzeichnis (M3), Fokus/Anker bereinigen, nach dem Löschen Fokus auf den Nachbarn (M2)
         ContextMenu? cm = null;
         bool IsDir() => s.Sel is { } p && Directory.Exists(p);
@@ -283,7 +284,7 @@ public partial class MainWindow
             CtRefreshLook(h.Prefix, menu: false);
         }, Avalonia.Interactivity.RoutingStrategies.Bubble);
         CtRefreshLook(h.Prefix); // T-0810: Mehrfachauswahl in Dunkel-Gold
-        CtAfterHook(h); // T-0811: Fokus nach dem Neuzeichnen (Pfeil rechts/links, Eingabe) wieder auf den Eintrag
+        CtAfterHook(h, hadTreeFocus); // T-0811: Fokus nach dem Neuzeichnen (Pfeil rechts/links, Eingabe, Strg+Z, Verschieben) wieder auf den Eintrag – K2: nur, wenn er vorher im Baum lag
     }
 
     void CtRun(CodeTreeHost h, Action a, bool rerender = true)
@@ -363,6 +364,7 @@ public partial class MainWindow
     {
         var s = CtState(h.Prefix);
         if (s.Ask is not ("datei" or "ordner" or "umbenennen" or "verschieben" or "kopieren" or "markieren" or "bereich") || s.AskPath is not { } at) return;
+        var hadTreeFocus = CtHadFocus(h); // T-0811 K2 (M-neu-1): Klick von außen (z. B. Claude) bei Fokus in einem fremden Feld – dann bleibt der Fokus dort
         if (s.Ask is "markieren" or "bereich") // T-0810: Einträge nach Namen markieren; T-0811: Bereich „von – bis“ – ändert nichts auf der Platte
         {
             var range = s.Ask == "bereich";
@@ -411,7 +413,7 @@ public partial class MainWindow
                     var f = CodeTreeOps.Rename(h.Root, at, name);
                     _core.Audit.Append(CurrentPrincipal.Name, "code.tree.rename", Path.GetRelativePath(h.Root, f));
                     if (!string.Equals(at, f, StringComparison.Ordinal)) CtUndoOf(h.Root).RecordRename(at, f); // T-0809
-                    h.Moved(at, f); s.Sel = f; s.Anchor = f; s.Focus = f; s.KeyNav = true; s.Msg = $"Umbenannt in „{name}“."; // T-0811 K1 (M2): Fokus/Anker auf den neuen Namen, Tastaturfokus zurück in den Baum
+                    h.Moved(at, f); s.Sel = f; s.Anchor = f; s.Focus = f; s.KeyNav = hadTreeFocus; s.Msg = $"Umbenannt in „{name}“."; // T-0811 K1 (M2): Fokus/Anker auf den neuen Namen; K2: Tastaturfokus nur zurück in den Baum, wenn er vorher dort lag
                     break;
                 }
             }

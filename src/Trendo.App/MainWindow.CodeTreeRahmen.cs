@@ -71,6 +71,9 @@ public partial class MainWindow
     readonly ConditionalWeakTable<Button, StrongBox<Thickness>> _ctPad = new(); // Innenabstand beim Zeichnen – Rand + Abstand bleiben gleich, die Zeile wächst nicht
     bool _ctNavFocusing; // Fokus wird von der Tastatur-Bedienung gesetzt (dann bleibt die Auswahl, wie sie ist)
     string? _ctSpaceUp; // Korrektur 1 (H6): Baum, in dem Strg+Leertaste behandelt wurde – nur dort wird das Loslassen der Leertaste verschluckt
+    string? _ctFocusOwner; // Korrektur 2: Baum, dem der Tastaturfokus zuletzt gehörte (Eintrag oder Rückfrage-/Fortschrittsfeld) – gilt weiter, wenn das Neuzeichnen das Element entfernt
+    bool _ctFocusWatch;
+    string? _ctOtherFocus; // Korrektur 2: Name des zuletzt fokussierten fremden Elements (z. B. „ce-new-name“) – baut das Neuzeichnen die Seite neu, bekommt es den Fokus zurück
 
     static readonly IBrush CtBandFill = new SolidColorBrush(Color.FromArgb(0x38, 0xF5, 0xB8, 0x3D)); // Dunkel-Gold, halbtransparent
     static readonly IBrush CtFocusBrush = Brush.Parse("#C9B27A"); // Fokusrahmen: helles Gold, deutlich anders als die Markierung
@@ -242,13 +245,61 @@ public partial class MainWindow
         b.BringIntoView();
     }
 
-    /// <summary>Nach dem Neuzeichnen (Pfeil rechts/links, Eingabe auf einem Ordner, Umbenennen, Löschen): Fokus wieder auf den Eintrag.</summary>
-    void CtAfterHook(CodeTreeHost h)
+    /// <summary>Gehört das Element zum Baum <paramref name="prefix"/>? Einträge („…-node-…“) und Felder/Knöpfe der Rückfrage und des Fortschritts („…-tree-…“).</summary>
+    static bool CtOwns(string prefix, Control? c) =>
+        c?.Name is { } n && (n.StartsWith(prefix + "-node-", StringComparison.Ordinal) || n.StartsWith(prefix + "-tree-", StringComparison.Ordinal));
+
+    /// <summary>Korrektur 2: Lag der Tastaturfokus im Baum? Ist ein Element fokussiert, entscheidet es selbst (ein fremdes Feld wie „ce-new-name“ = nein).
+    /// Ist nichts mehr fokussiert, weil das Neuzeichnen das fokussierte Element entfernt hat, gilt der Baum, dem der Fokus zuletzt gehörte.</summary>
+    bool CtHadFocus(CodeTreeHost h)
     {
-        var s = CtState(h.Prefix);
-        if (!s.KeyNav) return;
-        s.KeyNav = false;
-        Trendo.App.UiThread.Post(() => CtFocusNode(h.Prefix, s.Focus));
+        if (FocusManager?.GetFocusedElement() is Control fe) return CtOwns(h.Prefix, fe);
+        return _ctFocusOwner == h.Prefix;
+    }
+
+    /// <summary>Einmal je Fenster: merkt sich, welchem Baum der Tastaturfokus gehört (jeder Fokuswechsel im Fenster, auch außerhalb der Bäume).</summary>
+    void CtWatchFocus()
+    {
+        if (_ctFocusWatch) return;
+        _ctFocusWatch = true;
+        AddHandler(GotFocusEvent, (_, e) =>
+        {
+            var c = e.Source as Control;
+            _ctFocusOwner = _ctHost.Keys.FirstOrDefault(k => CtOwns(k, c));
+            _ctOtherFocus = _ctFocusOwner is null ? c?.Name : null;
+        }, RoutingStrategies.Bubble, handledEventsToo: true);
+    }
+
+    /// <summary>Nach dem Neuzeichnen (Pfeil rechts/links, Eingabe auf einem Ordner, Umbenennen, Löschen, Strg+Z, Verschieben): Fokus wieder auf den Eintrag –
+    /// Korrektur 2: nur, wenn der Tastaturfokus vorher im Baum lag. Ohne KeyNav nur, wenn der Fokus durch das Neuzeichnen verloren ging (nie einem fremden Feld weggenommen);
+    /// ist eine Rückfrage offen, bekommt ihr Eingabefeld den Fokus.</summary>
+    void CtAfterHook(CodeTreeHost h, bool hadTreeFocus)
+    {
+        var s = CtState(h.Prefix); var p = h.Prefix;
+        if (s.KeyNav)
+        {
+            s.KeyNav = false;
+            if (hadTreeFocus) Trendo.App.UiThread.Post(() => CtFocusNode(p, s.Focus));
+            return;
+        }
+        if (!hadTreeFocus)
+        {
+            // Korrektur 2 (M-neu-1): Der Fokus lag in einem fremden Feld (z. B. „ce-new-name“), und das Neuzeichnen hat die Seite neu gebaut – das neue Feld
+            // mit demselben Namen bekommt ihn zurück, nie der Baum (sonst würde ein folgendes Entf eine Datei löschen)
+            if (_ctOtherFocus is not { Length: > 0 } other) return;
+            Trendo.App.UiThread.Post(() =>
+            {
+                if (FocusManager?.GetFocusedElement() is Visual fe && TopLevel.GetTopLevel(fe) is not null) return;
+                if (ActivePageRoot?.GetLogicalDescendants().OfType<InputElement>().FirstOrDefault(x => (x as Control)?.Name == other && x.IsEffectivelyVisible && x.Focusable) is { } back) back.Focus();
+            });
+            return;
+        }
+        Trendo.App.UiThread.Post(() =>
+        {
+            if (FocusManager?.GetFocusedElement() is Visual fe && TopLevel.GetTopLevel(fe) is not null) return; // Fokus ist noch da (z. B. im Rückfragefeld) – nichts anfassen
+            if (s.Ask is not null && ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == p + "-tree-name") is { } tb) { tb.Focus(); return; }
+            CtFocusNode(p, s.Focus ?? s.Sel);
+        });
     }
 
     // ───────────── Tastatur ─────────────
