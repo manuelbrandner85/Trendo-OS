@@ -564,7 +564,7 @@ public partial class MainWindow
 
         // Links: Projektbaum – T-0806 (N2): Rechtsklick-Menü wie in VS Code (Neue Datei, Neuer Ordner, Umbenennen, Löschen, Pfad kopieren, Im Explorer zeigen)
         var tree = new StackPanel { Name = "ce-tree", Spacing = 0 };
-        var ctHost = _ceRoot is null ? null : new CodeTreeHost("ce", _ceRoot, () => Show(CEK), f => CodeOpenFile(f), CeUnsaved, CeMoved, () => { _ceTab = "terminal"; Show(CEK); }, m => _ceOut = m, p => _ceCollapsed.Remove(p));
+        var ctHost = _ceRoot is null ? null : new CodeTreeHost("ce", _ceRoot, () => Show(CEK), f => CodeOpenFile(f), CeUnsaved, CeMoved, () => { _ceTab = "terminal"; Show(CEK); }, m => _ceOut = m, p => _ceCollapsed.Remove(p), p => _ceCollapsed.Add(p), p => _ceCollapsed.Contains(p)); // T-0811: Zuklappen/Zustand für Pfeil links/rechts
         if (ctHost is not null) tree.Children.Add(CodeTreeAskPanel(ctHost));
         if (_ceRoot is null) tree.Children.Add(P("Noch kein Projekt. „Ordner öffnen …“ – oder auf der Software-Seite „Bearbeiten“.", Muted, 12));
         else
@@ -585,7 +585,7 @@ public partial class MainWindow
             }
         }
         var left = new Border { Name = "ce-explorer", Width = 250, Background = panelBg, BorderBrush = edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(6, 8), Margin = new Thickness(0, 0, 8, 0),
-            Child = new ScrollViewer { Content = tree } };
+            Child = new DockPanel { Children = { CtCountLine("ce"),new ScrollViewer { Content = CtBandLayer("ce", tree) } } } }; // T-0811: Ebene für den Auswahlrahmen, Statuszeile „5 markiert“
         if (ctHost is not null) CodeTreeHook(ctHost, left);
 
         // Mitte: Reiter + Editor

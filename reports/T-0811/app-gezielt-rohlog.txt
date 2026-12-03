@@ -1,0 +1,13 @@
+# T-0811 App gezielt (31 Klassen)
+$ tests/Trendo.App.Tests/bin/Release/net10.0/Trendo.App.Tests.exe -class Trendo.App.Tests.T0811DateibaumRahmen_Ui -class Trendo.App.Tests.T0810DateibaumStufe2_Ui -class Trendo.App.Tests.T0810Korrektur1_Ui -class Trendo.App.Tests.T0810Korrektur2_Ui -class Trendo.App.Tests.T0810Korrektur3_Ui -class Trendo.App.Tests.T0809DateibaumZiehen_Ui -class Trendo.App.Tests.T0806Kontextmenue_Ui -class Trendo.App.Tests.T0808ZustimmungPlatte_Ui -class Trendo.App.Tests.CodeAiKi_Ui -class Trendo.App.Tests.CodeEditor_Ui -class Trendo.App.Tests.KreativStudios4_Ui -class Trendo.App.Tests.ClaudeBridge_Ui -class Trendo.App.Tests.ClaudeOperate_Ui -class Trendo.App.Tests.T0800ClaudePlanUi -class Trendo.App.Tests.T0802ClaudePlanUi -class Trendo.App.Tests.T0788ClaudeSchutz_Ui -class Trendo.App.Tests.RechteKernUi -class Trendo.App.Tests.RechteKernFix1Ui -class Trendo.App.Tests.RechteKernFix2Ui -class Trendo.App.Tests.RechteKernFix3Ui -class Trendo.App.Tests.RechteKernFix4Ui -class Trendo.App.Tests.RechteKernFix5Ui -class Trendo.App.Tests.RechteKernFix6Ui -class Trendo.App.Tests.RechteKernFix7Ui -class Trendo.App.Tests.RechteKernFix8Ui -class Trendo.App.Tests.RechteKernFix9Ui -class Trendo.App.Tests.RechteKernFix10Ui -class Trendo.App.Tests.RechteKernFix11Ui -class Trendo.App.Tests.RechteKernFix12Ui -class Trendo.App.Tests.RechteKernFix13Ui -class Trendo.App.Tests.RechteKernFix14Ui
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0723 ECHT: lokale KI (Ollama, bestes Modell nach T-0703) ergänzt im Python-Beispielprojekt eine Funktion mit Test → Diff → Ja → echtes unittest → Rückgängig (nur mit TRENDO_CODEKI_ECHT) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_CODEKI_ECHT=<Belegordner> und laufendem Ollama.
+  Finished:    Trendo.App.Tests (ID = '522c46dbd8d16d8f2d47b74c2e76e2a8829fd06fe7fdc478c2530bb6e7f9699a')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 153, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 396,808s
+Waiting 10 seconds for foreground threads to exit...
+Exitcode: 0

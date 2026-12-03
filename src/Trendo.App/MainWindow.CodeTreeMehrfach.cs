@@ -115,6 +115,7 @@ public partial class MainWindow
             else { s.Multi.Add(path); s.Sel = path; }
             s.Anchor = path;
         }
+        s.Focus = path; // T-0811: Fokusrahmen auf dem zuletzt angeklickten Eintrag
         CtRefreshLook(prefix);
         return true;
     }
@@ -144,7 +145,9 @@ public partial class MainWindow
             b.BorderBrush = on ? CtGoldBrush : look.Border;
             b.BorderThickness = on ? new Thickness(1) : look.Thick;
             b.Classes.Set("ct-markiert", on);
+            CtDecorate(prefix, s, b, n.Path, on, look.Back); // T-0811: Fokusrahmen, Einzelauswahl, Bildschirmleser
         }
+        CtCountRefresh(prefix, c); // T-0811: Statuszeile „5 markiert“, Anzahl für Bildschirmleser
     }
 
     /// <summary>Einträge nach Namen markieren („Mehrere markieren …“, für Tastatur und Claude): Pfade im Projekt, getrennt durch Komma, Strichpunkt oder neue Zeile,

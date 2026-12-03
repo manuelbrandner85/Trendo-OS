@@ -532,7 +532,7 @@ public partial class MainWindow
                 }
                 if (now is null) { _caDoc = null; _caDocFile = null; _caSaved = null; d.Set("file", "", "Datei"); return; }
                 _caDocFile = now + _caDocFile[Path.TrimEndingDirectorySeparator(old).Length..]; if (_caDoc is not null) _caDoc.FileName = _caDocFile; d.Set("file", _caDocFile, "Datei");
-            }, Message: m => _progMsg[CodeAiKey] = m, Expand: p => _caCollapsed.Remove(p)); // T-0806 Gegenprüfung M1: Programm-Meldung nennt das Ergebnis der Baum-Aktion
+            }, Message: m => _progMsg[CodeAiKey] = m, Expand: p => _caCollapsed.Remove(p), Collapse: p => _caCollapsed.Add(p), IsCollapsed: p => _caCollapsed.Contains(p)); // T-0811: Pfeil links/rechts; T-0806 Gegenprüfung M1: Programm-Meldung nennt das Ergebnis der Baum-Aktion
         tree.Children.Add(CodeTreeAskPanel(ctHost));
         var entries = CodeProject.Tree(root, _caCollapsed, 4000);
         _caFileCount = entries.Count(e => !e.IsDir);
@@ -554,7 +554,7 @@ public partial class MainWindow
             tree.Children.Add(b);
         }
         if (entries.Count > 800) tree.Children.Add(P($"… und {entries.Count - 800} weitere – im Code-Editor alle.", Muted, 11));
-        var left = KrCard(new StackPanel { Spacing = 6, Children = { H(Path.GetFileName(root.TrimEnd(Path.DirectorySeparatorChar)), 14), new ScrollViewer { MaxHeight = 620, Content = tree } } }, "ca-tree-card");
+        var left = KrCard(new StackPanel { Spacing = 6, Children = { H(Path.GetFileName(root.TrimEnd(Path.DirectorySeparatorChar)), 14), new ScrollViewer { MaxHeight = 620, Content = CtBandLayer("ca", tree) }, CtCountLine("ca") } }, "ca-tree-card"); // T-0811: Auswahlrahmen, Statuszeile
         CodeTreeHook(ctHost, left);
 
         // Editor

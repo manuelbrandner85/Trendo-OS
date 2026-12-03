@@ -1,0 +1,7 @@
+# T-0811 rot vorher: endgültige Kerntests auf main 7e583a37d (eigener Arbeitsbaum, nur die neue Testdatei dazu)
+$ dotnet build tests/Trendo.Core.Tests -c Release
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0811-rot\tests\Trendo.Core.Tests\T0811CodeTreeAuswahlTests.cs(27,30): error CS0246: Der Typ- oder Namespacename "CodeTreeAuswahl" wurde nicht gefunden (möglicherweise fehlt eine using-Direktive oder ein Assemblyverweis). [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0811-rot\tests\Trendo.Core.Tests\Trendo.Core.Tests.csproj]
+Fehler beim Buildvorgang.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0811-rot\tests\Trendo.Core.Tests\T0811CodeTreeAuswahlTests.cs(27,30): error CS0246: Der Typ- oder Namespacename "CodeTreeAuswahl" wurde nicht gefunden (möglicherweise fehlt eine using-Direktive oder ein Assemblyverweis). [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0811-rot\tests\Trendo.Core.Tests\Trendo.Core.Tests.csproj]
+    1 Fehler
+Exitcode: 1
