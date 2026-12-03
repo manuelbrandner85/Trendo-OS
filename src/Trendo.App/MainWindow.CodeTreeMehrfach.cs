@@ -40,6 +40,8 @@ public partial class MainWindow
     readonly Dictionary<string, Control> _ctContainer = [];
     readonly Dictionary<string, CodeTreeHost> _ctHost = [];
     readonly Dictionary<string, ContextMenu> _ctMenu = [];
+    /// <summary>Korrektur 3: Hinweis auf eine Rettung („deine Änderungen sind als … gesichert“) – wird an die Abschlussmeldung des Auftrags angehängt.</summary>
+    readonly Dictionary<string, string> _ctRescueNote = [];
 
     /// <summary>Für Tests (Korrektur 1, H4): was der Baum <paramref name="prefix"/> nach einem Ziehen meldet – wie nach dem echten Ziehen mit diesem Ergebnis.</summary>
     public void CodeTreeAfterDrag(string prefix, IReadOnlyList<string> paths, DragDropEffects result) { if (_ctHost.TryGetValue(prefix, out var h)) CtDragOutResult(h, paths, result); }

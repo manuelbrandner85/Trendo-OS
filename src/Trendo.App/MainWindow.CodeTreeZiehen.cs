@@ -238,6 +238,7 @@ public partial class MainWindow
         }
         if (ReferenceEquals(s.Job, job)) CtJobEnd(h.Prefix);
         CodeTreeFinishProbe?.Invoke(); // nur Tests: Fehler nach der Fehlerbehandlung (H2)
+        if (_ctRescueNote.Remove(h.Prefix, out var rescued)) s.Msg = (s.Msg + " " + rescued).Trim(); // Korrektur 3: Rettung nicht überdecken
         if (s.Msg.Length > 0) h.Message?.Invoke(s.Msg);
         h.Rerender();
     }

@@ -1,0 +1,34 @@
+# T-0810 Korrektur 3 rot vorher: T0810Korrektur3_Ui auf e40d7a4e8 (eigener Arbeitsbaum) – 3/3 rot
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0810 K3 S: Name schon belegt – Rettung nimmt den nächsten freien; von außen geänderte Rettung wird beim Speichern nicht überschrieben [FAIL]
+      System.IO.FileNotFoundException : Could not find file 'C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-18924-6b10e240\trendo-ui-211f927a150b448e9fbd41b212d07035\projekt\x\a (3).txt'.
+      Stack Trace:
+           at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+           at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+           at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+           at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+           at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+           at System.IO.File.ReadAllText(String path, Encoding encoding)
+        tests\Trendo.App.Tests\T0810Korrektur3UiTests.cs(107,0): at Trendo.App.Tests.T0810Korrektur3_Ui.Rescue_name_taken_and_no_foreign_overwrite()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0810 K3 H: Code mit KI – Rettung entsteht unter freiem Namen (belegter Name übersprungen), nichts überschrieben [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "„a.txt“ verschoben nach „x“. Das Ersetzte liegt im"···
+      Not found: "„a (3).txt“ gesichert"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0810Korrektur3UiTests.cs(136,0): at Trendo.App.Tests.T0810Korrektur3_Ui.Rescue_code_ai()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0810 K3 S: Rettung liegt sofort als „a (2).txt“ auf der Platte; danach „Beide behalten“ nimmt „a (3).txt“, Speichern überschreibt nichts Fremdes [FAIL]
+      Rettung nicht auf der Platte: „a.txt“ verschoben nach „x“. Das Ersetzte liegt im Papierkorb. Rückgängig: Strg+Z.
+      Stack Trace:
+        tests\Trendo.App.Tests\T0810Korrektur3UiTests.cs(74,0): at Trendo.App.Tests.T0810Korrektur3_Ui.Rescue_on_disk_then_keep_both()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = 'b1fcc62d9128de4edc368ca5549248b20a18260681bbaf57e695fa44e1adbb17')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 3, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 20,747s

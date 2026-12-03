@@ -94,7 +94,7 @@
 - Claude kann über „Mehrere markieren …“ mehrere Einträge auswählen; Löschen, Verschieben und Abbrechen macht Claude nur, wenn du zustimmst – und die Frage nennt, wie viele Einträge es sind und welche.
 - „Ja, endgültig löschen“ (auf Laufwerken ohne Papierkorb) löscht genau das, was in der Frage steht – sonst nichts.
 - Öffnest du während des Kopierens ein anderes Projekt oder schließt Trendo, wird der Auftrag sauber abgebrochen; es bleibt keine halbe Kopie liegen, und Trendo sagt, in welchem Projekt abgebrochen wurde. (Trendo wartet dafür höchstens 15 Sekunden.)
-- Eine Datei, die gerade verschoben, kopiert oder ersetzt wird, lässt sich erst danach speichern; „Alles speichern“ speichert die übrigen und nennt die gesperrte. Ändert man eine Datei, die dabei ersetzt wird, bleiben die Änderungen unter neuem Namen („a (2).txt“) erhalten – es geht nichts verloren.
+- Eine Datei, die gerade verschoben, kopiert oder ersetzt wird, lässt sich erst danach speichern; „Alles speichern“ speichert die übrigen und nennt die gesperrte. Ändert man eine Datei, die dabei ersetzt wird, sichert Trendo die Änderungen sofort als neue Datei unter einem freien Namen (z. B. „a (2).txt“) – nie wird dabei etwas überschrieben.
 - **Ehrlich:** Bricht man ein Verschieben ab, bleibt das schon Verschobene am neuen Platz – Trendo sagt, wie viele es sind, und Strg+Z holt sie zurück. Geht mitten drin etwas schief (z. B. eine Datei ist in einem anderen Programm offen), steht in der Meldung, was schon erledigt ist. Ob der Explorer beim Hineinziehen wirklich kopiert, entscheidet am Ende der Explorer (mit Umschalt verschiebt er) – Trendo löscht nie selbst und sagt es, wenn das andere Programm verschoben hat. Geprüft im Testfenster ohne Bildschirm; das echte Ziehen in den Explorer ist nicht von Hand nachgeprüft. Kein Aufziehen eines Auswahlrahmens im Baum.
 
 ## Korrektur 1 (Gegenprüfung „Nachbessern“, Stand 90aec4de6)
@@ -135,5 +135,18 @@
 - Kern gezielt: **62/62** – `korrektur2-kern-gezielt-rohlog.txt`.
 - App gezielt (T0810Korrektur2, T0810Korrektur1, T0810, T0809, T0806, T0808, CodeAiKi, CodeEditor, KreativStudios4, ClaudeBridge, ClaudeOperate, T0800/T0802 ClaudePlan, T0788ClaudeSchutz): **Total 92, Failed 0, Skipped 1** (T-0723 Echtlauf, nur mit Variable) – `korrektur2-app-gezielt-rohlog.txt`.
 
+## Korrektur 3 (Prüfrunde 3 „Nachbessern“, Stand e40d7a4e8)
+| Befund | Was war (Beleg) | Was ist jetzt | Test (vorher rot → jetzt grün) |
+|---|---|---|---|
+| **S** Rettungsweg im Code-Editor überschrieb Fremdes | `CeMoved` benannte nur den Reiter um („a (2).txt“), die Datei entstand nicht; „Beide behalten“ legte danach „a (2).txt“ („DRITT“) an, Speichern im Reiter überschrieb es still (`korrektur3-app-rot-vorher.txt`: „Rettung nicht auf der Platte“) | Kern `CodeTreeOps.RescueText`: schreibt die Änderungen **sofort** mit `FileMode.CreateNew` unter dem nächsten freien Namen („a (2).txt“, „a (3).txt“ …), ist ein Name im Wettlauf belegt, wird der nächste genommen – nie überschrieben; Kinderprofil-Prüfung (`UserFile`) je Name; Protokoll `code.tree.rescue`. Der Reiter gehört danach zu dieser Datei. **Zusätzlich:** ein geretteter Reiter merkt sich den Fingerabdruck nach jedem eigenen Schreiben; wurde die Datei inzwischen von außen angelegt oder geändert, speichert Trendo nicht („… überschreibt es nicht. Was tun: …“). Ließ sich nicht sichern (z. B. Kinderprofil): Reiter bleibt offen, Speichern legt nur neu an, nie über eine vorhandene Datei | `Rescue_on_disk_then_keep_both` (genau der Ablauf der Sonde: Ersetzen während der Änderung → „a (2).txt“ liegt sofort auf der Platte; „Beide behalten“ → „a (3).txt“ = „DRITT“; Speichern schreibt nur „a (2).txt“), `Rescue_name_taken_and_no_foreign_overwrite` (Name schon belegt → „a (3).txt“, „a (2).txt“ = „FREMD“ bleibt; von außen geänderte Rettung wird nicht überschrieben) |
+| **H** Code mit KI | `CreateNew` warf im Wettlauf aus dem Rückruf; ohne Kinderprofil-Prüfung | derselbe Kern-Weg `RescueText` (nächster freier Name statt Ausnahme, `UserFile` je Name); nicht sicherbar → Dokument bleibt offen, die vorhandene Prüfung „auf der Platte geändert“ fragt vor jedem Überschreiben. Die Rettungsmeldung wird an die Abschlussmeldung des Auftrags angehängt (vorher überdeckt) | `Rescue_code_ai` (Name belegt → „a (3).txt“, „a (2).txt“ bleibt). Ehrlich: Auf dem alten Stand war hier nur die Meldung rot – die Dateien stimmten, weil der Name vorher schon belegt war; der echte Wettlauf zwischen Namenswahl und Anlegen ist nicht gezielt nachgestellt |
+
+**Läufe Korrektur 3:**
+- Rot auf e40d7a4e8: `T0810Korrektur3_Ui` 3/3 rot – `korrektur3-app-rot-vorher.txt`.
+- `dotnet build Trendo.sln -c Release`: 0 Fehler.
+- Kern gezielt: **62/62** – `korrektur3-kern-gezielt-rohlog.txt`.
+- App gezielt (T0810Korrektur3, T0810Korrektur2, T0810Korrektur1, T0810, T0809, T0806, T0808, CodeAiKi, CodeEditor, KreativStudios4, ClaudeBridge, ClaudeOperate): **Total 76, Failed 0, Skipped 1** (T-0723 Echtlauf, nur mit Variable) – `korrektur3-app-gezielt-rohlog.txt`.
+- Geändert: `src/Trendo.Core/CodeTreeMehrfach.cs` (`RescueText`), `src/Trendo.App/MainWindow.CodeEditor.cs`, `src/Trendo.App/MainWindow.KreativStudios4.cs`, `src/Trendo.App/MainWindow.CodeTreeMehrfach.cs`, `src/Trendo.App/MainWindow.CodeTreeZiehen.cs` (je wenige Zeilen); neu `tests/Trendo.App.Tests/T0810Korrektur3UiTests.cs`.
+
 ## Status
-Umgesetzt und gezielt getestet; Korrektur 1 und 2 eingearbeitet; Branch gepusht, nicht gemergt.
+Umgesetzt und gezielt getestet; Korrektur 1, 2 und 3 eingearbeitet; Branch gepusht, nicht gemergt.

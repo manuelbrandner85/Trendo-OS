@@ -515,10 +515,20 @@ public partial class MainWindow
                 if (now is null && _caDoc is not null && _caDoc.Text != _caSaved) // T-0810 Korrektur 2: während eines Hintergrund-Auftrags geändert und dann ersetzt – Änderungen unter neuem Namen sichern, nie überschreiben
                 {
                     var dir = Path.GetDirectoryName(_caDocFile) is { } pd && Directory.Exists(pd) ? pd : root;
-                    var keep = Path.Combine(dir, CodeTreeOps.Suggest(dir, Path.GetFileName(_caDocFile)));
-                    using (var w = new StreamWriter(new FileStream(keep, FileMode.CreateNew, FileAccess.Write))) w.Write(_caDoc.Text);
-                    _progMsg[CodeAiKey] = $"„{Path.GetFileName(_caDocFile)}“ wurde ersetzt, während du es geändert hast – deine Änderungen sind als „{Path.GetFileName(keep)}“ gesichert.";
-                    _caDocFile = keep; _caDoc.FileName = keep; _caSaved = _caDoc.Text; d.Set("file", keep, "Datei"); return;
+                    var name = Path.GetFileName(_caDocFile);
+                    string keep;
+                    try { keep = CodeTreeOps.RescueText(dir, name, _caDoc.Text, p => UserFile(p)); } // Korrektur 3: im Wettlauf nächster freier Name, Kinderprofil-Prüfung
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                    {
+                        // nicht sicherbar: Dokument bleibt offen und ungespeichert (Speichern verlangt eine vorhandene Datei, überschreibt also nichts)
+                        _progMsg[CodeAiKey] = _ctRescueNote["ca"] = $"„{name}“ wurde ersetzt, während du es geändert hast – deine Änderungen sind noch offen, ließen sich aber nicht sichern ({e.Message}). Was tun: den Text kopieren und an einem erlaubten Ort speichern.";
+                        return;
+                    }
+                    _core.Audit.Append(CurrentPrincipal.Name, "code.tree.rescue", Path.GetFileName(keep));
+                    _progMsg[CodeAiKey] = _ctRescueNote["ca"] = $"„{name}“ wurde ersetzt, während du es geändert hast – deine Änderungen sind als „{Path.GetFileName(keep)}“ gesichert.";
+                    _caDocFile = keep; _caDoc.FileName = keep; _caSaved = _caDoc.Text; d.Set("file", keep, "Datei");
+                    try { _caDiskSha = Sha(keep); } catch (IOException) { }
+                    return;
                 }
                 if (now is null) { _caDoc = null; _caDocFile = null; _caSaved = null; d.Set("file", "", "Datei"); return; }
                 _caDocFile = now + _caDocFile[Path.TrimEndingDirectorySeparator(old).Length..]; if (_caDoc is not null) _caDoc.FileName = _caDocFile; d.Set("file", _caDocFile, "Datei");

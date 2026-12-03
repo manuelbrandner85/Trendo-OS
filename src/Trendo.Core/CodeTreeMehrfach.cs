@@ -63,6 +63,29 @@ public static partial class CodeTreeOps
         }
     }
 
+    /// <summary>T-0810 Korrektur 3: ungespeicherte Änderungen einer Datei, die gerade ersetzt wurde, sofort unter einem freien Ausweichnamen
+    /// („a (2).txt“, „a (3).txt“ …) im Ordner <paramref name="dir"/> sichern. Angelegt wird nur mit <see cref="FileMode.CreateNew"/> – ist der Name
+    /// inzwischen belegt (anderes Programm, Claude, Neue Datei), wird der nächste freie genommen; nie wird etwas überschrieben. <paramref name="writeGuard"/>
+    /// prüft jeden Namen vorher (Kinderprofil) und wirft, wenn er nicht erlaubt ist. UTF-8 ohne BOM wie beim Speichern im Code-Editor.
+    /// Rückgabe: Lage der neuen Datei.</summary>
+    public static string RescueText(string dir, string name, string text, Action<string>? writeGuard = null)
+    {
+        for (var i = 0; i < 100; i++)
+        {
+            var keep = System.IO.Path.Combine(dir, Suggest(dir, name));
+            writeGuard?.Invoke(keep);
+            try
+            {
+                using var fs = new FileStream(keep, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                var bytes = new System.Text.UTF8Encoding(false).GetBytes(text);
+                fs.Write(bytes, 0, bytes.Length);
+                return keep;
+            }
+            catch (IOException) when (File.Exists(keep) || Directory.Exists(keep)) { } // Wettlauf: inzwischen belegt – nächsten freien Namen nehmen
+        }
+        throw new IOException($"Für „{name}“ war kein freier Ausweichname zu finden – nichts wurde überschrieben.");
+    }
+
     /// <summary>Umfang einer Kopie bzw. Verschiebung für die Fortschrittsanzeige: Einträge und Bytes. Verschieben im Projekt ist ein Umbenennen – dort zählt
     /// jeder oberste Eintrag einmal. Verknüpfungen werden nicht betreten (wie beim Kopieren). Zählt höchstens bis <paramref name="max"/> + 1.</summary>
     public static (int Items, long Bytes) Measure(IReadOnlyList<string> sources, bool copy, CancellationToken ct = default, int max = PlanMaxDefault)
