@@ -1,6 +1,6 @@
 # Videoschnitt – Produktionspaket
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `schnitt` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `schnitt` · Stand: 0.9.128 (Stand 01b0e3a)
 
 Arbeitsfläche: Video-Zeitleiste  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 50 bestanden · 0 übersprungen · 0 fehlgeschlagen · 2 nicht im Lauf)  

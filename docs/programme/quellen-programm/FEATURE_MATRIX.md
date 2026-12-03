@@ -1,6 +1,6 @@
 # Recherche mit Quellen – Funktionsmatrix
 
-Studio: Recherche mit Quellen (STUDIO-CITE-01) · Bereich: KI & Automatik · Seite: `quellen-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Recherche mit Quellen (STUDIO-CITE-01) · Bereich: KI & Automatik · Seite: `quellen-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

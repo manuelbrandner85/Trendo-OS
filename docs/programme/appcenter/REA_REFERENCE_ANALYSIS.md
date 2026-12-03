@@ -1,6 +1,6 @@
 # Programme verwalten – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Programme installieren (SYS-04) · Bereich: System & Sicherheit · Seite: `appcenter` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Programme installieren (SYS-04) · Bereich: System & Sicherheit · Seite: `appcenter` · Stand: 0.9.128 (Stand 01b0e3a)
 
 Analyse: [Vorbild-Analyse Programme: Microsoft Store, WinGet/UniGetUI, GNOME Software, Flathub (Clean-Room)](../../../docs/claude/vorbilder/programme-winget-appcenter.md)
 

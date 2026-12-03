@@ -1,6 +1,6 @@
 # Webseite bauen – Produktionspaket
 
-Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.128 (Stand 01b0e3a)
 
 Arbeitsfläche: Bildansicht  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 67 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

@@ -1,8 +1,8 @@
 # Code mit KI – Testplan
 
-Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
-16 Tests sprechen dieses Programm an.
+22 Tests sprechen dieses Programm an.
 
 - Code mit KI: Ordner öffnen, Datei bearbeiten und speichern, Schnappschuss und Zeilen-Diff, Tests erst nach zweitem Klick, Exporte
 - T-0688 Code mit KI: ohne Claude-Anmeldung klare Meldung, keine Datei geändert, keine Sicherung offen
@@ -20,3 +20,9 @@ Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `cod
 - T-0806 N2: Code mit KI – derselbe Dateibaum-Rechtsklick: Umbenennen der offenen Datei, Neue Datei; Claude erreicht die Einträge und legt per Plan eine Datei an
 - T-0809 Punkt 2: Dateien aus dem Explorer in den Baum ziehen = in den Zielordner kopieren (Original bleibt), gleiche Kollisionsregel; Code mit KI genauso
 - T-0809 Punkt 4: Claude über die Brücke – „Verschieben nach …“ als benannter Weg; Bestätigen, Rückgängig, Wiederholen und Ersetzen nur mit Zustimmung, ohne Ja bleibt alles
+- T-0810 K1 H4: Ziehen vom Code-Editor in den Baum von „Code mit KI“ – der Quell-Baum meldet nicht „ein anderes Programm hat verschoben“
+- T-0810 K1 M1: Zustimmung nennt die tatsächliche Menge – Löschen von 2 markierten, „Ersetzen“ mit „Für alle übernehmen“ nennt alle gleichnamigen
+- T-0810 K2 H7: Claude – „Alle markieren“, dann „Löschen“ (mit Zustimmung) wirkt in beiden Bäumen; vorher nichts gesperrt
+- T-0810 K2 M1-Rest: Zustimmung zu „Ja, endgültig löschen“ nennt alle 3 Einträge und „endgültig … nicht rückgängig“; ohne Ja bleibt alles
+- T-0810 K3 H: Code mit KI – Rettung entsteht unter freiem Namen (belegter Name übersprungen), nichts überschrieben
+- T-0810 Punkt 4: Claude markiert mehrere über „Mehrere markieren …“ (ohne Zustimmung, ändert nichts), Löschen aller und Abbrechen eines laufenden Kopierens nur mit Zustimmung

@@ -1,6 +1,6 @@
 # Programmieren lernen – Einbindung in Trendo OS
 
-Studio: Programmieren lernen (STUDIO-CODELEARN-01) · Bereich: Wissen & Lernen · Seite: `programmieren-lernen-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Programmieren lernen (STUDIO-CODELEARN-01) · Bereich: Wissen & Lernen · Seite: `programmieren-lernen-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 - Seite `programmieren-lernen-programm` im Studio „Programmieren lernen“ (Wissen & Lernen) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

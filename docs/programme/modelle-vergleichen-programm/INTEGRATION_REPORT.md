@@ -1,6 +1,6 @@
 # KI-Modelle vergleichen – Einbindung in Trendo OS
 
-Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · Seite: `modelle-vergleichen-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · Seite: `modelle-vergleichen-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 - Seite `modelle-vergleichen-programm` im Studio „KI-Modelle vergleichen“ (KI & Automatik) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

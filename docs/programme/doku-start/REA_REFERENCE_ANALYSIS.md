@@ -1,6 +1,6 @@
 # Start – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `doku-start` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `doku-start` · Stand: 0.9.128 (Stand 01b0e3a)
 
 Analyse: [Vorbild-Analyse Office-Startseite: Microsoft 365, LibreOffice-Startcenter, Google Drive (Clean-Room)](../../../docs/claude/vorbilder/office-start-microsoft365.md)
 

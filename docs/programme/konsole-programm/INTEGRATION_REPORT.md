@@ -1,6 +1,6 @@
 # Konsolenspiele portieren – Einbindung in Trendo OS
 
-Studio: Konsolenspiele portieren (STUDIO-CONSOLE-01) · Bereich: 3D & Spiele · Seite: `konsole-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Konsolenspiele portieren (STUDIO-CONSOLE-01) · Bereich: 3D & Spiele · Seite: `konsole-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 - Seite `konsole-programm` im Studio „Konsolenspiele portieren“ (3D & Spiele) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

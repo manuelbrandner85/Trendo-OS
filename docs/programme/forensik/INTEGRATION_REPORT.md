@@ -1,6 +1,6 @@
 # Sicherheits-Werkzeuge & Beweise – Einbindung in Trendo OS
 
-Studio: System auf Gefahren prüfen (SPEC-12) · Bereich: System & Sicherheit · Seite: `forensik` · Stand: 0.9.127 (Stand b147aa1)
+Studio: System auf Gefahren prüfen (SPEC-12) · Bereich: System & Sicherheit · Seite: `forensik` · Stand: 0.9.128 (Stand 01b0e3a)
 
 - Seite `forensik` im Studio „System auf Gefahren prüfen“ (System & Sicherheit) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

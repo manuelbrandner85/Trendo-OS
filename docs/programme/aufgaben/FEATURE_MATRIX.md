@@ -1,6 +1,6 @@
 # Aufgaben – Funktionsmatrix
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `aufgaben` · Stand: 0.9.127 (Stand b147aa1)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `aufgaben` · Stand: 0.9.128 (Stand 01b0e3a)
 
 Quelle: `docs/spec/kataloge/SYS-09_KATALOG.md`
 

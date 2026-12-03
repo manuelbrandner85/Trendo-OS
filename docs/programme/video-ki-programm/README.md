@@ -1,6 +1,6 @@
 # Videos mit KI – Produktionspaket
 
-Studio: Videos mit KI (STUDIO-VIDEOAI-01) · Bereich: KI & Automatik · Seite: `video-ki-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Videos mit KI (STUDIO-VIDEOAI-01) · Bereich: KI & Automatik · Seite: `video-ki-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 Arbeitsfläche: Texteditor  
 Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test TESTED (Lauf: 5 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

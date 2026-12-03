@@ -1,6 +1,6 @@
 # Videos mit KI – Funktionsmatrix
 
-Studio: Videos mit KI (STUDIO-VIDEOAI-01) · Bereich: KI & Automatik · Seite: `video-ki-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Videos mit KI (STUDIO-VIDEOAI-01) · Bereich: KI & Automatik · Seite: `video-ki-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

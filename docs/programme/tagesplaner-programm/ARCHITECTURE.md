@@ -1,6 +1,6 @@
 # Tagesplaner – Architektur
 
-Studio: Tagesplaner (STUDIO-DAYPLAN-01) · Bereich: KI & Automatik · Seite: `tagesplaner-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Tagesplaner (STUDIO-DAYPLAN-01) · Bereich: KI & Automatik · Seite: `tagesplaner-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.KreativStudios4.cs`
@@ -21,7 +21,7 @@ Studio: Tagesplaner (STUDIO-DAYPLAN-01) · Bereich: KI & Automatik · Seite: `ta
 - `CodeProject`
 - `FolderSnapshot`
 - `VisionTags`
-- `RealProcessRunner`
+- `CodeTreeOps`
 
 ## Dateiformate (im Code belegt)
 - .ics
@@ -29,20 +29,9 @@ Studio: Tagesplaner (STUDIO-DAYPLAN-01) · Bereich: KI & Automatik · Seite: `ta
 - .txt
 
 ## Externe Programme und Dienste
-- Blender (optional, 3D-Fotos/Render)
-- Unreal Engine (optional)
 - Ollama – lokale KI (optional)
 - FFmpeg
-- LibreOffice (optional)
-- qpdf
-- Krita (optional)
-- Inkscape (optional)
 - Tesseract OCR
-- PDFsharp (MIT)
-- Hunspell-Wörterbücher
-- Git
-- OBS Studio (optional)
-- mpv (optional)
 - Python (optional)
 - Node.js (optional)
 

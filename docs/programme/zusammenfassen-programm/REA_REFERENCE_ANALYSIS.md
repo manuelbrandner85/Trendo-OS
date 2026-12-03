@@ -1,5 +1,5 @@
 # Texte zusammenfassen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Texte zusammenfassen (STUDIO-SUMMARY-01) · Bereich: KI & Automatik · Seite: `zusammenfassen-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Texte zusammenfassen (STUDIO-SUMMARY-01) · Bereich: KI & Automatik · Seite: `zusammenfassen-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 Für dieses Programm ist noch keine Vorbild-Analyse dokumentiert.

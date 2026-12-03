@@ -1,6 +1,6 @@
 # Schaltung & Simulation – Funktionsmatrix
 
-Studio: Schaltungen berechnen (SPEC-02) · Bereich: Technik & Fachgebiete · Seite: `elektronik` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Schaltungen berechnen (SPEC-02) · Bereich: Technik & Fachgebiete · Seite: `elektronik` · Stand: 0.9.128 (Stand 01b0e3a)
 
 Quelle: `docs/w6-katalog/SPEC-02.md`
 

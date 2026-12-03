@@ -1,6 +1,6 @@
 # Spiele bauen – Testergebnisse
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 Lauf: `api.trx, app.trx, core.trx`
 

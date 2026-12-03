@@ -1,6 +1,6 @@
 # Verbindungen – Testplan
 
-Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `verbindungen` · Stand: 0.9.127 (Stand b147aa1)
+Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `verbindungen` · Stand: 0.9.128 (Stand 01b0e3a)
 
 6 Tests sprechen dieses Programm an.
 

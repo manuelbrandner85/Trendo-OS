@@ -1,6 +1,6 @@
 # KI-Agenten bauen – Testplan
 
-Studio: KI-Agenten bauen (STUDIO-AGENTS-01) · Bereich: KI & Automatik · Seite: `agenten-bauen-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: KI-Agenten bauen (STUDIO-AGENTS-01) · Bereich: KI & Automatik · Seite: `agenten-bauen-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 8 Tests sprechen dieses Programm an.
 

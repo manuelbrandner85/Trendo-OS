@@ -1,6 +1,6 @@
 # Künstlerstudio – Testplan
 
-Studio: Künstlerstudio (STUDIO-ART-01) · Bereich: Kreativ & Medien · Seite: `kuenstler-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Künstlerstudio (STUDIO-ART-01) · Bereich: Kreativ & Medien · Seite: `kuenstler-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 10 Tests sprechen dieses Programm an.
 

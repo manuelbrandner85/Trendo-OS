@@ -1,6 +1,6 @@
 # Rezepte & Ernährung – Testergebnisse
 
-Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 Lauf: `api.trx, app.trx, core.trx`
 

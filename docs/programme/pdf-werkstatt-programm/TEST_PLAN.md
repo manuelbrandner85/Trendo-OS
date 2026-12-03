@@ -1,6 +1,6 @@
 # PDF-Werkstatt – Testplan
 
-Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite: `pdf-werkstatt-programm` · Stand: 0.9.127 (Stand b147aa1)
+Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite: `pdf-werkstatt-programm` · Stand: 0.9.128 (Stand 01b0e3a)
 
 34 Tests sprechen dieses Programm an.
 
