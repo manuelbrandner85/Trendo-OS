@@ -41,6 +41,7 @@ public partial class MainWindow
         if (s.Ask == "konflikt") { s.Ask = null; s.AskPath = null; }
         var sel = s.Sel; // Korrekturrunde 2 (M1): danach folgt eine Aktion auf die Auswahl der Person – das Abschließen ändert sie nicht
         CtQueueFinish(h, rest > 0 ? [$"Die offene Frage wurde abgebrochen – {rest} Element(e) wurden nicht abgelegt."] : []);
+        CtJobEnd(h.Prefix); // T-0810
         s.Sel = sel;
     }
 
@@ -74,6 +75,7 @@ public partial class MainWindow
     void CtUndoRedo(CodeTreeHost h, bool redo, bool permanentOk = false)
     {
         var s = CtState(h.Prefix); var u = CtUndoOf(h.Root);
+        if (CtBusyRefuse(h)) return; // T-0810: erst den laufenden Auftrag abwarten oder abbrechen
         CtQueueClose(h); // S2: erst das halb erledigte Ablegen als Schritt festhalten
         CtRun(h, () =>
         {
@@ -98,64 +100,113 @@ public partial class MainWindow
     // ───────────── Verschieben, Kopieren, Ablegen ─────────────
 
     /// <summary>Elemente in den Projektordner <paramref name="dir"/> verschieben bzw. kopieren (Ziehen, Ablegen von außen, „Verschieben nach …“).
-    /// Alles zusammen ist ein Rückgängig-Schritt; bei einer Namenskollision hält die Warteschlange an und fragt.</summary>
+    /// Alles zusammen ist ein Rückgängig-Schritt; bei einer Namenskollision hält die Warteschlange an und fragt.
+    /// T-0810: Eltern + Kind nur einmal (nur der Ordner); erst werden alle Einträge geprüft – geht einer nicht, ändert sich nichts. Kopieren und Verschieben
+    /// laufen im Hintergrund; dauert es länger als die Schwelle, erscheint der Fortschritt mit „Abbrechen“.</summary>
     void CtTransfer(CodeTreeHost h, IReadOnlyList<string> sources, string dir, bool copy)
     {
         var s = CtState(h.Prefix);
+        if (CtBusyRefuse(h)) return;
         CtQueueClose(h); // S2: eine noch offene Warteschlange vorher abschließen
-        s.Queue = [.. sources]; s.QueueDir = dir; s.QueueCopy = copy; s.QueueDone = [];
+        var items = CodeTreeOps.TopLevel(sources);
+        var ok = false;
+        CtRun(h, () => { s.Ask = null; s.AskPath = null; s.Bad = false; s.Msg = ""; CodeTreeOps.TransferPrecheck(h.Root, items, dir, copy); ok = true; }, rerender: false);
+        if (!ok) { h.Rerender(); return; }
+        s.Queue = [.. items]; s.QueueDir = dir; s.QueueCopy = copy; s.QueueDone = [];
+        s.Job = new CtJob(copy || items.Any(x => !CodeTreeOps.UnderOrSame(h.Root, x)), CodeTreeCopyPace) { Total = items.Count };
         CtQueueRun(h, CodeTreeOps.Clash.Ask);
     }
 
-    void CtQueueRun(CodeTreeHost h, CodeTreeOps.Clash clash)
+    void CtQueueRun(CodeTreeHost h, CodeTreeOps.Clash clash) => _ = CtQueueRunAsync(h, clash);
+
+    /// <summary>Warteschlange abarbeiten – jeder Eintrag im Hintergrund (<see cref="CodeTreeOps.Transfer"/> mit Fortschritt und Abbrechen), Auswertung hier im
+    /// Bedienfaden. Kleine Aktionen sind vor der Schwelle fertig und laufen wie bisher ohne Fortschrittsfenster durch.
+    /// Abbrechen: Kopieren entfernt die halbe Kopie des aktuellen Eintrags (eigener Zwischenname), Verschieben hört nach dem aktuellen Eintrag auf; schon
+    /// Erledigtes bleibt und ist EIN Rückgängig-Schritt – die Meldung sagt, wie viel schon erledigt ist. Begründung: Verschieben im Projekt ist je Eintrag ein
+    /// Umbenennen (nie halb); ein automatisches Zurückschieben könnte selbst scheitern und wäre schwerer zu verstehen als „2 von 5 verschoben – Strg+Z nimmt sie zurück“.</summary>
+    async Task CtQueueRunAsync(CodeTreeHost h, CodeTreeOps.Clash clash)
     {
         var s = CtState(h.Prefix); var notes = new List<string>();
-        CtRun(h, () =>
+        var job = s.Job ??= new CtJob(s.QueueCopy, CodeTreeCopyPace) { Total = s.Queue.Count };
+        job.Watch.Restart(); job.Shown = false; // nach einer Rückfrage wieder mit Schwelle
+        s.Ask = null; s.AskPath = null; s.Bad = false; s.Msg = ""; s.Work = null;
+        var total = job.Total; var failed = (string?)null;
+        try
         {
-            s.Ask = null; s.AskPath = null; s.Bad = false; s.Msg = "";
-            try
+            if (!job.Measured) // Umfang für die Anzeige (Einträge, Bytes) – im Hintergrund, abbrechbar
             {
-                while (s.Queue.Count > 0 && s.QueueDir is { } dir)
+                job.Measured = true;
+                var list = s.Queue.ToList(); var copy = job.Copy; var ct = job.Cts.Token;
+                var (n, b) = await CtAwait(h, job, Task.Run(() => CodeTreeOps.Measure(list, copy, ct)));
+                job.Progress.SetTotals(n, b);
+            }
+            while (s.Queue.Count > 0 && s.QueueDir is { } dir)
+            {
+                var src = s.Queue[0]; s.Work = src; failed = src;
+                var inside = CodeTreeOps.UnderOrSame(h.Root, src);
+                if (!s.QueueCopy && inside && h.Unsaved(src) is { } why) throw new CodeTreeOps.Problem(why, "erst speichern (Strg+S) oder die Änderungen verwerfen, dann verschieben.");
+                var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(src));
+                if (clash == CodeTreeOps.Clash.Replace && h.Unsaved(Path.Combine(dir, name)) is { } why2) throw new CodeTreeOps.Problem(why2, "erst speichern (Strg+S) oder die Änderungen verwerfen, dann ersetzen.");
+                CodeTreeOps.Outcome r;
+                try
                 {
-                    var src = s.Queue[0]; s.Work = src;
-                    var inside = CodeTreeOps.UnderOrSame(h.Root, src);
-                    if (!s.QueueCopy && inside && h.Unsaved(src) is { } why) throw new CodeTreeOps.Problem(why, "erst speichern (Strg+S) oder die Änderungen verwerfen, dann verschieben.");
-                    var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(src));
-                    if (clash == CodeTreeOps.Clash.Replace && h.Unsaved(Path.Combine(dir, name)) is { } why2) throw new CodeTreeOps.Problem(why2, "erst speichern (Strg+S) oder die Änderungen verwerfen, dann ersetzen.");
-                    CodeTreeOps.Outcome r;
-                    try { r = CodeTreeOps.Transfer(h.Root, src, dir, s.QueueCopy, clash, CtFiles, OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : null, CtWriteGuard); }
-                    catch (CodeTreeOps.TransferFailed tf)
-                    {
-                        // S1: das Ersetzte liegt noch im Papierkorb – als Rückgängig-Schritt festhalten, damit Strg+Z es zurückholt
-                        s.Queue.Clear(); CtQueueFinish(h, notes);
-                        if (tf.TrashLocation is not null) CtUndoOf(h.Root).RecordDelete(tf.Replaced, tf.TrashLocation);
-                        h.Moved(tf.Replaced, null);
-                        throw new CodeTreeOps.Problem(tf.Sentence, tf.WhatToDo);
-                    }
-                    if (r.Clash is { } c)
-                    {
-                        s.Ask = "konflikt"; s.AskPath = c;
-                        s.Msg = $"„{name}“ gibt es in „{CtDirLabel(h, dir)}“ schon. Was soll passieren?";
-                        return;
-                    }
-                    s.Queue.RemoveAt(0); clash = CodeTreeOps.Clash.Ask;
-                    if (r.Note is { } n) notes.Add(n);
-                    if (r.Done is { SkippedLinks: > 0 } sk) notes.Add($"In „{Path.GetFileName(sk.To)}“ {(sk.SkippedLinks == 1 ? "wurde eine Verknüpfung" : $"wurden {sk.SkippedLinks} Verknüpfungen")} nicht mitkopiert (Trendo folgt keinen Verknüpfungen).");
-                    if (r.Done is { } m)
-                    {
-                        s.QueueDone.Add(m);
-                        if (m.Replaced is { } rp) h.Moved(rp, null);
-                        if (!m.Copy) h.Moved(m.From, m.To);
-                        _core.Audit.Append(CurrentPrincipal.Name, m.Copy ? "code.tree.copy" : "code.tree.move", (inside ? Path.GetRelativePath(h.Root, m.From) : "(von außen) " + Path.GetFileName(m.From)) + " → " + Path.GetRelativePath(h.Root, m.To) + (m.Replaced is not null ? " (ersetzt, Altes im Papierkorb)" : ""));
-                    }
+                    var root = h.Root; var copy = s.QueueCopy; var cl = clash; var files = CtFiles; var guard = CtWriteGuard; var ct = job.Cts.Token; var pr = job.Progress;
+                    Action<string>? recycle = OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : null;
+                    r = await CtAwait(h, job, Task.Run(() => CodeTreeOps.Transfer(root, src, dir, copy, cl, files, recycle, guard, progress: pr, ct: ct)));
+                }
+                catch (CodeTreeOps.TransferFailed tf)
+                {
+                    // S1: das Ersetzte liegt noch im Papierkorb – als Rückgängig-Schritt festhalten, damit Strg+Z es zurückholt
+                    s.Queue.Clear(); CtQueueFinish(h, notes);
+                    if (tf.TrashLocation is not null) CtUndoOf(h.Root).RecordDelete(tf.Replaced, tf.TrashLocation);
+                    h.Moved(tf.Replaced, null);
+                    throw new CodeTreeOps.Problem(tf.Sentence, tf.WhatToDo);
+                }
+                if (r.Clash is { } c)
+                {
+                    s.Ask = "konflikt"; s.AskPath = c;
+                    s.Msg = $"„{name}“ gibt es in „{CtDirLabel(h, dir)}“ schon. Was soll passieren?";
+                    s.Busy = false; job.Timer?.Stop(); // warten auf die Antwort der Person – kein Fortschritt
+                    if (s.Msg.Length > 0) h.Message?.Invoke(s.Msg);
+                    h.Rerender();
+                    return;
+                }
+                s.Queue.RemoveAt(0); clash = s.ClashForAll ?? CodeTreeOps.Clash.Ask; failed = null; // T-0810: „Für alle übernehmen“
+                if (r.Note is { } n) notes.Add(n);
+                if (r.Done is { SkippedLinks: > 0 } sk) notes.Add($"In „{Path.GetFileName(sk.To)}“ {(sk.SkippedLinks == 1 ? "wurde eine Verknüpfung" : $"wurden {sk.SkippedLinks} Verknüpfungen")} nicht mitkopiert (Trendo folgt keinen Verknüpfungen).");
+                if (r.Done is { } m)
+                {
+                    s.QueueDone.Add(m);
+                    if (m.Replaced is { } rp) h.Moved(rp, null);
+                    if (!m.Copy) h.Moved(m.From, m.To);
+                    _core.Audit.Append(CurrentPrincipal.Name, m.Copy ? "code.tree.copy" : "code.tree.move", (inside ? Path.GetRelativePath(h.Root, m.From) : "(von außen) " + Path.GetFileName(m.From)) + " → " + Path.GetRelativePath(h.Root, m.To) + (m.Replaced is not null ? " (ersetzt, Altes im Papierkorb)" : ""));
                 }
             }
-            catch
-            {
-                s.Queue.Clear(); CtQueueFinish(h, notes); throw; // Erledigtes bleibt ein Rückgängig-Schritt
-            }
             CtQueueFinish(h, notes);
-        });
+            if (s.Multi.Count > 0) s.Multi.Clear(); // nach dem Ablegen ist das Abgelegte gewählt (wie bisher)
+        }
+        catch (OperationCanceledException)
+        {
+            var rest = s.Queue.Count; s.Queue.Clear();
+            var done = s.QueueDone.Count; var copied = job.Copy;
+            CtQueueFinish(h, notes);
+            s.Msg = done == 0
+                ? $"Abgebrochen – es wurde nichts {(copied ? "kopiert" : "verschoben")}{(copied ? "; die halbe Kopie wurde entfernt" : "")}."
+                : $"Abgebrochen. Schon erledigt: {done} von {total} {(copied ? "kopiert" : "verschoben")} – Strg+Z nimmt {(done == 1 ? "es" : "sie")} zurück. {(copied ? "Die halbe Kopie wurde entfernt; " : "")}{rest} {(rest == 1 ? "Eintrag blieb" : "Einträge blieben")} unverändert.";
+            s.Bad = false;
+        }
+        catch (Exception e)
+        {
+            s.Queue.Clear();
+            var done = s.QueueDone.Count;
+            CtQueueFinish(h, notes); // Erledigtes bleibt ein Rückgängig-Schritt
+            var doneMsg = s.Msg; s.Msg = "";
+            if (!CtExplain(s, e)) { s.Msg = $"Das ging nicht ({e.Message}). Was tun: im Dateibaum nachsehen und es noch einmal versuchen."; s.Bad = true; } // nie still – der Auftrag läuft im Hintergrund
+            if (done > 0) s.Msg = $"{(failed is not null ? $"Bei „{Path.GetFileName(Path.TrimEndingDirectorySeparator(failed))}“ ging es nicht weiter: " : "")}{s.Msg} Schon erledigt: {doneMsg}";
+        }
+        CtJobEnd(h.Prefix);
+        if (s.Msg.Length > 0) h.Message?.Invoke(s.Msg);
+        h.Rerender();
     }
 
     string CtDirLabel(CodeTreeHost h, string dir) => Path.GetRelativePath(h.Root, dir) is "." ? Path.GetFileName(Path.TrimEndingDirectorySeparator(h.Root)) : Path.GetRelativePath(h.Root, dir).Replace('\\', '/');
@@ -203,16 +254,24 @@ public partial class MainWindow
         {
             var both = CodeTreeOps.Suggest(dir, Path.GetFileName(c));
             var row = new WrapPanel { Orientation = Orientation.Horizontal, Children = {
-                B(p + "-tree-conflict-replace", "Ersetzen", () => CtQueueRun(h, CodeTreeOps.Clash.Replace), "Das Vorhandene kommt in den Papierkorb, das Neue nimmt seinen Platz ein. Rückgängig holt es zurück."),
-                B(p + "-tree-conflict-both", "Beide behalten", () => CtQueueRun(h, CodeTreeOps.Clash.KeepBoth), $"Das Neue heißt „{both}“."),
+                B(p + "-tree-conflict-replace", "Ersetzen", () => { s.ClashForAll = s.ClashAll ? CodeTreeOps.Clash.Replace : null; CtQueueRun(h, CodeTreeOps.Clash.Replace); }, "Das Vorhandene kommt in den Papierkorb, das Neue nimmt seinen Platz ein. Rückgängig holt es zurück."),
+                B(p + "-tree-conflict-both", "Beide behalten", () => { s.ClashForAll = s.ClashAll ? CodeTreeOps.Clash.KeepBoth : null; CtQueueRun(h, CodeTreeOps.Clash.KeepBoth); }, $"Das Neue heißt „{both}“."),
                 B(p + "-tree-conflict-cancel", "Abbrechen", () =>
                 {
                     var n = s.Queue.Count; s.Queue.Clear(); s.Ask = null; s.AskPath = null;
                     var notes = new List<string> { n > 1 ? $"Abgebrochen – „{Path.GetFileName(c)}“ und {n - 1} weitere wurden nicht abgelegt." : $"Abgebrochen – „{Path.GetFileName(c)}“ wurde nicht abgelegt." };
-                    s.Msg = ""; CtQueueFinish(h, notes); s.Bad = false; h.Rerender();
+                    s.Msg = ""; CtQueueFinish(h, notes); CtJobEnd(h.Prefix); s.Bad = false; h.Rerender();
                 }) } };
             sp.Children.Add(row);
-            if (s.Queue.Count > 1) sp.Children.Add(new TextBlock { Text = $"Danach noch {s.Queue.Count - 1} weitere.", Foreground = Muted, FontSize = 11 });
+            if (s.Queue.Count > 1)
+            {
+                sp.Children.Add(new TextBlock { Text = $"Danach noch {s.Queue.Count - 1} weitere.", Foreground = Muted, FontSize = 11 });
+                // T-0810: dieselbe Antwort für alle weiteren gleichnamigen Einträge dieses Ablegens
+                var all = new CheckBox { Name = p + "-tree-conflict-all", Content = "Für alle übernehmen", IsChecked = s.ClashAll, FontSize = 12 };
+                ToolTip.SetTip(all, "Gilt für alle weiteren Einträge, die es am Ziel schon gibt – „Ersetzen“ legt jedes Alte in den Papierkorb, „Beide behalten“ gibt jedem Neuen einen eigenen Namen.");
+                all.IsCheckedChanged += (_, _) => s.ClashAll = all.IsChecked == true;
+                sp.Children.Add(all);
+            }
         }
         else if (s.Ask == "undo-endgueltig")
         {
@@ -304,7 +363,8 @@ public partial class MainWindow
         container.AddHandler(DragDrop.DragLeaveEvent, (_, _) => { CtMarkSet(h.Prefix, null, true); CtHintSet(h.Prefix, null); cache.Clear(); });
         container.AddHandler(DragDrop.DropEvent, (_, e) =>
         {
-            e.Handled = true;
+            e.Handled = true; s.DropHere = true; // T-0810: im Baum abgelegt (nicht in einem anderen Programm)
+            if (CtBusyRefuse(h)) return;
             CtMarkSet(h.Prefix, null, true); CtHintSet(h.Prefix, null); cache.Clear();
             var src = Sources(e);
             if (src.Count == 0) return;
@@ -318,6 +378,7 @@ public partial class MainWindow
         container.AddHandler(PointerPressedEvent, (_, e) =>
         {
             pressed = null;
+            s.ClickMods = e.KeyModifiers; // T-0810: Strg/Umschalt für den folgenden Klick (Mehrfachauswahl)
             if (!e.GetCurrentPoint(container).Properties.IsLeftButtonPressed || NodeOf(e.Source) is not { } n || SamePath(n.Path, h.Root)) return;
             pressed = e; start = e.GetPosition(container); dragPath = n.Path;
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -325,12 +386,18 @@ public partial class MainWindow
         container.AddHandler(PointerMovedEvent, async (_, e) =>
         {
             if (pressed is not { } pe || dragPath is not { } path || Math.Abs(e.GetPosition(container).X - start.X) < 5 && Math.Abs(e.GetPosition(container).Y - start.Y) < 5) return;
-            pressed = null;
+            pressed = null; s.ClickMods = KeyModifiers.None;
             CodeTreeDragStarted = (h.Prefix, path);
-            var dt = new DataTransfer();
-            dt.Add(DataTransferItem.CreateText(CodeTreeDragText(path)));
-            try { await DragDrop.DoDragDropAsync(pe, dt, DragDropEffects.Copy | DragDropEffects.Move); }
+            // T-0810: gezogen wird die ganze Auswahl, wenn der Knoten dazugehört (Eltern + Kind nur einmal) – sonst nur dieser Knoten
+            var paths = s.Multi.Any(m => SamePath(m, path)) ? CtSelected(h) : [path];
+            var dt = CtDragData(paths);
+            CodeTreeDragData = dt; s.DropHere = false;
+            DragDropEffects result = DragDropEffects.None;
+            try { result = await DragDrop.DoDragDropAsync(pe, dt, DragDropEffects.Copy | DragDropEffects.Move); }
+            catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or PlatformNotSupportedException)
+            { s.Msg = "Ziehen in andere Programme geht hier nicht (" + ex.Message + "). Was tun: „Pfad kopieren“ und im anderen Programm einfügen."; s.Bad = true; h.Message?.Invoke(s.Msg); h.Rerender(); }
             finally { CtMarkSet(h.Prefix, null, true); CtHintSet(h.Prefix, null); }
+            CtDragOutResult(h, paths, result);
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 

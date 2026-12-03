@@ -546,7 +546,7 @@ public partial class MainWindow
                 ToolTip.SetTip(b, Path.GetRelativePath(_ceRoot, e.Path));
                 b.Tag = new CtNode(e.Path);
                 if (CodeTreeSelected("ce") is { } sel && string.Equals(sel, e.Path, StringComparison.OrdinalIgnoreCase) && !active) b.Background = Brush.Parse("#1F2633"); // gewählt (Rechtsklick, Ordner)
-                b.Click += (_, _) => Try(CEK, () => { CodeTreeSelect("ce", en.Path); if (en.IsDir) { if (!_ceCollapsed.Remove(en.Path)) _ceCollapsed.Add(en.Path); } else CodeOpenFile(en.Path); Show(CEK); });
+                b.Click += (_, _) => Try(CEK, () => { if (CodeTreeClick("ce", en.Path)) return; /* T-0810: Strg/Umschalt+Klick = markieren */ CodeTreeSelect("ce", en.Path); if (en.IsDir) { if (!_ceCollapsed.Remove(en.Path)) _ceCollapsed.Add(en.Path); } else CodeOpenFile(en.Path); Show(CEK); });
                 tree.Children.Add(b); // Rechtsklick: ein Menü für den ganzen Baum (CodeTreeHook) – es wirkt auf den Knoten unter der Maus
             }
         }

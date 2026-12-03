@@ -526,6 +526,7 @@ public partial class MainWindow
             b.Tag = new CtNode(e.Path);
             b.Click += (_, _) => ProgramRun(CodeAiKey, () =>
             {
+                if (CodeTreeClick("ca", en.Path)) return; // T-0810: Strg/Umschalt+Klick = markieren
                 CodeTreeSelect("ca", en.Path);
                 if (en.IsDir) { if (!_caCollapsed.Remove(en.Path)) _caCollapsed.Add(en.Path); }
                 else CodeAiOpenFile(d, en.Path);

@@ -1,0 +1,98 @@
+# Bericht T-0810: Dateibaum Stufe 2 – Mehrfachauswahl, Ziehen in den Explorer, Fortschritt mit Abbrechen
+
+**Branch:** `claude/T-0810-dateibaum-stufe2` (Basis main 0.9.127 = 1dcc036ed), eigene Kopie in `%TEMP%\trendo-auftrag-T-0810`.
+**Auftrag:** Dateibaum im Code-Editor und in „Code mit KI“ (T-0806 Kontextmenü, T-0809 Ziehen/Rückgängig) um Mehrfachauswahl, Ziehen nach außen und Fortschritt mit Abbrechen erweitern. Vorbild: Dateibaum in VS Code / JetBrains, eigene Umsetzung (Clean-Room).
+
+## Was war (Beleg)
+- T-0809-Bericht, Abschnitt Grenzen: „Keine Mehrfachauswahl im Baum“, „Ziehen aus dem Baum hinaus (in den Explorer) gibt es nicht“, „Kein Fortschrittsbalken und kein Abbrechen … Kopiervorgang läuft im Bedienfaden“, „mehr als 200 000 Einträge weist der Baum ab“.
+- Code auf main: `CodeTreeState` kannte nur ein gewähltes Element (`Sel`); `CtQueueRun` rief `CodeTreeOps.Transfer` synchron im Bedienfaden; das Ziehen gab nur Text mit Baum-Kennung mit (`DataTransferItem.CreateText`).
+- Neue Tests auf main nicht übersetzbar: Kern 25 Fehler (`TransferPrecheck`, `TopLevel`, `TransferProgress`, `Measure`, `RecordDeleteMany` fehlen) – `reports/T-0810/kern-rot-vorher.txt`; App 36 Fehler (`CodeTreeSelection`, `CodeTreeClick`, `CodeTreeBusy`, `CodeTreeProgressText`, `CodeTreeDragData`, `CodeTreeCopyPace`, `CodeTreeProgressDelay` fehlen) – `reports/T-0810/app-rot-vorher.txt`.
+
+## Was ist jetzt
+### Punkt 1 – Mehrfachauswahl
+- **Strg+Klick** schaltet einen Eintrag dazu/weg (öffnet nichts, klappt nichts auf), **Umschalt+Klick** wählt den Bereich vom Anker (zuletzt angeklickt) bis hier, **Strg+A** im Baum markiert alles Sichtbare, **Esc** hebt die Mehrfachauswahl auf. Klick ohne Taste = wie bisher (nur dieser, Datei öffnen, Ordner auf-/zuklappen).
+- **Markierung Dunkel-Gold:** Rahmen `#F5B83D`, Hintergrund `#3A2F12`; wird ohne Neuaufbau des Baums gesetzt (ein offenes Rechtsklick-Menü bleibt offen). Im Bild geprüft: `reports/T-0810/render-mehrfach.png` (eine goldene Hauptaktion bleibt „Ausführen“).
+- **Wirkt auf alle Markierten:** Ziehen (verschieben), Strg-Ziehen (kopieren), Löschen (Entf, Papierkorb), „Verschieben nach …“, „Kopieren nach …“, „Pfad kopieren“ / „Relativen Pfad kopieren“ (je Zeile ein Pfad). Die Menü-Einträge zeigen die Anzahl („Löschen (3)“); „Umbenennen“ (F2) ist bei mehreren gesperrt.
+- **Eltern + Kind nur einmal:** `CodeTreeOps.TopLevel` – ist ein Ordner markiert, fallen Einträge darin weg (sie gehen mit dem Ordner mit).
+- **Vorprüfung:** `CodeTreeOps.TransferPrecheck` prüft alle Einträge vor der ersten Änderung (im Projekt, vorhanden, keine Verknüpfung beim Kopieren, nicht in sich selbst, gültiger Name). Geht einer nicht, ändert sich nichts; die Meldung nennt den Eintrag („„src“: … Deshalb wurde nichts verschoben oder kopiert.“). Einzelne Einträge: Meldung wie bisher.
+- **Kollision bei mehreren:** zusätzlich Kästchen **„Für alle übernehmen“** – „Ersetzen“ bzw. „Beide behalten“ gilt dann für alle weiteren gleichnamigen Einträge dieses Ablegens.
+- **Ein Rückgängig-Schritt:** Ablegen mehrerer = ein Schritt („Verschieben von 3 Elementen nach „ziel““, wie seit T-0809); Löschen mehrerer neu ein Schritt („Löschen von 3 Einträgen“, `CodeTreeUndo.RecordDeleteMany`), Strg+Z holt alle aus dem Papierkorb.
+- **Fehler mitten drin:** Schon Erledigtes bleibt ein Rückgängig-Schritt, die Meldung sagt es ehrlich: „Bei „b.txt“ ging es nicht weiter: Die Datei ist gerade in einem anderen Programm geöffnet … Was tun: … Schon erledigt: „a.txt“ kopiert nach „src“. Rückgängig: Strg+Z.“ Die halbe Kopie des fehlerhaften Eintrags wird entfernt (eigener Zwischenname wie T-0809). Beim Löschen: „Schon erledigt: 2 von 5 Einträgen liegen im Papierkorb – Strg+Z holt sie zurück; die übrigen sind unverändert.“ Fehlt für einen Eintrag der Papierkorb, fragt Trendo vorher für alle („Ja, endgültig löschen“).
+- **Rechtsklick-Regel:** Rechtsklick auf einen markierten Eintrag lässt die Auswahl stehen; auf einen nicht markierten (oder die leere Fläche) setzt sie auf ihn.
+- **Schutz aus T-0809 bleibt je Eintrag:** Jeder Eintrag läuft weiter einzeln durch `CodeTreeOps.Transfer` (RealPath/Junction-Schutz, Zwischenname `.trendo-kopie-…` mit Rückbau, nie Fremdes löschen, `TempNext` wirft, `CtWriteGuard`, `CtQueueClose`).
+
+### Punkt 2 – Ziehen in den Explorer / auf den Desktop
+- Beim Ziehen gibt der Baum zusätzlich zur Baum-Kennung die **Dateien und Ordner** als Speicher-Elemente mit (`DataTransferItem.CreateFile`; unter Windows wird daraus das Dateiformat des Explorers) – bei Mehrfachauswahl alle (Eltern + Kind nur einmal).
+- Dazu **„Preferred DropEffect“ = Kopieren** (Windows-Format), damit der Explorer kopiert statt zu verschieben. Trendo selbst löscht dabei nie die Quelle.
+- Nach dem Ziehen: Wurde nicht im Baum abgelegt, meldet der Baum „… in ein anderes Programm kopiert – das Original bleibt im Projekt.“ Hat das andere Programm doch verschoben (z. B. Explorer mit Umschalt-Taste) und die Quelle fehlt: „Das andere Programm hat … verschoben, nicht kopiert – Trendo hat nichts gelöscht. Was tun: dort Strg+Z drücken …“. Kann die Plattform nicht ziehen (Ausnahme beim Start), sagt der Baum es mit „Was tun: „Pfad kopieren“ …“.
+- Die Speicher-Elemente kommen über `StorageProvider.TryGetFile/FolderFromPathAsync`; nur wenn das nicht sofort liefert (z. B. Testfenster), über Avalonias eigene Datei-Klassen (`BclStorageFile`/`BclStorageFolder`).
+
+### Punkt 3 – Fortschritt und Abbrechen
+- Kopieren und Verschieben (auch mehrere, auch Ablegen von außen, auch „Verschieben/Kopieren nach …“) laufen jetzt **im Hintergrund** (`Task.Run`), ausgewertet wird im Bedienfaden. Erst wird der Umfang gemessen (`CodeTreeOps.Measure`: Einträge, Bytes, ohne Verknüpfungen), dann jeder Eintrag übertragen.
+- **Schwelle 0,5 s** (`CodeTreeProgressDelay`): Bis dahin wartet der Baum kurz auf das Ergebnis – kleine Aktionen laufen ohne Fortschrittsfenster durch (kein Flackern; im Test geprüft). Danach erscheint über dem Baum der **Fortschritt**: „Kopiere 13 von 41 Einträgen · 3,7 MB von 11,4 MB“, „Gerade: messung-013.csv“, Balken in Dunkel-Gold und **„Abbrechen“** (`reports/T-0810/render-fortschritt.png`). Während er läuft, bleibt die Oberfläche bedienbar; eine zweite Baum-Aktion wird verständlich abgewiesen („Gerade wird noch kopiert. Was tun: warten … – oder „Abbrechen“ drücken.“).
+- **Kopieren:** Dateien ab 4 MB werden in Stücken kopiert (Bytes-Fortschritt, Abbrechen mitten in der Datei; Änderungszeit und Merkmale wie beim System-Kopieren), kleinere wie bisher mit `File.Copy`. **Abbrechen** entfernt die halbe Kopie des aktuellen Eintrags (nur den eigenen Zwischennamen, auch mit schreibgeschützten Dateien darin); wurde dafür etwas ersetzt, liegt das Ersetzte wieder an seinem Platz.
+- **Verschieben – Entscheidung:** Abbrechen hört **nach dem aktuellen Eintrag** auf; schon Verschobenes **bleibt verschoben und wird ehrlich gemeldet** („Abgebrochen. Schon erledigt: 2 von 5 verschoben – Strg+Z nimmt sie zurück. 3 Einträge blieben unverändert.“) und ist **ein** Rückgängig-Schritt. Begründung: Verschieben im Projekt ist je Eintrag ein Umbenennen (nie halb, kein halber Zustand); ein automatisches Zurückschieben könnte selbst scheitern und wäre schwerer zu verstehen; Strg+Z nimmt es auf Wunsch zurück. Für Kopien gilt dasselbe für schon fertig Kopiertes (wie im Explorer).
+- **Grenze 200 000:** auf **500 000** Einträge angehoben (`CodeTreeOps.PlanMaxDefault`), weil das Kopieren jetzt im Hintergrund mit Fortschritt und Abbrechen läuft. Höher nicht: der Plan liegt vollständig im Speicher (rund 200 Bytes je Eintrag, bei 500 000 etwa 100 MB) und muss vor der ersten Änderung fertig sein (Kinderprofil-Prüfung, Gegenprüfung S1 aus T-0809). Darüber bleibt der Hinweis „im Programm „Dateien“ kopieren“.
+
+### Punkt 4 – Claude
+- **„Abbrechen“** des Fortschritts steht als `*-tree-progress-cancel` in `ClaudeActions.PlattenKnoepfe` („das laufende Kopieren oder Verschieben im Projekt abbrechen (die halbe Kopie wird entfernt, schon Erledigtes bleibt)“) – Claude nur mit Zustimmung. Wächter `T0808PlattenWaechter` grün.
+- Mehrfach-Aktionen laufen über die bestehenden, zustimmungspflichtigen Namen (`*-tree-delete`, `*-tree-name-ok`, `*-tree-conflict-replace|both`, `*-tree-undo|redo`).
+- **Für Claude bedienbare Mehrfachauswahl:** Kontextmenü „Mehrere markieren …“ (`*-tree-select`) öffnet das Namensfeld („main.py, src/hilfe.py“), bestätigt mit **„Markieren“ (`*-tree-select-ok`)** – eigener Name, weil Markieren nichts auf der Platte ändert (keine Zustimmung nötig); dazu „Alle markieren“ (`*-tree-select-all`, Strg+A). Unbekannte Namen, ganze Pfade, Projektordner: Meldung mit „Was tun“.
+
+### Punkt 5 – Stile
+- Windows/GNOME: Strg+Klick, Strg+A; **Mac-Stil: ⌘-Klick, ⌘A** (Strg geht dort auch, wie im Programm „Dateien“ auf Nicht-Mac-Hardware). Im Windows-Stil schaltet die Windows-Taste (⌘) nicht um (Test). Dunkel-Gold, Deutsch, Alltagswörter; Einzelbedienung (Klick, Rechtsklick, F2, Entf, Strg+Z/Y, Ziehen eines Eintrags) unverändert – alle T-0806/T-0809-Tests grün.
+
+## Tests (je Punkt vorher rot)
+- **Kern** `tests/Trendo.Core.Tests/T0810CodeTreeMehrfachTests.cs` (Klasse `T0810CodeTreeMehrfach`, 10 Tests, echte Dateien im Temp-Ordner; vorher nicht übersetzbar):
+  - P1: `Eltern_und_Kind_nur_einmal`, `Mehrfach_verschieben_ein_Schritt` (Undo/Redo), `Vorpruefung_aendert_nichts`, **`Junction_bei_Mehrfach`** (echte Junction per `mklink /J`: in der Auswahl beim Kopieren, als Ziel, Eintrag über die Junction – fremder Ordner unberührt), `Fehler_mitten_drin` (gesperrte Datei, Teilkopie entfernt, Erledigtes per Undo zurück), `Mehrfach_loeschen_ein_Schritt`, **`Echter_Papierkorb_mehrfach`** (echter Windows-Papierkorb, zwei Dateien, ein Schritt, zurückgeholt).
+  - P3: `Fortschritt_zaehlt` (Einträge/Bytes inkl. 4-MB+-Datei in Stücken, Inhalt und Änderungszeit gleich), `Abbrechen_ohne_Reste` (Ordner mitten drin, große Datei, vorher abgebrochen), `Abbrechen_nach_Ersetzen` (Ersetztes wieder da).
+- **App** `tests/Trendo.App.Tests/T0810DateibaumStufe2UiTests.cs` (Klasse `T0810DateibaumStufe2_Ui`, 9 Tests, Headless-Fenster, echte Maus-/Tasten-/Ablege-Ereignisse; vorher nicht übersetzbar):
+  - `Ctrl_shift_click_and_select_all` (Strg/Umschalt-Klick, Strg+A, Gold, Menü), `Right_click_selection_rule` (+ Pfade kopieren), `Drag_many_and_out_data` (Inhalt beim Ziehen: Pfade, Eltern+Kind einmal, Dateien für den Explorer, Vorgabe Kopieren; Ablegen = ein Schritt, Strg+Z), `Progress_and_cancel_copy` (klein ohne Fortschritt; Ordner aus dem Explorer: Fortschritt sichtbar, Zählung, zweite Aktion abgewiesen, Abbrechen ohne Reste), `Cancel_move_honest`, `Conflict_for_all`, `Error_midway_and_delete_many`, `Claude_multi_needs_consent` (MCP-Brücke: Markieren ohne, Löschen und Abbrechen nur mit Zustimmung), `Mac_cmd_click`.
+  - Dreimal hintereinander gelaufen: 9/9 jeweils (keine Wackler).
+
+## Kommandos und Ergebnisse
+- `dotnet build Trendo.sln -c Release`: 0 Fehler (Warnungen alt, keine in den geänderten Dateien).
+- Rot vorher: `reports/T-0810/kern-rot-vorher.txt`, `reports/T-0810/app-rot-vorher.txt` (eigener Arbeitsbaum auf 1dcc036ed, nur die neuen Testdateien dazu).
+- Kern gezielt (T0810, T0809, T0808, T0806, T0777 inkl. `T0777StilleTests`, NoFixedUser, FileBrowser, FileUndo, CodeProject): **61 gesamt, 61 bestanden** – `reports/T-0810/kern-gezielt-rohlog.txt`.
+- App gezielt, 18 Klassen (T0810, T0809, T0806, T0808, CodeAiKi, CodeEditor, KreativStudios4, RechteKernFix4/5/12/13, T0681, T0688, T0708, T0728, T0762, T0805, ClaudeEchtlauf): **Total 112, Failed 0, Skipped 7** (nur Echtläufe mit Variable: 5 × T-0775 ECHT, T-0723, T-0762 PC-Lauf) – `reports/T-0810/app-gezielt-rohlog.txt`.
+- Nach der letzten Testergänzung (Esc hebt die Mehrfachauswahl auf) erneut `T0810DateibaumStufe2_Ui` + `T0809DateibaumZiehen_Ui` + `T0806Kontextmenue_Ui`: **Total 32, Failed 0** – `reports/T-0810/app-T0810-T0809-T0806-nachlauf.txt`.
+- Bilder: `reports/T-0810/render-mehrfach.png`, `reports/T-0810/render-fortschritt.png` (`TRENDO_CODETREE_DEMO=mehrfach|fortschritt`, Seite `code`, eigener `TRENDO_RENDER_ROOT`), angesehen.
+- Belege mit `SHA256.txt`, Benutzername durch `<user>` ersetzt. Kein Volltest (macht die Hauptsitzung).
+
+## Abnahmekriterien (für dieses Paket)
+1. Leere Vorlage → Ergebnis: nicht Teil des Pakets – NICHT GETESTET.
+2. Fremddatei importieren/exportieren: **TEILWEISE** – Ordner aus dem Explorer ablegen (kopieren, mit Fortschritt) im Test; Ziehen aus dem Baum in den Explorer liefert die richtigen Dateien (Inhalt geprüft), das Ablegen im echten Explorer selbst ist NICHT GETESTET (siehe unten).
+3. Absturz ≤ 30 s: nicht Teil des Pakets – NICHT GETESTET. Baum-Aktionen wirken sofort auf der Platte; bei hartem Absturz mitten im Kopieren kann ein versteckter Zwischenordner „.trendo-kopie-…“ liegen bleiben (wie T-0809).
+4. KI im offenen Dokument, rückgängig: **TEILWEISE** – Claude markiert mehrere, löscht/verschiebt sie und bricht ab, immer mit Zustimmung, rückgängig machbar; Claude nachgebildet (Brücke), kein Abo-Echtlauf.
+5. Klick bis Datei: **VOLLWERTIG** für den Baum – vom Maus-/Tastenereignis bis zur echten Datei im Testordner; echter Windows-Papierkorb und echte Junction im Kerntest.
+6. Einfach/Profi, Kürzel, Rechtsklick, Ziehen: **VOLLWERTIG** für den Dateibaum – Strg/⌘/Umschalt-Klick, Strg+A, Esc, Rechtsklick-Regel, Ziehen mehrerer; Bedienstufen unverändert (Baum in allen Stufen gleich).
+
+## Nicht geprüft / ehrlich ersetzt
+- **Echtes Ziehen in den Windows-Explorer / auf den Desktop:** NICHT GETESTET. Geprüft ist der Inhalt, den der Baum beim Ziehen mitgibt (Dateien mit den richtigen Pfaden, „Preferred DropEffect“ = Kopieren). Ob der Explorer die Vorgabe „Kopieren“ in jedem Fall beachtet, ist nicht von Hand auf dem Desktop nachgeprüft; hält jemand Umschalt gedrückt, verschiebt der Explorer selbst – Trendo meldet das ehrlich, kann es aber nicht verhindern. Linux/macOS: nicht geprüft; Avalonia gibt dort die Dateien als Speicher-Elemente weiter, ob das Ziel sie annimmt, hängt vom Dateimanager ab.
+- **Dauer großer Kopien im Test:** Mit der Bremse `CodeTreeCopyPace` (hält vor jeder Datei an) – kopiert wird echt, nur langsamer. Die Schwelle ist im Test kleiner gestellt (`CodeTreeProgressDelay`). Ein Ordner mit Hunderttausenden Einträgen ist nicht gemessen; die Anhebung auf 500 000 ist begründet, nicht ausprobiert.
+- **Papierkorb im UI-Test:** Testordner „.Papierkorb“; echter Windows-Papierkorb nur im Kerntest.
+- **Claude:** MCP-Brücke mit nachgebildeter Zustimmung; Plan-Weg nutzt dieselbe Regel (`Risky`/`DiskEffect`), hier nicht eigens geprüft; kein Abo-Echtlauf.
+- **Mac/GNOME:** nur als Bedienstil unter Windows.
+- Bis zur Schwelle (0,5 s) wartet der Bedienfaden kurz auf das Ergebnis (bewusst, damit kleine Aktionen ohne Fenster durchlaufen); danach läuft alles ohne Anhalten.
+
+## Grenzen / offene Punkte
+- Mehrfach-Löschen auf einem Laufwerk ohne Papierkorb: Wurde ein Eintrag endgültig gelöscht, lässt sich der ganze Schritt nicht rückgängig machen (Meldung sagt es); die anderen liegen dann im Papierkorb und müssen dort zurückgeholt werden.
+- Kein Auswahlrahmen mit der Maus (Aufziehen) im Baum; keine Mehrfachauswahl mit Umschalt+Pfeiltasten.
+- Abbrechen beim Verschieben wirkt zwischen Einträgen (ein Verschieben im Projekt ist ein Umbenennen und dauert nicht lange).
+- Beim Ziehen nach außen wird das Ziel-Programm nicht erkannt; die Meldung danach stützt sich auf das Ergebnis des Ziehens.
+
+## Geänderte Dateien
+- neu: `src/Trendo.Core/CodeTreeMehrfach.cs`, `src/Trendo.App/MainWindow.CodeTreeMehrfach.cs`, `tests/Trendo.Core.Tests/T0810CodeTreeMehrfachTests.cs`, `tests/Trendo.App.Tests/T0810DateibaumStufe2UiTests.cs`, `reports/T-0810/*`, `tasks/T-0810-dateibaum-stufe2.md`, `tasks/T-0810-dateibaum-stufe2.bericht.md`
+- geändert: `src/Trendo.Core/CodeTreeZiehen.cs`, `src/Trendo.Core/W2/ClaudePlatte.cs` (1 Eintrag), `src/Trendo.App/MainWindow.CodeTreeZiehen.cs`, `src/Trendo.App/MainWindow.Kontextmenues.cs`, `src/Trendo.App/MainWindow.CodeEditor.cs` (1 Zeile), `src/Trendo.App/MainWindow.KreativStudios4.cs` (1 Zeile), `tools/Trendo.Render/Program.cs`, `.gitattributes` (1 Zeile)
+
+## Vorschlag für `neuerungen/0.9.128.md`
+- Code-Editor und Code mit KI: Im Dateibaum mehrere Dateien und Ordner markieren – Strg+Klick (Mac ⌘-Klick) für einzelne, Umschalt+Klick für einen Bereich, Strg+A für alle. Markiertes leuchtet golden.
+- Ziehen, Strg-Ziehen, Löschen, „Verschieben nach …“, „Kopieren nach …“ und „Pfad kopieren“ wirken auf alle markierten Einträge. Ist ein Ordner und etwas darin markiert, nimmt Trendo nur den Ordner. Strg+Z nimmt alles in einem Schritt zurück.
+- Gibt es beim Ablegen mehrere gleiche Namen, reicht eine Antwort: „Für alle übernehmen“ anhaken, dann „Ersetzen“ oder „Beide behalten“.
+- Dateien aus dem Baum direkt in den Explorer oder auf den Desktop ziehen – dort wird kopiert, das Original bleibt im Projekt.
+- Große Ordner kopiert Trendo jetzt im Hintergrund: Ein Balken zeigt, wie viele Einträge und wie viel schon kopiert ist und welche Datei gerade dran ist. „Abbrechen“ hinterlässt keine halbe Kopie. Ordner bis 500 000 Einträge.
+- Claude kann über „Mehrere markieren …“ mehrere Einträge auswählen; Löschen, Verschieben und Abbrechen macht Claude nur, wenn du zustimmst.
+- **Ehrlich:** Bricht man ein Verschieben ab, bleibt das schon Verschobene am neuen Platz – Trendo sagt, wie viele es sind, und Strg+Z holt sie zurück. Geht mitten drin etwas schief (z. B. eine Datei ist in einem anderen Programm offen), steht in der Meldung, was schon erledigt ist. Ob der Explorer beim Hineinziehen wirklich kopiert, entscheidet am Ende der Explorer (mit Umschalt verschiebt er) – Trendo löscht nie selbst und sagt es, wenn das andere Programm verschoben hat. Geprüft im Testfenster ohne Bildschirm; das echte Ziehen in den Explorer ist nicht von Hand nachgeprüft. Kein Aufziehen eines Auswahlrahmens im Baum.
+
+## Status
+Umgesetzt und gezielt getestet; Branch gepusht, nicht gemergt.
