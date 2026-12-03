@@ -89,6 +89,7 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["ProfileLock.*"] = "reine Trendo-Speicher-/Sperrklasse (Zwischendatei, Protokoll, Sperre)",
         ["TempDir.*"] = "reine Trendo-Speicher-/Sperrklasse (Zwischendatei, Protokoll, Sperre)",
         ["MpvSafe.*"] = "reine Trendo-Speicher-/Sperrklasse (Zwischendatei, Protokoll, Sperre)",
+        ["CodeTreeOps.RescueText"] = "Rettung ungespeicherter Änderungen beim Ersetzen (T-0810): legt nur neu an (CreateNew, nie überschreiben) und löscht nur die eben selbst angelegte Teildatei, wenn das Schreiben scheitert",
         ["FolderSnapshot.Restore"] = "Sicherungskopie für Rückgängig des KI-Agenten (Trendo-Ordner)",
         ["FolderSnapshot.Take"] = "Sicherungskopie für Rückgängig des KI-Agenten (Trendo-Ordner)",
         ["ExtensionResultUndo.Undo"] = "Rückgängig eines Erweiterungs-Ergebnisses (nur von Trendo angelegte Dateien)",

@@ -74,14 +74,25 @@ public static partial class CodeTreeOps
         {
             var keep = System.IO.Path.Combine(dir, Suggest(dir, name));
             writeGuard?.Invoke(keep);
+            FileStream fs;
+            try { fs = new FileStream(keep, FileMode.CreateNew, FileAccess.Write, FileShare.None); }
+            catch (IOException) when (File.Exists(keep) || Directory.Exists(keep)) { continue; } // Wettlauf: inzwischen belegt – nächsten freien Namen nehmen
             try
             {
-                using var fs = new FileStream(keep, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-                var bytes = new System.Text.UTF8Encoding(false).GetBytes(text);
-                fs.Write(bytes, 0, bytes.Length);
+                using (fs)
+                {
+                    var bytes = new System.Text.UTF8Encoding(false).GetBytes(text);
+                    fs.Write(bytes, 0, bytes.Length);
+                }
                 return keep;
             }
-            catch (IOException) when (File.Exists(keep) || Directory.Exists(keep)) { } // Wettlauf: inzwischen belegt – nächsten freien Namen nehmen
+            catch
+            {
+                // Schreiben scheiterte (z. B. Laufwerk voll): die eben selbst angelegte Teildatei wieder entfernen und nicht weiterzählen
+                // (Gegenprüfung T-0810 Runde 4, H1) – sonst entstünden bis zu 100 halbe Dateien.
+                try { File.Delete(keep); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                throw;
+            }
         }
         throw new IOException($"Für „{name}“ war kein freier Ausweichname zu finden – nichts wurde überschrieben.");
     }
