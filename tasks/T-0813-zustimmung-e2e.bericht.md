@@ -88,6 +88,55 @@ Gleicher Zweig, neue Kopie ab 472ac80bb. Jeder Fund mit Test, der auf dem alten 
 - **Kern gezielt** (gleicher Filter wie oben, inkl. `T0813SchreibWaechter`): **536 bestanden, 0 Fehler** (`reports/T-0813/k1-kern-gezielt.txt`); `T0777StilleTests` 4/4.
 - **App gezielt** (61 Klassen: die 48 aus Runde 1 + `T0813Korrektur1_Ui`, `T0813ExportZiele_Ui`, `T0782Gegenpruefung2_Ui`, `ClaudePrograms_Ui`, `DinBriefUi`, `Runde2ToolsUi`, `LetterProUiTests`, `BueroEchtlauf_Ui`, `T0740_Ui`, `SPEC15_Ui`, `SPEC01_Ui`, `T0787Rezepte_Ui`, `T0697ComicPodcast_Ui`): **292 gesamt, 0 Fehler, 1 übersprungen** (T-0787 ECHT, braucht lokales Ollama) – `reports/T-0813/k1-app-gezielt.txt`. Dieser Lauf war vor der Umbenennung `ExportFree` → `FreierZielname`. Danach neu gebaut und die betroffenen Klassen (T0813*, T0808ZustimmungPlatte_Ui) erneut gestartet: **33/33** (`k1-app-nach-umbenennung.txt`).
 
+## Korrekturrunde 2
+Gleicher Zweig, neue Kopie ab ae729ee27. Für den Rotlauf wurde `src/` auf ae729ee27 zurückgestellt (`git stash -- src/`). Ergebnis `reports/T-0813/k2-app-rot-vorher.txt`: **5 von 6 rot** – N1, N2 (Rückgängig/Wiederholen), M-a, Plan-Neuprüfung nach „Ja“ und der Export-Wächter. Grün blieb nur `Editor_person_undo_then_claude_save`; der Test hält eine Entscheidung fest (siehe N2) und ist kein Fehlernachweis.
+
+- **N1 – Zwischendateien neben dem Ziel.** `FilmPdf` schreibt die `.typ` jetzt in einen eigenen Zwischenordner (`TempDir.Create("trendo-pdf-drehbuch-")`). Typst übersetzt dort, danach wird nur das PDF ins Ziel kopiert. Die „Titel.typ“ der Person bleibt unberührt. Durchgesehen wurden alle Exporte mit Werkzeug und Zwischendatei:
+  - **Grundriss `ifc`:** schrieb `.plan.json` und `.info.json` neben das Ziel. Beide liegen jetzt im Zwischenordner `trendo-3d-ifc-`. Die Targets sind wieder nur die `.ifc`.
+  - **Schnitt-Export (FFmpeg):** wählt jetzt einen Stamm, unter dem weder `.mp4` noch `.srt` existiert (`FreierStamm`).
+  - **`path + ".tmp"`:** Gleich behandelt wurden alle Stellen, an denen ein Export oder Speichern `path + ".tmp"` neben das Ziel schrieb und danach verschob. Eine vorhandene „Datei.pdf.tmp“ der Person wäre dabei ersetzt und gelöscht worden. Gefunden hat sie der Köder-Lauf des Wächters. Neu ist `AtomicFile.TempFor(path)`, ein eindeutiger Name `…<guid8>.tmp`. Er wird jetzt verwendet in:
+    - Kern: `AtomicFile`, `DocxFormat`, `OdtFormat`, `SlideOdp`, `Letters`, `LetterPdf`, `Zeitleiste`, `GameDocument`, `ComicBook` (2×), `Sys10`
+    - App: `TimelineCanvas`, `ScreenGrab`, `KreativVektor`
+  - **Nicht geändert:** Eigene Einstellungs- und Zustandsdateien von Trendo in seinen eigenen Ordnern.
+  - **Test:** `T0813Korrektur2_Ui.Film_pdf_keeps_persons_typ` (Typst-Ersatz über `ToolExeOverride`/`ToolRunOverride`, Vorlage „kurzfilm“, vorhandene „Beispiel-Kurzfilm.typ“ bleibt beim ersten Export und beim Überschreiben nach „Ja“ byte-gleich). Für IFC zusätzlich die Köder im Export-Wächter.
+- **N2 – Editor-Kennzeichen über Rückgängig/Wiederholen.**
+  - **Neue Merker:** `EdDoc` merkt sich `Gespeichert` (den Inhalt beim Öffnen oder letzten Speichern). `EdApply` übernimmt `KiGeaendert` und `Gespeichert` beim Neuaufbau pro Datei (Schlüssel = voller Pfad).
+  - **Auslöser:** `KiStepGuarded` setzt das Kennzeichen jetzt für jedes Editor-Dokument, dessen Text sich im Claude-Schritt geändert hat. Das gilt auch, wenn der Schritt Rückgängig oder Wiederholen war.
+  - **Bedingung für die Karte:** Sie kommt, wenn Claude den Text seit dem Speichern verändert hat **und** der Text sich vom gespeicherten Inhalt unterscheidet.
+  - **Entscheidung:** Hat die Person Claudes Änderung vollständig zurückgenommen, schreibt „Speichern“ nur den alten Inhalt erneut. Es geht nichts verloren, deshalb kommt keine Karte. Bleibt etwas von Claude im Text, kommt die Karte. Das gilt bei teilweisem Rückgängig und auch, wenn die Person danach selbst weitertippt.
+  - **Tests:**
+    - `Editor_undo_redo_keeps_claude_mark`: Claude setzt den Text, dann ed-undo, ed-redo, ed-save → Karte, Nein → byte-gleich. Vorher rot.
+    - `Editor_person_undo_then_claude_save`: Claude ändert, die Person nimmt zurück, Claude speichert → keine Karte, Datei unverändert. Claude ändert erneut und die Person tippt dazu → Karte.
+- **M-a – Bildstudio „Neuestes Bild (.png)“.** Der Export hat Targets `[f, f + ".json"]`, wenn das Quellbild eine `.json` hat. Test: `Bildstudio_png_json_overwrite_asks` (nur `….png.json` liegt da → Karte nennt sie, Nein → byte-gleich, Ja → neu). Vorher rot.
+  - **Ausgeführte Exporte (`reports/T-0813/k2-exporte.txt`):** jetzt **172 statt 159**.
+    - Vorbereitet im Testordner: Bild-KI png/zip, Video-KI mp4, Serienkarten, Nachhilfe csv, PDF-Werkstatt pdf/vergleich, POD png, KI trainieren json/pred.
+    - Mit Werkzeug-Ersatz: Typst, IFC, FFmpeg-Videoexport.
+  - **Nicht ausführbar: 8.** Je ein Satz Grund steht in der Liste `VonHand` im Test und in `k2-exporte.txt`. Der Test ist rot, wenn einer davon doch ausführbar wird oder ein nicht ausführbarer ohne Satz bleibt.
+    - Bilder erkennen md/csv: Zustand des Fensters
+    - Code-KI patch: geöffneter Projektordner
+    - KI trainieren md: Trainingslauf mit Prüfanteil
+    - Podcast rss: Aufnahme
+    - Ton mp3/flac/ogg: echtes FFmpeg. Die WAV-Zwischendatei liegt in Trendos eigenem Ton-Zwischenordner.
+- **M-b – Wächter streng.**
+  - **Was als Wirkung zählt:** neu, geändert **und gelöscht**, im Zielordner **und außerhalb** (ganze Testwurzel = Datenordner).
+  - **Ausnahmen, mit Grund im Test (`Eigene`):**
+    - `audit`: Protokoll, nur anhängen
+    - `cache\moebel`: Trendos Möbel-Zwischenspeicher
+    - `Projekte\PDF-Werkstatt\Ergebnisse`: eigener Ergebnisordner mit freiem Namen, danach Kopie ins Ziel
+  - **Zweiter Lauf:** Die Ziele liegen schon da, und daneben liegen Köder (Titel.typ, Titel.json, Ziel.tmp …). Ein geänderter oder gelöschter Köder ist rot.
+  - **Mutationsprobe (`reports/T-0813/k2-exporte-mutation.txt`):** Mit dem alten `FilmPdf` (schreibt `Titel.typ` neben das Ziel und löscht sie) ist der Wächter rot: „film-programm/pdf: … geändert/gelöscht [… Beispiel-Kurzfilm.typ]“. Danach wurde zurückgestellt, und er ist grün.
+- **Leicht:**
+  - **Erneute Prüfung nach „Ja“:** `ClaudeRunPlan` vergleicht nach dem „Ja“ auf der Karte `PlatteJetzt` erneut. Hat sich das Ziel geändert, fragt Trendo noch einmal mit dem neuen Text. Nach drei Runden bricht es ab („nichts geändert“). „Nein“ beendet den Plan.
+    - **Test:** `Plan_rechecks_after_yes`, vorher rot. Die Person benennt das Dokument vor „Ausführen“ über das Titelfeld um → Karte für „SpielBeta.md“. Während die Karte offen ist, benennt sie es zurück und drückt Ja → zweite Karte für „SpielAlpha.md“ → Nein. Beide Dateien bleiben byte-gleich.
+  - **`Gezeigt`:** `plan.Gezeigt` ist jetzt ein Wörterbuch Schritt → Text. Das Neuzeichnen ersetzt statt anzuhängen, der Vergleich gilt je Schritt.
+- Fokuslogik (`KiStepGuarded`, `KiWatchFocus`, `KiGiveBackFocus`) bleibt unverändert, nur die Merkzeilen für den Editor wurden erweitert. T0811/T0812 sind grün.
+
+### Tests Korrekturrunde 2
+- Build: 0 Fehler.
+- **Kern gezielt** (Filter aus Runde 1 plus `T0788`, `OfficeConvert`, `BueroTests`, `LetterDesignPdf`, `T0697`, `GameDocument`, `Sys10`, `T0799Docx`, `ProgramSafety`, `ProgramCrash`, `T0223`, `Pilot_TextLook`, `BackupTimeline` für die geänderten Kern-Dateien): **738 bestanden, 0 Fehler, 4 übersprungen** (`reports/T-0813/k2-kern-gezielt.txt`); `T0777StilleTests` **4/4** (`k2-kern-stille.txt`).
+- **App gezielt** (73 Klassen: die 61 aus Korrekturrunde 1 + `T0813Korrektur2_Ui`, `IfcUi`, `IfcViewUi`, `FilmStudio_Ui`, `FilmSchnitt_Ui`, `FilmDelivery_Ui`, `KreativStudios2_Ui`, `T0790_FluxBildKi_Ui`, `T0792_BildKiRest_Ui`, `VideoSchnitt_Ui`, `SchnittEditor_Ui`, `GameProgramUiTests`): **335 gesamt, 0 Fehler, 1 übersprungen** (T-0787 ECHT, braucht lokales Ollama) – `reports/T-0813/k2-app-gezielt.txt`.
+- Offen: Die Abdeckungstabelle (`T0813ZustimmungAbdeckung`) hat für die neuen K2-Tests keine eigenen Zeilen bekommen. Die betroffenen Aktionen (`prog-export-pdf`, `prog-export-png`, `ed-save`) waren dort schon geführt.
+
 ## Vorschlag `neuerungen/0.9.131.md`
 ```
 # Trendo OS 0.9.131
@@ -95,9 +144,10 @@ Gleicher Zweig, neue Kopie ab 472ac80bb. Jeder Fund mit Test, der auf dem alten 
 ## Claude fragt vor Änderungen an deinen Dateien – jetzt überall geprüft
 - „Speichern unter“ in den Programmen: Tippt Claude einen Ort ein, fragt Trendo vorher und nennt Ordner und Dateinamen. Eine vorhandene Datei wird nur nach „Ja, machen“ ersetzt.
 - „Exportieren“: Liegt eine der Exportdateien schon da, fragt Claude, bevor sie neu geschrieben wird – auch wenn der Export mehrere Dateien oder einen anderen Namen schreibt (z. B. „Titel – Kochbuch.pdf“, 3D-Modell mit Materialdatei). Neue Exporte wie bisher ohne Rückfrage.
-- Arbeitet Claude einen Plan ab, prüft Trendo direkt vor jedem Schritt erneut, ob dabei eine vorhandene Datei ersetzt würde.
-- Editor: Hat Claude den Text geändert, fragt Trendo vor dem Speichern – der Editor hebt keine alte Fassung auf.
+- Arbeitet Claude einen Plan ab, prüft Trendo direkt vor jedem Schritt erneut, ob dabei eine vorhandene Datei ersetzt würde – und nach deinem „Ja“ noch einmal. Hat sich das Ziel inzwischen geändert, fragt Trendo neu.
+- Editor: Hat Claude den Text geändert, fragt Trendo vor dem Speichern – der Editor hebt keine alte Fassung auf. Das gilt auch nach „Rückgängig“ und „Wiederholen“. Hast du Claudes Änderung ganz zurückgenommen, wird ohne Rückfrage gespeichert.
 - Speichert Claude ein neues Dokument oder exportiert es, bekommt es einen freien Namen („… (2)“) – gleichnamige Dateien bleiben unverändert. Briefe mit gleichem Titel und verschobene Untertitel-Kopien überschreiben frühere Dateien nicht mehr („…-2“).
+- Exporte legen Zwischendateien nicht mehr neben deine Dateien: Drehbuch-PDF, IFC-Modell und andere Exporte arbeiten in einem eigenen Zwischenordner bzw. mit eindeutigen Zwischennamen. Eine Datei wie „Titel.typ“ oder „Brief.pdf.tmp“ neben dem Ziel bleibt unverändert.
 - Notizbuch: Eine gelöschte Seite bleibt gelöscht.
 - Die Rückfrage nennt jetzt, was betroffen ist: Datei, Ordner, Foto, Notizbuchseite, Wissensseite, Lied.
 - Geprüft wird das jetzt in 21 Bereichen von Anfang bis Ende: „Nein“ lässt alle Dateien unverändert, „Ja“ macht genau das Angekündigte.
@@ -108,7 +158,8 @@ Gleicher Zweig, neue Kopie ab 472ac80bb. Jeder Fund mit Test, der auf dem alten 
 - Windows-Papierkorb leeren und Setup-Stick beschreiben lassen sich nicht automatisch prüfen, ohne echte Daten zu löschen.
 - Beim Löschen im Speicherplatz, im Fotoalbum und beim Zurücksetzen der Einstellungen fragt Trendo zweimal.
 - „Speichern“ der eigenen offenen Datei fragt bewusst nicht – wie das automatische Speichern. Ausnahme: im Editor, wenn Claude den Text geändert hat.
-- 21 von 180 Exporten konnten im Test nicht wirklich laufen (Werkzeug fehlt, leeres Dokument); dort ist nur der Quelltext durchgesehen.
+- 8 von 180 Exporten konnten im Test nicht wirklich laufen (Bilder erkennen, Code-KI, Trainingsbericht, Podcast-Feed, Ton mit echtem FFmpeg). Sie sind von Hand durchgesehen, der Grund steht je Export in der Liste.
+- Der Prüflauf für Exporte sieht nur Trendos Datenordner und den Zielordner, nicht den Rest der Festplatte und nicht den Windows-Zwischenordner.
 - Die Suche nach Knöpfen, die an einen eingetippten Ort schreiben, ist eine Heuristik: tiefe Aufrufketten und Menüeinträge sieht sie nicht.
 ```
 
@@ -132,5 +183,6 @@ Gleicher Zweig, neue Kopie ab 472ac80bb. Jeder Fund mit Test, der auf dem alten 
 - `tests/Trendo.Core.Tests/T0813ZustimmungAbdeckungTests.cs` (neu)
 - `tools/Trendo.Render/Program.cs` (Bildfall `zustimmung`)
 - `reports/T-0813/**` (neu), `.gitattributes`
+- Korrekturrunde 2: `src/Trendo.App/MainWindow.{ClaudeBridge,ClaudeOperate,FilmStudio,FilmSchnitt,Helfer,KreativStudios2,KreativVektor,Spec01,Spec01Ifc}.cs`, `ScreenGrab.cs`, `TimelineCanvas.cs`; `src/Trendo.Core/{AtomicFile,Letters,LetterPdf}.cs`, `Office/{DocxFormat,OdtFormat,SlideOdp}.cs`, `Kreativ/ComicBook.cs`, `Programs/GameDocument.cs`, `Sys/Sys10.cs`, `Wissen/Zeitleiste.cs`; `tests/Trendo.App.Tests/T0813Korrektur2UiTests.cs` (neu), `T0813ExportZieleUiTests.cs`; `reports/T-0813/k2-*`, `SHA256.txt`
 - Korrekturrunde 1: `src/Trendo.App/MainWindow.{ClaudeBridge,ClaudeOperate,ProgramShell,Helfer,Rezepte,Spec01,ComicStudio,KreativStudios3,DinBrief,Runde2Tools,Spec15}.cs`; `tests/Trendo.App.Tests/T0813Korrektur1UiTests.cs`, `T0813ExportZieleUiTests.cs` (neu), `T0813ZustimmungE2EUiTests.cs`; `tests/Trendo.Core.Tests/T0813SchreibWaechterTests.cs` (neu), `T0813ZustimmungAbdeckungTests.cs`, `T0808PlattenWaechterTests.cs` (Hilfen `internal`, Parameterliste je Methode); `reports/T-0813/k1-*`, `bestand.md`, `SHA256.txt`
 - `tasks/T-0813-zustimmung-e2e.md`, `tasks/T-0813-zustimmung-e2e.bericht.md` (neu)

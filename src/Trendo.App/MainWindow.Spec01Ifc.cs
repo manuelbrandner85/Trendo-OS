@@ -32,13 +32,15 @@ public partial class MainWindow
         if (!IfcReady) throw new InvalidOperationException("Für IFC zuerst im Menüband „BIM → IFC einrichten“ klicken (Stufe „Professionell“; einmalig, kostenlos, LGPL-3.0).");
         var plan = FloorPlan.From(d.Data);
         if (plan.Walls.Count == 0) throw new InvalidOperationException("Der Grundriss hat noch keine Wände – nichts zu exportieren.");
-        var json = Path.ChangeExtension(file, ".plan.json");
+        // T-0813 Korrektur 2 (N1): Zwischendateien (.plan.json, .info.json) in einem eigenen Wegwerf-Ordner – nie neben dem Ziel
+        using var tmp = TempDir.Create("trendo-3d-ifc-");
+        var json = Path.Combine(tmp.Path, "plan.json");
         File.WriteAllText(json, IfcExchange.ToJson(plan, d.Title));
         try
         {
             var r = IfcRun("export", json, file);
             if (!r.Ok || !File.Exists(file)) throw new InvalidOperationException("IFC-Export hat nicht geklappt: " + Short(r.Err.Length > 0 ? r.Err : r.Out));
-            var infoFile = Path.ChangeExtension(file, ".info.json");
+            var infoFile = Path.Combine(tmp.Path, "info.json");
             var i = IfcRun("info", file, infoFile);
             ArchIfcLastInfo = i.Ok && File.Exists(infoFile) ? IfcExchange.ParseInfo(File.ReadAllText(infoFile)).Text : null;
             TryDelete(infoFile);

@@ -14,12 +14,15 @@ public static class AtomicFile
 
     public static void WriteAllText(string path, string text) => WriteAllBytes(path, Utf8.GetBytes(text));
 
+    /// <summary>T-0813 Korrektur 2: eindeutiger Name für eine Zwischendatei neben <paramref name="path"/> („name.1a2b3c4d.tmp“) – nie „name.tmp“, das eine Datei der Person sein kann.</summary>
+    public static string TempFor(string path) => Path.GetFullPath(path) + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
+
     public static void WriteAllBytes(string path, byte[] bytes)
     {
         var full = Path.GetFullPath(path);
         var dir = Path.GetDirectoryName(full)!;
         Directory.CreateDirectory(dir);
-        var tmp = full + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
+        var tmp = TempFor(full);
         try
         {
             using (var fs = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 64 * 1024))

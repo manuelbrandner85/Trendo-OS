@@ -75,6 +75,9 @@ public partial class MainWindow
         public string? Path; public string Text = ""; public TextFileInfo Info = new("UTF-8", false, OperatingSystem.IsWindows() ? "CRLF" : "LF"); public bool Dirty; public int Caret;
         /// <summary>T-0813 Korrektur 1 (M2): Claude hat den Text seit dem letzten Speichern geändert – „Speichern“ durch Claude fragt dann (der Editor hebt keine alte Fassung auf).</summary>
         public bool KiGeaendert;
+        /// <summary>T-0813 Korrektur 2 (N2): Inhalt beim Öffnen bzw. letzten Speichern (null = noch nie gespeichert). Claudes „Speichern“ fragt nur, wenn der Text davon abweicht –
+        /// macht die Person Claudes Änderung ganz rückgängig, schreibt Speichern nur den alten Inhalt zurück und braucht keine Rückfrage.</summary>
+        public string? Gespeichert;
         public string Name => Path is null ? "Unbenannt" : System.IO.Path.GetFileName(Path);
     }
     public List<EdDoc> EdDocs { get; } = [new()];
@@ -90,7 +93,7 @@ public partial class MainWindow
         var have = EdDocs.FindIndex(d => d.Path is not null && string.Equals(Path.GetFullPath(d.Path), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
         if (have >= 0) { _edIdx = have; Show("editor"); return; }
         var (text, info) = TextFileCodec.Load(path);
-        var doc = new EdDoc { Path = path, Text = text, Info = info };
+        var doc = new EdDoc { Path = path, Text = text, Info = info, Gespeichert = text };
         if (EdDocs.Count == 1 && EdDocs[0] is { Path: null, Dirty: false, Text.Length: 0 }) EdDocs[0] = doc; else EdDocs.Add(doc);
         _edIdx = EdDocs.IndexOf(doc); _core.Audit.Append("app", "editor.open", Path.GetFileName(path));
         Show("editor");
@@ -101,7 +104,7 @@ public partial class MainWindow
         var d = EdCur; var target = path ?? d.Path ?? throw new ArgumentException("Bitte oben einen Dateinamen eintragen, z. B. C:\\Texte\\notiz.txt.");
         UserFile(target); // T-0764 (12. Prüfrunde): Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(target))!);
-        TextFileCodec.Save(target, d.Text, d.Info); d.Path = target; d.Dirty = false; d.KiGeaendert = false;
+        TextFileCodec.Save(target, d.Text, d.Info); d.Path = target; d.Dirty = false; d.KiGeaendert = false; d.Gespeichert = d.Text;
         _core.Audit.Append("app", "editor.save", Path.GetFileName(target));
         if (EdDocs.Any(x => x.Dirty)) LinkCommit(EditorLink, "Gespeichert"); else LinkSaved(EditorLink); // T-0711: alles gespeichert – Notsicherung weg
     }
@@ -117,14 +120,20 @@ public partial class MainWindow
             { ["path"] = x.Path, ["text"] = x.Text, ["enc"] = x.Info.Encoding, ["bom"] = x.Info.Bom, ["eol"] = x.Info.Eol, ["dirty"] = x.Dirty }).ToArray()),
     };
 
+    /// <summary>T-0813 Korrektur 2 (N2): Schlüssel einer Editor-Datei über Rückgängig/Wiederholen hinweg (voller Pfad, ohne Pfad „“).</summary>
+    static string EdKey(EdDoc d) => d.Path is { Length: > 0 } p ? Path.GetFullPath(p).ToUpperInvariant() : "";
+
     void EdApply(System.Text.Json.Nodes.JsonNode? st)
     {
         if (st?["docs"] is not System.Text.Json.Nodes.JsonArray a) return;
+        // T-0813 Korrektur 2 (N2): „Claude hat geändert“ und „zuletzt gespeichert“ gehören zur Datei, nicht zum Schnappschuss – über Rückgängig/Wiederholen mitnehmen
+        var merk = EdDocs.GroupBy(EdKey).ToDictionary(g => g.Key, g => (Ki: g.Any(x => x.KiGeaendert), g.First().Gespeichert));
         EdDocs.Clear();
         foreach (var n in a.OfType<System.Text.Json.Nodes.JsonObject>())
             EdDocs.Add(new EdDoc { Path = n["path"]?.GetValue<string>(), Text = n["text"]?.GetValue<string>() ?? "", Dirty = n["dirty"]?.GetValue<bool>() ?? true,
                 Info = new TextFileInfo(n["enc"]?.GetValue<string>() ?? "UTF-8", n["bom"]?.GetValue<bool>() ?? false, n["eol"]?.GetValue<string>() ?? (OperatingSystem.IsWindows() ? "CRLF" : "LF")) });
         if (EdDocs.Count == 0) EdDocs.Add(new EdDoc());
+        foreach (var x in EdDocs) if (merk.TryGetValue(EdKey(x), out var m)) { x.KiGeaendert = m.Ki; x.Gespeichert = m.Gespeichert; }
         _edIdx = Math.Clamp((int?)st["idx"] ?? 0, 0, EdDocs.Count - 1); _edCloseAsk = -1;
     }
 

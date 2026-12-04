@@ -358,7 +358,7 @@ public partial class MainWindow
             string? EdPfad() => (ActivePageRoot is { } er ? PageControls(er).OfType<TextBox>().FirstOrDefault(t => t.Name == "ed-path") : null)?.Text?.Trim().Trim('"') is { Length: > 0 } et ? et : null; // Pfadfeld ist außerhalb von Profi ausgeblendet
             // T-0813 Korrektur 1 (M2): Editor – „Speichern“/„Speichern unter“ fragt, wenn Claude den Text geändert hat (keine Versionen, die alte Fassung wäre weg).
             // Speichern ohne Änderung durch Claude bleibt ohne Rückfrage (eigene offene Datei der Person, wie bisher).
-            if (n is "ed-save" or "ed-saveas" && page == "editor" && EdCur is { KiGeaendert: true } ed && (n == "ed-save" ? ed.Path ?? EdPfad() : EdPfad()) is { } edZiel)
+            if (n is "ed-save" or "ed-saveas" && page == "editor" && EdCur is { KiGeaendert: true } ed && ed.Text != ed.Gespeichert && (n == "ed-save" ? ed.Path ?? EdPfad() : EdPfad()) is { } edZiel)
                 return Ort(Path.GetFullPath(edZiel), "den Text, den Claude geändert hat,", "ersetzt (der Editor hebt keine alte Fassung auf)");
             if (!Programs.TryGetValue(page, out var spec) || ProgramActive(page) is not { } d) return null;
             if (n == "prog-saveas")
@@ -464,7 +464,9 @@ public partial class MainWindow
         // T-0811 Korrektur 3 (M): Claudes Schritt ist gekennzeichnet (KiActing) – Baum-Aktionen verschieben den Tastaturfokus dann nicht. Den Fokus der Person
         // (z. B. ein Feld, in dem sie gerade tippt, oder der Editor) gibt es nach dem Schritt zurück – auch wenn Claude ein Feld gefüllt oder „Felder verlassen“ ihn bewegt hat.
         var outer = _kiActing++ == 0;
-        var edVorher = EdDocs.ToDictionary(x => x, x => x.Text); // T-0813 Korrektur 1 (M2): ändert Claude den Text einer Editor-Datei, fragt ihr Speichern danach
+        // T-0813 Korrektur 1 (M2) / Korrektur 2 (N2): ändert Claude den Text einer Editor-Datei, fragt ihr Speichern danach. Nach Datei (Pfad) statt nach Objekt –
+        // Rückgängig/Wiederholen bauen die Editor-Dokumente neu (EdApply), auch das zählt als Änderung durch Claude.
+        var edVorher = EdDocs.Select(x => (Key: EdKey(x), x.Text)).ToList();
         var userFocus = outer ? FocusMarkOf(FocusManager?.GetFocusedElement() as Control) : null;
         if (outer) { _kiUserFocus = null; KiWatchFocus(); } // T-0812 (H-b): eigene Fokuswechsel der Person während des Schritts
         try
@@ -482,7 +484,8 @@ public partial class MainWindow
         }
         finally
         {
-            foreach (var (ed, text) in edVorher) if (!ReferenceEquals(ed.Text, text) && ed.Text != text) ed.KiGeaendert = true;
+            foreach (var ed in EdDocs)
+                if (edVorher.FindIndex(v => v.Key == EdKey(ed)) is var i && (i < 0 ? ed.Text.Length > 0 : edVorher[i].Text != ed.Text)) ed.KiGeaendert = true;
             _kiActing--;
             if (outer) { var mine = _kiUserFocus; _kiUserFocus = null; KiGiveBackFocus(mine, userFocus); }
         }

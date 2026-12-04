@@ -116,7 +116,7 @@ public static class LetterPdf
             }
         foreach (var (_, pg) in pages) pg.Dispose();
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        var tmpPdf = path + ".tmp"; doc.Save(tmpPdf); SafeFile.Move(tmpPdf, path);
+        var tmpPdf = AtomicFile.TempFor(path); doc.Save(tmpPdf); SafeFile.Move(tmpPdf, path);
         return pages.Count;
 
         void DesignHead(XGraphics g0)

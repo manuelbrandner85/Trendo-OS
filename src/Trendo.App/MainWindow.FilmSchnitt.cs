@@ -230,8 +230,7 @@ public partial class MainWindow
     {
         if (_filmRender is not null) { FilmSay("Der Film wird gerade gerendert – du kannst abbrechen oder warten."); return null; }
         var folder = WorkFolder(Programs[FilmKey].Folder); var name = DevStudio.SafeName(FilmTitle(d));
-        var file = Path.Combine(folder, name + ".mp4");
-        for (var i = 2; File.Exists(file); i++) file = Path.Combine(folder, $"{name}-{i}.mp4");
+        var file = Path.Combine(folder, FreierStamm(folder, name, ".mp4", ".srt") + ".mp4"); // T-0813 K2 (N1): auch die Untertitel-Datei daneben ist frei
         var cts = _filmRender = new CancellationTokenSource(); FilmRenderProgress = 0; _filmStep = "shots";
         FilmSay("Der Rohschnitt entsteht …");
         try

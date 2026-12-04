@@ -1,0 +1,196 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0813 K1/K2 Wächter: für JEDEN registrierten Export ist das, was er ändert (neu, geändert, gelöscht – auch außerhalb des Zielordners), genau vorhergesagt (Targets); Köder neben dem Ziel bleiben unberührt [FAIL]
+      film-programm/pdf: beim zweiten Mal (Ziele und Köder vorhanden) nicht vorhergesagt geändert/gelöscht [export-waechter\film-programm\pdf-kurzfilm\Beispiel-Kurzfilm.typ]
+
+geprüft 172 (mit Vorbereitung im Testordner: bild-ki-programm/png, bild-ki-programm/zip, karten-programm/serie, ki-trainieren-programm/json, ki-trainieren-programm/pred, nachhilfe-programm/csv, pdf-werkstatt-programm/pdf, pdf-werkstatt-programm/vergleich, pod-programm/png, video-ki-programm/mp4; mit Werkzeug-Ersatz: typst, IFC, FFmpeg-Videoexport), nicht ausführbar 8:
+bilder-erkennen-programm/md: beispiel: InvalidOperationException: Öffne zuerst ein Bild oder prüfe einen Ordner. | leer: InvalidOperationException: Öffne zuerst ein Bild oder prüfe einen Ordner. – von Hand: Bericht aus geöffnetem Bild bzw. geprüftem Ordner (Zustand des Fensters, nicht des Dokuments); schreibt nur die Zieldatei.
+bilder-erkennen-programm/csv: beispiel: InvalidOperationException: Öffne zuerst ein Bild oder prüfe einen Ordner. | leer: InvalidOperationException: Öffne zuerst ein Bild oder prüfe einen Ordner. – von Hand: wie md – nur die Zieldatei.
+code-ki-programm/patch: beispiel: InvalidOperationException: Lege zuerst einen Schnappschuss an. | leer: InvalidOperationException: Öffne zuerst einen Projektordner. – von Hand: braucht einen geöffneten Projektordner; schreibt nur die Patch-Datei.
+ki-trainieren-programm/md: beispiel: InvalidOperationException: Erst trainieren (mit Prüfanteil). | leer: InvalidOperationException: Erst trainieren (mit Prüfanteil). – von Hand: braucht eine Auswertung mit Prüfanteil (Trainingslauf); schreibt nur die Zieldatei.
+podcast-programm/rss: interview: InvalidOperationException: Für den Feed braucht es eine Aufnahme auf diesem Rechner. | leer: InvalidOperationException: Für den Feed braucht es eine Aufnahme auf diesem Rechner. – von Hand: braucht eine Aufnahme auf diesem Rechner; schreibt nur den Feed, die Aufnahme bleibt, wo sie ist.
+ton/mp3: stille: InvalidOperationException: Für MP3, FLAC und OGG braucht Trendo FFmpeg – unter Werkzeuge mit einem Klick laden. WAV geht immer. | mehrspur: InvalidOperationException: Für MP3, FLAC und OGG braucht Trendo FFmpeg – unter Werkzeuge mit einem Klick laden. WAV geht immer. | leer: InvalidOperationException: Für MP3, FLAC und OGG braucht Trendo FFmpeg – unter Werkzeuge mit einem Klick laden. WAV geht immer. – von Hand: echtes FFmpeg (Prozess); die WAV-Zwischendatei liegt in Trendos eigenem Ton-Zwischenordner, FFmpeg schreibt nur das Ziel.
+ton/flac: stille: InvalidOperationException: Für MP3, FLAC und OGG braucht Trendo FFmpeg – unter Werkzeuge mit einem Klick laden. WAV geht immer. | mehrspur: InvalidOperationException: Für MP3, FLAC und OGG braucht Trendo FFmpeg – unter Werkzeuge mit einem Klick laden. WAV geht immer. | leer: InvalidOperationException: Für MP3, FLAC und OGG braucht Trendo FFmpeg – unter Werkzeuge mit einem Klick laden. WAV geht immer. – von Hand: wie mp3.
+ton/ogg: stille: InvalidOperationException: Für MP3, FLAC und OGG braucht Trendo FFmpeg – unter Werkzeuge mit einem Klick laden. WAV geht immer. | mehrspur: InvalidOperationException: Für MP3, FLAC und OGG braucht Trendo FFmpeg – unter Werkzeuge mit einem Klick laden. WAV geht immer. | leer: InvalidOperationException: Für MP3, FLAC und OGG braucht Trendo FFmpeg – unter Werkzeuge mit einem Klick laden. WAV geht immer. – von Hand: wie mp3.
+
+agenten-bauen-programm/md (beispiel, 54 ms): Beispiel--Briefe-prüfen.md
+agenten-bauen-programm/rolle (beispiel, 41 ms): Beispiel--Briefe-prüfen.json
+animation-programm/svg (ball, 66 ms): Beispiel--Springender-Ball.svg
+architektur/pdf (wohnung, 176 ms): 2-Zimmer-Wohnung.pdf
+architektur/svg (wohnung, 53 ms): 2-Zimmer-Wohnung.svg
+architektur/dxf (wohnung, 54 ms): 2-Zimmer-Wohnung.dxf
+architektur/raumbuch (wohnung, 44 ms): 2-Zimmer-Wohnung.csv
+architektur/obj (wohnung, 356 ms): 2-Zimmer-Wohnung.mtl, 2-Zimmer-Wohnung.obj
+architektur/material (wohnung, 46 ms): 2-Zimmer-Wohnung.md
+architektur/ifc (wohnung, 64 ms): 2-Zimmer-Wohnung.ifc
+bewerbung-programm/pdf (beispiel, 89 ms): Beispiel--Bürokauffrau.pdf
+bewerbung-programm/docx (beispiel, 73 ms): Beispiel--Bürokauffrau.docx
+bewerbung-programm/ats (beispiel, 43 ms): Beispiel--Bürokauffrau.txt
+bewerbung-programm/anschreiben (beispiel, 86 ms): Beispiel--Bürokauffrau.pdf
+bewerbung-programm/mappe (beispiel, 159 ms): Beispiel--Bürokauffrau.pdf
+bewerbung-programm/csv (beispiel, 43 ms): Beispiel--Bürokauffrau.csv
+bild/png (quadrat, 118 ms): Beitrag--1080---1080.png
+bild/jpg (quadrat, 65 ms): Beitrag--1080---1080.jpg
+bild/webp (quadrat, 119 ms): Beitrag--1080---1080.webp
+bild/svg (quadrat, 44 ms): Beitrag--1080---1080.svg
+bild-ki-programm/png (beispiel, 47 ms): Beispiel--Leuchtturm.png, Beispiel--Leuchtturm.png.json
+bild-ki-programm/zip (beispiel, 51 ms): Beispiel--Leuchtturm.zip
+buch-programm/epub (beispiel, 61 ms): Beispiel--Kurzgeschichte.epub
+buch-programm/docx (beispiel, 58 ms): Beispiel--Kurzgeschichte.docx
+buch-programm/pdf (beispiel, 86 ms): Beispiel--Kurzgeschichte.pdf
+buch-programm/odt (beispiel, 61 ms): Beispiel--Kurzgeschichte.odt
+buch-programm/md (beispiel, 45 ms): Beispiel--Kurzgeschichte.md
+buch-programm/txt (beispiel, 43 ms): Beispiel--Kurzgeschichte.txt
+cnc/nc (tasche, 50 ms): Rechtecktasche.nc
+cnc/svg (tasche, 51 ms): Rechtecktasche.svg
+cnc/report (tasche, 49 ms): Rechtecktasche.md
+code-ki-programm/md (beispiel, 54 ms): Beispiel--kleines-Python-Projekt.md
+comic-programm/pdf (storyboard, 72 ms): Storyboard.pdf
+comic-programm/png (storyboard, 452 ms): Storyboard.png
+comic-programm/cbz (storyboard, 429 ms): Storyboard.cbz
+comic-programm/frames (storyboard, 439 ms): Storyboard-01.png, Storyboard-02.png, Storyboard-03.png, Storyboard-04.png, Storyboard-05.png, Storyboard-06.png
+comic-programm/svg (storyboard, 47 ms): Storyboard.svg
+comic-programm/md (storyboard, 46 ms): Storyboard.md
+elektronik/fab (led, 96 ms): LED-mit-Vorwiderstand.zip
+elektronik/spice (led, 51 ms): LED-mit-Vorwiderstand.cir
+elektronik/bom (led, 48 ms): LED-mit-Vorwiderstand.csv
+elektronik/svg (led, 56 ms): LED-mit-Vorwiderstand.svg
+film-programm/fountain (kurzfilm, 49 ms): Beispiel-Kurzfilm.fountain
+film-programm/pdf (kurzfilm, 55 ms): Beispiel-Kurzfilm.pdf
+film-programm/csv (kurzfilm, 59 ms): Beispiel-Kurzfilm.csv
+film-programm/report (kurzfilm, 54 ms): Beispiel-Kurzfilm.md
+formulare-programm/pdf (beispiel, 109 ms): Beispiel-Antrag.pdf
+formulare-programm/pdf-flach (beispiel, 124 ms): Beispiel-Antrag.pdf
+fotos-verwalten-programm/plan (leer, 44 ms): Unbenannt.txt
+karten/gpx (tour, 63 ms): Beispieltour.gpx
+karten/geojson (tour, 49 ms): Beispieltour.geojson
+karten/kml (tour, 48 ms): Beispieltour.kml
+karten-programm/pdf (geburtstag, 77 ms): Geburtstag.pdf
+karten-programm/serie (geburtstag, 70 ms): Geburtstag.pdf
+karten-programm/csv (geburtstag, 45 ms): Geburtstag.csv
+ki-trainieren-programm/json (beispiel, 57 ms): Beispiel--E-Mails-sortieren.json
+ki-trainieren-programm/pred (beispiel, 50 ms): Beispiel--E-Mails-sortieren.csv
+ki-trainieren-programm/csv (beispiel, 48 ms): Beispiel--E-Mails-sortieren.csv
+kuenstler-programm/png (skizze, 128 ms): Skizzenblatt-A4.png
+kuenstler-programm/ora (skizze, 170 ms): Skizzenblatt-A4.ora
+kuenstler-programm/psd (skizze, 299 ms): Skizzenblatt-A4.psd
+kuenstler-programm/png-transparent (skizze, 120 ms): Skizzenblatt-A4.png
+kuenstler-programm/druck-a4 (skizze, 923 ms): Skizzenblatt-A4.png
+kuenstler-programm/druck-a3 (skizze, 1710 ms): Skizzenblatt-A4.png
+kuenstler-programm/druck-postkarte (skizze, 404 ms): Skizzenblatt-A4.png
+kuenstler-programm/palette (skizze, 46 ms): Skizzenblatt-A4.gpl
+kurse-programm/html (beispiel, 141 ms): Beispiel--Gut-präsentieren.html
+kurse-programm/scorm (beispiel, 60 ms): Beispiel--Gut-präsentieren.zip
+kurse-programm/csv (beispiel, 48 ms): Beispiel--Gut-präsentieren.csv
+logo-programm/paket (cafe, 208 ms): Beispiel--Café.zip
+logo-programm/png (cafe, 73 ms): Beispiel--Café.png
+logo-programm/pdf (cafe, 64 ms): Beispiel--Café.pdf
+logo-programm/ico (cafe, 62 ms): Beispiel--Café.ico
+logo-programm/svg (cafe, 46 ms): Beispiel--Café.svg
+logo-programm/md (cafe, 45 ms): Beispiel--Café.md
+mathe-helfer-programm/pdf (gleichungen, 150 ms): Beispiel--Gleichungen.pdf
+mathe-helfer-programm/tex (gleichungen, 47 ms): Beispiel--Gleichungen.tex
+mathe-helfer-programm/md (gleichungen, 48 ms): Beispiel--Gleichungen.md
+mode-programm/sheet (tshirt, 47 ms): T-Shirt.md
+mode-programm/svg (tshirt, 61 ms): T-Shirt.svg
+mode-programm/csv (tshirt, 47 ms): T-Shirt.csv
+modelle-vergleichen-programm/md (beispiel, 48 ms): Beispiel--Alltagsfrage.md
+modelle-vergleichen-programm/csv (beispiel, 46 ms): Beispiel--Alltagsfrage.csv
+modelle-vergleichen-programm/reihe-csv (beispiel, 53 ms): Beispiel--Alltagsfrage.csv
+modelle-vergleichen-programm/reihe-md (beispiel, 47 ms): Beispiel--Alltagsfrage.md
+nachhilfe-programm/odt (deutsch, 59 ms): Deutsch--Klasse-4.odt
+nachhilfe-programm/docx (deutsch, 53 ms): Deutsch--Klasse-4.docx
+nachhilfe-programm/csv (deutsch, 46 ms): Deutsch--Klasse-4.csv
+naturwissenschaft-programm/pdf (chemie, 100 ms): Beispiel--Chemie.pdf
+naturwissenschaft-programm/csv (chemie, 49 ms): Beispiel--Chemie.csv
+naturwissenschaft-programm/md (chemie, 52 ms): Beispiel--Chemie.md
+naturwissenschaft-programm/elemente (chemie, 75 ms): Beispiel--Chemie.csv
+pdf-werkstatt-programm/pdf (zusammenfuegen, 95 ms): PDFs-zusammenfügen.pdf
+pdf-werkstatt-programm/vergleich (zusammenfuegen, 62 ms): PDFs-zusammenfügen.txt
+pod-programm/png (tshirt, 53 ms): T-Shirt.png
+pod-programm/svg (tshirt, 49 ms): T-Shirt.svg
+pod-programm/listing (tshirt, 49 ms): T-Shirt.md
+podcast-programm/notes (interview, 54 ms): Beispiel--Interview.md
+podcast-programm/meta (interview, 49 ms): Beispiel--Interview.txt
+podcast-programm/wav (interview, 49 ms): Beispiel--Interview.wav
+praesentation-gestalten-programm/pptx (vortrag, 97 ms): Vortrag.pptx
+praesentation-gestalten-programm/pdf (vortrag, 77 ms): Vortrag.pdf
+praesentation-gestalten-programm/handzettel (vortrag, 74 ms): Vortrag.pdf
+praesentation-gestalten-programm/plan (vortrag, 50 ms): Vortrag.txt
+programmieren-lernen-programm/py (leer, 54 ms): Unbenannt.py
+punktwolke/ply (beispiel, 118 ms): Beispielraum.ply
+punktwolke/xyz (beispiel, 105 ms): Beispielraum.xyz
+punktwolke/report (beispiel, 62 ms): Beispielraum.md
+quellen-programm/md (beispiel, 56 ms): Beispiel--Hausarbeit-Garten.md
+quellen-programm/bib (beispiel, 51 ms): Beispiel--Hausarbeit-Garten.bib
+quellen-programm/txt (beispiel, 49 ms): Beispiel--Hausarbeit-Garten.txt
+quellen-programm/ris (beispiel, 49 ms): Beispiel--Hausarbeit-Garten.ris
+quellen-programm/csl (beispiel, 50 ms): Beispiel--Hausarbeit-Garten.json
+quiz-programm/html (beispiel, 131 ms): Beispiel--Europa.html
+quiz-programm/pdf (beispiel, 78 ms): Beispiel--Europa.pdf
+quiz-programm/gift (beispiel, 52 ms): Beispiel--Europa.txt
+quiz-programm/text (beispiel, 51 ms): Beispiel--Europa.txt
+referate-programm/docx (hausarbeit, 71 ms): Hausarbeit--Gliederung.docx
+referate-programm/pdf (hausarbeit, 75 ms): Hausarbeit--Gliederung.pdf
+referate-programm/pptx (hausarbeit, 70 ms): Hausarbeit--Gliederung.pptx
+referate-programm/odt (hausarbeit, 63 ms): Hausarbeit--Gliederung.odt
+referate-programm/odp (hausarbeit, 63 ms): Hausarbeit--Gliederung.odp
+referate-programm/md (hausarbeit, 49 ms): Hausarbeit--Gliederung.md
+referate-programm/bib (hausarbeit, 48 ms): Hausarbeit--Gliederung.bib
+rezepte-programm/pdf (beispiel, 89 ms): Beispiel--eine-Woche.pdf
+rezepte-programm/woche (beispiel, 94 ms): Beispiel--eine-Woche – Woche.pdf
+rezepte-programm/jsonld (beispiel, 55 ms): Beispiel--eine-Woche.json
+rezepte-programm/html (beispiel, 90 ms): Beispiel--eine-Woche.html
+rezepte-programm/kochbuch (beispiel, 88 ms): Beispiel--eine-Woche – Kochbuch.pdf
+rezepte-programm/docx (beispiel, 60 ms): Beispiel--eine-Woche.docx
+rezepte-programm/odt (beispiel, 68 ms): Beispiel--eine-Woche.odt
+rezepte-programm/liste-txt (beispiel, 60 ms): Beispiel--eine-Woche – Einkaufsliste.txt
+rezepte-programm/liste-csv (beispiel, 56 ms): Beispiel--eine-Woche – Einkaufsliste.csv
+scannen-programm/pdf (beispiel, 186 ms): Beispiel--schräges-Foto.pdf
+scannen-programm/png (beispiel, 58 ms): Beispiel--schräges-Foto.png
+schnitt/mp4 (fullhd, 69 ms): Full-HD--1920---1080.mp4
+spiele-programm/bible-pdf (retro-jump, 79 ms): Retro-Jump-n-Run.pdf
+spiele-programm/bible (retro-jump, 52 ms): Retro-Jump-n-Run.md
+stammbaum-programm/ged (beispiel, 67 ms): Beispiel--Familie-Muster.ged
+stammbaum-programm/pdf (beispiel, 87 ms): Beispiel--Familie-Muster.pdf
+stammbaum-programm/svg (beispiel, 57 ms): Beispiel--Familie-Muster.svg
+stammbaum-programm/docx (beispiel, 60 ms): Beispiel--Familie-Muster.docx
+stammbaum-programm/odt (beispiel, 63 ms): Beispiel--Familie-Muster.odt
+stammbaum-programm/png (beispiel, 258 ms): Beispiel--Familie-Muster.png
+stammbaum-programm/baum-pdf (beispiel, 75 ms): Beispiel--Familie-Muster.pdf
+stammbaum-programm/csv (beispiel, 50 ms): Beispiel--Familie-Muster.csv
+tagesplaner-programm/ics (beispiel, 82 ms): Beispiel--Bürotag.ics
+tagesplaner-programm/txt (beispiel, 57 ms): Beispiel--Bürotag.txt
+technik/pdf (einfeld, 107 ms): Einfeldträger.pdf
+technik/ec (einfeld, 53 ms): Einfeldträger.md
+technik/svg (einfeld, 65 ms): Einfeldträger.svg
+technik/gegenprobe (einfeld, 70 ms): Einfeldträger.md
+technik/csv (einfeld, 51 ms): Einfeldträger.csv
+ton/wav (stille, 194 ms): Leere-Spur--30-s.wav
+ton/wav24 (stille, 149 ms): Leere-Spur--30-s.wav
+vertraege-programm/ics (beispiel, 62 ms): Beispiel--Haushalt.ics
+vertraege-programm/csv (beispiel, 52 ms): Beispiel--Haushalt.csv
+vertraege-programm/kuendigung (beispiel, 76 ms): Beispiel--Haushalt.pdf
+video-ki-programm/mp4 (beispiel, 55 ms): Beispiel--Morgen-am-Meer.mp4, Beispiel--Morgen-am-Meer.mp4.json
+video-ki-programm/plan (beispiel, 52 ms): Beispiel--Morgen-am-Meer.md
+wissenschaft/csv (pendel, 57 ms): Fadenpendel.csv
+wissenschaft/report (pendel, 59 ms): Fadenpendel.md
+wissenschaft/png (pendel, 181 ms): Fadenpendel.png
+wissenschaft/svg (pendel, 55 ms): Fadenpendel.svg
+zeitleisten-programm/svg (beispiel, 62 ms): Beispiel--Antike-bis-Mittelalter.svg
+zeitleisten-programm/png (beispiel, 158 ms): Beispiel--Antike-bis-Mittelalter.png
+zeitleisten-programm/pdf (beispiel, 76 ms): Beispiel--Antike-bis-Mittelalter.pdf
+zeitleisten-programm/csv (beispiel, 52 ms): Beispiel--Antike-bis-Mittelalter.csv
+zeitleisten-programm/json (beispiel, 56 ms): Beispiel--Antike-bis-Mittelalter.json
+zeitleisten-programm/svg-dunkel (beispiel, 53 ms): Beispiel--Antike-bis-Mittelalter.svg
+zusammenfassen-programm/md (beispiel, 64 ms): Beispiel--Zeitungsmeldung.md
+zusammenfassen-programm/txt (beispiel, 52 ms): Beispiel--Zeitungsmeldung.txt
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813ExportZieleUiTests.cs(169,0): at Trendo.App.Tests.T0813ExportZiele_Ui.Every_export_writes_exactly_its_targets()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '8e9f5ee889253255ce6d418b5654ec75db289f83f9fc69ab67d47667bffe1f79')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 22,718s

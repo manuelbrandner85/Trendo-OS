@@ -719,7 +719,7 @@ public static partial class TimelineKit
             }
         }
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        var tmp = path + ".tmp";
+        var tmp = AtomicFile.TempFor(path); // T-0813 K2: eindeutige Zwischendatei
         pdf.Save(tmp);
         SafeFile.Move(tmp, path);
         return 1;

@@ -215,8 +215,9 @@ public partial class MainWindow
     // ───────────── Claude bedient jedes Programm ─────────────
     sealed record ClaudePlan(string Page, ClaudeActions.Page State, IReadOnlyList<ClaudeActions.Step> Steps, string ChatId)
     {
-        /// <summary>T-0813 Korrektur 1 (S2): Plattenwirkungen, die die Plan-Karte gezeigt hat (Schritt + Text) – nur diese deckt „Ausführen“ ab.</summary>
-        public HashSet<string> Gezeigt { get; } = [];
+        /// <summary>T-0813 Korrektur 1 (S2): Plattenwirkung, die die Plan-Karte je Schritt gezeigt hat (Ziel + Text) – nur diese deckt „Ausführen“ ab.
+        /// Korrektur 2: je Schritt ersetzt statt angehängt – beim Neuzeichnen zählt nur, was die Karte zuletzt zeigt.</summary>
+        public Dictionary<int, string> Gezeigt { get; } = [];
     }
 
     /// <summary>Plan-Karte im Chat: was Claude im Programm tun möchte – „Ausführen“ oder „Nein“.</summary>
@@ -230,7 +231,7 @@ public partial class MainWindow
             var s = plan.Steps[i]; var r = ClaudeActions.StepRisky(s, plan.State); risky |= r;
             var pv = ClaudeExtraPreview(plan.Page, s) ?? ClaudeMusicPreview(plan.Page, s);
             var pjKarte = s.Kind == "klick" ? PlatteJetzt(s.Target, plan.Page) : null; // T-0813 Korrektur 1 (S2): Seite des Plans, gemerkt für die Prüfung beim Ausführen
-            if (pjKarte is not null) plan.Gezeigt.Add(s.Target + " | " + pjKarte);
+            if (pjKarte is not null) plan.Gezeigt[i] = s.Target + " | " + pjKarte; else plan.Gezeigt.Remove(i);
             sp.Children.Add(new TextBlock { Name = $"claude-plan-step-{i}", Text = $"{i + 1}. {ClaudeActions.Describe(s, plan.State)}" + (s.Kind == "klick" && (pjKarte ?? (ClaudeActions.DiskEffectText(s.Target) is { } pw0 ? CodeTreeConsentText(s.Target) ?? pw0 : null)) is { } pw ? $"  ⚠ ändert Dateien: {pw}" : r ? "  ⚠ wirkt nach außen" : ""), /* T-0808: Plattenwirkung in Alltagswörtern */ Foreground = r ? Brush.Parse("#FFF8B26A") : ClaudeFg, FontSize = 13, TextWrapping = TextWrapping.Wrap });
             if (pv is not null) sp.Children.Add(pv);
         }
@@ -263,9 +264,10 @@ public partial class MainWindow
         var opMark = doc?.Remember(); // T-0728: dieser Plan wird EIN Rückgängig-Schritt
         var before = doc?.Data.ToJsonString();
         var done = new List<string>(); var failed = new List<string>();
-        string? stopped = null;
+        string? stopped = null; var schritt = -1;
         foreach (var s in plan.Steps)
         {
+            schritt++;
             var root = ActivePageRoot;
             var target = root is null ? null : PageControls(root).FirstOrDefault(c => c.Name == s.Target && !InsideClaude(c));
             var text = ClaudeActions.Describe(s, plan.State);
@@ -275,10 +277,20 @@ public partial class MainWindow
             // T-0780 (3. Gegenprüfung): jeder Plan-Schritt durch denselben Wächter wie die MCP-Brücke (Quellen-Sperre, Zitatprüfung, gesperrte Felder) – Verstoß: zurück und Plan endet
             // T-0813 Korrektur 1 (S2): Plattenwirkung direkt vor dem Klick neu prüfen (frühere Schritte können Titel, Ort oder Auswahl geändert haben).
             // Deckt „Ausführen“ genau diese Wirkung nicht ab (nicht auf der Plan-Karte gezeigt oder Plan ohne Klick), fragt die Zustimmungskarte – Nein beendet den Plan.
-            if (s.Kind == "klick" && PlatteJetzt(s.Target, plan.Page) is { } pj && !(bestaetigt && plan.Gezeigt.Contains(s.Target + " | " + pj)))
+            if (s.Kind == "klick" && PlatteJetzt(s.Target, plan.Page) is { } pj && !(bestaetigt && plan.Gezeigt.TryGetValue(schritt, out var gz) && gz == s.Target + " | " + pj))
             {
-                if (!await BridgeConsent(new BridgeRun { Dock = dock, Folder = "", Page = plan.Page, ChatId = plan.ChatId }, $"{pj} (Schritt „{text}“)", platte: true))
-                { failed.Add(text + " – nicht bestätigt, nichts geändert"); stopped = "Nicht bestätigt: Der Nutzer möchte das nicht."; break; }
+                // T-0813 Korrektur 2: nach „Ja“ noch einmal vergleichen – hat sich das Ziel während der Rückfrage geändert (z. B. Titel, Ort), erneut fragen; nach drei Runden abbrechen
+                var zugestimmt = pj; var nein = false; var runden = 0;
+                while (true)
+                {
+                    if (!await BridgeConsent(new BridgeRun { Dock = dock, Folder = "", Page = plan.Page, ChatId = plan.ChatId }, $"{zugestimmt} (Schritt „{text}“)", platte: true))
+                    { failed.Add(text + " – nicht bestätigt, nichts geändert"); stopped = "Nicht bestätigt: Der Nutzer möchte das nicht."; nein = true; break; }
+                    var jetzt = PlatteJetzt(s.Target, plan.Page);
+                    if (jetzt is null || jetzt == zugestimmt) break;
+                    if (++runden >= 3) { failed.Add(text + " – das Ziel hat sich während der Rückfrage geändert, nichts geändert"); stopped = "Abgebrochen: Das Ziel hat sich während der Rückfrage mehrmals geändert."; nein = true; break; }
+                    zugestimmt = jetzt;
+                }
+                if (nein) break;
             }
             var ok = false; var nichtBedienbar = false;
             var why = await KiStepGuarded(plan.Page, async () =>
