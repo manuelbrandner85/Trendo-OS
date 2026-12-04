@@ -429,7 +429,7 @@ public partial class MainWindow
         foreach (var d in devices)
         {
             var id = d.Id; var nm = d.Name;
-            var rm = new Button { Name = "phone-easy-remove-" + d.Id, Content = "Entfernen", Padding = new Thickness(10, 4) };
+            var rm = PlatteZiel(new Button { Name = "phone-easy-remove-" + d.Id, Content = "Entfernen", Padding = new Thickness(10, 4) }, $"Handy „{nm}“ mit seinem Übertragungsordner „{PhoneTransfer.DeviceFolder(PhoneOutbox, id)}“"); // T-0814
             rm.Click += (_, _) => PhoneRemoveDevice(id, nm);
             var send = new Button { Name = "phone-send-" + d.Id, Content = "Datei senden …", Padding = new Thickness(10, 4) };
             send.Click += async (_, _) => await PhoneSendPickAsync(id, nm);

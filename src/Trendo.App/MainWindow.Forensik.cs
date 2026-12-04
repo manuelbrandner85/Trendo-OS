@@ -66,7 +66,7 @@ public partial class MainWindow
             addB.Click += (_, _) => { try { var it = Lab.Add(c, add.Text?.Trim().Trim('"') ?? ""); _forMsg = $"Gesichert: {it.Name} ({it.Sha256[..12]}…)"; } catch (Exception ex) { _forMsg = "Hat nicht geklappt: " + Trendo.Core.FriendlyError.Say(ex); } Show("forensik"); };
             var ver = new Button { Name = $"for-verify-{n}", Content = "Bericht", Padding = new Thickness(8, 2) };
             ver.Click += (_, _) => { var f = Lab.Report(c); var (ok, it) = Lab.Verify(c); _forMsg = $"{(ok && it.All(x => x.Ok) ? "✓ Alles unverändert." : "⚠ Etwas wurde verändert!")} Bericht: {f}"; Launch(f); Show("forensik"); };
-            var del = new Button { Name = $"for-del-{n}", Content = "Jetzt löschen", Padding = new Thickness(8, 2) };
+            var del = PlatteZiel(new Button { Name = $"for-del-{n}", Content = "Jetzt löschen", Padding = new Thickness(8, 2) }, $"Fall „{c.Title}“ mit {c.Items.Count} gesicherten Datei(en) und seinem Bericht"); // T-0814: Karte nennt den Fall
             del.Click += (_, _) => { Lab.Delete(c.Id); _forMsg = "Fall gelöscht."; Show("forensik"); };
             sp.Children.Add(WCard(new StackPanel { Spacing = 3, Children = {
                 new TextBlock { Text = $"{c.Title} · {c.Items.Count} Datei(en)", Foreground = Text, FontWeight = FontWeight.SemiBold },

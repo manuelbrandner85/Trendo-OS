@@ -370,7 +370,7 @@ public partial class MainWindow
         if (_progRecover.TryGetValue(d.Id, out var rec))
             cards.Add(Card("prog-recover", $"Von „{d.Title}“ gibt es einen Stand von {Clock(rec.When)}, der nicht mehr gespeichert wurde – Trendo hat ihn automatisch gesichert. Möchtest du ihn zurückholen?",
                 B("prog-recover-yes", "Wiederherstellen", () => ProgramRecoverApply(key, true), true),
-                B("prog-recover-no", "Verwerfen", () => ProgramRecoverApply(key, false))));
+                PlatteZiel(B("prog-recover-no", "Verwerfen", () => ProgramRecoverApply(key, false)), $"die automatisch gesicherte Fassung von „{d.Title}“ ({Clock(rec.When)})") /* T-0814 */));
         if (_progLocked.TryGetValue(d.Id, out var holder))
             cards.Add(Card("prog-lock", $"„{d.Title}“ ist schon in einem anderen Trendo-Fenster geöffnet (seit {Clock(holder.Since)}). Damit dort nichts überschrieben wird, siehst du es hier nur zum Lesen.",
                 B("prog-lock-readonly", "Nur lesen", () => ProgramLockChoice(key, "lesen"), true),
@@ -1102,14 +1102,14 @@ public partial class MainWindow
                 rs.Children.Add(Row(P($"{o.Title} · gesichert {Clock(o.When)}", Text, 12.5), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
                     // die Sicherung bleibt liegen, bis das Dokument wirklich gespeichert ist (dann räumt DropBackup sie weg)
                     Act($"prog-restore-{k}", "Wiederherstellen", () => ProgramRun(key, () => { var d = ProgramDocument.Restore(file); ProgLocks.Acquire(file); var l = ProgramDocs(key); l.Add(d); _progActive[key] = l.Count - 1; _progMsg[key] = AutoSaveDocs ? "Wiederhergestellt." : "Wiederhergestellt – bitte speichern."; }), true),
-                    Act($"prog-discard-{k}", "Verwerfen", () => ProgramRun(key, () => File.Delete(file))) } }));
+                    PlatteZiel(Act($"prog-discard-{k}", "Verwerfen", () => ProgramRun(key, () => File.Delete(file))), $"die Sicherung von „{o.Title}“ ({Clock(o.When)}), Datei „{file}“") /* T-0814 */ } }));
                 k++;
             }
             if (broken.Count > 0)
             {
                 var note = P(broken.Count == 1 ? "Eine Sicherung ist beschädigt und lässt sich nicht zurückholen." : $"{broken.Count} Sicherungen sind beschädigt und lassen sich nicht zurückholen.", Text, 12.5);
                 note.Name = "prog-restore-broken";
-                rs.Children.Add(Row(note, Act("prog-restore-broken-drop", "Entfernen", () => ProgramRun(key, () => { foreach (var f in broken) File.Delete(f); }))));
+                rs.Children.Add(Row(note, PlatteZiel(Act("prog-restore-broken-drop", "Entfernen", () => ProgramRun(key, () => { foreach (var f in broken) File.Delete(f); })), string.Join(", ", broken.Select(f => $"„{f}“"))) /* T-0814 */));
             }
             sp.Children.Insert(0, Card(rs));
         }

@@ -1,0 +1,138 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0814 E2E Handy: Gerät „Entfernen“ – Nein: Übertragungsordner byte-gleich, Gerät bleibt; Ja: genau dieses Gerät mit seinem Ordner weg; Karte nennt das Handy [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte ein Gerät mit seinen Übertragungsd"···
+      Not found: "Handy „Testhandy“"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(366,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Handy_remove_device()
+        --- End of stack trace from previous location ---
+    T-0814 E2E Webdesign: Seite löschen – erster Klick fragt nur auf der Seite (keine Karte), dann Nein: Website-Ordner byte-gleich; Ja: genau diese Seite weg; Karte nennt die Seite [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["⚠ Claude möchte eine Seite der Website löschen (Kn"···]
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(416,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Webdesign_page_delete()
+        --- End of stack trace from previous location ---
+    T-0814 E2E Stimmen: Stimme aus der Stimmenbank löschen – Nein: Stimmenordner byte-gleich; Ja: genau diese Stimme weg; Karte nennt die Stimme [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Stimme aus der Stimmenbank lö"···
+      Not found: "Stimme „Erika im Chor“"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(165,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Stimmen_voice_delete()
+        --- End of stack trace from previous location ---
+    T-0814 E2E Kreativ-Suite: Mappe umbenennen – Nein: Ordner byte-gleich (alter Name); Ja: genau diese Mappe heißt neu; Karte nennt alten und neuen Namen [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Mappe (Ordner) umbenennen (Kn"···
+      Not found: "Mappe „Beispiel-Urlaubsvideo“"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(133,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.KreativSuite_rename()
+        --- End of stack trace from previous location ---
+    T-0814 E2E Forensik: „Jetzt löschen“ eines Falls – Nein: alle Fälle byte-gleich; Ja: genau dieser Fall mit seinen Kopien weg; Karte nennt den Fall [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte einen Forensik-Fall mit seinen Kop"···
+      Not found: "Fall „Betrugs-Mail März“ mit 1 gesicherten Datei(e"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(45,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Forensik_case_delete()
+        --- End of stack trace from previous location ---
+    T-0814 E2E Code mit KI: Änderungen von Claude zurücknehmen (eine Datei, dann alle) – Nein: Projektordner byte-gleich; Ja: genau die genannten Dateien wie vor Claude; Karte nennt Ordner und Dateien [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Datei im Projekt auf den Stan"···
+      Not found: "Projektordner „C:\\Users\\<user>\\AppData\\Local\\Temp\\t"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(456,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.CodeMitKi_revert()
+        --- End of stack trace from previous location ---
+    T-0814 E2E Recherche: „Sitzung beenden (alles löschen)“ – Nein: Sitzungsordner byte-gleich; Ja: Notizen und Quellen weg; Karte nennt den Ordner [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte die Recherche-Sitzung mit ihren No"···
+      Not found: "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-testlauf-"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(91,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Recherche_end_session()
+        --- End of stack trace from previous location ---
+    T-0814 E2E Programme (Wiederherstellen): „Verwerfen“ einer ungespeicherten Fassung nach Absturz – Nein: Sicherung byte-gleich; Ja: nur die Sicherung weg; Karte nennt das Dokument [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine ungespeicherte Fassung verwer"···
+      Not found: "die automatisch gesicherte Fassung von „Rock“"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(207,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Programme_recover_discard()
+        --- End of stack trace from previous location ---
+    T-0814 E2E Lizenz: „Lizenz von diesem Gerät entfernen“ – Nein: Lizenzordner byte-gleich; Ja: Lizenz weg; Karte nennt die Lizenznummer (Testschlüssel statt Produktionsschlüssel) [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte die Lizenz von diesem PC entfernen"···
+      Not found: "Lizenz L-0814 auf diesem Gerät"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(72,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Lizenz_remove()
+        --- End of stack trace from previous location ---
+    T-0814 E2E KI fragen: „Verlauf löschen“ – Nein: Verlaufsdatei byte-gleich; Ja: Verlauf weg; Karte nennt die Datei [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte den Verlauf von „KI fragen“ lösche"···
+      Not found: "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-testlauf-"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(112,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.KiFragen_history_clear()
+        --- End of stack trace from previous location ---
+    T-0814 E2E Setup-Abbild: Stick schreiben und „Trendo vom PC entfernen“ – Nein: virtuelle Platte und Abbild byte-gleich, nichts aufgerufen; Ja: genau das (Stick als Testdatei, Entfernen als Zähler) [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte das Abbild auf einen USB-Stick sch"···
+      Not found: "Laufwerk E: (Teststick"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(276,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.SetupAbbild_write_and_finish()
+        --- End of stack trace from previous location ---
+    T-0814 E2E Programme (Wiederherstellen): beschädigte Sicherung „Entfernen“ – Nein: Sicherungsordner byte-gleich; Ja: nur die beschädigte Datei weg; Karte nennt die Datei [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine beschädigte Datei verwerfen ("···
+      Not found: "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-testlauf-"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(230,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Programme_broken_backup_drop()
+        --- End of stack trace from previous location ---
+    T-0814 E2E TV: Quelle entfernen – erster Klick macht nur scharf (keine Karte), dann Nein: TV-Ordner byte-gleich; Ja: genau diese Quelle mit ihrer Senderliste weg; Karte nennt die Quelle [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["⚠ Claude möchte eine TV-Quelle mit ihren Dateien e"···]
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(389,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Tv_source_remove()
+        --- End of stack trace from previous location ---
+    T-0814 E2E Spiele: „Bei Mixamo abmelden (Sitzung löschen)“ – Nein: Anmeldeordner byte-gleich; Ja: Anmeldung weg; Karte nennt den Ordner [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte die Mixamo-Anmeldung auf diesem PC"···
+      Not found: "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-testlauf-"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(343,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Spiele_mixamo_signout()
+        --- End of stack trace from previous location ---
+    T-0814 E2E Abläufe: freigegebenen Ablauf „Ausführen“ – Nein: Downloads byte-gleich, nichts verschoben; Ja: genau die PDF verschoben; Karte nennt den Ablauf [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte einen Ablauf ausführen, der Dateie"···
+      Not found: "Ablauf „PDFs aus Downloads einsortieren“"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(485,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Ablaeufe_run()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'e5fbb8021628c0b9bac5b5582de72da1bfb680b19901b2e45afd35df54712b1f')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 16, Errors: 0, Failed: 15, Skipped: 0, Not Run: 0, Time: 20,139s
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0813 E2E Speicherplatz: „In den Papierkorb“ eines Ordners – Nein: Ordner byte-gleich; Ja: genau dieser Ordner im Papierkorb; Karte nennt den Pfad (Windows-Papierkorb ersetzt) [FAIL]
+      Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(65,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Speicherplatz_disk_trash()
+        --- End of stack trace from previous location ---
+    T-0813 E2E Fotoalbum: Foto in den Papierkorb – Nein: alle Fotos byte-gleich; Ja: genau das geöffnete Foto weg; Karte nennt den Dateinamen (Windows-Papierkorb ersetzt) [FAIL]
+      Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(95,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Fotoalbum_photo_trash()
+        --- End of stack trace from previous location ---
+    T-0813 E2E Programmpflege: „Ja, zurücksetzen“ (alle Einstellungen) – Nein: Einstellungsdatei byte-gleich, keine Sicherung; Ja: zurückgesetzt mit Sicherung [FAIL]
+      Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(245,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Einstellungen_reset()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'e5fbb8021628c0b9bac5b5582de72da1bfb680b19901b2e45afd35df54712b1f')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 11, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 13,996s

@@ -289,16 +289,19 @@ public partial class MainWindow
         if (name.StartsWith("claude-", StringComparison.Ordinal) || name.StartsWith("ki-cloud-use-", StringComparison.Ordinal)) return McpResult.Fail("Rechte von Claude ändert nur der Nutzer selbst.");
         // T-0802: gesperrt oder ausgeblendet (auch über eine Elternfläche oder den gespiegelten Knopf) – nicht bedienbar, nichts passiert
         if (!ClaudeBedienbar(c)) return McpResult.Fail("Dieses Element ist gerade gesperrt oder ausgeblendet – nicht bedienbar.");
+        // T-0814 (Rest b aus T-0813): Knopf öffnet nur die eigene Rückfrage der Seite bzw. macht sich scharf (erst der zweite Klick wirkt) – keine Plattenwirkung,
+        // keine eigene Karte. Gefragt wird genau einmal: vor dem Knopf, der wirklich löscht (er steht in der zentralen Liste und fragt immer).
+        var vorfrage = PlattenZielVon(c is MenuItem { Tag: OsSpiegel vs } ? vs.Knopf : c) is { Vorfrage: true };
         // T-0808: Knopf mit Wirkung auf der Platte (zentrale Liste) – immer fragen, mit der Wirkung in Alltagswörtern („Claude möchte … löschen – erlauben?“)
-        var platte = PlatteJetzt(name) // T-0813: Speichern unter / Export über eine vorhandene Datei – nennt Ort und Namen
+        var platte = vorfrage ? null : PlatteJetzt(name) // T-0813: Speichern unter / Export über eine vorhandene Datei – nennt Ort und Namen
             ?? (ClaudeActions.DiskEffectText(name) is not null ? CodeTreeConsentText(name) : null) // T-0810 Korrektur 1 (M1): Dateibaum nennt die tatsächliche Menge
             ?? ClaudeActions.DiskEffectText(name)
             ?? (c is MenuItem { Tag: OsSpiegel sp } ? ClaudeActions.DiskEffectText(sp.Knopf.Name) : null); // T-0808 Korrektur S4: Spiegel im Systemmenü wirkt wie sein Knopf
-        if (platte is not null) what = $"{platte}{PlatteBetrifft(name)} (Knopf „{BridgeLabel(c)}“)";
+        if (platte is not null) what = $"{platte}{PlatteBetrifft(name, c)} (Knopf „{BridgeLabel(c)}“)";
         // T-0808 Korrektur M1: Menüeintrag ohne festen Namen – nicht prüfbar, ob er Dateien ändert, deshalb immer nachfragen
         var unbenannt = platte is null && c is MenuItem && string.IsNullOrEmpty(name); // T-0808 Korrektur M1: nicht prüfbar – immer fragen, allgemeiner Kartentext (H1, Runde 2)
         if (unbenannt) what = $"den Menüeintrag „{BridgeLabel(c)}“ drücken (er hat keine feste Kennung, Trendo kann seine Wirkung nicht prüfen)";
-        if ((_core.Approvals.Pending().Count > 0 || platte is not null || unbenannt || ClaudeActions.NeedsConsent(BridgeLabel(c), name, BridgeDoc(run) is not null)) && !await BridgeConsent(run, what, platte is not null)) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
+        if ((_core.Approvals.Pending().Count > 0 || platte is not null || unbenannt || (!vorfrage && ClaudeActions.NeedsConsent(BridgeLabel(c), name, BridgeDoc(run) is not null))) && !await BridgeConsent(run, what, platte is not null)) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
         return null;
     }
 
@@ -313,10 +316,25 @@ public partial class MainWindow
             && !s.Target.StartsWith("claude-", StringComparison.Ordinal) && !s.Target.StartsWith("ki-cloud-use-", StringComparison.Ordinal));
     }
 
+    /// <summary>T-0814: Was ein Knopf mit Plattenwirkung betrifft (Datei, Ordner, Fall, Stimme, Gerät …) in Alltagswörtern – beim Aufbau der Seite mitgegeben,
+    /// gelesen erst beim Klick (Felder können sich bis dahin ändern). <c>Vorfrage</c>: der Knopf öffnet nur die eigene Rückfrage der Seite bzw. macht sich scharf.
+    /// Das ist kein zweiter Zustimmungsweg: gefragt wird weiter über <see cref="ClaudeActions.PlattenKnoepfe"/> und die Zustimmungskarte.</summary>
+    internal sealed record PlattenZielInfo(Func<string?>? Ziel, bool Vorfrage);
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, PlattenZielInfo> PlattenZiele = new();
+    internal static T PlatteZiel<T>(T c, Func<string?> ziel) where T : Control { PlattenZiele.AddOrUpdate(c, new(ziel, false)); return c; }
+    internal static T PlatteZiel<T>(T c, string? ziel) where T : Control => PlatteZiel(c, () => ziel);
+    /// <summary>T-0814: Knopf ohne eigene Plattenwirkung – er öffnet nur die Rückfrage der Seite bzw. macht sich scharf; die Karte kommt beim wirkenden Knopf.</summary>
+    internal static T PlatteVorfrage<T>(T c) where T : Control { PlattenZiele.AddOrUpdate(c, new(null, true)); return c; }
+    /// <summary>T-0814: Knopf mit zwei Klicks (erster macht scharf, zweiter wirkt) – scharf: Ziel für die Karte; sonst Vorfrage ohne eigene Karte.</summary>
+    internal static T PlatteScharf<T>(T c, bool scharf, string? ziel) where T : Control => scharf ? PlatteZiel(c, ziel) : PlatteVorfrage(c);
+    internal static PlattenZielInfo? PlattenZielVon(Control? c) => c is not null && PlattenZiele.TryGetValue(c, out var z) ? z : null;
+
     /// <summary>T-0813 Punkt 3: Die Zustimmungskarte nennt, welche Datei bzw. welcher Eintrag betroffen ist – für die Knöpfe, deren Ziel die Seite gerade zeigt
-    /// (Auswahl, geöffnetes Foto, Seite, Lied, eingetragener Ort). Ohne erkennbares Ziel bleibt es bei der Wirkung aus der Liste.</summary>
-    string PlatteBetrifft(string? name)
+    /// (Auswahl, geöffnetes Foto, Seite, Lied, eingetragener Ort). Ohne erkennbares Ziel bleibt es bei der Wirkung aus der Liste.
+    /// T-0814: Knöpfe, die ihr Ziel beim Aufbau mitbekommen (<see cref="PlatteZiel{T}"/>, z. B. Fall, Stimme, Gerät, TV-Quelle, Seite), nennen es zuerst.</summary>
+    string PlatteBetrifft(string? name, Control? c = null)
     {
+        if (PlattenZielVon(c is MenuItem { Tag: OsSpiegel sp } ? sp.Knopf : c)?.Ziel?.Invoke() is { Length: > 0 } z) return " – betrifft: " + z;
         var n = name is null ? "" : name.StartsWith("menu-", StringComparison.Ordinal) ? name[5..] : name;
         // Pfadfelder sind außerhalb von „Professionell“ ausgeblendet (die Person wählt per Dateiauswahl) – der gewählte Ort steht trotzdem im Feld
         string? Feld(string f) => (ActivePageRoot is { } r ? PageControls(r).OfType<TextBox>().FirstOrDefault(t => t.Name == f) : null)?.Text?.Trim().Trim('"') is { Length: > 0 } t ? t : null;

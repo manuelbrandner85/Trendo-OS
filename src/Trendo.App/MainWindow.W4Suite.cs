@@ -177,7 +177,7 @@ public partial class MainWindow
             var nt = new TextBox { Name = "suite-rename-text", Text = Path.GetFileName(open), Width = 240 };
             void Commit() => Try(V, () => { _suiteOpen = CreationSuite.Rename(open, nt.Text ?? ""); _suiteRenaming = false; _core.Audit.Append(Principal.LocalOwner.Name, "suite.rename", Path.GetFileName(_suiteOpen)); Show(V); });
             OnEnter(nt, Commit);
-            title = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { nt, Act("suite-rename-ok", "Übernehmen", Commit, true), Act("suite-rename-cancel", "Abbrechen", () => { _suiteRenaming = false; Show(V); }) } };
+            title = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { nt, PlatteZiel(Act("suite-rename-ok", "Übernehmen", Commit, true), () => $"Mappe „{Path.GetFileName(open)}“ im Ordner „{Path.GetDirectoryName(open)}“ – neuer Name „{DevStudio.SafeName(nt.Text ?? "")}“") /* T-0814: der Name, den der Ordner wirklich bekommt */, Act("suite-rename-cancel", "Abbrechen", () => { _suiteRenaming = false; Show(V); }) } };
         }
         else
         {

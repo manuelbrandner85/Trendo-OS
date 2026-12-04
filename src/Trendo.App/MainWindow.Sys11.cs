@@ -75,7 +75,7 @@ public partial class MainWindow
 
         sp.Children.Add(Card(Section("Trendo-Einstellungen zurücksetzen", "Vorher wird automatisch eine Sicherung angelegt – du kannst sie wiederherstellen.",
             _resetAsk ? Line(P("Wirklich alle Einstellungen zurücksetzen?"), Act("reset-yes", "Ja, zurücksetzen", () => Try(V, () => { _resetAsk = false; Rbac.DemandSoftware(CurrentPrincipal, "einstellungen.zuruecksetzen", _core.Audit, Rbac.NurErwachseneEinstellungen); /* T-0764 (14. Prüfrunde, H2) */ var b = Software.ResetSettings(_core.DataRoot, _core.Audit); UseSettings(UserSettings.Load(_core.DataRoot)); /* Rolle bleibt (geschützte Quelle) */ Say("Zurückgesetzt. Sicherung: " + Path.GetFileName(b), V); }), true), Act("reset-no", "Abbrechen", () => { _resetAsk = false; Say("Nichts geändert.", V); }))
-                      : Line(Act("reset-ask", "Zurücksetzen …", () => { _resetAsk = true; Show(V); })))));
+                      : Line(PlatteVorfrage(Act("reset-ask", "Zurücksetzen …", () => { _resetAsk = true; Show(V); }))) /* T-0814: öffnet nur die Rückfrage */)));
         if (_progOut.Length > 0) sp.Children.Add(Card(Out("prog-out")));
         return ProgPage("Programme pflegen", sp);
     }

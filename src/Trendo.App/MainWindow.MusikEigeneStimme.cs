@@ -170,7 +170,7 @@ public partial class MainWindow
         }
         if (OwnVoiceReady || OwnTakeCount > 0)
         {
-            var del = new Button { Name = "ov-delete", Content = "Meine Stimme löschen", FontSize = 11.5, Padding = new Thickness(8, 2) };
+            var del = PlatteZiel(new Button { Name = "ov-delete", Content = "Meine Stimme löschen", FontSize = 11.5, Padding = new Thickness(8, 2) }, () => $"deine {OwnTakeCount} Aufnahme(n) und die gelernte Stimme im Ordner „{OwnDir}“"); // T-0814
             del.Click += (_, _) => { MsOwnVoiceDelete(); Show(MS); };
             sp.Children.Add(del);
         }

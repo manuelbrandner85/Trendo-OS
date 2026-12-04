@@ -98,7 +98,7 @@ public partial class MainWindow
             var row = new WrapPanel();
             if (s.IsDir && s.Children.Count > 0) { var o = new Button { Name = "disk-open", Content = "Hinein", Margin = new Thickness(0, 0, 4, 4) }; o.Click += (_, _) => DiskOpen(s); row.Children.Add(o); }
             var show = new Button { Name = "disk-show", Content = "Im Ordner zeigen", Margin = new Thickness(0, 0, 4, 4) }; show.Click += (_, _) => Launch(s.IsDir ? s.Path : Path.GetDirectoryName(s.Path)!); row.Children.Add(show);
-            var trash = new Button { Name = "disk-trash", Content = "In den Papierkorb …", Margin = new Thickness(0, 0, 4, 4) }; trash.Click += (_, _) => DiskTrash(false); row.Children.Add(trash);
+            var trash = PlatteVorfrage(new Button { Name = "disk-trash", Content = "In den Papierkorb …", Margin = new Thickness(0, 0, 4, 4) }); /* T-0814: öffnet nur die Rückfrage */ trash.Click += (_, _) => DiskTrash(false); row.Children.Add(trash);
             side.Children.Add(row);
             if (_diskAskTrash)
             {

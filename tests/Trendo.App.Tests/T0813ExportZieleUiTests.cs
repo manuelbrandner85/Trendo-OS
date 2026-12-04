@@ -20,17 +20,23 @@ namespace Trendo.App.Tests;
 [Collection("Claude")]
 public class T0813ExportZiele_Ui
 {
+    /// <summary>T-0814 (Rest c aus T-0813): Pfade ohne Groß-/Kleinschreibung nur, wo das Dateisystem sie gleich behandelt (Windows, macOS-Standard);
+    /// unter Linux zählen „Ziel.pdf“ und „ziel.pdf“ als zwei Dateien – sonst übersähe der Wächter dort eine Wirkung.</summary>
+    internal static readonly bool PfadOhneGross = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
+    internal static readonly StringComparer Pfad = PfadOhneGross ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+    internal static readonly StringComparison PfadVgl = PfadOhneGross ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
     /// <summary>Stand eines Ordners: Datei → SHA-256.</summary>
     static Dictionary<string, string> Stand(string dir) => Directory.Exists(dir)
-        ? Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).ToDictionary(f => f, f => { using var s = File.OpenRead(f); return Convert.ToHexString(SHA256.HashData(s)); }, StringComparer.OrdinalIgnoreCase)
-        : new(StringComparer.OrdinalIgnoreCase);
+        ? Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).ToDictionary(f => f, f => { using var s = File.OpenRead(f); return Convert.ToHexString(SHA256.HashData(s)); }, Pfad)
+        : new(Pfad);
 
     /// <summary>Alles, was sich zwischen zwei Ständen geändert hat: neu, geändert oder gelöscht.</summary>
     internal static HashSet<string> Wirkung(Dictionary<string, string> vor, Dictionary<string, string> nach) =>
-        new(nach.Where(kv => !vor.TryGetValue(kv.Key, out var h) || h != kv.Value).Select(kv => kv.Key).Concat(vor.Keys.Where(k => !nach.ContainsKey(k))), StringComparer.OrdinalIgnoreCase);
+        new(nach.Where(kv => !vor.TryGetValue(kv.Key, out var h) || h != kv.Value).Select(kv => kv.Key).Concat(vor.Keys.Where(k => !nach.ContainsKey(k))), Pfad);
 
     /// <summary>Trendos eigene Ablage-/Zwischenordner im Datenordner (relativ zur Testwurzel), die ein Export nebenbei ändern darf – je mit Grund.</summary>
-    internal static readonly Dictionary<string, string> Eigene = new(StringComparer.OrdinalIgnoreCase)
+    internal static readonly Dictionary<string, string> Eigene = new(Pfad)
     {
         ["audit"] = "Protokoll „Was ist passiert“: Exporte mit Wirkung tragen sich dort ein (nur anhängen)",
         [Path.Combine("cache", "moebel")] = "Trendos Zwischenspeicher für Möbelmodelle (Grundriss-3D), wird von Trendo angelegt und gelesen",
@@ -134,11 +140,11 @@ public class T0813ExportZiele_Ui
                         var sw = Stopwatch.StartNew();
                         try { x.Write(d, file); }
                         catch (Exception e) when (e is not OutOfMemoryException) { letzterFehler += (letzterFehler.Length > 0 ? " | " : "") + $"{t?.Id}: {e.GetType().Name}: {e.Message}"; Directory.Delete(dir, true); continue; }
-                        var ziele = x.TargetsFor(d, file).Select(Path.GetFullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                        var ziele = x.TargetsFor(d, file).Select(Path.GetFullPath).ToHashSet(Pfad);
                         string Rel(IEnumerable<string> l) => string.Join(", ", l.Select(p => Path.GetRelativePath(dir, p)).OrderBy(p => p, StringComparer.Ordinal));
-                        bool Eigen(string p) => Path.GetRelativePath(root, p) is var r && Eigene.Keys.Any(k => r.StartsWith(k + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+                        bool Eigen(string p) => Path.GetRelativePath(root, p) is var r && Eigene.Keys.Any(k => r.StartsWith(k + Path.DirectorySeparatorChar, PfadVgl));
                         var wirkung = Wirkung(vorher, Stand(root));
-                        var drinnen = wirkung.Where(g => g.StartsWith(dir + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                        var drinnen = wirkung.Where(g => g.StartsWith(dir + Path.DirectorySeparatorChar, PfadVgl)).ToHashSet(Pfad);
                         var draussen = wirkung.Where(g => !drinnen.Contains(g) && !Eigen(g)).ToList();
                         if (!drinnen.SetEquals(ziele)) fehler.Add($"{id} ({t?.Id}): vorhergesagt [{Rel(ziele)}], geändert/gelöscht [{Rel(drinnen)}]");
                         if (draussen.Count > 0) fehler.Add($"{id} ({t?.Id}): außerhalb des Zielordners geändert/gelöscht [{string.Join(", ", draussen.Select(a => Path.GetRelativePath(root, a)))}]");

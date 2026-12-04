@@ -62,7 +62,8 @@ public class T0813ZustimmungE2E_Ui
             await w.DiskScanAsync(dir); w.Show("ressourcen"); Settle();
             w.DiskSelect(w.DiskAt!.Children.First(c => c.Name == "Alt")); Settle();
             var m = await PlatteE2E.Bridge(w, "ressourcen", Path.Combine(root, "bruecke"));
-            Assert.False((await PlatteE2E.Klick(w, m, "disk-trash", ja: true)).Failed); // macht nur die Rückfrage der Seite scharf (fragt schon wegen „Papierkorb“ in der Beschriftung)
+            var vor = await PlatteE2E.Klick(w, m, "disk-trash", ja: false); // T-0814 (Rest b): öffnet nur die Rückfrage der Seite – keine eigene Karte (früher zwei Rückfragen)
+            Assert.False(vor.Failed); Assert.Empty(vor.Karten);
             var nein = await PlatteE2E.Nein(w, m, "disk-trash-yes", "in den Papierkorb legen", dir);
             Assert.Contains(Path.Combine(dir, "Alt"), nein.Karte);
             Assert.Empty(log);
@@ -91,7 +92,8 @@ public class T0813ZustimmungE2E_Ui
             w.PhotoOpenForPreview(w.PhotosLoaded[0].Path); w.Show("medien"); Settle();
             var open = w.PhotoOpen!;
             var m = await PlatteE2E.Bridge(w, "medien", Path.Combine(root, "bruecke"));
-            Assert.False((await PlatteE2E.Klick(w, m, "photo-trash", ja: true)).Failed); // nur die Rückfrage der Seite (Beschriftung „Papierkorb“ fragt schon)
+            var vor = await PlatteE2E.Klick(w, m, "photo-trash", ja: false); // T-0814 (Rest b): öffnet nur die Rückfrage der Seite – keine eigene Karte (früher zwei Rückfragen)
+            Assert.False(vor.Failed); Assert.Empty(vor.Karten);
             var nein = await PlatteE2E.Nein(w, m, "photo-trash-yes", "ein Foto in den Papierkorb legen", dir);
             Assert.Contains(Path.GetFileName(open), nein.Karte);
             await PlatteE2E.Ja(w, m, "photo-trash-yes", Path.GetFileName(open));
@@ -240,7 +242,8 @@ public class T0813ZustimmungE2E_Ui
             w.Show("prog-pflege"); Settle();
             if (!File.Exists(file)) UserSettings.Load(root).Save(root);
             var m = await PlatteE2E.Bridge(w, "prog-pflege", Path.Combine(root, "bruecke"));
-            Assert.False((await PlatteE2E.Klick(w, m, "reset-ask", ja: true)).Failed); // nur die Rückfrage der Seite (Beschriftung „Zurücksetzen“ fragt schon)
+            var vor = await PlatteE2E.Klick(w, m, "reset-ask", ja: true); // T-0814 (Rest b): öffnet nur die Rückfrage der Seite – keine eigene Karte (früher zwei Rückfragen); „prog-pflege“ ist eine private Seite, deren einmalige Lesezustimmung bleibt
+            Assert.False(vor.Failed); Assert.DoesNotContain(vor.Karten, k => k.Contains("zurücksetz", StringComparison.OrdinalIgnoreCase)); Assert.All(vor.Karten, k => Assert.Contains("mit privaten Inhalten öffnen und lesen", k));
             var alt = File.ReadAllBytes(file);
             await PlatteE2E.Nein(w, m, "reset-yes", "alle Einstellungen zurücksetzen", file, bak);
             Assert.Equal(alt, File.ReadAllBytes(file));

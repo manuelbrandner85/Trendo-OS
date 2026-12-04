@@ -139,7 +139,7 @@ public partial class MainWindow
         if (OwnVoiceReady) sp.Children.Add(P("• Meine Stimme (Mikrofon) – gelernt", Text, 11.5));
         foreach (var v in voices)
         {
-            var del = new Button { Name = "vb-del-" + v.Id, Content = "🗑", FontSize = 11, Padding = new Thickness(6, 0) };
+            var del = PlatteZiel(new Button { Name = "vb-del-" + v.Id, Content = "🗑", FontSize = 11, Padding = new Thickness(6, 0) }, $"Stimme „{v.Name}“ mit ihren Aufnahmen"); // T-0814
             var id = v.Id; del.Click += (_, _) => { MsVoiceDelete(id); Show(MS); };
             var who = v.Consent.Kind == "person" ? $"Einwilligung {v.Consent.Person} ({v.Consent.Date:dd.MM.yyyy})" : "eigene Stimme";
             sp.Children.Add(new WrapPanel { Children = { new TextBlock { Text = $"• {v.Name} – {who} – {(v.Ready ? "gelernt" : "noch nicht gelernt")} ", Foreground = Text, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center }, del } });

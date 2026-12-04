@@ -202,7 +202,7 @@ public partial class MainWindow
         acts.Children.Add(Act("photo-fav", fav ? "Aus Favoriten nehmen" : "Zu Favoriten", () => { Albums.ToggleFavorite(p.Path); Show("medien"); }, !fav));
         acts.Children.Add(Act("photo-edit", "In Bildbearbeitung öffnen", () => Try("medien", () => { ImgAddImage(p.Path); Show("bild"); })));
         acts.Children.Add(Act("photo-folder", "Im Ordner zeigen", () => Launch(Path.GetDirectoryName(p.Path)!)));
-        if (!_photoAskTrash) acts.Children.Add(Act("photo-trash", "In den Papierkorb …", () => { _photoAskTrash = true; Show("medien"); }));
+        if (!_photoAskTrash) acts.Children.Add(PlatteVorfrage(Act("photo-trash", "In den Papierkorb …", () => { _photoAskTrash = true; Show("medien"); }))); // T-0814: öffnet nur die Rückfrage
         else
         {
             var yes = Act("photo-trash-yes", "Ja, in den Papierkorb", () => Try("medien", () =>

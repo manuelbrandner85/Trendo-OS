@@ -86,7 +86,7 @@ public partial class MainWindow
             {
                 row.Children.Add(Act($"web-seite-hoch-{n}", "↑", () => { WebDesignSite.Move(dir, p, -1); Show("dev"); }));
                 row.Children.Add(Act($"web-seite-runter-{n}", "↓", () => { WebDesignSite.Move(dir, p, 1); Show("dev"); }));
-                row.Children.Add(Act($"web-seite-loeschen-{n}", _wdDeleteAsk == p ? "Wirklich löschen" : "Löschen", () => WebDesignDeletePage(p)));
+                row.Children.Add(PlatteScharf(Act($"web-seite-loeschen-{n}", _wdDeleteAsk == p ? "Wirklich löschen" : "Löschen", () => WebDesignDeletePage(p)), _wdDeleteAsk == p, $"Seite „/{p}“ ({WebDesignSite.TitleOf(dir, p)}) mit allen Übersetzungen – kommt in den Papierkorb des Projekts")); // T-0814: erster Klick fragt nur auf der Seite
             }
             sp.Children.Add(row);
         }

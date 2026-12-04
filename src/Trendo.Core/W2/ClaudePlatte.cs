@@ -82,7 +82,7 @@ public static partial class ClaudeActions
         new("q-add", "eine Datei in die Quarantäne verschieben"),
         new("btn-src-runtimes-clean", "nicht mehr gebrauchte Laufzeiten löschen"),
         new("wiz-img-write", "das Abbild auf einen USB-Stick schreiben (alles auf dem Stick wird gelöscht)"),
-        new("wiz-img-finish", "das heruntergeladene Abbild löschen"),
+        new("wiz-img-finish", "das heruntergeladene Abbild löschen und Trendo von diesem PC entfernen"), // T-0814: die Karte nannte nur das Abbild
         // Spiele
         new("fp-clean-yes", "alte Spiel-Fassungen löschen"),
         new("game-mixamo-signout", "die Mixamo-Anmeldung auf diesem PC löschen"),
