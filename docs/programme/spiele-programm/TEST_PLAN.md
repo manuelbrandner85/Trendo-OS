@@ -1,8 +1,8 @@
 # Spiele bauen – Testplan
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.131 (Stand 35003bf)
 
-107 Tests sprechen dieses Programm an.
+119 Tests sprechen dieses Programm an.
 
 - Automatik: Claude erhält im Studio die Anweisung, sein Team ohne Rückfrage einzusetzen
 - Automatik: Fachleute stehen ab Start auf „Automatisch“, die KI bekommt die Engine-Anweisung, Übernehmen hält die Wahl fest und zeigt sie
@@ -104,6 +104,18 @@ Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-program
 - T-0764 B: Kind – Spiele-Bibliothek startet weder Godot noch den Emulator; Kittl über Claude fragt und öffnet nichts
 - T-0764 B: Kind – Unreal kompilieren/prüfen und „Spielen (Unreal)“ starten nichts (Build.bat, UnrealEditor-Cmd, Editor)
 - T-0808 Korrektur H1: MCP-Werkzeug „exportieren“ überschreibt keine vorhandene Datei – zweiter Export bekommt „name (2)“
+- T-0813 K1 M2 Editor: Claude ändert den Text und drückt „Speichern“ – Karte nennt die Datei (Nein → byte-gleich, Ja → gespeichert); ohne Änderung durch Claude keine Rückfrage
+- T-0813 K1 S1 Grundriss „3D (OBJ)“: schreibt .obj UND .mtl – ist nur die .mtl schon da, fragt Claude und nennt sie (Nein → byte-gleich, Ja → neu)
+- T-0813 K1 S1 Rezepte „Kochbuch“: schreibt „Titel – Kochbuch.pdf“ – liegt diese Datei schon da, fragt Claude (Nein → byte-gleich, Ja → neu geschrieben)
+- T-0813 K1 S1 Werkzeug „exportieren“ mit Einkaufsliste: „Liste – Einkaufsliste.txt“ ist schon da – sie bleibt byte-gleich, Claude bekommt einen freien Namen
+- T-0813 K1 S2 Plan-Weg: Schritt 1 setzt den alten Titel, Schritt 2 exportiert – direkt vor dem Klick wird neu geprüft: die bearbeitete Exportdatei wird nur nach „Ja, machen“ überschrieben
+- T-0813 K2 M-a Bildstudio „Neuestes Bild (.png)“: schreibt auch „….png.json“ – liegt nur diese Begleitdatei schon da, fragt Claude und nennt sie (Nein → byte-gleich, Ja → neu)
+- T-0813 K2 N1 Film „Drehbuch (PDF)“: eine vorhandene „Titel.typ“ der Person neben dem PDF bleibt byte-gleich – beim ersten Export und beim Überschreiben nach „Ja“
+- T-0813 K2 N2 Editor: Claude ändert den Text, klickt „Rückgängig“, „Wiederholen“ und „Speichern“ – die Karte kommt trotzdem (Nein → byte-gleich)
+- T-0813 K2 N2 Editor: Claude ändert, die Person macht es ganz rückgängig → Claudes „Speichern“ ohne Karte (schreibt nur den alten Inhalt); nur teilweise zurück → Karte
+- T-0813 K2 Plan-Weg: ändert sich das Exportziel, während die Karte offen ist (Titel umbenannt), fragt Trendo nach „Ja“ erneut und nennt die neue Datei – „Nein“ lässt beide byte-gleich
+- T-0813 Korrektur 1 (M1): Knöpfe, die aus eingetipptem Text einen Dateinamen bilden (Typst-Brief, DIN-Brief, SRT-Kopie), ersetzen keine frühere Datei – freier Name „…-2“
+- T-0813 Prüfung Editor (keine Lücke): Pfadfelder sind schreibgeschützt – Claude kann keinen Ort eintippen; „Speichern unter“/„Speichern“ schreiben nur die eigene offene Datei, eine fremde Datei bleibt byte-gleich
 - Team: KI-Antwort nur mit Fragen ändert nichts, bis eine Antwort gewählt ist
 - Tiled-Ausgabe: Plattform-Spiel mit 2 Leveln → 2 .tmj + Kachelbild + Welt; Level 1 zurückgelesen gleich; Münzwert aus Level 2 steht am Objekt
 - U1/U2: Rat-Modus umschalten, „Am Auftrag“ zeigt Fachleute, die Team-Anweisung enthält sie

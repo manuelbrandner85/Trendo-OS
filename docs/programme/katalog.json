@@ -76,9 +76,9 @@
       "src/Trendo.App/MainWindow.Bewerbung.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 8 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 43,
+    "WarmMs": 47,
     "WindowsOnly": []
   },
   {
@@ -365,9 +365,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/w1/pc/README.md; Lauf: 46 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 106,
+    "WarmMs": 130,
     "WindowsOnly": []
   },
   {
@@ -450,9 +450,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 30 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 21,
+    "WarmMs": 23,
     "WindowsOnly": []
   },
   {
@@ -607,9 +607,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 8 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -760,9 +760,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 11 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 18,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -968,7 +968,7 @@
       "src/Trendo.App/MainWindow.Pim.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 26 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 23,
     "WindowsOnly": []
@@ -1133,9 +1133,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 12 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 25,
+    "WarmMs": 17,
     "WindowsOnly": []
   },
   {
@@ -1285,9 +1285,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 12 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 12,
+    "WarmMs": 14,
     "WindowsOnly": []
   },
   {
@@ -1343,9 +1343,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 9 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 11,
+    "WarmMs": 15,
     "WindowsOnly": []
   },
   {
@@ -1409,9 +1409,9 @@
       "src/Trendo.App/MainWindow.Karten.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 7 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 11,
+    "WarmMs": 14,
     "WindowsOnly": []
   },
   {
@@ -1648,16 +1648,17 @@
       "T-0302: Fotos nach Monaten, Klick/Strg-Klick wählt, Album + Favoriten, Doppelklick groß mit ← →/Esc, Papierkorb nur nach Ja, Doppelte gefunden",
       "T-0306: Musik – Album öffnen und abspielen, Fortschritt/Pause, Titelende spielt den nächsten, Wiederholen, Springen per Leiste, Warteschlange, Liste anlegen und füllen",
       "T-0731 (UI): Musik ohne mpv – MP3 spielt eingebaut bis zum Titelende; FLAC ohne Player meldet BLOCKIERT mit „Player einrichten“",
-      "T-0731 Gegenprüfung (UI): beschädigte MP3 im Musik-Player – Meldung „beschädigt … Titel ist beendet“ in der Leiste, Wiedergabe steht, Trendo läuft weiter"
+      "T-0731 Gegenprüfung (UI): beschädigte MP3 im Musik-Player – Meldung „beschädigt … Titel ist beendet“ in der Leiste, Wiedergabe steht, Trendo läuft weiter",
+      "T-0813 E2E Fotoalbum: Foto in den Papierkorb – Nein: alle Fotos byte-gleich; Ja: genau das geöffnete Foto weg; Karte nennt den Dateinamen (Windows-Papierkorb ersetzt)"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Helfer.cs",
       "src/Trendo.App/MainWindow.Sys02.cs"
     ],
-    "Status": "IMPLEMENTED / Test TESTED (Lauf: 31 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IMPLEMENTED / Test TESTED (Lauf: 32 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -1913,9 +1914,9 @@
       "src/Trendo.App/MainWindow.Sys02.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 24 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 8,
     "WindowsOnly": []
   },
   {
@@ -2151,9 +2152,9 @@
       "src/Trendo.App/MainWindow.Sys02.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 24 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -2248,9 +2249,9 @@
       "src/Trendo.App/MainWindow.W4Suite.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 10 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 26,
+    "WarmMs": 24,
     "WindowsOnly": []
   },
   {
@@ -2332,9 +2333,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 33 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 12,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -2399,9 +2400,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 12,
+    "WarmMs": 15,
     "WindowsOnly": []
   },
   {
@@ -2657,9 +2658,9 @@
       "src/Trendo.App/MainWindow.Sys10.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 22 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 12,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -2894,7 +2895,7 @@
       "src/Trendo.App/MainWindow.Sys10.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 29 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 10,
     "WindowsOnly": []
@@ -3164,9 +3165,9 @@
       "src/Trendo.App/MainWindow.Sys10.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 30 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 17,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -3451,9 +3452,9 @@
       "src/Trendo.App/MainWindow.Tabelle.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 42 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 39,
+    "WarmMs": 18,
     "WindowsOnly": []
   },
   {
@@ -3802,6 +3803,9 @@
       "T-0806 N1: Rechtschreibvorschläge im Rechtsklick (nur das Wort an der Stelle) und „Zum Wörterbuch hinzufügen“ – derselbe Weg wie die Prüfleiste; Claude erreicht den Vorschlag als Eintrag",
       "T-0806 N2: Code mit KI – derselbe Dateibaum-Rechtsklick: Umbenennen der offenen Datei, Neue Datei; Claude erreicht die Einträge und legt per Plan eine Datei an",
       "T-0808 Plan-Weg: Claude plant „\uD83D\uDDD1“ bei Meine Exporte – auch im Modus „ohne Klicks“ erst die Plan-Karte mit „⚠ ändert Dateien: …“; vor „Ausführen“ bleibt die Datei, danach liegt sie im Papierkorb",
+      "T-0813 K1 S2 Plan-Weg: Schritt 1 setzt den alten Titel, Schritt 2 exportiert – direkt vor dem Klick wird neu geprüft: die bearbeitete Exportdatei wird nur nach „Ja, machen“ überschrieben",
+      "T-0813 K2 Plan-Weg: ändert sich das Exportziel, während die Karte offen ist (Titel umbenannt), fragt Trendo nach „Ja“ erneut und nennt die neue Datei – „Nein“ lässt beide byte-gleich",
+      "T-0813 K4 S1 Editor (Profi), Plan-Weg: die Plan-Karte nennt „andere.txt wird ersetzt“; ändert die Person danach das Ziel auf eine andere vorhandene Datei, kommt vor dem Klick die Karte – „Nein“ lässt beide byte-gleich",
       "Text F3: 1.-Liste, Enter und Tab rückt ein (a), Tab noch einmal (i.), Umschalt+Tab zurück; ⇤/⇥-Knöpfe; Rückgängig; Tab ohne Liste ändert nichts",
       "Text F3: „Formatierung löschen“ – erst nur das Markierte, ohne Markierung der ganze Absatz (Absatzart, Ausrichtung zurück)",
       "Unterlagen: nur Freigegebenes geht an Claude (als Datei im Projekt); passende Unterlagen werden vorgeschlagen – erst nach Ja",
@@ -3816,10 +3820,10 @@
       "src/Trendo.App/MainWindow.Sys10.cs",
       "src/Trendo.App/MainWindow.Text.cs"
     ],
-    "Status": "IMPLEMENTED / Test TESTED (Lauf: 124 bestanden · 3 übersprungen · 0 fehlgeschlagen · 1 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IMPLEMENTED / Test TESTED (Lauf: 127 bestanden · 3 übersprungen · 0 fehlgeschlagen · 1 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 24,
+    "WarmMs": 22,
     "WindowsOnly": []
   },
   {
@@ -3883,9 +3887,9 @@
       "src/Trendo.App/MainWindow.Vertraege.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 7 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -3995,9 +3999,9 @@
       "src/Trendo.App/MainWindow.W5Finance.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 18 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 42,
+    "WarmMs": 35,
     "WindowsOnly": []
   },
   {
@@ -4150,9 +4154,9 @@
       "src/Trendo.App/MainWindow.W5Business.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 13 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 12,
+    "WarmMs": 15,
     "WindowsOnly": []
   },
   {
@@ -4220,7 +4224,7 @@
       "src/Trendo.App/MainWindow.PodStudio.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 19 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []
@@ -4293,9 +4297,9 @@
       "src/Trendo.App/MainWindow.KreativStudios2.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 6 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 11,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -4383,9 +4387,9 @@
       "src/Trendo.App/MainWindow.KreativStudios2.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 15 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 14,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -4482,7 +4486,7 @@
       "src/Trendo.App/MainWindow.ComicStudio.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 12,
     "WindowsOnly": []
@@ -4501,6 +4505,7 @@
       "FilmBreakdowns",
       "ShotPlan",
       "FilmCut",
+      "TempDir",
       "TypstDoc"
     ],
     "Tools": [
@@ -4530,6 +4535,8 @@
     ],
     "Dependencies": [
       "FFmpeg",
+      "LibreOffice (optional)",
+      "whisper (Spracherkennung)",
       "OBS Studio (optional)"
     ],
     "Ui": [
@@ -4555,9 +4562,9 @@
       "src/Trendo.App/MainWindow.FilmStudio.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 8 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -4619,7 +4626,7 @@
       "src/Trendo.App/MainWindow.KreativStudios2.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 3 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 9,
     "WindowsOnly": []
@@ -4793,9 +4800,9 @@
       "src/Trendo.App/MainWindow.W4Assets.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 17 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 11,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -5010,7 +5017,7 @@
       "src/Trendo.App/MainWindow.ProgMode.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 47 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 9,
     "WindowsOnly": []
@@ -5085,7 +5092,7 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []
@@ -5347,15 +5354,16 @@
       "T-0726 A9: Live streamen – Text in der Zelle mit Fokus ist nach der Tipp-Pause gespeichert (Fenster zu ohne Verlassen → da) und ein Rückgängig-Schritt; Unfertiges wartet",
       "T-0728 C6: Ergebnisse der Rechner (LiveCalc) in Gold, nicht blau",
       "T-0746 ECHT Live streamen: App sendet an lokalen RTMP-Empfänger (127.0.0.1), verbindet nach Abbruch neu, ffprobe liest die Aufzeichnung (nur mit TRENDO_ECHT_STREAM)",
+      "T-0813 Korrektur 1 (M1): Knöpfe, die aus eingetipptem Text einen Dateinamen bilden (Typst-Brief, DIN-Brief, SRT-Kopie), ersetzen keine frühere Datei – freier Name „…-2“",
       "mediamtx-Oberfläche: Sendeserver starten → OBS-Adresse und Ansehen-Adresse, nur 127.0.0.1; beenden; unsicherer Name abgelehnt"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Spec15.cs"
     ],
-    "Status": "IMPLEMENTED / Test TESTED (Lauf: 36 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IMPLEMENTED / Test TESTED (Lauf: 37 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 67,
+    "WarmMs": 66,
     "WindowsOnly": []
   },
   {
@@ -5428,7 +5436,7 @@
       "src/Trendo.App/MainWindow.KreativStudios.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 7 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []
@@ -5505,7 +5513,7 @@
       "src/Trendo.App/MainWindow.PodcastStudio.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 11 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 11,
     "WindowsOnly": []
@@ -5812,6 +5820,7 @@
       "T-0792 N12 Musik-Cover: auch der zweite Versuch nach der Musik-KI-Pause meldet „keine Grafikkarte“",
       "T-0794 (3): Cover-Warnung in Sicht – „Idee des Tages“ bleibt im sichtbaren Bereich",
       "T-0808 Runde 2 (H1): Trendo Musik „⋯“ – Untereinträge von Playlist/Album/Arbeitsbereich haben feste Namen (ms-menu-<n>-<menü>-<id>), kein unbenannter Eintrag",
+      "T-0813 E2E Trendo Musik: Lied löschen – Nein: Liedbibliothek und Audiodatei byte-gleich; Ja: Lied weg, Datei im Papierkorb (ersetzt); Karte nennt den Titel",
       "Trendo Musik DAW: Transportleiste zeigt Takt 1.1 und Tempo, Arrangement mit Abschnitten, Text und Gesang/Begleitung; Fortschritt bewegt Takt-Anzeige; Mischpult legt Mehrspur-Projekt mit den Spuren an",
       "Trendo Musik Profi: Liedtext läuft mit (laufende Zeile gold), Zeile anklicken springt dorthin; Raster mit Tonart, Tonleiter, Takten; Fassungen A/B an gleicher Stelle",
       "Trendo Musik „＋ Eigene Aufnahme“: Dialog bietet MP3, M4A, AAC, OPUS, WMA, MP4 … an; M4A und MP4 werden echt in WAV umgewandelt und landen in der Bibliothek; Datei ohne Ton wird gemeldet",
@@ -5825,10 +5834,10 @@
       "Y1: YouTube-Link → Titel/Interpret per oEmbed (kein Download), Stil aus dem Web, Titel vorgeschlagen, Profi-Modus; falscher Link = Hinweis"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/echtlauf/2026-11-16/acestep.log; Lauf: 79 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/echtlauf/2026-11-16/acestep.log; Lauf: 80 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 26,
+    "WarmMs": 45,
     "WindowsOnly": []
   },
   {
@@ -5886,7 +5895,7 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 15 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 7,
     "WindowsOnly": []
@@ -6262,9 +6271,9 @@
       "src/Trendo.App/MainWindow.W4Media.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 25 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -6602,9 +6611,9 @@
       "src/Trendo.App/MainWindow.W4Media.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 24 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -6949,9 +6958,9 @@
       "src/Trendo.App/MainWindow.W4Media.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 14 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 48,
+    "WarmMs": 50,
     "WindowsOnly": []
   },
   {
@@ -7324,9 +7333,9 @@
       "src/Trendo.App/MainWindow.W4Media.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 50 bestanden · 0 übersprungen · 0 fehlgeschlagen · 2 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -7523,9 +7532,9 @@
       "src/Trendo.App/MainWindow.Spec04.cs"
     ],
     "Status": "Studio entfernt, nicht mehr angeboten – kein gültiger Prüfstand (Register: IMPLEMENTED / Test TESTED (Lauf: 16 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf))",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 35,
+    "WarmMs": 33,
     "WindowsOnly": []
   },
   {
@@ -7943,9 +7952,9 @@
       "src/Trendo.App/MainWindow.W4Studio3D.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 59 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 39,
+    "WarmMs": 42,
     "WindowsOnly": []
   },
   {
@@ -8301,9 +8310,9 @@
       "src/Trendo.App/MainWindow.W4Studio3D.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 32 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 12,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -8689,9 +8698,9 @@
       "src/Trendo.App/MainWindow.W4Studio3D.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 39 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 90,
+    "WarmMs": 58,
     "WindowsOnly": []
   },
   {
@@ -8904,9 +8913,9 @@
       "src/Trendo.App/MainWindow.Spec09.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 30 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 13,
+    "WarmMs": 15,
     "WindowsOnly": []
   },
   {
@@ -9120,7 +9129,7 @@
       "src/Trendo.App/MainWindow.Spec09.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 27 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 9,
     "WindowsOnly": []
@@ -9214,7 +9223,7 @@
       "src/Trendo.App/MainWindow.ConsolePort.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 12 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []
@@ -9609,6 +9618,18 @@
       "T-0764 B: Kind – Spiele-Bibliothek startet weder Godot noch den Emulator; Kittl über Claude fragt und öffnet nichts",
       "T-0764 B: Kind – Unreal kompilieren/prüfen und „Spielen (Unreal)“ starten nichts (Build.bat, UnrealEditor-Cmd, Editor)",
       "T-0808 Korrektur H1: MCP-Werkzeug „exportieren“ überschreibt keine vorhandene Datei – zweiter Export bekommt „name (2)“",
+      "T-0813 K1 M2 Editor: Claude ändert den Text und drückt „Speichern“ – Karte nennt die Datei (Nein → byte-gleich, Ja → gespeichert); ohne Änderung durch Claude keine Rückfrage",
+      "T-0813 K1 S1 Grundriss „3D (OBJ)“: schreibt .obj UND .mtl – ist nur die .mtl schon da, fragt Claude und nennt sie (Nein → byte-gleich, Ja → neu)",
+      "T-0813 K1 S1 Rezepte „Kochbuch“: schreibt „Titel – Kochbuch.pdf“ – liegt diese Datei schon da, fragt Claude (Nein → byte-gleich, Ja → neu geschrieben)",
+      "T-0813 K1 S1 Werkzeug „exportieren“ mit Einkaufsliste: „Liste – Einkaufsliste.txt“ ist schon da – sie bleibt byte-gleich, Claude bekommt einen freien Namen",
+      "T-0813 K1 S2 Plan-Weg: Schritt 1 setzt den alten Titel, Schritt 2 exportiert – direkt vor dem Klick wird neu geprüft: die bearbeitete Exportdatei wird nur nach „Ja, machen“ überschrieben",
+      "T-0813 K2 M-a Bildstudio „Neuestes Bild (.png)“: schreibt auch „….png.json“ – liegt nur diese Begleitdatei schon da, fragt Claude und nennt sie (Nein → byte-gleich, Ja → neu)",
+      "T-0813 K2 N1 Film „Drehbuch (PDF)“: eine vorhandene „Titel.typ“ der Person neben dem PDF bleibt byte-gleich – beim ersten Export und beim Überschreiben nach „Ja“",
+      "T-0813 K2 N2 Editor: Claude ändert den Text, klickt „Rückgängig“, „Wiederholen“ und „Speichern“ – die Karte kommt trotzdem (Nein → byte-gleich)",
+      "T-0813 K2 N2 Editor: Claude ändert, die Person macht es ganz rückgängig → Claudes „Speichern“ ohne Karte (schreibt nur den alten Inhalt); nur teilweise zurück → Karte",
+      "T-0813 K2 Plan-Weg: ändert sich das Exportziel, während die Karte offen ist (Titel umbenannt), fragt Trendo nach „Ja“ erneut und nennt die neue Datei – „Nein“ lässt beide byte-gleich",
+      "T-0813 Korrektur 1 (M1): Knöpfe, die aus eingetipptem Text einen Dateinamen bilden (Typst-Brief, DIN-Brief, SRT-Kopie), ersetzen keine frühere Datei – freier Name „…-2“",
+      "T-0813 Prüfung Editor (keine Lücke): Pfadfelder sind schreibgeschützt – Claude kann keinen Ort eintippen; „Speichern unter“/„Speichern“ schreiben nur die eigene offene Datei, eine fremde Datei bleibt byte-gleich",
       "Team: KI-Antwort nur mit Fragen ändert nichts, bis eine Antwort gewählt ist",
       "Tiled-Ausgabe: Plattform-Spiel mit 2 Leveln → 2 .tmj + Kachelbild + Welt; Level 1 zurückgelesen gleich; Münzwert aus Level 2 steht am Objekt",
       "U1/U2: Rat-Modus umschalten, „Am Auftrag“ zeigt Fachleute, die Team-Anweisung enthält sie",
@@ -9621,8 +9642,8 @@
       "src/Trendo.App/MainWindow.ProgGame.cs",
       "src/Trendo.App/MainWindow.W4Game.cs"
     ],
-    "Status": "IMPLEMENTED / Test TESTED (Lauf: 107 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IMPLEMENTED / Test TESTED (Lauf: 119 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 12,
     "WindowsOnly": []
@@ -9971,9 +9992,9 @@
       "src/Trendo.App/MainWindow.W4Game.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 36 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 28,
+    "WarmMs": 33,
     "WindowsOnly": []
   },
   {
@@ -10181,9 +10202,9 @@
       "src/Trendo.App/MainWindow.Spec14.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 26 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -10412,9 +10433,9 @@
       "src/Trendo.App/MainWindow.Spec10.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 25 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 45,
+    "WarmMs": 54,
     "WindowsOnly": []
   },
   {
@@ -10620,9 +10641,9 @@
       "src/Trendo.App/MainWindow.Spec13.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 22 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 13,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -10809,9 +10830,9 @@
       "src/Trendo.App/MainWindow.Spec02.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 19 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 11,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -11004,7 +11025,7 @@
       "src/Trendo.App/MainWindow.Spec03.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 26 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []
@@ -11210,9 +11231,9 @@
       "src/Trendo.App/MainWindow.Spec01.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 31 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 12,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -11289,9 +11310,9 @@
       "src/Trendo.App/MainWindow.QuizKurse.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 13,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -11472,9 +11493,9 @@
       "src/Trendo.App/MainWindow.Spec06.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 18 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -11531,7 +11552,7 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 11 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []
@@ -11730,7 +11751,7 @@
       "src/Trendo.App/MainWindow.Spec05.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 27 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 9,
     "WindowsOnly": []
@@ -11797,9 +11818,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 18 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 12,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -11861,9 +11882,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 11 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -11919,9 +11940,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 11,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -12000,9 +12021,9 @@
       "src/Trendo.App/MainWindow.QuizKurse.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -12086,9 +12107,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 17 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -12161,11 +12182,13 @@
       "T-0787 R3-6: Sperre schon vor dem Dateidialog – ein zweiter Klick auf „Rezept öffnen …“ öffnet keinen zweiten Dialog",
       "T-0787 Rezepte: leeres Buch → „Erstes Rezept anlegen“ → Name, Zutaten, Schritte tippen → Tabelle mit Gramm/kcal → für 8 anzeigen und übernehmen (ein Rückgängig-Schritt) → PDF, JSON-LD, HTML, DOCX",
       "T-0787 Wochenplan und Einkaufsliste über die Oberfläche: Rezept aus Text, auf Tage legen, Liste zusammengefasst, abhaken, eigener Eintrag, Rechtsklick „auf Freitag“, Export PDF und CSV",
-      "T-0801 P7 (Befund T-0787): in „Einfach“ nach „Mehr Werkzeuge“ passt die Kopfzeile bei 1600 px – die Stufenwahl ragt nicht rechts hinaus und ist echt klickbar"
+      "T-0801 P7 (Befund T-0787): in „Einfach“ nach „Mehr Werkzeuge“ passt die Kopfzeile bei 1600 px – die Stufenwahl ragt nicht rechts hinaus und ist echt klickbar",
+      "T-0813 K1 S1 Rezepte „Kochbuch“: schreibt „Titel – Kochbuch.pdf“ – liegt diese Datei schon da, fragt Claude (Nein → byte-gleich, Ja → neu geschrieben)",
+      "T-0813 K1 S1 Werkzeug „exportieren“ mit Einkaufsliste: „Liste – Einkaufsliste.txt“ ist schon da – sie bleibt byte-gleich, Claude bekommt einen freien Namen"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test TESTED (Lauf: 13 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 15 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 9,
     "WindowsOnly": []
@@ -12226,7 +12249,7 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED (Beleg reports/pc-t0003/UEBERSICHT.md; Lauf: 14 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 15,
     "WindowsOnly": []
@@ -12316,9 +12339,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 25 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -12376,14 +12399,15 @@
       "T-0201: Datei aufs Feld oder aufs Studio ziehen füllt das passende Feld",
       "T-0711 Wissen: Seiten-Editor – Rückgängig, Notsicherung, Karte öffnet den Editor mit dem Entwurf",
       "T-0725 Wissen merken: „Als Markdown sichern …“ schreibt je Seite eine .md, „Einlesen“ in einem frischen Trendo holt alle Seiten mit Verweisen zurück",
+      "T-0813 E2E Wissen: Seite in den Papierkorb – Nein: Wissensdateien byte-gleich; Ja: Seite weg; Karte nennt den Titel",
       "W3: Wissensnetz – Seiten als Punkte, [[Verweise]] als Linien (ungerichtet, ohne Doppelte, fehlende Ziele nicht), Klick öffnet die Seite; leer mit Leerzustand",
       "Wochenrückblick UI: Knopf öffnet den Rückblick mit Kacheln und Lerntagen, KI-Zusammenfassung (ersetzt) erscheint, „Als Seite speichern“ legt die Seite an"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED (Beleg reports/pc-t0003/UEBERSICHT.md; Lauf: 11 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IMPLEMENTED / Test PC_VERIFIED (Beleg reports/pc-t0003/UEBERSICHT.md; Lauf: 12 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 12,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -12451,7 +12475,7 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 13 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 9,
     "WindowsOnly": []
@@ -12580,9 +12604,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED (Beleg reports/pc-t0003/UEBERSICHT.md; Lauf: 22 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 20,
+    "WarmMs": 18,
     "WindowsOnly": []
   },
   {
@@ -12654,9 +12678,9 @@
       "src/Trendo.App/MainWindow.KreativStudios4.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 4 bestanden · 3 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -12738,15 +12762,16 @@
       "T-0790 M2b Szenenbilder (Videos mit KI): ohne Grafikkarte Warnung mit Dauer, „Abbrechen“ – keine weiteren Szenen",
       "T-0790 M3/N4: Musikvideo mit zugelassenem SDXL Turbo – Lizenzhinweis im Bereich und in der Abschlussmeldung, Herkunft neben Figuren- und Startbild",
       "T-0790 M3: Claude-Ausweichweg „bild“ mit zugelassenem SDXL Turbo – Bild entsteht, die Rückmeldung trägt den Lizenzhinweis; mit FLUX.2 klein keiner",
-      "T-0790 N6: nur die gekennzeichneten T-0790-Hinweise bleiben in „Einfach“ ungekürzt – ältere „…-license“-Elemente wie auf main"
+      "T-0790 N6: nur die gekennzeichneten T-0790-Hinweise bleiben in „Einfach“ ungekürzt – ältere „…-license“-Elemente wie auf main",
+      "T-0813 K2 M-a Bildstudio „Neuestes Bild (.png)“: schreibt auch „….png.json“ – liegt nur diese Begleitdatei schon da, fragt Claude und nennt sie (Nein → byte-gleich, Ja → neu)"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.KreativStudios2.cs"
     ],
-    "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/echtlauf/2026-11-16/sdcli.log; Lauf: 16 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/echtlauf/2026-11-16/sdcli.log; Lauf: 17 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 11,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -12842,9 +12867,9 @@
       "src/Trendo.App/MainWindow.KreativStudios4.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 27 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -12920,9 +12945,9 @@
       "src/Trendo.App/MainWindow.KreativStudios3.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 13 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 9,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -13005,9 +13030,9 @@
       "src/Trendo.App/MainWindow.W5Fusion.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 15 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 13,
+    "WarmMs": 15,
     "WindowsOnly": []
   },
   {
@@ -13072,9 +13097,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 10 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 13,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -13164,9 +13189,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 16 bestanden · 2 übersprungen · 0 fehlgeschlagen · 1 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 16,
+    "WarmMs": 15,
     "WindowsOnly": []
   },
   {
@@ -13242,9 +13267,9 @@
       "src/Trendo.App/MainWindow.Skills.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 5 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 11,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -13309,9 +13334,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 7 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 38,
+    "WarmMs": 22,
     "WindowsOnly": []
   },
   {
@@ -13416,7 +13441,7 @@
       "src/Trendo.App/MainWindow.Connections.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 6 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 21,
     "WindowsOnly": []
@@ -13490,7 +13515,7 @@
       "src/Trendo.App/MainWindow.KreativStudios3.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 6 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []
@@ -13559,9 +13584,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 8 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 12,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -13639,9 +13664,9 @@
       "src/Trendo.App/MainWindow.Skills.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 8 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 18,
+    "WarmMs": 26,
     "WindowsOnly": []
   },
   {
@@ -13709,7 +13734,7 @@
       "src/Trendo.App/MainWindow.KreativStudios3.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 5 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []
@@ -13786,7 +13811,7 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED (Beleg reports/pc-t0003/UEBERSICHT.md; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 16,
     "WindowsOnly": []
@@ -13906,7 +13931,7 @@
       "src/Trendo.App/MainWindow.KiLibrary.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 18 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 14,
     "WindowsOnly": []
@@ -14000,9 +14025,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 21 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 32,
+    "WarmMs": 21,
     "WindowsOnly": []
   },
   {
@@ -14069,9 +14094,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 8 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 13,
+    "WarmMs": 14,
     "WindowsOnly": []
   },
   {
@@ -14152,9 +14177,9 @@
       "src/Trendo.App/MainWindow.KreativStudios4.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 9 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -14229,9 +14254,9 @@
       "src/Trendo.App/MainWindow.KreativStudios4.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -14287,7 +14312,7 @@
       "src/Trendo.App/MainWindow.KreativStudios.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 3 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
     "WarmMs": 9,
     "WindowsOnly": []
@@ -14367,9 +14392,9 @@
       "src/Trendo.App/MainWindow.KreativStudios3.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 5 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -14506,9 +14531,9 @@
       "src/Trendo.App/MainWindow.W4Builder.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 36 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 17,
+    "WarmMs": 14,
     "WindowsOnly": []
   },
   {
@@ -14583,9 +14608,9 @@
       "src/Trendo.App/MainWindow.W5CleanRoom.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 15 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -14694,9 +14719,9 @@
       "src/Trendo.App/MainWindow.W4Oss.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 33 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -14776,9 +14801,9 @@
       "src/Trendo.App/MainWindow.W5Ext.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 11 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -14965,9 +14990,9 @@
       "src/Trendo.App/MainWindow.W4Dev.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 67 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 46,
+    "WarmMs": 34,
     "WindowsOnly": [
       "cmd.exe"
     ]
@@ -15025,9 +15050,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED (Beleg reports/pc-t0003/UEBERSICHT.md; Lauf: 10 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 27,
+    "WarmMs": 22,
     "WindowsOnly": []
   },
   {
@@ -15081,9 +15106,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED (Beleg reports/pc-t0003/UEBERSICHT.md; Lauf: 12 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 8,
+    "WarmMs": 7,
     "WindowsOnly": []
   },
   {
@@ -15142,7 +15167,7 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED (Beleg reports/pc-t0003/UEBERSICHT.md; Lauf: 11 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 11,
     "WindowsOnly": []
@@ -15195,13 +15220,14 @@
       "T-0681 Sicherung UI: gesperrte Datei → „Unvollständig“ in Meldung und Liste; beschädigte Sicherung steht als solche da und wird beim Wiederherstellen übersprungen",
       "T-0754 Gegenprüfung 4: Studienwissen CORE-11 verspricht keine Passwortverwaltung",
       "T-0754 UI: Sicherung zeigt deutlich „nicht verschlüsselt“, Ordner und „Ordner öffnen“; Meldung nach dem Sichern sagt es; Ampel gelb; Studio verspricht keine Passwortverwaltung",
-      "T-0764 (14.): Kind – „Sicherung wiederherstellen“ ist gesperrt (Rolle und Dateien bleiben); Erwachsene stellen wieder her"
+      "T-0764 (14.): Kind – „Sicherung wiederherstellen“ ist gesperrt (Rolle und Dateien bleiben); Erwachsene stellen wieder her",
+      "T-0813 E2E Sicherung: „Ja, zurückholen“ einer Einzeldatei – Nein: heutige Fassung byte-gleich; Ja: Fassung aus der Sicherung; Karte nennt die Datei"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test PC_VERIFIED (Beleg reports/pc-t0003/UEBERSICHT.md; Lauf: 12 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IMPLEMENTED / Test PC_VERIFIED (Beleg reports/pc-t0003/UEBERSICHT.md; Lauf: 13 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 8,
     "WindowsOnly": []
   },
   {
@@ -15479,9 +15505,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/w1/pc/README.md; Lauf: 19 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 24,
+    "WarmMs": 20,
     "WindowsOnly": []
   },
   {
@@ -15733,7 +15759,7 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/w1/pc/README.md; Lauf: 15 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 10,
     "WindowsOnly": []
@@ -16023,9 +16049,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/w1/pc/README.md; Lauf: 10 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 26,
+    "WarmMs": 29,
     "WindowsOnly": []
   },
   {
@@ -16265,9 +16291,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/w1/pc/README.md; Lauf: 14 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 8,
+    "WarmMs": 7,
     "WindowsOnly": []
   },
   {
@@ -16511,9 +16537,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/w1/pc/README.md; Lauf: 19 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 8,
+    "WarmMs": 7,
     "WindowsOnly": []
   },
   {
@@ -16786,9 +16812,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/w1/pc/README.md; Lauf: 38 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 7,
+    "WarmMs": 6,
     "WindowsOnly": []
   },
   {
@@ -17024,9 +17050,9 @@
       "src/Trendo.App/MainWindow.Sys03.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 19 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 20,
+    "WarmMs": 31,
     "WindowsOnly": []
   },
   {
@@ -17257,13 +17283,14 @@
       "SYS-03: Browser werden über bekannte Pfade gefunden; riskante und unfertige Downloads erkannt",
       "SYS-03: Dock-Symbol öffnet „Downloads & Links“; Adresse öffnet im Standard-Browser, javascript: abgelehnt; offline gesperrt",
       "T-0755 SYS-03 UI: „Downloads & Links“ – echter HTTP-Download (lokaler Testserver) zeigt SHA-256, vergleicht mit der Angabe, Anhalten/Fortsetzen, Verlauf bleibt; Links sammeln und im Standard-Browser öffnen",
-      "T-0755 SYS-03: SHA-256 wird immer berechnet, Verlauf bleibt nach „Fertige aus der Liste nehmen“ und über Neustart; Links sammeln ohne Doppelte"
+      "T-0755 SYS-03: SHA-256 wird immer berechnet, Verlauf bleibt nach „Fertige aus der Liste nehmen“ und über Neustart; Links sammeln ohne Doppelte",
+      "T-0813 E2E Netz prüfen: „In Quarantäne“ – Nein: Datei byte-gleich am Ort; Ja: weggesperrt (nicht mehr am Ort); Karte nennt die Datei"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys03.cs"
     ],
-    "Status": "IMPLEMENTED / Test TESTED (Lauf: 18 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IMPLEMENTED / Test TESTED (Lauf: 19 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 13,
     "WindowsOnly": []
@@ -17320,9 +17347,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED (Beleg reports/pc-t0003/UEBERSICHT.md; Lauf: 11 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 12,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -17377,7 +17404,7 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (PC_VERIFIED zurückgenommen: echter Stick-Auswurf nie gelaufen; Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 8,
     "WindowsOnly": []
@@ -17455,9 +17482,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (PC_VERIFIED zurückgenommen: kein echtes Android-Gerät, adb und Bluetooth nachgebaut; Lauf: 21 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 35,
+    "WarmMs": 32,
     "WindowsOnly": []
   },
   {
@@ -17505,6 +17532,7 @@
     "Tests": [
       "SYS-11/X-09: Apps hat genau eine Unterebene; Programme und Speicher-Seite öffnen",
       "Speicherplatz-Karte UI: Ordner einlesen, Kachel anklicken wählt, zweiter Klick geht hinein, Papierkorb erst nach Ja",
+      "T-0813 E2E Speicherplatz: „In den Papierkorb“ eines Ordners – Nein: Ordner byte-gleich; Ja: genau dieser Ordner im Papierkorb; Karte nennt den Pfad (Windows-Papierkorb ersetzt)",
       "Task-Manager: Reiter Leistung mit Kurven, Prozesse sortierbar und durchsuchbar, Beenden nur für eigenes Trendo-Werkzeug nach Rückfrage",
       "X-09 (T-0763): Grafiklast je Programm aus „GPU Engine“-Instanzen – je Prozess die höchste Grafik-Einheit, wie im Windows-Task-Manager",
       "X-09 (T-0763): Spalte Grafik je Programm, sortierbar; Netzlast je Programm ehrlich als nicht vorhanden gekennzeichnet",
@@ -17513,10 +17541,10 @@
       "X-09: Prozesse werden nach Namen gruppiert, nach Speicher sortiert und Studios zugeordnet"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/w1/pc/README.md; Lauf: 8 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/w1/pc/README.md; Lauf: 9 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 8,
     "WindowsOnly": []
   },
   {
@@ -17577,9 +17605,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test TESTED (PC_VERIFIED zurückgenommen: Gegenstelle (Pi, Handy) fehlt, nur nachgebaute Geräte; Lauf: 11 bestanden · 5 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 13,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -17645,9 +17673,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (PC_VERIFIED zurückgenommen: kein echter winget-Lauf, Installieren nur mit ersetztem Werkzeug geprüft; Lauf: 12 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 11,
+    "WarmMs": 19,
     "WindowsOnly": []
   },
   {
@@ -17876,9 +17904,9 @@
       "src/Trendo.App/MainWindow.Sys11.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 20 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 31,
+    "WarmMs": 15,
     "WindowsOnly": []
   },
   {
@@ -18116,7 +18144,7 @@
       "src/Trendo.App/MainWindow.Sys11.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 19 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 17,
     "WindowsOnly": []
@@ -18356,15 +18384,16 @@
       "T-0764 UI: Erwachsene – Portable entpacken klappt weiter (Gegenprobe zum Kinderprofil)",
       "T-0764 UI: Kinderprofil – geprüfter Offline-Installer startet auch nach „Ja, starten“ nicht",
       "T-0764 UI: Kinderprofil – „Portable Programme: Prüfen und entpacken“ entpackt nichts (Kern lehnt ab), Erwachsene schon",
-      "T-0799 P2: „Pflegen“ hat genau eine goldene Hauptaktion („Nach Updates schauen“); die anderen Knöpfe sind normal und funktionieren"
+      "T-0799 P2: „Pflegen“ hat genau eine goldene Hauptaktion („Nach Updates schauen“); die anderen Knöpfe sind normal und funktionieren",
+      "T-0813 E2E Programmpflege: „Ja, zurücksetzen“ (alle Einstellungen) – Nein: Einstellungsdatei byte-gleich, keine Sicherung; Ja: zurückgesetzt mit Sicherung"
     ],
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys11.cs"
     ],
-    "Status": "IMPLEMENTED / Test TESTED (Lauf: 26 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IMPLEMENTED / Test TESTED (Lauf: 27 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 13,
+    "WarmMs": 18,
     "WindowsOnly": []
   },
   {
@@ -18610,9 +18639,9 @@
       "src/Trendo.App/MainWindow.Sys11.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 31 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 21,
+    "WarmMs": 20,
     "WindowsOnly": []
   },
   {
@@ -18836,9 +18865,9 @@
       "src/Trendo.App/MainWindow.Sys13.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 18 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 8,
     "WindowsOnly": []
   },
   {
@@ -19058,9 +19087,9 @@
       "src/Trendo.App/MainWindow.Sys13.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 19 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 21,
+    "WarmMs": 34,
     "WindowsOnly": []
   },
   {
@@ -19277,9 +19306,9 @@
       "src/Trendo.App/MainWindow.Sys13.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 19 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 26,
+    "WarmMs": 19,
     "WindowsOnly": []
   },
   {
@@ -19555,6 +19584,9 @@
       "T-0806 N1: Rechtschreibvorschläge im Rechtsklick (nur das Wort an der Stelle) und „Zum Wörterbuch hinzufügen“ – derselbe Weg wie die Prüfleiste; Claude erreicht den Vorschlag als Eintrag",
       "T-0806 N2: Code mit KI – derselbe Dateibaum-Rechtsklick: Umbenennen der offenen Datei, Neue Datei; Claude erreicht die Einträge und legt per Plan eine Datei an",
       "T-0808 Plan-Weg: Claude plant „\uD83D\uDDD1“ bei Meine Exporte – auch im Modus „ohne Klicks“ erst die Plan-Karte mit „⚠ ändert Dateien: …“; vor „Ausführen“ bleibt die Datei, danach liegt sie im Papierkorb",
+      "T-0813 K1 S2 Plan-Weg: Schritt 1 setzt den alten Titel, Schritt 2 exportiert – direkt vor dem Klick wird neu geprüft: die bearbeitete Exportdatei wird nur nach „Ja, machen“ überschrieben",
+      "T-0813 K2 Plan-Weg: ändert sich das Exportziel, während die Karte offen ist (Titel umbenannt), fragt Trendo nach „Ja“ erneut und nennt die neue Datei – „Nein“ lässt beide byte-gleich",
+      "T-0813 K4 S1 Editor (Profi), Plan-Weg: die Plan-Karte nennt „andere.txt wird ersetzt“; ändert die Person danach das Ziel auf eine andere vorhandene Datei, kommt vor dem Klick die Karte – „Nein“ lässt beide byte-gleich",
       "Unterlagen: nur Freigegebenes geht an Claude (als Datei im Projekt); passende Unterlagen werden vorgeschlagen – erst nach Ja",
       "Verbindungen: GitHub-Anmeldung im eigenen gh-Ordner der Person (sichtbar, im Browser), Netlify-Schlüssel nur im Tresor, Claude-Plugins nur nach Ja geändert",
       "Veröffentlichen: erst nach Ja; Projekt als ZIP im Ordner „Veröffentlicht“, ohne Hilfsdateien – hochgeladen wird nichts",
@@ -19566,8 +19598,8 @@
     "SourceFiles": [
       "src/Trendo.App/MainWindow.Sys13.cs"
     ],
-    "Status": "IMPLEMENTED / Test TESTED (Lauf: 86 bestanden · 0 übersprungen · 0 fehlgeschlagen · 1 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Status": "IMPLEMENTED / Test TESTED (Lauf: 89 bestanden · 0 übersprungen · 0 fehlgeschlagen · 1 nicht im Lauf)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 10,
     "WindowsOnly": []
@@ -19790,9 +19822,9 @@
       "src/Trendo.App/MainWindow.Sys13.cs"
     ],
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 20 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 9,
+    "WarmMs": 8,
     "WindowsOnly": []
   },
   {
@@ -20070,9 +20102,9 @@
       "src/Trendo.App/MainWindow.Sys12.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 52 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 105,
+    "WarmMs": 110,
     "WindowsOnly": []
   },
   {
@@ -20289,9 +20321,9 @@
       "src/Trendo.App/MainWindow.Sys12.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 17 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 24,
+    "WarmMs": 21,
     "WindowsOnly": []
   },
   {
@@ -20487,9 +20519,9 @@
       "src/Trendo.App/MainWindow.Sys12.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 17 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 11,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -20701,9 +20733,9 @@
       "src/Trendo.App/MainWindow.Sys12.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 18 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 11,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -20900,9 +20932,9 @@
       "src/Trendo.App/MainWindow.Sys12.cs"
     ],
     "Status": "IN_PROGRESS / Test TESTED (Lauf: 17 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -20949,9 +20981,9 @@
     ],
     "SourceFiles": [],
     "Status": "IN_PROGRESS / Test PC_VERIFIED (Beleg reports/pc-0.9.1/tests-pc-7092ce1.txt; Lauf: 4 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
-    "WarmMs": 10,
+    "WarmMs": 9,
     "WindowsOnly": []
   },
   {
@@ -21009,7 +21041,7 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test PC_VERIFIED (Beleg reports/pc-t0003/UEBERSICHT.md; Lauf: 11 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.130 (Stand 5bf0f04)",
+    "Version": "0.9.131 (Stand 35003bf)",
     "Shell": false,
     "WarmMs": 13,
     "WindowsOnly": []

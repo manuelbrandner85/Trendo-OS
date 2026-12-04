@@ -1,8 +1,8 @@
 # Trendo Text – Testplan
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.131 (Stand 35003bf)
 
-128 Tests sprechen dieses Programm an.
+131 Tests sprechen dieses Programm an.
 
 - 108-49: KI-Vorschlag mit Änderungen – erst „Übernehmen“ ersetzt, „Verwerfen“ lässt alles, geänderter Text wird nicht überschrieben
 - 3D: Text wird zu Flächen, OBJ/STL/GLB kommen wieder herein
@@ -123,6 +123,9 @@ Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` 
 - T-0806 N1: Rechtschreibvorschläge im Rechtsklick (nur das Wort an der Stelle) und „Zum Wörterbuch hinzufügen“ – derselbe Weg wie die Prüfleiste; Claude erreicht den Vorschlag als Eintrag
 - T-0806 N2: Code mit KI – derselbe Dateibaum-Rechtsklick: Umbenennen der offenen Datei, Neue Datei; Claude erreicht die Einträge und legt per Plan eine Datei an
 - T-0808 Plan-Weg: Claude plant „🗑“ bei Meine Exporte – auch im Modus „ohne Klicks“ erst die Plan-Karte mit „⚠ ändert Dateien: …“; vor „Ausführen“ bleibt die Datei, danach liegt sie im Papierkorb
+- T-0813 K1 S2 Plan-Weg: Schritt 1 setzt den alten Titel, Schritt 2 exportiert – direkt vor dem Klick wird neu geprüft: die bearbeitete Exportdatei wird nur nach „Ja, machen“ überschrieben
+- T-0813 K2 Plan-Weg: ändert sich das Exportziel, während die Karte offen ist (Titel umbenannt), fragt Trendo nach „Ja“ erneut und nennt die neue Datei – „Nein“ lässt beide byte-gleich
+- T-0813 K4 S1 Editor (Profi), Plan-Weg: die Plan-Karte nennt „andere.txt wird ersetzt“; ändert die Person danach das Ziel auf eine andere vorhandene Datei, kommt vor dem Klick die Karte – „Nein“ lässt beide byte-gleich
 - Text F3: 1.-Liste, Enter und Tab rückt ein (a), Tab noch einmal (i.), Umschalt+Tab zurück; ⇤/⇥-Knöpfe; Rückgängig; Tab ohne Liste ändert nichts
 - Text F3: „Formatierung löschen“ – erst nur das Markierte, ohne Markierung der ganze Absatz (Absatzart, Ausrichtung zurück)
 - Unterlagen: nur Freigegebenes geht an Claude (als Datei im Projekt); passende Unterlagen werden vorgeschlagen – erst nach Ja

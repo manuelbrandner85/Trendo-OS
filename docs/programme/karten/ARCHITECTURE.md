@@ -1,6 +1,6 @@
 # Karten & Touren – Architektur
 
-Studio: Routen & Karten (SPEC-13) · Bereich: Technik & Fachgebiete · Seite: `karten` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Routen & Karten (SPEC-13) · Bereich: Technik & Fachgebiete · Seite: `karten` · Stand: 0.9.131 (Stand 35003bf)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.Spec13.cs`

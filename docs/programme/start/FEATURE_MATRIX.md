@@ -1,6 +1,6 @@
 # Startbildschirm – Funktionsmatrix
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `start` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `start` · Stand: 0.9.131 (Stand 35003bf)
 
 Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 

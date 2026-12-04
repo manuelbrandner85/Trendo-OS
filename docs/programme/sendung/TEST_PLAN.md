@@ -1,8 +1,8 @@
 # Live streamen – Testplan
 
-Studio: Live streamen (SPEC-15) · Bereich: Kreativ & Medien · Seite: `sendung` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Live streamen (SPEC-15) · Bereich: Kreativ & Medien · Seite: `sendung` · Stand: 0.9.131 (Stand 35003bf)
 
-37 Tests sprechen dieses Programm an.
+38 Tests sprechen dieses Programm an.
 
 - Live streamen wie OBS: Szene wählen und anlegen, Bauchbinde einblenden (im FFmpeg-Graph), Tonmischer mit Lautstärke und Stumm, Pegel und Aussetzer-Warnung, Probelauf mit Ampel, Sendeplan
 - SPEC-15 F12: Was läuft gerade
@@ -40,4 +40,5 @@ Studio: Live streamen (SPEC-15) · Bereich: Kreativ & Medien · Seite: `sendung`
 - T-0726 A9: Live streamen – Text in der Zelle mit Fokus ist nach der Tipp-Pause gespeichert (Fenster zu ohne Verlassen → da) und ein Rückgängig-Schritt; Unfertiges wartet
 - T-0728 C6: Ergebnisse der Rechner (LiveCalc) in Gold, nicht blau
 - T-0746 ECHT Live streamen: App sendet an lokalen RTMP-Empfänger (127.0.0.1), verbindet nach Abbruch neu, ffprobe liest die Aufzeichnung (nur mit TRENDO_ECHT_STREAM)
+- T-0813 Korrektur 1 (M1): Knöpfe, die aus eingetipptem Text einen Dateinamen bilden (Typst-Brief, DIN-Brief, SRT-Kopie), ersetzen keine frühere Datei – freier Name „…-2“
 - mediamtx-Oberfläche: Sendeserver starten → OBS-Adresse und Ansehen-Adresse, nur 127.0.0.1; beenden; unsicherer Name abgelehnt

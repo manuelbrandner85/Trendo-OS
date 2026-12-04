@@ -1,6 +1,6 @@
 # Code mit KI – Testergebnisse
 
-Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.131 (Stand 35003bf)
 
 Lauf: `api.trx, app.trx, core.trx`
 

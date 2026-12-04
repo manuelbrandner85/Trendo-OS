@@ -1,6 +1,6 @@
 # Desktop-Symbole – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `desktop-symbole` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `desktop-symbole` · Stand: 0.9.131 (Stand 35003bf)
 
 Analyse: [Vorbild-Analyse Desktop: Windows 11, GNOME Shell, macOS Launchpad, VS Code Arbeitsbereiche (Clean-Room)](../../../docs/claude/vorbilder/desktop-windows11-gnome-shell.md)
 

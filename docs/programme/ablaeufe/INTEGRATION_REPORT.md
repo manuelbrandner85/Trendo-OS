@@ -1,6 +1,6 @@
 # Abläufe (Automatisch erledigen) – Einbindung in Trendo OS
 
-Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `ablaeufe` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `ablaeufe` · Stand: 0.9.131 (Stand 35003bf)
 
 - Seite `ablaeufe` im Studio „Aufgaben automatisieren“ (KI & Automatik) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

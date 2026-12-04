@@ -1,6 +1,6 @@
 # Trendo Text – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.131 (Stand 35003bf)
 
 Analyse: [Vorbild-Analyse Trendo Text: Microsoft Word, LibreOffice Writer (Clean-Room)](../../../docs/claude/vorbilder/text-word-writer.md)
 

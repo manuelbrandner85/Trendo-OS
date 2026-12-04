@@ -1,6 +1,6 @@
 # Werkstatt – Einbindung in Trendo OS
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele` · Stand: 0.9.131 (Stand 35003bf)
 
 - Seite `spiele` im Studio „Spiele bauen“ (3D & Spiele) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

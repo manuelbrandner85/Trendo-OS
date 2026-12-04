@@ -1,6 +1,6 @@
 # Fotos verwalten – Testplan
 
-Studio: Fotos verwalten (STUDIO-PHOTOS-01) · Bereich: Kreativ & Medien · Seite: `fotos-verwalten-programm` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Fotos verwalten (STUDIO-PHOTOS-01) · Bereich: Kreativ & Medien · Seite: `fotos-verwalten-programm` · Stand: 0.9.131 (Stand 35003bf)
 
 3 Tests sprechen dieses Programm an.
 

@@ -1,6 +1,6 @@
 # 3D-Modelle ansehen – Einbindung in Trendo OS
 
-Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.131 (Stand 35003bf)
 
 - Seite `xr` im Studio „3D-Modelle ansehen“ (3D & Spiele) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

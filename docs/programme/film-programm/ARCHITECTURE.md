@@ -1,6 +1,6 @@
 # Filme machen – Architektur
 
-Studio: Filme machen (STUDIO-FILM-01) · Bereich: Kreativ & Medien · Seite: `film-programm` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Filme machen (STUDIO-FILM-01) · Bereich: Kreativ & Medien · Seite: `film-programm` · Stand: 0.9.131 (Stand 35003bf)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.FilmStudio.cs`
@@ -17,6 +17,7 @@ Studio: Filme machen (STUDIO-FILM-01) · Bereich: Kreativ & Medien · Seite: `fi
 - `FilmBreakdowns`
 - `ShotPlan`
 - `FilmCut`
+- `TempDir`
 - `TypstDoc`
 
 ## Dateiformate (im Code belegt)
@@ -32,6 +33,8 @@ Studio: Filme machen (STUDIO-FILM-01) · Bereich: Kreativ & Medien · Seite: `fi
 
 ## Externe Programme und Dienste
 - FFmpeg
+- LibreOffice (optional)
+- whisper (Spracherkennung)
 - OBS Studio (optional)
 
 ## Bausteine (Masterprompt 131 / 5)

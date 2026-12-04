@@ -1,6 +1,6 @@
 # Code mit KI – Produktionspaket
 
-Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.131 (Stand 35003bf)
 
 Arbeitsfläche: Code-Editor (Dateibaum, Reiter, Farben je Sprache – wie VS Code)  
 Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test TESTED (Lauf: 27 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

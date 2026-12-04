@@ -1,6 +1,6 @@
 # E-Mail & Kontakte – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `post` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `post` · Stand: 0.9.131 (Stand 35003bf)
 
 Analyse: [Vorbild-Analyse E-Mail: Mozilla Thunderbird, Microsoft Outlook (Clean-Room)](../../../docs/claude/vorbilder/mail-thunderbird-outlook.md)
 

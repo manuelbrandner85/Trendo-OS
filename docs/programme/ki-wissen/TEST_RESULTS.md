@@ -1,10 +1,10 @@
 # Wissen für die KI – Testergebnisse
 
-Studio: Wissen merken (CORE-10) · Bereich: Wissen & Lernen · Seite: `ki-wissen` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Wissen merken (CORE-10) · Bereich: Wissen & Lernen · Seite: `ki-wissen` · Stand: 0.9.131 (Stand 35003bf)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 11 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -17,5 +17,6 @@ Bestanden 11 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0201: Datei aufs Feld oder aufs Studio ziehen füllt das passende Feld | ✓ bestanden |
 | T-0711 Wissen: Seiten-Editor – Rückgängig, Notsicherung, Karte öffnet den Editor mit dem Entwurf | ✓ bestanden |
 | T-0725 Wissen merken: „Als Markdown sichern …“ schreibt je Seite eine .md, „Einlesen“ in einem frischen Trendo holt alle Seiten mit Verweisen zurück | ✓ bestanden |
+| T-0813 E2E Wissen: Seite in den Papierkorb – Nein: Wissensdateien byte-gleich; Ja: Seite weg; Karte nennt den Titel | ✓ bestanden |
 | W3: Wissensnetz – Seiten als Punkte, [[Verweise]] als Linien (ungerichtet, ohne Doppelte, fehlende Ziele nicht), Klick öffnet die Seite; leer mit Leerzustand | ✓ bestanden |
 | Wochenrückblick UI: Knopf öffnet den Rückblick mit Kacheln und Lerntagen, KI-Zusammenfassung (ersetzt) erscheint, „Als Seite speichern“ legt die Seite an | ✓ bestanden |

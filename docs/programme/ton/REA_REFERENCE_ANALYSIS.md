@@ -1,6 +1,6 @@
 # Audio bearbeiten – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `ton` · Stand: 0.9.130 (Stand 5bf0f04)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `ton` · Stand: 0.9.131 (Stand 35003bf)
 
 Analyse: [Vorbild-Analyse Audio: Audacity, Adobe Audition, iZotope RX (Clean-Room)](../../../docs/claude/vorbilder/audio-audacity-audition-rx.md)
 
