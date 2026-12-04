@@ -80,7 +80,7 @@ public static class ScreenGrab
         for (var y = 0; y < c.Height; y++) Marshal.Copy(s.Bgra, ((c.Y + y) * s.Width + c.X) * 4, dst + y * bmp.RowBytes, row);
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!);
         using var img = SKImage.FromBitmap(bmp); using var data = img.Encode(SKEncodedImageFormat.Png, 100);
-        var tmp = Trendo.Core.AtomicFile.TempFor(path); File.WriteAllBytes(tmp, data.ToArray()); File.Move(tmp, path, true);
+        using var tmpRest = Trendo.Core.AtomicFile.Zwischen(path); var tmp = tmpRest.Path; File.WriteAllBytes(tmp, data.ToArray()); File.Move(tmp, path, true);
         return path;
     }
 

@@ -358,8 +358,8 @@ public partial class MainWindow
             string? EdPfad() => (ActivePageRoot is { } er ? PageControls(er).OfType<TextBox>().FirstOrDefault(t => t.Name == "ed-path") : null)?.Text?.Trim().Trim('"') is { Length: > 0 } et ? et : null; // Pfadfeld ist außerhalb von Profi ausgeblendet
             // T-0813 Korrektur 1 (M2): Editor – „Speichern“/„Speichern unter“ fragt, wenn Claude den Text geändert hat (keine Versionen, die alte Fassung wäre weg).
             // Speichern ohne Änderung durch Claude bleibt ohne Rückfrage (eigene offene Datei der Person, wie bisher).
-            if (n is "ed-save" or "ed-saveas" && page == "editor" && EdCur is { KiGeaendert: true } ed && ed.Text != ed.Gespeichert && (n == "ed-save" ? ed.Path ?? EdPfad() : EdPfad()) is { } edZiel)
-                return Ort(Path.GetFullPath(edZiel), "den Text, den Claude geändert hat,", "ersetzt (der Editor hebt keine alte Fassung auf)");
+            if (n is "ed-save" or "ed-saveas" && page == "editor" && EdCur is { KiGeaendert: true, Ungespeichert: true } ed && (n == "ed-save" ? ed.Path ?? EdPfad() : EdPfad()) is { } edZiel)
+                return Ort(Path.GetFullPath(edZiel), "den Text (Inhalt oder Format), den Claude geändert hat,", "ersetzt (der Editor hebt keine alte Fassung auf)");
             if (!Programs.TryGetValue(page, out var spec) || ProgramActive(page) is not { } d) return null;
             if (n == "prog-saveas")
                 return Typed("prog-saveas-path") is { } p ? Ort(ProgramDocument.TargetOf(Path.GetFullPath(ProgramSaveTargetOf(spec, d, p))), "das Dokument", "ersetzt (die alte Fassung wird aufgehoben)") : ClaudeActions.DiskEffectText(n);
@@ -466,7 +466,7 @@ public partial class MainWindow
         var outer = _kiActing++ == 0;
         // T-0813 Korrektur 1 (M2) / Korrektur 2 (N2): ändert Claude den Text einer Editor-Datei, fragt ihr Speichern danach. Nach Datei (Pfad) statt nach Objekt –
         // Rückgängig/Wiederholen bauen die Editor-Dokumente neu (EdApply), auch das zählt als Änderung durch Claude.
-        var edVorher = EdDocs.Select(x => (Key: EdKey(x), x.Text)).ToList();
+        var edVorher = EdDocs.Select(x => (Key: EdKey(x), x.Text, x.Info)).ToList(); // T-0813 Korrektur 3 (M1): auch Kodierung, BOM, Zeilenende
         var userFocus = outer ? FocusMarkOf(FocusManager?.GetFocusedElement() as Control) : null;
         if (outer) { _kiUserFocus = null; KiWatchFocus(); } // T-0812 (H-b): eigene Fokuswechsel der Person während des Schritts
         try
@@ -485,7 +485,7 @@ public partial class MainWindow
         finally
         {
             foreach (var ed in EdDocs)
-                if (edVorher.FindIndex(v => v.Key == EdKey(ed)) is var i && (i < 0 ? ed.Text.Length > 0 : edVorher[i].Text != ed.Text)) ed.KiGeaendert = true;
+                if (edVorher.FindIndex(v => v.Key == EdKey(ed)) is var i && (i < 0 ? ed.Text.Length > 0 : edVorher[i].Text != ed.Text || edVorher[i].Info != ed.Info)) ed.KiGeaendert = true;
             _kiActing--;
             if (outer) { var mine = _kiUserFocus; _kiUserFocus = null; KiGiveBackFocus(mine, userFocus); }
         }

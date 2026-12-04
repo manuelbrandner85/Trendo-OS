@@ -15,7 +15,22 @@ public static class AtomicFile
     public static void WriteAllText(string path, string text) => WriteAllBytes(path, Utf8.GetBytes(text));
 
     /// <summary>T-0813 Korrektur 2: eindeutiger Name für eine Zwischendatei neben <paramref name="path"/> („name.1a2b3c4d.tmp“) – nie „name.tmp“, das eine Datei der Person sein kann.</summary>
-    public static string TempFor(string path) => Path.GetFullPath(path) + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
+    static string TempFor(string path) => Path.GetFullPath(path) + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
+
+    /// <summary>T-0813 Korrektur 3 (M2): Zwischendatei neben <paramref name="path"/> mit eindeutigem Namen, die sich selbst aufräumt:
+    /// <c>using var z = AtomicFile.Zwischen(ziel); … schreiben nach z.Path …; SafeFile.Move(z.Path, ziel);</c> – scheitert Schreiben oder Verschieben
+    /// (z. B. Ziel schreibgeschützt), löscht das Ende des using-Blocks den Rest; nach erfolgreichem Verschieben gibt es nichts mehr zu löschen.
+    /// Einziger öffentlicher Weg zu einer Zwischendatei, damit kein Aufrufer das Aufräumen vergisst.</summary>
+    public static Zwischendatei Zwischen(string path) => new(TempFor(path));
+
+    public sealed class Zwischendatei(string path) : IDisposable
+    {
+        public string Path { get; } = path;
+        public void Dispose()
+        {
+            try { if (File.Exists(Path)) File.Delete(Path); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
 
     public static void WriteAllBytes(string path, byte[] bytes)
     {

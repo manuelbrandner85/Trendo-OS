@@ -1,0 +1,81 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:18.82]     T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "odt", _: "Text-Dokument (OpenDocument)") [FAIL]
+  Fehler T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "odt", _: "Text-Dokument (OpenDocument)") [14 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+Expected: ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+Actual:   ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+                                                                    ↑ (pos 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0813Zwischendatei.Failed_write_leaves_no_temp(String weg, String _)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:33.54]     T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "docx", _: "Text-Dokument (Word)") [FAIL]
+  Fehler T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "docx", _: "Text-Dokument (Word)") [14 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+Expected: ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+Actual:   ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+                                                                    ↑ (pos 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0813Zwischendatei.Failed_write_leaves_no_temp(String weg, String _)
+   at InvokeStub_T0813Zwischendatei.Failed_write_leaves_no_temp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:48.28]     T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "ooxml-docx", _: "Ooxml.NewDocx") [FAIL]
+  Fehler T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "ooxml-docx", _: "Ooxml.NewDocx") [14 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+Expected: ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+Actual:   ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+                                                                    ↑ (pos 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0813Zwischendatei.Failed_write_leaves_no_temp(String weg, String _)
+   at InvokeStub_T0813Zwischendatei.Failed_write_leaves_no_temp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:01:03.17]     T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "brief-pdf", _: "Brief (PDF)") [FAIL]
+  Fehler T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "brief-pdf", _: "Brief (PDF)") [14 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+Expected: ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+Actual:   ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+                                                                    ↑ (pos 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0813Zwischendatei.Failed_write_leaves_no_temp(String weg, String _)
+   at InvokeStub_T0813Zwischendatei.Failed_write_leaves_no_temp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:01:17.90]     T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "odp", _: "Präsentation (OpenDocument)") [FAIL]
+  Fehler T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "odp", _: "Präsentation (OpenDocument)") [14 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+Expected: ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+Actual:   ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+                                                                    ↑ (pos 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0813Zwischendatei.Failed_write_leaves_no_temp(String weg, String _)
+   at InvokeStub_T0813Zwischendatei.Failed_write_leaves_no_temp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:01:32.63]     T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "brief-docx", _: "Brief (Word)") [FAIL]
+  Fehler T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "brief-docx", _: "Brief (Word)") [14 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+Expected: ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+Actual:   ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+                                                                    ↑ (pos 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0813Zwischendatei.Failed_write_leaves_no_temp(String weg, String _)
+   at InvokeStub_T0813Zwischendatei.Failed_write_leaves_no_temp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:01:47.37]     T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "ooxml-xlsx", _: "Ooxml.NewXlsx") [FAIL]
+  Fehler T-0813 K3 M2: Ziel schreibgeschützt – nach drei gescheiterten Versuchen liegt kein „….tmp“-Rest im Ordner, das Ziel ist byte-gleich und weiter schreibgeschützt(weg: "ooxml-xlsx", _: "Ooxml.NewXlsx") [14 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+Expected: ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+Actual:   ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+                                                                    ↑ (pos 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0813Zwischendatei.Failed_write_leaves_no_temp(String weg, String _)
+   at InvokeStub_T0813Zwischendatei.Failed_write_leaves_no_temp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:     7, erfolgreich:     0, übersprungen:     0, gesamt:     7, Dauer: 1 m 43 s - Trendo.Core.Tests.dll (net10.0)

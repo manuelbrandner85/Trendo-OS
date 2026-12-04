@@ -80,7 +80,7 @@ public partial class MainWindow
     public static void LogoPackage(VDoc v, string name, string zipFile)
     {
         if (v.Shapes.Count == 0) throw new InvalidOperationException("Das Logo ist noch leer.");
-        var tmp = Trendo.Core.AtomicFile.TempFor(zipFile); // T-0813 K2: eindeutige Zwischendatei
+        using var tmpRest = Trendo.Core.AtomicFile.Zwischen(zipFile); var tmp = tmpRest.Path; // T-0813 K2/K3: eindeutige Zwischendatei, beim Fehler gelöscht
         using (var fs = File.Create(tmp))
         using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
         {

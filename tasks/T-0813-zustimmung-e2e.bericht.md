@@ -137,6 +137,39 @@ Gleicher Zweig, neue Kopie ab ae729ee27. Für den Rotlauf wurde `src/` auf ae729
 - **App gezielt** (73 Klassen: die 61 aus Korrekturrunde 1 + `T0813Korrektur2_Ui`, `IfcUi`, `IfcViewUi`, `FilmStudio_Ui`, `FilmSchnitt_Ui`, `FilmDelivery_Ui`, `KreativStudios2_Ui`, `T0790_FluxBildKi_Ui`, `T0792_BildKiRest_Ui`, `VideoSchnitt_Ui`, `SchnittEditor_Ui`, `GameProgramUiTests`): **335 gesamt, 0 Fehler, 1 übersprungen** (T-0787 ECHT, braucht lokales Ollama) – `reports/T-0813/k2-app-gezielt.txt`.
 - Offen: Die Abdeckungstabelle (`T0813ZustimmungAbdeckung`) hat für die neuen K2-Tests keine eigenen Zeilen bekommen. Die betroffenen Aktionen (`prog-export-pdf`, `prog-export-png`, `ed-save`) waren dort schon geführt.
 
+## Korrekturrunde 3
+Gleicher Zweig, neue Kopie ab b9dda659. Für den Rotlauf wurde `src/` auf b9dda659 zurückgestellt; die neue Probe für `AtomicFile.Zwischen` gibt es dort noch nicht und war dabei ausgelassen.
+- Rot vorher, App (`reports/T-0813/k3-app-rot-vorher.txt`): **4 von 5 rot**. Grün blieb nur der Gegenfall, in dem die Person das Format selbst ändert.
+- Rot vorher, Kern (`k3-kern-rot-vorher.txt`): **7 von 7 rot**. Nach drei Versuchen lagen jeweils drei `….tmp`-Reste neben der Datei.
+
+- **M1 – Format zählt als Änderung durch Claude.**
+  - **Neue Merker:** `EdDoc` merkt sich `GespeichertInfo` (Kodierung, BOM und Zeilenende beim Öffnen bzw. letzten Speichern).
+  - **Prüfung:** `Ungespeichert` vergleicht Text **und** Format mit dem gespeicherten Stand.
+  - **Auslöser:** `KiStepGuarded` setzt `KiGeaendert` auch, wenn ein Claude-Schritt nur das Format ändert. Das gilt für `auswaehlen` bei `ed-eol`/`ed-enc` und für `klicken` bei `ed-bom`.
+  - **Rückgängig/Wiederholen:** `EdApply` übernimmt die Merker auch hier.
+  - **Kartentext:** „den Text (Inhalt oder Format), den Claude geändert hat, … ersetzt“.
+  - **Tests in `T0813Korrektur3_Ui`:**
+    - `Claude_format_change_asks` für `ed-eol` → CR und `ed-enc` → UTF-16 LE: Karte, „Nein“ byte-gleich, „Ja“ schreibt das neue Format.
+    - `Claude_bom_change_asks`: Karte, „Nein“ byte-gleich.
+    - `Person_format_change_no_card`: Die Person stellt LF ein, Claudes Speichern kommt ohne Karte und schreibt LF.
+  - **ANSI, nebenbei geklärt:** Es gab keinen Datenverlust, weil `TextFileCodec.Save` vor dem Schreiben prüft, ob jedes Zeichen in Windows-1252 existiert (`CanAnsi`). Ist das nicht so, bricht Speichern mit „Der Text enthält Zeichen, die es in ANSI nicht gibt. Bitte als UTF-8 speichern.“ ab, und die Datei bleibt unberührt. Es gibt **keinen stillen Rückfall** auf die alte Kodierung: Auswahl und Dokument stehen danach weiter auf ANSI, nur das Speichern wird abgelehnt.
+    - Test `Claude_ansi_with_unsupported_chars`: Kyrillisch und Emoji, Claude wählt ANSI → Karte; „Nein“ byte-gleich; nach „Ja“ Meldung, Datei byte-gleich.
+- **M2 – Zwischendateien räumen sich auf.**
+  - **Neue gemeinsame Hilfe:** `AtomicFile.Zwischen(ziel)` liefert eine `Zwischendatei` (eindeutiger Name, `IDisposable`).
+  - **Aufräumen:** Ist sie am Ende des `using`-Blocks noch da (Schreiben oder Verschieben gescheitert), wird sie gelöscht. Nach erfolgreichem Verschieben gibt es nichts mehr zu löschen.
+  - **Pflichtweg:** `TempFor` ist jetzt privat; die Hilfe ist der einzige öffentliche Weg zu einer Zwischendatei, so kann kein Aufrufer das Aufräumen vergessen.
+  - **Umgestellt, alle 14 Stellen aus Runde 2:**
+    - Kern: DocxFormat, OdtFormat, SlideOdp, Letters, LetterPdf, Zeitleiste, GameDocument, ComicBook (2×), Sys10 (docx, xlsx)
+    - App: TimelineCanvas, ScreenGrab, KreativVektor
+  - **Tests in `T0813Zwischendatei` (Kern):**
+    - `Failed_write_leaves_no_temp` für docx, odt, odp, Brief-docx, Brief-PDF, Ooxml-docx und Ooxml-xlsx. Zuerst eine Gegenprobe ohne Schreibschutz (der Weg schreibt wirklich). Dann ist das Ziel schreibgeschützt, es gibt drei Versuche. Danach liegt nur das Ziel im Ordner, byte-gleich und weiter schreibgeschützt.
+    - `Zwischen_cleans_up`: Die Hilfe selbst räumt nach einem Fehler auf; nach erfolgreichem Verschieben bleibt nichts übrig.
+
+### Tests Korrekturrunde 3
+- Build: 0 Fehler.
+- **Kern gezielt** (Filter aus Runde 2 plus `AtomicFile`, `ChildWrite`, `T0714`, `T0715`, `Helfer`, `TextFile` für die Speicherwege; enthält `T0813Zwischendatei`): **785 bestanden, 0 Fehler, 4 übersprungen** (`reports/T-0813/k3-kern-gezielt.txt`); `T0777StilleTests` **4/4** (`k3-kern-stille.txt`).
+- **App gezielt** (74 Klassen: die 73 aus Runde 2 + `T0813Korrektur3_Ui`): **340 gesamt, 0 Fehler, 1 übersprungen** (T-0787 ECHT, braucht lokales Ollama) – `reports/T-0813/k3-app-gezielt.txt`.
+
 ## Vorschlag `neuerungen/0.9.131.md`
 ```
 # Trendo OS 0.9.131
@@ -145,9 +178,9 @@ Gleicher Zweig, neue Kopie ab ae729ee27. Für den Rotlauf wurde `src/` auf ae729
 - „Speichern unter“ in den Programmen: Tippt Claude einen Ort ein, fragt Trendo vorher und nennt Ordner und Dateinamen. Eine vorhandene Datei wird nur nach „Ja, machen“ ersetzt.
 - „Exportieren“: Liegt eine der Exportdateien schon da, fragt Claude, bevor sie neu geschrieben wird – auch wenn der Export mehrere Dateien oder einen anderen Namen schreibt (z. B. „Titel – Kochbuch.pdf“, 3D-Modell mit Materialdatei). Neue Exporte wie bisher ohne Rückfrage.
 - Arbeitet Claude einen Plan ab, prüft Trendo direkt vor jedem Schritt erneut, ob dabei eine vorhandene Datei ersetzt würde – und nach deinem „Ja“ noch einmal. Hat sich das Ziel inzwischen geändert, fragt Trendo neu.
-- Editor: Hat Claude den Text geändert, fragt Trendo vor dem Speichern – der Editor hebt keine alte Fassung auf. Das gilt auch nach „Rückgängig“ und „Wiederholen“. Hast du Claudes Änderung ganz zurückgenommen, wird ohne Rückfrage gespeichert.
+- Editor: Hat Claude den Text geändert, fragt Trendo vor dem Speichern – der Editor hebt keine alte Fassung auf. Das gilt auch nach „Rückgängig“ und „Wiederholen“. Hast du Claudes Änderung ganz zurückgenommen, wird ohne Rückfrage gespeichert. Auch wenn Claude nur Zeilenende, Kodierung oder BOM umstellt, fragt Trendo vor dem Speichern.
 - Speichert Claude ein neues Dokument oder exportiert es, bekommt es einen freien Namen („… (2)“) – gleichnamige Dateien bleiben unverändert. Briefe mit gleichem Titel und verschobene Untertitel-Kopien überschreiben frühere Dateien nicht mehr („…-2“).
-- Exporte legen Zwischendateien nicht mehr neben deine Dateien: Drehbuch-PDF, IFC-Modell und andere Exporte arbeiten in einem eigenen Zwischenordner bzw. mit eindeutigen Zwischennamen. Eine Datei wie „Titel.typ“ oder „Brief.pdf.tmp“ neben dem Ziel bleibt unverändert.
+- Exporte legen Zwischendateien nicht mehr neben deine Dateien: Drehbuch-PDF, IFC-Modell und andere Exporte arbeiten in einem eigenen Zwischenordner bzw. mit eindeutigen Zwischennamen. Eine Datei wie „Titel.typ“ oder „Brief.pdf.tmp“ neben dem Ziel bleibt unverändert. Scheitert das Speichern (z. B. schreibgeschützte Datei), bleiben keine Zwischendateien liegen.
 - Notizbuch: Eine gelöschte Seite bleibt gelöscht.
 - Die Rückfrage nennt jetzt, was betroffen ist: Datei, Ordner, Foto, Notizbuchseite, Wissensseite, Lied.
 - Geprüft wird das jetzt in 21 Bereichen von Anfang bis Ende: „Nein“ lässt alle Dateien unverändert, „Ja“ macht genau das Angekündigte.
@@ -159,6 +192,7 @@ Gleicher Zweig, neue Kopie ab ae729ee27. Für den Rotlauf wurde `src/` auf ae729
 - Beim Löschen im Speicherplatz, im Fotoalbum und beim Zurücksetzen der Einstellungen fragt Trendo zweimal.
 - „Speichern“ der eigenen offenen Datei fragt bewusst nicht – wie das automatische Speichern. Ausnahme: im Editor, wenn Claude den Text geändert hat.
 - 8 von 180 Exporten konnten im Test nicht wirklich laufen (Bilder erkennen, Code-KI, Trainingsbericht, Podcast-Feed, Ton mit echtem FFmpeg). Sie sind von Hand durchgesehen, der Grund steht je Export in der Liste.
+- Speichern im Editor als ANSI bricht ab, wenn der Text Zeichen enthält, die es dort nicht gibt (z. B. Kyrillisch, Emoji). Die Datei bleibt dann unverändert – Trendo wählt nicht still eine andere Kodierung.
 - Der Prüflauf für Exporte sieht nur Trendos Datenordner und den Zielordner, nicht den Rest der Festplatte und nicht den Windows-Zwischenordner.
 - Die Suche nach Knöpfen, die an einen eingetippten Ort schreiben, ist eine Heuristik: tiefe Aufrufketten und Menüeinträge sieht sie nicht.
 ```
@@ -183,6 +217,7 @@ Gleicher Zweig, neue Kopie ab ae729ee27. Für den Rotlauf wurde `src/` auf ae729
 - `tests/Trendo.Core.Tests/T0813ZustimmungAbdeckungTests.cs` (neu)
 - `tools/Trendo.Render/Program.cs` (Bildfall `zustimmung`)
 - `reports/T-0813/**` (neu), `.gitattributes`
+- Korrekturrunde 3: `src/Trendo.Core/AtomicFile.cs` und dieselben 13 Aufruferdateien wie in Runde 2 (Zwischendatei), `src/Trendo.App/MainWindow.{ClaudeBridge,Helfer}.cs` (Format); `tests/Trendo.App.Tests/T0813Korrektur3UiTests.cs` (neu), `tests/Trendo.Core.Tests/T0813ZwischendateiTests.cs` (neu); `reports/T-0813/k3-*`, `SHA256.txt`
 - Korrekturrunde 2: `src/Trendo.App/MainWindow.{ClaudeBridge,ClaudeOperate,FilmStudio,FilmSchnitt,Helfer,KreativStudios2,KreativVektor,Spec01,Spec01Ifc}.cs`, `ScreenGrab.cs`, `TimelineCanvas.cs`; `src/Trendo.Core/{AtomicFile,Letters,LetterPdf}.cs`, `Office/{DocxFormat,OdtFormat,SlideOdp}.cs`, `Kreativ/ComicBook.cs`, `Programs/GameDocument.cs`, `Sys/Sys10.cs`, `Wissen/Zeitleiste.cs`; `tests/Trendo.App.Tests/T0813Korrektur2UiTests.cs` (neu), `T0813ExportZieleUiTests.cs`; `reports/T-0813/k2-*`, `SHA256.txt`
 - Korrekturrunde 1: `src/Trendo.App/MainWindow.{ClaudeBridge,ClaudeOperate,ProgramShell,Helfer,Rezepte,Spec01,ComicStudio,KreativStudios3,DinBrief,Runde2Tools,Spec15}.cs`; `tests/Trendo.App.Tests/T0813Korrektur1UiTests.cs`, `T0813ExportZieleUiTests.cs` (neu), `T0813ZustimmungE2EUiTests.cs`; `tests/Trendo.Core.Tests/T0813SchreibWaechterTests.cs` (neu), `T0813ZustimmungAbdeckungTests.cs`, `T0808PlattenWaechterTests.cs` (Hilfen `internal`, Parameterliste je Methode); `reports/T-0813/k1-*`, `bestand.md`, `SHA256.txt`
 - `tasks/T-0813-zustimmung-e2e.md`, `tasks/T-0813-zustimmung-e2e.bericht.md` (neu)

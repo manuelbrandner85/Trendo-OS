@@ -371,7 +371,7 @@ public static class Letters
         var doc = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\"><w:body>" + Office.DocxFormat.MitSchlussabsatz(body.ToString()) +
                   "<w:sectPr>" + (hdr is null ? "" : "<w:headerReference w:type=\"default\" r:id=\"rIdMarks\"/>") + (ftr is null ? "" : "<w:footerReference w:type=\"default\" r:id=\"rIdFoot\"/>") + "<w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1134\" w:right=\"1134\" w:bottom=\"1134\" w:left=\"1418\" w:header=\"709\" w:footer=\"709\" w:gutter=\"0\"/>" + borders + "</w:sectPr></w:body></w:document>";
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        var tmp = AtomicFile.TempFor(path); // T-0813 K2: eindeutige Zwischendatei
+        using var tmpRest = AtomicFile.Zwischen(path); var tmp = tmpRest.Path; // T-0813 K2/K3: eindeutige Zwischendatei, beim Fehler gelöscht
         using (var fs = File.Create(tmp))
         using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
         {

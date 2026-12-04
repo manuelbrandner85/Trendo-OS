@@ -241,7 +241,7 @@ public static class GameDocument
         g?.Dispose();
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         var pages = pdf.PageCount;
-        var tmp = AtomicFile.TempFor(path); pdf.Save(tmp); SafeFile.Move(tmp, path); // T-0813 K2: eindeutige Zwischendatei
+        using var tmpRest = AtomicFile.Zwischen(path); var tmp = tmpRest.Path; pdf.Save(tmp); SafeFile.Move(tmp, path); // T-0813 K2/K3: eindeutige Zwischendatei, beim Fehler gelöscht
         return pages;
     }
 
