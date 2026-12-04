@@ -180,7 +180,7 @@ public partial class MainWindow
         if (!_fpAskClean) return;
         sp.Children.Add(new TextBlock { Name = "fp-clean-ask", Text = $"{l.Owned.Count} Dateien, die Trendo bei früheren Läufen in PS2Recomp abgelegt hat, werden gelöscht (z. B. {l.Owned[0]}). Dateien von PS2Recomp selbst bleiben. Wirklich entfernen?", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap });
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        var yes = PlatteZiel(new Button { Name = "fp-clean-yes", Content = "Ja, entfernen", Padding = new Thickness(12, 5) }, $"{l.Owned.Count} Trendo-Datei(en) in PS2Recomp, z. B. „{l.Owned[0]}“"); // T-0814
+        var yes = PlatteZiel(new Button { Name = "fp-clean-yes", Content = "Ja, entfernen", Padding = new Thickness(12, 5) }, $"{l.Owned.Count} Trendo-Datei(en) im PS2Recomp-Ordner „{Path.Combine(dir, "ps2xRuntime")}“, z. B. „{l.Owned[0]}“ – Dateien von PS2Recomp selbst bleiben"); // T-0814, T-0815: mit Ordner
         yes.Click += (_, _) => FreePortCleanOld(d);
         var no = new Button { Name = "fp-clean-no", Content = "Abbrechen", Padding = new Thickness(12, 5) };
         no.Click += (_, _) => { _fpAskClean = false; FpRefresh(); };

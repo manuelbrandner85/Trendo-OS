@@ -87,7 +87,7 @@ public partial class MainWindow
         foreach (var mod in WebDesignMods.Installed(WebDesignDir))
         {
             var md = mod; var n = mi++;
-            sp.Children.Add(new WrapPanel { Margin = new Thickness(0, 6, 0, 0), Children = { new TextBlock { Text = $"{md.Name} {md.Version} · {md.Lizenz}", Foreground = Text, FontWeight = FontWeight.SemiBold, FontSize = 12.5, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }, new Border { Width = 8 }, Act($"web-mod-weg-{n}", "Entfernen", () => WebDesignModRemove(md.Id)) } });
+            sp.Children.Add(new WrapPanel { Margin = new Thickness(0, 6, 0, 0), Children = { new TextBlock { Text = $"{md.Name} {md.Version} · {md.Lizenz}", Foreground = Text, FontWeight = FontWeight.SemiBold, FontSize = 12.5, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }, new Border { Width = 8 }, PlatteZiel(Act($"web-mod-weg-{n}", "Entfernen", () => WebDesignModRemove(md.Id)), $"die Mod „{md.Name}“ {md.Version} (Ordner „{WebDesignMods.Folder}/{md.Id}“ im Projekt) – eingefügte Bausteine bleiben auf den Seiten") /* T-0815 */ } });
             var ti = 0;
             foreach (var t in md.Vorlagen) { var tt = t; sp.Children.Add(new WrapPanel { Children = { P($"Vorlage „{tt.Name}“{(tt.Beschreibung.Length > 0 ? ": " + tt.Beschreibung : "")}", Muted, 12), new Border { Width = 8 }, Act($"web-mod-vorlage-{n}-{ti++}", "Einfügen", () => WebDesignModInsert(md.Id, tt.Name)) } }); }
             foreach (var a in md.Aktionen) sp.Children.Add(P($"Aktion „{a.Name}“ (für die KI und unter „Mit KI bauen“ nutzbar): {a.Beschreibung}", Muted, 12));
@@ -133,7 +133,7 @@ public partial class MainWindow
         var row = new WrapPanel { Children = { Act("web-supabase-speichern", "Verbinden", () => WebDesignSupabaseSave(url.Text ?? "", key.Text ?? ""), true) } };
         if (cur is not null)
         {
-            row.Children.Add(new Border { Width = 8 }); row.Children.Add(Act("web-supabase-trennen", "Trennen", WebDesignSupabaseRemove));
+            row.Children.Add(new Border { Width = 8 }); row.Children.Add(PlatteZiel(Act("web-supabase-trennen", "Trennen", WebDesignSupabaseRemove), $"die Anbindung an „{cur.Url}“ (Datei „{WebDesignData.FileName}“ im Projekt) – die Daten in deinem Supabase-Projekt selbst bleiben unberührt")); // T-0815
             row.Children.Add(new Border { Width = 8 }); row.Children.Add(Act("web-supabase-sql", "SQL für Supabase zeigen", () => { _wdDataNote = "SQL für den SQL-Editor deines Supabase-Projekts (Trendo führt nichts aus):"; _wdDataSql = WebDesignSupabaseSqlText(); Show("dev"); }));
         }
         sp.Children.Add(row);

@@ -227,7 +227,7 @@ public partial class MainWindow
             var k = i; var o = all[i];
             var yes = new Button { Name = buttonName(k, true), Content = "Wiederherstellen", Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 0) };
             yes.Click += (_, _) => decide(k, true);
-            var no = new Button { Name = buttonName(k, false), Content = "Verwerfen", Padding = new Thickness(12, 4) };
+            var no = PlatteZiel(new Button { Name = buttonName(k, false), Content = "Verwerfen", Padding = new Thickness(12, 4) }, $"die Sicherung von „{o.Title}“ ({o.When:dd.MM.yyyy, HH:mm} Uhr), Datei „{o.File}“"); // T-0815
             no.Click += (_, _) => decide(k, false);
             rows.Children.Add(new DockPanel { Children = {
                 new StackPanel { Orientation = Orientation.Horizontal, [DockPanel.DockProperty] = Avalonia.Controls.Dock.Right, Children = { yes, no } },

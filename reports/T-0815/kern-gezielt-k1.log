@@ -1,0 +1,6 @@
+VSTest-Version 18.7.1 (x64)
+
+Die Testausführung wird gestartet, bitte warten...
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+
+Bestanden!   : Fehler:     0, erfolgreich:   829, übersprungen:     0, gesamt:   829, Dauer: 1 m 51 s - Trendo.Core.Tests.dll (net10.0)

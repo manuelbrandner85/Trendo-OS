@@ -134,16 +134,28 @@ public static partial class ClaudeActions
         new("web-seite-loeschen-*", true, "Webdesign: erster Klick macht nur scharf"),
         new("web-cms-loeschen-*", true, "Webdesign-CMS: erster Klick macht nur scharf"),
         new("web-sprache-weg-*", true, "Webdesign-Sprachen: erster Klick macht nur scharf"),
+        new("photo-dups-trash", false, "Fotoalbum (Doppelte): zeigt nur die Rückfrage, wirken tut photo-dups-yes"), // T-0815: vorher zwei Karten für einen Vorgang
+        new("trendo-prog-purge-*", false, "Programmpflege: „Endgültig löschen …“ zeigt nur die Rückfrage, wirken tut trendo-prog-purge-yes-*"), // T-0815: vorher zwei Karten
     ];
 
     static readonly (Regex Rx, bool ZweiKlick)[] VorfrageEinzeln = [.. VorfrageKnoepfe.Select(v => (Muster(v.Muster), v.ZweiKlick))];
 
     /// <summary>Darf die Vorfrage-Markierung dieses Knopfs die Karte ersetzen? Nur wenn der Name in <see cref="VorfrageKnoepfe"/> steht und die Art passt.</summary>
+    /// T-0815: Ein Knopf, der nur die Rückfrage öffnet (keine zwei Klicks), darf selbst nie ein Plattenknopf sein – sonst würde ein wirkender Knopf
+    /// über ein passendes Vorfrage-Muster stumm.
     public static bool VorfrageErlaubt(string? name, bool zweiKlick) =>
-        !string.IsNullOrEmpty(name) && VorfrageEinzeln.Any(v => v.ZweiKlick == zweiKlick && v.Rx.IsMatch(Knopf(name)));
+        !string.IsNullOrEmpty(name) && (zweiKlick || !DiskEffect(name)) && VorfrageEinzeln.Any(v => v.ZweiKlick == zweiKlick && v.Rx.IsMatch(Knopf(name)));
 
-    static Regex Muster(string m) => new("^" + Regex.Escape(m).Replace(@"\*", @"[^\s]+", StringComparison.Ordinal) + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    static readonly Regex PlatteRx = new("^(?:" + string.Join("|", PlattenKnoepfe.Select(p => Regex.Escape(p.Muster).Replace(@"\*", @"[^\s]+", StringComparison.Ordinal))) + ")$",
+    /// <summary>T-0815: Ein <c>*</c> im Muster steht nur für eine Kennung aus A–Z, a–z, Ziffern, „_“ und „-“ – so werden die veränderlichen Teile wirklich
+    /// gebildet (Nummer, Kennung wie „stimme-erika“, Präfix wie „ce“ oder „office-text“). Vorher galt jedes Zeichen außer Leerraum (<c>[^\s]+</c>): ein fremder
+    /// Name wie „tv-src-remove-1.ok“ oder „web-cms-loeschen-0/x“ passte dann auch – in der Vorfrage-Liste hieße das „keine eigene Karte“.
+    /// Groß/klein gilt im Platzhalter nicht (<c>(?-i:…)</c>), damit keine Unicode-Faltung (z. B. „K“ Kelvin) ein fremdes Zeichen hereinlässt.</summary>
+    internal const string Platzhalter = "(?-i:[A-Za-z0-9_-]+)";
+    static string MusterText(string m) => Regex.Escape(m).Replace(@"\*", Platzhalter, StringComparison.Ordinal);
+    static Regex Muster(string m) => new("^" + MusterText(m) + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    /// <summary>T-0815: Passt der Knopfname zum Muster (gleiche Regel wie Zustimmungs- und Vorfrage-Liste)? Für Wächter und Mutationstests.</summary>
+    public static bool PasstMuster(string muster, string name) => Muster(muster).IsMatch(name);
+    static readonly Regex PlatteRx = new("^(?:" + string.Join("|", PlattenKnoepfe.Select(p => MusterText(p.Muster))) + ")$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly (Regex Rx, string Wirkung)[] PlatteEinzeln = [.. PlattenKnoepfe.Select(p => (Muster(p.Muster), p.Wirkung))]; // H-klein: einmal gebaut
 

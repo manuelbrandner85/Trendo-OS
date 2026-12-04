@@ -194,7 +194,8 @@ public partial class MainWindow
                 if (WebDesignI18n.Proposal(dir, s.Adresse, l) is { } prop)
                 {
                     row.Children.Add(Act($"web-uebersetzung-ok-{ln}-{pn}", "Vorschlag übernehmen", () => WebDesignAdoptTranslation(s.Adresse, l), true));
-                    row.Children.Add(Act($"web-uebersetzung-weg-{ln}-{pn}", "Verwerfen", () => { WebDesignI18n.DiscardProposal(dir, s.Adresse, l); _wdLangNote = "Vorschlag verworfen."; Show("dev"); }));
+                    row.Children.Add(PlatteZiel(Act($"web-uebersetzung-weg-{ln}-{pn}", "Verwerfen", () => { WebDesignI18n.DiscardProposal(dir, s.Adresse, l); _wdLangNote = "Vorschlag verworfen."; Show("dev"); }),
+                        $"den KI-Vorschlag ({prop.Count} Text(e)) für die Seite „{PageLabel(s.Adresse)}“ auf {WebDesignI18n.LangName(l)} ({l}) im Ordner „{WebDesignI18n.ProposalDir}“ des Projekts – die Seite selbst bleibt")); // T-0815
                     sp.Children.Add(row);
                     sp.Children.Add(P("Vorschlag: " + string.Join(" · ", prop.Values.Take(4).Select(v => v.Length > 50 ? v[..50] + "…" : v)) + (prop.Count > 4 ? $" · (+{prop.Count - 4})" : ""), Muted, 11.5));
                 }

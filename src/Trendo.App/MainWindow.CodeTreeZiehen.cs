@@ -296,6 +296,11 @@ public partial class MainWindow
                     var notes = new List<string> { n > 1 ? $"Abgebrochen – „{Path.GetFileName(c)}“ und {n - 1} weitere wurden nicht abgelegt." : $"Abgebrochen – „{Path.GetFileName(c)}“ wurde nicht abgelegt." };
                     s.Msg = ""; CtQueueFinish(h, notes); CtJobEnd(h.Prefix); s.Bad = false; h.Rerender();
                 }) } };
+            // T-0815: ein einzelner gleichnamiger Eintrag – die Karte nennt ihn, den Ordner und den neuen Namen (bei „Für alle“ nennt CodeTreeConsentText die Menge)
+            string? Einzeln(string was) => s.ClashAll && s.Queue.Count > 1 ? null : $"„{Path.GetFileName(Path.TrimEndingDirectorySeparator(c))}“ im Ordner „{Path.GetRelativePath(h.Root, dir) switch { "." => "oberste Ebene", var r => r }}“ – {was}";
+            foreach (var x in row.Children.OfType<Button>())
+                if (x.Name == p + "-tree-conflict-both") PlatteZiel(x, () => Einzeln($"das Neue heißt „{both}“, das Vorhandene bleibt"));
+                else if (x.Name == p + "-tree-conflict-replace") PlatteZiel(x, () => Einzeln("das Vorhandene kommt in den Papierkorb"));
             sp.Children.Add(row);
             if (s.Queue.Count > 1)
             {
@@ -310,10 +315,18 @@ public partial class MainWindow
         else if (s.Ask == "undo-endgueltig")
         {
             var yes = B(p + "-tree-undo-nuke-yes", "Ja, endgültig löschen", () => CtUndoRedo(h, s.PermanentRedo, permanentOk: true));
+            PlatteZiel(yes, () => CtUndoNukeZiel(h, s.PermanentRedo)); // T-0815: welche Einträge endgültig weg wären
             yes.Background = Brush.Parse("#7F1D1D"); yes.Foreground = Brushes.White;
             var no = B(p + "-tree-undo-nuke-no", "Abbrechen", () => { s.Ask = null; s.AskPath = null; s.Msg = "Abgebrochen – es wurde nichts geändert."; s.Bad = false; h.Rerender(); });
             sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { yes, no } });
         }
+    }
+
+    /// <summary>T-0815: „Ja, endgültig löschen“ beim Rückgängig/Wiederholen – die Einträge, die betroffen sind (relativ zum Projekt).</summary>
+    string? CtUndoNukeZiel(CodeTreeHost h, bool redo)
+    {
+        var l = CtUndoOf(h.Root).Affected(redo).Select(x => $"„{Path.GetRelativePath(h.Root, x)}“").Distinct().ToList();
+        return l.Count == 0 ? null : $"{string.Join(", ", l.Take(5))}{(l.Count > 5 ? $" und {l.Count - 5} weitere" : "")} im Projekt „{Path.GetFileName(Path.TrimEndingDirectorySeparator(h.Root))}“ – ohne Papierkorb";
     }
 
     /// <summary>Hinweis beim Ziehen (z. B. „kann nicht in sich selbst abgelegt werden“) – erscheint ohne Neuzeichnen.</summary>

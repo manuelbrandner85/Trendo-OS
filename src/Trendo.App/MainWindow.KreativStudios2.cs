@@ -696,6 +696,21 @@ public partial class MainWindow
         d.Edit("Rückgängig", x => { x["lastLog"] = ""; x["lastKind"] = ""; });
     }
 
+    /// <summary>T-0815: Was „Rückgängig“ beim Fotos-Ordnen tut – aus dem eigenen Protokoll (nur lesen).</summary>
+    string? PhotosUndoZiel(ProgramDocument d)
+    {
+        var log = d.Text("lastLog");
+        try
+        {
+            if (log.Length == 0 || !File.Exists(log) || System.Text.Json.JsonSerializer.Deserialize<PhotoOrganizer.RunLog>(File.ReadAllText(log)) is not { Items.Count: > 0 } l) return null;
+            var to = Path.GetDirectoryName(l.Items[0].To) ?? ""; var from = Path.GetDirectoryName(l.Items[0].From) ?? "";
+            var bsp = string.Join(", ", l.Items.Take(3).Select(i => $"„{Path.GetFileName(i.To)}“"));
+            return l.Kind == "kopieren" ? $"{l.Items.Count} Kopie(n) im Ziel (z. B. {bsp} im Ordner „{to}“) werden entfernt, die Originale bleiben"
+                : $"{l.Items.Count} Foto(s) wandern zurück in den Ordner „{from}“ (z. B. {bsp})";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { return null; }
+    }
+
     Control PhotosWorkspace(ProgramDocument d)
     {
         var sp = new StackPanel { Name = "photos-workspace", Spacing = 12, Margin = new Thickness(4, 0, 10, 4) };
@@ -725,6 +740,7 @@ public partial class MainWindow
         {
             var undo = new Button { Name = "photos-undo", Content = "Rückgängig", Padding = new Thickness(12, 6), Margin = new Thickness(8, 0, 0, 0) };
             undo.Click += (_, _) => ProgramRun(PhotosKey, () => { PhotosUndo(d); Show(PhotosKey); });
+            PlatteZiel(undo, () => PhotosUndoZiel(d)); // T-0815: wie viele Fotos, wohin
             actions.Children.Add(undo);
         }
         sp.Children.Add(actions);

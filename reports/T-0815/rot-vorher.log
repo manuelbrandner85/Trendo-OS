@@ -1,0 +1,169 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0815 E2E Alltag › Dateien: ZIP „Ersetzen“ bei vorhandener Datei – Karte nennt die Datei, die ersetzt wird; Nein: byte-gleich (alte ZIP bleibt); Ja: neue ZIP [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte vorhandene Dateien beim Entpacken "···
+      Not found: "betrifft: die vorhandene Datei „steuer.zip“ im Ord"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(212,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Alltag_zip_replace()
+        --- End of stack trace from previous location ---
+    T-0815 Erster Klick ohne eigene Karte (Programmpflege): „Endgültig löschen …“ öffnet nur die Rückfrage der Seite – keine Karte, nichts geändert; die Karte kommt erst bei „Ja, endgültig löschen“ [FAIL]
+      Nicht bestätigt: Der Nutzer möchte das nicht.
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(418,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Erster_Klick_Programmpflege_purge()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Webdesign: Supabase „Trennen“ (nur die Anbindungsdatei im Projekt, kein Netz) – Karte nennt Adresse und Datei; Nein: Projekt byte-gleich; Ja: Anbindung weg [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte die Datenbank-Anbindung aus der We"···
+      Not found: "betrifft: die Anbindung an „https://meinprojekt.su"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(671,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Webdesign_supabase_trennen()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Fotos ordnen: „Rückgängig“ – Karte nennt, wie viele Kopien wo entfernt werden und dass die Originale bleiben; Nein: Ziel und Quelle byte-gleich; Ja: Kopien weg, Originale da [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte das Einsortieren der Fotos zurückn"···
+      Not found: "betrifft: 3 Kopie(n) im Ziel (z. B. „p0.jpg“"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(373,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Fotos_ordnen_undo()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Notizbuch: Seite umbenennen – Karte nennt Seite, Abschnitt und neuen Namen; Nein: Notizbuch byte-gleich; Ja: genau diese Seite heißt neu, Inhalt gleich [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Notizbuchseite umbenennen – b"···
+      Not found: "betrifft: Seite „Einkauf“ im Abschnitt „Haushalt“ "···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(441,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Notizbuch_rename()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Programme (Wiederherstellen): „Verwerfen“ der Tabellen-Sicherung nach Neustart – Karte nennt Dokument, Zeit und Datei; Nein: Sicherung byte-gleich; Ja: nur diese Sicherung weg [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine ungespeicherte Fassung verwer"···
+      Not found: "betrifft: die Sicherung von „"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(468,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Office_discard()
+        --- End of stack trace from previous location ---
+    T-0815 Dateien: Rechtsklick „Einfügen“ (Fläche) und „Löschen“ am Eintrag sind für Claude nicht erreichbar – keine Karte, nichts geändert; der Knopf daneben (fb-paste) fragt mit Ziel [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte die Dateien hierher verschieben od"···
+      Not found: "betrifft: „Foto-Liste.txt“ im Ordner „C:\\Users\\man"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(147,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Dateien_context_menus_not_reachable()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Downloads aufräumen: „Rückgängig“ – Karte nennt die Dateien, die wirklich zurückgehen (auch wenn das letzte Rückgängig aus Alltag › Dateien stammt); Nein: byte-gleich; Ja: zurück [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte das Einsortieren der Downloads zur"···
+      Not found: "betrifft: 2 Datei(en) im Ordner „C:\\Users\\<user>\\Ap"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(234,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Downloads_dlsort_undo()
+        --- End of stack trace from previous location ---
+    T-0815 Erster Klick ohne eigene Karte (Fotoalbum): „… Kopien in den Papierkorb …“ öffnet nur die Rückfrage der Seite – keine Karte, nichts geändert; die Karte kommt erst bei „Ja, verschieben“ [FAIL]
+      Nicht bestätigt: Der Nutzer möchte das nicht.
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(399,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Erster_Klick_Fotoalbum_dups()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Webdesign: KI-Übersetzungsvorschlag „Verwerfen“ – Karte nennt Seite, Sprache und Ordner; Nein: Projekt byte-gleich; Ja: nur der Vorschlag weg, die Seite bleibt [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte einen Übersetzungsvorschlag lösche"···
+      Not found: "betrifft: den KI-Vorschlag (1 Text(e)) für die Sei"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(624,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Webdesign_uebersetzung_weg()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Trendo Musik: „⋯“ › Löschen eines Lieds – Karte nennt Titel und Datei; Nein: Bibliothek byte-gleich; Ja: Lied weg; Rechtsklick-Menü der Liste ist für Claude nicht erreichbar [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte ein Lied in den Papierkorb legen ("···
+      Not found: "betrifft: das Lied „Herbst“, Datei „C:\\Users\\<user>"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(600,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Musik_menu_delete()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Spiele: „Ja, entfernen“ alter Trendo-Dateien in PS2Recomp – Karte nennt Ordner und Datei; Nein: PS2Recomp-Ordner byte-gleich; Ja: nur Trendos eigene Datei weg [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte alte Spiel-Fassungen löschen – bet"···
+      Not found: "im PS2Recomp-Ordner „C:\\Users\\<user>\\AppData\\Local\\"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(721,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Spiele_fp_clean()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Fotoalbum: doppelte Fotos „Ja, verschieben“ – Karte nennt Anzahl und Pfad der Kopie; Nein: Fotos byte-gleich, nichts im Papierkorb; Ja: nur die Kopie [FAIL]
+      Nicht bestätigt: Der Nutzer möchte das nicht.
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(345,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Fotoalbum_dups_yes()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Sicherung: „Ja, wiederherstellen“ – Karte nennt die Sicherung (Datum, Datei) und was ersetzt wird; Nein: heutige Datei byte-gleich; Ja: Stand der Sicherung [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Sicherung zurückspielen (erse"···
+      Not found: "betrifft: die Sicherung vom "
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(550,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Sicherung_restore()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Programmpflege: „Ungenutzte Grundprogramme entfernen“ – Karte nennt den Ordner; Nein: Laufzeitordner byte-gleich; Ja: genau dieser Ordner weg [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte nicht mehr gebrauchte Laufzeiten l"···
+      Not found: "betrifft: den Ordner „C:\\Users\\<user>\\AppData\\Local"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(526,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Laufzeiten_clean()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Dateien (Mac-Menü „⋯“): Rückgängig, Wiederholen und „bis hier (2 Schritte)“ – Karte nennt Schritte und Dateien; Nein: byte-gleich; Ja: genau diese Schritte [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte mehrere Dateiaktionen zurücknehmen"···
+      Not found: "die letzten 2 Dateiaktionen zurücknehmen (Verschie"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(88,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Dateien_mac_menu_history()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Dateien: „endgültig löschen?“ (Laufwerk ohne Papierkorb, nachgebildet) – Karte nennt die Datei und „ohne Papierkorb“; Nein: byte-gleich; Ja: genau diese Datei weg [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte die Dateien endgültig löschen (Kno"···
+      Not found: "betrifft: „Vertrag.txt“ im Ordner „C:\\Users\\<user>\\"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(123,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Dateien_nuke_yes()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Dateien (Windows): Rückgängig und Wiederholen – Karte nennt den Schritt und alle betroffenen Dateien; Nein: byte-gleich; Ja: genau dieser Schritt [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte die letzte Dateiaktion zurücknehme"···
+      Not found: "betrifft: Rückgängig: Verschieben von 2 Elementen"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(59,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Dateien_undo_redo()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Netz prüfen: „Zurücklegen“ aus der Quarantäne – Karte nennt Datei, Ursprungsordner und Datum; Nein: Quarantäne und Ordner byte-gleich; Ja: Datei wieder am Ort [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Datei aus der Quarantäne zurü"···
+      Not found: "betrifft: „rechnung.pdf.exe“ zurück in den Ordner "···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(262,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Quarantaene_restore()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Webdesign: Mod „Entfernen“ – Karte nennt Mod, Version und Ordner; Nein: Projekt byte-gleich; Ja: genau dieser Mod-Ordner weg [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Mod aus der Website entfernen"···
+      Not found: "betrifft: die Mod „Bäckerei-Bausteine“ 1.0.0 (Ordn"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(650,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Webdesign_mod_weg()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Programmpflege: entferntes Programm „Wiederherstellen“ und „Ja, endgültig löschen“ der Sicherung – Karte nennt Programm, Datum, Größe und Ordner; Nein: Werkzeugordner byte-gleich; Ja: genau das [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte ein Programm aus der Sicherung zur"···
+      Not found: "betrifft: „notiz“ (entfernt am "
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(497,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Programmpflege_restore_and_purge()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Alltag › Dateien: Fotos „Ordnen“ – Karte nennt Ordner und wohin die Fotos wandern; Nein: byte-gleich; Ja: genau diese Fotos im Datumsordner [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte die Fotos in Datumsordner verschie"···
+      Not found: "betrifft: 2 Foto(s) im Ordner „C:\\Users\\<user>\\AppD"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(188,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Alltag_photo_apply()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Alltag › Dateien: „Rückgängig“ nach dem Umbenennen – Karte nennt Ordner und welche Datei wieder wie heißt; Nein: byte-gleich; Ja: alte Namen zurück [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte das letzte Umbenennen bzw. Ordnen "···
+      Not found: "betrifft: 2 Datei(en) im Ordner „C:\\Users\\<user>\\Ap"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(168,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Alltag_ren_undo()
+        --- End of stack trace from previous location ---
+    T-0815 E2E Dateibaum (Code mit KI): „Beide behalten“ und „Ja, endgültig löschen“ beim Rückgängig – Karte nennt Eintrag, Ordner und neuen Namen bzw. die Datei; Nein: Projekt byte-gleich; Ja: genau das [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Datei im Projekt unter neuem "···
+      Not found: "betrifft: „main.py“ im Ordner „src“ – das Neue hei"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(302,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Dateibaum_conflict_both_and_undo_nuke()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '792bc37a0bd6e38bfa63cb848473ffb80edc9c54995bde32e9b06093764f1fd4')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 25, Errors: 0, Failed: 24, Skipped: 0, Not Run: 0, Time: 24,266s

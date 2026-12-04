@@ -117,7 +117,7 @@ public partial class MainWindow
             var k = i; var o = all[i];
             var yes = new Button { Name = $"letter-restore-{k}", Content = "Wiederherstellen", Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 0) };
             yes.Click += (_, _) => { try { LetterRecover(k, true); } catch (Exception ex) when (ex is InvalidDataException or IOException) { _letterRecoverMsg = "Zurückholen ging nicht: " + FriendlyError.Say(ex); } Show("brief"); };
-            var no = new Button { Name = $"letter-discard-{k}", Content = "Verwerfen", Padding = new Thickness(12, 4) };
+            var no = PlatteZiel(new Button { Name = $"letter-discard-{k}", Content = "Verwerfen", Padding = new Thickness(12, 4) }, $"die Sicherung des Briefs „{o.Title}“ ({o.When:dd.MM.yyyy, HH:mm} Uhr), Datei „{o.File}“"); // T-0815
             no.Click += (_, _) => { LetterRecover(k, false); Show("brief"); };
             rows.Children.Add(new DockPanel { Children = {
                 new StackPanel { Orientation = Orientation.Horizontal, [DockPanel.DockProperty] = Avalonia.Controls.Dock.Right, Children = { yes, no } },

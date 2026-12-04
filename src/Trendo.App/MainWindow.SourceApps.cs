@@ -384,10 +384,10 @@ public partial class MainWindow
                 P($"{e.Description}{(e.Description.Length > 0 ? " · " : "")}eingerichtet am {e.InstalledAt:dd.MM.yyyy}{(e.Sha.Contains(':') ? $" · Paket {e.Sha}" : "")}", null, 11) } }, buttons)));
         }
         if (unused.Count > 0)
-            sp.Children.Add(Act("btn-src-runtimes-clean", $"Ungenutzte Grundprogramme entfernen ({string.Join(", ", unused.Select(Path.GetFileName))})", () =>
+            sp.Children.Add(PlatteZiel(Act("btn-src-runtimes-clean", $"Ungenutzte Grundprogramme entfernen ({string.Join(", ", unused.Select(Path.GetFileName))})", () =>
             {
                 foreach (var d in unused) try { Directory.Delete(d, true); _core.Audit.Append(Principal.LocalOwner.Name, "source.runtime.removed", Path.GetFileName(d)); } catch (IOException) { } catch (UnauthorizedAccessException) { }
                 Show("components");
-            }));
+            }), $"{(unused.Count == 1 ? "den Ordner" : $"{unused.Count} Ordner")} {string.Join(", ", unused.Select(x => $"„{x}“"))} – kein Programm nutzt sie noch")); // T-0815
     }
 }

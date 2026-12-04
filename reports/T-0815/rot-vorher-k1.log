@@ -1,0 +1,28 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0815 E2E Dateien (Windows): Rückgängig und Wiederholen – Karte nennt den Schritt und alle betroffenen Dateien; Nein: byte-gleich; Ja: genau dieser Schritt [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte die letzte Dateiaktion zurücknehme"···
+      Not found: "– zurück nach „C:\\Users\\<user>\\AppData\\Local\\Temp\\t"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(63,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Dateien_undo_redo()
+        --- End of stack trace from previous location ---
+    T-0815 K1 (L4) E2E „Ersetzen“ beim Entpacken: Karte nennt die vorhandenen Dateien relativ zum Zielordner (Trenner wie im System) und den Ordner genau einmal; Nein: byte-gleich; Ja: genau diese Dateien ersetzt [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte vorhandene Dateien beim Entpacken "···
+      Not found: "betrifft: 2 vorhandene Dateien „beleg.txt“, „beleg"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(895,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Alltag_zip_unpack_replace()
+        --- End of stack trace from previous location ---
+    T-0815 K1 (L3): „Rückgängig“ in Downloads aufräumen nimmt nur das Einsortieren zurück – nie ein Umbenennen aus Alltag › Dateien; das Umbenennen bleibt mit seinem eigenen Rückgängig zurücknehmbar [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte das Einsortieren der Downloads zur"···
+      Not found: "betrifft: 2 Datei(en) im Ordner „C:\\Users\\<user>\\Ap"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(864,0): at Trendo.App.Tests.T0815Einzelaktionen_Ui.Downloads_undo_nimmt_kein_umbenennen_zurueck()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '792bc37a0bd6e38bfa63cb848473ffb80edc9c54995bde32e9b06093764f1fd4')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 31, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 46,614s
