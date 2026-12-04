@@ -95,6 +95,8 @@ public static partial class ClaudeActions
         new("web-uebersetzung-weg-*", "einen Übersetzungsvorschlag löschen"),
         new("web-mod-weg-*", "eine Mod aus der Website entfernen"),
         new("web-supabase-trennen", "die Datenbank-Anbindung aus der Website entfernen"),
+        new("web-cms-loeschen-*", "eine Sammlung mit allen Einträgen aus den Inhalten (CMS) der Website löschen"), // T-0814 Korrektur 1: überschreibt cms.trendo.json, kein Papierkorb
+        new("web-cms-eintrag-weg-*", "einen Eintrag aus den Inhalten (CMS) der Website löschen"),
         // Dateibaum im Code-Editor und in „Code mit KI“ (T-0809): Rückgängig/Wiederholen und Namenskollision beim Ablegen; Verschieben/Kopieren
         // bestätigt „*-tree-name-ok“ (seit T-0806 immer mit Zustimmung), Ziehen mit der Maus ist für Claude nicht bedienbar
         new("*-tree-undo", "eine Aktion im Dateibaum zurücknehmen (verschiebt, löscht oder holt Dateien zurück)"),

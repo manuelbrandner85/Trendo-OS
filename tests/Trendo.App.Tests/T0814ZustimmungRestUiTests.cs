@@ -417,7 +417,7 @@ public class T0814ZustimmungRest_Ui
             Assert.Equal(2, w.TrashShown.Count);
             Assert.All(w.TrashShown, t => Assert.StartsWith(bin, t.DataFile)); // Sicherung: nur der Test-Papierkorb steht zur Wahl
             var m = await PlatteE2E.Bridge(w, "alltag-dateien", Path.Combine(root, "bruecke"));
-            var vor = await PlatteE2E.Klick(w, m, "trash-empty", ja: false); // öffnet nur die Rückfrage der Seite – keine eigene Karte
+            var vor = await PlatteE2E.Klick(w, m, "alltag-trash-empty", ja: false); // öffnet nur die Rückfrage der Seite – keine eigene Karte
             Assert.False(vor.Failed); Assert.Empty(vor.Karten);
             var nein = await PlatteE2E.Nein(w, m, "trash-yes", "den Papierkorb von Windows endgültig leeren", bin);
             Assert.Contains("2 Einträge", nein.Karte); Assert.Contains("„alt.txt“", nein.Karte); Assert.Contains("„foto.jpg“", nein.Karte);
@@ -427,6 +427,46 @@ public class T0814ZustimmungRest_Ui
             Assert.Empty(Directory.GetFiles(Path.Combine(bin, "files"))); Assert.Empty(Directory.GetFiles(Path.Combine(bin, "info")));
         }
         finally { PlatteE2E.End(); w.TrashBinsOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0814 Korrektur 1 E2E Webdesign-CMS: Eintrag und Sammlung löschen – Karte nennt Sammlung und Eintrag; erster Klick auf „Löschen“ der Sammlung ohne Karte; Nein: cms.trendo.json byte-gleich; Ja: genau der Eintrag bzw. die Sammlung weg, die anderen bleiben")]
+    public async Task Webdesign_cms_delete()
+    {
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        try
+        {
+            w.WebDesignMessage("{\"art\":\"speichern\",\"daten\":" + WebStart + "}"); Settle();
+            var dir = w.WebDesignDir; var cms = Path.Combine(dir, WebDesignCms.FileName);
+            Assert.Null(WebDesignCms.CreateCollection(dir, "rezepte", "Rezepte", "titel:text*"));
+            Assert.Null(WebDesignCms.CreateCollection(dir, "termine", "Termine", "titel:text*"));
+            Assert.Null(WebDesignCms.SetEntry(dir, "rezepte", "kuchen", new Dictionary<string, string> { ["titel"] = "Apfelkuchen" }));
+            Assert.Null(WebDesignCms.SetEntry(dir, "rezepte", "suppe", new Dictionary<string, string> { ["titel"] = "Kürbissuppe" }));
+            Assert.Null(WebDesignCms.SetEntry(dir, "termine", "fest", new Dictionary<string, string> { ["titel"] = "Sommerfest" }));
+            w.Show("dev"); Settle();
+            w.Find<Button>("web-cms-waehlen-0").Press(); Settle(); // die Person öffnet die Einträge von „Rezepte“
+            var m = await PlatteE2E.Bridge(w, "dev", Path.Combine(root, "bruecke"));
+            // Eintrag löschen: eine Karte, sie nennt Eintrag und Sammlung
+            var nein = await PlatteE2E.Nein(w, m, "web-cms-eintrag-weg-0", "einen Eintrag aus den Inhalten (CMS) der Website löschen", cms);
+            Assert.Contains("Eintrag „Apfelkuchen“ (kuchen) der Sammlung „Rezepte“", nein.Karte);
+            Assert.Contains("ohne Papierkorb", nein.Karte);
+            w.Show("dev"); Settle();
+            await PlatteE2E.Ja(w, m, "web-cms-eintrag-weg-0", "„Apfelkuchen“");
+            Assert.Equal(["suppe"], WebDesignCms.Load(dir).Single(c => c.Id == "rezepte").Eintraege.Select(e => e.Adresse));
+            Assert.Equal(["fest"], WebDesignCms.Load(dir).Single(c => c.Id == "termine").Eintraege.Select(e => e.Adresse));
+            // Sammlung löschen: der erste Klick macht nur scharf („Noch einmal klicken“) – keine Karte, nichts geändert
+            w.Show("dev"); Settle();
+            var vorher = PlatteE2E.Snap(cms);
+            var scharf = await PlatteE2E.Klick(w, m, "web-cms-loeschen-1", ja: false);
+            Assert.False(scharf.Failed); Assert.Empty(scharf.Karten);
+            Assert.Equal(vorher, PlatteE2E.Snap(cms));
+            var nein2 = await PlatteE2E.Nein(w, m, "web-cms-loeschen-1", "eine Sammlung mit allen Einträgen aus den Inhalten (CMS) der Website löschen", cms);
+            Assert.Contains("Sammlung „Termine“ (termine) mit 1 Einträgen", nein2.Karte);
+            w.Show("dev"); Settle();
+            await PlatteE2E.Ja(w, m, "web-cms-loeschen-1", "„Termine“");
+            Assert.Equal(["rezepte"], WebDesignCms.Load(dir).Select(c => c.Id));
+            Assert.Equal(["suppe"], WebDesignCms.Load(dir).Single().Eintraege.Select(e => e.Adresse));
+        }
+        finally { PlatteE2E.End(); w.Close(); }
     }
 
     static Avalonia.Rect In(Avalonia.Controls.Control c, Avalonia.Visual bezug) => new(c.TranslatePoint(default, bezug)!.Value, c.Bounds.Size);

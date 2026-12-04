@@ -42,7 +42,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("ren-undo", "Alltag › Dateien", "umbenennen (Rückgängig)", L, Offen),
         new("photo-apply", "Alltag › Dateien", "verschieben", L, Offen),
         new("zip-conflict-replace", "Alltag › Dateien", "überschreiben", L, Offen),
-        new("trash-yes", "Alltag › Dateien", "endgültig löschen (Papierkorb leeren; im Test auf einen eigenen Test-Papierkorb umgeleitet, „Papierkorb leeren …“ öffnet nur die Rückfrage)", L, T14 + "Papierkorb_leeren_umgeleitet"),
+        new("trash-yes", "Alltag › Dateien", "endgültig löschen (Papierkorb leeren; im Test auf einen eigenen Test-Papierkorb umgeleitet, „Papierkorb leeren …“ (alltag-trash-empty, T-0814 Korrektur 1 umbenannt – vorher gleichnamig mit dem Brief-Knopf) öffnet nur die Rückfrage)", L, T14 + "Papierkorb_leeren_umgeleitet"),
         // Netz › Laden & Speichern, Netz › Prüfen
         new("dlsort-apply", "Downloads aufräumen", "verschieben", L, T13 + "Downloads_sortieren"),
         new("dlsort-undo", "Downloads aufräumen", "verschieben (Rückgängig)", L, Offen),
@@ -63,6 +63,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("disk-trash", "Speicherplatz", "keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814)", Z, T13 + "Speicherplatz_disk_trash"),
         new("photo-trash-yes", "Fotoalbum", "Papierkorb", L, T13 + "Fotoalbum_photo_trash"),
         new("photo-trash", "Fotoalbum", "keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814)", Z, T13 + "Fotoalbum_photo_trash"),
+        new("alltag-trash-empty", "Alltag › Dateien", "keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814; eigener Name statt „trash-empty“ des Briefe-Knopfs)", Z, T14 + "Papierkorb_leeren_umgeleitet"),
         new("photo-dups-yes", "Fotoalbum", "Papierkorb", L, Offen),
         new("photos-apply-yes", "Fotos ordnen", "verschieben/kopieren/umbenennen", L, T8 + "Photos_apply"),
         new("photos-undo", "Fotos ordnen", "verschieben (Rückgängig)", L, Offen),
@@ -92,6 +93,8 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("phone-easy-remove-*", "Handy", "löschen", L, T14 + "Handy_remove_device"),
         new("tv-src-remove-*", "TV", "löschen", L, T14 + "Tv_source_remove"),
         new("web-seite-loeschen-*", "Webdesign", "löschen", L, T14 + "Webdesign_page_delete"),
+        new("web-cms-loeschen-*", "Webdesign", "löschen (Sammlung mit allen Einträgen aus cms.trendo.json, kein Papierkorb; erster Klick macht nur scharf)", L, T14 + "Webdesign_cms_delete"), // T-0814 Korrektur 1 (L1)
+        new("web-cms-eintrag-weg-*", "Webdesign", "löschen (ein Eintrag aus cms.trendo.json, kein Papierkorb)", L, T14 + "Webdesign_cms_delete"),
         new("web-sprache-weg-*", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
         new("web-uebersetzung-weg-*", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
         new("web-mod-weg-*", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
@@ -256,6 +259,48 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         Assert.True(fehler.Count == 0, string.Join("\n", fehler));
         var mitTest = Tabelle.GroupBy(z => z.Bereich).Count(g => g.Any(z => IstTest(z.E2E)));
         Assert.True(mitTest >= 35, "Stand T-0814: alle 35 Bereiche mit Plattenwirkung Ende-zu-Ende – jetzt " + mitTest);
+    }
+
+    /// <summary>T-0814 Korrektur 1 (L2): Knöpfe, die im Wächter der Brücke als „Vorfrage“ gelten (<c>PlatteVorfrage</c>, ungeschärft <c>PlatteScharf</c>) und damit
+    /// keine eigene Karte zeigen. Jeder Name braucht hier einen Grund; ein neuer, unbekannter Vorfrage-Knopf im Quelltext macht den Wächter rot. Dass der Klick
+    /// wirklich nichts auf der Platte ändert, prüft der App-Test <c>T0814Vorfrage_Ui.Jeder_Vorfrage_Knopf_ohne_Plattenwirkung</c> über die Brücke.</summary>
+    internal static readonly IReadOnlyDictionary<string, string> ErlaubteVorfragen = new Dictionary<string, string>
+    {
+        ["disk-trash"] = "Speicherplatz: zeigt nur „Wirklich in den Papierkorb?“, wirken tut disk-trash-yes",
+        ["photo-trash"] = "Fotoalbum: zeigt nur die Rückfrage, wirken tut photo-trash-yes",
+        ["reset-ask"] = "Programmpflege: zeigt nur die Rückfrage, wirken tut reset-yes",
+        ["fp-clean"] = "Freie Ports: zeigt nur die Rückfrage, wirken tut fp-clean-yes",
+        ["alltag-trash-empty"] = "Alltag › Dateien: zeigt nur die Rückfrage, wirken tut trash-yes",
+        ["tv-src-remove-*"] = "TV: erster Klick macht nur scharf („Wirklich entfernen?“), der zweite fragt mit Karte",
+        ["web-seite-loeschen-*"] = "Webdesign: erster Klick macht nur scharf, der zweite fragt mit Karte",
+        ["web-cms-loeschen-*"] = "Webdesign-CMS: erster Klick macht nur scharf, der zweite fragt mit Karte",
+    };
+
+    static readonly Regex VorfrageAufruf = new(@"Platte(?<art>Vorfrage|Scharf)\((?:[^""]|""[^""]*""){0,160}?\$?""(?<name>(?:[a-z0-9\-]|\{[^}""]*\})+)""", RegexOptions.Compiled);
+
+    [Fact(DisplayName = "T-0814 Korrektur 1 (L2) Wächter: jeder Vorfrage-Knopf im Quelltext steht mit Grund in der festen Liste – ein neuer, unbekannter macht rot; jeder bekannte kommt im Quelltext noch vor")]
+    public void Vorfrage_Knoepfe_nur_aus_der_festen_Liste()
+    {
+        var src = Path.Combine(Repo(), "src", "Trendo.App");
+        var gefunden = new SortedSet<string>(StringComparer.Ordinal); var fehler = new List<string>();
+        foreach (var f in Directory.GetFiles(src, "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal)))
+        {
+            var t = File.ReadAllText(f);
+            foreach (Match m in Regex.Matches(t, @"Platte(Vorfrage|Scharf)\("))
+            {
+                var rest = t.Substring(m.Index, Math.Min(400, t.Length - m.Index));
+                if (rest.StartsWith("PlatteVorfrage(c)", StringComparison.Ordinal) || Regex.IsMatch(rest, @"^Platte(Vorfrage|Scharf)\(\s*T c")) continue; // Bestimmung der Hilfen selbst
+                if (rest.StartsWith("PlatteVorfrage<T>", StringComparison.Ordinal) || rest.StartsWith("PlatteScharf<T>", StringComparison.Ordinal)) continue;
+                var v = VorfrageAufruf.Match(rest);
+                if (!v.Success || v.Index != 0) { fehler.Add($"{Path.GetFileName(f)}: Vorfrage-Aufruf ohne erkennbaren Knopfnamen: {rest[..Math.Min(100, rest.Length)]}"); continue; }
+                var nm = Regex.Replace(v.Groups["name"].Value, @"\{[^}]*\}", "*");
+                gefunden.Add(nm.EndsWith('-') ? nm + "*" : nm); // "tv-src-remove-" + id wie $"…-{id}"
+            }
+        }
+        foreach (var n in gefunden.Where(n => !ErlaubteVorfragen.ContainsKey(n))) fehler.Add($"{n}: neuer Vorfrage-Knopf ohne Eintrag in ErlaubteVorfragen (zeigt keine eigene Karte – Grund nennen und im App-Wächter prüfen)");
+        foreach (var n in ErlaubteVorfragen.Keys.Where(n => !gefunden.Contains(n))) fehler.Add($"{n}: steht in ErlaubteVorfragen, ist im Quelltext aber kein Vorfrage-Knopf mehr");
+        log.WriteLine("Vorfrage-Knöpfe: " + string.Join(", ", gefunden));
+        Assert.True(fehler.Count == 0, string.Join("\n", fehler));
     }
 
     [Fact(DisplayName = "T-0814 Bestand: Bereiche vorher (bis T-0813) und jetzt; die Tabelle als Markdown (reports/T-0814/bestand.md)")]

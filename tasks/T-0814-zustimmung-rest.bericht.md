@@ -5,7 +5,7 @@ Basis: main bc466d28a (0.9.131), Zweig `claude/T-0814-zustimmung-rest`. Kein Vol
 ## Ergebnis in Zahlen
 
 - Bereiche mit Ende-zu-Ende-Prüfung: **vorher 21 → jetzt 35** (neu: Abläufe, Forensik, Lizenz, Recherche, Kreativ-Suite, Stimmen, KI fragen, Programme-Wiederherstellen, Setup-Abbild, Spiele, Handy, TV, Webdesign, Code mit KI). Dazu 4 Bereiche ohne Plattenwirkung, die bewusst keinen E2E-Test haben, jeweils mit Begründung: Claude-Bereich, Dateiauswahl, Maus und Tastatur, eigene offene Datei.
-- Tabelle: 97 Aktionen, 61 davon mit E2E-Test, 31 noch OFFEN. In jedem dieser Bereiche ist mindestens eine Aktion geprüft. Die Liste steht in `reports/T-0814/bestand.md`.
+- Tabelle (nach Korrekturrunde 1): 100 Aktionen, 64 davon mit E2E-Test, 31 noch OFFEN. In jedem dieser Bereiche ist mindestens eine Aktion geprüft. Die Liste steht in `reports/T-0814/bestand.md`.
 - Wächter `Jeder_Bereich_hat_einen_E2E_Test`: Ein Bereich ohne E2E-Test, der nicht begründet in `OhneE2E` steht, lässt den Wächter rot werden.
 
 ## Gefundene und geschlossene Lücken
@@ -19,6 +19,40 @@ Fehlende Zustimmung: **keine**. Jeder Knopf mit Plattenwirkung in den 14 Bereich
 | G3 | Setup-Abbild „Fertig“: Die Karte verschwieg, dass Trendo danach vom PC entfernt wird. | Text in `ClaudePlatte.cs` plus Ziel (Ordner). | `SetupAbbild_write_and_finish` |
 | G4 | TV-Quelle und Webdesign-Seite haben zwei Klicks. Schon Claudes erster Klick, der nur scharf macht, zeigte eine Lösch-Karte, deren „Ja“ nichts löschte (irreführend). | `PlatteScharf`: Erst der scharfe Knopf fragt. | `Tv_source_remove`, `Webdesign_page_delete` |
 | G5 | Doppelte Rückfrage (Rest b) in Speicherplatz, Fotoalbum, Einstellungen-Zurücksetzen, Freie Ports und Alltag-Papierkorb: erst die Karte, dann die Rückfrage der Seite, dann noch einmal die Karte. | `PlatteVorfrage`: Der Knopf, der nur die Rückfrage öffnet, bekommt keine eigene Karte; die Karte kommt beim wirkenden Knopf. | 3 Tests in `T0813ZustimmungE2E_Ui` plus `Papierkorb_leeren_umgeleitet` |
+
+## Korrekturrunde 1 (nach der Gegenprüfung)
+
+**L1 – Webdesign-CMS: Sammlung und Eintrag löschen** (`web-cms-loeschen-*`, `web-cms-eintrag-weg-*`). Beide überschreiben `cms.trendo.json` und haben keinen Papierkorb. Bisher fragten sie nur zufällig, weil das Wort „Löschen“ im Wortfilter steht.
+- (a) Die Karte nannte weder Sammlung noch Eintrag, sondern nur: „Claude möchte „Löschen“ im Programm drücken“.
+- (b) Beim Löschen einer Sammlung zeigte schon der erste Klick, der nur scharf macht, eine Lösch-Karte ohne Wirkung.
+- (c) Beide standen weder in `ClaudeActions.PlattenKnoepfe` noch in der Tabelle, der Wächter sah sie also nicht.
+
+Behoben, alles im vorhandenen Weg:
+- Beide stehen jetzt in der Liste mit eigenem Text.
+- Die Karte nennt Sammlung bzw. Eintrag, die Datei und „ohne Papierkorb“ (`PlatteZiel`).
+- Die Sammlung hat zwei Klicks (`PlatteScharf`): Erst der zweite Klick fragt mit Karte.
+- Neue Zeilen in Tabelle und `bestand.md`.
+- Test `T0814ZustimmungRest_Ui.Webdesign_cms_delete`:
+  - „Nein“ lässt `cms.trendo.json` byte-gleich.
+  - „Ja“ entfernt genau den Eintrag bzw. die Sammlung, die anderen bleiben.
+  - Der erste Klick zeigt keine Karte.
+  - Auf dem alten Quelltext rot: Die Karte nannte den Eintrag nicht. Beleg `reports/T-0814/rot-vorher-korrektur1.log`.
+
+**L2 – Wächter für Vorfrage-Knöpfe.** `PlatteVorfrage` schaltet für einen Knopf die eigene Karte ab. Das ist nur richtig, solange sein Klick nichts auf die Platte schreibt. Neu sind zwei Wächter:
+- App `T0814Vorfrage_Ui.Jeder_Vorfrage_Knopf_ohne_Plattenwirkung`: Er geht datengetrieben über alle Studio- und Modulseiten (dazu „medien“, „ressourcen“, „dev“, „tv“, „alltag-dateien“, „prog-pflege“) und sucht jeden als Vorfrage markierten Knopf, nicht nur die bekannten. Jeden klickt er über die echte Brücke und prüft danach:
+  - keine Plattenkarte;
+  - der ganze Testordner ist byte-gleich, außer dem Ordner der Brücke;
+  - nichts wurde in den (umgeleiteten) Papierkorb gelegt;
+  - im Protokoll steht nur Claudes eigener Schritt (bzw. die Lesefreigabe der privaten Seite).
+
+  Für Speicherplatz, Fotos, Papierkorb, TV, Website und CMS wird der Zustand vorher im Testordner aufgebaut. Gefunden und geklickt wurden alle 7 Vorfragen mit „hier“: `alltag-trash-empty`, `disk-trash`, `photo-trash`, `reset-ask`, `tv-src-remove-*`, `web-cms-loeschen-*`, `web-seite-loeschen-*`.
+- Kern `T0813ZustimmungAbdeckung.Vorfrage_Knoepfe_nur_aus_der_festen_Liste`: Er liest jeden `PlatteVorfrage`-/`PlatteScharf`-Aufruf im Quelltext. Ein Name, der nicht mit Grund in der festen Liste steht, macht rot.
+- **Namenskollision:**
+  - Problem: „Papierkorb leeren …“ in Alltag › Dateien hieß wie der Briefe-Knopf `trash-empty`. Ohne die Vorfrage-Markierung hätte er die Briefe-Karte gezeigt.
+  - Behoben: Er heißt jetzt `alltag-trash-empty`. Der Brief-Weg bleibt unverändert und grün (`LetterWizard_Ui`, `T0813ZustimmungE2E_Ui.Briefe_trash_empty`).
+  - Folge: Der Funktionsschutz `docs/STUDIO_REBUILD_4_0/baseline/funktionen.csv` (Zeile FN-knopf-trash-empty) findet den Namen weiter, aber nur noch über den Briefe-Knopf. Die Baseline ist nicht angepasst, bitte bei Gelegenheit nachziehen.
+- Beide Wächter waren auf dem alten Quelltext (e98521c38) rot: „trash-empty“ war unbekannt, `web-cms-loeschen-*` war keine Vorfrage. Beleg `rot-vorher-korrektur1.log`.
+- Grenze: `fp-clean` ist ohne einen ganzen Portierlauf gesperrt und wird im App-Wächter deshalb nicht geklickt. Dass dieser Klick nichts entfernt, belegt `ConsolePort_Ui` (die eigene Datei ist nach „fp-clean“ noch da).
 
 ## Reste aus T-0813
 
@@ -52,6 +86,10 @@ Fehlende Zustimmung: **keine**. Jeder Knopf mit Plattenwirkung in den 14 Bereich
   - Beides ist behoben. Nachlauf der betroffenen Klassen (DiskMap, Briefe, Sys02, Sys11, Office, RechteKernFix14, T0813/T0814 E2E): 56 Tests, 0 rot. Beleg: `app-nachlauf.log`.
 - **Kern gezielt** (T0777 inkl. `T0777StilleTests`, T0780, T0801, T0806, T0808–T0813, RechteKern, NoFixedUser, ClaudeExtras, TrendoMcp, Research, Licens): 584 Tests, 0 rot. Beleg: `kern-gezielt.log`.
   - Dabei war der Feldfluss-Wächter (RechteKernFix13) zunächst rot: Die neue `CaRevertZiel` liest `CaRoot()` nur für den Kartentext. Die Ausnahme ist begründet eingetragen.
+- **Korrekturrunde 1:**
+  - App gezielt mit WebDesign: 61 Klassen (T0801AltRest, T0806, T0808–T0814, T0780, RechteKern, ClaudeBridge, T0802, alle WebDesign-Klassen, DiskMap, Briefe, Sys02, Sys11, ConsolePort, HelferFeedback). Ergebnis: 311 Tests, 0 rot, 3 übersprungen (PC-Lauf bzw. axe-core nicht eingerichtet). Beleg: `app-korrektur1.log`.
+  - Kern gezielt mit WebDesign: 830 Tests, 0 rot. Beleg: `kern-korrektur1.log`.
+  - Vorfrage-Wächter: 1 Test, grün. Beleg: `vorfrage-waechter.log`.
 - **Vorher rot**, geprüft auf dem alten Code mit nur den Test-Haken:
   - `rot-vorher.log`: 15 neue E2E-Tests und 3 T0813-Tests
   - `rot-vorher-notizbuch.log`
@@ -73,7 +111,8 @@ Fehlende Zustimmung: **keine**. Jeder Knopf mit Plattenwirkung in den 14 Bereich
 - Beim Fertigstellen des Setup-Sticks sagt die Karte jetzt deutlich, dass Trendo danach von diesem PC entfernt wird.
 - Beim Umbenennen einer Mappe nennt die Karte den Namen, den der Ordner wirklich bekommt.
 - Keine doppelten Rückfragen mehr bei Speicherplatz, Fotoalbum, Papierkorb, Freien Ports und „Einstellungen zurücksetzen“: Es fragt nur noch der Knopf, der wirklich etwas tut.
-- TV-Quellen und Webdesign-Seiten: Der erste Klick („Entfernen“) fragt nicht mehr. Erst die echte Bestätigung zeigt die Karte.
+- TV-Quellen, Webdesign-Seiten und CMS-Sammlungen: Der erste Klick („Entfernen“ bzw. „Löschen“) fragt nicht mehr. Erst die echte Bestätigung zeigt die Karte.
+- Inhalte (CMS) der Website: Löscht Claude einen Eintrag oder eine ganze Sammlung, nennt die Karte genau diesen Eintrag bzw. diese Sammlung und sagt, dass es dafür keinen Papierkorb gibt.
 
 ## Notizbuch
 - Ein langer Seitentitel verdeckt die Knöpfe „Umbenennen“ und Co. nicht mehr. Ist es eng, rutschen sie unter den Titel.

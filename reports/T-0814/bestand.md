@@ -5,7 +5,7 @@ Erzeugt aus `tests/Trendo.Core.Tests/T0813ZustimmungAbdeckungTests.cs` (Tabelle 
 - Bereiche mit Ende-zu-Ende-Prüfung vorher (bis T-0813): **21**
 - Bereiche mit Ende-zu-Ende-Prüfung jetzt: **35** – neu in T-0814: Abläufe, Forensik, Lizenz, Recherche, Kreativ-Suite, Stimmen, KI fragen, Programme (Wiederherstellen), Setup-Abbild, Spiele, Handy, TV, Webdesign, Code mit KI
 - Bereiche bewusst ohne Ende-zu-Ende-Test (mit Grund): **4** – Claude-Bereich, Dateiauswahl, Maus und Tastatur, eigene offene Datei
-- Aktionen gesamt: 97 Zeilen; mit E2E-Test: 61; OFFEN (Bereich geprüft, diese Aktion noch nicht): 31
+- Aktionen gesamt: 100 Zeilen; mit E2E-Test: 64; OFFEN (Bereich geprüft, diese Aktion noch nicht): 31
 
 | Bereich | Aktion (Name) | Plattenwirkung | Weg | Zustimmung | E2E-Test |
 |---|---|---|---|---|---|
@@ -14,7 +14,8 @@ Erzeugt aus `tests/Trendo.Core.Tests/T0813ZustimmungAbdeckungTests.cs` (Tabelle 
 | Alltag › Dateien | `ren-undo` | umbenennen (Rückgängig) | Liste | ja | OFFEN: noch kein Ende-zu-Ende-Test (Zustimmung über die gemeinsame Regel, Kern-Test T0808PlattenListe.Jede_Stelle_fragt) |
 | Alltag › Dateien | `photo-apply` | verschieben | Liste | ja | OFFEN: noch kein Ende-zu-Ende-Test (Zustimmung über die gemeinsame Regel, Kern-Test T0808PlattenListe.Jede_Stelle_fragt) |
 | Alltag › Dateien | `zip-conflict-replace` | überschreiben | Liste | ja | OFFEN: noch kein Ende-zu-Ende-Test (Zustimmung über die gemeinsame Regel, Kern-Test T0808PlattenListe.Jede_Stelle_fragt) |
-| Alltag › Dateien | `trash-yes` | endgültig löschen (Papierkorb leeren; im Test auf einen eigenen Test-Papierkorb umgeleitet, „Papierkorb leeren …“ öffnet nur die Rückfrage) | Liste | ja | ja: `T0814ZustimmungRest_Ui.Papierkorb_leeren_umgeleitet` |
+| Alltag › Dateien | `trash-yes` | endgültig löschen (Papierkorb leeren; im Test auf einen eigenen Test-Papierkorb umgeleitet, „Papierkorb leeren …“ (alltag-trash-empty, T-0814 Korrektur 1 umbenannt – vorher gleichnamig mit dem Brief-Knopf) öffnet nur die Rückfrage) | Liste | ja | ja: `T0814ZustimmungRest_Ui.Papierkorb_leeren_umgeleitet` |
+| Alltag › Dateien | `alltag-trash-empty` | keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814; eigener Name statt „trash-empty“ des Briefe-Knopfs) | Zustand der Seite | nicht nötig (keine Plattenwirkung – die Karte kommt beim wirkenden Knopf) | ja: `T0814ZustimmungRest_Ui.Papierkorb_leeren_umgeleitet` |
 | Briefe | `trash-empty` | Papierkorb (alles) | Liste | ja | ja: `T0813ZustimmungE2E_Ui.Briefe_trash_empty` |
 | Claude-Bereich | `claude-draft-ok-*` | überschreiben | Liste | ja | NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt (Rechte von Claude ändert nur die Person) |
 | Claude-Bereich | `claude-chat-del-yes` | löschen | Liste | ja | NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt |
@@ -100,6 +101,8 @@ Erzeugt aus `tests/Trendo.Core.Tests/T0813ZustimmungAbdeckungTests.cs` (Tabelle 
 | Trendo Musik | `ms-ctx-*-delete` | Papierkorb | Liste | ja | OFFEN: noch kein Ende-zu-Ende-Test (Zustimmung über die gemeinsame Regel, Kern-Test T0808PlattenListe.Jede_Stelle_fragt) |
 | Videoschnitt | `ve-exp-del-*` | Papierkorb | Liste | ja | ja: `T0808ZustimmungPlatte_Ui.Video_export_delete` |
 | Webdesign | `web-seite-loeschen-*` | löschen | Liste | ja | ja: `T0814ZustimmungRest_Ui.Webdesign_page_delete` |
+| Webdesign | `web-cms-loeschen-*` | löschen (Sammlung mit allen Einträgen aus cms.trendo.json, kein Papierkorb; erster Klick macht nur scharf) | Liste | ja | ja: `T0814ZustimmungRest_Ui.Webdesign_cms_delete` |
+| Webdesign | `web-cms-eintrag-weg-*` | löschen (ein Eintrag aus cms.trendo.json, kein Papierkorb) | Liste | ja | ja: `T0814ZustimmungRest_Ui.Webdesign_cms_delete` |
 | Webdesign | `web-sprache-weg-*` | löschen | Liste | ja | OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel |
 | Webdesign | `web-uebersetzung-weg-*` | löschen | Liste | ja | OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel |
 | Webdesign | `web-mod-weg-*` | löschen | Liste | ja | OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel |
