@@ -1,0 +1,12 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:02.30]     T-0813 Wächter: jeder genannte Ende-zu-Ende-Test existiert in den App-Tests und bedient das Element bzw. Werkzeug; Status nur mit Grund [FAIL]
+  Fehler T-0813 Wächter: jeder genannte Ende-zu-Ende-Test existiert in den App-Tests und bedient das Element bzw. Werkzeug; Status nur mit Grund [89 ms]
+  Fehlermeldung:
+   prog-export-kochbuch: T0813Korrektur1_Ui.Obj_mtl_export_overwrite_asks ruft „prog-export-kochbuch“ nicht über den Claude-Weg auf (Klick/Nein/Ja der Prüfhilfe, Call(m, "klicken", Ziel(…)), [[trendo:klick | …]], Werkzeug)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0813ZustimmungAbdeckung.E2E_Tests_existieren_und_bedienen_das_Element() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.Core.Tests\T0813ZustimmungAbdeckungTests.cs:line 193
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:     1, erfolgreich:     2, übersprungen:     0, gesamt:     3, Dauer: 117 ms - Trendo.Core.Tests.dll (net10.0)

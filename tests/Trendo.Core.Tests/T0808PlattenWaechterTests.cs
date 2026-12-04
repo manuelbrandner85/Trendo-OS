@@ -28,7 +28,7 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
 {
     static string Repo() { var d = AppContext.BaseDirectory; while (!File.Exists(Path.Combine(d, "Trendo.sln"))) d = Path.GetDirectoryName(d)!; return d; }
     internal static Dictionary<string, string> AppSources() => Load("Trendo.App");
-    static Dictionary<string, string> Load(string sub) => Directory.EnumerateFiles(Path.Combine(Repo(), "src", sub), "*.cs", SearchOption.AllDirectories)
+    internal static Dictionary<string, string> Load(string sub) => Directory.EnumerateFiles(Path.Combine(Repo(), "src", sub), "*.cs", SearchOption.AllDirectories)
         .Where(f => !f.Split(Path.DirectorySeparatorChar).Any(p => p is "obj" or "bin")).OrderBy(f => f, StringComparer.Ordinal)
         .ToDictionary(f => Path.GetRelativePath(Repo(), f).Replace('\\', '/'), f => File.ReadAllText(f).Replace("\r\n", "\n"));
 
@@ -40,14 +40,14 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
     static readonly Regex Head = new(@"^[ \t]*(?:(?:public|private|internal|protected|static|async|override|partial|unsafe|readonly|new|virtual|sealed)[ \t]+)*([\w.]+(?:<[^>\n]*>)?(?:\[\])?\??)[ \t]+(\w+)(?:<[^>\n]*>)?[ \t]*\(", RegexOptions.Multiline);
     static readonly HashSet<string> Keyword = ["if", "for", "foreach", "while", "switch", "using", "lock", "catch", "return", "new", "await", "nameof", "typeof", "else", "var"];
     static readonly Regex UiType = new(@"^(Control|Border|StackPanel|Grid|Panel|DockPanel|WrapPanel|Button|ScrollViewer|ContextMenu|TextBlock|Window|MenuFlyout)\b");
-    static readonly Regex Call = new(@"(?<![\w.])(\w+)\s*\(");
+    internal static readonly Regex Call = new(@"(?<![\w.])(\w+)\s*\(");
     static readonly Regex DotCall = new(@"\.(\w+)\s*\(");
     static readonly Regex Ident = new(@"(?<![\w.])([A-Z]\w+)\b(?!\s*[(.<])");
     const string Lit = @"(\$?""(?:[^""\\]|\\.)*"")";
-    static readonly Regex Ctrl = new(@"(\w+)\s*=\s*new\s+(?:Button|MenuItem|CheckBox|ToggleButton|ToggleSwitch|RadioButton)\s*\{[^{}]*?\bName\s*=\s*" + Lit);
-    static readonly Regex Helper = new(@"(?<![\w.])(?:new\s+)?(\w+)\s*\(\s*" + Lit + @"\s*,");
-    static readonly Regex Tuple = new(@"(?<=[\[,]\s*)\(\s*""([a-z0-9-]+)""\s*,\s*[^;\n]*?=>");
-    static readonly HashSet<string> KeinHelfer = ["Name", "nameof", "Show", "Equals", "StartsWith", "EndsWith", "Append", "Combine", "Text", "Set", "Contains", "H", "Get", "Say", "Toast", "Replace", "Add", "Split", "Join", "Format", "WriteLine", "IndexOf", "Parse", "Find", "TryFind", "Fail", "Section", "Card", "Box", "RibbonGroup", "AmpelCard", "Try", "ProgramRun", "Run", "Line", "Dk", "Pos"];
+    internal static readonly Regex Ctrl = new(@"(\w+)\s*=\s*new\s+(?:Button|MenuItem|CheckBox|ToggleButton|ToggleSwitch|RadioButton)\s*\{[^{}]*?\bName\s*=\s*" + Lit);
+    internal static readonly Regex Helper = new(@"(?<![\w.])(?:new\s+)?(\w+)\s*\(\s*" + Lit + @"\s*,");
+    internal static readonly Regex Tuple = new(@"(?<=[\[,]\s*)\(\s*""([a-z0-9-]+)""\s*,\s*[^;\n]*?=>");
+    internal static readonly HashSet<string> KeinHelfer = ["Name", "nameof", "Show", "Equals", "StartsWith", "EndsWith", "Append", "Combine", "Text", "Set", "Contains", "H", "Get", "Say", "Toast", "Replace", "Add", "Split", "Join", "Format", "WriteLine", "IndexOf", "Parse", "Find", "TryFind", "Fail", "Section", "Card", "Box", "RibbonGroup", "AmpelCard", "Try", "ProgramRun", "Run", "Line", "Dk", "Pos"];
 
     /// <summary>App-Methoden mit Plattenwirkung, die nur Trendo-eigene Dateien betreffen (geprüft in T-0808, Grund steht dabei).</summary>
     internal static readonly Dictionary<string, string> Intern = new()
@@ -260,14 +260,14 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["mp4"] = "Export „Neuestes Video“ an den im Dialog gewählten Ort (Speichern unter)",
     };
 
-    internal sealed record Methode(string Datei, string Body, bool Ui, string Klasse);
+    internal sealed record Methode(string Datei, string Body, bool Ui, string Klasse, string Params = "");
     static readonly Regex ClassDecl = new(@"\b(?:class|record|struct)\s+(\w+)");
     static readonly Regex PropDecl = new(@"(?:public|private|internal|protected|readonly|static)\s+(?:(?:readonly|static|required)\s+)*([A-Z]\w+)\??\s+(_?[A-Za-z]\w*)\s*(?:=>|\{\s*get|=(?!=)|;)");
     static readonly Regex InstCall = new(@"(?<![\w])(?:_core\.)?(_?[A-Za-z]\w*)\.(\w+)\s*\(");
     static readonly Regex StaticCall = new(@"(?<![\w.])([A-Z]\w+)\.(\w+)\s*\(");
     internal sealed record Fund(string Name, string Ort, string Warum);
 
-    static string Block(string t, int j)
+    internal static string Block(string t, int j)
     {
         var n = t.Length;
         while (j < n && char.IsWhiteSpace(t[j])) j++;
@@ -289,7 +289,7 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         }
         return t[j..];
     }
-    static int Close(string t, int i) { var d = 0; for (var k = i; k < t.Length; k++) { if (t[k] == '(') d++; else if (t[k] == ')' && --d == 0) return k; } return t.Length - 1; }
+    internal static int Close(string t, int i) { var d = 0; for (var k = i; k < t.Length; k++) { if (t[k] == '(') d++; else if (t[k] == ')' && --d == 0) return k; } return t.Length - 1; }
 
     static List<string> Hits(string body)
     {
@@ -302,7 +302,7 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         return l;
     }
 
-    static Dictionary<string, List<Methode>> Methods(Dictionary<string, string> src)
+    internal static Dictionary<string, List<Methode>> Methods(Dictionary<string, string> src)
     {
         var all = new Dictionary<string, List<Methode>>();
         foreach (var (f, t) in src)
@@ -324,7 +324,7 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
                 while (k < t.Length && char.IsWhiteSpace(t[k])) k++;
                 if (k >= t.Length || !(t[k] == '{' || (t[k] == '=' && k + 1 < t.Length && t[k + 1] == '>'))) continue;
                 var klasse = classes.Where(c => c.Start < m.Index && m.Index < c.End).OrderByDescending(c => c.Start).FirstOrDefault().Value ?? "";
-                (all.TryGetValue(name, out var l) ? l : all[name] = []).Add(new(f, Block(t, k), UiType.IsMatch(m.Groups[1].Value), klasse));
+                (all.TryGetValue(name, out var l) ? l : all[name] = []).Add(new(f, Block(t, k), UiType.IsMatch(m.Groups[1].Value), klasse, t[(m.Index + m.Length)..(e - 1)]));
             }
         }
         return all;

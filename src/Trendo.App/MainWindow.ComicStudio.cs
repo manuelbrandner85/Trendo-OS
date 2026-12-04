@@ -113,7 +113,7 @@ public partial class MainWindow
             new("pdf", "Heft als PDF (Druck)", ".pdf", (d, f) => { ComicExport.Pdf(ComicOf(d), f); return f; }),
             new("png", "Seiten als PNG", ".png", ComicPngFiles),
             new("cbz", "Comic-Archiv (.cbz)", ".cbz", (d, f) => { ComicExport.Cbz(ComicPngs(d), f, ComicOf(d).Title.Length > 0 ? ComicOf(d).Title : d.Title); return f; }),
-            new("frames", "Bildfelder als PNG-Folge", ".png", ComicFrameFiles),
+            new("frames", "Bildfelder als PNG-Folge", ".png", ComicFrameFiles) { Targets = (d, f) => [.. Enumerable.Range(1, ComicOf(d).Pages.Sum(p => p.Panels.Count)).Select(n => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(f))!, $"{Path.GetFileNameWithoutExtension(f)}-{n:00}.png"))] }, // T-0813 K1 (S1): je Bildfeld eine Datei
             new("svg", "Diese Seite (.svg)", ".svg", (d, f) => { File.WriteAllText(f, ComicBook.Svg(ComicOf(d), ComicPageOf(d))); return f; }),
             new("md", "Storyboard-Liste (.md)", ".md", (d, f) => { File.WriteAllText(f, ComicShotList(d)); return f; }),
         ],

@@ -61,8 +61,32 @@
 ## Hinweise / Grenzen
 - Doppelte Rückfrage: Bei Speicherplatz („In den Papierkorb …“), Fotoalbum und Einstellungen fragt schon der vorbereitende Knopf (Beschriftungsregel „papierkorb“/„zurücksetz“), danach der eigentliche Ja-Knopf. Sicher, aber eine Karte zu viel – nicht geändert.
 - Felder in Aufklapp-Menüs wurden außer `prog-saveas-path` nicht systematisch auf eingetippte Orte durchsucht.
-- Der Plattenwächter aus T-0808 erkennt Schreibvorgänge (Speichern, `WriteAll…`) nicht, nur Löschen/Verschieben – neue Schreibwege fallen ihm nicht auf.
+- Der Plattenwächter aus T-0808 erkennt Schreibvorgänge (Speichern, `WriteAll…`) nicht, nur Löschen/Verschieben – seit Korrekturrunde 1 ergänzt durch `T0813SchreibWaechter` (Grenzen dort).
 - 49 Zeilen der Tabelle sind OFFEN (s. Punkt 4).
+
+## Korrekturrunde 1
+Gleicher Zweig, neue Kopie ab 472ac80bb. Jeder Fund mit Test, der auf dem alten Stand rot ist (`reports/T-0813/k1-app-rot-vorher.txt`: **7 von 18 rot** – alle 7 neuen Tests; grün nur die 11 unveränderten E2E-Tests aus Runde 1; `k1-kern-rot-vorher.txt`: Schreibwächter rot). Für den Rotlauf wurde `src/` auf 472ac80bb zurückgestellt; im Export-Wächter stand dabei statt `TargetsFor` die alte Vorhersage „nur Titel + Endung“.
+
+- **S1 – Exporte schreiben nicht nur „Titel + Endung“.** `ProgramExport` hat jetzt `Targets` (`TargetsFor(d, datei)`), alle Programme durchgesehen und annotiert: Rezepte `woche`/`kochbuch`/`liste-txt`/`liste-csv` („Titel – Kochbuch.pdf“ usw.), Grundriss `obj` (+ `.mtl`) und `ifc` (+ `.plan.json`, `.info.json`), Comic `frames` (`stamm-NN.png` je Feld), Video-KI `mp4` (+ `.json`). `PlatteJetzt` prüft ALLE Ziele, die Karte nennt die vorhandene(n) Datei(en) und „wird/werden überschrieben“. Werkzeug `exportieren` nimmt einen Namen, bei dem KEINE der Zieldateien da ist (`FreierZielname`).
+  Tests: `T0813Korrektur1_Ui.Kochbuch_export_overwrite_asks`, `Obj_mtl_export_overwrite_asks` (nur die .mtl liegt da → Karte nennt sie), `Mcp_export_liste_never_overwrites` (liste-txt → „Liste (2) – Einkaufsliste.txt“, alte byte-gleich); Wächter über ALLE registrierten Exporte `T0813ExportZiele_Ui.Every_export_writes_exactly_its_targets` (jedes Programm, jede Vorlage, im Testordner ausgeführt, vorhergesagt == tatsächlich geschrieben, auch beim zweiten Mal über vorhandene Dateien). Ergebnis `reports/T-0813/k1-exporte.txt`: **159 Exporte geprüft, 21 nicht ausführbar** (IFC braucht Einrichtung, typst/FFmpeg fehlen im Testmodus, leere Dokumente – dort nur Quelltext-Durchsicht).
+- **S2 – Plan-Weg prüft direkt vor jedem Klick neu.** `PlatteJetzt(name, page)` nimmt die Seite als Parameter (nicht mehr `CurrentView`). `ClaudeRunPlan` prüft vor jedem `klick`-Schritt erneut; ist jetzt eine Plattenwirkung da, die die Plan-Karte nicht genau so gezeigt hat (`ClaudePlan.Gezeigt`), kommt die Zustimmungskarte; „Nein“ beendet den Plan („Nicht bestätigt“), nichts geändert. „Ausführen“ auf der Plan-Karte deckt nur die dort gezeigte Wirkung.
+  Test: `T0813Korrektur1_Ui.Plan_rechecks_export_before_click` (Schritt 1 setzt den alten Titel zurück, Schritt 2 exportiert „bible“ – die bearbeitete Datei bleibt bei Nein byte-gleich, Ja überschreibt; genau eine Karte mit „überschrieben“ und Dateinamen).
+- **M1 – Wächter für Überschreiben durch Schreiben.** Neu `tests/Trendo.Core.Tests/T0813SchreibWaechterTests.cs`: sucht Knopf-Handler (gleiche Muster wie T-0808), die direkt oder eine Ebene tief (eindeutige App-Methode, Parameter → Schreibziel verfolgt) an einen **eingetippten Ort** schreiben (`File.WriteAll*/AppendAll*/Create/Open/Copy`, `AtomicFile.WriteAll*`, `TextFileCodec.Save`; Ziel = erstes Argument, lokale Variablen bis 3 Ebenen aufgelöst, eingetippt = `Need(feld…)`, `Typed(…)`, `feld.Text`). Gegen Fehlalarme: nur das ZIEL zählt (eingetippter Inhalt an festem Ort nicht), Export-Einträge laufen über den Laufzeit-Wächter, erkannter Selbstschutz (freier Name, Abbruch bei vorhandener Datei) gilt als sicher. Erster Rohlauf ~58 Funde, danach 11; davon Zustand (`ed-save`/`ed-saveas`), Selbstschutz (`ce-new`, `ms-beat-save`, `ms-roll-save`), 3 begründete Ausnahmen (`inv-create`, `er-create`, `web-fontsource-holen`) und **3 echte Lücken, behoben**: `typst-run` und `din-run` (Brief mit gleichem Titel/Betreff ersetzte still den früheren in „Dokumente“) und `bc-srt` (vorhandene „…versetzt.srt“ neben der eingetippten Datei wurde ersetzt) → freier Name „…-2“ (`FreierStamm`). Test: `T0813Korrektur1_Ui.Typed_name_buttons_never_overwrite` (rot vorher).
+  Mutationsprobe (`reports/T-0813/k1-m1-mutation.txt`): neuer Knopf `t0813-probe` mit `File.WriteAllText(Need(feld, …))` und entfernter Schutz in `din-run` → Wächter rot mit genau diesen beiden; danach zurückgesetzt, grün.
+  **Ehrlich, was er nicht sieht:** Aufrufketten tiefer als eine App-Methode, Kern-Methoden, die intern schreiben, mehrdeutige Methodennamen (Überladungen), Menüeinträge mit Delegat (z. B. `prog-saveas` über `a.SaveAs` – deshalb aus „Zustand“ gestrichen, abgedeckt durch `PlatteJetzt` + `T0813Luecken_Ui`), Ziele aus Feldern der Klasse statt lokaler Variablen und Orte aus der Dateiauswahl. Er ist eine Heuristik und ersetzt keine Durchsicht.
+- **M2 – Editor hat keine Versionen.** `EdDoc.KiGeaendert` wird in `KiStepGuarded` gesetzt, wenn sich der Text während eines Claude-Schritts ändert, und beim Speichern gelöscht. `ed-save`/`ed-saveas` fragen dann („… den Text, den Claude geändert hat, … ersetzt (der Editor hebt keine alte Fassung auf)“). Speichern der Person ohne Claude-Änderung bleibt ohne Rückfrage. Tabelle: neue Zeilen `ed-save`/`ed-saveas` (Zustand), Ausnahmezeile eingeschränkt. Test: `T0813Korrektur1_Ui.Editor_save_after_claude_edit_asks`. `KiStepGuarded` nur um diese Merkzeilen ergänzt (Fokuslogik unverändert, T0811/T0812 grün).
+- **Leicht:**
+  - „bedient das Element“ geschärft (`T0813ZustimmungAbdeckung.Bedient`): es zählt nur ein echter Aufruf über den Claude-Weg mit genau dieser Kennung (`PlatteE2E.Klick/Nein/Ja(w, m, "id")`, `Call(m, "klicken", Ziel(…))`, `["ziel"] = "id"`, `[[trendo:klick | id]]`, Werkzeug über `Rufe`/`Call`), nicht mehr nur Text im Rumpf. Mutationsprobe `reports/T-0813/k1-bedient-mutation.txt` (Kochbuch-Zeile auf den OBJ-Test umgebogen → rot).
+  - `Kinderprofil_keine_Plattenwirkung` löscht seinen Testordner.
+  - **Warum vorher 8 statt 6:** T-0808 zählte 6 Bereiche. Die Tabelle dieses Pakets zählt jeden Bereich mit mindestens einem E2E-Test; dazu gehören auch die beiden T-0808-Tests für das Werkzeug `exportieren` („Claude-Werkzeuge“) und für Menüeinträge ohne feste Kennung („Menüs ohne feste Kennung“). T-0808 hatte sie geprüft, aber nicht als eigene Bereiche aufgeführt. Es wurde also nichts doppelt gezählt; es ist nur eine feinere Einteilung.
+  - Nebenbefund (nicht geändert): Bei offenem Claude-Bereich überlappt im Notizbuch das Titelfeld den Knopf „Umbenennen“.
+  - Weiterer Nebenbefund (nicht geändert): Die Seitenleiste des Sendeablaufs (`bc-srt-path`) ist für die Brücke bei offenem Claude-Bereich nicht erreichbar. Der Test drückt `bc-srt` deshalb direkt. Typst-Felder sind nach dem Setzen leer, weil die Karte neu aufbaut.
+- Zusätzlich: Die Heuristik T-0764 (`RechteKernFix12`) schlug zunächst auf den Methodennamen `ExportFree` an (Muster `Export…(`), obwohl die Methode nichts schreibt. Sie heißt jetzt `FreierZielname`, die Ausnahmeliste bleibt unverändert.
+
+### Tests Korrekturrunde 1
+- Build: 0 Fehler.
+- **Kern gezielt** (gleicher Filter wie oben, inkl. `T0813SchreibWaechter`): **536 bestanden, 0 Fehler** (`reports/T-0813/k1-kern-gezielt.txt`); `T0777StilleTests` 4/4.
+- **App gezielt** (61 Klassen: die 48 aus Runde 1 + `T0813Korrektur1_Ui`, `T0813ExportZiele_Ui`, `T0782Gegenpruefung2_Ui`, `ClaudePrograms_Ui`, `DinBriefUi`, `Runde2ToolsUi`, `LetterProUiTests`, `BueroEchtlauf_Ui`, `T0740_Ui`, `SPEC15_Ui`, `SPEC01_Ui`, `T0787Rezepte_Ui`, `T0697ComicPodcast_Ui`): **292 gesamt, 0 Fehler, 1 übersprungen** (T-0787 ECHT, braucht lokales Ollama) – `reports/T-0813/k1-app-gezielt.txt`. Dieser Lauf war vor der Umbenennung `ExportFree` → `FreierZielname`. Danach neu gebaut und die betroffenen Klassen (T0813*, T0808ZustimmungPlatte_Ui) erneut gestartet: **33/33** (`k1-app-nach-umbenennung.txt`).
 
 ## Vorschlag `neuerungen/0.9.131.md`
 ```
@@ -70,8 +94,10 @@
 
 ## Claude fragt vor Änderungen an deinen Dateien – jetzt überall geprüft
 - „Speichern unter“ in den Programmen: Tippt Claude einen Ort ein, fragt Trendo vorher und nennt Ordner und Dateinamen. Eine vorhandene Datei wird nur nach „Ja, machen“ ersetzt.
-- „Exportieren“: Liegt die Exportdatei schon da, fragt Claude, bevor sie neu geschrieben wird. Neue Exporte wie bisher ohne Rückfrage.
-- Speichert Claude ein neues Dokument, bekommt es einen freien Namen („… (2)“) – eine gleichnamige Datei bleibt unverändert.
+- „Exportieren“: Liegt eine der Exportdateien schon da, fragt Claude, bevor sie neu geschrieben wird – auch wenn der Export mehrere Dateien oder einen anderen Namen schreibt (z. B. „Titel – Kochbuch.pdf“, 3D-Modell mit Materialdatei). Neue Exporte wie bisher ohne Rückfrage.
+- Arbeitet Claude einen Plan ab, prüft Trendo direkt vor jedem Schritt erneut, ob dabei eine vorhandene Datei ersetzt würde.
+- Editor: Hat Claude den Text geändert, fragt Trendo vor dem Speichern – der Editor hebt keine alte Fassung auf.
+- Speichert Claude ein neues Dokument oder exportiert es, bekommt es einen freien Namen („… (2)“) – gleichnamige Dateien bleiben unverändert. Briefe mit gleichem Titel und verschobene Untertitel-Kopien überschreiben frühere Dateien nicht mehr („…-2“).
 - Notizbuch: Eine gelöschte Seite bleibt gelöscht.
 - Die Rückfrage nennt jetzt, was betroffen ist: Datei, Ordner, Foto, Notizbuchseite, Wissensseite, Lied.
 - Geprüft wird das jetzt in 21 Bereichen von Anfang bis Ende: „Nein“ lässt alle Dateien unverändert, „Ja“ macht genau das Angekündigte.
@@ -81,7 +107,9 @@
 - In 14 Bereichen (u. a. Abläufe, Forensik, Webdesign, Handy, TV, Spiele, Code mit KI) fragt Claude zwar ebenfalls, der Ablauf ist dort aber noch nicht von Anfang bis Ende geprüft.
 - Windows-Papierkorb leeren und Setup-Stick beschreiben lassen sich nicht automatisch prüfen, ohne echte Daten zu löschen.
 - Beim Löschen im Speicherplatz, im Fotoalbum und beim Zurücksetzen der Einstellungen fragt Trendo zweimal.
-- „Speichern“ der eigenen offenen Datei fragt bewusst nicht – wie das automatische Speichern.
+- „Speichern“ der eigenen offenen Datei fragt bewusst nicht – wie das automatische Speichern. Ausnahme: im Editor, wenn Claude den Text geändert hat.
+- 21 von 180 Exporten konnten im Test nicht wirklich laufen (Werkzeug fehlt, leeres Dokument); dort ist nur der Quelltext durchgesehen.
+- Die Suche nach Knöpfen, die an einen eingetippten Ort schreiben, ist eine Heuristik: tiefe Aufrufketten und Menüeinträge sieht sie nicht.
 ```
 
 ## Abnahmekriterien
@@ -104,4 +132,5 @@
 - `tests/Trendo.Core.Tests/T0813ZustimmungAbdeckungTests.cs` (neu)
 - `tools/Trendo.Render/Program.cs` (Bildfall `zustimmung`)
 - `reports/T-0813/**` (neu), `.gitattributes`
+- Korrekturrunde 1: `src/Trendo.App/MainWindow.{ClaudeBridge,ClaudeOperate,ProgramShell,Helfer,Rezepte,Spec01,ComicStudio,KreativStudios3,DinBrief,Runde2Tools,Spec15}.cs`; `tests/Trendo.App.Tests/T0813Korrektur1UiTests.cs`, `T0813ExportZieleUiTests.cs` (neu), `T0813ZustimmungE2EUiTests.cs`; `tests/Trendo.Core.Tests/T0813SchreibWaechterTests.cs` (neu), `T0813ZustimmungAbdeckungTests.cs`, `T0808PlattenWaechterTests.cs` (Hilfen `internal`, Parameterliste je Methode); `reports/T-0813/k1-*`, `bestand.md`, `SHA256.txt`
 - `tasks/T-0813-zustimmung-e2e.md`, `tasks/T-0813-zustimmung-e2e.bericht.md` (neu)

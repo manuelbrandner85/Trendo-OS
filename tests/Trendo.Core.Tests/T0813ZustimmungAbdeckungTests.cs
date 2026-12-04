@@ -20,7 +20,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
 
     const string L = "Liste", M = "Dateibaum-Muster", Z = "Zustand der Seite", W = "Claude-Werkzeug", H = "Hinweis";
     const string Offen = "OFFEN: noch kein Ende-zu-Ende-Test (Zustimmung über die gemeinsame Regel, Kern-Test T0808PlattenListe.Jede_Stelle_fragt)";
-    const string T8 = "T0808ZustimmungPlatte_Ui.", T13 = "T0813ZustimmungE2E_Ui.", L13 = "T0813Luecken_Ui.";
+    const string T8 = "T0808ZustimmungPlatte_Ui.", T13 = "T0813ZustimmungE2E_Ui.", L13 = "T0813Luecken_Ui.", K1 = "T0813Korrektur1_Ui.";
 
     internal static readonly Zeile[] Tabelle =
     [
@@ -99,6 +99,14 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         // Programme (Hülle aller Programme): Speichern unter / Exportieren
         new("prog-saveas", "Programme (Speichern unter, Export)", "überschreiben/anlegen außerhalb des Projekts", L, L13 + "Program_save_as_typed_path_only_with_yes"),
         new("prog-export-*", "Programme (Speichern unter, Export)", "überschreiben (nur wenn die Exportdatei schon da ist)", Z, L13 + "Program_export_overwrite_only_with_yes"),
+        // T-0813 Korrektur 1 (S1): Exporte, die nicht nur „Titel + Endung“ schreiben – Ziele aus ProgramExport.Targets (Wächter T0813ExportZiele_Ui über alle Exporte)
+        new("prog-export-kochbuch", "Programme (Speichern unter, Export)", "überschreiben „Titel – Kochbuch.pdf“ (Ziel ist nicht Titel + Endung)", Z, K1 + "Kochbuch_export_overwrite_asks"),
+        new("prog-export-obj", "Programme (Speichern unter, Export)", "überschreiben .obj und .mtl", Z, K1 + "Obj_mtl_export_overwrite_asks"),
+        // T-0813 Korrektur 1 (S2): Plan-Weg prüft direkt vor jedem Klick neu (frühere Schritte ändern Titel/Ort)
+        new("prog-export-*", "Plan-Weg (Claude ohne Klicks)", "überschreiben – neu geprüft direkt vor dem Klick", Z, K1 + "Plan_rechecks_export_before_click"),
+        // T-0813 Korrektur 1 (M2): Editor ohne Versionen – Speichern fragt, wenn Claude den Text geändert hat
+        new("ed-save", "Editor", "überschreiben, wenn Claude den Text geändert hat (keine alte Fassung)", Z, K1 + "Editor_save_after_claude_edit_asks"),
+        new("ed-saveas", "Editor", "überschreiben, wenn Claude den Text geändert hat (keine alte Fassung)", Z, K1 + "Editor_save_after_claude_edit_asks"),
         // Dateibaum (Code-Editor, Code mit KI)
         new("*-tree-delete", "Dateibaum", "Papierkorb", M, "T0806Kontextmenue_Ui.M1_bridge_tree_ops_need_consent"),
         new("*-tree-rename", "Dateibaum", "umbenennen", M, "T0806Kontextmenue_Ui.M1_bridge_tree_ops_need_consent"),
@@ -113,9 +121,10 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         // Claude-Werkzeuge der Brücke und Wege ohne eigenen Knopf
         new("speichern", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, L13 + "Mcp_save_never_overwrites"),
         new("exportieren", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, T8 + "Export_tool_never_overwrites"),
+        new("exportieren", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – keine der Dateien des Exports wird überschrieben (z. B. „Liste – Einkaufsliste.txt“)", W, K1 + "Mcp_export_liste_never_overwrites"),
         new("Menüeintrag ohne Namen", "Menüs ohne feste Kennung", "unbekannt – fragt immer", H, T8 + "Unnamed_and_mirror_menu_items_ask"),
         new("ed-path", "Editor", "Pfadfeld schreibgeschützt – Claude kann keinen Ort eintippen", H, L13 + "Editor_path_field_not_typable_by_claude"),
-        new("prog-save, ed-save, Autospeichern, Werkzeug „speichern“ bei offenem Dokument", "eigene offene Datei", "überschreiben der eigenen Datei", H, "AUSNAHME: Speichern der eigenen offenen Datei der Person fragt bewusst nicht (wie das Autospeichern; Programme heben die alte Fassung unter „Versionen“ auf)"),
+        new("prog-save, Autospeichern, Werkzeug „speichern“ bei offenem Dokument; ed-save/ed-saveas ohne Änderung durch Claude", "eigene offene Datei", "überschreiben der eigenen Datei", H, "AUSNAHME: Speichern der eigenen offenen Datei der Person fragt bewusst nicht (wie das Autospeichern; Programme heben die alte Fassung unter „Versionen“ auf). Im Editor (keine Versionen) gilt das nur, solange Claude den Text nicht geändert hat – sonst fragt Claude (Korrektur 1, M2)"),
         new("…-pick, …-pickdir, prog-saveas-pick, text-saveas", "Dateiauswahl", "Ort wählen", H, "PERSON: die Dateiauswahl des Systems öffnet sich für die Person – sie wählt Ort und Namen selbst (fragt selbst vor dem Ersetzen)"),
         new("Ziehen und Ablegen, Tastenkürzel", "Maus und Tastatur", "verschieben/löschen", H, "NICHT ERREICHBAR: die Brücke hat kein Werkzeug für Ziehen oder Tastendrücke (nur lesen, Felder, Auswahl, Klicks, Befehle)"),
     ];
@@ -140,6 +149,26 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
             Assert.True(ClaudeActions.NeedsConsent("", z.Muster.Replace("*", "ce", StringComparison.Ordinal), undoableDocument: true), "fragt nicht: " + z.Muster);
     }
 
+    /// <summary>Kennungen, die der Test über den Claude-Weg bedient: Prüfhilfe <c>PlatteE2E.Klick/Nein/Ja(w, m, "id")</c>, <c>Call(m, "klicken", Ziel("id"))</c>
+    /// bzw. <c>Ziel(prefix + "-tree-…")</c>, <c>["ziel"] = "id"</c>, Plan-Zeile <c>[[trendo:klick | id]]</c>; Werkzeuge über <c>Rufe(w, m, "name"</c>/<c>Call(m, "name"</c>.</summary>
+    internal static bool Bedient(string body, Zeile z)
+    {
+        var ids = new List<string>();
+        foreach (Match x in Regex.Matches(body, @"(?:Klick|Nein|Ja)\(w, m, ""([^""]+)""")) ids.Add(x.Groups[1].Value);
+        foreach (Match x in Regex.Matches(body, @"Ziel\(""([^""]+)""\)")) ids.Add(x.Groups[1].Value);
+        foreach (Match x in Regex.Matches(body, @"Ziel\(\w+ \+ ""([^""]+)""\)")) ids.Add("x" + x.Groups[1].Value);
+        foreach (Match x in Regex.Matches(body, @"\[""ziel""\] = ""([^""]+)""")) ids.Add(x.Groups[1].Value);
+        foreach (Match x in Regex.Matches(body, @"trendo:klick \| ([a-z0-9-]+)")) ids.Add(x.Groups[1].Value);
+        // Kennung aus einer Variablen (Schleife über mehrere Knöpfe): dann zählen die Kennungen, die im selben Test als Text stehen
+        if (Regex.IsMatch(body, @"(?:Ziel\(|(?:Klick|Nein|Ja)\(w, m, )[a-z]\w*[,)]"))
+            foreach (Match x in Regex.Matches(body, @"""([a-z0-9][a-z0-9-]+)""")) ids.Add(x.Groups[1].Value);
+        var tools = Regex.Matches(body, @"(?:Rufe\(w, m|Call\(m), ""([a-z_]+)""").Select(x => x.Groups[1].Value).ToList();
+        if (z.Weg == W) return tools.Contains(z.Muster);
+        if (z.Weg == H) return z.Muster == "ed-path" ? Regex.IsMatch(body, @"Feld\(w, m, ""ed-path""") : tools.Contains("klicken");
+        var rx = new Regex("^" + Regex.Escape(z.Muster).Replace(@"\*", "[A-Za-z0-9-]+") + "$");
+        return ids.Any(rx.IsMatch);
+    }
+
     [Fact(DisplayName = "T-0813 Wächter: jeder genannte Ende-zu-Ende-Test existiert in den App-Tests und bedient das Element bzw. Werkzeug; Status nur mit Grund")]
     public void E2E_Tests_existieren_und_bedienen_das_Element()
     {
@@ -155,8 +184,8 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
             var m = Regex.Match(q, @"public (?:async )?(?:Task|void) " + Regex.Escape(methode) + @"\(");
             if (!m.Success) { fehler.Add($"{z.Muster}: Test {z.E2E} fehlt"); continue; }
             var ende = q.IndexOf("[AvaloniaFact", m.Index, StringComparison.Ordinal); var body = q[m.Index..(ende < 0 ? q.Length : ende)];
-            var stamm = z.Weg == H ? "" : z.Muster.Split('*', StringSplitOptions.RemoveEmptyEntries).OrderByDescending(s => s.Length).First();
-            if (stamm.Length > 0 && !body.Contains(stamm, StringComparison.Ordinal)) fehler.Add($"{z.Muster}: {z.E2E} bedient „{stamm}“ nicht");
+            // Korrektur 1 (leicht): nicht nur Text im Rumpf – ein echter Aufruf über den Claude-Weg mit GENAU dieser Kennung (Platzhalter * = beliebiger Teil)
+            if (!Bedient(body, z)) fehler.Add($"{z.Muster}: {z.E2E} ruft „{z.Muster}“ nicht über den Claude-Weg auf (Klick/Nein/Ja der Prüfhilfe, Call(m, \"klicken\", Ziel(…)), [[trendo:klick | …]], Werkzeug)");
             // echter Claude-Weg: Brücke im Test, Zustimmung über die Karte bzw. die Prüfhilfe (nicht nur eigener Klick)
             if (!(body.Contains("ClaudeBridgeForTest", StringComparison.Ordinal) || body.Contains("PlatteE2E.", StringComparison.Ordinal) || body.Contains("Call(m,", StringComparison.Ordinal) || body.Contains("Step(", StringComparison.Ordinal) || body.Contains("ClaudeChatSend", StringComparison.Ordinal)))
                 fehler.Add($"{z.Muster}: {z.E2E} nutzt nicht den Claude-Weg");

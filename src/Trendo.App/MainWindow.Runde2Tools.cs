@@ -39,6 +39,7 @@ public partial class MainWindow
         if (title.Trim().Length == 0) { _typstMsg = "⚠ Bitte einen Titel angeben."; Show("doku-schreiben"); return; }
         var dir = DokuOut; Directory.CreateDirectory(dir);
         var name = string.Concat(title.Trim().Select(c => char.IsLetterOrDigit(c) ? c : '-')).Trim('-'); if (name.Length == 0) name = "brief";
+        name = FreierStamm(dir, name, ".typ", ".pdf"); // T-0813 Korrektur 1 (M1): ein früheres Dokument mit gleichem Titel bleibt erhalten
         var typ = Path.Combine(dir, name + ".typ"); File.WriteAllText(typ, TypstDoc.Letter(title, body, rows));
         var (ok, msg) = TypstDoc.Compile(ToolExe("typst") ?? "", typ, Path.Combine(dir, name + ".pdf"), dir, run: ToolRunOverride);
         _typstMsg = ok ? $"✓ PDF gespeichert: {Path.GetFileName(msg)} (Quelle {Path.GetFileName(typ)} bleibt bearbeitbar)" : "⚠ " + msg;

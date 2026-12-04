@@ -249,7 +249,8 @@ public partial class MainWindow
             {
                 var spec = BridgeSpec(run, a); var doc = BridgeOpenDoc(spec);
                 var export = spec.Exports.FirstOrDefault(x => x.Name == Need(a, "format") || x.Label.Equals(Need(a, "format"), StringComparison.OrdinalIgnoreCase)) ?? throw new ArgumentException("Dieses Format gibt es nicht.");
-                var path = Trendo.Core.Sys.PdfTools.Free(BridgeInside(run, Need(a, "datei"))); // T-0808 Korrektur H1: vorhandene Datei nie überschreiben – „name (2).endung“
+                // T-0808 Korrektur H1: vorhandene Datei nie überschreiben – „name (2).endung“; T-0813 Korrektur 1 (S1): frei sind ALLE Dateien, die der Export schreibt
+                var path = FreierZielname(export, doc, BridgeInside(run, Need(a, "datei")));
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 var note = export.Write(doc, path);
                 BigExported(spec.Key, doc, File.Exists(note) ? note : path); // T-0743: Ergebnis zurück an die Karte eines Großprojekts
@@ -307,7 +308,7 @@ public partial class MainWindow
         var undoable = Programs.ContainsKey(page) && ProgramActive(page) is not null;
         var root = ActivePageRoot;
         bool Spiegel(string target) => root is not null && PageControls(root).OfType<MenuItem>().Any(m => m.Name == target && m.Tag is OsSpiegel sp && ClaudeActions.DiskEffect(sp.Knopf.Name)); // T-0808 Korrektur S4
-        return steps.All(s => !ClaudeActions.StepRisky(s, state) && !ClaudeActions.NeedsConsent(ClaudeActions.Describe(s, state), s.Target, undoable) && !Spiegel(s.Target) && PlatteJetzt(s.Target) is null // T-0813
+        return steps.All(s => !ClaudeActions.StepRisky(s, state) && !ClaudeActions.NeedsConsent(ClaudeActions.Describe(s, state), s.Target, undoable) && !Spiegel(s.Target) && PlatteJetzt(s.Target, page) is null // T-0813
             && !s.Target.StartsWith("claude-", StringComparison.Ordinal) && !s.Target.StartsWith("ki-cloud-use-", StringComparison.Ordinal));
     }
 
@@ -340,8 +341,9 @@ public partial class MainWindow
     /// <item>„Exportieren“ (<c>prog-export-*</c>), wenn die Exportdatei schon da ist – sie würde überschrieben. Liegt sie noch nicht da, entsteht nur eine neue Datei (keine Rückfrage).</item>
     /// </list>
     /// Bewusste Ausnahme: „Speichern“ der eigenen offenen Datei (Editor, Programme, Werkzeug „speichern“) fragt nicht – wie das Autospeichern.</summary>
-    internal string? PlatteJetzt(string? name)
+    internal string? PlatteJetzt(string? name, string? page = null)
     {
+        page ??= CurrentView; // T-0813 Korrektur 1 (S2): Plan-Weg übergibt seine Seite
         if (string.IsNullOrEmpty(name)) return null;
         var n = name.StartsWith("menu-", StringComparison.Ordinal) ? name[5..] : name;
         string Ort(string full, string what, string ersetzt)
@@ -353,12 +355,22 @@ public partial class MainWindow
         string? Typed(string field) => (BridgeFind(field) as TextBox)?.Text?.Trim().Trim('"') is { Length: > 0 } t ? t : null;
         try
         {
-            if (!Programs.TryGetValue(CurrentView, out var spec) || ProgramActive(CurrentView) is not { } d) return null;
+            string? EdPfad() => (ActivePageRoot is { } er ? PageControls(er).OfType<TextBox>().FirstOrDefault(t => t.Name == "ed-path") : null)?.Text?.Trim().Trim('"') is { Length: > 0 } et ? et : null; // Pfadfeld ist außerhalb von Profi ausgeblendet
+            // T-0813 Korrektur 1 (M2): Editor – „Speichern“/„Speichern unter“ fragt, wenn Claude den Text geändert hat (keine Versionen, die alte Fassung wäre weg).
+            // Speichern ohne Änderung durch Claude bleibt ohne Rückfrage (eigene offene Datei der Person, wie bisher).
+            if (n is "ed-save" or "ed-saveas" && page == "editor" && EdCur is { KiGeaendert: true } ed && (n == "ed-save" ? ed.Path ?? EdPfad() : EdPfad()) is { } edZiel)
+                return Ort(Path.GetFullPath(edZiel), "den Text, den Claude geändert hat,", "ersetzt (der Editor hebt keine alte Fassung auf)");
+            if (!Programs.TryGetValue(page, out var spec) || ProgramActive(page) is not { } d) return null;
             if (n == "prog-saveas")
                 return Typed("prog-saveas-path") is { } p ? Ort(ProgramDocument.TargetOf(Path.GetFullPath(ProgramSaveTargetOf(spec, d, p))), "das Dokument", "ersetzt (die alte Fassung wird aufgehoben)") : ClaudeActions.DiskEffectText(n);
+            // T-0813 Korrektur 1 (S1): alle Dateien, die der Export wirklich schreibt (z. B. „Titel – Kochbuch.pdf“, OBJ mit .mtl), nicht nur Titel + Endung
             if (n.StartsWith("prog-export-", StringComparison.Ordinal) && spec.Exports.FirstOrDefault(x => "prog-export-" + x.Name == n) is { } x
-                && ProgramExportTarget(spec, d, x) is var target && File.Exists(target))
-                return $"die Exportdatei „{Path.GetFileName(target)}“ im Ordner „{Path.GetDirectoryName(target)}“ neu schreiben – die vorhandene Datei wird überschrieben";
+                && ProgramExportTargets(spec, d, x).Where(File.Exists).ToList() is { Count: > 0 } da)
+            {
+                var namen = string.Join(", ", da.Select(f => $"„{Path.GetFileName(f)}“"));
+                return da.Count == 1 ? $"die Exportdatei {namen} im Ordner „{Path.GetDirectoryName(da[0])}“ neu schreiben – die vorhandene Datei {namen} wird überschrieben"
+                    : $"die Exportdateien {namen} im Ordner „{Path.GetDirectoryName(da[0])}“ neu schreiben – die vorhandenen Dateien {namen} werden überschrieben";
+            }
         }
         catch (Exception e) when (e is ArgumentException or NotSupportedException or IOException or System.Security.SecurityException) { return ClaudeActions.DiskEffectText(n) ?? "eine Datei an einem eingetippten Ort speichern"; } // ungültiger Ort: lieber fragen
         return null;
@@ -452,6 +464,7 @@ public partial class MainWindow
         // T-0811 Korrektur 3 (M): Claudes Schritt ist gekennzeichnet (KiActing) – Baum-Aktionen verschieben den Tastaturfokus dann nicht. Den Fokus der Person
         // (z. B. ein Feld, in dem sie gerade tippt, oder der Editor) gibt es nach dem Schritt zurück – auch wenn Claude ein Feld gefüllt oder „Felder verlassen“ ihn bewegt hat.
         var outer = _kiActing++ == 0;
+        var edVorher = EdDocs.ToDictionary(x => x, x => x.Text); // T-0813 Korrektur 1 (M2): ändert Claude den Text einer Editor-Datei, fragt ihr Speichern danach
         var userFocus = outer ? FocusMarkOf(FocusManager?.GetFocusedElement() as Control) : null;
         if (outer) { _kiUserFocus = null; KiWatchFocus(); } // T-0812 (H-b): eigene Fokuswechsel der Person während des Schritts
         try
@@ -469,6 +482,7 @@ public partial class MainWindow
         }
         finally
         {
+            foreach (var (ed, text) in edVorher) if (!ReferenceEquals(ed.Text, text) && ed.Text != text) ed.KiGeaendert = true;
             _kiActing--;
             if (outer) { var mine = _kiUserFocus; _kiUserFocus = null; KiGiveBackFocus(mine, userFocus); }
         }

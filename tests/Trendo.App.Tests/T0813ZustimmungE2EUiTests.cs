@@ -274,6 +274,6 @@ public class T0813ZustimmungE2E_Ui
             Assert.True(a.Failed, a.Text); Assert.Empty(a.Karten);
             Assert.Equal(vorher, PlatteE2E.Snap(w.Notizbuch.Root));
         }
-        finally { w.Close(); }
+        finally { w.Close(); try { Directory.Delete(root, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } } // Korrektur 1: Testordner aufräumen
     }
 }

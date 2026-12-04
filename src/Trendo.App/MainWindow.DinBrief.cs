@@ -15,6 +15,7 @@ public partial class MainWindow
         var dir = DokuOut; Directory.CreateDirectory(dir);
         var name = "brief-" + string.Concat(subject.Trim().Select(c => char.IsLetterOrDigit(c) ? c : '-')).Trim('-');
         if (name.Length > 60) name = name[..60].TrimEnd('-');
+        name = FreierStamm(dir, name, ".typ", ".pdf"); // T-0813 Korrektur 1 (M1): ein früherer Brief mit gleichem Betreff bleibt erhalten
         var typ = Path.Combine(dir, name + ".typ"); File.WriteAllText(typ, TypstDoc.Din5008(l));
         var (ok, msg) = TypstDoc.Compile(ToolExe("typst") ?? "", typ, Path.Combine(dir, name + ".pdf"), dir, run: ToolRunOverride);
         _typstMsg = ok ? $"✓ Brief nach DIN 5008 (Form {(formA ? "A" : "B")}) gespeichert: {Path.GetFileName(msg)} – passt ins Fensterkuvert DL/C6; Quelle {Path.GetFileName(typ)} bleibt bearbeitbar." : "⚠ " + msg;

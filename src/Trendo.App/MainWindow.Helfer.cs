@@ -73,6 +73,8 @@ public partial class MainWindow
     public sealed class EdDoc
     {
         public string? Path; public string Text = ""; public TextFileInfo Info = new("UTF-8", false, OperatingSystem.IsWindows() ? "CRLF" : "LF"); public bool Dirty; public int Caret;
+        /// <summary>T-0813 Korrektur 1 (M2): Claude hat den Text seit dem letzten Speichern geändert – „Speichern“ durch Claude fragt dann (der Editor hebt keine alte Fassung auf).</summary>
+        public bool KiGeaendert;
         public string Name => Path is null ? "Unbenannt" : System.IO.Path.GetFileName(Path);
     }
     public List<EdDoc> EdDocs { get; } = [new()];
@@ -99,7 +101,7 @@ public partial class MainWindow
         var d = EdCur; var target = path ?? d.Path ?? throw new ArgumentException("Bitte oben einen Dateinamen eintragen, z. B. C:\\Texte\\notiz.txt.");
         UserFile(target); // T-0764 (12. Prüfrunde): Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(target))!);
-        TextFileCodec.Save(target, d.Text, d.Info); d.Path = target; d.Dirty = false;
+        TextFileCodec.Save(target, d.Text, d.Info); d.Path = target; d.Dirty = false; d.KiGeaendert = false;
         _core.Audit.Append("app", "editor.save", Path.GetFileName(target));
         if (EdDocs.Any(x => x.Dirty)) LinkCommit(EditorLink, "Gespeichert"); else LinkSaved(EditorLink); // T-0711: alles gespeichert – Notsicherung weg
     }
