@@ -718,17 +718,21 @@ public partial class MainWindow
             Tags();
             var state = new TextBlock { Name = "nb-state", Foreground = Muted, FontSize = 11, Text = "Gespeichert." };
             IDisposable? save = null;
+            // T-0813: Seite gelöscht/umbenannt – ein ausstehendes Speichern (Zeitgeber oder Verlassen des Felds, auch aus einer früheren Darstellung der Seite)
+            // darf sie nicht unter altem Namen neu anlegen: geschrieben wird nur, solange die Seite noch da ist
+            var gone = false;
+            bool Gone() => gone || !nb.Exists(sec, page);
             text.TextChanged += (_, _) =>
             {
                 state.Text = "Wird gespeichert …";
-                save?.Dispose(); save = DispatcherTimer.RunOnce(() => { nb.Write(sec, page, text.Text ?? ""); state.Text = "Gespeichert."; Tags(); }, TimeSpan.FromMilliseconds(600));
+                save?.Dispose(); save = DispatcherTimer.RunOnce(() => { if (Gone()) return; nb.Write(sec, page, text.Text ?? ""); state.Text = "Gespeichert."; Tags(); }, TimeSpan.FromMilliseconds(600));
             };
-            text.LostFocus += (_, _) => { save?.Dispose(); nb.Write(sec, page, text.Text ?? ""); state.Text = "Gespeichert."; Tags(); };
+            text.LostFocus += (_, _) => { save?.Dispose(); if (Gone()) return; nb.Write(sec, page, text.Text ?? ""); state.Text = "Gespeichert."; Tags(); };
             editor = new StackPanel { Spacing = 6, Children = {
                 Row(title, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
-                    Act("nb-rename", "Umbenennen", () => Try(V, () => { var to = Notebook.SafeName(title.Text ?? ""); if (to != page) { nb.Write(sec, page, text.Text ?? ""); nb.RenamePage(sec, page, to); _nbPage = to; } Show(V); })),
+                    Act("nb-rename", "Umbenennen", () => Try(V, () => { var to = Notebook.SafeName(title.Text ?? ""); if (to != page) { save?.Dispose(); nb.Write(sec, page, text.Text ?? ""); nb.RenamePage(sec, page, to); gone = true; _nbPage = to; } Show(V); })),
                     Act("nb-to-ki", "Der KI als Wissen geben", () => { nb.Write(sec, page, text.Text ?? ""); Wissen.Add(page, text.Text ?? ""); Say($"„{page}“ ist jetzt Wissen für die KI.", V); }),
-                    Act("nb-del", "Löschen", () => { nb.DeletePage(sec, page); _nbPage = null; Say($"„{page}“ liegt im Papierkorb des Notizbuchs.", V); }) } }),
+                    Act("nb-del", "Löschen", () => { save?.Dispose(); gone = true; nb.DeletePage(sec, page); _nbPage = null; Say($"„{page}“ liegt im Papierkorb des Notizbuchs.", V); }) } }),
                 P($"{sec} · zuletzt geändert {File.GetLastWriteTime(Path.Combine(nb.Root, sec, page + ".md")):dd.MM.yyyy HH:mm}", null, 10.5), tags, NbTools(nb, sec, page, text), NoteReadMode ? NbReader(nb, sec, page) : text, state, NbBacklinks(nb, page) } };
             text.KeyDown += (_, e) => { if (e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control) { nb.Write(sec, page, text.Text ?? ""); state.Text = "Gespeichert."; Tags(); e.Handled = true; } };
         }

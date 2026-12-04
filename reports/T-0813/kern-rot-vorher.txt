@@ -1,0 +1,28 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.39]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:00.93]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:00.95]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:00.99]     T-0813 Wächter: jede Aktion der zentralen Liste (und jedes Dateibaum-Muster) steht in der E2E-Tabelle – und umgekehrt keine toten Einträge [FAIL]
+[xUnit.net 00:00:00.99]       Eintrag „Liste“ steht nicht (mehr) in ClaudeActions.PlattenKnoepfe: prog-saveas
+[xUnit.net 00:00:00.99]       Stack Trace:
+[xUnit.net 00:00:00.99]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.Core.Tests\T0813ZustimmungAbdeckungTests.cs(136,0): at Trendo.Core.Tests.T0813ZustimmungAbdeckung.Jede_Plattenaktion_hat_einen_Eintrag()
+[xUnit.net 00:00:00.99]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:00.99]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.09]   Finished:    Trendo.Core.Tests
+  Fehler T-0813 Wächter: jede Aktion der zentralen Liste (und jedes Dateibaum-Muster) steht in der E2E-Tabelle – und umgekehrt keine toten Einträge [8 ms]
+  Fehlermeldung:
+   Eintrag „Liste“ steht nicht (mehr) in ClaudeActions.PlattenKnoepfe: prog-saveas
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0813ZustimmungAbdeckung.Jede_Plattenaktion_hat_einen_Eintrag() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.Core.Tests\T0813ZustimmungAbdeckungTests.cs:line 136
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Bestanden T-0813 Wächter: jeder genannte Ende-zu-Ende-Test existiert in den App-Tests und bedient das Element bzw. Werkzeug; Status nur mit Grund [88 ms]
+  Bestanden T-0813 Bestand: Bereiche mit Ende-zu-Ende-Prüfung vorher (bis T-0812) und jetzt; die Tabelle als Markdown [4 ms]
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 3
+     Bestanden: 2
+     Nicht bestanden: 1
+ Gesamtzeit: 1,5514 Sekunden

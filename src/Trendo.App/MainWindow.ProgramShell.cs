@@ -442,14 +442,21 @@ public partial class MainWindow
         var spec = Programs[key]; var d = ProgramActive(key) ?? throw new InvalidOperationException("Es ist kein Dokument offen.");
         var target = path ?? d.Path;
         if (target is null) target = ProgramNewTarget(spec, d);
-        else if (!Path.IsPathRooted(target)) // nur ein Name: neben das Dokument, sonst in den Ordner des Programms, nie ins Arbeitsverzeichnis des Prozesses
-            target = Path.Combine(d.Path is { } current && Path.IsPathRooted(current) ? Path.GetDirectoryName(current)! : WorkFolder(spec.Folder), target);
+        else target = ProgramSaveTargetOf(spec, d, target);
         if (path is not null) UserFile(target); // T-0764 (12. Prüfrunde): Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
         DocSave(d, target); ProgRecent.Add(spec.Studio, d.Path!); RememberLastDoc(key, d.Path!); DropBackup(d);
         if (path is not null) _progAutoNamed.Remove(d.Id); // selbst benannt: nicht mehr umbenennen
         _core.Audit.Append(Principal.LocalOwner.Name, "program.save", $"{spec.Studio} {Path.GetFileName(d.Path)}");
         _progMsg[key] = _claudeMoveNote ?? "Gespeichert: " + d.Path; _claudeMoveNote = null; return d.Path!;
     }
+
+    /// <summary>Ort beim Speichern mit Pfad: nur ein Name landet neben dem Dokument, sonst im Ordner des Programms, nie im Arbeitsverzeichnis des Prozesses
+    /// (T-0813: auch für die Zustimmungskarte, die Ort und Namen nennt).</summary>
+    string ProgramSaveTargetOf(ProgramSpec spec, ProgramDocument d, string path) => Path.IsPathRooted(path) ? path
+        : Path.Combine(d.Path is { } current && Path.IsPathRooted(current) ? Path.GetDirectoryName(current)! : WorkFolder(spec.Folder), path);
+
+    /// <summary>T-0813: Datei, in die „Exportieren“ (prog-export-*) schreibt – Studio-Ordner, Titel des Dokuments, Endung des Formats.</summary>
+    string ProgramExportTarget(ProgramSpec spec, ProgramDocument d, ProgramExport x) => Path.Combine(WorkFolder(spec.Folder), DevStudio.SafeName(d.Title) + x.Extension);
 
     /// <summary>Freier Dateiname im Studio-Ordner der Projekte (vorhandene Dateien werden nie überschrieben).</summary>
     string ProgramNewTarget(ProgramSpec spec, ProgramDocument d)
@@ -1106,7 +1113,7 @@ public partial class MainWindow
         Action CmdRun(ProgramCmd c) => () => ProgramRun(key, () => c.Run(d));
         Action ExportRun(ProgramExport x) => () => ProgramRun(key, () =>
         {
-            var file = Path.Combine(WorkFolder(spec.Folder), DevStudio.SafeName(d.Title) + x.Extension);
+            var file = ProgramExportTarget(spec, d, x);
             var res = x.Write(d, file);
             _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
             _progMsg[key] = "Exportiert: " + res; BigExported(key, d, res); NotifyFileResult(_progMsg[key]); // T-0743: Ergebnis zurück an die Karte eines Großprojekts
