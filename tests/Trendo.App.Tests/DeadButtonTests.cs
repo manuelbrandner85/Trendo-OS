@@ -48,7 +48,7 @@ public class DeadButtonTests
         var dead = new List<string>();
         foreach (var page in Pages(w))
         {
-            w.Show(page);
+            Rundgang.Zeige(w, page); // T-0817: Fenster der vorigen Seiten zu (Fensterknöpfe win-/task- prüft jede Seite weiter für ihr eigenes Fenster)
             Pump();
             Assert.True(w.GetVisualDescendants().OfType<Control>().All(c => c.Name != "error-page"), page + " ist mit der Fehlerseite geöffnet");
             foreach (var ex in Scope(w, page).GetVisualDescendants().OfType<Expander>().ToList()) ex.IsExpanded = true;

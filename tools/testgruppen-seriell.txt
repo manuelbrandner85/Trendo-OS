@@ -1,0 +1,36 @@
+# T-0817: App-Testklassen, die eine gemeinsame Ressource des PCs nutzen. tools/volltest.sh legt sie alle in DIESELBE Gruppe
+# (ein Prozess, also genau wie vor der Aufteilung untereinander) – so laufen sie nie in zwei Prozessen gleichzeitig.
+# Neue Klasse mit festem Namen in %TEMP%, festem Port oder Blick auf die Prozessliste: hier eintragen (Kurzname der Klasse).
+
+# feste Datei- und Ordnernamen in %TEMP%
+N23N24_CadPrintUi            # trendo-test-halter.gcode.3mf
+T0770KorrekturUiTests        # trendo-t0770-instanz
+T0770UpdateQuelleTests       # trendo-t0770-instanz
+TempAufraeumen_Ui            # %TEMP%\seite, %TEMP%\brief.docx, zählt Reste in %TEMP%
+UninstallPromptTests         # %TEMP%\TrendoOS.exe, t0742-daten
+BueroStudios_Ui              # zählt trendo-mappe-* der letzten Minute
+GitHubPlus_Ui                # trendo-gh-teile
+ClaudeEchtlauf_Ui            # trendo-claude-frage
+EveryButton_Alltag           # legt den echten Downloads-Ordner an, falls er fehlt
+EveryButton_AllPages
+
+# fester Port
+Runde2ToolsUi                # 127.0.0.1:8554
+
+# Prozessliste (neue Prozesse, mpv/vlc/adb/colmap/ping) und Programme, die mpv starten
+Claude_Ui
+PhoneSendT0767Tests
+ProcessJobTests
+Sys03_Netz_Ui
+Sys03_Pdf
+T0731HelferUiTests
+T0749EinscannenEcht_Ui
+InstallFeedbackUiTests
+MediaBrowser_Ui
+MpvAudioTests
+MpvWindowTests
+RechteKernFix10Ui
+RechteKernFix8Ui
+T0746_StreamTv_Echt_Ui
+TonT0732_Ui
+MedienStapelT0732_Ui

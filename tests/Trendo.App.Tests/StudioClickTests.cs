@@ -26,6 +26,23 @@ public class StudioClickTests
 
     static async Task Settle() { for (var i = 0; i < 50; i++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(10); } }
 
+    /// <summary>T-0817: wie <see cref="Settle"/> (höchstens 50 × 10 ms), endet aber, sobald <paramref name="fertig"/> gilt – danach noch drei Runden
+    /// für Nacharbeit. Vorher wartete jeder Schritt immer volle 0,5 s (bei 120 Karten × 3 Schritten über 3 Minuten reines Warten).
+    /// Schlägt eine Karte fehl, wartet es wie bisher die volle Zeit, und die Prüfung danach wird rot.</summary>
+    static async Task SettleBis(Func<bool> fertig)
+    {
+        for (var i = 0; i < 50 && !fertig(); i++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(10); }
+        for (var i = 0; i < 3; i++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(10); }
+    }
+
+    /// <summary>Liegt die Mitte von <paramref name="c"/> sichtbar und unverdeckt im Fenster (dieselbe Prüfung wie in <see cref="RealClick"/>)?</summary>
+    static bool Klickbar(Window w, Control c)
+    {
+        if (!c.IsEffectivelyVisible || c.Bounds.Width <= 0) return false;
+        var p = c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), w);
+        return p is { } q && w.InputHitTest(q) is Visual hit && (hit == c || hit.GetVisualAncestors().Contains(c));
+    }
+
     static List<Button> Buttons(Window w, string prefix) => w.GetVisualDescendants().OfType<Button>().Where(b => b.Name?.StartsWith(prefix) == true && b.IsEffectivelyVisible).ToList();
 
     [AvaloniaFact(DisplayName = "Startseite: die neun bekannten Studios öffnen aus dem Startmenü per echtem Mausklick eine eigene Seite")]
@@ -35,11 +52,12 @@ public class StudioClickTests
         string[] ids = ["STUDIO-ONLINE-BUSINESS-01", "STUDIO-LETTER-01", "CORE-05", "CORE-06", "SYS-10", "CORE-02", "CORE-08", "CORE-07", "CORE-11"];
         foreach (var id in ids)
         {
-            w.Show("start"); await Settle();
-            RealClick(w, Buttons(w, "start-button").Single()); await Settle();
+            w.Show("start"); await SettleBis(() => Buttons(w, "start-button") is [var s] && Klickbar(w, s));
+            Assert.Equal("start", w.CurrentView); // T-0817: kein Nachlauf des vorigen Klicks verfälscht den nächsten
+            RealClick(w, Buttons(w, "start-button").Single()); await SettleBis(() => w.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "sm-az-" + id));
             var item = w.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "sm-az-" + id);
-            item.BringIntoView(); await Settle();
-            RealClick(w, Buttons(w, "sm-az-" + id).Single()); await Settle();
+            item.BringIntoView(); await SettleBis(() => Buttons(w, "sm-az-" + id) is [var b] && Klickbar(w, b));
+            RealClick(w, Buttons(w, "sm-az-" + id).Single()); await SettleBis(() => w.CurrentView is not ("start" or "studios" or "studio-deps")); // T-0817: OpenStudio zeigt erst „studio-deps“, dann die Seite
             Assert.NotEqual("start", w.CurrentView);
             Assert.NotEqual("studios", w.CurrentView);
         }
@@ -54,10 +72,11 @@ public class StudioClickTests
         Assert.True(names.Count > 20, $"nur {names.Count} Karten");
         foreach (var n in names)
         {
-            w.Show("studios"); await Settle();
+            Rundgang.Zeige(w, "studios"); await SettleBis(() => Buttons(w, n).Count == 1); // T-0817: Fenster der vorher geöffneten Karten zu, sonst quadratisch langsam
+            Assert.Equal("studios", w.CurrentView); // T-0817: kein Nachlauf des vorigen Klicks verfälscht den nächsten
             var card = Buttons(w, n).Single();
-            card.BringIntoView(); await Settle();
-            RealClick(w, card); await Settle();
+            card.BringIntoView(); await SettleBis(() => Klickbar(w, card));
+            RealClick(w, card); await SettleBis(() => w.CurrentView is not ("studios" or "studio-deps")); // T-0817: OpenStudio zeigt erst „studio-deps“, dann die Seite
             Assert.NotEqual("studios", w.CurrentView);
         }
     }

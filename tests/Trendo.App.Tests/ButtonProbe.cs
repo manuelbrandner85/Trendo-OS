@@ -49,7 +49,7 @@ public static class ButtonProbe
                 if (!seen.Add(key)) continue;
                 if (name.EndsWith("-tab-" + page, StringComparison.Ordinal)) continue;
                 if (Risiko.ContainsKey(name)) continue;
-                w.Show(page); Pump();
+                Rundgang.Zeige(w, page); Pump(); // T-0817: Fenster, die vorige Klicks geöffnet haben, zu – sonst wird jeder Vergleich langsamer
                 body = Body(w, page);
                 if (body is null) { failures.Add($"{page}\t{name}\t{label}\tSeite fehlt nach Neuaufbau"); continue; }
                 var b = name.Length > 0
