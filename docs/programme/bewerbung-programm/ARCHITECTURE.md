@@ -1,6 +1,6 @@
 # Bewerbung & Lebenslauf – Architektur
 
-Studio: Bewerbung & Lebenslauf (STUDIO-CV-01) · Bereich: Arbeiten & Büro · Seite: `bewerbung-programm` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Bewerbung & Lebenslauf (STUDIO-CV-01) · Bereich: Arbeiten & Büro · Seite: `bewerbung-programm` · Stand: 0.9.132 (Stand fe56875)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.Bewerbung.cs`

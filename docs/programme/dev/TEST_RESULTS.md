@@ -1,10 +1,10 @@
 # Webseite bauen – Testergebnisse
 
-Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.132 (Stand fe56875)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 67 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 72 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -58,6 +58,11 @@ Bestanden 67 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0718 UI eigener Server: echter Upload per HTTP an WebDAV auf 127.0.0.1 nach Ja – Dateien liegen byte-gleich auf dem Server, Nachprüfung, Anmeldung nur im geschützten Speicher; falsches Passwort → Meldung mit „Was tun“ | ✓ bestanden |
 | T-0718 echter Chrome: Ordner und WebDAV-Server auf 127.0.0.1 – veröffentlichte Seite lädt ohne Fehler, alle lokalen Links/Dateien per HTTP erreichbar, Bildschirmfoto (übersprungen ohne Chrome/Edge) | ✓ bestanden |
 | T-0726 A5: „GitHub“ im Claude-Chat fragt im Freigabe-Tor (Repo, Sichtbarkeit, Dateien) – Nein lädt nichts hoch, Ja genau einmal; ändert sich vorher eine Datei, blockiert der Kern | ✓ bestanden |
+| T-0814 E2E Webdesign: Seite löschen – erster Klick fragt nur auf der Seite (keine Karte), dann Nein: Website-Ordner byte-gleich; Ja: genau diese Seite weg; Karte nennt die Seite | ✓ bestanden |
+| T-0814 Korrektur 1 (L2) Wächter: jeder als Vorfrage markierte Knopf auf allen Seiten – über die Brücke geklickt – zeigt keine Plattenkarte und ändert nichts im Testordner; nur Namen aus der festen Liste | ✓ bestanden |
+| T-0814 Korrektur 1 E2E Webdesign-CMS: Eintrag und Sammlung löschen – Karte nennt Sammlung und Eintrag; erster Klick auf „Löschen“ der Sammlung ohne Karte; Nein: cms.trendo.json byte-gleich; Ja: genau der Eintrag bzw. die Sammlung weg, die anderen bleiben | ✓ bestanden |
+| T-0814 Korrektur 2 (L-c) E2E Webdesign-Sprache entfernen: erster Klick ohne Karte (macht nur scharf); Nein: Projekt byte-gleich; Ja: genau diese Sprache weg, die Standardsprache bleibt; Karte nennt die Sprache | ✓ bestanden |
+| T-0814 Korrektur 2 (M1) Laufzeitschutz: eine Vorfrage-Markierung, die nicht zur festen Liste passt, unterdrückt die Karte nie – Mutation PlatteVorfrage auf „Sprache entfernen“ und PlatteScharf auf „CMS-Eintrag löschen“: Karte da, Nein: byte-gleich | ✓ bestanden |
 | Teams im Claude-Chat: vor dem Lauf liegt das Studio-Team als .claude/agents/trendo-*.md im Projektordner – Claude kann die Fachrollen hinzuziehen | ✓ bestanden |
 | Unterlagen: nur Freigegebenes geht an Claude (als Datei im Projekt); passende Unterlagen werden vorgeschlagen – erst nach Ja | ✓ bestanden |
 | V1: Webseite bauen in „Einfach“ – geführter Weg offen, Fachbereiche im Klappbereich „Mehr Werkzeuge“ (weiter im Baum) | ✓ bestanden |

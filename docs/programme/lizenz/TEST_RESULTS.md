@@ -1,10 +1,10 @@
 # Konto, Lizenz & Vollversion – Testergebnisse
 
-Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `lizenz` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `lizenz` · Stand: 0.9.132 (Stand fe56875)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 17 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 18 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -25,3 +25,4 @@ Bestanden 17 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | SYS-12: Anzeigegröße wird auf erlaubte Stufen begrenzt | ✓ bestanden |
 | SYS-12: Anzeigegröße „Sehr groß“ wird gespeichert; F1 zeigt die Hilfe | ✓ bestanden |
 | Studio-Seiten: Überschrift ist der Name aus dem Studio-Katalog | ✓ bestanden |
+| T-0814 E2E Lizenz: „Lizenz von diesem Gerät entfernen“ – Nein: Lizenzordner byte-gleich; Ja: Lizenz weg; Karte nennt die Lizenznummer (Testschlüssel statt Produktionsschlüssel) | ✓ bestanden |

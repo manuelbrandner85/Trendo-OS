@@ -1,8 +1,8 @@
 # KI fragen – Testplan
 
-Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `ki-fragen` · Stand: 0.9.131 (Stand 35003bf)
+Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `ki-fragen` · Stand: 0.9.132 (Stand fe56875)
 
-19 Tests sprechen dieses Programm an.
+20 Tests sprechen dieses Programm an.
 
 - CORE-02 UI: Studio verweist auf „KI fragen“, Frage wird beantwortet
 - CORE-02: Nur Quellen auf diesem Gerät – Cloud-Adressen werden abgelehnt
@@ -23,3 +23,4 @@ Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `ki-fragen` · 
 - T-0734: Bild ohne Bildmodell → klare Meldung statt erfundener Antwort, Anhang bleibt; Hinweis sagt, dass Bilder auf dem PC bleiben
 - T-0734: „Datei anhängen“ (Auswahl) → Karte mit Name und Hinweis „bleibt auf diesem PC“; Frage enthält den Dateitext, Gespräch zeigt 📎; falsche Art wird abgelehnt
 - T-0775 ECHT KI fragen: Frage mit angehängter Textdatei geht an Claude (Abo), Antwort nennt den Inhalt der Datei (nur mit TRENDO_ECHT_CLAUDE)
+- T-0814 E2E KI fragen: „Verlauf löschen“ – Nein: Verlaufsdatei byte-gleich; Ja: Verlauf weg; Karte nennt die Datei

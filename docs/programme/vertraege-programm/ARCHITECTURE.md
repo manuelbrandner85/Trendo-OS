@@ -1,6 +1,6 @@
 # Verträge-Ordner – Architektur
 
-Studio: Verträge-Ordner (STUDIO-CONTRACTS-01) · Bereich: Arbeiten & Büro · Seite: `vertraege-programm` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Verträge-Ordner (STUDIO-CONTRACTS-01) · Bereich: Arbeiten & Büro · Seite: `vertraege-programm` · Stand: 0.9.132 (Stand fe56875)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.Vertraege.cs`

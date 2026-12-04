@@ -1,6 +1,6 @@
 # Eigene KI trainieren – Testplan
 
-Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.132 (Stand fe56875)
 
 13 Tests sprechen dieses Programm an.
 

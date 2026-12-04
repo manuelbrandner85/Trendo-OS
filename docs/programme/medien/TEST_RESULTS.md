@@ -1,10 +1,10 @@
 # Medien – Testergebnisse
 
-Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `medien` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `medien` · Stand: 0.9.132 (Stand fe56875)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 32 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 33 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -40,3 +40,4 @@ Bestanden 32 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0731 (UI): Musik ohne mpv – MP3 spielt eingebaut bis zum Titelende; FLAC ohne Player meldet BLOCKIERT mit „Player einrichten“ | ✓ bestanden |
 | T-0731 Gegenprüfung (UI): beschädigte MP3 im Musik-Player – Meldung „beschädigt … Titel ist beendet“ in der Leiste, Wiedergabe steht, Trendo läuft weiter | ✓ bestanden |
 | T-0813 E2E Fotoalbum: Foto in den Papierkorb – Nein: alle Fotos byte-gleich; Ja: genau das geöffnete Foto weg; Karte nennt den Dateinamen (Windows-Papierkorb ersetzt) | ✓ bestanden |
+| T-0814 Korrektur 1 (L2) Wächter: jeder als Vorfrage markierte Knopf auf allen Seiten – über die Brücke geklickt – zeigt keine Plattenkarte und ändert nichts im Testordner; nur Namen aus der festen Liste | ✓ bestanden |

@@ -1,6 +1,6 @@
 # Open Source – Einbindung in Trendo OS
 
-Studio: Projekte von GitHub holen (X-06) · Bereich: Entwickeln · Seite: `oss` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Projekte von GitHub holen (X-06) · Bereich: Entwickeln · Seite: `oss` · Stand: 0.9.132 (Stand fe56875)
 
 - Seite `oss` im Studio „Projekte von GitHub holen“ (Entwickeln) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

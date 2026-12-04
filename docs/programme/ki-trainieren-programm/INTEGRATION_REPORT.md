@@ -1,6 +1,6 @@
 # Eigene KI trainieren – Einbindung in Trendo OS
 
-Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.132 (Stand fe56875)
 
 - Seite `ki-trainieren-programm` im Studio „Eigene KI trainieren“ (KI & Automatik) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

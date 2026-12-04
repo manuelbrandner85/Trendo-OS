@@ -1,8 +1,8 @@
 # Kleidung & Produkte – Testplan
 
-Studio: Kleidung & Produkte entwerfen (SPEC-08) · Bereich: Kreativ & Medien · Seite: `mode-programm` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Kleidung & Produkte entwerfen (SPEC-08) · Bereich: Kreativ & Medien · Seite: `mode-programm` · Stand: 0.9.132 (Stand fe56875)
 
-47 Tests sprechen dieses Programm an.
+49 Tests sprechen dieses Programm an.
 
 - E11: Studio-Übersicht mit einem Suchfeld (Tippen filtert, Enter sucht überall); Hilfetext zu Strg+K stimmt
 - E12: „Einfach“ blendet rechte Spalte, Erdkugel und Schnellaktionen aus (einblendbar unter „Anpassen“); Einstellungen zeigen die Hauptseiten, Rest unter „Mehr“
@@ -50,4 +50,6 @@ Studio: Kleidung & Produkte entwerfen (SPEC-08) · Bereich: Kreativ & Medien · 
 - T-0745: Einfach bearbeitet mit Maus und Rechtsklick ohne Leiste, zeigt Maße; Profi zeigt Leiste, Nahtvergleich und Zahlenfelder
 - T-0745: Klick bis Datei – bearbeiteter Saum landet in DXF, SVG, PDF, Datenblatt und im Anprobe-Auftrag
 - T-0745: Teil anklicken, Saumecke ziehen, Doppelklick setzt Punkt, K macht eine Kurve, Entf löscht, Strg+Z nimmt je Schritt zurück – Maße und Nahtzugabe folgen
+- T-0814 E2E Programme (Wiederherstellen): beschädigte Sicherung „Entfernen“ – Nein: Sicherungsordner byte-gleich; Ja: nur die beschädigte Datei weg; Karte nennt die Datei
+- T-0814 E2E Programme (Wiederherstellen): „Verwerfen“ einer ungespeicherten Fassung nach Absturz – Nein: Sicherung byte-gleich; Ja: nur die Sicherung weg; Karte nennt das Dokument
 - V-08: Speicherstand nur an einer Stelle und verständlich – „Nicht gespeichert –“ mit Knopf „Speichern“ (ohne automatisches Speichern), „Wird automatisch gespeichert“, „Gespeichert um HH:MM“

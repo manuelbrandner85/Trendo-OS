@@ -1,6 +1,6 @@
 # Fotos verwalten – Testergebnisse
 
-Studio: Fotos verwalten (STUDIO-PHOTOS-01) · Bereich: Kreativ & Medien · Seite: `fotos-verwalten-programm` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Fotos verwalten (STUDIO-PHOTOS-01) · Bereich: Kreativ & Medien · Seite: `fotos-verwalten-programm` · Stand: 0.9.132 (Stand fe56875)
 
 Lauf: `api.trx, app.trx, core.trx`
 

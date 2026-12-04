@@ -1,6 +1,6 @@
 # Messdaten & Auswertung – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Messwerte auswerten (SPEC-05) · Bereich: Wissen & Lernen · Seite: `wissenschaft` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Messwerte auswerten (SPEC-05) · Bereich: Wissen & Lernen · Seite: `wissenschaft` · Stand: 0.9.132 (Stand fe56875)
 
 Analyse: [Vorbild-Analyse Messdaten: Origin, SciDAVis, LabPlot (Clean-Room)](../../../docs/claude/vorbilder/messdaten-origin-scidavis.md)
 

@@ -1,10 +1,10 @@
 # Abläufe (Automatisch erledigen) – Testergebnisse
 
-Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `ablaeufe` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `ablaeufe` · Stand: 0.9.132 (Stand fe56875)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 22 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 23 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -29,5 +29,6 @@ Bestanden 22 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0742 UI: Satz → KI → echter Ablauf im Editor (aus), ändern, Rückgängig/Wiederholen, Einschalten nur nach Ja, Lauf schreibt Datei | ✓ bestanden |
 | T-0742 UI: Unbrauchbare KI-Antwort legt nichts an und sagt warum | ✓ bestanden |
 | T-0742 UI: Windows-Aufgabe nur nach Ja, sichtbar, ein Klick entfernt sie; Löschen des Ablaufs entfernt sie mit; „neue Datei“ zeigt deutlich „nur bei offenem Trendo“ | ✓ bestanden |
+| T-0814 E2E Abläufe: freigegebenen Ablauf „Ausführen“ – Nein: Downloads byte-gleich, nichts verschoben; Ja: genau die PDF verschoben; Karte nennt den Ablauf | ✓ bestanden |
 | Vorschläge UI: Kalender plant fällige Aufgabe ein (Ja, Rückgängig), Aufgaben aus E-Mails (Nein bleibt gemerkt), Abläufe, Videoschnitt-Stille | ✓ bestanden |
 | X-01 (UI): Ohne Angaben gesperrt; Plan freigeben → Ja → alle Schritte ✓ | ✓ bestanden |

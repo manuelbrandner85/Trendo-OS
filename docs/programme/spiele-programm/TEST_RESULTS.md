@@ -1,10 +1,10 @@
 # Spiele bauen – Testergebnisse
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.132 (Stand fe56875)
 
 Lauf: `api.trx, app.trx, core.trx`
 
-Bestanden 119 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 120 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -120,6 +120,7 @@ Bestanden 119 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0813 K2 Plan-Weg: ändert sich das Exportziel, während die Karte offen ist (Titel umbenannt), fragt Trendo nach „Ja“ erneut und nennt die neue Datei – „Nein“ lässt beide byte-gleich | ✓ bestanden |
 | T-0813 Korrektur 1 (M1): Knöpfe, die aus eingetipptem Text einen Dateinamen bilden (Typst-Brief, DIN-Brief, SRT-Kopie), ersetzen keine frühere Datei – freier Name „…-2“ | ✓ bestanden |
 | T-0813 Prüfung Editor (keine Lücke): Pfadfelder sind schreibgeschützt – Claude kann keinen Ort eintippen; „Speichern unter“/„Speichern“ schreiben nur die eigene offene Datei, eine fremde Datei bleibt byte-gleich | ✓ bestanden |
+| T-0814 E2E Spiele: „Bei Mixamo abmelden (Sitzung löschen)“ – Nein: Anmeldeordner byte-gleich; Ja: Anmeldung weg; Karte nennt den Ordner | ✓ bestanden |
 | Team: KI-Antwort nur mit Fragen ändert nichts, bis eine Antwort gewählt ist | ✓ bestanden |
 | Tiled-Ausgabe: Plattform-Spiel mit 2 Leveln → 2 .tmj + Kachelbild + Welt; Level 1 zurückgelesen gleich; Münzwert aus Level 2 steht am Objekt | ✓ bestanden |
 | U1/U2: Rat-Modus umschalten, „Am Auftrag“ zeigt Fachleute, die Team-Anweisung enthält sie | ✓ bestanden |

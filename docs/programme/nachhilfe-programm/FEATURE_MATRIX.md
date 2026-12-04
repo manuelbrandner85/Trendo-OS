@@ -1,6 +1,6 @@
 # Nachhilfe mit KI – Funktionsmatrix
 
-Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite: `nachhilfe-programm` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite: `nachhilfe-programm` · Stand: 0.9.132 (Stand fe56875)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 

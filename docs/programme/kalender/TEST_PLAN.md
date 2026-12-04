@@ -1,6 +1,6 @@
 # Kalender – Testplan
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `kalender` · Stand: 0.9.131 (Stand 35003bf)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `kalender` · Stand: 0.9.132 (Stand fe56875)
 
 12 Tests sprechen dieses Programm an.
 

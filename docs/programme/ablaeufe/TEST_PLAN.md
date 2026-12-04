@@ -1,8 +1,8 @@
 # Abläufe (Automatisch erledigen) – Testplan
 
-Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `ablaeufe` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `ablaeufe` · Stand: 0.9.132 (Stand fe56875)
 
-23 Tests sprechen dieses Programm an.
+24 Tests sprechen dieses Programm an.
 
 - Ablauf-Editor: Probelauf mit Anzeige – jeder Baustein leuchtet vorher auf, danach ✓ mit Anzahl bzw. ✕ bei Fehler, Ergebnis am Ende; nichts wird geändert
 - Ablaufplan: Bausteine anhängen, Schritt per Maus nach oben ziehen, einstellen, Probelauf, Rückgängig; Änderung an freigegebenem Ablauf verlangt neue Freigabe
@@ -25,5 +25,6 @@ Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `a
 - T-0742 UI: Satz → KI → echter Ablauf im Editor (aus), ändern, Rückgängig/Wiederholen, Einschalten nur nach Ja, Lauf schreibt Datei
 - T-0742 UI: Unbrauchbare KI-Antwort legt nichts an und sagt warum
 - T-0742 UI: Windows-Aufgabe nur nach Ja, sichtbar, ein Klick entfernt sie; Löschen des Ablaufs entfernt sie mit; „neue Datei“ zeigt deutlich „nur bei offenem Trendo“
+- T-0814 E2E Abläufe: freigegebenen Ablauf „Ausführen“ – Nein: Downloads byte-gleich, nichts verschoben; Ja: genau die PDF verschoben; Karte nennt den Ablauf
 - Vorschläge UI: Kalender plant fällige Aufgabe ein (Ja, Rückgängig), Aufgaben aus E-Mails (Nein bleibt gemerkt), Abläufe, Videoschnitt-Stille
 - X-01 (UI): Ohne Angaben gesperrt; Plan freigeben → Ja → alle Schritte ✓

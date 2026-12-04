@@ -1,6 +1,6 @@
 # Naturwissenschaft – Testergebnisse
 
-Studio: Naturwissenschaft (STUDIO-SCIENCE-01) · Bereich: Wissen & Lernen · Seite: `naturwissenschaft-programm` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Naturwissenschaft (STUDIO-SCIENCE-01) · Bereich: Wissen & Lernen · Seite: `naturwissenschaft-programm` · Stand: 0.9.132 (Stand fe56875)
 
 Lauf: `api.trx, app.trx, core.trx`
 

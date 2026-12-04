@@ -1,8 +1,8 @@
 # Handy verbinden – Testplan
 
-Studio: Handy verbinden (X-08) · Bereich: System & Sicherheit · Seite: `handy` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Handy verbinden (X-08) · Bereich: System & Sicherheit · Seite: `handy` · Stand: 0.9.132 (Stand fe56875)
 
-22 Tests sprechen dieses Programm an.
+23 Tests sprechen dieses Programm an.
 
 - Handy (UI): Schritt für Schritt – Ort wählen → Code → Handy erreicht → verbunden → Bedienen erlauben; Hilfe nach 30 s mit Windows-Freigabe
 - Handy (UI): Überall/Tailscale – installieren → anmelden → App aufs Handy; jeder Schritt erst, wenn der vorige geprüft ist
@@ -12,6 +12,7 @@ Studio: Handy verbinden (X-08) · Bereich: System & Sicherheit · Seite: `handy`
 - T-0767 (UI): Lauf aufzeichnen → „Datei senden …“ an ein Handy → Entfernen → Aufzeichnung speichern; Kabel-Weg ehrlich
 - T-0777 Katalog: im echten Register stehen SYS-04, SYS-07, CORE-04 und X-08 nicht mehr als PC_VERIFIED im Katalog
 - T-0777 Nachbesserung: Studio-Karten und Fortschritt zeigen SYS-04, SYS-07, CORE-04, X-08 nicht mehr als „auf dem PC geprüft“ (Register unverändert)
+- T-0814 E2E Handy: Gerät „Entfernen“ – Nein: Übertragungsordner byte-gleich, Gerät bleibt; Ja: genau dieses Gerät mit seinem Ordner weg; Karte nennt das Handy
 - Updates: nach dem Neustart kommen die Fenster zurück und „Was ist neu?“ erscheint einmal
 - X-08 Android-Seite: Modell/Version/Akku per adb, Bildschirmfoto und neuestes Foto nur mit Zustimmung, Handy-Temp gelöscht
 - X-08 UI: Bildschirm, Apps und Überschriften über die WLAN-Adresse, scrcpy nur nach Frage

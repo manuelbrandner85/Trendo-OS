@@ -1,6 +1,6 @@
 # System & Sicherheit – Produktionspaket
 
-Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `system` · Stand: 0.9.131 (Stand 35003bf)
+Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `system` · Stand: 0.9.132 (Stand fe56875)
 
 Arbeitsfläche: Einstellungen-App (Bereiche, Suche, Seite – wie Windows 11)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 89 bestanden · 0 übersprungen · 0 fehlgeschlagen · 1 nicht im Lauf)  
