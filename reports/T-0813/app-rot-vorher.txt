@@ -1,0 +1,89 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0813 L2 Programme „Exportieren“ (prog-export-*): Liegt die Exportdatei schon da, fragt Claude vor dem Überschreiben (Nein → byte-gleich, Ja → neu geschrieben); eigener Klick wie bisher ohne Rückfrage [FAIL]
+      prog-export-bible: lief ohne Zustimmung – {"ok":true,"seite":"spiele-programm","meldung":"Exportiert: C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-testlauf-22088-6b122feb\\trendo-ui-33377352cb434084a001fe4f3790ceb7\\Projekte\\Spiele\\Retro-Plattformer.md","dateibaum":null,"status":"Retro (2D-Pixel) \u00B7 Browser \u00B7 85 % geplant \u00B7 keine Hinweise"}
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813PlatteE2E.cs(74,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813ZustimmungLueckenUiTests.cs(79,0): at Trendo.App.Tests.T0813Luecken_Ui.Program_export_overwrite_only_with_yes()
+        --- End of stack trace from previous location ---
+    T-0813 L4 Notizbuch: Seite nach „Ja, machen“ gelöscht – sie bleibt gelöscht (ausstehendes Speichern legt sie nicht unter altem Namen neu an) [FAIL]
+      gelöschte Seite ist wieder da: Einkauf
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813ZustimmungLueckenUiTests.cs(130,0): at Trendo.App.Tests.T0813Luecken_Ui.Notebook_delete_stays_deleted()
+        --- End of stack trace from previous location ---
+    T-0813 L1 Programme „Speichern unter“ (prog-saveas) mit eingetipptem Ort: Karte nennt Ort und Namen; Nein → vorhandene Datei byte-gleich; Ja → Dokument dort gespeichert [FAIL]
+      prog-saveas: lief ohne Zustimmung – {"ok":true,"seite":"spiele-programm","meldung":"Gespeichert: C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-testlauf-22088-6b122feb\\trendo-ui-f248c6f14029497e98e5685482ad19f6\\nutzer\\Mein Spiel.tdoc","dateibaum":null,"status":"Retro (2D-Pixel) \u00B7 Browser \u00B7 85 % geplant \u00B7 keine Hinweise"}
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813PlatteE2E.cs(74,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813ZustimmungLueckenUiTests.cs(58,0): at Trendo.App.Tests.T0813Luecken_Ui.Program_save_as_typed_path_only_with_yes()
+        --- End of stack trace from previous location ---
+    T-0813 L3 MCP „speichern“ eines neuen Dokuments: eine gleichnamige Datei im Projektordner bleibt unverändert – neuer Name „… (2)“ [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "MEINE DATEI"
+      Actual:   "{\r\n  "format": "tdoc",\r\n  "version": 1,\r\n  "studio"···
+                 ↑ (pos 0)
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813ZustimmungLueckenUiTests.cs(107,0): at Trendo.App.Tests.T0813Luecken_Ui.Mcp_save_never_overwrites()
+        --- End of stack trace from previous location ---
+    T-0813 E2E Downloads aufräumen: „Sortieren“ – Nein: Ordner byte-gleich; Ja: Dateien in Unterordnern; Karte nennt den Ordner [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte die Downloads in Ordner einsortier"···
+      Not found: "Downloads-Test"
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(226,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Downloads_sortieren()
+        --- End of stack trace from previous location ---
+    T-0813 E2E Netz prüfen: „In Quarantäne“ – Nein: Datei byte-gleich am Ort; Ja: weggesperrt (nicht mehr am Ort); Karte nennt die Datei [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Datei in die Quarantäne versc"···
+      Not found: "rechnung.pdf.exe"
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(207,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Quarantaene_add()
+        --- End of stack trace from previous location ---
+    T-0813 E2E Sicherung: „Ja, zurückholen“ einer Einzeldatei – Nein: heutige Fassung byte-gleich; Ja: Fassung aus der Sicherung; Karte nennt die Datei [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Datei aus der Sicherung zurüc"···
+      Not found: "notiz.txt"
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(44,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Sicherung_backup_one()
+        --- End of stack trace from previous location ---
+    T-0813 E2E Fotoalbum: Foto in den Papierkorb – Nein: alle Fotos byte-gleich; Ja: genau das geöffnete Foto weg; Karte nennt den Dateinamen (Windows-Papierkorb ersetzt) [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte ein Foto in den Papierkorb legen ("···
+      Not found: "blau.png"
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(96,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Fotoalbum_photo_trash()
+        --- End of stack trace from previous location ---
+    T-0813 E2E Speicherplatz: „In den Papierkorb“ eines Ordners – Nein: Ordner byte-gleich; Ja: genau dieser Ordner im Papierkorb; Karte nennt den Pfad (Windows-Papierkorb ersetzt) [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Datei oder einen Ordner in de"···
+      Not found: "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-testlauf-"···
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(67,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Speicherplatz_disk_trash()
+        --- End of stack trace from previous location ---
+    T-0813 E2E Trendo Musik: Lied löschen – Nein: Liedbibliothek und Audiodatei byte-gleich; Ja: Lied weg, Datei im Papierkorb (ersetzt); Karte nennt den Titel [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte ein Lied in den Papierkorb legen ("···
+      Not found: "Sommer"
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(187,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Musik_delete()
+        --- End of stack trace from previous location ---
+    T-0813 E2E Wissen: Seite in den Papierkorb – Nein: Wissensdateien byte-gleich; Ja: Seite weg; Karte nennt den Titel [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Wissensseite in den Papierkor"···
+      Not found: "Haushalt"
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(140,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Wissen_delete()
+        --- End of stack trace from previous location ---
+    T-0813 E2E Notizbuch: Seite löschen – Nein: Notizbuch-Dateien byte-gleich; Ja: genau diese Seite weg; Karte nennt Seite und Abschnitt [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "⚠ Claude möchte eine Notizbuchseite löschen (Knopf"···
+      Not found: "Einkauf"
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(163,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Notizbuch_delete()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '8e9f5ee889253255ce6d418b5654ec75db289f83f9fc69ab67d47667bffe1f79')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 16, Errors: 0, Failed: 12, Skipped: 0, Not Run: 0, Time: 26,104s

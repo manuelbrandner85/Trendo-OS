@@ -323,7 +323,7 @@ public partial class MainWindow
         GroupLevels = new() { ["Stil"] = 1, ["KI"] = 1 },
         Exports =
         [
-            new("mp4", "Neuestes Video (.mp4)", ".mp4", (d, f) => { var v = VideoList(d).LastOrDefault() ?? throw new InvalidOperationException("Noch kein Video gebaut."); File.Copy(v, f, true); if (File.Exists(v + ".json")) File.Copy(v + ".json", f + ".json", true); return f; }),
+            new("mp4", "Neuestes Video (.mp4)", ".mp4", (d, f) => { var v = VideoList(d).LastOrDefault() ?? throw new InvalidOperationException("Noch kein Video gebaut."); File.Copy(v, f, true); if (File.Exists(v + ".json")) File.Copy(v + ".json", f + ".json", true); return f; }) { Targets = (d, f) => VideoList(d).LastOrDefault() is { } v && File.Exists(v + ".json") ? [f, f + ".json"] : [f] }, // T-0813 K1 (S1): Begleitdatei
             new("plan", "Szenenplan (.md)", ".md", (d, f) => { File.WriteAllText(f, VideoAiKit.PlanText(VideoScenes(d), d.Title)); return f; }),
         ],
         Workspace = VideoAiWorkspace,

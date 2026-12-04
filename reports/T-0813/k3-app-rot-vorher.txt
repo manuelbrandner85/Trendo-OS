@@ -1,0 +1,31 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0813 K3 M1 Editor: Claude schaltet nur die BOM ein und drückt „Speichern“ – Karte, „Nein“ lässt die Datei byte-gleich [FAIL]
+      ed-save: lief ohne Zustimmung – {"ok":true,"seite":"editor","meldung":null,"dateibaum":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813PlatteE2E.cs(78,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        tests\Trendo.App.Tests\T0813Korrektur3UiTests.cs(68,0): at Trendo.App.Tests.T0813Korrektur3_Ui.Claude_bom_change_asks()
+        --- End of stack trace from previous location ---
+    T-0813 K3 M1 Editor: Claude ändert nur das Format (Zeilenende, Kodierung) und drückt „Speichern“ – Karte nennt die Datei, „Nein“ lässt sie byte-gleich, „Ja“ schreibt das neue Format(feld: "ed-eol", eintrag: "CR") [FAIL]
+      ed-save: lief ohne Zustimmung – {"ok":true,"seite":"editor","meldung":null,"dateibaum":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813PlatteE2E.cs(78,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        tests\Trendo.App.Tests\T0813Korrektur3UiTests.cs(46,0): at Trendo.App.Tests.T0813Korrektur3_Ui.Claude_format_change_asks(String feld, String eintrag)
+        --- End of stack trace from previous location ---
+    T-0813 K3 M1 Editor: Claude ändert nur das Format (Zeilenende, Kodierung) und drückt „Speichern“ – Karte nennt die Datei, „Nein“ lässt sie byte-gleich, „Ja“ schreibt das neue Format(feld: "ed-enc", eintrag: "UTF-16 LE") [FAIL]
+      ed-save: lief ohne Zustimmung – {"ok":true,"seite":"editor","meldung":null,"dateibaum":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813PlatteE2E.cs(78,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        tests\Trendo.App.Tests\T0813Korrektur3UiTests.cs(46,0): at Trendo.App.Tests.T0813Korrektur3_Ui.Claude_format_change_asks(String feld, String eintrag)
+        --- End of stack trace from previous location ---
+    T-0813 K3 M1 Editor: Claude stellt Text mit Kyrillisch und Emoji auf ANSI und speichert – Karte; nach „Ja“ bricht Speichern mit Meldung ab, die Datei bleibt byte-gleich (kein stiller Rückfall, kein Datenverlust) [FAIL]
+      ed-save: lief ohne Zustimmung – {"ok":true,"seite":"editor","meldung":null,"dateibaum":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813PlatteE2E.cs(78,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        tests\Trendo.App.Tests\T0813Korrektur3UiTests.cs(98,0): at Trendo.App.Tests.T0813Korrektur3_Ui.Claude_ansi_with_unsupported_chars()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '8e9f5ee889253255ce6d418b5654ec75db289f83f9fc69ab67d47667bffe1f79')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 5, Errors: 0, Failed: 4, Skipped: 0, Not Run: 0, Time: 8,062s

@@ -73,6 +73,15 @@ public partial class MainWindow
     public sealed class EdDoc
     {
         public string? Path; public string Text = ""; public TextFileInfo Info = new("UTF-8", false, OperatingSystem.IsWindows() ? "CRLF" : "LF"); public bool Dirty; public int Caret;
+        /// <summary>T-0813 Korrektur 1 (M2): Claude hat den Text seit dem letzten Speichern geändert – „Speichern“ durch Claude fragt dann (der Editor hebt keine alte Fassung auf).</summary>
+        public bool KiGeaendert;
+        /// <summary>T-0813 Korrektur 2 (N2): Inhalt beim Öffnen bzw. letzten Speichern (null = noch nie gespeichert). Claudes „Speichern“ fragt nur, wenn der Text davon abweicht –
+        /// macht die Person Claudes Änderung ganz rückgängig, schreibt Speichern nur den alten Inhalt zurück und braucht keine Rückfrage.</summary>
+        public string? Gespeichert;
+        /// <summary>T-0813 Korrektur 3 (M1): Kodierung, BOM und Zeilenende beim Öffnen bzw. letzten Speichern – auch ein anderes Format schreibt die Datei anders.</summary>
+        public TextFileInfo? GespeichertInfo;
+        /// <summary>T-0813 Korrektur 3 (M1): Speichern würde etwas anderes schreiben als zuletzt gespeichert (Text oder Format).</summary>
+        public bool Ungespeichert => Text != Gespeichert || Info != GespeichertInfo;
         public string Name => Path is null ? "Unbenannt" : System.IO.Path.GetFileName(Path);
     }
     public List<EdDoc> EdDocs { get; } = [new()];
@@ -88,7 +97,7 @@ public partial class MainWindow
         var have = EdDocs.FindIndex(d => d.Path is not null && string.Equals(Path.GetFullPath(d.Path), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
         if (have >= 0) { _edIdx = have; Show("editor"); return; }
         var (text, info) = TextFileCodec.Load(path);
-        var doc = new EdDoc { Path = path, Text = text, Info = info };
+        var doc = new EdDoc { Path = path, Text = text, Info = info, Gespeichert = text, GespeichertInfo = info };
         if (EdDocs.Count == 1 && EdDocs[0] is { Path: null, Dirty: false, Text.Length: 0 }) EdDocs[0] = doc; else EdDocs.Add(doc);
         _edIdx = EdDocs.IndexOf(doc); _core.Audit.Append("app", "editor.open", Path.GetFileName(path));
         Show("editor");
@@ -99,7 +108,7 @@ public partial class MainWindow
         var d = EdCur; var target = path ?? d.Path ?? throw new ArgumentException("Bitte oben einen Dateinamen eintragen, z. B. C:\\Texte\\notiz.txt.");
         UserFile(target); // T-0764 (12. Prüfrunde): Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(target))!);
-        TextFileCodec.Save(target, d.Text, d.Info); d.Path = target; d.Dirty = false;
+        TextFileCodec.Save(target, d.Text, d.Info); d.Path = target; d.Dirty = false; d.KiGeaendert = false; d.Gespeichert = d.Text; d.GespeichertInfo = d.Info;
         _core.Audit.Append("app", "editor.save", Path.GetFileName(target));
         if (EdDocs.Any(x => x.Dirty)) LinkCommit(EditorLink, "Gespeichert"); else LinkSaved(EditorLink); // T-0711: alles gespeichert – Notsicherung weg
     }
@@ -115,14 +124,20 @@ public partial class MainWindow
             { ["path"] = x.Path, ["text"] = x.Text, ["enc"] = x.Info.Encoding, ["bom"] = x.Info.Bom, ["eol"] = x.Info.Eol, ["dirty"] = x.Dirty }).ToArray()),
     };
 
+    /// <summary>T-0813 Korrektur 2 (N2): Schlüssel einer Editor-Datei über Rückgängig/Wiederholen hinweg (voller Pfad, ohne Pfad „“).</summary>
+    static string EdKey(EdDoc d) => d.Path is { Length: > 0 } p ? Path.GetFullPath(p).ToUpperInvariant() : "";
+
     void EdApply(System.Text.Json.Nodes.JsonNode? st)
     {
         if (st?["docs"] is not System.Text.Json.Nodes.JsonArray a) return;
+        // T-0813 Korrektur 2 (N2): „Claude hat geändert“ und „zuletzt gespeichert“ gehören zur Datei, nicht zum Schnappschuss – über Rückgängig/Wiederholen mitnehmen
+        var merk = EdDocs.GroupBy(EdKey).ToDictionary(g => g.Key, g => (Ki: g.Any(x => x.KiGeaendert), g.First().Gespeichert, g.First().GespeichertInfo));
         EdDocs.Clear();
         foreach (var n in a.OfType<System.Text.Json.Nodes.JsonObject>())
             EdDocs.Add(new EdDoc { Path = n["path"]?.GetValue<string>(), Text = n["text"]?.GetValue<string>() ?? "", Dirty = n["dirty"]?.GetValue<bool>() ?? true,
                 Info = new TextFileInfo(n["enc"]?.GetValue<string>() ?? "UTF-8", n["bom"]?.GetValue<bool>() ?? false, n["eol"]?.GetValue<string>() ?? (OperatingSystem.IsWindows() ? "CRLF" : "LF")) });
         if (EdDocs.Count == 0) EdDocs.Add(new EdDoc());
+        foreach (var x in EdDocs) if (merk.TryGetValue(EdKey(x), out var m)) { x.KiGeaendert = m.Ki; x.Gespeichert = m.Gespeichert; x.GespeichertInfo = m.GespeichertInfo; }
         _edIdx = Math.Clamp((int?)st["idx"] ?? 0, 0, EdDocs.Count - 1); _edCloseAsk = -1;
     }
 
@@ -718,17 +733,21 @@ public partial class MainWindow
             Tags();
             var state = new TextBlock { Name = "nb-state", Foreground = Muted, FontSize = 11, Text = "Gespeichert." };
             IDisposable? save = null;
+            // T-0813: Seite gelöscht/umbenannt – ein ausstehendes Speichern (Zeitgeber oder Verlassen des Felds, auch aus einer früheren Darstellung der Seite)
+            // darf sie nicht unter altem Namen neu anlegen: geschrieben wird nur, solange die Seite noch da ist
+            var gone = false;
+            bool Gone() => gone || !nb.Exists(sec, page);
             text.TextChanged += (_, _) =>
             {
                 state.Text = "Wird gespeichert …";
-                save?.Dispose(); save = DispatcherTimer.RunOnce(() => { nb.Write(sec, page, text.Text ?? ""); state.Text = "Gespeichert."; Tags(); }, TimeSpan.FromMilliseconds(600));
+                save?.Dispose(); save = DispatcherTimer.RunOnce(() => { if (Gone()) return; nb.Write(sec, page, text.Text ?? ""); state.Text = "Gespeichert."; Tags(); }, TimeSpan.FromMilliseconds(600));
             };
-            text.LostFocus += (_, _) => { save?.Dispose(); nb.Write(sec, page, text.Text ?? ""); state.Text = "Gespeichert."; Tags(); };
+            text.LostFocus += (_, _) => { save?.Dispose(); if (Gone()) return; nb.Write(sec, page, text.Text ?? ""); state.Text = "Gespeichert."; Tags(); };
             editor = new StackPanel { Spacing = 6, Children = {
                 Row(title, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
-                    Act("nb-rename", "Umbenennen", () => Try(V, () => { var to = Notebook.SafeName(title.Text ?? ""); if (to != page) { nb.Write(sec, page, text.Text ?? ""); nb.RenamePage(sec, page, to); _nbPage = to; } Show(V); })),
+                    Act("nb-rename", "Umbenennen", () => Try(V, () => { var to = Notebook.SafeName(title.Text ?? ""); if (to != page) { save?.Dispose(); nb.Write(sec, page, text.Text ?? ""); nb.RenamePage(sec, page, to); gone = true; _nbPage = to; } Show(V); })),
                     Act("nb-to-ki", "Der KI als Wissen geben", () => { nb.Write(sec, page, text.Text ?? ""); Wissen.Add(page, text.Text ?? ""); Say($"„{page}“ ist jetzt Wissen für die KI.", V); }),
-                    Act("nb-del", "Löschen", () => { nb.DeletePage(sec, page); _nbPage = null; Say($"„{page}“ liegt im Papierkorb des Notizbuchs.", V); }) } }),
+                    Act("nb-del", "Löschen", () => { save?.Dispose(); gone = true; nb.DeletePage(sec, page); _nbPage = null; Say($"„{page}“ liegt im Papierkorb des Notizbuchs.", V); }) } }),
                 P($"{sec} · zuletzt geändert {File.GetLastWriteTime(Path.Combine(nb.Root, sec, page + ".md")):dd.MM.yyyy HH:mm}", null, 10.5), tags, NbTools(nb, sec, page, text), NoteReadMode ? NbReader(nb, sec, page) : text, state, NbBacklinks(nb, page) } };
             text.KeyDown += (_, e) => { if (e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control) { nb.Write(sec, page, text.Text ?? ""); state.Text = "Gespeichert."; Tags(); e.Handled = true; } };
         }

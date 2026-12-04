@@ -87,13 +87,15 @@ Dann bleibt mir nur noch eins.
 
     string FilmPdf(ProgramDocument d, string file)
     {
-        var dir = Path.GetDirectoryName(Path.GetFullPath(file))!;
         var exe = ToolExe("typst") ?? throw new InvalidOperationException("Für das PDF fehlt das Werkzeug typst. Du richtest es in „Texte & Tabellen“ mit einem Klick ein.");
-        var typ = Path.ChangeExtension(file, ".typ");
+        // T-0813 Korrektur 2 (N1): die .typ-Zwischendatei entsteht in einem eigenen Wegwerf-Ordner – nie neben dem Ziel (dort könnte eine „Titel.typ“ der Person liegen)
+        using var tmp = TempDir.Create("trendo-pdf-drehbuch-");
+        var typ = Path.Combine(tmp.Path, "drehbuch.typ"); var pdf = Path.Combine(tmp.Path, "drehbuch.pdf");
         File.WriteAllText(typ, Fountain.ToTypst(FilmParsed(d), d.Title));
-        var (ok, msg) = TypstDoc.Compile(exe, typ, file, dir, run: ToolRunOverride);
+        var (ok, msg) = TypstDoc.Compile(exe, typ, pdf, tmp.Path, run: ToolRunOverride);
         if (!ok) throw new InvalidOperationException("Das PDF konnte nicht gesetzt werden: " + msg);
-        File.Delete(typ);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file))!);
+        File.Copy(pdf, file, true);
         return file;
     }
 

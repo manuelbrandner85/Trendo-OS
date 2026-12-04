@@ -1,0 +1,56 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.27]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:00.82]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:00.85]   Starting:    Trendo.Core.Tests
+  Bestanden T-0813 Wächter: jede Aktion der zentralen Liste (und jedes Dateibaum-Muster) steht in der E2E-Tabelle – und umgekehrt keine toten Einträge [15 ms]
+  Bestanden T-0813 Wächter: jeder genannte Ende-zu-Ende-Test existiert in den App-Tests und bedient das Element bzw. Werkzeug; Status nur mit Grund [105 ms]
+  Bestanden T-0813 Bestand: Bereiche mit Ende-zu-Ende-Prüfung vorher (bis T-0812) und jetzt; die Tabelle als Markdown [4 ms]
+  Bestanden T-0813 Korrektur 1 (M1): Einträge „Zustand“ und „Ausnahmen“ gibt es noch im Quelltext (sonst stille Lücken) [2 s]
+[xUnit.net 00:00:05.30]     T-0813 Korrektur 1 (M1) Wächter: jeder Knopf, der an einen EINGETIPPTEN Ort schreibt (vorhandene Datei ersetzen), fragt – Liste, zustandsabhängige Rückfrage oder Ausnahme mit Grund [FAIL]
+[xUnit.net 00:00:05.30]       Knopf schreibt an einen eingetippten Ort ohne Rückfrage: din-run (MainWindow.DinBrief.cs:33: über TypstDinLetter); typst-run (MainWindow.Runde2Tools.cs:64: über TypstLetter); bc-srt (MainWindow.Spec15.cs:239: AtomicFile.WriteAllText)
+[xUnit.net 00:00:05.30]       Stack Trace:
+[xUnit.net 00:00:05.30]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.Core.Tests\T0813SchreibWaechterTests.cs(148,0): at Trendo.Core.Tests.T0813SchreibWaechter.Schreibende_Knoepfe_mit_eingetipptem_Ort_sind_gekennzeichnet()
+[xUnit.net 00:00:05.30]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.30]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.30]       Output:
+[xUnit.net 00:00:05.30]         ce-new · MainWindow.CodeEditor.cs:539 · über CodeNewFile · schützt selbst (freier Name / Abbruch) · ok
+[xUnit.net 00:00:05.30]         din-run · MainWindow.DinBrief.cs:33 · über TypstDinLetter · OFFEN
+[xUnit.net 00:00:05.30]         ed-save · MainWindow.Helfer.cs:147 · über EditorSave · Zustand
+[xUnit.net 00:00:05.30]         ed-saveas · MainWindow.Helfer.cs:148 · über EditorSave · Zustand
+[xUnit.net 00:00:05.30]         ms-beat-save · MainWindow.MusikBeat.cs:85 · über MsBeatSave · schützt selbst (freier Name / Abbruch) · ok
+[xUnit.net 00:00:05.30]         ms-roll-save · MainWindow.MusikNoten.cs:86 · über MsRollSave · schützt selbst (freier Name / Abbruch) · ok
+[xUnit.net 00:00:05.30]         typst-run · MainWindow.Runde2Tools.cs:64 · über TypstLetter · OFFEN
+[xUnit.net 00:00:05.30]         bc-srt · MainWindow.Spec15.cs:239 · AtomicFile.WriteAllText · OFFEN
+[xUnit.net 00:00:05.30]         er-create · MainWindow.W5ERechnung.cs:49 · über FinanceERechnung · Ausnahme: E-Rechnung: schreibt die eigenen Angaben (feste Einstellungsdatei) und die XML neben die eben neu angelegte Rechnung (Nummer ist neu, sonst Abbruch)
+[xUnit.net 00:00:05.30]         inv-create · MainWindow.W5Finance.cs:77 · File.WriteAllText · Ausnahme: Rechnung: Money.WriteInvoice bricht ab, wenn es die Rechnungsnummer schon gibt; danach wird nur die eben angelegte Datei um das Logo ergänzt
+[xUnit.net 00:00:05.30]         web-fontsource-holen · MainWindow.WebDesignAssets.cs:143 · über WebDesignFontFetch · Ausnahme: Schrift laden: schreibt in einen neuen Ordner unter %TEMP% mit Zufallsnamen, danach in die eigene Medienbibliothek
+[xUnit.net 00:00:05.30]   Finished:    Trendo.Core.Tests
+  Fehler T-0813 Korrektur 1 (M1) Wächter: jeder Knopf, der an einen EINGETIPPTEN Ort schreibt (vorhandene Datei ersetzen), fragt – Liste, zustandsabhängige Rückfrage oder Ausnahme mit Grund [1 s]
+  Fehlermeldung:
+   Knopf schreibt an einen eingetippten Ort ohne Rückfrage: din-run (MainWindow.DinBrief.cs:33: über TypstDinLetter); typst-run (MainWindow.Runde2Tools.cs:64: über TypstLetter); bc-srt (MainWindow.Spec15.cs:239: AtomicFile.WriteAllText)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0813SchreibWaechter.Schreibende_Knoepfe_mit_eingetipptem_Ort_sind_gekennzeichnet() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.Core.Tests\T0813SchreibWaechterTests.cs:line 148
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Standardausgabemeldungen:
+ ce-new · MainWindow.CodeEditor.cs:539 · über CodeNewFile · schützt selbst (freier Name / Abbruch) · ok
+ din-run · MainWindow.DinBrief.cs:33 · über TypstDinLetter · OFFEN
+ ed-save · MainWindow.Helfer.cs:147 · über EditorSave · Zustand
+ ed-saveas · MainWindow.Helfer.cs:148 · über EditorSave · Zustand
+ ms-beat-save · MainWindow.MusikBeat.cs:85 · über MsBeatSave · schützt selbst (freier Name / Abbruch) · ok
+ ms-roll-save · MainWindow.MusikNoten.cs:86 · über MsRollSave · schützt selbst (freier Name / Abbruch) · ok
+ typst-run · MainWindow.Runde2Tools.cs:64 · über TypstLetter · OFFEN
+ bc-srt · MainWindow.Spec15.cs:239 · AtomicFile.WriteAllText · OFFEN
+ er-create · MainWindow.W5ERechnung.cs:49 · über FinanceERechnung · Ausnahme: E-Rechnung: schreibt die eigenen Angaben (feste Einstellungsdatei) und die XML neben die eben neu angelegte Rechnung (Nummer ist neu, sonst Abbruch)
+ inv-create · MainWindow.W5Finance.cs:77 · File.WriteAllText · Ausnahme: Rechnung: Money.WriteInvoice bricht ab, wenn es die Rechnungsnummer schon gibt; danach wird nur die eben angelegte Datei um das Logo ergänzt
+ web-fontsource-holen · MainWindow.WebDesignAssets.cs:143 · über WebDesignFontFetch · Ausnahme: Schrift laden: schreibt in einen neuen Ordner unter %TEMP% mit Zufallsnamen, danach in die eigene Medienbibliothek
+
+
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 5
+     Bestanden: 4
+     Nicht bestanden: 1
+ Gesamtzeit: 5,7298 Sekunden

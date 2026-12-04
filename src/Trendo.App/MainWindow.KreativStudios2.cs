@@ -839,7 +839,7 @@ public partial class MainWindow
         GroupLevels = new() { ["Format"] = 1 },
         Exports =
         [
-            new("png", "Neuestes Bild (.png)", ".png", (d, f) => { var l = ImgList(d).LastOrDefault(p => KreativSafe.LocalFile(p)) ?? throw new InvalidOperationException("Noch kein Bild gemalt."); File.Copy(l, f, true); if (File.Exists(l + ".json")) File.Copy(l + ".json", f + ".json", true); return f; }),
+            new("png", "Neuestes Bild (.png)", ".png", (d, f) => { var l = ImgList(d).LastOrDefault(p => KreativSafe.LocalFile(p)) ?? throw new InvalidOperationException("Noch kein Bild gemalt."); File.Copy(l, f, true); if (File.Exists(l + ".json")) File.Copy(l + ".json", f + ".json", true); return f; }) { Targets = (d, f) => ImgList(d).LastOrDefault(p => KreativSafe.LocalFile(p)) is { } l && File.Exists(l + ".json") ? [f, f + ".json"] : [f] }, // T-0813 K2 (M-a): Herkunftsnachweis daneben
             new("zip", "Alle Bilder mit Nachweis (.zip)", ".zip", ImgZip),
         ],
         Workspace = ImgAiWorkspace,

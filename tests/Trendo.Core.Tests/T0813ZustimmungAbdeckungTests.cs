@@ -1,0 +1,225 @@
+using System.Text;
+using System.Text.RegularExpressions;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Trendo.Core.Tests;
+
+/// <summary>T-0813 Punkt 1/3: Bestandsaufnahme „Zustimmung Ende-zu-Ende“ als Daten. Jede Aktion mit Plattenwirkung, die Claude über die Brücke auslösen kann
+/// (zentrale Liste <see cref="ClaudeActions.PlattenKnoepfe"/>, Dateibaum-Muster, zustandsabhängige Fälle und die Claude-Werkzeuge), steht hier mit Bereich,
+/// Wirkung und dem Ende-zu-Ende-Test (App-Test über den echten Claude-Weg: Brücke → Zustimmungskarte → Nein/Ja) – oder ehrlich als OFFEN, AUSNAHME,
+/// PERSON (die Person wählt selbst in der Dateiauswahl) bzw. NICHT ERREICHBAR (Claude hat dafür kein Werkzeug).
+/// <para>Der Wächter wird rot, wenn eine neue Aktion in die Liste kommt, ohne hier zu stehen, wenn ein Eintrag hier nicht mehr in der Liste ist, oder wenn ein
+/// genannter Test fehlt bzw. das Element gar nicht bedient. So werden neue Programme später automatisch mitgeprüft: wer einen Plattenknopf in die Liste
+/// einträgt, muss hier einen Ende-zu-Ende-Test nennen oder ihn offen ausweisen.</para>
+/// <para><c>reports/T-0813/bestand.md</c> entsteht aus dieser Tabelle (<see cref="Bestand_als_Tabelle"/>, mit <c>TRENDO_T0813_BESTAND=&lt;Datei&gt;</c>).</para></summary>
+public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
+{
+    /// <summary>Muster (wie in der Liste), Bereich, Wirkung, Weg (Liste, Muster, Zustand, Werkzeug, Hinweis) und Ende-zu-Ende-Nachweis „Klasse.Methode“ oder Status mit Grund.</summary>
+    internal sealed record Zeile(string Muster, string Bereich, string Art, string Weg, string E2E);
+
+    const string L = "Liste", M = "Dateibaum-Muster", Z = "Zustand der Seite", W = "Claude-Werkzeug", H = "Hinweis";
+    const string Offen = "OFFEN: noch kein Ende-zu-Ende-Test (Zustimmung über die gemeinsame Regel, Kern-Test T0808PlattenListe.Jede_Stelle_fragt)";
+    const string T8 = "T0808ZustimmungPlatte_Ui.", T13 = "T0813ZustimmungE2E_Ui.", L13 = "T0813Luecken_Ui.", K1 = "T0813Korrektur1_Ui.";
+
+    internal static readonly Zeile[] Tabelle =
+    [
+        // Dateien (Datei-Explorer)
+        new("fb-delete", "Dateien", "Papierkorb", L, T8 + "Dateien_paste_and_delete"),
+        new("fb-paste", "Dateien", "verschieben/kopieren", L, T8 + "Dateien_paste_and_delete"),
+        new("fb-mi-paste", "Dateien", "verschieben/kopieren", L, T8 + "Dateien_paste_and_delete"),
+        new("fb-mi-trash", "Dateien", "Papierkorb", L, T8 + "Dateien_paste_and_delete"),
+        new("fb-nuke-yes", "Dateien", "endgültig löschen", L, Offen),
+        new("fb-area-paste", "Dateien", "verschieben/kopieren", L, Offen),
+        new("fb-item-trash", "Dateien", "Papierkorb", L, Offen),
+        new("fb-undo", "Dateien", "verschieben/löschen (Rückgängig)", L, Offen),
+        new("fb-redo", "Dateien", "verschieben/löschen (Wiederholen)", L, Offen),
+        new("fb-mi-undo", "Dateien", "verschieben/löschen (Rückgängig)", L, Offen),
+        new("fb-mi-redo", "Dateien", "verschieben/löschen (Wiederholen)", L, Offen),
+        new("fb-mi-history-*", "Dateien", "verschieben/löschen (Verlauf)", L, Offen),
+        // Alltag › Dateien (SYS-02)
+        new("ren-apply", "Alltag › Dateien", "umbenennen", L, T8 + "Alltag_ren_apply"),
+        new("ren-undo", "Alltag › Dateien", "umbenennen (Rückgängig)", L, Offen),
+        new("photo-apply", "Alltag › Dateien", "verschieben", L, Offen),
+        new("zip-conflict-replace", "Alltag › Dateien", "überschreiben", L, Offen),
+        new("trash-yes", "Alltag › Dateien", "endgültig löschen (Windows-Papierkorb leeren)", L, "OFFEN: Ja-Weg würde den echten Windows-Papierkorb leeren – kein Testersatz vorhanden"),
+        // Netz › Laden & Speichern, Netz › Prüfen
+        new("dlsort-apply", "Downloads aufräumen", "verschieben", L, T13 + "Downloads_sortieren"),
+        new("dlsort-undo", "Downloads aufräumen", "verschieben (Rückgängig)", L, Offen),
+        new("q-add", "Quarantäne", "verschieben", L, T13 + "Quarantaene_add"),
+        new("q-restore-*", "Quarantäne", "verschieben", L, Offen),
+        // Abläufe, Sicherheit, Lizenz, Recherche, Programme
+        new("wf-run-*", "Abläufe", "verschieben/umbenennen/ersetzen", L, Offen),
+        new("for-del-*", "Forensik", "endgültig löschen", L, Offen),
+        new("lic-remove", "Lizenz", "löschen", L, Offen),
+        new("rs-end", "Recherche", "löschen", L, Offen),
+        new("trendo-prog-restore-*", "Programmpflege", "überschreiben", L, Offen),
+        new("trendo-prog-purge-yes-*", "Programmpflege", "endgültig löschen", L, Offen),
+        new("reset-yes", "Programmpflege", "löschen (Einstellungen zurücksetzen)", L, T13 + "Einstellungen_reset"),
+        new("btn-src-runtimes-clean", "Programmpflege", "löschen", L, Offen),
+        new("suite-rename-ok", "Kreativ-Suite", "umbenennen", L, Offen),
+        new("disk-trash-yes", "Speicherplatz", "Papierkorb", L, T13 + "Speicherplatz_disk_trash"),
+        new("photo-trash-yes", "Fotoalbum", "Papierkorb", L, T13 + "Fotoalbum_photo_trash"),
+        new("photo-dups-yes", "Fotoalbum", "Papierkorb", L, Offen),
+        new("photos-apply-yes", "Fotos ordnen", "verschieben/kopieren/umbenennen", L, T8 + "Photos_apply"),
+        new("photos-undo", "Fotos ordnen", "verschieben (Rückgängig)", L, Offen),
+        new("ms-delete", "Trendo Musik", "Papierkorb", L, T13 + "Musik_delete"),
+        new("ms-menu-*-delete", "Trendo Musik", "Papierkorb", L, Offen),
+        new("ms-ctx-*-delete", "Trendo Musik", "Papierkorb", L, Offen),
+        new("ov-delete", "Stimmen", "löschen", L, Offen),
+        new("vb-del-*", "Stimmen", "löschen", L, Offen),
+        new("ve-exp-del-*", "Videoschnitt", "Papierkorb", L, T8 + "Video_export_delete"),
+        new("ve-exp-del-*", "Plan-Weg (Claude ohne Klicks)", "Papierkorb", L, T8 + "Plan_needs_run_click"),
+        new("trash-empty", "Briefe", "Papierkorb (alles)", L, T13 + "Briefe_trash_empty"),
+        new("wissen-del", "Wissen", "Papierkorb", L, T13 + "Wissen_delete"),
+        new("nb-del", "Notizbuch", "löschen", L, T13 + "Notizbuch_delete"),
+        new("nb-del", "Kinderprofil", "gesperrt", L, T13 + "Kinderprofil_keine_Plattenwirkung"),
+        new("nb-rename", "Notizbuch", "umbenennen", L, Offen),
+        new("ask-history-clear", "KI fragen", "löschen", L, Offen),
+        new("*-discard-*", "Programme (Wiederherstellen)", "löschen", L, Offen),
+        new("prog-recover-no", "Programme (Wiederherstellen)", "löschen", L, Offen),
+        new("prog-restore-broken-drop", "Programme (Wiederherstellen)", "löschen", L, Offen),
+        new("backup-one-yes", "Sicherung", "überschreiben", L, T13 + "Sicherung_backup_one"),
+        new("backup-restore-yes-*", "Sicherung", "überschreiben", L, Offen),
+        new("wiz-img-write", "Setup-Abbild", "endgültig löschen (USB-Stick)", L, "OFFEN: Ja-Weg beschreibt einen echten USB-Stick – nur mit eigenem Testgerät prüfbar"),
+        new("wiz-img-finish", "Setup-Abbild", "löschen", L, Offen),
+        new("fp-clean-yes", "Spiele", "löschen", L, Offen),
+        new("game-mixamo-signout", "Spiele", "löschen", L, Offen),
+        new("phone-easy-remove-*", "Handy", "löschen", L, Offen),
+        new("tv-src-remove-*", "TV", "löschen", L, Offen),
+        new("web-seite-loeschen-*", "Webdesign", "löschen", L, Offen),
+        new("web-sprache-weg-*", "Webdesign", "löschen", L, Offen),
+        new("web-uebersetzung-weg-*", "Webdesign", "löschen", L, Offen),
+        new("web-mod-weg-*", "Webdesign", "löschen", L, Offen),
+        new("web-supabase-trennen", "Webdesign", "löschen", L, Offen),
+        new("ca-claude-revert", "Code mit KI", "überschreiben", L, Offen),
+        new("ca-claude-revert-file", "Code mit KI", "überschreiben", L, Offen),
+        new("claude-draft-ok-*", "Claude-Bereich", "überschreiben", L, "NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt (Rechte von Claude ändert nur die Person)"),
+        new("claude-chat-del-yes", "Claude-Bereich", "löschen", L, "NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt"),
+        // Programme (Hülle aller Programme): Speichern unter / Exportieren
+        new("prog-saveas", "Programme (Speichern unter, Export)", "überschreiben/anlegen außerhalb des Projekts", L, L13 + "Program_save_as_typed_path_only_with_yes"),
+        new("prog-export-*", "Programme (Speichern unter, Export)", "überschreiben (nur wenn die Exportdatei schon da ist)", Z, L13 + "Program_export_overwrite_only_with_yes"),
+        // T-0813 Korrektur 1 (S1): Exporte, die nicht nur „Titel + Endung“ schreiben – Ziele aus ProgramExport.Targets (Wächter T0813ExportZiele_Ui über alle Exporte)
+        new("prog-export-kochbuch", "Programme (Speichern unter, Export)", "überschreiben „Titel – Kochbuch.pdf“ (Ziel ist nicht Titel + Endung)", Z, K1 + "Kochbuch_export_overwrite_asks"),
+        new("prog-export-obj", "Programme (Speichern unter, Export)", "überschreiben .obj und .mtl", Z, K1 + "Obj_mtl_export_overwrite_asks"),
+        // T-0813 Korrektur 1 (S2): Plan-Weg prüft direkt vor jedem Klick neu (frühere Schritte ändern Titel/Ort)
+        new("prog-export-*", "Plan-Weg (Claude ohne Klicks)", "überschreiben – neu geprüft direkt vor dem Klick", Z, K1 + "Plan_rechecks_export_before_click"),
+        // T-0813 Korrektur 1 (M2): Editor ohne Versionen – Speichern fragt, wenn Claude den Text geändert hat
+        new("ed-save", "Editor", "überschreiben, wenn Claude den Text geändert hat (keine alte Fassung)", Z, K1 + "Editor_save_after_claude_edit_asks"),
+        new("ed-saveas", "Editor", "überschreiben, wenn Claude den Text geändert hat (keine alte Fassung)", Z, K1 + "Editor_save_after_claude_edit_asks"),
+        // Dateibaum (Code-Editor, Code mit KI)
+        new("*-tree-delete", "Dateibaum", "Papierkorb", M, "T0806Kontextmenue_Ui.M1_bridge_tree_ops_need_consent"),
+        new("*-tree-rename", "Dateibaum", "umbenennen", M, "T0806Kontextmenue_Ui.M1_bridge_tree_ops_need_consent"),
+        new("*-tree-name-ok", "Dateibaum", "anlegen/umbenennen/verschieben/kopieren", M, "T0806Kontextmenue_Ui.M1_bridge_tree_ops_need_consent"),
+        new("*-tree-nuke-yes", "Dateibaum", "endgültig löschen", M, "T0810Korrektur2_Ui.Nuke_consent_names_all"),
+        new("*-tree-undo", "Dateibaum", "verschieben/löschen (Rückgängig)", L, "T0809DateibaumZiehen_Ui.Claude_move_undo_need_consent"),
+        new("*-tree-redo", "Dateibaum", "verschieben/löschen (Wiederholen)", L, "T0809DateibaumZiehen_Ui.Claude_move_undo_need_consent"),
+        new("*-tree-conflict-replace", "Dateibaum", "überschreiben", L, "T0809DateibaumZiehen_Ui.Claude_move_undo_need_consent"),
+        new("*-tree-progress-cancel", "Dateibaum", "löschen (halbe Kopie)", L, "T0810DateibaumStufe2_Ui.Claude_multi_needs_consent"),
+        new("*-tree-undo-nuke-yes", "Dateibaum", "endgültig löschen", L, Offen),
+        new("*-tree-conflict-both", "Dateibaum", "anlegen unter neuem Namen", L, Offen),
+        // Claude-Werkzeuge der Brücke und Wege ohne eigenen Knopf
+        new("speichern", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, L13 + "Mcp_save_never_overwrites"),
+        new("exportieren", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, T8 + "Export_tool_never_overwrites"),
+        new("exportieren", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – keine der Dateien des Exports wird überschrieben (z. B. „Liste – Einkaufsliste.txt“)", W, K1 + "Mcp_export_liste_never_overwrites"),
+        new("Menüeintrag ohne Namen", "Menüs ohne feste Kennung", "unbekannt – fragt immer", H, T8 + "Unnamed_and_mirror_menu_items_ask"),
+        new("ed-path", "Editor", "Pfadfeld schreibgeschützt – Claude kann keinen Ort eintippen", H, L13 + "Editor_path_field_not_typable_by_claude"),
+        new("prog-save, Autospeichern, Werkzeug „speichern“ bei offenem Dokument; ed-save/ed-saveas ohne Änderung durch Claude", "eigene offene Datei", "überschreiben der eigenen Datei", H, "AUSNAHME: Speichern der eigenen offenen Datei der Person fragt bewusst nicht (wie das Autospeichern; Programme heben die alte Fassung unter „Versionen“ auf). Im Editor (keine Versionen) gilt das nur, solange Claude den Text nicht geändert hat – sonst fragt Claude (Korrektur 1, M2)"),
+        new("…-pick, …-pickdir, prog-saveas-pick, text-saveas", "Dateiauswahl", "Ort wählen", H, "PERSON: die Dateiauswahl des Systems öffnet sich für die Person – sie wählt Ort und Namen selbst (fragt selbst vor dem Ersetzen)"),
+        new("Ziehen und Ablegen, Tastenkürzel", "Maus und Tastatur", "verschieben/löschen", H, "NICHT ERREICHBAR: die Brücke hat kein Werkzeug für Ziehen oder Tastendrücke (nur lesen, Felder, Auswahl, Klicks, Befehle)"),
+    ];
+
+    static readonly string[] Status = ["OFFEN", "AUSNAHME", "PERSON", "NICHT ERREICHBAR"];
+    static bool IstTest(string e2e) => !Status.Any(s => e2e.StartsWith(s, StringComparison.Ordinal));
+
+    static string Repo() { var d = AppContext.BaseDirectory; while (!File.Exists(Path.Combine(d, "Trendo.sln"))) d = Path.GetDirectoryName(d)!; return d; }
+
+    [Fact(DisplayName = "T-0813 Wächter: jede Aktion der zentralen Liste (und jedes Dateibaum-Muster) steht in der E2E-Tabelle – und umgekehrt keine toten Einträge")]
+    public void Jede_Plattenaktion_hat_einen_Eintrag()
+    {
+        var liste = ClaudeActions.PlattenKnoepfe.Select(p => p.Muster).ToHashSet(StringComparer.Ordinal);
+        var tabelle = Tabelle.Where(z => z.Weg == L).Select(z => z.Muster).ToHashSet(StringComparer.Ordinal);
+        var fehlt = liste.Where(m => !tabelle.Contains(m)).ToList();
+        Assert.True(fehlt.Count == 0, "Plattenaktion ohne Eintrag in der E2E-Tabelle (Ende-zu-Ende-Test nennen oder als OFFEN mit Grund ausweisen): " + string.Join(", ", fehlt));
+        var tot = tabelle.Where(m => !liste.Contains(m)).ToList();
+        Assert.True(tot.Count == 0, "Eintrag „Liste“ steht nicht (mehr) in ClaudeActions.PlattenKnoepfe: " + string.Join(", ", tot));
+        foreach (var z in Tabelle.Where(z => z.Weg == M)) Assert.True(ClaudeActions.FileOperation(z.Muster.Replace("*", "ce", StringComparison.Ordinal)), z.Muster);
+        // jede Zeile „Liste“/„Dateibaum“ fragt wirklich (gemeinsame Regel der Brücke und des Plan-Wegs)
+        foreach (var z in Tabelle.Where(z => z.Weg is L or M))
+            Assert.True(ClaudeActions.NeedsConsent("", z.Muster.Replace("*", "ce", StringComparison.Ordinal), undoableDocument: true), "fragt nicht: " + z.Muster);
+    }
+
+    /// <summary>Kennungen, die der Test über den Claude-Weg bedient: Prüfhilfe <c>PlatteE2E.Klick/Nein/Ja(w, m, "id")</c>, <c>Call(m, "klicken", Ziel("id"))</c>
+    /// bzw. <c>Ziel(prefix + "-tree-…")</c>, <c>["ziel"] = "id"</c>, Plan-Zeile <c>[[trendo:klick | id]]</c>; Werkzeuge über <c>Rufe(w, m, "name"</c>/<c>Call(m, "name"</c>.</summary>
+    internal static bool Bedient(string body, Zeile z)
+    {
+        var ids = new List<string>();
+        foreach (Match x in Regex.Matches(body, @"(?:Klick|Nein|Ja)\(w, m, ""([^""]+)""")) ids.Add(x.Groups[1].Value);
+        foreach (Match x in Regex.Matches(body, @"Ziel\(""([^""]+)""\)")) ids.Add(x.Groups[1].Value);
+        foreach (Match x in Regex.Matches(body, @"Ziel\(\w+ \+ ""([^""]+)""\)")) ids.Add("x" + x.Groups[1].Value);
+        foreach (Match x in Regex.Matches(body, @"\[""ziel""\] = ""([^""]+)""")) ids.Add(x.Groups[1].Value);
+        foreach (Match x in Regex.Matches(body, @"trendo:klick \| ([a-z0-9-]+)")) ids.Add(x.Groups[1].Value);
+        // Kennung aus einer Variablen (Schleife über mehrere Knöpfe): dann zählen die Kennungen, die im selben Test als Text stehen
+        if (Regex.IsMatch(body, @"(?:Ziel\(|(?:Klick|Nein|Ja)\(w, m, )[a-z]\w*[,)]"))
+            foreach (Match x in Regex.Matches(body, @"""([a-z0-9][a-z0-9-]+)""")) ids.Add(x.Groups[1].Value);
+        var tools = Regex.Matches(body, @"(?:Rufe\(w, m|Call\(m), ""([a-z_]+)""").Select(x => x.Groups[1].Value).ToList();
+        if (z.Weg == W) return tools.Contains(z.Muster);
+        if (z.Weg == H) return z.Muster == "ed-path" ? Regex.IsMatch(body, @"Feld\(w, m, ""ed-path""") : tools.Contains("klicken");
+        var rx = new Regex("^" + Regex.Escape(z.Muster).Replace(@"\*", "[A-Za-z0-9-]+") + "$");
+        return ids.Any(rx.IsMatch);
+    }
+
+    [Fact(DisplayName = "T-0813 Wächter: jeder genannte Ende-zu-Ende-Test existiert in den App-Tests und bedient das Element bzw. Werkzeug; Status nur mit Grund")]
+    public void E2E_Tests_existieren_und_bedienen_das_Element()
+    {
+        var dir = Path.Combine(Repo(), "tests", "Trendo.App.Tests");
+        var quellen = Directory.GetFiles(dir, "*.cs").Select(f => File.ReadAllText(f).Replace("\r\n", "\n")).ToList();
+        var fehler = new List<string>();
+        foreach (var z in Tabelle)
+        {
+            if (!IstTest(z.E2E)) { if (!z.E2E.Contains(':')) fehler.Add($"{z.Muster}: Status ohne Grund"); continue; }
+            var (klasse, methode) = (z.E2E[..z.E2E.IndexOf('.')], z.E2E[(z.E2E.IndexOf('.') + 1)..]);
+            var q = quellen.FirstOrDefault(t => Regex.IsMatch(t, @"public class " + Regex.Escape(klasse) + @"\b"));
+            if (q is null) { fehler.Add($"{z.Muster}: Klasse {klasse} fehlt"); continue; }
+            var m = Regex.Match(q, @"public (?:async )?(?:Task|void) " + Regex.Escape(methode) + @"\(");
+            if (!m.Success) { fehler.Add($"{z.Muster}: Test {z.E2E} fehlt"); continue; }
+            var ende = q.IndexOf("[AvaloniaFact", m.Index, StringComparison.Ordinal); var body = q[m.Index..(ende < 0 ? q.Length : ende)];
+            // Korrektur 1 (leicht): nicht nur Text im Rumpf – ein echter Aufruf über den Claude-Weg mit GENAU dieser Kennung (Platzhalter * = beliebiger Teil)
+            if (!Bedient(body, z)) fehler.Add($"{z.Muster}: {z.E2E} ruft „{z.Muster}“ nicht über den Claude-Weg auf (Klick/Nein/Ja der Prüfhilfe, Call(m, \"klicken\", Ziel(…)), [[trendo:klick | …]], Werkzeug)");
+            // echter Claude-Weg: Brücke im Test, Zustimmung über die Karte bzw. die Prüfhilfe (nicht nur eigener Klick)
+            if (!(body.Contains("ClaudeBridgeForTest", StringComparison.Ordinal) || body.Contains("PlatteE2E.", StringComparison.Ordinal) || body.Contains("Call(m,", StringComparison.Ordinal) || body.Contains("Step(", StringComparison.Ordinal) || body.Contains("ClaudeChatSend", StringComparison.Ordinal)))
+                fehler.Add($"{z.Muster}: {z.E2E} nutzt nicht den Claude-Weg");
+        }
+        Assert.True(fehler.Count == 0, string.Join("\n", fehler));
+    }
+
+    [Fact(DisplayName = "T-0813 Bestand: Bereiche mit Ende-zu-Ende-Prüfung vorher (bis T-0812) und jetzt; die Tabelle als Markdown")]
+    public void Bestand_als_Tabelle()
+    {
+        var bereiche = Tabelle.GroupBy(z => z.Bereich).ToList();
+        var vorher = bereiche.Where(g => g.Any(z => IstTest(z.E2E) && !z.E2E.StartsWith("T0813", StringComparison.Ordinal))).Select(g => g.Key).ToList();
+        var jetzt = bereiche.Where(g => g.Any(z => IstTest(z.E2E))).Select(g => g.Key).ToList();
+        var offen = bereiche.Where(g => !g.Any(z => IstTest(z.E2E)) && g.Any(z => z.E2E.StartsWith("OFFEN", StringComparison.Ordinal))).Select(g => g.Key).ToList();
+        var sb = new StringBuilder();
+        sb.AppendLine("# T-0813 Bestand: Aktionen mit Plattenwirkung, die Claude auslösen kann");
+        sb.AppendLine();
+        sb.AppendLine("Erzeugt aus `tests/Trendo.Core.Tests/T0813ZustimmungAbdeckungTests.cs` (Tabelle `T0813ZustimmungAbdeckung.Tabelle`). Zustimmung vorhanden: alle Zeilen „Liste“/„Dateibaum-Muster“ fragen über `ClaudeActions.NeedsConsent` (Brücke: Zustimmungskarte, Plan-Weg: Plan-Karte); „Zustand der Seite“ fragt über `MainWindow.PlatteJetzt`.");
+        sb.AppendLine();
+        sb.AppendLine($"- Bereiche mit Ende-zu-Ende-Prüfung vorher (bis T-0812): **{vorher.Count}** – {string.Join(", ", vorher)}");
+        sb.AppendLine($"- Bereiche mit Ende-zu-Ende-Prüfung jetzt: **{jetzt.Count}** – {string.Join(", ", jetzt)}");
+        sb.AppendLine($"- Bereiche ohne Ende-zu-Ende-Prüfung (offen): **{offen.Count}** – {string.Join(", ", offen)}");
+        sb.AppendLine($"- Aktionen gesamt: {Tabelle.Length} Zeilen; mit E2E-Test: {Tabelle.Count(z => IstTest(z.E2E))}; OFFEN: {Tabelle.Count(z => z.E2E.StartsWith("OFFEN", StringComparison.Ordinal))}");
+        sb.AppendLine();
+        sb.AppendLine("| Bereich | Aktion (Name) | Plattenwirkung | Weg | Zustimmung | E2E-Test |");
+        sb.AppendLine("|---|---|---|---|---|---|");
+        foreach (var z in Tabelle.OrderBy(z => z.Bereich, StringComparer.Ordinal))
+        {
+            var zust = z.Weg switch { L or M => "ja", Z => "ja (wenn Datei schon da)", W => "nicht nötig (überschreibt nie)", _ => z.E2E.StartsWith("AUSNAHME", StringComparison.Ordinal) ? "nein (Ausnahme)" : z.E2E.StartsWith("PERSON", StringComparison.Ordinal) ? "Person wählt selbst" : z.E2E.StartsWith("NICHT", StringComparison.Ordinal) ? "–" : "ja" };
+            sb.AppendLine($"| {z.Bereich} | `{z.Muster}` | {z.Art} | {z.Weg} | {zust} | {(IstTest(z.E2E) ? "ja: `" + z.E2E + "`" : z.E2E)} |");
+        }
+        log.WriteLine(sb.ToString());
+        if (Environment.GetEnvironmentVariable("TRENDO_T0813_BESTAND") is { Length: > 0 } ziel) File.WriteAllText(ziel, sb.ToString().Replace("\r\n", "\n"));
+        Assert.True(jetzt.Count > vorher.Count, $"vorher {vorher.Count}, jetzt {jetzt.Count}");
+        Assert.True(jetzt.Count >= 17, "Stand T-0813: mindestens 17 Bereiche Ende-zu-Ende – jetzt " + jetzt.Count);
+    }
+}

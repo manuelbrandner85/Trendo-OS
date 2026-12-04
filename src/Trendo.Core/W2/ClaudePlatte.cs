@@ -104,6 +104,10 @@ public static partial class ClaudeActions
         new("*-tree-conflict-both", "eine Datei im Projekt unter neuem Namen ablegen (beide behalten)"),
         // T-0810: Abbrechen eines laufenden Kopierens/Verschiebens – entfernt die halbe Kopie, schon Erledigtes bleibt (über die Zustimmung, wie alle Baum-Aktionen)
         new("*-tree-progress-cancel", "das laufende Kopieren oder Verschieben im Projekt abbrechen (die halbe Kopie wird entfernt, schon Erledigtes bleibt)"),
+        // T-0813: „Speichern unter“ der Programme mit eingetipptem Ort (Feld im Aufklapp-Menü, kein schreibgeschütztes Pfadfeld) – kann eine vorhandene Datei
+        // irgendwo auf dem PC ersetzen. Die Karte nennt Ort und Namen (MainWindow.PlatteJetzt); „Speichern“ der eigenen offenen Datei bleibt ohne Rückfrage
+        // (bewusste Ausnahme). Pfadfelder auf den Seiten (z. B. Editor „ed-path“) sind schreibgeschützt und nur über die Dateiauswahl der Person füllbar.
+        new("prog-saveas", "das Dokument unter dem eingetippten Namen speichern (eine Datei dort wird ersetzt)"),
         // Code mit KI, Claude-Bereich
         new("ca-claude-revert", "die Dateien im Projekt auf den Stand vor Claude zurücksetzen (überschreibt)"),
         new("ca-claude-revert-file", "eine Datei im Projekt auf den Stand vor Claude zurücksetzen (überschreibt)"),

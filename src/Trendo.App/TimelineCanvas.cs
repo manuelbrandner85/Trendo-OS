@@ -235,7 +235,7 @@ public sealed class TimelineCanvas : Control
             }
         }
         using var data = bmp.Encode(SKEncodedImageFormat.Png, 100);
-        var tmp = path + ".tmp";
+        using var tmpRest = Trendo.Core.AtomicFile.Zwischen(path); var tmp = tmpRest.Path; // T-0813 K2/K3: eindeutige Zwischendatei, beim Fehler gelöscht
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         using (var f = File.Create(tmp)) data.SaveTo(f);
         Trendo.Core.SafeFile.Move(tmp, path);

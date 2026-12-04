@@ -22,7 +22,14 @@ public sealed record ProgramCmd(string Name, string Label, Action<ProgramDocumen
     /// die KI nimmt dafür die Fachaktion des Programms. Für die Person bleibt der Befehl unverändert.</summary>
     public bool NoKi { get; init; }
 }
-public sealed record ProgramExport(string Name, string Label, string Extension, Func<ProgramDocument, string, string> Write);
+public sealed record ProgramExport(string Name, string Label, string Extension, Func<ProgramDocument, string, string> Write)
+{
+    /// <summary>T-0813 Korrektur 1 (S1): alle Dateien, die <see cref="Write"/> für die vorgeschlagene Datei schreibt (überschreibt) – wenn das nicht nur genau diese Datei ist
+    /// (z. B. „Titel – Kochbuch.pdf“, OBJ mit .mtl). Ohne Angabe: nur die vorgeschlagene Datei. Wächter: <c>T0813Korrektur1_Ui.Every_export_writes_exactly_its_targets</c>.</summary>
+    public Func<ProgramDocument, string, IReadOnlyList<string>>? Targets { get; init; }
+    /// <summary>Die Dateien, die dieser Export für <paramref name="file"/> schreibt.</summary>
+    public IReadOnlyList<string> TargetsFor(ProgramDocument d, string file) => Targets?.Invoke(d, file) ?? [file];
+}
 /// <summary>Paket F (A1 Profi-Bauplan): ein Werkzeug der Werkzeugleiste links – Zeichen, Name, Hinweis; <paramref name="Active"/> markiert das gewählte.</summary>
 public sealed record ProgramTool(string Name, string Icon, string Label, string Tip, Action<ProgramDocument> Select, Func<bool> Active)
 {
@@ -442,13 +449,44 @@ public partial class MainWindow
         var spec = Programs[key]; var d = ProgramActive(key) ?? throw new InvalidOperationException("Es ist kein Dokument offen.");
         var target = path ?? d.Path;
         if (target is null) target = ProgramNewTarget(spec, d);
-        else if (!Path.IsPathRooted(target)) // nur ein Name: neben das Dokument, sonst in den Ordner des Programms, nie ins Arbeitsverzeichnis des Prozesses
-            target = Path.Combine(d.Path is { } current && Path.IsPathRooted(current) ? Path.GetDirectoryName(current)! : WorkFolder(spec.Folder), target);
+        else target = ProgramSaveTargetOf(spec, d, target);
         if (path is not null) UserFile(target); // T-0764 (12. Prüfrunde): Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
         DocSave(d, target); ProgRecent.Add(spec.Studio, d.Path!); RememberLastDoc(key, d.Path!); DropBackup(d);
         if (path is not null) _progAutoNamed.Remove(d.Id); // selbst benannt: nicht mehr umbenennen
         _core.Audit.Append(Principal.LocalOwner.Name, "program.save", $"{spec.Studio} {Path.GetFileName(d.Path)}");
         _progMsg[key] = _claudeMoveNote ?? "Gespeichert: " + d.Path; _claudeMoveNote = null; return d.Path!;
+    }
+
+    /// <summary>Ort beim Speichern mit Pfad: nur ein Name landet neben dem Dokument, sonst im Ordner des Programms, nie im Arbeitsverzeichnis des Prozesses
+    /// (T-0813: auch für die Zustimmungskarte, die Ort und Namen nennt).</summary>
+    string ProgramSaveTargetOf(ProgramSpec spec, ProgramDocument d, string path) => Path.IsPathRooted(path) ? path
+        : Path.Combine(d.Path is { } current && Path.IsPathRooted(current) ? Path.GetDirectoryName(current)! : WorkFolder(spec.Folder), path);
+
+    /// <summary>T-0813: Datei, in die „Exportieren“ (prog-export-*) schreibt – Studio-Ordner, Titel des Dokuments, Endung des Formats.</summary>
+    internal string ProgramExportTarget(ProgramSpec spec, ProgramDocument d, ProgramExport x) => Path.Combine(WorkFolder(spec.Folder), DevStudio.SafeName(d.Title) + x.Extension);
+
+    /// <summary>T-0813 Korrektur 1 (S1): alle Dateien, die „Exportieren“ wirklich schreibt (nicht nur Titel + Endung).</summary>
+    internal IReadOnlyList<string> ProgramExportTargets(ProgramSpec spec, ProgramDocument d, ProgramExport x) => x.TargetsFor(d, ProgramExportTarget(spec, d, x));
+
+    /// <summary>T-0813 Korrektur 1 (M1): freier Dateistamm in <paramref name="dir"/> – keiner der Namen „stamm + endung“ ist schon da (sonst „stamm-2“, „stamm-3“ …).
+    /// Für Knöpfe, die aus eingetipptem Text einen Dateinamen bilden und sonst eine frühere Datei still ersetzen würden.</summary>
+    internal static string FreierStamm(string dir, string stem, params string[] endungen)
+    {
+        var s = stem;
+        for (var i = 2; endungen.Any(e => File.Exists(Path.Combine(dir, s + e))); i++) s = $"{stem}-{i}";
+        return s;
+    }
+
+    /// <summary>T-0813 Korrektur 1 (S1): freier Name für das Werkzeug „exportieren“ – so, dass KEINE der Dateien, die der Export schreibt, schon da ist („name (2).endung“).</summary>
+    internal static string FreierZielname(ProgramExport x, ProgramDocument d, string path)
+    {
+        var dir = Path.GetDirectoryName(path)!; var stem = Path.GetFileNameWithoutExtension(path); var ext = Path.GetExtension(path);
+        for (var i = 1; i < 10000; i++)
+        {
+            var p = i == 1 ? path : Path.Combine(dir, $"{stem} ({i}){ext}");
+            if (!x.TargetsFor(d, p).Any(File.Exists)) return p;
+        }
+        throw new IOException("Kein freier Dateiname gefunden.");
     }
 
     /// <summary>Freier Dateiname im Studio-Ordner der Projekte (vorhandene Dateien werden nie überschrieben).</summary>
@@ -1106,7 +1144,7 @@ public partial class MainWindow
         Action CmdRun(ProgramCmd c) => () => ProgramRun(key, () => c.Run(d));
         Action ExportRun(ProgramExport x) => () => ProgramRun(key, () =>
         {
-            var file = Path.Combine(WorkFolder(spec.Folder), DevStudio.SafeName(d.Title) + x.Extension);
+            var file = ProgramExportTarget(spec, d, x);
             var res = x.Write(d, file);
             _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
             _progMsg[key] = "Exportiert: " + res; BigExported(key, d, res); NotifyFileResult(_progMsg[key]); // T-0743: Ergebnis zurück an die Karte eines Großprojekts

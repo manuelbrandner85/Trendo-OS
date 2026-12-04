@@ -139,7 +139,7 @@ public static partial class SlideFiles
         var manifest = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?><manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" manifest:version=\"1.3\"><manifest:file-entry manifest:full-path=\"/\" manifest:media-type=\"application/vnd.oasis.opendocument.presentation\"/><manifest:file-entry manifest:full-path=\"content.xml\" manifest:media-type=\"text/xml\"/><manifest:file-entry manifest:full-path=\"styles.xml\" manifest:media-type=\"text/xml\"/><manifest:file-entry manifest:full-path=\"meta.xml\" manifest:media-type=\"text/xml\"/>");
         foreach (var (n, data) in pics) manifest.Append($"<manifest:file-entry manifest:full-path=\"{n}\" manifest:media-type=\"{(n.EndsWith(".jpg", StringComparison.Ordinal) ? "image/jpeg" : "image/png")}\"/>");
         manifest.Append("</manifest:manifest>");
-        var tmp = path + ".tmp";
+        using var tmpRest = AtomicFile.Zwischen(path); var tmp = tmpRest.Path; // T-0813 K2/K3: eindeutige Zwischendatei, beim Fehler gelöscht
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         using (var z = ZipFile.Open(tmp, ZipArchiveMode.Create))
         {

@@ -75,9 +75,9 @@ public partial class MainWindow
             new("svg", "SVG", ".svg", (d, f) => { File.WriteAllText(f, PlanDrawing.Svg(FloorPlan.From(d.Data))); return f; }),
             new("dxf", "DXF (CAD)", ".dxf", (d, f) => { File.WriteAllText(f, PlanDrawing.Dxf(FloorPlan.From(d.Data))); return f; }),
             new("raumbuch", "Raumbuch (CSV)", ".csv", (d, f) => { File.WriteAllText(f, PlanDrawing.RoomBookCsv(FloorPlan.Levels(d.Data)), new System.Text.UTF8Encoding(true)); return f; }),
-            new("obj", "3D (OBJ)", ".obj", (d, f) => { var mtl = Path.ChangeExtension(f, ".mtl"); var full = new Dictionary<string, Mesh?>(); var (obj, m) = PlanDrawing.Obj(FloorPlan.Levels(d.Data), Path.GetFileName(mtl), t => full.TryGetValue(t, out var x) ? x : full[t] = PlanModelFile(t) is { } mf ? Mesh3D.ReadMeshFile(mf) : null); File.WriteAllText(mtl, m); File.WriteAllText(f, obj); return f; }),
+            new("obj", "3D (OBJ)", ".obj", (d, f) => { var mtl = Path.ChangeExtension(f, ".mtl"); var full = new Dictionary<string, Mesh?>(); var (obj, m) = PlanDrawing.Obj(FloorPlan.Levels(d.Data), Path.GetFileName(mtl), t => full.TryGetValue(t, out var x) ? x : full[t] = PlanModelFile(t) is { } mf ? Mesh3D.ReadMeshFile(mf) : null); File.WriteAllText(mtl, m); File.WriteAllText(f, obj); return f; }) { Targets = (_, f) => [f, Path.ChangeExtension(f, ".mtl")] }, // T-0813 K1 (S1): OBJ mit Materialdatei
             new("material", "Materialliste", ".md", (d, f) => { File.WriteAllText(f, PlanDrawing.MaterialList(FloorPlan.From(d.Data))); return f; }),
-            new("ifc", "IFC (BIM)", ".ifc", ArchIfcExport), // Alle Studios, Runde 3: IfcOpenShell
+            new("ifc", "IFC (BIM)", ".ifc", ArchIfcExport), // T-0813 K2 (N1): Zwischendateien jetzt im eigenen Wegwerf-Ordner – Ziel ist nur die .ifc // Alle Studios, Runde 3: IfcOpenShell
         ],
         Workspace = ArchWorkspace,
         Properties = ArchProperties,

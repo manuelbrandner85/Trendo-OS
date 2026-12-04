@@ -438,14 +438,14 @@ public partial class MainWindow
         Exports =
         [
             new("pdf", "Rezept drucken (PDF)", ".pdf", (d, f) => RzText(d, f, RezeptKit.Druck(RzForPrint(d)), ".pdf")),
-            new("woche", "Wochenplan und Einkaufsliste (PDF)", ".pdf", (d, f) => RzText(d, Path.Combine(Path.GetDirectoryName(f)!, Path.GetFileNameWithoutExtension(f) + " – Woche.pdf"), RezeptKit.WochenDruck(d.Data), ".pdf")),
+            new("woche", "Wochenplan und Einkaufsliste (PDF)", ".pdf", (d, f) => RzText(d, Path.Combine(Path.GetDirectoryName(f)!, Path.GetFileNameWithoutExtension(f) + " – Woche.pdf"), RezeptKit.WochenDruck(d.Data), ".pdf")) { Targets = (_, f) => [Path.Combine(Path.GetDirectoryName(f)!, Path.GetFileNameWithoutExtension(f) + " – Woche.pdf")] }, // T-0813 K1 (S1): wirkliche Zieldatei
             new("jsonld", "schema.org-Rezept (JSON-LD)", ".json", (d, f) => RzAtomic(f, t => AtomicFile.WriteAllText(t, RezeptKit.JsonLd(RzAllOrThrow(d))))),
             new("html", "Rezeptseite (HTML mit JSON-LD)", ".html", (d, f) => RzAtomic(f, t => AtomicFile.WriteAllText(t, RezeptKit.Html(RzAllOrThrow(d))))),
-            new("kochbuch", "Kochbuch mit allen Rezepten (PDF)", ".pdf", (d, f) => RzText(d, Path.Combine(Path.GetDirectoryName(f)!, Path.GetFileNameWithoutExtension(f) + " – Kochbuch.pdf"), RezeptKit.Kochbuch(RzAllOrThrow(d), d.Title is { Length: > 0 } t && t != "Unbenannt" ? t : "Mein Kochbuch"), ".pdf")),
+            new("kochbuch", "Kochbuch mit allen Rezepten (PDF)", ".pdf", (d, f) => RzText(d, Path.Combine(Path.GetDirectoryName(f)!, Path.GetFileNameWithoutExtension(f) + " – Kochbuch.pdf"), RezeptKit.Kochbuch(RzAllOrThrow(d), d.Title is { Length: > 0 } t && t != "Unbenannt" ? t : "Mein Kochbuch"), ".pdf")) { Targets = (_, f) => [Path.Combine(Path.GetDirectoryName(f)!, Path.GetFileNameWithoutExtension(f) + " – Kochbuch.pdf")] },
             new("docx", "Rezept als Word-Dokument (.docx)", ".docx", (d, f) => RzText(d, f, RezeptKit.Druck(RzForPrint(d)), ".docx")),
             new("odt", "Rezept als OpenDocument (.odt)", ".odt", (d, f) => RzText(d, f, RezeptKit.Druck(RzForPrint(d)), ".odt")),
-            new("liste-txt", "Einkaufsliste als Text (.txt)", ".txt", (d, f) => RzAtomic(Path.Combine(Path.GetDirectoryName(f)!, Path.GetFileNameWithoutExtension(f) + " – Einkaufsliste.txt"), t => AtomicFile.WriteAllText(t, RezeptKit.EinkaufText(d.Data)))),
-            new("liste-csv", "Einkaufsliste als Tabelle (.csv)", ".csv", (d, f) => RzAtomic(Path.Combine(Path.GetDirectoryName(f)!, Path.GetFileNameWithoutExtension(f) + " – Einkaufsliste.csv"), t => AtomicFile.WriteAllText(t, RezeptKit.EinkaufCsv(d.Data)))),
+            new("liste-txt", "Einkaufsliste als Text (.txt)", ".txt", (d, f) => RzAtomic(Path.Combine(Path.GetDirectoryName(f)!, Path.GetFileNameWithoutExtension(f) + " – Einkaufsliste.txt"), t => AtomicFile.WriteAllText(t, RezeptKit.EinkaufText(d.Data)))) { Targets = (_, f) => [Path.Combine(Path.GetDirectoryName(f)!, Path.GetFileNameWithoutExtension(f) + " – Einkaufsliste.txt")] },
+            new("liste-csv", "Einkaufsliste als Tabelle (.csv)", ".csv", (d, f) => RzAtomic(Path.Combine(Path.GetDirectoryName(f)!, Path.GetFileNameWithoutExtension(f) + " – Einkaufsliste.csv"), t => AtomicFile.WriteAllText(t, RezeptKit.EinkaufCsv(d.Data)))) { Targets = (_, f) => [Path.Combine(Path.GetDirectoryName(f)!, Path.GetFileNameWithoutExtension(f) + " – Einkaufsliste.csv")] },
         ],
         SimpleExports = 3,
         KiActions = [RzKiRecipe],

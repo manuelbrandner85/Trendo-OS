@@ -461,6 +461,26 @@ else if (shot == "claude-programm") // 0.9.38: Claude hat ein Studio-Dokument ge
     win.Show(progPage);
     for (var i = 0; i < 30; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
 }
+else if (shot == "zustimmung") // T-0813: Claude will eine Notizbuchseite löschen – Zustimmungskarte nennt Seite und Abschnitt (echte Brücke, Karte bleibt offen)
+{
+    MainWindow.ClaudeStatusOverride = () => Task.FromResult(new ClaudeCode.Status(true, true, "claude.ai", "max", "claude"));
+    void PumpZ(Task t) { while (!t.IsCompleted) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }
+    void Ruhe(int n) { for (var i = 0; i < n; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }
+    PumpZ(win.ClaudeCheck(true));
+    T Z<T>(string name) where T : Control => win.GetLogicalDescendants().OfType<T>().First(c => c.Name == name);
+    win.Show("notizbuch"); Ruhe(5);
+    Z<TextBox>("nb-new-sec").Text = "Haushalt"; Z<Button>("nb-add-sec").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Ruhe(5);
+    Z<TextBox>("nb-new-page").Text = "Einkauf"; Z<Button>("nb-add-page").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Ruhe(5);
+    Z<TextBox>("nb-text").Text = "Milch, Brot, Äpfel"; Ruhe(50);
+    win.Show("notizbuch"); win.ClaudeDockToggle(win.ClaudeStudioOf("notizbuch")); Ruhe(5);
+    if (win.Windows.Active?.Id is { } zwid && win.ClaudeDockIsMax(zwid)) Z<Button>("claude-dock-max").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    win.Show("notizbuch"); Ruhe(5);
+    var zdir = Path.Combine(root, "zustimmung-bruecke"); Directory.CreateDirectory(zdir);
+    var bridge = win.ClaudeBridgeForTest(zdir, "notizbuch", withDock: true);
+    _ = bridge.HandleAsync(new System.Text.Json.Nodes.JsonObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = "tools/call", ["params"] = new System.Text.Json.Nodes.JsonObject { ["name"] = "klicken", ["arguments"] = new System.Text.Json.Nodes.JsonObject { ["ziel"] = "nb-del" } } });
+    for (var i = 0; i < 500 && !win.GetLogicalDescendants().OfType<Control>().Any(c => c.Name == "claude-consent"); i++) Ruhe(1);
+    Ruhe(20);
+}
 else if (shot?.StartsWith("neuerungen", StringComparison.Ordinal) == true) // Vollbild „Das ist neu“ nach einem Update (Folie als Zahl dahinter, sonst Begrüßung)
 {
     win.NewsManualClock = true; win.ShowNews("0.9.28", File.ReadAllText(Path.Combine("installer", "neuerungen", "0.9.28.md")));

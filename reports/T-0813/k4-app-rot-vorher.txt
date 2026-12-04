@@ -1,0 +1,41 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0813 K4 S1 Editor (Profi): Person wählt die vorhandene „andere.txt“, Claude drückt „Speichern unter“ – Karte nennt sie, „Nein“ byte-gleich, „Ja“ überschreibt [FAIL]
+      ed-saveas: lief ohne Zustimmung – {"ok":true,"seite":"editor","meldung":null,"dateibaum":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813PlatteE2E.cs(78,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        tests\Trendo.App.Tests\T0813Korrektur4UiTests.cs(57,0): at Trendo.App.Tests.T0813Korrektur4_Ui.Saveas_foreign_existing_asks()
+        --- End of stack trace from previous location ---
+    T-0813 K4 S1 Editor (Profi): Claude änderte den Text, die Person nahm es ganz zurück, wählte dann „andere.txt“ – „Speichern unter“ fragt trotzdem [FAIL]
+      ed-saveas: lief ohne Zustimmung – {"ok":true,"seite":"editor","meldung":null,"dateibaum":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813PlatteE2E.cs(78,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        tests\Trendo.App.Tests\T0813Korrektur4UiTests.cs(75,0): at Trendo.App.Tests.T0813Korrektur4_Ui.Saveas_foreign_after_full_undo_asks()
+        --- End of stack trace from previous location ---
+    T-0813 K4 S1 Editor (Profi), Plan-Weg: die Plan-Karte nennt „andere.txt wird ersetzt“; ändert die Person danach das Ziel auf eine andere vorhandene Datei, kommt vor dem Klick die Karte – „Nein“ lässt beide byte-gleich [FAIL]
+      Plan sollte auf „Ausführen“ warten – Karten []
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813Korrektur4UiTests.cs(235,0): at Trendo.App.Tests.T0813Korrektur4_Ui.Plan_saveas_foreign_asks()
+        --- End of stack trace from previous location ---
+    T-0813 K4 S1 Editor (Profi): Claude trägt keinen Pfad in „ed-path“ ein – auch nicht, wenn das Feld beschreibbar geblieben ist; die Seite bietet es Claude nicht als Feld an [FAIL]
+      {"ok":true,"seite":"editor","meldung":null,"dateibaum":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813Korrektur4UiTests.cs(161,0): at Trendo.App.Tests.T0813Korrektur4_Ui.Claude_never_types_path()
+        --- End of stack trace from previous location ---
+    T-0813 K4 S1 Editor (Profi): neue, unbenannte Datei – Person wählt die vorhandene „andere.txt“, Claude drückt „Speichern“ – Karte, „Nein“ byte-gleich [FAIL]
+      ed-save: lief ohne Zustimmung – {"ok":true,"seite":"editor","meldung":null,"dateibaum":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813PlatteE2E.cs(78,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        tests\Trendo.App.Tests\T0813Korrektur4UiTests.cs(177,0): at Trendo.App.Tests.T0813Korrektur4_Ui.Save_unnamed_to_foreign_asks()
+        --- End of stack trace from previous location ---
+    T-0813 K4 S1 Editor (Profi): „andere.txt“ aus der Zuletzt-Liste gewählt – Claudes „Speichern unter“ fragt und nennt sie [FAIL]
+      ed-saveas: lief ohne Zustimmung – {"ok":true,"seite":"editor","meldung":null,"dateibaum":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813PlatteE2E.cs(78,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        tests\Trendo.App.Tests\T0813Korrektur4UiTests.cs(96,0): at Trendo.App.Tests.T0813Korrektur4_Ui.Saveas_from_recent_asks()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '8e9f5ee889253255ce6d418b5654ec75db289f83f9fc69ab67d47667bffe1f79')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 9, Errors: 0, Failed: 6, Skipped: 0, Not Run: 0, Time: 11,714s

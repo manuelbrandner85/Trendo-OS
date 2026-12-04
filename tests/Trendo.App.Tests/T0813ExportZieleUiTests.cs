@@ -1,0 +1,175 @@
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text.Json.Nodes;
+using Avalonia.Headless.XUnit;
+using Trendo.App;
+using Trendo.Core;
+using Trendo.Core.Kreativ;
+using Trendo.Core.Programs;
+using Xunit;
+using Path = System.IO.Path;
+
+namespace Trendo.App.Tests;
+
+/// <summary>T-0813 Korrekturrunde 1 (S1) / 2 (M-a, M-b): datengetriebener Wächter über ALLE registrierten Exporte – die vorhergesagten Zieldateien
+/// (<see cref="ProgramExport.Targets"/>) sind genau die Dateien, die der Export ändert. Wirkung heißt: neu angelegt, geändert ODER gelöscht – im Zielordner
+/// und außerhalb (Testwurzel = Trendo-Datenordner). Ausnahmen nur für Trendos eigene Ablage-/Zwischenordner (<see cref="Eigene"/>, je mit Grund).
+/// Beim zweiten Lauf liegen die Ziele schon da und daneben „Köder“ mit naheliegenden Namen (Titel.typ, Titel.json, …): wird ein Köder geändert oder gelöscht,
+/// ist der Wächter rot (Zwischendateien neben dem Ziel überschreiben/löschen sonst still Dateien der Person).
+/// Grenze: er sieht nur die Testwurzel (Datenordner + Zielordner), nicht %TEMP% und nicht den Rest der Platte.</summary>
+[Collection("Claude")]
+public class T0813ExportZiele_Ui
+{
+    /// <summary>Stand eines Ordners: Datei → SHA-256.</summary>
+    static Dictionary<string, string> Stand(string dir) => Directory.Exists(dir)
+        ? Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).ToDictionary(f => f, f => { using var s = File.OpenRead(f); return Convert.ToHexString(SHA256.HashData(s)); }, StringComparer.OrdinalIgnoreCase)
+        : new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Alles, was sich zwischen zwei Ständen geändert hat: neu, geändert oder gelöscht.</summary>
+    internal static HashSet<string> Wirkung(Dictionary<string, string> vor, Dictionary<string, string> nach) =>
+        new(nach.Where(kv => !vor.TryGetValue(kv.Key, out var h) || h != kv.Value).Select(kv => kv.Key).Concat(vor.Keys.Where(k => !nach.ContainsKey(k))), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Trendos eigene Ablage-/Zwischenordner im Datenordner (relativ zur Testwurzel), die ein Export nebenbei ändern darf – je mit Grund.</summary>
+    internal static readonly Dictionary<string, string> Eigene = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["audit"] = "Protokoll „Was ist passiert“: Exporte mit Wirkung tragen sich dort ein (nur anhängen)",
+        [Path.Combine("cache", "moebel")] = "Trendos Zwischenspeicher für Möbelmodelle (Grundriss-3D), wird von Trendo angelegt und gelesen",
+        [Path.Combine("Projekte", "PDF-Werkstatt", "Ergebnisse")] = "die PDF-Werkstatt legt jedes Ergebnis zuerst mit freiem Namen („… (2)“) in ihren eigenen Ergebnisordner und kopiert es dann ins Ziel – nie überschreibend",
+    };
+
+    /// <summary>Köder: naheliegende Nachbarnamen des Ziels, die eine Person dort haben könnte (Zwischendateien, Begleitdateien, Sicherungen).</summary>
+    internal static IEnumerable<string> Koeder(string file)
+    {
+        string[] ext = [".typ", ".json", ".plan.json", ".info.json", ".srt", ".vtt", ".mtl", ".tmp", ".txt", ".bak", ".md", ".csv", ".html", ".png", ".pdf", ".wav", ".zip"];
+        foreach (var e in ext) { yield return Path.ChangeExtension(file, e); yield return file + e; }
+    }
+
+    internal static string Png(string path)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M8AAQUBAScY42YAAAAASUVORK5CYII="));
+        return path;
+    }
+
+    static string Pdf(string path, string text)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        using var d = new PdfSharp.Pdf.PdfDocument(); var p = d.AddPage();
+        using (var g = PdfSharp.Drawing.XGraphics.FromPdfPage(p)) g.DrawString(text, new PdfSharp.Drawing.XFont("Arial", 12), PdfSharp.Drawing.XBrushes.Black, 50, 50);
+        d.Save(path); return path;
+    }
+
+    /// <summary>Vorbereitung für Exporte, die einen Zustand außerhalb der Vorlage brauchen (Bild, Video, Gäste, Übungen, Modell, PDFs) – im Testordner.</summary>
+    static Dictionary<string, Action<MainWindow, ProgramDocument, string>> Vorbereitung() => new()
+    {
+        ["bild-ki-programm/png"] = BildKi, ["bild-ki-programm/zip"] = BildKi,
+        ["video-ki-programm/mp4"] = (_, d, root) =>
+        {
+            var v = Path.Combine(root, "ki-videos", "test-video.mp4"); Directory.CreateDirectory(Path.GetDirectoryName(v)!);
+            File.WriteAllText(v, "MP4"); File.WriteAllText(v + ".json", "{\"herkunft\":\"test\"}");
+            d.Data["videos"] = new JsonArray((JsonNode)v);
+        },
+        ["karten-programm/serie"] = (w, d, _) => w.CardAddGuests(d, "Erika Muster\nMax Beispiel"),
+        ["nachhilfe-programm/csv"] = (_, d, _) => d.Data["eigene"] = new JsonArray(new JsonObject { ["thema"] = "Mathe", ["frage"] = "2 + 2?", ["antworten"] = new JsonArray((JsonNode)"4"), ["art"] = "text" }),
+        ["pdf-werkstatt-programm/pdf"] = PdfWerkstatt, ["pdf-werkstatt-programm/vergleich"] = PdfWerkstatt,
+        ["pod-programm/png"] = (w, d, _) => w.PodAdd(d, "rect"),
+        ["ki-trainieren-programm/pred"] = (_, d, _) => d.Data["batch"] = "text;kategorie;sicherheit\nRechnung über 20 Euro;Geld;0,9",
+        ["ki-trainieren-programm/json"] = (_, d, _) => d.Data["model"] = TextClassifier.Train([new("Rechnung über 20 Euro", "Geld"), new("Treffen am Montag", "Termin")]).ToJson(),
+    };
+
+    internal static void BildKi(MainWindow w, ProgramDocument d, string root)
+    {
+        var dir = Guid.NewGuid().ToString("N"); d.Data["dir"] = dir;
+        var png = Png(Path.Combine(root, "ki-bilder", dir, "bild-1.png")); File.WriteAllText(png + ".json", "{\"herkunft\":\"test\"}");
+        d.Data["images"] = new JsonArray((JsonNode)png);
+    }
+
+    static void PdfWerkstatt(MainWindow w, ProgramDocument d, string root)
+    {
+        var a = Pdf(Path.Combine(root, "quellen", Guid.NewGuid().ToString("N")[..8] + "-a.pdf"), "Seite A");
+        var b = Pdf(Path.Combine(root, "quellen", Guid.NewGuid().ToString("N")[..8] + "-b.pdf"), "Seite B");
+        w.PwAddFiles(d, [a, b]);
+    }
+
+    /// <summary>Von Hand durchgesehen, weil der Export im Test nicht laufen kann (echtes Werkzeug oder Zustand aus einem anderen Ablauf) – je ein Satz.</summary>
+    internal static readonly Dictionary<string, string> VonHand = new()
+    {
+        ["bilder-erkennen-programm/md"] = "Bericht aus geöffnetem Bild bzw. geprüftem Ordner (Zustand des Fensters, nicht des Dokuments); schreibt nur die Zieldatei.",
+        ["bilder-erkennen-programm/csv"] = "wie md – nur die Zieldatei.",
+        ["code-ki-programm/patch"] = "braucht einen geöffneten Projektordner; schreibt nur die Patch-Datei.",
+        ["ki-trainieren-programm/md"] = "braucht eine Auswertung mit Prüfanteil (Trainingslauf); schreibt nur die Zieldatei.",
+        ["podcast-programm/rss"] = "braucht eine Aufnahme auf diesem Rechner; schreibt nur den Feed, die Aufnahme bleibt, wo sie ist.",
+        ["ton/mp3"] = "echtes FFmpeg (Prozess); die WAV-Zwischendatei liegt in Trendos eigenem Ton-Zwischenordner, FFmpeg schreibt nur das Ziel.",
+        ["ton/flac"] = "wie mp3.",
+        ["ton/ogg"] = "wie mp3.",
+    };
+
+    [AvaloniaFact(DisplayName = "T-0813 K1/K2 Wächter: für JEDEN registrierten Export ist das, was er ändert (neu, geändert, gelöscht – auch außerhalb des Zielordners), genau vorhergesagt (Targets); Köder neben dem Ziel bleiben unberührt")]
+    public void Every_export_writes_exactly_its_targets()
+    {
+        var (w, _, root) = Ui.Open();
+        var log = new List<string>(); var fehler = new List<string>(); var geprueft = 0; var nichtAusfuehrbar = new List<string>();
+        var exe = Path.Combine(Path.GetTempPath(), "trendo-ui-typst-" + Guid.NewGuid().ToString("N") + ".exe"); File.WriteAllText(exe, "x");
+        MainWindow.ToolExeOverride["typst"] = exe;
+        MainWindow.ToolRunOverride = (_, a, _) => { File.WriteAllText(a[4], "%PDF-1.7 typst-ersatz"); return new Cli.Result(0, "", ""); }; // Args: compile --root R ein aus
+        MainWindow.IfcRunOverride = (mode, input, output) => { File.WriteAllText(output, mode == "info" ? "{\"schema\":\"IFC4\",\"anzahl\":{\"IfcWall\":4}}" : "ISO-10303-21;"); return new Cli.Result(0, "", ""); };
+        w.ExportOverride = (_, f) => { File.WriteAllText(f, "MP4 ersatz"); return f; };
+        var vorbereitung = Vorbereitung(); var vorbereitet = new List<string>();
+        try
+        {
+            foreach (var spec in MainWindow.Programs.Values.OrderBy(s => s.Key, StringComparer.Ordinal))
+            {
+                var vorlagen = spec.Templates.OrderBy(t => t.Id == "leer" ? 1 : 0).ToList();
+                foreach (var x in spec.Exports)
+                {
+                    var id = $"{spec.Key}/{x.Name}";
+                    string? ok = null; string letzterFehler = "";
+                    foreach (var t in vorlagen.Count > 0 ? vorlagen : [null])
+                    {
+                        var d = new ProgramDocument(spec.Studio, t is null || t.Id == "leer" ? "Unbenannt" : t.Name, t?.Create() ?? []);
+                        var dir = Path.Combine(root, "export-waechter", spec.Key, x.Name + "-" + (t?.Id ?? "ohne")); Directory.CreateDirectory(dir);
+                        var file = Path.Combine(dir, DevStudio.SafeName(d.Title) + x.Extension);
+                        if (vorbereitung.TryGetValue(id, out var prep)) { prep(w, d, root); vorbereitet.Add(id); }
+                        var vorher = Stand(root);
+                        var sw = Stopwatch.StartNew();
+                        try { x.Write(d, file); }
+                        catch (Exception e) when (e is not OutOfMemoryException) { letzterFehler += (letzterFehler.Length > 0 ? " | " : "") + $"{t?.Id}: {e.GetType().Name}: {e.Message}"; Directory.Delete(dir, true); continue; }
+                        var ziele = x.TargetsFor(d, file).Select(Path.GetFullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                        string Rel(IEnumerable<string> l) => string.Join(", ", l.Select(p => Path.GetRelativePath(dir, p)).OrderBy(p => p, StringComparer.Ordinal));
+                        bool Eigen(string p) => Path.GetRelativePath(root, p) is var r && Eigene.Keys.Any(k => r.StartsWith(k + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+                        var wirkung = Wirkung(vorher, Stand(root));
+                        var drinnen = wirkung.Where(g => g.StartsWith(dir + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                        var draussen = wirkung.Where(g => !drinnen.Contains(g) && !Eigen(g)).ToList();
+                        if (!drinnen.SetEquals(ziele)) fehler.Add($"{id} ({t?.Id}): vorhergesagt [{Rel(ziele)}], geändert/gelöscht [{Rel(drinnen)}]");
+                        if (draussen.Count > 0) fehler.Add($"{id} ({t?.Id}): außerhalb des Zielordners geändert/gelöscht [{string.Join(", ", draussen.Select(a => Path.GetRelativePath(root, a)))}]");
+                        // zweites Mal: Ziele liegen schon da, daneben Köder mit naheliegenden Namen – nur die Ziele dürfen sich ändern
+                        foreach (var z in ziele.Where(File.Exists)) File.WriteAllText(z, "VORHER");
+                        foreach (var k in Koeder(file).Where(k => !ziele.Contains(Path.GetFullPath(k)) && !File.Exists(k))) File.WriteAllText(k, "KÖDER DER PERSON");
+                        var vor2 = Stand(root);
+                        try { x.Write(d, file); } catch (Exception e) when (e is not OutOfMemoryException) { fehler.Add($"{id}: zweites Mal fehlgeschlagen – {e.Message}"); }
+                        var zweit = Wirkung(vor2, Stand(root)).Where(p => !ziele.Contains(p) && !Eigen(p)).ToList();
+                        if (zweit.Count > 0) fehler.Add($"{id}: beim zweiten Mal (Ziele und Köder vorhanden) nicht vorhergesagt geändert/gelöscht [{string.Join(", ", zweit.Select(a => Path.GetRelativePath(root, a)))}]");
+                        ok = $"{id} ({t?.Id}, {sw.ElapsedMilliseconds} ms): {Rel(ziele)}";
+                        Directory.Delete(dir, true);
+                        break;
+                    }
+                    if (ok is not null) { geprueft++; log.Add(ok); }
+                    else nichtAusfuehrbar.Add($"{id}: {letzterFehler}" + (VonHand.TryGetValue(id, out var h) ? " – von Hand: " + h : " – NICHT DURCHGESEHEN"));
+                }
+            }
+        }
+        finally
+        {
+            MainWindow.ToolExeOverride.Clear(); MainWindow.ToolRunOverride = null; MainWindow.IfcRunOverride = null; w.ExportOverride = null; File.Delete(exe);
+            w.Close(); try { Directory.Delete(root, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+        var bericht = $"geprüft {geprueft} (mit Vorbereitung im Testordner: {string.Join(", ", vorbereitet.Distinct())}; mit Werkzeug-Ersatz: typst, IFC, FFmpeg-Videoexport), nicht ausführbar {nichtAusfuehrbar.Count}:\n"
+            + string.Join("\n", nichtAusfuehrbar) + "\n\n" + string.Join("\n", log);
+        if (Environment.GetEnvironmentVariable("TRENDO_T0813_EXPORTE") is { Length: > 0 } ziel) File.WriteAllText(ziel, bericht.Replace("\r\n", "\n"));
+        Assert.True(fehler.Count == 0, string.Join("\n", fehler) + "\n\n" + bericht);
+        Assert.True(geprueft >= 170, "zu wenige Exporte ausführbar – Wächter sagt sonst nichts: " + bericht);
+        var offen = nichtAusfuehrbar.Where(n => n.EndsWith("NICHT DURCHGESEHEN", StringComparison.Ordinal)).ToList();
+        Assert.True(offen.Count == 0, "nicht ausführbar und nicht von Hand durchgesehen: " + string.Join("; ", offen));
+        Assert.All(VonHand.Keys, k => Assert.Contains(nichtAusfuehrbar, n => n.StartsWith(k + ":", StringComparison.Ordinal))); // läuft er inzwischen, Eintrag streichen
+    }
+}

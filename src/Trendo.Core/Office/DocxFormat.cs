@@ -143,7 +143,7 @@ public static class DocxFormat
         if (ctx.Endnotes.Count > 0) settings.Append("<w:endnotePr><w:endnote w:id=\"-1\"/><w:endnote w:id=\"0\"/></w:endnotePr>");
         settings.Append("<w:defaultTabStop w:val=\"708\"/><w:compat><w:compatSetting w:name=\"compatibilityMode\" w:uri=\"http://schemas.microsoft.com/office/word\" w:val=\"15\"/></w:compat></w:settings>");
 
-        var tmp = path + ".tmp";
+        using var tmpRest = AtomicFile.Zwischen(path); var tmp = tmpRest.Path; // T-0813 K2/K3: eindeutige Zwischendatei, beim Fehler gelöscht
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         using (var z = ZipFile.Open(tmp, ZipArchiveMode.Create))
         {

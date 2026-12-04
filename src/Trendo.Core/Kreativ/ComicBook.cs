@@ -465,7 +465,7 @@ public static class ComicExport
                 });
             }
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-            var n = pdf.PageCount; var tmp = path + ".tmp"; pdf.Save(tmp); File.Move(tmp, path, true); return n;
+            var n = pdf.PageCount; using var tmpRest = AtomicFile.Zwischen(path); var tmp = tmpRest.Path; pdf.Save(tmp); File.Move(tmp, path, true); return n; // T-0813 K2/K3: eindeutige Zwischendatei, beim Fehler gelöscht
         }
         finally { foreach (var x in images.Values) x?.Dispose(); }
     }
@@ -573,7 +573,7 @@ public static class ComicExport
     public static int Cbz(IReadOnlyList<byte[]> pages, string path, string title)
     {
         if (pages.Count == 0) throw new InvalidOperationException("Das Heft hat keine Seite.");
-        var tmp = path + ".tmp";
+        using var tmpRest = AtomicFile.Zwischen(path); var tmp = tmpRest.Path; // T-0813 K2/K3: eindeutige Zwischendatei, beim Fehler gelöscht
         using (var fs = File.Create(tmp))
         using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
         {

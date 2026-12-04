@@ -44,7 +44,7 @@ public partial class MainWindow
         foreach (var c in all)
             switch (c)
             {
-                case TextBox tb when tb.Name is { Length: > 0 } n && ClaudeFrei(tb) && !tb.IsReadOnly && tb.PasswordChar == default:
+                case TextBox tb when tb.Name is { Length: > 0 } n && ClaudeFrei(tb) && !tb.IsReadOnly && !ClaudePfadfeld(tb) && tb.PasswordChar == default: // T-0813 Korrektur 4: Pfadfelder nie als Feld anbieten
                 {
                     var label = tb.PlaceholderText ?? Avalonia.Automation.AutomationProperties.GetName(tb) ?? n;
                     if (ClaudeActions.Secret(label, n)) break;
@@ -213,7 +213,12 @@ public partial class MainWindow
     };
 
     // ───────────── Claude bedient jedes Programm ─────────────
-    sealed record ClaudePlan(string Page, ClaudeActions.Page State, IReadOnlyList<ClaudeActions.Step> Steps, string ChatId);
+    sealed record ClaudePlan(string Page, ClaudeActions.Page State, IReadOnlyList<ClaudeActions.Step> Steps, string ChatId)
+    {
+        /// <summary>T-0813 Korrektur 1 (S2): Plattenwirkung, die die Plan-Karte je Schritt gezeigt hat (Ziel + Text) – nur diese deckt „Ausführen“ ab.
+        /// Korrektur 2: je Schritt ersetzt statt angehängt – beim Neuzeichnen zählt nur, was die Karte zuletzt zeigt.</summary>
+        public Dictionary<int, string> Gezeigt { get; } = [];
+    }
 
     /// <summary>Plan-Karte im Chat: was Claude im Programm tun möchte – „Ausführen“ oder „Nein“.</summary>
     Control PlanCard(ClaudeDock dock, ChatUi ui, ClaudePlan plan)
@@ -225,23 +230,25 @@ public partial class MainWindow
         {
             var s = plan.Steps[i]; var r = ClaudeActions.StepRisky(s, plan.State); risky |= r;
             var pv = ClaudeExtraPreview(plan.Page, s) ?? ClaudeMusicPreview(plan.Page, s);
-            sp.Children.Add(new TextBlock { Name = $"claude-plan-step-{i}", Text = $"{i + 1}. {ClaudeActions.Describe(s, plan.State)}" + (s.Kind == "klick" && ClaudeActions.DiskEffectText(s.Target) is { } pw0 && (CodeTreeConsentText(s.Target) ?? pw0) is { } pw ? $"  ⚠ ändert Dateien: {pw}" : r ? "  ⚠ wirkt nach außen" : ""), /* T-0808: Plattenwirkung in Alltagswörtern */ Foreground = r ? Brush.Parse("#FFF8B26A") : ClaudeFg, FontSize = 13, TextWrapping = TextWrapping.Wrap });
+            var pjKarte = s.Kind == "klick" ? PlatteJetzt(s.Target, plan.Page) : null; // T-0813 Korrektur 1 (S2): Seite des Plans, gemerkt für die Prüfung beim Ausführen
+            if (pjKarte is not null) plan.Gezeigt[i] = s.Target + " | " + pjKarte; else plan.Gezeigt.Remove(i);
+            sp.Children.Add(new TextBlock { Name = $"claude-plan-step-{i}", Text = $"{i + 1}. {ClaudeActions.Describe(s, plan.State)}" + (s.Kind == "klick" && (pjKarte ?? (ClaudeActions.DiskEffectText(s.Target) is { } pw0 ? CodeTreeConsentText(s.Target) ?? pw0 : null)) is { } pw ? $"  ⚠ ändert Dateien: {pw}" : r ? "  ⚠ wirkt nach außen" : ""), /* T-0808: Plattenwirkung in Alltagswörtern */ Foreground = r ? Brush.Parse("#FFF8B26A") : ClaudeFg, FontSize = 13, TextWrapping = TextWrapping.Wrap });
             if (pv is not null) sp.Children.Add(pv);
         }
         if (risky) sp.Children.Add(new TextBlock { Text = "⚠ Darunter ist etwas, das nach außen wirkt oder sich nicht zurücknehmen lässt (z. B. senden, löschen, kaufen). Es passiert nur, wenn du „Ausführen“ klickst.", Foreground = Brush.Parse("#FFF8B26A"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
         var run = new Button { Name = "claude-plan-run", Content = risky ? "Ausführen – ich bin einverstanden" : "Ausführen", FontSize = 12.5, Padding = new Thickness(12, 4), Margin = new Thickness(0, 4, 6, 0), Background = ClaudeAccent, Foreground = Brushes.White, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(0) };
         var no = new Button { Name = "claude-plan-no", Content = "✕ Nein", FontSize = 12.5, Padding = new Thickness(12, 4), Margin = new Thickness(0, 4, 0, 0), Background = Brushes.Transparent, Foreground = ClaudeFg, BorderBrush = GlassEdge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8) };
-        run.Click += async (_, _) => await ClaudeRunPlan(dock);
+        run.Click += async (_, _) => await ClaudeRunPlan(dock, bestaetigt: true);
         no.Click += (_, _) => { ui.Plan = null; CChats.Add(ChatStudio(dock), plan.ChatId, new ClaudeChats.Msg("assistant", "✕ Nicht ausgeführt – im Programm hat sich nichts geändert.", [], DateTimeOffset.Now)); RenderChat(dock); };
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { run, no } });
         return Appear(CGlass(sp, name: "claude-plan"));
     }
 
     public bool ClaudePlanPending() => ActiveChatUi()?.Plan is not null;
-    public Task ClaudeRunPlan() => Windows.Active?.Id is { } id && _claudeDocks.TryGetValue(id, out var d) ? ClaudeRunPlan(d) : Task.CompletedTask;
+    public Task ClaudeRunPlan() => Windows.Active?.Id is { } id && _claudeDocks.TryGetValue(id, out var d) ? ClaudeRunPlan(d, bestaetigt: true) : Task.CompletedTask; // wie „Ausführen“
 
     /// <summary>Plan ausführen: Schritt für Schritt auf der Seite (Felder füllen, wählen, klicken). Bei Fachprogrammen danach „Behalten/Verwerfen“ im Programm.</summary>
-    async Task ClaudeRunPlan(ClaudeDock dock)
+    async Task ClaudeRunPlan(ClaudeDock dock, bool bestaetigt = false)
     {
         if (!_chatUis.TryGetValue(dock, out var ui) || ui.Plan is not { } plan) return;
         ui.Plan = null;
@@ -257,9 +264,10 @@ public partial class MainWindow
         var opMark = doc?.Remember(); // T-0728: dieser Plan wird EIN Rückgängig-Schritt
         var before = doc?.Data.ToJsonString();
         var done = new List<string>(); var failed = new List<string>();
-        string? stopped = null;
+        string? stopped = null; var schritt = -1;
         foreach (var s in plan.Steps)
         {
+            schritt++;
             var root = ActivePageRoot;
             var target = root is null ? null : PageControls(root).FirstOrDefault(c => c.Name == s.Target && !InsideClaude(c));
             var text = ClaudeActions.Describe(s, plan.State);
@@ -267,6 +275,23 @@ public partial class MainWindow
             if (target is not null && !ClaudeBedienbar(target)) { failed.Add(text + " – nicht bedienbar (gesperrt oder ausgeblendet)"); continue; }
             if (target is not null) { ClaudeFlash(target); if (ClaudeStepDelay > 0) await Task.Delay(ClaudeStepDelay); } // Claude zeigt, wo es arbeitet
             // T-0780 (3. Gegenprüfung): jeder Plan-Schritt durch denselben Wächter wie die MCP-Brücke (Quellen-Sperre, Zitatprüfung, gesperrte Felder) – Verstoß: zurück und Plan endet
+            // T-0813 Korrektur 1 (S2): Plattenwirkung direkt vor dem Klick neu prüfen (frühere Schritte können Titel, Ort oder Auswahl geändert haben).
+            // Deckt „Ausführen“ genau diese Wirkung nicht ab (nicht auf der Plan-Karte gezeigt oder Plan ohne Klick), fragt die Zustimmungskarte – Nein beendet den Plan.
+            if (s.Kind == "klick" && PlatteJetzt(s.Target, plan.Page) is { } pj && !(bestaetigt && plan.Gezeigt.TryGetValue(schritt, out var gz) && gz == s.Target + " | " + pj))
+            {
+                // T-0813 Korrektur 2: nach „Ja“ noch einmal vergleichen – hat sich das Ziel während der Rückfrage geändert (z. B. Titel, Ort), erneut fragen; nach drei Runden abbrechen
+                var zugestimmt = pj; var nein = false; var runden = 0;
+                while (true)
+                {
+                    if (!await BridgeConsent(new BridgeRun { Dock = dock, Folder = "", Page = plan.Page, ChatId = plan.ChatId }, $"{zugestimmt} (Schritt „{text}“)", platte: true))
+                    { failed.Add(text + " – nicht bestätigt, nichts geändert"); stopped = "Nicht bestätigt: Der Nutzer möchte das nicht."; nein = true; break; }
+                    var jetzt = PlatteJetzt(s.Target, plan.Page);
+                    if (jetzt is null || jetzt == zugestimmt) break;
+                    if (++runden >= 3) { failed.Add(text + " – das Ziel hat sich während der Rückfrage geändert, nichts geändert"); stopped = "Abgebrochen: Das Ziel hat sich während der Rückfrage mehrmals geändert."; nein = true; break; }
+                    zugestimmt = jetzt;
+                }
+                if (nein) break;
+            }
             var ok = false; var nichtBedienbar = false;
             var why = await KiStepGuarded(plan.Page, async () =>
             {
@@ -275,7 +300,7 @@ public partial class MainWindow
                 switch (s.Kind, target)
                 {
                     case ("klick", Expander ex): ex.IsExpanded = !ex.IsExpanded; ok = true; break; // T-0802 Korrekturrunde 1 (M1): Bereich auf-/zuklappen
-                    case ("feld", TextBox tb) when tb.IsEffectivelyEnabled: tb.Focus(); tb.Text = s.Value; ok = true; break; // wie getippt – beim Verlassen übernimmt das Programm
+                    case ("feld", TextBox tb) when tb.IsEffectivelyEnabled && !tb.IsReadOnly && !ClaudePfadfeld(tb): tb.Focus(); tb.Text = s.Value; ok = true; break; // T-0813 Korrektur 4: wie die Brücke – nie in schreibgeschützte oder Pfadfelder // wie getippt – beim Verlassen übernimmt das Programm
                     case ("wahl", ComboBox cb) when cb.IsEffectivelyEnabled && cb.Items.FirstOrDefault(i => ItemText(i).Equals(s.Value, StringComparison.OrdinalIgnoreCase)) is { } item: cb.SelectedItem = item; ok = true; break;
                     case ("klick", Button b) when b.IsEffectivelyEnabled: b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); ok = true; break;
                     case ("klick", MenuItem m) when m.IsEffectivelyEnabled: m.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); ok = true; break; // T-0800: Überlauf-Menü (nur unter bedienbarem Öffner gefunden)

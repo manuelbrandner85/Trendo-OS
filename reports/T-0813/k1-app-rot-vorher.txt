@@ -1,0 +1,249 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0813 K1 S1 Wächter: für JEDEN registrierten Export stimmen die vorhergesagten Zieldateien (Targets) mit den tatsächlich geschriebenen Dateien überein – auch beim zweiten Mal (Überschreiben) [FAIL]
+      architektur/obj (wohnung): vorhergesagt [2-Zimmer-Wohnung.obj], geschrieben [2-Zimmer-Wohnung.mtl, 2-Zimmer-Wohnung.obj]
+comic-programm/frames (storyboard): vorhergesagt [Storyboard.png], geschrieben [Storyboard-01.png, Storyboard-02.png, Storyboard-03.png, Storyboard-04.png, Storyboard-05.png, Storyboard-06.png]
+rezepte-programm/woche (beispiel): vorhergesagt [Beispiel--eine-Woche.pdf], geschrieben [Beispiel--eine-Woche – Woche.pdf]
+rezepte-programm/woche: beim zweiten Mal nicht vorhergesagt geschrieben [Beispiel--eine-Woche – Woche.pdf]
+rezepte-programm/kochbuch (beispiel): vorhergesagt [Beispiel--eine-Woche.pdf], geschrieben [Beispiel--eine-Woche – Kochbuch.pdf]
+rezepte-programm/kochbuch: beim zweiten Mal nicht vorhergesagt geschrieben [Beispiel--eine-Woche – Kochbuch.pdf]
+rezepte-programm/liste-txt (beispiel): vorhergesagt [Beispiel--eine-Woche.txt], geschrieben [Beispiel--eine-Woche – Einkaufsliste.txt]
+rezepte-programm/liste-csv (beispiel): vorhergesagt [Beispiel--eine-Woche.csv], geschrieben [Beispiel--eine-Woche – Einkaufsliste.csv]
+
+geprüft 159, nicht ausführbar 21 (ohne passende Vorlage bzw. ohne Werkzeug auf diesem PC):
+architektur/ifc: InvalidOperationException: Für IFC zuerst im Menüband „BIM → IFC einrichten“ klicken (Stufe „Professionell“; einmalig, kostenlos, LGPL-3.0).
+bild-ki-programm/png: InvalidOperationException: Noch kein Bild gemalt.
+bild-ki-programm/zip: InvalidOperationException: Noch kein Bild gemalt.
+bilder-erkennen-programm/md: InvalidOperationException: Öffne zuerst ein Bild oder prüfe einen Ordner.
+bilder-erkennen-programm/csv: InvalidOperationException: Öffne zuerst ein Bild oder prüfe einen Ordner.
+code-ki-programm/patch: InvalidOperationException: Öffne zuerst einen Projektordner.
+film-programm/pdf: InvalidOperationException: Für das PDF fehlt das Werkzeug typst. Du richtest es in „Texte & Tabellen“ mit einem Klick ein.
+karten-programm/serie: InvalidOperationException: Die Gästeliste ist leer – erst Gäste eintragen.
+ki-trainieren-programm/json: InvalidOperationException: Noch nicht trainiert.
+ki-trainieren-programm/md: InvalidOperationException: Erst trainieren (mit Prüfanteil).
+ki-trainieren-programm/pred: InvalidOperationException: Noch keine Vorhersagen – zuerst eine CSV-Datei oder einen Ordner einordnen.
+nachhilfe-programm/csv: InvalidOperationException: Es gibt noch keine eigenen Übungen.
+pdf-werkstatt-programm/pdf: InvalidOperationException: Bitte erst PDF-Dateien hinzufügen.
+pdf-werkstatt-programm/vergleich: InvalidOperationException: Zum Vergleichen bitte zwei PDFs hinzufügen (A zuerst, dann B).
+pod-programm/png: InvalidOperationException: Der Entwurf ist leer.
+podcast-programm/rss: InvalidOperationException: Für den Feed braucht es eine Aufnahme auf diesem Rechner.
+schnitt/mp4: InvalidOperationException: Im abgeschotteten Testmodus startet Trendo kein FFmpeg.
+ton/mp3: InvalidOperationException: Für MP3, FLAC und OGG braucht Trendo FFmpeg – unter Werkzeuge mit einem Klick laden. WAV geht immer.
+ton/flac: InvalidOperationException: Für MP3, FLAC und OGG braucht Trendo FFmpeg – unter Werkzeuge mit einem Klick laden. WAV geht immer.
+ton/ogg: InvalidOperationException: Für MP3, FLAC und OGG braucht Trendo FFmpeg – unter Werkzeuge mit einem Klick laden. WAV geht immer.
+video-ki-programm/mp4: InvalidOperationException: Noch kein Video gebaut.
+
+agenten-bauen-programm/md (beispiel, 18 ms): Beispiel--Briefe-prüfen.md
+agenten-bauen-programm/rolle (beispiel, 9 ms): Beispiel--Briefe-prüfen.json
+animation-programm/svg (ball, 19 ms): Beispiel--Springender-Ball.svg
+architektur/pdf (wohnung, 139 ms): 2-Zimmer-Wohnung.pdf
+architektur/svg (wohnung, 17 ms): 2-Zimmer-Wohnung.svg
+architektur/dxf (wohnung, 17 ms): 2-Zimmer-Wohnung.dxf
+architektur/raumbuch (wohnung, 10 ms): 2-Zimmer-Wohnung.csv
+Hinweis architektur/obj: außerhalb des Zielordners geändert (Trendo-eigene Dateien?): cache\moebel\couchtisch.glb, cache\moebel\doppelbett.glb, cache\moebel\dusche.glb, cache\moebel\esstisch.glb, cache\moebel\kuechenzeile.glb, cache\moebel\schrank.glb, cache\moebel\sofa.glb, cache\moebel\tv.glb, cache\moebel\waschbecken.glb, cache\moebel\wc.glb
+architektur/obj (wohnung, 325 ms): 2-Zimmer-Wohnung.obj
+architektur/material (wohnung, 9 ms): 2-Zimmer-Wohnung.md
+bewerbung-programm/pdf (beispiel, 52 ms): Beispiel--Bürokauffrau.pdf
+bewerbung-programm/docx (beispiel, 36 ms): Beispiel--Bürokauffrau.docx
+bewerbung-programm/ats (beispiel, 7 ms): Beispiel--Bürokauffrau.txt
+bewerbung-programm/anschreiben (beispiel, 49 ms): Beispiel--Bürokauffrau.pdf
+bewerbung-programm/mappe (beispiel, 120 ms): Beispiel--Bürokauffrau.pdf
+bewerbung-programm/csv (beispiel, 7 ms): Beispiel--Bürokauffrau.csv
+bild/png (quadrat, 81 ms): Beitrag--1080---1080.png
+bild/jpg (quadrat, 27 ms): Beitrag--1080---1080.jpg
+bild/webp (quadrat, 79 ms): Beitrag--1080---1080.webp
+bild/svg (quadrat, 8 ms): Beitrag--1080---1080.svg
+buch-programm/epub (beispiel, 22 ms): Beispiel--Kurzgeschichte.epub
+buch-programm/docx (beispiel, 18 ms): Beispiel--Kurzgeschichte.docx
+buch-programm/pdf (beispiel, 49 ms): Beispiel--Kurzgeschichte.pdf
+buch-programm/odt (beispiel, 23 ms): Beispiel--Kurzgeschichte.odt
+buch-programm/md (beispiel, 6 ms): Beispiel--Kurzgeschichte.md
+buch-programm/txt (beispiel, 6 ms): Beispiel--Kurzgeschichte.txt
+cnc/nc (tasche, 11 ms): Rechtecktasche.nc
+cnc/svg (tasche, 11 ms): Rechtecktasche.svg
+cnc/report (tasche, 11 ms): Rechtecktasche.md
+code-ki-programm/md (beispiel, 16 ms): Beispiel--kleines-Python-Projekt.md
+comic-programm/pdf (storyboard, 34 ms): Storyboard.pdf
+comic-programm/png (storyboard, 396 ms): Storyboard.png
+comic-programm/cbz (storyboard, 383 ms): Storyboard.cbz
+comic-programm/frames (storyboard, 385 ms): Storyboard.png
+comic-programm/svg (storyboard, 13 ms): Storyboard.svg
+comic-programm/md (storyboard, 8 ms): Storyboard.md
+elektronik/fab (led, 56 ms): LED-mit-Vorwiderstand.zip
+elektronik/spice (led, 11 ms): LED-mit-Vorwiderstand.cir
+elektronik/bom (led, 10 ms): LED-mit-Vorwiderstand.csv
+elektronik/svg (led, 17 ms): LED-mit-Vorwiderstand.svg
+film-programm/fountain (kurzfilm, 11 ms): Beispiel-Kurzfilm.fountain
+film-programm/csv (kurzfilm, 28 ms): Beispiel-Kurzfilm.csv
+film-programm/report (kurzfilm, 16 ms): Beispiel-Kurzfilm.md
+Hinweis formulare-programm/pdf: außerhalb des Zielordners geändert (Trendo-eigene Dateien?): audit\audit.jsonl
+formulare-programm/pdf (beispiel, 62 ms): Beispiel-Antrag.pdf
+Hinweis formulare-programm/pdf-flach: außerhalb des Zielordners geändert (Trendo-eigene Dateien?): audit\audit.jsonl
+formulare-programm/pdf-flach (beispiel, 77 ms): Beispiel-Antrag.pdf
+fotos-verwalten-programm/plan (leer, 6 ms): Unbenannt.txt
+karten/gpx (tour, 23 ms): Beispieltour.gpx
+karten/geojson (tour, 9 ms): Beispieltour.geojson
+karten/kml (tour, 8 ms): Beispieltour.kml
+karten-programm/pdf (geburtstag, 36 ms): Geburtstag.pdf
+karten-programm/csv (geburtstag, 8 ms): Geburtstag.csv
+ki-trainieren-programm/csv (beispiel, 16 ms): Beispiel--E-Mails-sortieren.csv
+kuenstler-programm/png (skizze, 83 ms): Skizzenblatt-A4.png
+kuenstler-programm/ora (skizze, 132 ms): Skizzenblatt-A4.ora
+kuenstler-programm/psd (skizze, 255 ms): Skizzenblatt-A4.psd
+kuenstler-programm/png-transparent (skizze, 79 ms): Skizzenblatt-A4.png
+kuenstler-programm/druck-a4 (skizze, 878 ms): Skizzenblatt-A4.png
+kuenstler-programm/druck-a3 (skizze, 1663 ms): Skizzenblatt-A4.png
+kuenstler-programm/druck-postkarte (skizze, 375 ms): Skizzenblatt-A4.png
+kuenstler-programm/palette (skizze, 12 ms): Skizzenblatt-A4.gpl
+kurse-programm/html (beispiel, 99 ms): Beispiel--Gut-präsentieren.html
+kurse-programm/scorm (beispiel, 21 ms): Beispiel--Gut-präsentieren.zip
+kurse-programm/csv (beispiel, 9 ms): Beispiel--Gut-präsentieren.csv
+logo-programm/paket (cafe, 170 ms): Beispiel--Café.zip
+logo-programm/png (cafe, 40 ms): Beispiel--Café.png
+logo-programm/pdf (cafe, 26 ms): Beispiel--Café.pdf
+logo-programm/ico (cafe, 23 ms): Beispiel--Café.ico
+logo-programm/svg (cafe, 7 ms): Beispiel--Café.svg
+logo-programm/md (cafe, 7 ms): Beispiel--Café.md
+mathe-helfer-programm/pdf (gleichungen, 106 ms): Beispiel--Gleichungen.pdf
+mathe-helfer-programm/tex (gleichungen, 9 ms): Beispiel--Gleichungen.tex
+mathe-helfer-programm/md (gleichungen, 9 ms): Beispiel--Gleichungen.md
+mode-programm/sheet (tshirt, 9 ms): T-Shirt.md
+mode-programm/svg (tshirt, 27 ms): T-Shirt.svg
+mode-programm/csv (tshirt, 14 ms): T-Shirt.csv
+modelle-vergleichen-programm/md (beispiel, 10 ms): Beispiel--Alltagsfrage.md
+modelle-vergleichen-programm/csv (beispiel, 14 ms): Beispiel--Alltagsfrage.csv
+modelle-vergleichen-programm/reihe-csv (beispiel, 8 ms): Beispiel--Alltagsfrage.csv
+modelle-vergleichen-programm/reihe-md (beispiel, 12 ms): Beispiel--Alltagsfrage.md
+nachhilfe-programm/odt (deutsch, 20 ms): Deutsch--Klasse-4.odt
+nachhilfe-programm/docx (deutsch, 15 ms): Deutsch--Klasse-4.docx
+naturwissenschaft-programm/pdf (chemie, 64 ms): Beispiel--Chemie.pdf
+naturwissenschaft-programm/csv (chemie, 17 ms): Beispiel--Chemie.csv
+naturwissenschaft-programm/md (chemie, 10 ms): Beispiel--Chemie.md
+naturwissenschaft-programm/elemente (chemie, 32 ms): Beispiel--Chemie.csv
+pod-programm/svg (tshirt, 8 ms): T-Shirt.svg
+pod-programm/listing (tshirt, 8 ms): T-Shirt.md
+podcast-programm/notes (interview, 13 ms): Beispiel--Interview.md
+podcast-programm/meta (interview, 12 ms): Beispiel--Interview.txt
+podcast-programm/wav (interview, 12 ms): Beispiel--Interview.wav
+Hinweis praesentation-gestalten-programm/pptx: außerhalb des Zielordners geändert (Trendo-eigene Dateien?): audit\audit.jsonl
+praesentation-gestalten-programm/pptx (vortrag, 50 ms): Vortrag.pptx
+praesentation-gestalten-programm/pdf (vortrag, 36 ms): Vortrag.pdf
+praesentation-gestalten-programm/handzettel (vortrag, 32 ms): Vortrag.pdf
+praesentation-gestalten-programm/plan (vortrag, 10 ms): Vortrag.txt
+programmieren-lernen-programm/py (leer, 9 ms): Unbenannt.py
+punktwolke/ply (beispiel, 75 ms): Beispielraum.ply
+punktwolke/xyz (beispiel, 69 ms): Beispielraum.xyz
+punktwolke/report (beispiel, 20 ms): Beispielraum.md
+quellen-programm/md (beispiel, 15 ms): Beispiel--Hausarbeit-Garten.md
+quellen-programm/bib (beispiel, 9 ms): Beispiel--Hausarbeit-Garten.bib
+quellen-programm/txt (beispiel, 13 ms): Beispiel--Hausarbeit-Garten.txt
+quellen-programm/ris (beispiel, 8 ms): Beispiel--Hausarbeit-Garten.ris
+quellen-programm/csl (beispiel, 14 ms): Beispiel--Hausarbeit-Garten.json
+quiz-programm/html (beispiel, 105 ms): Beispiel--Europa.html
+quiz-programm/pdf (beispiel, 33 ms): Beispiel--Europa.pdf
+quiz-programm/gift (beispiel, 11 ms): Beispiel--Europa.txt
+quiz-programm/text (beispiel, 10 ms): Beispiel--Europa.txt
+referate-programm/docx (hausarbeit, 30 ms): Hausarbeit--Gliederung.docx
+referate-programm/pdf (hausarbeit, 30 ms): Hausarbeit--Gliederung.pdf
+referate-programm/pptx (hausarbeit, 26 ms): Hausarbeit--Gliederung.pptx
+referate-programm/odt (hausarbeit, 19 ms): Hausarbeit--Gliederung.odt
+referate-programm/odp (hausarbeit, 20 ms): Hausarbeit--Gliederung.odp
+referate-programm/md (hausarbeit, 8 ms): Hausarbeit--Gliederung.md
+referate-programm/bib (hausarbeit, 6 ms): Hausarbeit--Gliederung.bib
+rezepte-programm/pdf (beispiel, 46 ms): Beispiel--eine-Woche.pdf
+rezepte-programm/woche (beispiel, 53 ms): Beispiel--eine-Woche.pdf
+rezepte-programm/jsonld (beispiel, 13 ms): Beispiel--eine-Woche.json
+rezepte-programm/html (beispiel, 46 ms): Beispiel--eine-Woche.html
+rezepte-programm/kochbuch (beispiel, 45 ms): Beispiel--eine-Woche.pdf
+rezepte-programm/docx (beispiel, 18 ms): Beispiel--eine-Woche.docx
+rezepte-programm/odt (beispiel, 23 ms): Beispiel--eine-Woche.odt
+rezepte-programm/liste-txt (beispiel, 16 ms): Beispiel--eine-Woche.txt
+rezepte-programm/liste-csv (beispiel, 11 ms): Beispiel--eine-Woche.csv
+Hinweis scannen-programm/pdf: außerhalb des Zielordners geändert (Trendo-eigene Dateien?): audit\audit.jsonl
+scannen-programm/pdf (beispiel, 135 ms): Beispiel--schräges-Foto.pdf
+scannen-programm/png (beispiel, 14 ms): Beispiel--schräges-Foto.png
+spiele-programm/bible-pdf (retro-jump, 37 ms): Retro-Jump-n-Run.pdf
+spiele-programm/bible (retro-jump, 13 ms): Retro-Jump-n-Run.md
+stammbaum-programm/ged (beispiel, 24 ms): Beispiel--Familie-Muster.ged
+stammbaum-programm/pdf (beispiel, 42 ms): Beispiel--Familie-Muster.pdf
+stammbaum-programm/svg (beispiel, 14 ms): Beispiel--Familie-Muster.svg
+stammbaum-programm/docx (beispiel, 17 ms): Beispiel--Familie-Muster.docx
+stammbaum-programm/odt (beispiel, 19 ms): Beispiel--Familie-Muster.odt
+stammbaum-programm/png (beispiel, 202 ms): Beispiel--Familie-Muster.png
+stammbaum-programm/baum-pdf (beispiel, 32 ms): Beispiel--Familie-Muster.pdf
+stammbaum-programm/csv (beispiel, 10 ms): Beispiel--Familie-Muster.csv
+tagesplaner-programm/ics (beispiel, 40 ms): Beispiel--Bürotag.ics
+tagesplaner-programm/txt (beispiel, 16 ms): Beispiel--Bürotag.txt
+technik/pdf (einfeld, 65 ms): Einfeldträger.pdf
+technik/ec (einfeld, 11 ms): Einfeldträger.md
+technik/svg (einfeld, 20 ms): Einfeldträger.svg
+technik/gegenprobe (einfeld, 27 ms): Einfeldträger.md
+technik/csv (einfeld, 16 ms): Einfeldträger.csv
+ton/wav (stille, 148 ms): Leere-Spur--30-s.wav
+ton/wav24 (stille, 105 ms): Leere-Spur--30-s.wav
+vertraege-programm/ics (beispiel, 19 ms): Beispiel--Haushalt.ics
+vertraege-programm/csv (beispiel, 17 ms): Beispiel--Haushalt.csv
+vertraege-programm/kuendigung (beispiel, 36 ms): Beispiel--Haushalt.pdf
+video-ki-programm/plan (beispiel, 9 ms): Beispiel--Morgen-am-Meer.md
+wissenschaft/csv (pendel, 14 ms): Fadenpendel.csv
+wissenschaft/report (pendel, 16 ms): Fadenpendel.md
+wissenschaft/png (pendel, 139 ms): Fadenpendel.png
+wissenschaft/svg (pendel, 10 ms): Fadenpendel.svg
+zeitleisten-programm/svg (beispiel, 21 ms): Beispiel--Antike-bis-Mittelalter.svg
+zeitleisten-programm/png (beispiel, 116 ms): Beispiel--Antike-bis-Mittelalter.png
+zeitleisten-programm/pdf (beispiel, 31 ms): Beispiel--Antike-bis-Mittelalter.pdf
+zeitleisten-programm/csv (beispiel, 15 ms): Beispiel--Antike-bis-Mittelalter.csv
+zeitleisten-programm/json (beispiel, 12 ms): Beispiel--Antike-bis-Mittelalter.json
+zeitleisten-programm/svg-dunkel (beispiel, 9 ms): Beispiel--Antike-bis-Mittelalter.svg
+zusammenfassen-programm/md (beispiel, 21 ms): Beispiel--Zeitungsmeldung.md
+zusammenfassen-programm/txt (beispiel, 8 ms): Beispiel--Zeitungsmeldung.txt
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813ExportZieleUiTests.cs(76,0): at Trendo.App.Tests.T0813ExportZiele_Ui.Every_export_writes_exactly_its_targets()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0813 K1 S2 Plan-Weg: Schritt 1 setzt den alten Titel, Schritt 2 exportiert – direkt vor dem Klick wird neu geprüft: die bearbeitete Exportdatei wird nur nach „Ja, machen“ überschrieben [FAIL]
+      Karten [], Titel „Retro-Plattformer“
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813Korrektur1UiTests.cs(145,0): at Trendo.App.Tests.T0813Korrektur1_Ui.Plan_rechecks_export_before_click()
+        --- End of stack trace from previous location ---
+    T-0813 K1 S1 Werkzeug „exportieren“ mit Einkaufsliste: „Liste – Einkaufsliste.txt“ ist schon da – sie bleibt byte-gleich, Claude bekommt einen freien Namen [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "MEINE LISTE"
+      Actual:   "Einkaufsliste für die Woche ab Montag, 30. Novembe"···
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813Korrektur1UiTests.cs(85,0): at Trendo.App.Tests.T0813Korrektur1_Ui.Mcp_export_liste_never_overwrites()
+        --- End of stack trace from previous location ---
+    T-0813 K1 S1 Grundriss „3D (OBJ)“: schreibt .obj UND .mtl – ist nur die .mtl schon da, fragt Claude und nennt sie (Nein → byte-gleich, Ja → neu) [FAIL]
+      prog-export-obj: lief ohne Zustimmung – {"ok":true,"seite":"architektur","meldung":"Exportiert: C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-testlauf-45808-6b123c77\\trendo-ui-0d3f860cb8774ea3a9fe4fdd15ff899c\\Projekte\\Grundrisse\\2-Zimmer-Wohnung.obj","dateibaum":null,"status":"Auswahl \u00B7 5 R\u00E4ume \u00B7 Wohnfl\u00E4che 59,53 m\u00B2 \u00B7 14 W\u00E4nde \u00B7 6 T\u00FCren \u00B7 3 Fenster \u00B7 10 M\u00F6bel"}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813PlatteE2E.cs(78,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        tests\Trendo.App.Tests\T0813Korrektur1UiTests.cs(63,0): at Trendo.App.Tests.T0813Korrektur1_Ui.Obj_mtl_export_overwrite_asks()
+        --- End of stack trace from previous location ---
+    T-0813 K1 M2 Editor: Claude ändert den Text und drückt „Speichern“ – Karte nennt die Datei (Nein → byte-gleich, Ja → gespeichert); ohne Änderung durch Claude keine Rückfrage [FAIL]
+      ed-save: lief ohne Zustimmung – {"ok":true,"seite":"editor","meldung":null,"dateibaum":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813PlatteE2E.cs(78,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        tests\Trendo.App.Tests\T0813Korrektur1UiTests.cs(172,0): at Trendo.App.Tests.T0813Korrektur1_Ui.Editor_save_after_claude_edit_asks()
+        --- End of stack trace from previous location ---
+    T-0813 K1 S1 Rezepte „Kochbuch“: schreibt „Titel – Kochbuch.pdf“ – liegt diese Datei schon da, fragt Claude (Nein → byte-gleich, Ja → neu geschrieben) [FAIL]
+      prog-export-kochbuch: lief ohne Zustimmung – {"ok":true,"seite":"rezepte-programm","meldung":"Exportiert: C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-testlauf-45808-6b123c77\\trendo-ui-0a5a13d78ea3494589b90e9ee057f98d\\Projekte\\Rezepte\\Beispiel--eine-Woche \u2013 Kochbuch.pdf","dateibaum":null,"status":"3 Rezepte \u00B7 3 im Wochenplan \u00B7 19 auf der Einkaufsliste \u00B7 \u201EPfannkuchen\u201C: \u2248 411 kcal je Portion (Richtwert)"}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813PlatteE2E.cs(78,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        tests\Trendo.App.Tests\T0813Korrektur1UiTests.cs(42,0): at Trendo.App.Tests.T0813Korrektur1_Ui.Kochbuch_export_overwrite_asks()
+        --- End of stack trace from previous location ---
+    T-0813 Korrektur 1 (M1): Knöpfe, die aus eingetipptem Text einen Dateinamen bilden (Typst-Brief, DIN-Brief, SRT-Kopie), ersetzen keine frühere Datei – freier Name „…-2“ [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "ALTER BRIEF"
+      Actual:   "%PDF-1.7 NEU"
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813Korrektur1UiTests.cs(206,0): at Trendo.App.Tests.T0813Korrektur1_Ui.Typed_name_buttons_never_overwrite()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '8e9f5ee889253255ce6d418b5654ec75db289f83f9fc69ab67d47667bffe1f79')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 18, Errors: 0, Failed: 7, Skipped: 0, Not Run: 0, Time: 37,963s
