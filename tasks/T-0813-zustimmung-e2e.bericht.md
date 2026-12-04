@@ -170,6 +170,34 @@ Gleicher Zweig, neue Kopie ab b9dda659. Für den Rotlauf wurde `src/` auf b9dda6
 - **Kern gezielt** (Filter aus Runde 2 plus `AtomicFile`, `ChildWrite`, `T0714`, `T0715`, `Helfer`, `TextFile` für die Speicherwege; enthält `T0813Zwischendatei`): **785 bestanden, 0 Fehler, 4 übersprungen** (`reports/T-0813/k3-kern-gezielt.txt`); `T0777StilleTests` **4/4** (`k3-kern-stille.txt`).
 - **App gezielt** (74 Klassen: die 73 aus Runde 2 + `T0813Korrektur3_Ui`): **340 gesamt, 0 Fehler, 1 übersprungen** (T-0787 ECHT, braucht lokales Ollama) – `reports/T-0813/k3-app-gezielt.txt`.
 
+## Korrekturrunde 4
+Gleicher Zweig, neue Kopie ab 8cb99d141. Rotlauf mit `src/` auf 8cb99d141 (`reports/T-0813/k4-app-rot-vorher.txt`): **6 von 9 rot**. Das sind alle Fälle, in denen eine fremde, vorhandene Datei ersetzt wird, dazu das beschreibbar gebliebene Pfadfeld. Grün blieben nur die drei Gegenfälle (eigene Datei anders geschrieben ×2, neuer Pfad).
+
+- **S1 – Editor schreibt an einen anderen, vorhandenen Ort.** In `PlatteJetzt` gilt für `ed-save`/`ed-saveas`:
+  - **Fremde Datei:** Ist das Ziel nicht die offene Datei und existiert es, kommt **immer** die Karte. Das gilt unabhängig von `KiGeaendert`/`Ungespeichert`. Die Karte nennt die Datei: „den Text aus dem Editor als „andere.txt“ … – die vorhandene Datei „andere.txt“ wird ersetzt“.
+  - **Eigene Datei:** gilt nur, wenn der echte Endpfad gleich ist. `EdGleicheDatei` vergleicht über `FinalPath` (Junctions, Kurznamen, `..\`, ohne Groß/klein unter Windows).
+  - **Unveränderte Regeln:** Die bisherige Regel aus Runde 2 und 3 bleibt (Claude hat Inhalt oder Format geändert → Karte), ebenso der Gegenfall „neuer Pfad“: neue Datei, keine Karte.
+  - **Weitere Wege:** Gilt auch für `ed-save` einer unbenannten Datei mit Pfad im Feld, für Strg+S (derselbe Weg) und über `PlatteJetzt` für den Plan-Weg.
+- **Härtung Pfadfelder:**
+  - Claude trägt in kein Pfadfeld etwas ein (`ClaudePfadfeld`), über die Brücke (`feld_setzen`) wie im Plan (`feld`). Das gilt auch, wenn `Wrap` scheitert und das Feld darum beschreibbar bleibt.
+  - Die Seite bietet Claude Pfadfelder nicht mehr als Feld an.
+  - Der Plan-Schritt `feld` beachtet jetzt auch `IsReadOnly`; vorher prüfte er nur `IsEffectivelyEnabled`.
+  - Die Person kann solche Felder weiter selbst ausfüllen.
+- **Tests (`T0813Korrektur4_Ui`, Bedienstufe Profi, echte Brücke bzw. Plan):**
+  - `Saveas_foreign_existing_asks` (genau der Ablauf aus der Prüfung): Karte, „Nein“ byte-gleich, „Ja“ überschrieben.
+  - `Saveas_foreign_after_full_undo_asks`
+  - `Saveas_from_recent_asks` (Zuletzt-Liste)
+  - `Save_unnamed_to_foreign_asks`
+  - `Plan_saveas_foreign_asks`: Die Plan-Karte nennt „andere.txt … ersetzt“. Wählt die Person danach eine dritte vorhandene Datei, kommt vor dem Klick die Karte; „Nein“ lässt beide byte-gleich.
+  - `Claude_never_types_path`, auch mit beschreibbar gebliebenem Feld.
+  - Gegenfälle: `Saveas_own_file_other_spelling_no_card` (Groß/klein und `..\`) und `Saveas_new_path_no_card`.
+  - Ziehen auf das Feld setzt nur den Text (wie hier im Test); es gibt keinen eigenen Test dafür.
+
+### Tests Korrekturrunde 4
+- Build: 0 Fehler.
+- **Kern gezielt** (Filter aus Runde 3 plus `PathField`): **824 bestanden, 0 Fehler, 4 übersprungen** (`reports/T-0813/k4-kern-gezielt.txt`); `T0777StilleTests` **4/4** (`k4-kern-stille.txt`).
+- **App gezielt** (83 Klassen: die 74 aus Runde 3 + `T0813Korrektur4_Ui`, `T0800ClaudePlanUi`, `T0692_TextEditorUi` sowie alle Klassen, in denen Claude Felder setzt: `Claude3D_Ui`, `ClaudeGame_Ui`, `ClaudeLiveRegie_Ui`, `ClaudeMusik_Ui`, `MediaPro_Ui`, `StudiosAlle_Ui`): **482 gesamt, 0 Fehler, 1 übersprungen** (T-0787 ECHT, braucht lokales Ollama) – `reports/T-0813/k4-app-gezielt.txt`.
+
 ## Vorschlag `neuerungen/0.9.131.md`
 ```
 # Trendo OS 0.9.131
@@ -179,6 +207,7 @@ Gleicher Zweig, neue Kopie ab b9dda659. Für den Rotlauf wurde `src/` auf b9dda6
 - „Exportieren“: Liegt eine der Exportdateien schon da, fragt Claude, bevor sie neu geschrieben wird – auch wenn der Export mehrere Dateien oder einen anderen Namen schreibt (z. B. „Titel – Kochbuch.pdf“, 3D-Modell mit Materialdatei). Neue Exporte wie bisher ohne Rückfrage.
 - Arbeitet Claude einen Plan ab, prüft Trendo direkt vor jedem Schritt erneut, ob dabei eine vorhandene Datei ersetzt würde – und nach deinem „Ja“ noch einmal. Hat sich das Ziel inzwischen geändert, fragt Trendo neu.
 - Editor: Hat Claude den Text geändert, fragt Trendo vor dem Speichern – der Editor hebt keine alte Fassung auf. Das gilt auch nach „Rückgängig“ und „Wiederholen“. Hast du Claudes Änderung ganz zurückgenommen, wird ohne Rückfrage gespeichert. Auch wenn Claude nur Zeilenende, Kodierung oder BOM umstellt, fragt Trendo vor dem Speichern.
+- Editor „Speichern unter“: Liegt am gewählten Ort schon eine andere Datei, fragt Trendo immer, bevor Claude sie ersetzt – auch wenn Claude am Text nichts geändert hat. Claude trägt selbst keine Pfade ein, den Ort wählst du.
 - Speichert Claude ein neues Dokument oder exportiert es, bekommt es einen freien Namen („… (2)“) – gleichnamige Dateien bleiben unverändert. Briefe mit gleichem Titel und verschobene Untertitel-Kopien überschreiben frühere Dateien nicht mehr („…-2“).
 - Exporte legen Zwischendateien nicht mehr neben deine Dateien: Drehbuch-PDF, IFC-Modell und andere Exporte arbeiten in einem eigenen Zwischenordner bzw. mit eindeutigen Zwischennamen. Eine Datei wie „Titel.typ“ oder „Brief.pdf.tmp“ neben dem Ziel bleibt unverändert. Scheitert das Speichern (z. B. schreibgeschützte Datei), bleiben keine Zwischendateien liegen.
 - Notizbuch: Eine gelöschte Seite bleibt gelöscht.
@@ -217,6 +246,7 @@ Gleicher Zweig, neue Kopie ab b9dda659. Für den Rotlauf wurde `src/` auf b9dda6
 - `tests/Trendo.Core.Tests/T0813ZustimmungAbdeckungTests.cs` (neu)
 - `tools/Trendo.Render/Program.cs` (Bildfall `zustimmung`)
 - `reports/T-0813/**` (neu), `.gitattributes`
+- Korrekturrunde 4: `src/Trendo.App/MainWindow.{ClaudeBridge,ClaudeOperate,Files}.cs`; `tests/Trendo.App.Tests/T0813Korrektur4UiTests.cs` (neu); `reports/T-0813/k4-*`, `SHA256.txt`
 - Korrekturrunde 3: `src/Trendo.Core/AtomicFile.cs` und dieselben 13 Aufruferdateien wie in Runde 2 (Zwischendatei), `src/Trendo.App/MainWindow.{ClaudeBridge,Helfer}.cs` (Format); `tests/Trendo.App.Tests/T0813Korrektur3UiTests.cs` (neu), `tests/Trendo.Core.Tests/T0813ZwischendateiTests.cs` (neu); `reports/T-0813/k3-*`, `SHA256.txt`
 - Korrekturrunde 2: `src/Trendo.App/MainWindow.{ClaudeBridge,ClaudeOperate,FilmStudio,FilmSchnitt,Helfer,KreativStudios2,KreativVektor,Spec01,Spec01Ifc}.cs`, `ScreenGrab.cs`, `TimelineCanvas.cs`; `src/Trendo.Core/{AtomicFile,Letters,LetterPdf}.cs`, `Office/{DocxFormat,OdtFormat,SlideOdp}.cs`, `Kreativ/ComicBook.cs`, `Programs/GameDocument.cs`, `Sys/Sys10.cs`, `Wissen/Zeitleiste.cs`; `tests/Trendo.App.Tests/T0813Korrektur2UiTests.cs` (neu), `T0813ExportZieleUiTests.cs`; `reports/T-0813/k2-*`, `SHA256.txt`
 - Korrekturrunde 1: `src/Trendo.App/MainWindow.{ClaudeBridge,ClaudeOperate,ProgramShell,Helfer,Rezepte,Spec01,ComicStudio,KreativStudios3,DinBrief,Runde2Tools,Spec15}.cs`; `tests/Trendo.App.Tests/T0813Korrektur1UiTests.cs`, `T0813ExportZieleUiTests.cs` (neu), `T0813ZustimmungE2EUiTests.cs`; `tests/Trendo.Core.Tests/T0813SchreibWaechterTests.cs` (neu), `T0813ZustimmungAbdeckungTests.cs`, `T0808PlattenWaechterTests.cs` (Hilfen `internal`, Parameterliste je Methode); `reports/T-0813/k1-*`, `bestand.md`, `SHA256.txt`

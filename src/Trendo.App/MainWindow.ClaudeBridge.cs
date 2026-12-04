@@ -113,6 +113,7 @@ public partial class MainWindow
                 switch (c)
                 {
                     case TextBox tb when tb.PasswordChar != default || ClaudeActions.Secret(tb.PlaceholderText ?? "", tb.Name ?? ""): return McpResult.Fail("Geheimnisfelder füllt nur der Nutzer selbst aus.");
+                    case TextBox tb when ClaudePfadfeld(tb): return McpResult.Fail("Den Ort wählt die Person selbst (Dateiauswahl) – Claude trägt keine Pfade ein."); // T-0813 Korrektur 4: auch wenn das Feld nicht in eine Zeile mit Auswahlknopf gesetzt werden konnte und darum beschreibbar blieb
                     case TextBox tb when tb.IsEffectivelyEnabled && !tb.IsReadOnly: tb.Focus(); tb.Text = value; break; // T-0780: wie getippt – beim Verlassen übernimmt das Programm den Wert (danach Prüfung des Schritts)
                     case Slider s when double.TryParse(value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture, out var v): s.Value = Math.Clamp(v, s.Minimum, s.Maximum); break;
                     case NumericUpDown n when decimal.TryParse(value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture, out var v): n.Value = v; break;
@@ -341,6 +342,9 @@ public partial class MainWindow
     /// <item>„Exportieren“ (<c>prog-export-*</c>), wenn die Exportdatei schon da ist – sie würde überschrieben. Liegt sie noch nicht da, entsteht nur eine neue Datei (keine Rückfrage).</item>
     /// </list>
     /// Bewusste Ausnahme: „Speichern“ der eigenen offenen Datei (Editor, Programme, Werkzeug „speichern“) fragt nicht – wie das Autospeichern.</summary>
+    /// <summary>T-0813 Korrektur 4 (S1): dieselbe Datei nach echtem Endpfad (Junctions, Kurznamen, „..\“, Groß-/Kleinschreibung unter Windows).</summary>
+    internal static bool EdGleicheDatei(string a, string b) => string.Equals(FinalPath(a), FinalPath(b), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
     internal string? PlatteJetzt(string? name, string? page = null)
     {
         page ??= CurrentView; // T-0813 Korrektur 1 (S2): Plan-Weg übergibt seine Seite
@@ -358,8 +362,17 @@ public partial class MainWindow
             string? EdPfad() => (ActivePageRoot is { } er ? PageControls(er).OfType<TextBox>().FirstOrDefault(t => t.Name == "ed-path") : null)?.Text?.Trim().Trim('"') is { Length: > 0 } et ? et : null; // Pfadfeld ist außerhalb von Profi ausgeblendet
             // T-0813 Korrektur 1 (M2): Editor – „Speichern“/„Speichern unter“ fragt, wenn Claude den Text geändert hat (keine Versionen, die alte Fassung wäre weg).
             // Speichern ohne Änderung durch Claude bleibt ohne Rückfrage (eigene offene Datei der Person, wie bisher).
-            if (n is "ed-save" or "ed-saveas" && page == "editor" && EdCur is { KiGeaendert: true, Ungespeichert: true } ed && (n == "ed-save" ? ed.Path ?? EdPfad() : EdPfad()) is { } edZiel)
-                return Ort(Path.GetFullPath(edZiel), "den Text (Inhalt oder Format), den Claude geändert hat,", "ersetzt (der Editor hebt keine alte Fassung auf)");
+            // T-0813 Korrektur 4 (S1): Schreibt der Editor an einen ANDEREN, vorhandenen Ort als seine offene Datei (Speichern unter, Speichern einer unbenannten Datei),
+            // fragt die Karte immer – unabhängig davon, ob Claude den Text geändert hat. „Eigene Datei“ nur, wenn der echte Endpfad (Junction, Kurzname, Groß/klein, ..\) gleich ist.
+            if (n is "ed-save" or "ed-saveas" && page == "editor" && EdCur is { } ed && (n == "ed-save" ? ed.Path ?? EdPfad() : EdPfad()) is { } edZiel)
+            {
+                var edFull = Path.GetFullPath(edZiel);
+                var fremd = !(ed.Path is { } edEigen && EdGleicheDatei(edEigen, edFull)) && File.Exists(edFull);
+                if (ed is { KiGeaendert: true, Ungespeichert: true })
+                    return Ort(edFull, "den Text (Inhalt oder Format), den Claude geändert hat,", "ersetzt (der Editor hebt keine alte Fassung auf)");
+                if (fremd) return Ort(edFull, "den Text aus dem Editor", "ersetzt (der Editor hebt keine alte Fassung auf)");
+                return null;
+            }
             if (!Programs.TryGetValue(page, out var spec) || ProgramActive(page) is not { } d) return null;
             if (n == "prog-saveas")
                 return Typed("prog-saveas-path") is { } p ? Ort(ProgramDocument.TargetOf(Path.GetFullPath(ProgramSaveTargetOf(spec, d, p))), "das Dokument", "ersetzt (die alte Fassung wird aufgehoben)") : ClaudeActions.DiskEffectText(n);

@@ -44,7 +44,7 @@ public partial class MainWindow
         foreach (var c in all)
             switch (c)
             {
-                case TextBox tb when tb.Name is { Length: > 0 } n && ClaudeFrei(tb) && !tb.IsReadOnly && tb.PasswordChar == default:
+                case TextBox tb when tb.Name is { Length: > 0 } n && ClaudeFrei(tb) && !tb.IsReadOnly && !ClaudePfadfeld(tb) && tb.PasswordChar == default: // T-0813 Korrektur 4: Pfadfelder nie als Feld anbieten
                 {
                     var label = tb.PlaceholderText ?? Avalonia.Automation.AutomationProperties.GetName(tb) ?? n;
                     if (ClaudeActions.Secret(label, n)) break;
@@ -300,7 +300,7 @@ public partial class MainWindow
                 switch (s.Kind, target)
                 {
                     case ("klick", Expander ex): ex.IsExpanded = !ex.IsExpanded; ok = true; break; // T-0802 Korrekturrunde 1 (M1): Bereich auf-/zuklappen
-                    case ("feld", TextBox tb) when tb.IsEffectivelyEnabled: tb.Focus(); tb.Text = s.Value; ok = true; break; // wie getippt – beim Verlassen übernimmt das Programm
+                    case ("feld", TextBox tb) when tb.IsEffectivelyEnabled && !tb.IsReadOnly && !ClaudePfadfeld(tb): tb.Focus(); tb.Text = s.Value; ok = true; break; // T-0813 Korrektur 4: wie die Brücke – nie in schreibgeschützte oder Pfadfelder // wie getippt – beim Verlassen übernimmt das Programm
                     case ("wahl", ComboBox cb) when cb.IsEffectivelyEnabled && cb.Items.FirstOrDefault(i => ItemText(i).Equals(s.Value, StringComparison.OrdinalIgnoreCase)) is { } item: cb.SelectedItem = item; ok = true; break;
                     case ("klick", Button b) when b.IsEffectivelyEnabled: b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); ok = true; break;
                     case ("klick", MenuItem m) when m.IsEffectivelyEnabled: m.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); ok = true; break; // T-0800: Überlauf-Menü (nur unter bedienbarem Öffner gefunden)

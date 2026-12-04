@@ -55,6 +55,8 @@ public partial class MainWindow
         if (info.What is { } what) what.IsVisible = !pro && string.IsNullOrWhiteSpace(tb.Text) && what.Text is { Length: > 0 };
     }
     private readonly ConditionalWeakTable<TextBox, PathInfo> _pathFields = new();
+    /// <summary>T-0813 Korrektur 4: Pfadfeld (Ort wählt die Person in der Dateiauswahl) – Claude trägt dort nie etwas ein, auch wenn das Feld beschreibbar blieb (Zeile mit Auswahlknopf nicht möglich).</summary>
+    internal bool ClaudePfadfeld(TextBox tb) => _pathFields.TryGetValue(tb, out _);
     private bool _dropWired;
 
     /// <summary>Alle erkannten Pfadfelder unter <paramref name="root"/> (für Tests und Drop aufs Studio).</summary>

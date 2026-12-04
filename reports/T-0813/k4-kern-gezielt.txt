@@ -1,0 +1,12 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0813\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.27]     T-0223 T8: Rechtschreibung Deutsch – Fehler gefunden mit Vorschlägen, richtige Wörter, Zahlen, Adressen und eigene Wörter nicht angestrichen [SKIP]
+  Übersprungen T-0223 T8: Rechtschreibung Deutsch – Fehler gefunden mit Vorschlägen, richtige Wörter, Zahlen, Adressen und eigene Wörter nicht angestrichen [1 ms]
+[xUnit.net 00:00:01.48]     T-0223 T1: Abgleich – von LibreOffice umgewandelte Dateien liest Trendo mit gleichem Inhalt (nur mit TRENDO_LO_ABGLEICH) [SKIP]
+  Übersprungen T-0223 T1: Abgleich – von LibreOffice umgewandelte Dateien liest Trendo mit gleichem Inhalt (nur mit TRENDO_LO_ABGLEICH) [1 ms]
+[xUnit.net 00:00:02.69]     SYS-10 (T-0244 getrennt): Metadaten aus einem echten LibreOffice-PDF entfernt [SKIP]
+[xUnit.net 00:00:02.69]     SYS-10-P08 (T-0244 getrennt): Scan → durchsuchbares PDF mit Tesseract [SKIP]
+  Übersprungen SYS-10 (T-0244 getrennt): Metadaten aus einem echten LibreOffice-PDF entfernt [1 ms]
+  Übersprungen SYS-10-P08 (T-0244 getrennt): Scan → durchsuchbares PDF mit Tesseract [1 ms]
+
+Bestanden!   : Fehler:     0, erfolgreich:   824, übersprungen:     4, gesamt:   828, Dauer: 1 m 52 s - Trendo.Core.Tests.dll (net10.0)
