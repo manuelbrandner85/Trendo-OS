@@ -159,7 +159,7 @@ public partial class MainWindow
     Control MsProPanel(MusicSong s)
     {
         var sp = new StackPanel { Name = "mp-panel", Spacing = 10 };
-        Button B(string name, string label, Func<Task> a, bool primary = false) { var b = new Button { Name = name, Content = label, FontSize = 12, IsEnabled = !_mpBusy, Padding = new Thickness(10, 4) }; if (primary) { b.Background = Accent; b.Foreground = Brushes.White; } b.Click += async (_, _) => await a(); return b; }
+        Button B(string name, string label, Func<Task> a, bool primary = false) { var b = new Button { Name = name, Content = label, FontSize = 12, IsEnabled = !_mpBusy, Padding = new Thickness(10, 4) }; if (primary) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += async (_, _) => await a(); return b; }
         ComboBox Combo<T>(string name, T[] items, Func<T, string> label, int sel, Action<int> set) { var c = new ComboBox { Name = name, ItemsSource = items.Select(label).ToList(), SelectedIndex = sel, MinWidth = 200 }; c.SelectionChanged += (_, _) => set(Math.Max(0, c.SelectedIndex)); return c; }
 
         // Mastern

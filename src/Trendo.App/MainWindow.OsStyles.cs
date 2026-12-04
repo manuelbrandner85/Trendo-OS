@@ -367,9 +367,15 @@ public sealed partial class MainWindow
             Background = Brush.Parse(OsLight ? "#B3FFFFFF" : "#0FFFFFFF"), BorderBrush = Brush.Parse(OsLight ? "#14000000" : "#17FFFFFF"), BorderThickness = new Thickness(1), Margin = new Thickness(4, 0),
             Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Ico(Mdi.Magnify, 15, fg), new TextBlock { Text = "Suche", Foreground = Brush.Parse(OsLight ? "#FF5C5C5C" : "#FFC5C5C5"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center } } } };
         ToolTip.SetTip(search, "Suchen und Trendo KI fragen"); search.Click += (_, _) => ToggleOsLauncher("search");
-        var center = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Children = { start, search } };
-        foreach (var a in _dockApps) center.Children.Add(OsAppButton(a, 40, 24, 4, false));
+        var center = new StackPanel { Name = "os-center", Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Children = { start, search } };
+        var apps = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
+        foreach (var a in _dockApps) apps.Children.Add(OsAppButton(a, 40, 24, 4, false));
+        center.Children.Add(apps);
         center.Children.Add(_osRunning);
+        // T-0816 (D1): Überlaufmenü wie bei Windows 11 – „…“ nimmt die Symbole auf, die nicht mehr in die Mitte passen
+        var more = OsFlat("os-more", Ico(Mdi.DotsHorizontal, 18, fg), "Weitere Programme", () => { }, 40, 40);
+        more.Padding = new Thickness(0); more.IsVisible = false; more.Flyout = OverflowFlyout(_osOverflow);
+        center.Children.Add(more);
         var widgets = OsFlat("os-toggle-widgets", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = {
             Ico(Mdi.StarFourPoints, 22, OsGrad("#FFE08A", "#C9A227")),
             new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = "Trendo KI", FontSize = 12, Foreground = fg }, new TextBlock { Text = "Widgets", FontSize = 11, Foreground = Brush.Parse(OsLight ? "#FF5C5C5C" : "#FFC5C5C5") } } } } },
@@ -382,9 +388,20 @@ public sealed partial class MainWindow
         var bell = OsFlat("os-bell", new Grid { Children = { Ico(Mdi.Bell, 16, fg), new Border { Background = Accent, CornerRadius = new CornerRadius(7), MinWidth = 12, Height = 12, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -4, -6, 0), Child = new Viewbox { Child = OsBadge() } } } }, "Freigaben", () => Show("approvals"), 36, 40);
         var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0),
             Children = { halt, OsFlat("os-cloud", Ico(Mdi.CloudOutline, 16, fg), "Online-Dienste", () => Show("keys"), 36, 40), tray, clockBox, bell } };
+        // T-0816 (D1): drei Spalten (Widgets | Mitte | Infobereich) – die Mitte bleibt auf die Bildschirmmitte zentriert und überdeckt nie den Infobereich; deckend wie das Original
+        Grid.SetColumn(widgets, 0); Grid.SetColumn(center, 1); Grid.SetColumn(right, 2);
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*"), Children = { widgets, center, right } };
         var bar = new Border { Name = "os-taskbar", Height = 48, VerticalAlignment = VerticalAlignment.Bottom, ZIndex = 40,
-            Background = Brush.Parse(OsLight ? "#EBF3F3F3" : "#EB1C1C1C"), BorderBrush = Brush.Parse(OsLight ? "#14000000" : "#1AFFFFFF"), BorderThickness = new Thickness(0, 1, 0, 0),
-            Child = new Grid { Children = { widgets, center, right } } };
+            Background = Brush.Parse(OsLight ? "#FFF3F3F3" : "#FF1C1C1C"), BorderBrush = Brush.Parse(OsLight ? "#14000000" : "#1AFFFFFF"), BorderThickness = new Thickness(0, 1, 0, 0),
+            Child = grid };
+        _osFit = () =>
+        {
+            if (bar.Bounds.Width <= 0 || !bar.IsAttachedToVisualTree()) return;
+            widgets.Measure(Size.Infinity); right.Measure(Size.Infinity);
+            var side = Math.Max(widgets.DesiredSize.Width + widgets.Margin.Left + widgets.Margin.Right, right.DesiredSize.Width + right.Margin.Left + right.Margin.Right);
+            FitRow(center, [.. apps.Children, .. _osRunning.Children], more, bar.Bounds.Width - 2 * side - 8, _osOverflow, [apps, _osRunning]);
+        };
+        bar.SizeChanged += (_, _) => _osFit();
         Grid.SetRowSpan(bar, 2);
         return bar;
     }
@@ -452,16 +469,34 @@ public sealed partial class MainWindow
         var trash = OsFlat("os-trash", new Border { Width = 50, Height = 50, CornerRadius = new CornerRadius(11), Background = OsGrad("#ECEFF1", "#90A4AE"), Child = Ico(Mdi.Delete, 28, Brush.Parse("#455A64")) },
             "Papierkorb", () => { if (_dockButtons.TryGetValue("trash", out var t)) t.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); }, 54, 54, 12);
         trash.Padding = new Thickness(0); row.Children.Add(trash);
+        // T-0816 (D1): wie macOS – passt das Dock nicht mehr in die Breite, werden alle Symbole gleichmäßig kleiner
+        var shrink = new LayoutTransformControl { Name = "os-dock-scale", Child = row };
         var dock = new Border { Name = "os-dock", ZIndex = 40, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 4), Padding = new Thickness(5, 4, 5, 6),
             CornerRadius = new CornerRadius(18), Background = Brush.Parse(OsLight ? "#8CF6F6F6" : "#8C2A2A2C"), BorderBrush = Brush.Parse(OsLight ? "#66FFFFFF" : "#33FFFFFF"), BorderThickness = new Thickness(1),
-            BoxShadow = BoxShadows.Parse("0 10 30 0 #59000000"), Child = row };
+            BoxShadow = BoxShadows.Parse("0 10 30 0 #59000000"), Child = shrink };
+        _osFit = () =>
+        {
+            if (dock.Parent is not Control host || host.Bounds.Width <= 0) return;
+            row.Measure(Size.Infinity);
+            var need = row.DesiredSize.Width + dock.Padding.Left + dock.Padding.Right + 2 + 24;
+            var k = Math.Clamp(host.Bounds.Width / need, 0.5, 1);
+            if (Math.Abs((shrink.LayoutTransform is ScaleTransform st ? st.ScaleX : 1) - k) > 0.005) shrink.LayoutTransform = k >= 0.999 ? null : new ScaleTransform(k, k);
+            row.InvalidateMeasure();
+        };
+        dock.AttachedToVisualTree += (_, _) => { if (dock.Parent is Control host) host.SizeChanged += (_, _) => _osFit?.Invoke(); };
         Grid.SetRowSpan(dock, 2);
         return dock;
         Control Sep() => new Border { Width = 1, Height = 46, Margin = new Thickness(5, 0), VerticalAlignment = VerticalAlignment.Center, Background = Brush.Parse(OsLight ? "#33000000" : "#40FFFFFF") };
     }
 
     /// <summary>Kleiner Punkt unter dem Dock-Symbol, wenn das Programm läuft (wie im Mac-Dock).</summary>
-    static Control Dot(Control c, bool running) => new StackPanel { Spacing = 1, Children = { c, new Border { Width = 4, Height = 4, CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Center, Background = running ? Text : Brushes.Transparent } } };
+    /// <summary>T-0816 (D1): die Hülle folgt der Sichtbarkeit des Knopfs – ein nicht installiertes Programm hinterlässt keine Lücke.</summary>
+    static Control Dot(Control c, bool running)
+    {
+        var hull = new StackPanel { Spacing = 1, Children = { c, new Border { Width = 4, Height = 4, CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Center, Background = running ? Text : Brushes.Transparent } } };
+        hull.Bind(IsVisibleProperty, c.GetObservable(IsVisibleProperty));
+        return hull;
+    }
 
     // ---------- Linux (GNOME) ----------
     private Control GnomeTopBar()
@@ -481,6 +516,50 @@ public sealed partial class MainWindow
         var bar = new Border { Name = "os-topbar", Height = 32, VerticalAlignment = VerticalAlignment.Top, ZIndex = 40, Background = Brushes.Black, Child = new Grid { Children = { act, clock, right } } };
         Grid.SetRowSpan(bar, 2);
         return bar;
+    }
+
+    // ---------- T-0816 (D1): Überlauf der Taskleiste ----------
+    Action? _osFit;
+    readonly List<Control> _osOverflow = [];
+    /// <summary>Symbole, die gerade im Überlaufmenü stehen (Name), für Tests.</summary>
+    public IReadOnlyList<string> OsOverflowNames => [.. _osOverflow.Select(c => c.Name ?? "")];
+
+    /// <summary>Zeigt so viele Einträge der Reihe, wie in <paramref name="avail"/> passen; der Rest (von hinten) kommt in die Liste hinter <paramref name="more"/>.</summary>
+    static void FitRow(Control row, IReadOnlyList<Control> cands, Control more, double avail, List<Control> hidden, IReadOnlyList<Panel> groups)
+    {
+        foreach (var c in hidden) c.IsVisible = true;
+        hidden.Clear();
+        void Groups() { foreach (var g in groups) g.IsVisible = g.Children.Count == 0 || g.Children.Any(c => c.IsVisible); }
+        Groups();
+        more.IsVisible = false;
+        if (avail <= 0) return;
+        // frisch messen: ein ausgeblendeter Eintrag soll sofort aus der Breite fallen (sonst wanderte alles in „Weitere“, obwohl Platz war)
+        double Need() { foreach (var g in groups) g.InvalidateMeasure(); row.InvalidateMeasure(); row.Measure(Size.Infinity); return row.DesiredSize.Width; }
+        if (Need() > avail)
+        {
+            more.IsVisible = true;
+            var shown = cands.Where(c => c.IsVisible).ToList();
+            for (var i = shown.Count - 1; i >= 0 && Need() > avail; i--) { shown[i].IsVisible = false; hidden.Insert(0, shown[i]); Groups(); }
+        }
+        row.InvalidateMeasure();
+    }
+
+    /// <summary>Liste der ausgelagerten Einträge – jeder Eintrag ruft genau die Funktion seines Symbols auf.</summary>
+    static MenuFlyout OverflowFlyout(List<Control> hidden)
+    {
+        var flyout = new MenuFlyout { Placement = PlacementMode.Top };
+        flyout.Opening += (_, _) =>
+        {
+            flyout.Items.Clear();
+            foreach (var b in hidden.OfType<Button>())
+            {
+                var label = Avalonia.Automation.AutomationProperties.GetName(b) is { Length: > 0 } n ? n : ToolTip.GetTip(b) as string ?? b.Name ?? "";
+                var item = new MenuItem { Name = "os-more-item-" + b.Name, Header = label, IsEnabled = b.IsEnabled };
+                var target = b; item.Click += (_, _) => target.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                flyout.Items.Add(item);
+            }
+        };
+        return flyout;
     }
 
     // ---------- Laufende Fenster in Taskleiste/Dock ----------
@@ -512,6 +591,7 @@ public sealed partial class MainWindow
         }
         if (_osAppTitle is not null) _osAppTitle.Text = Windows.Active is { Minimized: false } aw ? (aw.Page == "dateien" ? "Finder" : aw.Title) : "Trendo OS";
         RefreshMacMenus();
+        _osFit?.Invoke();
     }
 
     // ---------- Startmenü (Windows), Launchpad/Spotlight (Mac), Übersicht (GNOME) ----------
@@ -541,7 +621,7 @@ public sealed partial class MainWindow
         Control Tile(string name, string icon, string label, string sub, bool active, Action a)
         {
             var round = _style == "linux";
-            var ic = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(14), Background = active ? Accent : Brush.Parse(light ? "#14000000" : "#26FFFFFF"), Child = Ico(icon, 15, active ? Brushes.White : Text) };
+            var ic = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(14), Background = active ? Accent : Brush.Parse(light ? "#14000000" : "#26FFFFFF"), Child = Ico(icon, 15, active ? OnAccent : Text) };
             var b = new Button { Name = name, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(10, 8), BorderThickness = new Thickness(0),
                 CornerRadius = new CornerRadius(round ? 24 : _style == "mac" ? 14 : 6), Margin = new Thickness(0, 0, 8, 8),
                 Background = round && active ? Accent : Brush.Parse(light ? "#0F000000" : "#14FFFFFF"),
@@ -669,7 +749,7 @@ public sealed partial class MainWindow
                 if (recent.Children.Count == 0) recent.Children.Add(new TextBlock { Text = "Hier erscheint, was du zuletzt geöffnet hast.", Foreground = Muted, FontSize = 12, Margin = new Thickness(8) });
                 var body = new StackPanel { Children = { pinnedHead, grid, new TextBlock { Text = "Empfohlen", FontWeight = FontWeight.SemiBold, FontSize = 14, Foreground = Text, Margin = new Thickness(28, 14, 0, 6) }, recent } };
                 var user = OsFlat("os-user", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = {
-                    new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Background = Accent, Child = new TextBlock { Text = Initial(_settings.Name), Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold } },
+                    new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Background = Accent, Child = new TextBlock { Text = Initial(_settings.Name), Foreground = OnAccent, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold } },
                     new TextBlock { Text = string.IsNullOrWhiteSpace(_settings.Name) ? "Besitzer" : _settings.Name, Foreground = Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center } } }, "Konto und Einstellungen", () => { CloseOsLauncher(); Show("settings"); }, double.NaN, 40);
                 user.HorizontalAlignment = HorizontalAlignment.Left; user.Padding = new Thickness(10, 0);
                 var power = OsFlat("os-power", Ico(Mdi.Power, 16, Text), "Ein/Aus", () => { }, 40, 40);

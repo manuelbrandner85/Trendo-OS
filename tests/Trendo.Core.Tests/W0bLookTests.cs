@@ -4,11 +4,11 @@ namespace Trendo.Core.Tests;
 
 public class W0b_Hintergrund_Farbe
 {
-    [Fact(DisplayName = "W0B-02/03: Orbit ist Standard (T-0224), Farbe passend zum Hintergrund, eigene Farbe bleibt erhalten")]
+    [Fact(DisplayName = "W0B-02/03: Graphit ist Standard (T-0816, vorher Orbit aus T-0224), Farbe passend zum Hintergrund, eigene Farbe bleibt erhalten")]
     public void Accent()
     {
         var s = new UserSettings();
-        Assert.Equal("orbit", s.CurrentWallpaper(DateTime.Now));
+        Assert.Equal("graphit", s.CurrentWallpaper(DateTime.Now)); // T-0816 (D4): ruhiger Standard „Graphit“ statt „Orbit“
         Assert.Equal("#C9A227", s.EffectiveAccent(DateTime.Now)); // Dunkel-Gold-Look (02.11.2026): Gold ist die Vorgabe
         s.Accent = "#22C55E"; s.Wallpaper = "morgen";
         Assert.Equal("#22C55E", s.EffectiveAccent(DateTime.Now));

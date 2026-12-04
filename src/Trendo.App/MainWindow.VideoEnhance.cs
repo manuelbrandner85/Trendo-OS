@@ -78,7 +78,7 @@ public partial class MainWindow
                 Child = P(v.Text, Text, 11.5) });
             if (v.MayApply)
             {
-                var apply = new Button { Name = "ve-enh-apply", Content = "Verbesserte Fassung verwenden", Background = Accent, Foreground = Brushes.White };
+                var apply = new Button { Name = "ve-enh-apply", Content = "Verbesserte Fassung verwenden", Background = Accent, Foreground = OnAccent };
                 apply.Click += (_, _) => ProgramRun(VK, () => EditEnhanceApply(d));
                 sp.Children.Add(apply);
             }

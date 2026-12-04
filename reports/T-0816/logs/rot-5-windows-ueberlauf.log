@@ -1,0 +1,11 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0816 D1: Windows-Stil mit zehn Fenstern bei 1366 × 768, Größe 130 % – die Taskleiste nutzt den freien Platz (nicht alles landet in „Weitere“) [FAIL]
+      nur 0 Symbole sichtbar, in „Weitere“: os-app-files, os-app-browser, os-app-ki, os-app-media, os-app-settings, os-app-components, os-app-code, os-app-office, os-app-security, os-task-brief, os-task-spiele-programm, os-task-3d, os-task-settings, os-task-werkzeuge, os-task-doku-start, os-task-downloads, os-task-medien, os-task-ki, os-task-projects
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816a\tests\Trendo.App.Tests\T0816LeisteUiTests.cs(117,0): at Trendo.App.Tests.T0816Leiste_Ui.Windows_Leiste_nutzt_den_Platz()
+  Finished:    Trendo.App.Tests (ID = '32a03dcabdef692214c8757f3d430e8f7d070b388be29bc670335924ad904793')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 11,306s

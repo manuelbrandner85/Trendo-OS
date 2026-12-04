@@ -86,7 +86,7 @@ public partial class MainWindow
         if (r.Topics.Count > 0) sp.Children.Add(P("Themen der Woche: " + string.Join(", ", r.Topics), Muted, 11.5));
         var ki = new Button { Name = "week-ki", Content = _weekBusy ? "Fasst zusammen …" : "Mit KI zusammenfassen", IsEnabled = !_weekBusy && r.NewPages.Count > 0 };
         ki.Click += async (_, _) => await WeekSummarize();
-        var save = new Button { Name = "week-save", Content = "Als Seite speichern", Background = Accent, Foreground = Brushes.White };
+        var save = new Button { Name = "week-save", Content = "Als Seite speichern", Background = Accent, Foreground = OnAccent };
         save.Click += (_, _) => Try("ki-wissen", () => WeekSave());
         sp.Children.Add(new WrapPanel { Children = { ki, new Border { Width = 6 }, save } });
         return sp;

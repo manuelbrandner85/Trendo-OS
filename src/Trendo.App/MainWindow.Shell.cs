@@ -21,7 +21,7 @@ public partial class MainWindow
     public const double DesignW = 1536, DesignH = 864;
 
     private static readonly IBrush NavyGlass = Brush.Parse("#C71A1A1A"); // T-0788: unveränderlich – darf in jedem Thread entstehen (ClaudeRunProcess löst den statischen Aufbau von MainWindow auch außerhalb der Oberfläche aus)
-    private static readonly IBrush NavyEdge = Brush.Parse("#4D3B7BD6"); // T-0788: unveränderlich – darf in jedem Thread entstehen (ClaudeRunProcess löst den statischen Aufbau von MainWindow auch außerhalb der Oberfläche aus)
+    private static readonly IBrush NavyEdge = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#2EFFFFFF")); // T-0816 (D4): neutrale Kante statt Blau (Name bleibt für bestehende Aufrufe) // T-0788: unveränderlich – darf in jedem Thread entstehen (ClaudeRunProcess löst den statischen Aufbau von MainWindow auch außerhalb der Oberfläche aus)
 
     /// <summary>Dunkle Glasfläche wie im Referenzbild (heller im hellen Design).</summary>
     private static Border Glass2(Control c, double pad = 12) => new()
@@ -33,7 +33,7 @@ public partial class MainWindow
     private static Control Head(string title, string? sub = null, Control? right = null, string? icon = null)
     {
         var left = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
-        if (icon is not null) left.Children.Add(Ico(icon, 16, Brush.Parse("#8FC3FF")));
+        if (icon is not null) left.Children.Add(Ico(icon, 16, Muted)); // T-0816 (D4): einfarbig ruhig
         left.Children.Add(new TextBlock { Text = title, Foreground = Text, FontSize = 14.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
         if (sub is not null) left.Children.Add(new TextBlock { Text = sub, Foreground = Muted, FontSize = 10.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 1, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis });
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(2, 0, 2, 6), Children = { left } };
@@ -110,12 +110,14 @@ public partial class MainWindow
         var cloud = Flat("btn-cloud", Circle(Ico(Mdi.CloudOutline, 17, Text)), "Online-Dienste"); cloud.Padding = new Thickness(0);
         ToolTip.SetTip(cloud, "Online-Dienste und Schlüssel"); cloud.Click += (_, _) => Show("keys");
         _clock.FontSize = 18; _clock.FontWeight = FontWeight.SemiBold; _clock.HorizontalAlignment = HorizontalAlignment.Right; _clock.Foreground = Text;
-        _date.FontSize = 11; _date.Foreground = Brush.Parse(C("#C9D6EA", "#3A4A66")); _date.HorizontalAlignment = HorizontalAlignment.Right;
+        _date.FontSize = 11; _date.Foreground = Muted; _date.HorizontalAlignment = HorizontalAlignment.Right;
         var clock = new StackPanel { Name = "desk-clock", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0), Children = { _date, _clock } };
-        var user = Flat("btn-user", new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(19), Background = Grad("#E8C26A", "#7A5512"), BorderBrush = Brush.Parse("#AA7FD3FF"), BorderThickness = new Thickness(1.5),
-            Child = new TextBlock { Name = "user-initial", Text = Initial(_settings.Name), Foreground = Brushes.White, FontSize = 16, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } }, "Benutzer");
+        var user = Flat("btn-user", new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(19), Background = Accent, BorderBrush = Brush.Parse(C("#33FFFFFF", "#22000000")), BorderThickness = new Thickness(1),
+            Child = new TextBlock { Name = "user-initial", Text = Initial(_settings.Name), Foreground = OnAccent, FontSize = 16, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } }, "Benutzer");
         user.Padding = new Thickness(0);
-        ToolTip.SetTip(user, "Lokaler Besitzer – Einstellungen"); user.Click += (_, _) => Show("settings");
+        var who = string.IsNullOrWhiteSpace(_settings.Name) ? "Dein Profil" : "Profil: " + _settings.Name;
+        ToolTip.SetTip(user, who + " – Konto und Einstellungen"); Avalonia.Automation.AutomationProperties.SetName(user, who + " – Einstellungen öffnen");
+        user.Click += (_, _) => Show("settings");
         var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 14, 0), Children = { HaltButton(), search, bell, cloud, clock, user } };
         Grid.SetColumn(tools, 2); bar.Children.Add(tools);
         _shellParts.Add(bar);
@@ -145,7 +147,7 @@ public partial class MainWindow
         var nav = new StackPanel { Spacing = 1 };
         foreach (var (key, label, icon) in SideNav)
         {
-            var b = SideItem("side-" + key, Ico(icon, 17, Brush.Parse("#9FC8FF")), Trendo.Core.Programs.PlainWords.Plain(label), () => { if (key == "studios") { _studioFilter = null; _studioQuery = ""; } Show(key); }, 13);
+            var b = SideItem("side-" + key, Ico(icon, 17, Muted), Trendo.Core.Programs.PlainWords.Plain(label), () => { if (key == "studios") { _studioFilter = null; _studioQuery = ""; } Show(key); }, 13);
             if (Trendo.Core.Programs.PlainWords.Technical(label) is { } tech) ToolTip.SetTip(b, Trendo.Core.Programs.PlainWords.Plain(label) + " – " + tech); // E10: Fachwort als Hinweis
             _tabs[key] = b;
             if (key == "start") _sideStart = b;
@@ -159,7 +161,7 @@ public partial class MainWindow
         Control Stat(Control chip, string label, TextBlock value) { value.Foreground = Text; value.FontSize = 12; value.FontWeight = FontWeight.SemiBold; return new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 0, 0, 7), Children = { chip,
             Pos(new StackPanel { Margin = new Thickness(9, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = label, Foreground = Muted, FontSize = 10.5 }, value } }, 1) } }; }
         var eco = new StackPanel { Children = {
-            new TextBlock { Text = Trendo.Core.Programs.PlainWords.Plain("Trendo Ökosystem"), Foreground = Brush.Parse("#8FC3FF"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 0, 0, 8) },
+            new TextBlock { Text = Trendo.Core.Programs.PlainWords.Plain("Trendo Ökosystem"), Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 0, 0, 8) },
             Stat(Chip(Mdi.Wifi, "#29B6F6", "#0277BD", 26), "Verbunden", _ecoDevices),
             Stat(Chip(Mdi.RobotHappy, "#66BB6A", "#2E7D32", 26), Trendo.Core.Programs.PlainWords.Plain("Aktive Agenten"), _ecoAgents),
             Stat(Chip(Mdi.Folder, "#42A5F5", "#1565C0", 26), "Laufende Projekte", _ecoProjects),
@@ -169,21 +171,14 @@ public partial class MainWindow
         var earthBox = new Grid { Name = "widget-eco", ClipToBounds = true, Children = { earth, ecoPanel }, IsVisible = TileShown("widget-eco") }; // E12: in „Einfach“ ausgeblendet
         ToolTip.SetTip(ecoPanel, "Fachwort: Trendo Ökosystem");
 
-        var owner = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = {
-            new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(17), Background = Grad("#E8C26A", "#7A5512"), Child = new TextBlock { Text = Initial(_settings.Name), Foreground = Brushes.White, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } },
-            Pos(new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = {
-                new TextBlock { Text = string.IsNullOrWhiteSpace(_settings.Name) ? "Trendo" : _settings.Name, Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = "Besitzer · lokal", Foreground = Muted, FontSize = 10.5 } } }, 1) } };
-        var ownerBtn = Flat("btn-owner", owner, "Besitzer – Einstellungen"); ownerBtn.HorizontalAlignment = HorizontalAlignment.Stretch; ownerBtn.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-        ownerBtn.Click += (_, _) => Show("settings");
-        var ownerPanel = Glass2(ownerBtn, 4); ownerPanel.Margin = new Thickness(0, 4, 0, 0);
+        // T-0816 (D13): die Profilkarte unten links entfällt – Profil und Einstellungen erreicht man über das Profilsymbol oben rechts (btn-user)
 
         var pins = PinsCard();
-        var g = new Grid { Name = "left-column", RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto") };
+        var g = new Grid { Name = "left-column", RowDefinitions = new RowDefinitions("Auto,Auto,*"), ClipToBounds = true };
+        g.SizeChanged += (_, _) => FitLeftColumn(g, navPanel);
         g.Children.Add(navPanel);
         Grid.SetRow(pins, 1); g.Children.Add(pins);
         Grid.SetRow(earthBox, 2); g.Children.Add(earthBox);
-        Grid.SetRow(ownerPanel, 3); g.Children.Add(ownerPanel);
         _shellParts.Add(g);
         return g;
     }
@@ -210,10 +205,25 @@ public partial class MainWindow
         return b;
     }
 
+    private ScrollViewer? _pinsScroll;
+    private bool _pinsFit = true;
+
+    /// <summary>T-0816 (D9): die Spalte links ragt nie unter die Leiste – die Liste „Angeheftet“ bekommt nur den Platz, der unter der Navigation frei ist (sie scrollt),
+    /// und blendet sich aus, wenn keine Zeile mehr hineinpasst. Die angehefteten Studios bleiben über die Leiste und das Startmenü erreichbar.</summary>
+    void FitLeftColumn(Grid col, Control nav)
+    {
+        if (_pinsScroll is null || _pinCard is null) return;
+        var free = col.Bounds.Height - nav.Bounds.Height - 8 /* Abstand */ - 16 /* Kartenrand */ - 22 /* Überschrift */ - 4;
+        _pinsScroll.MaxHeight = Math.Clamp(free, 0, 150);
+        _pinsFit = free >= 56;
+        _pinCard.IsVisible = _pinsFit && _pinsPanel.Children.Count > 0;
+    }
+
     private Control PinsCard()
     {
         var head = new TextBlock { Text = "Angeheftet", Foreground = Muted, FontSize = 12, Margin = new Thickness(2, 0, 0, 2) };
-        var card = Glass2(new StackPanel { Spacing = 4, Children = { head, new ScrollViewer { Content = _pinsPanel, MaxHeight = 150 } } }, 8);
+        _pinsScroll = new ScrollViewer { Name = "pins-scroll", Content = _pinsPanel, MaxHeight = 150 };
+        var card = Glass2(new StackPanel { Spacing = 4, Children = { head, _pinsScroll } }, 8);
         card.Name = "widget-pins";
         card.IsVisible = false;
         _pinCard = card;
@@ -222,6 +232,8 @@ public partial class MainWindow
 
     // ---------- Mitte: Aufgaben-Chips, Studios, Systemmodule, Projekte ----------
     private readonly StackPanel _deskProjects = new() { Name = "desk-projects", Orientation = Orientation.Horizontal, Spacing = 10 };
+    private Control? _projHead;
+    private Border? _projPanel;
 
     private IEnumerable<(string Id, string Title, string Sub)> DesktopStudios()
     {
@@ -246,7 +258,7 @@ public partial class MainWindow
                      ("Mehr …", () => Show("apps")) })
         {
             var b = new Button { Name = "action-" + label.TrimEnd('.', ' ', '…').ToLowerInvariant(), Content = label, Margin = new Thickness(0, 0, 8, 4), Padding = new Thickness(16, 5), CornerRadius = new CornerRadius(14), FontSize = 12,
-                Foreground = Text, Background = Brush.Parse(C("#991A1A1A", "#CCFFFFFF")), BorderBrush = Brush.Parse("#665AA9FF"), BorderThickness = new Thickness(1) };
+                Foreground = Text, Background = Brush.Parse(C("#991A1A1A", "#CCFFFFFF")), BorderBrush = Edge, BorderThickness = new Thickness(1) };
             b.Click += (_, _) => go();
             Hover(b); chips.Children.Add(b);
         }
@@ -257,9 +269,11 @@ public partial class MainWindow
         // Aktuelle Projekte: echte Projekte als Bildkarten
         var allP = SmallOutline("btn-all-projects", "Alle Projekte anzeigen"); allP.Click += (_, _) => Show("projects");
         Detach(_deskProjects);
-        var projPanel = Glass2(new StackPanel { Children = { Head("Aktuelle Projekte", "Zuletzt angelegt", allP, Mdi.Folder),
+        _projHead = Head("Aktuelle Projekte", "Zuletzt angelegt", allP, Mdi.Folder);
+        var projPanel = Glass2(new StackPanel { Children = { _projHead,
             new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = _deskProjects } } }, 10);
         projPanel.Name = "widget-projekte"; projPanel.IsVisible = !_settings.HiddenTiles.Contains("widget-projekte");
+        _projPanel = projPanel;
         RefreshProjects();
 
         // Bedienstil Windows/Mac/Linux: Desktop nur mit Symbolen wie im Original – Schnellaktionen und Projekte ziehen in die Widgets
@@ -367,7 +381,7 @@ public partial class MainWindow
     {
         var bg = new Ellipse { Width = 46, Height = 46, Stroke = Brush.Parse(C("#2AFFFFFF", "#22000000")), StrokeThickness = 4 };
         var arc = new Arc { Width = 46, Height = 46, StrokeThickness = 4, StartAngle = -90, SweepAngle = 0, StrokeLineCap = PenLineCap.Round,
-            Stroke = Grad("#34E3C3", "#18B892"), Effect = new DropShadowEffect { Color = Color.Parse("#22D3A6"), BlurRadius = 6, OffsetX = 0, OffsetY = 0, Opacity = 0.8 } };
+            Stroke = Accent }; // T-0816 (D4): ruhiger Goldbogen ohne Leuchtring
         var val = new TextBlock { Name = "metric-" + key.ToLowerInvariant(), Text = "…", Foreground = Text, FontSize = 10.5, HorizontalAlignment = HorizontalAlignment.Center };
         _rings[key] = (arc, val);
         return new Grid { Name = "ring-" + key.ToLowerInvariant(), Width = 50, Height = 50, Children = { new Ellipse { Width = 46, Height = 46, Fill = Brush.Parse(C("#661A1A1A", "#E6FFFFFF")) }, bg, arc,
@@ -402,7 +416,7 @@ public partial class MainWindow
             var last = tasks.FirstOrDefault(t => t.RoleId == id);
             var (state, on) = last?.State switch { AgentTaskState.Laeuft => ("Aktiv", true), AgentTaskState.WartetAufFreigabe => ("Freigabe", false), AgentTaskState.Fertig or AgentTaskState.Gespeichert => ("Fertig", true), _ => ("Bereit", false) };
             _agentRows.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = {
-                new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = Grad("#4B4B4B", "#232323"), BorderBrush = Brush.Parse("#553F7FD0"), BorderThickness = new Thickness(1),
+                new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = Brush.Parse("#FF2E2F33"), BorderBrush = Edge, BorderThickness = new Thickness(1),
                     Child = new TextBlock { Text = role.Name[..1], Foreground = Text, FontSize = 11, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } },
                 Pos(new StackPanel { Margin = new Thickness(9, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Children = {
                     new TextBlock { Text = role.Name, Foreground = Text, FontSize = 11, FontWeight = FontWeight.SemiBold },
@@ -424,11 +438,22 @@ public partial class MainWindow
         _projectsPanel.Children.Clear();
         _deskProjects.Children.Clear();
         var list = _core.Projects.List().OrderByDescending(p => p.CreatedAt).Take(5).ToList();
+        // T-0816 (D13): ohne Projekte keine leere Karte – nur ein einzelner, ruhiger Knopf als erster Schritt
+        if (_projHead is not null) _projHead.IsVisible = list.Count > 0;
+        if (_projPanel is not null)
+        {
+            var quiet = list.Count == 0 && !OsStyle;
+            _projPanel.Background = quiet ? Brushes.Transparent : Brush.Parse(C("#EB1E1F22", "#F2F7F8FA"));
+            _projPanel.BorderBrush = quiet ? Brushes.Transparent : Brush.Parse(C("#2EFFFFFF", "#1F000000"));
+            _deskProjects.HorizontalAlignment = quiet ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        }
         if (list.Count == 0)
         {
-            var b = new Button { Name = "btn-first-project", Content = "＋ Erstes Projekt anlegen", FontSize = 12, Padding = new Thickness(14, 8), CornerRadius = new CornerRadius(8), Background = Brush.Parse("#33C9A227"), BorderBrush = Brush.Parse("#665AA9FF"), BorderThickness = new Thickness(1) };
+            var b = new Button { Name = "btn-first-project", Content = "＋ Erstes Projekt anlegen", FontSize = 12.5, Padding = new Thickness(14, 7), CornerRadius = new CornerRadius(8),
+                Background = Brush.Parse(C("#CC1E1F22", "#E6FFFFFF")), Foreground = Text, BorderBrush = Brush.Parse(C("#33FFFFFF", "#26000000")), BorderThickness = new Thickness(1) };
+            ToolTip.SetTip(b, "Ein Projekt sammelt alles zu einer Sache – Texte, Bilder, Videos.");
             b.Click += (_, _) => Show("projects");
-            _deskProjects.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { new TextBlock { Text = "Noch keine Projekte.", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, b } });
+            _deskProjects.Children.Add(b);
         }
         else
         {
@@ -444,7 +469,7 @@ public partial class MainWindow
                     new TextBlock { Text = p.Name, Foreground = Brushes.White, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
                     new TextBlock { Text = $"Angelegt {p.CreatedAt:dd.MM.yyyy}", Foreground = Brush.Parse("#C9D6EA"), FontSize = 10 } } });
                 var card = new Button { Name = "project-open-" + p.Id, Width = 176, Height = 84, Padding = new Thickness(0), CornerRadius = new CornerRadius(8), ClipToBounds = true, Background = Brushes.Transparent,
-                    BorderBrush = Brush.Parse("#553F7FD0"), BorderThickness = new Thickness(1), HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch, Content = face };
+                    BorderBrush = Edge, BorderThickness = new Thickness(1), HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch, Content = face };
                 ToolTip.SetTip(card, "Projekte öffnen"); Avalonia.Automation.AutomationProperties.SetName(card, $"{p.Name} öffnen");
                 card.Click += (_, _) => Show("projects");
                 Hover(card); _deskProjects.Children.Add(card);

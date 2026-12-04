@@ -27,7 +27,7 @@ public sealed class UserSettings
     public static readonly string[] Styles = ["trendo", "windows", "mac", "linux"]; // Gold (Wunsch 02.11.2026: Gold statt Blau)
     /// <summary>Stand des Aussehens: ab 2 ist Gold die Vorgabe – frühere Vorgabe Blau wird einmalig umgestellt.</summary>
     public int LookVersion { get; set; }
-    public string Wallpaper { get; set; } = "orbit";
+    public string Wallpaper { get; set; } = "graphit"; // T-0816 (D4): ruhiger Standard, die bisherigen Hintergründe bleiben wählbar
     public bool WallpaperByTime { get; set; }
     /// <summary>Akzentfarbe folgt dem Hintergrund (Orbit, Abendrot und Bergsee → Blau, Morgen → Bernstein, Polarlicht → Türkis, Wellen → Violett).</summary>
     public bool AccentFromWallpaper { get; set; }
@@ -120,7 +120,7 @@ public sealed class UserSettings
     public static double ClampScale(double v) => UiScales.OrderBy(x => Math.Abs(x - v)).First();
 
     public static readonly string[] Themes = ["dunkel", "hell", "kontrast", "system"];
-    public static readonly string[] Wallpapers = ["orbit", "abendrot", "bergsee-nacht", "polarlicht", "wellen", "morgen"];
+    public static readonly string[] Wallpapers = ["graphit", "gold-orbit", "orbit", "abendrot", "bergsee-nacht", "polarlicht", "wellen", "morgen"];
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
     public static string PathIn(string dataRoot) => Path.Combine(dataRoot, "settings.json");
@@ -151,11 +151,11 @@ public sealed class UserSettings
 
     public static string AccentFor(string wallpaper) => wallpaper switch
     {
-        "morgen" => "#F59E0B", "polarlicht" => "#22C3A6", "wellen" => "#8B5CF6", _ => "#2F86F6",
+        "graphit" or "gold-orbit" => "#C9A227", "morgen" => "#F59E0B", "polarlicht" => "#22C3A6", "wellen" => "#8B5CF6", _ => "#2F86F6",
     };
 
     /// <summary>Farbe, die gerade gilt: passend zum Hintergrund oder selbst gewählt.</summary>
     public string EffectiveAccent(DateTime now) => AccentFromWallpaper ? AccentFor(CurrentWallpaper(now)) : Accent;
 
-    public string CurrentWallpaper(DateTime now) => WallpaperByTime ? WallpaperFor(now) : (Wallpapers.Contains(Wallpaper) ? Wallpaper : "orbit");
+    public string CurrentWallpaper(DateTime now) => WallpaperByTime ? WallpaperFor(now) : (Wallpapers.Contains(Wallpaper) ? Wallpaper : "graphit");
 }

@@ -84,7 +84,7 @@ public partial class MainWindow
         var vals = Pick("tabelle-pivot-values", heads, _shPivot.Values - l);
         var agg = Pick("tabelle-pivot-agg", SheetPivot.AggLabels, (int)_shPivot.Agg);
         var msg = new TextBlock { Name = "tabelle-pivot-msg", Foreground = Brush.Parse("#F87171"), FontSize = 12, TextWrapping = TextWrapping.Wrap };
-        var go = new Button { Name = "tabelle-pivot-go", Content = "Pivot-Tabelle erstellen", Background = Accent, Foreground = Brushes.White, Focusable = false, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var go = new Button { Name = "tabelle-pivot-go", Content = "Pivot-Tabelle erstellen", Background = Accent, Foreground = OnAccent, Focusable = false, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
         go.Click += (_, _) =>
         {
             // Auswahl beim Klick lesen (SelectionChanged kann noch ausstehen)

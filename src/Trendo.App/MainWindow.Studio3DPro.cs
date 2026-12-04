@@ -135,7 +135,7 @@ public partial class MainWindow
         {
             var (step, done, why) = prog[i]; var on = step.Id == _step3d; var id = step.Id;
             var b = new Button { Name = "3d-step-" + step.Id, Content = (done ? "✓ " : $"{i + 1} ") + step.Label, FontSize = 12.5, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 4, 6), CornerRadius = new CornerRadius(14),
-                Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : done ? Brush.Parse("#2FBF71") : Text, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+                Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : done ? Brush.Parse("#2FBF71") : Text, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
             ToolTip.SetTip(b, step.Hint + " – " + why);
             b.Click += (_, _) => { _step3d = id; Show("3d"); };
             bar.Children.Add(b);

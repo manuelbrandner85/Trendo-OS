@@ -48,7 +48,7 @@ public partial class MainWindow
     private Control XrView()
     {
         var (mesh, info, det, err) = XrLoad();
-        Button Btn(string name, string label, Action go, bool accent = false) { var b = new Button { Name = name, Content = label, Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 4, 4) }; if (accent) { b.Background = Accent; b.Foreground = Brushes.White; } b.Click += (_, _) => go(); return b; }
+        Button Btn(string name, string label, Action go, bool accent = false) { var b = new Button { Name = name, Content = label, Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 4, 4) }; if (accent) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => go(); return b; }
         // Kopf: Datei
         var bar = new WrapPanel { Name = "xr-bar" };
         var file = Field("xr-file-path", "3D-Modell (.glb, .gltf, .obj, .stl)", 320, XrFile); bar.Children.Add(file);

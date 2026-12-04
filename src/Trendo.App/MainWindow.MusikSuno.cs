@@ -88,7 +88,7 @@ public partial class MainWindow
         var tabs = new WrapPanel();
         Button Tab(string name, string label, bool on, Action a)
         {
-            var b = new Button { Name = name, Content = label, Padding = new Thickness(14, 5), Margin = new Thickness(0, 0, 4, 4), CornerRadius = new CornerRadius(14), Background = on ? Accent : Brush.Parse("#22FFFFFF"), Foreground = on ? Brushes.White : Text, BorderThickness = new Thickness(0) };
+            var b = new Button { Name = name, Content = label, Padding = new Thickness(14, 5), Margin = new Thickness(0, 0, 4, 4), CornerRadius = new CornerRadius(14), Background = on ? Accent : Brush.Parse("#22FFFFFF"), Foreground = on ? OnAccent : Text, BorderThickness = new Thickness(0) };
             b.Click += (_, _) => { a(); Show(MS); };
             return b;
         }

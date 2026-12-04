@@ -49,7 +49,7 @@ public partial class MainWindow
         var pos = new ComboBox { Name = "ve-title-pos", HorizontalAlignment = HorizontalAlignment.Stretch, ItemsSource = new[] { "Unten", "Mitte", "Oben" }, SelectedIndex = fx.TitlePos switch { "mitte" => 1, "oben" => 2, _ => 0 } };
         sp.Children.Add(pos);
         var size = S("ve-title-size", "Schriftgröße", 0.5, 3, fx.TitleSize);
-        var apply = new Button { Name = "ve-pro-apply", Content = "Farbe, Ton, Übergang und Titel übernehmen", Background = Accent, Foreground = Brushes.White, Margin = new Thickness(0, 4, 0, 0) };
+        var apply = new Button { Name = "ve-pro-apply", Content = "Farbe, Ton, Übergang und Titel übernehmen", Background = Accent, Foreground = OnAccent, Margin = new Thickness(0, 4, 0, 0) };
         apply.Click += (_, _) => ProgramRun(VK, () => d.Edit("Stück einstellen", x =>
         {
             VideoPro.SetFx(x, c.Id, new VideoPro.ClipFx(Math.Round(bri.Value, 3), Math.Round(con.Value, 3), Math.Round(sat.Value, 3), Math.Round(warm.Value, 3),

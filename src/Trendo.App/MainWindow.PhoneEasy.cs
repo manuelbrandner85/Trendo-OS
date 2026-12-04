@@ -240,7 +240,7 @@ public partial class MainWindow
     Button BigButton(string name, string text, Func<Task> click, bool primary = true)
     {
         var b = new Button { Name = name, Content = text, FontSize = 15, Padding = new Thickness(18, 10), Margin = new Thickness(0, 0, 8, 8), CornerRadius = new CornerRadius(10),
-            Background = primary ? Accent : Brushes.Transparent, Foreground = primary ? Brushes.White : Text };
+            Background = primary ? Accent : Brushes.Transparent, Foreground = primary ? OnAccent : Text };
         b.Click += async (_, _) => { await click(); };
         return b;
     }

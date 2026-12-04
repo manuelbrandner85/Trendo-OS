@@ -98,7 +98,7 @@ public sealed partial class MainWindow
     {
         if (c is not Button b) return;
         b.CornerRadius = new CornerRadius(_style == "linux" ? 6 : _style == "mac" ? 6 : 4);
-        if (suggested) { b.Background = Accent; b.Foreground = Brushes.White; b.BorderThickness = new Thickness(0); return; }
+        if (suggested) { b.Background = Accent; b.Foreground = OnAccent; b.BorderThickness = new Thickness(0); return; }
         b.Background = Brushes.Transparent; b.BorderThickness = new Thickness(0); b.Foreground = Text;
     }
 

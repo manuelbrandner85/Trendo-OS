@@ -92,7 +92,7 @@ public partial class MainWindow
     {
         var emails = Mail.Contacts().Where(c => c.Email.Trim().Length > 0 && d.Recipient.Contains(c.Name.Trim().Length > 0 ? c.Name.Trim() : "\u0000", StringComparison.OrdinalIgnoreCase)).Select(c => c.Email.Trim()).Distinct().ToList();
         var to = new TextBox { Name = "letter-send-to", Text = string.Join(", ", emails), PlaceholderText = "E-Mail-Adresse des Empfängers (kannst du auch im Mailprogramm eintragen)", MinWidth = 300 };
-        var mail = new Button { Name = "letter-send-mail", Content = "Per E-Mail senden …", Background = Accent, Foreground = Brushes.White, Padding = new Thickness(12, 6) };
+        var mail = new Button { Name = "letter-send-mail", Content = "Per E-Mail senden …", Background = Accent, Foreground = OnAccent, Padding = new Thickness(12, 6) };
         ToolTip.SetTip(mail, "Öffnet dein Mailprogramm mit dem Brief als PDF im Anhang – dort prüfst du und klickst auf „Senden“");
         mail.Click += (_, _) =>
         {
@@ -186,14 +186,14 @@ public partial class MainWindow
         Button Nav(string name, string label, int to, bool primary = false)
         {
             var b = new Button { Name = name, Content = label, Padding = new Thickness(14, 6), Margin = new Thickness(0, 8, 6, 0), CornerRadius = new CornerRadius(10) };
-            if (primary) { b.Background = Accent; b.Foreground = Brushes.White; }
+            if (primary) { b.Background = Accent; b.Foreground = OnAccent; }
             b.Click += (_, _) => { _letterStep = to; _letterMsg = to switch { 1 => "Schritt 1 von 3: Was möchtest du schreiben?", 2 => "Schritt 2 von 3: Von wem an wen?", _ => "Schritt 3 von 3: Text und Design – dann „Fertig“." }; Show("brief"); }; return b; // sichtbar, wo man ist
         }
         var wiz = new WrapPanel { Name = "letter-wizard" };
         foreach (var (n, label) in new[] { (1, "1  Was?"), (2, "2  An wen?"), (3, "3  Text & Design") })
         {
             var on = !_letterAll && _letterStep == n;
-            var b = new Button { Name = $"letter-wiz-tab-{n}", Content = label, Padding = new Thickness(14, 6), Margin = new Thickness(0, 0, 6, 6), CornerRadius = new CornerRadius(16), Background = on ? Accent : TileBg, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
+            var b = new Button { Name = $"letter-wiz-tab-{n}", Content = label, Padding = new Thickness(14, 6), Margin = new Thickness(0, 0, 6, 6), CornerRadius = new CornerRadius(16), Background = on ? Accent : TileBg, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
             var nn = n; b.Click += (_, _) => { _letterStep = nn; _letterAll = false; Show("brief"); }; wiz.Children.Add(b);
         }
         var all = new CheckBox { Name = "letter-wiz-all", Content = "Alles auf einer Seite", IsChecked = _letterAll, Foreground = Text, Margin = new Thickness(6, 0, 6, 6) };
@@ -362,7 +362,7 @@ public partial class MainWindow
         s3.Children.Add(new WrapPanel { Margin = new Thickness(0, 8, 0, 0), Children = { check, Sp(improve), Sp(reset) } });
         s3.Children.Add(issues); s3.Children.Add(suggestion);
         s3.Children.Add(FieldLabel("Design")); s3.Children.Add(LetterDesignBox(d)); // Wunsch 02.11.2026: Bewerbung & Co. zeitgemäß gestalten
-        var done = new Button { Name = "letter-wiz-done", Content = "✓ Fertig – Brief speichern", Padding = new Thickness(18, 8), Margin = new Thickness(0, 10, 6, 0), CornerRadius = new CornerRadius(10), Background = Accent, Foreground = Brushes.White, FontWeight = FontWeight.SemiBold };
+        var done = new Button { Name = "letter-wiz-done", Content = "✓ Fertig – Brief speichern", Padding = new Thickness(18, 8), Margin = new Thickness(0, 10, 6, 0), CornerRadius = new CornerRadius(10), Background = Accent, Foreground = OnAccent, FontWeight = FontWeight.SemiBold };
         done.Click += async (_, _) => await SafeSave(pdf.IsEnabled, "Fertig – gespeichert");
         s3.Children.Add(new WrapPanel { Children = { Nav("letter-wiz-back-3", "← Zurück", 2), done } });
         form.Children.Insert(1, msg);

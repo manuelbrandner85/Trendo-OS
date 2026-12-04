@@ -1,0 +1,61 @@
+    0 Fehler
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0816 D13: ohne Projekte keine leere Karte – nur ein einzelner ruhiger Knopf; der Desktop-Hinweis ist kurz und erklärt sich im Hinweis [FAIL]
+      leere Projektkarte hat keine Fläche mehr
+      Stack Trace:
+        %TEMP%\t0816a-alt\tests\Trendo.App.Tests\T0816DesignUiTests.cs(88,0): at Trendo.App.Tests.T0816Design_Ui.Leere_Startseite_dezent()
+    T-0816 D13: keine Profilkarte unten links; das Profilsymbol oben öffnet die Einstellungen und nennt sich für Screenreader [FAIL]
+      Assert.Null() Failure: Value is not null
+      Expected: null
+      Actual:   Button { ActualThemeVariant = Dark, Background = Transparent, BackgroundSizing = CenterBorder, BorderBrush = Transparent, BorderThickness = 0,0,0,0, ··· }
+      Stack Trace:
+        %TEMP%\t0816a-alt\tests\Trendo.App.Tests\T0816DesignUiTests.cs(71,0): at Trendo.App.Tests.T0816Design_Ui.Profil_nur_oben()
+    T-0816 D2: Schrift und Symbole auf Gold erreichen überall mindestens 4,5 : 1 (Startseite, Einstellungen, Projekte, Office, KI, Werkzeuge, Brief) [FAIL]
+      start: Symbol  #FFFFFF auf #B38B22 = 3,17 : 1
+      start: Symbol  #9FC8FF auf #7D6A3C = 3,05 : 1
+      start: „Start“ #ECEDEF auf #7D6A3C = 4,48 : 1
+      settings: Symbol  #FFFFFF auf #B38B22 = 3,17 : 1
+      settings: Symbol  #6959BB auf #B38B22 = 1,77 : 1
+      settings: „Einstellungen“ #FFFFFF auf #B38B22 = 3,17 : 1
+      settings: Symbol  #ECEDEF auf #B38B22 = 2,70 : 1
+      settings: „Aussehen“ #ECEDEF auf #B38B22 = 2,70 : 1
+      settings: „• Dunkel Premium“ #ECEDEF auf #B38B22 = 2,70 : 1
+      settings: „• Trendo“ #ECEDEF auf #B38B22 = 2,70 : 1
+      settings: „Trendo-Desktop mit Gold, Seitenspalten und Dock“ #A3A6AD auf #B38B22 = 1,30 : 1
+      projects: Symbol  #FFFFFF auf #B38B22 = 3,17 : 1
+      projects: Symbol  #4869B6 auf #B38B22 = 1,67 : 1
+      projects: „Projekte“ #FFFFFF auf #B38B22 = 3,17 : 1
+      projects: „＋ Projekt anlegen“ #FFFFFF auf #B38B22 = 3,17 : 1
+      projects: Symbol  #ECEDEF auf #B38B22 = 2,70 : 1
+      projects: „Aussehen“ #ECEDEF auf #B38B22 = 2,70 : 1
+      projects: „• Dunkel Premium“ #ECEDEF auf #B38B22 = 2,70 : 1
+      projects: „• Trendo“ #ECEDEF auf #B38B22 = 2,70 : 1
+      projects: „Trendo-Desktop mit Gold, Seitenspalten und Dock“ #A3A6AD auf #B38B22 = 1,30 : 1
+      office: Symbol  #FFFFFF auf #B38B22 = 3,17 : 1
+      office: Symbol  #4869B6 auf #B38B22 = 1,67 : 1
+      office: „Texte & Tabellen“ #FFFFFF auf #B38B22 = 3,17 : 1
+      office: „Los“ #FFFFFF auf #B38B22 = 3,17 : 1
+      office: „＋ Projekt anlegen“ #FFFFFF auf #B38B22 = 3,17 : 1
+      office: Symbol  #ECEDEF auf #B38B22 = 2,70 : 1
+      office: „Aussehen“ #ECEDEF auf #B38B22 = 2,70 : 1
+      office: „• Dunkel Premium“ #ECEDEF auf #B38B22 = 2,70 : 1
+      office: „• Trendo“ #ECEDEF auf #B38B22 = 2,70 : 1
+      office: „Trendo-Desktop mit Gold, Seitenspalten und Dock“ #A3A6AD auf #B38B22 = 1,30 : 1
+      ki: Symbol  #FFFFFF auf #B38B22 = 3,17 : 1
+      ki: Symbol  #3786A1 auf #B38B22 = 1,30 : 1
+      ki: „KI-Zentrale“ #FFFFFF auf #B38B22 = 3,17 : 1
+      ki: „KI einrichten“ #FFFFFF auf #B38B22 = 3,17 : 1
+      ki: „Los“ #FFFFFF auf #B38B22 = 3,17 : 1
+      ki: „＋ Projekt anlegen“ #FFFFFF auf #B38B22 = 3,17 : 1
+      ki: Symbol  #ECEDEF auf #B38B22 = 2,70 : 1
+      ki: „Aussehen“ #ECEDEF auf #B38B22 = 2,70 : 1
+      ki: „• Dunkel Premium“ #ECEDEF auf #B38B22 = 2,70 : 1
+      ki: „• Trendo“ #ECEDEF auf #B38B22 = 2,70 : 1
+      Stack Trace:
+        %TEMP%\t0816a-alt\tests\Trendo.App.Tests\T0816DesignUiTests.cs(59,0): at Trendo.App.Tests.T0816Design_Ui.Schrift_auf_Gold_ist_lesbar()
+  Finished:    Trendo.App.Tests (ID = 'c193617cc9cd8606a0104cce96c78ef27ca7d37b9060447abfc374a198e4419b')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 3, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 46,579s

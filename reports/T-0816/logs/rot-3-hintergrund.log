@@ -1,0 +1,8 @@
+Actual:   "orbit"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0816LeisteKern.Ruhiger_Standard_Hintergrund() in %TEMP%\trendo-auftrag-T-0816a\tests\Trendo.Core.Tests\T0816LeisteKernTests.cs:line 56
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Fehler!      : Fehler:     1, erfolgreich:    13, übersprungen:     0, gesamt:    14, Dauer: 23 ms - Trendo.Core.Tests.dll (net10.0)

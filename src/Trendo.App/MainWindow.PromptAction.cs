@@ -178,7 +178,7 @@ public partial class MainWindow
         bool InBar(Button b) => Avalonia.LogicalTree.LogicalExtensions.GetLogicalAncestors(b).Any(a => ReferenceEquals(a, bar)) || b.Name is { } n && n.StartsWith("auftrag-", StringComparison.Ordinal);
         var pageGold = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(root).OfType<Button>().Any(b => !ReferenceEquals(b, go) && !InBar(b) && b.IsEffectivelyVisible && IsGold(b));
         if (pageGold) { go.Background = Brushes.Transparent; go.BorderBrush = Edge; go.BorderThickness = new Avalonia.Thickness(1); go.Foreground = Text; go.Classes.Set("ruhig", true); }
-        else { go.Background = Accent; go.ClearValue(Button.BorderBrushProperty); go.ClearValue(Button.BorderThicknessProperty); go.Foreground = Brushes.White; go.Classes.Set("ruhig", false); }
+        else { go.Background = Accent; go.ClearValue(Button.BorderBrushProperty); go.ClearValue(Button.BorderThicknessProperty); go.Foreground = OnAccent; go.Classes.Set("ruhig", false); }
     }
 
     /// <summary>E1 (T-0616, freigegeben 14.11.2026): ein Knopf „KI ▾“ neben „Los“ statt einer Reihe von KI-Knöpfen – im Klappmenü Claude, Markierung an Claude,
@@ -265,7 +265,7 @@ public partial class MainWindow
         ability.MaxHeight = 18;
 
         // Wunsch 01.11.2026: einfach – Wunsch eintippen, „Los“ (oder Enter); Trendo plant und erledigt es, fragt nur bei Bedarf, am Ende „Behalten? Ja / Nein“
-        var check = new Button { Name = "auftrag-pruefen", Content = "Los", Height = 32, MinWidth = 88, Background = Accent, Foreground = Brushes.White };
+        var check = new Button { Name = "auftrag-pruefen", Content = "Los", Height = 32, MinWidth = 88, Background = Accent, Foreground = OnAccent };
         ToolTip.SetTip(check, "Trendo plant und erledigt deinen Wunsch. Rückfragen nur, wenn nötig – am Ende entscheidest du: behalten oder nicht.");
         AutomationProperties.SetName(check, "Auftrag prüfen");
         var cancel = new Button { Name = "auftrag-abbrechen", Content = "Abbrechen", Height = 32, MinWidth = 104 };
@@ -274,7 +274,7 @@ public partial class MainWindow
         AutomationProperties.SetName(approve, "Diesen einen Vorgang freigeben");
         var answer = new Button { Name = "auftrag-antworten", Content = "Antwort übernehmen", Height = 32, MinWidth = 156, IsVisible = false };
         AutomationProperties.SetName(answer, "Antwort auf die Rückfrage übernehmen");
-        var go = new Button { Name = "auftrag-los", Content = "Los", Height = 32, MinWidth = 72, Background = Accent, Foreground = Brushes.White, IsVisible = false };
+        var go = new Button { Name = "auftrag-los", Content = "Los", Height = 32, MinWidth = 72, Background = Accent, Foreground = OnAccent, IsVisible = false };
         AutomationProperties.SetName(go, "Plan ausführen");
         var undo = new Button { Name = "auftrag-rueckgaengig", Content = "Rückgängig", Height = 32, MinWidth = 110 };
         AutomationProperties.SetName(undo, "Letzte Fassung zurückholen");

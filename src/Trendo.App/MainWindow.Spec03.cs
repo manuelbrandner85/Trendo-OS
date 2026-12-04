@@ -192,7 +192,7 @@ public partial class MainWindow
             foreach (var (t, l) in new[] { ("fest", "Festlager"), ("los", "Loslager"), ("einspannung", "Einspannung") })
             {
                 var tt = t; var on = FrameState.SupportType == t;
-                var b = new Button { Name = "tk-opt-support-" + t, Content = l, FontSize = 11, Width = 109, Padding = new Thickness(6, 3), Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(1), Focusable = false };
+                var b = new Button { Name = "tk-opt-support-" + t, Content = l, FontSize = 11, Width = 109, Padding = new Thickness(6, 3), Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(1), Focusable = false };
                 b.Click += (_, _) => { FrameState.SupportType = tt; Show(TK); }; opts.Children.Add(b);
             }
         }
@@ -201,7 +201,7 @@ public partial class MainWindow
             foreach (var (t, l) in new[] { ("strecke", "Streckenlast"), ("einzel", "Einzellast") })
             {
                 var tt = t; var on = FrameState.LoadKind == t;
-                var b = new Button { Name = "tk-opt-load-" + t, Content = l, FontSize = 11, Width = 109, Padding = new Thickness(6, 3), Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(1), Focusable = false };
+                var b = new Button { Name = "tk-opt-load-" + t, Content = l, FontSize = 11, Width = 109, Padding = new Thickness(6, 3), Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(1), Focusable = false };
                 b.Click += (_, _) => { FrameState.LoadKind = tt; Show(TK); }; opts.Children.Add(b);
             }
             opts.Children.Add(new TextBlock { Text = FrameState.LoadKind == "strecke" ? "Wert (kN/m)" : "Wert (kN)", FontSize = 10, Foreground = Muted });

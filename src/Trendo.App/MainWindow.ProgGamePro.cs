@@ -42,7 +42,7 @@ public partial class MainWindow
         {
             var on = r.Id == rigor; var id = r.Id;
             var b = new Button { Name = "game-rigor-" + r.Id, Content = r.Label, FontSize = 12, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 6), CornerRadius = new CornerRadius(14),
-                Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+                Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
             b.Click += (_, _) => { if (id != GameFlow.RigorOf(d.Data)) ProgramRun(GK, () => GameSetRigor(d, id)); };
             ToolTip.SetTip(b, r.Hint + " Prüfungen: " + string.Join(", ", GameFlow.Checks(r.Id)) + ".");
             rigRow.Children.Add(b);

@@ -17,7 +17,7 @@ public sealed partial class MainWindow
 {
     private readonly Image _wallImg = new() { Name = "wallpaper" };
     private readonly Image _blurImg = new();
-    private string _wallName = "orbit";
+    private string _wallName = "graphit";
     private bool _reopening;
     private readonly StackPanel _hintHost = new() { Name = "hint-host" };
 
@@ -55,6 +55,16 @@ public sealed partial class MainWindow
     internal static IBrush PageSurface => Brush.Parse(C("#F21A1A1A", "#F7F4F7FC"));
     /// <summary>V-17 (T-0700): Schrift auf einer gewählten (goldenen) Kachel – dunkel, damit sie lesbar bleibt (vorher Gold auf Gold).</summary>
     internal static readonly IBrush OnGold = Brush.Parse("#FF1B1B1B"); // T-0788: unveränderlich – darf in jedem Thread entstehen (ClaudeRunProcess löst den statischen Aufbau von MainWindow auch außerhalb der Oberfläche aus)
+    /// <summary>T-0816 (D2): Schrift auf der Akzentfläche (Gold-Knöpfe, gewählte Einträge). Gemessen statt geraten: dunkel, solange das mindestens 4,5 : 1 ergibt
+    /// (Gold #B38B22: 5,6 : 1 statt 3,1 : 1 mit Weiß), sonst die stärkere Farbe – gilt auch für die anderen wählbaren Akzente.</summary>
+    internal static IBrush OnAccent => Accent is ISolidColorBrush { Color: var c } ? Trendo.Core.Sys.A11y.TextOn($"#{c.R:X2}{c.G:X2}{c.B:X2}") switch
+    {
+        Trendo.Core.Sys.A11y.OnAccentDark => OnGold,
+        "#000000" => OnBlack,
+        _ => OnWhite,
+    } : OnGold;
+    static readonly IBrush OnBlack = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Colors.Black);
+    static readonly IBrush OnWhite = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Colors.White);
     internal static readonly IBrush OnGoldMuted = Brush.Parse("#C21B1B1B"); // T-0788: unveränderlich – darf in jedem Thread entstehen (ClaudeRunProcess löst den statischen Aufbau von MainWindow auch außerhalb der Oberfläche aus)
 
     /// <summary>Für Tests: statt Windows zu fragen, ob es hell eingestellt ist.</summary>
@@ -309,7 +319,7 @@ public sealed partial class MainWindow
         sections.Children.Add(Section("farbe", "Akzentfarbe", new StackPanel { Spacing = 6, Children = { colors, auto } }));
 
         var walls = new WrapPanel();
-        foreach (var (id, label) in new[] { ("gold-orbit", "Gold-Orbit"), ("orbit", "Orbit"), ("abendrot", "Abendrot"), ("bergsee-nacht", "Bergsee"), ("polarlicht", "Polarlicht"), ("wellen", "Wellen"), ("morgen", "Morgen") })
+        foreach (var (id, label) in new[] { ("graphit", "Graphit (ruhig)"), ("gold-orbit", "Gold-Orbit"), ("orbit", "Orbit"), ("abendrot", "Abendrot"), ("bergsee-nacht", "Bergsee"), ("polarlicht", "Polarlicht"), ("wellen", "Wellen"), ("morgen", "Morgen") })
         {
             var on = !_settings.WallpaperByTime && _settings.Wallpaper == id;
             var b = new Button { Name = "wall-" + id, Margin = new Thickness(0, 0, 10, 10), Padding = new Thickness(3), BorderBrush = on ? Accent : Brushes.Transparent, BorderThickness = new Thickness(2), Background = Brushes.Transparent, CornerRadius = new CornerRadius(8),
@@ -345,7 +355,7 @@ public sealed partial class MainWindow
         foreach (var (id, label) in new[] { ("normal", "Normal"), ("kompakt", "Kompakt") })
         {
             var on = (_settings.Density ?? "normal") == id;
-            var b = new Button { Name = "density-" + id, Content = label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 6), Foreground = on ? Brushes.White : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+            var b = new Button { Name = "density-" + id, Content = label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 6), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
             b.Click += (_, _) => { _settingsSection = "bedienung"; _settings.Density = id; SaveSettings(); ApplyDensity(); Show("settings"); };
             density.Children.Add(b);
         }

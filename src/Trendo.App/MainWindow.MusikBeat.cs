@@ -82,7 +82,7 @@ public partial class MainWindow
             Bpm = (double)(bpm.Value ?? 128), Bars = (int)(bars.Value ?? 4), Swing = Math.Round(swing.Value, 2), Chord = (chord.Text ?? "").Trim(),
             Arp = MsBeatPattern.Arp with { On = arpOn.IsChecked == true, Mode = modes[Math.Max(0, arpMode.SelectedIndex)].Item1, Octaves = (int)(arpOct.Value ?? 2), Chord = (chord.Text ?? "").Trim() },
         };
-        var save = new Button { Name = "ms-beat-save", Content = "Als Lied speichern (WAV)", Background = Accent, Foreground = Brushes.White };
+        var save = new Button { Name = "ms-beat-save", Content = "Als Lied speichern (WAV)", Background = Accent, Foreground = OnAccent };
         save.Click += (_, _) =>
         {
             try { Read(); MsBeatSave((title.Text ?? "").Trim()); }

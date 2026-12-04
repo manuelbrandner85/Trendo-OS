@@ -353,7 +353,7 @@ public partial class MainWindow
         Button B(string name, string label, Action run, bool primary = false)
         {
             var b = new Button { Name = name, Content = label, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 4) };
-            if (primary) { b.Background = Accent; b.Foreground = Brushes.White; }
+            if (primary) { b.Background = Accent; b.Foreground = OnAccent; }
             b.Click += (_, _) => ProgramRun(key, run);
             return b;
         }
@@ -873,7 +873,7 @@ public partial class MainWindow
         var keep = gold.FirstOrDefault(b => b.Name == "prog-first-step") ?? gold.FirstOrDefault(b => !Inside(b)) ?? gold.FirstOrDefault(b => b.Classes.Contains("haupt") && b.IsVisible);
         foreach (var b in gold) if (!ReferenceEquals(b, keep)) QuietGold(b);
         // die Akzentklasse (Fluent-Akzent) wird zur goldenen Fläche – keine Klasse „accent“ mehr in der Hülle
-        if (keep is not null && keep.Classes.Contains("accent")) { keep.Classes.Remove("accent"); keep.Background = Accent; keep.Foreground = Brushes.White; }
+        if (keep is not null && keep.Classes.Contains("accent")) { keep.Classes.Remove("accent"); keep.Background = Accent; keep.Foreground = OnAccent; }
     }
 
     /// <summary>V-02: Eigenschaften-Spalte zeigen, auch wenn sie in „Einfach“ eingeklappt oder von Hand ausgeblendet ist (für erste Schritte wie „Namen eingeben“).</summary>
@@ -925,7 +925,7 @@ public partial class MainWindow
     {
         var key = spec.Key;
         var go = new Button { Name = "prog-first-step", Content = step.Label, FontSize = 16, FontWeight = FontWeight.SemiBold, Padding = new Thickness(26, 12), CornerRadius = new CornerRadius(10), HorizontalAlignment = HorizontalAlignment.Center,
-            Background = Accent, Foreground = Brushes.White, BorderThickness = new Thickness(0) };
+            Background = Accent, Foreground = OnAccent, BorderThickness = new Thickness(0) };
         go.Click += (_, _) => ProgramRun(key, () => step.Run(d));
         return new Border { Name = "prog-first", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, FirstStepLift), MaxWidth = 460, Padding = new Thickness(26, 20), CornerRadius = new CornerRadius(14),
             Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), BoxShadow = CardShadow,
@@ -1027,7 +1027,7 @@ public partial class MainWindow
         if (!(ProgramIntroOn || _introAsked.Contains(key)) || _settings.SeenHints.Contains(id)) return null;
         var steps = ProgramIntroSteps(); var i = Math.Clamp(_introStep.GetValueOrDefault(key), 0, steps.Length - 1);
         void Done() { _introStep.Remove(key); _introAsked.Remove(key); if (!_settings.SeenHints.Contains(id)) { _settings.SeenHints.Add(id); SaveSettings(); } Show(key); }
-        var next = new Button { Name = "prog-intro-next", Content = i < steps.Length - 1 ? "Weiter" : "Fertig", Background = Accent, Foreground = Brushes.White, Padding = new Thickness(12, 4) };
+        var next = new Button { Name = "prog-intro-next", Content = i < steps.Length - 1 ? "Weiter" : "Fertig", Background = Accent, Foreground = OnAccent, Padding = new Thickness(12, 4) };
         next.Click += (_, _) => { if (i < steps.Length - 1) { _introStep[key] = i + 1; Show(key); } else Done(); };
         var skip = new Button { Name = "prog-intro-skip", Content = "Überspringen", Padding = new Thickness(12, 4), Background = Brushes.Transparent };
         ToolTip.SetTip(skip, "Die Einführung kommt über „Hilfe“ → „Einführung“ wieder");
@@ -1450,7 +1450,7 @@ public partial class MainWindow
 
         // Projektdaten
         var json = new TextBox { Name = "prog-data-text", Text = d.Data.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }), AcceptsReturn = true, FontFamily = new FontFamily("Consolas, Cascadia Mono, monospace"), FontSize = 12, Width = 560, Height = 380, TextWrapping = TextWrapping.NoWrap };
-        var apply = new Button { Name = "prog-data-apply", Content = "Übernehmen", Background = Accent, Foreground = Brushes.White, Padding = new Thickness(12, 6) };
+        var apply = new Button { Name = "prog-data-apply", Content = "Übernehmen", Background = Accent, Foreground = OnAccent, Padding = new Thickness(12, 6) };
         apply.Click += (_, _) => ProgramRun(key, () => { d.ReplaceData(json.Text ?? ""); _progMsg[key] = "Projektdaten übernommen – „Rückgängig“ stellt den alten Stand her."; });
 
         return [

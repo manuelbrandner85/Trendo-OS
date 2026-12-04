@@ -47,7 +47,7 @@ public partial class MainWindow
         {
             var kk = k; var on = k == _kiLibKind;
             var b = new Button { Name = "kilib-kind-" + k, Content = $"{name} ({KiLibrary.OfKind(k).Count()})", Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(12, 6), CornerRadius = new CornerRadius(16),
-                Background = on ? Accent : Brush.Parse("#22FFFFFF"), Foreground = on ? Brushes.White : Text };
+                Background = on ? Accent : Brush.Parse("#22FFFFFF"), Foreground = on ? OnAccent : Text };
             b.Click += (_, _) => KiLibraryShow(kk);
             kinds.Children.Add(b);
         }

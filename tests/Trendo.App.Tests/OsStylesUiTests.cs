@@ -326,7 +326,8 @@ public class OsStyles_Ui
             // T-0686 (V-02/V-03): im leeren Dokument ist der erste Schritt („Foto öffnen“) die eine hervorgehobene Aktion – „Speichern“ wird es, sobald etwas da ist
             Assert.True(MainWindow.IsGold(w.Find<Button>("prog-first-step"))); Assert.False(MainWindow.IsGold(w.Find<Button>("prog-save")));
             w.ProgramActive("bild")!.Edit("Mal-Ebene", x => Trendo.Core.Media.ImageDoc.AddPaint(x)); w.Show("bild"); Pump();
-            var save = w.Find<Button>("prog-save"); Assert.Same(Avalonia.Media.Brushes.White, save.Foreground); // empfohlene Aktion: Akzentfläche, weiße Schrift
+            var save = w.Find<Button>("prog-save"); Assert.Same(MainWindow.OnAccent, save.Foreground); // empfohlene Aktion: Akzentfläche; T-0816 (D2): Schrift nach Kontrast, auf Gold dunkel statt weiß
+            Assert.True(Trendo.Core.Sys.A11y.Contrast(((Avalonia.Media.ISolidColorBrush)save.Foreground!).Color.ToString()[3..].Insert(0, "#"), ((Avalonia.Media.ISolidColorBrush)save.Background!).Color.ToString()[3..].Insert(0, "#")) >= 4.5);
             Assert.NotNull(w.Find<Button>("prog-mainmenu").Flyout);
             Assert.False(Visible(w, "prog-tabs")); // Reiter erst ab zwei Dokumenten
         }

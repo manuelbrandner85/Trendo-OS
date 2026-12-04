@@ -173,7 +173,7 @@ public partial class MainWindow
         if (open.Count == 0) { if (ask is not null) ask.Content = null; return RunPromptBox(box); }
         if (ask is null) return true; // ohne Platz für die Rückfrage: wie bisher, die Person ergänzt in der Eingabe
         var answer = new TextBox { Name = "studio-task-answer", PlaceholderText = string.Join(", ", open), MinWidth = 320, FontSize = 13 };
-        var go = new Button { Name = "studio-task-go", Content = "Los", Background = Accent, Foreground = Brushes.White, Padding = new Thickness(14, 5) };
+        var go = new Button { Name = "studio-task-go", Content = "Los", Background = Accent, Foreground = OnAccent, Padding = new Thickness(14, 5) };
         void Go()
         {
             var a = (answer.Text ?? "").Trim();

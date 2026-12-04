@@ -278,7 +278,7 @@ public partial class MainWindow
         foreach (var (pro, label) in new[] { (false, "Nur beschreiben"), (true, "Mit eigenem Songtext") })
         {
             var on = _msPro == pro; var p = pro;
-            var b = new Button { Name = "ms-mode-" + (pro ? "profi" : "einfach"), Content = label, Padding = new Thickness(16, 5), CornerRadius = new CornerRadius(14), Background = on ? Accent : Brush.Parse("#22FFFFFF"), Foreground = on ? Brushes.White : Text, BorderThickness = new Thickness(0) };
+            var b = new Button { Name = "ms-mode-" + (pro ? "profi" : "einfach"), Content = label, Padding = new Thickness(16, 5), CornerRadius = new CornerRadius(14), Background = on ? Accent : Brush.Parse("#22FFFFFF"), Foreground = on ? OnAccent : Text, BorderThickness = new Thickness(0) };
             ToolTip.SetTip(b, pro ? "Songtext, Stil, Titel und Stimme selbst festlegen" : "In einem Satz sagen, wie das Lied klingen soll – den Rest macht die KI");
             b.Click += (_, _) => { _msPro = p; Show(MS); };
             modes.Children.Add(b);
@@ -358,7 +358,7 @@ public partial class MainWindow
         sp.Children.Add(MsCoverWorkshopBox()); // M1–M8: Cover nach dem eigenen Original
         if (MsVoiceChoices().Count > 1) sp.Children.Add(MsSingVoiceBox()); // V4: neue Lieder in einer gelernten Stimme
         var go = new Button { Name = "ms-create", Content = "Erstellen", FontSize = 15, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
-            Padding = new Thickness(0, 10), CornerRadius = new CornerRadius(12), Background = Accent, Foreground = Brushes.White, BorderThickness = new Thickness(0), Margin = new Thickness(0, 6, 0, 0) };
+            Padding = new Thickness(0, 10), CornerRadius = new CornerRadius(12), Background = Accent, Foreground = OnAccent, BorderThickness = new Thickness(0), Margin = new Thickness(0, 6, 0, 0) };
         go.Click += (_, _) =>
         {
             Sync();
@@ -431,7 +431,7 @@ public partial class MainWindow
         {
             var song = s; var n = i++; var sel = s.Id == _msSel; var playing = _queue.Current is { } c && string.Equals(c, s.File, StringComparison.OrdinalIgnoreCase);
             var play = new Button { Name = $"ms-play-{n}", Content = playing && !_mPaused ? "⏸" : "▶", Width = 36, Height = 36, CornerRadius = new CornerRadius(18), Padding = new Thickness(0), FontSize = 14,
-                HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = Accent, Foreground = Brushes.White, BorderThickness = new Thickness(0) };
+                HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = Accent, Foreground = OnAccent, BorderThickness = new Thickness(0) };
             play.Click += (_, _) => MsPlay(song);
             var star = new Button { Name = $"ms-star-{n}", Content = s.Favorite ? "★" : "☆", Background = Brushes.Transparent, Foreground = s.Favorite ? Accent : Muted, FontSize = 16, BorderThickness = new Thickness(0) };
             star.Click += (_, _) => { Songs.ToggleFavorite(song.Id); Show(MS); };
@@ -618,7 +618,7 @@ public partial class MainWindow
         var cur = _queue.Current;
         var song = cur is null ? null : Songs.All().FirstOrDefault(x => string.Equals(x.File, cur, StringComparison.OrdinalIgnoreCase));
         var pp = new Button { Name = "ms-player-play", Content = _mPaused || cur is null ? "▶" : "⏸", Width = 40, Height = 40, CornerRadius = new CornerRadius(20), Padding = new Thickness(0), FontSize = 15, IsEnabled = cur is not null,
-            HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = Accent, Foreground = Brushes.White, BorderThickness = new Thickness(0) };
+            HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = Accent, Foreground = OnAccent, BorderThickness = new Thickness(0) };
         pp.Click += (_, _) => { _mPage = MS; MusicTogglePause(); };
         _mTimeL = new TextBlock { Name = "ms-time", Text = Trendo.Core.Media.MusicLibrary.Time(_mPos), Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Width = 44, TextAlignment = TextAlignment.Right };
         _mTimeR = new TextBlock { Name = "ms-duration", Text = Trendo.Core.Media.MusicLibrary.Time(_mDur), Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Width = 44 };

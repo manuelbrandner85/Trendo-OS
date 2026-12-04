@@ -77,7 +77,7 @@ public partial class MainWindow
             if (IconFor(id, iconSize) is { } ico) { ico.HorizontalAlignment = HorizontalAlignment.Center; ico.VerticalAlignment = VerticalAlignment.Center; face.Children.Add(ico); }
         }
         face.Children.Add(new Border { Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0.35, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-            GradientStops = { new GradientStop(Color.Parse("#00040A18"), 0), new GradientStop(Color.Parse(label ? "#E6040A18" : "#66040A18"), 1) } } });
+            GradientStops = { new GradientStop(Color.Parse("#000D0D0F"), 0), new GradientStop(Color.Parse(label ? "#E60D0D0F" : "#660D0D0F"), 1) } } });
         return face;
     }
 
@@ -87,12 +87,17 @@ public partial class MainWindow
         var ids = _settings.DesktopIcons.Where(i => DeskIconInfo(i) is not null).ToList();
         if (ids.Count == 0)
         {
-            var add = SmallOutline("desk-add-hint", "Symbol hinzufügen");
-            add.Click += (_, _) => Show("desktop-symbole");
-            return new Border { Name = "desk-empty", Margin = new Thickness(0, 6), HorizontalAlignment = HorizontalAlignment.Center, Opacity = 0.85,
-                Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = {
-                    new TextBlock { Text = "Dein Desktop ist aufgeräumt. Symbole legst du dir selbst hierher – Rechtsklick oder im Startmenü „Auf den Desktop“.", Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center },
+            // T-0816 (D13): dezente Leerfläche – ein kurzer Satz und ein leiser Knopf; die ausführliche Erklärung steht im Hinweis
+            var add = Flat("desk-add-hint", new TextBlock { Text = "Symbol hinzufügen", Foreground = Text, FontSize = 12, TextDecorations = TextDecorations.Underline }, "Symbol hinzufügen");
+            add.Padding = new Thickness(4, 2); add.Click += (_, _) => Show("desktop-symbole");
+            const string how = "Symbole legst du dir selbst hierher – mit Rechtsklick auf den Desktop oder im Startmenü „Auf den Desktop“.";
+            ToolTip.SetTip(add, how);
+            var empty = new Border { Name = "desk-empty", Margin = new Thickness(0, 2, 0, 8), HorizontalAlignment = HorizontalAlignment.Center, Opacity = 0.8,
+                Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
+                    new TextBlock { Text = "Noch keine Symbole auf dem Desktop.", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
                     add } } };
+            ToolTip.SetTip(empty, how);
+            return empty;
         }
         var wrap = new WrapPanel { Name = "desk-icons" };
         foreach (var id in ids)

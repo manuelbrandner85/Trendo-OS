@@ -28,7 +28,7 @@ public partial class MainWindow
         {
             var on = targets.Contains(t.Id); var id = t.Id;
             var b = new Button { Name = "game-rel-target-" + t.Id, Content = (on ? "✓ " : "") + t.Label, FontSize = 12.5, Padding = new Thickness(12, 5), Margin = new Thickness(0, 0, 6, 6), CornerRadius = new CornerRadius(10),
-                Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+                Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
             ToolTip.SetTip(b, t.Hint);
             b.Click += (_, _) => ProgramRun(GK, () => { var l = GameRelease.TargetsOf(d.Data).ToList(); if (!l.Remove(id)) l.Add(id); d.Edit("Ziele", data => GameRelease.SetTargets(data, l)); _progMsg[GK] = l.Count == 0 ? "Noch kein Ziel gewählt." : "Ziele: " + string.Join(", ", l.Select(GameRelease.Label)); });
             row.Children.Add(b);

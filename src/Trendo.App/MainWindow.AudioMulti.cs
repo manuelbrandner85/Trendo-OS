@@ -134,7 +134,7 @@ public partial class MainWindow
         Button T(string name, string label, string tip, Action act, bool primary = false)
         {
             var b = new Button { Name = name, Content = label, FontSize = 14, MinWidth = 44, Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(8) };
-            if (primary) { b.Background = Accent; b.Foreground = Brushes.White; }
+            if (primary) { b.Background = Accent; b.Foreground = OnAccent; }
             ToolTip.SetTip(b, tip); b.Click += (_, _) => ProgramRun(AUK, act); return b;
         }
         bar.Children.Add(T("au-tp-start", "⏮", "Marke an den Anfang", () => AuSel = default));
@@ -164,7 +164,7 @@ public partial class MainWindow
         var label = new TextBlock { Text = "Absenken um 30 dB", Foreground = Muted, FontSize = 11.5 };
         amount.PropertyChanged += (_, ev) => { if (ev.Property == Slider.ValueProperty) label.Text = $"Absenken um {-amount.Value:0} dB"; };
         sp.Children.Add(label); sp.Children.Add(amount);
-        var go = new Button { Name = "au-spectral-apply", Content = "Bereich absenken", Background = Accent, Foreground = Brushes.White, FontSize = 12 };
+        var go = new Button { Name = "au-spectral-apply", Content = "Bereich absenken", Background = Accent, Foreground = OnAccent, FontSize = 12 };
         go.Click += (_, _) => ProgramRun(AUK, () => AuSpectral(d, Math.Round(amount.Value)));
         sp.Children.Add(go);
         return sp;

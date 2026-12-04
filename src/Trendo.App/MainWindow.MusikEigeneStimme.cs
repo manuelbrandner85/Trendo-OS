@@ -164,7 +164,7 @@ public partial class MainWindow
             if (n < OwnTakes) sp.Children.Add(P($"Nächste Aufnahme ({n + 1}): {OwnTakeHints[n % OwnTakeHints.Length]}", Text, 11.5));
             var rec = new Button { Name = "ov-record", Content = _ovBusy ? "Läuft …" : $"Aufnahme {Math.Min(n + 1, OwnTakes)} von {OwnTakes}", FontSize = 12, IsEnabled = _ovConsent && !_ovBusy && n < OwnTakes };
             rec.Click += async (_, _) => await MsOwnVoiceRecord();
-            var learn = new Button { Name = "ov-learn", Content = "Stimme lernen", FontSize = 12, IsEnabled = _ovConsent && !_ovBusy && n >= OwnMinTakes, Background = n >= OwnMinTakes ? Accent : null, Foreground = n >= OwnMinTakes ? Brushes.White : null };
+            var learn = new Button { Name = "ov-learn", Content = "Stimme lernen", FontSize = 12, IsEnabled = _ovConsent && !_ovBusy && n >= OwnMinTakes, Background = n >= OwnMinTakes ? Accent : null, Foreground = n >= OwnMinTakes ? OnAccent : null };
             learn.Click += async (_, _) => await MsOwnVoiceLearn();
             sp.Children.Add(new WrapPanel { Children = { rec, new Border { Width = 6 }, learn } });
         }

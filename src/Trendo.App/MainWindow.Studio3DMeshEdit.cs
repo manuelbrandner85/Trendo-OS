@@ -346,7 +346,7 @@ public partial class MainWindow
         Button B(string name, string label, string tip, Action a, bool on = false)
         {
             var b = Act(name, label, () => { a(); Show("3d"); }); b.Padding = new Thickness(8, 3); b.FontSize = 12; b.Margin = new Thickness(0, 0, 4, 4); ToolTip.SetTip(b, tip);
-            if (on) { b.Background = Accent; b.Foreground = Brushes.White; }
+            if (on) { b.Background = Accent; b.Foreground = OnAccent; }
             return b;
         }
         var dist = new TextBox { Name = "3d-mesh-extrude-amt", Text = _meshExtrude.ToString("0.##", de), Width = 64 };

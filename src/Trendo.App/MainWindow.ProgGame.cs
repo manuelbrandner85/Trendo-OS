@@ -94,7 +94,7 @@ public partial class MainWindow
         {
             var on = s == _gameSection; var ss = s;
             var b = new Button { Name = "game-sec-" + s.ToLowerInvariant().Replace("ü", "ue"), Content = PlainWords.For(ProgramLevel, s), FontSize = 12.5, Padding = new Thickness(14, 6), Margin = new Thickness(0, 0, 6, 8), CornerRadius = new CornerRadius(16),
-                Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+                Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
             b.Click += (_, _) => { _gameSection = ss; Show(GK); };
             bar.Children.Add(b);
         }
@@ -486,7 +486,7 @@ public partial class MainWindow
         {
             var c = ch; var on = GameTile == ch;
             var b = new Button { Name = "game-tile-" + id, Content = label, FontSize = 12, Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 4, 4) };
-            if (on) { b.Background = Accent; b.Foreground = Brushes.White; }
+            if (on) { b.Background = Accent; b.Foreground = OnAccent; }
             b.Click += (_, _) => { GameTile = c; Show(GK); };
             palette.Children.Add(b);
         }
@@ -498,12 +498,12 @@ public partial class MainWindow
         var more = new Button { Name = "game-level-wider", Content = "＋ 10 Spalten" }; more.Click += (_, _) => Resize(10);
         var less = new Button { Name = "game-level-narrower", Content = "－ 10 Spalten" }; less.Click += (_, _) => Resize(-10);
         var test = new Button { Name = "game-level-test", Content = kind == "plattform" ? "Im Browser testen" : "Testen" };
-        if (kind != "plattform") { test.Background = Accent; test.Foreground = Brushes.White; }
+        if (kind != "plattform") { test.Background = Accent; test.Foreground = OnAccent; }
         test.Click += (_, _) => ProgramRun(GK, () => { if (d.List("level").Count == 0) d.Set("level", new JsonArray([.. rows.Select(x => (JsonNode)x)]), "Level"); GameBuild(d); GamePlay(d); });
         var tools = new WrapPanel { Children = { palette, new Border { Width = 12 }, more, new Border { Width = 4 }, less, new Border { Width = 12 } } };
         if (kind == "plattform")
         {
-            var play = new Button { Name = "game-level-play", Content = "▶ Spielen", Background = Accent, Foreground = Brushes.White, FontWeight = FontWeight.SemiBold, Padding = new Thickness(16, 6), Margin = new Thickness(0, 0, 4, 0) };
+            var play = new Button { Name = "game-level-play", Content = "▶ Spielen", Background = Accent, Foreground = OnAccent, FontWeight = FontWeight.SemiBold, Padding = new Thickness(16, 6), Margin = new Thickness(0, 0, 4, 0) };
             ToolTip.SetTip(play, "Spielt das Level sofort hier im Fenster – mit denselben Regeln wie das gebaute Spiel. Esc bringt dich zurück zum Malen.");
             play.Click += (_, _) => ProgramRun(GK, () => GamePlayHere(d));
             tools.Children.Add(play);
@@ -535,7 +535,7 @@ public partial class MainWindow
         {
             var ii = i; var on = i == li;
             var b = new Button { Name = $"game-lv-{i + 1}", Content = GameLevelName(d, i), FontSize = 12, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 4, 4), CornerRadius = new CornerRadius(8),
-                Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+                Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
             b.Click += (_, _) => { _gameLevelIdx = ii; GameObjSel = null; Show(GK); };
             tabs.Children.Add(b);
         }
@@ -552,7 +552,7 @@ public partial class MainWindow
         foreach (var (id, label) in new[] { ("spiel", "Spiel (Boden, Gegner …)"), ("hintergrund", "Hintergrund (nur Deko)") })
         {
             var on = GameLayer == id; var ll = id;
-            var b = new Button { Name = "game-layer-" + id, Content = label, FontSize = 12, Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 4, 0), Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text };
+            var b = new Button { Name = "game-layer-" + id, Content = label, FontSize = 12, Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 4, 0), Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text };
             b.Click += (_, _) => { GameLayer = ll; GameObjSel = null; Show(GK); };
             layers.Children.Add(b);
         }

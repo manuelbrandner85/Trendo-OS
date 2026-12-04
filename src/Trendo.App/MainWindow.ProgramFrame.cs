@@ -111,7 +111,7 @@ public partial class MainWindow
         var row = new WrapPanel { Name = "error-actions" };
         if (ErrorFixAction(fe, retry, studio, pickFolder) is { } go)
         {
-            var b = new Button { Name = "error-fix", Content = fe.FixLabel, Background = Accent, Foreground = Brushes.White, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 0) };
+            var b = new Button { Name = "error-fix", Content = fe.FixLabel, Background = Accent, Foreground = OnAccent, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 0) };
             ToolTip.SetTip(b, fe.Fix switch { ErrorFix.Retry => "Denselben Schritt noch einmal ausführen", ErrorFix.Setup => "Das fehlende Programm über „Hinzufügen“ einrichten – nur nach deiner Zustimmung", ErrorFix.PickFolder => "Einen anderen Ort wählen", _ => "Claude öffnen – die Meldung steht schon in der Eingabe, abgeschickt wird erst von dir" });
             b.Click += (_, _) => go();
             row.Children.Add(b);

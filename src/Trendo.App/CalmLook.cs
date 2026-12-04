@@ -73,5 +73,72 @@ public static class CalmLook
             if (tc.Foreground is GradientBrush tf) tc.Foreground = Flatten(tf);
         }
         if (c is TextBlock tx && tx.Foreground is GradientBrush txf) tx.Foreground = Flatten(txf);
+        ReadableOnGold(c);
     }
+
+    // ---------- T-0816 (D2): helle Schrift auf Gold wird dunkel (WCAG 2.2 AA, gemessen) ----------
+    static readonly IBrush DarkOnGold = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(Trendo.Core.Sys.A11y.OnAccentDark));
+
+    /// <summary>Text oder Symbol auf einer goldenen (bzw. der gewählten Akzent-) Fläche: liegt der Kontrast unter 4,5 : 1 und ist die Schrift hell,
+    /// bekommt sie die dunkle Schrift. Andere Flächen (Rot beim Not-Stopp, Grün, Bilder) bleiben unangetastet.</summary>
+    public static void ReadableOnGold(Control c)
+    {
+        if (c is Avalonia.Controls.Primitives.TemplatedControl tc) { GoldButton(tc); return; }
+        var fg = c switch { TextBlock t => t.Foreground, Avalonia.Controls.Shapes.Path p => p.Fill, _ => null };
+        if (fg is not ISolidColorBrush { Color: var f } || f.A < 128 || GoldLike(f)) return;
+        if (SurfaceBehind(c) is not { } bg || bg.A < 230 || !GoldLike(bg)) return;
+        var bgHex = Hex(bg);
+        if (Trendo.Core.Sys.A11y.Contrast(Hex(f), bgHex) >= 4.5 || Trendo.Core.Sys.A11y.TextOn(bgHex) != Trendo.Core.Sys.A11y.OnAccentDark) return;
+        if (c is TextBlock tb) tb.Foreground = DarkOnGold; else if (c is Avalonia.Controls.Shapes.Path path) path.Fill = DarkOnGold;
+    }
+
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Controls.Primitives.TemplatedControl, IBrush> _ownFg = new();
+
+    /// <summary>Knopf mit goldener Fläche und eigener (geerbter) heller Schrift: Schrift dunkel. Wechselt die Fläche später (Auswahl aufgehoben),
+    /// bekommt der Knopf seine vorige Schrift zurück – sonst stünde dunkle Schrift auf dunklem Grund.</summary>
+    static void GoldButton(Avalonia.Controls.Primitives.TemplatedControl tc)
+    {
+        if (_ownFg.TryGetValue(tc, out _)) return; // schon beobachtet
+        if (tc.Background is not ISolidColorBrush { Color: var bg } || bg.A < 230 || !GoldLike(bg)) return;
+        if (tc.Foreground is not ISolidColorBrush { Color: var f } || Trendo.Core.Sys.A11y.Contrast(Hex(f), Hex(bg)) >= 4.5 || Trendo.Core.Sys.A11y.TextOn(Hex(bg)) != Trendo.Core.Sys.A11y.OnAccentDark) return;
+        _ownFg.AddOrUpdate(tc, tc.Foreground);
+        tc.Foreground = DarkOnGold;
+        tc.PropertyChanged += (_, e) =>
+        {
+            if (e.Property != Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty || !_ownFg.TryGetValue(tc, out var own)) return;
+            var gold = tc.Background is ISolidColorBrush { Color: var nb } && nb.A >= 230 && GoldLike(nb);
+            if (!gold && ReferenceEquals(tc.Foreground, DarkOnGold)) tc.Foreground = own;
+            else if (gold && own is ISolidColorBrush { Color: var of } && Trendo.Core.Sys.A11y.Contrast(Hex(of), Hex(((ISolidColorBrush)tc.Background!).Color)) < 4.5) tc.Foreground = DarkOnGold;
+        };
+    }
+
+    /// <summary>Nächste deckende Fläche hinter einem Element (Rahmen, Panel, Knopf-Inhalt); null bei Bild oder Verlauf.</summary>
+    static Color? SurfaceBehind(Control c)
+    {
+        foreach (var a in c.GetVisualAncestors().OfType<Control>().Take(8))
+        {
+            IBrush? b = a switch
+            {
+                Border x => x.Background, Panel p => p.Background, Avalonia.Controls.Presenters.ContentPresenter cp => cp.Background,
+                Avalonia.Controls.Primitives.TemplatedControl tc => tc.Background, _ => null,
+            };
+            if (b is ISolidColorBrush s && s.Color.A > 0) return s.Color;
+            if (b is not null and not ISolidColorBrush) return null;
+            if (a is Image) return null;
+        }
+        return null;
+    }
+
+    /// <summary>Gold, Bernstein und die eingestellte Akzentfarbe (Farbton 30–60°, deutlich gesättigt) – nicht Rot, Grün oder Blau der Statusfarben.</summary>
+    static bool GoldLike(Color c)
+    {
+        if (MainWindow.AccentColorNow is { A: > 0 } acc && Math.Abs(acc.R - c.R) + Math.Abs(acc.G - c.G) + Math.Abs(acc.B - c.B) < 24) return true;
+        double r = c.R / 255.0, g = c.G / 255.0, b = c.B / 255.0, max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
+        if (max < 0.45 || max - min < 0.3 * max || max != r) return false;
+        var hue = 60 * ((g - b) / (max - min));
+        return hue is >= 30 and <= 60;
+    }
+
+    static double Luma(Color c) => Trendo.Core.Sys.A11y.Luminance(Hex(c));
+    static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 }

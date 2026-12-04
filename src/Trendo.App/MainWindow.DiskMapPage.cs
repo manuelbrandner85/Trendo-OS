@@ -73,7 +73,7 @@ public partial class MainWindow
         var sp = new StackPanel { Name = "disk-card", Spacing = 8 };
         sp.Children.Add(H("Speicherplatz als Karte", 15));
         var folder = new TextBox { Name = "disk-folder", Text = _diskFolder.Length > 0 ? _diskFolder : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), PlaceholderText = "Ordner", Width = 360 };
-        var go = new Button { Name = "disk-scan", Content = DiskScanning ? "Abbrechen" : "Karte erstellen", Background = DiskScanning ? null : Accent, Foreground = DiskScanning ? Text : Brushes.White };
+        var go = new Button { Name = "disk-scan", Content = DiskScanning ? "Abbrechen" : "Karte erstellen", Background = DiskScanning ? null : Accent, Foreground = DiskScanning ? Text : OnAccent };
         if (DiskScanning) go.Background = Brushes.Transparent;
         go.Click += (_, _) => { if (DiskScanning) _diskScan?.Cancel(); else _ = DiskScanAsync((folder.Text ?? "").Trim().Trim('"')); };
         sp.Children.Add(new WrapPanel { Children = { folder, new Border { Width = 6 }, go } });
@@ -102,7 +102,7 @@ public partial class MainWindow
             side.Children.Add(row);
             if (_diskAskTrash)
             {
-                var yes = new Button { Name = "disk-trash-yes", Content = "Ja, in den Papierkorb", Background = Accent, Foreground = Brushes.White }; yes.Click += (_, _) => DiskTrash(true);
+                var yes = new Button { Name = "disk-trash-yes", Content = "Ja, in den Papierkorb", Background = Accent, Foreground = OnAccent }; yes.Click += (_, _) => DiskTrash(true);
                 var no = new Button { Name = "disk-trash-no", Content = "Nein" }; no.Click += (_, _) => { _diskAskTrash = false; Show("ressourcen"); };
                 side.Children.Add(new Border { Name = "disk-confirm", Background = Brush.Parse("#33F59E0B"), CornerRadius = new CornerRadius(8), Padding = new Thickness(8), Child = new StackPanel { Spacing = 6, Children = {
                     new TextBlock { Text = $"„{s.Name}“ ({DiskMapView.Size(s.Bytes)}) in den Papierkorb verschieben? Du kannst es dort zurückholen.", Foreground = Text, TextWrapping = TextWrapping.Wrap }, new WrapPanel { Children = { yes, new Border { Width = 6 }, no } } } } });

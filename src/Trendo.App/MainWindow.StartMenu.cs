@@ -25,7 +25,7 @@ public partial class MainWindow
         if (_windowGroups.TryGetValue("doku-pdf", out var doku)) _windowGroups["office"] = doku;
         _startMenu.Width = 980; _startMenu.MaxHeight = 680; _startMenu.Background = GlassStrong; _startMenu.BorderBrush = Edge; _startMenu.BorderThickness = new Thickness(1);
         _startMenu.CornerRadius = new CornerRadius(22); _startMenu.Padding = new Thickness(16); _startMenu.BoxShadow = BoxShadows.Parse("0 24 60 0 #88000000");
-        _startMenu.HorizontalAlignment = HorizontalAlignment.Center; _startMenu.VerticalAlignment = VerticalAlignment.Center; _startMenu.Margin = new Thickness(0, 0, 0, 24);
+        _startMenu.HorizontalAlignment = HorizontalAlignment.Center; _startMenu.VerticalAlignment = VerticalAlignment.Bottom; _startMenu.Margin = new Thickness(0, 8, 0, 8); // T-0816 (D1): wie bei Windows 11 über der Leiste, nicht über ihr
         _startMenu.ZIndex = 1000;
         _smSearch.Height = 40; _smSearch.FontSize = 14; _smSearch.Background = Brushes.Transparent; _smSearch.BorderThickness = new Thickness(0); _smSearch.VerticalContentAlignment = VerticalAlignment.Center;
         _smSearch.TextChanged += (_, _) => FillStartMenu();
@@ -38,7 +38,7 @@ public partial class MainWindow
         Grid.SetColumn(mid, 1); cols.Children.Add(mid);
         var user = SmUserColumn(); Grid.SetColumn(user, 2); cols.Children.Add(user);
         _startMenu.Child = new DockPanel { Children = { Top(search), cols } };
-        if (_center.Parent is Grid body) { Grid.SetColumnSpan(_startMenu, Math.Max(1, body.ColumnDefinitions.Count)); Grid.SetRowSpan(_startMenu, 2); body.Children.Add(_startMenu); }
+        if (_center.Parent is Grid body) { Grid.SetColumnSpan(_startMenu, Math.Max(1, body.ColumnDefinitions.Count)); Grid.SetRowSpan(_startMenu, 1); body.Children.Add(_startMenu); }
         AddHandler(KeyDownEvent, (_, e) =>
         {
             if (e.Key is Key.LWin or Key.RWin) { ToggleStartMenu(); e.Handled = true; }
@@ -77,7 +77,7 @@ public partial class MainWindow
     /// <summary>Startknopf ganz links in der Taskleiste (Logo A „Obsidian-Kachel“).</summary>
     private Button StartButton()
     {
-        var b = new Button { Name = "start-button", Width = 50, Height = 50, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Content = Logo(38) };
+        var b = new Button { Name = "start-button", Width = 48, Height = 48, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Content = Logo(38) };
         ToolTip.SetTip(b, "Start"); Avalonia.Automation.AutomationProperties.SetName(b, "Start");
         // Dock liegt am unteren Rand: Hinweis über dem Knopf, nie darauf
         ToolTip.SetPlacement(b, PlacementMode.Top); ToolTip.SetVerticalOffset(b, -6);

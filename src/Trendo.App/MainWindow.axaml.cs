@@ -18,14 +18,14 @@ namespace Trendo.App;
 /// <summary>Trendo-OS-Desktop nach Designkonzept (docs/design). Zeigt ausschließlich echte Zustände und Messwerte.</summary>
 public sealed partial class MainWindow : Window
 {
-    // Farben: dunkles Blau, Glas-Panels, kühle Akzente
+    // Farben: Graphit und Gold (T-0816 D4: Startwerte ohne Blau – ApplyTheme setzt sie je Design)
     private static IBrush Glass = new ImmutableSolidColorBrush(Color.Parse("#B31F1F1F"));
     private static IBrush GlassStrong = new ImmutableSolidColorBrush(Color.Parse("#F51B1B1B"));
     private static IBrush TileBg = new ImmutableSolidColorBrush(Color.Parse("#99303030"));
-    private static IBrush Edge = new ImmutableSolidColorBrush(Color.Parse("#3355A8FF"));
+    private static IBrush Edge = new ImmutableSolidColorBrush(Color.Parse("#2EFFFFFF"));
     private static IBrush Accent = Brush.Parse("#C9A227");
-    private static IBrush Muted = Brush.Parse("#9DB0CF");
-    private static IBrush Text = Brush.Parse("#EEF3FB");
+    private static IBrush Muted = new ImmutableSolidColorBrush(Color.Parse("#A3A6AD"));
+    private static IBrush Text = new ImmutableSolidColorBrush(Color.Parse("#ECEDEF"));
     private static readonly CultureInfo De = new("de-DE");
 
     private readonly TrendoCore _core;
@@ -127,7 +127,7 @@ public sealed partial class MainWindow : Window
         Title = "Trendo OS";
         try { using var ico = Avalonia.Platform.AssetLoader.Open(new Uri("avares://TrendoOS/Assets/logo/trendo.ico")); Icon = new WindowIcon(ico); } catch (Exception) { /* Symbol fehlt: Standard */ }
         Width = 1440; Height = 900; MinWidth = 960; MinHeight = 600;
-        Background = Brush.Parse("#050B18");
+        Background = Brush.Parse("#121212");
 
         StartupTrace.Mark("ctor.theme");
         var req = TrendoCore.FindRequirements(AppContext.BaseDirectory);
@@ -144,10 +144,10 @@ public sealed partial class MainWindow : Window
         var topBar = TopBar(); ui.Children.Add(topBar);
         var body = new Grid { Name = "shell", ColumnDefinitions = new ColumnDefinitions("200,*,300"), RowDefinitions = new RowDefinitions("*,Auto"), Margin = new Thickness(8, 4, 8, 4) };
         Grid.SetRow(body, 1); ui.Children.Add(body);
-        var left = LeftColumn(); Grid.SetRowSpan(left, 2); body.Children.Add(left);
+        var left = LeftColumn(); body.Children.Add(left); // T-0816 (D1): Spalten enden über der Leiste, die Leiste bekommt die ganze Breite
         Grid.SetColumn(_center, 1); _center.Margin = new Thickness(12, 0, 12, 0); body.Children.Add(_center);
-        var dock = Dock(); Grid.SetColumn(dock, 1); Grid.SetRow(dock, 1); dock.ZIndex = 5; body.Children.Add(dock);
-        var right = RightColumn(); Grid.SetColumn(right, 2); Grid.SetRowSpan(right, 2); body.Children.Add(right);
+        var dock = Dock(); Grid.SetColumn(dock, 0); Grid.SetColumnSpan(dock, 3); Grid.SetRow(dock, 1); dock.ZIndex = 5; body.Children.Add(dock);
+        var right = RightColumn(); Grid.SetColumn(right, 2); body.Children.Add(right);
         StartupTrace.Mark("ctor.left+dock");
         ApplyOsShell(root, ui, body, topBar, left, right, dock); // Bedienstil wie Windows/Mac/Linux (Trendo bleibt unverändert)
         _shellGrid = body; RefreshDesktopTiles(); // E12: in „Einfach“ bekommt die Mitte den Platz der leeren rechten Spalte
@@ -475,7 +475,7 @@ public sealed partial class MainWindow : Window
         _wallImg.IsVisible = _settings.Theme != "kontrast";
         grid.Children.Add(_wallImg);
         grid.Children.Add(new Border { Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-            GradientStops = { new GradientStop(Color.Parse("#33040A18"), 0), new GradientStop(Color.Parse("#00040A18"), 0.35), new GradientStop(Color.Parse("#10040A18"), 0.7), new GradientStop(Color.Parse("#66040A18"), 1) } } });
+            GradientStops = { new GradientStop(Color.Parse("#26000000"), 0), new GradientStop(Color.Parse("#00000000"), 0.35), new GradientStop(Color.Parse("#0D000000"), 0.7), new GradientStop(Color.Parse("#4D000000"), 1) } } }); // T-0816 (D4): neutral abdunkeln (Lesbarkeit), kein Blaustich
         return grid;
     }
 
@@ -533,8 +533,8 @@ public sealed partial class MainWindow : Window
         foreach (var (k, b) in _tabs)
         {
             var on = k == key;
-            b.Background = on ? Brush.Parse("#59424242") : Brushes.Transparent;
-            b.BorderBrush = on ? Brush.Parse("#995AA9FF") : Brushes.Transparent;
+            b.Background = on ? Brush.Parse(C("#2EFFFFFF", "#14000000")) : Brushes.Transparent;
+            b.BorderBrush = Brushes.Transparent; // T-0816 (D4): gewählter Eintrag ruhig hinterlegt, ohne blauen Rand
             b.BorderThickness = new Thickness(on ? 1 : 0);
         }
     }
@@ -542,7 +542,7 @@ public sealed partial class MainWindow : Window
     private void MarkSide(string key)
     {
         if (_sideStart is null) return;
-        _sideStart.Background = key == "start" ? Grad("#E0B84A", "#8C6A16") : Brushes.Transparent;
+        _sideStart.Background = key == "start" ? Brush.Parse(C("#2EFFFFFF", "#14000000")) : Brushes.Transparent; // T-0816 (D4): kein Goldverlauf mehr, gleiche ruhige Markierung wie die anderen Einträge
     }
 
     private static TextBlock Badge(StudioEntry? st)
@@ -573,7 +573,8 @@ public sealed partial class MainWindow : Window
             b.Click += async (_, _) => await ActivateOrOpenStudio(sid, sname);
             _pinsPanel.Children.Add(b);
         }
-        if (_pinCard is not null) _pinCard.IsVisible = _pinsPanel.Children.Count > 0;
+        if (_pinCard is not null) _pinCard.IsVisible = _pinsFit && _pinsPanel.Children.Count > 0;
+        RenderTaskbar(); // T-0816 (D1): Anheften/Lösen zeigt sich sofort in der Leiste
         Rescale?.Invoke();
     }
 
@@ -659,17 +660,25 @@ public sealed partial class MainWindow : Window
         trash.IsVisible = CanManageSoftware; // T-0764 (5. Prüfrunde N3): Papierkorb im Windows-Explorer – im Kinderprofil ausgeblendet (gelöschte Dateien zeigt Trendos Dateimanager)
         Border Sep() => new() { Width = 1, Height = 32, VerticalAlignment = VerticalAlignment.Center, Background = Brush.Parse(C("#26FFFFFF", "#1F000000")) };
         var webSep = Sep(); webSep.Bind(IsVisibleProperty, _dockWeb.GetObservable(IsVisibleProperty));
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { DockWord(StartButton(), "Start"), Sep(), bar, webSep, _dockWeb, Sep(), trash } };
+        var taskSep = Sep(); taskSep.Bind(IsVisibleProperty, _taskbar.GetObservable(IsVisibleProperty));
+        _dockFixed = bar; _dockMore = DockMoreButton();
+        // T-0816 (D1): angeheftete Studios und offene Fenster stehen in der Leiste selbst (keine schwebende zweite Reihe); „Weitere“ nimmt auf, was nicht passt
+        var row = new StackPanel { Name = "dock-row", Orientation = Orientation.Horizontal, Spacing = 8, Children = { DockWord(StartButton(), "Start"), Sep(), bar, webSep, _dockWeb, taskSep, _taskbar, _dockMore, Sep(), trash } };
         // S3 (13.11.2026): Leiste als ruhige, fast deckende Fläche – kein Rauchglas-Verlauf, keine Lichtkante, kein Goldrand
         var dockBar = new Border
         {
-            Name = "dock-bar", Background = Brush.Parse(C("#F21C1D20", "#F5F7F8FA")), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 7), BorderThickness = new Thickness(1),
+            Name = "dock-bar", Background = Brush.Parse(C("#F21C1D20", "#F5F7F8FA")), CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 8, 10, 6), BorderThickness = new Thickness(1),
             BorderBrush = Brush.Parse(C("#2EFFFFFF", "#26000000")),
             HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 6), Child = row,
             BoxShadow = BoxShadows.Parse("0 6 18 0 #66000000")
         };
+        _dockBarBorder = dockBar;
         _taskbar.IsVisible = false;
-        return new StackPanel { Children = { _taskbar, dockBar }, HorizontalAlignment = HorizontalAlignment.Center };
+        // Die Fläche unter der Mitte gibt die Breite vor; die Leiste selbst bleibt mittig und wird nie breiter als diese Fläche
+        var host = new Panel { Name = "dock-host", Children = { dockBar } };
+        host.SizeChanged += (_, e) => { _dockAvail = e.NewSize.Width; FitDock(); };
+        dockBar.AttachedToVisualTree += (_, _) => _ui.Post(FitDock, DispatcherPriority.Loaded);
+        return host;
     }
 
     private static Border ShellCard(Control child) => new()

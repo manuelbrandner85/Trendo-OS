@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.VisualTree;
 using Trendo.Core;
 
 namespace Trendo.App;
@@ -53,33 +54,162 @@ public partial class MainWindow
     /// <summary>Breite eines Leisten-Eintrags mit Wort.</summary>
     public const double DockItemWidth = 72;
 
-    /// <summary>Setzt das Wort unter das Symbol eines Leisten-Knopfs (Symbol bleibt 48 hoch, das Wort steht einzeilig darunter).</summary>
+    /// <summary>Setzt das Wort unter das Symbol eines Leisten-Knopfs (Symbol bleibt 48 hoch, das Wort steht einzeilig darunter).
+    /// T-0816 (D9): nie „…“ – ein langes Einzelwort wird etwas kleiner gesetzt, der volle Name steht im Hinweis und für Bildschirmleser.</summary>
     Button DockWord(Button b, string word)
     {
         var face = b.Content as Control; b.Content = null;
         var size = double.IsNaN(b.Height) ? 48 : b.Height;
-        b.Content = new StackPanel { Spacing = 2, Children = {
-            new Border { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Center, Child = face },
-            new TextBlock { Name = (b.Name ?? "dock") + "-word", Text = word, FontSize = 11, Foreground = Brush.Parse(C("#E6FFFFFF", "#E6101114")), HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center,
-                MaxWidth = DockItemWidth, TextTrimming = TextTrimming.CharacterEllipsis, MaxLines = 1 } } };
+        var text = new TextBlock { Name = (b.Name ?? "dock") + "-word", Text = word, FontSize = 11, Foreground = Brush.Parse(C("#E6FFFFFF", "#E6101114")), HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center,
+            MaxWidth = DockItemWidth, MaxLines = 1 };
+        // Ein zu langes Wort wird erst im Fenster gemessen – mit der Schrift, die dort wirklich gilt – und nur so weit verkleinert, dass es ganz unter
+        // das Symbol passt (vorher losgelöst gemessen: „Präsentationen“ verlor sein letztes „n“)
+        void Fit() { text.FontSize = 11; var natural = NaturalWidth(text); if (natural > DockItemWidth - 2) text.FontSize = Math.Max(8.5, Math.Floor(11 * (DockItemWidth - 2) / natural * 10) / 10); }
+        Fit(); text.AttachedToVisualTree += (_, _) => Fit();
+        b.Content = new StackPanel { Spacing = 2, Children = { new Border { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Center, Child = face }, text } };
         b.Width = DockItemWidth; b.Height = size + 18;
         return b;
     }
 
-    /// <summary>Hover wie in einer echten Leiste: anheben und leicht vergrößern.</summary>
-    void DockLift(Control c)
+    /// <summary>T-0816 (D9): kurzes Wort für einen langen Namen – so viele ganze Wörter, wie unter das Symbol passen („Videos &amp; Fotos bearbeiten“ → „Videos“).</summary>
+    public static string DockShortWord(string name)
     {
-        if (Motionless) return;
-        c.RenderTransformOrigin = new RelativePoint(0.5, 1, RelativeUnit.Relative);
-        c.Transitions = [new Avalonia.Animation.TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(150) }];
-        c.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translateY(0px) scale(1)");
-        c.PointerEntered += (_, _) => c.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translateY(-5px) scale(1.12)");
-        c.PointerExited += (_, _) => c.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translateY(0px) scale(1)");
+        var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0) return name;
+        var probe = new TextBlock { FontSize = 11 };
+        var take = words[0];
+        foreach (var next in words.Skip(1))
+        {
+            probe.Text = take + " " + next;
+            if (NaturalWidth(probe) > DockItemWidth - 2) break;
+            take = probe.Text;
+        }
+        return take.TrimEnd('&', ',', '-', ' ', '–');
+    }
+
+    /// <summary>Hover wie in einer echten Leiste – T-0816 (D1): leicht anheben (2 Punkte) und hell hinterlegen, nichts vergrößert sich, das Wort bleibt lesbar und überdeckt keine Nachbarn.</summary>
+    void DockLift(Button c)
+    {
+        var plate = Brush.Parse(C("#1FFFFFFF", "#14000000"));
+        c.CornerRadius = new CornerRadius(8);
+        if (!Motionless)
+        {
+            c.Transitions = [new Avalonia.Animation.TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(120) }];
+            c.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translateY(0px)");
+        }
+        void On() { c.Background = plate; if (!Motionless) c.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translateY(-2px)"); }
+        void Off() { c.Background = Brushes.Transparent; if (!Motionless) c.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translateY(0px)"); }
+        c.PointerEntered += (_, _) => On();
+        c.PointerExited += (_, _) => Off();
+        _dockHover[c] = On;
+    }
+
+    readonly Dictionary<Control, Action> _dockHover = [];
+    internal (double Avail, double Need) DockFitForTests() { _dockBarBorder?.Measure(Size.Infinity); return (_dockAvail, _dockBarBorder?.DesiredSize.Width ?? 0); }
+    /// <summary>Für Tests und Vorschaubilder: Darstellung „Maus über dem Leisten-Eintrag“ (ohne echte Maus). Name wie „dock-settings“.</summary>
+    public bool DockHoverForTests(string name)
+    {
+        if (_dockHover.FirstOrDefault(kv => kv.Key.Name == name && kv.Key.IsEffectivelyVisible).Value is not { } on) return false;
+        on(); return true;
+    }
+
+    /// <summary>Ruhiges, einfarbiges Studio-Symbol für die Leiste (D4: keine bunten Verläufe in der Leiste).</summary>
+    Control DockGlyph(string? studioOrModule, double size) =>
+        StudioIcons.For(studioOrModule) is { } i ? Ico(i.Path, size, DockInk) : Ico(Mdi.Apps, size, DockInk);
+    static IBrush DockInk => Brush.Parse(C("#FFD9DADD", "#FF3A3B40"));
+
+    /// <summary>T-0816 (D1): Eintrag für ein angeheftetes Studio oder ein offenes Fenster – gleiche Form wie die festen Programme (Kachel + Wort).
+    /// Darunter ein kurzer Strich, wenn das Fenster offen ist, und ein langer goldener, wenn es vorne liegt.</summary>
+    Button DockEntry(string name, string? iconId, string fullName, string tip, bool running, bool active, Func<Task> click, ContextMenu? menu)
+    {
+        var tile = DockTile(new Border { Padding = new Thickness(9), Child = DockGlyph(iconId, 26) }, 42, photo: false);
+        tile.VerticalAlignment = VerticalAlignment.Top; tile.HorizontalAlignment = HorizontalAlignment.Center;
+        var mark = new Border { Name = name + "-mark", Height = 3, Width = active ? 18 : 6, CornerRadius = new CornerRadius(1.5), IsVisible = running,
+            Background = active ? Accent : Brush.Parse(C("#FFA3A6AD", "#FF6B6E75")), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom };
+        var b = new Button { Name = name, Width = 48, Height = 48, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0),
+            Content = new Grid { Width = 48, Height = 48, Children = { tile, mark } }, ContextMenu = menu };
+        ToolTip.SetTip(b, tip); Avalonia.Automation.AutomationProperties.SetName(b, fullName);
+        Avalonia.Automation.AutomationProperties.SetHelpText(b, tip);
+        ToolTip.SetPlacement(b, Avalonia.Controls.PlacementMode.Top); ToolTip.SetVerticalOffset(b, -6);
+        b.Click += async (_, _) => await click();
+        DockWord(b, DockShortWord(fullName));
+        DockLift(b);
+        return b;
+    }
+
+    // ---------- T-0816 (D1): Überlauf „Weitere“ wie das Überlaufmenü von Windows 11 ----------
+    double _dockAvail;
+    Border? _dockBarBorder;
+    StackPanel? _dockFixed;
+    Button? _dockMore;
+    readonly List<Control> _dockOverflow = [];
+    /// <summary>Einträge, die gerade in „Weitere“ stehen (Name), für Tests.</summary>
+    public IReadOnlyList<string> DockOverflowNames => [.. _dockOverflow.Select(c => c.Name ?? "")];
+
+    Button DockMoreButton()
+    {
+        var b = new Button { Name = "dock-more", Width = 48, Height = 48, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), IsVisible = false,
+            Content = DockTile(new Border { Padding = new Thickness(11), Child = Ico(Mdi.DotsHorizontal, 22, DockInk) }, 42, photo: false) };
+        ToolTip.SetPlacement(b, Avalonia.Controls.PlacementMode.Top); ToolTip.SetVerticalOffset(b, -6);
+        var flyout = new MenuFlyout { Placement = Avalonia.Controls.PlacementMode.Top };
+        flyout.Opening += (_, _) =>
+        {
+            flyout.Items.Clear();
+            foreach (var c in _dockOverflow.OfType<Button>())
+            {
+                var label = Avalonia.Automation.AutomationProperties.GetName(c) is { Length: > 0 } n ? n : c.Name ?? "";
+                var item = new MenuItem { Name = "dock-more-item-" + c.Name, Header = label, IsEnabled = c.IsEnabled };
+                if (c.Name?.StartsWith("task-", StringComparison.Ordinal) == true) item.Header = label + " (geöffnet)";
+                var target = c; item.Click += (_, _) => target.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                flyout.Items.Add(item);
+            }
+        };
+        b.Flyout = flyout;
+        DockWord(b, "Weitere");
+        DockLift(b);
+        return b;
+    }
+
+    /// <summary>Passt die Leiste in die verfügbare Breite: zuerst alles zeigen, dann von hinten (Fenster, Web-Apps, Programme) Einträge in „Weitere“ legen, bis sie passt.
+    /// Start, „Weitere“ und Papierkorb bleiben immer sichtbar.</summary>
+    void FitDock()
+    {
+        if (_dockBarBorder is null || _dockMore is null || _dockFixed is null || _dockAvail <= 0) return;
+        // Nur im Fenster messen: losgelöst (beim Neuaufbau) fehlen Vorlagen und Schrift, die Breiten wären falsch – nach dem Einhängen läuft die Anpassung erneut
+        if (!_dockBarBorder.IsAttachedToVisualTree()) return;
+        foreach (var c in _dockOverflow) c.IsVisible = true;
+        _dockOverflow.Clear();
+        void Groups() { _dockWeb.IsVisible = _dockWeb.Children.Any(c => c.IsVisible); _taskbar.IsVisible = _taskbar.Children.Any(c => c.IsVisible); }
+        Groups();
+        _dockMore.IsVisible = false;
+        var avail = _dockAvail - _dockBarBorder.Margin.Left - _dockBarBorder.Margin.Right;
+        double Need()
+        {
+            // frisch messen: ausgeblendete Einträge sollen sofort aus der Breite fallen (kein zwischengespeicherter Wert)
+            for (Visual? v = _dockFixed; v is not null && v != _dockBarBorder; v = v.GetVisualParent()) (v as Layoutable)?.InvalidateMeasure();
+            _taskbar.InvalidateMeasure(); _dockWeb.InvalidateMeasure(); _dockBarBorder.InvalidateMeasure();
+            _dockBarBorder.Measure(Size.Infinity); return _dockBarBorder.DesiredSize.Width;
+        }
+        if (Need() > avail)
+        {
+            _dockMore.IsVisible = true;
+            var cands = _dockFixed.Children.Concat(_dockWeb.Children).Concat(_taskbar.Children).Where(c => c.IsVisible).ToList();
+            for (var i = cands.Count - 1; i >= 0 && Need() > avail; i--)
+            {
+                cands[i].IsVisible = false; _dockOverflow.Insert(0, cands[i]); Groups();
+            }
+        }
+        var n = _dockOverflow.Count;
+        if (_dockMore.Content is StackPanel { Children: [_, TextBlock word] }) word.Text = n > 0 ? $"Weitere ({n})" : "Weitere";
+        var tip = n == 1 ? "1 weiterer Eintrag" : $"{n} weitere Einträge";
+        ToolTip.SetTip(_dockMore, tip); Avalonia.Automation.AutomationProperties.SetName(_dockMore, "Weitere – " + tip);
+        _dockBarBorder.InvalidateMeasure();
     }
 
     /// <summary>Hinzugefügte Apps (WhatsApp, Telegram …) mit Original-Symbol in der Leiste; fehlt das Symbol, wird es einmal geholt.</summary>
     public void RefreshDockWebApps()
     {
+        foreach (var c in _dockWeb.Children.OfType<Control>()) _dockHover.Remove(c);
         _dockWeb.Children.Clear();
         foreach (var id in WebApps.Installed(_core.DataRoot))
         {
@@ -94,6 +224,7 @@ public partial class MainWindow
             if (WebAppIcons.Cached(_core.DataRoot, id) is null && !_core.Offline && (!_opt.Isolated || WebIconFetchOverride is not null)) _ = FetchWebAppIcon(id);
         }
         _dockWeb.IsVisible = _dockWeb.Children.Count > 0;
+        FitDock();
     }
 
     /// <summary>Kachel einer App: Original-Symbol, sonst Farbverlauf mit Zeichen.</summary>
