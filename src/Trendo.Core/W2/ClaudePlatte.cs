@@ -117,6 +117,31 @@ public static partial class ClaudeActions
         new("claude-chat-del-yes", "einen Chat mit seinen Sicherungskopien löschen"),
     ];
 
+    /// <summary>T-0814 Korrektur 2 (M1): Ein Knopf, den die Seite als „Vorfrage“ markiert, zeigt keine eigene Zustimmungskarte. Das gilt nur für Knöpfe,
+    /// die hier stehen – jede andere Markierung erkennt die Brücke nicht an und fragt wie sonst (eine falsche Markierung kostet höchstens eine Karte zu viel).
+    /// <c>ZweiKlick</c>: der Knopf wirkt erst beim zweiten Klick; nur der ungeschärfte erste Klick ist Vorfrage (Seite markiert ihn mit <c>PlatteScharf</c>),
+    /// sonst öffnet der Knopf nur die eigene Rückfrage der Seite (<c>PlatteVorfrage</c>). Die Markierung muss zur Art passen.</summary>
+    public sealed record VorfrageKnopf(string Muster, bool ZweiKlick, string Grund);
+
+    public static readonly IReadOnlyList<VorfrageKnopf> VorfrageKnoepfe =
+    [
+        new("disk-trash", false, "Speicherplatz: zeigt nur „Wirklich in den Papierkorb?“, wirken tut disk-trash-yes"),
+        new("photo-trash", false, "Fotoalbum: zeigt nur die Rückfrage, wirken tut photo-trash-yes"),
+        new("reset-ask", false, "Programmpflege: zeigt nur die Rückfrage, wirken tut reset-yes"),
+        new("fp-clean", false, "Freie Ports: zeigt nur die Rückfrage, wirken tut fp-clean-yes"),
+        new("alltag-trash-empty", false, "Alltag › Dateien: zeigt nur die Rückfrage, wirken tut trash-yes"),
+        new("tv-src-remove-*", true, "TV: erster Klick macht nur scharf („Wirklich entfernen?“)"),
+        new("web-seite-loeschen-*", true, "Webdesign: erster Klick macht nur scharf"),
+        new("web-cms-loeschen-*", true, "Webdesign-CMS: erster Klick macht nur scharf"),
+        new("web-sprache-weg-*", true, "Webdesign-Sprachen: erster Klick macht nur scharf"),
+    ];
+
+    static readonly (Regex Rx, bool ZweiKlick)[] VorfrageEinzeln = [.. VorfrageKnoepfe.Select(v => (Muster(v.Muster), v.ZweiKlick))];
+
+    /// <summary>Darf die Vorfrage-Markierung dieses Knopfs die Karte ersetzen? Nur wenn der Name in <see cref="VorfrageKnoepfe"/> steht und die Art passt.</summary>
+    public static bool VorfrageErlaubt(string? name, bool zweiKlick) =>
+        !string.IsNullOrEmpty(name) && VorfrageEinzeln.Any(v => v.ZweiKlick == zweiKlick && v.Rx.IsMatch(Knopf(name)));
+
     static Regex Muster(string m) => new("^" + Regex.Escape(m).Replace(@"\*", @"[^\s]+", StringComparison.Ordinal) + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex PlatteRx = new("^(?:" + string.Join("|", PlattenKnoepfe.Select(p => Regex.Escape(p.Muster).Replace(@"\*", @"[^\s]+", StringComparison.Ordinal))) + ")$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);

@@ -1,0 +1,29 @@
+ok kernmutation
+== Kern-Wächter mit genau der Mutation aus der Nachprüfung in WebDesignSite.cs (sonst aktueller Stand) ==
+  Fehler T-0814 Korrektur 1/2 Wächter: jeder Vorfrage-Knopf im Quelltext nennt seinen Namen direkt und steht in der festen Liste (= Produkt-Liste ClaudeActions.VorfrageKnoepfe, gleiche Art); die Markierung wird nur in den Hilfen gesetzt [222 ms]
+  Fehlermeldung:
+   MainWindow.WebDesignSite.cs:183: Vorfrage-Aufruf ohne direkt genannten Knopfnamen: PlatteVorfrage(c)))(Act($"web-sprache-weg-{ln}", _wdLangDeleteAsk == l ? "Wirklich entfernen" : "Ent
+web-sprache-weg-*: steht in ErlaubteVorfragen, ist im Quelltext aber kein Vorfrage-Knopf mehr
+  Stapelverfolgung:
+--
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 234 ms - Trendo.Core.Tests.dll (net10.0)
+ok alt
+== App auf altem Verhalten (Brücke ohne Laufzeitschutz, Sprache ohne PlatteScharf, Stand acbec5a29) ==
+    0 Fehler
+    T-0814 Korrektur 2 (M1) Laufzeitschutz: eine Vorfrage-Markierung, die nicht zur festen Liste passt, unterdrückt die Karte nie – Mutation PlatteVorfrage auf „Sprache entfernen“ und PlatteScharf auf „CMS-Eintrag löschen“: Karte da, Nein: byte-gleich [FAIL]
+      Klick 1: Vorfrage-Markierung außerhalb der Liste hat die Karte unterdrückt: {"ok":true,"seite":"dev","meldung":null,"dateibaum":null,"status":null}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(518,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Vorfrage_Markierung_nur_aus_der_Liste()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'e5fbb8021628c0b9bac5b5582de72da1bfb680b19901b2e45afd35df54712b1f')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 6,924s
+    T-0814 Korrektur 2 (L-c) E2E Webdesign-Sprache entfernen: erster Klick ohne Karte (macht nur scharf); Nein: Projekt byte-gleich; Ja: genau diese Sprache weg, die Standardsprache bleibt; Karte nennt die Sprache [FAIL]
+      Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(486,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Webdesign_sprache_delete()
+        --- End of stack trace from previous location ---
+--
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 4,229s

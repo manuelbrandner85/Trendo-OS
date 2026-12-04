@@ -5,7 +5,7 @@ Erzeugt aus `tests/Trendo.Core.Tests/T0813ZustimmungAbdeckungTests.cs` (Tabelle 
 - Bereiche mit Ende-zu-Ende-Prüfung vorher (bis T-0813): **21**
 - Bereiche mit Ende-zu-Ende-Prüfung jetzt: **35** – neu in T-0814: Abläufe, Forensik, Lizenz, Recherche, Kreativ-Suite, Stimmen, KI fragen, Programme (Wiederherstellen), Setup-Abbild, Spiele, Handy, TV, Webdesign, Code mit KI
 - Bereiche bewusst ohne Ende-zu-Ende-Test (mit Grund): **4** – Claude-Bereich, Dateiauswahl, Maus und Tastatur, eigene offene Datei
-- Aktionen gesamt: 100 Zeilen; mit E2E-Test: 64; OFFEN (Bereich geprüft, diese Aktion noch nicht): 31
+- Aktionen gesamt: 100 Zeilen; mit E2E-Test: 65; OFFEN (Bereich geprüft, diese Aktion noch nicht): 30
 
 | Bereich | Aktion (Name) | Plattenwirkung | Weg | Zustimmung | E2E-Test |
 |---|---|---|---|---|---|
@@ -103,7 +103,7 @@ Erzeugt aus `tests/Trendo.Core.Tests/T0813ZustimmungAbdeckungTests.cs` (Tabelle 
 | Webdesign | `web-seite-loeschen-*` | löschen | Liste | ja | ja: `T0814ZustimmungRest_Ui.Webdesign_page_delete` |
 | Webdesign | `web-cms-loeschen-*` | löschen (Sammlung mit allen Einträgen aus cms.trendo.json, kein Papierkorb; erster Klick macht nur scharf) | Liste | ja | ja: `T0814ZustimmungRest_Ui.Webdesign_cms_delete` |
 | Webdesign | `web-cms-eintrag-weg-*` | löschen (ein Eintrag aus cms.trendo.json, kein Papierkorb) | Liste | ja | ja: `T0814ZustimmungRest_Ui.Webdesign_cms_delete` |
-| Webdesign | `web-sprache-weg-*` | löschen | Liste | ja | OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel |
+| Webdesign | `web-sprache-weg-*` | löschen (Sprache mit allen Übersetzungen in den Papierkorb des Projekts; erster Klick macht nur scharf) | Liste | ja | ja: `T0814ZustimmungRest_Ui.Webdesign_sprache_delete` |
 | Webdesign | `web-uebersetzung-weg-*` | löschen | Liste | ja | OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel |
 | Webdesign | `web-mod-weg-*` | löschen | Liste | ja | OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel |
 | Webdesign | `web-supabase-trennen` | löschen | Liste | ja | OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel |

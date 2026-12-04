@@ -180,7 +180,7 @@ public partial class MainWindow
         {
             var l = lang; var ln = li++;
             sp.Children.Add(new WrapPanel { Margin = new Thickness(0, 6, 0, 0), Children = { new TextBlock { Text = $"{WebDesignI18n.LangName(l)} ({l})", FontWeight = FontWeight.SemiBold, Foreground = Text, FontSize = 13, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }, new Border { Width = 10 },
-                Act($"web-sprache-weg-{ln}", _wdLangDeleteAsk == l ? "Wirklich entfernen" : "Entfernen", () => WebDesignRemoveLanguage(l)) } });
+                PlatteScharf(Act($"web-sprache-weg-{ln}", _wdLangDeleteAsk == l ? "Wirklich entfernen" : "Entfernen", () => WebDesignRemoveLanguage(l)), _wdLangDeleteAsk == l, $"Sprache „{WebDesignI18n.LangName(l)}“ ({l}) mit allen Übersetzungen – die Dateien kommen in den Papierkorb des Projekts") /* T-0814 Korrektur 2: erster Klick fragt nur auf der Seite */ } });
             var pi = 0;
             foreach (var st in report.Where(r => r.Sprache == l))
             {

@@ -27,6 +27,7 @@ public class T0814Vorfrage_Ui
         ["tv-src-remove-*"] = "hier",
         ["web-seite-loeschen-*"] = "hier",
         ["web-cms-loeschen-*"] = "hier",
+        ["web-sprache-weg-*"] = "hier",
         // braucht einen ganzen Portierlauf mit Trendo-Dateien in PS2Recomp als Aufbau; ohne ihn ist der Knopf gesperrt. Dass der Klick nur fragt und nichts entfernt:
         // ConsolePort_Ui (T-0757 Fix1: nach „fp-clean“ ist die eigene Datei noch da, erst „fp-clean-yes“ entfernt sie)
         ["fp-clean"] = "ConsolePort_Ui",
@@ -94,6 +95,7 @@ public class T0814Vorfrage_Ui
             File.WriteAllText(Path.Combine(root, "tv", tv.Id + ".m3u"), "#EXTM3U\n#EXTINF:-1,Kanal Eins\nhttps://example.invalid/1\n");
             w.WebDesignMessage("{\"art\":\"speichern\",\"daten\":{\"root\":{\"props\":{\"title\":\"Start\"}},\"content\":[],\"zones\":{}}}"); Settle();
             Assert.Null(WebDesignCms.CreateCollection(w.WebDesignDir, "rezepte", "Rezepte", "titel:text*"));
+            w.WebDesignAddLanguage("en"); Settle(); // zweite Sprache: nur sie hat „Entfernen“
             Assert.Null(WebDesignCms.SetEntry(w.WebDesignDir, "rezepte", "kuchen", new Dictionary<string, string> { ["titel"] = "Apfelkuchen" }));
 
             var gesehen = new SortedSet<string>(StringComparer.Ordinal); var gesperrt = new SortedSet<string>(StringComparer.Ordinal); var fehler = new List<string>();
@@ -137,6 +139,8 @@ public class T0814Vorfrage_Ui
                 }
             }
             foreach (var n in gesehen.Where(n => !Erlaubt.ContainsKey(n))) fehler.Add($"{n}: neuer Vorfrage-Knopf, nicht in der festen Liste");
+            // Korrektur 2 (M1): Testliste = Produkt-Liste, die die Brücke zur Laufzeit prüft
+            if (!Erlaubt.Keys.Order(StringComparer.Ordinal).SequenceEqual(ClaudeActions.VorfrageKnoepfe.Select(v => v.Muster).Order(StringComparer.Ordinal))) fehler.Add("Testliste und ClaudeActions.VorfrageKnoepfe weichen ab");
             foreach (var n in Erlaubt.Where(e => e.Value == "hier" && !gesehen.Contains(e.Key)).Select(e => e.Key)) fehler.Add($"{n}: steht in der festen Liste, wurde aber auf keiner Seite als Vorfrage gefunden und geklickt");
             Assert.True(fehler.Count == 0, string.Join("\n", fehler) + "\n(gesehen: " + string.Join(", ", gesehen) + "; gesperrt: " + string.Join(", ", gesperrt) + ")");
             Assert.Empty(trashed);

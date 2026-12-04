@@ -291,7 +291,10 @@ public partial class MainWindow
         if (!ClaudeBedienbar(c)) return McpResult.Fail("Dieses Element ist gerade gesperrt oder ausgeblendet – nicht bedienbar.");
         // T-0814 (Rest b aus T-0813): Knopf öffnet nur die eigene Rückfrage der Seite bzw. macht sich scharf (erst der zweite Klick wirkt) – keine Plattenwirkung,
         // keine eigene Karte. Gefragt wird genau einmal: vor dem Knopf, der wirklich löscht (er steht in der zentralen Liste und fragt immer).
-        var vorfrage = PlattenZielVon(c is MenuItem { Tag: OsSpiegel vs } ? vs.Knopf : c) is { Vorfrage: true };
+        // T-0814 Korrektur 2 (M1): die Markierung zählt nur für Knöpfe aus der festen Liste ClaudeActions.VorfrageKnoepfe und nur in der passenden Art
+        // (erster Klick eines Zwei-Klick-Knopfs bzw. Knopf, der nur die Rückfrage öffnet) – sonst wird wie immer gefragt
+        var vorfrageKnopf = c is MenuItem { Tag: OsSpiegel vs } ? vs.Knopf : c;
+        var vorfrage = PlattenZielVon(vorfrageKnopf) is { Vorfrage: true } vi && ClaudeActions.VorfrageErlaubt(vorfrageKnopf.Name, vi.ZweiKlick);
         // T-0808: Knopf mit Wirkung auf der Platte (zentrale Liste) – immer fragen, mit der Wirkung in Alltagswörtern („Claude möchte … löschen – erlauben?“)
         var platte = vorfrage ? null : PlatteJetzt(name) // T-0813: Speichern unter / Export über eine vorhandene Datei – nennt Ort und Namen
             ?? (ClaudeActions.DiskEffectText(name) is not null ? CodeTreeConsentText(name) : null) // T-0810 Korrektur 1 (M1): Dateibaum nennt die tatsächliche Menge
@@ -319,14 +322,14 @@ public partial class MainWindow
     /// <summary>T-0814: Was ein Knopf mit Plattenwirkung betrifft (Datei, Ordner, Fall, Stimme, Gerät …) in Alltagswörtern – beim Aufbau der Seite mitgegeben,
     /// gelesen erst beim Klick (Felder können sich bis dahin ändern). <c>Vorfrage</c>: der Knopf öffnet nur die eigene Rückfrage der Seite bzw. macht sich scharf.
     /// Das ist kein zweiter Zustimmungsweg: gefragt wird weiter über <see cref="ClaudeActions.PlattenKnoepfe"/> und die Zustimmungskarte.</summary>
-    internal sealed record PlattenZielInfo(Func<string?>? Ziel, bool Vorfrage);
+    internal sealed record PlattenZielInfo(Func<string?>? Ziel, bool Vorfrage, bool ZweiKlick = false);
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, PlattenZielInfo> PlattenZiele = new();
     internal static T PlatteZiel<T>(T c, Func<string?> ziel) where T : Control { PlattenZiele.AddOrUpdate(c, new(ziel, false)); return c; }
     internal static T PlatteZiel<T>(T c, string? ziel) where T : Control => PlatteZiel(c, () => ziel);
     /// <summary>T-0814: Knopf ohne eigene Plattenwirkung – er öffnet nur die Rückfrage der Seite bzw. macht sich scharf; die Karte kommt beim wirkenden Knopf.</summary>
-    internal static T PlatteVorfrage<T>(T c) where T : Control { PlattenZiele.AddOrUpdate(c, new(null, true)); return c; }
+    internal static T PlatteVorfrage<T>(T c) where T : Control { PlattenZiele.AddOrUpdate(c, new(null, true, false)); return c; }
     /// <summary>T-0814: Knopf mit zwei Klicks (erster macht scharf, zweiter wirkt) – scharf: Ziel für die Karte; sonst Vorfrage ohne eigene Karte.</summary>
-    internal static T PlatteScharf<T>(T c, bool scharf, string? ziel) where T : Control => scharf ? PlatteZiel(c, ziel) : PlatteVorfrage(c);
+    internal static T PlatteScharf<T>(T c, bool scharf, string? ziel) where T : Control { if (scharf) PlatteZiel(c, ziel); else PlattenZiele.AddOrUpdate(c, new(null, true, true)); return c; }
     internal static PlattenZielInfo? PlattenZielVon(Control? c) => c is not null && PlattenZiele.TryGetValue(c, out var z) ? z : null;
 
     /// <summary>T-0813 Punkt 3: Die Zustimmungskarte nennt, welche Datei bzw. welcher Eintrag betroffen ist – für die Knöpfe, deren Ziel die Seite gerade zeigt

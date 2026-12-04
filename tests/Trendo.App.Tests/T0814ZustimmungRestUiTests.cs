@@ -4,6 +4,7 @@ using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Trendo.App;
 using Trendo.Core;
@@ -465,6 +466,64 @@ public class T0814ZustimmungRest_Ui
             await PlatteE2E.Ja(w, m, "web-cms-loeschen-1", "„Termine“");
             Assert.Equal(["rezepte"], WebDesignCms.Load(dir).Select(c => c.Id));
             Assert.Equal(["suppe"], WebDesignCms.Load(dir).Single().Eintraege.Select(e => e.Adresse));
+        }
+        finally { PlatteE2E.End(); w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0814 Korrektur 2 (L-c) E2E Webdesign-Sprache entfernen: erster Klick ohne Karte (macht nur scharf); Nein: Projekt byte-gleich; Ja: genau diese Sprache weg, die Standardsprache bleibt; Karte nennt die Sprache")]
+    public async Task Webdesign_sprache_delete()
+    {
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        try
+        {
+            w.WebDesignMessage("{\"art\":\"speichern\",\"daten\":" + WebStart + "}"); Settle();
+            var dir = w.WebDesignDir;
+            w.WebDesignAddLanguage("en"); w.WebDesignAddLanguage("fr"); Settle();
+            Assert.Equal(["de", "en", "fr"], WebDesignSite.Load(dir).Sprachen.OrderBy(s => s, StringComparer.Ordinal));
+            w.Show("dev"); Settle();
+            var m = await PlatteE2E.Bridge(w, "dev", Path.Combine(root, "bruecke"));
+            var vorher = PlatteE2E.Snap(dir);
+            var scharf = await PlatteE2E.Klick(w, m, "web-sprache-weg-0", ja: false); // macht nur scharf („Noch einmal klicken“)
+            Assert.False(scharf.Failed); Assert.Empty(scharf.Karten);
+            Assert.Equal(vorher, PlatteE2E.Snap(dir));
+            var nein = await PlatteE2E.Nein(w, m, "web-sprache-weg-0", "eine Sprache der Website mit ihren Seiten löschen", dir);
+            Assert.Contains("Sprache „", nein.Karte); Assert.Contains("(en) mit allen Übersetzungen", nein.Karte);
+            w.Show("dev"); Settle();
+            await PlatteE2E.Ja(w, m, "web-sprache-weg-0", "(en)");
+            Assert.Equal(["de", "fr"], WebDesignSite.Load(dir).Sprachen.OrderBy(s => s, StringComparer.Ordinal));
+        }
+        finally { PlatteE2E.End(); w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0814 Korrektur 2 (M1) Laufzeitschutz: eine Vorfrage-Markierung, die nicht zur festen Liste passt, unterdrückt die Karte nie – Mutation PlatteVorfrage auf „Sprache entfernen“ und PlatteScharf auf „CMS-Eintrag löschen“: Karte da, Nein: byte-gleich")]
+    public async Task Vorfrage_Markierung_nur_aus_der_Liste()
+    {
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        try
+        {
+            w.WebDesignMessage("{\"art\":\"speichern\",\"daten\":" + WebStart + "}"); Settle();
+            var dir = w.WebDesignDir;
+            w.WebDesignAddLanguage("en"); Settle();
+            Assert.Null(WebDesignCms.CreateCollection(dir, "rezepte", "Rezepte", "titel:text*"));
+            Assert.Null(WebDesignCms.SetEntry(dir, "rezepte", "kuchen", new Dictionary<string, string> { ["titel"] = "Apfelkuchen" }));
+            w.Show("dev"); Settle(); w.Find<Button>("web-cms-waehlen-0").Press(); Settle();
+            var m = await PlatteE2E.Bridge(w, "dev", Path.Combine(root, "bruecke"));
+            // genau die Mutation aus der Nachprüfung: ((Func<Control, Control>)(c => PlatteVorfrage(c)))(Act($"web-sprache-weg-{ln}", …)) – hier im Test auf den echten Knopf gelegt
+            Control Mutiere(string name, Func<Control, Control> markiere) => markiere(w.GetLogicalDescendants().OfType<Control>().First(c => c.Name == name));
+            for (var klick = 0; klick < 2; klick++) // auch ein zweiter Klick darf nicht ohne Karte durchgehen
+            {
+                w.Show("dev"); Settle();
+                Mutiere("web-sprache-weg-0", (Func<Control, Control>)(c => MainWindow.PlatteVorfrage(c)));
+                var a = await PlatteE2E.Klick(w, m, "web-sprache-weg-0", ja: false);
+                Assert.True(a.Karten.Count > 0 && a.Failed, $"Klick {klick + 1}: Vorfrage-Markierung außerhalb der Liste hat die Karte unterdrückt: {a.Text}");
+                Assert.Contains("en", WebDesignSite.Load(dir).Sprachen);
+            }
+            // PlatteScharf (ungeschärft) auf einem Knopf, der nicht als Zwei-Klick-Knopf in der Liste steht
+            w.Show("dev"); Settle();
+            Mutiere("web-cms-eintrag-weg-0", c => MainWindow.PlatteScharf(c, false, null));
+            var cms = Path.Combine(dir, WebDesignCms.FileName);
+            var nein = await PlatteE2E.Nein(w, m, "web-cms-eintrag-weg-0", "einen Eintrag aus den Inhalten (CMS) der Website löschen", cms);
+            Assert.Equal(["kuchen"], WebDesignCms.Load(dir).Single().Eintraege.Select(e => e.Adresse));
         }
         finally { PlatteE2E.End(); w.Close(); }
     }

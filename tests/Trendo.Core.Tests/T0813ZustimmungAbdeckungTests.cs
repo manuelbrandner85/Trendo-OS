@@ -95,7 +95,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("web-seite-loeschen-*", "Webdesign", "löschen", L, T14 + "Webdesign_page_delete"),
         new("web-cms-loeschen-*", "Webdesign", "löschen (Sammlung mit allen Einträgen aus cms.trendo.json, kein Papierkorb; erster Klick macht nur scharf)", L, T14 + "Webdesign_cms_delete"), // T-0814 Korrektur 1 (L1)
         new("web-cms-eintrag-weg-*", "Webdesign", "löschen (ein Eintrag aus cms.trendo.json, kein Papierkorb)", L, T14 + "Webdesign_cms_delete"),
-        new("web-sprache-weg-*", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
+        new("web-sprache-weg-*", "Webdesign", "löschen (Sprache mit allen Übersetzungen in den Papierkorb des Projekts; erster Klick macht nur scharf)", L, T14 + "Webdesign_sprache_delete"), // T-0814 Korrektur 2 (L-c)
         new("web-uebersetzung-weg-*", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
         new("web-mod-weg-*", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
         new("web-supabase-trennen", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
@@ -261,45 +261,83 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         Assert.True(mitTest >= 35, "Stand T-0814: alle 35 Bereiche mit Plattenwirkung Ende-zu-Ende – jetzt " + mitTest);
     }
 
-    /// <summary>T-0814 Korrektur 1 (L2): Knöpfe, die im Wächter der Brücke als „Vorfrage“ gelten (<c>PlatteVorfrage</c>, ungeschärft <c>PlatteScharf</c>) und damit
-    /// keine eigene Karte zeigen. Jeder Name braucht hier einen Grund; ein neuer, unbekannter Vorfrage-Knopf im Quelltext macht den Wächter rot. Dass der Klick
-    /// wirklich nichts auf der Platte ändert, prüft der App-Test <c>T0814Vorfrage_Ui.Jeder_Vorfrage_Knopf_ohne_Plattenwirkung</c> über die Brücke.</summary>
-    internal static readonly IReadOnlyDictionary<string, string> ErlaubteVorfragen = new Dictionary<string, string>
+    /// <summary>T-0814 Korrektur 1 (L2) / Korrektur 2 (M1): Knöpfe, die im Wächter der Brücke als „Vorfrage“ gelten (<c>PlatteVorfrage</c>, ungeschärft <c>PlatteScharf</c>)
+    /// und damit keine eigene Karte zeigen. Die Brücke erkennt die Markierung nur für Namen aus <see cref="ClaudeActions.VorfrageKnoepfe"/> an (Laufzeitschutz);
+    /// diese Testliste muss ihr gleichen. Ein neuer, unbekannter Vorfrage-Knopf im Quelltext macht den Wächter rot. Dass der Klick wirklich nichts auf der
+    /// Platte ändert, prüft der App-Test <c>T0814Vorfrage_Ui.Jeder_Vorfrage_Knopf_ohne_Plattenwirkung</c> über die Brücke. Wert: Grund und ob zwei Klicks.</summary>
+    internal static readonly IReadOnlyDictionary<string, (string Grund, bool ZweiKlick)> ErlaubteVorfragen = new Dictionary<string, (string, bool)>
     {
-        ["disk-trash"] = "Speicherplatz: zeigt nur „Wirklich in den Papierkorb?“, wirken tut disk-trash-yes",
-        ["photo-trash"] = "Fotoalbum: zeigt nur die Rückfrage, wirken tut photo-trash-yes",
-        ["reset-ask"] = "Programmpflege: zeigt nur die Rückfrage, wirken tut reset-yes",
-        ["fp-clean"] = "Freie Ports: zeigt nur die Rückfrage, wirken tut fp-clean-yes",
-        ["alltag-trash-empty"] = "Alltag › Dateien: zeigt nur die Rückfrage, wirken tut trash-yes",
-        ["tv-src-remove-*"] = "TV: erster Klick macht nur scharf („Wirklich entfernen?“), der zweite fragt mit Karte",
-        ["web-seite-loeschen-*"] = "Webdesign: erster Klick macht nur scharf, der zweite fragt mit Karte",
-        ["web-cms-loeschen-*"] = "Webdesign-CMS: erster Klick macht nur scharf, der zweite fragt mit Karte",
+        ["disk-trash"] = ("Speicherplatz: zeigt nur „Wirklich in den Papierkorb?“, wirken tut disk-trash-yes", false),
+        ["photo-trash"] = ("Fotoalbum: zeigt nur die Rückfrage, wirken tut photo-trash-yes", false),
+        ["reset-ask"] = ("Programmpflege: zeigt nur die Rückfrage, wirken tut reset-yes", false),
+        ["fp-clean"] = ("Freie Ports: zeigt nur die Rückfrage, wirken tut fp-clean-yes", false),
+        ["alltag-trash-empty"] = ("Alltag › Dateien: zeigt nur die Rückfrage, wirken tut trash-yes", false),
+        ["tv-src-remove-*"] = ("TV: erster Klick macht nur scharf („Wirklich entfernen?“), der zweite fragt mit Karte", true),
+        ["web-seite-loeschen-*"] = ("Webdesign: erster Klick macht nur scharf, der zweite fragt mit Karte", true),
+        ["web-cms-loeschen-*"] = ("Webdesign-CMS: erster Klick macht nur scharf, der zweite fragt mit Karte", true),
+        ["web-sprache-weg-*"] = ("Webdesign-Sprachen: erster Klick macht nur scharf, der zweite fragt mit Karte", true),
     };
 
-    static readonly Regex VorfrageAufruf = new(@"Platte(?<art>Vorfrage|Scharf)\((?:[^""]|""[^""]*""){0,160}?\$?""(?<name>(?:[a-z0-9\-]|\{[^}""]*\})+)""", RegexOptions.Compiled);
+    /// <summary>Ein Aufruf nennt den Knopfnamen direkt im ersten Argument: übersprungen werden nur Zeichen ohne „)“ und ganze Zeichenketten – so fällt
+    /// eine Umleitung wie <c>((Func&lt;Control, Control&gt;)(c =&gt; PlatteVorfrage(c)))(Act(…))</c> auf (Korrektur 2, M1).</summary>
+    static readonly Regex VorfrageAufruf = new(@"^Platte(?<art>Vorfrage|Scharf)\((?:[^"")]|""[^""]*""){0,160}?\$?""(?<name>(?:[a-z0-9\-]|\{[^}""]*\})+)""", RegexOptions.Compiled);
 
-    [Fact(DisplayName = "T-0814 Korrektur 1 (L2) Wächter: jeder Vorfrage-Knopf im Quelltext steht mit Grund in der festen Liste – ein neuer, unbekannter macht rot; jeder bekannte kommt im Quelltext noch vor")]
+    /// <summary>Die einzigen Stellen, an denen die Markierung gesetzt oder gelesen werden darf: die Hilfen in MainWindow.ClaudeBridge.cs.</summary>
+    static readonly string[] Hilfen =
+    [
+        "internal sealed record PlattenZielInfo(",
+        "static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, PlattenZielInfo> PlattenZiele",
+        "internal static T PlatteZiel<T>(T c, Func<string?> ziel)",
+        "internal static T PlatteVorfrage<T>(T c)",
+        "internal static T PlatteScharf<T>(T c, bool scharf, string? ziel)",
+        "internal static PlattenZielInfo? PlattenZielVon(Control? c)",
+    ];
+
+    [Fact(DisplayName = "T-0814 Korrektur 1/2 Wächter: jeder Vorfrage-Knopf im Quelltext nennt seinen Namen direkt und steht in der festen Liste (= Produkt-Liste ClaudeActions.VorfrageKnoepfe, gleiche Art); die Markierung wird nur in den Hilfen gesetzt")]
     public void Vorfrage_Knoepfe_nur_aus_der_festen_Liste()
     {
         var src = Path.Combine(Repo(), "src", "Trendo.App");
-        var gefunden = new SortedSet<string>(StringComparer.Ordinal); var fehler = new List<string>();
+        var gefunden = new SortedDictionary<string, bool>(StringComparer.Ordinal); var fehler = new List<string>();
         foreach (var f in Directory.GetFiles(src, "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal)))
         {
-            var t = File.ReadAllText(f);
-            foreach (Match m in Regex.Matches(t, @"Platte(Vorfrage|Scharf)\("))
+            var zeilen = File.ReadAllText(f).Replace("\r\n", "\n").Split('\n');
+            for (var i = 0; i < zeilen.Length; i++)
             {
-                var rest = t.Substring(m.Index, Math.Min(400, t.Length - m.Index));
-                if (rest.StartsWith("PlatteVorfrage(c)", StringComparison.Ordinal) || Regex.IsMatch(rest, @"^Platte(Vorfrage|Scharf)\(\s*T c")) continue; // Bestimmung der Hilfen selbst
-                if (rest.StartsWith("PlatteVorfrage<T>", StringComparison.Ordinal) || rest.StartsWith("PlatteScharf<T>", StringComparison.Ordinal)) continue;
-                var v = VorfrageAufruf.Match(rest);
-                if (!v.Success || v.Index != 0) { fehler.Add($"{Path.GetFileName(f)}: Vorfrage-Aufruf ohne erkennbaren Knopfnamen: {rest[..Math.Min(100, rest.Length)]}"); continue; }
-                var nm = Regex.Replace(v.Groups["name"].Value, @"\{[^}]*\}", "*");
-                gefunden.Add(nm.EndsWith('-') ? nm + "*" : nm); // "tv-src-remove-" + id wie $"…-{id}"
+                var z = zeilen[i]; var hilfe = Hilfen.Any(h => z.TrimStart().StartsWith(h, StringComparison.Ordinal));
+                // Markierung nur über die Hilfen: kein PlattenZiele / PlattenZielInfo / new(…, true …) daneben
+                if (!hilfe && (z.Contains("PlattenZiele", StringComparison.Ordinal) || Regex.IsMatch(z, @"new\s+PlattenZielInfo\s*\(") || Regex.IsMatch(z, @"PlattenZielInfo\s*\(")))
+                    fehler.Add($"{Path.GetFileName(f)}:{i + 1}: Vorfrage-Markierung außerhalb der Hilfen: {z.Trim()[..Math.Min(120, z.Trim().Length)]}");
+                if (hilfe) continue;
+                foreach (Match m in Regex.Matches(z, @"Platte(Vorfrage|Scharf)\("))
+                {
+                    var rest = string.Join("\n", zeilen.Skip(i)).Substring(m.Index); rest = rest[..Math.Min(400, rest.Length)];
+                    var v = VorfrageAufruf.Match(rest);
+                    if (!v.Success) { fehler.Add($"{Path.GetFileName(f)}:{i + 1}: Vorfrage-Aufruf ohne direkt genannten Knopfnamen: {rest[..Math.Min(100, rest.Length)]}"); continue; }
+                    var nm = Regex.Replace(v.Groups["name"].Value, @"\{[^}]*\}", "*");
+                    nm = nm.EndsWith('-') ? nm + "*" : nm; // "tv-src-remove-" + id wie $"…-{id}"
+                    var zwei = v.Groups["art"].Value == "Scharf";
+                    if (gefunden.TryGetValue(nm, out var vorher) && vorher != zwei) fehler.Add($"{nm}: einmal als Vorfrage, einmal als Zwei-Klick-Knopf markiert");
+                    gefunden[nm] = zwei;
+                }
             }
         }
-        foreach (var n in gefunden.Where(n => !ErlaubteVorfragen.ContainsKey(n))) fehler.Add($"{n}: neuer Vorfrage-Knopf ohne Eintrag in ErlaubteVorfragen (zeigt keine eigene Karte – Grund nennen und im App-Wächter prüfen)");
-        foreach (var n in ErlaubteVorfragen.Keys.Where(n => !gefunden.Contains(n))) fehler.Add($"{n}: steht in ErlaubteVorfragen, ist im Quelltext aber kein Vorfrage-Knopf mehr");
-        log.WriteLine("Vorfrage-Knöpfe: " + string.Join(", ", gefunden));
+        foreach (var (n, zwei) in gefunden)
+        {
+            if (!ErlaubteVorfragen.TryGetValue(n, out var e)) fehler.Add($"{n}: neuer Vorfrage-Knopf ohne Eintrag in ErlaubteVorfragen (zeigt keine eigene Karte – Grund nennen und im App-Wächter prüfen)");
+            else if (e.ZweiKlick != zwei) fehler.Add($"{n}: Art passt nicht (Liste: {(e.ZweiKlick ? "zwei Klicks" : "Vorfrage")}, Quelltext: {(zwei ? "PlatteScharf" : "PlatteVorfrage")})");
+        }
+        foreach (var n in ErlaubteVorfragen.Keys.Where(n => !gefunden.ContainsKey(n))) fehler.Add($"{n}: steht in ErlaubteVorfragen, ist im Quelltext aber kein Vorfrage-Knopf mehr");
+        // Produkt-Liste (Laufzeitschutz der Brücke) = Testliste, gleiche Art
+        var produkt = ClaudeActions.VorfrageKnoepfe.ToDictionary(v => v.Muster, v => v.ZweiKlick, StringComparer.Ordinal);
+        foreach (var (n, e) in ErlaubteVorfragen) if (!produkt.TryGetValue(n, out var zk) || zk != e.ZweiKlick) fehler.Add($"{n}: fehlt in ClaudeActions.VorfrageKnoepfe oder hat dort eine andere Art");
+        foreach (var n in produkt.Keys.Where(n => !ErlaubteVorfragen.ContainsKey(n))) fehler.Add($"{n}: steht in ClaudeActions.VorfrageKnoepfe, aber nicht in ErlaubteVorfragen");
+        // Laufzeitschutz: die Art muss passen, fremde Namen nie
+        Assert.True(ClaudeActions.VorfrageErlaubt("web-sprache-weg-0", zweiKlick: true));
+        Assert.False(ClaudeActions.VorfrageErlaubt("web-sprache-weg-0", zweiKlick: false)); // PlatteVorfrage auf einem Zwei-Klick-Knopf (Mutation M1) zählt nicht
+        Assert.False(ClaudeActions.VorfrageErlaubt("web-cms-eintrag-weg-0", zweiKlick: true));
+        Assert.False(ClaudeActions.VorfrageErlaubt("trash-empty", zweiKlick: false)); // der Briefe-Knopf wirkt sofort
+        Assert.True(ClaudeActions.VorfrageErlaubt("menu-disk-trash", zweiKlick: false)); // Spiegel im Systemmenü wie sein Knopf
+        log.WriteLine("Vorfrage-Knöpfe: " + string.Join(", ", gefunden.Select(g => g.Key + (g.Value ? " (zwei Klicks)" : ""))));
         Assert.True(fehler.Count == 0, string.Join("\n", fehler));
     }
 

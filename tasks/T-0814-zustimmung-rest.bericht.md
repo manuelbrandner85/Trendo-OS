@@ -5,7 +5,7 @@ Basis: main bc466d28a (0.9.131), Zweig `claude/T-0814-zustimmung-rest`. Kein Vol
 ## Ergebnis in Zahlen
 
 - Bereiche mit Ende-zu-Ende-Prüfung: **vorher 21 → jetzt 35** (neu: Abläufe, Forensik, Lizenz, Recherche, Kreativ-Suite, Stimmen, KI fragen, Programme-Wiederherstellen, Setup-Abbild, Spiele, Handy, TV, Webdesign, Code mit KI). Dazu 4 Bereiche ohne Plattenwirkung, die bewusst keinen E2E-Test haben, jeweils mit Begründung: Claude-Bereich, Dateiauswahl, Maus und Tastatur, eigene offene Datei.
-- Tabelle (nach Korrekturrunde 1): 100 Aktionen, 64 davon mit E2E-Test, 31 noch OFFEN. In jedem dieser Bereiche ist mindestens eine Aktion geprüft. Die Liste steht in `reports/T-0814/bestand.md`.
+- Tabelle (nach Korrekturrunde 2): 100 Aktionen, 65 davon mit E2E-Test, 30 noch OFFEN. In jedem dieser Bereiche ist mindestens eine Aktion geprüft. Die Liste steht in `reports/T-0814/bestand.md`.
 - Wächter `Jeder_Bereich_hat_einen_E2E_Test`: Ein Bereich ohne E2E-Test, der nicht begründet in `OhneE2E` steht, lässt den Wächter rot werden.
 
 ## Gefundene und geschlossene Lücken
@@ -50,9 +50,49 @@ Behoben, alles im vorhandenen Weg:
 - **Namenskollision:**
   - Problem: „Papierkorb leeren …“ in Alltag › Dateien hieß wie der Briefe-Knopf `trash-empty`. Ohne die Vorfrage-Markierung hätte er die Briefe-Karte gezeigt.
   - Behoben: Er heißt jetzt `alltag-trash-empty`. Der Brief-Weg bleibt unverändert und grün (`LetterWizard_Ui`, `T0813ZustimmungE2E_Ui.Briefe_trash_empty`).
-  - Folge: Der Funktionsschutz `docs/STUDIO_REBUILD_4_0/baseline/funktionen.csv` (Zeile FN-knopf-trash-empty) findet den Namen weiter, aber nur noch über den Briefe-Knopf. Die Baseline ist nicht angepasst, bitte bei Gelegenheit nachziehen.
+  - Funktionsschutz: In `docs/STUDIO_REBUILD_4_0/baseline/funktionen.csv` steht jetzt eine eigene Zeile `FN-knopf-alltag-trash-empty` (Sys02.cs:149). `FN-knopf-trash-empty` zeigt auf den Briefe-Knopf (W1Letter.cs:400). Nachgezogen in Korrekturrunde 2, `test_funktions_baseline.py` ist grün.
 - Beide Wächter waren auf dem alten Quelltext (e98521c38) rot: „trash-empty“ war unbekannt, `web-cms-loeschen-*` war keine Vorfrage. Beleg `rot-vorher-korrektur1.log`.
 - Grenze: `fp-clean` ist ohne einen ganzen Portierlauf gesperrt und wird im App-Wächter deshalb nicht geklickt. Dass dieser Klick nichts entfernt, belegt `ConsolePort_Ui` (die eigene Datei ist nach „fp-clean“ noch da).
+
+## Korrekturrunde 2 (Nachprüfung)
+
+**M1 – Vorfrage-Markierung ließ sich umgehen.**
+- Befund: Mit `((Func<Control, Control>)(c => PlatteVorfrage(c)))(Act($"web-sprache-weg-{ln}", …))` blieben beide Wächter grün, und Claude hätte die Sprache ohne Karte gelöscht.
+- Grund: Die Brücke hat jede Markierung anerkannt und dabei auch `PlattenKnoepfe` übersprungen.
+
+Neu ist ein **Laufzeitschutz im Produkt**:
+- `ClaudeActions.VorfrageKnoepfe` (`src/Trendo.Core/W2/ClaudePlatte.cs`) ist eine feste Liste mit Grund und Art:
+  - *Vorfrage*: Der Knopf öffnet nur die Rückfrage der Seite.
+  - *zwei Klicks*: Nur der ungeschärfte erste Klick ist Vorfrage.
+- Die Brücke (`BridgeControlGuard`) erkennt eine Markierung nur an, wenn `ClaudeActions.VorfrageErlaubt(name, zweiKlick)` passt. Sonst fragt sie wie immer, auch über `PlattenKnoepfe`.
+- Eine falsche Markierung kostet also höchstens eine Karte zu viel.
+- `PlatteVorfrage` auf einem Zwei-Klick-Knopf (genau die Mutation) zählt nicht. Ein wirkender Knopf aus `PlattenKnoepfe` wird nie stumm, außer er steht ausdrücklich als Zwei-Klick-Knopf in der Liste.
+
+**Kern-Wächter verschärft:**
+- Er nimmt nur noch die Definitionszeilen der Hilfen in `MainWindow.ClaudeBridge.cs` aus.
+- Jeder andere `PlatteVorfrage`-/`PlatteScharf`-Aufruf muss den Knopfnamen direkt im ersten Argument nennen; eine Umleitung über ein Lambda fällt auf.
+- `PlattenZiele` bzw. `PlattenZielInfo(` außerhalb der Hilfen ist verboten.
+- Die Testliste muss der Produkt-Liste gleichen, einschließlich der Art.
+- Der App-Wächter `T0814Vorfrage_Ui` vergleicht seine Liste ebenfalls mit `ClaudeActions.VorfrageKnoepfe`.
+
+**Test `T0814ZustimmungRest_Ui.Vorfrage_Markierung_nur_aus_der_Liste`:**
+- Er legt im Test genau diese Mutation auf den echten Knopf „Sprache entfernen“, je Klick neu und zweimal. Dazu kommt `PlatteScharf(…, false, …)` auf „CMS-Eintrag löschen“. Nichts davon steht dauerhaft im Produkt.
+- Jetzt erscheint jedes Mal die Karte; „Nein“ lässt alles byte-gleich.
+- Auf dem alten Verhalten (Brücke ohne Laufzeitschutz, Stand acbec5a29) war er rot: Der erste Klick lief ohne Karte durch.
+- Der Kern-Wächter mit genau der Mutation in `WebDesignSite.cs` ist jetzt rot („Vorfrage-Aufruf ohne direkt genannten Knopfnamen“).
+- Beleg `rot-vorher-korrektur2.log`.
+- Verbleibende Grenze: Wer einen Knopf *aus der Liste* in seiner richtigen Art falsch einsetzt, wird zur Laufzeit nicht erkannt. Das deckt der App-Wächter ab, weil er jeden Vorfrage-Klick über die Brücke mit Platten-Vergleich prüft.
+
+**L-a – Baseline:** Siehe oben (Namenskollision). `FN-knopf-alltag-trash-empty` ist ergänzt, `FN-knopf-trash-empty` zeigt auf den Briefe-Knopf.
+
+**L-c – Sprache entfernen** (`web-sprache-weg-*`) hat zwei Klicks.
+- Vorher zeigte schon der erste Klick, der nur scharf macht, eine Karte ohne Wirkung.
+- Jetzt gilt `PlatteScharf`: Die Karte nennt die Sprache mit Code und sagt, dass die Dateien in den Papierkorb des Projekts kommen. Die Sprache steht in der Vorfrage-Liste (Produkt und Test) und in der Tabelle.
+- E2E `T0814ZustimmungRest_Ui.Webdesign_sprache_delete`:
+  - Der erste Klick zeigt keine Karte.
+  - „Nein“ lässt das Projekt byte-gleich.
+  - „Ja“ entfernt genau „en“; „de“ und „fr“ bleiben.
+  - Auf dem alten Stand rot: Der erste Klick zeigte eine Karte.
 
 ## Reste aus T-0813
 
@@ -75,7 +115,7 @@ Behoben, alles im vorhandenen Weg:
 2. `ov-delete` (Eigene Stimme): Zustimmung ist vorhanden, ein E2E-Test fehlt. Der Grund steht in der Tabelle (braucht eine Aufnahme mit Einwilligung).
 3. `*-discard-*` außer `prog-recover-no` und `prog-restore-broken-drop`: Weg und Karte sind gleich, nicht einzeln geprüft.
 4. `fp-clean-yes` (Freie Ports): beendet echte Prozesse und ist deshalb nicht gefahrlos auszulösen. Geprüft ist nur die Vorfrage.
-5. Webdesign: `web-sprache-weg-*`, `web-uebersetzung-weg-*`, `web-mod-weg-*` und `web-supabase-trennen`. Zustimmung ist vorhanden, ein E2E-Test fehlt.
+5. Webdesign: `web-uebersetzung-weg-*`, `web-mod-weg-*` und `web-supabase-trennen`. Zustimmung ist vorhanden, ein E2E-Test fehlt.
 6. Die älteren OFFEN-Zeilen aus T-0813 (z. B. `fb-item-trash`, `ren-undo`, `photo-apply`, `zip-conflict-replace`): Ihr Bereich ist geprüft, die einzelne Aktion noch nicht. Insgesamt sind es 31 Zeilen, siehe `bestand.md`.
 
 ## Prüfläufe
@@ -90,6 +130,11 @@ Behoben, alles im vorhandenen Weg:
   - App gezielt mit WebDesign: 61 Klassen (T0801AltRest, T0806, T0808–T0814, T0780, RechteKern, ClaudeBridge, T0802, alle WebDesign-Klassen, DiskMap, Briefe, Sys02, Sys11, ConsolePort, HelferFeedback). Ergebnis: 311 Tests, 0 rot, 3 übersprungen (PC-Lauf bzw. axe-core nicht eingerichtet). Beleg: `app-korrektur1.log`.
   - Kern gezielt mit WebDesign: 830 Tests, 0 rot. Beleg: `kern-korrektur1.log`.
   - Vorfrage-Wächter: 1 Test, grün. Beleg: `vorfrage-waechter.log`.
+- **Korrekturrunde 2:**
+  - App gezielt mit WebDesign: 58 Klassen, gleiche Auswahl wie in Runde 1. Ergebnis: 313 Tests, 0 rot, 3 übersprungen (PC-Lauf bzw. axe-core). Beleg: `app-korrektur2.log`.
+  - Kern gezielt mit WebDesign: 830 Tests, 0 rot. Beleg: `kern-korrektur2.log`.
+  - Funktionsschutz `tests/claude_handoff/test_funktions_baseline.py`: 2 Tests, OK. Beleg: `baseline-korrektur2.log`.
+  - Vorher rot: `rot-vorher-korrektur2.log`.
 - **Vorher rot**, geprüft auf dem alten Code mit nur den Test-Haken:
   - `rot-vorher.log`: 15 neue E2E-Tests und 3 T0813-Tests
   - `rot-vorher-notizbuch.log`
@@ -111,7 +156,7 @@ Behoben, alles im vorhandenen Weg:
 - Beim Fertigstellen des Setup-Sticks sagt die Karte jetzt deutlich, dass Trendo danach von diesem PC entfernt wird.
 - Beim Umbenennen einer Mappe nennt die Karte den Namen, den der Ordner wirklich bekommt.
 - Keine doppelten Rückfragen mehr bei Speicherplatz, Fotoalbum, Papierkorb, Freien Ports und „Einstellungen zurücksetzen“: Es fragt nur noch der Knopf, der wirklich etwas tut.
-- TV-Quellen, Webdesign-Seiten und CMS-Sammlungen: Der erste Klick („Entfernen“ bzw. „Löschen“) fragt nicht mehr. Erst die echte Bestätigung zeigt die Karte.
+- TV-Quellen, Webdesign-Seiten, Sprachen der Website und CMS-Sammlungen: Der erste Klick („Entfernen“ bzw. „Löschen“) fragt nicht mehr. Erst die echte Bestätigung zeigt die Karte.
 - Inhalte (CMS) der Website: Löscht Claude einen Eintrag oder eine ganze Sammlung, nennt die Karte genau diesen Eintrag bzw. diese Sammlung und sagt, dass es dafür keinen Papierkorb gibt.
 
 ## Notizbuch
@@ -120,7 +165,8 @@ Behoben, alles im vorhandenen Weg:
 ## Ehrlich
 - Das echte Beschreiben eines USB-Sticks und das echte Leeren des Windows-Papierkorbs prüfen wir nicht automatisch. Geprüft wird mit Testordnern, dass ohne „Ja“ nichts passiert.
 - Den Setup-Stick im Vollbild-Ersteinrichter kann Claude nicht bedienen. Das ist Absicht und bleibt so.
-- 31 einzelne Aktionen sind noch nicht einzeln durchgespielt, ihre Bereiche aber schon. Sie fragen trotzdem alle nach.
+- Knöpfe, die nur eine Rückfrage öffnen, zeigen keine eigene Karte. Das gilt nur für eine feste, geprüfte Liste; jeder andere Knopf fragt wie immer.
+- 30 einzelne Aktionen sind noch nicht einzeln durchgespielt, ihre Bereiche aber schon. Sie fragen trotzdem alle nach.
 ```
 
 ## Abnahmekriterien (paket-brief-2.md), ehrlich bewertet

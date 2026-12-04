@@ -13,6 +13,7 @@
 - [x] Punkt 5: Fokus unverändert (T0811/T0812 grün), keine neuen Pinsel, Deutsch
 - [x] Punkt 6: Rest offen in Bericht und Tabelle
 - [x] Korrekturrunde 1: L1 Webdesign-CMS-Löschknöpfe in Liste/Tabelle, Karte mit Ziel, Sammlung zweistufig (`Webdesign_cms_delete`); L2 Vorfrage-Wächter App (`T0814Vorfrage_Ui`) und Kern (`Vorfrage_Knoepfe_nur_aus_der_festen_Liste`), `alltag-trash-empty` statt gleichnamigem `trash-empty`
+- [x] Korrekturrunde 2: Laufzeitschutz `ClaudeActions.VorfrageKnoepfe`/`VorfrageErlaubt` in der Brücke, Kern-Wächter verschärft (Name direkt, Markierung nur in den Hilfen, Produkt- = Testliste), Mutationstest `Vorfrage_Markierung_nur_aus_der_Liste`; Baseline-Zeile `alltag-trash-empty`; `web-sprache-weg-*` zweistufig mit E2E `Webdesign_sprache_delete`
 - [x] gezielte Läufe (T0777, T0801AltRest, T0806, T0808–T0813, T0780, RechteKern, NoFixedUser) grün; Renderbilder
 **Nicht tun:** Volltest, Push nach main, Merge, Release, `dotnet build-server shutdown`, echte Laufwerke oder den echten Windows-Papierkorb anfassen.
 **Am Ende:** Branch pushen, Bericht `tasks/T-0814-zustimmung-rest.bericht.md`.

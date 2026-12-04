@@ -1,0 +1,15 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    Z3 PC-Lauf: echtes Modell (Poly Haven, CC0) über Blender nach GLB, HDR-Licht, Grafikkarte, Bilder und gemessene Bildrate unter reports/ (nur mit TRENDO_PC_LAUF=1) [SKIP]
+      Übersprungen – nur mit TRENDO_PC_LAUF=1 (echte Grafikkarte, Blender, Quellen unter %TEMP%\trendo-z3-quellen).
+    W5, Z1, W4, Z2 in echtem Chrome: Komponenten mit Überschreibung, Profi-Bausteine folgen den Gestaltungswerten, Tastatur und axe-core je Baustein, Bewegung mit „weniger Bewegung“ und Ersatzweg, Zeitleiste im Export (übersprungen ohne Chrome, Node oder axe-core in %TEMP%\trendo-axe) [SKIP]
+      Übersprungen – axe-core ist nicht in %TEMP%\trendo-axe eingerichtet (npm install axe-core@4.14.0 --prefix %TEMP%\trendo-axe).
+    Z6 PC-Lauf: Prüflauf mit echten lokalen Modellen über Ollama, Protokoll unter reports/ (nur mit TRENDO_PC_LAUF=1) [SKIP]
+      Übersprungen – PC-Lauf nur mit TRENDO_PC_LAUF=1 (braucht Ollama und Zeit).
+  Finished:    Trendo.App.Tests (ID = 'e5fbb8021628c0b9bac5b5582de72da1bfb680b19901b2e45afd35df54712b1f')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 313, Errors: 0, Failed: 0, Skipped: 3, Not Run: 0, Time: 683,088s
+Waiting 10 seconds for foreground threads to exit...
+EXIT 0
