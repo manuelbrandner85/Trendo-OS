@@ -763,7 +763,8 @@ public partial class MainWindow
             text.LostFocus += (_, _) => { save?.Dispose(); if (Gone()) return; nb.Write(sec, page, text.Text ?? ""); state.Text = "Gespeichert."; Tags(); };
             editor = new StackPanel { Spacing = 6, Children = {
                 NbTitleRow(title, new WrapPanel { Name = "nb-title-actions", Orientation = Orientation.Horizontal, ItemSpacing = 6, LineSpacing = 6, Children = {
-                    Act("nb-rename", "Umbenennen", () => Try(V, () => { var to = Notebook.SafeName(title.Text ?? ""); if (to != page) { save?.Dispose(); nb.Write(sec, page, text.Text ?? ""); nb.RenamePage(sec, page, to); gone = true; _nbPage = to; } Show(V); })),
+                    PlatteZiel(Act("nb-rename", "Umbenennen", () => Try(V, () => { var to = Notebook.SafeName(title.Text ?? ""); if (to != page) { save?.Dispose(); nb.Write(sec, page, text.Text ?? ""); nb.RenamePage(sec, page, to); gone = true; _nbPage = to; } Show(V); })),
+                        () => $"Seite „{page}“ im Abschnitt „{sec}“ – neuer Name „{Notebook.SafeName(title.Text ?? "")}“"), // T-0815: auch der Name, den die Seite wirklich bekommt
                     Act("nb-to-ki", "Der KI als Wissen geben", () => { nb.Write(sec, page, text.Text ?? ""); Wissen.Add(page, text.Text ?? ""); Say($"„{page}“ ist jetzt Wissen für die KI.", V); }),
                     Act("nb-del", "Löschen", () => { save?.Dispose(); gone = true; nb.DeletePage(sec, page); _nbPage = null; Say($"„{page}“ liegt im Papierkorb des Notizbuchs.", V); }) } }),
                 P($"{sec} · zuletzt geändert {File.GetLastWriteTime(Path.Combine(nb.Root, sec, page + ".md")):dd.MM.yyyy HH:mm}", null, 10.5), tags, NbTools(nb, sec, page, text), NoteReadMode ? NbReader(nb, sec, page) : text, state, NbBacklinks(nb, page) } };

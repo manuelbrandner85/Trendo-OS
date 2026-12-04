@@ -54,22 +54,22 @@ public partial class MainWindow
             {
                 var sich = s;
                 var buttons = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6 };
-                buttons.Children.Add(Act($"trendo-prog-restore-{i}", "Wiederherstellen", () => Try("prog-pflege", () =>
+                buttons.Children.Add(PlatteZiel(Act($"trendo-prog-restore-{i}", "Wiederherstellen", () => Try("prog-pflege", () =>
                 {
                     var e = TrendoPrograms.Restore(CurrentPrincipal, sich, PortableRoot, _deps.ToolsRoot, _core.Audit);
                     ReloadStudios(); Say($"{e.Name} ist wiederhergestellt und wieder eingerichtet.", "prog-pflege");
-                })));
+                })), $"„{s.Name}“ (entfernt am {s.Am:dd.MM.yyyy HH:mm}, {Groesse(s.Bytes)}) aus der Sicherung „{s.Ordner}“ zurück an seinen Platz")); // T-0815
                 if (_progPurgeAsk == s.Ordner)
                 {
-                    buttons.Children.Add(Act($"trendo-prog-purge-yes-{i}", "Ja, endgültig löschen", () => Try("prog-pflege", () =>
+                    buttons.Children.Add(PlatteZiel(Act($"trendo-prog-purge-yes-{i}", "Ja, endgültig löschen", () => Try("prog-pflege", () =>
                     {
                         _progPurgeAsk = null;
                         TrendoPrograms.Purge(CurrentPrincipal, sich, PortableRoot, _deps.ToolsRoot, _core.Audit);
                         Say($"{sich.Name} ist endgültig gelöscht ({Groesse(sich.Bytes)} frei).", "prog-pflege");
-                    })));
+                    })), $"die Sicherung von „{s.Name}“ ({Groesse(s.Bytes)}), Ordner „{s.Ordner}“ – ohne Papierkorb")); // T-0815
                     buttons.Children.Add(Act($"trendo-prog-purge-no-{i}", "Abbrechen", () => { _progPurgeAsk = null; Say("Nichts gelöscht.", "prog-pflege"); }));
                 }
-                else buttons.Children.Add(Act($"trendo-prog-purge-{i}", "Endgültig löschen …", () => { _progPurgeAsk = sich.Ordner; Show("prog-pflege"); }));
+                else buttons.Children.Add(PlatteVorfrage(Act($"trendo-prog-purge-{i}", "Endgültig löschen …", () => { _progPurgeAsk = sich.Ordner; Show("prog-pflege"); }))); // T-0815: öffnet nur die Rückfrage – die Karte kommt bei „Ja, endgültig löschen“
                 body.Children.Add(Row(P($"{s.Name} · entfernt am {s.Am:dd.MM.yyyy HH:mm} · {Groesse(s.Bytes)}", null, 11.5), buttons));
             }
         }

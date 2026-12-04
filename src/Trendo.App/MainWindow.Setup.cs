@@ -622,6 +622,7 @@ public sealed partial class MainWindow
                 }
                 catch (Exception ex) when (ex is IOException or InvalidDataException) { what = "Sicherung nicht lesbar: " + Trendo.Core.FriendlyError.Say(ex); }
                 var info = P(what, Brush.Parse("#FACC15"), 11); info.Name = $"backup-restore-plan-{idx}";
+                PlatteZiel(yes, $"die Sicherung vom {f.LastWriteTime:dd.MM.yyyy HH:mm} („{f.Name}“): {what.Replace(" Sicher?", "", StringComparison.Ordinal)}"); // T-0815: welche Sicherung, was ersetzt wird
                 row.Children.Add(info); row.Children.Add(yes); row.Children.Add(no);
             }
             else

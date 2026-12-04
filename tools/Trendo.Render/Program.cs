@@ -502,6 +502,26 @@ else if (shot == "zustimmung-tv") // T-0814: Claude will eine TV-Quelle entferne
     for (var i = 0; i < 500 && !win.GetLogicalDescendants().OfType<Control>().Any(c => c.Name == "claude-consent"); i++) RuheT(1);
     RuheT(20);
 }
+else if (shot == "zustimmung-dateien") // T-0815: Claude will in „Dateien“ das Verschieben zweier Rechnungen zurücknehmen – Karte nennt Schritt und Dateien (echte Brücke, Karte bleibt offen; mit TRENDO_STYLE=windows)
+{
+    MainWindow.ClaudeStatusOverride = () => Task.FromResult(new ClaudeCode.Status(true, true, "claude.ai", "max", "claude"));
+    void PumpD(Task t) { while (!t.IsCompleted) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }
+    void RuheD(int n) { for (var i = 0; i < n; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }
+    PumpD(win.ClaudeCheck(true));
+    var dhome = win.Files.Home; var ddocs = win.Files.KnownFolders().First(k => k.Id == "dokumente").Path;
+    var dsrc = Path.Combine(dhome, "Rechnungen"); Directory.CreateDirectory(dsrc);
+    File.WriteAllText(Path.Combine(dsrc, "Rechnung-Mai.txt"), "12,50"); File.WriteAllText(Path.Combine(dsrc, "Rechnung-Juni.txt"), "8,20");
+    win.Show("dateien"); RuheD(5);
+    win.FilesGo(dsrc); RuheD(5); win.FilesSelectAll(); win.FilesCopy(true); win.FilesGo(ddocs); RuheD(5); win.FilesPaste(); RuheD(10); // die Person verschiebt beide Rechnungen
+    win.Show("dateien"); win.ClaudeDockToggle(win.ClaudeStudioOf("dateien")); RuheD(5);
+    if (win.Windows.Active?.Id is { } dwid && win.ClaudeDockIsMax(dwid)) win.GetLogicalDescendants().OfType<Button>().First(c => c.Name == "claude-dock-max").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    win.Show("dateien"); RuheD(5);
+    var ddir = Path.Combine(root, "zustimmung-bruecke"); Directory.CreateDirectory(ddir);
+    var dbridge = win.ClaudeBridgeForTest(ddir, "dateien", withDock: true);
+    _ = dbridge.HandleAsync(new System.Text.Json.Nodes.JsonObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = "tools/call", ["params"] = new System.Text.Json.Nodes.JsonObject { ["name"] = "klicken", ["arguments"] = new System.Text.Json.Nodes.JsonObject { ["ziel"] = "fb-undo" } } });
+    for (var i = 0; i < 500 && !win.GetLogicalDescendants().OfType<Control>().Any(c => c.Name == "claude-consent"); i++) RuheD(1);
+    RuheD(20);
+}
 else if (shot == "notizbuch-seite") // T-0814 (Rest a): Notizbuchseite mit langem Titel – Titelfeld und Knöpfe „Umbenennen“, „Der KI als Wissen geben“, „Löschen“
 {
     void RuheN(int n) { for (var i = 0; i < n; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }

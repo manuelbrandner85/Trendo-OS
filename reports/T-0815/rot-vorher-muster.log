@@ -1,0 +1,54 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0815-alt\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:02.67]     Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_ist_kein_Plattenknopf [FAIL]
+[xUnit.net 00:00:02.68]     Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(name: "web-seite-loeschen-ü") [FAIL]
+[xUnit.net 00:00:02.68]     Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(name: "web-cms-loeschen-0/x") [FAIL]
+[xUnit.net 00:00:02.68]     Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(name: "tv-src-remove-1.ok") [FAIL]
+[xUnit.net 00:00:02.68]     Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(name: "web-sprache-weg-0:1") [FAIL]
+[xUnit.net 00:00:02.68]     Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(name: "tv-src-remove-K") [FAIL]
+  Fehler Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_ist_kein_Plattenknopf [98 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_ist_kein_Plattenknopf() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0815-alt\tests\Trendo.Core.Tests\T0815MusterVorher.cs:line 15
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(name: "web-seite-loeschen-ü") [1 ms]
+  Fehlermeldung:
+   web-seite-loeschen-ü
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(String name) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0815-alt\tests\Trendo.Core.Tests\T0815MusterVorher.cs:line 12
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(name: "web-cms-loeschen-0/x") [< 1 ms]
+  Fehlermeldung:
+   web-cms-loeschen-0/x
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(String name) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0815-alt\tests\Trendo.Core.Tests\T0815MusterVorher.cs:line 12
+   at InvokeStub_T0815MusterVorher.Fremder_Name_spart_keine_Karte(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(name: "tv-src-remove-1.ok") [< 1 ms]
+  Fehlermeldung:
+   tv-src-remove-1.ok
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(String name) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0815-alt\tests\Trendo.Core.Tests\T0815MusterVorher.cs:line 12
+   at InvokeStub_T0815MusterVorher.Fremder_Name_spart_keine_Karte(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(name: "web-sprache-weg-0:1") [< 1 ms]
+  Fehlermeldung:
+   web-sprache-weg-0:1
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(String name) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0815-alt\tests\Trendo.Core.Tests\T0815MusterVorher.cs:line 12
+   at InvokeStub_T0815MusterVorher.Fremder_Name_spart_keine_Karte(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(name: "tv-src-remove-K") [< 1 ms]
+  Fehlermeldung:
+   tv-src-remove-K
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0815MusterVorher.Fremder_Name_spart_keine_Karte(String name) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0815-alt\tests\Trendo.Core.Tests\T0815MusterVorher.cs:line 12
+   at InvokeStub_T0815MusterVorher.Fremder_Name_spart_keine_Karte(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:     6, erfolgreich:     0, übersprungen:     0, gesamt:     6, Dauer: 111 ms - Trendo.Core.Tests.dll (net10.0)

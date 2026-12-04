@@ -261,16 +261,16 @@ public partial class MainWindow
         }
         if (extra > 0)
         {
-            if (!_photoDupAsk) sp.Children.Add(Act("photo-dups-trash", $"{extra} Kopien in den Papierkorb …", () => { _photoDupAsk = true; Show("medien"); }));
+            if (!_photoDupAsk) sp.Children.Add(PlatteVorfrage(Act("photo-dups-trash", $"{extra} Kopien in den Papierkorb …", () => { _photoDupAsk = true; Show("medien"); }))); // T-0815: öffnet nur die Rückfrage – die Karte kommt bei „Ja, verschieben“
             else sp.Children.Add(new Border { Name = "photo-dups-ask", Background = Brush.Parse("#33F59E0B"), CornerRadius = new CornerRadius(8), Padding = new Thickness(10), Child = new StackPanel { Spacing = 6, Children = {
                 new TextBlock { Text = $"{extra} Kopien in den Papierkorb verschieben? Das älteste Foto jeder Gruppe bleibt.", Foreground = Text },
-                new WrapPanel { Children = { Act("photo-dups-yes", "Ja, verschieben", () => Try("medien", () =>
+                new WrapPanel { Children = { PlatteZiel(Act("photo-dups-yes", "Ja, verschieben", () => Try("medien", () =>
                 {
                     var gone = new List<string>();
                     foreach (var x in _photoDups.SelectMany(g => g.Skip(1))) { if (TrashOverride is { } fake) fake(x.Path); else RecycleBin.Move(x.Path); gone.Add(x.Path); }
                     Albums.Forget(gone); _photos!.RemoveAll(p => gone.Contains(p.Path)); _photoDups = null; _photoDupAsk = false;
                     _core.Audit.Append(Principal.LocalOwner.Name, "photo.dups_trash", gone.Count.ToString()); Say($"{gone.Count} Kopien im Papierkorb.", "medien");
-                }), true), new Border { Width = 6 }, Act("photo-dups-no", "Nein", () => { _photoDupAsk = false; Show("medien"); }) } } } } });
+                }), true), () => _photoDups is { } dg ? $"{dg.Sum(g => g.Count - 1)} Kopie(n), z. B. {string.Join(", ", dg.SelectMany(g => g.Skip(1)).Take(3).Select(x => $"„{x.Path}“"))} – das älteste Foto jeder Gruppe bleibt" : null), new Border { Width = 6 }, Act("photo-dups-no", "Nein", () => { _photoDupAsk = false; Show("medien"); }) } } } } });
         }
         return sp;
     }

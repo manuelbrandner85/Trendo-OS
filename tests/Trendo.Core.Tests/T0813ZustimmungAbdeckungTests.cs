@@ -20,7 +20,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
 
     const string L = "Liste", M = "Dateibaum-Muster", Z = "Zustand der Seite", W = "Claude-Werkzeug", H = "Hinweis";
     const string Offen = "OFFEN: noch kein Ende-zu-Ende-Test (Zustimmung über die gemeinsame Regel, Kern-Test T0808PlattenListe.Jede_Stelle_fragt)";
-    const string T8 = "T0808ZustimmungPlatte_Ui.", T13 = "T0813ZustimmungE2E_Ui.", L13 = "T0813Luecken_Ui.", K1 = "T0813Korrektur1_Ui.", T14 = "T0814ZustimmungRest_Ui.";
+    const string T8 = "T0808ZustimmungPlatte_Ui.", T13 = "T0813ZustimmungE2E_Ui.", L13 = "T0813Luecken_Ui.", K1 = "T0813Korrektur1_Ui.", T14 = "T0814ZustimmungRest_Ui.", T15 = "T0815Einzelaktionen_Ui.";
 
     internal static readonly Zeile[] Tabelle =
     [
@@ -29,48 +29,48 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("fb-paste", "Dateien", "verschieben/kopieren", L, T8 + "Dateien_paste_and_delete"),
         new("fb-mi-paste", "Dateien", "verschieben/kopieren", L, T8 + "Dateien_paste_and_delete"),
         new("fb-mi-trash", "Dateien", "Papierkorb", L, T8 + "Dateien_paste_and_delete"),
-        new("fb-nuke-yes", "Dateien", "endgültig löschen", L, Offen),
-        new("fb-area-paste", "Dateien", "verschieben/kopieren", L, Offen),
-        new("fb-item-trash", "Dateien", "Papierkorb", L, Offen),
-        new("fb-undo", "Dateien", "verschieben/löschen (Rückgängig)", L, Offen),
-        new("fb-redo", "Dateien", "verschieben/löschen (Wiederholen)", L, Offen),
-        new("fb-mi-undo", "Dateien", "verschieben/löschen (Rückgängig)", L, Offen),
-        new("fb-mi-redo", "Dateien", "verschieben/löschen (Wiederholen)", L, Offen),
-        new("fb-mi-history-*", "Dateien", "verschieben/löschen (Verlauf)", L, Offen),
+        new("fb-nuke-yes", "Dateien", "endgültig löschen", L, T15 + "Dateien_nuke_yes"),
+        new("fb-area-paste", "Dateien", "verschieben/kopieren (für Claude nicht erreichbar: Rechtsklick-Menü der Fläche hat keine Freigabe für Claude, nur der Knopf fb-paste)", L, T15 + "Dateien_context_menus_not_reachable"),
+        new("fb-item-trash", "Dateien", "Papierkorb (für Claude nicht erreichbar: Rechtsklick-Menü am Eintrag hat keine Freigabe für Claude, nur fb-delete/fb-mi-trash)", L, T15 + "Dateien_context_menus_not_reachable"),
+        new("fb-undo", "Dateien", "verschieben/löschen (Rückgängig)", L, T15 + "Dateien_undo_redo"),
+        new("fb-redo", "Dateien", "verschieben/löschen (Wiederholen)", L, T15 + "Dateien_undo_redo"),
+        new("fb-mi-undo", "Dateien", "verschieben/löschen (Rückgängig)", L, T15 + "Dateien_mac_menu_history"),
+        new("fb-mi-redo", "Dateien", "verschieben/löschen (Wiederholen)", L, T15 + "Dateien_mac_menu_history"),
+        new("fb-mi-history-*", "Dateien", "verschieben/löschen (Verlauf)", L, T15 + "Dateien_mac_menu_history"),
         // Alltag › Dateien (SYS-02)
         new("ren-apply", "Alltag › Dateien", "umbenennen", L, T8 + "Alltag_ren_apply"),
-        new("ren-undo", "Alltag › Dateien", "umbenennen (Rückgängig)", L, Offen),
-        new("photo-apply", "Alltag › Dateien", "verschieben", L, Offen),
-        new("zip-conflict-replace", "Alltag › Dateien", "überschreiben", L, Offen),
+        new("ren-undo", "Alltag › Dateien", "umbenennen (Rückgängig)", L, T15 + "Alltag_ren_undo"),
+        new("photo-apply", "Alltag › Dateien", "verschieben", L, T15 + "Alltag_photo_apply"),
+        new("zip-conflict-replace", "Alltag › Dateien", "überschreiben", L, T15 + "Alltag_zip_replace"),
         new("trash-yes", "Alltag › Dateien", "endgültig löschen (Papierkorb leeren; im Test auf einen eigenen Test-Papierkorb umgeleitet, „Papierkorb leeren …“ (alltag-trash-empty, T-0814 Korrektur 1 umbenannt – vorher gleichnamig mit dem Brief-Knopf) öffnet nur die Rückfrage)", L, T14 + "Papierkorb_leeren_umgeleitet"),
         // Netz › Laden & Speichern, Netz › Prüfen
         new("dlsort-apply", "Downloads aufräumen", "verschieben", L, T13 + "Downloads_sortieren"),
-        new("dlsort-undo", "Downloads aufräumen", "verschieben (Rückgängig)", L, Offen),
+        new("dlsort-undo", "Downloads aufräumen", "verschieben (Rückgängig)", L, T15 + "Downloads_dlsort_undo"),
         new("q-add", "Quarantäne", "verschieben", L, T13 + "Quarantaene_add"),
-        new("q-restore-*", "Quarantäne", "verschieben", L, Offen),
+        new("q-restore-*", "Quarantäne", "verschieben", L, T15 + "Quarantaene_restore"),
         // Abläufe, Sicherheit, Lizenz, Recherche, Programme
         new("wf-run-*", "Abläufe", "verschieben/umbenennen/ersetzen", L, T14 + "Ablaeufe_run"),
         new("for-del-*", "Forensik", "endgültig löschen", L, T14 + "Forensik_case_delete"),
         new("lic-remove", "Lizenz", "löschen", L, T14 + "Lizenz_remove"),
         new("rs-end", "Recherche", "löschen", L, T14 + "Recherche_end_session"),
-        new("trendo-prog-restore-*", "Programmpflege", "überschreiben", L, Offen),
-        new("trendo-prog-purge-yes-*", "Programmpflege", "endgültig löschen", L, Offen),
+        new("trendo-prog-restore-*", "Programmpflege", "überschreiben", L, T15 + "Programmpflege_restore_and_purge"),
+        new("trendo-prog-purge-yes-*", "Programmpflege", "endgültig löschen", L, T15 + "Programmpflege_restore_and_purge"),
         new("reset-yes", "Programmpflege", "löschen (Einstellungen zurücksetzen)", L, T13 + "Einstellungen_reset"),
         new("reset-ask", "Programmpflege", "keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814)", Z, T13 + "Einstellungen_reset"),
-        new("btn-src-runtimes-clean", "Programmpflege", "löschen", L, Offen),
+        new("btn-src-runtimes-clean", "Programmpflege", "löschen", L, T15 + "Laufzeiten_clean"),
         new("suite-rename-ok", "Kreativ-Suite", "umbenennen", L, T14 + "KreativSuite_rename"),
         new("disk-trash-yes", "Speicherplatz", "Papierkorb", L, T13 + "Speicherplatz_disk_trash"),
         new("disk-trash", "Speicherplatz", "keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814)", Z, T13 + "Speicherplatz_disk_trash"),
         new("photo-trash-yes", "Fotoalbum", "Papierkorb", L, T13 + "Fotoalbum_photo_trash"),
         new("photo-trash", "Fotoalbum", "keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814)", Z, T13 + "Fotoalbum_photo_trash"),
         new("alltag-trash-empty", "Alltag › Dateien", "keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814; eigener Name statt „trash-empty“ des Briefe-Knopfs)", Z, T14 + "Papierkorb_leeren_umgeleitet"),
-        new("photo-dups-yes", "Fotoalbum", "Papierkorb", L, Offen),
+        new("photo-dups-yes", "Fotoalbum", "Papierkorb", L, T15 + "Fotoalbum_dups_yes"),
         new("photos-apply-yes", "Fotos ordnen", "verschieben/kopieren/umbenennen", L, T8 + "Photos_apply"),
-        new("photos-undo", "Fotos ordnen", "verschieben (Rückgängig)", L, Offen),
+        new("photos-undo", "Fotos ordnen", "verschieben (Rückgängig)", L, T15 + "Fotos_ordnen_undo"),
         new("ms-delete", "Trendo Musik", "Papierkorb", L, T13 + "Musik_delete"),
-        new("ms-menu-*-delete", "Trendo Musik", "Papierkorb", L, Offen),
-        new("ms-ctx-*-delete", "Trendo Musik", "Papierkorb", L, Offen),
-        new("ov-delete", "Stimmen", "löschen", L, "OFFEN: Bereich Stimmen ist über vb-del-* Ende-zu-Ende geprüft; „Meine Stimme löschen“ steht in der Cover-Werkstatt (Aufbau mit Aufnahmen) – Zustimmung über die gemeinsame Regel, Karte nennt Ordner und Aufnahmen (T-0814)"),
+        new("ms-menu-*-delete", "Trendo Musik", "Papierkorb", L, T15 + "Musik_menu_delete"),
+        new("ms-ctx-*-delete", "Trendo Musik", "Papierkorb (für Claude nicht erreichbar: Rechtsklick der Liederliste ist ein ContextFlyout, die Brücke sucht dort nicht – derselbe Vorgang über ms-menu-*-delete)", L, T15 + "Musik_menu_delete"),
+        new("ov-delete", "Stimmen", "löschen", L, T15 + "Eigene_stimme_delete"),
         new("vb-del-*", "Stimmen", "löschen", L, T14 + "Stimmen_voice_delete"),
         new("ve-exp-del-*", "Videoschnitt", "Papierkorb", L, T8 + "Video_export_delete"),
         new("ve-exp-del-*", "Plan-Weg (Claude ohne Klicks)", "Papierkorb", L, T8 + "Plan_needs_run_click"),
@@ -78,17 +78,17 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("wissen-del", "Wissen", "Papierkorb", L, T13 + "Wissen_delete"),
         new("nb-del", "Notizbuch", "löschen", L, T13 + "Notizbuch_delete"),
         new("nb-del", "Kinderprofil", "gesperrt", L, T13 + "Kinderprofil_keine_Plattenwirkung"),
-        new("nb-rename", "Notizbuch", "umbenennen", L, Offen),
+        new("nb-rename", "Notizbuch", "umbenennen", L, T15 + "Notizbuch_rename"),
         new("ask-history-clear", "KI fragen", "löschen", L, T14 + "KiFragen_history_clear"),
-        new("*-discard-*", "Programme (Wiederherstellen)", "löschen", L, "OFFEN: Bereich ist über prog-recover-no und prog-restore-broken-drop Ende-zu-Ende geprüft; „Verwerfen“ der Startseiten-Sicherung (prog-discard-*) und der Brief-/Office-/Webdesign-Karten noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
+        new("*-discard-*", "Programme (Wiederherstellen)", "löschen", L, T15 + "Office_discard"),
         new("prog-recover-no", "Programme (Wiederherstellen)", "löschen", L, T14 + "Programme_recover_discard"),
         new("prog-restore-broken-drop", "Programme (Wiederherstellen)", "löschen", L, T14 + "Programme_broken_backup_drop"),
         new("backup-one-yes", "Sicherung", "überschreiben", L, T13 + "Sicherung_backup_one"),
-        new("backup-restore-yes-*", "Sicherung", "überschreiben", L, Offen),
+        new("backup-restore-yes-*", "Sicherung", "überschreiben", L, T15 + "Sicherung_restore"),
         new("wiz-img-write", "Setup-Abbild", "endgültig löschen (USB-Stick)", L, T14 + "SetupAbbild_write_and_finish"), // Stick als Testdatei (ImageWriteOverride) – echter Stick nur mit eigenem Testgerät
         new("wiz-img-write", "Setup-Abbild", "nicht erreichbar im Vollbild der Ersteinrichtung (Claude findet den Knopf dort nicht)", Z, T14 + "SetupAbbild_fullscreen_not_reachable"),
         new("wiz-img-finish", "Setup-Abbild", "löschen (Abbild) und Trendo vom PC entfernen", L, T14 + "SetupAbbild_write_and_finish"),
-        new("fp-clean-yes", "Spiele", "löschen", L, "OFFEN: Bereich Spiele ist über game-mixamo-signout Ende-zu-Ende geprüft; „Alte Trendo-Dateien aus PS2Recomp entfernen“ braucht einen ganzen Portierlauf als Aufbau – Zustimmung über die gemeinsame Regel, die Vorfrage „fp-clean“ fragt seit T-0814 nicht mehr doppelt"),
+        new("fp-clean-yes", "Spiele", "löschen", L, T15 + "Spiele_fp_clean"),
         new("game-mixamo-signout", "Spiele", "löschen", L, T14 + "Spiele_mixamo_signout"),
         new("phone-easy-remove-*", "Handy", "löschen", L, T14 + "Handy_remove_device"),
         new("tv-src-remove-*", "TV", "löschen", L, T14 + "Tv_source_remove"),
@@ -96,9 +96,9 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("web-cms-loeschen-*", "Webdesign", "löschen (Sammlung mit allen Einträgen aus cms.trendo.json, kein Papierkorb; erster Klick macht nur scharf)", L, T14 + "Webdesign_cms_delete"), // T-0814 Korrektur 1 (L1)
         new("web-cms-eintrag-weg-*", "Webdesign", "löschen (ein Eintrag aus cms.trendo.json, kein Papierkorb)", L, T14 + "Webdesign_cms_delete"),
         new("web-sprache-weg-*", "Webdesign", "löschen (Sprache mit allen Übersetzungen in den Papierkorb des Projekts; erster Klick macht nur scharf)", L, T14 + "Webdesign_sprache_delete"), // T-0814 Korrektur 2 (L-c)
-        new("web-uebersetzung-weg-*", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
-        new("web-mod-weg-*", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
-        new("web-supabase-trennen", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
+        new("web-uebersetzung-weg-*", "Webdesign", "löschen", L, T15 + "Webdesign_uebersetzung_weg"),
+        new("web-mod-weg-*", "Webdesign", "löschen", L, T15 + "Webdesign_mod_weg"),
+        new("web-supabase-trennen", "Webdesign", "löschen", L, T15 + "Webdesign_supabase_trennen"),
         new("ca-claude-revert", "Code mit KI", "überschreiben", L, T14 + "CodeMitKi_revert"),
         new("ca-claude-revert-file", "Code mit KI", "überschreiben", L, T14 + "CodeMitKi_revert"),
         new("claude-draft-ok-*", "Claude-Bereich", "überschreiben", L, "NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt (Rechte von Claude ändert nur die Person)"),
@@ -123,8 +123,8 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("*-tree-redo", "Dateibaum", "verschieben/löschen (Wiederholen)", L, "T0809DateibaumZiehen_Ui.Claude_move_undo_need_consent"),
         new("*-tree-conflict-replace", "Dateibaum", "überschreiben", L, "T0809DateibaumZiehen_Ui.Claude_move_undo_need_consent"),
         new("*-tree-progress-cancel", "Dateibaum", "löschen (halbe Kopie)", L, "T0810DateibaumStufe2_Ui.Claude_multi_needs_consent"),
-        new("*-tree-undo-nuke-yes", "Dateibaum", "endgültig löschen", L, Offen),
-        new("*-tree-conflict-both", "Dateibaum", "anlegen unter neuem Namen", L, Offen),
+        new("*-tree-undo-nuke-yes", "Dateibaum", "endgültig löschen", L, T15 + "Dateibaum_conflict_both_and_undo_nuke"),
+        new("*-tree-conflict-both", "Dateibaum", "anlegen unter neuem Namen", L, T15 + "Dateibaum_conflict_both_and_undo_nuke"),
         // Claude-Werkzeuge der Brücke und Wege ohne eigenen Knopf
         new("speichern", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, L13 + "Mcp_save_never_overwrites"),
         new("exportieren", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, T8 + "Export_tool_never_overwrites"),
@@ -137,7 +137,10 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
     ];
 
     static readonly string[] Status = ["OFFEN", "AUSNAHME", "PERSON", "NICHT ERREICHBAR"];
-    static bool IstTest(string e2e) => !Status.Any(s => e2e.StartsWith(s, StringComparison.Ordinal));
+    internal static bool IstTest(string e2e) => !Status.Any(s => e2e.StartsWith(s, StringComparison.Ordinal));
+
+    /// <summary>T-0815: Nachweis aus diesem oder einem späteren Paket (Klasse „T08xx…“ ab <paramref name="ab"/>) – für die historischen Bestandszahlen.</summary>
+    internal static bool Spaeter(string e2e, string ab) => Regex.Match(e2e, @"^T(\d{4})") is { Success: true } x && string.CompareOrdinal(x.Groups[1].Value, ab[1..]) >= 0;
 
     static string Repo() { var d = AppContext.BaseDirectory; while (!File.Exists(Path.Combine(d, "Trendo.sln"))) d = Path.GetDirectoryName(d)!; return d; }
 
@@ -205,8 +208,8 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
     public void Bestand_als_Tabelle()
     {
         var bereiche = Tabelle.GroupBy(z => z.Bereich).ToList();
-        var vorher = bereiche.Where(g => g.Any(z => IstTest(z.E2E) && !z.E2E.StartsWith("T0813", StringComparison.Ordinal) && !z.E2E.StartsWith("T0814", StringComparison.Ordinal))).Select(g => g.Key).ToList();
-        var jetzt = bereiche.Where(g => g.Any(z => IstTest(z.E2E) && !z.E2E.StartsWith("T0814", StringComparison.Ordinal))).Select(g => g.Key).ToList(); // Stand T-0813 (ohne die T-0814-Nachweise)
+        var vorher = bereiche.Where(g => g.Any(z => IstTest(z.E2E) && !Spaeter(z.E2E, "T0813"))).Select(g => g.Key).ToList();
+        var jetzt = bereiche.Where(g => g.Any(z => IstTest(z.E2E) && !Spaeter(z.E2E, "T0814"))).Select(g => g.Key).ToList(); // Stand T-0813 (ohne die Nachweise ab T-0814)
         var offen = bereiche.Where(g => !g.Any(z => IstTest(z.E2E)) && g.Any(z => z.E2E.StartsWith("OFFEN", StringComparison.Ordinal))).Select(g => g.Key).ToList();
         var sb = new StringBuilder();
         sb.AppendLine("# T-0813 Bestand: Aktionen mit Plattenwirkung, die Claude auslösen kann");
@@ -231,8 +234,9 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
     }
 
     /// <summary>Spalte „Zustimmung“ der Bestandstabelle.</summary>
-    static string Zust(Zeile z) => z.Weg switch
+    internal static string Zust(Zeile z) => z.Weg switch
     {
+        L or M when z.Art.Contains("für Claude nicht erreichbar", StringComparison.Ordinal) => "ja (für Claude ohnehin nicht erreichbar)",
         L or M => "ja",
         Z when z.Art.StartsWith("keine", StringComparison.Ordinal) => "nicht nötig (keine Plattenwirkung – die Karte kommt beim wirkenden Knopf)",
         Z when z.Art.StartsWith("nicht erreichbar", StringComparison.Ordinal) => "– (für Claude nicht erreichbar)",
@@ -276,6 +280,8 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         ["web-seite-loeschen-*"] = ("Webdesign: erster Klick macht nur scharf, der zweite fragt mit Karte", true),
         ["web-cms-loeschen-*"] = ("Webdesign-CMS: erster Klick macht nur scharf, der zweite fragt mit Karte", true),
         ["web-sprache-weg-*"] = ("Webdesign-Sprachen: erster Klick macht nur scharf, der zweite fragt mit Karte", true),
+        ["photo-dups-trash"] = ("Fotoalbum (Doppelte): zeigt nur die Rückfrage, wirken tut photo-dups-yes (T-0815)", false),
+        ["trendo-prog-purge-*"] = ("Programmpflege: „Endgültig löschen …“ zeigt nur die Rückfrage, wirken tut trendo-prog-purge-yes-* (T-0815)", false),
     };
 
     /// <summary>Ein Aufruf nennt den Knopfnamen direkt im ersten Argument: übersprungen werden nur Zeichen ohne „)“ und ganze Zeichenketten – so fällt
@@ -345,8 +351,8 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
     public void Bestand_T0814()
     {
         var bereiche = Tabelle.GroupBy(z => z.Bereich).ToList();
-        var vorher = bereiche.Where(g => g.Any(z => IstTest(z.E2E) && !z.E2E.StartsWith("T0814", StringComparison.Ordinal))).Select(g => g.Key).ToList();
-        var jetzt = bereiche.Where(g => g.Any(z => IstTest(z.E2E))).Select(g => g.Key).ToList();
+        var vorher = bereiche.Where(g => g.Any(z => IstTest(z.E2E) && !Spaeter(z.E2E, "T0814"))).Select(g => g.Key).ToList();
+        var jetzt = bereiche.Where(g => g.Any(z => IstTest(z.E2E) && !Spaeter(z.E2E, "T0815"))).Select(g => g.Key).ToList(); // Stand T-0814
         var neu = jetzt.Except(vorher).ToList();
         var sb = new StringBuilder();
         sb.AppendLine("# T-0814 Bestand: Aktionen mit Plattenwirkung, die Claude auslösen kann");

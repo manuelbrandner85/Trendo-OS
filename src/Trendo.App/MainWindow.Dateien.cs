@@ -254,6 +254,30 @@ public partial class MainWindow
         return $"{head} – {reasons}." + (bin > 0 ? $" {(bin == 1 ? "1 Element geht" : $"{bin} Elemente gehen")} normal in den Papierkorb." : "") + " Fortfahren?";
     }
 
+    /// <summary>T-0815: Elemente für die Zustimmungskarte – Namen (höchstens fünf) und Ordner; ohne Liste die aktuelle Auswahl.</summary>
+    string? FilesAuswahlZiel(IReadOnlyList<string>? items)
+    {
+        var l = items ?? _fbSel;
+        if (l.Count == 0) return null;
+        var names = l.Select(x => $"„{Path.GetFileName(x.TrimEnd('\\', '/'))}“").ToList();
+        var dirs = l.Select(x => Path.GetDirectoryName(x.TrimEnd('\\', '/'))).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return (names.Count == 1 ? names[0] : $"{names.Count} Elemente: {string.Join(", ", names.Take(5))}{(names.Count > 5 ? $" und {names.Count - 5} weitere" : "")}")
+            + (dirs.Count == 1 ? $" im Ordner „{dirs[0]}“" : "");
+    }
+
+    /// <summary>T-0815: Einfügen – welche Elemente, verschieben oder kopieren, wohin.</summary>
+    string? FilesEinfuegenZiel() => _fbClip is { } c && FilesAuswahlZiel(c.Paths) is { } was ? $"{was} {(c.Move ? "verschieben" : "kopieren")} nach „{CurDir}“" : null;
+
+    /// <summary>T-0815: Rückgängig/Wiederholen – welcher Schritt (wie in der Beschriftung) und bei mehreren Elementen welche.</summary>
+    string? FilesVerlaufZiel(bool redo, int steps)
+    {
+        var labels = redo ? FilesHistory.RedoList : FilesHistory.UndoList;
+        if (labels.Count == 0) return null;
+        var head = steps <= 1 ? (redo ? "Wiederholen: " : "Rückgängig: ") + labels[0] : $"die letzten {Math.Min(steps, labels.Count)} Dateiaktionen zurücknehmen ({string.Join("; ", labels.Take(steps))})";
+        var names = FilesHistory.Pending(redo, steps).Select(p => $"„{Path.GetFileName(p.TrimEnd('\\', '/'))}“").Distinct().ToList();
+        return names.Count > 1 ? $"{head} – betroffen: {string.Join(", ", names.Take(5))}{(names.Count > 5 ? $" und {names.Count - 5} weitere" : "")}" : head;
+    }
+
     /// <summary>Antwort auf die Rückfrage „endgültig löschen?“. Nein: nichts passiert.</summary>
     public void FilesNukeAnswer(bool yes)
     {
@@ -383,21 +407,21 @@ public partial class MainWindow
         var newBtn = Tb("fb-new-folder", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { G("＋", 14), new TextBlock { Text = "Neu", FontSize = 12.5, Foreground = Text, VerticalAlignment = VerticalAlignment.Center } } }, "Neuer Ordner", () => FilesNewFolder(), FilesDir != PcPlace, 70);
         var cut = Tb("fb-cut", G("✂", 14), "Ausschneiden", () => FilesCopy(true), sel);
         var copy = Tb("fb-copy", G("⧉", 14), "Kopieren", () => FilesCopy(false), sel);
-        var paste = Tb("fb-paste", G("📋", 13), "Einfügen", FilesPaste, _fbClip is not null && FilesDir != PcPlace);
+        var paste = PlatteZiel(Tb("fb-paste", G("📋", 13), "Einfügen", FilesPaste, _fbClip is not null && FilesDir != PcPlace), FilesEinfuegenZiel); // T-0815: was wohin
         var ren = Tb("fb-rename", G("✎", 14), "Umbenennen", () => { _fbRenaming = true; Show(FK); }, _fbSel.Count == 1);
-        var del = Tb("fb-delete", G("🗑", 13), "Löschen (in den Papierkorb)", FilesTrash, sel);
+        var del = PlatteZiel(Tb("fb-delete", G("🗑", 13), "Löschen (in den Papierkorb)", FilesTrash, sel), () => FilesAuswahlZiel(null));
         // T-0754: Rückgängig / Wiederholen für Dateiaktionen (Befehlsleiste, Menüs, Rechtsklick)
         var undoList = FilesHistory.UndoList; var redoList = FilesHistory.RedoList; var mac = _style == "mac";
-        var undoBtn = Tb("fb-undo", G("↶", 15), (undoList.Count > 0 ? "Rückgängig: " + undoList[0] : "Rückgängig") + (mac ? " (⌘Z)" : " (Strg+Z)"), () => FilesUndo(), undoList.Count > 0);
-        var redoBtn = Tb("fb-redo", G("↷", 15), (redoList.Count > 0 ? "Wiederholen: " + redoList[0] : "Wiederholen") + (mac ? " (⌘⇧Z)" : _style == "linux" ? " (Strg+Umschalt+Z)" : " (Strg+Y)"), FilesRedo, redoList.Count > 0);
+        var undoBtn = Tb("fb-undo", G("↶", 15), (undoList.Count > 0 ? "Rückgängig: " + undoList[0] : "Rückgängig") + (mac ? " (⌘Z)" : " (Strg+Z)"), () => FilesUndo(), undoList.Count > 0); PlatteZiel(undoBtn, () => FilesVerlaufZiel(false, 1)); // T-0815: welcher Schritt, welche Dateien
+        var redoBtn = Tb("fb-redo", G("↷", 15), (redoList.Count > 0 ? "Wiederholen: " + redoList[0] : "Wiederholen") + (mac ? " (⌘⇧Z)" : _style == "linux" ? " (Strg+Umschalt+Z)" : " (Strg+Y)"), FilesRedo, redoList.Count > 0); PlatteZiel(redoBtn, () => FilesVerlaufZiel(true, 1));
         MenuItem[] HistoryItems()
         {
-            var u = Mi(undoList.Count > 0 ? "Rückgängig: " + undoList[0] : "Rückgängig", () => FilesUndo()); u.Name = "fb-mi-undo"; u.IsEnabled = undoList.Count > 0;
-            var r = Mi(redoList.Count > 0 ? "Wiederholen: " + redoList[0] : "Wiederholen", FilesRedo); r.Name = "fb-mi-redo"; r.IsEnabled = redoList.Count > 0;
+            var u = Mi(undoList.Count > 0 ? "Rückgängig: " + undoList[0] : "Rückgängig", () => FilesUndo()); u.Name = "fb-mi-undo"; u.IsEnabled = undoList.Count > 0; PlatteZiel(u, () => FilesVerlaufZiel(false, 1));
+            var r = Mi(redoList.Count > 0 ? "Wiederholen: " + redoList[0] : "Wiederholen", FilesRedo); r.Name = "fb-mi-redo"; r.IsEnabled = redoList.Count > 0; PlatteZiel(r, () => FilesVerlaufZiel(true, 1));
             if (!mac) { u.InputGesture = new KeyGesture(Key.Z, KeyModifiers.Control); r.InputGesture = _style == "linux" ? new KeyGesture(Key.Z, KeyModifiers.Control | KeyModifiers.Shift) : new KeyGesture(Key.Y, KeyModifiers.Control); }
             if (undoList.Count < 2) return [u, r];
             var list = new MenuItem { Name = "fb-mi-history", Header = "Letzte Dateiaktionen" };
-            for (var i = 0; i < Math.Min(10, undoList.Count); i++) { var n = i + 1; var m = Mi((n == 1 ? "" : $"bis hier ({n} Schritte): ") + undoList[i], () => FilesUndo(n)); m.Name = "fb-mi-history-" + i; list.Items.Add(m); }
+            for (var i = 0; i < Math.Min(10, undoList.Count); i++) { var n = i + 1; var m = Mi((n == 1 ? "" : $"bis hier ({n} Schritte): ") + undoList[i], () => FilesUndo(n)); m.Name = "fb-mi-history-" + i; PlatteZiel(m, () => FilesVerlaufZiel(false, n)); list.Items.Add(m); }
             return [u, r, list];
         }
         var sortBox = new ComboBox { Name = "fb-sort", ItemsSource = new[] { "Name", "Änderungsdatum", "Typ", "Größe" }, SelectedIndex = Array.IndexOf(new[] { "name", "datum", "typ", "groesse" }, _fbSort), Height = 32, FontSize = 12 };
@@ -552,7 +576,7 @@ public partial class MainWindow
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         if (_fbNukeAsk is { Count: > 0 } nuke) // T-0754 (Gegenprüfung): Rückfrage vor endgültigem Löschen
         {
-            var yesN = new Button { Name = "fb-nuke-yes", Content = "Ja, endgültig löschen", FontSize = 12 }; yesN.Click += (_, _) => FilesNukeAnswer(true);
+            var yesN = new Button { Name = "fb-nuke-yes", Content = "Ja, endgültig löschen", FontSize = 12 }; yesN.Click += (_, _) => FilesNukeAnswer(true); PlatteZiel(yesN, () => FilesAuswahlZiel(nuke) + " – ohne Papierkorb, nicht rückgängig zu machen"); // T-0815
             var noN = new Button { Name = "fb-nuke-no", Content = "Abbrechen", FontSize = 12, Background = Accent }; noN.Click += (_, _) => FilesNukeAnswer(false);
             var ask = FilesNukeText(nuke);
             var bar = new Border { Name = "fb-nuke-ask", Background = Brush.Parse("#33F87171"), BorderBrush = Brush.Parse("#F87171"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 6), Margin = new Thickness(8, 6),
@@ -566,7 +590,7 @@ public partial class MainWindow
         if (FilesDir != PcPlace) DropTarget(area, areaDir);
         var areaMenu = new ContextMenu { Name = "fb-area-menu" }; foreach (var hm in HistoryItems()) areaMenu.Items.Add(hm); areaMenu.Items.Add(new Separator());
         area.ContextMenu = areaMenu;
-        foreach (var am in new[] { Mi("Neuer Ordner", () => FilesNewFolder(), "fb-area-newfolder"), Mi("Einfügen", FilesPaste, "fb-area-paste"), Mi("Aktualisieren", () => Show(FK), "fb-area-refresh"), Mi(view == "liste" ? "Als Symbole" : "Als Liste", () => { FilesView = view == "liste" ? "symbole" : "liste"; Show(FK); }, "fb-area-view") }) areaMenu.Items.Add(am);
+        foreach (var am in new[] { Mi("Neuer Ordner", () => FilesNewFolder(), "fb-area-newfolder"), PlatteZiel(Mi("Einfügen", FilesPaste, "fb-area-paste"), FilesEinfuegenZiel), Mi("Aktualisieren", () => Show(FK), "fb-area-refresh"), Mi(view == "liste" ? "Als Symbole" : "Als Liste", () => { FilesView = view == "liste" ? "symbole" : "liste"; Show(FK); }, "fb-area-view") }) areaMenu.Items.Add(am);
 
         var count = FilesDir == PcPlace ? $"{Files.Drives().Count} Laufwerke" : $"{items.Count} {(items.Count == 1 ? "Element" : "Elemente")}" + (_fbSel.Count == 1 ? " · 1 Element ausgewählt" : _fbSel.Count > 1 ? $" · {_fbSel.Count} Elemente ausgewählt" : "");
         var status = new TextBlock { Name = "fb-status", Text = FilesMessage.Length > 0 ? count + "   ·   " + FilesMessage : count, FontSize = 11.5, Foreground = Muted, Margin = new Thickness(12, 4), VerticalAlignment = VerticalAlignment.Center };
@@ -582,7 +606,7 @@ public partial class MainWindow
                 var title = new TextBlock { Text = PlaceName(FilesDir), FontWeight = FontWeight.Bold, FontSize = 14, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0) };
                 var more = Tb("fb-more", G("⋯", 15), "Aktionen", () => { });
                 var macMenu = new MenuFlyout(); foreach (var hm in HistoryItems()) macMenu.Items.Add(hm); macMenu.Items.Add(new Separator()); more.Flyout = macMenu;
-                foreach (var am in new[] { Mi("Neuer Ordner", () => FilesNewFolder(), "fb-mi-newfolder"), Mi("Umbenennen", () => { _fbRenaming = true; Show(FK); }, "fb-mi-rename"), Mi("Kopieren", () => FilesCopy(false), "fb-mi-copy"), Mi("Ausschneiden", () => FilesCopy(true), "fb-mi-cut"), Mi("Einfügen", FilesPaste, "fb-mi-paste"), Mi("In den Papierkorb legen", FilesTrash, "fb-mi-trash"), Mi("Im System-Finder zeigen", () => { if (!_opt.Isolated) LaunchAs(CurDir); }, "fb-mi-system") }) macMenu.Items.Add(am);
+                foreach (var am in new[] { Mi("Neuer Ordner", () => FilesNewFolder(), "fb-mi-newfolder"), Mi("Umbenennen", () => { _fbRenaming = true; Show(FK); }, "fb-mi-rename"), Mi("Kopieren", () => FilesCopy(false), "fb-mi-copy"), Mi("Ausschneiden", () => FilesCopy(true), "fb-mi-cut"), PlatteZiel(Mi("Einfügen", FilesPaste, "fb-mi-paste"), FilesEinfuegenZiel), PlatteZiel(Mi("In den Papierkorb legen", FilesTrash, "fb-mi-trash"), () => FilesAuswahlZiel(null)), Mi("Im System-Finder zeigen", () => { if (!_opt.Isolated) LaunchAs(CurDir); }, "fb-mi-system") }) macMenu.Items.Add(am);
                 var left = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center, Children = { back, fwd, title } };
                 if (WinCaps() is { } mcaps) { var sc = sideBox.Child; sideBox.Child = null; sideBox.Child = new DockPanel { Children = { DockTop(new Border { Height = 38, Child = mcaps }), sc! } }; Draggable(sideBox); } // Finder: Ampel oben in der Seitenleiste
                 var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Children = { viewBtn, sortBox, more, del, search } };
@@ -601,7 +625,7 @@ public partial class MainWindow
                 var pathPill = new Border { CornerRadius = new CornerRadius(8), Background = Brush.Parse(light ? "#14000000" : "#1AFFFFFF"), Padding = new Thickness(4, 0), Height = 34, Child = crumbs, VerticalAlignment = VerticalAlignment.Center };
                 var menu = Tb("fb-more", G("☰", 15), "Hauptmenü", () => { });
                 var gMenu = new MenuFlyout(); foreach (var hm in HistoryItems()) gMenu.Items.Add(hm); gMenu.Items.Add(new Separator()); menu.Flyout = gMenu;
-                foreach (var am in new[] { Mi("Neuer Ordner", () => FilesNewFolder(), "fb-mi-newfolder"), Mi("Umbenennen …", () => { _fbRenaming = true; Show(FK); }, "fb-mi-rename"), Mi("Kopieren", () => FilesCopy(false), "fb-mi-copy"), Mi("Ausschneiden", () => FilesCopy(true), "fb-mi-cut"), Mi("Einfügen", FilesPaste, "fb-mi-paste"), Mi("In den Papierkorb verschieben", FilesTrash, "fb-mi-trash"), Mi("Verborgene Dateien anzeigen", () => { Files.ShowHidden = !Files.ShowHidden; Show(FK); }, "fb-mi-hidden") }) gMenu.Items.Add(am);
+                foreach (var am in new[] { Mi("Neuer Ordner", () => FilesNewFolder(), "fb-mi-newfolder"), Mi("Umbenennen …", () => { _fbRenaming = true; Show(FK); }, "fb-mi-rename"), Mi("Kopieren", () => FilesCopy(false), "fb-mi-copy"), Mi("Ausschneiden", () => FilesCopy(true), "fb-mi-cut"), PlatteZiel(Mi("Einfügen", FilesPaste, "fb-mi-paste"), FilesEinfuegenZiel), PlatteZiel(Mi("In den Papierkorb verschieben", FilesTrash, "fb-mi-trash"), () => FilesAuswahlZiel(null)), Mi("Verborgene Dateien anzeigen", () => { Files.ShowHidden = !Files.ShowHidden; Show(FK); }, "fb-mi-hidden") }) gMenu.Items.Add(am);
                 var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = {
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center, Children = { back, fwd } },
                     Pos(new Border { Margin = new Thickness(8, 0), Child = FilesSearchOpen || _fbQuery.Length > 0 ? SearchPill() : pathPill, HorizontalAlignment = HorizontalAlignment.Stretch }, 1),
@@ -659,7 +683,7 @@ public partial class MainWindow
             if (it.IsDir) DropTarget(b, p);
             var tabItem = Mi(_style == "mac" ? "In neuem Tab öffnen" : _style == "linux" ? "In neuem Reiter öffnen" : "In neuer Registerkarte öffnen", () => FilesNewTab(p)); tabItem.IsVisible = it.IsDir;
             b.ContextMenu = new ContextMenu { Items = { Mi("Öffnen", () => FilesOpen(p), "fb-item-open"), tabItem, Mi("Ausschneiden", () => { if (!IsSel(p)) FilesSelected = p; FilesCopy(true); }, "fb-item-cut"), Mi("Kopieren", () => { if (!IsSel(p)) FilesSelected = p; FilesCopy(false); }, "fb-item-copy"),
-                Mi("Umbenennen", () => { FilesSelected = p; _fbRenaming = true; Show(FK); }, "fb-item-rename"), Mi(_style == "mac" ? "In den Papierkorb legen" : _style == "linux" ? "In den Papierkorb verschieben" : "Löschen", () => { if (!IsSel(p)) FilesSelected = p; FilesTrash(); }, "fb-item-trash") } };
+                Mi("Umbenennen", () => { FilesSelected = p; _fbRenaming = true; Show(FK); }, "fb-item-rename"), PlatteZiel(Mi(_style == "mac" ? "In den Papierkorb legen" : _style == "linux" ? "In den Papierkorb verschieben" : "Löschen", () => { if (!IsSel(p)) FilesSelected = p; FilesTrash(); }, "fb-item-trash"), () => FilesAuswahlZiel(IsSel(p) ? null : [p])) } }; // T-0815: jede Datei hat ihr eigenes „fb-item-trash“ – die Karte nennt genau die Datei dieses Menüs
             return b;
         }
         // T-0808 Korrektur M1: jeder Eintrag hat einen festen Namen – Claude findet ihn sonst nur über die Beschriftung, und die Zustimmungsliste greift nicht

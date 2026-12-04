@@ -245,6 +245,9 @@ public partial class MainWindow
     bool _msMoreOpen;
 
     /// <summary>Alle Aktionen eines Lieds für das „⋯“-Menü (wie bei Suno) – jede führt zur vorhandenen Funktion.</summary>
+    /// <summary>T-0815: Ziel der Lösch-Karte für ein Lied (Titel und Datei).</summary>
+    static string MsLiedZiel(MusicSong s) => $"das Lied „{s.Title}“{(string.IsNullOrEmpty(s.File) ? "" : $", Datei „{s.File}“")}";
+
     public IReadOnlyList<(string Id, string Label, Action Run)> MsSongActions(MusicSong s)
     {
         void Tab(string t) { _msSel = s.Id; _msDetailTab = t; Show(MS); }
@@ -442,6 +445,7 @@ public partial class MainWindow
             foreach (var (id, label, run) in MsSongActions(song))
             {
                 var mi = new MenuItem { Name = $"ms-menu-{n}-{id}", Header = label }; var r = run;
+                if (id == "delete") PlatteZiel(mi, MsLiedZiel(song)); // T-0815
                 mi.Click += (_, _) => r();
                 flyout.Items.Add(mi);
             }
@@ -452,7 +456,9 @@ public partial class MainWindow
             var item = new Button { Name = $"ms-song-{n}", Content = row, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(8),
                 CornerRadius = new CornerRadius(12), Background = sel ? Brush.Parse("#26C9A227") : Brushes.Transparent, BorderBrush = sel ? Accent : Brushes.Transparent, BorderThickness = new Thickness(1) };
             item.Click += (_, _) => { _msSel = song.Id; Show(MS); };
-            item.ContextFlyout = ContextMenuOf($"ms-ctx-{n}", MsSongActions(song), MsRemixActions(song)); // G12: Rechtsklick wie „⋯“ und „Remix“
+            var ctx = ContextMenuOf($"ms-ctx-{n}", MsSongActions(song), MsRemixActions(song)); // G12: Rechtsklick wie „⋯“ und „Remix“
+            foreach (var x in ctx.Items.OfType<MenuItem>().Where(x => x.Name == $"ms-ctx-{n}-delete")) PlatteZiel(x, MsLiedZiel(song)); // T-0815
+            item.ContextFlyout = ctx;
             sp.Children.Add(item);
         }
         sp.Children.Add(MsPager(total, pages));

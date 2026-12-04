@@ -31,6 +31,10 @@ public class T0814Vorfrage_Ui
         // braucht einen ganzen Portierlauf mit Trendo-Dateien in PS2Recomp als Aufbau; ohne ihn ist der Knopf gesperrt. Dass der Klick nur fragt und nichts entfernt:
         // ConsolePort_Ui (T-0757 Fix1: nach „fp-clean“ ist die eigene Datei noch da, erst „fp-clean-yes“ entfernt sie)
         ["fp-clean"] = "ConsolePort_Ui",
+        // T-0815: brauchen gefundene Doppelte bzw. ein entferntes Programm in der Sicherung – Klick über die Brücke ohne Karte und ohne Änderung:
+        // T0815Einzelaktionen_Ui.Fotoalbum_dups_yes und .Programmpflege_restore_and_purge
+        ["photo-dups-trash"] = "T0815Einzelaktionen_Ui",
+        ["trendo-prog-purge-*"] = "T0815Einzelaktionen_Ui",
     };
 
     static string Muster(string name) => Erlaubt.Keys.FirstOrDefault(k => k.EndsWith('*') ? name.StartsWith(k[..^1], StringComparison.Ordinal) : k == name) ?? name;

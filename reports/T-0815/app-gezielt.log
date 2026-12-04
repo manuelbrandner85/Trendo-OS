@@ -1,0 +1,13 @@
+Gezielter App-Lauf T-0815 (Trendo.App.Tests.exe, je Klasse -class):
+RechteKernFix1Ui..RechteKernFix14Ui, RechteKernUi, T0780Gegenpruefung_Ui, T0801AltRest_Ui, T0806Kontextmenue_Ui, T0808ZustimmungPlatte_Ui, T0809DateibaumZiehen_Ui, T0810DateibaumStufe2_Ui, T0810Korrektur1-3_Ui, T0811DateibaumRahmen_Ui, T0811Korrektur1-3_Ui, T0812DateibaumRest_Ui, T0813ExportZiele_Ui, T0813Korrektur1-4_Ui, T0813Luecken_Ui, T0813ZustimmungE2E_Ui, T0814Vorfrage_Ui, T0814ZustimmungRest_Ui, T0815Einzelaktionen_Ui, BackupUiTests, Fotoalbum_Ui, ConsolePort_Ui, OfficeRecoveryUiTests, KreativStudios2_Ui, MusikExtendUiTests, MusikCoverWerkstatt_Ui, T0754DateienSchutzUi, HelferFeedbackTests, ProgramCrashUiTests, WebDesignZ3, Sys02_Alltag_Ui, Sys03_Netz_Ui, SourceApps_Ui, NotizWiki_Ui (54 Klassen)
+
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    Z3 PC-Lauf: echtes Modell (Poly Haven, CC0) über Blender nach GLB, HDR-Licht, Grafikkarte, Bilder und gemessene Bildrate unter reports/ (nur mit TRENDO_PC_LAUF=1) [SKIP]
+      Übersprungen – nur mit TRENDO_PC_LAUF=1 (echte Grafikkarte, Blender, Quellen unter %TEMP%\trendo-z3-quellen).
+  Finished:    Trendo.App.Tests (ID = 'd43ef8b936565f6f40f61261f7a45948a32ea9b61e2d5eb2df40ecad8d76c6b8')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 306, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 479,772s
+Waiting 10 seconds for foreground threads to exit...

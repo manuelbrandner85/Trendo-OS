@@ -32,6 +32,8 @@ public sealed class FileUndo(FileBrowser fb, Action<string>? windowsRecycle = nu
     public bool CanRedo => _redo.Count > 0;
     /// <summary>Schritte zum Rückgängigmachen, neuester zuerst.</summary>
     public IReadOnlyList<string> UndoList => [.. Enumerable.Reverse(_undo).Select(s => s.Label)];
+    /// <summary>T-0815: Elemente der nächsten Schritte (Platz vorher) – nur lesen, z. B. für die Zustimmungskarte.</summary>
+    public IReadOnlyList<string> Pending(bool redo, int steps = 1) => [.. Enumerable.Reverse(redo ? _redo : _undo).Take(Math.Max(1, steps)).SelectMany(s => s.Ops).Select(o => o.From)];
     /// <summary>Schritte zum Wiederholen, nächster zuerst.</summary>
     public IReadOnlyList<string> RedoList => [.. Enumerable.Reverse(_redo).Select(s => s.Label)];
 

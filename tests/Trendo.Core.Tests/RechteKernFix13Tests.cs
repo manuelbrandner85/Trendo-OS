@@ -403,6 +403,7 @@ public class RechteKernFix13
         ["KreativStudios4.CaClaude:CaRoot()"] = "Auftrag an Claude (nur Erwachsene)",
         ["KreativStudios4.CaExcerpt:CaRoot()"] = "liest (Ausschnitt für die KI)",
         ["KreativStudios4.CaRevertZiel:CaRoot()"] = "liest (Text der Zustimmungskarte, T-0814)",
+        ["KreativStudios2.PhotosUndoZiel:lastLog"] = "liest (Text der Zustimmungskarte: Protokoll des letzten Einsortierens, T-0815)",
         ["KreativStudios4.CaKind:CaRoot()"] = "liest (Projektart)",
         ["KreativStudios4.CaReport:CaRoot()"] = "Anzeige",
         ["KreativStudios4.CaSnapshot:CaRoot()"] = "liest (Trendos Schnappschuss)",

@@ -135,6 +135,8 @@ public static class Renamer
         Directory.CreateDirectory(undoDir);
         var u = Path.Combine(undoDir, $"rueckgaengig-{DateTime.Now:yyyyMMdd-HHmmssfff}.json"); J.Save(u, moves); return u;
     }
+    /// <summary>T-0815: Was „Rückgängig“ mit dieser Datei zurücknehmen würde (Vorher → Nachher wie beim Ausführen) – nur lesen, z. B. für die Zustimmungskarte.</summary>
+    public static IReadOnlyList<Move> Pending(string undoFile) => J.Load<Move>(undoFile);
     public static void Undo(Principal by, AuditLog audit, string undoFile)
     {
         var back = J.Load<Move>(undoFile).Select(m => new Move(m.To, m.From)).ToList();
