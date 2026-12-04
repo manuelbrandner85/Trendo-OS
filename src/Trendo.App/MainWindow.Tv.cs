@@ -828,7 +828,7 @@ public partial class MainWindow
             var s = src;
             var acts = new WrapPanel { VerticalAlignment = VerticalAlignment.Center, Children = {
                 TvButton("tv-src-refresh-" + src.Id, "Aktualisieren", async () => { await TvRefreshSource(s); Show("tv"); }),
-                ConfirmRemoveButton("tvsrc:" + src.Id, "tv-src-remove-" + src.Id, "tv", () => { Tv.RemoveSource(s.Id); TvReload(); return Task.CompletedTask; }) } };
+                PlatteScharf(ConfirmRemoveButton("tvsrc:" + src.Id, "tv-src-remove-" + src.Id, "tv", () => { Tv.RemoveSource(s.Id); TvReload(); return Task.CompletedTask; }), _confirmRemove.Contains("tvsrc:" + src.Id), $"TV-Quelle „{src.Name}“ mit {count} Sender(n) und ihren Dateien") /* T-0814: erster Klick macht nur scharf */ } };
             sp.Children.Add(WCard(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = {
                 new StackPanel { Children = { new TextBlock { Text = src.Name, Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold },
                     P($"{count} Sender · {(src.Kind == "xtream" ? "Xtream · " + (Xtream.FromPlaylistUrl(src.Url)?.Server ?? "") : src.Kind == "datei" ? "Datei" : Xtream.Mask(src.Url))}{(src.EpgUrl is null ? " · ohne Programmführer" : " · mit Programmführer")}", null, 11.5) } },

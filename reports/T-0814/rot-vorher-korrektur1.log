@@ -1,0 +1,43 @@
+== App: T0814ZustimmungRest_Ui.Webdesign_cms_delete (Stand e98521c38 im Quelltext) ==
+    T-0814 Korrektur 1 E2E Webdesign-CMS: Eintrag und Sammlung löschen – Karte nennt Sammlung und Eintrag; erster Klick auf „Löschen“ der Sammlung ohne Karte; Nein: cms.trendo.json byte-gleich; Ja: genau der Eintrag bzw. die Sammlung weg, die anderen bleiben [FAIL]
+      web-cms-eintrag-weg-0: Karte nennt „einen Eintrag aus den Inhalten (CMS) der Website löschen“ nicht: ⚠ Claude möchte „Löschen“ im Programm drücken. Das wirkt nach außen oder lässt sich nicht zurückholen.
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813PlatteE2E.cs(81,0): at Trendo.App.Tests.PlatteE2E.Nein(MainWindow w, TrendoMcp m, String ziel, String wirkung, String[] wurzeln)
+        tests\Trendo.App.Tests\T0814ZustimmungRestUiTests.cs(449,0): at Trendo.App.Tests.T0814ZustimmungRest_Ui.Webdesign_cms_delete()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'e5fbb8021628c0b9bac5b5582de72da1bfb680b19901b2e45afd35df54712b1f')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 5,562s
+== App: T0814Vorfrage_Ui ==
+    T-0814 Korrektur 1 (L2) Wächter: jeder als Vorfrage markierte Knopf auf allen Seiten – über die Brücke geklickt – zeigt keine Plattenkarte und ändert nichts im Testordner; nur Namen aus der festen Liste [FAIL]
+      trash-empty: neuer Vorfrage-Knopf, nicht in der festen Liste
+alltag-trash-empty: steht in der festen Liste, wurde aber auf keiner Seite als Vorfrage gefunden und geklickt
+web-cms-loeschen-*: steht in der festen Liste, wurde aber auf keiner Seite als Vorfrage gefunden und geklickt
+(gesehen: disk-trash, photo-trash, reset-ask, trash-empty, tv-src-remove-*, web-seite-loeschen-*; gesperrt: )
+      Stack Trace:
+        tests\Trendo.App.Tests\T0814VorfrageUiTests.cs(141,0): at Trendo.App.Tests.T0814Vorfrage_Ui.Jeder_Vorfrage_Knopf_ohne_Plattenwirkung()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'e5fbb8021628c0b9bac5b5582de72da1bfb680b19901b2e45afd35df54712b1f')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 253,919s
+== Kern: T0813ZustimmungAbdeckung ==
+  Fehler T-0814 Korrektur 1 (L2) Wächter: jeder Vorfrage-Knopf im Quelltext steht mit Grund in der festen Liste – ein neuer, unbekannter macht rot; jeder bekannte kommt im Quelltext noch vor [75 ms]
+  Fehlermeldung:
+   trash-empty: neuer Vorfrage-Knopf ohne Eintrag in ErlaubteVorfragen (zeigt keine eigene Karte – Grund nennen und im App-Wächter prüfen)
+alltag-trash-empty: steht in ErlaubteVorfragen, ist im Quelltext aber kein Vorfrage-Knopf mehr
+web-cms-loeschen-*: steht in ErlaubteVorfragen, ist im Quelltext aber kein Vorfrage-Knopf mehr
+--
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Standardausgabemeldungen:
+ Vorfrage-Knöpfe: disk-trash, fp-clean, photo-trash, reset-ask, trash-empty, tv-src-remove-*, web-seite-loeschen-*
+--
+  Fehler T-0813 Wächter: jede Aktion der zentralen Liste (und jedes Dateibaum-Muster) steht in der E2E-Tabelle – und umgekehrt keine toten Einträge [4 ms]
+  Fehlermeldung:
+   Eintrag „Liste“ steht nicht (mehr) in ClaudeActions.PlattenKnoepfe: web-cms-loeschen-*, web-cms-eintrag-weg-*
+  Stapelverfolgung:
+--
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Fehler!      : Fehler:     2, erfolgreich:     4, übersprungen:     0, gesamt:     6, Dauer: 273 ms - Trendo.Core.Tests.dll (net10.0)

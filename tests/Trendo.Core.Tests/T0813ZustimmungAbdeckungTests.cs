@@ -20,7 +20,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
 
     const string L = "Liste", M = "Dateibaum-Muster", Z = "Zustand der Seite", W = "Claude-Werkzeug", H = "Hinweis";
     const string Offen = "OFFEN: noch kein Ende-zu-Ende-Test (Zustimmung über die gemeinsame Regel, Kern-Test T0808PlattenListe.Jede_Stelle_fragt)";
-    const string T8 = "T0808ZustimmungPlatte_Ui.", T13 = "T0813ZustimmungE2E_Ui.", L13 = "T0813Luecken_Ui.", K1 = "T0813Korrektur1_Ui.";
+    const string T8 = "T0808ZustimmungPlatte_Ui.", T13 = "T0813ZustimmungE2E_Ui.", L13 = "T0813Luecken_Ui.", K1 = "T0813Korrektur1_Ui.", T14 = "T0814ZustimmungRest_Ui.";
 
     internal static readonly Zeile[] Tabelle =
     [
@@ -42,32 +42,36 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("ren-undo", "Alltag › Dateien", "umbenennen (Rückgängig)", L, Offen),
         new("photo-apply", "Alltag › Dateien", "verschieben", L, Offen),
         new("zip-conflict-replace", "Alltag › Dateien", "überschreiben", L, Offen),
-        new("trash-yes", "Alltag › Dateien", "endgültig löschen (Windows-Papierkorb leeren)", L, "OFFEN: Ja-Weg würde den echten Windows-Papierkorb leeren – kein Testersatz vorhanden"),
+        new("trash-yes", "Alltag › Dateien", "endgültig löschen (Papierkorb leeren; im Test auf einen eigenen Test-Papierkorb umgeleitet, „Papierkorb leeren …“ (alltag-trash-empty, T-0814 Korrektur 1 umbenannt – vorher gleichnamig mit dem Brief-Knopf) öffnet nur die Rückfrage)", L, T14 + "Papierkorb_leeren_umgeleitet"),
         // Netz › Laden & Speichern, Netz › Prüfen
         new("dlsort-apply", "Downloads aufräumen", "verschieben", L, T13 + "Downloads_sortieren"),
         new("dlsort-undo", "Downloads aufräumen", "verschieben (Rückgängig)", L, Offen),
         new("q-add", "Quarantäne", "verschieben", L, T13 + "Quarantaene_add"),
         new("q-restore-*", "Quarantäne", "verschieben", L, Offen),
         // Abläufe, Sicherheit, Lizenz, Recherche, Programme
-        new("wf-run-*", "Abläufe", "verschieben/umbenennen/ersetzen", L, Offen),
-        new("for-del-*", "Forensik", "endgültig löschen", L, Offen),
-        new("lic-remove", "Lizenz", "löschen", L, Offen),
-        new("rs-end", "Recherche", "löschen", L, Offen),
+        new("wf-run-*", "Abläufe", "verschieben/umbenennen/ersetzen", L, T14 + "Ablaeufe_run"),
+        new("for-del-*", "Forensik", "endgültig löschen", L, T14 + "Forensik_case_delete"),
+        new("lic-remove", "Lizenz", "löschen", L, T14 + "Lizenz_remove"),
+        new("rs-end", "Recherche", "löschen", L, T14 + "Recherche_end_session"),
         new("trendo-prog-restore-*", "Programmpflege", "überschreiben", L, Offen),
         new("trendo-prog-purge-yes-*", "Programmpflege", "endgültig löschen", L, Offen),
         new("reset-yes", "Programmpflege", "löschen (Einstellungen zurücksetzen)", L, T13 + "Einstellungen_reset"),
+        new("reset-ask", "Programmpflege", "keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814)", Z, T13 + "Einstellungen_reset"),
         new("btn-src-runtimes-clean", "Programmpflege", "löschen", L, Offen),
-        new("suite-rename-ok", "Kreativ-Suite", "umbenennen", L, Offen),
+        new("suite-rename-ok", "Kreativ-Suite", "umbenennen", L, T14 + "KreativSuite_rename"),
         new("disk-trash-yes", "Speicherplatz", "Papierkorb", L, T13 + "Speicherplatz_disk_trash"),
+        new("disk-trash", "Speicherplatz", "keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814)", Z, T13 + "Speicherplatz_disk_trash"),
         new("photo-trash-yes", "Fotoalbum", "Papierkorb", L, T13 + "Fotoalbum_photo_trash"),
+        new("photo-trash", "Fotoalbum", "keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814)", Z, T13 + "Fotoalbum_photo_trash"),
+        new("alltag-trash-empty", "Alltag › Dateien", "keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814; eigener Name statt „trash-empty“ des Briefe-Knopfs)", Z, T14 + "Papierkorb_leeren_umgeleitet"),
         new("photo-dups-yes", "Fotoalbum", "Papierkorb", L, Offen),
         new("photos-apply-yes", "Fotos ordnen", "verschieben/kopieren/umbenennen", L, T8 + "Photos_apply"),
         new("photos-undo", "Fotos ordnen", "verschieben (Rückgängig)", L, Offen),
         new("ms-delete", "Trendo Musik", "Papierkorb", L, T13 + "Musik_delete"),
         new("ms-menu-*-delete", "Trendo Musik", "Papierkorb", L, Offen),
         new("ms-ctx-*-delete", "Trendo Musik", "Papierkorb", L, Offen),
-        new("ov-delete", "Stimmen", "löschen", L, Offen),
-        new("vb-del-*", "Stimmen", "löschen", L, Offen),
+        new("ov-delete", "Stimmen", "löschen", L, "OFFEN: Bereich Stimmen ist über vb-del-* Ende-zu-Ende geprüft; „Meine Stimme löschen“ steht in der Cover-Werkstatt (Aufbau mit Aufnahmen) – Zustimmung über die gemeinsame Regel, Karte nennt Ordner und Aufnahmen (T-0814)"),
+        new("vb-del-*", "Stimmen", "löschen", L, T14 + "Stimmen_voice_delete"),
         new("ve-exp-del-*", "Videoschnitt", "Papierkorb", L, T8 + "Video_export_delete"),
         new("ve-exp-del-*", "Plan-Weg (Claude ohne Klicks)", "Papierkorb", L, T8 + "Plan_needs_run_click"),
         new("trash-empty", "Briefe", "Papierkorb (alles)", L, T13 + "Briefe_trash_empty"),
@@ -75,25 +79,28 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("nb-del", "Notizbuch", "löschen", L, T13 + "Notizbuch_delete"),
         new("nb-del", "Kinderprofil", "gesperrt", L, T13 + "Kinderprofil_keine_Plattenwirkung"),
         new("nb-rename", "Notizbuch", "umbenennen", L, Offen),
-        new("ask-history-clear", "KI fragen", "löschen", L, Offen),
-        new("*-discard-*", "Programme (Wiederherstellen)", "löschen", L, Offen),
-        new("prog-recover-no", "Programme (Wiederherstellen)", "löschen", L, Offen),
-        new("prog-restore-broken-drop", "Programme (Wiederherstellen)", "löschen", L, Offen),
+        new("ask-history-clear", "KI fragen", "löschen", L, T14 + "KiFragen_history_clear"),
+        new("*-discard-*", "Programme (Wiederherstellen)", "löschen", L, "OFFEN: Bereich ist über prog-recover-no und prog-restore-broken-drop Ende-zu-Ende geprüft; „Verwerfen“ der Startseiten-Sicherung (prog-discard-*) und der Brief-/Office-/Webdesign-Karten noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
+        new("prog-recover-no", "Programme (Wiederherstellen)", "löschen", L, T14 + "Programme_recover_discard"),
+        new("prog-restore-broken-drop", "Programme (Wiederherstellen)", "löschen", L, T14 + "Programme_broken_backup_drop"),
         new("backup-one-yes", "Sicherung", "überschreiben", L, T13 + "Sicherung_backup_one"),
         new("backup-restore-yes-*", "Sicherung", "überschreiben", L, Offen),
-        new("wiz-img-write", "Setup-Abbild", "endgültig löschen (USB-Stick)", L, "OFFEN: Ja-Weg beschreibt einen echten USB-Stick – nur mit eigenem Testgerät prüfbar"),
-        new("wiz-img-finish", "Setup-Abbild", "löschen", L, Offen),
-        new("fp-clean-yes", "Spiele", "löschen", L, Offen),
-        new("game-mixamo-signout", "Spiele", "löschen", L, Offen),
-        new("phone-easy-remove-*", "Handy", "löschen", L, Offen),
-        new("tv-src-remove-*", "TV", "löschen", L, Offen),
-        new("web-seite-loeschen-*", "Webdesign", "löschen", L, Offen),
-        new("web-sprache-weg-*", "Webdesign", "löschen", L, Offen),
-        new("web-uebersetzung-weg-*", "Webdesign", "löschen", L, Offen),
-        new("web-mod-weg-*", "Webdesign", "löschen", L, Offen),
-        new("web-supabase-trennen", "Webdesign", "löschen", L, Offen),
-        new("ca-claude-revert", "Code mit KI", "überschreiben", L, Offen),
-        new("ca-claude-revert-file", "Code mit KI", "überschreiben", L, Offen),
+        new("wiz-img-write", "Setup-Abbild", "endgültig löschen (USB-Stick)", L, T14 + "SetupAbbild_write_and_finish"), // Stick als Testdatei (ImageWriteOverride) – echter Stick nur mit eigenem Testgerät
+        new("wiz-img-write", "Setup-Abbild", "nicht erreichbar im Vollbild der Ersteinrichtung (Claude findet den Knopf dort nicht)", Z, T14 + "SetupAbbild_fullscreen_not_reachable"),
+        new("wiz-img-finish", "Setup-Abbild", "löschen (Abbild) und Trendo vom PC entfernen", L, T14 + "SetupAbbild_write_and_finish"),
+        new("fp-clean-yes", "Spiele", "löschen", L, "OFFEN: Bereich Spiele ist über game-mixamo-signout Ende-zu-Ende geprüft; „Alte Trendo-Dateien aus PS2Recomp entfernen“ braucht einen ganzen Portierlauf als Aufbau – Zustimmung über die gemeinsame Regel, die Vorfrage „fp-clean“ fragt seit T-0814 nicht mehr doppelt"),
+        new("game-mixamo-signout", "Spiele", "löschen", L, T14 + "Spiele_mixamo_signout"),
+        new("phone-easy-remove-*", "Handy", "löschen", L, T14 + "Handy_remove_device"),
+        new("tv-src-remove-*", "TV", "löschen", L, T14 + "Tv_source_remove"),
+        new("web-seite-loeschen-*", "Webdesign", "löschen", L, T14 + "Webdesign_page_delete"),
+        new("web-cms-loeschen-*", "Webdesign", "löschen (Sammlung mit allen Einträgen aus cms.trendo.json, kein Papierkorb; erster Klick macht nur scharf)", L, T14 + "Webdesign_cms_delete"), // T-0814 Korrektur 1 (L1)
+        new("web-cms-eintrag-weg-*", "Webdesign", "löschen (ein Eintrag aus cms.trendo.json, kein Papierkorb)", L, T14 + "Webdesign_cms_delete"),
+        new("web-sprache-weg-*", "Webdesign", "löschen (Sprache mit allen Übersetzungen in den Papierkorb des Projekts; erster Klick macht nur scharf)", L, T14 + "Webdesign_sprache_delete"), // T-0814 Korrektur 2 (L-c)
+        new("web-uebersetzung-weg-*", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
+        new("web-mod-weg-*", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
+        new("web-supabase-trennen", "Webdesign", "löschen", L, "OFFEN: Bereich Webdesign ist über web-seite-loeschen-* Ende-zu-Ende geprüft; diese Aktion noch ohne eigenen E2E-Test – Zustimmung über die gemeinsame Regel"),
+        new("ca-claude-revert", "Code mit KI", "überschreiben", L, T14 + "CodeMitKi_revert"),
+        new("ca-claude-revert-file", "Code mit KI", "überschreiben", L, T14 + "CodeMitKi_revert"),
         new("claude-draft-ok-*", "Claude-Bereich", "überschreiben", L, "NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt (Rechte von Claude ändert nur die Person)"),
         new("claude-chat-del-yes", "Claude-Bereich", "löschen", L, "NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt"),
         // Programme (Hülle aller Programme): Speichern unter / Exportieren
@@ -154,9 +161,10 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
     internal static bool Bedient(string body, Zeile z)
     {
         var ids = new List<string>();
-        foreach (Match x in Regex.Matches(body, @"(?:Klick|Nein|Ja)\(w, m, ""([^""]+)""")) ids.Add(x.Groups[1].Value);
+        foreach (Match x in Regex.Matches(body, @"(?:Klick|Nein|Ja)\(w2?, m, ""([^""]+)""")) ids.Add(x.Groups[1].Value); // T-0814: auch das zweite Fenster nach einem Absturz (w2)
         foreach (Match x in Regex.Matches(body, @"Ziel\(""([^""]+)""\)")) ids.Add(x.Groups[1].Value);
         foreach (Match x in Regex.Matches(body, @"Ziel\(\w+ \+ ""([^""]+)""\)")) ids.Add("x" + x.Groups[1].Value);
+        foreach (Match x in Regex.Matches(body, @"(?:Klick|Nein|Ja)\(w2?, m, ""([^""]+-)"" \+ ")) ids.Add(x.Groups[1].Value + "x"); // T-0814: „vb-del-“ + Id
         foreach (Match x in Regex.Matches(body, @"\[""ziel""\] = ""([^""]+)""")) ids.Add(x.Groups[1].Value);
         foreach (Match x in Regex.Matches(body, @"trendo:klick \| ([a-z0-9-]+)")) ids.Add(x.Groups[1].Value);
         // Kennung aus einer Variablen (Schleife über mehrere Knöpfe): dann zählen die Kennungen, die im selben Test als Text stehen
@@ -197,8 +205,8 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
     public void Bestand_als_Tabelle()
     {
         var bereiche = Tabelle.GroupBy(z => z.Bereich).ToList();
-        var vorher = bereiche.Where(g => g.Any(z => IstTest(z.E2E) && !z.E2E.StartsWith("T0813", StringComparison.Ordinal))).Select(g => g.Key).ToList();
-        var jetzt = bereiche.Where(g => g.Any(z => IstTest(z.E2E))).Select(g => g.Key).ToList();
+        var vorher = bereiche.Where(g => g.Any(z => IstTest(z.E2E) && !z.E2E.StartsWith("T0813", StringComparison.Ordinal) && !z.E2E.StartsWith("T0814", StringComparison.Ordinal))).Select(g => g.Key).ToList();
+        var jetzt = bereiche.Where(g => g.Any(z => IstTest(z.E2E) && !z.E2E.StartsWith("T0814", StringComparison.Ordinal))).Select(g => g.Key).ToList(); // Stand T-0813 (ohne die T-0814-Nachweise)
         var offen = bereiche.Where(g => !g.Any(z => IstTest(z.E2E)) && g.Any(z => z.E2E.StartsWith("OFFEN", StringComparison.Ordinal))).Select(g => g.Key).ToList();
         var sb = new StringBuilder();
         sb.AppendLine("# T-0813 Bestand: Aktionen mit Plattenwirkung, die Claude auslösen kann");
@@ -214,12 +222,149 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         sb.AppendLine("|---|---|---|---|---|---|");
         foreach (var z in Tabelle.OrderBy(z => z.Bereich, StringComparer.Ordinal))
         {
-            var zust = z.Weg switch { L or M => "ja", Z => "ja (wenn Datei schon da)", W => "nicht nötig (überschreibt nie)", _ => z.E2E.StartsWith("AUSNAHME", StringComparison.Ordinal) ? "nein (Ausnahme)" : z.E2E.StartsWith("PERSON", StringComparison.Ordinal) ? "Person wählt selbst" : z.E2E.StartsWith("NICHT", StringComparison.Ordinal) ? "–" : "ja" };
-            sb.AppendLine($"| {z.Bereich} | `{z.Muster}` | {z.Art} | {z.Weg} | {zust} | {(IstTest(z.E2E) ? "ja: `" + z.E2E + "`" : z.E2E)} |");
+            sb.AppendLine($"| {z.Bereich} | `{z.Muster}` | {z.Art} | {z.Weg} | {Zust(z)} | {(IstTest(z.E2E) ? "ja: `" + z.E2E + "`" : z.E2E)} |");
         }
         log.WriteLine(sb.ToString());
         if (Environment.GetEnvironmentVariable("TRENDO_T0813_BESTAND") is { Length: > 0 } ziel) File.WriteAllText(ziel, sb.ToString().Replace("\r\n", "\n"));
         Assert.True(jetzt.Count > vorher.Count, $"vorher {vorher.Count}, jetzt {jetzt.Count}");
         Assert.True(jetzt.Count >= 17, "Stand T-0813: mindestens 17 Bereiche Ende-zu-Ende – jetzt " + jetzt.Count);
+    }
+
+    /// <summary>Spalte „Zustimmung“ der Bestandstabelle.</summary>
+    static string Zust(Zeile z) => z.Weg switch
+    {
+        L or M => "ja",
+        Z when z.Art.StartsWith("keine", StringComparison.Ordinal) => "nicht nötig (keine Plattenwirkung – die Karte kommt beim wirkenden Knopf)",
+        Z when z.Art.StartsWith("nicht erreichbar", StringComparison.Ordinal) => "– (für Claude nicht erreichbar)",
+        Z => "ja (wenn Datei schon da)",
+        W => "nicht nötig (überschreibt nie)",
+        _ => z.E2E.StartsWith("AUSNAHME", StringComparison.Ordinal) ? "nein (Ausnahme)" : z.E2E.StartsWith("PERSON", StringComparison.Ordinal) ? "Person wählt selbst" : z.E2E.StartsWith("NICHT", StringComparison.Ordinal) ? "–" : "ja",
+    };
+
+    /// <summary>T-0814 Punkt 4: Bereiche, die bewusst ohne Ende-zu-Ende-Test bleiben – jede ihrer Zeilen hat einen Status mit Grund, der kein „OFFEN“ ist
+    /// (Ausnahme, die Person wählt selbst, für Claude nicht erreichbar). Jeder andere Bereich braucht mindestens einen Ende-zu-Ende-Test.</summary>
+    static readonly string[] OhneE2E = ["Claude-Bereich", "Dateiauswahl", "Maus und Tastatur", "eigene offene Datei"];
+
+    [Fact(DisplayName = "T-0814 Wächter: jeder Bereich mit Plattenwirkung hat mindestens einen Ende-zu-Ende-Test über den Claude-Weg – sonst rot (Ausnahmen nur mit Grund, nie „OFFEN“)")]
+    public void Jeder_Bereich_hat_einen_E2E_Test()
+    {
+        var fehler = new List<string>();
+        foreach (var g in Tabelle.GroupBy(z => z.Bereich))
+        {
+            if (g.Any(z => IstTest(z.E2E))) { if (OhneE2E.Contains(g.Key)) fehler.Add($"{g.Key}: steht in OhneE2E, hat aber einen Test – aus der Liste nehmen"); continue; }
+            if (!OhneE2E.Contains(g.Key)) { fehler.Add($"{g.Key}: kein Ende-zu-Ende-Test (mindestens einer je Bereich, über PlatteE2E bzw. die Brücke)"); continue; }
+            foreach (var z in g.Where(z => z.E2E.StartsWith("OFFEN", StringComparison.Ordinal) || !z.E2E.Contains(':')))
+                fehler.Add($"{g.Key} / {z.Muster}: Bereich ohne E2E-Test darf nur begründete Ausnahmen haben, nicht „{z.E2E}“");
+        }
+        Assert.True(fehler.Count == 0, string.Join("\n", fehler));
+        var mitTest = Tabelle.GroupBy(z => z.Bereich).Count(g => g.Any(z => IstTest(z.E2E)));
+        Assert.True(mitTest >= 35, "Stand T-0814: alle 35 Bereiche mit Plattenwirkung Ende-zu-Ende – jetzt " + mitTest);
+    }
+
+    /// <summary>T-0814 Korrektur 1 (L2) / Korrektur 2 (M1): Knöpfe, die im Wächter der Brücke als „Vorfrage“ gelten (<c>PlatteVorfrage</c>, ungeschärft <c>PlatteScharf</c>)
+    /// und damit keine eigene Karte zeigen. Die Brücke erkennt die Markierung nur für Namen aus <see cref="ClaudeActions.VorfrageKnoepfe"/> an (Laufzeitschutz);
+    /// diese Testliste muss ihr gleichen. Ein neuer, unbekannter Vorfrage-Knopf im Quelltext macht den Wächter rot. Dass der Klick wirklich nichts auf der
+    /// Platte ändert, prüft der App-Test <c>T0814Vorfrage_Ui.Jeder_Vorfrage_Knopf_ohne_Plattenwirkung</c> über die Brücke. Wert: Grund und ob zwei Klicks.</summary>
+    internal static readonly IReadOnlyDictionary<string, (string Grund, bool ZweiKlick)> ErlaubteVorfragen = new Dictionary<string, (string, bool)>
+    {
+        ["disk-trash"] = ("Speicherplatz: zeigt nur „Wirklich in den Papierkorb?“, wirken tut disk-trash-yes", false),
+        ["photo-trash"] = ("Fotoalbum: zeigt nur die Rückfrage, wirken tut photo-trash-yes", false),
+        ["reset-ask"] = ("Programmpflege: zeigt nur die Rückfrage, wirken tut reset-yes", false),
+        ["fp-clean"] = ("Freie Ports: zeigt nur die Rückfrage, wirken tut fp-clean-yes", false),
+        ["alltag-trash-empty"] = ("Alltag › Dateien: zeigt nur die Rückfrage, wirken tut trash-yes", false),
+        ["tv-src-remove-*"] = ("TV: erster Klick macht nur scharf („Wirklich entfernen?“), der zweite fragt mit Karte", true),
+        ["web-seite-loeschen-*"] = ("Webdesign: erster Klick macht nur scharf, der zweite fragt mit Karte", true),
+        ["web-cms-loeschen-*"] = ("Webdesign-CMS: erster Klick macht nur scharf, der zweite fragt mit Karte", true),
+        ["web-sprache-weg-*"] = ("Webdesign-Sprachen: erster Klick macht nur scharf, der zweite fragt mit Karte", true),
+    };
+
+    /// <summary>Ein Aufruf nennt den Knopfnamen direkt im ersten Argument: übersprungen werden nur Zeichen ohne „)“ und ganze Zeichenketten – so fällt
+    /// eine Umleitung wie <c>((Func&lt;Control, Control&gt;)(c =&gt; PlatteVorfrage(c)))(Act(…))</c> auf (Korrektur 2, M1).</summary>
+    static readonly Regex VorfrageAufruf = new(@"^Platte(?<art>Vorfrage|Scharf)\((?:[^"")]|""[^""]*""){0,160}?\$?""(?<name>(?:[a-z0-9\-]|\{[^}""]*\})+)""", RegexOptions.Compiled);
+
+    /// <summary>Die einzigen Stellen, an denen die Markierung gesetzt oder gelesen werden darf: die Hilfen in MainWindow.ClaudeBridge.cs.</summary>
+    static readonly string[] Hilfen =
+    [
+        "internal sealed record PlattenZielInfo(",
+        "static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, PlattenZielInfo> PlattenZiele",
+        "internal static T PlatteZiel<T>(T c, Func<string?> ziel)",
+        "internal static T PlatteVorfrage<T>(T c)",
+        "internal static T PlatteScharf<T>(T c, bool scharf, string? ziel)",
+        "internal static PlattenZielInfo? PlattenZielVon(Control? c)",
+    ];
+
+    [Fact(DisplayName = "T-0814 Korrektur 1/2 Wächter: jeder Vorfrage-Knopf im Quelltext nennt seinen Namen direkt und steht in der festen Liste (= Produkt-Liste ClaudeActions.VorfrageKnoepfe, gleiche Art); die Markierung wird nur in den Hilfen gesetzt")]
+    public void Vorfrage_Knoepfe_nur_aus_der_festen_Liste()
+    {
+        var src = Path.Combine(Repo(), "src", "Trendo.App");
+        var gefunden = new SortedDictionary<string, bool>(StringComparer.Ordinal); var fehler = new List<string>();
+        foreach (var f in Directory.GetFiles(src, "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal)))
+        {
+            var zeilen = File.ReadAllText(f).Replace("\r\n", "\n").Split('\n');
+            for (var i = 0; i < zeilen.Length; i++)
+            {
+                var z = zeilen[i]; var hilfe = Hilfen.Any(h => z.TrimStart().StartsWith(h, StringComparison.Ordinal));
+                // Markierung nur über die Hilfen: kein PlattenZiele / PlattenZielInfo / new(…, true …) daneben
+                if (!hilfe && (z.Contains("PlattenZiele", StringComparison.Ordinal) || Regex.IsMatch(z, @"new\s+PlattenZielInfo\s*\(") || Regex.IsMatch(z, @"PlattenZielInfo\s*\(")))
+                    fehler.Add($"{Path.GetFileName(f)}:{i + 1}: Vorfrage-Markierung außerhalb der Hilfen: {z.Trim()[..Math.Min(120, z.Trim().Length)]}");
+                if (hilfe) continue;
+                foreach (Match m in Regex.Matches(z, @"Platte(Vorfrage|Scharf)\("))
+                {
+                    var rest = string.Join("\n", zeilen.Skip(i)).Substring(m.Index); rest = rest[..Math.Min(400, rest.Length)];
+                    var v = VorfrageAufruf.Match(rest);
+                    if (!v.Success) { fehler.Add($"{Path.GetFileName(f)}:{i + 1}: Vorfrage-Aufruf ohne direkt genannten Knopfnamen: {rest[..Math.Min(100, rest.Length)]}"); continue; }
+                    var nm = Regex.Replace(v.Groups["name"].Value, @"\{[^}]*\}", "*");
+                    nm = nm.EndsWith('-') ? nm + "*" : nm; // "tv-src-remove-" + id wie $"…-{id}"
+                    var zwei = v.Groups["art"].Value == "Scharf";
+                    if (gefunden.TryGetValue(nm, out var vorher) && vorher != zwei) fehler.Add($"{nm}: einmal als Vorfrage, einmal als Zwei-Klick-Knopf markiert");
+                    gefunden[nm] = zwei;
+                }
+            }
+        }
+        foreach (var (n, zwei) in gefunden)
+        {
+            if (!ErlaubteVorfragen.TryGetValue(n, out var e)) fehler.Add($"{n}: neuer Vorfrage-Knopf ohne Eintrag in ErlaubteVorfragen (zeigt keine eigene Karte – Grund nennen und im App-Wächter prüfen)");
+            else if (e.ZweiKlick != zwei) fehler.Add($"{n}: Art passt nicht (Liste: {(e.ZweiKlick ? "zwei Klicks" : "Vorfrage")}, Quelltext: {(zwei ? "PlatteScharf" : "PlatteVorfrage")})");
+        }
+        foreach (var n in ErlaubteVorfragen.Keys.Where(n => !gefunden.ContainsKey(n))) fehler.Add($"{n}: steht in ErlaubteVorfragen, ist im Quelltext aber kein Vorfrage-Knopf mehr");
+        // Produkt-Liste (Laufzeitschutz der Brücke) = Testliste, gleiche Art
+        var produkt = ClaudeActions.VorfrageKnoepfe.ToDictionary(v => v.Muster, v => v.ZweiKlick, StringComparer.Ordinal);
+        foreach (var (n, e) in ErlaubteVorfragen) if (!produkt.TryGetValue(n, out var zk) || zk != e.ZweiKlick) fehler.Add($"{n}: fehlt in ClaudeActions.VorfrageKnoepfe oder hat dort eine andere Art");
+        foreach (var n in produkt.Keys.Where(n => !ErlaubteVorfragen.ContainsKey(n))) fehler.Add($"{n}: steht in ClaudeActions.VorfrageKnoepfe, aber nicht in ErlaubteVorfragen");
+        // Laufzeitschutz: die Art muss passen, fremde Namen nie
+        Assert.True(ClaudeActions.VorfrageErlaubt("web-sprache-weg-0", zweiKlick: true));
+        Assert.False(ClaudeActions.VorfrageErlaubt("web-sprache-weg-0", zweiKlick: false)); // PlatteVorfrage auf einem Zwei-Klick-Knopf (Mutation M1) zählt nicht
+        Assert.False(ClaudeActions.VorfrageErlaubt("web-cms-eintrag-weg-0", zweiKlick: true));
+        Assert.False(ClaudeActions.VorfrageErlaubt("trash-empty", zweiKlick: false)); // der Briefe-Knopf wirkt sofort
+        Assert.True(ClaudeActions.VorfrageErlaubt("menu-disk-trash", zweiKlick: false)); // Spiegel im Systemmenü wie sein Knopf
+        log.WriteLine("Vorfrage-Knöpfe: " + string.Join(", ", gefunden.Select(g => g.Key + (g.Value ? " (zwei Klicks)" : ""))));
+        Assert.True(fehler.Count == 0, string.Join("\n", fehler));
+    }
+
+    [Fact(DisplayName = "T-0814 Bestand: Bereiche vorher (bis T-0813) und jetzt; die Tabelle als Markdown (reports/T-0814/bestand.md)")]
+    public void Bestand_T0814()
+    {
+        var bereiche = Tabelle.GroupBy(z => z.Bereich).ToList();
+        var vorher = bereiche.Where(g => g.Any(z => IstTest(z.E2E) && !z.E2E.StartsWith("T0814", StringComparison.Ordinal))).Select(g => g.Key).ToList();
+        var jetzt = bereiche.Where(g => g.Any(z => IstTest(z.E2E))).Select(g => g.Key).ToList();
+        var neu = jetzt.Except(vorher).ToList();
+        var sb = new StringBuilder();
+        sb.AppendLine("# T-0814 Bestand: Aktionen mit Plattenwirkung, die Claude auslösen kann");
+        sb.AppendLine();
+        sb.AppendLine("Erzeugt aus `tests/Trendo.Core.Tests/T0813ZustimmungAbdeckungTests.cs` (Tabelle `T0813ZustimmungAbdeckung.Tabelle`, Wächter `Jeder_Bereich_hat_einen_E2E_Test`). Zustimmung: alle Zeilen „Liste“/„Dateibaum-Muster“ fragen über `ClaudeActions.NeedsConsent` (Brücke: Zustimmungskarte, Plan-Weg: Plan-Karte); „Zustand der Seite“ über `MainWindow.PlatteJetzt` bzw. die Vorfrage-Markierung (`MainWindow.PlatteVorfrage`).");
+        sb.AppendLine();
+        sb.AppendLine($"- Bereiche mit Ende-zu-Ende-Prüfung vorher (bis T-0813): **{vorher.Count}**");
+        sb.AppendLine($"- Bereiche mit Ende-zu-Ende-Prüfung jetzt: **{jetzt.Count}** – neu in T-0814: {string.Join(", ", neu)}");
+        sb.AppendLine($"- Bereiche bewusst ohne Ende-zu-Ende-Test (mit Grund): **{OhneE2E.Length}** – {string.Join(", ", OhneE2E)}");
+        sb.AppendLine($"- Aktionen gesamt: {Tabelle.Length} Zeilen; mit E2E-Test: {Tabelle.Count(z => IstTest(z.E2E))}; OFFEN (Bereich geprüft, diese Aktion noch nicht): {Tabelle.Count(z => z.E2E.StartsWith("OFFEN", StringComparison.Ordinal))}");
+        sb.AppendLine();
+        sb.AppendLine("| Bereich | Aktion (Name) | Plattenwirkung | Weg | Zustimmung | E2E-Test |");
+        sb.AppendLine("|---|---|---|---|---|---|");
+        foreach (var z in Tabelle.OrderBy(z => z.Bereich, StringComparer.Ordinal))
+            sb.AppendLine($"| {z.Bereich} | `{z.Muster}` | {z.Art} | {z.Weg} | {Zust(z)} | {(IstTest(z.E2E) ? "ja: `" + z.E2E + "`" : z.E2E)} |");
+        log.WriteLine(sb.ToString());
+        if (Environment.GetEnvironmentVariable("TRENDO_T0814_BESTAND") is { Length: > 0 } ziel) File.WriteAllText(ziel, sb.ToString().Replace("\r\n", "\n"));
+        Assert.Equal(21, vorher.Count);
+        Assert.Equal(14, neu.Count);
     }
 }

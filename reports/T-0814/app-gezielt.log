@@ -1,0 +1,42 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    Speicherplatz-Karte UI: Ordner einlesen, Kachel anklicken wählt, zweiter Klick geht hinein, Papierkorb erst nach Ja [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\StartMenuUiTests.cs(24,0): at Trendo.App.Tests.StartMenu_Ui.V[T](Window w, String name)
+        tests\Trendo.App.Tests\DiskMapUiTests.cs(54,0): at Trendo.App.Tests.DiskMap_Ui.Map_page()
+        --- End of stack trace from previous location ---
+    CORE-04 UI: mit echtem Begleiter koppeln (Code vom Gerät), Details holen, Erreichbarkeit, Aufgabe zuordnen, entfernen [SKIP]
+      Übersprungen – nur unter Linux prüfbar.
+    T-0813 E2E Speicherplatz: „In den Papierkorb“ eines Ordners – Nein: Ordner byte-gleich; Ja: genau dieser Ordner im Papierkorb; Karte nennt den Pfad (Windows-Papierkorb ersetzt) [FAIL]
+      Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(65,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Speicherplatz_disk_trash()
+        --- End of stack trace from previous location ---
+    T-0813 E2E Programmpflege: „Ja, zurücksetzen“ (alle Einstellungen) – Nein: Einstellungsdatei byte-gleich, keine Sicherung; Ja: zurückgesetzt mit Sicherung [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["⚠ Claude möchte die Seite „prog-pflege“ mit privat"···]
+      Stack Trace:
+        tests\Trendo.App.Tests\T0813ZustimmungE2EUiTests.cs(246,0): at Trendo.App.Tests.T0813ZustimmungE2E_Ui.Einstellungen_reset()
+        --- End of stack trace from previous location ---
+    T-0775 ECHT Code mit KI: „Mit Claude ändern“ ändert im Projektordner eine Python-Datei, Diff, „Zurücknehmen“ stellt sie her (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT KI fragen: Frage mit angehängter Textdatei geht an Claude (Abo), Antwort nennt den Inhalt der Datei (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Büro: Claude kürzt im Programm „Briefe schreiben“ den offenen Brief – Änderung im Brief, Strg+Z stellt ihn wieder her (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Kreativ: „Ideen mit Claude“ in Logos & Marken färbt das offene Logo um – Vorschau, Ja, Datei, Strg+Z (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Technik: Claude verschiebt im Programm „Grundriss & Wohnen“ eine Wand im offenen Plan – Strg+Z nimmt es zurück (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+  Finished:    Trendo.App.Tests (ID = 'e5fbb8021628c0b9bac5b5582de72da1bfb680b19901b2e45afd35df54712b1f')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 523, Errors: 0, Failed: 3, Skipped: 6, Not Run: 0, Time: 635,577s
+Waiting 10 seconds for foreground threads to exit...
+EXIT 0

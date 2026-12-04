@@ -331,7 +331,7 @@ public partial class MainWindow
             sp.Children.Add(new Border { CornerRadius = new CornerRadius(8), ClipToBounds = true, BorderBrush = Edge, BorderThickness = new Thickness(1), Child = view });
             sp.Children.Add(P("Anmelden machst du selbst. Lade Figuren als FBX herunter – Trendo übernimmt neue Dateien aus dem Download-Ordner von selbst.", Muted, 11.5));
         }
-        if (_mxWebOpen || Directory.Exists(MixamoProfile)) sp.Children.Add(Act("game-mixamo-signout", "Bei Mixamo abmelden (Sitzung löschen)", MixamoSignOut));
+        if (_mxWebOpen || Directory.Exists(MixamoProfile)) sp.Children.Add(PlatteZiel(Act("game-mixamo-signout", "Bei Mixamo abmelden (Sitzung löschen)", MixamoSignOut), $"die gespeicherte Mixamo-Anmeldung im Ordner „{MixamoProfile}“")); // T-0814
 
         // Übernommene Dateien: Art änderbar (Figur oder Animation)
         var all = Mixamo.Assets(d.Data);

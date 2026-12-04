@@ -293,7 +293,7 @@ public partial class MainWindow
         {
             var hp = new StackPanel { Spacing = 2 };
             foreach (var h in hist) hp.Children.Add(P($"{h.At:dd.MM. HH:mm} · {h.Question}", null, 11));
-            var del = new Button { Name = "ask-history-clear", Content = "Verlauf löschen" };
+            var del = PlatteZiel(new Button { Name = "ask-history-clear", Content = "Verlauf löschen" }, $"alle gespeicherten Fragen und Antworten (Datei „{Path.Combine(_core.DataRoot, "ki", "verlauf.jsonl")}“)"); // T-0814
             del.Click += (_, _) => { Intel.ClearHistory(); Show("ki-fragen"); };
             hp.Children.Add(del);
             sp.Children.Add(new Expander { Name = "ask-history", Header = "Zuletzt gefragt", Content = hp });

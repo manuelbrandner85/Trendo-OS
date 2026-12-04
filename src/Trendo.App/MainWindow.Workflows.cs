@@ -276,7 +276,7 @@ public partial class MainWindow
             var row = new WrapPanel();
             Button B(string name, string label, Func<Task> act) { var b = new Button { Name = $"wf-{name}-{n}", Content = label, Padding = new Thickness(8, 2), Margin = new Thickness(0, 4, 6, 0), FontSize = 12 }; b.Click += async (_, _) => { WfSelected = w.Id; await act(); Show("ablaeufe"); }; row.Children.Add(b); return b; }
             B("dry", "Probelauf", async () => { LastWfRun = await Workflows.RunAsync(w, true); _wfMsg = ""; });
-            B("run", "Ausführen", async () => { LastWfRun = await Workflows.RunAsync(w, false); _wfMsg = ""; });
+            PlatteZiel(B("run", "Ausführen", async () => { LastWfRun = await Workflows.RunAsync(w, false); _wfMsg = ""; }), $"Ablauf „{w.Name}“" + (w.WatchFolder.Length > 0 ? $" im Ordner „{w.WatchFolder}“" : "")); // T-0814
             // B4 (T-0706): Probelauf zeigt, was passiert; freigegeben wird erst mit dem Ja der angemeldeten Person in der Rückfrage – nicht schon mit diesem Klick
             if (!w.IsApproved) B("approve", "Freigeben …", async () =>
             {

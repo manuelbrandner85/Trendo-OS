@@ -173,14 +173,14 @@ public partial class MainWindow
         try { l = FreePort.Inspect(dir, FpListDir); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }
         if (l.Owned.Count == 0 && l.Foreign.Count == 0) return;
-        var clean = new Button { Name = "fp-clean", Content = "Alte Trendo-Dateien aus PS2Recomp entfernen", Padding = new Thickness(12, 5), IsEnabled = l.Owned.Count > 0 && !FreePortBusy && !_fpAskClean };
+        var clean = PlatteVorfrage(new Button { Name = "fp-clean", Content = "Alte Trendo-Dateien aus PS2Recomp entfernen", Padding = new Thickness(12, 5), IsEnabled = l.Owned.Count > 0 && !FreePortBusy && !_fpAskClean }); // T-0814: öffnet nur die Rückfrage
         clean.Click += (_, _) => { _fpAskClean = true; FpRefresh(); };
         sp.Children.Add(clean);
         if (l.Foreign.Count > 0) sp.Children.Add(new TextBlock { Name = "fp-clean-foreign", Text = $"{l.Foreign.Count} Code-Dateien kann Trendo nicht als eigene belegen und entfernt sie nicht.", Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap });
         if (!_fpAskClean) return;
         sp.Children.Add(new TextBlock { Name = "fp-clean-ask", Text = $"{l.Owned.Count} Dateien, die Trendo bei früheren Läufen in PS2Recomp abgelegt hat, werden gelöscht (z. B. {l.Owned[0]}). Dateien von PS2Recomp selbst bleiben. Wirklich entfernen?", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap });
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        var yes = new Button { Name = "fp-clean-yes", Content = "Ja, entfernen", Padding = new Thickness(12, 5) };
+        var yes = PlatteZiel(new Button { Name = "fp-clean-yes", Content = "Ja, entfernen", Padding = new Thickness(12, 5) }, $"{l.Owned.Count} Trendo-Datei(en) in PS2Recomp, z. B. „{l.Owned[0]}“"); // T-0814
         yes.Click += (_, _) => FreePortCleanOld(d);
         var no = new Button { Name = "fp-clean-no", Content = "Abbrechen", Padding = new Thickness(12, 5) };
         no.Click += (_, _) => { _fpAskClean = false; FpRefresh(); };

@@ -155,7 +155,7 @@ public partial class MainWindow
         var noteLink = ResearchLink; LinkForm(noteLink, "notiz", ("note", note)); // T-0711: Notiz bleibt beim Neuzeichnen, Rückgängig, Notsicherung
         var save = new Button { Name = "rs-export", Content = "Als Bericht speichern" };
         save.Click += (_, _) => { Desk.SaveNote(note.Text ?? ""); LinkClose(noteLink); var f = Desk.ExportReport(ResearchReportFolder ?? Path.Combine(UserFolder(Environment.SpecialFolder.MyDocuments), "Trendo Recherche"), _rsStyle); _rsMsg = "Gespeichert: " + f; Show("recherche"); };
-        var end = new Button { Name = "rs-end", Content = Desk.Keep ? "Sammlung leeren (alles löschen)" : "Sitzung beenden (alles löschen)" };
+        var end = PlatteZiel(new Button { Name = "rs-end", Content = Desk.Keep ? "Sammlung leeren (alles löschen)" : "Sitzung beenden (alles löschen)" }, () => $"alle {Desk.SessionSources().Count} Quelle(n), Suchen, Notizen und Markierungen dieser Recherche (Ordner „{Desk.Folder}“)"); // T-0814
         end.Click += (_, _) => { Desk.EndSession(); LinkClose(noteLink); ReaderShown = null; _rsHits = []; _rsUrl = ""; _rsTrans = ""; _rsMsg = "Sitzung beendet. Quellen, Suchen, Notizen und Markierungen sind gelöscht."; Show("recherche"); };
         right.Children.Add(H("Notizen", 13)); right.Children.Add(LinkBar(noteLink)); right.Children.Add(note); right.Children.Add(new WrapPanel { Children = { MSp(save), MSp(end) } });
         right.Children.Add(ResearchKeepToggle());

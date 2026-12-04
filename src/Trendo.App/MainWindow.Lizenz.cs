@@ -13,7 +13,7 @@ public partial class MainWindow
 {
     private LicenseStore? _licenses;
     private string _licMsg = "";
-    public LicenseStore Licenses => _licenses ??= new LicenseStore(_core.DataRoot, new LicenseVerifier(LicenseKeys.Production), _core.Audit);
+    public LicenseStore Licenses { get => _licenses ??= new LicenseStore(_core.DataRoot, new LicenseVerifier(LicenseKeys.Production), _core.Audit); set => _licenses = value; } // T-0814: Tests setzen einen Speicher mit Testschlüssel (Produktionsschlüssel ist leer)
 
     private void InitLizenz()
     {
@@ -34,7 +34,7 @@ public partial class MainWindow
         var box = new TextBox { Name = "lic-code", PlaceholderText = "Freischaltcode einfügen (beginnt mit TRENDO1.)", AcceptsReturn = false, TextWrapping = TextWrapping.Wrap, MaxLength = LicenseVerifier.MaxTokenLength };
         var apply = new Button { Name = "lic-apply", Content = "Freischalten", Background = Accent };
         apply.Click += (_, _) => { var (_, msg) = Licenses.Install(box.Text ?? "", Principal.LocalOwner.Name); _licMsg = msg; Show("lizenz"); };
-        var remove = new Button { Name = "lic-remove", Content = "Lizenz von diesem Gerät entfernen", IsVisible = st.Entitlement is not null };
+        var remove = PlatteZiel(new Button { Name = "lic-remove", Content = "Lizenz von diesem Gerät entfernen", IsVisible = st.Entitlement is not null }, st.Entitlement is { } le ? $"Lizenz {le.LicenseId} auf diesem Gerät" : null); // T-0814
         remove.Click += (_, _) => { Licenses.Remove(Principal.LocalOwner.Name); _licMsg = "Lizenz entfernt."; Show("lizenz"); };
         sp.Children.Add(WCard(new StackPanel { Spacing = 6, Children = {
             new TextBlock { Text = "Freischalten", Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold },

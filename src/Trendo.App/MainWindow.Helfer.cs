@@ -719,6 +719,24 @@ public partial class MainWindow
             nb.Write(_nbSec!, name, ""); _nbPage = name; Show(V);
         }), true));
 
+        // T-0814 (Rest a aus T-0813): Titelfeld und Knöpfe teilen sich eine Zeile nur, wenn beide hineinpassen – sonst stehen die Knöpfe darunter
+        // (bei offenem Claude-Bereich überdeckte das Titelfeld sonst „Umbenennen“). Die Breite der Knöpfe in einer Zeile hängt nicht vom Umbruch ab: kein Springen.
+        static Control NbTitleRow(TextBox title, WrapPanel acts)
+        {
+            var g = new Grid { Name = "nb-title-row", ColumnDefinitions = new ColumnDefinitions("*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto") };
+            title.MinWidth = 220; g.Children.Add(title); g.Children.Add(acts);
+            void Lage(double breite)
+            {
+                var knoepfe = acts.Children.Sum(c => c.DesiredSize.Width) + acts.ItemSpacing * Math.Max(0, acts.Children.Count - 1);
+                var unten = breite < title.MinWidth + 8 + knoepfe;
+                Grid.SetRow(acts, unten ? 1 : 0); Grid.SetColumn(acts, unten ? 0 : 1); Grid.SetColumnSpan(title, unten ? 2 : 1);
+                acts.Margin = unten ? new Thickness(0, 6, 0, 0) : new Thickness(8, 0, 0, 0); acts.VerticalAlignment = VerticalAlignment.Center;
+            }
+            Grid.SetColumn(acts, 1); Lage(double.PositiveInfinity);
+            g.SizeChanged += (_, e) => Lage(e.NewSize.Width);
+            return g;
+        }
+
         // Seite bearbeiten
         Control editor;
         if (_nbPage is null) editor = P("Leg links eine Seite an.", Text);
@@ -744,7 +762,7 @@ public partial class MainWindow
             };
             text.LostFocus += (_, _) => { save?.Dispose(); if (Gone()) return; nb.Write(sec, page, text.Text ?? ""); state.Text = "Gespeichert."; Tags(); };
             editor = new StackPanel { Spacing = 6, Children = {
-                Row(title, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
+                NbTitleRow(title, new WrapPanel { Name = "nb-title-actions", Orientation = Orientation.Horizontal, ItemSpacing = 6, LineSpacing = 6, Children = {
                     Act("nb-rename", "Umbenennen", () => Try(V, () => { var to = Notebook.SafeName(title.Text ?? ""); if (to != page) { save?.Dispose(); nb.Write(sec, page, text.Text ?? ""); nb.RenamePage(sec, page, to); gone = true; _nbPage = to; } Show(V); })),
                     Act("nb-to-ki", "Der KI als Wissen geben", () => { nb.Write(sec, page, text.Text ?? ""); Wissen.Add(page, text.Text ?? ""); Say($"„{page}“ ist jetzt Wissen für die KI.", V); }),
                     Act("nb-del", "Löschen", () => { save?.Dispose(); gone = true; nb.DeletePage(sec, page); _nbPage = null; Say($"„{page}“ liegt im Papierkorb des Notizbuchs.", V); }) } }),

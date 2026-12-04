@@ -38,6 +38,8 @@ public sealed partial class ResearchDesk
     /// <summary>T-0735: Sammlung behalten – Quellen, Suchen, Markierungen und Notizen bleiben über einen Neustart (Ordner „recherche/sammlung“).
     /// Aus (Standard): flüchtig wie bisher, jede App-Sitzung beginnt leer.</summary>
     public bool Keep => File.Exists(_keepFlag);
+    /// <summary>T-0814: Ordner der Sitzung bzw. Sammlung (nennt die Zustimmungskarte vor dem Löschen).</summary>
+    public string Folder => _dir;
 
     /// <summary>Schaltet „Sammlung behalten“ um und nimmt die bisherige Sammlung mit. Ganz oder gar nicht (Gegenprüfung T-0735):
     /// Scheitert ein Schritt (z. B. gesperrte Datei), wandert alles Verschobene zurück, der Schalter bleibt, wie er war, und es kommt

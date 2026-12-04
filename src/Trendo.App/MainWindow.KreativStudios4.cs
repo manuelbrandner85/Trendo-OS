@@ -323,6 +323,20 @@ public partial class MainWindow
         _progMsg[CodeAiKey] = $"Übernommen: {n} Dateien bleiben so, wie Claude sie geändert hat.";
     }
 
+    /// <summary>T-0814: Was „Zurücknehmen“ überschreibt bzw. löscht – für die Zustimmungskarte (Projektordner und die betroffenen Dateien).</summary>
+    string? CaRevertZiel(ProgramDocument d, string? rel)
+    {
+        if (_caClaudeStore is not { } store || CaRoot(d) is not { } r) return null;
+        try
+        {
+            var all = FolderSnapshot.Open(r, store).Changes();
+            var todo = rel is null ? all : all.Where(c => string.Equals(c.File, rel.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase)).ToList();
+            var namen = string.Join(", ", todo.Take(5).Select(c => $"„{c.File}“ ({c.Change})")) + (todo.Count > 5 ? $" und {todo.Count - 5} weitere" : "");
+            return $"{todo.Count} Datei(en) im Projektordner „{r}“: {namen}";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { return $"Dateien im Projektordner „{r}“"; }
+    }
+
     /// <summary>Änderungen von Claude zurücknehmen – alle oder nur eine Datei (relativer Pfad).</summary>
     public void CodeAiClaudeRevert(ProgramDocument d, string? rel = null)
     {
@@ -360,12 +374,12 @@ public partial class MainWindow
         var row = new WrapPanel();
         var ok = new Button { Name = "ca-claude-accept", Content = "Übernehmen", Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 6) };
         ok.Click += (_, _) => ProgramRun(CodeAiKey, () => CodeAiClaudeAccept(d));
-        var back = new Button { Name = "ca-claude-revert", Content = "Alles zurücknehmen", Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 6) };
+        var back = PlatteZiel(new Button { Name = "ca-claude-revert", Content = "Alles zurücknehmen", Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 6) }, () => CaRevertZiel(d, null)); // T-0814
         back.Click += (_, _) => ProgramRun(CodeAiKey, () => CodeAiClaudeRevert(d));
         row.Children.Add(ok); row.Children.Add(back);
         if (_caDiffPath is { } dp)
         {
-            var one = new Button { Name = "ca-claude-revert-file", Content = $"Nur „{Path.GetFileName(dp)}“ zurücknehmen", Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 6) };
+            var one = PlatteZiel(new Button { Name = "ca-claude-revert-file", Content = $"Nur „{Path.GetFileName(dp)}“ zurücknehmen", Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 6) }, () => CaRevertZiel(d, dp)); // T-0814
             one.Click += (_, _) => ProgramRun(CodeAiKey, () => CodeAiClaudeRevert(d, dp));
             row.Children.Add(one);
         }

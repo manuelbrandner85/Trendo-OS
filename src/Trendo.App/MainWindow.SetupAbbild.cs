@@ -123,14 +123,14 @@ public partial class MainWindow
             sp.Children.Add(P("Du hast nur den Stick bzw. die SSD gewählt. Mit „Fertig“ entfernt Trendo sich wieder von diesem PC – Windows bleibt genau so, wie es vorher war.", Text, 13));
             sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Right, Children = {
                 Act("wiz-img-next", "Zusätzlich als Programm auf diesem PC nutzen", () => { _wizUse = "programm"; Show("einrichtung"); }),
-                Act("wiz-img-finish", "Fertig – Trendo vom PC entfernen", () => StickOnlyFinish(), true) } });
+                PlatteZiel(Act("wiz-img-finish", "Fertig – Trendo vom PC entfernen", () => StickOnlyFinish(), true), $"den Ordner „{ImageDir}“ mit dem heruntergeladenen Abbild – danach entfernt sich Trendo von diesem PC") /* T-0814 */ } });
             return sp;
         }
 
         sp.Children.Add(new Border { Background = Brush.Parse("#33DC2626"), BorderBrush = Brush.Parse("#DC2626"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10),
             Child = P($"Achtung: Alles auf {label} wird gelöscht. Das Windows-Laufwerk und interne Festplatten schützt Trendo – sie lassen sich hier nicht wählen.", Text, 13) });
         var confirm = new TextBox { Name = "wiz-img-confirm", Width = 120, PlaceholderText = (_wizDrive ?? "").TrimEnd(':'), IsEnabled = !_imgBusy, HorizontalAlignment = HorizontalAlignment.Left };
-        var write = new Button { Name = "wiz-img-write", Content = "Löschen und Trendo OS schreiben", Background = Brush.Parse("#B91C1C"), Padding = new Thickness(18, 8), IsEnabled = false };
+        var write = PlatteZiel(new Button { Name = "wiz-img-write", Content = "Löschen und Trendo OS schreiben", Background = Brush.Parse("#B91C1C"), Padding = new Thickness(18, 8), IsEnabled = false }, $"Laufwerk {_wizDrive} ({label}) – alles darauf wird gelöscht"); // T-0814
         confirm.TextChanged += (_, _) => write.IsEnabled = !_imgBusy && string.Equals((confirm.Text ?? "").Trim().TrimEnd(':'), (_wizDrive ?? "").TrimEnd(':'), StringComparison.OrdinalIgnoreCase);
         write.Click += async (_, _) =>
         {

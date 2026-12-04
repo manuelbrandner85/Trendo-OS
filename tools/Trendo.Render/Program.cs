@@ -481,6 +481,42 @@ else if (shot == "zustimmung") // T-0813: Claude will eine Notizbuchseite lösch
     for (var i = 0; i < 500 && !win.GetLogicalDescendants().OfType<Control>().Any(c => c.Name == "claude-consent"); i++) Ruhe(1);
     Ruhe(20);
 }
+else if (shot == "zustimmung-tv") // T-0814: Claude will eine TV-Quelle entfernen – Karte nennt Quelle und Senderzahl (echte Brücke, Karte bleibt offen)
+{
+    MainWindow.ClaudeStatusOverride = () => Task.FromResult(new ClaudeCode.Status(true, true, "claude.ai", "max", "claude"));
+    void PumpT(Task t) { while (!t.IsCompleted) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }
+    void RuheT(int n) { for (var i = 0; i < n; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }
+    PumpT(win.ClaudeCheck(true));
+    T Zt<T>(string name) where T : Control => win.GetLogicalDescendants().OfType<T>().First(c => c.Name == name);
+    var tsrc = win.Tv.AddSource("Meine Sender", "m3u", "https://example.invalid/liste.m3u");
+    File.WriteAllLines(Path.Combine(root, "tv", tsrc.Id + ".m3u"), ["#EXTM3U", "#EXTINF:-1,Kanal Eins", "https://example.invalid/1", "#EXTINF:-1,Kanal Zwei", "https://example.invalid/2"]);
+    win.Show("tv"); RuheT(5); Zt<Button>("tv-tab-quellen").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); RuheT(5);
+    win.Show("tv"); win.ClaudeDockToggle(win.ClaudeStudioOf("tv")); RuheT(5);
+    if (win.Windows.Active?.Id is { } twid && win.ClaudeDockIsMax(twid)) Zt<Button>("claude-dock-max").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    win.Show("tv"); RuheT(5);
+    var tdir = Path.Combine(root, "zustimmung-bruecke"); Directory.CreateDirectory(tdir);
+    var tbridge = win.ClaudeBridgeForTest(tdir, "tv", withDock: true);
+    System.Text.Json.Nodes.JsonObject Klick(string ziel) => new() { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = "tools/call", ["params"] = new System.Text.Json.Nodes.JsonObject { ["name"] = "klicken", ["arguments"] = new System.Text.Json.Nodes.JsonObject { ["ziel"] = ziel } } };
+    PumpT(tbridge.HandleAsync(Klick("tv-src-remove-" + tsrc.Id))); RuheT(5); // erster Klick macht nur scharf – keine Karte
+    _ = tbridge.HandleAsync(Klick("tv-src-remove-" + tsrc.Id));
+    for (var i = 0; i < 500 && !win.GetLogicalDescendants().OfType<Control>().Any(c => c.Name == "claude-consent"); i++) RuheT(1);
+    RuheT(20);
+}
+else if (shot == "notizbuch-seite") // T-0814 (Rest a): Notizbuchseite mit langem Titel – Titelfeld und Knöpfe „Umbenennen“, „Der KI als Wissen geben“, „Löschen“
+{
+    void RuheN(int n) { for (var i = 0; i < n; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }
+    T Zn<T>(string name) where T : Control => win.GetLogicalDescendants().OfType<T>().First(c => c.Name == name);
+    win.Show("notizbuch"); RuheN(5);
+    Zn<TextBox>("nb-new-sec").Text = "Haushalt"; Zn<Button>("nb-add-sec").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); RuheN(5);
+    Zn<TextBox>("nb-new-page").Text = "Einkaufsliste für das Wochenende mit Grillabend"; Zn<Button>("nb-add-page").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); RuheN(5);
+    Zn<TextBox>("nb-text").Text = "Milch, Brot, Äpfel #einkauf"; RuheN(50);
+    // mit offenem Claude-Bereich (dort trat die Überdeckung auf)
+    MainWindow.ClaudeStatusOverride = () => Task.FromResult(new ClaudeCode.Status(true, true, "claude.ai", "max", "claude"));
+    var nbCheck = win.ClaudeCheck(true); while (!nbCheck.IsCompleted) RuheN(1);
+    win.Show("notizbuch"); win.ClaudeDockToggle(win.ClaudeStudioOf("notizbuch")); RuheN(5);
+    if (win.Windows.Active?.Id is { } nwid && win.ClaudeDockIsMax(nwid)) Zn<Button>("claude-dock-max").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    win.Show("notizbuch"); RuheN(20);
+}
 else if (shot?.StartsWith("neuerungen", StringComparison.Ordinal) == true) // Vollbild „Das ist neu“ nach einem Update (Folie als Zahl dahinter, sonst Begrüßung)
 {
     win.NewsManualClock = true; win.ShowNews("0.9.28", File.ReadAllText(Path.Combine("installer", "neuerungen", "0.9.28.md")));

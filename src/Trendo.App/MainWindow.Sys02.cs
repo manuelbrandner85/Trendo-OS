@@ -14,6 +14,10 @@ public partial class MainWindow
     public static readonly List<(string Key, string Label, string Module)> AlltagTabs = [];
     private string? _lastUndo, _lastShot;
     private List<TrashItem> _trash = [];
+    /// <summary>T-0814 Tests: Papierkorb-Ordner umleiten (Windows-$Recycle.Bin, freedesktop-Trash) – der echte Papierkorb bleibt unberührt.</summary>
+    public Func<(string? Windows, string? Linux)>? TrashBinsOverride { get; set; }
+    /// <summary>T-0814 Tests: die angezeigten Einträge, die „Ja, endgültig leeren“ löschen würde.</summary>
+    public IReadOnlyList<TrashItem> TrashShown => _trash;
     private bool _trashAsk;
     private DateTime? _swStart; private TimeSpan _swAcc;
     private string _weather = "";
@@ -141,8 +145,8 @@ public partial class MainWindow
         if (_trash.Count > 0) trash.Children.Add(P($"{_trash.Count} Einträge, zusammen {ResourceMonitor.Size(_trash.Sum(t => t.Bytes))}", Text));
         foreach (var t in _trash.Take(15)) trash.Children.Add(P($"{Path.GetFileName(t.OriginalPath)} – {ResourceMonitor.Size(t.Bytes)} – gelöscht {t.Deleted:dd.MM.yyyy}", null, 11));
         var empty = _trashAsk
-            ? Line(P("Wirklich endgültig löschen? Das lässt sich nicht rückgängig machen.", Text), Act("trash-yes", "Ja, endgültig leeren", () => Try(V, () => { var n = Trash.Empty(_trash, true, _core.Audit); _trash = []; _trashAsk = false; Say($"{n} Einträge gelöscht.", V); }), true), Act("trash-no", "Abbrechen", () => { _trashAsk = false; Show(V); }))
-            : Line(Act("trash-show", "Papierkorb anzeigen", () => Try(V, () => { _trash = Trash.List(WindowsBin(), LinuxTrash()); Say(_trash.Count == 0 ? $"Der Papierkorb ist leer ({DateTime.Now:HH:mm:ss})." : $"Papierkorb gelesen: {_trash.Count} Einträge.", V); })), Act("trash-empty", "Papierkorb leeren …", () => { if (_trash.Count > 0) { _trashAsk = true; Show(V); } else Say("Nichts zu leeren – der Papierkorb ist leer oder wurde noch nicht angezeigt.", V); }));
+            ? Line(P("Wirklich endgültig löschen? Das lässt sich nicht rückgängig machen.", Text), PlatteZiel(Act("trash-yes", "Ja, endgültig leeren", () => Try(V, () => { var n = Trash.Empty(_trash, true, _core.Audit); _trash = []; _trashAsk = false; Say($"{n} Einträge gelöscht.", V); }), true), $"{_trash.Count} Einträge ({ResourceMonitor.Size(_trash.Sum(t => t.Bytes))}), z. B. {string.Join(", ", _trash.Take(3).Select(t => $"„{Path.GetFileName(t.OriginalPath)}“"))}") /* T-0814 */, Act("trash-no", "Abbrechen", () => { _trashAsk = false; Show(V); }))
+            : Line(Act("trash-show", "Papierkorb anzeigen", () => Try(V, () => { var (winBin, linuxBin) = TrashBinsOverride?.Invoke() ?? (WindowsBin(), LinuxTrash()); _trash = Trash.List(winBin, linuxBin); Say(_trash.Count == 0 ? $"Der Papierkorb ist leer ({DateTime.Now:HH:mm:ss})." : $"Papierkorb gelesen: {_trash.Count} Einträge.", V); })), PlatteVorfrage(Act("alltag-trash-empty", "Papierkorb leeren …", () => { if (_trash.Count > 0) { _trashAsk = true; Show(V); } else Say("Nichts zu leeren – der Papierkorb ist leer oder wurde noch nicht angezeigt.", V); })) /* T-0814: öffnet nur die Rückfrage */);
         sp.Children.Add(Card(Section("Papierkorb", "Zeigt, was im Papierkorb liegt. Geleert wird nur nach deiner Bestätigung.", trash, empty)));
         return AlltagPage("Dateien", sp);
     }

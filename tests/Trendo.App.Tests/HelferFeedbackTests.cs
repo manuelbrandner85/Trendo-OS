@@ -14,7 +14,7 @@ public class HelferFeedbackTests
     [InlineData("alltag-dateien", "ren-apply", "den Ordner mit den Dateien")]
     [InlineData("alltag-dateien", "du-run", "Speicherplatz")]
     [InlineData("alltag-dateien", "photo-apply", "den Ordner mit den Fotos")]
-    [InlineData("alltag-dateien", "trash-empty", "Nichts zu leeren")]
+    [InlineData("alltag-dateien", "alltag-trash-empty", "Nichts zu leeren")]
     [InlineData("alltag-bilder", "img-left", "zum Drehen")]
     [InlineData("alltag-bilder", "img-resize", "zum Verkleinern")]
     public void Empty_input_gives_message(string page, string button, string expected)

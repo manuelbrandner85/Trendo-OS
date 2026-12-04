@@ -86,7 +86,7 @@ public partial class MainWindow
             {
                 row.Children.Add(Act($"web-seite-hoch-{n}", "↑", () => { WebDesignSite.Move(dir, p, -1); Show("dev"); }));
                 row.Children.Add(Act($"web-seite-runter-{n}", "↓", () => { WebDesignSite.Move(dir, p, 1); Show("dev"); }));
-                row.Children.Add(Act($"web-seite-loeschen-{n}", _wdDeleteAsk == p ? "Wirklich löschen" : "Löschen", () => WebDesignDeletePage(p)));
+                row.Children.Add(PlatteScharf(Act($"web-seite-loeschen-{n}", _wdDeleteAsk == p ? "Wirklich löschen" : "Löschen", () => WebDesignDeletePage(p)), _wdDeleteAsk == p, $"Seite „/{p}“ ({WebDesignSite.TitleOf(dir, p)}) mit allen Übersetzungen – kommt in den Papierkorb des Projekts")); // T-0814: erster Klick fragt nur auf der Seite
             }
             sp.Children.Add(row);
         }
@@ -180,7 +180,7 @@ public partial class MainWindow
         {
             var l = lang; var ln = li++;
             sp.Children.Add(new WrapPanel { Margin = new Thickness(0, 6, 0, 0), Children = { new TextBlock { Text = $"{WebDesignI18n.LangName(l)} ({l})", FontWeight = FontWeight.SemiBold, Foreground = Text, FontSize = 13, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }, new Border { Width = 10 },
-                Act($"web-sprache-weg-{ln}", _wdLangDeleteAsk == l ? "Wirklich entfernen" : "Entfernen", () => WebDesignRemoveLanguage(l)) } });
+                PlatteScharf(Act($"web-sprache-weg-{ln}", _wdLangDeleteAsk == l ? "Wirklich entfernen" : "Entfernen", () => WebDesignRemoveLanguage(l)), _wdLangDeleteAsk == l, $"Sprache „{WebDesignI18n.LangName(l)}“ ({l}) mit allen Übersetzungen – die Dateien kommen in den Papierkorb des Projekts") /* T-0814 Korrektur 2: erster Klick fragt nur auf der Seite */ } });
             var pi = 0;
             foreach (var st in report.Where(r => r.Sprache == l))
             {
@@ -282,7 +282,7 @@ public partial class MainWindow
             row.Children.Add(new TextBlock { Text = $"{(_wdCmsSel == c.Id ? "▸ " : "")}{c.Name} ({c.Id}) · {c.Eintraege.Count} Einträge · {(tpl is null ? "keine Vorlage" : "Vorlage /" + tpl)}", Foreground = Text, FontSize = 12.5, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
             row.Children.Add(Act($"web-cms-waehlen-{n}", "Einträge", () => { _wdCmsSel = c.Id; _wdCmsItem = null; Show("dev"); }));
             if (tpl is null) row.Children.Add(Act($"web-cms-vorlage-{n}", "Vorlage-Seite anlegen", () => WebDesignCreateTemplate(c.Id)));
-            row.Children.Add(Act($"web-cms-loeschen-{n}", _wdCollDeleteAsk == c.Id ? "Wirklich löschen" : "Löschen", () => WebDesignDeleteCollection(c.Id)));
+            row.Children.Add(PlatteScharf(Act($"web-cms-loeschen-{n}", _wdCollDeleteAsk == c.Id ? "Wirklich löschen" : "Löschen", () => WebDesignDeleteCollection(c.Id)), _wdCollDeleteAsk == c.Id, $"Sammlung „{c.Name}“ ({c.Id}) mit {c.Eintraege.Count} Einträgen in „{WebDesignCms.FileName}“ – ohne Papierkorb")); // T-0814 Korrektur 1: erster Klick fragt nur auf der Seite
             sp.Children.Add(row);
         }
         var cname = new TextBox { Name = "web-cms-name", PlaceholderText = "Name, z. B. Rezepte", Width = 170 };
@@ -301,7 +301,7 @@ public partial class MainWindow
                 var title = sel.TitelFeld is { } tf ? e.Werte.GetValueOrDefault(tf, e.Adresse) : e.Adresse;
                 sp.Children.Add(new WrapPanel { Children = { P($"{(_wdCmsItem == e.Adresse ? "▸ " : "")}{title} ({e.Adresse})", Text, 12.5), new Border { Width = 8 },
                     Act($"web-cms-eintrag-{en}", "Bearbeiten", () => { _wdCmsItem = e.Adresse; Show("dev"); }),
-                    Act($"web-cms-eintrag-weg-{en}", "Löschen", () => { _wdCmsNote = WebDesignCms.DeleteEntry(dir, sel.Id, e.Adresse) ?? "Eintrag gelöscht."; if (_wdCmsItem == e.Adresse) _wdCmsItem = null; WebDesignReloadIfOpen(); Show("dev"); }) } });
+                    PlatteZiel(Act($"web-cms-eintrag-weg-{en}", "Löschen", () => { _wdCmsNote = WebDesignCms.DeleteEntry(dir, sel.Id, e.Adresse) ?? "Eintrag gelöscht."; if (_wdCmsItem == e.Adresse) _wdCmsItem = null; WebDesignReloadIfOpen(); Show("dev"); }), $"Eintrag „{title}“ ({e.Adresse}) der Sammlung „{sel.Name}“ in „{WebDesignCms.FileName}“ – ohne Papierkorb") /* T-0814 Korrektur 1 */ } });
             }
             // Formular: Eintrag in der Standardsprache oder Übersetzung der Textfelder
             var current = sel.Eintraege.FirstOrDefault(x => x.Adresse == _wdCmsItem);
