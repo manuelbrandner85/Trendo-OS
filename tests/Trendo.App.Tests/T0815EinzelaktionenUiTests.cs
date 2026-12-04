@@ -2,9 +2,12 @@ using System.IO.Compression;
 using System.Text;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Headless;
 using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
 using Trendo.App;
 using Trendo.Core;
+using Trendo.Core.Programs;
 using Trendo.Core.Sys;
 using Xunit;
 using static Trendo.App.Tests.StartMenu_Ui;
@@ -57,12 +60,14 @@ public class T0815Einzelaktionen_Ui
             var m = await PlatteE2E.Bridge(w, "dateien", Path.Combine(root, "bruecke"));
             var nein = await PlatteE2E.Nein(w, m, "fb-undo", "die letzte Dateiaktion zurücknehmen", home);
             Assert.Contains("betrifft: Rückgängig: Verschieben von 2 Elementen", nein.Karte); Assert.Contains("„Rechnung-Mai.txt“", nein.Karte); Assert.Contains("„Rechnung-Juni.txt“", nein.Karte);
+            Assert.Contains($"– zurück nach „{src}“", nein.Karte); // K1 (L4): wohin die Dateien wandern
             w.Show("dateien"); Settle();
             await PlatteE2E.Ja(w, m, "fb-undo", "„Rechnung-Juni.txt“");
             Assert.True(File.Exists(a)); Assert.True(File.Exists(b)); Assert.False(File.Exists(Path.Combine(docs, "Rechnung-Mai.txt")));
             w.Show("dateien"); Settle();
             var nein2 = await PlatteE2E.Nein(w, m, "fb-redo", "die letzte Dateiaktion wiederholen", home);
             Assert.Contains("betrifft: Wiederholen: Verschieben von 2 Elementen", nein2.Karte); Assert.Contains("„Rechnung-Mai.txt“", nein2.Karte);
+            Assert.Contains($"– wieder nach „{docs}“", nein2.Karte); // K1 (L4)
             w.Show("dateien"); Settle();
             await PlatteE2E.Ja(w, m, "fb-redo", "„Rechnung-Mai.txt“");
             Assert.False(File.Exists(a)); Assert.True(File.Exists(Path.Combine(docs, "Rechnung-Juni.txt")));
@@ -218,7 +223,7 @@ public class T0815Einzelaktionen_Ui
         finally { PlatteE2E.End(); w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0815 E2E Downloads aufräumen: „Rückgängig“ – Karte nennt die Dateien, die wirklich zurückgehen (auch wenn das letzte Rückgängig aus Alltag › Dateien stammt); Nein: byte-gleich; Ja: zurück")]
+    [AvaloniaFact(DisplayName = "T-0815 E2E Downloads aufräumen: „Rückgängig“ – Karte nennt die eingeräumten Dateien, die zurückgehen; Nein: byte-gleich; Ja: zurück")]
     public async Task Downloads_dlsort_undo()
     {
         var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
@@ -235,13 +240,7 @@ public class T0815Einzelaktionen_Ui
             w.Show("netz-laden"); Settle();
             await PlatteE2E.Ja(w, m, "dlsort-undo", "wird wieder „foto.jpg“");
             Assert.True(File.Exists(Path.Combine(dir, "brief.pdf"))); Assert.True(File.Exists(Path.Combine(dir, "foto.jpg")));
-            // Befund T-0815: beide „Rückgängig“ teilen sich die zuletzt geschriebene Rückgängig-Datei – die Karte nennt deshalb die echten Dateien
-            var ur = Path.Combine(w.Files.Home, "urlaub"); Directory.CreateDirectory(ur); File.WriteAllText(Path.Combine(ur, "a.jpg"), "a");
-            w.Show("alltag-dateien"); Settle();
-            w.Find<TextBox>("ren-folder").Text = ur; w.Find<TextBox>("ren-pattern").Text = "Urlaub_{n:000}"; w.Find<Button>("ren-apply").Press(); Settle();
-            w.Show("netz-laden"); Settle();
-            var nein2 = await PlatteE2E.Nein(w, m, "dlsort-undo", "das Einsortieren der Downloads zurücknehmen", ur, dir);
-            Assert.Contains($"betrifft: 1 Datei(en) im Ordner „{ur}“, z. B. „Urlaub_001.jpg“ wird wieder „a.jpg“", nein2.Karte);
+            // K1 (L3): der frühere Befund (gemeinsame Rückgängig-Datei mit Alltag › Dateien) ist behoben – Nachweis in Downloads_undo_nimmt_kein_umbenennen_zurueck
         }
         finally { PlatteE2E.End(); w.Close(); }
     }
@@ -726,4 +725,178 @@ public class T0815Einzelaktionen_Ui
     }
 
     static void Tap(MainWindow w, string name) { var b = w.Find<Button>(name); b.BringIntoView(); Settle(); RealClick(w, w.Find<Button>(name)); Settle(); }
+
+    // ---------- Korrekturrunde K1 ----------
+
+    static T Get<T>(MainWindow w, string name) where T : Control { Settle(); return w.GetVisualDescendants().OfType<T>().Last(c => c.Name == name && c.IsEffectivelyVisible && c.Bounds.Width > 0); }
+    static void Type(MainWindow w, string name, string text) { var tb = Get<TextBox>(w, name); tb.BringIntoView(); Settle(); RealClick(w, Get<TextBox>(w, name)); tb = Get<TextBox>(w, name); tb.Focus(); tb.CaretIndex = tb.Text?.Length ?? 0; Settle(); foreach (var ch in text) { w.KeyTextInput(ch.ToString()); Settle(); } }
+    static string Sicherung(string root, string studio) => Assert.Single(Directory.GetFiles(Path.Combine(root, "programme", "sicherung"), studio + "-*.tdoc"));
+
+    /// <summary>Neues Fenster auf demselben Datenordner wie nach einem Neustart (Stufe „Erweitert“ wie in T-0711).</summary>
+    static MainWindow Neustart(string root)
+    {
+        var w = new MainWindow(new TrendoCore(root, new InMemorySecretStore(), new FakeLauncher()), new AppOptions(root, null, 0, Isolated: true), new Probe("browser"));
+        w.ProgramSetLevel(UserLevel.Erweitert); w.FreigabeConfirm = _ => Task.FromResult(true); w.Width = 1600; w.Height = 1100; w.Show(); Settle(); return w;
+    }
+
+    [AvaloniaFact(DisplayName = "T-0815 K1 E2E Verwerfen im Brief-Assistenten („letter-discard-…“): Karte nennt den Brief und die Sicherungsdatei; Nein: Sicherung byte-gleich; Ja: genau diese Datei weg")]
+    public async Task Verwerfen_brief()
+    {
+        MainWindow.LinkTypingDelay = TimeSpan.FromMilliseconds(300);
+        var (w, _, root) = Ui.Open(); MainWindow? w2 = null;
+        try
+        {
+            w.Show("brief"); Settle(); Tap(w, "letter-wiz-tab-3");
+            Type(w, "letter-subject", "Widerspruch"); Type(w, "letter-body", "Gegen den Bescheid lege ich Widerspruch ein.");
+            w.ProgramAutosaveAll();
+            var sich = Path.Combine(root, "programme", "sicherung"); var file = Sicherung(root, "STUDIO-LETTER-01");
+            w.Close();
+            w2 = OpenOn(root); w2.Show("brief"); Settle(); Assert.True(Get<Button>(w2, "letter-discard-0").IsVisible);
+            var m = await PlatteE2E.Bridge(w2, "brief", Path.Combine(root, "bruecke"));
+            Assert.False(w2.GetLogicalDescendants().OfType<ScrollViewer>().First(s => s.Name == "letter-form-scroll").IsVisible); // neben dem Claude-Bereich ist die Seite schmal und zeigt die Vorschau …
+            Assert.False((await PlatteE2E.Klick(w2, m, "letter-preview-toggle", ja: true)).Failed); // … Claude schaltet erst auf „Schreiben“ (keine Plattenwirkung, keine Karte)
+            var nein = await PlatteE2E.Nein(w2, m, "letter-discard-0", "eine ungespeicherte Fassung verwerfen (löschen)", sich);
+            Assert.Contains("betrifft: die Sicherung des Briefs „Widerspruch“", nein.Karte); Assert.Contains($"Datei „{file}“", nein.Karte);
+            w2.Show("brief"); Settle();
+            await PlatteE2E.Ja(w2, m, "letter-discard-0", Path.GetFileName(file));
+            Assert.False(File.Exists(file)); Assert.Null(w2.TryFind<Border>("letter-recovery"));
+        }
+        finally { PlatteE2E.End(); MainWindow.LinkTypingDelay = TimeSpan.FromSeconds(1); if (w.IsVisible) w.Close(); w2?.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0815 K1 E2E Verwerfen in der Programm-Hülle nach einem Absturz („prog-discard-…“): Karte nennt Dokument und Sicherungsdatei; Nein: byte-gleich; Ja: genau diese Datei weg")]
+    public async Task Verwerfen_programm()
+    {
+        const string K = "mode-programm";
+        var (w, _, root) = Ui.Open(); MainWindow? w2 = null;
+        try
+        {
+            w.Show(K); Settle(); w.Find<Button>("prog-tpl-rock").Press(); Settle(); w.Find<Button>("prog-cmd-piece-add").Press(); Settle();
+            w.ProgramAutosaveAll();
+            var sich = Path.Combine(root, "programme", "sicherung"); var file = Assert.Single(Directory.GetFiles(sich, "*.tdoc"));
+            w.ProgLocks.Abandon(); // Absturz: Sperren bleiben liegen, nichts gespeichert
+            w2 = OpenOn(root); w2.Show(K); Settle();
+            var m = await PlatteE2E.Bridge(w2, K, Path.Combine(root, "bruecke"));
+            var nein = await PlatteE2E.Nein(w2, m, "prog-discard-0", "eine ungespeicherte Fassung verwerfen (löschen)", sich);
+            Assert.Contains("betrifft: die Sicherung von „", nein.Karte); Assert.Contains($"Datei „{file}“", nein.Karte);
+            w2.Show(K); Settle();
+            await PlatteE2E.Ja(w2, m, "prog-discard-0", Path.GetFileName(file));
+            Assert.False(File.Exists(file));
+        }
+        finally { PlatteE2E.End(); w2?.Close(); }
+    }
+
+    const string WebPlan = """{"aktionen":[{"aktion":"seite_anlegen","titel":"Café Muster","beschreibung":"Guter Kaffee"},{"aktion":"baustein_einfuegen","typ":"Text","id":"t1","props":{"text":"Unsere Bohnen"}}]}""";
+
+    [AvaloniaFact(DisplayName = "T-0815 K1 E2E Verwerfen im Web Design Studio („wd-discard-…“): Karte nennt den Entwurf und die Sicherungsdatei; Nein: byte-gleich; Ja: genau diese Datei weg, die Seite bleibt")]
+    public async Task Verwerfen_webdesign()
+    {
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1100; MainWindow? w2 = null;
+        try
+        {
+            MainWindow.WebDesignKiOverride = (_, _) => Task.FromResult(WebPlan);
+            w.Show("dev"); Settle();
+            await w.WebDesignAiRun("Seite"); Settle(); w.WebDesignAccept(); Settle();
+            var pageFile = Path.Combine(w.WebDesignDir, WebDesign.PageFile); var before = File.ReadAllText(pageFile);
+            w.WebDesignMessage("{\"art\":\"entwurf\",\"daten\":" + before.Replace("Unsere Bohnen", "Frisch gemahlen") + "}"); Settle(); // ungespeicherte Änderung im Editor
+            w.ProgramAutosaveAll();
+            var sich = Path.Combine(root, "programme", "sicherung"); var file = Sicherung(root, "LINK-WEBDESIGN");
+            w.Close();
+            w2 = Neustart(root); w2.Show("dev"); Settle();
+            var m = await PlatteE2E.Bridge(w2, "dev", Path.Combine(root, "bruecke"));
+            var nein = await PlatteE2E.Nein(w2, m, "wd-discard-0", "eine ungespeicherte Fassung verwerfen (löschen)", sich, pageFile);
+            Assert.Contains("betrifft: die Sicherung von „", nein.Karte); Assert.Contains($"Datei „{file}“", nein.Karte);
+            w2.Show("dev"); Settle();
+            await PlatteE2E.Ja(w2, m, "wd-discard-0", Path.GetFileName(file));
+            Assert.False(File.Exists(file)); Assert.Equal(before, File.ReadAllText(pageFile));
+        }
+        finally { PlatteE2E.End(); MainWindow.WebDesignKiOverride = null; if (w.IsVisible) w.Close(); w2?.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0815 K1 E2E Verwerfen der angeschlossenen Programme (LinkSlot „ed-discard-…“, Editor; alle LinkSlots teilen denselben Kartenbau) und von Office-Text („office-discard-text-…“): Karte nennt Titel und Datei; Nein: byte-gleich; Ja: genau diese Datei weg")]
+    public async Task Verwerfen_editor_und_text()
+    {
+        MainWindow.LinkTypingDelay = TimeSpan.FromMilliseconds(300);
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1100; MainWindow? w2 = null;
+        try
+        {
+            w.Show("editor"); Settle(); Type(w, "ed-text", "Milch und Brot");
+            w.TextNew(); w.TextDocument.Blocks[0] = new Trendo.Core.Office.Para("Ungespeicherter Entwurf"); w.TextSelect(0, 0, 14); w.Show("text"); Settle(); w.TextToggle(Trendo.Core.Office.Fmt.Bold);
+            w.ProgramAutosaveAll();
+            var sich = Path.Combine(root, "programme", "sicherung"); var ed = Sicherung(root, "LINK-EDITOR"); var text = Sicherung(root, "LINK-TEXT");
+            w.Close();
+            w2 = Neustart(root); w2.Show("editor"); Settle();
+            var m = await PlatteE2E.Bridge(w2, "editor", Path.Combine(root, "bruecke"));
+            var nein = await PlatteE2E.Nein(w2, m, "ed-discard-0", "eine ungespeicherte Fassung verwerfen (löschen)", sich);
+            Assert.Contains("betrifft: die Sicherung von „", nein.Karte); Assert.Contains($"Datei „{ed}“", nein.Karte);
+            w2.Show("editor"); Settle();
+            await PlatteE2E.Ja(w2, m, "ed-discard-0", Path.GetFileName(ed));
+            Assert.False(File.Exists(ed)); Assert.True(File.Exists(text));
+            PlatteE2E.End();
+            w2.Show("text"); Settle();
+            var m2 = await PlatteE2E.Bridge(w2, "text", Path.Combine(root, "bruecke2"));
+            var nein2 = await PlatteE2E.Nein(w2, m2, "office-discard-text-0", "eine ungespeicherte Fassung verwerfen (löschen)", sich);
+            Assert.Contains("betrifft: die Sicherung von „", nein2.Karte); Assert.Contains($"Datei „{text}“", nein2.Karte);
+            w2.Show("text"); Settle();
+            await PlatteE2E.Ja(w2, m2, "office-discard-text-0", Path.GetFileName(text));
+            Assert.False(File.Exists(text));
+        }
+        finally { PlatteE2E.End(); MainWindow.LinkTypingDelay = TimeSpan.FromSeconds(1); if (w.IsVisible) w.Close(); w2?.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0815 K1 (L3): „Rückgängig“ in Downloads aufräumen nimmt nur das Einsortieren zurück – nie ein Umbenennen aus Alltag › Dateien; das Umbenennen bleibt mit seinem eigenen Rückgängig zurücknehmbar")]
+    public async Task Downloads_undo_nimmt_kein_umbenennen_zurueck()
+    {
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        try
+        {
+            var dl = Path.Combine(w.Files.Home, "Downloads-Test"); Directory.CreateDirectory(dl);
+            File.WriteAllText(Path.Combine(dl, "brief.pdf"), "%PDF"); File.WriteAllBytes(Path.Combine(dl, "foto.jpg"), [0xFF, 0xD8, 1]);
+            var ur = Path.Combine(w.Files.Home, "urlaub"); Directory.CreateDirectory(ur); File.WriteAllText(Path.Combine(ur, "a.jpg"), "a");
+            w.Show("netz-laden"); Settle();
+            w.Find<TextBox>("dlsort-folder").Text = dl; w.Find<Button>("dlsort-apply").Press(); Settle(); // die Person sortiert die Downloads …
+            w.Show("alltag-dateien"); Settle();
+            w.Find<TextBox>("ren-folder").Text = ur; w.Find<TextBox>("ren-pattern").Text = "Urlaub_{n:000}"; w.Find<Button>("ren-apply").Press(); Settle(); // … und benennt danach Fotos um
+            Assert.True(File.Exists(Path.Combine(ur, "Urlaub_001.jpg"))); Assert.False(File.Exists(Path.Combine(dl, "brief.pdf")));
+            w.Show("netz-laden"); Settle();
+            var m = await PlatteE2E.Bridge(w, "netz-laden", Path.Combine(root, "bruecke"));
+            var nein = await PlatteE2E.Nein(w, m, "dlsort-undo", "das Einsortieren der Downloads zurücknehmen", ur, dl);
+            Assert.Contains($"betrifft: 2 Datei(en) im Ordner „{dl}“", nein.Karte); Assert.DoesNotContain("Urlaub_001.jpg", nein.Karte);
+            w.Show("netz-laden"); Settle();
+            await PlatteE2E.Ja(w, m, "dlsort-undo", "wird wieder „brief.pdf“");
+            Assert.True(File.Exists(Path.Combine(dl, "brief.pdf"))); Assert.True(File.Exists(Path.Combine(dl, "foto.jpg")));
+            Assert.True(File.Exists(Path.Combine(ur, "Urlaub_001.jpg"))); Assert.False(File.Exists(Path.Combine(ur, "a.jpg"))); // das Umbenennen bleibt
+            // das eigene „Rückgängig“ von Alltag › Dateien gibt es noch und nimmt genau das Umbenennen zurück
+            w.Show("alltag-dateien"); Settle();
+            await PlatteE2E.Ja(w, m, "ren-undo", "„Urlaub_001.jpg“ wird wieder „a.jpg“");
+            Assert.True(File.Exists(Path.Combine(ur, "a.jpg"))); Assert.True(File.Exists(Path.Combine(dl, "brief.pdf")));
+        }
+        finally { PlatteE2E.End(); w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0815 K1 (L4) E2E „Ersetzen“ beim Entpacken: Karte nennt die vorhandenen Dateien relativ zum Zielordner (Trenner wie im System) und den Ordner genau einmal; Nein: byte-gleich; Ja: genau diese Dateien ersetzt")]
+    public async Task Alltag_zip_unpack_replace()
+    {
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        try
+        {
+            var home = w.Files.Home; var zip = Path.Combine(home, "steuer.zip"); var dest = Path.Combine(home, "steuer");
+            using (var z = ZipFile.Open(zip, ZipArchiveMode.Create))
+            {
+                using (var s = new StreamWriter(z.CreateEntry("beleg.txt").Open())) s.Write("aus dem Archiv");
+                using (var s = new StreamWriter(z.CreateEntry("belege/mai.txt").Open())) s.Write("Mai aus dem Archiv");
+            }
+            Directory.CreateDirectory(Path.Combine(dest, "belege"));
+            File.WriteAllText(Path.Combine(dest, "beleg.txt"), "vorhanden"); File.WriteAllText(Path.Combine(dest, "belege", "mai.txt"), "Mai vorhanden");
+            var m = await PlatteE2E.Bridge(w, "alltag-dateien", Path.Combine(root, "bruecke"));
+            w.Find<TextBox>("zip-file").Text = zip; w.Find<Button>("zip-unpack").Press(); Settle(); // die Person entpackt – Trendo fragt, was passieren soll
+            Assert.NotNull(w.TryFind<Button>("zip-conflict-replace"));
+            var nein = await PlatteE2E.Nein(w, m, "zip-conflict-replace", "vorhandene Dateien beim Entpacken bzw. Packen ersetzen", home);
+            Assert.Contains($"betrifft: 2 vorhandene Dateien „beleg.txt“, „{Path.Combine("belege", "mai.txt")}“ im Ordner „{dest}“ – sie werden ersetzt", nein.Karte);
+            Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(nein.Karte, System.Text.RegularExpressions.Regex.Escape(dest)).Count); // Ordner genau einmal
+            await PlatteE2E.Ja(w, m, "zip-conflict-replace", "„beleg.txt“");
+            Assert.Equal("aus dem Archiv", File.ReadAllText(Path.Combine(dest, "beleg.txt"))); Assert.Equal("Mai aus dem Archiv", File.ReadAllText(Path.Combine(dest, "belege", "mai.txt")));
+        }
+        finally { PlatteE2E.End(); w.Close(); }
+    }
 }

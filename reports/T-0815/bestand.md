@@ -74,7 +74,7 @@ Erzeugt aus `tests/Trendo.Core.Tests/T0813ZustimmungAbdeckungTests.cs` (Tabelle 
 | Programme (Speichern unter, Export) | `prog-export-*` | überschreiben (nur wenn die Exportdatei schon da ist) | Zustand der Seite | ja (wenn Datei schon da) | ja: `T0813Luecken_Ui.Program_export_overwrite_only_with_yes` | bis T-0814 |
 | Programme (Speichern unter, Export) | `prog-export-kochbuch` | überschreiben „Titel – Kochbuch.pdf“ (Ziel ist nicht Titel + Endung) | Zustand der Seite | ja (wenn Datei schon da) | ja: `T0813Korrektur1_Ui.Kochbuch_export_overwrite_asks` | bis T-0814 |
 | Programme (Speichern unter, Export) | `prog-export-obj` | überschreiben .obj und .mtl | Zustand der Seite | ja (wenn Datei schon da) | ja: `T0813Korrektur1_Ui.Obj_mtl_export_overwrite_asks` | bis T-0814 |
-| Programme (Wiederherstellen) | `*-discard-*` | löschen | Liste | ja | ja: `T0815Einzelaktionen_Ui.Office_discard` | T-0815 |
+| Programme (Wiederherstellen) | `*-discard-*` | löschen (je Art ein eigener Test: Office_discard, Verwerfen_brief, Verwerfen_programm, Verwerfen_webdesign, Verwerfen_editor_und_text; Wächter T0815Einzelaktionen.Verwerfen_je_Art_belegt) | Liste | ja | ja: `T0815Einzelaktionen_Ui.Office_discard` | T-0815 |
 | Programme (Wiederherstellen) | `prog-recover-no` | löschen | Liste | ja | ja: `T0814ZustimmungRest_Ui.Programme_recover_discard` | bis T-0814 |
 | Programme (Wiederherstellen) | `prog-restore-broken-drop` | löschen | Liste | ja | ja: `T0814ZustimmungRest_Ui.Programme_broken_backup_drop` | bis T-0814 |
 | Programmpflege | `trendo-prog-restore-*` | überschreiben | Liste | ja | ja: `T0815Einzelaktionen_Ui.Programmpflege_restore_and_purge` | T-0815 |

@@ -11,7 +11,7 @@ public partial class MainWindow
 {
     public static readonly List<(string Key, string Label, string Module)> NetzTabs = [];
     private string _reader = "", _readerTitle = "", _netStatus = "";
-    private string? _dlStatus;
+    private string? _dlStatus, _lastDlUndo; // T-0815 K1 (L3): Rückgängig von „Downloads aufräumen“ – getrennt von Alltag › Dateien (_lastUndo)
     private CancellationTokenSource? _dlCts;
     private readonly IBrush Warn = Brush.Parse("#F97316");
 
@@ -94,8 +94,8 @@ public partial class MainWindow
         var sf = Field("dlsort-folder", "Ordner", 340, Browsers.DownloadsFolder()); var so = new StackPanel { Name = "dlsort-preview" };
         sp.Children.Add(Card(Section("Downloads aufräumen", "Sortiert nach Art in Unterordner (Dokumente, Bilder, Programme …). Erst Vorschau, rückgängig machbar über „Dateien“.",
             Line(sf, Act("dlsort-sim", "Vorschau", () => Try(V, () => { so.Children.Clear(); var p = Web.SortPlan(UserDirFixedNames(Clean(sf))); UserMoves(p); so.Children.Add(P($"{p.Count} Dateien:", Text)); foreach (var g in p.GroupBy(m => Path.GetFileName(Path.GetDirectoryName(m.To)))) so.Children.Add(P($"{g.Key}: {g.Count()}", null, 11)); })),
-                Act("dlsort-apply", "Sortieren", () => Try(V, () => { var p = Web.SortPlan(UserDirFixedNames(Need(sf, "den Ordner zum Aufräumen"))); if (p.Count == 0) { Say("Nichts zu sortieren – der Ordner ist schon aufgeräumt.", V); return; } _lastUndo = Renamer.Apply(CurrentPrincipal, _core.Audit, p, Path.Combine(_core.DataRoot, "werkzeuge", "rueckgaengig")); Say($"{p.Count} Dateien einsortiert.", V); })),
-                PlatteZiel(Act("dlsort-undo", "Rückgängig", () => Try(V, () => { if (_lastUndo is null) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); Renamer.Undo(CurrentPrincipal, _core.Audit, _lastUndo); _lastUndo = null; Say("Zurückgesetzt.", V); })), RueckgaengigZiel)), so))); // T-0815: teilt sich die Rückgängig-Datei mit Alltag › Dateien – die Karte nennt die echten Dateien
+                Act("dlsort-apply", "Sortieren", () => Try(V, () => { var p = Web.SortPlan(UserDirFixedNames(Need(sf, "den Ordner zum Aufräumen"))); if (p.Count == 0) { Say("Nichts zu sortieren – der Ordner ist schon aufgeräumt.", V); return; } _lastDlUndo = Renamer.Apply(CurrentPrincipal, _core.Audit, p, Path.Combine(_core.DataRoot, "werkzeuge", "rueckgaengig")); Say($"{p.Count} Dateien einsortiert.", V); })),
+                PlatteZiel(Act("dlsort-undo", "Rückgängig", () => Try(V, () => { if (_lastDlUndo is null) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); Renamer.Undo(CurrentPrincipal, _core.Audit, _lastDlUndo); _lastDlUndo = null; Say("Zurückgesetzt.", V); })), () => RueckgaengigZiel(_lastDlUndo))), so))); // T-0815 K1 (L3): eigener Rückgängig-Speicher – nimmt nur das Einsortieren der Downloads zurück, nie ein Umbenennen in Alltag › Dateien
 
         var pu = Field("page-url", "Adresse einer Webseite", 420);
         var reader = new SelectableTextBlock { Name = "reader-text", Text = _reader, Foreground = Text, TextWrapping = TextWrapping.Wrap, FontSize = 13.5, MaxWidth = 760 };

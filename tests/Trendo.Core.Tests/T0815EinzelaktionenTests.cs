@@ -11,9 +11,17 @@ namespace Trendo.Core.Tests;
 /// samt Mutationstest und der Bestand <c>reports/T-0815/bestand.md</c> (mit <c>TRENDO_T0815_BESTAND=&lt;Datei&gt;</c>).</summary>
 public class T0815Einzelaktionen(ITestOutputHelper log)
 {
-    /// <summary>Zeilen, die weder einen Ende-zu-Ende-Test nennen noch einen Status mit Grund (AUSNAHME/PERSON/NICHT ERREICHBAR) haben – „OFFEN“ zählt nie als erledigt.</summary>
+    /// <summary>Zeilen, die weder einen Ende-zu-Ende-Test nennen noch einen Status mit Grund (AUSNAHME/PERSON/NICHT ERREICHBAR) haben – „OFFEN“ zählt nie als erledigt.
+    /// K1 (L1): „NICHT ERREICHBAR“ zählt für eine Aktion der Liste bzw. des Dateibaums nur mit ausführbarem Beleg – Namen „claude-…“, die die Brücke
+    /// (<c>BridgeControlGuard</c>) immer ablehnt (Quelle geprüft in <see cref="Keine_Aktion_offen"/>); sonst braucht die Zeile einen Test, der „nicht erreichbar“ zeigt.</summary>
     internal static List<string> Offene(IEnumerable<Zeile> tabelle) =>
-        [.. tabelle.Where(z => z.E2E.StartsWith("OFFEN", StringComparison.Ordinal) || !IstTest(z.E2E) && !z.E2E.Contains(':') || z.E2E.Trim().Length == 0).Select(z => z.Muster)];
+        [.. tabelle.Where(z => z.E2E.StartsWith("OFFEN", StringComparison.Ordinal) || !IstTest(z.E2E) && !z.E2E.Contains(':') || z.E2E.Trim().Length == 0
+            || z.Weg is "Liste" or "Dateibaum-Muster" && z.E2E.StartsWith("NICHT ERREICHBAR", StringComparison.Ordinal) && !GesperrterName(z.Muster)).Select(z => z.Muster)];
+
+    /// <summary>K1 (L1): Namen, die die Brücke grundsätzlich ablehnt („Rechte von Claude ändert nur der Nutzer selbst“).</summary>
+    internal static bool GesperrterName(string muster) => muster.StartsWith("claude-", StringComparison.Ordinal);
+
+    static string RepoWurzel() { var d = AppContext.BaseDirectory; while (!File.Exists(Path.Combine(d, "Trendo.sln"))) d = Path.GetDirectoryName(d)!; return d; }
 
     [Fact(DisplayName = "T-0815 Wächter: keine Aktion mit Plattenwirkung steht mehr als OFFEN in der Tabelle – jede hat einen Ende-zu-Ende-Test oder einen Status mit Grund")]
     public void Keine_Aktion_offen()
@@ -24,6 +32,10 @@ public class T0815Einzelaktionen(ITestOutputHelper log)
         // jede Zeile „Liste“/„Dateibaum“ ist eine Aktion, die Claude auslösen kann – sie braucht einen echten Test (Status nur für Zustand/Werkzeug/Hinweis)
         var ohneTest = Tabelle.Where(z => z.Weg is "Liste" or "Dateibaum-Muster" && !IstTest(z.E2E) && !z.E2E.StartsWith("NICHT ERREICHBAR", StringComparison.Ordinal)).Select(z => z.Muster).ToList();
         Assert.True(ohneTest.Count == 0, "Liste/Dateibaum ohne Ende-zu-Ende-Test: " + string.Join(", ", ohneTest));
+        // K1 (L1): der Beleg für „NICHT ERREICHBAR“ ist ausführbar – die Brücke lehnt „claude-…“ im Wächter jedes Klicks ab (Quelle), und jede so markierte Zeile hat einen solchen Namen
+        var bruecke = File.ReadAllText(Path.Combine(RepoWurzel(), "src", "Trendo.App", "MainWindow.ClaudeBridge.cs"));
+        Assert.Matches(@"async Task<McpResult\?> BridgeControlGuard\([^)]*\)\s*\{\s*var name = c\.Name \?\? """";\s*if \(name\.StartsWith\(""claude-"", StringComparison\.Ordinal\)[^\n]*return McpResult\.Fail\(", bruecke.Replace("\r\n", "\n"));
+        Assert.All(Tabelle.Where(z => z.Weg is "Liste" or "Dateibaum-Muster" && z.E2E.StartsWith("NICHT ERREICHBAR", StringComparison.Ordinal)), z => Assert.True(GesperrterName(z.Muster), z.Muster));
     }
 
     [Fact(DisplayName = "T-0815 Wächter-Mutation: eine Zeile auf OFFEN oder Status ohne Grund gesetzt wird rot; ein Test, der die Kennung nur erwähnt, selbst drückt oder über eine Hilfsmethode ruft, zählt nicht")]
@@ -37,6 +49,9 @@ public class T0815Einzelaktionen(ITestOutputHelper log)
         Assert.Equal(["ov-delete"], Offene(m2));
         // Mutation 3: leerer Nachweis
         Assert.Equal(["nb-rename"], Offene(Tabelle.Select(z => z.Muster == "nb-rename" ? z with { E2E = " " } : z)));
+        // Mutation 4 (K1, L1): „NICHT ERREICHBAR“ ohne ausführbaren Beleg – der Wächter selbst wird rot, nicht erst die Bestandszahlen
+        Assert.Equal(["ov-delete"], Offene(Tabelle.Select(z => z.Muster == "ov-delete" ? z with { E2E = "NICHT ERREICHBAR: ohne Beleg" } : z)));
+        Assert.Empty(Offene(Tabelle.Where(z => z.Muster == "claude-chat-del-yes"))); // Gegenprobe: gesperrter Name „claude-…“ bleibt erlaubt
 
         // Bedient: nur ein echter Aufruf über den Claude-Weg mit genau dieser Kennung zählt
         var undo = Tabelle.First(z => z.Muster == "fb-undo"); var q = Tabelle.First(z => z.Muster == "q-restore-*"); var area = Tabelle.First(z => z.Muster == "fb-area-paste");
@@ -120,5 +135,68 @@ public class T0815Einzelaktionen(ITestOutputHelper log)
         Assert.Equal(65, vorher);
         Assert.Equal(30, neu.Count);
         Assert.Equal(95, jetzt);
+    }
+
+    // ---------- Korrekturrunde K1 ----------
+
+    /// <summary>K1 (L2): Wo Verwerfen-Knöpfe „…-discard-…“ entstehen (Datei der App → Kennungen, die ein Ende-zu-Ende-Test je Art mit Nein und Ja drückt).
+    /// Alle angeschlossenen Programme (LinkSlot) bauen ihre Karte an derselben Stelle – dort steht der Editor stellvertretend.</summary>
+    internal static readonly Dictionary<string, string[]> VerwerfenArten = new(StringComparer.Ordinal)
+    {
+        ["MainWindow.LinkSlots.cs"] = ["ed-discard-"],
+        ["MainWindow.OfficeRecovery.cs"] = ["office-discard-tabelle-", "office-discard-text-"],
+        ["MainWindow.ProgramLinks.cs"] = ["letter-discard-"],
+        ["MainWindow.ProgramShell.cs"] = ["prog-discard-"],
+        ["MainWindow.WebDesignLink.cs"] = ["wd-discard-"],
+    };
+
+    static readonly Regex VerwerfenErzeuger = new(@"""discard""|-discard-\{");
+
+    /// <summary>K1 (L2): Lücken – eine Datei erzeugt Verwerfen-Knöpfe, ist aber nicht zugeordnet, oder eine Art wird in den Tests nicht mit Nein und Ja über den Claude-Weg gedrückt.</summary>
+    internal static List<string> VerwerfenLuecken(IEnumerable<(string Datei, string Text)> app, string tests)
+    {
+        var l = new List<string>();
+        var erzeuger = app.Where(f => VerwerfenErzeuger.IsMatch(f.Text)).Select(f => f.Datei).ToHashSet(StringComparer.Ordinal);
+        foreach (var d in erzeuger.Where(d => !VerwerfenArten.ContainsKey(d))) l.Add(d + ": erzeugt Verwerfen-Knöpfe, aber keine Art ist zugeordnet");
+        foreach (var (d, ids) in VerwerfenArten)
+        {
+            if (!erzeuger.Contains(d)) l.Add(d + ": erzeugt keine Verwerfen-Knöpfe mehr (Zuordnung prüfen)");
+            foreach (var id in ids)
+                foreach (var schritt in new[] { "Nein", "Ja" })
+                    if (!Regex.IsMatch(tests, schritt + @"\(w2?, m2?, """ + Regex.Escape(id) + @"\d+""")) l.Add($"{id}…: kein {schritt} über den Claude-Weg");
+        }
+        return l;
+    }
+
+    static string AppTests() => File.ReadAllText(Path.Combine(RepoWurzel(), "tests", "Trendo.App.Tests", "T0815EinzelaktionenUiTests.cs"));
+    static List<(string, string)> AppQuellen() => [.. Directory.GetFiles(Path.Combine(RepoWurzel(), "src", "Trendo.App"), "*.cs").Select(f => (Path.GetFileName(f), File.ReadAllText(f)))];
+
+    [Fact(DisplayName = "T-0815 K1 Wächter: jede Art von „Verwerfen“ (Brief, Programm-Hülle, Web Design, angeschlossene Programme, Office) hat einen eigenen Ende-zu-Ende-Test mit Nein und Ja – datengetrieben aus dem App-Quelltext, mit Mutationsprüfung")]
+    public void Verwerfen_je_Art_belegt()
+    {
+        var app = AppQuellen(); var tests = AppTests();
+        var luecken = VerwerfenLuecken(app, tests);
+        Assert.True(luecken.Count == 0, string.Join("\n", luecken));
+        // Mutation: ein Test fehlt → rot; eine neue Stelle mit Verwerfen-Knöpfen → rot
+        Assert.Contains(VerwerfenLuecken(app, tests.Replace("\"letter-discard-0\"", "\"letter-restore-0\"", StringComparison.Ordinal)), x => x.StartsWith("letter-discard-", StringComparison.Ordinal));
+        Assert.Contains(VerwerfenLuecken([.. app, ("MainWindow.Neu.cs", "var b = new Button { Name = $\"neu-discard-{k}\" };")], tests), x => x.StartsWith("MainWindow.Neu.cs", StringComparison.Ordinal));
+    }
+
+    [Fact(DisplayName = "T-0815 K1 (L4): Karte „Fotos ordnen“ liest nur die Beispiele – Anzahl und Datumsordner wie im vollen Plan, aber ohne jedes Foto zu öffnen (gemessen)")]
+    public void Fotos_ordnen_Karte_ohne_vollen_Plan()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "trendo-t0815-fotos-" + Guid.NewGuid().ToString("N")[..8]); Directory.CreateDirectory(dir);
+        try
+        {
+            for (var i = 0; i < 1500; i++) { var f = Path.Combine(dir, $"bild{i:0000}.jpg"); File.WriteAllBytes(f, [0xFF, 0xD8, 0xFF, 0xD9]); File.SetLastWriteTime(f, new DateTime(2024, 1 + i % 12, 5)); }
+            var sw = System.Diagnostics.Stopwatch.StartNew(); var plan = Trendo.Core.Sys.PhotoSorter.Plan(dir); var tPlan = sw.Elapsed;
+            sw.Restart(); var fotos = Trendo.Core.Sys.PhotoSorter.Fotos(dir); var ziele = fotos.Take(3).Select(f => Trendo.Core.Sys.PhotoSorter.Zielordner(dir, f)).ToList(); var tKarte = sw.Elapsed;
+            Assert.Equal(plan.Count, fotos.Count);
+            Assert.Equal(plan.Take(3).Select(m => m.From), fotos.Take(3));
+            Assert.Equal(plan.Take(3).Select(m => Path.GetDirectoryName(m.To)), ziele);
+            log.WriteLine($"1500 Fotos: voller Plan {tPlan.TotalMilliseconds:0} ms, Karte {tKarte.TotalMilliseconds:0} ms");
+            Assert.True(tKarte < tPlan, $"Karte {tKarte.TotalMilliseconds} ms, Plan {tPlan.TotalMilliseconds} ms");
+        }
+        finally { Directory.Delete(dir, true); }
     }
 }

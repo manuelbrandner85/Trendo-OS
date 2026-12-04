@@ -177,11 +177,22 @@ public static class PhotoSorter
         catch (IOException) { }
         return null;
     }
+    /// <summary>T-0815 K1: die Fotos, die <see cref="Plan"/> einsortiert (nur Namen, nichts gelesen) – in derselben Reihenfolge.</summary>
+    public static List<string> Fotos(string folder) =>
+        [.. Directory.GetFiles(folder).Where(f => MediaLibrary.Pictures.Contains(Path.GetExtension(f).ToLowerInvariant())).OrderBy(f => f)];
+
+    /// <summary>T-0815 K1: Datumsordner „JJJJ/JJJJ-MM“, in den <see cref="Plan"/> dieses eine Foto legt (liest nur dieses Foto).</summary>
+    public static string Zielordner(string folder, string file)
+    {
+        var d = ExifDate(file) ?? File.GetLastWriteTime(file);
+        return Path.Combine(folder, d.ToString("yyyy"), d.ToString("yyyy-MM"));
+    }
+
     /// <summary>Simulation: Ziel „JJJJ/JJJJ-MM/Datei“. Ohne EXIF zählt das Änderungsdatum.</summary>
     public static List<Move> Plan(string folder)
     {
         var res = new List<Move>();
-        foreach (var f in Directory.GetFiles(folder).Where(f => MediaLibrary.Pictures.Contains(Path.GetExtension(f).ToLowerInvariant())).OrderBy(f => f))
+        foreach (var f in Fotos(folder))
         {
             var d = ExifDate(f) ?? File.GetLastWriteTime(f);
             var to = Path.Combine(folder, d.ToString("yyyy"), d.ToString("yyyy-MM"), Path.GetFileName(f));
@@ -232,6 +243,8 @@ public sealed class ArchiveConflictException(IReadOnlyList<string> names)
 
 public static class Archives
 {
+    /// <summary>T-0815 K1: höchstens so viele vorhandene Dateien sammelt das Entpacken für die Rückfrage (die Karte sagt dann „mindestens“).</summary>
+    public const int KonfliktGrenze = 50;
     /// <summary>Freier Name „Datei (2).ext“, „Datei (3).ext“ … neben dem vorhandenen.</summary>
     public static string FreeName(string path)
     {
@@ -325,7 +338,7 @@ public static class Archives
         var full = Path.GetFullPath(dest) + Path.DirectorySeparatorChar;
         using var z = ZipFile.OpenRead(zip);
         foreach (var e in z.Entries) { var t = Path.GetFullPath(Path.Combine(dest, e.FullName)); if (!t.StartsWith(full, StringComparison.Ordinal) && t + Path.DirectorySeparatorChar != full) throw new IOException("Unsicherer Pfad im Archiv: " + e.FullName); }
-        if (mode == ArchiveConflict.Ask && UnpackConflicts(zip, dest, 50) is { Count: > 0 } clash) throw new ArchiveConflictException(clash);
+        if (mode == ArchiveConflict.Ask && UnpackConflicts(zip, dest, KonfliktGrenze) is { Count: > 0 } clash) throw new ArchiveConflictException(clash);
         var n = 0;
         foreach (var e in z.Entries)
         {

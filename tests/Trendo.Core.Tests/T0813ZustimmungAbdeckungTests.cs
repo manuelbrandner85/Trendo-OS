@@ -80,7 +80,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("nb-del", "Kinderprofil", "gesperrt", L, T13 + "Kinderprofil_keine_Plattenwirkung"),
         new("nb-rename", "Notizbuch", "umbenennen", L, T15 + "Notizbuch_rename"),
         new("ask-history-clear", "KI fragen", "löschen", L, T14 + "KiFragen_history_clear"),
-        new("*-discard-*", "Programme (Wiederherstellen)", "löschen", L, T15 + "Office_discard"),
+        new("*-discard-*", "Programme (Wiederherstellen)", "löschen (je Art ein eigener Test: Office_discard, Verwerfen_brief, Verwerfen_programm, Verwerfen_webdesign, Verwerfen_editor_und_text; Wächter T0815Einzelaktionen.Verwerfen_je_Art_belegt)", L, T15 + "Office_discard"),
         new("prog-recover-no", "Programme (Wiederherstellen)", "löschen", L, T14 + "Programme_recover_discard"),
         new("prog-restore-broken-drop", "Programme (Wiederherstellen)", "löschen", L, T14 + "Programme_broken_backup_drop"),
         new("backup-one-yes", "Sicherung", "überschreiben", L, T13 + "Sicherung_backup_one"),

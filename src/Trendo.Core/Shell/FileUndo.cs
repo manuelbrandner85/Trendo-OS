@@ -34,6 +34,8 @@ public sealed class FileUndo(FileBrowser fb, Action<string>? windowsRecycle = nu
     public IReadOnlyList<string> UndoList => [.. Enumerable.Reverse(_undo).Select(s => s.Label)];
     /// <summary>T-0815: Elemente der nächsten Schritte (Platz vorher) – nur lesen, z. B. für die Zustimmungskarte.</summary>
     public IReadOnlyList<string> Pending(bool redo, int steps = 1) => [.. Enumerable.Reverse(redo ? _redo : _undo).Take(Math.Max(1, steps)).SelectMany(s => s.Ops).Select(o => o.From)];
+    /// <summary>T-0815 K1: Art und Pfade der nächsten Schritte (neuester zuerst) – nur lesen; die Karte sagt damit, wohin die Elemente wandern.</summary>
+    public IReadOnlyList<(Kind Kind, string From, string? To)> PendingOps(bool redo, int steps = 1) => [.. Enumerable.Reverse(redo ? _redo : _undo).Take(Math.Max(1, steps)).SelectMany(s => s.Ops.Select(o => (s.Kind, o.From, o.To)))];
     /// <summary>Schritte zum Wiederholen, nächster zuerst.</summary>
     public IReadOnlyList<string> RedoList => [.. Enumerable.Reverse(_redo).Select(s => s.Label)];
 

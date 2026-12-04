@@ -275,7 +275,35 @@ public partial class MainWindow
         if (labels.Count == 0) return null;
         var head = steps <= 1 ? (redo ? "Wiederholen: " : "Rückgängig: ") + labels[0] : $"die letzten {Math.Min(steps, labels.Count)} Dateiaktionen zurücknehmen ({string.Join("; ", labels.Take(steps))})";
         var names = FilesHistory.Pending(redo, steps).Select(p => $"„{Path.GetFileName(p.TrimEnd('\\', '/'))}“").Distinct().ToList();
-        return names.Count > 1 ? $"{head} – betroffen: {string.Join(", ", names.Take(5))}{(names.Count > 5 ? $" und {names.Count - 5} weitere" : "")}" : head;
+        var was = names.Count > 1 ? $"{head} – betroffen: {string.Join(", ", names.Take(5))}{(names.Count > 5 ? $" und {names.Count - 5} weitere" : "")}" : head;
+        return FilesVerlaufWohin(redo, steps) is { Length: > 0 } wohin ? $"{was} – {wohin}" : was;
+    }
+
+    /// <summary>T-0815 K1 (L4): wohin die Elemente beim Rückgängig bzw. Wiederholen wandern (je Art des Schritts; höchstens drei Ordner).</summary>
+    string FilesVerlaufWohin(bool redo, int steps)
+    {
+        static string Dir(string? p) => Path.GetDirectoryName((p ?? "").TrimEnd('\\', '/')) ?? "";
+        var teile = new List<string>();
+        void Ordner(string satz, IEnumerable<string> dirs)
+        {
+            var d = dirs.Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (d.Count > 0) teile.Add(satz + " " + string.Join(", ", d.Take(3).Select(x => $"„{x}“")) + (d.Count > 3 ? $" und {d.Count - 3} weitere Ordner" : ""));
+        }
+        foreach (var g in FilesHistory.PendingOps(redo, steps).GroupBy(o => o.Kind))
+        {
+            switch (g.Key, redo)
+            {
+                case (FileUndo.Kind.Verschieben or FileUndo.Kind.Umbenennen, false): Ordner("zurück nach", g.Select(o => Dir(o.From))); break;
+                case (FileUndo.Kind.Verschieben or FileUndo.Kind.Umbenennen, true): Ordner("wieder nach", g.Select(o => Dir(o.To))); break;
+                case (FileUndo.Kind.Papierkorb, false): Ordner("aus dem Papierkorb zurück nach", g.Select(o => Dir(o.From))); break;
+                case (FileUndo.Kind.Papierkorb, true): teile.Add("wieder in den Papierkorb"); break;
+                case (FileUndo.Kind.Kopieren, false): Ordner("die Kopie(n) kommen in den Papierkorb, aus", g.Select(o => Dir(o.To))); break;
+                case (FileUndo.Kind.Kopieren, true): Ordner("neue Kopie(n) in", g.Select(o => Dir(o.To))); break;
+                case (FileUndo.Kind.NeuerOrdner, false): Ordner("der leere Ordner wird entfernt, in", g.Select(o => Dir(o.To))); break;
+                case (FileUndo.Kind.NeuerOrdner, true): Ordner("der Ordner wird wieder angelegt in", g.Select(o => Dir(o.To))); break;
+            }
+        }
+        return string.Join("; ", teile);
     }
 
     /// <summary>Antwort auf die Rückfrage „endgültig löschen?“. Nein: nichts passiert.</summary>
@@ -638,7 +666,11 @@ public partial class MainWindow
             }
             default: // Windows 11 Datei-Explorer (auch für den Trendo-Stil)
             {
-                var addr = new Border { Height = 32, CornerRadius = new CornerRadius(4), Background = Brush.Parse(light ? "#FFFFFFFF" : "#FF2D2D2D"), BorderBrush = Edge, BorderThickness = new Thickness(1), Padding = new Thickness(6, 0), Margin = new Thickness(6, 0), Child = crumbs };
+                // T-0815 K1 (L4): ist der Pfad breiter als die Leiste, lief er bisher unter das Suchfeld. Jetzt bleibt er in der Leiste (abgeschnitten wie im Explorer)
+                // und zeigt das Ende – den aktuellen Ordner; die vorderen Teile sind per Mausrad bzw. Wischen erreichbar.
+                var crumbView = new ScrollViewer { Name = "fb-crumbs-view", HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = crumbs };
+                crumbView.ScrollChanged += (_, e) => { if (e.ExtentDelta.X != 0 || e.ViewportDelta.X != 0) crumbView.Offset = new Vector(Math.Max(0, crumbView.Extent.Width - crumbView.Viewport.Width), 0); };
+                var addr = new Border { Height = 32, CornerRadius = new CornerRadius(4), Background = Brush.Parse(light ? "#FFFFFFFF" : "#FF2D2D2D"), BorderBrush = Edge, BorderThickness = new Thickness(1), Padding = new Thickness(6, 0), Margin = new Thickness(6, 0), ClipToBounds = true, Child = crumbView };
                 var addrRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(6, 6, 6, 4), Children = {
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Children = { back, fwd, up, refresh } }, Pos(addr, 1), Pos(search, 2) } };
                 var cmd = new WrapPanel { Name = "fb-commands", Orientation = Orientation.Horizontal, ItemSpacing = 2, LineSpacing = 2, Margin = new Thickness(10, 2, 10, 6), Children = { // T-0754: bricht um statt abzuschneiden

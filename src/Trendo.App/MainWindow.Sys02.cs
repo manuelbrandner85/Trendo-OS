@@ -62,11 +62,11 @@ public partial class MainWindow
         foreach (var b in body) sp.Children.Add(b);
         return sp;
     }
-    /// <summary>T-0815: Was „Rückgängig“ in Alltag › Dateien bzw. Downloads aufräumen zurücknimmt. Beide Knöpfe teilen sich die zuletzt geschriebene
-    /// Rückgängig-Datei – die Karte nennt deshalb die Dateien, die wirklich zurückgehen (Ordner und Beispiele), nicht nur „das letzte Umbenennen“.</summary>
-    string? RueckgaengigZiel()
+    /// <summary>T-0815: Was „Rückgängig“ in Alltag › Dateien (<c>_lastUndo</c>) bzw. Downloads aufräumen (<c>_lastDlUndo</c>, K1 L3: eigener Speicher) zurücknimmt –
+    /// die Dateien, die wirklich zurückgehen (Ordner und Beispiele), nicht nur „das letzte Umbenennen“.</summary>
+    static string? RueckgaengigZiel(string? undoFile)
     {
-        if (_lastUndo is not { } f || !File.Exists(f)) return null;
+        if (undoFile is not { } f || !File.Exists(f)) return null;
         var moves = Renamer.Pending(f);
         if (moves.Count == 0) return null;
         var dir = Path.GetDirectoryName(moves[0].From) ?? "";
@@ -75,25 +75,35 @@ public partial class MainWindow
         return $"{moves.Count} Datei(en) im Ordner „{dir}“, z. B. {bsp}{(moves.Count > 3 ? " …" : "")}";
     }
 
-    /// <summary>T-0815: „Ordnen“ der Fotos – Ordner aus dem Feld und, wenn lesbar, wie viele Fotos wohin wandern.</summary>
+    /// <summary>T-0815: „Ordnen“ der Fotos – Ordner aus dem Feld und, wenn lesbar, wie viele Fotos wohin wandern.
+    /// K1 (L4): läuft im UI-Takt, während die Karte entsteht – darum kein voller Plan (der liest jedes Foto). Gezählt werden nur die Namen;
+    /// das Aufnahmedatum wird nur für die (höchstens) drei Beispiele gelesen. Der Zielordner der Beispiele ist derselbe wie im Plan (<see cref="PhotoSorter.Zielordner"/>).</summary>
     string? FotoOrdnenZiel(string? feld)
     {
         var dir = (feld ?? "").Trim().Trim('"');
         if (dir.Length == 0) return null;
         try
         {
-            var p = PhotoSorter.Plan(dir);
-            if (p.Count == 0) return $"die Fotos im Ordner „{dir}“";
-            return $"{p.Count} Foto(s) im Ordner „{dir}“ wandern in Datumsordner, z. B. {string.Join(", ", p.Take(3).Select(m => $"„{Path.GetFileName(m.From)}“ nach „{Path.GetRelativePath(dir, Path.GetDirectoryName(m.To)!)}“"))}{(p.Count > 3 ? " …" : "")}";
+            var fotos = PhotoSorter.Fotos(dir);
+            if (fotos.Count == 0) return $"die Fotos im Ordner „{dir}“";
+            return $"{fotos.Count} Foto(s) im Ordner „{dir}“ wandern in Datumsordner, z. B. {string.Join(", ", fotos.Take(3).Select(f => $"„{Path.GetFileName(f)}“ nach „{Path.GetRelativePath(dir, PhotoSorter.Zielordner(dir, f))}“"))}{(fotos.Count > 3 ? " …" : "")}";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return $"die Fotos im Ordner „{dir}“"; }
     }
 
-    /// <summary>T-0815: „Ersetzen“ beim Entpacken bzw. Packen – welche vorhandenen Dateien überschrieben werden.</summary>
+    /// <summary>T-0815: „Ersetzen“ beim Entpacken bzw. Packen – welche vorhandenen Dateien überschrieben werden.
+    /// K1 (L4): Namen relativ zum Ordner (nie voller Pfad und „im Ordner“ doppelt), Trenner wie im System; beim Entpacken sammelt der Kern höchstens 50 – dann „mindestens“.</summary>
     static string ZipErsetztZiel(ArchiveConflictException ex, string? dir)
     {
-        var names = ex.Names.Select(n => $"„{n}“").ToList(); // Packen: Name der ZIP; Entpacken: Pfade im Zielordner
-        return $"{(names.Count == 1 ? "die vorhandene Datei " : $"{names.Count} vorhandene Dateien ")}{string.Join(", ", names.Take(5))}{(names.Count > 5 ? $" und {names.Count - 5} weitere" : "")}{(dir is { Length: > 0 } ? $" im Ordner „{dir}“" : "")} – {(names.Count == 1 ? "sie wird" : "sie werden")} ersetzt";
+        string Rel(string n)
+        {
+            var p = n.Replace('/', Path.DirectorySeparatorChar);
+            if (dir is { Length: > 0 } && Path.IsPathRooted(p)) { var r = Path.GetRelativePath(dir, p); if (!r.StartsWith("..", StringComparison.Ordinal) && !Path.IsPathRooted(r)) p = r; }
+            return p;
+        }
+        var names = ex.Names.Select(n => $"„{Rel(n)}“").ToList(); // Packen: Name der ZIP; Entpacken: Pfade im Zielordner
+        var anzahl = names.Count >= Archives.KonfliktGrenze ? $"mindestens {names.Count}" : names.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return $"{(names.Count == 1 ? "die vorhandene Datei " : $"{anzahl} vorhandene Dateien ")}{string.Join(", ", names.Take(5))}{(names.Count > 5 ? $" und {names.Count - 5} weitere" : "")}{(dir is { Length: > 0 } ? $" im Ordner „{dir}“" : "")} – {(names.Count == 1 ? "sie wird" : "sie werden")} ersetzt";
     }
 
     private WrapPanel Line(params Control[] c) { var w = new WrapPanel(); foreach (var x in c) { x.Margin = new Avalonia.Thickness(0, 0, 6, 6); x.VerticalAlignment = VerticalAlignment.Center; w.Children.Add(x); } return w; }
@@ -119,7 +129,7 @@ public partial class MainWindow
             Line(rd, rp), Line(rf, rr,
                 Act("ren-preview-btn", "Vorschau", () => Try(V, () => { prev.Children.Clear(); foreach (var m in Plan().Take(30)) prev.Children.Add(P($"{Path.GetFileName(m.From)} → {Path.GetFileName(m.To)}", Text, 11)); })),
                 Act("ren-apply", "Umbenennen", () => Try(V, () => { Need(rd, "den Ordner mit den Dateien"); var p = Plan(); if (p.Count == 0) { Say("Nichts umzubenennen – im Ordner passt keine Datei zum Muster.", V); return; } _lastUndo = Renamer.Apply(CurrentPrincipal, _core.Audit, p, Path.Combine(_core.DataRoot, "werkzeuge", "rueckgaengig")); _core.Audit.Append("app", "files.rename", $"{p.Count} Dateien"); Say($"{p.Count} Dateien umbenannt.", V); }), true),
-                PlatteZiel(Act("ren-undo", "Rückgängig", () => Try(V, () => { if (_lastUndo is null) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); Renamer.Undo(CurrentPrincipal, _core.Audit, _lastUndo); _lastUndo = null; Say("Zurückgesetzt.", V); })), RueckgaengigZiel)), prev))); // T-0815: nennt, was wirklich zurückgeht
+                PlatteZiel(Act("ren-undo", "Rückgängig", () => Try(V, () => { if (_lastUndo is null) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); Renamer.Undo(CurrentPrincipal, _core.Audit, _lastUndo); _lastUndo = null; Say("Zurückgesetzt.", V); })), () => RueckgaengigZiel(_lastUndo))), prev))); // T-0815: nennt, was wirklich zurückgeht
 
         var dd = Field("dup-folder", "Ordner durchsuchen"); var dupOut = new StackPanel { Name = "dup-result" };
         sp.Children.Add(Card(Section("Doppelte Dateien finden", "Vergleicht den Inhalt (nicht nur den Namen). Trendo löscht nichts – du entscheidest selbst.",
