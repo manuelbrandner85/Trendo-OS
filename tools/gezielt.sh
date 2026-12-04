@@ -24,7 +24,7 @@ done
 git rev-parse --verify -q "$BASIS^{commit}" > /dev/null || { echo "Basis-Commit unbekannt: $BASIS"; exit 2; }
 [ -n "$OUT" ] || OUT="${TEMP:-/tmp}/trendo-gezielt-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
-rm -rf "$OUT"/*.trx "$OUT/app"  # alte Ergebnisse dürfen nicht als neue zählen
+rm -rf "$OUT"/*.trx "$OUT/app" "$OUT"/abgleich.txt "$OUT"/soll-klassen.txt  # alte Ergebnisse dürfen nicht als neue zählen
 win() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else echo "$1"; fi; }
 
 python tools/gezielt.py "$BASIS" "$OUT" || exit 1
@@ -36,7 +36,7 @@ if [ "$BAU" = 1 ]; then
 fi
 
 ROT=0
-filter() { awk '{printf "%sFullyQualifiedName~%s.", (NR>1?"|":""), $0}' "$1"; }
+filter() { tr -d '\r' < "$1" | awk '{printf "%sFullyQualifiedName~%s.", (NR>1?"|":""), $0}'; }
 for p in kern:tests/Trendo.Core.Tests api:tests/Trendo.Api.Tests; do
   name=${p%%:*}; proj=${p#*:}
   [ -s "$OUT/$name.txt" ] || continue
@@ -58,15 +58,12 @@ if [ -s "$OUT/app.txt" ]; then
   # nur Klassen mit Tests (Hilfsklassen in Testdateien fallen hier heraus)
   "$EXE" -list classes 2> "$OUT/app-liste.err" | tr -d '\r' > "$OUT/app-liste.txt"
   [ "${PIPESTATUS[0]}" = 0 ] || { echo "App: Klassenliste fehlgeschlagen (siehe $OUT/app-liste.err)"; exit 1; }
-  grep '^Trendo\.App\.Tests\.' "$OUT/app-liste.txt" | sed 's/^Trendo\.App\.Tests\.//' | sort > "$OUT/app-vorhanden.txt"
-  sed 's/^Trendo\.App\.Tests\.//' "$OUT/app.txt" | sort > "$OUT/app-gewuenscht.txt"
+  # alle Klassenzeilen (auch ohne Namensraum, z. B. WebsitePreviewTests), voll qualifiziert vergleichen
+  grep -E '^[A-Za-z_][A-Za-z0-9_.+`]*$' "$OUT/app-liste.txt" | sort > "$OUT/app-vorhanden.txt"
+  tr -d '\r' < "$OUT/app.txt" | sort > "$OUT/app-gewuenscht.txt"
   comm -23 "$OUT/app-gewuenscht.txt" "$OUT/app-vorhanden.txt" > "$OUT/app-ohne-tests.txt"
-  if [ -s "$OUT/app-ohne-tests.txt" ]; then
-    echo "App: $(wc -l < "$OUT/app-ohne-tests.txt") Klassen ohne eigene Tests übersprungen (Liste: $OUT/app-ohne-tests.txt)"
-    # Wächter dürfen nie still verschwinden
-    if grep -E '^(T0777|NoFixedUser|RechteKern|T0813SchreibWaechter$|T0813ZustimmungAbdeckung$|T0814Vorfrage_Ui$|T0815Einzelaktionen$)' "$OUT/app-ohne-tests.txt"; then echo "App: ROT – Wächter ohne Tests gefunden"; ROT=1; fi
-  fi
-  KL=$(comm -12 "$OUT/app-gewuenscht.txt" "$OUT/app-vorhanden.txt" | tr '\n' ' ')
+  [ -s "$OUT/app-ohne-tests.txt" ] && echo "App: $(wc -l < "$OUT/app-ohne-tests.txt") Klassen ohne eigene Tests übersprungen (Liste: $OUT/app-ohne-tests.txt; Wächter darunter prüft der Abgleich unten)"
+  KL=$(comm -12 "$OUT/app-gewuenscht.txt" "$OUT/app-vorhanden.txt" | sed 's/^Trendo\.App\.Tests\.//' | tr '\n' ' ')
   if [ -z "${KL// /}" ]; then
     echo "App: keine ausführbaren Testklassen – App-Teil übersprungen"; ROT=1
   else
@@ -75,6 +72,10 @@ if [ -s "$OUT/app.txt" ]; then
     tail -n 12 "$OUT/app.log" | sed 's/^/  /'
   fi
 fi
+# Abgleich über alle Teile: jede Wächterklasse (Kern, API, App) muss in einer TRX mit Ergebnis stehen, sonst ROT
+cat "$OUT/kern.txt" "$OUT/api.txt" "$OUT/app.txt" > "$OUT/soll-klassen.txt"
+python tools/testgruppen.py abgleich "$OUT/soll-klassen.txt" "$OUT/waechter.txt" "$OUT" > "$OUT/abgleich.txt" || ROT=1
+grep -E '^(ROT|Abgleich)' "$OUT/abgleich.txt" | sed 's/^/  /'
 if [ "$ROT" != 0 ]; then echo "GEZIELT: ROT ($OUT)"
 elif grep -q '^HINWEIS:.*Volltest empfohlen' "$OUT/grund.txt"; then echo "GEZIELT: GRÜN, aber eingeschränkt – Volltest empfohlen (siehe $OUT/grund.txt)"; exit 3
 else echo "GEZIELT: GRÜN ($OUT)"; fi

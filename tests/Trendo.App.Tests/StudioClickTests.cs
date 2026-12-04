@@ -60,6 +60,7 @@ public class StudioClickTests
             RealClick(w, Buttons(w, "sm-az-" + id).Single()); await SettleBis(() => w.CurrentView is not ("start" or "studios" or "studio-deps")); // T-0817: OpenStudio zeigt erst „studio-deps“, dann die Seite
             Assert.NotEqual("start", w.CurrentView);
             Assert.NotEqual("studios", w.CurrentView);
+            NurMitWerkzeugBedarf(w, id); // T-0817
         }
     }
 
@@ -78,7 +79,16 @@ public class StudioClickTests
             card.BringIntoView(); await SettleBis(() => Klickbar(w, card));
             RealClick(w, card); await SettleBis(() => w.CurrentView is not ("studios" or "studio-deps")); // T-0817: OpenStudio zeigt erst „studio-deps“, dann die Seite
             Assert.NotEqual("studios", w.CurrentView);
+            NurMitWerkzeugBedarf(w, n["studio-card-".Length..]); // T-0817
         }
+    }
+
+    // T-0817: „studio-deps“ darf nur bleiben, wenn das Studio Programme braucht (dann fehlt auf diesem PC eines – je nach Rechner
+    // ein legitimes Ergebnis). Ein Studio ohne Werkzeugbedarf, das dort hängen bleibt, ist ein Fehler.
+    static void NurMitWerkzeugBedarf(MainWindow w, string studio)
+    {
+        if (w.CurrentView == "studio-deps")
+            Assert.True(Trendo.Core.StudioTools.Required.ContainsKey(studio), $"{studio}: bleibt auf „studio-deps“, braucht aber keine Programme");
     }
 
     [AvaloniaFact(DisplayName = "Jedes Studio mit Status IMPLEMENTED hat einen eigenen Bereich (keine Sackgasse)")]

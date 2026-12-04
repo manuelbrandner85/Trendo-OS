@@ -6,11 +6,14 @@ Abbildung Quelldatei -> Testklassen (Namenskonventionen + Suche nach Typ- und Mi
   * geänderte C#-Datei unter src/: in ihr erklärte Typen (class/record/struct/interface/enum; nicht die Sammeltypen
     MainWindow/App/Program) und – bei Teildateien wie MainWindow.Cad.cs – ihre öffentlichen Mitglieder (ab 6 Zeichen) sowie der
     Namensteil der Datei („Cad“); jede Testdatei, die einen dieser Namen als ganzes Wort enthält, zählt mit allen Testklassen
-  * andere Dateien unter src/ (axaml, json, Vorlagen …): Testdateien, die den Dateinamen nennen
-  * Projekt-/Bau-Dateien (*.csproj, *.props, *.targets, *.sln, global.json): nur Hinweis „Volltest empfohlen“
-  * gelöschte Dateien und Testdaten (nicht .cs) unter tests/: nur Hinweis (nicht sicher abbildbar)
+  * Hilfsdateien der Tests (.cs ohne eigene Tests) wie Quellcode; alle anderen Dateien (axaml, json, yaml, Testdaten, Skripte …):
+    Testdateien, die den Dateinamen oder seinen Stamm nennen
+  * Projekt-/Bau-Dateien (*.csproj, *.props, *.targets, *.sln, global.json), gelöschte/umbenannte Dateien (alter Pfad,
+    --no-renames) und JEDE Datei, der keine Testklasse zugeordnet werden kann: Hinweis „Volltest empfohlen“ (gezielt.sh: Exit 3)
+  * *.md: nur Notiz (Doku; die Pakettests prüfen .claude/ und CLAUDE.md immer)
   * immer dazu (gezielt.sh): die Python-Pakettests tests/claude_handoff (wenige Sekunden; sie lesen u. a. alle src/Trendo.App/*.cs) und die Wächter T0777*, NoFixedUser*, RechteKern*, T0813SchreibWaechter, T0813ZustimmungAbdeckung, T0814Vorfrage_Ui, T0815Einzelaktionen
-Schreibt <ausgabeordner>/kern.txt, api.txt, app.txt (voll qualifizierte Klassennamen) und grund.txt (warum welche Klasse).
+Schreibt <ausgabeordner>/kern.txt, api.txt, app.txt (voll qualifizierte Klassennamen), waechter.txt (Pflicht-Klassen)
+und grund.txt (warum welche Klasse, HINWEIS-/NOTIZ-Zeilen).
 """
 import io
 import os
@@ -41,7 +44,8 @@ def testdateien():
     for proj, ordner in PROJEKTE.items():
         erg[proj] = {}
         for wurzel, _, dateien in os.walk(ordner):
-            if os.sep + "bin" in wurzel or os.sep + "obj" in wurzel or "/bin" in wurzel or "/obj" in wurzel:
+            teile = os.path.normpath(wurzel).split(os.sep)
+            if "bin" in teile or "obj" in teile:  # Pfadsegmente, nicht Teilzeichenkette
                 continue
             for d in dateien:
                 if d.endswith(".cs"):
@@ -61,84 +65,93 @@ def main(basis, aus):
         if r.returncode != 0:
             sys.exit(f"git {' '.join(a)} fehlgeschlagen: {r.stderr.strip()}")
         return r.stdout.split("\n")
-    geaendert = sorted({x.strip() for x in git("diff", "--name-only", basis) + git("ls-files", "--others", "--exclude-standard") if x.strip()})
+    geaendert = sorted({x.strip() for x in git("diff", "--name-only", "--no-renames", basis) + git("ls-files", "--others", "--exclude-standard") if x.strip()})
     tests = testdateien()
     wahl = {p: {} for p in PROJEKTE}  # projekt -> {fqn: grund}
     hinweise = []
+    notizen = []
 
     def nimm(proj, pfad, grund):
         ns, klassen, _ = tests[proj][pfad]
         for k in klassen:
             wahl[proj].setdefault(f"{ns}.{k}" if ns else k, grund)
+        return len(klassen)
 
     for f in geaendert:
-        if not os.path.exists(f):
-            hinweise.append(f"{f}: gelöscht – betroffene Tests nicht sicher bestimmbar, Volltest empfohlen")
+        if not os.path.exists(f):  # gelöscht oder umbenannt (alter Pfad; --no-renames)
+            hinweise.append(f"{f}: gelöscht/umbenannt – betroffene Tests nicht sicher bestimmbar, Volltest empfohlen")
             continue
-        if f.startswith("tests/") and not f.endswith(".cs") and "/claude_handoff/" not in f:
-            hinweise.append(f"{f}: Testdaten/Nicht-C#-Datei unter tests/ – nicht abgebildet, betroffene Tests von Hand wählen oder Volltest")
         if BAU.search(f):
             hinweise.append(f"{f}: Bau-/Projektdatei geändert – Volltest empfohlen (tools/volltest.sh)")
             continue
-        treffer = False
+        if f.startswith("tests/claude_handoff/"):
+            continue  # die Python-Pakettests laufen in gezielt.sh immer
+        if f.endswith(".md"):
+            notizen.append(f"{f}: Doku – keine C#-Tests zugeordnet (Pakettests prüfen .claude/ und CLAUDE.md immer)")
+            continue
+        treffer = 0
         for proj in PROJEKTE:
             if f in tests[proj] and tests[proj][f][1]:
-                nimm(proj, f, f"Testdatei geändert: {f}")
-                treffer = True
-        # Hilfsdatei der Tests (ohne eigene Testklassen, z. B. ButtonProbe.cs) wird wie Quellcode behandelt: wer ihre Typen nutzt, läuft
-        hilfe = not treffer and f.startswith("tests/") and f.endswith(".cs")
-        if treffer or not (f.startswith("src/") or hilfe) or not os.path.exists(f):
+                treffer += nimm(proj, f, f"Testdatei geändert: {f}")
+        if treffer:
             continue
+        # alles andere (Quellcode, Hilfsdatei der Tests, Daten, Skripte, Konfiguration): über Namen in den Testdateien suchen
         namen = set()
+        stamm = os.path.splitext(os.path.basename(f))[0]
         if f.endswith(".cs"):
             t = lesen(f)
             namen |= {n for n in TYP.findall(t) if n not in SAMMELTYPEN}
-            stamm = os.path.basename(f)[:-3]
             if "." in stamm:  # Teildatei, z. B. MainWindow.Cad.cs
                 teil = stamm.split(".", 1)[1]
                 if len(teil) >= 3:
                     namen.add(teil)
                 namen |= set(MITGLIED.findall(t))
+            teil = os.path.basename(f).split(".")[1] if os.path.basename(f).count(".") >= 2 else ""
+            if len(teil) >= 3:  # Namenskonvention: MainWindow.Sys03.cs <-> Sys03UiTests.cs
+                for proj in PROJEKTE:
+                    for pfad in tests[proj]:
+                        if os.path.basename(pfad).lower().startswith(teil.lower()):
+                            treffer += nimm(proj, pfad, f"{f} → Dateiname {os.path.basename(pfad)}")
         else:
-            namen.add(os.path.splitext(os.path.basename(f))[0])
+            namen |= {os.path.basename(f), stamm}
         namen = {n for n in namen if len(n) >= 3 and n not in SAMMELTYPEN}
-        teil = os.path.basename(f).split(".")[1] if f.endswith(".cs") and os.path.basename(f).count(".") >= 2 else ""
-        if len(teil) >= 3:  # Namenskonvention: MainWindow.Sys03.cs ↔ Sys03UiTests.cs
+        if namen:
+            muster = re.compile(r"(?<![\w-])(" + "|".join(re.escape(n) for n in sorted(namen, key=len, reverse=True)) + r")(?![\w-])")
             for proj in PROJEKTE:
-                for pfad in tests[proj]:
-                    if os.path.basename(pfad).lower().startswith(teil.lower()):
-                        nimm(proj, pfad, f"{f} → Dateiname {os.path.basename(pfad)}")
-        if not namen:
-            continue
-        muster = re.compile(r"\b(" + "|".join(re.escape(n) for n in sorted(namen)) + r")\b")
-        gefunden = 0
-        for proj in PROJEKTE:
-            for pfad, (_, _, text) in tests[proj].items():
-                m = muster.search(text)
-                if m:
-                    nimm(proj, pfad, f"{f} → „{m.group(1)}“ in {os.path.basename(pfad)}")
-                    gefunden += 1
-        if gefunden == 0:
-            hinweise.append(f"{f}: keine Testdatei nennt einen ihrer Namen – prüfen, ob ein Test fehlt")
+                for pfad, (_, _, text) in tests[proj].items():
+                    m = muster.search(text)
+                    if m:
+                        treffer += nimm(proj, pfad, f"{f} → „{m.group(1)}“ in {os.path.basename(pfad)}")
+        if treffer == 0:
+            hinweise.append(f"{f}: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)")
 
+    waechter = set()
     for proj in PROJEKTE:
         for pfad, (ns, klassen, _) in tests[proj].items():
             for k in klassen:
                 if WAECHTER.match(k):
-                    wahl[proj].setdefault(f"{ns}.{k}" if ns else k, "Wächter (immer)")
+                    fqn = f"{ns}.{k}" if ns else k
+                    wahl[proj][fqn] = "Wächter (immer)"
+                    waechter.add(fqn)
+    if not waechter:
+        sys.exit("ROT: keine einzige Wächterklasse gefunden – Muster oder Testordner falsch")
 
     os.makedirs(aus, exist_ok=True)
-    with io.open(os.path.join(aus, "grund.txt"), "w", encoding="utf-8") as g:
+    with io.open(os.path.join(aus, "grund.txt"), "w", encoding="utf-8", newline="\n") as g:
         g.write(f"Basis {basis}: {len(geaendert)} geänderte Dateien\n")
         for f in geaendert:
             g.write(f"  {f}\n")
         for h in hinweise:
             g.write(f"HINWEIS: {h}\n")
+        for h in notizen:
+            g.write(f"NOTIZ: {h}\n")
         for proj in PROJEKTE:
-            with io.open(os.path.join(aus, f"{proj}.txt"), "w", encoding="utf-8") as d:
+            with io.open(os.path.join(aus, f"{proj}.txt"), "w", encoding="utf-8", newline="\n") as d:
                 for fqn in sorted(wahl[proj]):
                     d.write(fqn + "\n")
                     g.write(f"{proj}\t{fqn}\t{wahl[proj][fqn]}\n")
+    with io.open(os.path.join(aus, "waechter.txt"), "w", encoding="utf-8", newline="\n") as d:
+        d.write("".join(k + "\n" for k in sorted(waechter)))
     print(f"{len(geaendert)} geänderte Dateien → Kern {len(wahl['kern'])}, API {len(wahl['api'])}, App {len(wahl['app'])} Testklassen")
     for h in hinweise:
         print("HINWEIS:", h)

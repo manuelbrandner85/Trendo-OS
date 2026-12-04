@@ -84,8 +84,8 @@ Ohne Mutation: alle umgebauten Klassen einzeln grün (StudioClick und T0201 nach
   `tools/testgruppen-seriell.txt` (feste Temp-Namen, fester Port, Prozessliste, mpv) bilden **eine** Einheit in einer Gruppe.
 - Zusammenfassung (`testgruppen.py zusammenfassen`): eine `zusammenfassung.txt` über alle TRX; rot bei rotem Test (auch Error/Timeout),
   fehlender TRX, TRX ohne ausgeführten Test oder Exitcode ≠ 0. CPU/RAM alle 5 s in `cpu.txt`, Wanduhr je Gruppe und gesamt.
-- Plan für alle 590 Klassen (Zeiten 0.9.106 + Nachher-Werte): 5 Gruppen je ~497 s, 4 Gruppen je ~622 s, 6 Gruppen je ~415 s
-  (Summe der Einzelzeiten ~2490 s).
+- Plan für alle 591 Klassen (Zeiten 0.9.106 + Nachher-Werte; nach der Korrektur, siehe unten): 5 Gruppen: serielle Gruppe ~543 s,
+  die übrigen je ~491 s; 6 Gruppen: ~543 s / je ~393 s (Summe der Einzelzeiten ~2490 s). Die Grenze ist jetzt die serielle Einheit.
 
 **Geschätzte Volltest-Dauer (SCHÄTZUNG, nicht gemessen):** App-Tests mit 5 Gruppen idealerweise ~8–10 min, realistisch
 **13–18 min** (Konkurrenz um CPU, Kern-Tests ~10 min laufen daneben) statt 79 min App-Wanduhr in 0.9.133. Bestätigung erst durch
@@ -98,6 +98,22 @@ Assist, QA017) in 3 Gruppen: 137 bestanden, 0 Fehler, 1 übersprungen; Gruppen-W
 Gruppe 2 grün → **ERGEBNIS: ROT, Exit 1**. Mutation zurück, neu gebaut.
 **Leer-Probe:** ein früherer Lauf mit Gruppendateien in CRLF führte 0 Tests aus und meldete GRÜN – behoben; dieselben TRX ergeben jetzt
 „Ohne einen einzigen ausgeführten Test“, Exit 1. Neu: `.gitattributes` hält `tools/*.sh` auf LF (core.autocrlf=true).
+
+## Korrekturen nach Gegenprüfung (Urteil NACHBESSERN)
+
+| Nr. | Befund | Erledigt | Beleg / Rot-Probe |
+|---|---|---|---|
+| 1 (Blocker) | `volltest.sh`/`testgruppen.py` verloren Klassen ohne Namensraum (`-list classes` 591, Gruppen 590; es fehlte `WebsitePreviewTests` mit Pfad-Traversal-Prüfung); gezielt ebenso | ja: alle Klassenzeilen außer Kopf/Leerzeilen, Kurzname über letzten Punkt, `--klassen` auch für Klassen ohne Namensraum; harter Abgleich (Summe in Gruppen == gewählte Klassen, sonst ROT) in `teilen` und in `volltest.sh`; gezielt vergleicht voll qualifiziert | alter Stand: 590 Klassen, `WebsitePreviewTests` in keiner Gruppe; neu: 591, in Gruppe 2; Probelauf mit `WebsitePreviewTests`: TRX enthält `className="WebsitePreviewTests"`, grün |
+| 2 | Dateien ohne zugeordnete Klasse endeten mit Exit 0 | ja: JEDE Datei ohne Zuordnung (yaml, Testdaten, Skripte, .cs ohne verwertbare Namen, „keine Testdatei nennt …“), gelöschte/umbenannte Dateien (`--no-renames`, alter Pfad) und Bau-Dateien → „Volltest empfohlen“ → Exit 3. Nur `*.md` ergibt eine Notiz (Doku; Pakettests prüfen `.claude/`/`CLAUDE.md` immer) | unversionierte `tools/probe-konfig.yaml`: alter Stand 0 Hinweise, neu Hinweis; Lauf auf diesem Zweig: `tools/testgruppen.py`, `tools/volltest.sh` ohne Testklasse → „GEZIELT: GRÜN, aber eingeschränkt“, **Exit 3** |
+| 3 | Wächterprüfung nur für App; 20 Wächter liegen in Kern | ja: `gezielt.py` schreibt `waechter.txt` (Kern, API, App); `testgruppen.py abgleich` gleicht alle Soll-Klassen gegen `className` aller TRX ab; fehlender Wächter = ROT, andere fehlende = Hinweis | Rot: ohne `kern.trx` → 16+ Wächter „ohne Ergebnis“, Exit 1; außerdem fing der Abgleich einen echten Fehler (CRLF in `app.txt` → App-Teil leer): **GEZIELT: ROT** statt still grün. Nach Fix: „44 von 44 Soll-Klassen mit Ergebnis“ |
+| 4 | kern/api nicht auf der Soll-Liste | ja: `volltest.sh` schreibt `soll.txt` (kern, api, paket, gruppe-1…N); je Teil `.exit` Pflicht, außer paket auch `.trx` | Kopie eines Laufs mit `kern` in `soll.txt`, ohne kern-Dateien: alter Stand Exit 0 (nicht erkannt), neu „Fehlende Ergebnisse: kern.exit, kern.trx“, Exit 1; `gruppe-2.trx` gelöscht → Exit 1 |
+| 5 | kein Zeitlimit, kein Aufräumen von Kindprozessen, alte Läufe konnten hineinschreiben | ja: `--zeitlimit` (Standard 90 min) je Prozess, danach `taskkill /T /F` auf den eigenen Prozessbaum, Code 124 = rot; Trap bei Ende/Strg+C beendet nur noch laufende eigene Teile samt Kindern; jeder Lauf in eigenem Unterordner `lauf-<Zeit>-<PID>` | `--zeitlimit 0`: beide Gruppen „Zeitlimit überschritten“, ERGEBNIS: ROT, Exit 1, danach 0 eigene Testprozesse |
+| 6 | StudioClick: `studio-deps` als Endzustand | geändert, aber nicht als pauschales `Assert.NotEqual("studio-deps")`: bleibt ein Studio, das Programme braucht, auf diesem PC auf `studio-deps`, ist das richtig (fehlendes Programm, je nach Rechner). Neu: `studio-deps` ist nur erlaubt, wenn `StudioTools.Required` das Studio enthält | Mutation „CORE-11 (braucht keine Programme) bleibt auf studio-deps“: neuer Test rot mit „CORE-11: bleibt auf „studio-deps“, braucht aber keine Programme“; der alte Test (nur `NotEqual("studios")`) wäre grün geblieben. Ohne Mutation grün (gezielter Lauf); Mutation zurück, `src` sauber |
+| 7 | seriell-Liste löst `Claude_Ui`/`ClaudeEchtlauf_Ui` aus Collection „Claude“ und `GitHubPlus_Ui` aus „GitHubNetz“ | bewertet und geändert: Gehört eine serielle Klasse zu einer Collection, kommt die ganze Collection in die serielle Einheit (sonst liefen Klassen derselben Collection gleichzeitig in zwei Prozessen) | serielle Gruppe jetzt ~543 s statt ~497 s (siehe Plan) – etwas längere Wanduhr, dafür wie vorher nacheinander |
+| 8 | bin/obj per Teilzeichenkette; Umbenennungen; Collection-Erkennung | ja: Pfadsegmente; `--no-renames` (alter Pfad → Hinweis); Collection-Erkennung in allen Unterordnern, mit `internal`/`abstract` und Leerraum; Grenze dokumentiert: Collection-Namen aus Konstanten werden nicht erkannt | Doku `docs/testen/gezielt-und-volltest.md` |
+
+Gezielter Lauf nach allen Korrekturen (`tools/gezielt.sh dc6e172c4 --ohne-bau`): Kern 21 Klassen / 295 Tests grün, App 23 Klassen in
+3 Gruppen / 86 grün (inkl. StudioClick mit neuer Prüfung), Pakettests grün, Abgleich 44 von 44, Exit 3 wegen der Skriptdateien ohne Test.
 
 ## S4 – gezielt (`tools/gezielt.sh <basis>`)
 
