@@ -21,7 +21,7 @@ So findet das Skript die Testklassen (`tools/gezielt.py`, Dateiliste aus `git di
 | `*.csproj`, `*.props`, `*.targets`, `*.sln`, `global.json` | Hinweis „Volltest empfohlen“ |
 | gelöschte oder umbenannte Datei (alter Pfad) | Hinweis „Volltest empfohlen“ |
 | Datei, der keine Testklasse zugeordnet werden kann | Hinweis „Volltest empfohlen“ |
-| `*.md` | nur Notiz (Doku) |
+| `*.md` | wie jede Datei per Dateiname (z. B. `THIRD_PARTY.md` → `StudioImagesTests`); ohne Treffer unter `docs/`, `tasks/`, `reports/` nur Notiz, sonst Hinweis „Volltest empfohlen“ |
 | `tests/claude_handoff/*` und immer | Python-Pakettests `tests/claude_handoff` (Sekunden) und die Wächter `T0777*`, `NoFixedUser*`, `RechteKern*`, `T0813SchreibWaechter`, `T0813ZustimmungAbdeckung`, `T0814Vorfrage_Ui`, `T0815Einzelaktionen` (in Kern, API und App) |
 
 Exitcode: **0** grün, **1** rot, **3** grün, aber eingeschränkt (mindestens ein Hinweis empfiehlt den Volltest).

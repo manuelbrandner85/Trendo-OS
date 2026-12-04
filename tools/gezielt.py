@@ -10,7 +10,7 @@ Abbildung Quelldatei -> Testklassen (Namenskonventionen + Suche nach Typ- und Mi
     Testdateien, die den Dateinamen oder seinen Stamm nennen
   * Projekt-/Bau-Dateien (*.csproj, *.props, *.targets, *.sln, global.json), gelöschte/umbenannte Dateien (alter Pfad,
     --no-renames) und JEDE Datei, der keine Testklasse zugeordnet werden kann: Hinweis „Volltest empfohlen“ (gezielt.sh: Exit 3)
-  * *.md: nur Notiz (Doku; die Pakettests prüfen .claude/ und CLAUDE.md immer)
+  * *.md: wie jede andere Datei per Dateiname gesucht; ohne Treffer unter docs/, tasks/, reports/ nur Notiz, sonst Hinweis
   * immer dazu (gezielt.sh): die Python-Pakettests tests/claude_handoff (wenige Sekunden; sie lesen u. a. alle src/Trendo.App/*.cs) und die Wächter T0777*, NoFixedUser*, RechteKern*, T0813SchreibWaechter, T0813ZustimmungAbdeckung, T0814Vorfrage_Ui, T0815Einzelaktionen
 Schreibt <ausgabeordner>/kern.txt, api.txt, app.txt (voll qualifizierte Klassennamen), waechter.txt (Pflicht-Klassen)
 und grund.txt (warum welche Klasse, HINWEIS-/NOTIZ-Zeilen).
@@ -86,9 +86,6 @@ def main(basis, aus):
             continue
         if f.startswith("tests/claude_handoff/"):
             continue  # die Python-Pakettests laufen in gezielt.sh immer
-        if f.endswith(".md"):
-            notizen.append(f"{f}: Doku – keine C#-Tests zugeordnet (Pakettests prüfen .claude/ und CLAUDE.md immer)")
-            continue
         treffer = 0
         for proj in PROJEKTE:
             if f in tests[proj] and tests[proj][f][1]:
@@ -122,7 +119,10 @@ def main(basis, aus):
                     m = muster.search(text)
                     if m:
                         treffer += nimm(proj, pfad, f"{f} → „{m.group(1)}“ in {os.path.basename(pfad)}")
-        if treffer == 0:
+        if treffer == 0 and f.endswith(".md") and f.split("/")[0] in ("docs", "tasks", "reports"):
+            # reine Doku ohne Test, der sie liest (Dateiname wurde oben gesucht, z. B. THIRD_PARTY.md → StudioImagesTests)
+            notizen.append(f"{f}: Doku – keine Testdatei nennt sie")
+        elif treffer == 0:
             hinweise.append(f"{f}: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)")
 
     waechter = set()
