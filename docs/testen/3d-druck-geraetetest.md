@@ -21,8 +21,9 @@ Alles mit einem Bambu-Lab-Drucker im eigenen Heimnetz. Trendo spricht nie die Ba
 
 - [ ] „Verbinden“: oben „● Verbunden“. Status, Fortschritt, Temperaturen laufen mit, die Seite flackert nicht.
 - [ ] Drucker-WLAN kurz trennen (Router oder Drucker aus/an): „● Getrennt – verbinde neu …“, danach „Wieder verbunden“.
-- [ ] Drucker über DHCP eine neue IP geben (Router-Neustart): „Verbinden“ findet ihn per Seriennummer und übernimmt die neue IP.
-- [ ] Nach einem Firmware-Update: Hinweis auf geändertes Zertifikat, „Zertifikat zurücksetzen“, dann verbindet es wieder.
+- [ ] Drucker über DHCP eine neue IP geben (Router-Neustart): „Verbinden“ findet ihn per Seriennummer. Mit gemerktem Zertifikat stellt Trendo selbst um („dort meldet sich derselbe Drucker“), sonst erscheint die Rückfrage „… hat jetzt die Adresse … – übernehmen?“. Die neue IP am Druckerbildschirm vergleichen, erst dann „Ja“.
+- [ ] Drucker ganz aus, nach 1 Minute wieder an: Anzeige „Getrennt – versuche weiter (alle 30 s)“, danach von selbst „Wieder verbunden“.
+- [ ] Nach einem Firmware-Update: Hinweis auf geändertes Zertifikat, „Zertifikat zurücksetzen …“, Rückfrage mit „Ja, zurücksetzen“, dann verbindet es wieder.
 
 ## 3 Vorbereiten und Drucken
 
@@ -32,15 +33,31 @@ Alles mit einem Bambu-Lab-Drucker im eigenen Heimnetz. Trendo spricht nie die Ba
 - [ ] Druck fertig: Windows-Meldung „Druck fertig“, Eintrag im Druckverlauf mit Gramm und €.
 - [ ] Ohne Verbindung: „An Bambu Connect übergeben“ öffnet Bambu Connect mit der Datei (nur wenn installiert).
 
-## 4 Modelle
+## 4 Warteschlange
+
+- [ ] Profi: zwei vorbereitete Dateien mit „Druckfertige Datei einreihen“ in die Warteschlange stellen, mit ▲/▼ umsortieren.
+- [ ] Nichts startet von selbst. „Platte ist frei – nächsten Druck starten“: der erste Auftrag startet.
+- [ ] Nach „Druck fertig“ startet der zweite NICHT automatisch; erst nach Abräumen und erneutem „Platte ist frei …“.
+- [ ] Trendo schließen und wieder öffnen: die Warteschlange ist noch da.
+
+## 5 Kalibrierung
+
+- [ ] Profi ▸ „Kalibrieren“ ▸ „Bett vermessen“ ▸ „Starten …“ ▸ „Ja, Platte ist leer – starten“: der Drucker beginnt (nur mit Entwicklermodus). Notiz „Gestartet“ erscheint unter „Letzte Ergebnisse“.
+- [ ] „Vibration ausgleichen“ ebenso; X1: zusätzlich „Lidar abgleichen“, A1: „Motorgeräusch ausgleichen“. Reagiert ein Modell nicht auf den Befehl, steht „hat nicht reagiert“ in der Notiz – dann bitte mit Modell und Firmware hier eintragen.
+- [ ] Testdruck „Maßwürfel 20 mm“ ▸ „Auf die Platte“ ▸ „Drucken“. Gemessene X/Y/Z eintragen ▸ „Ergebnis speichern“: Abweichung in % stimmt.
+- [ ] Testdruck „Temperaturturm“: am Druckerbildschirm wechselt die Düsentemperatur je Stufe (unten heiß, oben kühler). Beste Stufe eintragen.
+- [ ] Bestätigungskarte vor dem Druck: „Fluss kalibrieren“ und „Vibration ausgleichen“ ankreuzen – der Drucker führt sie vor dem Druck aus.
+
+## 6 Modelle
 
 - [ ] „Modell suchen“ ▸ NASA, Suchwort „rocket“: Treffer, „Auf die Platte“ lädt das Modell.
 - [ ] Thingiverse oder Smithsonian mit eigenem Schlüssel.
 - [ ] Printables im eingebauten Browser: Modell herunterladen, Trendo bietet die Datei an, Lizenz wählen, „Übernehmen“.
 
-## 5 Kamera und Zeitraffer
+## 7 Kamera und Zeitraffer
 
 - [ ] Profi ▸ „Live-Kamera“: Bild aktualisiert alle 2 s ohne Flackern (A1/P1: Port 6000; X1: RTSPS 322 mit FFmpeg).
 - [ ] „Zeitraffer holen“: Video erscheint in der Liste, „Abspielen“ öffnet es.
+- [ ] X1 mit automatisch gewechselter Adresse: das Kamerabild geht erst nach einmal „Speichern“ (FFmpeg prüft das Zertifikat nicht, deshalb schickt Trendo den Zugangscode nicht an eine ungeprüfte Adresse).
 
 Ergebnis mit Datum, Druckermodell und Firmware hier eintragen.
