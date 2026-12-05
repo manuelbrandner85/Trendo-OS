@@ -34,8 +34,8 @@ public partial class MainWindow
     {
         var left = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
         if (icon is not null) left.Children.Add(Ico(icon, 16, Muted)); // T-0816 (D4): einfarbig ruhig
-        left.Children.Add(new TextBlock { Text = title, Foreground = Text, FontSize = 14.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-        if (sub is not null) left.Children.Add(new TextBlock { Text = sub, Foreground = Muted, FontSize = 10.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 1, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis });
+        left.Children.Add(new TextBlock { Text = title, Foreground = Text, FontSize = Schrift.Zwischentitel, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        if (sub is not null) left.Children.Add(new TextBlock { Text = sub, Foreground = Muted, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 1, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis });
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(2, 0, 2, 6), Children = { left } };
         if (right is not null) g.Children.Add(Pos(right, 1));
         return g;
@@ -43,7 +43,7 @@ public partial class MainWindow
 
     private static TextBlock StateBadge(string name, string text, bool on) => new()
     {
-        Name = name, Text = text, FontSize = 9.5, FontWeight = FontWeight.SemiBold, Padding = new Thickness(7, 2), VerticalAlignment = VerticalAlignment.Center,
+        Name = name, Text = text, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold, Padding = new Thickness(7, 2), VerticalAlignment = VerticalAlignment.Center,
         Foreground = Brush.Parse(on ? "#4ADE80" : "#C9D6EA"), Background = Brush.Parse(on ? "#2622C55E" : "#22FFFFFF"),
     };
 
@@ -64,12 +64,12 @@ public partial class MainWindow
         var bar = new Grid { Name = "top-bar", ColumnDefinitions = new ColumnDefinitions("212,*,Auto"), Height = 68, Background = Brushes.Transparent };
         var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
             Children = { Logo(34), new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = {
-                new TextBlock { Text = "Trendo OS", Foreground = Text, FontSize = 18, FontWeight = FontWeight.SemiBold } } } } };
+                new TextBlock { Text = "Trendo OS", Foreground = Text, FontSize = Schrift.Abschnitt, FontWeight = FontWeight.SemiBold } } } } };
         bar.Children.Add(brand);
 
         // KI-Eingabe: Enter fragt die Trendo KI (Antwort auf der KI-Seite), ohne KI öffnet sich die Einrichtung
         Detach(_prompt);
-        _prompt.Background = Brushes.Transparent; _prompt.BorderThickness = new Thickness(0); _prompt.FontSize = 17; _prompt.Foreground = Text;
+        _prompt.Background = Brushes.Transparent; _prompt.BorderThickness = new Thickness(0); _prompt.FontSize = Schrift.Abschnitt; _prompt.Foreground = Text;
         _prompt.VerticalContentAlignment = VerticalAlignment.Center; _prompt.Padding = new Thickness(4, 0);
         async Task Go()
         {
@@ -86,9 +86,9 @@ public partial class MainWindow
         go.Click += async (_, _) => await Go();
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"), Children = {
             Orb(40),
-            Pos(new TextBlock { Text = "Trendo KI", Foreground = Muted, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 10, 0) }, 1),
+            Pos(new TextBlock { Text = "Trendo KI", Foreground = Muted, FontSize = Schrift.Text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 10, 0) }, 1),
             Pos(_prompt, 2), Pos(go, 3) } };
-        _prompt.FontSize = 14;
+        _prompt.FontSize = Schrift.Text;
         // D1/S2 (13.11.2026): schlichtes Eingabefeld – feiner Rand, keine Goldkante, kein Leuchten
         var prompt = new Border { Name = "desk-prompt", Height = 44, MaxWidth = 820, Margin = new Thickness(8, 6, 12, 0), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 5, 6, 5),
             Background = Brush.Parse(C("#F21E1F22", "#FFFFFFFF")), BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Center,
@@ -96,7 +96,7 @@ public partial class MainWindow
         Grid.SetColumn(prompt, 1); bar.Children.Add(prompt);
 
         Detach(_search);
-        _search.Background = Brushes.Transparent; _search.BorderThickness = new Thickness(0); _search.Width = double.NaN; _search.Height = 30; _search.FontSize = 12;
+        _search.Background = Brushes.Transparent; _search.BorderThickness = new Thickness(0); _search.Width = double.NaN; _search.Height = 30; _search.FontSize = Schrift.Hilfe;
         _search.VerticalContentAlignment = VerticalAlignment.Center; _search.PlaceholderText = "Suchen …";
         var search = new Border { Width = 138, Height = 32, CornerRadius = new CornerRadius(16), Background = Brush.Parse(C("#991A1A1A", "#CCFFFFFF")), BorderBrush = NavyEdge, BorderThickness = new Thickness(1),
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { new Border { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Child = Ico(Mdi.Magnify, 15, Text) }, Pos(_search, 1) } } };
@@ -109,13 +109,13 @@ public partial class MainWindow
         bell.Click += (_, _) => Show("approvals");
         var cloud = Flat("btn-cloud", Circle(Ico(Mdi.CloudOutline, 17, Text)), "Online-Dienste"); cloud.Padding = new Thickness(0);
         ToolTip.SetTip(cloud, "Online-Dienste und Schlüssel"); cloud.Click += (_, _) => Show("keys");
-        _clock.FontSize = 18; _clock.FontWeight = FontWeight.SemiBold; _clock.HorizontalAlignment = HorizontalAlignment.Right; _clock.Foreground = Text;
-        _date.FontSize = 11; _date.Foreground = Muted; _date.HorizontalAlignment = HorizontalAlignment.Right;
+        _clock.FontSize = Schrift.Abschnitt; _clock.FontWeight = FontWeight.SemiBold; _clock.HorizontalAlignment = HorizontalAlignment.Right; _clock.Foreground = Text;
+        _date.FontSize = Schrift.Hilfe; _date.Foreground = Muted; _date.HorizontalAlignment = HorizontalAlignment.Right;
         var clock = new StackPanel { Name = "desk-clock", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0), Children = { _date, _clock } };
         var user = Flat("btn-user", new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(19), Background = Accent, BorderBrush = Brush.Parse(C("#33FFFFFF", "#22000000")), BorderThickness = new Thickness(1),
-            Child = new TextBlock { Name = "user-initial", Text = Initial(_settings.Name), Foreground = OnAccent, FontSize = 16, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } }, "Benutzer");
+            Child = new TextBlock { Name = "user-initial", Text = Initial(_settings.Name), Foreground = OnAccent, FontSize = Schrift.Zwischentitel, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } }, "Benutzer");
         user.Padding = new Thickness(0);
-        var who = string.IsNullOrWhiteSpace(_settings.Name) ? "Dein Profil" : "Profil: " + _settings.Name;
+        var who = "Profil: " + ProfileName; // T-0816b (D7): derselbe Name wie im Startmenü
         ToolTip.SetTip(user, who + " – Konto und Einstellungen"); Avalonia.Automation.AutomationProperties.SetName(user, who + " – Einstellungen öffnen");
         user.Click += (_, _) => Show("settings");
         var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 14, 0), Children = { HaltButton(), search, bell, cloud, clock, user } };
@@ -158,10 +158,10 @@ public partial class MainWindow
         // Erdkugel mit echten Werten
         var earth = new Image { Source = DesktopPicture("erde"), Stretch = Stretch.UniformToFill, Width = 260, Height = 260, Margin = new Thickness(-70, 0, 0, 120), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, IsHitTestVisible = false,
             OpacityMask = new RadialGradientBrush { GradientStops = { new GradientStop(Colors.Black, 0.6), new GradientStop(Colors.Transparent, 0.72) } } };
-        Control Stat(Control chip, string label, TextBlock value) { value.Foreground = Text; value.FontSize = 12; value.FontWeight = FontWeight.SemiBold; return new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 0, 0, 7), Children = { chip,
-            Pos(new StackPanel { Margin = new Thickness(9, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = label, Foreground = Muted, FontSize = 10.5 }, value } }, 1) } }; }
+        Control Stat(Control chip, string label, TextBlock value) { value.Foreground = Text; value.FontSize = Schrift.Hilfe; value.FontWeight = FontWeight.SemiBold; return new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 0, 0, 7), Children = { chip,
+            Pos(new StackPanel { Margin = new Thickness(9, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = label, Foreground = Muted, FontSize = Schrift.Hilfe }, value } }, 1) } }; }
         var eco = new StackPanel { Children = {
-            new TextBlock { Text = Trendo.Core.Programs.PlainWords.Plain("Trendo Ökosystem"), Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 0, 0, 8) },
+            new TextBlock { Text = Trendo.Core.Programs.PlainWords.Plain("Trendo Ökosystem"), Foreground = Text, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 0, 0, 8) },
             Stat(Chip(Mdi.Wifi, "#29B6F6", "#0277BD", 26), "Verbunden", _ecoDevices),
             Stat(Chip(Mdi.RobotHappy, "#66BB6A", "#2E7D32", 26), Trendo.Core.Programs.PlainWords.Plain("Aktive Agenten"), _ecoAgents),
             Stat(Chip(Mdi.Folder, "#42A5F5", "#1565C0", 26), "Laufende Projekte", _ecoProjects),
@@ -246,7 +246,7 @@ public partial class MainWindow
 
     private Control PinsCard()
     {
-        var head = new TextBlock { Text = "Angeheftet", Foreground = Muted, FontSize = 12, Margin = new Thickness(2, 0, 0, 2) };
+        var head = new TextBlock { Text = "Angeheftet", Foreground = Muted, FontSize = Schrift.Hilfe, Margin = new Thickness(2, 0, 0, 2) };
         _pinsScroll = new ScrollViewer { Name = "pins-scroll", Content = _pinsPanel };
         // Nachprüfung N2: _pinsPanel überlebt jeden Neuaufbau der Spalte – den Größen-Handler nur einmal anmelden, sonst läuft das Einpassen je Neuaufbau einmal mehr
         if (!_pinsSizeHooked)
@@ -303,7 +303,7 @@ public partial class MainWindow
                      ("Visualisieren", () => { _studioFilter = "CORE-08|CORE-05|SPEC-08"; _studioQuery = ""; Show("studios"); }),
                      ("Mehr …", () => Show("apps")) })
         {
-            var b = new Button { Name = "action-" + label.TrimEnd('.', ' ', '…').ToLowerInvariant(), Content = label, Margin = new Thickness(0, 0, 8, 4), Padding = new Thickness(16, 5), CornerRadius = new CornerRadius(14), FontSize = 12,
+            var b = new Button { Name = "action-" + label.TrimEnd('.', ' ', '…').ToLowerInvariant(), Content = label, Margin = new Thickness(0, 0, 8, 4), Padding = new Thickness(16, 5), CornerRadius = new CornerRadius(14), FontSize = Schrift.Hilfe,
                 Foreground = Text, Background = Brush.Parse(C("#991A1A1A", "#CCFFFFFF")), BorderBrush = Edge, BorderThickness = new Thickness(1) };
             b.Click += (_, _) => go();
             Hover(b); chips.Children.Add(b);
@@ -346,8 +346,8 @@ public partial class MainWindow
         void Add(Border c, string key) { c.Name = key; c.IsVisible = TileShown(key); sp.Children.Add(c); } // E12: „Einfach“ blendet die Spalte aus, „Startbildschirm anpassen“ holt sie zurück
         Control Line(Control chip, string title, string sub, Control right) => new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(0, 0, 0, 6), Children = { chip,
             Pos(new StackPanel { Margin = new Thickness(9, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Children = {
-                new TextBlock { Text = title, Foreground = Text, FontSize = 11.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = sub, Foreground = Muted, FontSize = 9.5, TextTrimming = TextTrimming.CharacterEllipsis } } }, 1), Pos(right, 2) } };
+                new TextBlock { Text = title, Foreground = Text, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Text = sub, Foreground = Muted, FontSize = Schrift.Hilfe, TextTrimming = TextTrimming.CharacterEllipsis } } }, 1), Pos(right, 2) } };
 
         // KI-Router: welche KI arbeitet – echt
         var router = new StackPanel { Children = { Head(Trendo.Core.Programs.PlainWords.Plain("KI-Router"), "Passende KI je Aufgabe", null, Mdi.Brain),
@@ -368,17 +368,17 @@ public partial class MainWindow
         }
         var devices = new StackPanel { Children = { Head("Geräte", null, allD, Mdi.Monitor),
             new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = { Chip(Mdi.Monitor, "#42A5F5", "#1565C0", 30),
-                Pos(new StackPanel { Margin = new Thickness(9, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = "Dieser PC", Foreground = Text, FontSize = 11.5, FontWeight = FontWeight.SemiBold }, new TextBlock { Text = "Windows · Arbeitsplatz", Foreground = Muted, FontSize = 9.5 } } }, 1),
+                Pos(new StackPanel { Margin = new Thickness(9, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = "Dieser PC", Foreground = Text, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold }, new TextBlock { Text = "Windows · Arbeitsplatz", Foreground = Muted, FontSize = Schrift.Hilfe } } }, 1),
                 Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, Children = { _sysDot, _sysState } }, 2) } },
             rings,
             DevLink("dev-handy", "handy", Chip(Mdi.Cellphone, "#80DEEA", "#00838F", 30), "Handy", "Per Kabel oder WLAN koppeln"),
             DevLink("dev-pi", "verbund", Chip(Mdi.Raspberry, "#FF8A80", "#C62828", 30), "Raspberry Pi", "Geräteverbund einrichten") } };
-        _sysState.FontSize = 10.5;
+        _sysState.FontSize = Schrift.Hilfe;
         Add(Glass2(devices, 10), "widget-system");
 
         // Agenten Live: Rollen mit echtem Stand aus dem Agenten-Zentrum
         var allA = SmallOutline("btn-all-agents", "Alle anzeigen"); allA.Click += (_, _) => Show("ki-rollen");
-        _agentsCount.FontSize = 10.5; _agentsCount.Foreground = Muted;
+        _agentsCount.FontSize = Schrift.Hilfe; _agentsCount.Foreground = Muted;
         Detach(_agentRows);
         var agentsHead = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { Head(Trendo.Core.Programs.PlainWords.Plain("Agenten Live"), null, null, Mdi.RobotHappy), Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _agentsCount, allA } }, 1) } };
         Add(Glass2(new StackPanel { Children = { agentsHead, _agentRows } }, 10), "widget-agenten");
@@ -394,16 +394,16 @@ public partial class MainWindow
             sw.IsCheckedChanged += (_, _) => SetOnDesktop(fid, sw.IsChecked == true);
             mgr.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(0, 0, 0, 2), Children = {
                 new Ellipse { Width = 7, Height = 7, Fill = Brush.Parse(sw.IsChecked == true ? "#4ADE80" : "#64748B"), VerticalAlignment = VerticalAlignment.Center },
-                Pos(new TextBlock { Text = name, Foreground = Text, FontSize = 11, Margin = new Thickness(9, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }, 1), Pos(sw, 2) } });
+                Pos(new TextBlock { Text = name, Foreground = Text, FontSize = Schrift.Hilfe, Margin = new Thickness(9, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }, 1), Pos(sw, 2) } });
         }
         Add(Glass2(mgr, 10), "widget-studiomanager");
 
         // Open Source: mitgelieferte freie Programme – echt gezählt
         var progs = SmallOutline("btn-oss-programs", "Programme ansehen"); progs.Click += (_, _) => Show("components");
-        _ossCount.FontSize = 11.5; _ossCount.Foreground = Text; _ossCount.FontWeight = FontWeight.SemiBold;
+        _ossCount.FontSize = Schrift.Hilfe; _ossCount.Foreground = Text; _ossCount.FontWeight = FontWeight.SemiBold;
         Add(Glass2(new StackPanel { Children = { Head(Trendo.Core.Programs.PlainWords.Plain("Open Source"), null, progs, Mdi.CodeTags),
             new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { Chip(Mdi.Apps, "#7FD3FF", "#3F6BFF", 30),
-                Pos(new StackPanel { Margin = new Thickness(9, 0, 0, 0), Children = { _ossCount, new TextBlock { Text = "Freie Programme aus dem Vollpaket, ohne Download", Foreground = Muted, FontSize = 9.5, TextWrapping = TextWrapping.Wrap } } }, 1) } } } }, 10), "widget-github");
+                Pos(new StackPanel { Margin = new Thickness(9, 0, 0, 0), Children = { _ossCount, new TextBlock { Text = "Freie Programme aus dem Vollpaket, ohne Download", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap } } }, 1) } } } }, 10), "widget-github");
         foreach (var (c, tech) in new[] { ("widget-ki", "KI-Router"), ("widget-agenten", "Agenten Live"), ("widget-studiomanager", "Studio Manager"), ("widget-github", "Open Source") })
             if (sp.Children.OfType<Control>().FirstOrDefault(x => x.Name == c) is { } wc) ToolTip.SetTip(wc, "Fachwort: " + tech); // E10
         var right = new ScrollViewer { Name = "right-scroll", Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
@@ -428,10 +428,10 @@ public partial class MainWindow
         var bg = new Ellipse { Width = 46, Height = 46, Stroke = Brush.Parse(C("#2AFFFFFF", "#22000000")), StrokeThickness = 4 };
         var arc = new Arc { Width = 46, Height = 46, StrokeThickness = 4, StartAngle = -90, SweepAngle = 0, StrokeLineCap = PenLineCap.Round,
             Stroke = Accent }; // T-0816 (D4): ruhiger Goldbogen ohne Leuchtring
-        var val = new TextBlock { Name = "metric-" + key.ToLowerInvariant(), Text = "…", Foreground = Text, FontSize = 10.5, HorizontalAlignment = HorizontalAlignment.Center };
+        var val = new TextBlock { Name = "metric-" + key.ToLowerInvariant(), Text = "…", Foreground = Text, FontSize = Schrift.Hilfe, HorizontalAlignment = HorizontalAlignment.Center };
         _rings[key] = (arc, val);
         return new Grid { Name = "ring-" + key.ToLowerInvariant(), Width = 50, Height = 50, Children = { new Ellipse { Width = 46, Height = 46, Fill = Brush.Parse(C("#661A1A1A", "#E6FFFFFF")) }, bg, arc,
-            new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = key, Foreground = Muted, FontSize = 8.5, HorizontalAlignment = HorizontalAlignment.Center }, val } } } };
+            new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = key, Foreground = Muted, FontSize = Schrift.Hilfe, HorizontalAlignment = HorizontalAlignment.Center }, val } } } };
     }
 
     private void SetRing(string k, double? v, string? detail)
@@ -448,7 +448,7 @@ public partial class MainWindow
     private void RefreshDesk()
     {
         var ki = _kiInput.IsEnabled;
-        void Set(TextBlock b, string text, bool on) { b.Text = text; b.FontSize = 9.5; b.FontWeight = FontWeight.SemiBold; b.Padding = new Thickness(7, 2); b.Foreground = Brush.Parse(on ? "#4ADE80" : "#C9D6EA"); if (b.Parent is Border p) p.Background = Brush.Parse(on ? "#2622C55E" : "#22FFFFFF"); }
+        void Set(TextBlock b, string text, bool on) { b.Text = text; b.FontSize = Schrift.Hilfe; b.FontWeight = FontWeight.SemiBold; b.Padding = new Thickness(7, 2); b.Foreground = Brush.Parse(on ? "#4ADE80" : "#C9D6EA"); if (b.Parent is Border p) p.Background = Brush.Parse(on ? "#2622C55E" : "#22FFFFFF"); }
         Set(_routerLocal, ki ? "Aktiv" : "Einrichten", ki);
         var large = _deps.HasModel(DependencyCatalog.LargeModel);
         Set(_routerLarge, large ? "Bereit" : "Optional", large);
@@ -463,10 +463,10 @@ public partial class MainWindow
             var (state, on) = last?.State switch { AgentTaskState.Laeuft => ("Aktiv", true), AgentTaskState.WartetAufFreigabe => ("Freigabe", false), AgentTaskState.Fertig or AgentTaskState.Gespeichert => ("Fertig", true), _ => ("Bereit", false) };
             _agentRows.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = {
                 new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = Brush.Parse("#FF2E2F33"), BorderBrush = Edge, BorderThickness = new Thickness(1),
-                    Child = new TextBlock { Text = role.Name[..1], Foreground = Text, FontSize = 11, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } },
+                    Child = new TextBlock { Text = role.Name[..1], Foreground = Text, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } },
                 Pos(new StackPanel { Margin = new Thickness(9, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Children = {
-                    new TextBlock { Text = role.Name, Foreground = Text, FontSize = 11, FontWeight = FontWeight.SemiBold },
-                    new TextBlock { Text = last?.Goal is { Length: > 0 } g ? g : role.Does, Foreground = Muted, FontSize = 9.5, TextTrimming = TextTrimming.CharacterEllipsis } } }, 1),
+                    new TextBlock { Text = role.Name, Foreground = Text, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold },
+                    new TextBlock { Text = last?.Goal is { Length: > 0 } g ? g : role.Does, Foreground = Muted, FontSize = Schrift.Hilfe, TextTrimming = TextTrimming.CharacterEllipsis } } }, 1),
                 Pos(Pill(StateBadge("agent-state-" + id, state, on)), 2) } });
         }
         var included = DependencyCatalog.All.Where(c => c.Mode == DeliveryMode.Included).ToList();
@@ -495,7 +495,7 @@ public partial class MainWindow
         }
         if (list.Count == 0)
         {
-            var b = new Button { Name = "btn-first-project", Content = "＋ Erstes Projekt anlegen", FontSize = 12.5, Padding = new Thickness(14, 7), CornerRadius = new CornerRadius(8),
+            var b = new Button { Name = "btn-first-project", Content = "＋ Erstes Projekt anlegen", FontSize = Schrift.Text, Padding = new Thickness(14, 7), CornerRadius = new CornerRadius(8),
                 Background = Brush.Parse(C("#CC1E1F22", "#E6FFFFFF")), Foreground = Text, BorderBrush = Brush.Parse(C("#33FFFFFF", "#26000000")), BorderThickness = new Thickness(1) };
             ToolTip.SetTip(b, "Ein Projekt sammelt alles zu einer Sache – Texte, Bilder, Videos.");
             b.Click += (_, _) => Show("projects");
@@ -512,15 +512,15 @@ public partial class MainWindow
                 face.Children.Add(new Border { Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0.2, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
                     GradientStops = { new GradientStop(Color.Parse("#00040A18"), 0), new GradientStop(Color.Parse("#F0040A18"), 1) } } });
                 face.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10, 0, 8, 8), Children = {
-                    new TextBlock { Text = p.Name, Foreground = Brushes.White, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
-                    new TextBlock { Text = $"Angelegt {p.CreatedAt:dd.MM.yyyy}", Foreground = Brush.Parse("#C9D6EA"), FontSize = 10 } } });
+                    new TextBlock { Text = p.Name, Foreground = Brushes.White, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
+                    new TextBlock { Text = $"Angelegt {p.CreatedAt:dd.MM.yyyy}", Foreground = Brush.Parse("#C9D6EA"), FontSize = Schrift.Hilfe } } });
                 var card = new Button { Name = "project-open-" + p.Id, Width = 176, Height = 84, Padding = new Thickness(0), CornerRadius = new CornerRadius(8), ClipToBounds = true, Background = Brushes.Transparent,
                     BorderBrush = Edge, BorderThickness = new Thickness(1), HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch, Content = face };
                 ToolTip.SetTip(card, "Projekte öffnen"); Avalonia.Automation.AutomationProperties.SetName(card, $"{p.Name} öffnen");
                 card.Click += (_, _) => Show("projects");
                 Hover(card); _deskProjects.Children.Add(card);
                 // dieselben Projekte auch in der bisherigen Liste (z. B. für andere Seiten)
-                _projectsPanel.Children.Add(new TextBlock { Text = p.Name, Foreground = Text, FontSize = 12 });
+                _projectsPanel.Children.Add(new TextBlock { Text = p.Name, Foreground = Text, FontSize = Schrift.Hilfe });
             }
         }
         RefreshPins();

@@ -1,0 +1,136 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0816b D7: „Angeheftet“ steht als Raster oben, darunter „Alle“; Profil heißt in jedem Stil gleich und ohne Personennamen [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\T0816bDesignUiTests.cs(258,0): at Trendo.App.Tests.T0816bDesign_Ui.D7_Raster_oben_und_einheitlicher_Profilname()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b D8: In jeder Knopfzeile (Medien, Downloads, Einstellungen) haben alle Textknöpfe (und Auswahllisten daneben) dieselbe Höhe aus 28/32/40 [FAIL]
+      Medien: Zeile Urlaubsvideo mit Musik schneiden=22 | Foto aufhellen und zuschneiden=22 | Untertitel erzeugen=22
+      Medien: Zeile Team=18 | Mehr=18
+      Medien: Zeile Geräusche & Effekte=18 | Sprache zu Text=18 | Bilder verbessern=18 | Musik=18
+      Medien: Zeile Medien bearbeiten=22 | Videoschnitt=22 | Bildbearbeitung=22 | Audio bearbeiten=22
+      Medien: Zeile media-undo=26 | media-redo=26
+      Medien: Zeile Stapel starten=22 | Dateien wählen …=22 | Ausgabeordner …=22 | Ordner öffnen=28
+      downloads: Zeile Herunterladen=26 | dlm-parallel=32
+      downloads: Zeile Im Standard-Browser öffnen=29 | In Microsoft Edge=29 | In Google Chrome=29
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      downloads: Zeile Öffnen=20 | Ordner=20
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816bDesignUiTests.cs(117,0): at Trendo.App.Tests.T0816bDesign_Ui.D8_eine_Knopfhoehe_je_Zeile()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b D6: KI-Zeile ist einzeilig und höchstens 36 px hoch; ihre Knöpfe (Los, KI-Menü) bleiben [FAIL]
+      KI-Zeile 96 px hoch (Ziel höchstens 36)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816bDesignUiTests.cs(143,0): at Trendo.App.Tests.T0816bDesign_Ui.D6_KI_Zeile_kompakt()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b D7: „Anheften“ und „Auf den Desktop“ erscheinen erst beim Überfahren – und stehen im Kontextmenü (Umschalt+F10) [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 0
+      Actual:   1
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816bDesignUiTests.cs(227,0): at Trendo.App.Tests.T0816bDesign_Ui.D7_Aktionen_beim_Ueberfahren_und_im_Kontextmenue()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b D6: KI-Zeile einklappen gibt Platz frei, bleibt nach Neustart eingeklappt und kommt über die Titelleiste vollständig zurück [FAIL]
+      Assert.NotNull() Failure: Value is null
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816bDesignUiTests.cs(156,0): at Trendo.App.Tests.T0816bDesign_Ui.D6_KI_Zeile_einklappbar_und_gemerkt()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b D5: Hülle, Startmenü und Einstellungen nutzen nur die sechs Schriftstufen (12/13/15/18/24/32), 11 nur in Leiste und Dock [FAIL]
+      237 Texte außerhalb der Skala:
+      Startseite: „Auftrag oder Frage eingeben“ 14 px (PART_ContentPresenter)
+      Startseite: „Not-Stopp“ 12,5 px (PART_ContentPresenter)
+      Startseite: „Sa, 5. Dez. 2026“ 11 px (desk-clock)
+      Startseite: „Dein Trendo“ 12,5 px (widget-eco)
+      Startseite: „Verbunden“ 10,5 px (widget-eco)
+      Startseite: „Aktive KI-Helfer“ 10,5 px (widget-eco)
+      Startseite: „Laufende Projekte“ 10,5 px (widget-eco)
+      Startseite: „System-Status“ 10,5 px (widget-eco)
+      Startseite: „＋ Erstes Projekt anlegen“ 12,5 px (PART_ContentPresenter)
+      Startseite: „Dateien“ 10 px (PART_ContentPresenter)
+      Startseite: „Downloads“ 8,5 px (PART_ContentPresenter)
+      Startseite: „Trendo KI“ 8,5 px (PART_ContentPresenter)
+      Startseite: „Einstellungen“ 8,5 px (PART_ContentPresenter)
+      Startseite: „Hinzufügen“ 8,5 px (PART_ContentPresenter)
+      Startseite: „Webseite“ 8,7 px (PART_ContentPresenter)
+      Startseite: „Papierkorb“ 8,5 px (PART_ContentPresenter)
+      Startseite: „Welche KI hilft“ 14,5 px (widget-ki)
+      Startseite: „Passende KI je Aufgabe“ 10,5 px (widget-ki)
+      Startseite: „Trendo KI (lokal)“ 11,5 px (widget-ki)
+      Startseite: „Läuft auf diesem PC, ohne Internet“ 9,5 px (widget-ki)
+      Startseite: „Einrichten“ 9,5 px (widget-ki)
+      Startseite: „Großes Modell (3B)“ 11,5 px (widget-ki)
+      Startseite: „Besseres Deutsch, ab 16 GB RAM“ 9,5 px (widget-ki)
+      Startseite: „Optional“ 9,5 px (widget-ki)
+      Startseite: „Kostenlimit 0 €“ 11,5 px (widget-ki)
+      Startseite: „Keine kostenpflichtige KI“ 9,5 px (widget-ki)
+      Startseite: „Aktiv“ 9,5 px (widget-ki)
+      Startseite: „Geräte“ 14,5 px (widget-system)
+      Startseite: „Alle anzeigen“ 11 px (PART_ContentPresenter)
+      Startseite: „Dieser PC“ 11,5 px (widget-system)
+      Startseite: „Windows · Arbeitsplatz“ 9,5 px (widget-system)
+      Startseite: „CPU“ 8,5 px (ring-cpu)
+      Startseite: „RAM“ 8,5 px (ring-ram)
+      Startseite: „SSD“ 8,5 px (ring-ssd)
+      Startseite: „GPU“ 8,5 px (ring-gpu)
+      Startseite: „Handy“ 11,5 px (PART_ContentPresenter)
+      Startseite: „Per Kabel oder WLAN koppeln“ 9,5 px (PART_ContentPresenter)
+      Startseite: „Raspberry Pi“ 11,5 px (PART_ContentPresenter)
+      Startseite: „Geräteverbund einrichten“ 9,5 px (PART_ContentPresenter)
+      Startseite: „KI-Helfer bei der Arbeit“ 14,5 px (widget-agenten)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816bDesignUiTests.cs(66,0): at Trendo.App.Tests.T0816bDesign_Ui.D5_Schriftstufen_in_der_Huelle()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b D7: Startmenü höchstens 760 px breit und vollständig über der Leiste [FAIL]
+      Breite 1100
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816bDesignUiTests.cs(211,0): at Trendo.App.Tests.T0816bDesign_Ui.D7_Breite_und_Lage()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b D6: Der Seitenname steht nur einmal (Titelleiste) – nicht noch einmal groß im Inhalt (Medien, Einstellungen) [FAIL]
+      „Einstellungen“ steht 2× zusätzlich im Inhalt (18, page-title)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816bDesignUiTests.cs(133,0): at Trendo.App.Tests.T0816bDesign_Ui.D6_Titel_nur_einmal()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b D6: Der Inhalt eines Studio-Fensters beginnt mindestens 60 px höher als vorher (Kopf ohne Karte, KI-Zeile einzeilig) [FAIL]
+      Reiter beginnen 288 px unter der Titelleiste (vorher 288)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816bDesignUiTests.cs(200,0): at Trendo.App.Tests.T0816bDesign_Ui.D6_mehr_Platz_fuer_Inhalt()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+      Output:
+        Messung D6: Reiter 288 px unter der Titelleiste (vorher 288), gewonnen 0 px
+  Finished:    Trendo.App.Tests (ID = '5a4eb44aedb5f80bca46b243e91ccd1e6d53bec44f8eed27d425edacf5b05747')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 9, Errors: 0, Failed: 9, Skipped: 0, Not Run: 0, Time: 9,135s

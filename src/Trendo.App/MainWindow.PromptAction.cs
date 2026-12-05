@@ -239,7 +239,7 @@ public partial class MainWindow
             TextWrapping = TextWrapping.Wrap,
             MinHeight = 32,
             MaxHeight = 72,
-            FontSize = 14,
+            FontSize = Schrift.Text,
             VerticalAlignment = VerticalAlignment.Center
         };
         AutomationProperties.SetName(box, "Auftrag an dieses Studio");
@@ -251,13 +251,13 @@ public partial class MainWindow
         var liveThumb = new ContentControl { Name = "assist-live" };
         DispatcherTimer? liveTimer = null;
         if (key is not null && _assistTyped.TryGetValue(key, out var typed)) box.Text = typed.Prompt;
-        var status = new TextBlock { Name = "auftrag-status", Text = "Noch nicht gestartet", Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 220 };
+        var status = new TextBlock { Name = "auftrag-status", Text = "Noch nicht gestartet", Foreground = Text, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 220 };
         AutomationProperties.SetName(status, "Stand des Auftrags");
-        var preview = new TextBlock { Name = "auftrag-vorschau", Text = "Noch keine Vorschau.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxHeight = 36, TextTrimming = TextTrimming.CharacterEllipsis };
+        var preview = new TextBlock { Name = "auftrag-vorschau", Text = "Noch keine Vorschau.", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap, MaxHeight = 36, TextTrimming = TextTrimming.CharacterEllipsis };
         AutomationProperties.SetName(preview, "Vorschau");
-        var detail = new TextBlock { Name = "auftrag-detail", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false };
-        var pro = new TextBlock { Name = "auftrag-profi", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false };
-        var docNote = new TextBlock { Name = "auftrag-nicht-im-dokument", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false }; // T-0707
+        var detail = new TextBlock { Name = "auftrag-detail", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap, IsVisible = false };
+        var pro = new TextBlock { Name = "auftrag-profi", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap, IsVisible = false };
+        var docNote = new TextBlock { Name = "auftrag-nicht-im-dokument", Foreground = Text, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap, IsVisible = false }; // T-0707
         var proOn = false;
         StudioExecutionResult? last = null;
         var ability = P(CapabilityCatalog.UiLine(studio, PromptFlow.Adapters) + " Cloud-KI ist aus.", null, 12);
@@ -574,45 +574,77 @@ public partial class MainWindow
         if (StudioTools.Required.ContainsKey(studio)) menu.Add(AddHubButton(studio));
         // V4 (T-0663): ohne Seite (3D-Spalte) steht das KI-Menü oben rechts – hier kein zweites „KI ▾“
         if (menu.Count > 0 && (key is not null || !KiMenuTop("3d"))) buttons.Children.Add(KiMenu(menu, drop));
-        var spark = new TextBlock { Text = "✨", FontSize = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(4, 0, 0, 0) };
+        // T-0816b (D6): einzeilige, kompakte KI-Zeile (36 px) – ruhiges Linien-Symbol statt Emoji, einklappbar je Studio (Zustand gemerkt), Vorschläge als Klappliste unter dem Feld
+        var spark = new Border { Name = "auftrag-symbol", Width = 20, VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(4, 0, 0, 0), Child = Ico(Mdi.StarFourPoints, 14, Muted) };
         ToolTip.SetTip(spark, "Sag der Trendo KI in deinen Worten, was dieses Studio für dich tun soll.");
-        box.MaxHeight = 64; box.MinHeight = 34;
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), ColumnSpacing = 8 };
-        Grid.SetColumn(spark, 0);
-        Grid.SetColumn(box, 1);
-        Grid.SetColumn(buttons, 2);
-        Grid.SetColumn(status, 3);
+        box.MaxHeight = Raster.Knopf; box.MinHeight = Raster.Knopf; box.Height = Raster.Knopf; box.TextWrapping = TextWrapping.NoWrap; box.VerticalContentAlignment = VerticalAlignment.Center;
+        var collapsed = key is not null && KiBarCollapsed(studio);
+        var fold = new Button { Name = "auftrag-einklappen", Width = Raster.KnopfKlein, Height = Raster.KnopfKlein, Padding = new Avalonia.Thickness(0), Background = Brushes.Transparent, BorderThickness = new Avalonia.Thickness(0),
+            CornerRadius = new Avalonia.CornerRadius(Raster.EckeKlein), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            Content = Ico(collapsed ? Mdi.ChevronDown : Mdi.ChevronUp, 14, Muted), IsVisible = key is not null };
+        var foldTip = collapsed ? "Ausklappen – die KI-Zeile wieder zeigen" : "Einklappen – KI-Zeile ausblenden, mehr Platz für die Arbeit"; // kurzes Wort am Knopf (Einfach), voller Name für Bildschirmleser
+        ToolTip.SetTip(fold, foldTip); AutomationProperties.SetName(fold, collapsed ? "KI-Zeile zeigen" : "KI-Zeile einklappen");
+        fold.Click += (_, _) => { if (key is not null) { KiBarSetCollapsed(studio, !KiBarCollapsed(studio)); Show(key); } };
+        // Vorschläge (G3) stehen nicht mehr als zweite Zeile da, sondern klappen unter dem Feld auf, solange es den Fokus hat (Pfeil runter wählt sie mit der Tastatur)
+        var chips = (Panel)PromptChipRow(studio, box);
+        chips.Margin = new Avalonia.Thickness(0);
+        var chipPop = new Avalonia.Controls.Primitives.Popup { Name = "auftrag-chips-popup", PlacementTarget = box, Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedLeft, VerticalOffset = 4, IsLightDismissEnabled = false,
+            Child = new Border { Background = GlassStrong, BorderBrush = Edge, BorderThickness = new Avalonia.Thickness(1), CornerRadius = new Avalonia.CornerRadius(Raster.Ecke), Padding = new Avalonia.Thickness(Raster.A8, Raster.A8, Raster.A4, Raster.A4), MaxWidth = 720,
+                Child = new StackPanel { Spacing = Raster.A4, Children = { new TextBlock { Text = "Vorschläge", Foreground = Muted, FontSize = Schrift.Hilfe }, chips } } } };
+        bool InChips() => chipPop.Child is Control pc && pc.IsKeyboardFocusWithin;
+        void SyncChips() => chipPop.IsOpen = chips.IsVisible && chips.Children.Count > 0 && (box.IsFocused || InChips()) && box.IsEffectivelyVisible;
+        box.GotFocus += (_, _) => SyncChips();
+        box.LostFocus += (_, _) => _ui.Post(SyncChips);
+        chips.PropertyChanged += (_, e) => { if (e.Property == Avalonia.Visual.IsVisibleProperty) SyncChips(); };
+        foreach (var c in chips.Children.OfType<Button>()) { c.Height = Raster.KnopfKlein; c.Padding = new Avalonia.Thickness(Raster.A12, 0); c.VerticalContentAlignment = VerticalAlignment.Center; c.LostFocus += (_, _) => _ui.Post(SyncChips); }
+        box.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+        {
+            if (e.Key == Key.Down && chipPop.IsOpen && chips.Children.OfType<Button>().FirstOrDefault() is { } first) { first.Focus(NavigationMethod.Tab); e.Handled = true; }
+            else if (e.Key == Key.Escape && chipPop.IsOpen) { chipPop.IsOpen = false; e.Handled = true; }
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        var row = new Grid { Name = "auftrag-zeile", ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto,Auto"), ColumnSpacing = Raster.A8, Height = Raster.Knopf };
+        Grid.SetColumn(fold, 0);
+        Grid.SetColumn(spark, 1);
+        Grid.SetColumn(box, 2);
+        Grid.SetColumn(buttons, 3);
+        Grid.SetColumn(status, 4);
+        row.Children.Add(fold);
         row.Children.Add(spark);
         row.Children.Add(box);
         row.Children.Add(buttons);
         row.Children.Add(status);
+        row.Children.Add(chipPop);
+        foreach (var b in buttons.Children.OfType<Button>()) { b.Height = Raster.Knopf; b.MinHeight = 0; b.Padding = new Avalonia.Thickness(b.Padding.Left, 0, b.Padding.Right, 0); b.HorizontalContentAlignment = HorizontalAlignment.Center; b.VerticalContentAlignment = VerticalAlignment.Center; }
         // Mac/GNOME: die KI-Zeile ist zugleich die Titelleiste des Studio-Fensters (Ampel links bzw. Schließen rechts, Titel, ziehbar)
         if (key is not null && _style is "mac" or "linux")
         {
             var newPage = _unifiedPages.Add(key);
-            var winTitle = new TextBlock { Name = "head-title", Text = WindowOfPage(key)?.Title ?? PageTitle(key) /* T-0816: Titel = sichtbarer Inhalt („Projekte“), nicht der Modulname */, FontWeight = FontWeight.Bold, FontSize = 13, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(4, 0, 8, 0), MaxWidth = 260, TextTrimming = TextTrimming.CharacterEllipsis };
+            var winTitle = new TextBlock { Name = "head-title", Text = WindowOfPage(key)?.Title ?? PageTitle(key) /* T-0816: Titel = sichtbarer Inhalt („Projekte“), nicht der Modulname */, FontWeight = FontWeight.Bold, FontSize = Schrift.Text, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(4, 0, 8, 0), MaxWidth = 260, TextTrimming = TextTrimming.CharacterEllipsis };
             var caps = OsHeaderCaps(key);
             // Zurück zur vorigen Seite im Fenster (sonst in der weggefallenen Titelleiste)
             var backWin = WindowOfPage(key);
-            var hb = new Button { Name = "head-back", Content = "‹", FontSize = 18, Width = 30, Height = 30, Padding = new Avalonia.Thickness(0, -3, 0, 0), Background = Brushes.Transparent, BorderThickness = new Avalonia.Thickness(0), CornerRadius = new Avalonia.CornerRadius(6),
+            var hb = new Button { Name = "head-back", Content = "‹", FontSize = Schrift.Abschnitt, Width = 30, Height = 30, Padding = new Avalonia.Thickness(0, -3, 0, 0), Background = Brushes.Transparent, BorderThickness = new Avalonia.Thickness(0), CornerRadius = new Avalonia.CornerRadius(6),
                 Foreground = Text, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, IsEnabled = backWin?.CanGoBack ?? false, VerticalAlignment = VerticalAlignment.Center };
             ToolTip.SetTip(hb, "Zurück"); hb.Click += (_, _) => { if (WindowOfPage(key) is { } bw) GoBack(bw.Id); };
             // T-0816 (Gegenprüfung, KANN): ohne vorige Seite wie im System nur blass – kein grauer Kasten mit grauer Schrift (Fluent-Vorlage „deaktiviert“)
             hb.Styles.Add(new Avalonia.Styling.Style(x => x.OfType<Button>().Class(":disabled").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>())
                 { Setters = { new Avalonia.Styling.Setter(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Brushes.Transparent), new Avalonia.Styling.Setter(Avalonia.Controls.Presenters.ContentPresenter.ForegroundProperty, Muted) } });
             caps = _style == "mac" ? new StackPanel { Orientation = Orientation.Horizontal, Children = { caps, hb } } : caps;
-            row.ColumnDefinitions = new ColumnDefinitions(_style == "mac" ? "Auto,Auto,Auto,*,Auto,Auto" : "Auto,Auto,*,Auto,Auto,Auto");
-            if (_style == "mac") { Grid.SetColumn(caps, 0); Grid.SetColumn(winTitle, 1); Grid.SetColumn(spark, 2); Grid.SetColumn(box, 3); Grid.SetColumn(buttons, 4); Grid.SetColumn(status, 5); }
-            else { Grid.SetColumn(winTitle, 0); Grid.SetColumn(spark, 1); Grid.SetColumn(box, 2); Grid.SetColumn(buttons, 3); Grid.SetColumn(status, 4); Grid.SetColumn(caps, 5); }
+            row.ColumnDefinitions = new ColumnDefinitions(_style == "mac" ? "Auto,Auto,Auto,Auto,*,Auto,Auto" : "Auto,Auto,Auto,*,Auto,Auto,Auto");
+            if (_style == "mac") { Grid.SetColumn(caps, 0); Grid.SetColumn(winTitle, 1); Grid.SetColumn(fold, 2); Grid.SetColumn(spark, 3); Grid.SetColumn(box, 4); Grid.SetColumn(buttons, 5); Grid.SetColumn(status, 6); }
+            else { Grid.SetColumn(winTitle, 0); Grid.SetColumn(fold, 1); Grid.SetColumn(spark, 2); Grid.SetColumn(box, 3); Grid.SetColumn(buttons, 4); Grid.SetColumn(status, 5); Grid.SetColumn(caps, 6); }
             row.Children.Add(caps);
             if (_style == "linux") { var tl = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { hb, winTitle } }; Grid.SetColumn(tl, 0); row.Children.Add(tl); }
             else row.Children.Add(winTitle);
+            // eingeklappt: nur Titel, Fensterknöpfe und der Knopf zum Ausklappen – die Leiste bleibt die Titelleiste des Fensters
+            if (collapsed) { spark.IsVisible = false; box.IsVisible = false; buttons.IsVisible = false; status.IsVisible = false; }
             var head = new Border
             {
-                Name = "auftrag-leiste", Background = Brush.Parse(_style == "mac" ? (_theme == "hell" ? "#FFECECEC" : "#FF2A2A2C") : (_theme == "hell" ? "#FFEBEBED" : "#FF2E2E32")),
-                BorderBrush = Edge, BorderThickness = new Avalonia.Thickness(0, 0, 0, 1), Padding = new Avalonia.Thickness(10, 6), Margin = new Avalonia.Thickness(0, 0, 0, 6),
-                Child = new StackPanel { Spacing = 4, Children = { row, PromptChipRow(studio, box), preview, liveThumb, AssistAttached(key, assistHost), docNote, detail, pro } }
+                Name = "auftrag-leiste", Tag = studio, Background = Brush.Parse(_style == "mac" ? (_theme == "hell" ? "#FFECECEC" : "#FF2A2A2C") : (_theme == "hell" ? "#FFEBEBED" : "#FF2E2E32")),
+                BorderBrush = Edge, BorderThickness = new Avalonia.Thickness(0, 0, 0, 1), Padding = new Avalonia.Thickness(10, 2), Margin = new Avalonia.Thickness(0, 0, 0, Raster.A4),
+                Child = KiStack(row, preview, liveThumb, AssistAttached(key, assistHost), docNote, detail, pro)
             };
+            if (collapsed) head.Classes.Add("eingeklappt");
             ability.IsVisible = false; // wie im System: keine Zusatzzeile über der Titelleiste (steht im Tooltip)
             ToolTip.SetTip(box, ability.Text);
             preview.IsVisible = false; // Vorschau-Zeile erst, wenn es eine Vorschau gibt – die Leiste bleibt einzeilig wie eine Titelleiste
@@ -621,16 +653,57 @@ public partial class MainWindow
             if (newPage) _ui.Post(LayoutWindows); // Titelleiste des Fensters ausblenden
             return head;
         }
-        return new Border
+        var bar = new Border
         {
             Name = "auftrag-leiste",
-            Background = TileBg,
-            BorderBrush = Edge,
-            BorderThickness = new Avalonia.Thickness(1),
-            CornerRadius = new Avalonia.CornerRadius(12),
-            Padding = new Avalonia.Thickness(8, 6),
-            Margin = new Avalonia.Thickness(0, 0, 0, 6),
-            Child = new StackPanel { Spacing = 4, Children = { ability, row, PromptChipRow(studio, box), preview, liveThumb, AssistAttached(key, assistHost), docNote, detail, pro } } // G3: Vorschlags-Chips
+            Tag = studio,
+            // T-0816b (D6): keine Karte über der Seite – eine flache Zeile ohne Rahmen; die Seite darunter hat ihren eigenen Rand
+            Background = Brushes.Transparent,
+            BorderThickness = new Avalonia.Thickness(0),
+            Padding = new Avalonia.Thickness(Raster.A4, 2),
+            Margin = new Avalonia.Thickness(0, 0, 0, Raster.A4),
+            IsVisible = !collapsed,
+            Child = KiStack(ability, row, preview, liveThumb, AssistAttached(key, assistHost), docNote, detail, pro)
         };
+        if (collapsed) bar.Classes.Add("eingeklappt"); // eingeklappt: der Knopf „KI-Zeile“ in der Titelleiste des Fensters holt sie zurück (PresentPage)
+        return bar;
+    }
+
+    /// <summary>T-0816b (D6): Inhalt der KI-Zeile ohne leere Abstände – leere Ablagen (Live-Vorschau, Assistent) nehmen keinen Platz, solange sie nichts zeigen;
+    /// Zusatzzeilen (Vorschau, Stand, Profi) bekommen ihren Abstand selbst. So bleibt die Zeile im Ruhezustand genau eine Knopfhöhe hoch.</summary>
+    static StackPanel KiStack(params Control[] items)
+    {
+        var sp = new StackPanel { Spacing = 0 };
+        foreach (var c in items)
+        {
+            if (c is ContentControl cc && c is not Button)
+            {
+                cc.Margin = new Avalonia.Thickness(0, Raster.A4, 0, 0);
+                cc.IsVisible = cc.Content is not null;
+                cc.PropertyChanged += (_, e) => { if (e.Property == ContentControl.ContentProperty) cc.IsVisible = cc.Content is not null; };
+            }
+            else if (c is TextBlock && sp.Children.Count > 0) c.Margin = new Avalonia.Thickness(c.Margin.Left, c.Margin.Top + Raster.A4, c.Margin.Right, c.Margin.Bottom);
+            sp.Children.Add(c);
+        }
+        return sp;
+    }
+
+    /// <summary>T-0816b (D6): Ist die KI-Zeile in diesem Studio eingeklappt? (Zustand je Studio in den Einstellungen gemerkt)</summary>
+    public bool KiBarCollapsed(string studio) => _settings.KiZeileEingeklappt.Contains(studio, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>T-0816b (D6): KI-Zeile eines Studios ein- oder ausklappen und merken.</summary>
+    public void KiBarSetCollapsed(string studio, bool collapsed)
+    {
+        _settings.KiZeileEingeklappt = [.. _settings.KiZeileEingeklappt.Where(s => !string.Equals(s, studio, StringComparison.OrdinalIgnoreCase)), .. collapsed ? new[] { studio } : []];
+        SaveSettings();
+    }
+
+    /// <summary>T-0816b (D6): Knopf „KI-Zeile“ in der Titelleiste eines Fensters zeigen, solange die Seite darin eine eingeklappte KI-Zeile hat (Trendo- und Windows-Stil).</summary>
+    void SyncKiTitleButton(string windowId, string key, Control content)
+    {
+        if (!_kiTitleButtons.TryGetValue(windowId, out var btn)) return;
+        var folded = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(content).OfType<Border>().FirstOrDefault(b => b.Name == "auftrag-leiste" && b.Classes.Contains("eingeklappt"));
+        btn.IsVisible = folded is not null && _style is not ("mac" or "linux");
+        btn.Tag = folded is null ? null : (folded.Tag as string, key);
     }
 }

@@ -33,7 +33,7 @@ public partial class MainWindow
         var on = _core.Approvals.Halted;
         b.Background = Brush.Parse(on ? "#15803D" : "#DC2626");
         b.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
-            Ico(on ? PlayIcon : StopIcon, 15, Brushes.White), new TextBlock { Text = on ? "Fortsetzen" : "Not-Stopp", FontSize = 12.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Foreground = Brushes.White } } };
+            Ico(on ? PlayIcon : StopIcon, 15, Brushes.White), new TextBlock { Text = on ? "Fortsetzen" : "Not-Stopp", FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Foreground = Brushes.White } } };
         var tip = on ? "Not-Stopp ist aktiv: nichts wird freigegeben oder ausgeführt. Klick setzt fort." : "Not-Stopp: alle Automationen sofort anhalten (Pause-Taste)";
         ToolTip.SetTip(b, tip); Avalonia.Automation.AutomationProperties.SetName(b, on ? "Fortsetzen" : "Not-Stopp");
     }

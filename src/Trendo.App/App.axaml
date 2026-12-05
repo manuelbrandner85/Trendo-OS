@@ -2,6 +2,24 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Trendo.App.App"
              RequestedThemeVariant="Dark">
+    <!-- T-0816b (D5, D8): Schriftstufen und 4/8-Raster als zentrale Ressourcen (dieselben Werte wie Schrift/Raster in Gestaltung.cs).
+         Bedienelemente schreiben in „Text“ (13) statt in der Fluent-Vorgabe 14 – sonst stünden in jeder Zeile zwei Größen. -->
+    <Application.Resources>
+        <x:Double x:Key="ControlContentThemeFontSize">13</x:Double>
+        <x:Double x:Key="Schrift.Leiste">11</x:Double>
+        <x:Double x:Key="Schrift.Hilfe">12</x:Double>
+        <x:Double x:Key="Schrift.Text">13</x:Double>
+        <x:Double x:Key="Schrift.Zwischentitel">15</x:Double>
+        <x:Double x:Key="Schrift.Abschnitt">18</x:Double>
+        <x:Double x:Key="Schrift.Seitentitel">24</x:Double>
+        <x:Double x:Key="Schrift.Startseite">32</x:Double>
+        <x:Double x:Key="Raster.KnopfKlein">28</x:Double>
+        <x:Double x:Key="Raster.Knopf">32</x:Double>
+        <x:Double x:Key="Raster.KnopfGross">40</x:Double>
+        <CornerRadius x:Key="Raster.EckeKlein">6</CornerRadius>
+        <CornerRadius x:Key="Raster.Ecke">10</CornerRadius>
+        <CornerRadius x:Key="Raster.EckeGross">14</CornerRadius>
+    </Application.Resources>
     <Application.Styles>
         <!-- T-0686 (V-03) „Gold statt Blau“: Akzentfarbe der Bedienelemente (Knöpfe der Klasse accent, Schieberegler, Häkchen, Fokusrahmen) ist das Trendo-Gold, nicht das Blau des Systems -->
         <FluentTheme>
@@ -14,13 +32,13 @@
         <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
         <!-- Vorgabe 13.11.2026 „nicht KI-generiert“: eine Schriftfamilie, ruhige Bedienelemente ohne Anheben oder Hüpfen -->
         <Style Selector="TextBox">
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="{StaticResource Raster.EckeKlein}" />
         </Style>
         <Style Selector="ComboBox">
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="{StaticResource Raster.EckeKlein}" />
         </Style>
         <Style Selector="Button">
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="{StaticResource Raster.EckeKlein}" />
         </Style>
         <!-- P4 Dichte „Kompakt“: weniger Innenabstand wie in Explorer oder Outlook -->
         <Style Selector="Window.kompakt Button">

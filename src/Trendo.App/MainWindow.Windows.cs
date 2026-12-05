@@ -88,6 +88,7 @@ public partial class MainWindow
         // Wunsch 03.11.2026: Klick auf einen Knopf baut die Seite neu – die Scrollposition bleibt dabei stehen (vorher sprang sie nach oben)
         var keep = _framePage.TryGetValue(win.Id, out var shown) && shown == key ? ScrollOffsets(fr.Body) : null;
         fr.Title.Text = win.Title; ((DeskFrame)fr.Frame).WindowTitle = win.Title; fr.Body.Content = WithClaudeDock(win.Id, content);
+        SyncKiTitleButton(win.Id, key, content); // T-0816b (D6)
         // T-0710: Menüleiste der Programme außerhalb der Hülle steht in der Titelleiste des Fensters (keine zusätzliche Zeile über der Arbeitsfläche)
         if (fr.Frame.GetLogicalDescendants().OfType<ContentControl>().FirstOrDefault(c => c.Name == "win-menu-" + win.Id) is { } menuSlot) { menuSlot.Content = _titleMenu; FitTitleMenu(menuSlot); }
         _titleMenu = null;
@@ -122,6 +123,8 @@ public partial class MainWindow
     const double NavWindowSeconds = 30;
     private string? _backWindow;
     private readonly Dictionary<string, Button> _backButtons = [];
+    /// <summary>T-0816b (D6): Knopf „KI-Zeile“ je Fenster (sichtbar, solange die KI-Zeile der Seite eingeklappt ist).</summary>
+    private readonly Dictionary<string, Button> _kiTitleButtons = [];
 
     /// <summary>Zurück im Fenster: die vorige Seite erscheint in demselben Fenster (kein neues Fenster).</summary>
     public void GoBack(string id)
@@ -170,24 +173,24 @@ public partial class MainWindow
     {
         var id = w.Id;
         var titleIcon = new ContentControl { Name = "win-icon-" + id, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Content = CalmGlyph(_windowStudio.TryGetValue(id, out var sid) ? sid : ModuleOf(w.Page), 16) }; // S6: Fenstertitel ruhig einfarbig
-        var title = new TextBlock { Name = "win-titletext-" + id, Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+        var title = new TextBlock { Name = "win-titletext-" + id, Foreground = Text, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0), TextTrimming = TextTrimming.CharacterEllipsis };
         var mac = _style == "mac"; var round = _style is "mac" or "linux";
         Button Cap(string name, string glyph, string tip, Action a)
         {
             var b = new Button { Name = name + "-" + id, Content = glyph, Width = 42, Height = 28, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Text,
-                HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, FontSize = 13, CornerRadius = new CornerRadius(name == "win-close" ? 6 : 4), Margin = new Thickness(0, 0, name == "win-close" ? 6 : 0, 0) };
+                HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, FontSize = Schrift.Text, CornerRadius = new CornerRadius(name == "win-close" ? 6 : 4), Margin = new Thickness(0, 0, name == "win-close" ? 6 : 0, 0) };
             if (mac && name is "win-close" or "win-min" or "win-max")
             {
                 // Wie Mac: kleine runde Ampel-Knöpfe (Rot schließen, Gelb minimieren, Grün maximieren), Zeichen erst beim Darüberfahren
                 var col = name switch { "win-close" => "#FF5F57", "win-min" => "#FEBC2E", _ => "#28C840" };
-                b.Width = 14; b.Height = 14; b.CornerRadius = new CornerRadius(7); b.Background = Brush.Parse(col); b.FontSize = 9; b.Foreground = Brush.Parse("#66000000");
+                b.Width = 14; b.Height = 14; b.CornerRadius = new CornerRadius(7); b.Background = Brush.Parse(col); b.FontSize = Schrift.Leiste; b.Foreground = Brush.Parse("#66000000");
                 b.Margin = new Thickness(name == "win-close" ? 12 : 0, 0, 8, 0); b.Content = "";
                 var g = glyph; b.PointerEntered += (_, _) => b.Content = g; b.PointerExited += (_, _) => b.Content = "";
             }
             else if (_style == "windows" && name is "win-close" or "win-min" or "win-max")
             {
                 // Windows 11: 46 × 32 eckig, Schließen beim Darüberfahren rot (#C42B1C) mit weißem Zeichen
-                b.Width = 46; b.Height = 32; b.CornerRadius = new CornerRadius(0); b.FontSize = 11; b.Margin = new Thickness(0);
+                b.Width = 46; b.Height = 32; b.CornerRadius = new CornerRadius(0); b.FontSize = Schrift.Leiste; b.Margin = new Thickness(0);
                 b.Content = name switch { "win-close" => "✕", "win-min" => "—", _ => "☐" };
                 var hover = name == "win-close" ? Brush.Parse("#C42B1C") : Brush.Parse(_theme == "hell" ? "#0F000000" : "#0FFFFFFF");
                 b.PointerEntered += (_, _) => { b.Background = hover; if (name == "win-close") b.Foreground = Brushes.White; };
@@ -196,7 +199,7 @@ public partial class MainWindow
             else if (round && name is "win-close" or "win-min" or "win-max")
             {
                 // Wie Linux (GNOME): runde, ruhige Knöpfe rechts
-                b.Width = 24; b.Height = 24; b.CornerRadius = new CornerRadius(12); b.Background = Brush.Parse(_theme == "hell" ? "#14000000" : "#1AFFFFFF"); b.FontSize = 10; b.Margin = new Thickness(0, 0, name == "win-close" ? 10 : 6, 0);
+                b.Width = 24; b.Height = 24; b.CornerRadius = new CornerRadius(12); b.Background = Brush.Parse(_theme == "hell" ? "#14000000" : "#1AFFFFFF"); b.FontSize = Schrift.Leiste; b.Margin = new Thickness(0, 0, name == "win-close" ? 10 : 6, 0);
                 if (_style == "linux" && name != "win-close") b.IsVisible = false; // GNOME zeigt nur „Schließen“ (Doppelklick auf den Titel maximiert)
             }
             ToolTip.SetTip(b, tip); Avalonia.Automation.AutomationProperties.SetName(b, tip); b.Click += (_, _) => a(); return b;
@@ -208,12 +211,19 @@ public partial class MainWindow
         if (mac) { caps.Children.Add(bClose); caps.Children.Add(bMin); caps.Children.Add(bMax); } else { caps.Children.Add(bMin); caps.Children.Add(bMax); caps.Children.Add(bClose); }
         if (_style is "mac" or "linux") { title.TextAlignment = TextAlignment.Center; title.HorizontalAlignment = HorizontalAlignment.Center; }
         // Zurück-Knopf in jedem Fenster (Wunsch 01.11.2026): vorige Seite im selben Fenster, auch mit Alt+← oder der Zurück-Taste der Maus
-        var back = Cap("win-back", "←", "Zurück", () => GoBack(id)); back.Margin = new Thickness(6, 0, 0, 0); back.Width = 34; back.FontSize = 15; back.IsEnabled = w.CanGoBack;
+        var back = Cap("win-back", "←", "Zurück", () => GoBack(id)); back.Margin = new Thickness(6, 0, 0, 0); back.Width = 34; back.FontSize = Schrift.Zwischentitel; back.IsEnabled = w.CanGoBack;
         _backButtons[id] = back;
+        // T-0816b (D6): ist die KI-Zeile der Seite eingeklappt, holt dieser Knopf sie zurück (Symbol + Wort, mit Tastatur erreichbar)
+        var kiBtn = new Button { Name = "win-ki-" + id, IsVisible = false, Height = Raster.KnopfKlein, Padding = new Thickness(Raster.A8, 0), Margin = new Thickness(0, 0, Raster.A8, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(Raster.EckeKlein),
+            VerticalAlignment = VerticalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Raster.A4, Children = { Ico(Mdi.StarFourPoints, 12, Muted), new TextBlock { Text = "KI-Zeile", Foreground = Text, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center } } } };
+        ToolTip.SetTip(kiBtn, "KI-Zeile wieder zeigen"); Avalonia.Automation.AutomationProperties.SetName(kiBtn, "KI-Zeile zeigen");
+        kiBtn.Click += (_, _) => { if (kiBtn.Tag is ValueTuple<string?, string> { Item1: { } st } t) { KiBarSetCollapsed(st, false); Show(t.Item2); } };
+        _kiTitleButtons[id] = kiBtn;
         var bar = new Border { Name = "win-title-" + id, Height = WindowManager.TitleBar, Background = _style switch { "windows" or "mac" => GlassStrong, "linux" => Brush.Parse(_theme == "hell" ? "#FFEBEBED" : "#FF2E2E32"), _ => Brush.Parse("#333F3F3F") }, CornerRadius = new CornerRadius(0), Cursor = new Cursor(StandardCursorType.SizeAll),
             Child = mac
-                ? new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,*,Auto"), Children = { caps, Pos(back, 1), Pos(titleIcon, 2), Pos(title, 3) } } // Mac: Knöpfe links
-                : new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,*,Auto"), Children = { back, Pos(titleIcon, 1), Pos(new ContentControl { Name = "win-menu-" + id, VerticalAlignment = VerticalAlignment.Center }, 2), Pos(title, 3), Pos(caps, 4) } } }; // T-0710: Platz für die Menüleiste der Programme außerhalb der Hülle
+                ? new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,*,Auto"), Children = { caps, Pos(back, 1), Pos(titleIcon, 2), Pos(title, 3), Pos(kiBtn, 4) } } // Mac: Knöpfe links
+                : new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,*,Auto,Auto"), Children = { back, Pos(titleIcon, 1), Pos(new ContentControl { Name = "win-menu-" + id, VerticalAlignment = VerticalAlignment.Center }, 2), Pos(title, 3), Pos(kiBtn, 4), Pos(caps, 5) } } }; // T-0710: Platz für die Menüleiste der Programme außerhalb der Hülle
         // Verschieben mit der Maus an der Titelleiste; Doppelklick maximiert
         Point? from = null;
         bar.PointerPressed += (_, e) =>
@@ -292,7 +302,7 @@ public partial class MainWindow
         Windows.Close(id); ClaudeDockWindowClosed(id);
         _windowStudio.Remove(id);
         if (_frames.Remove(id, out var f)) { DetachFrame(f.Frame); _framePage.Remove(id); }
-        _backButtons.Remove(id);
+        _backButtons.Remove(id); _kiTitleButtons.Remove(id);
         AfterWindowChange();
     }
     public void TaskbarClick(string id) { Windows.TaskbarClick(id); AfterWindowChange(); }
@@ -421,7 +431,7 @@ public partial class MainWindow
         var active = Windows.Active is { Minimized: false } aw ? aw.Id : null;
         if (Windows.Notice is { } note)
         {
-            var hint = new TextBlock { Name = "windows-notice", Text = note, Foreground = Brush.Parse("#FACC15"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 220, TextWrapping = TextWrapping.Wrap };
+            var hint = new TextBlock { Name = "windows-notice", Text = note, Foreground = Brush.Parse("#FACC15"), FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 220, TextWrapping = TextWrapping.Wrap };
             ToolTip.SetTip(hint, note); Avalonia.Automation.AutomationProperties.SetName(hint, note);
             _taskbar.Children.Add(hint);
         }

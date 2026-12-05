@@ -134,28 +134,39 @@ public partial class MainWindow
     /// <summary>Startmenü: installierte Apps mit Öffnen und Desktop-Schalter, dazu „Apps hinzufügen“.</summary>
     Control StartMenuApps()
     {
-        var sp = new StackPanel { Spacing = 4, Name = "sm-apps" };
-        sp.Children.Add(H("Apps", 15));
+        // T-0816b (D7): Kopf wie die anderen Abschnitte, „Hinzufügen“ rechts daneben; „Auf den Desktop“ erst beim Überfahren und im Kontextmenü
+        var add = new Button { Name = "sm-apps-add", Content = "Apps hinzufügen", Height = Raster.KnopfKlein, Padding = new Thickness(Raster.A12, 0), VerticalContentAlignment = VerticalAlignment.Center };
+        ToolTip.SetTip(add, "WhatsApp, Telegram, TikTok, Instagram oder Facebook als App in Trendo hinzufügen");
+        add.Click += (_, _) => { CloseStartMenu(); OpenAddHub("apps"); };
+        var sp = new StackPanel { Spacing = Raster.A4, Name = "sm-apps" };
+        sp.Children.Add(SmHead("Apps", add));
         var wrap = new WrapPanel();
         foreach (var a in WebApps.Catalog.Where(a => WebAppInstalled(a.Id)))
         {
-            var id = a.Id;
-            var open = new Button { Name = "sm-app-" + id, Padding = new Thickness(4), Margin = new Thickness(4), Background = Brushes.Transparent,
-                Content = new StackPanel { Width = 84, Spacing = 4, Children = {
-                    new Border { Width = 48, Height = 48, CornerRadius = new CornerRadius(14), ClipToBounds = true, HorizontalAlignment = HorizontalAlignment.Center, Child = WebAppFace(a, 24) },
-                    new TextBlock { Text = a.Name, Foreground = Text, FontSize = 11, TextAlignment = TextAlignment.Center } } } };
+            var id = a.Id; var name = a.Name;
+            var open = new Button { Name = "sm-app-" + id, Padding = new Thickness(Raster.A4, Raster.A8), VerticalAlignment = VerticalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Top, Background = Brushes.Transparent, CornerRadius = new CornerRadius(Raster.EckeKlein),
+                Content = new StackPanel { Width = 96, Spacing = Raster.A8, Children = {
+                    new Border { Width = Raster.KnopfGross, Height = Raster.KnopfGross, CornerRadius = new CornerRadius(Raster.Ecke), ClipToBounds = true, HorizontalAlignment = HorizontalAlignment.Center, Child = WebAppFace(a, 22) },
+                    new TextBlock { Text = a.Name, Foreground = Text, FontSize = Schrift.Hilfe, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap } } } };
             Avalonia.Automation.AutomationProperties.SetName(open, a.Name);
             open.Click += (_, _) => { CloseStartMenu(); OpenWebApp(id); };
             var onDesk = OnDesktop("app:" + id);
-            var desk = new Button { Name = "sm-app-desk-" + id, Content = onDesk ? "Vom Desktop" : "Auf den Desktop", FontSize = 10, Padding = new Thickness(4, 0), HorizontalAlignment = HorizontalAlignment.Center };
+            var desk = new Button { Name = "sm-app-desk-" + id, Width = 24, Height = 24, Padding = new Thickness(0), CornerRadius = new CornerRadius(12), Background = Brush.Parse(C("#33FFFFFF", "#22000000")), BorderThickness = new Thickness(0),
+                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Content = Ico(Mdi.Monitor, 12, Text) };
+            var deskLabel = onDesk ? "Vom Desktop nehmen" : "Auf den Desktop legen";
+            Avalonia.Automation.AutomationProperties.SetName(desk, name + " " + deskLabel.ToLowerInvariant()); ToolTip.SetTip(desk, deskLabel);
             desk.Click += (_, _) => { SetOnDesktop("app:" + id, !OnDesktop("app:" + id)); FillStartMenu(); };
-            wrap.Children.Add(new StackPanel { Children = { open, desk } });
+            var ctxDesk = new MenuItem { Name = "sm-app-ctx-desk-" + id, Header = deskLabel, Icon = Ico(Mdi.Monitor, 16, Text) };
+            ctxDesk.Click += (_, _) => { SetOnDesktop("app:" + id, !OnDesktop("app:" + id)); FillStartMenu(); };
+            var ctxOpen = new MenuItem { Name = "sm-app-ctx-open-" + id, Header = "Öffnen", Icon = Ico(Mdi.OpenInNew, 16, Text) };
+            ctxOpen.Click += (_, _) => { CloseStartMenu(); OpenWebApp(id); };
+            open.ContextMenu = new ContextMenu { Items = { ctxOpen, ctxDesk } };
+            var tile = new Grid { Name = "sm-app-tile-" + id, Background = Brushes.Transparent, Margin = new Thickness(Raster.A4), Children = { open, desk } };
+            HoverReveal(tile, desk);
+            wrap.Children.Add(tile);
         }
         if (wrap.Children.Count > 0) sp.Children.Add(wrap);
-        else sp.Children.Add(P("WhatsApp, Telegram, TikTok, Instagram und Facebook als Apps in Trendo – mit einem Klick hinzufügen.", Muted, 12));
-        var add = new Button { Name = "sm-apps-add", Content = "＋ Apps hinzufügen", Padding = new Thickness(10, 4), Margin = new Thickness(0, 2, 0, 6) };
-        add.Click += (_, _) => { CloseStartMenu(); OpenAddHub("apps"); };
-        sp.Children.Add(add);
+        else sp.Children.Add(P("WhatsApp, Telegram, TikTok, Instagram und Facebook als Apps in Trendo – mit einem Klick hinzufügen.", Muted, Schrift.Hilfe));
         return sp;
     }
 }

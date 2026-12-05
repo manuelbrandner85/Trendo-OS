@@ -39,7 +39,8 @@ public partial class MainWindow
             P(browsers.Count == 0 ? "Kein bekannter Browser gefunden – der Windows-Standard wird benutzt." : $"Gefunden: {string.Join(", ", browsers.Select(b => b.Name))}. Suchbegriffe gehen an {Trendo.Core.Sys.Web.Engines.First(e => e.Id == Trendo.Core.Sys.Web.Engine(_core.DataRoot)).Name} (änderbar unter „Links & Webseiten“).", null, 11) } });
         sp.Children.Add(LinksPanel()); // T-0755: Links sammeln
 
-        var dl = Browsers.DownloadsFolder();
+        // T-0816b: im abgeschotteten Testmodus (Prüfbilder fürs öffentliche Repository) nie den echten Download-Ordner der Person auflisten
+        var dl = DownloadsOverride ?? (_opt.Isolated ? WorkFolder("downloads") : Browsers.DownloadsFolder());
         var files = FileShelf.Recent([dl], null, 30, depth: 0);
         var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { H("Im Download-Ordner", 15) } };
         var openDir = new Button { Name = "dl-folder", Content = "Ordner öffnen", FontSize = 11 }; openDir.Click += (_, _) => Launch(dl);

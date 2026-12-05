@@ -60,13 +60,13 @@ public partial class MainWindow
     {
         var face = b.Content as Control; b.Content = null;
         var size = double.IsNaN(b.Height) ? 48 : b.Height;
-        var text = new TextBlock { Name = (b.Name ?? "dock") + "-word", Text = word, FontSize = 11, Foreground = Brush.Parse(C("#E6FFFFFF", "#E6101114")), HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center,
+        var text = new TextBlock { Name = (b.Name ?? "dock") + "-word", Text = word, FontSize = Schrift.Leiste, Foreground = Brush.Parse(C("#E6FFFFFF", "#E6101114")), HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center,
             MaxWidth = DockItemWidth, MaxLines = 1 };
         // Ein zu langes Wort wird erst im Fenster gemessen – mit der Schrift, die dort wirklich gilt – und nur so weit verkleinert, dass es ganz unter
         // das Symbol passt (vorher losgelöst gemessen: „Präsentationen“ verlor sein letztes „n“)
         // Gegenprüfung S5: alle Wörter gleich groß (11) – die Wörter sind so gewählt, dass sie passen; nur ein festes Wort, das mit der echten Schrift doch
         // zu breit wäre, wird als Notbehelf kleiner gesetzt (nie gekürzt)
-        void Fit() { text.FontSize = 11; var natural = NaturalWidth(text); if (natural > DockItemWidth - 2) text.FontSize = Math.Max(8.5, Math.Floor(11 * (DockItemWidth - 2) / natural * 10) / 10); }
+        void Fit() { text.FontSize = Schrift.Leiste; var natural = NaturalWidth(text); if (natural > DockItemWidth - 2) text.FontSize = Math.Max(Schrift.Leiste /* T-0816b (D5): nie unter die Leistenstufe */, Math.Floor(Schrift.Leiste * (DockItemWidth - 2) / natural * 10) / 10); }
         Fit(); text.AttachedToVisualTree += (_, _) => Fit();
         b.Content = new StackPanel { Spacing = 2, Children = { new Border { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Center, Child = face }, text } };
         b.Width = DockItemWidth; b.Height = size + 18;
@@ -87,7 +87,7 @@ public partial class MainWindow
     /// „Präsentationen gestalten“ → „Folien“). Der volle Name steht im Hinweis und für Bildschirmleser.</summary>
     public static string DockShortWord(string name, ISet<string>? taken = null)
     {
-        var probe = new TextBlock { FontSize = 11 };
+        var probe = new TextBlock { FontSize = Schrift.Leiste };
         bool Fits(string w) { probe.Text = w; return NaturalWidth(probe) <= DockItemWidth - 8; }
         var nouns = name.Split([' ', '/'], StringSplitOptions.RemoveEmptyEntries).Select(w => w.Trim(',', '–', '-', '&', '(', ')', ':', ';', '.', '!', '?'))
             .Where(w => w.Length > 1 && char.IsUpper(w[0])).Select(w => DockWordFor.GetValueOrDefault(w, w)).ToList();

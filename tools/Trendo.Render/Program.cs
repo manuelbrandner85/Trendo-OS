@@ -134,6 +134,9 @@ if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_LEISTE_PINS"), out v
 { var us = UserSettings.Load(root); us.PinnedStudios = [.. StudioCatalog.ById.Keys.Where(StudioCatalog.InOverview).Take(leistePins)]; us.Save(root); }
 if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_LEISTE_WEBAPPS"), out var leisteApps) && leisteApps > 0)
     foreach (var app in WebApps.Catalog.Take(leisteApps)) WebApps.Install(root, app.Id, core.Audit, Principal.LocalOwner);
+// T-0816b (D6): KI-Zeile des Studios eingeklappt zeigen (TRENDO_KI_EINGEKLAPPT=1 zusammen mit TRENDO_STUDIO)
+if (Environment.GetEnvironmentVariable("TRENDO_KI_EINGEKLAPPT") is { Length: > 0 } && Environment.GetEnvironmentVariable("TRENDO_STUDIO") is { Length: > 0 } kiSid)
+{ var us = UserSettings.Load(root); if (!us.KiZeileEingeklappt.Contains(kiSid)) us.KiZeileEingeklappt.Add(kiSid); us.Save(root); }
 // Immer Testmodus: Katalog und Bilder landen im öffentlichen Repository – nie echte Ordner des Nutzers lesen (z. B. „Zuletzt benutzt“ aus Dokumente).
 var win = new MainWindow(core, new AppOptions(root, null, 0, Page: args.Length > 3 ? args[3] : null, Query: Environment.GetEnvironmentVariable("TRENDO_QUERY"), Isolated: true), new DefaultToolProbe()) { Width = w, Height = h, WindowState = Avalonia.Controls.WindowState.Normal };
 if (Environment.GetEnvironmentVariable("TRENDO_AUTOSAVE") is { Length: > 0 }) win.AutoSaveDocs = true; // T-0686: Speicherstand so zeigen, wie ihn Nutzer sehen (im Render-Lauf ist das automatische Speichern sonst aus)
@@ -1564,6 +1567,18 @@ if (Environment.GetEnvironmentVariable("TRENDO_PHONE") is { Length: > 0 } phoneA
     return;
 }
 for (var i = 0; i < (Environment.GetEnvironmentVariable("TRENDO_TILES") == "1" ? 200 : 40); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(50); } // Kartenkacheln brauchen etwas länger
+// T-0816b: Bilder landen im öffentlichen Repository – der Prüfordner liegt unter dem Benutzerordner, sein Pfad wird im Bild ausgeblendet
+{
+    var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    var hide = new[] { root, Path.GetFullPath(root), Path.GetFullPath(root).Replace('\\', '/'), profile, profile.Replace('\\', '/') }.Where(p => p.Length > 3).Distinct().OrderByDescending(p => p.Length).ToArray();
+    var masked = 0;
+    foreach (var v in Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(win).ToList())
+    {
+        if (v is TextBlock { Text: { } tt } tb && hide.FirstOrDefault(p => tt.Contains(p, StringComparison.OrdinalIgnoreCase)) is { } hp) { tb.Text = tt.Replace(hp, "[Pfad ausgeblendet]", StringComparison.OrdinalIgnoreCase); masked++; }
+        else if (v is TextBox { Text: { } bt } tbx && hide.FirstOrDefault(p => bt.Contains(p, StringComparison.OrdinalIgnoreCase)) is { } bp) { tbx.Text = bt.Replace(bp, "[Pfad ausgeblendet]", StringComparison.OrdinalIgnoreCase); masked++; }
+    }
+    if (masked > 0) { for (var i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); win.UpdateLayout(); } Console.WriteLine($"Pfade ausgeblendet: {masked}"); }
+}
 var frame = win.CaptureRenderedFrame();
 Avalonia.Media.Imaging.Bitmap? composed = null;
 if (Environment.GetEnvironmentVariable("TRENDO_MENU_OPEN") is { Length: > 0 } menuKey && frame is not null) // T-0710: Menü der Menüleiste aufgeklappt zeigen (Alt+Buchstabe), Klappliste ins Bild setzen

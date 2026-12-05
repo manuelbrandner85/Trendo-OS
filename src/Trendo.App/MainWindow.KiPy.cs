@@ -145,14 +145,14 @@ public partial class MainWindow
     {
         var kinds = KiSuggestions.For(studioId);
         if (kinds.Count == 0) return null;
-        var row = new WrapPanel { Name = "page-freeki", MaxWidth = 380, HorizontalAlignment = HorizontalAlignment.Right };
-        row.Children.Add(new TextBlock { Text = "Freie KI:", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 5, 3) });
+        var row = new WrapPanel { Name = "page-freeki", MaxWidth = 720 /* T-0816b (D6): eine Zeile im Kopf statt drei – der Titel steht jetzt in der Titelleiste */, HorizontalAlignment = HorizontalAlignment.Right };
+        row.Children.Add(new TextBlock { Text = "Freie KI:", Foreground = Muted, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, Raster.A4, Raster.A4) });
         var store = KiStore;
         foreach (var k in kinds)
         {
             var kk = k;
             var ready = KiLibrary.OfKind(k).Any(m => m.Runtime != KiRuntime.Ollama && store.ModelReady(m));
-            var b = new Button { Name = "page-freeki-" + k, Content = (ready ? "✓ " : "") + KiLibrary.Kinds[k].Name, FontSize = 12, Padding = new Thickness(9, 2), Margin = new Thickness(0, 0, 5, 3),
+            var b = new Button { Name = "page-freeki-" + k, Content = (ready ? "✓ " : "") + KiLibrary.Kinds[k].Name, FontSize = Schrift.Hilfe, Height = Raster.KnopfKlein, Padding = new Thickness(Raster.A8, 0), VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, Raster.A4, Raster.A4),
                 CornerRadius = new CornerRadius(10), Background = Brush.Parse("#22FFFFFF"), Foreground = Text, BorderThickness = new Thickness(0) };
             ToolTip.SetTip(b, KiLibrary.Kinds[k].Description + (ready ? " (schon eingerichtet)" : " – kostenlos, läuft auf deinem PC; geladen wird erst nach deinem Klick dort."));
             b.Click += (_, _) => KiLibraryShow(kk);

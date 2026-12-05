@@ -109,7 +109,7 @@ public sealed partial class MainWindow
             "linux" => new Grid { ColumnDefinitions = new ColumnDefinitions("*,16,300"), Children = {
                 new DockPanel { Children = { Top(_osNotesHost), scroll } },
                 Pos(new StackPanel { Spacing = 10, Children = { head, OsCalendar(), new Border { CornerRadius = new CornerRadius(12), Background = Brush.Parse(OsLight ? "#0F000000" : "#14FFFFFF"), Padding = new Thickness(12),
-                    Child = new StackPanel { Children = { new TextBlock { Text = "Termine", FontWeight = FontWeight.Bold, Foreground = Text }, new TextBlock { Text = "Keine Termine", Foreground = Muted, FontSize = 12 } } } } } }, 2) } },
+                    Child = new StackPanel { Children = { new TextBlock { Text = "Termine", FontWeight = FontWeight.Bold, Foreground = Text }, new TextBlock { Text = "Keine Termine", Foreground = Muted, FontSize = Schrift.Hilfe } } } } } }, 2) } },
             _ => new DockPanel { Children = { Top(head), scroll } },
         };
         _osWidgets.Background = GlassStrong; _osWidgets.BorderBrush = Edge; _osWidgets.BorderThickness = new Thickness(1); _osWidgets.BoxShadow = CardShadow; _osWidgets.Padding = new Thickness(16);
@@ -226,7 +226,7 @@ public sealed partial class MainWindow
         Button? selected = null;
         void Ic(string name, Control icon, string label, Func<Task> open)
         {
-            var text = new TextBlock { Text = label, FontSize = 12, Foreground = Brushes.White, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxWidth = 84, MaxHeight = 34, TextTrimming = TextTrimming.CharacterEllipsis,
+            var text = new TextBlock { Text = label, FontSize = Schrift.Hilfe, Foreground = Brushes.White, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxWidth = 84, MaxHeight = 34, TextTrimming = TextTrimming.CharacterEllipsis,
                 Effect = new DropShadowEffect { BlurRadius = 4, OffsetX = 0, OffsetY = 1, Opacity = 0.9, Color = Colors.Black } };
             var b = new Button { Name = name, Width = 90, Height = 92, Margin = new Thickness(2), Padding = new Thickness(2, 4), Background = Brushes.Transparent, BorderThickness = new Thickness(1), BorderBrush = Brushes.Transparent,
                 CornerRadius = new CornerRadius(_style == "windows" ? 2 : 6), VerticalContentAlignment = VerticalAlignment.Top, HorizontalContentAlignment = HorizontalAlignment.Center,
@@ -279,7 +279,7 @@ public sealed partial class MainWindow
             Button W(string name, string glyph, string tip, Action<DeskWindow> a)
             {
                 var b = new Button { Name = name, Content = glyph, Width = 46, Height = 32, Padding = new Thickness(0), CornerRadius = new CornerRadius(0), BorderThickness = new Thickness(0), Background = Brushes.Transparent,
-                    Foreground = Text, FontSize = 11, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
+                    Foreground = Text, FontSize = Schrift.Leiste, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
                 var hover = name == "head-close" ? Brush.Parse("#C42B1C") : Brush.Parse(_theme == "hell" ? "#0F000000" : "#0FFFFFFF");
                 b.PointerEntered += (_, _) => { b.Background = hover; if (name == "head-close") b.Foreground = Brushes.White; };
                 b.PointerExited += (_, _) => { b.Background = Brushes.Transparent; b.Foreground = Text; };
@@ -373,7 +373,7 @@ public sealed partial class MainWindow
         start.Name = "os-toggle-start";
         var search = new Button { Name = "os-toggle-search", Height = 32, Width = 210, Padding = new Thickness(12, 0), CornerRadius = new CornerRadius(16), HorizontalContentAlignment = HorizontalAlignment.Left,
             Background = Brush.Parse(OsLight ? "#B3FFFFFF" : "#0FFFFFFF"), BorderBrush = Brush.Parse(OsLight ? "#14000000" : "#17FFFFFF"), BorderThickness = new Thickness(1), Margin = new Thickness(4, 0),
-            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Ico(Mdi.Magnify, 15, fg), new TextBlock { Text = "Suche", Foreground = Brush.Parse(OsLight ? "#FF5C5C5C" : "#FFC5C5C5"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center } } } };
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Ico(Mdi.Magnify, 15, fg), new TextBlock { Text = "Suche", Foreground = Brush.Parse(OsLight ? "#FF5C5C5C" : "#FFC5C5C5"), FontSize = Schrift.Text, VerticalAlignment = VerticalAlignment.Center } } } };
         ToolTip.SetTip(search, "Suchen und Trendo KI fragen"); search.Click += (_, _) => ToggleOsLauncher("search");
         var center = new StackPanel { Name = "os-center", Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Children = { start, search } };
         var apps = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
@@ -386,7 +386,7 @@ public sealed partial class MainWindow
         center.Children.Add(more);
         var widgets = OsFlat("os-toggle-widgets", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = {
             Ico(Mdi.StarFourPoints, 22, OsGrad("#FFE08A", "#C9A227")),
-            new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = "Trendo KI", FontSize = 12, Foreground = fg }, new TextBlock { Text = "Widgets", FontSize = 11, Foreground = Brush.Parse(OsLight ? "#FF5C5C5C" : "#FFC5C5C5") } } } } },
+            new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = "Trendo KI", FontSize = Schrift.Hilfe, Foreground = fg }, new TextBlock { Text = "Widgets", FontSize = Schrift.Leiste, Foreground = Brush.Parse(OsLight ? "#FF5C5C5C" : "#FFC5C5C5") } } } } },
             "Widgets", ToggleOsWidgets, double.NaN, 40);
         widgets.Margin = new Thickness(8, 0, 0, 0); widgets.HorizontalAlignment = HorizontalAlignment.Left; widgets.Padding = new Thickness(8, 0);
         var halt = HaltCompact();
@@ -419,7 +419,7 @@ public sealed partial class MainWindow
     }
 
     static T Fg<T>(T t, IBrush b) where T : TextBlock { t.Foreground = b; return t; }
-    TextBlock OsBadge() { var t = new TextBlock { FontSize = 10, Foreground = Brushes.White, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }; _osClockUpdates.Add(() => { t.Text = _core.Approvals.Pending().Count is var n && n > 0 ? n.ToString(OsDe) : ""; }); return t; }
+    TextBlock OsBadge() { var t = new TextBlock { FontSize = Schrift.Leiste, Foreground = Brushes.White, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }; _osClockUpdates.Add(() => { t.Text = _core.Approvals.Pending().Count is var n && n > 0 ? n.ToString(OsDe) : ""; }); return t; }
 
     /// <summary>Not-Stopp als kleines Symbol in Taskleiste/Menüleiste – gleiche Funktion wie der große Knopf.</summary>
     Button HaltCompact()
@@ -443,7 +443,7 @@ public sealed partial class MainWindow
             foreach (var i in items) flyout.Items.Add(i);
             b.Flyout = flyout; return b;
         }
-        TextBlock T(string s, FontWeight w = FontWeight.Normal) => new() { Text = s, FontSize = 13, FontWeight = w, Foreground = fg, VerticalAlignment = VerticalAlignment.Center };
+        TextBlock T(string s, FontWeight w = FontWeight.Normal) => new() { Text = s, FontSize = Schrift.Text, FontWeight = w, Foreground = fg, VerticalAlignment = VerticalAlignment.Center };
         _osAppTitle = T("Trendo OS", FontWeight.Bold);
         _macMenuHost = new StackPanel { Name = "os-menu-host", Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         var left = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = {
@@ -642,7 +642,7 @@ public sealed partial class MainWindow
         if (_style != "windows") { ToggleOsWidgets(); return; }
         var on = !_osCal.IsVisible; CloseOsPanels(); if (!on) return; HideToasts();
         _osCal.Child = new StackPanel { Spacing = 12, Children = { OsCard(OsNotesView(), 8), OsCard(new StackPanel { Spacing = 8, Children = {
-            new TextBlock { Text = DateTime.Now.ToString("dddd, d. MMMM", OsDe), FontWeight = FontWeight.SemiBold, Foreground = Text, FontSize = 14 }, OsCalendar() } }, 8) } };
+            new TextBlock { Text = DateTime.Now.ToString("dddd, d. MMMM", OsDe), FontWeight = FontWeight.SemiBold, Foreground = Text, FontSize = Schrift.Zwischentitel }, OsCalendar() } }, 8) } };
         _osCal.Width = 360; _osCal.HorizontalAlignment = HorizontalAlignment.Right; _osCal.VerticalAlignment = VerticalAlignment.Bottom; _osCal.Margin = new Thickness(0, 0, 12, 60);
         _osCal.IsVisible = true;
     }
@@ -661,8 +661,8 @@ public sealed partial class MainWindow
                 CornerRadius = new CornerRadius(round ? 24 : _style == "mac" ? 14 : 6), Margin = new Thickness(0, 0, 8, 8),
                 Background = round && active ? Accent : Brush.Parse(light ? "#0F000000" : "#14FFFFFF"),
                 Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { round ? Ico(icon, 16, active ? Brushes.White : Text) : ic,
-                    new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = label, FontSize = 12.5, FontWeight = FontWeight.SemiBold, Foreground = round && active ? Brushes.White : Text },
-                        new TextBlock { Text = sub, FontSize = 11, Foreground = round && active ? Brush.Parse("#DDFFFFFF") : Muted, IsVisible = sub.Length > 0 } } } } } };
+                    new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = label, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold, Foreground = round && active ? Brushes.White : Text },
+                        new TextBlock { Text = sub, FontSize = Schrift.Hilfe, Foreground = round && active ? Brush.Parse("#DDFFFFFF") : Muted, IsVisible = sub.Length > 0 } } } } } };
             b.Click += (_, _) => a(); return b;
         }
         var tiles = new UniformGrid { Columns = _style == "windows" ? 3 : 2 };
@@ -674,12 +674,12 @@ public sealed partial class MainWindow
         tiles.Children.Add(Tile("os-q-cloud", Mdi.CloudOutline, "Online-Dienste", "Schlüssel", false, () => { CloseOsPanels(); Show("keys"); }));
         var scale = new Slider { Name = "os-q-scale", Minimum = 80, Maximum = 150, Value = UserSettings.ClampScale(_settings.UiScale) * 100, Margin = new Thickness(8, 0) };
         scale.PropertyChanged += (_, e) => { if (e.Property == Slider.ValueProperty) { _settings.UiScale = Math.Round(scale.Value / 100, 2); SaveSettings(); Rescale?.Invoke(); } };
-        var scaleRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 4, 0, 8), Children = { new TextBlock { Text = "Größe", Foreground = Text, VerticalAlignment = VerticalAlignment.Center, FontSize = 12 }, Pos(scale, 1) } };
+        var scaleRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 4, 0, 8), Children = { new TextBlock { Text = "Größe", Foreground = Text, VerticalAlignment = VerticalAlignment.Center, FontSize = Schrift.Hilfe }, Pos(scale, 1) } };
         var settings = OsFlat("os-q-settings", Ico(Mdi.CogOutline, 16, Text), "Einstellungen", () => { CloseOsPanels(); Show("settings"); }, 36, 36, 18);
         var power = OsFlat("os-q-power", Ico(Mdi.Power, 16, Text), "Ein/Aus", () => { }, 36, 36, 18);
         var pf = new MenuFlyout(); var re = new MenuItem { Header = "Trendo neu starten" }; re.Click += (_, _) => Reopen("start"); var off = new MenuItem { Header = "Trendo beenden" }; off.Click += (_, _) => Close();
         pf.Items.Add(re); pf.Items.Add(off); power.Flyout = pf;
-        var bottom = new Grid { Children = { new TextBlock { Text = _core.Offline ? "Offline" : "Online", Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center },
+        var bottom = new Grid { Children = { new TextBlock { Text = _core.Offline ? "Offline" : "Online", Foreground = Muted, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center },
             new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right, Children = { settings, power } } } };
         _osQuick.Child = _style == "linux"
             ? new StackPanel { Children = { bottom, scaleRow, tiles } }   // GNOME: Knöpfe oben, Regler, dann die Pillen-Kacheln
@@ -700,10 +700,10 @@ public sealed partial class MainWindow
     Control OsNotesView()
     {
         var sp = new StackPanel { Name = "os-notes", Spacing = 6 };
-        var head = new Grid { Children = { new TextBlock { Text = _style == "windows" ? "Benachrichtigungen" : "Mitteilungen", FontWeight = FontWeight.SemiBold, Foreground = Text, FontSize = 14 } } };
+        var head = new Grid { Children = { new TextBlock { Text = _style == "windows" ? "Benachrichtigungen" : "Mitteilungen", FontWeight = FontWeight.SemiBold, Foreground = Text, FontSize = Schrift.Zwischentitel } } };
         if (_osNotes.Count > 0)
         {
-            var clear = new Button { Name = "os-notes-clear", Content = _style == "windows" ? "Alle löschen" : "Leeren", FontSize = 11.5, Padding = new Thickness(10, 3), HorizontalAlignment = HorizontalAlignment.Right, CornerRadius = new CornerRadius(_style == "linux" ? 12 : 4) };
+            var clear = new Button { Name = "os-notes-clear", Content = _style == "windows" ? "Alle löschen" : "Leeren", FontSize = Schrift.Hilfe, Padding = new Thickness(10, 3), HorizontalAlignment = HorizontalAlignment.Right, CornerRadius = new CornerRadius(_style == "linux" ? 12 : 4) };
             clear.Click += (_, _) => { _osNotes.Clear(); sp.Children.Clear(); sp.Children.Add(OsNotesView()); };
             head.Children.Add(clear);
         }
@@ -711,12 +711,12 @@ public sealed partial class MainWindow
         foreach (var a in _core.Approvals.Pending().Take(5))
         {
             var b = new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(10, 8), CornerRadius = new CornerRadius(_style == "linux" ? 12 : 8), Background = Brush.Parse(OsLight ? "#0F000000" : "#14FFFFFF"), BorderThickness = new Thickness(0),
-                Content = new StackPanel { Children = { new TextBlock { Text = "Freigabe nötig", FontSize = 11, Foreground = Muted }, new TextBlock { Text = a.Description, Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap } } } };
+                Content = new StackPanel { Children = { new TextBlock { Text = "Freigabe nötig", FontSize = Schrift.Hilfe, Foreground = Muted }, new TextBlock { Text = a.Description, Foreground = Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap } } } };
             b.Click += (_, _) => { CloseOsPanels(); Show("approvals"); }; sp.Children.Add(b);
         }
         foreach (var (at, text) in _osNotes.Take(8))
             sp.Children.Add(new Border { Padding = new Thickness(10, 8), CornerRadius = new CornerRadius(_style == "linux" ? 12 : 8), Background = Brush.Parse(OsLight ? "#0F000000" : "#14FFFFFF"),
-                Child = new StackPanel { Children = { new TextBlock { Text = "Trendo OS · " + at.ToString("HH:mm", OsDe), FontSize = 11, Foreground = Muted }, new TextBlock { Text = text, Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap } } } });
+                Child = new StackPanel { Children = { new TextBlock { Text = "Trendo OS · " + at.ToString("HH:mm", OsDe), FontSize = Schrift.Hilfe, Foreground = Muted }, new TextBlock { Text = text, Foreground = Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap } } } });
         if (sp.Children.Count == 1)
             sp.Children.Add(new StackPanel { Name = "os-notes-empty", Spacing = 6, Margin = new Thickness(0, 16), HorizontalAlignment = HorizontalAlignment.Center, Children = {
                 Ico(Mdi.Bell, 28, Muted), new TextBlock { Text = _style == "windows" ? "Keine neuen Benachrichtigungen" : _style == "linux" ? "Keine Benachrichtigungen" : "Keine Mitteilungen", Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center } } });
@@ -736,13 +736,13 @@ public sealed partial class MainWindow
             host.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = {
                 Nav("os-cal-prev", "‹", -1), Pos(new TextBlock { Name = "os-cal-month", Text = m.ToString("MMMM yyyy", OsDe), FontWeight = FontWeight.SemiBold, Foreground = Text, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, 1), Pos(Nav("os-cal-next", "›", 1), 2) } });
             var grid = new UniformGrid { Columns = 7 };
-            foreach (var d in new[] { "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So" }) grid.Children.Add(new TextBlock { Text = d, FontSize = 11, Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2) });
+            foreach (var d in new[] { "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So" }) grid.Children.Add(new TextBlock { Text = d, FontSize = Schrift.Hilfe, Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2) });
             var start = m.AddDays(-(((int)m.DayOfWeek + 6) % 7));
             for (var i = 0; i < 42; i++)
             {
                 var day = start.AddDays(i); var today = day.Date == DateTime.Today; var inMonth = day.Month == m.Month;
                 grid.Children.Add(new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), HorizontalAlignment = HorizontalAlignment.Center, Background = today ? Accent : Brushes.Transparent,
-                    Child = new TextBlock { Text = day.Day.ToString(OsDe), FontSize = 12, Foreground = today ? Brushes.White : inMonth ? Text : Muted, Opacity = inMonth || today ? 1 : 0.55, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontWeight = today ? FontWeight.Bold : FontWeight.Normal } });
+                    Child = new TextBlock { Text = day.Day.ToString(OsDe), FontSize = Schrift.Hilfe, Foreground = today ? Brushes.White : inMonth ? Text : Muted, Opacity = inMonth || today ? 1 : 0.55, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontWeight = today ? FontWeight.Bold : FontWeight.Normal } });
             }
             host.Children.Add(grid);
         }
@@ -770,9 +770,9 @@ public sealed partial class MainWindow
         {
             case "windows":
             {
-                var all = new Button { Name = "os-all-apps", Content = "Alle  ›", FontSize = 12, Padding = new Thickness(10, 3), CornerRadius = new CornerRadius(4), Background = Brush.Parse(light ? "#B3FFFFFF" : "#0FFFFFFF"), BorderBrush = Edge, BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Right };
+                var all = new Button { Name = "os-all-apps", Content = "Alle  ›", FontSize = Schrift.Hilfe, Padding = new Thickness(10, 3), CornerRadius = new CornerRadius(4), Background = Brush.Parse(light ? "#B3FFFFFF" : "#0FFFFFFF"), BorderBrush = Edge, BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Right };
                 all.Click += (_, _) => { _osSearch.Text = " "; };
-                var pinnedHead = new Grid { Margin = new Thickness(28, 18, 28, 6), Children = { new TextBlock { Text = "Angeheftet", FontWeight = FontWeight.SemiBold, FontSize = 14, Foreground = Text }, all } };
+                var pinnedHead = new Grid { Margin = new Thickness(28, 18, 28, 6), Children = { new TextBlock { Text = "Angeheftet", FontWeight = FontWeight.SemiBold, FontSize = Schrift.Zwischentitel, Foreground = Text }, all } };
                 grid.Width = 600; grid.HorizontalAlignment = HorizontalAlignment.Center;
                 FillOsGrid(grid, 96, 32, 18, false);
                 var recent = new WrapPanel { Width = 600, HorizontalAlignment = HorizontalAlignment.Center };
@@ -781,11 +781,11 @@ public sealed partial class MainWindow
                     var kk = k; var b = OsTile("os-recent-" + k, IconFor(ModuleOf(k), 28) ?? Ico(Mdi.FileDocumentOutline, 28, Accent), PageTitle(k), () => { CloseOsLauncher(); Show(kk); }, 290, 50, true);
                     recent.Children.Add(b);
                 }
-                if (recent.Children.Count == 0) recent.Children.Add(new TextBlock { Text = "Hier erscheint, was du zuletzt geöffnet hast.", Foreground = Muted, FontSize = 12, Margin = new Thickness(8) });
-                var body = new StackPanel { Children = { pinnedHead, grid, new TextBlock { Text = "Empfohlen", FontWeight = FontWeight.SemiBold, FontSize = 14, Foreground = Text, Margin = new Thickness(28, 14, 0, 6) }, recent } };
+                if (recent.Children.Count == 0) recent.Children.Add(new TextBlock { Text = "Hier erscheint, was du zuletzt geöffnet hast.", Foreground = Muted, FontSize = Schrift.Hilfe, Margin = new Thickness(8) });
+                var body = new StackPanel { Children = { pinnedHead, grid, new TextBlock { Text = "Empfohlen", FontWeight = FontWeight.SemiBold, FontSize = Schrift.Zwischentitel, Foreground = Text, Margin = new Thickness(28, 14, 0, 6) }, recent } };
                 var user = OsFlat("os-user", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = {
                     new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Background = Accent, Child = new TextBlock { Text = Initial(_settings.Name), Foreground = OnAccent, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold } },
-                    new TextBlock { Text = string.IsNullOrWhiteSpace(_settings.Name) ? "Besitzer" : _settings.Name, Foreground = Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center } } }, "Konto und Einstellungen", () => { CloseOsLauncher(); Show("settings"); }, double.NaN, 40);
+                    new TextBlock { Name = "os-profile-name", Text = ProfileName /* T-0816b (D7): derselbe Name wie im Trendo-Startmenü */, Foreground = Text, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center } } }, "Konto und Einstellungen", () => { CloseOsLauncher(); Show("settings"); }, double.NaN, 40);
                 user.HorizontalAlignment = HorizontalAlignment.Left; user.Padding = new Thickness(10, 0);
                 var power = OsFlat("os-power", Ico(Mdi.Power, 16, Text), "Ein/Aus", () => { }, 40, 40);
                 var pf = new MenuFlyout(); var re = new MenuItem { Header = "Trendo neu starten" }; re.Click += (_, _) => Reopen("start"); var off = new MenuItem { Header = "Trendo beenden" }; off.Click += (_, _) => Close();

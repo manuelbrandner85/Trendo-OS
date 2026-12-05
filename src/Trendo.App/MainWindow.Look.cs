@@ -154,8 +154,8 @@ public sealed partial class MainWindow
             {
                 var splash = new Border { Name = "splash", Background = Brush.Parse("#050B18"), IsHitTestVisible = false,
                     Child = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Spacing = 14, Children = {
-                        new TextBlock { Text = "Trendo OS", FontSize = 44, FontWeight = FontWeight.SemiBold, Foreground = Brush.Parse("#EEF3FB"), HorizontalAlignment = HorizontalAlignment.Center },
-                        new TextBlock { Text = "Einen Moment …", FontSize = 13, Foreground = Brush.Parse("#9DB0CF"), HorizontalAlignment = HorizontalAlignment.Center } } },
+                        new TextBlock { Text = "Trendo OS", FontSize = Schrift.Startseite, FontWeight = FontWeight.SemiBold, Foreground = Brush.Parse("#EEF3FB"), HorizontalAlignment = HorizontalAlignment.Center },
+                        new TextBlock { Text = "Einen Moment …", FontSize = Schrift.Text, Foreground = Brush.Parse("#9DB0CF"), HorizontalAlignment = HorizontalAlignment.Center } } },
                     Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(700) }] };
                 Grid.SetRowSpan(splash, 2); root.Children.Add(splash);
                 Later(() => splash.Opacity = 0, TimeSpan.FromMilliseconds(600));
@@ -180,7 +180,7 @@ public sealed partial class MainWindow
         if (ActivePageRoot is { } pt) SimpleWords.PlainTexts(pt); // V-11 (T-0700): Fachwörter in „Einfach“ – nach der Dateiauswahl, damit deren Dateityp-Filter aus dem Fachwort stammt
         PromptGoLook(); // T-0700: „Los“ golden nur, wenn die Seite selbst keine goldene Hauptaktion zeigt
         if (ActivePageRoot is { } sv) SimplifyView(key, sv); // V2 + V8 (T-0663): lange Listen und Beschreibungen in „Einfach“ kürzen
-        if (ActivePageRoot is { } c0) ApplyAccessibility(c0);
+        if (ActivePageRoot is { } c0) { ApplyAccessibility(c0); Raster.ZeilenAngleichen(c0, _settings.Density == "kompakt"); } // T-0816b (D8): eine Knopfhöhe je Zeile
         ApplyAccessibility(_hintHost);
         ApplyShellAccessibility();
     }
@@ -242,13 +242,13 @@ public sealed partial class MainWindow
         // Seiten ohne eigenen Hilfetext: beim „?“ trotzdem helfen – aus Studio-Katalog und Programm (G0-Befund: 15 Seiten ohne Wirkung)
         if (!HelpTexts.TryGetValue(key, out var text)) { if (!force || FallbackHelp(key) is not { } fb) return; text = fb; }
         if (!force && _settings.SeenHints.Contains(key)) return;
-        var ok = new Button { Name = "hint-ok", Content = "Ausblenden", FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+        var ok = new Button { Name = "hint-ok", Content = "Ausblenden", FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center };
         ok.Click += (_, _) => { if (!_settings.SeenHints.Contains(key)) { _settings.SeenHints.Add(key); SaveSettings(); } _hintHost.Children.Clear(); };
         // D1 (13.11.2026): Hinweis als ruhige Infozeile – neutrale Fläche, schmaler Akzentstrich links, Linien-Symbol statt Glühbirne
         _hintHost.Children.Add(new Border { Name = "hint", Background = Brush.Parse(C("#FF232428", "#FFF4F5F7")), BorderBrush = Accent, BorderThickness = new Thickness(3, 0, 0, 0), CornerRadius = new CornerRadius(4), Padding = new Thickness(12, 8),
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = {
                 new Border { Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, Child = Ico(Mdi.HelpCircle, 15, Muted) },
-                Pos(new TextBlock { Text = _settings.EasyLanguage ? Trendo.Core.Sys.A11y.Easy(text) : text, Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }, 1), Pos(ok, 2) } } });
+                Pos(new TextBlock { Text = _settings.EasyLanguage ? Trendo.Core.Sys.A11y.Easy(text) : text, Foreground = Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }, 1), Pos(ok, 2) } } });
     }
 
     /// <summary>Hilfetext für Seiten ohne eigenen: was das Studio kann, plus die Wege zu Befehlen und Claude.</summary>
@@ -291,7 +291,7 @@ public sealed partial class MainWindow
         {
             var on = _settings.Style == id;
             var b = new Button { Name = "style-" + id, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1),
-                Content = new StackPanel { Children = { new TextBlock { Text = (on ? "• " : "") + label, FontWeight = FontWeight.SemiBold, Foreground = on ? OnAccent : Text }, new TextBlock { Text = hint, FontSize = 11, Foreground = on ? OnAccent : Muted } } } };
+                Content = new StackPanel { Children = { new TextBlock { Text = (on ? "• " : "") + label, FontWeight = FontWeight.SemiBold, Foreground = on ? OnAccent : Text }, new TextBlock { Text = hint, FontSize = Schrift.Hilfe, Foreground = on ? OnAccent : Muted } } } };
             var sid = id; b.Click += (_, _) => { _settings.Style = sid; SaveSettings(); ApplyTheme(_settings); _core.Audit.Append(Principal.LocalOwner.Name, "look.style", sid); Reopen("settings"); };
             styles.Children.Add(b);
         }
@@ -325,7 +325,7 @@ public sealed partial class MainWindow
         {
             var on = !_settings.WallpaperByTime && _settings.Wallpaper == id;
             var b = new Button { Name = "wall-" + id, Margin = new Thickness(0, 0, 10, 10), Padding = new Thickness(3), BorderBrush = on ? Accent : Brushes.Transparent, BorderThickness = new Thickness(2), Background = Brushes.Transparent, CornerRadius = new CornerRadius(8),
-                Content = new StackPanel { Spacing = 4, Children = { new Image { Source = LoadWallpaper(id), Width = 150, Height = 84, Stretch = Stretch.UniformToFill }, new TextBlock { Text = label, Foreground = Text, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center } } } };
+                Content = new StackPanel { Spacing = 4, Children = { new Image { Source = LoadWallpaper(id), Width = 150, Height = 84, Stretch = Stretch.UniformToFill }, new TextBlock { Text = label, Foreground = Text, FontSize = Schrift.Hilfe, HorizontalAlignment = HorizontalAlignment.Center } } } };
             b.Click += (_, _) => { _settingsSection = "hintergrund"; _settings.Wallpaper = id; _settings.WallpaperByTime = false; SaveSettings(); SetWallpaper(id); if (_settings.AccentFromWallpaper) Reopen("settings"); else Show("settings"); };
             walls.Children.Add(b);
         }
@@ -384,7 +384,7 @@ public sealed partial class MainWindow
         sections.Children.Add(Section("start", "Startbildschirm anpassen", desk));
 
         sections.Children.Add(Section("mehr", "Mehr", new WrapPanel { Children = { Nav2("Zusatzprogramme", "components"), Nav2("Online-Dienste", "keys"), Nav2("Ersteinrichtung", "einrichtung"), Nav2("Systemcheck", "systemcheck") } }));
-        sections.Children.Add(new TextBlock { Text = $"Version {CrashLog.AppVersion()} · Trendo-Logo: eigener Entwurf · Hintergründe: KI-erstellt für Trendo OS", Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = _settingsSection == "mehr" });
+        sections.Children.Add(new TextBlock { Text = $"Version {CrashLog.AppVersion()} · Trendo-Logo: eigener Entwurf · Hintergründe: KI-erstellt für Trendo OS", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap, IsVisible = _settingsSection == "mehr" });
 
         if (PinHinweisKarte() is { } pinHint) sections.Children.Insert(0, pinHint); // T-0713: über jedem Bereich sichtbar
         var nav = new StackPanel { Spacing = 4 };
@@ -419,9 +419,9 @@ public sealed partial class MainWindow
         foreach (var id in cur)
         {
             var label = items.First(x => x.Id == id).Label;
-            Button Arrow(string t, int d) { var b = new Button { Name = $"{prefix}-{id}-{(d < 0 ? "vor" : "zurueck")}", Content = t, Padding = new Thickness(5, 0), FontSize = 11 }; b.Click += (_, _) => { set(UserSettings.Move(cur, id, d)); SaveSettings(); Show("settings"); }; return SimpleWords.Named(b, d < 0 ? "Nach vorn" : "Nach hinten"); }
+            Button Arrow(string t, int d) { var b = new Button { Name = $"{prefix}-{id}-{(d < 0 ? "vor" : "zurueck")}", Content = t, Padding = new Thickness(5, 0), FontSize = Schrift.Hilfe }; b.Click += (_, _) => { set(UserSettings.Move(cur, id, d)); SaveSettings(); Show("settings"); }; return SimpleWords.Named(b, d < 0 ? "Nach vorn" : "Nach hinten"); }
             wrap.Children.Add(new Border { Background = Brush.Parse("#22FFFFFF"), CornerRadius = new CornerRadius(8), Padding = new Thickness(6, 3), Margin = new Thickness(0, 0, 6, 6),
-                Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Arrow("◀", -1), new TextBlock { Text = label, Foreground = Text, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center }, Arrow("▶", 1) } } });
+                Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Arrow("◀", -1), new TextBlock { Text = label, Foreground = Text, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center }, Arrow("▶", 1) } } });
         }
         return wrap;
     }

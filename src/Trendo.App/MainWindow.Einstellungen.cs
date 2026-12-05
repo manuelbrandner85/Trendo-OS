@@ -90,8 +90,8 @@ public partial class MainWindow
             // T-0816 (Gegenprüfung S6): einfarbiges Linien-Symbol statt farbigem Emoji (🖥, 🛡 erschienen blau)
             var groupIcon = icon switch { "⚙" => Mdi.CogOutline, "🖥" => Mdi.Monitor, "▦" => Mdi.Apps, "🛡" => Mdi.ShieldCheck, "📈" => Mdi.ChartLine, _ => null };
             nav.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(10, 10, 0, 3), Children = {
-                groupIcon is null ? new TextBlock { Text = icon, Foreground = Muted, FontSize = 11.5 } : Ico(groupIcon, 13, Muted),
-                new TextBlock { Text = group, Foreground = Muted, FontSize = 11.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center } } });
+                groupIcon is null ? new TextBlock { Text = icon, Foreground = Muted, FontSize = Schrift.Hilfe } : Ico(groupIcon, 13, Muted),
+                new TextBlock { Text = group, Foreground = Muted, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center } } });
             foreach (var (k, label) in visible)
             {
                 var on = string.Equals(k, key, StringComparison.OrdinalIgnoreCase); var target = k;
@@ -99,7 +99,7 @@ public partial class MainWindow
                     Background = on ? Brush.Parse("#26D4A84B") : Brushes.Transparent, BorderThickness = new Thickness(0),
                     Content = new DockPanel { Children = {
                         Dk(new Border { Width = 3, Height = 16, CornerRadius = new CornerRadius(2), Background = on ? Accent : Brushes.Transparent, Margin = new Thickness(0, 0, 8, 0) }, Avalonia.Controls.Dock.Left),
-                        new TextBlock { Text = ShellLabel(k, label), Foreground = on ? Text : Brush.Parse(C("#CCFFFFFF", "#CC000000")), FontSize = 13, FontWeight = on ? FontWeight.SemiBold : FontWeight.Normal } } } };
+                        new TextBlock { Text = ShellLabel(k, label), Foreground = on ? Text : Brush.Parse(C("#CCFFFFFF", "#CC000000")), FontSize = Schrift.Text, FontWeight = on ? FontWeight.SemiBold : FontWeight.Normal } } } };
                 b.Click += (_, _) => { _setQuery = ""; Show(target); };
                 // die geöffnete Seite ist eine Markierung, kein Knopf (ein Klick darauf hätte nichts bewirkt)
                 if (on) { var c = (Control)b.Content!; b.Content = null; nav.Children.Add(new Border { Name = n + "-nav-" + k, Background = b.Background, CornerRadius = b.CornerRadius, Padding = b.Padding, Child = c }); }
@@ -113,7 +113,7 @@ public partial class MainWindow
             more.Click += (_, _) => { _setAllPages = !_setAllPages; Show(key); };
             nav.Children.Add(more);
         }
-        if (nav.Children.Count == 0) nav.Children.Add(new TextBlock { Name = n + "-none", Text = n == "settings" ? "Keine Einstellung gefunden." : "Nichts gefunden.", Foreground = Muted, FontSize = 12, Margin = new Thickness(10) });
+        if (nav.Children.Count == 0) nav.Children.Add(new TextBlock { Name = n + "-none", Text = n == "settings" ? "Keine Einstellung gefunden." : "Nichts gefunden.", Foreground = Muted, FontSize = Schrift.Hilfe, Margin = new Thickness(10) });
         var search = new TextBox { Name = n + "-search", Watermark = n == "settings" ? "Einstellung suchen" : "In der " + def.Title + " suchen", Text = _setQuery, Margin = new Thickness(6, 4, 6, 6) };
         search.KeyDown += (_, e) =>
         {
@@ -123,9 +123,9 @@ public partial class MainWindow
         var side = new Border { Name = n + "-side", Width = 250, Background = Brush.Parse(C("#F2161618", "#FFF2F4F8")) /* T-0816 (S6): neutral statt Marineblau #0E131C */, BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(6, 10),
             Child = new DockPanel { Children = {
                 Dk(new StackPanel { Children = {
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(8, 0, 0, 8), Children = {
-                        new TextBlock { Text = def.Icon, FontSize = 20, Foreground = Accent, VerticalAlignment = VerticalAlignment.Center },
-                        new TextBlock { Text = def.Title, FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Text, VerticalAlignment = VerticalAlignment.Center } } },
+                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(8, 0, 0, 8), IsVisible = !TitleInFrame(def.Title) /* T-0816b (D6): steht schon in der Titelzeile */, Children = {
+                        new TextBlock { Text = def.Icon, FontSize = Schrift.Abschnitt, Foreground = Accent, VerticalAlignment = VerticalAlignment.Center },
+                        new TextBlock { Text = def.Title, FontSize = Schrift.Abschnitt, FontWeight = FontWeight.SemiBold, Foreground = Text, VerticalAlignment = VerticalAlignment.Center } } },
                     search } }, Avalonia.Controls.Dock.Top),
                 new ScrollViewer { Content = nav } } } };
         var grid = new Grid { Name = n + "-shell", ColumnDefinitions = new ColumnDefinitions("Auto,*") };

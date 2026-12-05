@@ -34,26 +34,26 @@ public sealed partial class MainWindow : Window
     private readonly DependencyManager _deps;
     private readonly OllamaClient _ollama = new();
     public IProcessRunner Runner { get => _deps.Runner; set => _deps.Runner = value; }
-    private readonly TextBlock _kiStatus = new() { Name = "ki-status", Text = "Nicht verbunden", Foreground = Brush.Parse("#93A4C3"), FontSize = 11 };
+    private readonly TextBlock _kiStatus = new() { Name = "ki-status", Text = "Nicht verbunden", Foreground = Brush.Parse("#93A4C3"), FontSize = Schrift.Hilfe };
     private readonly Ellipse _kiDot = new() { Width = 8, Height = 8, Fill = Brushes.Gray };
     private readonly TextBox _kiInput = new() { Name = "ki-input", PlaceholderText = "Deine Nachricht an Trendo …", IsEnabled = false, Margin = new Thickness(0, 8, 0, 0) };
-    private readonly TextBlock _kiText = new() { Text = "Hallo! Ich bin noch nicht verbunden. Mit „KI einrichten“ installierst du die kostenlose lokale KI – danach kannst du mir Aufgaben geben, Studios öffnen oder Fragen stellen.", Foreground = Brush.Parse(C("#E6EDF7", "#353535")), FontSize = 12, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _kiText = new() { Text = "Hallo! Ich bin noch nicht verbunden. Mit „KI einrichten“ installierst du die kostenlose lokale KI – danach kannst du mir Aufgaben geben, Studios öffnen oder Fragen stellen.", Foreground = Brush.Parse(C("#E6EDF7", "#353535")), FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap };
     private readonly Button _kiSetup = new() { Name = "btn-ki-setup", Content = "KI einrichten", Margin = new Thickness(0, 6, 0, 0) };
     private bool _kiConnected; private int _tick;
     private readonly ProgressBar _depProgress = new() { Name = "deps-progress", IsIndeterminate = false, IsVisible = false, Height = 6, Margin = new Thickness(0, 6) };
-    private readonly TextBlock _depLog = new() { Name = "deps-log", Foreground = Brush.Parse("#93A4C3"), FontSize = 11, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _depLog = new() { Name = "deps-log", Foreground = Brush.Parse("#93A4C3"), FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap };
     private bool _depBusy;
     private readonly SystemMetrics _metrics = new();
     private readonly Grid _center = new();
-    private readonly TextBlock _clock = new() { Foreground = Text, FontSize = 18, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Right };
-    private readonly TextBlock _date = new() { Foreground = Muted, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right };
-    private readonly TextBlock _status = new() { Foreground = Muted, FontSize = 11 };
-    private readonly TextBlock _bellBadge = new() { Foreground = _theme == "hell" ? Brush.Parse("#222222") : Brushes.White, FontSize = 10, FontWeight = FontWeight.Bold };
+    private readonly TextBlock _clock = new() { Foreground = Text, FontSize = Schrift.Abschnitt, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Right };
+    private readonly TextBlock _date = new() { Foreground = Muted, FontSize = Schrift.Hilfe, HorizontalAlignment = HorizontalAlignment.Right };
+    private readonly TextBlock _status = new() { Foreground = Muted, FontSize = Schrift.Hilfe };
+    private readonly TextBlock _bellBadge = new() { Foreground = _theme == "hell" ? Brush.Parse("#222222") : Brushes.White, FontSize = Schrift.Leiste, FontWeight = FontWeight.Bold };
     private readonly StackPanel _projectsPanel = new() { Spacing = 6 };
     private readonly TextBox _search = new() { Name = "txt-search", PlaceholderText = "Studios, Dateien und Einstellungen suchen", Height = 36 };
-    private readonly TextBlock _weekday = new() { Foreground = Muted, FontSize = 13 };
-    private readonly TextBlock _netDown = new() { Name = "metric-net-down", Foreground = Text, FontSize = 12.5 };
-    private readonly TextBlock _netUp = new() { Name = "metric-net-up", Foreground = Text, FontSize = 12.5 };
+    private readonly TextBlock _weekday = new() { Foreground = Muted, FontSize = Schrift.Text };
+    private readonly TextBlock _netDown = new() { Name = "metric-net-down", Foreground = Text, FontSize = Schrift.Text };
+    private readonly TextBlock _netUp = new() { Name = "metric-net-up", Foreground = Text, FontSize = Schrift.Text };
     private readonly WrapPanel _pinsPanel = new();
     private Border? _pinCard;
     private bool _kiWired;
@@ -423,10 +423,11 @@ public sealed partial class MainWindow : Window
     {
         Background = Glass, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(pad), Child = c, Margin = new Thickness(0, 0, 0, 10),
     };
-    /// <summary>P2 (13.11.2026): feste Schriftstufen 11 · 12 · 13 · 15 · 18 · 22, Überschriften halbfett statt fett.</summary>
-    internal static double Step(double size) => size switch { <= 11.5 => 11, <= 12.5 => 12, <= 14 => 13, <= 16.5 => 15, <= 20 => 18, _ => 22 };
-    private static TextBlock H(string t, double size = 15) => new() { Text = t, Foreground = Text, FontSize = Step(size), FontWeight = FontWeight.SemiBold };
-    private static TextBlock P(string t, IBrush? c = null, double size = 12) => new() { Text = t, Foreground = c ?? Muted, FontSize = size, TextWrapping = TextWrapping.Wrap, LineHeight = Math.Round(size * 1.45) };
+    /// <summary>P2 (13.11.2026), T-0816b (D5): feste Schriftstufen 12 · 13 · 15 · 18 · 24 · 32 aus <see cref="Schrift"/>, Überschriften halbfett statt fett.</summary>
+    internal static double Step(double size) => Schrift.Stufe(size);
+    private static TextBlock H(string t, double size = Schrift.Zwischentitel) => new() { Text = t, Foreground = Text, FontSize = Step(size), FontWeight = FontWeight.SemiBold };
+    /// <remarks>T-0816b (D5): auch Studios, die 10,5 oder 11,5 übergeben, landen auf der Skala.</remarks>
+    private static TextBlock P(string t, IBrush? c = null, double size = Schrift.Hilfe) => new() { Text = t, Foreground = c ?? Muted, FontSize = Step(size), TextWrapping = TextWrapping.Wrap, LineHeight = Math.Round(Step(size) * 1.45) };
     private static Button Flat(string name, Control content, string? automation = null)
     {
         var b = new Button { Name = name, Content = content, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(8, 5), IsTabStop = true, CornerRadius = new CornerRadius(8) };
@@ -435,8 +436,8 @@ public sealed partial class MainWindow : Window
     }
     private static Button SmallOutline(string name, string label)
     {
-        var b = new Button { Name = name, Padding = new Thickness(10, 3), FontSize = 11, Foreground = Text, Background = Brush.Parse("#33373737"), BorderBrush = Brush.Parse("#664C8DFF"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
-            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Ico(Mdi.ChevronRight, 10, Accent), new TextBlock { Text = label, FontSize = 11, Foreground = Text } } } };
+        var b = new Button { Name = name, Padding = new Thickness(10, 3), FontSize = Schrift.Hilfe, Foreground = Text, Background = Brush.Parse("#33373737"), BorderBrush = Brush.Parse("#664C8DFF"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Ico(Mdi.ChevronRight, 10, Accent), new TextBlock { Text = label, FontSize = Schrift.Hilfe, Foreground = Text } } } };
         return b;
     }
     private static TextBlock Glyph(string glyph, double size = 18) => new() { Text = glyph, FontSize = size, HorizontalAlignment = HorizontalAlignment.Center };
@@ -508,7 +509,7 @@ public sealed partial class MainWindow : Window
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         if (icon is not null) row.Children.Add(Ico(icon, 16, Muted));
-        row.Children.Add(new TextBlock { Text = label, Foreground = Text, FontSize = 13, VerticalAlignment = VerticalAlignment.Center });
+        row.Children.Add(new TextBlock { Text = label, Foreground = Text, FontSize = Schrift.Text, VerticalAlignment = VerticalAlignment.Center });
         var b = Flat(name, row, label);
         b.HorizontalAlignment = HorizontalAlignment.Stretch; b.HorizontalContentAlignment = HorizontalAlignment.Left;
         b.Padding = new Thickness(10, 5); b.Click += (_, _) => go();
@@ -550,11 +551,11 @@ public sealed partial class MainWindow : Window
     {
         var txt = st is null ? "" : StudioRegistry.FriendlyLabel(st.Capability) ?? "";
         var col = st?.Capability switch { Capability.Ready => "#4ADE80", Capability.Blocked => "#FACC15", _ => "#93A4C3" };
-        return new TextBlock { Text = txt, IsVisible = txt.Length > 0, Foreground = Brush.Parse(col), FontSize = 9.5, Opacity = 0.9, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 1, 0, 0) };
+        return new TextBlock { Text = txt, IsVisible = txt.Length > 0, Foreground = Brush.Parse(col), FontSize = Schrift.Hilfe, Opacity = 0.9, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 1, 0, 0) };
     }
 
     // ---------- Schwebende Widgets: Uhr, echte Messwerte, eigene Projekte, selbst angeheftete Studios ----------
-    private readonly TextBlock _sysState = new() { Name = "sys-state", Text = "…", Foreground = Brush.Parse("#4ADE80"), FontSize = 12 };
+    private readonly TextBlock _sysState = new() { Name = "sys-state", Text = "…", Foreground = Brush.Parse("#4ADE80"), FontSize = Schrift.Hilfe };
     private readonly Ellipse _sysDot = new() { Width = 9, Height = 9, Fill = Brush.Parse("#4ADE80") };
 
     /// <summary>Nur Studios, die der Besitzer selbst angeheftet hat. Ohne Auswahl bleibt die Fläche leer.</summary>
@@ -568,7 +569,7 @@ public sealed partial class MainWindow : Window
             var name = StudioCatalog.NameOf(id, _studios.FirstOrDefault(s => string.Equals(s.Id, id, StringComparison.OrdinalIgnoreCase))?.Name ?? id);
             var icon = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(12), Background = Brush.Parse(C("#334A4A4A", "#E6FFFFFF")), HorizontalAlignment = HorizontalAlignment.Center, Child = CalmGlyph(id, 20) };
             // Gegenprüfung B1: ganzer Name, darf umbrechen – nie senkrecht abgeschnitten oder mit „…“ gekürzt
-            var label = new TextBlock { Text = name, Foreground = Text, FontSize = 11, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
+            var label = new TextBlock { Text = name, Foreground = Text, FontSize = Schrift.Hilfe, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
             WholeWords(label, 84 - 2 * 2 - 2 * 1); // Kachel 84 − Innenabstand − Rand
             var b = new Button { Name = "desk-pin-" + id, Background = Brushes.Transparent, Padding = new Thickness(2), Margin = new Thickness(2), Width = 84, HorizontalContentAlignment = HorizontalAlignment.Stretch /* volle Kachelbreite für den Namen – zentriert gab Avalonia ihm nur die gerundete Breite der längsten Zeile und trennte „Präsentatione/n“ */, Content = new StackPanel { Spacing = 4, Children = { icon, label } } };
             Avalonia.Automation.AutomationProperties.SetName(b, name);
@@ -746,11 +747,11 @@ public sealed partial class MainWindow : Window
         var sp = new StackPanel { Spacing = 8, Children = { FocusMode || !pageHead ? new Panel() : PageHead(title), Readable(content) } };
         Detach(_hintHost); sp.Children.Insert(1, _hintHost);
         var scroll = new ScrollViewer { Content = sp };
-        if (dock is null) return Panel(scroll, pageHead ? 18 : 12);
+        if (dock is null) return Panel(scroll, 12); // T-0816b (D6): schlanker Rand, mehr Platz für den Inhalt
         Detach(dock); dock.Margin = new Thickness(0, 10, 0, 0);
         var grid = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
         grid.Children.Add(scroll); Grid.SetRow(dock, 1); grid.Children.Add(dock);
-        return Panel(grid, 18);
+        return Panel(grid, 12);
     }
 
     /// <summary>Seite ohne äußeres Scrollen: Kopf bleibt stehen, <paramref name="fill"/> füllt die restliche Höhe.</summary>
@@ -766,6 +767,14 @@ public sealed partial class MainWindow : Window
         return Panel(root, 12);
     }
 
+    /// <summary>T-0816b (D6): steht <paramref name="title"/> schon in der Titelzeile des Fensters dieser Seite?</summary>
+    private bool TitleInFrame(string title)
+    {
+        if (FocusMode || CurrentView is not { Length: > 0 } key) return false;
+        var frame = PresentTitle(key);
+        return string.Equals(frame, title, StringComparison.CurrentCultureIgnoreCase) || string.Equals(StudioHeading(frame), title, StringComparison.CurrentCultureIgnoreCase);
+    }
+
     private Control PageHead(string title)
     {
         title = StudioHeading(title);
@@ -777,6 +786,8 @@ public sealed partial class MainWindow : Window
             ShowHelp(key, force: true);
         };
         var heading = H(title, 22); heading.Name = "page-title";
+        // T-0816b (D6): der Name steht schon in der Titelzeile des Fensters – hier nicht ein zweites Mal (bleibt für Bildschirmleser und Tests erhalten)
+        if (TitleInFrame(title)) heading.IsVisible = false;
         var titleCol = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center, Children = { heading } };
         var related = RelatedPrograms(key); _relatedPlaced = true; // V-13 (T-0684): „Verwandte Programme“ stehen im Menü „Mehr“ des Seitenkopfs
         if (StudioIdForPage(CurrentView) is { } sid && StudioCatalog.For(sid) is { } info)
@@ -788,8 +799,8 @@ public sealed partial class MainWindow : Window
             if (studioCard)
             {
                 // Kopfkarte (Vorgabe 2026-10-26 „schönere, verständlichere Oberfläche“): großes Studio-Symbol, Name, ein Satz, was man hier tut
-                titleCol.Children.Add(new TextBlock { Name = "page-sentence", Text = info.Sentence, Foreground = Muted, FontSize = 13.5, TextWrapping = TextWrapping.Wrap });
-                if (StudioIcons.For(sid) is { } si) card.Children.Add(new Border { VerticalAlignment = VerticalAlignment.Center, Child = Chip(si.Path, si.C1, si.C2, 46, 0.6) });
+                titleCol.Children.Add(new TextBlock { Name = "page-sentence", Text = info.Sentence, Foreground = Muted, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
+                if (StudioIcons.For(sid) is { } si) card.Children.Add(new Border { VerticalAlignment = VerticalAlignment.Center, Child = Chip(si.Path, si.C1, si.C2, 32, 0.6) }); // T-0816b (D6): kleines Symbol statt großer Kachel
             }
             // Programme zeigen ihren Namen schon in der eigenen Kopfzeile – hier nicht ein zweites Mal (der Name bleibt für Bildschirmleser und Tests)
             if (!studioCard && Programs.ContainsKey(key)) heading.IsVisible = false;
@@ -801,7 +812,7 @@ public sealed partial class MainWindow : Window
             if (StudioTeams.For(sid) is { } team)
             {
                 // Wunsch 03.11.2026: das Profi-Team des Studios einen Klick entfernt
-                var tb = new Button { Name = "page-team", Content = "Team", FontSize = 12, Padding = new Thickness(9, 2), CornerRadius = new CornerRadius(10), Background = Brush.Parse("#22FFFFFF"), Foreground = Text, BorderThickness = new Thickness(0), VerticalAlignment = VerticalAlignment.Top };
+                var tb = new Button { Name = "page-team", Content = "Team", FontSize = Schrift.Hilfe, Padding = new Thickness(9, 2), CornerRadius = new CornerRadius(10), Background = Brush.Parse("#22FFFFFF"), Foreground = Text, BorderThickness = new Thickness(0), VerticalAlignment = VerticalAlignment.Top };
                 ToolTip.SetTip(tb, $"{team.Name}: {string.Join(", ", team.Roles.Select(r => r.Name))} – unter „KI einsetzen“ starten");
                 var tsid = sid; tb.Click += (_, _) => AgentsForStudio(tsid);
                 right.Children.Add(tb);
@@ -810,16 +821,8 @@ public sealed partial class MainWindow : Window
             right.Children.Add(help);
             card.Children.Add(Pos(right, studioCard ? 2 : 1));
             if (!studioCard) return card;
-            return new Border
-            {
-                Name = "page-hero", Child = card, CornerRadius = new CornerRadius(14), Padding = new Thickness(14, 12), BorderBrush = Edge, BorderThickness = new Thickness(1),
-                Background = new LinearGradientBrush
-                {
-                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
-                    GradientStops = { new GradientStop(Color.Parse(_theme == "hell" ? "#FFE8F0FF" : _theme == "kontrast" ? "#FF000000" : "#FF323232"), 0),
-                                      new GradientStop(Color.Parse(_theme == "hell" ? "#FFFFFFFF" : _theme == "kontrast" ? "#FF000000" : "#FF1B1B1B"), 1) },
-                },
-            };
+            // T-0816b (D6): Kopf ohne Rahmen und Verlauf – keine Karte in der Fensterkarte
+            return new Border { Name = "page-hero", Child = card, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0, 0, 0, 4) };
         }
         var plainRight = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Top };
         SimplifyHeadExtras(plainRight, related);
@@ -873,7 +876,7 @@ public sealed partial class MainWindow : Window
             // B4 (T-0706): Hier werden nur die eigenen Integrationen (Ordner, https-Adresse) und Livestreams freigegeben. Alles andere
             // entscheidet die Person in der Rückfrage der Seite, die gefragt hat – deren Ziel ist kein Startziel.
             var own = live || Integrations.Handles(r.Action);
-            Control yesCtl = own ? yes : new TextBlock { Name = "approval-elsewhere-" + r.Id, Text = "Wird auf der Seite entschieden, die gefragt hat.", Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+            Control yesCtl = own ? yes : new TextBlock { Name = "approval-elsewhere-" + r.Id, Text = "Wird auf der Seite entschieden, die gefragt hat.", Foreground = Muted, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center };
             yes.Click += (_, _) =>
             {
                 if (!FreigabeErteilen(r.Id)) { Show("approvals"); return; }
@@ -895,7 +898,7 @@ public sealed partial class MainWindow : Window
                 // T-0005 Änderungsvorschau: genau das, was passiert
                 r.Preview is { Length: > 0 } pv
                     ? new Border { Name = "approval-preview-" + r.Id, Background = Brush.Parse(C("#661A1A1A", "#F1F5FB")), BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 6),
-                        Child = new StackPanel { Spacing = 2, Children = { new TextBlock { Text = "Was passiert:", Foreground = Muted, FontSize = 11 }, new SelectableTextBlock { Text = pv.Length > 2000 ? pv[..2000] + " …" : pv, Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap } } } }
+                        Child = new StackPanel { Spacing = 2, Children = { new TextBlock { Text = "Was passiert:", Foreground = Muted, FontSize = Schrift.Hilfe }, new SelectableTextBlock { Text = pv.Length > 2000 ? pv[..2000] + " …" : pv, Foreground = Text, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap } } } }
                     : P("Keine Änderungsvorschau für diese Aktion.", null, 11),
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { yesCtl, no } } } } });
         }
@@ -917,7 +920,7 @@ public sealed partial class MainWindow : Window
         var tested = mods.Select(m => m.Module).Concat(subs).Where(x => StatusRules.Tested(x.Test)).ToList();
         var byState = tested.GroupBy(x => Evidence.Check(x.Evidence, root)).ToDictionary(g => g.Key, g => g.Count());
         int N(EvidenceState s) => byState.GetValueOrDefault(s);
-        sp.Children.Add(new TextBlock { Name = "progress-evidence", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap,
+        sp.Children.Add(new TextBlock { Name = "progress-evidence", Foreground = Text, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap,
             Text = tested.Count == 0 ? "Belege: keine Daten." : $"Belege zu {tested.Count} als getestet gemeldeten Einträgen: {N(EvidenceState.Verified)} geprüft · {N(EvidenceState.Recorded)} erfasst (Datei nicht auf diesem PC) · {N(EvidenceState.PathOnly)} ohne Prüfsumme · {N(EvidenceState.None)} ohne Beleg · {N(EvidenceState.Invalid)} fehlend oder verändert." });
         foreach (var w in mods.GroupBy(m => m.Wave))
         {
@@ -967,7 +970,7 @@ public sealed partial class MainWindow : Window
                 raw.Children.Add(P($"{e.At:HH:mm:ss}  {e.Actor}  {e.Action}  {e.Detail}", null, 11));
             sp.Children.Add(raw);
         }
-        else sp.Children.Add(new TextBlock { Name = "system-rawlog-hint", Text = "Die einzelnen Protokollzeilen zeigt die Bedienstufe „Professionell“.", Foreground = Muted, FontSize = 12 });
+        else sp.Children.Add(new TextBlock { Name = "system-rawlog-hint", Text = "Die einzelnen Protokollzeilen zeigt die Bedienstufe „Professionell“.", Foreground = Muted, FontSize = Schrift.Hilfe });
         return Page("System & Sicherheit", sp);
     }
 
@@ -1021,7 +1024,7 @@ public sealed partial class MainWindow : Window
     private Control KiStandardLine(string name)
     {
         var c = KiModelChoice;
-        var t = new TextBlock { Name = name, Text = $"Standard für Chat und Agenten: {c.Model}. {c.Reason}", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+        var t = new TextBlock { Name = name, Text = $"Standard für Chat und Agenten: {c.Model}. {c.Reason}", Foreground = Text, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap };
         return t;
     }
 
@@ -1063,17 +1066,17 @@ public sealed partial class MainWindow : Window
     {
         WireKi();
         Detach(_kiStatus); Detach(_kiDot); Detach(_kiText); Detach(_kiInput); Detach(_kiSetup);
-        _kiDot.Width = 9; _kiDot.Height = 9; _kiStatus.FontSize = 12;
+        _kiDot.Width = 9; _kiDot.Height = 9; _kiStatus.FontSize = Schrift.Hilfe;
         var state = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { _kiDot, _kiStatus } };
         _kiInput.Background = Brushes.Transparent; _kiInput.BorderThickness = new Thickness(0); _kiInput.Margin = new Thickness(0);
-        _kiInput.VerticalContentAlignment = VerticalAlignment.Center; _kiInput.FontSize = 13;
+        _kiInput.VerticalContentAlignment = VerticalAlignment.Center; _kiInput.FontSize = Schrift.Text;
         var send = new Button { Name = "btn-ki-send", Width = 34, Height = 34, Padding = new Thickness(0), Background = Brush.Parse("#33FFFFFF"), CornerRadius = new CornerRadius(8), Content = Ico(Mdi.Send, 15, Text) };
         Avalonia.Automation.AutomationProperties.SetName(send, "Senden");
         send.Click += async (_, _) => { if (_kiInput.IsEnabled && !string.IsNullOrWhiteSpace(_kiInput.Text)) await AskKi(_kiInput.Text!); };
         var inputBox = new Border { Height = 42, CornerRadius = new CornerRadius(12), Background = Brush.Parse(C("#991F1F1F", "#CCFFFFFF")), BorderBrush = Edge, BorderThickness = new Thickness(1), Padding = new Thickness(8, 0),
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Children = { _kiInput, Pos(_kiSetup, 1), Pos(send, 2) } } };
         _kiSetup.Margin = new Thickness(0, 0, 4, 0); _kiSetup.VerticalAlignment = VerticalAlignment.Center; _kiSetup.Background = Accent; _kiSetup.Foreground = OnAccent; _kiSetup.Padding = new Thickness(8, 2);
-        _kiText.FontSize = 13; _kiText.TextWrapping = TextWrapping.Wrap;
+        _kiText.FontSize = Schrift.Text; _kiText.TextWrapping = TextWrapping.Wrap;
         var chat = new Border { Background = TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(14), MinHeight = 160, Child = new ScrollViewer { Content = _kiText } };
         var note = P(_kiConnected ? $"Die KI läuft auf diesem PC (Modell {KiModelName}). Nichts geht ins Internet, nichts kostet extra." : "Die KI ist noch nicht eingerichtet. Unter „Zusatzprogramme“ installiert Trendo sie kostenlos mit einem Klick.", Text);
         var center = new StackPanel { Spacing = 10, Children = { chat, note, Nav2("Zusatzprogramme öffnen", "components") } };
@@ -1161,11 +1164,11 @@ public sealed partial class MainWindow : Window
         (_depProgress.Parent as Panel)?.Children.Remove(_depProgress); (_depLog.Parent as Panel)?.Children.Remove(_depLog);
         // Wunsch 04.11.2026: keine Ordnerwahl mehr – die mitgelieferten Programme kommen direkt von GitHub
         var vpGo = new Button { Name = "vollpaket-install", Content = VollpaketMissing ? "Jetzt von GitHub laden und einrichten" : "Fehlende Programme von GitHub nachladen", Background = Accent, Foreground = OnAccent, IsEnabled = !_depBusy };
-        var vpMsg = new TextBlock { Name = "vollpaket-msg", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+        var vpMsg = new TextBlock { Name = "vollpaket-msg", Foreground = Text, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap };
         vpGo.Click += async (_, _) => { vpMsg.Text = "Wird von GitHub geladen …"; var r = await InstallVollpaketOnline(); vpMsg.Text = r is null ? _depLog.Text ?? "" : r.Failed.Count == 0 ? "Alle Programme sind eingerichtet." : $"{r.Failed.Count} Programm(e) nicht eingerichtet – erneut versuchen."; Show("components"); };
         sp.Children.Add(new Border { Name = "vollpaket-card", Background = Brush.Parse(VollpaketMissing ? "#33F59E0B" : C("#22FFFFFF", "#0F000000")), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 10), Margin = new Thickness(0, 4, 0, 4),
             Child = new StackPanel { Spacing = 6, Children = {
-                new TextBlock { Text = VollpaketMissing ? "Die mitgelieferten Programme sind noch nicht geladen" : "Mitgelieferte Programme", Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold },
+                new TextBlock { Text = VollpaketMissing ? "Die mitgelieferten Programme sind noch nicht geladen" : "Mitgelieferte Programme", Foreground = Text, FontSize = Schrift.Zwischentitel, FontWeight = FontWeight.SemiBold },
                 P(VollpaketMissing ? "Trendo lädt Blender, LibreOffice, mpv und die übrigen Programme automatisch von GitHub, sobald Internet da ist – oder jetzt per Klick."
                     : "Programme wie LibreOffice, Blender oder mpv kommen automatisch von GitHub, jede Datei mit Prüfsumme geprüft. Fehlen welche, lädt Trendo sie hier nach.", null, 12),
                 vpGo, vpMsg } } });
@@ -1277,9 +1280,9 @@ public sealed partial class MainWindow : Window
         var info = StudioCatalog.For(id);
         var st = StudioEntryOf(id);
         var name = info?.Name ?? st?.Name ?? id;
-        var label = new TextBlock { Name = "studio-status-label", Text = StudioStatusLabel(id), Foreground = Text, FontSize = 16, FontWeight = FontWeight.SemiBold };
-        var sentence = new TextBlock { Name = "studio-status-sentence", Text = info?.Sentence ?? "", Foreground = Text, FontSize = 13, TextWrapping = TextWrapping.Wrap };
-        var reason = new TextBlock { Name = "studio-status-reason", Text = st?.Reason ?? "Für dieses Studio gibt es noch keinen eigenen Arbeitsbereich.", Foreground = Muted, FontSize = 13, TextWrapping = TextWrapping.Wrap };
+        var label = new TextBlock { Name = "studio-status-label", Text = StudioStatusLabel(id), Foreground = Text, FontSize = Schrift.Zwischentitel, FontWeight = FontWeight.SemiBold };
+        var sentence = new TextBlock { Name = "studio-status-sentence", Text = info?.Sentence ?? "", Foreground = Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap };
+        var reason = new TextBlock { Name = "studio-status-reason", Text = st?.Reason ?? "Für dieses Studio gibt es noch keinen eigenen Arbeitsbereich.", Foreground = Muted, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap };
         var box = new Border { Background = TileBg, CornerRadius = new CornerRadius(10), Padding = new Thickness(14), Child = new StackPanel { Spacing = 8, Children = {
             label, sentence, reason,
             P("Es öffnet sich hier keine leere Anwendung und nicht die Liste aller Studios.", null, 12) } } };
@@ -1340,7 +1343,7 @@ public sealed partial class MainWindow : Window
             row.Children.Add(P($"Lizenz: {comp.License} · {comp.Reason}{(comp.ApproxMb > 0 ? $" · ca. {comp.ApproxMb} MB" : "")}", null, 11));
             // T-0764: Das „Ja“ für das KI-Modell richtet auch Ollama ein, wenn es fehlt – dann steht das sichtbar auf derselben Rückfrage
             if (comp.Id == "model" && DependencyCatalog.Get("ollama") is var olc && !_deps.IsInstalled(olc))
-                row.Children.Add(new TextBlock { Name = "ask-model-ollama", Text = $"Dazu richtet Trendo zuerst {olc.Name} ein (Lizenz {olc.License}{(olc.ApproxMb > 0 ? $", ca. {olc.ApproxMb} MB" : "")}). „Ja“ gilt für beides.", Foreground = Text, FontSize = 11, TextWrapping = TextWrapping.Wrap });
+                row.Children.Add(new TextBlock { Name = "ask-model-ollama", Text = $"Dazu richtet Trendo zuerst {olc.Name} ein (Lizenz {olc.License}{(olc.ApproxMb > 0 ? $", ca. {olc.ApproxMb} MB" : "")}). „Ja“ gilt für beides.", Foreground = Text, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap });
             var btns = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             if (comp.Mode == DeliveryMode.Guided)
             {
@@ -1389,7 +1392,7 @@ public sealed partial class MainWindow : Window
         {
             var has = _core.Secrets.Get("TrendoOS:key-" + k.Id) is not null;
             var box = new TextBox { Name = "txt-key-" + k.Id, PasswordChar = '•', PlaceholderText = "Schlüssel hier einfügen", Width = 320 };
-            var res = new TextBlock { Name = "key-state-" + k.Id, Text = has ? "gespeichert" : "kein Schlüssel", Foreground = Muted, FontSize = 11 };
+            var res = new TextBlock { Name = "key-state-" + k.Id, Text = has ? "gespeichert" : "kein Schlüssel", Foreground = Muted, FontSize = Schrift.Hilfe };
             var get = new Button { Name = "btn-getkey-" + k.Id, Content = "Schlüssel holen", IsEnabled = !_core.Offline };
             get.Click += (_, _) => LaunchAs(k.KeyUrl);
             var save = new Button { Name = "btn-savekey-" + k.Id, Content = "Prüfen & speichern", IsEnabled = !_core.Offline };
@@ -1415,7 +1418,7 @@ public sealed partial class MainWindow : Window
             var has = _core.Secrets.Get(c.SecretName) is not null;
             var on = kiSet.Cloud.Contains(c.Id);
             var box = new TextBox { Name = "txt-ki-" + c.Id, PasswordChar = '•', PlaceholderText = "Schlüssel hier einfügen", Width = 300 };
-            var res = new TextBlock { Name = "ki-key-state-" + c.Id, Text = has ? "gespeichert" : "kein Schlüssel", Foreground = Muted, FontSize = 11 };
+            var res = new TextBlock { Name = "ki-key-state-" + c.Id, Text = has ? "gespeichert" : "kein Schlüssel", Foreground = Muted, FontSize = Schrift.Hilfe };
             var get = new Button { Name = "btn-ki-getkey-" + c.Id, Content = "Schlüssel holen", IsEnabled = !_core.Offline };
             ToolTip.SetTip(get, "Öffnet die offizielle Seite: " + c.KeyUrl);
             get.Click += (_, _) => LaunchAs(c.KeyUrl);
