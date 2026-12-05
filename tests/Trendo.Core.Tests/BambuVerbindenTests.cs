@@ -109,6 +109,61 @@ public class BambuVerbindenTests
         finally { File.Delete(f); }
     }
 
+    /// <summary>Kleine 3MF nur mit 3D/3dmodel.model schreiben.</summary>
+    static string Mini3mf(string resources, string build)
+    {
+        var f = Path.Combine(Path.GetTempPath(), "trendo-t0819-" + Guid.NewGuid().ToString("N") + ".3mf");
+        using var z = ZipFile.Open(f, ZipArchiveMode.Create);
+        using var w = new StreamWriter(z.CreateEntry("3D/3dmodel.model").Open());
+        w.Write($"""<model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>{resources}</resources><build>{build}</build></model>""");
+        return f;
+    }
+
+    static string Tri(int id, int count) => $"""<object id="{id}" type="model"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="1" z="0"/></vertices><triangles>{string.Concat(Enumerable.Repeat("""<triangle v1="0" v2="1" v3="2"/>""", count))}</triangles></mesh></object>""";
+    static string Comps(int id, int child, int n) => $"""<object id="{id}" type="model"><components>{string.Concat(Enumerable.Repeat($"""<component objectid="{child}"/>""", n))}</components></object>""";
+
+    [Fact(DisplayName = "T-0819 Sicherheit: 3MF-„Bauteil-Bombe“ (6 Ebenen × 10 Verweise = 1 Mio. Einsätze in wenigen KB) bricht mit klarer Meldung ab statt den PC zu blockieren")]
+    public void Dreimf_bauteil_bombe()
+    {
+        var res = Tri(1, 1) + string.Concat(Enumerable.Range(2, 6).Select(i => Comps(i, i - 1, 10)));
+        var f = Mini3mf(res, """<item objectid="7"/>""");
+        try
+        {
+            Assert.True(new FileInfo(f).Length < 10_000);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var e = Assert.Throws<InvalidOperationException>(() => PrintPrep.Read3mf(f));
+            Assert.Contains("zu oft", e.Message); Assert.Contains("100", e.Message);
+            Assert.True(sw.ElapsedMilliseconds < 10_000, $"dauerte {sw.ElapsedMilliseconds} ms");
+        }
+        finally { File.Delete(f); }
+    }
+
+    [Fact(DisplayName = "T-0819 Sicherheit: 3MF, die über Bauteile mehr als 20 Mio. Dreiecke erzeugen würde, bricht mit Meldung ab (nicht still gekürzt)")]
+    public void Dreimf_dreiecks_budget()
+    {
+        // 3000 Dreiecke × 10⁴ Einsätze = 30 Mio. Dreiecke bei nur 11.111 Bauteil-Aufrufen
+        var res = Tri(1, 3000) + string.Concat(Enumerable.Range(2, 4).Select(i => Comps(i, i - 1, 10)));
+        var f = Mini3mf(res, """<item objectid="5"/>""");
+        try
+        {
+            var e = Assert.Throws<InvalidOperationException>(() => PrintPrep.Read3mf(f));
+            Assert.Contains("Dreiecke", e.Message);
+        }
+        finally { File.Delete(f); }
+    }
+
+    [Fact(DisplayName = "T-0819 Sicherheit: 3MF mit Kreisverweis (Bauteil A → B → A) wird als fehlerhaft gemeldet")]
+    public void Dreimf_kreisverweis()
+    {
+        var f = Mini3mf(Comps(2, 3, 1) + Comps(3, 2, 1), """<item objectid="2"/>""");
+        try
+        {
+            var e = Assert.Throws<InvalidOperationException>(() => PrintPrep.Read3mf(f));
+            Assert.Contains("Kreisverweis", e.Message);
+        }
+        finally { File.Delete(f); }
+    }
+
     [Fact(DisplayName = "T-0819 P10/12: Maßprüfung je Druckermodell – A1 mini 180 mm, A1/P1S 256 mm, H2D 350 mm")]
     public void Platte_je_Modell()
     {

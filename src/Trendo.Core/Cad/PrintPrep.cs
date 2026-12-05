@@ -27,6 +27,9 @@ public static class PrintPrep
 
     /// <summary>3MF (auch .gcode.3mf): die Objekte der Druckliste („build“) samt Bauteilen aus anderen Modelldateien (T-0819: Bambu Studio und MakerWorld legen
     /// die Netze in 3D/Objects/*.model ab und verweisen per p:path darauf) mit ihren Verschiebungen und Drehungen. Einheit beachten.</summary>
+    /// <summary>Obergrenzen beim Einlesen einer 3MF über alle Bauteil-Verweise zusammen.</summary>
+    public const long MaxTriangles = 20_000_000, MaxComponentCalls = 100_000;
+
     public static Mesh Read3mf(string path)
     {
         using var zip = ZipFile.OpenRead(path);
@@ -47,26 +50,39 @@ public static class PrintPrep
         var root = Doc(rootEntry.FullName).Root!; var unit = (string?)root.Attribute("unit") ?? "millimeter";
         var k = unit switch { "micron" => 0.001, "centimeter" => 10, "inch" => 25.4, "foot" => 304.8, "meter" => 1000, _ => 1 };
         var m = new Mesh();
+        // Budget über die ganze Rekursion: Bauteile dürfen dasselbe Objekt oft einsetzen – die erzeugte Menge zählt, nicht die Dateigröße
+        long tris = 0, calls = 0;
+        var onPath = new HashSet<(string File, string Id)>();
         void AddObject(string file, string id, Func<Vec3, Vec3> toWorld, int depth)
         {
             if (depth > 8) throw new InvalidOperationException("Die 3MF-Datei verschachtelt Bauteile zu tief.");
-            var obj = Doc(file).Descendants().FirstOrDefault(e => e.Name.LocalName == "object" && (string?)e.Attribute("id") == id);
+            if (++calls > MaxComponentCalls) throw new InvalidOperationException($"Die 3MF-Datei setzt Bauteile zu oft ein (mehr als {MaxComponentCalls:N0}). Trendo bricht ab, damit der PC nicht hängen bleibt.");
+            var key = (file.TrimStart('/').ToLowerInvariant(), id);
+            if (!onPath.Add(key)) throw new InvalidOperationException($"Die 3MF-Datei ist fehlerhaft: Bauteil „{id}“ verweist auf sich selbst (Kreisverweis).");
+            try
+            {
+            var obj = Doc(file).Root!.Elements().Where(e => e.Name.LocalName == "resources").Elements().FirstOrDefault(e => e.Name.LocalName == "object" && (string?)e.Attribute("id") == id);
             if (obj is null) return;
             if (obj.Elements().FirstOrDefault(e => e.Name.LocalName == "mesh") is { } mesh)
             {
+                var triEls = mesh.Elements().Where(e => e.Name.LocalName == "triangles").Elements().Where(e => e.Name.LocalName == "triangle").ToList();
+                tris += triEls.Count;
+                if (tris > MaxTriangles) throw new InvalidOperationException($"Das Modell hätte mehr als {MaxTriangles:N0} Dreiecke – zu groß zum Vorbereiten. Bitte eine einfachere Fassung nehmen.");
                 var v = mesh.Descendants().Where(e => e.Name.LocalName == "vertex").Select(e => toWorld(new Vec3(D(e, "x"), D(e, "y"), D(e, "z"))) * k).ToList();
-                foreach (var t in mesh.Descendants().Where(e => e.Name.LocalName == "triangle"))
+                foreach (var t in triEls)
                 {
                     int a = (int)D(t, "v1"), b = (int)D(t, "v2"), c = (int)D(t, "v3");
                     if (a >= 0 && b >= 0 && c >= 0 && a < v.Count && b < v.Count && c < v.Count) m.Add(v[a], v[b], v[c]);
                 }
             }
-            foreach (var comp in obj.Descendants().Where(e => e.Name.LocalName == "component"))
+            foreach (var comp in obj.Elements().Where(e => e.Name.LocalName == "components").Elements().Where(e => e.Name.LocalName == "component"))
             {
                 var sub = comp.Attributes().FirstOrDefault(a => a.Name.LocalName == "path")?.Value ?? file;
                 var tf = Transform((string?)comp.Attribute("transform"));
                 AddObject(sub, (string?)comp.Attribute("objectid") ?? "", p => toWorld(tf(p)), depth + 1);
             }
+            }
+            finally { onPath.Remove(key); }
         }
         var items = root.Descendants().Where(e => e.Name.LocalName == "item").ToList();
         if (items.Count > 0)
