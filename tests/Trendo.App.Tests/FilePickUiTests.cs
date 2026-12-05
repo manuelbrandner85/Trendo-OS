@@ -24,7 +24,7 @@ public class T0201_Dateiauswahl_Ui
         var gesehen = new HashSet<string>(StringComparer.Ordinal);
         void Scan(string key)
         {
-            w.Show(key); Dispatcher.UIThread.RunJobs();
+            Rundgang.Zeige(w, key); Dispatcher.UIThread.RunJobs(); // T-0817: Fenster der vorigen Seiten zu, sonst quadratisch langsam
             var root = w.ActivePageRoot;
             if (root is null) { fehler.Add(key + " ohne Seite"); return; }
             if (root.Name == "error-page") { fehler.Add(key); return; }
@@ -60,7 +60,7 @@ public class T0201_Dateiauswahl_Ui
         Scan("teilen");
         typeof(MainWindow).GetProperty(nameof(MainWindow.Phones))!.SetValue(w, new[] { new Trendo.Core.PhoneDevice("test", "device", "Probe") });
         Scan("handy");
-        foreach (var name in new[] { "wissen-folder", "ext-path", "sec-folder", "for-file", "for-add-file-0", "contact-file", "share-folder", "clean-theirs", "wfe-at", "wfe-from", "wfe-to", "pdf-merge-files", "pkg-att", "pkg-main", "phone-file-0", "settings-file", "hash-file", "zip-src", "wiz-folder" })
+        foreach (var name in new[] { "wissen-folder", "ext-path", "sec-folder", "for-file", "for-add-file-0", "contact-file", "share-folder", "clean-theirs", "wfe-at", "wfe-from", "wfe-to", "pdf-merge-files", "pkg-att", "pkg-main", "phone-file-0", "settings-file", "hash-file", "zip-src", "wiz-folder", "fusion-in-file" })
             if (!gesehen.Contains(name)) missing.Add("erwartet, aber nie mit Auswahl gesehen: " + name);
         if (!gesehen.Any(n => n.StartsWith("builder-url-", StringComparison.Ordinal)))
             missing.Add("erwartet, aber nie mit Auswahl gesehen: builder-url- (Bild im Baukasten)");

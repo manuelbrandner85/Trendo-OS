@@ -110,6 +110,7 @@ public class T0814Vorfrage_Ui
             var seiten = Pages(w).Concat(["medien", "ressourcen", "dev", "tv", "alltag-dateien", "prog-pflege"]).Distinct(StringComparer.Ordinal).ToList();
             foreach (var page in seiten)
             {
+                Rundgang.FensterSchliessen(w); // T-0817: Fenster der vorigen Seiten zu, sonst quadratisch langsam
                 w.PhotoOpenForPreview(foto); // die Vorschau schließt sich beim Seitenwechsel – für „medien“ offen halten
                 w.Show(page); Settle();
                 if (page == "tv" && w.TryFind<Button>("tv-tab-quellen") is { } tab) { tab.Press(); Settle(); }

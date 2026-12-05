@@ -132,6 +132,7 @@ public class ClaudeBridge_Ui
         var m = w.ClaudeBridgeForTest(folder);
         foreach (var key in MainWindow.Programs.Keys.ToList())
         {
+            Rundgang.FensterSchliessen(w); // T-0817: Fenster der vorigen Programme zu, sonst quadratisch langsam
             var spec = MainWindow.Programs[key];
             var opened = await Call(m, "programm_oeffnen", new JsonObject { ["programm"] = key, ["neu"] = true });
             if (w.AssistLocalOnly(key)) { Assert.True(Failed(opened), key); continue; } // T-0782 H1b: Programme nur mit lokaler KI sind für Claude gesperrt
@@ -154,6 +155,7 @@ public class ClaudeBridge_Ui
         w.ClaudeConsentOverride = _ => Task.FromResult(true);
         foreach (var page in MainWindow.StudioPages.Values.Distinct().Where(p => !MainWindow.ClaudeBlockedPages.Contains(p)).ToList())
         {
+            Rundgang.FensterSchliessen(w); // T-0817: Fenster der vorigen Seiten zu, sonst quadratisch langsam
             var opened = await Call(m, "programm_oeffnen", new JsonObject { ["programm"] = page });
             if (w.AssistLocalOnly(page)) { Assert.True(Failed(opened), page); continue; } // T-0782 H1b
             Assert.False(Failed(opened), page + ": " + Text(opened));

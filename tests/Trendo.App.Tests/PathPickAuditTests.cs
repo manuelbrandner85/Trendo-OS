@@ -18,7 +18,7 @@ public class PathPickAuditTests
         var bad = new List<string>();
         foreach (var key in w.AllPageKeys())
         {
-            w.Show(key); Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Rundgang.Zeige(w, key); Avalonia.Threading.Dispatcher.UIThread.RunJobs(); // T-0817: Fenster der vorigen Seiten zu
             if (w.ActivePageRootForTests is not { } root) continue;
             var known = w.PathFieldsIn(root);
             foreach (var tb in root.GetLogicalDescendants().OfType<TextBox>())
