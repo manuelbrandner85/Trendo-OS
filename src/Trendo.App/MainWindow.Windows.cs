@@ -466,14 +466,14 @@ public partial class MainWindow
         var studio = _windowStudio.TryGetValue(w.Id, out var sid) ? sid : null;
         var on = w.Id == active;
         var id = w.Id;
-        var b = DockEntry("task-" + w.Id, studio ?? ModuleOf(w.Page), w.Title, w.Title + (w.Minimized ? " – minimiert" : on ? " – aktiv" : " – geöffnet"), running: true, active: on,
+        var b = DockEntry("task-" + w.Id, studio ?? (DockPageGlyph.ContainsKey("page:" + w.Page) ? "page:" + w.Page : ModuleOf(w.Page)), w.Title, w.Title + (w.Minimized ? " – minimiert" : on ? " – aktiv" : " – geöffnet"), running: true, active: on,
             () => { TaskbarClick(id); return Task.CompletedTask; }, PinMenu(studio, id), shortTaken);
         if (on) _dockActive = b;
         return b;
     }
 
     /// <summary>T-0816 (Gegenprüfung S4): festes Programm der Leiste, zu dem dieses Fenster gehört (Einstellungen, Trendo KI, Texte, Downloads, Medien, Webseite, Schutz) – oder null.</summary>
-    string? FixedAppOf(DeskWindow w) => _windowStudio.GetValueOrDefault(w.Id) switch
+    internal string? FixedAppOf(DeskWindow w) => _windowStudio.GetValueOrDefault(w.Id) switch
     {
         "CORE-08" => "media", "CORE-07" => "code", "CORE-11" => "security",
         _ => w.Page switch { "settings" => "settings", "ki" => "ki", "downloads" => "browser", "office" => "office", _ => null },

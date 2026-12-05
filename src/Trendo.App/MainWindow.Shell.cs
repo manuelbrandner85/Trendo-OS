@@ -210,11 +210,15 @@ public partial class MainWindow
     private Grid? _leftCol;
     private Control? _leftNav;
     private bool _pinsFit = true;
+    private bool _pinsSizeHooked;
+    /// <summary>Für Tests (Nachprüfung N2): wie oft die linke Spalte eingepasst wurde.</summary>
+    internal int FitLeftColumnRuns { get; private set; }
 
     /// <summary>T-0816 (D9): die Spalte links ragt nie unter die Leiste – die Liste „Angeheftet“ bekommt nur den Platz, der unter der Navigation frei ist (sie scrollt),
     /// und blendet sich aus, wenn keine Zeile mehr hineinpasst. Die angehefteten Studios bleiben über die Leiste und das Startmenü erreichbar.</summary>
     void FitLeftColumn(Grid col, Control nav)
     {
+        FitLeftColumnRuns++;
         if (_pinsScroll is null || _pinCard is null) return;
         var free = col.Bounds.Height - nav.Bounds.Height - 8 /* Abstand */ - 16 /* Kartenrand */ - 22 /* Überschrift */ - 4;
         // Gegenprüfung B1: auf ganze Zeilen einrasten – keine halb abgeschnittene Beschriftung, der freie Platz wird genutzt (keine feste Obergrenze)
@@ -244,12 +248,32 @@ public partial class MainWindow
     {
         var head = new TextBlock { Text = "Angeheftet", Foreground = Muted, FontSize = 12, Margin = new Thickness(2, 0, 0, 2) };
         _pinsScroll = new ScrollViewer { Name = "pins-scroll", Content = _pinsPanel };
-        _pinsPanel.SizeChanged += (_, _) => { if (_pinsScroll.Parent is not null && _leftCol is { } lc && _leftNav is { } ln) FitLeftColumn(lc, ln); };
+        // Nachprüfung N2: _pinsPanel überlebt jeden Neuaufbau der Spalte – den Größen-Handler nur einmal anmelden, sonst läuft das Einpassen je Neuaufbau einmal mehr
+        if (!_pinsSizeHooked)
+        {
+            _pinsSizeHooked = true;
+            _pinsPanel.SizeChanged += (_, _) => { if (_pinsScroll?.Parent is not null && _leftCol is { } lc && _leftNav is { } ln) FitLeftColumn(lc, ln); };
+        }
         var card = Glass2(new StackPanel { Spacing = 4, Children = { head, _pinsScroll } }, 8);
         card.Name = "widget-pins";
         card.IsVisible = false;
         _pinCard = card;
         return card;
+    }
+
+    /// <summary>Baut die Karte „Angeheftet“ neu auf und setzt sie an ihren Platz in der linken Spalte (dieselbe Liste <see cref="_pinsPanel"/>).</summary>
+    internal void RebuildPinsCard()
+    {
+        if (_leftCol is not { } g || _pinCard is not { } oldCard) return;
+        var idx = g.Children.IndexOf(oldCard);
+        var row = Grid.GetRow(oldCard);
+        g.Children.Remove(oldCard);
+        if (_pinsScroll is { } oldScroll) oldScroll.Content = null; // die Liste aus dem alten Rollbereich lösen
+        var card = PinsCard();
+        Grid.SetRow(card, row);
+        g.Children.Insert(Math.Max(0, idx), card);
+        card.IsVisible = _pinsFit && _pinsPanel.Children.Count > 0;
+        if (_leftNav is { } ln) FitLeftColumn(g, ln);
     }
 
     // ---------- Mitte: Aufgaben-Chips, Studios, Systemmodule, Projekte ----------

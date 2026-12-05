@@ -14,7 +14,12 @@ using Shape = Avalonia.Controls.Shapes.Path;
 
 namespace Trendo.App.Tests;
 
+/// <summary>Nachprüfung N4: die Tests schalten das statische Netz <see cref="CalmLook.GoldNet"/> ab – sie laufen allein, nie neben anderen Klassen.</summary>
+[CollectionDefinition(nameof(GoldNetAllein), DisableParallelization = true)]
+public sealed class GoldNetAllein;
+
 /// <summary>T-0816 Korrekturen nach der unabhängigen Gegenprüfung (B1–B3, S1–S9): je Befund ein Test, der auf dem Stand 9112b5377 rot war.</summary>
+[Collection(nameof(GoldNetAllein))]
 public class T0816Korrektur_Ui
 {
     static readonly List<string> Roots = [];
@@ -41,7 +46,7 @@ public class T0816Korrektur_Ui
     /// <summary>Stil, Design und Netz sind statisch: danach wieder Trendo/dunkel mit Netz; eigene Temp-Ordner wegräumen.</summary>
     static void Reset()
     {
-        CalmLook.GoldNet = true;
+        CalmLook.GoldNet = true; CalmLook.RecordGoldFixes = false;
         var w = Open("trendo", 1366, 768, 1.0, 0); w.Close();
         lock (Roots)
         {
@@ -71,14 +76,18 @@ public class T0816Korrektur_Ui
     static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 
     /// <summary>Alle sichtbaren Texte und Symbole auf Gold mit weniger als 4,5 : 1.</summary>
-    static List<string> LowOnGold(MainWindow w, string where)
+    static List<string> LowOnGold(MainWindow w, string where) => LowOnGold(w, where, out _);
+    /// <param name="measured">Anzahl der gemessenen Texte und Symbole auf Gold – Nachprüfung N4: ohne Mindestzahl könnte der Test leer laufen.</param>
+    static List<string> LowOnGold(MainWindow w, string where, out int measured)
     {
         var bad = new List<string>();
+        measured = 0;
         foreach (var c in w.GetVisualDescendants().OfType<Control>().Where(x => x is TextBlock or Shape && x.IsEffectivelyVisible))
         {
             var fg = c is TextBlock t ? t.Foreground : ((Shape)c).Fill;
             if (fg is not ISolidColorBrush { Color: var f } || f.A < 128 || (c is TextBlock tb && string.IsNullOrWhiteSpace(tb.Text))) continue;
             if (Behind(c) is not { } bg || !Gold(bg)) continue;
+            measured++;
             var k = A11y.Contrast(Hex(f), Hex(bg));
             if (k < 4.5) bad.Add($"{where}: {(c is TextBlock x ? "„" + x.Text + "“" : "Symbol " + c.Name)} {Hex(f)} auf {Hex(bg)} = {k:0.00} : 1");
         }
@@ -86,15 +95,30 @@ public class T0816Korrektur_Ui
     }
 
     /// <summary>Kernseiten: Start, alle Bereiche der Einstellungen, Projekte, Studios, Startmenü.</summary>
-    static List<string> CorePages(MainWindow w)
+    static List<string> CorePages(MainWindow w) => CorePages(w, out _);
+    static List<string> CorePages(MainWindow w, out int measured)
     {
         var bad = new List<string>();
-        foreach (var page in new[] { "start", "projects", "studios" }) { w.Show(page); Settle(w); bad.AddRange(LowOnGold(w, page)); }
+        var total = 0;
+        void Measure(string where) { bad.AddRange(LowOnGold(w, where, out var n)); total += n; }
+        foreach (var page in new[] { "start", "projects", "studios" }) { w.Show(page); Settle(w); Measure(page); }
         w.Show("settings"); Settle(w);
-        foreach (var sec in new[] { "aussehen", "farbe", "hintergrund", "bedienung", "start", "mehr" })
-            if (w.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "settings-nav-" + sec) is { } nav) { nav.Press(); Settle(w); bad.AddRange(LowOnGold(w, "settings/" + sec)); }
-        w.Show("start"); Settle(w); w.OpenStartMenu(); Settle(w); bad.AddRange(LowOnGold(w, "startmenü")); w.CloseStartMenu(); Settle(w);
+        foreach (var sec in SettingsSections) { NavPress(w, sec); Measure("settings/" + sec); }
+        w.Show("start"); Settle(w); w.OpenStartMenu(); Settle(w); Measure("startmenü"); w.CloseStartMenu(); Settle(w);
+        measured = total;
         return bad;
+    }
+
+    /// <summary>Mindestzahl gemessener Texte und Symbole auf Gold (Nachprüfung N4) – gemessen auf dem Stand der Nacharbeit, mit Abstand nach unten.</summary>
+    const int MinGoldCore = 50, MinGoldSettings = 12;
+
+    static readonly string[] SettingsSections = ["aussehen", "farbe", "hintergrund", "bedienung", "start", "mehr"];
+    /// <summary>Bereich der Einstellungen öffnen – fehlt der Knopf, schlägt der Test fehl, statt den Bereich still zu überspringen.</summary>
+    static void NavPress(MainWindow w, string sec)
+    {
+        var nav = w.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "settings-nav-" + sec);
+        Assert.True(nav is not null, $"Bereich settings-nav-{sec} fehlt – die Messung liefe dort leer");
+        nav!.Press(); Settle(w);
     }
 
     [AvaloniaFact(DisplayName = "T-0816 B2: Schrift auf Gold stimmt in der Quelle – mit abgeschaltetem Netz (CalmLook) ≥ 4,5 : 1 auf Start, Einstellungen (alle Bereiche), Projekte, Studios, Startmenü; mit Netz 0 Eingriffe")]
@@ -102,15 +126,25 @@ public class T0816Korrektur_Ui
     {
         try
         {
-            CalmLook.GoldNet = false;
-            var w = Open("trendo", 1536, 864, 1.0, 5);
             List<string> bad;
-            try { bad = CorePages(w); } finally { w.Close(); }
+            int measured;
+            CalmLook.GoldNet = false;
+            try
+            {
+                var w = Open("trendo", 1536, 864, 1.0, 5);
+                try { bad = CorePages(w, out measured); } finally { w.Close(); }
+            }
+            finally { CalmLook.GoldNet = true; }
             Assert.True(bad.Count == 0, "ohne Netz:" + Environment.NewLine + string.Join(Environment.NewLine, bad.Distinct().Take(40)));
-            CalmLook.GoldNet = true; CalmLook.ResetGoldFixes();
-            var w2 = Open("trendo", 1536, 864, 1.0, 5);
-            try { CorePages(w2); } finally { w2.Close(); }
-            Assert.True(CalmLook.GoldFixes.Count == 0, "Netz musste eingreifen:" + Environment.NewLine + string.Join(Environment.NewLine, CalmLook.GoldFixes.Distinct().Take(40)));
+            Assert.True(measured >= MinGoldCore, $"nur {measured} Texte/Symbole auf Gold gemessen (mindestens {MinGoldCore}) – Test prüft zu wenig");
+            CalmLook.RecordGoldFixes = true; CalmLook.ResetGoldFixes();
+            try
+            {
+                var w2 = Open("trendo", 1536, 864, 1.0, 5);
+                try { CorePages(w2); } finally { w2.Close(); }
+                Assert.True(CalmLook.GoldFixCount == 0 && CalmLook.GoldFixes.Count == 0, "Netz musste eingreifen:" + Environment.NewLine + string.Join(Environment.NewLine, CalmLook.GoldFixes.Distinct().Take(40)));
+            }
+            finally { CalmLook.RecordGoldFixes = false; }
         }
         finally { Reset(); }
     }
@@ -167,6 +201,12 @@ public class T0816Korrektur_Ui
             Assert.Equal(A11y.OnAccentDark, Hex(((ISolidColorBrush)btn.Foreground!).Color));
             btn.Background = Brushes.Transparent; Dispatcher.UIThread.RunJobs();
             Assert.Same(light, btn.Foreground);
+            // Nachprüfung N4: Rückweg auch beim Rahmen – Auswahl aufgehoben, die eigene helle Schrift kehrt zurück (nicht dunkel auf dunkel)
+            chip.Background = Brushes.Transparent; Dispatcher.UIThread.RunJobs();
+            Assert.Same(light, label.Foreground);
+            // und wieder golden: wieder dunkel
+            chip.Background = new SolidColorBrush(Color.Parse("#B38B22")); Dispatcher.UIThread.RunJobs();
+            Assert.Equal(A11y.OnAccentDark, Hex(((ISolidColorBrush)label.Foreground!).Color));
             host.Children.Remove(chip); host.Children.Remove(btn);
         }
         finally { w.Close(); Reset(); }
@@ -291,8 +331,9 @@ public class T0816Korrektur_Ui
                     {
                         var over = w.DockOverflowNames;
                         Assert.True(over.Count > 0, "kein Überlauf – Test prüft nichts");
-                        if (over.Any(n => n.StartsWith("task-", StringComparison.Ordinal)))
-                            Assert.DoesNotContain(buttons, b => b.IsEffectivelyVisible && b.Name?.StartsWith("pinbar-", StringComparison.Ordinal) == true);
+                        // Nachprüfung N4 (kein leerer Assert): bei acht Fenstern sind zuerst Angeheftete gewandert, kein Fenster
+                        Assert.Contains(over, n => n.StartsWith("pinbar-", StringComparison.Ordinal));
+                        Assert.DoesNotContain(over, n => n.StartsWith("task-", StringComparison.Ordinal));
                         // Einstellungen ist offen und aktiv: der feste Knopf trägt den goldenen Strich, kein zweiter Eintrag
                         Assert.Null(buttons.FirstOrDefault(b => b.Name == "task-" + activeId && b.IsEffectivelyVisible && activeId == "settings"));
                         var mark = w.GetVisualDescendants().OfType<Border>().First(b => b.Name == "dock-settings-mark");
@@ -306,10 +347,40 @@ public class T0816Korrektur_Ui
                         var visTasks = buttons.Count(b => b.IsEffectivelyVisible && b.Name?.StartsWith("os-task-", StringComparison.Ordinal) == true);
                         var idleApps = buttons.Count(b => b.IsEffectivelyVisible && b.Name?.StartsWith("os-app-", StringComparison.Ordinal) == true && b.Name != "os-app-settings"
                             && !(w.GetVisualDescendants().OfType<Border>().FirstOrDefault(m => m.Name == b.Name + "-mark")?.IsVisible ?? false));
-                        if (w.OsOverflowNames.Any(n => n.StartsWith("os-task-", StringComparison.Ordinal))) Assert.Equal(0, idleApps);
+                        Assert.True(w.OsOverflowNames.Count > 0, "kein Überlauf – Test prüft nichts");
                         Assert.True(visTasks >= 1, "keine laufenden Fenster sichtbar");
+                        // Nachprüfung N4: solange ein Fenster in „•••“ liegt, ist kein ruhendes Programm mehr sichtbar
+                        if (w.OsOverflowNames.Any(n => n.StartsWith("os-task-", StringComparison.Ordinal))) Assert.Equal(0, idleApps);
                     }
                     Assert.Empty(w.ShellAudit(false));
+                    // Nachprüfung N4: weitere Fenster öffnen, bis auch Fenster überlaufen – dann darf kein Angeheftetes bzw. ruhendes Programm mehr sichtbar sein.
+                    // Der Fall muss wirklich eintreten, sonst prüft der Test die Reihenfolge nur zur Hälfte.
+                    var tasksOver = false;
+                    foreach (var p in new[] { "office", "fortschritt", "suche", "ressourcen", "system", "ki", "apps", "keys", "components", "approvals", "akten", "ausgabe" })
+                    {
+                        w.Show(p); Settle(w);
+                        var all = w.GetVisualDescendants().OfType<Button>().ToList();
+                        if (style == "trendo")
+                        {
+                            if (!w.DockOverflowNames.Any(n => n.StartsWith("task-", StringComparison.Ordinal))) continue;
+                            tasksOver = true;
+                            Assert.DoesNotContain(all, b => b.IsEffectivelyVisible && b.Name?.StartsWith("pinbar-", StringComparison.Ordinal) == true);
+                        }
+                        else
+                        {
+                            if (!w.OsOverflowNames.Any(n => n.StartsWith("os-task-", StringComparison.Ordinal))) continue;
+                            tasksOver = true;
+                            Assert.DoesNotContain(all, b => b.IsEffectivelyVisible && b.Name?.StartsWith("os-app-", StringComparison.Ordinal) == true
+                                && !(w.GetVisualDescendants().OfType<Border>().FirstOrDefault(m => m.Name == b.Name + "-mark")?.IsVisible ?? false));
+                        }
+                        // das aktive Fenster bleibt sichtbar – als eigener Eintrag oder im festen Programm, zu dem es gehört
+                        var act = w.Windows.Active!;
+                        var own = style == "trendo" ? w.DockButtonNameForTests(act.Id)
+                            : all.Any(b => b.Name == "os-task-" + act.Id) ? "os-task-" + act.Id : "os-app-" + w.FixedAppOf(act);
+                        Assert.True(all.First(b => b.Name == own).IsEffectivelyVisible, $"{style}: aktives Fenster {p} ({own}) in „Weitere“");
+                        break;
+                    }
+                    Assert.True(tasksOver, $"{style}: auch mit 20 Fenstern läuft kein Fenster über – der zweite Teil der Reihenfolge bleibt ungeprüft");
                 }
                 finally { w.Close(); }
             }
@@ -468,16 +539,107 @@ public class T0816Korrektur_Ui
                         w.Show("start"); Settle(w);
                         var bad = w.ShellAudit(false, $"{theme}/{style}: ");
                         // Schrift auf Gold auch hier in der Quelle (Netz aus, Gegenprüfung B2) – alle Bereiche der Einstellungen
+                        var measured = 0;
                         CalmLook.GoldNet = false;
-                        w.Show("settings"); Settle(w);
-                        foreach (var sec in new[] { "aussehen", "farbe", "hintergrund", "bedienung", "start", "mehr" })
-                            if (w.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "settings-nav-" + sec) is { } nav) { nav.Press(); Settle(w); bad.AddRange(LowOnGold(w, $"{theme}/{style} settings/{sec}")); }
-                        CalmLook.GoldNet = true;
+                        try
+                        {
+                            w.Show("settings"); Settle(w);
+                            foreach (var sec in SettingsSections) { NavPress(w, sec); bad.AddRange(LowOnGold(w, $"{theme}/{style} settings/{sec}", out var n)); measured += n; }
+                        }
+                        finally { CalmLook.GoldNet = true; }
                         Assert.True(bad.Count == 0, string.Join(Environment.NewLine, bad.Distinct().Take(30)));
+                        Assert.True(measured >= MinGoldSettings, $"{theme}/{style}: nur {measured} Texte/Symbole auf Gold gemessen (mindestens {MinGoldSettings}) – Test prüft zu wenig");
                     }
                     finally { w.Close(); }
                 }
         }
         finally { Reset(); }
+    }
+    [AvaloniaFact(DisplayName = "T-0816 N2: Karte „Angeheftet“ mehrfach neu aufgebaut – ein Größenwechsel der Liste passt die linke Spalte genau einmal ein (kein Handler-Leck)")]
+    public void Angeheftet_kein_Handler_Leck()
+    {
+        var w = Open("trendo", 1366, 768, 1.0, 6);
+        try
+        {
+            w.Show("start"); Settle(w);
+            for (var i = 0; i < 4; i++) { w.RebuildPinsCard(); Settle(w); }
+            var sv = w.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "pins-scroll");
+            Assert.True(sv.IsEffectivelyVisible, "neu aufgebaute Karte steht nicht in der Spalte");
+            var panel = (Panel)sv.Content!;
+            var before = w.FitLeftColumnRuns;
+            panel.Width = panel.Bounds.Width - 20; Settle(w);
+            Assert.Equal(1, w.FitLeftColumnRuns - before);
+        }
+        finally { w.Close(); Reset(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0816 N3: Eingriffe des Netzes werden nur gezählt – die Liste wächst nur, wenn ein Test sie einschaltet")]
+    public void Netz_Liste_nur_im_Test()
+    {
+        var w = Open("trendo", 1366, 768, 1.0, 0);
+        try
+        {
+            var host = (Panel)w.GetVisualDescendants().OfType<Control>().First(c => c.Name == "desk-host").GetVisualDescendants().OfType<Panel>().First();
+            void Fix()
+            {
+                var label = new TextBlock { Text = "Auswahl", Foreground = new SolidColorBrush(Color.Parse("#ECEDEF")) };
+                var chip = new Border { Background = Brushes.Transparent, Child = label };
+                host.Children.Add(chip); Settle(w);
+                chip.Background = new SolidColorBrush(Color.Parse("#B38B22")); Dispatcher.UIThread.RunJobs();
+                Assert.Equal(A11y.OnAccentDark, Hex(((ISolidColorBrush)label.Foreground!).Color));
+                host.Children.Remove(chip);
+            }
+            CalmLook.RecordGoldFixes = false; CalmLook.ResetGoldFixes();
+            Fix(); Fix();
+            Assert.Equal(2, CalmLook.GoldFixCount);
+            Assert.Empty(CalmLook.GoldFixes);
+            CalmLook.RecordGoldFixes = true; CalmLook.ResetGoldFixes();
+            Fix();
+            Assert.Equal(1, CalmLook.GoldFixCount);
+            Assert.Single(CalmLook.GoldFixes);
+        }
+        finally { CalmLook.RecordGoldFixes = false; w.Close(); Reset(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0816 N5: Startmenü – die Prüfung erfasst die angehefteten Kacheln (sm-pins-scroll): ganz sichtbar sauber, halb abgeschnitten ein Befund")]
+    public void Startmenue_Kacheln_geprueft()
+    {
+        var w = Open("trendo", 1366, 768, 1.0, 8);
+        try
+        {
+            w.Show("start"); Settle(w); w.OpenStartMenu(); Settle(w);
+            var sv = w.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(s => s.Name == "sm-pins-scroll");
+            Assert.True(sv is not null && sv.IsEffectivelyVisible, "Rollbereich des Startmenüs heißt nicht sm-pins-scroll – die Prüfung greift dort nicht");
+            Assert.DoesNotContain(w.ShellAudit(false), x => x.Contains("sm-pins-scroll", StringComparison.Ordinal));
+            // Gegenprobe: so weit rollen, dass die erste Kachel halb oben herausragt
+            var tile = sv!.GetVisualDescendants().OfType<Button>().First(b => b.Name?.StartsWith("sm-pin-", StringComparison.Ordinal) == true);
+            var y = tile.TranslatePoint(default, (Visual)sv.Content!)!.Value.Y;
+            sv.Offset = new Vector(0, y + tile.Bounds.Height / 2); Settle(w);
+            Assert.Contains(w.ShellAudit(false), x => x.Contains("in sm-pins-scroll ist nur teilweise sichtbar", StringComparison.Ordinal));
+            w.CloseStartMenu(); Settle(w);
+        }
+        finally { w.Close(); Reset(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0816 (KANN): „Werkzeuge“ und „Fotos“ stehen in der Leiste mit verschiedenen Symbolen")]
+    public void Werkzeuge_und_Fotos_eigene_Symbole()
+    {
+        var w = Open("trendo", 1536, 864, 1.0, 0);
+        try
+        {
+            foreach (var p in new[] { "werkzeuge", "medien" }) { w.Show(p); Dispatcher.UIThread.RunJobs(); }
+            Settle(w);
+            string Glyph(string page)
+            {
+                var win = w.Windows.TaskOrder.First(x => x.Page == page);
+                var b = w.GetVisualDescendants().OfType<Button>().First(x => x.Name == w.DockButtonNameForTests(win.Id));
+                // Form als Raster: welche Punkte des Symbols gefüllt sind (gleiches Symbol = gleiches Raster)
+                var g = b.GetVisualDescendants().OfType<Shape>().First().Data!;
+                var r = g.Bounds;
+                return string.Concat(Enumerable.Range(0, 24 * 24).Select(i => g.FillContains(new Point(r.X + (i % 24 + 0.5) * r.Width / 24, r.Y + (i / 24 + 0.5) * r.Height / 24)) ? '1' : '0'));
+            }
+            Assert.NotEqual(Glyph("werkzeuge"), Glyph("medien"));
+        }
+        finally { w.Close(); Reset(); }
     }
 }

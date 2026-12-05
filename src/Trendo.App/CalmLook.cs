@@ -77,6 +77,8 @@ public static class CalmLook
     }
 
     // ---------- T-0816 (D2): helle Schrift auf Gold wird dunkel (WCAG 2.2 AA, gemessen) ----------
+    /// <summary>Eigene Schrift bzw. Füllung der Elemente, die das Netz auf Gold dunkel gesetzt hat (schwach gehalten, für den Rückweg).</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, IBrush> _ownInk = new();
     static readonly IBrush DarkOnGold = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(Trendo.Core.Sys.A11y.OnAccentDark));
 
     /// <summary>Text oder Symbol auf einer goldenen (bzw. der gewählten Akzent-) Fläche: liegt der Kontrast unter 4,5 : 1 und ist die Schrift hell,
@@ -90,6 +92,7 @@ public static class CalmLook
         if (SurfaceBehind(c) is not { } bg || bg.A < 230 || !GoldLike(bg)) return;
         var bgHex = Hex(bg);
         if (Trendo.Core.Sys.A11y.Contrast(Hex(f), bgHex) >= 4.5 || Trendo.Core.Sys.A11y.TextOn(bgHex) != Trendo.Core.Sys.A11y.OnAccentDark) return;
+        _ownInk.AddOrUpdate(c, fg); // Rückweg: wird die Fläche wieder dunkel, bekommt das Element seine eigene Schrift zurück
         if (c is TextBlock tb) tb.Foreground = DarkOnGold; else if (c is Avalonia.Controls.Shapes.Path path) path.Fill = DarkOnGold;
         Note(c, Hex(f), bgHex);
     }
@@ -97,12 +100,20 @@ public static class CalmLook
     /// <summary>Gegenprüfung B2: das Netz ist nur Absicherung. Jede Stelle, an der es eingreifen muss, wird gezählt – Tests verlangen auf den Kernseiten 0
     /// (dort stimmt die Schrift schon in der Quelle). Abschaltbar, um die Quelle allein zu prüfen.</summary>
     public static bool GoldNet { get; set; } = true;
+    /// <summary>Nachprüfung N3: die Liste der Eingriffe wird nur gesammelt, wenn ein Test das einschaltet – im Betrieb wächst sie nicht.
+    /// Der Zähler <see cref="GoldFixCount"/> läuft immer (eine Zahl, kein Speicherwachstum).</summary>
+    public static bool RecordGoldFixes { get; set; }
     static readonly List<string> _goldFixes = [];
-    /// <summary>Eingriffe seit dem letzten <see cref="ResetGoldFixes"/> (Element, Schrift, Fläche).</summary>
+    static int _goldFixCount;
+    /// <summary>Eingriffe seit dem letzten <see cref="ResetGoldFixes"/> (Element, Schrift, Fläche) – nur bei <see cref="RecordGoldFixes"/>.</summary>
     public static IReadOnlyList<string> GoldFixes { get { lock (_goldFixes) return [.. _goldFixes]; } }
-    public static void ResetGoldFixes() { lock (_goldFixes) _goldFixes.Clear(); }
+    /// <summary>Anzahl der Eingriffe seit dem letzten <see cref="ResetGoldFixes"/>.</summary>
+    public static int GoldFixCount => Volatile.Read(ref _goldFixCount);
+    public static void ResetGoldFixes() { lock (_goldFixes) _goldFixes.Clear(); Interlocked.Exchange(ref _goldFixCount, 0); }
     static void Note(Control c, string fg, string bg)
     {
+        Interlocked.Increment(ref _goldFixCount);
+        if (!RecordGoldFixes) return;
         var what = c switch { TextBlock t => "„" + t.Text + "“", _ => c.Name is { Length: > 0 } n ? n : c.GetType().Name };
         var owner = c.GetVisualAncestors().OfType<Control>().FirstOrDefault(a => a.Name is { Length: > 0 })?.Name;
         lock (_goldFixes) _goldFixes.Add($"{what} in {owner}: {fg} auf {bg}");
@@ -118,15 +129,41 @@ public static class CalmLook
         Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty.Changed.AddClassHandler<Avalonia.Controls.Primitives.TemplatedControl>((tc, _) =>
         {
             if (tc is Button gb) AccentStates(gb); // Gestaltung, kein Netz: gilt auch bei abgeschaltetem Netz
-            if (!GoldNet || !tc.IsAttachedToVisualTree()) return;
+            if (!tc.IsAttachedToVisualTree()) return;
+            if (!IsGoldSurface(tc.Background)) { RestoreInk(tc); return; } // erst prüfen, dann den Teilbaum laufen (KANN der Nachprüfung)
+            if (!GoldNet) return;
             GoldButton(tc);
             foreach (var d in tc.GetVisualDescendants().OfType<Control>().Where(x => x is TextBlock or Avalonia.Controls.Shapes.Path).Take(40)) ReadableOnGold(d);
         });
         Border.BackgroundProperty.Changed.AddClassHandler<Border>((bd, _) =>
         {
-            if (!GoldNet || !bd.IsAttachedToVisualTree() || bd.Background is not ISolidColorBrush { Color: var bc } || bc.A < 230 || !GoldLike(bc)) return;
+            if (!bd.IsAttachedToVisualTree()) return;
+            if (!IsGoldSurface(bd.Background)) { RestoreInk(bd); return; } // Nachprüfung N4: Rückweg auch für Rahmen (Auswahl aufgehoben)
+            if (!GoldNet) return;
             foreach (var d in bd.GetVisualDescendants().OfType<Control>().Where(x => x is TextBlock or Avalonia.Controls.Shapes.Path).Take(40)) ReadableOnGold(d);
         });
+    }
+
+    static bool IsGoldSurface(IBrush? b) => b is ISolidColorBrush { Color: var c } && c.A >= 230 && GoldLike(c);
+
+    /// <summary>Texte und Symbole, die das Netz auf Gold dunkel gesetzt hat, unter einer Fläche, die nicht mehr golden ist: eigene Schrift zurück –
+    /// sonst stünde dunkle Schrift auf dunklem Grund. Läuft nur über die gemerkten Elemente (im Betrieb meist keine), nicht über den ganzen Teilbaum.</summary>
+    static void RestoreInk(Visual surface)
+    {
+        List<(Control C, IBrush Own)>? back = null;
+        foreach (var (c, own) in _ownInk)
+        {
+            var ink = c switch { TextBlock t => t.Foreground, Avalonia.Controls.Shapes.Path p => p.Fill, _ => null };
+            if (!ReferenceEquals(ink, DarkOnGold) || !surface.IsVisualAncestorOf(c)) continue;
+            if (SurfaceBehind(c) is { } bg && bg.A >= 230 && GoldLike(bg)) continue; // eine andere goldene Fläche liegt noch dahinter
+            (back ??= []).Add((c, own));
+        }
+        if (back is null) return;
+        foreach (var (c, own) in back)
+        {
+            if (c is TextBlock t) t.Foreground = own; else if (c is Avalonia.Controls.Shapes.Path p) p.Fill = own;
+            _ownInk.Remove(c);
+        }
     }
 
     static readonly string[] StateKeys = ["ButtonBackgroundPointerOver", "ButtonForegroundPointerOver", "ButtonBorderBrushPointerOver", "ButtonBackgroundPressed",

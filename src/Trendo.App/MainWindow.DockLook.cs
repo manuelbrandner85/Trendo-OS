@@ -137,7 +137,11 @@ public partial class MainWindow
 
     /// <summary>Ruhiges, einfarbiges Studio-Symbol für die Leiste (D4: keine bunten Verläufe in der Leiste).</summary>
     Control DockGlyph(string? studioOrModule, double size) =>
-        StudioIcons.For(studioOrModule) is { } i ? Ico(i.Path, size, DockInk) : Ico(Mdi.Apps, size, DockInk);
+        DockPageGlyph.TryGetValue(studioOrModule ?? "", out var own) ? Ico(own, size, DockInk)
+        : StudioIcons.For(studioOrModule) is { } i ? Ico(i.Path, size, DockInk) : Ico(Mdi.Apps, size, DockInk);
+    /// <summary>Nachprüfung (KANN): Seiten, die sich ein Modul teilen, aber in der Leiste nebeneinander stehen, bekommen ein eigenes Symbol –
+    /// „Fotos“ (Seite medien) und „Werkzeuge“ gehören beide zu SYS-02 und sähen sonst gleich aus.</summary>
+    static readonly IReadOnlyDictionary<string, string> DockPageGlyph = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["page:medien"] = Mdi.Image };
     static IBrush DockInk => Brush.Parse(C("#FFD9DADD", "#FF3A3B40"));
 
     /// <summary>T-0816 (D1): Eintrag für ein angeheftetes Studio oder ein offenes Fenster – gleiche Form wie die festen Programme (Kachel + Wort).

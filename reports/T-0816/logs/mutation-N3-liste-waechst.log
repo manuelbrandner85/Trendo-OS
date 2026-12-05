@@ -1,0 +1,15 @@
+Mutation N3-liste-waechst: src/Trendo.App/CalmLook.cs
+- if (!RecordGoldFixes) return;
++ (entfernt)
+(Stellen: 1)
+Build: ok
+Tests: Netz_Liste_nur_im_Test
+
+  Fehler T-0816 N3: Eingriffe des Netzes werden nur gezählt – die Liste wächst nur, wenn ein Test sie einschaltet [2 s]
+  Fehlermeldung:
+   Assert.Empty() Failure: Collection was not empty
+     at Trendo.App.Tests.T0816Korrektur_Ui.Netz_Liste_nur_im_Test() in tests\Trendo.App.Tests\T0816KorrekturUiTests.cs:line 595
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 2 s - Trendo.App.Tests.dll (net10.0)
+[xUnit.net 00:00:06.91]     T-0816 N3: Eingriffe des Netzes werden nur gezählt – die Liste wächst nur, wenn ein Test sie einschaltet [FAIL]

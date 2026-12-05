@@ -1,0 +1,15 @@
+Mutation N4-reihenfolge-windows: src/Trendo.App/MainWindow.OsStyles.cs
+- [.. idle, .. running, .. busy]
++ [.. running, .. idle, .. busy]
+(Stellen: 1)
+Build: ok
+Tests: Offene_Fenster_zuerst_sichtbar
+
+  Fehler T-0816 S3: zehn Fenster bei 130 % – das aktive Fenster und die offenen Fenster bleiben sichtbar, zuerst wandern Angeheftete in „Weitere“ (Trendo und Windows) [15 s]
+  Fehlermeldung:
+   keine laufenden Fenster sichtbar
+     at Trendo.App.Tests.T0816Korrektur_Ui.Offene_Fenster_zuerst_sichtbar() in tests\Trendo.App.Tests\T0816KorrekturUiTests.cs:line 351
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 15 s - Trendo.App.Tests.dll (net10.0)
+[xUnit.net 00:00:19.07]     T-0816 S3: zehn Fenster bei 130 % – das aktive Fenster und die offenen Fenster bleiben sichtbar, zuerst wandern Angeheftete in „Weitere“ (Trendo und Windows) [FAIL]

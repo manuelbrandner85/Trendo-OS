@@ -1,0 +1,17 @@
+Mutation N4-rueckweg-rahmen: src/Trendo.App/CalmLook.cs
+- if (!IsGoldSurface(bd.Background)) { RestoreInk(bd); return; }
++ if (!IsGoldSurface(bd.Background)) return;
+(Stellen: 1)
+Build: ok
+Tests: Netz_ohne_Seitenwechsel
+
+  Fehler T-0816 B2: wird eine Fläche ohne Seitenwechsel golden (Auswahl, Akzent), wird die helle Schrift sofort dunkel – und kehrt zurück, wenn die Fläche wieder dunkel wird [2 s]
+  Fehlermeldung:
+   Assert.Same() Failure: Values are not the same instance
+Expected: #ffecedef
+Actual:   #ff1b1b1b
+     at Trendo.App.Tests.T0816Korrektur_Ui.Netz_ohne_Seitenwechsel() in tests\Trendo.App.Tests\T0816KorrekturUiTests.cs:line 206
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 2 s - Trendo.App.Tests.dll (net10.0)
+[xUnit.net 00:00:06.24]     T-0816 B2: wird eine Fläche ohne Seitenwechsel golden (Auswahl, Akzent), wird die helle Schrift sofort dunkel – und kehrt zurück, wenn die Fläche wieder dunkel wird [FAIL]

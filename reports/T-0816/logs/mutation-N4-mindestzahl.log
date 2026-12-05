@@ -1,0 +1,22 @@
+Mutation N4-mindestzahl: tests/Trendo.App.Tests/T0816KorrekturUiTests.cs
+- if (Behind(c) is not { } bg || !Gold(bg)) continue;
++ if (Behind(c) is not { } bg || !Gold(bg) || bg.A > 0) continue;
+(Stellen: 1)
+Build: ok
+Tests: Quelle_ohne_Netz_lesbar, Hell_und_Kontrast
+
+  Fehler T-0816 B2: Schrift auf Gold stimmt in der Quelle – mit abgeschaltetem Netz (CalmLook) ≥ 4,5 : 1 auf Start, Einstellungen (alle Bereiche), Projekte, Studios, Startmenü; mit Netz 0 Eingriffe [8 s]
+  Fehlermeldung:
+   nur 0 Texte/Symbole auf Gold gemessen (mindestens 50) – Test prüft zu wenig
+     at Trendo.App.Tests.T0816Korrektur_Ui.Quelle_ohne_Netz_lesbar() in tests\Trendo.App.Tests\T0816KorrekturUiTests.cs:line 139
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0816 S9: heller Modus und Hoher Kontrast – Leisten sauber, Schrift auf Gold lesbar (in der Quelle, ohne Netz) [3 s]
+  Fehlermeldung:
+   hell/trendo: nur 0 Texte/Symbole auf Gold gemessen (mindestens 12) – Test prüft zu wenig
+     at Trendo.App.Tests.T0816Korrektur_Ui.Hell_und_Kontrast() in tests\Trendo.App.Tests\T0816KorrekturUiTests.cs:line 551
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Fehler!      : Fehler:     2, erfolgreich:     0, übersprungen:     0, gesamt:     2, Dauer: 11 s - Trendo.App.Tests.dll (net10.0)
+[xUnit.net 00:00:16.32]     T-0816 B2: Schrift auf Gold stimmt in der Quelle – mit abgeschaltetem Netz (CalmLook) ≥ 4,5 : 1 auf Start, Einstellungen (alle Bereiche), Projekte, Studios, Startmenü; mit Netz 0 Eingriffe [FAIL]
+[xUnit.net 00:00:20.25]     T-0816 S9: heller Modus und Hoher Kontrast – Leisten sauber, Schrift auf Gold lesbar (in der Quelle, ohne Netz) [FAIL]

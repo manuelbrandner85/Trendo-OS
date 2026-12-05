@@ -1,0 +1,17 @@
+Mutation N4-bereich-fehlt: src/Trendo.App/MainWindow.Look.cs
+- new Button { Name = "settings-nav-" + id,
++ new Button { Name = "settings-nav-" + (id == "farbe" ? "farben" : id),
+(Stellen: 1)
+Build: ok
+Tests: Quelle_ohne_Netz_lesbar
+
+  Fehler T-0816 B2: Schrift auf Gold stimmt in der Quelle – mit abgeschaltetem Netz (CalmLook) ≥ 4,5 : 1 auf Start, Einstellungen (alle Bereiche), Projekte, Studios, Startmenü; mit Netz 0 Eingriffe [7 s]
+  Fehlermeldung:
+   Bereich settings-nav-farbe fehlt – die Messung liefe dort leer
+     at Trendo.App.Tests.T0816Korrektur_Ui.NavPress(MainWindow w, String sec) in tests\Trendo.App.Tests\T0816KorrekturUiTests.cs:line 119
+   at Trendo.App.Tests.T0816Korrektur_Ui.CorePages(MainWindow w, Int32& measured) in tests\Trendo.App.Tests\T0816KorrekturUiTests.cs:line 106
+   at Trendo.App.Tests.T0816Korrektur_Ui.Quelle_ohne_Netz_lesbar() in tests\Trendo.App.Tests\T0816KorrekturUiTests.cs:line 135
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 7 s - Trendo.App.Tests.dll (net10.0)
+[xUnit.net 00:00:28.18]     T-0816 B2: Schrift auf Gold stimmt in der Quelle – mit abgeschaltetem Netz (CalmLook) ≥ 4,5 : 1 auf Start, Einstellungen (alle Bereiche), Projekte, Studios, Startmenü; mit Netz 0 Eingriffe [FAIL]

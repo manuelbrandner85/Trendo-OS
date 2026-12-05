@@ -83,7 +83,10 @@ public partial class MainWindow
         foreach (var sv in root.GetVisualDescendants().OfType<ScrollViewer>().Where(s => AuditShown(s) && s.Name is "pins-scroll" or "sm-pins-scroll"))
         {
             var vr = At(sv);
-            foreach (var c in sv.GetVisualDescendants().OfType<Control>().Where(x => x is Button or TextBlock && AuditShown(x)))
+            // im Startmenü nur die angehefteten Kacheln (sm-pin-*) samt Inhalt – „Zuletzt verwendet“ und die Liste A–Z rollen fortlaufend
+            var items = sv.Name == "pins-scroll" ? sv.GetVisualDescendants().OfType<Control>()
+                : sv.GetVisualDescendants().OfType<Button>().Where(b => b.Name?.StartsWith("sm-pin-", StringComparison.Ordinal) == true).SelectMany(b => b.GetVisualDescendants().OfType<Control>().Prepend(b));
+            foreach (var c in items.Where(x => x is Button or TextBlock && AuditShown(x)))
             {
                 var cr = At(c);
                 if (cr.Intersects(vr) && !Inside(cr, vr)) { bad.Add($"{label}{N(c)} in {sv.Name} ist nur teilweise sichtbar ({cr:0} in {vr:0})"); break; }

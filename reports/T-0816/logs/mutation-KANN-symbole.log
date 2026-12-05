@@ -1,0 +1,17 @@
+Mutation KANN-symbole: src/Trendo.App/MainWindow.DockLook.cs
+- ["page:medien"] = Mdi.Image
++ ["page:nichts"] = Mdi.Image
+(Stellen: 1)
+Build: ok
+Tests: Werkzeuge_und_Fotos_eigene_Symbole
+
+  Fehler T-0816 (KANN): „Werkzeuge“ und „Fotos“ stehen in der Leiste mit verschiedenen Symbolen [3 s]
+  Fehlermeldung:
+   Assert.NotEqual() Failure: Strings are equal
+Expected: Not "11111011111111101010011011111011111111100110011011"···
+Actual:       "11111011111111101010011011111011111111100110011011"···
+     at Trendo.App.Tests.T0816Korrektur_Ui.Werkzeuge_und_Fotos_eigene_Symbole() in tests\Trendo.App.Tests\T0816KorrekturUiTests.cs:line 641
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 3 s - Trendo.App.Tests.dll (net10.0)
+[xUnit.net 00:00:06.51]     T-0816 (KANN): „Werkzeuge“ und „Fotos“ stehen in der Leiste mit verschiedenen Symbolen [FAIL]

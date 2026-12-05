@@ -34,7 +34,7 @@ public partial class MainWindow
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { new Border { Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, Child = Ico(Mdi.Magnify, 16, Muted) }, Pos(_smSearch, 1) } } };
         var cols = new Grid { ColumnDefinitions = new ColumnDefinitions("200,*,210") };
         cols.Children.Add(_smCats);
-        var mid = new ScrollViewer { Content = _smBody, Margin = new Thickness(8, 0, 8, 0) };
+        var mid = new ScrollViewer { Name = "sm-pins-scroll", Content = _smBody, Margin = new Thickness(8, 0, 8, 0) };
         Grid.SetColumn(mid, 1); cols.Children.Add(mid);
         var user = SmUserColumn(); Grid.SetColumn(user, 2); cols.Children.Add(user);
         _startMenu.Child = new DockPanel { Children = { Top(search), cols } };

@@ -234,6 +234,29 @@ Alle Nachher-Bilder unter `reports/T-0816/nachher/` sind mit dem Endstand neu ge
 - `T0816Leiste_Ui`: Überlauf-Test klickt jetzt „Öffnen“ im Untermenü und prüft, dass genau das Studio aufgeht.
 - `WindowsUiTests` (`Fenster_Ui.SwitchMaxClose`, `Fenster_Behalten_Ui.ReopenKeepsWindows`): klicken das Einstellungs-Fenster über seinen Leisten-Knopf (`DockButtonNameForTests`, jetzt `dock-settings`); `ReopenKeepsWindows` prüft weiter, dass alle drei Fenster ihren Knopf haben, und zusätzlich, dass genau zwei als `task-*` stehen.
 
+## Nacharbeit nach Nachprüfung (Urteil FREIGABE, N2–N5)
+
+Neuer Commit auf demselben Zweig, kein force, kein amend. N1 (farbige Symbole im Windows- und Mac-Stil) ist bewusst nicht geändert – darüber entscheidet der Nutzer. Je Fix eine Mutation (Stelle zurückgesetzt, gebaut, nur der zugehörige Test): alle rot, Logs `reports/T-0816/logs/mutation-N*.log` und `mutation-KANN-symbole.log`.
+
+| Nr. | Befund | Behebung | Test | Mutation (rot) |
+|---|---|---|---|---|
+| N2 | `PinsCard()` meldete `_pinsPanel.SizeChanged` bei jedem Aufbau neu an; die Liste überlebt jeden Neuaufbau | Handler nur einmal (`_pinsSizeHooked`). Neu `RebuildPinsCard()` (Karte neu aufbauen und an ihren Platz setzen) und der Zähler `FitLeftColumnRuns` für Tests. | `Angeheftet_kein_Handler_Leck`: viermal neu aufgebaut, ein Größenwechsel der Liste = genau 1 Einpassen | `mutation-N2-handler-leck.log` |
+| N3 | `CalmLook._goldFixes` wuchs im Betrieb ohne Grenze | Die Liste sammelt nur bei `CalmLook.RecordGoldFixes` (Test-Schalter, Standard aus). Es bleibt der Zähler `GoldFixCount`. | `Netz_Liste_nur_im_Test`: Schalter aus → Zähler 2, Liste leer; an → 1 Eintrag | `mutation-N3-liste-waechst.log` |
+| N4 | Mindestzahl gemessener Goldflächen | `LowOnGold` zählt die gemessenen Texte und Symbole auf Gold. `Quelle_ohne_Netz_lesbar` verlangt ≥ 50 (gemessen 70), `Hell_und_Kontrast` je Design und Stil ≥ 12 (gemessen z. B. 31 hell/Trendo, 19 hell/Windows). Fehlt ein Bereich der Einstellungen, schlägt der Test fehl (`NavPress`), statt ihn still zu überspringen. | beide Tests | `mutation-N4-mindestzahl.log` (Messung findet nichts → rot), `mutation-N4-bereich-fehlt.log` |
+| N4 | `GoldNet` im finally | `GoldNet = false` steht in beiden Tests in einem eigenen `try … finally { GoldNet = true; }`; `RecordGoldFixes` ebenso. | – (Aufbau, nicht per Mutation belegbar) | – |
+| N4 | Klasse mit `GoldNet` nicht parallel | `[Collection(nameof(GoldNetAllein))]` mit `CollectionDefinition(DisableParallelization = true)` – die Klasse läuft allein. | – (Aufbau) | – |
+| N4 | Rückweg beim Rahmen | **Fehler bestätigt:** Wurde ein Rahmen wieder dunkel, blieb die vom Netz dunkel gesetzte Schrift dunkel (dunkel auf dunkel). Neu `RestoreInk`: Das Netz merkt sich die eigene Schrift (`ConditionalWeakTable`, schwach gehalten) und gibt sie zurück, sobald die Fläche nicht mehr golden ist; läuft nur über die gemerkten Elemente. Gilt für Rahmen und Knöpfe, auch bei abgeschaltetem Netz. | `Netz_ohne_Seitenwechsel`: Rahmen golden → dunkel, wieder dunkel → eigene helle Schrift, wieder golden → dunkel | `mutation-N4-rueckweg-rahmen.log` |
+| N4 | Bedingte Asserts in `Offene_Fenster_zuerst_sichtbar` | Bei acht Fenstern jetzt fest: Angeheftete liegen in „Weitere“, kein Fenster. Danach werden weitere Fenster geöffnet, bis auch Fenster überlaufen. Dieser Fall **muss** eintreten (sonst rot), und dann ist kein Angeheftetes (Trendo) bzw. kein ruhendes Programm (Windows) mehr sichtbar; das aktive Fenster bleibt sichtbar. | `Offene_Fenster_zuerst_sichtbar` | `mutation-N4-reihenfolge-trendo.log`, `mutation-N4-reihenfolge-windows.log` |
+| N5 | Name `sm-pins-scroll` gab es nicht | Rollbereich des Startmenüs heißt `sm-pins-scroll`. `ShellAudit` prüft dort nur die angehefteten Kacheln (`sm-pin-*` samt Inhalt); „Zuletzt verwendet“ und die Liste A–Z rollen fortlaufend und bleiben ausgenommen. | `Startmenue_Kacheln_geprueft`: ungerollt sauber; halb herausgerollte Kachel → Befund | `mutation-N5-name.log`, `mutation-N5-pruefung.log` |
+| KANN | Teilbaumlauf vor der Gold-Prüfung | Beide Klassen-Handler prüfen erst, ob die Fläche golden ist; nur dann laufen sie über den Teilbaum. | Verhalten unverändert (`Netz_ohne_Seitenwechsel`) | – (reine Einsparung) |
+| KANN | „Werkzeuge“ und „Fotos“ mit gleichem Symbol (beide Modul SYS-02) | Das Fenster der Seite `medien` („Fotos“) bekommt in der Leiste das Bild-Symbol (`DockPageGlyph`). | `Werkzeuge_und_Fotos_eigene_Symbole` (Form als Raster verglichen) | `mutation-KANN-symbole.log` |
+
+**Läufe nach der Nacharbeit (Endstand):**
+- Bau `dotnet build Trendo.sln -c Release`: 0 Fehler.
+- App, gezielt (`T0816Korrektur_Ui`, `T0816Leiste_Ui`, `T0816Design_Ui`, `WindowStayTests`, `StartMenu_Ui`, `StartMenu_StudioFenster`, `Fenster_Ui`, `Fenster_Behalten_Ui`, `Fenster_Erscheint_Ui`, `Fenster_Automation_Ui`, `OsStyles_Ui`, `DeadButtonTests`): **159 bestanden, 0 Fehler, 0 übersprungen** (`logs/nacharbeit-gezielt-app.log`). `T0816Korrektur_Ui` hat jetzt 19 Tests.
+- Kern `T0816*`: **15 bestanden, 0 übersprungen** (`logs/nacharbeit-gezielt-kern.log`).
+- Kein Volltest. `DeadButtonTests` nur ausgeführt, die übrigen Tempo-Testdateien weder angefasst noch gelaufen.
+
 ## Offene Reste (ehrlich)
 
 Stand nach den Korrekturen:
@@ -246,10 +269,11 @@ Stand nach den Korrekturen:
 - **Farben:**
   - Das Orange von Claude (`ClaudeAccent`) mit weißer Schrift ist nicht geändert.
   - Fotosymbole der festen Leistenprogramme bleiben bis D3.
-  - Außerhalb der Kernseiten (Start, Einstellungen, Projekte, Studios, Startmenü) kann das Netz noch eingreifen; dort ist die Quelle nicht Stelle für Stelle umgestellt. Die Zahl der Eingriffe liefert `CalmLook.GoldFixes`.
+  - Nachprüfung N1: Im Windows- und Mac-Stil sind die Symbole der Leiste farbig wie beim Original. Ob sie ruhig einfarbig werden, entscheidet der Nutzer – bewusst nicht geändert.
+  - Außerhalb der Kernseiten (Start, Einstellungen, Projekte, Studios, Startmenü) kann das Netz noch eingreifen; dort ist die Quelle nicht Stelle für Stelle umgestellt. Die Zahl der Eingriffe liefert `CalmLook.GoldFixCount` (die Liste `GoldFixes` nur mit dem Test-Schalter `RecordGoldFixes`).
 - **Prüfabdeckung:**
   - Die Textprüfung mit echter Schrift deckt Leiste, Seitenleiste und Startseite ab, nicht jede Studio-Seite.
-  - Die Prüfung auf halb sichtbare Einträge gilt für die Karte „Angeheftet“ (`pins-scroll`). Die Startmenü-Kacheln liegen im großen Rollbereich des Startmenüs; dort prüfen `Ganze_Namen_in_Kacheln` und die Textprüfung, dass Namen ganz dastehen.
+  - Die Prüfung auf halb sichtbare Einträge gilt für die Karte „Angeheftet“ (`pins-scroll`) und seit der Nacharbeit N5 für die angehefteten Kacheln im Startmenü (`sm-pins-scroll`).
   - Heller Modus und Hoher Kontrast sind in headless-Tests geprüft (`Hell_und_Kontrast`), aber nicht als Bild gerendert.
 - **Werkzeuge:**
   - Plugins, Agenten und MCP-Werkzeuge (unslop, frontend-design, Context7, csharp-reviewer …) waren in meiner Sitzung nicht aufrufbar.
