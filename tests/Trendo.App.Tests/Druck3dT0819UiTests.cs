@@ -208,7 +208,15 @@ public class Druck3dT0819_Ui
             Assert.Contains(w.Core.Audit.ReadAll(), a => a.Action == "3ddruck.zertifikat.zurueck");
             // IP-Wechsel: Suche findet denselben Drucker unter neuer Adresse
             w.DiscoverOverride = () => Task.FromResult(new List<BambuFound> { new("127.0.0.3", Serial, "C12", "Werkstatt", "lan", false) });
+            Assert.False(await w.ConnectPrinter(() => Task.FromException<Stream>(new BambuNet.CertificateChangedException("NEU")))); // Zertifikat-Problem steht an
             await w.FindPrinters(); Pump();
+            // T-0819 Sicherheitsbefund 1: nie still umstellen – erst Angebot, Zertifikat-Reset nicht im selben Ablauf
+            Assert.Equal("127.0.0.2", w.Printer!.Ip);
+            var offer = Assert.Single(w.PrinterIpOffers); Assert.Equal("127.0.0.3", offer.NewIp);
+            w.Show("3d-druck"); Pump();
+            Assert.NotNull(w.TryFind<Control>("print-ip-offer")); Assert.Null(w.TryFind<Control>("print-cert-ask"));
+            w.Find<Button>("print-ip-accept").Press(); Pump();
+            Assert.Empty(w.PrinterIpOffers); Assert.False(w.Printer!.IpAuto);
             Assert.Equal("127.0.0.3", w.Printer!.Ip); Assert.Equal("127.0.0.3", Assert.Single(w.PrinterList).Ip);
             Assert.Equal("P1S", w.Printer.Model); // Modell bleibt
             Assert.Contains(w.Core.Audit.ReadAll(), a => a.Action == "3ddruck.ip");

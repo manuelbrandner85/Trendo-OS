@@ -18,7 +18,7 @@ public partial class MainWindow
     public string? DownloadsOverride { get; set; }
     DateTime _bibPickupSince = DateTime.Now.AddHours(-1);
     string _bibPickupSite = DownloadPickup.Sites[0].Name;
-    string BibDownloads => DownloadsOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+    string BibDownloads => DownloadsOverride ?? Trendo.Core.KnownFolders.Downloads(); // T-0819 (L7): echter Download-Ordner von Windows (kann verschoben sein)
     FreeModels BibFree => new(new HttpFetch(BibHttpOverride is { } h ? MakeBibHttp(h) : BibShared), Path.Combine(_core.DataRoot, "bibliothek3d"));
 
     string? BibKey(string source) => FreeModels.Sources.FirstOrDefault(s => s.Name == source)?.KeyName is { } k ? _core.Secrets.Get(k) : null;

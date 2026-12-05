@@ -2,7 +2,9 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Trendo.Core;
 using Trendo.Core.Cad;
 using Trendo.Core.Print3D;
@@ -19,7 +21,46 @@ public partial class MainWindow
     public int PrintPageBuilds { get; private set; }
     PrintPrefs? _prPrefsCache;
     /// <summary>Einstellungen des Studios (dauerhaft in 3d-druck/einstellungen.json).</summary>
-    public PrintPrefs PrintPrefs { get => _prPrefsCache ??= PrintPrefs.Load(PrintDir); private set { _prPrefsCache = value; value.Save(PrintDir); } }
+    public PrintPrefs PrintPrefs { get => _prPrefsCache ??= PrintPrefs.Load(PrintDir); private set { _prPrefsCache = value; _prPrefsDirty = false; _prPrefsTimer?.Stop(); SavePrintPrefs(value); } }
+
+    // T-0819: Eingaben beim Tippen (Spulenpreis) entprellt speichern – nicht bei jedem Tastendruck; beim Schließen wird Offenes sofort gespeichert
+    bool _prPrefsDirty; DispatcherTimer? _prPrefsTimer;
+    /// <summary>Wie oft die Einstellungen in die Datei geschrieben wurden (Messgröße für „entprellt“).</summary>
+    public int PrintPrefsSaves { get; private set; }
+    /// <summary>Wartezeit nach der letzten Eingabe, bevor gespeichert wird.</summary>
+    public TimeSpan PrintPrefsDelay { get; set; } = TimeSpan.FromMilliseconds(700);
+
+    void SavePrintPrefs(PrintPrefs p)
+    {
+        try { p.Save(PrintDir); PrintPrefsSaves++; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { PrintSay("Einstellungen nicht gespeichert: " + FriendlyError.Say(e)); }
+    }
+
+    void SetPrintPrefsSoon(PrintPrefs p)
+    {
+        _prPrefsCache = p; _prPrefsDirty = true;
+        _prPrefsTimer ??= new DispatcherTimer(PrintPrefsDelay, DispatcherPriority.Background, (_, _) => FlushPrintPrefs());
+        _prPrefsTimer.Interval = PrintPrefsDelay;
+        _prPrefsTimer.Stop(); _prPrefsTimer.Start();
+    }
+
+    /// <summary>Noch nicht gespeicherte Eingaben jetzt speichern (Zeitablauf, Seitenwechsel, Schließen).</summary>
+    public void FlushPrintPrefs()
+    {
+        _prPrefsTimer?.Stop();
+        if (_prPrefsDirty && _prPrefsCache is { } p) { _prPrefsDirty = false; SavePrintPrefs(p); }
+    }
+
+    /// <summary>T-0819 (H1): Seite neu aufbauen, wenn sie gerade zu sehen ist – und den Tastaturfokus über den Namen des Steuerelements wiederherstellen.
+    /// Statusmeldungen nutzen weiter <see cref="PrintLive"/> (ohne Neuaufbau).</summary>
+    void PrintRefresh()
+    {
+        if (CurrentView != "3d-druck") return;
+        var focused = FocusManager?.GetFocusedElement() as Control;
+        var name = focused?.Name;
+        Show("3d-druck");
+        if (name is { Length: > 0 }) FocusByName(name);
+    }
 
     // Live-Steuerelemente der aktuell gebauten Seite (werden beim Bau neu gesetzt)
     TextBlock? _prMsgBlock, _prStateBlock, _prInfoBlock, _prLinkBlock;
@@ -86,6 +127,7 @@ public partial class MainWindow
     {
         if (_bambu is { Connected: true }) return "● Verbunden" + (_prDevOk.TryGetValue(Printer?.Serial ?? "", out var ok) ? ok ? " · Steuerung wirkt" : " · Steuerung ohne Wirkung (Entwicklermodus aus?)" : "");
         if (_prReconnecting) return "● Getrennt – verbinde neu …";
+        if (_prRetrying) return $"● Getrennt – versuche weiter (alle {PrinterRetryEvery.TotalSeconds:0} s)";
         return _bambu is not null ? "● Getrennt" : "○ Nicht verbunden";
     }
 
@@ -116,20 +158,48 @@ public partial class MainWindow
                 if (_prUserDisconnect || !ReferenceEquals(_bambu, lost) || Printer?.Serial != p.Serial) return;
                 if (await ConnectPrinter(_prOpenStream, quiet: true)) { PrintSay($"Wieder verbunden mit „{p.Name}“ (Versuch {i + 1})."); return; }
             }
-            PrintSay($"„{p.Name}“ bleibt getrennt. Ist der Drucker an und im WLAN? „Verbinden“ versucht es erneut, „Verbindung prüfen“ zeigt, woran es liegt.");
+            PrintSay($"„{p.Name}“ bleibt getrennt. Trendo versucht es im Hintergrund alle {PrinterRetryEvery.TotalSeconds:0} Sekunden weiter. Ist der Drucker an und im WLAN? „Verbindung prüfen“ zeigt, woran es liegt.");
         }
         finally { _prReconnecting = false; PrintLive(); }
+        _ = RetryInBackground(lost, p);
+    }
+
+    /// <summary>T-0819 (M4): Nach den schnellen Versuchen weiter probieren, solange niemand bewusst getrennt hat und kein anderer Drucker gewählt ist.</summary>
+    public TimeSpan PrinterRetryEvery { get; set; } = TimeSpan.FromSeconds(30);
+    bool _prRetrying;
+    public bool PrinterRetrying => _prRetrying;
+
+    async Task RetryInBackground(BambuClient lost, BambuPrinter p)
+    {
+        if (_prRetrying) return;
+        _prRetrying = true; PrintLive();
+        try
+        {
+            while (!_closingWindow3d && !_prUserDisconnect && ReferenceEquals(_bambu, lost) && Printer?.Serial == p.Serial)
+            {
+                await Task.Delay(PrinterRetryEvery);
+                if (_closingWindow3d || _prUserDisconnect || !ReferenceEquals(_bambu, lost) || Printer?.Serial != p.Serial) return;
+                if (await ConnectPrinter(_prOpenStream, quiet: true)) { PrintSay($"Wieder verbunden mit „{p.Name}“."); return; }
+            }
+        }
+        finally { _prRetrying = false; PrintLive(); }
     }
 
     // ───────────── Zertifikat ─────────────
     bool _prCertProblem;
-    string CertFile(string serial) => Path.Combine(PrintDir, $"zertifikat-{serial}.txt");
+    bool _prCertAsk;
+    /// <summary>T-0819 Sicherheit: Datei mit dem gemerkten Fingerabdruck. Die Seriennummer wird streng geprüft, und der Pfad muss im 3D-Druck-Ordner bleiben –
+    /// sonst Abbruch mit Meldung (die Seriennummer kann aus der Netzsuche stammen).</summary>
+    string CertFile(string serial) => BambuSerial.FileIn(PrintDir, "zertifikat-", serial, ".txt");
 
     /// <summary>Gemerkten Fingerabdruck vergessen – beim nächsten Verbinden merkt Trendo sich das neue Zertifikat (z. B. nach einem Firmware-Update).</summary>
     public void ResetPrinterCertificate()
     {
+        _prCertAsk = false;
         if (Printer is not { } p) return;
-        if (File.Exists(CertFile(p.Serial))) File.Delete(CertFile(p.Serial));
+        if (p.IpAuto) { PrintSay("Die Adresse dieses Druckers wurde gerade automatisch gewechselt. Zertifikat zurücksetzen geht erst, wenn du die Adresse bestätigt hast (Profi ▸ „Speichern“)."); return; }
+        try { if (File.Exists(CertFile(p.Serial))) File.Delete(CertFile(p.Serial)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { PrintSay("Zurücksetzen ging nicht: " + FriendlyError.Say(e)); return; }
         _prCertProblem = false;
         _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.zertifikat.zurueck", p.Name);
         PrintSay("Zertifikat zurückgesetzt. Beim nächsten „Verbinden“ merkt sich Trendo das aktuelle Zertifikat des Druckers.");
@@ -144,7 +214,7 @@ public partial class MainWindow
         if (Printer is not { } p) { PrintSay("Erst einen Drucker eintragen oder finden."); return; }
         if (_opt.Isolated) { PrintSay("In diesem Modus ist das Heimnetz gesperrt – Prüfen geht nicht."); return; }
         if (_prDiagRunning) return;
-        _prDiagRunning = true; _prDiag = null; PrintSay("Prüfe die Verbindung Schritt für Schritt …"); Show("3d-druck");
+        _prDiagRunning = true; _prDiag = null; PrintSay("Prüfe die Verbindung Schritt für Schritt …"); PrintRefresh();
         try
         {
             _prDiag = await BambuDiag.RunAsync(p, _core.Secrets.Get(p.SecretKey), BambuNetPro.OwnIps(), () => Thumb(p), t => RememberThumb(p, t), CancellationToken.None);
@@ -154,7 +224,7 @@ public partial class MainWindow
             _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.pruefen", $"{p.Name}: " + string.Join(" ", _prDiag.Select(s => s.Id + "=" + (s.Ok switch { true => "ok", false => "fehler", _ => "-" }))));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { PrintSay("Prüfen brach ab: " + FriendlyError.Say(ex)); }
-        finally { _prDiagRunning = false; Show("3d-druck"); }
+        finally { _prDiagRunning = false; PrintRefresh(); }
     }
 
     Control? PrinterDiagCard()
@@ -175,17 +245,42 @@ public partial class MainWindow
 
     Control CertResetCard()
     {
-        var reset = new Button { Name = "print-cert-reset", Content = "Zertifikat zurücksetzen" };
-        reset.Click += (_, _) => { ResetPrinterCertificate(); Show("3d-druck"); };
+        // T-0819 (L2): erst fragen, dann zurücksetzen
+        var row = new WrapPanel();
+        if (!_prCertAsk)
+        {
+            var ask = new Button { Name = "print-cert-ask", Content = "Zertifikat zurücksetzen …" };
+            ask.Click += (_, _) => { _prCertAsk = true; PrintRefresh(); FocusByName("print-cert-no"); };
+            row.Children.Add(ask);
+        }
+        else
+        {
+            var reset = new Button { Name = "print-cert-reset", Content = "Ja, zurücksetzen", Background = Brush.Parse("#B45309"), Foreground = Brushes.White };
+            reset.Click += (_, _) => { ResetPrinterCertificate(); PrintRefresh(); FocusByName("print-connect"); };
+            var no = new Button { Name = "print-cert-no", Content = "Nein, lieber nicht", Margin = new Thickness(6, 0, 0, 0) };
+            no.Click += (_, _) => { _prCertAsk = false; PrintRefresh(); FocusByName("print-cert-ask"); };
+            row.Children.Add(new TextBlock { Text = "Hast du am Drucker die Firmware erneuert?", Foreground = Text, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+            row.Children.Add(reset); row.Children.Add(no);
+        }
         return new Border { Name = "print-cert-card", CornerRadius = new CornerRadius(8), Background = Brush.Parse("#33F59E0B"), Padding = new Thickness(10), Child = new StackPanel { Spacing = 6, Children = {
             new TextBlock { Text = "Der Drucker meldet sich anders als beim ersten Mal", Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
             P("Trendo merkt sich beim ersten Verbinden das Sicherheitszertifikat des Druckers. Nach einem Firmware-Update bekommt der Drucker ein neues – dann hier zurücksetzen. Hast du nichts am Drucker geändert, lieber nicht zurücksetzen: Dann könnte sich ein anderes Gerät im Netz als dein Drucker ausgeben.", Muted, 12),
-            reset } } };
+            row } } };
+    }
+
+    /// <summary>Fokus auf ein Steuerelement der 3D-Druck-Seite setzen (nach einem Neuaufbau).</summary>
+    /// <returns>false, wenn es das Element nicht gibt oder es gerade gesperrt ist (dann kann es keinen Fokus bekommen).</returns>
+    bool FocusByName(string name)
+    {
+        if (ActivePageRoot is not { } root || Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(root).OfType<Control>().FirstOrDefault(c => c.Name == name && c.Focusable && c.IsEffectivelyEnabled) is not { } c) return false;
+        // frisch gebaute Seite: Inhalte in ContentControls hängen erst nach dem nächsten Layout im Fenster – vorher nimmt Avalonia keinen Fokus an
+        if (!Avalonia.VisualTree.VisualExtensions.IsAttachedToVisualTree(c)) UpdateLayout();
+        return c.Focus(NavigationMethod.Tab);
     }
 
     // ───────────── Einstellungen und Stufen ─────────────
     /// <summary>Stufe „Einfach“ (fünf Regler und „Drucken“) oder „Profi“ (alles).</summary>
-    public bool PrintPro { get => PrintPrefs.Pro; set { PrintPrefs = PrintPrefs with { Pro = value }; } }
+    public bool PrintPro { get => PrintPrefs.Pro; set { FlushPrintPrefs(); PrintPrefs = PrintPrefs with { Pro = value }; } }
 
     /// <summary>Druckermodell für Vorlagen und Platte: gespeichertes Modell des Druckers, sonst Auswahl im Studio, sonst A1.</summary>
     public string PrintModel => Printer is { Model.Length: > 0 } p ? p.Model : PrintPrefs.Model is { Length: > 0 } m ? m : "A1";
@@ -207,7 +302,7 @@ public partial class MainWindow
     public void SetPrintModel(string model)
     {
         if (!PrinterModels.Contains(model)) throw new ArgumentException("Unbekanntes Druckermodell.");
-        PrintPrefs = PrintPrefs with { Model = model };
+        FlushPrintPrefs(); PrintPrefs = PrintPrefs with { Model = model };
         if (Printer is { } p && p.Model != model) { Printer = p with { Model = model }; AtomicFile.WriteAllText(Path.Combine(PrintDir, "drucker.json"), System.Text.Json.JsonSerializer.Serialize(Printer)); BambuFleet.Upsert(PrintDir, Printer); }
         _prPlate = null;
         if (_prSingle is { } single) PrintSet(single, _prOrient); // Platte und Maßprüfung neu
@@ -216,17 +311,17 @@ public partial class MainWindow
 
     public void SetPrintQuality(PrintQuality q)
     {
-        PrintPrefs = PrintPrefs with { Quality = q };
+        FlushPrintPrefs(); PrintPrefs = PrintPrefs with { Quality = q };
         var (layer, walls, infill) = PrintPrefs.Estimate(q);
         PrintSetSettings(PrintSettings with { Layer = layer, Walls = walls, Infill = infill });
     }
 
-    public void SetPrintSupports(bool on) { PrintPrefs = PrintPrefs with { Supports = on }; PrintUnprepare(); PrintSay(on ? "Stützen an – Bambu Studio setzt sie beim Vorbereiten automatisch." : "Stützen aus."); }
+    public void SetPrintSupports(bool on) { FlushPrintPrefs(); PrintPrefs = PrintPrefs with { Supports = on }; PrintUnprepare(); PrintSay(on ? "Stützen an – Bambu Studio setzt sie beim Vorbereiten automatisch." : "Stützen aus."); }
 
     public void SetSpoolPrice(double euroPerKg)
     {
         if (euroPerKg is < 1 or > 500) throw new ArgumentException("Spulenpreis bitte zwischen 1 und 500 € je kg.");
-        PrintPrefs = PrintPrefs with { EuroPerKg = euroPerKg };
+        SetPrintPrefsSoon(PrintPrefs with { EuroPerKg = euroPerKg }); // T-0819: beim Tippen entprellt speichern
     }
 
     // ───────────── Zahlen vor dem Druck ─────────────
@@ -313,7 +408,7 @@ public partial class MainWindow
             new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(7), Background = Brush.Parse(fg), VerticalAlignment = VerticalAlignment.Center }, new TextBlock { Name = "print-ampel-label", Text = label, Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold } } },
             new TextBlock { Name = "print-ampel-text", Text = t.Text, Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap } } };
         var fixes = new WrapPanel();
-        Button Fix(string name, string text, Action a) { var b = new Button { Name = name, Content = text, Margin = new Thickness(0, 0, 6, 6), Background = Accent, Foreground = OnAccent }; b.Click += (_, _) => { a(); Show("3d-druck"); }; return b; }
+        Button Fix(string name, string text, Action a) { var b = new Button { Name = name, Content = text, Margin = new Thickness(0, 0, 6, 6), Background = Accent, Foreground = OnAccent }; b.Click += (_, _) => { a(); PrintRefresh(); if (FocusManager?.GetFocusedElement() is not Control { Name.Length: > 0 }) FocusByName("print-go"); }; return b; }
         if (t.Color == "rot") fixes.Children.Add(Fix("print-fix-fit", "Passend verkleinern", PrintFitToPlate));
         if (t.Color == "gelb") { fixes.Children.Add(Fix("print-fix-supports", "Stützen einschalten", () => SetPrintSupports(true))); fixes.Children.Add(Fix("print-fix-orient", "Besser aufstellen", PrintAutoOrient)); }
         if (fixes.Children.Count > 0) sp.Children.Add(fixes);
@@ -331,15 +426,15 @@ public partial class MainWindow
         quality.SelectionChanged += (_, _) => { if (quality.SelectedIndex >= 0 && (PrintQuality)quality.SelectedIndex != PrintPrefs.Quality) { SetPrintQuality((PrintQuality)quality.SelectedIndex); } };
         var mat = new ComboBox { Name = "print-simple-material", ItemsSource = Slicer.Materials.Select(x => x.Name).ToList(), SelectedIndex = Math.Max(0, Array.FindIndex(Slicer.Materials, x => x.Id == PrintSettings.Material)), MinWidth = 160 };
         AutomationProperties.SetName(mat, "Material");
-        mat.SelectionChanged += (_, _) => { var id = Slicer.Materials[Math.Max(0, mat.SelectedIndex)].Id; if (id != PrintSettings.Material) { PrintPrefs = PrintPrefs with { Material = id }; PrintSetSettings(PrintSettings with { Material = id }); } };
+        mat.SelectionChanged += (_, _) => { var id = Slicer.Materials[Math.Max(0, mat.SelectedIndex)].Id; if (id != PrintSettings.Material) { FlushPrintPrefs(); PrintPrefs = PrintPrefs with { Material = id }; PrintSetSettings(PrintSettings with { Material = id }); } };
         var sup = new CheckBox { Name = "print-supports", Content = "Stützen (für Teile, die in der Luft hängen)", IsChecked = pr.Supports };
-        sup.IsCheckedChanged += (_, _) => { if ((sup.IsChecked == true) != PrintPrefs.Supports) { SetPrintSupports(sup.IsChecked == true); Show("3d-druck"); } };
+        sup.IsCheckedChanged += (_, _) => { if ((sup.IsChecked == true) != PrintPrefs.Supports) { SetPrintSupports(sup.IsChecked == true); PrintRefresh(); } };
         var size = new Slider { Name = "print-size", Minimum = 10, Maximum = 300, Value = _prScale, Width = 180, TickFrequency = 5, IsSnapToTickEnabled = true };
         AutomationProperties.SetName(size, "Größe in Prozent");
         var sizeLabel = new TextBlock { Name = "print-size-label", Text = $"Größe {_prScale:0} %", Foreground = Text, FontSize = 12, Width = 90, VerticalAlignment = VerticalAlignment.Center };
-        size.PropertyChanged += (_, e) => { if (e.Property == Slider.ValueProperty) sizeLabel.Text = $"Größe {size.Value:0} %"; };
-        size.PointerCaptureLost += (_, _) => { if (Math.Abs(size.Value - _prScale) > 0.1) PrintScale(size.Value); };
-        size.KeyUp += (_, _) => { if (Math.Abs(size.Value - _prScale) > 0.1) PrintScale(size.Value); };
+        // T-0819 (H1): Tastatur und Maus entprellt – erst wenn der Wert kurz ruht, wird neu gerechnet (nicht bei jedem Pfeiltasten-Schritt)
+        size.PropertyChanged += (_, e) => { if (e.Property == Slider.ValueProperty) { sizeLabel.Text = $"Größe {size.Value:0} %"; PrintScaleSoon(size.Value); } };
+        size.PointerCaptureLost += (_, _) => PrintScaleNow();
         var copies = new NumericUpDown { Name = "print-simple-copies", Minimum = 1, Maximum = 100, Value = _prCopies, Increment = 1, FormatString = "0", Width = 120 };
         AutomationProperties.SetName(copies, "Anzahl Kopien");
         copies.ValueChanged += (_, _) => { if (copies.Value is { } v && (int)v != _prCopies) { try { PrintCopies((int)v); } catch (ArgumentException ex) { PrintSay(ex.Message); } } };
@@ -351,14 +446,33 @@ public partial class MainWindow
             Row("Kopien", copies) } };
     }
 
+    DispatcherTimer? _prScaleTimer; double _prScalePending = double.NaN;
+    /// <summary>Wartezeit des Größen-Reglers, bevor neu gerechnet wird.</summary>
+    public TimeSpan PrintScaleDelay { get; set; } = TimeSpan.FromMilliseconds(450);
+    void PrintScaleSoon(double v)
+    {
+        if (Math.Abs(v - _prScale) <= 0.1) { _prScaleTimer?.Stop(); _prScalePending = double.NaN; return; }
+        _prScalePending = v;
+        _prScaleTimer ??= new DispatcherTimer(PrintScaleDelay, DispatcherPriority.Background, (_, _) => PrintScaleNow());
+        _prScaleTimer.Interval = PrintScaleDelay; _prScaleTimer.Stop(); _prScaleTimer.Start();
+    }
+    /// <summary>Offene Größenänderung des Reglers sofort anwenden.</summary>
+    public void PrintScaleNow()
+    {
+        _prScaleTimer?.Stop();
+        if (double.IsNaN(_prScalePending)) return;
+        var v = _prScalePending; _prScalePending = double.NaN;
+        if (Math.Abs(v - _prScale) > 0.1) PrintScale(v);
+    }
+
     // ───────────── Drucken mit einem Knopf ─────────────
     /// <summary>„Drucken“: vorbereiten (falls nötig), dann Bestätigung mit Zahlen – oder ohne Verbindung die Übergabe an Bambu Connect anbieten.</summary>
     public async Task PrintGo()
     {
         if (PrintFile is null) { PrintSay("Erst ein Modell wählen: oben „Datei wählen …“ oder „Modell suchen“."); return; }
         if (!PrintFile.EndsWith(".gcode.3mf", StringComparison.OrdinalIgnoreCase)) { await PrepareForPrint(); if (PrintFile is null || !PrintFile.EndsWith(".gcode.3mf", StringComparison.OrdinalIgnoreCase)) return; }
-        if (_bambu is not { Connected: true }) { _prOfferConnect = true; PrintSay("Druckfertig. Zum Drucken den Drucker verbinden (links „Verbinden“) – oder die Datei an Bambu Connect übergeben."); Show("3d-druck"); return; }
-        AskPrint(); Show("3d-druck");
+        if (_bambu is not { Connected: true }) { _prOfferConnect = true; PrintSay("Druckfertig. Zum Drucken den Drucker verbinden (links „Verbinden“) – oder die Datei an Bambu Connect übergeben."); PrintRefresh(); return; }
+        AskPrint(); PrintRefresh(); FocusByName("print-confirm-yes");
     }
     bool _prOfferConnect;
 
@@ -394,7 +508,7 @@ public partial class MainWindow
             foreach (var (t, since) in due)
             {
                 var tt = t; var ok = new Button { Name = "print-maint-" + t.Id, Content = "Erledigt", Padding = new Thickness(8, 2) };
-                ok.Click += (_, _) => { PrintMaintenance.Done(PrintDir, p.Serial, tt.Id, hours); _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.wartung", $"{p.Name}: {tt.Title}"); Show("3d-druck"); };
+                ok.Click += (_, _) => { PrintMaintenance.Done(PrintDir, p.Serial, tt.Id, hours); _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.wartung", $"{p.Name}: {tt.Title}"); PrintRefresh(); };
                 sp.Children.Add(new DockPanel { Children = { Dk(ok, Avalonia.Controls.Dock.Right), new StackPanel { Children = { P($"⚠ {t.Title} (seit {since:0} h)", Brush.Parse("#F5A524"), 12), P(t.How, Muted, 11.5) } } } });
             }
         }
@@ -416,7 +530,7 @@ public partial class MainWindow
     // ───────────── Einrichtungsassistent ─────────────
     int _prWizStep = -1; bool _prWizDevOk;
     public int PrintWizardStep => _prWizStep;
-    public void PrintWizard(int step) { _prWizStep = step; Show("3d-druck"); }
+    public void PrintWizard(int step) { _prWizStep = step; PrintRefresh(); }
 
     Control? WizardCard()
     {
@@ -424,13 +538,14 @@ public partial class MainWindow
         var titles = new[] { "Drucker finden", "Zugangscode eintippen", "Entwicklermodus", "Verbindung testen" };
         var sp = new StackPanel { Name = "print-wizard", Spacing = 8 };
         var dots = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        AutomationProperties.SetName(dots, $"Schritt {_prWizStep + 1} von {titles.Length}: {titles[_prWizStep]}"); // T-0819 (L6): für Bildschirmleser nummeriert
         for (var i = 0; i < titles.Length; i++)
             dots.Children.Add(new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = i == _prWizStep ? Accent : i < _prWizStep ? Brush.Parse("#2FBF71") : Brush.Parse("#2A3444"),
                 Child = new TextBlock { Text = (i + 1).ToString(), Foreground = i == _prWizStep ? OnAccent : Text, FontSize = 12, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
-        sp.Children.Add(new DockPanel { Children = { Dk(dots, Avalonia.Controls.Dock.Right), new TextBlock { Name = "print-wizard-title", Text = $"Einrichten · {titles[_prWizStep]}", Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center } } });
+        sp.Children.Add(new DockPanel { Children = { Dk(dots, Avalonia.Controls.Dock.Right), new TextBlock { Name = "print-wizard-title", Text = $"Einrichten · Schritt {_prWizStep + 1} von {titles.Length}: {titles[_prWizStep]}", Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center } } });
         // „Bild“ des Druckerbildschirms: wohin am Drucker tippen
         Control Screen(string path, string hint) => new Border { CornerRadius = new CornerRadius(10), Background = Brush.Parse("#0A0F18"), BorderBrush = Brush.Parse("#3A4558"), BorderThickness = new Thickness(6), Padding = new Thickness(12, 10),
-            Child = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = "Druckerbildschirm", Foreground = Brush.Parse("#64748B"), FontSize = 10.5 }, new TextBlock { Text = path, Foreground = Brush.Parse("#E2E8F0"), FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }, new TextBlock { Text = hint, Foreground = Brush.Parse("#94A3B8"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap } } } };
+            Child = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = "Druckerbildschirm", Foreground = Brush.Parse("#A3B1C6"), FontSize = 10.5 }, new TextBlock { Text = path, Foreground = Brush.Parse("#E2E8F0"), FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }, new TextBlock { Text = hint, Foreground = Brush.Parse("#94A3B8"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap } } } };
         Button Nav(string name, string text, Action a, bool primary = false) { var b = new Button { Name = name, Content = text, Margin = new Thickness(0, 0, 6, 0) }; if (primary) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => a(); return b; }
         switch (_prWizStep)
         {
@@ -477,7 +592,7 @@ public partial class MainWindow
             if (_prWizStep == 0) { next.IsEnabled = Printer is not null; if (Printer is null) ToolTip.SetTip(next, "Erst einen Drucker übernehmen"); }
             nav.Children.Add(next);
         }
-        nav.Children.Add(Nav("print-wizard-close", _prWizStep == 3 ? "Fertig" : "Schließen", () => { _prWizStep = -1; PrintPrefs = PrintPrefs with { WizardDone = true }; Show("3d-druck"); }));
+        nav.Children.Add(Nav("print-wizard-close", _prWizStep == 3 ? "Fertig" : "Schließen", () => { _prWizStep = -1; PrintPrefs = PrintPrefs with { WizardDone = true }; PrintRefresh(); }));
         sp.Children.Add(nav);
         return new Border { CornerRadius = new CornerRadius(10), Background = Brush.Parse("#1A3D8BFF"), Padding = new Thickness(12), Child = sp };
     }

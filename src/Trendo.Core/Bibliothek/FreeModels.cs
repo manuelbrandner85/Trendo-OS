@@ -193,13 +193,8 @@ public sealed class FreeModels(IWebFetch http, string root)
                 else if (gltf.Length > 0)
                 {
                     var zip = Path.Combine(dir, "paket.zip"); await File.WriteAllBytesAsync(zip, await Get(gltf, ct), ct);
-                    using (var z = ZipFile.OpenRead(zip))
-                        foreach (var e in z.Entries.Where(e => e.Name.Length > 0))
-                        {
-                            var target = Path.GetFullPath(Path.Combine(dir, e.FullName)); if (!target.StartsWith(Path.GetFullPath(dir) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
-                            Directory.CreateDirectory(Path.GetDirectoryName(target)!); e.ExtractToFile(target, true);
-                        }
-                    File.Delete(zip);
+                    try { SafeZip.ExtractAll(zip, dir); } // T-0819 (M7): mit Größengrenzen
+                    finally { File.Delete(zip); }
                     main = Directory.GetFiles(dir, "*.gltf", SearchOption.AllDirectories).FirstOrDefault() ?? throw new InvalidOperationException("Im Paket liegt keine glTF-Datei.");
                 }
                 else throw new InvalidOperationException("Sketchfab bietet dieses Modell nicht zum Laden an.");
@@ -228,12 +223,7 @@ public sealed class FreeModels(IWebFetch http, string root)
         string main;
         if (file.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
         {
-            using (var z = ZipFile.OpenRead(file))
-                foreach (var e in z.Entries.Where(e => e.Name.Length > 0))
-                {
-                    var target = Path.GetFullPath(Path.Combine(dir, e.FullName)); if (!target.StartsWith(Path.GetFullPath(dir) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
-                    Directory.CreateDirectory(Path.GetDirectoryName(target)!); e.ExtractToFile(target, true);
-                }
+            SafeZip.ExtractAll(file, dir); // T-0819 (M7): mit Größengrenzen
             main = Directory.GetFiles(dir, "*.*", SearchOption.AllDirectories).Where(f => Model(Path.GetFileName(f)) || f.EndsWith(".gltf", StringComparison.OrdinalIgnoreCase)).OrderBy(f => Rank(f)).FirstOrDefault() ?? dir;
         }
         else { main = Path.Combine(dir, Path.GetFileName(file)); File.Copy(file, main, true); }

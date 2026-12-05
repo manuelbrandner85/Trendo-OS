@@ -33,7 +33,8 @@ public static class BambuDiscovery
         }
         if (!h.TryGetValue("NT", out var nt) || !nt.Contains("bambulab", StringComparison.OrdinalIgnoreCase)) return null;
         if (!h.TryGetValue("Location", out var ip) || !System.Net.IPAddress.TryParse(ip, out _)) return null;
-        if (!h.TryGetValue("USN", out var usn) || usn.Length < 8) return null;
+        // T-0819 Sicherheit: die Seriennummer landet später in Dateinamen – nur Buchstaben und Ziffern, sonst ist es kein Drucker
+        if (!h.TryGetValue("USN", out var usn) || !BambuSerial.IsValid(usn.Trim().ToUpperInvariant())) return null;
         return new(ip, usn.Trim().ToUpperInvariant(), h.GetValueOrDefault("DevModel.bambu.com", ""), h.GetValueOrDefault("DevName.bambu.com", "Bambu-Drucker"),
             h.GetValueOrDefault("DevConnect.bambu.com", ""), h.GetValueOrDefault("DevBind.bambu.com", "").Equals("occupied", StringComparison.OrdinalIgnoreCase));
     }
@@ -150,7 +151,8 @@ public static class BambuFleet
     public static string FileOf(string dir) => Path.Combine(dir, "drucker-liste.json");
     public static List<BambuPrinter> Load(string dir)
     {
-        try { return File.Exists(FileOf(dir)) ? JsonSerializer.Deserialize<List<BambuPrinter>>(File.ReadAllText(FileOf(dir))) ?? [] : []; } catch (JsonException) { return []; }
+        // T-0819 Sicherheit: Einträge mit ungültiger Seriennummer (von Hand verändert) werden nicht benutzt
+        try { return File.Exists(FileOf(dir)) ? (JsonSerializer.Deserialize<List<BambuPrinter>>(File.ReadAllText(FileOf(dir))) ?? []).Where(p => p is not null && BambuSerial.IsValid(p.Serial)).ToList() : []; } catch (JsonException) { return []; }
     }
     public static void Save(string dir, IEnumerable<BambuPrinter> list) { Directory.CreateDirectory(dir); File.WriteAllText(FileOf(dir), JsonSerializer.Serialize(list.DistinctBy(p => p.Serial).ToList())); }
     public static List<BambuPrinter> Upsert(string dir, BambuPrinter p) { var l = Load(dir).Where(x => x.Serial != p.Serial).ToList(); l.Add(p); Save(dir, l); return l; }

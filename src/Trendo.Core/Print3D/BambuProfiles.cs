@@ -18,7 +18,7 @@ public static class BambuProfiles
     public sealed record Choice(string Machine, string Process, string Filament);
     public sealed record ProfileFiles(string Machine, string Process, string Filament);
 
-    static readonly ConcurrentDictionary<string, Dictionary<string, (string File, JsonObject Json)>> Cache = new(StringComparer.OrdinalIgnoreCase);
+    static readonly ConcurrentDictionary<string, FolderCache.Entry<Dictionary<string, (string File, JsonObject Json)>>> Cache = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Ordner mit den Bambu-Profilen neben der Programmdatei (Bambu Studio und OrcaSlicer: resources/profiles/BBL).</summary>
     public static string? Root(string slicerExe)
@@ -30,8 +30,10 @@ public static class BambuProfiles
     /// <summary>Name der Maschinen-Vorlage zum Druckermodell („A1 mini“ → „Bambu Lab A1 mini 0.4 nozzle“).</summary>
     public static string MachineName(string model) => $"Bambu Lab {(model.Trim().Length == 0 ? "A1" : model.Trim())} 0.4 nozzle";
 
+    /// <summary>T-0819: Der Zwischenspeicher gilt nur, solange sich die Profildateien nicht ändern (Anzahl, Größe, Änderungszeit) – nach einem Update
+    /// des Slicers liest Trendo die neuen Vorlagen ohne Neustart.</summary>
     static Dictionary<string, (string File, JsonObject Json)> Index(string root, string kind) =>
-        Cache.GetOrAdd(Path.Combine(root, kind), dir =>
+        FolderCache.Get(Cache, Path.Combine(root, kind), "*.json", dir =>
         {
             var d = new Dictionary<string, (string, JsonObject)>(StringComparer.Ordinal);
             if (!Directory.Exists(dir)) return d;
@@ -146,22 +148,31 @@ public static class BambuProfiles
 /// für die Anzeige vor dem Druck.</summary>
 public sealed record SliceInfo(bool HasGcode, int Seconds, double Grams, double Meters, bool Outside)
 {
+    /// <summary>T-0819: Filamente, die die Druckdatei wirklich braucht (Nummer im Projekt, Sorte wie „PLA“, Farbe) – Grundlage der AMS-Zuordnung.</summary>
+    public IReadOnlyList<SliceFilament> Filaments { get; init; } = [];
+
+    /// <summary>Höchstgröße der entpackten slice_info.config (die Datei kann aus dem Internet stammen).</summary>
+    public const long MaxInfoBytes = 20_000_000;
+
     public static SliceInfo Read(string gcode3mf)
     {
         using var zip = ZipFile.OpenRead(gcode3mf);
         var g = zip.GetEntry("Metadata/plate_1.gcode");
         var info = zip.GetEntry("Metadata/slice_info.config");
-        int sec = 0; double grams = 0, meters = 0; var outside = false;
+        int sec = 0; double grams = 0, meters = 0; var outside = false; var fils = new List<SliceFilament>();
         if (info is not null)
         {
-            XDocument x; using (var s = info.Open()) x = XDocument.Load(s);
+            XDocument x; using (var s = new Cad.PrintPrep.BudgetStream(info.Open(), MaxInfoBytes, MaxInfoBytes)) x = XDocument.Load(s);
             string? Meta(string k) => x.Descendants("metadata").FirstOrDefault(e => (string?)e.Attribute("key") == k)?.Attribute("value")?.Value;
             int.TryParse(Meta("prediction"), NumberStyles.Integer, CultureInfo.InvariantCulture, out sec);
             double.TryParse(Meta("weight"), NumberStyles.Float, CultureInfo.InvariantCulture, out grams);
             outside = Meta("outside") == "true";
             meters = x.Descendants("filament").Sum(e => double.TryParse((string?)e.Attribute("used_m"), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : 0);
+            foreach (var f in x.Descendants("filament"))
+                if (int.TryParse((string?)f.Attribute("id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) && id is >= 1 and <= 64)
+                    fils.Add(new(id, ((string?)f.Attribute("type") ?? "").Trim(), ((string?)f.Attribute("color") ?? "").Trim()));
         }
-        return new(g is not null && g.Length > 0, sec, grams, meters, outside);
+        return new(g is not null && g.Length > 0, sec, grams, meters, outside) { Filaments = [.. fils.DistinctBy(f => f.Id).OrderBy(f => f.Id)] };
     }
 
     /// <summary>Kosten in Euro aus Gramm und Spulenpreis (Euro je Kilogramm).</summary>
@@ -169,13 +180,49 @@ public sealed record SliceInfo(bool HasGcode, int Seconds, double Grams, double 
     public string DurationText => Seconds <= 0 ? "unbekannt" : Seconds >= 3600 ? $"{Seconds / 3600} h {Seconds % 3600 / 60:00} min" : $"{Math.Max(1, Seconds / 60)} min";
 }
 
+/// <summary>Ein Filament der Druckdatei: Nummer im Projekt (1 = erstes Filament), Sorte („PLA“, „PETG“ …) und Farbe („#RRGGBB“).</summary>
+public sealed record SliceFilament(int Id, string Type, string Color);
+
+/// <summary>T-0819: Welches AMS-Fach bekommt welches Filament der Druckdatei? Entscheidend ist das Material in der Datei, nicht die Auswahl im Studio.</summary>
+/// <param name="Ok">false = so nicht drucken (Spule fehlt) – die Warnungen sagen, was fehlt.</param>
+public sealed record AmsPlan(IReadOnlyList<int>? Mapping, IReadOnlyList<string> Warnings, bool Ok = true)
+{
+    /// <summary>Plan bauen: je Filament der Datei erst ein freies Fach mit gleicher Sorte und Farbe, dann gleicher Sorte, dann (nur bei einem einzigen Filament)
+    /// das aktive Fach mit Warnung. Ohne belegte Fächer: null = Spule außen. Index im Ergebnis = Filament-Nummer − 1, nicht benutzte Nummern = −1.</summary>
+    public static AmsPlan For(IReadOnlyList<BambuTray> trays, IReadOnlyList<SliceFilament> filaments)
+    {
+        var loaded = trays.Where(t => t.Type.Length > 0).ToList();
+        if (loaded.Count == 0) return filaments.Count > 1 ? new(null, ["Die Datei braucht mehrere Filamente, aber im AMS steckt keine Spule."], false) : new(null, []);
+        static int Idx(BambuTray t) => (t.Ams - 1) * 4 + t.Slot - 1;
+        if (filaments.Count == 0) return new([Idx(loaded.FirstOrDefault(t => t.Active) ?? loaded[0])], ["In der Druckdatei steht kein Material – Trendo nimmt das aktive Fach."]);
+        static string Norm(string c) => c.TrimStart('#').ToUpperInvariant() is var h && h.Length >= 6 ? h[..6] : h;
+        var used = new HashSet<int>(); var map = Enumerable.Repeat(-1, filaments.Max(f => f.Id)).ToArray(); var warn = new List<string>();
+        foreach (var f in filaments)
+        {
+            bool Same(BambuTray t) => t.Type.Equals(f.Type, StringComparison.OrdinalIgnoreCase);
+            bool Kind(BambuTray t) => f.Type.Length > 0 && t.Type.StartsWith(f.Type, StringComparison.OrdinalIgnoreCase);
+            var free = loaded.Where(t => !used.Contains(Idx(t))).ToList();
+            var pick = free.FirstOrDefault(t => Same(t) && Norm(t.ColorHex) == Norm(f.Color)) ?? free.FirstOrDefault(t => Same(t) && t.Active) ?? free.FirstOrDefault(Same)
+                ?? free.FirstOrDefault(t => Kind(t) && t.Active) ?? free.FirstOrDefault(Kind);
+            if (pick is null && filaments.Count == 1)
+            {
+                pick = free.FirstOrDefault(t => t.Active) ?? free.FirstOrDefault();
+                if (pick is not null) warn.Add($"Die Datei ist für {(f.Type.Length > 0 ? f.Type : "ein anderes Material")} vorbereitet, im AMS steckt {pick.Type} (Fach {pick.Ams}-{pick.Slot}). Passt das nicht, neu vorbereiten.");
+            }
+            if (pick is null) { warn.Add($"Für Filament {f.Id} ({(f.Type.Length > 0 ? f.Type : "unbekannt")}) steckt keine passende Spule im AMS."); return new(null, warn, false); }
+            used.Add(Idx(pick)); map[f.Id - 1] = Idx(pick);
+        }
+        return new(map, warn);
+    }
+}
+
 /// <summary>T-0819: Fehlermeldungen des Druckers (HMS, print_error) in deutschem Klartext. Die Texte bringt Bambu Studio in resources/hms mit;
 /// Trendo liest sie nur zur Laufzeit aus dem installierten Programm und kopiert sie nicht.</summary>
 public static class BambuHmsText
 {
-    static readonly ConcurrentDictionary<string, Dictionary<string, string>> Cache = new(StringComparer.OrdinalIgnoreCase);
+    static readonly ConcurrentDictionary<string, FolderCache.Entry<Dictionary<string, string>>> Cache = new(StringComparer.OrdinalIgnoreCase);
 
-    static Dictionary<string, string> Load(string hmsDir) => Cache.GetOrAdd(hmsDir, dir =>
+    static Dictionary<string, string> Load(string hmsDir) => FolderCache.Get(Cache, hmsDir, "hms_de_*.json", dir =>
     {
         var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (!Directory.Exists(dir)) return d;
@@ -202,5 +249,40 @@ public static class BambuHmsText
     {
         var i = text.IndexOf(". ", StringComparison.Ordinal);
         return i < 0 ? (text, "Drucker prüfen; hilft das nicht, den Drucker aus- und wieder einschalten.") : (text[..(i + 1)], text[(i + 2)..].Trim());
+    }
+}
+
+/// <summary>T-0819: Zwischenspeicher für Dateien des installierten Slicers, der sich bei Änderungen im Ordner selbst erneuert. Geprüft wird höchstens alle
+/// <see cref="RecheckAfter"/> (eine Vorbereitung liest dieselben Vorlagen sehr oft hintereinander).</summary>
+public static class FolderCache
+{
+    public sealed record Entry<T>(T Value, string Stamp, DateTime CheckedUtc);
+
+    /// <summary>Wie lange ein geprüfter Stand ohne erneuten Blick in den Ordner gilt.</summary>
+    public static TimeSpan RecheckAfter { get; set; } = TimeSpan.FromSeconds(2);
+
+    /// <summary>Kennung des Ordnerinhalts: Anzahl, Gesamtgröße und jüngste Änderung der passenden Dateien.</summary>
+    public static string Stamp(string dir, string pattern)
+    {
+        if (!Directory.Exists(dir)) return "fehlt";
+        long n = 0, size = 0, newest = 0;
+        try
+        {
+            foreach (var f in new DirectoryInfo(dir).EnumerateFiles(pattern, SearchOption.AllDirectories))
+            { n++; size += f.Length; newest = Math.Max(newest, f.LastWriteTimeUtc.Ticks); }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return "unlesbar-" + DateTime.UtcNow.Ticks; }
+        return string.Create(CultureInfo.InvariantCulture, $"{n}/{size}/{newest}");
+    }
+
+    public static T Get<T>(ConcurrentDictionary<string, Entry<T>> cache, string dir, string pattern, Func<string, T> build)
+    {
+        var now = DateTime.UtcNow;
+        if (cache.TryGetValue(dir, out var e) && now - e.CheckedUtc < RecheckAfter) return e.Value;
+        var stamp = Stamp(dir, pattern);
+        if (e is not null && e.Stamp == stamp) { cache[dir] = e with { CheckedUtc = now }; return e.Value; }
+        var fresh = new Entry<T>(build(dir), stamp, now);
+        cache[dir] = fresh;
+        return fresh.Value;
     }
 }

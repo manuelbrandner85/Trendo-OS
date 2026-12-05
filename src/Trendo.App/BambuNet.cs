@@ -31,7 +31,7 @@ public static class BambuNet
             var ssl = new SslStream(tcp.GetStream(), false, (_, cert, _, _) =>
             {
                 if (cert is null) return false;
-                var thumb = new X509Certificate2(cert).GetCertHashString(System.Security.Cryptography.HashAlgorithmName.SHA256);
+                string thumb; using (var c2 = new X509Certificate2(cert)) thumb = c2.GetCertHashString(System.Security.Cryptography.HashAlgorithmName.SHA256); // T-0819 (L5): freigeben
                 var known = knownThumb();
                 if (known is null) { rememberThumb(thumb); return true; }
                 if (string.Equals(known, thumb, StringComparison.OrdinalIgnoreCase)) return true;

@@ -79,12 +79,13 @@ public class BambuProTests
         var dir = Path.Combine(Path.GetTempPath(), "trendo-bambu-" + Guid.NewGuid().ToString("N")[..6]);
         try
         {
-            BambuFleet.Upsert(dir, new("Werkstatt", "192.168.1.40", "01S00C1"));
-            BambuFleet.Upsert(dir, new("Büro", "192.168.1.41", "03W00A2"));
-            var l = BambuFleet.Upsert(dir, new("Werkstatt neu", "192.168.1.42", "01S00C1"));
+            // T-0819: Seriennummern in echter Länge (kürzer als 8 Zeichen gelten jetzt als ungültig)
+            BambuFleet.Upsert(dir, new("Werkstatt", "192.168.1.40", "01S00C100000001"));
+            BambuFleet.Upsert(dir, new("Büro", "192.168.1.41", "03W00A200000002"));
+            var l = BambuFleet.Upsert(dir, new("Werkstatt neu", "192.168.1.42", "01S00C100000001"));
             Assert.Equal(2, l.Count); Assert.Contains(l, p => p.Name == "Werkstatt neu" && p.Ip == "192.168.1.42");
             Assert.DoesNotContain("12345678", File.ReadAllText(BambuFleet.FileOf(dir)));
-            Assert.Single(BambuFleet.Remove(dir, "03W00A2"));
+            Assert.Single(BambuFleet.Remove(dir, "03W00A200000002"));
         }
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
         var a = BambuStudioCli.SliceArgs("teil.stl", "teil.gcode.3mf", "maschine.json", "druck.json", "pla.json");

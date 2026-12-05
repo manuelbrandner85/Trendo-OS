@@ -7,7 +7,7 @@ namespace Trendo.Core.Print3D;
 public sealed record PrintJob(string Id, DateTimeOffset Start, string PrinterSerial, string PrinterName, string File, int Seconds, double Grams, double Euro, string Result)
 {
     /// <summary>Ergebnis in Alltagswörtern.</summary>
-    public string ResultText => Result switch { "fertig" => "Fertig", "fehler" => "Fehlgeschlagen", "abgebrochen" => "Abgebrochen", _ => "Gestartet" };
+    public string ResultText => Result switch { "fertig" => "Fertig", "fehler" => "Fehlgeschlagen", "abgebrochen" => "Abgebrochen", "unbekannt" => "Ende unbekannt", _ => "Gestartet" };
 }
 
 public static class PrintHistory
@@ -22,7 +22,25 @@ public static class PrintHistory
 
     static void Save(string dir, List<PrintJob> list) { Directory.CreateDirectory(dir); AtomicFile.WriteAllText(FileOf(dir), JsonSerializer.Serialize(list.TakeLast(500).ToList())); }
 
-    public static PrintJob Add(string dir, PrintJob job) { var l = Load(dir); l.Add(job); Save(dir, l); return job; }
+    /// <summary>Neuen Druck eintragen. T-0819: noch offene Drucke desselben Druckers sind damit vorbei – ihr Ende ist unbekannt.</summary>
+    public static PrintJob Add(string dir, PrintJob job)
+    {
+        var l = Load(dir);
+        for (var i = 0; i < l.Count; i++) if (l[i].PrinterSerial == job.PrinterSerial && l[i].Result == "gestartet") l[i] = l[i] with { Result = "unbekannt" };
+        l.Add(job); Save(dir, l); return job;
+    }
+
+    /// <summary>T-0819: Der Drucker meldet „nichts los“ (Bereit/Fertig/Fehler), im Verlauf steht aber noch ein laufender Druck, der länger als geplant (plus 30 min)
+    /// her ist – z. B. weil Trendo während des Drucks zu war. Den als „Ende unbekannt“ abschließen. Rückgabe: Anzahl bereinigter Einträge.</summary>
+    public static int Reconcile(string dir, string serial, string printerState, DateTimeOffset now)
+    {
+        if (printerState is not ("IDLE" or "FINISH" or "FAILED")) return 0;
+        var l = Load(dir); var n = 0;
+        for (var i = 0; i < l.Count; i++)
+            if (l[i].PrinterSerial == serial && l[i].Result == "gestartet" && now - l[i].Start > TimeSpan.FromSeconds(l[i].Seconds) + TimeSpan.FromMinutes(30)) { l[i] = l[i] with { Result = "unbekannt" }; n++; }
+        if (n > 0) Save(dir, l);
+        return n;
+    }
 
     /// <summary>Letzten laufenden Druck dieses Druckers abschließen (fertig, fehler, abgebrochen). false, wenn keiner offen war.</summary>
     public static bool Finish(string dir, string serial, string result)
@@ -33,8 +51,8 @@ public static class PrintHistory
         l[i] = l[i] with { Result = result }; Save(dir, l); return true;
     }
 
-    /// <summary>Druckstunden eines Druckers aus dem Verlauf (fertige und gestartete Drucke nach ihrer geplanten Dauer).</summary>
-    public static double Hours(IEnumerable<PrintJob> jobs, string serial) => jobs.Where(j => j.PrinterSerial == serial && j.Result is "fertig" or "gestartet").Sum(j => j.Seconds) / 3600.0;
+    /// <summary>Druckstunden eines Druckers aus dem Verlauf – T-0819: nur fertige Drucke nach ihrer geplanten Dauer (offene und unbekannte zählen nicht).</summary>
+    public static double Hours(IEnumerable<PrintJob> jobs, string serial) => jobs.Where(j => j.PrinterSerial == serial && j.Result == "fertig").Sum(j => j.Seconds) / 3600.0;
 }
 
 /// <summary>T-0819 Punkt 12: Wartung nach Betriebsstunden – Richtwerte aus den Wartungsanleitungen der Hersteller (gerundet), je Aufgabe der zuletzt erledigte Stand.</summary>

@@ -108,7 +108,7 @@ public sealed class AssetLibrary(IWebFetch http, string root)
                 foreach (var inc in g.GetProperty("include").EnumerateObject())
                 {
                     var target = Path.GetFullPath(Path.Combine(dir, inc.Name));
-                    if (!target.StartsWith(Path.GetFullPath(dir), StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Ungültiger Dateipfad in der Paketliste.");
+                    if (!target.StartsWith(Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Ungültiger Dateipfad in der Paketliste."); // T-0819 (M7): mit Trenner, sonst ginge „Ordner-x“ durch
                     await Fetch(inc.Value.GetProperty("url").GetString()!, target, ct);
                 }
             }
@@ -125,13 +125,9 @@ public sealed class AssetLibrary(IWebFetch http, string root)
                 .EnumerateArray().FirstOrDefault(x => x.GetProperty("attribute").GetString() == "1K-JPG");
             if (dl.ValueKind != JsonValueKind.Object) throw new InvalidOperationException("Für dieses Material gibt es kein 1K-Paket.");
             var zip = Path.Combine(dir, hit.Id + "_1K-JPG.zip"); await Fetch(dl.GetProperty("fullDownloadPath").GetString()!, zip, ct);
-            using (var z = ZipFile.OpenRead(zip))
-                foreach (var e in z.Entries.Where(e => e.Name.Length > 0))
-                {
-                    var target = Path.GetFullPath(Path.Combine(dir, e.Name)); if (!target.StartsWith(Path.GetFullPath(dir), StringComparison.OrdinalIgnoreCase)) continue;
-                    e.ExtractToFile(target, true);
-                }
-            File.Delete(zip); main = dir;
+            try { SafeZip.ExtractAll(zip, dir, flat: true); } // T-0819 (M7): Größengrenzen, Pfad mit Trenner geprüft
+            finally { File.Delete(zip); }
+            main = dir;
         }
         var item = new LibraryItem { Source = hit.Source, Id = hit.Id, Name = hit.Name, Kind = hit.Kind, License = hit.License, Author = hit.Author, PageUrl = hit.PageUrl, File = main, Added = DateTime.Now, SizeCm = hit.SizeCm };
         var items = Items(); items.RemoveAll(i => i.Source == item.Source && i.Id == item.Id); items.Add(item); Save(items);

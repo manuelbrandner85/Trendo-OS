@@ -130,7 +130,7 @@ public partial class MainWindow
         _prHitsHost = null; _prSearchMsgBlock = null; _prPickupHost = null;
         if (!_prSearchOpen) return null;
         var sp = new StackPanel { Name = "print-search", Spacing = 8 };
-        var close = new Button { Name = "print-search-close", Content = "Schließen", Padding = new Thickness(10, 3) }; close.Click += (_, _) => { _prSearchOpen = false; PrintBrowserClose(); Show("3d-druck"); };
+        var close = new Button { Name = "print-search-close", Content = "Schließen", Padding = new Thickness(10, 3) }; close.Click += (_, _) => { _prSearchOpen = false; PrintBrowserClose(); PrintRefresh(); };
         sp.Children.Add(new DockPanel { Children = { Dk(close, Avalonia.Controls.Dock.Right), H("Modell suchen", 14) } });
 
         // 1) Quellen mit offener Schnittstelle
@@ -182,7 +182,7 @@ public partial class MainWindow
         sp.Children.Add(sites);
         if (_prBrowserSite is { } open)
         {
-            var stop = new Button { Name = "print-browser-close", Content = "Browser schließen" }; stop.Click += (_, _) => { PrintBrowserClose(); Show("3d-druck"); };
+            var stop = new Button { Name = "print-browser-close", Content = "Browser schließen" }; stop.Click += (_, _) => { PrintBrowserClose(); PrintRefresh(); };
             var scan = new Button { Name = "print-browser-scan", Content = "Download jetzt übernehmen" }; scan.Click += (_, _) => PrintPickupScan();
             sp.Children.Add(new DockPanel { Children = { Dk(new WrapPanel { Children = { scan, new Border { Width = 6 }, stop } }, Avalonia.Controls.Dock.Right), new TextBlock { Text = open, Foreground = Text, FontSize = 13, VerticalAlignment = VerticalAlignment.Center } } });
             Control view = _opt.Isolated ? new TextBlock { Name = "print-browser", Text = $"Testmodus: {open} wird nicht geladen.", Foreground = Muted, Margin = new Thickness(8) } : PrintWeb();
@@ -200,6 +200,7 @@ public partial class MainWindow
         if (_prWeb is { } w0) { (w0.Parent as Panel)?.Children.Remove(w0); return w0; }
         var profile = Path.Combine(PrintDir, "browser-profil");
         var web = new NativeWebView { Name = "print-browser", Height = 560 };
+        AutomationProperties.SetName(web, "Eingebauter Browser für Modellseiten"); // T-0819 (L6)
         // eigenes Profil: Anmeldungen bleiben in Trendo, Trendo liest keine Anmeldedaten
         web.EnvironmentRequested += (_, e) => { if (e is WindowsWebView2EnvironmentRequestedEventArgs a) { Directory.CreateDirectory(profile); a.UserDataFolder = profile; } };
         web.NavigationStarted += (_, e) => { if (e.Request is { } u && u.Scheme != "https" && u.Scheme != "blob" && u.Scheme != "about") e.Cancel = true; };
@@ -214,19 +215,25 @@ public partial class MainWindow
         if (s is null) return;
         _prBrowserSite = site; _prBrowserSince = DateTime.Now.AddSeconds(-5);
         var url = query.Trim().Length > 0 ? DownloadPickup.SearchUrl(s, query) : new Uri(s.Url).GetLeftPart(UriPartial.Authority);
-        if (!_opt.Isolated)
-        {
-            PrintWeb().Navigate(new Uri(url));
-            _prPickupTimer ??= new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => PrintPickupScan());
-            _prPickupTimer.Start();
-        }
-        Show("3d-druck");
+        if (!_opt.Isolated) PrintWeb().Navigate(new Uri(url));
+        _prPickupTimer ??= new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => PrintPickupScan());
+        _prPickupTimer.Start();
+        PrintRefresh();
     }
 
-    void PrintBrowserClose()
+    /// <summary>Läuft der eingebaute Browser oder der Download-Beobachter noch?</summary>
+    public bool PrintBrowserActive => _prBrowserSite is not null || _prWeb is not null || _prPickupTimer is { IsEnabled: true };
+
+    /// <summary>T-0819: Browser ordentlich schließen – Laden stoppen, aus der Seite nehmen (ohne Umhänge-Klammer gibt Avalonia das native WebView2 dann frei),
+    /// Verweis lösen und den Download-Beobachter beenden. Läuft auch beim Schließen des Fensters.</summary>
+    public void PrintBrowserClose()
     {
-        _prBrowserSite = null; _prPickupTimer?.Stop();
-        if (_prWeb is { } w) { (w.Parent as Panel)?.Children.Remove(w); _prWeb = null; }
+        _prBrowserSite = null;
+        if (_prPickupTimer is { } t) { t.Stop(); _prPickupTimer = null; }
+        if (_prWeb is not { } w) return;
+        _prWeb = null;
+        try { w.Stop(); } catch (Exception e) when (e is InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.COMException) { } // noch nichts geladen
+        switch (w.Parent) { case Panel pn: pn.Children.Remove(w); break; case ContentControl cc: cc.Content = null; break; case Decorator d: d.Child = null; break; }
     }
 
     /// <summary>Neue Dateien im Download-Ordner (seit dem Öffnen des Browsers) zur Übernahme anbieten. Ändert nur die Übernahme-Liste.</summary>

@@ -29,8 +29,14 @@ public static class PrintPrep
     /// die Netze in 3D/Objects/*.model ab und verweisen per p:path darauf) mit ihren Verschiebungen und Drehungen. Einheit beachten.</summary>
     /// <summary>Obergrenzen beim Einlesen einer 3MF über alle Bauteil-Verweise zusammen.</summary>
     public const long MaxTriangles = 20_000_000, MaxComponentCalls = 100_000;
+    /// <summary>T-0819: Obergrenze der tatsächlich entpackten Bytes aller gelesenen Modellteile zusammen (nicht die Angabe im Zip-Kopf – die kann lügen).</summary>
+    public const long MaxUnpackedBytes = 400_000_000;
 
-    public static Mesh Read3mf(string path)
+    public static Mesh Read3mf(string path) => Read3mf(path, MaxUnpackedBytes);
+
+    /// <param name="maxBytes">Höchstens so viele entpackte Bytes über alle Modellteile (für Tests kleiner wählbar).</param>
+    /// <param name="maxTriangles">Höchstzahl Dreiecke über alle Bauteile (Vorschau: 5 Mio.).</param>
+    public static Mesh Read3mf(string path, long maxBytes, long maxTriangles = MaxTriangles)
     {
         using var zip = ZipFile.OpenRead(path);
         var rootEntry = zip.Entries.FirstOrDefault(e => e.FullName.Equals("3D/3dmodel.model", StringComparison.OrdinalIgnoreCase))
@@ -42,9 +48,9 @@ public static class PrintPrep
             var key = file.TrimStart('/');
             if (docs.TryGetValue(key, out var d)) return d;
             var e = zip.GetEntry(key) ?? zip.Entries.FirstOrDefault(x => x.FullName.Equals(key, StringComparison.OrdinalIgnoreCase)) ?? throw new InvalidOperationException($"In der 3MF-Datei fehlt der Teil „{key}“.");
-            total += e.Length;
-            if (total > 400_000_000) throw new InvalidOperationException("Das Modell ist zu groß.");
-            using (var s = e.Open()) d = XDocument.Load(s, LoadOptions.None);
+            // T-0819: gezählt wird, was beim Entpacken wirklich herauskommt – eine Zip-Bombe mit kleiner Größenangabe bricht hier ab
+            using (var s = new BudgetStream(e.Open(), maxBytes - total, maxBytes)) { d = XDocument.Load(s, LoadOptions.None); total += s.BytesRead; }
+            if (total > maxBytes) throw new InvalidOperationException(TooBig(maxBytes));
             return docs[key] = d;
         }
         var root = Doc(rootEntry.FullName).Root!; var unit = (string?)root.Attribute("unit") ?? "millimeter";
@@ -67,7 +73,7 @@ public static class PrintPrep
             {
                 var triEls = mesh.Elements().Where(e => e.Name.LocalName == "triangles").Elements().Where(e => e.Name.LocalName == "triangle").ToList();
                 tris += triEls.Count;
-                if (tris > MaxTriangles) throw new InvalidOperationException($"Das Modell hätte mehr als {MaxTriangles:N0} Dreiecke – zu groß zum Vorbereiten. Bitte eine einfachere Fassung nehmen.");
+                if (tris > maxTriangles) throw new InvalidOperationException($"Das Modell hätte mehr als {maxTriangles:N0} Dreiecke – zu groß zum Vorbereiten. Bitte eine einfachere Fassung nehmen.");
                 var v = mesh.Descendants().Where(e => e.Name.LocalName == "vertex").Select(e => toWorld(new Vec3(D(e, "x"), D(e, "y"), D(e, "z"))) * k).ToList();
                 foreach (var t in triEls)
                 {
@@ -96,6 +102,29 @@ public static class PrintPrep
         if (m.Triangles == 0) throw new InvalidOperationException("In der 3MF-Datei ist kein Dreieck.");
         return m;
         static double D(XElement e, string a) => double.Parse((string?)e.Attribute(a) ?? "0", CultureInfo.InvariantCulture);
+    }
+
+    static string TooBig(long maxBytes) => $"Das Modell ist entpackt größer als {maxBytes / 1_000_000.0:0.#} MB – Trendo bricht ab, damit der PC nicht hängen bleibt. Bitte eine kleinere Fassung nehmen.";
+
+    /// <summary>Lesestrom mit Budget: zählt die gelesenen Bytes und bricht mit deutscher Meldung ab, sobald das Budget überschritten ist.</summary>
+    internal sealed class BudgetStream(Stream inner, long budget, long max) : Stream
+    {
+        public long BytesRead { get; private set; }
+        public override int Read(byte[] buffer, int offset, int count) => Count(inner.Read(buffer, offset, count));
+        public override int Read(Span<byte> buffer) => Count(inner.Read(buffer));
+        int Count(int n)
+        {
+            BytesRead += n;
+            if (BytesRead > budget) throw new InvalidOperationException(TooBig(max));
+            return n;
+        }
+        public override bool CanRead => true; public override bool CanSeek => false; public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException(); public override long Position { get => BytesRead; set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        protected override void Dispose(bool disposing) { if (disposing) inner.Dispose(); base.Dispose(disposing); }
     }
 
     /// <summary>3MF-Transformation „m00 m01 m02 m10 m11 m12 m20 m21 m22 m30 m31 m32“ (Zeilenvektor: p' = p · M).</summary>

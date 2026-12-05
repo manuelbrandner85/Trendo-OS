@@ -868,6 +868,27 @@ else if (shot == "seite")
         var stl = Path.Combine(root, "t-stueck.stl"); Mesh3D.WriteStl(tm, stl);
         win.Open3dPrint(stl); if (Environment.GetEnvironmentVariable("TRENDO_DRUCK") == "auf") win.PrintAutoOrient(); win.Show("3d-druck");
     }
+    if (Environment.GetEnvironmentVariable("TRENDO_DRUCK_PROFI") is { Length: > 0 } profi) // T-0819: Warteschlange, Kalibrierung, Rückfrage neue Adresse (Ziel: TRENDO_DRUCK_ZIEL)
+    {
+        win.PrintPro = true;
+        win.SavePrinter("Werkstatt", "127.0.0.2", "01S00C987654321", "abc12345", model: "X1 Carbon");
+        foreach (var n in new[] { "Kabelhalter", "Deckel Gehäuse", "Zahnrad 40 Zähne" })
+        {
+            var g = Path.Combine(root, n + ".gcode.3mf");
+            using (var z = System.IO.Compression.ZipFile.Open(g, System.IO.Compression.ZipArchiveMode.Create)) using (var sw = new StreamWriter(z.CreateEntry("Metadata/plate_1.gcode").Open())) sw.Write("G1 X1");
+            win.Open3dPrint(g); win.QueueAdd();
+        }
+        if (profi.Contains("adresse"))
+        {
+            win.DiscoverOverride = () => Task.FromResult(new List<Trendo.Core.Print3D.BambuFound> { new("127.0.0.7", "01S00C987654321", "BL-P001", "Werkstatt", "lan", false) });
+            var ft = win.FindPrinters(); while (!ft.IsCompleted) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
+        }
+        win.Show("3d-druck");
+        if (profi.Contains("kal")) Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(win).OfType<Button>().FirstOrDefault(b => b.Name == "print-cal-start-bett")?.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        for (var i = 0; i < 10; i++) { Dispatcher.UIThread.RunJobs(); win.UpdateLayout(); }
+        if (Environment.GetEnvironmentVariable("TRENDO_DRUCK_ZIEL") is { Length: > 0 } ziel)
+            Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(win).OfType<Control>().FirstOrDefault(c => c.Name == ziel)?.BringIntoView();
+    }
     if (Environment.GetEnvironmentVariable("TRENDO_DISK") is { Length: > 0 } diskDir) // Speicherplatz-Karte
     {
         var task = win.DiskScanAsync(diskDir); while (!task.IsCompleted) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }

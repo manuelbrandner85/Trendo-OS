@@ -33,11 +33,34 @@ public partial class MainWindow
         PageModules["3d-druck"] = "CORE-05";
         ExtraPages.Add(("Trendo 3D-Druck", "3d-druck", ["3d-druck", "3d druck", "drucken 3d", "bambu", "bambu lab", "slicer", "filament", "drucker a1", "p1s", "x1"]));
         Printer = LoadPrinter();
+        Closing += (_, _) => { ClosePrint3D(); WinNotify.RemoveAll(); }; // T-0819 (L1, L5)
+    }
+
+    bool _closingWindow3d;
+
+    /// <summary>T-0819 (L1): Beim Schließen des Fensters alles des 3D-Druck-Studios beenden: offene Einstellungen speichern, Browser und Zeitgeber,
+    /// laufendes Vorbereiten (der Slicer wird samt Unterprozessen beendet) und alle Druckerverbindungen.</summary>
+    public void ClosePrint3D()
+    {
+        _closingWindow3d = true; _prUserDisconnect = true;
+        FlushPrintPrefs();
+        PrintBrowserClose();
+        _prLiveTimer?.Stop(); _prLiveTimer = null; _prLive = false;
+        _prScaleTimer?.Stop();
+        try { _prSliceCts?.Cancel(); } catch (ObjectDisposedException) { }
+        var clients = _fleet.Values.Append(_bambu).OfType<BambuClient>().Distinct().ToList();
+        _fleet.Clear(); _bambu = null;
+        foreach (var c in clients)
+            try { c.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(2)); } catch (AggregateException) { } // Fenster schließt trotzdem
     }
 
     string PrintDir { get { var d = Path.Combine(_core.DataRoot, "3d-druck"); Directory.CreateDirectory(d); return d; } }
-    BambuPrinter? LoadPrinter() { try { var f = Path.Combine(_core.DataRoot, "3d-druck", "drucker.json"); return File.Exists(f) ? JsonSerializer.Deserialize<BambuPrinter>(File.ReadAllText(f)) : null; } catch (JsonException) { return null; } }
-    string? Thumb(BambuPrinter p) { var f = CertFile(p.Serial); return File.Exists(f) ? File.ReadAllText(f).Trim() : null; }
+    BambuPrinter? LoadPrinter()
+    {
+        try { var f = Path.Combine(_core.DataRoot, "3d-druck", "drucker.json"); return File.Exists(f) && JsonSerializer.Deserialize<BambuPrinter>(File.ReadAllText(f)) is { } p && BambuSerial.IsValid(p.Serial) ? p : null; } // T-0819: ungültige Seriennummer = kein Drucker
+        catch (JsonException) { return null; }
+    }
+    string? Thumb(BambuPrinter p) { var f = CertFile(p.Serial); return File.Exists(f) ? File.ReadAllText(f).Trim() is { Length: > 0 } t ? t : null : null; }
     void RememberThumb(BambuPrinter p, string t) => AtomicFile.WriteAllText(CertFile(p.Serial), t);
 
     /// <summary>Datei für den Druck wählen (aus Trendo CAD oder vom PC) und die Seite öffnen.</summary>
@@ -47,10 +70,10 @@ public partial class MainWindow
     public void SavePrinter(string name, string ip, string serial, string? accessCode, string? model = null, bool? lanOnly = null)
     {
         if (!System.Net.IPAddress.TryParse(ip.Trim(), out var addr) || !PhoneAccessLike(addr)) throw new ArgumentException("Bitte die IP-Adresse des Druckers im Heimnetz eintragen (z. B. 192.168.1.40).");
-        if (serial.Trim().Length < 8) throw new ArgumentException("Die Seriennummer steht am Drucker unter Einstellungen → Gerät.");
-        var sn = serial.Trim().ToUpperInvariant();
+        var sn = BambuSerial.Normalize(serial); // T-0819 Sicherheit: nur Buchstaben und Ziffern – die Seriennummer steckt in Dateinamen
         var old = BambuFleet.Load(PrintDir).FirstOrDefault(p => p.Serial == sn) ?? (Printer?.Serial == sn ? Printer : null);
-        Printer = new BambuPrinter(name.Trim().Length > 0 ? name.Trim() : "Bambu-Drucker", ip.Trim(), sn) { Model = model ?? old?.Model ?? "", LanOnly = lanOnly ?? old?.LanOnly };
+        Printer = new BambuPrinter(name.Trim().Length > 0 ? name.Trim() : "Bambu-Drucker", ip.Trim(), sn) { Model = model ?? old?.Model ?? "", LanOnly = lanOnly ?? old?.LanOnly, IpAuto = false };
+        _prIpOffers.RemoveAll(o => o.Serial == sn);
         AtomicFile.WriteAllText(Path.Combine(PrintDir, "drucker.json"), JsonSerializer.Serialize(Printer)); // T-0716: atomar
         BambuFleet.Upsert(PrintDir, Printer); // mehrere Drucker (B5)
         if (accessCode is { Length: > 0 }) _core.Secrets.Set(Printer.SecretKey, accessCode.Trim());
@@ -90,18 +113,33 @@ public partial class MainWindow
             _bambu = c; AttachFleet(c, p); _prCertProblem = false;
             if (!quiet) PrintSay($"Verbunden mit „{p.Name}“." + (p.LanOnly == false ? " Hinweis: Der Drucker ist im Cloud-Modus – Steuern und Drucken gehen erst mit „Nur LAN“ und Entwicklermodus." : ""));
             _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.verbunden", p.Name);
+            // T-0819 (L8): Drucke, die beim Schließen von Trendo noch liefen und deren Ende niemand gesehen hat, als „Ende unbekannt“ abschließen
+            try { PrintHistory.Reconcile(PrintDir, p.Serial, c.Status.State, DateTimeOffset.Now); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
             PrintLive();
             return true;
         }
         catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException or InvalidOperationException or System.Security.Authentication.AuthenticationException or TimeoutException or OperationCanceledException)
         {
             if (stream is not null) try { await stream.DisposeAsync(); } catch (IOException) { }
-            _prCertProblem = ex is BambuNet.CertificateChangedException;
-            // T-0819: Drucker antwortet nicht – vielleicht hat er eine neue IP. Per Seriennummer im Heimnetz suchen und einmal neu versuchen.
+            // T-0819 Sicherheit: Nach einem Adresswechsel nie „Zertifikat zurücksetzen“ anbieten – unter der neuen Adresse könnte ein fremdes Gerät sitzen.
+            var certChanged = ex is BambuNet.CertificateChangedException;
+            if (certChanged && p.IpAuto)
+            {
+                RevertAutoIp(p);
+                if (!quiet) PrintSay($"Unter der neuen Adresse meldet sich ein Gerät mit einem anderen Sicherheitszertifikat als „{p.Name}“. Trendo verbindet nicht und nimmt die alte Adresse zurück. Bitte die IP-Adresse am Druckerbildschirm prüfen.");
+                return false;
+            }
+            _prCertProblem = certChanged;
+            // T-0819: Drucker antwortet nicht – vielleicht hat er eine neue IP. Per Seriennummer suchen; automatisch nur, wenn dort das gemerkte Zertifikat antwortet.
             if (!quiet && openStream is null && !_opt.Isolated && ex is TimeoutException or System.Net.Sockets.SocketException && await RefreshPrinterIp(p) is { } moved)
             {
-                PrintSay($"„{p.Name}“ hat eine neue IP-Adresse ({moved}) – Trendo hat sie übernommen und verbindet neu …");
+                PrintSay($"„{p.Name}“ hat eine neue IP-Adresse ({moved}). Dort meldet sich derselbe Drucker (gleiches Zertifikat) – Trendo verbindet neu …");
                 return await ConnectPrinter(null, quiet: false);
+            }
+            if (!quiet && _prIpOffers.Any(o => o.Serial == p.Serial))
+            {
+                PrintSay($"„{p.Name}“ antwortet nicht unter {p.Ip}. Die Suche hat ihn unter einer anderen Adresse gefunden – bitte unten bestätigen, ob das dein Drucker ist.");
+                return false;
             }
             if (!quiet)
                 PrintSay(_prCertProblem ? "Der Drucker meldet sich mit einem anderen Sicherheitszertifikat als beim ersten Mal – aus Sicherheit nicht verbunden. Nach einem Firmware-Update ist das normal: dann „Zertifikat zurücksetzen“."
@@ -110,29 +148,93 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>T-0819: Drucker per Seriennummer im Heimnetz suchen; hat er eine neue IP, sie in drucker.json und der Druckerliste ersetzen. Rückgabe: neue IP oder null.</summary>
-    async Task<string?> RefreshPrinterIp(BambuPrinter p)
+    /// <summary>T-0819: Drucker per Seriennummer im Heimnetz suchen. Eine neue Adresse gilt automatisch nur, wenn dort das gemerkte Zertifikat antwortet
+    /// (ohne gemerkten Fingerabdruck nie) – sonst wird sie zur Bestätigung angeboten. Rückgabe: neue IP oder null.</summary>
+    internal async Task<string?> RefreshPrinterIp(BambuPrinter p)
     {
         List<BambuFound> found;
         try { found = DiscoverOverride is { } fake ? await fake() : await BambuNetPro.DiscoverAsync(TimeSpan.FromSeconds(6)); }
         catch (Exception e) when (e is System.Net.Sockets.SocketException or IOException) { return null; }
         _prFound = found;
-        return ApplyFoundIps(found).Contains(p.Serial) ? Printer?.Ip : null;
+        OfferFoundIps(found);
+        if (_prIpOffers.FirstOrDefault(o => o.Serial == p.Serial) is not { } offer || Thumb(p) is not { } thumb) return null;
+        bool same;
+        try { same = await (PrinterCertProbe ?? DefaultCertProbe)(offer.NewIp, thumb); }
+        catch (Exception e) when (e is IOException or System.Net.Sockets.SocketException or TimeoutException or System.Security.Authentication.AuthenticationException or OperationCanceledException) { same = false; }
+        if (!same) return null;
+        ApplyIp(offer, auto: true);
+        return offer.NewIp;
     }
 
-    /// <summary>Gefundene Drucker mit bekannten abgleichen: neue IP-Adressen übernehmen. Rückgabe: Seriennummern mit geänderter IP.</summary>
-    List<string> ApplyFoundIps(IEnumerable<BambuFound> found)
+    /// <summary>Für Tests: statt der echten TLS-Probe (IP, gemerkter Fingerabdruck) → meldet sich dort dasselbe Zertifikat?</summary>
+    public Func<string, string, Task<bool>>? PrinterCertProbe { get; set; }
+
+    /// <summary>TLS-Verbindung zur neuen Adresse (Port 8883) nur mit dem gemerkten Fingerabdruck – merkt sich nie ein neues Zertifikat und sendet keine Zugangsdaten.</summary>
+    static async Task<bool> DefaultCertProbe(string ip, string thumb)
     {
-        var changed = new List<string>();
+        try { await using var s = await BambuNet.OpenTls(ip, 8883, () => thumb, _ => { }, CancellationToken.None); return true; }
+        catch (BambuNet.CertificateChangedException) { return false; }
+    }
+
+    /// <summary>Neue Adressen bekannter Drucker aus der Suche: geprüft (Heimnetz, selbes Netz), aber nie still übernommen – nur als Angebot zur Bestätigung.
+    /// Rückgabe: Anzahl abgelehnter Adressen (außerhalb des Heimnetzes).</summary>
+    int OfferFoundIps(IEnumerable<BambuFound> found)
+    {
+        var rejected = 0; var own = _opt.Isolated || DiscoverOverride is not null ? OwnIpsOverride ?? [] : BambuNetPro.OwnIps();
         foreach (var f in found)
+        {
+            if (!BambuSerial.IsValid(f.Serial)) { rejected++; continue; }
             foreach (var known in BambuFleet.Load(PrintDir).Where(k => k.Serial == f.Serial && k.Ip != f.Ip))
             {
-                var upd = known with { Ip = f.Ip, LanOnly = f.Connect.Equals("lan", StringComparison.OrdinalIgnoreCase), Model = known.Model.Length > 0 ? known.Model : f.ModelName };
-                BambuFleet.Upsert(PrintDir, upd); changed.Add(f.Serial);
-                if (Printer?.Serial == f.Serial) { Printer = upd; AtomicFile.WriteAllText(Path.Combine(PrintDir, "drucker.json"), JsonSerializer.Serialize(upd)); }
-                _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.ip", $"{known.Name}: {known.Ip} → {f.Ip}");
+                if (BambuIpChange.Reject(known.Ip, f.Ip, own) is { } why)
+                {
+                    rejected++; _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.ip.abgelehnt", $"{known.Name}: {f.Ip} ({why})");
+                    continue;
+                }
+                _prIpOffers.RemoveAll(o => o.Serial == f.Serial);
+                _prIpOffers.Add(new(f.Serial, known.Name, known.Ip, f.Ip));
             }
-        return changed;
+        }
+        return rejected;
+    }
+
+    /// <summary>Für Tests: eigene Adressen dieses PCs (sonst aus den Netzwerkkarten).</summary>
+    public List<string>? OwnIpsOverride { get; set; }
+    readonly List<BambuIpChange.Offer> _prIpOffers = [];
+    public IReadOnlyList<BambuIpChange.Offer> PrinterIpOffers => _prIpOffers;
+
+    /// <summary>Die Person bestätigt: Das ist mein Drucker unter der neuen Adresse.</summary>
+    public void AcceptPrinterIp(string serial)
+    {
+        if (_prIpOffers.FirstOrDefault(o => o.Serial == serial) is not { } offer) return;
+        ApplyIp(offer, auto: false);
+        PrintSay($"„{offer.Name}“ hat jetzt die Adresse {offer.NewIp}. Das gemerkte Zertifikat bleibt – meldet sich dort ein anderes Gerät, verbindet Trendo nicht.");
+        PrintRefresh();
+    }
+
+    public void RejectPrinterIp(string serial)
+    {
+        if (_prIpOffers.RemoveAll(o => o.Serial == serial) > 0) { _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.ip.nein", serial); PrintSay("Adresse nicht übernommen."); PrintRefresh(); }
+    }
+
+    void ApplyIp(BambuIpChange.Offer offer, bool auto)
+    {
+        _prIpOffers.RemoveAll(o => o.Serial == offer.Serial);
+        if (BambuFleet.Load(PrintDir).FirstOrDefault(k => k.Serial == offer.Serial) is not { } known) return;
+        var upd = known with { Ip = offer.NewIp, IpAuto = auto, PreviousIp = auto ? known.Ip : null };
+        BambuFleet.Upsert(PrintDir, upd);
+        if (Printer?.Serial == upd.Serial) { Printer = upd; AtomicFile.WriteAllText(Path.Combine(PrintDir, "drucker.json"), JsonSerializer.Serialize(upd)); }
+        _core.Audit.Append(Principal.LocalOwner.Name, auto ? "3ddruck.ip.auto" : "3ddruck.ip", $"{known.Name}: {offer.OldIp} → {offer.NewIp}");
+    }
+
+    /// <summary>Automatisch gewechselte Adresse zurücknehmen (unter der neuen meldete sich ein anderes Zertifikat).</summary>
+    void RevertAutoIp(BambuPrinter p)
+    {
+        if (!p.IpAuto || p.PreviousIp is not { } old) return;
+        var back = p with { Ip = old, IpAuto = false, PreviousIp = null };
+        BambuFleet.Upsert(PrintDir, back);
+        if (Printer?.Serial == p.Serial) { Printer = back; AtomicFile.WriteAllText(Path.Combine(PrintDir, "drucker.json"), JsonSerializer.Serialize(back)); }
+        _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.ip.zurueck", $"{p.Name}: {p.Ip} → {old}");
     }
 
     public async Task DisconnectPrinter() { _prUserDisconnect = true; if (_bambu is { } c) { _bambu = null; if (Printer is { } p) _fleet.Remove(p.Serial); PrinterLive(false); await c.DisposeAsync(); } }
@@ -150,23 +252,46 @@ public partial class MainWindow
     {
         PrintConfirmOpen = false;
         if (!yes || _bambu is not { } c || Printer is not { } p || PrintFile is not { } f) { PrintSay("Druck nicht gestartet."); return; }
+        PrintSay("Datei wird zum Drucker übertragen …"); PrintRefresh();
+        await UploadAndStart(c, p, f, upload ?? PrintUploadOverride);
+        PrintRefresh();
+    }
+
+    /// <summary>Für Tests: statt der echten Übertragung per FTPS.</summary>
+    public Func<string, Task>? PrintUploadOverride { get; set; }
+    /// <summary>T-0819: Prüfungen vor dem Druck (Bett vermessen, Fluss, Vibration) – in der Bestätigung wählbar.</summary>
+    public PrintStartChecks PrintChecks { get; set; } = new();
+
+    /// <summary>T-0819: AMS-Zuordnung nach dem Material in der Druckdatei (nicht nach der Auswahl im Studio).</summary>
+    public AmsPlan PrintAmsPlan(BambuClient c, string file)
+    {
+        IReadOnlyList<SliceFilament> fils;
+        try { fils = SliceInfo.Read(file).Filaments; }
+        catch (Exception e) when (e is InvalidDataException or IOException or System.Xml.XmlException or UnauthorizedAccessException or InvalidOperationException) { fils = []; }
+        return AmsPlan.For(c.Details.Trays, fils);
+    }
+
+    /// <summary>Datei übertragen und den Druck starten (Bestätigung und Warteschlange). true = gestartet.</summary>
+    async Task<bool> UploadAndStart(BambuClient c, BambuPrinter p, string f, Func<string, Task>? upload)
+    {
+        var plan = PrintAmsPlan(c, f);
+        if (!plan.Ok) { PrintSay("Nicht gestartet: " + string.Join(" ", plan.Warnings) + " Spule einlegen oder die Datei mit dem eingelegten Material neu vorbereiten."); return false; }
         try
         {
-            PrintSay("Datei wird zum Drucker übertragen …"); Show("3d-druck");
             if (upload is not null) await upload(f);
             else
             {
                 using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(20));
                 await BambuFtp.UploadAsync(p.Ip, _core.Secrets.Get(p.SecretKey) ?? "", f, () => Thumb(p), t => RememberThumb(p, t), ct: limit.Token);
             }
-            var tray = BambuClient.PickTray(c.Details.Trays, PrintSettings.Mat.Name.Split(' ')[0]);
-            await c.StartPrint(Path.GetFileName(f), useAms: tray is not null, timelapse: PrintTimelapse, amsMapping: tray is { } t ? [t] : null);
+            await c.StartPrint(Path.GetFileName(f), useAms: plan.Mapping is not null, timelapse: PrintTimelapse, amsMapping: plan.Mapping, checks: PrintChecks);
             HistoryStart(p, f);
-            PrintSay($"Druck gestartet: {Path.GetFileName(f)}." + (tray is { } t2 ? $" Filament aus Fach {t2 / 4 + 1}-{t2 % 4 + 1}." : ""));
+            var trays = plan.Mapping?.Where(t => t >= 0).Select(t => $"{t / 4 + 1}-{t % 4 + 1}").ToList() ?? [];
+            PrintSay($"Druck gestartet: {Path.GetFileName(f)}." + (trays.Count > 0 ? $" Filament aus Fach {string.Join(", ", trays)}." : " Filament von der Spule außen.") + (plan.Warnings.Count > 0 ? " " + string.Join(" ", plan.Warnings) : ""));
             _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.start", $"{p.Name} {Path.GetFileName(f)}");
+            return true;
         }
-        catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException or System.Security.Authentication.AuthenticationException or TimeoutException or OperationCanceledException) { PrintSay("Übertragen ging nicht: " + FriendlyError.Say(ex)); }
-        Show("3d-druck");
+        catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException or System.Security.Authentication.AuthenticationException or TimeoutException or OperationCanceledException or ObjectDisposedException or InvalidOperationException) { PrintSay("Übertragen ging nicht: " + FriendlyError.Say(ex)); return false; }
     }
 
     async Task PrinterCommand(string cmd)
@@ -174,8 +299,11 @@ public partial class MainWindow
         if (_bambu is null) return;
         var what = cmd switch { "pause" => "Pause", "resume" => "Weiter", _ => "Druck abbrechen" };
         Func<BambuStatus, BambuDetails, bool> done = cmd switch { "pause" => (s, _) => s.State == "PAUSE", "resume" => (s, _) => s.State is "RUNNING" or "PREPARE", _ => (s, _) => s.State is "IDLE" or "FAILED" or "FINISH" };
-        await PrinterDo(what, c => c.Command(cmd), done);
-        if (cmd == "stop" && Printer is { } p) PrintHistory.Finish(PrintDir, p.Serial, "abgebrochen");
+        var ok = await PrinterDo(what, c => c.Command(cmd), done);
+        // T-0819: „abgebrochen“ nur eintragen, wenn der Drucker das Ende bestätigt hat
+        if (ok && cmd == "stop" && Printer is { } p)
+            try { PrintHistory.Finish(PrintDir, p.Serial, "abgebrochen"); PrintQueue.Finish(PrintDir, p.Serial); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { PrintSay("Druck abgebrochen – nur der Eintrag im Druckverlauf ging nicht: " + FriendlyError.Say(e)); }
     }
 
     async Task CameraSnapshot()
@@ -184,6 +312,9 @@ public partial class MainWindow
         try { using var lim = new CancellationTokenSource(TimeSpan.FromSeconds(10)); SetCameraImage(await BambuCameraNet.SnapshotAsync(p.Ip, code, () => Thumb(p), t => RememberThumb(p, t), lim.Token)); }
         catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException or System.Security.Authentication.AuthenticationException or TimeoutException or OperationCanceledException)
         {
+            // T-0819 Sicherheit: FFmpeg prüft das Zertifikat nicht. Kein Ausweichen bei Zertifikats-/Anmeldefehler, ohne gemerkten Fingerabdruck
+            // oder an eine automatisch gewechselte Adresse – sonst ginge der Zugangscode womöglich an ein fremdes Gerät.
+            if (!CameraFfmpegAllowed(p, ex)) { PrintSay(ex is System.Security.Authentication.AuthenticationException ? "Kamerabild ging nicht: Der Drucker hat sich nicht mit dem gemerkten Sicherheitszertifikat gemeldet. Trendo schickt den Zugangscode deshalb nicht weiter." : "Kamerabild ging nicht: " + FriendlyError.Say(ex) + (p.IpAuto ? " Die Adresse wurde automatisch gewechselt – bitte unter „Profi“ einmal „Speichern“, dann geht das Kamerabild auch über FFmpeg." : "")); return; }
             // X1-Drucker: Kamera über RTSPS mit FFmpeg
             if (FfmpegPath is { } ff)
             {
@@ -195,6 +326,10 @@ public partial class MainWindow
             PrintSay("Kamerabild ging nicht: " + FriendlyError.Say(ex));
         }
     }
+
+    /// <summary>Darf das Kamerabild über FFmpeg (RTSPS, ohne Zertifikatsprüfung) geholt werden?</summary>
+    public bool CameraFfmpegAllowed(BambuPrinter p, Exception ex) =>
+        ex is not System.Security.Authentication.AuthenticationException && !p.IpAuto && Thumb(p) is not null;
 
     /// <summary>T-0819: Kamerabild tauschen – nur das Bild, nicht die Seite.</summary>
     public void SetCameraImage(byte[] jpg)
@@ -248,9 +383,9 @@ public partial class MainWindow
         file.Children.Add(P(PrintFile is null ? "Noch keine Datei. Aus Trendo CAD weitergeben, „Modell suchen“ oder eine Datei wählen (3MF, STL, STEP, OBJ)." : $"{Path.GetFileName(PrintFile)} · {(File.Exists(PrintFile) ? new FileInfo(PrintFile).Length / 1024.0 : 0):0.#} KB" + (PrintFile.EndsWith(".gcode.3mf", StringComparison.OrdinalIgnoreCase) ? " · druckfertig" : " · noch vorzubereiten"), null, 13));
         var pick = new Button { Name = "print-pick", Content = "Datei wählen …" }; pick.Click += (_, _) => _ = PickPrintFile();
         var fromCad = new Button { Name = "print-from-cad", Content = "Aus Trendo CAD" }; fromCad.Click += (_, _) => { try { Open3dPrint(CadExportAs("3mf")); } catch (Trendo.Core.Cad.CadError ex) { PrintSay(ex.Message); } };
-        var search = new Button { Name = "print-search-models", Content = "Modell suchen" }; search.Click += (_, _) => { _prSearchOpen = !_prSearchOpen; Show("3d-druck"); };
-        var simple = new ToggleButton { Name = "print-level-simple", Content = "Einfach", IsChecked = !pro }; simple.Click += (_, _) => { PrintPro = false; Show("3d-druck"); };
-        var full = new ToggleButton { Name = "print-level-pro", Content = "Profi", IsChecked = pro }; full.Click += (_, _) => { PrintPro = true; Show("3d-druck"); };
+        var search = new Button { Name = "print-search-models", Content = "Modell suchen" }; search.Click += (_, _) => { _prSearchOpen = !_prSearchOpen; PrintRefresh(); };
+        var simple = new ToggleButton { Name = "print-level-simple", Content = "Einfach", IsChecked = !pro }; simple.Click += (_, _) => { PrintPro = false; PrintRefresh(); };
+        var full = new ToggleButton { Name = "print-level-pro", Content = "Profi", IsChecked = pro }; full.Click += (_, _) => { PrintPro = true; PrintRefresh(); };
         AutomationProperties.SetName(simple, "Stufe Einfach: wenige Regler"); AutomationProperties.SetName(full, "Stufe Profi: alle Einstellungen");
         var setup = new Button { Name = "print-wizard-open", Content = "Drucker einrichten" }; setup.Click += (_, _) => PrintWizard(0);
         var toolbar = new DockPanel { Name = "print-toolbar", Children = { Dk(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Children = { simple, full } }, Avalonia.Controls.Dock.Right),
@@ -269,7 +404,7 @@ public partial class MainWindow
             {
                 var open = new Button { Name = "print-open-studio", Content = $"In {ex0.Name} öffnen", IsEnabled = PrintFile is not null };
                 open.Click += (_, _) => { if (!CanManageSoftware) { PrintSay(Rbac.NurErwachseneProgramm); Toast(Rbac.NurErwachseneProgramm); _core.Audit.Append(CurrentPrincipal.Name, "rbac.denied", "User fehlt ManageSoftware: start bambu-studio"); return; } // T-0764 (6. Prüfrunde A): Bambu Studio nicht in der Erlaubnisliste
-                    if (PrintFile is { } f && !_opt.Isolated) { void Go() { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ex0.Exe) { ArgumentList = { f }, UseShellExecute = false }); _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.slicer", Path.GetFileName(f)); } catch (System.ComponentModel.Win32Exception wex) { PrintSay(wex.Message); } } if (GitHubEntryFor(ex0.Exe) is { } ghe) { _ghHome = "3d-druck"; GitHubGate(ghe, ex0.Exe, Go); } else Go(); } }; // T-0762 N3b
+                    if (PrintFile is { } f && !_opt.Isolated) { void Go() { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ex0.Exe) { ArgumentList = { f }, UseShellExecute = false }); _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.slicer", Path.GetFileName(f)); } catch (System.ComponentModel.Win32Exception wex) { PrintSay(wex.Message); } } _ghHome = "3d-druck"; if (GitHubEntryFor(ex0.Exe) is { } ghe) GitHubGate(ghe, ex0.Exe, Go); else ExternalGate("slicer:" + ex0.Name.ToLowerInvariant().Replace(' ', '-'), ex0.Name, ex0.Exe, Go); } }; // T-0762 N3b; T-0819 (M6): auch der Standardordner nur über das Freigabe-Tor
                 slicer.Children.Add(open);
             }
         }
@@ -292,6 +427,8 @@ public partial class MainWindow
         sp.Children.Add(Card(slicer));
         if (PrinterFleetCard() is { } fleet && (pro || BambuFleet.Load(PrintDir).Count > 1)) sp.Children.Add(Card(fleet));
         sp.Children.Add(Card(PrinterCard(pro)));
+        if (Printer is not null) sp.Children.Add(Card(QueueCard()));
+        if (pro && Printer is not null) sp.Children.Add(Card(CalibrationCard()));
         if (pro) sp.Children.Add(Card(HistoryCard()));
         // rechts: Ampel, Einstellungen (Einfach: fünf Regler), Zahlen, Drucken
         var right = new StackPanel { Name = "print-props", Spacing = 10 };
@@ -324,7 +461,7 @@ public partial class MainWindow
     {
         var box = new ComboBox { Name = "print-model", ItemsSource = PrinterModels, SelectedItem = PrinterModels.Contains(PrintModel) ? PrintModel : null, MinWidth = 140, PlaceholderText = "Druckermodell" };
         AutomationProperties.SetName(box, "Druckermodell");
-        box.SelectionChanged += (_, _) => { if (box.SelectedItem is string m && m != PrintModel) { SetPrintModel(m); Show("3d-druck"); } };
+        box.SelectionChanged += (_, _) => { if (box.SelectedItem is string m && m != PrintModel) { SetPrintModel(m); PrintRefresh(); } };
         return new WrapPanel { Children = { new TextBlock { Text = "Drucker", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) }, box } };
     }
 
@@ -345,16 +482,18 @@ public partial class MainWindow
             AutomationProperties.SetName(name, "Name des Druckers"); AutomationProperties.SetName(ip, "IP-Adresse des Druckers"); AutomationProperties.SetName(serial, "Seriennummer"); AutomationProperties.SetName(code, "Zugangscode");
             code.TextChanged += (_, _) => _prCodeDraft = code.Text ?? "";
             var save = new Button { Name = "print-save", Content = "Speichern" };
-            save.Click += (_, _) => { try { SavePrinter(name.Text ?? "", ip.Text ?? "", serial.Text ?? "", _prCodeDraft); _prCodeDraft = ""; PrintSay("Drucker gespeichert."); } catch (ArgumentException ex) { PrintSay(ex.Message); } Show("3d-druck"); };
+            save.Click += (_, _) => { try { SavePrinter(name.Text ?? "", ip.Text ?? "", serial.Text ?? "", _prCodeDraft); _prCodeDraft = ""; PrintSay("Drucker gespeichert."); } catch (ArgumentException ex) { PrintSay(ex.Message); } PrintRefresh(); };
             pr.Children.Add(new WrapPanel { Children = { name, new Border { Width = 4 }, ip, new Border { Width = 4 }, serial, new Border { Width = 4 }, code, new Border { Width = 4 }, save } });
             pr.Children.Add(P("Am einfachsten über „Drucker einrichten“. Von Hand: am Drucker Einstellungen → Netzwerk → „Nur LAN“; dort stehen IP-Adresse und Zugangscode, die Seriennummer unter Einstellungen → Gerät. Der Zugangscode wird geschützt gespeichert.", null, 12));
         }
         var connect = new Button { Name = "print-connect", Content = _bambu is null ? "Verbinden" : "Trennen", Background = _bambu is null ? Accent : Brushes.Transparent, Foreground = _bambu is null ? OnAccent : Text, IsEnabled = Printer is not null };
-        connect.Click += async (_, _) => { if (_bambu is null) await ConnectPrinter(); else { await DisconnectPrinter(); PrintSay("Getrennt."); } Show("3d-druck"); };
+        connect.Click += async (_, _) => { if (_bambu is null) await ConnectPrinter(); else { await DisconnectPrinter(); PrintSay("Getrennt."); } PrintRefresh(); };
         var diag = new Button { Name = "print-diagnose", Content = _prDiagRunning ? "Prüfe …" : "Verbindung prüfen", IsEnabled = Printer is not null && !_prDiagRunning };
         diag.Click += (_, _) => _ = RunPrinterDiagnosis();
         pr.Children.Add(new WrapPanel { Children = { connect, new Border { Width = 6 }, diag } });
-        if (_prCertProblem) pr.Children.Add(CertResetCard());
+        // T-0819 Sicherheit: Zertifikat zurücksetzen nie im selben Ablauf wie eine Adressänderung anbieten
+        if (IpOfferCard() is { } offerCard) pr.Children.Add(offerCard);
+        else if (_prCertProblem && Printer is { IpAuto: false }) pr.Children.Add(CertResetCard());
         if (_prWizStep != 3 && PrinterDiagCard() is { } dc) pr.Children.Add(dc);
         if (_bambu?.Status is { } st)
         {
@@ -365,12 +504,12 @@ public partial class MainWindow
             _prInfoBlock = P(StatusLine(st), null, 13); _prInfoBlock.Name = "print-info";
             pr.Children.Add(_prStateBlock); pr.Children.Add(_prBar); pr.Children.Add(_prInfoBlock);
             _prPauseBtn = new Button { Name = "print-pause", Content = st.State == "PAUSE" ? "Weiter" : "Pause" }; _prPauseBtn.Click += (_, _) => _ = PrinterCommand(_bambu?.Status.State == "PAUSE" ? "resume" : "pause");
-            var stop = new Button { Name = "print-stop", Content = "Abbrechen …" }; stop.Click += (_, _) => { PrintSay("Wirklich abbrechen? Dann „Ja, abbrechen“ drücken."); Show("3d-druck"); };
+            var stop = new Button { Name = "print-stop", Content = "Abbrechen …" }; stop.Click += (_, _) => { PrintSay("Wirklich abbrechen? Dann „Ja, abbrechen“ drücken."); PrintRefresh(); };
             var cam = new Button { Name = "print-camera", Content = "Kamerabild" }; cam.Click += (_, _) => _ = CameraSnapshot();
             var row = new WrapPanel { Children = { _prPauseBtn, new Border { Width = 4 }, stop, new Border { Width = 4 }, cam } };
             if (_prMsg.StartsWith("Wirklich abbrechen", StringComparison.Ordinal)) { var yes = new Button { Name = "print-stop-yes", Content = "Ja, abbrechen", Background = Brush.Parse("#DC2626") }; yes.Click += (_, _) => _ = PrinterCommand("stop"); row.Children.Add(new Border { Width = 4 }); row.Children.Add(yes); }
             pr.Children.Add(row);
-            if (pro) { var printBtn = new Button { Name = "print-start", Content = "Hochladen und drucken …", Background = Accent, Foreground = OnAccent, IsEnabled = PrintFile?.EndsWith(".gcode.3mf", StringComparison.OrdinalIgnoreCase) == true }; printBtn.Click += (_, _) => { AskPrint(); Show("3d-druck"); }; pr.Children.Add(printBtn); }
+            if (pro) { var printBtn = new Button { Name = "print-start", Content = "Hochladen und drucken …", Background = Accent, Foreground = OnAccent, IsEnabled = PrintFile?.EndsWith(".gcode.3mf", StringComparison.OrdinalIgnoreCase) == true }; printBtn.Click += (_, _) => { AskPrint(); PrintRefresh(); }; pr.Children.Add(printBtn); }
             _prDetailsHost = new ContentControl { Name = "print-details" };
             if (_bambu is { } bc) { _prDetailsSig = DetailsSig(bc); _prDetailsHost.Content = PrinterDetailsView(bc); }
             pr.Children.Add(_prDetailsHost);
@@ -388,15 +527,32 @@ public partial class MainWindow
     {
         var (t, g, e, _) = Numbers();
         var yes = new Button { Name = "print-confirm-yes", Content = "Ja, jetzt drucken", Background = Accent, Foreground = OnAccent }; yes.Click += (_, _) => _ = ConfirmPrint(true);
-        var no = new Button { Name = "print-confirm-no", Content = "Abbrechen" }; no.Click += (_, _) => { _ = ConfirmPrint(false); Show("3d-druck"); };
-        var tray = _bambu is { } c ? BambuClient.PickTray(c.Details.Trays, PrintSettings.Mat.Name.Split(' ')[0]) : null;
+        var no = new Button { Name = "print-confirm-no", Content = "Abbrechen" }; no.Click += (_, _) => { _ = ConfirmPrint(false); PrintRefresh(); };
+        var plan = _bambu is { } c ? PrintAmsPlan(c, pf) : new AmsPlan(null, []);
+        var trays = plan.Mapping?.Where(t => t >= 0).Select(t => $"{t / 4 + 1}-{t % 4 + 1}").ToList() ?? [];
         return new Border { Name = "print-confirm", Background = Brush.Parse("#33F59E0B"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12), Child = new StackPanel { Spacing = 6, Children = {
             new TextBlock { Text = $"„{pp.Name}“ druckt „{Path.GetFileName(pf)}“.", Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
             new TextBlock { Name = "print-confirm-numbers", Text = $"Dauer {t} · {g} Filament · {e}", Foreground = Text, FontSize = 16, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap },
-            P(tray is { } tt ? $"Filament aus dem AMS, Fach {tt / 4 + 1}-{tt % 4 + 1}." : "Filament von der Spule außen.", Muted, 12),
+            P(!plan.Ok ? "⚠ " + string.Join(" ", plan.Warnings) : (trays.Count > 0 ? $"Filament laut Druckdatei aus dem AMS, Fach {string.Join(", ", trays)}." : "Filament von der Spule außen.") + (plan.Warnings.Count > 0 ? " " + string.Join(" ", plan.Warnings) : ""), plan.Ok && plan.Warnings.Count == 0 ? Muted : Brush.Parse("#F5A524"), 12),
             P("Der Drucker heizt auf und bewegt sich. Ist die Druckplatte leer und sauber, und ist das richtige Filament eingelegt?", null, 13),
-            TimelapseBox(),
+            TimelapseBox(), StartChecksPanel(),
             new WrapPanel { Children = { yes, new Border { Width = 6 }, no } } } } };
+    }
+
+    /// <summary>T-0819: Prüfungen, die der Drucker vor dem Druck selbst macht (Felder im Druckauftrag).</summary>
+    Control StartChecksPanel()
+    {
+        CheckBox Box(string name, string text, bool on, Func<bool, PrintStartChecks> set)
+        {
+            var cb = new CheckBox { Name = name, Content = text, IsChecked = on };
+            cb.IsCheckedChanged += (_, _) => PrintChecks = set(cb.IsChecked == true);
+            return cb;
+        }
+        return new StackPanel { Spacing = 2, Children = {
+            new TextBlock { Text = "Vor dem Druck prüft der Drucker selbst:", Foreground = Muted, FontSize = 12 },
+            Box("print-confirm-bed", "Druckplatte vermessen (empfohlen)", PrintChecks.BedLevelling, v => PrintChecks with { BedLevelling = v }),
+            Box("print-confirm-flow", "Fluss kalibrieren (dauert ein paar Minuten länger)", PrintChecks.FlowCalibration, v => PrintChecks with { FlowCalibration = v }),
+            Box("print-confirm-vibration", "Vibration ausgleichen", PrintChecks.VibrationCalibration, v => PrintChecks with { VibrationCalibration = v }) } };
     }
 
     CheckBox TimelapseBox() { var cb = new CheckBox { Name = "print-confirm-timelapse", Content = "Zeitraffer aufnehmen", IsChecked = PrintTimelapse }; cb.IsCheckedChanged += (_, _) => PrintTimelapse = cb.IsChecked == true; return cb; }

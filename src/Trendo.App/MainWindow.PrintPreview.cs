@@ -43,7 +43,7 @@ public partial class MainWindow
         PrintUnprepare();
         if (_prMesh is { } m) { PrintEstimate = Slicer.Estimate(m, st); _prLayer = Math.Clamp(_prLayer, 1, PrintEstimate.Layers); }
         _prSliceInfo = null; _prSliceInfoFile = null;
-        Show("3d-druck");
+        PrintRefresh();
     }
 
     /// <summary>Gleichmäßig skalieren (Prozent vom geladenen Modell).</summary>
@@ -51,7 +51,7 @@ public partial class MainWindow
     {
         if (_prSingle is null) return;
         var baseMesh = Slicer.Scale(_prSingle, percent / _prScale * 100); _prScale = percent;
-        PrintSet(baseMesh, _prOrient); _prChanged = true; _prMsg = $"Auf {percent:0.#} % skaliert."; Show("3d-druck");
+        PrintSet(baseMesh, _prOrient); _prChanged = true; _prMsg = $"Auf {percent:0.#} % skaliert."; PrintRefresh();
     }
 
     /// <summary>Kopien auf der Platte anordnen (wie „Instanzen“ + „Anordnen“ in PrusaSlicer).</summary>
@@ -60,18 +60,58 @@ public partial class MainWindow
         if (_prSingle is null) return;
         var arranged = Slicer.Copies(_prSingle, count, PrintPlateSize); var single = _prSingle;
         _prCopies = count; PrintSet(arranged, _prOrient, keepSingle: true); _prSingle = single; _prChanged = count > 1 || _prChanged;
-        _prMsg = count == 1 ? "Eine Kopie auf der Platte." : $"{count} Kopien angeordnet."; Show("3d-druck");
+        _prMsg = count == 1 ? "Eine Kopie auf der Platte." : $"{count} Kopien angeordnet."; PrintRefresh();
     }
 
     /// <summary>Datei als Netz laden (STL, OBJ, 3MF, GLB) und auf die Platte legen; andere Formate (z. B. STEP) bleiben ohne Vorschau.</summary>
     void PrintLoadMesh()
     {
         if (PrintFile is not { } f || f == _prMeshFile) return;
-        _prMeshFile = f; _prMesh = null; _prReport = null; _prLayer = -1; _prOrient = ""; _prSingle = null; _prScale = 100; _prCopies = 1; PrintEstimate = null; _prChanged = false;
+        _prMeshFile = f; _prMesh = null; _prPreviewErr = null; _prReport = null; _prLayer = -1; _prOrient = ""; _prSingle = null; _prScale = 100; _prCopies = 1; PrintEstimate = null; _prChanged = false;
         if (Path.GetExtension(f).ToLowerInvariant() is not (".stl" or ".obj" or ".3mf" or ".glb" or ".gltf")) return;
-        try { PrintSet(PrintPrep.Load(f), "wie geladen"); }
-        catch (Exception ex) when (ex is InvalidOperationException or IOException or InvalidDataException or System.Xml.XmlException or FormatException) { _prMsg = "Vorschau nicht möglich: " + Trendo.Core.FriendlyError.Say(ex); }
+        long size; try { size = new FileInfo(f).Length; } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _prMsg = "Vorschau nicht möglich: " + Trendo.Core.FriendlyError.Say(ex); return; }
+        // T-0819 (M5): große Dateien im Hintergrund laden – die Oberfläche bleibt bedienbar; kleine sofort (keine Wartezeit für Alltagsmodelle)
+        if (size <= PrintSyncLoadBytes) { try { PrintSet(LoadPreviewMesh(f), "wie geladen"); } catch (Exception ex) when (PreviewError(ex) is { } why) { _prMsg = _prPreviewErr = why; } return; }
+        _prLoading = f; _prMsg = $"Großes Modell ({size / 1_048_576.0:0.#} MB) wird geladen …";
+        var task = Task.Run(() => LoadPreviewMesh(f));
+        PrintLoadTask = task.ContinueWith(t => _ui.Post(() =>
+        {
+            if (_prLoading != f || PrintFile != f) return; // inzwischen andere Datei gewählt
+            _prLoading = null;
+            if (t.Exception?.InnerException is { } ex) { _prPreviewErr = PreviewError(ex) ?? "Vorschau nicht möglich."; PrintSay(_prPreviewErr); _prPlateView = null; PrintRefresh(); return; }
+            try { PrintSet(t.Result, "wie geladen"); PrintSay($"Modell geladen: {Path.GetFileName(f)}."); }
+            catch (Exception ex2) when (PreviewError(ex2) is { } why) { PrintSay(why); }
+            PrintRefresh();
+        }), TaskScheduler.Default);
     }
+
+    /// <summary>Bis zu dieser Dateigröße lädt die Vorschau sofort, darüber im Hintergrund.</summary>
+    public long PrintSyncLoadBytes { get; set; } = 8_000_000;
+    /// <summary>Höchstzahl Dreiecke für die Vorschau (größere Modelle bereitet Bambu Studio trotzdem vor).</summary>
+    public const int PrintPreviewMaxTriangles = 5_000_000;
+    /// <summary>Laufendes Laden im Hintergrund (für Tests), sonst erledigt.</summary>
+    public Task PrintLoadTask { get; private set; } = Task.CompletedTask;
+    public bool PrintLoading => _prLoading is not null;
+    string? _prLoading, _prPreviewErr;
+
+    static Mesh LoadPreviewMesh(string f)
+    {
+        // STL: Größe vor dem Einlesen prüfen, statt Speicher zu reservieren (genaue Zählung danach)
+        if (f.EndsWith(".stl", StringComparison.OrdinalIgnoreCase) && new FileInfo(f).Length > 84L + 250L * PrintPreviewMaxTriangles) // auch Text-STL (bis ca. 250 Bytes je Dreieck) nie fälschlich abweisen
+            throw new InvalidDataException(TooManyTriangles);
+        var m = f.EndsWith(".3mf", StringComparison.OrdinalIgnoreCase) ? PrintPrep.Read3mf(f, PrintPrep.MaxUnpackedBytes, PrintPreviewMaxTriangles) : PrintPrep.Load(f);
+        if (m.Triangles > PrintPreviewMaxTriangles) throw new InvalidDataException(TooManyTriangles);
+        return m;
+    }
+
+    const string TooManyTriangles = "Das Modell hat mehr als 5 Millionen Dreiecke – zu groß für die Vorschau. „Drucken“ bereitet es trotzdem mit Bambu Studio vor.";
+
+    static string? PreviewError(Exception ex) => ex switch
+    {
+        OutOfMemoryException => "Das Modell ist zu groß für den Arbeitsspeicher – die Vorschau ist aus. „Drucken“ bereitet es trotzdem mit Bambu Studio vor.",
+        InvalidOperationException or IOException or InvalidDataException or System.Xml.XmlException or FormatException or UnauthorizedAccessException => "Vorschau nicht möglich: " + Trendo.Core.FriendlyError.Say(ex),
+        _ => null,
+    };
 
     void PrintSet(Mesh m, string orient, bool keepSingle = false)
     {
@@ -84,8 +124,8 @@ public partial class MainWindow
         _prLayer = Math.Max(1, PrintEstimate.Layers / 2); // neue Lage: Schichtansicht in der Mitte
     }
 
-    public void PrintAutoOrient() { if (_prMesh is null) return; var (m, l) = PrintPrep.AutoOrient(_prMesh); PrintSet(m, "automatisch: " + l); _prChanged = true; _prMsg = $"Aufgestellt ({l}) – Überhang jetzt {_prReport!.OverhangCm2:0.#} cm²."; Show("3d-druck"); }
-    public void PrintRotate(char axis) { if (_prMesh is null) return; PrintSet(PrintPrep.Rotate(_prMesh, axis, 1), $"um {char.ToUpperInvariant(axis)} gedreht"); _prChanged = true; Show("3d-druck"); }
+    public void PrintAutoOrient() { if (_prMesh is null) return; var (m, l) = PrintPrep.AutoOrient(_prMesh); PrintSet(m, "automatisch: " + l); _prChanged = true; _prMsg = $"Aufgestellt ({l}) – Überhang jetzt {_prReport!.OverhangCm2:0.#} cm²."; PrintRefresh(); }
+    public void PrintRotate(char axis) { if (_prMesh is null) return; PrintSet(PrintPrep.Rotate(_prMesh, axis, 1), $"um {char.ToUpperInvariant(axis)} gedreht"); _prChanged = true; PrintRefresh(); }
 
     /// <summary>Druckplatte in 3D – auch leer (wie in jedem Slicer), mit Modell sobald eine Datei geladen ist.</summary>
     Control PrintPlate()
@@ -114,8 +154,8 @@ public partial class MainWindow
         {
             var empty = new CadView { Name = "print-3d", Parts = [("#3A3F47", plateSolid, false)], Frame = (new Vec3(plate.W / 2, plate.D / 2, 20), 300) };
             return new Grid { Children = { empty, new Border { Name = "print-empty", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Background = Brush.Parse("#CC0B1424"), CornerRadius = new CornerRadius(12), Padding = new Thickness(18, 12),
-                Child = new StackPanel { Spacing = 6, Children = { new TextBlock { Name = "print-empty-title", Text = PrintFile is { } pf ? $"{Path.GetFileName(pf)}: keine Vorschau für dieses Format" : "Leere Druckplatte · " + plate.Name, Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center },
-                    P(PrintFile is not null ? "STEP und ähnliche Formate zeigt Trendo hier nicht – „Drucken“ bereitet sie trotzdem vor. Für die Vorschau: STL, 3MF, OBJ oder GLB." : "Oben „Datei wählen …“ (STL, 3MF, OBJ, GLB) oder „Aus Trendo CAD“ – das Modell erscheint hier auf der Platte.", Muted, 12) } } } } };
+                Child = new StackPanel { Spacing = 6, Children = { new TextBlock { Name = "print-empty-title", Text = PrintLoading ? $"{Path.GetFileName(PrintFile)} wird geladen …" : PrintFile is { } pf ? $"{Path.GetFileName(pf)}: keine Vorschau{(_prPreviewErr is null ? " für dieses Format" : "")}" : "Leere Druckplatte · " + plate.Name, Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center },
+                    P(PrintLoading ? "Große Modelle lädt Trendo im Hintergrund – du kannst inzwischen weiterarbeiten." : PrintFile is not null && _prPreviewErr is { } perr ? perr : PrintFile is not null ? "STEP und ähnliche Formate zeigt Trendo hier nicht – „Drucken“ bereitet sie trotzdem vor. Für die Vorschau: STL, 3MF, OBJ oder GLB." : "Oben „Datei wählen …“ (STL, 3MF, OBJ, GLB) oder „Aus Trendo CAD“ – das Modell erscheint hier auf der Platte.", Muted, 12) } } } } };
         }
         var shown = m.Triangles > 30000 ? Trendo.Core.Arch.Plan3D.Simplify(m, Math.Max(r.SizeX, Math.Max(r.SizeY, r.SizeZ)) / 120) : m;
         var solid = new Solid { Smooth = true };
@@ -177,7 +217,7 @@ public partial class MainWindow
         walls.SelectionChanged += (_, _) => { var v = Math.Max(0, walls.SelectedIndex) + 1; if (v != PrintSettings.Walls) PrintSetSettings(PrintSettings with { Walls = v }); };
         var scale = new TextBox { Name = "print-scale", Text = _prScale.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture), Width = 70 };
         var copies = new TextBox { Name = "print-copies", Text = _prCopies.ToString(), Width = 50 };
-        Button Apply(string name, string label, Action<string> a, TextBox box) { var b = new Button { Name = name, Content = label, Margin = new Thickness(4, 0, 10, 0) }; b.Click += (_, _) => { try { a(box.Text ?? ""); } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FormatException) { _prMsg = ex.Message; Show("3d-druck"); } }; return b; }
+        Button Apply(string name, string label, Action<string> a, TextBox box) { var b = new Button { Name = name, Content = label, Margin = new Thickness(4, 0, 10, 0) }; b.Click += (_, _) => { try { a(box.Text ?? ""); } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FormatException) { _prMsg = ex.Message; PrintRefresh(); } }; return b; }
         var settings = new StackPanel { Name = "print-settings", Spacing = 6, Children = {
             new WrapPanel { Children = { mat, new Border { Width = 6 }, lh, new Border { Width = 6 }, walls } },
             new WrapPanel { Children = { new TextBlock { Text = $"Füllung {st.Infill} %", Foreground = Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Width = 90 }, infill } },

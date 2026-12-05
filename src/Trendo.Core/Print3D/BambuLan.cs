@@ -14,6 +14,11 @@ public sealed record BambuPrinter(string Name, string Ip, string Serial)
     public string Model { get; init; } = "";
     /// <summary>T-0819: Meldete der Drucker bei der Suche „Nur LAN“? null = unbekannt (von Hand eingetragen).</summary>
     public bool? LanOnly { get; init; }
+    /// <summary>T-0819 Sicherheit: Adresse wurde automatisch gewechselt (das gemerkte Zertifikat antwortete dort), nicht von der Person bestätigt.
+    /// Dann gehen keine Zugangsdaten über Wege ohne Zertifikatsprüfung (Kamera über FFmpeg) an diese Adresse.</summary>
+    public bool IpAuto { get; init; }
+    /// <summary>Adresse vor dem automatischen Wechsel (zum Zurücknehmen).</summary>
+    public string? PreviousIp { get; init; }
 }
 
 /// <summary>Druckerzustand aus den Statusmeldungen (Felder wie in der Bambu-Firmware).</summary>
@@ -30,6 +35,9 @@ public sealed record BambuStatus
     public double BedTarget { get; init; }
     public string File { get; init; } = "";
     public int ErrorCode { get; init; }
+    /// <summary>T-0819: Arbeitsschritt-Nummer des Druckers („stg_cur“, −1 = keiner). Die Bedeutung der Nummern ist nicht offen dokumentiert –
+    /// Trendo wertet nur aus, ob sie sich ändert (z. B. „der Drucker hat mit der Kalibrierung begonnen“).</summary>
+    public int Stage { get; init; } = -1;
 
     public string StateText => State switch
     {
@@ -51,7 +59,7 @@ public sealed record BambuStatus
             State = S("gcode_state", State), Percent = I("mc_percent", Percent), RemainingMin = I("mc_remaining_time", RemainingMin),
             Layer = I("layer_num", Layer), TotalLayers = I("total_layer_num", TotalLayers),
             Nozzle = D("nozzle_temper", Nozzle), NozzleTarget = D("nozzle_target_temper", NozzleTarget), Bed = D("bed_temper", Bed), BedTarget = D("bed_target_temper", BedTarget),
-            File = S("subtask_name", S("gcode_file", File)), ErrorCode = I("print_error", ErrorCode),
+            File = S("subtask_name", S("gcode_file", File)), ErrorCode = I("print_error", ErrorCode), Stage = I("stg_cur", Stage),
         };
     }
 }
@@ -75,6 +83,9 @@ public static class Mqtt
     public static byte[] Ping() => [0xC0, 0x00];
     public static byte[] Disconnect() => [0xE0, 0x00];
 
+    /// <summary>Größtes Paket, das Trendo annimmt (1 MB).</summary>
+    public const int MaxPacket = 1024 * 1024;
+
     /// <summary>Ein Paket lesen: Art und Inhalt.</summary>
     public static async Task<(byte Type, byte[] Body)?> ReadAsync(Stream s, CancellationToken ct)
     {
@@ -86,6 +97,8 @@ public static class Mqtt
             var b = new byte[1]; if (await s.ReadAsync(b, ct) == 0) return null;
             len += (b[0] & 127) * mul; mul *= 128; if ((b[0] & 128) == 0) break;
         }
+        // T-0819: Statusmeldungen sind wenige KB groß – ein riesiges Längenfeld würde sonst bis zu 256 MB Speicher anfordern
+        if (len > MaxPacket) throw new IOException($"Der Drucker hat ein zu großes Paket geschickt ({len / 1024} KB) – Verbindung wird beendet.");
         var body = new byte[len]; var got = 0;
         while (got < len) { var n = await s.ReadAsync(body.AsMemory(got, len - got), ct); if (n == 0) return null; got += n; }
         return ((byte)(h[0] >> 4), body);
@@ -117,7 +130,9 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
     DateTime _lastPacket = DateTime.UtcNow;
     /// <summary>T-0819: Schweigt der Drucker so lange (auch auf Ping), gilt die Verbindung als verloren.</summary>
     public TimeSpan SilenceLimit { get; init; } = TimeSpan.FromSeconds(60);
-    int _seq;
+    int _seq, _feeds;
+    /// <summary>T-0819: Wie viele Statusmeldungen bisher verarbeitet wurden (für „hat der Drucker nach dem Befehl etwas gemeldet?“).</summary>
+    public int FeedCount => Volatile.Read(ref _feeds);
 
     public string ReportTopic => $"device/{printer.Serial}/report";
     public string RequestTopic => $"device/{printer.Serial}/request";
@@ -161,18 +176,22 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
             }
         }
         catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException) { if (e is IOException io && io.Message.Length > 0) why = io.Message; }
-        catch (Exception e) when (e is System.Net.Sockets.SocketException or InvalidOperationException or ArgumentException) { why = e.Message; } // sonst endete die Schleife ohne „Lost“
+        // T-0819: jeder andere Fehler beendet die Schleife ebenfalls mit „Lost“ (vorher blieb sonst „verbunden“ stehen); nur Speichermangel geht weiter nach oben
+        catch (Exception e) when (e is not OutOfMemoryException) { why = "Verbindung unterbrochen: " + e.Message; }
         // T-0819: unerwartetes Ende melden (vorher blieb „verbunden“ stehen)
-        if (!_closing && !ct.IsCancellationRequested) { _lost = true; Lost?.Invoke(why); }
+        if (!_closing && !ct.IsCancellationRequested) { _lost = true; try { Lost?.Invoke(why); } catch (Exception e) when (e is not OutOfMemoryException) { } }
     }
 
     /// <summary>T-0819: Warten, bis der Drucker einen Befehl sichtbar übernommen hat (Status nach dem Befehl erfüllt <paramref name="done"/>).
     /// false = keine Reaktion in der Zeit – meist ist der Entwicklermodus aus.</summary>
-    public async Task<bool> WaitForAsync(Func<BambuStatus, BambuDetails, bool> done, TimeSpan limit, CancellationToken ct = default)
+    /// <param name="sinceFeed">T-0819: Nur Statusmeldungen zählen, die nach diesem Stand von <see cref="FeedCount"/> kamen (vor dem Senden merken).
+    /// Ohne Angabe: ab jetzt. Der alte Zustand allein ist nie ein Treffer – sonst hieß es „wirkt“, obwohl der Drucker nichts getan hat.</param>
+    public async Task<bool> WaitForAsync(Func<BambuStatus, BambuDetails, bool> done, TimeSpan limit, CancellationToken ct = default, int? sinceFeed = null)
     {
-        if (done(Status, Details)) return true;
+        var since = sinceFeed ?? FeedCount;
+        if (FeedCount > since && done(Status, Details)) return true;
         var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        void On(BambuStatus _) { if (done(Status, Details)) tcs.TrySetResult(true); }
+        void On(BambuStatus _) { if (FeedCount > since && done(Status, Details)) tcs.TrySetResult(true); }
         Changed += On;
         try
         {
@@ -186,6 +205,7 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
     /// <summary>Eine Statusmeldung verarbeiten (öffentlich für Tests).</summary>
     public void Feed(string payload)
     {
+        Interlocked.Increment(ref _feeds);
         var before = Status; Status = Status.Merge(payload); Details = Details.Merge(payload);
         if (BambuCommands.JustFinished(before, Status)) Finished?.Invoke(Status, true);
         else if (BambuCommands.JustFailed(before, Status)) Finished?.Invoke(Status, false);
@@ -198,6 +218,8 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
     public Task Nozzle(int c, CancellationToken ct = default) => Send(Mqtt.Publish(RequestTopic, BambuCommands.Nozzle(c, Seq())), ct);
     public Task Bed(int c, CancellationToken ct = default) => Send(Mqtt.Publish(RequestTopic, BambuCommands.Bed(c, Seq())), ct);
     public Task Fan(int percent, CancellationToken ct = default) => Send(Mqtt.Publish(RequestTopic, BambuCommands.Fan(percent, Seq())), ct);
+    /// <summary>T-0819: Kalibrierung am Drucker starten (Bitmaske siehe <see cref="BambuCalibration"/>). Der Drucker bewegt sich – nur nach Bestätigung.</summary>
+    public Task Calibrate(int option, CancellationToken ct = default) => Send(Mqtt.Publish(RequestTopic, BambuCalibration.Command(option, Seq())), ct);
 
     async Task Send(byte[] data, CancellationToken ct)
     {
@@ -216,11 +238,13 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
 
     /// <summary>Druckauftrag für eine schon hochgeladene, in Bambu Studio vorbereitete Datei (.gcode.3mf) starten.
     /// Nur nach ausdrücklicher Bestätigung in der Oberfläche aufrufen – der Drucker heizt auf und bewegt sich.</summary>
-    public Task StartPrint(string remoteFile, int plate = 1, bool useAms = false, CancellationToken ct = default, bool timelapse = false, IReadOnlyList<int>? amsMapping = null) => Send(Mqtt.Publish(RequestTopic, StartPayload(remoteFile, plate, useAms, Seq(), timelapse, amsMapping)), ct);
+    public Task StartPrint(string remoteFile, int plate = 1, bool useAms = false, CancellationToken ct = default, bool timelapse = false, IReadOnlyList<int>? amsMapping = null, PrintStartChecks? checks = null) => Send(Mqtt.Publish(RequestTopic, StartPayload(remoteFile, plate, useAms, Seq(), timelapse, amsMapping, checks)), ct);
 
     /// <param name="amsMapping">T-0819: je Filament der Druckdatei das AMS-Fach (0–15; Einheit × 4 + Fach). Ohne Angabe bei <paramref name="useAms"/> nimmt der Drucker Fach 1.</param>
-    public static string StartPayload(string remoteFile, int plate, bool useAms, string seq, bool timelapse = false, IReadOnlyList<int>? amsMapping = null)
+    /// <param name="checks">T-0819: Prüfungen vor dem Druck (Bett vermessen, Fluss, Vibration) – Felder wie im Druckauftrag von Bambu Studio.</param>
+    public static string StartPayload(string remoteFile, int plate, bool useAms, string seq, bool timelapse = false, IReadOnlyList<int>? amsMapping = null, PrintStartChecks? checks = null)
     {
+        var ck = checks ?? new PrintStartChecks();
         var name = Path.GetFileName(remoteFile);
         var o = new JsonObject
         {
@@ -228,7 +252,7 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
             {
                 ["sequence_id"] = seq, ["command"] = "project_file", ["param"] = $"Metadata/plate_{plate}.gcode", ["project_id"] = "0", ["profile_id"] = "0", ["task_id"] = "0", ["subtask_id"] = "0",
                 ["subtask_name"] = name.Replace(".gcode.3mf", "", StringComparison.OrdinalIgnoreCase).Replace(".3mf", "", StringComparison.OrdinalIgnoreCase),
-                ["url"] = $"file:///sdcard/{name}", ["timelapse"] = timelapse, ["bed_type"] = "auto", ["bed_levelling"] = true, ["flow_cali"] = false, ["vibration_cali"] = false, ["layer_inspect"] = false, ["use_ams"] = useAms,
+                ["url"] = $"file:///sdcard/{name}", ["timelapse"] = timelapse, ["bed_type"] = "auto", ["bed_levelling"] = ck.BedLevelling, ["flow_cali"] = ck.FlowCalibration, ["vibration_cali"] = ck.VibrationCalibration, ["layer_inspect"] = false, ["use_ams"] = useAms,
             },
         };
         if (useAms) ((JsonObject)o["print"]!)["ams_mapping"] = new JsonArray([.. (amsMapping is { Count: > 0 } m ? m : [0]).Select(i => (JsonNode)JsonValue.Create(i))]);
@@ -253,6 +277,9 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
         _s?.Dispose(); _s = null;
     }
 }
+
+/// <summary>T-0819: Prüfungen, die der Drucker vor dem Druck selbst macht (Felder „bed_levelling“, „flow_cali“, „vibration_cali“ im Druckauftrag).</summary>
+public sealed record PrintStartChecks(bool BedLevelling = true, bool FlowCalibration = false, bool VibrationCalibration = false);
 
 /// <summary>Kamerabild der Drucker A1 und P1 (JPEG über TLS, Port 6000): Anmeldepaket. Die Verbindung baut die App auf (QA-019: kein Netz im Kern).</summary>
 public static class BambuCamera
