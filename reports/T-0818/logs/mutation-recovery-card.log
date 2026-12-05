@@ -1,0 +1,25 @@
+diff --git a/src/Trendo.App/MainWindow.LinkSlots.cs b/src/Trendo.App/MainWindow.LinkSlots.cs
+index 211368ee3..4bae33b19 100644
+--- a/src/Trendo.App/MainWindow.LinkSlots.cs
++++ b/src/Trendo.App/MainWindow.LinkSlots.cs
+@@ -229,9 +229,11 @@ public partial class MainWindow
+             yes.Click += (_, _) => decide(k, true);
+             var no = PlatteZiel(new Button { Name = buttonName(k, false), Content = "Verwerfen", Padding = new Thickness(12, 4) }, $"die Sicherung von „{o.Title}“ ({o.When:dd.MM.yyyy, HH:mm} Uhr), Datei „{o.File}“"); // T-0815
+             no.Click += (_, _) => decide(k, false);
+-            rows.Children.Add(new DockPanel { Children = {
+-                new StackPanel { Orientation = Orientation.Horizontal, [DockPanel.DockProperty] = Avalonia.Controls.Dock.Right, Children = { yes, no } },
+-                new TextBlock { Text = $"„{o.Title}“ · gesichert {o.When:dd.MM.yyyy, HH:mm} Uhr", Foreground = Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center } } });
++            // T-0818: Titel über den Knöpfen statt daneben. Rechts angedockt nahmen die Knöpfe in schmalen Spalten (Noten-Ansicht, 462 px) fast die ganze Breite,
++            // der Titel brach Zeichen für Zeichen um und schob die Knöpfe unter die Karte – bis unter die Abspielleiste. Die Knöpfe brechen selbst um, wenn es eng wird.
++            rows.Children.Add(new StackPanel { Spacing = 4, Children = {
++                new TextBlock { Text = $"„{o.Title}“ · gesichert {o.When:dd.MM.yyyy, HH:mm} Uhr", Foreground = Text, TextWrapping = TextWrapping.Wrap },
++                new WrapPanel { Children = { yes, no } } } });
+         }
+         return new Border { Name = cardName, Background = Brush.Parse("#1AF5A524"), BorderBrush = Brush.Parse("#66F5A524"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8), Margin = new Thickness(0, 0, 0, 8), Child = rows };
+     }
+=== Mutation: obige Änderung zurückgenommen ===
+    T-0711 Trendo Musik: Notenrolle – Rückgängig und Wiederholen über die Hülle, Notsicherung, Karte, Zurückholen; MIDI speichern räumt weg [FAIL]
+      ms-roll-restore-0: an der Stelle liegt Border ms-player statt des Knopfs; Kette: Grid: < Grid: < Border: < DockPanel: < ContentPresenter:PART_ContentPresenter < ContentControl:win-body-musik-studio < Grid: < Panel: < DeskFrame:win-musik-studio < Canvas:window-area < Grid:shell < Grid: p=735.4166690199999, 870.8333361199999 k=1600, 1100
+    T-0818 Wiederherstellen-Karte in schmaler Spalte: Knöpfe und Titel bleiben in der Karte, Knopf ist anklickbar [FAIL]
+      ms-roll-restore-0 605.2083352699999, 857.2916694099999, 250, 26 liegt nicht in der Karte 562.5000018, 592.70833523, 462, 181
+   Trendo.App.Tests  Total: 2, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 6,925s

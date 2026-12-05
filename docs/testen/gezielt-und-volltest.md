@@ -31,6 +31,10 @@ Kern, API oder App, die in keiner TRX mit Ergebnis steht (`abgleich.txt`).
 ohne eigene Tests (Hilfsklassen).
 Grenze: Die Abbildung arbeitet mit Namen, nicht mit einem Aufrufgraphen. Wirkt eine Änderung nur über Umwege (Zeichenketten, Reflexion,
 gemeinsame Hilfen ohne Typnamen im Test), fehlt die Klasse in der Auswahl – darum am Schluss der Volltest.
+Grenze andersherum: Breite Namenstreffer wählen fast alles. Beim Sammel-Zweig 0.9.134 (T-0818, 193 geänderte Dateien, viele
+`MainWindow.*.cs`) trafen allgemeine Wörter wie „Studio“, „Einstellungen“, „Status“ oder der Dateistamm „graphit“ so viele Testdateien,
+dass 518 von 594 App-Klassen und 521 Kern-Klassen gewählt wurden – praktisch ein Volltest (rund 24 min App, 7 min Kern).
+Bei großen Änderungen vorher `--nur-liste` ansehen.
 
 ## Volltest: `tools/volltest.sh`
 
@@ -60,6 +64,11 @@ tools/volltest.sh --ohne-bau --nur-app --klassen "DeadButtonTests PathPickAuditT
 - Exitcode 0 nur bei GRÜN; rot, sobald ein Teil aus `soll.txt` (kern, api, paket, gruppe-1 …) kein Ergebnis hat (`.exit`, außer
   paket auch `.trx`), ein Test rot ist (auch Error/Timeout/Aborted), eine TRX keinen einzigen Test ausgeführt hat, das Zeitlimit
   griff oder ein Exitcode ≠ 0 ist.
+- Ausnahme mit Warnung (T-0818): xUnit wartet nach dem Lauf 10 s auf Vordergrund-Threads („Waiting 10 seconds for foreground
+  threads to exit...“, auch auf main 0.9.133) und beendet den Prozess sonst mit „[FATAL ERROR] Foreground threads were left running“
+  und Exitcode ≠ 0 – unter Last mal mit, mal ohne FATAL. Eine App-Gruppe mit diesem Hinweis zählt nur dann grün, wenn ihre TRX jede
+  Klasse der Gruppe mit Ergebnis, mindestens einen ausgeführten und keinen roten Test enthält (`testgruppen.py fatal`). Die Zeile
+  `WARNUNG gruppe-N: …` steht dann in der Ausgabe und in `zusammenfassung.txt`. Welcher Thread hängen bleibt, ist noch nicht ermittelt.
 
 ## Rundgänge über alle Seiten
 

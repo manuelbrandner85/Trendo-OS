@@ -15,6 +15,10 @@ Befehle:
   abgleich <soll-klassen.txt> <pflicht-klassen.txt> <ordner> [<ordner> …]
       Vergleicht die Soll-Klassen (voll qualifiziert) mit den className-Einträgen aller TRX unter den Ordnern (rekursiv).
       Fehlt eine Pflicht-Klasse (z. B. ein Wächter): Exitcode 1. Fehlt eine andere Soll-Klasse: nur Hinweis (Hilfsklasse ohne Tests?).
+  fatal <gruppe.txt> <gruppe.trx> <gruppe.log> <exitcode>
+      T-0818: Gruppe endete mit Exitcode ≠ 0. Exit 0 (grün mit WARNUNG) nur, wenn das Protokoll „[FATAL ERROR] Foreground threads were
+      left running“ enthält UND die TRX jede Klasse der Gruppe mit Ergebnis, mindestens einen ausgeführten und keinen roten Test hat.
+      Druckt immer eine Zeile (WARNUNG …), sonst Exitcode 1.
 """
 import collections
 import glob
@@ -211,6 +215,45 @@ def abgleich(soll_datei, pflicht_datei, *ordner):
     return 1 if pflicht_fehlt else 0
 
 
+FATAL_VORDERGRUND = "[FATAL ERROR] Foreground threads were left running"
+
+
+def fatal_pruefen(gruppe_txt, trx, log, code):
+    """T-0818: xUnit wartet nach dem Lauf 10 s auf Vordergrund-Threads und beendet den Prozess sonst mit
+    „[FATAL ERROR] Foreground threads were left running“ (Exitcode ≠ 0). Auf main 0.9.133 steht „Waiting 10 seconds …“ ebenso;
+    ob danach FATAL kommt, hängt an der Last. Grün nur, wenn ALLES stimmt – sonst rot. Druckt immer eine Zeile."""
+    name = os.path.basename(trx)[:-4]
+    text = io.open(log, encoding="utf-8", errors="replace").read() if os.path.exists(log) else ""
+    if FATAL_VORDERGRUND not in text:
+        print(f"{name}: Exitcode {code}")
+        return 1
+    if not os.path.exists(trx):
+        print(f"WARNUNG {name}: Vordergrund-Threads, Prozess zwangsbeendet (Exitcode {code}) – keine TRX: ROT")
+        return 1
+    z, _, rote, _, lauf, klassen = trx_lesen(trx)
+    soll = {k.strip() for k in io.open(gruppe_txt, encoding="utf-8") if k.strip()}
+    kurzk = {kurz(k) for k in klassen}
+    fehlt = sorted(k for k in soll if k not in klassen and not ("." not in k and k in kurzk))
+    gelaufen = sum(v for k, v in z.items() if k != "NotExecuted")
+    gruende = []
+    if not soll:
+        gruende.append("Gruppenliste leer")
+    if fehlt:
+        gruende.append(f"{len(fehlt)} Klassen ohne Ergebnis ({', '.join(kurz(k) for k in fehlt[:5])})")
+    if rote:
+        gruende.append(f"{len(rote)} rote Tests")
+    if gelaufen == 0:
+        gruende.append("kein Test ausgeführt")
+    if lauf not in (None, "Completed", "Passed", "Warning"):
+        gruende.append(f"Lauf-Ergebnis {lauf}")
+    if gruende:
+        print(f"WARNUNG {name}: Vordergrund-Threads, Prozess zwangsbeendet (Exitcode {code}) – ROT: " + "; ".join(gruende))
+        return 1
+    print(f"WARNUNG {name}: Vordergrund-Threads liefen nach dem Lauf weiter, xUnit hat den Prozess zwangsbeendet (Exitcode {code}). "
+          f"TRX vollständig ({len(soll)} Klassen, {gelaufen} Tests ausgeführt, 0 Fehler) – zählt grün.")
+    return 0
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) >= 8 and sys.argv[1] == "teilen":
@@ -219,5 +262,7 @@ if __name__ == "__main__":
         sys.exit(zusammenfassen(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None))
     elif len(sys.argv) >= 5 and sys.argv[1] == "abgleich":
         sys.exit(abgleich(*sys.argv[2:]))
+    elif len(sys.argv) == 6 and sys.argv[1] == "fatal":
+        sys.exit(fatal_pruefen(*sys.argv[2:6]))
     else:
         sys.exit(__doc__)

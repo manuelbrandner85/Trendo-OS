@@ -70,6 +70,7 @@ if [ -s "$OUT/app.txt" ]; then
     echo "App: $(echo $KL | wc -w) Testklassen in $N Gruppen …"
     tools/volltest.sh --ohne-bau --nur-app -n "$N" -o "$OUT/app" --klassen "$KL" > "$OUT/app.log" 2>&1 || ROT=1
     tail -n 12 "$OUT/app.log" | sed 's/^/  /'
+    grep '^WARNUNG' "$OUT/app.log" | sed 's/^/  /'  # T-0818: Vordergrund-Thread-Warnungen immer zeigen, auch wenn sie nicht in den letzten Zeilen stehen
   fi
 fi
 # Abgleich über alle Teile: jede Wächterklasse (Kern, API, App) muss in einer TRX mit Ergebnis stehen, sonst ROT

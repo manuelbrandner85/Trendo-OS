@@ -134,7 +134,20 @@ ROT=$?
 for e in "$RUN"/*.exit; do
   [ -f "$e" ] || continue
   code=$(cut -d' ' -f1 < "$e")
-  case "$code" in 0) ;; 124) echo "$(basename "$e" .exit): Zeitlimit überschritten"; ROT=1;; *) echo "$(basename "$e" .exit): Exitcode $code"; ROT=1;; esac
+  teil=$(basename "$e" .exit)
+  case "$code" in
+    0) ;;
+    124) echo "$teil: Zeitlimit überschritten"; ROT=1;;
+    *)
+      # T-0818: App-Gruppe, die xUnit wegen weiterlaufender Vordergrund-Threads zwangsbeendet hat – grün nur bei vollständiger,
+      # fehlerfreier TRX; die WARNUNG steht immer in der Ausgabe und in zusammenfassung.txt, nie still verschluckt
+      if [[ "$teil" == gruppe-* ]]; then
+        python tools/testgruppen.py fatal "$RUN/$teil.txt" "$RUN/$teil.trx" "$RUN/$teil.log" "$code" | tee -a "$RUN/zusammenfassung.txt"
+        [ "${PIPESTATUS[0]}" = 0 ] || ROT=1
+      else
+        echo "$teil: Exitcode $code"; ROT=1
+      fi;;
+  esac
 done
 for e in "$RUN"/gruppe-*.exit; do [ -f "$e" ] && echo "$(basename "$e" .exit): Wanduhr $(cut -d' ' -f2 < "$e") s"; done | tee -a "$RUN/zusammenfassung.txt"
 echo "Gesamt-Wanduhr: $(( $(date +%s) - START )) s" | tee -a "$RUN/zusammenfassung.txt"

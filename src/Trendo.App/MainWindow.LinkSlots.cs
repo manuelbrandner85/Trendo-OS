@@ -229,9 +229,11 @@ public partial class MainWindow
             yes.Click += (_, _) => decide(k, true);
             var no = PlatteZiel(new Button { Name = buttonName(k, false), Content = "Verwerfen", Padding = new Thickness(12, 4) }, $"die Sicherung von „{o.Title}“ ({o.When:dd.MM.yyyy, HH:mm} Uhr), Datei „{o.File}“"); // T-0815
             no.Click += (_, _) => decide(k, false);
-            rows.Children.Add(new DockPanel { Children = {
-                new StackPanel { Orientation = Orientation.Horizontal, [DockPanel.DockProperty] = Avalonia.Controls.Dock.Right, Children = { yes, no } },
-                new TextBlock { Text = $"„{o.Title}“ · gesichert {o.When:dd.MM.yyyy, HH:mm} Uhr", Foreground = Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center } } });
+            // T-0818: Titel über den Knöpfen statt daneben. Rechts angedockt nahmen die Knöpfe in schmalen Spalten (Noten-Ansicht, 462 px) fast die ganze Breite,
+            // der Titel brach Zeichen für Zeichen um und schob die Knöpfe unter die Karte – bis unter die Abspielleiste. Die Knöpfe brechen selbst um, wenn es eng wird.
+            rows.Children.Add(new StackPanel { Spacing = 4, Children = {
+                new TextBlock { Text = $"„{o.Title}“ · gesichert {o.When:dd.MM.yyyy, HH:mm} Uhr", Foreground = Text, TextWrapping = TextWrapping.Wrap },
+                new WrapPanel { Children = { yes, no } } } });
         }
         return new Border { Name = cardName, Background = Brush.Parse("#1AF5A524"), BorderBrush = Brush.Parse("#66F5A524"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8), Margin = new Thickness(0, 0, 0, 8), Child = rows };
     }
