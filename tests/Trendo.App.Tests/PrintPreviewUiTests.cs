@@ -43,6 +43,7 @@ public class PrintPreview_Ui
     public void Ui_preview()
     {
         var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1100; Directory.CreateDirectory(root);
+        w.PrintPro = true; // T-0819: Schichtvorschau, Regler und Warnliste zeigt die Stufe Profi
         var stl = Path.Combine(root, "t.stl"); var m = new Mesh(); Mesh3D.AddBox(m, -1, 1, -1, 1, 0, 6); Mesh3D.AddBox(m, -4.5, 4.5, -1, 1, 6, 7.5); Mesh3D.WriteStl(m, stl); // cm → STL in mm
         w.Open3dPrint(stl); Settle();
         Assert.NotNull(w.TryFind<CadView>("print-3d"));
@@ -62,6 +63,7 @@ public class PrintPreview_Ui
     public void Slicer_settings()
     {
         var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1100; Directory.CreateDirectory(root);
+        w.PrintPro = true; // T-0819: Schichtvorschau, Regler und Warnliste zeigt die Stufe Profi
         try
         {
             var stl = Path.Combine(root, "wuerfel.stl"); var m = new Mesh(); Mesh3D.AddBox(m, 0, 3, 0, 3, 0, 3); Mesh3D.WriteStl(m, stl); // 30-mm-Würfel

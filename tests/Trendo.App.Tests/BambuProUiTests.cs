@@ -22,6 +22,7 @@ public class BambuPro_Ui
         var (w, _, root) = Ui.Open(); var ct = TestContext.Current.CancellationToken;
         try
         {
+            w.PrintPro = true; w.PrinterAckTimeout = TimeSpan.FromMilliseconds(200); // T-0819: Steuerung zeigt die Stufe Profi; der Testdrucker meldet keine Wirkung zurück
             w.Show("3d-druck"); Pump();
             // B1: finden und übernehmen
             w.DiscoverOverride = () => Task.FromResult(new List<BambuFound> { new("127.0.0.1", Serial, "C12", "Werkstatt", "lan", false) });
@@ -46,7 +47,7 @@ public class BambuPro_Ui
                 var sub = (await Mqtt.ReadAsync(s, ct))!.Value; await s.WriteAsync(new byte[] { 0x90, 3, sub.Body[0], sub.Body[1], 0 }, ct);
                 await Mqtt.ReadAsync(s, ct);
                 await s.WriteAsync(Mqtt.Publish($"device/{Serial}/report", Report), ct);
-                while (await Mqtt.ReadAsync(s, ct) is { } p) if (p.Type == 3) { lock (commands) commands.Add(Mqtt.ParsePublish(p.Body).Payload); if (commands.Count == 4) break; }
+                while (await Mqtt.ReadAsync(s, ct) is { } p) if (p.Type == 3) { var pl = Mqtt.ParsePublish(p.Body).Payload; if (pl.Contains("\"pushall\"")) continue; lock (commands) commands.Add(pl); if (commands.Count == 4) break; } // T-0819: Statusabfragen (pushall) zählen nicht als Befehl
             }, ct);
             Assert.True(await w.ConnectPrinter(async () => { var t = new TcpClient(); await t.ConnectAsync(IPAddress.Loopback, port, ct); return t.GetStream(); }));
             for (var i = 0; i < 100 && w.PrinterDetails?.Trays.Count != 1; i++) { Pump(); await Task.Delay(20, ct); }

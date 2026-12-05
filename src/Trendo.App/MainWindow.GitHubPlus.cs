@@ -264,14 +264,25 @@ public partial class MainWindow
     /// <summary>L1: Tor vor dem Start. Kehrt sofort zurück; Sperren, Fingerabdruck (Index aller Dateien + SHA-256 der ausführbaren Inhalte) und – beim ersten Mal –
     /// Signaturprüfung laufen im Hintergrund mit Fortschritt und „Abbrechen“. Schon erlaubt (gleicher Fingerabdruck) → Start unter Sperre; sonst – auch bei Grün –
     /// Karte „Erster Start“. Rückgabe: false (der Start passiert ggf. danach) bzw. false, wenn schon eine Prüfung läuft.</summary>
+    /// <summary>T-0819: Seite für das nächste Start-Tor (Standard „Projekte von GitHub“). Das 3D-Druck-Studio setzt „3d-druck“, damit die Freigabe dort erscheint.</summary>
+    string _ghHome = "oss", _ghCheckHome = "oss", _ghStartHome = "oss";
+
+    /// <summary>Meldung des Start-Tors auf der Seite zeigen, von der der Start kam.</summary>
+    void GateSay(string msg, string home)
+    {
+        if (home == "3d-druck") { PrintSay(msg); if (CurrentView == home) Show(home); }
+        else Say(msg, home);
+    }
+
     bool StartGate(string key, string label, string exe, string dir, string? approved, Action<string> approve, Action run, string? entryId)
     {
+        var home = _ghHome; _ghHome = "oss"; // T-0819: Seite, auf der Fortschritt, Karte und Meldungen erscheinen (z. B. das 3D-Druck-Studio)
         // T-0768: Kinderschutz (T-0764 Erlaubnisliste) – GitHub- und Hersteller-Programme startet nur ein Erwachsener; kein Prüflauf, keine Start-Erlaubnis aus dem Kinderprofil
-        if (!CanManageSoftware) { _core.Audit.Append(CurrentPrincipal.Name, "rbac.denied", $"User fehlt ManageSoftware: start {label}"); Say(Rbac.NurErwachseneProgramm, "oss"); Toast(Rbac.NurErwachseneProgramm); return false; }
-        if (GitHubStartChecking) { Say($"Trendo prüft gerade „{_ghCheckLabel}“ – bitte kurz warten oder dort „Abbrechen“.", "oss"); return false; }
+        if (!CanManageSoftware) { _core.Audit.Append(CurrentPrincipal.Name, "rbac.denied", $"User fehlt ManageSoftware: start {label}"); GateSay(Rbac.NurErwachseneProgramm, home); Toast(Rbac.NurErwachseneProgramm); return false; }
+        if (GitHubStartChecking) { GateSay($"Trendo prüft gerade „{_ghCheckLabel}“ – bitte kurz warten oder dort „Abbrechen“.", home); return false; }
         var cts = _ghCheckCts = new CancellationTokenSource();
-        _ghCheckLabel = label; _ghCheckEntry = entryId; _ghCheckText = $"Prüfe „{label}“ …";
-        if (CurrentView == "oss") Show("oss");
+        _ghCheckLabel = label; _ghCheckEntry = entryId; _ghCheckText = $"Prüfe „{label}“ …"; _ghCheckHome = home;
+        if (CurrentView == home) Show(home);
         var sigOverride = GitHubSignatureOverride;
         var progress = new Progress<string>(t => { _ghCheckText = t; if (_ghCheckBlock is { } b) b.Text = t; });
         IProgress<string> prog = progress;
@@ -303,7 +314,7 @@ public partial class MainWindow
                 locks = res.lk;
                 GitHubCheckAfterBackground?.Invoke();
                 // P1: Abbruch (auch durch Entfernen) zwischen Ende der Prüfung und hier – nie starten, keine Karte
-                if (cts.IsCancellationRequested) { Say($"Prüfung von „{label}“ abgebrochen – nichts gestartet.", "oss"); return; } // Sperren gibt finally frei
+                if (cts.IsCancellationRequested) { GateSay($"Prüfung von „{label}“ abgebrochen – nichts gestartet.", home); return; } // Sperren gibt finally frei
                 if (res.Item3 is not { } chk)
                 {
                     using (locks) run();
@@ -312,18 +323,18 @@ public partial class MainWindow
                     return;
                 }
                 if (_ghStart is { } old) old.Locks.Dispose();
-                _ghStart = new(key, label, exe, dir, chk, locks, run, approve, entryId, res.print); _ghStartRisk = false;
+                _ghStart = new(key, label, exe, dir, chk, locks, run, approve, entryId, res.print); _ghStartRisk = false; _ghStartHome = home;
                 locks = null; // gehören jetzt zur Karte
                 _core.Audit.Append(Principal.LocalOwner.Name, "github.start.held", $"{label} ampel={chk.Ampel} fingerabdruck={chk.Sha256}");
-                Say($"„{label}“ ist noch nicht gestartet ({chk.Title}). Der erste Start ist ein eigener Schritt: entscheide in der Karte „Erster Start“ unter „Projekte von GitHub holen“.", "oss"); // N6: springt dorthin
+                GateSay(home == "oss" ? $"„{label}“ ist noch nicht gestartet ({chk.Title}). Der erste Start ist ein eigener Schritt: entscheide in der Karte „Erster Start“ unter „Projekte von GitHub holen“." : $"„{label}“ läuft hier zum ersten Mal ({chk.Title}). Bitte in der Karte „Erster Start“ entscheiden.", home); // N6: springt dorthin
             }
-            catch (OperationCanceledException) { Say($"Prüfung von „{label}“ abgebrochen – nichts gestartet.", "oss"); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ObjectDisposedException) { Say($"„{label}“ ließ sich nicht prüfen (fehlt oder gesperrt): {ex.Message}", "oss"); }
+            catch (OperationCanceledException) { GateSay($"Prüfung von „{label}“ abgebrochen – nichts gestartet.", home); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ObjectDisposedException) { GateSay($"„{label}“ ließ sich nicht prüfen (fehlt oder gesperrt): {ex.Message}", home); }
             finally
             {
                 locks?.Dispose();
-                _ghCheckTask = null; _ghCheckCts = null; _ghCheckLabel = null; _ghCheckLocks = null; _ghCheckEntry = null; cts.Dispose();
-                if (CurrentView == "oss") Show("oss");
+                _ghCheckTask = null; _ghCheckCts = null; _ghCheckLabel = null; _ghCheckLocks = null; _ghCheckEntry = null; _ghCheckHome = "oss"; cts.Dispose();
+                if (CurrentView == home) Show(home);
             }
         }
     }
@@ -344,9 +355,10 @@ public partial class MainWindow
     {
         if (_ghStart is not { } p) return false;
         if (expected is not null && !ReferenceEquals(expected, p)) return false;
-        if (!DarfSoftware("github.start.consent " + p.Label, "oss")) return false; // T-0768: Kinderschutz (T-0764)
-        if (p.Check.NeedsRiskConsent && !_ghStartRisk) { Say("Dieses Programm ist nicht vollständig vertrauenswürdig signiert. Erst das Risiko ausdrücklich bestätigen, dann starten.", "oss"); return false; }
-        _ghStart = null;
+        var home = _ghStartHome;
+        if (!DarfSoftware("github.start.consent " + p.Label, home)) return false; // T-0768: Kinderschutz (T-0764)
+        if (p.Check.NeedsRiskConsent && !_ghStartRisk) { GateSay("Dieses Programm ist nicht vollständig vertrauenswürdig signiert. Erst das Risiko ausdrücklich bestätigen, dann starten.", home); return false; }
+        _ghStart = null; _ghStartHome = "oss";
         using (p.Locks)
         {
             bool same;
@@ -356,30 +368,31 @@ public partial class MainWindow
                 same = GitHubApps.FolderIndex(p.Dir).Index == p.Print.Index && p.Print.ExecSha.TryGetValue(Path.GetFullPath(p.Exe), out var h) && Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(fs)) == h;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { same = false; }
-            if (!same) { Say("Der Programmordner hat sich seit der Prüfung verändert – Trendo startet nicht. Bitte erneut „Starten“.", "oss"); return false; }
+            if (!same) { GateSay("Der Programmordner hat sich seit der Prüfung verändert – Trendo startet nicht. Bitte erneut „Starten“.", home); return false; }
             if (p.Print.LinkCount == 0) p.Approve(p.Print.Key);
             _core.Audit.Append(Principal.LocalOwner.Name, "github.start.consent", $"{p.Label} ampel={p.Check.Ampel} risiko-bestaetigt={_ghStartRisk} gemerkt={p.Print.LinkCount == 0}");
             p.Run();
         }
         _ghStartRisk = false;
-        Say(p.Print.LinkCount == 0 ? $"„{p.Label}“ startet. Künftig startet es ohne Rückfrage, solange sich keine Datei im Programmordner ändert."
-            : $"„{p.Label}“ startet. Wegen der Verknüpfungen im Programmordner fragt Trendo beim nächsten Start wieder.", "oss");
+        GateSay(p.Print.LinkCount == 0 ? $"„{p.Label}“ startet. Künftig startet es ohne Rückfrage, solange sich keine Datei im Programmordner ändert."
+            : $"„{p.Label}“ startet. Wegen der Verknüpfungen im Programmordner fragt Trendo beim nächsten Start wieder.", home);
         return true;
     }
 
     /// <summary>Wartenden Start eines Programms verwerfen, das gerade entfernt wird (gibt die Sperren frei).</summary>
     void GitHubReleaseStart(string id)
     {
-        if (_ghStart is { } p && p.EntryId == id) { _ghStart = null; _ghStartRisk = false; p.Locks.Dispose(); }
+        if (_ghStart is { } p && p.EntryId == id) { _ghStart = null; _ghStartRisk = false; _ghStartHome = "oss"; p.Locks.Dispose(); }
         if (_ghCheckEntry == id) { _ghCheckCts?.Cancel(); _ghCheckLocks?.Dispose(); } // laufende Prüfung dieses Programms abbrechen, Sperren sofort frei
     }
 
     public void GitHubCancelStart()
     {
         if (_ghStart is not { } p) return;
-        _ghStart = null; _ghStartRisk = false; p.Locks.Dispose();
+        var home = _ghStartHome;
+        _ghStart = null; _ghStartRisk = false; _ghStartHome = "oss"; p.Locks.Dispose();
         _core.Audit.Append(Principal.LocalOwner.Name, "github.start.declined", p.Label);
-        Say($"„{p.Label}“ wurde nicht gestartet.", "oss");
+        GateSay($"„{p.Label}“ wurde nicht gestartet.", home);
     }
 
     Control GitHubStartCard()
@@ -389,7 +402,7 @@ public partial class MainWindow
             p.Check.Ampel == GitHubApps.Ampel.Gruen ? "Starten" : "Trotzdem starten", "Nicht starten",
             "Ich habe verstanden: Trendo kann dieses Programm (samt seinem Ordner) nicht als vertrauenswürdig bestätigen. Es läuft mit meinen Rechten und ich vertraue dem Projekt trotzdem.",
             () => _ghStartRisk, ok => { _ghStartRisk = ok && ReferenceEquals(_ghStart, p); if (_ghStartRisk) _core.Audit.Append(Principal.LocalOwner.Name, "github.start.risk", p.Label); },
-            () => { GitHubConfirmStart(p); Show("oss"); }, () => { GitHubCancelStart(); Show("oss"); }, () => false);
+            () => { var h = _ghStartHome; GitHubConfirmStart(p); Show(h); }, () => { var h = _ghStartHome; GitHubCancelStart(); Show(h); }, () => false);
     }
 
     /// <summary>Für Tests und die Karte: Häkchen „Risiko verstanden“ beim ersten Start.</summary>

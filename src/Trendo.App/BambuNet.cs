@@ -9,20 +9,45 @@ namespace Trendo.App;
 /// <summary>N24: Netzwerkteil der Bambu-Lab-Anbindung (TLS, FTPS, Kamera). Liegt in der App, weil der Kern ohne Netz auskommen muss (QA-019).</summary>
 public static class BambuNet
 {
-    /// <summary>TLS-Verbindung mit Fingerabdruck-Prüfung (erstes Mal merken, danach vergleichen).</summary>
+    /// <summary>T-0819: Höchstdauer für Verbindungsaufbau und TLS-Anmeldung je Verbindung (vorher ohne Grenze – „Verbinden“ hing).</summary>
+    public static TimeSpan ConnectLimit { get; set; } = TimeSpan.FromSeconds(8);
+
+    /// <summary>Wurde die Verbindung wegen eines anderen Zertifikats als beim ersten Mal abgelehnt?</summary>
+    public sealed class CertificateChangedException(string thumb) : System.Security.Authentication.AuthenticationException("Der Drucker meldet sich mit einem anderen Zertifikat als beim ersten Mal.")
+    {
+        public string NewThumb { get; } = thumb;
+    }
+
+    /// <summary>TLS-Verbindung mit Fingerabdruck-Prüfung (erstes Mal merken, danach vergleichen). T-0819: mit Zeitlimit; bei jedem Fehler wird der TCP-Client
+    /// freigegeben; ein Zeitablauf kommt als <see cref="TimeoutException"/> mit verständlicher Meldung.</summary>
     public static async Task<Stream> OpenTls(string host, int port, Func<string?> knownThumb, Action<string> rememberThumb, CancellationToken ct)
     {
-        var tcp = new TcpClient(); await tcp.ConnectAsync(host, port, ct);
-        var ssl = new SslStream(tcp.GetStream(), false, (_, cert, _, _) =>
+        var tcp = new TcpClient();
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct); limit.CancelAfter(ConnectLimit);
+        string? rejected = null;
+        try
         {
-            if (cert is null) return false;
-            var thumb = new X509Certificate2(cert).GetCertHashString(System.Security.Cryptography.HashAlgorithmName.SHA256);
-            var known = knownThumb();
-            if (known is null) { rememberThumb(thumb); return true; }
-            return string.Equals(known, thumb, StringComparison.OrdinalIgnoreCase);
-        });
-        await ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = host }, ct);
-        return ssl;
+            await tcp.ConnectAsync(host, port, limit.Token);
+            var ssl = new SslStream(tcp.GetStream(), false, (_, cert, _, _) =>
+            {
+                if (cert is null) return false;
+                var thumb = new X509Certificate2(cert).GetCertHashString(System.Security.Cryptography.HashAlgorithmName.SHA256);
+                var known = knownThumb();
+                if (known is null) { rememberThumb(thumb); return true; }
+                if (string.Equals(known, thumb, StringComparison.OrdinalIgnoreCase)) return true;
+                rejected = thumb; return false;
+            });
+            try { await ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = host }, limit.Token); }
+            catch (System.Security.Authentication.AuthenticationException) when (rejected is { } r) { await ssl.DisposeAsync(); throw new CertificateChangedException(r); }
+            catch { await ssl.DisposeAsync(); throw; }
+            return ssl;
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            tcp.Dispose();
+            throw new TimeoutException($"Der Drucker ({host}, Port {port}) antwortet nicht innerhalb von {ConnectLimit.TotalSeconds:0} Sekunden.");
+        }
+        catch { tcp.Dispose(); throw; }
     }
 
 }
@@ -59,9 +84,9 @@ public static class BambuFtp
 /// <summary>Kamerabild der Drucker A1 und P1 (JPEG über TLS, Port 6000).</summary>
 public static class BambuCameraNet
 {
-    public static async Task<byte[]> SnapshotAsync(string host, string accessCode, Func<string?> knownThumb, Action<string> rememberThumb, CancellationToken ct = default)
+    public static async Task<byte[]> SnapshotAsync(string host, string accessCode, Func<string?> knownThumb, Action<string> rememberThumb, CancellationToken ct = default, int port = 6000)
     {
-        await using var s = await BambuNet.OpenTls(host, 6000, knownThumb, rememberThumb, ct);
+        await using var s = await BambuNet.OpenTls(host, port, knownThumb, rememberThumb, ct);
         await s.WriteAsync(BambuCamera.AuthPacket(accessCode), ct);
         var head = new byte[16]; await ReadExact(s, head, ct);
         var size = BitConverter.ToInt32(head, 0); if (size is <= 0 or > 10_000_000) throw new IOException("Unerwartete Antwort der Kamera.");
