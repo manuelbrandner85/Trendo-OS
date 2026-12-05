@@ -21,6 +21,15 @@ public static class A11y
     public static double Contrast(string fg, string bg) { var a = Luminance(fg); var b = Luminance(bg); return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05); }
     /// <summary>AA: 4,5:1 für normalen Text, 3:1 für großen Text (ab 18 pt bzw. 14 pt fett).</summary>
     public static bool MeetsAA(string fg, string bg, bool large = false) => Contrast(fg, bg) >= (large ? 3.0 : 4.5);
+    /// <summary>T-0816 (D2): dunkle Schrift für Gold und andere helle Akzentflächen.</summary>
+    public const string OnAccentDark = "#1B1B1B";
+    /// <summary>T-0816 (D2): Schriftfarbe für eine Akzentfläche – bevorzugt dunkel (ruhig, Gold-Look), sonst weiß, sonst die stärkere von Schwarz/Weiß.</summary>
+    public static string TextOn(string bg)
+    {
+        if (MeetsAA(OnAccentDark, bg)) return OnAccentDark;
+        if (MeetsAA("#FFFFFF", bg)) return "#FFFFFF";
+        return Contrast("#000000", bg) >= Contrast("#FFFFFF", bg) ? "#000000" : "#FFFFFF";
+    }
     /// <summary>Hellt bzw. dunkelt eine Akzentfarbe so weit ab, dass sie auf dem Hintergrund AA erreicht (Farbton bleibt).</summary>
     public static string AccentForText(string accent, string bg)
     {

@@ -1,0 +1,15 @@
+Mutation N4-reihenfolge-trendo: src/Trendo.App/MainWindow.DockLook.cs
+- if (n.StartsWith("pinbar-", StringComparison.Ordinal)) return 0;
++ if (n.StartsWith("pinbar-", StringComparison.Ordinal)) return 5;
+(Stellen: 1)
+Build: ok
+Tests: Offene_Fenster_zuerst_sichtbar
+
+  Fehler T-0816 S3: zehn Fenster bei 130 % – das aktive Fenster und die offenen Fenster bleiben sichtbar, zuerst wandern Angeheftete in „Weitere“ (Trendo und Windows) [8 s]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+     at Trendo.App.Tests.T0816Korrektur_Ui.Offene_Fenster_zuerst_sichtbar() in tests\Trendo.App.Tests\T0816KorrekturUiTests.cs:line 335
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 8 s - Trendo.App.Tests.dll (net10.0)
+[xUnit.net 00:00:12.34]     T-0816 S3: zehn Fenster bei 130 % – das aktive Fenster und die offenen Fenster bleiben sichtbar, zuerst wandern Angeheftete in „Weitere“ (Trendo und Windows) [FAIL]

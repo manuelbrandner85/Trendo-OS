@@ -73,9 +73,12 @@ public class StartMenu_StudioFenster
             Assert.NotNull(win);
             Assert.Equal(info.Name, win!.Title);
             Assert.Equal(info.Name, V<TextBlock>(w, "win-titletext-" + win.Id).Text);
-            var task = V<Button>(w, "task-" + win.Id);
-            Assert.Equal(info.Name, Avalonia.Automation.AutomationProperties.GetName(task));
-            if (StudioIcons.For(id) is not null)
+            // T-0816 (Gegenprüfung S3/S4): Fenster fester Programme (Medien, Webseite, Schutz …) stehen nicht doppelt in der Leiste – ihr fester Knopf vertritt sie
+            var taskName = w.DockButtonNameForTests(win.Id);
+            var task = V<Button>(w, taskName);
+            if (taskName.StartsWith("task-", StringComparison.Ordinal)) Assert.Equal(info.Name, Avalonia.Automation.AutomationProperties.GetName(task));
+            else Assert.StartsWith(info.Name, Avalonia.Automation.AutomationProperties.GetHelpText(task));
+            if (StudioIcons.For(id) is not null && taskName.StartsWith("task-", StringComparison.Ordinal)) // fester Knopf trägt sein Foto
                 Assert.NotEmpty(task.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>());
             Assert.NotNull(w.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "win-max-" + win.Id));
             Assert.NotNull(w.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "win-size-BR-" + win.Id));
@@ -95,7 +98,7 @@ public class StartMenu_StudioFenster
 
             RealClick(w, V<Button>(w, "win-min-" + win.Id));
             Assert.True(w.Windows.Get(win.Id)!.Minimized, id);
-            RealClick(w, V<Button>(w, "task-" + win.Id));
+            RealClick(w, V<Button>(w, taskName));
             Assert.False(w.Windows.Get(win.Id)!.Minimized, id);
             Assert.Equal(win.Id, w.Windows.Active!.Id);
             RealClick(w, V<Button>(w, "win-close-" + win.Id));

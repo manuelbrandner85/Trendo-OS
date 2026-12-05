@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Trendo.Core;
 using Trendo.Core.PromptAction;
@@ -178,7 +179,7 @@ public partial class MainWindow
         bool InBar(Button b) => Avalonia.LogicalTree.LogicalExtensions.GetLogicalAncestors(b).Any(a => ReferenceEquals(a, bar)) || b.Name is { } n && n.StartsWith("auftrag-", StringComparison.Ordinal);
         var pageGold = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(root).OfType<Button>().Any(b => !ReferenceEquals(b, go) && !InBar(b) && b.IsEffectivelyVisible && IsGold(b));
         if (pageGold) { go.Background = Brushes.Transparent; go.BorderBrush = Edge; go.BorderThickness = new Avalonia.Thickness(1); go.Foreground = Text; go.Classes.Set("ruhig", true); }
-        else { go.Background = Accent; go.ClearValue(Button.BorderBrushProperty); go.ClearValue(Button.BorderThicknessProperty); go.Foreground = Brushes.White; go.Classes.Set("ruhig", false); }
+        else { go.Background = Accent; go.ClearValue(Button.BorderBrushProperty); go.ClearValue(Button.BorderThicknessProperty); go.Foreground = OnAccent; go.Classes.Set("ruhig", false); }
     }
 
     /// <summary>E1 (T-0616, freigegeben 14.11.2026): ein Knopf „KI ▾“ neben „Los“ statt einer Reihe von KI-Knöpfen – im Klappmenü Claude, Markierung an Claude,
@@ -265,7 +266,7 @@ public partial class MainWindow
         ability.MaxHeight = 18;
 
         // Wunsch 01.11.2026: einfach – Wunsch eintippen, „Los“ (oder Enter); Trendo plant und erledigt es, fragt nur bei Bedarf, am Ende „Behalten? Ja / Nein“
-        var check = new Button { Name = "auftrag-pruefen", Content = "Los", Height = 32, MinWidth = 88, Background = Accent, Foreground = Brushes.White };
+        var check = new Button { Name = "auftrag-pruefen", Content = "Los", Height = 32, MinWidth = 88, Background = Accent, Foreground = OnAccent };
         ToolTip.SetTip(check, "Trendo plant und erledigt deinen Wunsch. Rückfragen nur, wenn nötig – am Ende entscheidest du: behalten oder nicht.");
         AutomationProperties.SetName(check, "Auftrag prüfen");
         var cancel = new Button { Name = "auftrag-abbrechen", Content = "Abbrechen", Height = 32, MinWidth = 104 };
@@ -274,7 +275,7 @@ public partial class MainWindow
         AutomationProperties.SetName(approve, "Diesen einen Vorgang freigeben");
         var answer = new Button { Name = "auftrag-antworten", Content = "Antwort übernehmen", Height = 32, MinWidth = 156, IsVisible = false };
         AutomationProperties.SetName(answer, "Antwort auf die Rückfrage übernehmen");
-        var go = new Button { Name = "auftrag-los", Content = "Los", Height = 32, MinWidth = 72, Background = Accent, Foreground = Brushes.White, IsVisible = false };
+        var go = new Button { Name = "auftrag-los", Content = "Los", Height = 32, MinWidth = 72, Background = Accent, Foreground = OnAccent, IsVisible = false };
         AutomationProperties.SetName(go, "Plan ausführen");
         var undo = new Button { Name = "auftrag-rueckgaengig", Content = "Rückgängig", Height = 32, MinWidth = 110 };
         AutomationProperties.SetName(undo, "Letzte Fassung zurückholen");
@@ -589,13 +590,16 @@ public partial class MainWindow
         if (key is not null && _style is "mac" or "linux")
         {
             var newPage = _unifiedPages.Add(key);
-            var winTitle = new TextBlock { Name = "head-title", Text = WindowOfPage(key)?.Title ?? StudioCatalog.NameOf(studio, studio), FontWeight = FontWeight.Bold, FontSize = 13, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(4, 0, 8, 0), MaxWidth = 260, TextTrimming = TextTrimming.CharacterEllipsis };
+            var winTitle = new TextBlock { Name = "head-title", Text = WindowOfPage(key)?.Title ?? PageTitle(key) /* T-0816: Titel = sichtbarer Inhalt („Projekte“), nicht der Modulname */, FontWeight = FontWeight.Bold, FontSize = 13, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(4, 0, 8, 0), MaxWidth = 260, TextTrimming = TextTrimming.CharacterEllipsis };
             var caps = OsHeaderCaps(key);
             // Zurück zur vorigen Seite im Fenster (sonst in der weggefallenen Titelleiste)
             var backWin = WindowOfPage(key);
             var hb = new Button { Name = "head-back", Content = "‹", FontSize = 18, Width = 30, Height = 30, Padding = new Avalonia.Thickness(0, -3, 0, 0), Background = Brushes.Transparent, BorderThickness = new Avalonia.Thickness(0), CornerRadius = new Avalonia.CornerRadius(6),
                 Foreground = Text, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, IsEnabled = backWin?.CanGoBack ?? false, VerticalAlignment = VerticalAlignment.Center };
             ToolTip.SetTip(hb, "Zurück"); hb.Click += (_, _) => { if (WindowOfPage(key) is { } bw) GoBack(bw.Id); };
+            // T-0816 (Gegenprüfung, KANN): ohne vorige Seite wie im System nur blass – kein grauer Kasten mit grauer Schrift (Fluent-Vorlage „deaktiviert“)
+            hb.Styles.Add(new Avalonia.Styling.Style(x => x.OfType<Button>().Class(":disabled").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>())
+                { Setters = { new Avalonia.Styling.Setter(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Brushes.Transparent), new Avalonia.Styling.Setter(Avalonia.Controls.Presenters.ContentPresenter.ForegroundProperty, Muted) } });
             caps = _style == "mac" ? new StackPanel { Orientation = Orientation.Horizontal, Children = { caps, hb } } : caps;
             row.ColumnDefinitions = new ColumnDefinitions(_style == "mac" ? "Auto,Auto,Auto,*,Auto,Auto" : "Auto,Auto,*,Auto,Auto,Auto");
             if (_style == "mac") { Grid.SetColumn(caps, 0); Grid.SetColumn(winTitle, 1); Grid.SetColumn(spark, 2); Grid.SetColumn(box, 3); Grid.SetColumn(buttons, 4); Grid.SetColumn(status, 5); }

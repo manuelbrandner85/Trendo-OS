@@ -40,7 +40,7 @@ public partial class MainWindow
         void ChipFilter(string? area, string label)
         {
             var on = string.IsNullOrWhiteSpace(area) ? string.IsNullOrWhiteSpace(_studioFilter) : string.Equals(_studioFilter, area, StringComparison.OrdinalIgnoreCase);
-            var b = new Button { Name = "studio-filter-" + StudioFilterId(area), Content = label, Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 4), CornerRadius = new CornerRadius(4), FontSize = 12, Foreground = on ? Brushes.White : Text,
+            var b = new Button { Name = "studio-filter-" + StudioFilterId(area), Content = label, Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 4), CornerRadius = new CornerRadius(4), FontSize = 12, Foreground = on ? OnAccent : Text,
                 Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
             b.Click += (_, _) => { _studioFilter = string.IsNullOrWhiteSpace(area) ? null : area; _studioQuery = ""; Show("studios"); };
             filters.Children.Add(b);
@@ -194,7 +194,7 @@ public partial class MainWindow
         var list = _core.Projects.List().OrderByDescending(p => p.CreatedAt).Take(5).ToList();
         if (list.Count == 0)
         {
-            var first = new Button { Name = "studios-first-project", Content = "＋ Erstes Projekt anlegen", Padding = new Thickness(12, 6), Background = Accent, CornerRadius = new CornerRadius(8) };
+            var first = new Button { Name = "studios-first-project", Content = "＋ Erstes Projekt anlegen", Padding = new Thickness(12, 6), Background = Accent, Foreground = OnAccent, CornerRadius = new CornerRadius(8) };
             first.Click += (_, _) => Show("projects");
             wrap.Children.Add(new StackPanel { Spacing = 6, Children = { P("Noch keine Projekte.", Text), first } });
         }
@@ -260,7 +260,7 @@ public partial class MainWindow
         sp.Children.Add(Card("studios-side-team", Mdi.RobotHappy, "KI-Team", $"{AgentCenter.Roles.Count} Rollen", team, teamMore));
 
         // GitHub & Open Source
-        var gh = new Button { Name = "studios-github-open", Content = "Freie Projekte auf GitHub finden", Padding = new Thickness(10, 5), Background = Accent, CornerRadius = new CornerRadius(8), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var gh = new Button { Name = "studios-github-open", Content = "Freie Projekte auf GitHub finden", Padding = new Thickness(10, 5), Background = Accent, Foreground = OnAccent, CornerRadius = new CornerRadius(8), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
         gh.Click += async (_, _) => await OpenStudio("X-06", StudioCatalog.NameOf("X-06", "Projekte von GitHub holen"));
         sp.Children.Add(Card("studios-side-github", Mdi.CodeTags, "GitHub & Open Source", "Nur lesen, nichts wird automatisch installiert", gh));
         return sp;

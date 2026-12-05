@@ -50,7 +50,7 @@ public partial class MainWindow
         foreach (var n in _msGenres.ToList())
         {
             var g = MusicGenres.Find(n);
-            var b = new Button { Name = "ms-genre-x-" + Slug(n), Content = "✓ " + n + "  ×", FontSize = 11.5, Padding = new Thickness(8, 2), Margin = new Thickness(0, 0, 4, 4), CornerRadius = new CornerRadius(10), Background = Accent, Foreground = Brushes.White, BorderThickness = new Thickness(0) };
+            var b = new Button { Name = "ms-genre-x-" + Slug(n), Content = "✓ " + n + "  ×", FontSize = 11.5, Padding = new Thickness(8, 2), Margin = new Thickness(0, 0, 4, 4), CornerRadius = new CornerRadius(10), Background = Accent, Foreground = OnAccent, BorderThickness = new Thickness(0) };
             if (g is not null) ToolTip.SetTip(b, $"{g.Group} · üblich {g.BpmLow}–{g.BpmHigh} BPM · {g.Instruments}");
             var nn = n; b.Click += (_, _) => { sync(); _msGenres.Remove(nn); Show(MS); };
             chosen.Children.Add(b);
@@ -81,7 +81,7 @@ public partial class MainWindow
             {
                 var on = _msGenreGroup == gname; var gn = gname;
                 var gb = new Button { Name = "ms-genre-group-" + (gname.Length == 0 ? "alle" : Slug(gname)), Content = gname.Length == 0 ? "Alle" : gname, FontSize = 11, Padding = new Thickness(7, 1), Margin = new Thickness(0, 0, 3, 3), CornerRadius = new CornerRadius(9),
-                    Background = on ? Accent : Brush.Parse("#18FFFFFF"), Foreground = on ? Brushes.White : Text, BorderThickness = new Thickness(0) };
+                    Background = on ? Accent : Brush.Parse("#18FFFFFF"), Foreground = on ? OnAccent : Text, BorderThickness = new Thickness(0) };
                 gb.Click += (_, _) => { sync(); _msGenreGroup = gn; Show(MS); };
                 groups.Children.Add(gb);
             }
@@ -92,7 +92,7 @@ public partial class MainWindow
                 {
                     var on = _msGenres.Contains(g.Name); var gg = g;
                     var b = new Button { Name = "ms-genre-" + Slug(g.Name), Content = g.Name, FontSize = 11.5, Padding = new Thickness(8, 2), Margin = new Thickness(0, 0, 4, 4), CornerRadius = new CornerRadius(10),
-                        Background = on ? Accent : Brush.Parse("#14FFFFFF"), Foreground = on ? Brushes.White : Text, BorderThickness = new Thickness(0) };
+                        Background = on ? Accent : Brush.Parse("#14FFFFFF"), Foreground = on ? OnAccent : Text, BorderThickness = new Thickness(0) };
                     ToolTip.SetTip(b, $"{g.Group} · {g.BpmLow}–{g.BpmHigh} BPM · {g.Instruments}");
                     b.Click += (_, _) =>
                     {
@@ -126,7 +126,7 @@ public partial class MainWindow
         {
             var on = _msInstruments.Contains(name); var nm = name;
             var b = new Button { Name = "ms-instr-" + Slug(name), Content = name, FontSize = 11, Padding = new Thickness(7, 1), Margin = new Thickness(0, 0, 3, 3), CornerRadius = new CornerRadius(9),
-                Background = on ? Accent : Brush.Parse("#12FFFFFF"), Foreground = on ? Brushes.White : Text, BorderThickness = new Thickness(0) };
+                Background = on ? Accent : Brush.Parse("#12FFFFFF"), Foreground = on ? OnAccent : Text, BorderThickness = new Thickness(0) };
             b.Click += (_, _) => { sync(); if (!_msInstruments.Remove(nm)) _msInstruments.Add(nm); Show(MS); };
             ins.Children.Add(b);
         }

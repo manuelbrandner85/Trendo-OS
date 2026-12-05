@@ -171,7 +171,7 @@ public partial class MainWindow
         var pr = VideoExport.Get(EditPreset);
         var (enc, _) = VideoExport.Encoder(pr, _veGpu, Math.Max(1, len));
         sp.Children.Add(P(gpuText + (pr.AudioOnly ? "" : $" Encoder für diese Vorlage: {enc}."), Muted, 11.5));
-        var go = new Button { Name = "ve-export-go", Content = pr.AudioOnly ? "Ton exportieren" : "Exportieren", Background = Accent, Foreground = Brushes.White, FontSize = 13, Padding = new Thickness(16, 7), CornerRadius = new CornerRadius(8), IsEnabled = _veExport is null };
+        var go = new Button { Name = "ve-export-go", Content = pr.AudioOnly ? "Ton exportieren" : "Exportieren", Background = Accent, Foreground = OnAccent, FontSize = 13, Padding = new Thickness(16, 7), CornerRadius = new CornerRadius(8), IsEnabled = _veExport is null };
         go.Click += async (_, _) => await EditExportBackground(d);
         // Paket 01 S3-18: weitere Fassungen in die Warteschlange (laufen nacheinander)
         var queue = new Button { Name = "ve-queue-add", Content = "＋ In die Warteschlange", FontSize = 12, Margin = new Thickness(6, 0, 0, 0) };

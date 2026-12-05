@@ -87,7 +87,11 @@ public partial class MainWindow
                 .Where(p => !ProOnlyPages.Contains(p.Key) || ProgramLevel == Trendo.Core.Programs.UserLevel.Profi || string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase)).ToList(); // V-18
             if (slim) { var all = visible.Count; visible = visible.Where(p => SimpleSettingsPages.Contains(p.Key) || string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase)).ToList(); hiddenCount += all - visible.Count; }
             if (visible.Count == 0) continue;
-            nav.Children.Add(new TextBlock { Text = icon + "  " + group, Foreground = Muted, FontSize = 11.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(10, 10, 0, 3) });
+            // T-0816 (Gegenprüfung S6): einfarbiges Linien-Symbol statt farbigem Emoji (🖥, 🛡 erschienen blau)
+            var groupIcon = icon switch { "⚙" => Mdi.CogOutline, "🖥" => Mdi.Monitor, "▦" => Mdi.Apps, "🛡" => Mdi.ShieldCheck, "📈" => Mdi.ChartLine, _ => null };
+            nav.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(10, 10, 0, 3), Children = {
+                groupIcon is null ? new TextBlock { Text = icon, Foreground = Muted, FontSize = 11.5 } : Ico(groupIcon, 13, Muted),
+                new TextBlock { Text = group, Foreground = Muted, FontSize = 11.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center } } });
             foreach (var (k, label) in visible)
             {
                 var on = string.Equals(k, key, StringComparison.OrdinalIgnoreCase); var target = k;
@@ -116,7 +120,7 @@ public partial class MainWindow
             if (e.Key == Avalonia.Input.Key.Enter) { _setQuery = search.Text ?? ""; var found = SettingsSearch(_setQuery, n); if (found.Count == 1) { _setQuery = ""; Show(found[0].Key); } else Show(key); }
             if (e.Key == Avalonia.Input.Key.Escape) { _setQuery = ""; Show(key); }
         };
-        var side = new Border { Name = n + "-side", Width = 250, Background = Brush.Parse(C("#F20E131C", "#FFF2F4F8")), BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(6, 10),
+        var side = new Border { Name = n + "-side", Width = 250, Background = Brush.Parse(C("#F2161618", "#FFF2F4F8")) /* T-0816 (S6): neutral statt Marineblau #0E131C */, BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(6, 10),
             Child = new DockPanel { Children = {
                 Dk(new StackPanel { Children = {
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(8, 0, 0, 8), Children = {

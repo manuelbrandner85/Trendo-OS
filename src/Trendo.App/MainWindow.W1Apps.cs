@@ -264,7 +264,7 @@ public partial class MainWindow
                 var op = k is "÷" or "×" or "−" or "+" or "=" or "%";
                 var b = new Button { Name = k == "=" ? "calc-run" : "calc-k-" + (k switch { "÷" => "div", "×" => "mul", "−" => "minus", "+" => "plus", "%" => "pct", "⌫" => "back", "(" => "paren", "," => "comma", _ => k }), Content = k, FontSize = 17,
                     HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, Height = 46, Margin = new Thickness(3), CornerRadius = new CornerRadius(10),
-                    Background = k == "=" ? Accent : op ? Brush.Parse("#26D4A84B") : Brush.Parse("#14FFFFFF"), Foreground = k == "=" ? Brushes.White : Text };
+                    Background = k == "=" ? Accent : op ? Brush.Parse("#26D4A84B") : Brush.Parse("#14FFFFFF"), Foreground = k == "=" ? OnAccent : Text };
                 var kk = k;
                 b.Click += (_, _) =>
                 {

@@ -219,7 +219,7 @@ public partial class MainWindow
         int[] remindVals = [-1, 5, 15, 60, 1440];
         var remind = new ComboBox { Name = "cal-edit-remind", ItemsSource = new[] { "keine Erinnerung", "5 min vorher", "15 min vorher", "1 Stunde vorher", "1 Tag vorher" }, SelectedIndex = Math.Max(0, Array.IndexOf(remindVals, e.RemindMin)), HorizontalAlignment = HorizontalAlignment.Stretch };
         var rep = new ComboBox { Name = "cal-edit-repeat", ItemsSource = new[] { "einmalig", "täglich", "wöchentlich", "monatlich", "jährlich" }, SelectedIndex = (int)e.Repeat, HorizontalAlignment = HorizontalAlignment.Stretch };
-        var save = new Button { Name = "cal-edit-save", Content = "Übernehmen", Background = Accent, Foreground = Brushes.White };
+        var save = new Button { Name = "cal-edit-save", Content = "Übernehmen", Background = Accent, Foreground = OnAccent };
         save.Click += (_, _) =>
         {
             if ((t.Text ?? "").Trim().Length == 0) { _pimMsg = "Bitte einen Titel eingeben."; Show("kalender"); return; }
@@ -428,7 +428,7 @@ public partial class MainWindow
         var stage = new ComboBox { Name = "todo-edit-stage", ItemsSource = Stages, SelectedIndex = t.Stage, Width = 120 };
         var list = new TextBox { Name = "todo-edit-list", Text = t.List };
         var notes = new TextBox { Name = "todo-edit-notes", Text = t.Notes, AcceptsReturn = true, MinHeight = 80, TextWrapping = TextWrapping.Wrap, PlaceholderText = "Beschreibung, Schritte, Links …" };
-        var save = new Button { Name = "todo-edit-save", Content = "Übernehmen", Background = Accent, Foreground = Brushes.White };
+        var save = new Button { Name = "todo-edit-save", Content = "Übernehmen", Background = Accent, Foreground = OnAccent };
         save.Click += (_, _) =>
         {
             if ((title.Text ?? "").Trim().Length == 0) { _pimMsg = "Bitte einen Titel eingeben."; Show("aufgaben"); return; }

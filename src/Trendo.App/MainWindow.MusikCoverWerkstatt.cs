@@ -187,7 +187,7 @@ public partial class MainWindow
         Button B(string name, string label, Func<Task> a, bool primary = false)
         {
             var b = new Button { Name = name, Content = label, FontSize = 12, Padding = new Thickness(10, 4), CornerRadius = new CornerRadius(8), IsEnabled = !_cwBusy };
-            if (primary) { b.Background = Accent; b.Foreground = Brushes.White; }
+            if (primary) { b.Background = Accent; b.Foreground = OnAccent; }
             b.Click += async (_, _) => await a(); return b;
         }
         TextBlock Step(string t) => new() { Text = t, Foreground = Brush.Parse("#F5B83D"), FontSize = 12.5, FontWeight = FontWeight.SemiBold };

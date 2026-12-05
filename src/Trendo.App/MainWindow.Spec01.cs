@@ -176,7 +176,7 @@ public partial class MainWindow
         {
             var idx = k; var on = k == active;
             var b = new Button { Name = $"arch-level-{k}", Content = levels[k].LevelName, FontSize = 12, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 4, 0), CornerRadius = new CornerRadius(8), Focusable = false,
-                Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
+                Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
             ToolTip.SetTip(b, $"Höhenlage {levels[k].Elevation / 100:0.00} m · {levels[k].Rooms.Count} Räume");
             b.Click += (_, _) => ArchLevel(idx);
             tabs.Children.Add(b);
@@ -342,7 +342,7 @@ public partial class MainWindow
                 foreach (var f in g)
                 {
                     var ft = f; var on = ArchState.ItemType == f.Type;
-                    var b = new Button { Name = "arch-item-" + f.Type, Content = f.Name, FontSize = 11.5, Padding = new Thickness(8, 4), Margin = new Thickness(0, 0, 4, 4), Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
+                    var b = new Button { Name = "arch-item-" + f.Type, Content = f.Name, FontSize = 11.5, Padding = new Thickness(8, 4), Margin = new Thickness(0, 0, 4, 4), Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
                     ToolTip.SetTip(b, $"{f.W:0} × {f.D:0} cm, Höhe {f.H:0} cm");
                     b.Click += (_, _) => { ArchState.ItemType = ft.Type; Show(AK); };
                     wrap.Children.Add(b);
@@ -357,7 +357,7 @@ public partial class MainWindow
             for (var k = 0; k < models.Count; k++)
             {
                 var ft = models[k]; var on = ArchState.ItemType == ft.Type;
-                var b = new Button { Name = "arch-bib-" + k, Content = ft.Name, FontSize = 11.5, Padding = new Thickness(8, 4), Margin = new Thickness(0, 0, 4, 4), Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
+                var b = new Button { Name = "arch-bib-" + k, Content = ft.Name, FontSize = 11.5, Padding = new Thickness(8, 4), Margin = new Thickness(0, 0, 4, 4), Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
                 ToolTip.SetTip(b, $"{ft.W:0} × {ft.D:0} cm, Höhe {ft.H:0} cm");
                 b.Click += (_, _) => { ArchState.ItemType = ft.Type; Show(AK); };
                 lw.Children.Add(b);

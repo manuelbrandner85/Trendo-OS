@@ -119,7 +119,7 @@ public partial class MainWindow
     Button SmallBtn(string name, string label, Action click, bool primary = false)
     {
         var b = new Button { Name = name, Content = label, FontSize = 11.5, Padding = new Thickness(primary ? 14 : 8, 4), CornerRadius = new CornerRadius(10),
-            Background = primary ? Accent : Brushes.Transparent, Foreground = primary ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(primary ? 0 : 1) };
+            Background = primary ? Accent : Brushes.Transparent, Foreground = primary ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(primary ? 0 : 1) };
         b.Click += (_, _) => { try { click(); } catch (Exception ex) { _progMsg[GK] = ex.Message; Show(GK); } };
         return b;
     }

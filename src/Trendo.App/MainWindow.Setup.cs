@@ -256,7 +256,7 @@ public sealed partial class MainWindow
                 for (var li = 0; li < 3; li++)
                 {
                     var lv = li; var on = UserLevel.Of(_settings.Level) == lv;
-                    var lb = new Button { Name = "wiz-level-" + UserLevel.Ids[li], Content = UserLevel.Names[li], Margin = new Thickness(0, 0, 8, 0), Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text };
+                    var lb = new Button { Name = "wiz-level-" + UserLevel.Ids[li], Content = UserLevel.Names[li], Margin = new Thickness(0, 0, 8, 0), Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text };
                     lb.Click += (_, _) => { _settings.Level = UserLevel.Id(lv); Show("einrichtung"); };
                     lvRow.Children.Add(lb);
                 }
@@ -274,7 +274,7 @@ public sealed partial class MainWindow
                     Child = new StackPanel { Spacing = 5, Children = {
                         new TextBlock { Text = "Vorschau: " + themeLabel, Foreground = Brush.Parse(fg), FontWeight = FontWeight.SemiBold, FontSize = 13 * k },
                         new TextBlock { Text = "So sehen Fenster und Texte aus.", Foreground = Brush.Parse(fg), FontSize = 11 * k },
-                        new Border { Background = Brush.Parse(_settings.Accent), CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 4), HorizontalAlignment = HorizontalAlignment.Left, Child = new TextBlock { Text = "Knopf", Foreground = Brushes.White, FontSize = 11 * k } } } } });
+                        new Border { Background = Brush.Parse(_settings.Accent), CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 4), HorizontalAlignment = HorizontalAlignment.Left, Child = new TextBlock { Text = "Knopf", Foreground = Brush.Parse(Trendo.Core.Sys.A11y.TextOn(_settings.Accent)), FontSize = 11 * k } } } } });
                 sp.Children.Add(new Border { CornerRadius = new CornerRadius(12), ClipToBounds = true, HorizontalAlignment = HorizontalAlignment.Left, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Child = desk });
                 sp.Children.Add(new TextBlock { Name = "wiz-theme-choice", Text = $"Gewählt: {themeLabel} – gilt nach „Weiter“ für ganz Trendo.", Foreground = Text, FontSize = 11 });
                 break;

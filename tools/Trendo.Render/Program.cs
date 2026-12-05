@@ -12,6 +12,36 @@ var outPath = args.Length > 0 ? args[0] : "render.png";
 int w = args.Length > 1 ? int.Parse(args[1]) : 1536, h = args.Length > 2 ? int.Parse(args[2]) : 1024;
 var shot = Environment.GetEnvironmentVariable("TRENDO_SHOT");
 AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).WithInterFont().SetupWithoutStarting();
+if (Environment.GetEnvironmentVariable("TRENDO_LEISTE_AUDIT") is { Length: > 0 }) // T-0816 (D1, D9): Leisten aller Stile mit echter Schrift prüfen – 1366 × 768 und 1920 × 1080, Größe 100/130 %, Startseite und zehn Fenster
+{
+    var found = new List<string>(); var cases = 0;
+    foreach (var style in new[] { "trendo", "windows", "mac", "linux" })
+        foreach (var (aw, ah) in new[] { (1366, 768), (1920, 1080) })
+            foreach (var k in new[] { 1.0, 1.3 })
+                foreach (var scene in style == "trendo" ? new[] { "Startseite", "Startseite ohne Web-Apps", "zehn Fenster" } : ["Startseite", "zehn Fenster"])
+                {
+                    var ar = Path.Combine(Path.GetTempPath(), "trendo-leiste-audit-" + Guid.NewGuid().ToString("N"));
+                    Directory.CreateDirectory(ar);
+                    var us = UserSettings.Load(ar); us.SetupDone = true; us.Style = style; us.UiScale = k; us.ReduceMotion = true;
+                    us.PinnedStudios = [.. StudioCatalog.ById.Keys.Where(StudioCatalog.InOverview).Take(10)]; us.ProjectsFolder = Path.Combine(ar, "Projekte"); us.Save(ar);
+                    var acore = new TrendoCore(ar, new InMemorySecretStore(), new NoopL());
+                    if (style == "trendo" && scene != "Startseite ohne Web-Apps") foreach (var app in WebApps.Catalog.Take(5)) WebApps.Install(ar, app.Id, acore.Audit, Principal.LocalOwner);
+                    var awin = new MainWindow(acore, new AppOptions(ar, null, 0, Isolated: true), new DefaultToolProbe()) { Width = aw, Height = ah, WindowState = Avalonia.Controls.WindowState.Normal };
+                    awin.Show();
+                    void Settle() { for (var i = 0; i < 12; i++) { Dispatcher.UIThread.RunJobs(); awin.UpdateLayout(); } }
+                    Settle();
+                    if (scene.StartsWith("Startseite", StringComparison.Ordinal)) awin.Show("start");
+                    else foreach (var page in new[] { "brief", "spiele", "3d", "settings", "werkzeuge", "office", "downloads", "medien", "ki", "projects" }) { awin.Show(page); Dispatcher.UIThread.RunJobs(); }
+                    Settle();
+                    found.AddRange(awin.ShellAudit(true, $"{style} {aw}x{ah} {k * 100:0} % {scene}: "));
+                    cases++;
+                    awin.Close();
+                    try { Directory.Delete(ar, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.Error.WriteLine($"Prüfordner bleibt liegen ({ar}): {e.Message}"); }
+                }
+    File.WriteAllLines(outPath, found);
+    Console.WriteLine($"OK {found.Count} Befunde in {cases} Fällen → {outPath}");
+    return;
+}
 if (Environment.GetEnvironmentVariable("TRENDO_LOGO") is { Length: > 0 } logoDir) // Logo C „Gold-Orbit“: Emblem aus der Vorlage, PNGs und trendo.ico
 {
     Directory.CreateDirectory(logoDir);
@@ -97,6 +127,13 @@ if (Environment.GetEnvironmentVariable("TRENDO_TV_DEMO") is { Length: > 0 }) // 
 }
 // Vorschaubilder und Katalog-Lauf schreiben nie in die echten Dokumente: Projektordner liegt im eigenen Temp-Ordner
 { var us = UserSettings.Load(root); if (string.IsNullOrEmpty(us.ProjectsFolder)) { us.ProjectsFolder = Path.Combine(root, "Projekte"); us.Save(root); } }
+// T-0816: Leiste unter Last zeigen – Größe (TRENDO_UI_SCALE=1.3), angeheftete Studios (TRENDO_LEISTE_PINS=10), Web-Apps (TRENDO_LEISTE_WEBAPPS=5)
+if (Environment.GetEnvironmentVariable("TRENDO_UI_SCALE") is { Length: > 0 } uiScale && double.TryParse(uiScale, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var uiScaleV))
+{ var us = UserSettings.Load(root); us.UiScale = uiScaleV; us.Save(root); }
+if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_LEISTE_PINS"), out var leistePins) && leistePins > 0)
+{ var us = UserSettings.Load(root); us.PinnedStudios = [.. StudioCatalog.ById.Keys.Where(StudioCatalog.InOverview).Take(leistePins)]; us.Save(root); }
+if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_LEISTE_WEBAPPS"), out var leisteApps) && leisteApps > 0)
+    foreach (var app in WebApps.Catalog.Take(leisteApps)) WebApps.Install(root, app.Id, core.Audit, Principal.LocalOwner);
 // Immer Testmodus: Katalog und Bilder landen im öffentlichen Repository – nie echte Ordner des Nutzers lesen (z. B. „Zuletzt benutzt“ aus Dokumente).
 var win = new MainWindow(core, new AppOptions(root, null, 0, Page: args.Length > 3 ? args[3] : null, Query: Environment.GetEnvironmentVariable("TRENDO_QUERY"), Isolated: true), new DefaultToolProbe()) { Width = w, Height = h, WindowState = Avalonia.Controls.WindowState.Normal };
 if (Environment.GetEnvironmentVariable("TRENDO_AUTOSAVE") is { Length: > 0 }) win.AutoSaveDocs = true; // T-0686: Speicherstand so zeigen, wie ihn Nutzer sehen (im Render-Lauf ist das automatische Speichern sonst aus)
@@ -147,6 +184,12 @@ if (Environment.GetEnvironmentVariable("TRENDO_KILIB_KIND") is { Length: > 0 } k
 if (Environment.GetEnvironmentVariable("TRENDO_TV_TAB") is { Length: > 0 } tvTab) { win.TvTabForTests = tvTab; win.Show("tv"); }
 if (Environment.GetEnvironmentVariable("TRENDO_TV_LEGAL") is { } tvLegal) { win.TvTabForTests = "mediathek"; win.Show("tv"); var lt = win.TvLegalSearchAsync(tvLegal, tvLegal.Length == 0 ? "Filme" : "Alle", null); var lw = DateTime.UtcNow; while (!lt.IsCompleted && DateTime.UtcNow - lw < TimeSpan.FromSeconds(40)) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(30); } win.Show("tv"); } // Mediatheken mit echter Suche zeigen
 win.Show();
+if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_LEISTE_OPEN"), out var leisteOpen) && leisteOpen > 0) // T-0816: so viele Fenster öffnen (Leiste mit laufenden Programmen)
+{
+    foreach (var page in new[] { "brief", "spiele", "3d", "settings", "werkzeuge", "office", "downloads", "medien", "ki", "projects", "system", "apps" }.Take(leisteOpen))
+    { win.Show(page); for (var i = 0; i < 3; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); } }
+}
+if (Environment.GetEnvironmentVariable("TRENDO_LEISTE_HOVER") is { Length: > 0 } leisteHover) { for (var i = 0; i < 5; i++) Dispatcher.UIThread.RunJobs(); win.DockHoverForTests(leisteHover); } // T-0816: Maus über einem Leisten-Eintrag
 if (Environment.GetEnvironmentVariable("TRENDO_AUDIO_PRO") is { Length: > 0 } auMode) // Audio: Mehrspur-Projekt oder Spektral-Retusche mit erzeugten Tönen
 {
     var ad = Path.Combine(root, "audio-beispiel"); Directory.CreateDirectory(ad);

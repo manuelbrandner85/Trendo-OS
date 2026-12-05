@@ -15,6 +15,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Trendo.App\Trendo.App.csproj" />
     <ProjectReference Include="..\..\src\Trendo.Companion\Trendo.Companion.csproj" />
+    <!-- T-0816 (Gegenprüfung B3): das Render-Werkzeug wird mit den Tests gebaut – die Textprüfung mit echter Schrift (D9) läuft so nie gegen ein fehlendes oder altes Werkzeug -->
+    <ProjectReference Include="..\..\tools\Trendo.Render\Trendo.Render.csproj" ReferenceOutputAssembly="false" Private="false" />
     <Compile Include="..\Trendo.Core.Tests\GeldBeispiele.cs" Link="GeldBeispiele.cs" /><!-- T-0694: gemeinsame Beispiel-Kontoauszüge und pdftotext-Aufruf -->
     <None Include="..\..\requirements.yaml" Link="requirements.yaml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Daten\einfach-vorher-ausgeblendet.txt" CopyToOutputDirectory="PreserveNewest" />

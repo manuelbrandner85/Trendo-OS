@@ -1,0 +1,15 @@
+Mutation N5-name: src/Trendo.App/MainWindow.StartMenu.cs
+- Name = "sm-pins-scroll",
++ (entfernt)
+(Stellen: 1)
+Build: ok
+Tests: Startmenue_Kacheln_geprueft
+
+  Fehler T-0816 N5: Startmenü – die Prüfung erfasst die angehefteten Kacheln (sm-pins-scroll): ganz sichtbar sauber, halb abgeschnitten ein Befund [3 s]
+  Fehlermeldung:
+   Rollbereich des Startmenüs heißt nicht sm-pins-scroll – die Prüfung greift dort nicht
+     at Trendo.App.Tests.T0816Korrektur_Ui.Startmenue_Kacheln_geprueft() in tests\Trendo.App.Tests\T0816KorrekturUiTests.cs:line 612
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 3 s - Trendo.App.Tests.dll (net10.0)
+[xUnit.net 00:00:06.88]     T-0816 N5: Startmenü – die Prüfung erfasst die angehefteten Kacheln (sm-pins-scroll): ganz sichtbar sauber, halb abgeschnitten ein Befund [FAIL]

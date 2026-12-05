@@ -41,7 +41,7 @@ public partial class MainWindow
         Button T(string name, string icon, string tip, Action a, bool hot = false)
         {
             var b = new Button { Name = name, Content = icon, Width = 38, Height = 34, Padding = new Thickness(0), FontSize = 15, CornerRadius = new CornerRadius(6), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
-                Background = hot ? Accent : Brush.Parse("#22FFFFFF"), Foreground = hot ? Brushes.White : Text, BorderThickness = new Thickness(0), IsEnabled = cur is not null || name == "ms-player-play" && _msSel is not null };
+                Background = hot ? Accent : Brush.Parse("#22FFFFFF"), Foreground = hot ? OnAccent : Text, BorderThickness = new Thickness(0), IsEnabled = cur is not null || name == "ms-player-play" && _msSel is not null };
             ToolTip.SetTip(b, tip); b.Click += (_, _) => a(); return b;
         }
         var pp = T("ms-player-play", _mPaused || cur is null ? "▶" : "⏸", "Abspielen / Pause (Leertaste)", () => { _mPage = MS; if (cur is null && _msSel is not null && Songs.Get(_msSel) is { } s) MsPlay(s); else MusicTogglePause(); }, true);

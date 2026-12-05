@@ -1,0 +1,19 @@
+Mutation S9-kern-verschoben: src/Trendo.Core/Shell/Windows.cs
+- if (!w.Moved && w.Y + w.H > AreaH) w.Y = ...
++ if (w.Y + w.H > AreaH) w.Y = ...
+
+src\Trendo.Core\W2\MusicScript.cs(145,48): warning CS8619: Die NULL-Zulässigkeit von Verweistypen im Wert vom Typ "List<MusicScript.Figure?>" entspricht nicht dem Zieltyp "IReadOnlyList<MusicScript.Figure>". [src\Trendo.Core\Trendo.Core.csproj]
+src\Trendo.Core\Wissen\Kurse.cs(218,70): warning CS8602: Dereferenzierung eines möglichen Nullverweises. [src\Trendo.Core\Trendo.Core.csproj]
+  Trendo.Core -> src\Trendo.Core\bin\Release\net10.0\Trendo.Core.dll
+  Trendo.Companion -> src\Trendo.Companion\bin\Release\net10.0\trendo-companion.dll
+  Trendo.CrashProbe -> tests\Trendo.CrashProbe\bin\Release\net10.0\Trendo.CrashProbe.dll
+  Trendo.Core.Tests -> tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+Testlauf für "tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:04.23]     T-0816 (Gegenprüfung S9): ein verschobenes Fenster behält genau seine Lage – auch wenn es unten über die Fläche ragt und nach einem Resize [FAIL]
+  Fehler T-0816 (Gegenprüfung S9): ein verschobenes Fenster behält genau seine Lage – auch wenn es unten über die Fläche ragt und nach einem Resize [< 1 ms]
+  Fehlermeldung:
+   Vorbedingung: das Fenster ragt unten über die Fläche
+  Stapelverfolgung:
+
+Fehler!      : Fehler:     1, erfolgreich:    14, übersprungen:     0, gesamt:    15, Dauer: 111 ms - Trendo.Core.Tests.dll (net10.0)

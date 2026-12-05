@@ -163,7 +163,7 @@ public partial class MainWindow
     private Control PrinterFindCard()
     {
         var sp = new StackPanel { Spacing = 6 };
-        var find = new Button { Name = "print-find", Content = _prSearching ? "Suche …" : "Drucker im Netz finden", Background = Accent, Foreground = Brushes.White, IsEnabled = !_prSearching };
+        var find = new Button { Name = "print-find", Content = _prSearching ? "Suche …" : "Drucker im Netz finden", Background = Accent, Foreground = OnAccent, IsEnabled = !_prSearching };
         find.Click += (_, _) => _ = FindPrinters();
         var setup = new Button { Name = "print-setup", Content = _prSetupOpen ? "Einrichtung schließen" : "Einrichtung (WLAN, Nur LAN, Entwicklermodus)" };
         setup.Click += (_, _) => { _prSetupOpen = !_prSetupOpen; Show("3d-druck"); };

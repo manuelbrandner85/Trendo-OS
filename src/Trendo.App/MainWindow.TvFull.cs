@@ -68,7 +68,7 @@ public partial class MainWindow
         var title = new TextBlock { Name = "tv-full-title", Text = _tvNowTitle?.Text ?? "", Foreground = Brushes.White, FontSize = 16, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 18, 0) };
         Button B(string name, string text, Action a, bool primary = false)
         {
-            var b = new Button { Name = name, Content = text, Foreground = Brushes.White, FontSize = 14, Padding = new Thickness(12, 6), Margin = new Thickness(0, 0, 6, 0), Background = primary ? Accent : Brush.Parse("#33FFFFFF") };
+            var b = new Button { Name = name, Content = text, Foreground = primary ? OnAccent : Brushes.White, FontSize = 14, Padding = new Thickness(12, 6), Margin = new Thickness(0, 0, 6, 0), Background = primary ? Accent : Brush.Parse("#33FFFFFF") };
             b.Click += (_, _) => { a(); TvShowBar(); };
             return b;
         }

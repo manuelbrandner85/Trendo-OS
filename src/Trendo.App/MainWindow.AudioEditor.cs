@@ -309,7 +309,7 @@ public partial class MainWindow
         Button T(string name, string label, string tip, Action act, bool primary = false)
         {
             var b = new Button { Name = name, Content = label, FontSize = 14, MinWidth = 44, Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(8) };
-            if (primary) { b.Background = Accent; b.Foreground = Brushes.White; }
+            if (primary) { b.Background = Accent; b.Foreground = OnAccent; }
             ToolTip.SetTip(b, tip); b.Click += (_, _) => ProgramRun(AUK, act); return b;
         }
         // DAW-Stil (Wunsch 06.11.2026 „Design je Programm“): Transport oben mit Anzeigefeldern wie in Audition/Bitwig
@@ -340,7 +340,7 @@ public partial class MainWindow
     private Control AuProperties(ProgramDocument d)
     {
         var sp = new StackPanel { Spacing = 6 };
-        Button B(string name, string label, Action act, bool primary = false) { var b = new Button { Name = name, Content = label, FontSize = 12, Margin = new Thickness(0, 0, 4, 4) }; if (primary) { b.Background = Accent; b.Foreground = Brushes.White; } b.Click += (_, _) => ProgramRun(AUK, act); return b; }
+        Button B(string name, string label, Action act, bool primary = false) { var b = new Button { Name = name, Content = label, FontSize = 12, Margin = new Thickness(0, 0, 4, 4) }; if (primary) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => ProgramRun(AUK, act); return b; }
         var path = new TextBox { Name = "au-file", PlaceholderText = "Tondatei (WAV oder MP3)" };
         sp.Children.Add(H("Tondatei", 13)); sp.Children.Add(path);
         string Picked() => (path.Text ?? "").Trim().Trim('"') is { Length: > 0 } f ? f : throw new InvalidOperationException("Bitte eine Tondatei wählen.");

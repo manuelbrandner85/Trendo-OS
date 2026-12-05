@@ -1,0 +1,130 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0816 D1: Prüfung erkennt eine Reihe außerhalb der Leiste (Gegenprobe: der Wächter schlägt an) [FAIL]
+      System.InvalidOperationException : Cannot set Name : styled element already styled.
+      Stack Trace:
+           at Avalonia.StyledElement.set_Name(String value)
+        tests\Trendo.App.Tests\T0816LeisteUiTests.cs(99,0): at Trendo.App.Tests.T0816Leiste_Ui.Pruefung_schlaegt_an()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816 D1: zehn offene Fenster – Einträge in der Leiste mit Überlauf, Fenster enden über der Leiste, Infobereich frei(style: "trendo") [FAIL]
+      trendo 1366×768 100 % zehn Fenster: task-brief steht außerhalb der Leiste (208, 741, 231, 25)
+      trendo 1366×768 130 % zehn Fenster: StackPanel ragt über dock-bar (314, 580, 712, 66 außerhalb 208, 571, 667, 84)
+      trendo 1366×768 130 % zehn Fenster: task-brief steht außerhalb der Leiste (208, 542, 231, 25)
+      trendo 1920×1080 100 % zehn Fenster: task-brief steht außerhalb der Leiste (208, 741, 231, 25)
+      trendo 1920×1080 130 % zehn Fenster: StackPanel ragt über dock-bar (314, 580, 712, 66 außerhalb 208, 571, 666, 84)
+      trendo 1920×1080 130 % zehn Fenster: task-brief steht außerhalb der Leiste (208, 542, 231, 25)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816LeisteUiTests.cs(85,0): at Trendo.App.Tests.T0816Leiste_Ui.Zehn_Fenster(String style)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+    T-0816 D1: zehn offene Fenster – Einträge in der Leiste mit Überlauf, Fenster enden über der Leiste, Infobereich frei(style: "windows") [FAIL]
+      windows 1366×768 100 % zehn Fenster: os-task-medien liegt über dem Infobereich oder den Widgets
+      windows 1366×768 100 % zehn Fenster: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1366×768 130 % zehn Fenster: os-toggle-start liegt über dem Infobereich oder den Widgets
+      windows 1366×768 130 % zehn Fenster: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1920×1080 100 % zehn Fenster: os-task-medien liegt über dem Infobereich oder den Widgets
+      windows 1920×1080 100 % zehn Fenster: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1920×1080 130 % zehn Fenster: os-toggle-start liegt über dem Infobereich oder den Widgets
+      windows 1920×1080 130 % zehn Fenster: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816LeisteUiTests.cs(85,0): at Trendo.App.Tests.T0816Leiste_Ui.Zehn_Fenster(String style)
+           at InvokeStub_T0816Leiste_Ui.Zehn_Fenster(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0816 D1: zehn offene Fenster – Einträge in der Leiste mit Überlauf, Fenster enden über der Leiste, Infobereich frei(style: "mac") [FAIL]
+      mac 1366×768 100 % zehn Fenster: Lücke im Dock für os-app-mail
+      mac 1366×768 130 % zehn Fenster: Border ragt über os-dock (1192, 601, 1, 46 außerhalb 0, 590, 1183, 71)
+      mac 1366×768 130 % zehn Fenster: Lücke im Dock für os-app-mail
+      mac 1920×1080 100 % zehn Fenster: Lücke im Dock für os-app-mail
+      mac 1920×1080 130 % zehn Fenster: Border ragt über os-dock (1192, 601, 1, 46 außerhalb 0, 590, 1182, 71)
+      mac 1920×1080 130 % zehn Fenster: Lücke im Dock für os-app-mail
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816LeisteUiTests.cs(85,0): at Trendo.App.Tests.T0816Leiste_Ui.Zehn_Fenster(String style)
+           at InvokeStub_T0816Leiste_Ui.Zehn_Fenster(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0816 D1: Startseite mit 10 Anheftungen (Trendo zusätzlich 5 Web-Apps), 1366 × 768 und 1920 × 1080, Größe 100 und 130 % – nichts ragt über die Leiste, Leiste nicht über den Spalten, keine Mac-Lücken, Windows-Infobereich frei(style: "trendo") [FAIL]
+      trendo 1366×768 100 % Startseite: dock-webapps ragt über dock-bar (1047, 779, 392, 66 außerhalb 208, 770, 1021, 84)
+      trendo 1366×768 100 % Startseite: pinbar-STUDIO-LETTER-01 steht außerhalb der Leiste (208, 741, 231, 25)
+      trendo 1366×768 130 % Startseite: StackPanel ragt über dock-bar (314, 580, 712, 66 außerhalb 208, 571, 667, 84)
+      trendo 1366×768 130 % Startseite: pinbar-STUDIO-LETTER-01 steht außerhalb der Leiste (208, 542, 231, 25)
+      trendo 1920×1080 100 % Startseite: dock-webapps ragt über dock-bar (1047, 779, 392, 66 außerhalb 208, 770, 1020, 84)
+      trendo 1920×1080 100 % Startseite: pinbar-STUDIO-LETTER-01 steht außerhalb der Leiste (208, 741, 231, 25)
+      trendo 1920×1080 130 % Startseite: StackPanel ragt über dock-bar (314, 580, 712, 66 außerhalb 208, 571, 666, 84)
+      trendo 1920×1080 130 % Startseite: pinbar-STUDIO-LETTER-01 steht außerhalb der Leiste (208, 542, 231, 25)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816LeisteUiTests.cs(61,0): at Trendo.App.Tests.T0816Leiste_Ui.Startseite_mit_Anheftungen(String style)
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+    T-0816 D1: Startseite mit 10 Anheftungen (Trendo zusätzlich 5 Web-Apps), 1366 × 768 und 1920 × 1080, Größe 100 und 130 % – nichts ragt über die Leiste, Leiste nicht über den Spalten, keine Mac-Lücken, Windows-Infobereich frei(style: "windows") [FAIL]
+      windows 1366×768 100 % Startseite: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1366×768 130 % Startseite: os-app-office liegt über dem Infobereich oder den Widgets
+      windows 1366×768 130 % Startseite: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1920×1080 100 % Startseite: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1920×1080 130 % Startseite: os-app-office liegt über dem Infobereich oder den Widgets
+      windows 1920×1080 130 % Startseite: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816LeisteUiTests.cs(61,0): at Trendo.App.Tests.T0816Leiste_Ui.Startseite_mit_Anheftungen(String style)
+           at InvokeStub_T0816Leiste_Ui.Startseite_mit_Anheftungen(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0816 D1: Startseite mit 10 Anheftungen (Trendo zusätzlich 5 Web-Apps), 1366 × 768 und 1920 × 1080, Größe 100 und 130 % – nichts ragt über die Leiste, Leiste nicht über den Spalten, keine Mac-Lücken, Windows-Infobereich frei(style: "mac") [FAIL]
+      mac 1366×768 100 % Startseite: Lücke im Dock für os-app-mail
+      mac 1366×768 130 % Startseite: Lücke im Dock für os-app-mail
+      mac 1920×1080 100 % Startseite: Lücke im Dock für os-app-mail
+      mac 1920×1080 130 % Startseite: Lücke im Dock für os-app-mail
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816LeisteUiTests.cs(61,0): at Trendo.App.Tests.T0816Leiste_Ui.Startseite_mit_Anheftungen(String style)
+           at InvokeStub_T0816Leiste_Ui.Startseite_mit_Anheftungen(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0816 D9: kein abgeschnittener Text in Leiste, Seitenleiste und Startseite – echte Schrift (Render-Werkzeug), alle Stile, 1366 × 768 und 1920 × 1080, Größe 100/130 % [FAIL]
+      40 Befunde:
+      trendo 1366x768 100 % Startseite: dock-trash ragt über dock-bar (1460, 779, 72, 66 außerhalb 208, 770, 1321, 84)
+      trendo 1366x768 100 % Startseite: pinbar-STUDIO-LETTER-01 steht außerhalb der Leiste (208, 741, 136, 25)
+      trendo 1366x768 100 % zehn Fenster: dock-trash ragt über dock-bar (1460, 779, 72, 66 außerhalb 208, 770, 1321, 84)
+      trendo 1366x768 100 % zehn Fenster: task-brief steht außerhalb der Leiste (208, 741, 136, 25)
+      trendo 1366x768 130 % Startseite: dock-webapps ragt über dock-bar (1047, 580, 392, 66 außerhalb 208, 571, 967, 84)
+      trendo 1366x768 130 % Startseite: pinbar-STUDIO-LETTER-01 steht außerhalb der Leiste (208, 542, 136, 25)
+      trendo 1366x768 130 % zehn Fenster: dock-webapps ragt über dock-bar (1047, 580, 392, 66 außerhalb 208, 571, 967, 84)
+      trendo 1366x768 130 % zehn Fenster: task-brief steht außerhalb der Leiste (208, 542, 136, 25)
+      trendo 1920x1080 100 % Startseite: dock-trash ragt über dock-bar (1460, 779, 72, 66 außerhalb 208, 770, 1320, 84)
+      trendo 1920x1080 100 % Startseite: pinbar-STUDIO-LETTER-01 steht außerhalb der Leiste (208, 741, 136, 25)
+      trendo 1920x1080 100 % zehn Fenster: dock-trash ragt über dock-bar (1460, 779, 72, 66 außerhalb 208, 770, 1320, 84)
+      trendo 1920x1080 100 % zehn Fenster: task-brief steht außerhalb der Leiste (208, 741, 136, 25)
+      trendo 1920x1080 130 % Startseite: dock-webapps ragt über dock-bar (1047, 580, 392, 66 außerhalb 208, 571, 966, 84)
+      trendo 1920x1080 130 % Startseite: pinbar-STUDIO-LETTER-01 steht außerhalb der Leiste (208, 542, 136, 25)
+      trendo 1920x1080 130 % zehn Fenster: dock-webapps ragt über dock-bar (1047, 580, 392, 66 außerhalb 208, 571, 966, 84)
+      trendo 1920x1080 130 % zehn Fenster: task-brief steht außerhalb der Leiste (208, 542, 136, 25)
+      windows 1366x768 100 % Startseite: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1366x768 100 % zehn Fenster: os-task-projects liegt über dem Infobereich oder den Widgets
+      windows 1366x768 100 % zehn Fenster: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1366x768 130 % Startseite: os-app-security liegt über dem Infobereich oder den Widgets
+      windows 1366x768 130 % Startseite: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1366x768 130 % zehn Fenster: os-toggle-start liegt über dem Infobereich oder den Widgets
+      windows 1366x768 130 % zehn Fenster: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1920x1080 100 % Startseite: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1920x1080 100 % zehn Fenster: os-task-projects liegt über dem Infobereich oder den Widgets
+      windows 1920x1080 100 % zehn Fenster: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1920x1080 130 % Startseite: os-app-security liegt über dem Infobereich oder den Widgets
+      windows 1920x1080 130 % Startseite: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      windows 1920x1080 130 % zehn Fenster: os-toggle-start liegt über dem Infobereich oder den Widgets
+      windows 1920x1080 130 % zehn Fenster: Taskleiste ist durchsichtig (Deckkraft 235/255)
+      mac 1366x768 100 % Startseite: Lücke im Dock für os-app-mail
+      mac 1366x768 100 % zehn Fenster: Lücke im Dock für os-app-mail
+      mac 1366x768 130 % Startseite: Lücke im Dock für os-app-mail
+      mac 1366x768 130 % zehn Fenster: Border ragt über os-dock (1192, 601, 1, 46 außerhalb 0, 590, 1183, 71)
+      mac 1366x768 130 % zehn Fenster: Lücke im Dock für os-app-mail
+      mac 1920x1080 100 % Startseite: Lücke im Dock für os-app-mail
+      mac 1920x1080 100 % zehn Fenster: Lücke im Dock für os-app-mail
+      mac 1920x1080 130 % Startseite: Lücke im Dock für os-app-mail
+      mac 1920x1080 130 % zehn Fenster: Border ragt über os-dock (1192, 601, 1, 46 außerhalb 0, 590, 1182, 71)
+      mac 1920x1080 130 % zehn Fenster: Lücke im Dock für os-app-mail
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816LeisteUiTests.cs(127,0): at Trendo.App.Tests.T0816Leiste_Ui.Texte_echte_Schrift()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '32a03dcabdef692214c8757f3d430e8f7d070b388be29bc670335924ad904793')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 10, Errors: 0, Failed: 8, Skipped: 0, Not Run: 0, Time: 204,354s

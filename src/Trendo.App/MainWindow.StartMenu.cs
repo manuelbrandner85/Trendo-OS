@@ -25,7 +25,7 @@ public partial class MainWindow
         if (_windowGroups.TryGetValue("doku-pdf", out var doku)) _windowGroups["office"] = doku;
         _startMenu.Width = 980; _startMenu.MaxHeight = 680; _startMenu.Background = GlassStrong; _startMenu.BorderBrush = Edge; _startMenu.BorderThickness = new Thickness(1);
         _startMenu.CornerRadius = new CornerRadius(22); _startMenu.Padding = new Thickness(16); _startMenu.BoxShadow = BoxShadows.Parse("0 24 60 0 #88000000");
-        _startMenu.HorizontalAlignment = HorizontalAlignment.Center; _startMenu.VerticalAlignment = VerticalAlignment.Center; _startMenu.Margin = new Thickness(0, 0, 0, 24);
+        _startMenu.HorizontalAlignment = HorizontalAlignment.Center; _startMenu.VerticalAlignment = VerticalAlignment.Bottom; _startMenu.Margin = new Thickness(0, 8, 0, 8); // T-0816 (D1): wie bei Windows 11 über der Leiste, nicht über ihr
         _startMenu.ZIndex = 1000;
         _smSearch.Height = 40; _smSearch.FontSize = 14; _smSearch.Background = Brushes.Transparent; _smSearch.BorderThickness = new Thickness(0); _smSearch.VerticalContentAlignment = VerticalAlignment.Center;
         _smSearch.TextChanged += (_, _) => FillStartMenu();
@@ -34,11 +34,11 @@ public partial class MainWindow
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { new Border { Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, Child = Ico(Mdi.Magnify, 16, Muted) }, Pos(_smSearch, 1) } } };
         var cols = new Grid { ColumnDefinitions = new ColumnDefinitions("200,*,210") };
         cols.Children.Add(_smCats);
-        var mid = new ScrollViewer { Content = _smBody, Margin = new Thickness(8, 0, 8, 0) };
+        var mid = new ScrollViewer { Name = "sm-pins-scroll", Content = _smBody, Margin = new Thickness(8, 0, 8, 0) };
         Grid.SetColumn(mid, 1); cols.Children.Add(mid);
         var user = SmUserColumn(); Grid.SetColumn(user, 2); cols.Children.Add(user);
         _startMenu.Child = new DockPanel { Children = { Top(search), cols } };
-        if (_center.Parent is Grid body) { Grid.SetColumnSpan(_startMenu, Math.Max(1, body.ColumnDefinitions.Count)); Grid.SetRowSpan(_startMenu, 2); body.Children.Add(_startMenu); }
+        if (_center.Parent is Grid body) { Grid.SetColumnSpan(_startMenu, Math.Max(1, body.ColumnDefinitions.Count)); Grid.SetRowSpan(_startMenu, 1); body.Children.Add(_startMenu); }
         AddHandler(KeyDownEvent, (_, e) =>
         {
             if (e.Key is Key.LWin or Key.RWin) { ToggleStartMenu(); e.Handled = true; }
@@ -77,7 +77,7 @@ public partial class MainWindow
     /// <summary>Startknopf ganz links in der Taskleiste (Logo A „Obsidian-Kachel“).</summary>
     private Button StartButton()
     {
-        var b = new Button { Name = "start-button", Width = 50, Height = 50, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Content = Logo(38) };
+        var b = new Button { Name = "start-button", Width = 48, Height = 48, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Content = Logo(38) };
         ToolTip.SetTip(b, "Start"); Avalonia.Automation.AutomationProperties.SetName(b, "Start");
         // Dock liegt am unteren Rand: Hinweis über dem Knopf, nie darauf
         ToolTip.SetPlacement(b, PlacementMode.Top); ToolTip.SetVerticalOffset(b, -6);
@@ -154,11 +154,30 @@ public partial class MainWindow
     /// <summary>Symbol aus der zentralen Studio-Symbolkarte (StudioIcons), sonst keins.</summary>
     private static Control? IconFor(string? studioId, double size) => StudioIcons.For(studioId) is { } i ? Ico(i.Path, size, Grad(i.C1, i.C2)) : null;
 
+    /// <summary>Gegenprüfung S6: ruhiges, einfarbiges Studio-Symbol (wie in der Leiste) für Karte „Angeheftet“, Startmenü und Fenstertitel.</summary>
+    private static Control CalmGlyph(string? studioId, double size) =>
+        StudioIcons.For(studioId) is { } i ? Ico(i.Path, size, CalmInk) : Ico(Mdi.FileDocumentOutline, size, CalmInk);
+    private static IBrush CalmInk => Brush.Parse(C("#FFD9DADD", "#FF3A3B40"));
+
+    /// <summary>Gegenprüfung B1: Namen in Kacheln brechen nur zwischen Wörtern um. Ist ein einzelnes Wort breiter als die Kachel („Präsentationen“),
+    /// wird die Schrift so weit verkleinert (höchstens bis 9 pt), dass es ganz passt – gemessen erst im Fenster, mit der dort geltenden Schrift.</summary>
+    internal static void WholeWords(TextBlock t, double width)
+    {
+        void Fit()
+        {
+            var probe = new TextBlock { FontSize = t.FontSize, FontWeight = t.FontWeight, FontFamily = t.FontFamily, FontStyle = t.FontStyle };
+            double widest = 0;
+            foreach (var w in (t.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)) { probe.Text = w; probe.Measure(Size.Infinity); widest = Math.Max(widest, probe.DesiredSize.Width); }
+            if (widest > width) t.FontSize = Math.Max(9, Math.Floor(t.FontSize * width / widest * 10) / 10);
+        }
+        t.AttachedToVisualTree += (_, _) => Fit();
+    }
+
     private Button SmItem(string name, string text, string? sub, Func<Task> go, string? studioId = null)
     {
         var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = text, Foreground = Text, FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis } } };
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        if (IconFor(studioId, 18) is { } ic) row.Children.Add(ic);
+        if (studioId is not null && StudioIcons.For(studioId) is not null) row.Children.Add(CalmGlyph(studioId, 18));
         row.Children.Add(lines);
         var b = new Button { Name = name, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 5), Content = row };
         if (sub is not null) lines.Children.Add(new TextBlock { Text = sub, Foreground = Muted, FontSize = 11 });
@@ -171,7 +190,7 @@ public partial class MainWindow
     {
         var name = string.IsNullOrWhiteSpace(_settings.Name) ? "Lokaler Besitzer" : _settings.Name;
         var sp = new StackPanel { Spacing = 6, Margin = new Thickness(8, 0, 0, 0) };
-        sp.Children.Add(new Border { Width = 64, Height = 64, CornerRadius = new CornerRadius(32), Background = Brush.Parse("#332F6BFF"), HorizontalAlignment = HorizontalAlignment.Center, Child = Ico(Mdi.AccountCircleOutline, 36, Brushes.White) });
+        sp.Children.Add(new Border { Width = 64, Height = 64, CornerRadius = new CornerRadius(32), Background = Brush.Parse(C("#26FFFFFF", "#14000000")), HorizontalAlignment = HorizontalAlignment.Center, Child = Ico(Mdi.AccountCircleOutline, 36, CalmInk) }); // D4: kein Blau
         sp.Children.Add(new TextBlock { Text = name, Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 8) });
         Button Act(string n, string label, string icon, Action a, string? color = null)
         {
@@ -197,7 +216,7 @@ public partial class MainWindow
         void Cat(string id, string label, string icon)
         {
             var on = _smFilter == id && string.IsNullOrWhiteSpace(_smSearch.Text);
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Ico(icon, 16, Text), new TextBlock { Text = label, Foreground = Text, FontSize = 13, VerticalAlignment = VerticalAlignment.Center } } };
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Ico(icon, 16, on ? OnAccent : Text), new TextBlock { Text = label, Foreground = on ? OnAccent : Text, FontSize = 13, VerticalAlignment = VerticalAlignment.Center } } };
             var b = new Button { Name = "sm-cat-" + id.Replace(':', '-').Replace(' ', '-').Replace('&', '-'), Content = row, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(10, 7), Background = on ? Accent : Brushes.Transparent, Foreground = Text, CornerRadius = new CornerRadius(10) };
             Avalonia.Automation.AutomationProperties.SetName(b, label);
             b.Click += (_, _) => { _smFilter = id; if (!string.IsNullOrEmpty(_smSearch.Text)) _smSearch.Text = ""; else FillStartMenu(); };
@@ -272,8 +291,10 @@ public partial class MainWindow
 
     private Control PinTile(string id, string name)
     {
-        var icon = new Border { Width = 52, Height = 52, CornerRadius = new CornerRadius(14), Background = Brush.Parse(C("#334A4A4A", "#E6FFFFFF")), HorizontalAlignment = HorizontalAlignment.Center, Child = IconFor(id, 28) ?? Ico(Mdi.FileDocumentOutline, 28, Accent) };
-        var stack = new StackPanel { Width = 96, Spacing = 4, Children = { icon, new TextBlock { Text = name, Foreground = Text, FontSize = 11, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxHeight = 32 } } };
+        var icon = new Border { Width = 52, Height = 52, CornerRadius = new CornerRadius(14), Background = Brush.Parse(C("#334A4A4A", "#E6FFFFFF")), HorizontalAlignment = HorizontalAlignment.Center, Child = CalmGlyph(id, 28) ?? Ico(Mdi.FileDocumentOutline, 28, Accent) };
+        var tileName = new TextBlock { Text = name, Foreground = Text, FontSize = 11, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap }; // Gegenprüfung B1: ganzer Name, kein Abschneiden
+        WholeWords(tileName, 96);
+        var stack = new StackPanel { Width = 96, Spacing = 4, Children = { icon, tileName } };
         if (UnavailableHint(id) is { } hint) stack.Children.Add(new TextBlock { Text = hint, Foreground = Muted, FontSize = 10, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap });
         var b = new Button { Name = "sm-pin-" + id, Background = Brushes.Transparent, Padding = new Thickness(4), Margin = new Thickness(4), Content = stack };
         Avalonia.Automation.AutomationProperties.SetName(b, name);

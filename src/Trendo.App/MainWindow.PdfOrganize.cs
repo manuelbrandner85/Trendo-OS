@@ -138,7 +138,7 @@ public partial class MainWindow
         Button B(string name, string label, Action go, bool on = true, bool primary = false)
         {
             var b = new Button { Name = name, Content = label, Margin = new Thickness(0, 0, 5, 5), Padding = new Thickness(10, 4), IsEnabled = on };
-            if (primary) { b.Background = Accent; b.Foreground = Brushes.White; }
+            if (primary) { b.Background = Accent; b.Foreground = OnAccent; }
             b.Click += (_, _) => { go(); Show("pdf"); }; return b;
         }
         var info = new TextBlock { Name = "pdf-org-info", Foreground = GoldText(), FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 5) };

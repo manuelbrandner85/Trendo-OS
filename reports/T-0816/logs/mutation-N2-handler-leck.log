@@ -1,0 +1,17 @@
+Mutation N2-handler-leck: src/Trendo.App/MainWindow.Shell.cs
+- if (!_pinsSizeHooked)
++ if (true)
+(Stellen: 1)
+Build: ok
+Tests: Angeheftet_kein_Handler_Leck
+
+  Fehler T-0816 N2: Karte „Angeheftet“ mehrfach neu aufgebaut – ein Größenwechsel der Liste passt die linke Spalte genau einmal ein (kein Handler-Leck) [4 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   5
+     at Trendo.App.Tests.T0816Korrektur_Ui.Angeheftet_kein_Handler_Leck() in tests\Trendo.App.Tests\T0816KorrekturUiTests.cs:line 571
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 4 s - Trendo.App.Tests.dll (net10.0)
+[xUnit.net 00:00:12.68]     T-0816 N2: Karte „Angeheftet“ mehrfach neu aufgebaut – ein Größenwechsel der Liste passt die linke Spalte genau einmal ein (kein Handler-Leck) [FAIL]

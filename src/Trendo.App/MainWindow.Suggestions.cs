@@ -26,7 +26,7 @@ public partial class MainWindow
         foreach (var (s, yes) in open)
         {
             var key = s.Key; var n = i++;
-            var ja = new Button { Name = $"sugg-yes-{n}", Content = "Ja", Background = Accent, Foreground = Brushes.White, Padding = new Thickness(14, 4), Margin = new Thickness(0, 0, 6, 0) };
+            var ja = new Button { Name = $"sugg-yes-{n}", Content = "Ja", Background = Accent, Foreground = OnAccent, Padding = new Thickness(14, 4), Margin = new Thickness(0, 0, 6, 0) };
             var nein = new Button { Name = $"sugg-no-{n}", Content = "Nein", Padding = new Thickness(12, 4) };
             ja.Click += (_, _) => { SuggestionDone(key); _core.Audit.Append(Principal.LocalOwner.Name, "suggest.yes", key); yes(); Show(page); };
             nein.Click += (_, _) => { SuggestionDone(key); _core.Audit.Append(Principal.LocalOwner.Name, "suggest.no", key); Show(page); };

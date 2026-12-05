@@ -237,7 +237,7 @@ public partial class MainWindow
         var kiSatz = new TextBox { Name = "wf-ki-prompt", Text = _wfKiSatz, AcceptsReturn = false, TextWrapping = TextWrapping.Wrap, IsEnabled = !_wfKiBusy,
             PlaceholderText = "Zum Beispiel: Jeden Freitag um 17 Uhr meine Dokumente als ZIP sichern" };
         var kiGo = new Button { Name = "wf-ki-anlegen", Content = _wfKiBusy ? "Die KI baut den Ablauf …" : "Ablauf aus dem Satz anlegen", IsEnabled = !_wfKiBusy, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
-        if (Workflows.All().Count == 0) { kiGo.Background = Accent; kiGo.Foreground = Brushes.White; }
+        if (Workflows.All().Count == 0) { kiGo.Background = Accent; kiGo.Foreground = OnAccent; }
         kiSatz.TextChanged += (_, _) => _wfKiSatz = kiSatz.Text ?? "";
         kiSatz.KeyDown += async (_, e) => { if (e.Key == Avalonia.Input.Key.Enter) { e.Handled = true; await WfFromSentenceAsync(kiSatz.Text ?? ""); } };
         kiGo.Click += async (_, _) => await WfFromSentenceAsync(kiSatz.Text ?? "");
@@ -339,7 +339,7 @@ public partial class MainWindow
         foreach (var (pro, label) in new[] { (false, "Trendo-Abläufe"), (true, "n8n und Node-RED") })
         {
             var on = WfPro == pro; var pp = pro;
-            var mb = new Button { Name = pro ? "wf-mode-pro" : "wf-mode-simple", Content = label, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(14), Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text };
+            var mb = new Button { Name = pro ? "wf-mode-pro" : "wf-mode-simple", Content = label, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(14), Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text };
             mb.Click += (_, _) => { WfPro = pp; if (pp) _ = N8nRefresh(); Show("ablaeufe"); };
             mode.Children.Add(mb);
         }
@@ -436,7 +436,7 @@ public partial class MainWindow
             var r = probe.Steps.FirstOrDefault(x => x.Step == i);
             return r is null ? ("– nicht erreicht", "#94A3B8") : r.Ok ? ("✓ " + r.Summary, r.Count == 0 ? "#CBD5E1" : "#86EFAC") : ("✕ " + r.Summary, "#FCA5A5");
         }
-        var probeBtn = new Button { Name = "wf-probe", Content = probing ? "Probelauf läuft …" : "Probelauf mit Anzeige", IsEnabled = !probing, Background = Accent, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 10) };
+        var probeBtn = new Button { Name = "wf-probe", Content = probing ? "Probelauf läuft …" : "Probelauf mit Anzeige", IsEnabled = !probing, Background = Accent, Foreground = OnAccent, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 10) };
         probeBtn.Click += async (_, _) => await WfProbeRun(w);
         flow.Children.Add(probeBtn);
         Border Node(string name, int idx, string icon, string title, string sub, string c1, bool selected, string? badge = null, string badgeColor = "#CFE0F5", bool live = false)
@@ -513,7 +513,7 @@ public partial class MainWindow
             var days = new TextBox { Name = "wf-edit-days", Text = WorkflowSentence.DaysText(w.Days), PlaceholderText = "leer = jeden Tag, sonst z. B. Mo, Fr" }; // T-0742: Bedingung
             var every = new TextBox { Name = "wf-edit-every", Text = w.EveryMinutes.ToString() };
             var folder = new TextBox { Name = "wf-edit-folder", Text = w.WatchFolder, PlaceholderText = "Ordner, der beobachtet wird" }; var pat = new TextBox { Name = "wf-edit-watch", Text = w.WatchPattern };
-            var save = new Button { Name = "wf-edit-save", Content = "Übernehmen", Background = Accent, Foreground = Brushes.White };
+            var save = new Button { Name = "wf-edit-save", Content = "Übernehmen", Background = Accent, Foreground = OnAccent };
             save.Click += (_, _) => WfChange(w, x =>
             {
                 if ((name.Text ?? "").Trim().Length == 0) throw new InvalidOperationException("Bitte einen Namen eintragen.");
@@ -537,7 +537,7 @@ public partial class MainWindow
             var to = new TextBox { Name = "wf-edit-to", Text = s.To, PlaceholderText = "Nach (Ordner/Datei), {datum} erlaubt" };
             var pat = new TextBox { Name = "wf-edit-pattern", Text = s.Pattern, PlaceholderText = "Muster, z. B. *.pdf" };
             var text = new TextBox { Name = "wf-edit-text", Text = s.Text, AcceptsReturn = true, MinHeight = 50, TextWrapping = TextWrapping.Wrap, PlaceholderText = "Text (für „Textdatei schreiben“)" };
-            var save = new Button { Name = "wf-edit-save", Content = "Übernehmen", Background = Accent, Foreground = Brushes.White };
+            var save = new Button { Name = "wf-edit-save", Content = "Übernehmen", Background = Accent, Foreground = OnAccent };
             save.Click += (_, _) => WfChange(w, x => x.Steps[idx] = new WfStep { Kind = (StepKind)Math.Max(0, kind.SelectedIndex), From = from.Text?.Trim() ?? "", To = to.Text?.Trim() ?? "", Pattern = string.IsNullOrWhiteSpace(pat.Text) ? "*" : pat.Text.Trim(), Text = text.Text ?? "" }, $"Schritt {idx + 1} geändert.");
             var up = new Button { Name = "wf-edit-up", Content = "↑", IsEnabled = idx > 0 }; up.Click += (_, _) => WfMoveStep(w, idx, idx - 1);
             var down = new Button { Name = "wf-edit-down", Content = "↓", IsEnabled = idx < w.Steps.Count - 1 }; down.Click += (_, _) => WfMoveStep(w, idx, idx + 1);

@@ -527,7 +527,7 @@ public partial class MainWindow
             {
                 var on = ArtSelMode == id; var mid = id;
                 var mb = new Button { Name = "art-sel-mode-" + id, Content = icon, Width = 30, Height = 28, Padding = new Thickness(0), FontSize = 14, Margin = new Thickness(2, 0, 0, 0), HorizontalContentAlignment = HorizontalAlignment.Center,
-                    Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
+                    Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
                 ToolTip.SetTip(mb, tip); mb.Click += (_, _) => { ArtSelMode = mid; Show(ArtKey); }; bar.Children.Add(mb);
             }
             if (ArtSelection(d) is not null)
@@ -601,7 +601,7 @@ public partial class MainWindow
         Button B(string name, string label, Action a, bool primary = false)
         {
             var b = new Button { Name = name, Content = label, FontSize = 12, Margin = new Thickness(0, 0, 4, 4) };
-            if (primary) { b.Background = Accent; b.Foreground = Brushes.White; }
+            if (primary) { b.Background = Accent; b.Foreground = OnAccent; }
             b.Click += (_, _) => ProgramRun(ArtKey, a); return b;
         }
         ComboBox Combo(string name, IEnumerable<(string Id, string Name)> items, string current, Action<string> set)
@@ -662,7 +662,7 @@ public partial class MainWindow
             lk.Click += (_, _) => ProgramRun(ArtKey, () => ArtLayerProp(d, id, l.Locked ? "Entsperren" : "Sperren", o => o["locked"] = !l.Locked));
             var pick = new Button { Name = $"art-layer-{i}", Content = l.Name + (l.Blend != "normal" ? "  · " + PaintBlend.Modes.First(m => m.Id == l.Blend).Name : "") + (l.Opacity < 0.999 ? $"  · {l.Opacity * 100:0} %" : ""),
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, FontSize = 12 };
-            if (on) { pick.Background = Accent; pick.Foreground = Brushes.White; }
+            if (on) { pick.Background = Accent; pick.Foreground = OnAccent; }
             pick.Click += (_, _) => { d.Data["active"] = id; Show(ArtKey); }; // Auswahl ist kein Bearbeitungsschritt
             var row = new DockPanel { Margin = new Thickness(0, 0, 0, 2), Children = { eye, lk, pick } };
             DockPanel.SetDock(eye, Avalonia.Controls.Dock.Left); DockPanel.SetDock(lk, Avalonia.Controls.Dock.Left);

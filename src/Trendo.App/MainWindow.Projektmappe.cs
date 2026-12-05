@@ -39,7 +39,7 @@ public partial class MainWindow
         // ── links: Projekte ──
         var left = new StackPanel { Name = "proj-list", Spacing = 4 };
         var id = new TextBox { Name = "txt-project-id", PlaceholderText = "Name, z. B. Urlaub 2026", FontSize = 12.5 };
-        var create = new Button { Name = "btn-create-project", Content = "＋ Projekt anlegen", Background = Accent, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var create = new Button { Name = "btn-create-project", Content = "＋ Projekt anlegen", Background = Accent, Foreground = OnAccent, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
         var msg = P(_projMsg); msg.Name = "txt-project-msg";
         create.Click += (_, _) =>
         {

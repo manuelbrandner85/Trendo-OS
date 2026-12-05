@@ -70,7 +70,7 @@ public partial class MainWindow
         }
         var run = new Button { Name = "au-qa-run", Content = "Prüfen" };
         run.Click += (_, _) => ProgramRun(AUK, () => { Save(); AuQa(d); });
-        var rel = new Button { Name = "au-release-run", Content = "Freigeben (WAV + Prüfbericht)", Background = Accent, Foreground = Brushes.White };
+        var rel = new Button { Name = "au-release-run", Content = "Freigeben (WAV + Prüfbericht)", Background = Accent, Foreground = OnAccent };
         rel.Click += (_, _) => ProgramRun(AUK, () => { Save(); AuRelease(d); });
         sp.Children.Add(new WrapPanel { Children = { run, new Border { Width = 6 }, rel } });
         if (AuQaLast is { } r)

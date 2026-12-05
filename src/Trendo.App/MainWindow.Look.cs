@@ -17,7 +17,7 @@ public sealed partial class MainWindow
 {
     private readonly Image _wallImg = new() { Name = "wallpaper" };
     private readonly Image _blurImg = new();
-    private string _wallName = "orbit";
+    private string _wallName = "graphit";
     private bool _reopening;
     private readonly StackPanel _hintHost = new() { Name = "hint-host" };
 
@@ -55,6 +55,16 @@ public sealed partial class MainWindow
     internal static IBrush PageSurface => Brush.Parse(C("#F21A1A1A", "#F7F4F7FC"));
     /// <summary>V-17 (T-0700): Schrift auf einer gewählten (goldenen) Kachel – dunkel, damit sie lesbar bleibt (vorher Gold auf Gold).</summary>
     internal static readonly IBrush OnGold = Brush.Parse("#FF1B1B1B"); // T-0788: unveränderlich – darf in jedem Thread entstehen (ClaudeRunProcess löst den statischen Aufbau von MainWindow auch außerhalb der Oberfläche aus)
+    /// <summary>T-0816 (D2): Schrift auf der Akzentfläche (Gold-Knöpfe, gewählte Einträge). Gemessen statt geraten: dunkel, solange das mindestens 4,5 : 1 ergibt
+    /// (Gold #B38B22: 5,6 : 1 statt 3,1 : 1 mit Weiß), sonst die stärkere Farbe – gilt auch für die anderen wählbaren Akzente.</summary>
+    internal static IBrush OnAccent => Accent is ISolidColorBrush { Color: var c } ? Trendo.Core.Sys.A11y.TextOn($"#{c.R:X2}{c.G:X2}{c.B:X2}") switch
+    {
+        Trendo.Core.Sys.A11y.OnAccentDark => OnGold,
+        "#000000" => OnBlack,
+        _ => OnWhite,
+    } : OnGold;
+    static readonly IBrush OnBlack = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Colors.Black);
+    static readonly IBrush OnWhite = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Colors.White);
     internal static readonly IBrush OnGoldMuted = Brush.Parse("#C21B1B1B"); // T-0788: unveränderlich – darf in jedem Thread entstehen (ClaudeRunProcess löst den statischen Aufbau von MainWindow auch außerhalb der Oberfläche aus)
 
     /// <summary>Für Tests: statt Windows zu fragen, ob es hell eingestellt ist.</summary>
@@ -119,6 +129,7 @@ public sealed partial class MainWindow
 
     private void InitLook(Grid root, AppOptions opt)
     {
+        CalmLook.HookSurfaceChanges(); // T-0816 (Gegenprüfung B2): Auswahl- und Akzentwechsel ohne Seitenwechsel
         _showMap["settings"] = SettingsView;
         if (EffectiveTheme(_settings.Theme) == "hell") RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         // „Wie Windows“: stellt Windows auf hell oder dunkel um, zieht Trendo mit
@@ -279,8 +290,8 @@ public sealed partial class MainWindow
         foreach (var (id, label, hint) in new[] { ("trendo", "Trendo", "Trendo-Desktop mit Gold, Seitenspalten und Dock"), ("windows", "Wie Windows 11", "Taskleiste unten mittig, Startmenü, Widgets"), ("mac", "Wie macOS", "Menüleiste oben, Dock, Launchpad, Spotlight"), ("linux", "Wie Linux (GNOME)", "Leiste oben, Aktivitäten-Übersicht, Dash") })
         {
             var on = _settings.Style == id;
-            var b = new Button { Name = "style-" + id, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1),
-                Content = new StackPanel { Children = { new TextBlock { Text = (on ? "• " : "") + label, FontWeight = FontWeight.SemiBold, Foreground = Text }, new TextBlock { Text = hint, FontSize = 11, Foreground = Muted } } } };
+            var b = new Button { Name = "style-" + id, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1),
+                Content = new StackPanel { Children = { new TextBlock { Text = (on ? "• " : "") + label, FontWeight = FontWeight.SemiBold, Foreground = on ? OnAccent : Text }, new TextBlock { Text = hint, FontSize = 11, Foreground = on ? OnAccent : Muted } } } };
             var sid = id; b.Click += (_, _) => { _settings.Style = sid; SaveSettings(); ApplyTheme(_settings); _core.Audit.Append(Principal.LocalOwner.Name, "look.style", sid); Reopen("settings"); };
             styles.Children.Add(b);
         }
@@ -288,7 +299,7 @@ public sealed partial class MainWindow
         foreach (var (id, label) in new[] { ("dunkel", "Dunkel Premium"), ("hell", "Hell"), ("system", "Wie Windows (hell/dunkel)"), ("kontrast", "Hoher Kontrast") })
         {
             var on = _settings.Theme == id;
-            var b = new Button { Name = "theme-" + id, Content = (on ? "• " : "") + label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+            var b = new Button { Name = "theme-" + id, Content = (on ? "• " : "") + label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
             b.Click += (_, _) => { _settings.Theme = id; Reopen("settings"); };
             themes.Children.Add(b);
         }
@@ -299,6 +310,7 @@ public sealed partial class MainWindow
         foreach (var (id, label) in AccentChoices)
         {
             var b = new Button { Name = "accent-" + label.ToLowerInvariant(), Width = 34, Height = 34, Margin = new Thickness(0, 0, 8, 8), CornerRadius = new CornerRadius(17), Background = Brush.Parse(id),
+                Foreground = Brush.Parse(Trendo.Core.Sys.A11y.TextOn(id)), // D2: Fokus- und Hover-Schrift der Farbfläche passend gemessen (kein Inhalt, aber Vorlage)
                 BorderBrush = Brushes.White, BorderThickness = new Thickness(!_settings.AccentFromWallpaper && _settings.Accent == id ? 3 : 0) };
             ToolTip.SetTip(b, label); Avalonia.Automation.AutomationProperties.SetName(b, "Akzentfarbe " + label);
             b.Click += (_, _) => { _settings.Accent = id; _settings.AccentFromWallpaper = false; Reopen("settings"); };
@@ -309,7 +321,7 @@ public sealed partial class MainWindow
         sections.Children.Add(Section("farbe", "Akzentfarbe", new StackPanel { Spacing = 6, Children = { colors, auto } }));
 
         var walls = new WrapPanel();
-        foreach (var (id, label) in new[] { ("gold-orbit", "Gold-Orbit"), ("orbit", "Orbit"), ("abendrot", "Abendrot"), ("bergsee-nacht", "Bergsee"), ("polarlicht", "Polarlicht"), ("wellen", "Wellen"), ("morgen", "Morgen") })
+        foreach (var (id, label) in new[] { ("graphit", "Graphit (ruhig)"), ("gold-orbit", "Gold-Orbit"), ("orbit", "Orbit"), ("abendrot", "Abendrot"), ("bergsee-nacht", "Bergsee"), ("polarlicht", "Polarlicht"), ("wellen", "Wellen"), ("morgen", "Morgen") })
         {
             var on = !_settings.WallpaperByTime && _settings.Wallpaper == id;
             var b = new Button { Name = "wall-" + id, Margin = new Thickness(0, 0, 10, 10), Padding = new Thickness(3), BorderBrush = on ? Accent : Brushes.Transparent, BorderThickness = new Thickness(2), Background = Brushes.Transparent, CornerRadius = new CornerRadius(8),
@@ -327,7 +339,7 @@ public sealed partial class MainWindow
         foreach (var (id, label) in new[] { ("auto", "Automatisch"), ("hoch", "Volle Effekte"), ("sparsam", "Sparsam (Raspberry Pi)") })
         {
             var on = _settings.PowerProfile == id;
-            var b = new Button { Name = "power-" + id, Content = (on ? "• " : "") + label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+            var b = new Button { Name = "power-" + id, Content = (on ? "• " : "") + label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
             b.Click += (_, _) => { _settingsSection = "bedienung"; _settings.PowerProfile = id; Reopen("settings"); };
             power.Children.Add(b);
         }
@@ -337,7 +349,7 @@ public sealed partial class MainWindow
         foreach (var (v, label) in new[] { (1.0, "Normal"), (1.15, "Groß"), (1.3, "Sehr groß") })
         {
             var on = Math.Abs(_settings.UiScale - v) < 0.01;
-            var b = new Button { Name = "size-" + (int)(v * 100), Content = (on ? "• " : "") + label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+            var b = new Button { Name = "size-" + (int)(v * 100), Content = (on ? "• " : "") + label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
             b.Click += (_, _) => { _settingsSection = "bedienung"; _settings.UiScale = v; SaveSettings(); Rescale?.Invoke(); Show("settings"); };
             sizes.Children.Add(b);
         }
@@ -345,7 +357,7 @@ public sealed partial class MainWindow
         foreach (var (id, label) in new[] { ("normal", "Normal"), ("kompakt", "Kompakt") })
         {
             var on = (_settings.Density ?? "normal") == id;
-            var b = new Button { Name = "density-" + id, Content = label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 6), Foreground = on ? Brushes.White : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+            var b = new Button { Name = "density-" + id, Content = label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 6), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
             b.Click += (_, _) => { _settingsSection = "bedienung"; _settings.Density = id; SaveSettings(); ApplyDensity(); Show("settings"); };
             density.Children.Add(b);
         }
@@ -366,7 +378,7 @@ public sealed partial class MainWindow
         desk.Children.Add(OrderList("tile", FeaturedStudios.Select(f => (f.Id, StudioCatalog.NameOf(f.Id, f.Title))).ToList(), _settings.TileOrder, l => _settings.TileOrder = l));
         desk.Children.Add(P("Reihenfolge im Dock:", Text));
         desk.Children.Add(OrderList("dock", DockIds, _settings.DockOrder, l => _settings.DockOrder = l));
-        var apply = new Button { Name = "btn-apply-desktop", Content = "Startbildschirm übernehmen", Background = Accent, CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 6) };
+        var apply = new Button { Name = "btn-apply-desktop", Content = "Startbildschirm übernehmen", Background = Accent, Foreground = OnAccent, CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 6) };
         apply.Click += (_, _) => Reopen("start");
         desk.Children.Add(apply);
         sections.Children.Add(Section("start", "Startbildschirm anpassen", desk));
@@ -379,8 +391,8 @@ public sealed partial class MainWindow
         void NavItem(string id, string label, string icon)
         {
             var on = _settingsSection == id;
-            var b = new Button { Name = "settings-nav-" + id, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 8), CornerRadius = new CornerRadius(10), Foreground = Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1),
-                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Ico(icon, 16, Text), new TextBlock { Text = label, Foreground = Text, VerticalAlignment = VerticalAlignment.Center } } } };
+            var b = new Button { Name = "settings-nav-" + id, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 8), CornerRadius = new CornerRadius(10), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1),
+                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Ico(icon, 16, on ? OnAccent : Text), new TextBlock { Text = label, Foreground = on ? OnAccent : Text, VerticalAlignment = VerticalAlignment.Center } } } };
             b.Click += (_, _) => { _settingsSection = id; Show("settings"); };
             nav.Children.Add(b);
         }
@@ -390,7 +402,7 @@ public sealed partial class MainWindow
         NavItem("bedienung", "Bedienung", Mdi.Tune);
         NavItem("start", "Startbildschirm", Mdi.Monitor);
         NavItem("mehr", "Weiteres", Mdi.Cog);
-        var navBox = new Border { Background = Brush.Parse(C("#55101830", "#CCFFFFFF")), BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(8), Child = nav };
+        var navBox = new Border { Background = Brush.Parse(C("#33000000", "#CCFFFFFF")), BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(8), Child = nav };
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("200,*"), ColumnSpacing = 14 };
         grid.Children.Add(navBox); Grid.SetColumn(sections, 1); grid.Children.Add(sections);
         return Page("Einstellungen", grid);

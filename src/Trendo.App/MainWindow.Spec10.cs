@@ -115,7 +115,7 @@ public partial class MainWindow
         var asset = Twin.Model.Assets.FirstOrDefault(a => a.Name == TwinAsset);
         if (asset is not null && (TwinSensor is null || !asset.Sensors.Any(s => s.Name == TwinSensor))) TwinSensor = asset.Sensors.FirstOrDefault()?.Name;
         var link = TwinLink; LiveSync(link); // T-0716: gespeicherte Änderung → Rückgängig-Schritt
-        Button Btn(string name, string label, Action go, bool accent = false) { var b = new Button { Name = name, Content = label, Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 4, 4) }; if (accent) { b.Background = Accent; b.Foreground = Brushes.White; } b.Click += (_, _) => go(); return b; }
+        Button Btn(string name, string label, Action go, bool accent = false) { var b = new Button { Name = name, Content = label, Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 4, 4) }; if (accent) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => go(); return b; }
 
         // Kopf: Werkzeugleiste
         var bar = new WrapPanel { Name = "twin-bar" };

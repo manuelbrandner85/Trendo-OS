@@ -46,13 +46,13 @@ public class Fenster_Ui
         var (w, _, _) = Ui.Open();
         w.Show("settings"); w.Show("werkzeuge"); Settle();
         Assert.Equal(2, w.Windows.TaskOrder.Count); Assert.Equal("werkzeuge", w.Windows.Active!.Id);
-        RealClick(w, Vis(w, "task-settings"));
+        RealClick(w, Vis(w, w.DockButtonNameForTests("settings"))); // T-0816 (S4): Einstellungs-Fenster steht im festen Knopf
         Assert.Equal("settings", w.Windows.Active!.Id); Assert.Equal("settings", w.CurrentView);
         var act = V<Border>(w, "win-settings"); var other = V<Border>(w, "win-werkzeuge");
         Assert.NotEqual(((Avalonia.Media.ISolidColorBrush)act.BorderBrush!).Color, ((Avalonia.Media.ISolidColorBrush)other.BorderBrush!).Color);
         Assert.True(act.ZIndex > other.ZIndex);
-        RealClick(w, Vis(w, "task-settings")); Assert.True(w.Windows.Get("settings")!.Minimized); Assert.Equal("werkzeuge", w.Windows.Active!.Id);
-        RealClick(w, Vis(w, "task-settings"));
+        RealClick(w, Vis(w, w.DockButtonNameForTests("settings"))); Assert.True(w.Windows.Get("settings")!.Minimized); Assert.Equal("werkzeuge", w.Windows.Active!.Id);
+        RealClick(w, Vis(w, w.DockButtonNameForTests("settings")));
         RealClick(w, Vis(w, "win-max-settings")); Assert.True(w.Windows.Get("settings")!.Maximized);
         Settle();
         var work = V<Panel>(w, "work-area"); var center = V<Canvas>(w, "window-area");
@@ -125,7 +125,9 @@ public class Fenster_Behalten_Ui
         var wb = before.Windows.First(x => x.Id == "werkzeuge"); var wa = n.Windows.Get("werkzeuge")!;
         Assert.Equal((wb.X, wb.Y), (wa.X, wa.Y));
         Assert.Equal("settings", n.Windows.Active!.Id); Assert.Equal("settings", n.CurrentView);
-        Assert.Equal(3, n.GetVisualDescendants().OfType<Button>().Count(b => b.Name?.StartsWith("task-") == true));
+        // T-0816 (Gegenprüfung S4): jedes der drei Fenster hat seinen Leisten-Knopf – das Einstellungs-Fenster steht im festen Knopf „dock-settings“ statt doppelt als „task-settings“
+        Assert.Equal(3, after.Windows.Select(x => n.DockButtonNameForTests(x.Id)).Distinct().Count(name => n.GetVisualDescendants().OfType<Button>().Any(b => b.Name == name)));
+        Assert.Equal(2, n.GetVisualDescendants().OfType<Button>().Count(b => b.Name?.StartsWith("task-") == true));
         n.Close();
     }
 }

@@ -338,7 +338,7 @@ public partial class MainWindow
             {
                 var on = ImgSelMode == id; var mid = id;
                 var mb = new Button { Name = "img-sel-mode-" + id, Content = icon, Width = 30, Height = 28, Padding = new Thickness(0), FontSize = 14, Margin = new Thickness(id == "rect" ? 0 : 2, 0, 0, 0), HorizontalContentAlignment = HorizontalAlignment.Center,
-                    Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
+                    Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
                 ToolTip.SetTip(mb, mtip); mb.Click += (_, _) => { ImgSelMode = mid; Show(BK); }; bar.Children.Add(mb);
             }
             bar.Children.Add(Opt("img-sel-invert", "Umkehren", ImgSelInvert, v => ImgSelInvert = v));
@@ -368,7 +368,7 @@ public partial class MainWindow
     private Control ImgProperties(ProgramDocument d)
     {
         var sp = new StackPanel { Spacing = 6 };
-        Button B(string name, string label, Action a, bool primary = false) { var b = new Button { Name = name, Content = label, FontSize = 12, Margin = new Thickness(0, 0, 4, 4) }; if (primary) { b.Background = Accent; b.Foreground = Brushes.White; } b.Click += (_, _) => ProgramRun(BK, a); return b; }
+        Button B(string name, string label, Action a, bool primary = false) { var b = new Button { Name = name, Content = label, FontSize = 12, Margin = new Thickness(0, 0, 4, 4) }; if (primary) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => ProgramRun(BK, a); return b; }
         var path = new TextBox { Name = "img-file", PlaceholderText = "Bilddatei (JPG, PNG, WEBP, TIFF) oder SVG" };
         sp.Children.Add(H("Bild hinzufügen", 13)); sp.Children.Add(path);
         sp.Children.Add(B("img-add", "Als Ebene hinzufügen", () => ImgAddImage((path.Text ?? "").Trim().Trim('"') is { Length: > 0 } f ? f : throw new InvalidOperationException("Bitte eine Bilddatei wählen.")), true));
@@ -385,7 +385,7 @@ public partial class MainWindow
             var kind = ImageDoc.S(l["kind"]) switch { "image" => "🖼", "text" => "T", "shape" => "▭", "gradient" => "◩", "retouch" => "✚", _ => "🖌" };
             if (l["mask"] is not null) kind += "◐";
             var pick = new Button { Name = $"img-layer-{i}", Content = $"{kind}  {ImageDoc.S(l["name"])}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, FontSize = 12, Padding = new Thickness(8, 4) };
-            if (on) { pick.Background = Accent; pick.Foreground = Brushes.White; }
+            if (on) { pick.Background = Accent; pick.Foreground = OnAccent; }
             pick.Click += (_, _) => { d.Data["selected"] = id; Show(BK); };
             sp.Children.Add(new DockPanel { Margin = new Thickness(0, 0, 0, 2), Children = { eye, pick } });
             DockPanel.SetDock(eye, Avalonia.Controls.Dock.Left);

@@ -796,7 +796,7 @@ public partial class MainWindow
         sp.Children.Add(P($"Zweig {g.Branch} · {(g.Changed == 0 ? "alles gespeichert" : g.Changed + " geänderte Dateien")} · zuletzt: {g.LastCommit}", Muted, 12));
         foreach (var f in g.Files.Take(30)) sp.Children.Add(new TextBlock { Text = "• " + f, FontSize = 11.5, Foreground = Brush.Parse("#E3B341"), FontFamily = new FontFamily("Cascadia Code, Consolas, monospace") });
         var msg = new TextBox { Name = "ce-commit-msg", PlaceholderText = "Was hast du geändert?", Width = 320, FontSize = 12.5 };
-        var commit = new Button { Name = "ce-commit", Content = "Stand speichern", FontSize = 12, Background = Accent, Foreground = Brushes.White, Margin = new Thickness(6, 0, 0, 0) };
+        var commit = new Button { Name = "ce-commit", Content = "Stand speichern", FontSize = 12, Background = Accent, Foreground = OnAccent, Margin = new Thickness(6, 0, 0, 0) };
         commit.Click += (_, _) => Try(CEK, () => { CodeSave(true); var r = DevStudio.Commit(_ceRoot, msg.Text ?? ""); _ceOut = r.Ok ? "Stand gespeichert." : "Nichts gespeichert. " + Short(r.Err + r.Out); _ceTab = r.Ok ? "git" : "ausgabe"; Show(CEK); });
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { msg, commit } });
         return sp;

@@ -247,7 +247,7 @@ public partial class MainWindow
             canvas.Clicked = i => { MarkerSelected = i; canvas.Selected = i; canvas.InvalidateVisual(); }; // nicht neu aufbauen – sonst kommt ein Doppelklick nie an
         }
         var len = Marker.Length(pieces, lay); var eff = Marker.Efficiency(pieces, lay, width); var bad = Marker.Problems(pieces, lay, width);
-        Button B(string name, string label, Action a, bool primary = false) { var b = new Button { Name = name, Content = label, FontSize = 12, Margin = new Thickness(0, 0, 4, 4) }; if (primary) { b.Background = Accent; b.Foreground = Brushes.White; } b.Click += (_, _) => ProgramRun(K, a); return b; }
+        Button B(string name, string label, Action a, bool primary = false) { var b = new Button { Name = name, Content = label, FontSize = 12, Margin = new Thickness(0, 0, 4, 4) }; if (primary) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => ProgramRun(K, a); return b; }
         // Größe wählen: Basis bearbeiten oder abgeleitete Größe ansehen
         var sizes = Strings(d, "sizes");
         var pick = new WrapPanel { Name = "mode-marker-sizes" };

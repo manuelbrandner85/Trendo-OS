@@ -66,7 +66,7 @@ public partial class MainWindow
         var bar = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
         Button B(string name, string label, Action a, bool primary = false)
         {
-            var b = new Button { Name = name, Content = label, FontSize = 12, Padding = new Thickness(9, 4), Margin = new Thickness(0, 0, 4, 4), CornerRadius = new CornerRadius(5), Background = primary ? Accent : DawButton, Foreground = primary ? Brushes.White : Text, BorderThickness = new Thickness(0) };
+            var b = new Button { Name = name, Content = label, FontSize = 12, Padding = new Thickness(9, 4), Margin = new Thickness(0, 0, 4, 4), CornerRadius = new CornerRadius(5), Background = primary ? Accent : DawButton, Foreground = primary ? OnAccent : Text, BorderThickness = new Thickness(0) };
             b.Click += (_, _) => { try { a(); } catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException) { MsRollMessage = ex.Message; } Show(MS); };
             return b;
         }

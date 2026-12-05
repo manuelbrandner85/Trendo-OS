@@ -158,7 +158,7 @@ public partial class MainWindow
         _cncSlider = slider;
         var now = new TextBlock { Name = "cnc-now", Foreground = Brush.Parse("#F5A524"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
         _cncNow = now;
-        var play = new Button { Name = "cnc-sim-play", Content = CncPlaying ? "⏸" : "▶", Padding = new Thickness(12, 4), Background = Accent, Foreground = Brushes.White };
+        var play = new Button { Name = "cnc-sim-play", Content = CncPlaying ? "⏸" : "▶", Padding = new Thickness(12, 4), Background = Accent, Foreground = OnAccent };
         play.Click += (_, _) => { CncPlay(); play.Content = CncPlaying ? "⏸" : "▶"; };
         var simBar = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,Auto"), Margin = new Thickness(0, 6, 0, 0), Children = { play, Pos(slider, 1), Grid2(now, 1, 0, 2) } };
         // Hinweise mit Sprung zur Zeile

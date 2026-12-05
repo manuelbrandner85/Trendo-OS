@@ -151,7 +151,7 @@ public partial class MainWindow
         {
             var b = Tool("3d-gizmo-" + id, icon, $"Anfasser {label}: an den farbigen Griffen ziehen (Taste {key} wie in Blender)", () => { _gizmo3d = id; Show("3d"); });
             b.MinWidth = 30; b.Margin = new Thickness(0, 0, 3, 0); Avalonia.Automation.AutomationProperties.SetName(b, label);
-            b.Background = _gizmo3d == id ? Accent : Brush.Parse("#CC101826"); b.Foreground = Brushes.White;
+            b.Background = _gizmo3d == id ? Accent : Brush.Parse("#CC101826"); b.Foreground = _gizmo3d == id ? OnAccent : Brushes.White;
             gizmoBar.Children.Add(b);
         }
         // T-0691: Objektmodus / Bearbeitungsmodus wie in Blender (Tab)
@@ -170,7 +170,7 @@ public partial class MainWindow
         foreach (var (id, label, view) in new[] { ("angle", "Schräg", "iso"), ("front", "Vorne", "vorne"), ("top", "Oben", "oben"), ("right", "Rechts", "rechts") })
         {
             var b = Tool("3d-view-" + id, label, "Ansicht " + label.ToLowerInvariant(), () => { _view3d = id; vp.SetView(view); SaveCam(vp); Say("Ansicht " + label.ToLowerInvariant() + ".", "3d"); });
-            if (_view3d == id) { b.Background = Accent; b.Foreground = Brushes.White; viewLabel = label; }
+            if (_view3d == id) { b.Background = Accent; b.Foreground = OnAccent; viewLabel = label; }
             views.Children.Add(b);
         }
         // weitere Ansichten wie bisher (Bild für Export und Blender)

@@ -45,7 +45,7 @@ public partial class MainWindow
         {
             var on = LearnMode == id; var mid = id;
             var b = new Button { Name = "learn-mode-" + id, Content = label, Padding = new Thickness(14, 6), Margin = new Thickness(0, 0, 6, 6), CornerRadius = new CornerRadius(10),
-                Background = on ? Accent : Brushes.Transparent, Foreground = on ? Brushes.White : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
+                Background = on ? Accent : Brushes.Transparent, Foreground = on ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(1) };
             b.Click += (_, _) => { LearnMode = mid; _reveal = false; _quiz = null; _typedResult = ""; _learnMsg = ""; Show("lernen"); };
             modes.Children.Add(b);
         }
@@ -113,7 +113,7 @@ public partial class MainWindow
         sp.Children.Add(face);
         if (!_reveal)
         {
-            var show = new Button { Name = "learn-show", Content = "Antwort zeigen  (Leertaste)", Background = Accent, Foreground = Brushes.White, Padding = new Thickness(22, 10), HorizontalAlignment = HorizontalAlignment.Center, FontSize = 15 };
+            var show = new Button { Name = "learn-show", Content = "Antwort zeigen  (Leertaste)", Background = Accent, Foreground = OnAccent, Padding = new Thickness(22, 10), HorizontalAlignment = HorizontalAlignment.Center, FontSize = 15 };
             show.Click += (_, _) => { _reveal = true; Show("lernen"); }; sp.Children.Add(show);
         }
         else
@@ -156,7 +156,7 @@ public partial class MainWindow
         else
         {
             sp.Children.Add(new TextBlock { Name = "learn-typed-result", Text = _typedResult, FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center, Foreground = Brush.Parse(_typedResult.StartsWith('✓') ? "#4ADE80" : "#F87171") });
-            var next = new Button { Name = "learn-next", Content = "Weiter", Background = Accent, Foreground = Brushes.White, Padding = new Thickness(22, 8), HorizontalAlignment = HorizontalAlignment.Center };
+            var next = new Button { Name = "learn-next", Content = "Weiter", Background = Accent, Foreground = OnAccent, Padding = new Thickness(22, 8), HorizontalAlignment = HorizontalAlignment.Center };
             next.Click += (_, _) => { _typedResult = ""; _typedCard = null; Show("lernen"); }; sp.Children.Add(next);
         }
         return sp;
@@ -196,7 +196,7 @@ public partial class MainWindow
         var ll = LearnLink; LinkForm(ll, "neu", ("front", front), ("back", back)); // T-0717: neue Karte als Entwurf (Rückgängig, Notsicherung, Karte)
         void AddCard() { try { Learn.Add(deck.Text ?? "", front.Text ?? "", back.Text ?? ""); LinkClose(ll); _learnMsg = "Karte angelegt."; LearnDeck = deck.Text?.Trim(); } catch (ArgumentException ex) { _learnMsg = "⚠ " + ex.Message; } Show("lernen"); }
         OnEnter(back, AddCard);
-        var add = new Button { Name = "learn-add", Content = "＋ Karte", Background = Accent, Foreground = Brushes.White, Padding = new Thickness(12, 5) }; add.Click += (_, _) => AddCard();
+        var add = new Button { Name = "learn-add", Content = "＋ Karte", Background = Accent, Foreground = OnAccent, Padding = new Thickness(12, 5) }; add.Click += (_, _) => AddCard();
         sp.Children.Add(LinkUndoRow(ll));
         sp.Children.Add(new WrapPanel { Children = { deck, new Border { Width = 6 }, front, new Border { Width = 6 }, back, new Border { Width = 6 }, add } });
         if (_learnMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "learn-msg", Text = _learnMsg, Foreground = Brush.Parse(_learnMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80"), FontSize = 12 });

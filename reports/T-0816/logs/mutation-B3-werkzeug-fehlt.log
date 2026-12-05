@@ -1,0 +1,13 @@
+Mutation B3-werkzeug-fehlt: tools/Trendo.Render/bin/Release/net10.0/Trendo.Render.exe umbenannt (Werkzeug fehlt)
+
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0816 D9: kein abgeschnittener Text in Leiste, Seitenleiste und Startseite – echte Schrift (Render-Werkzeug), alle Stile, 1366 × 768 und 1920 × 1080, Größe 100/130 % [FAIL]
+      Render-Werkzeug fehlt (tools\Trendo.Render\bin\Release\net10.0\Trendo.Render.exe) – es wird mit dem Testprojekt gebaut: dotnet build tests/Trendo.App.Tests -c Release
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816LeisteUiTests.cs(215,0): at Trendo.App.Tests.T0816Leiste_Ui.Texte_echte_Schrift()
+  Finished:    Trendo.App.Tests (ID = '32a03dcabdef692214c8757f3d430e8f7d070b388be29bc670335924ad904793')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 0,269s

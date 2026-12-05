@@ -77,7 +77,7 @@ public partial class MainWindow
 
     private Control BibView()
     {
-        Button Btn(string name, string label, Action go, bool accent = false) { var b = new Button { Name = name, Content = label, Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 4, 4), IsEnabled = !BibBusy }; if (accent) { b.Background = Accent; b.Foreground = Brushes.White; } b.Click += (_, _) => go(); return b; }
+        Button Btn(string name, string label, Action go, bool accent = false) { var b = new Button { Name = name, Content = label, Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 4, 4), IsEnabled = !BibBusy }; if (accent) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => go(); return b; }
         var mine = Bib.Items();
 
         // Kopf: Art, Suchwort, Suchen

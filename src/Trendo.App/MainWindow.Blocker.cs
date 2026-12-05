@@ -18,7 +18,7 @@ public partial class MainWindow
     /// Namen: <c>{name}</c> (Rahmen), <c>{name}-text</c>, <c>{name}-setup</c>.</summary>
     public Control BlockerChip(string name, ProgramBlocker b)
     {
-        var setup = new Button { Name = name + "-setup", Content = b.SetupLabel, FontSize = 12.5, Padding = new Thickness(10, 2), MinHeight = 0, Background = Accent, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
+        var setup = new Button { Name = name + "-setup", Content = b.SetupLabel, FontSize = 12.5, Padding = new Thickness(10, 2), MinHeight = 0, Background = Accent, Foreground = OnAccent, VerticalAlignment = VerticalAlignment.Center };
         setup.Click += (_, _) => b.Setup();
         ToolTip.SetTip(setup, (b.Tip ?? b.Missing) + " – hier einrichten (es wird nichts ohne deine Zustimmung installiert)");
         return new Border

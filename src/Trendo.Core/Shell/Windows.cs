@@ -140,6 +140,8 @@ public sealed class WindowManager
     {
         w.W = Math.Clamp(w.W, MinW, Math.Max(MinW, AreaW)); w.H = Math.Clamp(w.H, MinH, Math.Max(MinH, AreaH));
         w.X = Math.Clamp(w.X, 80 - w.W, Math.Max(0, AreaW - 80)); w.Y = Math.Clamp(w.Y, 0, Math.Max(0, AreaH - TitleBar));
+        // T-0816 (D1): Fenster, die Trendo selbst platziert, enden über der Leiste (Y + H ≤ Fläche). Selbst verschobene bleiben, wo sie hingezogen wurden.
+        if (!w.Moved && w.Y + w.H > AreaH) w.Y = Math.Max(0, AreaH - w.H);
     }
     public (double X, double Y, double W, double H) Rect(DeskWindow w) => w.Maximized ? (0, 0, AreaW, AreaH) : (w.X, w.Y, w.W, w.H);
 }

@@ -234,7 +234,7 @@ public partial class MainWindow
         Button Tp(string name, string label, string tip, Action a, bool main = false)
         {
             var b = new Button { Name = name, Content = label, FontSize = main ? 16 : 13, Width = main ? 44 : 36, Height = main ? 40 : 32, Padding = new Thickness(0), CornerRadius = new CornerRadius(main ? 20 : 8),
-                HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = main ? Accent : Brush.Parse("#18FFFFFF"), Foreground = main ? Brushes.White : Text, BorderThickness = new Thickness(0), Margin = new Thickness(2, 0) };
+                HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = main ? Accent : Brush.Parse("#18FFFFFF"), Foreground = main ? OnAccent : Text, BorderThickness = new Thickness(0), Margin = new Thickness(2, 0) };
             ToolTip.SetTip(b, tip); b.Click += (_, _) => ProgramRun(VK, a); return b;
         }
         void Seek(double t) => d.Set("playhead", Math.Clamp(Math.Round(t, 3), 0, VideoEdit.Duration(d.Data)), "Abspielkopf");
@@ -393,7 +393,7 @@ public partial class MainWindow
         sp.Children.Add(EditLipSyncPanel(d)); // Paket 01 S3-09: Lippensynchron (Mundbilder, Prüfung, Vergleich)
         // Medien hinzufügen
         var path = new TextBox { Name = "ve-file", PlaceholderText = "Video-, Bild- oder Tondatei", HorizontalAlignment = HorizontalAlignment.Stretch };
-        Button B(string name, string label, Action a, bool primary = false) { var b = new Button { Name = name, Content = label, Margin = new Thickness(0, 0, 4, 4), FontSize = 12 }; if (primary) { b.Background = Accent; b.Foreground = Brushes.White; } b.Click += (_, _) => ProgramRun(VK, a); return b; }
+        Button B(string name, string label, Action a, bool primary = false) { var b = new Button { Name = name, Content = label, Margin = new Thickness(0, 0, 4, 4), FontSize = 12 }; if (primary) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => ProgramRun(VK, a); return b; }
         string Need() => (path.Text ?? "").Trim().Trim('"') is { Length: > 0 } f ? f : throw new InvalidOperationException("Bitte eine Datei wählen.");
         sp.Children.Add(H("Medien", 13));
         sp.Children.Add(path);
@@ -474,7 +474,7 @@ public partial class MainWindow
         // X15: verschobene Quelldateien wiederfinden
         if (VideoEdit.Missing(d.Data) is { Count: > 0 } miss)
         {
-            var relink = new Button { Name = "ve-relink", Content = "Ordner wählen und neu verknüpfen …", FontSize = 12, Background = Accent, Foreground = Brushes.White };
+            var relink = new Button { Name = "ve-relink", Content = "Ordner wählen und neu verknüpfen …", FontSize = 12, Background = Accent, Foreground = OnAccent };
             relink.Click += async (_, _) =>
             {
                 string? dir;

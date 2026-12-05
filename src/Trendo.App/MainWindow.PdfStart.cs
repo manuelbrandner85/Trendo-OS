@@ -40,7 +40,7 @@ public partial class MainWindow
         if (found.Count == 0) left.Children.Add(P("Keine in Dokumente, Downloads oder Projekte gefunden.", Muted, 11.5));
         for (var i = 0; i < found.Count; i++) left.Children.Add(FileRow($"pdf-found-{i}", found[i]));
 
-        var open = new Button { Name = "pdf-start-open", Content = "PDF öffnen …", Background = Accent, Foreground = Brushes.White, FontSize = 15, Padding = new Thickness(22, 9), HorizontalAlignment = HorizontalAlignment.Center };
+        var open = new Button { Name = "pdf-start-open", Content = "PDF öffnen …", Background = Accent, Foreground = OnAccent, FontSize = 15, Padding = new Thickness(22, 9), HorizontalAlignment = HorizontalAlignment.Center };
         open.Click += async (_, _) => { if (await PickPdf("pdf-open", false) is [var f, ..]) Open(f); };
         var center = new Border { Name = "pdf-start-drop", CornerRadius = new CornerRadius(16), BorderBrush = Brush.Parse("#55D4A84B"), BorderThickness = new Thickness(2), Background = Brush.Parse("#0FD4A84B"), Padding = new Thickness(30), MinHeight = 340,
             Child = new StackPanel { Spacing = 12, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Children = {

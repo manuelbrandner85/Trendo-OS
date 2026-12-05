@@ -1,0 +1,27 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    Fenster: Einstellung übernehmen (Design-Knopf per Mausklick) schließt keine Fenster – alle kommen mit Lage und Zustand zurück [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 3
+      Actual:   2
+      Stack Trace:
+        tests\Trendo.App.Tests\WindowsUiTests.cs(128,0): at Trendo.App.Tests.Fenster_Behalten_Ui.ReopenKeepsWindows()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    Fenster: wechseln per Taskleiste, aktives hervorgehoben, maximieren, schließen [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\StartMenuUiTests.cs(24,0): at Trendo.App.Tests.StartMenu_Ui.V[T](Window w, String name)
+        tests\Trendo.App.Tests\WindowsUiTests.cs(16,0): at Trendo.App.Tests.Fenster_Ui.Vis(Window w, String name)
+        tests\Trendo.App.Tests\WindowsUiTests.cs(49,0): at Trendo.App.Tests.Fenster_Ui.SwitchMaxClose()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '32a03dcabdef692214c8757f3d430e8f7d070b388be29bc670335924ad904793')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 246, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 676,722s
+Waiting 10 seconds for foreground threads to exit...
