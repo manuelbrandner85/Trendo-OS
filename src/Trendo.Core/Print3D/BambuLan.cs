@@ -17,8 +17,14 @@ public sealed record BambuPrinter(string Name, string Ip, string Serial)
     /// <summary>T-0819 Sicherheit: Adresse wurde automatisch gewechselt (das gemerkte Zertifikat antwortete dort), nicht von der Person bestätigt.
     /// Dann gehen keine Zugangsdaten über Wege ohne Zertifikatsprüfung (Kamera über FFmpeg) an diese Adresse.</summary>
     public bool IpAuto { get; init; }
-    /// <summary>Adresse vor dem automatischen Wechsel (zum Zurücknehmen).</summary>
+    /// <summary>Adresse vor dem Wechsel aus der Netzsuche (automatisch oder per Rückfrage) – zum Zurücknehmen.</summary>
     public string? PreviousIp { get; init; }
+    /// <summary>T-0819 Sicherheit: Adresse stammt aus der Netzsuche (per Rückfrage übernommen), nicht von Hand unter „Profi“ gespeichert.
+    /// Solange gilt: kein „Zertifikat zurücksetzen“ (sonst könnte ein fremdes Gerät unter dieser Adresse neu angepinnt werden).</summary>
+    public bool IpFromDiscovery { get; init; }
+    /// <summary>T-0819 Sicherheit: Adresse, an der sich der Drucker zuletzt mit dem gemerkten Fingerabdruck gemeldet hat (TLS-Verbindung oder -Probe).
+    /// Wege ohne Zertifikatsprüfung (Kamera über FFmpeg) bekommen den Zugangscode nur, wenn das die aktuelle Adresse ist.</summary>
+    public string? CertVerifiedAtIp { get; init; }
 }
 
 /// <summary>Druckerzustand aus den Statusmeldungen (Felder wie in der Bambu-Firmware).</summary>

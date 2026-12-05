@@ -215,8 +215,11 @@ public class Druck3dT0819_Ui
             var offer = Assert.Single(w.PrinterIpOffers); Assert.Equal("127.0.0.3", offer.NewIp);
             w.Show("3d-druck"); Pump();
             Assert.NotNull(w.TryFind<Control>("print-ip-offer")); Assert.Null(w.TryFind<Control>("print-cert-ask"));
+            // T-0819 Sicherheit 3: übernommen wird nur, wenn sich dort das gemerkte Zertifikat meldet
+            File.WriteAllText(cert, "AABBCC"); w.PrinterCertProbe = (_, th) => Task.FromResult(th == "AABBCC");
             w.Find<Button>("print-ip-accept").Press(); Pump();
             Assert.Empty(w.PrinterIpOffers); Assert.False(w.Printer!.IpAuto);
+            Assert.Equal((true, "127.0.0.2", "127.0.0.3"), (w.Printer.IpFromDiscovery, w.Printer.PreviousIp, w.Printer.CertVerifiedAtIp));
             Assert.Equal("127.0.0.3", w.Printer!.Ip); Assert.Equal("127.0.0.3", Assert.Single(w.PrinterList).Ip);
             Assert.Equal("P1S", w.Printer.Model); // Modell bleibt
             Assert.Contains(w.Core.Audit.ReadAll(), a => a.Action == "3ddruck.ip");
@@ -232,7 +235,7 @@ public class Druck3dT0819_Ui
             Assert.False(File.Exists(Path.Combine(dir, "drucker.json")));
             Assert.Null(w.Core.Secrets.Get(new BambuPrinter("", "", Serial).SecretKey));
         }
-        finally { w.DiscoverOverride = null; w.Close(); }
+        finally { w.DiscoverOverride = null; w.PrinterCertProbe = null; w.Close(); }
     }
 
     [AvaloniaFact(DisplayName = "T-0819 P4: Verbindung prüfen – geschlossener Port: Netz ok, Port 8883 klappt nicht mit Hinweis, Rest übersprungen; im Testmodus kein Heimnetz")]

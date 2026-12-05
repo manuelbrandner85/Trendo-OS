@@ -72,7 +72,9 @@ public partial class MainWindow
         if (!System.Net.IPAddress.TryParse(ip.Trim(), out var addr) || !PhoneAccessLike(addr)) throw new ArgumentException("Bitte die IP-Adresse des Druckers im Heimnetz eintragen (z. B. 192.168.1.40).");
         var sn = BambuSerial.Normalize(serial); // T-0819 Sicherheit: nur Buchstaben und Ziffern – die Seriennummer steckt in Dateinamen
         var old = BambuFleet.Load(PrintDir).FirstOrDefault(p => p.Serial == sn) ?? (Printer?.Serial == sn ? Printer : null);
-        Printer = new BambuPrinter(name.Trim().Length > 0 ? name.Trim() : "Bambu-Drucker", ip.Trim(), sn) { Model = model ?? old?.Model ?? "", LanOnly = lanOnly ?? old?.LanOnly, IpAuto = false };
+        // T-0819 Sicherheit: Von Hand gespeichert = die Person hat die Adresse selbst eingetragen. Als „geprüft“ gilt sie nur, wenn sich das gemerkte Zertifikat dort schon gemeldet hat.
+        Printer = new BambuPrinter(name.Trim().Length > 0 ? name.Trim() : "Bambu-Drucker", ip.Trim(), sn) { Model = model ?? old?.Model ?? "", LanOnly = lanOnly ?? old?.LanOnly, IpAuto = false,
+            CertVerifiedAtIp = old?.CertVerifiedAtIp == ip.Trim() ? ip.Trim() : null };
         _prIpOffers.RemoveAll(o => o.Serial == sn);
         AtomicFile.WriteAllText(Path.Combine(PrintDir, "drucker.json"), JsonSerializer.Serialize(Printer)); // T-0716: atomar
         BambuFleet.Upsert(PrintDir, Printer); // mehrere Drucker (B5)
@@ -83,6 +85,9 @@ public partial class MainWindow
 
     /// <summary>Nur Adressen im eigenen Netz (privat, Tailscale, Loopback) – der LAN-Modus ist nie aus dem Internet erreichbar.</summary>
     static bool PhoneAccessLike(System.Net.IPAddress a) => PhoneAccess.AllowedAddress(a);
+
+    /// <summary>MQTT-Port des Druckers (Bambu: 8883). Nur Tests stellen einen anderen ein (TLS-Testdrucker auf 127.0.0.1).</summary>
+    internal static int PrinterMqttPort { get; set; } = 8883;
 
     /// <summary>Höchstdauer für die Anmeldung am Drucker nach dem Verbindungsaufbau.</summary>
     public static TimeSpan PrinterLoginLimit { get; set; } = TimeSpan.FromSeconds(10);
@@ -99,9 +104,16 @@ public partial class MainWindow
         else lostOld = _bambu;
         _prOpenStream = openStream;
         Stream? stream = null;
+        // T-0819 Sicherheit: Eine Adresse aus der Netzsuche nie per „erstes Zertifikat merken“ verbinden – ohne gemerkten Fingerabdruck zurück zur alten Adresse
+        if ((p.IpAuto || p.IpFromDiscovery) && Thumb(p) is null)
+        {
+            RevertMovedIp(p);
+            if (!quiet) PrintSay($"Für die neue Adresse von „{p.Name}“ fehlt das gemerkte Sicherheitszertifikat – Trendo nimmt die alte Adresse zurück. Bitte die Adresse am Druckerbildschirm prüfen und unter „Profi“ von Hand speichern.");
+            return false;
+        }
         try
         {
-            stream = openStream is not null ? await openStream() : await BambuNet.OpenTls(p.Ip, 8883, () => Thumb(p), t => RememberThumb(p, t), CancellationToken.None);
+            stream = openStream is not null ? await openStream() : await BambuNet.OpenTls(p.Ip, PrinterMqttPort, () => Thumb(p), t => RememberThumb(p, t), CancellationToken.None);
             var c = new BambuClient(p, code);
             c.Changed += _ => PrintLiveSoon(); // T-0819: nur Werte nachziehen, kein Neuaufbau der Seite
             c.Lost += why => _ui.Post(() => OnPrinterLost(c, p, why));
@@ -111,6 +123,7 @@ public partial class MainWindow
             if (quiet && (_prUserDisconnect || !ReferenceEquals(_bambu, lostOld) || Printer?.Serial != p.Serial)) { await c.DisposeAsync(); return false; } // inzwischen getrennt oder anders verbunden
             if (lostOld is not null) { _fleet.Remove(p.Serial); await lostOld.DisposeAsync(); }
             _bambu = c; AttachFleet(c, p); _prCertProblem = false;
+            if (openStream is null && Thumb(p) is not null) MarkCertVerified(p.Serial, p.Ip); // echte TLS-Verbindung mit gemerktem Fingerabdruck
             if (!quiet) PrintSay($"Verbunden mit „{p.Name}“." + (p.LanOnly == false ? " Hinweis: Der Drucker ist im Cloud-Modus – Steuern und Drucken gehen erst mit „Nur LAN“ und Entwicklermodus." : ""));
             _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.verbunden", p.Name);
             // T-0819 (L8): Drucke, die beim Schließen von Trendo noch liefen und deren Ende niemand gesehen hat, als „Ende unbekannt“ abschließen
@@ -123,9 +136,9 @@ public partial class MainWindow
             if (stream is not null) try { await stream.DisposeAsync(); } catch (IOException) { }
             // T-0819 Sicherheit: Nach einem Adresswechsel nie „Zertifikat zurücksetzen“ anbieten – unter der neuen Adresse könnte ein fremdes Gerät sitzen.
             var certChanged = ex is BambuNet.CertificateChangedException;
-            if (certChanged && p.IpAuto)
+            if (certChanged && (p.IpAuto || p.IpFromDiscovery))
             {
-                RevertAutoIp(p);
+                RevertMovedIp(p);
                 if (!quiet) PrintSay($"Unter der neuen Adresse meldet sich ein Gerät mit einem anderen Sicherheitszertifikat als „{p.Name}“. Trendo verbindet nicht und nimmt die alte Adresse zurück. Bitte die IP-Adresse am Druckerbildschirm prüfen.");
                 return false;
             }
@@ -162,7 +175,7 @@ public partial class MainWindow
         try { same = await (PrinterCertProbe ?? DefaultCertProbe)(offer.NewIp, thumb); }
         catch (Exception e) when (e is IOException or System.Net.Sockets.SocketException or TimeoutException or System.Security.Authentication.AuthenticationException or OperationCanceledException) { same = false; }
         if (!same) return null;
-        ApplyIp(offer, auto: true);
+        ApplyIp(offer, auto: true, verified: true);
         return offer.NewIp;
     }
 
@@ -172,7 +185,7 @@ public partial class MainWindow
     /// <summary>TLS-Verbindung zur neuen Adresse (Port 8883) nur mit dem gemerkten Fingerabdruck – merkt sich nie ein neues Zertifikat und sendet keine Zugangsdaten.</summary>
     static async Task<bool> DefaultCertProbe(string ip, string thumb)
     {
-        try { await using var s = await BambuNet.OpenTls(ip, 8883, () => thumb, _ => { }, CancellationToken.None); return true; }
+        try { await using var s = await BambuNet.OpenTls(ip, PrinterMqttPort, () => thumb, _ => { }, CancellationToken.None); return true; }
         catch (BambuNet.CertificateChangedException) { return false; }
     }
 
@@ -203,13 +216,36 @@ public partial class MainWindow
     readonly List<BambuIpChange.Offer> _prIpOffers = [];
     public IReadOnlyList<BambuIpChange.Offer> PrinterIpOffers => _prIpOffers;
 
-    /// <summary>Die Person bestätigt: Das ist mein Drucker unter der neuen Adresse.</summary>
-    public void AcceptPrinterIp(string serial)
+    /// <summary>Die Person bestätigt: Das ist mein Drucker unter der neuen Adresse. T-0819 Sicherheit: Übernommen wird sie trotzdem nur, wenn sich dort
+    /// das gemerkte Zertifikat meldet (TLS-Probe, sendet keine Zugangsdaten). Ohne gemerkten Fingerabdruck nie – dann von Hand unter „Profi“ eintragen.</summary>
+    public async Task<bool> AcceptPrinterIp(string serial)
     {
-        if (_prIpOffers.FirstOrDefault(o => o.Serial == serial) is not { } offer) return;
-        ApplyIp(offer, auto: false);
-        PrintSay($"„{offer.Name}“ hat jetzt die Adresse {offer.NewIp}. Das gemerkte Zertifikat bleibt – meldet sich dort ein anderes Gerät, verbindet Trendo nicht.");
+        if (_prIpOffers.FirstOrDefault(o => o.Serial == serial) is not { } offer) return false;
+        var known = BambuFleet.Load(PrintDir).FirstOrDefault(k => k.Serial == serial);
+        if (known is null || Thumb(known) is not { } thumb)
+        {
+            _prIpOffers.RemoveAll(o => o.Serial == serial);
+            PrintSay($"Die neue Adresse lässt sich nicht prüfen: Trendo kennt das Sicherheitszertifikat von „{offer.Name}“ noch nicht. Bitte die Adresse am Druckerbildschirm ablesen und unter „Profi“ von Hand speichern.");
+            PrintRefresh(); return false;
+        }
+        bool same;
+        try { same = await (PrinterCertProbe ?? DefaultCertProbe)(offer.NewIp, thumb); }
+        catch (Exception e) when (e is IOException or System.Net.Sockets.SocketException or TimeoutException or System.Security.Authentication.AuthenticationException or OperationCanceledException)
+        {
+            PrintSay($"Unter {offer.NewIp} antwortet gerade kein Drucker ({FriendlyError.Say(e)}). Adresse nicht übernommen – später noch einmal suchen.");
+            PrintRefresh(); return false;
+        }
+        if (!same)
+        {
+            _prIpOffers.RemoveAll(o => o.Serial == serial);
+            _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.ip.fremd", $"{offer.Name}: {offer.NewIp}");
+            PrintSay($"Unter {offer.NewIp} meldet sich ein Gerät mit einem anderen Sicherheitszertifikat als „{offer.Name}“. Trendo übernimmt die Adresse nicht. Bitte am Druckerbildschirm nachsehen.");
+            PrintRefresh(); return false;
+        }
+        ApplyIp(offer, auto: false, verified: true);
+        PrintSay($"„{offer.Name}“ hat jetzt die Adresse {offer.NewIp}. Dort meldet sich dasselbe Sicherheitszertifikat wie bisher.");
         PrintRefresh();
+        return true;
     }
 
     public void RejectPrinterIp(string serial)
@@ -217,23 +253,40 @@ public partial class MainWindow
         if (_prIpOffers.RemoveAll(o => o.Serial == serial) > 0) { _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.ip.nein", serial); PrintSay("Adresse nicht übernommen."); PrintRefresh(); }
     }
 
-    void ApplyIp(BambuIpChange.Offer offer, bool auto)
+    /// <param name="verified">Die TLS-Probe mit dem gemerkten Fingerabdruck hat an der neuen Adresse geklappt.</param>
+    void ApplyIp(BambuIpChange.Offer offer, bool auto, bool verified)
     {
         _prIpOffers.RemoveAll(o => o.Serial == offer.Serial);
         if (BambuFleet.Load(PrintDir).FirstOrDefault(k => k.Serial == offer.Serial) is not { } known) return;
-        var upd = known with { Ip = offer.NewIp, IpAuto = auto, PreviousIp = auto ? known.Ip : null };
-        BambuFleet.Upsert(PrintDir, upd);
-        if (Printer?.Serial == upd.Serial) { Printer = upd; AtomicFile.WriteAllText(Path.Combine(PrintDir, "drucker.json"), JsonSerializer.Serialize(upd)); }
+        // Herkunft „Netzsuche“ und alte Adresse bleiben gemerkt – zum Zurücknehmen und damit kein Zertifikat-Reset angeboten wird
+        var upd = known with { Ip = offer.NewIp, IpAuto = auto, IpFromDiscovery = true, PreviousIp = known.IpAuto || known.IpFromDiscovery ? known.PreviousIp ?? known.Ip : known.Ip,
+            CertVerifiedAtIp = verified ? offer.NewIp : null };
+        StorePrinter(upd);
         _core.Audit.Append(Principal.LocalOwner.Name, auto ? "3ddruck.ip.auto" : "3ddruck.ip", $"{known.Name}: {offer.OldIp} → {offer.NewIp}");
     }
 
-    /// <summary>Automatisch gewechselte Adresse zurücknehmen (unter der neuen meldete sich ein anderes Zertifikat).</summary>
-    void RevertAutoIp(BambuPrinter p)
+    void StorePrinter(BambuPrinter upd)
     {
-        if (!p.IpAuto || p.PreviousIp is not { } old) return;
-        var back = p with { Ip = old, IpAuto = false, PreviousIp = null };
-        BambuFleet.Upsert(PrintDir, back);
-        if (Printer?.Serial == p.Serial) { Printer = back; AtomicFile.WriteAllText(Path.Combine(PrintDir, "drucker.json"), JsonSerializer.Serialize(back)); }
+        BambuFleet.Upsert(PrintDir, upd);
+        if (Printer?.Serial == upd.Serial) { Printer = upd; AtomicFile.WriteAllText(Path.Combine(PrintDir, "drucker.json"), JsonSerializer.Serialize(upd)); }
+    }
+
+    /// <summary>T-0819 Sicherheit: Nach einer echten TLS-Verbindung mit gemerktem Fingerabdruck merken, an welcher Adresse das war.</summary>
+    void MarkCertVerified(string serial, string ip)
+    {
+        var cur = BambuFleet.Load(PrintDir).FirstOrDefault(k => k.Serial == serial) ?? (Printer?.Serial == serial ? Printer : null);
+        if (cur is null || cur.Ip != ip || cur.CertVerifiedAtIp == ip) return;
+        try { StorePrinter(cur with { CertVerifiedAtIp = ip }); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // nur ein Merker – ohne ihn bleibt FFmpeg gesperrt
+    }
+
+    /// <summary>Adresse aus der Netzsuche (automatisch oder per Rückfrage) zurücknehmen – unter der neuen meldete sich ein anderes oder gar kein gemerktes Zertifikat.</summary>
+    void RevertMovedIp(BambuPrinter p)
+    {
+        if (!(p.IpAuto || p.IpFromDiscovery)) return;
+        if (p.PreviousIp is not { } old) { StorePrinter(p with { IpAuto = false, CertVerifiedAtIp = null }); return; } // bleibt „aus der Suche“ → kein Reset
+        var back = p with { Ip = old, IpAuto = false, IpFromDiscovery = false, PreviousIp = null };
+        StorePrinter(back);
         _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.ip.zurueck", $"{p.Name}: {p.Ip} → {old}");
     }
 
@@ -314,7 +367,7 @@ public partial class MainWindow
         {
             // T-0819 Sicherheit: FFmpeg prüft das Zertifikat nicht. Kein Ausweichen bei Zertifikats-/Anmeldefehler, ohne gemerkten Fingerabdruck
             // oder an eine automatisch gewechselte Adresse – sonst ginge der Zugangscode womöglich an ein fremdes Gerät.
-            if (!CameraFfmpegAllowed(p, ex)) { PrintSay(ex is System.Security.Authentication.AuthenticationException ? "Kamerabild ging nicht: Der Drucker hat sich nicht mit dem gemerkten Sicherheitszertifikat gemeldet. Trendo schickt den Zugangscode deshalb nicht weiter." : "Kamerabild ging nicht: " + FriendlyError.Say(ex) + (p.IpAuto ? " Die Adresse wurde automatisch gewechselt – bitte unter „Profi“ einmal „Speichern“, dann geht das Kamerabild auch über FFmpeg." : "")); return; }
+            if (!CameraFfmpegAllowed(p, ex)) { PrintSay(ex is System.Security.Authentication.AuthenticationException ? "Kamerabild ging nicht: Der Drucker hat sich nicht mit dem gemerkten Sicherheitszertifikat gemeldet. Trendo schickt den Zugangscode deshalb nicht weiter." : "Kamerabild ging nicht: " + FriendlyError.Say(ex) + (p.IpAuto || p.CertVerifiedAtIp != p.Ip ? " Das Ausweichen über FFmpeg geht erst, wenn sich der Drucker unter dieser Adresse einmal mit seinem gemerkten Sicherheitszertifikat gemeldet hat („Verbinden“)." : "")); return; }
             // X1-Drucker: Kamera über RTSPS mit FFmpeg
             if (FfmpegPath is { } ff)
             {
@@ -328,8 +381,9 @@ public partial class MainWindow
     }
 
     /// <summary>Darf das Kamerabild über FFmpeg (RTSPS, ohne Zertifikatsprüfung) geholt werden?</summary>
+    /// T-0819 Sicherheit: nur, wenn sich das gemerkte Zertifikat an genau dieser Adresse schon gemeldet hat.
     public bool CameraFfmpegAllowed(BambuPrinter p, Exception ex) =>
-        ex is not System.Security.Authentication.AuthenticationException && !p.IpAuto && Thumb(p) is not null;
+        ex is not System.Security.Authentication.AuthenticationException && !p.IpAuto && p.CertVerifiedAtIp == p.Ip && Thumb(p) is not null;
 
     /// <summary>T-0819: Kamerabild tauschen – nur das Bild, nicht die Seite.</summary>
     public void SetCameraImage(byte[] jpg)
@@ -493,7 +547,7 @@ public partial class MainWindow
         pr.Children.Add(new WrapPanel { Children = { connect, new Border { Width = 6 }, diag } });
         // T-0819 Sicherheit: Zertifikat zurücksetzen nie im selben Ablauf wie eine Adressänderung anbieten
         if (IpOfferCard() is { } offerCard) pr.Children.Add(offerCard);
-        else if (_prCertProblem && Printer is { IpAuto: false }) pr.Children.Add(CertResetCard());
+        else if (_prCertProblem && CertResetAllowed(Printer)) pr.Children.Add(CertResetCard());
         if (_prWizStep != 3 && PrinterDiagCard() is { } dc) pr.Children.Add(dc);
         if (_bambu?.Status is { } st)
         {

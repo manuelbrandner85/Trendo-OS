@@ -297,7 +297,7 @@ public partial class MainWindow
     {
         if (Printer is not { } p || _prIpOffers.FirstOrDefault(o => o.Serial == p.Serial) is not { } o) return null;
         var yes = new Button { Name = "print-ip-accept", Content = "Ja, Adresse übernehmen", Background = Accent, Foreground = OnAccent };
-        yes.Click += (_, _) => { AcceptPrinterIp(o.Serial); FocusByName("print-connect"); };
+        yes.Click += async (_, _) => { yes.IsEnabled = false; await AcceptPrinterIp(o.Serial); FocusByName("print-connect"); };
         var no = new Button { Name = "print-ip-reject", Content = "Nein", Margin = new Thickness(6, 0, 0, 0) };
         no.Click += (_, _) => { RejectPrinterIp(o.Serial); FocusByName("print-connect"); };
         var card = new Border { Name = "print-ip-offer", CornerRadius = new CornerRadius(8), Background = Brush.Parse("#33F59E0B"), Padding = new Thickness(10), Child = new StackPanel { Spacing = 6, Children = {

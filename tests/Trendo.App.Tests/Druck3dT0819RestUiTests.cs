@@ -219,6 +219,148 @@ public class Druck3dT0819Rest_Ui
         finally { w.DiscoverOverride = null; w.PrinterCertProbe = null; w.Close(); }
     }
 
+    [AvaloniaFact(DisplayName = "T-0819 Sicherheit 3: Adresse aus der Suche erst nach TLS-Probe mit gemerktem Fingerabdruck; FFmpeg nur an geprüfter Adresse; kein Zertifikat-Reset für Such-Adressen")]
+    public async Task Ip_rueckfrage_nur_mit_zertifikat()
+    {
+        var (w, _, _) = Ui.Open();
+        var dir = Path.Combine(w.Core.DataRoot, "3d-druck"); var cert = Path.Combine(dir, $"zertifikat-{Serial}.txt");
+        var io = new IOException("Kamera antwortet nicht");
+        try
+        {
+            w.SavePrinter("Werkstatt", "127.0.0.2", Serial, "abc12345");
+            File.WriteAllText(cert, "AABBCC");
+            // 1) von Hand gespeichert, aber nie mit dem gemerkten Zertifikat verbunden: kein FFmpeg (sendet den Zugangscode ohne Zertifikatsprüfung)
+            Assert.Null(w.Printer!.CertVerifiedAtIp);
+            Assert.False(w.CameraFfmpegAllowed(w.Printer!, io));
+            w.DiscoverOverride = () => Task.FromResult(new List<BambuFound> { new("127.0.0.3", Serial, "C12", "Werkstatt", "lan", false) });
+            var probes = new List<string>();
+            // 2) Rückfrage „Ja“, aber dort meldet sich ein anderes Zertifikat: nicht übernommen, protokolliert
+            await w.FindPrinters(); Assert.Single(w.PrinterIpOffers);
+            w.PrinterCertProbe = (ip, th) => { probes.Add(ip + "/" + th); return Task.FromResult(false); };
+            Assert.False(await w.AcceptPrinterIp(Serial));
+            Assert.Equal(["127.0.0.3/AABBCC"], probes);
+            Assert.Equal(("127.0.0.2", false), (w.Printer!.Ip, w.Printer.IpFromDiscovery)); Assert.Empty(w.PrinterIpOffers);
+            Assert.Contains(w.Core.Audit.ReadAll(), a => a.Action == "3ddruck.ip.fremd");
+            // 3) Drucker antwortet gerade nicht: nicht übernommen, Angebot bleibt
+            await w.FindPrinters();
+            w.PrinterCertProbe = (_, _) => Task.FromException<bool>(new IOException("weg"));
+            Assert.False(await w.AcceptPrinterIp(Serial));
+            Assert.Equal("127.0.0.2", w.Printer!.Ip); Assert.Single(w.PrinterIpOffers);
+            // 4) ohne gemerkten Fingerabdruck: gar keine Probe, nie übernehmen
+            File.Delete(cert); probes.Clear();
+            w.PrinterCertProbe = (ip, th) => { probes.Add(ip); return Task.FromResult(true); };
+            Assert.False(await w.AcceptPrinterIp(Serial));
+            Assert.Empty(probes); Assert.Equal("127.0.0.2", w.Printer!.Ip);
+            File.WriteAllText(cert, "AABBCC");
+            // 5) gleiches Zertifikat: übernommen, Herkunft und alte Adresse gemerkt, an dieser Adresse geprüft → FFmpeg erlaubt
+            await w.FindPrinters(); w.Show("3d-druck"); Pump();
+            w.Find<Button>("print-ip-accept").Press(); await Until(() => w.Printer!.Ip == "127.0.0.3", CancellationToken.None);
+            Assert.Equal(("127.0.0.3", false, true, "127.0.0.2", "127.0.0.3"), (w.Printer!.Ip, w.Printer.IpAuto, w.Printer.IpFromDiscovery, w.Printer.PreviousIp, w.Printer.CertVerifiedAtIp));
+            Assert.Equal("127.0.0.3", Assert.Single(BambuFleet.Load(dir)).CertVerifiedAtIp); // dauerhaft gespeichert
+            Assert.True(w.CameraFfmpegAllowed(w.Printer!, io));
+            Assert.False(w.CameraFfmpegAllowed(w.Printer! with { Ip = "127.0.0.4" }, io)); // nur genau an der geprüften Adresse
+            // 6) Zertifikat-Problem an einer Such-Adresse (wie nach „Verbindung prüfen“): keine Reset-Karte, Reset gesperrt, Fingerabdruck bleibt
+            w.PrinterCertProblem = true; w.PrintPro = true; w.Show("3d-druck"); Pump();
+            Assert.Null(w.TryFind<Control>("print-cert-ask"));
+            w.ResetPrinterCertificate();
+            Assert.Equal("AABBCC", File.ReadAllText(cert));
+            Assert.DoesNotContain(w.Core.Audit.ReadAll(), a => a.Action == "3ddruck.zertifikat.zurueck");
+            // 7) beim Verbinden meldet sich dort ein anderes Zertifikat: zurück zur vorherigen Adresse wie beim automatischen Wechsel
+            Assert.False(await w.ConnectPrinter(() => Task.FromException<Stream>(new BambuNet.CertificateChangedException("FREMD"))));
+            Assert.Equal(("127.0.0.2", false, null), (w.Printer!.Ip, w.Printer.IpFromDiscovery, w.Printer.PreviousIp));
+            Assert.Contains(w.Core.Audit.ReadAll(), a => a.Action == "3ddruck.ip.zurueck");
+            Assert.False(w.CameraFfmpegAllowed(w.Printer!, io)); // an der alten Adresse nie bestätigt
+            // 8) Such-Adresse ohne gemerkten Fingerabdruck wird nie per „erstes Zertifikat merken“ verbunden
+            await w.FindPrinters(); w.PrinterCertProbe = (_, _) => Task.FromResult(true);
+            Assert.True(await w.AcceptPrinterIp(Serial));
+            File.Delete(cert); var opened = false;
+            Assert.False(await w.ConnectPrinter(() => { opened = true; return Task.FromException<Stream>(new IOException("x")); }));
+            Assert.False(opened); Assert.Equal("127.0.0.2", w.Printer!.Ip);
+            // 9) von Hand unter „Profi“ gespeichert: Herkunft „Suche“ weg – Reset wieder möglich (die Person hat die Adresse am Drucker abgelesen)
+            File.WriteAllText(cert, "AABBCC");
+            await w.FindPrinters(); Assert.True(await w.AcceptPrinterIp(Serial));
+            w.SavePrinter("Werkstatt", "127.0.0.3", Serial, null);
+            Assert.Equal((false, null, "127.0.0.3"), (w.Printer!.IpFromDiscovery, w.Printer.PreviousIp, w.Printer.CertVerifiedAtIp));
+            w.PrinterCertProblem = true; w.Show("3d-druck"); Pump();
+            Assert.NotNull(w.TryFind<Control>("print-cert-ask"));
+            w.SavePrinter("Werkstatt", "127.0.0.5", Serial, null); // neue Adresse von Hand: noch nicht geprüft
+            Assert.False(w.CameraFfmpegAllowed(w.Printer!, io));
+        }
+        finally { w.DiscoverOverride = null; w.PrinterCertProbe = null; w.Close(); }
+    }
+
+    /// <summary>TLS-Testdrucker auf 127.0.0.1 mit eigenem Zertifikat: nimmt beliebig viele Verbindungen an (TLS-Probe und MQTT-Anmeldung).</summary>
+    static async Task ServeTls(TcpListener l, System.Security.Cryptography.X509Certificates.X509Certificate2 cert, CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            TcpClient c;
+            try { c = await l.AcceptTcpClientAsync(ct); } catch (Exception e) when (e is OperationCanceledException or ObjectDisposedException or SocketException) { return; }
+            _ = Task.Run(async () =>
+            {
+                using (c)
+                    try
+                    {
+                        await using var s = new System.Net.Security.SslStream(c.GetStream());
+                        await s.AuthenticateAsServerAsync(new System.Net.Security.SslServerAuthenticationOptions { ServerCertificate = cert }, ct);
+                        if (await Mqtt.ReadAsync(s, ct) is null) return; // TLS-Probe: trennt ohne Anmeldung
+                        await s.WriteAsync(new byte[] { 0x20, 2, 0, 0 }, ct);
+                        var sub = (await Mqtt.ReadAsync(s, ct))!.Value; await s.WriteAsync(new byte[] { 0x90, 3, sub.Body[0], sub.Body[1], 0 }, ct);
+                        await Mqtt.ReadAsync(s, ct);
+                        await s.WriteAsync(Mqtt.Publish($"device/{Serial}/report", "{\"print\":{\"gcode_state\":\"IDLE\",\"mc_percent\":0}}"), ct);
+                        while (await Mqtt.ReadAsync(s, ct) is not null) { }
+                    }
+                    catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException or System.Security.Authentication.AuthenticationException or SocketException) { }
+            }, ct);
+        }
+    }
+
+    static System.Security.Cryptography.X509Certificates.X509Certificate2 TestCert()
+    {
+        using var rsa = System.Security.Cryptography.RSA.Create(2048);
+        var req = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=Testdrucker", rsa, System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1);
+        using var tmp = req.CreateSelfSigned(DateTimeOffset.Now.AddDays(-1), DateTimeOffset.Now.AddDays(1));
+        return System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12(tmp.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pfx), null);
+    }
+
+    [AvaloniaFact(DisplayName = "T-0819 Sicherheit 3 (echtes TLS auf 127.0.0.1): erst nach Verbindung mit dem gemerkten Zertifikat gilt die Adresse als geprüft – dann erst FFmpeg; echte TLS-Probe erkennt ein fremdes Zertifikat")]
+    public async Task Ip_geprueft_nur_nach_echter_tls_verbindung()
+    {
+        var (w, _, _) = Ui.Open();
+        var dir = Path.Combine(w.Core.DataRoot, "3d-druck"); var certFile = Path.Combine(dir, $"zertifikat-{Serial}.txt");
+        using var cert = TestCert();
+        var l = new TcpListener(IPAddress.Loopback, 0); l.Start();
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var oldPort = MainWindow.PrinterMqttPort; MainWindow.PrinterMqttPort = ((IPEndPoint)l.LocalEndpoint).Port;
+        var srv = ServeTls(l, cert, cts.Token);
+        var io = new IOException("Kamera antwortet nicht");
+        try
+        {
+            w.SavePrinter("Werkstatt", "127.0.0.1", Serial, "abc12345");
+            Assert.False(w.CameraFfmpegAllowed(w.Printer!, io)); // noch nie verbunden
+            Assert.True(await w.ConnectPrinter());
+            Assert.Equal(cert.GetCertHashString(System.Security.Cryptography.HashAlgorithmName.SHA256), File.ReadAllText(certFile).Trim());
+            Assert.Equal("127.0.0.1", w.Printer!.CertVerifiedAtIp);
+            Assert.Equal("127.0.0.1", Assert.Single(BambuFleet.Load(dir)).CertVerifiedAtIp);
+            Assert.True(w.CameraFfmpegAllowed(w.Printer!, io));
+            await w.DisconnectPrinter();
+            // gemerkter Fingerabdruck passt nicht zum Gerät: echte TLS-Probe (ohne Ersatz) lehnt die Adresse aus der Suche ab
+            File.WriteAllText(certFile, "AABBCC");
+            w.SavePrinter("Werkstatt", "127.0.0.2", Serial, null);
+            w.DiscoverOverride = () => Task.FromResult(new List<BambuFound> { new("127.0.0.1", Serial, "C12", "Werkstatt", "lan", false) });
+            await w.FindPrinters(); Assert.Single(w.PrinterIpOffers);
+            Assert.False(await w.AcceptPrinterIp(Serial));
+            Assert.Equal("127.0.0.2", w.Printer!.Ip);
+            Assert.Contains(w.Core.Audit.ReadAll(), a => a.Action == "3ddruck.ip.fremd");
+            // richtiger Fingerabdruck: echte Probe klappt, Adresse übernommen und als geprüft gemerkt
+            File.WriteAllText(certFile, cert.GetCertHashString(System.Security.Cryptography.HashAlgorithmName.SHA256));
+            await w.FindPrinters();
+            Assert.True(await w.AcceptPrinterIp(Serial));
+            Assert.Equal(("127.0.0.1", true, "127.0.0.1"), (w.Printer!.Ip, w.Printer.IpFromDiscovery, w.Printer.CertVerifiedAtIp));
+        }
+        finally { cts.Cancel(); l.Stop(); MainWindow.PrinterMqttPort = oldPort; w.DiscoverOverride = null; await w.DisconnectPrinter(); w.Close(); try { await srv; } catch (OperationCanceledException) { } }
+    }
+
     [AvaloniaFact(DisplayName = "T-0819 L2: Zertifikat zurücksetzen erst nach Ja/Nein-Rückfrage")]
     public async Task Zertifikat_reset_rueckfrage()
     {

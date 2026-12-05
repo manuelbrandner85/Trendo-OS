@@ -58,6 +58,7 @@ Alles mit einem Bambu-Lab-Drucker im eigenen Heimnetz. Trendo spricht nie die Ba
 
 - [ ] Profi ▸ „Live-Kamera“: Bild aktualisiert alle 2 s ohne Flackern (A1/P1: Port 6000; X1: RTSPS 322 mit FFmpeg).
 - [ ] „Zeitraffer holen“: Video erscheint in der Liste, „Abspielen“ öffnet es.
-- [ ] X1 mit automatisch gewechselter Adresse: das Kamerabild geht erst nach einmal „Speichern“ (FFmpeg prüft das Zertifikat nicht, deshalb schickt Trendo den Zugangscode nicht an eine ungeprüfte Adresse).
+- [ ] X1: Das Ausweichen über FFmpeg geht erst, wenn sich der Drucker unter der aktuellen Adresse einmal mit seinem gemerkten Zertifikat gemeldet hat („Verbinden“). Nach einer neuen Adresse (Rückfrage, automatisch oder von Hand) zuerst verbinden, dann Kamerabild (FFmpeg prüft das Zertifikat nicht, deshalb schickt Trendo den Zugangscode nicht an eine ungeprüfte Adresse).
+- [ ] Rückfrage „neue Adresse“ mit „Ja“: Trendo prüft dort das Zertifikat, bevor es umstellt. Danach erscheint bei einem Zertifikatsproblem keine Karte „Zertifikat zurücksetzen“, solange die Adresse nicht unter „Profi“ von Hand gespeichert wurde.
 
 Ergebnis mit Datum, Druckermodell und Firmware hier eintragen.

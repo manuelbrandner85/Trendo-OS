@@ -187,17 +187,22 @@ public partial class MainWindow
 
     // ───────────── Zertifikat ─────────────
     bool _prCertProblem;
+    /// <summary>Für Tests: Zertifikat-Problem wie nach „Verbindung prüfen“ setzen (dort wird die Adresse nicht zurückgenommen).</summary>
+    internal bool PrinterCertProblem { get => _prCertProblem; set => _prCertProblem = value; }
     bool _prCertAsk;
     /// <summary>T-0819 Sicherheit: Datei mit dem gemerkten Fingerabdruck. Die Seriennummer wird streng geprüft, und der Pfad muss im 3D-Druck-Ordner bleiben –
     /// sonst Abbruch mit Meldung (die Seriennummer kann aus der Netzsuche stammen).</summary>
     string CertFile(string serial) => BambuSerial.FileIn(PrintDir, "zertifikat-", serial, ".txt");
+
+    /// <summary>T-0819 Sicherheit: „Zertifikat zurücksetzen“ nie für eine Adresse aus der Netzsuche – sonst ließe sich ein fremdes Gerät dort per „erstes Zertifikat merken“ anpinnen.</summary>
+    static bool CertResetAllowed(BambuPrinter? p) => p is { IpAuto: false, IpFromDiscovery: false };
 
     /// <summary>Gemerkten Fingerabdruck vergessen – beim nächsten Verbinden merkt Trendo sich das neue Zertifikat (z. B. nach einem Firmware-Update).</summary>
     public void ResetPrinterCertificate()
     {
         _prCertAsk = false;
         if (Printer is not { } p) return;
-        if (p.IpAuto) { PrintSay("Die Adresse dieses Druckers wurde gerade automatisch gewechselt. Zertifikat zurücksetzen geht erst, wenn du die Adresse bestätigt hast (Profi ▸ „Speichern“)."); return; }
+        if (!CertResetAllowed(p)) { PrintSay("Die Adresse dieses Druckers stammt aus der Netzsuche. Zertifikat zurücksetzen geht erst, wenn du die Adresse am Druckerbildschirm abgelesen und unter „Profi“ von Hand gespeichert hast."); return; }
         try { if (File.Exists(CertFile(p.Serial))) File.Delete(CertFile(p.Serial)); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { PrintSay("Zurücksetzen ging nicht: " + FriendlyError.Say(e)); return; }
         _prCertProblem = false;
