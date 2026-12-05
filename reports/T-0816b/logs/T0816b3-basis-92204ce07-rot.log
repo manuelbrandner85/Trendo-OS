@@ -1,0 +1,36 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0816b3 L2: 3D-Studio – „KI ▾“ steht in der seiteneigenen KI-Zeile neben dem Feld, keine eigene fast leere Zeile; Claude und Programme bleiben im Menü [FAIL]
+      „KI ▾“ steht nicht in der KI-Zeile des 3D-Studios
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\b3-rot\tests\Trendo.App.Tests\T0816b3KorrekturUiTests.cs(83,0): at Trendo.App.Tests.T0816b3Korrektur_Ui.L2_3D_KI_Menue_in_der_KI_Zeile()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b3 L1: KI-Felder ohne waagerechte Rollleiste (keine graue Linie durch den Platzhalter); Platzhalter passt ins Feld – als Seite und als verkleinertes Fenster [FAIL]
+      Seite brief/win-body-brief: waagerechte Rollleiste im KI-Feld sichtbar (939 px breit)
+Seite brief/win-body-brief: Platzhalter 1651 px breit, Feld nur 939 px – wird abgeschnitten statt gekürzt
+Seite spiele/win-body-spiele-programm: waagerechte Rollleiste im KI-Feld sichtbar (939 px breit)
+Seite spiele/win-body-spiele-programm: Platzhalter 1365 px breit, Feld nur 939 px – wird abgeschnitten statt gekürzt
+Seite spiele/win-body-brief: waagerechte Rollleiste im KI-Feld sichtbar (939 px breit)
+Seite spiele/win-body-brief: Platzhalter 1651 px breit, Feld nur 939 px – wird abgeschnitten statt gekürzt
+Seite 3d/page-minfill: waagerechte Rollleiste im KI-Feld sichtbar (442 px breit)
+Seite 3d/page-minfill: Platzhalter 1365 px breit, Feld nur 442 px – wird abgeschnitten statt gekürzt
+Seite 3d/win-body-spiele-programm: waagerechte Rollleiste im KI-Feld sichtbar (939 px breit)
+Seite 3d/win-body-spiele-programm: Platzhalter 1365 px breit, Feld nur 939 px – wird abgeschnitten statt gekürzt
+Seite 3d/win-body-brief: waagerechte Rollleiste im KI-Feld sichtbar (939 px breit)
+Seite 3d/win-body-brief: Platzhalter 1651 px breit, Feld nur 939 px – wird abgeschnitten statt gekürzt
+Fenster/page-minfill: waagerechte Rollleiste im KI-Feld sichtbar (169 px breit)
+Fenster/page-minfill: Platzhalter 1365 px breit, Feld nur 169 px – wird abgeschnitten statt gekürzt
+Fenster/win-body-spiele-programm: waagerechte Rollleiste im KI-Feld sichtbar (666 px breit)
+Fenster/win-body-spiele-programm: Platzhalter 1365 px breit, Feld nur 666 px – wird abgeschnitten statt gekürzt
+Fenster/win-body-brief: waagerechte Rollleiste im KI-Feld sichtbar (666 px breit)
+Fenster/win-body-brief: Platzhalter 1651 px breit, Feld nur 666 px – wird abgeschnitten statt gekürzt
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\b3-rot\tests\Trendo.App.Tests\T0816b3KorrekturUiTests.cs(65,0): at Trendo.App.Tests.T0816b3Korrektur_Ui.L1_keine_Linie_im_KI_Feld()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = 'a0474027f155bef1e723f3a257bee61b80198dccc499d4882ba636e6f2bf4ec1')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 2, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 10,530s

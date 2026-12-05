@@ -82,6 +82,8 @@ public partial class MainWindow
         // V4 (T-0663): außerhalb des Fokusmodus nur ein KI-Weg – Claude steht im Menü „KI ▾“ wie auf jeder anderen Seite (3D: samt „Programme hinzufügen“)
         if (KiMenuTop(key))
         {
+            // T-0816b3: im 3D-Studio steht „KI ▾“ in der seiteneigenen KI-Zeile neben „Los“ (BuildPromptBar ohne Seite) – keine fast leere Zeile nur für das Menü
+            if (key == "3d") { view.HorizontalAlignment = HorizontalAlignment.Stretch; view.VerticalAlignment = VerticalAlignment.Stretch; return view; }
             var items = new List<Control> { cc };
             if (studio is not null) items.AddRange(KiMenuOrder(ClaudeBarExtras(key, studio)));
             if (key == "3d" && studio is not null && StudioTools.Required.ContainsKey(studio)) items.Add(AddHubButton(studio));
@@ -243,6 +245,9 @@ public partial class MainWindow
             VerticalAlignment = VerticalAlignment.Center
         };
         AutomationProperties.SetName(box, "Auftrag an dieses Studio");
+        // T-0816b3: ohne waagerechtes Rollen – sonst misst die innere Rollfläche den Platzhalter ungekürzt (über 1300 px), die Kürzung an Wortgrenzen greift nie
+        // und die eingeklappte waagerechte Rollleiste zeichnet sich als graue Linie durch den Platzhalter. Beim Schreiben bricht das Feld ohnehin um (Grow).
+        ScrollViewer.SetHorizontalScrollBarVisibility(box, Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled);
         // T-0315: Programm-Assistent – versteht das offene Programm den Auftrag, arbeitet er im Dokument (Plan, Rückfragen, Vorschau); sonst der Studio-Ablauf
         var assistHost = new ContentControl { Name = "assist-host" };
         var assistTarget = AssistTargetFor(key);
@@ -567,13 +572,14 @@ public partial class MainWindow
         var cc = new Button { Name = "auftrag-claude", Content = Windows.Active?.Id is { } aw && ClaudeDockOpen(aw) ? "Claude schließen" : "Claude", Height = 32 };
         ToolTip.SetTip(cc, "Claude mit deinem Abo öffnen – wie im Web und in der App, mit eigenem Projekt für dieses Studio");
         cc.Click += (_, _) => ClaudeDockToggle(studio, box.Text);
-        if (key is not null) menu.Add(cc); // ohne Seite (3D-Spalte): Claude sitzt schon oben rechts
+        // T-0816b3: ohne Seite (3D-Studio) trägt diese Zeile in „Einfach“ das ganze KI-Menü (vorher stand „KI ▾“ allein in einer eigenen Zeile darüber)
+        var menuKey = key ?? (KiMenuTop("3d") ? "3d" : null);
+        if (menuKey is not null) menu.Add(cc);
         string? drop = null;
-        if (key is not null && ClaudeStudioOf(key) is { } ccs) { drop = ccs; ClaudeAcceptDrop(cc, () => ccs); menu.AddRange(KiMenuOrder(ClaudeBarExtras(key, ccs))); }
+        if (menuKey is not null && ClaudeStudioOf(menuKey) is { } ccs) { drop = ccs; ClaudeAcceptDrop(cc, () => ccs); menu.AddRange(KiMenuOrder(ClaudeBarExtras(menuKey, ccs))); }
         // A2: Studios, die Programme brauchen, bekommen „Hinzufügen …“ direkt in ihrer Leiste
         if (StudioTools.Required.ContainsKey(studio)) menu.Add(AddHubButton(studio));
-        // V4 (T-0663): ohne Seite (3D-Spalte) steht das KI-Menü oben rechts – hier kein zweites „KI ▾“
-        if (menu.Count > 0 && (key is not null || !KiMenuTop("3d"))) buttons.Children.Add(KiMenu(menu, drop));
+        if (menu.Count > 0) buttons.Children.Add(KiMenu(menu, drop));
         // T-0816b (D6): einzeilige, kompakte KI-Zeile (36 px) – ruhiges Linien-Symbol statt Emoji, einklappbar je Studio (Zustand gemerkt), Vorschläge als Klappliste unter dem Feld
         var spark = new Border { Name = "auftrag-symbol", Width = 20, VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(4, 0, 0, 0), Child = Ico(Mdi.StarFourPoints, 14, Muted) };
         ToolTip.SetTip(spark, "Sag der Trendo KI in deinen Worten, was dieses Studio für dich tun soll.");
