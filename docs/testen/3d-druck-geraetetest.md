@@ -21,7 +21,7 @@ Alles mit einem Bambu-Lab-Drucker im eigenen Heimnetz. Trendo spricht nie die Ba
 
 - [ ] „Verbinden“: oben „● Verbunden“. Status, Fortschritt, Temperaturen laufen mit, die Seite flackert nicht.
 - [ ] Drucker-WLAN kurz trennen (Router oder Drucker aus/an): „● Getrennt – verbinde neu …“, danach „Wieder verbunden“.
-- [ ] Drucker über DHCP eine neue IP geben (Router-Neustart): „Verbinden“ findet ihn per Seriennummer. Mit gemerktem Zertifikat stellt Trendo selbst um („dort meldet sich derselbe Drucker“), sonst erscheint die Rückfrage „… hat jetzt die Adresse … – übernehmen?“. Die neue IP am Druckerbildschirm vergleichen, erst dann „Ja“.
+- [ ] Drucker über DHCP eine neue IP geben (Router-Neustart): „Verbinden“ findet ihn per Seriennummer. Mit gemerktem Zertifikat stellt Trendo selbst um („dort meldet sich derselbe Drucker“), sonst erscheint die Rückfrage „… hat jetzt die Adresse … – übernehmen?“. Die neue IP am Druckerbildschirm vergleichen, erst dann „Ja“. „Ja“ übernimmt nur, wenn sich dort das gemerkte Zertifikat meldet; ohne gemerktes Zertifikat lehnt Trendo ab und bittet, die Adresse unter „Profi“ von Hand einzutragen.
 - [ ] Drucker ganz aus, nach 1 Minute wieder an: Anzeige „Getrennt – versuche weiter (alle 30 s)“, danach von selbst „Wieder verbunden“.
 - [ ] Nach einem Firmware-Update: Hinweis auf geändertes Zertifikat, „Zertifikat zurücksetzen …“, Rückfrage mit „Ja, zurücksetzen“, dann verbindet es wieder.
 
