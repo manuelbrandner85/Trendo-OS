@@ -161,10 +161,13 @@ public static class BambuFleet
 public static class BambuStudioCli
 {
     /// <summary>Argumente zum Slicen: <paramref name="model"/> (STL/3MF/STEP/OBJ) → <paramref name="out3mf"/>; Profile optional (von Bambu Studio exportierte JSON-Dateien).</summary>
-    public static List<string> SliceArgs(string model, string out3mf, string? machineJson = null, string? processJson = null, string? filamentJson = null)
+    /// <param name="orient">T-0819: false = Lage aus Trendo übernehmen (der Nutzer hat in der Vorschau schon aufgestellt oder gedreht).</param>
+    public static List<string> SliceArgs(string model, string out3mf, string? machineJson = null, string? processJson = null, string? filamentJson = null, bool orient = true)
     {
         if (!out3mf.EndsWith(".gcode.3mf", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Ziel muss .gcode.3mf sein.");
-        var a = new List<string> { "--orient", "1", "--arrange", "1" };
+        var a = new List<string> { "--orient", orient ? "1" : "0", "--arrange", "1" };
+        // T-0819: „;“ trennt in --load-settings die Dateien – ein Pfad mit „;“ würde falsch zerlegt
+        if (new[] { machineJson, processJson, filamentJson }.Any(x => x?.Contains(';') == true)) throw new ArgumentException("Der Arbeitsordner für die Druckvorlagen darf kein „;“ enthalten.");
         var settings = string.Join(";", new[] { machineJson, processJson }.Where(x => !string.IsNullOrEmpty(x)));
         if (settings.Length > 0) { a.Add("--load-settings"); a.Add(settings); }
         if (!string.IsNullOrEmpty(filamentJson)) { a.Add("--load-filaments"); a.Add(filamentJson); }

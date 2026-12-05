@@ -10,6 +10,10 @@ namespace Trendo.Core.Print3D;
 public sealed record BambuPrinter(string Name, string Ip, string Serial)
 {
     public string SecretKey => $"bambu-zugang-{Serial}";
+    /// <summary>T-0819: Druckermodell („A1“, „P1S“, „X1 Carbon“ …) – für Druckvorlagen und Plattengröße. Leer = unbekannt.</summary>
+    public string Model { get; init; } = "";
+    /// <summary>T-0819: Meldete der Drucker bei der Suche „Nur LAN“? null = unbekannt (von Hand eingetragen).</summary>
+    public bool? LanOnly { get; init; }
 }
 
 /// <summary>Druckerzustand aus den Statusmeldungen (Felder wie in der Bambu-Firmware).</summary>
@@ -106,7 +110,13 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
     public event Action<BambuStatus>? Changed;
     /// <summary>Druck fertig oder fehlgeschlagen (für die Meldung „Druck fertig“).</summary>
     public event Action<BambuStatus, bool>? Finished;
-    public bool Connected => _s is not null;
+    /// <summary>T-0819: Verbindung unerwartet verloren (Lesefehler, Drucker schweigt). Nicht bei eigenem Trennen.</summary>
+    public event Action<string>? Lost;
+    public bool Connected => _s is not null && !_lost;
+    volatile bool _lost, _closing;
+    DateTime _lastPacket = DateTime.UtcNow;
+    /// <summary>T-0819: Schweigt der Drucker so lange (auch auf Ping), gilt die Verbindung als verloren.</summary>
+    public TimeSpan SilenceLimit { get; init; } = TimeSpan.FromSeconds(60);
     int _seq;
 
     public string ReportTopic => $"device/{printer.Serial}/report";
@@ -121,13 +131,14 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
             throw new InvalidOperationException(ack is { Type: 2 } bad && bad.Body.Length >= 2 && bad.Body[1] is 4 or 5 ? "Der Zugangscode stimmt nicht (am Drucker unter Einstellungen → Netzwerk nachsehen)." : "Der Drucker hat die Verbindung abgelehnt.");
         await Send(Mqtt.Subscribe(1, ReportTopic), ct);
         await RequestAll(ct);
-        _cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        _loop = Task.Run(() => Loop(_cts.Token), _cts.Token);
+        // T-0819: Die Leseschleife hängt nicht am Zeitlimit des Verbindens – sie endet nur durch Trennen oder Verbindungsverlust
+        _cts = new CancellationTokenSource(); _lastPacket = DateTime.UtcNow;
+        _loop = Task.Run(() => Loop(_cts.Token), CancellationToken.None);
     }
 
     async Task Loop(CancellationToken ct)
     {
-        var lastPing = DateTime.UtcNow;
+        var lastPing = DateTime.UtcNow; var why = "Der Drucker hat die Verbindung beendet.";
         try
         {
             while (!ct.IsCancellationRequested && _s is not null)
@@ -137,16 +148,39 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
                 {
                     await Task.WhenAny(readTask, Task.Delay(1000, ct));
                     if (DateTime.UtcNow - lastPing > TimeSpan.FromSeconds(20)) { await Send(Mqtt.Ping(), ct); lastPing = DateTime.UtcNow; }
+                    if (!readTask.IsCompleted && DateTime.UtcNow - _lastPacket > SilenceLimit) { why = "Der Drucker antwortet nicht mehr (WLAN weg oder ausgeschaltet)."; throw new IOException(why); }
                 }
                 var p = await readTask; if (p is null) break;
+                _lastPacket = DateTime.UtcNow;
                 if (p.Value.Type == 3)
                 {
-                    var (topic, payload) = Mqtt.ParsePublish(p.Value.Body);
-                    if (topic == ReportTopic) { Feed(payload); }
+                    // ein kaputtes Paket verwerfen, statt die Leseschleife zu beenden
+                    try { var (topic, payload) = Mqtt.ParsePublish(p.Value.Body); if (topic == ReportTopic) Feed(payload); }
+                    catch (Exception e) when (e is System.Text.Json.JsonException or ArgumentException or IndexOutOfRangeException or FormatException or InvalidOperationException) { }
                 }
             }
         }
-        catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException) { }
+        catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException) { if (e is IOException io && io.Message.Length > 0) why = io.Message; }
+        catch (Exception e) when (e is System.Net.Sockets.SocketException or InvalidOperationException or ArgumentException) { why = e.Message; } // sonst endete die Schleife ohne „Lost“
+        // T-0819: unerwartetes Ende melden (vorher blieb „verbunden“ stehen)
+        if (!_closing && !ct.IsCancellationRequested) { _lost = true; Lost?.Invoke(why); }
+    }
+
+    /// <summary>T-0819: Warten, bis der Drucker einen Befehl sichtbar übernommen hat (Status nach dem Befehl erfüllt <paramref name="done"/>).
+    /// false = keine Reaktion in der Zeit – meist ist der Entwicklermodus aus.</summary>
+    public async Task<bool> WaitForAsync(Func<BambuStatus, BambuDetails, bool> done, TimeSpan limit, CancellationToken ct = default)
+    {
+        if (done(Status, Details)) return true;
+        var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        void On(BambuStatus _) { if (done(Status, Details)) tcs.TrySetResult(true); }
+        Changed += On;
+        try
+        {
+            try { await RequestAll(ct); } catch (Exception e) when (e is IOException or ObjectDisposedException or InvalidOperationException) { return false; }
+            return await tcs.Task.WaitAsync(limit, ct).ConfigureAwait(false);
+        }
+        catch (TimeoutException) { return false; }
+        finally { Changed -= On; }
     }
 
     /// <summary>Eine Statusmeldung verarbeiten (öffentlich für Tests).</summary>
@@ -167,8 +201,9 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
 
     async Task Send(byte[] data, CancellationToken ct)
     {
+        if (_s is not { } s || _lost) throw new IOException("Keine Verbindung zum Drucker.");
         await _send.WaitAsync(ct);
-        try { await _s!.WriteAsync(data, ct); await _s.FlushAsync(ct); } finally { _send.Release(); }
+        try { await s.WriteAsync(data, ct); await s.FlushAsync(ct); } finally { _send.Release(); }
     }
 
     string Seq() => Interlocked.Increment(ref _seq).ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -181,9 +216,10 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
 
     /// <summary>Druckauftrag für eine schon hochgeladene, in Bambu Studio vorbereitete Datei (.gcode.3mf) starten.
     /// Nur nach ausdrücklicher Bestätigung in der Oberfläche aufrufen – der Drucker heizt auf und bewegt sich.</summary>
-    public Task StartPrint(string remoteFile, int plate = 1, bool useAms = false, CancellationToken ct = default, bool timelapse = false) => Send(Mqtt.Publish(RequestTopic, StartPayload(remoteFile, plate, useAms, Seq(), timelapse)), ct);
+    public Task StartPrint(string remoteFile, int plate = 1, bool useAms = false, CancellationToken ct = default, bool timelapse = false, IReadOnlyList<int>? amsMapping = null) => Send(Mqtt.Publish(RequestTopic, StartPayload(remoteFile, plate, useAms, Seq(), timelapse, amsMapping)), ct);
 
-    public static string StartPayload(string remoteFile, int plate, bool useAms, string seq, bool timelapse = false)
+    /// <param name="amsMapping">T-0819: je Filament der Druckdatei das AMS-Fach (0–15; Einheit × 4 + Fach). Ohne Angabe bei <paramref name="useAms"/> nimmt der Drucker Fach 1.</param>
+    public static string StartPayload(string remoteFile, int plate, bool useAms, string seq, bool timelapse = false, IReadOnlyList<int>? amsMapping = null)
     {
         var name = Path.GetFileName(remoteFile);
         var o = new JsonObject
@@ -195,14 +231,25 @@ public sealed class BambuClient(BambuPrinter printer, string accessCode) : IAsyn
                 ["url"] = $"file:///sdcard/{name}", ["timelapse"] = timelapse, ["bed_type"] = "auto", ["bed_levelling"] = true, ["flow_cali"] = false, ["vibration_cali"] = false, ["layer_inspect"] = false, ["use_ams"] = useAms,
             },
         };
+        if (useAms) ((JsonObject)o["print"]!)["ams_mapping"] = new JsonArray([.. (amsMapping is { Count: > 0 } m ? m : [0]).Select(i => (JsonNode)JsonValue.Create(i))]);
         return o.ToJsonString();
+    }
+
+    /// <summary>T-0819: Welches AMS-Fach für das Filament der Druckdatei? Erst das aktive Fach mit passender Sorte, dann ein beliebiges passendes, dann das aktive.
+    /// Rückgabe: Index 0–15 oder null, wenn kein Fach belegt ist.</summary>
+    public static int? PickTray(IReadOnlyList<BambuTray> trays, string materialType)
+    {
+        bool Fits(BambuTray t) => t.Type.StartsWith(materialType, StringComparison.OrdinalIgnoreCase);
+        var t = trays.FirstOrDefault(t => t.Active && Fits(t)) ?? trays.FirstOrDefault(Fits) ?? trays.FirstOrDefault(t => t.Active && t.Type.Length > 0) ?? trays.FirstOrDefault(t => t.Type.Length > 0);
+        return t is null ? null : (t.Ams - 1) * 4 + t.Slot - 1;
     }
 
     public async ValueTask DisposeAsync()
     {
+        _closing = true;
         try { if (_s is not null) await Send(Mqtt.Disconnect(), CancellationToken.None); } catch (Exception e) when (e is IOException or ObjectDisposedException) { }
         _cts?.Cancel();
-        if (_loop is not null) try { await _loop; } catch (OperationCanceledException) { }
+        if (_loop is not null) try { await _loop; } catch (Exception e) when (e is OperationCanceledException or IOException or ObjectDisposedException or InvalidOperationException) { }
         _s?.Dispose(); _s = null;
     }
 }

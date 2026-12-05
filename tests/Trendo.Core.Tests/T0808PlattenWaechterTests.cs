@@ -236,6 +236,11 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
     /// <summary>Knöpfe, die der Scan meldet, die aber keine Nutzerdateien anfassen (geprüft in T-0808, Grund steht dabei).</summary>
     internal static readonly Dictionary<string, string> Ausnahmen = new()
     {
+        // T-0819 3D-Druck: nur Trendos eigene Dateien im Datenordner 3d-druck, keine Dateien der Person
+        ["print-prepare"] = "schreibt nur die eigene Ausgabe (.gcode.3mf) und Zwischendateien im Trendo-Ordner 3d-druck",
+        ["print-go"] = "bereitet vor wie „print-prepare“ (eigene Ausgabe im Trendo-Ordner); gedruckt wird erst nach der Bestätigungskarte",
+        ["print-cert-reset"] = "löscht nur Trendos gemerkten Zertifikat-Fingerabdruck des Druckers (3d-druck/zertifikat-*.txt); Erklärung steht daneben",
+        ["print-fleet-del-*"] = "entfernt nur Trendos eigene Druckerdaten (Eintrag, Zugangscode, Zertifikat-Pin, drucker.json), keine Dateien der Person",
         ["prog-recover-yes"] = "übernimmt die gerettete Fassung ins Dokument, die Rettungsdatei ist danach überflüssig",
         ["prog-recover"] = "Karte, die Knöpfe darin sind einzeln geprüft",
         ["prog-rescue-*"] = "rettet eine beschädigte Datei als Kopie, löscht nichts",

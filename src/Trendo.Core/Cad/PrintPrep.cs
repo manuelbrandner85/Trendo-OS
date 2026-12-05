@@ -25,29 +25,96 @@ public static class PrintPrep
 
     static void Scale(Mesh m, double k) { for (var i = 0; i < m.V.Count; i++) m.V[i] = m.V[i] * k; }
 
-    /// <summary>3MF (auch .gcode.3mf): alle Objekte aus 3D/3dmodel.model, Einheit beachten.</summary>
+    /// <summary>3MF (auch .gcode.3mf): die Objekte der Druckliste („build“) samt Bauteilen aus anderen Modelldateien (T-0819: Bambu Studio und MakerWorld legen
+    /// die Netze in 3D/Objects/*.model ab und verweisen per p:path darauf) mit ihren Verschiebungen und Drehungen. Einheit beachten.</summary>
     public static Mesh Read3mf(string path)
     {
         using var zip = ZipFile.OpenRead(path);
-        var entry = zip.Entries.FirstOrDefault(e => e.FullName.EndsWith("3dmodel.model", StringComparison.OrdinalIgnoreCase)) ?? throw new InvalidOperationException("In der 3MF-Datei ist kein Modell.");
-        if (entry.Length > 200_000_000) throw new InvalidOperationException("Das Modell ist zu groß.");
-        XDocument x; using (var s = entry.Open()) x = XDocument.Load(s, LoadOptions.None);
-        var root = x.Root!; var unit = (string?)root.Attribute("unit") ?? "millimeter";
+        var rootEntry = zip.Entries.FirstOrDefault(e => e.FullName.Equals("3D/3dmodel.model", StringComparison.OrdinalIgnoreCase))
+            ?? zip.Entries.FirstOrDefault(e => e.FullName.EndsWith(".model", StringComparison.OrdinalIgnoreCase)) ?? throw new InvalidOperationException("In der 3MF-Datei ist kein Modell.");
+        var docs = new Dictionary<string, XDocument>(StringComparer.OrdinalIgnoreCase);
+        long total = 0;
+        XDocument Doc(string file)
+        {
+            var key = file.TrimStart('/');
+            if (docs.TryGetValue(key, out var d)) return d;
+            var e = zip.GetEntry(key) ?? zip.Entries.FirstOrDefault(x => x.FullName.Equals(key, StringComparison.OrdinalIgnoreCase)) ?? throw new InvalidOperationException($"In der 3MF-Datei fehlt der Teil „{key}“.");
+            total += e.Length;
+            if (total > 400_000_000) throw new InvalidOperationException("Das Modell ist zu groß.");
+            using (var s = e.Open()) d = XDocument.Load(s, LoadOptions.None);
+            return docs[key] = d;
+        }
+        var root = Doc(rootEntry.FullName).Root!; var unit = (string?)root.Attribute("unit") ?? "millimeter";
         var k = unit switch { "micron" => 0.001, "centimeter" => 10, "inch" => 25.4, "foot" => 304.8, "meter" => 1000, _ => 1 };
         var m = new Mesh();
-        foreach (var mesh in root.Descendants().Where(e => e.Name.LocalName == "mesh"))
+        void AddObject(string file, string id, Func<Vec3, Vec3> toWorld, int depth)
         {
-            var v = mesh.Descendants().Where(e => e.Name.LocalName == "vertex").Select(e => new Vec3(D(e, "x") * k, D(e, "y") * k, D(e, "z") * k)).ToList();
-            foreach (var t in mesh.Descendants().Where(e => e.Name.LocalName == "triangle"))
+            if (depth > 8) throw new InvalidOperationException("Die 3MF-Datei verschachtelt Bauteile zu tief.");
+            var obj = Doc(file).Descendants().FirstOrDefault(e => e.Name.LocalName == "object" && (string?)e.Attribute("id") == id);
+            if (obj is null) return;
+            if (obj.Elements().FirstOrDefault(e => e.Name.LocalName == "mesh") is { } mesh)
             {
-                int a = (int)D(t, "v1"), b = (int)D(t, "v2"), c = (int)D(t, "v3");
-                if (a < v.Count && b < v.Count && c < v.Count) m.Add(v[a], v[b], v[c]);
+                var v = mesh.Descendants().Where(e => e.Name.LocalName == "vertex").Select(e => toWorld(new Vec3(D(e, "x"), D(e, "y"), D(e, "z"))) * k).ToList();
+                foreach (var t in mesh.Descendants().Where(e => e.Name.LocalName == "triangle"))
+                {
+                    int a = (int)D(t, "v1"), b = (int)D(t, "v2"), c = (int)D(t, "v3");
+                    if (a >= 0 && b >= 0 && c >= 0 && a < v.Count && b < v.Count && c < v.Count) m.Add(v[a], v[b], v[c]);
+                }
+            }
+            foreach (var comp in obj.Descendants().Where(e => e.Name.LocalName == "component"))
+            {
+                var sub = comp.Attributes().FirstOrDefault(a => a.Name.LocalName == "path")?.Value ?? file;
+                var tf = Transform((string?)comp.Attribute("transform"));
+                AddObject(sub, (string?)comp.Attribute("objectid") ?? "", p => toWorld(tf(p)), depth + 1);
             }
         }
+        var items = root.Descendants().Where(e => e.Name.LocalName == "item").ToList();
+        if (items.Count > 0)
+            foreach (var it in items)
+            {
+                var tf = Transform((string?)it.Attribute("transform"));
+                AddObject(it.Attributes().FirstOrDefault(a => a.Name.LocalName == "path")?.Value ?? rootEntry.FullName, (string?)it.Attribute("objectid") ?? "", tf, 0);
+            }
+        else
+            foreach (var o in root.Descendants().Where(e => e.Name.LocalName == "object")) AddObject(rootEntry.FullName, (string?)o.Attribute("id") ?? "", p => p, 0);
         if (m.Triangles == 0) throw new InvalidOperationException("In der 3MF-Datei ist kein Dreieck.");
         return m;
         static double D(XElement e, string a) => double.Parse((string?)e.Attribute(a) ?? "0", CultureInfo.InvariantCulture);
     }
+
+    /// <summary>3MF-Transformation „m00 m01 m02 m10 m11 m12 m20 m21 m22 m30 m31 m32“ (Zeilenvektor: p' = p · M).</summary>
+    static Func<Vec3, Vec3> Transform(string? t)
+    {
+        if (string.IsNullOrWhiteSpace(t)) return p => p;
+        var n = t.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+        if (n.Length != 12) throw new InvalidDataException("Die 3MF-Datei enthält eine ungültige Lage-Angabe.");
+        return p => new Vec3(p.X * n[0] + p.Y * n[3] + p.Z * n[6] + n[9], p.X * n[1] + p.Y * n[4] + p.Z * n[7] + n[10], p.X * n[2] + p.Y * n[5] + p.Z * n[8] + n[11]);
+    }
+
+    /// <summary>T-0819: Netz in Millimetern als binäre STL schreiben (für den Slicer, wenn der Nutzer in Trendo gedreht, skaliert oder vervielfacht hat).</summary>
+    public static void WriteStlMm(Mesh m, string path)
+    {
+        using var w = new BinaryWriter(File.Create(path));
+        w.Write(System.Text.Encoding.ASCII.GetBytes("binary STL, units: mm".PadRight(80, ' ')[..80]));
+        w.Write(m.Triangles);
+        for (var t = 0; t < m.Triangles; t++)
+        {
+            Vec3 a = m.V[m.I[t * 3]], b = m.V[m.I[t * 3 + 1]], c = m.V[m.I[t * 3 + 2]];
+            var n = Vec3.Cross(b - a, c - a).Norm();
+            foreach (var v in new[] { n, a, b, c }) { w.Write((float)v.X); w.Write((float)v.Y); w.Write((float)v.Z); }
+            w.Write((ushort)0);
+        }
+    }
+
+    /// <summary>T-0819: Druckfläche je Bambu-Druckermodell (Herstellerangaben). Unbekannt → A1-Platte.</summary>
+    public static Plate PlateFor(string model) => model.Trim().ToUpperInvariant() switch
+    {
+        "A1 MINI" => new("Bambu Lab A1 mini", 180, 180, 180),
+        "H2D" => new("Bambu Lab H2D", 350, 320, 325),
+        "P1P" or "P1S" or "X1" or "X1 CARBON" or "X1E" or "P2S" => new($"Bambu Lab {model.Trim()}", 256, 256, 256),
+        "" or "A1" => BambuA1,
+        _ => BambuA1 with { Name = $"Bambu Lab {model.Trim()} (Maße wie A1 angenommen)" },
+    };
 
     public static (Vec3 Min, Vec3 Max) Bounds(Mesh m) => m.V.Count == 0 ? (new(0, 0, 0), new(0, 0, 0)) :
         (new(m.V.Min(v => v.X), m.V.Min(v => v.Y), m.V.Min(v => v.Z)), new(m.V.Max(v => v.X), m.V.Max(v => v.Y), m.V.Max(v => v.Z)));
