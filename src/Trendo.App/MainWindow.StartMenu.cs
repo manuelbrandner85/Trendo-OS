@@ -33,7 +33,7 @@ public partial class MainWindow
     {
         foreach (var k in new[] { "brief", "akten", "akte", "ausgabe", "briefkoepfe" }) _windowGroups[k] = "brief";
         if (_windowGroups.TryGetValue("doku-pdf", out var doku)) _windowGroups["office"] = doku;
-        _startMenu.Width = StartMenuWidth; _startMenu.MaxHeight = 680; _startMenu.Background = GlassStrong; _startMenu.BorderBrush = Edge; _startMenu.BorderThickness = new Thickness(1);
+        _startMenu.Width = StartMenuWidth; _startMenu.MaxHeight = 680; _startMenu.Background = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(C("#FF1F1F21", "#FFF7F7F8"))); /* T-0816b2 (M1): voll deckend – nichts vom Desktop scheint durch */ _startMenu.BorderBrush = Edge; _startMenu.BorderThickness = new Thickness(1);
         _startMenu.CornerRadius = new CornerRadius(Raster.EckeGross); _startMenu.Padding = new Thickness(0); _startMenu.BoxShadow = BoxShadows.Parse("0 16 40 0 #66000000");
         _startMenu.HorizontalAlignment = HorizontalAlignment.Center; _startMenu.VerticalAlignment = VerticalAlignment.Bottom; _startMenu.Margin = new Thickness(0, Raster.A8, 0, Raster.A12); // T-0816 (D1), T-0816b (D7): über der Leiste, nie darauf
         _startMenu.ClipToBounds = true;
@@ -189,18 +189,31 @@ public partial class MainWindow
         StudioIcons.For(studioId) is { } i ? Ico(i.Path, size, CalmInk) : Ico(Mdi.FileDocumentOutline, size, CalmInk);
     private static IBrush CalmInk => Brush.Parse(C("#FFD9DADD", "#FF3A3B40"));
 
-    /// <summary>Gegenprüfung B1: Namen in Kacheln brechen nur zwischen Wörtern um. Ist ein einzelnes Wort breiter als die Kachel („Präsentationen“),
-    /// wird die Schrift so weit verkleinert (T-0816b, D5: höchstens bis zur Leistenstufe 11), dass es ganz passt – gemessen erst im Fenster, mit der dort geltenden Schrift.</summary>
     /// <summary>T-0816b (D5): einzige Ausnahme unter der Leistenstufe – ein einzelnes Wort, das selbst mit 11 px nicht in die Kachel passt („Präsentationen“ in der 84-px-Kachel der Seitenleiste), wird bis 10 px verkleinert statt mitten im Wort getrennt.</summary>
     internal const double UeberlangesWort = 10;
+
+    /// <summary>Gegenprüfung B1: Namen in Kacheln brechen nur zwischen Wörtern um. Ist ein einzelnes Wort breiter als die Kachel („Präsentationen“),
+    /// wird die Schrift stufenweise verkleinert (T-0816b, D5: erst Leistenstufe 11, als einzige Ausnahme <see cref="UeberlangesWort"/>), dass es ganz passt –
+    /// gemessen erst im Fenster, mit der dort geltenden Schrift. Passt es auch mit 10 px nicht (T-0816b2, N7), bricht das Wort im Zeichen um statt überzustehen,
+    /// und der volle Name steht im Hinweis.</summary>
     internal static void WholeWords(TextBlock t, double width)
     {
         void Fit()
         {
-            var probe = new TextBlock { FontSize = t.FontSize, FontWeight = t.FontWeight, FontFamily = t.FontFamily, FontStyle = t.FontStyle };
-            double widest = 0;
-            foreach (var w in (t.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)) { probe.Text = w; probe.Measure(Size.Infinity); widest = Math.Max(widest, probe.DesiredSize.Width); }
-            if (widest > width) { var need = t.FontSize * width / widest; t.FontSize = need >= Schrift.Leiste ? Schrift.Leiste : UeberlangesWort; } // nur Stufen: erst 11, sonst 10
+            double Widest(double size)
+            {
+                var probe = new TextBlock { FontSize = size, FontWeight = t.FontWeight, FontFamily = t.FontFamily, FontStyle = t.FontStyle };
+                double widest = 0;
+                foreach (var w in (t.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)) { probe.Text = w; probe.Measure(Size.Infinity); widest = Math.Max(widest, probe.DesiredSize.Width); }
+                return widest;
+            }
+            if (Widest(t.FontSize) <= width) return;
+            t.FontSize = Widest(Schrift.Leiste) <= width ? Schrift.Leiste : UeberlangesWort; // nur Stufen: erst 11, sonst 10
+            if (Widest(t.FontSize) > width)
+            {
+                t.TextWrapping = TextWrapping.Wrap; // Avalonia bricht ein zu langes Einzelwort dann im Zeichen um – nichts ragt über die Kachel
+                if (ToolTip.GetTip(t) is null) ToolTip.SetTip(t, t.Text);
+            }
         }
         t.AttachedToVisualTree += (_, _) => Fit();
     }
@@ -222,10 +235,15 @@ public partial class MainWindow
     /// Sie bleiben an ihrem Platz klickbar und stehen nicht in der Tab-Reihenfolge; mit der Tastatur erreicht man dieselben Befehle über das Kontextmenü (Menütaste, Umschalt+F10).</summary>
     internal static void HoverReveal(Control host, params Control[] actions)
     {
-        foreach (var a in actions) { a.Opacity = 0; if (a is InputElement ie) ie.IsTabStop = false; }
-        void Set(double o) { foreach (var a in actions) a.Opacity = o; }
-        host.PointerEntered += (_, _) => Set(1);
-        host.PointerExited += (_, _) => Set(0);
+        // T-0816b2 (M3): unsichtbar heißt auch nicht antippbar (Touch trifft sonst einen Knopf, den man nicht sieht); sichtbar beim Überfahren und solange
+        // die Zeile den Tastaturfokus hat. Die Tastatur erreicht die Aktionen über das Kontextmenü (Umschalt+F10), daher kein eigener Tabstopp.
+        void Set(bool on) { foreach (var a in actions) { a.Opacity = on ? 1 : 0; a.IsHitTestVisible = on; } }
+        foreach (var a in actions) if (a is InputElement ie) ie.IsTabStop = false;
+        Set(false);
+        host.PointerEntered += (_, _) => Set(true);
+        host.PointerExited += (_, _) => { if (!host.IsKeyboardFocusWithin) Set(false); };
+        host.GotFocus += (_, _) => Set(true);
+        host.LostFocus += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (!host.IsKeyboardFocusWithin && !host.IsPointerOver) Set(false); });
     }
 
     /// <summary>T-0816b (D7): Kontextmenü eines Studios im Startmenü – Öffnen, An Start anheften/Von Start lösen, Auf den Desktop/Vom Desktop.</summary>
@@ -237,7 +255,7 @@ public partial class MainWindow
         {
             var mi = new MenuItem { Name = n, Header = header, Icon = Ico(icon, 16, Text) };
             Avalonia.Automation.AutomationProperties.SetName(mi, header);
-            mi.Click += (_, _) => a();
+            mi.Click += (_, _) => { a(); RefocusSm(id); }; // T-0816b2 (M3): nach Anheften/Desktop bleibt der Fokus auf dem Eintrag
             return mi;
         }
         return new ContextMenu
@@ -281,7 +299,8 @@ public partial class MainWindow
     /// <summary>T-0816b (D7): Kopfzeile eines Abschnitts – Titel links, optional ein Bedienelement rechts.</summary>
     private static Control SmHead(string title, Control? right = null)
     {
-        var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, Raster.A8, 0, 0), MinHeight = Raster.Knopf };
+        // T-0816b2 (N4): 12 über der Überschrift, darunter nur der Zeilenabstand der Liste; Mindesthöhe nur, wenn rechts eine Auswahl steht – sonst klafft unter „Angeheftet“ eine Lücke
+        var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, Raster.A12, 0, 0), MinHeight = right is null ? 0 : Raster.Knopf };
         var h = H(title, Schrift.Zwischentitel); h.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(h);
         if (right is not null) { right.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(Pos(right, 1)); }
         return g;
@@ -299,7 +318,28 @@ public partial class MainWindow
         finally { _smAreaFilling = false; }
     }
 
+    /// <summary>T-0816b2 (M3): Startmenü neu füllen und den Tastaturfokus auf demselben Eintrag halten (Anheften per Kontextmenü baut die Liste neu).</summary>
     private void FillStartMenu()
+    {
+        var had = (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Control) is { Name: { Length: > 0 } fn } fc && IsInStartMenu(fc) ? fn : null;
+        FillStartMenuCore();
+        if (had is null) return;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            var again = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(_smBody).OfType<Control>().FirstOrDefault(c => c.Name == had && c.Focusable);
+            again?.Focus(NavigationMethod.Tab);
+        }, Avalonia.Threading.DispatcherPriority.Loaded);
+    }
+    void RefocusSm(string id) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    {
+        if (!StartMenuOpen) return;
+        var t = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(_smBody).OfType<Control>().FirstOrDefault(c => c.Name == "sm-az-" + id && c.IsEffectivelyVisible)
+             ?? Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(_smBody).OfType<Control>().FirstOrDefault(c => c.Name == "sm-pin-" + id && c.IsEffectivelyVisible);
+        t?.Focus(NavigationMethod.Tab);
+    }, Avalonia.Threading.DispatcherPriority.Loaded);
+    bool IsInStartMenu(Control c) => Avalonia.LogicalTree.LogicalExtensions.GetLogicalAncestors(c).Contains(_startMenu) || ReferenceEquals(c, _startMenu);
+
+    private void FillStartMenuCore()
     {
         _smBody.Children.Clear();
         Detach(_smArea);
@@ -348,7 +388,7 @@ public partial class MainWindow
             var area = _smFilter["area:".Length..];
             az = studios.Where(s => string.Equals(StudioCatalog.For(s.Id)?.Area, area, StringComparison.Ordinal));
         }
-        if (_smFilter == "alle") _smBody.Children.Add(SmHead("Alle", _smArea));
+        if (_smFilter == "alle") _smBody.Children.Add(SmHead("Studios A–Z", _smArea)); // T-0816b2 (N4): nicht zweimal „Alle“ (Überschrift und Auswahl)
         var list = az.ToList();
         if (list.Count == 0) _smBody.Children.Add(P("In diesem Bereich ist kein Studio.", Muted));
         var azPanel = new StackPanel { Name = "sm-az", Spacing = 0 };
@@ -363,14 +403,19 @@ public partial class MainWindow
                 Avalonia.Automation.AutomationProperties.SetName(pin, s.Name + (pinned ? " lösen" : " anheften"));
                 pin.Click += (_, _) => { if (StartMenu.IsPinned(_settings.PinnedStudios, sid)) UnpinStudio(sid); else PinStudio(sid); };
                 var onDesk = OnDesktop(s.Id);
-                var desk = new Button { Name = "sm-desk-" + s.Id, Content = onDesk ? "Vom Desktop" : "Auf den Desktop", FontSize = Schrift.Hilfe, Height = Raster.KnopfKlein, Padding = new Thickness(Raster.A8, 0), Margin = new Thickness(Raster.A4, 0, Raster.A4, 0), VerticalContentAlignment = VerticalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                var desk = new Button { Name = "sm-desk-" + s.Id, Content = onDesk ? "Vom Desktop" : "Auf den Desktop", FontSize = Schrift.Hilfe, Height = Raster.KnopfKlein, Padding = new Thickness(Raster.A8, 0), VerticalContentAlignment = VerticalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
                 Avalonia.Automation.AutomationProperties.SetName(desk, s.Name + (onDesk ? " vom Desktop nehmen" : " auf den Desktop legen"));
                 desk.Click += (_, _) => { SetOnDesktop(sid, !OnDesktop(sid)); FillStartMenu(); };
                 var item = SmItem("sm-az-" + s.Id, s.Name, UnavailableHint(s.Id), () => ActivateOrOpenStudio(sid, sname), s.Id);
                 item.ContextMenu = SmContext(sid, sname);
-                var g = new Grid { Name = "sm-row-" + s.Id, Background = Brushes.Transparent, ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
-                g.Children.Add(item); g.Children.Add(Pos(pin, 1)); g.Children.Add(Pos(desk, 2));
+                // T-0816b2 (N4): die Aktionen liegen rechts über der Zeile statt in eigenen Spalten – unsichtbar kosten sie keine Breite;
+                // sichtbar rückt nur das Textende des Namens ein (Abschneiden mit „…“), die Knöpfe selbst bleiben an ihrem Platz
+                var acts = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Raster.A4, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, Raster.A4, 0), Children = { pin, desk } };
+                var g = new Grid { Name = "sm-row-" + s.Id, Background = Brushes.Transparent };
+                g.Children.Add(item); g.Children.Add(acts);
                 HoverReveal(g, pin, desk);
+                var basePad = item.Padding;
+                pin.PropertyChanged += (_, e) => { if (e.Property == OpacityProperty) item.Padding = pin.Opacity > 0 ? new Thickness(basePad.Left, basePad.Top, acts.Bounds.Width + Raster.A8, basePad.Bottom) : basePad; };
                 azPanel.Children.Add(g);
             }
         }
@@ -384,7 +429,7 @@ public partial class MainWindow
         WholeWords(tileName, 96);
         var stack = new StackPanel { Width = 96, Spacing = Raster.A8, Children = { icon, tileName } };
         if (UnavailableHint(id) is { } hint) stack.Children.Add(new TextBlock { Text = hint, Foreground = Muted, FontSize = Schrift.Hilfe, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap });
-        var b = new Button { Name = "sm-pin-" + id, Background = Brushes.Transparent, Padding = new Thickness(Raster.A4, Raster.A8), CornerRadius = new CornerRadius(Raster.EckeKlein), Content = stack, VerticalAlignment = VerticalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Top }; // Symbole einer Reihe auf gleicher Höhe, auch bei zweizeiligen Namen
+        var b = new Button { Name = "sm-pin-" + id, Background = Brushes.Transparent, Padding = new Thickness(Raster.A4, Raster.A4, Raster.A4, Raster.A8), CornerRadius = new CornerRadius(Raster.EckeKlein), Content = stack, VerticalAlignment = VerticalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Top }; // Symbole einer Reihe auf gleicher Höhe, auch bei zweizeiligen Namen
         Avalonia.Automation.AutomationProperties.SetName(b, name);
         var sid = id; var sname = name;
         b.Click += async (_, _) => { CloseStartMenu(); await ActivateOrOpenStudio(sid, sname); };
@@ -393,7 +438,7 @@ public partial class MainWindow
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Content = Ico(Mdi.PinOff, 12, Text) };
         Avalonia.Automation.AutomationProperties.SetName(un, name + " lösen"); ToolTip.SetTip(un, "Von Start lösen");
         un.Click += (_, _) => UnpinStudio(id);
-        var tile = new Grid { Name = "sm-tile-" + id, Background = Brushes.Transparent, Margin = new Thickness(Raster.A4), Children = { b, un } };
+        var tile = new Grid { Name = "sm-tile-" + id, Background = Brushes.Transparent, Margin = new Thickness(0, 0, Raster.A4, Raster.A4), Children = { b, un } }; // T-0816b2 (N4): kein Zusatzrand über der ersten Reihe
         HoverReveal(tile, un);
         return tile;
     }

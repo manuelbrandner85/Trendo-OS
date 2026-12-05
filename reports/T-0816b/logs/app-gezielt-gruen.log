@@ -4,7 +4,7 @@ xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
   Starting:    Trendo.App.Tests
     T-0707 ECHT: lokale KI (Ollama, bestes Modell nach T-0703) ändert in drei Programmen das offene Dokument, Datei auf der Platte, Rückgängig (nur mit TRENDO_ASSIST_ECHT) [SKIP]
       Übersprungen – Echtlauf nur mit TRENDO_ASSIST_ECHT=<Belegordner> und laufendem Ollama.
-  Finished:    Trendo.App.Tests (ID = 'e2fa9be06e1bcd2f661bb18673a6b1bfcc37191dc01d5c5f0712421a9b3d9e05')
+  Finished:    Trendo.App.Tests (ID = '18185f10d1121950031b10eaeb50d22b70fc5e30526f081b2e2823f084ec7db7')
 === TEST EXECUTION SUMMARY ===
-   Trendo.App.Tests  Total: 281, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 496,995s
+   Trendo.App.Tests  Total: 343, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 707,348s
 Waiting 10 seconds for foreground threads to exit...

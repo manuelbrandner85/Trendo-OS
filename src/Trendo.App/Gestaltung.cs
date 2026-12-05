@@ -98,34 +98,69 @@ public static class Raster
     /// <summary>T-0816b (D8): In jeder waagrechten Zeile mit mindestens zwei Textknöpfen bekommen alle dieselbe Höhe der Skala
     /// (die Stufe des höchsten Knopfs, bei „Kompakt“ 28). Senkrecht wird mittig ausgerichtet; Wortlaut, Breite und Funktion bleiben.</summary>
     /// <returns>Anzahl angeglichener Zeilen.</returns>
-    public static int ZeilenAngleichen(Avalonia.Controls.Control root, bool kompakt)
+    /// <param name="hoehen">false (T-0816b2, N8): Windows-, Mac- und GNOME-Stil behalten ihre Original-Höhen – dort wird nur der Rahmen einer Zeile vereinheitlicht.</param>
+    public static int ZeilenAngleichen(Avalonia.Controls.Control root, bool kompakt, bool hoehen = true)
     {
         var rows = 0;
         foreach (var panel in Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(root).OfType<Avalonia.Controls.Panel>().Prepend(root as Avalonia.Controls.Panel).OfType<Avalonia.Controls.Panel>().ToList())
         {
-            if (panel is not (Avalonia.Controls.StackPanel { Orientation: Avalonia.Layout.Orientation.Horizontal } or Avalonia.Controls.WrapPanel { Orientation: Avalonia.Layout.Orientation.Horizontal })) continue;
+            // T-0816b2 (N1): auch einzeilige Grid-Zeilen (Feld + Knopf, z. B. „Links sammeln“)
+            var isRow = panel is Avalonia.Controls.StackPanel { Orientation: Avalonia.Layout.Orientation.Horizontal } or Avalonia.Controls.WrapPanel { Orientation: Avalonia.Layout.Orientation.Horizontal }
+                || panel is Avalonia.Controls.Grid { RowDefinitions.Count: <= 1, ColumnDefinitions.Count: >= 2 };
+            if (!isRow) continue;
             var btns = panel.Children.OfType<Avalonia.Controls.Button>().Where(b => b.IsVisible && IstZeilenKnopf(b)).ToList();
-            // Auswahllisten und einzeilige Felder in derselben Zeile bekommen dieselbe Höhe (z. B. „Herunterladen“ neben „3 gleichzeitig“)
             var felder = panel.Children.OfType<Avalonia.Controls.Control>().Where(c => c.IsVisible && IstZeilenFeld(c)).ToList();
-            if (btns.Count == 0 || btns.Count + felder.Count < 2) continue;
+            // T-0816b2 (N1): quadratische Symbolknöpfe derselben Zeile („?“ neben „Mehr“) bekommen dieselbe Höhe
+            var symbole = panel.Children.OfType<Avalonia.Controls.Button>().Where(b => b.IsVisible && IstSymbolKnopf(b)).ToList();
+            if (btns.Count == 0 || btns.Count + felder.Count + symbole.Count < 2) continue;
+            if (!hoehen) { EinheitlicherRahmen(btns); rows++; continue; }
             var ziel = kompakt ? KnopfKlein : Hoehe(Math.Max(btns.Max(GeschaetzteHoehe), felder.Count > 0 ? Knopf : 0));
+            var mitte = panel is not Avalonia.Controls.WrapPanel;
             foreach (var b in btns)
             {
                 b.Height = ziel; b.MinHeight = 0;
-                b.Padding = new Avalonia.Thickness(b.Padding.Left, 0, b.Padding.Right, 0);
+                if (!kompakt) b.Padding = Senkrecht(b.Padding, ziel); // „Kompakt“ verkleinert den Innenabstand selbst (Dichte) – nicht doppelt
                 b.VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center;
-                if (panel is Avalonia.Controls.StackPanel) b.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
+                if (mitte) b.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
             }
+            foreach (var b in symbole) { b.Height = ziel; b.Width = ziel; b.MinHeight = 0; b.MinWidth = 0; if (mitte) b.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center; }
             foreach (var f in felder)
             {
                 f.Height = ziel; f.MinHeight = 0;
-                if (f is Avalonia.Controls.Primitives.TemplatedControl tc) { tc.Padding = new Avalonia.Thickness(tc.Padding.Left, 0, tc.Padding.Right, 0); }
+                if (!kompakt && f is Avalonia.Controls.Primitives.TemplatedControl tc) tc.Padding = Senkrecht(tc.Padding, ziel);
                 if (f is Avalonia.Controls.ComboBox cb) cb.VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center;
                 if (f is Avalonia.Controls.TextBox tb) tb.VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center;
-                if (panel is Avalonia.Controls.StackPanel) f.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
+                if (mitte) f.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
             }
+            EinheitlicherRahmen(btns);
             rows++;
         }
         return rows;
+    }
+
+    /// <summary>T-0816b2: senkrechten Innenabstand nur so weit kürzen, wie die feste Höhe es verlangt (eine Textzeile, rund 18 px, muss hineinpassen) –
+    /// sonst bleibt er, wie die Seite oder die Dichte ihn gesetzt hat (Kompakt verkleinert ihn selbst).</summary>
+    static Avalonia.Thickness Senkrecht(Avalonia.Thickness p, double hoehe)
+    {
+        var platz = Math.Max(0, (hoehe - 18) / 2);
+        return new Avalonia.Thickness(p.Left, Math.Min(p.Top, platz), p.Right, Math.Min(p.Bottom, platz));
+    }
+
+    /// <summary>Quadratischer Symbolknopf (z. B. „?“) bis zur großen Knopfhöhe.</summary>
+    static bool IstSymbolKnopf(Avalonia.Controls.Button b)
+    {
+        if (double.IsNaN(b.Width) || double.IsNaN(b.Height) || Math.Abs(b.Width - b.Height) >= 0.5 || b.Height > KnopfGross) return false;
+        return b.Name is not { } n || !(n.StartsWith("win-", StringComparison.Ordinal) || n.StartsWith("dock", StringComparison.Ordinal) || n.StartsWith("task", StringComparison.Ordinal) || n.StartsWith("sm-", StringComparison.Ordinal));
+    }
+
+    /// <summary>T-0816b2 (N1): Textknöpfe einer Zeile in einem Stil – hat ein normaler Knopf einen Rahmen, bekommen randlose, durchsichtige Nachbarn denselben Rahmen
+    /// (goldene Hauptaktion und gefüllte Knöpfe bleiben, wie sie sind).</summary>
+    static void EinheitlicherRahmen(List<Avalonia.Controls.Button> btns)
+    {
+        static bool Leer(Avalonia.Media.IBrush? b) => b is null || b is Avalonia.Media.ISolidColorBrush { Color.A: 0 } || b is Avalonia.Media.ISolidColorBrush s && s.Opacity <= 0.01;
+        var vorbild = btns.FirstOrDefault(b => Leer(b.Background) && b.BorderThickness.Top > 0 && !Leer(b.BorderBrush));
+        if (vorbild is null) return;
+        foreach (var b in btns.Where(b => b != vorbild && Leer(b.Background) && (b.BorderThickness.Top == 0 || Leer(b.BorderBrush))))
+        { b.BorderThickness = vorbild.BorderThickness; b.BorderBrush = vorbild.BorderBrush; b.CornerRadius = vorbild.CornerRadius; }
     }
 }

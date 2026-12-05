@@ -252,7 +252,8 @@ public partial class MainWindow
         if (_clips.Count == 0) box.Children.Add(P("Noch keine Clips. Wähle ein Video und tippe „Zur Clipliste“.", null, 11));
         var n = 0;
         foreach (var c in _clips) box.Children.Add(P($"{++n}. {Path.GetFileName(c)}", Text, 12));
-        box.Children.Add(Row(Act("media-concat", "Aneinanderhängen", () => MediaConcat(), true), Act("media-clips-clear", "Liste leeren", () => { _clips.Clear(); Say("Clipliste geleert.", "kreativ-medien"); })));
+        // T-0816b2 (N2): Knöpfe in einer umbrechenden Zeile statt Sternspalte – „Aneinanderhängen“ wird nie abgeschnitten
+        box.Children.Add(new WrapPanel { ItemSpacing = 6, LineSpacing = 6, Children = { Act("media-concat", "Aneinanderhängen", () => MediaConcat(), true), Act("media-clips-clear", "Liste leeren", () => { _clips.Clear(); Say("Clipliste geleert.", "kreativ-medien"); }) } });
         return Card(box);
     }
 }

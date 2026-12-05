@@ -210,7 +210,7 @@ public partial class MainWindow
     Control LinksPanel()
     {
         var sp = new StackPanel { Name = "links", Spacing = 6, Margin = new Thickness(0, 8, 0, 0), Children = { H("Links sammeln", 15) } };
-        var box = new TextBox { Name = "links-text", PlaceholderText = "Text mit Links einfügen – Trendo holt alle Adressen heraus", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 34, MaxHeight = 90, Width = 520 };
+        var box = new TextBox { Name = "links-text", PlaceholderText = "Text mit Links einfügen – Trendo holt alle Adressen heraus", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = Raster.Knopf, MaxHeight = 90, Width = 520, VerticalContentAlignment = VerticalAlignment.Center };
         var go = Act("links-collect", "Links sammeln", () =>
         {
             var n = Bookmarks.Collect(_core.DataRoot, box.Text ?? "");
@@ -218,6 +218,7 @@ public partial class MainWindow
             if (n > 0) _core.Audit.Append(Principal.LocalOwner.Name, "links.collect", $"{n} Link(s)");
             Show("downloads");
         });
+        go.Height = Raster.Knopf; go.MinHeight = 0; go.VerticalAlignment = VerticalAlignment.Top; go.VerticalContentAlignment = VerticalAlignment.Center; // T-0816b2 (N1): so hoch wie das einzeilige Feld daneben
         sp.Children.Add(new WrapPanel { Children = { box, new Border { Width = 6 }, go } });
         if (_linksMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "links-msg", Text = _linksMsg, Foreground = Text, FontSize = 12 });
         var links = Bookmarks.Load(_core.DataRoot).Where(b => b.Folder == Bookmarks.Collected).ToList();

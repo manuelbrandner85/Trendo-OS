@@ -86,7 +86,9 @@ public static class CalmLook
     public static void ReadableOnGold(Control c)
     {
         if (!GoldNet) return;
-        if (c is Avalonia.Controls.Primitives.TemplatedControl tc) { GoldButton(tc); return; }
+        if (c is Avalonia.Controls.Primitives.TemplatedControl tc) { GoldButton(tc); QuietGoldInk(tc); return; }
+        // T-0816b2 (H1): Text in einem Knopf mit ruhigem Gold richtet sich nach der sichtbaren Mischfläche, nicht nach dem vollen Gold
+        if (c.GetVisualAncestors().OfType<Avalonia.Controls.Primitives.TemplatedControl>().FirstOrDefault() is { Background: ISolidColorBrush qb } quiet && qb.Color.A / 255.0 * qb.Opacity is > 0.02 and < 0.9) { QuietGoldInk(quiet); return; }
         var fg = c switch { TextBlock t => t.Foreground, Avalonia.Controls.Shapes.Path p => p.Fill, _ => null };
         if (fg is not ISolidColorBrush { Color: var f } || f.A < 128 || GoldLike(f)) return;
         if (SurfaceBehind(c) is not { } bg || bg.A < 230 || !GoldLike(bg)) return;
@@ -129,6 +131,7 @@ public static class CalmLook
         Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty.Changed.AddClassHandler<Avalonia.Controls.Primitives.TemplatedControl>((tc, _) =>
         {
             if (tc is Button gb) AccentStates(gb); // Gestaltung, kein Netz: gilt auch bei abgeschaltetem Netz
+            if (tc.IsAttachedToVisualTree()) QuietGoldInk(tc); // T-0816b2 (H1): ruhiges Gold (halbdurchsichtig) bekommt sofort lesbare Schrift
             if (!tc.IsAttachedToVisualTree()) return;
             if (!IsGoldSurface(tc.Background)) { RestoreInk(tc); return; } // erst prüfen, dann den Teilbaum laufen (KANN der Nachprüfung)
             if (!GoldNet) return;
@@ -144,7 +147,7 @@ public static class CalmLook
         });
     }
 
-    static bool IsGoldSurface(IBrush? b) => b is ISolidColorBrush { Color: var c } && c.A >= 230 && GoldLike(c);
+    static bool IsGoldSurface(IBrush? b) => b is ISolidColorBrush { Color: var c } s && c.A * s.Opacity >= 230 && GoldLike(c); // T-0816b2 (H1): Deckkraft des Pinsels zählt mit
 
     /// <summary>Texte und Symbole, die das Netz auf Gold dunkel gesetzt hat, unter einer Fläche, die nicht mehr golden ist: eigene Schrift zurück –
     /// sonst stünde dunkle Schrift auf dunklem Grund. Läuft nur über die gemerkten Elemente (im Betrieb meist keine), nicht über den ganzen Teilbaum.</summary>
@@ -176,7 +179,7 @@ public static class CalmLook
     /// Verliert der Knopf die Akzentfläche, gelten wieder die Werte der Vorlage.</summary>
     public static void AccentStates(Button b)
     {
-        if (b.Background is not ISolidColorBrush { Color: var c } || c.A < 230 || !GoldLike(c))
+        if (b.Background is not ISolidColorBrush { Color: var c } abr || c.A * abr.Opacity < 230 || !GoldLike(c))
         {
             if (_statesSet.TryGetValue(b, out _)) { foreach (var k in StateKeys) b.Resources.Remove(k); _statesSet.Remove(b); }
             return;
@@ -196,6 +199,34 @@ public static class CalmLook
         _statesSet.AddOrUpdate(b, true);
     }
 
+    /// <summary>T-0816b2 (H1): Knopf mit ruhigem Gold (halbdurchsichtige Goldfläche, z. B. gewählter Reiter): gemessen wird die sichtbare Mischfläche
+    /// (Gold über dem Grund dahinter). Liegt die Schrift darauf unter 4,5 : 1, bekommt sie die stärkere Farbe – auf dunklem Grund hell, auf hellem dunkel.
+    /// Gilt für den Knopf selbst und für Texte darin mit eigener Schriftfarbe. Dunkle Schrift bleibt der vollen Goldfläche vorbehalten.</summary>
+    public static void QuietGoldInk(Avalonia.Controls.Primitives.TemplatedControl tc)
+    {
+        if (tc.Background is not ISolidColorBrush { Color: var c } sb) return;
+        var alpha = c.A / 255.0 * sb.Opacity;
+        if (alpha <= 0.02 || alpha >= 0.9 || !GoldLike(Color.FromRgb(c.R, c.G, c.B))) return;
+        Color under = MainWindow.ThemeIsLight ? Colors.White : Color.Parse("#FF1E1E1E");
+        foreach (var a in tc.GetVisualAncestors().OfType<Control>().Take(12))
+        {
+            IBrush? b = a switch { Border x => x.Background, Panel p => p.Background, Avalonia.Controls.Primitives.TemplatedControl t => t.Background, _ => null };
+            if (b is ISolidColorBrush { Color: var u } ub && u.A / 255.0 * ub.Opacity >= 0.9) { under = u; break; }
+            if (b is not null and not ISolidColorBrush) break;
+        }
+        var mix = Color.FromRgb((byte)(under.R + (c.R - under.R) * alpha), (byte)(under.G + (c.G - under.G) * alpha), (byte)(under.B + (c.B - under.B) * alpha));
+        var mixHex = Hex(mix);
+        IBrush? Better(IBrush? fg)
+        {
+            if (fg is not ISolidColorBrush { Color: var f } || Trendo.Core.Sys.A11y.Contrast(Hex(f), mixHex) >= 4.5) return null;
+            var light = Trendo.Core.Sys.A11y.Contrast("#F2F2F2", mixHex); var dark = Trendo.Core.Sys.A11y.Contrast("#1B1B1B", mixHex);
+            return new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(light >= dark ? "#FFF2F2F2" : "#FF1B1B1B"));
+        }
+        if (Better(tc.Foreground) is { } nf) tc.Foreground = nf;
+        foreach (var t in tc.GetVisualDescendants().OfType<TextBlock>().Take(20))
+            if (t.IsSet(TextBlock.ForegroundProperty) && Better(t.Foreground) is { } tf) t.Foreground = tf;
+    }
+
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Controls.Primitives.TemplatedControl, IBrush> _ownFg = new();
 
     /// <summary>Knopf mit goldener Fläche und eigener (geerbter) heller Schrift: Schrift dunkel. Wechselt die Fläche später (Auswahl aufgehoben),
@@ -203,7 +234,7 @@ public static class CalmLook
     static void GoldButton(Avalonia.Controls.Primitives.TemplatedControl tc)
     {
         if (_ownFg.TryGetValue(tc, out _)) return; // schon beobachtet
-        if (tc.Background is not ISolidColorBrush { Color: var bg } || bg.A < 230 || !GoldLike(bg)) return;
+        if (tc.Background is not ISolidColorBrush { Color: var bg } gbr || bg.A * gbr.Opacity < 230 || !GoldLike(bg)) return;
         if (tc.Foreground is not ISolidColorBrush { Color: var f } || Trendo.Core.Sys.A11y.Contrast(Hex(f), Hex(bg)) >= 4.5 || Trendo.Core.Sys.A11y.TextOn(Hex(bg)) != Trendo.Core.Sys.A11y.OnAccentDark) return;
         _ownFg.AddOrUpdate(tc, tc.Foreground);
         tc.Foreground = DarkOnGold;
@@ -211,7 +242,7 @@ public static class CalmLook
         tc.PropertyChanged += (_, e) =>
         {
             if (e.Property != Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty || !_ownFg.TryGetValue(tc, out var own)) return;
-            var gold = tc.Background is ISolidColorBrush { Color: var nb } && nb.A >= 230 && GoldLike(nb);
+            var gold = tc.Background is ISolidColorBrush { Color: var nb } nbr && nb.A * nbr.Opacity >= 230 && GoldLike(nb);
             if (!gold && ReferenceEquals(tc.Foreground, DarkOnGold)) tc.Foreground = own;
             else if (gold && own is ISolidColorBrush { Color: var of } && Trendo.Core.Sys.A11y.Contrast(Hex(of), Hex(((ISolidColorBrush)tc.Background!).Color)) < 4.5) tc.Foreground = DarkOnGold;
         };
@@ -227,7 +258,7 @@ public static class CalmLook
                 Border x => x.Background, Panel p => p.Background, Avalonia.Controls.Presenters.ContentPresenter cp => cp.Background,
                 Avalonia.Controls.Primitives.TemplatedControl tc => tc.Background, _ => null,
             };
-            if (b is ISolidColorBrush s && s.Color.A > 0) return s.Color;
+            if (b is ISolidColorBrush s && s.Color.A * s.Opacity > 0) return Color.FromArgb((byte)Math.Round(s.Color.A * s.Opacity), s.Color.R, s.Color.G, s.Color.B); // T-0816b2 (H1): Deckkraft zählt mit
             if (b is not null and not ISolidColorBrush) return null;
             if (a is Image) return null;
         }

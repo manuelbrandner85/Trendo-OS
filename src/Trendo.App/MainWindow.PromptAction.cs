@@ -187,7 +187,7 @@ public partial class MainWindow
     /// Einträge mit eigenem Klappfeld (kie.ai) öffnen es am Knopf „KI ▾“.</summary>
     Control KiMenu(IReadOnlyList<Control> items, string? dropStudio)
     {
-        var ki = new Button { Name = "ki-menu", Content = "KI ▾", Height = 32, MinWidth = 64 };
+        var ki = new Button { Name = "ki-menu", Content = "KI ▾", Height = 32, MinWidth = 88, HorizontalContentAlignment = HorizontalAlignment.Center, Background = Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Avalonia.Thickness(1), Foreground = Text }; // T-0816b2 (N1): gleiche Breite und Form wie „Los“ – im Stil des ruhigen „Los“ (Rahmen, durchsichtig), nie auffälliger als die Hauptaktion
         ToolTip.SetTip(ki, "Claude, kie.ai und weitere KI-Hilfen für dieses Studio – Dateien oder Text hierher ziehen gibt sie Claude");
         AutomationProperties.SetName(ki, "KI-Menü");
         var list = new StackPanel { Name = "ki-menu-list", Spacing = 2, MinWidth = 240 };
@@ -591,18 +591,43 @@ public partial class MainWindow
         var chipPop = new Avalonia.Controls.Primitives.Popup { Name = "auftrag-chips-popup", PlacementTarget = box, Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedLeft, VerticalOffset = 4, IsLightDismissEnabled = false,
             Child = new Border { Background = GlassStrong, BorderBrush = Edge, BorderThickness = new Avalonia.Thickness(1), CornerRadius = new Avalonia.CornerRadius(Raster.Ecke), Padding = new Avalonia.Thickness(Raster.A8, Raster.A8, Raster.A4, Raster.A4), MaxWidth = 720,
                 Child = new StackPanel { Spacing = Raster.A4, Children = { new TextBlock { Text = "Vorschläge", Foreground = Muted, FontSize = Schrift.Hilfe }, chips } } } };
+        var chipsDismissed = false; // Esc: bis zur nächsten Eingabe zu
+        _chipPops.Add(new WeakReference<Avalonia.Controls.Primitives.Popup>(chipPop));
+        // T-0816b2 (M5): in der Liste führen Esc und Pfeil hoch (vom ersten Vorschlag) zurück ins Feld
+        chips.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+        {
+            var firstChip = chips.Children.OfType<Button>().FirstOrDefault();
+            if (e.Key == Key.Escape || (e.Key == Key.Up && firstChip is not null && firstChip.IsKeyboardFocusWithin)) { if (e.Key == Key.Escape) chipsDismissed = true; box.Focus(NavigationMethod.Tab); if (e.Key == Key.Escape) chipPop.IsOpen = false; e.Handled = true; }
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         bool InChips() => chipPop.Child is Control pc && pc.IsKeyboardFocusWithin;
-        void SyncChips() => chipPop.IsOpen = chips.IsVisible && chips.Children.Count > 0 && (box.IsFocused || InChips()) && box.IsEffectivelyVisible;
+        void SyncChips() => chipPop.IsOpen = !chipsDismissed && chips.IsVisible && chips.Children.Count > 0 && (box.IsFocused || InChips()) && box.IsEffectivelyVisible;
+        box.TextChanged += (_, _) => { chipsDismissed = false; SyncChips(); }; // nach Esc öffnet die nächste Eingabe die Liste wieder
         box.GotFocus += (_, _) => SyncChips();
-        box.LostFocus += (_, _) => _ui.Post(SyncChips);
+        box.LostFocus += (_, _) => _ui.Post(() => { if (!box.IsFocused && !InChips()) chipsDismissed = false; SyncChips(); }); // Feld verlassen: beim nächsten Betreten wieder Vorschläge
         chips.PropertyChanged += (_, e) => { if (e.Property == Avalonia.Visual.IsVisibleProperty) SyncChips(); };
         foreach (var c in chips.Children.OfType<Button>()) { c.Height = Raster.KnopfKlein; c.Padding = new Avalonia.Thickness(Raster.A12, 0); c.VerticalContentAlignment = VerticalAlignment.Center; c.LostFocus += (_, _) => _ui.Post(SyncChips); }
         box.AddHandler(InputElement.KeyDownEvent, (_, e) =>
         {
             if (e.Key == Key.Down && chipPop.IsOpen && chips.Children.OfType<Button>().FirstOrDefault() is { } first) { first.Focus(NavigationMethod.Tab); e.Handled = true; }
-            else if (e.Key == Key.Escape && chipPop.IsOpen) { chipPop.IsOpen = false; e.Handled = true; }
+            else if (e.Key == Key.Escape && chipPop.IsOpen) { chipsDismissed = true; chipPop.IsOpen = false; e.Handled = true; }
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        var row = new Grid { Name = "auftrag-zeile", ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto,Auto"), ColumnSpacing = Raster.A8, Height = Raster.Knopf };
+        var zh = _settings.Density == "kompakt" ? Raster.KnopfKlein : Raster.Knopf; // T-0816b2 (N8): bei „Kompakt“ Feld, Knöpfe und KI-Zeile gleich 28 hoch, wie die übrigen Zeilen
+        var row = new Grid { Name = "auftrag-zeile", ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto,Auto"), ColumnSpacing = Raster.A8, Height = zh };
+        // T-0816b2 (M2): im Ruhezustand eine Zeile (32 px); beim Schreiben wächst das Feld bis drei Zeilen, damit mehrzeilige Aufträge (Umschalt+Enter) sichtbar bleiben.
+        // Der Platzhalter wird nur an Wortgrenzen gekürzt – nie mitten im Wort.
+        box.Styles.Add(new Avalonia.Styling.Style(x => Avalonia.Styling.Selectors.Name(Avalonia.Styling.Selectors.OfType<TextBlock>(Avalonia.Styling.Selectors.Template(Avalonia.Styling.Selectors.OfType<TextBox>(x))), "PART_Placeholder"))
+            { Setters = { new Avalonia.Styling.Setter(TextBlock.TextTrimmingProperty, TextTrimming.WordEllipsis), new Avalonia.Styling.Setter(TextBlock.TextWrappingProperty, TextWrapping.NoWrap) } });
+        void Grow(bool on)
+        {
+            var multi = on || (box.Text ?? "").Contains('\n');
+            box.TextWrapping = multi ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            box.Height = multi ? double.NaN : zh;
+            box.MaxHeight = multi ? zh * 2 + Raster.A8 : zh;
+            row.Height = multi ? double.NaN : zh; row.MinHeight = zh;
+        }
+        box.MinHeight = 0; Grow(false); // Ruhezustand: eine Zeile in Zeilenhöhe
+        box.GotFocus += (_, _) => Grow(true);
+        box.LostFocus += (_, _) => _ui.Post(() => { if (!box.IsFocused) Grow(false); });
         Grid.SetColumn(fold, 0);
         Grid.SetColumn(spark, 1);
         Grid.SetColumn(box, 2);
@@ -614,7 +639,7 @@ public partial class MainWindow
         row.Children.Add(buttons);
         row.Children.Add(status);
         row.Children.Add(chipPop);
-        foreach (var b in buttons.Children.OfType<Button>()) { b.Height = Raster.Knopf; b.MinHeight = 0; b.Padding = new Avalonia.Thickness(b.Padding.Left, 0, b.Padding.Right, 0); b.HorizontalContentAlignment = HorizontalAlignment.Center; b.VerticalContentAlignment = VerticalAlignment.Center; }
+        foreach (var b in buttons.Children.OfType<Button>()) { b.Height = zh; b.MinHeight = 0; b.Padding = new Avalonia.Thickness(b.Padding.Left, 0, b.Padding.Right, 0); b.HorizontalContentAlignment = HorizontalAlignment.Center; b.VerticalContentAlignment = VerticalAlignment.Center; }
         // Mac/GNOME: die KI-Zeile ist zugleich die Titelleiste des Studio-Fensters (Ampel links bzw. Schließen rechts, Titel, ziehbar)
         if (key is not null && _style is "mac" or "linux")
         {
@@ -651,6 +676,7 @@ public partial class MainWindow
             preview.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) preview.IsVisible = preview.Text is { Length: > 0 } pt && pt != "Noch keine Vorschau."; };
             OsHeaderDrag(head, key);
             if (newPage) _ui.Post(LayoutWindows); // Titelleiste des Fensters ausblenden
+            if (collapsed) WireUnfold(head);
             return head;
         }
         var bar = new Border
@@ -666,7 +692,41 @@ public partial class MainWindow
             Child = KiStack(ability, row, preview, liveThumb, AssistAttached(key, assistHost), docNote, detail, pro)
         };
         if (collapsed) bar.Classes.Add("eingeklappt"); // eingeklappt: der Knopf „KI-Zeile“ in der Titelleiste des Fensters holt sie zurück (PresentPage)
+        if (collapsed) WireUnfold(bar);
         return bar;
+
+        // T-0816b2 (H2): eine eingeklappte KI-Zeile versteckt nie, was die Person beantworten oder sehen muss. Sobald der Assistent, die Live-Vorschau,
+        // ein Hinweis oder ein Auftrag mit Rückfrage, Plan oder Ja/Nein-Freigabe erscheint, klappt sie von selbst auf (und bleibt so gemerkt).
+        // Läuft nur etwas im Hintergrund, zeigt der Knopf „KI-Zeile“ in der Titelleiste einen Punkt und den Stand.
+        void WireUnfold(Border host)
+        {
+            var open = false;
+            void Unfold()
+            {
+                if (open || key is null) return;
+                open = true;
+                KiBarSetCollapsed(studio, false);
+                host.Classes.Remove("eingeklappt");
+                if (_style is "mac" or "linux") { spark.IsVisible = true; box.IsVisible = true; buttons.IsVisible = true; status.IsVisible = status.Text != "Noch nicht gestartet"; }
+                else host.IsVisible = true;
+                fold.Content = Ico(Mdi.ChevronUp, 14, Muted);
+                ToolTip.SetTip(fold, "Einklappen – KI-Zeile ausblenden, mehr Platz für die Arbeit"); AutomationProperties.SetName(fold, "KI-Zeile einklappen");
+                if (WindowOfPage(key) is { } kw && _kiTitleButtons.TryGetValue(kw.Id, out var tbtn)) { tbtn.IsVisible = false; tbtn.Tag = null; }
+            }
+            void Mark()
+            {
+                if (open || key is null || WindowOfPage(key) is not { } kw || !_kiTitleButtons.TryGetValue(kw.Id, out var tbtn)) return;
+                var busy = status.Text is { Length: > 0 } st && st != "Noch nicht gestartet";
+                if (tbtn.Content is StackPanel tsp && tsp.Children.OfType<Avalonia.Controls.Shapes.Ellipse>().FirstOrDefault() is { } dot) dot.IsVisible = busy;
+                ToolTip.SetTip(tbtn, busy ? "KI-Zeile wieder zeigen – Stand: " + status.Text : "KI-Zeile wieder zeigen");
+            }
+            bool NeedsPerson() => _promptPhase is WorkflowPhase.Planned or WorkflowPhase.NeedsApproval or WorkflowPhase.NeedsClarification;
+            foreach (var cc in new[] { assistHost, liveThumb })
+                cc.PropertyChanged += (_, e) => { if (e.Property == ContentControl.ContentProperty && cc.Content is not null) Unfold(); };
+            foreach (var tb in new[] { detail, docNote })
+                tb.PropertyChanged += (_, e) => { if (e.Property == Avalonia.Visual.IsVisibleProperty && tb.IsVisible) Unfold(); };
+            status.PropertyChanged += (_, e) => { if (e.Property != TextBlock.TextProperty) return; if (NeedsPerson()) Unfold(); else Mark(); };
+        }
     }
 
     /// <summary>T-0816b (D6): Inhalt der KI-Zeile ohne leere Abstände – leere Ablagen (Live-Vorschau, Assistent) nehmen keinen Platz, solange sie nichts zeigen;

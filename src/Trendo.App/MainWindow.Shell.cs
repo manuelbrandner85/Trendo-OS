@@ -113,7 +113,7 @@ public partial class MainWindow
         _date.FontSize = Schrift.Hilfe; _date.Foreground = Muted; _date.HorizontalAlignment = HorizontalAlignment.Right;
         var clock = new StackPanel { Name = "desk-clock", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0), Children = { _date, _clock } };
         var user = Flat("btn-user", new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(19), Background = Accent, BorderBrush = Brush.Parse(C("#33FFFFFF", "#22000000")), BorderThickness = new Thickness(1),
-            Child = new TextBlock { Name = "user-initial", Text = Initial(_settings.Name), Foreground = OnAccent, FontSize = Schrift.Zwischentitel, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } }, "Benutzer");
+            Child = AvatarFace(_settings.Name, Schrift.Zwischentitel, 22) }, "Benutzer");
         user.Padding = new Thickness(0);
         var who = "Profil: " + ProfileName; // T-0816b (D7): derselbe Name wie im Startmenü
         ToolTip.SetTip(user, who + " – Konto und Einstellungen"); Avalonia.Automation.AutomationProperties.SetName(user, who + " – Einstellungen öffnen");
@@ -124,7 +124,12 @@ public partial class MainWindow
         return bar;
     }
 
-    private static string Initial(string? name) => string.IsNullOrWhiteSpace(name) ? "T" : name.Trim()[..1].ToUpperInvariant();
+    private static string Initial(string? name) => string.IsNullOrWhiteSpace(name) ? "" : name.Trim()[..1].ToUpperInvariant();
+
+    /// <summary>T-0816b2 (N5): Avatar-Inhalt – mit eingetragenem Namen dessen Anfangsbuchstabe, ohne Namen überall das neutrale Konto-Symbol (nie ein erfundenes „T“).</summary>
+    private Control AvatarFace(string? name, double fontSize, double iconSize) => Initial(name) is { Length: > 0 } ini
+        ? new TextBlock { Name = "user-initial", Text = ini, Foreground = OnAccent, FontSize = fontSize, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+        : new Border { Name = "user-initial-symbol", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = Ico(Mdi.AccountCircleOutline, iconSize, OnAccent) };
 
     // ---------- Linke Spalte: Bereiche, Erdkugel mit Ökosystem, Besitzer ----------
     private Button? _sideStart;

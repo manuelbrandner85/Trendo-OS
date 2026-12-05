@@ -775,6 +775,38 @@ public sealed partial class MainWindow : Window
         return string.Equals(frame, title, StringComparison.CurrentCultureIgnoreCase) || string.Equals(StudioHeading(frame), title, StringComparison.CurrentCultureIgnoreCase);
     }
 
+    /// <summary>T-0816b2 (N3): Zeigt der Seitenkopf außer „Mehr“ und „?“ nichts (Titel steht schon in der Titelzeile), wandern beide rechts in die KI-Zeile
+    /// und die fast leere Kopfzeile entfällt. Ohne KI-Zeile (z. B. Fokusmodus) bleibt der Kopf, wie er ist.</summary>
+    /// <returns>true, wenn verlegt wurde.</returns>
+    internal bool HeadExtrasToKiRow()
+    {
+        if (ActivePageRoot is not { } root) return false;
+        var all = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(root).OfType<Control>().ToList();
+        if (all.OfType<StackPanel>().FirstOrDefault(p => p.Name == "page-head-right") is not { Parent: Grid head } right) return false;
+        static bool Shows(Control c) => c.IsVisible && c switch
+        {
+            TextBlock t => !string.IsNullOrWhiteSpace(t.Text),
+            Panel p => p.Children.Any(Shows),
+            Decorator d => d.Child is Control k && Shows(k),
+            _ => true,
+        };
+        if (head.Children.Any(c => !ReferenceEquals(c, right) && Shows(c))) return false;
+        if (all.FirstOrDefault(c => c.Name == "ki-menu-host") is not { Parent: StackPanel { Orientation: Orientation.Horizontal } row } host) return false;
+        head.Children.Remove(right);
+        right.VerticalAlignment = VerticalAlignment.Center;
+        // dieselbe Höhe wie „Los“ und „KI ▾“ in dieser Zeile; „?“ bleibt rund
+        var h = row.Children.OfType<Button>().Select(x => x.Height).Concat(host is Panel hp ? hp.Children.OfType<Button>().Select(x => x.Height) : []).FirstOrDefault(x => !double.IsNaN(x), Raster.Knopf);
+        foreach (var b in right.Children.OfType<Button>())
+        {
+            b.VerticalAlignment = VerticalAlignment.Center; b.Height = h; b.MinHeight = 0; b.VerticalContentAlignment = VerticalAlignment.Center;
+            if (b.Name == "btn-help") { b.Width = h; b.CornerRadius = new CornerRadius(h / 2); }
+            else b.Padding = new Thickness(Raster.A12, 0);
+        }
+        row.Children.Insert(row.Children.IndexOf(host) + 1, right);
+        (head.Parent as Border is { Name: "page-hero" } hero ? (Control)hero : head).IsVisible = false;
+        return true;
+    }
+
     private Control PageHead(string title)
     {
         title = StudioHeading(title);
@@ -786,7 +818,8 @@ public sealed partial class MainWindow : Window
             ShowHelp(key, force: true);
         };
         var heading = H(title, 22); heading.Name = "page-title";
-        // T-0816b (D6): der Name steht schon in der Titelzeile des Fensters – hier nicht ein zweites Mal (bleibt für Bildschirmleser und Tests erhalten)
+        // T-0816b (D6): der Name steht schon in der Titelzeile des Fensters – hier nicht ein zweites Mal. Ausgeblendet steht er nicht im Automationsbaum;
+        // Bildschirmleser lesen den Namen aus der Titelzeile des Fensters (T-0816b2, N9). Im logischen Baum bleibt er für Tests.
         if (TitleInFrame(title)) heading.IsVisible = false;
         var titleCol = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center, Children = { heading } };
         var related = RelatedPrograms(key); _relatedPlaced = true; // V-13 (T-0684): „Verwandte Programme“ stehen im Menü „Mehr“ des Seitenkopfs
@@ -802,12 +835,12 @@ public sealed partial class MainWindow : Window
                 titleCol.Children.Add(new TextBlock { Name = "page-sentence", Text = info.Sentence, Foreground = Muted, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
                 if (StudioIcons.For(sid) is { } si) card.Children.Add(new Border { VerticalAlignment = VerticalAlignment.Center, Child = Chip(si.Path, si.C1, si.C2, 32, 0.6) }); // T-0816b (D6): kleines Symbol statt großer Kachel
             }
-            // Programme zeigen ihren Namen schon in der eigenen Kopfzeile – hier nicht ein zweites Mal (der Name bleibt für Bildschirmleser und Tests)
+            // Programme zeigen ihren Namen schon in der eigenen Kopfzeile – hier nicht ein zweites Mal (Bildschirmleser lesen ihn dort; im logischen Baum bleibt er für Tests)
             if (!studioCard && Programs.ContainsKey(key)) heading.IsVisible = false;
             card.Children.Add(Pos(titleCol, studioCard ? 1 : 0));
             help.VerticalAlignment = VerticalAlignment.Top;
             // Vorschlag 36: freie KIs rechts oben neben „?“ – ohne den Kopf höher zu machen (sonst rutschen Arbeitsflächen wie die 3D-Ansicht)
-            var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Top };
+            var right = new StackPanel { Name = "page-head-right", Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Top };
             if (FreeKiRow(sid) is { } freeKi) right.Children.Add(freeKi);
             if (StudioTeams.For(sid) is { } team)
             {
@@ -824,7 +857,7 @@ public sealed partial class MainWindow : Window
             // T-0816b (D6): Kopf ohne Rahmen und Verlauf – keine Karte in der Fensterkarte
             return new Border { Name = "page-hero", Child = card, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0, 0, 0, 4) };
         }
-        var plainRight = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Top };
+        var plainRight = new StackPanel { Name = "page-head-right", Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Top };
         SimplifyHeadExtras(plainRight, related);
         plainRight.Children.Add(help);
         var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { titleCol, Pos(plainRight, 1) } };

@@ -58,9 +58,9 @@ public sealed partial class MainWindow
         var l = OsLight;
         (string glass, string strong, string tile, string edge, string muted, string text, string accent, string shadow) p = (_style, l) switch
         {
-            ("windows", false) => ("#F2272727", "#FA202020", "#FF2B2B2B", "#1FFFFFFF", "#FFC5C5C5", "#FFFFFFFF", "#FFC9A227", "0 8 16 0 #42000000"),
+            ("windows", false) => ("#F2272727", "#FF202020", "#FF2B2B2B", "#1FFFFFFF", "#FFC5C5C5", "#FFFFFFFF", "#FFC9A227", "0 8 16 0 #42000000"),
             ("windows", true) => ("#F2F9F9F9", "#FFF3F3F3", "#FFFFFFFF", "#1A000000", "#FF5C5C5C", "#FF1B1B1B", "#FFB8901C", "0 8 16 0 #24000000"),
-            ("mac", false) => ("#E6282828", "#FA1E1E1E", "#FF2C2C2E", "#26FFFFFF", "#FF98989D", "#E5FFFFFF", "#FFC9A227", "0 22 70 4 #59000000"),
+            ("mac", false) => ("#E6282828", "#FF1E1E1E", "#FF2C2C2E", "#26FFFFFF", "#FF98989D", "#E5FFFFFF", "#FFC9A227", "0 22 70 4 #59000000"),
             ("mac", true) => ("#E6F5F5F5", "#FFECECEC", "#FFFFFFFF", "#1A000000", "#FF6E6E73", "#D9000000", "#FFB8901C", "0 22 70 4 #40000000"),
             ("linux", false) => ("#FF2E2E32", "#FF222226", "#FF36363A", "#26FFFFFF", "#FF9A9A9E", "#FFFFFFFF", "#FFC9A227", "0 2 8 0 #4D000000"),
             _ => ("#FFFFFFFF", "#FFFAFAFB", "#FFFFFFFF", "#1F000000", "#FF5E5C64", "#CC000006", "#FFB8901C", "0 2 8 0 #26000000"),
@@ -784,7 +784,7 @@ public sealed partial class MainWindow
                 if (recent.Children.Count == 0) recent.Children.Add(new TextBlock { Text = "Hier erscheint, was du zuletzt geöffnet hast.", Foreground = Muted, FontSize = Schrift.Hilfe, Margin = new Thickness(8) });
                 var body = new StackPanel { Children = { pinnedHead, grid, new TextBlock { Text = "Empfohlen", FontWeight = FontWeight.SemiBold, FontSize = Schrift.Zwischentitel, Foreground = Text, Margin = new Thickness(28, 14, 0, 6) }, recent } };
                 var user = OsFlat("os-user", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = {
-                    new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Background = Accent, Child = new TextBlock { Text = Initial(_settings.Name), Foreground = OnAccent, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold } },
+                    new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Background = Accent, Child = AvatarFace(_settings.Name, Schrift.Text, 20) }, // T-0816b2 (N5): ohne Namen das Konto-Symbol
                     new TextBlock { Name = "os-profile-name", Text = ProfileName /* T-0816b (D7): derselbe Name wie im Trendo-Startmenü */, Foreground = Text, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center } } }, "Konto und Einstellungen", () => { CloseOsLauncher(); Show("settings"); }, double.NaN, 40);
                 user.HorizontalAlignment = HorizontalAlignment.Left; user.Padding = new Thickness(10, 0);
                 var power = OsFlat("os-power", Ico(Mdi.Power, 16, Text), "Ein/Aus", () => { }, 40, 40);
@@ -802,7 +802,7 @@ public sealed partial class MainWindow
                 content.Children.Add(top); content.Children.Add(main); content.Children.Add(results);
                 _osLauncher.Child = new DockPanel { Children = { Bottom(foot), content } };
                 _osLauncher.Width = 650; _osLauncher.Height = 700; _osLauncher.CornerRadius = new CornerRadius(8); _osLauncher.Padding = new Thickness(0);
-                _osLauncher.Background = Brush.Parse(light ? "#F2F3F3F3" : "#F22C2C2C"); _osLauncher.BorderBrush = Brush.Parse(light ? "#1A000000" : "#33757575"); _osLauncher.BorderThickness = new Thickness(1);
+                _osLauncher.Background = Brush.Parse(light ? "#FFF3F3F3" : "#FF2C2C2C" /* T-0816b2 (M1): deckend, kein Desktop-Text scheint durch */); _osLauncher.BorderBrush = Brush.Parse(light ? "#1A000000" : "#33757575"); _osLauncher.BorderThickness = new Thickness(1);
                 _osLauncher.BoxShadow = BoxShadows.Parse("0 32 64 0 #47000000"); _osLauncher.HorizontalAlignment = HorizontalAlignment.Center; _osLauncher.VerticalAlignment = VerticalAlignment.Bottom;
                 _osLauncher.Margin = new Thickness(0, 0, 0, 60);
                 break;

@@ -80,10 +80,48 @@ Bestehende Tests wurden nicht geändert.
 
 ## Offene Reste (ehrlich)
 - Studios: 842 Schrift-Literale < 12 in Fachseiten (meist 11, 10,5) sind nicht umgestellt; ein Laufzeit-Runden für alle Seiten habe ich bewusst nicht eingebaut, weil Dokument-Vorschauen (Brief, Office) Größen absichtlich setzen. Vorschlag: Studios paketweise mit dem Skript umstellen.
-- Ausnahme 10 px für ein einzelnes überlanges Wort in der Seitenleisten-Kachel.
-- Gewählter Unterreiter (z. B. „Medien bearbeiten“) und gewählte Einstellungs-Einträge zeigen im Render dunkle Schrift auf halbtransparentem Gold mit schwachem Kontrast – schon vor dieser Etappe so (D2-Netz), nicht Teil von D5–D8.
-- Startmenü: Abstand zwischen „Angeheftet“ und den Kacheln ist noch etwas groß.
-- Seiten ohne Studio-Karte (Einstellungen, Downloads) behalten eine eigene Zeile für „Mehr“/„?“.
+- Ausnahme 10 px für ein einzelnes überlanges Wort in Seitenleisten-Kachel und Leiste (seit der Korrekturrunde einheitlich, siehe N6/N7).
+- ~~Gewählter Unterreiter … schwacher Kontrast~~ – in der Korrekturrunde behoben (H1).
+- ~~Startmenü: Abstand zwischen „Angeheftet“ und den Kacheln~~ – behoben (N4, 25 → 17 px).
+- ~~Seiten ohne Studio-Karte behalten eine eigene Zeile für „Mehr“/„?“~~ – behoben (N3).
+
+## Korrekturrunde T-0816b2 (nach Gegenprüfung, 05.12.2026)
+
+Grundlage: Stand 8b36b4720. Für jeden Befund, wo sinnvoll, ein Test, der auf 8b36b4720 rot war (`logs/T0816b2-basis-8b36b4720-rot.log`: **13 von 24 rot**; grün waren dort 8 der 9 bestehenden D5–D8-Tests sowie die reinen Absicherungstests N10 „Zustand je Studio“, N10 „Mac/GNOME einklappen“ und N2 „3D-Leisten“, siehe unten).
+
+| Befund | Stand | Umsetzung | Test |
+|---|---|---|---|
+| H1 gewählter Reiter unlesbar | **behoben** | `CalmLook.QuietGoldInk`: halbtransparentes Gold wird über die deckende Fläche dahinter gemischt, die Schrift wird hell (#F2F2F2) oder dunkel (#1B1B1B) – je nachdem, was ≥ 4,5 : 1 erreicht. Ursache: Pinsel mit A = 255, aber `Opacity` 0,16 – das Gold-Netz rechnete die Deckkraft nicht mit; jetzt überall (IsGoldSurface, GoldButton, SurfaceBehind, AccentStates). Volle Goldflächen gemessen 5,4 : 1. | `H1_ruhiges_Gold_lesbar` (vorher 1,66 : 1) |
+| H2 eingeklappte KI-Zeile versteckt Aufträge | **behoben** | Klappt von selbst auf (und merkt es), sobald Assistent/Live-Vorschau Inhalt bekommen, Detail/Hinweis erscheint oder der Auftrag Rückfrage, Plan oder Ja/Nein braucht; läuft nur etwas, zeigt „KI-Zeile“ einen Punkt und „Stand: …“ im Hinweis. Trendo-, Windows-, Mac- und GNOME-Stil. | `H2_eingeklappt_klappt_bei_Auftrag_auf`, `H2_Punkt_am_Knopf` |
+| M1 Startmenü durchscheinend | **behoben** | Startmenü-Fläche #FF1F1F21 / #FFF7F7F8, GlassStrong hell/dunkel und Windows/Mac-Paletten mit Alpha FF. | `M1_Startmenue_deckend` (dunkel und hell) |
+| M2 KI-Feld | **behoben** | Ruhezustand eine Zeile; beim Fokus wächst das Feld bis drei Zeilen, danach zurück; Platzhalter mit `WordEllipsis` (nie mitten im Wort). | `M2_KI_Feld_waechst` |
+| M3 Hover-Knöpfe | **behoben** | `IsHitTestVisible` an Deckkraft gekoppelt (Touch trifft keine unsichtbaren Knöpfe), sichtbar auch bei Tastaturfokus; nach Neuaufbau Fokus zurück auf `sm-az-<id>`/`sm-pin-<id>`. | `M3_Hover_Knoepfe`, `M3_Fokus_bleibt_nach_Anheften` |
+| M4 Titel nur einmal | **teilweise** | Briefe: Titel im Inhalt entfällt, wenn er in der Titelleiste steht; 3D war schon korrekt; Downloads-Seitenleiste ohne doppelte Überschrift. Test liest den Titel jetzt aus dem aktiven Fenster und prüft Medien, Einstellungen, Briefe, 3D. **Nicht** geändert: `prog-name` in der gemeinsamen Programmkopfzeile (Programmhülle) – der bestehende Test V-01 (`ProgramHeadDesign_Ui`) verlangt dort ausdrücklich Programmname, Dokumenttitel und Speicherstand sichtbar in einer Zeile; das zu ändern hieße einen bestehenden Test schwächen → Entscheidung nötig. | `D6_Titel_nur_einmal` (erweitert, vorher rot: „Briefe schreiben“ doppelt) |
+| M5 Vorschläge-Popup | **behoben** | Schließt bei Fensterwechsel und beim Ziehen; Esc und Pfeil hoch führen ins Feld; nach Verlassen/Betreten wieder da. | `M5_Vorschlaege_Tastatur_und_Fensterwechsel` |
+| N1 uneinheitliche Knöpfe | **behoben** | „KI ▾“ so breit/hoch wie „Los“ im ruhigen Stil; Zeilenangleich auch für einzeilige Grid-Zeilen, Symbolknöpfe („?“) gleich hoch, randlose Nachbarn bekommen den Rahmen der Zeile; „Links sammeln“ so hoch wie das Feld. | `N1_N2_Knopfzeilen_einheitlich` |
+| N2 abgeschnitten/überdeckt | **behoben** | Clipliste als umbrechende Zeile statt Sternspalte; 3D: Moduswahl und Anfasser-Leiste in eigenen Spalten, Anfasser brechen um. Der 3D-Test war auf 8b36b4720 nicht rot (die Überdeckung entsteht erst bei der Fenstergröße des Mac-Renders) – Beleg ist Bild 31/36. | `N1_N2_…`, `N2_3D_Leisten_ueberlappen_nicht` |
+| N3 fast leere Kopfzeile | **behoben** | Zeigt der Seitenkopf außer „Mehr“/„?“ nichts, wandern beide rechts in die KI-Zeile (gleiche Höhe), die Zeile entfällt. | `N3_fast_leere_Kopfzeile_entfaellt` |
+| N4 Startmenü | **behoben** | Lücke „Angeheftet“ → Kacheln 25 → 17 px; Überschrift „Studios A–Z“ statt zweimal „Alle“; Hover-Knöpfe liegen über der Zeile statt in eigenen Spalten (kosten keine Breite). | `N4_Startmenue_Ueberschriften`, `M3_Hover_Knoepfe` |
+| N5 Avatar „T“ | **behoben** | Ohne Namen überall das Konto-Symbol (Kopfleiste, Windows-Startmenü). | `N5_Avatar_ohne_Namen` |
+| N6 Leiste 10 px | **behoben** | Ein einzelnes überlanges Wort unter einem Leistensymbol darf 10 px (wie WholeWords); mehrteilige Namen bleiben 11. D5-Test kennt genau diese Ausnahme. | `D5_Schriftstufen_in_der_Huelle` |
+| N7 WholeWords | **behoben** | Ein `summary`; passt ein Wort auch mit 10 px nicht, bricht es um statt überzustehen, voller Name im Hinweis. | – (über D5/D9) |
+| N8 Höhen nur im Trendo-Stil | **behoben** | Windows/Mac/GNOME behalten ihre Original-Höhen (nur der Rahmen einer Zeile wird vereinheitlicht); Angleich auch nach seiteneigenem Neuaufbau (höchstens alle 250 ms, nur wenn neue Knöpfe/Zeilen dazukamen); „Kompakt“: Feld, Knöpfe und KI-Zeile 28. Innenabstand wird nur gekürzt, wenn die Höhe es verlangt. | `N10_Mac_und_GNOME_einklappen` (prüft Original-Höhe), `Density_Ui` |
+| N9 Kommentar PageHead | **behoben** | Kommentar sagt jetzt richtig: ausgeblendet = nicht im Automationsbaum, Bildschirmleser lesen den Namen aus der Titelleiste. | – |
+| N10 Tests | **behoben** | Mac/GNOME einklappen, Zustand je Studio, Hover verlassen, Popup Pfeil/Esc ergänzt. | siehe oben |
+| N11 Pfadmaske | **behoben** | Logs maskieren den Temp-Pfad als `%TEMP%`. | – |
+
+**Nebenbefund (von mir in Runde 1 verursacht, jetzt behoben):** `Density_Ui.Kompakt_und_zurueck` war auf 8b36b4720 rot (Zeilenangleich setzte den senkrechten Innenabstand auf 0). Die Klasse war nicht in meiner ersten Auswahl. Jetzt grün.
+
+`RealClick` (StartMenu_Ui) zeigt vor dem Klick mit der Maus auf die Stelle – wie eine echte Maus; nötig, weil unsichtbare Hover-Knöpfe jetzt nicht mehr antippbar sind.
+
+### Tests Korrekturrunde
+| Lauf | Ergebnis |
+|---|---|
+| neue Klasse `T0816b2Korrektur_Ui` (15 Tests) + `T0816bDesign_Ui` gegen 8b36b4720 | **13 von 24 rot** – `logs/T0816b2-basis-8b36b4720-rot.log` |
+| gezielte App-Klassen (47 Klassen: die 38 aus Runde 1 + `T0816b2Korrektur_Ui`, `Density_Ui`, `PromptBarTests`, `StyleAndBrand_Ui`, `DesktopIconsUiTests`, `ClaudePolish_Ui`, `StudioFolds_Ui`, `T0801AltRest_Ui`, `DesignPaket3/4_Ui` …) | **343 gesamt, 342 grün, 0 rot, 1 übersprungen** (Ollama-Echtlauf) – `logs/app-gezielt-gruen.log` |
+| Kern: T0777, NoFixedUser, RechteKern | **281 / 281 grün** – `logs/kern-gezielt-gruen.log` |
+
+Bilder `nachher/` neu (20–35) plus `36-fenster-briefe-3d-trendo.png`; alle selbst angesehen, keine Personen- oder PC-Namen, Pfade als „[Pfad ausgeblendet]“.
 
 ## Vorschlag für die Neuerungen
 **Ruhigere Fenster, mehr Platz** – Schrift in sechs festen Größen, Knöpfe einer Zeile gleich hoch, der Name eines Programms steht nur noch in der Titelleiste. Die KI-Zeile ist einzeilig und lässt sich je Studio einklappen; Trendo merkt sich das, der Knopf „KI-Zeile“ oben holt sie zurück. Das Startmenü ist schmaler und aufgeräumt wie bei Windows 11: Angeheftet oben, „Anheften“ und „Auf den Desktop“ beim Überfahren oder mit Umschalt+F10.

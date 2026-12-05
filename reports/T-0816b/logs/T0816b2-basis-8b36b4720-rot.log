@@ -1,0 +1,103 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0816b2 M3/N4/N10: Hover-Knöpfe im Startmenü – unsichtbar nicht antippbar und ohne Platzbedarf, beim Überfahren da, beim Verlassen wieder weg [FAIL]
+      unsichtbarer Knopf ist antippbar (Touch)
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816b2KorrekturUiTests.cs(193,0): at Trendo.App.Tests.T0816b2Korrektur_Ui.M3_Hover_Knoepfe()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b2 N1/N2: Clipliste – „Aneinanderhängen“ ganz lesbar; Medien-Stapelzeile mit einheitlichem Rahmen; „Los“ und „KI ▾“ gleich breit und hoch [FAIL]
+      „Aneinanderhängen“ abgeschnitten: 24 von 192 px
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816b2KorrekturUiTests.cs(278,0): at Trendo.App.Tests.T0816b2Korrektur_Ui.N1_N2_Knopfzeilen_einheitlich()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b2 H2: eingeklappte KI-Zeile klappt von selbst auf, sobald der Assistent etwas zeigt oder ein Hinweis erscheint – und bleibt so gemerkt [FAIL]
+      Assert.NotNull() Failure: Value is null
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816b2KorrekturUiTests.cs(76,0): at Trendo.App.Tests.T0816b2Korrektur_Ui.H2_eingeklappt_klappt_bei_Auftrag_auf()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b2 M2: KI-Feld wächst beim Schreiben bis drei Zeilen und kehrt danach auf eine Zeile zurück; Platzhalter nur an Wortgrenzen gekürzt [FAIL]
+      Feld wächst nicht (32 px)
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816b2KorrekturUiTests.cs(261,0): at Trendo.App.Tests.T0816b2Korrektur_Ui.M2_KI_Feld_waechst()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b2 H1: gewählter Reiter und gewählte Einträge (ruhiges Gold) sind lesbar – Kontrast mindestens 4,5 : 1 [FAIL]
+      kreativ-tab-kreativ-medien: „Medien bearbeiten“ #1B1B1B auf #4A3F22 = 1,66 : 1
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816b2KorrekturUiTests.cs(61,0): at Trendo.App.Tests.T0816b2Korrektur_Ui.H1_ruhiges_Gold_lesbar()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b2 M3: Nach „An Start anheften“ über das Kontextmenü bleibt der Tastaturfokus auf demselben Eintrag [FAIL]
+      Assert.Equal() Failure: Strings differ
+      Expected: "sm-az-CORE-05"
+      Actual:   null
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816b2KorrekturUiTests.cs(219,0): at Trendo.App.Tests.T0816b2Korrektur_Ui.M3_Fokus_bleibt_nach_Anheften()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b D6: Der Seitenname steht nur einmal (Titelleiste des aktiven Fensters) – nicht noch einmal im Inhalt (Medien, Einstellungen, Briefe, 3D) [FAIL]
+      „Briefe schreiben“ steht 1× zusätzlich im Inhalt (page-title)
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816bDesignUiTests.cs(136,0): at Trendo.App.Tests.T0816bDesign_Ui.D6_Titel_nur_einmal()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b2 N3: Kopfzeile nur mit „Mehr“/„?“ entfällt – beide stehen rechts in der KI-Zeile (Einstellungen, Downloads) [FAIL]
+      settings: „?“ steht in einer eigenen Kopfzeile statt in der KI-Zeile
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816b2KorrekturUiTests.cs(315,0): at Trendo.App.Tests.T0816b2Korrektur_Ui.N3_fast_leere_Kopfzeile_entfaellt()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b2 N4: Startmenü – Überschrift der Liste und Bereichsauswahl heißen nicht beide „Alle“; „Angeheftet“ ohne große Lücke zu den Kacheln [FAIL]
+      Assert.DoesNotContain() Failure: Filter matched in collection
+                                                                                                                                                                                                                                                                                         ↓ (pos 10)
+      Collection: [···, AccessText { AccessKey = null, ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 13, 7, 195, 15, ··· }, TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 44, 710, 34, CacheMode = null, ··· }, TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 8, 510, 17, CacheMode = null, ··· }, TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 0, 0, 0, CacheMode = null, ··· }, TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 2, 156, 15, CacheMode = null, ··· }, ···]
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816b2KorrekturUiTests.cs(338,0): at Trendo.App.Tests.T0816b2Korrektur_Ui.N4_Startmenue_Ueberschriften()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b2 M1: Startmenü ist voll deckend (Alpha 255, keine Deckkraft unter 1) – im dunklen und im hellen Thema [FAIL]
+      dunkel: Startmenü #fa1a1b1e Deckkraft 1 – scheint durch
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816b2KorrekturUiTests.cs(172,0): at Trendo.App.Tests.T0816b2Korrektur_Ui.M1_Startmenue_deckend()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b2 M5/N10: Vorschläge unter dem KI-Feld – Pfeil runter wählt, Pfeil hoch und Esc führen zurück ins Feld, Fensterwechsel schließt die Liste [FAIL]
+      Assert.Same() Failure: Values are not the same instance
+      Expected: TextBox { AcceptsReturn = True, AcceptsTab = False, ActualThemeVariant = Dark, Background = #66000000, BackgroundSizing = CenterBorder, ··· }
+      Actual:   Button { ActualThemeVariant = Dark, Background = #1affffff, BackgroundSizing = CenterBorder, BorderBrush = #2effffff, BorderThickness = 1,1,1,1, ··· }
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816b2KorrekturUiTests.cs(236,0): at Trendo.App.Tests.T0816b2Korrektur_Ui.M5_Vorschlaege_Tastatur_und_Fensterwechsel()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b2 N5: ohne eingetragenen Namen zeigt der Avatar das Konto-Symbol, nie ein erfundenes „T“ [FAIL]
+      Assert.DoesNotContain() Failure: Filter matched in collection
+                   ↓ (pos 0)
+      Collection: [TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 12, 10, 15, 17, CacheMode = null, ··· }]
+      Stack Trace:
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816b2KorrekturUiTests.cs(327,0): at Trendo.App.Tests.T0816b2Korrektur_Ui.N5_Avatar_ohne_Namen()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816b2 H2: läuft bei eingeklappter Zeile etwas, zeigt der Knopf „KI-Zeile“ in der Titelleiste einen Punkt und den Stand [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+        %TEMP%\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\rr-basis2\tests\Trendo.App.Tests\T0816b2KorrekturUiTests.cs(94,0): at Trendo.App.Tests.T0816b2Korrektur_Ui.H2_Punkt_am_Knopf()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '0864df00cf473aa3ae4a2d5dc07b4c885367a16bdb5b899d17a87e8126fad22c')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 24, Errors: 0, Failed: 13, Skipped: 0, Not Run: 0, Time: 21,388s

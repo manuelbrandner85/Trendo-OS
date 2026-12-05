@@ -123,7 +123,7 @@ public partial class MainWindow
         var side = new Border { Name = n + "-side", Width = 250, Background = Brush.Parse(C("#F2161618", "#FFF2F4F8")) /* T-0816 (S6): neutral statt Marineblau #0E131C */, BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(6, 10),
             Child = new DockPanel { Children = {
                 Dk(new StackPanel { Children = {
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(8, 0, 0, 8), IsVisible = !TitleInFrame(def.Title) /* T-0816b (D6): steht schon in der Titelzeile */, Children = {
+                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(8, 0, 0, 8), IsVisible = false /* T-0816b2 (M4): wie in Windows 11 keine Überschrift in der Seitenleiste, der Name steht in der Titelleiste (auch bei Downloads & Links einheitlich) */, Children = {
                         new TextBlock { Text = def.Icon, FontSize = Schrift.Abschnitt, Foreground = Accent, VerticalAlignment = VerticalAlignment.Center },
                         new TextBlock { Text = def.Title, FontSize = Schrift.Abschnitt, FontWeight = FontWeight.SemiBold, Foreground = Text, VerticalAlignment = VerticalAlignment.Center } } },
                     search } }, Avalonia.Controls.Dock.Top),

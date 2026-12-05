@@ -216,7 +216,8 @@ public partial class MainWindow
         // T-0816b (D6): ist die KI-Zeile der Seite eingeklappt, holt dieser Knopf sie zurück (Symbol + Wort, mit Tastatur erreichbar)
         var kiBtn = new Button { Name = "win-ki-" + id, IsVisible = false, Height = Raster.KnopfKlein, Padding = new Thickness(Raster.A8, 0), Margin = new Thickness(0, 0, Raster.A8, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(Raster.EckeKlein),
             VerticalAlignment = VerticalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
-            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Raster.A4, Children = { Ico(Mdi.StarFourPoints, 12, Muted), new TextBlock { Text = "KI-Zeile", Foreground = Text, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center } } } };
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Raster.A4, Children = { Ico(Mdi.StarFourPoints, 12, Muted), new TextBlock { Text = "KI-Zeile", Foreground = Text, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center },
+            new Avalonia.Controls.Shapes.Ellipse { Name = "win-ki-punkt-" + id, Width = 6, Height = 6, Fill = Accent, IsVisible = false, VerticalAlignment = VerticalAlignment.Center } /* T-0816b2 (H2): KI arbeitet, während die Zeile eingeklappt ist */ } } };
         ToolTip.SetTip(kiBtn, "KI-Zeile wieder zeigen"); Avalonia.Automation.AutomationProperties.SetName(kiBtn, "KI-Zeile zeigen");
         kiBtn.Click += (_, _) => { if (kiBtn.Tag is ValueTuple<string?, string> { Item1: { } st } t) { KiBarSetCollapsed(st, false); Show(t.Item2); } };
         _kiTitleButtons[id] = kiBtn;
@@ -237,6 +238,7 @@ public partial class MainWindow
         {
             if (from is not { } f) return; var p = e.GetPosition(_winCanvas);
             if (Windows.Get(id) is { Maximized: true } mx) { mx.Maximized = false; mx.X = p.X - mx.W / 2; mx.Y = 0; } // aus maximiert herausziehen
+            if (!dragged) CloseChipPopups(); // T-0816b2 (M5): Vorschläge nicht am alten Platz stehen lassen
             Windows.Move(id, p.X - f.X, p.Y - f.Y); from = p; dragged = true; LayoutWindows();
         };
         bar.PointerReleased += (_, e) =>
@@ -320,8 +322,16 @@ public partial class MainWindow
     }
 
     /// <summary>Nach Fensterwechsel: aktuelle Seite, Markierungen und Taskleiste nachziehen.</summary>
+    /// <summary>T-0816b2 (M5): offene Vorschlagslisten der KI-Zeilen (schwach gehalten).</summary>
+    readonly List<WeakReference<Avalonia.Controls.Primitives.Popup>> _chipPops = [];
+    void CloseChipPopups()
+    {
+        foreach (var r in _chipPops.ToList()) if (!r.TryGetTarget(out var pp)) _chipPops.Remove(r); else if (pp.IsOpen) pp.IsOpen = false;
+    }
+
     private void AfterWindowChange()
     {
+        CloseChipPopups(); // T-0816b2 (M5)
         var a = Windows.Active;
         CurrentView = a?.Page ?? "start"; MarkTab(CurrentView); MarkSide(CurrentView);
         RenderWindows();

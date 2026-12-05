@@ -36,6 +36,8 @@ public class T0816bDesign_Ui
     static bool InLeiste(Control c) => c.GetVisualAncestors().OfType<Control>().Prepend(c).Any(a => a.Name is { } n &&
         (n.StartsWith("dock", StringComparison.Ordinal) || n.StartsWith("task", StringComparison.Ordinal) || n.StartsWith("tb-", StringComparison.Ordinal) || n.StartsWith("win-title", StringComparison.Ordinal) || n.StartsWith("os-bar", StringComparison.Ordinal) || n.Contains("badge", StringComparison.Ordinal) || n.Contains("leiste", StringComparison.Ordinal) && !n.StartsWith("auftrag", StringComparison.Ordinal)));
 
+    static double Breite(string text, double size, TextBlock like) { var p = new TextBlock { Text = text, FontSize = size, FontWeight = like.FontWeight, FontFamily = like.FontFamily }; p.Measure(Size.Infinity); return p.DesiredSize.Width; }
+
     static List<string> Schriftfehler(MainWindow w, string wo, Control root)
     {
         var bad = new List<string>();
@@ -44,6 +46,8 @@ public class T0816bDesign_Ui
             var s = Math.Round(t.FontSize, 2);
             if (Stufen.Contains(s)) continue;
             if (s == 11 && InLeiste(t)) continue;
+            // T-0816b2 (N6): einzige Ausnahme – ein einzelnes Wort unter einem Leistensymbol, das mit 11 px nicht unter das Symbol passt, steht mit 10 px statt abgeschnitten
+            if (s == MainWindow.UeberlangesWort && InLeiste(t) && !(t.Text ?? "").Contains(' ') && Breite(t.Text!, 11, t) > MainWindow.DockItemWidth - 2) continue;
             bad.Add($"{wo}: „{t.Text}“ {s} px ({t.GetVisualAncestors().OfType<Control>().FirstOrDefault(a => a.Name is { Length: > 0 })?.Name})");
         }
         return bad;
@@ -117,16 +121,19 @@ public class T0816bDesign_Ui
         Assert.True(bad.Count == 0, string.Join(Environment.NewLine, bad.Take(30)));
     }
 
-    [AvaloniaFact(DisplayName = "T-0816b D6: Der Seitenname steht nur einmal (Titelleiste) – nicht noch einmal groß im Inhalt (Medien, Einstellungen)")]
+    [AvaloniaFact(DisplayName = "T-0816b D6: Der Seitenname steht nur einmal (Titelleiste des aktiven Fensters) – nicht noch einmal im Inhalt (Medien, Einstellungen, Briefe, 3D)")]
     public void D6_Titel_nur_einmal()
     {
         var (w, _, _) = Ui.Open();
         w.Width = 1536; w.Height = 864;
         var bad = new List<string>();
-        foreach (var go in new Action[] { () => ShowStudio(w, "CORE-08"), () => { w.Show("settings"); Settle(w); } })
+        // T-0816b2 (M4): Titel aus dem aktiven Fenster lesen (vorher konnte die erste Titelleiste eines anderen Fensters getroffen werden); dazu Briefe und 3D mit eigenem Kopf
+        foreach (var go in new Action[] { () => ShowStudio(w, "CORE-08"), () => { w.Show("settings"); Settle(w); }, () => { w.Show("brief"); Settle(w); }, () => { w.Show("3d"); Settle(w); } })
         {
             go();
-            var title = w.GetVisualDescendants().OfType<TextBlock>().First(t => t.Name?.StartsWith("win-title") == true || t.Name?.StartsWith("win-caption") == true || (t.IsEffectivelyVisible && t.GetVisualAncestors().OfType<Control>().Any(a => a.Name?.StartsWith("win-title-") == true) && Wort(t.Text))).Text!;
+            var id = w.Windows.Active!.Id;
+            var title = w.GetVisualDescendants().OfType<TextBlock>().First(t => t.Name == "win-titletext-" + id).Text!;
+            Assert.False(string.IsNullOrWhiteSpace(title), "aktives Fenster ohne Titel");
             var inBody = w.ActivePageRoot!.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && string.Equals(t.Text, title, StringComparison.CurrentCultureIgnoreCase)).ToList();
             if (inBody.Count > 0) bad.Add($"„{title}“ steht {inBody.Count}× zusätzlich im Inhalt ({string.Join(", ", inBody.Select(t => t.Name ?? t.FontSize.ToString()))})");
         }

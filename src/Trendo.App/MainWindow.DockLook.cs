@@ -66,7 +66,7 @@ public partial class MainWindow
         // das Symbol passt (vorher losgelöst gemessen: „Präsentationen“ verlor sein letztes „n“)
         // Gegenprüfung S5: alle Wörter gleich groß (11) – die Wörter sind so gewählt, dass sie passen; nur ein festes Wort, das mit der echten Schrift doch
         // zu breit wäre, wird als Notbehelf kleiner gesetzt (nie gekürzt)
-        void Fit() { text.FontSize = Schrift.Leiste; var natural = NaturalWidth(text); if (natural > DockItemWidth - 2) text.FontSize = Math.Max(Schrift.Leiste /* T-0816b (D5): nie unter die Leistenstufe */, Math.Floor(Schrift.Leiste * (DockItemWidth - 2) / natural * 10) / 10); }
+        void Fit() { text.FontSize = Schrift.Leiste; var natural = NaturalWidth(text); if (natural > DockItemWidth - 2 && !word.Contains(' ')) text.FontSize = UeberlangesWort; } // T-0816b2 (N6): dieselbe einzige Ausnahme wie in WholeWords – nur ein überlanges Einzelwort mit 10 px statt abgeschnitten
         Fit(); text.AttachedToVisualTree += (_, _) => Fit();
         b.Content = new StackPanel { Spacing = 2, Children = { new Border { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Center, Child = face }, text } };
         b.Width = DockItemWidth; b.Height = size + 18;

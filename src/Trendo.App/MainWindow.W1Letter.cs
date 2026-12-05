@@ -48,15 +48,17 @@ public partial class MainWindow
     private Control LetterShell(Control body, Control? actions)
     {
         var title = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = {
-            new TextBlock { Name = "page-title", Text = "Briefe schreiben", Foreground = Text, FontSize = 18, FontWeight = FontWeight.SemiBold },
-            new TextBlock { Text = "Briefe, Vorlagen und Akten", Foreground = Muted, FontSize = 12 } } };
+            new TextBlock { Name = "page-title", Text = "Briefe schreiben", Foreground = Text, FontSize = Schrift.Abschnitt, FontWeight = FontWeight.SemiBold },
+            new TextBlock { Text = "Briefe, Vorlagen und Akten", Foreground = Muted, FontSize = Schrift.Hilfe } } };
         var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"), Margin = new Thickness(0, 0, 0, 10) };
         head.Children.Add(title);
+        var titleInFrame = TitleInFrame("Briefe schreiben"); // T-0816b2 (M4): Name steht schon in der Titelleiste – hier nicht ein zweites Mal
+        if (titleInFrame) title.IsVisible = false;
         if (actions is not null)
         {
             // V-14 (T-0700): Speichern und Exportieren am gemeinsamen Platz links oben (gleich neben dem Titel), weitere Aktionen rechts
             if (actions is Panel ap && ap.Children.OfType<StackPanel>().FirstOrDefault(c => c.Name == DocActionsName) is { } da)
-            { ap.Children.Remove(da); da.Margin = new Thickness(20, 0, 0, 0); Grid.SetColumn(da, 1); head.Children.Add(da); }
+            { ap.Children.Remove(da); da.Margin = new Thickness(titleInFrame ? 0 : 20, 0, 0, 0); Grid.SetColumn(da, 1); head.Children.Add(da); }
             Grid.SetColumn(actions, 3); head.Children.Add(actions);
         }
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*") };

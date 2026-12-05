@@ -40,7 +40,7 @@ public sealed partial class MainWindow
         else { if (!_settings.HiddenTiles.Contains(id)) _settings.HiddenTiles.Add(id); _settings.ShownTiles.Remove(id); }
     }
 
-    private static string _theme = "dunkel";
+    private static string _theme = "dunkel"; internal static bool ThemeIsLight => _theme == "hell"; // T-0816b2 (H1): Grund hinter ruhigem Gold
     /// <summary>Bedienstil: trendo, windows, mac, linux (Fensterknöpfe, Ecken, Titel).</summary>
     private static string _style = "trendo";
     public static string StyleNow => _style;
@@ -86,14 +86,14 @@ public sealed partial class MainWindow
         switch (_theme)
         {
             case "hell":
-                Glass = Brush.Parse("#D9F4F7FC"); GlassStrong = Brush.Parse("#F2FFFFFF"); TileBg = Brush.Parse("#CCFFFFFF");
+                Glass = Brush.Parse("#D9F4F7FC"); GlassStrong = Brush.Parse("#FFFFFFFF") /* T-0816b2 (M1): deckend */; TileBg = Brush.Parse("#CCFFFFFF");
                 Edge = Brush.Parse("#33335C99"); Muted = Brush.Parse("#41526E"); Text = Brush.Parse("#0F1B2E"); break;
             case "kontrast":
                 Glass = Brush.Parse("#FF000000"); GlassStrong = Brush.Parse("#FF000000"); TileBg = Brush.Parse("#FF000000");
                 Edge = Brush.Parse("#FFFFFF00"); Muted = Brush.Parse("#FFFFFFFF"); Text = Brush.Parse("#FFFFFFFF"); break;
             default:
                 // Vorgabe 13.11.2026 „nicht KI-generiert“: ruhige, fast deckende Flächen in neutralem Grau, feine neutrale Kanten statt Goldglanz
-                Glass = Brush.Parse("#EB1E1F22"); GlassStrong = Brush.Parse("#FA1A1B1E"); TileBg = Brush.Parse("#FF26272B");
+                Glass = Brush.Parse("#EB1E1F22"); GlassStrong = Brush.Parse("#FF1A1B1E") /* T-0816b2 (M1): deckend */; TileBg = Brush.Parse("#FF26272B");
                 Edge = Brush.Parse("#2EFFFFFF"); Muted = Brush.Parse("#A3A6AD"); Text = Brush.Parse("#ECEDEF"); break;
         }
         var acc = AccentChoices.Any(a => a.Id == s.EffectiveAccent(DateTime.Now)) ? s.EffectiveAccent(DateTime.Now) : "#C9A227";
@@ -168,6 +168,40 @@ public sealed partial class MainWindow
     bool _calmShell;
     public void ApplyDensity() { Classes.Set("kompakt", _settings.Density == "kompakt"); Density.Apply(this, _settings.Density == "kompakt"); }
 
+    // T-0816b2 (N8): Seiten, die Teile selbst neu aufbauen (Stapelliste, Clipliste, Ergebnisse …), bekommen die eine Knopfhöhe je Zeile auch danach.
+    // Nach einem Layoutdurchgang wird höchstens alle 250 ms geprüft, ob neue Knöpfe oder Zeilen dazugekommen sind; nur dann wird erneut angeglichen.
+    Control? _rasterRoot; int _rasterSig; bool _rasterPending; long _rasterLast;
+    void WatchRaster(Control root)
+    {
+        _rasterSig = RasterSig(root);
+        if (ReferenceEquals(_rasterRoot, root)) return;
+        if (_rasterRoot is not null) _rasterRoot.LayoutUpdated -= OnRasterLayout;
+        _rasterRoot = root; root.LayoutUpdated += OnRasterLayout;
+    }
+    void OnRasterLayout(object? sender, EventArgs e)
+    {
+        if (_rasterPending || _rasterRoot is not { } r) return;
+        var wait = Math.Max(0, 250 - (Environment.TickCount64 - _rasterLast));
+        _rasterPending = true;
+        void Run()
+        {
+            _rasterPending = false; _rasterLast = Environment.TickCount64;
+            if (!ReferenceEquals(r, _rasterRoot) || !ReferenceEquals(r, ActivePageRoot)) return;
+            var sig = RasterSig(r); if (sig == _rasterSig) return;
+            Raster.ZeilenAngleichen(r, _settings.Density == "kompakt", hoehen: _style == "trendo"); _rasterSig = sig;
+        }
+        if (wait == 0) _ui.Post(Run, DispatcherPriority.Background);
+        else DispatcherTimer.RunOnce(Run, TimeSpan.FromMilliseconds(wait), DispatcherPriority.Background);
+    }
+    /// <summary>Fingerabdruck der Knöpfe und Zeilen einer Seite (Anzahl und Zugehörigkeit), billig genug für jeden Layoutdurchgang.</summary>
+    static int RasterSig(Control root)
+    {
+        var h = new HashCode();
+        foreach (var c in Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(root))
+            if (c is Button or Avalonia.Controls.Panel) h.Add(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(c));
+        return h.ToHashCode();
+    }
+
     /// <summary>Wird nach jedem Seitenwechsel aufgerufen: sanftes Einblenden und Hinweis beim ersten Öffnen.</summary>
     private void AfterShow(string key)
     {
@@ -178,9 +212,10 @@ public sealed partial class MainWindow
         ShowHelp(key, force: false);
         EnhancePathFields(ActivePageRoot, key);
         if (ActivePageRoot is { } pt) SimpleWords.PlainTexts(pt); // V-11 (T-0700): Fachwörter in „Einfach“ – nach der Dateiauswahl, damit deren Dateityp-Filter aus dem Fachwort stammt
+        HeadExtrasToKiRow(); // T-0816b2 (N3): „Mehr“/„?“ ohne Titel in die KI-Zeile statt eigener fast leerer Zeile
         PromptGoLook(); // T-0700: „Los“ golden nur, wenn die Seite selbst keine goldene Hauptaktion zeigt
         if (ActivePageRoot is { } sv) SimplifyView(key, sv); // V2 + V8 (T-0663): lange Listen und Beschreibungen in „Einfach“ kürzen
-        if (ActivePageRoot is { } c0) { ApplyAccessibility(c0); Raster.ZeilenAngleichen(c0, _settings.Density == "kompakt"); } // T-0816b (D8): eine Knopfhöhe je Zeile
+        if (ActivePageRoot is { } c0) { ApplyAccessibility(c0); Raster.ZeilenAngleichen(c0, _settings.Density == "kompakt", hoehen: _style == "trendo"); WatchRaster(c0); } // T-0816b (D8): eine Knopfhöhe je Zeile; T-0816b2 (N8): nur im Trendo-Stil – Windows/Mac/GNOME behalten ihre Original-Höhen
         ApplyAccessibility(_hintHost);
         ApplyShellAccessibility();
     }
