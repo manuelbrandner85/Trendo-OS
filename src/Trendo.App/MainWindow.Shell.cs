@@ -80,8 +80,8 @@ public partial class MainWindow
             if (_kiInput.IsEnabled) await AskKi(q);
         }
         _prompt.KeyDown += async (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; await Go(); } };
-        var go = new Button { Name = "desk-prompt-go", Width = 32, Height = 32, CornerRadius = new CornerRadius(4), Padding = new Thickness(0), Background = Accent,
-            BorderThickness = new Thickness(0), Content = Ico(Mdi.ArrowRight, 16, Brushes.White), VerticalAlignment = VerticalAlignment.Center };
+        var go = new Button { Name = "desk-prompt-go", Width = 32, Height = 32, CornerRadius = new CornerRadius(4), Padding = new Thickness(0), Background = Accent, Foreground = OnAccent,
+            BorderThickness = new Thickness(0), Content = Ico(Mdi.ArrowRight, 16, OnAccent), VerticalAlignment = VerticalAlignment.Center }; // D2: dunkel auf Gold (gemessen)
         Avalonia.Automation.AutomationProperties.SetName(go, "Trendo KI fragen"); ToolTip.SetTip(go, "Trendo KI fragen");
         go.Click += async (_, _) => await Go();
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"), Children = {
@@ -176,6 +176,7 @@ public partial class MainWindow
         var pins = PinsCard();
         var g = new Grid { Name = "left-column", RowDefinitions = new RowDefinitions("Auto,Auto,*"), ClipToBounds = true };
         g.SizeChanged += (_, _) => FitLeftColumn(g, navPanel);
+        _leftCol = g; _leftNav = navPanel;
         g.Children.Add(navPanel);
         Grid.SetRow(pins, 1); g.Children.Add(pins);
         Grid.SetRow(earthBox, 2); g.Children.Add(earthBox);
@@ -206,6 +207,8 @@ public partial class MainWindow
     }
 
     private ScrollViewer? _pinsScroll;
+    private Grid? _leftCol;
+    private Control? _leftNav;
     private bool _pinsFit = true;
 
     /// <summary>T-0816 (D9): die Spalte links ragt nie unter die Leiste – die Liste „Angeheftet“ bekommt nur den Platz, der unter der Navigation frei ist (sie scrollt),
@@ -214,15 +217,34 @@ public partial class MainWindow
     {
         if (_pinsScroll is null || _pinCard is null) return;
         var free = col.Bounds.Height - nav.Bounds.Height - 8 /* Abstand */ - 16 /* Kartenrand */ - 22 /* Überschrift */ - 4;
-        _pinsScroll.MaxHeight = Math.Clamp(free, 0, 150);
-        _pinsFit = free >= 56;
+        // Gegenprüfung B1: auf ganze Zeilen einrasten – keine halb abgeschnittene Beschriftung, der freie Platz wird genutzt (keine feste Obergrenze)
+        _pinsScroll.MaxHeight = PinRowsHeight(free);
+        _pinsFit = _pinsScroll.MaxHeight > 0;
         _pinCard.IsVisible = _pinsFit && _pinsPanel.Children.Count > 0;
+    }
+
+    /// <summary>Höhe der ganzen Zeilen der Liste „Angeheftet“, die in <paramref name="free"/> passen (0 = nicht einmal eine Zeile).</summary>
+    double PinRowsHeight(double free)
+    {
+        // je Zeile (gleiche Oberkante) die Unterkante der höchsten Kachel – eine Kachel mit einzeiligem Namen ist kürzer als ihre Nachbarin mit zweizeiligem
+        var bottoms = _pinsPanel.Children.Where(c => c.IsVisible && c.Bounds.Height > 0).GroupBy(c => Math.Round(c.Bounds.Y - c.Margin.Top))
+            .Select(r => r.Max(c => c.Bounds.Bottom + c.Margin.Bottom)).OrderBy(b => b).ToList();
+        if (bottoms.Count == 0)
+        {
+            // noch nicht angeordnet: Zeilenhöhe aus dem Maß einer Kachel
+            if (_pinsPanel.Children.FirstOrDefault() is not { } first) return Math.Max(0, free);
+            first.Measure(new Size(84, double.PositiveInfinity));
+            var row = first.DesiredSize.Height + first.Margin.Top + first.Margin.Bottom;
+            return row <= 0 ? 0 : Math.Floor(Math.Max(0, free) / row) * row;
+        }
+        return bottoms.LastOrDefault(b => b <= free + 0.5);
     }
 
     private Control PinsCard()
     {
         var head = new TextBlock { Text = "Angeheftet", Foreground = Muted, FontSize = 12, Margin = new Thickness(2, 0, 0, 2) };
-        _pinsScroll = new ScrollViewer { Name = "pins-scroll", Content = _pinsPanel, MaxHeight = 150 };
+        _pinsScroll = new ScrollViewer { Name = "pins-scroll", Content = _pinsPanel };
+        _pinsPanel.SizeChanged += (_, _) => { if (_pinsScroll.Parent is not null && _leftCol is { } lc && _leftNav is { } ln) FitLeftColumn(lc, ln); };
         var card = Glass2(new StackPanel { Spacing = 4, Children = { head, _pinsScroll } }, 8);
         card.Name = "widget-pins";
         card.IsVisible = false;

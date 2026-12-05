@@ -167,19 +167,90 @@ Keine Benutzer- oder PC-Namen in den Bildern: Avatar „T“, Besitzer „Trendo
   - `CalmLook` merkt sich die vorige Schrift je Knopf über eine `ConditionalWeakTable`, ohne Speicherleck.
 - Zwei echte Befunde aus der Bildprüfung sind behoben: die zwischengespeicherte Messung in Leiste und Windows-Taskleiste sowie die losgelöste Wortmessung.
 
+## Korrekturen nach Gegenprüfung (Urteil NACHBESSERN)
+
+Neuer Commit auf demselben Zweig, kein force, kein amend. Je Befund ein Test, der rot wird, sobald die alte Fassung wieder eingesetzt wird (Mutation). Ablauf je Mutation: alte Stelle einsetzen, bauen, nur diesen Test laufen lassen, Datei zurücksetzen. Jede Log-Datei beginnt mit der eingesetzten Änderung (`-` neu, `+` alt) und endet mit dem roten Ergebnis. Die Mutationen liefen im Verlauf der Korrektur jeweils gegen den damaligen Stand; alle 24 sind rot. Rohlogs: `reports/T-0816/logs/mutation-*.log`.
+
+Neue Testklasse: `tests/Trendo.App.Tests/T0816KorrekturUiTests.cs` (`T0816Korrektur_Ui`, 15 Tests). Dazu Kern `T0816LeisteKern.Verschoben_bleibt_auch_nach_Resize`.
+
+### Blocker
+
+| Befund | Behebung | Test | Mutation (rot) |
+|---|---|---|---|
+| **B1** Karte „Angeheftet“ und Startmenü-Kacheln schneiden Beschriftungen ab | `FitLeftColumn` rastet auf ganze Zeilen ein (`PinRowsHeight`, je Zeile die höchste Kachel), die feste Grenze 150 ist weg, der freie Platz wird genutzt. Beschriftungen in Karte und Startmenü-Kacheln brechen um, kein `MaxHeight`, kein „…“. | `Angeheftet_ganze_Zeilen` (130 %, 1366 × 768 und 1920 × 1080), `Ganze_Namen_in_Kacheln` | `mutation-B1-zeilen.log` (alte Grenze 150), `mutation-B1-namen.log` (`MaxHeight = 32`) |
+| B1 – Prüfung | `ShellAudit` meldet Einträge, die in `pins-scroll` nur teilweise sichtbar sind (ganz außerhalb = rollbar, in Ordnung). Das Startmenü prüft `ShellAudit` über den neuen Textbereich `start-menu`. | Gegenprobe in `Angeheftet_ganze_Zeilen`: halbe Zeile → Befund „nur teilweise sichtbar“ | `mutation-B1-pruefung.log` |
+| B1 – Wort mitten getrennt (beim Nachher-Bild selbst gefunden) | Die Karte zeigte „Präsentatione / n gestalten“. Namen in Kacheln brechen jetzt nur zwischen Wörtern um: Die Kachel gibt dem Namen die volle Breite, und ist ein einzelnes Wort breiter, wird die Schrift im Fenster gemessen und bis höchstens 9 pt verkleinert (`WholeWords`, Karte und Startmenü). `ShellAudit` meldet mit echter Schrift jedes mitten im Wort getrennte Wort (`WordSplit`). | `T0816Leiste_Ui.Texte_echte_Schrift` (36 Fälle) | `mutation-B1-wortmitte.log` (12 Befunde „Präsentationen … mitten im Wort getrennt“) |
+| **B2** Schrift auf Gold stimmt erst durch das Netz | In der Quelle umgestellt: Einstellungen (Bedienstil-Kacheln samt Unterzeile, Design, Energie, Größe, Seitenleiste mit Symbol), Startmenü-Bereiche, Studios-Filter, „＋ Erstes Projekt anlegen“, „Freie Projekte auf GitHub finden“, „Startbildschirm übernehmen“, KI-Pfeil `desk-prompt-go`, Farbkreise, Freigabe- und Installationsknöpfe → `OnAccent`. Das Netz zählt jetzt jeden Eingriff (`CalmLook.GoldFixes`) und lässt sich abschalten (`CalmLook.GoldNet`). | `Quelle_ohne_Netz_lesbar`: Netz aus → Start, Einstellungen (alle Bereiche), Projekte, Studios, Startmenü ≥ 4,5 : 1; Netz an → **0 Eingriffe** | `mutation-B2-quelle.log` |
+| B2 – Wechsel ohne Seitenwechsel | Klassen-Handler auf `Background` (Knöpfe und Rahmen): wird eine Fläche golden, wird die Schrift sofort dunkel; wird sie wieder dunkel, kehrt die eigene Schrift zurück. Wird jetzt schon im Konstruktor angemeldet. | `Netz_ohne_Seitenwechsel` | `mutation-B2-ohne-seitenwechsel.log` |
+| B2 – Hover, gedrückt, deaktiviert | **Echter Fehler gefunden:** Die Fluent-Vorlage setzt beim Darüberfahren eine weiße Fläche mit weißer Schrift ein (gemessen 1,00 : 1 am KI-Pfeil), gedrückt und deaktiviert eine halbdurchsichtige graue. Neu: `CalmLook.AccentStates` gibt jedem Knopf auf der Akzentfläche eigene Zustandsfarben (darüber etwas heller, gedrückt leicht heller, deaktiviert gleiche Fläche mit blasserer Schrift, Schrift gemessen über `A11y.TextOn`). | `Zustaende_auf_Gold` (Fläche bleibt, ≥ 4,5 : 1, deaktiviert ≥ 3 : 1, prüft mindestens 6 Fälle) | `mutation-B2-zustaende.log` |
+| **B3** Test übersprungen, wenn das Render-Werkzeug fehlt | `tools/Trendo.Render` ist jetzt in `Trendo.sln` und als `ProjectReference` (ohne Assembly) im App-Testprojekt – es wird mit den Tests gebaut. Kein `Assert.Skip` mehr: fehlt das Werkzeug oder enthält es eine andere `TrendoOS.dll` als der Testlauf (SHA-256-Vergleich), schlägt der Test fehl. Die Fallzahl 36 wird geprüft (4 Stile × 2 Größen × 2 Skalierungen × Szenen: Trendo 3, sonst 2 = 12 + 24). | `T0816Leiste_Ui.Texte_echte_Schrift` | `mutation-B3-werkzeug-fehlt.log`, `mutation-B3-werkzeug-veraltet.log` |
+
+### SOLLTE
+
+| Nr. | Befund | Behebung | Test | Mutation (rot) |
+|---|---|---|---|---|
+| S1 | „Weitere“ und `os-more` verlieren die Kontextmenüs | Jeder Eintrag in „Weitere“ bzw. „•••“ hat ein Untermenü: „Öffnen“ bzw. „Wechseln zu“ und dieselben Befehle wie der Rechtsklick (Lösen, Fenster schließen) – `OverflowItem` für beide Leisten. | `Weitere_und_Rechtsklick` | `mutation-S1-weitere.log` |
+| S2 | Hinweis „Viele Fenster sind offen“ kann verschwinden | Überlauf nimmt nur Knöpfe (`.OfType<Button>()`). | `Hinweis_bleibt` | `mutation-S2-hinweis.log` |
+| S3 | Aktive und laufende Fenster vor Angehefteten sichtbar | Trendo: Rangfolge `DockRank` (zuerst Angeheftete, dann Web-Apps, feste, feste mit Fenster, Fenster; das aktive nie). Windows: zuerst Programme ohne Fenster, dann laufende, das vordere bleibt. Laufend = Strich, aktiv = langer goldener Strich; feste Programme und ihr Fenster sind ein Knopf, der wie der Fenster-Eintrag wirkt (nach vorn, minimieren, wiederherstellen). Dabei gefunden: lag der feste Knopf schon in „•••“, wurde das Fenster doppelt gezeigt – behoben. | `Offene_Fenster_zuerst_sichtbar` (Trendo und Windows, zehn Fenster, 130 %) | `mutation-S3-offene-zuerst.log`, `mutation-S4-fest-zusammen.log` |
+| S4 | Doppelte Wörter („Texte“, „Einstellungen“) | Offene Fenster fester Programme stehen nicht mehr doppelt in der Leiste. `DockShortWord` wählt ein noch freies Hauptwort („Texte & Tabellen“ neben „Texte“ → „Tabellen“, „Neues Projekt starten“ → „Projekt“). Beim Nachher-Bild 05 selbst gefunden und behoben: das Fotoalbum-Fenster hieß wie das feste „Medien“ (jetzt „Fotos“), und „Werkzeuge:“ trug den Doppelpunkt des Titels. | `Woerter_einmalig` | `mutation-S4-woerter.log` |
+| S5 | Einheitliche Wortgröße, Alltagswörter, voller Name im Hinweis | Alltagswörter für zu lange Hauptwörter (Präsentationen → Folien, Einladungen → Karten, Automatisieren → Abläufe, Lebenslauf → Bewerbung). Der volle Name bleibt Hinweis und Bildschirmleser-Name. Mit echter Schrift meldet `ShellAudit` jedes Wort unter 11 pt. | `Woerter_einmalig`, `Texte_echte_Schrift` | wie S4 |
+| S6 | Blau-Reste, bunte Symbole | Seitenspalte der Einstellungen-App `#F20E131C` (Marineblau) → `#F2161618`, Bereichs-Navigation `#55101830` → `#33000000`, Startmenü-Profil `#332F6BFF` → neutral, Profilzeichen einfarbig. Die Gruppen-Überschriften der Einstellungen zeigten farbige Emoji (🖥, 🛡 erschienen blau) – jetzt einfarbige Linien-Symbole. Karte „Angeheftet“, Startmenü (Kacheln und Listen) und Fenstertitel nutzen das einfarbige `CalmGlyph`. | `Keine_Blau_Reste` | `mutation-S6-blau.log`, `mutation-S6-seitenspalte.log`, `mutation-S6-emoji.log` |
+| S7 | Event-Leck bei `SizeChanged` (Mac-Dock) | Der Handler wird beim Aushängen abgemeldet und beim Einhängen nur einmal angemeldet. | `Mac_kein_Handler_Leck` (fünfmal aus- und eingehängt, ein Größenwechsel = 1–2 Einpassungen) | `mutation-S7-leck.log` |
+| S8 | Fehlende Leiste galt als „sauber“ | `ShellAudit` erwartet je Stil seine Leisten (Trendo `top-bar`/`dock-bar`, Windows `os-taskbar`, Mac `os-menubar`/`os-dock`, GNOME `os-topbar`) und meldet eine fehlende als Befund; ohne Oberfläche ebenfalls. | `Fehlende_Leiste_ist_Befund` (Gegenprobe je Stil) | `mutation-S8-leiste.log` |
+| S9 | Fehlende Tests | verschobenes Fenster nach Resize (Kern); „Weitere“ öffnet genau dieses Studio; Rechtsklick `dock-pin-toggle-*` und `dock-close-*`; `pinbar-*` in der Leiste (dazu Prüfung in `ShellAudit`); Hell und Hoher Kontrast (Leisten und Schrift auf Gold, Netz aus) | `T0816LeisteKern.Verschoben_bleibt_auch_nach_Resize`, `Weitere_und_Rechtsklick`, `Angeheftete_in_der_Leiste`, `Hell_und_Kontrast` | `mutation-S9-kern-verschoben.log` (`!w.Moved` entfernt), `mutation-S9-pinbar.log`, `mutation-S9-hell-kontrast.log` |
+
+### KANN
+
+- **Mac „‹ Zurück“ grau auf grau:** ohne vorige Seite jetzt ohne grauen Kasten, Zeichen blass in `Muted` (≥ 3 : 1). Test `Mac_Titel_und_Zurueck`, Mutation `mutation-KANN-mac-zurueck.log`.
+- **Fenstertitel „Desktop einrichten“ über „Projekte“:** Die Titelzeile im Mac- und GNOME-Stil nimmt den Seitentitel (`PageTitle`), nicht den Modulnamen. Test `Mac_Titel_und_Zurueck`, Mutation `mutation-KANN-mac-titel.log`.
+- **SemiBold auf Gold:** nicht geändert. Die dunkle Schrift erreicht auf Gold `#B38B22` 5,4 : 1 auch in normaler Stärke, die Schriftstärke ist dafür nicht nötig. Wo SemiBold steht (z. B. Titel der Bedienstil-Kacheln), war es schon vorher Teil der Gestaltung.
+- **Luma entfernt** (`CalmLook`).
+- **`GoldLike` richtig beschrieben:** Der Name täuscht. Es greift für jede deckende Fläche (Deckkraft ≥ 230), die der gerade gewählten Akzentfarbe entspricht (Summe der Abweichungen in Rot, Grün und Blau unter 24), **und** unabhängig vom Akzent für goldene Töne (Farbton 30–60°, Helligkeit ≥ 45 %, kräftig gesättigt). Bei blauem Akzent behandelt es also blaue Akzentflächen und weiterhin goldene Flächen. Die Schrift wird nicht fest dunkel gesetzt: `AccentStates` misst sie über `A11y.TextOn` (auf Blau wird sie weiß); das Netz selbst setzt dunkle Schrift nur, wenn die vorhandene unter 4,5 : 1 liegt. Eine blaue Statusfläche, die fast genau der blauen Akzentfarbe gleicht, würde mitbehandelt – das ist gewollt, weil dort dieselbe Lesbarkeitsfrage gilt.
+- **Testcode:** `catch` fängt `IOException` und `UnauthorizedAccessException`; jede Testklasse räumt ihre eigenen `trendo-ui-*`-Ordner in `Reset()` weg.
+
+### Bilder nach den Korrekturen
+
+Alle Nachher-Bilder unter `reports/T-0816/nachher/` sind mit dem Endstand neu gerendert (dieselben 12 Fälle, dazu neu `10-trendo-1366-groesse130-angeheftet.png` als Gegenprobe für die Karte bei 130 %) und selbst angesehen:
+
+- 01: Karte „Angeheftet“ zeigt drei ganze Zeilen, „Präsentationen gestalten“ ungetrennt; der Rest ist rollbar.
+- 10 (130 %): genau eine ganze Zeile, keine halbe Beschriftung.
+- 05: jedes Wort einmal („Werkzeuge“, „Fotos“, „Projekte“ …), das aktive Fenster mit langem goldenem Strich, „Weitere (9)“.
+- 06 (Windows): laufende Programme mit Strich, das aktive hinterlegt, Infobereich frei.
+- 07/08 (Mac): Titel „Projekte“ bzw. „Einstellungen“ passt zum Inhalt; „‹ Zurück“ ohne grauen Kasten.
+- 21: Startmenü mit ganzen Namen in den Kacheln, Bereich „Alle“ mit dunkler Schrift auf Gold, Profil ohne Blau.
+- 24: Bedienstil-Kachel „Trendo“ mit dunkler Unterzeile, Seitenspalte neutral statt Marineblau, Gruppen-Symbole einfarbig.
+
+### Gezielte Läufe nach den Korrekturen
+
+- **App** (dieselben 49 Klassen wie oben plus `T0816Korrektur_Ui`): erster Lauf 246 Tests, 2 rot (`logs/korrektur-gezielt-app-1.log`: `Fenster_Behalten_Ui` und `Fenster_Ui` erwarteten `task-settings`, siehe unten) – nach Anpassung und auf dem Endstand **246 bestanden, 0 Fehler, 0 übersprungen** (`logs/korrektur-gezielt-app-final.log`, rund 12 Minuten).
+- **Kern** (Filter wie oben): **341 bestanden, 2 übersprungen** (SYS-10 LibreOffice/Tesseract), 0 Fehler (`logs/korrektur-gezielt-kern.log`).
+- **Tempo-Paket:** `DeadButtonTests` nur ausgeführt, nicht angefasst: **93 bestanden, 0 Fehler** (`logs/korrektur-tempo-deadbutton.log`). Die übrigen Tempo-Testdateien (T0807, FilePick/T0201, PathPickAudit, StudioClick, T0814Vorfrage, ClaudeBridge, ButtonProbe, Rundgang) weder angefasst noch gelaufen.
+- **Bau:** `dotnet build Trendo.sln -c Release` 0 Fehler; `tools/Trendo.Render` wird jetzt mitgebaut.
+
+### Angepasste bestehende Tests (begründet, nicht geschwächt)
+
+- `WindowStayTests` (Zeilen 51/55): Das Einstellungs-Fenster steht jetzt im festen Knopf `dock-settings`, nicht als zweiter Eintrag `task-settings` (S4).
+- `StartMenuWindowTests.Jedes_Studio`: Für Studios fester Programme (Medien, Webseite, Schutz) vertritt der feste Knopf das Fenster. Der Test holt den zuständigen Knopf über `DockButtonNameForTests` und prüft dort, dass der Hinweis mit dem Studionamen beginnt und der Klick minimieren und wiederherstellen kann. Für alle anderen Studios unverändert.
+- `T0816Leiste_Ui`: Überlauf-Test klickt jetzt „Öffnen“ im Untermenü und prüft, dass genau das Studio aufgeht.
+- `WindowsUiTests` (`Fenster_Ui.SwitchMaxClose`, `Fenster_Behalten_Ui.ReopenKeepsWindows`): klicken das Einstellungs-Fenster über seinen Leisten-Knopf (`DockButtonNameForTests`, jetzt `dock-settings`); `ReopenKeepsWindows` prüft weiter, dass alle drei Fenster ihren Knopf haben, und zusätzlich, dass genau zwei als `task-*` stehen.
+
 ## Offene Reste (ehrlich)
 
+Stand nach den Korrekturen:
+
 - **Leiste und Fenster:**
-  - Feste Programme (z. B. Einstellungen) werden nicht mit ihrem offenen Fenster zusammengeführt. „Einstellungen“ steht dann als festes Programm und als laufendes Fenster in der Leiste. So bleiben die bestehenden Tests mit `task-settings` gültig.
-  - Im Windows-Stil werden angeheftete Studios und laufende Fenster noch nicht zusammengeführt.
-  - Ein aktives Fenster kann bei sehr schmaler Fläche in „Weitere“ landen. Windows 11 hält das aktive sichtbar.
+  - Erledigt (Gegenprüfung S3/S4): feste Programme und ihr offenes Fenster sind ein Knopf; das aktive Fenster bleibt sichtbar, zuerst wandern Angeheftete in „Weitere“.
+  - Im Windows-Stil zeigt die Taskleiste angeheftete Studios nicht als eigene Symbole (das war schon vor T-0816 so); zusammengeführt werden dort die festen Programme mit ihrem Fenster. Angeheftete Studios in der Windows-Taskleiste wären eine eigene Entscheidung.
+  - Mehrere Fenster desselben festen Programms: der feste Knopf vertritt das erste, weitere stehen als eigene Einträge daneben (Windows gruppiert sie hinter einem Symbol).
 - **Linke Spalte:** Die Kachel „Angeheftet“ links bleibt zusätzlich zur Leiste. Sie wegzunehmen wäre eine eigene Entscheidung.
 - **Farben:**
   - Das Orange von Claude (`ClaudeAccent`) mit weißer Schrift ist nicht geändert.
   - Fotosymbole der festen Leistenprogramme bleiben bis D3.
+  - Außerhalb der Kernseiten (Start, Einstellungen, Projekte, Studios, Startmenü) kann das Netz noch eingreifen; dort ist die Quelle nicht Stelle für Stelle umgestellt. Die Zahl der Eingriffe liefert `CalmLook.GoldFixes`.
 - **Prüfabdeckung:**
   - Die Textprüfung mit echter Schrift deckt Leiste, Seitenleiste und Startseite ab, nicht jede Studio-Seite.
-  - Heller Modus und Hoher Kontrast sind nicht gerendert.
+  - Die Prüfung auf halb sichtbare Einträge gilt für die Karte „Angeheftet“ (`pins-scroll`). Die Startmenü-Kacheln liegen im großen Rollbereich des Startmenüs; dort prüfen `Ganze_Namen_in_Kacheln` und die Textprüfung, dass Namen ganz dastehen.
+  - Heller Modus und Hoher Kontrast sind in headless-Tests geprüft (`Hell_und_Kontrast`), aber nicht als Bild gerendert.
 - **Werkzeuge:**
   - Plugins, Agenten und MCP-Werkzeuge (unslop, frontend-design, Context7, csharp-reviewer …) waren in meiner Sitzung nicht aufrufbar.
   - Die Skill-Datei von unslop habe ich gelesen und als Leitlinie befolgt: ruhig, keine Verläufe, kein Leuchten, ganze Wörter.
@@ -188,8 +259,8 @@ Keine Benutzer- oder PC-Namen in den Bildern: Avatar „T“, Besitzer „Trendo
 
 > **Ruhigere Oberfläche und eine Leiste, die passt.**
 >
-> Offene Fenster und angeheftete Studios stehen jetzt direkt in der Leiste unten. Ein Strich zeigt, was läuft, ein goldener Strich zeigt das aktive Fenster. Wird es eng, kommt der Rest in „Weitere“. Fenster und Startmenü enden über der Leiste, nichts ragt mehr heraus. Das gilt auch im Windows-, Mac- und GNOME-Stil.
+> Offene Fenster und angeheftete Studios stehen jetzt direkt in der Leiste unten. Ein Strich zeigt, was läuft, ein goldener Strich zeigt das aktive Fenster. Ist ein festes Programm wie Einstellungen offen, steht es nur einmal da. Wird es eng, kommt zuerst Angeheftetes in „Weitere“, offene Fenster bleiben sichtbar. Auch in „Weitere“ kannst du lösen und schließen. Fenster und Startmenü enden über der Leiste, nichts ragt mehr heraus. Das gilt auch im Windows-, Mac- und GNOME-Stil.
 >
-> Schrift auf goldenen Knöpfen ist jetzt dunkel und gut lesbar. Neuer, ruhiger Standard-Hintergrund „Graphit“; alle bisherigen Hintergründe bleiben wählbar. Die Startseite ist aufgeräumter. Profil und Einstellungen erreichst du über das Profilsymbol oben rechts.
+> Schrift auf goldenen Knöpfen ist dunkel und gut lesbar, auch beim Darüberfahren und Drücken. Neuer, ruhiger Standard-Hintergrund „Graphit“; alle bisherigen Hintergründe bleiben wählbar. Die Startseite ist aufgeräumter, angeheftete Studios zeigen ihren ganzen Namen. Profil und Einstellungen erreichst du über das Profilsymbol oben rechts.
 >
-> **Ehrlich:** Die Fotosymbole der festen Programme in der Leiste bleiben vorerst. Ein Umschalter „Foto | Schlicht“ kommt in einer späteren Etappe. Ein offenes Einstellungsfenster kann noch neben dem festen Knopf „Einstellungen“ stehen.
+> **Ehrlich:** Die Fotosymbole der festen Programme in der Leiste bleiben vorerst. Ein Umschalter „Foto | Schlicht“ kommt in einer späteren Etappe. In der Windows-Taskleiste stehen angeheftete Studios weiterhin nicht als eigene Symbole.

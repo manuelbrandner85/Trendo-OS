@@ -48,11 +48,11 @@ public class WindowStayTests
         Assert.True(p.X + frame.Bounds.Width >= w.Bounds.Width - 2, "rechts bleibt ein Rand");
         Assert.True(p.Y + frame.Bounds.Height >= w.Bounds.Height - 2, "unten bleibt ein Rand");
         Assert.Equal(0, frame.BorderThickness.Left);
-        var taskbar = w.GetVisualDescendants().OfType<Control>().First(c => c.Name == "task-settings");
+        var taskbar = w.GetVisualDescendants().OfType<Control>().First(c => c.Name == "dock-settings"); // T-0816 (Gegenprüfung S4): Fenster fester Programme stehen im festen Knopf, nicht doppelt
         bool Free() { if (!taskbar.IsEffectivelyVisible || taskbar.TranslatePoint(new Avalonia.Point(taskbar.Bounds.Width / 2, taskbar.Bounds.Height / 2), w) is not { } c) return false; var hit = w.InputHitTest(c) as Avalonia.Visual; return hit is not null && (hit == taskbar || hit.GetVisualAncestors().Contains(taskbar)); }
         Assert.False(Free(), "maximiert liegt das Studio über der Taskleiste");
         RealClick(w, V<Button>(w, "win-max-settings")); Settle();
-        taskbar = w.GetVisualDescendants().OfType<Control>().First(c => c.Name == "task-settings"); // die Taskleiste wird neu gezeichnet
+        taskbar = w.GetVisualDescendants().OfType<Control>().First(c => c.Name == "dock-settings"); // die Taskleiste wird neu gezeichnet
         Assert.True(Free(), "nach dem Wiederherstellen ist die Taskleiste wieder frei");
         w.Close();
     }

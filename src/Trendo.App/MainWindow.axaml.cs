@@ -78,6 +78,7 @@ public sealed partial class MainWindow : Window
     public MainWindow(TrendoCore core, AppOptions opt, IToolProbe probe)
     {
         StartupTrace.Mark("window.ctor");
+        CalmLook.HookSurfaceChanges(); // T-0816 (Gegenprüfung B2): vor dem Aufbau – auch Knöpfe der ersten Oberfläche bekommen die Akzent-Zustände
         WebViewData.Ensure(core.DataRoot); // T-0784: auch ohne Main (Tests, Bildprüfung) – erste Festlegung im Prozess gilt
         UiThread.Remember(); // T-0771: Hintergrund-Arbeit stellt über diesen Dispatcher zu (siehe UiThread)
         GlyphIcons.Enable(); // D3 (13.11.2026): Zeichen-Knöpfe zeigen Linien-Symbole
@@ -565,9 +566,11 @@ public sealed partial class MainWindow : Window
             var known = StudioCatalog.For(id) is not null || _studios.Any(s => string.Equals(s.Id, id, StringComparison.OrdinalIgnoreCase));
             if (!known) continue;
             var name = StudioCatalog.NameOf(id, _studios.FirstOrDefault(s => string.Equals(s.Id, id, StringComparison.OrdinalIgnoreCase))?.Name ?? id);
-            var icon = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(12), Background = Brush.Parse(C("#334A4A4A", "#E6FFFFFF")), HorizontalAlignment = HorizontalAlignment.Center, Child = IconFor(id, 20) ?? Ico(Mdi.FileDocumentOutline, 20, Accent) };
-            var label = new TextBlock { Text = name, Foreground = Text, FontSize = 11, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxHeight = 30, TextTrimming = TextTrimming.CharacterEllipsis };
-            var b = new Button { Name = "desk-pin-" + id, Background = Brushes.Transparent, Padding = new Thickness(2), Margin = new Thickness(2), Width = 84, Content = new StackPanel { Spacing = 4, Children = { icon, label } } };
+            var icon = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(12), Background = Brush.Parse(C("#334A4A4A", "#E6FFFFFF")), HorizontalAlignment = HorizontalAlignment.Center, Child = CalmGlyph(id, 20) };
+            // Gegenprüfung B1: ganzer Name, darf umbrechen – nie senkrecht abgeschnitten oder mit „…“ gekürzt
+            var label = new TextBlock { Text = name, Foreground = Text, FontSize = 11, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
+            WholeWords(label, 84 - 2 * 2 - 2 * 1); // Kachel 84 − Innenabstand − Rand
+            var b = new Button { Name = "desk-pin-" + id, Background = Brushes.Transparent, Padding = new Thickness(2), Margin = new Thickness(2), Width = 84, HorizontalContentAlignment = HorizontalAlignment.Stretch /* volle Kachelbreite für den Namen – zentriert gab Avalonia ihm nur die gerundete Breite der längsten Zeile und trennte „Präsentatione/n“ */, Content = new StackPanel { Spacing = 4, Children = { icon, label } } };
             Avalonia.Automation.AutomationProperties.SetName(b, name);
             var sid = id; var sname = name;
             b.Click += async (_, _) => await ActivateOrOpenStudio(sid, sname);
@@ -627,6 +630,8 @@ public sealed partial class MainWindow : Window
             ToolTip.SetPlacement(b, Avalonia.Controls.PlacementMode.Top); ToolTip.SetVerticalOffset(b, -6);
             b.Click += async (_, _) =>
             {
+                // Gegenprüfung S3/S4: ist das Fenster dieses Programms offen, wirkt der Knopf wie sein Leisten-Eintrag (nach vorn holen, minimieren, wiederherstellen)
+                if (_dockMergedWin.TryGetValue(a.Id, out var mwid) && Windows.Get(mwid) is not null) { TaskbarClick(mwid); return; }
                 switch (a.Id)
                 {
                     case "ki": Show("ki"); break;
@@ -647,6 +652,12 @@ public sealed partial class MainWindow : Window
             };
             if (a.Id is "browser" or "mail" && _core.Offline) { b.IsEnabled = false; ToolTip.SetTip(b, $"{a.Label} – offline deaktiviert"); }
             if (!installed) b.IsEnabled = false;
+            // T-0816 (Gegenprüfung S4): ein offenes Fenster dieses Programms steht nicht doppelt in der Leiste – der feste Knopf bekommt den Strich
+            var fixedMark = new Border { Name = "dock-" + a.Id + "-mark", Height = 3, Width = 6, CornerRadius = new CornerRadius(1.5), IsVisible = false, IsHitTestVisible = false,
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom };
+            var fixedFace = (Control)b.Content!; b.Content = null;
+            b.Content = new Grid { Width = 48, Height = 48, Children = { fixedFace, fixedMark } };
+            _dockMarks[a.Id] = fixedMark;
             DockWord(b, DockWords.GetValueOrDefault(a.Id, a.Label)); // V-19 (T-0684): Wort unter dem Symbol
             DockLift(b); bar.Children.Add(b); _dockButtons[a.Id] = b;
         }
@@ -855,7 +866,7 @@ public sealed partial class MainWindow : Window
         foreach (var r in pending)
         {
             var live = r.Action == LiveBroadcast.Action;
-            var yes = new Button { Name = "btn-approve-" + r.Id, Content = live ? "Freigeben, noch nicht senden" : "Freigeben und ausführen", Background = Accent };
+            var yes = new Button { Name = "btn-approve-" + r.Id, Content = live ? "Freigeben, noch nicht senden" : "Freigeben und ausführen", Background = Accent, Foreground = OnAccent };
             var no = new Button { Name = "btn-deny-" + r.Id, Content = "Ablehnen" };
             if (_core.Approvals.Halted) { yes.IsEnabled = false; ToolTip.SetTip(yes, "Not-Stopp ist aktiv"); ToolTip.SetShowOnDisabled(yes, true); }
             else if (!CanApprove) { yes.IsEnabled = false; ToolTip.SetTip(yes, NurErwachsene); ToolTip.SetShowOnDisabled(yes, true); }
@@ -1061,7 +1072,7 @@ public sealed partial class MainWindow : Window
         send.Click += async (_, _) => { if (_kiInput.IsEnabled && !string.IsNullOrWhiteSpace(_kiInput.Text)) await AskKi(_kiInput.Text!); };
         var inputBox = new Border { Height = 42, CornerRadius = new CornerRadius(12), Background = Brush.Parse(C("#991F1F1F", "#CCFFFFFF")), BorderBrush = Edge, BorderThickness = new Thickness(1), Padding = new Thickness(8, 0),
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Children = { _kiInput, Pos(_kiSetup, 1), Pos(send, 2) } } };
-        _kiSetup.Margin = new Thickness(0, 0, 4, 0); _kiSetup.VerticalAlignment = VerticalAlignment.Center; _kiSetup.Background = Accent; _kiSetup.Padding = new Thickness(8, 2);
+        _kiSetup.Margin = new Thickness(0, 0, 4, 0); _kiSetup.VerticalAlignment = VerticalAlignment.Center; _kiSetup.Background = Accent; _kiSetup.Foreground = OnAccent; _kiSetup.Padding = new Thickness(8, 2);
         _kiText.FontSize = 13; _kiText.TextWrapping = TextWrapping.Wrap;
         var chat = new Border { Background = TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(14), MinHeight = 160, Child = new ScrollViewer { Content = _kiText } };
         var note = P(_kiConnected ? $"Die KI läuft auf diesem PC (Modell {KiModelName}). Nichts geht ins Internet, nichts kostet extra." : "Die KI ist noch nicht eingerichtet. Unter „Zusatzprogramme“ installiert Trendo sie kostenlos mit einem Klick.", Text);
@@ -1145,11 +1156,11 @@ public sealed partial class MainWindow : Window
     {
         var sp = new StackPanel { Spacing = 6 };
         sp.Children.Add(P("Alles, was im Setup enthalten ist, ist sofort nutzbar. Weitere freie Programme installiert Trendo OS nach einmaliger Zustimmung automatisch pro Benutzer (ohne Admin). Nicht weitergebbare Software kann nur über den offiziellen Herstellerweg installiert werden.", Text));
-        var consent = new Button { Name = "btn-deps-consent", Content = _deps.HasConsent ? "Fehlende kostenlose Programme installieren" : "Zustimmen & fehlende kostenlose Programme installieren", IsEnabled = !_depBusy, Background = Accent };
+        var consent = new Button { Name = "btn-deps-consent", Content = _deps.HasConsent ? "Fehlende kostenlose Programme installieren" : "Zustimmen & fehlende kostenlose Programme installieren", IsEnabled = !_depBusy, Background = Accent, Foreground = OnAccent };
         consent.Click += async (_, _) => await InstallAll();
         (_depProgress.Parent as Panel)?.Children.Remove(_depProgress); (_depLog.Parent as Panel)?.Children.Remove(_depLog);
         // Wunsch 04.11.2026: keine Ordnerwahl mehr – die mitgelieferten Programme kommen direkt von GitHub
-        var vpGo = new Button { Name = "vollpaket-install", Content = VollpaketMissing ? "Jetzt von GitHub laden und einrichten" : "Fehlende Programme von GitHub nachladen", Background = Accent, IsEnabled = !_depBusy };
+        var vpGo = new Button { Name = "vollpaket-install", Content = VollpaketMissing ? "Jetzt von GitHub laden und einrichten" : "Fehlende Programme von GitHub nachladen", Background = Accent, Foreground = OnAccent, IsEnabled = !_depBusy };
         var vpMsg = new TextBlock { Name = "vollpaket-msg", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap };
         vpGo.Click += async (_, _) => { vpMsg.Text = "Wird von GitHub geladen …"; var r = await InstallVollpaketOnline(); vpMsg.Text = r is null ? _depLog.Text ?? "" : r.Failed.Count == 0 ? "Alle Programme sind eingerichtet." : $"{r.Failed.Count} Programm(e) nicht eingerichtet – erneut versuchen."; Show("components"); };
         sp.Children.Add(new Border { Name = "vollpaket-card", Background = Brush.Parse(VollpaketMissing ? "#33F59E0B" : C("#22FFFFFF", "#0F000000")), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 10), Margin = new Thickness(0, 4, 0, 4),
@@ -1339,7 +1350,7 @@ public sealed partial class MainWindow : Window
             }
             else
             {
-                var y = new Button { Name = "btn-yes-" + comp.Id, Content = comp.Mode switch { DeliveryMode.Included => "Ja, einrichten", DeliveryMode.AutoElevated => "Ja, installieren (Windows fragt nach Admin)", _ => "Ja, installieren" }, Background = Accent, IsEnabled = !_depBusy && (comp.Mode == DeliveryMode.Included || !_core.Offline) };
+                var y = new Button { Name = "btn-yes-" + comp.Id, Content = comp.Mode switch { DeliveryMode.Included => "Ja, einrichten", DeliveryMode.AutoElevated => "Ja, installieren (Windows fragt nach Admin)", _ => "Ja, installieren" }, Background = Accent, Foreground = OnAccent, IsEnabled = !_depBusy && (comp.Mode == DeliveryMode.Included || !_core.Offline) };
                 y.Click += async (_, _) =>
                 {
                     // B4 (T-0706): „Ja“ auf diese Rückfrage ist die Freigabe der angemeldeten Person; installiert wird nur über den Kern mit genau dieser Freigabe

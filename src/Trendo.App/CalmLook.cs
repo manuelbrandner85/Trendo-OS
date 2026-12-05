@@ -83,6 +83,7 @@ public static class CalmLook
     /// bekommt sie die dunkle Schrift. Andere Flächen (Rot beim Not-Stopp, Grün, Bilder) bleiben unangetastet.</summary>
     public static void ReadableOnGold(Control c)
     {
+        if (!GoldNet) return;
         if (c is Avalonia.Controls.Primitives.TemplatedControl tc) { GoldButton(tc); return; }
         var fg = c switch { TextBlock t => t.Foreground, Avalonia.Controls.Shapes.Path p => p.Fill, _ => null };
         if (fg is not ISolidColorBrush { Color: var f } || f.A < 128 || GoldLike(f)) return;
@@ -90,6 +91,72 @@ public static class CalmLook
         var bgHex = Hex(bg);
         if (Trendo.Core.Sys.A11y.Contrast(Hex(f), bgHex) >= 4.5 || Trendo.Core.Sys.A11y.TextOn(bgHex) != Trendo.Core.Sys.A11y.OnAccentDark) return;
         if (c is TextBlock tb) tb.Foreground = DarkOnGold; else if (c is Avalonia.Controls.Shapes.Path path) path.Fill = DarkOnGold;
+        Note(c, Hex(f), bgHex);
+    }
+
+    /// <summary>Gegenprüfung B2: das Netz ist nur Absicherung. Jede Stelle, an der es eingreifen muss, wird gezählt – Tests verlangen auf den Kernseiten 0
+    /// (dort stimmt die Schrift schon in der Quelle). Abschaltbar, um die Quelle allein zu prüfen.</summary>
+    public static bool GoldNet { get; set; } = true;
+    static readonly List<string> _goldFixes = [];
+    /// <summary>Eingriffe seit dem letzten <see cref="ResetGoldFixes"/> (Element, Schrift, Fläche).</summary>
+    public static IReadOnlyList<string> GoldFixes { get { lock (_goldFixes) return [.. _goldFixes]; } }
+    public static void ResetGoldFixes() { lock (_goldFixes) _goldFixes.Clear(); }
+    static void Note(Control c, string fg, string bg)
+    {
+        var what = c switch { TextBlock t => "„" + t.Text + "“", _ => c.Name is { Length: > 0 } n ? n : c.GetType().Name };
+        var owner = c.GetVisualAncestors().OfType<Control>().FirstOrDefault(a => a.Name is { Length: > 0 })?.Name;
+        lock (_goldFixes) _goldFixes.Add($"{what} in {owner}: {fg} auf {bg}");
+    }
+
+    static bool _classHooks;
+    /// <summary>Gegenprüfung B2: wird eine Fläche nachträglich golden (Auswahl, Akzentwechsel ohne Seitenwechsel), prüft das Netz sofort den Knopf bzw.
+    /// die Texte und Symbole darin – nicht erst beim nächsten Seitenwechsel.</summary>
+    public static void HookSurfaceChanges()
+    {
+        if (_classHooks) return;
+        _classHooks = true;
+        Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty.Changed.AddClassHandler<Avalonia.Controls.Primitives.TemplatedControl>((tc, _) =>
+        {
+            if (tc is Button gb) AccentStates(gb); // Gestaltung, kein Netz: gilt auch bei abgeschaltetem Netz
+            if (!GoldNet || !tc.IsAttachedToVisualTree()) return;
+            GoldButton(tc);
+            foreach (var d in tc.GetVisualDescendants().OfType<Control>().Where(x => x is TextBlock or Avalonia.Controls.Shapes.Path).Take(40)) ReadableOnGold(d);
+        });
+        Border.BackgroundProperty.Changed.AddClassHandler<Border>((bd, _) =>
+        {
+            if (!GoldNet || !bd.IsAttachedToVisualTree() || bd.Background is not ISolidColorBrush { Color: var bc } || bc.A < 230 || !GoldLike(bc)) return;
+            foreach (var d in bd.GetVisualDescendants().OfType<Control>().Where(x => x is TextBlock or Avalonia.Controls.Shapes.Path).Take(40)) ReadableOnGold(d);
+        });
+    }
+
+    static readonly string[] StateKeys = ["ButtonBackgroundPointerOver", "ButtonForegroundPointerOver", "ButtonBorderBrushPointerOver", "ButtonBackgroundPressed",
+        "ButtonForegroundPressed", "ButtonBorderBrushPressed", "ButtonBackgroundDisabled", "ButtonForegroundDisabled", "ButtonBorderBrushDisabled"];
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Button, object> _statesSet = new();
+
+    /// <summary>Gegenprüfung B2 (Zustände): Knöpfe auf der Akzentfläche (Gold oder gewählter Akzent) behalten beim Darüberfahren, Drücken und im
+    /// deaktivierten Zustand ihre Fläche – sonst setzt die Fluent-Vorlage eine eigene helle Fläche mit heller Schrift ein. Darüber: etwas heller,
+    /// gedrückt: leicht heller, Schrift gemessen (<see cref="Trendo.Core.Sys.A11y.TextOn"/>); deaktiviert: Fläche bleibt, Schrift blasser.
+    /// Verliert der Knopf die Akzentfläche, gelten wieder die Werte der Vorlage.</summary>
+    public static void AccentStates(Button b)
+    {
+        if (b.Background is not ISolidColorBrush { Color: var c } || c.A < 230 || !GoldLike(c))
+        {
+            if (_statesSet.TryGetValue(b, out _)) { foreach (var k in StateKeys) b.Resources.Remove(k); _statesSet.Remove(b); }
+            return;
+        }
+        static Color Mix(Color a, Color t, double f) => Color.FromRgb((byte)(a.R + (t.R - a.R) * f), (byte)(a.G + (t.G - a.G) * f), (byte)(a.B + (t.B - a.B) * f));
+        var fgHex = Trendo.Core.Sys.A11y.TextOn(Hex(c));
+        var fg = Color.Parse(fgHex);
+        var toward = fgHex == "#FFFFFF" ? Colors.Black : Colors.White; // vom Text weg: so steigt der Kontrast im Zustand, statt zu sinken
+        IBrush B(Color x) => new Avalonia.Media.Immutable.ImmutableSolidColorBrush(x);
+        b.Resources["ButtonBackgroundPointerOver"] = B(Mix(c, toward, 0.12));
+        b.Resources["ButtonBackgroundPressed"] = B(Mix(c, toward, 0.05));
+        b.Resources["ButtonBackgroundDisabled"] = B(c);
+        b.Resources["ButtonForegroundPointerOver"] = B(fg);
+        b.Resources["ButtonForegroundPressed"] = B(fg);
+        b.Resources["ButtonForegroundDisabled"] = B(Color.FromArgb(0xB8, fg.R, fg.G, fg.B));
+        foreach (var k in new[] { "ButtonBorderBrushPointerOver", "ButtonBorderBrushPressed", "ButtonBorderBrushDisabled" }) b.Resources[k] = Brushes.Transparent;
+        _statesSet.AddOrUpdate(b, true);
     }
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Controls.Primitives.TemplatedControl, IBrush> _ownFg = new();
@@ -103,6 +170,7 @@ public static class CalmLook
         if (tc.Foreground is not ISolidColorBrush { Color: var f } || Trendo.Core.Sys.A11y.Contrast(Hex(f), Hex(bg)) >= 4.5 || Trendo.Core.Sys.A11y.TextOn(Hex(bg)) != Trendo.Core.Sys.A11y.OnAccentDark) return;
         _ownFg.AddOrUpdate(tc, tc.Foreground);
         tc.Foreground = DarkOnGold;
+        Note(tc, Hex(f), Hex(bg));
         tc.PropertyChanged += (_, e) =>
         {
             if (e.Property != Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty || !_ownFg.TryGetValue(tc, out var own)) return;
@@ -139,6 +207,5 @@ public static class CalmLook
         return hue is >= 30 and <= 60;
     }
 
-    static double Luma(Color c) => Trendo.Core.Sys.A11y.Luminance(Hex(c));
     static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 }

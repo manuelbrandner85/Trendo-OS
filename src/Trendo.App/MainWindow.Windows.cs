@@ -94,7 +94,7 @@ public partial class MainWindow
         _framePage[win.Id] = key;
         if (keep is { Count: > 0 }) RestoreScroll(fr.Body, keep);
         if (fr.Frame.GetLogicalDescendants().OfType<ContentControl>().FirstOrDefault(c => c.Name == "win-icon-" + win.Id) is { } icon)
-            icon.Content = IconFor(_windowStudio.TryGetValue(win.Id, out var ws) ? ws : ModuleOf(key), 16);
+            icon.Content = CalmGlyph(_windowStudio.TryGetValue(win.Id, out var ws) ? ws : ModuleOf(key), 16); // S6: Fenstertitel einfarbig
         RenderWindows();
     }
 
@@ -169,7 +169,7 @@ public partial class MainWindow
     private (Border, ContentControl, TextBlock) MakeFrame(DeskWindow w)
     {
         var id = w.Id;
-        var titleIcon = new ContentControl { Name = "win-icon-" + id, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Content = IconFor(_windowStudio.TryGetValue(id, out var sid) ? sid : ModuleOf(w.Page), 16) };
+        var titleIcon = new ContentControl { Name = "win-icon-" + id, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Content = CalmGlyph(_windowStudio.TryGetValue(id, out var sid) ? sid : ModuleOf(w.Page), 16) }; // S6: Fenstertitel ruhig einfarbig
         var title = new TextBlock { Name = "win-titletext-" + id, Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0), TextTrimming = TextTrimming.CharacterEllipsis };
         var mac = _style == "mac"; var round = _style is "mac" or "linux";
         Button Cap(string name, string glyph, string tip, Action a)
@@ -426,33 +426,58 @@ public partial class MainWindow
             _taskbar.Children.Add(hint);
         }
         var listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        _dockActive = null;
+        // feste Programme (Einstellungen, Texte, Medien …): ihr offenes Fenster erscheint nicht als zweiter Eintrag, der feste Knopf zeigt den Strich
+        foreach (var (app, mark) in _dockMarks) { mark.IsVisible = false; if (_dockButtons.TryGetValue(app, out var fb)) { fb.ContextMenu = null; Avalonia.Automation.AutomationProperties.SetHelpText(fb, null); } }
+        _dockMergedWin.Clear();
+        foreach (var w in Windows.TaskOrder)
+        {
+            if (FixedAppOf(w) is not { } app || _dockMergedWin.ContainsKey(app) || !_dockMarks.TryGetValue(app, out var mark) || !_dockButtons.TryGetValue(app, out var fb) || (!fb.IsVisible && !_dockOverflow.Contains(fb))) continue;
+            var on = w.Id == active;
+            mark.IsVisible = true; mark.Width = on ? 18 : 6; mark.Background = on ? Accent : Brush.Parse(C("#FFA3A6AD", "#FF6B6E75"));
+            fb.ContextMenu = PinMenu(null, w.Id);
+            Avalonia.Automation.AutomationProperties.SetHelpText(fb, w.Title + (on ? " – aktiv" : w.Minimized ? " – minimiert" : " – geöffnet"));
+            if (on) _dockActive = fb;
+            _dockMergedWin.TryAdd(app, w.Id);
+            listed.Add(w.Id);
+        }
+        var shortTaken = new HashSet<string>(DockWords.Values, StringComparer.OrdinalIgnoreCase);
         foreach (var pin in _settings.PinnedStudios.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             var name = StudioCatalog.NameOf(pin, _studios.FirstOrDefault(s => string.Equals(s.Id, pin, StringComparison.OrdinalIgnoreCase))?.Name ?? pin);
-            if (Windows.TaskOrder.FirstOrDefault(w => string.Equals(_windowStudio.GetValueOrDefault(w.Id), pin, StringComparison.OrdinalIgnoreCase)) is { } open)
+            if (Windows.TaskOrder.FirstOrDefault(w => !listed.Contains(w.Id) && string.Equals(_windowStudio.GetValueOrDefault(w.Id), pin, StringComparison.OrdinalIgnoreCase)) is { } open)
             {
-                listed.Add(open.Id); _taskbar.Children.Add(WindowEntry(open, active));
+                listed.Add(open.Id); _taskbar.Children.Add(WindowEntry(open, active, shortTaken));
                 continue;
             }
             var id = pin;
-            _taskbar.Children.Add(DockEntry("pinbar-" + pin, pin, name, name + " – angeheftet", running: false, active: false, () => ActivateOrOpenStudio(id, name), PinMenu(pin, null)));
+            _taskbar.Children.Add(DockEntry("pinbar-" + pin, pin, name, name + " – angeheftet", running: false, active: false, () => ActivateOrOpenStudio(id, name), PinMenu(pin, null), shortTaken));
         }
         foreach (var w in Windows.TaskOrder)
-            if (!listed.Contains(w.Id)) _taskbar.Children.Add(WindowEntry(w, active));
+            if (!listed.Contains(w.Id)) _taskbar.Children.Add(WindowEntry(w, active, shortTaken));
         _taskbar.IsVisible = _taskbar.Children.Count > 0;
         FitDock();
         RenderOsRunning();
     }
 
     /// <summary>Leisten-Eintrag eines offenen Fensters: Symbol des Studios, kurzes Wort, Strich = geöffnet, langer goldener Strich = aktiv.</summary>
-    Button WindowEntry(DeskWindow w, string? active)
+    Button WindowEntry(DeskWindow w, string? active, ISet<string> shortTaken)
     {
         var studio = _windowStudio.TryGetValue(w.Id, out var sid) ? sid : null;
         var on = w.Id == active;
         var id = w.Id;
-        return DockEntry("task-" + w.Id, studio ?? ModuleOf(w.Page), w.Title, w.Title + (w.Minimized ? " – minimiert" : on ? " – aktiv" : " – geöffnet"), running: true, active: on,
-            () => { TaskbarClick(id); return Task.CompletedTask; }, PinMenu(studio, id));
+        var b = DockEntry("task-" + w.Id, studio ?? ModuleOf(w.Page), w.Title, w.Title + (w.Minimized ? " – minimiert" : on ? " – aktiv" : " – geöffnet"), running: true, active: on,
+            () => { TaskbarClick(id); return Task.CompletedTask; }, PinMenu(studio, id), shortTaken);
+        if (on) _dockActive = b;
+        return b;
     }
+
+    /// <summary>T-0816 (Gegenprüfung S4): festes Programm der Leiste, zu dem dieses Fenster gehört (Einstellungen, Trendo KI, Texte, Downloads, Medien, Webseite, Schutz) – oder null.</summary>
+    string? FixedAppOf(DeskWindow w) => _windowStudio.GetValueOrDefault(w.Id) switch
+    {
+        "CORE-08" => "media", "CORE-07" => "code", "CORE-11" => "security",
+        _ => w.Page switch { "settings" => "settings", "ki" => "ki", "downloads" => "browser", "office" => "office", _ => null },
+    };
 
     /// <summary>Rechtsklick auf einen Leisten-Eintrag: anheften oder lösen (bei Studios) und Fenster schließen (bei offenen Fenstern).</summary>
     ContextMenu? PinMenu(string? studio, string? windowId)

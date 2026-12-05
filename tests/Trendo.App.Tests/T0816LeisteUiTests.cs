@@ -20,7 +20,7 @@ public class T0816Leiste_Ui
     static MainWindow Open(string style, int width, int height, double scale, int pins, int webApps = 0)
     {
         var root = Path.Combine(Path.GetTempPath(), "trendo-ui-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(root);
+        Directory.CreateDirectory(root); lock (Roots) Roots.Add(root);
         var s = UserSettings.Load(root);
         s.SetupDone = true; s.Style = style; s.UiScale = scale;
         s.PinnedStudios = [.. StudioCatalog.ById.Keys.Where(StudioCatalog.InOverview).Take(pins)];
@@ -38,7 +38,16 @@ public class T0816Leiste_Ui
     static void Settle(MainWindow w) { for (var i = 0; i < 4; i++) { W2Ui.Settle(); w.UpdateLayout(); } }
 
     /// <summary>Bedienstil ist statisch: nach dem Test wieder Trendo (ein Fenster mit Trendo-Einstellungen setzt ihn zurück).</summary>
-    static void Reset() { var w = Open("trendo", 1366, 768, 1.0, 0); w.Close(); }
+    static readonly List<string> Roots = [];
+    static void Reset()
+    {
+        var w = Open("trendo", 1366, 768, 1.0, 0); w.Close();
+        lock (Roots)
+        {
+            foreach (var r in Roots) try { Directory.Delete(r, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* noch offen – bleibt im eigenen Temp-Ordner */ }
+            Roots.Clear();
+        }
+    }
 
     public static TheoryData<string> Styles => new() { "trendo", "windows", "mac", "linux" };
 
@@ -175,8 +184,9 @@ public class T0816Leiste_Ui
             var pin = w.DockOverflowNames.First(n => n.StartsWith("pinbar-", StringComparison.Ordinal));
             more.Flyout!.ShowAt(more); W2Ui.Settle();
             var item = ((MenuFlyout)more.Flyout).Items.OfType<MenuItem>().First(i => i.Name == "dock-more-item-" + pin);
-            item.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent)); Settle(w);
+            item.Items.OfType<MenuItem>().First(i => i.Name == "dock-more-open-" + pin).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent)); Settle(w);
             Assert.NotNull(w.Windows.Active);
+            Assert.Equal(pin["pinbar-".Length..], w.WindowStudioForTests(w.Windows.Active!.Id)); // genau dieses Studio (Gegenprüfung S9)
             more.Flyout.Hide();
             // Hover: leicht anheben, keine Vergrößerung
             w.Show("start"); Settle(w);
@@ -199,8 +209,14 @@ public class T0816Leiste_Ui
         var repo = AppContext.BaseDirectory;
         while (repo is not null && !File.Exists(Path.Combine(repo, "Trendo.sln"))) repo = Path.GetDirectoryName(repo);
         Assert.NotNull(repo);
-        var exe = Path.Combine(repo!, "tools", "Trendo.Render", "bin", "Release", "net10.0", OperatingSystem.IsWindows() ? "Trendo.Render.exe" : "Trendo.Render");
-        if (!File.Exists(exe)) Assert.Skip("Render-Werkzeug ist nicht gebaut – vorher: dotnet build tools/Trendo.Render -c Release");
+        // Gegenprüfung B3: kein Überspringen. Das Werkzeug wird mit dem Testprojekt gebaut (ProjectReference); fehlt es oder enthält es eine andere
+        // Trendo-Fassung als dieser Testlauf, ist das ein Fehlschlag – sonst prüfte der Test alten Code.
+        var config = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar)).Parent!.Name; // Release oder Debug
+        var toolDir = Path.Combine(repo!, "tools", "Trendo.Render", "bin", config, "net10.0");
+        var exe = Path.Combine(toolDir, OperatingSystem.IsWindows() ? "Trendo.Render.exe" : "Trendo.Render");
+        Assert.True(File.Exists(exe), $"Render-Werkzeug fehlt ({exe}) – es wird mit dem Testprojekt gebaut: dotnet build tests/Trendo.App.Tests -c {config}");
+        static string Sha(string f) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(f)));
+        Assert.True(Sha(Path.Combine(toolDir, "TrendoOS.dll")) == Sha(Path.Combine(AppContext.BaseDirectory, "TrendoOS.dll")), "Render-Werkzeug enthält eine andere Trendo-Fassung als dieser Testlauf – neu bauen");
         var dir = Path.Combine(Path.GetTempPath(), "trendo-ui-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         try
@@ -212,9 +228,12 @@ public class T0816Leiste_Ui
             var stdout = p.StandardOutput.ReadToEndAsync(); var stderr = p.StandardError.ReadToEndAsync();
             if (!p.WaitForExit(TimeSpan.FromMinutes(15))) { p.Kill(true); Assert.Fail("Prüflauf dauerte länger als 15 Minuten."); }
             Assert.True(p.ExitCode == 0, $"Render-Werkzeug endete mit {p.ExitCode}: {stdout.Result} {stderr.Result}");
+            // 4 Stile × 2 Größen × 2 Skalierungen × Szenen (Trendo 3: Startseite, ohne Web-Apps, zehn Fenster; sonst 2) = 12 + 24 = 36 Fälle
+            var m = System.Text.RegularExpressions.Regex.Match(stdout.Result, @"in (\d+) F");
+            Assert.True(m.Success && m.Groups[1].Value == "36", $"erwartet 36 Prüffälle: {stdout.Result}");
             var found = File.ReadAllLines(outFile);
             Assert.True(found.Length == 0, $"{found.Length} Befunde:{Environment.NewLine}" + string.Join(Environment.NewLine, found.Distinct().Take(60)));
         }
-        finally { try { Directory.Delete(dir, true); } catch (IOException) { /* eigener Temp-Ordner, wird beim nächsten Aufräumen entfernt */ } }
+        finally { try { Directory.Delete(dir, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* eigener Temp-Ordner, wird beim nächsten Aufräumen entfernt */ } }
     }
 }

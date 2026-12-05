@@ -350,6 +350,14 @@ public sealed partial class MainWindow
             ? new Border { Width = icon, Height = icon, CornerRadius = new CornerRadius(icon * 0.225), Background = OsGrad(a.C1, a.C2), BoxShadow = BoxShadows.Parse("0 1 3 0 #40000000"),
                 Child = Ico(a.Icon, icon * 0.58, a.Fg ?? Brushes.White) }
             : Ico(a.Icon, icon, a.Fg ?? OsGrad(a.C1, a.C2));
+        if (_style == "windows")
+        {
+            // Gegenprüfung S3: Strich unter dem Programm, wenn sein Fenster offen ist – das Fenster steht dann nicht ein zweites Mal in der Taskleiste
+            var mark = new Border { Name = "os-app-" + a.Id + "-mark", Height = 3, Width = 6, CornerRadius = new CornerRadius(1.5), IsVisible = false, IsHitTestVisible = false,
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 1) };
+            face = new Grid { Width = box, Height = box, Children = { new Border { Child = face, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, mark } };
+            _osAppMarks[a.Id] = mark;
+        }
         var b = OsFlat("os-app-" + a.Id, face, a.Label, () => { if (_dockButtons.TryGetValue(a.Id, out var d)) d.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); }, box, box, radius);
         b.Padding = new Thickness(0);
         if (_dockButtons.TryGetValue(a.Id, out var orig)) { b.IsVisible = orig.IsVisible; b.IsEnabled = orig.IsEnabled; }
@@ -399,7 +407,11 @@ public sealed partial class MainWindow
             if (bar.Bounds.Width <= 0 || !bar.IsAttachedToVisualTree()) return;
             widgets.Measure(Size.Infinity); right.Measure(Size.Infinity);
             var side = Math.Max(widgets.DesiredSize.Width + widgets.Margin.Left + widgets.Margin.Right, right.DesiredSize.Width + right.Margin.Left + right.Margin.Right);
-            FitRow(center, [.. apps.Children, .. _osRunning.Children], more, bar.Bounds.Width - 2 * side - 8, _osOverflow, [apps, _osRunning]);
+            // Gegenprüfung S3: zuerst wandern Programme ohne Fenster in „•••“, dann laufende; das Fenster, das vorne liegt, bleibt sichtbar (wie Windows 11)
+            var idle = apps.Children.Where(c => !_osAppMarks.Any(kv => kv.Value.IsVisible && ReferenceEquals(c, kv.Value.Parent?.Parent))).Reverse();
+            var busy = apps.Children.Where(c => _osAppMarks.Any(kv => kv.Value.IsVisible && ReferenceEquals(c, kv.Value.Parent?.Parent)) && !ReferenceEquals(c, _osActive)).Reverse();
+            var running = _osRunning.Children.Where(c => !ReferenceEquals(c, _osActive)).Reverse();
+            FitRow(center, [.. idle, .. running, .. busy], more, bar.Bounds.Width - 2 * side - 8, _osOverflow, [apps, _osRunning], [.. apps.Children, .. _osRunning.Children]);
         };
         bar.SizeChanged += (_, _) => _osFit();
         Grid.SetRowSpan(bar, 2);
@@ -483,7 +495,11 @@ public sealed partial class MainWindow
             if (Math.Abs((shrink.LayoutTransform is ScaleTransform st ? st.ScaleX : 1) - k) > 0.005) shrink.LayoutTransform = k >= 0.999 ? null : new ScaleTransform(k, k);
             row.InvalidateMeasure();
         };
-        dock.AttachedToVisualTree += (_, _) => { if (dock.Parent is Control host) host.SizeChanged += (_, _) => _osFit?.Invoke(); };
+        // Gegenprüfung S7: beim Einhängen anmelden, beim Aushängen abmelden – kein weiterer Handler bei jedem Neuaufbau
+        Control? sizeHost = null;
+        void HostSized(object? s, SizeChangedEventArgs e) { OsFitCallsForTests++; _osFit?.Invoke(); }
+        dock.AttachedToVisualTree += (_, _) => { if (sizeHost is not null) sizeHost.SizeChanged -= HostSized; sizeHost = dock.Parent as Control; if (sizeHost is not null) sizeHost.SizeChanged += HostSized; };
+        dock.DetachedFromVisualTree += (_, _) => { if (sizeHost is not null) sizeHost.SizeChanged -= HostSized; sizeHost = null; };
         Grid.SetRowSpan(dock, 2);
         return dock;
         Control Sep() => new Border { Width = 1, Height = 46, Margin = new Thickness(5, 0), VerticalAlignment = VerticalAlignment.Center, Background = Brush.Parse(OsLight ? "#33000000" : "#40FFFFFF") };
@@ -521,11 +537,17 @@ public sealed partial class MainWindow
     // ---------- T-0816 (D1): Überlauf der Taskleiste ----------
     Action? _osFit;
     readonly List<Control> _osOverflow = [];
+    readonly Dictionary<string, Border> _osAppMarks = [];
+    /// <summary>Tests (Gegenprüfung S7): wie oft sich das Mac-Dock seit dem Start eingepasst hat.</summary>
+    internal int OsFitCallsForTests { get; private set; }
+    Control? _osActive;
     /// <summary>Symbole, die gerade im Überlaufmenü stehen (Name), für Tests.</summary>
     public IReadOnlyList<string> OsOverflowNames => [.. _osOverflow.Select(c => c.Name ?? "")];
 
     /// <summary>Zeigt so viele Einträge der Reihe, wie in <paramref name="avail"/> passen; der Rest (von hinten) kommt in die Liste hinter <paramref name="more"/>.</summary>
-    static void FitRow(Control row, IReadOnlyList<Control> cands, Control more, double avail, List<Control> hidden, IReadOnlyList<Panel> groups)
+    /// <param name="hideOrder">Reihenfolge, in der Einträge in „•••“ wandern (erster zuerst).</param>
+    /// <param name="barOrder">Reihenfolge in der Leiste – so stehen sie auch in der Liste.</param>
+    static void FitRow(Control row, IReadOnlyList<Control> hideOrder, Control more, double avail, List<Control> hidden, IReadOnlyList<Panel> groups, IReadOnlyList<Control> barOrder)
     {
         foreach (var c in hidden) c.IsVisible = true;
         hidden.Clear();
@@ -538,8 +560,12 @@ public sealed partial class MainWindow
         if (Need() > avail)
         {
             more.IsVisible = true;
-            var shown = cands.Where(c => c.IsVisible).ToList();
-            for (var i = shown.Count - 1; i >= 0 && Need() > avail; i--) { shown[i].IsVisible = false; hidden.Insert(0, shown[i]); Groups(); }
+            foreach (var c in hideOrder.Where(c => c.IsVisible).ToList())
+            {
+                if (Need() <= avail) break;
+                c.IsVisible = false; hidden.Add(c); Groups();
+            }
+            hidden.Sort((a, b) => barOrder.ToList().IndexOf(a).CompareTo(barOrder.ToList().IndexOf(b)));
         }
         row.InvalidateMeasure();
     }
@@ -554,9 +580,7 @@ public sealed partial class MainWindow
             foreach (var b in hidden.OfType<Button>())
             {
                 var label = Avalonia.Automation.AutomationProperties.GetName(b) is { Length: > 0 } n ? n : ToolTip.GetTip(b) as string ?? b.Name ?? "";
-                var item = new MenuItem { Name = "os-more-item-" + b.Name, Header = label, IsEnabled = b.IsEnabled };
-                var target = b; item.Click += (_, _) => target.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                flyout.Items.Add(item);
+                flyout.Items.Add(OverflowItem("os-more", b, label)); // Gegenprüfung S1: Kontextmenü (Lösen, Fenster schließen) wandert mit
             }
         };
         return flyout;
@@ -569,9 +593,19 @@ public sealed partial class MainWindow
         _osRunning.Children.Clear();
         if (_style == "linux") return; // GNOME zeigt laufende Programme in der Übersicht
         var active = Windows.Active?.Id;
+        _osActive = null;
+        foreach (var (_, m) in _osAppMarks) { m.IsVisible = false; if (m.Parent?.Parent is Button ob) ob.ContextMenu = null; }
+        var mergedOs = new HashSet<string>(StringComparer.Ordinal);
         foreach (var w in Windows.TaskOrder)
         {
             var id = w.Id; var on = id == active && !w.Minimized;
+            if (_style == "windows" && FixedAppOf(w) is { } app && _osAppMarks.TryGetValue(app, out var am) && am.Parent?.Parent is Button ob2 && (ob2.IsVisible || _osOverflow.Contains(ob2)) && mergedOs.Add(app)) // je festes Programm ein Fenster im Knopf, weitere als eigene Einträge
+            {
+                am.IsVisible = true; am.Width = on ? 16 : 6; am.Background = on ? Accent : Brush.Parse(OsLight ? "#FF8A8A8A" : "#FF9D9D9D");
+                ob2.ContextMenu = PinMenu(null, id);
+                if (on) { _osActive = ob2; ob2.Background = Brush.Parse(OsLight ? "#B3FFFFFF" : "#0FFFFFFF"); } else ob2.Background = Brushes.Transparent;
+                continue;
+            }
             var iconId = _windowStudio.TryGetValue(w.Id, out var sid) ? sid : ModuleOf(w.Page);
             Control? Own(double s) => w.Page == "dateien" ? FolderIcon(s) : IconFor(iconId, s);
             if (_style == "windows")
@@ -579,7 +613,8 @@ public sealed partial class MainWindow
                 var ic = Own(22) ?? Ico(Mdi.Apps, 22, Text);
                 var mark = new Border { Height = 3, Width = on ? 16 : 6, CornerRadius = new CornerRadius(1.5), Background = on ? Accent : Brush.Parse(OsLight ? "#FF8A8A8A" : "#FF9D9D9D"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 1) };
                 var b = OsFlat("os-task-" + id, new Grid { Width = 40, Height = 40, Children = { new Border { Child = ic, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, mark } }, w.Title, () => TaskbarClick(id), 40, 40);
-                b.Padding = new Thickness(0); if (on) b.Background = Brush.Parse(OsLight ? "#B3FFFFFF" : "#0FFFFFFF");
+                b.Padding = new Thickness(0); if (on) { b.Background = Brush.Parse(OsLight ? "#B3FFFFFF" : "#0FFFFFFF"); _osActive = b; }
+                b.ContextMenu = PinMenu(_windowStudio.GetValueOrDefault(id), id); // wie in der Trendo-Leiste: anheften/lösen, Fenster schließen
                 _osRunning.Children.Add(b);
             }
             else

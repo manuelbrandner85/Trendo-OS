@@ -33,6 +33,20 @@ public class T0816LeisteKern
         Assert.True(w.H <= m.AreaH);
     }
 
+    [Fact(DisplayName = "T-0816 (Gegenprüfung S9): ein verschobenes Fenster behält genau seine Lage – auch wenn es unten über die Fläche ragt und nach einem Resize")]
+    public void Verschoben_bleibt_auch_nach_Resize()
+    {
+        var m = new WindowManager { AreaW = 1000, AreaH = 600 };
+        var w = m.Open("a", "a", "A").Window;
+        m.Move("a", 30, 200);
+        var (x, y) = (w.X, w.Y);
+        Assert.True(y + w.H > m.AreaH, "Vorbedingung: das Fenster ragt unten über die Fläche");
+        m.Resize(1000, 600);
+        Assert.Equal((x, y), (w.X, w.Y));
+        m.Resize(1200, 700);
+        Assert.Equal((x, y), (w.X, w.Y));
+    }
+
     [Theory(DisplayName = "T-0816 D2: Schrift auf Gold und den anderen Akzenten erreicht mindestens 4,5 : 1")]
     [InlineData("#B38B22")] [InlineData("#C9A227")] [InlineData("#FFD400")] [InlineData("#B8901C")]
     [InlineData("#2F86F6")] [InlineData("#22C3A6")] [InlineData("#8B5CF6")] [InlineData("#F472B6")] [InlineData("#F59E0B")] [InlineData("#22C55E")]

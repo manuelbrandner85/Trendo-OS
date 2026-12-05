@@ -64,6 +64,8 @@ public partial class MainWindow
             MaxWidth = DockItemWidth, MaxLines = 1 };
         // Ein zu langes Wort wird erst im Fenster gemessen – mit der Schrift, die dort wirklich gilt – und nur so weit verkleinert, dass es ganz unter
         // das Symbol passt (vorher losgelöst gemessen: „Präsentationen“ verlor sein letztes „n“)
+        // Gegenprüfung S5: alle Wörter gleich groß (11) – die Wörter sind so gewählt, dass sie passen; nur ein festes Wort, das mit der echten Schrift doch
+        // zu breit wäre, wird als Notbehelf kleiner gesetzt (nie gekürzt)
         void Fit() { text.FontSize = 11; var natural = NaturalWidth(text); if (natural > DockItemWidth - 2) text.FontSize = Math.Max(8.5, Math.Floor(11 * (DockItemWidth - 2) / natural * 10) / 10); }
         Fit(); text.AttachedToVisualTree += (_, _) => Fit();
         b.Content = new StackPanel { Spacing = 2, Children = { new Border { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Center, Child = face }, text } };
@@ -71,20 +73,31 @@ public partial class MainWindow
         return b;
     }
 
-    /// <summary>T-0816 (D9): kurzes Wort für einen langen Namen – so viele ganze Wörter, wie unter das Symbol passen („Videos &amp; Fotos bearbeiten“ → „Videos“).</summary>
-    public static string DockShortWord(string name)
+    /// <summary>Alltagswörter für Namen, deren Hauptwort zu lang für die Leiste ist.</summary>
+    static readonly IReadOnlyDictionary<string, string> DockWordFor = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (words.Length == 0) return name;
+        ["Präsentationen"] = "Folien", ["Einladungen"] = "Karten", ["Automatisieren"] = "Abläufe", ["Lebenslauf"] = "Bewerbung",
+        ["Medien"] = "Fotos", // Fotoalbum-Fenster neben dem festen „Medien“ (Videos & Fotos bearbeiten) – sonst stünde „Medien“ doppelt
+    };
+    /// <summary>Beiwörter am Anfang eines Namens, die allein nichts sagen („Neues Projekt“ → „Projekt“, „Kleine Helfer“ → „Helfer“).</summary>
+    static readonly HashSet<string> DockSkipWords = new(StringComparer.OrdinalIgnoreCase) { "Neues", "Neue", "Neuer", "Kleine", "Kleiner", "Eigene", "Eigenes", "Trendo", "Alle", "Meine", "Mein" };
+
+    /// <summary>T-0816 (D9, Gegenprüfung S4/S5): ein kurzes ganzes Wort für die Leiste – das erste Hauptwort, das bei Schriftgröße 11 unter das Symbol passt
+    /// und noch nicht vergeben ist („Videos &amp; Fotos bearbeiten“ → „Videos“, „Texte &amp; Tabellen“ neben dem festen „Texte“ → „Tabellen“,
+    /// „Präsentationen gestalten“ → „Folien“). Der volle Name steht im Hinweis und für Bildschirmleser.</summary>
+    public static string DockShortWord(string name, ISet<string>? taken = null)
+    {
         var probe = new TextBlock { FontSize = 11 };
-        var take = words[0];
-        foreach (var next in words.Skip(1))
-        {
-            probe.Text = take + " " + next;
-            if (NaturalWidth(probe) > DockItemWidth - 2) break;
-            take = probe.Text;
-        }
-        return take.TrimEnd('&', ',', '-', ' ', '–');
+        bool Fits(string w) { probe.Text = w; return NaturalWidth(probe) <= DockItemWidth - 8; }
+        var nouns = name.Split([' ', '/'], StringSplitOptions.RemoveEmptyEntries).Select(w => w.Trim(',', '–', '-', '&', '(', ')', ':', ';', '.', '!', '?'))
+            .Where(w => w.Length > 1 && char.IsUpper(w[0])).Select(w => DockWordFor.GetValueOrDefault(w, w)).ToList();
+        var cands = nouns.Where(w => !DockSkipWords.Contains(w)).Concat(nouns).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        // Rangfolge: passt, frei und kein Beiwort → frei und kein Beiwort (wird dann etwas kleiner gesetzt, bleibt aber eindeutig) → passt → irgendein Hauptwort
+        var pick = cands.FirstOrDefault(w => Fits(w) && taken?.Contains(w) != true && !DockSkipWords.Contains(w)) ?? cands.FirstOrDefault(w => taken?.Contains(w) != true && !DockSkipWords.Contains(w))
+            ?? cands.FirstOrDefault(Fits) ?? cands.FirstOrDefault()
+            ?? name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? name;
+        taken?.Add(pick);
+        return pick;
     }
 
     /// <summary>Hover wie in einer echten Leiste – T-0816 (D1): leicht anheben (2 Punkte) und hell hinterlegen, nichts vergrößert sich, das Wort bleibt lesbar und überdeckt keine Nachbarn.</summary>
@@ -105,6 +118,15 @@ public partial class MainWindow
     }
 
     readonly Dictionary<Control, Action> _dockHover = [];
+    /// <summary>Tests: Fensterbereich der Leiste und erneutes Einpassen.</summary>
+    internal Panel DockTaskbarForTests => _taskbar;
+    /// <summary>Name des Leisten-Knopfs, der ein Fenster vertritt: „task-…“ oder – bei festen Programmen (Einstellungen, Medien …) – deren Knopf „dock-…“.</summary>
+    internal string DockButtonNameForTests(string windowId) => _dockMergedWin.FirstOrDefault(kv => kv.Value == windowId).Key is { } app ? "dock-" + app : "task-" + windowId;
+    /// <summary>Feste Programme mit offenem Fenster (Programm → Fenster), Gegenprüfung S3/S4.</summary>
+    readonly Dictionary<string, string> _dockMergedWin = new(StringComparer.Ordinal);
+    internal string? WindowStudioForTests(string windowId) => _windowStudio.GetValueOrDefault(windowId);
+    internal IReadOnlyList<string> PinnedStudiosForTests => _settings.PinnedStudios;
+    internal void DockFitNowForTests() => FitDock();
     internal (double Avail, double Need) DockFitForTests() { _dockBarBorder?.Measure(Size.Infinity); return (_dockAvail, _dockBarBorder?.DesiredSize.Width ?? 0); }
     /// <summary>Für Tests und Vorschaubilder: Darstellung „Maus über dem Leisten-Eintrag“ (ohne echte Maus). Name wie „dock-settings“.</summary>
     public bool DockHoverForTests(string name)
@@ -120,7 +142,7 @@ public partial class MainWindow
 
     /// <summary>T-0816 (D1): Eintrag für ein angeheftetes Studio oder ein offenes Fenster – gleiche Form wie die festen Programme (Kachel + Wort).
     /// Darunter ein kurzer Strich, wenn das Fenster offen ist, und ein langer goldener, wenn es vorne liegt.</summary>
-    Button DockEntry(string name, string? iconId, string fullName, string tip, bool running, bool active, Func<Task> click, ContextMenu? menu)
+    Button DockEntry(string name, string? iconId, string fullName, string tip, bool running, bool active, Func<Task> click, ContextMenu? menu, ISet<string>? shortTaken = null)
     {
         var tile = DockTile(new Border { Padding = new Thickness(9), Child = DockGlyph(iconId, 26) }, 42, photo: false);
         tile.VerticalAlignment = VerticalAlignment.Top; tile.HorizontalAlignment = HorizontalAlignment.Center;
@@ -132,7 +154,7 @@ public partial class MainWindow
         Avalonia.Automation.AutomationProperties.SetHelpText(b, tip);
         ToolTip.SetPlacement(b, Avalonia.Controls.PlacementMode.Top); ToolTip.SetVerticalOffset(b, -6);
         b.Click += async (_, _) => await click();
-        DockWord(b, DockShortWord(fullName));
+        DockWord(b, DockShortWord(fullName, shortTaken));
         DockLift(b);
         return b;
     }
@@ -143,6 +165,10 @@ public partial class MainWindow
     StackPanel? _dockFixed;
     Button? _dockMore;
     readonly List<Control> _dockOverflow = [];
+    /// <summary>Strich unter den festen Programmen (Id → Strich), gesetzt, wenn ihr Fenster offen ist.</summary>
+    readonly Dictionary<string, Border> _dockMarks = [];
+    /// <summary>Eintrag des Fensters, das vorne liegt – bleibt im Überlauf immer sichtbar (wie bei Windows 11).</summary>
+    Control? _dockActive;
     /// <summary>Einträge, die gerade in „Weitere“ stehen (Name), für Tests.</summary>
     public IReadOnlyList<string> DockOverflowNames => [.. _dockOverflow.Select(c => c.Name ?? "")];
 
@@ -158,10 +184,8 @@ public partial class MainWindow
             foreach (var c in _dockOverflow.OfType<Button>())
             {
                 var label = Avalonia.Automation.AutomationProperties.GetName(c) is { Length: > 0 } n ? n : c.Name ?? "";
-                var item = new MenuItem { Name = "dock-more-item-" + c.Name, Header = label, IsEnabled = c.IsEnabled };
-                if (c.Name?.StartsWith("task-", StringComparison.Ordinal) == true) item.Header = label + " (geöffnet)";
-                var target = c; item.Click += (_, _) => target.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-                flyout.Items.Add(item);
+                if (c.Name?.StartsWith("task-", StringComparison.Ordinal) == true) label += " (geöffnet)";
+                flyout.Items.Add(OverflowItem("dock-more", c, label));
             }
         };
         b.Flyout = flyout;
@@ -170,8 +194,40 @@ public partial class MainWindow
         return b;
     }
 
-    /// <summary>Passt die Leiste in die verfügbare Breite: zuerst alles zeigen, dann von hinten (Fenster, Web-Apps, Programme) Einträge in „Weitere“ legen, bis sie passt.
-    /// Start, „Weitere“ und Papierkorb bleiben immer sichtbar.</summary>
+    /// <summary>Gegenprüfung S1: Eintrag im Überlaufmenü. Hat der Knopf ein Kontextmenü (Lösen, Fenster schließen …), bekommt der Eintrag dieselben Befehle als
+    /// Untermenü, dazu „Öffnen“ – nichts geht verloren, weil ein Knopf in „Weitere“ wandert. Ohne Kontextmenü öffnet ein Klick direkt.</summary>
+    internal static MenuItem OverflowItem(string prefix, Button c, string label)
+    {
+        var item = new MenuItem { Name = prefix + "-item-" + c.Name, Header = label, IsEnabled = c.IsEnabled };
+        void Open() => c.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        var extra = c.ContextMenu?.Items.OfType<MenuItem>().ToList() ?? [];
+        if (extra.Count == 0) { item.Click += (_, _) => Open(); return item; }
+        var open = new MenuItem { Name = prefix + "-open-" + c.Name, Header = c.Name?.StartsWith("pinbar-", StringComparison.Ordinal) == true ? "Öffnen" : "Wechseln zu" };
+        open.Click += (_, _) => Open();
+        item.Items.Add(open);
+        foreach (var mi in extra)
+        {
+            var copy = new MenuItem { Name = prefix + "-" + mi.Name, Header = mi.Header, IsEnabled = mi.IsEnabled };
+            var src = mi; copy.Click += (_, _) => src.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+            item.Items.Add(copy);
+        }
+        return item;
+    }
+
+    /// <summary>Rangfolge im Überlauf (kleiner = wandert zuerst in „Weitere“): angeheftet, Web-Apps, feste Programme, laufende Programme, offene Fenster.
+    /// Das vorne liegende Fenster bleibt immer sichtbar – wie bei Windows 11.</summary>
+    int DockRank(Control c)
+    {
+        if (ReferenceEquals(c, _dockActive)) return int.MaxValue;
+        var n = c.Name ?? "";
+        if (n.StartsWith("pinbar-", StringComparison.Ordinal)) return 0;
+        if (n.StartsWith("dock-app-", StringComparison.Ordinal)) return 1;
+        if (n.StartsWith("task-", StringComparison.Ordinal)) return 4;
+        return _dockMarks.Any(kv => kv.Value.IsVisible && _dockButtons.TryGetValue(kv.Key, out var fb) && ReferenceEquals(fb, c)) ? 3 : 2;
+    }
+
+    /// <summary>Passt die Leiste in die verfügbare Breite: zuerst alles zeigen, dann nach Rangfolge (<see cref="DockRank"/>, gleicher Rang von hinten) Einträge
+    /// in „Weitere“ legen, bis sie passt. Start, „Weitere“, Papierkorb und das aktive Fenster bleiben immer sichtbar.</summary>
     void FitDock()
     {
         if (_dockBarBorder is null || _dockMore is null || _dockFixed is null || _dockAvail <= 0) return;
@@ -193,11 +249,15 @@ public partial class MainWindow
         if (Need() > avail)
         {
             _dockMore.IsVisible = true;
-            var cands = _dockFixed.Children.Concat(_dockWeb.Children).Concat(_taskbar.Children).Where(c => c.IsVisible).ToList();
-            for (var i = cands.Count - 1; i >= 0 && Need() > avail; i--)
+            // nur Knöpfe – der Hinweis „Viele Fenster sind offen“ (TextBlock) bleibt immer stehen (Gegenprüfung S2)
+            var inBar = _dockFixed.Children.Concat(_dockWeb.Children).Concat(_taskbar.Children).OfType<Button>().Where(c => c.IsVisible).ToList();
+            var order = inBar.Select((c, i) => (c, i)).Where(x => DockRank(x.c) != int.MaxValue).OrderBy(x => DockRank(x.c)).ThenByDescending(x => x.i).ToList();
+            foreach (var (c, _) in order)
             {
-                cands[i].IsVisible = false; _dockOverflow.Insert(0, cands[i]); Groups();
+                if (Need() <= avail) break;
+                c.IsVisible = false; _dockOverflow.Add(c); Groups();
             }
+            _dockOverflow.Sort((a, b) => inBar.IndexOf((Button)a).CompareTo(inBar.IndexOf((Button)b)));
         }
         var n = _dockOverflow.Count;
         if (_dockMore.Content is StackPanel { Children: [_, TextBlock word] }) word.Text = n > 0 ? $"Weitere ({n})" : "Weitere";

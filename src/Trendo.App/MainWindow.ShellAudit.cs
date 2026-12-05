@@ -10,7 +10,12 @@ namespace Trendo.App;
 public partial class MainWindow
 {
     static readonly string[] AuditBars = ["dock-bar", "os-taskbar", "os-dock", "os-topbar", "os-menubar", "top-bar"];
-    static readonly string[] AuditTextAreas = ["dock-bar", "os-taskbar", "os-dock", "os-topbar", "os-menubar", "top-bar", "left-column", "desk-host"];
+    static readonly string[] AuditTextAreas = ["dock-bar", "os-taskbar", "os-dock", "os-topbar", "os-menubar", "top-bar", "left-column", "desk-host", "start-menu"];
+    /// <summary>Gegenprüfung S8: Leisten, die je Bedienstil da sein müssen – fehlt eine, ist das ein Befund (nicht „sauber“).</summary>
+    static string[] ExpectedBars(string style) => style switch
+    {
+        "windows" => ["os-taskbar"], "mac" => ["os-menubar", "os-dock"], "linux" => ["os-topbar"], _ => ["top-bar", "dock-bar"],
+    };
     static readonly string[] WinTray = ["os-halt", "os-cloud", "os-toggle-quick", "os-toggle-clock", "os-bell"];
 
     static bool AuditShown(Control c) => c.IsEffectivelyVisible && c.Bounds.Width > 0.5 && c.Bounds.Height > 0.5 && c.Opacity > 0;
@@ -21,7 +26,7 @@ public partial class MainWindow
     public List<string> ShellAudit(bool texts, string label = "")
     {
         var bad = new List<string>();
-        if ((Content as LayoutTransformControl)?.Child is not Control root) return bad;
+        if ((Content as LayoutTransformControl)?.Child is not Control root) { bad.Add($"{label}Oberfläche nicht gefunden"); return bad; }
         var area = new Rect(root.Bounds.Size);
         Control? Named(string name) => root.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == name && AuditShown(c));
         Rect At(Control c) => c.TranslatePoint(default, root) is { } a && c.TranslatePoint(new Point(c.Bounds.Width, c.Bounds.Height), root) is { } b
@@ -30,6 +35,8 @@ public partial class MainWindow
         bool Inside(Rect inner, Rect outer) => inner.X >= outer.X - 1 && inner.Right <= outer.Right + 1 && inner.Y >= outer.Y - 1 && inner.Bottom <= outer.Bottom + 1;
         static bool Clipped(Control c, Control stop) => c.GetVisualAncestors().TakeWhile(a => a != stop).Any(a => a is ScrollViewer or Viewbox || a is Control { ClipToBounds: true } && a is not Button);
 
+        foreach (var name in ExpectedBars(_style))
+            if (Named(name) is null) bad.Add($"{label}Leiste {name} nicht gefunden");
         foreach (var name in AuditBars)
         {
             if (Named(name) is not { } bar) continue;
@@ -71,12 +78,48 @@ public partial class MainWindow
         if (_style == "mac" && Named("os-dock") is { } md)
             foreach (var hull in md.GetVisualDescendants().OfType<StackPanel>().Where(AuditShown))
                 if (hull.Children.Count == 2 && hull.Children[0] is Button { IsVisible: false } hidden) { bad.Add($"{label}Lücke im Dock für {hidden.Name}"); break; }
+        // Gegenprüfung B1: in den Rollbereichen der Shell (Karte „Angeheftet“, angeheftete Kacheln im Startmenü) darf kein Eintrag halb abgeschnitten sein –
+        // ganz außerhalb ist in Ordnung (man rollt hin), teilweise sichtbar nicht. Die lange Studio-Liste im Startmenü ist bewusst ausgenommen (fortlaufende Liste).
+        foreach (var sv in root.GetVisualDescendants().OfType<ScrollViewer>().Where(s => AuditShown(s) && s.Name is "pins-scroll" or "sm-pins-scroll"))
+        {
+            var vr = At(sv);
+            foreach (var c in sv.GetVisualDescendants().OfType<Control>().Where(x => x is Button or TextBlock && AuditShown(x)))
+            {
+                var cr = At(c);
+                if (cr.Intersects(vr) && !Inside(cr, vr)) { bad.Add($"{label}{N(c)} in {sv.Name} ist nur teilweise sichtbar ({cr:0} in {vr:0})"); break; }
+            }
+        }
+        if (_style == "trendo" && _dockBarBorder is not null)
+        {
+            // Mutationswächter: jedes angeheftete Studio steht in der Leiste (sichtbar oder in „Weitere“) – als pinbar-* oder als offenes Fenster task-*
+            var names = _taskbar.Children.OfType<Button>().Select(b => b.Name ?? "").ToHashSet(StringComparer.Ordinal);
+            foreach (var pin in _settings.PinnedStudios.Where(p => StudioCatalog.For(p) is not null))
+                if (!names.Contains("pinbar-" + pin) && !Windows.TaskOrder.Any(w => string.Equals(_windowStudio.GetValueOrDefault(w.Id), pin, StringComparison.OrdinalIgnoreCase) && names.Contains("task-" + w.Id)))
+                { bad.Add($"{label}angeheftetes Studio {pin} fehlt in der Leiste"); break; }
+        }
+        if (texts && Named("dock-bar") is { } dbar)
+            foreach (var t in dbar.GetVisualDescendants().OfType<TextBlock>().Where(t => AuditShown(t) && t.Name?.EndsWith("-word", StringComparison.Ordinal) == true))
+                if (t.FontSize < 10.95) bad.Add($"{label}Wort {N(t)} ist kleiner gesetzt ({t.FontSize:0.#} statt 11) – Gegenprüfung S5: einheitliche Größe");
         if (texts)
             foreach (var name in AuditTextAreas)
                 if (Named(name) is { } part)
                     foreach (var t in part.GetVisualDescendants().OfType<TextBlock>())
                         if (TextCut(t)) bad.Add($"{label}Text {N(t)} ist abgeschnitten ({name}, braucht {NaturalWidth(t):0}, hat {t.Bounds.Width:0} Punkte)");
+                        else if (WordSplit(t) is { } w) bad.Add($"{label}Wort „{w}“ in {N(t)} wird mitten im Wort getrennt ({name})");
         return bad;
+    }
+
+    /// <summary>Gegenprüfung B1: ein Wort, das breiter ist als sein umbrechendes Feld, wird mitten im Wort getrennt („Präsentatione / n“). Liefert das Wort.</summary>
+    internal static string? WordSplit(TextBlock t)
+    {
+        if (t.TextWrapping == TextWrapping.NoWrap || string.IsNullOrWhiteSpace(t.Text) || !AuditShown(t) || t.Bounds.Width <= 0) return null;
+        var probe = new TextBlock { FontSize = t.FontSize, FontWeight = t.FontWeight, FontFamily = t.FontFamily, FontStyle = t.FontStyle };
+        foreach (var w in t.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            probe.Text = w; probe.Measure(Size.Infinity);
+            if (probe.DesiredSize.Width > t.Bounds.Width + 0.01) return w; // schon ein Bruchteil zu breit trennt das Wort
+        }
+        return null;
     }
 
     /// <summary>Text gekürzt („…“), über die erlaubten Zeilen hinaus umbrochen oder ohne Umbruch breiter als sein Feld.</summary>
