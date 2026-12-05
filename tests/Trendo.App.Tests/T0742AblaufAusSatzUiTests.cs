@@ -42,7 +42,8 @@ public class T0742_Ui
         try
         {
             w.Show("ablaeufe"); Settle();
-            Assert.Equal(Avalonia.Media.Brushes.White, w.Find<Button>("wf-ki-anlegen").Foreground); // Leerzustand: der Satz ist die goldene Hauptaktion
+            var kiGo = w.Find<Button>("wf-ki-anlegen"); Assert.True(MainWindow.IsGold(kiGo)); Assert.Same(MainWindow.OnAccent, kiGo.Foreground); // Leerzustand: der Satz ist die goldene Hauptaktion; T-0816 (D2): Schrift nach Kontrast, auf Gold dunkel statt weiß
+            Assert.True(Trendo.Core.Sys.A11y.Contrast(((Avalonia.Media.ISolidColorBrush)kiGo.Foreground!).Color.ToString()[3..].Insert(0, "#"), ((Avalonia.Media.ISolidColorBrush)kiGo.Background!).Color.ToString()[3..].Insert(0, "#")) >= 4.5);
             w.Find<TextBox>("wf-ki-prompt").Text = "Jeden Werktag um 7 Uhr eine Tagesnotiz im Ordner Notizen anlegen";
             RealClick(w, w.Find<Button>("wf-ki-anlegen"));
             await Until(() => !w.WfKiBusy && w.Workflows.All().Count == 1);

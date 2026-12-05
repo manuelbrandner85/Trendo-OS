@@ -269,7 +269,7 @@ Stand nach den Korrekturen:
 - **Farben:**
   - Das Orange von Claude (`ClaudeAccent`) mit weißer Schrift ist nicht geändert.
   - Fotosymbole der festen Leistenprogramme bleiben bis D3.
-  - Nachprüfung N1: Im Windows- und Mac-Stil sind die Symbole der Leiste farbig wie beim Original. Ob sie ruhig einfarbig werden, entscheidet der Nutzer – bewusst nicht geändert.
+  - Nachprüfung N1: Im Windows- und Mac-Stil sind die Symbole der Leiste farbig wie beim Original. Ob sie ruhig einfarbig werden, entscheidet der Nutzer – bewusst nicht geändert. **Entschieden – Nutzer 05.12.2026: Original lassen.**
   - Außerhalb der Kernseiten (Start, Einstellungen, Projekte, Studios, Startmenü) kann das Netz noch eingreifen; dort ist die Quelle nicht Stelle für Stelle umgestellt. Die Zahl der Eingriffe liefert `CalmLook.GoldFixCount` (die Liste `GoldFixes` nur mit dem Test-Schalter `RecordGoldFixes`).
 - **Prüfabdeckung:**
   - Die Textprüfung mit echter Schrift deckt Leiste, Seitenleiste und Startseite ab, nicht jede Studio-Seite.
