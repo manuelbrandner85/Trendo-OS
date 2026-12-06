@@ -151,7 +151,7 @@ public partial class MainWindow
     void VsPickLogoColors(ProgramDocument d)
     {
         if (GestaltenFarbenAusOffenemLogo() is { } open) { VsColorsFrom(d, open.Haupt, open.Akzent, open.Name); return; }
-        _ = ProgramPickThen(VsKey, "sp-logo", "Logo wählen (SVG, PNG oder JPEG)", ["svg", "png", "jpg", "jpeg"], false, files => { var (h, a) = GestaltenFarbenAusDatei(files[0]); VsColorsFrom(d, h, a, Path.GetFileName(files[0])); });
+        _ = ProgramPickThen(VsKey, "vs-logo", "Logo wählen (SVG, PNG oder JPEG)", ["svg", "png", "jpg", "jpeg"], false, files => { var (h, a) = GestaltenFarbenAusDatei(files[0]); VsColorsFrom(d, h, a, Path.GetFileName(files[0])); });
     }
 
     // ---------------- Ausgabe, Prüfung, Übergabe ----------------
@@ -259,21 +259,21 @@ public partial class MainWindow
         Ribbon =
         [
             ("Abschnitt", [
-                new ProgramCmd("sp-add", "Abschnitt hinzufügen", d => VsAdd(d), Primary: true, Tip: "Nächsten üblichen Abschnitt anlegen: Kopf, Vorteile, Preise, Stimmen, Fragen, Aufruf") { NoKi = true },
-                .. Verkaufsseite.Arten.Select(a => new ProgramCmd("sp-add-" + a.Id, a.Name, d => VsAdd(d, a.Id), Tip: a.Name + " einfügen", Level: 1) { NoKi = true }),
+                new ProgramCmd("vs-add", "Abschnitt hinzufügen", d => VsAdd(d), Primary: true, Tip: "Nächsten üblichen Abschnitt anlegen: Kopf, Vorteile, Preise, Stimmen, Fragen, Aufruf") { NoKi = true },
+                .. Verkaufsseite.Arten.Select(a => new ProgramCmd("vs-add-" + a.Id, a.Name, d => VsAdd(d, a.Id), Tip: a.Name + " einfügen", Level: 1) { NoKi = true }),
             ]),
             ("Ansicht", [
-                new ProgramCmd("sp-edit", "Bearbeiten", d => VsSetMode(d, 0)) { NoKi = true },
-                new ProgramCmd("sp-desktop", "Vorschau Desktop", d => VsSetMode(d, 1)) { NoKi = true },
-                new ProgramCmd("sp-phone", "Vorschau Handy", d => VsSetMode(d, 2)) { NoKi = true },
-                new ProgramCmd("sp-browser", "Im Browser ansehen", d => VsOpenInBrowser(d), Tip: "Die echte HTML-Seite im Standardbrowser öffnen", Level: 1) { NoKi = true },
+                new ProgramCmd("vs-edit", "Bearbeiten", d => VsSetMode(d, 0)) { NoKi = true },
+                new ProgramCmd("vs-desktop", "Vorschau Desktop", d => VsSetMode(d, 1)) { NoKi = true },
+                new ProgramCmd("vs-phone", "Vorschau Handy", d => VsSetMode(d, 2)) { NoKi = true },
+                new ProgramCmd("vs-browser", "Im Browser ansehen", d => VsOpenInBrowser(d), Tip: "Die echte HTML-Seite im Standardbrowser öffnen", Level: 1) { NoKi = true },
             ]),
             ("Farben", [
-                new ProgramCmd("sp-logo-colors", "Farben aus dem Logo", d => VsPickLogoColors(d), Tip: "Haupt- und Akzentfarbe aus „Logos & Marken“ (offen) oder aus einer Logo-Datei") { NoKi = true },
+                new ProgramCmd("vs-logo-colors", "Farben aus dem Logo", d => VsPickLogoColors(d), Tip: "Haupt- und Akzentfarbe aus „Logos & Marken“ (offen) oder aus einer Logo-Datei") { NoKi = true },
             ]),
             ("Prüfen und veröffentlichen", [
-                new ProgramCmd("sp-axe", "Barrierefreiheit prüfen", d => VsAxe(d), Tip: "Genaue Prüfung mit axe-core (auf diesem PC, ohne Internet)", Level: 1) { NoKi = true },
-                new ProgramCmd("sp-to-web", "An „Webseite bauen“ übergeben", d => VsToWeb(d), Tip: "Nur ohne Fehler in der Prüfung. Veröffentlicht wird dort – erst nach deinem „Ja“.") { NoKi = true },
+                new ProgramCmd("vs-axe", "Barrierefreiheit prüfen", d => VsAxe(d), Tip: "Genaue Prüfung mit axe-core (auf diesem PC, ohne Internet)", Level: 1) { NoKi = true },
+                new ProgramCmd("vs-to-web", "An „Webseite bauen“ übergeben", d => VsToWeb(d), Tip: "Nur ohne Fehler in der Prüfung. Veröffentlicht wird dort – erst nach deinem „Ja“.") { NoKi = true },
             ]),
         ],
         GroupLevels = new() { ["Farben"] = 1 },
@@ -320,9 +320,9 @@ public partial class MainWindow
     Control VsWorkspace(ProgramDocument d)
     {
         var mode = VsModeOf(d);
-        var bar = GsModes(VsKey, "sp", VsModes, mode, m => VsSetMode(d, m));
-        Control body = mode switch { 1 => VsPreview(d, 1040, "sp-preview-desktop"), 2 => VsPreview(d, 390, "sp-preview-phone"), _ => VsEditView(d) };
-        var grid = new Grid { Name = "sp-work", RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(4, 0, 10, 4) };
+        var bar = GsModes(VsKey, "vs", VsModes, mode, m => VsSetMode(d, m));
+        Control body = mode switch { 1 => VsPreview(d, 1040, "vs-preview-desktop"), 2 => VsPreview(d, 390, "vs-preview-phone"), _ => VsEditView(d) };
+        var grid = new Grid { Name = "vs-work", RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(4, 0, 10, 4) };
         grid.Children.Add(bar); Grid.SetRow(body, 1); grid.Children.Add(body);
         return grid;
     }
@@ -330,16 +330,16 @@ public partial class MainWindow
     Control VsEditView(ProgramDocument d)
     {
         var l = Verkaufsseite.Bloecke(d.Data); var sel = VsSelected(d);
-        var left = new StackPanel { Name = "sp-list", Spacing = 3 };
+        var left = new StackPanel { Name = "vs-list", Spacing = 3 };
         left.Children.Add(H("Abschnitte", 13));
         if (l.Count == 0) left.Children.Add(P("Noch kein Abschnitt – oben „Abschnitt hinzufügen“.", Muted, 11.5));
-        var rows = new StackPanel { Name = "sp-list-rows", Spacing = 2 };
+        var rows = new StackPanel { Name = "vs-list-rows", Spacing = 2 };
         for (var i = 0; i < l.Count; i++)
         {
             var b = l[i]; var idx = i;
             var row = new Button
             {
-                Name = "sp-item-" + i, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 5),
+                Name = "vs-item-" + i, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 5),
                 Background = b.Id == sel ? Brush.Parse("#33D4A017") : Brushes.Transparent, BorderBrush = b.Id == sel ? Accent : Brushes.Transparent, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
                 Content = new StackPanel { Spacing = 1, Children = {
                     new TextBlock { Text = Verkaufsseite.ArtName(b.Typ), Foreground = Muted, FontSize = 10.5 },
@@ -347,12 +347,12 @@ public partial class MainWindow
             };
             AutomationProperties.SetName(row, $"{Verkaufsseite.ArtName(b.Typ)}: {b.Titel}");
             row.Click += (_, _) => { VsSelect(d, b.Id); Show(VsKey); };
-            row.ContextMenu = BueroMenu(VsKey, "sp-item-menu-" + i, () => VsSelect(d, b.Id),
-                ("sp-m-up", "Nach oben", () => VsMove(d, idx, idx - 1), idx > 0),
-                ("sp-m-down", "Nach unten", () => VsMove(d, idx, idx + 1), idx < l.Count - 1),
-                ("sp-m-dup", "Kopieren", () => VsDuplicate(d, b.Id), true),
+            row.ContextMenu = BueroMenu(VsKey, "vs-item-menu-" + i, () => VsSelect(d, b.Id),
+                ("vs-m-up", "Nach oben", () => VsMove(d, idx, idx - 1), idx > 0),
+                ("vs-m-down", "Nach unten", () => VsMove(d, idx, idx + 1), idx < l.Count - 1),
+                ("vs-m-dup", "Kopieren", () => VsDuplicate(d, b.Id), true),
                 ("-", "", () => { }, true),
-                ("sp-m-del", "Löschen", () => VsDelete(d, b.Id), true));
+                ("vs-m-del", "Löschen", () => VsDelete(d, b.Id), true));
             BueroReorder(rows, row, rows.Children.Count, VsKey, (from, to) => VsMove(d, from, to));
             rows.Children.Add(row);
         }
@@ -367,43 +367,43 @@ public partial class MainWindow
 
     Control VsBlockEditor(ProgramDocument d, Verkaufsseite.Block b, int index, int count)
     {
-        var sp = new StackPanel { Name = "sp-editor", Spacing = 6, MaxWidth = 860, HorizontalAlignment = HorizontalAlignment.Left };
+        var sp = new StackPanel { Name = "vs-editor", Spacing = 6, MaxWidth = 860, HorizontalAlignment = HorizontalAlignment.Left };
         var art = Verkaufsseite.Arten.First(a => a.Id == b.Typ);
         sp.Children.Add(H(art.Name, 14));
-        var title = GsField(VsKey, "sp-titel", b.Titel, "Überschrift", v => VsSetField(d, b.Id, "titel", v)); title.FontSize = 17; title.FontWeight = FontWeight.SemiBold;
+        var title = GsField(VsKey, "vs-titel", b.Titel, "Überschrift", v => VsSetField(d, b.Id, "titel", v)); title.FontSize = 17; title.FontWeight = FontWeight.SemiBold;
         sp.Children.Add(GsLabeled("Überschrift", title));
         if (b.Typ is not ("stimmen" or "faq"))
-            sp.Children.Add(GsLabeled(b.Typ == "vorteile" || b.Typ == "preis" ? "Einleitung (optional)" : "Text", GsField(VsKey, "sp-text", b.Text, "Text – ein Absatz je Zeile", v => VsSetField(d, b.Id, "text", v), multi: true)));
+            sp.Children.Add(GsLabeled(b.Typ == "vorteile" || b.Typ == "preis" ? "Einleitung (optional)" : "Text", GsField(VsKey, "vs-text", b.Text, "Text – ein Absatz je Zeile", v => VsSetField(d, b.Id, "text", v), multi: true)));
         if (art.Eintraege.Length > 0)
-            sp.Children.Add(GsLabeled("Einträge – " + art.Eintraege, GsField(VsKey, "sp-eintraege", b.Eintraege, art.Eintraege, v => VsSetField(d, b.Id, "eintraege", v), multi: true, minHeight: 120)));
+            sp.Children.Add(GsLabeled("Einträge – " + art.Eintraege, GsField(VsKey, "vs-eintraege", b.Eintraege, art.Eintraege, v => VsSetField(d, b.Id, "eintraege", v), multi: true, minHeight: 120)));
         if (b.Typ is "kopf" or "preis" or "aufruf" or "text")
         {
             var row = new WrapPanel();
-            row.Children.Add(new Border { Margin = new Thickness(0, 0, 12, 0), Child = GsLabeled("Knopf", GsField(VsKey, "sp-knopf", b.Knopf, "z. B. Jetzt anfragen", v => VsSetField(d, b.Id, "knopf", v), width: 220)) });
-            row.Children.Add(GsLabeled("Ziel des Knopfs", GsField(VsKey, "sp-link", b.Link, "https://…, mailto:… oder #kontakt", v => VsSetField(d, b.Id, "link", v), width: 320)));
+            row.Children.Add(new Border { Margin = new Thickness(0, 0, 12, 0), Child = GsLabeled("Knopf", GsField(VsKey, "vs-knopf", b.Knopf, "z. B. Jetzt anfragen", v => VsSetField(d, b.Id, "knopf", v), width: 220)) });
+            row.Children.Add(GsLabeled("Ziel des Knopfs", GsField(VsKey, "vs-link", b.Link, "https://…, mailto:… oder #kontakt", v => VsSetField(d, b.Id, "link", v), width: 320)));
             sp.Children.Add(row);
         }
         if (b.Typ == "kopf")
         {
             var img = new WrapPanel();
-            var pick = new Button { Name = "sp-bild", Content = b.Bild.Length > 0 ? "Bild ersetzen …" : "Bild einsetzen …", Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 8, 0) };
-            pick.Click += (_, _) => _ = ProgramPickThen(VsKey, "sp-bild", "Bild wählen (PNG oder JPEG)", ["png", "jpg", "jpeg"], false, files => VsSetImage(d, b.Id, files[0]));
+            var pick = new Button { Name = "vs-bild", Content = b.Bild.Length > 0 ? "Bild ersetzen …" : "Bild einsetzen …", Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 8, 0) };
+            pick.Click += (_, _) => _ = ProgramPickThen(VsKey, "vs-bild", "Bild wählen (PNG oder JPEG)", ["png", "jpg", "jpeg"], false, files => VsSetImage(d, b.Id, files[0]));
             img.Children.Add(pick);
             if (b.Bild.Length > 0)
             {
-                var rm = new Button { Name = "sp-bild-weg", Content = "Bild entfernen", Padding = new Thickness(10, 4) };
+                var rm = new Button { Name = "vs-bild-weg", Content = "Bild entfernen", Padding = new Thickness(10, 4) };
                 rm.Click += (_, _) => ProgramRun(VsKey, () => VsRemoveImage(d, b.Id));
                 img.Children.Add(rm);
             }
             sp.Children.Add(img);
-            if (b.Bild.Length > 0) sp.Children.Add(GsLabeled("Bildbeschreibung (für Screenreader, Pflicht)", GsField(VsKey, "sp-bildtext", b.BildText, "Was ist auf dem Bild zu sehen?", v => VsSetField(d, b.Id, "bildtext", v))));
+            if (b.Bild.Length > 0) sp.Children.Add(GsLabeled("Bildbeschreibung (für Screenreader, Pflicht)", GsField(VsKey, "vs-bildtext", b.BildText, "Was ist auf dem Bild zu sehen?", v => VsSetField(d, b.Id, "bildtext", v))));
         }
         var moves = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
         Button Mv(string name, string label, bool on, Action act) { var x = new Button { Name = name, Content = label, Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 6, 0), IsEnabled = on }; x.Click += (_, _) => ProgramRun(VsKey, act); return x; }
-        moves.Children.Add(Mv("sp-up", "Nach oben", index > 0, () => VsMove(d, index, index - 1)));
-        moves.Children.Add(Mv("sp-down", "Nach unten", index < count - 1, () => VsMove(d, index, index + 1)));
-        moves.Children.Add(Mv("sp-dup", "Kopieren", true, () => VsDuplicate(d, b.Id)));
-        moves.Children.Add(Mv("sp-del", "Löschen", true, () => VsDelete(d, b.Id)));
+        moves.Children.Add(Mv("vs-up", "Nach oben", index > 0, () => VsMove(d, index, index - 1)));
+        moves.Children.Add(Mv("vs-down", "Nach unten", index < count - 1, () => VsMove(d, index, index + 1)));
+        moves.Children.Add(Mv("vs-dup", "Kopieren", true, () => VsDuplicate(d, b.Id)));
+        moves.Children.Add(Mv("vs-del", "Löschen", true, () => VsDelete(d, b.Id)));
         sp.Children.Add(moves);
         return sp;
     }
@@ -470,11 +470,11 @@ public partial class MainWindow
 
     Control VsProperties(ProgramDocument d)
     {
-        var sp = new StackPanel { Name = "sp-props", Spacing = 6 };
+        var sp = new StackPanel { Name = "vs-props", Spacing = 6 };
         sp.Children.Add(H("Seite", 13));
-        sp.Children.Add(GsLabeled("Seitentitel (Browser-Reiter, Suchmaschinen)", GsField(VsKey, "sp-seitentitel", Feld(d.Data, "titel"), "z. B. Fahrradwerkstatt – Reparatur in 24 Stunden", v => VsSetPage(d, "titel", v))));
-        sp.Children.Add(GsLabeled("Kurzbeschreibung", GsField(VsKey, "sp-beschreibung", Feld(d.Data, "beschreibung"), "Ein Satz für Suchergebnisse", v => VsSetPage(d, "beschreibung", v))));
-        var font = new ComboBox { Name = "sp-schrift", ItemsSource = new[] { "Schrift modern (ohne Serifen)", "Schrift klassisch (mit Serifen)" }, SelectedIndex = Feld(d.Data, "schrift") == "klassisch" ? 1 : 0 };
+        sp.Children.Add(GsLabeled("Seitentitel (Browser-Reiter, Suchmaschinen)", GsField(VsKey, "vs-seitentitel", Feld(d.Data, "titel"), "z. B. Fahrradwerkstatt – Reparatur in 24 Stunden", v => VsSetPage(d, "titel", v))));
+        sp.Children.Add(GsLabeled("Kurzbeschreibung", GsField(VsKey, "vs-beschreibung", Feld(d.Data, "beschreibung"), "Ein Satz für Suchergebnisse", v => VsSetPage(d, "beschreibung", v))));
+        var font = new ComboBox { Name = "vs-schrift", ItemsSource = new[] { "Schrift modern (ohne Serifen)", "Schrift klassisch (mit Serifen)" }, SelectedIndex = Feld(d.Data, "schrift") == "klassisch" ? 1 : 0 };
         AutomationProperties.SetName(font, "Schrift");
         font.SelectionChanged += (_, _) => ProgramRun(VsKey, () => VsSetPage(d, "schrift", font.SelectedIndex == 1 ? "klassisch" : "modern"));
         sp.Children.Add(font);
@@ -485,30 +485,30 @@ public partial class MainWindow
         {
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("22,*") };
             row.Children.Add(new Border { Width = 18, Height = 18, CornerRadius = new CornerRadius(4), Background = GsBrush(wert), BorderBrush = Brush.Parse("#44FFFFFF"), BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 8) });
-            var r = rolle; var fld = GsLabeled(label, GsField(VsKey, "sp-farbe-" + rolle, wert, "#RRGGBB", v => VsSetColor(d, r, v), width: 110)); Grid.SetColumn(fld, 1); row.Children.Add(fld);
+            var r = rolle; var fld = GsLabeled(label, GsField(VsKey, "vs-farbe-" + rolle, wert, "#RRGGBB", v => VsSetColor(d, r, v), width: 110)); Grid.SetColumn(fld, 1); row.Children.Add(fld);
             sp.Children.Add(row);
         }
-        var logo = new Button { Name = "sp-farben-logo", Content = "Farben aus dem Logo …", Padding = new Thickness(10, 4) };
+        var logo = new Button { Name = "vs-farben-logo", Content = "Farben aus dem Logo …", Padding = new Thickness(10, 4) };
         logo.Click += (_, _) => ProgramRun(VsKey, () => VsPickLogoColors(d));
         sp.Children.Add(logo);
         sp.Children.Add(P($"Kontrast Schrift/Hintergrund {Kontrast(f.Schrift, f.Hintergrund):0.0}:1 · Knopf {Kontrast(SchriftAuf(f.Akzent), f.Akzent):0.0}:1 (mindestens 4,5:1).", Muted, 10.5));
 
         sp.Children.Add(H("Pflichtangaben", 13));
-        sp.Children.Add(new TextBlock { Name = "sp-pflicht-hinweis", Foreground = K4Warn, FontSize = 11, TextWrapping = TextWrapping.Wrap,
+        sp.Children.Add(new TextBlock { Name = "vs-pflicht-hinweis", Foreground = K4Warn, FontSize = 11, TextWrapping = TextWrapping.Wrap,
             Text = "Geschäftliche Seiten brauchen ein Impressum (§ 5 Digitale-Dienste-Gesetz: Name, Anschrift, schnelle Kontaktmöglichkeit, je nach Fall Register und USt-IdNr.) und eine Datenschutzerklärung. Trendo prüft nur, ob sie da sind – keine Rechtsberatung." });
-        sp.Children.Add(GsLabeled("Anbieter (Name, Rechtsform, vertreten durch)", GsField(VsKey, "sp-anbieter", Verkaufsseite.Pflicht(d.Data, "anbieter"), "z. B. Erika Muster, Einzelunternehmen", v => VsSetPage(d, "anbieter", v))));
-        sp.Children.Add(GsLabeled("Anschrift", GsField(VsKey, "sp-anschrift", Verkaufsseite.Pflicht(d.Data, "anschrift"), "Straße und Hausnummer\nPLZ Ort", v => VsSetPage(d, "anschrift", v), multi: true, minHeight: 50)));
-        sp.Children.Add(GsLabeled("E-Mail", GsField(VsKey, "sp-email", Verkaufsseite.Pflicht(d.Data, "email"), "name@example.org", v => VsSetPage(d, "email", v))));
-        sp.Children.Add(GsLabeled("Telefon (optional)", GsField(VsKey, "sp-telefon", Verkaufsseite.Pflicht(d.Data, "telefon"), "", v => VsSetPage(d, "telefon", v))));
-        sp.Children.Add(GsLabeled("Datenschutzerklärung", GsField(VsKey, "sp-datenschutz", Verkaufsseite.Pflicht(d.Data, "datenschutz"), "Wer verantwortlich ist, welche Daten anfallen, welche Rechte Besucher haben", v => VsSetPage(d, "datenschutz", v), multi: true, minHeight: 100)));
+        sp.Children.Add(GsLabeled("Anbieter (Name, Rechtsform, vertreten durch)", GsField(VsKey, "vs-anbieter", Verkaufsseite.Pflicht(d.Data, "anbieter"), "z. B. Erika Muster, Einzelunternehmen", v => VsSetPage(d, "anbieter", v))));
+        sp.Children.Add(GsLabeled("Anschrift", GsField(VsKey, "vs-anschrift", Verkaufsseite.Pflicht(d.Data, "anschrift"), "Straße und Hausnummer\nPLZ Ort", v => VsSetPage(d, "anschrift", v), multi: true, minHeight: 50)));
+        sp.Children.Add(GsLabeled("E-Mail", GsField(VsKey, "vs-email", Verkaufsseite.Pflicht(d.Data, "email"), "name@example.org", v => VsSetPage(d, "email", v))));
+        sp.Children.Add(GsLabeled("Telefon (optional)", GsField(VsKey, "vs-telefon", Verkaufsseite.Pflicht(d.Data, "telefon"), "", v => VsSetPage(d, "telefon", v))));
+        sp.Children.Add(GsLabeled("Datenschutzerklärung", GsField(VsKey, "vs-datenschutz", Verkaufsseite.Pflicht(d.Data, "datenschutz"), "Wer verantwortlich ist, welche Daten anfallen, welche Rechte Besucher haben", v => VsSetPage(d, "datenschutz", v), multi: true, minHeight: 100)));
 
         sp.Children.Add(H("Prüfung", 13));
-        sp.Children.Add(GsFindings("sp", Verkaufsseite.Pruefen(d.Data), "Alles in Ordnung – bereit für „Webseite bauen“."));
-        var axe = new Button { Name = "sp-axe-run", Content = "Barrierefreiheit genau prüfen (axe-core)", Padding = new Thickness(10, 4) };
+        sp.Children.Add(GsFindings("vs", Verkaufsseite.Pruefen(d.Data), "Alles in Ordnung – bereit für „Webseite bauen“."));
+        var axe = new Button { Name = "vs-axe-run", Content = "Barrierefreiheit genau prüfen (axe-core)", Padding = new Thickness(10, 4) };
         axe.Click += (_, _) => ProgramRun(VsKey, () => VsAxe(d));
         sp.Children.Add(axe);
-        if (_vsAxe.Length > 0) sp.Children.Add(new TextBlock { Name = "sp-axe-msg", Text = _vsAxe, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap });
-        var web = new Button { Name = "sp-web", Content = "An „Webseite bauen“ übergeben", Padding = new Thickness(10, 4), IsEnabled = Verkaufsseite.Bereit(d.Data) && Verkaufsseite.Bloecke(d.Data).Count > 0 };
+        if (_vsAxe.Length > 0) sp.Children.Add(new TextBlock { Name = "vs-axe-msg", Text = _vsAxe, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap });
+        var web = new Button { Name = "vs-web", Content = "An „Webseite bauen“ übergeben", Padding = new Thickness(10, 4), IsEnabled = Verkaufsseite.Bereit(d.Data) && Verkaufsseite.Bloecke(d.Data).Count > 0 };
         ToolTip.SetTip(web, "Veröffentlichen geht dort – erst nach deinem „Ja“.");
         web.Click += (_, _) => ProgramRun(VsKey, () => VsToWeb(d));
         sp.Children.Add(web);

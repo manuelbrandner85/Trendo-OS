@@ -181,27 +181,27 @@ public class T0820bGestalten_Ui
             const string K = MainWindow.VsKey;
             var d = Open(w, K);
             Tap(w, "prog-first-step");
-            Tippe(w, "sp-titel", "Dein Fahrrad fährt morgen wieder");
-            Tap(w, "prog-cmd-sp-add"); Tap(w, "prog-cmd-sp-add"); Tap(w, "prog-cmd-sp-add");
+            Tippe(w, "vs-titel", "Dein Fahrrad fährt morgen wieder");
+            Tap(w, "prog-cmd-vs-add"); Tap(w, "prog-cmd-vs-add"); Tap(w, "prog-cmd-vs-add");
             var l = Verkaufsseite.Bloecke(d.Data);
             Assert.Equal(["kopf", "vorteile", "preis", "stimmen"], l.Select(b => b.Typ));
             Assert.Equal("Dein Fahrrad fährt morgen wieder", l[0].Titel);
-            Tippe(w, "sp-eintraege", "Fehlerfrei: Echte Stimmen bitte selbst eintragen. – Kundin aus Musterstadt");
+            Tippe(w, "vs-eintraege", "Fehlerfrei: Echte Stimmen bitte selbst eintragen. – Kundin aus Musterstadt");
             // Rechtsklick: Stimmen nach oben
-            Menue(w, "sp-item-3", "sp-m-up");
+            Menue(w, "vs-item-3", "vs-m-up");
             Assert.Equal("stimmen", Verkaufsseite.Bloecke(d.Data)[2].Typ);
             // Vorschau
-            Tap(w, "sp-mode-2"); Assert.Equal(390, w.Find<StackPanel>("sp-preview-phone").Width);
-            Tap(w, "sp-mode-1"); Assert.Equal(1040, w.Find<StackPanel>("sp-preview-desktop").Width);
-            Tap(w, "sp-mode-0");
+            Tap(w, "vs-mode-2"); Assert.Equal(390, w.Find<StackPanel>("vs-preview-phone").Width);
+            Tap(w, "vs-mode-1"); Assert.Equal(1040, w.Find<StackPanel>("vs-preview-desktop").Width);
+            Tap(w, "vs-mode-0");
             // Ohne Pflichtangaben: Übergabe gesperrt
-            Assert.False(w.Find<Button>("sp-web").IsEnabled);
-            Tippe(w, "sp-anbieter", "Fahrradwerkstatt Muster, Inhaberin Erika Muster");
-            Tippe(w, "sp-anschrift", "Musterstraße 1\n12345 Musterstadt");
-            Tippe(w, "sp-email", "werkstatt@example.org");
-            Tippe(w, "sp-datenschutz", "Verantwortlich ist die oben genannte Anbieterin. Der Webhoster speichert technisch nötige Daten für sieben Tage. Du hast das Recht auf Auskunft und Löschung.");
+            Assert.False(w.Find<Button>("vs-web").IsEnabled);
+            Tippe(w, "vs-anbieter", "Fahrradwerkstatt Muster, Inhaberin Erika Muster");
+            Tippe(w, "vs-anschrift", "Musterstraße 1\n12345 Musterstadt");
+            Tippe(w, "vs-email", "werkstatt@example.org");
+            Tippe(w, "vs-datenschutz", "Verantwortlich ist die oben genannte Anbieterin. Der Webhoster speichert technisch nötige Daten für sieben Tage. Du hast das Recht auf Auskunft und Löschung.");
             Assert.True(Verkaufsseite.Bereit(d.Data), string.Join(" | ", Verkaufsseite.Pruefen(d.Data).Select(b => b.Text)));
-            Assert.True(w.Find<Button>("sp-web").IsEnabled);
+            Assert.True(w.Find<Button>("vs-web").IsEnabled);
             // Ausgaben
             var htmlDatei = Exportiere(w, K, "html"); var html = File.ReadAllText(htmlDatei);
             Assert.Contains("<html lang=\"de\">", html); Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<h1"));
@@ -211,7 +211,7 @@ public class T0820bGestalten_Ui
             Assert.Contains("<link rel=\"stylesheet\" href=\"style.css\">", File.ReadAllText(index));
             Assert.Contains("--haupt:", File.ReadAllText(Path.Combine(Path.GetDirectoryName(index)!, "style.css")));
             // Übergabe: Datei geschrieben, „Webseite bauen“ liest sie ein; veröffentlicht wird dort erst nach „Ja“
-            Tap(w, "sp-web");
+            Tap(w, "vs-web");
             for (var i = 0; i < 500 && !(parsed is not null && w.WebDesignImportNote.StartsWith("Importiert", StringComparison.Ordinal)); i++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(20); }
             Assert.True(parsed is not null && w.WebDesignImportNote.StartsWith("Importiert", StringComparison.Ordinal), $"Import: {w.WebDesignImportNote} | Programm: {w.ProgramMessage(K)} | gelesen: {parsed is not null}");
             Assert.Contains("Dein Fahrrad fährt morgen wieder", parsed);
@@ -237,20 +237,20 @@ public class T0820bGestalten_Ui
             var erwartet = GestaltenKit.FarbenAusVektor(MainWindow.LogoVec(logo))!.Value;
             var d = Open(w, K, "beispiel");
             var hist = d.History.Count;
-            Tap(w, "sp-farben-logo");
+            Tap(w, "vs-farben-logo");
             Assert.Equal(erwartet.Haupt, Verkaufsseite.FarbenVon(d.Data).Haupt); Assert.Equal(hist + 1, d.History.Count);
             // axe (Lauf ersetzt: die echte Prüfung belegt T0820b_Verkaufsseite.Axe_echt im Kern)
             string[]? args = null;
             MainWindow.AxeDirOverride = Path.Combine(Path.GetTempPath(), "trendo-t0820b-axe-" + Guid.NewGuid().ToString("N")[..6]);
             MainWindow.AxeRunOverride = (_, a, _) => { args = [.. a]; return new Cli.Result(0, """{"axe":"4.14.0","results":[{"file":"index.html","passes":40,"violations":[{"id":"region","impact":"moderate","help":"Inhalt in Bereichen","nodes":1,"target":"p"}]}]}""", ""); };
-            Tap(w, "sp-axe-run");
+            Tap(w, "vs-axe-run");
             for (var i = 0; i < 200 && !w.VsAxeMessage.StartsWith("axe-core 4", StringComparison.Ordinal); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
             Assert.StartsWith("axe-core 4.14.0", w.VsAxeMessage);
             Assert.Contains(args!, a => a.EndsWith("index.html", StringComparison.Ordinal));
             Assert.False(File.Exists(args!.First(a => a.EndsWith("index.html", StringComparison.Ordinal))), "Prüfkopie im Temp-Ordner wieder gelöscht");
             // Einfach: genau eine goldene Hauptaktion
             w.ProgramSetLevel(UserLevel.Einfach); w.Show(K); Settle();
-            Assert.NotNull(w.TryFind<Button>("prog-cmd-sp-add"));
+            Assert.NotNull(w.TryFind<Button>("prog-cmd-vs-add"));
         }
         finally { MainWindow.AxeDirOverride = oldDir; MainWindow.AxeRunOverride = oldRun; w.Close(); }
     }
@@ -478,8 +478,8 @@ public class T0820bGestalten_Ui
         {
             foreach (var (key, tpl, namen) in new (string, string, string[])[]
             {
-                ("verkaufsseite-programm", "beispiel", ["sp-seitentitel", "sp-beschreibung", "sp-anbieter", "sp-anschrift", "sp-email", "sp-telefon", "sp-datenschutz", "sp-schrift",
-                    "sp-farbe-haupt", "sp-farbe-akzent", "sp-farbe-hintergrund", "sp-farbe-schrift", "sp-farben-logo", "sp-axe-run", "sp-web"]),
+                ("verkaufsseite-programm", "beispiel", ["vs-seitentitel", "vs-beschreibung", "vs-anbieter", "vs-anschrift", "vs-email", "vs-telefon", "vs-datenschutz", "vs-schrift",
+                    "vs-farbe-haupt", "vs-farbe-akzent", "vs-farbe-hintergrund", "vs-farbe-schrift", "vs-farben-logo", "vs-axe-run", "vs-web"]),
                 ("newsletter-programm", "beispiel", ["nl-betreff", "nl-vorschau", "nl-absender-name", "nl-absender-email", "nl-impressum", "nl-abmeldung",
                     "nl-farbe-akzent", "nl-farbe-flaeche", "nl-farbe-hintergrund", "nl-farbe-schrift", "nl-farben-logo", "nl-mail"]),
                 ("flyer-programm", "flyer-a5", ["fly-format", "fly-quer", "fly-beschnitt", "fly-sicher", "fly-marken", "fly-cmyk", "fly-rueckseite", "fly-raster", "fly-logo-datei"]),
