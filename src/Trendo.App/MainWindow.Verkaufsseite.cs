@@ -312,7 +312,7 @@ public partial class MainWindow
         VsNeedContent(d);
         var file = Path.Combine(Path.GetTempPath(), "trendo-verkaufsseite-vorschau-" + DevStudio.SafeName(d.Id) + ".html");
         AtomicFile.WriteAllText(file, Verkaufsseite.Html(d.Data));
-        Launch(file);
+        if (!_opt.Isolated) Launch(file);
     }
 
     // ---------------- Arbeitsfläche ----------------

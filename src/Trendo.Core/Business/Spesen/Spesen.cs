@@ -283,7 +283,7 @@ public static partial class Spesen
     {
         var sb = new StringBuilder("Art;Datum;Händler/Zweck;Kategorie;Zahlart;Brutto;Steuersatz;Netto;Vorsteuer;Notiz\r\n");
         foreach (var x in b.Belege.OrderBy(x => x.Datum, StringComparer.Ordinal))
-            sb.Append(string.Join(";", "Beleg", BizJson.TextOf(x.Datum), ExportZelle.Csv(x.Haendler), ExportZelle.Csv(x.Kategorie), ExportZelle.Csv(x.Zahlart), x.Brutto.ToString("0.00", De), x.Satz.ToString("0.##", De),
+            sb.Append(string.Join(";", "Beleg", ExportZelle.Csv(BizJson.TextOf(x.Datum)), ExportZelle.Csv(x.Haendler), ExportZelle.Csv(x.Kategorie), ExportZelle.Csv(x.Zahlart), x.Brutto.ToString("0.00", De), x.Satz.ToString("0.##", De),
                 Netto(x).ToString("0.00", De), Vorsteuer(x).ToString("0.00", De), ExportZelle.Csv((x.Notiz + (x.Kategorie == "Bewirtung" ? $" Anlass: {x.Anlass}; Teilnehmer: {x.Teilnehmer}" : "")).Trim()))).Append("\r\n");
         foreach (var r in b.Reisen)
         {
