@@ -394,7 +394,7 @@ public partial class MainWindow
         if (e.Schatten != "kein")
             sp.Children.Add(BueroLabeled("Stärke (0–100)", BueroBox("pf-f-staerke", e.SchattenStaerke.ToString(CultureInfo.InvariantCulture), "35", t => ProgramRun(PhotoKey, () => Set("Schattenstärke", x => x.SchattenStaerke = PhotoNum(t, 0, 100, "Stärke"))), false, 80)));
         sp.Children.Add(BueroLabeled($"Motiv füllt (%, leer = {Produktfoto.VorgabeOf(e.Vorgabe).Fuellung * 100:0} % der Vorgabe)", BueroBox("pf-f-fuellung", e.Fuellung == 0 ? "" : e.Fuellung.ToString(CultureInfo.InvariantCulture), "z. B. 85",
-            t => ProgramRun(PhotoKey, () => Set("Füllung", x => x.Fuellung = t.Trim().Length == 0 ? 0 : PhotoNum(t, 50, 98, "Füllung"))), false, 80)));
+            t => ProgramRun(PhotoKey, () => Set("Füllung", x => x.Fuellung = t.Trim().Length == 0 ? 0 : PhotoNum(t, 50, Produktfoto.FuellungMax, "Füllung"))), false, 80)));
 
         sp.Children.Add(H("Freistellen", Schrift.Text));
         sp.Children.Add(BueroCombo(PhotoKey, "pf-f-methode", [("rand", "Einfarbiger Hintergrund (ohne KI)"), ("ki-schnell", "KI schnell (U²-Net, 4,6 MB)"), ("ki-genau", "KI genau (IS-Net, 179 MB)")], e.Methode, t => Set("Methode", x => x.Methode = t), 260));

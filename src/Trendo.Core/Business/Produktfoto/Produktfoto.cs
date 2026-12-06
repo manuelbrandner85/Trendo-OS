@@ -47,7 +47,7 @@ public sealed class FotoEinstellung
     public string Schatten { get; set; } = "boden";
     /// <summary>Deckkraft des Schattens 0–100.</summary>
     public int SchattenStaerke { get; set; } = 35;
-    /// <summary>0 = Wert der Vorgabe, sonst Anteil in Prozent (50–98).</summary>
+    /// <summary>0 = Wert der Vorgabe, sonst Anteil in Prozent (50–94; ältere Werte bis 98 gelten als 94, T-0820i).</summary>
     public int Fuellung { get; set; }
     /// <summary>rand (einfarbiger Hintergrund, ohne KI), ki-schnell (U²-Net klein), ki-genau (IS-Net).</summary>
     public string Methode { get; set; } = "rand";
@@ -112,12 +112,18 @@ public static class Produktfoto
 
     public static ShopVorgabe VorgabeOf(string id) => Vorgaben.FirstOrDefault(v => v.Id == id) ?? Vorgaben[0];
 
+    /// <summary>T-0820i: Höchste Füllung in Prozent. Darüber stünde das Motiv (mit Schatten) fast bündig am Rand.</summary>
+    public const int FuellungMax = 94;
+
+    /// <summary>T-0820i: Mindestabstand von Motiv und Schatten zu jeder Bildkante, als Anteil der jeweiligen Bildseite. Das Produkt steht nie bündig am Rand.</summary>
+    public const double RandMin = 0.03;
+
     /// <summary>Wirksame Vorgabe: bei „eigen“ die eigenen Maße und das eigene Format; Füllung ggf. überschrieben.</summary>
     public static ShopVorgabe Wirksam(FotoEinstellung e)
     {
         var v = VorgabeOf(e.Vorgabe);
         if (v.Id == "eigen") v = v with { Breite = Math.Clamp(e.EigenBreite, 100, 10000), Hoehe = Math.Clamp(e.EigenHoehe, 100, 10000), Format = e.EigenFormat == "jpg" ? "jpg" : "png" };
-        if (e.Fuellung is >= 50 and <= 98) v = v with { Fuellung = e.Fuellung / 100.0 };
+        if (e.Fuellung is >= 50 and <= 98) v = v with { Fuellung = Math.Min(e.Fuellung, FuellungMax) / 100.0 }; // ältere Dokumente mit 95–98 % gelten als 94 %
         return v;
     }
 
@@ -277,16 +283,15 @@ public static class Produktfoto
     // ---------- Zusammensetzen ----------
 
     /// <summary>Freigestelltes Motiv auf die Vorgabe setzen: Motiv (Rahmen der Maske) so groß, dass seine längere Seite <c>Fuellung</c> der
-    /// passenden Bildseite einnimmt, mittig; Hintergrund aus der Einstellung; Schatten „weich“ (versetzt, weichgezeichnet) oder „boden“ (Ellipse unter dem Motiv).</summary>
+    /// passenden Bildseite einnimmt, mittig; Hintergrund aus der Einstellung; Schatten „weich“ (versetzt, weichgezeichnet) oder „boden“ (Ellipse unter dem Motiv).
+    /// T-0820i: Motiv und sichtbarer Schatten halten zu jeder Kante mindestens <see cref="RandMin"/> Abstand (<see cref="Einpassen"/>).</summary>
     public static Rgba Zusammensetzen(Rgba foto, byte[] maske, FotoEinstellung e)
     {
         var v = Wirksam(e);
         if (maske.Length != foto.W * foto.H) throw new ArgumentException("Maske und Foto sind nicht gleich groß.");
         var box = Rahmen(maske, foto.W, foto.H) ?? throw new InvalidOperationException("Im Foto wurde kein Motiv gefunden – bei „Einfarbiger Hintergrund“ die Toleranz kleiner stellen oder das KI-Freistellen wählen.");
         int W = v.Breite, H = v.Hoehe;
-        var scale = Math.Min(W * v.Fuellung / box.W, H * v.Fuellung / box.H);
-        int sw = Math.Max(1, (int)Math.Round(box.W * scale)), sh = Math.Max(1, (int)Math.Round(box.H * scale));
-        int ox = (W - sw) / 2, oy = (H - sh) / 2;
+        var (scale, sw, sh, ox, oy) = Einpassen(box.W, box.H, W, H, v.Fuellung, e.Schatten, Math.Clamp(e.SchattenStaerke, 0, 100) / 100f);
         // Motiv mit Alpha skaliert (bilinear)
         var mot = new float[sw * sh * 4];
         for (var y = 0; y < sh; y++)
@@ -356,6 +361,51 @@ public static class Produktfoto
             }
         }
         return outp;
+    }
+
+    /// <summary>T-0820i: Sichtbare Ausdehnung des Schattens über das Motiv hinaus (links, oben, rechts, unten in Pixeln) – dieselben Formeln wie beim Zeichnen.
+    /// „Sichtbar“ heißt: mindestens 8 von 255 Stufen dunkler als der Hintergrund.</summary>
+    public static (double L, double T, double R, double B) SchattenRand(int sw, int sh, int W, int H, string schatten, float staerke)
+    {
+        if (schatten == "kein" || staerke <= 0) return (0, 0, 0, 0);
+        if (schatten == "weich")
+        {
+            double dx = Math.Round(W * 0.012), dy = Math.Round(H * 0.018), r = 2 * Math.Max(2, W / 120); // zweimal weichgezeichnet
+            return (Math.Max(0, r - dx), Math.Max(0, r - dy), dx + r, dy + r);
+        }
+        // „boden“: Ellipse exp(-2.2 q), sichtbar bis q = ln(255 · Stärke / 8) / 2.2
+        var qv = Math.Clamp(Math.Log(255 * staerke / 8.0) / 2.2, 0, 1.6);
+        double rx = sw * 0.46, ry = Math.Max(3, Math.Min(sh * 0.06, H * 0.03)), blur = Math.Max(1, W / 300);
+        var seit = Math.Max(0, rx * Math.Sqrt(qv) + blur - sw / 2.0);
+        var unten = Math.Max(0, -Math.Max(2, sh * 0.01) + ry * Math.Sqrt(qv) + blur);
+        return (seit, 0, seit, unten);
+    }
+
+    /// <summary>T-0820i: Größe und Lage des Motivs. Erst füllt die längere Seite <paramref name="fuellung"/> der Bildseite (Shop-Vorgabe), mittig.
+    /// Ragen Motiv oder Schatten dann näher als <see cref="RandMin"/> an eine Kante, wird erst verschoben und, wenn das nicht reicht, verkleinert.
+    /// Ergebnis: Maßstab, Motivgröße und linke obere Ecke im Zielbild.</summary>
+    public static (double Scale, int Sw, int Sh, int Ox, int Oy) Einpassen(int boxW, int boxH, int W, int H, double fuellung, string schatten, float staerke)
+    {
+        if (boxW <= 0 || boxH <= 0) throw new ArgumentException("Leerer Motivrahmen.");
+        double mx = Math.Ceiling(W * RandMin), my = Math.Ceiling(H * RandMin);
+        var scale = Math.Min(W * Math.Min(fuellung, FuellungMax / 100.0) / boxW, H * Math.Min(fuellung, FuellungMax / 100.0) / boxH);
+        for (var i = 0; i < 8; i++)
+        {
+            double sw0 = boxW * scale, sh0 = boxH * scale;
+            var (l, t, r, b) = SchattenRand((int)Math.Round(sw0), (int)Math.Round(sh0), W, H, schatten, staerke);
+            double needW = l + sw0 + r, needH = t + sh0 + b, availW = W - 2 * mx, availH = H - 2 * my;
+            if (needW <= availW + 0.5 && needH <= availH + 0.5) break;
+            scale *= Math.Min(availW / needW, availH / needH) * 0.999;
+        }
+        int sw = Math.Max(1, (int)Math.Round(boxW * scale)), sh = Math.Max(1, (int)Math.Round(boxH * scale));
+        int ox = (W - sw) / 2, oy = (H - sh) / 2;
+        var (sl, st, sr, sb) = SchattenRand(sw, sh, W, H, schatten, staerke);
+        // verschieben, falls der Schatten an einer Seite über den Mindestabstand ragt (das Motiv selbst bleibt so mittig wie möglich)
+        if (ox + sw + sr > W - mx) ox = (int)Math.Floor(W - mx - sw - sr);
+        if (ox - sl < mx) ox = (int)Math.Ceiling(mx + sl);
+        if (oy + sh + sb > H - my) oy = (int)Math.Floor(H - my - sh - sb);
+        if (oy - st < my) oy = (int)Math.Ceiling(my + st);
+        return (scale, sw, sh, ox, oy);
     }
 
     static void Sample(Rgba img, byte[] m, double fx, double fy, out float r, out float g, out float b, out float a)
