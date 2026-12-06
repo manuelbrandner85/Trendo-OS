@@ -2304,3 +2304,55 @@ stammbaum-programm (Dokument): prog-export-png
 stammbaum-programm (Dokument): prog-level-einfach
 stammbaum-programm (Dokument): prog-level-erweitert
 stammbaum-programm (Dokument): prog-level-profi
+# T-0820a (06.12.2026): Mahnungen, Belege & Spesen, Preise kalkulieren – wie Nachhilfe/Stammbaum: Stufenumschalter, Inspektor-Einstellungen (Absender, Basiszins, Stufen, Pauschalen, Mindestmarge) über „Mehr Werkzeuge“ bzw. die Stufe; Zusatzexporte (CSV, DATEV) über „Datei ▸ Exportieren“
+mahnungen-programm: prog-level-einfach
+mahnungen-programm: prog-level-erweitert
+mahnungen-programm: prog-level-profi
+mahnungen-programm (Dokument): mn-a-bank
+mahnungen-programm (Dokument): mn-a-email
+mahnungen-programm (Dokument): mn-a-iban
+mahnungen-programm (Dokument): mn-a-name
+mahnungen-programm (Dokument): mn-a-plzort
+mahnungen-programm (Dokument): mn-a-strasse
+mahnungen-programm (Dokument): mn-basiszins
+mahnungen-programm (Dokument): mn-pauschale
+mahnungen-programm (Dokument): mn-stand
+mahnungen-programm (Dokument): mn-stufe-0-gebuehr
+mahnungen-programm (Dokument): mn-stufe-0-name
+mahnungen-programm (Dokument): mn-stufe-0-tage
+mahnungen-programm (Dokument): mn-stufe-0-text
+mahnungen-programm (Dokument): mn-stufe-1-gebuehr
+mahnungen-programm (Dokument): mn-stufe-1-name
+mahnungen-programm (Dokument): mn-stufe-1-tage
+mahnungen-programm (Dokument): mn-stufe-1-text
+mahnungen-programm (Dokument): mn-stufe-2-gebuehr
+mahnungen-programm (Dokument): mn-stufe-2-name
+mahnungen-programm (Dokument): mn-stufe-2-tage
+mahnungen-programm (Dokument): mn-stufe-2-text
+mahnungen-programm (Dokument): mn-zinsen
+mahnungen-programm (Dokument): prog-level-einfach
+mahnungen-programm (Dokument): prog-level-erweitert
+mahnungen-programm (Dokument): prog-level-profi
+preise-programm: prog-level-einfach
+preise-programm: prog-level-erweitert
+preise-programm: prog-level-profi
+preise-programm (Dokument): pr-f-notiz
+preise-programm (Dokument): pr-mindestmarge
+preise-programm (Dokument): prog-export-csv
+preise-programm (Dokument): prog-level-einfach
+preise-programm (Dokument): prog-level-erweitert
+preise-programm (Dokument): prog-level-profi
+spesen-programm: prog-level-einfach
+spesen-programm: prog-level-erweitert
+spesen-programm: prog-level-profi
+spesen-programm (Dokument): prog-export-datev
+spesen-programm (Dokument): prog-level-einfach
+spesen-programm (Dokument): prog-level-erweitert
+spesen-programm (Dokument): prog-level-profi
+spesen-programm (Dokument): sp-kmmotor
+spesen-programm (Dokument): sp-kmpkw
+spesen-programm (Dokument): sp-person
+spesen-programm (Dokument): sp-stand
+spesen-programm (Dokument): sp-tag24
+spesen-programm (Dokument): sp-tag8
+spesen-programm (Dokument): sp-zeitraum

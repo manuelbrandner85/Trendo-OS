@@ -36,6 +36,7 @@ public class T0820aGeld_Ui
     static string Plan(string action, JsonObject args) => new JsonObject { ["steps"] = new JsonArray(new JsonObject { ["action"] = action, ["args"] = args }) }.ToJsonString();
     static async Task Until(Func<bool> ok, int ms = 10000) { for (var i = 0; i < ms / 20 && !ok(); i++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(20); } Assert.True(ok()); }
     static void Tap(MainWindow w, string name) { var b = w.Find<Button>(name); b.BringIntoView(); Settle(); RealClick(w, b); Settle(); }
+    static bool BelegBild(MainWindow w) => Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(w).OfType<Border>().Any(b => b.Name == "sp-bild");
     static string Hash(string f) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f))).ToLowerInvariant();
 
     /// <summary>Tippen wie eine Person: Text setzen, dann verlässt der Fokus das Feld (übernimmt).</summary>
@@ -289,7 +290,7 @@ public class T0820aGeld_Ui
             var x = Assert.Single(MainWindow.SpBuch(d).Belege);
             Assert.Equal(58.47m, x.Brutto); Assert.Equal("2026-11-05", x.Datum); Assert.Equal(19m, x.Satz); Assert.Equal("Tankstelle Beispiel", x.Haendler); Assert.Equal("Fahrtkosten", x.Kategorie);
             Assert.Contains("Text aus dem PDF", w.ProgramMessage(SK));
-            Assert.Equal(h, Hash(bon)); Assert.True(File.Exists(x.Datei)); Assert.NotEqual(Path.GetFullPath(bon), Path.GetFullPath(x.Datei));
+            Assert.Equal(h, Hash(bon)); Assert.Equal(Path.GetFileName(x.Datei), x.Datei); var xd = w.SpBelegDatei(x); Assert.NotNull(xd); Assert.True(File.Exists(xd)); Assert.NotEqual(Path.GetFullPath(bon), Path.GetFullPath(xd!));
             Assert.Equal("58,47", w.Find<TextBox>("sp-f-brutto").Text);
             // Händler korrigieren (ein Rückgängig-Schritt)
             var hist = d.History.Count;
@@ -335,9 +336,9 @@ public class T0820aGeld_Ui
             Tap(w, "prog-cmd-sp-datei");
             for (var i = 0; i < 500 && (MainWindow.SpBuch(d).Belege.Count == 0 || w.SpBusy > 0); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
             var x = Assert.Single(MainWindow.SpBuch(d).Belege);
-            Assert.Equal("hand", x.Quelle); Assert.Equal(0m, x.Brutto); Assert.True(File.Exists(x.Datei));
+            Assert.Equal("hand", x.Quelle); Assert.Equal(0m, x.Brutto); Assert.True(w.SpBelegDatei(x) is { } xd && File.Exists(xd));
             Assert.Contains("Tesseract", w.ProgramMessage(SK)); Assert.Contains("von Hand", w.ProgramMessage(SK));
-            Assert.NotNull(w.TryFind<Border>("sp-bild"));
+            Assert.True(BelegBild(w)); // genau „sp-bild“ (TryFind sucht nach Anfang und fände auch „sp-bild-leer“)
             // falscher Dateityp: verständliche Meldung, kein Beleg
             var txt = Path.Combine(root, "notiz.txt"); File.WriteAllText(txt, "x");
             w.PickOverride = _ => Task.FromResult<string[]?>([txt]);
@@ -469,6 +470,46 @@ public class T0820aGeld_Ui
             Assert.Equal(vorher, w.ProgramActive(PK)!.Data.ToJsonString());
         }
         finally { MainWindow.AssistStepDelayMs = 140; w.KiBackendsOverride = null; w.Close(); }
+    }
+
+    // ===================================================================== Sicherheit (Prüfung der Hauptsitzung)
+
+    [AvaloniaFact(DisplayName = "T-0820a Sicherheit Spesen: Belegpfad aus dem Dokument – Netz-, Geräte- und fremde Pfade werden weder angezeigt noch geöffnet; ein Dateiname im Belege-Ordner geht")]
+    public void Spesen_fremder_pfad_abgelehnt()
+    {
+        var (w, _, root) = Ui.Open(); MainWindow.GeldHeute = Heute; MainWindow.SpesenWerkzeugOverride = _ => null;
+        try
+        {
+            var d = Open(w, SK, "leer", UserLevel.Profi);
+            var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+            var draussen = Path.Combine(root, "draußen Beleg.png"); File.WriteAllBytes(draussen, png); // echtes Bild AUSSERHALB des Belege-Ordners
+            void Setze(string datei)
+            {
+                var b = MainWindow.SpBuch(d);
+                var x = b.Belege.Count > 0 ? b.Belege[0] : Spesen.NeuerBeleg(b, new DateOnly(2026, 11, 5));
+                x.Haendler = "Beispiel Markt"; x.Brutto = 12.5m; x.Datei = datei;
+                d.ReplaceData(Spesen.Json(b).ToJsonString()); w.Show(SK); Settle();
+            }
+            foreach (var fremd in new[] { @"\\server\freigabe\beleg.png", @"\\?\" + draussen, @"\\.\" + draussen, "//server/freigabe/beleg.png", draussen, @"..\..\..\draußen Beleg.png", "beleg.png:strom", "NUL.png" })
+            {
+                Setze(fremd);
+                var x = MainWindow.SpBuch(d).Belege[0];
+                Assert.Null(w.SpBelegDatei(x));
+                Assert.True(!BelegBild(w), "Bild geladen bei " + fremd + " – Datei im Dokument: " + MainWindow.SpBuch(d).Belege[0].Datei); // kein Bild aus einem fremden Ort geladen
+                var texte = w.GetLogicalTexts().ToList();
+                Assert.Contains(texte, t => t.Contains("nicht im Belege-Ordner"));
+                Assert.Contains(texte, t => t.Contains("aus Sicherheitsgründen")); // Prüfhinweis, verständlich
+            }
+            // erlaubt: nur der Dateiname, aufgelöst im Ordner „Spesen/Belege“ (auch mit Umlauten und langem Namen)
+            var name = "Quittung Bäckerei Müller " + new string('x', 180) + ".png";
+            Setze(name);
+            var ok = MainWindow.SpBuch(d).Belege[0];
+            var pfad = w.SpBelegDatei(ok); Assert.NotNull(pfad);
+            File.WriteAllBytes(pfad!, png); w.Show(SK); Settle();
+            Assert.True(BelegBild(w));
+            Assert.EndsWith(Path.Combine("Spesen", "Belege", name), pfad);
+        }
+        finally { MainWindow.SpesenWerkzeugOverride = null; MainWindow.GeldHeute = null; w.Close(); }
     }
 
     // ===================================================================== Echtlauf

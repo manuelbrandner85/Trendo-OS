@@ -111,13 +111,13 @@ public partial class MainWindow
         try
         {
             var ablage = Path.Combine(WorkFolder(Path.Combine("Spesen", "Belege")), $"{GeldTag:yyyy-MM-dd}-{Guid.NewGuid().ToString("N")[..6]}{ext}");
-            File.Copy(file, ablage);
+            File.Copy(file, UserFile(ablage)); // Rechte des Profils (Kinderprofil: nur freigegebene Ordner)
             var tess = SpWerkzeug("tesseract");
             var (text, wie) = await Task.Run(() => SpErkennen(ablage, ext, tess));
             if (!ProgramDocs(SpesenKey).Contains(d)) { _progMsg[SpesenKey] = $"Die Abrechnung „{d.Title}“ wurde geschlossen, während „{Path.GetFileName(file)}“ gelesen wurde – nichts übernommen."; Show(SpesenKey); return null; }
             var v = Spesen.AusText(text);
             var b = SpBuch(d); var x = Spesen.NeuerBeleg(b, v.Datum ?? GeldTag);
-            x.Datei = ablage; x.Erkannt = text.Length > 4000 ? text[..4000] : text; x.Quelle = text.Length > 0 ? wie : "hand";
+            x.Datei = Path.GetFileName(ablage); x.Erkannt = text.Length > 4000 ? text[..4000] : text; x.Quelle = text.Length > 0 ? wie : "hand";
             if (v.Betrag is { } bt) x.Brutto = bt; if (v.Satz is { } s) x.Satz = s; if (v.Haendler is { } h) x.Haendler = h; if (v.Kategorie is { } k) x.Kategorie = k;
             SpSpeichern(d, b, "Beleg aus " + Path.GetFileName(file)); _spSel[d.Id] = x.Id; _spMode[d.Id] = 0;
             var fehlt = new List<string>(); if (v.Datum is null) fehlt.Add("Datum"); if (v.Betrag is null) fehlt.Add("Betrag"); if (v.Haendler is null) fehlt.Add("Händler");
@@ -366,7 +366,7 @@ public partial class MainWindow
         Properties = SpProperties,
         Status = d =>
         {
-            var b = SpBuch(d); var s = Spesen.Summe(b); var p = Spesen.Pruefen(b).Count;
+            var b = SpBuch(d); var s = Spesen.Summe(b); var p = Spesen.Pruefen(b, SpBelegOrdner).Count;
             return $"{b.Belege.Count} Belege · {b.Reisen.Count} Reisen · zu erstatten {BizJson.Euro(s.Erstattung)} · Vorsteuer {BizJson.Euro(s.Vorsteuer)}" + (p > 0 ? $" · {p} Hinweis(e)" : " · alles geprüft");
         },
         Help = "Belege: Foto, Scan oder PDF hinzufügen oder hierher ziehen. Trendo kopiert die Datei in den Ordner „Spesen/Belege“, richtet Fotos aus und liest den Text mit Tesseract auf diesem PC (ohne Internet). "
@@ -384,7 +384,7 @@ public partial class MainWindow
         var bar = new WrapPanel { Name = "sp-modes", Margin = new Thickness(0, 0, 0, Raster.A8) };
         for (var i = 0; i < SpModes.Length; i++)
         {
-            var ii = i; var count = i switch { 0 => b.Belege.Count, 1 => b.Reisen.Count, _ => Spesen.Pruefen(b).Count };
+            var ii = i; var count = i switch { 0 => b.Belege.Count, 1 => b.Reisen.Count, _ => Spesen.Pruefen(b, SpBelegOrdner).Count };
             var btn = new Button { Name = "sp-mode-" + i, Content = i == 2 ? (count > 0 ? $"Abrechnung · {count} Hinweis(e)" : "Abrechnung") : $"{SpModes[i]} ({count})", Padding = new Thickness(14, 5), Margin = new Thickness(0, 0, 6, 0),
                 Background = i == mode ? GeldWahl : Brushes.Transparent, BorderBrush = i == mode ? Accent : GeldLinie, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Raster.EckeKlein) };
             AutomationProperties.SetName(btn, SpModes[i]);
@@ -401,7 +401,7 @@ public partial class MainWindow
 
     Control SpBelegeView(ProgramDocument d, SpesenBuch b)
     {
-        var sel = SpBeleg(d); var hinweise = Spesen.Pruefen(b);
+        var sel = SpBeleg(d); var hinweise = Spesen.Pruefen(b, SpBelegOrdner);
         var left = new StackPanel { Name = "sp-liste", Spacing = 2 };
         left.Children.Add(H("Belege", Schrift.Zwischentitel));
         if (b.Belege.Count == 0) left.Children.Add(P("Noch kein Beleg. Oben „Beleg hinzufügen“ – oder Fotos und PDFs hierher ziehen.", Muted));
@@ -415,14 +415,14 @@ public partial class MainWindow
                 Background = x.Id == sel?.Id ? GeldWahl : Brushes.Transparent, BorderBrush = x.Id == sel?.Id ? Accent : Brushes.Transparent, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Raster.EckeKlein),
                 Content = new StackPanel { Spacing = 1, Children = {
                     new DockPanel { Children = {
-                        new TextBlock { [DockPanel.DockProperty] = Avalonia.Controls.Dock.Right, Text = BizJson.Euro(x.Brutto), Foreground = Text, FontSize = Schrift.Text },
+                        new TextBlock { [DockPanel.DockProperty] = Avalonia.Controls.Dock.Right, Text = BizJson.Euro(x.Brutto), Foreground = Text, FontSize = Schrift.Text, Margin = new Thickness(Raster.A12, 0, 0, 0) },
                         new TextBlock { Text = x.Haendler.Length > 0 ? x.Haendler : "(ohne Händler)", Foreground = Text, FontSize = Schrift.Text, TextTrimming = TextTrimming.CharacterEllipsis } } },
                     new TextBlock { Text = $"{BizJson.TextOf(x.Datum)} · {x.Kategorie}" + (warn ? " · bitte prüfen" : ""), Foreground = warn ? K4Warn : Muted, FontSize = Schrift.Hilfe } } },
             };
             AutomationProperties.SetName(row, $"{x.Haendler}, {BizJson.Euro(x.Brutto)}, {BizJson.TextOf(x.Datum)}, {x.Kategorie}" + (warn ? ", bitte prüfen" : ""));
             row.Click += (_, _) => { _spSel[d.Id] = xid; Show(SpesenKey); };
             row.ContextMenu = BueroMenu(SpesenKey, "sp-item-menu-" + idx, () => _spSel[d.Id] = xid,
-                ("sp-m-oeffnen", "Belegdatei öffnen", () => SpOeffnen(x), x.Datei.Length > 0 && File.Exists(x.Datei)),
+                ("sp-m-oeffnen", "Belegdatei öffnen", () => SpOeffnen(x), SpBelegDatei(x) is { } dx && File.Exists(dx)),
                 ("sp-m-firma", x.Zahlart == "Firmenkonto" ? "Privat ausgelegt" : "Vom Firmenkonto bezahlt", () => SpBelegFeld(d, "zahlart", x.Zahlart == "Firmenkonto" ? "privat ausgelegt" : "Firmenkonto"), true),
                 ("-", "", () => { }, true),
                 ("sp-m-del", "Beleg löschen", () => SpBelegLoeschen(d, xid), true));
@@ -436,11 +436,19 @@ public partial class MainWindow
         return grid;
     }
 
+    /// <summary>Ordner der Belegkopien (Datenordner des Profils).</summary>
+    string SpBelegOrdner => WorkFolder(Path.Combine("Spesen", "Belege"));
+
+    /// <summary>Sicherheitsprüfung T-0820a: Pfad der Belegdatei nur über <see cref="Spesen.BelegPfad"/> – nie ein Netz-, Geräte- oder fremder Pfad aus dem Dokument.
+    /// Null, wenn keine Datei eingetragen ist oder der Eintrag abgelehnt wird; vor jedem Dateizugriff aufrufen.</summary>
+    public string? SpBelegDatei(SpesenBeleg x) => Spesen.BelegPfad(x.Datei, SpBelegOrdner);
+
     void SpOeffnen(SpesenBeleg x)
     {
-        if (x.Datei.Length == 0 || !File.Exists(x.Datei)) throw new InvalidOperationException("Die Belegdatei ist nicht mehr da.");
-        if (Path.GetExtension(x.Datei).Equals(".pdf", StringComparison.OrdinalIgnoreCase)) { OpenPdf(x.Datei); Show("pdf"); }
-        else _progMsg[SpesenKey] = "Belegbild: " + x.Datei;
+        if (x.Datei.Length > 0 && SpBelegDatei(x) is null) throw new InvalidOperationException("Die Belegdatei liegt nicht im Ordner „Spesen/Belege“ – Trendo öffnet sie aus Sicherheitsgründen nicht. Bitte den Beleg neu hinzufügen.");
+        if (SpBelegDatei(x) is not { } pfad || !File.Exists(pfad)) throw new InvalidOperationException("Die Belegdatei ist nicht mehr da.");
+        if (Path.GetExtension(pfad).Equals(".pdf", StringComparison.OrdinalIgnoreCase)) { OpenPdf(pfad); Show("pdf"); }
+        else _progMsg[SpesenKey] = "Belegbild: " + pfad;
     }
 
     Control SpBelegDetail(ProgramDocument d, SpesenBuch b, SpesenBeleg x, List<string> hinweise)
@@ -449,20 +457,21 @@ public partial class MainWindow
         var cols = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,16,*") };
         // Belegbild
         Control bild;
-        if (x.Datei.Length > 0 && File.Exists(x.Datei) && SpBildExt.Contains(Path.GetExtension(x.Datei).ToLowerInvariant()))
+        var pfad = SpBelegDatei(x); var da = pfad is not null && File.Exists(pfad);
+        if (da && SpBildExt.Contains(Path.GetExtension(pfad!).ToLowerInvariant()))
         {
             try
             {
-                using var fs = File.OpenRead(x.Datei);
+                using var fs = File.OpenRead(pfad!);
                 var bmp = Avalonia.Media.Imaging.Bitmap.DecodeToWidth(fs, 560);
                 bild = new Border { Name = "sp-bild", Width = 280, MaxHeight = 420, BorderBrush = GeldLinie, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Raster.EckeKlein), ClipToBounds = true,
                     Child = new Image { Source = bmp, Stretch = Stretch.Uniform } };
-                AutomationProperties.SetName(bild, "Belegbild " + Path.GetFileName(x.Datei));
+                AutomationProperties.SetName(bild, "Belegbild " + Path.GetFileName(pfad));
             }
             catch (Exception ex) when (ex is IOException or ArgumentException or NotSupportedException) { bild = P("Das Belegbild lässt sich nicht anzeigen: " + ex.Message, K4Warn); }
         }
         else bild = new Border { Name = "sp-bild-leer", Width = 280, Height = 200, BorderBrush = GeldLinie, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Raster.EckeKlein),
-            Child = new TextBlock { Text = x.Datei.Length > 0 ? (File.Exists(x.Datei) ? "PDF-Beleg – Rechtsklick links: öffnen" : "Belegdatei fehlt") : "Kein Belegbild.\nFoto, Scan oder PDF hierher ziehen.", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(Raster.A12) } };
+            Child = new TextBlock { Text = x.Datei.Length > 0 ? (pfad is null ? "Belegdatei liegt nicht im Belege-Ordner – nicht geöffnet" : da ? "PDF-Beleg – Rechtsklick links: öffnen" : "Belegdatei fehlt") : "Kein Belegbild.\nFoto, Scan oder PDF hierher ziehen.", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(Raster.A12) } };
         cols.Children.Add(bild);
 
         var form = new StackPanel { Spacing = 4 };
@@ -589,7 +598,7 @@ public partial class MainWindow
 
     Control SpAbrechnungView(ProgramDocument d, SpesenBuch b)
     {
-        var s = Spesen.Summe(b); var p = Spesen.Pruefen(b);
+        var s = Spesen.Summe(b); var p = Spesen.Pruefen(b, SpBelegOrdner);
         var sp = new StackPanel { Name = "sp-abrechnung", Spacing = Raster.A8, MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left };
         var kopf = new WrapPanel();
         kopf.Children.Add(GeldKennzahl("sp-k-erstattung", "Zu erstatten", BizJson.Euro(s.Erstattung)));
@@ -631,7 +640,7 @@ public partial class MainWindow
     Control SpProperties(ProgramDocument d)
     {
         var b = SpBuch(d); var s = b.Saetze;
-        var sp = new StackPanel { Spacing = 6, Width = 300 };
+        var sp = new StackPanel { Spacing = 6 };
         sp.Children.Add(H("Abrechnung", Schrift.Zwischentitel));
         sp.Children.Add(GeldBeschriftet("Person", GeldFeld(SpesenKey, "sp-person", b.Person, "Name der Person", v => SpEinstellung(d, "person", v))));
         sp.Children.Add(GeldBeschriftet("Zeitraum", GeldFeld(SpesenKey, "sp-zeitraum", b.Zeitraum, "Zeitraum, z. B. November 2026", v => SpEinstellung(d, "zeitraum", v))));

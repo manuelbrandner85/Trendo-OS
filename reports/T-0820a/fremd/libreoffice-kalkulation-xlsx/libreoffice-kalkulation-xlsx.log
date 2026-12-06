@@ -1,0 +1,17 @@
+# T-0820a Fremdformat libreoffice-kalkulation-xlsx – 2026-12-06 06:10:34 +01:00
+Datei trendo-kalkulation.xlsx: 5976 Bytes, SHA-256 3b710d0188d3161bacae9e1e7fb2a195ea93842357c915cac24cfe05490c8f55
+$ LibreOffice öffnet Kalkulation Holztisch.xlsx und schreibt jedes Blatt als CSV
+  soffice.com -env:UserInstallation=file:///C:/Users/<user>/AppData/Local/Temp/trendo-t0820a-fremd/preise-bec143/lo-profil --headless --norestore --nolockcheck --convert-to "csv:Text - txt - csv (StarCalc):59,34,76,1,,1031,false,true,false,false,false,-1" --outdir C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\preise-bec143\lo-aus-xlsx "C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\preise-bec143\Kalkulation Holztisch.xlsx"
+Exit 0
+convert C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\preise-bec143\Kalkulation Holztisch.xlsx as a Calc document using filter : Text - txt - csv (StarCalc):59,34,76,1,,1031,false,true,false,false,false,-1
+Writing sheet Holztisch Standard -> C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\preise-bec143\lo-aus-xlsx\Kalkulation Holztisch-Holztisch Standard.csv
+Writing sheet Holztisch Eiche -> C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\preise-bec143\lo-aus-xlsx\Kalkulation Holztisch-Holztisch Eiche.csv
+Writing sheet Vergleich -> C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\preise-bec143\lo-aus-xlsx\Kalkulation Holztisch-Vergleich.csv
+  eigene Prozesse (6): PID 14580 conhost.exe: C:\Windows\System32\conhost.exe; PID 35976 soffice.com: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-b27c41\libreoffice\program\soffice.com; PID 45688 soffice.bin: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-b27c41\libreoffice\program\soffice.bin; PID 57820 soffice.bin: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-b27c41\libreoffice\program\soffice.bin; PID 59684 opencltest.exe: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-b27c41\libreoffice\program\opencltest.exe; PID 63464 conhost.exe: C:\Windows\System32\conhost.exe
+Original: unverändert. Trendo-Werkzeugordner (LibreOffice-Original): 15933 Einträge, keiner geändert, keiner neu, keiner fehlt. In der Kopie hat LibreOffice bisher 2 Einträge angelegt/geändert/entfernt: program\opencl, share\uno_packages\cache.
+Datei libreoffice-Kalkulation Holztisch-Holztisch Eiche.csv: 798 Bytes, SHA-256 dfad6e6e05119fc3ebdcf70cd6da280d75dc29ea0640ca02b687929d3a953ce0
+Datei libreoffice-Kalkulation Holztisch-Holztisch Standard.csv: 796 Bytes, SHA-256 8d7e8fa04bf9264481e6704964d3f835fe1ca8a771747e9ea890aaf1026c73f1
+Datei libreoffice-Kalkulation Holztisch-Vergleich.csv: 200 Bytes, SHA-256 e61532f9622bed5b3abd0705a19a6db451e427da4366ca7bb681228f3ca9c365
+Calc „Holztisch Standard“: = Selbstkosten 626,48, = Listenpreis netto 767,13, = Listenpreis brutto 912,88, Gewinnschwelle (Stück) 50
+Calc „Holztisch Eiche“: = Selbstkosten 865,35, = Listenpreis netto 1087,49, = Listenpreis brutto 1294,11, Gewinnschwelle (Stück) 36
+ERGEBNIS: BESTANDEN

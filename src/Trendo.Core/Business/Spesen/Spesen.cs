@@ -6,8 +6,9 @@ using System.Text.RegularExpressions;
 namespace Trendo.Core.Business;
 
 // ===================== STUDIO-EXPENSE-01 „Belege & Spesen“ (T-0820a, Etappe 0.9.138 Business & Geld) =====================
-// Clean-Room nach der Arbeitsweise von Circula (Hauptvorbild: deutsches Reisekostenrecht, Pauschalen, DATEV-Export), Expensify (Belegfoto mit Auslesen,
-// Regelprüfung) und lexware office (Belegerfassung) – nur Vorbild, kein Code, keine Texte. Werte mit Stand und Quelle, einstellbar. Keine Steuerberatung.
+// Clean-Room nach der Arbeitsweise von Pleo (Hauptvorbild: Verpflegungs- und Kilometerpauschale), Candis und Circula (Belegerfassung, DATEV-Export),
+// Lexware Office (Beleg-Upload) und SAP Concur (Regelprüfung) – nur Vorbild, kein Code, keine Texte (Analyse docs/claude/vorbilder/spesen-pleo-candis.md).
+// Werte mit Stand und Quelle, einstellbar. Keine Steuerberatung.
 
 /// <summary>Ein Beleg (Quittung, Rechnung). Betrag brutto; Steuersatz 19/7/0 %.</summary>
 public sealed class SpesenBeleg
@@ -21,7 +22,8 @@ public sealed class SpesenBeleg
     /// <summary>„privat ausgelegt“ (wird erstattet) oder „Firmenkonto“ (nur Nachweis).</summary>
     public string Zahlart { get; set; } = "privat ausgelegt";
     public string Notiz { get; set; } = "";
-    /// <summary>Kopie des Belegs im Datenordner (Foto, PDF, Scan) – leer = noch keine Datei.</summary>
+    /// <summary>Kopie des Belegs im Ordner „Spesen/Belege“ (Foto, PDF, Scan) – nur der Dateiname; leer = noch keine Datei. Geöffnet wird sie
+    /// ausschließlich über <see cref="Spesen.BelegPfad"/> (ältere Dokumente mit vollem Pfad gehen, solange er im Belege-Ordner liegt).</summary>
     public string Datei { get; set; } = "";
     /// <summary>Erkannter Text (Texterkennung) – nur zur Ansicht.</summary>
     public string Erkannt { get; set; } = "";
@@ -153,15 +155,50 @@ public static partial class Spesen
         return new(kat, verpf, fahrt, b.Belege.Sum(Vorsteuer), privat + verpf + fahrt, b.Belege.Where(x => x.Zahlart != "privat ausgelegt").Sum(x => x.Brutto));
     }
 
-    /// <summary>Prüfungen wie in Spesen-Programmen: fehlende Datei, Doppelte, Bewirtung ohne Anlass/Teilnehmer, Beträge über der Kleinbetragsgrenze, Reisen ohne Zeiten.</summary>
-    public static List<(string Id, string Text)> Pruefen(SpesenBuch b)
+    static readonly string[] Geraetenamen = ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"];
+
+    /// <summary>Sicherheitsprüfung T-0820a: Die Belegdatei kommt aus dem Dokument (.tdoc) und darf nie auf ein Netzlaufwerk, ein Gerät oder einen Ort
+    /// außerhalb des Belege-Ordners zeigen. Abgelehnt (Ergebnis null, ohne jeden Dateizugriff): UNC- und Gerätepfade (\\server\…, \\?\…, \\.\…, auch mit /),
+    /// Doppelpunkt außer „C:\“ am Anfang (Datenströme, „C:datei“), ungültige Zeichen, Gerätenamen (CON, NUL, COM1 …), alles, was nach
+    /// <see cref="Path.GetFullPath(string)"/> nicht innerhalb von <paramref name="belegOrdner"/> liegt („..“), und ein Belege-Ordner im Netz.
+    /// Erlaubt: ein Dateiname (neue Belege speichern nur ihn) oder ein vollständiger lokaler Pfad innerhalb des Ordners (ältere Dokumente).</summary>
+    public static string? BelegPfad(string? datei, string? belegOrdner)
+    {
+        if (string.IsNullOrWhiteSpace(datei) || string.IsNullOrWhiteSpace(belegOrdner)) return null;
+        static bool Netz(string p) => p.Length >= 2 && (p[0] is '\\' or '/') && (p[1] is '\\' or '/');
+        var d = datei.Trim();
+        if (Netz(d) || Netz(belegOrdner.Trim())) return null;
+        if (d.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || d.Contains('*') || d.Contains('?')) return null;
+        var colon = d.IndexOf(':');
+        if (colon >= 0 && !(colon == 1 && char.IsAsciiLetter(d[0]) && d.Length > 2 && d[2] is '\\' or '/' && d.IndexOf(':', 2) < 0)) return null;
+        string full;
+        try
+        {
+            var root = Path.GetFullPath(belegOrdner.Trim()).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+            if (Netz(root)) return null;
+            full = Path.GetFullPath(Path.IsPathRooted(d) ? d : Path.Combine(root, d));
+            if (Netz(full) || !full.StartsWith(root, StringComparison.OrdinalIgnoreCase) || full.Length == root.Length) return null;
+        }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException or System.Security.SecurityException) { return null; }
+        var stamm = Path.GetFileNameWithoutExtension(full).TrimEnd(' ', '.').ToUpperInvariant();
+        if (Geraetenamen.Contains(stamm) || (stamm.Length == 4 && (stamm.StartsWith("COM") || stamm.StartsWith("LPT")) && char.IsAsciiDigit(stamm[3]))) return null;
+        return full;
+    }
+
+    /// <summary>Prüfungen wie in Spesen-Programmen: fehlende Datei, Doppelte, Bewirtung ohne Anlass/Teilnehmer, Beträge über der Kleinbetragsgrenze, Reisen ohne Zeiten.
+    /// Die Belegdatei wird nur über <see cref="BelegPfad"/> im <paramref name="belegOrdner"/> gesucht; ohne Ordner greift die Prüfung auf keine Datei zu.</summary>
+    public static List<(string Id, string Text)> Pruefen(SpesenBuch b, string? belegOrdner = null)
     {
         var res = new List<(string, string)>();
         foreach (var x in b.Belege)
         {
             var name = $"{BizJson.TextOf(x.Datum)} {x.Haendler}".Trim();
             if (x.Datei.Length == 0) res.Add((x.Id, $"„{name}“: Belegdatei fehlt (Foto, PDF oder Scan anhängen)."));
-            else if (!File.Exists(x.Datei)) res.Add((x.Id, $"„{name}“: Die Belegdatei ist nicht mehr da."));
+            else if (belegOrdner is not null)
+            {
+                if (BelegPfad(x.Datei, belegOrdner) is not { } pfad) res.Add((x.Id, $"„{name}“: Die Belegdatei liegt nicht im Ordner „Spesen/Belege“ – Trendo öffnet sie aus Sicherheitsgründen nicht. Bitte den Beleg neu hinzufügen."));
+                else if (!File.Exists(pfad)) res.Add((x.Id, $"„{name}“: Die Belegdatei ist nicht mehr da."));
+            }
             if (x.Brutto <= 0) res.Add((x.Id, $"„{name}“: Betrag fehlt."));
             if (BizJson.Datum(x.Datum) is null) res.Add((x.Id, $"„{name}“: Datum fehlt."));
             if (x.Kategorie == "Bewirtung" && (x.Anlass.Trim().Length == 0 || x.Teilnehmer.Trim().Length == 0)) res.Add((x.Id, $"„{name}“: Bei Bewirtung Anlass und Teilnehmer eintragen (§ 4 Abs. 5 Nr. 2 EStG)."));
@@ -232,13 +269,13 @@ public static partial class Spesen
     {
         var sb = new StringBuilder("Art;Datum;Händler/Zweck;Kategorie;Zahlart;Brutto;Steuersatz;Netto;Vorsteuer;Notiz\r\n");
         foreach (var x in b.Belege.OrderBy(x => x.Datum, StringComparer.Ordinal))
-            sb.Append(string.Join(";", "Beleg", BizJson.TextOf(x.Datum), BizJson.Csv(x.Haendler), BizJson.Csv(x.Kategorie), BizJson.Csv(x.Zahlart), x.Brutto.ToString("0.00", De), x.Satz.ToString("0.##", De),
-                Netto(x).ToString("0.00", De), Vorsteuer(x).ToString("0.00", De), BizJson.Csv((x.Notiz + (x.Kategorie == "Bewirtung" ? $" Anlass: {x.Anlass}; Teilnehmer: {x.Teilnehmer}" : "")).Trim()))).Append("\r\n");
+            sb.Append(string.Join(";", "Beleg", BizJson.TextOf(x.Datum), ExportZelle.Csv(x.Haendler), ExportZelle.Csv(x.Kategorie), ExportZelle.Csv(x.Zahlart), x.Brutto.ToString("0.00", De), x.Satz.ToString("0.##", De),
+                Netto(x).ToString("0.00", De), Vorsteuer(x).ToString("0.00", De), ExportZelle.Csv((x.Notiz + (x.Kategorie == "Bewirtung" ? $" Anlass: {x.Anlass}; Teilnehmer: {x.Teilnehmer}" : "")).Trim()))).Append("\r\n");
         foreach (var r in b.Reisen)
         {
             ReiseSumme? s = null; try { s = Reise(b, r); } catch (Exception e) when (e is FormatException or ArgumentException) { }
-            sb.Append(string.Join(";", "Verpflegung", BizJson.Csv(ZeitText(r.Beginn)), BizJson.Csv(r.Zweck + (r.Ziel.Length > 0 ? " – " + r.Ziel : "")), "Reisekosten", "Pauschale", (s?.Verpflegung ?? 0).ToString("0.00", De), "0", (s?.Verpflegung ?? 0).ToString("0.00", De), "0,00", BizJson.Csv($"{s?.Tage.Count ?? 0} Tag(e)"))).Append("\r\n");
-            if (r.Km > 0) sb.Append(string.Join(";", "Fahrt", BizJson.Csv(ZeitText(r.Beginn)), BizJson.Csv(r.Zweck), "Fahrtkosten", "Pauschale", Fahrt(r, b.Saetze).ToString("0.00", De), "0", Fahrt(r, b.Saetze).ToString("0.00", De), "0,00", BizJson.Csv($"{BizJson.Num(r.Km)} km × {(r.Fahrzeug == "pkw" ? b.Saetze.KmPkw : b.Saetze.KmMotor).ToString("0.00", De)} €"))).Append("\r\n");
+            sb.Append(string.Join(";", "Verpflegung", ExportZelle.Csv(ZeitText(r.Beginn)), ExportZelle.Csv(r.Zweck + (r.Ziel.Length > 0 ? " – " + r.Ziel : "")), "Reisekosten", "Pauschale", (s?.Verpflegung ?? 0).ToString("0.00", De), "0", (s?.Verpflegung ?? 0).ToString("0.00", De), "0,00", ExportZelle.Csv($"{s?.Tage.Count ?? 0} Tag(e)"))).Append("\r\n");
+            if (r.Km > 0) sb.Append(string.Join(";", "Fahrt", ExportZelle.Csv(ZeitText(r.Beginn)), ExportZelle.Csv(r.Zweck), "Fahrtkosten", "Pauschale", Fahrt(r, b.Saetze).ToString("0.00", De), "0", Fahrt(r, b.Saetze).ToString("0.00", De), "0,00", ExportZelle.Csv($"{BizJson.Num(r.Km)} km × {(r.Fahrzeug == "pkw" ? b.Saetze.KmPkw : b.Saetze.KmMotor).ToString("0.00", De)} €"))).Append("\r\n");
         }
         return sb.ToString();
     }

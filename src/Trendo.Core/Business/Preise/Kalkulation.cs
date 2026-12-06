@@ -167,13 +167,13 @@ public static class Kalkulation
         var sb = new StringBuilder();
         foreach (var v in b.Varianten)
         {
-            sb.Append(BizJson.Csv(v.Name)).Append("\r\nPosten;Prozent;Betrag\r\n");
-            try { foreach (var z in Vorwaerts(v).Zeilen) sb.Append($"{BizJson.Csv(z.Name)};{(z.Prozent is { } p ? p.ToString("0.##", De) : "")};{z.Betrag.ToString("0.00", De)}\r\n"); }
-            catch (ArgumentException e) { sb.Append(BizJson.Csv(e.Message)).Append("\r\n"); }
+            sb.Append(ExportZelle.Csv(v.Name)).Append("\r\nPosten;Prozent;Betrag\r\n");
+            try { foreach (var z in Vorwaerts(v).Zeilen) sb.Append($"{ExportZelle.Csv(z.Name)};{(z.Prozent is { } p ? p.ToString("0.##", De) : "")};{z.Betrag.ToString("0.00", De)}\r\n"); }
+            catch (ArgumentException e) { sb.Append(ExportZelle.Csv(e.Message)).Append("\r\n"); }
             sb.Append("\r\n");
         }
-        sb.Append(string.Join(";", VergleichKopf.Select(BizJson.Csv))).Append("\r\n");
-        foreach (var r in Vergleich(b)) sb.Append(string.Join(";", r.Select(BizJson.Csv))).Append("\r\n");
+        sb.Append(string.Join(";", VergleichKopf.Select(ExportZelle.Csv))).Append("\r\n");
+        foreach (var r in Vergleich(b)) sb.Append(string.Join(";", r.Select(ExportZelle.Csv))).Append("\r\n");
         return sb.ToString();
     }
 
@@ -181,7 +181,9 @@ public static class Kalkulation
     public static void Xlsx(KalkBuch b, string path)
     {
         var doc = new SheetDoc(); doc.Sheets.Clear();
-        void T(Sheet s, int r, int c, string t, bool bold = false) { var x = s.GetOrAdd(r, c); x.Raw = t; x.Bold = bold; }
+        // T() schreibt IMMER Text: Beschriftungen wie „= Materialkosten“ (sonst zeigte Calc #NAME? bzw. Fehler:509) und Freitexte wie der
+        // Variantenname (auch von der KI) werden nie zur Formel (Sicherheitsprüfung T-0820a). Formeln schreibt nur F() bzw. Trendo selbst.
+        void T(Sheet s, int r, int c, string t, bool bold = false) { var x = s.GetOrAdd(r, c); x.Raw = ExportZelle.Blatt(t); x.Bold = bold; }
         void N(Sheet s, int r, int c, decimal v, NumFmt fmt) { var x = s.GetOrAdd(r, c); x.Raw = v.ToString("0.####", De); x.Format = fmt; }
         void F(Sheet s, int r, int c, string f, bool bold = false) { var x = s.GetOrAdd(r, c); x.Raw = f; x.Format = NumFmt.Euro; x.Bold = bold; }
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -207,9 +209,9 @@ public static class Kalkulation
             T(s, 15, 0, "+ Wagnis"); N(s, 15, 1, v.Wagnis, NumFmt.Zahl); F(s, 15, 2, "=RUNDEN(C15*B16/100;2)");
             T(s, 16, 0, "+ Gewinn"); N(s, 16, 1, v.Gewinn, NumFmt.Zahl); F(s, 16, 2, "=RUNDEN(C15*B17/100;2)");
             T(s, 17, 0, "= Barverkaufspreis", true); F(s, 17, 2, "=C15+C16+C17", true);
-            T(s, 18, 0, "Kundenskonto (im Hundert)"); N(s, 18, 1, v.Skonto, NumFmt.Zahl); F(s, 18, 2, "=RUNDEN(C18/(1-B19/100);2)-C18");
+            T(s, 18, 0, "Kundenskonto (im Hundert)"); N(s, 18, 1, v.Skonto, NumFmt.Zahl); F(s, 18, 2, "=RUNDEN(C18/(1-B19/100)-C18;2)");
             T(s, 19, 0, "= Zielverkaufspreis", true); F(s, 19, 2, "=C18+C19", true);
-            T(s, 20, 0, "Kundenrabatt (im Hundert)"); N(s, 20, 1, v.Rabatt, NumFmt.Zahl); F(s, 20, 2, "=RUNDEN(C20/(1-B21/100);2)-C20");
+            T(s, 20, 0, "Kundenrabatt (im Hundert)"); N(s, 20, 1, v.Rabatt, NumFmt.Zahl); F(s, 20, 2, "=RUNDEN(C20/(1-B21/100)-C20;2)");
             T(s, 21, 0, "= Listenpreis netto", true); F(s, 21, 2, "=C20+C21", true);
             T(s, 22, 0, "+ Umsatzsteuer"); N(s, 22, 1, v.Ust, NumFmt.Zahl); F(s, 22, 2, "=RUNDEN(C22*B23/100;2)");
             T(s, 23, 0, "= Listenpreis brutto", true); F(s, 23, 2, "=C22+C23", true);

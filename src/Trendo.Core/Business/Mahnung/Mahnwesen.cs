@@ -381,9 +381,9 @@ public static class Mahnwesen
         {
             var fo = Forderung(f, b.Einstellungen, heute); var n = Naechster(b, f, heute);
             var tage = BizJson.Datum(f.Faellig) is { } d && heute > d ? heute.DayNumber - d.DayNumber : 0;
-            sb.Append(string.Join(";", BizJson.Csv(f.Rechnung), BizJson.Csv(f.Kunde), f.Unternehmer ? "Unternehmen" : "Verbraucher", BizJson.TextOf(f.Faellig), tage.ToString(CultureInfo.InvariantCulture),
-                BizJson.Csv(f.Stufe < 0 ? "–" : b.Einstellungen.Stufen[Math.Min(f.Stufe, b.Einstellungen.Stufen.Count - 1)].Name),
-                fo.Haupt.ToString("0.00", De), fo.Gebuehren.ToString("0.00", De), fo.Pauschale.ToString("0.00", De), fo.Zinsen.ToString("0.00", De), fo.Gesamt.ToString("0.00", De), BizJson.Csv(n.Text))).Append("\r\n");
+            sb.Append(string.Join(";", ExportZelle.Csv(f.Rechnung), ExportZelle.Csv(f.Kunde), f.Unternehmer ? "Unternehmen" : "Verbraucher", BizJson.TextOf(f.Faellig), tage.ToString(CultureInfo.InvariantCulture),
+                ExportZelle.Csv(f.Stufe < 0 ? "–" : b.Einstellungen.Stufen[Math.Min(f.Stufe, b.Einstellungen.Stufen.Count - 1)].Name),
+                fo.Haupt.ToString("0.00", De), fo.Gebuehren.ToString("0.00", De), fo.Pauschale.ToString("0.00", De), fo.Zinsen.ToString("0.00", De), fo.Gesamt.ToString("0.00", De), ExportZelle.Csv(n.Text))).Append("\r\n");
         }
         return sb.ToString();
     }

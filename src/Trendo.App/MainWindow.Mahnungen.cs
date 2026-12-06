@@ -368,7 +368,7 @@ public partial class MainWindow
                 Background = f.Id == sel?.Id ? GeldWahl : Brushes.Transparent, BorderBrush = f.Id == sel?.Id ? Accent : Brushes.Transparent, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Raster.EckeKlein),
                 Content = new StackPanel { Spacing = 1, Children = {
                     new DockPanel { Children = {
-                        new TextBlock { [DockPanel.DockProperty] = Avalonia.Controls.Dock.Right, Text = BizJson.Euro(f.Offen), Foreground = Text, FontSize = Schrift.Text },
+                        new TextBlock { [DockPanel.DockProperty] = Avalonia.Controls.Dock.Right, Text = BizJson.Euro(f.Offen), Foreground = Text, FontSize = Schrift.Text, Margin = new Thickness(Raster.A12, 0, 0, 0) },
                         new TextBlock { Text = $"{f.Rechnung} · {f.Kunde}", Foreground = Text, FontSize = Schrift.Text, TextTrimming = TextTrimming.CharacterEllipsis } } },
                     new TextBlock { Text = n.Art switch { "mahnen" => "Jetzt: " + b.Einstellungen.Stufen[n.Stufe].Name, "warten" => "Frist läuft", "bezahlt" => "Bezahlt", "gesperrt" => "Mahnsperre", "ausgeschoepft" => "Alle Stufen durch", _ => "Noch nicht fällig" },
                         Foreground = MnFarbe(n.Art), FontSize = Schrift.Hilfe } } },
@@ -401,12 +401,12 @@ public partial class MainWindow
     {
         var r = new TextBox { Name = "mn-neu-rechnung", PlaceholderText = "Rechnungsnummer" };
         var k = new TextBox { Name = "mn-neu-kunde", PlaceholderText = "Kunde" };
-        var bt = new TextBox { Name = "mn-neu-betrag", PlaceholderText = "Offener Betrag, z. B. 1.250,00", Width = 150 };
-        var fa = new TextBox { Name = "mn-neu-faellig", PlaceholderText = "Fällig am (TT.MM.JJJJ)", Width = 150 };
+        var bt = new TextBox { Name = "mn-neu-betrag", PlaceholderText = "Offener Betrag, z. B. 1.250,00" };
+        var fa = new TextBox { Name = "mn-neu-faellig", PlaceholderText = "Fällig am (TT.MM.JJJJ)" };
         var u = new CheckBox { Name = "mn-neu-unternehmen", Content = "Kunde ist ein Unternehmen", IsChecked = true };
         foreach (var (t, l) in new[] { (r, "Rechnungsnummer"), (k, "Kunde"), (bt, "Offener Betrag"), (fa, "Fällig am") }) AutomationProperties.SetName(t, l);
         var go = GeldKnopf("mn-neu-anlegen", "Posten anlegen", () => ProgramRun(MahnKey, () => MnNeu(d, r.Text ?? "", k.Text ?? "", bt.Text ?? "", fa.Text ?? "", u.IsChecked == true)));
-        var sp = new StackPanel { Spacing = 6, Margin = new Thickness(0, Raster.A8, 0, 0), Children = { r, k, new WrapPanel { Children = { bt, new Border { Width = 6 }, fa } }, u, go } };
+        var sp = new StackPanel { Spacing = 6, Margin = new Thickness(0, Raster.A8, 0, 0), Children = { r, k, bt, fa, u, go } };
         return new Expander { Name = "mn-neu", Header = "Posten von Hand anlegen", Content = sp, IsExpanded = MnBuch(d).Faelle.Count == 0, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, Raster.A12, 0, 0) };
     }
 
@@ -520,7 +520,7 @@ public partial class MainWindow
     Control MnProperties(ProgramDocument d)
     {
         var b = MnBuch(d); var e = b.Einstellungen; var a = b.Absender;
-        var sp = new StackPanel { Spacing = 6, Width = 320 };
+        var sp = new StackPanel { Spacing = 6 };
         sp.Children.Add(H("Absender", Schrift.Zwischentitel));
         sp.Children.Add(GeldFeld(MahnKey, "mn-a-name", a.Name, "Name oder Firma", v => MnEinstellung(d, "name", v)));
         sp.Children.Add(GeldFeld(MahnKey, "mn-a-strasse", a.Strasse, "Straße und Hausnummer", v => MnEinstellung(d, "strasse", v)));

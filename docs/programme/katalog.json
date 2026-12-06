@@ -3895,6 +3895,156 @@
     "WindowsOnly": []
   },
   {
+    "Id": "spesen-programm",
+    "Name": "Belege & Spesen",
+    "Studio": "STUDIO-EXPENSE-01",
+    "StudioName": "Belege & Spesen",
+    "Area": "Business & Geld",
+    "Type": [],
+    "Functions": [
+      {
+        "Nr": "SP-01",
+        "Name": "Beleg aus Foto, PDF oder Scan; Original bleibt, Kopie im Dokumentordner",
+        "State": "umgesetzt",
+        "Test": "T0820aGeld_Ui"
+      },
+      {
+        "Nr": "SP-02",
+        "Name": "Text aus PDF (eingebautes PDFium), Scan-PDF und Foto per Tesseract lokal; ohne Tesseract ehrlich von Hand",
+        "State": "umgesetzt (Foto und Scan nur auf PCs mit Tesseract)",
+        "Test": "T0820aGeld_Ui"
+      },
+      {
+        "Nr": "SP-03",
+        "Name": "Datum, Summe, Steuersatz, Händler und Kategorie aus dem Belegtext; Netto und Vorsteuer",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld"
+      },
+      {
+        "Nr": "SP-04",
+        "Name": "Prüfung: Belegdatei fehlt, Bewirtung, doppelte Belege",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld"
+      },
+      {
+        "Nr": "SP-05",
+        "Name": "Reise mit Beginn/Ende; Verpflegung 14 €/28 €, eintägig über 8 Stunden",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820aGeld_Ui"
+      },
+      {
+        "Nr": "SP-06",
+        "Name": "Gestellte Mahlzeiten kürzen (Frühstück 20 %, Mittag/Abend 40 %)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820aGeld_Ui"
+      },
+      {
+        "Nr": "SP-07",
+        "Name": "Kilometerpauschale 0,30 €/0,20 €; alle Werte mit Stand und Quelle änderbar",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld"
+      },
+      {
+        "Nr": "SP-08",
+        "Name": "Bezahlart privat/Firmenkonto – nur Privatauslagen werden erstattet",
+        "State": "umgesetzt",
+        "Test": "T0820aGeld_Ui"
+      },
+      {
+        "Nr": "SP-09",
+        "Name": "Abrechnung als PDF (qpdf geprüft)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820a_Fremd"
+      },
+      {
+        "Nr": "SP-10",
+        "Name": "Belegliste als CSV (in LibreOffice Calc geöffnet)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Fremd"
+      },
+      {
+        "Nr": "SP-11",
+        "Name": "DATEV-Buchungsstapel EXTF 700 (Kopf, Spalten, Soll/Haben, Summe, ohne BOM, Umlaute)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820a_Fremd"
+      },
+      {
+        "Nr": "SP-12",
+        "Name": "Speichern und Laden der Abrechnung",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld"
+      },
+      {
+        "Nr": "SP-13",
+        "Name": "KI ordnet Kategorie, Steuersatz und Händler zu (Vorschau, „Ja, behalten“, ein Rückgängig-Schritt); erfundene Kategorie abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0820aGeld_Ui"
+      },
+      {
+        "Nr": "SP-14",
+        "Name": "Belegdatei nur im Ordner „Spesen/Belege“: gespeichert wird der Dateiname; UNC-, Geräte- und fremde Pfade aus dem Dokument werden ohne Dateizugriff abgelehnt; CSV-Freitexte entschärft",
+        "State": "umgesetzt",
+        "Test": "T0820a_Sicherheit, T0820aGeld_Ui"
+      },
+      {
+        "Nr": "SP-15",
+        "Name": "Auslandspauschalen je Land",
+        "State": "fehlt (Hinweis im Programm)",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-EXPENSE-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Beleg hinzufügen … (Erfassen)",
+      "Beleg von Hand (Erfassen)",
+      "Beleg löschen (Erfassen)",
+      "Neue Reise (Reise)",
+      "Belege (Ansicht)",
+      "Reisen (Ansicht)",
+      "Abrechnung (Ansicht)",
+      "Spesenabrechnung (PDF) (Exportieren)",
+      "Belegliste (CSV für Calc/Excel) (Exportieren)",
+      "DATEV-Buchungsstapel (EXTF, CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".pdf",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/spesen-pleo-candis.md",
+    "ReaSummary": "Vorbild-Analyse Belege & Spesen: Pleo, Candis, Circula, Lexware Office, SAP Concur (Clean-Room)",
+    "Ui": [
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Belege & Spesen"
+    ],
+    "Tests": [
+      "T-0820a ECHT: lokale KI (Ollama) in allen drei Studios – Mahntext, Beleg zuordnen, Variante anlegen; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0820A_ECHT)",
+      "T-0820a KiCheck: Mahnungen erlauben der KI nur den Text, Spesen nur Kategorie/Satz/Händler, Preise nur neue Varianten – Fremdänderungen werden abgelehnt",
+      "T-0820a Mahnungen KI: Vorschau ändert nichts, „Ja, behalten“ setzt nur den Text (ein Rückgängig-Schritt), Rückgängig nimmt ihn heraus; Drohung und erfundener Betrag werden abgelehnt (KI ersetzt)",
+      "T-0820a Mahnungen: Posten von Hand, Teilzahlung, Mahnsperre per Rechtsklick, CSV-Liste per Dialog, falsche Eingaben mit verständlicher Meldung, Einfach/Profi",
+      "T-0820a Mahnungen: überfällige Rechnung aus „Geld“ → Mahnlauf (ein Rückgängig-Schritt) → PDF und Mahnliste → E-Mail-Entwurf erst nach Ja → Zahlung in „Geld“ beendet den Lauf",
+      "T-0820a Preise KI: „variante.anlegen“ – Vorschau ändert nichts, „Ja, behalten“ legt eine Variante an (Trendo rechnet), Rückgängig; Unsinn wird abgelehnt (KI ersetzt)",
+      "T-0820a Preise: Beispielwerte per erstem Schritt → Gewinnzuschlag tippen → Schema, Ampel, Gewinnschwelle, Diagramm → Staffel, Variante kopieren und vergleichen → XLSX mit Formeln, PDF, CSV",
+      "T-0820a Sicherheit Spesen: Belegpfad aus dem Dokument – Netz-, Geräte- und fremde Pfade werden weder angezeigt noch geöffnet; ein Dateiname im Belege-Ordner geht",
+      "T-0820a Spesen KI: „beleg.zuordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Kategorie und Satz (ein Rückgängig-Schritt), Rückgängig; erfundene Kategorie wird abgelehnt (KI ersetzt)",
+      "T-0820a Spesen: Beleg-PDF per erstem Schritt (Text aus dem PDF, Original bleibt) → Reise mit Verpflegung und Kilometern, Frühstück kürzt → Abrechnung als PDF, CSV und DATEV-Stapel",
+      "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; mit Tesseract dieses PCs werden Betrag und Datum gelesen (sonst übersprungen)"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 6d74388)",
+    "Shell": true,
+    "WarmMs": 11,
+    "WindowsOnly": []
+  },
+  {
     "Id": "finanzen",
     "Name": "Geld",
     "Studio": "SPEC-11",
@@ -4004,6 +4154,149 @@
     "Version": "0.9.132 (Stand fe56875)",
     "Shell": false,
     "WarmMs": 40,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "mahnungen-programm",
+    "Name": "Mahnungen",
+    "Studio": "STUDIO-DUNNING-01",
+    "StudioName": "Mahnungen",
+    "Area": "Business & Geld",
+    "Type": [],
+    "Functions": [
+      {
+        "Nr": "MN-01",
+        "Name": "Überfällige Rechnungen aus „Geld“ übernehmen (nicht doppelt)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820aGeld_Ui"
+      },
+      {
+        "Nr": "MN-02",
+        "Name": "Mahnlauf: Vorschläge „Jetzt mahnen“, Stufen Erinnerung → 1. → 2. Mahnung mit Fristen (ein Rückgängig-Schritt)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820aGeld_Ui"
+      },
+      {
+        "Nr": "MN-03",
+        "Name": "Verbraucher: Verzug ohne Hinweis erst durch Mahnung, erste Erinnerung ohne Gebühr",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld"
+      },
+      {
+        "Nr": "MN-04",
+        "Name": "Verzugszinsen 5/9 Prozentpunkte über Basiszins, je Basiszins-Halbjahr ein Abschnitt",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld"
+      },
+      {
+        "Nr": "MN-05",
+        "Name": "Basiszins-Tabelle als Einstellung mit Stand und Quelle; fehlender Satz meldet sich verständlich",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld"
+      },
+      {
+        "Nr": "MN-06",
+        "Name": "Mahngebühr je Stufe, B2B-Pauschale 40 € mit Anrechnung",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld"
+      },
+      {
+        "Nr": "MN-07",
+        "Name": "Mahnsperre je Posten (auch per Rechtsklick)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820aGeld_Ui"
+      },
+      {
+        "Nr": "MN-08",
+        "Name": "Zahlungseingang und Teilzahlung; Zahlung in „Geld“ beendet den Lauf",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820aGeld_Ui"
+      },
+      {
+        "Nr": "MN-09",
+        "Name": "Posten von Hand und Liste (CSV) einlesen, falsche Eingaben mit verständlicher Meldung",
+        "State": "umgesetzt",
+        "Test": "T0820aGeld_Ui"
+      },
+      {
+        "Nr": "MN-10",
+        "Name": "Mahnschreiben als PDF (qpdf geprüft)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820a_Fremd"
+      },
+      {
+        "Nr": "MN-11",
+        "Name": "Mahnliste als CSV (in LibreOffice Calc geöffnet)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Fremd"
+      },
+      {
+        "Nr": "MN-12",
+        "Name": "E-Mail-Entwurf in „E-Mails & Termine“ erst nach „Ja“ – nichts wird gesendet",
+        "State": "umgesetzt",
+        "Test": "T0820aGeld_Ui"
+      },
+      {
+        "Nr": "MN-13",
+        "Name": "KI schreibt den Mahntext (Vorschau, „Ja, behalten“, ein Rückgängig-Schritt); Drohung und erfundene Beträge abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0820aGeld_Ui"
+      },
+      {
+        "Nr": "MN-14",
+        "Name": "Exporte ohne Formel-Einschleusung: Freitexte (Rechnung, Kunde, Text) mit = + - @ am Anfang werden in der CSV entschärft, das Dokument bleibt unverändert",
+        "State": "umgesetzt",
+        "Test": "T0820a_Sicherheit"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-DUNNING-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Mahnlauf starten (Mahnen)",
+      "Aus „Geld“ holen (Mahnen)",
+      "Liste einlesen … (Mahnen)",
+      "Nächste Stufe schreiben (Posten)",
+      "Als bezahlt markieren (Posten)",
+      "Mahnsperre an/aus (Posten)",
+      "Als E-Mail-Entwurf … (Posten)",
+      "Mahnschreiben (PDF) (Exportieren)",
+      "Mahnliste (CSV für Calc/Excel) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".pdf",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/mahnungen-easybill-lexware.md",
+    "ReaSummary": "Vorbild-Analyse Mahnungen: easybill, Lexware Office, sevDesk, weclapp (Clean-Room)",
+    "Ui": [
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Mahnungen"
+    ],
+    "Tests": [
+      "T-0820a ECHT: lokale KI (Ollama) in allen drei Studios – Mahntext, Beleg zuordnen, Variante anlegen; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0820A_ECHT)",
+      "T-0820a KiCheck: Mahnungen erlauben der KI nur den Text, Spesen nur Kategorie/Satz/Händler, Preise nur neue Varianten – Fremdänderungen werden abgelehnt",
+      "T-0820a Mahnungen KI: Vorschau ändert nichts, „Ja, behalten“ setzt nur den Text (ein Rückgängig-Schritt), Rückgängig nimmt ihn heraus; Drohung und erfundener Betrag werden abgelehnt (KI ersetzt)",
+      "T-0820a Mahnungen: Posten von Hand, Teilzahlung, Mahnsperre per Rechtsklick, CSV-Liste per Dialog, falsche Eingaben mit verständlicher Meldung, Einfach/Profi",
+      "T-0820a Mahnungen: überfällige Rechnung aus „Geld“ → Mahnlauf (ein Rückgängig-Schritt) → PDF und Mahnliste → E-Mail-Entwurf erst nach Ja → Zahlung in „Geld“ beendet den Lauf",
+      "T-0820a Preise KI: „variante.anlegen“ – Vorschau ändert nichts, „Ja, behalten“ legt eine Variante an (Trendo rechnet), Rückgängig; Unsinn wird abgelehnt (KI ersetzt)",
+      "T-0820a Preise: Beispielwerte per erstem Schritt → Gewinnzuschlag tippen → Schema, Ampel, Gewinnschwelle, Diagramm → Staffel, Variante kopieren und vergleichen → XLSX mit Formeln, PDF, CSV",
+      "T-0820a Sicherheit Spesen: Belegpfad aus dem Dokument – Netz-, Geräte- und fremde Pfade werden weder angezeigt noch geöffnet; ein Dateiname im Belege-Ordner geht",
+      "T-0820a Spesen KI: „beleg.zuordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Kategorie und Satz (ein Rückgängig-Schritt), Rückgängig; erfundene Kategorie wird abgelehnt (KI ersetzt)",
+      "T-0820a Spesen: Beleg-PDF per erstem Schritt (Text aus dem PDF, Original bleibt) → Reise mit Verpflegung und Kilometern, Frühstück kürzt → Abrechnung als PDF, CSV und DATEV-Stapel",
+      "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; mit Tesseract dieses PCs werden Betrag und Datum gelesen (sonst übersprungen)"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 6d74388)",
+    "Shell": true,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -4158,6 +4451,148 @@
     "Status": "IMPLEMENTED / Test TESTED (Lauf: 13 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
     "Version": "0.9.132 (Stand fe56875)",
     "Shell": false,
+    "WarmMs": 11,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "preise-programm",
+    "Name": "Preise kalkulieren",
+    "Studio": "STUDIO-PRICING-01",
+    "StudioName": "Preise kalkulieren",
+    "Area": "Business & Geld",
+    "Type": [],
+    "Functions": [
+      {
+        "Nr": "PR-01",
+        "Name": "Zuschlagskalkulation Material + MGK, Lohn + FGK, Verwaltung, Vertrieb, Wagnis, Gewinn (von Hand nachgerechnet)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld"
+      },
+      {
+        "Nr": "PR-02",
+        "Name": "Skonto und Rabatt im Hundert, Umsatzsteuer bis Listenpreis brutto",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld"
+      },
+      {
+        "Nr": "PR-03",
+        "Name": "Zuschläge ändern rechnet Schema, Kennzahlen und Diagramm sofort durch",
+        "State": "umgesetzt",
+        "Test": "T0820aGeld_Ui"
+      },
+      {
+        "Nr": "PR-04",
+        "Name": "Rückwärtsrechnung vom Marktpreis",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld"
+      },
+      {
+        "Nr": "PR-05",
+        "Name": "Staffelpreise (ab Menge, Nachlass)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820aGeld_Ui"
+      },
+      {
+        "Nr": "PR-06",
+        "Name": "Deckungsbeitrag je Stück und Quote, Ampel gegen eigene Mindestmarge",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820aGeld_Ui"
+      },
+      {
+        "Nr": "PR-07",
+        "Name": "Gewinnschwelle mit Diagramm (Erlös- und Kostenlinie)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820aGeld_Ui"
+      },
+      {
+        "Nr": "PR-08",
+        "Name": "Mehrere Varianten, kopieren, löschen, vergleichen",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820aGeld_Ui"
+      },
+      {
+        "Nr": "PR-09",
+        "Name": "Export XLSX mit echten Formeln – LibreOffice Calc rechnet Selbstkosten, Listenpreis und Gewinnschwelle selbst nach",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820a_Fremd"
+      },
+      {
+        "Nr": "PR-10",
+        "Name": "Export CSV und PDF mit Diagramm (qpdf geprüft)",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820a_Fremd"
+      },
+      {
+        "Nr": "PR-11",
+        "Name": "Speichern und Laden, Beispielwerte als erster Schritt",
+        "State": "umgesetzt",
+        "Test": "T0820a_Geld, T0820aGeld_Ui"
+      },
+      {
+        "Nr": "PR-12",
+        "Name": "KI legt eine Variante an – Trendo rechnet (Vorschau, „Ja, behalten“, ein Rückgängig-Schritt); Unsinn abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0820aGeld_Ui"
+      },
+      {
+        "Nr": "PR-13",
+        "Name": "Variantenname (auch von der KI) wird in CSV und XLSX nie zur Formel; Formeln schreibt nur Trendo selbst",
+        "State": "umgesetzt",
+        "Test": "T0820a_Sicherheit"
+      },
+      {
+        "Nr": "PR-14",
+        "Name": "Positionen/Leistungsverzeichnis und Nachkalkulation Soll/Ist",
+        "State": "fehlt (gehört ins Angebotsprogramm)",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-PRICING-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Neue Variante (Varianten)",
+      "Variante kopieren (Varianten)",
+      "Variante löschen (Varianten)",
+      "Beispielwerte (Rechnen)",
+      "Kalkulation als Tabelle (XLSX mit Formeln) (Exportieren)",
+      "Kalkulation mit Diagramm (PDF) (Exportieren)",
+      "Kalkulation (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".pdf",
+      ".tdoc",
+      ".xlsx"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/preise-streit-lexware.md",
+    "ReaSummary": "Vorbild-Analyse Preise kalkulieren: Streit V.1, Taifun, Lexware Handelskalkulation, CalcStar (Clean-Room)",
+    "Ui": [
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Preise kalkulieren"
+    ],
+    "Tests": [
+      "T-0820a ECHT: lokale KI (Ollama) in allen drei Studios – Mahntext, Beleg zuordnen, Variante anlegen; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0820A_ECHT)",
+      "T-0820a KiCheck: Mahnungen erlauben der KI nur den Text, Spesen nur Kategorie/Satz/Händler, Preise nur neue Varianten – Fremdänderungen werden abgelehnt",
+      "T-0820a Mahnungen KI: Vorschau ändert nichts, „Ja, behalten“ setzt nur den Text (ein Rückgängig-Schritt), Rückgängig nimmt ihn heraus; Drohung und erfundener Betrag werden abgelehnt (KI ersetzt)",
+      "T-0820a Mahnungen: Posten von Hand, Teilzahlung, Mahnsperre per Rechtsklick, CSV-Liste per Dialog, falsche Eingaben mit verständlicher Meldung, Einfach/Profi",
+      "T-0820a Mahnungen: überfällige Rechnung aus „Geld“ → Mahnlauf (ein Rückgängig-Schritt) → PDF und Mahnliste → E-Mail-Entwurf erst nach Ja → Zahlung in „Geld“ beendet den Lauf",
+      "T-0820a Preise KI: „variante.anlegen“ – Vorschau ändert nichts, „Ja, behalten“ legt eine Variante an (Trendo rechnet), Rückgängig; Unsinn wird abgelehnt (KI ersetzt)",
+      "T-0820a Preise: Beispielwerte per erstem Schritt → Gewinnzuschlag tippen → Schema, Ampel, Gewinnschwelle, Diagramm → Staffel, Variante kopieren und vergleichen → XLSX mit Formeln, PDF, CSV",
+      "T-0820a Sicherheit Spesen: Belegpfad aus dem Dokument – Netz-, Geräte- und fremde Pfade werden weder angezeigt noch geöffnet; ein Dateiname im Belege-Ordner geht",
+      "T-0820a Spesen KI: „beleg.zuordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Kategorie und Satz (ein Rückgängig-Schritt), Rückgängig; erfundene Kategorie wird abgelehnt (KI ersetzt)",
+      "T-0820a Spesen: Beleg-PDF per erstem Schritt (Text aus dem PDF, Original bleibt) → Reise mit Verpflegung und Kilometern, Frühstück kürzt → Abrechnung als PDF, CSV und DATEV-Stapel",
+      "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; mit Tesseract dieses PCs werden Betrag und Datum gelesen (sonst übersprungen)"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 6d74388)",
+    "Shell": true,
     "WarmMs": 11,
     "WindowsOnly": []
   },

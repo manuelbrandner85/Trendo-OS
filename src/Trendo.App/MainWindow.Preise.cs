@@ -310,7 +310,7 @@ public partial class MainWindow
     {
         var sp = new StackPanel { Name = "pr-schema", Spacing = 0 };
         sp.Children.Add(H("Kalkulationsschema je Stück", Schrift.Zwischentitel));
-        var tab = new Grid { ColumnDefinitions = new ColumnDefinitions("*,70,110"), Margin = new Thickness(0, Raster.A8, 0, 0) };
+        var tab = new Grid { ColumnDefinitions = new ColumnDefinitions("*,44,96"), Margin = new Thickness(0, Raster.A8, 0, 0) };
         for (var i = 0; i < e.Zeilen.Count; i++)
         {
             var z = e.Zeilen[i];
@@ -400,7 +400,7 @@ public partial class MainWindow
         var l2 = new TextBlock { Text = "Kosten", Foreground = Muted, FontSize = Schrift.Hilfe }; Canvas.SetLeft(l2, L + W - 44); Canvas.SetTop(l2, T + H + 2); c.Children.Add(l2);
         var l3 = new TextBlock { Text = "0", Foreground = Muted, FontSize = Schrift.Hilfe }; Canvas.SetLeft(l3, L); Canvas.SetTop(l3, T + H + 2); c.Children.Add(l3);
         AutomationProperties.SetName(c, $"Diagramm Gewinnschwelle: Erlös und Kosten bis {maxX:0} Stück" + (be.Menge is { } mm ? $", Schnittpunkt bei {mm:0} Stück" : ""));
-        return c;
+        return new Viewbox { Child = c, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left }; // schmale Spalte: Diagramm verkleinert sich statt überzustehen
     }
 
     static Control PrVergleich(KalkBuch b)
@@ -425,7 +425,7 @@ public partial class MainWindow
     Control PrProperties(ProgramDocument d)
     {
         var b = PrBuch(d); var v = Kalkulation.Aktive(b);
-        var sp = new StackPanel { Spacing = 6, Width = 280 };
+        var sp = new StackPanel { Spacing = 6 };
         sp.Children.Add(H("Ampel", Schrift.Zwischentitel));
         sp.Children.Add(GeldBeschriftet("Mindestmarge (DB-Quote in %)", GeldFeld(PreisKey, "pr-mindestmarge", BizJson.Num(b.MindestMarge), "Mindestmarge in Prozent", x => PrMindestMarge(d, x), 80)));
         sp.Children.Add(P("Grün: Deckungsbeitrags-Quote mindestens so hoch wie die Mindestmarge. Gelb: positiv, aber darunter. Rot: kein Deckungsbeitrag.", Muted));

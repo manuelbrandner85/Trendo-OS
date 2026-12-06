@@ -1,0 +1,50 @@
+# T-0820a Fremdformat qpdf-pdf – 2026-12-06 06:10:57 +01:00
+Datei mahnung.pdf: 89100 Bytes, SHA-256 bb3ef2123caa263eeecca8d0b987d657f56c8da24f94292ee0d6f37d78dd7856
+$ qpdf prüft mahnung.pdf
+  qpdf.exe --check C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\mahnung.pdf
+Exit 3
+checking C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\mahnung.pdf
+PDF Version: 1.7
+File is not encrypted
+File is not linearized
+[stderr] WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\mahnung.pdf (offset 609): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\mahnung.pdf (offset 2689): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\mahnung.pdf (offset 49447): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\mahnung.pdf (offset 609): input stream is complete but output may still be valid
+qpdf: operation succeeded with warnings
+qpdf: gültig, 4 Warnung(en) „Flate-Strom ohne Abschluss“ (PDFsharp) – keine Fehler.
+Datei spesen.pdf: 85283 Bytes, SHA-256 46a1c2927859edbe32af4ba2c058a23af003045e1f1d255a3aa44b5213965daa
+$ qpdf prüft spesen.pdf
+  qpdf.exe --check C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\spesen.pdf
+Exit 3
+checking C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\spesen.pdf
+PDF Version: 1.7
+File is not encrypted
+File is not linearized
+[stderr] WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\spesen.pdf (offset 617): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\spesen.pdf (offset 2815): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\spesen.pdf (offset 3692): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\spesen.pdf (offset 38218): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\spesen.pdf (offset 617): input stream is complete but output may still be valid
+qpdf: operation succeeded with warnings
+qpdf: gültig, 5 Warnung(en) „Flate-Strom ohne Abschluss“ (PDFsharp) – keine Fehler.
+Datei kalkulation.pdf: 94086 Bytes, SHA-256 e26c38b25fa7836370a49bacaa586ccc68a6b4f62d12a383ef21a3f8d6eb7eb4
+$ qpdf prüft kalkulation.pdf
+  qpdf.exe --check C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\kalkulation.pdf
+Exit 3
+checking C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\kalkulation.pdf
+PDF Version: 1.7
+File is not encrypted
+File is not linearized
+[stderr] WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\kalkulation.pdf (offset 611): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\kalkulation.pdf (offset 4425): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\kalkulation.pdf (offset 6948): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\kalkulation.pdf (offset 3247): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\kalkulation.pdf (offset 8317): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\kalkulation.pdf (offset 47658): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\kalkulation.pdf (offset 611): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\kalkulation.pdf (offset 4425): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\pdf-c2b855\kalkulation.pdf (offset 6948): input stream is complete but output may still be valid
+qpdf: operation succeeded with warnings
+qpdf: gültig, 9 Warnung(en) „Flate-Strom ohne Abschluss“ (PDFsharp) – keine Fehler.
+ERGEBNIS: BESTANDEN
