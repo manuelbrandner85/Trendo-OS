@@ -72,3 +72,9 @@ reports/T-0820i/** -text
 # T-0817: Shellskripte immer mit LF (Git Bash bricht sonst am CR ab, core.autocrlf=true)
 tools/*.sh text eol=lf
 reports/T-0820k/** -text
+reports/T-0822/** -text
+reports/T-0821a/** -text
+reports/T-0821b/** -text
+reports/T-0821c/** -text
+reports/T-0821i/** -text
+reports/T-0821k/** -text

@@ -419,7 +419,7 @@ public partial class MainWindow
         redo.Click += (_, _) => { if (LetterRedo()) { _letterMsg = "Wiederholt."; Show("brief"); } };
         _letterUndoRefresh = () => { undo.IsEnabled = LetterLink.CanUndo || _letterTyping?.IsEnabled == true; redo.IsEnabled = LetterLink.CanRedo; };
         _letterUndoRefresh();
-        var actions = new WrapPanel { Orientation = Orientation.Horizontal, Children = { DocActions(save, undo, redo, export), Sp(pdf), Sp(send) } };
+        var actions = new WrapPanel { Name = "letter-actions", Orientation = Orientation.Horizontal, Children = { DocActions(save, undo, redo, export), Sp(pdf), Sp(send) } };
         var stack = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*") };
         var steps = LetterSteps(d);
         steps.IsVisible = ProgramLevel != Trendo.Core.Programs.UserLevel.Einfach; // V2 (T-0663): in „Einfach“ nur eine Schrittfolge (Was? → An wen? → Text & Design); die Fortschrittsleiste zeigen Erweitert und Profi

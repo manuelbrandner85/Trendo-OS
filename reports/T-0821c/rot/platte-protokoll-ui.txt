@@ -1,0 +1,29 @@
+# T-0821c Rot-Protokoll (App) 2026-12-06 – echter Fehler, gefunden durch die neuen Ende-zu-Ende-Tests über den Claude-Weg
+
+Lauf: tests/Trendo.App.Tests/bin/Release/net10.0/Trendo.App.Tests.exe -class Trendo.App.Tests.T0821cSichern_Ui
+
+## 1. Vorher (rot)
+Total: 10, Errors: 0, Failed: 2, Skipped: 1
+
+T-0821c E2E Claude Abgleich: „Ja, synchronisieren“ (fs-run-yes) … [FAIL]
+  fs-run-yes: Zurückgenommen: „aktiv“, „protokoll“ legt die Person selbst fest – Claude ändert das nicht.
+  at Trendo.App.Tests.PlatteE2E.Ja(...)  tests\Trendo.App.Tests\T0813PlatteE2E.cs(92)
+  at Trendo.App.Tests.T0821cSichern_Ui.Abgleich_platte()  tests\Trendo.App.Tests\T0821cSichernUiTests.cs(442)
+
+T-0821c E2E Claude Sicherung: „Jetzt sichern“, „Ja, zurückspielen“ und „Ja, aufräumen“ … [FAIL]
+  prog-cmd-ds-jetzt: Zurückgenommen: „protokoll“ legt die Person selbst fest – Claude ändert das nicht.
+  at Trendo.App.Tests.PlatteE2E.Ja(...)  tests\Trendo.App.Tests\T0813PlatteE2E.cs(92)
+  at Trendo.App.Tests.T0821cSichern_Ui.Sicherung_platte()  tests\Trendo.App.Tests\T0821cSichernUiTests.cs(463)
+
+Ursache: Das Protokoll stand in KiLocked. Der Wächter jedes Claude-Schritts (KiDataProblem) sah die Protokollzeile, die Trendo nach dem
+bestätigten Lauf selbst schreibt, als Änderung durch Claude und rollte das Dokument zurück – die Dateien waren abgeglichen bzw. gesichert,
+das Protokoll und „zuletzt …“ aber wieder weg.
+
+Behebung: „protokoll“ aus KiLocked genommen. FsKiCheck/DsKiCheck lassen neue Protokollzeilen nur zu, wenn Trendo genau diese Zeile nach einem
+bestätigten Lauf selbst geschrieben hat (Menge im Arbeitsspeicher, Kern-Prüfung Protokollzeilen.NeuVonTrendo); alte Zeilen müssen unverändert
+in derselben Reihenfolge bleiben, „zuletzt …“ darf sich nur mit einer solchen Zeile ändern. Eine KI-Aktion kann weiterhin keine Zeile
+erfinden (Kern-Test „Protokoll nach einem Claude-Schritt“).
+
+## 2. Nachher (grün)
+Total: 10, Errors: 0, Failed: 0, Skipped: 1 (Echtlauf ohne TRENDO_T0821C_ECHT)
+Kern: T0821c 26/26 bestanden (mit dem neuen Test Protokoll_nur_von_trendo).

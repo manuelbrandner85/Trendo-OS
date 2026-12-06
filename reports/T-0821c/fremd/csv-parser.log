@@ -1,0 +1,10 @@
+# T-0821c Fremdformat csv-parser – 2026-12-06 15:22:24 +01:00
+Vorschau-CSV:
+Pfad;Kategorie;Aktion;Grund;Größe links;Geändert links;Größe rechts;Geändert rechts
+"'=SUMME(A1).txt";"Neu links";"nach rechts kopieren";"neu links";6;"2026-12-06T14:22:24Z";;""
+"Rechnung; Mai, Jürgen.txt";"Neu links";"nach rechts kopieren";"neu links";3;"2026-12-06T14:22:24Z";;""
+
+Protokoll-CSV:
+Zeit (UTC);Zeit (Ortszeit);Ordnerpaar;Art;Kopiert;Entfernt;Übersprungen;Fehler;Bytes;Meldungen
+"2026-12-06T12:00:00Z";"06.12.2026 13:00 (UTC+01:00)";"Test; ""Paar""";"Spiegeln";2;0;0;0;9;""
+

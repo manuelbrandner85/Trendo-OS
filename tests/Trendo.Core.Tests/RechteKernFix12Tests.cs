@@ -55,6 +55,7 @@ public class RechteKernFix12
         ["TrendoUpdater.RollbackTo"] = "Update (nur Erwachsene)",
         ["TrendoUpdater.ReplaceBackup"] = "T-0770: internal; schreibt nur, wenn das Ziel genau „…/updates/vorherige-version“ ist (BootGuard.BackupDir, sonst Abbruch ohne Schreiben), Quelle ist das Velopack-Paket der laufenden Version; Aufrufer nur BackupCurrent (Update-Weg, Erwachsene)",
         ["VollpaketStart.RememberFromInstaller"] = "Einrichtung (nur Erwachsene)",
+        ["MainWindow.Ereignisse.ExportEvtx"] = "T-0821a: Ersatz-Quelle ohne Windows/Testmodus – wirft nur eine Meldung, schreibt nichts; der echte Export schreibt nur in das Ziel der Export-Liste der Programm-Hülle",
     };
 
     [Fact(DisplayName = "T-0764 M (Wächter, Heuristik): jede App-Methode mit Pfad-/Datei-/Ordner-Parameter, die schreibt, ruft UserFile/UserDir/ChildWrite – oder ist begründet ausgenommen")]

@@ -141,6 +141,17 @@ PROMPTS = {
     'STUDIO-SOCIAL-01': 'a smartphone lying on a dark wooden desk next to a paper weekly planner with colored sticky notes, a cup of coffee and a small potted plant, warm soft light, no readable text, no faces, no logos',
     'STUDIO-PRODUCTPHOTO-01': 'a small product photo setup on a desk: a white paper sweep backdrop with a ceramic mug on it, a plain unbranded softbox light without any label and a camera on a tripod, clean studio light, no readable text, no faces, no logos',
     'STUDIO-BOOKING-01': 'an open paper appointment book with blank time slots on a dark wooden reception desk, a pen, a small desk bell and a plant, warm light, no readable text, no faces',
+    # T-0821a (System)
+    'STUDIO-DISKCLEAN-01': 'an opened desktop computer case on a dark wooden workbench with a removed solid state drive, a small soft brush and a neat row of plain unmarked empty cardboard boxes, warm workshop lamp light, no readable text, no faces, no people',
+    'STUDIO-AUTOSTART-01': 'a dark computer keyboard and a power button glowing softly on a dark walnut desk at dawn, a small brass stopwatch and a notepad with an empty checklist, warm morning light, no readable text, no screens, no faces, no people',
+    'STUDIO-EVENTLOG-01': 'an old leather bound logbook lying open on a dark wooden desk with empty ruled pages, a magnifying glass, a brass desk lamp and a small circuit board beside it, warm golden light, no readable text, no faces, no people',
+    # T-0821b (System)
+    'STUDIO-BLUETOOTH-01': 'a pair of wireless over-ear headphones, a slim wireless mouse and a compact keyboard on a dark walnut desk, a small blue status light glowing on the headphones, soft evening window light, no readable text, no logos, no faces, no people',
+    'STUDIO-PRINTSCAN-01': 'a compact office laser printer with a few blank white sheets in the output tray next to a flatbed scanner with its lid half open on a dark wooden sideboard, warm desk lamp light, no readable text, no logos, no faces, no people',
+    'STUDIO-REMOTE-01': 'a laptop on a dark wooden desk showing an abstract blurred desktop of another computer, a small network cable and a raspberry pi style bare circuit board beside it, calm blue screen glow and warm lamp light, no readable text, no logos, no faces, no people',
+    # T-0821c (Daten sichern)
+    'STUDIO-FILESYNC-01': 'two external hard drives side by side on a dark wooden desk connected by a single braided cable, a small stack of paper folders between them, warm golden lamp light, no labels, no text',
+    'STUDIO-BACKUP-01': 'a closed metal archive box with a small brass padlock next to an external hard drive and a neat stack of plain storage cards on a dark shelf, warm golden light, no text, no logos',
 }
 
 def req(path, data=None, timeout=30):

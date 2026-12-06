@@ -430,7 +430,7 @@ public partial class MainWindow
         // Studio-Dokument: ein offenes Fachprogramm-Dokument (.tdoc) liegt als Datei im Projekt – Claude bearbeitet es, Trendo übernimmt jede Änderung live (als ein Rückgängig-Schritt)
         var shell = Programs.ContainsKey(dock.Page) && ProgramActive(dock.Page) is not null;
         string? workFile = null;
-        if (shell && !AssistLocalOnly(dock.Page) && ProgramActive(dock.Page) is { } doc) // T-0788: nie eine .tdoc eines Programms nur mit lokaler KI (z. B. Stammbaum mit geschützten Lebenden) in Claudes Ordner
+        if (shell && ClaudeArbeitsdateiErlaubt(dock.Page) && ProgramActive(dock.Page) is { } doc) // T-0788: nie eine .tdoc eines Programms nur mit lokaler KI (z. B. Stammbaum mit geschützten Lebenden) in Claudes Ordner; T-0821a Befund 7: auch nicht bei KiNurSicht (Rohdaten)
             try { workFile = Regex.Replace(doc.Title, @"[\\/:*?""<>|]", "-") + ProgramDocument.Extension; var wf = Path.Combine(folder, workFile); if (!(doc.ReadOnly && doc.Path is { } own && ProgramDocument.SameFile(own, wf))) { AtomicFile.WriteAllText(wf, doc.Serialize()); _claudeWorkFiles[Path.GetFullPath(wf)] = (dock.Page, doc.Id); TrendoWrote(wf); } ClaudeDocSeen(doc, wf); } // T-0680: atomar; ein nur zum Lesen offenes Dokument (anderes Fenster) wird nicht überschrieben
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { workFile = null; }
         // Brief-Studio: der offene Brief ist das Dokument (Text UND Design) – Claude arbeitet darin, Trendo übernimmt jede Änderung live ins Brief-Programm

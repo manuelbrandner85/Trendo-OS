@@ -1,0 +1,68 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:08.66]     T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [SKIP]
+  Übersprungen T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [1 ms]
+[xUnit.net 00:00:26.74]     T-0821a Autostart KI: „autostart.erklaeren“ schreibt nur eine Notiz (Vorschau → Ja, behalten → Rückgängig), schaltet nichts; Links in der Erklärung werden abgelehnt [FAIL]
+  Fehler T-0821a Autostart KI: „autostart.erklaeren“ schreibt nur eine Notiz (Vorschau → Ja, behalten → Rückgängig), schaltet nichts; Links in der Erklärung werden abgelehnt [18 s]
+  Fehlermeldung:
+   Phase fragen (autostart-programm) –  |  | KI: 
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0821aAufraeumen_Ui.Ask(MainWindow w, String key, String prompt, Int32 ms) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 143
+   at Trendo.App.Tests.T0821aAufraeumen_Ui.Autostart_ki() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 319
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:30.74]     T-0821a Systemprotokolle: Lesen (Ersatz) → Bluescreen zuerst → Filter Ebene/Protokoll/ID/Text → Eintrag wählen → CSV und EVTX (mit ehrlichem Hinweis) → CSV-Datei wieder öffnen [FAIL]
+  Fehler T-0821a Systemprotokolle: Lesen (Ersatz) → Bluescreen zuerst → Filter Ebene/Protokoll/ID/Text → Eintrag wählen → CSV und EVTX (mit ehrlichem Hinweis) → CSV-Datei wieder öffnen [1 s]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "Fehler · 04.12.2026 10:00 (+01:00) · System"
+Not found: "1001"
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0821aAufraeumen_Ui.Ereignisse_klick_bis_datei() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 352
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:31.66]     T-0821a Speicher: Ordner einlesen → Kacheln, groß, doppelt (SHA-256), Temp → In den Plan → Vorschau → Ja → Papierkorb (Testbereich) → Zurückholen → CSV und PDF; gesperrte Ordner bleiben gesperrt [FAIL]
+[xUnit.net 00:00:32.46]     T-0821a RechteKern Speicher: Kinderprofil sieht und plant, „Plan ausführen“ verweigert mit klarem Satz – kein Ja-Knopf, nichts verschoben, Audit rbac.denied [FAIL]
+  Fehler T-0821a Speicher: Ordner einlesen → Kacheln, groß, doppelt (SHA-256), Temp → In den Plan → Vorschau → Ja → Papierkorb (Testbereich) → Zurückholen → CSV und PDF; gesperrte Ordner bleiben gesperrt [919 ms]
+  Fehlermeldung:
+   System.InvalidOperationException : Sequence contains no matching element
+  Stapelverfolgung:
+     at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+   at Trendo.App.Tests.Ui.Find[T](Window w, String name) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\UiTests.cs:line 91
+   at Trendo.App.Tests.T0821aAufraeumen_Ui.Tap(MainWindow w, String name) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 99
+   at Trendo.App.Tests.T0821aAufraeumen_Ui.Speicher_klick_bis_datei() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 188
+--- End of stack trace from previous location ---
+  Fehler T-0821a RechteKern Speicher: Kinderprofil sieht und plant, „Plan ausführen“ verweigert mit klarem Satz – kein Ja-Knopf, nichts verschoben, Audit rbac.denied [791 ms]
+  Fehlermeldung:
+   dc-plan-ausfuehren: an der Stelle liegt Border dc-listen statt des Knopfs; Kette: Grid: < StackPanel:dc-work < Border:prog-workspace < Grid: < StackPanel:prog-root < StackPanel: < ScrollContentPresenter:PART_ContentPresenter < Grid: < ScrollViewer: < Border: < DockPanel: < ContentPresenter:PART_ContentPresenter p=1136.45833697, 870.3125027849999 k=1600, 1100
+  Stapelverfolgung:
+     at Trendo.App.Tests.StartMenu_Ui.RealClick(Window w, Control c) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\StartMenuUiTests.cs:line 21
+   at Trendo.App.Tests.T0821aAufraeumen_Ui.Tap(MainWindow w, String name) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 99
+   at Trendo.App.Tests.T0821aAufraeumen_Ui.RechteKern_speicher_kind() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 438
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:32.95]     T-0821a RechteKern Autostart: Kinderprofil liest, ändert aber nichts – „Plan ausführen“ verweigert, Ersatz-System ohne Schreibzugriff [FAIL]
+  Fehler T-0821a RechteKern Autostart: Kinderprofil liest, ändert aber nichts – „Plan ausführen“ verweigert, Ersatz-System ohne Schreibzugriff [485 ms]
+  Fehlermeldung:
+   as-plan-ausfuehren: an der Stelle liegt Border as-detail-karte statt des Knopfs; Kette: Grid:as-work < Border:prog-workspace < Grid: < StackPanel:prog-root < StackPanel: < ScrollContentPresenter:PART_ContentPresenter < Grid: < ScrollViewer: < Border: < DockPanel: < ContentPresenter:PART_ContentPresenter < ContentControl:win-body-autostart-programm p=1136.45833697, 733.8541690149999 k=1600, 1100
+  Stapelverfolgung:
+     at Trendo.App.Tests.StartMenu_Ui.RealClick(Window w, Control c) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\StartMenuUiTests.cs:line 21
+   at Trendo.App.Tests.T0821aAufraeumen_Ui.Tap(MainWindow w, String name) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 99
+   at Trendo.App.Tests.T0821aAufraeumen_Ui.RechteKern_autostart_kind() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 459
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:48.98]     T-0821a Systemprotokolle KI: „ereignis.erklaeren“ speichert die Erklärung beim Eintrag (Vorschau → Ja, behalten → Rückgängig); das Protokoll bleibt unverändert [FAIL]
+  Fehler T-0821a Systemprotokolle KI: „ereignis.erklaeren“ speichert die Erklärung beim Eintrag (Vorschau → Ja, behalten → Rückgängig); das Protokoll bleibt unverändert [16 s]
+  Fehlermeldung:
+   Phase fragen (ereignisse-programm) –  |  | KI: 
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0821aAufraeumen_Ui.Ask(MainWindow w, String key, String prompt, Int32 ms) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 143
+   at Trendo.App.Tests.T0821aAufraeumen_Ui.Ereignisse_ki() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 403
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:05.06]     T-0821a Speicher KI: „aufraeumen.vorschlagen“ merkt nur vor (Vorschau → Ja, behalten → Rückgängig); ein gesperrter Pfad der KI wird abgelehnt, nichts übernommen [FAIL]
+  Fehler T-0821a Speicher KI: „aufraeumen.vorschlagen“ merkt nur vor (Vorschau → Ja, behalten → Rückgängig); ein gesperrter Pfad der KI wird abgelehnt, nichts übernommen [16 s]
+  Fehlermeldung:
+   Phase fragen (speicher-programm) –  |  | KI: 
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0821aAufraeumen_Ui.Ask(MainWindow w, String key, String prompt, Int32 ms) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 143
+   at Trendo.App.Tests.T0821aAufraeumen_Ui.Speicher_ki() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 240
+--- End of stack trace from previous location ---
+
+Fehler!      : Fehler:     7, erfolgreich:     1, übersprungen:     1, gesamt:     9, Dauer: 56 s - Trendo.App.Tests.dll (net10.0)

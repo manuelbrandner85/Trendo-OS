@@ -1,0 +1,14 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i-n\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:24.58]     T-0821i Nachtrag 3: Plan eines anderen Programms – wechselt während des Plans die Seite, endet er; der Hauptschritt der neuen Seite wird nicht geklickt [FAIL]
+  Fehler T-0821i Nachtrag 3: Plan eines anderen Programms – wechselt während des Plans die Seite, endet er; der Hauptschritt der neuen Seite wird nicht geklickt [4 s]
+  Fehlermeldung:
+   System.InvalidOperationException : Sequence contains no matching element
+  Stapelverfolgung:
+     at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+   at Trendo.App.Tests.Ui.Find[T](Window w, String name) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i-n\tests\Trendo.App.Tests\UiTests.cs:line 95
+   at Trendo.App.Tests.T0821iNachtrag_Ui.Plan_endet_bei_seitenwechsel() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i-n\tests\Trendo.App.Tests\T0821iNachtragUiTests.cs:line 150
+--- End of stack trace from previous location ---
+
+Fehler!      : Fehler:     1, erfolgreich:     2, übersprungen:     0, gesamt:     3, Dauer: 9 s - Trendo.App.Tests.dll (net10.0)

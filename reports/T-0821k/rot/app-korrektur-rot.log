@@ -1,0 +1,38 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0821k W4: Datensicherung verschlüsselt erst, wenn „Passwort wiederholen“ übereinstimmt – sonst verständliche Meldung und kein Stand [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\UiTests.cs(95,0): at Trendo.App.Tests.Ui.Find[T](Window w, String name)
+        tests\Trendo.App.Tests\T0821kKorrekturUiTests.cs(133,0): at Trendo.App.Tests.T0821kKorrektur_Ui.W4_passwort_wiederholen()
+        --- End of stack trace from previous location ---
+    T-0821k W3: Speicher-KI nennt den geschwärzten Pfad aus ihrer Sicht – Trendo merkt die echte Datei vor (Vorschau → Ja, behalten), verschoben wird nichts [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "{"version":1,"ordner":"C:\\\\Users\\\\<user>\\\\AppData\\\\"···
+      Not found: "C:\\\\Users\\\\\\u003Cbenutzer\\u003E\\\\AppData\\\\Local\\\\T"···
+      Stack Trace:
+        tests\Trendo.App.Tests\T0821kKorrekturUiTests.cs(108,0): at Trendo.App.Tests.T0821kKorrektur_Ui.W3_speicher_ki_geschwaerzter_pfad()
+        --- End of stack trace from previous location ---
+    T-0821k W3: Speicher, Fernzugriff, Abgleich und Datensicherung – die KI-Sicht enthält keinen echten Benutzerordner (auch nicht über die Claude-Brücke); die Seiten sind sensibel wie Autostart und Protokolle [FAIL]
+      speicher-programm: KI-Sicht enthält den Benutzerordner
+      Stack Trace:
+        tests\Trendo.App.Tests\T0821kKorrekturUiTests.cs(56,0): at Trendo.App.Tests.T0821kKorrektur_Ui.KeinBenutzer(String key, String json)
+        tests\Trendo.App.Tests\T0821kKorrekturUiTests.cs(63,0): at Trendo.App.Tests.T0821kKorrektur_Ui.W3_ki_sicht_je_programm()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0821k K4: Abgleich – „1 Stunde ignorieren“ bleibt beim Ordnerwählen aus (NTFS) und geht nur an, wenn eine Seite FAT/exFAT ist [FAIL]
+      Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stack Trace:
+        tests\Trendo.App.Tests\T0821kKorrekturUiTests.cs(160,0): at Trendo.App.Tests.T0821kKorrektur_Ui.K4_stunde_automatisch()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '6a5625bbf9d0507007de99798f933f01f9bb00bc9e28012fe1defaba401f3f9c')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 4, Errors: 0, Failed: 4, Skipped: 0, Not Run: 0, Time: 8,076s
+exit 1

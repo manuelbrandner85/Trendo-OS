@@ -1,0 +1,9 @@
+T-0821i Endlauf lauf3 (gezielt, kein Volltest), 06.12.2026, Zweig claude/T-0821i-system
+Build: dotnet build Trendo.sln -c Release -> 0 Fehler (logs/build-7.txt)
+Kern (Trendo.Core.Tests, gezielte Filter): bestanden 758, Fehler 0, übersprungen 7, gesamt 765
+App (Trendo.App.Tests, 103 Klassen in 4 Gruppen): bestanden 826, Fehler 0, übersprungen 15
+  gruppe-1: 489 / 0 / 15   gruppe-2: 67 / 0 / 0   gruppe-3: 58 / 0 / 0   gruppe-4: 212 / 0 / 0
+Übersprungene: nur Echtläufe mit Umgebungsvariable/Werkzeug (Liste uebersprungen.txt, Kern siehe kern.log)
+Klassenliste: klassen.txt
+ERGEBNIS: GRUEN
+Vorheriger Lauf lauf2 (vor NurPerson): App 3 rot -> logs/lauf2-rot/

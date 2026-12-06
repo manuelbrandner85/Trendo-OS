@@ -1,0 +1,16 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:05.14]     T-0821a Sicherheit 6: Ereignistexte für die KI – Benutzerpfade, SIDs, E-Mails, Passwörter und Token geschwärzt, der Sinn bleibt [FAIL]
+  Fehler T-0821a Sicherheit 6: Ereignistexte für die KI – Benutzerpfade, SIDs, E-Mails, Passwörter und Token geschwärzt, der Sinn bleibt [2 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "Anmeldung von Erika (<E-Mail>) <SID> aus "···
+Not found: "Kernel-Power 41"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821a_Sicherheit.Ki_schwaerzen_ereignisse() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\T0821aSicherheitTests.cs:line 207
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.43]     T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [SKIP]
+  Übersprungen T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [1 ms]
+
+Fehler!      : Fehler:     1, erfolgreich:    94, übersprungen:     1, gesamt:    96, Dauer: 49 s - Trendo.Core.Tests.dll (net10.0)

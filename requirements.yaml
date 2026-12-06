@@ -1050,6 +1050,78 @@ modules:
   evidence: reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt
   evidence_sha256: 05ba66ed0561ff6891e92318c51441abcc00f3b35db33b671d88a4a5978d9508
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820c); gezielte Läufe T-0820i, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-DISKCLEAN-01
+  name: Speicher aufräumen
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0821a/logs/gezielt/ergebnis.txt
+  evidence_sha256: b4ac62c2e46d4abef100c8024ba8437bb50d9fea0e5cfac214938f41c31089dd
+  note: "Etappe 0.9.139 System (T-0821a); gezielte Läufe, kein Volltest; Systemteile in Tests nur als Ersatz, Echtläufe nur lesend"
+- id: STUDIO-AUTOSTART-01
+  name: Autostart aufräumen
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0821a/logs/gezielt/ergebnis.txt
+  evidence_sha256: b4ac62c2e46d4abef100c8024ba8437bb50d9fea0e5cfac214938f41c31089dd
+  note: "Etappe 0.9.139 System (T-0821a); gezielte Läufe, kein Volltest; Systemteile in Tests nur als Ersatz, Echtläufe nur lesend"
+- id: STUDIO-EVENTLOG-01
+  name: Systemprotokolle
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0821a/logs/gezielt/ergebnis.txt
+  evidence_sha256: b4ac62c2e46d4abef100c8024ba8437bb50d9fea0e5cfac214938f41c31089dd
+  note: "Etappe 0.9.139 System (T-0821a); gezielte Läufe, kein Volltest; Systemteile in Tests nur als Ersatz, Echtläufe nur lesend"
+- id: STUDIO-BLUETOOTH-01
+  name: Bluetooth
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0821i/logs/nachtrag/endlauf/ergebnis.txt
+  evidence_sha256: f0b5a2a55d636cdae34abd5da24f341b909f1628f771a498caf4e409f229fa25
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.139 System (T-0821b, zusammengeführt T-0821i); gezielte Läufe, kein Volltest; Geräte-/Systemeingriffe in Tests nur mit Ersatz; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-PRINTSCAN-01
+  name: Drucker & Scanner
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0821i/logs/nachtrag/endlauf/ergebnis.txt
+  evidence_sha256: f0b5a2a55d636cdae34abd5da24f341b909f1628f771a498caf4e409f229fa25
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.139 System (T-0821b, zusammengeführt T-0821i); gezielte Läufe, kein Volltest; Geräte-/Systemeingriffe in Tests nur mit Ersatz; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-REMOTE-01
+  name: Fernzugriff
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0821i/logs/nachtrag/endlauf/ergebnis.txt
+  evidence_sha256: f0b5a2a55d636cdae34abd5da24f341b909f1628f771a498caf4e409f229fa25
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.139 System (T-0821b, zusammengeführt T-0821i); gezielte Läufe, kein Volltest; Geräte-/Systemeingriffe in Tests nur mit Ersatz; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-FILESYNC-01
+  name: Dateien synchronisieren
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0821i/logs/nachtrag/endlauf/ergebnis.txt
+  evidence_sha256: f0b5a2a55d636cdae34abd5da24f341b909f1628f771a498caf4e409f229fa25
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.139 System (T-0821c, zusammengeführt T-0821i); gezielte Läufe, kein Volltest; Geräte-/Systemeingriffe in Tests nur mit Ersatz; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-BACKUP-01
+  name: Sicherung & Wiederherstellen
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0821i/logs/nachtrag/endlauf/ergebnis.txt
+  evidence_sha256: f0b5a2a55d636cdae34abd5da24f341b909f1628f771a498caf4e409f229fa25
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.139 System (T-0821c, zusammengeführt T-0821i); gezielte Läufe, kein Volltest; Geräte-/Systemeingriffe in Tests nur mit Ersatz; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01

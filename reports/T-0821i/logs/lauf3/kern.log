@@ -1,0 +1,19 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.25]     DIN 5008 echt: typst setzt Form B als PDF; gemessen: Anschrift bei 25/62,7 mm, Info bei 125/50 mm, Betreff bei 98,46 mm (±0,5 mm) [SKIP]
+  Übersprungen DIN 5008 echt: typst setzt Form B als PDF; gemessen: Anschrift bei 25/62,7 mm, Info bei 125/50 mm, Betreff bei 98,46 mm (±0,5 mm) [1 ms]
+[xUnit.net 00:00:01.25]     DIN 5008 echt: Form A gemessen (Anschrift 44,7 mm, Info 32 mm, Betreff 80,46 mm); langer Text → zweite Seite mit „Seite 2 von 2“ [SKIP]
+  Übersprungen DIN 5008 echt: Form A gemessen (Anschrift 44,7 mm, Info 32 mm, Betreff 80,46 mm); langer Text → zweite Seite mit „Seite 2 von 2“ [1 ms]
+[xUnit.net 00:00:01.71]     Briefe F3: Rechtschreibung im Brieftext – Tippfehler mit Stelle und Vorschlag, Platzhalter [Datum] und richtige Wörter nicht angestrichen [SKIP]
+  Übersprungen Briefe F3: Rechtschreibung im Brieftext – Tippfehler mit Stelle und Vorschlag, Platzhalter [Datum] und richtige Wörter nicht angestrichen [1 ms]
+[xUnit.net 00:00:01.93]     Trendo.Core.Tests.ToolAdaptersRealTests.Typst_real_letter [SKIP]
+  Übersprungen Trendo.Core.Tests.ToolAdaptersRealTests.Typst_real_letter [1 ms]
+[xUnit.net 00:00:02.03]     T-0689 Beleg: gebaute Nachricht für den Fremdleser schreiben (nur mit TRENDO_MAIL_BELEG) [SKIP]
+  Übersprungen T-0689 Beleg: gebaute Nachricht für den Fremdleser schreiben (nur mit TRENDO_MAIL_BELEG) [1 ms]
+[xUnit.net 00:00:02.36]     T-0821c Messung: 2 000 Dateien (100 MB) vergleichen, abgleichen, sichern (ZIP/Ordner) und prüfen – Zeiten ins Rohprotokoll (nur mit TRENDO_T0821C_LEISTUNG) [SKIP]
+  Übersprungen T-0821c Messung: 2 000 Dateien (100 MB) vergleichen, abgleichen, sichern (ZIP/Ordner) und prüfen – Zeiten ins Rohprotokoll (nur mit TRENDO_T0821C_LEISTUNG) [1 ms]
+[xUnit.net 00:00:02.87]     T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [SKIP]
+  Übersprungen T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [1 ms]
+Ergebnisdatei: C:\Users\<user>\AppData\Local\Temp\trendo-t0821i-laeufe\lauf3\kern.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:   758, übersprungen:     7, gesamt:   765, Dauer: 1 m 54 s - Trendo.Core.Tests.dll (net10.0)

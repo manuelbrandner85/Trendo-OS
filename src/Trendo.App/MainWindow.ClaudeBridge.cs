@@ -167,10 +167,14 @@ public partial class MainWindow
             }),
             T("befehl", "Führt einen Befehl des Programms aus, auch wenn er in der aktuellen Bedienstufe versteckt ist.", TrendoMcp.Schema(("name", "string", "Name oder Text aus befehle", true), programArg), async a =>
             {
-                var spec = BridgeSpec(run, a); var doc = BridgeOpenDoc(spec);
+                var spec = BridgeSpec(run, a);
                 var wanted = Need(a, "name");
                 var cmd = spec.Ribbon.SelectMany(g => g.Cmds).FirstOrDefault(c => c.Name == wanted || c.Label.Equals(wanted, StringComparison.OrdinalIgnoreCase));
                 if (cmd is null) return McpResult.Fail("Diesen Befehl gibt es nicht. Liste mit „befehle“ abrufen.");
+                // T-0821a Befund 7: Befehle nur für die Person (ProgramCmd.NurPerson – z. B. Systemdaten einlesen) startet Claude nicht.
+                // T-0821i: nicht mehr NoKi – das heißt seit T-0780 nur „nicht als Schritt der lokalen KI“ (z. B. „Buch“, „Person“ anlegen).
+                if (cmd.NurPerson) return McpResult.Fail($"„{cmd.Label}“ startet nur die Person selbst – Claude führt diesen Befehl nicht aus.");
+                var doc = BridgeOpenDoc(spec);
                 if ((_core.Approvals.Pending().Count > 0 || ClaudeActions.NeedsConsent(cmd.Label, cmd.Name, true)) && !await BridgeConsent(run, $"„{cmd.Label}“ ausführen")) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
                 run.Page = spec.Key; ClaudeChangeBegin(spec.Key, doc);
                 cmd.Run(doc); await Pump();
@@ -242,6 +246,14 @@ public partial class MainWindow
             S("speichern", "Speichert das Dokument im Projektordner.", TrendoMcp.Schema(programArg), a =>
             {
                 var spec = BridgeSpec(run, a); var doc = BridgeOpenDoc(spec);
+                if (BridgeSicht(spec, doc) is { } sicht)
+                {
+                    // T-0821a Befund 7: nur die geschwärzte Sicht als eigene Datei im Projektordner – das Original (Rohdaten) speichert nur die Person
+                    var ziel = Trendo.Core.Sys.PdfTools.Free(BridgeInside(run, BridgeFileName(doc.Title) + " (Sicht für Claude)" + ProgramDocument.Extension));
+                    Directory.CreateDirectory(Path.GetDirectoryName(ziel)!);
+                    AtomicFile.WriteAllText(ziel, sicht.Serialize()); TrendoWrote(ziel);
+                    return new McpResult($"Gespeichert: {ziel} – nur die Sicht für Claude (ohne Befehlszeilen, Benutzernamen und Geheimnisse). Das Original speichert die Person selbst.");
+                }
                 // T-0813 L3: ein neues Dokument ersetzt nie eine gleichnamige Datei im Projektordner – freier Name „Titel (2)“ (wie „exportieren“, T-0808 H1)
                 ProgramSave(spec.Key, doc.Path is null ? Trendo.Core.Sys.PdfTools.Free(BridgeInside(run, BridgeFileName(doc.Title) + ProgramDocument.Extension)) : null);
                 return new McpResult("Gespeichert: " + doc.Path);
@@ -250,10 +262,17 @@ public partial class MainWindow
             {
                 var spec = BridgeSpec(run, a); var doc = BridgeOpenDoc(spec);
                 var export = spec.Exports.FirstOrDefault(x => x.Name == Need(a, "format") || x.Label.Equals(Need(a, "format"), StringComparison.OrdinalIgnoreCase)) ?? throw new ArgumentException("Dieses Format gibt es nicht.");
+                // T-0821a Befund 7: bei Programmen mit Sicht nur erlaubte Formate, geschrieben aus der geschwärzten Sicht – nie die Rohdaten
+                var quelle = doc;
+                if (BridgeSicht(spec, doc) is { } sicht)
+                {
+                    if (!spec.KiSichtExporte.Contains(export.Name)) return McpResult.Fail($"„{export.Label}“ enthält die ungeschwärzten Daten – diesen Export macht nur die Person selbst.");
+                    quelle = sicht;
+                }
                 // T-0808 Korrektur H1: vorhandene Datei nie überschreiben – „name (2).endung“; T-0813 Korrektur 1 (S1): frei sind ALLE Dateien, die der Export schreibt
-                var path = FreierZielname(export, doc, BridgeInside(run, Need(a, "datei")));
+                var path = FreierZielname(export, quelle, BridgeInside(run, Need(a, "datei")));
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                var note = export.Write(doc, path);
+                var note = export.Write(quelle, path);
                 BigExported(spec.Key, doc, File.Exists(note) ? note : path); // T-0743: Ergebnis zurück an die Karte eines Großprojekts
                 return new McpResult(note is { Length: > 0 } ? note : "Exportiert: " + path);
             }),
@@ -279,7 +298,19 @@ public partial class MainWindow
     /// <summary>Seiten, die nur der Nutzer selbst bedient: Hier werden Freigaben erteilt.</summary>
     public static readonly IReadOnlySet<string> ClaudeBlockedPages = new HashSet<string> { "approvals" };
     /// <summary>Seiten mit privaten oder sicherheitsrelevanten Inhalten: Claude braucht je Lauf einmal die Zustimmung.</summary>
-    public static readonly IReadOnlySet<string> ClaudeSensitivePages = new HashSet<string> { "schutz", "sicherung", "forensik", "keys", "claude-verbinden", "personen", "posteingang", "post", "kontakte", "finanzen", "appcenter", "hinzufuegen", "components", "prog-pflege", "updates", "teilen", "settings" };
+    public static readonly IReadOnlySet<string> ClaudeSensitivePages = new HashSet<string> { "schutz", "sicherung", "forensik", "keys", "claude-verbinden", "personen", "posteingang", "post", "kontakte", "finanzen", "appcenter", "hinzufuegen", "components", "prog-pflege", "updates", "teilen", "settings", "autostart-programm", "ereignisse-programm", "speicher-programm", "fernzugriff-programm", "abgleich-programm", "datensicherung-programm" }; // T-0821a (Sicherheitsprüfung): Befehlszeilen und Protokolle enthalten Namen, Pfade und mitunter Kennwörter; T-0821k W3: Dateipfade, Rechner, Benutzer und Sicherungsziele ebenso
+    /// <summary>T-0821a Befund 7: Werkzeuge, die ein Programm über das Argument „programm“ (sonst das aktuelle) lesen, ändern oder in Dateien schreiben.
+    /// Für private Seiten gilt dieselbe Zustimmung wie bei <see cref="PageTools"/> – sonst ginge „dokument_lesen“ von einer anderen Seite aus vorbei.</summary>
+    static readonly HashSet<string> ProgramTools = ["befehl", "werkzeug", "dokument_lesen", "dokument_setzen", "exportieren", "speichern", "rueckgaengig"];
+
+    /// <summary>T-0821a Befund 7: Darf der Claude-Chat das offene Dokument als Arbeitsdatei (.tdoc mit Rohdaten) in Claudes Ordner legen? Nein bei Programmen
+    /// nur mit lokaler KI und bei Programmen, von denen Claude nur die geschwärzte Sicht bekommt (<see cref="ProgramSpec.KiNurSicht"/>).</summary>
+    public bool ClaudeArbeitsdateiErlaubt(string page) => !AssistLocalOnly(page) && !(Programs.TryGetValue(page, out var s) && s.KiNurSicht);
+
+    /// <summary>T-0821a Befund 7: Bei <see cref="ProgramSpec.KiNurSicht"/> ein Dokument nur mit der Sicht (für Export und Speichern über die Brücke), sonst null.</summary>
+    static ProgramDocument? BridgeSicht(ProgramSpec spec, ProgramDocument doc) =>
+        spec.KiNurSicht && spec.KiView is { } kv ? new ProgramDocument(doc.Studio, doc.Title, kv(doc.Data.DeepClone().AsObject())) : null;
+
     static readonly HashSet<string> PageTools = ["programm_oeffnen", "seite_lesen", "feld_setzen", "auswaehlen", "klicken", "bild_ansehen"];
 
     /// <summary>Darf Claude dieses Element bedienen? Rechte-Schalter nie. Bei offener Freigabe oder Wirkung nach außen fragt es den Nutzer, damit Claude keine Freigabe selbst erteilt.</summary>
@@ -287,6 +318,8 @@ public partial class MainWindow
     {
         var name = c.Name ?? "";
         if (name.StartsWith("claude-", StringComparison.Ordinal) || name.StartsWith("ki-cloud-use-", StringComparison.Ordinal)) return McpResult.Fail("Rechte von Claude ändert nur der Nutzer selbst.");
+        // T-0821i (Befund 1): NoKi-Befehle und bei KiNurSicht Speichern/Exporte auch nicht als Knopf, Menüeintrag, Spiegel oder Hauptschritt
+        if (ClaudeNurPerson(CurrentView, c) is { } nurPerson) { _core.Audit.Append(Principal.LocalOwner.Name, "claude.nur-person", $"{CurrentView} {c.Name}"); return McpResult.Fail(nurPerson); }
         // T-0802: gesperrt oder ausgeblendet (auch über eine Elternfläche oder den gespiegelten Knopf) – nicht bedienbar, nichts passiert
         if (!ClaudeBedienbar(c)) return McpResult.Fail("Dieses Element ist gerade gesperrt oder ausgeblendet – nicht bedienbar.");
         // T-0814 (Rest b aus T-0813): Knopf öffnet nur die eigene Rückfrage der Seite bzw. macht sich scharf (erst der zweite Klick wirkt) – keine Plattenwirkung,
@@ -309,13 +342,15 @@ public partial class MainWindow
     }
 
     /// <summary>Darf ein Plan aus [[trendo:…]]-Zeilen ohne Klick laufen? Es gelten dieselben Regeln wie für die Werkzeuge.</summary>
-    bool ClaudePlanSafe(string page, ClaudeActions.Page state, IReadOnlyList<ClaudeActions.Step> steps)
+    internal bool ClaudePlanSafe(string page, ClaudeActions.Page state, IReadOnlyList<ClaudeActions.Step> steps)
     {
         if (_core.Approvals.Halted || _core.Approvals.Pending().Count > 0 || ClaudeBlockedPages.Contains(page) || ClaudeSensitivePages.Contains(page)) return false;
         var undoable = Programs.ContainsKey(page) && ProgramActive(page) is not null;
         var root = ActivePageRoot;
         bool Spiegel(string target) => root is not null && PageControls(root).OfType<MenuItem>().Any(m => m.Name == target && m.Tag is OsSpiegel sp && ClaudeActions.DiskEffect(sp.Knopf.Name)); // T-0808 Korrektur S4
-        return steps.All(s => !ClaudeActions.StepRisky(s, state) && !ClaudeActions.NeedsConsent(ClaudeActions.Describe(s, state), s.Target, undoable) && !Spiegel(s.Target) && PlatteJetzt(s.Target, page) is null // T-0813
+        Control? Ziel(string target) => root is null ? null : PageControls(root).FirstOrDefault(c => c.Name == target && !InsideClaude(c));
+        return steps.All(s => ClaudeNurPerson(page, Ziel(s.Target), s.Target) is null // T-0821i (Befund 1)
+            && !ClaudeActions.StepRisky(s, state) && !ClaudeActions.NeedsConsent(ClaudeActions.Describe(s, state), s.Target, undoable) && !Spiegel(s.Target) && PlatteJetzt(s.Target, page) is null // T-0813
             && !s.Target.StartsWith("claude-", StringComparison.Ordinal) && !s.Target.StartsWith("ki-cloud-use-", StringComparison.Ordinal));
     }
 
@@ -413,8 +448,10 @@ public partial class MainWindow
     /// <summary>Darf Claude diese Seite anfassen? null heißt ja, sonst der Grund.</summary>
     async Task<McpResult?> BridgeGuard(BridgeRun run, string name, JsonObject a)
     {
-        if (!PageTools.Contains(name)) return null;
-        var page = name == "programm_oeffnen" ? a["programm"].AsText() ?? "" : CurrentView;
+        string page;
+        if (PageTools.Contains(name)) page = name == "programm_oeffnen" ? a["programm"].AsText() ?? "" : CurrentView;
+        else if (ProgramTools.Contains(name)) page = a["programm"].AsText() ?? BridgeKey(run) ?? CurrentView; // T-0821a Befund 7: dasselbe Ziel wie BridgeSpec
+        else return null;
         if (ClaudeBlockedPages.Contains(page)) return McpResult.Fail("Diese Seite bedient nur der Nutzer selbst. Dort werden Freigaben erteilt.");
         if (!ClaudeSensitivePages.Contains(page) || run.Allowed.Contains(page)) return null;
         if (!await BridgeConsent(run, $"die Seite „{page}“ mit privaten Inhalten öffnen und lesen")) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
@@ -498,6 +535,7 @@ public partial class MainWindow
         // T-0811 Korrektur 3 (M): Claudes Schritt ist gekennzeichnet (KiActing) – Baum-Aktionen verschieben den Tastaturfokus dann nicht. Den Fokus der Person
         // (z. B. ein Feld, in dem sie gerade tippt, oder der Editor) gibt es nach dem Schritt zurück – auch wenn Claude ein Feld gefüllt oder „Felder verlassen“ ihn bewegt hat.
         var outer = _kiActing++ == 0;
+        if (outer) _nurPersonGestoppt = null; // T-0821i Nachtrag (Befund 4)
         // T-0813 Korrektur 1 (M2) / Korrektur 2 (N2): ändert Claude den Text einer Editor-Datei, fragt ihr Speichern danach. Nach Datei (Pfad) statt nach Objekt –
         // Rückgängig/Wiederholen bauen die Editor-Dokumente neu (EdApply), auch das zählt als Änderung durch Claude.
         var edVorher = EdDocs.Select(x => (Key: EdKey(x), x.Text, x.Info)).ToList(); // T-0813 Korrektur 3 (M1): auch Kodierung, BOM, Zeilenende
@@ -514,7 +552,8 @@ public partial class MainWindow
                 throw;
             }
             await BridgeFlushFields();
-            return BridgeAfterStep(guarded) is { } fail ? fail.Text.Replace("Zurückgenommen: ", "") : null;
+            if (BridgeAfterStep(guarded) is { } fail) return fail.Text.Replace("Zurückgenommen: ", "");
+            return outer ? _nurPersonGestoppt : null; // T-0821i Nachtrag (Befund 4): eine Aktion „nur für die Person“ hat abgelehnt
         }
         finally
         {
@@ -632,6 +671,7 @@ public partial class MainWindow
     McpResult BridgePage(BridgeRun run)
     {
         if (ActivePageRoot is not { } root) return McpResult.Fail("Es ist gerade keine Seite offen.");
+        if (BridgeZurueckhalten(run) is { } privat) return BridgeZurueckgehalten(privat); // T-0821i (Befund 2)
         var texts = new List<string>(); var items = new JsonArray();
         JsonObject Item(string kind, Control c) => new() { ["art"] = kind, ["name"] = c.Name, ["text"] = BridgeLabel(c), ["aktiv"] = c.IsEffectivelyEnabled };
         foreach (var c in PageControls(root).Where(c => c.IsVisible && !InsideClaude(c)))
@@ -663,6 +703,7 @@ public partial class MainWindow
 
     McpResult BridgeDone(BridgeRun run)
     {
+        if (BridgeZurueckhalten(run) is { } privat) return BridgeZurueckgehalten(privat); // T-0821i (Befund 2): Zustand nur von Seiten, die Claude sehen darf
         var key = BridgeKey(run); var doc = BridgeDoc(run);
         return new McpResult(new JsonObject
         {

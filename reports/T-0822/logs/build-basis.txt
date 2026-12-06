@@ -1,0 +1,9 @@
+<repo>\tests\Trendo.App.Tests\T0820kKorrekturUiTests.cs(250,52): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+    256 Warnung(en)
+    0 Fehler
+
+Verstrichene Zeit 00:01:27.09
+
+real	1m27.915s
+user	0m0.062s
+sys	0m0.139s

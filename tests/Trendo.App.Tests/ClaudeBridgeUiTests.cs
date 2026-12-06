@@ -129,6 +129,9 @@ public class ClaudeBridge_Ui
     public async Task Every_program()
     {
         var (w, _, _) = Ui.Open(); var folder = Folder();
+        // T-0821a: sensible Programmseiten (Autostart, Systemprotokolle) öffnet Claude nur nach Zustimmung – hier nur diese Frage mit Ja, alles andere bleibt Nein
+        var gefragt = new List<string>();
+        w.ClaudeConsentOverride = q => { gefragt.Add(q); return Task.FromResult(q.Contains("mit privaten Inhalten öffnen", StringComparison.Ordinal)); };
         var m = w.ClaudeBridgeForTest(folder);
         foreach (var key in MainWindow.Programs.Keys.ToList())
         {
@@ -144,6 +147,7 @@ public class ClaudeBridge_Ui
             Assert.False(Failed(await Call(m, "dokument_lesen", new JsonObject { ["programm"] = key })), key);
             Assert.False(Failed(await Call(m, "seite_lesen")), key);
         }
+        foreach (var sensibel in new[] { MainWindow.AutostartKey, MainWindow.EreignisKey }) Assert.Contains(gefragt, q => q.Contains(sensibel, StringComparison.Ordinal));
         w.Close();
     }
 

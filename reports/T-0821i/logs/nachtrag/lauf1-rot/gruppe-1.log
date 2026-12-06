@@ -1,0 +1,83 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0780 ECHT: lokale KI (Ollama) – Referate „Gliederung“ und „Abschnitt“, Zeitleisten „Ereignisse aus Text“ im offenen Programm, Rückgängig (nur mit TRENDO_T0780_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0780_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0821c (STUDIO-FILESYNC-01, STUDIO-BACKUP-01) ECHT: lokale KI (Ollama) – Filter vorschlagen und Sicherungsauftrag anlegen in den offenen Dokumenten (nur mit TRENDO_T0821C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0821C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0821c STUDIO-BACKUP-01 Sicherung KI: „auftrag.anlegen“ – Vorschau ändert nichts, „Ja, behalten“ legt einen Auftrag ohne Ziel an (Quellen nur bekannte Ordner, EIN Rückgängig-Schritt); fremder Pfad und Änderung bestehender Aufträge werden abgelehnt (KI ersetzt) [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\UiTests.cs(95,0): at Trendo.App.Tests.Ui.Find[T](Window w, String name)
+        tests\Trendo.App.Tests\T0821cSichernUiTests.cs(53,0): at Trendo.App.Tests.T0821cSichern_Ui.Ask(MainWindow w, String key, String prompt, Int32 ms, Boolean real)
+        tests\Trendo.App.Tests\T0821cSichernUiTests.cs(431,0): at Trendo.App.Tests.T0821cSichern_Ui.Sicherung_ki()
+        --- End of stack trace from previous location ---
+    T-0821c STUDIO-BACKUP-01 Sicherung Rechte: Kinderprofil darf Stände prüfen und öffnen; „Jetzt sichern“ und „Ja, zurückspielen“ lehnt der Rechte-Kern ab (rbac.denied), kein Stand entsteht, keine Datei ändert sich [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\StartMenuUiTests.cs(25,0): at Trendo.App.Tests.StartMenu_Ui.V[T](Window w, String name)
+        tests\Trendo.App.Tests\BueroAusbauUiTests.cs(93,0): at Trendo.App.Tests.BueroAusbau_Ui.Cmd(MainWindow w, String name)
+        tests\Trendo.App.Tests\T0821cSichernUiTests.cs(369,0): at Trendo.App.Tests.T0821cSichern_Ui.Sicherung_kind_darf_nicht()
+        --- End of stack trace from previous location ---
+    T-0821c STUDIO-BACKUP-01 Sicherung (UI): Ordner und Ziel wählen → „Jetzt sichern“ legt ZIP mit Inhaltsliste an (Explorer-lesbar) → Prüfen → Öffnen → Datei wählen → Plan (vorhandene bleiben) → „ersetzen“ → Ja → Inhalt zurück, heutige Fassung im Papierkorb → Aufräumen mit Ja → Inhaltsliste als CSV [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\UiTests.cs(95,0): at Trendo.App.Tests.Ui.Find[T](Window w, String name)
+        tests\Trendo.App.Tests\T0821cSichernUiTests.cs(36,0): at Trendo.App.Tests.T0821cSichern_Ui.Tap(MainWindow w, String name)
+        tests\Trendo.App.Tests\T0821cSichernUiTests.cs(256,0): at Trendo.App.Tests.T0821cSichern_Ui.Sicherung_click_to_files()
+        --- End of stack trace from previous location ---
+    T-0820a ECHT: lokale KI (Ollama) in allen drei Studios – Mahntext, Beleg zuordnen, Variante anlegen; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0820A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0775 ECHT Technik: Claude verschiebt im Programm „Grundriss & Wohnen“ eine Wand im offenen Plan – Strg+Z nimmt es zurück (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Kreativ: „Ideen mit Claude“ in Logos & Marken färbt das offene Logo um – Vorschau, Ja, Datei, Strg+Z (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Code mit KI: „Mit Claude ändern“ ändert im Projektordner eine Python-Datei, Diff, „Zurücknehmen“ stellt sie her (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT KI fragen: Frage mit angehängter Textdatei geht an Claude (Abo), Antwort nennt den Inhalt der Datei (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Büro: Claude kürzt im Programm „Briefe schreiben“ den offenen Brief – Änderung im Brief, Strg+Z stellt ihn wieder her (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0779 ECHT: lokale KI (Ollama) – Fragen aus einem Text ins offene Quiz und eine Lektion in den offenen Kurs, Rückgängig (nur mit TRENDO_T0779_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0779_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    Claude in jedem Studio: jedes Studio aus dem Studio-Katalog hat ein eigenes Claude-Profil (Rolle, Lieferformat, vier Startideen) [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 4
+      Actual:   3
+      Stack Trace:
+        tests\Trendo.App.Tests\ClaudeEverywhereUiTests.cs(55,0): at Trendo.App.Tests.ClaudeEverywhere_Ui.Every_studio_has_profile()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [SKIP]
+      Echtlauf nur mit TRENDO_T0821A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0821b ECHT: lokale KI (Ollama) in allen drei Studios und nur-lesende Abfrage des echten Systems (Bluetooth, Drucker, dieser PC) – nur mit TRENDO_T0821B_ECHT [SKIP]
+      Echtlauf nur mit TRENDO_T0821B_ECHT=<Ordner> (braucht Ollama mit Modell und Windows).
+    T-0782 ECHT: lokale KI (Ollama) – Nachhilfe „Übung erzeugen“ und Programmieren „Hinweis geben“ im offenen Dokument, Rückgängig; Code-Tests echt (nur mit TRENDO_T0782_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0782_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0820b ECHT: lokale KI (Ollama) – Visitenkarten-Text, Abschnitt der Verkaufsseite und Newsletter-Text je mit Vorschau, „Ja, behalten“ und Rückgängig (nur mit TRENDO_T0820B_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820B_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0774 ECHT: lokale KI (Ollama) – PDF-Werkstatt „Seiten 1–3 heraus“ und Scannen „Fotos → PDF“ im offenen Programm, echte PDFs, Rückgängig (nur mit TRENDO_T0774_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0774_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0707 ECHT: lokale KI (Ollama, bestes Modell nach T-0703) ändert in drei Programmen das offene Dokument, Datei auf der Platte, Rückgängig (nur mit TRENDO_ASSIST_ECHT) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ASSIST_ECHT=<Belegordner> und laufendem Ollama.
+    T-0781 FREMD: Aufgabenblatt aus LibreOffice (Text) über die Oberfläche einlesen, rechnen, als PDF/Markdown exportieren; Laborheft als CSV/PDF – Dateien für die Gegenprobe im Fremdprogramm (nur mit TRENDO_T0781_FREMD) [SKIP]
+      Nur mit TRENDO_T0781_FREMD=<Ordner mit aufgaben-libreoffice.txt aus LibreOffice>.
+    T-0781 ECHT: lokale KI (Ollama) übersetzt Textaufgaben – Mathe-Helfer (Rechteck) und Naturwissenschaft (Glucose), gerechnet vom Kern, Rückgängig (nur mit TRENDO_T0781_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0781_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0787 ECHT: lokale KI (Ollama) macht aus einem eingefügten Rezepttext ein Rezept im offenen Buch – Vorschau, „Ja, behalten“, Nährwerte vom Kern, Rückgängig (nur mit TRENDO_T0787_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0787_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0788 ECHT: lokale KI (Ollama) – „Personen aus Text“ im offenen Stammbaum, Prüfung, GEDCOM, Rückgängig (nur mit TRENDO_T0788_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0788_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+  Finished:    Trendo.App.Tests (ID = '1191f8a5803eb0f29b0284b1dc01c8f7f46fcc9066c6d0b18dab33a30cde3118')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 400, Errors: 0, Failed: 4, Skipped: 20, Not Run: 0, Time: 687,887s
+Waiting 10 seconds for foreground threads to exit...

@@ -1,0 +1,37 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0822b: Programme ohne Hülle – Knopfleiste standardmäßig unsichtbar (nur Speichern bleibt), jeder ihrer Befehle steht in der Menüleiste, Einfach und Profi [FAIL]
+      editor/0: ed-path-pick fehlt in der Menüleiste
+editor/2: ed-path-pick fehlt in der Menüleiste
+      Stack Trace:
+        tests\Trendo.App.Tests\T0822bMenueleisteUiTests.cs(164,0): at Trendo.App.Tests.T0822bMenueleiste_Ui.Band_off_and_commands_in_menu_for_all_pages()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+      Output:
+        text/0: 13 Befehle geprüft, 182 Menüeinträge
+        tabelle/0: 31 Befehle geprüft, 96 Menüeinträge
+        praesentation/0: 25 Befehle geprüft, 81 Menüeinträge
+        cad/0: 23 Befehle geprüft, 57 Menüeinträge
+        brief/0: 5 Befehle geprüft, 23 Menüeinträge
+        finanzen/0: 2 Befehle geprüft, 19 Menüeinträge
+        3d/0: 8 Befehle geprüft, 32 Menüeinträge
+        code/0: 13 Befehle geprüft, 25 Menüeinträge
+        editor/0: 11 Befehle geprüft, 31 Menüeinträge
+        pdf/0: 2 Befehle geprüft, 17 Menüeinträge
+        posteingang/0: 3 Befehle geprüft, 17 Menüeinträge
+        text/2: 18 Befehle geprüft, 158 Menüeinträge
+        tabelle/2: 31 Befehle geprüft, 96 Menüeinträge
+        praesentation/2: 25 Befehle geprüft, 81 Menüeinträge
+        cad/2: 23 Befehle geprüft, 57 Menüeinträge
+        brief/2: 5 Befehle geprüft, 23 Menüeinträge
+        finanzen/2: 2 Befehle geprüft, 19 Menüeinträge
+        3d/2: 11 Befehle geprüft, 26 Menüeinträge
+        code/2: 13 Befehle geprüft, 25 Menüeinträge
+        editor/2: 13 Befehle geprüft, 31 Menüeinträge
+        pdf/2: 2 Befehle geprüft, 17 Menüeinträge
+        posteingang/2: 3 Befehle geprüft, 17 Menüeinträge
+  Finished:    Trendo.App.Tests (ID = 'b3ce17c4c62426f6383be2b3a532dd008a461f6b91f668ce85332722f38b0f84')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 2, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 56,640s

@@ -1,0 +1,11 @@
+T-0821a gezielte Läufe (Etappe 0.9.139 System), Zweig claude/T-0821a-system, Basis 2117787c3, 06.12.2026 – nach der zweiten Sicherheitsprüfung der Hauptsitzung (Befunde 7–10)
+Kern (Trendo.Core.Tests): 521 Tests – 520 bestanden, 0 Fehler, 1 übersprungen (Echtlauf nur lesen, hinter TRENDO_T0821A_SYSTEM)
+       Klassen: T0821a_Aufraeumen, T0821a_Fremd, T0821aAdapterLauf, T0821a_Sicherheit, NoFixedUser, PromptAction, RechteKern*, T0777Stille, T0771*, Sys13*, QA015, VorbildAnalysen, T0808*, T0813*, ClaudeActionsTests, T0754*, ClaudeChatCoreTests, ClaudeProgramsCoreTests
+       Log logs/core-gezielt-lauf8.txt, TRX trx/core-gezielt.trx
+App (Trendo.App.Tests): 293 Tests – 291 bestanden, 0 Fehler, 2 übersprungen (Echtläufe lokale KI hinter TRENDO_T0821A_ECHT und TRENDO_T0788_ECHT)
+       Klassen: T0821aAufraeumen_Ui, UebersichtEinfach_Ui, DeadButtonTests, StudioBilder, StudioOrder_Ui, T0801AltRest_Ui, T0771Dispatcher_Ui, RechteKernUi, RechteKernFix12Ui, Sys13_Qualitaet_Ui, T0808ZustimmungPlatte_Ui, T0813*, T0814*, T0815Einzelaktionen_Ui, ClaudeBridge_Ui, ClaudeProgramDoc_Ui, ClaudeOperate_Ui, ClaudePrograms_Ui, ClaudeLiveSync_Ui, T0788ClaudeSchutz_Ui, T0788Stammbaum_Ui, ClaudeWork_Ui
+       Log logs/app-gezielt-lauf9.txt, TRX trx/app-gezielt.trx (lauf8 davor: T0813ExportZiele_Ui rot – EVTX-Export nicht durchgesehen, nachgetragen; logs/app-gezielt-lauf8-rot-exportwaechter.txt)
+Rot-Nachweise zweite Runde: rot/sicherheit2-kern-rot.txt (20/37 rot), rot/sicherheit2-bruecke-rot.txt (1/2 rot); Befund 10 vorher schon grün: rot/sicherheit2-befund10-vorher-schon-gruen.txt
+Rot-Nachweise erste Runde: rot/sicherheit-rot.txt (7/7), rot/sicherheit-autostart-rot.txt (1/1), rot/sicherheit-ui-rot.txt (2/2)
+Katalog nicht erneuert (keine Änderung an Oberfläche oder Programmliste); letzter Katalog-Beleg: logs/nach-katalog.txt
+Kein Volltest (Auftragsvorgabe).

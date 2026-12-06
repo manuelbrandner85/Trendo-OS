@@ -987,5 +987,77 @@
     "erzeugt": "2026-12-06",
     "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
     "sha256": "9b2d234c359c3f1504956951ab577a9babc55d635fe3965b05607a34ec244e9d"
+  },
+  "STUDIO-DISKCLEAN-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-DISKCLEAN-01.jpg",
+    "seed": 20261102,
+    "prompt": "an opened desktop computer case on a dark wooden workbench with a removed solid state drive, a small soft brush and a neat row of plain unmarked empty cardboard boxes, warm workshop lamp light, no readable text, no faces, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-06",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "08487e4ef6ef374f3fee010b39f5a9350575c6bdc644ea5d11b9d2b7c3134c8f"
+  },
+  "STUDIO-AUTOSTART-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-AUTOSTART-01.jpg",
+    "seed": 20261103,
+    "prompt": "a dark computer keyboard and a power button glowing softly on a dark walnut desk at dawn, a small brass stopwatch and a notepad with an empty checklist, warm morning light, no readable text, no screens, no faces, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-06",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "9caca5089976b57825078b24bcf32db7452ca78dcfe41b20248e0c2d1f9543d3"
+  },
+  "STUDIO-EVENTLOG-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-EVENTLOG-01.jpg",
+    "seed": 20261104,
+    "prompt": "an old leather bound logbook lying open on a dark wooden desk with empty ruled pages, a magnifying glass, a brass desk lamp and a small circuit board beside it, warm golden light, no readable text, no faces, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-06",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "207fbd913a0ed1570a9ad8ae458d02802f18b817b49683d75eb060f0cc1a21e7"
+  },
+  "STUDIO-BLUETOOTH-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-BLUETOOTH-01.jpg",
+    "seed": 20261102,
+    "prompt": "a pair of wireless over-ear headphones, a slim wireless mouse and a compact keyboard on a dark walnut desk, a small blue status light glowing on the headphones, soft evening window light, no readable text, no logos, no faces, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-06",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "2ea78d22e608e72d136dfe3e8be134b2aca1c792e4c563741a440c11ed24b131"
+  },
+  "STUDIO-PRINTSCAN-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-PRINTSCAN-01.jpg",
+    "seed": 20261103,
+    "prompt": "a compact office laser printer with a few blank white sheets in the output tray next to a flatbed scanner with its lid half open on a dark wooden sideboard, warm desk lamp light, no readable text, no logos, no faces, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-06",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "22a6e706f6fa7a6ad4f2a23ca404256e4f5b15c92366133c6085fa9243b5e3d2"
+  },
+  "STUDIO-REMOTE-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-REMOTE-01.jpg",
+    "seed": 20261104,
+    "prompt": "a laptop on a dark wooden desk showing an abstract blurred desktop of another computer, a small network cable and a raspberry pi style bare circuit board beside it, calm blue screen glow and warm lamp light, no readable text, no logos, no faces, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-06",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "2047f7770f5d821c66a28145b1b1259f8731cc44a975c59810531997befc7ab3"
+  },
+  "STUDIO-FILESYNC-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-FILESYNC-01.jpg",
+    "seed": 20261102,
+    "prompt": "two external hard drives side by side on a dark wooden desk connected by a single braided cable, a small stack of paper folders between them, warm golden lamp light, no labels, no text, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-06",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "3bc71352329a3a69039645f9c04f8d6d2b499c79174cb0781c0c5249b9200de1"
+  },
+  "STUDIO-BACKUP-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-BACKUP-01.jpg",
+    "seed": 20261103,
+    "prompt": "a closed metal archive box with a small brass padlock next to an external hard drive and a neat stack of plain storage cards on a dark shelf, warm golden light, no text, no logos, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-06",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "dac304b701085840bcdbf555b223c7f51654a1cc4fb20b7ac38fb51e89984edf"
   }
 }

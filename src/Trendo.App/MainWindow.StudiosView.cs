@@ -76,7 +76,8 @@ public partial class MainWindow
         // Zuletzt benutzt: nur ohne Suche und Filter, aus dem vorhandenen Verlauf
         if (string.IsNullOrWhiteSpace(_studioFilter) && _studioQuery.Trim().Length == 0)
         {
-            var recent = _settings.RecentPages.Select(k => _studios.FirstOrDefault(s => PageForStudio(s.Id) == k)).OfType<StudioEntry>().Where(s => !StudioCatalog.Removed.Contains(s.Id)).DistinctBy(s => s.Id).Take(6).ToList();
+            var recent = _settings.RecentPages.Select(k => _studios.FirstOrDefault(s => PageForStudio(s.Id) == k)).OfType<StudioEntry>().Where(s => !StudioCatalog.Removed.Contains(s.Id)).DistinctBy(s => s.Id)
+                .Take(ProgramLevel == Trendo.Core.Programs.UserLevel.Einfach ? 4 : 6).ToList(); // T-0821a: „Einfach“ zeigt vier statt sechs Karten – die Übersicht bleibt unter 400 Wörtern
             if (recent.Count > 0)
             {
                 var rw = new WrapPanel { Name = "studios-recent" };
@@ -150,11 +151,13 @@ public partial class MainWindow
             Background = Brush.Parse("#CC1A1B1E"), IsVisible = badge.IsVisible, Child = badge });
         var chip = si is null ? new Border { Width = 22, Height = 22 } : Chip(si.Path, si.C1, si.C2, 22, 0.62);
         chip.Name = "studio-icon-" + st.Id; chip.VerticalAlignment = VerticalAlignment.Top;
+        // T-0821k4: lange Titel in zwei Zeilen; die zweite nimmt den Platz des Satzes (der steht im Hinweis), damit die Kachel gleich hoch bleibt und nichts verschiebt
+        var titel = new TextBlock { Text = name, Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis };
+        var satz = new TextBlock { Text = info?.Sentence ?? "", Foreground = Muted, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis };
+        titel.SizeChanged += (_, _) => { if (satz.IsVisible && titel.TextLayout.TextLines is { Count: > 1 } z) { titel.LineHeight = (z[0].Height + 1 + satz.DesiredSize.Height) / 2; satz.IsVisible = false; } }; // zwei Zeilen = Höhe von Titel, Abstand und Satz, in jeder Schrift
         var text = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(8, 7, 8, 8), Children = {
             chip,
-            Pos(new StackPanel { Margin = new Thickness(8, 0, 0, 0), Spacing = 1, Children = {
-                new TextBlock { Text = name, Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = info?.Sentence ?? "", Foreground = Muted, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis } } }, 1) } };
+            Pos(new StackPanel { Margin = new Thickness(8, 0, 0, 0), Spacing = 1, Children = { titel, satz } }, 1) } };
         var card = new Button { Name = "studio-card-" + st.Id, Width = 190, Padding = new Thickness(0), Margin = new Thickness(0, 0, 8, 8), CornerRadius = new CornerRadius(6), ClipToBounds = true,
             Background = TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1), HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,
             Content = new Border { CornerRadius = new CornerRadius(5), ClipToBounds = true, Child = new StackPanel { Children = { layers, text } } } };
@@ -223,8 +226,8 @@ public partial class MainWindow
         Border Card(string name, string icon, string title, string? sub, Control body, Button? more = null)
         {
             var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = { Ico(icon, 17, Text) /* T-0816c (D3): einfarbig, Gold nur für aktiv/läuft */,
-                Pos(new StackPanel { Margin = new Thickness(8, 0, 0, 0), Children = { new TextBlock { Text = title, Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold } } }, 1) } };
-            if (sub is not null) ((StackPanel)head.Children[1]).Children.Add(new TextBlock { Text = sub, Foreground = Muted, FontSize = 10.5 });
+                Pos(new StackPanel { Margin = new Thickness(8, 0, 6, 0), Children = { new TextBlock { Text = title, Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis } } }, 1) } };
+            if (sub is not null) ((StackPanel)head.Children[1]).Children.Add(new TextBlock { Text = sub, Foreground = Muted, FontSize = 10.5, TextTrimming = TextTrimming.CharacterEllipsis }); // T-0821k4: nie unter den Knopf
             if (more is not null) head.Children.Add(Pos(more, 2));
             var b = new Border { Name = name, Background = Glass, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 10), Child = new StackPanel { Spacing = 8, Children = { head, body } } };
             return b;
@@ -240,7 +243,7 @@ public partial class MainWindow
             Row(Chip(Mdi.Brain, "#5C9DFF", "#283593", 30), "Lokale KI", _kiConnected ? KiModelName : "Kostenlos auf diesem PC", _kiConnected ? "Bereit" : "Nicht verbunden", _kiConnected ? "#4ADE80" : "#93A4C3"),
             Row(Chip(Mdi.CloudOutline, "#90A4AE", "#455A64", 30), "Online-KI", "Optional, eigener Schlüssel", "Optional", "#93A4C3"),
             Row(Chip(Mdi.ShieldCheck, "#66BB6A", "#1B5E20", 30), "Kosten", "Keine bezahlte KI nötig", "0 €", "#4ADE80") } };
-        sp.Children.Add(Card("studios-side-ki", Mdi.Brain, "KI", "Kostenlose KI für jede Aufgabe", ki, kiMore));
+        sp.Children.Add(Card("studios-side-ki", Mdi.Brain, "KI", "Kostenlos nutzbar", ki, kiMore));
 
         // Geräte: dieser PC mit echten Messwerten, weitere Geräte über „PC, Pi & Handy verbinden“
         var devMore = SmallOutline("studios-devices-open", "Alle anzeigen"); devMore.Click += (_, _) => Show("geraete");
@@ -262,7 +265,7 @@ public partial class MainWindow
         // GitHub & Open Source
         var gh = new Button { Name = "studios-github-open", Content = "Freie Projekte auf GitHub finden", Padding = new Thickness(10, 5), Background = Accent, Foreground = OnAccent, CornerRadius = new CornerRadius(8), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
         gh.Click += async (_, _) => await OpenStudio("X-06", StudioCatalog.NameOf("X-06", "Projekte von GitHub holen"));
-        sp.Children.Add(Card("studios-side-github", Mdi.CodeTags, "GitHub & Open Source", "Nur lesen, nichts wird automatisch installiert", gh));
+        sp.Children.Add(Card("studios-side-github", Mdi.CodeTags, "GitHub & Open Source", "Installiert nichts automatisch", gh));
         return sp;
     }
 }

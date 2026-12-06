@@ -1,0 +1,106 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:05.26]     T-0821i Sicherheit 3: Authorization – für jedes Schema der ganze Wert, auch mit Kommas, Anführungszeichen, . + / und AWS4-Feldern(eingabe: "headers['Authorization'] = 'ApiKey k1.k2/k3+k4'", geheim: ["k1.k2/k3+k4", "k2/k3"]) [FAIL]
+[xUnit.net 00:00:05.26]     T-0821i KI-Felder: ganz fremdes Feld wird ohne Vorschlag gemeldet [FAIL]
+[xUnit.net 00:00:05.26]     T-0821i Sicherheit 3: Authorization – für jedes Schema der ganze Wert, auch mit Kommas, Anführungszeichen, . + / und AWS4-Feldern(eingabe: "Authorization: AWS4-HMAC-SHA256 Credential=AKIDEXA"···, geheim: ["AKIDEXAMPLE", "fe5f80f77d5fa3beca038a248ff027d0445342fe2855ddc963"···, "SignedHeaders=host"]) [FAIL]
+[xUnit.net 00:00:05.26]     T-0821i KI-Felder: „behaltens“ statt „behalten“ wird gemeldet (mit Vorschlag) und nicht still verworfen [FAIL]
+[xUnit.net 00:00:05.26]     T-0821i Sicherheit 3: Authorization – für jedes Schema der ganze Wert, auch mit Kommas, Anführungszeichen, . + / und AWS4-Feldern(eingabe: "Proxy-Authorization: Negotiate YIIGhgYGKwYBBQUCoII"···, geheim: ["YIIGhgYGKwYBBQUCoIIGejCCBnag", "x9y8"]) [FAIL]
+  Fehler T-0821i Sicherheit 3: Authorization – für jedes Schema der ganze Wert, auch mit Kommas, Anführungszeichen, . + / und AWS4-Feldern(eingabe: "headers['Authorization'] = 'ApiKey k1.k2/k3+k4'", geheim: ["k1.k2/k3+k4", "k2/k3"]) [2 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                         ↓ (pos 35)
+String: ···"s['Authorization'] = 'ApiKey k1.k2/k3+k4'"
+Found:  "k1.k2/k3+k4"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iSicherheit.Authorization_ganzer_wert(String eingabe, String[] geheim) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\T0821iSicherheitTests.cs:line 21
+   at InvokeStub_T0821iSicherheit.Authorization_ganzer_wert(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821i KI-Felder: ganz fremdes Feld wird ohne Vorschlag gemeldet [19 ms]
+  Fehlermeldung:
+   Assert.Single() Failure: The collection was empty
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iKiFelder.Fremdes_feld_ohne_vorschlag() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\T0821iKiFelderTests.cs:line 37
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821i Sicherheit 3: Authorization – für jedes Schema der ganze Wert, auch mit Kommas, Anführungszeichen, . + / und AWS4-Feldern(eingabe: "Authorization: AWS4-HMAC-SHA256 Credential=AKIDEXA"···, geheim: ["AKIDEXAMPLE", "fe5f80f77d5fa3beca038a248ff027d0445342fe2855ddc963"···, "SignedHeaders=host"]) [< 1 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                ↓ (pos 27)
+String: ···"zation: <geschwärzt>AKIDEXAMPLE/20261206/"···
+Found:  "AKIDEXAMPLE"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iSicherheit.Authorization_ganzer_wert(String eingabe, String[] geheim) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\T0821iSicherheitTests.cs:line 21
+   at InvokeStub_T0821iSicherheit.Authorization_ganzer_wert(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821i KI-Felder: „behaltens“ statt „behalten“ wird gemeldet (mit Vorschlag) und nicht still verworfen [< 1 ms]
+  Fehlermeldung:
+   Assert.Single() Failure: The collection was empty
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iKiFelder.Tippfehler_wird_gemeldet() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\T0821iKiFelderTests.cs:line 24
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821i Sicherheit 3: Authorization – für jedes Schema der ganze Wert, auch mit Kommas, Anführungszeichen, . + / und AWS4-Feldern(eingabe: "Proxy-Authorization: Negotiate YIIGhgYGKwYBBQUCoII"···, geheim: ["YIIGhgYGKwYBBQUCoIIGejCCBnag", "x9y8"]) [< 1 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                                ↓ (pos 48)
+String: ···"ization: <geschwärzt>, mechListMIC="x9y8""
+Found:  "x9y8"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iSicherheit.Authorization_ganzer_wert(String eingabe, String[] geheim) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\T0821iSicherheitTests.cs:line 21
+   at InvokeStub_T0821iSicherheit.Authorization_ganzer_wert(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.27]     T-0821i Sicherheit 3: Zugangsdaten in Adressen – leerer Name, Passwort mit @ und /, gierig bis zum letzten @(eingabe: "amqp://:geheim@ss@rabbit.local/vh", geheim: ["geheim", "ss@"], bleibt: "rabbit.local/vh") [FAIL]
+[xUnit.net 00:00:05.27]     T-0821i Sicherheit 3: Zugangsdaten in Adressen – leerer Name, Passwort mit @ und /, gierig bis zum letzten @(eingabe: "ftp://:@server.example", geheim: ["://:@"], bleibt: "server.example") [FAIL]
+[xUnit.net 00:00:05.27]     T-0821i Sicherheit 3: Zugangsdaten in Adressen – leerer Name, Passwort mit @ und /, gierig bis zum letzten @(eingabe: "Abruf https://u:p@ss/w@host/x fehlgeschlagen", geheim: ["p@ss", "ss/w", "u:p"], bleibt: "host/x") [FAIL]
+[xUnit.net 00:00:05.27]     T-0821i Sicherheit 3: Zugangsdaten in Adressen – leerer Name, Passwort mit @ und /, gierig bis zum letzten @(eingabe: "Verbunden mit redis://:pw@localhost:6379/0", geheim: ["pw@", ":pw"], bleibt: "localhost:6379") [FAIL]
+[xUnit.net 00:00:05.28]     T-0821i KI-Felder: dieselbe Prüfung im Ketten-Weg (AssistChain.FromKi) [FAIL]
+  Fehler T-0821i Sicherheit 3: Zugangsdaten in Adressen – leerer Name, Passwort mit @ und /, gierig bis zum letzten @(eingabe: "amqp://:geheim@ss@rabbit.local/vh", geheim: ["geheim", "ss@"], bleibt: "rabbit.local/vh") [< 1 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                 ↓ (pos 8)
+String: "amqp://:geheim@<E-Mail>/vh"
+Found:  "geheim"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iSicherheit.Adressen_mit_zugangsdaten(String eingabe, String[] geheim, String bleibt) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\T0821iSicherheitTests.cs:line 35
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0821i Sicherheit 3: Zugangsdaten in Adressen – leerer Name, Passwort mit @ und /, gierig bis zum letzten @(eingabe: "ftp://:@server.example", geheim: ["://:@"], bleibt: "server.example") [< 1 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+            ↓ (pos 3)
+String: "ftp://:@server.example"
+Found:  "://:@"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iSicherheit.Adressen_mit_zugangsdaten(String eingabe, String[] geheim, String bleibt) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\T0821iSicherheitTests.cs:line 35
+   at InvokeStub_T0821iSicherheit.Adressen_mit_zugangsdaten(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821i Sicherheit 3: Zugangsdaten in Adressen – leerer Name, Passwort mit @ und /, gierig bis zum letzten @(eingabe: "Abruf https://u:p@ss/w@host/x fehlgeschlagen", geheim: ["p@ss", "ss/w", "u:p"], bleibt: "host/x") [< 1 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                ↓ (pos 27)
+String: ···"ttps://<geschwärzt>@ss/w@host/x fehlgesch"···
+Found:  "ss/w"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iSicherheit.Adressen_mit_zugangsdaten(String eingabe, String[] geheim, String bleibt) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\T0821iSicherheitTests.cs:line 35
+   at InvokeStub_T0821iSicherheit.Adressen_mit_zugangsdaten(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821i Sicherheit 3: Zugangsdaten in Adressen – leerer Name, Passwort mit @ und /, gierig bis zum letzten @(eingabe: "Verbunden mit redis://:pw@localhost:6379/0", geheim: ["pw@", ":pw"], bleibt: "localhost:6379") [< 1 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                  ↓ (pos 23)
+String: ···"erbunden mit redis://:pw@localhost:6379/0"
+Found:  "pw@"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iSicherheit.Adressen_mit_zugangsdaten(String eingabe, String[] geheim, String bleibt) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\T0821iSicherheitTests.cs:line 35
+   at InvokeStub_T0821iSicherheit.Adressen_mit_zugangsdaten(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821i KI-Felder: dieselbe Prüfung im Ketten-Weg (AssistChain.FromKi) [11 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: []
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iKiFelder.Kette_meldet_auch() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.Core.Tests\T0821iKiFelderTests.cs:line 54
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:    10, erfolgreich:     7, übersprungen:     0, gesamt:    17, Dauer: 51 ms - Trendo.Core.Tests.dll (net10.0)

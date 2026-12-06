@@ -1,0 +1,3 @@
+Quelle;Name;Ort;Befehl;Datei;Herausgeber;Signatur;Bewertung;Aktiv;Kennung
+Registrierung (alle Benutzer);"'=HYPERLINK(""x"")";HKLM\Software\Microsoft\Windows\CurrentVersion\Run;C:\Alt\weg.exe;C:\Alt\weg.exe;;Datei fehlt;fehlt;ja;as437aa07a6f21
+Registrierung (nur dieser Benutzer);Chat Müller;HKCU\Software\Microsoft\Windows\CurrentVersion\Run;"""C:\Programme\Chat Müller\chat.exe"" /min";C:\Programme\Chat Müller\chat.exe;;nicht signiert;unbekannt;ja;as078688779d56

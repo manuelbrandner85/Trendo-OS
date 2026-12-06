@@ -166,7 +166,7 @@ public partial class MainWindow
             return b;
         }
         // Kopf: Öffnen und Neu
-        var head = new WrapPanel();
+        var head = new WrapPanel { Name = "pdf-head" }; // T-0822b: Knopfleiste der PDF-Seite
         var open = new Button { Name = "pdf-open", Content = "PDF öffnen …", Background = Accent, Margin = new Thickness(0, 0, 5, 5), Padding = new Thickness(12, 4) };
         open.Click += async (_, _) =>
         {

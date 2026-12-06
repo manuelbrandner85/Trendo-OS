@@ -1,0 +1,16 @@
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Trendo.Core -> C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\src\Trendo.Core\bin\Debug\net10.0\Trendo.Core.dll
+  Trendo.Companion -> C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\src\Trendo.Companion\bin\Debug\net10.0\trendo-companion.dll
+  Trendo.Api -> C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\src\Trendo.Api\bin\Debug\net10.0\Trendo.Api.dll
+  Trendo.App -> C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\src\Trendo.App\bin\Debug\net10.0\TrendoOS.dll
+  Trendo.Render -> C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tools\Trendo.Render\bin\Debug\net10.0\Trendo.Render.dll
+  Trendo.App.Tests -> C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:05:01.69]     T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [SKIP]
+  Übersprungen T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [1 ms]
+WARNUNG: Ergebnisdatei wird überschrieben: C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\reports\T-0821a\trx\app-gezielt.trx
+Ergebnisdatei: C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\reports\T-0821a\trx\app-gezielt.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:   232, übersprungen:     1, gesamt:   233, Dauer: 5 m 35 s - Trendo.App.Tests.dll (net10.0)

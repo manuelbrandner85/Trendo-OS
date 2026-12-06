@@ -1,0 +1,282 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:04.07]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:04.95]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:04.98]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:05.17]     T-0821k K6: SSH – Benutzer mit Leerzeichen steht in der Konfiguration in Anführungszeichen und kommt so zurück; IPv6-Ziel ohne Klammern (HostName und Startbefehl) [FAIL]
+[xUnit.net 00:00:05.17]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:05.17]       String:    "# Erzeugt von Trendo OS (Fernzugriff) – o"···
+[xUnit.net 00:00:05.17]       Not found: "    User "Erika Muster"\n"
+[xUnit.net 00:00:05.17]       Stack Trace:
+[xUnit.net 00:00:05.17]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(304,0): at Trendo.Core.Tests.T0821k_Korrektur.K6_ssh_benutzer_und_ipv6()
+[xUnit.net 00:00:05.17]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.17]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.20]     T-0821k W2: Zweiseitig – ein nicht lesbarer Ordner gilt nicht als gelöscht; seine Einträge bleiben im Stand unverändert [FAIL]
+[xUnit.net 00:00:05.20]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:05.20]       Expected: Konflikt
+[xUnit.net 00:00:05.20]       Actual:   GeloeschtLinks
+[xUnit.net 00:00:05.20]       Stack Trace:
+[xUnit.net 00:00:05.20]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(145,0): at Trendo.Core.Tests.T0821k_Korrektur.W2_zweiseitig_lesefehler_stand_bleibt()
+[xUnit.net 00:00:05.20]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.20]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.38]     T-0821k K1: Eine Datei, die während der Sicherung wächst, gilt bei „Prüfen“ nicht als verändert – Größe und Zeit kommen aus dem gelesenen Inhalt(format: Zip) [FAIL]
+[xUnit.net 00:00:05.38]       Prüfung mit Befund: 1 von 2 in Ordnung, 0 fehlen, 1 verändert, 0 ungültige Einträge. verändert: Protokoll.log
+[xUnit.net 00:00:05.38]       Stack Trace:
+[xUnit.net 00:00:05.38]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(223,0): at Trendo.Core.Tests.T0821k_Korrektur.K1_wachsende_datei(SicherFormat format)
+[xUnit.net 00:00:05.38]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.38]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:05.42]     T-0821k K1: Eine Datei, die während der Sicherung wächst, gilt bei „Prüfen“ nicht als verändert – Größe und Zeit kommen aus dem gelesenen Inhalt(format: Ordner) [FAIL]
+[xUnit.net 00:00:05.42]       Prüfung mit Befund: 1 von 2 in Ordnung, 0 fehlen, 1 verändert, 0 ungültige Einträge. verändert: Protokoll.log
+[xUnit.net 00:00:05.42]       Stack Trace:
+[xUnit.net 00:00:05.42]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(223,0): at Trendo.Core.Tests.T0821k_Korrektur.K1_wachsende_datei(SicherFormat format)
+[xUnit.net 00:00:05.42]            at InvokeStub_T0821k_Korrektur.K1_wachsende_datei(Object, Span`1)
+[xUnit.net 00:00:05.42]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.44]     T-0821k K5: Speicher – die KI darf nicht alle Kopien einer Duplikatgruppe vormerken; mindestens eine bleibt [FAIL]
+[xUnit.net 00:00:05.44]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:05.44]       String:    null
+[xUnit.net 00:00:05.44]       Not found: "mindestens eine"
+[xUnit.net 00:00:05.44]       Stack Trace:
+[xUnit.net 00:00:05.44]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(290,0): at Trendo.Core.Tests.T0821k_Korrektur.K5_eine_kopie_bleibt()
+[xUnit.net 00:00:05.44]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.44]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.44]     T-0821k W3: KI-Sicht von Speicher, Abgleich, Sicherung und Fernzugriff enthält keinen echten Benutzerordner, keine Hosts und keine Benutzernamen [FAIL]
+[xUnit.net 00:00:05.44]       Assert.DoesNotContain() Failure: Sub-string found
+[xUnit.net 00:00:05.44]                                       ↓ (pos 23)
+[xUnit.net 00:00:05.44]       String: ···"ersion":1,"ordner":"C:\\\\Users\\\\<user>","ge"···
+[xUnit.net 00:00:05.44]       Found:  "C:\\\\Users\\\\<user>"
+[xUnit.net 00:00:05.44]       Stack Trace:
+[xUnit.net 00:00:05.44]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(160,0): at Trendo.Core.Tests.T0821k_Korrektur.KeinBenutzer(String json)
+[xUnit.net 00:00:05.44]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(172,0): at Trendo.Core.Tests.T0821k_Korrektur.W3_ki_sicht_geschwaerzt()
+[xUnit.net 00:00:05.44]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.44]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.46]     T-0821k W2: Spiegeln – unter einem Ordner, der links nicht gelesen werden konnte, schlägt Trendo nichts zum Löschen vor, sondern meldet „nicht lesbar – übersprungen“ (auch wenn die ganze Seite nicht lesbar ist) [FAIL]
+[xUnit.net 00:00:05.46]       Assert.All() Failure: 2 out of 2 items in the collection did not pass.
+[xUnit.net 00:00:05.46]       [0]: Item:  AbgleichZeile { Aktion = LoeschenRechts, Grund = "fehlt links – Spiegeln entfernt rechts (in die Abl"···, Kategorie = NurRechts, L = null, Ordner = False, ··· }
+[xUnit.net 00:00:05.46]            Error: Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:05.46]                   Expected: Nichts
+[xUnit.net 00:00:05.46]                   Actual:   LoeschenRechts
+[xUnit.net 00:00:05.46]       [1]: Item:  AbgleichZeile { Aktion = LoeschenRechts, Grund = "fehlt links – Spiegeln entfernt rechts (in die Abl"···, Kategorie = NurRechts, L = null, Ordner = False, ··· }
+[xUnit.net 00:00:05.46]            Error: Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:05.46]                   Expected: Nichts
+[xUnit.net 00:00:05.46]                   Actual:   LoeschenRechts
+[xUnit.net 00:00:05.46]       Stack Trace:
+[xUnit.net 00:00:05.46]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(121,0): at Trendo.Core.Tests.T0821k_Korrektur.W2_spiegeln_lesefehler_loescht_nichts()
+[xUnit.net 00:00:05.46]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.46]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.47]     T-0821k W3: Speicher – die KI nennt den geschwärzten Pfad aus ihrer Sicht, Trendo ordnet ihn dem echten Eintrag zu; Unbekanntes bleibt unbekannt [FAIL]
+[xUnit.net 00:00:05.47]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:05.47]       Expected: "C:\\Users\\<user>\\Downloads\\setup-alt.exe"
+[xUnit.net 00:00:05.47]       Actual:   null
+[xUnit.net 00:00:05.47]       Stack Trace:
+[xUnit.net 00:00:05.47]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(200,0): at Trendo.Core.Tests.T0821k_Korrektur.W3_speicher_ki_pfad_zuordnen()
+[xUnit.net 00:00:05.47]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.47]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k K6: SSH – Benutzer mit Leerzeichen steht in der Konfiguration in Anführungszeichen und kommt so zurück; IPv6-Ziel ohne Klammern (HostName und Startbefehl) [142 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "# Erzeugt von Trendo OS (Fernzugriff) – o"···
+Not found: "    User "Erika Muster"\n"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.K6_ssh_benutzer_und_ipv6() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 304
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k W2: Zweiseitig – ein nicht lesbarer Ordner gilt nicht als gelöscht; seine Einträge bleiben im Stand unverändert [36 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Konflikt
+Actual:   GeloeschtLinks
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.W2_zweiseitig_lesefehler_stand_bleibt() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 145
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k K1: Eine Datei, die während der Sicherung wächst, gilt bei „Prüfen“ nicht als verändert – Größe und Zeit kommen aus dem gelesenen Inhalt(format: Zip) [175 ms]
+  Fehlermeldung:
+   Prüfung mit Befund: 1 von 2 in Ordnung, 0 fehlen, 1 verändert, 0 ungültige Einträge. verändert: Protokoll.log
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.K1_wachsende_datei(SicherFormat format) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 223
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0821k K1: Eine Datei, die während der Sicherung wächst, gilt bei „Prüfen“ nicht als verändert – Größe und Zeit kommen aus dem gelesenen Inhalt(format: Ordner) [34 ms]
+  Fehlermeldung:
+   Prüfung mit Befund: 1 von 2 in Ordnung, 0 fehlen, 1 verändert, 0 ungültige Einträge. verändert: Protokoll.log
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.K1_wachsende_datei(SicherFormat format) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 223
+   at InvokeStub_T0821k_Korrektur.K1_wachsende_datei(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k K5: Speicher – die KI darf nicht alle Kopien einer Duplikatgruppe vormerken; mindestens eine bleibt [20 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    null
+Not found: "mindestens eine"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.K5_eine_kopie_bleibt() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 290
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k W3: KI-Sicht von Speicher, Abgleich, Sicherung und Fernzugriff enthält keinen echten Benutzerordner, keine Hosts und keine Benutzernamen [4 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                ↓ (pos 23)
+String: ···"ersion":1,"ordner":"C:\\\\Users\\\\<user>","ge"···
+Found:  "C:\\\\Users\\\\<user>"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.KeinBenutzer(String json) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 160
+   at Trendo.Core.Tests.T0821k_Korrektur.W3_ki_sicht_geschwaerzt() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 172
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k W2: Spiegeln – unter einem Ordner, der links nicht gelesen werden konnte, schlägt Trendo nichts zum Löschen vor, sondern meldet „nicht lesbar – übersprungen“ (auch wenn die ganze Seite nicht lesbar ist) [17 ms]
+  Fehlermeldung:
+   Assert.All() Failure: 2 out of 2 items in the collection did not pass.
+[0]: Item:  AbgleichZeile { Aktion = LoeschenRechts, Grund = "fehlt links – Spiegeln entfernt rechts (in die Abl"···, Kategorie = NurRechts, L = null, Ordner = False, ··· }
+     Error: Assert.Equal() Failure: Values differ
+            Expected: Nichts
+            Actual:   LoeschenRechts
+[1]: Item:  AbgleichZeile { Aktion = LoeschenRechts, Grund = "fehlt links – Spiegeln entfernt rechts (in die Abl"···, Kategorie = NurRechts, L = null, Ordner = False, ··· }
+     Error: Assert.Equal() Failure: Values differ
+            Expected: Nichts
+            Actual:   LoeschenRechts
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.W2_spiegeln_lesefehler_loescht_nichts() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 121
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k W3: Speicher – die KI nennt den geschwärzten Pfad aus ihrer Sicht, Trendo ordnet ihn dem echten Eintrag zu; Unbekanntes bleibt unbekannt [9 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "C:\\Users\\<user>\\Downloads\\setup-alt.exe"
+Actual:   null
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.W3_speicher_ki_pfad_zuordnen() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 200
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.48]     T-0821k K3: Filter „bis“ am Tag der Zeitumstellung – 25.10.2026 23:59:59 hat +01:00 (Winterzeit), „von“ 00:00 hat +02:00; im März umgekehrt [FAIL]
+[xUnit.net 00:00:05.48]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:05.48]       Expected: 2026-10-25T23:59:59.0000000+01:00
+[xUnit.net 00:00:05.48]       Actual:   2026-10-25T23:59:59.0000000+02:00
+[xUnit.net 00:00:05.48]       Stack Trace:
+[xUnit.net 00:00:05.48]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(258,0): at Trendo.Core.Tests.T0821k_Korrektur.K3_tagesgrenze_zeitumstellung()
+[xUnit.net 00:00:05.48]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.48]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.49]     T-0821k K7: Autostart – wer eine ältere Sicherung zurückspielt, obwohl es eine neuere für denselben Eintrag gibt, bekommt einen Hinweis [FAIL]
+[xUnit.net 00:00:05.49]       Assert.NotNull() Failure: Value is null
+[xUnit.net 00:00:05.49]       Stack Trace:
+[xUnit.net 00:00:05.49]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(343,0): at Trendo.Core.Tests.T0821k_Korrektur.K7_aeltere_sicherung_hinweis()
+[xUnit.net 00:00:05.49]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.49]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.52]     T-0821k W1: Abgleich zweiseitig – eine Zeile mit Kopierfehler behält ihren alten Stand-Eintrag; der nächste Lauf schlägt dieselbe Richtung wieder vor [FAIL]
+[xUnit.net 00:00:05.52]       Assert.Contains() Failure: Item not found in set
+[xUnit.net 00:00:05.52]       Set:       []
+[xUnit.net 00:00:05.52]       Not found: "Kasse.txt"
+[xUnit.net 00:00:05.52]       Stack Trace:
+[xUnit.net 00:00:05.52]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(89,0): at Trendo.Core.Tests.T0821k_Korrektur.W1_kopierfehler_behaelt_stand()
+[xUnit.net 00:00:05.52]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.52]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.52]     T-0821a echt: Speicher-Bericht als PDF – qpdf prüft die Struktur ohne Fehler [FAIL]
+[xUnit.net 00:00:05.52]       Assert.DoesNotContain() Failure: Filter matched in collection
+[xUnit.net 00:00:05.52]                    ↓ (pos 0)
+[xUnit.net 00:00:05.52]       Collection: ["q\nq\nBT\n0.067 0.094 0.153 rg\n/GS0 gs\n/F0 16 Tf"···, "\0\x01\0\0\0\n\0\0\x03\0 cmapâ\b\b§\0\0\0¬\0\0Obc"···, "\0\x01\0\0\0\n\0\0\x03\0 cmapâ\x1a\b°\0\0\0¬\0\0O"···]
+[xUnit.net 00:00:05.52]       Stack Trace:
+[xUnit.net 00:00:05.53]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821aFremdTests.cs(189,0): at Trendo.Core.Tests.T0821a_Fremd.Pdf_qpdf()
+[xUnit.net 00:00:05.53]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.53]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.54]     T-0821k W1: Abgleich zweiseitig – ein nicht entschiedener Konflikt behält seinen alten Stand; ändert man danach nur links, meldet der nächste Lauf wieder einen Konflikt statt still zu überschreiben [FAIL]
+[xUnit.net 00:00:05.54]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:05.54]       Expected: AbgleichStandDatei { L = AbgleichDatei { Groesse = 6, GeaendertUtc = 01.11.2026 10:00:00 }, R = AbgleichDatei { Groesse = 6, GeaendertUtc = 01.11.2026 10:00:00 } }
+[xUnit.net 00:00:05.54]       Actual:   AbgleichStandDatei { L = AbgleichDatei { Groesse = 15, GeaendertUtc = 01.11.2026 11:00:00 }, R = AbgleichDatei { Groesse = 16, GeaendertUtc = 01.11.2026 12:00:00 } }
+[xUnit.net 00:00:05.54]       Stack Trace:
+[xUnit.net 00:00:05.54]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(61,0): at Trendo.Core.Tests.T0821k_Korrektur.W1_konflikt_bleibt_konflikt()
+[xUnit.net 00:00:05.54]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.54]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.54]     T-0821k K4: „1 Stunde ignorieren“ ist standardmäßig aus – automatisch an nur, wenn eine Seite FAT oder exFAT ist [FAIL]
+[xUnit.net 00:00:05.54]       Assert.False() Failure
+[xUnit.net 00:00:05.54]       Expected: False
+[xUnit.net 00:00:05.54]       Actual:   True
+[xUnit.net 00:00:05.54]       Stack Trace:
+[xUnit.net 00:00:05.54]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(270,0): at Trendo.Core.Tests.T0821k_Korrektur.K4_stunde_nur_bei_fat()
+[xUnit.net 00:00:05.54]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.54]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.58]     T-0821k K2: ZIP – ein Lesefehler mitten in einer Datei verwirft nur diesen Eintrag (Liste „nicht gesichert“), die Sicherung läuft weiter und der Stand ist prüfbar [FAIL]
+[xUnit.net 00:00:05.58]       System.IO.IOException : Der Prozess kann nicht auf die Datei zugreifen, da ein anderer Prozess einen Teil der Datei gesperrt hat. : 'C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-70184-6b15be4b\t0821k-kern-ac9e9f1a\q\gross.bin'.
+[xUnit.net 00:00:05.58]       Stack Trace:
+[xUnit.net 00:00:05.58]            at System.IO.RandomAccess.ReadAtOffset(SafeFileHandle handle, Span`1 buffer, Int64 fileOffset)
+[xUnit.net 00:00:05.58]            at System.IO.Strategies.OSFileStreamStrategy.Read(Span`1 buffer)
+[xUnit.net 00:00:05.58]            at System.IO.Strategies.OSFileStreamStrategy.Read(Byte[] buffer, Int32 offset, Int32 count)
+[xUnit.net 00:00:05.58]            at System.IO.Strategies.BufferedFileStreamStrategy.ReadSpan(Span`1 destination, ArraySegment`1 arraySegment)
+[xUnit.net 00:00:05.58]            at System.IO.Strategies.BufferedFileStreamStrategy.Read(Byte[] buffer, Int32 offset, Int32 count)
+[xUnit.net 00:00:05.58]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\src\Trendo.Core\Sys\Sichern\Sicherung.cs(372,0): at Trendo.Core.Sys.Sichern.Sicherung.Kopieren(Stream von, Stream nach, Int32 q, String rel, FileInfo info)
+[xUnit.net 00:00:05.58]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\src\Trendo.Core\Sys\Sichern\Sicherung.cs(330,0): at Trendo.Core.Sys.Sichern.Sicherung.Sichern(Principal wer, SicherAuftrag a, String passwort, DateTimeOffset jetzt, AuditLog audit, Action`3 fortschritt, CancellationToken ct, Int32 wiederholungen)
+[xUnit.net 00:00:05.58]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs(241,0): at Trendo.Core.Tests.T0821k_Korrektur.K2_zip_lesefehler_nur_ein_eintrag()
+[xUnit.net 00:00:05.58]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.58]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.58]   Finished:    Trendo.Core.Tests
+  Fehler T-0821k K3: Filter „bis“ am Tag der Zeitumstellung – 25.10.2026 23:59:59 hat +01:00 (Winterzeit), „von“ 00:00 hat +02:00; im März umgekehrt [2 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 2026-10-25T23:59:59.0000000+01:00
+Actual:   2026-10-25T23:59:59.0000000+02:00
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.K3_tagesgrenze_zeitumstellung() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 258
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k K7: Autostart – wer eine ältere Sicherung zurückspielt, obwohl es eine neuere für denselben Eintrag gibt, bekommt einen Hinweis [13 ms]
+  Fehlermeldung:
+   Assert.NotNull() Failure: Value is null
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.K7_aeltere_sicherung_hinweis() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 343
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k W1: Abgleich zweiseitig – eine Zeile mit Kopierfehler behält ihren alten Stand-Eintrag; der nächste Lauf schlägt dieselbe Richtung wieder vor [31 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Item not found in set
+Set:       []
+Not found: "Kasse.txt"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.W1_kopierfehler_behaelt_stand() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 89
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821a echt: Speicher-Bericht als PDF – qpdf prüft die Struktur ohne Fehler [511 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+             ↓ (pos 0)
+Collection: ["q\nq\nBT\n0.067 0.094 0.153 rg\n/GS0 gs\n/F0 16 Tf"···, "\0\x01\0\0\0\n\0\0\x03\0 cmapâ\b\b§\0\0\0¬\0\0Obc"···, "\0\x01\0\0\0\n\0\0\x03\0 cmapâ\x1a\b°\0\0\0¬\0\0O"···]
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821a_Fremd.Pdf_qpdf() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821aFremdTests.cs:line 189
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k W1: Abgleich zweiseitig – ein nicht entschiedener Konflikt behält seinen alten Stand; ändert man danach nur links, meldet der nächste Lauf wieder einen Konflikt statt still zu überschreiben [21 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: AbgleichStandDatei { L = AbgleichDatei { Groesse = 6, GeaendertUtc = 01.11.2026 10:00:00 }, R = AbgleichDatei { Groesse = 6, GeaendertUtc = 01.11.2026 10:00:00 } }
+Actual:   AbgleichStandDatei { L = AbgleichDatei { Groesse = 15, GeaendertUtc = 01.11.2026 11:00:00 }, R = AbgleichDatei { Groesse = 16, GeaendertUtc = 01.11.2026 12:00:00 } }
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.W1_konflikt_bleibt_konflikt() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 61
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k K4: „1 Stunde ignorieren“ ist standardmäßig aus – automatisch an nur, wenn eine Seite FAT oder exFAT ist [1 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k_Korrektur.K4_stunde_nur_bei_fat() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 270
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k K2: ZIP – ein Lesefehler mitten in einer Datei verwirft nur diesen Eintrag (Liste „nicht gesichert“), die Sicherung läuft weiter und der Stand ist prüfbar [31 ms]
+  Fehlermeldung:
+   System.IO.IOException : Der Prozess kann nicht auf die Datei zugreifen, da ein anderer Prozess einen Teil der Datei gesperrt hat. : 'C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-70184-6b15be4b\t0821k-kern-ac9e9f1a\q\gross.bin'.
+  Stapelverfolgung:
+     at System.IO.RandomAccess.ReadAtOffset(SafeFileHandle handle, Span`1 buffer, Int64 fileOffset)
+   at System.IO.Strategies.OSFileStreamStrategy.Read(Span`1 buffer)
+   at System.IO.Strategies.OSFileStreamStrategy.Read(Byte[] buffer, Int32 offset, Int32 count)
+   at System.IO.Strategies.BufferedFileStreamStrategy.ReadSpan(Span`1 destination, ArraySegment`1 arraySegment)
+   at System.IO.Strategies.BufferedFileStreamStrategy.Read(Byte[] buffer, Int32 offset, Int32 count)
+   at Trendo.Core.Sys.Sichern.Sicherung.Kopieren(Stream von, Stream nach, Int32 q, String rel, FileInfo info) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\src\Trendo.Core\Sys\Sichern\Sicherung.cs:line 372
+   at Trendo.Core.Sys.Sichern.Sicherung.Sichern(Principal wer, SicherAuftrag a, String passwort, DateTimeOffset jetzt, AuditLog audit, Action`3 fortschritt, CancellationToken ct, Int32 wiederholungen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\src\Trendo.Core\Sys\Sichern\Sicherung.cs:line 330
+   at Trendo.Core.Tests.T0821k_Korrektur.K2_zip_lesefehler_nur_ein_eintrag() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.Core.Tests\T0821kKorrekturTests.cs:line 241
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 15
+     Nicht bestanden: 15
+ Gesamtzeit: 8,8272 Sekunden
+exit 1

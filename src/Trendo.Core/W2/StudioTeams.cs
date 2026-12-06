@@ -368,6 +368,30 @@ public static class StudioTeams
         T("STUDIO-BOOKING-01", "Termin-Team", // T-0820c
             R("termin-orga", "Büroorganisatorin", "legt Termintypen, Zeiten und Puffer an", "Puffer zwischen Terminen, Ausnahmen für Urlaub", true),
             R("termin-kontakt", "Kundenkontakt", "formuliert Bestätigung und Absage", "freundlich, kurz, nichts wird ohne Ja verschickt")),
+        T("STUDIO-DISKCLEAN-01", "Aufräum-Team", // T-0821a
+            R("dc-sichter", "PC-Betreuerin", "findet entbehrliche große, alte und doppelte Dateien", "nur Gefundenes vorschlagen, nie System- oder Programmordner", true),
+            R("dc-pruef", "Prüfer", "achtet darauf, dass nichts Wichtiges im Plan landet", "Fotos und Dokumente bleiben, alles nur in den Papierkorb")),
+        T("STUDIO-AUTOSTART-01", "Autostart-Team", // T-0821a
+            R("as-technik", "Windows-Technikerin", "erklärt Autostart-Einträge in Alltagswörtern", "nicht raten, keine Befehle, nichts selbst schalten", true),
+            R("as-pruef", "Sicherheitsprüfer", "schaut auf Signatur, Herausgeber und fehlende Dateien", "unbekannt heißt nicht schädlich, Dienste nur lesen")),
+        T("STUDIO-EVENTLOG-01", "Support-Team", // T-0821a
+            R("ev-erklaer", "IT-Support", "übersetzt Protokolleinträge in Alltagswörter", "nur was im Eintrag steht, keine Befehle oder Links", true),
+            R("ev-pruef", "Prüferin", "ordnet Abstürze, Bluescreens und Datenträgerfehler ein", "wichtig zuerst, Zeitangaben mit Zeitzone")),
+        T("STUDIO-BLUETOOTH-01", "Geräte-Team", // T-0821b
+            R("bt-einordnen", "PC-Techniker", "ordnet Geräte ein und benennt sie", "Art aus der festen Liste, kurze Namen", true),
+            R("bt-hilfe", "Fehlersucherin", "führt durch die Fehlersuche", "erst Funk und Dienst, dann Kopplung, Akku, Abstand")),
+        T("STUDIO-PRINTSCAN-01", "Drucker-Team", // T-0821b
+            R("ds-diagnose", "Systembetreuerin", "nennt die Ursache einer Druckerstörung", "Ursache aus der festen Liste, nichts drucken", true),
+            R("ds-scan", "Scan-Helfer", "hilft bei Auflösung und Aufbereitung", "300 dpi für Text, Graustufen spart Platz")),
+        T("STUDIO-REMOTE-01", "Verbindungs-Team", // T-0821b
+            R("fz-anlegen", "Netzwerk-Administrator", "legt Verbindungen mit Port und Benutzer an", "RDP 3389, SSH 22, keine Passwörter", true),
+            R("fz-sicher", "Sicherheitsberaterin", "achtet auf sichere Verbindungen", "VPN statt Portfreigabe, Laufwerke nur bei eigenen Rechnern")),
+        T("STUDIO-FILESYNC-01", "Abgleich-Team", // T-0821c
+            R("abgleich-filter", "Ordnungshelfer", "schlägt Ausschlussmuster vor", "Zwischendateien, Vorschaubilder, Bau-Ordner – nie Ordner der Person", true),
+            R("abgleich-pruefer", "Prüfer", "erklärt Plan und Konflikte", "nichts wird ohne Ja abgeglichen, Gelöschtes in den Papierkorb")),
+        T("STUDIO-BACKUP-01", "Sicherungs-Team", // T-0821c
+            R("sicherung-planer", "Sicherungsplaner", "legt Aufträge mit Aufbewahrung an", "Quellen nur aus den bekannten Ordnern, Ziel wählt die Person", true),
+            R("sicherung-pruefer", "Prüfer", "erklärt Prüfen und Zurückspielen", "vorhandene Dateien nie ohne Rückfrage ersetzen")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

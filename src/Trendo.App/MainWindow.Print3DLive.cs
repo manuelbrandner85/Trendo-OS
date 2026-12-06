@@ -326,6 +326,9 @@ public partial class MainWindow
     public void SetSpoolPrice(double euroPerKg)
     {
         if (euroPerKg is < 1 or > 500) throw new ArgumentException("Spulenpreis bitte zwischen 1 und 500 € je kg.");
+        // T-0821i: Beim Aufbau der Seite meldet das Feld den gespeicherten Preis als Eingabe – ohne echte Änderung nichts merken und nichts (verzögert) schreiben.
+        // Vorher entstand 3d-druck/einstellungen.json bis zu 0,7 s nach dem bloßen Ansehen (Ursache für den roten T0814-Wächter unter Last).
+        if (PrintPrefs.EuroPerKg.Equals(euroPerKg)) return;
         SetPrintPrefsSoon(PrintPrefs with { EuroPerKg = euroPerKg }); // T-0819: beim Tippen entprellt speichern
     }
 

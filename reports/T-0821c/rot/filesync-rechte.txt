@@ -1,0 +1,16 @@
+# T-0821c Rot-Protokoll 2026-12-06 15:33:38 +0100
+Rückbau in src/Trendo.Core/Sys/Sichern/Abgleich.cs:
+          Rbac.DemandSoftware(wer, "Abgleich ausführen: " + plan.Paar.Name, audit, NurErwachsene);
+Filter: FullyQualifiedName~T0821c_Sichern.Kind_gleicht_nicht_ab
+
+## 1. Mit Rückbau (erwartet: rot)
+    0 Fehler
+  Fehler T-0821c FILESYNC Rechte-Kern: Kinderprofil darf vergleichen, aber nicht abgleichen – nichts geändert, Protokoll „rbac.denied“ [226 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.UnauthorizedAccessException)
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 226 ms - Trendo.Core.Tests.dll (net10.0)
+
+## 2. Prüfung wiederhergestellt (erwartet: grün)
+    0 Fehler
+Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 89 ms - Trendo.Core.Tests.dll (net10.0)

@@ -1,0 +1,20 @@
+122 Klassen in 4 Gruppen; Zeiten aus tools/testzeiten-app.tsv (unbekannt: Median 1.3 s)
+Gruppe 1: 64 Klassen, geschätzt 182 s (mit seriell-Einheit)
+Gruppe 2: 19 Klassen, geschätzt 155 s
+Gruppe 3: 21 Klassen, geschätzt 155 s
+Gruppe 4: 18 Klassen, geschätzt 155 s
+Läuft: 4 App-Gruppen (122 Klassen) – Zeitlimit je Prozess 90 min – Ergebnisse in C:\Users\<user>\AppData\Local\Temp/trendo-t0821i-laeufe/nachtrag2/app/lauf-20261206-195406-5136
+
+GESAMT: bestanden 880, Fehler 0, übersprungen 20 (4 TRX)
+gruppe-1.trx: bestanden 380, Fehler 0, übersprungen 20, Wanduhr 725 s
+gruppe-2.trx: bestanden 199, Fehler 0, übersprungen 0, Wanduhr 604 s
+gruppe-3.trx: bestanden 121, Fehler 0, übersprungen 0, Wanduhr 814 s
+gruppe-4.trx: bestanden 180, Fehler 0, übersprungen 0, Wanduhr 516 s
+gruppe-1: Wanduhr 732 s
+gruppe-2: Wanduhr 610 s
+gruppe-3: Wanduhr 817 s
+gruppe-4: Wanduhr 520 s
+Gesamt-Wanduhr: 825 s
+Auslastung: Mittel 67 %, Spitze 100 % (138 Messungen)
+ERGEBNIS: GRÜN
+LAUFORDNER: C:\Users\<user>\AppData\Local\Temp/trendo-t0821i-laeufe/nachtrag2/app/lauf-20261206-195406-5136

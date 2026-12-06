@@ -1,0 +1,86 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    Gegenprüfung 2: eine kaputte Tafel in einem anderen Projekt stört den Export eines normalen Dokuments nicht [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.Last[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(24,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.V[T](MainWindow w, String name)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(25,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.Click(MainWindow w, String name)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(274,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.Broken_board_elsewhere_does_not_break_export()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    Großprojekt: nach einem Neustart kommt der Export des wieder geöffneten Dokuments an die Karte zurück [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.Last[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(24,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.V[T](MainWindow w, String name)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(25,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.Click(MainWindow w, String name)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(155,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.Return_after_restart()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    Großprojekt Ende-zu-Ende: Karte → Bücher schreiben → Druck-PDF zurück, nächste Karte → PDF-Werkstatt mit dieser PDF → Seitenzahlen-PDF zurück, mit Vorschau und Prüfsumme [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.Last[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(24,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.V[T](MainWindow w, String name)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(25,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.Click(MainWindow w, String name)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(85,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.Text_to_pdf_chain()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    Gegenprüfung 1: übergeben → Ergebnis → Rückgängig → Rückgängig → Wiederholen ×2 – Tafel, uebergaben.json und Dateien stimmen bei jedem Schritt überein [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.Last[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(24,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.V[T](MainWindow w, String name)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(25,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.Click(MainWindow w, String name)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(226,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.Undo_keeps_board_and_register_in_step()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    Gegenprüfung 3: erneuter Export wird neue Fassung (alte bleibt als Beleg), „Karte wieder öffnen“ übergibt erneut [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.Last[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(24,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.V[T](MainWindow w, String name)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(25,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.Click(MainWindow w, String name)
+        tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(295,0): at Trendo.App.Tests.GrossprojektUebergabe_Ui.Second_export_is_new_version_and_reopen()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0689 Mailprogramm lesen: Leerzustand „Konto einrichten“ → Assistent → Ordner und Seiten vom Server (TLS) → HTML sicher, Bilder erst nach Klick, Link mit Rückfrage → Anhang bytegleich → gelesen, verschieben, Papierkorb, endgültig nur mit Rückfrage → Suche → ohne Netz lesbar [FAIL]
+      Assert.Null() Failure: Value is not null
+      Expected: null
+      Actual:   Button { ActualThemeVariant = Dark, Background = Transparent, BackgroundSizing = CenterBorder, BorderBrush = #2effffff, BorderThickness = 1,1,1,1, ··· }
+      Stack Trace:
+        tests\Trendo.App.Tests\MailFullUiTests.cs(88,0): at Trendo.App.Tests.MailFull_Ui.Read_program()
+        --- End of stack trace from previous location ---
+    T-0820a ECHT: lokale KI (Ollama) in allen drei Studios – Mahntext, Beleg zuordnen, Variante anlegen; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0820A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0781 FREMD: Aufgabenblatt aus LibreOffice (Text) über die Oberfläche einlesen, rechnen, als PDF/Markdown exportieren; Laborheft als CSV/PDF – Dateien für die Gegenprobe im Fremdprogramm (nur mit TRENDO_T0781_FREMD) [SKIP]
+      Nur mit TRENDO_T0781_FREMD=<Ordner mit aufgaben-libreoffice.txt aus LibreOffice>.
+    T-0781 ECHT: lokale KI (Ollama) übersetzt Textaufgaben – Mathe-Helfer (Rechteck) und Naturwissenschaft (Glucose), gerechnet vom Kern, Rückgängig (nur mit TRENDO_T0781_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0781_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0782 ECHT: lokale KI (Ollama) – Nachhilfe „Übung erzeugen“ und Programmieren „Hinweis geben“ im offenen Dokument, Rückgängig; Code-Tests echt (nur mit TRENDO_T0782_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0782_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0782 Nachhilfe: CSV aus dem Explorer ablegen → Übungen im Dokument (ein Schritt); Rechtsklick „Dieses Thema üben“; Kinderprofil kann sokratisch nicht ausschalten [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at Trendo.App.Tests.StartMenu_Ui.V[T](Window w, String name)
+        tests\Trendo.App.Tests\BueroAusbauUiTests.cs(93,0): at Trendo.App.Tests.BueroAusbau_Ui.Cmd(MainWindow w, String name)
+        tests\Trendo.App.Tests\T0782LernenUiTests.cs(222,0): at Trendo.App.Tests.T0782Lernen_Ui.Tutor_drop_context_child()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Finished:    Trendo.App.Tests (ID = '9c32dec51b54c348aad73289b36d9dbf2f60fa8c596751ff3c70490790b997ba')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 328, Errors: 0, Failed: 7, Skipped: 4, Not Run: 0, Time: 1254,436s
+Waiting 10 seconds for foreground threads to exit...

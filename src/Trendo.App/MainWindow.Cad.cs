@@ -152,7 +152,7 @@ public partial class MainWindow
         if (_cadBuilt.Count == 0 && Cad.Bodies.Any(b => b.Features.Count > 0)) _cadBuilt = Cad.Build();
         var g = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto"), ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
         var head = PageHead("Trendo CAD"); Grid.SetColumnSpan(head, 3); g.Children.Add(head);
-        var rib = CadRibbon(); Grid.SetRow(rib, 1); Grid.SetColumnSpan(rib, 3); g.Children.Add(rib);
+        var rib = CadRibbon(); rib.Name ??= "cad-ribbon"; Grid.SetRow(rib, 1); Grid.SetColumnSpan(rib, 3); g.Children.Add(rib);
         var tree = CadTree(); Grid.SetRow(tree, 2); g.Children.Add(tree);
         var view = new CadView { Name = "cad-view", MinHeight = 380, Parts = _cadBuilt.Select(b => (b.Body.Color, b.Solid, ReferenceEquals(b.Body, CurBody))).ToList() };
         CadDrawingToView(view); // T-0691: DXF-Zeichnung und Referenzkörper

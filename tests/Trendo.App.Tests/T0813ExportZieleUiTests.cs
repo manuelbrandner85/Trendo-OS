@@ -85,6 +85,29 @@ public class T0813ExportZiele_Ui
         ["produktfoto-programm/png"] = Produktfoto, ["produktfoto-programm/jpg"] = Produktfoto,
         // T-0820k (W5): ohne Berater- und Mandantennummer gibt es keinen DATEV-Stapel – eingetragen wie von der Person rechts unter „DATEV“
         ["spesen-programm/datev"] = (w, d, _) => { w.SpEinstellung(d, "berater", "1001"); w.SpEinstellung(d, "mandant", "1"); },
+        // T-0821i: Die Vorschau des Abgleichs gibt es erst nach „Vergleichen“ – zwei Ordner im Testordner, Vergleich im Hintergrund abwarten (ändert nichts auf der Platte)
+        ["abgleich-programm/vorschau"] = (w, d, root) =>
+        {
+            var l = Path.Combine(root, "abgleich-links-" + Guid.NewGuid().ToString("N")[..6]); var r = Path.Combine(root, "abgleich-rechts-" + Guid.NewGuid().ToString("N")[..6]);
+            Directory.CreateDirectory(l); Directory.CreateDirectory(r); File.WriteAllText(Path.Combine(l, "nur links.txt"), "links");
+            var korb = MainWindow.PapierkorbOverride; // der Vergleich braucht im Testmodus einen Papierkorb-Ersatz (nur für den Plan, gelöscht wird nichts)
+            MainWindow.PapierkorbOverride = new Trendo.Core.Sys.Sichern.OrdnerPapierkorb(Path.Combine(root, "abgleich-korb"));
+            try
+            {
+                w.FsSetzeOrdner(d, true, l); w.FsSetzeOrdner(d, false, r); w.FsVergleichen(d);
+                var bis = Stopwatch.StartNew();
+                while (!(w.FsLauf is { IsCompleted: true } && w.FsPlan(d) is not null) && bis.ElapsedMilliseconds < 30000) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
+            }
+            finally { MainWindow.PapierkorbOverride = korb; }
+            Assert.NotNull(w.FsPlan(d));
+        },
+        // T-0821b: „Scan als PDF“ braucht mindestens eine Seite – ein Bild als Seite übernehmen wie mit „Bild als Seite …“ (Kopie in den Ordner „Scans“)
+        ["druckscan-programm/pdf"] = (w, d, root) =>
+        {
+            var f = Path.Combine(root, "fotos", Guid.NewGuid().ToString("N")[..8] + " Seite.png"); Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+            File.WriteAllBytes(f, Trendo.Core.Kreativ.PngCodec.Encode(Trendo.Core.Office.DocScan.TestPhoto(600, 450, [(130, 45), (465, 75), (505, 410), (85, 380)])));
+            w.DsBilderHinzu(d, [f]);
+        },
     };
 
     /// <summary>Ein echtes Produktfoto (einfarbiger Hintergrund, rotes Produkt) im Testordner in den Stapel legen.</summary>
@@ -130,6 +153,8 @@ public class T0813ExportZiele_Ui
         ["ton/mp3"] = "echtes FFmpeg (Prozess); die WAV-Zwischendatei liegt in Trendos eigenem Ton-Zwischenordner, FFmpeg schreibt nur das Ziel.",
         ["ton/flac"] = "wie mp3.",
         ["ton/ogg"] = "wie mp3.",
+        ["datensicherung-programm/inhalt"] = "braucht einen geöffneten Stand (Sicherung erst laufen lassen, dann öffnen – Zustand des Fensters, nicht des Dokuments); schreibt nur die Zieldatei (RzAtomic), der Stand wird nur gelesen. Mit echten Dateien geprüft in T0821cSichern_Ui.Sicherung_click_to_files (T-0821c).",
+        ["ereignisse-programm/evtx"] = "nur von den Protokollen dieses PCs (Ereignis-Schnittstelle von Windows) – im Wächter ohne Ersatz nicht ausführbar; schreibt nur die Zieldatei (RzAtomic). Mit Ersatz geprüft in T0821aAufraeumen_Ui.Ereignisse_klick_bis_datei (T-0821a).",
     };
 
     [AvaloniaFact(DisplayName = "T-0813 K1/K2 Wächter: für JEDEN registrierten Export ist das, was er ändert (neu, geändert, gelöscht – auch außerhalb des Zielordners), genau vorhergesagt (Targets); Köder neben dem Ziel bleiben unberührt")]

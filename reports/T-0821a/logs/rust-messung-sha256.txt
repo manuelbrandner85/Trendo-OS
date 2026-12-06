@@ -1,0 +1,13 @@
+T-0821a Rust-Prüfung: Duplikatsuche (SHA-256) in .NET gemessen – 06.12.2026
+Messprogramm: dotnet run messung.cs (file-based app, Release), ruft Trendo.Core Speicher.Duplikate direkt auf.
+Daten: 400 Dateien à 2 MB (800 MB), 200 gleich große Paare, je 100 inhaltsgleich / 100 nur am Ende verschieden (Worst Case: voller Hash nötig).
+
+Duplikate: 400 Dateien, 800 MB, Gruppen 100, Zeit 3768 ms, Durchsatz 212 MB/s (inkl. Dateisystem, warmer Cache)
+SHA256.HashData im Speicher: 1908 MB/s (CNG, SHA-NI falls vorhanden)
+Prozessor: 16 logische Kerne, .NET 10.0.15
+
+Bewertung: Das reine Hashen schafft rund 1,9 GB/s, die Duplikatsuche über Dateien rund 0,2 GB/s. Der Engpass ist das
+Öffnen und Lesen der Dateien (Dateisystem, Virenscanner), nicht die Rechenarbeit. Eine Rust-Komponente würde denselben
+Windows-Hash (oder einen gleich schnellen) und dieselben Dateizugriffe nutzen – kein messbarer Vorteil, dafür eine zweite
+Sprache im Build. Entscheidung: Rust eingesetzt: NEIN. Mögliche spätere Verbesserung in C#: Dateien parallel lesen
+(Parallel.ForEach mit begrenzter Breite), erst messen auf HDD vs. SSD.

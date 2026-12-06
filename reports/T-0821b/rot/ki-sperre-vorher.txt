@@ -1,0 +1,7 @@
+    T-0821b Claude-Weg Ende zu Ende: Claude klickt „Ja, ausführen“ und die Importe über die echte Brücke – Karte nennt die Wirkung, „Nein“ lässt alles gleich, auch nach „Ja“ wird nichts gekoppelt, gedruckt, verbunden oder importiert [FAIL]
+      Assert.DoesNotContain() Failure: Filter matched in collection
+        tests\Trendo.App.Tests\T0821bGeraeteUiTests.cs(472,0): at Trendo.App.Tests.T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus()
+    T-0821b KI-Sperre: Während Claude oder die KI bedient, lösen „Ja, ausführen“ (koppeln, Testseite, verbinden) und die Importe nichts aus – Satz, Protokoll „geraete.ki-abgelehnt“, Plan bleibt für die Person; die Knöpfe stehen in PlattenKnoepfe [FAIL]
+      Assert.DoesNotContain() Failure: Filter matched in collection
+        tests\Trendo.App.Tests\T0821bGeraeteUiTests.cs(440,0): at Trendo.App.Tests.T0821bGeraete_Ui.Ki_sperre_systemknoepfe()
+   Trendo.App.Tests  Total: 2, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 7,408s

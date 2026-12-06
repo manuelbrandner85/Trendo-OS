@@ -1,0 +1,26 @@
+103 Klassen in 4 Gruppen; Zeiten aus tools/testzeiten-app.tsv (unbekannt: Median 1.3 s)
+Gruppe 1: 58 Klassen, geschätzt 142 s (mit seriell-Einheit)
+Gruppe 2: 15 Klassen, geschätzt 142 s
+Gruppe 3: 15 Klassen, geschätzt 142 s
+Gruppe 4: 15 Klassen, geschätzt 142 s
+Läuft: 4 App-Gruppen (103 Klassen) – Zeitlimit je Prozess 90 min – Ergebnisse in C:\Users\<user>\AppData\Local\Temp/trendo-t0821i-laeufe/lauf2/app/lauf-20261206-184758-2637
+
+GESAMT: bestanden 823, Fehler 3, übersprungen 15 (4 TRX)
+gruppe-1.trx: bestanden 486, Fehler 3, übersprungen 15, Wanduhr 500 s
+gruppe-2.trx: bestanden 67, Fehler 0, übersprungen 0, Wanduhr 327 s
+gruppe-3.trx: bestanden 58, Fehler 0, übersprungen 0, Wanduhr 291 s
+gruppe-4.trx: bestanden 212, Fehler 0, übersprungen 0, Wanduhr 492 s
+Rote Tests:
+  gruppe-1.trx: T-0788 Claude-Schutz: Plan-Zeilen (ClaudeRunPlan) im geschützten Stammbaum werden nicht ausgeführt; Schutz aus: ausgeführt (Failed)
+  gruppe-1.trx: T-0780 H1 (2. Gegenprüfung): Claude-Brücke – „befehl“, „klicken“ und „feld_setzen“ kommen an Quellen-Sperre, Zitatprüfung und Ordner-Sperre nicht vorbei; Schritt wird zurückgerollt und Claude bekommt den Fehler (Failed)
+  gruppe-1.trx: T-0780 (3. Gegenprüfung): Plan im Chat läuft durch denselben Wächter – [[trendo:klick]] auf „Buch“ und [[trendo:feld]] mit erfundenem Beleg werden zurückgerollt, ein erlaubter Plan wird übernommen (Failed)
+  gruppe-1.trx: Lauf-Ergebnis Failed
+gruppe-1: Exitcode 1
+gruppe-1: Wanduhr 509 s
+gruppe-2: Wanduhr 330 s
+gruppe-3: Wanduhr 297 s
+gruppe-4: Wanduhr 495 s
+Gesamt-Wanduhr: 517 s
+Auslastung: Mittel 41 %, Spitze 99 % (91 Messungen)
+ERGEBNIS: ROT
+LAUFORDNER: C:\Users\<user>\AppData\Local\Temp/trendo-t0821i-laeufe/lauf2/app/lauf-20261206-184758-2637

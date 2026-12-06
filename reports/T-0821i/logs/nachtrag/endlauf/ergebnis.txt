@@ -1,0 +1,9 @@
+T-0821i Nachtrag: Endlauf (gezielt, kein Volltest), 06.12.2026, Zweig claude/T-0821i-system
+Build: dotnet build Trendo.sln -c Release -> 0 Fehler (logs/nachtrag/build.txt, danach erneut 0 Fehler)
+Kern (Trendo.Core.Tests, Filter wie lauf3 plus Claude, DokumentIds, T0821iNachtrag): bestanden 804, Fehler 0, übersprungen 8, gesamt 812
+App (Trendo.App.Tests, 122 Klassen: Claude*, T0813*, T0814*, T0821*, T0822*, Pflichtgruppe aus lauf3): bestanden 880, Fehler 0, übersprungen 20
+  gruppe-1: 380 / 0 / 20   gruppe-2: 199 / 0 / 0   gruppe-3: 121 / 0 / 0   gruppe-4: 180 / 0 / 0
+Übersprungene: nur Echtläufe mit Umgebungsvariable/Werkzeug (Ollama, LibreOffice, echter Claude)
+Klassenliste: klassen.txt
+ERGEBNIS: GRUEN
+Erster Durchgang rot (10 Tests) -> logs/nachtrag/lauf1-rot/

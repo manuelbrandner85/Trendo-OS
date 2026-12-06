@@ -1,0 +1,119 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="63f3b12f-eb48-4c35-9a97-1f40595a3f1e" name="&lt;user&gt;@&lt;pc&gt; 2026-12-06 17:10:33" runUser="&lt;pc&gt;\&lt;user&gt;" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-06T17:10:33.5097112+01:00" queuing="2026-12-06T17:10:33.5097116+01:00" start="2026-12-06T17:10:28.5233396+01:00" finish="2026-12-06T17:10:51.2261863+01:00" />
+  <TestSettings name="default" id="bf001af2-8bce-47cf-b698-fc7cd4dae423">
+    <Deployment runDeploymentRoot="&lt;user&gt;_&lt;pc&gt;_2026-12-06_17_10_33" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="7d1b7612-731d-4dc9-998d-97f9b678d0cb" testId="7bd3a9ac-bb65-938f-5f78-a7eaa58bbcfc" testName="T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz)" computerName="&lt;pc&gt;" duration="00:00:00.0010000" startTime="2026-12-06T17:10:32.1058348+01:00" endTime="2026-12-06T17:10:32.1362659+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7d1b7612-731d-4dc9-998d-97f9b678d0cb">
+      <Output>
+        <ErrorInfo>
+          <Message>Echtlauf nur mit TRENDO_T0821A_ECHT=&lt;Belegordner&gt; (braucht Ollama mit Modell auf diesem PC).</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="51ab2b56-614b-48c4-972f-1b959cd6c52c" testId="61bca683-8426-5275-a4d7-a4825abf0825" testName="T-0821a Sicherheit 3: Kinderprofil liest nur freigegebene Ordner – fremder Ordner abgelehnt (rbac.denied), keine Laufwerksknöpfe, keine Temp-Kategorien" computerName="&lt;pc&gt;" duration="00:00:00.7200594" startTime="2026-12-06T17:10:40.2820235+01:00" endTime="2026-12-06T17:10:41.0021352+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="51ab2b56-614b-48c4-972f-1b959cd6c52c" />
+    <UnitTestResult executionId="a5078229-5241-40d0-a674-9ef5d27d44ad" testId="771882f2-7ff5-0a7b-a3fb-4874bf1fd517" testName="T-0821a Sicherheit 4/5: die KI löst keine Systemänderung aus – „Ja, ändern“, „Wiederherstellen“, „Ja, in den Papierkorb“ und „Zurückholen“ nur durch den Menschen; Autostart und Protokolle sind sensible Seiten" computerName="&lt;pc&gt;" duration="00:00:00.6024509" startTime="2026-12-06T17:10:49.4161808+01:00" endTime="2026-12-06T17:10:50.0186852+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a5078229-5241-40d0-a674-9ef5d27d44ad" />
+    <UnitTestResult executionId="72e47941-2f12-4ca5-8ffd-fed163e6be01" testId="38cd36ef-6ed1-f8c1-9d74-f567e2015b09" testName="T-0821a Speicher: Ordner einlesen → Kacheln, groß, doppelt (SHA-256), Temp → In den Plan → Vorschau → Ja → Papierkorb (Testbereich) → Zurückholen → CSV und PDF; gesperrte Ordner bleiben gesperrt" computerName="&lt;pc&gt;" duration="00:00:03.2842191" startTime="2026-12-06T17:10:41.0062851+01:00" endTime="2026-12-06T17:10:44.2905514+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="72e47941-2f12-4ca5-8ffd-fed163e6be01" />
+    <UnitTestResult executionId="a917078f-0dbb-451e-a7a0-b49dca6f06c5" testId="c4446f88-668b-6d05-650f-b277c6365932" testName="T-0821a E2E über die Brücke: Claude klickt „Ja, ändern“, „Wiederherstellen“, „Ja, in den Papierkorb“, „Zurückholen“ – Karte nennt die Wirkung; Nein: nichts geändert; selbst mit Ja ändert die KI nichts (nur der Mensch)" computerName="&lt;pc&gt;" duration="00:00:03.2012663" startTime="2026-12-06T17:10:44.2951050+01:00" endTime="2026-12-06T17:10:47.4964315+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a917078f-0dbb-451e-a7a0-b49dca6f06c5" />
+    <UnitTestResult executionId="fd65f0a7-3b9c-4bc0-ac88-5d809b80e28e" testId="18c171b7-e597-8007-cd52-a28d2453d5f6" testName="T-0821a Autostart KI: „autostart.erklaeren“ schreibt nur eine Notiz (Vorschau → Ja, behalten → Rückgängig), schaltet nichts; Links in der Erklärung werden abgelehnt" computerName="&lt;pc&gt;" duration="00:00:03.0538336" startTime="2026-12-06T17:10:32.1487667+01:00" endTime="2026-12-06T17:10:35.2045270+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fd65f0a7-3b9c-4bc0-ac88-5d809b80e28e" />
+    <UnitTestResult executionId="485ef913-1109-498a-a9a3-87f9bb28b281" testId="abcff5e8-708d-b1e1-e603-023172cf2fdc" testName="T-0821a Systemprotokolle: Lesen (Ersatz) → Bluescreen zuerst → Filter Ebene/Protokoll/ID/Text → Eintrag wählen → CSV und EVTX (mit ehrlichem Hinweis) → CSV-Datei wieder öffnen" computerName="&lt;pc&gt;" duration="00:00:02.9480719" startTime="2026-12-06T17:10:37.3293444+01:00" endTime="2026-12-06T17:10:40.2774724+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="485ef913-1109-498a-a9a3-87f9bb28b281" />
+    <UnitTestResult executionId="e8d0b8b0-e31a-401f-9268-3e0ed71309da" testId="b93fc824-4c2b-9122-1aae-eb5e99c249fc" testName="T-0821a Speicher KI: „aufraeumen.vorschlagen“ merkt nur vor (Vorschau → Ja, behalten → Rückgängig); ein gesperrter Pfad der KI wird abgelehnt, nichts übernommen" computerName="&lt;pc&gt;" duration="00:00:00.6265402" startTime="2026-12-06T17:10:50.3819834+01:00" endTime="2026-12-06T17:10:51.0085652+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e8d0b8b0-e31a-401f-9268-3e0ed71309da" />
+    <UnitTestResult executionId="52288924-c176-4ace-b157-c2743deded87" testId="a7c1350e-0433-eba3-9ba0-9b30527c3a66" testName="T-0821a RechteKern Autostart: Kinderprofil liest, ändert aber nichts – „Plan ausführen“ verweigert, Ersatz-System ohne Schreibzugriff" computerName="&lt;pc&gt;" duration="00:00:00.5445333" startTime="2026-12-06T17:10:48.2761867+01:00" endTime="2026-12-06T17:10:48.8207742+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="52288924-c176-4ace-b157-c2743deded87" />
+    <UnitTestResult executionId="ca3c3da5-f67c-4874-b171-395d1cc3913d" testId="9b3220e6-e3cf-9607-2405-8ec2369eabf6" testName="T-0821a Systemprotokolle KI: „ereignis.erklaeren“ speichert die Erklärung beim Eintrag (Vorschau → Ja, behalten → Rückgängig); das Protokoll bleibt unverändert" computerName="&lt;pc&gt;" duration="00:00:00.5872298" startTime="2026-12-06T17:10:48.8249029+01:00" endTime="2026-12-06T17:10:49.4121809+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ca3c3da5-f67c-4874-b171-395d1cc3913d" />
+    <UnitTestResult executionId="5824f054-a653-4a81-b9db-a89022880012" testId="14b33b13-0d62-557b-9d45-08b4455eedb2" testName="T-0821a RechteKern Speicher: Kinderprofil sieht und plant, „Plan ausführen“ verweigert mit klarem Satz – kein Ja-Knopf, nichts verschoben, Audit rbac.denied" computerName="&lt;pc&gt;" duration="00:00:00.7709232" startTime="2026-12-06T17:10:47.5008826+01:00" endTime="2026-12-06T17:10:48.2718613+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5824f054-a653-4a81-b9db-a89022880012" />
+    <UnitTestResult executionId="45a2827c-23de-4926-b08c-9560347daf3e" testId="3b00bd44-8f90-994c-993e-73d50c4d476d" testName="T-0821a Sichtprüfung: Zahlenfelder im Speicher-Inspektor ohne „Datei wählen …“, Filter-Chips der Systemprotokolle gewählt nur mit goldenem Rand (eine goldene Fläche je Ansicht)" computerName="&lt;pc&gt;" duration="00:00:00.3579760" startTime="2026-12-06T17:10:50.0212814+01:00" endTime="2026-12-06T17:10:50.3793114+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="45a2827c-23de-4926-b08c-9560347daf3e" />
+    <UnitTestResult executionId="376cac50-a3fc-4672-a68b-7cb5b6b96e54" testId="369c514e-88ea-7490-2cb6-00fb58a58332" testName="T-0821a Autostart: Einlesen (Ersatz) → fehlende zuerst → eigenen Eintrag ausschalten → Vorschau → Ja → Sicherung → Wiederherstellen; fremde nur Windows-Weg (Testmodus öffnet nichts); CSV und Vergleich" computerName="&lt;pc&gt;" duration="00:00:02.1138106" startTime="2026-12-06T17:10:35.2114373+01:00" endTime="2026-12-06T17:10:37.3253065+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="376cac50-a3fc-4672-a68b-7cb5b6b96e54" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="T-0821a Sicherheit 3: Kinderprofil liest nur freigegebene Ordner – fremder Ordner abgelehnt (rbac.denied), keine Laufwerksknöpfe, keine Temp-Kategorien" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="61bca683-8426-5275-a4d7-a4825abf0825">
+      <Execution id="51ab2b56-614b-48c4-972f-1b959cd6c52c" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="RechteKern_speicher_kind_nur_freigabe" />
+    </UnitTest>
+    <UnitTest name="T-0821a RechteKern Speicher: Kinderprofil sieht und plant, „Plan ausführen“ verweigert mit klarem Satz – kein Ja-Knopf, nichts verschoben, Audit rbac.denied" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="14b33b13-0d62-557b-9d45-08b4455eedb2">
+      <Execution id="5824f054-a653-4a81-b9db-a89022880012" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="RechteKern_speicher_kind" />
+    </UnitTest>
+    <UnitTest name="T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz)" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="7bd3a9ac-bb65-938f-5f78-a7eaa58bbcfc">
+      <Execution id="7d1b7612-731d-4dc9-998d-97f9b678d0cb" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="Real_local_ki" />
+    </UnitTest>
+    <UnitTest name="T-0821a Systemprotokolle: Lesen (Ersatz) → Bluescreen zuerst → Filter Ebene/Protokoll/ID/Text → Eintrag wählen → CSV und EVTX (mit ehrlichem Hinweis) → CSV-Datei wieder öffnen" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="abcff5e8-708d-b1e1-e603-023172cf2fdc">
+      <Execution id="485ef913-1109-498a-a9a3-87f9bb28b281" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="Ereignisse_klick_bis_datei" />
+    </UnitTest>
+    <UnitTest name="T-0821a Speicher: Ordner einlesen → Kacheln, groß, doppelt (SHA-256), Temp → In den Plan → Vorschau → Ja → Papierkorb (Testbereich) → Zurückholen → CSV und PDF; gesperrte Ordner bleiben gesperrt" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="38cd36ef-6ed1-f8c1-9d74-f567e2015b09">
+      <Execution id="72e47941-2f12-4ca5-8ffd-fed163e6be01" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="Speicher_klick_bis_datei" />
+    </UnitTest>
+    <UnitTest name="T-0821a E2E über die Brücke: Claude klickt „Ja, ändern“, „Wiederherstellen“, „Ja, in den Papierkorb“, „Zurückholen“ – Karte nennt die Wirkung; Nein: nichts geändert; selbst mit Ja ändert die KI nichts (nur der Mensch)" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="c4446f88-668b-6d05-650f-b277c6365932">
+      <Execution id="a917078f-0dbb-451e-a7a0-b49dca6f06c5" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="E2E_systemaenderung_nur_durch_menschen" />
+    </UnitTest>
+    <UnitTest name="T-0821a Sicherheit 4/5: die KI löst keine Systemänderung aus – „Ja, ändern“, „Wiederherstellen“, „Ja, in den Papierkorb“ und „Zurückholen“ nur durch den Menschen; Autostart und Protokolle sind sensible Seiten" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="771882f2-7ff5-0a7b-a3fb-4874bf1fd517">
+      <Execution id="a5078229-5241-40d0-a674-9ef5d27d44ad" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="Ki_loest_keine_systemaenderung_aus" />
+    </UnitTest>
+    <UnitTest name="T-0821a Autostart: Einlesen (Ersatz) → fehlende zuerst → eigenen Eintrag ausschalten → Vorschau → Ja → Sicherung → Wiederherstellen; fremde nur Windows-Weg (Testmodus öffnet nichts); CSV und Vergleich" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="369c514e-88ea-7490-2cb6-00fb58a58332">
+      <Execution id="376cac50-a3fc-4672-a68b-7cb5b6b96e54" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="Autostart_klick_bis_datei" />
+    </UnitTest>
+    <UnitTest name="T-0821a Sichtprüfung: Zahlenfelder im Speicher-Inspektor ohne „Datei wählen …“, Filter-Chips der Systemprotokolle gewählt nur mit goldenem Rand (eine goldene Fläche je Ansicht)" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="3b00bd44-8f90-994c-993e-73d50c4d476d">
+      <Execution id="45a2827c-23de-4926-b08c-9560347daf3e" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="Sichtpruefung_felder_und_chips" />
+    </UnitTest>
+    <UnitTest name="T-0821a Speicher KI: „aufraeumen.vorschlagen“ merkt nur vor (Vorschau → Ja, behalten → Rückgängig); ein gesperrter Pfad der KI wird abgelehnt, nichts übernommen" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="b93fc824-4c2b-9122-1aae-eb5e99c249fc">
+      <Execution id="e8d0b8b0-e31a-401f-9268-3e0ed71309da" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="Speicher_ki" />
+    </UnitTest>
+    <UnitTest name="T-0821a Systemprotokolle KI: „ereignis.erklaeren“ speichert die Erklärung beim Eintrag (Vorschau → Ja, behalten → Rückgängig); das Protokoll bleibt unverändert" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="9b3220e6-e3cf-9607-2405-8ec2369eabf6">
+      <Execution id="ca3c3da5-f67c-4874-b171-395d1cc3913d" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="Ereignisse_ki" />
+    </UnitTest>
+    <UnitTest name="T-0821a Autostart KI: „autostart.erklaeren“ schreibt nur eine Notiz (Vorschau → Ja, behalten → Rückgängig), schaltet nichts; Links in der Erklärung werden abgelehnt" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="18c171b7-e597-8007-cd52-a28d2453d5f6">
+      <Execution id="fd65f0a7-3b9c-4bc0-ac88-5d809b80e28e" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="Autostart_ki" />
+    </UnitTest>
+    <UnitTest name="T-0821a RechteKern Autostart: Kinderprofil liest, ändert aber nichts – „Plan ausführen“ verweigert, Ersatz-System ohne Schreibzugriff" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0821a\tests\trendo.app.tests\bin\debug\net10.0\trendo.app.tests.dll" id="a7c1350e-0433-eba3-9ba0-9b30527c3a66">
+      <Execution id="52288924-c176-4ace-b157-c2743deded87" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.App.Tests.T0821aAufraeumen_Ui" name="RechteKern_autostart_kind" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="7bd3a9ac-bb65-938f-5f78-a7eaa58bbcfc" executionId="7d1b7612-731d-4dc9-998d-97f9b678d0cb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="61bca683-8426-5275-a4d7-a4825abf0825" executionId="51ab2b56-614b-48c4-972f-1b959cd6c52c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="771882f2-7ff5-0a7b-a3fb-4874bf1fd517" executionId="a5078229-5241-40d0-a674-9ef5d27d44ad" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="38cd36ef-6ed1-f8c1-9d74-f567e2015b09" executionId="72e47941-2f12-4ca5-8ffd-fed163e6be01" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c4446f88-668b-6d05-650f-b277c6365932" executionId="a917078f-0dbb-451e-a7a0-b49dca6f06c5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="18c171b7-e597-8007-cd52-a28d2453d5f6" executionId="fd65f0a7-3b9c-4bc0-ac88-5d809b80e28e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="abcff5e8-708d-b1e1-e603-023172cf2fdc" executionId="485ef913-1109-498a-a9a3-87f9bb28b281" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b93fc824-4c2b-9122-1aae-eb5e99c249fc" executionId="e8d0b8b0-e31a-401f-9268-3e0ed71309da" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a7c1350e-0433-eba3-9ba0-9b30527c3a66" executionId="52288924-c176-4ace-b157-c2743deded87" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9b3220e6-e3cf-9607-2405-8ec2369eabf6" executionId="ca3c3da5-f67c-4874-b171-395d1cc3913d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="14b33b13-0d62-557b-9d45-08b4455eedb2" executionId="5824f054-a653-4a81-b9db-a89022880012" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3b00bd44-8f90-994c-993e-73d50c4d476d" executionId="45a2827c-23de-4926-b08c-9560347daf3e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="369c514e-88ea-7490-2cb6-00fb58a58332" executionId="376cac50-a3fc-4672-a68b-7cb5b6b96e54" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Ergebnisse nicht in einer Liste" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Alle geladenen Ergebnisse" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="13" executed="12" passed="12" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)&#xD;
+[xUnit.net 00:00:01.45]   Discovering: Trendo.App.Tests&#xD;
+[xUnit.net 00:00:02.49]   Discovered:  Trendo.App.Tests&#xD;
+[xUnit.net 00:00:02.81]   Starting:    Trendo.App.Tests&#xD;
+[xUnit.net 00:00:03.06]       Echtlauf nur mit TRENDO_T0821A_ECHT=&lt;Belegordner&gt; (braucht Ollama mit Modell auf diesem PC).&#xD;
+Der Test "T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz)" wurde im Testlauf übersprungen.&#xD;
+[xUnit.net 00:00:21.95]   Finished:    Trendo.App.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="&lt;pc&gt;" outcome="Warning" timestamp="2026-12-06T17:10:32.1390428+01:00">
+        <Text>[xUnit.net 00:00:03.06]     T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [SKIP]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,4 @@
+  Fehler T-0821b KI-Antwort mit doppeltem Feld: wird mit Satz abgelehnt statt abzustürzen, nichts halb übernommen [220 ms]
+  Fehlermeldung:
+   System.ArgumentException : An item with the same key has already been added. Key: name (Parameter 'key')
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 220 ms - Trendo.Core.Tests.dll (net10.0)

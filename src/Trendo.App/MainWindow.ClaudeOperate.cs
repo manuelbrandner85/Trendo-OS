@@ -87,14 +87,18 @@ public partial class MainWindow
     /// <summary>T-0802: sichtbar heißt – das Element und alle logischen Eltern sind sichtbar (eine ausgeblendete Elternfläche blendet auch ihre Knöpfe aus).
     /// Korrekturrunde 1 (M1): auch ein eingeklappter Expander und ein nicht gewählter Reiter (TabItem) blenden ihren Inhalt aus – sie setzen kein
     /// IsVisible. Hängt das Element im visuellen Baum, muss es außerdem wirklich sichtbar sein (IsEffectivelyVisible).</summary>
+    /// <remarks>T-0822: Die ausgeschaltete Knopfleiste (<see cref="BandOffClass"/>) zählt nicht als ausgeblendet – ihre Befehle stehen in der Menüleiste und
+    /// bleiben für Claude und die Menü-Spiegel der Bedienstile bedienbar. Ausgeblendete Knöpfe innerhalb der Leiste bleiben ausgeblendet.</remarks>
     public static bool ClaudeSichtbar(Control c)
     {
+        var band = false;
         foreach (var a in c.GetSelfAndLogicalAncestors().OfType<Control>())
         {
+            if (!ReferenceEquals(a, c) && a.Classes.Contains(BandOffClass)) { band = true; continue; }
             if (!a.IsVisible) return false;
             if (!ReferenceEquals(a, c) && a is Expander { IsExpanded: false } or TabItem { IsSelected: false }) return false;
         }
-        return !c.IsAttachedToVisualTree() || c.IsEffectivelyVisible;
+        return band || !c.IsAttachedToVisualTree() || c.IsEffectivelyVisible;
     }
 
     /// <summary>T-0802: bedienbar heißt – sichtbar (<see cref="ClaudeSichtbar"/>), selbst und alle logischen Eltern nicht gesperrt; ein Menüeintrag, der im
@@ -268,11 +272,15 @@ public partial class MainWindow
         foreach (var s in plan.Steps)
         {
             schritt++;
+            // T-0821i Nachtrag (Befund 3): der Plan gehört zu plan.Page – ist inzwischen eine andere Seite offen, endet er (nie Schritte auf der falschen Seite)
+            if (CurrentView != plan.Page) { failed.Add(ClaudeActions.Describe(s, plan.State) + " – die Seite wurde gewechselt"); stopped = $"Abgebrochen: Offen ist nicht mehr „{plan.Page}“."; break; }
             var root = ActivePageRoot;
             var target = root is null ? null : PageControls(root).FirstOrDefault(c => c.Name == s.Target && !InsideClaude(c));
             var text = ClaudeActions.Describe(s, plan.State);
             // T-0802: gesperrt oder ausgeblendet – auch nur über eine Elternfläche oder den gespiegelten Knopf – heißt „nicht bedienbar“, nie „erledigt“
             if (target is not null && !ClaudeBedienbar(target)) { failed.Add(text + " – nicht bedienbar (gesperrt oder ausgeblendet)"); continue; }
+            // T-0821i (Befund 1): auch nach „Ausführen“ – Befehle nur für die Person (NurPerson) und Speichern/Exporte bei KiNurSicht löst der Plan nicht aus
+            if (s.Kind == "klick" && ClaudeNurPerson(CurrentView, target, s.Target) is { } nurPerson) { _core.Audit.Append(Principal.LocalOwner.Name, "claude.nur-person", $"{CurrentView} {s.Target}"); failed.Add(text + " – " + nurPerson); continue; } // T-0821i Nachtrag (Befund 3): die offene Seite zählt
             if (target is not null) { ClaudeFlash(target); if (ClaudeStepDelay > 0) await Task.Delay(ClaudeStepDelay); } // Claude zeigt, wo es arbeitet
             // T-0780 (3. Gegenprüfung): jeder Plan-Schritt durch denselben Wächter wie die MCP-Brücke (Quellen-Sperre, Zitatprüfung, gesperrte Felder) – Verstoß: zurück und Plan endet
             // T-0813 Korrektur 1 (S2): Plattenwirkung direkt vor dem Klick neu prüfen (frühere Schritte können Titel, Ort oder Auswahl geändert haben).
@@ -292,11 +300,14 @@ public partial class MainWindow
                 }
                 if (nein) break;
             }
-            var ok = false; var nichtBedienbar = false;
+            var ok = false; var nichtBedienbar = false; var seiteWeg = false; string? nurPersonSpaet = null;
             var why = await KiStepGuarded(plan.Page, async () =>
             {
                 // T-0802 Korrekturrunde 1 (K1): während der Anzeige-Pause kann sich die Seite ändern – direkt vor dem Klick noch einmal prüfen
                 if (target is not null && !ClaudeBedienbar(target)) { nichtBedienbar = true; return; }
+                // T-0821i Nachtrag (Befund 3): direkt vor dem Auslösen noch einmal – Seite gewechselt oder Element „nur für die Person“
+                if (CurrentView != plan.Page) { seiteWeg = true; return; }
+                if (s.Kind == "klick" && ClaudeNurPerson(CurrentView, target, s.Target) is { } np2) { nurPersonSpaet = np2; _core.Audit.Append(Principal.LocalOwner.Name, "claude.nur-person", $"{CurrentView} {s.Target}"); return; }
                 switch (s.Kind, target)
                 {
                     case ("klick", Expander ex): ex.IsExpanded = !ex.IsExpanded; ok = true; break; // T-0802 Korrekturrunde 1 (M1): Bereich auf-/zuklappen
@@ -309,6 +320,8 @@ public partial class MainWindow
                 await _ui.InvokeAsync(() => { }, DispatcherPriority.Background); // Seite zeichnet sich nach jedem Schritt neu
             });
             if (why is not null) { failed.Add(text + " – zurückgenommen: " + why); stopped = why; break; }
+            if (seiteWeg) { failed.Add(text + " – die Seite wurde gewechselt"); stopped = $"Abgebrochen: Offen ist nicht mehr „{plan.Page}“."; break; }
+            if (nurPersonSpaet is not null) { failed.Add(text + " – " + nurPersonSpaet); continue; }
             if (nichtBedienbar) { failed.Add(text + " – nicht bedienbar (gesperrt oder ausgeblendet)"); continue; }
             if (ok) done.Add(text); else failed.Add(text);
         }

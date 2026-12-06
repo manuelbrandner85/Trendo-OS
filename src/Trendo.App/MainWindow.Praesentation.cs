@@ -366,7 +366,7 @@ public partial class MainWindow
     {
         var g = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto,Auto"), ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
         var head = PageHead("Trendo Präsentation"); Grid.SetColumnSpan(head, 3); g.Children.Add(head);
-        var ribbon = DeckRibbon(); Grid.SetRow(ribbon, 1); Grid.SetColumnSpan(ribbon, 3); g.Children.Add(ribbon);
+        var ribbon = DeckRibbon(); ribbon.Name = "praesentation-ribbon"; Grid.SetRow(ribbon, 1); Grid.SetColumnSpan(ribbon, 3); g.Children.Add(ribbon);
         var strip = DeckStrip(); Grid.SetRow(strip, 2); Grid.SetRowSpan(strip, 2); g.Children.Add(strip);
         var stage = DeckStage(); Grid.SetRow(stage, 2); Grid.SetColumn(stage, 1); g.Children.Add(stage);
         var notes = new TextBox { Name = "praesentation-notes", Text = CurrentSlide.Notes, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 74, Margin = new Thickness(8, 6, 8, 0), PlaceholderText = "Notizen für dich (nur in der Referentenansicht zu sehen)" };
@@ -410,7 +410,7 @@ public partial class MainWindow
         fm.Items.Add(Mi("praesentation-m-video", "Als Video (MP4, 5 s je Folie)", () => _ = DeckExportVideo()));
         file.ContextMenu = fm; file.Click += (_, _) => fm.Open(file);
         tabRow.Children.Add(file);
-        foreach (var (id, label) in new[] { ("start", "Start"), ("einfuegen", "Einfügen"), ("entwurf", "Entwurf"), ("uebergaenge", "Übergänge"), ("animationen", "Animationen"), ("vorfuehren", "Vorführen") })
+        foreach (var (id, label) in DeckRibbonTabIds)
         {
             var key = id;
             var b = new Button { Name = "praesentation-rib-" + id, Content = label, Focusable = false, Padding = new Thickness(12, 4), Background = _dkRibbon == id ? Brush.Parse("#33C9A227") : Brushes.Transparent, FontWeight = _dkRibbon == id ? FontWeight.SemiBold : FontWeight.Normal };

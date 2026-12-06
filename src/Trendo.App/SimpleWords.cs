@@ -75,7 +75,7 @@ public static class SimpleWords
     {
         if (string.IsNullOrWhiteSpace(tip)) return null;
         var s = tip.Trim();
-        foreach (var cut in new[] { "\n", " (", " – ", " - ", ": ", ". ", " / ", ", ", "…", "?" })
+        foreach (var cut in new[] { "\n", " (", " – ", " - ", " · ", ": ", ". ", " / ", ", ", "…", "?" }) // T-0821k2: „ · “ trennt Wort und Erklärung (sonst „nichts tun ·“)
         {
             var i = s.IndexOf(cut, StringComparison.Ordinal);
             if (i > 0) s = s[..i];

@@ -1,0 +1,16 @@
+# T-0821c Rot-Protokoll Lehre Paket a (UI) 2026-12-06 16:34:59 +0100
+Rückbau in src/Trendo.App/MainWindow.Abgleich.cs: NichtDurchKi und KindOrdner kehren sofort zurück (keine Ablehnung während eines KI-Schritts, keine Ordnerprüfung im Kinderprofil)
+Klasse: T0821cSichern_Ui
+
+## 1. Mit Rückbau (erwartet: rot)
+    T-0821c E2E Claude Abgleich: „Ja, synchronisieren“ (fs-run-yes) – Karte nennt Wirkung und Ordnerpaar; Nein: beide Ordner byte-gleich; auch nach Ja auf der Karte lehnt der Knopf während des KI-Schritts ab (ki.denied); die Person selbst führt genau den Plan aus [FAIL]
+      Assert.Equal() Failure: Strings differ
+    T-0821c Lehre Kinderprofil: nur freigegebene Ordner – fremder Ordner für links/rechts, Quelle, Ziel oder Stand wird abgelehnt (rbac.denied); ein Paar, dessen Ordner nicht (mehr) freigegeben ist, wird nicht verglichen [FAIL]
+      Assert.Throws() Failure: No exception was thrown
+      Expected: typeof(System.UnauthorizedAccessException)
+    T-0821c E2E Claude Sicherung: „Jetzt sichern“, „Ja, zurückspielen“ und „Ja, aufräumen“ – jede Karte nennt die Wirkung; Nein: Ziel und Quelle byte-gleich; auch nach Ja lehnt jeder Knopf während des KI-Schritts ab (ki.denied); die Person selbst löst genau diese Wirkung aus [FAIL]
+      Assert.Equal() Failure: Strings differ
+   Trendo.App.Tests  Total: 11, Errors: 0, Failed: 3, Skipped: 1, Not Run: 0, Time: 50,010s
+
+## 2. Prüfungen wiederhergestellt (erwartet: grün)
+   Trendo.App.Tests  Total: 11, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 43,629s

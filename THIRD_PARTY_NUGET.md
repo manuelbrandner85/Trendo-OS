@@ -50,6 +50,7 @@ Automatisch erzeugt aus project.assets.json (alle Projekte, auch indirekte Paket
 | SQLitePCLRaw.core | 2.1.13 | Apache-2.0 |
 | SQLitePCLRaw.lib.e_sqlite3 | 2.1.13 | Apache-2.0 |
 | SQLitePCLRaw.provider.e_sqlite3 | 2.1.13 | Apache-2.0 |
+| System.Diagnostics.EventLog | 10.0.14 | MIT |
 | System.Security.Cryptography.Pkcs | 10.0.14 | MIT |
 | Tmds.DBus.Protocol | 0.94.1 | MIT |
 | Velopack | 1.2.161 | MIT |

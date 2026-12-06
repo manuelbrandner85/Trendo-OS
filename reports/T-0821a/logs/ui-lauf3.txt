@@ -1,0 +1,14 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:03.52]     T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [SKIP]
+  Übersprungen T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [1 ms]
+  Fehler T-0821a Systemprotokolle: Lesen (Ersatz) → Bluescreen zuerst → Filter Ebene/Protokoll/ID/Text → Eintrag wählen → CSV und EVTX (mit ehrlichem Hinweis) → CSV-Datei wieder öffnen [5 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 6
+Actual:   4
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0821aAufraeumen_Ui.Ereignisse_klick_bis_datei() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 390
+--- End of stack trace from previous location ---
+
+Fehler!      : Fehler:     1, erfolgreich:     7, übersprungen:     1, gesamt:     9, Dauer: 20 s - Trendo.App.Tests.dll (net10.0)

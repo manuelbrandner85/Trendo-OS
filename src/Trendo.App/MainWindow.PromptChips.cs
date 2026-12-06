@@ -73,6 +73,14 @@ public partial class MainWindow
         ["STUDIO-SOCIAL-01"] = ["Schreib einen Instagram-Beitrag zu unserem neuen Angebot", "Mach daraus einen kurzen LinkedIn-Beitrag: ", "Welche Hashtags passen zu einem Café?"], // T-0820c
         ["STUDIO-PRODUCTPHOTO-01"] = ["Schreib einen Bildtext für dieses Foto", "Schlag einen Dateinamen für das Foto vor", "Welche Vorgaben gelten für Amazon?"], // T-0820c
         ["STUDIO-BOOKING-01"] = ["Leg einen Termintyp Erstgespräch mit 30 Minuten an", "Leg eine Behandlung mit 60 Minuten und 15 Minuten Puffer an", "Schreib eine Beschreibung für das Erstgespräch"], // T-0820c
+        ["STUDIO-DISKCLEAN-01"] = ["Schlag vor, welche großen Dateien weg können", "Merk die alten Installationsdateien für den Plan vor", "Welche doppelten Dateien kann ich löschen?"], // T-0821a
+        ["STUDIO-AUTOSTART-01"] = ["Erklär mir den gewählten Autostart-Eintrag", "Brauche ich diesen Eintrag beim Start?", "Was ist das für ein Programm?"], // T-0821a
+        ["STUDIO-EVENTLOG-01"] = ["Erklär mir den gewählten Eintrag in einfachen Worten", "Was bedeutet Kernel-Power 41?", "Ist dieser Fehler schlimm?"], // T-0821a
+        ["STUDIO-BLUETOOTH-01"] = ["Ordne das gewählte Gerät ein und gib ihm einen kurzen Namen", "Was für ein Gerät ist das?", "Benenn die Kopfhörer: Kopfhörer Arbeitszimmer"], // T-0821b
+        ["STUDIO-PRINTSCAN-01"] = ["Warum druckt der Drucker nicht?", "Stell eine Diagnose für den Drucker, der offline ist", "Was hängt in der Warteschlange?"], // T-0821b
+        ["STUDIO-REMOTE-01"] = ["Leg eine SSH-Verbindung zum Raspberry Pi 192.168.178.30 an, Benutzer pi", "Leg einen Remotedesktop zum Büro-PC an", "Leg eine Verbindung zum NAS per SSH an"], // T-0821b
+        ["STUDIO-FILESYNC-01"] = ["Schlag Filter für Zwischendateien und Vorschaubilder vor", "Schließ Bau-Ordner wie bin und obj vom Abgleich aus", "Schließ Sicherungskopien *.bak und *.old aus"], // T-0821c
+        ["STUDIO-BACKUP-01"] = ["Leg einen Auftrag für meine Bilder an, Erinnerung jeden Monat", "Sichere Dokumente wöchentlich und behalte 10 Stände", "Leg einen Auftrag für Musik und Videos als Ordner an"], // T-0821c
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

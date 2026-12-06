@@ -1,0 +1,24 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:56.00]     Programmkatalog UI: mitgelieferter Katalog ist aktuell (alle angemeldeten Programme), Suche nach Format, Bereich filtern, Öffnen startet das Programm [FAIL]
+[xUnit.net 00:00:56.05]     T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [SKIP]
+  Fehler Programmkatalog UI: mitgelieferter Katalog ist aktuell (alle angemeldeten Programme), Suche nach Format, Bereich filtern, Öffnen startet das Programm [11 s]
+  Fehlermeldung:
+   Katalog neu erzeugen (TRENDO_KATALOG), fehlt: autostart-programm, speicher-programm, ereignisse-programm
+  Stapelverfolgung:
+     at Trendo.App.Tests.ProgramCatalog_Ui.Catalog_page() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\ProgramCatalogUiTests.cs:line 18
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Übersprungen T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [1 ms]
+[xUnit.net 00:00:57.68]     Studio-Ordnung: Übersicht zeigt Unterteilungen und Anzahl; „Zuletzt benutzt“ erscheint nach dem Öffnen eines Studios und nicht bei der Suche [FAIL]
+  Fehler Studio-Ordnung: Übersicht zeigt Unterteilungen und Anzahl; „Zuletzt benutzt“ erscheint nach dem Öffnen eines Studios und nicht bei der Suche [1 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: System & Sicherheit (6)
+Actual:   System & Sicherheit (9)
+  Stapelverfolgung:
+     at Trendo.App.Tests.StudioOrder_Ui.Overview() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\StudioOrderUiTests.cs:line 35
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Fehler!      : Fehler:     2, erfolgreich:    23, übersprungen:     1, gesamt:    26, Dauer: 4 m 31 s - Trendo.App.Tests.dll (net10.0)

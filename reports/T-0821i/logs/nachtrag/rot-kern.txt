@@ -1,0 +1,35 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i-n\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:03.91]     T-0821i Nachtrag 2: Sicherungsauftrag mit Kennung „..\..\…“ – Ordner nie außerhalb des Ziels, „Prüfen“ meldet es, Laden ersetzt die Kennung [FAIL]
+[xUnit.net 00:00:03.92]     T-0821i Nachtrag 2 (weitere Kennungen): Verbindung ohne verwertbaren Namen – der Dateiname der .rdp enthält nie ein Pfadzeichen aus der Kennung; Laden ersetzt sie [FAIL]
+[xUnit.net 00:00:03.97]     T-0821i Nachtrag 1: Ordnerpaar mit Kennung „..\..\…“ – beim Laden ersetzt durch eine gültige, feste Kennung; „Aktiv“ zeigt weiter auf dasselbe Paar [FAIL]
+  Fehler T-0821i Nachtrag 2: Sicherungsauftrag mit Kennung „..\..\…“ – Ordner nie außerhalb des Ziels, „Prüfen“ meldet es, Laden ersetzt die Kennung [25 ms]
+  Fehlermeldung:
+   Assert.StartsWith() Failure: String start does not match
+String:         "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-"···
+Expected start: "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-"···
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iNachtrag.Sicherung_kennung_bleibt_im_ziel() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i-n\tests\Trendo.Core.Tests\T0821iNachtragTests.cs:line 50
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0821i Nachtrag 2 (weitere Kennungen): Verbindung ohne verwertbaren Namen – der Dateiname der .rdp enthält nie ein Pfadzeichen aus der Kennung; Laden ersetzt sie [3 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                ↓ (pos 7)
+String: "trendo-..\\..\\..\\ausbruch"
+Found:  ".."
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iNachtrag.Fernzugriff_kennung_im_dateinamen() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i-n\tests\Trendo.Core.Tests\T0821iNachtragTests.cs:line 70
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0821i Nachtrag 1: Ordnerpaar mit Kennung „..\..\…“ – beim Laden ersetzt durch eine gültige, feste Kennung; „Aktiv“ zeigt weiter auf dasselbe Paar [61 ms]
+  Fehlermeldung:
+   Assert.Matches() Failure: Pattern not found in value
+Regex: "^[A-Za-z0-9_-]{1,64}\\z"
+Value: "..\\..\\..\\ausbruch"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821iNachtrag.Abgleich_kennung_beim_laden() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i-n\tests\Trendo.Core.Tests\T0821iNachtragTests.cs:line 26
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Fehler!      : Fehler:     3, erfolgreich:     0, übersprungen:     0, gesamt:     3, Dauer: 90 ms - Trendo.Core.Tests.dll (net10.0)

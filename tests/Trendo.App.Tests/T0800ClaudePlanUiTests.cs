@@ -159,6 +159,8 @@ public class T0800ClaudePlanUi(ITestOutputHelper log)
     public async Task Alle_programme_menue_beschriftung_und_risiko()
     {
         var (w, _, _) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        // T-0821k B2: Programme mit privaten Inhalten (ClaudeSensitivePages) fragen vor dem Öffnen – nur DIESER Frage zustimmen, alle anderen Warnungen bleiben geprüft
+        w.ClaudeConsentOverride = q => Task.FromResult(q.Contains("mit privaten Inhalten öffnen", StringComparison.Ordinal));
         var folder = Path.Combine(Path.GetTempPath(), "trendo-t0800-k1-" + Guid.NewGuid().ToString("N")[..8]); Directory.CreateDirectory(folder);
         var bad = new List<string>(); var menues = 0; var gespiegelt = 0;
         try

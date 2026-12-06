@@ -17,6 +17,7 @@ public partial class MainWindow
     public static StackPanel DocActions(Control? save, Control? undo, Control? redo, Control? export = null)
     {
         var sp = new StackPanel { Name = DocActionsName, Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 4) };
+        save?.Classes.Add(BandKeepClass); // T-0822b: „Speichern“ bleibt sichtbar, auch wenn die Knopfleiste aus ist
         foreach (var c in new[] { save, undo, redo, export })
         {
             if (c is null) continue;

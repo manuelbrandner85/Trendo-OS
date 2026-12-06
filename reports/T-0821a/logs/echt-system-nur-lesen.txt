@@ -1,0 +1,3 @@
+Autostarts gelesen: 184 (fehlt 1, unbekannt 1, änderbar 4)
+System-Protokoll 3 Tage: 3012 Einträge, Gruppen: dienst 3, datentraeger 5, update 11, fehler 25, updateok 13, warnung 18, info 2937
+EVTX-Kopie (1 Tag): 1118208 Bytes, wieder eingelesen: 703 Einträge, Herkunft „Datei: kopie.evtx“

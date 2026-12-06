@@ -1,0 +1,34 @@
+# T-0821a Fremdformat libreoffice-listen-csv – 2026-12-06 15:18:05 +01:00
+Datei trendo-speicher-bericht.csv: 1562 Bytes, SHA-256 8a9bd2e40c67571115b49f8ed8d5138a64fab37b5581ad882eed7bfaf905ef10
+$ LibreOffice Calc öffnet Speicher-Bericht.csv und schreibt das Blatt als CSV
+  soffice.com -env:UserInstallation=file:///C:/Users/<user>/AppData/Local/Temp/trendo-t0821a-fremd/listen-bac098/s/lo-profil --headless --norestore --nolockcheck --infilter=CSV:59,34,76,1 --convert-to "csv:Text - txt - csv (StarCalc):59,34,76,1,,1031,false,true,false,false,false,-1" --outdir C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\listen-bac098\s\lo-aus C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\listen-bac098\Speicher-Bericht.csv
+Exit 0
+convert C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\listen-bac098\Speicher-Bericht.csv as a Calc document using filter : Text - txt - csv (StarCalc):59,34,76,1,,1031,false,true,false,false,false,-1
+Writing sheet Speicher-Bericht -> C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\listen-bac098\s\lo-aus\Speicher-Bericht-Speicher-Bericht.csv
+  eigene Prozesse (6): PID 1908 conhost.exe: C:\Windows\System32\conhost.exe; PID 7652 soffice.com: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-2d72c6\libreoffice\program\soffice.com; PID 57168 soffice.bin: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-2d72c6\libreoffice\program\soffice.bin; PID 57408 opencltest.exe: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-2d72c6\libreoffice\program\opencltest.exe; PID 59340 conhost.exe: C:\Windows\System32\conhost.exe; PID 69684 soffice.bin: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-2d72c6\libreoffice\program\soffice.bin
+Original: unverändert. Trendo-Werkzeugordner (LibreOffice-Original): 15933 Einträge, keiner geändert, keiner neu, keiner fehlt. In der Kopie hat LibreOffice bisher 2 Einträge angelegt/geändert/entfernt: program\opencl, share\uno_packages\cache.
+Datei libreoffice-Speicher-Bericht.csv: 1475 Bytes, SHA-256 a5b53c678bfe0ee91d52b4d5b639cedf8a8d29a970e7115bbe339ca1a929cc44
+Calc Speicher-Bericht Kopf: Bereich | Pfad | Größe (Bytes) | Größe | Geändert | Grund/Hinweis | Status
+Datei trendo-autostart.csv: 510 Bytes, SHA-256 53b57fe9d4f8cb26c96837d72c21f0743f69e542895a5bfc419064c02305c4f2
+$ LibreOffice Calc öffnet Autostart-Liste.csv und schreibt das Blatt als CSV
+  soffice.com -env:UserInstallation=file:///C:/Users/<user>/AppData/Local/Temp/trendo-t0821a-fremd/listen-bac098/a/lo-profil --headless --norestore --nolockcheck --infilter=CSV:59,34,76,1 --convert-to "csv:Text - txt - csv (StarCalc):59,34,76,1,,1031,false,true,false,false,false,-1" --outdir C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\listen-bac098\a\lo-aus C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\listen-bac098\Autostart-Liste.csv
+Exit 0
+convert C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\listen-bac098\Autostart-Liste.csv as a Calc document using filter : Text - txt - csv (StarCalc):59,34,76,1,,1031,false,true,false,false,false,-1
+Writing sheet Autostart-Liste -> C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\listen-bac098\a\lo-aus\Autostart-Liste-Autostart-Liste.csv
+  eigene Prozesse (6): PID 35072 soffice.com: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-2d72c6\libreoffice\program\soffice.com; PID 46196 soffice.bin: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-2d72c6\libreoffice\program\soffice.bin; PID 48776 conhost.exe: C:\Windows\System32\conhost.exe; PID 48872 soffice.bin: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-2d72c6\libreoffice\program\soffice.bin; PID 48976 conhost.exe: C:\Windows\System32\conhost.exe; PID 58924 opencltest.exe: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-2d72c6\libreoffice\program\opencltest.exe
+Original: unverändert. Trendo-Werkzeugordner (LibreOffice-Original): 15933 Einträge, keiner geändert, keiner neu, keiner fehlt. In der Kopie hat LibreOffice bisher 2 Einträge angelegt/geändert/entfernt: program\opencl, share\uno_packages\cache.
+Datei libreoffice-Autostart-Liste.csv: 471 Bytes, SHA-256 f9837db51e9a18225e898be616fa05a5100bf2146934cbb8ffd176f3cf9b8b7a
+Calc Autostart Kopf: Quelle | Name | Ort | Befehl | Datei | Herausgeber | Signatur | Bewertung | Aktiv | Kennung
+Formelzeile kommt als Text an: Registrierung (alle Benutzer) | '=HYPERLINK("x") | HKLM\Software\Microsoft\Windows\CurrentVersion\Run | C:\Alt\weg.exe | C:\Alt\weg.exe |  | Datei fehlt | fehlt | ja | as437aa07a6f21
+Datei trendo-protokolle.csv: 454 Bytes, SHA-256 a998eb7dab03c4c92efd1dbc9a5bf506698a640acd3f6d8dce13c1b0e03f42fd
+$ LibreOffice Calc öffnet Protokolle.csv und schreibt das Blatt als CSV
+  soffice.com -env:UserInstallation=file:///C:/Users/<user>/AppData/Local/Temp/trendo-t0821a-fremd/listen-bac098/e/lo-profil --headless --norestore --nolockcheck --infilter=CSV:59,34,76,1 --convert-to "csv:Text - txt - csv (StarCalc):59,34,76,1,,1031,false,true,false,false,false,-1" --outdir C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\listen-bac098\e\lo-aus C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\listen-bac098\Protokolle.csv
+Exit 0
+convert C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\listen-bac098\Protokolle.csv as a Calc document using filter : Text - txt - csv (StarCalc):59,34,76,1,,1031,false,true,false,false,false,-1
+Writing sheet Protokolle -> C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\listen-bac098\e\lo-aus\Protokolle-Protokolle.csv
+  eigene Prozesse (6): PID 42468 soffice.bin: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-2d72c6\libreoffice\program\soffice.bin; PID 45184 conhost.exe: C:\Windows\System32\conhost.exe; PID 52864 soffice.bin: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-2d72c6\libreoffice\program\soffice.bin; PID 54352 soffice.com: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-2d72c6\libreoffice\program\soffice.com; PID 55496 opencltest.exe: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-2d72c6\libreoffice\program\opencltest.exe; PID 64172 conhost.exe: C:\Windows\System32\conhost.exe
+Original: unverändert. Trendo-Werkzeugordner (LibreOffice-Original): 15933 Einträge, keiner geändert, keiner neu, keiner fehlt. In der Kopie hat LibreOffice bisher 2 Einträge angelegt/geändert/entfernt: program\opencl, share\uno_packages\cache.
+Datei libreoffice-Protokolle.csv: 425 Bytes, SHA-256 032c727b9dd3ae82964f0b0f22f4f14ebbdaece694c0309f4718559900d74300
+Calc Protokolle Kopf: Protokoll | Zeit | Ebene | Quelle | Ereignis-ID | Aufgabe | Was ist passiert | Beschreibung
+Trendo liest die CSV aus Calc wieder ein: 2 Einträge.
+ERGEBNIS: BESTANDEN

@@ -33,6 +33,7 @@ public class GrossprojektUebergabe_Ui
         var core = new TrendoCore(root, new InMemorySecretStore(), new FakeLauncher(), offline: true);
         var w = new MainWindow(core, new AppOptions(root, null, 0, true, Isolated: true), new Probe("browser")) { Width = 1700, Height = 1200 };
         w.ProgramSetLevel(UserLevel.Erweitert); w.FreigabeConfirm = _ => Task.FromResult(true);
+        w.ProgramBand = true; // T-0822: wie Ui.Open – die Übergabe-Tests klicken echte Knöpfe der Knopfleiste (prog-export-*); Standard „aus“ prüft T0822Menueleiste_Ui
         w.Show(); Dispatcher.UIThread.RunJobs();
         return (w, root);
     }

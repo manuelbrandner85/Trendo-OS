@@ -313,12 +313,57 @@ public static partial class AssistPlanner
                             args[p.Name] = joined;
                         else if (ao[p.Name] is JsonValue jv && jv.ToString() is { Length: > 0 } v && v.Length < p.Max && (p.Kind != AssistKind.Choice || (p.Options ?? []).Contains(v)) && (p.Kind != AssistKind.Number || double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out _)))
                             args[p.Name] = p.Kind == AssistKind.YesNo ? (v is "ja" or "true" or "Ja" ? "ja" : "nein") : v;
+                // T-0821i (Bericht T-0821c: „behaltens“ statt „behalten“ → still 5 statt 12 Stände): Felder, die die Aktion nicht kennt,
+                // fallen nicht mehr still heraus, sondern stehen unter „Nicht verstanden“ – mit dem ähnlichsten echten Feld als Vorschlag.
+                if (st["args"] is JsonObject alle)
+                    foreach (var key in alle.Select(kv => kv.Key))
+                        if (!a.Parameters.Any(p => p.Name == key))
+                            plan.Unclear.Add(Aehnlichstes(key, a.Parameters) is { } gemeint
+                                ? $"{a.Label}: das Feld „{key}“ gibt es nicht – gemeint ist wohl „{gemeint.Name}“ ({gemeint.Label}). Der Wert wurde nicht übernommen."
+                                : $"{a.Label}: das Feld „{key}“ gibt es nicht. Der Wert wurde nicht übernommen.");
                 plan.Steps.Add(new AssistStep(a, args, []));
             }
         }
         catch (JsonException) { return plan; }
+        catch (ArgumentException)
+        {
+            // Echtlauf T-0821b (qwen3:14b): ein Schlüssel stand doppelt in „args“ – JsonObject wirft dann erst beim Zugriff, die Ausnahme lief bis in die Oberfläche.
+            // Ganze Antwort verwerfen, nichts halb übernehmen.
+            var leer = new AssistPlan { Prompt = prompt, Source = "KI" };
+            leer.Unclear.Add("Die Antwort der KI nennt ein Feld doppelt und wurde nicht übernommen.");
+            return leer;
+        }
         Ask(plan);
         return plan;
+    }
+
+    /// <summary>T-0821i: das echte Feld, das einem unbekannten Feldnamen am nächsten liegt (Tippfehler, Endung, Groß/klein) – höchstens ein Drittel
+    /// der Zeichen anders, sonst null.</summary>
+    static AssistParam? Aehnlichstes(string key, IReadOnlyList<AssistParam> ps)
+    {
+        var k = key.Trim().ToLowerInvariant();
+        AssistParam? best = null; var bestD = int.MaxValue;
+        foreach (var p in ps)
+        {
+            var n = p.Name.ToLowerInvariant();
+            var d = n == k ? 0 : Abstand(k, n);
+            if (d < bestD) { bestD = d; best = p; }
+        }
+        return best is not null && bestD <= Math.Max(1, Math.Max(k.Length, best.Name.Length) / 3) ? best : null;
+    }
+
+    static int Abstand(string s, string t)
+    {
+        var prev = new int[t.Length + 1]; var cur = new int[t.Length + 1];
+        for (var j = 0; j <= t.Length; j++) prev[j] = j;
+        for (var i = 1; i <= s.Length; i++)
+        {
+            cur[0] = i;
+            for (var j = 1; j <= t.Length; j++)
+                cur[j] = Math.Min(Math.Min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + (s[i - 1] == t[j - 1] ? 0 : 1));
+            (prev, cur) = (cur, prev);
+        }
+        return prev[t.Length];
     }
 }
 

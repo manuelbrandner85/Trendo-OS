@@ -1,0 +1,29 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i-n\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:13.95]     T-0821i Nachtrag 3: Plan eines anderen Programms – wechselt während des Plans die Seite, endet er; der Hauptschritt der neuen Seite wird nicht geklickt [FAIL]
+  Fehler T-0821i Nachtrag 3: Plan eines anderen Programms – wechselt während des Plans die Seite, endet er; der Hauptschritt der neuen Seite wird nicht geklickt [7 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   2
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0821iNachtrag_Ui.Plan_endet_bei_seitenwechsel() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i-n\tests\Trendo.App.Tests\T0821iNachtragUiTests.cs:line 162
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:15.55]     T-0821i Nachtrag 4: „Geräte lesen“ (nur für die Person) – Claude erreicht es weder über den ersten Schritt noch über einen Plan noch als KI-Schritt direkt; nichts gelesen [FAIL]
+  Fehler T-0821i Nachtrag 4: „Geräte lesen“ (nur für die Person) – Claude erreicht es weder über den ersten Schritt noch über einen Plan noch als KI-Schritt direkt; nichts gelesen [1 s]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "Zurückgenommen: „geraete“, „funk“, „dienst“, „fehl"···
+Not found: "nur die Person"
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0821iNachtrag_Ui.Erster_schritt_plan_und_aktion() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i-n\tests\Trendo.App.Tests\T0821iNachtragUiTests.cs:line 83
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:16.73]     T-0821i Nachtrag 4: Knopf in der Seite („Ordner einlesen …“ in Speicher aufräumen) – Claude öffnet die Ordnerwahl nicht [FAIL]
+  Fehler T-0821i Nachtrag 4: Knopf in der Seite („Ordner einlesen …“ in Speicher aufräumen) – Claude öffnet die Ordnerwahl nicht [1 s]
+  Fehlermeldung:
+   Seitenknopf lief: {"ok":true,"seite":"speicher-programm","meldung":"Neues Dokument.","dateibaum":null,"status":"Noch nichts eingelesen \u00B7 Plan: 0 (0 Bytes)"}
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0821iNachtrag_Ui.Seitenknopf_abgelehnt() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i-n\tests\Trendo.App.Tests\T0821iNachtragUiTests.cs:line 123
+--- End of stack trace from previous location ---
+
+Fehler!      : Fehler:     3, erfolgreich:     0, übersprungen:     0, gesamt:     3, Dauer: 10 s - Trendo.App.Tests.dll (net10.0)

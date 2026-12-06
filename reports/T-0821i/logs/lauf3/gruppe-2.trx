@@ -1,0 +1,589 @@
+<TestRun id="c5b2810d-dcbd-4249-8a4b-6f7fb069c03d" name="<user>@<pc> 2026-12-06T18:00:13.4532935+00:00" runUser="<user>" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-06T18:00:13.4532935+00:00" queuing="2026-12-06T18:00:13.4532935+00:00" start="2026-12-06T18:00:13.4532935+00:00" finish="2026-12-06T19:05:07.5917815+01:00" />
+  <TestSettings name="default" id="6c4d5628-128d-4c3b-a1a4-ab366a4594ad" />
+  <Results>
+    <UnitTestResult testName="Startseite: die neun bekannten Studios öffnen aus dem Startmenü per echtem Mausklick eine eigene Seite" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="6b2ca027-7bb6-4350-9e3c-565f438a553d" executionId="6b2ca027-7bb6-4350-9e3c-565f438a553d" computerName="<pc>" duration="00:00:16.5788418" startTime="2026-12-06T18:00:19.4481609+00:00" endTime="2026-12-06T18:00:36.0270922+00:00" />
+    <UnitTestResult testName="Jedes Studio mit Status IMPLEMENTED hat einen eigenen Bereich (keine Sackgasse)" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="d33ea1e7-747e-4ee9-9739-cc54934122e5" executionId="d33ea1e7-747e-4ee9-9739-cc54934122e5" computerName="<pc>" duration="00:00:00.1766814" startTime="2026-12-06T18:00:42.1497211+00:00" endTime="2026-12-06T18:00:42.3264746+00:00" />
+    <UnitTestResult testName="Alle Studios + Bereiche: jede Karte ist klickbar und führt aus der Liste heraus" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="023a772b-f13b-4ee9-9a4f-739435813364" executionId="023a772b-f13b-4ee9-9a4f-739435813364" computerName="<pc>" duration="00:01:10.3654056" startTime="2026-12-06T18:02:18.7196428+00:00" endTime="2026-12-06T18:03:29.0851062+00:00" />
+    <UnitTestResult testName="Briefvorschau: kein Trendo-Logo und kein „Trendo OS“ auf dem Blatt" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="83959791-c008-46c4-b2c4-7a2892db02ae" executionId="83959791-c008-46c4-b2c4-7a2892db02ae" computerName="<pc>" duration="00:00:00.4401350" startTime="2026-12-06T18:00:19.0053441+00:00" endTime="2026-12-06T18:00:19.4455462+00:00" />
+    <UnitTestResult testName="T-0764 M2: Kind startet ein eingerichtetes Trendo-Programm – Prüfung des ganzen Ordners im Hintergrund, danach gestartet; veränderter Ordner abgelehnt" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="afca757e-dd4c-41e2-9487-31df91a951bf" executionId="afca757e-dd4c-41e2-9487-31df91a951bf" computerName="<pc>" duration="00:00:01.4665384" startTime="2026-12-06T18:00:13.4532935+00:00" endTime="2026-12-06T18:00:14.9291439+00:00" />
+    <UnitTestResult testName="T-0764 H1/N3: Kind – Konsolen-Programm mit klarem Hinweis abgelehnt, Kreatur sichtbar in Blender nicht; Papierkorb-Knopf ausgeblendet; Erwachsene: Knopf da" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="7f3b8ea7-a135-454b-ad66-f42df871d4fc" executionId="7f3b8ea7-a135-454b-ad66-f42df871d4fc" computerName="<pc>" duration="00:00:00.3367627" startTime="2026-12-06T18:00:36.0293071+00:00" endTime="2026-12-06T18:00:36.3661504+00:00" />
+    <UnitTestResult testName="T-0764 H3: Code mit KI – Kind: Tests starten nie (Rolle zuerst); Erwachsene: erst Rückfrage, „Nein“ startet nichts" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="2dd8c388-0c66-4df0-83a5-13c696d44d13" executionId="2dd8c388-0c66-4df0-83a5-13c696d44d13" computerName="<pc>" duration="00:00:00.3498371" startTime="2026-12-06T18:00:42.3278145+00:00" endTime="2026-12-06T18:00:42.6777079+00:00" />
+    <UnitTestResult testName="V-02: erster Schritt im leeren Dokument – der große Knopf löst in „Einfach“ die echte Funktion aus, obwohl die rechte Spalte eingeklappt ist (Videoschnitt, Bildbearbeitung, Audio, Punktwolke, Logos, Comics); danach ist er weg" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="26fc01dc-d90a-46ca-9b8d-2229c7740a3f" executionId="26fc01dc-d90a-46ca-9b8d-2229c7740a3f" computerName="<pc>" duration="00:00:04.0602124" startTime="2026-12-06T18:00:14.9419912+00:00" endTime="2026-12-06T18:00:19.0023585+00:00" />
+    <UnitTestResult testName="V-04: Werkzeugleiste – in „Einfach“ links mit Symbol und Wort, nichts abgeschnitten; in „Erweitert“ nur das Symbol mit Hinweis; das gewählte Werkzeug ist markiert, aber nicht golden gefüllt; Menüband bricht um" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="cef05df0-2693-4c73-9278-1623343fe98c" executionId="cef05df0-2693-4c73-9278-1623343fe98c" computerName="<pc>" duration="00:00:03.8553756" startTime="2026-12-06T18:00:36.3675197+00:00" endTime="2026-12-06T18:00:40.2229516+00:00" />
+    <UnitTestResult testName="V-03: je Ansicht höchstens ein goldener Knopf – über alle Hüllen-Programme, Startseite und Dokument, „Einfach“ und „Erweitert“; „Speichern“ ist nie golden, kein Knopf trägt mehr die blaue Akzentklasse" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="7c5138d0-6d3a-4472-966f-3da74848fd26" executionId="7c5138d0-6d3a-4472-966f-3da74848fd26" computerName="<pc>" duration="00:01:35.9255684" startTime="2026-12-06T18:00:42.6785487+00:00" endTime="2026-12-06T18:02:18.6041769+00:00">
+      <Output>
+        <TextMessages>
+          <Message>528 Ansichten geprüft; ohne Hauptbefehl (kein goldener Knopf): </Message>
+        </TextMessages>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult testName="V-08: Speicherstand nur an einer Stelle und verständlich – „Nicht gespeichert –“ mit Knopf „Speichern“ (ohne automatisches Speichern), „Wird automatisch gespeichert“, „Gespeichert um HH:MM“" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="9f554177-56eb-49ce-8853-a84696a0cfd4" executionId="9f554177-56eb-49ce-8853-a84696a0cfd4" computerName="<pc>" duration="00:00:00.7109468" startTime="2026-12-06T18:03:29.5918712+00:00" endTime="2026-12-06T18:03:30.3028692+00:00" />
+    <UnitTestResult testName="V-01: der kurze Hinweis („Vorlage … geöffnet.“) steht in der Kopfzeile; lange Ergebnisse und Fehler bleiben eine Karte; „?“ zeigt die Hilfe; ab zwei Dokumenten erscheinen die Reiter" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="34cf2261-2265-481d-8131-c437035b82a4" executionId="34cf2261-2265-481d-8131-c437035b82a4" computerName="<pc>" duration="00:00:00.4138163" startTime="2026-12-06T18:03:32.6351123+00:00" endTime="2026-12-06T18:03:33.0489803+00:00" />
+    <UnitTestResult testName="V-01: schmaler Kopf – in jedem Hüllen-Programm beginnt die Arbeitsfläche in „Einfach“ (1600 × 1000) bei höchstens 30 % der Fensterhöhe; eine Kopfzeile mit Programmname, Titel und Speicherstand, keine Kopfkarte, keine Hinweis-Karte" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="abaee8a5-a586-4e0f-96d3-fdf61b3093a9" executionId="abaee8a5-a586-4e0f-96d3-fdf61b3093a9" computerName="<pc>" duration="00:00:25.5314550" startTime="2026-12-06T18:03:34.9156695+00:00" endTime="2026-12-06T18:04:00.4471811+00:00">
+      <Output>
+        <TextMessages>
+          <Message>abgleich-programm	Knopfleiste aus	190
+agenten-bauen-programm	Knopfleiste aus	190
+animation-programm	Knopfleiste aus	173
+architektur	Knopfleiste aus	173
+autostart-programm	Knopfleiste aus	190
+bewerbung-programm	Knopfleiste aus	190
+bild	Knopfleiste aus	195
+bild-ki-programm	Knopfleiste aus	223
+bilder-erkennen-programm	Knopfleiste aus	190
+bluetooth-programm	Knopfleiste aus	173
+buch-programm	Knopfleiste aus	190
+cnc	Knopfleiste aus	173
+code-ki-programm	Knopfleiste aus	190
+comic-programm	Knopfleiste aus	173
+datensicherung-programm	Knopfleiste aus	190
+druckscan-programm	Knopfleiste aus	173
+elektronik	Knopfleiste aus	173
+ereignisse-programm	Knopfleiste aus	190
+fernzugriff-programm	Knopfleiste aus	173
+film-programm	Knopfleiste aus	173
+flyer-programm	Knopfleiste aus	173
+formulare-programm	Knopfleiste aus	190
+fotos-verwalten-programm	Knopfleiste aus	190
+karten	Knopfleiste aus	173
+karten-programm	Knopfleiste aus	190
+ki-trainieren-programm	Knopfleiste aus	190
+konsole-programm	Knopfleiste aus	173
+kuenstler-programm	Knopfleiste aus	173
+kurse-programm	Knopfleiste aus	190
+logo-programm	Knopfleiste aus	173
+mahnungen-programm	Knopfleiste aus	173
+mathe-helfer-programm	Knopfleiste aus	190
+mode-programm	Knopfleiste aus	173
+modelle-vergleichen-programm	Knopfleiste aus	190
+nachhilfe-programm	Knopfleiste aus	190
+naturwissenschaft-programm	Knopfleiste aus	190
+newsletter-programm	Knopfleiste aus	173
+pdf-werkstatt-programm	Knopfleiste aus	190
+pod-programm	Knopfleiste aus	173
+podcast-programm	Knopfleiste aus	190
+praesentation-gestalten-programm	Knopfleiste aus	173
+preise-programm	Knopfleiste aus	190
+produktfoto-programm	Knopfleiste aus	190
+programmieren-lernen-programm	Knopfleiste aus	223
+punktwolke	Knopfleiste aus	173
+quellen-programm	Knopfleiste aus	190
+quiz-programm	Knopfleiste aus	190
+referate-programm	Knopfleiste aus	173
+rezepte-programm	Knopfleiste aus	173
+scannen-programm	Knopfleiste aus	190
+schnitt	Knopfleiste aus	195
+social-programm	Knopfleiste aus	190
+speicher-programm	Knopfleiste aus	190
+spesen-programm	Knopfleiste aus	173
+spiele-programm	Knopfleiste aus	190
+stammbaum-programm	Knopfleiste aus	173
+tagesplaner-programm	Knopfleiste aus	190
+technik	Knopfleiste aus	173
+terminbuchung-programm	Knopfleiste aus	190
+ton	Knopfleiste aus	195
+verkaufsseite-programm	Knopfleiste aus	173
+vertraege-programm	Knopfleiste aus	190
+video-ki-programm	Knopfleiste aus	190
+wissenschaft	Knopfleiste aus	195
+zeitleisten-programm	Knopfleiste aus	173
+zusammenfassen-programm	Knopfleiste aus	190
+abgleich-programm	Knopfleiste an	225
+agenten-bauen-programm	Knopfleiste an	225
+animation-programm	Knopfleiste an	206
+architektur	Knopfleiste an	206
+autostart-programm	Knopfleiste an	225
+bewerbung-programm	Knopfleiste an	225
+bild	Knopfleiste an	228
+bild-ki-programm	Knopfleiste an	225
+bilder-erkennen-programm	Knopfleiste an	225
+bluetooth-programm	Knopfleiste an	206
+buch-programm	Knopfleiste an	225
+cnc	Knopfleiste an	206
+code-ki-programm	Knopfleiste an	225
+comic-programm	Knopfleiste an	206
+datensicherung-programm	Knopfleiste an	225
+druckscan-programm	Knopfleiste an	206
+elektronik	Knopfleiste an	206
+ereignisse-programm	Knopfleiste an	225
+fernzugriff-programm	Knopfleiste an	206
+film-programm	Knopfleiste an	244
+flyer-programm	Knopfleiste an	244
+formulare-programm	Knopfleiste an	225
+fotos-verwalten-programm	Knopfleiste an	225
+karten	Knopfleiste an	244
+karten-programm	Knopfleiste an	225
+ki-trainieren-programm	Knopfleiste an	225
+konsole-programm	Knopfleiste an	206
+kuenstler-programm	Knopfleiste an	206
+kurse-programm	Knopfleiste an	225
+logo-programm	Knopfleiste an	206
+mahnungen-programm	Knopfleiste an	206
+mathe-helfer-programm	Knopfleiste an	225
+mode-programm	Knopfleiste an	206
+modelle-vergleichen-programm	Knopfleiste an	225
+nachhilfe-programm	Knopfleiste an	225
+naturwissenschaft-programm	Knopfleiste an	225
+newsletter-programm	Knopfleiste an	206
+pdf-werkstatt-programm	Knopfleiste an	225
+pod-programm	Knopfleiste an	206
+podcast-programm	Knopfleiste an	225
+praesentation-gestalten-programm	Knopfleiste an	244
+preise-programm	Knopfleiste an	225
+produktfoto-programm	Knopfleiste an	225
+programmieren-lernen-programm	Knopfleiste an	225
+punktwolke	Knopfleiste an	206
+quellen-programm	Knopfleiste an	225
+quiz-programm	Knopfleiste an	225
+referate-programm	Knopfleiste an	206
+rezepte-programm	Knopfleiste an	206
+scannen-programm	Knopfleiste an	225
+schnitt	Knopfleiste an	228
+social-programm	Knopfleiste an	225
+speicher-programm	Knopfleiste an	263
+spesen-programm	Knopfleiste an	206
+spiele-programm	Knopfleiste an	225
+stammbaum-programm	Knopfleiste an	206
+tagesplaner-programm	Knopfleiste an	225
+technik	Knopfleiste an	206
+terminbuchung-programm	Knopfleiste an	263
+ton	Knopfleiste an	228
+verkaufsseite-programm	Knopfleiste an	206
+vertraege-programm	Knopfleiste an	225
+video-ki-programm	Knopfleiste an	225
+wissenschaft	Knopfleiste an	228
+zeitleisten-programm	Knopfleiste an	206
+zusammenfassen-programm	Knopfleiste an	225</Message>
+        </TextMessages>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult testName="Studio-Fenster wie im System: Mac und GNOME – KI-Zeile ist die Titelleiste (Ampel bzw. Schließen, Titel, Zurück), Windows behält die Titelleiste; Schließen in der Kopfleiste schließt das Fenster" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="54c0b989-01fc-421a-a17f-1751813fc20c" executionId="54c0b989-01fc-421a-a17f-1751813fc20c" computerName="<pc>" duration="00:00:01.9245557" startTime="2026-12-06T18:00:40.2238010+00:00" endTime="2026-12-06T18:00:42.1484237+00:00" />
+    <UnitTestResult testName="Stil Trendo bleibt unverändert: Trendo-Kopf, Seitenspalten, Dock – keine Fremd-Leisten" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="43341ad5-528b-4149-8e2b-09456179ab6b" executionId="43341ad5-528b-4149-8e2b-09456179ab6b" computerName="<pc>" duration="00:00:00.1136781" startTime="2026-12-06T18:02:18.6050771+00:00" endTime="2026-12-06T18:02:18.7188042+00:00" />
+    <UnitTestResult testName="Wie GNOME: schwarze Leiste mit Aktivitäten und Uhr in der Mitte, Übersicht mit Suche und Dash, nur Schließen-Knopf im Fenster, Dateien mit „Andere Orte“" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="2081382d-6a46-4ead-831c-2318adc0898b" executionId="2081382d-6a46-4ead-831c-2318adc0898b" computerName="<pc>" duration="00:00:01.4781753" startTime="2026-12-06T18:03:30.3036718+00:00" endTime="2026-12-06T18:03:31.7819056+00:00" />
+    <UnitTestResult testName="T-0802 B1: GNOME-Hauptmenü – Knopf selbst frei, aber Elternfläche gesperrt oder ausgeblendet: Menüklick, Plan-Weg und Brücke lösen ihn nicht aus; frei geht es wieder(fall: \&quot;gesperrt\&quot;)" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="b8e61034-f1f5-4710-9eb6-8be7cf611f51" executionId="b8e61034-f1f5-4710-9eb6-8be7cf611f51" computerName="<pc>" duration="00:00:00.9033746" startTime="2026-12-06T18:03:33.0497471+00:00" endTime="2026-12-06T18:03:33.9531615+00:00" />
+    <UnitTestResult testName="T-0802 B1: GNOME-Hauptmenü – Knopf selbst frei, aber Elternfläche gesperrt oder ausgeblendet: Menüklick, Plan-Weg und Brücke lösen ihn nicht aus; frei geht es wieder(fall: \&quot;ausgeblendet\&quot;)" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="916ed2f5-0201-4adb-a873-ed98a328600f" executionId="916ed2f5-0201-4adb-a873-ed98a328600f" computerName="<pc>" duration="00:00:00.8998788" startTime="2026-12-06T18:04:00.4480348+00:00" endTime="2026-12-06T18:04:01.3479639+00:00" />
+    <UnitTestResult testName="Wie im Original: eine Kopfleiste in GNOME-Dateien/Finder, Uhr öffnet Mitteilungen + Monatskalender, Schnelleinstellungen mit Kacheln, „Nicht stören“, GNOME-Suche per Lupe/Lostippen, „Andere Orte“, Explorer springt beim Tippen" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="df8577a3-cd6d-4017-ac46-ee0775366780" executionId="df8577a3-cd6d-4017-ac46-ee0775366780" computerName="<pc>" duration="00:00:01.5360068" startTime="2026-12-06T18:04:03.0719457+00:00" endTime="2026-12-06T18:04:04.6080008+00:00" />
+    <UnitTestResult testName="Registerkarten wie Explorer/Finder/Dateien: Strg/⌘+T neu, Mittelklick-Ordner in neuer Karte, Wechsel per Klick und Strg+Bild↓, eigener Verlauf je Karte, Strg/⌘+W schließt erst die Karte, dann das Fenster" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="55bc0b98-aa6b-4c38-bad0-c64f2022e224" executionId="55bc0b98-aa6b-4c38-bad0-c64f2022e224" computerName="<pc>" duration="00:00:01.2422832" startTime="2026-12-06T18:04:08.5563994+00:00" endTime="2026-12-06T18:04:09.7987987+00:00" />
+    <UnitTestResult testName="Wie macOS: Menüleiste mit Menüs und Uhr, Dock mit Launchpad und Papierkorb, Spotlight, Ampel-Knöpfe, ⌘W schließt, Finder mit Seitenleiste und Symbolansicht" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="6b179dc8-4996-40b3-9f88-19f2e25be60d" executionId="6b179dc8-4996-40b3-9f88-19f2e25be60d" computerName="<pc>" duration="00:00:01.0134230" startTime="2026-12-06T18:04:14.6359090+00:00" endTime="2026-12-06T18:04:15.6493883+00:00" />
+    <UnitTestResult testName="Mehrfachauswahl wie im System: Umschalt-Klick Bereich, Strg-Klick dazu/weg, Rahmen mit der Maus aufziehen, Alles auswählen, mehrere kopieren/einfügen und in den Papierkorb, Klick ins Leere hebt auf" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="040b8bfb-9b0e-4204-9d8e-ad934fbadca2" executionId="040b8bfb-9b0e-4204-9d8e-ad934fbadca2" computerName="<pc>" duration="00:00:01.4615318" startTime="2026-12-06T18:04:17.2185186+00:00" endTime="2026-12-06T18:04:18.6801068+00:00" />
+    <UnitTestResult testName="Wie Windows 11: Taskleiste mit Start/Suche/Uhr, Startmenü mit Angeheftet und Suche (Trendo KI), Widgets mit allen Trendo-Karten, eckige Fensterknöpfe, Datei-Explorer mit „Dieser PC“" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="860bcc0b-bb0f-468c-a4a0-5fc6d9b2b026" executionId="860bcc0b-bb0f-468c-a4a0-5fc6d9b2b026" computerName="<pc>" duration="00:00:01.0511848" startTime="2026-12-06T18:04:21.2422600+00:00" endTime="2026-12-06T18:04:22.2934863+00:00" />
+    <UnitTestResult testName="Programme im Stil des Systems: Windows-Menüzeile im Fenster, Mac-Menüs oben in der Menüleiste (Ablage …), GNOME-Kopfleiste mit „Speichern“ blau und Hauptmenü – Menüeinträge lösen dieselben Befehle aus" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="2aaf1d4a-8cac-44e9-a774-1eee0e1ec4eb" executionId="2aaf1d4a-8cac-44e9-a774-1eee0e1ec4eb" computerName="<pc>" duration="00:00:02.0645827" startTime="2026-12-06T18:04:23.3822225+00:00" endTime="2026-12-06T18:04:25.4468539+00:00" />
+    <UnitTestResult testName="T-0800 Korrekturrunde 2: GNOME-Hauptmenü folgt dem gesperrten Knopf – weder Menüklick noch OsRunMenu, Claude-Plan-Weg oder Brücke lösen ihn aus; entsperrt geht es wieder" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="2eb740ba-0d46-41bb-977a-ed279a8b1b8f" executionId="2eb740ba-0d46-41bb-977a-ed279a8b1b8f" computerName="<pc>" duration="00:00:01.1649032" startTime="2026-12-06T18:04:28.2867179+00:00" endTime="2026-12-06T18:04:29.4516748+00:00" />
+    <UnitTestResult testName="Dateimanager-Verhalten je System: Ziehen verschiebt (Strg kopiert), Kopiename je System, Finder-Zeilenschalter benennt um, Entf/⌘⌫ legt in den Papierkorb, Leertaste zeigt Vorschau" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="490b38c1-6eb6-42b9-abe8-9eca130bef90" executionId="490b38c1-6eb6-42b9-abe8-9eca130bef90" computerName="<pc>" duration="00:00:01.6864350" startTime="2026-12-06T18:04:35.4790496+00:00" endTime="2026-12-06T18:04:37.1655309+00:00" />
+    <UnitTestResult testName="Programmkatalog UI: mitgelieferter Katalog ist aktuell (alle angemeldeten Programme), Suche nach Format, Bereich filtern, Öffnen startet das Programm" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="fbcbc0bc-3f79-430f-8c2a-32b7ac762a27" executionId="fbcbc0bc-3f79-430f-8c2a-32b7ac762a27" computerName="<pc>" duration="00:00:00.5051083" startTime="2026-12-06T18:03:29.0859546+00:00" endTime="2026-12-06T18:03:29.5911194+00:00" />
+    <UnitTestResult testName="T-0764 M2/M4: Kind – Dateimanager benennt nicht in .exe um und kopiert keine setup.exe/.lnk; Bilder weiter; „Dieser PC“ führt in die Freigabe; Erwachsene wie bisher" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="79393fb0-cdb6-4dea-a4b7-de30fd33c87c" executionId="79393fb0-cdb6-4dea-a4b7-de30fd33c87c" computerName="<pc>" duration="00:00:00.3841547" startTime="2026-12-06T18:03:31.7826962+00:00" endTime="2026-12-06T18:03:32.1669076+00:00" />
+    <UnitTestResult testName="T-0764 M3: Kind – Download einer setup.exe bricht mit Meldung ab; ein Bild geht in die Warteschlange" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="0c4e486f-49e3-4b67-9844-14a7e51a123b" executionId="0c4e486f-49e3-4b67-9844-14a7e51a123b" computerName="<pc>" duration="00:00:00.1612454" startTime="2026-12-06T18:03:33.9540004+00:00" endTime="2026-12-06T18:03:34.1152908+00:00" />
+    <UnitTestResult testName="T-0821i Befund 1: bei „nur die Sicht“ (Speicher aufräumen) lehnt „klicken“ Speichern, Speichern unter und Exporte ab – Claude nutzt „exportieren“/„speichern“ mit der geschwärzten Sicht" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="8c8bddcd-5726-437a-8b24-460cdb4ae45e" executionId="8c8bddcd-5726-437a-8b24-460cdb4ae45e" computerName="<pc>" duration="00:00:00.4664939" startTime="2026-12-06T18:03:32.1677109+00:00" endTime="2026-12-06T18:03:32.6342558+00:00" />
+    <UnitTestResult testName="T-0821i Befund 1: Hauptschritt „prog-next“ und Spiegel im Windows-Stil führen auf ihren Befehl zurück – bei jedem Programm, dessen Hauptbefehl nur für die Person ist" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="6a87b846-ca18-44d1-aac5-fc21db2fe78a" executionId="6a87b846-ca18-44d1-aac5-fc21db2fe78a" computerName="<pc>" duration="00:00:00.7987951" startTime="2026-12-06T18:03:34.1160063+00:00" endTime="2026-12-06T18:03:34.9148460+00:00" />
+    <UnitTestResult testName="T-0821i Befund 2: Werkzeug für ein freies Programm, während eine private Seite offen ist – der Seiteninhalt geht ohne Zustimmung nicht zurück (BridgeDone, seite_lesen)" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="ebc0a89a-ba4a-4baa-89c2-912a21c9cc43" executionId="ebc0a89a-ba4a-4baa-89c2-912a21c9cc43" computerName="<pc>" duration="00:00:00.6200507" startTime="2026-12-06T18:04:02.1588975+00:00" endTime="2026-12-06T18:04:02.7789958+00:00" />
+    <UnitTestResult testName="T-0821i Befund 1: „klicken“ auf einen „nur für die Person“-Befehl – als Knopf, als Menüeintrag (ohne Knopfleiste) und als Hauptschritt – lehnt die Brücke ab; nichts ändert sich" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="eb52654b-4d35-4797-9f4d-aa554fdb5a2a" executionId="eb52654b-4d35-4797-9f4d-aa554fdb5a2a" computerName="<pc>" duration="00:00:00.3667624" startTime="2026-12-06T18:04:07.9644537+00:00" endTime="2026-12-06T18:04:08.3312601+00:00" />
+    <UnitTestResult testName="T-0821i Befund 1: Plan-Weg – ein [[trendo:klick]] auf einen „nur für die Person“-Befehl läuft nie ohne Klick (ClaudePlanSafe) und wird auch nach „Ausführen“ abgelehnt" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="06c49ef0-b09e-4fd1-99fd-083231938cae" executionId="06c49ef0-b09e-4fd1-99fd-083231938cae" computerName="<pc>" duration="00:00:00.6060643" startTime="2026-12-06T18:04:12.6251704+00:00" endTime="2026-12-06T18:04:13.2312921+00:00" />
+    <UnitTestResult testName="T-0689 KI im Mailprogramm: Zusammenfassen und Antwort vorschlagen für die offene Nachricht; Auftrag „E-Mail-Entwurf“ landet im Schreibfenster; zurücknehmbar – gesendet wird dabei nie" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="51f8715f-a3a2-441d-a686-71f840d03e04" executionId="51f8715f-a3a2-441d-a686-71f840d03e04" computerName="<pc>" duration="00:00:00.8086377" startTime="2026-12-06T18:04:01.3493252+00:00" endTime="2026-12-06T18:04:02.1580090+00:00" />
+    <UnitTestResult testName="T-0689 Mailprogramm schreiben: Strg+N, Anhang, Blindkopie, formatiert → Rückfrage → echte Zustellung (SMTP) und Kopie in „Gesendet“ → Antwort mit Zitat und Bezug → Entwurf sichert sich selbst, übersteht den Neustart, liegt auch im Postfach" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="f22fbce4-dd4d-42a6-b5ec-8cb379a0410e" executionId="f22fbce4-dd4d-42a6-b5ec-8cb379a0410e" computerName="<pc>" duration="00:00:03.3541995" startTime="2026-12-06T18:04:04.6093131+00:00" endTime="2026-12-06T18:04:07.9635679+00:00" />
+    <UnitTestResult testName="T-0689 Mailprogramm lesen: Leerzustand „Konto einrichten“ → Assistent → Ordner und Seiten vom Server (TLS) → HTML sicher, Bilder erst nach Klick, Link mit Rückfrage → Anhang bytegleich → gelesen, verschieben, Papierkorb, endgültig nur mit Rückfrage → Suche → ohne Netz lesbar" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="36f3a032-ddfc-4026-ba21-77226f6fbc93" executionId="36f3a032-ddfc-4026-ba21-77226f6fbc93" computerName="<pc>" duration="00:00:02.8239817" startTime="2026-12-06T18:04:09.8000817+00:00" endTime="2026-12-06T18:04:12.6241244+00:00" />
+    <UnitTestResult testName="T-0689 Seite „Schreiben“: ohne Konto führt die goldene Aktion zum Konto-Assistenten (Text bleibt stehen), mit Konto ins Schreibfenster – „Im Mailprogramm öffnen“ bleibt erhalten" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="a3fc784e-f481-4f98-9785-7b73475bd93f" executionId="a3fc784e-f481-4f98-9785-7b73475bd93f" computerName="<pc>" duration="00:00:00.3765577" startTime="2026-12-06T18:04:15.6506511+00:00" endTime="2026-12-06T18:04:16.0272733+00:00" />
+    <UnitTestResult testName="V5: Texte zeigt in „Einfach“ drei Reiter; „Mehr ▾“ holt die übrigen" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="8ba3a001-650a-42a9-b8e8-865f888c1c0c" executionId="8ba3a001-650a-42a9-b8e8-865f888c1c0c" computerName="<pc>" duration="00:00:00.2911354" startTime="2026-12-06T18:04:02.7799515+00:00" endTime="2026-12-06T18:04:03.0711320+00:00" />
+    <UnitTestResult testName="V9: Studio-Übersicht in „Einfach“ – Bereichs-Kacheln statt aller Karten; ein Klick zeigt die Studios des Bereichs" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="ffe154be-9a84-473e-bbec-f99a38f28c2c" executionId="ffe154be-9a84-473e-bbec-f99a38f28c2c" computerName="<pc>" duration="00:00:00.2234174" startTime="2026-12-06T18:04:08.3321414+00:00" endTime="2026-12-06T18:04:08.5556041+00:00" />
+    <UnitTestResult testName="V4: im Fokusmodus und in „Erweitert“ bleibt 3D wie bisher – „Programme hinzufügen“ ist erreichbar" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="ecdc1e26-44cb-42b6-9d2b-1e6627a2d6db" executionId="ecdc1e26-44cb-42b6-9d2b-1e6627a2d6db" computerName="<pc>" duration="00:00:01.4028901" startTime="2026-12-06T18:04:13.2322165+00:00" endTime="2026-12-06T18:04:14.6351584+00:00" />
+    <UnitTestResult testName="V8: Fortschritt zeigt in „Einfach“ je Welle den Stand, die Module auf Klick" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="20cc8d79-7086-4ee5-b6f5-2b0fcf8a0a2a" executionId="20cc8d79-7086-4ee5-b6f5-2b0fcf8a0a2a" computerName="<pc>" duration="00:00:00.2174319" startTime="2026-12-06T18:04:17.0001391+00:00" endTime="2026-12-06T18:04:17.2176109+00:00" />
+    <UnitTestResult testName="V2/V8: Claude-Chat und Protokolle werden nie gekürzt; eine Liste wird nur einmal gekürzt" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="d170109f-25e9-46f0-b3cd-974b29f25c97" executionId="d170109f-25e9-46f0-b3cd-974b29f25c97" computerName="<pc>" duration="00:00:00.0017366" startTime="2026-12-06T18:04:21.2398661+00:00" endTime="2026-12-06T18:04:21.2416418+00:00" />
+    <UnitTestResult testName="V3: in „Einfach“ tragen Zeichen-Knöpfe ein Wort aus ihrem Hinweis, in „Erweitert“ nicht" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="e5002512-0760-4056-8490-936eb8468072" executionId="e5002512-0760-4056-8490-936eb8468072" computerName="<pc>" duration="00:00:00.2276464" startTime="2026-12-06T18:04:23.1537350+00:00" endTime="2026-12-06T18:04:23.3814403+00:00" />
+    <UnitTestResult testName="Linke Leiste: jeder Eintrag öffnet ein Fenster mit demselben Namen" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="5490c20c-5515-422e-bfcd-2fd12362418e" executionId="5490c20c-5515-422e-bfcd-2fd12362418e" computerName="<pc>" duration="00:00:02.1373538" startTime="2026-12-06T18:04:26.1485621+00:00" endTime="2026-12-06T18:04:28.2859662+00:00" />
+    <UnitTestResult testName="V7: Fachwörter auf Knöpfen werden in „Einfach“ zu Alltagswörtern, das Fachwort steht im Hinweis" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="fedfea94-7673-445b-bcaa-3b49d6d66671" executionId="fedfea94-7673-445b-bcaa-3b49d6d66671" computerName="<pc>" duration="00:00:00.5591946" startTime="2026-12-06T18:04:34.9187913+00:00" endTime="2026-12-06T18:04:35.4780412+00:00" />
+    <UnitTestResult testName="V4: Studio-Übersicht und 3D haben nur noch „KI ▾“ – Claude steht im Menü, nicht als eigener Knopf daneben" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="13946f54-1fe8-43a6-ae6b-ac777cb7c2d5" executionId="13946f54-1fe8-43a6-ae6b-ac777cb7c2d5" computerName="<pc>" duration="00:00:00.3118684" startTime="2026-12-06T18:05:04.6793154+00:00" endTime="2026-12-06T18:05:04.9912233+00:00" />
+    <UnitTestResult testName="V6: Musik-Studio – Eingabeart heißt „Nur beschreiben / Mit eigenem Songtext“, die Art wählt in „Einfach“ eine Liste" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="044fc12a-278b-4eba-8148-c4f25cc7f162" executionId="044fc12a-278b-4eba-8148-c4f25cc7f162" computerName="<pc>" duration="00:00:00.2223129" startTime="2026-12-06T18:05:05.7885699+00:00" endTime="2026-12-06T18:05:06.0109393+00:00" />
+    <UnitTestResult testName="V1: Webseite bauen in „Einfach“ – geführter Weg offen, Fachbereiche im Klappbereich „Mehr Werkzeuge“ (weiter im Baum)" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="50270669-675f-4577-99a3-6b26f3d9efd8" executionId="50270669-675f-4577-99a3-6b26f3d9efd8" computerName="<pc>" duration="00:00:00.3444222" startTime="2026-12-06T18:05:06.2326603+00:00" endTime="2026-12-06T18:05:06.5771163+00:00" />
+    <UnitTestResult testName="V3: Wörter nur im Seiteninhalt (nicht an Fensterknöpfen) und zurückgenommen beim Wechsel nach „Erweitert“; das Symbolzeichen bleibt abrufbar" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="a3c8423e-c95b-4827-89b9-e7d3e00ff5c2" executionId="a3c8423e-c95b-4827-89b9-e7d3e00ff5c2" computerName="<pc>" duration="00:00:00.1705264" startTime="2026-12-06T18:05:07.2106003+00:00" endTime="2026-12-06T18:05:07.3811557+00:00" />
+    <UnitTestResult testName="V2: „Hinzufügen“ zeigt je Gruppe vier Einträge, „Alle … zeigen“ öffnet die ganze Gruppe" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="0181769c-8dda-438c-9a17-64c838003f08" executionId="0181769c-8dda-438c-9a17-64c838003f08" computerName="<pc>" duration="00:00:00.2063106" startTime="2026-12-06T18:05:07.3819892+00:00" endTime="2026-12-06T18:05:07.5883220+00:00" />
+    <UnitTestResult testName="STUDIO-LETTER-01: Schnellzugriff „Neuer Brief“ → Kündigung → ausfüllen → prüfen → speichern; Absender gemerkt" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="1310bf22-f9cf-4a7c-ac80-62c836923233" executionId="1310bf22-f9cf-4a7c-ac80-62c836923233" computerName="<pc>" duration="00:00:00.9707662" startTime="2026-12-06T18:04:16.0284030+00:00" endTime="2026-12-06T18:04:16.9992256+00:00" />
+    <UnitTestResult testName="T-0764 Nachsuche: n8n/Node-RED, FreeSewing, axe-core (npm), Claude-Plugins/MCP und „Trendo vom PC entfernen“ – Kinderprofil: nichts, vor dem Testmodus geprüft" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="ab3c1cde-1c54-4947-bfcb-24c734851915" executionId="ab3c1cde-1c54-4947-bfcb-24c734851915" computerName="<pc>" duration="00:00:00.4630598" startTime="2026-12-06T18:04:18.6813890+00:00" endTime="2026-12-06T18:04:19.1444903+00:00" />
+    <UnitTestResult testName="T-0764 M3: Dateimanager – Kind öffnet keinen Installer/kein Skript, Dokumente schon; vor Testersatz geprüft" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="235f02a9-76c0-4522-be4c-ab0441f745e3" executionId="235f02a9-76c0-4522-be4c-ab0441f745e3" computerName="<pc>" duration="00:00:00.2144362" startTime="2026-12-06T18:04:22.2946019+00:00" endTime="2026-12-06T18:04:22.5090878+00:00" />
+    <UnitTestResult testName="T-0764 M4 UI: Stick, der auf demselben Gerät wie Trendos Daten liegt, wird nicht ausgeworfen (Zuordnung ersetzt)" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="0e56ef7d-3618-44a4-b313-4572f652fc39" executionId="0e56ef7d-3618-44a4-b313-4572f652fc39" computerName="<pc>" duration="00:00:00.1485058" startTime="2026-12-06T18:04:25.4476796+00:00" endTime="2026-12-06T18:04:25.5962365+00:00" />
+    <UnitTestResult testName="T-0764 H3: Claude Code einrichten – Kind: nichts; Erwachsene: erst Rückfrage und Freigabe im Tor, dann (Testmodus) Ausführung; „Abbrechen“ führt nichts aus" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="0497ff1e-fd58-4102-9104-1baaf2fce573" executionId="0497ff1e-fd58-4102-9104-1baaf2fce573" computerName="<pc>" duration="00:00:00.3207642" startTime="2026-12-06T18:04:29.4530155+00:00" endTime="2026-12-06T18:04:29.7738191+00:00" />
+    <UnitTestResult testName="T-0764 M2 echt: Kommandozeile --install-deps im Datenordner eines Kinderprofils bricht ab (Rückgabewert 4, nichts eingerichtet); Erwachsene richten ein" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="a520ae91-45e2-4a72-962e-98f4cc7112bf" executionId="a520ae91-45e2-4a72-962e-98f4cc7112bf" computerName="<pc>" duration="00:00:01.5269823" startTime="2026-12-06T18:04:29.7768966+00:00" endTime="2026-12-06T18:04:31.3039665+00:00" />
+    <UnitTestResult testName="T-0764 H1: KI-Quelle (LM Studio) – Kinderprofil lädt und startet nichts; Erwachsene laden erst nach Freigabe im Tor; „Nein“ im Dialog lädt nichts" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="b329e08b-f691-4eaf-b4f1-893eb7b6f173" executionId="b329e08b-f691-4eaf-b4f1-893eb7b6f173" computerName="<pc>" duration="00:00:00.5908508" startTime="2026-12-06T18:04:37.1666783+00:00" endTime="2026-12-06T18:04:37.7575695+00:00" />
+    <UnitTestResult testName="T-0764 H2: Kinderprofil startet keinen Deinstaller (KI-Quelle, GitHub-Installer) – Ablehnung vor dem Deinstaller, richtige Meldung" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="bf441254-7332-417a-b525-f76a893ff048" executionId="bf441254-7332-417a-b525-f76a893ff048" computerName="<pc>" duration="00:00:00.5102440" startTime="2026-12-06T18:05:05.2775873+00:00" endTime="2026-12-06T18:05:05.7878799+00:00" />
+    <UnitTestResult testName="Programm: Startseite → Vorlage → bearbeiten → Rückgängig → Speichern → Zuletzt → wieder öffnen; Reiter für zwei Dokumente" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="0d6ed2a5-e8ca-4ff4-91eb-fda91d48ab73" executionId="0d6ed2a5-e8ca-4ff4-91eb-fda91d48ab73" computerName="<pc>" duration="00:00:02.0938043" startTime="2026-12-06T18:04:19.1452032+00:00" endTime="2026-12-06T18:04:21.2390597+00:00" />
+    <UnitTestResult testName="Programm: ungespeichertes Dokument wird automatisch gesichert und auf der Startseite wiederhergestellt" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="ef181dd4-753e-4ce9-990b-a14d52ca5fed" executionId="ef181dd4-753e-4ce9-990b-a14d52ca5fed" computerName="<pc>" duration="00:00:00.6428424" startTime="2026-12-06T18:04:22.5097829+00:00" endTime="2026-12-06T18:04:23.1526745+00:00" />
+    <UnitTestResult testName="X17 Versionen: nach dem zweiten Speichern zeigt die Datei-Gruppe „Versionen (1)“, Wiederherstellen holt den alten Stand (rückgängig machbar)" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="a37ea47e-b242-41e2-b552-572ae2c15200" executionId="a37ea47e-b242-41e2-b552-572ae2c15200" computerName="<pc>" duration="00:00:00.5506027" startTime="2026-12-06T18:04:25.5972134+00:00" endTime="2026-12-06T18:04:26.1478592+00:00" />
+    <UnitTestResult testName="T-0822b: Menüeinträge aus der Knopfleiste wirken – Tabelle „Einfügen ▸ Zeile“, Editor „Format ▸ Zeilenumbruch“, Code „Neue Datei …“ im Klappfeld, Brief „Exportieren …“; Umschalter holt die Leiste zurück; Mac/GNOME behalten sie" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="63a5a483-143d-4431-8700-a5a227b07869" executionId="63a5a483-143d-4431-8700-a5a227b07869" computerName="<pc>" duration="00:00:05.1429777" startTime="2026-12-06T18:04:29.7745472+00:00" endTime="2026-12-06T18:04:34.9175819+00:00" />
+    <UnitTestResult testName="T-0822b: Programme ohne Hülle – Knopfleiste standardmäßig unsichtbar (nur Speichern bleibt), jeder ihrer Befehle steht in der Menüleiste, Einfach und Profi" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="a3fa0152-6ca0-408b-87b5-c60a475b3d22" executionId="a3fa0152-6ca0-408b-87b5-c60a475b3d22" computerName="<pc>" duration="00:00:26.9161573" startTime="2026-12-06T18:04:37.7624095+00:00" endTime="2026-12-06T18:05:04.6786254+00:00">
+      <Output>
+        <TextMessages>
+          <Message>text/0: 13 Befehle geprüft, 182 Menüeinträge</Message>
+          <Message>tabelle/0: 31 Befehle geprüft, 96 Menüeinträge</Message>
+          <Message>praesentation/0: 25 Befehle geprüft, 81 Menüeinträge</Message>
+          <Message>cad/0: 23 Befehle geprüft, 57 Menüeinträge</Message>
+          <Message>brief/0: 5 Befehle geprüft, 23 Menüeinträge</Message>
+          <Message>finanzen/0: 2 Befehle geprüft, 19 Menüeinträge</Message>
+          <Message>3d/0: 8 Befehle geprüft, 26 Menüeinträge</Message>
+          <Message>code/0: 13 Befehle geprüft, 25 Menüeinträge</Message>
+          <Message>editor/0: 11 Befehle geprüft, 32 Menüeinträge</Message>
+          <Message>pdf/0: 2 Befehle geprüft, 17 Menüeinträge</Message>
+          <Message>posteingang/0: 3 Befehle geprüft, 17 Menüeinträge</Message>
+          <Message>text/2: 18 Befehle geprüft, 158 Menüeinträge</Message>
+          <Message>tabelle/2: 31 Befehle geprüft, 96 Menüeinträge</Message>
+          <Message>praesentation/2: 25 Befehle geprüft, 81 Menüeinträge</Message>
+          <Message>cad/2: 23 Befehle geprüft, 57 Menüeinträge</Message>
+          <Message>brief/2: 5 Befehle geprüft, 23 Menüeinträge</Message>
+          <Message>finanzen/2: 2 Befehle geprüft, 19 Menüeinträge</Message>
+          <Message>3d/2: 11 Befehle geprüft, 26 Menüeinträge</Message>
+          <Message>code/2: 13 Befehle geprüft, 25 Menüeinträge</Message>
+          <Message>editor/2: 13 Befehle geprüft, 32 Menüeinträge</Message>
+          <Message>pdf/2: 2 Befehle geprüft, 17 Menüeinträge</Message>
+          <Message>posteingang/2: 3 Befehle geprüft, 17 Menüeinträge</Message>
+        </TextMessages>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult testName="T-0816 D13: ohne Projekte keine leere Karte – nur ein einzelner ruhiger Knopf; der Desktop-Hinweis ist kurz und erklärt sich im Hinweis" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="b9548846-4a46-4090-8a78-6e46231faf78" executionId="b9548846-4a46-4090-8a78-6e46231faf78" computerName="<pc>" duration="00:00:00.2848774" startTime="2026-12-06T18:05:04.9919827+00:00" endTime="2026-12-06T18:05:05.2768956+00:00" />
+    <UnitTestResult testName="T-0816 D13: keine Profilkarte unten links; das Profilsymbol oben öffnet die Einstellungen und nennt sich für Screenreader" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="390d44a9-80ce-4134-a368-e7826ba59ddc" executionId="390d44a9-80ce-4134-a368-e7826ba59ddc" computerName="<pc>" duration="00:00:00.2201017" startTime="2026-12-06T18:05:06.0118326+00:00" endTime="2026-12-06T18:05:06.2319751+00:00" />
+    <UnitTestResult testName="T-0816 D2: Schrift und Symbole auf Gold erreichen überall mindestens 4,5 : 1 (Startseite, Einstellungen, Projekte, Office, KI, Werkzeuge, Brief)" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="bbe04e07-67fa-4dff-8f82-cb80db507613" executionId="bbe04e07-67fa-4dff-8f82-cb80db507613" computerName="<pc>" duration="00:00:00.6320692" startTime="2026-12-06T18:05:06.5778388+00:00" endTime="2026-12-06T18:05:07.2099345+00:00" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Startseite: die neun bekannten Studios öffnen aus dem Startmenü per echtem Mausklick eine eigene Seite" id="6b2ca027-7bb6-4350-9e3c-565f438a553d" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="6b2ca027-7bb6-4350-9e3c-565f438a553d" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.StudioClickTests" name="Startseite_Kacheln" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Jedes Studio mit Status IMPLEMENTED hat einen eigenen Bereich (keine Sackgasse)" id="d33ea1e7-747e-4ee9-9739-cc54934122e5" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="d33ea1e7-747e-4ee9-9739-cc54934122e5" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.StudioClickTests" name="Kein_gebautes_Studio_ohne_Seite" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Alle Studios + Bereiche: jede Karte ist klickbar und führt aus der Liste heraus" id="023a772b-f13b-4ee9-9a4f-739435813364" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="023a772b-f13b-4ee9-9a4f-739435813364" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.StudioClickTests" name="Alle_Studios_Karten" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Briefvorschau: kein Trendo-Logo und kein „Trendo OS“ auf dem Blatt" id="83959791-c008-46c4-b2c4-7a2892db02ae" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="83959791-c008-46c4-b2c4-7a2892db02ae" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.LetterNoBrandingUiTests" name="Letter_sheet_has_no_trendo_branding" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0764 M2: Kind startet ein eingerichtetes Trendo-Programm – Prüfung des ganzen Ordners im Hintergrund, danach gestartet; veränderter Ordner abgelehnt" id="afca757e-dd4c-41e2-9487-31df91a951bf" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="afca757e-dd4c-41e2-9487-31df91a951bf" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.RechteKernFix5Ui" name="Pruefung_im_Hintergrund" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0764 H1/N3: Kind – Konsolen-Programm mit klarem Hinweis abgelehnt, Kreatur sichtbar in Blender nicht; Papierkorb-Knopf ausgeblendet; Erwachsene: Knopf da" id="7f3b8ea7-a135-454b-ad66-f42df871d4fc" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="7f3b8ea7-a135-454b-ad66-f42df871d4fc" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.RechteKernFix5Ui" name="Konsole_und_Papierkorb" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0764 H3: Code mit KI – Kind: Tests starten nie (Rolle zuerst); Erwachsene: erst Rückfrage, „Nein“ startet nichts" id="2dd8c388-0c66-4df0-83a5-13c696d44d13" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="2dd8c388-0c66-4df0-83a5-13c696d44d13" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.RechteKernFix5Ui" name="Code_mit_KI_Tests" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V-02: erster Schritt im leeren Dokument – der große Knopf löst in „Einfach“ die echte Funktion aus, obwohl die rechte Spalte eingeklappt ist (Videoschnitt, Bildbearbeitung, Audio, Punktwolke, Logos, Comics); danach ist er weg" id="26fc01dc-d90a-46ca-9b8d-2229c7740a3f" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="26fc01dc-d90a-46ca-9b8d-2229c7740a3f" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.ProgramHeadDesign_Ui" name="First_step_runs_the_real_function" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V-04: Werkzeugleiste – in „Einfach“ links mit Symbol und Wort, nichts abgeschnitten; in „Erweitert“ nur das Symbol mit Hinweis; das gewählte Werkzeug ist markiert, aber nicht golden gefüllt; Menüband bricht um" id="cef05df0-2693-4c73-9278-1623343fe98c" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="cef05df0-2693-4c73-9278-1623343fe98c" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.ProgramHeadDesign_Ui" name="Tool_rail_with_words" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V-03: je Ansicht höchstens ein goldener Knopf – über alle Hüllen-Programme, Startseite und Dokument, „Einfach“ und „Erweitert“; „Speichern“ ist nie golden, kein Knopf trägt mehr die blaue Akzentklasse" id="7c5138d0-6d3a-4472-966f-3da74848fd26" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="7c5138d0-6d3a-4472-966f-3da74848fd26" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.ProgramHeadDesign_Ui" name="One_gold_button_per_view" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V-08: Speicherstand nur an einer Stelle und verständlich – „Nicht gespeichert –“ mit Knopf „Speichern“ (ohne automatisches Speichern), „Wird automatisch gespeichert“, „Gespeichert um HH:MM“" id="9f554177-56eb-49ce-8853-a84696a0cfd4" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="9f554177-56eb-49ce-8853-a84696a0cfd4" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.ProgramHeadDesign_Ui" name="Save_state_once_and_clear" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V-01: der kurze Hinweis („Vorlage … geöffnet.“) steht in der Kopfzeile; lange Ergebnisse und Fehler bleiben eine Karte; „?“ zeigt die Hilfe; ab zwei Dokumenten erscheinen die Reiter" id="34cf2261-2265-481d-8131-c437035b82a4" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="34cf2261-2265-481d-8131-c437035b82a4" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.ProgramHeadDesign_Ui" name="Head_line_details" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V-01: schmaler Kopf – in jedem Hüllen-Programm beginnt die Arbeitsfläche in „Einfach“ (1600 × 1000) bei höchstens 30 % der Fensterhöhe; eine Kopfzeile mit Programmname, Titel und Speicherstand, keine Kopfkarte, keine Hinweis-Karte" id="abaee8a5-a586-4e0f-96d3-fdf61b3093a9" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="abaee8a5-a586-4e0f-96d3-fdf61b3093a9" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.ProgramHeadDesign_Ui" name="Workspace_starts_in_upper_third" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Studio-Fenster wie im System: Mac und GNOME – KI-Zeile ist die Titelleiste (Ampel bzw. Schließen, Titel, Zurück), Windows behält die Titelleiste; Schließen in der Kopfleiste schließt das Fenster" id="54c0b989-01fc-421a-a17f-1751813fc20c" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="54c0b989-01fc-421a-a17f-1751813fc20c" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="Studio_windows" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Stil Trendo bleibt unverändert: Trendo-Kopf, Seitenspalten, Dock – keine Fremd-Leisten" id="43341ad5-528b-4149-8e2b-09456179ab6b" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="43341ad5-528b-4149-8e2b-09456179ab6b" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="Trendo_unchanged" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Wie GNOME: schwarze Leiste mit Aktivitäten und Uhr in der Mitte, Übersicht mit Suche und Dash, nur Schließen-Knopf im Fenster, Dateien mit „Andere Orte“" id="2081382d-6a46-4ead-831c-2318adc0898b" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="2081382d-6a46-4ead-831c-2318adc0898b" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="Gnome" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0802 B1: GNOME-Hauptmenü – Knopf selbst frei, aber Elternfläche gesperrt oder ausgeblendet: Menüklick, Plan-Weg und Brücke lösen ihn nicht aus; frei geht es wieder(fall: \&quot;gesperrt\&quot;)" id="b8e61034-f1f5-4710-9eb6-8be7cf611f51" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="b8e61034-f1f5-4710-9eb6-8be7cf611f51" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="Gnome_menue_folgt_gesperrter_elternflaeche" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0802 B1: GNOME-Hauptmenü – Knopf selbst frei, aber Elternfläche gesperrt oder ausgeblendet: Menüklick, Plan-Weg und Brücke lösen ihn nicht aus; frei geht es wieder(fall: \&quot;ausgeblendet\&quot;)" id="916ed2f5-0201-4adb-a873-ed98a328600f" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="916ed2f5-0201-4adb-a873-ed98a328600f" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="Gnome_menue_folgt_gesperrter_elternflaeche" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Wie im Original: eine Kopfleiste in GNOME-Dateien/Finder, Uhr öffnet Mitteilungen + Monatskalender, Schnelleinstellungen mit Kacheln, „Nicht stören“, GNOME-Suche per Lupe/Lostippen, „Andere Orte“, Explorer springt beim Tippen" id="df8577a3-cd6d-4017-ac46-ee0775366780" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="df8577a3-cd6d-4017-ac46-ee0775366780" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="Original_details" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Registerkarten wie Explorer/Finder/Dateien: Strg/⌘+T neu, Mittelklick-Ordner in neuer Karte, Wechsel per Klick und Strg+Bild↓, eigener Verlauf je Karte, Strg/⌘+W schließt erst die Karte, dann das Fenster" id="55bc0b98-aa6b-4c38-bad0-c64f2022e224" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="55bc0b98-aa6b-4c38-bad0-c64f2022e224" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="Tabs" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Wie macOS: Menüleiste mit Menüs und Uhr, Dock mit Launchpad und Papierkorb, Spotlight, Ampel-Knöpfe, ⌘W schließt, Finder mit Seitenleiste und Symbolansicht" id="6b179dc8-4996-40b3-9f88-19f2e25be60d" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="6b179dc8-4996-40b3-9f88-19f2e25be60d" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="MacOs" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Mehrfachauswahl wie im System: Umschalt-Klick Bereich, Strg-Klick dazu/weg, Rahmen mit der Maus aufziehen, Alles auswählen, mehrere kopieren/einfügen und in den Papierkorb, Klick ins Leere hebt auf" id="040b8bfb-9b0e-4204-9d8e-ad934fbadca2" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="040b8bfb-9b0e-4204-9d8e-ad934fbadca2" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="Multi_select" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Wie Windows 11: Taskleiste mit Start/Suche/Uhr, Startmenü mit Angeheftet und Suche (Trendo KI), Widgets mit allen Trendo-Karten, eckige Fensterknöpfe, Datei-Explorer mit „Dieser PC“" id="860bcc0b-bb0f-468c-a4a0-5fc6d9b2b026" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="860bcc0b-bb0f-468c-a4a0-5fc6d9b2b026" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="Windows11" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Programme im Stil des Systems: Windows-Menüzeile im Fenster, Mac-Menüs oben in der Menüleiste (Ablage …), GNOME-Kopfleiste mit „Speichern“ blau und Hauptmenü – Menüeinträge lösen dieselben Befehle aus" id="2aaf1d4a-8cac-44e9-a774-1eee0e1ec4eb" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="2aaf1d4a-8cac-44e9-a774-1eee0e1ec4eb" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="Programs_like_os" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0800 Korrekturrunde 2: GNOME-Hauptmenü folgt dem gesperrten Knopf – weder Menüklick noch OsRunMenu, Claude-Plan-Weg oder Brücke lösen ihn aus; entsperrt geht es wieder" id="2eb740ba-0d46-41bb-977a-ed279a8b1b8f" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="2eb740ba-0d46-41bb-977a-ed279a8b1b8f" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="Gnome_menue_folgt_gesperrtem_knopf" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Dateimanager-Verhalten je System: Ziehen verschiebt (Strg kopiert), Kopiename je System, Finder-Zeilenschalter benennt um, Entf/⌘⌫ legt in den Papierkorb, Leertaste zeigt Vorschau" id="490b38c1-6eb6-42b9-abe8-9eca130bef90" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="490b38c1-6eb6-42b9-abe8-9eca130bef90" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.OsStyles_Ui" name="Files_behaviour" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Programmkatalog UI: mitgelieferter Katalog ist aktuell (alle angemeldeten Programme), Suche nach Format, Bereich filtern, Öffnen startet das Programm" id="fbcbc0bc-3f79-430f-8c2a-32b7ac762a27" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="fbcbc0bc-3f79-430f-8c2a-32b7ac762a27" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.ProgramCatalog_Ui" name="Catalog_page" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0764 M2/M4: Kind – Dateimanager benennt nicht in .exe um und kopiert keine setup.exe/.lnk; Bilder weiter; „Dieser PC“ führt in die Freigabe; Erwachsene wie bisher" id="79393fb0-cdb6-4dea-a4b7-de30fd33c87c" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="79393fb0-cdb6-4dea-a4b7-de30fd33c87c" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.RechteKernFix11Ui" name="Dateimanager_Kind" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0764 M3: Kind – Download einer setup.exe bricht mit Meldung ab; ein Bild geht in die Warteschlange" id="0c4e486f-49e3-4b67-9844-14a7e51a123b" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="0c4e486f-49e3-4b67-9844-14a7e51a123b" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.RechteKernFix11Ui" name="Download_Kind" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0821i Befund 1: bei „nur die Sicht“ (Speicher aufräumen) lehnt „klicken“ Speichern, Speichern unter und Exporte ab – Claude nutzt „exportieren“/„speichern“ mit der geschwärzten Sicht" id="8c8bddcd-5726-437a-8b24-460cdb4ae45e" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="8c8bddcd-5726-437a-8b24-460cdb4ae45e" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.T0821iBruecke_Ui" name="Klicken_nur_sicht_speichern_export_abgelehnt" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0821i Befund 1: Hauptschritt „prog-next“ und Spiegel im Windows-Stil führen auf ihren Befehl zurück – bei jedem Programm, dessen Hauptbefehl nur für die Person ist" id="6a87b846-ca18-44d1-aac5-fc21db2fe78a" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="6a87b846-ca18-44d1-aac5-fc21db2fe78a" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.T0821iBruecke_Ui" name="Hauptschritt_und_spiegel" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0821i Befund 2: Werkzeug für ein freies Programm, während eine private Seite offen ist – der Seiteninhalt geht ohne Zustimmung nicht zurück (BridgeDone, seite_lesen)" id="ebc0a89a-ba4a-4baa-89c2-912a21c9cc43" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="ebc0a89a-ba4a-4baa-89c2-912a21c9cc43" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.T0821iBruecke_Ui" name="Private_offene_seite_wird_zurueckgehalten" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0821i Befund 1: „klicken“ auf einen „nur für die Person“-Befehl – als Knopf, als Menüeintrag (ohne Knopfleiste) und als Hauptschritt – lehnt die Brücke ab; nichts ändert sich" id="eb52654b-4d35-4797-9f4d-aa554fdb5a2a" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="eb52654b-4d35-4797-9f4d-aa554fdb5a2a" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.T0821iBruecke_Ui" name="Klicken_noki_abgelehnt" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0821i Befund 1: Plan-Weg – ein [[trendo:klick]] auf einen „nur für die Person“-Befehl läuft nie ohne Klick (ClaudePlanSafe) und wird auch nach „Ausführen“ abgelehnt" id="06c49ef0-b09e-4fd1-99fd-083231938cae" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="06c49ef0-b09e-4fd1-99fd-083231938cae" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.T0821iBruecke_Ui" name="Plan_weg_noki_abgelehnt" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0689 KI im Mailprogramm: Zusammenfassen und Antwort vorschlagen für die offene Nachricht; Auftrag „E-Mail-Entwurf“ landet im Schreibfenster; zurücknehmbar – gesendet wird dabei nie" id="51f8715f-a3a2-441d-a686-71f840d03e04" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="51f8715f-a3a2-441d-a686-71f840d03e04" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.MailFull_Ui" name="Ki_only_drafts" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0689 Mailprogramm schreiben: Strg+N, Anhang, Blindkopie, formatiert → Rückfrage → echte Zustellung (SMTP) und Kopie in „Gesendet“ → Antwort mit Zitat und Bezug → Entwurf sichert sich selbst, übersteht den Neustart, liegt auch im Postfach" id="f22fbce4-dd4d-42a6-b5ec-8cb379a0410e" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="f22fbce4-dd4d-42a6-b5ec-8cb379a0410e" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.MailFull_Ui" name="Write_program" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0689 Mailprogramm lesen: Leerzustand „Konto einrichten“ → Assistent → Ordner und Seiten vom Server (TLS) → HTML sicher, Bilder erst nach Klick, Link mit Rückfrage → Anhang bytegleich → gelesen, verschieben, Papierkorb, endgültig nur mit Rückfrage → Suche → ohne Netz lesbar" id="36f3a032-ddfc-4026-ba21-77226f6fbc93" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="36f3a032-ddfc-4026-ba21-77226f6fbc93" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.MailFull_Ui" name="Read_program" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0689 Seite „Schreiben“: ohne Konto führt die goldene Aktion zum Konto-Assistenten (Text bleibt stehen), mit Konto ins Schreibfenster – „Im Mailprogramm öffnen“ bleibt erhalten" id="a3fc784e-f481-4f98-9785-7b73475bd93f" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="a3fc784e-f481-4f98-9785-7b73475bd93f" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.MailFull_Ui" name="Write_page_hands_over" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V5: Texte zeigt in „Einfach“ drei Reiter; „Mehr ▾“ holt die übrigen" id="8ba3a001-650a-42a9-b8e8-865f888c1c0c" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="8ba3a001-650a-42a9-b8e8-865f888c1c0c" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="Text_three_tabs" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V9: Studio-Übersicht in „Einfach“ – Bereichs-Kacheln statt aller Karten; ein Klick zeigt die Studios des Bereichs" id="ffe154be-9a84-473e-bbec-f99a38f28c2c" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="ffe154be-9a84-473e-bbec-f99a38f28c2c" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="Studio_areas_first" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V4: im Fokusmodus und in „Erweitert“ bleibt 3D wie bisher – „Programme hinzufügen“ ist erreichbar" id="ecdc1e26-44cb-42b6-9d2b-1e6627a2d6db" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="ecdc1e26-44cb-42b6-9d2b-1e6627a2d6db" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="Focus_and_advanced_unchanged" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V8: Fortschritt zeigt in „Einfach“ je Welle den Stand, die Module auf Klick" id="20cc8d79-7086-4ee5-b6f5-2b0fcf8a0a2a" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="20cc8d79-7086-4ee5-b6f5-2b0fcf8a0a2a" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="Progress_folded" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V2/V8: Claude-Chat und Protokolle werden nie gekürzt; eine Liste wird nur einmal gekürzt" id="d170109f-25e9-46f0-b3cd-974b29f25c97" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="d170109f-25e9-46f0-b3cd-974b29f25c97" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="Never_shorten_chat" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V3: in „Einfach“ tragen Zeichen-Knöpfe ein Wort aus ihrem Hinweis, in „Erweitert“ nicht" id="e5002512-0760-4056-8490-936eb8468072" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="e5002512-0760-4056-8490-936eb8468072" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="Symbol_buttons_get_a_word" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Linke Leiste: jeder Eintrag öffnet ein Fenster mit demselben Namen" id="5490c20c-5515-422e-bfcd-2fd12362418e" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="5490c20c-5515-422e-bfcd-2fd12362418e" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="Side_names_match_windows" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V7: Fachwörter auf Knöpfen werden in „Einfach“ zu Alltagswörtern, das Fachwort steht im Hinweis" id="fedfea94-7673-445b-bcaa-3b49d6d66671" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="fedfea94-7673-445b-bcaa-3b49d6d66671" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="Everyday_words" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V4: Studio-Übersicht und 3D haben nur noch „KI ▾“ – Claude steht im Menü, nicht als eigener Knopf daneben" id="13946f54-1fe8-43a6-ae6b-ac777cb7c2d5" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="13946f54-1fe8-43a6-ae6b-ac777cb7c2d5" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="One_ki_way" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V6: Musik-Studio – Eingabeart heißt „Nur beschreiben / Mit eigenem Songtext“, die Art wählt in „Einfach“ eine Liste" id="044fc12a-278b-4eba-8148-c4f25cc7f162" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="044fc12a-278b-4eba-8148-c4f25cc7f162" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="Music_one_tab_bar" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V1: Webseite bauen in „Einfach“ – geführter Weg offen, Fachbereiche im Klappbereich „Mehr Werkzeuge“ (weiter im Baum)" id="50270669-675f-4577-99a3-6b26f3d9efd8" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="50270669-675f-4577-99a3-6b26f3d9efd8" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="Web_guided" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V3: Wörter nur im Seiteninhalt (nicht an Fensterknöpfen) und zurückgenommen beim Wechsel nach „Erweitert“; das Symbolzeichen bleibt abrufbar" id="a3c8423e-c95b-4827-89b9-e7d3e00ff5c2" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="a3c8423e-c95b-4827-89b9-e7d3e00ff5c2" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="Words_only_in_page_and_revert" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="V2: „Hinzufügen“ zeigt je Gruppe vier Einträge, „Alle … zeigen“ öffnet die ganze Gruppe" id="0181769c-8dda-438c-9a17-64c838003f08" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="0181769c-8dda-438c-9a17-64c838003f08" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.UebersichtVorschlaege_Ui" name="Hub_groups_short" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="STUDIO-LETTER-01: Schnellzugriff „Neuer Brief“ → Kündigung → ausfüllen → prüfen → speichern; Absender gemerkt" id="1310bf22-f9cf-4a7c-ac80-62c836923233" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="1310bf22-f9cf-4a7c-ac80-62c836923233" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.W1_Letter" name="Letter_flow" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0764 Nachsuche: n8n/Node-RED, FreeSewing, axe-core (npm), Claude-Plugins/MCP und „Trendo vom PC entfernen“ – Kinderprofil: nichts, vor dem Testmodus geprüft" id="ab3c1cde-1c54-4947-bfcb-24c734851915" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="ab3c1cde-1c54-4947-bfcb-24c734851915" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.RechteKernFix1Ui" name="Weitere_Wege_Kind" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0764 M3: Dateimanager – Kind öffnet keinen Installer/kein Skript, Dokumente schon; vor Testersatz geprüft" id="235f02a9-76c0-4522-be4c-ab0441f745e3" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="235f02a9-76c0-4522-be4c-ab0441f745e3" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.RechteKernFix1Ui" name="Dateien_Installer" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0764 M4 UI: Stick, der auf demselben Gerät wie Trendos Daten liegt, wird nicht ausgeworfen (Zuordnung ersetzt)" id="0e56ef7d-3618-44a4-b313-4572f652fc39" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="0e56ef7d-3618-44a4-b313-4572f652fc39" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.RechteKernFix1Ui" name="Auswurf_selbes_Geraet" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0764 H3: Claude Code einrichten – Kind: nichts; Erwachsene: erst Rückfrage und Freigabe im Tor, dann (Testmodus) Ausführung; „Abbrechen“ führt nichts aus" id="0497ff1e-fd58-4102-9104-1baaf2fce573" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="0497ff1e-fd58-4102-9104-1baaf2fce573" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.RechteKernFix1Ui" name="Claude_einrichten" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0764 M2 echt: Kommandozeile --install-deps im Datenordner eines Kinderprofils bricht ab (Rückgabewert 4, nichts eingerichtet); Erwachsene richten ein" id="a520ae91-45e2-4a72-962e-98f4cc7112bf" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="a520ae91-45e2-4a72-962e-98f4cc7112bf" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.RechteKernFix1Ui" name="Kommandozeile_Kind" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0764 H1: KI-Quelle (LM Studio) – Kinderprofil lädt und startet nichts; Erwachsene laden erst nach Freigabe im Tor; „Nein“ im Dialog lädt nichts" id="b329e08b-f691-4eaf-b4f1-893eb7b6f173" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="b329e08b-f691-4eaf-b4f1-893eb7b6f173" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.RechteKernFix1Ui" name="KiQuelle_Installer" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0764 H2: Kinderprofil startet keinen Deinstaller (KI-Quelle, GitHub-Installer) – Ablehnung vor dem Deinstaller, richtige Meldung" id="bf441254-7332-417a-b525-f76a893ff048" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="bf441254-7332-417a-b525-f76a893ff048" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.RechteKernFix1Ui" name="Deinstaller_Kind" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Programm: Startseite → Vorlage → bearbeiten → Rückgängig → Speichern → Zuletzt → wieder öffnen; Reiter für zwei Dokumente" id="0d6ed2a5-e8ca-4ff4-91eb-fda91d48ab73" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="0d6ed2a5-e8ca-4ff4-91eb-fda91d48ab73" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.ProgramShellUiTests" name="Program_flow" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="Programm: ungespeichertes Dokument wird automatisch gesichert und auf der Startseite wiederhergestellt" id="ef181dd4-753e-4ce9-990b-a14d52ca5fed" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="ef181dd4-753e-4ce9-990b-a14d52ca5fed" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.ProgramShellUiTests" name="Autosave_restore" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="X17 Versionen: nach dem zweiten Speichern zeigt die Datei-Gruppe „Versionen (1)“, Wiederherstellen holt den alten Stand (rückgängig machbar)" id="a37ea47e-b242-41e2-b552-572ae2c15200" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="a37ea47e-b242-41e2-b552-572ae2c15200" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.ProgramShellUiTests" name="Versions_in_shell" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0822b: Menüeinträge aus der Knopfleiste wirken – Tabelle „Einfügen ▸ Zeile“, Editor „Format ▸ Zeilenumbruch“, Code „Neue Datei …“ im Klappfeld, Brief „Exportieren …“; Umschalter holt die Leiste zurück; Mac/GNOME behalten sie" id="63a5a483-143d-4431-8700-a5a227b07869" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="63a5a483-143d-4431-8700-a5a227b07869" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.T0822bMenueleiste_Ui" name="Menu_entries_work_toggle_and_os_styles" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0822b: Programme ohne Hülle – Knopfleiste standardmäßig unsichtbar (nur Speichern bleibt), jeder ihrer Befehle steht in der Menüleiste, Einfach und Profi" id="a3fa0152-6ca0-408b-87b5-c60a475b3d22" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="a3fa0152-6ca0-408b-87b5-c60a475b3d22" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.T0822bMenueleiste_Ui" name="Band_off_and_commands_in_menu_for_all_pages" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0816 D13: ohne Projekte keine leere Karte – nur ein einzelner ruhiger Knopf; der Desktop-Hinweis ist kurz und erklärt sich im Hinweis" id="b9548846-4a46-4090-8a78-6e46231faf78" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="b9548846-4a46-4090-8a78-6e46231faf78" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.T0816Design_Ui" name="Leere_Startseite_dezent" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0816 D13: keine Profilkarte unten links; das Profilsymbol oben öffnet die Einstellungen und nennt sich für Screenreader" id="390d44a9-80ce-4134-a368-e7826ba59ddc" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="390d44a9-80ce-4134-a368-e7826ba59ddc" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.T0816Design_Ui" name="Profil_nur_oben" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+    <UnitTest name="T-0816 D2: Schrift und Symbole auf Gold erreichen überall mindestens 4,5 : 1 (Startseite, Einstellungen, Projekte, Office, KI, Werkzeuge, Brief)" id="bbe04e07-67fa-4dff-8f82-cb80db507613" storage="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="bbe04e07-67fa-4dff-8f82-cb80db507613" />
+      <TestMethod codeBase="C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821i\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.T0816Design_Ui" name="Schrift_auf_Gold_ist_lesbar" adapterTypeName="executor://c5b2810d-dcbd-4249-8a4b-6f7fb069c03d/xunit.v3/3.2.2" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="6b2ca027-7bb6-4350-9e3c-565f438a553d" executionId="6b2ca027-7bb6-4350-9e3c-565f438a553d" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="d33ea1e7-747e-4ee9-9739-cc54934122e5" executionId="d33ea1e7-747e-4ee9-9739-cc54934122e5" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="023a772b-f13b-4ee9-9a4f-739435813364" executionId="023a772b-f13b-4ee9-9a4f-739435813364" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="83959791-c008-46c4-b2c4-7a2892db02ae" executionId="83959791-c008-46c4-b2c4-7a2892db02ae" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="afca757e-dd4c-41e2-9487-31df91a951bf" executionId="afca757e-dd4c-41e2-9487-31df91a951bf" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="7f3b8ea7-a135-454b-ad66-f42df871d4fc" executionId="7f3b8ea7-a135-454b-ad66-f42df871d4fc" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="2dd8c388-0c66-4df0-83a5-13c696d44d13" executionId="2dd8c388-0c66-4df0-83a5-13c696d44d13" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="26fc01dc-d90a-46ca-9b8d-2229c7740a3f" executionId="26fc01dc-d90a-46ca-9b8d-2229c7740a3f" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="cef05df0-2693-4c73-9278-1623343fe98c" executionId="cef05df0-2693-4c73-9278-1623343fe98c" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="7c5138d0-6d3a-4472-966f-3da74848fd26" executionId="7c5138d0-6d3a-4472-966f-3da74848fd26" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="9f554177-56eb-49ce-8853-a84696a0cfd4" executionId="9f554177-56eb-49ce-8853-a84696a0cfd4" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="34cf2261-2265-481d-8131-c437035b82a4" executionId="34cf2261-2265-481d-8131-c437035b82a4" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="abaee8a5-a586-4e0f-96d3-fdf61b3093a9" executionId="abaee8a5-a586-4e0f-96d3-fdf61b3093a9" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="54c0b989-01fc-421a-a17f-1751813fc20c" executionId="54c0b989-01fc-421a-a17f-1751813fc20c" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="43341ad5-528b-4149-8e2b-09456179ab6b" executionId="43341ad5-528b-4149-8e2b-09456179ab6b" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="2081382d-6a46-4ead-831c-2318adc0898b" executionId="2081382d-6a46-4ead-831c-2318adc0898b" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="b8e61034-f1f5-4710-9eb6-8be7cf611f51" executionId="b8e61034-f1f5-4710-9eb6-8be7cf611f51" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="916ed2f5-0201-4adb-a873-ed98a328600f" executionId="916ed2f5-0201-4adb-a873-ed98a328600f" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="df8577a3-cd6d-4017-ac46-ee0775366780" executionId="df8577a3-cd6d-4017-ac46-ee0775366780" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="55bc0b98-aa6b-4c38-bad0-c64f2022e224" executionId="55bc0b98-aa6b-4c38-bad0-c64f2022e224" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="6b179dc8-4996-40b3-9f88-19f2e25be60d" executionId="6b179dc8-4996-40b3-9f88-19f2e25be60d" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="040b8bfb-9b0e-4204-9d8e-ad934fbadca2" executionId="040b8bfb-9b0e-4204-9d8e-ad934fbadca2" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="860bcc0b-bb0f-468c-a4a0-5fc6d9b2b026" executionId="860bcc0b-bb0f-468c-a4a0-5fc6d9b2b026" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="2aaf1d4a-8cac-44e9-a774-1eee0e1ec4eb" executionId="2aaf1d4a-8cac-44e9-a774-1eee0e1ec4eb" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="2eb740ba-0d46-41bb-977a-ed279a8b1b8f" executionId="2eb740ba-0d46-41bb-977a-ed279a8b1b8f" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="490b38c1-6eb6-42b9-abe8-9eca130bef90" executionId="490b38c1-6eb6-42b9-abe8-9eca130bef90" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="fbcbc0bc-3f79-430f-8c2a-32b7ac762a27" executionId="fbcbc0bc-3f79-430f-8c2a-32b7ac762a27" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="79393fb0-cdb6-4dea-a4b7-de30fd33c87c" executionId="79393fb0-cdb6-4dea-a4b7-de30fd33c87c" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="0c4e486f-49e3-4b67-9844-14a7e51a123b" executionId="0c4e486f-49e3-4b67-9844-14a7e51a123b" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="8c8bddcd-5726-437a-8b24-460cdb4ae45e" executionId="8c8bddcd-5726-437a-8b24-460cdb4ae45e" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="6a87b846-ca18-44d1-aac5-fc21db2fe78a" executionId="6a87b846-ca18-44d1-aac5-fc21db2fe78a" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="ebc0a89a-ba4a-4baa-89c2-912a21c9cc43" executionId="ebc0a89a-ba4a-4baa-89c2-912a21c9cc43" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="eb52654b-4d35-4797-9f4d-aa554fdb5a2a" executionId="eb52654b-4d35-4797-9f4d-aa554fdb5a2a" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="06c49ef0-b09e-4fd1-99fd-083231938cae" executionId="06c49ef0-b09e-4fd1-99fd-083231938cae" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="51f8715f-a3a2-441d-a686-71f840d03e04" executionId="51f8715f-a3a2-441d-a686-71f840d03e04" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="f22fbce4-dd4d-42a6-b5ec-8cb379a0410e" executionId="f22fbce4-dd4d-42a6-b5ec-8cb379a0410e" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="36f3a032-ddfc-4026-ba21-77226f6fbc93" executionId="36f3a032-ddfc-4026-ba21-77226f6fbc93" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="a3fc784e-f481-4f98-9785-7b73475bd93f" executionId="a3fc784e-f481-4f98-9785-7b73475bd93f" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="8ba3a001-650a-42a9-b8e8-865f888c1c0c" executionId="8ba3a001-650a-42a9-b8e8-865f888c1c0c" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="ffe154be-9a84-473e-bbec-f99a38f28c2c" executionId="ffe154be-9a84-473e-bbec-f99a38f28c2c" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="ecdc1e26-44cb-42b6-9d2b-1e6627a2d6db" executionId="ecdc1e26-44cb-42b6-9d2b-1e6627a2d6db" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="20cc8d79-7086-4ee5-b6f5-2b0fcf8a0a2a" executionId="20cc8d79-7086-4ee5-b6f5-2b0fcf8a0a2a" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="d170109f-25e9-46f0-b3cd-974b29f25c97" executionId="d170109f-25e9-46f0-b3cd-974b29f25c97" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="e5002512-0760-4056-8490-936eb8468072" executionId="e5002512-0760-4056-8490-936eb8468072" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="5490c20c-5515-422e-bfcd-2fd12362418e" executionId="5490c20c-5515-422e-bfcd-2fd12362418e" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="fedfea94-7673-445b-bcaa-3b49d6d66671" executionId="fedfea94-7673-445b-bcaa-3b49d6d66671" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="13946f54-1fe8-43a6-ae6b-ac777cb7c2d5" executionId="13946f54-1fe8-43a6-ae6b-ac777cb7c2d5" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="044fc12a-278b-4eba-8148-c4f25cc7f162" executionId="044fc12a-278b-4eba-8148-c4f25cc7f162" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="50270669-675f-4577-99a3-6b26f3d9efd8" executionId="50270669-675f-4577-99a3-6b26f3d9efd8" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="a3c8423e-c95b-4827-89b9-e7d3e00ff5c2" executionId="a3c8423e-c95b-4827-89b9-e7d3e00ff5c2" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="0181769c-8dda-438c-9a17-64c838003f08" executionId="0181769c-8dda-438c-9a17-64c838003f08" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="1310bf22-f9cf-4a7c-ac80-62c836923233" executionId="1310bf22-f9cf-4a7c-ac80-62c836923233" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="ab3c1cde-1c54-4947-bfcb-24c734851915" executionId="ab3c1cde-1c54-4947-bfcb-24c734851915" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="235f02a9-76c0-4522-be4c-ab0441f745e3" executionId="235f02a9-76c0-4522-be4c-ab0441f745e3" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="0e56ef7d-3618-44a4-b313-4572f652fc39" executionId="0e56ef7d-3618-44a4-b313-4572f652fc39" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="0497ff1e-fd58-4102-9104-1baaf2fce573" executionId="0497ff1e-fd58-4102-9104-1baaf2fce573" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="a520ae91-45e2-4a72-962e-98f4cc7112bf" executionId="a520ae91-45e2-4a72-962e-98f4cc7112bf" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="b329e08b-f691-4eaf-b4f1-893eb7b6f173" executionId="b329e08b-f691-4eaf-b4f1-893eb7b6f173" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="bf441254-7332-417a-b525-f76a893ff048" executionId="bf441254-7332-417a-b525-f76a893ff048" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="0d6ed2a5-e8ca-4ff4-91eb-fda91d48ab73" executionId="0d6ed2a5-e8ca-4ff4-91eb-fda91d48ab73" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="ef181dd4-753e-4ce9-990b-a14d52ca5fed" executionId="ef181dd4-753e-4ce9-990b-a14d52ca5fed" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="a37ea47e-b242-41e2-b552-572ae2c15200" executionId="a37ea47e-b242-41e2-b552-572ae2c15200" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="63a5a483-143d-4431-8700-a5a227b07869" executionId="63a5a483-143d-4431-8700-a5a227b07869" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="a3fa0152-6ca0-408b-87b5-c60a475b3d22" executionId="a3fa0152-6ca0-408b-87b5-c60a475b3d22" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="b9548846-4a46-4090-8a78-6e46231faf78" executionId="b9548846-4a46-4090-8a78-6e46231faf78" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="390d44a9-80ce-4134-a368-e7826ba59ddc" executionId="390d44a9-80ce-4134-a368-e7826ba59ddc" />
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="bbe04e07-67fa-4dff-8f82-cb80db507613" executionId="bbe04e07-67fa-4dff-8f82-cb80db507613" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="67" executed="67" passed="67" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+  </ResultSummary>
+</TestRun>

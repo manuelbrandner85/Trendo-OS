@@ -15887,6 +15887,149 @@
     ]
   },
   {
+    "Id": "autostart-programm",
+    "Name": "Autostart aufräumen",
+    "Studio": "STUDIO-AUTOSTART-01",
+    "StudioName": "Autostart aufräumen",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Autostart-Liste mit Bewertung, Plan und Sicherungen (wie Autoruns)"
+    ],
+    "Functions": [
+      {
+        "Nr": "AS-01",
+        "Name": "Einlesen: Run und RunOnce (Benutzer, alle Benutzer, 32-Bit), Autostart-Ordner (eigener und alle), geplante Aufgaben, automatisch startende Dienste – nur lesen",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen (Echtlauf nur lesen)"
+      },
+      {
+        "Nr": "AS-02",
+        "Name": "Herausgeber und Signatur je Datei (eingebettet oder Katalog), Datei fehlt; Bewertung bekannt / unbekannt / fehlt, fehlende zuerst",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen"
+      },
+      {
+        "Nr": "AS-03",
+        "Name": "Filter: Alle, Zu prüfen, Änderbar, Ohne Microsoft",
+        "State": "umgesetzt",
+        "Test": "T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "AS-04",
+        "Name": "Ausschalten und Einschalten nur für eigene Einträge (Run des Benutzers, eigener Autostart-Ordner) – wie der Task-Manager über „StartupApproved“, ohne Einträge zu löschen",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "AS-05",
+        "Name": "Plan → Vorschau → Ja; vor jeder Änderung eine Sicherung (im Dokument und als Datei), „Wiederherstellen“ stellt den alten Wert",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "AS-06",
+        "Name": "Nach der Änderung nachlesen – übernimmt Windows sie nicht, gibt es einen klaren Fehler, die Sicherung bleibt",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen"
+      },
+      {
+        "Nr": "AS-07",
+        "Name": "Fremde Einträge (alle Benutzer, Aufgaben, Dienste): ehrlicher Hinweis und der Windows-Weg (Einstellungen, Aufgabenplanung, Dienste) – kein stilles Hochstufen",
+        "State": "umgesetzt",
+        "Test": "T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "AS-08",
+        "Name": "Liste als CSV (in LibreOffice Calc geöffnet, Formelzeichen entschärft)",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821a_Fremd"
+      },
+      {
+        "Nr": "AS-09",
+        "Name": "Vergleich mit gespeichertem Stand – eigene CSV oder CSV von Autoruns (Entry, Launch String, Image Path): neu, weg, geändert",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "AS-10",
+        "Name": "KI erklärt einen Eintrag als Notiz (Vorschau, „Ja, behalten“, Rückgängig); Befehle und Links abgelehnt, geschaltet wird nichts",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "AS-11",
+        "Name": "Kinderprofil und Nicht-Verwalter: nur ansehen, Protokoll rbac.denied",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "AS-12",
+        "Name": "Speichern und Laden der Liste mit Notizen und Sicherungen",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen"
+      },
+      {
+        "Nr": "AS-13",
+        "Name": "Startauswirkung messen (Zeit beim Anmelden)",
+        "State": "fehlt",
+        "Test": "–"
+      },
+      {
+        "Nr": "AS-14",
+        "Name": "Prüfsumme an einen Online-Virenscanner schicken",
+        "State": "bewusst nicht (keine Daten ins Internet ohne eigenes Ja)",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-AUTOSTART-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Einlesen (Lesen)",
+      "Plan ausführen … (Ändern)",
+      "Mit Stand vergleichen … (Vergleich)",
+      "Autostart-Liste (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/autostart-autoruns-taskmanager.md",
+    "ReaSummary": "Vorbild-Analyse Autostart aufräumen: Sysinternals Autoruns, Task-Manager, Windows-Einstellungen (Clean-Room)",
+    "Ui": [
+      "Autostart-Liste mit Bewertung, Plan und Sicherungen (wie Autoruns)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Autostart aufräumen"
+    ],
+    "Tests": [
+      "Jedes Programm: Claude sieht alle Befehle aller Stufen, die Seite und die Daten",
+      "T-0821a Autostart KI: „autostart.erklaeren“ schreibt nur eine Notiz (Vorschau → Ja, behalten → Rückgängig), schaltet nichts; Links in der Erklärung werden abgelehnt",
+      "T-0821a Autostart: Einlesen (Ersatz) → fehlende zuerst → eigenen Eintrag ausschalten → Vorschau → Ja → Sicherung → Wiederherstellen; fremde nur Windows-Weg (Testmodus öffnet nichts); CSV und Vergleich",
+      "T-0821a E2E über die Brücke: Claude klickt „Ja, ändern“, „Wiederherstellen“, „Ja, in den Papierkorb“, „Zurückholen“ – Karte nennt die Wirkung; Nein: nichts geändert; selbst mit Ja ändert die KI nichts (nur der Mensch)",
+      "T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz)",
+      "T-0821a RechteKern Autostart: Kinderprofil liest, ändert aber nichts – „Plan ausführen“ verweigert, Ersatz-System ohne Schreibzugriff",
+      "T-0821a RechteKern Speicher: Kinderprofil sieht und plant, „Plan ausführen“ verweigert mit klarem Satz – kein Ja-Knopf, nichts verschoben, Audit rbac.denied",
+      "T-0821a Sicherheit 3: Kinderprofil liest nur freigegebene Ordner – fremder Ordner abgelehnt (rbac.denied), keine Laufwerksknöpfe, keine Temp-Kategorien",
+      "T-0821a Sicherheit 4/5: die KI löst keine Systemänderung aus – „Ja, ändern“, „Wiederherstellen“, „Ja, in den Papierkorb“ und „Zurückholen“ nur durch den Menschen; Autostart und Protokolle sind sensible Seiten",
+      "T-0821a Sichtprüfung: Zahlenfelder im Speicher-Inspektor ohne „Datei wählen …“, Filter-Chips der Systemprotokolle gewählt nur mit goldenem Rand (eine goldene Fläche je Ansicht)",
+      "T-0821a Speicher KI: „aufraeumen.vorschlagen“ merkt nur vor (Vorschau → Ja, behalten → Rückgängig); ein gesperrter Pfad der KI wird abgelehnt, nichts übernommen",
+      "T-0821a Speicher: Ordner einlesen → Kacheln, groß, doppelt (SHA-256), Temp → In den Plan → Vorschau → Ja → Papierkorb (Testbereich) → Zurückholen → CSV und PDF; gesperrte Ordner bleiben gesperrt",
+      "T-0821a Systemprotokolle KI: „ereignis.erklaeren“ speichert die Erklärung beim Eintrag (Vorschau → Ja, behalten → Rückgängig); das Protokoll bleibt unverändert",
+      "T-0821a Systemprotokolle: Lesen (Ersatz) → Bluescreen zuerst → Filter Ebene/Protokoll/ID/Text → Eintrag wählen → CSV und EVTX (mit ehrlichem Hinweis) → CSV-Datei wieder öffnen"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0821a/logs/gezielt/ergebnis.txt; Lauf: 13 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139 (Stand ca18bce)",
+    "Shell": true,
+    "WarmMs": 12,
+    "WindowsOnly": []
+  },
+  {
     "Id": "teilen",
     "Name": "Ordner im Heimnetz teilen",
     "Studio": "SYS-06",
@@ -21829,6 +21972,157 @@
     "WindowsOnly": []
   },
   {
+    "Id": "speicher-programm",
+    "Name": "Speicher aufräumen",
+    "Studio": "STUDIO-DISKCLEAN-01",
+    "StudioName": "Speicher aufräumen",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Belegung als Kacheln mit Listen und Aufräum-Plan (wie WinDirStat)"
+    ],
+    "Functions": [
+      {
+        "Nr": "DC-01",
+        "Name": "Ordner oder Laufwerk einlesen – im Hintergrund, abbrechbar, mit Fortschritt; nicht lesbare Ordner werden gezählt und genannt",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "DC-02",
+        "Name": "Belegung als Kachelkarte (Fläche nach Größe), hinein und eine Ebene hoch; dieselbe Ebene als Liste für Tastatur und Screenreader",
+        "State": "umgesetzt",
+        "Test": "T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "DC-03",
+        "Name": "Große Dateien ab einstellbarer Grenze (MB)",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "DC-04",
+        "Name": "Alte Dateien (lange nicht geändert, ab Mindestgröße)",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen"
+      },
+      {
+        "Nr": "DC-05",
+        "Name": "Doppelte Dateien: erst gleiche Größe, dann die ersten 64 KB, dann SHA-256 über die ganze Datei",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "DC-06",
+        "Name": "Sichere Kategorien: Temp-Dateien älter als N Tage (ohne Trendos und fremde laufende Ordner), Download-Altlasten, Papierkorb nur als Anzeige",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "DC-07",
+        "Name": "Gesperrt: Laufwerkswurzel, Windows-, Programm- und Trendo-Ordner, Papierkorb-Ordner, Systemdateien, Netz- und unvollständige Pfade",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "DC-08",
+        "Name": "Plan → Vorschau → Ja: alles nur in den Papierkorb, nie endgültig; ohne Papierkorb auf dem Laufwerk wird nichts gelöscht",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "DC-09",
+        "Name": "Zurückholen aus dem Papierkorb an den alten Platz",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "DC-10",
+        "Name": "Bericht als CSV (in LibreOffice Calc geöffnet, Formelzeichen entschärft) und als PDF (qpdf geprüft)",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821a_Fremd, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "DC-11",
+        "Name": "Speichern und Laden des Berichts mit Plan und Status",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "DC-12",
+        "Name": "KI „Aufräumen vorschlagen“ merkt nur Gefundenes vor (Vorschau, „Ja, behalten“, ein Rückgängig-Schritt); gesperrte und fremde Pfade abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "DC-13",
+        "Name": "Kinderprofil und Nicht-Verwalter sehen nur an – „Plan ausführen“ aus, klarer Satz, Protokoll rbac.denied",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "DC-14",
+        "Name": "Papierkorb leeren",
+        "State": "bewusst nicht (macht die Person selbst im Papierkorb)",
+        "Test": "–"
+      },
+      {
+        "Nr": "DC-15",
+        "Name": "Windows-Speicheroptimierung (Storage Sense) einstellen",
+        "State": "fehlt",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-DISKCLEAN-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Ordner einlesen … (Einlesen)",
+      "Sichere Kategorien prüfen (Einlesen)",
+      "Abbrechen (Einlesen)",
+      "Plan ausführen … (Aufräumen)",
+      "Bericht als Tabelle (CSV) (Exportieren)",
+      "Bericht (PDF) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".pdf",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/speicher-windirstat-wiztree.md",
+    "ReaSummary": "Vorbild-Analyse Speicher aufräumen: WinDirStat, WizTree, TreeSize, Windows-Speicheroptimierung (Clean-Room)",
+    "Ui": [
+      "Belegung als Kacheln mit Listen und Aufräum-Plan (wie WinDirStat)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Speicher aufräumen"
+    ],
+    "Tests": [
+      "T-0821a Autostart KI: „autostart.erklaeren“ schreibt nur eine Notiz (Vorschau → Ja, behalten → Rückgängig), schaltet nichts; Links in der Erklärung werden abgelehnt",
+      "T-0821a Autostart: Einlesen (Ersatz) → fehlende zuerst → eigenen Eintrag ausschalten → Vorschau → Ja → Sicherung → Wiederherstellen; fremde nur Windows-Weg (Testmodus öffnet nichts); CSV und Vergleich",
+      "T-0821a E2E über die Brücke: Claude klickt „Ja, ändern“, „Wiederherstellen“, „Ja, in den Papierkorb“, „Zurückholen“ – Karte nennt die Wirkung; Nein: nichts geändert; selbst mit Ja ändert die KI nichts (nur der Mensch)",
+      "T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz)",
+      "T-0821a RechteKern Autostart: Kinderprofil liest, ändert aber nichts – „Plan ausführen“ verweigert, Ersatz-System ohne Schreibzugriff",
+      "T-0821a RechteKern Speicher: Kinderprofil sieht und plant, „Plan ausführen“ verweigert mit klarem Satz – kein Ja-Knopf, nichts verschoben, Audit rbac.denied",
+      "T-0821a Sicherheit 3: Kinderprofil liest nur freigegebene Ordner – fremder Ordner abgelehnt (rbac.denied), keine Laufwerksknöpfe, keine Temp-Kategorien",
+      "T-0821a Sicherheit 4/5: die KI löst keine Systemänderung aus – „Ja, ändern“, „Wiederherstellen“, „Ja, in den Papierkorb“ und „Zurückholen“ nur durch den Menschen; Autostart und Protokolle sind sensible Seiten",
+      "T-0821a Sichtprüfung: Zahlenfelder im Speicher-Inspektor ohne „Datei wählen …“, Filter-Chips der Systemprotokolle gewählt nur mit goldenem Rand (eine goldene Fläche je Ansicht)",
+      "T-0821a Speicher KI: „aufraeumen.vorschlagen“ merkt nur vor (Vorschau → Ja, behalten → Rückgängig); ein gesperrter Pfad der KI wird abgelehnt, nichts übernommen",
+      "T-0821a Speicher: Ordner einlesen → Kacheln, groß, doppelt (SHA-256), Temp → In den Plan → Vorschau → Ja → Papierkorb (Testbereich) → Zurückholen → CSV und PDF; gesperrte Ordner bleiben gesperrt",
+      "T-0821a Systemprotokolle KI: „ereignis.erklaeren“ speichert die Erklärung beim Eintrag (Vorschau → Ja, behalten → Rückgängig); das Protokoll bleibt unverändert",
+      "T-0821a Systemprotokolle: Lesen (Ersatz) → Bluescreen zuerst → Filter Ebene/Protokoll/ID/Text → Eintrag wählen → CSV und EVTX (mit ehrlichem Hinweis) → CSV-Datei wieder öffnen"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0821a/logs/gezielt/ergebnis.txt; Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139 (Stand ca18bce)",
+    "Shell": true,
+    "WarmMs": 10,
+    "WindowsOnly": []
+  },
+  {
     "Id": "modus",
     "Name": "Betriebsmodus",
     "Studio": "SYS-01",
@@ -21936,6 +22230,150 @@
     "Version": "0.9.132 (Stand fe56875)",
     "Shell": false,
     "WarmMs": 12,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "ereignisse-programm",
+    "Name": "Systemprotokolle",
+    "Studio": "STUDIO-EVENTLOG-01",
+    "StudioName": "Systemprotokolle",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Ereignisse nach Art gruppiert mit Filter und Detail (wie die Ereignisanzeige)"
+    ],
+    "Functions": [
+      {
+        "Nr": "EV-01",
+        "Name": "Protokolle System, Anwendung und Setup dieses PCs lesen (Zeitraum 1 bis 365 Tage, Höchstzahl je Protokoll) – nur lesen",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen (Echtlauf nur lesen), T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "EV-02",
+        "Name": "Gruppen „Was ist passiert“: Bluescreen, unerwartet ausgeschaltet, Programmabsturz, Dienst- und Treiberfehler – Wichtiges zuerst",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "EV-03",
+        "Name": "Filter nach Ebene, Protokoll, Quelle, Ereignis-IDs, Zeitraum und Text",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "EV-04",
+        "Name": "Detail mit Zeit samt Zeitzone, ganzem Text und „Nur diese Art zeigen“",
+        "State": "umgesetzt",
+        "Test": "T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "EV-05",
+        "Name": "Gefilterte Einträge als CSV (in LibreOffice Calc geöffnet, Formelzeichen entschärft)",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821a_Fremd, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "EV-06",
+        "Name": "Protokoll-Kopie als EVTX (Windows-Export); ehrlicher Hinweis, dass eingebettete Meldungstexte fehlen",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen (Echtlauf), T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "EV-07",
+        "Name": "Gespeicherte .evtx (nur Windows) und .csv öffnen – auch CSV der Ereignisanzeige; Pfad geprüft, aus der Datei wird nichts gestartet",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821a_Fremd, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "EV-08",
+        "Name": "Nur lesen: Trendo löscht und leert keine Protokolle",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen"
+      },
+      {
+        "Nr": "EV-09",
+        "Name": "Nicht lesbares Protokoll (Rechte) wird genannt, der Rest gelesen; alle nicht lesbar → klare Meldung",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen"
+      },
+      {
+        "Nr": "EV-10",
+        "Name": "Zeit mit Zeitzone; Zeitumstellung (doppelte Stunde) richtig eingeordnet",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen"
+      },
+      {
+        "Nr": "EV-11",
+        "Name": "KI erklärt einen Eintrag in Alltagswörtern (Vorschau, „Ja, behalten“, Rückgängig); nur zu vorhandenen Einträgen, ohne Befehle und Links",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen, T0821aAufraeumen_Ui"
+      },
+      {
+        "Nr": "EV-12",
+        "Name": "Speichern und Laden der Auswertung mit Filter und Erklärungen",
+        "State": "umgesetzt",
+        "Test": "T0821a_Aufraeumen"
+      },
+      {
+        "Nr": "EV-13",
+        "Name": "Eigene Ansichten mit XML-Abfrage",
+        "State": "fehlt",
+        "Test": "–"
+      },
+      {
+        "Nr": "EV-14",
+        "Name": "Aufgabe an ein Ereignis anhängen",
+        "State": "bewusst nicht (würde das System ändern)",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-EVENTLOG-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Protokolle lesen (Lesen)",
+      "Datei öffnen … (Lesen)",
+      "Gefilterte Einträge (CSV) (Exportieren)",
+      "Protokoll-Kopie (EVTX, für die Ereignisanzeige) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".evtx",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/systemprotokolle-ereignisanzeige.md",
+    "ReaSummary": "Vorbild-Analyse Systemprotokolle: Windows-Ereignisanzeige, Zuverlässigkeitsüberwachung, BlueScreenView (Clean-Room)",
+    "Ui": [
+      "Ereignisse nach Art gruppiert mit Filter und Detail (wie die Ereignisanzeige)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Systemprotokolle"
+    ],
+    "Tests": [
+      "Jedes Programm: Claude sieht alle Befehle aller Stufen, die Seite und die Daten",
+      "T-0821a Autostart KI: „autostart.erklaeren“ schreibt nur eine Notiz (Vorschau → Ja, behalten → Rückgängig), schaltet nichts; Links in der Erklärung werden abgelehnt",
+      "T-0821a Autostart: Einlesen (Ersatz) → fehlende zuerst → eigenen Eintrag ausschalten → Vorschau → Ja → Sicherung → Wiederherstellen; fremde nur Windows-Weg (Testmodus öffnet nichts); CSV und Vergleich",
+      "T-0821a E2E über die Brücke: Claude klickt „Ja, ändern“, „Wiederherstellen“, „Ja, in den Papierkorb“, „Zurückholen“ – Karte nennt die Wirkung; Nein: nichts geändert; selbst mit Ja ändert die KI nichts (nur der Mensch)",
+      "T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz)",
+      "T-0821a RechteKern Autostart: Kinderprofil liest, ändert aber nichts – „Plan ausführen“ verweigert, Ersatz-System ohne Schreibzugriff",
+      "T-0821a RechteKern Speicher: Kinderprofil sieht und plant, „Plan ausführen“ verweigert mit klarem Satz – kein Ja-Knopf, nichts verschoben, Audit rbac.denied",
+      "T-0821a Sicherheit 3: Kinderprofil liest nur freigegebene Ordner – fremder Ordner abgelehnt (rbac.denied), keine Laufwerksknöpfe, keine Temp-Kategorien",
+      "T-0821a Sicherheit 4/5: die KI löst keine Systemänderung aus – „Ja, ändern“, „Wiederherstellen“, „Ja, in den Papierkorb“ und „Zurückholen“ nur durch den Menschen; Autostart und Protokolle sind sensible Seiten",
+      "T-0821a Sichtprüfung: Zahlenfelder im Speicher-Inspektor ohne „Datei wählen …“, Filter-Chips der Systemprotokolle gewählt nur mit goldenem Rand (eine goldene Fläche je Ansicht)",
+      "T-0821a Speicher KI: „aufraeumen.vorschlagen“ merkt nur vor (Vorschau → Ja, behalten → Rückgängig); ein gesperrter Pfad der KI wird abgelehnt, nichts übernommen",
+      "T-0821a Speicher: Ordner einlesen → Kacheln, groß, doppelt (SHA-256), Temp → In den Plan → Vorschau → Ja → Papierkorb (Testbereich) → Zurückholen → CSV und PDF; gesperrte Ordner bleiben gesperrt",
+      "T-0821a Systemprotokolle KI: „ereignis.erklaeren“ speichert die Erklärung beim Eintrag (Vorschau → Ja, behalten → Rückgängig); das Protokoll bleibt unverändert",
+      "T-0821a Systemprotokolle: Lesen (Ersatz) → Bluescreen zuerst → Filter Ebene/Protokoll/ID/Text → Eintrag wählen → CSV und EVTX (mit ehrlichem Hinweis) → CSV-Datei wieder öffnen"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0821a/logs/gezielt/ergebnis.txt; Lauf: 13 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139 (Stand ca18bce)",
+    "Shell": true,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -22355,6 +22793,726 @@
     "Version": "0.9.138",
     "Shell": true,
     "WarmMs": 10,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "bluetooth-programm",
+    "Name": "Bluetooth",
+    "Studio": "STUDIO-BLUETOOTH-01",
+    "StudioName": "Bluetooth",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Geräteliste mit Details, Plan-Vorschau und Fehlersuche (wie Bluetooth & Geräte in Windows)"
+    ],
+    "Functions": [
+      {
+        "Nr": "BT-01",
+        "Name": "Gekoppelte Geräte lesen mit Art, Verbindung, Akku",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-02",
+        "Name": "Sichtbare Geräte in der Nähe suchen",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-03",
+        "Name": "Koppeln nach Vorschau und Ja (WinRT)",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-04",
+        "Name": "Entkoppeln nach Vorschau und Ja",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "BT-05",
+        "Name": "Zahl/PIN-Kopplung und Zugriff verweigert ehrlich melden, Windows-Weg anbieten",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "BT-06",
+        "Name": "Fehlersuche in fester Reihenfolge mit Fazit",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-07",
+        "Name": "Eigener Name, Art und Notiz bleiben beim Neulesen",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "BT-08",
+        "Name": "Geräteliste als CSV (Formeln entschärft) und JSON",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-09",
+        "Name": "Import aus Windows (Get-PnpDevice) ohne Dienste und Funk-Baustein",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-10",
+        "Name": "KI ordnet Gerät ein (Vorschau, Ja, Rückgängig); erfundene Art abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-11",
+        "Name": "Kinderprofile ändern nichts",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-12",
+        "Name": "Bluetooth ein-/ausschalten, Treiber",
+        "State": "fehlt (bewusst, Windows-Weg)",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-BLUETOOTH-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Geräte lesen (Geräte)",
+      "In der Nähe suchen (Geräte)",
+      "Geräteliste einlesen … (Geräte)",
+      "Koppeln … (Ändern)",
+      "Entkoppeln … (Ändern)",
+      "Windows-Einstellungen (Ändern)",
+      "Geräte (Ansicht)",
+      "Fehlersuche (Ansicht)",
+      "Geräteliste (CSV für Calc/Excel) (Exportieren)",
+      "Geräteliste (JSON) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".json",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/bluetooth-windows-einstellungen.md",
+    "ReaSummary": "Vorbild-Analyse Bluetooth: Windows-Einstellungen, Windows-Fehlerbehebung, Bluetooth Command Line Tools (Clean-Room)",
+    "Ui": [
+      "Geräteliste mit Details, Plan-Vorschau und Fehlersuche (wie Bluetooth & Geräte in Windows)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Bluetooth"
+    ],
+    "Tests": [
+      "T-0821b Bluetooth: erster Schritt liest Geräte → suchen → Lautsprecher koppeln: Vorschau ändert nichts, „Nein“ ruft nichts auf, „Ja“ koppelt (Ersatz) → Fehlersuche → CSV/JSON → Import aus Windows-CSV",
+      "T-0821b Claude-Weg Ende zu Ende: Claude klickt „Ja, ausführen“ und die Importe über die echte Brücke – Karte nennt die Wirkung, „Nein“ lässt alles gleich, auch nach „Ja“ wird nichts gekoppelt, gedruckt, verbunden oder importiert",
+      "T-0821b Drucker: lesen → Standard nach Ja (Rückweg angeboten) → Testseite „Nein“ druckt nicht → hängender Auftrag aus der Fehlersuche abbrechen nach Ja → Scannen nach Ja → Bild als Seite → PDF mit zwei Seiten, CSV",
+      "T-0821b ECHT: lokale KI (Ollama) in allen drei Studios und nur-lesende Abfrage des echten Systems (Bluetooth, Drucker, dieser PC) – nur mit TRENDO_T0821B_ECHT",
+      "T-0821b Fernzugriff: Import .rdp mit Passwort und Startbefehl (verworfen, gemeldet, Original unverändert), SSH-config mit ProxyCommand, kaputte Datei mit Satz; Export .rdp, JSON, SSH-config, CSV",
+      "T-0821b Fernzugriff: erste Verbindung anlegen → Adresse und Benutzer tippen → Verbinden: Vorschau schreibt nichts und startet nichts → Ja schreibt .rdp ohne Passwort und startet mstsc (Ersatz) → Erreichbar? → Dieser PC nur anzeigen",
+      "T-0821b KI Bluetooth: „geraet.einordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Art und Namen (ein Rückgängig-Schritt), Rückgängig nimmt es heraus; erfundene Art wird abgelehnt",
+      "T-0821b KI Drucker: „drucker.diagnose“ – Diagnose erst nach Ja, Rückgängig entfernt sie; unbekannter Drucker und erfundene Ursache werden abgelehnt, gedruckt wird nie",
+      "T-0821b KI Fernzugriff: „profil.anlegen“ – neue SSH-Verbindung erst nach Ja, verbunden wird nicht, Rückgängig entfernt sie; Host mit „-“ am Anfang wird abgelehnt",
+      "T-0821b KI-Sperre: Während Claude oder die KI bedient, lösen „Ja, ausführen“ (koppeln, Testseite, verbinden) und die Importe nichts aus – Satz, Protokoll „geraete.ki-abgelehnt“, Plan bleibt für die Person; die Knöpfe stehen in PlattenKnoepfe",
+      "T-0821b KiCheck: Bluetooth nur Art/Name/Notiz, Drucker nur neue Diagnosen, Fernzugriff nur eine neue Verbindung ohne Schlüssel – Fremdänderungen werden abgelehnt",
+      "T-0821b Rechte: Kinderprofil sieht alles, ändert aber nichts – Koppeln, Standarddrucker, Testseite, Scannen und Verbinden werden mit Satz abgelehnt (Protokoll „rbac.denied“), der Ersatz wird nie aufgerufen",
+      "T-0821b Rechte: Profilwechsel zwischen Vorschau und „Ja“ – die zweite Prüfung beim Ausführen lehnt ab, nichts wird aufgerufen"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139 (Stand 957c0ea)",
+    "Shell": true,
+    "WarmMs": 12,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "druckscan-programm",
+    "Name": "Drucker & Scanner",
+    "Studio": "STUDIO-PRINTSCAN-01",
+    "StudioName": "Drucker & Scanner",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Drucker mit Warteschlange, Scannen zu PDF und Fehlersuche (wie Drucker & Scanner)"
+    ],
+    "Functions": [
+      {
+        "Nr": "DS-01",
+        "Name": "Drucker und Warteschlangen lesen (Zustand, Aufträge mit Zeitzone)",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-02",
+        "Name": "Standarddrucker nach Ja, Rückweg zum bisherigen",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-03",
+        "Name": "Testseite nur nach Ja",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-04",
+        "Name": "Hängenden Auftrag abbrechen nach Ja",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-05",
+        "Name": "Fehlersuche: hängt, blockiert, offline, Papier, Toner, kein Standard",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "DS-06",
+        "Name": "Warteschlange neu starten: Verwalterrechte ehrlich, Windows-Weg",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "DS-07",
+        "Name": "Scannen über WIA nach Ja",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-08",
+        "Name": "Bilder als Seiten übernehmen, kaputtes Bild mit Satz",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-09",
+        "Name": "Seiten aufbereiten und als PDF speichern",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-10",
+        "Name": "Drucker-CSV mit entschärften Formeln; Seiten nur aus dem Scan-Ordner",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "DS-11",
+        "Name": "KI-Diagnose (Vorschau, Ja, Rückgängig); unbekannter Drucker abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-12",
+        "Name": "Kinderprofile drucken und scannen nicht",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-13",
+        "Name": "Texterkennung, Duplex, TWAIN",
+        "State": "fehlt",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-PRINTSCAN-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Drucker lesen (Geräte)",
+      "Windows-Einstellungen (Geräte)",
+      "Als Standard … (Drucken)",
+      "Testseite … (Drucken)",
+      "Scannen … (Scannen)",
+      "Bild als Seite … (Scannen)",
+      "Drucker (Ansicht)",
+      "Scannen (Ansicht)",
+      "Fehlersuche (Ansicht)",
+      "Scan als PDF (Exportieren)",
+      "Drucker und Warteschlangen (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".pdf",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/drucker-windows-naps2.md",
+    "ReaSummary": "Vorbild-Analyse Drucker & Scanner: Windows „Drucker & Scanner“, Windows-Druckerhilfe, NAPS2, VueScan (Clean-Room)",
+    "Ui": [
+      "Drucker mit Warteschlange, Scannen zu PDF und Fehlersuche (wie Drucker & Scanner)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Drucker & Scanner"
+    ],
+    "Tests": [
+      "T-0821b Bluetooth: erster Schritt liest Geräte → suchen → Lautsprecher koppeln: Vorschau ändert nichts, „Nein“ ruft nichts auf, „Ja“ koppelt (Ersatz) → Fehlersuche → CSV/JSON → Import aus Windows-CSV",
+      "T-0821b Claude-Weg Ende zu Ende: Claude klickt „Ja, ausführen“ und die Importe über die echte Brücke – Karte nennt die Wirkung, „Nein“ lässt alles gleich, auch nach „Ja“ wird nichts gekoppelt, gedruckt, verbunden oder importiert",
+      "T-0821b Drucker: lesen → Standard nach Ja (Rückweg angeboten) → Testseite „Nein“ druckt nicht → hängender Auftrag aus der Fehlersuche abbrechen nach Ja → Scannen nach Ja → Bild als Seite → PDF mit zwei Seiten, CSV",
+      "T-0821b ECHT: lokale KI (Ollama) in allen drei Studios und nur-lesende Abfrage des echten Systems (Bluetooth, Drucker, dieser PC) – nur mit TRENDO_T0821B_ECHT",
+      "T-0821b Fernzugriff: Import .rdp mit Passwort und Startbefehl (verworfen, gemeldet, Original unverändert), SSH-config mit ProxyCommand, kaputte Datei mit Satz; Export .rdp, JSON, SSH-config, CSV",
+      "T-0821b Fernzugriff: erste Verbindung anlegen → Adresse und Benutzer tippen → Verbinden: Vorschau schreibt nichts und startet nichts → Ja schreibt .rdp ohne Passwort und startet mstsc (Ersatz) → Erreichbar? → Dieser PC nur anzeigen",
+      "T-0821b KI Bluetooth: „geraet.einordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Art und Namen (ein Rückgängig-Schritt), Rückgängig nimmt es heraus; erfundene Art wird abgelehnt",
+      "T-0821b KI Drucker: „drucker.diagnose“ – Diagnose erst nach Ja, Rückgängig entfernt sie; unbekannter Drucker und erfundene Ursache werden abgelehnt, gedruckt wird nie",
+      "T-0821b KI Fernzugriff: „profil.anlegen“ – neue SSH-Verbindung erst nach Ja, verbunden wird nicht, Rückgängig entfernt sie; Host mit „-“ am Anfang wird abgelehnt",
+      "T-0821b KI-Sperre: Während Claude oder die KI bedient, lösen „Ja, ausführen“ (koppeln, Testseite, verbinden) und die Importe nichts aus – Satz, Protokoll „geraete.ki-abgelehnt“, Plan bleibt für die Person; die Knöpfe stehen in PlattenKnoepfe",
+      "T-0821b KiCheck: Bluetooth nur Art/Name/Notiz, Drucker nur neue Diagnosen, Fernzugriff nur eine neue Verbindung ohne Schlüssel – Fremdänderungen werden abgelehnt",
+      "T-0821b Rechte: Kinderprofil sieht alles, ändert aber nichts – Koppeln, Standarddrucker, Testseite, Scannen und Verbinden werden mit Satz abgelehnt (Protokoll „rbac.denied“), der Ersatz wird nie aufgerufen",
+      "T-0821b Rechte: Profilwechsel zwischen Vorschau und „Ja“ – die zweite Prüfung beim Ausführen lehnt ab, nichts wird aufgerufen"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139 (Stand 957c0ea)",
+    "Shell": true,
+    "WarmMs": 19,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "fernzugriff-programm",
+    "Name": "Fernzugriff",
+    "Studio": "STUDIO-REMOTE-01",
+    "StudioName": "Fernzugriff",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Verbindungsliste mit Gruppen und Details (wie Remote Desktop Manager)"
+    ],
+    "Functions": [
+      {
+        "Nr": "FZ-01",
+        "Name": "Verbindungen mit Gruppe, Adresse, Port, Benutzer anlegen, speichern, laden",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-02",
+        "Name": ".rdp schreiben (UTF-16, ohne Passwort, Laufwerke aus), auch IPv6",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "FZ-03",
+        "Name": "Fremde .rdp prüfen: Passwort, Startbefehl, RemoteApp verworfen",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-04",
+        "Name": "SSH-config lesen und schreiben; ProxyCommand, Include, Match verworfen",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-05",
+        "Name": "Schlüssel nur als geprüfter Pfad (kein .pub, kein PuTTY, kein Netzpfad)",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "FZ-06",
+        "Name": "Verbinden nach Vorschau und Ja mit mstsc bzw. ssh, Argumente mit „--“",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-07",
+        "Name": "Erreichbar? (TCP-Probe)",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-08",
+        "Name": "Dieser PC nur anzeigen, nichts einschalten",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-09",
+        "Name": "Export JSON (ohne Passwort), CSV, .rdp, SSH-config",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-10",
+        "Name": "KI legt Verbindung an (Vorschau, Ja, Rückgängig); Host mit „-“ abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-11",
+        "Name": "Kinderprofile verbinden nicht",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-12",
+        "Name": "Passwort-Tresor, eingebettete Sitzungen",
+        "State": "fehlt (bewusst)",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-REMOTE-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Verbinden … (Verbindung)",
+      "Erreichbar? (Verbindung)",
+      "Importieren … (Verbindung)",
+      "Duplizieren (Verbindung)",
+      "Löschen (Verbindung)",
+      "Neuer Remotedesktop (Neu)",
+      "Neue SSH-Verbindung (Neu)",
+      "Verbindungen (Ansicht)",
+      "Dieser PC (Ansicht)",
+      "Gewählte Verbindung (.rdp) (Exportieren)",
+      "Alle Verbindungen (JSON, ohne Passwörter) (Exportieren)",
+      "SSH-Konfiguration (für .ssh/config) (Exportieren)",
+      "Verbindungsliste (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".conf",
+      ".csv",
+      ".json",
+      ".rdp",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/fernzugriff-royal-ts.md",
+    "ReaSummary": "Vorbild-Analyse Fernzugriff: Royal TS, Remote Desktop Manager, mRemoteNG, RDP-Dateien von Microsoft (Clean-Room)",
+    "Ui": [
+      "Verbindungsliste mit Gruppen und Details (wie Remote Desktop Manager)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Fernzugriff"
+    ],
+    "Tests": [
+      "T-0821b Bluetooth: erster Schritt liest Geräte → suchen → Lautsprecher koppeln: Vorschau ändert nichts, „Nein“ ruft nichts auf, „Ja“ koppelt (Ersatz) → Fehlersuche → CSV/JSON → Import aus Windows-CSV",
+      "T-0821b Claude-Weg Ende zu Ende: Claude klickt „Ja, ausführen“ und die Importe über die echte Brücke – Karte nennt die Wirkung, „Nein“ lässt alles gleich, auch nach „Ja“ wird nichts gekoppelt, gedruckt, verbunden oder importiert",
+      "T-0821b Drucker: lesen → Standard nach Ja (Rückweg angeboten) → Testseite „Nein“ druckt nicht → hängender Auftrag aus der Fehlersuche abbrechen nach Ja → Scannen nach Ja → Bild als Seite → PDF mit zwei Seiten, CSV",
+      "T-0821b ECHT: lokale KI (Ollama) in allen drei Studios und nur-lesende Abfrage des echten Systems (Bluetooth, Drucker, dieser PC) – nur mit TRENDO_T0821B_ECHT",
+      "T-0821b Fernzugriff: Import .rdp mit Passwort und Startbefehl (verworfen, gemeldet, Original unverändert), SSH-config mit ProxyCommand, kaputte Datei mit Satz; Export .rdp, JSON, SSH-config, CSV",
+      "T-0821b Fernzugriff: erste Verbindung anlegen → Adresse und Benutzer tippen → Verbinden: Vorschau schreibt nichts und startet nichts → Ja schreibt .rdp ohne Passwort und startet mstsc (Ersatz) → Erreichbar? → Dieser PC nur anzeigen",
+      "T-0821b KI Bluetooth: „geraet.einordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Art und Namen (ein Rückgängig-Schritt), Rückgängig nimmt es heraus; erfundene Art wird abgelehnt",
+      "T-0821b KI Drucker: „drucker.diagnose“ – Diagnose erst nach Ja, Rückgängig entfernt sie; unbekannter Drucker und erfundene Ursache werden abgelehnt, gedruckt wird nie",
+      "T-0821b KI Fernzugriff: „profil.anlegen“ – neue SSH-Verbindung erst nach Ja, verbunden wird nicht, Rückgängig entfernt sie; Host mit „-“ am Anfang wird abgelehnt",
+      "T-0821b KI-Sperre: Während Claude oder die KI bedient, lösen „Ja, ausführen“ (koppeln, Testseite, verbinden) und die Importe nichts aus – Satz, Protokoll „geraete.ki-abgelehnt“, Plan bleibt für die Person; die Knöpfe stehen in PlattenKnoepfe",
+      "T-0821b KiCheck: Bluetooth nur Art/Name/Notiz, Drucker nur neue Diagnosen, Fernzugriff nur eine neue Verbindung ohne Schlüssel – Fremdänderungen werden abgelehnt",
+      "T-0821b Rechte: Kinderprofil sieht alles, ändert aber nichts – Koppeln, Standarddrucker, Testseite, Scannen und Verbinden werden mit Satz abgelehnt (Protokoll „rbac.denied“), der Ersatz wird nie aufgerufen",
+      "T-0821b Rechte: Profilwechsel zwischen Vorschau und „Ja“ – die zweite Prüfung beim Ausführen lehnt ab, nichts wird aufgerufen"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139 (Stand 957c0ea)",
+    "Shell": true,
+    "WarmMs": 38,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "abgleich-programm",
+    "Name": "Dateien synchronisieren",
+    "Studio": "STUDIO-FILESYNC-01",
+    "StudioName": "Dateien synchronisieren",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Ordnerpaar mit Vergleichsliste links – Aktion – rechts (wie FreeFileSync)"
+    ],
+    "Functions": [
+      {
+        "Nr": "FS-01",
+        "Name": "Ordnerpaare anlegen, benennen, wechseln, löschen; links und rechts über „Ordner …“ wählen (Umlaute, Pfade über 260 Zeichen)",
+        "State": "umgesetzt",
+        "Test": "T0821cSichern_Ui"
+      },
+      {
+        "Nr": "FS-02",
+        "Name": "Vergleich nach Änderungszeit und Größe oder nach Inhalt (SHA-256)",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-03",
+        "Name": "Zeitumstellung: 1 Stunde Unterschied (FAT) auf Wunsch gleich; Zeiten mit Abstand zu UTC",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-04",
+        "Name": "Spiegeln: rechts wird gleich links, Überzähliges rechts entfernt",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821cSichern_Ui"
+      },
+      {
+        "Nr": "FS-05",
+        "Name": "Aktualisieren: nur Neues und Neueres nach rechts, rechts nichts löschen, rechts Neueres ist Konflikt",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-06",
+        "Name": "Zweiseitig mit gemerktem Stand: Löschen, Änderungen je Seite, Konflikte; erster Lauf löscht nie",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-07",
+        "Name": "Vorschau jeder Aktion mit Kategorien; Richtung je Zeile per Kontextmenü; nichts geändert vor „Ja, synchronisieren“",
+        "State": "umgesetzt",
+        "Test": "T0821cSichern_Ui"
+      },
+      {
+        "Nr": "FS-08",
+        "Name": "Altes in den Papierkorb; ohne Papierkorb in den Versionsordner mit Zeit und Zone im Namen",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-09",
+        "Name": "Filter: Ausschlussmuster und „nur diese“; Laufwerks- und „..“-Muster abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-10",
+        "Name": "Sicherheit: seit der Vorschau geänderte Datei übersprungen; Verknüpfungen nicht verfolgt, auch nicht nach der Vorschau eingeschoben; Netz-, Geräte- und Windows-Ordner und Ordner, die sie enthalten, abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821c_Lehre"
+      },
+      {
+        "Nr": "FS-11",
+        "Name": "Protokoll je Lauf; Vorschau und Protokoll als CSV (entschärft, Zeit mit Zone)",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821c_Fremd"
+      },
+      {
+        "Nr": "FS-12",
+        "Name": "Profile ohne Dateien als JSON speichern und laden, fremde Profile geprüft",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-13",
+        "Name": "Erinnerung „alle N Tage“ nur in Trendo, keine Windows-Aufgabe",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-14",
+        "Name": "Nur Erwachsene gleichen ab; Kinderprofil vergleicht nur, und nur freigegebene Ordner (Rechte-Kern, Protokoll „rbac.denied“)",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821cSichern_Ui"
+      },
+      {
+        "Nr": "FS-15",
+        "Name": "KI schlägt Ausschlussmuster vor (Vorschau, „Ja, behalten“, ein Rückgängig-Schritt); den Abgleich löst die KI nie aus – Zustimmungskarte, danach lehnt der Knopf während des KI-Schritts ab",
+        "State": "umgesetzt",
+        "Test": "T0821cSichern_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-FILESYNC-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Vergleichen (Abgleich)",
+      "Synchronisieren … (Abgleich)",
+      "Neues Ordnerpaar (Ordnerpaare)",
+      "Ordnerpaar aus der Liste (Ordnerpaare)",
+      "Profile einlesen … (Profile)",
+      "Vorschau als Tabelle (CSV) (Exportieren)",
+      "Protokoll (CSV) (Exportieren)",
+      "Ordnerpaare als Profildatei (JSON) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".json",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/abgleich-freefilesync.md",
+    "ReaSummary": "Vorbild-Analyse Dateien synchronisieren: FreeFileSync, SyncToy, Syncthing, GoodSync (Clean-Room)",
+    "Ui": [
+      "Ordnerpaar mit Vergleichsliste links – Aktion – rechts (wie FreeFileSync)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Dateien synchronisieren"
+    ],
+    "Tests": [
+      "T-0821c (STUDIO-FILESYNC-01, STUDIO-BACKUP-01) ECHT: lokale KI (Ollama) – Filter vorschlagen und Sicherungsauftrag anlegen in den offenen Dokumenten (nur mit TRENDO_T0821C_ECHT)",
+      "T-0821c E2E Claude Abgleich: „Ja, synchronisieren“ (fs-run-yes) – Karte nennt Wirkung und Ordnerpaar; Nein: beide Ordner byte-gleich; auch nach Ja auf der Karte lehnt der Knopf während des KI-Schritts ab (ki.denied); die Person selbst führt genau den Plan aus",
+      "T-0821c Lehre Kinderprofil: nur freigegebene Ordner – fremder Ordner für links/rechts, Quelle, Ziel oder Stand wird abgelehnt (rbac.denied); ein Paar, dessen Ordner nicht (mehr) freigegeben ist, wird nicht verglichen",
+      "T-0821c STUDIO-FILESYNC-01 Abgleich (UI): erster Schritt wählt links, „Ordner …“ rechts (Umlaute, Pfad über 260 Zeichen) → Vergleichen ändert nichts → Richtung per Klick und Rechtsklick → Plan → „Ja, synchronisieren“ → kopiert, Altes im Papierkorb, Protokoll, CSV und Profil als echte Dateien",
+      "T-0821c STUDIO-FILESYNC-01 Abgleich KI: „filter.vorschlagen“ – Vorschau ändert nichts, „Ja, behalten“ ergänzt nur Ausschlussmuster (EIN Rückgängig-Schritt); Laufwerkspfad und Ordner-Änderung werden abgelehnt (KI ersetzt)",
+      "T-0821c STUDIO-FILESYNC-01 Abgleich Rechte: Kinderprofil darf vergleichen und den Plan sehen, „Ja, synchronisieren“ ist gesperrt; der Aufruf wird vom Rechte-Kern abgelehnt (rbac.denied), keine Datei ändert sich",
+      "T-0821c STUDIO-FILESYNC-01 Adapter: Abgleich-Profil (JSON) außerhalb des Studios – ohne Ordner, prüft Art und Muster, lässt sich im Studio wieder einlesen; gleicht nichts ab",
+      "T-0821c STUDIO-FILESYNC-01 Fremdformat: Vorschau und Protokoll als CSV – ein fremder strenger Parser (TextFieldParser) liest gleich viele Spalten je Zeile, Semikolon und Anführungszeichen im Namen bleiben erhalten, Formeln entschärft"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 7 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139",
+    "Shell": true,
+    "WarmMs": 17,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "datensicherung-programm",
+    "Name": "Sicherung & Wiederherstellen",
+    "Studio": "STUDIO-BACKUP-01",
+    "StudioName": "Sicherung & Wiederherstellen",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Sicherungsaufträge mit Ständen, Prüfen und Zurückspielen (wie Duplicati)"
+    ],
+    "Functions": [
+      {
+        "Nr": "DS-01",
+        "Name": "Sicherungsaufträge mit Name, mehreren Quellen, Ziel und Format",
+        "State": "umgesetzt",
+        "Test": "T0821cSichern_Ui"
+      },
+      {
+        "Nr": "DS-02",
+        "Name": "Stand als ZIP oder Ordner mit Inhaltsliste (Größe, Zeit UTC, SHA-256)",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-03",
+        "Name": "Stand ohne Trendo lesbar (Explorer, tar.exe, 7-Zip)",
+        "State": "umgesetzt",
+        "Test": "T0821c_Fremd"
+      },
+      {
+        "Nr": "DS-04",
+        "Name": "Verschlüsselung AES-256-GCM mit Passwort, das nie gespeichert wird",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821cSichern_Ui"
+      },
+      {
+        "Nr": "DS-05",
+        "Name": "Prüfen eines Stands gegen die Inhaltsliste (verändert, fehlt)",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-06",
+        "Name": "Stand öffnen, Inhalt durchsuchen, einzelne Dateien oder alles wählen",
+        "State": "umgesetzt",
+        "Test": "T0821cSichern_Ui"
+      },
+      {
+        "Nr": "DS-07",
+        "Name": "Zurückspielen in den Originalort oder einen anderen Ordner; Vorhandenes übersprungen, „ersetzen“ legt die heutige Fassung in den Papierkorb",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821cSichern_Ui"
+      },
+      {
+        "Nr": "DS-08",
+        "Name": "Fremde Inhaltslisten: „..“, Laufwerk, Datenstrom, Gerätename nie zurückgespielt; Zurückspielen nur innerhalb des gewählten Ordners, keine Verknüpfung (Junction) auf dem Weg; Ziel, das einen Systemordner oder das Profil enthält, gesperrt",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821c_Lehre"
+      },
+      {
+        "Nr": "DS-09",
+        "Name": "Aufbewahrung: letzte N, je Tag, je Monat (Ortszeit, Zeitumstellung); neuester bleibt",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-10",
+        "Name": "Alte Stände aufräumen nach Vorschau, in den Papierkorb; ohne Papierkorb nur mit ausdrücklichem Ja endgültig",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-11",
+        "Name": "Belegte Dateien in „nicht gesichert“; Ziel in der Quelle abgelehnt; zu wenig Platz bricht vor dem Schreiben ab",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-12",
+        "Name": "Stände aus einem fremden Ort öffnen; unfertige „.partial“ zählen nie",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-13",
+        "Name": "Protokoll und Inhaltsliste als CSV (entschärft); Erinnerung „alle N Tage“ nur in Trendo",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-14",
+        "Name": "Nur Erwachsene sichern, spielen zurück und räumen auf; Kinderprofil prüft und öffnet – nur in freigegebenen Ordnern",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821cSichern_Ui"
+      },
+      {
+        "Nr": "DS-15",
+        "Name": "KI legt einen Auftrag an (nur bekannte Ordner, ohne Ziel und Verschlüsselung); Sichern, Zurückspielen und Aufräumen löst die KI nie aus – Zustimmungskarte, danach lehnt der Knopf während des KI-Schritts ab",
+        "State": "umgesetzt",
+        "Test": "T0821cSichern_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-BACKUP-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Jetzt sichern (Sichern)",
+      "Neuesten Stand prüfen (Sichern)",
+      "Stand öffnen … (Stände)",
+      "Alte Stände aufräumen … (Stände)",
+      "Neuer Auftrag (Aufträge)",
+      "Auftrag aus der Liste (Aufträge)",
+      "Protokoll (CSV) (Exportieren)",
+      "Inhaltsliste des geöffneten Stands (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/sicherung-duplicati-veeam.md",
+    "ReaSummary": "Vorbild-Analyse Sicherung & Wiederherstellen: Duplicati, Veeam Agent, Macrium Reflect, Kopia, restic (Clean-Room)",
+    "Ui": [
+      "Sicherungsaufträge mit Ständen, Prüfen und Zurückspielen (wie Duplicati)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Sicherung & Wiederherstellen"
+    ],
+    "Tests": [
+      "T-0821c (STUDIO-FILESYNC-01, STUDIO-BACKUP-01) ECHT: lokale KI (Ollama) – Filter vorschlagen und Sicherungsauftrag anlegen in den offenen Dokumenten (nur mit TRENDO_T0821C_ECHT)",
+      "T-0821c E2E Claude Sicherung: „Jetzt sichern“, „Ja, zurückspielen“ und „Ja, aufräumen“ – jede Karte nennt die Wirkung; Nein: Ziel und Quelle byte-gleich; auch nach Ja lehnt jeder Knopf während des KI-Schritts ab (ki.denied); die Person selbst löst genau diese Wirkung aus",
+      "T-0821c Lehre Kinderprofil: nur freigegebene Ordner – fremder Ordner für links/rechts, Quelle, Ziel oder Stand wird abgelehnt (rbac.denied); ein Paar, dessen Ordner nicht (mehr) freigegeben ist, wird nicht verglichen",
+      "T-0821c STUDIO-BACKUP-01 Adapter: Aufbewahrung durchrechnen – ein Jahr mit derselben Regel wie das Studio (letzte N, je Tag, je Monat), der neueste Stand bleibt; sichert nichts",
+      "T-0821c STUDIO-BACKUP-01 Fremdformat: ZIP-Stand mit 7-Zip geprüft („7z t“ ohne Fehler) und entpackt – jede Datei hat die SHA-256 der Inhaltsliste",
+      "T-0821c STUDIO-BACKUP-01 Fremdformat: ZIP-Stand mit tar.exe (Windows) gelistet und entpackt – Umlaute erhalten, jede Datei hat die SHA-256 der Inhaltsliste",
+      "T-0821c STUDIO-BACKUP-01 Sicherung (UI): Ordner und Ziel wählen → „Jetzt sichern“ legt ZIP mit Inhaltsliste an (Explorer-lesbar) → Prüfen → Öffnen → Datei wählen → Plan (vorhandene bleiben) → „ersetzen“ → Ja → Inhalt zurück, heutige Fassung im Papierkorb → Aufräumen mit Ja → Inhaltsliste als CSV",
+      "T-0821c STUDIO-BACKUP-01 Sicherung KI: „auftrag.anlegen“ – Vorschau ändert nichts, „Ja, behalten“ legt einen Auftrag ohne Ziel an (Quellen nur bekannte Ordner, EIN Rückgängig-Schritt); fremder Pfad und Änderung bestehender Aufträge werden abgelehnt (KI ersetzt)",
+      "T-0821c STUDIO-BACKUP-01 Sicherung Rechte: Kinderprofil darf Stände prüfen und öffnen; „Jetzt sichern“ und „Ja, zurückspielen“ lehnt der Rechte-Kern ab (rbac.denied), kein Stand entsteht, keine Datei ändert sich",
+      "T-0821c STUDIO-BACKUP-01 Sicherung verschlüsselt (UI): Passwortfeld, Stand „.zip.tsich“ ohne Klartext, falsches Passwort → klare Meldung, richtiges → Prüfen bestanden; das Passwort steht nirgends im Dokument"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139",
+    "Shell": true,
+    "WarmMs": 32,
     "WindowsOnly": []
   }
 ]

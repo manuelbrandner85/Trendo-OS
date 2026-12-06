@@ -1,0 +1,39 @@
+122 Klassen in 4 Gruppen; Zeiten aus tools/testzeiten-app.tsv (unbekannt: Median 1.3 s)
+Gruppe 1: 64 Klassen, geschätzt 182 s (mit seriell-Einheit)
+Gruppe 2: 19 Klassen, geschätzt 155 s
+Gruppe 3: 21 Klassen, geschätzt 155 s
+Gruppe 4: 18 Klassen, geschätzt 155 s
+Läuft: 4 App-Gruppen (122 Klassen) – Zeitlimit je Prozess 90 min – Ergebnisse in C:\Users\<user>\AppData\Local\Temp/trendo-t0821i-laeufe/nachtrag/app/lauf-20261206-193356-8389
+
+GESAMT: bestanden 870, Fehler 10, übersprungen 20 (4 TRX)
+gruppe-1.trx: bestanden 376, Fehler 4, übersprungen 20, Wanduhr 685 s
+gruppe-2.trx: bestanden 197, Fehler 2, übersprungen 0, Wanduhr 409 s
+gruppe-3.trx: bestanden 119, Fehler 2, übersprungen 0, Wanduhr 696 s
+gruppe-4.trx: bestanden 178, Fehler 2, übersprungen 0, Wanduhr 432 s
+Rote Tests:
+  gruppe-1.trx: T-0821c STUDIO-BACKUP-01 Sicherung KI: „auftrag.anlegen“ – Vorschau ändert nichts, „Ja, behalten“ legt einen Auftrag ohne Ziel an (Quellen nur bekannte Ordner, EIN Rückgängig-Schritt); fremder Pfad und Änderung bestehender Aufträge werden abgelehnt (KI ersetzt) (Failed)
+  gruppe-1.trx: T-0821c STUDIO-BACKUP-01 Sicherung Rechte: Kinderprofil darf Stände prüfen und öffnen; „Jetzt sichern“ und „Ja, zurückspielen“ lehnt der Rechte-Kern ab (rbac.denied), kein Stand entsteht, keine Datei ändert sich (Failed)
+  gruppe-1.trx: T-0821c STUDIO-BACKUP-01 Sicherung (UI): Ordner und Ziel wählen → „Jetzt sichern“ legt ZIP mit Inhaltsliste an (Explorer-lesbar) → Prüfen → Öffnen → Datei wählen → Plan (vorhandene bleiben) → „ersetzen“ → Ja → Inhalt zurück, heutige Fassung im Papierkorb → Aufräumen mit Ja → Inhaltsliste als CSV (Failed)
+  gruppe-1.trx: Claude in jedem Studio: jedes Studio aus dem Studio-Katalog hat ein eigenes Claude-Profil (Rolle, Lieferformat, vier Startideen) (Failed)
+  gruppe-1.trx: Lauf-Ergebnis Failed
+  gruppe-2.trx: V-03: je Ansicht höchstens ein goldener Knopf – über alle Hüllen-Programme, Startseite und Dokument, „Einfach“ und „Erweitert“; „Speichern“ ist nie golden, kein Knopf trägt mehr die blaue Akzentklasse (Failed)
+  gruppe-2.trx: V-01: schmaler Kopf – in jedem Hüllen-Programm beginnt die Arbeitsfläche in „Einfach“ (1600 × 1000) bei höchstens 30 % der Fensterhöhe; eine Kopfzeile mit Programmname, Titel und Speicherstand, keine Kopfkarte, keine Hinweis-Karte (Failed)
+  gruppe-2.trx: Lauf-Ergebnis Failed
+  gruppe-3.trx: T-0710: alle Hüllen-Programme – eine schmale Zeile, nichts golden, keine Kürzel-Konflikte, Datei/Bearbeiten/Ansicht/KI/Hilfe; „Einfach“ hat jeden Eintrag aus „Erweitert“ (Failed)
+  gruppe-3.trx: T-0821i Befund 1: Hauptschritt „prog-next“ und Spiegel im Windows-Stil führen auf ihren Befehl zurück – bei jedem Programm, dessen Hauptbefehl nur für die Person ist (Failed)
+  gruppe-3.trx: Lauf-Ergebnis Failed
+  gruppe-4.trx: Einfach: In jedem Programm bleibt jeder Befehl der Stufe erreichbar, direkt oder unter „Mehr“; direkt sichtbar sind höchstens vier Programmbefehle (Failed)
+  gruppe-4.trx: T-0822: über alle Hüllen-Programme und alle drei Stufen – jeder Knopf der (unsichtbaren) Knopfleiste steht in der Menüleiste, jeder Menüeintrag hat eine Wirkung, je Ansicht höchstens ein sichtbarer goldener Knopf (Failed)
+  gruppe-4.trx: Lauf-Ergebnis Failed
+gruppe-1: Exitcode 1
+gruppe-2: Exitcode 1
+gruppe-3: Exitcode 1
+gruppe-4: Exitcode 1
+gruppe-1: Wanduhr 695 s
+gruppe-2: Wanduhr 421 s
+gruppe-3: Wanduhr 709 s
+gruppe-4: Wanduhr 439 s
+Gesamt-Wanduhr: 720 s
+Auslastung: Mittel 68 %, Spitze 100 % (120 Messungen)
+ERGEBNIS: ROT
+LAUFORDNER: C:\Users\<user>\AppData\Local\Temp/trendo-t0821i-laeufe/nachtrag/app/lauf-20261206-193356-8389

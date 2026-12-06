@@ -1,0 +1,18 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:18.32]     T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [SKIP]
+[xUnit.net 00:00:18.69]     T-0821a Autostart: CSV entschärft Formeln; Vergleich mit eigener CSV und mit Autoruns-Spalten (Entry, Launch String) – neu, weg, geändert [FAIL]
+  Übersprungen T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [1 ms]
+  Fehler T-0821a Autostart: CSV entschärft Formeln; Vergleich mit eigener CSV und mit Autoruns-Spalten (Entry, Launch String) – neu, weg, geändert [9 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+                        ↓ (pos 0)
+Expected: <generated>  ["c:\\alt.exe"]
+Actual:   List<string> ["c:\\programme\\chat\\chat.exe", "c:\\alt.exe"]
+                        ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821a_Aufraeumen.Autostart_csv_und_vergleich() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.Core.Tests\T0821aAufraeumenTests.cs:line 275
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:     1, erfolgreich:    20, übersprungen:     1, gesamt:    22, Dauer: 1 s - Trendo.Core.Tests.dll (net10.0)

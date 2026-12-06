@@ -1,0 +1,16 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:06.79]     T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [FAIL]
+  Fehler T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [3 s]
+  Fehlermeldung:
+   System.Diagnostics.Eventing.Reader.EventLogException : Der Verzeichnisname ist ungültig.
+  Stapelverfolgung:
+     at System.Diagnostics.Eventing.Reader.EventLogException.Throw(Int32 errorCode)
+   at System.Diagnostics.Eventing.Reader.NativeWrapper.EvtArchiveExportedLog(EventLogHandle session, String logFilePath, Int32 locale, Int32 flags)
+   at System.Diagnostics.Eventing.Reader.EventLogSession.ExportLogAndMessages(String path, PathType pathType, String query, String targetFilePath, Boolean tolerateQueryErrors, CultureInfo targetCultureInfo)
+   at Trendo.Core.Sys.Aufraeumen.WindowsEreignisse.ExportEvtx(String protokoll, DateTimeOffset seit, String ziel) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\src\Trendo.Core\Sys\Aufraeumen\Ereignisse.cs:line 297
+   at Trendo.Core.Tests.T0821a_Aufraeumen.Echt_nur_lesen() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.Core.Tests\T0821aAufraeumenTests.cs:line 427
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 3 s - Trendo.Core.Tests.dll (net10.0)

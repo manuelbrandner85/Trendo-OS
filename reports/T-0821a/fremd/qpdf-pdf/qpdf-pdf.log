@@ -1,0 +1,16 @@
+# T-0821a Fremdformat qpdf-pdf – 2026-12-06 21:16:55 +01:00
+Datei speicher-bericht.pdf: 81128 Bytes, SHA-256 ec08d68a6459c3fc8af92dd1285763b59a2121535a504b0f4b7ca4ec1969a254
+$ qpdf prüft speicher-bericht.pdf
+  qpdf.exe --check C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\pdf-a37fc3\speicher-bericht.pdf
+Exit 3
+checking C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\pdf-a37fc3\speicher-bericht.pdf
+PDF Version: 1.7
+File is not encrypted
+File is not linearized
+[stderr] WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\pdf-a37fc3\speicher-bericht.pdf (offset 691): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\pdf-a37fc3\speicher-bericht.pdf (offset 2564): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\pdf-a37fc3\speicher-bericht.pdf (offset 35317): input stream is complete but output may still be valid
+WARNING: C:\Users\<user>\AppData\Local\Temp\trendo-t0821a-fremd\pdf-a37fc3\speicher-bericht.pdf (offset 691): input stream is complete but output may still be valid
+qpdf: operation succeeded with warnings
+qpdf: gültig, 4 Warnung(en) „Flate-Strom ohne Abschluss“ (PDFsharp) – keine Fehler.
+ERGEBNIS: BESTANDEN

@@ -65,6 +65,9 @@ public sealed class UserSettings
     public List<string> PinnedStudios { get; set; } = [];
     /// <summary>Paket F (Profi-Rahmen): eingeklappte Bereiche je Programm, z. B. „bildbearbeitung:werkzeuge“.</summary>
     public List<string> HiddenPanels { get; set; } = [];
+    /// <summary>T-0822 (Wunsch 06.12.2026 „oben nur die Leisten wie bei Windows“): Knopfleiste (Menüband mit Gruppen-Knöpfen) unter der Menüleiste der Programme.
+    /// Standard aus – alle Befehle stehen in der Menüleiste; unter „Ansicht ▸ Knopfleiste anzeigen“ lässt sie sich wieder einschalten.</summary>
+    public bool Knopfleiste { get; set; }
     /// <summary>T-0816b (D6): Studios (IDs), in denen die KI-Zeile eingeklappt ist – je Studio gemerkt.</summary>
     public List<string> KiZeileEingeklappt { get; set; } = [];
     /// <summary>T-0816c (D3, freigegeben 04.12.2026): Symbole in Leiste und Desktop-Kacheln – „schlicht“ (Linien-Symbole auf Graphit, Standard,

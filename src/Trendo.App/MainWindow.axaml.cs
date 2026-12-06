@@ -166,6 +166,7 @@ public sealed partial class MainWindow : Window
         InitCommandPalette(root);
         InitClaudeOperate(); // Claude kennt und bedient jedes Programm, Rechtsklick „✳ Claude fragen“
         if (!opt.Isolated) InitClaudeStages(); // nach der Abo-Pause macht Claude weiter (Etappen)
+        if (!opt.Isolated) _ = Task.Run(() => Trendo.Core.Sys.Sichern.Sicherung.ZwischendateienAufraeumen(DateTimeOffset.UtcNow)); // T-0821k2: verwaiste eigene Zwischendateien (älter als 1 Tag) nach einem Absturz
         var scaler = new LayoutTransformControl { Child = root };
         Content = scaler;
         void DoRescale()

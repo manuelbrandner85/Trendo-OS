@@ -1,0 +1,24 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\bin\Debug\net10.0\Trendo.App.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:03.60]     T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [SKIP]
+  Übersprungen T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [1 ms]
+  Fehler T-0821a Systemprotokolle: Lesen (Ersatz) → Bluescreen zuerst → Filter Ebene/Protokoll/ID/Text → Eintrag wählen → CSV und EVTX (mit ehrlichem Hinweis) → CSV-Datei wieder öffnen [1 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: [2]
+Actual:   [1, 3]
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0821aAufraeumen_Ui.Ereignisse_klick_bis_datei() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 361
+--- End of stack trace from previous location ---
+  Fehler T-0821a Speicher: Ordner einlesen → Kacheln, groß, doppelt (SHA-256), Temp → In den Plan → Vorschau → Ja → Papierkorb (Testbereich) → Zurückholen → CSV und PDF; gesperrte Ordner bleiben gesperrt [3 s]
+  Fehlermeldung:
+   prog-export-csv: an der Stelle liegt   statt des Knopfs; Kette:  p=375.0000012, -4.166666679999999 k=1600, 1100
+  Stapelverfolgung:
+     at Trendo.App.Tests.StartMenu_Ui.RealClick(Window w, Control c) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\StartMenuUiTests.cs:line 21
+   at Trendo.App.Tests.T0821aAufraeumen_Ui.Exportiere(MainWindow w, String key, String name) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 118
+   at Trendo.App.Tests.T0821aAufraeumen_Ui.Speicher_klick_bis_datei() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.App.Tests\T0821aAufraeumenUiTests.cs:line 218
+--- End of stack trace from previous location ---
+
+Fehler!      : Fehler:     2, erfolgreich:     6, übersprungen:     1, gesamt:     9, Dauer: 15 s - Trendo.App.Tests.dll (net10.0)

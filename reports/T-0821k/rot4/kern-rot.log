@@ -1,0 +1,236 @@
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Trendo.Core -> <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\src\Trendo.Core\bin\Release\net10.0\Trendo.Core.dll
+  Trendo.Companion -> <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\src\Trendo.Companion\bin\Release\net10.0\trendo-companion.dll
+  Trendo.CrashProbe -> <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.CrashProbe\bin\Release\net10.0\Trendo.CrashProbe.dll
+  Trendo.Core.Tests -> <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+Testlauf für "<user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:20.82]     T-0821k4: KI-Sicht – Name, Gruppe und Notiz kommen nicht vor; bekannter Host mit fremdem Benutzer und umgekehrt sind auch im verbleibenden Textfeld ganz geschwärzt(text: "Ersatz 10.0.0.7", geheim: "10.0.0.7", edition: "Ersatz <adresse>") [FAIL]
+[xUnit.net 00:00:20.83]     T-0821k4: KI-Sicht – Name, Gruppe und Notiz kommen nicht vor; bekannter Host mit fremdem Benutzer und umgekehrt sind auch im verbleibenden Textfeld ganz geschwärzt(text: "erika@geheimserver", geheim: "geheimserver", edition: "<benutzer>@<rechner>") [FAIL]
+[xUnit.net 00:00:20.84]     T-0821k4: KI-Sicht – Name, Gruppe und Notiz kommen nicht vor; bekannter Host mit fremdem Benutzer und umgekehrt sind auch im verbleibenden Textfeld ganz geschwärzt(text: "erika@geheim_server.lan", geheim: "geheim", edition: "<benutzer>@<rechner>") [FAIL]
+[xUnit.net 00:00:20.84]     T-0821k4: KI-Sicht – Name, Gruppe und Notiz kommen nicht vor; bekannter Host mit fremdem Benutzer und umgekehrt sind auch im verbleibenden Textfeld ganz geschwärzt(text: "fremd@nas.familie.example", geheim: "fremd", edition: "<benutzer>@<rechner-1>") [FAIL]
+[xUnit.net 00:00:20.84]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "erika@firma.example@nas", aus: "<benutzer>@<rechner>") [FAIL]
+[xUnit.net 00:00:20.84]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "<benutzer>@geheim", aus: "<benutzer>@<rechner>") [FAIL]
+[xUnit.net 00:00:20.84]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel host_name.lan", aus: "Ziel <rechner>") [FAIL]
+[xUnit.net 00:00:20.84]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "FIRMA\\erika@nas", aus: "<benutzer>@<rechner>") [FAIL]
+[xUnit.net 00:00:20.84]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel 10.0.0.5.22", aus: "Ziel <adresse>") [FAIL]
+  Fehler T-0821k4: KI-Sicht – Name, Gruppe und Notiz kommen nicht vor; bekannter Host mit fremdem Benutzer und umgekehrt sind auch im verbleibenden Textfeld ganz geschwärzt(text: "Ersatz 10.0.0.7", geheim: "10.0.0.7", edition: "Ersatz <adresse>") [141 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                  ↓ (pos 7)
+Expected: "Ersatz <adresse>"
+Actual:   "Ersatz 10.0.0.7"
+                  ↑ (pos 7)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Sicht_ohne_freitext(String text, String geheim, String edition) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 25
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0821k4: KI-Sicht – Name, Gruppe und Notiz kommen nicht vor; bekannter Host mit fremdem Benutzer und umgekehrt sind auch im verbleibenden Textfeld ganz geschwärzt(text: "erika@geheimserver", geheim: "geheimserver", edition: "<benutzer>@<rechner>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "<benutzer>@<rechner>"
+Actual:   "erika@geheimserver"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Sicht_ohne_freitext(String text, String geheim, String edition) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 25
+   at InvokeStub_T0821k4_Nachrunde.Sicht_ohne_freitext(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: KI-Sicht – Name, Gruppe und Notiz kommen nicht vor; bekannter Host mit fremdem Benutzer und umgekehrt sind auch im verbleibenden Textfeld ganz geschwärzt(text: "erika@geheim_server.lan", geheim: "geheim", edition: "<benutzer>@<rechner>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "<benutzer>@<rechner>"
+Actual:   "erika@geheim_server.lan"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Sicht_ohne_freitext(String text, String geheim, String edition) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 25
+   at InvokeStub_T0821k4_Nachrunde.Sicht_ohne_freitext(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: KI-Sicht – Name, Gruppe und Notiz kommen nicht vor; bekannter Host mit fremdem Benutzer und umgekehrt sind auch im verbleibenden Textfeld ganz geschwärzt(text: "fremd@nas.familie.example", geheim: "fremd", edition: "<benutzer>@<rechner-1>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "<benutzer>@<rechner-1>"
+Actual:   "fremd@nas.familie.example"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Sicht_ohne_freitext(String text, String geheim, String edition) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 25
+   at InvokeStub_T0821k4_Nachrunde.Sicht_ohne_freitext(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "erika@firma.example@nas", aus: "<benutzer>@<rechner>") [1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "<benutzer>@<rechner>"
+Actual:   "<benutzer>@<rechner>@nas"
+                               ↑ (pos 20)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "<benutzer>@geheim", aus: "<benutzer>@<rechner>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                      ↓ (pos 11)
+Expected: "<benutzer>@<rechner>"
+Actual:   "<benutzer>@geheim"
+                      ↑ (pos 11)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel host_name.lan", aus: "Ziel <rechner>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                ↓ (pos 5)
+Expected: "Ziel <rechner>"
+Actual:   "Ziel host_name.lan"
+                ↑ (pos 5)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "FIRMA\\erika@nas", aus: "<benutzer>@<rechner>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "<benutzer>@<rechner>"
+Actual:   "FIRMA\\<benutzer>@<rechner>"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel 10.0.0.5.22", aus: "Ziel <adresse>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                ↓ (pos 5)
+Expected: "Ziel <adresse>"
+Actual:   "Ziel 10.0.0.5.22"
+                ↑ (pos 5)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:20.85]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "ssh user@host_name.lan", aus: "ssh <benutzer>@<rechner>") [FAIL]
+[xUnit.net 00:00:20.85]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "<benutzer>.alt@<rechner-1>.", aus: "<benutzer>@<rechner-1>.") [FAIL]
+[xUnit.net 00:00:20.85]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "fremd@<rechner-1>", aus: "<benutzer>@<rechner-1>") [FAIL]
+[xUnit.net 00:00:20.85]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel host_name:8022", aus: "Ziel <rechner>") [FAIL]
+[xUnit.net 00:00:20.85]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel 2001:db8::5.443", aus: "Ziel <adresse>") [FAIL]
+[xUnit.net 00:00:20.85]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel 2001:db8:1:2:3:4:5:6:443", aus: "Ziel <adresse>") [FAIL]
+[xUnit.net 00:00:20.85]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel fe80::1.22", aus: "Ziel <adresse>") [FAIL]
+[xUnit.net 00:00:20.85]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel fe80::1.22.", aus: "Ziel <adresse>.") [FAIL]
+[xUnit.net 00:00:20.85]     T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "fremd@<rechner-1>2.lan", aus: "<benutzer>@<rechner>") [FAIL]
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "ssh user@host_name.lan", aus: "ssh <benutzer>@<rechner>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "ssh <benutzer>@<rechner>"
+Actual:   "ssh <benutzer>@<rechner>_name.lan"
+                                   ↑ (pos 24)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "<benutzer>.alt@<rechner-1>.", aus: "<benutzer>@<rechner-1>.") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                     ↓ (pos 10)
+Expected: "<benutzer>@<rechner-1>."
+Actual:   "<benutzer>.alt@<rechner-1>."
+                     ↑ (pos 10)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "fremd@<rechner-1>", aus: "<benutzer>@<rechner-1>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "<benutzer>@<rechner-1>"
+Actual:   "fremd@<rechner-1>"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel host_name:8022", aus: "Ziel <rechner>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                ↓ (pos 5)
+Expected: "Ziel <rechner>"
+Actual:   "Ziel host_name:8022"
+                ↑ (pos 5)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel 2001:db8::5.443", aus: "Ziel <adresse>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                ↓ (pos 5)
+Expected: "Ziel <adresse>"
+Actual:   "Ziel 2001:db8::5.443"
+                ↑ (pos 5)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel 2001:db8:1:2:3:4:5:6:443", aus: "Ziel <adresse>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                ↓ (pos 5)
+Expected: "Ziel <adresse>"
+Actual:   "Ziel 2001:db8:1:2:3:4:5:6:443"
+                ↑ (pos 5)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel fe80::1.22", aus: "Ziel <adresse>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                ↓ (pos 5)
+Expected: "Ziel <adresse>"
+Actual:   "Ziel fe80::1.22"
+                ↑ (pos 5)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "Ziel fe80::1.22.", aus: "Ziel <adresse>.") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                ↓ (pos 5)
+Expected: "Ziel <adresse>."
+Actual:   "Ziel fe80::1.22."
+                ↑ (pos 5)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0821k4: Muster – IPv6 und IPv4 mit „.port“, Unterstrich im Rechnernamen, Platzhalter als Benutzer oder Rechner, Domäne mit Benutzer(ein: "fremd@<rechner-1>2.lan", aus: "<benutzer>@<rechner>") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "<benutzer>@<rechner>"
+Actual:   "fremd@<rechner-1><rechner>"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Muster(String ein, String aus) in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 65
+   at InvokeStub_T0821k4_Nachrunde.Muster(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:20.85]     T-0821k4: KI-Sicht – gleiche Gruppe, gleiche Nummer; leere Gruppe und Notiz bleiben leer; Textwerte in Art, Ton und Zeiten kommen nicht durch, echte Zeiten bleiben [FAIL]
+  Fehler T-0821k4: KI-Sicht – gleiche Gruppe, gleiche Nummer; leere Gruppe und Notiz bleiben leer; Textwerte in Art, Ton und Zeiten kommen nicht durch, echte Zeiten bleiben [15 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+                                                ↓ (pos 0)
+Expected: <generated>                          ["Profil 1", "Profil 2", "Profil 3", "Profil 4"]
+Actual:   ListSelectIterator<FzProfil, string> ["x", "y", "z", "z"]
+                                                ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0821k4_Nachrunde.Sicht_felder() in <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\T0821k4NachrundeTests.cs:line 41
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:    19, erfolgreich:     0, übersprungen:     0, gesamt:    19, Dauer: 175 ms - Trendo.Core.Tests.dll (net10.0)

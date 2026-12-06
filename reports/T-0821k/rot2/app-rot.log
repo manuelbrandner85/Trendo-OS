@@ -1,0 +1,30 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0821k2 (4): Wort am Symbol-Knopf endet vor „ · “ – „nichts tun · Klick wechselt: …“ wird zu „nichts tun“ [FAIL]
+      Assert.Equal() Failure: Strings differ
+      Expected: "nichts tun"
+      Actual:   "nichts tun ·"
+                           ↑ (pos 10)
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k2\tests\Trendo.App.Tests\T0821k2NachrundeUiTests.cs(25,0): at Trendo.App.Tests.T0821k2Nachrunde_Ui.Wort_endet_vor_mittelpunkt()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0821k2 (5): Datensicherung – sichtbare Beschriftungen „Passwort“ und „Passwort wiederholen“ an den Feldern; der Name des Feldes enthält die Beschriftung [FAIL]
+      Assert.NotNull() Failure: Value is null
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k2\tests\Trendo.App.Tests\T0821k2NachrundeUiTests.cs(77,0): at Trendo.App.Tests.T0821k2Nachrunde_Ui.Passwort_beschriftungen()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0821k2 (4): Abgleich in „Einfach“ – Aktions-Knopf zeigt „nichts tun“ ohne Restzeichen, die Spalte „Warum“ bricht um statt abzuschneiden [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+                            ↓ (pos 13)
+      String: "= nichts tun ·"
+      Found:  "·"
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k2\tests\Trendo.App.Tests\T0821k2NachrundeUiTests.cs(55,0): at Trendo.App.Tests.T0821k2Nachrunde_Ui.Abgleich_knopf_und_warum()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '97b076978cf41818f8542dbc98d7f1c088caaa8fcda2410959c4708c9e657246')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 3, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 5,409s

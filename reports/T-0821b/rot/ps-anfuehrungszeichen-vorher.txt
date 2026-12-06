@@ -1,0 +1,7 @@
+  Fehler T-0821b Sicherheit: Namen und Kennungen gehen nur als Base64 ins PowerShell-Skript – typografische Anführungszeichen und $(…) im Druckernamen werden nie Code [13 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "$ErrorActionPreference = 'Stop'\ntry {\n  $"···
+Not found: "([Text.Encoding]::Unicode.GetString([Conv"···
+     at Trendo.Core.Tests.T0821b_Geraete.Ps_werte_nie_als_skripttext() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821b\tests\Trendo.Core.Tests\T0821bGeraeteTests.cs:line 293
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 13 ms - Trendo.Core.Tests.dll (net10.0)

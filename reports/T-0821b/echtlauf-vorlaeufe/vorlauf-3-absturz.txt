@@ -1,0 +1,12 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    [Test Case Cleanup Failure (T-0821b ECHT: lokale KI (Ollama) in allen drei Studios und nur-lesende Abfrage des echten Systems (Bluetooth, Drucker, dieser PC) – nur mit TRENDO_T0821B_ECHT)] System.ArgumentException
+      System.ArgumentException : An item with the same key has already been added. Key: name (Parameter 'key')
+      Stack Trace:
+           at System.Collections.ThrowHelper.ThrowDuplicateKey[TKey](TKey key)
+           at System.Text.Json.Nodes.JsonObject.InitializeDictionary()
+           at System.Text.Json.Nodes.JsonNode.get_Item(String propertyName)
+        src\Trendo.Core\Programs\Assist.cs(314,0): at Trendo.Core.Programs.AssistPlanner.FromKi(String prompt, String answer, IReadOnlyList`1 actions)
+        src\Trendo.Core\Programs\AssistChain.cs(113,0): at Trendo.Core.Programs.AssistChain.FromKi(String prompt, String answer, IReadOnlyList`1 actions)

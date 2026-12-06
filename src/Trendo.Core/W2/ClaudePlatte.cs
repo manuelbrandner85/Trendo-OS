@@ -115,6 +115,24 @@ public static partial class ClaudeActions
         new("ca-claude-revert-file", "eine Datei im Projekt auf den Stand vor Claude zurücksetzen (überschreibt)"),
         new("claude-draft-ok-*", "einen Entwurf ins Projekt übernehmen (eine gleichnamige Datei wird ersetzt)"),
         new("claude-chat-del-yes", "einen Chat mit seinen Sicherungskopien löschen"),
+        // T-0821a (Sicherheitsprüfung): Systemänderungen der Studios „Autostart aufräumen“ und „Speicher aufräumen“ – nur mit menschlichem Ja
+        new("as-ja", "die Autostart-Einträge dieses PCs aus- oder einschalten (ändert die Windows-Registrierung, mit Sicherung)"),
+        new("as-s-*-zurueck", "einen gesicherten Autostart-Zustand zurückschreiben (ändert die Windows-Registrierung)"),
+        new("dc-ja", "die Dateien im Aufräum-Plan in den Papierkorb legen"),
+        new("dc-plan-*-zurueck", "eine Datei aus dem Papierkorb an ihren alten Platz zurücklegen"),
+        // T-0821b Geräte & Verbindung: jeder Eingriff am System läuft über die Plan-Karte, gewirkt wird nur mit „Ja, ausführen“ (Ziel = Plan-Titel).
+        // Die Seite lehnt diese Knöpfe zusätzlich ab, solange ein KI-Schritt läuft (MainWindow.GtKiSperre) – sie bleiben der Person vorbehalten.
+        new("bt-plan-ja", "ein Bluetooth-Gerät mit Windows koppeln oder entkoppeln"),
+        new("ds-plan-ja", "am Drucker oder Scanner etwas ausführen (Standarddrucker, Testseite, Auftrag abbrechen oder scannen)"),
+        new("fz-plan-ja", "eine Fernverbindung mit Remotedesktop (mstsc) oder ssh starten"),
+        new("prog-cmd-fz-import", "neue Verbindungen aus einer Datei (.rdp, SSH-Konfiguration, .json) übernehmen"),
+        new("prog-cmd-bt-import", "eine Geräteliste aus einer Datei einlesen"),
+        new("prog-cmd-ds-bild", "ein Bild aus einer Datei als Scan-Seite übernehmen"),
+        // T-0821c: Dateien synchronisieren und Sicherung & Wiederherstellen (die Seiten nennen Ordnerpaar bzw. Stand über PlatteZiel)
+        new("fs-run-yes", "zwei Ordner nach dem gezeigten Plan abgleichen (kopiert, überschreibt und entfernt Dateien; Altes kommt in den Papierkorb oder Versionsordner)"),
+        new("prog-cmd-sb-jetzt", "einen neuen Sicherungsstand in das gewählte Ziel schreiben"),
+        new("sb-rueck-yes", "die Dateien aus einem Sicherungsstand zurückspielen (vorhandene nur bei „ersetzen“; die alte Fassung kommt in den Papierkorb)"),
+        new("sb-weg-yes", "alte Sicherungsstände entfernen (in den Papierkorb; ohne Papierkorb nur nach Bestätigung endgültig)"),
     ];
 
     /// <summary>T-0814 Korrektur 2 (M1): Ein Knopf, den die Seite als „Vorfrage“ markiert, zeigt keine eigene Zustimmungskarte. Das gilt nur für Knöpfe,

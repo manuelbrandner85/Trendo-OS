@@ -71,6 +71,83 @@ if (Environment.GetEnvironmentVariable("TRENDO_KOPF_AUDIT") is { Length: > 0 } k
     Console.WriteLine($"OK {found.Count} Befunde in {cases} Fällen → {outPath}");
     return;
 }
+if (Environment.GetEnvironmentVariable("TRENDO_T0822B_BILDER") is { Length: > 0 } t22bDir) // T-0822b: Programme ohne Hülle – vorher (Knopfleiste an) und nachher (aus, Standard), Einfach/Professionell
+{
+    Directory.CreateDirectory(t22bDir);
+    var seiten = (Environment.GetEnvironmentVariable("TRENDO_T0822B_SEITEN") ?? "text,brief,posteingang,tabelle,praesentation,cad").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var baender = (Environment.GetEnvironmentVariable("TRENDO_T0822B_BAND") ?? "an,aus").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var lines = new List<string> { "bild\tsichtbare_knoepfe_der_knopfleiste\tmenueeintraege" };
+    var ar = Path.Combine(Path.GetTempPath(), "trendo-t0822b-" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(ar);
+    var us = UserSettings.Load(ar); us.SetupDone = true; us.ReduceMotion = true; us.ProjectsFolder = Path.Combine(ar, "Projekte"); us.Save(ar);
+    var tcore = new TrendoCore(ar, new InMemorySecretStore(), new NoopL());
+    var twin = new MainWindow(tcore, new AppOptions(ar, null, 0, Isolated: true), new DefaultToolProbe()) { Width = w, Height = h, WindowState = Avalonia.Controls.WindowState.Normal };
+    twin.Show();
+    void BSettle() { for (var i = 0; i < 30; i++) { Dispatcher.UIThread.RunJobs(); twin.UpdateLayout(); Thread.Sleep(15); } }
+    foreach (var level in new[] { Trendo.Core.Programs.UserLevel.Einfach, Trendo.Core.Programs.UserLevel.Profi })
+        foreach (var key in seiten)
+            foreach (var bandWort in baender)
+            {
+                var band = bandWort == "an";
+                twin.ProgramSetLevel(level); twin.ProgramBand = band;
+                twin.Show(key); twin.PageBandPrepare(key); twin.Show(key);
+                if (twin.Windows.Active is { Maximized: false } aw2) { twin.Windows.ToggleMaximize(aw2.Id); twin.Show(key); }
+                BSettle();
+                var name = $"{key}-{Trendo.Core.Programs.UserLevel.Id(level)}-{(band ? "vorher-knopfleiste" : "nachher-menueleiste")}";
+                var proot = twin.ActivePageRoot!;
+                var bandButtons = MainWindow.PageBandControls(key, proot).SelectMany(c => c.GetLogicalDescendants().OfType<Button>().Prepend(c as Button).OfType<Button>()).Distinct().Count(b => b.IsEffectivelyVisible && !MainWindow.IsBandKeep(b) && Avalonia.VisualTree.VisualExtensions.IsAttachedToVisualTree(b));
+                var menuItems = twin.ActiveMenuBar() is { Tag: IEnumerable<Trendo.Core.Programs.MenuTop> m } ? m.SelectMany(t => Trendo.Core.Programs.ProgramMenu.Flat(t.Items)).Count(c => !c.IsSeparator) : 0;
+                lines.Add($"{name}.png\t{bandButtons}\t{menuItems}");
+                twin.CaptureRenderedFrame()?.Save(Path.Combine(t22bDir, name + ".png"));
+            }
+    twin.Close();
+    try { Directory.Delete(ar, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.Error.WriteLine($"Prüfordner bleibt liegen ({ar}): {e.Message}"); }
+    File.WriteAllLines(Path.Combine(t22bDir, "messung.tsv"), lines);
+    Console.WriteLine($"OK {lines.Count - 1} Bilder → {t22bDir}");
+    return;
+}
+if (Environment.GetEnvironmentVariable("TRENDO_T0822_BILDER") is { Length: > 0 } t22Dir) // T-0822: vorher (Knopfleiste an) und nachher (aus, Standard) – vier Programme, Einfach/Professionell, Trendo- und Windows-Stil
+{
+    Directory.CreateDirectory(t22Dir);
+    string[] t22Keys = [MainWindow.CvKey, MainWindow.ArtKey, MainWindow.SpesenKey, MainWindow.BookingKey];
+    var lines = new List<string> { "bild\tarbeitsflaeche_oben_px\tarbeitsflaeche_hoehe_px\tsichtbare_knoepfe_der_knopfleiste\tmenueeintraege\tbefunde" };
+    foreach (var style in new[] { "trendo", "windows" })
+    {
+        var ar = Path.Combine(Path.GetTempPath(), "trendo-t0822-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(ar);
+        var us = UserSettings.Load(ar); us.SetupDone = true; us.ReduceMotion = true; us.Style = style; us.ProjectsFolder = Path.Combine(ar, "Projekte"); us.Save(ar);
+        var tcore = new TrendoCore(ar, new InMemorySecretStore(), new NoopL());
+        var twin = new MainWindow(tcore, new AppOptions(ar, null, 0, Isolated: true), new DefaultToolProbe()) { Width = w, Height = h, WindowState = Avalonia.Controls.WindowState.Normal };
+        twin.Show();
+        void TSettle() { for (var i = 0; i < 30; i++) { Dispatcher.UIThread.RunJobs(); twin.UpdateLayout(); Thread.Sleep(15); } }
+        foreach (var level in style == "trendo" ? new[] { Trendo.Core.Programs.UserLevel.Einfach, Trendo.Core.Programs.UserLevel.Profi } : [Trendo.Core.Programs.UserLevel.Profi])
+            foreach (var key in t22Keys)
+                foreach (var band in new[] { true, false })
+                {
+                    twin.ProgramSetLevel(level); twin.ProgramBand = band;
+                    while (twin.ProgramDocs(key).Count > 0) twin.ProgramClose(key, 0);
+                    var tpl = MainWindow.Programs[key].Templates.FirstOrDefault(t => t.Id != "leer")?.Id ?? "leer";
+                    twin.Show(key); twin.ProgramNew(key, tpl); twin.Show(key);
+                    if (twin.Windows.Active is { Maximized: false } aw2) { twin.Windows.ToggleMaximize(aw2.Id); twin.Show(key); }
+                    TSettle();
+                    var name = $"{style}-{key.Replace("-programm", "")}-{Trendo.Core.Programs.UserLevel.Id(level)}-{(band ? "vorher-knopfleiste" : "nachher-menueleiste")}";
+                    var proot = twin.ActivePageRoot!;
+                    var ws = proot.GetLogicalDescendants().OfType<Border>().First(b => b.Name == "prog-workspace");
+                    var top = ws.TranslatePoint(new Point(0, 0), twin)?.Y ?? double.NaN;
+                    var bandButtons = proot.GetLogicalDescendants().OfType<Control>().Where(c => c.Name is "prog-ribbon" or "prog-toolbar").SelectMany(c => c.GetLogicalDescendants().OfType<Button>()).Count(b => b.IsEffectivelyVisible && Avalonia.VisualTree.VisualExtensions.IsAttachedToVisualTree(b));
+                    var menuItems = twin.ActiveMenuBar() is { Tag: IEnumerable<Trendo.Core.Programs.MenuTop> m } ? m.SelectMany(t => Trendo.Core.Programs.ProgramMenu.Flat(t.Items)).Count(c => !c.IsSeparator) : 0;
+                    var befunde = twin.HeadAudit().Where(b => !b.Contains("Hinweis in der Kopfzeile fehlt")).ToList(); // der flüchtige Hinweis „Vorlage … geöffnet.“ ist nach 4 s weg – das ist gewollt
+                    lines.Add($"{name}.png\t{top:0}\t{ws.Bounds.Height:0}\t{bandButtons}\t{menuItems}\t{(befunde.Count == 0 ? "keine" : string.Join(" | ", befunde))}");
+                    twin.CaptureRenderedFrame()?.Save(Path.Combine(t22Dir, name + ".png"));
+                    twin.ProgramClose(key, 0); TSettle();
+                }
+        twin.Close();
+        try { Directory.Delete(ar, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.Error.WriteLine($"Prüfordner bleibt liegen ({ar}): {e.Message}"); }
+    }
+    File.WriteAllLines(Path.Combine(t22Dir, "messung.tsv"), lines);
+    Console.WriteLine($"OK {lines.Count - 1} Bilder → {t22Dir}");
+    return;
+}
 if (Environment.GetEnvironmentVariable("TRENDO_LOGO") is { Length: > 0 } logoDir) // Logo C „Gold-Orbit“: Emblem aus der Vorlage, PNGs und trendo.ico
 {
     Directory.CreateDirectory(logoDir);
@@ -246,6 +323,60 @@ if (Environment.GetEnvironmentVariable("TRENDO_PF_DEMO") is { Length: > 0 }) // 
 }
 if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_BK_WOCHE"), out var bkWoche) && win.ProgramActive(MainWindow.BookingKey) is { } bkDoc) // T-0820c: Terminbuchung n Wochen weiter (freie Zeiten sichtbar)
 { win.BookingGo(bkDoc, bkWoche); win.Show(MainWindow.BookingKey); }
+void T0821cWarten(Func<Task?> lauf) { var bis = DateTime.UtcNow.AddSeconds(60); while (lauf() is { IsCompleted: false } && DateTime.UtcNow < bis) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } for (var k = 0; k < 5; k++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }
+void T0821cDatei(string f, string inhalt, DateTime zeit) { Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllText(f, inhalt); File.SetLastWriteTimeUtc(f, zeit); }
+if (Environment.GetEnvironmentVariable("TRENDO_FS_DEMO") is { Length: > 0 } fsDemo) // T-0821c: Dateien synchronisieren mit echten Ordnern im Render-Temp – Vergleich (und auf Wunsch der Plan)
+{
+    MainWindow.PapierkorbOverride = new Trendo.Core.Sys.Sichern.OrdnerPapierkorb(Path.Combine(root, "papierkorb"));
+    var l = Path.Combine(root, "abgleich", "Arbeit"); var r = Path.Combine(root, "abgleich", "USB-Stick"); var alt = new DateTime(2026, 11, 20, 9, 0, 0, DateTimeKind.Utc); var neu = new DateTime(2026, 12, 5, 16, 30, 0, DateTimeKind.Utc);
+    foreach (var n in new[] { "Angebote\\Angebot Müller.docx", "Angebote\\Angebot Schäfer.docx", "Rechnungen\\2026-11.pdf", "Notizen.txt", "Fotos\\Baustelle 1.jpg" }) { T0821cDatei(Path.Combine(l, n), "Inhalt " + n, alt); T0821cDatei(Path.Combine(r, n), "Inhalt " + n, alt); }
+    T0821cDatei(Path.Combine(l, "Rechnungen\\2026-12.pdf"), "neue Rechnung", neu);
+    T0821cDatei(Path.Combine(l, "Notizen.txt"), "Notizen – heute ergänzt", neu);
+    T0821cDatei(Path.Combine(l, "Angebote\\Angebot Schäfer.docx"), "links geändert", neu); T0821cDatei(Path.Combine(r, "Angebote\\Angebot Schäfer.docx"), "rechts auch geändert", neu.AddHours(2));
+    File.Delete(Path.Combine(l, "Fotos\\Baustelle 1.jpg"));
+    T0821cDatei(Path.Combine(r, "Fotos\\Baustelle 2.jpg"), "nur rechts", neu);
+    var fsDoc = win.ProgramNew(MainWindow.AbgleichKey, "leer");
+    win.FsSetzeOrdner(fsDoc, true, l); win.FsSetzeOrdner(fsDoc, false, r);
+    if (fsDemo == "zweiseitig") win.FsFeld(fsDoc, "art", "Zweiseitig");
+    if (fsDemo == "unlesbar") // T-0821k W2: „Angebote“ links simuliert „Zugriff verweigert“ – kein Löschvorschlag darunter, Hinweis sichtbar
+        MainWindow.AbgleichLeserOverride = (wurzel, f, h, ct) =>
+        {
+            var e = Trendo.Core.Sys.Sichern.Abgleich.EinlesenMitFehlern(wurzel, f, h, ct);
+            if (!string.Equals(wurzel, l, StringComparison.OrdinalIgnoreCase)) return e;
+            foreach (var k in e.Dateien.Keys.Where(k => k.StartsWith("Angebote\\", StringComparison.OrdinalIgnoreCase)).ToList()) e.Dateien.Remove(k);
+            e.Unlesbar.Add("Angebote"); h.Add($"Ordner nicht lesbar, übersprungen: {Path.Combine(wurzel, "Angebote")} (Zugriff verweigert)");
+            return e;
+        };
+    win.FsVergleichen(fsDoc); T0821cWarten(() => win.FsLauf);
+    if (fsDemo == "plan") win.FsFragen(fsDoc);
+    win.Show(MainWindow.AbgleichKey);
+}
+if (Environment.GetEnvironmentVariable("TRENDO_DS_DEMO") is { Length: > 0 } dsDemo) // T-0821c: Sicherung mit echten Ordnern im Render-Temp – Stand anlegen, prüfen, öffnen, Plan
+{
+    MainWindow.PapierkorbOverride = new Trendo.Core.Sys.Sichern.OrdnerPapierkorb(Path.Combine(root, "papierkorb"));
+    var q = Path.Combine(root, "sicherung", "Dokumente"); var z = Path.Combine(root, "sicherung", "USB-Platte"); var t0 = new DateTime(2026, 12, 1, 8, 0, 0, DateTimeKind.Utc);
+    foreach (var n in new[] { "Steuer\\Steuer 2025.pdf", "Steuer\\Belege Übersicht.xlsx", "Verträge\\Mietvertrag.pdf", "Verträge\\Handy.pdf", "Lebenslauf.docx", "Rezepte\\Käsespätzle.txt" }) T0821cDatei(Path.Combine(q, n), "Inhalt von " + n + new string('x', 4000), t0);
+    Directory.CreateDirectory(z);
+    var dsDoc = win.ProgramNew(MainWindow.SicherungKey, "leer");
+    win.SbQuelleDazu(dsDoc, q); win.SbSetzeZiel(dsDoc, z);
+    if (dsDemo == "passwort") // T-0821k W4: verschlüsselt, Wiederholung passt nicht → Meldung, kein Stand
+    {
+        win.SbFeld(dsDoc, "verschluesselt", "1"); win.SbPasswort("Pferd-Batterie-Heftklammer 9"); win.SbPasswortWiederholen("Pferd-Batterie-Heftklammer 8");
+        win.Show(MainWindow.SicherungKey); for (var k = 0; k < 5; k++) Dispatcher.UIThread.RunJobs();
+        static IEnumerable<Trendo.Core.Programs.MenuCmd> Flach(IEnumerable<Trendo.Core.Programs.MenuCmd> l) => l.SelectMany(c => c.Sub is { } s ? Flach(s).Prepend(c) : [c]);
+        var leiste = win.ActivePageRoot?.GetLogicalDescendants().OfType<Avalonia.Controls.Menu>().FirstOrDefault(m => m.Tag is IEnumerable<Trendo.Core.Programs.MenuTop>);
+        if (leiste?.Tag is IEnumerable<Trendo.Core.Programs.MenuTop> oben && oben.SelectMany(t => Flach(t.Items)).FirstOrDefault(c => c.Id == "prog-cmd-sb-jetzt") is { Run: { } jetzt }) jetzt(); // wie ein Klick im Menü
+        else Console.Error.WriteLine("Render: Menüeintrag „Jetzt sichern“ nicht gefunden");
+    }
+    else if (dsDemo != "leer")
+    {
+        win.SbSichern(dsDoc); T0821cWarten(() => win.SbLauf);
+        if (dsDemo is "pruefen" or "offen" or "plan") { var st = Trendo.Core.Sys.Sichern.Sicherung.Staende(MainWindow.SbAktiv(dsDoc)!); win.SbPruefen(dsDoc, st[0]); T0821cWarten(() => win.SbLauf);
+            if (dsDemo is "offen" or "plan") { win.SbOeffnen(dsDoc, st[0]); T0821cWarten(() => win.SbLauf);
+                if (dsDemo == "plan") { File.WriteAllText(Path.Combine(q, "Lebenslauf.docx"), "heute geändert"); File.Delete(Path.Combine(q, "Verträge\\Handy.pdf")); win.SbPlanen(dsDoc, true, null); T0821cWarten(() => win.SbLauf); } } }
+    }
+    win.Show(MainWindow.SicherungKey);
+}
 if (Environment.GetEnvironmentVariable("TRENDO_KILIB_KIND") is { Length: > 0 } kiKind && Enum.TryParse<KiKind>(kiKind, out var kiK)) win.KiLibraryShow(kiK); // T-0790: KI-Bibliothek mit einer Art zeigen (z. B. BildErzeugen)
 if (Environment.GetEnvironmentVariable("TRENDO_TV_TAB") is { Length: > 0 } tvTab) { win.TvTabForTests = tvTab; win.Show("tv"); }
 if (Environment.GetEnvironmentVariable("TRENDO_TV_LEGAL") is { } tvLegal) { win.TvTabForTests = "mediathek"; win.Show("tv"); var lt = win.TvLegalSearchAsync(tvLegal, tvLegal.Length == 0 ? "Filme" : "Alle", null); var lw = DateTime.UtcNow; while (!lt.IsCompleted && DateTime.UtcNow - lw < TimeSpan.FromSeconds(40)) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(30); } win.Show("tv"); } // Mediatheken mit echter Suche zeigen
@@ -1155,7 +1286,38 @@ else if (shot == "seite")
     if (Environment.GetEnvironmentVariable("TRENDO_RZ_MODE") is { Length: > 0 } rzMode && win.ProgramActive(Trendo.App.MainWindow.RzKey) is { } rzDoc) { win.RzSetMode(rzDoc, int.Parse(rzMode)); win.Show(page); } // T-0787: Rezepte – Ansicht 0 Rezepte, 1 Wochenplan, 2 Einkaufsliste
     if (Environment.GetEnvironmentVariable("TRENDO_SP_MODE") is { Length: > 0 } spMode && win.ProgramActive(Trendo.App.MainWindow.SpesenKey) is { } spDoc) { win.SpSetMode(spDoc, int.Parse(spMode)); win.Show(page); } // T-0820a: Belege & Spesen – Ansicht 0 Belege, 1 Reisen, 2 Abrechnung
     if (Environment.GetEnvironmentVariable("TRENDO_GS_MODE") is { Length: > 0 } gsMode) { if (win.ProgramActive(Trendo.App.MainWindow.VsKey) is { } vsDoc) win.VsSetMode(vsDoc, int.Parse(gsMode)); if (win.ProgramActive(Trendo.App.MainWindow.NlKey) is { } nlDoc) win.NlSetMode(nlDoc, int.Parse(gsMode)); win.Show(page); } // T-0820b: Verkaufsseite (0 Bearbeiten, 1 Desktop, 2 Handy), Newsletter (0 Bearbeiten, 1 hell, 2 dunkel, 3 Handy, 4 Textfassung)
+    if (Environment.GetEnvironmentVariable("TRENDO_GT_DEMO") is { Length: > 0 } gtDemo) // T-0821b: Geräte & Verbindung – Vorschau-Karten und Ansichten zeigen (nichts wird ausgeführt)
+    {
+        static Task<Trendo.Core.Sys.Geraete.SysErgebnis> NurZeigen() => Task.FromResult(new Trendo.Core.Sys.Geraete.SysErgebnis(false, "Nur Vorschau."));
+        if (win.ProgramActive(Trendo.App.MainWindow.BluetoothKey) is { } btDoc)
+        {
+            var bb = Trendo.App.MainWindow.BtBuchVon(btDoc);
+            if (gtDemo == "plan" && bb.Geraete.FirstOrDefault(g => !g.Gekoppelt) is { } bg) { win.BtWaehlen(btDoc, bg.Id); win.GtPlanZeigen(Trendo.App.MainWindow.BluetoothKey, Trendo.Core.Sys.Geraete.BluetoothStudio.PlanKoppeln(bg), NurZeigen); }
+            if (gtDemo == "hilfe" && bb.Geraete.FirstOrDefault(g => g.Akku < 20) is { } bh) { win.BtWaehlen(btDoc, bh.Id); win.BtFehlersucheStarten(btDoc); }
+        }
+        if (win.ProgramActive(Trendo.App.MainWindow.DruckScanKey) is { } dsDoc)
+        {
+            var db = Trendo.App.MainWindow.DsBuchVon(dsDoc);
+            if (gtDemo == "plan" && db.Drucker.FirstOrDefault(x => x.Auftraege.Count > 0) is { } dp) { win.DsSetMode(dsDoc, 2); win.GtPlanZeigen(Trendo.App.MainWindow.DruckScanKey, Trendo.Core.Sys.Geraete.DruckScan.PlanAbbrechen(dp, dp.Auftraege[0]), NurZeigen); }
+            if (gtDemo == "hilfe") win.DsSetMode(dsDoc, 2);
+            if (gtDemo == "scan") win.DsSetMode(dsDoc, 1);
+        }
+        if (win.ProgramActive(Trendo.App.MainWindow.FernKey) is { } fzDoc)
+        {
+            var fb = Trendo.App.MainWindow.FzBuchVon(fzDoc);
+            if (gtDemo == "plan" && fb.Profile.FirstOrDefault() is { } fp)
+                win.GtPlanZeigen(Trendo.App.MainWindow.FernKey, Trendo.Core.Sys.Geraete.Fernzugriff.PlanStart(fp, Trendo.Core.Sys.Geraete.Fernzugriff.Startbefehl(fp, @"C:\Windows\System32\mstsc.exe", @"C:\Beispiel\Fernzugriff\Verbindungen\" + Trendo.Core.Sys.Geraete.Fernzugriff.Alias(fp) + ".rdp")), NurZeigen);
+            if (gtDemo == "pc")
+            {
+                fb.EigenerPc = new Trendo.Core.Sys.Geraete.FzEigenerPc { Zeit = Trendo.Core.Sys.Geraete.GeraeteZeit.JetztIso(), Edition = "Core", RdpMoeglich = false, Adressen = ["192.168.178.20"] };
+                foreach (var kv in Trendo.Core.Sys.Geraete.Fernzugriff.Json(fb).ToList()) fzDoc.Data[kv.Key] = kv.Value?.DeepClone();
+                win.FzSetMode(fzDoc, 1);
+            }
+        }
+        win.Show(page);
+    }
     if (Environment.GetEnvironmentVariable("TRENDO_FLY_SIDE") is { Length: > 0 } flySide && win.ProgramActive(Trendo.App.MainWindow.FlyKey) is { } flyDoc) { win.FlySetSide(flyDoc, flySide); win.Show(page); } // T-0820b: Flyer – Seite „vorne“ oder „hinten“
+    if (Environment.GetEnvironmentVariable("TRENDO_SYS_DEMO") is { Length: > 0 } sysDemo) RenderSysDemo.Zeigen(win, page, root, sysDemo); // T-0821a: Aufräum-Studios mit Beispieldaten (Testordner, Ersatz-Systeme – nichts am echten PC)
     if (Environment.GetEnvironmentVariable("TRENDO_DAY_WEEK") == "1") { win.DayWeek = true; win.Show(page); } // T-0728: Tagesplaner in der Wochenansicht
     if (Environment.GetEnvironmentVariable("TRENDO_STUDIO_FILTER") is { Length: > 0 } stFilter && page == "studios") // T-0820i: Übersicht „Studios“ auf einen Bereich gefiltert (z. B. business) – wie ein Klick auf den Bereichs-Chip
     {
@@ -1698,4 +1860,83 @@ sealed class DemoPnp : IProcessRunner
 {
     public Task<(int Exit, string Output)> RunAsync(string file, string args, Action<string>? line = null, CancellationToken ct = default) =>
         Task.FromResult((0, "\"Class\",\"FriendlyName\",\"Status\",\"InstanceId\",\"Problem\"\n\"Camera\",\"USB-Kamera\",\"Error\",\"USB\\VID_1\\1\",\"CM_PROB_FAILED_INSTALL\"\n\"Net\",\"Ethernet-Adapter\",\"OK\",\"PCI\\VEN_8086&DEV_1533\\9\",\"CM_PROB_NONE\"\n\"Monitor\",\"Bildschirm\",\"OK\",\"DISPLAY\\X\\1\",\"CM_PROB_NONE\"\n"));
+}
+
+/// <summary>T-0821a: Beispieldaten für Speicher aufräumen, Autostart aufräumen und Systemprotokolle – nur Testordner im Render-Ordner und Ersatz-Systeme im Speicher.
+/// TRENDO_SYS_DEMO=1 zeigt eingelesene Daten, =plan zusätzlich Plan und Vorschau mit Ja-Knopf.</summary>
+static class RenderSysDemo
+{
+    static void Warte(Task t) { while (!t.IsCompleted) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); } t.GetAwaiter().GetResult(); }
+
+    public static void Zeigen(MainWindow win, string page, string root, string modus)
+    {
+        if (win.ProgramActive(page) is not { } d) return;
+        if (page == MainWindow.SpeicherKey)
+        {
+            var sp = Path.Combine(root, "dateien-test", "speicher"); var o = Path.Combine(sp, "Eigene Dateien");
+            void F(string rel, int kb, int tageAlt = 0) { var f = Path.Combine(o, rel); Directory.CreateDirectory(Path.GetDirectoryName(f)!); if (!File.Exists(f)) File.WriteAllBytes(f, new byte[kb * 1024]); if (tageAlt > 0) File.SetLastWriteTimeUtc(f, DateTime.UtcNow.AddDays(-tageAlt)); }
+            F(@"Videos\Urlaub Gardasee 2024.mp4", 48_000, 900); F(@"Videos\Geburtstag Oma.mp4", 21_000); F(@"Downloads\Grafiktreiber-Setup.exe", 9_000, 400); F(@"Downloads\Handbuch Waschmaschine.pdf", 2_400);
+            F(@"Fotos\2023\Strand.jpg", 6_100); F(@"Fotos\2023\Kopie\Strand.jpg", 6_100); F(@"Fotos\2024\Berge.jpg", 5_300); F(@"Dokumente\Steuer 2023.pdf", 1_800, 800); F(@"Dokumente\Archiv\Steuer 2023.pdf", 1_800, 800);
+            F(@"Musik\Hörbuch Kapitel 1.mp3", 14_000, 1200); F(@"Spiele\Speicherstände\stand.sav", 3_000);
+            var t = Path.Combine(sp, "temp"); Directory.CreateDirectory(t); var tf = Path.Combine(t, "setup-reste.tmp"); if (!File.Exists(tf)) File.WriteAllBytes(tf, new byte[700 * 1024]); File.SetLastWriteTimeUtc(tf, DateTime.UtcNow.AddDays(-60));
+            win.DcEinstellung(d, "gross", "5"); Warte(win.DcEinlesen(d, o));
+            if (modus == "plan") { win.DcPlanen(d, Path.Combine(o, @"Fotos\2023\Kopie\Strand.jpg"), "Doppelte Kopie"); win.DcPlanen(d, Path.Combine(o, @"Downloads\Grafiktreiber-Setup.exe"), "Alte Installationsdatei"); win.DcFragen(d); }
+        }
+        else if (page == MainWindow.AutostartKey)
+        {
+            MainWindow.AutostartSystemOverride = () => new DemoAutostart();
+            Warte(win.AsEinlesen(d));
+            var b = MainWindow.AsBuch(d);
+            if (b.Eintraege.FirstOrDefault(e => e.Name == "Chat") is { } chat) win.AsWaehle(d, chat.Id);
+            if (modus == "plan" && b.Eintraege.FirstOrDefault(e => e.Name == "Chat") is { } c2) { win.AsPlanen(d, c2.Id, true); win.AsFragen(d); }
+        }
+        else if (page == MainWindow.EreignisKey)
+        {
+            MainWindow.EreignisQuelleOverride = () => new DemoEreignisse();
+            Warte(win.EvEinlesen(d));
+        }
+        win.Show(page);
+    }
+
+    sealed class DemoAutostart : Trendo.Core.Sys.Aufraeumen.IAutostartSystem
+    {
+        public IReadOnlyList<Trendo.Core.Sys.Aufraeumen.AutostartRoh> Lesen() =>
+        [
+            new(Trendo.Core.Sys.Aufraeumen.Autostart.QHkcuRun, "Chat", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "\"C:\\Programme\\Chat\\chat.exe\" --minimiert", @"C:\Programme\Chat\chat.exe", null, true),
+            new(Trendo.Core.Sys.Aufraeumen.Autostart.QHkcuRun, "Cloud-Speicher", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", @"C:\Programme\Cloud\sync.exe /background", @"C:\Programme\Cloud\sync.exe", null, true),
+            new(Trendo.Core.Sys.Aufraeumen.Autostart.QStartordner, "Notizen.lnk", @"C:\Users\Beispiel\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Notizen.lnk", @"C:\Tools\notizen.exe", @"C:\Tools\notizen.exe", null, true),
+            new(Trendo.Core.Sys.Aufraeumen.Autostart.QHklmRun, "Druckerhelfer", @"HKLM\Software\Microsoft\Windows\CurrentVersion\Run", @"C:\Programme\Drucker\helfer.exe", @"C:\Programme\Drucker\helfer.exe", null, true),
+            new(Trendo.Core.Sys.Aufraeumen.Autostart.QHklmRun, "Alter Updater", @"HKLM\Software\Microsoft\Windows\CurrentVersion\Run", @"C:\Alt\updater.exe", @"C:\Alt\updater.exe", null, true),
+            new(Trendo.Core.Sys.Aufraeumen.Autostart.QAufgabe, "Wartung Beispiel", @"\Beispiel\Wartung", @"C:\Programme\Wartung\task.exe", @"C:\Programme\Wartung\task.exe", null, true),
+            new(Trendo.Core.Sys.Aufraeumen.Autostart.QDienst, "Druckwarteschlange", @"HKLM\SYSTEM\CurrentControlSet\Services\Spooler", @"C:\Windows\System32\spoolsv.exe", @"C:\Windows\System32\spoolsv.exe", null, true),
+        ];
+        public Trendo.Core.Sys.SignatureInfo Signatur(string datei) => datei.Contains("System32", StringComparison.OrdinalIgnoreCase) ? new(Trendo.Core.Sys.SigState.Gueltig, "Microsoft Windows", "", ViaCatalog: true)
+            : datei.Contains("Chat", StringComparison.Ordinal) || datei.Contains("Drucker", StringComparison.Ordinal) || datei.Contains("Cloud", StringComparison.Ordinal) ? new(Trendo.Core.Sys.SigState.Gueltig, "Beispiel Software GmbH", "")
+            : new(Trendo.Core.Sys.SigState.Unsigniert, null, "");
+        public bool Existiert(string datei) => !datei.StartsWith(@"C:\Alt", StringComparison.Ordinal);
+        public byte[]? Freigabe(string bereich, string name) => null;
+        public void FreigabeSetzen(string bereich, string name, byte[]? wert) => throw new InvalidOperationException("Render ändert nichts");
+    }
+
+    sealed class DemoEreignisse : Trendo.Core.Sys.Aufraeumen.IEreignisQuelle
+    {
+        static long _n;
+        static Trendo.Core.Sys.Aufraeumen.Ereignis E(string p, double tage, int ebene, string quelle, int id, string text) => new()
+        { Protokoll = p, Zeit = Trendo.Core.Sys.Aufraeumen.SysZeit.Iso(DateTimeOffset.Now.AddDays(-tage)), Ebene = ebene, Quelle = quelle, Id = id, Text = text, Datensatz = Interlocked.Increment(ref _n) };
+        public IReadOnlyList<Trendo.Core.Sys.Aufraeumen.Ereignis> Lesen(string protokoll, DateTimeOffset seit, int max) => protokoll switch
+        {
+            "System" => [E("System", 0.4, 1, "Microsoft-Windows-Kernel-Power", 41, "Das System wurde neu gestartet, ohne dass es zuvor ordnungsgemäß heruntergefahren wurde."),
+                E("System", 1.2, 2, "Microsoft-Windows-WER-SystemErrorReporting", 1001, "Der Computer wurde nach einem schwerwiegenden Fehler neu gestartet. Fehlerprüfcode: 0x0000009f."),
+                E("System", 1.5, 2, "Service Control Manager", 7000, "Der Dienst „Beispiel-Update“ wurde aufgrund folgenden Fehlers nicht gestartet: Das System kann die angegebene Datei nicht finden."),
+                E("System", 2.1, 3, "Microsoft-Windows-Time-Service", 129, "Die Zeitsynchronisierung hat keine Quelle erreicht."),
+                E("System", 2.8, 2, "disk", 7, "Das Gerät \\Device\\Harddisk1\\DR1 hat einen fehlerhaften Block.")],
+            "Application" => [E("Application", 0.7, 2, "Application Error", 1000, "Name der fehlerhaften Anwendung: spiel.exe, Version: 1.2.0.0. Ausnahmecode: 0xc0000005."),
+                E("Application", 1.9, 2, "Application Hang", 1002, "Das Programm fotos.exe hat nicht mehr reagiert und wurde beendet."),
+                E("Application", 2.2, 3, "Microsoft-Windows-Security-SPP", 8198, "Lizenzaktivierung fehlgeschlagen.")],
+            "Setup" => [E("Setup", 3.0, 4, "Microsoft-Windows-Servicing", 2, "Das Paket wurde erfolgreich installiert.")],
+            _ => [],
+        };
+        public IReadOnlyList<Trendo.Core.Sys.Aufraeumen.Ereignis> AusDatei(string evtx, int max) => throw new InvalidOperationException("Render liest keine EVTX");
+        public string? ExportEvtx(string protokoll, DateTimeOffset seit, string ziel) => throw new InvalidOperationException("Render exportiert nicht");
+    }
 }

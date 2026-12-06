@@ -1,0 +1,19 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.Core.Tests\bin\Debug\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:01:38.25]     T-0821a echt: Speicher-Bericht, Autostart-Liste und Protokoll-Liste (CSV) öffnen in LibreOffice Calc – Spalten, Umlaute, lange Pfade kommen an, Formelzeichen bleiben Text [FAIL]
+  Fehler T-0821a echt: Speicher-Bericht, Autostart-Liste und Protokoll-Liste (CSV) öffnen in LibreOffice Calc – Spalten, Umlaute, lange Pfade kommen an, Formelzeichen bleiben Text [1 m 12 s]
+  Fehlermeldung:
+   System.IO.FileNotFoundException : Die Datei gibt es nicht.
+  Stapelverfolgung:
+     at Trendo.Core.Sys.Aufraeumen.Ereignisse.DateiEinlesen(EreignisBuch b, String pfad, IEreignisQuelle q, DateTimeOffset jetzt) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\src\Trendo.Core\Sys\Aufraeumen\Ereignisse.cs:line 224
+   at Trendo.Core.Tests.T0821a_Fremd.Listen_csv_in_LibreOffice() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821a\tests\Trendo.Core.Tests\T0821aFremdTests.cs:line 160
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Standardausgabemeldungen:
+ Original: unverändert. Trendo-Werkzeugordner (LibreOffice-Original): 15933 Einträge, keiner geändert, keiner neu, keiner fehlt. In der Kopie hat LibreOffice bisher 2 Einträge angelegt/geändert/entfernt: program\opencl, share\uno_packages\cache.
+ Original: unverändert. Trendo-Werkzeugordner (LibreOffice-Original): 15933 Einträge, keiner geändert, keiner neu, keiner fehlt. In der Kopie hat LibreOffice bisher 2 Einträge angelegt/geändert/entfernt: program\opencl, share\uno_packages\cache.
+ Original: unverändert. Trendo-Werkzeugordner (LibreOffice-Original): 15933 Einträge, keiner geändert, keiner neu, keiner fehlt. In der Kopie hat LibreOffice bisher 2 Einträge angelegt/geändert/entfernt: program\opencl, share\uno_packages\cache.
+
+
+
+Fehler!      : Fehler:     1, erfolgreich:     1, übersprungen:     0, gesamt:     2, Dauer: 1 m 12 s - Trendo.Core.Tests.dll (net10.0)

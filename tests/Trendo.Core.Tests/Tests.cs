@@ -198,11 +198,11 @@ public class QA015_StudioStatus
         File.WriteAllText(f, "modules:\n" + mods); return f;
     }
 
-    [Fact(DisplayName = "QA-015: Fehlendes Programm → Blockiert, auch wenn gebaut; echte Liste hat 96 Studios")]
+    [Fact(DisplayName = "QA-015: Fehlendes Programm → Blockiert, auch wenn gebaut; echte Liste hat 110 Studios")]
     public void Missing_tool_blocked()
     {
         var list = new StudioRegistry().Load(Req, new Probe());
-        Assert.Equal(102, list.Count); // + drei Studios Kunden & Reichweite (T-0820c), + drei Studios Business & Geld Gestalten (T-0820b), + Mahnungen, Belege & Spesen, Preise kalkulieren (06.12.2026, T-0820a), + Rezepte & Ernährung und Stammbaum (28.11.2026), + acht Studios Wissen & Lernen (26.11.2026), + sieben Studios Arbeiten & Büro (15.11.2026), + Künstlerstudio (15.11.2026), + TV & Live (27.10.2026), + Trendo Musik (03.11.2026), + Filme machen und Print on Demand (08.11.2026), + vier + vier Studios Kreativ & KI (11.11.2026), + Teil 3 und 4 (14.11.2026)
+        Assert.Equal(110, list.Count); // + zwei Studios System (T-0821c), + drei Geräte-Studios (T-0821b), + drei Studios System – Aufräumen (06.12.2026, T-0821a), + drei Studios Kunden & Reichweite (T-0820c), + drei Studios Business & Geld Gestalten (T-0820b), + Mahnungen, Belege & Spesen, Preise kalkulieren (06.12.2026, T-0820a), + Rezepte & Ernährung und Stammbaum (28.11.2026), + acht Studios Wissen & Lernen (26.11.2026), + sieben Studios Arbeiten & Büro (15.11.2026), + Künstlerstudio (15.11.2026), + TV & Live (27.10.2026), + Trendo Musik (03.11.2026), + Filme machen und Print on Demand (08.11.2026), + vier + vier Studios Kreativ & KI (11.11.2026), + Teil 3 und 4 (14.11.2026)
         Assert.Equal(Capability.Blocked, list.Single(s => s.Id == "CORE-05").Capability);
         Assert.All(list.Where(s => StudioRegistry.RequiredTools.ContainsKey(s.Id)), s => Assert.NotEqual(Capability.Ready, s.Capability));
     }

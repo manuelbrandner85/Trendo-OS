@@ -2471,3 +2471,86 @@ terminbuchung-programm (Dokument): bk-type-add-btn
 terminbuchung-programm (Dokument): prog-level-einfach
 terminbuchung-programm (Dokument): prog-level-erweitert
 terminbuchung-programm (Dokument): prog-level-profi
+autostart-programm: prog-level-einfach
+autostart-programm: prog-level-erweitert
+autostart-programm: prog-level-profi
+autostart-programm (Dokument): prog-level-einfach
+autostart-programm (Dokument): prog-level-erweitert
+autostart-programm (Dokument): prog-level-profi
+ereignisse-programm: prog-level-einfach
+ereignisse-programm: prog-level-erweitert
+ereignisse-programm: prog-level-profi
+ereignisse-programm (Dokument): ev-filter-weg
+ereignisse-programm (Dokument): ev-tage
+ereignisse-programm (Dokument): prog-export-evtx
+ereignisse-programm (Dokument): prog-level-einfach
+ereignisse-programm (Dokument): prog-level-erweitert
+ereignisse-programm (Dokument): prog-level-profi
+speicher-programm: prog-level-einfach
+speicher-programm: prog-level-erweitert
+speicher-programm: prog-level-profi
+speicher-programm (Dokument): dc-e-alt
+speicher-programm (Dokument): dc-e-doppelt
+speicher-programm (Dokument): dc-e-download
+speicher-programm (Dokument): dc-e-gross
+speicher-programm (Dokument): dc-e-temp
+speicher-programm (Dokument): dc-e-temp-pick
+speicher-programm (Dokument): dc-e-temp-recent
+speicher-programm (Dokument): prog-level-einfach
+speicher-programm (Dokument): prog-level-erweitert
+speicher-programm (Dokument): prog-level-profi
+# T-0821b (06.12.2026, Geräte & Verbindung): Stufenwahl wie bei allen Programmen nur ab „Erweitert“. Windows-Weg im Detail (bt-p-windows, ds-p-windows) bleibt in „Einfach“
+#   über die Plan-Karte („Stattdessen in Windows erledigen“) und Strg+Umschalt+W erreichbar; JSON-, CSV- und SSH-Export über „Datei ▸ Exportieren“.
+bluetooth-programm: prog-level-einfach
+bluetooth-programm: prog-level-erweitert
+bluetooth-programm: prog-level-profi
+bluetooth-programm (Dokument): bt-p-windows
+bluetooth-programm (Dokument): prog-export-json
+bluetooth-programm (Dokument): prog-level-einfach
+bluetooth-programm (Dokument): prog-level-erweitert
+bluetooth-programm (Dokument): prog-level-profi
+druckscan-programm: prog-level-einfach
+druckscan-programm: prog-level-erweitert
+druckscan-programm: prog-level-profi
+druckscan-programm (Dokument): ds-p-windows
+druckscan-programm (Dokument): prog-level-einfach
+druckscan-programm (Dokument): prog-level-erweitert
+druckscan-programm (Dokument): prog-level-profi
+fernzugriff-programm: prog-level-einfach
+fernzugriff-programm: prog-level-erweitert
+fernzugriff-programm: prog-level-profi
+fernzugriff-programm (Dokument): prog-export-csv
+fernzugriff-programm (Dokument): prog-export-ssh
+fernzugriff-programm (Dokument): prog-level-einfach
+fernzugriff-programm (Dokument): prog-level-erweitert
+fernzugriff-programm (Dokument): prog-level-profi
+abgleich-programm: prog-level-einfach
+abgleich-programm: prog-level-erweitert
+abgleich-programm: prog-level-profi
+abgleich-programm (Dokument): fs-f-ablage
+abgleich-programm (Dokument): fs-f-aus
+abgleich-programm (Dokument): fs-f-erinnern
+abgleich-programm (Dokument): fs-f-inhalt
+abgleich-programm (Dokument): fs-f-name
+abgleich-programm (Dokument): fs-f-name-pickdir
+abgleich-programm (Dokument): fs-f-name-recent
+abgleich-programm (Dokument): fs-f-nur
+abgleich-programm (Dokument): fs-f-stunde
+abgleich-programm (Dokument): prog-export-profile
+abgleich-programm (Dokument): prog-export-protokoll
+abgleich-programm (Dokument): prog-level-einfach
+abgleich-programm (Dokument): prog-level-erweitert
+abgleich-programm (Dokument): prog-level-profi
+datensicherung-programm: prog-level-einfach
+datensicherung-programm: prog-level-erweitert
+datensicherung-programm: prog-level-profi
+datensicherung-programm (Dokument): sb-f-aus
+datensicherung-programm (Dokument): sb-f-erinnern
+datensicherung-programm (Dokument): sb-f-letzte
+datensicherung-programm (Dokument): sb-f-monate
+datensicherung-programm (Dokument): sb-f-name
+datensicherung-programm (Dokument): sb-f-tage
+datensicherung-programm (Dokument): prog-export-inhalt
+datensicherung-programm (Dokument): prog-level-einfach
+datensicherung-programm (Dokument): prog-level-erweitert
+datensicherung-programm (Dokument): prog-level-profi

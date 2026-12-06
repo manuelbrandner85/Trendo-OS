@@ -1,0 +1,17 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0800 K1 (a): alle Programme – Plan-Weg und Brücke zeigen keine Beschriftung „Avalonia.…“ oder mit Zugriffs-„_“; jeder Menüeintrag bekommt mindestens dieselbe Warnung und Zustimmung wie der Knopf, den er spiegelt [FAIL]
+      autostart-programm: seite_lesen Nicht bestätigt: Der Nutzer möchte das nicht.
+ereignisse-programm: seite_lesen Nicht bestätigt: Der Nutzer möchte das nicht.
+(2 Funde)
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821k\tests\Trendo.App.Tests\T0800ClaudePlanUiTests.cs(196,0): at Trendo.App.Tests.T0800ClaudePlanUi.Alle_programme_menue_beschriftung_und_risiko()
+        --- End of stack trace from previous location ---
+      Output:
+        66 Programme, 5735 Menüeinträge in der Brücke, davon 1423 mit gespiegeltem Knopf
+  Finished:    Trendo.App.Tests (ID = 'bb46a57fba9b06966a8743d9e9ee9627a4c9d213ce33f942105fc165e72a02ad')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 207,384s
+exit 1

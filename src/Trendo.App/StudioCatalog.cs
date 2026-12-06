@@ -133,6 +133,16 @@ public static class StudioCatalog
         ["STUDIO-SOCIAL-01"] = new("Social Media planen", "Beiträge für Instagram, LinkedIn & Co. planen – posten tust du selbst.", "Business & Geld"),
         ["STUDIO-PRODUCTPHOTO-01"] = new("Produktfotos für Shops", "Fotos freistellen und passend für Amazon, eBay, Etsy oder den eigenen Shop speichern.", "Business & Geld"),
         ["STUDIO-BOOKING-01"] = new("Terminbuchung", "Freie Termine neben deinem Kalender anbieten – mit eigener Buchungsseite.", "Business & Geld"),
+        // T-0821a (Etappe 0.9.139 System): Aufräumen
+        ["STUDIO-DISKCLEAN-01"] = new("Speicher aufräumen", "Platz finden, Überflüssiges in den Papierkorb.", "System & Sicherheit"),
+        ["STUDIO-AUTOSTART-01"] = new("Autostart aufräumen", "Was mit Windows startet – eigene Einträge ausschalten.", "System & Sicherheit"),
+        ["STUDIO-EVENTLOG-01"] = new("Systemprotokolle", "Abstürze und Fehler des PCs verstehen – nur lesen.", "System & Sicherheit"),
+        // T-0821b (Etappe 0.9.139 System, Freigabe 06.12.2026): Geräte & Verbindung
+        ["STUDIO-BLUETOOTH-01"] = new("Bluetooth", "Geräte mit Akku sehen, koppeln und Probleme finden.", "System & Sicherheit"),
+        ["STUDIO-PRINTSCAN-01"] = new("Drucker & Scanner", "Warteschlange prüfen, Testseite drucken und scannen.", "System & Sicherheit"),
+        ["STUDIO-REMOTE-01"] = new("Fernzugriff", "Eigene Rechner per Remotedesktop oder SSH öffnen.", "System & Sicherheit"),
+        ["STUDIO-FILESYNC-01"] = new("Dateien synchronisieren", "Zwei Ordner abgleichen – erst dein Ja ändert etwas.", "System & Sicherheit"), // T-0821c
+        ["STUDIO-BACKUP-01"] = new("Sicherung & Wiederherstellen", "Ordner sichern, prüfen und zurückspielen.", "System & Sicherheit"), // T-0821c
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>
@@ -155,6 +165,9 @@ public static class StudioCatalog
         ["CORE-11"] = "Sicherheit & Daten", ["SPEC-12"] = "Sicherheit & Daten", ["SYS-03"] = "Sicherheit & Daten", ["SYS-06"] = "Sicherheit & Daten",
         ["SYS-04"] = "Programme & Geräte", ["SYS-11"] = "Programme & Geräte", ["SYS-07"] = "Programme & Geräte", ["X-08"] = "Programme & Geräte", ["CORE-04"] = "Programme & Geräte",
         ["SYS-13"] = "Prüfen & Messen", ["X-09"] = "Prüfen & Messen",
+        ["STUDIO-DISKCLEAN-01"] = "Prüfen & Messen", ["STUDIO-AUTOSTART-01"] = "Prüfen & Messen", ["STUDIO-EVENTLOG-01"] = "Prüfen & Messen", // T-0821a
+        ["STUDIO-BLUETOOTH-01"] = "Programme & Geräte", ["STUDIO-PRINTSCAN-01"] = "Programme & Geräte", ["STUDIO-REMOTE-01"] = "Programme & Geräte", // T-0821b
+        ["STUDIO-FILESYNC-01"] = "Sicherheit & Daten", ["STUDIO-BACKUP-01"] = "Sicherheit & Daten", // T-0821c
     };
 
     /// <summary>Sortiert Studios für die Übersicht: innerhalb einer Unterteilung alphabetisch (deutsche Sortierung).</summary>

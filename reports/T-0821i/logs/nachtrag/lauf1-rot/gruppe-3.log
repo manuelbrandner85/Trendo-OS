@@ -1,0 +1,23 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0710: alle Hüllen-Programme – eine schmale Zeile, nichts golden, keine Kürzel-Konflikte, Datei/Bearbeiten/Ansicht/KI/Hilfe; „Einfach“ hat jeden Eintrag aus „Erweitert“ [FAIL]
+      keine Menüleiste auf datensicherung-programm
+      Stack Trace:
+        tests\Trendo.App.Tests\T0710MenuBarUiTests.cs(36,0): at Trendo.App.Tests.T0710_MenuBar_Ui.Bar(MainWindow w)
+        tests\Trendo.App.Tests\T0710MenuBarUiTests.cs(218,0): at Trendo.App.Tests.T0710_MenuBar_Ui.Every_shell_program_has_a_clean_bar()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0821i Befund 1: Hauptschritt „prog-next“ und Spiegel im Windows-Stil führen auf ihren Befehl zurück – bei jedem Programm, dessen Hauptbefehl nur für die Person ist [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\UiTests.cs(95,0): at Trendo.App.Tests.Ui.Find[T](Window w, String name)
+        tests\Trendo.App.Tests\T0821iBrueckeUiTests.cs(92,0): at Trendo.App.Tests.T0821iBruecke_Ui.Hauptschritt_und_spiegel()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '1191f8a5803eb0f29b0284b1dc01c8f7f46fcc9066c6d0b18dab33a30cde3118')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 121, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 706,434s

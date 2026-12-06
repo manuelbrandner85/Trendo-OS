@@ -1,0 +1,3 @@
+﻿Protokoll;Zeit;Ebene;Quelle;Ereignis-ID;Aufgabe;Was ist passiert;Beschreibung
+"System";"2026-12-05T10:00:00+01:00";"Kritisch";"Microsoft-Windows-Kernel-Power";41;"";"Unerwartet ausgeschaltet";"Das System wurde neu gestartet, ohne dass es zuvor ordnungsgemäß heruntergefahren wurde."
+"Application";"2026-12-06T07:00:00+01:00";"Fehler";"Application Error";1000;"";"Programm abgestürzt";"Name der fehlerhaften Anwendung: spiel.exe; Größe ÄÖÜ"

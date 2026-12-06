@@ -1,0 +1,59 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0821k4: Übersicht bei 1600 px – Titel stehen ganz in höchstens zwei Zeilen, alle Kacheln bleiben gleich hoch, in der KI-Karte überdeckt „Öffnen“ den Text nicht [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: Wrap
+      Actual:   NoWrap
+      Stack Trace:
+        tests\Trendo.App.Tests\T0821k4NachrundeUiTests.cs(72,0): at Trendo.App.Tests.T0821k4Nachrunde_Ui.Uebersicht_1600()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0821k4: Speicher – mit Ordner ohne Kategorien ist „Sichere Kategorien prüfen“ der goldene Hauptschritt, mit Vorgemerktem „Plan ausführen …“ (nur Frage, kein Verschieben) [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "Sichere Kategorien prüfen"
+      Actual:   "Bericht als Tabelle (CSV)"
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0821k4NachrundeUiTests.cs(23,0): at Trendo.App.Tests.T0821k4Nachrunde_Ui.Hauptschritt(MainWindow w, String key, String befehl)
+        tests\Trendo.App.Tests\T0821k4NachrundeUiTests.cs(53,0): at Trendo.App.Tests.T0821k4Nachrunde_Ui.Speicher_mit_daten()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0821k4: Speicher, Autostart, Systemprotokolle – im leeren Dokument ist der Hauptschritt das Einlesen, nicht der CSV-Export; golden ist genau der erste Schritt(key: "speicher-programm", befehl: "dc-ordner") [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "Ordner einlesen …"
+      Actual:   "Bericht als Tabelle (CSV)"
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0821k4NachrundeUiTests.cs(23,0): at Trendo.App.Tests.T0821k4Nachrunde_Ui.Hauptschritt(MainWindow w, String key, String befehl)
+        tests\Trendo.App.Tests\T0821k4NachrundeUiTests.cs(38,0): at Trendo.App.Tests.T0821k4Nachrunde_Ui.Leer_ist_einlesen(String key, String befehl)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+    T-0821k4: Speicher, Autostart, Systemprotokolle – im leeren Dokument ist der Hauptschritt das Einlesen, nicht der CSV-Export; golden ist genau der erste Schritt(key: "autostart-programm", befehl: "as-einlesen") [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "Einlesen"
+      Actual:   "Autostart-Liste (CSV)"
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0821k4NachrundeUiTests.cs(23,0): at Trendo.App.Tests.T0821k4Nachrunde_Ui.Hauptschritt(MainWindow w, String key, String befehl)
+        tests\Trendo.App.Tests\T0821k4NachrundeUiTests.cs(38,0): at Trendo.App.Tests.T0821k4Nachrunde_Ui.Leer_ist_einlesen(String key, String befehl)
+           at InvokeStub_T0821k4Nachrunde_Ui.Leer_ist_einlesen(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0821k4: Speicher, Autostart, Systemprotokolle – im leeren Dokument ist der Hauptschritt das Einlesen, nicht der CSV-Export; golden ist genau der erste Schritt(key: "ereignisse-programm", befehl: "ev-einlesen") [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "Protokolle lesen"
+      Actual:   "Gefilterte Einträge (CSV)"
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0821k4NachrundeUiTests.cs(23,0): at Trendo.App.Tests.T0821k4Nachrunde_Ui.Hauptschritt(MainWindow w, String key, String befehl)
+        tests\Trendo.App.Tests\T0821k4NachrundeUiTests.cs(38,0): at Trendo.App.Tests.T0821k4Nachrunde_Ui.Leer_ist_einlesen(String key, String befehl)
+           at InvokeStub_T0821k4Nachrunde_Ui.Leer_ist_einlesen(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Finished:    Trendo.App.Tests (ID = 'efc22e8fb303b7007e06f3f15cc4cfa2f2712ed492135670f05e2ec06f4dd996')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 5, Errors: 0, Failed: 5, Skipped: 0, Not Run: 0, Time: 4,348s

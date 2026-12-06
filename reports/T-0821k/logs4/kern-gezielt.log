@@ -1,0 +1,16 @@
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Trendo.Core -> <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\src\Trendo.Core\bin\Release\net10.0\Trendo.Core.dll
+  Trendo.Companion -> <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\src\Trendo.Companion\bin\Release\net10.0\trendo-companion.dll
+  Trendo.CrashProbe -> <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.CrashProbe\bin\Release\net10.0\Trendo.CrashProbe.dll
+  Trendo.Core.Tests -> <user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+Testlauf für "<user>\AppData\Local\Temp\trendo-auftrag-T-0821k4\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:06.59]     T-0688 Beleg: „Mit Claude ändern“ mit dem echten Claude Code im Projektordner (nur mit TRENDO_CLAUDE_ECHT=1 und Abo-Anmeldung) [SKIP]
+[xUnit.net 00:00:06.60]     T-0821c Messung: 2 000 Dateien (100 MB) vergleichen, abgleichen, sichern (ZIP/Ordner) und prüfen – Zeiten ins Rohprotokoll (nur mit TRENDO_T0821C_LEISTUNG) [SKIP]
+  Übersprungen T-0688 Beleg: „Mit Claude ändern“ mit dem echten Claude Code im Projektordner (nur mit TRENDO_CLAUDE_ECHT=1 und Abo-Anmeldung) [1 ms]
+  Übersprungen T-0821c Messung: 2 000 Dateien (100 MB) vergleichen, abgleichen, sichern (ZIP/Ordner) und prüfen – Zeiten ins Rohprotokoll (nur mit TRENDO_T0821C_LEISTUNG) [1 ms]
+[xUnit.net 00:00:06.96]     T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [SKIP]
+  Übersprungen T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [1 ms]
+
+Bestanden!   : Fehler:     0, erfolgreich:   261, übersprungen:     3, gesamt:   264, Dauer: 38 s - Trendo.Core.Tests.dll (net10.0)

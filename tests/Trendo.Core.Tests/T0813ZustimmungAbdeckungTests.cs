@@ -103,6 +103,11 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("ca-claude-revert-file", "Code mit KI", "überschreiben", L, T14 + "CodeMitKi_revert"),
         new("claude-draft-ok-*", "Claude-Bereich", "überschreiben", L, "NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt (Rechte von Claude ändert nur die Person)"),
         new("claude-chat-del-yes", "Claude-Bereich", "löschen", L, "NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt"),
+        // T-0821c: Dateien synchronisieren und Sicherung & Wiederherstellen
+        new("fs-run-yes", "Dateien synchronisieren", "kopieren, überschreiben, entfernen (Altes in Papierkorb oder Versionsordner)", L, "T0821cSichern_Ui.Abgleich_platte"),
+        new("prog-cmd-sb-jetzt", "Sicherung & Wiederherstellen", "neuen Stand ins Ziel schreiben", L, "T0821cSichern_Ui.Sicherung_platte"),
+        new("sb-rueck-yes", "Sicherung & Wiederherstellen", "Dateien zurückspielen (vorhandene nur bei „ersetzen“, alte Fassung in den Papierkorb)", L, "T0821cSichern_Ui.Sicherung_platte"),
+        new("sb-weg-yes", "Sicherung & Wiederherstellen", "alte Stände entfernen (Papierkorb; ohne Papierkorb nur nach Bestätigung)", L, "T0821cSichern_Ui.Sicherung_platte"),
         // Programme (Hülle aller Programme): Speichern unter / Exportieren
         new("prog-saveas", "Programme (Speichern unter, Export)", "überschreiben/anlegen außerhalb des Projekts", L, L13 + "Program_save_as_typed_path_only_with_yes"),
         new("prog-export-*", "Programme (Speichern unter, Export)", "überschreiben (nur wenn die Exportdatei schon da ist)", Z, L13 + "Program_export_overwrite_only_with_yes"),
@@ -125,6 +130,13 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("*-tree-progress-cancel", "Dateibaum", "löschen (halbe Kopie)", L, "T0810DateibaumStufe2_Ui.Claude_multi_needs_consent"),
         new("*-tree-undo-nuke-yes", "Dateibaum", "endgültig löschen", L, T15 + "Dateibaum_conflict_both_and_undo_nuke"),
         new("*-tree-conflict-both", "Dateibaum", "anlegen unter neuem Namen", L, T15 + "Dateibaum_conflict_both_and_undo_nuke"),
+        // T-0821b Geräte & Verbindung: Karte erscheint, und auch nach „Ja“ wirkt der Claude-Klick nicht – nur die Person löst Eingriffe am System aus
+        new("bt-plan-ja", "Bluetooth", "koppeln/entkoppeln (System)", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
+        new("ds-plan-ja", "Drucker & Scanner", "Standard/Testseite/abbrechen/scannen (System)", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
+        new("fz-plan-ja", "Fernzugriff", "Verbindung starten (mstsc/ssh)", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
+        new("prog-cmd-fz-import", "Fernzugriff", "Verbindungen importieren", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
+        new("prog-cmd-bt-import", "Bluetooth", "Geräteliste einlesen", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
+        new("prog-cmd-ds-bild", "Drucker & Scanner", "Bilder als Seiten übernehmen", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
         // Claude-Werkzeuge der Brücke und Wege ohne eigenen Knopf
         new("speichern", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, L13 + "Mcp_save_never_overwrites"),
         new("exportieren", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, T8 + "Export_tool_never_overwrites"),
@@ -134,6 +146,11 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("prog-save, Autospeichern, Werkzeug „speichern“ bei offenem Dokument; ed-save/ed-saveas ohne Änderung durch Claude", "eigene offene Datei", "überschreiben der eigenen Datei", H, "AUSNAHME: Speichern der eigenen offenen Datei der Person fragt bewusst nicht (wie das Autospeichern; Programme heben die alte Fassung unter „Versionen“ auf). Im Editor (keine Versionen) gilt das nur, solange Claude den Text nicht geändert hat – sonst fragt Claude (Korrektur 1, M2)"),
         new("…-pick, …-pickdir, prog-saveas-pick, text-saveas", "Dateiauswahl", "Ort wählen", H, "PERSON: die Dateiauswahl des Systems öffnet sich für die Person – sie wählt Ort und Namen selbst (fragt selbst vor dem Ersetzen)"),
         new("Ziehen und Ablegen, Tastenkürzel", "Maus und Tastatur", "verschieben/löschen", H, "NICHT ERREICHBAR: die Brücke hat kein Werkzeug für Ziehen oder Tastendrücke (nur lesen, Felder, Auswahl, Klicks, Befehle)"),
+        // T-0821a (Sicherheitsprüfung): Systemänderungen der Aufräum-Studios
+        new("as-ja", "Autostart aufräumen", "Registrierung ändern (StartupApproved, mit Sicherung)", L, "T0821aAufraeumen_Ui.E2E_systemaenderung_nur_durch_menschen"),
+        new("as-s-*-zurueck", "Autostart aufräumen", "Registrierung zurückschreiben", L, "T0821aAufraeumen_Ui.E2E_systemaenderung_nur_durch_menschen"),
+        new("dc-ja", "Speicher aufräumen", "in den Papierkorb", L, "T0821aAufraeumen_Ui.E2E_systemaenderung_nur_durch_menschen"),
+        new("dc-plan-*-zurueck", "Speicher aufräumen", "aus dem Papierkorb zurücklegen", L, "T0821aAufraeumen_Ui.E2E_systemaenderung_nur_durch_menschen"),
     ];
 
     static readonly string[] Status = ["OFFEN", "AUSNAHME", "PERSON", "NICHT ERREICHBAR"];

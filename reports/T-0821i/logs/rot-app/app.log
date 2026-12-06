@@ -1,0 +1,25 @@
+2 Klassen in 2 Gruppen; Zeiten aus tools/testzeiten-app.tsv (unbekannt: Median 1.3 s)
+Gruppe 1: 1 Klassen, geschätzt 1 s
+Gruppe 2: 1 Klassen, geschätzt 1 s
+Läuft: 2 App-Gruppen (2 Klassen) – Zeitlimit je Prozess 90 min – Ergebnisse in C:\Users\<user>\AppData\Local\Temp/trendo-t0821i-laeufe/rot-app/app/lauf-20261206-183809-1466
+
+GESAMT: bestanden 0, Fehler 6, übersprungen 0 (2 TRX)
+gruppe-1.trx: bestanden 0, Fehler 5, übersprungen 0, Wanduhr 6 s
+gruppe-2.trx: bestanden 0, Fehler 1, übersprungen 0, Wanduhr 4 s
+Rote Tests:
+  gruppe-1.trx: T-0821i Befund 1: bei „nur die Sicht“ (Speicher aufräumen) lehnt „klicken“ Speichern, Speichern unter und Exporte ab – Claude nutzt „exportieren“/„speichern“ mit der geschwärzten Sicht (Failed)
+  gruppe-1.trx: T-0821i Befund 1: Hauptschritt „prog-next“ und Spiegel im Windows-Stil führen auf ihren Befehl zurück – bei jedem Programm, dessen Hauptbefehl nur für die Person ist (Failed)
+  gruppe-1.trx: T-0821i Befund 2: Werkzeug für ein freies Programm, während eine private Seite offen ist – der Seiteninhalt geht ohne Zustimmung nicht zurück (BridgeDone, seite_lesen) (Failed)
+  gruppe-1.trx: T-0821i Befund 1: „klicken“ auf einen „nur für die Person“-Befehl – als Knopf, als Menüeintrag (ohne Knopfleiste) und als Hauptschritt – lehnt die Brücke ab; nichts ändert sich (Failed)
+  gruppe-1.trx: T-0821i Befund 1: Plan-Weg – ein [[trendo:klick]] auf einen „nur für die Person“-Befehl läuft nie ohne Klick (ClaudePlanSafe) und wird auch nach „Ausführen“ abgelehnt (Failed)
+  gruppe-1.trx: Lauf-Ergebnis Failed
+  gruppe-2.trx: T-0821i 3D-Druck: Seite nur ansehen schreibt keine Einstellungen (auch nicht verzögert); eine echte Änderung des Spulenpreises wird entprellt gespeichert (Failed)
+  gruppe-2.trx: Lauf-Ergebnis Failed
+gruppe-1: Exitcode 1
+gruppe-2: Exitcode 1
+gruppe-1: Wanduhr 9 s
+gruppe-2: Wanduhr 7 s
+Gesamt-Wanduhr: 11 s
+Auslastung: Mittel 10 %, Spitze 12 % (2 Messungen)
+ERGEBNIS: ROT
+LAUFORDNER: C:\Users\<user>\AppData\Local\Temp/trendo-t0821i-laeufe/rot-app/app/lauf-20261206-183809-1466

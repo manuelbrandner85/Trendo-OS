@@ -1,0 +1,22 @@
+T-0821b – Messung Bluetooth-Lesen am echten PC (nur lesend, 06.12.2026, Windows PowerShell 5.1)
+
+Echtlauf vorher (../echtlauf-vorlaeufe/vorlauf-1.md und vorlauf-2.md): "Bluetooth lesen (65,0 s)", "Dienst l?uft" (Ersatzzeichen).
+
+Teilmessung des alten Leseskripts:
+  Get-PnpDevice -Class Bluetooth:                 0,66 s (10 Eintraege, 2 mit Adresse)
+  Akku-Eigenschaft je Geraet:                     0,79 s
+  Get-Service bthserv:                            0,05 s
+  Radio.GetRadiosAsync:                           0,10 s
+  FindAllAsync Classic, "IsPaired:=True":         30,05 s (0 Geraete)
+  FindAllAsync LE,      "IsPaired:=True":         30,01 s (2 Geraete)
+  -> Ursache: Windows sucht bei dieser Auswahl je Funkart bis zum Zeitlimit per Funk.
+
+Neue Auswahl wie BluetoothDevice.GetDeviceSelectorFromPairingState(true):
+  "ProtocolId AND (IsPaired:=True OR Bluetooth.IssueInquiry:=False)"
+  FindAllAsync Classic:                           0,09 s (0 Geraete)
+  FindAllAsync LE:                                0,02 s (2 Geraete, gekoppelt, Adresse und Art vorhanden)
+  Ungekoppelte Treffer der ODER-Klausel filtert das Skript selbst ($nurGekoppelt).
+
+Umlaute: Windows PowerShell schreibt in der OEM-Codepage (850), Trendo liest UTF-8.
+  Fix: jedes Skript laeuft durch den Filter "Trendo-Ascii" (Zeichen > 126 als \uXXXX), Trendo wandelt zurueck.
+Nachher: siehe echtlauf-lokale-ki.md eine Ebene hoeher.
