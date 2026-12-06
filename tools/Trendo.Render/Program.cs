@@ -71,6 +71,48 @@ if (Environment.GetEnvironmentVariable("TRENDO_KOPF_AUDIT") is { Length: > 0 } k
     Console.WriteLine($"OK {found.Count} Befunde in {cases} Fällen → {outPath}");
     return;
 }
+if (Environment.GetEnvironmentVariable("TRENDO_T0822_BILDER") is { Length: > 0 } t22Dir) // T-0822: vorher (Knopfleiste an) und nachher (aus, Standard) – vier Programme, Einfach/Professionell, Trendo- und Windows-Stil
+{
+    Directory.CreateDirectory(t22Dir);
+    string[] t22Keys = [MainWindow.CvKey, MainWindow.ArtKey, MainWindow.SpesenKey, MainWindow.BookingKey];
+    var lines = new List<string> { "bild\tarbeitsflaeche_oben_px\tarbeitsflaeche_hoehe_px\tsichtbare_knoepfe_der_knopfleiste\tmenueeintraege\tbefunde" };
+    foreach (var style in new[] { "trendo", "windows" })
+    {
+        var ar = Path.Combine(Path.GetTempPath(), "trendo-t0822-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(ar);
+        var us = UserSettings.Load(ar); us.SetupDone = true; us.ReduceMotion = true; us.Style = style; us.ProjectsFolder = Path.Combine(ar, "Projekte"); us.Save(ar);
+        var tcore = new TrendoCore(ar, new InMemorySecretStore(), new NoopL());
+        var twin = new MainWindow(tcore, new AppOptions(ar, null, 0, Isolated: true), new DefaultToolProbe()) { Width = w, Height = h, WindowState = Avalonia.Controls.WindowState.Normal };
+        twin.Show();
+        void TSettle() { for (var i = 0; i < 30; i++) { Dispatcher.UIThread.RunJobs(); twin.UpdateLayout(); Thread.Sleep(15); } }
+        foreach (var level in style == "trendo" ? new[] { Trendo.Core.Programs.UserLevel.Einfach, Trendo.Core.Programs.UserLevel.Profi } : [Trendo.Core.Programs.UserLevel.Profi])
+            foreach (var key in t22Keys)
+                foreach (var band in new[] { true, false })
+                {
+                    twin.ProgramSetLevel(level); twin.ProgramBand = band;
+                    while (twin.ProgramDocs(key).Count > 0) twin.ProgramClose(key, 0);
+                    var tpl = MainWindow.Programs[key].Templates.FirstOrDefault(t => t.Id != "leer")?.Id ?? "leer";
+                    twin.Show(key); twin.ProgramNew(key, tpl); twin.Show(key);
+                    if (twin.Windows.Active is { Maximized: false } aw2) { twin.Windows.ToggleMaximize(aw2.Id); twin.Show(key); }
+                    TSettle();
+                    var name = $"{style}-{key.Replace("-programm", "")}-{Trendo.Core.Programs.UserLevel.Id(level)}-{(band ? "vorher-knopfleiste" : "nachher-menueleiste")}";
+                    var proot = twin.ActivePageRoot!;
+                    var ws = proot.GetLogicalDescendants().OfType<Border>().First(b => b.Name == "prog-workspace");
+                    var top = ws.TranslatePoint(new Point(0, 0), twin)?.Y ?? double.NaN;
+                    var bandButtons = proot.GetLogicalDescendants().OfType<Control>().Where(c => c.Name is "prog-ribbon" or "prog-toolbar").SelectMany(c => c.GetLogicalDescendants().OfType<Button>()).Count(b => b.IsEffectivelyVisible && Avalonia.VisualTree.VisualExtensions.IsAttachedToVisualTree(b));
+                    var menuItems = twin.ActiveMenuBar() is { Tag: IEnumerable<Trendo.Core.Programs.MenuTop> m } ? m.SelectMany(t => Trendo.Core.Programs.ProgramMenu.Flat(t.Items)).Count(c => !c.IsSeparator) : 0;
+                    var befunde = twin.HeadAudit().Where(b => !b.Contains("Hinweis in der Kopfzeile fehlt")).ToList(); // der flüchtige Hinweis „Vorlage … geöffnet.“ ist nach 4 s weg – das ist gewollt
+                    lines.Add($"{name}.png\t{top:0}\t{ws.Bounds.Height:0}\t{bandButtons}\t{menuItems}\t{(befunde.Count == 0 ? "keine" : string.Join(" | ", befunde))}");
+                    twin.CaptureRenderedFrame()?.Save(Path.Combine(t22Dir, name + ".png"));
+                    twin.ProgramClose(key, 0); TSettle();
+                }
+        twin.Close();
+        try { Directory.Delete(ar, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.Error.WriteLine($"Prüfordner bleibt liegen ({ar}): {e.Message}"); }
+    }
+    File.WriteAllLines(Path.Combine(t22Dir, "messung.tsv"), lines);
+    Console.WriteLine($"OK {lines.Count - 1} Bilder → {t22Dir}");
+    return;
+}
 if (Environment.GetEnvironmentVariable("TRENDO_LOGO") is { Length: > 0 } logoDir) // Logo C „Gold-Orbit“: Emblem aus der Vorlage, PNGs und trendo.ico
 {
     Directory.CreateDirectory(logoDir);

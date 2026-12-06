@@ -214,6 +214,7 @@ public class T0782Lernen_Ui : T0782ProfilUiTest
         new UserSettings { Child = true, Name = "Kind" }.Save(kroot);
         var core = new TrendoCore(kroot, new InMemorySecretStore(), new FakeLauncher(), offline: false);
         var k = new MainWindow(core, new AppOptions(kroot, null, 0, false, Isolated: true), new Probe("browser"));
+        k.ProgramBand = true; // T-0822: wie Ui.Open – Cmd klickt den echten Knopf der Knopfleiste; Standard „aus“ prüft T0822Menueleiste_Ui
         k.Show(); Settle();
         try
         {

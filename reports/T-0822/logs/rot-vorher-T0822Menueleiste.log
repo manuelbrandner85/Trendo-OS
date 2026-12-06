@@ -1,0 +1,283 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0822: über alle Hüllen-Programme und alle drei Stufen – jeder Knopf der (unsichtbaren) Knopfleiste steht in der Menüleiste, jeder Menüeintrag hat eine Wirkung, je Ansicht höchstens ein sichtbarer goldener Knopf [FAIL]
+      agenten-bauen-programm/einfach: Knopfleiste sichtbar
+agenten-bauen-programm/einfach: kein sichtbarer erster Schritt
+animation-programm/einfach: Knopfleiste sichtbar
+architektur/einfach: Knopfleiste sichtbar
+architektur/einfach: kein sichtbarer erster Schritt
+bewerbung-programm/einfach: Knopfleiste sichtbar
+bild/einfach: Knopfleiste sichtbar
+bild-ki-programm/einfach: Knopfleiste sichtbar
+bilder-erkennen-programm/einfach: Knopfleiste sichtbar
+buch-programm/einfach: Knopfleiste sichtbar
+buch-programm/einfach: kein sichtbarer erster Schritt
+cnc/einfach: Knopfleiste sichtbar
+cnc/einfach: kein sichtbarer erster Schritt
+code-ki-programm/einfach: Knopfleiste sichtbar
+code-ki-programm/einfach: kein sichtbarer erster Schritt
+comic-programm/einfach: Knopfleiste sichtbar
+elektronik/einfach: Knopfleiste sichtbar
+elektronik/einfach: kein sichtbarer erster Schritt
+film-programm/einfach: Knopfleiste sichtbar
+film-programm/einfach: kein sichtbarer erster Schritt
+flyer-programm/einfach: Knopfleiste sichtbar
+formulare-programm/einfach: Knopfleiste sichtbar
+fotos-verwalten-programm/einfach: Knopfleiste sichtbar
+fotos-verwalten-programm/einfach: kein sichtbarer erster Schritt
+karten/einfach: Knopfleiste sichtbar
+karten/einfach: kein sichtbarer erster Schritt
+karten-programm/einfach: Knopfleiste sichtbar
+ki-trainieren-programm/einfach: Knopfleiste sichtbar
+ki-trainieren-programm/einfach: kein sichtbarer erster Schritt
+konsole-programm/einfach: Knopfleiste sichtbar
+kuenstler-programm/einfach: Knopfleiste sichtbar
+kuenstler-programm/einfach: kein sichtbarer erster Schritt
+kurse-programm/einfach: Knopfleiste sichtbar
+logo-programm/einfach: Knopfleiste sichtbar
+mahnungen-programm/einfach: Knopfleiste sichtbar
+mathe-helfer-programm/einfach: Knopfleiste sichtbar
+mathe-helfer-programm/einfach: kein sichtbarer erster Schritt
+mode-programm/einfach: Knopfleiste sichtbar
+mode-programm/einfach: kein sichtbarer erster Schritt
+modelle-vergleichen-programm/einfach: Knopfleiste sichtbar
+modelle-vergleichen-programm/einfach: kein sichtbarer erster Schritt
+nachhilfe-programm/einfach: Knopfleiste sichtbar
+naturwissenschaft-programm/einfach: Knopfleiste sichtbar
+naturwissenschaft-programm/einfach: kein sichtbarer erster Schritt
+newsletter-programm/einfach: Knopfleiste sichtbar
+pdf-werkstatt-programm/einfach: Knopfleiste sichtbar
+pod-programm/einfach: Knopfleiste sichtbar
+pod-programm/einfach: kein sichtbarer erster Schritt
+podcast-programm/einfach: Knopfleiste sichtbar
+praesentation-gestalten-programm/einfach: Knopfleiste sichtbar
+preise-programm/einfach: Knopfleiste sichtbar
+produktfoto-programm/einfach: Knopfleiste sichtbar
+programmieren-lernen-programm/einfach: Knopfleiste sichtbar
+punktwolke/einfach: Knopfleiste sichtbar
+quellen-programm/einfach: Knopfleiste sichtbar
+quellen-programm/einfach: kein sichtbarer erster Schritt
+quiz-programm/einfach: Knopfleiste sichtbar
+referate-programm/einfach: Knopfleiste sichtbar
+rezepte-programm/einfach: Knopfleiste sichtbar
+scannen-programm/einfach: Knopfleiste sichtbar
+schnitt/einfach: Knopfleiste sichtbar
+social-programm/einfach: Knopfleiste sichtbar
+spesen-programm/einfach: Knopfleiste sichtbar
+spiele-programm/einfach: Knopfleiste sichtbar
+spiele-programm/einfach: kein sichtbarer erster Schritt
+stammbaum-programm/einfach: Knopfleiste sichtbar
+tagesplaner-programm/einfach: Knopfleiste sichtbar
+technik/einfach: Knopfleiste sichtbar
+technik/einfach: kein sichtbarer erster Schritt
+terminbuchung-programm/einfach: Knopfleiste sichtbar
+ton/einfach: Knopfleiste sichtbar
+verkaufsseite-programm/einfach: Knopfleiste sichtbar
+vertraege-programm/einfach: Knopfleiste sichtbar
+video-ki-programm/einfach: Knopfleiste sichtbar
+video-ki-programm/einfach: kein sichtbarer erster Schritt
+wissenschaft/einfach: Knopfleiste sichtbar
+wissenschaft/einfach: kein sichtbarer erster Schritt
+zeitleisten-programm/einfach: Knopfleiste sichtbar
+zusammenfassen-programm/einfach: Knopfleiste sichtbar
+zusammenfassen-programm/einfach: kein sichtbarer erster Schritt
+agenten-bauen-programm/erweitert: Knopfleiste sichtbar
+agenten-bauen-programm/erweitert: kein sichtbarer erster Schritt
+animation-programm/erweitert: Knopfleiste sichtbar
+architektur/erweitert: Knopfleiste sichtbar
+architektur/erweitert: kein sichtbarer erster Schritt
+bewerbung-programm/erweitert: Knopfleiste sichtbar
+bild/erweitert: Knopfleiste sichtbar
+bild-ki-programm/erweitert: Knopfleiste sichtbar
+bilder-erkennen-programm/erweitert: Knopfleiste sichtbar
+buch-programm/erweitert: Knopfleiste sichtbar
+buch-programm/erweitert: kein sichtbarer erster Schritt
+cnc/erweitert: Knopfleiste sichtbar
+cnc/erweitert: kein sichtbarer erster Schritt
+code-ki-programm/erweitert: Knopfleiste sichtbar
+code-ki-programm/erweitert: kein sichtbarer erster Schritt
+comic-programm/erweitert: Knopfleiste sichtbar
+elektronik/erweitert: Knopfleiste sichtbar
+elektronik/erweitert: kein sichtbarer erster Schritt
+film-programm/erweitert: Knopfleiste sichtbar
+film-programm/erweitert: kein sichtbarer erster Schritt
+flyer-programm/erweitert: Knopfleiste sichtbar
+formulare-programm/erweitert: Knopfleiste sichtbar
+fotos-verwalten-programm/erweitert: Knopfleiste sichtbar
+fotos-verwalten-programm/erweitert: kein sichtbarer erster Schritt
+karten/erweitert: Knopfleiste sichtbar
+karten/erweitert: kein sichtbarer erster Schritt
+karten-programm/erweitert: Knopfleiste sichtbar
+karten-programm/erweitert: kein sichtbarer erster Schritt
+ki-trainieren-programm/erweitert: Knopfleiste sichtbar
+ki-trainieren-programm/erweitert: kein sichtbarer erster Schritt
+konsole-programm/erweitert: Knopfleiste sichtbar
+kuenstler-programm/erweitert: Knopfleiste sichtbar
+kuenstler-programm/erweitert: kein sichtbarer erster Schritt
+kurse-programm/erweitert: Knopfleiste sichtbar
+logo-programm/erweitert: Knopfleiste sichtbar
+logo-programm/erweitert: kein sichtbarer erster Schritt
+mahnungen-programm/erweitert: Knopfleiste sichtbar
+mathe-helfer-programm/erweitert: Knopfleiste sichtbar
+mathe-helfer-programm/erweitert: kein sichtbarer erster Schritt
+mode-programm/erweitert: Knopfleiste sichtbar
+mode-programm/erweitert: kein sichtbarer erster Schritt
+modelle-vergleichen-programm/erweitert: Knopfleiste sichtbar
+modelle-vergleichen-programm/erweitert: kein sichtbarer erster Schritt
+nachhilfe-programm/erweitert: Knopfleiste sichtbar
+naturwissenschaft-programm/erweitert: Knopfleiste sichtbar
+naturwissenschaft-programm/erweitert: kein sichtbarer erster Schritt
+newsletter-programm/erweitert: Knopfleiste sichtbar
+pdf-werkstatt-programm/erweitert: Knopfleiste sichtbar
+pod-programm/erweitert: Knopfleiste sichtbar
+pod-programm/erweitert: kein sichtbarer erster Schritt
+podcast-programm/erweitert: Knopfleiste sichtbar
+praesentation-gestalten-programm/erweitert: Knopfleiste sichtbar
+preise-programm/erweitert: Knopfleiste sichtbar
+produktfoto-programm/erweitert: Knopfleiste sichtbar
+programmieren-lernen-programm/erweitert: Knopfleiste sichtbar
+punktwolke/erweitert: Knopfleiste sichtbar
+quellen-programm/erweitert: Knopfleiste sichtbar
+quellen-programm/erweitert: kein sichtbarer erster Schritt
+quiz-programm/erweitert: Knopfleiste sichtbar
+referate-programm/erweitert: Knopfleiste sichtbar
+rezepte-programm/erweitert: Knopfleiste sichtbar
+scannen-programm/erweitert: Knopfleiste sichtbar
+schnitt/erweitert: Knopfleiste sichtbar
+social-programm/erweitert: Knopfleiste sichtbar
+spesen-programm/erweitert: Knopfleiste sichtbar
+spiele-programm/erweitert: Knopfleiste sichtbar
+spiele-programm/erweitert: kein sichtbarer erster Schritt
+stammbaum-programm/erweitert: Knopfleiste sichtbar
+tagesplaner-programm/erweitert: Knopfleiste sichtbar
+technik/erweitert: Knopfleiste sichtbar
+technik/erweitert: kein sichtbarer erster Schritt
+terminbuchung-programm/erweitert: Knopfleiste sichtbar
+ton/erweitert: Knopfleiste sichtbar
+verkaufsseite-programm/erweitert: Knopfleiste sichtbar
+vertraege-programm/erweitert: Knopfleiste sichtbar
+video-ki-programm/erweitert: Knopfleiste sichtbar
+video-ki-programm/erweitert: kein sichtbarer erster Schritt
+wissenschaft/erweitert: Knopfleiste sichtbar
+wissenschaft/erweitert: kein sichtbarer erster Schritt
+zeitleisten-programm/erweitert: Knopfleiste sichtbar
+zusammenfassen-programm/erweitert: Knopfleiste sichtbar
+zusammenfassen-programm/erweitert: kein sichtbarer erster Schritt
+agenten-bauen-programm/profi: Knopfleiste sichtbar
+agenten-bauen-programm/profi: kein sichtbarer erster Schritt
+animation-programm/profi: Knopfleiste sichtbar
+architektur/profi: Knopfleiste sichtbar
+architektur/profi: kein sichtbarer erster Schritt
+bewerbung-programm/profi: Knopfleiste sichtbar
+bild/profi: Knopfleiste sichtbar
+bild-ki-programm/profi: Knopfleiste sichtbar
+bilder-erkennen-programm/profi: Knopfleiste sichtbar
+buch-programm/profi: Knopfleiste sichtbar
+buch-programm/profi: kein sichtbarer erster Schritt
+cnc/profi: Knopfleiste sichtbar
+cnc/profi: kein sichtbarer erster Schritt
+code-ki-programm/profi: Knopfleiste sichtbar
+code-ki-programm/profi: kein sichtbarer erster Schritt
+comic-programm/profi: Knopfleiste sichtbar
+elektronik/profi: Knopfleiste sichtbar
+elektronik/profi: kein sichtbarer erster Schritt
+film-programm/profi: Knopfleiste sichtbar
+film-programm/profi: kein sichtbarer erster Schritt
+flyer-programm/profi: Knopfleiste sichtbar
+formulare-programm/profi: Knopfleiste sichtbar
+fotos-verwalten-programm/profi: Knopfleiste sichtbar
+fotos-verwalten-programm/profi: kein sichtbarer erster Schritt
+karten/profi: Knopfleiste sichtbar
+karten/profi: kein sichtbarer erster Schritt
+karten-programm/profi: Knopfleiste sichtbar
+karten-programm/profi: kein sichtbarer erster Schritt
+ki-trainieren-programm/profi: Knopfleiste sichtbar
+ki-trainieren-programm/profi: kein sichtbarer erster Schritt
+konsole-programm/profi: Knopfleiste sichtbar
+kuenstler-programm/profi: Knopfleiste sichtbar
+kuenstler-programm/profi: kein sichtbarer erster Schritt
+kurse-programm/profi: Knopfleiste sichtbar
+logo-programm/profi: Knopfleiste sichtbar
+logo-programm/profi: kein sichtbarer erster Schritt
+mahnungen-programm/profi: Knopfleiste sichtbar
+mathe-helfer-programm/profi: Knopfleiste sichtbar
+mathe-helfer-programm/profi: kein sichtbarer erster Schritt
+mode-programm/profi: Knopfleiste sichtbar
+mode-programm/profi: kein sichtbarer erster Schritt
+modelle-vergleichen-programm/profi: Knopfleiste sichtbar
+modelle-vergleichen-programm/profi: kein sichtbarer erster Schritt
+nachhilfe-programm/profi: Knopfleiste sichtbar
+naturwissenschaft-programm/profi: Knopfleiste sichtbar
+naturwissenschaft-programm/profi: kein sichtbarer erster Schritt
+newsletter-programm/profi: Knopfleiste sichtbar
+pdf-werkstatt-programm/profi: Knopfleiste sichtbar
+pod-programm/profi: Knopfleiste sichtbar
+pod-programm/profi: kein sichtbarer erster Schritt
+podcast-programm/profi: Knopfleiste sichtbar
+praesentation-gestalten-programm/profi: Knopfleiste sichtbar
+preise-programm/profi: Knopfleiste sichtbar
+produktfoto-programm/profi: Knopfleiste sichtbar
+programmieren-lernen-programm/profi: Knopfleiste sichtbar
+punktwolke/profi: Knopfleiste sichtbar
+quellen-programm/profi: Knopfleiste sichtbar
+quellen-programm/profi: kein sichtbarer erster Schritt
+quiz-programm/profi: Knopfleiste sichtbar
+referate-programm/profi: Knopfleiste sichtbar
+rezepte-programm/profi: Knopfleiste sichtbar
+scannen-programm/profi: Knopfleiste sichtbar
+schnitt/profi: Knopfleiste sichtbar
+social-programm/profi: Knopfleiste sichtbar
+spesen-programm/profi: Knopfleiste sichtbar
+spiele-programm/profi: Knopfleiste sichtbar
+spiele-programm/profi: kein sichtbarer erster Schritt
+stammbaum-programm/profi: Knopfleiste sichtbar
+tagesplaner-programm/profi: Knopfleiste sichtbar
+technik/profi: Knopfleiste sichtbar
+technik/profi: kein sichtbarer erster Schritt
+terminbuchung-programm/profi: Knopfleiste sichtbar
+ton/profi: Knopfleiste sichtbar
+verkaufsseite-programm/profi: Knopfleiste sichtbar
+vertraege-programm/profi: Knopfleiste sichtbar
+video-ki-programm/profi: Knopfleiste sichtbar
+video-ki-programm/profi: kein sichtbarer erster Schritt
+wissenschaft/profi: Knopfleiste sichtbar
+wissenschaft/profi: kein sichtbarer erster Schritt
+zeitleisten-programm/profi: Knopfleiste sichtbar
+zusammenfassen-programm/profi: Knopfleiste sichtbar
+zusammenfassen-programm/profi: kein sichtbarer erster Schritt
+      Stack Trace:
+        tests\Trendo.App.Tests\T0822MenueleisteUiTests.cs(193,0): at Trendo.App.Tests.T0822Menueleiste_Ui.Every_band_command_is_in_the_menu_for_all_programs()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+      Output:
+        174 Ansichten, 3966 Knöpfe der Knopfleiste mit der Menüleiste abgeglichen
+    T-0822: Bedienstile ohne Knopfleiste – Windows: Menüleiste, keine Knopfzeile; Mac: Befehle in der globalen Menüleiste, keine Werkzeugzeile; GNOME: Kopfleiste mit ☰, keine Werkzeugzeile – Menüeinträge lösen dieselben Befehle aus [FAIL]
+      Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stack Trace:
+        tests\Trendo.App.Tests\T0822MenueleisteUiTests.cs(273,0): at Trendo.App.Tests.T0822Menueleiste_Ui.Os_styles_without_band()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0822: Menüband standardmäßig unsichtbar, alle Befehle in der Menüleiste, Umschalter wirkt und wird gemerkt [FAIL]
+      Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stack Trace:
+        tests\Trendo.App.Tests\T0822MenueleisteUiTests.cs(85,0): at Trendo.App.Tests.T0822Menueleiste_Ui.Band_off_by_default_menu_has_all_toggle_remembered()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0822: ohne Knopfleiste – Hauptschritt in der Kopfzeile löst denselben Befehl aus wie der Menüeintrag, „Jetzt einrichten“ steht als Hinweiszeile und im Menü, Verlauf und Projektdaten öffnen aus dem Menü, Claude darf die Befehle weiter bedienen [FAIL]
+      System.NullReferenceException : Object reference not set to an instance of an object.
+      Stack Trace:
+        tests\Trendo.App.Tests\T0822MenueleisteUiTests.cs(210,0): at Trendo.App.Tests.T0822Menueleiste_Ui.Main_step_blocker_flyouts_and_claude_without_band()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Finished:    Trendo.App.Tests (ID = '9c32dec51b54c348aad73289b36d9dbf2f60fa8c596751ff3c70490790b997ba')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 4, Errors: 0, Failed: 4, Skipped: 0, Not Run: 0, Time: 128,303s

@@ -87,14 +87,18 @@ public partial class MainWindow
     /// <summary>T-0802: sichtbar heißt – das Element und alle logischen Eltern sind sichtbar (eine ausgeblendete Elternfläche blendet auch ihre Knöpfe aus).
     /// Korrekturrunde 1 (M1): auch ein eingeklappter Expander und ein nicht gewählter Reiter (TabItem) blenden ihren Inhalt aus – sie setzen kein
     /// IsVisible. Hängt das Element im visuellen Baum, muss es außerdem wirklich sichtbar sein (IsEffectivelyVisible).</summary>
+    /// <remarks>T-0822: Die ausgeschaltete Knopfleiste (<see cref="BandOffClass"/>) zählt nicht als ausgeblendet – ihre Befehle stehen in der Menüleiste und
+    /// bleiben für Claude und die Menü-Spiegel der Bedienstile bedienbar. Ausgeblendete Knöpfe innerhalb der Leiste bleiben ausgeblendet.</remarks>
     public static bool ClaudeSichtbar(Control c)
     {
+        var band = false;
         foreach (var a in c.GetSelfAndLogicalAncestors().OfType<Control>())
         {
+            if (!ReferenceEquals(a, c) && a.Classes.Contains(BandOffClass)) { band = true; continue; }
             if (!a.IsVisible) return false;
             if (!ReferenceEquals(a, c) && a is Expander { IsExpanded: false } or TabItem { IsSelected: false }) return false;
         }
-        return !c.IsAttachedToVisualTree() || c.IsEffectivelyVisible;
+        return band || !c.IsAttachedToVisualTree() || c.IsEffectivelyVisible;
     }
 
     /// <summary>T-0802: bedienbar heißt – sichtbar (<see cref="ClaudeSichtbar"/>), selbst und alle logischen Eltern nicht gesperrt; ein Menüeintrag, der im

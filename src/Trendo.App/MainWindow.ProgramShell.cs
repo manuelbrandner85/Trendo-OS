@@ -1,4 +1,5 @@
 using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
 using Avalonia.Platform.Storage;
 using System.Text.Json.Nodes;
 using Avalonia;
@@ -729,8 +730,9 @@ public partial class MainWindow
             // lange Ergebnisse und Fehler bleiben eine gut lesbare Karte; kurze Hinweise („Vorlage … geöffnet.“) stehen in der Kopfzeile
             var asCard = msg is not null && errCard is null && !spec.FillHeight && (isErr || msg.Length > 140 || msg.Contains('\n'));
             // T-0710: die Menüleiste steht in der Kopfzeile (keine zusätzliche Zeile – die Arbeitsfläche bleibt im oberen Drittel); im Windows-Stil steht sie im Kopf des Stils
-            var head = ProgramHead(spec, d, docs, parts.Tabs, errCard is null && !asCard ? msg : null, isErr, OsStyle ? null : MenuBarOf(menus));
+            var head = ProgramHead(spec, d, docs, parts.Tabs, errCard is null && !asCard ? msg : null, isErr, OsStyle ? null : MenuBarOf(menus), parts.Next);
             if (errCard is not null) cards.Add(errCard); else if (asCard) cards.Add(ResultCard(msg!));
+            if (parts.Notice is { } notice) cards.Add(notice); // T-0822: „… fehlt – Jetzt einrichten“ direkt über der Arbeitsfläche
             if (spec.FillHeight)
             {
                 // Kopf (Zeile, Karten, Menüband) fest, darunter Arbeitsfläche + Eigenschaften in voller Höhe, Statusleiste unten
@@ -781,7 +783,7 @@ public partial class MainWindow
     }
 
     /// <summary>T-0686 (V-01, V-08): die eine Kopfzeile eines offenen Dokuments – Programmname · Dokumenttitel (änderbar) · Reiter · kurzer Hinweis · Speicherstand · „Mehr Werkzeuge“ bzw. Stufenwahl · „?“.</summary>
-    Control ProgramHead(ProgramSpec spec, ProgramDocument d, List<ProgramDocument> docs, Panel? tabs, string? msg, bool msgIsError, Control? menuBar = null)
+    Control ProgramHead(ProgramSpec spec, ProgramDocument d, List<ProgramDocument> docs, Panel? tabs, string? msg, bool msgIsError, Control? menuBar = null, Button? next = null)
     {
         var key = spec.Key;
         var name = new TextBlock { Name = "prog-name", Text = spec.Title, Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0) };
@@ -805,7 +807,10 @@ public partial class MainWindow
 
         // T-0710: Spalte 0 = Menüleiste (Datei · Bearbeiten · …), dann Name, Titel, Reiter, Hinweis, Speicherstand, Stufe/Hilfe – eine Zeile
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*,Auto,Auto"), ColumnSpacing = 10, RowDefinitions = new RowDefinitions("Auto") };
-        if (menuBar is not null) grid.Children.Add(menuBar);
+        // T-0822: ohne Knopfleiste steht die Menüleiste wie in Windows-Programmen in einer eigenen Zeile über voller Breite – alle Menüs sichtbar, nichts unter „…“;
+        // mit Knopfleiste bleibt sie in der Kopfzeile (T-0710: eine Zeile)
+        var menuOwnRow = menuBar is not null && !ProgramBand;
+        if (menuBar is not null && !menuOwnRow) grid.Children.Add(menuBar);
         grid.Children.Add(Pos(name, 1)); grid.Children.Add(Pos(title, 2));
         if (tabs is not null)
         {
@@ -835,7 +840,8 @@ public partial class MainWindow
                 }, PassingNoteTime);
             }
         }
-        grid.Children.Add(Pos(save, 5));
+        // T-0822: ohne Knopfleiste steht der Hauptschritt des Programms hier – vor dem Speicherstand, in derselben Zeile
+        grid.Children.Add(Pos(next is null ? save : new StackPanel { Name = "prog-head-actions", Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center, Children = { next, save } }, 5));
         if (IsSimple && _simpleToolsOpen.Contains(key))
         {
             // T-0801 (Befund T-0787): in „Einfach“ nach „Mehr Werkzeuge“ war die eine Zeile voll – „Professionell“ ragte bei 1600 px rechts aus dem Fenster
@@ -847,6 +853,14 @@ public partial class MainWindow
             grid.Children.Add(stufe);
         }
         else grid.Children.Add(Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { LevelArea(key), help } }, 6));
+        if (menuOwnRow && menuBar is Menu own)
+        {
+            own.HorizontalAlignment = HorizontalAlignment.Left; own.Margin = new Thickness(0, 0, 0, 2);
+            var rows = new StackPanel { Name = "prog-head-rows", Spacing = 2, Children = { own, grid } };
+            void FitOwn() { if (rows.Bounds.Width > 0) MenuBarFit(own, rows.Bounds.Width - 4); }
+            rows.SizeChanged += (_, _) => Trendo.App.UiThread.Post(FitOwn, DispatcherPriority.Background);
+            return new Border { Name = "prog-band", BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(2, 0, 2, 6), Child = rows };
+        }
         if (menuBar is Menu mb) MenuBarFitIn(grid, mb);
         return new Border { Name = "prog-band", BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(2, 0, 2, 6), Child = grid };
     }
@@ -931,7 +945,7 @@ public partial class MainWindow
             switch (c)
             {
                 case TextBlock { Name: "prog-dirty" } tb: tb.Text = SaveStateText(d, key); break;
-                case Button { Name: "prog-save-now" } b: b.IsVisible = SaveByHand(d, key) && !IsSimple; break; // T-0816c2 (E2): in „Einfach“ steht „Speichern“ direkt im Menüband
+                case Button { Name: "prog-save-now" } b: b.IsVisible = SaveByHand(d, key) && (!IsSimple || !ProgramBand); break; // T-0816c2 (E2): in „Einfach“ steht „Speichern“ direkt im Menüband – T-0822: nur, wenn die Knopfleiste an ist
                 case TextBlock { Name: "prog-saved" } f: f.Text = d.Path is null ? "" : Path.GetFileName(d.Path); ToolTip.SetTip(f, d.Path); break;
             }
     }
@@ -959,7 +973,9 @@ public partial class MainWindow
         var gold = root.GetLogicalDescendants().OfType<Button>().Where(IsGold).ToList();
         static bool Inside(Button b) => b.GetLogicalAncestors().OfType<Control>().Any(c => c.Name is "prog-workspace" or "prog-properties" or "prog-bottom" or "prog-tools-panel" or "prog-level");
         // T-0700: ohne Hauptbefehl im Menüband bleibt die Hauptaktion der Arbeitsfläche golden, wenn das Programm sie mit der Klasse „haupt“ kennzeichnet (z. B. „Spielen“)
-        var keep = gold.FirstOrDefault(b => b.Name == "prog-first-step") ?? gold.FirstOrDefault(b => !Inside(b)) ?? gold.FirstOrDefault(b => b.Classes.Contains("haupt") && b.IsVisible);
+        // T-0822: Knöpfe der ausgeschalteten Knopfleiste sieht niemand – golden bleibt dann eine Rückfrage-Karte, „Jetzt einrichten“ oder der Hauptschritt in der Kopfzeile („prog-next“)
+        var keep = gold.FirstOrDefault(b => b.Name == "prog-first-step") ?? gold.FirstOrDefault(b => !Inside(b) && b.Name != "prog-next" && !InBandOff(b)) ?? gold.FirstOrDefault(b => b.Name == "prog-next")
+            ?? gold.FirstOrDefault(b => b.Classes.Contains("haupt") && b.IsVisible);
         foreach (var b in gold) if (!ReferenceEquals(b, keep)) QuietGold(b);
         // die Akzentklasse (Fluent-Akzent) wird zur goldenen Fläche – keine Klasse „accent“ mehr in der Hülle
         if (keep is not null && keep.Classes.Contains("accent")) { keep.Classes.Remove("accent"); keep.Background = Accent; keep.Foreground = OnAccent; }
@@ -1219,7 +1235,7 @@ public partial class MainWindow
     }
 
     /// <summary>V2/V9: Reiter, Menüband, Arbeitsfläche, Eigenschaften, Statusleiste. <c>Tabs</c> ist null, wenn der Bedienstil (Windows, Mac, GNOME) die Reiter selbst in seinen Kopf setzt.</summary>
-    private (Panel? Tabs, Control Top, Control Grid, Control Status, List<MenuTop> Menus) ProgramWorkParts(ProgramSpec spec, ProgramDocument d, List<ProgramDocument> docs)
+    private (Panel? Tabs, Control Top, Control Grid, Control Status, List<MenuTop> Menus, Button? Next, Control? Notice) ProgramWorkParts(ProgramSpec spec, ProgramDocument d, List<ProgramDocument> docs)
     {
         var key = spec.Key;
         // T-0710: die Handler der Datei- und Bearbeiten-Befehle – Knöpfe, Menüleiste und Tastenkürzel rufen genau diese (keine zweite Befehlslogik)
@@ -1304,6 +1320,10 @@ public partial class MainWindow
         var level = ProgramLevel;
         var blocker = spec.Blocker?.Invoke(d); // V-09: fehlt etwas, ist „Jetzt einrichten“ der nächste Schritt (golden), die Hauptaktion bleibt bedienbar, aber ruhig
         if (blocker is not null) goldGiven = true;
+        // T-0822 (Wunsch 06.12.2026 „oben nur die Leisten wie bei Windows“): die Knopfleiste ist standardmäßig aus. Sie bleibt im Baum (Befehle, Kürzel, Claude),
+        // ist aber unsichtbar; der Hauptschritt steht dann als ein Knopf in der Kopfzeile, „… fehlt – Jetzt einrichten“ als Hinweiszeile über der Arbeitsfläche.
+        var band = ProgramBand;
+        ProgramCmd? mainCmd = null;
         foreach (var (g, cmds) in spec.Ribbon)
         {
             if (!UserLevel.Shows(level, spec.GroupLevels.GetValueOrDefault(g))) continue;
@@ -1313,12 +1333,41 @@ public partial class MainWindow
                 var cb = RBtn("prog-cmd-" + c.Name, c.Label, CmdRun(c), c.Primary && !goldGiven && (goldGiven = true), c.Tip);
                 if (c.Name == blocker?.Replaces) cb.Tag = SimpleIntoMore; // tut dasselbe wie „Jetzt einrichten“ – in „Einfach“ unter „Mehr“ statt doppelt im Menüband
                 shown.Add(cb);
-                if (c.Primary && blocker is not null && !shown.Any(x => x.Name == "prog-blocker")) shown.Add(BlockerChip("prog-blocker", blocker));
+                if (c.Primary) mainCmd ??= c;
+                if (c.Primary && blocker is not null && band && !shown.Any(x => x.Name == "prog-blocker")) shown.Add(BlockerChip("prog-blocker", blocker));
             }
             if (shown.Count > 0) groups.Add((g, shown));
         }
+        var mainExport = mainCmd is null ? spec.Exports.FirstOrDefault(x => x.Name == spec.PrimaryExport) : null;
         if (spec.Exports.Count > 0)
             groups.Add(("Exportieren", spec.Exports.Where((x, i) => level != UserLevel.Einfach || i < spec.SimpleExports || x.Name == spec.PrimaryExport).Select(x => (Control)RBtn("prog-export-" + x.Name, x.Label, ExportRun(x), x.Name == spec.PrimaryExport && !goldGiven && (goldGiven = true))).ToList()));
+        // T-0822: ohne Knopfleiste bleibt der Hauptschritt sichtbar – ein Knopf in der Kopfzeile (derselbe Handler wie im Menü), golden, solange nichts einzurichten ist
+        Button? next = null;
+        // ohne Hauptaktion: der erste Befehl, den „Einfach“ direkt zeigen würde (Vorrang-Liste, sonst Reihenfolge) – ruhig, nicht golden; so bleibt keine Seite ohne Hinweis, wie man anfängt
+        var quietMain = false;
+        if (!band && mainCmd is null && mainExport is null)
+        {
+            var prefer = spec.SimplePrefer?.ToList() ?? [];
+            mainCmd = spec.Ribbon.Where(g => UserLevel.Shows(level, spec.GroupLevels.GetValueOrDefault(g.Item1))).SelectMany(g => g.Item2)
+                .Where(c => UserLevel.Shows(level, spec.LevelOf(c)) && c.Name != blocker?.Replaces)
+                .OrderBy(c => prefer.IndexOf(c.Name) is var i && i >= 0 ? i : int.MaxValue).FirstOrDefault();
+            if (mainCmd is null) mainExport = spec.Exports.FirstOrDefault();
+            quietMain = true;
+        }
+        if (!band && (mainCmd is not null || mainExport is not null))
+        {
+            var label = RibbonKey(mainCmd?.Label ?? mainExport!.Label).Label;
+            var goldNext = blocker is null && !quietMain;
+            next = new Button { Name = "prog-next", Content = PlainWords.For(level, label), FontSize = 12, Padding = new Thickness(10, 2), MinHeight = 0, CornerRadius = new CornerRadius(8), VerticalAlignment = VerticalAlignment.Center,
+                Background = goldNext ? Accent : Brushes.Transparent, Foreground = goldNext ? OnAccent : Text, BorderBrush = Edge, BorderThickness = new Thickness(goldNext ? 0 : 1) };
+            ToolTip.SetTip(next, (mainCmd?.Tip ?? label) + " – alle weiteren Befehle stehen oben in der Menüleiste");
+            Avalonia.Automation.AutomationProperties.SetName(next, label);
+            var run = mainCmd is not null ? CmdRun(mainCmd) : ExportRun(mainExport!);
+            next.Click += (_, _) => run();
+        }
+        // T-0822: „… fehlt – Jetzt einrichten“ als Hinweiszeile (wie die Meldungsleiste in Office), nicht im unsichtbaren Menüband
+        Control? notice = null;
+        if (!band && blocker is not null) { notice = BlockerChip("prog-blocker", blocker); notice.HorizontalAlignment = HorizontalAlignment.Left; notice.Margin = new Thickness(0); }
         var pro = level == UserLevel.Profi ? ProTools(spec, d) : [];
         if (pro.Count > 0) groups.Add(("Profi", pro));
         var help = new List<Control>();
@@ -1331,14 +1380,14 @@ public partial class MainWindow
             foreach (var fb in free.Children.OfType<Button>().ToList()) { free.Children.Remove(fb); fb.Padding = new Thickness(12, 6); fb.Background = Brushes.Transparent; fb.BorderBrush = Edge; fb.BorderThickness = new Thickness(1); ToolTip.SetTip(fb, "Freie KI: " + ToolTip.GetTip(fb)); help.Add(fb); }
         groups.Add(("Hilfe", help));
         // T-0710: Menüleiste aus denselben Handlern (vor „Einfach“: dort wandern Knöpfe unter „Mehr“, die Leiste behält alles)
-        var menus = ShellMenus(spec, d, new ShellActs(doNew, doOpen, doSave, doSaveAs, doClose, doUndo, doRedo, CmdRun, ExportRun, VersionRun), help, pro);
+        var menus = ShellMenus(spec, d, new ShellActs(doNew, doOpen, doSave, doSaveAs, doClose, doUndo, doRedo, CmdRun, ExportRun, VersionRun, blocker), help, pro);
         if (level == UserLevel.Einfach && !OsStyle)
         {
             // E2: die Bedienstufe bleibt auch im „Mehr“-Menü wählbar
             groups.Add(("Bedienstufe", [RBtn("prog-stufe-erweitert", "Mehr Werkzeuge (Erweitert)", () => ProgramSetLevel(UserLevel.Erweitert, key)), RBtn("prog-stufe-profi", "Alle Werkzeuge (Professionell)", () => ProgramSetLevel(UserLevel.Profi, key))]));
             groups = SimpleRibbon(groups, spec); // Wunsch 08.11.2026: Wichtigstes sichtbar, alles andere hinter „Mehr“
         }
-        Control? osChrome = OsStyle ? OsProgramChrome(spec, groups, tabs, docs.Count, MenuBarOf(menus)) : null; // Windows-Menüzeile, Mac-Menüleiste, GNOME-Kopfleiste
+        Control? osChrome = OsStyle ? OsProgramChrome(spec, groups, tabs, docs.Count, MenuBarOf(menus), band) : null; // Windows-Menüzeile, Mac-Menüleiste, GNOME-Kopfleiste
         var ribbon = new WrapPanel { Name = osChrome is null ? "prog-ribbon" : "prog-ribbon-trendo" };
         string? lastGroup = null;
         foreach (var (g, items) in osChrome is null ? groups : [])
@@ -1454,9 +1503,10 @@ public partial class MainWindow
                 // V-08 (T-0686): der Speicherstand steht nur noch in der Kopfzeile – hier nur, unter welchem Namen die Datei liegt (Hinweis: voller Pfad)
                 Pos(new TextBlock { Name = "prog-saved", Text = d.Path is null ? "" : Path.GetFileName(d.Path), [ToolTip.TipProperty] = d.Path, Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, 1),
                 Pos(toggles, 2) } } };
-        if (osChrome is not null) return (null, osChrome, grid, status, menus);
+        if (osChrome is not null) return (null, osChrome, grid, status, menus, next, notice);
         Control ribbonHost = DawLook ? new Border { Name = "prog-ribbon-strip", CornerRadius = new CornerRadius(12), Background = DawPanel, BorderBrush = DawEdge, BorderThickness = new Thickness(1), Padding = new Thickness(8, 2, 8, 0), Child = ribbon } : ribbon; // DAW-Werkzeugleiste
-        return (tabs, ribbonHost, grid, status, menus);
+        if (!band) BandOff(ribbonHost);
+        return (tabs, ribbonHost, grid, status, menus, next, notice);
 
         Button RBtn(string name, string label, Action go, bool primary = false, string? tip = null)
         {
@@ -1465,6 +1515,44 @@ public partial class MainWindow
             if (tip is not null) ToolTip.SetTip(b, tip);
             b.Click += (_, _) => go(); return b;
         }
+    }
+
+    // ---------- T-0822: Knopfleiste (Menüband) standardmäßig aus ----------
+    /// <summary>Klasse der ausgeschalteten Knopfleiste: Sie bleibt im Baum (Befehle, Tastenkürzel, Claude, Tests), ist aber unsichtbar.</summary>
+    public const string BandOffClass = "knopfleiste-aus";
+
+    /// <summary>T-0822 (Wunsch 06.12.2026 „oben nur die Leisten wie bei Windows“): Knopfleiste unter der Menüleiste zeigen? Standard aus, gemerkt in den Einstellungen.
+    /// Umschalten über „Ansicht ▸ Knopfleiste anzeigen“; die offene Programmseite wird sofort neu gezeichnet.</summary>
+    public bool ProgramBand
+    {
+        get => _settings.Knopfleiste;
+        set
+        {
+            if (_settings.Knopfleiste == value) return;
+            _settings.Knopfleiste = value; SaveSettings();
+            _core.Audit.Append(Principal.LocalOwner.Name, "program.band", value ? "an" : "aus");
+            if (CurrentView is { } cv && Programs.ContainsKey(cv)) Show(cv);
+        }
+    }
+
+    /// <summary>Knopfleiste ausblenden, ohne sie aus dem Baum zu nehmen.</summary>
+    static void BandOff(Control band) { band.IsVisible = false; band.Classes.Add(BandOffClass); }
+
+    /// <summary>Liegt das Element in der ausgeschalteten Knopfleiste? Dann ist es über die Menüleiste erreichbar und zählt nicht als „ausgeblendet“.</summary>
+    internal static bool InBandOff(Control c) => c.GetSelfAndLogicalAncestors().OfType<Control>().Any(a => a.Classes.Contains(BandOffClass));
+
+    /// <summary>Klappfeld eines Knopfs zeigen – liegt der Knopf in der ausgeschalteten Knopfleiste, erscheint es unter der Menüleiste der Seite
+    /// (sonst am nächsten sichtbaren Elternteil). So öffnen „Verlauf …“, „Projektdaten …“ und Ähnliche auch aus dem Menü.</summary>
+    internal static void ShowFlyoutOf(Button b)
+    {
+        if (b.Flyout is not { } f) return;
+        if (b.IsAttachedToVisualTree() && b.IsEffectivelyVisible) { f.ShowAt(b); return; }
+        if (!b.IsAttachedToVisualTree() && !InBandOff(b)) return; // z. B. Inhalt eines geschlossenen Klappfelds – dort gibt es keinen Anker
+        var anchor = b.GetLogicalAncestors().OfType<Control>().FirstOrDefault(a => a.Name == "prog-root")?.GetLogicalDescendants().OfType<Menu>().FirstOrDefault(m => m.Name == MenuBarName && m.IsEffectivelyVisible) as Control
+            ?? b.GetLogicalAncestors().OfType<Control>().FirstOrDefault(a => a.IsEffectivelyVisible && a.IsAttachedToVisualTree() && a.Bounds.Width > 0);
+        if (anchor is null) return;
+        if (f is Avalonia.Controls.Primitives.PopupFlyoutBase p) p.Placement = PlacementMode.BottomEdgeAlignedLeft;
+        f.ShowAt(anchor);
     }
 
     /// <summary>Rand ein- oder ausklappen (gemerkt je Programm) – Schalter in der Statusleiste und Menü „Ansicht“. In „Einfach“ holt „Eigenschaften“ die eingeklappte Spalte.</summary>

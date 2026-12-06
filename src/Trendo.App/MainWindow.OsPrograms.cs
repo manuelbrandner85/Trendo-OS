@@ -54,7 +54,7 @@ public sealed partial class MainWindow
             {
                 var b = c;
                 // T-0800 Korrekturrunde 2: ein gesperrter oder ausgeblendeter Knopf wird auch über das Menü nicht ausgelöst (vorher: RaiseEvent auch auf gesperrten Knöpfen)
-                Action run = () => { if (!Bedienbar(b)) return; if (b.Flyout is { } f) f.ShowAt(b); else b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); };
+                Action run = () => { if (!Bedienbar(b)) return; if (b.Flyout is not null) ShowFlyoutOf(b); else b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); }; // T-0822: auch aus der ausgeschalteten Knopfleiste
                 mi.Add(new OsMenuItem(b.Name ?? "", CleanLabel(ButtonLabel(b)) + (b.Flyout is not null && !ButtonLabel(b).EndsWith('…') ? " …" : ""), OsShortcut(b.Name ?? ""), run, b));
             }
             if (mi.Count > 0) l.Add((OsGroupName(g), mi));
@@ -103,7 +103,9 @@ public sealed partial class MainWindow
     }
 
     /// <summary>Kopf eines Programms im Stil des Systems; liefert, was über die Arbeitsfläche kommt.</summary>
-    Control OsProgramChrome(ProgramSpec spec, List<(string Group, List<Control> Items)> groups, Control tabs, int docCount, Control? menuBar = null)
+    /// <remarks>T-0822: <paramref name="bandOn"/> = Knopfleiste an. Aus (Standard) bleiben Menüleiste (Windows), globale Menüleiste (Mac) bzw. Kopfleiste mit ☰ (GNOME);
+    /// die Knopfzeile darunter ist unsichtbar, bleibt aber im Baum – ihre Einträge stehen in den Menüs.</remarks>
+    Control OsProgramChrome(ProgramSpec spec, List<(string Group, List<Control> Items)> groups, Control tabs, int docCount, Control? menuBar = null, bool bandOn = true)
     {
         var model = OsMenuModel(groups);
         _osAppMenus[spec.Key] = (spec.Title, model);
@@ -139,6 +141,7 @@ public sealed partial class MainWindow
                 var quick = new StackPanel { Name = "prog-quickaccess", Orientation = Orientation.Horizontal, Spacing = 2, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
                 foreach (var it in file.Concat(help)) { it.Margin = new Thickness(0); Flatten(it); quick.Children.Add(it); }
                 band.Children.Insert(0, quick); if (band.Children.Count > 1) band.Children.Insert(1, Sep(40));
+                if (!bandOn) BandOff(ribbon);
                 return new StackPanel { Children = { menu, tabs, ribbon } };
             }
             case "mac":
@@ -146,8 +149,10 @@ public sealed partial class MainWindow
                 var bar = new StackPanel { Name = "prog-ribbon", Orientation = Orientation.Horizontal, Spacing = 6 };
                 foreach (var (g, items) in groups) { if (bar.Children.Count > 0) bar.Children.Add(new Border { Width = 10 }); bar.Children.Add(Group(g, items, false)); }
                 _ui.Post(RefreshMacMenus);
-                return new StackPanel { Children = { new Border { Name = "prog-toolbar", Padding = new Thickness(8, 6), Background = Brush.Parse(light ? "#FFECECEC" : "#FF2A2A2C"), BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1),
-                    Child = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = bar } }, tabs } };
+                var toolbar = new Border { Name = "prog-toolbar", Padding = new Thickness(8, 6), Background = Brush.Parse(light ? "#FFECECEC" : "#FF2A2A2C"), BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1),
+                    Child = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = bar } };
+                if (!bandOn) BandOff(toolbar); // T-0822: die Befehle stehen in der Menüleiste oben am Bildschirm
+                return new StackPanel { Children = { toolbar, tabs } };
             }
             default: // GNOME
             {
@@ -163,6 +168,8 @@ public sealed partial class MainWindow
                 main.Flyout = fl;
                 var tools = new StackPanel { Name = "prog-ribbon", Orientation = Orientation.Horizontal, Spacing = 4 };
                 foreach (var (g, items) in groups.Where(x => x.Group != "Datei")) { if (tools.Children.Count > 0) tools.Children.Add(Sep(24)); tools.Children.Add(Group(g, items, false)); }
+                var toolRow = new Border { Padding = new Thickness(8, 4), BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Child = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = tools } };
+                if (!bandOn) BandOff(toolRow); // T-0822: Neu, Speichern und ☰ (alle Befehle) bleiben in der Kopfleiste
                 var restFile = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 }; foreach (var f in file) { Flatten(f); restFile.Children.Add(f); }
                 var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = {
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center, Children = { neu ?? new Border(), restFile } },
@@ -170,7 +177,7 @@ public sealed partial class MainWindow
                 return new StackPanel { Children = {
                     new Border { Name = "prog-headerbar", Height = 46, Padding = new Thickness(8, 0), Background = Brush.Parse(light ? "#FFEBEBED" : "#FF2E2E32"), Child = head },
                     tabs,
-                    new Border { Padding = new Thickness(8, 4), BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Child = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = tools } } } };
+                    toolRow } };
             }
         }
     }

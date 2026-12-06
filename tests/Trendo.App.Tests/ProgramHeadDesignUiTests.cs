@@ -48,8 +48,11 @@ public class ProgramHeadDesign_Ui(ITestOutputHelper log)
         try
         {
             Assert.True(MainWindow.Programs.Count >= 30, $"nur {MainWindow.Programs.Count} Hüllen-Programme");
+            // T-0822: in beiden Einstellungen der Knopfleiste – aus (Standard seit 06.12.2026: Hauptschritt „prog-next“ in der Kopfzeile) und an (Hauptbefehl im Menüband)
+            foreach (var band in new[] { false, true })
             foreach (var level in new[] { UserLevel.Einfach, UserLevel.Erweitert })
             {
+                w.ProgramBand = band;
                 w.ProgramSetLevel(level);
                 foreach (var key in Keys)
                 {
@@ -69,14 +72,14 @@ public class ProgramHeadDesign_Ui(ITestOutputHelper log)
                     var firstStep = spec.FirstStep is { } fs && fs.Empty(d);
                     var primary = spec.Ribbon.Where(g => UserLevel.Shows(level, spec.GroupLevels.GetValueOrDefault(g.Group))).SelectMany(g => g.Cmds).FirstOrDefault(c => c.Primary && UserLevel.Shows(level, spec.LevelOf(c)));
                     // T-0700: fehlt ein Werkzeug (V-09), ist „Jetzt einrichten“ golden; ohne Hauptbefehl die Hauptausgabe (PrimaryExport)
-                    var expect = firstStep ? "prog-first-step" : spec.Blocker?.Invoke(d) is not null ? "prog-blocker-setup" : primary is not null ? "prog-cmd-" + primary.Name : spec.PrimaryExport is { } pe ? "prog-export-" + pe : null;
+                    var expect = firstStep ? "prog-first-step" : spec.Blocker?.Invoke(d) is not null ? "prog-blocker-setup" : primary is not null ? (band ? "prog-cmd-" + primary.Name : "prog-next") : spec.PrimaryExport is { } pe ? (band ? "prog-export-" + pe : "prog-next") : null;
                     if (expect is null) { if (gold.Count == 0) none.Add($"{key}/{UserLevel.Id(level)}"); }
                     else if (gold.Count != 1 || gold[0].Name != expect) bad.Add($"{key} Dokument/{UserLevel.Id(level)}: erwartet {expect}, golden ist {string.Join(", ", gold.Select(b => b.Name).DefaultIfEmpty("nichts"))}");
                     w.ProgramClose(key, 0);
                 }
             }
         }
-        finally { w.ProgramSetLevel(UserLevel.Erweitert); w.Close(); }
+        finally { w.ProgramBand = true; w.ProgramSetLevel(UserLevel.Erweitert); w.Close(); }
         log.WriteLine($"{views} Ansichten geprüft; ohne Hauptbefehl (kein goldener Knopf): {string.Join(", ", none)}");
         Assert.Empty(bad);
     }
@@ -92,15 +95,20 @@ public class ProgramHeadDesign_Ui(ITestOutputHelper log)
         try
         {
             w.ProgramSetLevel(UserLevel.Einfach);
+            // T-0822: ohne Knopfleiste (Standard seit 06.12.2026, Hauptschritt in der Kopfzeile) und mit ihr („Ansicht ▸ Knopfleiste anzeigen“)
+            foreach (var band in new[] { false, true })
             foreach (var key in Keys)
             {
+                w.ProgramBand = band;
                 var spec = MainWindow.Programs[key];
                 OpenDoc(w, key);
                 var root = Root(w);
                 var ws = root.GetLogicalDescendants().OfType<Border>().First(b => b.Name == "prog-workspace");
                 var top = ws.TranslatePoint(new Point(0, 0), w)?.Y ?? double.NaN;
-                report.Add($"{key}\t{top:0}");
-                if (!(top <= WorkspaceTopMax)) bad.Add($"{key}: Arbeitsfläche beginnt bei {top:0} px");
+                report.Add($"{key}\t{(band ? "Knopfleiste an" : "Knopfleiste aus")}\t{top:0}");
+                if (!(top <= WorkspaceTopMax)) bad.Add($"{key} (Knopfleiste {(band ? "an" : "aus")}): Arbeitsfläche beginnt bei {top:0} px");
+                if (!band && root.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "prog-next") is { } next
+                    && next.TranslatePoint(new Point(next.Bounds.Width, 0), w)!.Value.X > w.Width) bad.Add($"{key}: Hauptschritt ragt aus dem Fenster");
                 // eine Zeile: Name des Programms, Titel des Dokuments, Speicherstand – auf gleicher Höhe
                 var name = root.GetLogicalDescendants().OfType<TextBlock>().Single(t => t.Name == "prog-name");
                 var title = root.GetLogicalDescendants().OfType<TextBox>().Single(t => t.Name == "prog-title");
@@ -114,7 +122,7 @@ public class ProgramHeadDesign_Ui(ITestOutputHelper log)
                 w.ProgramClose(key, 0);
             }
         }
-        finally { w.ProgramSetLevel(UserLevel.Erweitert); w.Close(); }
+        finally { w.ProgramBand = true; w.ProgramSetLevel(UserLevel.Erweitert); w.Close(); }
         log.WriteLine(string.Join("\n", report));
         File.WriteAllText(Path.Combine(global::Trendo.Core.TempDir.SystemTemp, "trendo-t0686-arbeitsflaeche.txt"), string.Join(Environment.NewLine, report));
         Assert.Empty(bad);

@@ -499,7 +499,7 @@ public partial class MainWindow
 
     /// <summary>Handler der Datei- und Bearbeiten-Befehle eines offenen Dokuments – dieselben wie die Knöpfe im Menüband.</summary>
     internal sealed record ShellActs(Action New, Action Open, Action Save, Action SaveAs, Action Close, Action Undo, Action Redo,
-        Func<ProgramCmd, Action> Cmd, Func<ProgramExport, Action> Export, Func<(string File, DateTime When), Action> Version);
+        Func<ProgramCmd, Action> Cmd, Func<ProgramExport, Action> Export, Func<(string File, DateTime When), Action> Version, ProgramBlocker? Blocker = null);
 
     /// <summary>Neues Dokument (auch aus einer Vorlage) – derselbe Handler wie die Vorlagen-Kacheln der Startseite.</summary>
     Action ProgramNewAct(string key, string? template = null) => () => ProgramRun(key, () => ProgramNew(key, template));
@@ -532,11 +532,12 @@ public partial class MainWindow
     ];
 
     /// <summary>Ein vorhandener Knopf als Menüeintrag (Klick oder sein Klappfeld) – für Einträge, deren Knopf schon gebaut ist (Hilfe, Team, freie KI, Profi-Werkzeuge).</summary>
+    /// T-0822: liegt der Knopf in der ausgeschalteten Knopfleiste, öffnet sein Klappfeld unter der Menüleiste (<see cref="ShowFlyoutOf"/>).
     static MenuCmd FromButton(Button b, string label, string? id = null) => new(id ?? b.Name ?? label, label, () =>
     {
-        if (b.Flyout is { } f) { if (b.IsAttachedToVisualTree()) f.ShowAt(b); }
+        if (b.Flyout is not null) ShowFlyoutOf(b);
         else b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-    }, Enabled: () => b.IsEnabled && (b.Flyout is null || b.IsAttachedToVisualTree()));
+    }, Enabled: () => b.IsEnabled && (b.Flyout is null || b.IsAttachedToVisualTree() || InBandOff(b))); // T-0822: im Windows-Stil hängt die ausgeschaltete Knopfleiste nicht im Bild
 
     static string LabelOf(Button b) => (b.Content switch { string s => s, TextBlock t => t.Text ?? "", _ => b.Name ?? "" }).Trim().TrimStart('?', ' ').Trim();
 
@@ -575,18 +576,31 @@ public partial class MainWindow
         if (spec.Tools.Count > 0) view.Add(new("view-tools", "Werkzeugleiste", () => ProgramTogglePanel(key, "werkzeuge"), Checked: () => !Hidden("werkzeuge")));
         if (spec.Properties is not null) view.Add(new("view-props", "Eigenschaften", () => ProgramTogglePanel(key, "eigenschaften"), Checked: () => !Hidden("eigenschaften") && !SimpleCollapsed(key)));
         if (spec.Bottom is { } bottom) view.Add(new("view-bottom", bottom.Title, () => ProgramTogglePanel(key, "unten"), Checked: () => !Hidden("unten")));
+        // T-0822: die Knopfleiste (früher immer unter der Menüleiste) ist standardmäßig aus – hier lässt sie sich wieder einschalten (gemerkt)
+        view.Add(new("view-band", "Knopfleiste anzeigen", () => ProgramBand = !ProgramBand, Checked: () => ProgramBand,
+            Tip: "Unter der Menüleiste zusätzlich die Befehle als Knöpfe zeigen (wie früher). Alle Befehle stehen auch ohne sie in den Menüs."));
         view.Add(MenuCmd.Separator);
         view.AddRange(ProgramViewCmds(key));
 
         var menus = new List<MenuTop> { new(ProgramMenu.Datei, file), new(ProgramMenu.Bearbeiten, edit), new(ProgramMenu.Ansicht, view) };
         if (spec.Tools.Count > 0)
             menus.Add(new("Werkzeuge", [.. spec.Tools.Select(t => new MenuCmd("tool-" + t.Name, t.Label, () => ProgramRun(key, () => t.Select(d)), t.Shortcut, Checked: t.Active, Tip: t.Tip))]));
+        // T-0822: „… fehlt – Jetzt einrichten“ steht auch im Menü – direkt nach der Hauptaktion (sonst am Ende des ersten Fachmenüs bzw. unter „Hilfe“)
+        var setup = a.Blocker is { } bl ? new MenuCmd("prog-blocker-setup", bl.SetupLabel.TrimEnd('…', ' ') + " …", bl.Setup, Tip: bl.Missing) : null;
+        var firstRibbon = menus.Count;
         foreach (var (g, cmds) in spec.Ribbon)
         {
             if (!UserLevel.Shows(level, spec.GroupLevels.GetValueOrDefault(g))) continue;
-            var items = cmds.Where(c => UserLevel.Shows(level, spec.LevelOf(c))).Select(c => { var (lab, keys) = RibbonKey(c.Label); return new MenuCmd("prog-cmd-" + c.Name, lab, a.Cmd(c), keys, Tip: c.Tip); }).ToList();
+            var items = new List<MenuCmd>();
+            foreach (var c in cmds.Where(c => UserLevel.Shows(level, spec.LevelOf(c))))
+            {
+                var (lab, keys) = RibbonKey(c.Label);
+                items.Add(new MenuCmd("prog-cmd-" + c.Name, lab, a.Cmd(c), keys, Tip: c.Tip));
+                if (c.Primary && setup is not null) { items.Add(setup); setup = null; }
+            }
             if (items.Count > 0) menus.Add(new(spec.MenuNames.GetValueOrDefault(g, g), items));
         }
+        if (setup is not null && menus.Count > firstRibbon) { menus[firstRibbon].Items.Add(MenuCmd.Separator); menus[firstRibbon].Items.Add(setup); setup = null; }
         if (spec.Menus is { } extra) menus.AddRange(extra(d));
         menus.Add(new(ProgramMenu.Ki, ProgramKiCmds(key)));
         var helpItems = HelpCmds(key, spec.Title);
@@ -599,6 +613,7 @@ public partial class MainWindow
                 "page-team" => FromButton(b, "Team des Studios"),
                 _ => FromButton(b, LabelOf(b), "help-" + b.Name),
             });
+        if (setup is not null) { helpItems.Add(MenuCmd.Separator); helpItems.Add(setup); }
         menus.Add(new(ProgramMenu.Hilfe, helpItems));
         return menus;
     }

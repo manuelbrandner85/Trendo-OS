@@ -1,0 +1,5 @@
+<repo>\tests\Trendo.Core.Tests\MixamoTests.cs(127,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [<repo>\tests\Trendo.Core.Tests\Trendo.Core.Tests.csproj]
+    58 Warnung(en)
+    0 Fehler
+
+Verstrichene Zeit 00:00:15.84

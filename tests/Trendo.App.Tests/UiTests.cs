@@ -64,13 +64,17 @@ public sealed class Probe(params string[] t) : IToolProbe { public bool IsAvaila
 
 public static class Ui
 {
-    public static (MainWindow W, FakeLauncher L, string Root) Open(bool offline = false)
+    /// <param name="knopfleiste">T-0822: Knopfleiste (Menüband) unter der Menüleiste. In Trendo ist sie seit 06.12.2026 standardmäßig aus (alle Befehle stehen in der
+    /// Menüleiste, „Ansicht ▸ Knopfleiste anzeigen“ holt sie zurück). Die Fachtests der Programme bedienen die Befehle über ihre Knöpfe mit echten Mausklicks
+    /// und schalten sie deshalb ein – wie oben die Stufe „Erweitert“. Den Standard (aus) prüfen T0822Menueleiste_Ui und die Kopf-/Hüllen-Tests mit <c>knopfleiste: false</c>.</param>
+    public static (MainWindow W, FakeLauncher L, string Root) Open(bool offline = false, bool knopfleiste = true)
     {
         var root = Path.Combine(Path.GetTempPath(), "trendo-ui-" + Guid.NewGuid().ToString("N"));
         var l = new FakeLauncher();
         var core = new TrendoCore(root, new InMemorySecretStore(), l, offline: offline);
         var w = new MainWindow(core, new AppOptions(root, null, 0, offline, Isolated: true), new Probe("browser"));
         w.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Erweitert); // Tests prüfen alle Fachwerkzeuge; neue Nutzer starten „Einfach“ (eigener Test)
+        w.ProgramBand = knopfleiste;
         // B4 (T-0706): Wirkungen fragen in einem eigenen Dialog nach. Hier antwortet die Person „Ja“ – Ablehnen, echter Dialog und
         // „Klick allein führt nichts aus“ prüft FreigabenKernUi (setzt FreigabeConfirm selbst bzw. auf null).
         w.FreigabeConfirm = _ => Task.FromResult(true);
