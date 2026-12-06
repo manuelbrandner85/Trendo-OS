@@ -1157,6 +1157,12 @@ else if (shot == "seite")
     if (Environment.GetEnvironmentVariable("TRENDO_GS_MODE") is { Length: > 0 } gsMode) { if (win.ProgramActive(Trendo.App.MainWindow.VsKey) is { } vsDoc) win.VsSetMode(vsDoc, int.Parse(gsMode)); if (win.ProgramActive(Trendo.App.MainWindow.NlKey) is { } nlDoc) win.NlSetMode(nlDoc, int.Parse(gsMode)); win.Show(page); } // T-0820b: Verkaufsseite (0 Bearbeiten, 1 Desktop, 2 Handy), Newsletter (0 Bearbeiten, 1 hell, 2 dunkel, 3 Handy, 4 Textfassung)
     if (Environment.GetEnvironmentVariable("TRENDO_FLY_SIDE") is { Length: > 0 } flySide && win.ProgramActive(Trendo.App.MainWindow.FlyKey) is { } flyDoc) { win.FlySetSide(flyDoc, flySide); win.Show(page); } // T-0820b: Flyer – Seite „vorne“ oder „hinten“
     if (Environment.GetEnvironmentVariable("TRENDO_DAY_WEEK") == "1") { win.DayWeek = true; win.Show(page); } // T-0728: Tagesplaner in der Wochenansicht
+    if (Environment.GetEnvironmentVariable("TRENDO_STUDIO_FILTER") is { Length: > 0 } stFilter && page == "studios") // T-0820i: Übersicht „Studios“ auf einen Bereich gefiltert (z. B. business) – wie ein Klick auf den Bereichs-Chip
+    {
+        win.Show("studios"); for (var i = 0; i < 5; i++) Dispatcher.UIThread.RunJobs();
+        if (win.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "studio-filter-" + stFilter) is { } chip) chip.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        else Console.Error.WriteLine("Bereich nicht gefunden: " + stFilter);
+    }
     if (Environment.GetEnvironmentVariable("TRENDO_CODETREE_DEMO") is { Length: > 0 } ctDemo && page == "code") // T-0806: Dateibaum mit Rückfrage „Neue Datei“ (new) bzw. ungültigem Namen mit „Was tun“ (bad)
     {
         var proj = Path.Combine(root, "beispiel-projekt"); Directory.CreateDirectory(Path.Combine(proj, "src"));
