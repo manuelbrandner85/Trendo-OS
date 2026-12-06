@@ -71,6 +71,41 @@ if (Environment.GetEnvironmentVariable("TRENDO_KOPF_AUDIT") is { Length: > 0 } k
     Console.WriteLine($"OK {found.Count} Befunde in {cases} Fällen → {outPath}");
     return;
 }
+if (Environment.GetEnvironmentVariable("TRENDO_T0822B_BILDER") is { Length: > 0 } t22bDir) // T-0822b: Programme ohne Hülle – vorher (Knopfleiste an) und nachher (aus, Standard), Einfach/Professionell
+{
+    Directory.CreateDirectory(t22bDir);
+    var seiten = (Environment.GetEnvironmentVariable("TRENDO_T0822B_SEITEN") ?? "text,brief,posteingang,tabelle,praesentation,cad").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var baender = (Environment.GetEnvironmentVariable("TRENDO_T0822B_BAND") ?? "an,aus").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var lines = new List<string> { "bild\tsichtbare_knoepfe_der_knopfleiste\tmenueeintraege" };
+    var ar = Path.Combine(Path.GetTempPath(), "trendo-t0822b-" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(ar);
+    var us = UserSettings.Load(ar); us.SetupDone = true; us.ReduceMotion = true; us.ProjectsFolder = Path.Combine(ar, "Projekte"); us.Save(ar);
+    var tcore = new TrendoCore(ar, new InMemorySecretStore(), new NoopL());
+    var twin = new MainWindow(tcore, new AppOptions(ar, null, 0, Isolated: true), new DefaultToolProbe()) { Width = w, Height = h, WindowState = Avalonia.Controls.WindowState.Normal };
+    twin.Show();
+    void BSettle() { for (var i = 0; i < 30; i++) { Dispatcher.UIThread.RunJobs(); twin.UpdateLayout(); Thread.Sleep(15); } }
+    foreach (var level in new[] { Trendo.Core.Programs.UserLevel.Einfach, Trendo.Core.Programs.UserLevel.Profi })
+        foreach (var key in seiten)
+            foreach (var bandWort in baender)
+            {
+                var band = bandWort == "an";
+                twin.ProgramSetLevel(level); twin.ProgramBand = band;
+                twin.Show(key); twin.PageBandPrepare(key); twin.Show(key);
+                if (twin.Windows.Active is { Maximized: false } aw2) { twin.Windows.ToggleMaximize(aw2.Id); twin.Show(key); }
+                BSettle();
+                var name = $"{key}-{Trendo.Core.Programs.UserLevel.Id(level)}-{(band ? "vorher-knopfleiste" : "nachher-menueleiste")}";
+                var proot = twin.ActivePageRoot!;
+                var bandButtons = MainWindow.PageBandControls(key, proot).SelectMany(c => c.GetLogicalDescendants().OfType<Button>().Prepend(c as Button).OfType<Button>()).Distinct().Count(b => b.IsEffectivelyVisible && !MainWindow.IsBandKeep(b) && Avalonia.VisualTree.VisualExtensions.IsAttachedToVisualTree(b));
+                var menuItems = twin.ActiveMenuBar() is { Tag: IEnumerable<Trendo.Core.Programs.MenuTop> m } ? m.SelectMany(t => Trendo.Core.Programs.ProgramMenu.Flat(t.Items)).Count(c => !c.IsSeparator) : 0;
+                lines.Add($"{name}.png\t{bandButtons}\t{menuItems}");
+                twin.CaptureRenderedFrame()?.Save(Path.Combine(t22bDir, name + ".png"));
+            }
+    twin.Close();
+    try { Directory.Delete(ar, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.Error.WriteLine($"Prüfordner bleibt liegen ({ar}): {e.Message}"); }
+    File.WriteAllLines(Path.Combine(t22bDir, "messung.tsv"), lines);
+    Console.WriteLine($"OK {lines.Count - 1} Bilder → {t22bDir}");
+    return;
+}
 if (Environment.GetEnvironmentVariable("TRENDO_T0822_BILDER") is { Length: > 0 } t22Dir) // T-0822: vorher (Knopfleiste an) und nachher (aus, Standard) – vier Programme, Einfach/Professionell, Trendo- und Windows-Stil
 {
     Directory.CreateDirectory(t22Dir);

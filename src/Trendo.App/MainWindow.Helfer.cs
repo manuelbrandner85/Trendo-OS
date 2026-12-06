@@ -164,6 +164,7 @@ public partial class MainWindow
             enc, bom, eol, wrap,
             SimpleWords.Tip(Act("ed-font-minus", "A−", () => { _edFont = Math.Max(9, _edFont - 1); Show(V); }), "Schrift kleiner"),
             SimpleWords.Tip(Act("ed-font-plus", "A+", () => { _edFont = Math.Min(28, _edFont + 1); Show(V); }), "Schrift größer"));
+        bar.Name = "ed-bar"; // T-0822b: Knopfleiste des Editors
 
         // Reiter der offenen Dateien
         var tabs = new WrapPanel { Name = "ed-tabs" };

@@ -1,0 +1,374 @@
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Trendo.Core -> <repo>b-basis\src\Trendo.Core\bin\Release\net10.0\Trendo.Core.dll
+  Trendo.Companion -> <repo>b-basis\src\Trendo.Companion\bin\Release\net10.0\trendo-companion.dll
+  Trendo.Api -> <repo>b-basis\src\Trendo.Api\bin\Release\net10.0\Trendo.Api.dll
+  Trendo.App -> <repo>b-basis\src\Trendo.App\bin\Release\net10.0\TrendoOS.dll
+  Trendo.Render -> <repo>b-basis\tools\Trendo.Render\bin\Release\net10.0\Trendo.Render.dll
+<repo>b-basis\tests\Trendo.App.Tests\ScrollKeepUiTests.cs(16,25): warning CS0028: "ScrollKeep_Ui.Main(MainWindow)" hat die falsche Signatur, um ein Einstiegspunkt zu sein. [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\Druck3dT0819RestUiTests.cs(67,66): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\DesignPaket4UiTests.cs(76,17): warning CS8631: Der Typ "string?" kann nicht als Typparameter "T" im generischen Typ oder in der generischen Methode "Assert.Equal<T>(ReadOnlySpan<T>, T[])" verwendet werden. Die NULL-Zulässigkeit des Typarguments "string?" entspricht nicht dem Einschränkungstyp "System.IEquatable<string?>". [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\DesignPaket4UiTests.cs(84,17): warning CS8631: Der Typ "string?" kann nicht als Typparameter "T" im generischen Typ oder in der generischen Methode "Assert.Equal<T>(ReadOnlySpan<T>, T[])" verwendet werden. Die NULL-Zulässigkeit des Typarguments "string?" entspricht nicht dem Einschränkungstyp "System.IEquatable<string?>". [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\GrossprojektUebergabeUiTests.cs(68,11): warning CS8604: Mögliches Nullverweisargument für den Parameter "s" in "void L(string s)". [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\FilmSchnittUiTests.cs(191,47): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\VideoLookUiTests.cs(113,13): warning CS8602: Dereferenzierung eines möglichen Nullverweises. [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\VisionVideoT0699UiTests.cs(201,85): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\VectorStudiosUiTests.cs(237,21): warning CS0219: Die Variable "i" ist zugewiesen, ihr Wert wird aber nie verwendet. [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\VisionVideoT0699UiTests.cs(379,96): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0813PlatteE2E.cs(60,72): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0813ExportZieleUiTests.cs(155,72): warning CS8625: Ein NULL-Literal kann nicht in einen Non-Nullable-Verweistyp konvertiert werden. [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0790FluxBildKiUiTests.cs(36,66): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0770Korrektur3UiTests.cs(21,17): warning CS8631: Der Typ "string?" kann nicht als Typparameter "T" im generischen Typ oder in der generischen Methode "Assert.Equal<T>(ReadOnlySpan<T>, T[])" verwendet werden. Die NULL-Zulässigkeit des Typarguments "string?" entspricht nicht dem Einschränkungstyp "System.IEquatable<string?>". [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0770KorrekturUiTests.cs(95,13): warning CS8631: Der Typ "string?" kann nicht als Typparameter "T" im generischen Typ oder in der generischen Methode "Assert.Equal<T>(ReadOnlySpan<T>, T[])" verwendet werden. Die NULL-Zulässigkeit des Typarguments "string?" entspricht nicht dem Einschränkungstyp "System.IEquatable<string?>". [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0770KorrekturUiTests.cs(112,13): warning CS8631: Der Typ "string?" kann nicht als Typparameter "T" im generischen Typ oder in der generischen Methode "Assert.Equal<T>(ReadOnlySpan<T>, T[])" verwendet werden. Die NULL-Zulässigkeit des Typarguments "string?" entspricht nicht dem Einschränkungstyp "System.IEquatable<string?>". [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0740UiTests.cs(29,237): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0770Korrektur2UiTests.cs(60,13): warning CS8631: Der Typ "string?" kann nicht als Typparameter "T" im generischen Typ oder in der generischen Methode "Assert.Equal<T>(ReadOnlySpan<T>, T[])" verwendet werden. Die NULL-Zulässigkeit des Typarguments "string?" entspricht nicht dem Einschränkungstyp "System.IEquatable<string?>". [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0733BildMalenUiTests.cs(34,187): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0725FachstudiosUiTests.cs(203,13): warning CS8631: Der Typ "string?" kann nicht als Typparameter "T" im generischen Typ oder in der generischen Methode "Assert.Equal<T>(ReadOnlySpan<T>, T[])" verwendet werden. Die NULL-Zulässigkeit des Typarguments "string?" entspricht nicht dem Einschränkungstyp "System.IEquatable<string?>". [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0708HuelleEtappe1UiTests.cs(88,128): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\SewingUiTests.cs(35,81): warning CS8602: Dereferenzierung eines möglichen Nullverweises. [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\SpielEditorUiTests.cs(183,100): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\Studio3DProUiTests.cs(80,173): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0719KartenTagesplanerUiTests.cs(272,13): warning CS8631: Der Typ "string?" kann nicht als Typparameter "T" im generischen Typ oder in der generischen Methode "Assert.Equal<T>(ReadOnlySpan<T>, T[])" verwendet werden. Die NULL-Zulässigkeit des Typarguments "string?" entspricht nicht dem Einschränkungstyp "System.IEquatable<string?>". [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0718WebVeroeffentlichenUiTests.cs(187,155): warning CS1717: Zuweisung zur gleichen Variablen. Wollten Sie eine andere Zuweisung durchführen? [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\MusikDawUiTests.cs(35,36): warning CS8602: Dereferenzierung eines möglichen Nullverweises. [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\MediaIconsUiTests.cs(41,61): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\AddressBookUiTests.cs(34,28): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\BueroStudiosUiTests.cs(123,13): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\BueroAusbauUiTests.cs(383,13): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\ConsolePortUiTests.cs(92,9): warning xUnit2017: Do not use Assert.True() to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2017) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\DensityUiTests.cs(25,13): warning xUnit2017: Do not use Assert.True() to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2017) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\DensityUiTests.cs(30,13): warning xUnit2017: Do not use Assert.False() to check if a value exists in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2017) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\DiskMapUiTests.cs(26,24): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\DesignPaket4UiTests.cs(154,17): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\GeldProgrammUiTests.cs(154,13): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\WebDesignStufe3QaUiTests.cs(125,20): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\WebDesignStufe3QaUiTests.cs(129,37): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\WebDesignStufe3QaUiTests.cs(131,19): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\WebDesignStufe2UiTests.cs(262,27): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\WebDesignStufe2UiTests.cs(263,31): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\WebDesignStufe2UiTests.cs(267,53): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\WebDesignZ3Tests.cs(251,15): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\WebDesignStufe3Teil2UiTests.cs(220,37): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\WebDesignStufe3Teil2UiTests.cs(227,36): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\TwinHttpTests.cs(53,67): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\TwinHttpTests.cs(56,34): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\TwinHttpTests.cs(58,53): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\TwinHttpTests.cs(59,89): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\TwinHttpTests.cs(83,62): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\TwinHttpTests.cs(86,58): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\TwinHttpTests.cs(89,58): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\TwinHttpTests.cs(93,34): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\TempAufraeumenUiTests.cs(33,27): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\TempAufraeumenUiTests.cs(33,76): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0820cKundenUiTests.cs(589,25): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0820cKundenUiTests.cs(590,91): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0820cKundenUiTests.cs(592,62): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0820cKundenUiTests.cs(593,54): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0820cKundenUiTests.cs(597,60): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0822MenueleisteUiTests.cs(96,21): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0820kKorrekturUiTests.cs(248,19): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0820kKorrekturUiTests.cs(249,42): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0820kKorrekturUiTests.cs(250,52): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0820kKorrekturUiTests.cs(250,52): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0813ZustimmungLueckenUiTests.cs(76,24): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0813Korrektur2UiTests.cs(40,23): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0813Korrektur2UiTests.cs(67,23): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0813Korrektur1UiTests.cs(128,24): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0810Korrektur1UiTests.cs(182,13): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0811DateibaumRahmenUiTests.cs(234,13): warning xUnit2017: Do not use Assert.False() to check if a value exists in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2017) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0811DateibaumRahmenUiTests.cs(249,13): warning xUnit2017: Do not use Assert.True() to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2017) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0811DateibaumRahmenUiTests.cs(250,13): warning xUnit2017: Do not use Assert.False() to check if a value exists in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2017) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0787Runde2UiTests.cs(69,13): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0779QuizKurseUiTests.cs(76,66): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0815EinzelaktionenUiTests.cs(896,13): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0731HelferUiTests.cs(58,15): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0731HelferUiTests.cs(59,33): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0731HelferUiTests.cs(59,90): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0731HelferUiTests.cs(63,59): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0731HelferUiTests.cs(70,15): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0731HelferUiTests.cs(71,37): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0755UiTests.cs(218,13): warning xUnit2000: The literal or constant value SigState.Gueltig should be passed as the 'expected' argument in the call to 'Assert.Equal(expected, actual)' in method 'System_scan_page' on type 'T0755_Ui'. Swap the parameter values. (https://xunit.net/xunit.analyzers/rules/xUnit2000) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0731HelferUiTests.cs(185,67): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0731HelferUiTests.cs(190,34): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0774KiDokumentUiTests.cs(431,13): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\T0774KiDokumentUiTests.cs(432,13): warning xUnit2030: Do not use Assert.NotEmpty to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2030) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\SimpleModeUiTests.cs(96,13): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\StudioMcpUiTests.cs(61,33): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\SellEditUiTests.cs(207,9): warning xUnit2000: The literal or constant value 1 should be passed as the 'expected' argument in the call to 'Assert.Equal(expected, actual)' in method 'Requests_match_docs' on type 'SellEdit_Ui'. Swap the parameter values. (https://xunit.net/xunit.analyzers/rules/xUnit2000) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\OllamaContextTests.cs(28,15): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\OllamaContextTests.cs(29,15): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\OllamaContextTests.cs(30,15): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\NetlifyLinkTests.cs(38,71): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\NetlifyLinkTests.cs(42,29): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\NotizWikiUiTests.cs(45,47): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\NetlifyLinkTests.cs(50,19): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\NetlifyLinkTests.cs(52,79): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\PhoneSendT0767Tests.cs(122,29): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\MusikBeatUiTests.cs(30,13): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\LevelEditorUiTests.cs(66,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\MpvAudioTests.cs(29,57): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\MpvAudioTests.cs(31,33): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\MpvAudioTests.cs(31,72): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\MpvAudioTests.cs(33,59): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\MailFullUiTests.cs(92,9): warning xUnit2017: Do not use Assert.False() to check if a value exists in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2017) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+<repo>b-basis\tests\Trendo.App.Tests\PhoneSendT0767Tests.cs(361,33): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [<repo>b-basis\tests\Trendo.App.Tests\Trendo.App.Tests.csproj]
+  Trendo.App.Tests -> <repo>b-basis\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll
+Testlauf für "<repo>b-basis\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:01:06.13]     T-0822b: Programme ohne Hülle – Knopfleiste standardmäßig unsichtbar (nur Speichern bleibt), jeder ihrer Befehle steht in der Menüleiste, Einfach und Profi [FAIL]
+  Fehler T-0822b: Programme ohne Hülle – Knopfleiste standardmäßig unsichtbar (nur Speichern bleibt), jeder ihrer Befehle steht in der Menüleiste, Einfach und Profi [1 m 1 s]
+  Fehlermeldung:
+   text/0: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+text/0: text-rib-start der Knopfleiste ist sichtbar
+text/0: text-rib-einfuegen der Knopfleiste ist sichtbar
+text/0: text-rib-einfuegen fehlt in der Menüleiste
+text/0: text-rib-ansicht der Knopfleiste ist sichtbar
+text/0: text-rib-more der Knopfleiste ist sichtbar
+text/0: text-rib-more fehlt in der Menüleiste
+text/0: text-new der Knopfleiste ist sichtbar
+text/0: text-open der Knopfleiste ist sichtbar
+text/0: text-undo der Knopfleiste ist sichtbar
+text/0: text-redo der Knopfleiste ist sichtbar
+text/0: text-assist fehlt in der Menüleiste
+text/0: text-spell fehlt in der Menüleiste
+tabelle/0: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+tabelle: Knopfleisten-Teil „tabelle-ribbon“ fehlt
+tabelle/0: keine Befehle in der Knopfleiste gefunden – Teile falsch?
+praesentation/0: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+praesentation: Knopfleisten-Teil „praesentation-ribbon“ fehlt
+praesentation/0: keine Befehle in der Knopfleiste gefunden – Teile falsch?
+cad/0: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+cad: Knopfleisten-Teil „cad-ribbon“ fehlt
+cad/0: keine Befehle in der Knopfleiste gefunden – Teile falsch?
+brief/0: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+brief: Knopfleisten-Teil „letter-actions“ fehlt
+brief/0: letter-save der Knopfleiste ist sichtbar
+brief/0: letter-undo der Knopfleiste ist sichtbar
+brief/0: letter-redo der Knopfleiste ist sichtbar
+brief/0: letter-export der Knopfleiste ist sichtbar
+finanzen/0: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+finanzen/0: geld-undo der Knopfleiste ist sichtbar
+finanzen/0: geld-redo der Knopfleiste ist sichtbar
+3d/0: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+3d/0: 3d-unit fehlt in der Menüleiste
+3d/0: 3d-open-file fehlt in der Menüleiste
+code/0: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+code/0: ce-save der Knopfleiste ist sichtbar
+code/0: ce-undo der Knopfleiste ist sichtbar
+code/0: ce-redo der Knopfleiste ist sichtbar
+code/0: ce-open-folder der Knopfleiste ist sichtbar
+code/0: ce-open-folder fehlt in der Menüleiste
+code/0: ce-new-name der Knopfleiste ist sichtbar
+code/0: Eingabefeld ce-new-name nicht im Menü
+code/0: ce-new der Knopfleiste ist sichtbar
+code/0: ce-save-all der Knopfleiste ist sichtbar
+code/0: ce-run der Knopfleiste ist sichtbar
+code/0: ce-build der Knopfleiste ist sichtbar
+code/0: ce-build fehlt in der Menüleiste
+code/0: ce-test der Knopfleiste ist sichtbar
+code/0: ce-test fehlt in der Menüleiste
+code/0: ce-publish der Knopfleiste ist sichtbar
+code/0: ce-publish fehlt in der Menüleiste
+code/0: ce-find der Knopfleiste ist sichtbar
+code/0: ce-find fehlt in der Menüleiste
+code/0: ce-git der Knopfleiste ist sichtbar
+code/0: ce-git fehlt in der Menüleiste
+code/0: ce-autosave der Knopfleiste ist sichtbar
+code/0: ce-autosave fehlt in der Menüleiste
+editor/0: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+editor: Knopfleisten-Teil „ed-bar“ fehlt
+editor/0: keine Befehle in der Knopfleiste gefunden – Teile falsch?
+pdf/0: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+pdf: Knopfleisten-Teil „pdf-head“ fehlt
+pdf/0: keine Befehle in der Knopfleiste gefunden – Teile falsch?
+posteingang/0: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+posteingang/0: inbox-new der Knopfleiste ist sichtbar
+posteingang/0: inbox-new fehlt in der Menüleiste
+posteingang/0: inbox-fetch der Knopfleiste ist sichtbar
+posteingang/0: inbox-fetch fehlt in der Menüleiste
+posteingang/0: inbox-account-open der Knopfleiste ist sichtbar
+posteingang/0: inbox-account-open fehlt in der Menüleiste
+posteingang/0: inbox-more der Knopfleiste ist sichtbar
+posteingang/0: inbox-more fehlt in der Menüleiste
+text/0: Reiter „Einfügen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, Format, KI, Hilfe)
+text/0: Reiter „Entwurf“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, Format, KI, Hilfe)
+text/0: Reiter „Layout“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, Format, KI, Hilfe)
+text/0: Reiter „Referenzen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, Format, KI, Hilfe)
+text/0: Reiter „Sendungen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, Format, KI, Hilfe)
+text/0: Reiter „Überprüfen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, Format, KI, Hilfe)
+tabelle/0: Reiter „Start“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+tabelle/0: Reiter „Einfügen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+tabelle/0: Reiter „Daten“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+tabelle/0: Reiter „Überprüfen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+praesentation/0: Reiter „Start“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+praesentation/0: Reiter „Einfügen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+praesentation/0: Reiter „Entwurf“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+praesentation/0: Reiter „Übergänge“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+praesentation/0: Reiter „Animationen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+praesentation/0: Reiter „Vorführen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+post/0: mail-redo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+post/0: mail-undo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+kreativ-medien/0: media-redo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+kreativ-medien/0: media-undo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+sendung/0: bc-redo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+sendung/0: bc-undo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+musik-studio/0: ms-input-redo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+musik-studio/0: ms-input-undo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+editor/0: ed-redo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+editor/0: ed-undo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+text/2: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+text/2: text-rib-start der Knopfleiste ist sichtbar
+text/2: text-rib-einfuegen der Knopfleiste ist sichtbar
+text/2: text-rib-einfuegen fehlt in der Menüleiste
+text/2: text-rib-entwurf der Knopfleiste ist sichtbar
+text/2: text-rib-entwurf fehlt in der Menüleiste
+text/2: text-rib-layout der Knopfleiste ist sichtbar
+text/2: text-rib-layout fehlt in der Menüleiste
+text/2: text-rib-referenzen der Knopfleiste ist sichtbar
+text/2: text-rib-referenzen fehlt in der Menüleiste
+text/2: text-rib-sendungen der Knopfleiste ist sichtbar
+text/2: text-rib-sendungen fehlt in der Menüleiste
+text/2: text-rib-pruefen der Knopfleiste ist sichtbar
+text/2: text-rib-pruefen fehlt in der Menüleiste
+text/2: text-rib-ansicht der Knopfleiste ist sichtbar
+text/2: text-rib-ki der Knopfleiste ist sichtbar
+text/2: text-new der Knopfleiste ist sichtbar
+text/2: text-open der Knopfleiste ist sichtbar
+text/2: text-pdf der Knopfleiste ist sichtbar
+text/2: text-print der Knopfleiste ist sichtbar
+text/2: text-undo der Knopfleiste ist sichtbar
+text/2: text-redo der Knopfleiste ist sichtbar
+text/2: text-find der Knopfleiste ist sichtbar
+text/2: text-assist der Knopfleiste ist sichtbar
+text/2: text-assist fehlt in der Menüleiste
+text/2: text-spell der Knopfleiste ist sichtbar
+text/2: text-spell fehlt in der Menüleiste
+tabelle/2: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+tabelle: Knopfleisten-Teil „tabelle-ribbon“ fehlt
+tabelle/2: keine Befehle in der Knopfleiste gefunden – Teile falsch?
+praesentation/2: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+praesentation: Knopfleisten-Teil „praesentation-ribbon“ fehlt
+praesentation/2: keine Befehle in der Knopfleiste gefunden – Teile falsch?
+cad/2: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+cad: Knopfleisten-Teil „cad-ribbon“ fehlt
+cad/2: keine Befehle in der Knopfleiste gefunden – Teile falsch?
+brief/2: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+brief: Knopfleisten-Teil „letter-actions“ fehlt
+brief/2: letter-save der Knopfleiste ist sichtbar
+brief/2: letter-undo der Knopfleiste ist sichtbar
+brief/2: letter-redo der Knopfleiste ist sichtbar
+brief/2: letter-export der Knopfleiste ist sichtbar
+finanzen/2: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+finanzen/2: geld-undo der Knopfleiste ist sichtbar
+finanzen/2: geld-redo der Knopfleiste ist sichtbar
+3d/2: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+3d/2: 3d-save der Knopfleiste ist sichtbar
+3d/2: 3d-undo der Knopfleiste ist sichtbar
+3d/2: 3d-redo der Knopfleiste ist sichtbar
+3d/2: 3d-export der Knopfleiste ist sichtbar
+3d/2: 3d-unit der Knopfleiste ist sichtbar
+3d/2: 3d-unit fehlt in der Menüleiste
+3d/2: 3d-open-file der Knopfleiste ist sichtbar
+3d/2: 3d-open-file fehlt in der Menüleiste
+3d/2: 3d-export-obj der Knopfleiste ist sichtbar
+3d/2: 3d-export-stl der Knopfleiste ist sichtbar
+3d/2: 3d-export-glb der Knopfleiste ist sichtbar
+3d/2: 3d-export-gltf der Knopfleiste ist sichtbar
+3d/2: 3d-export-fbx der Knopfleiste ist sichtbar
+3d/2: 3d-export-blend der Knopfleiste ist sichtbar
+code/2: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+code/2: ce-save der Knopfleiste ist sichtbar
+code/2: ce-undo der Knopfleiste ist sichtbar
+code/2: ce-redo der Knopfleiste ist sichtbar
+code/2: ce-open-folder der Knopfleiste ist sichtbar
+code/2: ce-open-folder fehlt in der Menüleiste
+code/2: ce-new-name der Knopfleiste ist sichtbar
+code/2: Eingabefeld ce-new-name nicht im Menü
+code/2: ce-new der Knopfleiste ist sichtbar
+code/2: ce-save-all der Knopfleiste ist sichtbar
+code/2: ce-run der Knopfleiste ist sichtbar
+code/2: ce-build der Knopfleiste ist sichtbar
+code/2: ce-build fehlt in der Menüleiste
+code/2: ce-test der Knopfleiste ist sichtbar
+code/2: ce-test fehlt in der Menüleiste
+code/2: ce-publish der Knopfleiste ist sichtbar
+code/2: ce-publish fehlt in der Menüleiste
+code/2: ce-find der Knopfleiste ist sichtbar
+code/2: ce-find fehlt in der Menüleiste
+code/2: ce-git der Knopfleiste ist sichtbar
+code/2: ce-git fehlt in der Menüleiste
+code/2: ce-autosave der Knopfleiste ist sichtbar
+code/2: ce-autosave fehlt in der Menüleiste
+editor/2: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+editor: Knopfleisten-Teil „ed-bar“ fehlt
+editor/2: keine Befehle in der Knopfleiste gefunden – Teile falsch?
+pdf/2: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+pdf: Knopfleisten-Teil „pdf-head“ fehlt
+pdf/2: keine Befehle in der Knopfleiste gefunden – Teile falsch?
+posteingang/2: „Ansicht ▸ Knopfleiste anzeigen“ fehlt
+posteingang/2: inbox-new der Knopfleiste ist sichtbar
+posteingang/2: inbox-new fehlt in der Menüleiste
+posteingang/2: inbox-fetch der Knopfleiste ist sichtbar
+posteingang/2: inbox-fetch fehlt in der Menüleiste
+posteingang/2: inbox-account-open der Knopfleiste ist sichtbar
+posteingang/2: inbox-account-open fehlt in der Menüleiste
+posteingang/2: inbox-more der Knopfleiste ist sichtbar
+posteingang/2: inbox-more fehlt in der Menüleiste
+text/2: Reiter „Einfügen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, Format, KI, Hilfe)
+text/2: Reiter „Entwurf“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, Format, KI, Hilfe)
+text/2: Reiter „Layout“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, Format, KI, Hilfe)
+text/2: Reiter „Referenzen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, Format, KI, Hilfe)
+text/2: Reiter „Sendungen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, Format, KI, Hilfe)
+text/2: Reiter „Überprüfen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, Format, KI, Hilfe)
+tabelle/2: Reiter „Start“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+tabelle/2: Reiter „Einfügen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+tabelle/2: Reiter „Daten“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+tabelle/2: Reiter „Überprüfen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+praesentation/2: Reiter „Start“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+praesentation/2: Reiter „Einfügen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+praesentation/2: Reiter „Entwurf“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+praesentation/2: Reiter „Übergänge“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+praesentation/2: Reiter „Animationen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+praesentation/2: Reiter „Vorführen“ ist kein Menü (Menüs: Datei, Bearbeiten, Ansicht, KI, Hilfe)
+post/2: mail-redo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+post/2: mail-undo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+kreativ-medien/2: media-redo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+kreativ-medien/2: media-undo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+sendung/2: bc-redo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+sendung/2: bc-undo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+musik-studio/2: ms-input-redo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+musik-studio/2: ms-input-undo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+editor/2: ed-redo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+editor/2: ed-undo steht schon unter „Bearbeiten“ und ist trotzdem als Knopf sichtbar
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0822bMenueleiste_Ui.Band_off_and_commands_in_menu_for_all_pages() in <repo>b-basis\tests\Trendo.App.Tests\T0822bMenueleisteUiTests.cs:line 168
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Standardausgabemeldungen:
+ text/0: 13 Befehle geprüft, 38 Menüeinträge
+ tabelle/0: 0 Befehle geprüft, 18 Menüeinträge
+ praesentation/0: 0 Befehle geprüft, 20 Menüeinträge
+ cad/0: 0 Befehle geprüft, 21 Menüeinträge
+ brief/0: 4 Befehle geprüft, 22 Menüeinträge
+ finanzen/0: 2 Befehle geprüft, 18 Menüeinträge
+ 3d/0: 8 Befehle geprüft, 20 Menüeinträge
+ code/0: 14 Befehle geprüft, 15 Menüeinträge
+ editor/0: 0 Befehle geprüft, 15 Menüeinträge
+ pdf/0: 0 Befehle geprüft, 14 Menüeinträge
+ posteingang/0: 4 Befehle geprüft, 13 Menüeinträge
+ text/2: 18 Befehle geprüft, 38 Menüeinträge
+ tabelle/2: 0 Befehle geprüft, 18 Menüeinträge
+ praesentation/2: 0 Befehle geprüft, 20 Menüeinträge
+ cad/2: 0 Befehle geprüft, 21 Menüeinträge
+ brief/2: 4 Befehle geprüft, 22 Menüeinträge
+ finanzen/2: 2 Befehle geprüft, 18 Menüeinträge
+ 3d/2: 12 Befehle geprüft, 20 Menüeinträge
+ code/2: 14 Befehle geprüft, 15 Menüeinträge
+ editor/2: 0 Befehle geprüft, 15 Menüeinträge
+ pdf/2: 0 Befehle geprüft, 14 Menüeinträge
+ posteingang/2: 4 Befehle geprüft, 13 Menüeinträge
+
+
+
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 1 m 1 s - Trendo.App.Tests.dll (net10.0)

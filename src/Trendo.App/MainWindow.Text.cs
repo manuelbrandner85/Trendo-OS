@@ -196,7 +196,8 @@ public partial class MainWindow
         var head = PageHead("Trendo Text"); Grid.SetColumnSpan(head, 2); g.Children.Add(head);
         var ribbon = new StackPanel { Children = { TextRibbonTabs() } };
         // V-20 (T-0692): in „Einfach“ genau eine Werkzeugzeile; Formatvorlagen-Kacheln und alles Weitere unter „Mehr …“ bzw. ab „Erweitert“
-        if (_txRibbon == "start") { ribbon.Children.Add(TextToolbar()); if (!TextOneRow) ribbon.Children.Add(StyleGallery()); } else ribbon.Children.Add(TextRibbonBody());
+        // T-0822b: ohne Knopfleiste bleibt die Formatleiste (wie in WordPad) – die übrigen Reiter stehen als Menüs in der Menüleiste
+        if (_txRibbon == "start" || PageBandOff("text")) { ribbon.Children.Add(TextToolbar()); if (!TextOneRow) ribbon.Children.Add(StyleGallery()); } else ribbon.Children.Add(TextRibbonBody());
         if (TextBlockTools() is { } blockTools) ribbon.Children.Add(blockTools);
         if (TextPromptBar() is { } prompt) ribbon.Children.Add(prompt);
         if (TextAiProposalCard() is { } proposal) ribbon.Children.Add(proposal); // 108-49: Vorschlag statt sofort ersetzen

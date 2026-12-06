@@ -234,7 +234,7 @@ public partial class MainWindow
         // V5 (T-0663): in „Einfach“ drei Reiter (Start, Einfügen, Ansicht); die übrigen unter „Mehr ▾“ – keine Funktion fällt weg
         string[] simple = ["start", "einfuegen", "ansicht"];
         var few = ProgramLevel == Trendo.Core.Programs.UserLevel.Einfach && !_txAllTabs && simple.Contains(_txRibbon);
-        foreach (var (id, label) in new[] { ("start", "Start"), ("einfuegen", "Einfügen"), ("entwurf", "Entwurf"), ("layout", "Layout"), ("referenzen", "Referenzen"), ("sendungen", "Sendungen"), ("pruefen", "Überprüfen"), ("ansicht", "Ansicht"), ("ki", "KI") })
+        foreach (var (id, label) in TextRibbonTabIds)
         {
             var key = id;
             if (few && !simple.Contains(id)) continue;

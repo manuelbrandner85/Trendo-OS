@@ -135,6 +135,7 @@ public partial class MainWindow
         if (header is Panel top && rsAll.Children.Count >= 3) // die Eingabe „Was soll dieses Studio tun?“ braucht die volle Breite
         {
             var prompt = rsAll.Children[^3]; rsAll.Children.Remove(prompt);
+            prompt.Classes.Add(BandKeepClass); // T-0822b: die Eingabe ist keine Knopfleiste – sie bleibt sichtbar, wenn die Kopfzeile ins Menü wandert
             if (top.Children.OfType<Grid>().FirstOrDefault(g => g.Name == Head3DRow) is { } row) { Grid.SetColumn(prompt, 1); row.Children.Add(prompt); } // T-0708: neben Speichern · Rückgängig …
             else top.Children.Add(prompt);
         }

@@ -1,0 +1,469 @@
+ergebnis	klasse	test
+Passed	AssimpUi	assimp-Oberfläche: ohne Einrichtung Knopf; FBX im 3D-Ordner → „→ GLB“ startet Trendo mit --assimp-convert, Ergebnis in 3D/umgewandelt
+Passed	BambuPro_Ui	CORE-05 B1–B5: Drucker finden und übernehmen, Einrichtung mit WLAN-Schritten, verbinden, Licht/Tempo/Düse steuern, AMS und Meldungen sehen, Fertig-Meldung, mehrere Drucker, vorbereiten und mit Zeitraffer drucken
+Passed	CORE11_Ui	CORE-11 UI: Schutz-Seite über System erreichbar, Sichern, Ordner prüfen
+Passed	Claude3D_Ui	CORE-05: Claude baut ein 3D-Modell – sieht Szene, Formen und Materialien, Plan zeigt das Modell mit Gesamtmaß, erst „Ausführen“ baut Teile, Licht und Kamera; ungültiges Material fällt weg; Rückgängig stellt zurück
+NotExecuted	CodeAiKi_Ui	T-0723 ECHT: lokale KI (Ollama, bestes Modell nach T-0703) ergänzt im Python-Beispielprojekt eine Funktion mit Test → Diff → Ja → echtes unittest → Rückgängig (nur mit TRENDO_CODEKI_ECHT)
+Passed	CodeAiKi_Ui	T-0723: Auftrag → Plan → Diff je Datei → Ja → ein Rückgängig-Schritt → echtes Python rot → „zurücknehmen?“ → alter Stand, Wiederholen (KI ersetzt)
+Passed	CodeAiKi_Ui	T-0723: Nein zu einer Datei – nur Angenommenes wird geschrieben, Tests grün; Rückgängig der Hülle stellt alles her (KI ersetzt, Python echt)
+Passed	CodeAiKi_Ui	T-0723: Projektgrenzen, Not-Stopp und keine Freigabe – nichts außerhalb des Projekts, KI nicht gefragt, kein Testlauf ohne Ja (KI ersetzt)
+Passed	CodeEditor_Ui	Code-Editor UI: Projekt öffnen, Datei im Baum anklicken, tippen (●), Strg+S speichert, Suche springt zur Zeile, neue Datei, Ausführen startet im Testmodus nichts
+Passed	DeadButtonTests	Ausnahmen bleiben eine kleine begründete Liste
+Passed	DeadButtonTests	Startseite, Alle Studios und jede Studio-Seite: keine sichtbare Taste ohne Wirkung
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "CORE-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "CORE-02")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "CORE-03")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "CORE-04")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "CORE-05")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "CORE-06")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "CORE-07")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "CORE-08")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "CORE-10")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "CORE-11")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "CORE-12")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-02")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-03")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-04")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-05")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-06")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-07")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-08")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-09")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-10")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-11")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-12")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-13")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-14")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SPEC-15")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-AGENTS-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-ANIM-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-ART-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-BOOK-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-BOOKING-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-CARDS-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-CITE-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-CODEAI-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-CODELEARN-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-COMIC-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-CONSOLE-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-CONTRACTS-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-COURSE-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-CV-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-DAYPLAN-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-DECKDESIGN-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-DOCSCAN-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-DUNNING-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-EXPENSE-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-FAMILY-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-FILM-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-FORMS-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-IMAGEAI-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-LETTER-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-LOGO-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-MATH-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-MODELS-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-MUSIK-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-NEWSLETTER-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-ONLINE-BUSINESS-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-PDFTOOLS-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-PHOTOS-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-POD-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-PODCAST-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-PRICING-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-PRINT-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-PRODUCTPHOTO-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-QUIZ-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-RECIPE-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-REFERAT-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-SALESPAGE-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-SCIENCE-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-SOCIAL-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-SUMMARY-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-TIMELINE-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-TRAIN-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-TUTOR-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-TV-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-VIDEOAI-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "STUDIO-VISION-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-02")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-03")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-04")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-05")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-06")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-07")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-08")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-09")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-10")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-11")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-12")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "SYS-13")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "X-01")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "X-02")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "X-03")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "X-04")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "X-05")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "X-06")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "X-07")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "X-08")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "X-09")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "X-10")
+Passed	DeadButtonTests	Studio-Abnahme: Seite öffnet, Überschrift ist der Katalogname, keine tote Taste, eine Hauptaktion ist bedienbar(id: "X-11")
+Passed	DeckDesign_Ui	DD-03/07/09: Gliederung tippen, „Gestalten“ – Regel teilt 8 Punkte; Export PPTX/PDF/Handzettel/Plan; Übergabe an Trendo Präsentation
+Passed	DeckDesign_Ui	DD-04: Design wechseln, eigene Farbe mit schlechtem Kontrast wird gemeldet und per Klick repariert
+Passed	DeckDesign_Ui	DD-08: Folienart der gewählten Folie von Hand wählen und wieder automatisch
+Passed	DeckDesign_Ui	DD-10: KI-Entwurf – Thema rein, Gliederung der (ersetzten) KI wird gestaltet; ohne Thema ein Hinweis
+Passed	DeckDesign_Ui	Präsentationen gestalten: eigene Seite, Vorlage zeigt gestaltete Folien mit Folienleiste; Klick wählt die Folie
+Passed	DesignPaket3_Ui	Ausrichtung in Trendo Text und Präsentation mit Ausrichtungs-Symbolen statt Dreiecken („▶ Rechtsbündig“)
+Passed	DesignPaket3_Ui	T-0686-Rest: Bedienstile Windows und GNOME zeigen den Akzent in Gold statt Blau
+Passed	DesignPaket3_Ui	T-0686-Rest: Karten, Tragwerk, Messdaten, Print on Demand, Konsole und Bildbearbeitung (nach dem ersten Foto) haben genau eine goldene Hauptaktion
+Passed	DesignPaket3_Ui	T-0686-Rest: „Los“ der KI-Leiste ist neutral, sobald die Seite eine goldene Hauptaktion zeigt – sonst golden
+Passed	DesignPaket3_Ui	V-07: Adressbuch – in „Einfach“ ein Knopf „Datei wählen …“ statt Feld + zwei Knöpfe; nach der Auswahl ist die Datei sofort eingelesen
+Passed	DesignPaket3_Ui	V-07: Nur reine Einlese-Knöpfe laufen nach der Auswahl von selbst – Prüfen und Entpacken, Löschen, Senden, Installieren nie
+Passed	DesignPaket3_Ui	V-09: 3D – ohne lokale KI steht „Jetzt einrichten“ neben „Teile vorschlagen“ und öffnet die Zusatzprogramme
+Passed	DesignPaket3_Ui	V-09: Bilder mit KI – „Bild-KI fehlt – Jetzt einrichten“ steht direkt neben „Bilder malen“ und ist der eine goldene Knopf
+Passed	DesignPaket3_Ui	V-11: Alltagswörter für feste Texte und Tastenkürzel im Hinweis statt im Knopf
+Passed	DesignPaket3_Ui	V-11: Betriebsmodus und Adressbuch zeigen in „Einfach“ keine Fachwörter (winget, Get-PnpDevice, GPIO, vCard); „Erweitert“ behält sie
+Passed	DesignPaket3_Ui	V-12: Bücher schreiben – „Kapitelüberschrift“, „Fett“, „Kursiv“, „Aufzählung“ setzen die Zeichen selbst; Wissen: „Verweis auf Seite“
+Passed	DesignPaket3_Ui	V-14: Trendo Text, Geld und Briefe – Speichern · Rückgängig · Wiederholen · Exportieren stehen links oben in fester Reihenfolge
+Passed	DesignPaket3_Ui	V-15: TV ohne Sender zeigt nur Reiter mit Inhalt; Verkaufen zeigt die Ideen-Zeile erst ab zwei Ideen
+Passed	DesignPaket3_Ui	V-17: Kennzahlen dunkel mit Gold, eine Flächenfarbe für Programmseiten, lesbare gewählte Kachel, keine gleichen Reiter-Symbole
+Passed	DesignPaket4_Ui	T-0705-Rest: Büro-Studios zeigen in „Einfach“ ihre wichtigsten Ausgaben direkt (nicht golden), der Rest bleibt unter „Mehr“
+Passed	DesignPaket4_Ui	V-07: In „Einfach“ zeigt keine Seite und kein Programm ein Pfadfeld – die Auswahl läuft über „Datei wählen …“
+Passed	DesignPaket4_Ui	V-12: Podcast – Kapitel in „Einfach“ als Liste mit Feldern und „+ Kapitel hinzufügen“, ohne Textformat; Profi behält das Textfeld
+Passed	DesignPaket4_Ui	V-14: Mail – „Als Entwurf speichern“ steht im Schreibfenster links oben in der Leiste, Senden bleibt unten mit Rückfrage
+Passed	DesignPaket4_Ui	V-14: Tabelle und Präsentation – Speichern · Rückgängig · Wiederholen · Als PDF links oben, Speichern ist die eine goldene Fläche, Klicks wirken
+Passed	DesignPaket4_Ui	V-14: Tabelle „Als PDF“ und Präsentation „Als PDF“ schreiben eine echte PDF-Datei
+Passed	DesignPaket4_Ui	V-15: Verkaufen hat eine Reiterzeile – Kasse · Online & Artikel · Auswertung · Geschäftsidee, kein Reiter fehlt
+Passed	DesignPaket4_Ui	V-22: Webseite bauen hat genau einen goldenen Knopf – „Seite bauen“; Editor, KI und die Abschnitte darunter sind ruhig
+Passed	Druck3dT0819Rest_Ui	T-0819 A: Warteschlange – einreihen, verschieben, entfernen; nächster Druck nur nach „Platte ist frei“, nach „fertig“ nie automatisch; Tastaturfokus bleibt
+Passed	Druck3dT0819Rest_Ui	T-0819 B: Kalibrierung – erst Rückfrage, dann dokumentierter Befehl „calibration“ mit Bitmaske; Testdruck auf die Platte; Maßwürfel-Ergebnis als Notiz
+Passed	Druck3dT0819Rest_Ui	T-0819 H1: Stützen umschalten baut neu auf, der Tastaturfokus bleibt auf dem Schalter; Größen-Regler und Spulenpreis entprellt
+Passed	Druck3dT0819Rest_Ui	T-0819 L1: Schließen beendet Verbindung, Download-Beobachter und speichert offene Einstellungen
+Passed	Druck3dT0819Rest_Ui	T-0819 L2: Zertifikat zurücksetzen erst nach Ja/Nein-Rückfrage
+Passed	Druck3dT0819Rest_Ui	T-0819 L5: Windows-Meldung – dieselbe Meldung kurz hintereinander nur einmal, eine andere sofort
+Passed	Druck3dT0819Rest_Ui	T-0819 M1/M5: Ergebnis im Hintergrund holt die 3D-Druck-Seite nicht nach vorn; großes Modell lädt im Hintergrund, die Seite bleibt bedienbar
+Passed	Druck3dT0819Rest_Ui	T-0819 M3: Abbrechen ohne Bestätigung des Druckers trägt nicht „abgebrochen“ ein
+Passed	Druck3dT0819Rest_Ui	T-0819 M4: Nach den schnellen Versuchen versucht Trendo im Hintergrund weiter und verbindet wieder, sobald der Drucker zurück ist
+Passed	Druck3dT0819Rest_Ui	T-0819 M6: Kinderprofil startet Bambu Studio nicht – Meldung und Protokoll, kein Vorbereiten
+Passed	Druck3dT0819Rest_Ui	T-0819 Sicherheit 1: neue Adresse automatisch nur mit gemerktem Fingerabdruck und gleichem Zertifikat – sonst nur Angebot; abgelehnte Adressen bleiben draußen
+Passed	Druck3dT0819Rest_Ui	T-0819 Sicherheit 3 (echtes TLS auf 127.0.0.1): erst nach Verbindung mit dem gemerkten Zertifikat gilt die Adresse als geprüft – dann erst FFmpeg; echte TLS-Probe erkennt ein fremdes Zertifikat
+Passed	Druck3dT0819Rest_Ui	T-0819 Sicherheit 3: Adresse aus der Suche erst nach TLS-Probe mit gemerktem Fingerabdruck; FFmpeg nur an geprüfter Adresse; kein Zertifikat-Reset für Such-Adressen
+Passed	Druck3dT0819_Ui	T-0819 P10: Download aus dem eingebauten Browser – Übernahme nur mit Lizenz, landet mit Lizenz in der Bibliothek und auf der Platte; Thingiverse ohne Schlüssel sagt, was fehlt
+Passed	Druck3dT0819_Ui	T-0819 P1: 20 Statusmeldungen und 5 Kamerabilder bauen die Seite nicht neu – Eingabe bleibt, 3D-Ansicht bleibt dieselbe, Werte laufen mit
+Passed	Druck3dT0819_Ui	T-0819 P2 (echt): Würfel in der Oberfläche mit echtem Bambu Studio vorbereiten – Datei druckfertig, Zahlen genau aus Bambu Studio, Vorlagen für das gewählte Modell
+Passed	Druck3dT0819_Ui	T-0819 P2: Freigabe von Bambu Studio erscheint im 3D-Druck-Studio (nicht auf „Projekte von GitHub“); ohne Programm klarer Hinweis
+Passed	Druck3dT0819_Ui	T-0819 P2: Nach „Druckfertig“ macht jede Änderung (Größe, Stützen, Qualität) die alte Druckdatei ungültig – „Drucken“ bereitet neu vor statt die alte zu schicken
+Passed	Druck3dT0819_Ui	T-0819 P3: Abbruch wird erkannt, „getrennt“ angezeigt und automatisch neu verbunden; ohne Drucker bleibt „getrennt“ mit Hinweis
+Passed	Druck3dT0819_Ui	T-0819 P3: Befehl mit Rückmeldung – übernommen, wenn der Drucker den neuen Zustand meldet, sonst Hinweis auf den Entwicklermodus; ams_mapping beim Druckstart
+Passed	Druck3dT0819_Ui	T-0819 P3: Drucker nicht mehr erreichbar – nach den Versuchen steht „Getrennt“ und ein klarer Hinweis, Befehle werden nicht still verschluckt
+Passed	Druck3dT0819_Ui	T-0819 P3: Zertifikat zurücksetzen löscht den gemerkten Fingerabdruck, Entfernen räumt Zertifikat, Code und drucker.json auf; neue IP per Suche übernommen; Firewall-Hinweis, wenn nichts gefunden wird
+Passed	Druck3dT0819_Ui	T-0819 P4: Verbindung prüfen – geschlossener Port: Netz ok, Port 8883 klappt nicht mit Hinweis, Rest übersprungen; im Testmodus kein Heimnetz
+Passed	Druck3dT0819_Ui	T-0819 P5: Einfach zeigt höchstens 5 Regler und „Drucken“, Profi alles; Stufe bleibt gespeichert; Assistent mit Warnung „Bambu Handy geht dann nicht mehr“
+Passed	Druck3dT0819_Ui	T-0819 P6/P7: Ampel rot → „Passend verkleinern“ macht grün; gelb → „Stützen einschalten“; Dauer, Gramm und € mit einstellbarem Spulenpreis
+Passed	Druck3dT0819_Ui	T-0819 P7: Fertig-Meldung schließt den Verlauf ab und schickt eine Windows-Meldung; Verlauf bleibt nach Neustart erhalten
+Passed	Druck3dT0819_Ui	T-0819: Übergabe an Bambu Connect nur als Link mit Pfad und Namen (kein Cloud-Zugriff aus Trendo)
+Passed	ERechnungUi	E-Rechnung-Oberfläche: fehlende Angaben verständlich, nichts gebucht; vollständig → XRechnung neben der Rechnung, Einnahme gebucht, eigene Angaben gemerkt
+Passed	F3d_Ui	f3d im 3D-Studio: Einrichten ohne Werkzeug; mit Werkzeug Knopf je Modell, Vorschaubild erscheint im Studio
+Passed	FreigabenKernUi	B4 Architektur: keine Selbst-Freigabe im selben Handler – Approve nur im Freigabe-Baustein, Antworten auf Rückfrage-Karten nur an bekannten Stellen
+Passed	FreigabenKernUi	B4 UI: Ablauf „Freigeben …“ – der Klick zeigt Probelauf und Rückfrage; ohne Ja bleibt der Ablauf gesperrt
+Passed	FreigabenKernUi	B4 UI: Freigaben-Seite öffnet fremde Wirkungen (z. B. Installieren) nie als Startziel – nur Hinweis und Ablehnen
+Passed	FreigabenKernUi	B4 UI: Kinderprofil – Rolle Benutzer aus dem Profil, keine Rückfrage, Kern lehnt ab, Freigaben-Seite gesperrt, nichts installiert
+Passed	FreigabenKernUi	B4 UI: Klick auf „assimp einrichten“ allein installiert nichts – erst eigene Rückfrage; Abbrechen lehnt ab, erst „Einrichten“ gibt frei und löst genau einmal im Kern aus
+Passed	GeldProgramm_Ui	T-0694 UI: Angebot → Rechnung, Rechnung aus Beschreibung (auch für Claude), Storno mit eigener Nummer; neue Buchung ist rückgängig machbar
+Passed	GeldProgramm_Ui	T-0694 UI: Auswertung als PDF, XLSX und CSV, DATEV-Buchungsstapel; Kredit-Rechner zeigt Rate und Restschuld 0,00 € und speichert den Tilgungsplan; Einfach blendet DATEV aus
+Passed	GeldProgramm_Ui	T-0694 UI: Kontoauszug öffnen (CAMT.053) → Vorschau mit Kontrolle der Salden und Vorschlag „Rechnung bezahlt“ → Ja übernimmt Buchungen und markiert die Rechnung; MT940 derselben Buchungen wird als doppelt erkannt; unbekannte CSV fragt nach den Spalten
+Passed	GeldProgramm_Ui	T-0694 UI: leeres Programm → Meine Firma → neue Rechnung mit zwei Steuersätzen → fehlende Pflichtangabe wird genau benannt → festschreiben → PDF, ZUGFeRD-PDF und XRechnung als echte Dateien; Zahlung zuordnen; Rückgängig und Wiederholen
+Passed	Haushaltsbuch_Ui	T-0301: Ring-Klick filtert, Suche, Buchung ändern + Rückgängig, Monat blättern, Fixkosten, Kontoauszug erst Vorschau dann Ja, Regel anlegen
+Passed	HelferFeedbackTests	T-0209: Geld umrechnen mit Text statt Zahl → Hinweis, kein Absturz
+Passed	HelferFeedbackTests	T-0209: Jeder Knopf mit leeren Feldern zeigt eine neue Meldung(page: "alltag-bilder", button: "img-left", expected: "zum Drehen")
+Passed	HelferFeedbackTests	T-0209: Jeder Knopf mit leeren Feldern zeigt eine neue Meldung(page: "alltag-bilder", button: "img-resize", expected: "zum Verkleinern")
+Passed	HelferFeedbackTests	T-0209: Jeder Knopf mit leeren Feldern zeigt eine neue Meldung(page: "alltag-dateien", button: "alltag-trash-empty", expected: "Nichts zu leeren")
+Passed	HelferFeedbackTests	T-0209: Jeder Knopf mit leeren Feldern zeigt eine neue Meldung(page: "alltag-dateien", button: "du-run", expected: "Speicherplatz")
+Passed	HelferFeedbackTests	T-0209: Jeder Knopf mit leeren Feldern zeigt eine neue Meldung(page: "alltag-dateien", button: "photo-apply", expected: "den Ordner mit den Fotos")
+Passed	HelferFeedbackTests	T-0209: Jeder Knopf mit leeren Feldern zeigt eine neue Meldung(page: "alltag-dateien", button: "ren-apply", expected: "den Ordner mit den Dateien")
+Passed	HelferFeedbackTests	T-0209: Jeder Knopf mit leeren Feldern zeigt eine neue Meldung(page: "alltag-helfer", button: "clip-add", expected: "Text zum Merken")
+Passed	HelferFeedbackTests	T-0209: Jeder Knopf mit leeren Feldern zeigt eine neue Meldung(page: "alltag-helfer", button: "color-pick", expected: "ein Bild für die Pipette")
+Passed	HelferFeedbackTests	T-0209: Jeder Knopf mit leeren Feldern zeigt eine neue Meldung(page: "alltag-helfer", button: "cur-run", expected: "den Betrag")
+Passed	HelferFeedbackTests	T-0209: Papierkorb anzeigen meldet Inhalt oder „leer“
+Passed	KiPy_Ui	3D aus Bild: TripoSR nach Klick einrichten (Stand geprüft, eigene Umgebung), Foto wählen → GLB → „Im 3D-Studio öffnen“; falscher Stand wird nicht eingerichtet
+Passed	KiPy_Ui	Geräusche: MMAudio mit Hinweis „nur nicht-kommerziell“, Beschreibung + Länge → WAV zum Anhören; ohne Beschreibung kein Lauf
+Passed	KiPy_Ui	Vorschlag 36: Studios zeigen „Freie KI hier“ – 3D-Studio schlägt „3D aus Bild“ vor, der Klick öffnet die KI-Bibliothek (geladen wird erst dort); jede Studio-Zuordnung gibt es wirklich
+Passed	Kreatur_Ui	3D-Studio: Kreatur-Karte – Drache in Bronze/Grün, „Vorschaubild rendern“ startet Blender im Hintergrund, „sichtbar“ ohne -b; Ergebnis mit Vorschau
+Passed	LeistungT0724Ui	T-0724 Leistung: 3D-Szene mit 40 000 Dreiecken öffnen – alle Dreiecke kommen an (Zeit wird nur gemessen)
+Passed	LeistungT0724Ui	T-0724 Leistung: Tabelle mit 100 000 Zellen öffnen – alle Werte kommen an (Zeit wird nur gemessen)
+Passed	LetterDin_Ui	T-0310: Brief – Kontakt einsetzen, Form wechseln, Informationsblock in der Vorschau, langer Text auf Folgeseiten mit „Seite n von N“, Serienbrief an Gruppe ansehen und speichern
+Passed	LetterF3UiTests	Briefe F3: Falz- und Lochmarken – Haken aus nimmt sie aus Vorschau und Brief, Haken an bringt sie zurück
+Passed	LetterF3UiTests	Briefe F3: Rechtschreibung beim Tippen – unbekanntes Wort rot in der Vorschau, Klick auf den Vorschlag ersetzt es, „+“ merkt ein Wort; ohne Wörterbuch ehrlicher Hinweis
+Passed	LetterF3UiTests	Briefe F3: Unterschrift mit der Maus zeichnen → PNG unter dem Gruß (Vorschau und DOCX), Feld leeren, gemerkt für neue Briefe
+Passed	LetterNoBrandingUiTests	Briefvorschau: kein Trendo-Logo und kein „Trendo OS“ auf dem Blatt
+Passed	LetterOffice_Ui	STUDIO-LETTER-01: Akte – Wiedervorlage setzen und erledigen, Versand mit Nachweis macht die Akte „versendet“ und steht im Postausgangsbuch; Übersicht zeigt fällige Wiedervorlagen und öffnet die Akte
+Passed	LetterOffice_Ui	STUDIO-LETTER-01: Widerspruch erkannt, Pflichtangaben und Anlagen, Frist erst nach „Ja“ im Kalender, „Nein“ trägt nichts ein; Brief ins Postausgangsbuch
+Passed	LetterProUiTests	Briefe F1/U3: Galerie bei neuem Brief, Vorlage wählen schließt sie; Schrittleiste zeigt Fortschritt und springt zum Feld
+Passed	LetterProUiTests	Briefe F2: Frist berechnen, in den Brief einsetzen und als ganztägigen Termin mit Erinnerung eintragen
+Passed	LetterProUiTests	Briefe F3/F4: Serienbrief aus CSV (ein DOCX je Zeile) und Unterschrift merken
+Passed	LetterSendUiTests	Briefe-Designs wie Canva: Galerie mit Vorschaubildern (8, „Alle“ zeigt 20), große Farbpalette, zweite Farbe, neue Kopf-Layouts in Vorschau und PDF
+Passed	LetterSendUiTests	Briefe: „Als PDF“ ohne LibreOffice (Trendo setzt das PDF selbst), fehlender Punkt wird genannt und angesprungen
+Passed	LetterSendUiTests	Briefe: „Exportieren“ fragt nach Ort und Format – PDF oder Word landen genau dort
+Passed	LetterSendUiTests	Briefe: „Senden“ – E-Mail-Entwurf mit dem Brief als PDF-Anhang öffnet sich im Mailprogramm (abschicken tut man selbst) oder Drucken
+Passed	LetterWizard_Ui	Brief-Assistent: 1 Was? → Vorlage springt zu 2 An wen? → 3 Text & Design → Fertig speichert; „Alles leeren“ mit Rückgängig
+Passed	LetterWizard_Ui	Löschen überall: Brief, Akte und Briefkopf in den Papierkorb, zurückholen, Papierkorb leeren geht an den Windows-Papierkorb
+Passed	MailFull_Ui	T-0689 KI im Mailprogramm: Zusammenfassen und Antwort vorschlagen für die offene Nachricht; Auftrag „E-Mail-Entwurf“ landet im Schreibfenster; zurücknehmbar – gesendet wird dabei nie
+Passed	MailFull_Ui	T-0689 Mailprogramm lesen: Leerzustand „Konto einrichten“ → Assistent → Ordner und Seiten vom Server (TLS) → HTML sicher, Bilder erst nach Klick, Link mit Rückfrage → Anhang bytegleich → gelesen, verschieben, Papierkorb, endgültig nur mit Rückfrage → Suche → ohne Netz lesbar
+Passed	MailFull_Ui	T-0689 Mailprogramm schreiben: Strg+N, Anhang, Blindkopie, formatiert → Rückfrage → echte Zustellung (SMTP) und Kopie in „Gesendet“ → Antwort mit Zitat und Bezug → Entwurf sichert sich selbst, übersteht den Neustart, liegt auch im Postfach
+Passed	MailFull_Ui	T-0689 Seite „Schreiben“: ohne Konto führt die goldene Aktion zum Konto-Assistenten (Text bleibt stehen), mit Konto ins Schreibfenster – „Im Mailprogramm öffnen“ bleibt erhalten
+Passed	MailPlus_Ui	Posteingang: Suche nach Absender/Betreff, Ordner „Gemerkt“ zeigt nur gemerkte Nachrichten
+Passed	MailProgram_Ui	Mailprogramm: Anhang ansehen und speichern, Allen antworten (Kopie ohne eigene Adresse), Entwurf speichern/öffnen, Senden → Gesendet, Unterhaltungen, Tasten N/R
+Passed	N23N24_CadPrintUi	CAD wie Fusion 360: Normbohrung M5 per Auswahl (ein Schritt, Rückgängig), Eigenschaften mit Masse je Werkstoff und Querschnitt
+Passed	N23N24_CadPrintUi	N23: Bauschritte über das Menüband, Maß als Formel ändern, Parameter ändern rechnet neu, Rückgängig, Export 3MF/STEP/Zeichnung
+Passed	N23N24_CadPrintUi	N24: Drucker eintragen (Zugangscode geschützt), mit nachgebautem Drucker verbinden, Status sehen; Druck nur nach Bestätigung
+Passed	N5N20_HelferUi	N11: Rechner – Tasten, wissenschaftlich, Programmierer, Grafik, Datum, Verlauf
+Passed	N5N20_HelferUi	N18: Zettel anlegen, Farbe wählen, auf der Startseite anheften und lösen
+Passed	N5N20_HelferUi	N20: Wecker stellen und klingeln (Benachrichtigung mit Schlummern), Timer läuft ab, Stoppuhr-Runden, Weltuhr
+Passed	N5N20_HelferUi	N5: Notizbuch – Abschnitt und Seite anlegen, schreiben (speichert), Schlagworte, Suche, der KI als Wissen geben
+Passed	N5N20_HelferUi	N9: Editor öffnet ANSI/CRLF, sucht, ersetzt, speichert in gleicher Kodierung; Kodierung umstellbar
+Passed	O1O6_PimUi	O1/O2/O6: Konto (Passwort geschützt), Posteingang nur lesend, Nachricht öffnen, Antworten nur nach Bestätigung senden, Regel erst nach Freigabe
+Passed	O1O6_PimUi	O3/O5: Termin eintragen (wöchentlich), Monats-/Wochen-/Tagesansicht, Erinnerung als Benachrichtigung; Aufgabe anlegen und abhaken
+Passed	OsStyles_Ui	Dateimanager-Verhalten je System: Ziehen verschiebt (Strg kopiert), Kopiename je System, Finder-Zeilenschalter benennt um, Entf/⌘⌫ legt in den Papierkorb, Leertaste zeigt Vorschau
+Passed	OsStyles_Ui	Mehrfachauswahl wie im System: Umschalt-Klick Bereich, Strg-Klick dazu/weg, Rahmen mit der Maus aufziehen, Alles auswählen, mehrere kopieren/einfügen und in den Papierkorb, Klick ins Leere hebt auf
+Passed	OsStyles_Ui	Programme im Stil des Systems: Windows-Menüzeile im Fenster, Mac-Menüs oben in der Menüleiste (Ablage …), GNOME-Kopfleiste mit „Speichern“ blau und Hauptmenü – Menüeinträge lösen dieselben Befehle aus
+Passed	OsStyles_Ui	Registerkarten wie Explorer/Finder/Dateien: Strg/⌘+T neu, Mittelklick-Ordner in neuer Karte, Wechsel per Klick und Strg+Bild↓, eigener Verlauf je Karte, Strg/⌘+W schließt erst die Karte, dann das Fenster
+Passed	OsStyles_Ui	Stil Trendo bleibt unverändert: Trendo-Kopf, Seitenspalten, Dock – keine Fremd-Leisten
+Passed	OsStyles_Ui	Studio-Fenster wie im System: Mac und GNOME – KI-Zeile ist die Titelleiste (Ampel bzw. Schließen, Titel, Zurück), Windows behält die Titelleiste; Schließen in der Kopfleiste schließt das Fenster
+Passed	OsStyles_Ui	T-0800 Korrekturrunde 2: GNOME-Hauptmenü folgt dem gesperrten Knopf – weder Menüklick noch OsRunMenu, Claude-Plan-Weg oder Brücke lösen ihn aus; entsperrt geht es wieder
+Passed	OsStyles_Ui	T-0802 B1: GNOME-Hauptmenü – Knopf selbst frei, aber Elternfläche gesperrt oder ausgeblendet: Menüklick, Plan-Weg und Brücke lösen ihn nicht aus; frei geht es wieder(fall: "ausgeblendet")
+Passed	OsStyles_Ui	T-0802 B1: GNOME-Hauptmenü – Knopf selbst frei, aber Elternfläche gesperrt oder ausgeblendet: Menüklick, Plan-Weg und Brücke lösen ihn nicht aus; frei geht es wieder(fall: "gesperrt")
+Passed	OsStyles_Ui	Wie GNOME: schwarze Leiste mit Aktivitäten und Uhr in der Mitte, Übersicht mit Suche und Dash, nur Schließen-Knopf im Fenster, Dateien mit „Andere Orte“
+Passed	OsStyles_Ui	Wie Windows 11: Taskleiste mit Start/Suche/Uhr, Startmenü mit Angeheftet und Suche (Trendo KI), Widgets mit allen Trendo-Karten, eckige Fensterknöpfe, Datei-Explorer mit „Dieser PC“
+Passed	OsStyles_Ui	Wie im Original: eine Kopfleiste in GNOME-Dateien/Finder, Uhr öffnet Mitteilungen + Monatskalender, Schnelleinstellungen mit Kacheln, „Nicht stören“, GNOME-Suche per Lupe/Lostippen, „Andere Orte“, Explorer springt beim Tippen
+Passed	OsStyles_Ui	Wie macOS: Menüleiste mit Menüs und Uhr, Dock mit Launchpad und Papierkorb, Spotlight, Ampel-Knöpfe, ⌘W schließt, Finder mit Seitenleiste und Symbolansicht
+Passed	PdfF3UiTests	PDF F3: Texterkennung – ohne Tesseract ehrlicher Hinweis; mit Tesseract wird ein Bild-Scan zur durchsuchbaren PDF und die Seite als Text erkannt
+Passed	PdfF3UiTests	PDF F3: Unterschrift im Zeichenfeld zeichnen, dann auf die Seite klicken – fest als Bild in einer Kopie „(Trendo)“, Original unverändert
+Passed	PdfOrganize_Ui	T-0303: Miniatur springt zur Seite; Seiten ordnen: Ziehen verschiebt, Drehen, Löschen, leere Seite, PDF einfügen, Rückgängig, Kopie speichern – Original bleibt
+Passed	PdfWerkstatt_Ui	PDF-Werkstatt: eigene Seite im Studio, Werkzeugleiste mit allen Werkzeugen, Vorlage wählt das Werkzeug
+Passed	PdfWerkstatt_Ui	PW-01 UI: zwei PDFs hinzufügen, Reihenfolge tauschen, „Ausführen“ fügt zusammen; Ergebnis öffnet in Trendo PDF; Originale unverändert
+Passed	PdfWerkstatt_Ui	PW-01/03 UI: Teilen nach Bereichen und Bilder zu PDF über die Werkstatt
+Passed	PdfWerkstatt_Ui	PW-02 UI: Seiten ordnen – Seite anklicken, drehen, Seite löschen, nach vorn; Ergebnis hat die neue Folge
+Passed	PdfWerkstatt_Ui	PW-04 UI: Komprimieren mit JPEG (SkiaSharp) – gemessen kleiner, Bild als JPEG gespeichert, Meldung nennt vorher/nachher
+Passed	PdfWerkstatt_Ui	PW-05/06/07/08 UI: Stapel – Wasserzeichen und Seitenzahlen für jede Datei, Metadaten entfernen, Passwort setzen und mit Passwort entfernen
+Passed	PdfWerkstatt_Ui	PW-09 UI: Schwärzen per Maus – Balken ziehen, Ausführen; der Text unter dem Balken ist in der Ergebnisdatei nicht mehr lesbar
+Passed	PdfWerkstatt_Ui	PW-10 UI: Zwei PDFs vergleichen – Unterschiede mit Seitenangabe in der Arbeitsfläche und als Textdatei
+Passed	Pilot_TextLookUi	Pilot Text Leistung: 300 formatierte Absätze (ca. 15 Seiten) – Seite aufbauen unter 3 s, Formatwechsel unter 1,5 s
+Passed	Pilot_TextLookUi	Pilot Text UI: Rechtsklick im Text zeigt Ausschneiden/Kopieren/Einfügen, Formate, Farbe, Absatzart, Link, Kommentar und „Claude fragen“
+Passed	Pilot_TextLookUi	Pilot Text UI: Schriftart, Größe, Farbe und Hervorhebung über das Menüband, Zeilenabstand und Erstzeileneinzug, alles rückgängig machbar
+Passed	ProgramHeadDesign_Ui	V-01: der kurze Hinweis („Vorlage … geöffnet.“) steht in der Kopfzeile; lange Ergebnisse und Fehler bleiben eine Karte; „?“ zeigt die Hilfe; ab zwei Dokumenten erscheinen die Reiter
+Passed	ProgramHeadDesign_Ui	V-01: schmaler Kopf – in jedem Hüllen-Programm beginnt die Arbeitsfläche in „Einfach“ (1600 × 1000) bei höchstens 30 % der Fensterhöhe; eine Kopfzeile mit Programmname, Titel und Speicherstand, keine Kopfkarte, keine Hinweis-Karte
+Passed	ProgramHeadDesign_Ui	V-02: erster Schritt im leeren Dokument – der große Knopf löst in „Einfach“ die echte Funktion aus, obwohl die rechte Spalte eingeklappt ist (Videoschnitt, Bildbearbeitung, Audio, Punktwolke, Logos, Comics); danach ist er weg
+Passed	ProgramHeadDesign_Ui	V-03: je Ansicht höchstens ein goldener Knopf – über alle Hüllen-Programme, Startseite und Dokument, „Einfach“ und „Erweitert“; „Speichern“ ist nie golden, kein Knopf trägt mehr die blaue Akzentklasse
+Passed	ProgramHeadDesign_Ui	V-04: Werkzeugleiste – in „Einfach“ links mit Symbol und Wort, nichts abgeschnitten; in „Erweitert“ nur das Symbol mit Hinweis; das gewählte Werkzeug ist markiert, aber nicht golden gefüllt; Menüband bricht um
+Passed	ProgramHeadDesign_Ui	V-08: Speicherstand nur an einer Stelle und verständlich – „Nicht gespeichert –“ mit Knopf „Speichern“ (ohne automatisches Speichern), „Wird automatisch gespeichert“, „Gespeichert um HH:MM“
+Passed	ProgramShellUiTests	Programm: Startseite → Vorlage → bearbeiten → Rückgängig → Speichern → Zuletzt → wieder öffnen; Reiter für zwei Dokumente
+Passed	ProgramShellUiTests	Programm: ungespeichertes Dokument wird automatisch gesichert und auf der Startseite wiederhergestellt
+Passed	ProgramShellUiTests	X17 Versionen: nach dem zweiten Speichern zeigt die Datei-Gruppe „Versionen (1)“, Wiederherstellen holt den alten Stand (rückgängig machbar)
+Passed	PromptBarTests	3D-Seite zeigt die Auftragsleiste, ohne die 3D-Arbeitsfläche zu verkleinern
+Passed	PromptBarTests	Abdeckung und StudioCatalog nennen dieselben Kennungen, Titel und Bereiche
+Passed	PromptBarTests	Baukasten übernimmt die neue Seite ins Formular
+Passed	PromptBarTests	Briefseite zeigt den echten Brieftext in der Vorschau
+Passed	PromptBarTests	Briefseite zeigt die Auftragsleiste und meldet ehrlich, wenn nichts eingebaut ist
+Passed	PromptBarTests	Startbildschirm bekommt keine Auftragsleiste
+Passed	SPEC12_Ui	SPEC-12 UI: Prüfsumme vergleichen, Fall anlegen, Beweis sichern, Bericht
+Passed	SYS04_Ui	SYS-04 UI: Suchen, installieren, Updates anzeigen und aktualisieren, entfernen
+Passed	SYS06_Ui	SYS-06 Freigabe-Dialog: Fenster schließen (X) lehnt ab
+Passed	SYS06_Ui	SYS-06 Freigabe-Dialog: Klick auf „Ablehnen“ lehnt ab
+Passed	SYS06_Ui	SYS-06 Freigabe-Dialog: Klick auf „Erlauben“ startet die Freigabe; Schließen des Hauptfensters beendet sie
+Passed	SYS06_Ui	SYS-06 Freigabe-Dialog: nennt Ordner und Dauer, Esc lehnt ab
+Passed	SYS06_Ui	SYS-06 Freigabe-Gate: ohne Zustimmung keine Freigabe, Anfrage abgelehnt
+Passed	SYS06_Ui	SYS-06 UI: Ordner teilen, Datei echt per HTTP laden, falsches Token abgelehnt, beenden
+Passed	SYS07_Ui	SYS-07 UI: Geräte suchen zeigt Gruppen
+Passed	SYS08_Ui	SYS-08 UI: Seite im Lesemodus lesen, .onion wird nicht abgerufen, Sitzung beenden
+Passed	SYS09_Ui	SYS-09 UI: Kontakt anlegen, Entwurf prüfen und im Mailprogramm öffnen (nichts wird gesendet)
+Passed	SimpleMode_Ui	3D-Modelle, Einfach: Grundfunktionen sichtbar, Export und Fachwerkzeuge nach einem Klick; Erweitert zeigt alles
+Passed	SimpleMode_Ui	Einfach: In jedem Programm bleibt jeder Befehl der Stufe erreichbar, direkt oder unter „Mehr“; direkt sichtbar sind höchstens vier Programmbefehle
+Passed	SimpleMode_Ui	Spiele bauen, Einfach: Auftrag und nächster Schritt; „Alle Bereiche“ zeigt alles; Erweitert unverändert
+Passed	SimpleMode_Ui	Spiele bauen: Nächster Schritt nennt den schwächsten Bereich in Alltagssprache; Alltagswörter nur in Einfach
+Passed	SimpleMode_Ui	Übrige Seiten, Einfach: Rest hinter „Mehr anzeigen“ und nach einem Klick wieder da; Erweitert zeigt alles sofort
+Passed	Studio3DEngines_Ui	3D Für Engine: ohne Teil Hinweis; vier Ziele; Unity-Export mit Bericht-Datei; Verlust (Material) wird als Fehler gemeldet
+Passed	Studio3DMeshEditUiTests	T-0691 3D: Fremde Blender-Datei einlesen (wie Ziehen auf die Fläche), Punkt verschieben, Wiederherstellung nach Neustart bietet die ungespeicherte Szene vollständig an
+Passed	Studio3DMeshEditUiTests	T-0691 3D: Punkte-Modus – Punkt anklicken, Umschalt+Klick erweitert, Pfeil hoch verschiebt nur die Auswahl; Fläche füllen und Normalen über die Knöpfe
+Passed	Studio3DMeshEditUiTests	T-0691 3D: Würfel einsetzen → Tab (Bearbeiten) → Taste 3 → Fläche anklicken → E extrudiert → Strg+Z / Strg+Y → als glTF exportiert, Datei wieder lesbar
+Passed	Studio3DMeshEditUiTests	T-0691 CAD: Fremd-DXF einlesen → Ebenen sichtbar → Kontur als Körper hochziehen → als DXF speichern; Strg+Z nimmt zurück; Wiederherstellung nach Neustart
+Passed	Studio3DMeshEditUiTests	T-0691 CAD: STL (von Blender) und facettiertes STEP als Referenzkörper; echtes B-Rep-STEP wird ehrlich abgelehnt; STEP-Export heißt „facettiert“
+Passed	Studio3DPro_Ui	CORE-05: Anfasser – Verschieben, Drehen, Skalieren entlang einer Achse (Raster), Tasten G/R/S wechseln die Art, ein Schritt im Rückgängig
+Passed	Studio3DPro_Ui	CORE-05: Arbeitsschritte – Licht und Kamera wählen, Render (nachgebildet) landet im Verlauf, zwei Renders zeigen Vorher/Nachher mit Regler; alle Schritte erledigt
+Passed	Studio3DPro_Ui	CORE-05: Szenenbaum – Teile in Gruppen ordnen, Gruppe auswählen bewegt alle ihre Teile, Ausblenden nimmt Teile aus Ansicht und Render, Material für die ganze Gruppe
+Passed	Studio3DViewport_Ui	3D-Arbeitsfläche: Formen einsetzen (auf dem Boden), Teil anklicken, mit der Maus verschieben (Raster), Pfeiltasten, Verdoppeln, Entf, Rückgängig
+Passed	Studio3DViewport_Ui	3D-Arbeitsfläche: „Auf den Boden“ setzt die Unterkante auf 0, Text und Ebene stehen auf dem Boden
+Passed	StudioHeadingTests	Studio-Seiten: Überschrift ist der Name aus dem Studio-Katalog
+Passed	StudioHeadingTests	StudioCatalog.NameOf: Katalogname, sonst der bisherige Text
+Passed	StudioTeams_Ui	Teams im Claude-Chat: vor dem Lauf liegt das Studio-Team als .claude/agents/trendo-*.md im Projektordner – Claude kann die Fachrollen hinzuziehen
+Passed	StudioTeams_Ui	Teams: jedes Studio (außer dem abgelehnten SPEC-07) hat ein Profi-Team; „Team“ im 3D-Studio öffnet „KI einsetzen“ mit dem 3D-Team; eigene Rolle nur mit Studio
+Passed	T0223_TrendoPdfUi	Klick-Audit 01.11.2026: „PDF öffnen …“ mit einer Datei, die keine PDF ist – Hinweis statt Absturz
+Passed	T0223_TrendoPdfUi	T-0223 P1/P2 UI: PDF öffnen, blättern, Gehe zu, suchen, Lesezeichen – Seite wird gezeichnet
+Passed	T0223_TrendoPdfUi	T-0223 P3–P5 UI: Markieren in einer Kopie (Original bleibt), Seiten auswählen, Passwort setzen und wieder öffnen
+Passed	T0223_TrendoTextUi	T-0223 T1–T4 UI: tippen, Enter teilt, Rücktaste verbindet, Fett per Knopf und Strg+B, Absatzart, Liste, Ausrichtung, Rückgängig
+Passed	T0223_TrendoTextUi	T-0223 T5/T6/T7/T9/T10 UI: Tabelle und Seitenumbruch einfügen, Suchen & Ersetzen, Speichern und Öffnen, Als PDF, Vorlage
+Passed	T0223_TrendoTextUi	T-0223 T8 UI: Rechtschreibung ohne Wörterbuch sagt, woher es kommt; Seite gehört zu „Texte & Tabellen“
+Passed	T0228_TrendoTabelleUi	T-0228 E1: Fenster fixieren – Kopfzeile bleibt beim Blättern sichtbar, wird in XLSX gespeichert
+Passed	T0228_TrendoTabelleUi	T-0228 E1: tippen ins Raster, Enter geht nach unten, Formel rechnet, Formelleiste zeigt Inhalt, Entf/Strg+Z/Strg+Y
+Passed	T0228_TrendoTabelleUi	T-0228 E2/E3: Diagramm über Einfügen → Säulen, rechnet live mit, Entfernen; Als PDF legt Datei unter Tabellen ab
+Passed	T0228_TrendoTabelleUi	T-0228 E5–E9: Bedingt über Eingabefeld, Auswahlliste mit Pfeil und Prüfung, Als Tabelle, Blitzvorschau Strg+E, Notiz, Blattschutz
+Passed	T0228_TrendoTabelleUi	T-0228 G1: Startseite mit Vorlagen; Vorlage Haushaltsbuch rechnet; Statusleiste zeigt Summe/Mittelwert/Anzahl (G5)
+Passed	T0228_TrendoTabelleUi	T-0228 Menüband: Σ-Summe, Fett, Euro, Sortieren, Ausfüllen (Mo, Di …), Kopieren/Einfügen mit angepasster Formel, Blätter
+Passed	T0228_TrendoTabelleUi	T-0228: Speichern als XLSX und wieder öffnen; erscheint unter „Zuletzt geöffnet“
+Passed	T0229_TrendoPraesentationUi	T-0229 G1/P7: Startseite mit Vorlagen; Folien aus Stichpunkten; Folienleiste zeigt alle Folien
+Passed	T0229_TrendoPraesentationUi	T-0229 P1/P2/P3: Neue Folie mit Layout, Text bearbeiten, Formen/Tabelle einfügen, mit Pfeiltasten schieben, Design, Sortieren, Rückgängig
+Passed	T0229_TrendoPraesentationUi	T-0229 P4/P5: Vorführung – Animationen per Klick, dann nächste Folie, schwarz, Laserpointer, Referentenansicht mit Notizen, Esc beendet
+Passed	T0229_TrendoPraesentationUi	T-0229 P6: Speichern als PPTX und wieder öffnen, Zuletzt geöffnet, Als PDF, Diagramm aus Trendo Tabelle
+Passed	T0230_TrendoTextProUi	T-0230 W1/W2/W5: Formatvorlagen-Galerie, Format übertragen, Link/Kommentar/Fußnote über das Eingabefeld, Verzeichnis, Navigation
+Passed	T0230_TrendoTextProUi	T-0230 W3/W4: Design, Wasserzeichen, Ränder, Querformat, Spalten, Einzug, Seitenzahlen – im Blatt sichtbar und im Dokument gespeichert
+Passed	T0230_TrendoTextProUi	T-0230 W6/W7: Serienbrief aus Tabelle mit Feldern und Etiketten; Vergleichen, annehmen; Barrierefreiheit und Kommentare in der Seitenleiste
+Passed	T0692_TextEditorUi	T-0692 UI: Maus – Klick setzt den Cursor, Umschalt+Klick markiert über Absatzgrenzen, Doppelklick markiert ein Wort, Dreifachklick den Absatz, Ziehen markiert
+Passed	T0692_TextEditorUi	T-0692 UI: Tabelle im Text – in die Zelle klicken und tippen, Tab springt zur nächsten Zelle, fett in der Zelle, „Verbinden →“ verbindet, Speichern als DOCX und ODT behält Format und Verbindung
+Passed	T0692_TextEditorUi	T-0692 UI: echte Seiten – 3 Seiten am Bildschirm wie im PDF, Status „Seite x von y“ folgt dem Cursor, Strg+Ende springt auf die letzte Seite, Strg+Enter macht einen Seitenumbruch
+Passed	T0692_TextEditorUi	T-0692 UI: leere Seite zeigt „Hier schreiben …“, Tippen über die Tastatur, Enter teilt, Umschalt+Pfeil markiert über drei Absätze, Strg+B setzt alle fett, Weitertippen bleibt fett, Strg+Z
+Passed	T0692_TextEditorUi	T-0692 V-20: „Einfach“ zeigt eine Werkzeugzeile mit den wichtigsten Formaten und genau einer goldenen Hauptaktion; alles Weitere liegt unter „Mehr …“ und geht nicht verloren
+Passed	T0708_HuelleEtappe1_Ui	T-0708 Briefe: Fenster ohne Speichern geschlossen → nach dem Neustart Wiederherstellen-Karte, Brief zurück; Speichern räumt die Sicherung weg; Verwerfen löscht
+Passed	T0708_HuelleEtappe1_Ui	T-0708 Briefe: tippen, Rückgängig über mehrere Schritte und Wiederholen über die Knöpfe links oben
+Passed	T0708_HuelleEtappe1_Ui	T-0708 V-14: CAD, 3D-Modelle und Code-Editor haben Speichern · Rückgängig · Wiederholen (· Exportieren) links oben; Rückgängig wirkt über mehrere Schritte
+Passed	T0710_MenuBar_Ui	T-0710: Alt allein und F10 holen die Leiste, Pfeil rechts wandert, Esc schließt und gibt den Fokus an die Arbeit zurück
+Passed	T0710_MenuBar_Ui	T-0710: Alt+D öffnet „Datei“, Pfeil runter bis „Speichern“, Enter schreibt die echte Datei – in fünf Programmen aus verschiedenen Fächern
+Passed	T0710_MenuBar_Ui	T-0710: Kürzel der Menüleiste wirken – Strg+O öffnet die Dateiauswahl, Strg+Umschalt+S speichert unter neuem Namen (echte Datei)
+Passed	T0710_MenuBar_Ui	T-0710: Programme außerhalb der Hülle haben die Leiste – Trendo Text: Alt+D, Pfeil runter bis „Speichern“, Enter schreibt die DOCX-Datei
+Passed	T0710_MenuBar_Ui	T-0710: Rückgängig über „Bearbeiten“ (Alt+B, Enter); ausgegrauter Eintrag tut nichts – weder Buchstabe noch Pfeil erreichen ihn
+Passed	T0710_MenuBar_Ui	T-0710: alle Hüllen-Programme – eine schmale Zeile, nichts golden, keine Kürzel-Konflikte, Datei/Bearbeiten/Ansicht/KI/Hilfe; „Einfach“ hat jeden Eintrag aus „Erweitert“
+Passed	T0710_MenuBar_Ui	T-0710: schmales Fenster – hintere Menüs stehen unter „…“, die Kopfzeile bleibt eine Zeile; Alt+B öffnet „Bearbeiten“ trotzdem und Enter macht rückgängig
+Passed	T0710_MenuBar_Ui	T-0710: über ProgramLink angeschlossene Programme (T-0711) haben die Leiste – im Editor macht „Bearbeiten › Rückgängig“ (Alt+B, Enter) das Getippte rückgängig
+Passed	T0711_HuelleEtappe1b_Ui	T-0711 E-Mail „Schreiben“: Entwurf – Rückgängig, Notsicherung, Sperre gegen zweites Fenster, Karte, Zurückholen; als .eml gespeichert räumt die Sicherung weg
+Passed	T0711_HuelleEtappe1b_Ui	T-0711 Editor der Übersicht: alle Reiter – Rückgängig ganzer Schritte, Notsicherung, Karte, Zurückholen; Speichern (Textdatei im eigenen Format) räumt weg
+Passed	T0711_HuelleEtappe1b_Ui	T-0711 KI-Vorlagen: Vorlagen-Editor – Rückgängig, Notsicherung, Karte, Zurückholen; Speichern räumt weg
+Passed	T0711_HuelleEtappe1b_Ui	T-0711 PDF „Seiten ordnen“: Rückgängig und jetzt auch Wiederholen über die Hülle, Notsicherung, Karte öffnet die PDF wieder im Ordnen-Modus
+Passed	T0711_HuelleEtappe1b_Ui	T-0711 Recherche: Notizfeld – bleibt beim Neuzeichnen, Rückgängig, Notsicherung, Karte, Zurückholen
+Passed	T0711_HuelleEtappe1b_Ui	T-0711 Sauberer Nachbau: Beschreibung – Rückgängig, Notsicherung, Karte, Zurückholen; Speichern (BESCHREIBUNG.md, atomar) räumt weg
+Passed	T0711_HuelleEtappe1b_Ui	T-0711 Skills: Skill-Editor – Rückgängig, Notsicherung, Karte, Zurückholen
+Passed	T0711_HuelleEtappe1b_Ui	T-0711 Spiele-Werkstatt: Tempo und Level-Raster – Rückgängig, Notsicherung, Karte öffnet das Spiel mit dem Entwurf
+Passed	T0711_HuelleEtappe1b_Ui	T-0711 Trendo Musik: Liedbeschreibung – Rückgängig, Notsicherung, Karte, Zurückholen
+Passed	T0711_HuelleEtappe1b_Ui	T-0711 Trendo Musik: Notenrolle – Rückgängig und Wiederholen über die Hülle, Notsicherung, Karte, Zurückholen; MIDI speichern räumt weg
+Passed	T0711_HuelleEtappe1b_Ui	T-0711 Wissen: Seiten-Editor – Rückgängig, Notsicherung, Karte öffnet den Editor mit dem Entwurf
+Passed	T0714_HuelleE2_Ui	T-0714 3D: zwei Grundformen hinzugefügt, Fenster ohne Speichern geschlossen → Karte → Wiederherstellen bringt die Szene vollständig; Speichern im Projekt räumt weg
+Passed	T0714_HuelleE2_Ui	T-0714 CAD: Quader und Maß geändert, Fenster ohne Speichern geschlossen → Karte → Wiederherstellen bringt das Bauteil (mit Versionsfeld); Speichern räumt weg
+Passed	T0714_HuelleE2_Ui	T-0714 PDF-Formular: Werte tippen und ankreuzen → Rückgängig/Wiederholen; Fenster ohne Speichern geschlossen → Karte öffnet die PDF mit den Werten; „Ausgefüllt speichern“ schreibt sie und räumt die Sicherung weg
+Passed	T0714_HuelleE2_Ui	T-0714 Präsentation: Titel geschrieben und Folie dupliziert, Fenster ohne Speichern geschlossen → Karte → Wiederherstellen bringt die Folien; Speichern räumt weg
+Passed	T0714_HuelleE2_Ui	T-0714 Tabelle: Werte und Formel eingetippt, Fenster ohne Speichern geschlossen → Karte → Wiederherstellen bringt die Mappe; Speichern räumt weg
+Passed	T0714_HuelleE2_Ui	T-0714 Text und Präsentation: 100 Rückgängig-Schritte wie die Hülle (vorher 80)
+Passed	T0714_HuelleE2_Ui	T-0714 Text: über die Tastatur getippt, Fenster ohne Speichern geschlossen → Karte im neuen Fenster → Wiederherstellen bringt den Text; Speichern räumt weg
+Passed	T0714_HuelleE2_Ui	T-0714 Umzug: Sicherungen der früheren Notsicherung (wiederherstellen/text.docx, cad.tcad, tabelle.xlsx) werden beim ersten Start angeboten, mit Zeitpunkt; Zurückholen und Verwerfen gehen
+Passed	T0715_HuelleE3_Ui	T-0715 Live streamen: alte ablauf.json lesbar; Programmpunkte und Szene – Rückgängig/Wiederholen mehrere Schritte (auch über das Menü), sofort gespeichert (keine Karte nötig, zweites Fenster sieht den Stand), Export atomar
+Passed	T0715_HuelleE3_Ui	T-0715 Medien bearbeiten (Bild): Helligkeit und Text – Rückgängig mehrere Schritte, Notsicherung, zweites Fenster nichts, Karte bringt exakt den Stand, „Bild speichern“ schreibt das echte Bild und räumt weg
+Passed	T0715_HuelleE3_Ui	T-0715 Medien bearbeiten (Video, echtes FFmpeg): Clipliste und Ausschnitt – Rückgängig, Notsicherung, Karte, „Ausschnitt speichern“ schneidet echt und atomar
+Passed	T0715_HuelleE3_Ui	T-0715 Menüleiste: Live streamen und Medien bearbeiten haben „Datei“ und „Bearbeiten › Rückgängig“, Trendo Musik zusätzlich die Spuren-Mischung
+Passed	T0715_HuelleE3_Ui	T-0715 Trendo Musik Spuren-Mischer: Stumm/Solo – Rückgängig mehrere Schritte, Notsicherung, zweites Fenster nichts, Karte bringt die Mischung zurück, „Als Lied speichern“ räumt weg
+Passed	T0716_HuelleE4_Ui	T-0716 Anlagen-Monitor: Grenze gesetzt (gespeichert) + zweite getippt – Rückgängig/Wiederholen, Notsicherung, Sperre, Karte, Zurückholen; Messwerte bleiben unberührt
+Passed	T0716_HuelleE4_Ui	T-0716 Baukasten: Farbe (gespeichert) + Text getippt – Rückgängig/Wiederholen der Hülle, Notsicherung, Sperre, Karte, Zurückholen in das Feld, Enter speichert
+Passed	T0716_HuelleE4_Ui	T-0716 Baukasten: Rückgängig hat jetzt die Grenze der Hülle (100 Schritte) – vorher eigener Stapel ohne Grenze
+Passed	T0716_HuelleE4_Ui	T-0716 Fenster schließen, während im Feld getippt ist: das Programm übernimmt die Eingabe (wie vorher) – keine Karte, nichts geht verloren
+Passed	T0716_HuelleE4_Ui	T-0716 Menüleiste (T-0710) auf Baukasten und Anlagen-Monitor (Fahrzeugbuch mit T-0720 entfernt): „Bearbeiten“ ruft Rückgängig/Wiederholen der Hülle
+Passed	T0716_HuelleE4_Ui	T-0716 Web Design Studio: ungespeicherter Entwurf des Editors – Notsicherung der Hülle, Sperre, Karte, Zurückholen in den Editor; „Speichern“ räumt weg
+Passed	T0717_HuelleE5_Ui	T-0717 Abläufe: Bausteine ändern – Rückgängig/Wiederholen der Hülle (vorher 50 ohne Wiederholen), gespeichert nach dem Schließen, keine Karte
+Passed	T0717_HuelleE5_Ui	T-0717 Abläufe: neuer Ablauf (Name, Schritte) – Rückgängig/Wiederholen, Notsicherung, Karte, Zurückholen; Speichern legt den Ablauf an und räumt weg
+Passed	T0717_HuelleE5_Ui	T-0717 Aufgaben: Rückgängig/Wiederholen der Hülle (vorher eigener Stapel ohne Wiederholen) – mehrere Schritte, Strg+Y, gespeichert nach dem Schließen
+Passed	T0717_HuelleE5_Ui	T-0717 Forensik: bleibt außerhalb der Notsicherung – keine Sicherung, kein Anschluss; Fälle nur atomar (120-Stunden-Regel unverändert)
+Passed	T0717_HuelleE5_Ui	T-0717 KI fragen: noch nicht gesendete Nachricht – Rückgängig/Wiederholen, Notsicherung, Karte, Zurückholen
+Passed	T0717_HuelleE5_Ui	T-0717 KI-Rollen: Auftrag – Rückgängig/Wiederholen, Notsicherung, Karte, Zurückholen
+Passed	T0717_HuelleE5_Ui	T-0717 KI-Rollen: neue eigene Rolle – Rückgängig/Wiederholen, Notsicherung, Karte öffnet das Formular wieder
+Passed	T0717_HuelleE5_Ui	T-0717 Kalender: Eintragen ist rückgängig zu machen, Rückgängig/Wiederholen der Hülle über mehrere Schritte, gespeichert nach dem Schließen
+Passed	T0717_HuelleE5_Ui	T-0717 Lernen: neue Karteikarte – Rückgängig/Wiederholen, Notsicherung, Karte, Zurückholen; Anlegen räumt weg
+Passed	T0717_HuelleE5_Ui	T-0717 Menüleiste: alle neu angeschlossenen Seiten haben „Bearbeiten“ mit Rückgängig/Wiederholen der Hülle; Rückgängig über das Menü wirkt (Aufgaben)
+Passed	T0717_HuelleE5_Ui	T-0717 Produktion: Angaben eines Ablaufs – Rückgängig/Wiederholen, Notsicherung, Karte (auch im Reiter Tafel), Zurückholen
+Passed	T0717_HuelleE5_Ui	T-0717 Produktion: Tafel – Getipptes wird nach der Tipp-Pause gespeichert (vorher erst beim Verlassen des Felds), Rückgängig/Wiederholen (vorher keins), nichts verloren nach dem Schließen
+Passed	T0717_HuelleE5_Ui	T-0717 Vorhaben: Zeitplan – Rückgängig/Wiederholen der Hülle (vorher eigener Stapel ohne Wiederholen) über mehrere Schritte, gespeichert nach dem Schließen
+Passed	T0727_Offen_Ui	T-0727 B3: 3D-Ansicht im Programmfenster wird nie unter ihre Mindesthöhe gedrückt – die Seite lässt sich stattdessen verschieben(width: 1366, height: 768)
+Passed	T0727_Offen_Ui	T-0727 B3: 3D-Ansicht im Programmfenster wird nie unter ihre Mindesthöhe gedrückt – die Seite lässt sich stattdessen verschieben(width: 1600, height: 1000)
+Passed	T0727_Offen_Ui	T-0727 B3: 3D-Ansicht im Programmfenster wird nie unter ihre Mindesthöhe gedrückt – die Seite lässt sich stattdessen verschieben(width: 1600, height: 900)
+Passed	T0727_Offen_Ui	T-0727 B5: Schon getrenntes Lied zeigt ohne Demucs den Spuren-Mischer (nicht nur „Einrichten“) – Stumm wirkt auf die echten Spur-Dateien
+Passed	T0727_Offen_Ui	T-0727 B6: Testfenster ohne Modelle wählt wie ein frischer PC das kleine Standardmodell (gewollt); mit Ui.UseRealModels über den Weg der App das echte beste Modell (ECHT, nur wenn Ollama läuft)
+Passed	T0730_OfficeRecover_Ui	T-0730 3D: Szene aus neuerer Fassung – Sicherung bleibt erhalten und angeboten
+Passed	T0730_OfficeRecover_Ui	T-0730 CAD: Bauteil aus neuerer Fassung – Sicherung bleibt erhalten und angeboten
+Passed	T0730_OfficeRecover_Ui	T-0730 Text: Sicherung mit kaputtem Base64 – Zurückholen scheitert, Sicherung bleibt erhalten und angeboten
+Passed	T0730_OfficeRecover_Ui	T-0730 Text: beschädigte DOCX in der Sicherung – Sicherung bleibt erhalten und angeboten
+Passed	T0730_OfficeRecover_Ui	T-0730 Text: lesbare Sicherung wird nach der Prüfung wie bisher übernommen
+Passed	T0730_OfficeRecover_Ui	T-0730 Umzug: liegengebliebene „text.docx.uebernahme-<PID>“ eines beendeten Prozesses wird wieder angeboten
+Passed	T0816b2Korrektur_Ui	T-0816b2 H1: gewählter Reiter und gewählte Einträge (ruhiges Gold) sind lesbar – Kontrast mindestens 4,5 : 1
+Passed	T0816b2Korrektur_Ui	T-0816b2 H2: eingeklappte KI-Zeile klappt von selbst auf, sobald der Assistent etwas zeigt oder ein Hinweis erscheint – und bleibt so gemerkt
+Passed	T0816b2Korrektur_Ui	T-0816b2 H2: läuft bei eingeklappter Zeile etwas, zeigt der Knopf „KI-Zeile“ in der Titelleiste einen Punkt und den Stand
+Passed	T0816b2Korrektur_Ui	T-0816b2 M1: Startmenü ist voll deckend (Alpha 255, keine Deckkraft unter 1) – im dunklen und im hellen Thema
+Passed	T0816b2Korrektur_Ui	T-0816b2 M2: KI-Feld wächst beim Schreiben bis drei Zeilen und kehrt danach auf eine Zeile zurück; Platzhalter nur an Wortgrenzen gekürzt
+Passed	T0816b2Korrektur_Ui	T-0816b2 M3/N4/N10: Hover-Knöpfe im Startmenü – unsichtbar nicht antippbar und ohne Platzbedarf, beim Überfahren da, beim Verlassen wieder weg
+Passed	T0816b2Korrektur_Ui	T-0816b2 M3: Nach „An Start anheften“ über das Kontextmenü bleibt der Tastaturfokus auf demselben Eintrag
+Passed	T0816b2Korrektur_Ui	T-0816b2 M5/N10: Vorschläge unter dem KI-Feld – Pfeil runter wählt, Pfeil hoch und Esc führen zurück ins Feld, Fensterwechsel schließt die Liste
+Passed	T0816b2Korrektur_Ui	T-0816b2 N1/N2: Clipliste – „Aneinanderhängen“ ganz lesbar; Medien-Stapelzeile mit einheitlichem Rahmen; „Los“ und „KI ▾“ gleich breit und hoch
+Passed	T0816b2Korrektur_Ui	T-0816b2 N10: Einklappen gilt je Studio – ein anderes Studio behält seine KI-Zeile
+Passed	T0816b2Korrektur_Ui	T-0816b2 N2: 3D-Ansicht – Moduswahl („Objekt“, „Bearbeiten“) und Anfasser-Leiste überdecken sich nicht
+Passed	T0816b2Korrektur_Ui	T-0816b2 N3: Kopfzeile nur mit „Mehr“/„?“ entfällt – beide stehen rechts in der KI-Zeile (Einstellungen, Downloads)
+Passed	T0816b2Korrektur_Ui	T-0816b2 N4: Startmenü – Überschrift der Liste und Bereichsauswahl heißen nicht beide „Alle“; „Angeheftet“ ohne große Lücke zu den Kacheln
+Passed	T0816b2Korrektur_Ui	T-0816b2 N5: ohne eingetragenen Namen zeigt der Avatar das Konto-Symbol, nie ein erfundenes „T“
+Passed	T0816b2Korrektur_Ui	T-0816b2 N8/N10: Mac und GNOME – eigene Knopfhöhen bleiben; Einklappen lässt nur Titel und Fensterknöpfe stehen, Ausklappen bringt Feld und „Los“ zurück
+Passed	T0816b3Korrektur_Ui	T-0816b3 L1: KI-Felder ohne waagerechte Rollleiste (keine graue Linie durch den Platzhalter); Platzhalter passt ins Feld – als Seite und als verkleinertes Fenster
+Passed	T0816b3Korrektur_Ui	T-0816b3 L2: 3D-Studio – „KI ▾“ steht in der seiteneigenen KI-Zeile neben dem Feld, keine eigene fast leere Zeile; Claude und Programme bleiben im Menü
+Passed	T0816bDesign_Ui	T-0816b D5: Hülle, Startmenü und Einstellungen nutzen nur die sechs Schriftstufen (12/13/15/18/24/32), 11 nur in Leiste und Dock
+Passed	T0816bDesign_Ui	T-0816b D6: Der Inhalt eines Studio-Fensters beginnt mindestens 60 px höher als vorher (Kopf ohne Karte, KI-Zeile einzeilig)
+Passed	T0816bDesign_Ui	T-0816b D6: Der Seitenname steht nur einmal (Titelleiste des aktiven Fensters) – nicht noch einmal im Inhalt (Medien, Einstellungen, Briefe, 3D)
+Passed	T0816bDesign_Ui	T-0816b D6: KI-Zeile einklappen gibt Platz frei, bleibt nach Neustart eingeklappt und kommt über die Titelleiste vollständig zurück
+Passed	T0816bDesign_Ui	T-0816b D6: KI-Zeile ist einzeilig und höchstens 36 px hoch; ihre Knöpfe (Los, KI-Menü) bleiben
+Passed	T0816bDesign_Ui	T-0816b D7: Startmenü höchstens 760 px breit und vollständig über der Leiste
+Passed	T0816bDesign_Ui	T-0816b D7: „Angeheftet“ steht als Raster oben, darunter „Alle“; Profil heißt in jedem Stil gleich und ohne Personennamen
+Passed	T0816bDesign_Ui	T-0816b D7: „Anheften“ und „Auf den Desktop“ erscheinen erst beim Überfahren – und stehen im Kontextmenü (Umschalt+F10)
+Passed	T0816bDesign_Ui	T-0816b D8: In jeder Knopfzeile (Medien, Downloads, Einstellungen) haben alle Textknöpfe (und Auswahllisten daneben) dieselbe Höhe aus 28/32/40
+Passed	T0816cDesign_Ui	T-0816c D10: Dateien – Befehle in Gruppen mit Trennern, Bearbeiten-Befehle als Linien-Symbole mit Hinweis und Namen, „Neu“ und „Ansicht“ mit Wort
+Passed	T0816cDesign_Ui	T-0816c D10: Laufwerk heißt „Lokaler Datenträger (C:)“ – ohne Pfad und ohne Abschneiden, in der Seitenleiste und auf „Dieser PC“
+Passed	T0816cDesign_Ui	T-0816c D11: Einstellungen auf einer scrollbaren Seite – alle Abschnitte da, Sprungmarke bringt „Bedienung“ in Sicht, linke Spalte bleibt
+Passed	T0816cDesign_Ui	T-0816c D11: Suche findet einzelne Einstellungen („Dichte“, „Symbole“) und springt zum Abschnitt
+Passed	T0816cDesign_Ui	T-0816c D11: gewählte Karte mit goldenem Rand statt Goldfläche, Schrift ≥ 4,5 : 1, Rand ≥ 3 : 1 – dunkel und hell; Bildschirmleser hört „gewählt“
+Passed	T0816cDesign_Ui	T-0816c D12 GNOME: Uhr mit Datum, Mitteilungen im Uhr-Menü, Einstellungen im Systemmenü – keine Glocke, kein Zahnrad in der Leiste
+Passed	T0816cDesign_Ui	T-0816c D12 Mac: „Zurück“ in der Titelzeile als schlichtes Symbol ohne Fläche – auch in „Einfach“ ohne angehängtes Wort, Name „Zurück“
+Passed	T0816cDesign_Ui	T-0816c D12 Windows: Start-Logo 24 px, Aufgabenansicht, Chevron im Infobereich, „Desktop anzeigen“ ganz rechts mit echter Funktion
+Passed	T0816cDesign_Ui	T-0816c D12: Not-Stopp in allen Stilen sichtbar und das einzige Zusatzsymbol (Mac/GNOME ohne Glocke, Windows ohne Wolke)
+Passed	T0816cDesign_Ui	T-0816c D3: Hülle ohne Emoji – Startbildschirm, Startmenü, Einstellungen, KI-Zentrale, Dateien, Alle Studios (⚠ bleibt Statuszeichen)
+Passed	T0816cDesign_Ui	T-0816c D3: Seitensymbole einfarbig – Startbildschirm, Alle Studios und Startmenü ohne bunte Symbolfarben (nur grau, Gold, Status)
+Passed	T0816cDesign_Ui	T-0816c D3: Umschalter „Symbole: Schlicht | Foto“ unter Aussehen wirkt sofort ohne Neustart, wird gespeichert und gilt nach dem Neustart
+Passed	T0816cDesign_Ui	T-0816c D3: „Schlicht“ ist Standard – auch bei alten Einstellungen ohne Eintrag; Leiste und Desktop ohne Foto-Symbole, Linien-Symbol hell auf Graphit (≥ 3 : 1)
+Passed	T0822Menueleiste_Ui	T-0822: Bedienstile ohne Knopfleiste – Windows: Menüleiste, keine Knopfzeile; Mac: Befehle in der globalen Menüleiste, keine Werkzeugzeile; GNOME: Kopfleiste mit ☰, keine Werkzeugzeile – Menüeinträge lösen dieselben Befehle aus
+Passed	T0822Menueleiste_Ui	T-0822: Menüband standardmäßig unsichtbar, alle Befehle in der Menüleiste, Umschalter wirkt und wird gemerkt
+Passed	T0822Menueleiste_Ui	T-0822: ohne Knopfleiste – Hauptschritt in der Kopfzeile löst denselben Befehl aus wie der Menüeintrag, „Jetzt einrichten“ steht als Hinweiszeile und im Menü, Verlauf und Projektdaten öffnen aus dem Menü, Claude darf die Befehle weiter bedienen
+Passed	T0822Menueleiste_Ui	T-0822: über alle Hüllen-Programme und alle drei Stufen – jeder Knopf der (unsichtbaren) Knopfleiste steht in der Menüleiste, jeder Menüeintrag hat eine Wirkung, je Ansicht höchstens ein sichtbarer goldener Knopf
+Passed	T0822bMenueleiste_Ui	T-0822b: Menüeinträge aus der Knopfleiste wirken – Tabelle „Einfügen ▸ Zeile“, Editor „Format ▸ Zeilenumbruch“, Code „Neue Datei …“ im Klappfeld, Brief „Exportieren …“; Umschalter holt die Leiste zurück; Mac/GNOME behalten sie
+Passed	T0822bMenueleiste_Ui	T-0822b: Programme ohne Hülle – Knopfleiste standardmäßig unsichtbar (nur Speichern bleibt), jeder ihrer Befehle steht in der Menüleiste, Einfach und Profi
+Passed	TabelleF3UiTests	Tabelle F3: Autofilter – Knopf unter „Daten“, rechts je Spalte Werte mit Anzahl, Haken weg blendet Zeilen aus, „Alle“ und „Autofilter aus“
+Passed	TabelleF3UiTests	Tabelle F3: Pivot – „⊞ Pivot“ öffnet den Bauer rechts mit Vorschlag (Kategorie/Betrag), erstellt ein neues Blatt mit Formeln, das mitrechnet
+Passed	Teil4BueroUiTests	SYS-09 U1/F2: Ordner · Liste · Lesebereich; Termin aus der E-Mail erkennen und eintragen
+Passed	Teil4BueroUiTests	SYS-10 F1/U1/U2: Start mit Programmkacheln und Vorlagen; Dokumente als Kacheln mit Filter; Öffnen im passenden Programm
+Passed	Teil4BueroUiTests	SYS-10 wie Microsoft 365: Dokumente suchen (alle Wörter im Namen), Anheften mit zeigt sie oben unter „Angeheftet“, Lösen nimmt sie weg; gelöschte Datei verschwindet
+Passed	Teil4BueroUiTests	X-11 F1/F2/U1/U2: Vorhaben mit Ring, Kanban verschieben, Zeitplan mit Meilenstein, Dateien des Vorhabens
+Passed	Teil4BusinessUiTests	Geld: Übersicht mit Saldo und Diagramm, Budget-Warnung, Kategorie in der Tabelle ändern wird gelernt, Steuerberater-ZIP
+Passed	Teil4BusinessUiTests	Geschäftsidee U2/U3: Score als Ring mit Ampel, Gründungsschritte abhaken
+Passed	Teil4BusinessUiTests	Online verkaufen: Startseite mit Kennzahlen; Kunde, Artikel, Bestellung, Rechnung – Umsatz und Geld stimmen
+Passed	TextAiProposalTests	108-49: KI-Vorschlag mit Änderungen – erst „Übernehmen“ ersetzt, „Verwerfen“ lässt alles, geänderter Text wird nicht überschrieben
+Passed	TextF3UiTests	Text F3: 1.-Liste, Enter und Tab rückt ein (a), Tab noch einmal (i.), Umschalt+Tab zurück; ⇤/⇥-Knöpfe; Rückgängig; Tab ohne Liste ändert nichts
+Passed	TextF3UiTests	Text F3: „Formatierung löschen“ – erst nur das Markierte, ohne Markierung der ganze Absatz (Absatzart, Ausrichtung zurück)
+Passed	UebersichtVorschlaege_Ui	Linke Leiste: jeder Eintrag öffnet ein Fenster mit demselben Namen
+Passed	UebersichtVorschlaege_Ui	V1: Webseite bauen in „Einfach“ – geführter Weg offen, Fachbereiche im Klappbereich „Mehr Werkzeuge“ (weiter im Baum)
+Passed	UebersichtVorschlaege_Ui	V2/V8: Claude-Chat und Protokolle werden nie gekürzt; eine Liste wird nur einmal gekürzt
+Passed	UebersichtVorschlaege_Ui	V2: „Hinzufügen“ zeigt je Gruppe vier Einträge, „Alle … zeigen“ öffnet die ganze Gruppe
+Passed	UebersichtVorschlaege_Ui	V3: Wörter nur im Seiteninhalt (nicht an Fensterknöpfen) und zurückgenommen beim Wechsel nach „Erweitert“; das Symbolzeichen bleibt abrufbar
+Passed	UebersichtVorschlaege_Ui	V3: in „Einfach“ tragen Zeichen-Knöpfe ein Wort aus ihrem Hinweis, in „Erweitert“ nicht
+Passed	UebersichtVorschlaege_Ui	V4: Studio-Übersicht und 3D haben nur noch „KI ▾“ – Claude steht im Menü, nicht als eigener Knopf daneben
+Passed	UebersichtVorschlaege_Ui	V4: im Fokusmodus und in „Erweitert“ bleibt 3D wie bisher – „Programme hinzufügen“ ist erreichbar
+Passed	UebersichtVorschlaege_Ui	V5: Texte zeigt in „Einfach“ drei Reiter; „Mehr ▾“ holt die übrigen
+Passed	UebersichtVorschlaege_Ui	V6: Musik-Studio – Eingabeart heißt „Nur beschreiben / Mit eigenem Songtext“, die Art wählt in „Einfach“ eine Liste
+Passed	UebersichtVorschlaege_Ui	V7: Fachwörter auf Knöpfen werden in „Einfach“ zu Alltagswörtern, das Fachwort steht im Hinweis
+Passed	UebersichtVorschlaege_Ui	V8: Fortschritt zeigt in „Einfach“ je Welle den Stand, die Module auf Klick
+Passed	UebersichtVorschlaege_Ui	V9: Studio-Übersicht in „Einfach“ – Bereichs-Kacheln statt aller Karten; ein Klick zeigt die Studios des Bereichs
+Passed	W4_Core05_Ui	3D: OBJ, STL und GLB speichern, Datei öffnen, Projekt wieder öffnen
+Passed	W4_Core05_Ui	3D: Satz wird zum Vorschlag und erst nach Übernehmen gebaut
+Passed	W4_Core05_Ui	3D: Teil hinzufügen, ändern, Vorschau, löschen, rückgängig
+Passed	W4_Core05_Ui	3D: Vorschau und Export sind bei üblichen Fenstergrößen ohne Scrollen sichtbar(width: 1366, height: 768)
+Passed	W4_Core05_Ui	3D: Vorschau und Export sind bei üblichen Fenstergrößen ohne Scrollen sichtbar(width: 1920, height: 1080)
+Passed	W4_Core05_Ui	3D: ohne Blender einmal fragen, mit Blender das aktuelle Objekt öffnen
+Passed	W5_SmallBusiness_Ui	§ 19 UStG (UI): Kleinunternehmer-Prüfung auf Geld- und Business-Seite
+Passed	W5_Spec11_Ui	SPEC-11 (UI): Buchung eintragen, Rechnung erstellen, Jahresgewinn wird angezeigt
+Passed	X02_Ui	X-02 UI: Beim Start automatisch geprüft, Seite zeigt Ergebnis, erneut prüfen

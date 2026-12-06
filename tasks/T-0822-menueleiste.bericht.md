@@ -99,3 +99,104 @@ Die Zahl der Menüeinträge ist vorher und nachher gleich (46–76). HeadAudit m
 ## Rust-Prüfung
 
 NEIN. Das ist ein reiner UI-Umbau in Avalonia/C#: Sichtbarkeit, Menümodell, Einstellung. Rust brächte hier weder Tempo noch Sicherheit, und eine Sprachgrenze in der Oberfläche würde die Wartung nur erschweren.
+
+---
+
+# T-0822b – Dieselbe Regel für Programme ohne Programm-Hülle
+
+Auftrag: Wunsch „mache alles so“ auch auf Brief, die Studios mit eigener Seite und die übrigen Programme anwenden. Oben steht nur die Menüleiste. Die Knopfreihe darunter ist standardmäßig aus und lässt sich mit derselben Einstellung `UserSettings.Knopfleiste` („Ansicht ▸ Knopfleiste anzeigen“) wieder einschalten. Jeder Befehl steht im Menü, keine Funktion geht verloren.
+
+## Bestandsaufnahme (Stand `2839592c1`)
+
+| Programm (Seite) | Knopfreihe unter der Menüleiste | Datei:Zeile (Basis) | Umgebaut |
+|---|---|---|---|
+| Text (`text`) | Reiter-Band Start/Einfügen/… | `MainWindow.TextPro.cs:233` | ja, jeder Reiter ist ein eigenes Menü (wie Word: Einfügen, Entwurf, Layout, Referenzen, Sendungen, Überprüfen) |
+| | Dateireihe Speichern · Rückgängig · Wiederholen · Neu · Öffnen · Als PDF · Drucken | `MainWindow.Text.cs:235` | ja |
+| | zweite Reihe Suchen · Schreibhilfe · Rechtschreibung · Mehr | `MainWindow.Text.cs:325` | ja |
+| | Formatvorlagen-Galerie | `MainWindow.TextPro.cs:297` | ja, als Menü „Format“ |
+| Tabelle (`tabelle`) | Office-Band mit Reitern und Gruppen | `MainWindow.Tabelle.cs:521` | ja, alle Reiter (auch die nicht geöffneten) als Menüs |
+| Präsentation (`praesentation`) | Office-Band | `MainWindow.Praesentation.cs:369` | ja, wie Tabelle |
+| 3D-Konstruktion (`cad`) | Band Datei/Grundkörper/Skizze/Bearbeiten/Baugruppe | `MainWindow.Cad.cs:155` | ja, Menü „Modell“ mit Gruppen-Trennlinien |
+| Brief (`brief`, LetterPro) | Speichern · Rückgängig · Wiederholen · Exportieren · Als PDF · Senden | `MainWindow.W1Office.cs:422` (DocActions) | ja |
+| Finanzen (`finanzen`) | Rückgängig · Wiederholen | `MainWindow.GeldProgramm.cs:93` | ja |
+| 3D-Modelle (`3d`) | Kopfzeile Speichern · Rückgängig · Wiederholen · Als Datei speichern (Einfach) bzw. · Exportieren · Maße · Datei öffnen · Als OBJ/STL/GLB/glTF/FBX/Blender (Profi) | `MainWindow.W4Studio3D.cs:82`, `:269` | ja |
+| Code-Editor (`code`) | `ce-toolbar` Ordner öffnen · Name + Datei · Alle speichern · Ausführen · Bauen · Testen · Paket bauen · Suchen · Git · Automatisch speichern | `MainWindow.CodeEditor.cs:526` | ja, neues Menü „Ausführen“ |
+| Editor (Helfer, `editor`) | Neu · Pfadfeld + Datei wählen · Öffnen · Speichern · Rückgängig · Wiederholen · Speichern unter · Zeichensatz · BOM · Zeilenende · Zeilenumbruch · Schrift kleiner/größer | `MainWindow.Helfer.cs:158` | ja |
+| PDF (`pdf`) | PDF öffnen · Neu | `MainWindow.Pdf.cs:169` | ja |
+| Mail (`posteingang`/`post`) | Neue E-Mail · Abrufen · Konto · Regeln (nur mit Konto) | `MainWindow.MailProgramView.cs:115` | ja, „Neue E-Mail“ bleibt (siehe Grenzentscheidungen) |
+| Angeschlossene Programme (post, kreativ-medien, sendung, musik-studio, pdf, editor) | Rückgängig/Wiederholen der ProgramLinks (`<Präfix>-undo/-redo`) | `MainWindow.LinkSlots.cs:189` | ja |
+| Startseite, Taskleiste | keine Knopfreihe unter einer Menüleiste | – | nein, nur genannt |
+
+## Umbau
+
+- **Neu `src/Trendo.App/MainWindow.PageBand.cs`:** Liste der Knopfleisten-Teile je Seite (`PageBandNames`) mit Zielmenü. `PageBandOff(key)` ist wahr, wenn die Knopfleiste aus ist, die Seite nicht über die Hülle läuft und der Stil nicht Mac/GNOME ist. `PageBandApply` blendet die Teile aus und spiegelt jeden ihrer Befehle ins Menü, ohne vorhandene Einträge zu verdoppeln (Vergleich über Id und Beschriftung):
+  - Knopf → Klick; Knopf mit Klappmenü → Untermenü; Schalter (CheckBox/ToggleButton) → Eintrag mit Häkchen; Auswahlliste → Untermenü mit Häkchen.
+  - Eingabefeld → „Name …“ öffnet Feld und Knopf daneben in einem Klappfeld unter der Menüleiste (Code: „Name + Datei“).
+  - Pfadfeld → „Datei wählen …“ bzw. „Ordner wählen …“: dieselbe Auswahl wie ein Klick ins Feld (`PickInto`, Kinder bekommen Trendos eigene Auswahl), danach liest der Folgeknopf („Öffnen“) die Datei ein.
+  - Office-Bänder: Auch die nicht geöffneten Reiter werden im Hintergrund gebaut und als eigene Menüs eingehängt; Gruppen sind durch Trennlinien getrennt.
+- **„Speichern“ bleibt sichtbar** (Klasse `knopfleiste-bleibt`), wie in der Hülle. Ebenso „Neue E-Mail“ und die KI-Eingabe von 3D in „Einfach“, die in derselben Kopfzeile steckt. Bleibende Teile wandern in eine eigene Zeile `<Name>-bleibt` an derselben Stelle.
+- **Text:** Ohne Knopfleiste zeigt die Seite immer die Formatleiste (Schrift, Größe, Fett …) – das ist Werkzeug an der Arbeitsfläche wie in Word.
+- `MainWindow.MenuBar.cs`: `WithExternalMenu` ruft `PageBandApply`; „Ansicht ▸ Knopfleiste anzeigen“ (`view-band`) auch auf eigenen Seiten. `MainWindow.ProgramShell.cs`: Umschalten baut auch diese Seiten neu.
+- Namen für die Teile: `tabelle-ribbon`, `praesentation-ribbon`, `cad-ribbon`, `letter-actions`, `ed-bar`, `pdf-head`; Band-Gruppen tragen die Klasse `ribbon-group` und ihren Titel.
+- `tools/Trendo.Render`: Modus `TRENDO_T0822B_BILDER` (Seiten über `TRENDO_T0822B_SEITEN`, Band über `TRENDO_T0822B_BAND`).
+
+## Grenzentscheidungen
+
+- **Bleiben als Werkzeug/Navigation:** Formatleiste im Text, Formelzeile in der Tabelle, Folienleiste unten in der Präsentation, Einfügen-Leiste und Anfasser am 3D-Viewport, Suchleiste im Editor, Antworten-Reihe am Lesebereich der Mail (wie Thunderbird), Bereichs-Reiter (Finanzen, Mail, Helfer, Code-Ausgabe), Schritt-Leisten (Brief 1–5, 3D-Arbeitsschritte).
+- **Seitenkopf** mit „Freie KI · Team · Mehr · ?“ bleibt; er ist Kopf der Seite, keine Befehlsreihe des Programms.
+- **„Speichern“, „Neue E-Mail“** bleiben sichtbar – der Hauptschritt der Seite, wie der goldene Knopf in der Hülle.
+- **Mac und GNOME** zeigen auf eigenen Seiten keine Menüleiste. Dort bleibt die Knopfleiste, sonst wären die Befehle nicht erreichbar (im Test am Brief geprüft).
+- **Startseite und Taskleiste:** keine Doppelung aus Menüleiste und Knopfreihe gefunden, daher unverändert.
+
+## Tests
+
+### Neu: `T0822bMenueleiste_Ui` (2 Tests), vorher rot
+
+1. `Band_off_and_commands_in_menu_for_all_pages`: 11 Seiten (Text, Tabelle, Präsentation, CAD, Brief, Finanzen, 3D, Code, Editor, PDF, Posteingang) in Einfach und Profi: Knopfleiste unsichtbar (nur Bleibendes sichtbar), jeder sichtbare Befehl steht im Menü, jeder Reiter ist ein Menü, „Ansicht ▸ Knopfleiste anzeigen“ vorhanden, kein Menüeintrag ohne Wirkung. Dazu die angeschlossenen Programme: ihr Rückgängig/Wiederholen ist unsichtbar und im Menü.
+2. `Menu_entries_work_toggle_and_os_styles`: Tabelle „Einfügen ▸ Zeile“ aus dem nicht geöffneten Reiter verschiebt A1, „Rückgängig“ nimmt es zurück; Editor-Zeilenumbruch mit Häkchen; Editor „Datei ▸ Datei wählen …“ öffnet eine Datei mit Umlauten im Pfad in Einfach und Profi; Code „Name …“ im Klappfeld mit „＋ Datei“; Brief „Exportieren …“ läuft aus dem Menü; der Umschalter holt die Leiste zurück; Mac/GNOME behalten die Leiste.
+
+Rot-Nachweis gegen `2839592c1` (eigener Arbeitsbaum, nur die Testdatei hinzugefügt): `reports/T-0822/logs/b/t0822b-basis-rot.log` – 2 von 2 rot, u. a. „text-rib-einfuegen fehlt in der Menüleiste“, „letter-export der Knopfleiste ist sichtbar“, „ce-build fehlt in der Menüleiste“.
+
+### Angepasste Tests
+
+Keine. Die bestehenden Tests laufen über `Ui.Open` mit eingeschalteter Knopfleiste (T-0822) und klicken weiter echte Knöpfe; Klick-Helfer mussten nicht geändert werden.
+
+### Testläufe (Release, gezielt, kein Volltest)
+
+| Lauf | Ergebnis | Rohlog |
+|---|---|---|
+| Release-Bau `dotnet build Trendo.sln -c Release` | **0 Fehler** | `logs/b/build-release.txt` |
+| Gezielt, 86 Klassen: alle Letter*, Mail*, Text*, Tabelle*, Präsentation/Deck, CAD, Code, Editor/Helfer, PDF*, Geld/Haushaltsbuch, 3D (Studio3D*, Claude3D, F3d, Druck3d, Assimp, Kreatur), OsStyles, DeadButtonTests, ProgramHeadDesign, ProgramShell, T0708/T0711/T0714–T0717, T0710, T0816*, T0822, T0822b, SimpleMode, DesignPaket3/4 u. a. | **467 von 468 grün**, 1 mit Grund übersprungen (Echt-Lauf mit Ollama) | `logs/b/t0822b-gezielt-1.log`, Liste je Test `logs/b/t0822b-gezielt-1-ergebnisse.tsv` |
+| Nachlauf nach den letzten Änderungen (Pfadfeld, 3D-Eingabe): T0822b, T0822, SimpleMode, Studio3DPro/Viewport/Engines, Claude3D, T0708, N5N20_HelferUi, DeadButtonTests, OsStyles, T0710 | **149 von 149 grün** | `logs/b/t0822b-gezielt-2-nachlauf.log` |
+| T0822b allein, Endstand | **2 von 2 grün** | `logs/b/t0822b-sechster-lauf.log` |
+| Kern: T0777StilleTests, NoFixedUser | **5 von 5 grün** | `logs/b/core-stille-nofixeduser.log` |
+
+Die Zwischenläufe (erster bis fünfter) liegen daneben; sie zeigen die Fehler, die zum Umbau führten (z. B. Editor-Pfadfeld blieb sichtbar, „Datei wählen“ fehlte im Menü).
+
+## Bilder
+
+`reports/T-0822/bilder/b/`: 36 PNG, `messung.tsv`, `SHA256SUMS`. Neun Programme (Brief, Mail-Posteingang, Text, Tabelle, Präsentation, CAD, Editor, Code, 3D), je Einfach und Profi, je vorher (Knopfleiste an) und nachher (Standard, aus). Trendo-Stil, 1600×1000. Jedes Bild habe ich angesehen.
+
+| Programm | Band-Knöpfe Einfach / Profi (vorher → nachher) | Menüeinträge vorher → nachher |
+|---|---|---|
+| Brief | 5 → 0 / 5 → 0 | 23 → 23 |
+| Mail | 3 → 0 / 3 → 0 | 14 → 17 |
+| Text | 9 → 0 / 27 → 0 | 39 → 255 (Einfach) / 158 (Profi) |
+| Tabelle | 30 → 0 / 30 → 0 | 19 → 96 |
+| Präsentation | 25 → 0 / 25 → 0 | 21 → 81 |
+| CAD | 23 → 0 / 23 → 0 | 22 → 57 |
+| Editor | 9 → 0 / 10 → 0 | 16 → 32 |
+| Code | 12 → 0 / 12 → 0 | 16 → 25 |
+| 3D | 5 → 0 / 10 → 0 | 21 → 26 |
+
+Beim Ansehen gefunden und behoben: In 3D „Einfach“ verschwand die KI-Eingabe mit der Kopfzeile, weil sie in derselben Zeile steckt. Sie bleibt jetzt sichtbar und füllt wie vorher die Breite neben „Speichern“.
+
+## Ehrliche Reste (T-0822b)
+
+- **Mac und GNOME** behalten auf eigenen Seiten die Knopfleiste (keine Menüleiste dort).
+- **Startseite und Taskleiste** unverändert, weil keine Doppelung.
+- **Seiten außerhalb der Liste** (z. B. Studios ohne Menüleiste in der Titelleiste) sind nicht umgebaut; sie haben keine Menüleiste, unter der eine zweite Reihe stünde.
+- **CAD:** „Speichern“ bleibt als großer Band-Knopf (grau, hoch) stehen und passt optisch nicht ganz zu den übrigen „Speichern“-Knöpfen.
+- **Tabelle/Präsentation:** Das Menü heißt wie der Reiter „Start“; unter Windows-Programmen mit klassischer Menüleiste wäre das eher „Format“. Ich habe die Reiternamen beibehalten, damit nichts umbenannt wird.
+- **„Vorher“-Bilder** entstanden mit dem neuen Code und eingeschalteter Knopfleiste (wie in T-0822).
+- Kein Volltest (laut Auftrag), kein Gerätetest mit Screenreader; die Menüeinträge tragen die Beschriftungen der Knöpfe.

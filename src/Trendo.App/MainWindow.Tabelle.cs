@@ -518,7 +518,7 @@ public partial class MainWindow
     {
         var g = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*,Auto,Auto"), ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         var head = PageHead("Trendo Tabelle"); Grid.SetColumnSpan(head, 2); g.Children.Add(head);
-        var ribbon = SheetRibbon(); Grid.SetRow(ribbon, 1); Grid.SetColumnSpan(ribbon, 2); g.Children.Add(ribbon);
+        var ribbon = SheetRibbon(); ribbon.Name = "tabelle-ribbon"; Grid.SetRow(ribbon, 1); Grid.SetColumnSpan(ribbon, 2); g.Children.Add(ribbon);
         var fbar = SheetFormulaBar(); Grid.SetRow(fbar, 2); Grid.SetColumnSpan(fbar, 2); g.Children.Add(fbar);
         var area = SheetArea(); Grid.SetRow(area, 3); g.Children.Add(area);
         var side = SheetSidePanel(); Grid.SetRow(side, 3); Grid.SetColumn(side, 1); g.Children.Add(side);
@@ -553,7 +553,7 @@ public partial class MainWindow
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal };
         foreach (var i in items) row.Children.Add(i);
-        return new Border { BorderBrush = Brush.Parse("#33FFFFFF"), BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(6, 0, 8, 0), Margin = new Thickness(0, 0, 6, 4),
+        return new Border { Classes = { RibbonGroupClass }, Tag = title, BorderBrush = Brush.Parse("#33FFFFFF"), BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(6, 0, 8, 0), Margin = new Thickness(0, 0, 6, 4),
             Child = new StackPanel { Spacing = 2, Children = { row, new TextBlock { Text = title, FontSize = 12, Opacity = 0.7, HorizontalAlignment = HorizontalAlignment.Center } } } };
     }
 
@@ -578,7 +578,7 @@ public partial class MainWindow
         fm.Items.Add(Mi("tabelle-m-print", "Drucken …", () => { SheetPrint(); Show("tabelle"); }));
         file.ContextMenu = fm; file.Click += (_, _) => fm.Open(file);
         tabRow.Children.Add(file);
-        foreach (var (id, label) in new[] { ("start", "Start"), ("einfuegen", "Einfügen"), ("daten", "Daten"), ("pruefen", "Überprüfen"), ("ansicht", "Ansicht") })
+        foreach (var (id, label) in SheetRibbonTabIds)
         {
             var key = id;
             var b = new Button { Name = "tabelle-rib-" + id, Content = label, Focusable = false, Padding = new Thickness(12, 4), Background = _shRibbon == id ? Brush.Parse("#33C9A227") : Brushes.Transparent, FontWeight = _shRibbon == id ? FontWeight.SemiBold : FontWeight.Normal };

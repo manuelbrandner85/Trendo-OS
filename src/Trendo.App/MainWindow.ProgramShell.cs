@@ -1531,7 +1531,7 @@ public partial class MainWindow
             if (_settings.Knopfleiste == value) return;
             _settings.Knopfleiste = value; SaveSettings();
             _core.Audit.Append(Principal.LocalOwner.Name, "program.band", value ? "an" : "aus");
-            if (CurrentView is { } cv && Programs.ContainsKey(cv)) Show(cv);
+            if (CurrentView is { } cv && (Programs.ContainsKey(cv) || PageBandNames.ContainsKey(cv) || _slots.Values.Any(x => x.Page == cv))) Show(cv); // T-0822b: auch Seiten außerhalb der Hülle
         }
     }
 

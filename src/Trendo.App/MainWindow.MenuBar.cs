@@ -387,7 +387,11 @@ public partial class MainWindow
     Control WithExternalMenu(string key, Control view)
     {
         if (!(ExternalMenuPages.Contains(key) || _slots.Values.Any(x => x.Page == key)) || Programs.ContainsKey(key) || OsStyle && _style != "windows") return view;
-        if (ExternalMenus(key, () => view) is { } menus) _titleMenu = MenuBarOf(menus);
+        if (ExternalMenus(key, () => view) is { } menus)
+        {
+            if (PageBandOff(key)) PageBandApply(key, view, menus); // T-0822b: Knopfleiste aus – ihre Befehle stehen in diesen Menüs
+            _titleMenu = MenuBarOf(menus); _pageBandAnchor = _titleMenu;
+        }
         return view;
     }
 
@@ -487,7 +491,7 @@ public partial class MainWindow
         }
         if (m.Count == 0 && !ExternalMenuPages.Contains(key)) return null;
         var title = TitleOfPage(key);
-        m.Add(new(ProgramMenu.Ansicht, ProgramViewCmds(key)));
+        m.Add(new(ProgramMenu.Ansicht, [.. ProgramViewCmds(key), .. PageBandNames.ContainsKey(key) || linked.Count > 0 ? new[] { MenuCmd.Separator, BandToggleCmd() } : []]));
         m.Add(new(ProgramMenu.Ki, ProgramKiCmds(key)));
         m.Add(new(ProgramMenu.Hilfe, HelpCmds(key, title)));
         return m;
@@ -517,6 +521,10 @@ public partial class MainWindow
             : [.. recent.Select((f, i) => new MenuCmd($"prog-recent-{i}", $"{i + 1} {Path.GetFileNameWithoutExtension(f)}", ProgramOpenAct(key, f), Tip: f))]));
         return l;
     }
+
+    /// <summary>T-0822: „Ansicht ▸ Knopfleiste anzeigen“ – gilt für alle Programme (Hülle und eigene Seiten), gemerkt in den Einstellungen.</summary>
+    MenuCmd BandToggleCmd() => new("view-band", "Knopfleiste anzeigen", () => ProgramBand = !ProgramBand, Checked: () => ProgramBand,
+        Tip: "Unter der Menüleiste zusätzlich die Befehle als Knöpfe zeigen (wie früher). Alle Befehle stehen auch ohne sie in den Menüs.");
 
     List<MenuCmd> ProgramViewCmds(string key) => [LevelMenu(key), new("view-focus", "Fokusmodus", ToggleFocusMode, ProgramMenu.Keys.Vollbild, Checked: () => FocusMode)];
 
@@ -577,8 +585,7 @@ public partial class MainWindow
         if (spec.Properties is not null) view.Add(new("view-props", "Eigenschaften", () => ProgramTogglePanel(key, "eigenschaften"), Checked: () => !Hidden("eigenschaften") && !SimpleCollapsed(key)));
         if (spec.Bottom is { } bottom) view.Add(new("view-bottom", bottom.Title, () => ProgramTogglePanel(key, "unten"), Checked: () => !Hidden("unten")));
         // T-0822: die Knopfleiste (früher immer unter der Menüleiste) ist standardmäßig aus – hier lässt sie sich wieder einschalten (gemerkt)
-        view.Add(new("view-band", "Knopfleiste anzeigen", () => ProgramBand = !ProgramBand, Checked: () => ProgramBand,
-            Tip: "Unter der Menüleiste zusätzlich die Befehle als Knöpfe zeigen (wie früher). Alle Befehle stehen auch ohne sie in den Menüs."));
+        view.Add(BandToggleCmd());
         view.Add(MenuCmd.Separator);
         view.AddRange(ProgramViewCmds(key));
 

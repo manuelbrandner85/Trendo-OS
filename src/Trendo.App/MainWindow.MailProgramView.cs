@@ -109,7 +109,7 @@ public partial class MainWindow
         // Leiste: eine goldene Hauptaktion
         var compose = new Button { Name = "inbox-new", Content = "Neue E-Mail", FontSize = 12.5, Padding = new Thickness(14, 6), CornerRadius = new CornerRadius(8), Foreground = Text, Background = composing ? Brushes.Transparent : Accent, BorderBrush = Edge, BorderThickness = new Thickness(composing ? 1 : 0), Margin = new Thickness(0, 0, 6, 6) };
         ToolTip.SetTip(compose, "Neue E-Mail schreiben (Strg+N)");
-        compose.Click += (_, _) => MailCompose(new("", "", ""));
+        compose.Click += (_, _) => MailCompose(new("", "", "")); compose.Classes.Add(BandKeepClass); // T-0822b: die eine Hauptaktion bleibt sichtbar
         var fetch = MailBtn("inbox-fetch", MailBusy ? "Wird abgerufen …" : "Abrufen", async () => { await FetchInbox(); }, tip: "Neue Nachrichten holen");
         fetch.IsEnabled = a is not null && !MailBusy;
         var bar = new WrapPanel { Name = "inbox-bar", Children = { compose, fetch,
