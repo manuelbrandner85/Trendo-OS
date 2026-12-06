@@ -1,0 +1,14 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0820a ECHT: lokale KI (Ollama) in allen drei Studios – Mahntext, Beleg zuordnen, Variante anlegen; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0820A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0820b ECHT: lokale KI (Ollama) – Visitenkarten-Text, Abschnitt der Verkaufsseite und Newsletter-Text je mit Vorschau, „Ja, behalten“ und Rückgängig (nur mit TRENDO_T0820B_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820B_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+  Finished:    Trendo.App.Tests (ID = '84a362050f39fdb54698d855ce9a6371f98c32e36e9ed4ac78010f13f2dd07fa')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 239, Errors: 0, Failed: 0, Skipped: 3, Not Run: 0, Time: 231,268s
+Waiting 10 seconds for foreground threads to exit...

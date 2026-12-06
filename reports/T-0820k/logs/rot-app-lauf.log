@@ -1,0 +1,28 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0820k K6: ProgramRun meldet OverflowException und JsonException als Satz statt abzustürzen [FAIL]
+      System.OverflowException : Der Wert ist zu groß.
+      Stack Trace:
+        tests\Trendo.App.Tests\T0820kKorrekturUiTests.cs(77,0): at Trendo.App.Tests.T0820kKorrektur_Ui.<>c.<K6_programrun>b__8_0()
+        src\Trendo.App\MainWindow.ProgramShell.cs(636,0): at Trendo.App.MainWindow.ProgramRun(String key, Action a)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+    T-0820k K2/K9 (UI): X-Zähler sagt „gewichtet“, Terminbuchung spricht von „Probe-Ansicht“ und „Kalenderdatei“, Platzhalter widerspruchsfrei, Beschriftungen umbrechen [FAIL]
+      Assert.StartsWith() Failure: String start does not match
+      String:         "X: 4 / 280 Zeichen"
+      Expected start: "X: 7 / 280 Zeichen (gewichtet"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0820kKorrekturUiTests.cs(96,0): at Trendo.App.Tests.T0820kKorrektur_Ui.K2_K9_woerter()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0820k W7 Katalog: Mahnungen, Belege & Spesen, Preise, Social, Produktfotos und Terminbuchung melden eine benannte Arbeitsfläche [FAIL]
+      mahnungen-programm: 
+      Stack Trace:
+        tests\Trendo.App.Tests\T0820kKorrekturUiTests.cs(62,0): at Trendo.App.Tests.T0820kKorrektur_Ui.W7_arbeitsflaechen()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = 'a3f55695aa04043b3f87baa52c7d4cf844123abcb627bf499b5e12ac087fad09')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 3, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 5,719s

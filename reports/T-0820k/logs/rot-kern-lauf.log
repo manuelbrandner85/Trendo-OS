@@ -1,0 +1,82 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820k-basis\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:12.17]     T-0820k W1 Newsletter: Absender-E-Mail mit Zeilenumbruch wird abgewiesen, Empfänger auch [FAIL]
+[xUnit.net 00:00:12.18]     T-0820k K10 Newsletter: List-Unsubscribe-Post (RFC 8058) bei https; kodierte Wörter (RFC 2047) höchstens 75 Zeichen [FAIL]
+[xUnit.net 00:00:12.18]     T-0820k W1 Newsletter: CR/LF im Betreff und Absendernamen schleust keine Kopfzeile ein (kein „Bcc:“) [FAIL]
+[xUnit.net 00:00:12.18]     T-0820k K2 Social: X zählt gewichtet – Emoji (auch mit ZWJ) und CJK doppelt, Links 23, Quelle und Stand im Kanal [FAIL]
+[xUnit.net 00:00:12.18]     T-0820k K3 Social: Instagram höchstens 5 Hashtags (Stand Dezember 2025, Quelle genannt) [FAIL]
+[xUnit.net 00:00:12.18]     T-0820k W1 E-Mail-Entwurf (.eml): CR/LF in Empfänger, Kopie und Betreff schleust keine Kopfzeile ein [FAIL]
+[xUnit.net 00:00:12.21]     T-0820k W3 Social-CSV und Produktfotos: Bildpfad aus fremder Quelle nur als lokales Bild [FAIL]
+[xUnit.net 00:00:12.21]     T-0820k W2 Newsletter: ohne Abmeldelink entsteht weder HTML noch ein sendefertiger X-Unsent-Entwurf [FAIL]
+  Fehler T-0820k W1 Newsletter: Absender-E-Mail mit Zeilenumbruch wird abgewiesen, Empfänger auch [108 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820k_Korrektur.W1_newsletter_absender_geprueft() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820k-basis\tests\Trendo.Core.Tests\T0820kKorrekturTests.cs:line 46
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820k K10 Newsletter: List-Unsubscribe-Post (RFC 8058) bei https; kodierte Wörter (RFC 2047) höchstens 75 Zeichen [4 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Item not found in collection
+Collection: ["X-Unsent: 1", "From: \"Hofladen Muster\" <post@example.org>", "Subject: =?UTF-8?B?R3LDtsOfdGUgw5xiZXJyYXNjaHVuZyB"···, "Date: Sun, 06 Dec 2026 11:14:09 +0100", "Message-ID: <35196fb9537d4c1b844437092d79f25d@news"···, ···]
+Not found:  "List-Unsubscribe-Post: List-Unsubscribe=One-Click"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820k_Korrektur.K10_one_click_und_woerter() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820k-basis\tests\Trendo.Core.Tests\T0820kKorrekturTests.cs:line 83
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820k W1 Newsletter: CR/LF im Betreff und Absendernamen schleust keine Kopfzeile ein (kein „Bcc:“) [1 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+                                                                                               ↓ (pos 3)
+Collection: [···, "From: \"Hofladen\nReply-To: fremd@example.org\" <p"···, "Subject: Angebot", "Bcc: fremd@example.org", "Date: Mon, 01 Mar 2027 09:00:00 +0100", "Message-ID: <4523649a49c94edcbe60e0f605eba903@news"···, ···]
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820k_Korrektur.W1_newsletter_kopf_einzeilig() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820k-basis\tests\Trendo.Core.Tests\T0820kKorrekturTests.cs:line 36
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820k K2 Social: X zählt gewichtet – Emoji (auch mit ZWJ) und CJK doppelt, Links 23, Quelle und Stand im Kanal [4 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 4
+Actual:   3
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820k_Korrektur.K2_x_gewichtet() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820k-basis\tests\Trendo.Core.Tests\T0820kKorrekturTests.cs:line 117
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820k K3 Social: Instagram höchstens 5 Hashtags (Stand Dezember 2025, Quelle genannt) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 5
+Actual:   30
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820k_Korrektur.K3_instagram_hashtags() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820k-basis\tests\Trendo.Core.Tests\T0820kKorrekturTests.cs:line 135
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820k W1 E-Mail-Entwurf (.eml): CR/LF in Empfänger, Kopie und Betreff schleust keine Kopfzeile ein [1 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+                                                     ↓ (pos 2)
+Collection: ["X-Unsent: 1", "To: kunde@example.org", "Bcc: fremd@example.org", "Cc: chef@example.org\nBcc: b@example.org", "Subject: Rechnung", ···]
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820k_Korrektur.W1_mail_toeml() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820k-basis\tests\Trendo.Core.Tests\T0820kKorrekturTests.cs:line 57
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820k W3 Social-CSV und Produktfotos: Bildpfad aus fremder Quelle nur als lokales Bild [27 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   3
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820k_Korrektur.W3_social_und_produktfotos() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820k-basis\tests\Trendo.Core.Tests\T0820kKorrekturTests.cs:line 100
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820k W2 Newsletter: ohne Abmeldelink entsteht weder HTML noch ein sendefertiger X-Unsent-Entwurf [1 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820k_Korrektur.W2_ausgabe_nur_fertig() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820k-basis\tests\Trendo.Core.Tests\T0820kKorrekturTests.cs:line 68
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:     8, erfolgreich:     0, übersprungen:     0, gesamt:     8, Dauer: 149 ms - Trendo.Core.Tests.dll (net10.0)

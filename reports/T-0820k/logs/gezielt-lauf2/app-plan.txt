@@ -1,0 +1,4 @@
+72 Klassen in 3 Gruppen; Zeiten aus tools/testzeiten-app.tsv (unbekannt: Median 1.3 s)
+Gruppe 1: 18 Klassen, geschätzt 111 s
+Gruppe 2: 37 Klassen, geschätzt 110 s (mit seriell-Einheit)
+Gruppe 3: 17 Klassen, geschätzt 111 s

@@ -1,0 +1,20 @@
+T-0820k – gezielter Lauf 1 (06.12.2026), Klassenliste aus tools/gezielt.sh fbd489d37 (Kern 520 Klassen, API) und 72 App-Klassen
+
+Kern: 3808 gesamt, 3774 bestanden, 5 Fehler, 29 übersprungen (kern.log)
+API:  16 gesamt, 16 bestanden
+App (72 Klassen, 3 Gruppen): 3 Fehler
+
+Fehler und Behebung (danach gezielter Lauf 2, siehe ../gezielt-lauf2):
+1. PimTests.Calendar, Sys02_Alltag.Calendar, IcsForeignTests.Routing – Folge von W6: Trendos eigene ICS-Dateien tragen jetzt
+   TZID=Europe/Berlin; IcsForeign.NeedsFullParser schickte sie deshalb an ical.net (Reihen zerfielen in 112 Einzeltermine, UID „u1#…“).
+   Behebung: eigene Dateien (PRODID -//Kalender//DE) nur mit TZID=Europe/Berlin und einfachen Regeln bleiben beim eigenen Leser;
+   die RRULEs der VTIMEZONE zählen nicht als Terminregel. Neuer Test: T0820k_Korrektur.W6_eigene_datei_routing.
+2. RechteKernFix12.Schreibziele_geprueft – PhotoExportAsync (K6) schrieb ohne sichtbares UserFile im eigenen Rumpf.
+   Behebung: UserFile(file) steht jetzt in PhotoExport und PhotoExportAsync selbst.
+3. T0782_CodeLernen.Real_sandbox_hostile – lief im Einzellauf direkt danach grün (Python-Abschottung unter Volllast), keine Codeänderung.
+4. App: Kuenstlerstudio_Ui.Paint_with_mouse_and_undo und Colors_and_assists – Folge der ersten T0733-Behebung (Mindesthöhe an der Zeile):
+   bei wenig Platz lag die Mitte der Malfläche außerhalb der abgeschnittenen Arbeitsfläche. Gemessen: Fläche 300 px hoch in einem 202 px
+   hohen Raster, Treffer in der Mitte = Rahmen statt Malfläche. Behebung: keine feste Mindesthöhe, die Fläche füllt genau den Platz unter
+   der Leiste (gemessen danach 126 px, Treffer = art-canvas).
+5. App: T0813ExportZiele_Ui – der Spesen-DATEV-Export verlangt seit W5 Berater- und Mandantennummer. Behebung im Wächter: Vorbereitung
+   „spesen-programm/datev“ trägt 1001/1 über SpEinstellung ein (wie die Person rechts unter „DATEV“).

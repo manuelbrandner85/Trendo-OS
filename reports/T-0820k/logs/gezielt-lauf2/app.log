@@ -1,0 +1,17 @@
+72 Klassen in 3 Gruppen; Zeiten aus tools/testzeiten-app.tsv (unbekannt: Median 1.3 s)
+Gruppe 1: 18 Klassen, geschätzt 111 s
+Gruppe 2: 37 Klassen, geschätzt 110 s (mit seriell-Einheit)
+Gruppe 3: 17 Klassen, geschätzt 111 s
+Läuft: 3 App-Gruppen (72 Klassen) – Zeitlimit je Prozess 90 min – Ergebnisse in C:\Users\<user>\AppData\Local\Temp/t0820k-gezielt2/app/lauf-20261206-114325-2022
+
+GESAMT: bestanden 489, Fehler 0, übersprungen 3 (3 TRX)
+gruppe-1.trx: bestanden 96, Fehler 0, übersprungen 0, Wanduhr 142 s
+gruppe-2.trx: bestanden 236, Fehler 0, übersprungen 3, Wanduhr 231 s
+gruppe-3.trx: bestanden 157, Fehler 0, übersprungen 0, Wanduhr 147 s
+gruppe-1: Wanduhr 149 s
+gruppe-2: Wanduhr 239 s
+gruppe-3: Wanduhr 151 s
+Gesamt-Wanduhr: 242 s
+Auslastung: Mittel 23 %, Spitze 49 % (44 Messungen)
+ERGEBNIS: GRÜN
+LAUFORDNER: C:\Users\<user>\AppData\Local\Temp/t0820k-gezielt2/app/lauf-20261206-114325-2022

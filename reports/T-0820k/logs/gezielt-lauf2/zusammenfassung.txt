@@ -1,0 +1,9 @@
+GESAMT: bestanden 489, Fehler 0, übersprungen 3 (3 TRX)
+gruppe-1.trx: bestanden 96, Fehler 0, übersprungen 0, Wanduhr 142 s
+gruppe-2.trx: bestanden 236, Fehler 0, übersprungen 3, Wanduhr 231 s
+gruppe-3.trx: bestanden 157, Fehler 0, übersprungen 0, Wanduhr 147 s
+gruppe-1: Wanduhr 149 s
+gruppe-2: Wanduhr 239 s
+gruppe-3: Wanduhr 151 s
+Gesamt-Wanduhr: 242 s
+Auslastung: Mittel 23 %, Spitze 49 % (44 Messungen)

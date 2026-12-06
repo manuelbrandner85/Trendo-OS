@@ -1,0 +1,34 @@
+T-0820k W3 Social/Produktfotos (UI): Netzwerkpfad und .exe als Bild abgewiesen, Ausgabeordner nur lokal, nichts gestartet
+    ROT (kompiliert nicht auf 9aa5b574d): CS1061 "MainWindow" enthält keine Definition für "PhotoSetOutDir", und es konnte keine zugängliche PhotoSetOutDir-Erweiterungsmethode gefunden werden, die ein erstes Argument vom Typ "MainWindow" akzeptiert (möglicherweise fehlt eine using-Direktive oder ein Assemblyverweis).
+T-0820k W4/W5 Spesen (UI): „mit Übernachtung“ abwählen ergibt 14 €; DATEV ohne Berater/Mandant gesperrt, danach privat Ausgelegtes gegen 1755
+    ROT (kompiliert nicht auf 9aa5b574d): CS1061 "SpesenReise" enthält keine Definition für "MitUebernachtung", und es konnte keine zugängliche MitUebernachtung-Erweiterungsmethode gefunden werden, die ein erstes Argument vom Typ "SpesenReise" akzeptiert (möglicherweise fehlt eine using-Direktive oder ein Assemblyverweis).
+T-0820k K5 (UI): Datei mit unpassenden Daten wird nicht still leer geöffnet und nicht überschrieben – Karte bietet eine Sicherungskopie an
+    ROT (kompiliert nicht auf 9aa5b574d): CS1061 "MainWindow" enthält keine Definition für "ProgramMismatch", und es konnte keine zugängliche ProgramMismatch-Erweiterungsmethode gefunden werden, die ein erstes Argument vom Typ "MainWindow" akzeptiert (möglicherweise fehlt eine using-Direktive oder ein Assemblyverweis).
+T-0820k K6 Produktfotos: Export rechnet im Hintergrund, „läuft“ endet auch bei einem Fehler (finally)
+    ROT (kompiliert nicht auf 9aa5b574d): CS1061 "MainWindow" enthält keine Definition für "PhotoExportAsync", und es konnte keine zugängliche PhotoExportAsync-Erweiterungsmethode gefunden werden, die ein erstes Argument vom Typ "MainWindow" akzeptiert (möglicherweise fehlt eine using-Direktive oder ein Assemblyverweis).
+T-0820k K6 Social: „Text kopiert“ erst nach der Zwischenablage, mit Zeichenzahl
+    ROT (kompiliert nicht auf 9aa5b574d): CS1061 "MainWindow" enthält keine Definition für "SocialClipboardRun", und es konnte keine zugängliche SocialClipboardRun-Erweiterungsmethode gefunden werden, die ein erstes Argument vom Typ "MainWindow" akzeptiert (möglicherweise fehlt eine using-Direktive oder ein Assemblyverweis).
+T-0820k K7 Buchungsseite: fremder Host-Kopf wird abgewiesen (DNS-Rebinding), hängende Anfrage endet nach der Lesefrist
+    ROT (kompiliert nicht auf 9aa5b574d): CS0117 "BuchungsServer" enthält keine Definition für "LeseZeit".
+T-0820k W1 Newsletter: Block-Kennungen nur ^[A-Za-z0-9_-]{1,40}$ – fremde Kennung wird gemeldet, nicht ausgegeben und nicht gespeichert
+    ROT (kompiliert nicht auf 9aa5b574d): CS0117 "Newsletter" enthält keine Definition für "GueltigeId".
+T-0820k W3 Pfade: Netzwerk-, Geräte-, ..-Pfade, Datenströme, Gerätenamen und fremde Endungen werden abgewiesen; lange Pfade und Umlaute bleiben erlaubt
+    ROT (kompiliert nicht auf 9aa5b574d): CS0103 Der Name "SichererPfad" ist im aktuellen Kontext nicht vorhanden.
+T-0820k W4 Spesen: 10.03. 20:00 bis 11.03. 06:00 ohne Übernachtung = einmal 14 € (§ 9 Abs. 4a S. 3 Nr. 3 Hs. 2 EStG)
+    ROT (kompiliert nicht auf 9aa5b574d): CS0117 "SpesenReise" enthält keine Definition für "MitUebernachtung".
+T-0820k W5 Spesen-DATEV: Firmenkonto gegen Bank, privat Ausgelegtes und Pauschalen gegen das Verrechnungskonto (SKR 03/04), ungültige Reise gemeldet
+    ROT (kompiliert nicht auf 9aa5b574d): CS0117 "Spesen" enthält keine Definition für "DatevZeilen".
+T-0820k W5 DATEV: Berater- oder Mandantennummer 0 oder leer wird vor dem Export abgelehnt
+    ROT (kompiliert nicht auf 9aa5b574d): CS0117 "Datev" enthält keine Definition für "KopfFehler".
+T-0820k W6 ICS: deutsche Zeit mit TZID und VTIMEZONE, METHOD:PUBLISH, Zeilen höchstens 75 Oktette (UTF-8-sicher), einzelnes CR weg, UID maskiert
+    ROT (kompiliert nicht auf 9aa5b574d): CS0117 "Ics" enthält keine Definition für "Berlin".
+T-0820k W6 ICS: andere Zeitzone schreibt UTC mit „Z“; Import rechnet „Z“ und fremde TZID in deutsche Zeit um
+    ROT (kompiliert nicht auf 9aa5b574d): CS1501 Keine Überladung für die Export-Methode nimmt 3 Argumente an.
+T-0820k W6 Terminbuchung: Zeiten in der Sommerzeit-Lücke, doppelte Oktober-Zeiten und Termine über die Umstellung gibt es nicht
+    ROT (kompiliert nicht auf 9aa5b574d): CS0117 "Terminbuchung" enthält keine Definition für "GibtEs".
+T-0820k K5 BizJson: unpassende Daten melden (mit Feld) statt still leer; fehlender Datensatz bleibt leer
+    ROT (kompiliert nicht auf 9aa5b574d): CS0246 Der Typ- oder Namespacename "BizDatenException" wurde nicht gefunden (möglicherweise fehlt eine using-Direktive oder ein Assemblyverweis).
+T-0820k K5 Rechnungsbuch: unpassende Datei wird nicht überschrieben – Sicherungskopie daneben, passende .bak zurückgeholt oder klare Meldung
+    ROT (kompiliert nicht auf 9aa5b574d): CS0246 Der Typ- oder Namespacename "BizDatenException" wurde nicht gefunden (möglicherweise fehlt eine using-Direktive oder ein Assemblyverweis).
+T-0820k K8 Freisteller: Modell per SHA-256 geprüft, Ergebnis je Dateistempel zwischengespeichert, Änderung fällt auf
+    ROT (kompiliert nicht auf 9aa5b574d): CS0117 "Freisteller" enthält keine Definition für "Pruefungen".
