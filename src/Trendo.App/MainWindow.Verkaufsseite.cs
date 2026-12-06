@@ -197,12 +197,24 @@ public partial class MainWindow
         var fehler = Verkaufsseite.Pruefen(d.Data).Where(b => b.Stufe == "Fehler").ToList();
         if (fehler.Count > 0) { _progMsg[SpKey] = $"Noch nicht bereit zum Veröffentlichen – {fehler.Count} Fehler: {fehler[0].Text}"; Show(SpKey); return null; }
         var file = Path.Combine(WorkFolder(Programs[SpKey].Folder), DevStudio.SafeName(d.Title is { Length: > 0 } t && t != "Unbenannt" ? t : "Verkaufsseite") + " – für Webseite bauen.html");
-        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        AtomicFile.WriteAllText(file, Verkaufsseite.Html(d.Data));
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            AtomicFile.WriteAllText(file, Verkaufsseite.Html(d.Data));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            // Speicherort voll, gesperrt oder Pfad zu lang: verständlich melden, nicht weiter zu „Webseite bauen“
+            _progMsg[SpKey] = "Die Seite ließ sich nicht für „Webseite bauen“ speichern: " + FriendlyError.Say(e); Show(SpKey); return null;
+        }
         _core.Audit.Append(Principal.LocalOwner.Name, "verkaufsseite.uebergabe", Path.GetFileName(file));
         _progMsg[SpKey] = "An „Webseite bauen“ übergeben. Veröffentlichen geht dort – erst nach deinem „Ja“.";
         Show("dev");
-        await WebDesignImportHtml(file);
+        try { await WebDesignImportHtml(file); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or FormatException)
+        {
+            _progMsg[SpKey] = "Gespeichert als „" + Path.GetFileName(file) + "“, aber „Webseite bauen“ konnte sie nicht übernehmen: " + FriendlyError.Say(e); Show(SpKey); return null;
+        }
         return file;
     }
 

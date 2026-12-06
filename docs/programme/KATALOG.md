@@ -2,7 +2,7 @@
 
 Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funktionskataloge, Vorbild-Analysen, Tests). Nicht von Hand pflegen – neu erzeugen mit `TRENDO_KATALOG=. TRENDO_KATALOG_TRX=<Ordner mit .trx> dotnet run --project tools/Trendo.Render -c Release`. Der Teststand kommt aus Belegen: Register-Status nur mit gültigem Rohbeleg (SHA-256) unter `reports/`, dazu die Ergebnisse des eingelesenen Testlaufs (TRX); übersprungene Tests zählen nicht als bestanden.
 
-133 Programme in 90 Studios.
+136 Programme in 93 Studios.
 
 | Ampel | Programm | Studio | Bereich | Arbeitsfläche | Funktionen | Tests | Vorbild-Analyse | Öffnen (warm) | Trendo OS (Linux) | Modulstatus | Doku |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -28,9 +28,12 @@ Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funk
 | 🟢 99 | Trendo Tabelle | Texte & Tabellen (SYS-10) | Arbeiten & Büro | Tabellenraster | 25 | 44 | ja | 20 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 42 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](tabelle/README.md) |
 | 🔴 69 | Trendo Text | Texte & Tabellen (SYS-10) | Arbeiten & Büro | keine eigene erkannt | 25 | 131 | ja | 28 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 127 bestanden · 3 übersprungen · 0 fehlgeschlagen · 1 nicht im Lauf) | [Paket](text/README.md) |
 | 🔴 45 | Verträge-Ordner | Verträge-Ordner (STUDIO-CONTRACTS-01) | Arbeiten & Büro | keine eigene erkannt | – | 7 | ja | 15 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 7 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](vertraege-programm/README.md) |
+| 🟢 88 | Flyer & Visitenkarten | Flyer & Visitenkarten (STUDIO-PRINT-01) | Business & Geld | Vektor-Zeichenfläche (Formen, Raster, Hilfslinien) | 13 | 4 | ja | 17 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](flyer-programm/README.md) |
 | 🟢 85 | Geld | Geld & Rechnungen (SPEC-11) | Business & Geld | Diagramm | – | 18 | ja | 40 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 18 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](finanzen/README.md) |
+| 🟢 89 | Newsletter gestalten | Newsletter gestalten (STUDIO-NEWSLETTER-01) | Business & Geld | Block-Editor für E-Mails mit Vorschau hell, dunkel und Handy (wie Beefree) | 13 | 4 | ja | 13 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](newsletter-programm/README.md) |
 | 🟢 97 | Verkaufen | Online verkaufen (STUDIO-ONLINE-BUSINESS-01) | Business & Geld | Kasse mit Warenkorb | 12 | 13 | ja | 11 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 13 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](verkaufen/README.md) |
 | 🔴 40 | Print on Demand | Print on Demand (STUDIO-POD-01) | Business & Geld | keine eigene erkannt | – | 19 | – | 9 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 19 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](pod-programm/README.md) |
+| 🟢 89 | Verkaufsseiten | Verkaufsseiten (STUDIO-SALESPAGE-01) | Business & Geld | Abschnitts-Baukasten mit Vorschau Desktop und Handy (wie Webflow) | 13 | 4 | ja | 12 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](verkaufsseite-programm/README.md) |
 | 🔴 30 | Animation & Motion | Animation & Motion (STUDIO-ANIM-01) | Kreativ & Medien | keine eigene erkannt | – | 6 | – | 9 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 6 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](animation-programm/README.md) |
 | 🟡 70 | Bücher schreiben | Bücher schreiben (STUDIO-BOOK-01) | Kreativ & Medien | Texteditor | – | 16 | – | 13 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 15 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](buch-programm/README.md) |
 | 🔴 40 | Comics & Storyboards | Comics & Storyboards (STUDIO-COMIC-01) | Kreativ & Medien | keine eigene erkannt | – | 10 | – | 10 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](comic-programm/README.md) |

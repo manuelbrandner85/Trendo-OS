@@ -3895,6 +3895,141 @@
     "WindowsOnly": []
   },
   {
+    "Id": "flyer-programm",
+    "Name": "Flyer & Visitenkarten",
+    "Studio": "STUDIO-PRINT-01",
+    "StudioName": "Flyer & Visitenkarten",
+    "Area": "Business & Geld",
+    "Type": [
+      "Vektor-Zeichenfläche (Formen, Raster, Hilfslinien)"
+    ],
+    "Functions": [
+      {
+        "Nr": "DR-01",
+        "Name": "Produktvorlagen mit Endformat: Visitenkarte 85 × 55, DIN lang 99 × 210, A6, A5, A4, hoch oder quer; Beschnitt wird automatisch addiert (Visitenkarte → Datenformat 91 × 61 mm)",
+        "State": "umgesetzt",
+        "Test": "T0820b_Druck"
+      },
+      {
+        "Nr": "DR-02",
+        "Name": "Hilfslinien auf der Arbeitsfläche: Schnittkante (rot), Sicherheitsabstand (grün gestrichelt), Beschnitt außen – nur Anzeige, nie in der Ausgabe",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "DR-03",
+        "Name": "Beschnitt 0 bis 5 mm und Sicherheitsabstand einstellbar; Beschnitt ändern verschiebt alle Formen mit",
+        "State": "umgesetzt",
+        "Test": "T0820b_Druck"
+      },
+      {
+        "Nr": "DR-04",
+        "Name": "Vorder- und Rückseite, Rückseite abschaltbar",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "DR-05",
+        "Name": "Text, Formen, Bilder (PNG/JPEG/SVG) über den gemeinsamen Vektor-Editor; Raster in mm und Einrasten",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "DR-06",
+        "Name": "Logo als Vektor aus „Logos & Marken“ (offenes Logo) oder aus einer SVG-Datei",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "DR-07",
+        "Name": "Druckprüfung: Text im Sicherheitsabstand, Fläche ohne Beschnitt (Blitzer), Bild unter 300 dpi, Schrift unter 6 pt, Form außerhalb, leere Seite",
+        "State": "umgesetzt",
+        "Test": "T0820b_Druck"
+      },
+      {
+        "Nr": "DR-08",
+        "Name": "Klick auf einen Befund wählt die betroffene Form",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "DR-09",
+        "Name": "Druck-PDF: TrimBox = Endformat, BleedBox = Endformat + Beschnitt, Schnittmarken außerhalb, Schriften eingebettet",
+        "State": "umgesetzt",
+        "Test": "T0820b_Druck"
+      },
+      {
+        "Nr": "DR-10",
+        "Name": "Farben im PDF einfach nach CMYK umrechnen, mit Hinweis „ohne Farbprofil“",
+        "State": "teilweise (keine ICC-Profile, kein PDF/X-Output-Intent)",
+        "Test": "T0820b_Druck"
+      },
+      {
+        "Nr": "DR-11",
+        "Name": "PNG mit 300 dpi im Endformat, Vorder- und Rückseite; Vorderseite als SVG",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "DR-12",
+        "Name": "KI-Fachaktion „Text setzen“: Vorschau, „Ja, behalten“ als ein Rückgängig-Schritt; Format, Beschnitt und Farbmodus kann die KI nicht ändern",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "DR-13",
+        "Name": "Druckerei-Profile (Beschnitt, Abstand, Farbprofil je Druckerei), Gesamtfarbauftrag, PDF/X-4",
+        "State": "geplant",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-PRINT-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Vorderseite (Seite)",
+      "Rückseite (Seite)",
+      "Hoch/Quer drehen (Seite)",
+      "Text einsetzen (Einsetzen)",
+      "Logo einsetzen … (Einsetzen)",
+      "Bild einsetzen … (Einsetzen)",
+      "Druckprüfung (Prüfen)",
+      "Druck-PDF mit Beschnitt (.pdf) (Exportieren)",
+      "Bild 300 dpi im Endformat (.png) (Exportieren)",
+      "Vorderseite als SVG (.svg) (Exportieren)"
+    ],
+    "Formats": [
+      ".pdf",
+      ".png",
+      ".svg",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/druck-affinity-canva.md",
+    "ReaSummary": "Vorbild-Analyse Druck: Affinity von Canva, InDesign, Canva-Druck, Druckerei-Designer (Clean-Room)",
+    "Ui": [
+      "Vektor-Zeichenfläche (Formen, Raster, Hilfslinien)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Flyer & Visitenkarten"
+    ],
+    "Tests": [
+      "T-0820b ECHT: lokale KI (Ollama) – Visitenkarten-Text, Abschnitt der Verkaufsseite und Newsletter-Text je mit Vorschau, „Ja, behalten“ und Rückgängig (nur mit TRENDO_T0820B_ECHT)",
+      "T-0820b Flyer KI: „druck.text“ – Vorschau ändert nichts, „Ja, behalten“ setzt Text in den Sicherheitsbereich (ein Schritt), Rückgängig nimmt ihn heraus (KI ersetzt)",
+      "T-0820b Flyer: Beispiel A5 – Text außerhalb des Sicherheitsabstands meldet die Druckprüfung, Klick auf den Befund wählt die Form; CMYK schaltet das PDF auf k/K-Farben",
+      "T-0820b Flyer: leere Visitenkarte → erster Schritt setzt Text → Rückseite → Beschnitt 2 mm getippt → Logo aus „Logos & Marken“ → Druck-PDF (TrimBox 85 × 55 mm, 2 Seiten) und PNG 300 dpi (1004 × 650) → Rückgängig"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 96455a3)",
+    "Shell": true,
+    "WarmMs": 17,
+    "WindowsOnly": []
+  },
+  {
     "Id": "finanzen",
     "Name": "Geld",
     "Studio": "SPEC-11",
@@ -4004,6 +4139,148 @@
     "Version": "0.9.132 (Stand fe56875)",
     "Shell": false,
     "WarmMs": 40,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "newsletter-programm",
+    "Name": "Newsletter gestalten",
+    "Studio": "STUDIO-NEWSLETTER-01",
+    "StudioName": "Newsletter gestalten",
+    "Area": "Business & Geld",
+    "Type": [
+      "Block-Editor für E-Mails mit Vorschau hell, dunkel und Handy (wie Beefree)"
+    ],
+    "Functions": [
+      {
+        "Nr": "NL-01",
+        "Name": "Feste Inhaltsbreite 600 px, Tabellen mit role=\"presentation\", Inline-Stile (Outlook-tauglich)",
+        "State": "umgesetzt",
+        "Test": "T0820b_Newsletter"
+      },
+      {
+        "Nr": "NL-02",
+        "Name": "Blöcke: Kopf mit Titel, Text, Bild, Knopf, zwei Spalten, Trennlinie, Abstand; verschieben, kopieren, löschen",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "NL-03",
+        "Name": "Vorschau hell, dunkel (Annäherung mit Hinweis) und Handy (375 px)",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "NL-04",
+        "Name": "Vorschauzeile (Preheader) im Postfach",
+        "State": "umgesetzt",
+        "Test": "T0820b_Newsletter"
+      },
+      {
+        "Nr": "NL-05",
+        "Name": "Textfassung automatisch aus den Blöcken oder selbst bearbeitet; Absender, Impressum und Abmeldelink hängt Trendo immer an",
+        "State": "umgesetzt",
+        "Test": "T0820b_Newsletter"
+      },
+      {
+        "Nr": "NL-06",
+        "Name": "Pflicht-Fußzeile mit Absender, Impressum und Abmeldelink, nicht löschbar; ohne sie nicht bereit",
+        "State": "umgesetzt",
+        "Test": "T0820b_Newsletter"
+      },
+      {
+        "Nr": "NL-07",
+        "Name": "Prüfung: Betreff, Absender-Adresse, Abmeldelink (https), Bild ohne Alternativtext, Größe über 102 KB (Gmail kürzt)",
+        "State": "umgesetzt",
+        "Test": "T0820b_Newsletter"
+      },
+      {
+        "Nr": "NL-08",
+        "Name": "Export E-Mail-HTML (.html mit Bildordner), Textfassung (.txt)",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "NL-09",
+        "Name": "Export .eml: multipart/alternative, Bilder per Content-ID, List-Unsubscribe, als Entwurf für Outlook und Thunderbird",
+        "State": "umgesetzt",
+        "Test": "T0820b_Newsletter"
+      },
+      {
+        "Nr": "NL-10",
+        "Name": "Farben aus dem Logo (offenes Logo oder Bilddatei)",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "NL-11",
+        "Name": "Als Entwurf an „E-Mails & Termine“: nur an genau eine Adresse (Probe an sich selbst), Senden erst nach „Ja, jetzt senden“; keine Massenversendung",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "NL-12",
+        "Name": "KI-Fachaktion „Newsletter-Text“: Betreff und Text mit Vorschau, „Ja, behalten“, ein Schritt; Absender, Abmeldelink, Impressum gesperrt",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "NL-13",
+        "Name": "Personalisierung mit Platzhaltern, Social-Block, Blöcke je Gerät ausblenden, Bilder im Mail-Entwurf",
+        "State": "geplant",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-NEWSLETTER-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Text hinzufügen (Block)",
+      "Kopf mit Titel (Block)",
+      "Bild (Block)",
+      "Knopf (Block)",
+      "Zwei Spalten (Block)",
+      "Trennlinie (Block)",
+      "Abstand (Block)",
+      "Bearbeiten (Ansicht)",
+      "Vorschau hell (Ansicht)",
+      "Vorschau dunkel (Ansicht)",
+      "Vorschau Handy (Ansicht)",
+      "Textfassung (Ansicht)",
+      "Farbe aus dem Logo (Farben)",
+      "Als Entwurf an E-Mails & Termine (Senden)",
+      "E-Mail-HTML (.html, Bilder im Ordner daneben) (Exportieren)",
+      "E-Mail-Entwurf (.eml, für Outlook und Thunderbird) (Exportieren)",
+      "Textfassung (.txt) (Exportieren)"
+    ],
+    "Formats": [
+      ".eml",
+      ".html",
+      ".tdoc",
+      ".txt"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/newsletter-beefree-mjml.md",
+    "ReaSummary": "Vorbild-Analyse Newsletter: Beefree, Mailchimp, Brevo, Unlayer, MJML (Clean-Room)",
+    "Ui": [
+      "Block-Editor für E-Mails mit Vorschau hell, dunkel und Handy (wie Beefree)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Newsletter gestalten"
+    ],
+    "Tests": [
+      "T-0820b ECHT: lokale KI (Ollama) – Visitenkarten-Text, Abschnitt der Verkaufsseite und Newsletter-Text je mit Vorschau, „Ja, behalten“ und Rückgängig (nur mit TRENDO_T0820B_ECHT)",
+      "T-0820b Newsletter KI: „newsletter.text“ schreibt Betreff und Text (Vorschau, „Ja, behalten“, ein Schritt), Knopf ohne https fällt weg, Abmeldelink bleibt gesperrt (KI ersetzt)",
+      "T-0820b Newsletter → „E-Mails & Termine“: Entwurf mit dem gestalteten HTML, zwei Empfänger abgelehnt, ein Empfänger erst nach „Ja, jetzt senden“ – gesendet wird genau das Newsletter-HTML",
+      "T-0820b Newsletter: leer → Kopf → Text → Pflichtangaben getippt → Vorschau hell/dunkel/Handy → Textfassung selbst → HTML, .eml (MIME geparst) und .txt"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 96455a3)",
+    "Shell": true,
+    "WarmMs": 13,
     "WindowsOnly": []
   },
   {
@@ -4229,6 +4506,146 @@
     "Version": "0.9.132 (Stand fe56875)",
     "Shell": true,
     "WarmMs": 9,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "verkaufsseite-programm",
+    "Name": "Verkaufsseiten",
+    "Studio": "STUDIO-SALESPAGE-01",
+    "StudioName": "Verkaufsseiten",
+    "Area": "Business & Geld",
+    "Type": [
+      "Abschnitts-Baukasten mit Vorschau Desktop und Handy (wie Webflow)"
+    ],
+    "Functions": [
+      {
+        "Nr": "VS-01",
+        "Name": "Abschnitte: Kopf mit Angebot, Vorteile, Preise, Kundenstimmen, Häufige Fragen, Handlungsaufruf, freier Text",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "VS-02",
+        "Name": "Abschnitte hinzufügen, nach oben/unten schieben, kopieren, löschen (auch per Rechtsklick), jeder Schritt rückgängig",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "VS-03",
+        "Name": "Vorschau Desktop (1040 px) und Handy (390 px) aus demselben Inhalt",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "VS-04",
+        "Name": "Farben aus dem Logo (offenes Logo in „Logos & Marken“ oder Bilddatei SVG/PNG/JPEG) als ein Rückgängig-Schritt",
+        "State": "umgesetzt",
+        "Test": "T0820b_Verkaufsseite"
+      },
+      {
+        "Nr": "VS-05",
+        "Name": "Globale Stile: Haupt-, Akzent-, Hintergrund- und Schriftfarbe, Schriftart; Kontrast wird gemessen (mindestens 4,5:1)",
+        "State": "umgesetzt",
+        "Test": "T0820b_Verkaufsseite"
+      },
+      {
+        "Nr": "VS-06",
+        "Name": "Pflichtangaben: Impressum (§ 5 DDG) und Datenschutz – ohne sie keine Übergabe",
+        "State": "umgesetzt",
+        "Test": "T0820b_Verkaufsseite"
+      },
+      {
+        "Nr": "VS-07",
+        "Name": "Seitentitel und Kurzbeschreibung für Suchmaschinen",
+        "State": "umgesetzt",
+        "Test": "T0820b_Verkaufsseite"
+      },
+      {
+        "Nr": "VS-08",
+        "Name": "Eigenständiges HTML mit CSS (eine Datei oder Ordner index.html + style.css), ohne Skript",
+        "State": "umgesetzt",
+        "Test": "T0820b_Verkaufsseite"
+      },
+      {
+        "Nr": "VS-09",
+        "Name": "Barrierefreiheit prüfen mit axe-core (lokal, nichts geht ins Netz)",
+        "State": "umgesetzt",
+        "Test": "T0820b_Verkaufsseite"
+      },
+      {
+        "Nr": "VS-10",
+        "Name": "Unsichere Links (javascript:, data:) und HTML im Text werden entschärft; Bild ohne Beschreibung ist ein Fehler",
+        "State": "umgesetzt",
+        "Test": "T0820b_Verkaufsseite"
+      },
+      {
+        "Nr": "VS-11",
+        "Name": "Veröffentlichen über „Webseite bauen“ – dort entscheidet das Freigabe-Tor mit „Ja“",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "VS-12",
+        "Name": "KI-Fachaktion „Abschnitt anlegen“: Vorschau, „Ja, behalten“, ein Schritt; Pflichtangaben und Farben gesperrt",
+        "State": "umgesetzt",
+        "Test": "T0820bGestalten_Ui"
+      },
+      {
+        "Nr": "VS-13",
+        "Name": "A/B-Varianten, Formular mit Einwilligung, Tablet-Ansicht, Elemente je Gerät ausblenden",
+        "State": "geplant",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-SALESPAGE-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Abschnitt hinzufügen (Abschnitt)",
+      "Kopf mit Angebot (Abschnitt)",
+      "Vorteile (Abschnitt)",
+      "Preise (Abschnitt)",
+      "Kundenstimmen (Abschnitt)",
+      "Häufige Fragen (Abschnitt)",
+      "Handlungsaufruf (Abschnitt)",
+      "Freier Text (Abschnitt)",
+      "Bearbeiten (Ansicht)",
+      "Vorschau Desktop (Ansicht)",
+      "Vorschau Handy (Ansicht)",
+      "Im Browser ansehen (Ansicht)",
+      "Farben aus dem Logo (Farben)",
+      "Barrierefreiheit prüfen (Prüfen und veröffentlichen)",
+      "An „Webseite bauen“ übergeben (Prüfen und veröffentlichen)",
+      "Eine HTML-Datei (.html) (Exportieren)",
+      "Ordner für den Webspace (index.html, style.css) (Exportieren)"
+    ],
+    "Formats": [
+      ".html",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/verkaufsseite-webflow-unbounce.md",
+    "ReaSummary": "Vorbild-Analyse Verkaufsseiten: Webflow, Unbounce, Framer, Carrd (Clean-Room)",
+    "Ui": [
+      "Abschnitts-Baukasten mit Vorschau Desktop und Handy (wie Webflow)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Verkaufsseiten"
+    ],
+    "Tests": [
+      "T-0820b ECHT: lokale KI (Ollama) – Visitenkarten-Text, Abschnitt der Verkaufsseite und Newsletter-Text je mit Vorschau, „Ja, behalten“ und Rückgängig (nur mit TRENDO_T0820B_ECHT)",
+      "T-0820b Verkaufsseite KI: „abschnitt.anlegen“ legt Fragen an (Vorschau, „Ja, behalten“, ein Schritt), unsicherer Link wird #kontakt, Pflichtangaben bleiben gesperrt (KI ersetzt)",
+      "T-0820b Verkaufsseite: Farben aus dem offenen Logo (ein Rückgängig-Schritt), Bild im Kopf verlangt Bildbeschreibung, axe-Lauf (ersetzt) meldet Befunde, Einfach zeigt die Hauptaktion",
+      "T-0820b Verkaufsseite: leer → Kopf (erster Schritt) → Überschrift tippen → Vorteile, Preise, Fragen über „Abschnitt hinzufügen“ → Rechtsklick nach oben → Vorschau Desktop/Handy → Pflichtangaben → HTML und Ordner → Übergabe an „Webseite bauen“"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 96455a3)",
+    "Shell": true,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {

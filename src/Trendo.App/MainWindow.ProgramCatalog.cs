@@ -91,7 +91,10 @@ public partial class MainWindow
                 Grid { Name: "game-shelf" } => "Spielesammlung (Bibliothek, gewähltes Spiel mit Einstellungen, Neu und Unreal)",
                 Grid { Name: "media-workbench" } => "Medien-Werkbank (Dateien, Werkzeuge, Ergebnis)",
                 Grid { Name: "scan-workbench" } => "Fotoscan (Fotos, Rechnung, 3D-Ergebnis – wie Meshroom)",
-                WaveView => "Wellenform-Editor (Auswahl, Schnitt, Effekte – wie Audacity)", AvaloniaEdit.TextEditor => "Code-Editor (Dateibaum, Reiter, Farben je Sprache – wie VS Code)", _ => null,
+                WaveView => "Wellenform-Editor (Auswahl, Schnitt, Effekte – wie Audacity)", AvaloniaEdit.TextEditor => "Code-Editor (Dateibaum, Reiter, Farben je Sprache – wie VS Code)",
+                VectorEditor => "Vektor-Zeichenfläche (Formen, Raster, Hilfslinien)", // T-0820b: auch Logos & Marken, Animationen, Flyer & Visitenkarten
+                Grid { Name: "sp-work" } => "Abschnitts-Baukasten mit Vorschau Desktop und Handy (wie Webflow)", Grid { Name: "nl-work" } => "Block-Editor für E-Mails mit Vorschau hell, dunkel und Handy (wie Beefree)", // T-0820b
+                _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))
             .Select(LabelOf).Where(l => l is { Length: > 1 } && l.Any(char.IsLetter)).Select(l => l!.Trim()).Distinct().Take(60).ToList();

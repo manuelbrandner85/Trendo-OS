@@ -203,7 +203,7 @@ public class T0820bGestalten_Ui
             Assert.True(Verkaufsseite.Bereit(d.Data), string.Join(" | ", Verkaufsseite.Pruefen(d.Data).Select(b => b.Text)));
             Assert.True(w.Find<Button>("sp-web").IsEnabled);
             // Ausgaben
-            var html = File.ReadAllText(Exportiere(w, K, "html"));
+            var htmlDatei = Exportiere(w, K, "html"); var html = File.ReadAllText(htmlDatei);
             Assert.Contains("<html lang=\"de\">", html); Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<h1"));
             Assert.Contains("id=\"impressum\"", html); Assert.Contains("12345 Musterstadt", html); Assert.DoesNotContain("<script", html);
             var index = Exportiere(w, K, "ordner");
@@ -216,6 +216,11 @@ public class T0820bGestalten_Ui
             Assert.True(parsed is not null && w.WebDesignImportNote.StartsWith("Importiert", StringComparison.Ordinal), $"Import: {w.WebDesignImportNote} | Programm: {w.ProgramMessage(K)} | gelesen: {parsed is not null}");
             Assert.Contains("Dein Fahrrad fährt morgen wieder", parsed);
             Assert.Equal("dev", w.CurrentView);
+            // Speichern für die Übergabe scheitert (am Zielort liegt ein Ordner mit diesem Namen): verständliche Meldung, keine Übergabe
+            var ziel = Directory.GetFiles(Path.GetDirectoryName(htmlDatei)!, "* – für Webseite bauen.html").Single();
+            File.Delete(ziel); Directory.CreateDirectory(ziel); parsed = null;
+            Assert.Null(await w.SpToWebAsync(w.ProgramActive(K)!));
+            Assert.StartsWith("Die Seite ließ sich nicht für „Webseite bauen“ speichern", w.ProgramMessage(K)); Assert.Null(parsed);
         }
         finally { MainWindow.WebDesignParseOverride = null; w.Close(); }
     }
