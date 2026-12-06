@@ -1,0 +1,15 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0733 Künstlerstudio: Rechteck aufziehen, Inhalt mit der Maus verschieben und an der Ecke auf 200 % ziehen, Rückgängig je Schritt; Lasso und Skalieren per Zahl [FAIL]
+      Assert.True() Failure
+      Expected: True
+      Actual:   False
+      Stack Trace:
+        tests\Trendo.App.Tests\T0733BildMalenUiTests.cs(217,0): at Trendo.App.Tests.T0733_BildMalen_Ui.Art_select_move_scale()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '1caf89a51464c43c01eb3615c0c0f12ae148ce32970b7807709b1098e0b1f53b')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 6, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 16,482s

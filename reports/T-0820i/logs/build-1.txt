@@ -1,0 +1,21 @@
+  Wiederherzustellende Projekte werden ermittelt...
+  "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Core\Trendo.Core.csproj" wiederhergestellt (in 462 ms.).
+  "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Companion\Trendo.Companion.csproj" wiederhergestellt (in 462 ms.).
+  "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.CrashProbe\Trendo.CrashProbe.csproj" wiederhergestellt (in 462 ms.).
+  "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\Trendo.Core.Tests.csproj" wiederhergestellt (in 462 ms.).
+  "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Api.Tests\Trendo.Api.Tests.csproj" wiederhergestellt (in 462 ms.).
+  "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Api\Trendo.Api.csproj" wiederhergestellt (in 462 ms.).
+  "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.App\Trendo.App.csproj" wiederhergestellt (in 516 ms.).
+  "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj" wiederhergestellt (in 516 ms.).
+  "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.App.Tests\Trendo.App.Tests.csproj" wiederhergestellt (in 544 ms.).
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Core\PromptAction\StudioKnowledge.cs(1524,19): error CS1525: Ungültiger Ausdruck "}". [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Core\Trendo.Core.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Core\PromptAction\StudioKnowledge.cs(1524,19): error CS1026: ) erwartet. [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Core\Trendo.Core.csproj]
+
+Fehler beim Buildvorgang.
+
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Core\PromptAction\StudioKnowledge.cs(1524,19): error CS1525: Ungültiger Ausdruck "}". [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Core\Trendo.Core.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Core\PromptAction\StudioKnowledge.cs(1524,19): error CS1026: ) erwartet. [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Core\Trendo.Core.csproj]
+    0 Warnung(en)
+    2 Fehler
+
+Verstrichene Zeit 00:00:04.17

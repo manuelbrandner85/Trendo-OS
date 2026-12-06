@@ -1,0 +1,26 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    Z3 PC-Lauf: echtes Modell (Poly Haven, CC0) über Blender nach GLB, HDR-Licht, Grafikkarte, Bilder und gemessene Bildrate unter reports/ (nur mit TRENDO_PC_LAUF=1) [SKIP]
+      Übersprungen – nur mit TRENDO_PC_LAUF=1 (echte Grafikkarte, Blender, Quellen unter %TEMP%\trendo-z3-quellen).
+    T-0699 Echtlauf Bilder erkennen: echtes YOLOX-S erkennt Hund und Fahrrad, echtes Tesseract liest gedruckten Text; Suche findet beide Fotos, Seitendatei geschrieben [SKIP]
+      Übersprungen – YOLOX-Prüfumgebung fehlt (%TEMP%/trendo-tools-b/yolox).
+    T-0699 Echtlauf Videos mit KI: echte Bild-KI malt 2 Schlüsselbilder, echte Stimme spricht, FFmpeg rendert MP4 mit Ton und Untertitel; ffprobe prüft, Standbilder einer Szene unterscheiden sich [SKIP]
+      Übersprungen – Echtlauf mit Bild-KI nur mit TRENDO_ECHT_VIDEO=1.
+    T-0779 FREMD: Chrome spielt HTML-Quiz und Kurs durch, 7-Zip prüft/entpackt SCORM, Chrome öffnet entpackte index.html, pdftotext und qpdf lesen das PDF (nur mit TRENDO_T0779_FREMD) [SKIP]
+      Nur mit TRENDO_T0779_FREMD=<Belegordner> (Chrome, 7-Zip, qpdf, pdftotext dieses PCs).
+    T-0733 Künstlerstudio: Rechteck aufziehen, Inhalt mit der Maus verschieben und an der Ecke auf 200 % ziehen, Rückgängig je Schritt; Lasso und Skalieren per Zahl [FAIL]
+      Assert.True() Failure
+      Expected: True
+      Actual:   False
+      Stack Trace:
+        tests\Trendo.App.Tests\T0733BildMalenUiTests.cs(217,0): at Trendo.App.Tests.T0733_BildMalen_Ui.Art_select_move_scale()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0712 ECHT: App-Weg mit dem echten Ollama dieses PCs wählt qwen3:14b (nur mit TRENDO_ECHT_MODELLE) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ECHT_MODELLE=<Belegordner> und laufendem Ollama.
+  Finished:    Trendo.App.Tests (ID = '2fa52057d02a6fd529e7bff3b710ddb3b2b1673ea40a91ea8cba22f6858b994a')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 390, Errors: 0, Failed: 1, Skipped: 5, Not Run: 0, Time: 690,758s
+Waiting 10 seconds for foreground threads to exit...

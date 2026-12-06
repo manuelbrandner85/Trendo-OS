@@ -81,7 +81,27 @@ public class T0813ExportZiele_Ui
         ["pod-programm/png"] = (w, d, _) => w.PodAdd(d, "rect"),
         ["ki-trainieren-programm/pred"] = (_, d, _) => d.Data["batch"] = "text;kategorie;sicherheit\nRechnung über 20 Euro;Geld;0,9",
         ["ki-trainieren-programm/json"] = (_, d, _) => d.Data["model"] = TextClassifier.Train([new("Rechnung über 20 Euro", "Geld"), new("Treffen am Montag", "Termin")]).ToJson(),
+        // T-0820i: Produktfotos exportieren den verarbeiteten Stapel – ohne Foto im Stapel gibt es nichts zu speichern
+        ["produktfoto-programm/png"] = Produktfoto, ["produktfoto-programm/jpg"] = Produktfoto,
     };
+
+    /// <summary>Ein echtes Produktfoto (einfarbiger Hintergrund, rotes Produkt) im Testordner in den Stapel legen.</summary>
+    static void Produktfoto(MainWindow w, ProgramDocument d, string root)
+    {
+        var f = Path.Combine(root, "fotos", Guid.NewGuid().ToString("N")[..8] + " Tasse.png"); Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+        using (var bmp = new SkiaSharp.SKBitmap(240, 160))
+        {
+            using (var cv = new SkiaSharp.SKCanvas(bmp))
+            {
+                cv.Clear(new SkiaSharp.SKColor(236, 235, 230));
+                using var p = new SkiaSharp.SKPaint { Color = new SkiaSharp.SKColor(176, 38, 46), IsAntialias = true };
+                cv.DrawRect(90, 40, 60, 90, p);
+            }
+            using var img = SkiaSharp.SKImage.FromBitmap(bmp); using var data = img.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+            File.WriteAllBytes(f, data.ToArray());
+        }
+        Assert.Equal(1, w.PhotoAdd(d, [f]));
+    }
 
     internal static void BildKi(MainWindow w, ProgramDocument d, string root)
     {

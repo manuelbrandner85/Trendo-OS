@@ -1,0 +1,25 @@
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Trendo.Core -> C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Core\bin\Release\net10.0\Trendo.Core.dll
+  Trendo.Api -> C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.Api\bin\Release\net10.0\Trendo.Api.dll
+  Trendo.App -> C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\src\Trendo.App\bin\Release\net10.0\TrendoOS.dll
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Program.cs(64,152): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Program.cs(85,111): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Program.cs(94,44): warning CS0618: "Bitmap.Save(Stream, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Program.cs(1072,126): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Program.cs(1676,27): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Program.cs(1676,56): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj]
+  Trendo.Render -> C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\bin\Release\net10.0\Trendo.Render.dll
+
+Der Buildvorgang wurde erfolgreich ausgeführt.
+
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Program.cs(64,152): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Program.cs(85,111): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Program.cs(94,44): warning CS0618: "Bitmap.Save(Stream, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Program.cs(1072,126): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Program.cs(1676,27): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj]
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Program.cs(1676,56): warning CS0618: "Bitmap.Save(string, int?)" ist veraltet: "Use the overload accepting BitmapEncoderOptions instead." [C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tools\Trendo.Render\Trendo.Render.csproj]
+    6 Warnung(en)
+    0 Fehler
+
+Verstrichene Zeit 00:00:02.33

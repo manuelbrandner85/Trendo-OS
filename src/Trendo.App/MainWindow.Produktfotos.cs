@@ -98,7 +98,7 @@ public partial class MainWindow
         KiLocked = ["bilder", "einstellung", "ausgabe", "auswahl"],
         KiAllowed = [],
         Blocker = d => PhotoReady(PhotoOf(d).Einstellung.Methode) ? null
-            : new ProgramBlocker("KI-Freisteller fehlt", "Einrichten", () => _ = PhotoSetup(d), Tip: "KI-Laufzeit (onnxruntime) und das Modell einmalig in den Trendo-Werkzeugordner laden – ohne Einrichten geht „Einfarbiger Hintergrund“ ohne KI."),
+            : new ProgramBlocker("KI-Freisteller fehlt", "Einrichten", () => _ = PhotoSetup(d), Tip: "KI-Baustein „Objekte“ und das Modell einmalig in den Trendo-Werkzeugordner laden – ohne Einrichten geht „Einfarbiger Hintergrund“ ohne KI."),
         FirstStep = new("Fotos hinzufügen", "Wähle ein oder mehrere Produktfotos – oder zieh sie hierher. Danach den Shop wählen und „Alle verarbeiten“.",
             d => _ = PhotoPickFiles(d), d => PhotoOf(d).Bilder.Count == 0),
         Workspace = PhotoWorkspace,
@@ -273,7 +273,7 @@ public partial class MainWindow
     {
         if (_photoBusy) return;
         var methode = PhotoOf(d).Einstellung.Methode; var m = Freisteller.Of(methode) ?? Freisteller.Modelle[0];
-        _photoBusy = true; _progMsg[PhotoKey] = $"KI-Freisteller wird eingerichtet (einmalig, Laufzeit ca. 120 MB und {m.Name}) …"; Show(PhotoKey);
+        _photoBusy = true; _progMsg[PhotoKey] = $"KI-Freisteller wird eingerichtet (einmalig, KI-Baustein ca. 120 MB und {m.Name}) …"; Show(PhotoKey);
         try
         {
             if (!KiStore.RuntimeReady(KiRuntime.Objekte)) await KiPyInstall(PhotoKiModel, KiPyApps.For(KiRuntime.Objekte)!);
@@ -404,7 +404,7 @@ public partial class MainWindow
         {
             var m = Freisteller.Of(e.Methode)!;
             var ready = PhotoReady(e.Methode);
-            sp.Children.Add(new TextBlock { Name = "pf-ki-state", Text = ready ? $"Bereit: {m.Name} · {m.Lizenz}" : $"Noch nicht eingerichtet: KI-Laufzeit und {m.Name} ({m.Lizenz}, aus {m.Herkunft}).", Foreground = ready ? K4Good : K4Warn, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap });
+            sp.Children.Add(new TextBlock { Name = "pf-ki-state", Text = ready ? $"Bereit: {m.Name} · {m.Lizenz}" : $"Noch nicht eingerichtet: KI-Baustein und {m.Name} ({m.Lizenz}, aus {m.Herkunft}).", Foreground = ready ? K4Good : K4Warn, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap });
             if (!ready) sp.Children.Add(KrBtn("pf-setup", "KI-Freisteller einrichten", () => _ = PhotoSetup(d), key: PhotoKey));
             sp.Children.Add(P("Die KI rechnet auf dem Prozessor dieses PCs – kein Foto geht ins Internet.", Muted));
         }

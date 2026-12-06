@@ -1,0 +1,130 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:04.48]     T-0820i Produktfoto: eigene Vorgabe quer und hoch – nie bündig, auch bei 98 % und jedem Schatten(w: 400, h: 800) [FAIL]
+[xUnit.net 00:00:04.49]     T-0820i Produktfoto: eigene Vorgabe quer und hoch – nie bündig, auch bei 98 % und jedem Schatten(w: 800, h: 400) [FAIL]
+[xUnit.net 00:00:04.76]     T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "ebay", form: "hoch", schatten: "weich", fuellung: 98) [FAIL]
+[xUnit.net 00:00:04.81]     T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "ebay", form: "breit", schatten: "weich", fuellung: 98) [FAIL]
+[xUnit.net 00:00:05.00]     T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "amazon", form: "hoch", schatten: "weich", fuellung: 98) [FAIL]
+[xUnit.net 00:00:05.10]     T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "shopify", form: "hoch", schatten: "weich", fuellung: 98) [FAIL]
+  Fehler T-0820i Produktfoto: eigene Vorgabe quer und hoch – nie bündig, auch bei 98 % und jedem Schatten(w: 400, h: 800) [21 ms]
+  Fehlermeldung:
+   oben zu knapp – eigen 400×800, hoch, Schatten kein, Füllung 98 %: sichtbar (170, 8, 60, 784)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 53
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Eigene_vorgabe_nie_buendig(Int32 w, Int32 h) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 83
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0820i Produktfoto: eigene Vorgabe quer und hoch – nie bündig, auch bei 98 % und jedem Schatten(w: 800, h: 400) [4 ms]
+  Fehlermeldung:
+   oben zu knapp – eigen 800×400, hoch, Schatten kein, Füllung 98 %: sichtbar (385, 4, 30, 392)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 53
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Eigene_vorgabe_nie_buendig(Int32 w, Int32 h) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 83
+   at InvokeStub_T0820iProduktfotoRand.Eigene_vorgabe_nie_buendig(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "ebay", form: "hoch", schatten: "weich", fuellung: 98) [44 ms]
+  Fehlermeldung:
+   oben zu knapp – ebay 1600×1600, hoch, Schatten weich, Füllung 98 %: sichtbar (739, 16, 155, 1568)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 53
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Nie_buendig_am_rand(String vorgabe, String form, String schatten, Int32 fuellung) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 73
+   at InvokeStub_T0820iProduktfotoRand.Nie_buendig_am_rand(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "ebay", form: "breit", schatten: "weich", fuellung: 98) [48 ms]
+  Fehlermeldung:
+   links zu knapp – ebay 1600×1600, breit, Schatten weich, Füllung 98 %: sichtbar (16, 730, 1568, 184)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 52
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Nie_buendig_am_rand(String vorgabe, String form, String schatten, Int32 fuellung) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 73
+   at InvokeStub_T0820iProduktfotoRand.Nie_buendig_am_rand(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "amazon", form: "hoch", schatten: "weich", fuellung: 98) [67 ms]
+  Fehlermeldung:
+   oben zu knapp – amazon 2000×2000, hoch, Schatten weich, Füllung 98 %: sichtbar (924, 20, 194, 1960)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 53
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Nie_buendig_am_rand(String vorgabe, String form, String schatten, Int32 fuellung) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 73
+   at InvokeStub_T0820iProduktfotoRand.Nie_buendig_am_rand(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "shopify", form: "hoch", schatten: "weich", fuellung: 98) [103 ms]
+  Fehlermeldung:
+   oben zu knapp – shopify 2048×2048, hoch, Schatten weich, Füllung 98 %: sichtbar (947, 20, 199, 2008)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 53
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Nie_buendig_am_rand(String vorgabe, String form, String schatten, Int32 fuellung) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 73
+   at InvokeStub_T0820iProduktfotoRand.Nie_buendig_am_rand(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.50]     T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "etsy", form: "vase", schatten: "weich", fuellung: 98) [FAIL]
+[xUnit.net 00:00:05.62]     T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "ebay", form: "vase", schatten: "weich", fuellung: 98) [FAIL]
+[xUnit.net 00:00:05.83]     T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "amazon", form: "breit", schatten: "weich", fuellung: 98) [FAIL]
+[xUnit.net 00:00:06.06]     T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "shopify", form: "vase", schatten: "weich", fuellung: 98) [FAIL]
+  Fehler T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "etsy", form: "vase", schatten: "weich", fuellung: 98) [195 ms]
+  Fehlermeldung:
+   oben zu knapp – etsy 2000×2000, vase, Schatten weich, Füllung 98 %: sichtbar (508, 20, 1022, 1960)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 53
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Nie_buendig_am_rand(String vorgabe, String form, String schatten, Int32 fuellung) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 73
+   at InvokeStub_T0820iProduktfotoRand.Nie_buendig_am_rand(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "ebay", form: "vase", schatten: "weich", fuellung: 98) [122 ms]
+  Fehlermeldung:
+   oben zu knapp – ebay 1600×1600, vase, Schatten weich, Füllung 98 %: sichtbar (406, 16, 817, 1568)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 53
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Nie_buendig_am_rand(String vorgabe, String form, String schatten, Int32 fuellung) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 73
+   at InvokeStub_T0820iProduktfotoRand.Nie_buendig_am_rand(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "amazon", form: "breit", schatten: "weich", fuellung: 98) [72 ms]
+  Fehlermeldung:
+   links zu knapp – amazon 2000×2000, breit, Schatten weich, Füllung 98 %: sichtbar (20, 912, 1960, 230)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 52
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Nie_buendig_am_rand(String vorgabe, String form, String schatten, Int32 fuellung) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 73
+   at InvokeStub_T0820iProduktfotoRand.Nie_buendig_am_rand(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "shopify", form: "vase", schatten: "weich", fuellung: 98) [226 ms]
+  Fehlermeldung:
+   oben zu knapp – shopify 2048×2048, vase, Schatten weich, Füllung 98 %: sichtbar (520, 20, 1047, 2008)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 53
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Nie_buendig_am_rand(String vorgabe, String form, String schatten, Int32 fuellung) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 73
+   at InvokeStub_T0820iProduktfotoRand.Nie_buendig_am_rand(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:06.13]     T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "etsy", form: "breit", schatten: "weich", fuellung: 98) [FAIL]
+[xUnit.net 00:00:06.23]     T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "shopify", form: "breit", schatten: "weich", fuellung: 98) [FAIL]
+[xUnit.net 00:00:06.51]     T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "amazon", form: "vase", schatten: "weich", fuellung: 98) [FAIL]
+[xUnit.net 00:00:06.62]     T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "etsy", form: "hoch", schatten: "weich", fuellung: 98) [FAIL]
+  Fehler T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "etsy", form: "breit", schatten: "weich", fuellung: 98) [73 ms]
+  Fehlermeldung:
+   links zu knapp – etsy 2000×2000, breit, Schatten weich, Füllung 98 %: sichtbar (20, 912, 1960, 230)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 52
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Nie_buendig_am_rand(String vorgabe, String form, String schatten, Int32 fuellung) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 73
+   at InvokeStub_T0820iProduktfotoRand.Nie_buendig_am_rand(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "shopify", form: "breit", schatten: "weich", fuellung: 98) [99 ms]
+  Fehlermeldung:
+   links zu knapp – shopify 2048×2048, breit, Schatten weich, Füllung 98 %: sichtbar (20, 934, 2008, 236)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 52
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Nie_buendig_am_rand(String vorgabe, String form, String schatten, Int32 fuellung) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 73
+   at InvokeStub_T0820iProduktfotoRand.Nie_buendig_am_rand(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "amazon", form: "vase", schatten: "weich", fuellung: 98) [191 ms]
+  Fehlermeldung:
+   oben zu knapp – amazon 2000×2000, vase, Schatten weich, Füllung 98 %: sichtbar (508, 20, 1022, 1960)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 53
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Nie_buendig_am_rand(String vorgabe, String form, String schatten, Int32 fuellung) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 73
+   at InvokeStub_T0820iProduktfotoRand.Nie_buendig_am_rand(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0820i Produktfoto: Motiv und Schatten halten zu jeder Kante mindestens 3 % Abstand (alle Shop-Vorgaben, hohe/breite Motive)(vorgabe: "etsy", form: "hoch", schatten: "weich", fuellung: 98) [67 ms]
+  Fehlermeldung:
+   oben zu knapp – etsy 2000×2000, hoch, Schatten weich, Füllung 98 %: sichtbar (924, 20, 194, 1960)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820iProduktfotoRand.PruefeRand(FotoEinstellung e, String form) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 53
+   at Trendo.Core.Tests.T0820iProduktfotoRand.Nie_buendig_am_rand(String vorgabe, String form, String schatten, Int32 fuellung) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i\tests\Trendo.Core.Tests\T0820iProduktfotoRandTests.cs:line 73
+   at InvokeStub_T0820iProduktfotoRand.Nie_buendig_am_rand(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:    14, erfolgreich:    13, übersprungen:     0, gesamt:    27, Dauer: 2 s - Trendo.Core.Tests.dll (net10.0)

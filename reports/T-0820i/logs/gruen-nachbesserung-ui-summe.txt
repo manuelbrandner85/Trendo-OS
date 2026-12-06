@@ -1,0 +1,25 @@
+ProgramHeadDesign_Ui:    Trendo.App.Tests  Total: 6, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 56,276s
+T0816Leiste_Ui:    Trendo.App.Tests  Total: 14, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 115,378s
+DeadButtonTests:    Trendo.App.Tests  Total: 102, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 38,679s
+Density_Ui:    Trendo.App.Tests  Total: 2, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,225s
+UebersichtEinfach_Ui:    Trendo.App.Tests  Total: 5, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 92,619s
+ClaudeEverywhere_Ui:    Trendo.App.Tests  Total: 2, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 35,948s
+W0b_Look:    Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,420s
+T0813ExportZiele_Ui:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 25,258s
+StudioIconTests:    Trendo.App.Tests  Total: 4, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,160s
+T0733_BildMalen_Ui:    Trendo.App.Tests  Total: 6, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 14,342s
+    T-0733 Künstlerstudio: Rechteck aufziehen, Inhalt mit der Maus verschieben und an der Ecke auf 200 % ziehen, Rückgängig je Schritt; Lasso und Skalieren per Zahl [FAIL]
+T0816Design_Ui:    Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 4,029s
+T0816Korrektur_Ui:    Trendo.App.Tests  Total: 19, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 78,962s
+T0816b2Korrektur_Ui:    Trendo.App.Tests  Total: 15, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 14,301s
+T0816b3Korrektur_Ui:    Trendo.App.Tests  Total: 2, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 5,036s
+T0816bDesign_Ui:    Trendo.App.Tests  Total: 9, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 9,079s
+T0816c2Korrektur_Ui:    Trendo.App.Tests  Total: 9, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 24,638s
+T0816cDesign_Ui:    Trendo.App.Tests  Total: 13, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 34,704s
+T0820aGeld_Ui:    Trendo.App.Tests  Total: 11, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 20,210s
+T0820bGestalten_Ui:    Trendo.App.Tests  Total: 11, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 20,477s
+T0820b_Rot:    Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 1,952s
+T0820cKunden_Server:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,243s
+T0820cKunden_Ui:    Trendo.App.Tests  Total: 12, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 21,432s
+T0771DispatcherWaechter:    Trendo.App.Tests  Total: 0
+T0807DispatcherWaechter:    Trendo.App.Tests  Total: 0

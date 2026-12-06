@@ -1,0 +1,102 @@
+309 geänderte Dateien → Kern 451, API 5, App 415 Testklassen
+HINWEIS: reports/T-0820a/app-gezielt.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/bilder/mahnungen-einfach-leer.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/bilder/mahnungen-profi-beispiel.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/bilder/preise-einfach-leer.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/bilder/preise-profi-beispiel.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/bilder/spesen-einfach-leer.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/bilder/spesen-profi-abrechnung.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/bilder/spesen-profi-belege.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/bilder/spesen-profi-reisen.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/core-gezielt.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/fremd/libreoffice-kalkulation-xlsx/libreoffice-Kalkulation Holztisch-Holztisch Eiche.csv: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/fremd/libreoffice-kalkulation-xlsx/libreoffice-Kalkulation Holztisch-Holztisch Standard.csv: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/fremd/libreoffice-kalkulation-xlsx/libreoffice-Kalkulation Holztisch-Vergleich.csv: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/rot/rot-mahnungen.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/rot/rot-preise.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/rot/rot-sicherheit.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/rot/rot-spesen.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820a/rot/rot-uebersicht.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/flyer-einfach-leer.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/flyer-profi-a5.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/flyer-profi-visitenkarte-rueckseite.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/flyer-profi-visitenkarte.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/newsletter-einfach-leer.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/newsletter-profi-beispiel.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/newsletter-textfassung.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/newsletter-vorschau-dunkel.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/newsletter-vorschau-handy.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/newsletter-vorschau-hell.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/verkaufsseite-einfach-leer.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/verkaufsseite-profi-beispiel.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/verkaufsseite-vorschau-desktop.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/verkaufsseite-vorschau-handy.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/fremdpruefung.py: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/logs/rohlog-core-gezielt.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/logs/rohlog-gezielt-fbd489d37.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/logs/rot-basis-fbd489d37.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/logs/rot-mail-fester-entwurf.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/bilder/produktfotos.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/bilder/social-media-planen.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/bilder/terminbuchung-freie-zeiten.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/bilder/terminbuchung.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/echtlauf/echtlauf-1-konsole.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/echtlauf/echtlauf-2-konsole.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/echtlauf/echtlauf-3-konsole.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/echtlauf/echtlauf-4-konsole.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/echtlauf/echtlauf-5-konsole.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/rot-protokoll-kern.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/rot-protokoll-ui-naechste-freie-zeit.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/rot-protokoll-ui.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820c/rot-protokoll-waechter.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-1.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-10.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-11.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-12.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-13.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-14.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-2.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-3.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-4.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-5.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-6.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-7.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-8.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/build-9.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/gruen-T0771-nachher.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/gruen-T0820iExport-nachher.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/gruen-T0820iKopfzeile-nachher.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/gruen-T0820iProduktfotoRand-nachher.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/rot-T0771-vorher.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/rot-T0820iExport-vorher.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/rot-T0820iKopfzeile-vorher.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820i/logs/rot-T0820iProduktfotoRand-vorher.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: src/Trendo.App/Assets/ki/trendo_freisteller.py: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: src/Trendo.Core/PromptAction/GeldStudioAdapters.cs: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: src/Trendo.Core/PromptAction/GestaltenPromptAdapters.cs: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: tools/Trendo.Render/Program.cs: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+Bau …
+kern: 451 Testklassen …
+  Ergebnisdatei: C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i-gz\lauf1\kern.trx
+  
+  Bestanden!   : Fehler:     0, erfolgreich:  3282, übersprungen:    27, gesamt:  3309, Dauer: 5 m 10 s - Trendo.Core.Tests.dll (net10.0)
+api: 5 Testklassen …
+  Ergebnisdatei: C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820i-gz\lauf1\api.trx
+  
+  Bestanden!   : Fehler:     0, erfolgreich:    16, übersprungen:     0, gesamt:    16, Dauer: 2 s - Trendo.Api.Tests.dll (net10.0)
+App: 14 Klassen ohne eigene Tests übersprungen (Liste: C:\Users\<user>\AppData\Local\Temp/trendo-auftrag-T-0820i-gz/lauf1/app-ohne-tests.txt; Wächter darunter prüft der Abgleich unten)
+App: 401 Testklassen in 3 Gruppen …
+    gruppe-3.trx: T-0733 Künstlerstudio: Rechteck aufziehen, Inhalt mit der Maus verschieben und an der Ecke auf 200 % ziehen, Rückgängig je Schritt; Lasso und Skalieren per Zahl (Failed)
+    gruppe-3.trx: Lauf-Ergebnis Failed
+  gruppe-1: Exitcode 1
+  gruppe-2: Exitcode 1
+  gruppe-3: Exitcode 1
+  gruppe-1: Wanduhr 1140 s
+  gruppe-2: Wanduhr 1052 s
+  gruppe-3: Wanduhr 698 s
+  Gesamt-Wanduhr: 1152 s
+  Auslastung: Mittel 26 %, Spitze 100 % (207 Messungen)
+  ERGEBNIS: ROT
+  LAUFORDNER: C:\Users\<user>\AppData\Local\Temp/trendo-auftrag-T-0820i-gz/lauf1/app/lauf-20261206-080907-4382
+  Abgleich: 813 von 871 Soll-Klassen mit Ergebnis, 0 Pflicht-Klassen fehlen
+GEZIELT: ROT (C:\Users\<user>\AppData\Local\Temp/trendo-auftrag-T-0820i-gz/lauf1)
