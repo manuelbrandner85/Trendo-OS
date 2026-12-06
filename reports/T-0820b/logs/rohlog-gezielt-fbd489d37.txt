@@ -1,0 +1,84 @@
+# T-0820b gezielter Lauf tools/gezielt.sh fbd489d37 --ohne-bau (06.12.2026), Stand 8202c301d
+111 geänderte Dateien → Kern 275, API 4, App 162 Testklassen
+HINWEIS: reports/T-0820b/bilder/flyer-einfach-leer.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/flyer-profi-a5.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/flyer-profi-visitenkarte-rueckseite.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/flyer-profi-visitenkarte.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/newsletter-einfach-leer.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/newsletter-profi-beispiel.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/newsletter-textfassung.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/newsletter-vorschau-dunkel.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/newsletter-vorschau-handy.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/newsletter-vorschau-hell.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/verkaufsseite-einfach-leer.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/verkaufsseite-profi-beispiel.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/verkaufsseite-vorschau-desktop.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/bilder/verkaufsseite-vorschau-handy.png: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/fremdpruefung.py: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/logs/rohlog-core-gezielt.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/logs/rot-basis-fbd489d37.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: reports/T-0820b/logs/rot-mail-fester-entwurf.txt: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: src/Trendo.Core/PromptAction/GestaltenPromptAdapters.cs: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+HINWEIS: tools/Trendo.Render/Program.cs: keine Testklasse zugeordnet – Volltest empfohlen (oder Test ergänzen)
+kern: 275 Testklassen …
+kern: ROT (siehe C:\Users\<user>\AppData\Local\Temp/trendo-t0820b-gezielt/kern.log)
+  Ergebnisdatei: C:\Users\<user>\AppData\Local\Temp\trendo-t0820b-gezielt\kern.trx
+  
+  Fehler!      : Fehler:     2, erfolgreich:  2236, übersprungen:    16, gesamt:  2254, Dauer: 3 m 35 s - Trendo.Core.Tests.dll (net10.0)
+api: 4 Testklassen …
+  Ergebnisdatei: C:\Users\<user>\AppData\Local\Temp\trendo-t0820b-gezielt\api.trx
+  
+  Bestanden!   : Fehler:     0, erfolgreich:    15, übersprungen:     0, gesamt:    15, Dauer: 2 s - Trendo.Api.Tests.dll (net10.0)
+Kern/API: ROT
+  GESAMT: bestanden 2251, Fehler 2, übersprungen 16 (2 TRX)
+  api.trx: bestanden 15, Fehler 0, übersprungen 0, Wanduhr 10 s
+  kern.trx: bestanden 2236, Fehler 2, übersprungen 16, Wanduhr 217 s
+  Rote Tests:
+    kern.trx: T-0808 Punkt 3 Wächter: jeder Knopf, der auf der Platte löscht, verschiebt, umbenennt oder überschreibt, steht in der zentralen Liste (oder ist mit Grund als intern geprüft) (Failed)
+    kern.trx: T-0771: kein „Dispatcher.UIThread.Post(“ in src/Trendo.App – Hintergrund-Ergebnisse gehen über UiThread.Post (Failed)
+    kern.trx: Lauf-Ergebnis Failed
+App: 12 Klassen ohne eigene Tests übersprungen (Liste: C:\Users\<user>\AppData\Local\Temp/trendo-t0820b-gezielt/app-ohne-tests.txt; Wächter darunter prüft der Abgleich unten)
+App: 150 Testklassen in 3 Gruppen …
+  gruppe-3.trx: bestanden 381, Fehler 0, übersprungen 5, Wanduhr 253 s
+  Rote Tests:
+    gruppe-2.trx: V10 Übersicht: „Einfach“ verliert keine Funktion – jedes Bedienelement aus „Erweitert“ ist da oder hat einen genannten Ersatzweg (Failed)
+    gruppe-2.trx: Lauf-Ergebnis Failed
+  gruppe-2: Exitcode 1
+  gruppe-1: Wanduhr 468 s
+  gruppe-2: Wanduhr 478 s
+  gruppe-3: Wanduhr 257 s
+  Gesamt-Wanduhr: 484 s
+  Auslastung: Mittel 45 %, Spitze 100 % (85 Messungen)
+  ERGEBNIS: ROT
+  LAUFORDNER: C:\Users\<user>\AppData\Local\Temp/trendo-t0820b-gezielt/app/lauf-20261206-064613-12677
+  Abgleich: 394 von 441 Soll-Klassen mit Ergebnis, 0 Pflicht-Klassen fehlen
+GEZIELT: ROT (C:\Users\<user>\AppData\Local\Temp/trendo-t0820b-gezielt)
+
+## Kern/API
+GESAMT: bestanden 2251, Fehler 2, übersprungen 16 (2 TRX)
+api.trx: bestanden 15, Fehler 0, übersprungen 0, Wanduhr 10 s
+kern.trx: bestanden 2236, Fehler 2, übersprungen 16, Wanduhr 217 s
+Rote Tests:
+  kern.trx: T-0808 Punkt 3 Wächter: jeder Knopf, der auf der Platte löscht, verschiebt, umbenennt oder überschreibt, steht in der zentralen Liste (oder ist mit Grund als intern geprüft) (Failed)
+  kern.trx: T-0771: kein „Dispatcher.UIThread.Post(“ in src/Trendo.App – Hintergrund-Ergebnisse gehen über UiThread.Post (Failed)
+  kern.trx: Lauf-Ergebnis Failed
+
+## App
+GESAMT: bestanden 1031, Fehler 1, übersprungen 28 (3 TRX)
+gruppe-1.trx: bestanden 358, Fehler 0, übersprungen 20, Wanduhr 460 s
+gruppe-2.trx: bestanden 292, Fehler 1, übersprungen 3, Wanduhr 472 s
+gruppe-3.trx: bestanden 381, Fehler 0, übersprungen 5, Wanduhr 253 s
+Rote Tests:
+  gruppe-2.trx: V10 Übersicht: „Einfach“ verliert keine Funktion – jedes Bedienelement aus „Erweitert“ ist da oder hat einen genannten Ersatzweg (Failed)
+  gruppe-2.trx: Lauf-Ergebnis Failed
+gruppe-2: Exitcode 1
+gruppe-1: Wanduhr 468 s
+gruppe-2: Wanduhr 478 s
+gruppe-3: Wanduhr 257 s
+Gesamt-Wanduhr: 484 s
+Auslastung: Mittel 45 %, Spitze 100 % (85 Messungen)
+
+## Nachlauf nach den Korrekturen (gezielt)
+- Kern T0808Platten*, T0777Stille*, T0820b*: 24 gesamt, 24 bestanden
+- App T0820bGestalten_Ui, UebersichtEinfach_Ui, T0820b_Rot: 19 gesamt, 18 bestanden, 1 übersprungen (Real_local_ki nur mit TRENDO_T0820B_ECHT), 0 Fehler
+- T-0771 (Dispatcher.UIThread.Post in MainWindow.StartMenu.cs:246/327/333) ist schon auf der Basis fbd489d37 rot – Datei von T-0820b nicht geändert

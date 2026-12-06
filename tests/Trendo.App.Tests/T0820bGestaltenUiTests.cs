@@ -467,4 +467,43 @@ public class T0820bGestalten_Ui
     }
 
     static string ProgTitle(MainWindow w, string key) => MainWindow.Programs[key].Title;
+
+    /// <summary>V10-Ersatzwege der drei Studios (Einfrier-Liste einfach-vorher-ausgeblendet.txt, Abschnitt T-0820b): in „Einfach“ fehlen die Eigenschaften der rechten
+    /// Spalte und die Stufenwahl – „Mehr Werkzeuge“ holt sie, die SVG-Ausgabe läuft über „Datei ▸ Exportieren“.</summary>
+    [AvaloniaFact(DisplayName = "T-0820b V10: in „Einfach“ holt „Mehr Werkzeuge“ Stufenwahl und alle Eigenschaften (Format, Beschnitt, Pflichtangaben, Farben, Versand) – SVG über „Datei ▸ Exportieren“ schreibt die Datei")]
+    public void Einfach_ersatzwege()
+    {
+        var (w, _, _) = Ui.Open();
+        try
+        {
+            foreach (var (key, tpl, namen) in new (string, string, string[])[]
+            {
+                ("verkaufsseite-programm", "beispiel", ["sp-seitentitel", "sp-beschreibung", "sp-anbieter", "sp-anschrift", "sp-email", "sp-telefon", "sp-datenschutz", "sp-schrift",
+                    "sp-farbe-haupt", "sp-farbe-akzent", "sp-farbe-hintergrund", "sp-farbe-schrift", "sp-farben-logo", "sp-axe-run", "sp-web"]),
+                ("newsletter-programm", "beispiel", ["nl-betreff", "nl-vorschau", "nl-absender-name", "nl-absender-email", "nl-impressum", "nl-abmeldung",
+                    "nl-farbe-akzent", "nl-farbe-flaeche", "nl-farbe-hintergrund", "nl-farbe-schrift", "nl-farben-logo", "nl-mail"]),
+                ("flyer-programm", "flyer-a5", ["fly-format", "fly-quer", "fly-beschnitt", "fly-sicher", "fly-marken", "fly-cmyk", "fly-rueckseite", "fly-raster", "fly-logo-datei"]),
+            })
+            {
+                Open(w, key, tpl, UserLevel.Einfach);
+                Assert.Equal(UserLevel.Einfach, w.ProgramLevel);
+                Assert.Null(w.TryFind<Button>("prog-level-profi"));
+                foreach (var n in namen) Assert.True(w.TryFind<Control>(n) is null, key + ": " + n + " schon vor „Mehr Werkzeuge“ sichtbar");
+                RealClick(w, w.Find<Button>("prog-tools-more")); Settle();
+                foreach (var n in namen) Assert.True(w.TryFind<Control>(n) is not null, key + ": " + n + " fehlt nach „Mehr Werkzeuge“");
+                w.Find<Button>("prog-level-erweitert").Press(); Settle();
+                Assert.Equal(UserLevel.Erweitert, w.ProgramLevel);
+                w.ProgramSetLevel(UserLevel.Einfach); w.Show(key); Settle();
+                if (w.TryFind<Button>("prog-tools-more") is { Content: "Weniger Werkzeuge" } zu) { RealClick(w, zu); Settle(); }
+            }
+            // SVG der Visitenkarte (Flyer zuletzt offen): in „Einfach“ kein eigener Knopf, aber über die Menüleiste
+            Assert.Null(w.TryFind<Button>("prog-export-svg"));
+            var mi = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(w.ActiveMenuBar()!).OfType<MenuItem>().Single(m => m.Name == "menu-prog-export-svg");
+            mi.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); Settle();
+            Assert.True(w.ProgramMessage("flyer-programm").StartsWith("Exportiert: ", StringComparison.Ordinal), w.ProgramMessage("flyer-programm"));
+            var svg = w.ProgramMessage("flyer-programm")["Exportiert: ".Length..].Trim();
+            Assert.EndsWith(".svg", svg); Assert.Contains("<svg", File.ReadAllText(svg));
+        }
+        finally { w.ProgramSetLevel(UserLevel.Erweitert); w.Close(); }
+    }
 }

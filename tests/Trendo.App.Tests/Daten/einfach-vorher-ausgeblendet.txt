@@ -2304,3 +2304,60 @@ stammbaum-programm (Dokument): prog-export-png
 stammbaum-programm (Dokument): prog-level-einfach
 stammbaum-programm (Dokument): prog-level-erweitert
 stammbaum-programm (Dokument): prog-level-profi
+# T-0820b (Flyer & Visitenkarten, Verkaufsseiten, Newsletter gestalten, 0.9.138): wie bei Stammbaum/Rezepte liegen in „Einfach“ die Bedienstufen-Knöpfe und die rechte Spalte
+#   (Format, Beschnitt, Pflichtangaben, Farben, Prüfen, Versand) unter „Mehr Werkzeuge“ (prog-tools-more), SVG über „Datei ▸ Exportieren“ – geklickt nachgewiesen in T0820bGestalten_Ui.Einfach_ersatzwege.
+flyer-programm (Dokument): fly-beschnitt
+flyer-programm (Dokument): fly-cmyk
+flyer-programm (Dokument): fly-format
+flyer-programm (Dokument): fly-logo-datei
+flyer-programm (Dokument): fly-marken
+flyer-programm (Dokument): fly-quer
+flyer-programm (Dokument): fly-raster
+flyer-programm (Dokument): fly-rueckseite
+flyer-programm (Dokument): fly-sicher
+flyer-programm (Dokument): prog-export-svg
+flyer-programm (Dokument): prog-level-einfach
+flyer-programm (Dokument): prog-level-erweitert
+flyer-programm (Dokument): prog-level-profi
+flyer-programm: prog-level-einfach
+flyer-programm: prog-level-erweitert
+flyer-programm: prog-level-profi
+newsletter-programm (Dokument): nl-abmeldung
+newsletter-programm (Dokument): nl-absender-email
+newsletter-programm (Dokument): nl-absender-name
+newsletter-programm (Dokument): nl-betreff
+newsletter-programm (Dokument): nl-farbe-akzent
+newsletter-programm (Dokument): nl-farbe-flaeche
+newsletter-programm (Dokument): nl-farbe-hintergrund
+newsletter-programm (Dokument): nl-farbe-schrift
+newsletter-programm (Dokument): nl-farben-logo
+newsletter-programm (Dokument): nl-impressum
+newsletter-programm (Dokument): nl-mail
+newsletter-programm (Dokument): nl-vorschau
+newsletter-programm (Dokument): prog-level-einfach
+newsletter-programm (Dokument): prog-level-erweitert
+newsletter-programm (Dokument): prog-level-profi
+newsletter-programm: prog-level-einfach
+newsletter-programm: prog-level-erweitert
+newsletter-programm: prog-level-profi
+verkaufsseite-programm (Dokument): prog-level-einfach
+verkaufsseite-programm (Dokument): prog-level-erweitert
+verkaufsseite-programm (Dokument): prog-level-profi
+verkaufsseite-programm (Dokument): sp-anbieter
+verkaufsseite-programm (Dokument): sp-anschrift
+verkaufsseite-programm (Dokument): sp-axe-run
+verkaufsseite-programm (Dokument): sp-beschreibung
+verkaufsseite-programm (Dokument): sp-datenschutz
+verkaufsseite-programm (Dokument): sp-email
+verkaufsseite-programm (Dokument): sp-farbe-akzent
+verkaufsseite-programm (Dokument): sp-farbe-haupt
+verkaufsseite-programm (Dokument): sp-farbe-hintergrund
+verkaufsseite-programm (Dokument): sp-farbe-schrift
+verkaufsseite-programm (Dokument): sp-farben-logo
+verkaufsseite-programm (Dokument): sp-schrift
+verkaufsseite-programm (Dokument): sp-seitentitel
+verkaufsseite-programm (Dokument): sp-telefon
+verkaufsseite-programm (Dokument): sp-web
+verkaufsseite-programm: prog-level-einfach
+verkaufsseite-programm: prog-level-erweitert
+verkaufsseite-programm: prog-level-profi
