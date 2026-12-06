@@ -803,16 +803,29 @@ public partial class MainWindow
     /// stehen die hinteren Menüs unter „…“ – erreichbar mit Maus, Pfeiltasten und Alt+Buchstabe; nichts wird abgeschnitten.</summary>
     void MenuBarFitIn(Grid grid, Menu menuBar)
     {
-        // T-0820i (Sichtprüfung): Der Hinweis in Spalte 4 („Vorlage … geöffnet.“, Fehler) bekommt so viel Platz, dass er in höchstens zwei Zeilen
-        // ganz lesbar ist – früher zählte er nicht mit und bekam bei vielen Fachmenüs nur den Rest („Vorlage „Beispi…“). Reicht die Zeile nicht, wandern
-        // hintere Menüs unter „…“ (wie bei schmalem Fenster); ist der flüchtige Hinweis wieder weg, kommen sie zurück.
+        // T-0820i (Sichtprüfung): Der Hinweis in Spalte 4 („Vorlage … geöffnet.“, Fehler) bekam bei vielen Fachmenüs nur den Rest der Zeile
+        // („Vorlage „Beispi…“). Die Kopfzeile bleibt eine Zeile (T-0710):
+        // 1. passt der Hinweis in höchstens zwei Zeilen in den Rest, steht er ganz da;
+        // 2. sonst steht die Kurzform („Vorlage geöffnet.“ – der Name steht schon links im Namensfeld, der volle Satz im Tooltip);
+        // 3. passt auch die nicht, wandern hintere Menüs für die paar Sekunden des flüchtigen Hinweises unter „…“ (Alt+Buchstabe geht weiter)
+        //    und kommen zurück, sobald er weg ist.
+        // Andere Hinweise (Fehler) verdrängen keine Menüs; der volle Satz steht im Tooltip und in den Meldungen.
         var note = grid.Children.OfType<SelectableTextBlock>().FirstOrDefault(c => c.Name == "prog-msg" && Grid.GetRow(c) == 0);
+        var full = note?.Text ?? "";
+        var kurz = full == "Neues Dokument." ? full
+            : full.StartsWith("Vorlage „", StringComparison.Ordinal) && full.EndsWith("“ geöffnet.", StringComparison.Ordinal) ? "Vorlage geöffnet." : null;
         void Fit()
         {
             if (grid.Bounds.Width <= 0) return;
             var others = grid.Children.Where(c => !ReferenceEquals(c, menuBar) && Grid.GetRow(c) == 0 && c.IsVisible && Grid.GetColumn(c) != 4).ToList();
-            var reserve = note is { IsVisible: true } ? HeadNoteWidth(note) + grid.ColumnSpacing : 0;
-            MenuBarFit(menuBar, grid.Bounds.Width - others.Sum(c => c.DesiredSize.Width) - grid.ColumnSpacing * others.Count - 4 - reserve);
+            var avail = grid.Bounds.Width - others.Sum(c => c.DesiredSize.Width) - grid.ColumnSpacing * others.Count - 4;
+            if (note is not { IsVisible: true }) { MenuBarFit(menuBar, avail); return; }
+            var menus = MenuBarNeed(menuBar);
+            var rest = avail - menus - grid.ColumnSpacing;
+            if (kurz is null || menus <= 0 || HeadNoteWidth(note, full) <= rest) { note.Text = full; MenuBarFit(menuBar, avail); return; }
+            note.Text = kurz;
+            var need = HeadNoteWidth(note, kurz);
+            MenuBarFit(menuBar, need <= rest ? avail : avail - need - grid.ColumnSpacing);
         }
         grid.SizeChanged += (_, _) => Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background);
         if (note is not null)
@@ -820,9 +833,9 @@ public partial class MainWindow
     }
 
     /// <summary>T-0820i: kleinste Breite, in der der Hinweis der Kopfzeile in höchstens <see cref="TextBlock.MaxLines"/> Zeilen ganz steht (höchstens 360 px).</summary>
-    static double HeadNoteWidth(SelectableTextBlock note)
+    static double HeadNoteWidth(SelectableTextBlock note, string text)
     {
-        TextBlock Probe() => new() { Text = note.Text, FontSize = note.FontSize, FontWeight = note.FontWeight, FontFamily = note.FontFamily, TextWrapping = TextWrapping.Wrap };
+        TextBlock Probe() => new() { Text = text, FontSize = note.FontSize, FontWeight = note.FontWeight, FontFamily = note.FontFamily, TextWrapping = TextWrapping.Wrap };
         var one = Probe(); one.Measure(Size.Infinity);
         var lines = Math.Max(1, note.MaxLines);
         var maxH = one.DesiredSize.Height * lines + 1;

@@ -51,6 +51,12 @@ public partial class MainWindow
         bar.Items.Add(more);
         var tops = bar.Items.OfType<MenuItem>().Where(t => !ReferenceEquals(t, more)).ToList();
         var widths = new double[tops.Count];
+        // T-0820i: Breite aller Menüs nebeneinander (zuletzt sichtbar gemessen) – für den Hinweis der Kopfzeile
+        _menuNeed.AddOrUpdate(bar, () =>
+        {
+            for (var i = 0; i < tops.Count; i++) if (tops[i].IsVisible && tops[i].DesiredSize.Width > 0) widths[i] = tops[i].DesiredSize.Width;
+            return widths.Any(x => x <= 0) ? 0 : widths.Sum();
+        });
         _menuFit.AddOrUpdate(bar, avail =>
         {
             for (var i = 0; i < tops.Count; i++) if (tops[i].IsVisible && tops[i].DesiredSize.Width > 0) widths[i] = tops[i].DesiredSize.Width;
@@ -127,6 +133,9 @@ public partial class MainWindow
 
     /// <summary>Menüleiste an die verfügbare Breite anpassen: was nicht passt, steht unter „…“.</summary>
     public void MenuBarFit(Menu bar, double avail) { if (_menuFit.TryGetValue(bar, out var fit)) fit(avail); }
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<Menu, Func<double>> _menuNeed = [];
+    /// <summary>T-0820i: Breite aller Menüs der Leiste nebeneinander (ohne „…“); 0, solange noch nicht alle gemessen sind.</summary>
+    public double MenuBarNeed(Menu bar) => _menuNeed.TryGetValue(bar, out var need) ? need() : 0;
 
     /// <summary>Ausgegraut, wenn nicht möglich; Untermenüs, wenn keiner ihrer Einträge möglich ist; Häkchen nach dem aktuellen Stand.</summary>
     static void Paint(MenuItem mi, MenuCmd c)
