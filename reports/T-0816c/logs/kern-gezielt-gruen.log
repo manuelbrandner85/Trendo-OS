@@ -1,5 +1,4 @@
 Testlauf für "%TEMP%\trendo-auftrag-T-0816c\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
 Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
 
-Bestanden!   : Fehler:     0, erfolgreich:   281, übersprungen:     0, gesamt:   281, Dauer: 11 s - Trendo.Core.Tests.dll (net10.0)
-KERNFERTIG
+Bestanden!   : Fehler:     0, erfolgreich:   281, übersprungen:     0, gesamt:   281, Dauer: 16 s - Trendo.Core.Tests.dll (net10.0)

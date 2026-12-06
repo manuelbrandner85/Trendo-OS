@@ -37,20 +37,30 @@ Die Analyse `design-0816/bericht.md` nannte 565 bzw. 679 Emoji – dort waren Ko
 - Die linke Spalte der Einstellungen bleibt.
 - Gewählte Karte (Thema, Bedienstil, Symbole, Größe, Dichte, Leistung): **goldener Rand 2 px statt Goldfläche**, Schrift in normaler Textfarbe, Bildschirmleser hört „… (gewählt)“. Im hellen Modus wird der Rand so weit abgedunkelt, dass er auf Weiß ≥ 3 : 1 erreicht (`PickedRim`: Gold `#B8901C` hatte auf `#F9F9F9` nur **2,83 : 1** → `#A58119` **3,47 : 1**, auf Weiß 3,65 : 1). Gefunden hat das der erweiterte Test S9 (siehe unten).
 - Suche: Begriffe wie „Dichte“, „Symbole“, „Akzentfarbe“ finden die Einstellungsseite und springen zum Abschnitt (Wortanfang, ab 3 Zeichen).
-- Die beiden langen Reihenfolge-Listen (Studio-Kacheln, Dock) liegen in einem aufklappbaren Bereich „Reihenfolge von Kacheln und Dock ändern“ (`settings-order`); nach einer Änderung bleibt er offen.
+- Die beiden langen Reihenfolge-Listen (Studio-Kacheln, Dock) liegen hinter einem ruhigen Aufklapp-Knopf „Reihenfolge von Kacheln und Dock ändern“ (`settings-order`, Bildschirmleser hört „aufgeklappt/zugeklappt“); nach einer Änderung bleibt er offen.
 - Bedienstufe „Einfach“: hintere Abschnitte stehen wie bisher hinter „Mehr anzeigen“, bleiben aber im Baum; Sprungmarke und Suche öffnen „Mehr anzeigen“ selbst und springen hin.
 
 ### D12 Bedienstile näher am Original
 - **Windows:** Start-Logo 24 px, Knopf **Aufgabenansicht** (Liste aller Fenster zum Wechseln, auch minimierte), **Chevron** im Infobereich (Online-Dienste und Geräte dahinter), ganz rechts die schmale Fläche **„Desktop anzeigen“** mit echter Funktion (erster Klick minimiert alle Fenster, zweiter holt genau diese zurück, aktives zuletzt; auch Win+D). Holt man zwischendurch ein Fenster einzeln zurück, vergisst der nächste Klick die übrigen nicht.
 - **GNOME:** Uhr mit Datum („Sa. 6. Dez. 14:30“) und Punkt bei offenen Mitteilungen/Freigaben; Mitteilungen im Uhr-Menü, Einstellungen im Systemmenü – keine Glocke, kein Zahnrad in der Leiste.
-- **Mac:** „Zurück“ als schlichtes Chevron-Symbol (gesperrt blass), Freigaben im Logo-Menü statt Glocke.
+- **Mac:** „Zurück“ als schlichtes Chevron-Symbol (gesperrt blass) – in der KI-Zeile und in Fenstern mit eigener Titelleiste (auch GNOME); in allen Stilen ohne grauen Kasten, wenn es keine vorige Seite gibt. Freigaben im Logo-Menü statt Glocke.
 - **Not-Stopp** bleibt in allen Stilen das einzige Zusatzsymbol.
 
 ## Tests
 
 Neue Klasse `tests/Trendo.App.Tests/T0816cDesignUiTests.cs` (`T0816cDesign_Ui`, 13 Tests: D3 4, D10 2, D11 3, D12 4).
 
-TESTTABELLE
+| Lauf | Ergebnis |
+|---|---|
+| `T0816cDesign_Ui` auf 8147809ac (nur Testdatei ergänzt, Basis-Worktree) | **13 von 13 rot** – `reports/T-0816c/logs/rot-basis-8147809ac.log` |
+| gezielte App-Klassen (60 Klassen: `T0816cDesign_Ui`, alle T-0816/T-0816b-Klassen, OsStyles, DockLook, StartMenu, Übersicht/Einfach, DeadButton, Design41, DesignPaket1/3/4, W0b, Dateien-, Tabelle-, PDF-, TV-, Abläufe-, Programmrahmen-, Fenster- und Zurück-Tests, SimpleMode, Hardware …) | **495 Tests: 492 grün, 1 rot, 2 übersprungen** – `reports/T-0816c/logs/app-gezielt-gruen.log` |
+| davon rot | `UebersichtEinfach_Ui.Every_view_stays_clear` („Mode-Studio mit Dokument: 41 Knöpfe“) – **auf 8147809ac genauso rot**, nicht durch diese Etappe (`logs/V10-basis-8147809ac.log`) |
+| davon übersprungen | 2 Echtläufe mit Ollama, die nur mit gesetzter Umgebungsvariable laufen (`ChatAttachT0734_Ui`, `T0779QuizKurse_Ui`) – im Test begründet, nicht still |
+| Kern: T0777 (inkl. `T0777StilleTests`), NoFixedUser, RechteKern | **281 / 281 grün** – `reports/T-0816c/logs/kern-gezielt-gruen.log` |
+
+Zwischendurch rot und behoben: `T0816bDesign_Ui.D6_Titel_nur_einmal` („Einstellungen“ stand in der Dock-Reihenfolge noch einmal im Inhalt → Reihenfolge-Listen aufklappbar), `W0b_Look` und `UebersichtEinfach_Ui.Simple_keeps_every_function` („Einfach“ entfernte hintere Abschnitte der jetzt einen Seite → werden nur noch ausgeblendet), `T0816Korrektur_Ui` S9 (Goldrand hell 2,83 : 1 → abgedunkelt) und S3 (eine breitere „Desktop anzeigen“-Fläche verdrängte bei 130 % die laufenden Fenster → wieder 12 px).
+
+Review mit `ecc:csharp-reviewer` (nur lesend): übernommen wurden Stil/Thema bleiben bei „Aussehen“, Bildlaufstelle beim Symbole-Umschalter, Punkt der GNOME-Uhr fragt nur angezeigt, „Desktop anzeigen“ vergisst keine Fenster, Null-Schutz beim Bildlauf, Suche nur am Wortanfang, Dateiarten wieder unterscheidbar (Musik, Archiv, Präsentation, Film), schärfere Testmeldungen und Prüfungen (Chevron-Menü, Uhr um Mitternacht, eindeutiger Suchtreffer).
 
 ### Bewusst angepasste bestehende Tests (keine Schwächung)
 - `Design41RolloutTests.Settings_sections`: prüfte das Ausblenden der übrigen Abschnitte – das ist durch die Nutzerentscheidung D11 (eine Seite) bewusst geändert. Der Test prüft jetzt, dass die Sprungmarken zu jedem Abschnitt führen und alle Abschnitte auf der Seite bleiben.
@@ -58,7 +68,7 @@ TESTTABELLE
 - `T0816Korrektur_Ui.Hell_und_Kontrast` (S9) **gestärkt**: Weil D11 die Goldflächen der gewählten Karten entfernt, sank die Zahl der gemessenen Texte auf Gold unter die Mindestzahl. Statt die Mindestzahl zu senken, misst der Test jetzt zusätzlich jeden goldenen Rand (≥ 3 : 1) und jede Schrift in der gewählten Karte (≥ 4,5 : 1). Diese Messung fand den zu hellen Rand im hellen Windows-Stil (2,83 : 1), der jetzt behoben ist.
 
 ## Bilder (`reports/T-0816c/`, Prüfsummen in `SHA256SUMS.txt`)
-`vorher/` (aus 8147809ac) und `nachher/`: 01 Leiste Trendo, 02 Windows, 03 Mac, 04 GNOME, 05 Startmenü, 06 Dateien (Windows), 07 Dieser PC, 08 Einstellungen oben, 09 Einstellungen nach Sprung „Bedienung“, 10 GNOME-Uhrmenü, 11 Mac-Fenster, 12 Windows-Uhr, 13 Alle Studios, 14 Dateien (Trendo); nur nachher: 15 Leiste mit „Symbole: Foto“, 16 Einstellungen hell. BILDPRUEFUNG
+`vorher/` (aus 8147809ac) und `nachher/`: 01 Leiste Trendo, 02 Windows, 03 Mac, 04 GNOME, 05 Startmenü, 06 Dateien (Windows), 07 Dieser PC, 08 Einstellungen oben, 09 Einstellungen nach Sprung „Bedienung“, 10 GNOME-Uhrmenü, 11 Mac-Fenster, 12 Windows-Uhr, 13 Alle Studios, 14 Dateien (Trendo); nur nachher: 15 Leiste mit „Symbole: Foto“, 16 Einstellungen hell. Alle Bilder selbst angesehen und dabei korrigiert: der dunkle Kasten des Reihenfolge-Bereichs (jetzt ruhiger Aufklapp-Knopf, Bild 09) und der graue Zurück-Kasten im Mac-Fenster mit eigener Titelleiste (jetzt Chevron, Bild 11). Keine Benutzer- oder PC-Namen, Pfade als „[Pfad ausgeblendet]“. Die Vorher-Bilder stammen aus 8147809ac mit derselben Render-Hilfe (`TRENDO_DESK`).
 
 ## Abnahme
 1. D3 – **VOLLWERTIG** für Leiste, Desktop, Hülle (Emoji in der Hülle 0) und Umschalter; **TEILWEISE** für Fachprogramme: 35 Emoji bleiben laut Ausnahmeliste.
@@ -72,6 +82,7 @@ TESTTABELLE
 - Aufgabenansicht als Liste statt Vollbild-Übersicht mit Fenster-Vorschau.
 - 35 Emoji in Fachprogrammen (Ausnahmeliste); Text-Profi und Musik-Player könnten mit eigenen Linien-Symbolen nachziehen.
 - `V10 Übersicht: höchstens 40 Knöpfe` ist **schon auf 8147809ac rot** (Mode-Studio mit Dokument: 41 Knöpfe) – nicht durch diese Etappe verursacht, nicht verändert (Beleg `logs/V10-basis-8147809ac.log`).
+- Dateien in „Einfach“: Die Bearbeiten-Symbole bekommen dort wie überall ihr Wort angehängt; die Zeile wird dadurch dicht (Bild 06/07/14). In „Normal“/„Profi“ stehen nur Symbole wie in Windows 11.
 - GNOME-Uhr: Die Aktualisierungsliste der Uhr wächst bei jedem Neuaufbau der Leiste (älteres Muster, auch `OsClock`/`OsBadge`). Der neue Punkt fragt nur noch, solange er angezeigt wird; ein Aufräumen der Liste wäre ein eigener kleiner Umbau.
 - Die Fläche „Desktop anzeigen“ ist wie im Original 12 px breit (mit 8 px Abstand erfüllt sie die Abstandsausnahme von WCAG 2.5.8); breiter verdrängt sie bei 130 % laufende Fenster aus der Taskleiste.
 
