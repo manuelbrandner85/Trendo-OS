@@ -73,6 +73,7 @@ public partial class MainWindow
         InitMahnungen(); InitSpesen(); InitPreise(); // T-0820a: Business & Geld – Mahnungen, Belege & Spesen, Preise kalkulieren
         InitFlyer(); InitVerkaufsseite(); InitNewsletter(); // T-0820b: Business & Geld – Gestalten
         InitSocialPlan(); InitProduktfotos(); InitTerminbuchung(); // T-0820c: Business & Geld – Social Media planen, Produktfotos für Shops, Terminbuchung
+        InitBluetooth(); InitDruckScan(); InitFernzugriff(); // T-0821b: System – Geräte & Verbindung (Bluetooth, Drucker & Scanner, Fernzugriff)
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

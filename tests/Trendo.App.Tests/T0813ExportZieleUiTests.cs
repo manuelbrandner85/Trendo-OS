@@ -85,6 +85,13 @@ public class T0813ExportZiele_Ui
         ["produktfoto-programm/png"] = Produktfoto, ["produktfoto-programm/jpg"] = Produktfoto,
         // T-0820k (W5): ohne Berater- und Mandantennummer gibt es keinen DATEV-Stapel – eingetragen wie von der Person rechts unter „DATEV“
         ["spesen-programm/datev"] = (w, d, _) => { w.SpEinstellung(d, "berater", "1001"); w.SpEinstellung(d, "mandant", "1"); },
+        // T-0821b: „Scan als PDF“ braucht mindestens eine Seite – ein Bild als Seite übernehmen wie mit „Bild als Seite …“ (Kopie in den Ordner „Scans“)
+        ["druckscan-programm/pdf"] = (w, d, root) =>
+        {
+            var f = Path.Combine(root, "fotos", Guid.NewGuid().ToString("N")[..8] + " Seite.png"); Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+            File.WriteAllBytes(f, Trendo.Core.Kreativ.PngCodec.Encode(Trendo.Core.Office.DocScan.TestPhoto(600, 450, [(130, 45), (465, 75), (505, 410), (85, 380)])));
+            w.DsBilderHinzu(d, [f]);
+        },
     };
 
     /// <summary>Ein echtes Produktfoto (einfarbiger Hintergrund, rotes Produkt) im Testordner in den Stapel legen.</summary>

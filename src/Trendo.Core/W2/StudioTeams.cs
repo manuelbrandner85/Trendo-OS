@@ -368,6 +368,15 @@ public static class StudioTeams
         T("STUDIO-BOOKING-01", "Termin-Team", // T-0820c
             R("termin-orga", "Büroorganisatorin", "legt Termintypen, Zeiten und Puffer an", "Puffer zwischen Terminen, Ausnahmen für Urlaub", true),
             R("termin-kontakt", "Kundenkontakt", "formuliert Bestätigung und Absage", "freundlich, kurz, nichts wird ohne Ja verschickt")),
+        T("STUDIO-BLUETOOTH-01", "Geräte-Team", // T-0821b
+            R("bt-einordnen", "PC-Techniker", "ordnet Geräte ein und benennt sie", "Art aus der festen Liste, kurze Namen", true),
+            R("bt-hilfe", "Fehlersucherin", "führt durch die Fehlersuche", "erst Funk und Dienst, dann Kopplung, Akku, Abstand")),
+        T("STUDIO-PRINTSCAN-01", "Drucker-Team", // T-0821b
+            R("ds-diagnose", "Systembetreuerin", "nennt die Ursache einer Druckerstörung", "Ursache aus der festen Liste, nichts drucken", true),
+            R("ds-scan", "Scan-Helfer", "hilft bei Auflösung und Aufbereitung", "300 dpi für Text, Graustufen spart Platz")),
+        T("STUDIO-REMOTE-01", "Verbindungs-Team", // T-0821b
+            R("fz-anlegen", "Netzwerk-Administrator", "legt Verbindungen mit Port und Benutzer an", "RDP 3389, SSH 22, keine Passwörter", true),
+            R("fz-sicher", "Sicherheitsberaterin", "achtet auf sichere Verbindungen", "VPN statt Portfreigabe, Laufwerke nur bei eigenen Rechnern")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

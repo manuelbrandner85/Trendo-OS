@@ -1,0 +1,4 @@
+Gegenprobe nach dem Fix (2026-12-06, Windows PowerShell 5.1, nur Ausgabe, keine Systemänderung):
+Wert: Drucker ’‘‚‛' $(Write-Output BOESE) `x Flur (43 Zeichen), eingesetzt über GeraetePs.Literal (Base64)
+Ausgabe: LEN=43 BOESE_IM_WERT=True OK=True
+=> Der Wert kommt Zeichen für Zeichen an, $(...) wird nicht ausgeführt.

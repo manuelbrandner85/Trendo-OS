@@ -317,6 +317,14 @@ public static partial class AssistPlanner
             }
         }
         catch (JsonException) { return plan; }
+        catch (ArgumentException)
+        {
+            // Echtlauf T-0821b (qwen3:14b): ein Schlüssel stand doppelt in „args“ – JsonObject wirft dann erst beim Zugriff, die Ausnahme lief bis in die Oberfläche.
+            // Ganze Antwort verwerfen, nichts halb übernehmen.
+            var leer = new AssistPlan { Prompt = prompt, Source = "KI" };
+            leer.Unclear.Add("Die Antwort der KI nennt ein Feld doppelt und wurde nicht übernommen.");
+            return leer;
+        }
         Ask(plan);
         return plan;
     }

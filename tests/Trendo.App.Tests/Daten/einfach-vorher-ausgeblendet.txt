@@ -2471,3 +2471,28 @@ terminbuchung-programm (Dokument): bk-type-add-btn
 terminbuchung-programm (Dokument): prog-level-einfach
 terminbuchung-programm (Dokument): prog-level-erweitert
 terminbuchung-programm (Dokument): prog-level-profi
+# T-0821b (06.12.2026, Geräte & Verbindung): Stufenwahl wie bei allen Programmen nur ab „Erweitert“. Windows-Weg im Detail (bt-p-windows, ds-p-windows) bleibt in „Einfach“
+#   über die Plan-Karte („Stattdessen in Windows erledigen“) und Strg+Umschalt+W erreichbar; JSON-, CSV- und SSH-Export über „Datei ▸ Exportieren“.
+bluetooth-programm: prog-level-einfach
+bluetooth-programm: prog-level-erweitert
+bluetooth-programm: prog-level-profi
+bluetooth-programm (Dokument): bt-p-windows
+bluetooth-programm (Dokument): prog-export-json
+bluetooth-programm (Dokument): prog-level-einfach
+bluetooth-programm (Dokument): prog-level-erweitert
+bluetooth-programm (Dokument): prog-level-profi
+druckscan-programm: prog-level-einfach
+druckscan-programm: prog-level-erweitert
+druckscan-programm: prog-level-profi
+druckscan-programm (Dokument): ds-p-windows
+druckscan-programm (Dokument): prog-level-einfach
+druckscan-programm (Dokument): prog-level-erweitert
+druckscan-programm (Dokument): prog-level-profi
+fernzugriff-programm: prog-level-einfach
+fernzugriff-programm: prog-level-erweitert
+fernzugriff-programm: prog-level-profi
+fernzugriff-programm (Dokument): prog-export-csv
+fernzugriff-programm (Dokument): prog-export-ssh
+fernzugriff-programm (Dokument): prog-level-einfach
+fernzugriff-programm (Dokument): prog-level-erweitert
+fernzugriff-programm (Dokument): prog-level-profi

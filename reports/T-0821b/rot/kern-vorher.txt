@@ -1,0 +1,25 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0821b\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:02.06]     T-0821b Bluetooth: Koppeln-Skript nimmt nur geprüfte Kennungen (Anführungszeichen verdoppelt, Steuerzeichen und „-“ am Anfang abgelehnt); Windows-Antworten werden zu Sätzen, „AccessDenied“ verweist auf den Windows-Weg [FAIL]
+[xUnit.net 00:00:02.10]     T-0821b Fernzugriff: IPv6-Adresse mit eigenem Port wird als [adresse]:port geschrieben und wieder richtig gelesen [FAIL]
+  Fehler T-0821b Bluetooth: Koppeln-Skript nimmt nur geprüfte Kennungen (Anführungszeichen verdoppelt, Steuerzeichen und „-“ am Anfang abgelehnt); Windows-Antworten werden zu Sätzen, „AccessDenied“ verweist auf den Windows-Weg [10 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "$ErrorActionPreference = 'Stop'\nAdd-Type "···
+Not found: "'Bluetooth#Bluetooth00:1a:7d:da:71:13-a4:"···
+  Stapelverfolgung:
+  Fehler T-0821b Fernzugriff: IPv6-Adresse mit eigenem Port wird als [adresse]:port geschrieben und wieder richtig gelesen [8 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "full address:s:fe80::1:3390\r\nscreen mode "···
+Not found: "full address:s:[fe80::1]:3390\r\n"
+  Stapelverfolgung:
+[xUnit.net 00:00:02.16]     T-0821b Bluetooth: Import aus Windows (Get-PnpDevice | Export-Csv) – nur echte Geräte mit Adresse; Dienste und der Funk-Baustein (USB\VID…) werden übersprungen; falsches Format mit Satz [FAIL]
+  Fehler T-0821b Bluetooth: Import aus Windows (Get-PnpDevice | Export-Csv) – nur echte Geräte mit Adresse; Dienste und der Funk-Baustein (USB\VID…) werden übersprungen; falsches Format mit Satz [13 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+Expected: <generated>                          ["Kopfhörer Beispiel", "Maus Beispiel"]
+Actual:   ListSelectIterator<BtGeraet, string> ["Kopfhörer Beispiel", "Maus Beispiel", "Funk-Baustein Beispiel", "Aufzählung"]
+                                                                                       ↑ (pos 2)
+  Stapelverfolgung:
+Fehler!      : Fehler:     3, erfolgreich:    19, übersprungen:     0, gesamt:    22, Dauer: 1 s - Trendo.Core.Tests.dll (net10.0)

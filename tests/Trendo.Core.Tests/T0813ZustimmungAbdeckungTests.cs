@@ -125,6 +125,13 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("*-tree-progress-cancel", "Dateibaum", "löschen (halbe Kopie)", L, "T0810DateibaumStufe2_Ui.Claude_multi_needs_consent"),
         new("*-tree-undo-nuke-yes", "Dateibaum", "endgültig löschen", L, T15 + "Dateibaum_conflict_both_and_undo_nuke"),
         new("*-tree-conflict-both", "Dateibaum", "anlegen unter neuem Namen", L, T15 + "Dateibaum_conflict_both_and_undo_nuke"),
+        // T-0821b Geräte & Verbindung: Karte erscheint, und auch nach „Ja“ wirkt der Claude-Klick nicht – nur die Person löst Eingriffe am System aus
+        new("bt-plan-ja", "Bluetooth", "koppeln/entkoppeln (System)", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
+        new("ds-plan-ja", "Drucker & Scanner", "Standard/Testseite/abbrechen/scannen (System)", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
+        new("fz-plan-ja", "Fernzugriff", "Verbindung starten (mstsc/ssh)", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
+        new("prog-cmd-fz-import", "Fernzugriff", "Verbindungen importieren", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
+        new("prog-cmd-bt-import", "Bluetooth", "Geräteliste einlesen", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
+        new("prog-cmd-ds-bild", "Drucker & Scanner", "Bilder als Seiten übernehmen", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
         // Claude-Werkzeuge der Brücke und Wege ohne eigenen Knopf
         new("speichern", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, L13 + "Mcp_save_never_overwrites"),
         new("exportieren", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, T8 + "Export_tool_never_overwrites"),

@@ -133,6 +133,10 @@ public static class StudioCatalog
         ["STUDIO-SOCIAL-01"] = new("Social Media planen", "Beiträge für Instagram, LinkedIn & Co. planen – posten tust du selbst.", "Business & Geld"),
         ["STUDIO-PRODUCTPHOTO-01"] = new("Produktfotos für Shops", "Fotos freistellen und passend für Amazon, eBay, Etsy oder den eigenen Shop speichern.", "Business & Geld"),
         ["STUDIO-BOOKING-01"] = new("Terminbuchung", "Freie Termine neben deinem Kalender anbieten – mit eigener Buchungsseite.", "Business & Geld"),
+        // T-0821b (Etappe 0.9.139 System, Freigabe 06.12.2026): Geräte & Verbindung
+        ["STUDIO-BLUETOOTH-01"] = new("Bluetooth", "Geräte mit Akku sehen, koppeln und Probleme finden.", "System & Sicherheit"),
+        ["STUDIO-PRINTSCAN-01"] = new("Drucker & Scanner", "Warteschlange prüfen, Testseite drucken und scannen.", "System & Sicherheit"),
+        ["STUDIO-REMOTE-01"] = new("Fernzugriff", "Eigene Rechner per Remotedesktop oder SSH öffnen.", "System & Sicherheit"),
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>
@@ -155,6 +159,7 @@ public static class StudioCatalog
         ["CORE-11"] = "Sicherheit & Daten", ["SPEC-12"] = "Sicherheit & Daten", ["SYS-03"] = "Sicherheit & Daten", ["SYS-06"] = "Sicherheit & Daten",
         ["SYS-04"] = "Programme & Geräte", ["SYS-11"] = "Programme & Geräte", ["SYS-07"] = "Programme & Geräte", ["X-08"] = "Programme & Geräte", ["CORE-04"] = "Programme & Geräte",
         ["SYS-13"] = "Prüfen & Messen", ["X-09"] = "Prüfen & Messen",
+        ["STUDIO-BLUETOOTH-01"] = "Programme & Geräte", ["STUDIO-PRINTSCAN-01"] = "Programme & Geräte", ["STUDIO-REMOTE-01"] = "Programme & Geräte", // T-0821b
     };
 
     /// <summary>Sortiert Studios für die Übersicht: innerhalb einer Unterteilung alphabetisch (deutsche Sortierung).</summary>

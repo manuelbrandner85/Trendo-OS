@@ -22356,5 +22356,428 @@
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []
+  },
+  {
+    "Id": "bluetooth-programm",
+    "Name": "Bluetooth",
+    "Studio": "STUDIO-BLUETOOTH-01",
+    "StudioName": "Bluetooth",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Geräteliste mit Details, Plan-Vorschau und Fehlersuche (wie Bluetooth & Geräte in Windows)"
+    ],
+    "Functions": [
+      {
+        "Nr": "BT-01",
+        "Name": "Gekoppelte Geräte lesen mit Art, Verbindung, Akku",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-02",
+        "Name": "Sichtbare Geräte in der Nähe suchen",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-03",
+        "Name": "Koppeln nach Vorschau und Ja (WinRT)",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-04",
+        "Name": "Entkoppeln nach Vorschau und Ja",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "BT-05",
+        "Name": "Zahl/PIN-Kopplung und Zugriff verweigert ehrlich melden, Windows-Weg anbieten",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "BT-06",
+        "Name": "Fehlersuche in fester Reihenfolge mit Fazit",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-07",
+        "Name": "Eigener Name, Art und Notiz bleiben beim Neulesen",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "BT-08",
+        "Name": "Geräteliste als CSV (Formeln entschärft) und JSON",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-09",
+        "Name": "Import aus Windows (Get-PnpDevice) ohne Dienste und Funk-Baustein",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-10",
+        "Name": "KI ordnet Gerät ein (Vorschau, Ja, Rückgängig); erfundene Art abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-11",
+        "Name": "Kinderprofile ändern nichts",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "BT-12",
+        "Name": "Bluetooth ein-/ausschalten, Treiber",
+        "State": "fehlt (bewusst, Windows-Weg)",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-BLUETOOTH-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Geräte lesen (Geräte)",
+      "In der Nähe suchen (Geräte)",
+      "Geräteliste einlesen … (Geräte)",
+      "Koppeln … (Ändern)",
+      "Entkoppeln … (Ändern)",
+      "Windows-Einstellungen (Ändern)",
+      "Geräte (Ansicht)",
+      "Fehlersuche (Ansicht)",
+      "Geräteliste (CSV für Calc/Excel) (Exportieren)",
+      "Geräteliste (JSON) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".json",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/bluetooth-windows-einstellungen.md",
+    "ReaSummary": "Vorbild-Analyse Bluetooth: Windows-Einstellungen, Windows-Fehlerbehebung, Bluetooth Command Line Tools (Clean-Room)",
+    "Ui": [
+      "Geräteliste mit Details, Plan-Vorschau und Fehlersuche (wie Bluetooth & Geräte in Windows)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Bluetooth"
+    ],
+    "Tests": [
+      "T-0821b Bluetooth: erster Schritt liest Geräte → suchen → Lautsprecher koppeln: Vorschau ändert nichts, „Nein“ ruft nichts auf, „Ja“ koppelt (Ersatz) → Fehlersuche → CSV/JSON → Import aus Windows-CSV",
+      "T-0821b Claude-Weg Ende zu Ende: Claude klickt „Ja, ausführen“ und die Importe über die echte Brücke – Karte nennt die Wirkung, „Nein“ lässt alles gleich, auch nach „Ja“ wird nichts gekoppelt, gedruckt, verbunden oder importiert",
+      "T-0821b Drucker: lesen → Standard nach Ja (Rückweg angeboten) → Testseite „Nein“ druckt nicht → hängender Auftrag aus der Fehlersuche abbrechen nach Ja → Scannen nach Ja → Bild als Seite → PDF mit zwei Seiten, CSV",
+      "T-0821b ECHT: lokale KI (Ollama) in allen drei Studios und nur-lesende Abfrage des echten Systems (Bluetooth, Drucker, dieser PC) – nur mit TRENDO_T0821B_ECHT",
+      "T-0821b Fernzugriff: Import .rdp mit Passwort und Startbefehl (verworfen, gemeldet, Original unverändert), SSH-config mit ProxyCommand, kaputte Datei mit Satz; Export .rdp, JSON, SSH-config, CSV",
+      "T-0821b Fernzugriff: erste Verbindung anlegen → Adresse und Benutzer tippen → Verbinden: Vorschau schreibt nichts und startet nichts → Ja schreibt .rdp ohne Passwort und startet mstsc (Ersatz) → Erreichbar? → Dieser PC nur anzeigen",
+      "T-0821b KI Bluetooth: „geraet.einordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Art und Namen (ein Rückgängig-Schritt), Rückgängig nimmt es heraus; erfundene Art wird abgelehnt",
+      "T-0821b KI Drucker: „drucker.diagnose“ – Diagnose erst nach Ja, Rückgängig entfernt sie; unbekannter Drucker und erfundene Ursache werden abgelehnt, gedruckt wird nie",
+      "T-0821b KI Fernzugriff: „profil.anlegen“ – neue SSH-Verbindung erst nach Ja, verbunden wird nicht, Rückgängig entfernt sie; Host mit „-“ am Anfang wird abgelehnt",
+      "T-0821b KI-Sperre: Während Claude oder die KI bedient, lösen „Ja, ausführen“ (koppeln, Testseite, verbinden) und die Importe nichts aus – Satz, Protokoll „geraete.ki-abgelehnt“, Plan bleibt für die Person; die Knöpfe stehen in PlattenKnoepfe",
+      "T-0821b KiCheck: Bluetooth nur Art/Name/Notiz, Drucker nur neue Diagnosen, Fernzugriff nur eine neue Verbindung ohne Schlüssel – Fremdänderungen werden abgelehnt",
+      "T-0821b Rechte: Kinderprofil sieht alles, ändert aber nichts – Koppeln, Standarddrucker, Testseite, Scannen und Verbinden werden mit Satz abgelehnt (Protokoll „rbac.denied“), der Ersatz wird nie aufgerufen",
+      "T-0821b Rechte: Profilwechsel zwischen Vorschau und „Ja“ – die zweite Prüfung beim Ausführen lehnt ab, nichts wird aufgerufen"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139 (Stand 957c0ea)",
+    "Shell": true,
+    "WarmMs": 12,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "druckscan-programm",
+    "Name": "Drucker & Scanner",
+    "Studio": "STUDIO-PRINTSCAN-01",
+    "StudioName": "Drucker & Scanner",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Drucker mit Warteschlange, Scannen zu PDF und Fehlersuche (wie Drucker & Scanner)"
+    ],
+    "Functions": [
+      {
+        "Nr": "DS-01",
+        "Name": "Drucker und Warteschlangen lesen (Zustand, Aufträge mit Zeitzone)",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-02",
+        "Name": "Standarddrucker nach Ja, Rückweg zum bisherigen",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-03",
+        "Name": "Testseite nur nach Ja",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-04",
+        "Name": "Hängenden Auftrag abbrechen nach Ja",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-05",
+        "Name": "Fehlersuche: hängt, blockiert, offline, Papier, Toner, kein Standard",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "DS-06",
+        "Name": "Warteschlange neu starten: Verwalterrechte ehrlich, Windows-Weg",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "DS-07",
+        "Name": "Scannen über WIA nach Ja",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-08",
+        "Name": "Bilder als Seiten übernehmen, kaputtes Bild mit Satz",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-09",
+        "Name": "Seiten aufbereiten und als PDF speichern",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-10",
+        "Name": "Drucker-CSV mit entschärften Formeln; Seiten nur aus dem Scan-Ordner",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "DS-11",
+        "Name": "KI-Diagnose (Vorschau, Ja, Rückgängig); unbekannter Drucker abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-12",
+        "Name": "Kinderprofile drucken und scannen nicht",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "DS-13",
+        "Name": "Texterkennung, Duplex, TWAIN",
+        "State": "fehlt",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-PRINTSCAN-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Drucker lesen (Geräte)",
+      "Windows-Einstellungen (Geräte)",
+      "Als Standard … (Drucken)",
+      "Testseite … (Drucken)",
+      "Scannen … (Scannen)",
+      "Bild als Seite … (Scannen)",
+      "Drucker (Ansicht)",
+      "Scannen (Ansicht)",
+      "Fehlersuche (Ansicht)",
+      "Scan als PDF (Exportieren)",
+      "Drucker und Warteschlangen (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".pdf",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/drucker-windows-naps2.md",
+    "ReaSummary": "Vorbild-Analyse Drucker & Scanner: Windows „Drucker & Scanner“, Windows-Druckerhilfe, NAPS2, VueScan (Clean-Room)",
+    "Ui": [
+      "Drucker mit Warteschlange, Scannen zu PDF und Fehlersuche (wie Drucker & Scanner)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Drucker & Scanner"
+    ],
+    "Tests": [
+      "T-0821b Bluetooth: erster Schritt liest Geräte → suchen → Lautsprecher koppeln: Vorschau ändert nichts, „Nein“ ruft nichts auf, „Ja“ koppelt (Ersatz) → Fehlersuche → CSV/JSON → Import aus Windows-CSV",
+      "T-0821b Claude-Weg Ende zu Ende: Claude klickt „Ja, ausführen“ und die Importe über die echte Brücke – Karte nennt die Wirkung, „Nein“ lässt alles gleich, auch nach „Ja“ wird nichts gekoppelt, gedruckt, verbunden oder importiert",
+      "T-0821b Drucker: lesen → Standard nach Ja (Rückweg angeboten) → Testseite „Nein“ druckt nicht → hängender Auftrag aus der Fehlersuche abbrechen nach Ja → Scannen nach Ja → Bild als Seite → PDF mit zwei Seiten, CSV",
+      "T-0821b ECHT: lokale KI (Ollama) in allen drei Studios und nur-lesende Abfrage des echten Systems (Bluetooth, Drucker, dieser PC) – nur mit TRENDO_T0821B_ECHT",
+      "T-0821b Fernzugriff: Import .rdp mit Passwort und Startbefehl (verworfen, gemeldet, Original unverändert), SSH-config mit ProxyCommand, kaputte Datei mit Satz; Export .rdp, JSON, SSH-config, CSV",
+      "T-0821b Fernzugriff: erste Verbindung anlegen → Adresse und Benutzer tippen → Verbinden: Vorschau schreibt nichts und startet nichts → Ja schreibt .rdp ohne Passwort und startet mstsc (Ersatz) → Erreichbar? → Dieser PC nur anzeigen",
+      "T-0821b KI Bluetooth: „geraet.einordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Art und Namen (ein Rückgängig-Schritt), Rückgängig nimmt es heraus; erfundene Art wird abgelehnt",
+      "T-0821b KI Drucker: „drucker.diagnose“ – Diagnose erst nach Ja, Rückgängig entfernt sie; unbekannter Drucker und erfundene Ursache werden abgelehnt, gedruckt wird nie",
+      "T-0821b KI Fernzugriff: „profil.anlegen“ – neue SSH-Verbindung erst nach Ja, verbunden wird nicht, Rückgängig entfernt sie; Host mit „-“ am Anfang wird abgelehnt",
+      "T-0821b KI-Sperre: Während Claude oder die KI bedient, lösen „Ja, ausführen“ (koppeln, Testseite, verbinden) und die Importe nichts aus – Satz, Protokoll „geraete.ki-abgelehnt“, Plan bleibt für die Person; die Knöpfe stehen in PlattenKnoepfe",
+      "T-0821b KiCheck: Bluetooth nur Art/Name/Notiz, Drucker nur neue Diagnosen, Fernzugriff nur eine neue Verbindung ohne Schlüssel – Fremdänderungen werden abgelehnt",
+      "T-0821b Rechte: Kinderprofil sieht alles, ändert aber nichts – Koppeln, Standarddrucker, Testseite, Scannen und Verbinden werden mit Satz abgelehnt (Protokoll „rbac.denied“), der Ersatz wird nie aufgerufen",
+      "T-0821b Rechte: Profilwechsel zwischen Vorschau und „Ja“ – die zweite Prüfung beim Ausführen lehnt ab, nichts wird aufgerufen"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139 (Stand 957c0ea)",
+    "Shell": true,
+    "WarmMs": 19,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "fernzugriff-programm",
+    "Name": "Fernzugriff",
+    "Studio": "STUDIO-REMOTE-01",
+    "StudioName": "Fernzugriff",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Verbindungsliste mit Gruppen und Details (wie Remote Desktop Manager)"
+    ],
+    "Functions": [
+      {
+        "Nr": "FZ-01",
+        "Name": "Verbindungen mit Gruppe, Adresse, Port, Benutzer anlegen, speichern, laden",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-02",
+        "Name": ".rdp schreiben (UTF-16, ohne Passwort, Laufwerke aus), auch IPv6",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "FZ-03",
+        "Name": "Fremde .rdp prüfen: Passwort, Startbefehl, RemoteApp verworfen",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-04",
+        "Name": "SSH-config lesen und schreiben; ProxyCommand, Include, Match verworfen",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-05",
+        "Name": "Schlüssel nur als geprüfter Pfad (kein .pub, kein PuTTY, kein Netzpfad)",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete"
+      },
+      {
+        "Nr": "FZ-06",
+        "Name": "Verbinden nach Vorschau und Ja mit mstsc bzw. ssh, Argumente mit „--“",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-07",
+        "Name": "Erreichbar? (TCP-Probe)",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-08",
+        "Name": "Dieser PC nur anzeigen, nichts einschalten",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-09",
+        "Name": "Export JSON (ohne Passwort), CSV, .rdp, SSH-config",
+        "State": "umgesetzt",
+        "Test": "T0821b_Geraete, T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-10",
+        "Name": "KI legt Verbindung an (Vorschau, Ja, Rückgängig); Host mit „-“ abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-11",
+        "Name": "Kinderprofile verbinden nicht",
+        "State": "umgesetzt",
+        "Test": "T0821bGeraete_Ui"
+      },
+      {
+        "Nr": "FZ-12",
+        "Name": "Passwort-Tresor, eingebettete Sitzungen",
+        "State": "fehlt (bewusst)",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-REMOTE-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Verbinden … (Verbindung)",
+      "Erreichbar? (Verbindung)",
+      "Importieren … (Verbindung)",
+      "Duplizieren (Verbindung)",
+      "Löschen (Verbindung)",
+      "Neuer Remotedesktop (Neu)",
+      "Neue SSH-Verbindung (Neu)",
+      "Verbindungen (Ansicht)",
+      "Dieser PC (Ansicht)",
+      "Gewählte Verbindung (.rdp) (Exportieren)",
+      "Alle Verbindungen (JSON, ohne Passwörter) (Exportieren)",
+      "SSH-Konfiguration (für .ssh/config) (Exportieren)",
+      "Verbindungsliste (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".conf",
+      ".csv",
+      ".json",
+      ".rdp",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/fernzugriff-royal-ts.md",
+    "ReaSummary": "Vorbild-Analyse Fernzugriff: Royal TS, Remote Desktop Manager, mRemoteNG, RDP-Dateien von Microsoft (Clean-Room)",
+    "Ui": [
+      "Verbindungsliste mit Gruppen und Details (wie Remote Desktop Manager)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Fernzugriff"
+    ],
+    "Tests": [
+      "T-0821b Bluetooth: erster Schritt liest Geräte → suchen → Lautsprecher koppeln: Vorschau ändert nichts, „Nein“ ruft nichts auf, „Ja“ koppelt (Ersatz) → Fehlersuche → CSV/JSON → Import aus Windows-CSV",
+      "T-0821b Claude-Weg Ende zu Ende: Claude klickt „Ja, ausführen“ und die Importe über die echte Brücke – Karte nennt die Wirkung, „Nein“ lässt alles gleich, auch nach „Ja“ wird nichts gekoppelt, gedruckt, verbunden oder importiert",
+      "T-0821b Drucker: lesen → Standard nach Ja (Rückweg angeboten) → Testseite „Nein“ druckt nicht → hängender Auftrag aus der Fehlersuche abbrechen nach Ja → Scannen nach Ja → Bild als Seite → PDF mit zwei Seiten, CSV",
+      "T-0821b ECHT: lokale KI (Ollama) in allen drei Studios und nur-lesende Abfrage des echten Systems (Bluetooth, Drucker, dieser PC) – nur mit TRENDO_T0821B_ECHT",
+      "T-0821b Fernzugriff: Import .rdp mit Passwort und Startbefehl (verworfen, gemeldet, Original unverändert), SSH-config mit ProxyCommand, kaputte Datei mit Satz; Export .rdp, JSON, SSH-config, CSV",
+      "T-0821b Fernzugriff: erste Verbindung anlegen → Adresse und Benutzer tippen → Verbinden: Vorschau schreibt nichts und startet nichts → Ja schreibt .rdp ohne Passwort und startet mstsc (Ersatz) → Erreichbar? → Dieser PC nur anzeigen",
+      "T-0821b KI Bluetooth: „geraet.einordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Art und Namen (ein Rückgängig-Schritt), Rückgängig nimmt es heraus; erfundene Art wird abgelehnt",
+      "T-0821b KI Drucker: „drucker.diagnose“ – Diagnose erst nach Ja, Rückgängig entfernt sie; unbekannter Drucker und erfundene Ursache werden abgelehnt, gedruckt wird nie",
+      "T-0821b KI Fernzugriff: „profil.anlegen“ – neue SSH-Verbindung erst nach Ja, verbunden wird nicht, Rückgängig entfernt sie; Host mit „-“ am Anfang wird abgelehnt",
+      "T-0821b KI-Sperre: Während Claude oder die KI bedient, lösen „Ja, ausführen“ (koppeln, Testseite, verbinden) und die Importe nichts aus – Satz, Protokoll „geraete.ki-abgelehnt“, Plan bleibt für die Person; die Knöpfe stehen in PlattenKnoepfe",
+      "T-0821b KiCheck: Bluetooth nur Art/Name/Notiz, Drucker nur neue Diagnosen, Fernzugriff nur eine neue Verbindung ohne Schlüssel – Fremdänderungen werden abgelehnt",
+      "T-0821b Rechte: Kinderprofil sieht alles, ändert aber nichts – Koppeln, Standarddrucker, Testseite, Scannen und Verbinden werden mit Satz abgelehnt (Protokoll „rbac.denied“), der Ersatz wird nie aufgerufen",
+      "T-0821b Rechte: Profilwechsel zwischen Vorschau und „Ja“ – die zweite Prüfung beim Ausführen lehnt ab, nichts wird aufgerufen"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139 (Stand 957c0ea)",
+    "Shell": true,
+    "WarmMs": 38,
+    "WindowsOnly": []
   }
 ]

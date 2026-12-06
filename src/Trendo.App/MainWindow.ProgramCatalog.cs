@@ -98,6 +98,10 @@ public partial class MainWindow
                 Grid { Name: "mn-work" } => "Mahnliste mit Mahnstufen und Brief-Vorschau (wie lexoffice)", Grid { Name: "sp-work" } => "Belege und Reisen mit Beleg-Vorschau und Abrechnung (wie Candis)",
                 StackPanel { Name: "pr-work" } => "Preis-Rechner mit Varianten und Aufschlüsselung", StackPanel { Name: "soc-work" } => "Redaktionsplan (Woche/Monat, Beiträge, Ideen – wie Buffer)",
                 Grid { Name: "pf-work" } => "Foto-Stapel mit Vorher-Nachher-Vergleich", StackPanel { Name: "bk-work" } => "Wochenkalender mit freien Zeiten und Buchungsseite (wie Calendly)",
+                // T-0821b: Geräte & Verbindung
+                Grid { Name: "bt-work" } => "Geräteliste mit Details, Plan-Vorschau und Fehlersuche (wie Bluetooth & Geräte in Windows)",
+                Grid { Name: "ds-work" } => "Drucker mit Warteschlange, Scannen zu PDF und Fehlersuche (wie Drucker & Scanner)",
+                Grid { Name: "fz-work" } => "Verbindungsliste mit Gruppen und Details (wie Remote Desktop Manager)",
                 _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))

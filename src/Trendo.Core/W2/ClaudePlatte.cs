@@ -115,6 +115,14 @@ public static partial class ClaudeActions
         new("ca-claude-revert-file", "eine Datei im Projekt auf den Stand vor Claude zurücksetzen (überschreibt)"),
         new("claude-draft-ok-*", "einen Entwurf ins Projekt übernehmen (eine gleichnamige Datei wird ersetzt)"),
         new("claude-chat-del-yes", "einen Chat mit seinen Sicherungskopien löschen"),
+        // T-0821b Geräte & Verbindung: jeder Eingriff am System läuft über die Plan-Karte, gewirkt wird nur mit „Ja, ausführen“ (Ziel = Plan-Titel).
+        // Die Seite lehnt diese Knöpfe zusätzlich ab, solange ein KI-Schritt läuft (MainWindow.GtKiSperre) – sie bleiben der Person vorbehalten.
+        new("bt-plan-ja", "ein Bluetooth-Gerät mit Windows koppeln oder entkoppeln"),
+        new("ds-plan-ja", "am Drucker oder Scanner etwas ausführen (Standarddrucker, Testseite, Auftrag abbrechen oder scannen)"),
+        new("fz-plan-ja", "eine Fernverbindung mit Remotedesktop (mstsc) oder ssh starten"),
+        new("prog-cmd-fz-import", "neue Verbindungen aus einer Datei (.rdp, SSH-Konfiguration, .json) übernehmen"),
+        new("prog-cmd-bt-import", "eine Geräteliste aus einer Datei einlesen"),
+        new("prog-cmd-ds-bild", "ein Bild aus einer Datei als Scan-Seite übernehmen"),
     ];
 
     /// <summary>T-0814 Korrektur 2 (M1): Ein Knopf, den die Seite als „Vorfrage“ markiert, zeigt keine eigene Zustimmungskarte. Das gilt nur für Knöpfe,

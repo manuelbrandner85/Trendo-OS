@@ -73,6 +73,9 @@ public partial class MainWindow
         ["STUDIO-SOCIAL-01"] = ["Schreib einen Instagram-Beitrag zu unserem neuen Angebot", "Mach daraus einen kurzen LinkedIn-Beitrag: ", "Welche Hashtags passen zu einem Café?"], // T-0820c
         ["STUDIO-PRODUCTPHOTO-01"] = ["Schreib einen Bildtext für dieses Foto", "Schlag einen Dateinamen für das Foto vor", "Welche Vorgaben gelten für Amazon?"], // T-0820c
         ["STUDIO-BOOKING-01"] = ["Leg einen Termintyp Erstgespräch mit 30 Minuten an", "Leg eine Behandlung mit 60 Minuten und 15 Minuten Puffer an", "Schreib eine Beschreibung für das Erstgespräch"], // T-0820c
+        ["STUDIO-BLUETOOTH-01"] = ["Ordne das gewählte Gerät ein und gib ihm einen kurzen Namen", "Was für ein Gerät ist das?", "Benenn die Kopfhörer: Kopfhörer Arbeitszimmer"], // T-0821b
+        ["STUDIO-PRINTSCAN-01"] = ["Warum druckt der Drucker nicht?", "Stell eine Diagnose für den Drucker, der offline ist", "Was hängt in der Warteschlange?"], // T-0821b
+        ["STUDIO-REMOTE-01"] = ["Leg eine SSH-Verbindung zum Raspberry Pi 192.168.178.30 an, Benutzer pi", "Leg einen Remotedesktop zum Büro-PC an", "Leg eine Verbindung zum NAS per SSH an"], // T-0821b
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>
