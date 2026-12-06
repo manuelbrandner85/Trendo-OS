@@ -1,7 +1,7 @@
 # T-0820b Fremdprüfung
 
-- visitenkarte-druck.pdf SHA-256 a48897c39de860550d03505c3427132037c6177a0893a4211d80911249d9b3c9
-- newsletter.eml SHA-256 7d956791ca5ee4da7fb1a10e5c2532414de8e069c1b9f834e12bfa73a2fde1b3
+- visitenkarte-druck.pdf SHA-256 d1a920db07d97dde7cba053d5ae3fbee7a79aaaa68e51df3126874e23d1eca72
+- newsletter.eml SHA-256 e7f0ee42636dd37d10d960016d5bf0fe6bc568d12cc7eb323570776e0a80ca85
 
 ## qpdf --check
 ```

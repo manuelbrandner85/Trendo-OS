@@ -237,7 +237,7 @@ public partial class MainWindow
         KiCheck = Newsletter.KiCheck,
         KiHint = "Den Newsletter-Text schreibst du mit „newsletter.text“: betreff (höchstens 60 Zeichen), vorschau (ein Satz, der neben dem Betreff erscheint), titel (Überschrift), text (kurze Absätze, durch eine Leerzeile getrennt, persönliche Anrede), "
                + "knopf und link nur, wenn im Auftrag eine https-Adresse steht. Keine erfundenen Rabatte, Preise, Termine oder Zahlen; keine Dringlichkeit wie „nur heute“ ohne Angabe im Auftrag. "
-               + "Absender, Impressum, Abmeldelink und Farben ändert nur die Person. Je Auftrag genau diese eine Aktion.",
+               + "Absender, Impressum, Abmeldelink und Farben ändert nur die Person. Je Auftrag genau diese eine Aktion und sonst nichts – kein „dokument.setzen“ davor oder danach, die Aktion setzt alles selbst.",
         FirstStep = new("Mit dem Kopf beginnen", "Der Kopf trägt Titel und Ausgabe. Danach Text, Bild und Knopf – Absender, Abmeldelink und Impressum stehen rechts.",
             d => NlAdd(d, "kopf"), d => Newsletter.Bloecke(d.Data).Count == 0),
         Workspace = NlWorkspace,

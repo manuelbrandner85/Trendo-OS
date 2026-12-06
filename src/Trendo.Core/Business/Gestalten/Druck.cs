@@ -265,7 +265,10 @@ public static class DruckKit
     public static List<string> TextEinsetzen(JsonObject d, string seite, string titel, string text, string kontakt, string farbe = "#1F2937")
     {
         if (!VectorKit.IsColor(farbe)) farbe = "#1F2937";
-        var v = Seite(d, seite); var sb = Sicherheit(d); var ids = new List<string>();
+        var v = Seite(d, seite); var ids = new List<string>();
+        // Innenabstand: Text klebt nicht auf der Sicherheitslinie (Bildschirm-Schriften setzen Zeilen etwas höher als das PDF)
+        var sl = Sicherheit(d); var pad = Math.Max(1.5 * E, Math.Min(sl.W, sl.H) * 0.03);
+        var sb = new Box(sl.X + pad, sl.Y + pad, Math.Max(10 * E, sl.W - 2 * pad), Math.Max(10 * E, sl.H - 2 * pad));
         var basis = Math.Clamp(Math.Min(sb.W, sb.H) / 14, 28, 55); // Schriftgröße in Punkten der Fläche: Visitenkarte 3,5 mm ≈ 10 pt, ab A6 höchstens 5,5 mm ≈ 15,6 pt
         var y = sb.Y;
         void Satz(string t, double size, bool bold, string id, bool unten = false)

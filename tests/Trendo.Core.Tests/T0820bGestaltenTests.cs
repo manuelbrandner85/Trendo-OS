@@ -66,7 +66,7 @@ public class T0820b_Druck
     {
         var d = DruckKit.BeispielVisitenkarte();
         var bytes = DruckKit.Pdf(d, "Visitenkarte");
-        Beleg("visitenkarte-druck.pdf", bytes); // Fremdprüfung (qpdf, pypdf, pdftotext) mit TRENDO_T0820B_FREMD
+        Beleg("visitenkarte-druck.pdf", bytes); Beleg("flyer-a5-druck.pdf", DruckKit.Pdf(DruckKit.BeispielFlyer(), "Flyer A5")); // Fremdprüfung (qpdf, pypdf, pdftotext) mit TRENDO_T0820B_FREMD
         using var doc = PdfReader.Open(new MemoryStream(bytes), PdfDocumentOpenMode.Import);
         Assert.Equal(2, doc.PageCount);
         foreach (var p in doc.Pages.Cast<PdfSharp.Pdf.PdfPage>())
@@ -94,6 +94,8 @@ public class T0820b_Druck
         Assert.Equal(3, ids.Count);
         var sb = DruckKit.Sicherheit(d);
         foreach (var s in DruckKit.Seite(d, "vorne").Shapes) { var (x, y, w, h) = VectorKit.Bounds(s); Assert.True(sb.Contains(new(x, y, w, h)), s.Id); }
+        // mindestens 1,5 mm Luft zur Sicherheitslinie – Text klebt nicht auf der Linie (Befund am Render-Bild des A5-Beispiels)
+        foreach (var s in DruckKit.Seite(d, "vorne").Shapes) { var (x, y, w, h) = VectorKit.Bounds(s); Assert.True(x - sb.X >= 15 - 0.01 && y - sb.Y >= 15 - 0.01 && sb.X + sb.W - (x + w) >= 15 - 0.01 && sb.Y + sb.H - (y + h) >= 15 - 0.01, s.Id); }
         Assert.DoesNotContain(DruckKit.Pruefen(d), b => b.Seite == "vorne" && b.Stufe == "Fehler");
         Assert.Equal((100, 80), DruckKit.Pixel(Png(100, 80)));
         var vorher = JsonNode.Parse(d.ToJsonString())!.AsObject(); var nachher = JsonNode.Parse(d.ToJsonString())!.AsObject(); nachher["beschnitt"] = 0.0;
@@ -153,6 +155,7 @@ public class T0820b_Verkaufsseite
         Assert.Contains("<details><summary>Was kostet die Abholung?</summary>", html);
         Assert.Contains("59 €", html); Assert.DoesNotContain("<script", html); Assert.DoesNotContain("http://", html.Replace("http://www.w3.org", ""));
         Assert.Contains("@media (min-width:768px)", html); Assert.Contains("--haupt:#1E3A5F", html);
+        Assert.Contains("<meta name=\"description\" content=\"", html); // Kurzbeschreibung für Suchmaschinen (VS-07)
         var dir = Path.Combine(Path.GetTempPath(), "trendo-t0820b-" + Guid.NewGuid().ToString("N")[..8], "Seite mit Ümlaut");
         try
         {
@@ -245,6 +248,8 @@ public class T0820b_Newsletter
         var d = Newsletter.Neu();
         var f = Newsletter.Pruefen(d);
         foreach (var w in new[] { "Abmeldelink", "Absender: Name", "Absender: gültige", "Impressum", "Betreff" }) Assert.Contains(f, b => b.Stufe == "Fehler" && b.Text.Contains(w));
+        Assert.Contains(Newsletter.Pruefen(Newsletter.Beispiel(), 150 * 1024), b => b.Text.Contains("Gmail kürzt")); // NL-07: Größe über 102 KB
+        Assert.DoesNotContain(Newsletter.Pruefen(Newsletter.Beispiel(), 20 * 1024), b => b.Text.Contains("Gmail kürzt"));
         d = Newsletter.Beispiel(); d["abmeldung"] = "javascript:alert(1)";
         Assert.False(Newsletter.Bereit(d)); Assert.Contains("Abmeldelink fehlt", Newsletter.Html(d, _ => null));
         d = Newsletter.Beispiel();

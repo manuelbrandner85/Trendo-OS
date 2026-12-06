@@ -278,7 +278,7 @@ public partial class MainWindow
         KiHint = "Einen Abschnitt schreibst du mit „abschnitt.anlegen“: typ (kopf, vorteile, preis, stimmen, faq, aufruf oder text), titel, text (zwei bis drei Sätze), eintraege je nach Art – "
                + "vorteile: „Titel: Erklärung“ je Zeile; preis: „Name | Preis | Merkmal; Merkmal“ je Zeile; stimmen: „Zitat – Name“ je Zeile; faq: „Frage? | Antwort“ je Zeile – knopf (kurzer Text) und link (nur wenn im Auftrag genannt). "
                + "Keine erfundenen Kundenstimmen, Preise, Zahlen oder Auszeichnungen: Stehen sie nicht im Auftrag, schreib Platzhalter in eckigen Klammern wie „[Kundenstimme eintragen]“. Keine Heilversprechen, kein „garantiert“. "
-               + "Impressum, Datenschutz und Farben ändert nur die Person. Je Auftrag genau diese eine Aktion.",
+               + "Impressum, Datenschutz und Farben ändert nur die Person. Je Auftrag genau diese eine Aktion und sonst nichts – kein „dokument.setzen“ davor oder danach, die Aktion setzt alles selbst.",
         FirstStep = new("Mit dem Kopf beginnen", "Der Kopf sagt in einem Satz, was du anbietest. Danach folgen Vorteile, Preise, Stimmen, Fragen und der Aufruf – oben „Abschnitt hinzufügen“.",
             d => SpAdd(d, "kopf"), d => Verkaufsseite.Bloecke(d.Data).Count == 0),
         Workspace = SpWorkspace,

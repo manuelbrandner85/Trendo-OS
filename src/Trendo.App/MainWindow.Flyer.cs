@@ -203,7 +203,7 @@ public partial class MainWindow
         KiLocked = ["format", "quer", "beschnitt", "sicher", "cmyk", "schnittmarken", "rueckseite"],
         KiCheck = DruckKit.KiCheck,
         KiHint = "Text für die Drucksache schreibst du mit „druck.text“: titel (Überschrift oder Name, kurz), text (zwei bis vier kurze Sätze), kontakt (eine Zeile mit Telefon, E-Mail oder Adresse, nur wenn im Auftrag genannt), seite (vorne oder hinten). "
-               + "Keine erfundenen Telefonnummern, Adressen oder Preise – fehlt etwas, lass das Feld leer. Format, Beschnitt, Sicherheitsabstand und Farbeinstellungen ändert nur die Person. Je Auftrag genau diese eine Aktion.",
+               + "Keine erfundenen Telefonnummern, Adressen oder Preise – fehlt etwas, lass das Feld leer. Format, Beschnitt, Sicherheitsabstand und Farbeinstellungen ändert nur die Person. Je Auftrag genau diese eine Aktion und sonst nichts – kein „dokument.setzen“ davor oder danach, die Aktion setzt alles selbst.",
         FirstStep = new("Text einsetzen", "Setz Überschrift und Text in den Sicherheitsbereich – oder zieh ein Bild oder Logo (SVG) auf die Seite. Format und Beschnitt stehen rechts.",
             d => FlyText(d, FlySide(d), "Überschrift", "Hier steht dein Text.", ""), d => DruckKit.Seiten.All(s => DruckKit.Seite(d.Data, s).Shapes.Count == 0)),
         Workspace = FlyWorkspace,

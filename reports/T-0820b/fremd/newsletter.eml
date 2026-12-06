@@ -2,12 +2,12 @@ X-Unsent: 1
 From: "Hofladen Muster" <post@example.org>
 Subject: =?UTF-8?B?TmV1IGltIEhvZmxhZGVuOiBXaW50ZXJnZW3DvHNlIHVuZCBBZHZlbnRzbWFya3Q=?=
 Date: Sun, 06 Dec 2026 10:00:00 +0100
-Message-ID: <27d245ab9ec943bca1c6a8ba6c52f4f4@newsletter.trendo>
+Message-ID: <56fd74338a82439c86eb63d4bc173ab4@newsletter.trendo>
 List-Unsubscribe: <https://example.org/newsletter/abmelden>
 MIME-Version: 1.0
-Content-Type: multipart/alternative; boundary="trendo-alt-339d089cb5bf4799"
+Content-Type: multipart/alternative; boundary="trendo-alt-c6eb3d93d1174164"
 
---trendo-alt-339d089cb5bf4799
+--trendo-alt-c6eb3d93d1174164
 Content-Type: text/plain; charset=utf-8
 Content-Transfer-Encoding: base64
 
@@ -22,10 +22,10 @@ dGFnIGJpcyBTYW1zdGFnLCA5IGJpcyAxOCBVaHIuDQoNCg0KLS0NCkFic2VuZGVyOiBIb2ZsYWRl
 biBNdXN0ZXIgwrcgcG9zdEBleGFtcGxlLm9yZw0KSG9mbGFkZW4gTXVzdGVyLCBJbmhhYmVyaW4g
 RXJpa2EgTXVzdGVyDQpNdXN0ZXJ3ZWcgNSwgMTIzNDUgTXVzdGVyc3RhZHQNCk5ld3NsZXR0ZXIg
 YWJiZXN0ZWxsZW46IGh0dHBzOi8vZXhhbXBsZS5vcmcvbmV3c2xldHRlci9hYm1lbGRlbg0K
---trendo-alt-339d089cb5bf4799
-Content-Type: multipart/related; boundary="trendo-rel-eae1ff385aba4268"; type="text/html"
+--trendo-alt-c6eb3d93d1174164
+Content-Type: multipart/related; boundary="trendo-rel-ad7cb08aa0604db3"; type="text/html"
 
---trendo-rel-eae1ff385aba4268
+--trendo-rel-ad7cb08aa0604db3
 Content-Type: text/html; charset=utf-8
 Content-Transfer-Encoding: base64
 
@@ -69,7 +69,7 @@ dC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Y29sb3I6I0ZGRkZGRjsiPk5ldWVz
 IGF1cyBkZW0gSG9mbGFkZW48L2gxPjxwIHN0eWxlPSJtYXJnaW46OHB4IDAgMDtmb250LXNpemU6
 MTVweDtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtjb2xvcjojRkZGRkZG
 OyI+QXVzZ2FiZSBEZXplbWJlcjwvcD48L3RkPjwvdHI+Cjx0cj48dGQgY2xhc3M9Im5sLXBhZCIg
-c3R5bGU9InBhZGRpbmc6OHB4IDMycHg7Ij48aW1nIHNyYz0iY2lkOm4tODJlODJhOWJAbmV3c2xl
+c3R5bGU9InBhZGRpbmc6OHB4IDMycHg7Ij48aW1nIHNyYz0iY2lkOm4tYmZkZjdkNWNAbmV3c2xl
 dHRlci50cmVuZG8iIGFsdD0iS2lzdGVuIG1pdCBHZW3DvHNlIiB3aWR0aD0iNTM2IiBzdHlsZT0i
 ZGlzcGxheTpibG9jazt3aWR0aDoxMDAlO21heC13aWR0aDo1MzZweDtoZWlnaHQ6YXV0bztib3Jk
 ZXI6MDtib3JkZXItcmFkaXVzOjZweDsiPjwvdGQ+PC90cj4KPHRyPjx0ZCBjbGFzcz0ibmwtcGFk
@@ -118,13 +118,13 @@ cmVjaGVuOiA8YSBocmVmPSJodHRwczovL2V4YW1wbGUub3JnL25ld3NsZXR0ZXIvYWJtZWxkZW4i
 IHN0eWxlPSJjb2xvcjojNTc1RTY5O3RleHQtZGVjb3JhdGlvbjp1bmRlcmxpbmU7Ij5OZXdzbGV0
 dGVyIGFiYmVzdGVsbGVuPC9hPi48L3A+PC90ZD48L3RyPgo8L3RhYmxlPgo8L3RkPjwvdHI+PC90
 YWJsZT4KPC9ib2R5Pgo8L2h0bWw+Cg==
---trendo-rel-eae1ff385aba4268
-Content-Type: image/png; name="bild-n-82e82a9b.png"
+--trendo-rel-ad7cb08aa0604db3
+Content-Type: image/png; name="bild-n-bfdf7d5c.png"
 Content-Transfer-Encoding: base64
-Content-ID: <n-82e82a9b@newsletter.trendo>
-Content-Disposition: inline; filename="bild-n-82e82a9b.png"
+Content-ID: <n-bfdf7d5c@newsletter.trendo>
+Content-Disposition: inline; filename="bild-n-bfdf7d5c.png"
 
 iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAIAAABwJOjsAAAAKElEQVR4nGM4YaMxIIhh1OLRoB5N
 XKPZabQAGS0yRyuJ0WrRZsS0QAAoQqmuBbvP2wAAAABJRU5ErkJggg==
---trendo-rel-eae1ff385aba4268--
---trendo-alt-339d089cb5bf4799--
+--trendo-rel-ad7cb08aa0604db3--
+--trendo-alt-c6eb3d93d1174164--

@@ -71,6 +71,8 @@ public class T0820bGestalten_Ui
             var d = Open(w, K);
             Assert.NotNull(w.TryFind<Button>("prog-first-step"));
             Assert.NotNull(w.TryFind<Control>("fly-vec-surface")); // eigener Name des Editors, nicht „anim-vec“
+            var ed = Avalonia.LogicalTree.LogicalExtensions.GetLogicalAncestors(w.Find<Control>("fly-vec-surface")).OfType<VectorEditor>().First();
+            Assert.Equal(["#DC2626", "#16A34A"], ed.Guides.Select(g => g.Color)); // Schnittkante + Sicherheitsabstand (DR-03)
             Tap(w, "prog-first-step");
             var v = DruckKit.Seite(d.Data, "vorne");
             Assert.Contains(v.Shapes, s => s.Kind == "text" && s.Text == "Überschrift");
@@ -100,6 +102,8 @@ public class T0820bGestalten_Ui
             Assert.Equal((1004, 650), PngSize(png));
             var back = Path.Combine(Path.GetDirectoryName(png)!, Path.GetFileNameWithoutExtension(png) + " – Rückseite.png");
             Assert.True(File.Exists(back)); Assert.Equal((1004, 650), PngSize(back));
+            var svg = File.ReadAllText(Exportiere(w, K, "svg")); // Hilfslinien sind nur Anzeige – nie in der Ausgabe
+            Assert.Contains("Überschrift", svg); Assert.DoesNotContain("#DC2626", svg, StringComparison.OrdinalIgnoreCase); Assert.DoesNotContain("#16A34A", svg, StringComparison.OrdinalIgnoreCase);
             // Format wechseln: A5 über die Auswahl, ein Rückgängig-Schritt
             var hist = d.History.Count;
             w.Find<ComboBox>("fly-format").SelectedIndex = 3; Settle();
@@ -307,6 +311,12 @@ public class T0820bGestalten_Ui
             var eigen = w.Find<CheckBox>("nl-text-eigen"); eigen.BringIntoView(); Settle(); RealClick(w, eigen); Settle();
             Tippe(w, "nl-text-box", "Hallo, die Äpfel sind da – kommt vorbei!");
             Assert.StartsWith("Hallo, die Äpfel sind da", Newsletter.Textfassung(d.Data));
+            // Farbe aus dem offenen Logo in „Logos & Marken“ (NL-10): Akzentfarbe, ein Rückgängig-Schritt
+            var logo = w.ProgramNew("logo-programm", "cafe");
+            var logoFarbe = GestaltenKit.FarbenAusVektor(MainWindow.LogoVec(logo))!.Value.Haupt;
+            w.Show(K); Settle(); var vorLogo = d.History.Count;
+            Tap(w, "nl-farben-logo");
+            Assert.Equal(logoFarbe, Newsletter.FarbenVon(d.Data).Akzent); Assert.Equal(vorLogo + 1, d.History.Count);
             // Ausgaben
             var html = File.ReadAllText(Exportiere(w, K, "html"));
             Assert.Contains("role=\"presentation\"", html); Assert.Contains("width=\"600\"", html); Assert.Contains("Newsletter abbestellen", html);
