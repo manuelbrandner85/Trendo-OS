@@ -66,6 +66,7 @@ public class T0820b_Druck
     {
         var d = DruckKit.BeispielVisitenkarte();
         var bytes = DruckKit.Pdf(d, "Visitenkarte");
+        Beleg("visitenkarte-druck.pdf", bytes); // Fremdprüfung (qpdf, pypdf, pdftotext) mit TRENDO_T0820B_FREMD
         using var doc = PdfReader.Open(new MemoryStream(bytes), PdfDocumentOpenMode.Import);
         Assert.Equal(2, doc.PageCount);
         foreach (var p in doc.Pages.Cast<PdfSharp.Pdf.PdfPage>())
@@ -118,6 +119,12 @@ public class T0820b_Druck
         static uint Crc(byte[] b) { var c = 0xFFFFFFFFu; foreach (var x in b) { c ^= x; for (var k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1; } return c ^ 0xFFFFFFFFu; }
         Chunk("IHDR", ihdr); Chunk("IDAT", z.ToArray()); Chunk("IEND", []);
         return o.ToArray();
+    }
+
+    /// <summary>Legt eine Ausgabe für die Fremdprüfung ab – nur wenn TRENDO_T0820B_FREMD einen Belegordner nennt.</summary>
+    internal static void Beleg(string name, byte[] daten)
+    {
+        if (Environment.GetEnvironmentVariable("TRENDO_T0820B_FREMD") is { Length: > 0 } dir) File.WriteAllBytes(Path.Combine(Directory.CreateDirectory(dir).FullName, name), daten);
     }
 
     internal static byte[] Inhalt(byte[] pdf)
@@ -255,6 +262,7 @@ public class T0820b_Newsletter
         var bl = Newsletter.Bloecke(d); var bild = Newsletter.NeuerBlock("bild") with { Bild = "data:image/png;base64," + Convert.ToBase64String(T0820b_Druck.Png(40, 20)), Alt = "Kisten mit Gemüse" };
         bl.Insert(1, bild); Newsletter.Speichern(d, bl);
         var eml = Newsletter.Eml(d, new DateTimeOffset(2026, 12, 6, 10, 0, 0, TimeSpan.FromHours(1)));
+        T0820b_Druck.Beleg("newsletter.eml", System.Text.Encoding.UTF8.GetBytes(eml)); // Fremdprüfung (Python email) mit TRENDO_T0820B_FREMD
         Assert.Contains("Content-Type: multipart/alternative", eml); Assert.Contains("multipart/related", eml);
         Assert.Contains($"Content-ID: <{Newsletter.ContentId(bild)}>", eml); Assert.Contains("List-Unsubscribe: <https://example.org/newsletter/abmelden>", eml);
         Assert.Contains("X-Unsent: 1", eml); Assert.Contains("Date: Sun, 06 Dec 2026 10:00:00 +0100", eml);
