@@ -1,0 +1,15 @@
+# T-0821c Rot-Protokoll Lehre Paket a 2026-12-06 16:30:36 +0100
+Rückbau in src/Trendo.Core/Sys/Sichern/Gemeinsam.cs: Verknüpfungsprüfung (ReparsePoint) und Sperre in Gegenrichtung (Innerhalb(s, v)) entfernt
+Filter: FullyQualifiedName~T0821c_Lehre
+
+## 1. Mit Rückbau (erwartet: rot)
+  Fehler T-0821c Lehre: Sperrliste in beide Richtungen – ein Ordner, der einen gesperrten Ordner oder das Benutzerprofil enthält, ist als Ziel gesperrt; normale Ordner gehen [9 ms]
+   Assert.Contains() Failure: Sub-string not found
+  Fehler T-0821c Lehre FILESYNC: seit der Vorschau eingeschobene Junction auf der Zielseite – Kopieren wird übersprungen, nichts landet außerhalb, Meldung nennt die Verknüpfung [109 ms]
+   Assert.Empty() Failure: Collection was not empty
+  Fehler T-0821c Lehre BACKUP: Zurückspielen – Junction im Zielordner nach dem Planen und eine Zeile mit Ziel außerhalb des gewählten Ordners schreiben nichts [273 ms]
+   Assert.Equal() Failure: Values differ
+Fehler!      : Fehler:     3, erfolgreich:     0, übersprungen:     0, gesamt:     3, Dauer: 389 ms - Trendo.Core.Tests.dll (net10.0)
+
+## 2. Prüfungen wiederhergestellt (erwartet: grün)
+Bestanden!   : Fehler:     0, erfolgreich:     3, übersprungen:     0, gesamt:     3, Dauer: 196 ms - Trendo.Core.Tests.dll (net10.0)

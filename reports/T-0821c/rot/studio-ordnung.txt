@@ -1,0 +1,13 @@
+# T-0821c Rot-Befund: Studio-Ordnung (App-Lauf 06.12.2026)
+Neue Studios standen nicht in StudioCatalog.SubAreas, Zählung im Bereich „System & Sicherheit“ war 6.
+
+    Studio-Ordnung: Übersicht zeigt Unterteilungen und Anzahl; „Zuletzt benutzt“ erscheint nach dem Öffnen eines Studios und nicht bei der Suche [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: System & Sicherheit (6)
+      Actual:   System & Sicherheit (8)
+--
+    Studio-Ordnung: jedes Studio im System-Bereich hat eine Unterteilung, keine Unterteilung zeigt auf ein fehlendes Studio [FAIL]
+      STUDIO-FILESYNC-01 Dateien synchronisieren
+        tests\Trendo.App.Tests\StudioOrderUiTests.cs(23,0): at Trendo.App.Tests.StudioOrder_Ui.Sub_areas_complete()
+
+Behoben: beide Studios unter „Sicherheit & Daten“ am Listenende, erwartete Zahl 8.

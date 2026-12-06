@@ -1,0 +1,41 @@
+# T-0821c Fremdformat zip-7zip – 2026-12-06 15:22:23 +01:00
+Stand stand-20261206-120000Z.zip: 3 Dateien, 44522 Bytes, SHA-256 1eb075c444cd66edfea223e0957eccf8dba35c38c5e6c19e382c586670c85d02
+$ 7z.exe t "C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-49424-6b156f96\t0821c-fremd-93d2ba5a\Ziel USB\Fotos - s1\stand-20261206-120000Z.zip"
+Exit 0
+7-Zip 26.05 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-10-21
+
+Scanning the drive for archives:
+1 file, 44522 bytes (44 KiB)
+
+Testing archive: C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-49424-6b156f96\t0821c-fremd-93d2ba5a\Ziel USB\Fotos - s1\stand-20261206-120000Z.zip
+--
+Path = C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-49424-6b156f96\t0821c-fremd-93d2ba5a\Ziel USB\Fotos - s1\stand-20261206-120000Z.zip
+Type = zip
+Physical Size = 44522
+
+Everything is Ok
+
+Files: 4
+Size:       109962
+Compressed: 44522
+$ 7z.exe x "C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-49424-6b156f96\t0821c-fremd-93d2ba5a\Ziel USB\Fotos - s1\stand-20261206-120000Z.zip" -oC:\Users\<user>\AppData\Local\Temp\trendo-testlauf-49424-6b156f96\t0821c-fremd-93d2ba5a\aus-7z -y
+Exit 0
+7-Zip 26.05 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-10-21
+
+Scanning the drive for archives:
+1 file, 44522 bytes (44 KiB)
+
+Extracting archive: C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-49424-6b156f96\t0821c-fremd-93d2ba5a\Ziel USB\Fotos - s1\stand-20261206-120000Z.zip
+--
+Path = C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-49424-6b156f96\t0821c-fremd-93d2ba5a\Ziel USB\Fotos - s1\stand-20261206-120000Z.zip
+Type = zip
+Physical Size = 44522
+
+Everything is Ok
+
+Files: 4
+Size:       109962
+Compressed: 44522
+ok Größere Datei/Zahlen.txt: SHA-256 195c6d7fad7e016a21fca994197d4343fd7a1aef4b7321f9b00d26471a526bbc wie in der Inhaltsliste
+ok Liste.csv: SHA-256 c240dd6e09e4e9e9a4f0e41061881734c9e704c8aa4f38c30bdd2b3d0d6cbfe6 wie in der Inhaltsliste
+ok Urlaub/Strand äöü.txt: SHA-256 421fe167958813144ea3c75934d8b98614fec8e909b7773727562bdf4f57071d wie in der Inhaltsliste

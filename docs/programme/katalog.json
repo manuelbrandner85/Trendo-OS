@@ -22356,5 +22356,302 @@
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []
+  },
+  {
+    "Id": "abgleich-programm",
+    "Name": "Dateien synchronisieren",
+    "Studio": "STUDIO-FILESYNC-01",
+    "StudioName": "Dateien synchronisieren",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Ordnerpaar mit Vergleichsliste links – Aktion – rechts (wie FreeFileSync)"
+    ],
+    "Functions": [
+      {
+        "Nr": "FS-01",
+        "Name": "Ordnerpaare anlegen, benennen, wechseln, löschen; links und rechts über „Ordner …“ wählen (Umlaute, Pfade über 260 Zeichen)",
+        "State": "umgesetzt",
+        "Test": "T0821cSichern_Ui"
+      },
+      {
+        "Nr": "FS-02",
+        "Name": "Vergleich nach Änderungszeit und Größe oder nach Inhalt (SHA-256)",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-03",
+        "Name": "Zeitumstellung: 1 Stunde Unterschied (FAT) auf Wunsch gleich; Zeiten mit Abstand zu UTC",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-04",
+        "Name": "Spiegeln: rechts wird gleich links, Überzähliges rechts entfernt",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821cSichern_Ui"
+      },
+      {
+        "Nr": "FS-05",
+        "Name": "Aktualisieren: nur Neues und Neueres nach rechts, rechts nichts löschen, rechts Neueres ist Konflikt",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-06",
+        "Name": "Zweiseitig mit gemerktem Stand: Löschen, Änderungen je Seite, Konflikte; erster Lauf löscht nie",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-07",
+        "Name": "Vorschau jeder Aktion mit Kategorien; Richtung je Zeile per Kontextmenü; nichts geändert vor „Ja, synchronisieren“",
+        "State": "umgesetzt",
+        "Test": "T0821cSichern_Ui"
+      },
+      {
+        "Nr": "FS-08",
+        "Name": "Altes in den Papierkorb; ohne Papierkorb in den Versionsordner mit Zeit und Zone im Namen",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-09",
+        "Name": "Filter: Ausschlussmuster und „nur diese“; Laufwerks- und „..“-Muster abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-10",
+        "Name": "Sicherheit: seit der Vorschau geänderte Datei übersprungen; Verknüpfungen nicht verfolgt, auch nicht nach der Vorschau eingeschoben; Netz-, Geräte- und Windows-Ordner und Ordner, die sie enthalten, abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821c_Lehre"
+      },
+      {
+        "Nr": "FS-11",
+        "Name": "Protokoll je Lauf; Vorschau und Protokoll als CSV (entschärft, Zeit mit Zone)",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821c_Fremd"
+      },
+      {
+        "Nr": "FS-12",
+        "Name": "Profile ohne Dateien als JSON speichern und laden, fremde Profile geprüft",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-13",
+        "Name": "Erinnerung „alle N Tage“ nur in Trendo, keine Windows-Aufgabe",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "FS-14",
+        "Name": "Nur Erwachsene gleichen ab; Kinderprofil vergleicht nur, und nur freigegebene Ordner (Rechte-Kern, Protokoll „rbac.denied“)",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821cSichern_Ui"
+      },
+      {
+        "Nr": "FS-15",
+        "Name": "KI schlägt Ausschlussmuster vor (Vorschau, „Ja, behalten“, ein Rückgängig-Schritt); den Abgleich löst die KI nie aus – Zustimmungskarte, danach lehnt der Knopf während des KI-Schritts ab",
+        "State": "umgesetzt",
+        "Test": "T0821cSichern_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-FILESYNC-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Vergleichen (Abgleich)",
+      "Synchronisieren … (Abgleich)",
+      "Neues Ordnerpaar (Ordnerpaare)",
+      "Ordnerpaar aus der Liste (Ordnerpaare)",
+      "Profile einlesen … (Profile)",
+      "Vorschau als Tabelle (CSV) (Exportieren)",
+      "Protokoll (CSV) (Exportieren)",
+      "Ordnerpaare als Profildatei (JSON) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".json",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/abgleich-freefilesync.md",
+    "ReaSummary": "Vorbild-Analyse Dateien synchronisieren: FreeFileSync, SyncToy, Syncthing, GoodSync (Clean-Room)",
+    "Ui": [
+      "Ordnerpaar mit Vergleichsliste links – Aktion – rechts (wie FreeFileSync)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Dateien synchronisieren"
+    ],
+    "Tests": [
+      "T-0821c (STUDIO-FILESYNC-01, STUDIO-BACKUP-01) ECHT: lokale KI (Ollama) – Filter vorschlagen und Sicherungsauftrag anlegen in den offenen Dokumenten (nur mit TRENDO_T0821C_ECHT)",
+      "T-0821c E2E Claude Abgleich: „Ja, synchronisieren“ (fs-run-yes) – Karte nennt Wirkung und Ordnerpaar; Nein: beide Ordner byte-gleich; auch nach Ja auf der Karte lehnt der Knopf während des KI-Schritts ab (ki.denied); die Person selbst führt genau den Plan aus",
+      "T-0821c Lehre Kinderprofil: nur freigegebene Ordner – fremder Ordner für links/rechts, Quelle, Ziel oder Stand wird abgelehnt (rbac.denied); ein Paar, dessen Ordner nicht (mehr) freigegeben ist, wird nicht verglichen",
+      "T-0821c STUDIO-FILESYNC-01 Abgleich (UI): erster Schritt wählt links, „Ordner …“ rechts (Umlaute, Pfad über 260 Zeichen) → Vergleichen ändert nichts → Richtung per Klick und Rechtsklick → Plan → „Ja, synchronisieren“ → kopiert, Altes im Papierkorb, Protokoll, CSV und Profil als echte Dateien",
+      "T-0821c STUDIO-FILESYNC-01 Abgleich KI: „filter.vorschlagen“ – Vorschau ändert nichts, „Ja, behalten“ ergänzt nur Ausschlussmuster (EIN Rückgängig-Schritt); Laufwerkspfad und Ordner-Änderung werden abgelehnt (KI ersetzt)",
+      "T-0821c STUDIO-FILESYNC-01 Abgleich Rechte: Kinderprofil darf vergleichen und den Plan sehen, „Ja, synchronisieren“ ist gesperrt; der Aufruf wird vom Rechte-Kern abgelehnt (rbac.denied), keine Datei ändert sich",
+      "T-0821c STUDIO-FILESYNC-01 Adapter: Abgleich-Profil (JSON) außerhalb des Studios – ohne Ordner, prüft Art und Muster, lässt sich im Studio wieder einlesen; gleicht nichts ab",
+      "T-0821c STUDIO-FILESYNC-01 Fremdformat: Vorschau und Protokoll als CSV – ein fremder strenger Parser (TextFieldParser) liest gleich viele Spalten je Zeile, Semikolon und Anführungszeichen im Namen bleiben erhalten, Formeln entschärft"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 7 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139",
+    "Shell": true,
+    "WarmMs": 17,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "datensicherung-programm",
+    "Name": "Sicherung & Wiederherstellen",
+    "Studio": "STUDIO-BACKUP-01",
+    "StudioName": "Sicherung & Wiederherstellen",
+    "Area": "System & Sicherheit",
+    "Type": [
+      "Sicherungsaufträge mit Ständen, Prüfen und Zurückspielen (wie Duplicati)"
+    ],
+    "Functions": [
+      {
+        "Nr": "DS-01",
+        "Name": "Sicherungsaufträge mit Name, mehreren Quellen, Ziel und Format",
+        "State": "umgesetzt",
+        "Test": "T0821cSichern_Ui"
+      },
+      {
+        "Nr": "DS-02",
+        "Name": "Stand als ZIP oder Ordner mit Inhaltsliste (Größe, Zeit UTC, SHA-256)",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-03",
+        "Name": "Stand ohne Trendo lesbar (Explorer, tar.exe, 7-Zip)",
+        "State": "umgesetzt",
+        "Test": "T0821c_Fremd"
+      },
+      {
+        "Nr": "DS-04",
+        "Name": "Verschlüsselung AES-256-GCM mit Passwort, das nie gespeichert wird",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821cSichern_Ui"
+      },
+      {
+        "Nr": "DS-05",
+        "Name": "Prüfen eines Stands gegen die Inhaltsliste (verändert, fehlt)",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-06",
+        "Name": "Stand öffnen, Inhalt durchsuchen, einzelne Dateien oder alles wählen",
+        "State": "umgesetzt",
+        "Test": "T0821cSichern_Ui"
+      },
+      {
+        "Nr": "DS-07",
+        "Name": "Zurückspielen in den Originalort oder einen anderen Ordner; Vorhandenes übersprungen, „ersetzen“ legt die heutige Fassung in den Papierkorb",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821cSichern_Ui"
+      },
+      {
+        "Nr": "DS-08",
+        "Name": "Fremde Inhaltslisten: „..“, Laufwerk, Datenstrom, Gerätename nie zurückgespielt; Zurückspielen nur innerhalb des gewählten Ordners, keine Verknüpfung (Junction) auf dem Weg; Ziel, das einen Systemordner oder das Profil enthält, gesperrt",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821c_Lehre"
+      },
+      {
+        "Nr": "DS-09",
+        "Name": "Aufbewahrung: letzte N, je Tag, je Monat (Ortszeit, Zeitumstellung); neuester bleibt",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-10",
+        "Name": "Alte Stände aufräumen nach Vorschau, in den Papierkorb; ohne Papierkorb nur mit ausdrücklichem Ja endgültig",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-11",
+        "Name": "Belegte Dateien in „nicht gesichert“; Ziel in der Quelle abgelehnt; zu wenig Platz bricht vor dem Schreiben ab",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-12",
+        "Name": "Stände aus einem fremden Ort öffnen; unfertige „.partial“ zählen nie",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-13",
+        "Name": "Protokoll und Inhaltsliste als CSV (entschärft); Erinnerung „alle N Tage“ nur in Trendo",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern"
+      },
+      {
+        "Nr": "DS-14",
+        "Name": "Nur Erwachsene sichern, spielen zurück und räumen auf; Kinderprofil prüft und öffnet – nur in freigegebenen Ordnern",
+        "State": "umgesetzt",
+        "Test": "T0821c_Sichern, T0821cSichern_Ui"
+      },
+      {
+        "Nr": "DS-15",
+        "Name": "KI legt einen Auftrag an (nur bekannte Ordner, ohne Ziel und Verschlüsselung); Sichern, Zurückspielen und Aufräumen löst die KI nie aus – Zustimmungskarte, danach lehnt der Knopf während des KI-Schritts ab",
+        "State": "umgesetzt",
+        "Test": "T0821cSichern_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-BACKUP-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Jetzt sichern (Sichern)",
+      "Neuesten Stand prüfen (Sichern)",
+      "Stand öffnen … (Stände)",
+      "Alte Stände aufräumen … (Stände)",
+      "Neuer Auftrag (Aufträge)",
+      "Auftrag aus der Liste (Aufträge)",
+      "Protokoll (CSV) (Exportieren)",
+      "Inhaltsliste des geöffneten Stands (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/sicherung-duplicati-veeam.md",
+    "ReaSummary": "Vorbild-Analyse Sicherung & Wiederherstellen: Duplicati, Veeam Agent, Macrium Reflect, Kopia, restic (Clean-Room)",
+    "Ui": [
+      "Sicherungsaufträge mit Ständen, Prüfen und Zurückspielen (wie Duplicati)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Sicherung & Wiederherstellen"
+    ],
+    "Tests": [
+      "T-0821c (STUDIO-FILESYNC-01, STUDIO-BACKUP-01) ECHT: lokale KI (Ollama) – Filter vorschlagen und Sicherungsauftrag anlegen in den offenen Dokumenten (nur mit TRENDO_T0821C_ECHT)",
+      "T-0821c E2E Claude Sicherung: „Jetzt sichern“, „Ja, zurückspielen“ und „Ja, aufräumen“ – jede Karte nennt die Wirkung; Nein: Ziel und Quelle byte-gleich; auch nach Ja lehnt jeder Knopf während des KI-Schritts ab (ki.denied); die Person selbst löst genau diese Wirkung aus",
+      "T-0821c Lehre Kinderprofil: nur freigegebene Ordner – fremder Ordner für links/rechts, Quelle, Ziel oder Stand wird abgelehnt (rbac.denied); ein Paar, dessen Ordner nicht (mehr) freigegeben ist, wird nicht verglichen",
+      "T-0821c STUDIO-BACKUP-01 Adapter: Aufbewahrung durchrechnen – ein Jahr mit derselben Regel wie das Studio (letzte N, je Tag, je Monat), der neueste Stand bleibt; sichert nichts",
+      "T-0821c STUDIO-BACKUP-01 Fremdformat: ZIP-Stand mit 7-Zip geprüft („7z t“ ohne Fehler) und entpackt – jede Datei hat die SHA-256 der Inhaltsliste",
+      "T-0821c STUDIO-BACKUP-01 Fremdformat: ZIP-Stand mit tar.exe (Windows) gelistet und entpackt – Umlaute erhalten, jede Datei hat die SHA-256 der Inhaltsliste",
+      "T-0821c STUDIO-BACKUP-01 Sicherung (UI): Ordner und Ziel wählen → „Jetzt sichern“ legt ZIP mit Inhaltsliste an (Explorer-lesbar) → Prüfen → Öffnen → Datei wählen → Plan (vorhandene bleiben) → „ersetzen“ → Ja → Inhalt zurück, heutige Fassung im Papierkorb → Aufräumen mit Ja → Inhaltsliste als CSV",
+      "T-0821c STUDIO-BACKUP-01 Sicherung KI: „auftrag.anlegen“ – Vorschau ändert nichts, „Ja, behalten“ legt einen Auftrag ohne Ziel an (Quellen nur bekannte Ordner, EIN Rückgängig-Schritt); fremder Pfad und Änderung bestehender Aufträge werden abgelehnt (KI ersetzt)",
+      "T-0821c STUDIO-BACKUP-01 Sicherung Rechte: Kinderprofil darf Stände prüfen und öffnen; „Jetzt sichern“ und „Ja, zurückspielen“ lehnt der Rechte-Kern ab (rbac.denied), kein Stand entsteht, keine Datei ändert sich",
+      "T-0821c STUDIO-BACKUP-01 Sicherung verschlüsselt (UI): Passwortfeld, Stand „.zip.tsich“ ohne Klartext, falsches Passwort → klare Meldung, richtiges → Prüfen bestanden; das Passwort steht nirgends im Dokument"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.139",
+    "Shell": true,
+    "WarmMs": 32,
+    "WindowsOnly": []
   }
 ]

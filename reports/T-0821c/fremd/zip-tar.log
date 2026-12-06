@@ -1,0 +1,13 @@
+# T-0821c Fremdformat zip-tar – 2026-12-06 15:22:22 +01:00
+Stand stand-20261206-120000Z.zip: 3 Dateien, 44523 Bytes, SHA-256 d82affc26b55289ab949968004e12de10ff8ee95c3cfd7dbc06fb1a468c72384
+$ tar.exe -tf "C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-49424-6b156f96\t0821c-fremd-42556006\Ziel USB\Fotos - s1\stand-20261206-120000Z.zip"
+Exit 0
+daten/1/Gr��ere Datei/Zahlen.txt
+daten/1/Liste.csv
+daten/1/Urlaub/Strand ���.txt
+manifest.json
+$ tar.exe -xf "C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-49424-6b156f96\t0821c-fremd-42556006\Ziel USB\Fotos - s1\stand-20261206-120000Z.zip" -C C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-49424-6b156f96\t0821c-fremd-42556006\aus-tar
+Exit 0
+ok Größere Datei/Zahlen.txt: SHA-256 195c6d7fad7e016a21fca994197d4343fd7a1aef4b7321f9b00d26471a526bbc wie in der Inhaltsliste
+ok Liste.csv: SHA-256 c240dd6e09e4e9e9a4f0e41061881734c9e704c8aa4f38c30bdd2b3d0d6cbfe6 wie in der Inhaltsliste
+ok Urlaub/Strand äöü.txt: SHA-256 421fe167958813144ea3c75934d8b98614fec8e909b7773727562bdf4f57071d wie in der Inhaltsliste
