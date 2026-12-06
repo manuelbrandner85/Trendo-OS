@@ -42,6 +42,35 @@ if (Environment.GetEnvironmentVariable("TRENDO_LEISTE_AUDIT") is { Length: > 0 }
     Console.WriteLine($"OK {found.Count} Befunde in {cases} Fällen → {outPath}");
     return;
 }
+if (Environment.GetEnvironmentVariable("TRENDO_KOPF_AUDIT") is { Length: > 0 } kopfListe) // T-0820i: Kopfzeile der Programme mit echter Schrift – 1600 × 1000, „Professionell“, Vorlage mit dem längsten Namen
+{
+    string[] kopfKeys = kopfListe == "1"
+        ? [MainWindow.MahnKey, MainWindow.SpesenKey, MainWindow.PreisKey, MainWindow.FlyKey, MainWindow.VsKey, MainWindow.NlKey, MainWindow.SocialKey, MainWindow.PhotoKey, MainWindow.BookingKey]
+        : kopfListe.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var found = new List<string>(); var cases = 0;
+    var ar = Path.Combine(Path.GetTempPath(), "trendo-kopf-audit-" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(ar);
+    var us = UserSettings.Load(ar); us.SetupDone = true; us.ReduceMotion = true; us.ProjectsFolder = Path.Combine(ar, "Projekte"); us.Save(ar);
+    var kcore = new TrendoCore(ar, new InMemorySecretStore(), new NoopL());
+    var kwin = new MainWindow(kcore, new AppOptions(ar, null, 0, Isolated: true), new DefaultToolProbe()) { Width = 1600, Height = 1000, WindowState = Avalonia.Controls.WindowState.Normal };
+    kwin.Show();
+    void KSettle() { for (var i = 0; i < 30; i++) { Dispatcher.UIThread.RunJobs(); kwin.UpdateLayout(); Thread.Sleep(20); } }
+    kwin.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Profi);
+    foreach (var key in kopfKeys)
+    {
+        var tpl = MainWindow.Programs[key].Templates.Where(t => t.Id != "leer").OrderByDescending(t => t.Name.Length).Select(t => t.Id).FirstOrDefault() ?? "leer";
+        kwin.ProgramNew(key, tpl); kwin.Show(key); KSettle();
+        found.AddRange(kwin.HeadAudit($"{key} ({tpl}): "));
+        if (Environment.GetEnvironmentVariable("TRENDO_KOPF_BILD") is { Length: > 0 } kb) { Directory.CreateDirectory(kb); kwin.CaptureRenderedFrame()?.Save(Path.Combine(kb, key + ".png")); }
+        cases++;
+        kwin.ProgramClose(key, 0); KSettle();
+    }
+    kwin.Close();
+    try { Directory.Delete(ar, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.Error.WriteLine($"Prüfordner bleibt liegen ({ar}): {e.Message}"); }
+    File.WriteAllLines(outPath, found);
+    Console.WriteLine($"OK {found.Count} Befunde in {cases} Fällen → {outPath}");
+    return;
+}
 if (Environment.GetEnvironmentVariable("TRENDO_LOGO") is { Length: > 0 } logoDir) // Logo C „Gold-Orbit“: Emblem aus der Vorlage, PNGs und trendo.ico
 {
     Directory.CreateDirectory(logoDir);

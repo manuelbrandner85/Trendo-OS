@@ -125,6 +125,18 @@ public partial class MainWindow
         return null;
     }
 
+    /// <summary>T-0820i: Kopfzeile des offenen Programms (prog-band) auf abgeschnittene Texte prüfen – auch den kurzen Hinweis „Vorlage … geöffnet.“
+    /// (nur mit echter Schrift aussagekräftig, also im Render-Werkzeug). Menüköpfe mit Zugriffstaste (AccessText, „_Datei“) zählen nicht.</summary>
+    public List<string> HeadAudit(string label = "")
+    {
+        var bad = new List<string>();
+        if (ActivePageRoot?.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "prog-band" && AuditShown(b)) is not { } band) { bad.Add($"{label}Kopfzeile nicht gefunden"); return bad; }
+        if (!band.GetVisualDescendants().OfType<SelectableTextBlock>().Any(t => t.Name == "prog-msg" && AuditShown(t))) bad.Add($"{label}Hinweis in der Kopfzeile fehlt");
+        foreach (var t in band.GetVisualDescendants().OfType<TextBlock>().Where(t => t is not Avalonia.Controls.Primitives.AccessText))
+            if (TextCut(t)) bad.Add($"{label}„{t.Text}“ abgeschnitten ({t.Name ?? "Text"}, {t.Bounds.Width:0} px breit)");
+        return bad;
+    }
+
     /// <summary>Text gekürzt („…“), über die erlaubten Zeilen hinaus umbrochen oder ohne Umbruch breiter als sein Feld.</summary>
     internal static bool TextCut(TextBlock t)
     {

@@ -803,13 +803,37 @@ public partial class MainWindow
     /// stehen die hinteren Menüs unter „…“ – erreichbar mit Maus, Pfeiltasten und Alt+Buchstabe; nichts wird abgeschnitten.</summary>
     void MenuBarFitIn(Grid grid, Menu menuBar)
     {
+        // T-0820i (Sichtprüfung): Der Hinweis in Spalte 4 („Vorlage … geöffnet.“, Fehler) bekommt so viel Platz, dass er in höchstens zwei Zeilen
+        // ganz lesbar ist – früher zählte er nicht mit und bekam bei vielen Fachmenüs nur den Rest („Vorlage „Beispi…“). Reicht die Zeile nicht, wandern
+        // hintere Menüs unter „…“ (wie bei schmalem Fenster); ist der flüchtige Hinweis wieder weg, kommen sie zurück.
+        var note = grid.Children.OfType<SelectableTextBlock>().FirstOrDefault(c => c.Name == "prog-msg" && Grid.GetRow(c) == 0);
         void Fit()
         {
             if (grid.Bounds.Width <= 0) return;
             var others = grid.Children.Where(c => !ReferenceEquals(c, menuBar) && Grid.GetRow(c) == 0 && c.IsVisible && Grid.GetColumn(c) != 4).ToList();
-            MenuBarFit(menuBar, grid.Bounds.Width - others.Sum(c => c.DesiredSize.Width) - grid.ColumnSpacing * others.Count - 4);
+            var reserve = note is { IsVisible: true } ? HeadNoteWidth(note) + grid.ColumnSpacing : 0;
+            MenuBarFit(menuBar, grid.Bounds.Width - others.Sum(c => c.DesiredSize.Width) - grid.ColumnSpacing * others.Count - 4 - reserve);
         }
         grid.SizeChanged += (_, _) => Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background);
+        if (note is not null)
+            note.PropertyChanged += (_, e) => { if (e.Property == Visual.IsVisibleProperty) Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background); };
+    }
+
+    /// <summary>T-0820i: kleinste Breite, in der der Hinweis der Kopfzeile in höchstens <see cref="TextBlock.MaxLines"/> Zeilen ganz steht (höchstens 360 px).</summary>
+    static double HeadNoteWidth(SelectableTextBlock note)
+    {
+        TextBlock Probe() => new() { Text = note.Text, FontSize = note.FontSize, FontWeight = note.FontWeight, FontFamily = note.FontFamily, TextWrapping = TextWrapping.Wrap };
+        var one = Probe(); one.Measure(Size.Infinity);
+        var lines = Math.Max(1, note.MaxLines);
+        var maxH = one.DesiredSize.Height * lines + 1;
+        var width = Math.Min(360, Math.Ceiling(one.DesiredSize.Width / lines));
+        while (width < 360)
+        {
+            var p = Probe(); p.Measure(new Size(width, double.PositiveInfinity));
+            if (p.DesiredSize.Height <= maxH) break;
+            width += 8;
+        }
+        return Math.Min(360, Math.Ceiling(one.DesiredSize.Width) + 1) is var full && full < width ? full : width;
     }
 
     /// <summary>V-01: so lange steht ein flüchtiger Hinweis („Vorlage … geöffnet.“) in der Kopfzeile.</summary>
