@@ -190,6 +190,7 @@ public static class Terminbuchung
                 {
                     if (a < frueh) continue;
                     var e = a.AddMinutes(t.Dauer);
+                    if (!GibtEs(a, e)) continue; // T-0820k (W6): Tag der Zeitumstellung
                     DateTime bv = a.AddMinutes(-t.PufferVor), bn = e.AddMinutes(t.PufferNach);
                     if (busy.Any(x => x.Von < bn && x.Bis > bv)) continue;
                     res.Add(new Slot(a, e));
@@ -197,6 +198,17 @@ public static class Terminbuchung
             }
         }
         return res;
+    }
+
+    /// <summary>T-0820k (W6): Gibt es diese Zeitspanne in deutscher Zeit genau so? Nein, wenn Beginn oder Ende in der Sommerzeit-Lücke liegen (im März gibt es
+    /// 02:00 bis 02:59 nicht), wenn eine der Uhrzeiten im Oktober doppelt vorkommt (02:00 bis 02:59 zweimal – die Kundin wüsste nicht, welche gemeint ist)
+    /// oder wenn eine Umstellung mitten im Termin liegt (er wäre eine Stunde länger oder kürzer als angezeigt).</summary>
+    public static bool GibtEs(DateTime a, DateTime e)
+    {
+        var z = Ics.Berlin;
+        DateTime W(DateTime t) => DateTime.SpecifyKind(t, DateTimeKind.Unspecified);
+        if (z.IsInvalidTime(W(a)) || z.IsInvalidTime(W(e)) || z.IsAmbiguousTime(W(a)) || z.IsAmbiguousTime(W(e))) return false;
+        return TimeZoneInfo.ConvertTimeToUtc(W(e), z) - TimeZoneInfo.ConvertTimeToUtc(W(a), z) == e - a;
     }
 
     /// <summary>Buchung anlegen – nur in eine freie Zeit (sonst Satz, warum nicht).</summary>
@@ -261,7 +273,7 @@ public static class Terminbuchung
     public static string StatusName(string s) => s switch { "angefragt" => "angefragt", "bestaetigt" => "bestätigt", "abgesagt" => "abgesagt", _ => s };
 
     /// <summary>Alle Buchungen (nicht abgesagt) als ICS.</summary>
-    public static string IcsExport(BuchungsDaten s) => Ics.Export(s.Buchungen.Where(b => b.Status != "abgesagt").Select(b => Eintrag(s, b)));
+    public static string IcsExport(BuchungsDaten s) => Ics.Export(s.Buchungen.Where(b => b.Status != "abgesagt").Select(b => Eintrag(s, b)), null, Ics.Berlin); // T-0820k (W6): deutsche Zeit mit TZID
 
     /// <summary>ICS einlesen: Anfragen der Buchungsseite („Terminanfrage:“) werden Buchungen (angefragt), andere Termine belegte Zeiten.
     /// Doppelte (gleiche Zeit und Name bzw. gleicher Eintrag) werden übersprungen.</summary>
@@ -269,7 +281,7 @@ public static class Terminbuchung
     {
         if (!ics.Contains("BEGIN:VCALENDAR", StringComparison.Ordinal)) throw new InvalidDataException("Das ist keine Kalenderdatei (ICS).");
         int a = 0, f = 0; var hint = new List<string>();
-        foreach (var e in Ics.Import(ics))
+        foreach (var e in Ics.Import(ics, Ics.Berlin)) // T-0820k (W6): TZID und „Z“ werden in deutsche Zeit umgerechnet
         {
             if (e.Title.StartsWith("Terminanfrage", StringComparison.OrdinalIgnoreCase))
             {

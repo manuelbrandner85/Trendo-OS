@@ -55,7 +55,7 @@ public partial class MainWindow
         return t;
     }
 
-    static Control GsLabeled(string label, Control c) => new StackPanel { Spacing = 2, Margin = new Thickness(0, 0, 0, 4), Children = { new TextBlock { Text = label, Foreground = Muted, FontSize = 11 }, c } };
+    static Control GsLabeled(string label, Control c) => new StackPanel { Spacing = 2, Margin = new Thickness(0, 0, 0, 4), Children = { new TextBlock { Text = label, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap }, c } }; // T-0820k (K9): umbrechen statt abschneiden
 
     /// <summary>Umschalter oben (Bearbeiten, Vorschau …) im Stil der übrigen Programme.</summary>
     WrapPanel GsModes(string key, string prefix, string[] modes, int mode, Action<int> set)

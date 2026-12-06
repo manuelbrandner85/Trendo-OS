@@ -32,6 +32,7 @@ public static class BuchungsSeite
         {
             ["anbieter"] = s.Anbieter, ["email"] = s.Email, ["hinweis"] = s.Hinweis,
             ["stand"] = jetzt.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture), ["typen"] = typen,
+            ["zeitzone"] = Sys.Ics.BerlinId, // T-0820k (W6): alle Zeiten der Seite sind deutsche Zeit
         };
     }
 
@@ -45,6 +46,7 @@ public static class BuchungsSeite
         sb.Append("<meta name=\"robots\" content=\"noindex\">\n<title>").Append(H(title)).Append("</title>\n<style>\n").Append(Css).Append("</style>\n</head>\n<body>\n<main>\n");
         sb.Append("<h1 id=\"titel\">").Append(H(title)).Append("</h1>\n");
         sb.Append("<p class=\"stand\">Freie Zeiten, Stand ").Append(H(jetzt.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture))).Append(" Uhr. Deine Anfrage ist erst gebucht, wenn sie bestätigt wird.</p>\n");
+        sb.Append("<p class=\"stand\" id=\"zeitzone\">Alle Uhrzeiten in deutscher Zeit (MEZ/MESZ, Zeitzone Europe/Berlin).</p>\n"); // T-0820k (W6)
         sb.Append("<section aria-labelledby=\"h-typ\"><h2 id=\"h-typ\">1. Was möchtest du buchen?</h2><div id=\"typen\" class=\"liste\"></div></section>\n");
         sb.Append("<section aria-labelledby=\"h-tag\"><h2 id=\"h-tag\">2. Tag und Uhrzeit</h2><div id=\"tage\" class=\"tage\"></div><div id=\"zeiten\" class=\"zeiten\" aria-live=\"polite\"></div></section>\n");
         sb.Append("<section aria-labelledby=\"h-du\"><h2 id=\"h-du\">3. Deine Angaben</h2>\n<form id=\"form\" novalidate>\n");
@@ -105,13 +107,16 @@ tage.forEach(function(d){c.appendChild(knopf(datum(d),null,tag===d,function(){ta
 if(tag){var z=$('zeiten');typ.zeiten.filter(function(x){return x.indexOf(tag)===0}).forEach(function(x){z.appendChild(knopf(x.split('T')[1],null,zeit===x,function(){zeit=x;alles()}))})}}
 function zeigeWahl(){$('wahl').textContent=zeit?('Gewählt: '+typ.name+', '+datum(zeit)+' um '+zeit.split('T')[1]+' Uhr'):'Noch keine Zeit gewählt.'}
 function alles(){zeigeTypen();zeigeTage();zeigeWahl()}
-function esc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
-function ics(){var a=zeit.replace(/[-:]/g,'')+'00';var s=new Date(zeit.replace('T',' ').replace(/-/g,'/'));s=new Date(s.getTime()+typ.dauer*60000);
-var e=s.getFullYear()+d2(s.getMonth()+1)+d2(s.getDate())+'T'+d2(s.getHours())+d2(s.getMinutes())+'00';var now=new Date();
+function esc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n').replace(/\r/g,'')}
+function fold(l){var o='',n=0,max=75;for(var ch of l){var c=ch.codePointAt(0),b=c<128?1:c<2048?2:c<65536?3:4;if(n+b>max){o+='\r\n ';n=0;max=74}o+=ch;n+=b}return o}
+var VTZ=['BEGIN:VTIMEZONE','TZID:Europe/Berlin','BEGIN:DAYLIGHT','TZOFFSETFROM:+0100','TZOFFSETTO:+0200','TZNAME:CEST','DTSTART:19700329T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','END:DAYLIGHT',
+'BEGIN:STANDARD','TZOFFSETFROM:+0200','TZOFFSETTO:+0100','TZNAME:CET','DTSTART:19701025T030000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','END:STANDARD','END:VTIMEZONE'];
+function ics(){var a=zeit.replace(/[-:]/g,'')+'00';var p=zeit.split(/[-T:]/);var s=new Date(Date.UTC(+p[0],+p[1]-1,+p[2],+p[3],+p[4])+typ.dauer*60000);
+var e=s.getUTCFullYear()+d2(s.getUTCMonth()+1)+d2(s.getUTCDate())+'T'+d2(s.getUTCHours())+d2(s.getUTCMinutes())+'00';var now=new Date();
 var st=now.getUTCFullYear()+d2(now.getUTCMonth()+1)+d2(now.getUTCDate())+'T'+d2(now.getUTCHours())+d2(now.getUTCMinutes())+d2(now.getUTCSeconds())+'Z';
 var desc='Name: '+$('name').value.trim()+'\nE-Mail: '+$('email').value.trim()+'\nTelefon: '+$('telefon').value.trim()+'\nTyp: '+typ.id+($('notiz').value.trim()?'\nNotiz: '+$('notiz').value.trim():'');
-return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Terminanfrage//DE','METHOD:REQUEST','BEGIN:VEVENT','UID:anfrage-'+Date.now()+'-'+Math.floor(Math.random()*1e6),'DTSTAMP:'+st,'DTSTART:'+a,'DTEND:'+e,
-'SUMMARY:'+esc('Terminanfrage: '+typ.name+' – '+$('name').value.trim()),'DESCRIPTION:'+esc(desc),(typ.ort?'LOCATION:'+esc(typ.ort):null),'END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')+'\r\n'}
+return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Terminanfrage//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH'].concat(VTZ,['BEGIN:VEVENT','UID:anfrage-'+Date.now()+'-'+Math.floor(Math.random()*1e6),'DTSTAMP:'+st,'DTSTART;TZID=Europe/Berlin:'+a,'DTEND;TZID=Europe/Berlin:'+e,
+'SUMMARY:'+esc('Terminanfrage: '+typ.name+' – '+$('name').value.trim()),'DESCRIPTION:'+esc(desc),(typ.ort?'LOCATION:'+esc(typ.ort):null),'END:VEVENT','END:VCALENDAR']).filter(Boolean).map(fold).join('\r\n')+'\r\n'}
 function pruefe(){var m=$('meldung');if(!zeit){m.textContent='Bitte zuerst Tag und Uhrzeit wählen.';return false}
 if(!$('name').value.trim()){m.textContent='Bitte deinen Namen eintragen.';$('name').focus();return false}
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim())){m.textContent='Bitte eine gültige E-Mail-Adresse eintragen.';$('email').focus();return false}m.textContent='';return true}

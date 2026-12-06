@@ -49,6 +49,9 @@ public sealed class SpesenReise
     public string Fahrzeug { get; set; } = "pkw";
     /// <summary>Je Reisetag die gestellten Mahlzeiten, z. B. ["", "FM", "F"].</summary>
     public List<string> Mahlzeiten { get; set; } = [];
+    /// <summary>T-0820k (W4): mit Übernachtung außerhalb der Wohnung. Ältere Dokumente ohne das Feld gelten als „mit“ (bisheriges Verhalten).
+    /// Ohne Übernachtung über Mitternacht gibt es nur einmal die kleine Pauschale (§ 9 Abs. 4a Satz 3 Nr. 3 Halbsatz 2 EStG).</summary>
+    public bool MitUebernachtung { get; set; } = true;
 }
 
 /// <summary>Pauschalen mit Stand und Quelle (einstellbar).</summary>
@@ -72,6 +75,10 @@ public sealed class SpesenBuch
     public SpesenSaetze Saetze { get; set; } = new();
     public List<SpesenBeleg> Belege { get; set; } = [];
     public List<SpesenReise> Reisen { get; set; } = [];
+    /// <summary>T-0820k (W5): Gegen welches Konto privat Ausgelegtes und die Pauschalen gebucht werden: „verbindlichkeit“ (Erstattung an die Person) oder „privateinlage“.</summary>
+    public string Auslage { get; set; } = "verbindlichkeit";
+    /// <summary>Eigenes Konto dafür; leer = Vorschlag nach Kontenrahmen (<see cref="Spesen.AuslageVorschlag"/>).</summary>
+    public string AuslageKonto { get; set; } = "";
 }
 
 public sealed record VerpflegungsTag(DateOnly Tag, double Stunden, decimal Pauschale, decimal Kuerzung, string Gestellt)
@@ -123,13 +130,20 @@ public static partial class Spesen
         if ((bis - von).TotalDays > 92) throw new ArgumentException("Eine Reise darf höchstens drei Monate dauern (Dreimonatsfrist).");
         var res = new List<VerpflegungsTag>();
         var tage = (DateOnly.FromDateTime(bis).DayNumber - DateOnly.FromDateTime(von).DayNumber) + 1;
+        if (tage > 2 && !r.MitUebernachtung) throw new ArgumentException("Eine Reise über mehr als zwei Kalendertage hat mindestens eine Übernachtung – bitte „mit Übernachtung“ ankreuzen.");
+        // T-0820k (W4): über Mitternacht ohne Übernachtung (§ 9 Abs. 4a Satz 3 Nr. 3 Halbsatz 2 EStG) – einmal 14 €, wenn insgesamt mehr als 8 Stunden,
+        // für den Kalendertag mit dem größeren Teil der Abwesenheit
+        var ohneNacht = tage == 2 && !r.MitUebernachtung;
+        var ersterTagStd = (DateOnly.FromDateTime(von).AddDays(1).ToDateTime(TimeOnly.MinValue) - von).TotalHours;
+        var pauschalTag = ohneNacht ? (ersterTagStd >= (bis - von).TotalHours - ersterTagStd ? 0 : 1) : -1;
         for (var i = 0; i < tage; i++)
         {
             var tag = DateOnly.FromDateTime(von).AddDays(i);
             var start = i == 0 ? von : tag.ToDateTime(TimeOnly.MinValue);
             var ende = i == tage - 1 ? bis : tag.AddDays(1).ToDateTime(TimeOnly.MinValue);
             var std = (ende - start).TotalHours;
-            decimal p = tage == 1 ? (std > 8 ? s.Tag8 : 0) : i == 0 || i == tage - 1 ? s.Tag8 : s.Tag24;
+            decimal p = ohneNacht ? (i == pauschalTag && (bis - von).TotalHours > 8 ? s.Tag8 : 0)
+                : tage == 1 ? (std > 8 ? s.Tag8 : 0) : i == 0 || i == tage - 1 ? s.Tag8 : s.Tag24;
             var g = (i < r.Mahlzeiten.Count ? r.Mahlzeiten[i] : "").ToUpperInvariant();
             var k = p == 0 ? 0 : Math.Round(s.Tag24 * ((g.Contains('F') ? s.KuerzungFrueh : 0) + (g.Contains('M') ? s.KuerzungMahlzeit : 0) + (g.Contains('A') ? s.KuerzungMahlzeit : 0)) / 100m, 2);
             res.Add(new(tag, Math.Round(std, 2), p, Math.Min(p, k), string.Concat(g.Where("FMA".Contains).Distinct())));
@@ -278,6 +292,50 @@ public static partial class Spesen
             if (r.Km > 0) sb.Append(string.Join(";", "Fahrt", ExportZelle.Csv(ZeitText(r.Beginn)), ExportZelle.Csv(r.Zweck), "Fahrtkosten", "Pauschale", Fahrt(r, b.Saetze).ToString("0.00", De), "0", Fahrt(r, b.Saetze).ToString("0.00", De), "0,00", ExportZelle.Csv($"{BizJson.Num(r.Km)} km × {(r.Fahrzeug == "pkw" ? b.Saetze.KmPkw : b.Saetze.KmMotor).ToString("0.00", De)} €"))).Append("\r\n");
         }
         return sb.ToString();
+    }
+
+    // ---------- DATEV (T-0820k, W5) ----------
+    public static readonly (string Id, string Name)[] AuslageArten =
+    [
+        ("verbindlichkeit", "Erstattung an die Person (Lohn- und Gehaltsverrechnung)"),
+        ("privateinlage", "Privateinlage (Inhaberin oder Inhaber zahlt privat)"),
+    ];
+    public const string AuslageStand = "06.12.2026";
+
+    /// <summary>Vorschlag für das Gegenkonto von privat Ausgelegtem nach Kontenrahmen (Stand <see cref="AuslageStand"/>, mit der Steuerberatung abstimmen):
+    /// SKR 03 1755 Lohn- und Gehaltsverrechnung bzw. 1890 Privateinlagen; SKR 04 3790 bzw. 2180.</summary>
+    public static string AuslageVorschlag(string art, string kontenrahmen)
+    {
+        var skr04 = (kontenrahmen ?? "").Replace(" ", "").Contains("SKR04", StringComparison.OrdinalIgnoreCase);
+        return art == "privateinlage" ? (skr04 ? "2180" : "1890") : (skr04 ? "3790" : "1755");
+    }
+    public static string AuslageKontoVon(SpesenBuch b, DatevKonten k) => b.AuslageKonto.Trim().Length > 0 ? b.AuslageKonto.Trim() : AuslageVorschlag(b.Auslage, k.Kontenrahmen);
+
+    /// <summary>Buchungen für den DATEV-Stapel mit dem richtigen Geldkonto: vom Firmenkonto bezahlte Belege gegen das Bankkonto, privat ausgelegte Belege
+    /// und alle Pauschalen (Verpflegung, Kilometer) gegen das Konto für Auslagen. Was sich nicht buchen lässt, steht in <c>Fehler</c> – nichts fällt still weg.</summary>
+    public static (List<(Entry Buchung, string Geldkonto)> Zeilen, List<string> Fehler) DatevZeilen(SpesenBuch b, DatevKonten k)
+    {
+        static string Geld(string kat) => kat switch { "Reisekosten" or "Übernachtung" or "Fahrtkosten" => "Fahrt", "Büromaterial" or "Porto" or "Telefon & Internet" or "Fachliteratur" => "Büro", "Software" => "Software", "Werbung" => "Werbung", _ => "Sonstiges" };
+        var zeilen = new List<(Entry, string)>(); var fehler = new List<string>();
+        var auslage = AuslageKontoVon(b, k);
+        if (!Regex.IsMatch(auslage, @"^\d{4,8}$")) fehler.Add($"Das Konto für privat Ausgelegtes („{auslage}“) ist keine Kontonummer – bitte rechts unter „DATEV“ eintragen.");
+        foreach (var x in b.Belege)
+        {
+            var name = $"{BizJson.TextOf(x.Datum)} {x.Haendler}".Trim();
+            if (x.Brutto <= 0 || BizJson.Datum(x.Datum) is null) { fehler.Add($"Beleg „{(name.Length > 0 ? name : "ohne Angaben")}“: Betrag oder Datum fehlt."); continue; }
+            zeilen.Add((new Entry(BizJson.Datum(x.Datum)!.Value, $"Beleg {x.Haendler} ({x.Kategorie})".Trim(), -x.Brutto, Geld(x.Kategorie), x.Satz), x.Zahlart == "privat ausgelegt" ? auslage : k.Bank));
+        }
+        foreach (var r in b.Reisen)
+        {
+            try
+            {
+                var s = Reise(b, r); var tag = s.Tage[0].Tag;
+                if (s.Verpflegung > 0) zeilen.Add((new Entry(tag, $"Verpflegungspauschale {r.Zweck}".Trim(), -s.Verpflegung, "Fahrt", 0), auslage));
+                if (s.Fahrt > 0) zeilen.Add((new Entry(tag, $"Kilometerpauschale {BizJson.Num(r.Km)} km {r.Zweck}".Trim(), -s.Fahrt, "Fahrt", 0), auslage));
+            }
+            catch (Exception e) when (e is FormatException or ArgumentException) { fehler.Add($"Reise „{(r.Zweck.Length > 0 ? r.Zweck : "ohne Zweck")}“: {e.Message}"); }
+        }
+        return (zeilen, fehler);
     }
 
     /// <summary>Für den vorhandenen DATEV-Weg (<see cref="Datev"/>) und die Auswertung von „Geld“: jede Ausgabe als Buchung (negativ). Kategorien auf die Konten von „Geld“ abgebildet.</summary>

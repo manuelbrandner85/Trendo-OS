@@ -215,7 +215,7 @@ public partial class MainWindow
         ],
         FirstStep = new("Beispielwerte eintragen", "Trag Material, Arbeitszeit und Zuschläge links ein – oder starte mit Beispielwerten und ersetze sie. Das Schema und die Gewinnschwelle rechnen sofort mit.",
             d => PrBeispielwerte(d), d => PrAktiv(d) is { Material: 0, Stunden: 0 }),
-        Workspace = PrWorkspace,
+        Workspace = PrWorkspace, DataCheck = d => PrBuch(d), // T-0820k (K5)
         Properties = PrProperties,
         Status = d =>
         {

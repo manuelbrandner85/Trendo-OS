@@ -14,15 +14,26 @@ namespace Trendo.Core.Business;
 // PDF und XRechnung (vorhandener ERechnung-Kern mit ZUGFeRD-csharp), Status offen/bezahlt/überfällig. Nutzt dieselben Daten wie „Geld & Rechnungen“ (SPEC-11):
 // Rechnungsnummern RE-JJJJ-NNN im selben Kreis, Zahlungseingänge im selben Haushaltsbuch (Ledger). Keine Steuerberatung.
 
-/// <summary>JSON-Hilfe für die Business-Studios (camelCase, Fehler = leeres Objekt).</summary>
+/// <summary>T-0820k (K5): Gespeicherte Daten passen nicht zum Programm (z. B. Text, wo eine Zahl stehen muss). Die Datei bleibt unverändert;
+/// die Oberfläche meldet das und bietet eine Sicherungskopie an, statt still mit leeren Daten weiterzumachen und beim nächsten Speichern alles zu überschreiben.</summary>
+public sealed class BizDatenException(string message, Exception? inner = null) : IOException(message, inner); // IOException: wird überall gemeldet, wo Dateifehler gemeldet werden (InvalidDataException ist versiegelt)
+
+/// <summary>JSON-Hilfe für die Business-Studios (camelCase). Fehlt der Datensatz (null), gibt es ein leeres Objekt;
+/// passt er nicht, gibt es seit T-0820k (K5) eine <see cref="BizDatenException"/> statt still leerer Daten.</summary>
 public static class BizJson
 {
     static readonly JsonSerializerOptions O = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     public static JsonObject To<T>(T value) => JsonSerializer.SerializeToNode(value, O)!.AsObject();
     public static T From<T>(JsonNode? n) where T : new()
     {
-        if (n is not JsonObject o) return new();
-        try { return o.Deserialize<T>(O) ?? new(); } catch (JsonException) { return new(); }
+        if (n is null) return new();
+        if (n is not JsonObject o) throw new BizDatenException("Die gespeicherten Daten sind kein Datensatz dieses Programms. Trendo hat nichts überschrieben.");
+        try { return o.Deserialize<T>(O) ?? new(); }
+        catch (JsonException e)
+        {
+            throw new BizDatenException("Die gespeicherten Daten passen nicht zu diesem Programm" + (e.Path is { Length: > 1 } p ? $" (Feld {p.TrimStart('$', '.')})" : "") +
+                ". Trendo hat nichts überschrieben.", e);
+        }
     }
     public static T Clone<T>(T value) where T : new() => From<T>(To(value));
 
@@ -537,7 +548,7 @@ public sealed class Nummernkreis(string dataRoot)
     }
 
     public List<Vorgang> Abgelegt() =>
-        Directory.Exists(Archiv) ? [.. Directory.GetFiles(Archiv, "*.json").Select(f => { try { return BizJson.From<Vorgang>(JsonNode.Parse(File.ReadAllText(f))); } catch (JsonException) { return null; } }).OfType<Vorgang>().Where(v => !v.Entwurf)] : [];
+        Directory.Exists(Archiv) ? [.. Directory.GetFiles(Archiv, "*.json").Select(f => { try { return BizJson.From<Vorgang>(JsonNode.Parse(File.ReadAllText(f))); } catch (Exception e) when (e is JsonException or BizDatenException) { return null; } }).OfType<Vorgang>().Where(v => !v.Entwurf)] : [];
 }
 
 /// <summary>T-0694: Das Rechnungsbuch von „Geld“ (Meine Firma, Kunden, Artikel, Belege samt Entwürfen) als eine Datei unter finanzen/rechnungsbuch.json.
@@ -553,7 +564,25 @@ public sealed class RechnungsBuchStore(string dataRoot)
         var (text, note) = SichereDatei.Lesen(Datei);
         Wiederhergestellt = note;
         if (text is null) return new RechnungsBuch();
-        return RechnungsBuch.FromJson(JsonNode.Parse(text));
+        try { return RechnungsBuch.FromJson(JsonNode.Parse(text)); }
+        catch (BizDatenException e)
+        {
+            // T-0820k (K5): nicht still leer weitermachen (das nächste Speichern hätte alles überschrieben) – Original als Sicherungskopie daneben legen,
+            // die letzte passende Sicherung (.bak) zurückholen oder ehrlich sagen, dass es keine gibt
+            var kopie = Path.Combine(Path.GetDirectoryName(Datei)!, Path.GetFileNameWithoutExtension(Datei) + ".unpassend-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + Path.GetExtension(Datei));
+            File.Copy(Datei, kopie, false);
+            if (File.Exists(Datei + ".bak"))
+                try
+                {
+                    var bak = File.ReadAllText(Datei + ".bak"); var b = RechnungsBuch.FromJson(JsonNode.Parse(bak));
+                    AtomicFile.WriteAllText(Datei, bak);
+                    Wiederhergestellt = $"„{Path.GetFileName(Datei)}“ passte nicht zu Trendo ({e.Message}) – der letzte gesicherte Stand wurde zurückgeholt. Das Original liegt als Sicherungskopie „{Path.GetFileName(kopie)}“ daneben.";
+                    return b;
+                }
+                catch (Exception be) when (be is JsonException or BizDatenException) { }
+            throw new BizDatenException($"„{Path.GetFileName(Datei)}“ passt nicht zu Trendo und es gibt keinen passenden gesicherten Stand. {e.Message} " +
+                $"Eine Sicherungskopie liegt als „{Path.GetFileName(kopie)}“ daneben.", e);
+        }
     }
 
     public void Speichern(RechnungsBuch b) => SichereDatei.Schreiben(Datei, b.ToJson().ToJsonString(new JsonSerializerOptions { WriteIndented = true }));

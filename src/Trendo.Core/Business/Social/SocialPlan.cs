@@ -72,9 +72,10 @@ public static class SocialPlan
     /// <summary>Kanäle mit Grenzen (Abruf 06.12.2026). „offiziell“ = Hilfe- oder Entwicklerseite des Anbieters gelesen; „Sekundärquelle“ = nicht offiziell bestätigt.</summary>
     public static readonly IReadOnlyList<Kanal> Kanaele =
     [
-        new("instagram", "Instagram", 2200, 30, 0, 0,
+        new("instagram", "Instagram", 2200, 5, 0, 0,
             [new("ig-quadrat", "Quadrat 1080 × 1080", 1080, 1080, 0.8, 1.91), new("ig-hoch", "Hochformat 4:5 1080 × 1350", 1080, 1350, 0.8, 1.91), new("ig-story", "Story 9:16 1080 × 1920", 1080, 1920, 0.5625, 0.5625)],
-            "offiziell: Instagram Graph API (Bildunterschrift 2200 Zeichen, 30 Hashtags, Feed 4:5 bis 1,91:1); Pixelmaße 1080 × 1350/1920 Sekundärquelle", Stand),
+            "Bildunterschrift 2200 Zeichen und Feed 4:5 bis 1,91:1 offiziell (Instagram Graph API); höchstens 5 Hashtags seit Dezember 2025 laut Instagram-Chef Adam Mosseri, " +
+            "gelesen in der Sekundärquelle Yahoo Nachrichten/COMPUTER BILD vom 19.12.2025 (vorher 30); Pixelmaße 1080 × 1350/1920 Sekundärquelle", Stand), // T-0820k (K3)
         new("facebook", "Facebook-Seite", 63206, 0, 0, 0,
             [new("fb-hoch", "Hochformat 4:5 1080 × 1350", 1080, 1350, 0.5, 1.91), new("fb-quadrat", "Quadrat 1080 × 1080", 1080, 1080, 0.5, 1.91)],
             "Sekundärquelle (Textgrenze 63.206 und Bildmaß nicht offiziell bestätigt)", Stand),
@@ -83,7 +84,8 @@ public static class SocialPlan
             "offiziell: LinkedIn-Hilfe (Beitrag 3000 Zeichen, Bild 1200 × 627); Quadrat Sekundärquelle", Stand),
         new("x", "X", 280, 0, 0, 23,
             [new("x-quer", "Quer 16:9 1600 × 900", 1600, 900, 0.75, 2.0)],
-            "offiziell laut Hilfe-Auszug (280 Zeichen, Links zählen 23, Bilder 2:1 bis 3:4 ungekürzt); 1600 × 900 Sekundärquelle", Stand),
+            "offiziell: docs.x.com „Counting characters“ und twitter-text config v3 (280 gewichtete Zeichen; Emoji und CJK zählen 2, Links 23; Text in NFC); " +
+            "Bilder 2:1 bis 3:4 laut Hilfe-Auszug; 1600 × 900 Sekundärquelle", Stand), // T-0820k (K2)
         new("tiktok", "TikTok", 2200, 0, 0, 0,
             [new("tt-hoch", "Hochformat 9:16 1080 × 1920", 1080, 1920, 0.5625, 0.5625)],
             "offiziell: TikTok Content Posting API (Video-Beschreibung 2200 Zeichen); 1080 × 1920 Sekundärquelle", Stand),
@@ -177,16 +179,52 @@ public static class SocialPlan
     static readonly Regex UrlRx = new(@"https?://[^\s]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex TagRx = new(@"(?<![\p{L}\p{N}_#&])#([\p{L}\p{N}_]+)", RegexOptions.CultureInvariant);
 
-    /// <summary>Zeichen, wie der Kanal sie zählt: sichtbare Zeichen (Emoji und Umlaute je eins), Links zählen beim Kanal ggf. pauschal.</summary>
+    /// <summary>T-0820k (K2): Quelle der gewichteten Zählung bei X (Abruf 06.12.2026).</summary>
+    public const string XZaehlungQuelle = "docs.x.com/resources/fundamentals/counting-characters und github.com/twitter/twitter-text config/v3.json";
+
+    // twitter-text v3: Gewicht 100 (= 1 Zeichen) für diese Codepunkt-Bereiche, sonst 200 (= 2 Zeichen); Emoji (auch Folgen mit ZWJ) zählen als Ganzes 2.
+    static readonly (int Von, int Bis)[] XEinfach = [(0, 4351), (8192, 8205), (8208, 8223), (8242, 8247)];
+
+    /// <summary>Zeichen, wie der Kanal sie zählt: sichtbare Zeichen (Emoji und Umlaute je eins), Links zählen beim Kanal ggf. pauschal.
+    /// T-0820k (K2): X zählt gewichtet – lateinische Schrift 1, CJK und andere Schriften 2, jedes Emoji 2, Links 23, nach NFC-Normalisierung.</summary>
     public static int Zeichen(string text, Kanal k)
     {
         text ??= "";
+        if (k.Id == "x") return XGewichtet(text, k.LinkZaehltAls);
         if (k.LinkZaehltAls > 0)
         {
             var n = 0; var rest = UrlRx.Replace(text, m => { n++; return ""; });
             return new StringInfo(rest).LengthInTextElements + n * k.LinkZaehltAls;
         }
         return new StringInfo(text).LengthInTextElements;
+    }
+
+    /// <summary>T-0820k (K2): gewichtete Länge wie bei X (twitter-text v3).</summary>
+    public static int XGewichtet(string text, int linkZaehltAls = 23)
+    {
+        var t = (text ?? "").Normalize(System.Text.NormalizationForm.FormC);
+        var links = 0; t = UrlRx.Replace(t, m => { links++; return ""; });
+        var n = links * linkZaehltAls;
+        var e = StringInfo.GetTextElementEnumerator(t);
+        while (e.MoveNext())
+        {
+            var g = (string)e.Current;
+            if (IstEmoji(g)) { n += 2; continue; }
+            foreach (var r in g.EnumerateRunes()) n += XEinfach.Any(b => r.Value >= b.Von && r.Value <= b.Bis) ? 1 : 2;
+        }
+        return n;
+    }
+
+    /// <summary>Ein Schriftzeichen-Block ist ein Emoji, wenn er ein Bildzeichen enthält (Emoji-Bereiche), mit Variante 16 (U+FE0F) oder als Tastenkappe/Flagge.</summary>
+    static bool IstEmoji(string g)
+    {
+        foreach (var r in g.EnumerateRunes())
+        {
+            var c = r.Value;
+            if (c is >= 0x1F000 and <= 0x1FAFF || c is >= 0x2600 and <= 0x27BF || c is 0xFE0F or 0x20E3 || c is >= 0x2B00 and <= 0x2BFF || c is 0x203C or 0x2049 or 0x2122 or 0x2139 || c is >= 0x2194 and <= 0x21AA || c is >= 0x231A and <= 0x23FF || c is >= 0x25AA and <= 0x25FE || c is 0x3030 or 0x303D or 0x3297 or 0x3299 || c is 0xA9 or 0xAE)
+                return c is not (0xA9 or 0xAE) || g.Contains((char)0xFE0F); // © und ® ohne Emoji-Variante sind Text
+        }
+        return false;
     }
 
     public static IReadOnlyList<string> HashtagsIn(string text) => [.. TagRx.Matches(text ?? "").Select(m => "#" + m.Groups[1].Value).Distinct(StringComparer.OrdinalIgnoreCase)];
@@ -370,6 +408,9 @@ public static class SocialPlan
             try
             {
                 var b = new Beitrag { Id = BizJson.NewId("b"), Titel = ExportZelle.Zurueck(G(ct)), Text = ExportZelle.Zurueck(G(cx)), Bild = ExportZelle.Zurueck(G(cb)), Notiz = ExportZelle.Zurueck(G(cn)), Herkunft = "csv" }; // T-0820i: eigenes Entschärfungs-Apostroph fällt beim Einlesen weg
+                // T-0820k (W3): Bildpfad aus fremder CSV nur als lokales Bild – kein Netzwerkpfad, kein „..“, keine .exe/.lnk/.bat; sonst Zeile mit Grund überspringen
+                if (b.Bild.Length > 0)
+                    b.Bild = SichererPfad.Grund(b.Bild, SichererPfad.BildEndungen, out var bildVoll) is { } bildGrund ? throw new FormatException($"Bild „{b.Bild}“ nicht übernommen: {bildGrund}") : bildVoll;
                 foreach (var k in Regex.Split(G(ck), @"[,;|/]+").Select(x => x.Trim()).Where(x => x.Length > 0))
                     b.Kanaele.Add(Kanaele.FirstOrDefault(x => x.Id.Equals(k, StringComparison.OrdinalIgnoreCase) || x.Name.Equals(k, StringComparison.OrdinalIgnoreCase))?.Id ?? throw new FormatException($"unbekannter Kanal „{k}“"));
                 if (G(cd).Length > 0) b.Zeit = ZeitLesen(G(cd) + " " + (G(cu).Length > 0 ? G(cu) : "09:00"));

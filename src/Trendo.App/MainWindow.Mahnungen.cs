@@ -326,7 +326,7 @@ public partial class MainWindow
         ],
         FirstStep = new("Überfällige Rechnungen aus „Geld“ holen", "Trendo übernimmt die überfälligen Rechnungen aus dem Programm „Geld“. Posten lassen sich auch von Hand anlegen oder als Liste (CSV) hierher ziehen.",
             d => MnAusGeld(d), d => MnBuch(d).Faelle.Count == 0),
-        Workspace = MnWorkspace,
+        Workspace = MnWorkspace, DataCheck = d => MnBuch(d), // T-0820k (K5)
         Properties = MnProperties,
         Status = d =>
         {
@@ -387,7 +387,7 @@ public partial class MainWindow
         left.Children.Add(MnNeuFormular(d));
 
         var right = sel is null ? (Control)P("Wähle links einen Posten.", Muted) : MnDetail(d, b, sel, heute);
-        var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), ColumnDefinitions = new ColumnDefinitions("320,12,*"), Margin = new Thickness(4, 0, 10, 4) };
+        var grid = new Grid { Name = "mn-work", RowDefinitions = new RowDefinitions("Auto,*"), ColumnDefinitions = new ColumnDefinitions("320,12,*"), Margin = new Thickness(4, 0, 10, 4) };
         Grid.SetColumnSpan(kopf, 3); grid.Children.Add(kopf);
         var lc = GeldKarte(new ScrollViewer { Content = left, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto }, "mn-liste-karte");
         Grid.SetRow(lc, 1); grid.Children.Add(lc);

@@ -224,9 +224,22 @@ public static class Datev
     }
 
     /// <summary>Buchungsstapel eines Jahres als Text. Storno-Buchungen und ihre Ursprungsbuchung bleiben enthalten (beide Richtungen), damit nichts fehlt.</summary>
-    public static string Stapel(IEnumerable<Entry> all, int jahr, DatevKonten k, DateTime? erzeugt = null)
+    public static string Stapel(IEnumerable<Entry> all, int jahr, DatevKonten k, DateTime? erzeugt = null) => Stapel(all.Select(e => (e, k.Bank)), jahr, k, erzeugt);
+
+    /// <summary>T-0820k (W5): Berater- und Mandantennummer vor dem Export prüfen. Berater 1001 bis 9999999, Mandant 1 bis 99999 (DATEV-Format). null = in Ordnung.</summary>
+    public static string? KopfFehler(DatevKonten k)
     {
-        var list = all.Where(e => e.Date.Year == jahr && e.Amount != 0).OrderBy(e => e.Date).ToList();
+        var ok = int.TryParse(k.Berater.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var b) && b is >= 1001 and <= 9_999_999;
+        var okM = int.TryParse(k.Mandant.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var m) && m is >= 1 and <= 99_999;
+        if (ok && okM) return null;
+        return (ok ? "" : "Die Beraternummer fehlt oder ist ungültig (1001 bis 9999999). ") + (okM ? "" : "Die Mandantennummer fehlt oder ist ungültig (1 bis 99999). ")
+            + "Beide Nummern bekommst du von deiner Steuerberatung – sonst lehnt DATEV den Stapel ab.";
+    }
+
+    /// <summary>Buchungsstapel mit eigenem Geldkonto je Buchung (z. B. Bank oder Verrechnungskonto für privat Ausgelegtes).</summary>
+    public static string Stapel(IEnumerable<(Entry Buchung, string Geldkonto)> zeilen, int jahr, DatevKonten k, DateTime? erzeugt = null)
+    {
+        var list = zeilen.Where(z => z.Buchung.Date.Year == jahr && z.Buchung.Amount != 0).OrderBy(z => z.Buchung.Date).ToList();
         var now = erzeugt ?? DateTime.Now;
         int berater = int.TryParse(k.Berater.Trim(), out var bn) ? bn : 0, mandant = int.TryParse(k.Mandant.Trim(), out var mn) ? mn : 0;
         var sb = new StringBuilder();
@@ -235,25 +248,27 @@ public static class Datev
             berater.ToString(CultureInfo.InvariantCulture), mandant.ToString(CultureInfo.InvariantCulture), $"{jahr}0101", k.Sachkontenlaenge.ToString(CultureInfo.InvariantCulture), $"{jahr}0101", $"{jahr}1231",
             Q("Trendo Geld " + jahr), Q(""), "1", "0", "0", Q("EUR"), "", "", "", "", "", "", "", "", "")).Append("\r\n");
         sb.Append(string.Join(";", Spalten)).Append("\r\n");
-        foreach (var e in list)
+        foreach (var (e, geldkonto) in list)
         {
             var gegen = k.Gegenkonto(e);
             var text = e.Text.Length > 60 ? e.Text[..60] : e.Text;
             // Geldkonto im Soll bei Einnahme, im Haben bei Ausgabe; der Umsatz steht immer ohne Vorzeichen
-            sb.Append(string.Join(";", Math.Abs(e.Amount).ToString("0.00", De), Q(e.Amount > 0 ? "S" : "H"), Q("EUR"), "", "", "", k.Bank, gegen, Q(Bu(e, gegen, k)),
+            sb.Append(string.Join(";", Math.Abs(e.Amount).ToString("0.00", De), Q(e.Amount > 0 ? "S" : "H"), Q("EUR"), "", "", "", geldkonto, gegen, Q(Bu(e, gegen, k)),
                 e.Date.ToString("ddMM", CultureInfo.InvariantCulture), Q(Beleg(e.Text)), Q(""), "", Q(text))).Append("\r\n");
         }
         return sb.ToString();
     }
 
     /// <summary>Datei schreiben (Windows-1252, wie DATEV es erwartet); Name nach DATEV-Gewohnheit „EXTF_Buchungsstapel_JJJJ.csv“.</summary>
-    public static string Schreiben(IEnumerable<Entry> all, int jahr, DatevKonten k, string folder)
+    public static string Schreiben(IEnumerable<Entry> all, int jahr, DatevKonten k, string folder) => Schreiben(all.Select(e => (e, k.Bank)), jahr, k, folder);
+
+    public static string Schreiben(IEnumerable<(Entry Buchung, string Geldkonto)> zeilen, int jahr, DatevKonten k, string folder)
     {
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, $"EXTF_Buchungsstapel_{jahr}.csv");
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         var enc = Encoding.GetEncoding(1252, new EncoderReplacementFallback("?"), new DecoderReplacementFallback("?"));
-        AtomicFile.WriteAllBytes(path, enc.GetBytes(Stapel(all, jahr, k)));
+        AtomicFile.WriteAllBytes(path, enc.GetBytes(Stapel(zeilen, jahr, k)));
         return path;
     }
 }

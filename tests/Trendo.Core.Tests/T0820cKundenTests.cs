@@ -32,8 +32,11 @@ public class T0820c_Social
         var f = SocialPlan.Pruefen(b);
         Assert.Contains(f, x => x.Fehler && x.Text.StartsWith("X: 281 von höchstens 280"));
         Assert.Contains(f, x => x.Fehler && x.Text.Contains("Titel hat 101 Zeichen"));
-        var tags = new Beitrag { Text = string.Join(" ", Enumerable.Range(1, 31).Select(i => "#t" + i)), Kanaele = ["instagram"] };
-        Assert.Contains(SocialPlan.Pruefen(tags), x => x.Fehler && x.Text.Contains("31 Hashtags, erlaubt sind 30"));
+        // T-0820k (K3): Instagram erlaubt seit Dezember 2025 höchstens 5 Hashtags (vorher 30) – 6 sind ein Fehler, 31 erst recht
+        var tags = new Beitrag { Text = string.Join(" ", Enumerable.Range(1, 6).Select(i => "#t" + i)), Kanaele = ["instagram"] };
+        Assert.Contains(SocialPlan.Pruefen(tags), x => x.Fehler && x.Text.Contains("6 Hashtags, erlaubt sind 5"));
+        var viele = new Beitrag { Text = string.Join(" ", Enumerable.Range(1, 31).Select(i => "#t" + i)), Kanaele = ["instagram"] };
+        Assert.Contains(SocialPlan.Pruefen(viele), x => x.Fehler && x.Text.Contains("31 Hashtags, erlaubt sind 5"));
         Assert.DoesNotContain(SocialPlan.Pruefen(new Beitrag { Text = "kurz", Kanaele = ["x"] }), x => x.Fehler);
         // Bildformat: 3:1-Bild passt nicht zu Instagram (höchstens 1,91:1), ist aber nur ein Hinweis
         Assert.Contains(SocialPlan.Pruefen(new Beitrag { Text = "a", Kanaele = ["instagram"] }, (3000, 1000)), x => !x.Fehler && x.Text.Contains("passt nicht"));

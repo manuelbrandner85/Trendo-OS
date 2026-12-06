@@ -39,13 +39,22 @@ public static partial class Newsletter
         ["bloecke"] = new JsonArray(), ["textEigen"] = false, ["textfassung"] = "",
     };
 
+    /// <summary>T-0820k (W1): Block-Kennungen nur aus Buchstaben, Ziffern, „_“ und „-“ (1 bis 40 Zeichen). Sie stehen im Dateinamen der Bilder (Path.Combine),
+    /// in der Content-ID und in „filename=“ der .eml – Pfadteile, Anführungszeichen oder Zeilenumbrüche aus einer fremden Datei kommen so nicht hinein.</summary>
+    [GeneratedRegex(@"^[A-Za-z0-9_-]{1,40}$")] private static partial Regex IdRx();
+    public static bool GueltigeId(string? id) => id is not null && IdRx().IsMatch(id);
+
+    /// <summary>Blöcke mit gültiger Kennung und bekannter Art. Blöcke mit ungültiger Kennung fallen hier heraus und meldet <see cref="Pruefen"/> als Fehler.</summary>
     public static List<Block> Bloecke(JsonObject d) => (d["bloecke"] as JsonArray ?? []).OfType<JsonObject>()
         .Select(o => new Block(Feld(o, "id"), Feld(o, "typ"), Feld(o, "titel"), Feld(o, "text"), Feld(o, "text2"), Feld(o, "knopf"), Feld(o, "link")) { Bild = Feld(o, "bild"), Alt = Feld(o, "alt") })
-        .Where(b => b.Id.Length > 0 && Arten.Any(a => a.Id == b.Typ)).ToList();
+        .Where(b => GueltigeId(b.Id) && Arten.Any(a => a.Id == b.Typ)).ToList();
+
+    static int UngueltigeIds(JsonObject d) => (d["bloecke"] as JsonArray ?? []).OfType<JsonObject>().Count(o => !GueltigeId(Feld(o, "id")));
 
     public static void Speichern(JsonObject d, IReadOnlyList<Block> l)
     {
         if (l.Count > MaxBloecke) throw new InvalidOperationException($"Höchstens {MaxBloecke} Blöcke je Newsletter.");
+        if (l.FirstOrDefault(b => !GueltigeId(b.Id)) is { } bad) throw new ArgumentException($"Die Block-Kennung „{bad.Id}“ ist ungültig – erlaubt sind Buchstaben, Ziffern, „_“ und „-“ (höchstens 40 Zeichen).");
         d["bloecke"] = new JsonArray([.. l.Select(b => (JsonNode)new JsonObject { ["id"] = b.Id, ["typ"] = b.Typ, ["titel"] = b.Titel, ["text"] = b.Text, ["text2"] = b.Text2, ["knopf"] = b.Knopf, ["link"] = b.Link, ["bild"] = b.Bild, ["alt"] = b.Alt })]);
     }
 
@@ -92,6 +101,7 @@ public static partial class Newsletter
         if (Abmeldelink(d) is null) r.Add(new("Fehler", "Abmeldelink fehlt oder ist ungültig (https://… oder mailto:…). Jeder Newsletter braucht eine einfache Abmeldung (Widerruf so einfach wie die Einwilligung, Art. 7 Abs. 3 DSGVO; Hinweis auf Widerspruch nach § 7 Abs. 3 UWG)."));
         if (Zeilen(Feld(d, "impressum")).Count < 2) r.Add(new("Fehler", "Impressum fehlt (Anbieter und Anschrift, je eine Zeile) – geschäftliche Newsletter brauchen es (§ 5 Digitale-Dienste-Gesetz)."));
         if (bl.Count == 0) r.Add(new("Fehler", "Der Newsletter hat noch keinen Block."));
+        if (UngueltigeIds(d) is > 0 and var n) r.Add(new("Fehler", $"{n} Block/Blöcke mit ungültiger Kennung (erlaubt: Buchstaben, Ziffern, „_“, „-“) – sie werden nicht ausgegeben. Bitte neu anlegen."));
         if (Kontrast(f.Schrift, f.Flaeche) < 4.5) r.Add(new("Fehler", $"Schrift auf der Fläche hat nur {Kontrast(f.Schrift, f.Flaeche):0.0}:1 Kontrast – mindestens 4,5:1 sind nötig."));
         foreach (var b in bl)
         {
@@ -227,9 +237,19 @@ public static partial class Newsletter
     public static string BildDatei(Block b) => "bild-" + b.Id + BildEndung(b.Bild);
     public static string ContentId(Block b) => b.Id + "@newsletter.trendo";
 
-    /// <summary>.html-Datei mit Bildern im Unterordner „&lt;Name&gt;-bilder“. Liefert alle geschriebenen Dateien.</summary>
+    /// <summary>T-0820k (W2): Ausgabe als Datei (.html, .eml) nur ohne Fehler aus <see cref="Pruefen"/> – sonst entstünde ein sendefertiger Newsletter
+    /// ohne Abmeldelink, Absender oder Impressum. Die Vorschau im Programm zeigt den Stand weiter.</summary>
+    public static void PruefeAusgabe(JsonObject d)
+    {
+        var fehler = Pruefen(d).Where(b => b.Stufe == "Fehler").ToList();
+        if (fehler.Count > 0)
+            throw new InvalidOperationException($"Noch nicht bereit zur Ausgabe – {fehler.Count} Fehler: {fehler[0].Text}" + (fehler.Count > 1 ? " Die übrigen stehen rechts unter „Prüfen“." : ""));
+    }
+
+    /// <summary>.html-Datei mit Bildern im Unterordner „&lt;Name&gt;-bilder“. Liefert alle geschriebenen Dateien. Nur ohne Fehler (<see cref="PruefeAusgabe"/>).</summary>
     public static IReadOnlyList<string> SchreibeHtml(JsonObject d, string datei)
     {
+        PruefeAusgabe(d);
         var name = Path.GetFileNameWithoutExtension(datei); var dir = Path.GetDirectoryName(Path.GetFullPath(datei))!;
         var bilder = Path.Combine(dir, name + "-bilder"); var res = new List<string>();
         var mitBild = Bloecke(d).Where(b => b.Typ == "bild" && VectorKit.DataUri(b.Bild) is not null).ToList();
@@ -248,25 +268,39 @@ public static partial class Newsletter
 
     // ---------- E-Mail (.eml) ----------
 
-    static string Kopf(string s) => s.All(c => c < 128) ? s : $"=?UTF-8?B?{Convert.ToBase64String(Encoding.UTF8.GetBytes(s))}?=";
+    /// <summary>T-0820k (W1): Kopfwerte immer einzeilig – CR und LF werden zu Leerzeichen, sonst ließen sich eigene Kopfzeilen (Bcc: …) einschleusen.</summary>
+    public static string Einzeilig(string? s) => Regex.Replace(s ?? "", @"[\r\n]+", " ").Trim();
+    /// <summary>Kopfwert nach RFC 2047 (K10): kodierte Wörter höchstens 75 Zeichen, gefaltet; ASCII bleibt lesbar. <paramref name="used"/> = Länge des Feldnamens.</summary>
+    static string Kopf(string s, int used) => MailMime.EncodeWord(Einzeilig(s), used);
     static string B64(byte[] b) => Convert.ToBase64String(b, Base64FormattingOptions.InsertLineBreaks);
 
     /// <summary>Entwurf als .eml (RFC 5322/2045): multipart/alternative aus Textfassung und HTML; mit Bildern das HTML in multipart/related mit Content-ID.
     /// „X-Unsent: 1“ öffnet ihn in Outlook/Thunderbird als Entwurf. Ohne Empfänger – den trägt die Person im Mailprogramm ein. Mit List-Unsubscribe.</summary>
     public static string Eml(JsonObject d, DateTimeOffset jetzt, string empfaenger = "")
     {
+        PruefeAusgabe(d); // W2: kein „X-Unsent“-Entwurf ohne Abmeldelink, Absender oder Impressum
+        var mail = Einzeilig(Feld(d, "absenderEmail"));
+        if (!MailCenter.ValidEmail(mail)) throw new InvalidOperationException("Absender: gültige E-Mail-Adresse fehlt."); // W1
+        var an = Einzeilig(empfaenger);
+        if (an.Length > 0 && an.Split(',', ';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault(a => !MailCenter.ValidEmail(a)) is { } falsch)
+            throw new ArgumentException($"„{falsch}“ ist keine gültige E-Mail-Adresse.");
         var b1 = "trendo-alt-" + Guid.NewGuid().ToString("N")[..16]; var b2 = "trendo-rel-" + Guid.NewGuid().ToString("N")[..16];
         var bilder = Bloecke(d).Where(b => b.Typ == "bild" && VectorKit.DataUri(b.Bild) is not null).ToList();
         var html = Html(d, b => VectorKit.DataUri(b.Bild) is null ? null : "cid:" + ContentId(b));
-        var von = Feld(d, "absenderName").Replace("\"", "'");
+        var von = Einzeilig(Feld(d, "absenderName")).Replace("\"", "'").Replace("\\", "/");
         var sb = new StringBuilder();
         sb.Append("X-Unsent: 1\r\n");
-        sb.Append($"From: {(von.Length > 0 ? $"{Kopf(von.Any(c => c >= 128) ? von : $"\"{von}\"")} " : "")}<{Feld(d, "absenderEmail")}>\r\n");
-        if (empfaenger.Trim().Length > 0) sb.Append($"To: {empfaenger.Trim()}\r\n");
-        sb.Append($"Subject: {Kopf(Feld(d, "betreff"))}\r\n");
+        sb.Append($"From: {(von.Length > 0 ? $"{(von.Any(c => c < 32 || c >= 127) ? Kopf(von, 6) : $"\"{von}\"")} " : "")}<{mail}>\r\n");
+        if (an.Length > 0) sb.Append($"To: {an}\r\n");
+        sb.Append($"Subject: {Kopf(Feld(d, "betreff"), 9)}\r\n");
         sb.Append($"Date: {jetzt.ToString("ddd, dd MMM yyyy HH:mm:ss ", System.Globalization.CultureInfo.InvariantCulture)}{(jetzt.Offset < TimeSpan.Zero ? "-" : "+")}{jetzt.Offset:hhmm}\r\n");
         sb.Append($"Message-ID: <{Guid.NewGuid():N}@newsletter.trendo>\r\n");
-        if (Abmeldelink(d) is { } ab) sb.Append($"List-Unsubscribe: <{ab}>\r\n");
+        if (Abmeldelink(d) is { } ab)
+        {
+            sb.Append($"List-Unsubscribe: <{Einzeilig(ab)}>\r\n");
+            // K10: Abmelden mit einem Klick (RFC 8058) – nur mit https-Adresse; die Gegenstelle muss einen POST mit „List-Unsubscribe=One-Click“ annehmen.
+            if (ab.StartsWith("https://", StringComparison.Ordinal)) sb.Append("List-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n");
+        }
         sb.Append("MIME-Version: 1.0\r\n");
         sb.Append($"Content-Type: multipart/alternative; boundary=\"{b1}\"\r\n\r\n");
         sb.Append($"--{b1}\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n{B64(Encoding.UTF8.GetBytes(Textfassung(d).Replace("\n", "\r\n")))}\r\n");

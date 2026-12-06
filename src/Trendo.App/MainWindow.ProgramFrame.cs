@@ -146,11 +146,21 @@ public partial class MainWindow
         return ("i", Brush.Parse("#3D3D3D"));
     }
 
+    /// <summary>T-0820k (K9): Programme mit dem Ergebnis rechts (Produktfotos: Nachher-Bild) bekommen die Benachrichtigungen unten links.
+    /// Gilt auch für schon sichtbare Benachrichtigungen, wenn man das Programm wechselt.</summary>
+    private void PlaceToasts()
+    {
+        var links = Programs.TryGetValue(CurrentView, out var tsp) && tsp.ToastLeft;
+        _toastHost.HorizontalAlignment = links ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        _toastHost.Margin = links ? new Thickness(18, 0, 0, 90) : new Thickness(0, 0, 18, 90);
+    }
+
     public void Toast(string text, params (string Label, Action Run)[] actions)
     {
         _osNotes.Insert(0, (DateTime.Now, text)); if (_osNotes.Count > 30) _osNotes.RemoveAt(_osNotes.Count - 1); // Mitteilungen (Windows/Mac/GNOME)
         OsNoteArrived(); // T-0816c2 (K1): Punkt an der Uhr sofort, nicht erst im 15-Sekunden-Takt
         if (OsDnd) return; // „Nicht stören“: nur in die Mitteilungen, kein Aufpoppen
+        PlaceToasts();
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Right };
         var t = new Border
         {

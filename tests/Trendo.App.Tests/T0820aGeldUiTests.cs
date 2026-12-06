@@ -313,6 +313,10 @@ public class T0820aGeld_Ui
             Assert.Contains("Tankstelle Beispiel Süd", txt); Assert.Contains("93,60", txt); Assert.Contains("50,40", txt);
             var csv = File.ReadAllText(Exportiere(w, SK, "csv"));
             Assert.Contains("Tankstelle Beispiel Süd", csv); Assert.Contains("312 km", csv);
+            // T-0820k (W5): ohne Berater- und Mandantennummer lehnt Trendo den Stapel ab (DATEV würde ihn auch ablehnen) – dann eintragen wie eine Person
+            RealClick(w, w.Find<Button>("prog-export-datev")); Settle();
+            Assert.Contains("Beraternummer", w.ProgramMessage(SK));
+            Tippe(w, "sp-datev-berater", "1001"); Tippe(w, "sp-datev-mandant", "1");
             var datev = Exportiere(w, SK, "datev");
             Assert.EndsWith("EXTF_Buchungsstapel_2026.csv", datev);
             var zeilen = File.ReadAllLines(datev, Encoding.Latin1);
@@ -322,7 +326,7 @@ public class T0820aGeld_Ui
         finally { w.PickOverride = null; MainWindow.SpesenWerkzeugOverride = null; MainWindow.GeldHeute = null; w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; mit Tesseract dieses PCs werden Betrag und Datum gelesen (sonst übersprungen)")]
+    [AvaloniaFact(DisplayName = "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; falscher Dateityp wird abgewiesen")]
     public void Spesen_foto_ocr()
     {
         var (w, _, root) = Ui.Open(); MainWindow.GeldHeute = Heute;
@@ -345,12 +349,26 @@ public class T0820aGeld_Ui
             Tap(w, "prog-cmd-sp-datei");
             for (var i = 0; i < 100 && !w.ProgramMessage(SK).Contains("Foto"); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
             Assert.Single(MainWindow.SpBuch(d).Belege); Assert.Contains("Foto", w.ProgramMessage(SK));
-            if (Tesseract() is not { } tess) { Assert.Skip("Übersprungen – Tesseract ist auf diesem PC nicht eingerichtet; geprüft wurde nur der Weg ohne Texterkennung."); return; }
+        }
+        finally { w.PickOverride = null; MainWindow.SpesenWerkzeugOverride = null; MainWindow.GeldHeute = null; w.Close(); }
+    }
+
+    // T-0820k: aus Spesen_foto_ocr ausgelagert – die Voraussetzung wird ganz am Anfang geprüft, damit ein Skip nichts anderes mit überspringt
+    [AvaloniaFact(DisplayName = "T-0820a Spesen: mit Tesseract dieses PCs werden Betrag und Datum vom Belegfoto gelesen (ohne Tesseract übersprungen)")]
+    public void Spesen_foto_ocr_tesseract()
+    {
+        if (Tesseract() is not { } tess) { Assert.Skip("Übersprungen – Tesseract ist auf diesem PC nicht eingerichtet (der Weg ohne Texterkennung steht im Test Spesen_foto_ocr)."); return; }
+        var (w, _, root) = Ui.Open(); MainWindow.GeldHeute = Heute;
+        try
+        {
+            var bon = Kassenbon(root);
+            var foto = Path.Combine(root, "Beleg Foto.png"); PdfView.SavePng(bon, 0, 200, foto);
             MainWindow.SpesenWerkzeugOverride = n => n == "tesseract" ? tess : null;
+            var d = Open(w, SK);
             w.PickOverride = _ => Task.FromResult<string[]?>([foto]);
             Tap(w, "prog-cmd-sp-datei");
-            for (var i = 0; i < 3000 && (MainWindow.SpBuch(d).Belege.Count < 2 || w.SpBusy > 0); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
-            var y = MainWindow.SpBuch(d).Belege[1];
+            for (var i = 0; i < 3000 && (MainWindow.SpBuch(d).Belege.Count < 1 || w.SpBusy > 0); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
+            var y = Assert.Single(MainWindow.SpBuch(d).Belege);
             Assert.True(y.Erkannt.Length > 20, w.ProgramMessage(SK));
             Assert.Equal(58.47m, y.Brutto); Assert.Equal("2026-11-05", y.Datum);
             Assert.Contains("Texterkennung", w.ProgramMessage(SK));

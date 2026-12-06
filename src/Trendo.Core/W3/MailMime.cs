@@ -32,6 +32,9 @@ public static partial class MailMime
 
     static bool Ascii(string s) => s.All(c => c is >= ' ' and < (char)127);
 
+    /// <summary>T-0820k (W1): Kopfwert auf eine Zeile – jede Folge aus CR und LF wird zu einem Leerzeichen.</summary>
+    public static string OneLine(string? s) => Regex.Replace(s ?? "", @"[\r\n]+", " ");
+
     /// <summary>Kopfzeilen-Wert kodieren (RFC 2047): reines ASCII bleibt, sonst Base64-Wörter mit höchstens 75 Zeichen, mit „CRLF Leerzeichen“ gefaltet.
     /// Zeichen werden nie mitten in einer UTF-8-Folge getrennt.</summary>
     public static string EncodeWord(string s, int firstLineUsed = 0)

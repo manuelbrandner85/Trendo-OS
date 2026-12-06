@@ -494,7 +494,7 @@ public partial class MainWindow
     private Control ArtWorkspace(ProgramDocument d)
     {
         var st = ArtModel(d);
-        var canvas = new PaintCanvas { Name = "art-canvas", State = st, Zoom = ArtZoom, Pan = ArtPan, ShowGrid = ArtGrid, Sym = ArtSym(d), Assist = ArtAssist(d), MinHeight = 300,
+        var canvas = new PaintCanvas { Name = "art-canvas", State = st, Zoom = ArtZoom, Pan = ArtPan, ShowGrid = ArtGrid, Sym = ArtSym(d), Assist = ArtAssist(d),
             Mode = ArtMode, BrushRadius = ArtSize / 2, SelPoly = ArtSelection(d), SelShape = ArtSelMode };
         ArtCanvasForTests = canvas;
         canvas.Selected = pts => ProgramRun(ArtKey, () => ArtSelect(d, pts));
@@ -567,9 +567,13 @@ public partial class MainWindow
                 ToolTip.SetTip(qs, "Farbe " + c + " – mehr Farben unter „Eigenschaften“"); qs.Click += (_, _) => { ArtUseColor(cc); Show(ArtKey); }; bar.Children.Add(qs);
             }
         }
+        // T-0820k: keine feste Mindesthöhe 300 mehr. Avalonia setzt ein Element, das größer als sein Platz ist, mittig – bei wenig Platz (kleines Fenster,
+        // volles Band in „Professionell“: Zeile nur 126 bis 170 px) ragte die Fläche nach oben unter die Optionsleiste (Lasso-Start traf deren Knöpfe) und
+        // nach unten aus der abgeschnittenen Arbeitsfläche. Eine Mindesthöhe an der Zeile verschob das nur eine Ebene höher (Grid unten abgeschnitten,
+        // Mitte der Fläche nicht mehr klickbar). Jetzt füllt die Fläche genau den Platz unter der Leiste; Zoom und Verschieben (Leertaste/Mausrad) bleiben.
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         grid.Children.Add(bar); Grid.SetRow(canvas, 1); grid.Children.Add(canvas);
-        bar.ZIndex = 1; // T-0733: bei wenig Höhe ragt die Malfläche (Mindesthöhe) in die Leiste – die Knöpfe bleiben trotzdem oben und anklickbar
+        bar.ZIndex = 1; // T-0733: Leiste bleibt oben; seit T-0820k ragt die Fläche nicht mehr in sie hinein
         return grid;
     }
 

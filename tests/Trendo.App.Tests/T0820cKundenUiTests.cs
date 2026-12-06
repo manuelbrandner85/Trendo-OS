@@ -44,6 +44,8 @@ public class T0820cKunden_Ui
     static string Exported(MainWindow w, string key, string export)
     {
         Tap(w, "prog-export-" + export);
+        // T-0820k (K6): Fotos werden im Hintergrund exportiert – warten, bis „Wird exportiert …“ durch das Ergebnis ersetzt ist (höchstens 60 s)
+        for (var i = 0; i < 3000 && w.ProgramMessage(key).StartsWith("Wird exportiert", StringComparison.Ordinal); i++) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
         var msg = w.ProgramMessage(key);
         Assert.StartsWith("Exportiert: ", msg);
         var f = msg["Exportiert: ".Length..].Trim();

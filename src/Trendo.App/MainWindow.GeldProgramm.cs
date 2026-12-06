@@ -97,7 +97,14 @@ public partial class MainWindow
         var top = new StackPanel { Name = "geld-kopf", Spacing = 8, Children = { head } };
         var root = new StackPanel { Name = "geld", Spacing = 8, Focusable = true, Children = { top } };
         if (Money.RecoveryNote() is { } note) { top.Children.Add(GeldHinweis("geld-wiederhergestellt", "⚠ " + note)); Money.RecoveryNoteSeen(); }
-        var store = GeldStore; var buch = store.Laden();
+        var store = GeldStore; RechnungsBuch buch;
+        try { buch = store.Laden(); }
+        catch (BizDatenException e)
+        {
+            // T-0820k (K5): Rechnungsbuch passt nicht – klare Meldung, nichts überschreiben (die Seite bleibt ohne Reiter, bis die Datei ersetzt ist)
+            top.Children.Add(GeldHinweis("geld-buch-unpassend", "⚠ " + e.Message + " Ersetze die Datei durch die Sicherungskopie oder einen früheren Stand und öffne „Geld“ dann neu."));
+            return root;
+        }
         if (store.Wiederhergestellt is { } n2) top.Children.Add(GeldHinweis("geld-buch-wiederhergestellt", "⚠ " + n2));
         if (_geldMsg.Length > 0) top.Children.Add(GeldHinweis("geld-msg", _geldMsg));
         // Alle Reiter werden gebaut, sichtbar ist einer – so finden Claude, Tests und Tastenkürzel jedes Feld. Die unsichtbaren liegen in einem eigenen Behälter vorn,

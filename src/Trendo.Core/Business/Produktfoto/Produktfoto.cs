@@ -155,8 +155,9 @@ public static class Produktfoto
         var n = 0;
         foreach (var f in files)
         {
-            var full = Path.GetFullPath(f);
-            if (!Endungen.Contains(Path.GetExtension(full).ToLowerInvariant())) throw new InvalidDataException($"„{Path.GetFileName(f)}“ ist kein Foto (JPG, PNG, WEBP, BMP).");
+            if (!Endungen.Contains(Path.GetExtension(f ?? "").ToLowerInvariant())) throw new InvalidDataException($"„{Path.GetFileName(f)}“ ist kein Foto (JPG, PNG, WEBP, BMP).");
+            // T-0820k (W3): nur Fotos auf diesem PC – kein Netzwerkpfad, kein Netzlaufwerk, kein „..“
+            if (SichererPfad.Grund(f, Endungen, out var full) is { } grund) throw new InvalidDataException($"„{Path.GetFileName(f)}“: {grund}");
             if (s.Bilder.Any(b => string.Equals(b.Quelle, full, StringComparison.OrdinalIgnoreCase))) continue;
             var p = new FotoPosten { Id = BizJson.NewId("p"), Quelle = full, Name = Path.GetFileNameWithoutExtension(full) };
             s.Bilder.Add(p); s.Auswahl = p.Id; n++;

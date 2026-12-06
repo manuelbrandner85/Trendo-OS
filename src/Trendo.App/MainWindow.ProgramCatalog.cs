@@ -94,6 +94,10 @@ public partial class MainWindow
                 WaveView => "Wellenform-Editor (Auswahl, Schnitt, Effekte – wie Audacity)", AvaloniaEdit.TextEditor => "Code-Editor (Dateibaum, Reiter, Farben je Sprache – wie VS Code)",
                 VectorEditor => "Vektor-Zeichenfläche (Formen, Raster, Hilfslinien)", // T-0820b: auch Logos & Marken, Animationen, Flyer & Visitenkarten
                 Grid { Name: "vs-work" } => "Abschnitts-Baukasten mit Vorschau Desktop und Handy (wie Webflow)", Grid { Name: "nl-work" } => "Block-Editor für E-Mails mit Vorschau hell, dunkel und Handy (wie Beefree)", // T-0820b
+                // T-0820k (W7): Arbeitsflächen der Business-Etappe T-0820i
+                Grid { Name: "mn-work" } => "Mahnliste mit Mahnstufen und Brief-Vorschau (wie lexoffice)", Grid { Name: "sp-work" } => "Belege und Reisen mit Beleg-Vorschau und Abrechnung (wie Candis)",
+                StackPanel { Name: "pr-work" } => "Preis-Rechner mit Varianten und Aufschlüsselung", StackPanel { Name: "soc-work" } => "Redaktionsplan (Woche/Monat, Beiträge, Ideen – wie Buffer)",
+                Grid { Name: "pf-work" } => "Foto-Stapel mit Vorher-Nachher-Vergleich", StackPanel { Name: "bk-work" } => "Wochenkalender mit freien Zeiten und Buchungsseite (wie Calendly)",
                 _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))

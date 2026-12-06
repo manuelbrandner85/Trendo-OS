@@ -2349,6 +2349,10 @@ spesen-programm (Dokument): prog-export-datev
 spesen-programm (Dokument): prog-level-einfach
 spesen-programm (Dokument): prog-level-erweitert
 spesen-programm (Dokument): prog-level-profi
+spesen-programm (Dokument): sp-auslage-art
+spesen-programm (Dokument): sp-auslage-konto
+spesen-programm (Dokument): sp-datev-berater
+spesen-programm (Dokument): sp-datev-mandant
 spesen-programm (Dokument): sp-kmmotor
 spesen-programm (Dokument): sp-kmpkw
 spesen-programm (Dokument): sp-person
@@ -2395,21 +2399,21 @@ newsletter-programm: prog-level-profi
 verkaufsseite-programm (Dokument): prog-level-einfach
 verkaufsseite-programm (Dokument): prog-level-erweitert
 verkaufsseite-programm (Dokument): prog-level-profi
-verkaufsseite-programm (Dokument): sp-anbieter
-verkaufsseite-programm (Dokument): sp-anschrift
-verkaufsseite-programm (Dokument): sp-axe-run
-verkaufsseite-programm (Dokument): sp-beschreibung
-verkaufsseite-programm (Dokument): sp-datenschutz
-verkaufsseite-programm (Dokument): sp-email
-verkaufsseite-programm (Dokument): sp-farbe-akzent
-verkaufsseite-programm (Dokument): sp-farbe-haupt
-verkaufsseite-programm (Dokument): sp-farbe-hintergrund
-verkaufsseite-programm (Dokument): sp-farbe-schrift
-verkaufsseite-programm (Dokument): sp-farben-logo
-verkaufsseite-programm (Dokument): sp-schrift
-verkaufsseite-programm (Dokument): sp-seitentitel
-verkaufsseite-programm (Dokument): sp-telefon
-verkaufsseite-programm (Dokument): sp-web
+verkaufsseite-programm (Dokument): vs-anbieter
+verkaufsseite-programm (Dokument): vs-anschrift
+verkaufsseite-programm (Dokument): vs-axe-run
+verkaufsseite-programm (Dokument): vs-beschreibung
+verkaufsseite-programm (Dokument): vs-datenschutz
+verkaufsseite-programm (Dokument): vs-email
+verkaufsseite-programm (Dokument): vs-farbe-akzent
+verkaufsseite-programm (Dokument): vs-farbe-haupt
+verkaufsseite-programm (Dokument): vs-farbe-hintergrund
+verkaufsseite-programm (Dokument): vs-farbe-schrift
+verkaufsseite-programm (Dokument): vs-farben-logo
+verkaufsseite-programm (Dokument): vs-schrift
+verkaufsseite-programm (Dokument): vs-seitentitel
+verkaufsseite-programm (Dokument): vs-telefon
+verkaufsseite-programm (Dokument): vs-web
 verkaufsseite-programm: prog-level-einfach
 verkaufsseite-programm: prog-level-erweitert
 verkaufsseite-programm: prog-level-profi

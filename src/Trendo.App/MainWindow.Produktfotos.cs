@@ -9,6 +9,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
 using Avalonia.Platform;
 using Trendo.Core;
+using Trendo.Core.Business;
 using Trendo.Core.Business.Produktfoto;
 using Trendo.Core.Programs;
 using Path = System.IO.Path;
@@ -46,11 +47,18 @@ public partial class MainWindow
     void PhotoChange(ProgramDocument d, string label, Action<FotoDaten> change) => PhotoChange(d, label, s => { change(s); return 0; });
     public static FotoPosten? PhotoSelected(ProgramDocument d) { var s = PhotoOf(d); return s.Bilder.FirstOrDefault(b => b.Id == s.Auswahl) ?? s.Bilder.FirstOrDefault(); }
 
-    string PhotoOutDir(FotoDaten s) => s.Ausgabe.Length > 0 ? s.Ausgabe : WorkFolder("Produktfotos");
+    /// <summary>T-0820k (W3): Ausgabeordner nur auf diesem PC – kein Netzwerkpfad, kein Netzlaufwerk, kein „..“ (das Dokument kann fremd sein).</summary>
+    string PhotoOutDir(FotoDaten s) => s.Ausgabe.Length == 0 ? WorkFolder("Produktfotos")
+        : SichererPfad.Grund(s.Ausgabe, null, out var voll) is { } grund ? throw new InvalidOperationException("Der Ausgabeordner geht nicht: " + grund + " Bitte unter „Ergebnis“ einen Ordner auf diesem PC wählen.") : voll;
+    /// <summary>Ausgabeordner für die Anzeige – wirft nie.</summary>
+    string PhotoOutDirText(FotoDaten s) => s.Ausgabe.Length == 0 ? WorkFolder("Produktfotos") : SichererPfad.LokalerOrdner(s.Ausgabe) ?? "(nicht erlaubt – bitte einen Ordner auf diesem PC wählen)";
+    /// <summary>T-0820k (W3): Original oder Ergebnis nur als lokales Bild lesen, zeichnen oder öffnen.</summary>
+    static string PhotoBild(string pfad, string was) =>
+        SichererPfad.Grund(pfad, SichererPfad.BildEndungen, out var voll) is { } grund ? throw new InvalidOperationException($"{was} öffnet Trendo nicht: {grund}") : voll;
     string PhotoModelPath(FreistellModell m) => Path.Combine(KiStore.PyPaths(KiRuntime.Objekte).Dir, m.Datei);
     /// <summary>Ist die gewählte Methode bereit? „rand“ immer; KI nur mit Laufzeit und geprüftem Modell.</summary>
     bool PhotoReady(string methode) => methode == "rand" || PhotoKiOverride is not null
-        || Freisteller.Of(methode) is { } m && KiStore.RuntimeReady(KiRuntime.Objekte) && File.Exists(PhotoModelPath(m)) && new FileInfo(PhotoModelPath(m)).Length == m.Bytes;
+        || Freisteller.Of(methode) is { } m && KiStore.RuntimeReady(KiRuntime.Objekte) && Freisteller.ModellGeprueft(PhotoModelPath(m), m); // T-0820k (K8): SHA-256, Cache je Dateistempel
 
     private void InitProduktfotos() => RegisterProgram(FachTabs, new ProgramSpec(PhotoKey, PhotoStudio, "Produktfotos für Shops")
     {
@@ -79,8 +87,8 @@ public partial class MainWindow
         ],
         Exports =
         [
-            new("png", "Gewähltes Foto als PNG", ".png", (d, f) => PhotoExport(d, f, "png")),
-            new("jpg", "Gewähltes Foto als JPG", ".jpg", (d, f) => PhotoExport(d, f, "jpg")),
+            new("png", "Gewähltes Foto als PNG", ".png", (d, f) => PhotoExport(d, f, "png")) { WriteAsync = (d, f) => PhotoExportAsync(d, f, "png") },
+            new("jpg", "Gewähltes Foto als JPG", ".jpg", (d, f) => PhotoExport(d, f, "jpg")) { WriteAsync = (d, f) => PhotoExportAsync(d, f, "jpg") },
         ],
         SimpleExports = 2,
         Menus = d =>
@@ -101,7 +109,8 @@ public partial class MainWindow
             : new ProgramBlocker("KI-Freisteller fehlt", "Einrichten", () => _ = PhotoSetup(d), Tip: "KI-Baustein „Objekte“ und das Modell einmalig in den Trendo-Werkzeugordner laden – ohne Einrichten geht „Einfarbiger Hintergrund“ ohne KI."),
         FirstStep = new("Fotos hinzufügen", "Wähle ein oder mehrere Produktfotos – oder zieh sie hierher. Danach den Shop wählen und „Alle verarbeiten“.",
             d => _ = PhotoPickFiles(d), d => PhotoOf(d).Bilder.Count == 0),
-        Workspace = PhotoWorkspace,
+        Workspace = PhotoWorkspace, DataCheck = d => PhotoOf(d), // T-0820k (K5)
+        ToastLeft = true, // T-0820k (K9): die Benachrichtigung verdeckt das Nachher-Bild nicht
         Properties = PhotoProperties,
         Status = d =>
         {
@@ -149,7 +158,14 @@ public partial class MainWindow
 
     async Task PhotoPickOutDir(ProgramDocument d)
     {
-        if (await PickFolderPath("Ausgabeordner für Produktfotos") is { } f) ProgramRun(PhotoKey, () => { PhotoChange(d, "Ausgabeordner", s => s.Ausgabe = f); _progMsg[PhotoKey] = "Ausgabeordner: " + f; });
+        if (await PickFolderPath("Ausgabeordner für Produktfotos") is { } f) ProgramRun(PhotoKey, () => PhotoSetOutDir(d, f));
+    }
+
+    /// <summary>Ausgabeordner setzen – nur ein Ordner auf diesem PC (T-0820k, W3).</summary>
+    public void PhotoSetOutDir(ProgramDocument d, string f)
+    {
+        if (SichererPfad.Grund(f, null, out var voll) is { } grund) throw new InvalidOperationException("Dieser Ausgabeordner geht nicht: " + grund);
+        PhotoChange(d, "Ausgabeordner", s => s.Ausgabe = voll); _progMsg[PhotoKey] = "Ausgabeordner: " + voll;
     }
 
     public void PhotoProcessAll(ProgramDocument d) => PhotoStart(d, PhotoOf(d).Bilder.Select(b => b.Id).ToList());
@@ -166,7 +182,9 @@ public partial class MainWindow
         _core.Audit.Append(CurrentPrincipal.Name, "produktfoto.verarbeiten", $"{ids.Count} fotos methode={e.Methode} vorgabe={e.Vorgabe}");
         PhotoRun = Task.Run(async () =>
         {
-            var ok = 0; var bad = 0;
+            var ok = 0; var bad = 0; var fertig = false;
+            try
+            {
             foreach (var id in ids)
             {
                 var p = s.Bilder.FirstOrDefault(b => b.Id == id); if (p is null) continue;
@@ -189,13 +207,20 @@ public partial class MainWindow
                     if (IsShowing(PhotoKey)) Show(PhotoKey);
                 });
             }
-            _ui.Post(() =>
+            fertig = true;
+            }
+            finally
             {
-                _photoBusy = false;
-                _progMsg[PhotoKey] = $"Fertig: {ok} von {ok + bad} Fotos gespeichert und geprüft" + (bad > 0 ? $", {bad} mit Fehler (steht am Foto)." : ".") + $" Ordner: {dir}";
-                _core.Audit.Append(CurrentPrincipal.Name, "produktfoto.fertig", $"ok={ok} fehler={bad}");
-                if (IsShowing(PhotoKey)) Show(PhotoKey); else NotifyFileResult(_progMsg[PhotoKey]);
-            });
+                // T-0820k (K6): „läuft …“ endet immer – auch wenn der Lauf unerwartet abbricht; sonst blieben „Alle verarbeiten“ und F5 gesperrt
+                var (o, b, f) = (ok, bad, fertig);
+                _ui.Post(() =>
+                {
+                    _photoBusy = false;
+                    _progMsg[PhotoKey] = (f ? "Fertig: " : "Abgebrochen: ") + $"{o} von {(f ? o + b : ids.Count)} Fotos gespeichert und geprüft" + (b > 0 ? $", {b} mit Fehler (steht am Foto)." : ".") + $" Ordner: {dir}";
+                    _core.Audit.Append(CurrentPrincipal.Name, "produktfoto.fertig", $"ok={o} fehler={b}" + (f ? "" : " abgebrochen"));
+                    if (IsShowing(PhotoKey)) Show(PhotoKey); else NotifyFileResult(_progMsg[PhotoKey]);
+                });
+            }
         });
     }
 
@@ -207,7 +232,8 @@ public partial class MainWindow
         var sw = Stopwatch.StartNew();
         var v = Produktfoto.Wirksam(e);
         if (formatOverride is { } fo) v = v with { Format = fo };
-        var foto = await Task.Run(() => ProduktfotoSkia.Laden(p.Quelle)).ConfigureAwait(false);
+        var quelle = PhotoBild(p.Quelle, "Dieses Original"); // T-0820k (W3)
+        var foto = await Task.Run(() => ProduktfotoSkia.Laden(quelle)).ConfigureAwait(false);
         byte[] maske;
         if (e.Methode == "rand") maske = Produktfoto.MaskeAusRand(foto, Math.Clamp(e.Toleranz, 0, 255));
         else maske = await PhotoKiMaskAsync(foto, e.Methode).ConfigureAwait(false);
@@ -229,6 +255,9 @@ public partial class MainWindow
         {
             var bild = Path.Combine(work, "foto.png"); var maske = Path.Combine(work, "maske.png");
             await File.WriteAllBytesAsync(bild, ProduktfotoSkia.Kodieren(foto, "png")).ConfigureAwait(false);
+            // T-0820k (K8): vor jeder Nutzung prüfen – eine ausgetauschte oder beschädigte Modelldatei wird nicht ausgeführt
+            if (PhotoKiOverride is null && !Freisteller.ModellGeprueft(PhotoModelPath(m), m))
+                throw new InvalidOperationException($"Das Modell „{m.Name}“ stimmt nicht mit der geprüften Fassung überein (SHA-256). Bitte unter „Modell laden“ neu laden.");
             var args = Freisteller.Args(PhotoModelPath(m), m.Art, bild, maske);
             Cli.Result r;
             if (PhotoKiOverride is { } o) r = o(args);
@@ -255,17 +284,46 @@ public partial class MainWindow
         s.CopyTo(o);
     }
 
-    /// <summary>Export des gewählten Fotos in die vorgeschlagene Datei (PNG oder JPG) – mit Prüfung.</summary>
+    /// <summary>Export des gewählten Fotos in die vorgeschlagene Datei (PNG oder JPG) – mit Prüfung. Synchron nur für Claude und die Export-Wächter;
+    /// der Knopf nimmt <see cref="PhotoExportAsync"/> (T-0820k, K6: die Oberfläche hält nicht an).</summary>
     string PhotoExport(ProgramDocument d, string file, string format)
     {
         UserFile(file); // T-0764: Ziel wählt die Person
+        var (p, e) = PhotoExportPrep(d);
+        var r = Task.Run(() => PhotoProcessAsync(p, e, file, format)).GetAwaiter().GetResult();
+        PhotoExportTrack(d, p, file, r.Befunde);
+        return file;
+    }
+
+    /// <summary>Export über den Knopf: rechnet im Hintergrund, die Oberfläche bleibt bedienbar; „läuft …“ endet immer (finally).</summary>
+    public async Task<string> PhotoExportAsync(ProgramDocument d, string file, string format)
+    {
+        UserFile(file); // T-0764: Ziel wählt die Person
+        var (p, e) = PhotoExportPrep(d);
+        if (_photoBusy) throw new InvalidOperationException("Die Verarbeitung läuft schon – bitte warten, bis sie fertig ist.");
+        _photoBusy = true; if (IsShowing(PhotoKey)) Show(PhotoKey);
+        try
+        {
+            var r = await Task.Run(() => PhotoProcessAsync(p, e, file, format));
+            PhotoExportTrack(d, p, file, r.Befunde);
+            return file;
+        }
+        finally { _photoBusy = false; }
+    }
+
+    (FotoPosten P, FotoEinstellung E) PhotoExportPrep(ProgramDocument d)
+    {
+        // Zielprüfung (UserFile) macht der Aufrufer, damit der T-0764-Wächter sie im Rumpf sieht
         var p = PhotoSelected(d) ?? throw new InvalidOperationException("Erst ein Foto in den Stapel legen.");
         var e = PhotoOf(d).Einstellung;
         if (!PhotoReady(e.Methode)) throw new InvalidOperationException("Der KI-Freisteller ist noch nicht eingerichtet – „Einrichten“ oder „Einfarbiger Hintergrund“ wählen.");
-        var r = Task.Run(() => PhotoProcessAsync(p, e, file, format)).GetAwaiter().GetResult();
-        var fehler = r.Befunde.Where(x => x.Fehler).ToList();
+        return (p, e);
+    }
+
+    void PhotoExportTrack(ProgramDocument d, FotoPosten p, string file, IReadOnlyList<FotoBefund> befunde)
+    {
+        var fehler = befunde.Where(x => x.Fehler).ToList();
         d.Track(x => { var cur = Produktfoto.Lesen(x); if (cur.Bilder.FirstOrDefault(b => b.Id == p.Id) is { } c) { c.Status = fehler.Count == 0 ? "fertig" : "fehler"; c.Ergebnis = file; c.Meldung = fehler.Count == 0 ? "Exportiert, Prüfung bestanden." : "Exportiert, aber: " + string.Join(" ", fehler.Select(f => f.Text)); Produktfoto.Schreiben(x, cur); } });
-        return file;
     }
 
     /// <summary>KI-Freisteller einrichten (nach Klick): KI-Laufzeit „Objekte“ mit Freigabe, dann das Modell aus dem offiziellen Release nur mit passender Größe, MD5 und SHA-256.</summary>
@@ -290,16 +348,17 @@ public partial class MainWindow
 
     // ---------- Oberfläche ----------
 
+    /// <summary>Vorschaubild – T-0820k (W3): nur lokale Bilder, nichts aus dem Netz zeichnen.</summary>
     static Bitmap? PhotoThumb(string file, int width)
     {
-        try { if (!File.Exists(file)) return null; using var st = File.OpenRead(file); return Bitmap.DecodeToWidth(st, width, BitmapInterpolationMode.MediumQuality); }
+        try { if (SichererPfad.LokalesBild(file) is not { } ok || !File.Exists(ok)) return null; using var st = File.OpenRead(ok); return Bitmap.DecodeToWidth(st, width, BitmapInterpolationMode.MediumQuality); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NullReferenceException) { return null; }
     }
 
     Control PhotoWorkspace(ProgramDocument d)
     {
         var s = PhotoOf(d); var sel = PhotoSelected(d); var v = Produktfoto.Wirksam(s.Einstellung);
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("240,12,*"), Margin = new Thickness(Raster.A4, 0, Raster.A8, Raster.A4) };
+        var grid = new Grid { Name = "pf-work", ColumnDefinitions = new ColumnDefinitions("240,12,*"), Margin = new Thickness(Raster.A4, 0, Raster.A8, Raster.A4) };
 
         // Stapel
         var list = new StackPanel { Name = "pf-list", Spacing = Raster.A4, Children = { H($"Stapel ({s.Bilder.Count})", Schrift.Text) } };
@@ -322,7 +381,7 @@ public partial class MainWindow
             row.Click += (_, _) => { d.Data["auswahl"] = id; ProgramShowProperties(PhotoKey); Show(PhotoKey); };
             row.ContextMenu = BueroMenu(PhotoKey, $"pf-row-{n}-menu", () => d.Data["auswahl"] = id,
                 ("pf-ctx-one", "Dieses Foto verarbeiten", () => PhotoProcessOne(d), !_photoBusy),
-                ("pf-ctx-open", "Ergebnis öffnen", () => { var r = PhotoSelected(d)!.Ergebnis; if (!File.Exists(r)) throw new FileNotFoundException("Das Ergebnis gibt es nicht mehr.", r); if (!_opt.Isolated) Launch(r); }, p.Ergebnis.Length > 0),
+                ("pf-ctx-open", "Ergebnis öffnen", () => { var r = PhotoBild(PhotoSelected(d)!.Ergebnis, "Dieses Ergebnis"); if (!File.Exists(r)) throw new FileNotFoundException("Das Ergebnis gibt es nicht mehr.", r); if (!_opt.Isolated) Launch(r); }, p.Ergebnis.Length > 0),
                 ("-", "", () => { }, true),
                 ("pf-ctx-remove", "Aus dem Stapel nehmen", () => PhotoRemove(d), true));
             list.Children.Add(row);
@@ -352,7 +411,7 @@ public partial class MainWindow
         grid.Children.Add(Pos(KrCard(cmp, "pf-compare-card"), 2));
 
         var root = new StackPanel { Spacing = Raster.A12, Children = { grid,
-            P("Kein Foto verlässt diesen PC. Die Originale bleiben unverändert; Ergebnisse landen im Ausgabeordner: " + PhotoOutDir(s), Muted) } };
+            P("Kein Foto verlässt diesen PC. Die Originale bleiben unverändert; Ergebnisse landen im Ausgabeordner: " + PhotoOutDirText(s), Muted) } };
         BueroFileDrop(root, PhotoKey, BueroExt(Produktfoto.Endungen), "Fotos (JPG, PNG, WebP, BMP)", (dd, files) => PhotoAdd(dd, files));
         return root;
     }

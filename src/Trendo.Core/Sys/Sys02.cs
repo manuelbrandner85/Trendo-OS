@@ -399,42 +399,110 @@ public sealed record TodoItem(string Uid, string Title, DateTime? Due = null, bo
 
 public static class Ics
 {
-    static string Esc(string s) => s.Replace("\\", "\\\\").Replace(";", "\\;").Replace(",", "\\,").Replace("\r\n", "\\n").Replace("\n", "\\n");
+    // T-0820k (W6, K1): Zeitzone, Zeilenfaltung, Maskierung
+    // Ausgabe: Zeiten mit TZID=Europe/Berlin und VTIMEZONE, wenn dieser PC in deutscher Zeit läuft (Windows „W. Europe Standard Time“); sonst in UTC mit „Z“.
+    // Ohne Zeitzone („schwebende Zeit“) zeigte jedes fremde Kalenderprogramm die Termine in seiner eigenen Zeit – auf Reisen oder bei Kundschaft im Ausland falsch.
+    // Zeilen werden nach RFC 5545 bei 75 Oktetten gefaltet, ohne ein UTF-8-Zeichen zu teilen; ein einzelnes CR fällt weg; die UID wird maskiert.
+    // METHOD:PUBLISH (RFC 5546: Veröffentlichen ohne Einladung – REQUEST bräuchte ORGANIZER und ATTENDEE).
+    public const string BerlinId = "Europe/Berlin";
+
+    /// <summary>VTIMEZONE für Europe/Berlin (Sommerzeit letzter Sonntag im März 02:00 → 03:00, Ende letzter Sonntag im Oktober 03:00 → 02:00; gilt seit 1996).</summary>
+    public const string BerlinVTimezone = "BEGIN:VTIMEZONE\r\nTZID:Europe/Berlin\r\n"
+        + "BEGIN:DAYLIGHT\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\nTZNAME:CEST\r\nDTSTART:19700329T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU\r\nEND:DAYLIGHT\r\n"
+        + "BEGIN:STANDARD\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\nTZNAME:CET\r\nDTSTART:19701025T030000\r\nRRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU\r\nEND:STANDARD\r\n"
+        + "END:VTIMEZONE\r\n";
+
+    /// <summary>Deutsche Zeit (Europe/Berlin) – mit Ausweichname für Windows ohne IANA-Namen.</summary>
+    public static TimeZoneInfo Berlin { get; } = FindZone(BerlinId) ?? FindZone("W. Europe Standard Time") ?? TimeZoneInfo.Local;
+
+    static TimeZoneInfo? FindZone(string id)
+    {
+        try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
+        catch (Exception e) when (e is TimeZoneNotFoundException or InvalidTimeZoneException or ArgumentException) { return null; }
+    }
+
+    /// <summary>Läuft diese Zeitzone nach deutscher Zeit (gleicher IANA-Name oder Windows-Name, der auf Europe/Berlin abgebildet wird)?</summary>
+    public static bool IstBerlin(TimeZoneInfo z) =>
+        z.Id == BerlinId || (TimeZoneInfo.TryConvertWindowsIdToIanaId(z.Id, out var iana) && iana == BerlinId) || z.Id == Berlin.Id;
+
+    static string Esc(string s) => (s ?? "").Replace("\\", "\\\\").Replace(";", "\\;").Replace(",", "\\,").Replace("\r\n", "\\n").Replace("\n", "\\n").Replace("\r", "");
     static string Unesc(string s) => Regex.Replace(s, @"\\([\\;,nN])", m => m.Groups[1].Value is "n" or "N" ? "\n" : m.Groups[1].Value);
     static string Dt(DateTime d) => d.ToString("yyyyMMdd'T'HHmmss", CultureInfo.InvariantCulture);
     static string Day(DateTime d) => d.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
 
-    public static string Export(IEnumerable<CalEvent> events, IEnumerable<TodoItem>? todos = null)
+    /// <summary>Eine Inhaltszeile nach RFC 5545 Abschnitt 3.1 falten: höchstens 75 Oktette je Zeile, Fortsetzung mit CRLF und Leerzeichen; kein UTF-8-Zeichen
+    /// (auch kein Emoji aus zwei UTF-16-Teilen) wird getrennt.</summary>
+    public static string Fold(string line)
     {
-        var sb = new StringBuilder("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Kalender//DE\r\n"); // ohne Programmname (Vorgabe 2026-10-27)
-        foreach (var e in events)
+        line = (line ?? "").Replace("\r", "").Replace("\n", "");
+        if (Encoding.UTF8.GetByteCount(line) <= 75) return line + "\r\n";
+        var sb = new StringBuilder(); var used = 0; var limit = 75;
+        for (var i = 0; i < line.Length; i++)
         {
-            sb.Append("BEGIN:VEVENT\r\nUID:").Append(e.Uid).Append("\r\nDTSTAMP:").Append(DateTime.UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture)).Append("\r\n");
+            var n = char.IsHighSurrogate(line[i]) && i + 1 < line.Length && char.IsLowSurrogate(line[i + 1]) ? 2 : 1;
+            var bytes = Encoding.UTF8.GetByteCount(line.AsSpan(i, n));
+            if (used + bytes > limit) { sb.Append("\r\n "); used = 0; limit = 74; } // Fortsetzung: Leerzeichen + 74 Oktette
+            sb.Append(line, i, n); used += bytes; i += n - 1;
+        }
+        return sb.Append("\r\n").ToString();
+    }
+
+    public static string Export(IEnumerable<CalEvent> events, IEnumerable<TodoItem>? todos = null) => Export(events, todos, TimeZoneInfo.Local);
+
+    /// <summary>Kalender als ICS. <paramref name="zone"/>: Zeitzone, in der die Termine (Wanduhrzeit) gemeint sind.</summary>
+    public static string Export(IEnumerable<CalEvent> events, IEnumerable<TodoItem>? todos, TimeZoneInfo zone)
+    {
+        var list = events.ToList();
+        var berlin = IstBerlin(zone);
+        var sb = new StringBuilder("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Kalender//DE\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n"); // ohne Programmname (Vorgabe 2026-10-27)
+        if (berlin && list.Any(e => !e.AllDay)) sb.Append(BerlinVTimezone);
+        string Zeit(string name, DateTime t)
+        {
+            if (berlin) return Fold($"{name};TZID={BerlinId}:{Dt(t)}");
+            var w = DateTime.SpecifyKind(t, DateTimeKind.Unspecified);
+            if (zone.IsInvalidTime(w)) w = w.AddHours(1); // in der Sommerzeit-Lücke gibt es die Uhrzeit nicht – eine Stunde später wie Windows
+            return Fold($"{name}:{TimeZoneInfo.ConvertTimeToUtc(w, zone):yyyyMMdd'T'HHmmss'Z'}");
+        }
+        var stamp = DateTime.UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture);
+        foreach (var e in list)
+        {
+            sb.Append("BEGIN:VEVENT\r\n").Append(Fold("UID:" + Esc(e.Uid))).Append("DTSTAMP:").Append(stamp).Append("\r\n");
             if (e.AllDay) sb.Append("DTSTART;VALUE=DATE:").Append(Day(e.Start)).Append("\r\nDTEND;VALUE=DATE:").Append(Day(e.End)).Append("\r\n");
-            else sb.Append("DTSTART:").Append(Dt(e.Start)).Append("\r\nDTEND:").Append(Dt(e.End)).Append("\r\n");
-            sb.Append("SUMMARY:").Append(Esc(e.Title)).Append("\r\n");
-            if (e.Location.Length > 0) sb.Append("LOCATION:").Append(Esc(e.Location)).Append("\r\n");
-            if (e.Notes.Length > 0) sb.Append("DESCRIPTION:").Append(Esc(e.Notes)).Append("\r\n");
+            else sb.Append(Zeit("DTSTART", e.Start)).Append(Zeit("DTEND", e.End));
+            sb.Append(Fold("SUMMARY:" + Esc(e.Title)));
+            if (e.Location.Length > 0) sb.Append(Fold("LOCATION:" + Esc(e.Location)));
+            if (e.Notes.Length > 0) sb.Append(Fold("DESCRIPTION:" + Esc(e.Notes)));
             if (e.Repeat != Repeat.Keine) sb.Append("RRULE:FREQ=").Append(e.Repeat switch { Repeat.Taeglich => "DAILY", Repeat.Woechentlich => "WEEKLY", Repeat.Monatlich => "MONTHLY", _ => "YEARLY" }).Append("\r\n");
-            if (e.RemindMin >= 0) sb.Append("BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:").Append(Esc(e.Title)).Append("\r\nTRIGGER:-PT").Append(e.RemindMin).Append("M\r\nEND:VALARM\r\n");
+            if (e.RemindMin >= 0) sb.Append("BEGIN:VALARM\r\nACTION:DISPLAY\r\n").Append(Fold("DESCRIPTION:" + Esc(e.Title))).Append("TRIGGER:-PT").Append(e.RemindMin).Append("M\r\nEND:VALARM\r\n");
             sb.Append("END:VEVENT\r\n");
         }
         foreach (var t in todos ?? [])
         {
-            sb.Append("BEGIN:VTODO\r\nUID:").Append(t.Uid).Append("\r\nDTSTAMP:").Append(DateTime.UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture)).Append("\r\nSUMMARY:").Append(Esc(t.Title)).Append("\r\n");
-            sb.Append("PRIORITY:").Append(t.Priority switch { 1 => 1, 3 => 9, _ => 5 }).Append("\r\nSTATUS:").Append(t.Done ? "COMPLETED" : t.Working ? "IN-PROCESS" : "NEEDS-ACTION").Append("\r\nCATEGORIES:").Append(Esc(t.List)).Append("\r\n");
-            if (t.Notes.Length > 0) sb.Append("DESCRIPTION:").Append(Esc(t.Notes)).Append("\r\n");
+            sb.Append("BEGIN:VTODO\r\n").Append(Fold("UID:" + Esc(t.Uid))).Append("DTSTAMP:").Append(stamp).Append("\r\n").Append(Fold("SUMMARY:" + Esc(t.Title)));
+            sb.Append("PRIORITY:").Append(t.Priority switch { 1 => 1, 3 => 9, _ => 5 }).Append("\r\nSTATUS:").Append(t.Done ? "COMPLETED" : t.Working ? "IN-PROCESS" : "NEEDS-ACTION").Append("\r\n").Append(Fold("CATEGORIES:" + Esc(t.List)));
+            if (t.Notes.Length > 0) sb.Append(Fold("DESCRIPTION:" + Esc(t.Notes)));
             if (t.Due is { } d) sb.Append("DUE;VALUE=DATE:").Append(Day(d)).Append("\r\n");
             sb.Append("END:VTODO\r\n");
         }
         return sb.Append("END:VCALENDAR\r\n").ToString();
     }
 
-    static DateTime ParseDt(string v)
+    /// <summary>Zeitwert lesen: „…Z“ = UTC, mit TZID = Zeit in dieser Zone (bekannte IANA- oder Windows-Namen), sonst schwebende Ortszeit.
+    /// Ergebnis immer als Wanduhrzeit in <paramref name="ziel"/>.</summary>
+    static DateTime ParseDt(string v, string param, TimeZoneInfo ziel)
     {
         var utc = v.EndsWith('Z'); v = v.TrimEnd('Z');
         var d = DateTime.ParseExact(v, v.Length == 8 ? "yyyyMMdd" : v.Length == 13 ? "yyyyMMdd'T'HHmm" : "yyyyMMdd'T'HHmmss", CultureInfo.InvariantCulture);
-        return utc ? DateTime.SpecifyKind(d, DateTimeKind.Utc).ToLocalTime() : d;
+        if (v.Length == 8) return d;
+        if (utc) return TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(d, DateTimeKind.Utc), ziel);
+        var tzid = Regex.Match(param ?? "", @"(?i);TZID=""?([^;:""]+)""?") is { Success: true } m ? m.Groups[1].Value.Trim() : null;
+        if (tzid is not null && FindZone(tzid) is { } src && src.Id != ziel.Id)
+        {
+            var w = DateTime.SpecifyKind(d, DateTimeKind.Unspecified);
+            if (src.IsInvalidTime(w)) w = w.AddHours(1);
+            return DateTime.SpecifyKind(TimeZoneInfo.ConvertTime(w, src, ziel), DateTimeKind.Unspecified);
+        }
+        return d;
     }
 
     static List<(string Kind, Dictionary<string, string> Props)> Blocks(string text)
@@ -449,27 +517,33 @@ public static class Ics
             if ((l == "END:VEVENT" || l == "END:VTODO") && cur is not null) { res.Add((kind!, cur)); cur = null; continue; }
             if (cur is null) continue;
             var i = l.IndexOf(':'); if (i < 0) continue;
-            var key = l[..i].Split(';')[0].ToUpperInvariant();
+            var name = l[..i]; var semi = name.IndexOf(';');
+            var key = (semi < 0 ? name : name[..semi]).ToUpperInvariant();
             if (alarm) { if (key == "TRIGGER") cur["TRIGGER"] = l[(i + 1)..]; continue; }
             cur[key] = l[(i + 1)..];
+            if (semi >= 0) cur[key + "\u0001"] = name[semi..]; // Parameter (z. B. „;TZID=Europe/Berlin“) für die Zeitwerte
         }
         return res;
     }
 
-    public static List<CalEvent> Import(string text)
+    public static List<CalEvent> Import(string text) => Import(text, TimeZoneInfo.Local);
+
+    /// <summary>Termine lesen; Zeiten mit TZID oder „Z“ werden in <paramref name="ziel"/> umgerechnet.</summary>
+    public static List<CalEvent> Import(string text, TimeZoneInfo ziel)
     {
         var res = new List<CalEvent>();
         foreach (var (kind, cur) in Blocks(text))
         {
             if (kind != "VEVENT" || !cur.TryGetValue("DTSTART", out var s)) continue;
             var allDay = s.Length == 8;
-            var st = ParseDt(s); var en = cur.TryGetValue("DTEND", out var e) ? ParseDt(e) : allDay ? st.AddDays(1) : st.AddHours(1);
+            var st = ParseDt(s, cur.GetValueOrDefault("DTSTART\u0001") ?? "", ziel);
+            var en = cur.TryGetValue("DTEND", out var e) ? ParseDt(e, cur.GetValueOrDefault("DTEND\u0001") ?? "", ziel) : allDay ? st.AddDays(1) : st.AddHours(1);
             var rr = cur.GetValueOrDefault("RRULE") ?? "";
             var rep = rr.Contains("FREQ=DAILY") ? Repeat.Taeglich : rr.Contains("FREQ=WEEKLY") ? Repeat.Woechentlich : rr.Contains("FREQ=MONTHLY") ? Repeat.Monatlich : rr.Contains("FREQ=YEARLY") ? Repeat.Jaehrlich : Repeat.Keine;
             var remind = cur.TryGetValue("TRIGGER", out var tr) && Regex.Match(tr, @"^-P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?") is { Success: true } m && (m.Groups[1].Success || m.Groups[2].Success || m.Groups[3].Success)
                 ? (m.Groups[1].Success ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) * 1440 : 0) + (m.Groups[2].Success ? int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture) * 60 : 0) + (m.Groups[3].Success ? int.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture) : 0)
                 : cur.ContainsKey("TRIGGER") ? 0 : 15;
-            res.Add(new(cur.GetValueOrDefault("UID") ?? Guid.NewGuid().ToString("N"), st, en, Unesc(cur.GetValueOrDefault("SUMMARY") ?? ""), Unesc(cur.GetValueOrDefault("LOCATION") ?? ""), Unesc(cur.GetValueOrDefault("DESCRIPTION") ?? ""), allDay, remind, rep));
+            res.Add(new(Unesc(cur.GetValueOrDefault("UID") ?? Guid.NewGuid().ToString("N")), st, en, Unesc(cur.GetValueOrDefault("SUMMARY") ?? ""), Unesc(cur.GetValueOrDefault("LOCATION") ?? ""), Unesc(cur.GetValueOrDefault("DESCRIPTION") ?? ""), allDay, remind, rep));
         }
         return res;
     }
@@ -478,7 +552,7 @@ public static class Ics
         Blocks(text).Where(b => b.Kind == "VTODO").Select(b =>
         {
             var c = b.Props; var pr = int.TryParse(c.GetValueOrDefault("PRIORITY"), out var p) && p > 0 ? p <= 4 ? 1 : p >= 6 ? 3 : 2 : 2;
-            return new TodoItem(c.GetValueOrDefault("UID") ?? Guid.NewGuid().ToString("N"), Unesc(c.GetValueOrDefault("SUMMARY") ?? ""), c.TryGetValue("DUE", out var d) ? ParseDt(d) : null, c.GetValueOrDefault("STATUS") == "COMPLETED", pr, Unesc(c.GetValueOrDefault("CATEGORIES") ?? "Allgemein"), c.GetValueOrDefault("STATUS") == "IN-PROCESS", Unesc(c.GetValueOrDefault("DESCRIPTION") ?? ""));
+            return new TodoItem(Unesc(c.GetValueOrDefault("UID") ?? Guid.NewGuid().ToString("N")), Unesc(c.GetValueOrDefault("SUMMARY") ?? ""), c.TryGetValue("DUE", out var d) ? ParseDt(d, c.GetValueOrDefault("DUE\u0001") ?? "", TimeZoneInfo.Local) : null, c.GetValueOrDefault("STATUS") == "COMPLETED", pr, Unesc(c.GetValueOrDefault("CATEGORIES") ?? "Allgemein"), c.GetValueOrDefault("STATUS") == "IN-PROCESS", Unesc(c.GetValueOrDefault("DESCRIPTION") ?? ""));
         }).ToList();
 }
 

@@ -29,6 +29,9 @@ public sealed record ProgramExport(string Name, string Label, string Extension, 
     public Func<ProgramDocument, string, IReadOnlyList<string>>? Targets { get; init; }
     /// <summary>Die Dateien, die dieser Export für <paramref name="file"/> schreibt.</summary>
     public IReadOnlyList<string> TargetsFor(ProgramDocument d, string file) => Targets?.Invoke(d, file) ?? [file];
+    /// <summary>T-0820k (K6): Export, der lange rechnet (z. B. KI-Freisteller). Der Knopf startet ihn, ohne die Oberfläche anzuhalten; die Meldung „Exportiert“
+    /// kommt erst, wenn die Datei wirklich geschrieben ist. <see cref="Write"/> bleibt für Claude und die Export-Wächter.</summary>
+    public Func<ProgramDocument, string, Task<string>>? WriteAsync { get; init; }
 }
 /// <summary>Paket F (A1 Profi-Bauplan): ein Werkzeug der Werkzeugleiste links – Zeichen, Name, Hinweis; <paramref name="Active"/> markiert das gewählte.</summary>
 public sealed record ProgramTool(string Name, string Icon, string Label, string Tip, Action<ProgramDocument> Select, Func<bool> Active)
@@ -105,6 +108,11 @@ public sealed class ProgramSpec(string key, string studio, string title)
     public List<ProgramKiAction> KiActions { get; init; } = [];
     /// <summary>T-0774: Zusatz zur Rolle der KI – wann sie welche Fachaktion nimmt.</summary>
     public string KiHint { get; init; } = "";
+    /// <summary>T-0820k (K5): prüft beim Öffnen, ob die gespeicherten Daten zum Programm passen (liest sie einmal streng). Passt etwas nicht,
+    /// wird die Datei nicht geöffnet und nicht überschrieben; eine Karte bietet eine Sicherungskopie an.</summary>
+    public Action<ProgramDocument>? DataCheck { get; init; }
+    /// <summary>T-0820k (K9): Benachrichtigungen unten links statt rechts – wenn rechts das Ergebnis steht (z. B. das Nachher-Bild der Produktfotos).</summary>
+    public bool ToastLeft { get; init; }
     /// <summary>T-0774: Felder, die nur die Person selbst setzt – „dokument.setzen“ der KI wird dort abgelehnt (z. B. Ablage-Ordner).</summary>
     public IReadOnlyList<string> KiLocked { get; init; } = [];
     /// <summary>T-0780 (Gegenprüfung H1/H2): Prüfung nach jeder Änderung durch eine KI – Assistent (Fachaktion, „dokument.setzen“, Befehle) und Claude-Brücke.
@@ -174,6 +182,9 @@ public partial class MainWindow
     private readonly HashSet<string> _progConflict = [];
     /// <summary>Beschädigte Datei je Programm mit den Ständen, aus denen sie sich zurückholen lässt.</summary>
     private readonly Dictionary<string, (string Path, List<ProgramDocument.Recovery> From)> _progRescue = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>T-0820k (K5): Datei, deren Daten nicht zum Programm passen, mit dem Grund – bis „Verstanden“ oder eine Sicherungskopie angelegt ist.</summary>
+    private readonly Dictionary<string, (string Path, string Why)> _progMismatch = new(StringComparer.OrdinalIgnoreCase);
+    public (string Path, string Why)? ProgramMismatch(string key) => _progMismatch.TryGetValue(key, out var m) ? m : null;
     private bool _progConflictNew;
 
     public bool ProgramIsLocked(ProgramDocument d) => _progLocked.ContainsKey(d.Id);
@@ -324,6 +335,18 @@ public partial class MainWindow
     }
 
     /// <summary>Beschädigte Datei: aus einem früheren Stand zurückholen. Die beschädigte Datei bleibt daneben als „….beschaedigt“ liegen.</summary>
+    /// <summary>T-0820k (K5): unveränderte Kopie der nicht passenden Datei daneben anlegen („… (Sicherung JJJJ-MM-TT HHMMSS).endung“); gibt den Pfad zurück.</summary>
+    public string ProgramMismatchCopy(string key)
+    {
+        if (!_progMismatch.TryGetValue(key, out var mm)) throw new InvalidOperationException("Es gibt keine Datei, von der eine Sicherungskopie nötig ist.");
+        var ziel = Path.Combine(Path.GetDirectoryName(mm.Path)!, Path.GetFileNameWithoutExtension(mm.Path) + $" (Sicherung {DateTime.Now:yyyy-MM-dd HHmmss})" + Path.GetExtension(mm.Path));
+        File.Copy(mm.Path, ziel, false);
+        _progMismatch.Remove(key);
+        _progMsg[key] = $"Sicherungskopie angelegt: {ziel}";
+        _core.Audit.Append(Principal.LocalOwner.Name, "program.mismatch-copy", $"{Programs[key].Studio} {Path.GetFileName(mm.Path)}");
+        return ziel;
+    }
+
     public ProgramDocument ProgramRescue(string key, int index)
     {
         var spec = Programs[key];
@@ -366,6 +389,10 @@ public partial class MainWindow
                 ? $"„{name}“ ist beschädigt und lässt sich nicht öffnen. Es gibt davon leider keinen früheren Stand. Die Datei bleibt unverändert liegen."
                 : $"„{name}“ ist beschädigt und lässt sich nicht öffnen. Du kannst den letzten gesicherten Stand zurückholen – die beschädigte Datei bleibt zur Sicherheit daneben liegen.", [.. bs]));
         }
+        if (_progMismatch.TryGetValue(key, out var mm))
+            cards.Add(Card("prog-mismatch", $"„{Path.GetFileName(mm.Path)}“ lässt sich hier nicht öffnen: {mm.Why} Die Datei bleibt unverändert liegen.",
+                B("prog-mismatch-copy", "Sicherungskopie anlegen", () => ProgramMismatchCopy(key), true),
+                B("prog-mismatch-close", "Verstanden", () => _progMismatch.Remove(key))));
         if (d is null) return cards;
         if (_progRecover.TryGetValue(d.Id, out var rec))
             cards.Add(Card("prog-recover", $"Von „{d.Title}“ gibt es einen Stand von {Clock(rec.When)}, der nicht mehr gespeichert wurde – Trendo hat ihn automatisch gesichert. Möchtest du ihn zurückholen?",
@@ -436,6 +463,14 @@ public partial class MainWindow
             throw new InvalidDataException($"„{Path.GetFileName(path)}“ ist beschädigt und lässt sich nicht öffnen." + (from.Count > 0 ? " Du kannst den letzten gesicherten Stand zurückholen." : " Es gibt davon leider keinen früheren Stand."));
         }
         _progRescue.Remove(key);
+        if (spec.DataCheck is { } check)
+            try { check(d); _progMismatch.Remove(key); }
+            catch (Trendo.Core.Business.BizDatenException e)
+            {
+                // T-0820k (K5): nicht still leer öffnen – das automatische Speichern hätte die Datei sonst mit leeren Daten überschrieben
+                _progMismatch[key] = (path, e.Message);
+                throw new InvalidDataException($"„{Path.GetFileName(path)}“ lässt sich hier nicht öffnen: {e.Message} Du kannst eine Sicherungskopie anlegen.", e);
+            }
         var opened = DocAttach(spec, d, path);
         l.Add(d); _progActive[key] = l.Count - 1; ProgRecent.Add(spec.Studio, path); RememberLastDoc(key, path);
         _progMsg[key] = opened;
@@ -634,12 +669,29 @@ public partial class MainWindow
     {
         if (AssistQuiet > 0) { a(); return; } // T-0315: Vorschau-Lauf des Assistenten – kein Neuzeichnen, Fehler gehen an den Assistenten
         try { a(); _progErr.Remove(key); }
-        catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or KeyNotFoundException)
+        catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or KeyNotFoundException
+                                   or OverflowException or System.Text.Json.JsonException) // T-0820k (K6): zu große Zahl, kaputte JSON-Datei → Meldung statt Absturz
         {
             // E7: Alltagssatz statt Systemtext, dazu ein Knopf (Nochmal, Einrichten, anderen Ort wählen, Claude fragen); der technische Text bleibt aufklappbar
             var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => ProgramRun(key, a));
         }
         Show(key);
+    }
+
+    /// <summary>T-0820k (K6): Export im Hintergrund – Fehler erscheinen wie bei <see cref="ProgramRun"/> als Satz mit „Was tun?“.</summary>
+    async Task ExportInBackground(string key, ProgramSpec spec, ProgramDocument d, Func<ProgramDocument, string, Task<string>> write, string file)
+    {
+        try
+        {
+            var res = await write(d, file);
+            _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
+            _progMsg[key] = "Exportiert: " + res; _progErr.Remove(key); BigExported(key, d, res); NotifyFileResult(_progMsg[key]);
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or OverflowException)
+        {
+            var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => _ = ExportInBackground(key, spec, d, write, file));
+        }
+        if (CurrentView == key) Show(key);
     }
 
     // ---------- Oberfläche ----------
@@ -1182,6 +1234,7 @@ public partial class MainWindow
         Action ExportRun(ProgramExport x) => () => ProgramRun(key, () =>
         {
             var file = ProgramExportTarget(spec, d, x);
+            if (x.WriteAsync is { } wa) { _progMsg[key] = $"Wird exportiert: {Path.GetFileName(file)} …"; _ = ExportInBackground(key, spec, d, wa, file); return; } // T-0820k (K6)
             var res = x.Write(d, file);
             _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
             _progMsg[key] = "Exportiert: " + res; BigExported(key, d, res); NotifyFileResult(_progMsg[key]); // T-0743: Ergebnis zurück an die Karte eines Großprojekts

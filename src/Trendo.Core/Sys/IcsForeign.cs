@@ -19,9 +19,24 @@ public static partial class IcsForeign
     [GeneratedRegex(@"\r?\n[ \t]")] private static partial Regex Fold();
     [GeneratedRegex(@"^(?:RRULE:(?!FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY);?$)|EXDATE[;:]|RDATE[;:]|RECURRENCE-ID[;:]|(?:DTSTART|DTEND|DUE)[^:]*;TZID=)", RegexOptions.Multiline | RegexOptions.IgnoreCase)]
     private static partial Regex ComplexLine();
+    [GeneratedRegex(@"^(?:RRULE:(?!FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY);?$)|EXDATE[;:]|RDATE[;:]|RECURRENCE-ID[;:])", RegexOptions.Multiline | RegexOptions.IgnoreCase)]
+    private static partial Regex ComplexRule();
+    [GeneratedRegex(@"^(?:DTSTART|DTEND|DUE)[^:\n]*;TZID=""?([^;:""\n]+)", RegexOptions.Multiline | RegexOptions.IgnoreCase)]
+    private static partial Regex TzidLine();
+    [GeneratedRegex(@"^BEGIN:VTIMEZONE$.*?^END:VTIMEZONE$\n?", RegexOptions.Multiline | RegexOptions.Singleline)]
+    private static partial Regex VTimezone();
 
-    /// <summary>Braucht die Datei den vollständigen Leser? (Regeln mit Ende/Intervall/Tagen, Ausnahmen, Einzeländerungen, Zeitzonen)</summary>
-    public static bool NeedsFullParser(string ics) => ComplexLine().IsMatch(Fold().Replace(ics ?? "", "").Replace("\r", ""));
+    /// <summary>Braucht die Datei den vollständigen Leser? (Regeln mit Ende/Intervall/Tagen, Ausnahmen, Einzeländerungen, Zeitzonen)
+    /// T-0820k (W6): Trendos eigene Dateien (PRODID „-//Kalender//DE“) tragen seit T-0820k „TZID=Europe/Berlin“; die liest der eigene Leser
+    /// (<see cref="Ics.Import(string)"/> rechnet die Zeitzone um). Sonst würden Trendos Wiederholungen beim Einlesen in Einzeltermine zerfallen.</summary>
+    public static bool NeedsFullParser(string ics)
+    {
+        var t = Fold().Replace(ics ?? "", "").Replace("\r", "");
+        if (!ComplexLine().IsMatch(t)) return false;
+        t = VTimezone().Replace(t, ""); // die Regeln der Zeitzonen-Beschreibung (Sommerzeit) sind keine Terminreihen
+        if (ComplexRule().IsMatch(t) || !t.Contains("\nPRODID:-//Kalender//DE\n", StringComparison.Ordinal)) return true;
+        return TzidLine().Matches(t).Any(m => !string.Equals(m.Groups[1].Value.Trim(), Ics.BerlinId, StringComparison.OrdinalIgnoreCase));
+    }
 
     /// <summary>Termine lesen. <paramref name="now"/> bestimmt das Zeitfenster für aufgelöste Reihen.</summary>
     /// <exception cref="FormatException">Datei ist keine lesbare Kalenderdatei.</exception>

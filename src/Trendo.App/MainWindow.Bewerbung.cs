@@ -45,7 +45,7 @@ public partial class MainWindow
         return c;
     }
 
-    static StackPanel BueroLabeled(string label, Control c) => new() { Spacing = 2, Children = { new TextBlock { Text = label, Foreground = Muted, FontSize = 11 }, c } };
+    static StackPanel BueroLabeled(string label, Control c) => new() { Spacing = 2, Children = { new TextBlock { Text = label, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap }, c } }; // T-0820k (K9): lange Beschriftungen umbrechen statt abschneiden
 
     static Border BueroChip(string text, IBrush bg, IBrush? fg = null) => new()
     {

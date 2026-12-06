@@ -16,6 +16,8 @@ public sealed class BuchungsServer : IDisposable
     public IPEndPoint Endpunkt => (IPEndPoint)_l.LocalEndpoint;
     public string Adresse => $"http://127.0.0.1:{Port}/";
     public int Abrufe { get; private set; }
+    /// <summary>T-0820k (K7): so lange darf eine Anfrage brauchen, bis ihr Kopf vollständig ist (gegen hängende Verbindungen). Für Tests änderbar.</summary>
+    public TimeSpan LeseZeit { get; init; } = TimeSpan.FromSeconds(5);
 
     public BuchungsServer(Func<string> html)
     {
@@ -44,15 +46,20 @@ public sealed class BuchungsServer : IDisposable
             try
             {
                 c.ReceiveTimeout = 5000; c.SendTimeout = 5000;
-                var st = c.GetStream(); var buf = new byte[8192]; var n = 0; var head = "";
+                // T-0820k (K7): ReceiveTimeout gilt nicht für asynchrones Lesen – eigene Frist, danach wird die Verbindung geschlossen
+                using var frist = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token); frist.CancelAfter(LeseZeit);
+                var st = c.GetStream(); var buf = new byte[8192]; var n = 0; var head = ""; var komplett = false;
                 while (n < buf.Length)
                 {
-                    var r = await st.ReadAsync(buf.AsMemory(n), _cts.Token); if (r == 0) break; n += r;
-                    head = Encoding.ASCII.GetString(buf, 0, n); if (head.Contains("\r\n\r\n", StringComparison.Ordinal)) break;
+                    var r = await st.ReadAsync(buf.AsMemory(n), frist.Token); if (r == 0) break; n += r;
+                    head = Encoding.ASCII.GetString(buf, 0, n); if (head.Contains("\r\n\r\n", StringComparison.Ordinal)) { komplett = true; break; }
                 }
-                var line = head.Split("\r\n")[0].Split(' ');
+                var lines = head.Split("\r\n"); var line = lines[0].Split(' ');
                 byte[] body; string status, type = "text/html; charset=utf-8";
-                if (line.Length >= 2 && line[0] == "GET" && line[1] is "/" or "/index.html") { body = Encoding.UTF8.GetBytes(_html()); status = "200 OK"; Abrufe++; }
+                if (!komplett) { body = Encoding.UTF8.GetBytes("Anfrage unvollständig."); status = "400 Bad Request"; type = "text/plain; charset=utf-8"; }
+                // T-0820k (K7): nur Anfragen an 127.0.0.1 oder localhost (Schutz gegen DNS-Rebinding: eine fremde Webseite könnte den Server sonst über einen eigenen Namen lesen)
+                else if (!HostErlaubt(lines, Port)) { body = Encoding.UTF8.GetBytes("Nur für diesen PC (127.0.0.1 oder localhost)."); status = "421 Misdirected Request"; type = "text/plain; charset=utf-8"; }
+                else if (line.Length >= 2 && line[0] == "GET" && line[1] is "/" or "/index.html") { body = Encoding.UTF8.GetBytes(_html()); status = "200 OK"; Abrufe++; }
                 else if (line.Length >= 2 && line[0] != "GET") { body = Encoding.UTF8.GetBytes("Nur Lesen."); status = "405 Method Not Allowed"; type = "text/plain; charset=utf-8"; }
                 else { body = Encoding.UTF8.GetBytes("Nicht gefunden."); status = "404 Not Found"; type = "text/plain; charset=utf-8"; }
                 var hdr = $"HTTP/1.1 {status}\r\nContent-Type: {type}\r\nContent-Length: {body.Length}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'\r\nConnection: close\r\n\r\n";
@@ -60,6 +67,15 @@ public sealed class BuchungsServer : IDisposable
             }
             catch (Exception e) when (e is IOException or OperationCanceledException or SocketException or ObjectDisposedException) { }
         }
+    }
+
+    /// <summary>T-0820k (K7): Der Host-Kopf muss genau einmal vorkommen und 127.0.0.1 oder localhost sein (mit diesem Port oder ohne).</summary>
+    public static bool HostErlaubt(IEnumerable<string> kopfzeilen, int port)
+    {
+        var hosts = kopfzeilen.Skip(1).Where(z => z.StartsWith("Host:", StringComparison.OrdinalIgnoreCase)).Select(z => z[5..].Trim()).ToList();
+        if (hosts.Count != 1) return false;
+        var h = hosts[0].ToLowerInvariant();
+        return h is "127.0.0.1" or "localhost" || h == $"127.0.0.1:{port}" || h == $"localhost:{port}";
     }
 
     bool _weg;

@@ -48,6 +48,33 @@ public static class Freisteller
         return sha == m.Sha256 && md5 == m.Md5;
     }
 
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Laenge, DateTime Zeit, bool Ok)> Geprueft = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Wie oft wirklich gerechnet wurde (für Tests: der Cache spart das zweite Mal).</summary>
+    public static int Pruefungen => _pruefungen;
+    static int _pruefungen;
+
+    /// <summary>T-0820k (K8): Laufzeit-Prüfung vor jeder Nutzung – Größe und SHA-256 der Modelldatei. Das Ergebnis gilt, solange Größe und Änderungszeit
+    /// gleich bleiben (Cache je Dateistempel); wird die Datei ersetzt oder verändert, wird neu gerechnet.</summary>
+    public static bool ModellGeprueft(string file, FreistellModell m)
+    {
+        FileInfo fi;
+        try { fi = new FileInfo(file); if (!fi.Exists) return false; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return false; }
+        var key = fi.FullName + "|" + m.Sha256;
+        if (Geprueft.TryGetValue(key, out var c) && c.Laenge == fi.Length && c.Zeit == fi.LastWriteTimeUtc) return c.Ok;
+        bool ok;
+        try
+        {
+            Interlocked.Increment(ref _pruefungen);
+            if (fi.Length != m.Bytes) ok = false;
+            else { using var s = File.OpenRead(fi.FullName); ok = Convert.ToHexStringLower(SHA256.HashData(s)) == m.Sha256; }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; } // gerade gesperrt: nicht zwischenspeichern
+        Geprueft[key] = (fi.Length, fi.LastWriteTimeUtc, ok);
+        return ok;
+    }
+
     /// <summary>Modell laden: erst in „.part“, dann Größe, MD5 und SHA-256 prüfen; nur bei Übereinstimmung übernommen, sonst verworfen.</summary>
     public static async Task<(bool Ok, string Message)> LadenAsync(Func<string, Task<Stream>> fetch, string dir, FreistellModell m, CancellationToken ct = default)
     {

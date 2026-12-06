@@ -118,7 +118,7 @@ public partial class MainWindow
         KiAllowedValue = (k, v) => k == "ansicht" && v is not ("woche" or "monat") ? "Ansicht ist „woche“ oder „monat“." : k == "datum" && BizJson.Datum(v) is null ? "Datum bitte als JJJJ-MM-TT." : null,
         FirstStep = new("Ersten Beitrag anlegen", "Leg eine Idee an – Text, Kanäle und Termin trägst du rechts ein. Die Zähler zeigen sofort, ob der Text für jeden Kanal passt.",
             d => { SocialAdd(d, null); ProgramShowProperties(SocialKey); }, d => SocialOf(d).Beitraege.Count == 0),
-        Workspace = SocialWorkspace,
+        Workspace = SocialWorkspace, DataCheck = d => SocialOf(d), // T-0820k (K5)
         Properties = SocialProperties,
         Status = d =>
         {
@@ -209,29 +209,55 @@ public partial class MainWindow
         var b = SocialSelected(d) ?? throw new InvalidOperationException("Erst einen Beitrag wählen.");
         if (string.IsNullOrWhiteSpace(b.Text) && b.Titel.Length == 0) throw new InvalidOperationException("Der Beitrag hat noch keinen Text zum Kopieren.");
         var text = SocialPlan.KopierText(b, b.Kanaele.FirstOrDefault());
+        // T-0820k (W3): erst das Bild prüfen – nur ein lokales Bild, nie .exe, .lnk, .bat oder ein Netzwerkpfad aus Dokument oder CSV
+        var bild = b.Bild.Length > 0 ? SocialBild(b) : null;
+        if (bild is not null && !File.Exists(bild)) throw new FileNotFoundException("Das Bild des Beitrags gibt es nicht mehr – bitte neu wählen.", bild);
         SocialLastCopy = text;
-        try { _ = Clipboard?.SetTextAsync(text); } catch (InvalidOperationException) { }
-        var msg = $"Text kopiert ({new StringInfo(text).LengthInTextElements} Zeichen).";
-        if (b.Bild.Length > 0)
+        var rest = "";
+        if (bild is not null)
         {
-            if (!File.Exists(b.Bild)) throw new FileNotFoundException("Das Bild des Beitrags gibt es nicht mehr – bitte neu wählen.", b.Bild);
-            SocialLastOpened = b.Bild;
-            if (!_opt.Isolated) Launch(b.Bild);
-            msg += $" Bild geöffnet: {Path.GetFileName(b.Bild)}.";
+            SocialLastOpened = bild;
+            if (!_opt.Isolated) Launch(bild);
+            rest = $" Bild geöffnet: {Path.GetFileName(bild)}.";
         }
+        rest += " Jetzt selbst beim Kanal einfügen – Trendo veröffentlicht nichts. Danach „Nächster Schritt“ → erledigt.";
         _core.Audit.Append(CurrentPrincipal.Name, "social.kopieren", $"{b.Id} zeichen={text.Length}");
-        _progMsg[SocialKey] = msg + " Jetzt selbst beim Kanal einfügen – Trendo veröffentlicht nichts. Danach „Nächster Schritt“ → erledigt.";
+        _progMsg[SocialKey] = "Text wird in die Zwischenablage gelegt …" + rest;
+        SocialClipboardRun = SocialToClipboard(text, rest);
         return text;
+    }
+
+    /// <summary>Für Tests: der letzte Zwischenablage-Vorgang.</summary>
+    public Task? SocialClipboardRun { get; private set; }
+
+    /// <summary>T-0820k (K6): Zwischenablage abwarten und ehrlich melden – „Text kopiert“ erst, wenn er wirklich drin ist.</summary>
+    async Task SocialToClipboard(string text, string rest)
+    {
+        string msg;
+        try
+        {
+            if (Clipboard is not { } cb) throw new InvalidOperationException("keine Zwischenablage");
+            await cb.SetTextAsync(text);
+            msg = $"Text kopiert ({new StringInfo(text).LengthInTextElements} Zeichen).";
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.Runtime.InteropServices.COMException or NotSupportedException or UnauthorizedAccessException or TimeoutException)
+        {
+            msg = "Der Text kam nicht in die Zwischenablage (Windows hat sie gerade gesperrt). Bitte noch einmal „Text kopieren“ – oder im Feld „Text“ markieren und Strg+C drücken.";
+        }
+        _progMsg[SocialKey] = msg + rest;
+        if (IsShowing(SocialKey)) Show(SocialKey);
     }
 
     /// <summary>Bild auf das gewählte Kanalformat zuschneiden (Mitte) und auf dessen Pixelmaß bringen; Ergebnis im Ordner „Social Media“, Original bleibt.</summary>
     public string SocialCrop(ProgramDocument d)
     {
         var b = SocialSelected(d) ?? throw new InvalidOperationException("Erst einen Beitrag wählen.");
-        if (b.Bild.Length == 0 || !File.Exists(b.Bild)) throw new InvalidOperationException("Der Beitrag hat noch kein Bild – rechts „Bild wählen …“.");
+        if (b.Bild.Length == 0) throw new InvalidOperationException("Der Beitrag hat noch kein Bild – rechts „Bild wählen …“.");
+        var quelle = SocialBild(b);
+        if (!File.Exists(quelle)) throw new InvalidOperationException("Das Bild des Beitrags gibt es nicht mehr – rechts „Anderes Bild …“.");
         var f = SocialPlan.FormatOf(b.Format) ?? b.Kanaele.Select(SocialPlan.KanalOf).OfType<Kanal>().SelectMany(k => k.Formate).FirstOrDefault()
             ?? throw new InvalidOperationException("Erst einen Kanal wählen – das Format richtet sich nach dem Kanal.");
-        using var src = SKBitmap.Decode(b.Bild) ?? throw new InvalidDataException("Das Bild lässt sich nicht öffnen.");
+        using var src = SKBitmap.Decode(quelle) ?? throw new InvalidDataException("Das Bild lässt sich nicht öffnen.");
         var (x, y, w, h) = SocialPlan.Zuschnitt(src.Width, src.Height, f);
         using var dst = new SKBitmap(f.Breite, f.Hoehe, SKColorType.Rgba8888, SKAlphaType.Premul);
         using (var c = new SKCanvas(dst))
@@ -253,15 +279,23 @@ public partial class MainWindow
     public void SocialImageEditor(ProgramDocument d)
     {
         var b = SocialSelected(d) ?? throw new InvalidOperationException("Erst einen Beitrag wählen.");
-        if (b.Bild.Length == 0 || !File.Exists(b.Bild)) throw new InvalidOperationException("Der Beitrag hat noch kein Bild.");
+        if (b.Bild.Length == 0) throw new InvalidOperationException("Der Beitrag hat noch kein Bild.");
+        var bild = SocialBild(b);
+        if (!File.Exists(bild)) throw new InvalidOperationException("Das Bild des Beitrags gibt es nicht mehr.");
         var doc = ProgramNew(BK, SocialPlan.FormatOf(b.Format) is { Hoehe: > 1500 } ? "hoch" : "quadrat");
-        ImgAddDecoded(doc, b.Bild, Path.GetFileName(b.Bild));
+        ImgAddDecoded(doc, bild, Path.GetFileName(bild));
         _progMsg[SocialKey] = "Bild in „Bilder bearbeiten“ geöffnet.";
         Trendo.App.UiThread.Post(() => Show(BK));
     }
 
+    /// <summary>T-0820k (W3): Bildpfad eines Beitrags vor jedem Lesen, Zeichnen und Öffnen prüfen (Dokument und CSV können fremd sein).</summary>
+    static string SocialBild(Beitrag b) =>
+        SichererPfad.Grund(b.Bild, SichererPfad.BildEndungen, out var voll) is { } grund ? throw new InvalidOperationException("Dieses Bild öffnet Trendo nicht: " + grund) : voll;
+
     public void SocialSetImage(ProgramDocument d, string id, string file)
     {
+        if (SichererPfad.Grund(file, SichererPfad.BildEndungen, out var voll) is { } grund) throw new InvalidOperationException(grund);
+        file = voll;
         if (!File.Exists(file)) throw new FileNotFoundException("Die Datei gibt es nicht.", file);
         if (!Trendo.Core.Sys.MediaLibrary.Pictures.Contains(Path.GetExtension(file).ToLowerInvariant())) throw new InvalidOperationException("Das ist kein Bild (JPG, PNG, WebP).");
         SocialChange(d, "Bild", s => SocialPlan.Hole(s, id).Bild = file);
@@ -298,7 +332,7 @@ public partial class MainWindow
     Control SocialWorkspace(ProgramDocument d)
     {
         var s = SocialOf(d); var tag = SocialTag(s); var heute = DateOnly.FromDateTime(SocialNow);
-        var root = new StackPanel { Spacing = Raster.A12, Margin = new Thickness(Raster.A4, 0, Raster.A8, Raster.A4) };
+        var root = new StackPanel { Name = "soc-work", Spacing = Raster.A12, Margin = new Thickness(Raster.A4, 0, Raster.A8, Raster.A4) };
 
         // Kopfzeile: Zeitraum und Ansicht
         var monat = s.Ansicht == "monat";
@@ -466,8 +500,9 @@ public partial class MainWindow
             foreach (var k in b.Kanaele.Select(SocialPlan.KanalOf).OfType<Kanal>())
             {
                 var n = SocialPlan.Zeichen(text, k); var over = n > k.MaxZeichen; var tagOver = k.MaxHashtags > 0 && tags > k.MaxHashtags;
-                counters.Children.Add(new TextBlock { Name = "soc-count-" + k.Id, Text = $"{k.Name}: {n.ToString("N0", SocialDe)} / {k.MaxZeichen.ToString("N0", SocialDe)} Zeichen" + (k.MaxHashtags > 0 ? $" · {tags} / {k.MaxHashtags} Hashtags" : ""),
+                counters.Children.Add(new TextBlock { Name = "soc-count-" + k.Id, Text = $"{k.Name}: {n.ToString("N0", SocialDe)} / {k.MaxZeichen.ToString("N0", SocialDe)} Zeichen" + (k.Id == "x" ? " (gewichtet: Emoji und CJK zählen 2)" : "") + (k.MaxHashtags > 0 ? $" · {tags} / {k.MaxHashtags} Hashtags" : ""),
                     Foreground = over || tagOver ? K4Bad : n > k.MaxZeichen * 0.9 ? K4Warn : Muted, FontSize = Schrift.Hilfe });
+                if (k.Id == "x") ToolTip.SetTip(counters.Children[^1], $"Gewichtete Zählung wie bei X. Quelle: {SocialPlan.XZaehlungQuelle} (Stand {k.Stand})."); // T-0820k (K2)
             }
         }
         var textBox = BueroBox("soc-f-text", b.Text, "Beitragstext mit Hashtags", t => Set("Text", x => x.Text = t), true);
@@ -502,9 +537,11 @@ public partial class MainWindow
 
         // Bild
         sp.Children.Add(H("Bild", Schrift.Text));
-        var size = b.Bild.Length > 0 && File.Exists(b.Bild) ? SocialImageSize(b.Bild) : null;
+        var bildOk = SichererPfad.LokalesBild(b.Bild); // T-0820k (W3): Netzwerkpfade und fremde Endungen werden nicht gelesen
+        var bildDa = bildOk is not null && File.Exists(bildOk);
+        var size = bildDa ? SocialImageSize(bildOk!) : null;
         if (b.Bild.Length > 0)
-            sp.Children.Add(new TextBlock { Name = "soc-img-name", Text = File.Exists(b.Bild) ? $"{Path.GetFileName(b.Bild)}" + (size is { } z ? $" · {z.W} × {z.H}" : "") : "Bild fehlt: " + Path.GetFileName(b.Bild), Foreground = File.Exists(b.Bild) ? Text : K4Warn, FontSize = Schrift.Hilfe, TextTrimming = TextTrimming.CharacterEllipsis });
+            sp.Children.Add(new TextBlock { Name = "soc-img-name", Text = bildDa ? $"{Path.GetFileName(bildOk)}" + (size is { } z ? $" · {z.W} × {z.H}" : "") : (bildOk is null ? "Bild nicht erlaubt (kein lokales Bild): " : "Bild fehlt: ") + Path.GetFileName(b.Bild), Foreground = bildDa ? Text : K4Warn, FontSize = Schrift.Hilfe, TextTrimming = TextTrimming.CharacterEllipsis });
         var formats = b.Kanaele.Select(SocialPlan.KanalOf).OfType<Kanal>().SelectMany(k => k.Formate.Select(f => (f.Id, $"{k.Name}: {f.Name}"))).DistinctBy(x => x.Id).ToList();
         if (formats.Count > 0) sp.Children.Add(BueroLabeled("Format zum Zuschneiden", BueroCombo(SocialKey, "soc-f-format", formats, b.Format.Length > 0 ? b.Format : formats[0].Id, v => Set("Format", x => x.Format = v), 220)));
         sp.Children.Add(new WrapPanel { Children = {

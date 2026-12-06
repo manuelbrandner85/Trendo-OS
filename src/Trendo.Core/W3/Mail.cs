@@ -85,9 +85,12 @@ public sealed partial class MailCenter
     /// <summary>RFC-5322-Entwurf mit „X-Unsent: 1“, damit Outlook/Thunderbird ihn als Entwurf zum Abschicken öffnen.</summary>
     public static string ToEml(MailDraft d, DateTimeOffset now)
     {
-        static string H(string s) => s.All(c => c < 128) ? s : $"=?UTF-8?B?{Convert.ToBase64String(Encoding.UTF8.GetBytes(s))}?=";
+        // T-0820k (W1): Kopfwerte einzeilig – CR/LF in Empfänger, Kopie, Betreff oder Dateiname würden sonst eigene Kopfzeilen einschleusen (z. B. „Bcc:“).
+        static string L(string? s) => MailMime.OneLine(s).Trim();
+        static string H(string s) => L(s) is var t && t.All(c => c < 128) ? t : $"=?UTF-8?B?{Convert.ToBase64String(Encoding.UTF8.GetBytes(t))}?=";
         var body = Convert.ToBase64String(Encoding.UTF8.GetBytes(d.Body.Replace("\r\n", "\n").Replace("\n", "\r\n")), Base64FormattingOptions.InsertLineBreaks);
-        var head = $"X-Unsent: 1\r\nTo: {d.To}\r\n{(d.Cc != "" ? $"Cc: {d.Cc}\r\n" : "")}Subject: {H(d.Subject)}\r\nDate: {now:ddd, dd MMM yyyy HH:mm:ss zzz}\r\nMIME-Version: 1.0\r\n".Replace("+01:00", "+0100").Replace("+02:00", "+0200");
+        var cc = L(d.Cc);
+        var head = $"X-Unsent: 1\r\nTo: {L(d.To)}\r\n{(cc != "" ? $"Cc: {cc}\r\n" : "")}Subject: {MailMime.EncodeWord(L(d.Subject), 9)}\r\nDate: {now:ddd, dd MMM yyyy HH:mm:ss zzz}\r\nMIME-Version: 1.0\r\n".Replace("+01:00", "+0100").Replace("+02:00", "+0200");
         var files = (d.Attachments ?? []).Where(File.Exists).ToList();
         if (files.Count == 0) return head + $"Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n{body}\r\n";
         // mit Anhängen: multipart/mixed (Brief als PDF u. a.)

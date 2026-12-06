@@ -346,7 +346,7 @@ public partial class MainWindow
     {
         CloseChipPopups(); // T-0816b2 (M5)
         var a = Windows.Active;
-        CurrentView = a?.Page ?? "start"; MarkTab(CurrentView); MarkSide(CurrentView);
+        CurrentView = a?.Page ?? "start"; MarkTab(CurrentView); MarkSide(CurrentView); PlaceToasts(); // T-0820k (K9)
         RenderWindows();
         if (CurrentView == GK && _gameStale) { _gameStale = false; Show(GK); } // T-0610: KI-Antwort kam, während ein anderes Fenster vorne war
     }

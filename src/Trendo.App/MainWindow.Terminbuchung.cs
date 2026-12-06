@@ -90,10 +90,10 @@ public partial class MainWindow
                 new ProgramCmd("bk-mail", "Antwort als E-Mail-Entwurf", d => BookingMailDraft(d), Tip: "Entwurf in „E-Mails & Termine“ – du schickst ihn selbst ab.") { NoKi = true },
             ]),
             ("Buchungsseite", [
-                new ProgramCmd("bk-server", "Testserver ein/aus", d => BookingServerToggle(d), Tip: "Zeigt die Buchungsseite nur auf diesem PC (127.0.0.1) im Browser – Kunden erreichen sie so nicht.") { NoKi = true },
+                new ProgramCmd("bk-server", "Probe-Ansicht ein/aus", d => BookingServerToggle(d), Tip: "Zeigt die Buchungsseite nur auf diesem PC (127.0.0.1) im Browser – Kunden erreichen sie so nicht.") { NoKi = true },
             ]),
             ("Kalender", [
-                new ProgramCmd("bk-ics-in", "ICS einlesen …", d => _ = BookingPickIcs(d), Tip: "Anfragen von der Buchungsseite oder belegte Zeiten aus einem anderen Kalender.") { NoKi = true },
+                new ProgramCmd("bk-ics-in", "Kalenderdatei einlesen …", d => _ = BookingPickIcs(d), Tip: "Anfragen von der Buchungsseite oder belegte Zeiten aus einem anderen Kalender.") { NoKi = true },
             ]),
         ],
         Exports =
@@ -123,19 +123,19 @@ public partial class MainWindow
         KiAllowed = ["hinweis"],
         FirstStep = new("Deinen Namen und die Zeiten eintragen", "Rechts: wie du heißt (erscheint auf der Buchungsseite), an welchen Tagen du Zeit hast und welche Termine man buchen kann.",
             d => { ProgramShowProperties(BookingKey); _progMsg[BookingKey] = "Rechts „Name auf der Buchungsseite“ und die Wochenzeiten eintragen."; }, d => BookingOf(d).Anbieter.Length == 0),
-        Workspace = BookingWorkspace,
+        Workspace = BookingWorkspace, DataCheck = d => BookingOf(d), // T-0820k (K5)
         Properties = BookingProperties,
         Status = d =>
         {
             var s = BookingOf(d);
             return $"{s.Typen.Count(t => t.Aktiv)} Termintypen · {s.Buchungen.Count(b => b.Status == "angefragt")} Anfragen · {s.Buchungen.Count(b => b.Status == "bestaetigt")} bestätigt"
-                + (_bkServer is { } sv ? $" · Testserver {sv.Adresse} (nur dieser PC)" : " · Buchungsseite noch nicht veröffentlicht");
+                + (_bkServer is { } sv ? $" · Probe-Ansicht auf diesem PC: {sv.Adresse}" : " · Buchungsseite noch nicht veröffentlicht");
         },
         Help = "Oben wählst du den Termintyp; das Raster zeigt die freien Anfangszeiten der Woche – berechnet aus deinen Wochenzeiten, Ausnahmen, Puffern, schon gebuchten Terminen und (wenn eingeschaltet) deinem Kalender in „E-Mails & Termine“. "
              + "Ein Klick auf eine freie Zeit trägt rechts eine Buchung ein. „Bestätigen“ prüft die Zeit erneut und legt den Termin in deinen Kalender. "
              + "Die Buchungsseite (Export HTML) ist eine einzelne Datei ohne Server: Kundinnen und Kunden wählen eine Zeit und laden eine Kalenderdatei mit der Anfrage herunter oder öffnen einen E-Mail-Entwurf an dich. "
              + "Ehrlich: Erreichbar ist die Seite erst, wenn DU sie veröffentlichst (z. B. mit dem Webseiten-Studio) – Trendo lädt nichts hoch. Freie Zeiten auf der Seite sind ein Stand vom Export; nach neuen Buchungen neu exportieren. "
-             + "Der Testserver zeigt die Seite nur auf diesem PC (127.0.0.1). Anfragen kommen per „ICS einlesen“ oder E-Mail zurück.",
+             + "Die Probe-Ansicht zeigt die Seite nur auf diesem PC (127.0.0.1). Anfragen kommen per „Kalenderdatei einlesen“ oder E-Mail zurück.",
     }, "terminbuchung", "termine buchen", "buchungsseite", "online terminbuchung", "calendly", "cal.com", "simplybook", "bookings", "sprechzeiten", "verfügbarkeit", "freie termine", "terminplaner");
 
     ProgramKiAction BookingKiType => new(new AssistAction("termintyp.anlegen", "Termintyp anlegen", ["termintyp", "terminart", "leistung", "termin", "dauer", "puffer", "angebot", "behandlung", "beratung"],
@@ -253,7 +253,7 @@ public partial class MainWindow
         if (_bkServer is not null)
         {
             _bkServer.Dispose(); _bkServer = null;
-            _progMsg[BookingKey] = "Testserver beendet.";
+            _progMsg[BookingKey] = "Probe-Ansicht beendet.";
             return;
         }
         var s = BookingOf(d);
@@ -262,7 +262,7 @@ public partial class MainWindow
         _bkServer = new BuchungsServer(() => Volatile.Read(ref _bkHtml));
         _core.Audit.Append(CurrentPrincipal.Name, "termin.testserver", _bkServer.Adresse);
         if (!_opt.Isolated) Launch(_bkServer.Adresse);
-        _progMsg[BookingKey] = $"Testserver läuft auf {_bkServer.Adresse} – nur auf diesem PC erreichbar. Kundinnen und Kunden erreichen die Seite erst, wenn du sie selbst veröffentlichst (Export „Buchungsseite“ und z. B. Webseiten-Studio).";
+        _progMsg[BookingKey] = $"Probe-Ansicht läuft auf {_bkServer.Adresse} – nur auf diesem PC erreichbar. Kundinnen und Kunden erreichen die Seite erst, wenn du sie selbst veröffentlichst (Export „Buchungsseite“ und z. B. Webseiten-Studio).";
     }
 
     void BookingRefreshHtml(ProgramDocument d)
@@ -280,7 +280,7 @@ public partial class MainWindow
     public (int Anfragen, int Belegt) BookingImportIcs(ProgramDocument d, string file)
     {
         var text = File.ReadAllText(file);
-        var r = BookingChange(d, "ICS eingelesen", s => Terminbuchung.IcsImport(s, text));
+        var r = BookingChange(d, "Kalenderdatei eingelesen", s => Terminbuchung.IcsImport(s, text));
         _progMsg[BookingKey] = $"Aus „{Path.GetFileName(file)}“: {r.Anfragen} Anfragen, {r.Belegt} belegte Zeiten." + (r.Hinweise.Count > 0 ? " " + string.Join(" ", r.Hinweise.Take(3)) : "");
         return (r.Anfragen, r.Belegt);
     }
@@ -291,7 +291,7 @@ public partial class MainWindow
     {
         BookingRefreshHtml(d);
         var s = BookingOf(d); var week = BookingWeek(s); var now = BookingNow; var typ = BookingType(s);
-        var root = new StackPanel { Spacing = Raster.A12, Margin = new Thickness(Raster.A4, 0, Raster.A8, Raster.A4) };
+        var root = new StackPanel { Name = "bk-work", Spacing = Raster.A12, Margin = new Thickness(Raster.A4, 0, Raster.A8, Raster.A4) };
 
         // Kopf: Typ und Woche
         var types = s.Typen.Where(t => t.Aktiv).Select(t => (t.Id, $"{t.Name} ({t.Dauer} min)")).ToList();
@@ -304,11 +304,11 @@ public partial class MainWindow
         // Ehrlicher Stand der Buchungsseite
         root.Children.Add(new Border { Name = "bk-publish", Padding = new Thickness(Raster.A12, Raster.A8), CornerRadius = new CornerRadius(Raster.EckeKlein), Background = BookingFlaeche, BorderBrush = _bkServer is null ? K4Warn : K4Good, BorderThickness = new Thickness(3, 0, 0, 0),
             Child = new StackPanel { Spacing = Raster.A4, Children = {
-                new TextBlock { Text = _bkServer is { } sv ? $"Testserver läuft: {sv.Adresse} – nur auf diesem PC." : "Die Buchungsseite ist noch nirgends veröffentlicht.", Foreground = Text, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold },
+                new TextBlock { Text = _bkServer is { } sv ? $"Probe-Ansicht läuft: {sv.Adresse} – nur auf diesem PC." : "Die Buchungsseite ist noch nirgends veröffentlicht.", Foreground = Text, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold },
                 new TextBlock { Text = "Kundinnen und Kunden erreichen sie erst, wenn du die exportierte HTML-Datei selbst veröffentlichst (z. B. mit dem Webseiten-Studio, nach deinem Ja). Trendo lädt nichts hoch.", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap },
                 new WrapPanel { Children = {
-                    KrBtn("bk-server-btn", _bkServer is null ? "Testserver starten" : "Testserver beenden", () => BookingServerToggle(d), key: BookingKey).Also(b => b.Margin = new Thickness(0, 0, Raster.A8, 0)),
-                    KrBtn("bk-server-open", "Im Browser öffnen", () => { if (_bkServer is null) throw new InvalidOperationException("Der Testserver läuft nicht."); if (!_opt.Isolated) Launch(_bkServer.Adresse); }, key: BookingKey).Also(b => b.IsEnabled = _bkServer is not null) } } } } });
+                    KrBtn("bk-server-btn", _bkServer is null ? "Probe-Ansicht auf diesem PC starten" : "Probe-Ansicht beenden", () => BookingServerToggle(d), key: BookingKey).Also(b => b.Margin = new Thickness(0, 0, Raster.A8, 0)),
+                    KrBtn("bk-server-open", "Im Browser öffnen", () => { if (_bkServer is null) throw new InvalidOperationException("Die Probe-Ansicht läuft nicht."); if (!_opt.Isolated) Launch(_bkServer.Adresse); }, key: BookingKey).Also(b => b.IsEnabled = _bkServer is not null) } } } } });
 
         // Wochenraster: freie Anfangszeiten und belegte Zeiten
         var grid = new Grid { Name = "bk-week", ColumnDefinitions = new ColumnDefinitions(string.Join(",", Enumerable.Repeat("*", 7))) };
@@ -380,7 +380,7 @@ public partial class MainWindow
                 ("bk-ctx-del", "Löschen", () => BookingChange(d, "Buchung gelöscht", x => x.Buchungen.RemoveAll(y => y.Id == id)), b.Status != "bestaetigt"));
             list.Children.Add(row);
         }
-        if (n == 0) list.Children.Add(P("Noch keine Buchungen. Eine freie Zeit anklicken, um selbst eine einzutragen – oder Anfragen von der Buchungsseite per „ICS einlesen“ übernehmen.", Muted));
+        if (n == 0) list.Children.Add(P("Noch keine Buchungen. Eine freie Zeit anklicken, um selbst eine einzutragen – oder Anfragen von der Buchungsseite per „Kalenderdatei einlesen“ übernehmen.", Muted));
         root.Children.Add(KrCard(list, "bk-list-card"));
         BueroFileDrop(root, BookingKey, BueroExt([".ics"]), "Kalenderdateien (ICS)", (dd, files) => { foreach (var f in files) BookingImportIcs(dd, f); });
         return root;
@@ -442,13 +442,13 @@ public partial class MainWindow
 
         // Wochenzeiten
         sp.Children.Add(H("Wochenzeiten", Schrift.Text));
-        sp.Children.Add(P("Je Tag Zeitfenster wie „09:00-12:00, 13:00-17:00“; leer = kein Termin.", Muted));
+        sp.Children.Add(P("Je Tag Zeitfenster wie „09:00-12:00, 13:00-17:00“; leer = an diesem Tag keine Termine (geschlossen).", Muted));
         for (var i = 0; i < 7; i++)
         {
             var day = i;
             sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("90,*"), Children = {
                 new TextBlock { Text = Terminbuchung.Tage[i], Foreground = Text, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center },
-                Pos(BueroBox("bk-f-day-" + i, s.Woche.ElementAtOrDefault(i) ?? "", "leer = frei", v => ProgramRun(BookingKey, () =>
+                Pos(BueroBox("bk-f-day-" + i, s.Woche.ElementAtOrDefault(i) ?? "", "leer = geschlossen", v => ProgramRun(BookingKey, () =>
                 {
                     var text = Terminbuchung.FensterText(Terminbuchung.Fenster(v)); // wirft mit Satz bei falscher Zeit
                     Set("Wochenzeiten", x => { while (x.Woche.Count < 7) x.Woche.Add(""); x.Woche[day] = text; });

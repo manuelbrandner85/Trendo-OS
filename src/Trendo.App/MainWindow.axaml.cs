@@ -251,7 +251,7 @@ public sealed partial class MainWindow : Window
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
         if (PhoneTakes(key)) { PresentPhone(key); return; } // vom Handy ausgelöst: auf der Handy-Fläche öffnen, nicht am PC
-        CurrentView = key;
+        CurrentView = key; PlaceToasts(); // T-0820k (K9)
         double T() { var t = sw.Elapsed.TotalMilliseconds; sw.Restart(); return t; } // Teilzeiten für den Leistungswächter (D1)
         MarkTab(key); MarkSide(key); StartupTrace.Took("page.tabs", T());
         PresentPage(key); StartupTrace.Took("page.present." + key, T());

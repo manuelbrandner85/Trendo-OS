@@ -83,6 +83,8 @@ public class T0813ExportZiele_Ui
         ["ki-trainieren-programm/json"] = (_, d, _) => d.Data["model"] = TextClassifier.Train([new("Rechnung über 20 Euro", "Geld"), new("Treffen am Montag", "Termin")]).ToJson(),
         // T-0820i: Produktfotos exportieren den verarbeiteten Stapel – ohne Foto im Stapel gibt es nichts zu speichern
         ["produktfoto-programm/png"] = Produktfoto, ["produktfoto-programm/jpg"] = Produktfoto,
+        // T-0820k (W5): ohne Berater- und Mandantennummer gibt es keinen DATEV-Stapel – eingetragen wie von der Person rechts unter „DATEV“
+        ["spesen-programm/datev"] = (w, d, _) => { w.SpEinstellung(d, "berater", "1001"); w.SpEinstellung(d, "mandant", "1"); },
     };
 
     /// <summary>Ein echtes Produktfoto (einfarbiger Hintergrund, rotes Produkt) im Testordner in den Stapel legen.</summary>

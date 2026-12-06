@@ -110,6 +110,7 @@ public partial class MainWindow
     {
         if (field is not ("betreff" or "vorschau" or "absenderName" or "absenderEmail" or "abmeldung" or "impressum")) throw new ArgumentException("Unbekanntes Feld.");
         var v = (value ?? "").Replace("\r", "").Trim();
+        if (field != "impressum") v = Newsletter.Einzeilig(v); // T-0820k (W1): Betreff, Absender und Abmeldelink landen in Kopfzeilen der .eml – nur eine Zeile
         if (v.Length > 2000) v = v[..2000];
         if (Feld(d.Data, field) == v) return;
         d.Edit(field switch { "betreff" => "Betreff", "vorschau" => "Vorschauzeile", "abmeldung" => "Abmeldelink", "impressum" => "Impressum", _ => "Absender" }, x => x[field] = v);
@@ -176,7 +177,7 @@ public partial class MainWindow
         (d, a) =>
         {
             string A(string k, int max) { var v = (a.GetValueOrDefault(k) ?? "").Replace("\\n", "\n").Replace("\r", "").Trim(); return v.Length > max ? v[..max] : v; }
-            var betreff = A("betreff", 120); var vorschau = A("vorschau", 160); var titel = A("titel", 200); var text = A("text", 4000); var knopf = A("knopf", 60); var link = A("link", 500);
+            var betreff = Newsletter.Einzeilig(A("betreff", 120)); var vorschau = Newsletter.Einzeilig(A("vorschau", 160)); var titel = A("titel", 200); var text = A("text", 4000); var knopf = A("knopf", 60); var link = A("link", 500); // T-0820k (W1): Betreff und Vorschau bleiben je eine Zeile
             if (text.Length == 0) throw new InvalidOperationException("Die KI hat keinen Text geliefert. Nichts übernommen.");
             var l = Newsletter.Bloecke(d.Data);
             var tb = Newsletter.NeuerBlock("text") with { Titel = titel, Text = text };

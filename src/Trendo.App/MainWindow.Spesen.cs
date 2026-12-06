@@ -218,6 +218,7 @@ public partial class MainWindow
                 case "ende": r.Ende = Spesen.ZeitIso(Spesen.ZeitLesen(v) ?? throw new ArgumentException("Ende: bitte Datum und Uhrzeit wie „12.11.2026 18:15“.")); break;
                 case "km": var k = GeldBetrag(v.Length == 0 ? "0" : v, "Kilometer"); if (k is < 0 or > 100_000) throw new ArgumentException("Kilometer: 0 bis 100.000."); r.Km = k; break;
                 case "fahrzeug": r.Fahrzeug = v is "pkw" or "motor" or "keins" ? v : throw new ArgumentException("Unbekanntes Fahrzeug."); break;
+                case "uebernachtung": r.MitUebernachtung = v is "ja" or "true" ? true : v is "nein" or "false" ? false : throw new ArgumentException("Übernachtung: ja oder nein."); break; // T-0820k (W4)
                 default: throw new ArgumentException("Unbekanntes Feld.");
             }
         });
@@ -256,6 +257,14 @@ public partial class MainWindow
             case "kmpkw": s.KmPkw = Z(5); break;
             case "kmmotor": s.KmMotor = Z(5); break;
             case "stand": s.Stand = v.Length > 0 ? v : Spesen.StandVorgabe; break;
+            // T-0820k (W5): Gegenkonto für privat Ausgelegtes und Pauschalen
+            case "auslage": b.Auslage = Spesen.AuslageArten.Any(a => a.Id == v) ? v : throw new ArgumentException("Unbekannte Art."); break;
+            case "auslagekonto": b.AuslageKonto = v.Length == 0 || System.Text.RegularExpressions.Regex.IsMatch(v, @"^\d{4,8}$") ? v : throw new ArgumentException("Konto bitte als Zahl mit 4 bis 8 Stellen (leer = Vorschlag)."); break;
+            case "berater" or "mandant":
+                if (v.Length > 0 && !v.All(char.IsAsciiDigit)) throw new ArgumentException((feld == "berater" ? "Beraternummer" : "Mandantennummer") + ": nur Ziffern.");
+                var k = DatevKonten.Laden(_core.DataRoot); if (feld == "berater") k.Berater = v; else k.Mandant = v; k.Speichern(_core.DataRoot); // gilt wie in „Geld“ für alle DATEV-Stapel
+                _progMsg[SpesenKey] = (feld == "berater" ? "Beraternummer" : "Mandantennummer") + " gespeichert – sie gilt auch in „Geld“.";
+                return;
             default: throw new ArgumentException("Unbekannte Einstellung.");
         }
         SpSpeichern(d, b, "Einstellung geändert");
@@ -263,14 +272,21 @@ public partial class MainWindow
 
     // ---------------- Ausgabe ----------------
 
+    /// <summary>DATEV-Buchungsstapel. T-0820k (W5): Berater- und Mandantennummer nötig; „Bezahlt“ zählt – vom Firmenkonto gegen die Bank, privat Ausgelegtes und
+    /// Pauschalen gegen das Konto für Auslagen; Reisen oder Belege, die sich nicht buchen lassen, werden genannt statt still weggelassen.</summary>
     string SpDatev(ProgramDocument d, string f)
     {
-        var bu = Spesen.Buchungen(SpBuch(d));
-        if (bu.Count == 0) throw new InvalidOperationException("Es gibt noch keine Belege oder Reisen mit Betrag und Datum.");
-        var jahre = bu.Select(e => e.Date.Year).Distinct().ToList();
+        var k = DatevKonten.Laden(_core.DataRoot);
+        if (Datev.KopfFehler(k) is { } kopf) throw new InvalidOperationException("Noch kein DATEV-Export: " + kopf + " Eintragen geht rechts unter „DATEV“.");
+        var b = SpBuch(d);
+        var (zeilen, fehler) = Spesen.DatevZeilen(b, k);
+        if (fehler.Count > 0) throw new InvalidOperationException($"Noch kein DATEV-Export – {fehler.Count} Eintrag/Einträge lassen sich nicht buchen: {string.Join(" ", fehler.Take(3))}" + (fehler.Count > 3 ? $" (und {fehler.Count - 3} weitere)" : "") + " Bitte korrigieren – sonst fehlten sie im Stapel.");
+        if (zeilen.Count == 0) throw new InvalidOperationException("Es gibt noch keine Belege oder Reisen mit Betrag und Datum.");
+        var jahre = zeilen.Select(z => z.Buchung.Date.Year).Distinct().ToList();
         if (jahre.Count > 1) throw new InvalidOperationException($"Die Abrechnung enthält Belege aus {string.Join(" und ", jahre.Order())} – DATEV braucht je Jahr einen eigenen Buchungsstapel. Bitte je Jahr eine Abrechnung führen.");
-        var ziel = Datev.Schreiben(bu, jahre[0], DatevKonten.Laden(_core.DataRoot), Path.GetDirectoryName(Path.GetFullPath(f))!);
-        _progMsg[SpesenKey] = $"DATEV-Buchungsstapel mit {bu.Count} Buchungen: {Path.GetFileName(ziel)}. {Datev.Kennzeichnung}";
+        var ziel = Datev.Schreiben(zeilen, jahre[0], k, Path.GetDirectoryName(Path.GetFullPath(f))!);
+        var privat = zeilen.Count(z => z.Geldkonto != k.Bank);
+        _progMsg[SpesenKey] = $"DATEV-Buchungsstapel mit {zeilen.Count} Buchungen ({privat} gegen Konto {Spesen.AuslageKontoVon(b, k)} für privat Ausgelegtes und Pauschalen): {Path.GetFileName(ziel)}. {Datev.Kennzeichnung}";
         return ziel;
     }
 
@@ -362,7 +378,7 @@ public partial class MainWindow
         ],
         FirstStep = new("Ersten Beleg hinzufügen", "Wähle ein Foto, einen Scan oder ein PDF – oder zieh die Datei hierher. Trendo liest Datum, Betrag und Händler auf diesem PC; du prüfst nur noch.",
             d => _ = SpDateiWaehlen(d), d => SpBuch(d).Belege.Count == 0 && SpBuch(d).Reisen.Count == 0),
-        Workspace = SpWorkspace,
+        Workspace = SpWorkspace, DataCheck = d => SpBuch(d), // T-0820k (K5)
         Properties = SpProperties,
         Status = d =>
         {
@@ -564,6 +580,12 @@ public partial class MainWindow
         fz.SelectionChanged += (_, _) => { var v = fz.SelectedIndex switch { 1 => "motor", 2 => "keins", _ => "pkw" }; if (v != r.Fahrzeug) ProgramRun(SpesenKey, () => SpReiseFeld(d, "fahrzeug", v)); };
         z2.Children.Add(GeldBeschriftet("Fahrzeug", fz));
         sp.Children.Add(z2);
+        // T-0820k (W4): mit oder ohne Übernachtung – über Mitternacht ohne Übernachtung gibt es nur einmal 14 €
+        var nacht = new CheckBox { Name = "sp-r-uebernachtung", IsChecked = r.MitUebernachtung, Content = "Mit Übernachtung (Hotel, Pension, Schlafwagen)" };
+        AutomationProperties.SetName(nacht, "Reise mit Übernachtung");
+        ToolTip.SetTip(nacht, "Ohne Übernachtung über Mitternacht: nur einmal die kleine Pauschale, wenn du insgesamt mehr als 8 Stunden weg warst (§ 9 Abs. 4a Satz 3 Nr. 3 EStG).");
+        nacht.IsCheckedChanged += (_, _) => { if ((nacht.IsChecked == true) != r.MitUebernachtung) ProgramRun(SpesenKey, () => SpReiseFeld(d, "uebernachtung", nacht.IsChecked == true ? "ja" : "nein")); };
+        sp.Children.Add(nacht);
         try
         {
             var s = Spesen.Reise(b, r);
@@ -654,6 +676,18 @@ public partial class MainWindow
             GeldBeschriftet("Andere (€/km)", GeldFeld(SpesenKey, "sp-kmmotor", s.KmMotor.ToString("0.00", GeldDe), "Kilometerpauschale andere Fahrzeuge", v => SpEinstellung(d, "kmmotor", v), 80)) } });
         sp.Children.Add(GeldBeschriftet("Stand der Werte", GeldFeld(SpesenKey, "sp-stand", s.Stand, "Stand der Pauschalen", v => SpEinstellung(d, "stand", v), 120)));
         sp.Children.Add(P("Nur Inland. Auslandspauschalen (BMF-Schreiben je Land) trägt Trendo nicht ein. Keine Steuerberatung.", Muted));
+        // T-0820k (W5): DATEV – Nummern der Steuerberatung und Konto für privat Ausgelegtes
+        var k = DatevKonten.Laden(_core.DataRoot);
+        sp.Children.Add(H("DATEV", Schrift.Zwischentitel));
+        sp.Children.Add(new WrapPanel { Children = {
+            GeldBeschriftet("Beraternummer", GeldFeld(SpesenKey, "sp-datev-berater", k.Berater, "Beraternummer (von der Steuerberatung)", v => SpEinstellung(d, "berater", v), 110)),
+            GeldBeschriftet("Mandantennummer", GeldFeld(SpesenKey, "sp-datev-mandant", k.Mandant, "Mandantennummer (von der Steuerberatung)", v => SpEinstellung(d, "mandant", v), 110)) } });
+        var art = new ComboBox { Name = "sp-auslage-art", ItemsSource = Spesen.AuslageArten.Select(a => a.Name).ToList(), SelectedIndex = Math.Max(0, Array.FindIndex(Spesen.AuslageArten, a => a.Id == b.Auslage)), MinWidth = 260 };
+        AutomationProperties.SetName(art, "Privat Ausgelegtes buchen als");
+        art.SelectionChanged += (_, _) => { if (art.SelectedIndex >= 0 && Spesen.AuslageArten[art.SelectedIndex].Id != b.Auslage) ProgramRun(SpesenKey, () => SpEinstellung(d, "auslage", Spesen.AuslageArten[art.SelectedIndex].Id)); };
+        sp.Children.Add(GeldBeschriftet("Privat Ausgelegtes und Pauschalen buchen als", art));
+        sp.Children.Add(GeldBeschriftet("Konto dafür", GeldFeld(SpesenKey, "sp-auslage-konto", b.AuslageKonto, $"leer = Vorschlag {Spesen.AuslageVorschlag(b.Auslage, k.Kontenrahmen)}", v => SpEinstellung(d, "auslagekonto", v), 110)));
+        sp.Children.Add(P($"Vorschlag nach {k.Kontenrahmen}: {Spesen.AuslageVorschlag(b.Auslage, k.Kontenrahmen)} (Stand {Spesen.AuslageStand}). Vom Firmenkonto Bezahltes läuft über das Bankkonto {k.Bank}. Konten mit der Steuerberatung abstimmen.", Muted));
         sp.Children.Add(P(SpWerkzeug("tesseract") is null ? "Texterkennung: Tesseract ist nicht eingerichtet – Werte von Hand eintragen oder unter „Programme“ → „Tesseract OCR“ einrichten (kostenlos, offline)." : "Texterkennung: Tesseract gefunden – Belege werden auf diesem PC gelesen.", Muted));
         return sp;
     }
