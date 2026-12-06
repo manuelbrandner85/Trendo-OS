@@ -243,7 +243,7 @@ public partial class MainWindow
         host.PointerEntered += (_, _) => Set(true);
         host.PointerExited += (_, _) => { if (!host.IsKeyboardFocusWithin) Set(false); };
         host.GotFocus += (_, _) => Set(true);
-        host.LostFocus += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (!host.IsKeyboardFocusWithin && !host.IsPointerOver) Set(false); });
+        host.LostFocus += (_, _) => UiThread.Post(() => { if (!host.IsKeyboardFocusWithin && !host.IsPointerOver) Set(false); });
     }
 
     /// <summary>T-0816b (D7): Kontextmenü eines Studios im Startmenü – Öffnen, An Start anheften/Von Start lösen, Auf den Desktop/Vom Desktop.</summary>
@@ -324,13 +324,13 @@ public partial class MainWindow
         var had = (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Control) is { Name: { Length: > 0 } fn } fc && IsInStartMenu(fc) ? fn : null;
         FillStartMenuCore();
         if (had is null) return;
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        UiThread.Post(() =>
         {
             var again = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(_smBody).OfType<Control>().FirstOrDefault(c => c.Name == had && c.Focusable);
             again?.Focus(NavigationMethod.Tab);
         }, Avalonia.Threading.DispatcherPriority.Loaded);
     }
-    void RefocusSm(string id) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    void RefocusSm(string id) => UiThread.Post(() =>
     {
         if (!StartMenuOpen) return;
         var t = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(_smBody).OfType<Control>().FirstOrDefault(c => c.Name == "sm-az-" + id && c.IsEffectivelyVisible)
