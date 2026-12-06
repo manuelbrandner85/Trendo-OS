@@ -1,0 +1,3 @@
+GESAMT: bestanden 3385, Fehler 0, übersprungen 27 (2 TRX)
+api.trx: bestanden 16, Fehler 0, übersprungen 0, Wanduhr 6 s
+kern.trx: bestanden 3369, Fehler 0, übersprungen 27, Wanduhr 336 s

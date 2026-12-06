@@ -973,65 +973,83 @@ modules:
   name: Mahnungen
   approved_expansion_functions: '0'
   approval_status: APPROVED_SPEC
-  implementation_status: IN_PROGRESS
-  test_status: NOT_RUN
-  evidence: Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820a)
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt
+  evidence_sha256: 05ba66ed0561ff6891e92318c51441abcc00f3b35db33b671d88a4a5978d9508
+  note: "Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820a); gezielte Läufe T-0820i, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-EXPENSE-01
   name: Belege & Spesen
   approved_expansion_functions: '0'
   approval_status: APPROVED_SPEC
-  implementation_status: IN_PROGRESS
-  test_status: NOT_RUN
-  evidence: Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820a)
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt
+  evidence_sha256: 05ba66ed0561ff6891e92318c51441abcc00f3b35db33b671d88a4a5978d9508
+  note: "Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820a); gezielte Läufe T-0820i, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-PRICING-01
   name: Preise kalkulieren
   approved_expansion_functions: '0'
   approval_status: APPROVED_SPEC
-  implementation_status: IN_PROGRESS
-  test_status: NOT_RUN
-  evidence: Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820a)
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt
+  evidence_sha256: 05ba66ed0561ff6891e92318c51441abcc00f3b35db33b671d88a4a5978d9508
+  note: "Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820a); gezielte Läufe T-0820i, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-PRINT-01
   name: Flyer & Visitenkarten
   approved_expansion_functions: '0'
   approval_status: APPROVED_SPEC
-  implementation_status: IN_PROGRESS
-  test_status: NOT_RUN
-  evidence: "Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820b)"
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt
+  evidence_sha256: 05ba66ed0561ff6891e92318c51441abcc00f3b35db33b671d88a4a5978d9508
+  note: "Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820b); gezielte Läufe T-0820i, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-SALESPAGE-01
   name: Verkaufsseiten
   approved_expansion_functions: '0'
   approval_status: APPROVED_SPEC
-  implementation_status: IN_PROGRESS
-  test_status: NOT_RUN
-  evidence: "Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820b)"
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt
+  evidence_sha256: 05ba66ed0561ff6891e92318c51441abcc00f3b35db33b671d88a4a5978d9508
+  note: "Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820b); gezielte Läufe T-0820i, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-NEWSLETTER-01
   name: Newsletter gestalten
   approved_expansion_functions: '0'
   approval_status: APPROVED_SPEC
-  implementation_status: IN_PROGRESS
-  test_status: NOT_RUN
-  evidence: "Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820b)"
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt
+  evidence_sha256: 05ba66ed0561ff6891e92318c51441abcc00f3b35db33b671d88a4a5978d9508
+  note: "Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820b); gezielte Läufe T-0820i, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-SOCIAL-01
   name: Social Media planen
   approved_expansion_functions: '0'
   approval_status: APPROVED_SPEC
-  implementation_status: IN_PROGRESS
-  test_status: NOT_RUN
-  evidence: Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820c)
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt
+  evidence_sha256: 05ba66ed0561ff6891e92318c51441abcc00f3b35db33b671d88a4a5978d9508
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820c); gezielte Läufe T-0820i, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-PRODUCTPHOTO-01
   name: Produktfotos für Shops
   approved_expansion_functions: '0'
   approval_status: APPROVED_SPEC
-  implementation_status: IN_PROGRESS
-  test_status: NOT_RUN
-  evidence: Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820c)
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt
+  evidence_sha256: 05ba66ed0561ff6891e92318c51441abcc00f3b35db33b671d88a4a5978d9508
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820c); gezielte Läufe T-0820i, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-BOOKING-01
   name: Terminbuchung
   approved_expansion_functions: '0'
   approval_status: APPROVED_SPEC
-  implementation_status: IN_PROGRESS
-  test_status: NOT_RUN
-  evidence: Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820c)
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt
+  evidence_sha256: 05ba66ed0561ff6891e92318c51441abcc00f3b35db33b671d88a4a5978d9508
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820c); gezielte Läufe T-0820i, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01

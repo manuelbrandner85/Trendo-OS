@@ -1,0 +1,79 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    W5, Z1, W4, Z2 in echtem Chrome: Komponenten mit Überschreibung, Profi-Bausteine folgen den Gestaltungswerten, Tastatur und axe-core je Baustein, Bewegung mit „weniger Bewegung“ und Ersatzweg, Zeitleiste im Export (übersprungen ohne Chrome, Node oder axe-core in %TEMP%\trendo-axe) [SKIP]
+      Übersprungen – axe-core ist nicht in %TEMP%\trendo-axe eingerichtet (npm install axe-core@4.14.0 --prefix %TEMP%\trendo-axe).
+    Z6 PC-Lauf: Prüflauf mit echten lokalen Modellen über Ollama, Protokoll unter reports/ (nur mit TRENDO_PC_LAUF=1) [SKIP]
+      Übersprungen – PC-Lauf nur mit TRENDO_PC_LAUF=1 (braucht Ollama und Zeit).
+    T-0712 ECHT: App-Weg mit dem echten Ollama dieses PCs wählt qwen3:14b (nur mit TRENDO_ECHT_MODELLE) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ECHT_MODELLE=<Belegordner> und laufendem Ollama.
+T-0747-fix: Klick bis Oberfläche wieder frei 60 ms, fertig nach 2476 ms, 180 Wände
+    T-0202: Kein Klick auf irgendeiner Seite stürzt ab (Klick-Audit, Bericht der stummen Knöpfe) [SKIP]
+      Langer Klick-Audit über alle Seiten: TRENDO_ALL_BUTTONS=1 setzen
+    T-0749 Echtlauf: Fotos → COLMAP → Netz im Scan-Arbeitsplatz → OBJ/STL/GLB [SKIP]
+      Echtlauf aus: TRENDO_T0749_FOTOS (Ordner mit mindestens 3 Fotos) ist nicht gesetzt.
+    T-0749 Echtlauf: „Stopp“ beendet COLMAP sofort, es bleibt kein Prozess und kein halbes Modell [SKIP]
+      Echtlauf aus: TRENDO_T0749_FOTOS (Ordner mit mindestens 3 Fotos) ist nicht gesetzt.
+    T-0733 Künstlerstudio: Rechteck aufziehen, Inhalt mit der Maus verschieben und an der Ecke auf 200 % ziehen, Rückgängig je Schritt; Lasso und Skalieren per Zahl [FAIL]
+      Assert.True() Failure
+      Expected: True
+      Actual:   False
+      Stack Trace:
+        tests\Trendo.App.Tests\T0733BildMalenUiTests.cs(217,0): at Trendo.App.Tests.T0733_BildMalen_Ui.Art_select_move_scale()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0306: mpv (echt) – Abspielen meldet Position und Länge, Springen, Pause, Titelende kommt genau einmal [SKIP]
+      Übersprungen – mpv ist auf diesem PC nicht installiert.
+    T-0703 ECHT: „Bilder erkennen“ beschreibt ein Foto lokal mit dem Bildverstehens-Modell (nur mit TRENDO_ECHT_VLM) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ECHT_VLM=<Belegordner> und laufendem Ollama.
+    T-0703 ECHT: „Was ist 17 + 25?“ an das automatisch gewählte Modell über das echte Ollama ergibt 42 (nur mit TRENDO_ECHT_KI) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ECHT_KI=<Belegordner> und laufendem Ollama.
+    T-0703 ECHT: Bildverstehens-Modell über die KI-Bibliothek wirklich laden (nur mit TRENDO_ECHT_VLM_PULL) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ECHT_VLM_PULL=<Belegordner> und laufendem Ollama.
+    T-0779 ECHT: lokale KI (Ollama) – Fragen aus einem Text ins offene Quiz und eine Lektion in den offenen Kurs, Rückgängig (nur mit TRENDO_T0779_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0779_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0746 ECHT Live streamen: App sendet an lokalen RTMP-Empfänger (127.0.0.1), verbindet nach Abbruch neu, ffprobe liest die Aufzeichnung (nur mit TRENDO_ECHT_STREAM) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ECHT_STREAM=<Belegordner>.
+    T-0746 ECHT TV & Live: lokaler HLS-Teststream (127.0.0.1) → Senderliste laden, abspielen (mpv), aufnehmen, ffprobe liest die Aufnahme (nur mit TRENDO_ECHT_STREAM) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ECHT_STREAM=<Belegordner>.
+    T-0762 X-06 PC-Lauf: Suche → freies Windows-Programm (ripgrep) mit Prüfsumme holen → starten → per PID beenden → Entfernen ohne Rest; falsche Prüfsumme abgewiesen; Quellcode holen → Code-Editor → bauen → entfernen (nur mit TRENDO_PC_LAUF=1) [SKIP]
+      Übersprungen – PC-Lauf nur mit TRENDO_PC_LAUF=1 (braucht Internet, öffentliche GitHub-API ohne Anmeldung, git).
+    T-0782 ECHT: lokale KI (Ollama) – Nachhilfe „Übung erzeugen“ und Programmieren „Hinweis geben“ im offenen Dokument, Rückgängig; Code-Tests echt (nur mit TRENDO_T0782_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0782_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0781 FREMD: Aufgabenblatt aus LibreOffice (Text) über die Oberfläche einlesen, rechnen, als PDF/Markdown exportieren; Laborheft als CSV/PDF – Dateien für die Gegenprobe im Fremdprogramm (nur mit TRENDO_T0781_FREMD) [SKIP]
+      Nur mit TRENDO_T0781_FREMD=<Ordner mit aufgaben-libreoffice.txt aus LibreOffice>.
+    T-0781 ECHT: lokale KI (Ollama) übersetzt Textaufgaben – Mathe-Helfer (Rechteck) und Naturwissenschaft (Glucose), gerechnet vom Kern, Rückgängig (nur mit TRENDO_T0781_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0781_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0780 ECHT: lokale KI (Ollama) – Referate „Gliederung“ und „Abschnitt“, Zeitleisten „Ereignisse aus Text“ im offenen Programm, Rückgängig (nur mit TRENDO_T0780_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0780_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0820a ECHT: lokale KI (Ollama) in allen drei Studios – Mahntext, Beleg zuordnen, Variante anlegen; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0820A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0787 ECHT: lokale KI (Ollama) macht aus einem eingefügten Rezepttext ein Rezept im offenen Buch – Vorschau, „Ja, behalten“, Nährwerte vom Kern, Rückgängig (nur mit TRENDO_T0787_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0787_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0788 ECHT: lokale KI (Ollama) – „Personen aus Text“ im offenen Stammbaum, Prüfung, GEDCOM, Rückgängig (nur mit TRENDO_T0788_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0788_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0774 ECHT: lokale KI (Ollama) – PDF-Werkstatt „Seiten 1–3 heraus“ und Scannen „Fotos → PDF“ im offenen Programm, echte PDFs, Rückgängig (nur mit TRENDO_T0774_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0774_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0707 ECHT: lokale KI (Ollama, bestes Modell nach T-0703) ändert in drei Programmen das offene Dokument, Datei auf der Platte, Rückgängig (nur mit TRENDO_ASSIST_ECHT) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ASSIST_ECHT=<Belegordner> und laufendem Ollama.
+    T-0723 ECHT: lokale KI (Ollama, bestes Modell nach T-0703) ergänzt im Python-Beispielprojekt eine Funktion mit Test → Diff → Ja → echtes unittest → Rückgängig (nur mit TRENDO_CODEKI_ECHT) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_CODEKI_ECHT=<Belegordner> und laufendem Ollama.
+    T-0775 ECHT Code mit KI: „Mit Claude ändern“ ändert im Projektordner eine Python-Datei, Diff, „Zurücknehmen“ stellt sie her (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Technik: Claude verschiebt im Programm „Grundriss & Wohnen“ eine Wand im offenen Plan – Strg+Z nimmt es zurück (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT KI fragen: Frage mit angehängter Textdatei geht an Claude (Abo), Antwort nennt den Inhalt der Datei (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Kreativ: „Ideen mit Claude“ in Logos & Marken färbt das offene Logo um – Vorschau, Ja, Datei, Strg+Z (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Büro: Claude kürzt im Programm „Briefe schreiben“ den offenen Brief – Änderung im Brief, Strg+Z stellt ihn wieder her (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0820b ECHT: lokale KI (Ollama) – Visitenkarten-Text, Abschnitt der Verkaufsseite und Newsletter-Text je mit Vorschau, „Ja, behalten“ und Rückgängig (nur mit TRENDO_T0820B_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820B_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+  Finished:    Trendo.App.Tests (ID = '2fa52057d02a6fd529e7bff3b710ddb3b2b1673ea40a91ea8cba22f6858b994a')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 974, Errors: 0, Failed: 1, Skipped: 31, Not Run: 0, Time: 1225,639s
+Waiting 10 seconds for foreground threads to exit...

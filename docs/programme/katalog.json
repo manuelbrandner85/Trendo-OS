@@ -4023,10 +4023,10 @@
       "T-0820b Flyer: leere Visitenkarte → erster Schritt setzt Text → Rückseite → Beschnitt 2 mm getippt → Logo aus „Logos & Marken“ → Druck-PDF (TrimBox 85 × 55 mm, 2 Seiten) und PNG 300 dpi (1004 × 650) → Rückgängig"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test TESTED (Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 96455a3)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 935b38c)",
     "Shell": true,
-    "WarmMs": 17,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -4170,11 +4170,12 @@
       "T-0820a Sicherheit Spesen: Belegpfad aus dem Dokument – Netz-, Geräte- und fremde Pfade werden weder angezeigt noch geöffnet; ein Dateiname im Belege-Ordner geht",
       "T-0820a Spesen KI: „beleg.zuordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Kategorie und Satz (ein Rückgängig-Schritt), Rückgängig; erfundene Kategorie wird abgelehnt (KI ersetzt)",
       "T-0820a Spesen: Beleg-PDF per erstem Schritt (Text aus dem PDF, Original bleibt) → Reise mit Verpflegung und Kilometern, Frühstück kürzt → Abrechnung als PDF, CSV und DATEV-Stapel",
-      "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; mit Tesseract dieses PCs werden Betrag und Datum gelesen (sonst übersprungen)"
+      "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; mit Tesseract dieses PCs werden Betrag und Datum gelesen (sonst übersprungen)",
+      "T-0820i Namen: Verkaufsseiten und Belege & Spesen teilen keine Oberflächennamen; der Katalog erkennt den Baukasten nur bei den Verkaufsseiten"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 6d74388)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 1 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 935b38c)",
     "Shell": true,
     "WarmMs": 11,
     "WindowsOnly": []
@@ -4427,10 +4428,10 @@
       "T-0820b Newsletter: leer → Kopf → Text → Pflichtangaben getippt → Vorschau hell/dunkel/Handy → Textfassung selbst → HTML, .eml (MIME geparst) und .txt"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test TESTED (Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 96455a3)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 935b38c)",
     "Shell": true,
-    "WarmMs": 13,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -4570,10 +4571,10 @@
       "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; mit Tesseract dieses PCs werden Betrag und Datum gelesen (sonst übersprungen)"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 6d74388)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 935b38c)",
     "Shell": true,
-    "WarmMs": 11,
+    "WarmMs": 14,
     "WindowsOnly": []
   },
   {
@@ -4867,10 +4868,10 @@
       "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; mit Tesseract dieses PCs werden Betrag und Datum gelesen (sonst übersprungen)"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 6d74388)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 935b38c)",
     "Shell": true,
-    "WarmMs": 11,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -5074,13 +5075,14 @@
       "T-0820b ECHT: lokale KI (Ollama) – Visitenkarten-Text, Abschnitt der Verkaufsseite und Newsletter-Text je mit Vorschau, „Ja, behalten“ und Rückgängig (nur mit TRENDO_T0820B_ECHT)",
       "T-0820b Verkaufsseite KI: „abschnitt.anlegen“ legt Fragen an (Vorschau, „Ja, behalten“, ein Schritt), unsicherer Link wird #kontakt, Pflichtangaben bleiben gesperrt (KI ersetzt)",
       "T-0820b Verkaufsseite: Farben aus dem offenen Logo (ein Rückgängig-Schritt), Bild im Kopf verlangt Bildbeschreibung, axe-Lauf (ersetzt) meldet Befunde, Einfach zeigt die Hauptaktion",
-      "T-0820b Verkaufsseite: leer → Kopf (erster Schritt) → Überschrift tippen → Vorteile, Preise, Fragen über „Abschnitt hinzufügen“ → Rechtsklick nach oben → Vorschau Desktop/Handy → Pflichtangaben → HTML und Ordner → Übergabe an „Webseite bauen“"
+      "T-0820b Verkaufsseite: leer → Kopf (erster Schritt) → Überschrift tippen → Vorteile, Preise, Fragen über „Abschnitt hinzufügen“ → Rechtsklick nach oben → Vorschau Desktop/Handy → Pflichtangaben → HTML und Ordner → Übergabe an „Webseite bauen“",
+      "T-0820i Namen: Verkaufsseiten und Belege & Spesen teilen keine Oberflächennamen; der Katalog erkennt den Baukasten nur bei den Verkaufsseiten"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test TESTED (Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 96455a3)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 1 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 935b38c)",
     "Shell": true,
-    "WarmMs": 12,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -22049,10 +22051,10 @@
       "T-0820c STUDIO-SOCIAL-01 Social: Zuschnitt in der Mitte auf das Kanalformat"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test TESTED (Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand fbd489d)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 935b38c)",
     "Shell": true,
-    "WarmMs": 16,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -22176,10 +22178,10 @@
       "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos KI: „bildtext.schreiben“ – Bildbeschreibung und Dateiname nach „Ja, behalten“, zu langer Text abgelehnt (KI ersetzt)"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test TESTED (Lauf: 13 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand fbd489d)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 13 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 935b38c)",
     "Shell": true,
-    "WarmMs": 11,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -22311,10 +22313,10 @@
       "T-0820c STUDIO-BOOKING-01 Termine: freie Zeiten im Wochenplan, Vorlauf und Raster"
     ],
     "SourceFiles": [],
-    "Status": "IN_PROGRESS / Test TESTED (Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand fbd489d)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand 935b38c)",
     "Shell": true,
-    "WarmMs": 13,
+    "WarmMs": 10,
     "WindowsOnly": []
   }
 ]

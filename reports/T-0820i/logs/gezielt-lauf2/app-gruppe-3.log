@@ -1,0 +1,24 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    Z3 PC-Lauf: echtes Modell (Poly Haven, CC0) über Blender nach GLB, HDR-Licht, Grafikkarte, Bilder und gemessene Bildrate unter reports/ (nur mit TRENDO_PC_LAUF=1) [SKIP]
+      Übersprungen – nur mit TRENDO_PC_LAUF=1 (echte Grafikkarte, Blender, Quellen unter %TEMP%\trendo-z3-quellen).
+    Geräte: namenloses PCI-Gerät erscheint mit Kennung und Angebot; „Namen nachschlagen“ lädt die Liste (Prüfsumme) und zeigt Hersteller und Modell; danach kein Angebot mehr [SKIP]
+      Übersprungen – braucht Windows und pci.ids im Prüfordner.
+    T-0742 ECHT: Satz → Claude → Ablauf → Windows-Aufgabe startet TrendoOS.exe ohne Fenster → Datei entsteht (nur mit TRENDO_T0742_ECHT) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_T0742_ECHT=<Belegordner> und angemeldetem Claude Code.
+    T-0741 ECHT Ollama: KI-Team über die Oberfläche – Stopp, Zwischenstand, Fortsetzen (nur mit TRENDO_TEAM_ECHT) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_TEAM_ECHT=<Belegordner> und laufendem Ollama.
+    T-0698 ECHT Ollama: Agent mit lokalem Modell legt Datei an, liest sie, ergänzt sie (nur mit TRENDO_AGENT_ECHT) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_AGENT_ECHT=<Belegordner> und laufendem Ollama.
+    Musik-KI live: Paket prüfen, entpacken, Server starten, 30 s Lied erzeugen [SKIP]
+      Echter Lauf: TRENDO_ACE_LIVE und TRENDO_7Z setzen
+    T-0698 ECHT Claude: Agent mit Claude über das eigene Abo (nur mit TRENDO_AGENT_ECHT und angemeldetem Claude Code) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_AGENT_ECHT=<Belegordner> und angemeldetem Claude Code.
+    T-0739 ECHT: zehn Fragen aus Datei gegen zwei Ollama-Modelle in einem Durchgang, Tabelle, CSV/MD; Abbrechen und Fortsetzen echt (nur mit TRENDO_ECHT_MODELLE) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ECHT_MODELLE=<Belegordner> und laufendem Ollama.
+  Finished:    Trendo.App.Tests (ID = '2fa52057d02a6fd529e7bff3b710ddb3b2b1673ea40a91ea8cba22f6858b994a')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 549, Errors: 0, Failed: 0, Skipped: 8, Not Run: 0, Time: 660,793s
+Waiting 10 seconds for foreground threads to exit...

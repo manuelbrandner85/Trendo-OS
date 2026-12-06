@@ -1,0 +1,9 @@
+T-0820i gezielter Lauf 2 (tools/gezielt.sh fbd489d37 -n 3), Zweig claude/T-0820i-business, Stand 935b38cd7
+Kern:  3396 Tests – 3369 bestanden, 0 Fehler, 27 übersprungen (Echtläufe/Werkzeuge mit Grund), darunter T0777StilleTests 4/4
+API:   16 Tests – 16 bestanden, 0 Fehler
+App:   2075 Tests in 3 Gruppen – 2029 bestanden, 1 Fehler, 45 übersprungen (Echtläufe mit Grund)
+       Fehler: T-0733 Künstlerstudio (Art_select_move_scale) – Basis-Rot, auf main fbd489d37 und auf 0.9.136 (8147809ac) ebenso rot
+       (logs/basis-rot-T0733-*.txt). Ursache: die Malfläche wird bei 1600 x 1000 auf ihre Mindesthöhe 300 px gedrückt; die Werkzeugleiste
+       (art-toolbar, ZIndex 1) überdeckt den Startpunkt des Lassos, die Maus erreicht die Fläche nicht.
+Abgleich: 834 von 892 Soll-Klassen mit Ergebnis, 0 Pflicht-Klassen fehlen (Rest: Klassen ohne eigene Tests, siehe app-ohne-tests.txt).
+Kein Volltest (Auftragsvorgabe).

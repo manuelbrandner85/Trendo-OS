@@ -1,0 +1,20 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0734 ECHT: Ollama liest eine angehängte Datei, Antwort wächst sichtbar, Folgefrage kennt die Datei; Bildmodell erkennt die Farbe eines Bildes (nur mit TRENDO_ECHT_KIFRAGEN) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ECHT_KIFRAGEN=<Belegordner> und laufendem Ollama.
+    T-0779 FREMD: Chrome spielt HTML-Quiz und Kurs durch, 7-Zip prüft/entpackt SCORM, Chrome öffnet entpackte index.html, pdftotext und qpdf lesen das PDF (nur mit TRENDO_T0779_FREMD) [SKIP]
+      Nur mit TRENDO_T0779_FREMD=<Belegordner> (Chrome, 7-Zip, qpdf, pdftotext dieses PCs).
+    T-0699 Echtlauf Bilder erkennen: echtes YOLOX-S erkennt Hund und Fahrrad, echtes Tesseract liest gedruckten Text; Suche findet beide Fotos, Seitendatei geschrieben [SKIP]
+      Übersprungen – YOLOX-Prüfumgebung fehlt (%TEMP%/trendo-tools-b/yolox).
+    T-0699 Echtlauf Videos mit KI: echte Bild-KI malt 2 Schlüsselbilder, echte Stimme spricht, FFmpeg rendert MP4 mit Ton und Untertitel; ffprobe prüft, Standbilder einer Szene unterscheiden sich [SKIP]
+      Übersprungen – Echtlauf mit Bild-KI nur mit TRENDO_ECHT_VIDEO=1.
+    T-0738 ECHT Bilder mit KI: Klick auf „Bilder malen“ → sd-cli dieses PCs → PNG im Projekt (nur mit TRENDO_ECHT_KI) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ECHT_KI=<Belegordner>.
+    T-0738 ECHT Trendo Musik: Klick auf „Erstellen“ → ACE-Step dieses PCs → 30-s-Lied in der Bibliothek (nur mit TRENDO_ECHT_KI) [SKIP]
+      Übersprungen – Echtlauf nur mit TRENDO_ECHT_KI=<Belegordner>.
+  Finished:    Trendo.App.Tests (ID = '2fa52057d02a6fd529e7bff3b710ddb3b2b1673ea40a91ea8cba22f6858b994a')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 552, Errors: 0, Failed: 0, Skipped: 6, Not Run: 0, Time: 996,061s
+Waiting 10 seconds for foreground threads to exit...
