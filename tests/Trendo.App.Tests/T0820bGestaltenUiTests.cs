@@ -178,7 +178,7 @@ public class T0820bGestalten_Ui
         };
         try
         {
-            const string K = MainWindow.SpKey;
+            const string K = MainWindow.VsKey;
             var d = Open(w, K);
             Tap(w, "prog-first-step");
             Tippe(w, "sp-titel", "Dein Fahrrad fährt morgen wieder");
@@ -219,7 +219,7 @@ public class T0820bGestalten_Ui
             // Speichern für die Übergabe scheitert (am Zielort liegt ein Ordner mit diesem Namen): verständliche Meldung, keine Übergabe
             var ziel = Directory.GetFiles(Path.GetDirectoryName(htmlDatei)!, "* – für Webseite bauen.html").Single();
             File.Delete(ziel); Directory.CreateDirectory(ziel); parsed = null;
-            Assert.Null(await w.SpToWebAsync(w.ProgramActive(K)!));
+            Assert.Null(await w.VsToWebAsync(w.ProgramActive(K)!));
             Assert.StartsWith("Die Seite ließ sich nicht für „Webseite bauen“ speichern", w.ProgramMessage(K)); Assert.Null(parsed);
         }
         finally { MainWindow.WebDesignParseOverride = null; w.Close(); }
@@ -232,7 +232,7 @@ public class T0820bGestalten_Ui
         var oldDir = MainWindow.AxeDirOverride; var oldRun = MainWindow.AxeRunOverride;
         try
         {
-            const string K = MainWindow.SpKey;
+            const string K = MainWindow.VsKey;
             var logo = w.ProgramNew("logo-programm", "cafe");
             var erwartet = GestaltenKit.FarbenAusVektor(MainWindow.LogoVec(logo))!.Value;
             var d = Open(w, K, "beispiel");
@@ -244,8 +244,8 @@ public class T0820bGestalten_Ui
             MainWindow.AxeDirOverride = Path.Combine(Path.GetTempPath(), "trendo-t0820b-axe-" + Guid.NewGuid().ToString("N")[..6]);
             MainWindow.AxeRunOverride = (_, a, _) => { args = [.. a]; return new Cli.Result(0, """{"axe":"4.14.0","results":[{"file":"index.html","passes":40,"violations":[{"id":"region","impact":"moderate","help":"Inhalt in Bereichen","nodes":1,"target":"p"}]}]}""", ""); };
             Tap(w, "sp-axe-run");
-            for (var i = 0; i < 200 && !w.SpAxeMessage.StartsWith("axe-core 4", StringComparison.Ordinal); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
-            Assert.StartsWith("axe-core 4.14.0", w.SpAxeMessage);
+            for (var i = 0; i < 200 && !w.VsAxeMessage.StartsWith("axe-core 4", StringComparison.Ordinal); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
+            Assert.StartsWith("axe-core 4.14.0", w.VsAxeMessage);
             Assert.Contains(args!, a => a.EndsWith("index.html", StringComparison.Ordinal));
             Assert.False(File.Exists(args!.First(a => a.EndsWith("index.html", StringComparison.Ordinal))), "Prüfkopie im Temp-Ordner wieder gelöscht");
             // Einfach: genau eine goldene Hauptaktion
@@ -262,7 +262,7 @@ public class T0820bGestalten_Ui
         var ki = new FixedKi(_ => Plan("abschnitt.anlegen", new JsonObject { ["typ"] = "faq", ["titel"] = "Häufige Fragen", ["eintraege"] = "Wie schnell geht es? | Meist in 24 Stunden.\nHolt ihr das Rad ab? | Ja, in Musterstadt.", ["knopf"] = "Fragen", ["link"] = "javascript:alert(1)" }));
         try
         {
-            const string K = MainWindow.SpKey;
+            const string K = MainWindow.VsKey;
             w.KiBackendsOverride = () => [ki];
             var d = Open(w, K, "beispiel");
             var vorher = d.Data.ToJsonString(); var hist = d.History.Count; var n = Verkaufsseite.Bloecke(d.Data).Count;
@@ -450,8 +450,8 @@ public class T0820bGestalten_Ui
             await Run(MainWindow.FlyKey, "leer", "Schreib den Text für meine Visitenkarte: Erika Muster, Fahrradmechanikerin, Telefon 0123 456789",
                 d => string.Join(" / ", DruckKit.Seite(d.Data, "vorne").Shapes.Where(s => s.Kind == "text").Select(s => s.Text.ReplaceLineEndings(" "))),
                 d => Assert.Contains(DruckKit.Seite(d.Data, "vorne").Shapes, s => s.Kind == "text" && s.Text.Contains("Erika", StringComparison.Ordinal)));
-            await Run(MainWindow.SpKey, "beispiel", "Schreib drei häufige Fragen mit Antworten für meine Fahrradwerkstatt als neuen Abschnitt",
-                d => { var b = Verkaufsseite.Bloecke(d.Data).OrderBy(_ => 0).First(x => x.Id == w.SpSelected(d)); return $"{Verkaufsseite.ArtName(b.Typ)} „{b.Titel}“: {b.Eintraege.ReplaceLineEndings(" / ")}"; },
+            await Run(MainWindow.VsKey, "beispiel", "Schreib drei häufige Fragen mit Antworten für meine Fahrradwerkstatt als neuen Abschnitt",
+                d => { var b = Verkaufsseite.Bloecke(d.Data).OrderBy(_ => 0).First(x => x.Id == w.VsSelected(d)); return $"{Verkaufsseite.ArtName(b.Typ)} „{b.Titel}“: {b.Eintraege.ReplaceLineEndings(" / ")}"; },
                 d => Assert.Equal(7, Verkaufsseite.Bloecke(d.Data).Count));
             await Run(MainWindow.NlKey, "beispiel", "Schreib einen kurzen Newsletter, dass ab Samstag frische Kürbisse im Hofladen sind",
                 d => $"Betreff „{Text(d, "betreff")}“, Text: {Newsletter.Bloecke(d.Data).First(x => x.Id == w.NlSelected(d)).Text.ReplaceLineEndings(" / ")}",

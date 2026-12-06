@@ -77,7 +77,7 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["CodeAiClaudeAccept"] = "eigene Sicherungskopie von Trendo nach „Behalten“",
         ["PodKittlSet"] = "Einstellungsmerker", ["PodPrintifyConnect"] = "Einstellungsmerker", ["PodPrintifyDisconnect"] = "Einstellungsmerker", ["PodPrintifySetManual"] = "Einstellungsmerker",
         ["Move"] = "der Papierkorb-Helfer selbst (RecycleBin)",
-        ["SpAxeAsync"] = "eigener Prüf-Ordner im Temp (axe-Prüfung der Verkaufsseite, T-0820b)",
+        ["VsAxeAsync"] = "eigener Prüf-Ordner im Temp (axe-Prüfung der Verkaufsseite, T-0820b)",
     };
 
     /// <summary>T-0808 S3: Kern-Methoden mit Plattenwirkung nur auf Trendo-eigenen Dateien (Speichern über Zwischendatei, Wiederherstellung, Downloads …).

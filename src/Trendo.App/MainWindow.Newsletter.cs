@@ -324,7 +324,7 @@ public partial class MainWindow
                 var pick = new Button { Name = "nl-bild", Content = b.Bild.Length > 0 ? "Bild ersetzen …" : "Bild einsetzen …", Padding = new Thickness(10, 4), HorizontalAlignment = HorizontalAlignment.Left };
                 pick.Click += (_, _) => _ = ProgramPickThen(NlKey, "nl-bild", "Bild wählen (PNG oder JPEG, höchstens 1 MB)", ["png", "jpg", "jpeg"], false, files => NlSetImage(d, b.Id, files[0]));
                 sp.Children.Add(pick);
-                if (b.Bild.StartsWith("data:image/", StringComparison.Ordinal) && SpImage(b.Bild) is { } bmp) sp.Children.Add(new Image { Source = bmp, MaxHeight = 220, HorizontalAlignment = HorizontalAlignment.Left });
+                if (b.Bild.StartsWith("data:image/", StringComparison.Ordinal) && VsImage(b.Bild) is { } bmp) sp.Children.Add(new Image { Source = bmp, MaxHeight = 220, HorizontalAlignment = HorizontalAlignment.Left });
                 sp.Children.Add(GsLabeled("Alternativtext (Pflicht – steht da, solange Bilder blockiert sind)", GsField(NlKey, "nl-alt", b.Alt, "Was zeigt das Bild?", v => NlSetField(d, b.Id, "alt", v))));
                 sp.Children.Add(GsLabeled("Link beim Klick aufs Bild (optional)", GsField(NlKey, "nl-link", b.Link, "https://…", v => NlSetField(d, b.Id, "link", v), width: 360)));
                 break;
@@ -389,7 +389,7 @@ public partial class MainWindow
             {
                 "kopf" => new Border { Background = akzent, Padding = new Thickness(24, 28), Child = new StackPanel { Spacing = 4, Children = { T(b.Titel, phone ? 22 : 26, GsBrush(SchriftAuf(f.Akzent)), true, HorizontalAlignment.Center), T(b.Text, 14, GsBrush(SchriftAuf(f.Akzent)), false, HorizontalAlignment.Center) } } },
                 "text" => new Border { Padding = new Thickness(24, 14), Child = new StackPanel { Spacing = 8, Children = { T(b.Titel, 20, fg, true), T(b.Text.Replace("\r", ""), 15, fg) } } },
-                "bild" => b.Bild.StartsWith("data:image/", StringComparison.Ordinal) && SpImage(b.Bild) is { } bmp ? new Image { Source = bmp, Width = width, Stretch = Stretch.Uniform } : new Border { Padding = new Thickness(24, 10), Child = T("[Bild: " + (b.Alt.Length > 0 ? b.Alt : "noch keins") + "]", 13, fg) },
+                "bild" => b.Bild.StartsWith("data:image/", StringComparison.Ordinal) && VsImage(b.Bild) is { } bmp ? new Image { Source = bmp, Width = width, Stretch = Stretch.Uniform } : new Border { Padding = new Thickness(24, 10), Child = T("[Bild: " + (b.Alt.Length > 0 ? b.Alt : "noch keins") + "]", 13, fg) },
                 "knopf" => new Border { Padding = new Thickness(24, 6), Child = Knopf(b) },
                 "spalten" => phone ? new StackPanel { Margin = new Thickness(24, 10), Spacing = 12, Children = { T(b.Text, 15, fg), T(b.Text2, 15, fg) } }
                                    : new Grid { Margin = new Thickness(24, 10), ColumnDefinitions = new ColumnDefinitions("*,24,*"), Children = { T(b.Text, 15, fg), Pos(T(b.Text2, 15, fg), 2) } },

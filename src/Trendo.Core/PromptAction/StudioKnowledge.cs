@@ -1433,6 +1433,7 @@ public static class StudioKnowledgeBase
             ["Werte eintragen → Schema prüfen → Ampel → Marktpreis rückwärts → Staffeln → Variante kopieren → vergleichen → XLSX/PDF"],
             ["Zuschläge kommen von der Person", "Rechnen tut der Kern, nicht die KI", "Formeln in der XLSX rechnen nach"],
             ["SPEC-11", "STUDIO-POD-01"],
+            true),
         // T-0820b (Business & Geld – Gestalten)
         ["STUDIO-PRINT-01"] = new("STUDIO-PRINT-01",
             "Drucksachen wie in Satzprogrammen: Visitenkarte, DIN lang, A6, A5, A4 mit Beschnitt und Sicherheitsabstand, Raster, Vorder- und Rückseite, Logo als Vektor; Druckprüfung (Sicherheitsabstand, Blitzer, 300 dpi, Schriftgröße) und Druck-PDF mit TrimBox, BleedBox und Schnittmarken.",
@@ -1478,6 +1479,7 @@ public static class StudioKnowledgeBase
             ["Absender, Abmeldelink, Impressum → Kopf → Text, Bild, Knopf → Vorschau hell, dunkel, Handy → Textfassung → Prüfung → Entwurf an „E-Mails & Termine“"],
             ["Nur an Menschen, die eingewilligt haben", "Senden nur nach „Ja“ und an eine Adresse – keine Massenversendung", "Absender, Impressum und Abmeldelink ändert nur die Person"],
             ["SYS-09", "STUDIO-LOGO-01"],
+            true),
         // T-0820c (Business & Geld)
         ["STUDIO-SOCIAL-01"] = new("STUDIO-SOCIAL-01",
             "Redaktionskalender wie in Social-Media-Planern: Ideen sammeln, Beiträge in Woche oder Monat legen, Zeichengrenzen je Kanal prüfen, Bild auf das Kanalformat zuschneiden, Hashtag-Gruppen, Status Idee → Entwurf → geplant → erledigt mit Erinnerung im Kalender. Trendo veröffentlicht nichts.",
