@@ -185,6 +185,38 @@ if (Environment.GetEnvironmentVariable("TRENDO_BIG_DEMO") is { Length: > 0 }) //
   BigBoardHandoff.HandOver(core.Projects, bp.Id, bb, b1, b1.Studio!, "Bücher schreiben"); BigBoardHandoff.Return(core.Projects, bp.Id, b1, b1.Studio!, bf, "Bücher schreiben"); BigBoardHandoff.HandOver(core.Projects, bp.Id, bb, b2, b2.Studio!, "PDF-Werkstatt");
   BigBoards.Save(core.Projects, bp.Id, bb); win.BigProject = bp.Id; win.BigCard = Environment.GetEnvironmentVariable("TRENDO_BIG_DEMO") == "offen" ? b3.Id : b1.Id; win.Show("produktion"); }
 if (Environment.GetEnvironmentVariable("TRENDO_PROG_TPL") is { Length: > 0 } progTpl && progTpl.Split(':') is [var tplKey, var tplId]) { win.ProgramNew(tplKey, tplId); win.Show(tplKey); } // beliebiges Studio-Programm mit Vorlage zeigen (Schlüssel:Vorlage)
+if (Environment.GetEnvironmentVariable("TRENDO_PF_DEMO") is { Length: > 0 }) // T-0820c: Produktfotos mit zwei echt verarbeiteten Fotos (Randfüllung, Amazon) – vorher/nachher sichtbar
+{
+    var pfDoc = win.ProgramNew(MainWindow.PhotoKey, "leer"); var pfDir = Path.Combine(root, "produktfotos"); Directory.CreateDirectory(pfDir);
+    string PfFoto(string name, SkiaSharp.SKColor farbe, bool vase)
+    {
+        using var bmp = new SkiaSharp.SKBitmap(1200, 800);
+        using (var cv = new SkiaSharp.SKCanvas(bmp))
+        {
+            using var bg = new SkiaSharp.SKPaint { Shader = SkiaSharp.SKShader.CreateLinearGradient(new(0, 0), new(0, 800), [new SkiaSharp.SKColor(236, 235, 230), new SkiaSharp.SKColor(222, 221, 216)], SkiaSharp.SKShaderTileMode.Clamp) };
+            cv.DrawRect(0, 0, 1200, 800, bg);
+            using var p = new SkiaSharp.SKPaint { Color = farbe, IsAntialias = true };
+            if (vase) { cv.DrawOval(new SkiaSharp.SKRect(470, 330, 730, 640), p); cv.DrawRect(new SkiaSharp.SKRect(550, 200, 650, 360), p); }
+            else
+            {
+                cv.DrawRoundRect(new SkiaSharp.SKRect(456, 240, 696, 600), 22, 22, p);
+                using var h = new SkiaSharp.SKPaint { Color = farbe, IsAntialias = true, Style = SkiaSharp.SKPaintStyle.Stroke, StrokeWidth = 32 };
+                cv.DrawOval(new SkiaSharp.SKRect(660, 320, 792, 496), h);
+            }
+        }
+        var f = Path.Combine(pfDir, name);
+        using var img = SkiaSharp.SKImage.FromBitmap(bmp); using var data = img.Encode(SkiaSharp.SKEncodedImageFormat.Jpeg, 92);
+        File.WriteAllBytes(f, data.ToArray()); return f;
+    }
+    win.PhotoAdd(pfDoc, [PfFoto("Tasse Rot.jpg", new SkiaSharp.SKColor(176, 38, 46), false), PfFoto("Vase Blau.jpg", new SkiaSharp.SKColor(38, 78, 140), true)]);
+    win.PhotoProcessAll(pfDoc);
+    var pfBis = DateTime.UtcNow.AddSeconds(90);
+    while (MainWindow.PhotoOf(pfDoc).Bilder.Any(b => b.Status == "offen") && DateTime.UtcNow < pfBis) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
+    for (var i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
+    win.Show(MainWindow.PhotoKey);
+}
+if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_BK_WOCHE"), out var bkWoche) && win.ProgramActive(MainWindow.BookingKey) is { } bkDoc) // T-0820c: Terminbuchung n Wochen weiter (freie Zeiten sichtbar)
+{ win.BookingGo(bkDoc, bkWoche); win.Show(MainWindow.BookingKey); }
 if (Environment.GetEnvironmentVariable("TRENDO_KILIB_KIND") is { Length: > 0 } kiKind && Enum.TryParse<KiKind>(kiKind, out var kiK)) win.KiLibraryShow(kiK); // T-0790: KI-Bibliothek mit einer Art zeigen (z. B. BildErzeugen)
 if (Environment.GetEnvironmentVariable("TRENDO_TV_TAB") is { Length: > 0 } tvTab) { win.TvTabForTests = tvTab; win.Show("tv"); }
 if (Environment.GetEnvironmentVariable("TRENDO_TV_LEGAL") is { } tvLegal) { win.TvTabForTests = "mediathek"; win.Show("tv"); var lt = win.TvLegalSearchAsync(tvLegal, tvLegal.Length == 0 ? "Filme" : "Alle", null); var lw = DateTime.UtcNow; while (!lt.IsCompleted && DateTime.UtcNow - lw < TimeSpan.FromSeconds(40)) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(30); } win.Show("tv"); } // Mediatheken mit echter Suche zeigen
