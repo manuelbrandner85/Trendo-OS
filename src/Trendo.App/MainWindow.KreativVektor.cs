@@ -50,11 +50,11 @@ public partial class MainWindow
     }
 
     /// <summary>Editor mit den gemeinsamen Anschlüssen der Hülle (Neuzeichnen, Einsetzen per Auswahl und Ziehen).</summary>
-    VectorEditor VecEditor(string key, ProgramDocument d, VDoc doc, Action<VDoc, string> save, bool scaleMode = false)
+    VectorEditor VecEditor(string key, ProgramDocument d, VDoc doc, Action<VDoc, string> save, bool scaleMode = false, string? prefix = null, IReadOnlyList<(Avalonia.Rect R, string Color, bool Dashed)>? guides = null)
     {
         var st = VecState(d);
         VectorEditor? ed = null;
-        ed = new VectorEditor(doc, st, (v, label) => ProgramRun(key, () => save(v, label)), key == LogoKey ? "logo-vec" : "anim-vec") { ScaleMode = scaleMode };
+        ed = new VectorEditor(doc, st, (v, label) => ProgramRun(key, () => save(v, label)), prefix ?? (key == LogoKey ? "logo-vec" : "anim-vec")) { ScaleMode = scaleMode, Guides = guides ?? [] };
         ed.Rerender = () => Show(key);
         void Insert(IReadOnlyList<string> files, double x, double y) => ProgramRun(key, () =>
         {

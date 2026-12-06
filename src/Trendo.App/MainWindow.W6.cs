@@ -70,6 +70,7 @@ public partial class MainWindow
         InitTutor(); InitCodeLearn(); // T-0782: Wissen & Lernen – Nachhilfe mit KI, Programmieren lernen
         InitRezepte(); // T-0787: Wissen & Lernen – Rezepte & Ernährung
         InitStammbaum(); // T-0788: Wissen & Lernen – Stammbaum
+        InitFlyer(); InitVerkaufsseite(); InitNewsletter(); // T-0820b: Business & Geld – Gestalten
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

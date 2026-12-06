@@ -341,6 +341,15 @@ public static class StudioTeams
         T("STUDIO-FAMILY-01", "Familienforschungs-Team", // T-0788
             R("fam-forscher", "Familienforscherin", "liest Personen, Eltern, Ehen und Daten aus Texten und Urkunden", "nur was im Text steht, Unsicheres als „um“", true),
             R("fam-pruef", "Prüfer", "sucht Widersprüche und fehlende Quellen", "Geburt vor Tod, Eltern älter als Kinder, Lebende schützen")),
+        T("STUDIO-PRINT-01", "Druck-Team", // T-0820b
+            R("druck-grafik", "Grafikerin", "setzt Text, Logo und Bilder auf Visitenkarte und Flyer", "Wichtiges im Sicherheitsabstand, Hintergrund bis in den Beschnitt", true),
+            R("druck-pruef", "Druckvorstufe", "prüft Beschnitt, Auflösung und Schriftgröße vor der Ausgabe", "300 dpi, mindestens 6 pt, keine Blitzer")),
+        T("STUDIO-SALESPAGE-01", "Verkaufsseiten-Team", // T-0820b
+            R("sp-text", "Texterin", "schreibt Kopf, Vorteile, Preise, Fragen und Aufruf", "ehrlich, konkret, keine erfundenen Stimmen", true),
+            R("sp-pruef", "Prüferin", "prüft Pflichtangaben, Links und Barrierefreiheit", "Impressum, Datenschutz, Kontrast, Alternativtexte")),
+        T("STUDIO-NEWSLETTER-01", "Newsletter-Team", // T-0820b
+            R("nl-text", "Redakteurin", "schreibt Betreff, Vorschauzeile und Text", "kurz, persönlich, kein künstlicher Zeitdruck", true),
+            R("nl-pruef", "Versandprüferin", "prüft Abmeldelink, Absender, Impressum und Größe", "nur mit Einwilligung, Abmeldung so einfach wie Anmeldung")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

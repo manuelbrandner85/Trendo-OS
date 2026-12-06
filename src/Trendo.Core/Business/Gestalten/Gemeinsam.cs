@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Trendo.Core.Kreativ;
@@ -11,7 +10,8 @@ public sealed record GestaltBefund(string Stufe, string Text, string Block = "")
 /// <summary>T-0820b: gemeinsame Hilfen der Gestalten-Studios – sicheres HTML, erlaubte Links, Farben aus einem Logo, Kontrast.</summary>
 public static partial class GestaltenKit
 {
-    public static string Esc(string? s) => WebUtility.HtmlEncode(s ?? "");
+    /// <summary>Text für HTML: nur &amp; &lt; &gt; " ' maskiert – Umlaute bleiben lesbar (die Seite ist UTF-8), statt zu Zahlen-Entitäten zu werden.</summary>
+    public static string Esc(string? s) => (s ?? "").Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;").Replace("'", "&#39;");
 
     /// <summary>Nur sichere Ziele für Links: https/http, mailto, tel oder ein Sprung auf der Seite (#…). Alles andere (javascript:, data:, Dateipfade) → null.</summary>
     public static string? SafeLink(string? link)

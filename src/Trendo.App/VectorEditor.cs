@@ -168,6 +168,9 @@ public sealed class VectorEditor : DockPanel
     public Action<IReadOnlyList<string>, double, double>? DropFiles { get; set; }
     /// <summary>Animation: Größe über die Eigenschaft „Skalierung“ statt über Breite/Höhe.</summary>
     public bool ScaleMode { get; init; }
+    /// <summary>T-0820b: Hilfslinien über der Fläche (z. B. Endformat, Beschnitt, Sicherheitsabstand im Druck) – Rechteck in Dokument-Einheiten, Farbe, gestrichelt.
+    /// Nur Anzeige; sie liegen nicht im Dokument und kommen in keine Ausgabe.</summary>
+    public IReadOnlyList<(Rect R, string Color, bool Dashed)> Guides { get; init; } = [];
     public Panel Surface { get; }
     public Viewbox View { get; }
     public Control ContextBar { get; private set; } = new Panel();
@@ -809,6 +812,8 @@ public sealed class VectorOverlay(VectorEditor ed) : Control
         var k = 1 / Math.Max(0.05, ed.ScreenScale);
         var thin = new Pen(Gold, 1.2 * k); var dash = new Pen(Gold, 1 * k, new DashStyle([4, 3], 0)); var handlePen = new Pen(Dark, 1 * k);
         var st = ed.State;
+        foreach (var (rect, color, dashed) in ed.Guides)
+            g.DrawRectangle(null, new Pen(new SolidColorBrush(Color.Parse(color)), 1.2 * k, dashed ? new DashStyle([5, 3], 0) : null), rect);
         foreach (var s in ed.Selection)
         {
             var c = new[] { VectorKit.ToDoc(s, 0, 0), VectorKit.ToDoc(s, s.W, 0), VectorKit.ToDoc(s, s.W, s.H), VectorKit.ToDoc(s, 0, s.H) };

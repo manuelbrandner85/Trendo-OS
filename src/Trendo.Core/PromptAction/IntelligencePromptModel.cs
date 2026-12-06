@@ -54,6 +54,7 @@ public static class PromptActions
             new TutorSheetAdapter(), new CodeLearnTaskAdapter(), // T-0782
             new RezeptJsonLdAdapter(), // T-0787
             new StammbaumGedcomAdapter(), // T-0788
+            new DruckSvgAdapter(), new VerkaufsseiteHtmlAdapter(), new NewsletterHtmlAdapter(), // T-0820b
             ..SystemActions.Create()
         ];
 }

@@ -64,6 +64,9 @@ public partial class MainWindow
         ["STUDIO-RECIPE-01"] = ["Schreib ein Rezept für Pfannkuchen für vier Personen", "Mach aus dem folgenden Text ein Rezept mit Zutaten: ", "Schreib ein einfaches Rezept für eine Gemüsesuppe mit Kartoffeln"], // T-0787
         ["STUDIO-CODELEARN-01"] = ["Warum schlägt mein Test fehl?", "Gib mir einen kleinen Hinweis", "Was bedeutet diese Fehlermeldung?"],
         ["STUDIO-FAMILY-01"] = ["Füge die Personen aus diesem Text ein", "Lies meine GEDCOM-Datei ein", "Prüf den Stammbaum auf Widersprüche"], // T-0788
+        ["STUDIO-PRINT-01"] = ["Schreib den Text für meine Visitenkarte: ", "Schreib einen kurzen Flyer-Text für ein Sommerfest", "Text für die Rückseite mit meinen Leistungen"], // T-0820b
+        ["STUDIO-SALESPAGE-01"] = ["Schreib den Kopf für meine Verkaufsseite: ", "Schreib fünf häufige Fragen mit Antworten zu meinem Angebot", "Schreib drei Vorteile meines Angebots"], // T-0820b
+        ["STUDIO-NEWSLETTER-01"] = ["Schreib einen Newsletter über unsere Neuigkeiten", "Schreib den Text für die Dezember-Ausgabe", "Schreib einen kurzen Newsletter mit Einladung zum Tag der offenen Tür"], // T-0820b
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

@@ -129,6 +129,10 @@ PROMPTS = {
     # T-0787 (Wissen & Lernen)
     'STUDIO-RECIPE-01': 'a rustic dark wooden kitchen table with fresh vegetables, a ceramic bowl of flour, two brown eggs, a wooden spoon and an open handwritten recipe notebook, warm evening light, no readable text, no faces, no people',
     'STUDIO-FAMILY-01': 'an old family photo album lying open on a dark wooden desk with empty sepia photo frames and blank name cards, a hand drawn family tree diagram with small empty circles connected by golden lines on parchment, a magnifying glass and a fountain pen, warm golden lamp light, no faces, no people, no readable text',
+    # T-0820b (Business & Geld – Gestalten)
+    'STUDIO-PRINT-01': 'a neat stack of blank premium business cards and a folded blank flyer on a dark slate desk, a metal ruler, a cutting mat corner with fine grid lines, a pencil and printed colour swatches, warm desk lamp light, no readable text, no faces, no people',
+    'STUDIO-SALESPAGE-01': 'a slim laptop and a smartphone side by side on a dark wooden desk, both screens showing an abstract clean web page layout with colour blocks and blank buttons out of focus, a notebook with sketched wireframe boxes, warm light, no readable text, no faces, no people',
+    'STUDIO-NEWSLETTER-01': 'a stack of blank envelopes and a sealed envelope with a small golden wax seal on a dark desk, a smartphone beside them showing an abstract email layout with colour blocks out of focus, a fountain pen, warm evening light, no readable text, no faces, no people',
 }
 
 def req(path, data=None, timeout=30):
