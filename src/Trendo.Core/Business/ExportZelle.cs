@@ -6,7 +6,7 @@ namespace Trendo.Core.Business;
 /// = + - @ (oder Tab, Zeilenumbruch) beginnt, als Formel – ein Kundenname, Händler oder Variantenname wie „=HYPERLINK(…)“ würde so beim Öffnen
 /// ausgeführt (CSV-/Formel-Einschleusung). Solche Texte bekommen beim Export ein Apostroph davor; im Dokument bleibt der Text unverändert.
 /// Reine Zahlen und Beträge („-12,00 €“, „-3 %“) bleiben, wie sie sind – sie können keine Formel sein.
-/// Gilt für alle Exporte der Geld-Studios (Mahnliste, Belegliste, Kalkulation CSV und XLSX); <see cref="BizJson.Csv"/> selbst bleibt unverändert,
+/// Gilt für alle Exporte der Geld-Studios (Mahnliste, Belegliste, Kalkulation CSV und XLSX) und seit T-0820i für den Redaktionsplan (Social Media planen, CSV); <see cref="BizJson.Csv"/> selbst bleibt unverändert,
 /// damit andere Programme sich nicht ändern.</summary>
 public static class ExportZelle
 {
@@ -23,6 +23,10 @@ public static class ExportZelle
 
     /// <summary>Freitext für eine Exportzelle: gefährlicher Anfang → Apostroph davor, sonst unverändert.</summary>
     public static string Text(string? s) => Gefaehrlich(s) ? "'" + s : s ?? "";
+
+    /// <summary>T-0820i: Gegenstück zu <see cref="Text"/> für das Wiedereinlesen eigener Exporte – ein Apostroph, das nur zum Entschärfen davorsteht
+    /// (danach folgt ein Text, den <see cref="Gefaehrlich"/> erkennt), fällt weg. Andere Texte bleiben unverändert.</summary>
+    public static string Zurueck(string? s) => s is { Length: > 1 } && s[0] == '\'' &&Gefaehrlich(s[1..]) ? s[1..] : s ?? "";
 
     /// <summary>Freitext als CSV-Feld (in Anführungszeichen, wie <see cref="BizJson.Csv"/>), vorher entschärft.</summary>
     public static string Csv(string? s) => BizJson.Csv(Text(s));

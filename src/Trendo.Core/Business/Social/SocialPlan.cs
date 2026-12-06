@@ -320,7 +320,8 @@ public static class SocialPlan
 
     static readonly string[] CsvKopf = ["Datum", "Uhrzeit", "Kanäle", "Status", "Titel", "Text", "Bild", "Notiz"];
 
-    /// <summary>CSV mit Semikolon, UTF-8 mit BOM (öffnet in LibreOffice Calc und Excel). Mehrzeilige Texte in Anführungszeichen.</summary>
+    /// <summary>CSV mit Semikolon, UTF-8 mit BOM (öffnet in LibreOffice Calc und Excel). Mehrzeilige Texte in Anführungszeichen. Freitext, den eine
+    /// Tabellenkalkulation als Formel lesen würde (=, +, -, @ am Anfang), bekommt wie in den Geld-Studios ein Apostroph davor (<see cref="ExportZelle"/>).</summary>
     public static string CsvExport(SocialDaten s)
     {
         var sb = new StringBuilder(string.Join(";", CsvKopf)).Append("\r\n");
@@ -328,7 +329,7 @@ public static class SocialPlan
         {
             var t = ZeitOf(b);
             sb.Append(string.Join(";", new[] { t?.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) ?? "", t?.ToString("HH:mm", CultureInfo.InvariantCulture) ?? "",
-                string.Join(", ", b.Kanaele.Select(k => KanalOf(k)?.Name ?? k)), StatusName(b.Status), b.Titel, b.Text, b.Bild, b.Notiz }.Select(BizJson.Csv))).Append("\r\n");
+                string.Join(", ", b.Kanaele.Select(k => KanalOf(k)?.Name ?? k)), StatusName(b.Status), b.Titel, b.Text, b.Bild, b.Notiz }.Select(ExportZelle.Csv))).Append("\r\n"); // T-0820i: Freitext entschärft (Formel-Einschleusung)
         }
         return sb.ToString();
     }
@@ -368,7 +369,7 @@ public static class SocialPlan
             var r = rows[i]; string G(int c) => c >= 0 && c < r.Count ? r[c].Trim() : "";
             try
             {
-                var b = new Beitrag { Id = BizJson.NewId("b"), Titel = G(ct), Text = G(cx), Bild = G(cb), Notiz = G(cn), Herkunft = "csv" };
+                var b = new Beitrag { Id = BizJson.NewId("b"), Titel = ExportZelle.Zurueck(G(ct)), Text = ExportZelle.Zurueck(G(cx)), Bild = ExportZelle.Zurueck(G(cb)), Notiz = ExportZelle.Zurueck(G(cn)), Herkunft = "csv" }; // T-0820i: eigenes Entschärfungs-Apostroph fällt beim Einlesen weg
                 foreach (var k in Regex.Split(G(ck), @"[,;|/]+").Select(x => x.Trim()).Where(x => x.Length > 0))
                     b.Kanaele.Add(Kanaele.FirstOrDefault(x => x.Id.Equals(k, StringComparison.OrdinalIgnoreCase) || x.Name.Equals(k, StringComparison.OrdinalIgnoreCase))?.Id ?? throw new FormatException($"unbekannter Kanal „{k}“"));
                 if (G(cd).Length > 0) b.Zeit = ZeitLesen(G(cd) + " " + (G(cu).Length > 0 ? G(cu) : "09:00"));
