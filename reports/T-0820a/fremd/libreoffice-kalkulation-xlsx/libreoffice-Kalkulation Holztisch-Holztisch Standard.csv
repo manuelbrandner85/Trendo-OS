@@ -1,0 +1,28 @@
+Kalkulation Holztisch Standard;;
+Eingaben in Spalte B ändern – Calc/Excel rechnen das Schema neu.;;
+;;
+Posten;Prozent / Menge;Betrag
+Materialeinzelkosten;;180
++ Materialgemeinkosten;12;21,6
+= Materialkosten;;201,6
+Stunden;6;
+Stundenlohn;;28
+Fertigungslohn;;168
++ Fertigungsgemeinkosten;110;184,8
+= Herstellkosten;;554,4
++ Verwaltungsgemeinkosten;9;49,9
++ Vertriebsgemeinkosten;4;22,18
+= Selbstkosten;;626,48
++ Wagnis;2;12,53
++ Gewinn;12;75,18
+= Barverkaufspreis;;714,19
+Kundenskonto (im Hundert);2;14,58
+= Zielverkaufspreis;;728,77
+Kundenrabatt (im Hundert);5;38,36
+= Listenpreis netto;;767,13
++ Umsatzsteuer;19;145,75
+= Listenpreis brutto;;912,88
+;;
+Fixkosten;;18000
+Deckungsbeitrag je Stück (Barverkauf − Material − Lohn);;366,19
+Gewinnschwelle (Stück);;50

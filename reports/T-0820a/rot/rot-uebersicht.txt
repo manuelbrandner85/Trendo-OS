@@ -1,0 +1,15 @@
+# Rot-Protokoll Übersicht „Einfach“ (V10) – gefunden im gezielten App-Lauf 2026-12-06, 06:58
+Ursache 1: neue Bedienelemente der drei Programme (Stufenumschalter, Inspektor-Einstellungen, Zusatzexporte) fehlen in „Einfach“ ohne Eintrag in Daten/einfach-vorher-ausgeblendet.txt (wie bei Nachhilfe/Stammbaum).
+Ursache 2: „Zuletzt benutzt“ zeigte die Karte „Belege & Spesen“ mit 22 Wörtern – Studio-Übersicht 406 statt höchstens 400 Wörter.
+
+    V10 Übersicht: „Einfach“ verliert keine Funktion – jedes Bedienelement aus „Erweitert“ ist da oder hat einen genannten Ersatzweg [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["mahnungen-programm: prog-level-einfach", "mahnungen-programm: prog-level-erweitert", "mahnungen-programm: prog-level-profi", "mahnungen-programm (Dokument): mn-a-bank", "mahnungen-programm (Dokument): mn-a-email", ···]
+--
+    V10 Übersicht: jede Ansicht in „Einfach“ höchstens 40 Knöpfe, höchstens 8 Knöpfe ohne Wort, höchstens 400 Wörter [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["studios: 29 Knöpfe, 0 ohne Wort, 406 Wörter"]
+   Trendo.App.Tests  Total: 290, Errors: 0, Failed: 2, Skipped: 1, Not Run: 0, Time: 497,443s
+
+## Danach: Einträge am Listenende, Kartentexte gekürzt – 07:09
+UebersichtEinfach_Ui, StudioFolds_Ui, PromptBarTests: Total 14, Failed 0

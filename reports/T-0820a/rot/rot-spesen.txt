@@ -1,0 +1,19 @@
+# Rot-Protokoll Belege & Spesen: Beleg-PDF nur mit Poppler (Stand vor dem Umbau auf das eingebaute PDFium) – 2026-12-06 06:12
+Rückbau: SpErkennen bricht bei PDF ohne Werkzeug ab („Für PDF-Text fehlt Poppler“), wie der alte Weg über PdfText.Extract ohne pdftotext. Test: T0820aGeld_Ui.Spesen_klick_bis_datei (Werkzeuge im Test: keine)
+
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0820a Spesen: Beleg-PDF per erstem Schritt (Text aus dem PDF, Original bleibt) → Reise mit Verpflegung und Kilometern, Frühstück kürzt → Abrechnung als PDF, CSV und DATEV-Stapel [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 58,47
+      Actual:   0
+      Stack Trace:
+        tests\Trendo.App.Tests\T0820aGeldUiTests.cs(290,0): at Trendo.App.Tests.T0820aGeld_Ui.Spesen_klick_bis_datei()
+  Finished:    Trendo.App.Tests (ID = 'ea11eccf304c923dd441d01f33615fb8905c3134a911ee2ecb70bdaa81a59d9e')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 3,079s
+
+## Danach: PDFium-Weg wieder an – 2026-12-06 06:13
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 5,255s

@@ -1,0 +1,19 @@
+# Rot-Protokoll Preise kalkulieren: Beschriftung „= …“ wieder ohne Apostroph (alter Stand vor dem Fund) – 2026-12-06 06:11
+Rückbau: Kalkulation.Xlsx T() schreibt x.Raw = t (statt Text mit Apostroph). Test: T0820a_Fremd.Kalkulation_xlsx_in_LibreOffice
+
+    0 Fehler
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0820a\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:31.54]     T-0820a echt: Preise – Trendos Kalkulation (XLSX mit Formeln) öffnet in LibreOffice Calc; Calc rechnet Selbstkosten, Listenpreis und Gewinnschwelle je Variante selbst nach [FAIL]
+  Fehler T-0820a echt: Preise – Trendos Kalkulation (XLSX mit Formeln) öffnet in LibreOffice Calc; Calc rechnet Selbstkosten, Listenpreis und Gewinnschwelle je Variante selbst nach [28 s]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+                                                                                                 ↓ (pos 6)
+Collection: [···, ["Materialeinzelkosten", "", "180"], ["+ Materialgemeinkosten", "12", "21,6"], ["#NAME?", "", "201,6"], ["Stunden", "6", ""], ["Stundenlohn", "", "28"], ···]
+  Stapelverfolgung:
+  Standardausgabemeldungen:
+ Original: unverändert. Trendo-Werkzeugordner (LibreOffice-Original): 15933 Einträge, keiner geändert, keiner neu, keiner fehlt. In der Kopie hat LibreOffice bisher 2 Einträge angelegt/geändert/entfernt: program\opencl, share\uno_packages\cache.
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 28 s - Trendo.Core.Tests.dll (net10.0)
+
+## Danach: Beschriftung als Text – 2026-12-06 06:13
+Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 30 s - Trendo.Core.Tests.dll (net10.0)

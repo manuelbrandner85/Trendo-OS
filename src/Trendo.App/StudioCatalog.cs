@@ -121,6 +121,10 @@ public static class StudioCatalog
         // T-0787 (Freigabe 26.11.2026, Etappe 0.9.115): Wissen & Lernen
         ["STUDIO-RECIPE-01"] = new("Rezepte & Ernährung", "Rezepte mit Zutaten und Schritten, Portionen umrechnen, Nährwerte je Portion als Richtwert, Wochenplan und Einkaufsliste – schema.org-Rezepte ein und aus.", "Wissen & Lernen"),
         ["STUDIO-FAMILY-01"] = new("Stammbaum", "Familie erforschen: Personen, Ereignisse, Orte und Quellen – Baum der Vorfahren und Nachkommen, GEDCOM ein und aus, Prüfung auf Widersprüche, Bericht als PDF.", "Wissen & Lernen"), // T-0788
+        // T-0820a (requirements.yaml freigegeben 06.12.2026, Etappe 0.9.138): Business & Geld
+        ["STUDIO-DUNNING-01"] = new("Mahnungen", "Überfällige Rechnungen mahnen – mit Fristen, Gebühren und Verzugszinsen.", "Business & Geld"),
+        ["STUDIO-EXPENSE-01"] = new("Belege & Spesen", "Belege erfassen und Reisekosten abrechnen – als PDF, CSV und DATEV.", "Business & Geld"),
+        ["STUDIO-PRICING-01"] = new("Preise kalkulieren", "Preise kalkulieren, Gewinnschwelle sehen und Varianten vergleichen.", "Business & Geld"),
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

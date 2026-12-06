@@ -1,0 +1,20 @@
+# T-0820a Fremdformat libreoffice-listen-csv – 2026-12-06 06:10:44 +01:00
+Datei trendo-mahnliste.csv: 567 Bytes, SHA-256 08d3b2fdf13b922ab1b75dca96ccb6964b690f03e83808b989d453e4c71a9108
+$ LibreOffice öffnet Mahnliste.csv und schreibt jedes Blatt als CSV
+  soffice.com -env:UserInstallation=file:///C:/Users/<user>/AppData/Local/Temp/trendo-t0820a-fremd/listen-fe172d/lo-profil --headless --norestore --nolockcheck --infilter=CSV:59,34,76,1 --convert-to "csv:Text - txt - csv (StarCalc):59,34,76,1,,1031,false,true,false,false,false,-1" --outdir C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\listen-fe172d\lo-aus-csv C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\listen-fe172d\Mahnliste.csv
+Exit 0
+convert C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\listen-fe172d\Mahnliste.csv as a Calc document using filter : Text - txt - csv (StarCalc):59,34,76,1,,1031,false,true,false,false,false,-1
+Writing sheet Mahnliste -> C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\listen-fe172d\lo-aus-csv\Mahnliste-Mahnliste.csv
+  eigene Prozesse (6): PID 20952 conhost.exe: C:\Windows\System32\conhost.exe; PID 32448 soffice.com: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-b27c41\libreoffice\program\soffice.com; PID 38268 conhost.exe: C:\Windows\System32\conhost.exe; PID 40824 opencltest.exe: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-b27c41\libreoffice\program\opencltest.exe; PID 52848 soffice.bin: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-b27c41\libreoffice\program\soffice.bin; PID 62964 soffice.bin: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-b27c41\libreoffice\program\soffice.bin
+Original: unverändert. Trendo-Werkzeugordner (LibreOffice-Original): 15933 Einträge, keiner geändert, keiner neu, keiner fehlt. In der Kopie hat LibreOffice bisher 2 Einträge angelegt/geändert/entfernt: program\opencl, share\uno_packages\cache.
+Calc Mahnliste Kopf: Rechnung | Kunde | Art | Fällig | Tage überfällig | Stufe | Offen | Gebühren | Pauschale | Zinsen | Gesamt | Nächster Schritt
+Datei trendo-belegliste.csv: 672 Bytes, SHA-256 e47c37d0e25ebd408c451fc2c05de890698705f34342869f4f315abe03cdaf9a
+$ LibreOffice öffnet Belegliste.csv und schreibt jedes Blatt als CSV
+  soffice.com -env:UserInstallation=file:///C:/Users/<user>/AppData/Local/Temp/trendo-t0820a-fremd/listen-fe172d/zwei/lo-profil --headless --norestore --nolockcheck --infilter=CSV:59,34,76,1 --convert-to "csv:Text - txt - csv (StarCalc):59,34,76,1,,1031,false,true,false,false,false,-1" --outdir C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\listen-fe172d\zwei\lo-aus-csv C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\listen-fe172d\Belegliste.csv
+Exit 0
+convert C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\listen-fe172d\Belegliste.csv as a Calc document using filter : Text - txt - csv (StarCalc):59,34,76,1,,1031,false,true,false,false,false,-1
+Writing sheet Belegliste -> C:\Users\<user>\AppData\Local\Temp\trendo-t0820a-fremd\listen-fe172d\zwei\lo-aus-csv\Belegliste-Belegliste.csv
+  eigene Prozesse (6): PID 16272 soffice.bin: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-b27c41\libreoffice\program\soffice.bin; PID 35680 opencltest.exe: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-b27c41\libreoffice\program\opencltest.exe; PID 43624 conhost.exe: C:\Windows\System32\conhost.exe; PID 54604 soffice.com: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-b27c41\libreoffice\program\soffice.com; PID 56484 soffice.bin: C:\Users\<user>\AppData\Local\Temp\trendo-t0776-work\lo-kopie-b27c41\libreoffice\program\soffice.bin; PID 59624 conhost.exe: C:\Windows\System32\conhost.exe
+Original: unverändert. Trendo-Werkzeugordner (LibreOffice-Original): 15933 Einträge, keiner geändert, keiner neu, keiner fehlt. In der Kopie hat LibreOffice bisher 2 Einträge angelegt/geändert/entfernt: program\opencl, share\uno_packages\cache.
+Calc Belegliste Kopf: Art | Datum | Händler/Zweck | Kategorie | Zahlart | Brutto | Steuersatz | Netto | Vorsteuer | Notiz
+ERGEBNIS: BESTANDEN

@@ -2,10 +2,13 @@
 
 Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funktionskataloge, Vorbild-Analysen, Tests). Nicht von Hand pflegen – neu erzeugen mit `TRENDO_KATALOG=. TRENDO_KATALOG_TRX=<Ordner mit .trx> dotnet run --project tools/Trendo.Render -c Release`. Der Teststand kommt aus Belegen: Register-Status nur mit gültigem Rohbeleg (SHA-256) unter `reports/`, dazu die Ergebnisse des eingelesenen Testlaufs (TRX); übersprungene Tests zählen nicht als bestanden.
 
-133 Programme in 90 Studios.
+136 Programme in 93 Studios.
 
 | Ampel | Programm | Studio | Bereich | Arbeitsfläche | Funktionen | Tests | Vorbild-Analyse | Öffnen (warm) | Trendo OS (Linux) | Modulstatus | Doku |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| 🔴 69 | Belege & Spesen | Belege & Spesen (STUDIO-EXPENSE-01) | Business & Geld | keine eigene erkannt | 15 | 11 | ja | 11 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](spesen-programm/README.md) |
+| 🔴 70 | Mahnungen | Mahnungen (STUDIO-DUNNING-01) | Business & Geld | keine eigene erkannt | 14 | 11 | ja | 11 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](mahnungen-programm/README.md) |
+| 🔴 69 | Preise kalkulieren | Preise kalkulieren (STUDIO-PRICING-01) | Business & Geld | keine eigene erkannt | 14 | 11 | ja | 11 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](preise-programm/README.md) |
 | 🔴 55 | Bewerbung & Lebenslauf | Bewerbung & Lebenslauf (STUDIO-CV-01) | Arbeiten & Büro | keine eigene erkannt | – | 8 | ja | 49 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 8 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](bewerbung-programm/README.md) |
 | 🟢 99 | Briefe schreiben | Briefe schreiben (STUDIO-LETTER-01) | Arbeiten & Büro | Briefseite nach DIN 5008, Texteditor | 24 | 47 | ja | 121 ms | ja | IN_PROGRESS / Test PC_VERIFIED (Beleg reports/w1/pc/README.md; Lauf: 46 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](brief/README.md) |
 | 🟢 85 | Dokumente scannen | Dokumente scannen (STUDIO-DOCSCAN-01) | Arbeiten & Büro | Bildansicht | – | 31 | ja | 28 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 30 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](scannen-programm/README.md) |

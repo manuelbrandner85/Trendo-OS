@@ -1,0 +1,28 @@
+# Rot-Protokoll Sicherheitsfunde (Prüfung der Hauptsitzung) – 2026-12-06 06:52
+Rückbau A = Stand vor der Sicherheitsprüfung: CSV-Felder unverändert (BizJson.Csv), XLSX nur Texte mit „=“ als Text, Belegpfad direkt aus dem Dokument (BelegPfad gibt x.Datei zurück).
+Tests: T0820a_Sicherheit (Kern), T0820aGeld_Ui.Spesen_fremder_pfad_abgelehnt
+
+Rückbau A angewendet
+    0 Fehler
+[xUnit.net 00:00:02.88]     T-0820a Sicherheit: Mahnliste (CSV) – Rechnungsnummer, Kunde und eigener Text mit = + @ werden entschärft, das Dokument bleibt unverändert [FAIL]
+[xUnit.net 00:00:02.89]     T-0820a Sicherheit: Belegliste (CSV) – Händler und Notiz mit @ und - werden entschärft, Beträge bleiben Zahlen, das Dokument bleibt unverändert [FAIL]
+[xUnit.net 00:00:02.89]     T-0820a Sicherheit: Export-Helfer – = + - @ Tab und Zeilenumbruch am Anfang bekommen ein Apostroph; Zahlen, Beträge und normaler Text bleiben [FAIL]
+[xUnit.net 00:00:02.89]     T-0820a Sicherheit: Belegpfad – UNC, \\?\, \\.\, „..“, fremde Ordner, Datenströme, „C:datei“ und Gerätenamen werden abgelehnt; Dateiname und Pfad im Belege-Ordner (Umlaute, lang) gehen [FAIL]
+[xUnit.net 00:00:02.90]     T-0820a Sicherheit: Kalkulation – Variantenname „=HYPERLINK(…)“ (auch von der KI) ist in CSV entschärft und in der XLSX eine Textzelle ohne Formel; Trendos eigene Formeln bleiben [FAIL]
+Fehler!      : Fehler:     5, erfolgreich:     0, übersprungen:     0, gesamt:     5, Dauer: 48 ms - Trendo.Core.Tests.dll (net10.0)
+    T-0820a Sicherheit Spesen: Belegpfad aus dem Dokument – Netz-, Geräte- und fremde Pfade werden weder angezeigt noch geöffnet; ein Dateiname im Belege-Ordner geht [FAIL]
+      Assert.Null() Failure: Value is not null
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 5,362s
+
+## Rückbau B (nur XLSX) = Zellen wie Commit 6d74388: Freitext ungeprüft als Rohwert, CSV und Pfad bleiben abgesichert – 06:53
+Rückbau B angewendet
+    0 Fehler
+[xUnit.net 00:00:02.55]     T-0820a Sicherheit: Export-Helfer – = + - @ Tab und Zeilenumbruch am Anfang bekommen ein Apostroph; Zahlen, Beträge und normaler Text bleiben [FAIL]
+[xUnit.net 00:00:02.64]     T-0820a Sicherheit: Kalkulation – Variantenname „=HYPERLINK(…)“ (auch von der KI) ist in CSV entschärft und in der XLSX eine Textzelle ohne Formel; Trendos eigene Formeln bleiben [FAIL]
+   Assert.DoesNotMatch() Failure: Match found
+Fehler!      : Fehler:     2, erfolgreich:     3, übersprungen:     0, gesamt:     5, Dauer: 137 ms - Trendo.Core.Tests.dll (net10.0)
+
+## Danach: wiederhergestellt – 06:53
+    0 Fehler
+Bestanden!   : Fehler:     0, erfolgreich:     5, übersprungen:     0, gesamt:     5, Dauer: 150 ms - Trendo.Core.Tests.dll (net10.0)
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 4,140s

@@ -969,6 +969,27 @@ modules:
   test_status: PC_VERIFIED
   evidence: reports/w1/pc/README.md
   evidence_sha256: dbe0bcb5284792b6d1cde88ba38aae28593158dbfb704f28a04b3d143eadffc8
+- id: STUDIO-DUNNING-01
+  name: Mahnungen
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IN_PROGRESS
+  test_status: NOT_RUN
+  evidence: Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820a)
+- id: STUDIO-EXPENSE-01
+  name: Belege & Spesen
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IN_PROGRESS
+  test_status: NOT_RUN
+  evidence: Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820a)
+- id: STUDIO-PRICING-01
+  name: Preise kalkulieren
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IN_PROGRESS
+  test_status: NOT_RUN
+  evidence: Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820a)
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01
