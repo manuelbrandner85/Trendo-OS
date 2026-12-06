@@ -64,6 +64,9 @@ public partial class MainWindow
         ["STUDIO-RECIPE-01"] = ["Schreib ein Rezept für Pfannkuchen für vier Personen", "Mach aus dem folgenden Text ein Rezept mit Zutaten: ", "Schreib ein einfaches Rezept für eine Gemüsesuppe mit Kartoffeln"], // T-0787
         ["STUDIO-CODELEARN-01"] = ["Warum schlägt mein Test fehl?", "Gib mir einen kleinen Hinweis", "Was bedeutet diese Fehlermeldung?"],
         ["STUDIO-FAMILY-01"] = ["Füge die Personen aus diesem Text ein", "Lies meine GEDCOM-Datei ein", "Prüf den Stammbaum auf Widersprüche"], // T-0788
+        ["STUDIO-DUNNING-01"] = ["Formulier den Text der Mahnung freundlicher", "Schreib die Zahlungserinnerung sachlich und kurz", "Formulier die 2. Mahnung bestimmt, aber höflich"], // T-0820a
+        ["STUDIO-EXPENSE-01"] = ["Ordne diesen Beleg der passenden Kategorie zu", "Welcher Steuersatz gilt für diesen Beleg?", "Ordne den Tankbeleg zu"], // T-0820a
+        ["STUDIO-PRICING-01"] = ["Leg eine Variante an: Holzregal, 60 € Material, 3 Stunden Arbeit", "Kalkulier eine günstigere Variante mit 8 % Gewinn", "Leg eine Variante für 500 Stück an"], // T-0820a
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

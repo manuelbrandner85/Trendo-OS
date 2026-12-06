@@ -129,6 +129,10 @@ PROMPTS = {
     # T-0787 (Wissen & Lernen)
     'STUDIO-RECIPE-01': 'a rustic dark wooden kitchen table with fresh vegetables, a ceramic bowl of flour, two brown eggs, a wooden spoon and an open handwritten recipe notebook, warm evening light, no readable text, no faces, no people',
     'STUDIO-FAMILY-01': 'an old family photo album lying open on a dark wooden desk with empty sepia photo frames and blank name cards, a hand drawn family tree diagram with small empty circles connected by golden lines on parchment, a magnifying glass and a fountain pen, warm golden lamp light, no faces, no people, no readable text',
+    # T-0820a (Business & Geld)
+    'STUDIO-DUNNING-01': 'a neat stack of business letters and envelopes with a red paper tab on a dark walnut desk, a brass paper clip, a wall calendar out of focus and a fountain pen, warm desk lamp light, no readable text, no faces, no people',
+    'STUDIO-EXPENSE-01': 'crumpled paper shop receipts, a train ticket and a hotel key card spread on a dark wooden desk beside a leather wallet and a smartphone lying face down, warm evening light, no readable text, no faces, no people',
+    'STUDIO-PRICING-01': 'a vintage desk calculator, a wooden folding ruler, a small stack of oak planks and a notebook with an empty hand drawn line chart on a dark workshop bench, warm light, no readable text, no faces, no people',
 }
 
 def req(path, data=None, timeout=30):

@@ -341,6 +341,15 @@ public static class StudioTeams
         T("STUDIO-FAMILY-01", "Familienforschungs-Team", // T-0788
             R("fam-forscher", "Familienforscherin", "liest Personen, Eltern, Ehen und Daten aus Texten und Urkunden", "nur was im Text steht, Unsicheres als „um“", true),
             R("fam-pruef", "Prüfer", "sucht Widersprüche und fehlende Quellen", "Geburt vor Tod, Eltern älter als Kinder, Lebende schützen")),
+        T("STUDIO-DUNNING-01", "Forderungs-Team", // T-0820a
+            R("mahn-text", "Buchhalterin", "formuliert Zahlungserinnerungen und Mahnungen höflich und bestimmt", "nur Platzhalter statt Beträge, keine Drohungen", true),
+            R("mahn-pruef", "Fristenprüfer", "achtet auf Fristen, Verzug und Zahlungseingänge", "Verzug erst ab § 286 BGB, Zahlung beendet den Lauf")),
+        T("STUDIO-EXPENSE-01", "Reisekosten-Team", // T-0820a
+            R("spesen-zuordnen", "Sachbearbeiterin", "ordnet Belege Kategorie und Steuersatz zu", "nur was auf dem Beleg steht", true),
+            R("spesen-pruef", "Prüfer", "prüft Bewirtungsangaben, Doppelte und Pauschalen", "Anlass und Teilnehmer bei Bewirtung, Stand der Pauschalen")),
+        T("STUDIO-PRICING-01", "Kalkulations-Team", // T-0820a
+            R("kalk-variante", "Kalkulator", "legt Varianten mit Material, Zeit und Zuschlägen an", "Zahlen nur aus der Beschreibung, rechnen tut Trendo", true),
+            R("kalk-pruef", "Controllerin", "vergleicht Deckungsbeitrag und Gewinnschwelle", "Mindestmarge im Blick, Fixkosten nicht vergessen")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);
