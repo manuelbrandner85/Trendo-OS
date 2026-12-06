@@ -831,7 +831,7 @@ public partial class MainWindow
     public string SaveStateText(ProgramDocument d, string? key = null) =>
         d.ReadOnly && d.Path is not null ? "Nur lesen"
         : _progConflict.Contains(d.Id) ? "Nicht gespeichert – bitte oben entscheiden"
-        : SaveByHand(d, key) ? "Nicht gespeichert –"
+        : SaveByHand(d, key) ? (IsSimple ? "Nicht gespeichert" : "Nicht gespeichert –")
         : d.Dirty || d.Path is null ? "Wird automatisch gespeichert"
         : $"Gespeichert um {d.DiskTime ?? d.Changed:HH:mm}";
 
@@ -842,7 +842,7 @@ public partial class MainWindow
             switch (c)
             {
                 case TextBlock { Name: "prog-dirty" } tb: tb.Text = SaveStateText(d, key); break;
-                case Button { Name: "prog-save-now" } b: b.IsVisible = SaveByHand(d, key); break;
+                case Button { Name: "prog-save-now" } b: b.IsVisible = SaveByHand(d, key) && !IsSimple; break; // T-0816c2 (E2): in „Einfach“ steht „Speichern“ direkt im Menüband
                 case TextBlock { Name: "prog-saved" } f: f.Text = d.Path is null ? "" : Path.GetFileName(d.Path); ToolTip.SetTip(f, d.Path); break;
             }
     }

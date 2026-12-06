@@ -743,12 +743,22 @@ public sealed partial class MainWindow : Window
         || StudioPages.Any(kv => string.Equals(kv.Value, key, StringComparison.OrdinalIgnoreCase));
 
     /// <param name="pageHead">false (T-0686, V-01): ohne Kopfkarte – Programme mit offenem Dokument nennen Namen und Speicherstand in ihrer eigenen schmalen Kopfzeile.</param>
-    private Control Page(string title, Control content, Control? dock = null, bool pageHead = true)
+    /// <param name="top">T-0816c2 (K2): fester Bereich über dem Bildlaufbereich (z. B. Sprungmarken der Einstellungen) – der Seitenkopf steht dann mit darüber.</param>
+    private Control Page(string title, Control content, Control? dock = null, bool pageHead = true, Control? top = null)
     {
         SimplifyPage(CurrentView, content); // Stufe „Einfach“: Rest hinter „Mehr anzeigen“
-        var sp = new StackPanel { Spacing = 8, Children = { FocusMode || !pageHead ? new Panel() : PageHead(title), Readable(content) } };
-        Detach(_hintHost); sp.Children.Insert(1, _hintHost);
-        var scroll = new ScrollViewer { Content = sp };
+        var head = FocusMode || !pageHead ? new Panel() : PageHead(title);
+        var sp = new StackPanel { Spacing = 8, Children = { Readable(content) } };
+        Detach(_hintHost); sp.Children.Insert(0, _hintHost);
+        if (top is null) sp.Children.Insert(0, head);
+        Control scroll = new ScrollViewer { Content = sp };
+        if (top is not null)
+        {
+            var fixedTop = new StackPanel { Spacing = 8, Margin = new Thickness(0, 0, 0, 8), Children = { head, Readable(top) } };
+            var withTop = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
+            withTop.Children.Add(fixedTop); Grid.SetRow(scroll, 1); withTop.Children.Add(scroll);
+            scroll = withTop;
+        }
         if (dock is null) return Panel(scroll, 12); // T-0816b (D6): schlanker Rand, mehr Platz für den Inhalt
         Detach(dock); dock.Margin = new Thickness(0, 10, 0, 0);
         var grid = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };

@@ -496,6 +496,9 @@ public partial class MainWindow
             var quiet = list.Count == 0 && !OsStyle;
             _projPanel.Background = quiet ? Brushes.Transparent : Brush.Parse(C("#EB1E1F22", "#F2F7F8FA"));
             _projPanel.BorderBrush = quiet ? Brushes.Transparent : Brush.Parse(C("#2EFFFFFF", "#1F000000"));
+            // T-0816c2 (E1): in GNOME steht die Karte im Uhr-/Mitteilungsmenü – ohne Projekte gehört dort kein „Erstes Projekt anlegen“ hin
+            // (wie GNOME: nur „Keine Mitteilungen“). Projekte bleiben über die Übersicht (Aktivitäten) und die Seite „Projekte“ erreichbar.
+            _projPanel.IsVisible = TileShown("widget-projekte") && !(list.Count == 0 && _style == "linux");
             _deskProjects.HorizontalAlignment = quiet ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         }
         if (list.Count == 0)

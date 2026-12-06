@@ -205,6 +205,12 @@ public class T0816cDesign_Ui
                 w.Show(page); Settle(w);
                 bad.AddRange(VisibleEmoji(w, page));
             }
+            // T-0816c2 (K4): auch Zustände, die erst nach einer Handlung erscheinen – angehängte Dateien im Chat (Bild, Text) mit Hinweis
+            var png = Path.Combine(RootOf(w), "bild.png"); var txt = Path.Combine(RootOf(w), "notiz.txt");
+            File.WriteAllBytes(png, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]); File.WriteAllText(txt, "Notiz");
+            w.AskAttach([png, txt]); Settle(w);
+            Assert.NotNull(TryFind<Control>(w, "ask-file-0"));
+            bad.AddRange(VisibleEmoji(w, "ki-fragen mit Anhängen"));
             w.OpenStartMenu(); Settle(w);
             bad.AddRange(VisibleEmoji(w, "Startmenü"));
             Assert.True(bad.Count == 0, string.Join("\n", bad.Distinct().Take(30)));

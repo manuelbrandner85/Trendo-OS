@@ -77,7 +77,7 @@ public partial class MainWindow
         ("hintergrund", "Hintergrund", ["Hintergrund", "Hintergrundbild", "Tageszeit"]),
         ("bedienung", "Bedienung", ["Bedienung", "Bewegung", "Animation", "Updates", "Anzeigegröße", "Schriftgröße", "Größe", "Dichte", "Kompakt", "Leistung", "Sparsam", "Tastatur"]),
         ("start", "Startbildschirm anpassen", ["Startbildschirm", "Kacheln", "Dock", "Leiste", "Reihenfolge"]),
-        ("mehr", "Mehr", ["Version", "Systemcheck", "Ersteinrichtung"]),
+        ("mehr", "Weiteres", ["Version", "Systemcheck", "Ersteinrichtung", "Weiteres"]), // T-0816c2 (K3): wie Sprungmarke und Abschnitt
     ];
 
     /// <summary>Abschnitt der Seite „Darstellung &amp; Sprache“, zu dem der Suchbegriff passt (oder null).</summary>

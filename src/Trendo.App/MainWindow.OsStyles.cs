@@ -27,7 +27,12 @@ public sealed partial class MainWindow
     private readonly StackPanel _osDeskExtras = new() { Name = "os-desk-extras", Spacing = 10 };
     private readonly TextBox _osSearch = new() { Name = "os-search" };
     private readonly StackPanel _osResults = new() { Name = "os-results", Spacing = 2 };
-    private readonly List<Action> _osClockUpdates = [];
+    /// <summary>Aktualisierungen der Leiste (Uhr, Datum, Zähler, Mitteilungspunkt) je Element – ein Neuaufbau der Leiste ersetzt den alten Eintrag,
+    /// statt ihn anzuhängen (T-0816c2, K1).</summary>
+    private readonly Dictionary<string, Action> _osClockUpdates = [];
+    /// <summary>T-0816c2 (K1): ungelesene Mitteilungen – nach dem Öffnen des Uhr- bzw. Mitteilungsmenüs gelesen, bis eine neue kommt.</summary>
+    private bool _osNotesUnread;
+    private readonly HashSet<string> _osApprovalsSeen = [];
     private readonly Dictionary<string, Button> _dockButtons = [];
     private List<DockApp> _dockApps = [];
     private TextBlock? _osAppTitle;
@@ -150,9 +155,9 @@ public sealed partial class MainWindow
             if (_osQuick.IsVisible && !Inside(_osQuick)) _osQuick.IsVisible = false;
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
-        timer.Tick += (_, _) => { foreach (var u in _osClockUpdates) u(); };
+        timer.Tick += (_, _) => RefreshOsClocks();
         timer.Start(); Closed += (_, _) => timer.Stop();
-        foreach (var u in _osClockUpdates) u();
+        RefreshOsClocks();
         RenderOsRunning();
         static Control Top(Control c) { DockPanel.SetDock(c, Avalonia.Controls.Dock.Top); return c; }
     }
@@ -272,7 +277,8 @@ public sealed partial class MainWindow
                 Background = Brush.Parse(col), Foreground = mac ? Brush.Parse("#80000000") : Text, FontSize = mac ? 8 : 10, Content = mac ? "" : glyph,
                 HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, mac ? 8 : 0, 0), VerticalAlignment = VerticalAlignment.Center };
             if (mac) { b.PointerEntered += (_, _) => b.Content = glyph; b.PointerExited += (_, _) => b.Content = ""; }
-            ToolTip.SetTip(b, tip); b.Click += (_, _) => { if (WindowOfPage(page) is { } w) a(w); }; return b;
+            ToolTip.SetTip(b, tip); Avalonia.Automation.AutomationProperties.SetName(b, tip); SimpleWords.Keep(b); // T-0816c2 (K5): nur Symbol wie im Original
+            b.Click += (_, _) => { if (WindowOfPage(page) is { } w) a(w); }; return b;
         }
         if (_style == "windows") // Windows 11: Minimieren, Maximieren, Schließen – 46 × 32, Schließen beim Darüberfahren rot
         {
@@ -283,7 +289,8 @@ public sealed partial class MainWindow
                 var hover = name == "head-close" ? Brush.Parse("#C42B1C") : Brush.Parse(_theme == "hell" ? "#0F000000" : "#0FFFFFFF");
                 b.PointerEntered += (_, _) => { b.Background = hover; if (name == "head-close") b.Foreground = Brushes.White; };
                 b.PointerExited += (_, _) => { b.Background = Brushes.Transparent; b.Foreground = Text; };
-                ToolTip.SetTip(b, tip); b.Click += (_, _) => { if (WindowOfPage(page) is { } w) a(w); }; return b;
+                ToolTip.SetTip(b, tip); Avalonia.Automation.AutomationProperties.SetName(b, tip); SimpleWords.Keep(b); // T-0816c2 (K5): nur Symbol wie im Original
+            b.Click += (_, _) => { if (WindowOfPage(page) is { } w) a(w); }; return b;
             }
             return new StackPanel { Name = "head-caps", Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Children = {
                 W("head-min", "—", "Minimieren", w => { Windows.Minimize(w.Id); AfterWindowChange(); }), W("head-max", "☐", "Maximieren", w => { Windows.ToggleMaximize(w.Id); AfterWindowChange(); }),
@@ -321,8 +328,31 @@ public sealed partial class MainWindow
     TextBlock OsClock(string name, Func<DateTime, string> fmt, double size, FontWeight weight = FontWeight.Normal, TextAlignment align = TextAlignment.Right)
     {
         var t = new TextBlock { Name = name, FontSize = size, FontWeight = weight, TextAlignment = align, VerticalAlignment = VerticalAlignment.Center };
-        _osClockUpdates.Add(() => t.Text = fmt(DateTime.Now));
+        _osClockUpdates[name] = () => t.Text = fmt(DateTime.Now);
         return t;
+    }
+
+    /// <summary>Uhr, Zähler und Mitteilungspunkt sofort nachziehen (nicht erst im 15-Sekunden-Takt).</summary>
+    void RefreshOsClocks() { foreach (var u in _osClockUpdates.Values.ToList()) u(); }
+
+    /// <summary>T-0816c2 (K1): Punkt an der Uhr – ungelesene Mitteilungen oder neue Freigaben seit dem letzten Öffnen.</summary>
+    bool OsNoteDotShown()
+    {
+        // neue Freigabe = eine Kennung, die beim letzten Öffnen noch nicht da war (nicht nur die Anzahl – erledigt + neu hielte sie gleich)
+        return (_osNotesUnread && _osNotes.Count > 0) || _core.Approvals.Pending().Any(a => !_osApprovalsSeen.Contains(a.Id));
+    }
+
+    /// <summary>Mitteilungen wurden angesehen: der Punkt verschwindet, bis eine neue Mitteilung oder Freigabe kommt.</summary>
+    void MarkOsNotesRead() { _osNotesUnread = false; _osApprovalsSeen.Clear(); _osApprovalsSeen.UnionWith(_core.Approvals.Pending().Select(a => a.Id)); RefreshOsClocks(); }
+
+    /// <summary>Neue Mitteilung (aus <see cref="Toast"/>): Liste sofort zeigen, wenn sie offen ist, sonst als ungelesen markieren.</summary>
+    void OsNoteArrived()
+    {
+        if (!OsStyle) return;
+        if (OsWidgetsOpen) _osNotesHost.Content = OsNotesView();          // Liste offen: sofort darin zeigen, gilt als gesehen
+        else if (_osCal.IsVisible) { _osCal.IsVisible = false; ToggleOsCal(); } // Windows: Benachrichtigungen und Kalender neu aufbauen
+        else _osNotesUnread = true;
+        RefreshOsClocks();
     }
 
     static Button OsFlat(string name, Control content, string tip, Action click, double w = double.NaN, double h = double.NaN, double radius = 4)
@@ -427,7 +457,7 @@ public sealed partial class MainWindow
     }
 
     static T Fg<T>(T t, IBrush b) where T : TextBlock { t.Foreground = b; return t; }
-    TextBlock OsBadge() { var t = new TextBlock { FontSize = Schrift.Leiste, Foreground = Brushes.White, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }; _osClockUpdates.Add(() => { t.Text = _core.Approvals.Pending().Count is var n && n > 0 ? n.ToString(OsDe) : ""; }); return t; }
+    TextBlock OsBadge() { var t = new TextBlock { FontSize = Schrift.Leiste, Foreground = Brushes.White, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }; _osClockUpdates["os-badge"] = () => { t.Text = _core.Approvals.Pending().Count is var n && n > 0 ? n.ToString(OsDe) : ""; }; return t; }
 
     /// <summary>Not-Stopp als kleines Symbol in Taskleiste/Menüleiste – gleiche Funktion wie der große Knopf.</summary>
     Button HaltCompact()
@@ -534,8 +564,9 @@ public sealed partial class MainWindow
         act.Padding = new Thickness(10, 0); act.Margin = new Thickness(6, 0, 0, 0); act.HorizontalAlignment = HorizontalAlignment.Left;
         // T-0816c (D12): Uhr mit Datum wie GNOME („Sa. 6. Dez. 14:30“); ein Punkt zeigt offene Mitteilungen und Freigaben – sie stehen im Uhr-Menü
         var noteDot = new Border { Name = "os-clock-dot", Width = 6, Height = 6, CornerRadius = new CornerRadius(3), Background = fg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
-        _osClockUpdates.Add(() => { if (TopLevel.GetTopLevel(noteDot) is not null) noteDot.IsVisible = _osNotes.Count > 0 || _core.Approvals.Pending().Count > 0; });
-        noteDot.IsVisible = _osNotes.Count > 0 || _core.Approvals.Pending().Count > 0;
+        // T-0816c2 (K1): sofort bei neuer Mitteilung, weg nach dem Öffnen des Uhrmenüs (gelesen); ein Neuaufbau ersetzt den alten Eintrag
+        _osClockUpdates["os-clock-dot"] = () => noteDot.IsVisible = OsNoteDotShown();
+        noteDot.IsVisible = OsNoteDotShown();
         var clock = OsFlat("os-toggle-clock", new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = {
             Fg(OsClock("os-clock", d => d.ToString("ddd", OsDe).TrimEnd('.') + ". " + d.ToString("d. MMM", OsDe) + "  " + d.ToString("HH:mm", OsDe), 14, FontWeight.Bold, TextAlignment.Center), fg), noteDot } },
             "Kalender und Mitteilungen", ToggleOsWidgets, double.NaN, 24, 12);
@@ -647,7 +678,7 @@ public sealed partial class MainWindow
 
     // ---------- Startmenü (Windows), Launchpad/Spotlight (Mac), Übersicht (GNOME) ----------
     public void ToggleOsLauncher(string mode) { if (OsLauncherOpen && _osMode == mode) CloseOsLauncher(); else OpenOsLauncher(mode); }
-    public void ToggleOsWidgets() { var on = !_osWidgets.IsVisible; CloseOsPanels(); _osWidgets.IsVisible = on; if (on) { _osNotesHost.Content = OsNotesView(); HideToasts(); } }
+    public void ToggleOsWidgets() { var on = !_osWidgets.IsVisible; CloseOsPanels(); _osWidgets.IsVisible = on; if (on) { _osNotesHost.Content = OsNotesView(); HideToasts(); MarkOsNotesRead(); } }
     void CloseOsPanels() { CloseOsLauncher(); _osWidgets.IsVisible = false; _osCal.IsVisible = false; _osQuick.IsVisible = false; }
     /// <summary>Beim Öffnen der Mitteilungen verschwinden die aufgepoppten Hinweise – sie stehen ja in der Liste (wie im System).</summary>
     void HideToasts() => _toastHost.Children.Clear();
@@ -656,7 +687,7 @@ public sealed partial class MainWindow
     public void ToggleOsCal()
     {
         if (_style != "windows") { ToggleOsWidgets(); return; }
-        var on = !_osCal.IsVisible; CloseOsPanels(); if (!on) return; HideToasts();
+        var on = !_osCal.IsVisible; CloseOsPanels(); if (!on) return; HideToasts(); MarkOsNotesRead();
         _osCal.Child = new StackPanel { Spacing = 12, Children = { OsCard(OsNotesView(), 8), OsCard(new StackPanel { Spacing = 8, Children = {
             new TextBlock { Text = DateTime.Now.ToString("dddd, d. MMMM", OsDe), FontWeight = FontWeight.SemiBold, Foreground = Text, FontSize = Schrift.Zwischentitel }, OsCalendar() } }, 8) } };
         _osCal.Width = 360; _osCal.HorizontalAlignment = HorizontalAlignment.Right; _osCal.VerticalAlignment = VerticalAlignment.Bottom; _osCal.Margin = new Thickness(0, 0, 12, 60);
@@ -712,7 +743,7 @@ public sealed partial class MainWindow
 
     Border OsCard(Control c, double radius) => new() { CornerRadius = new CornerRadius(radius), Background = GlassStrong, BorderBrush = Edge, BorderThickness = new Thickness(1), Padding = new Thickness(14), BoxShadow = CardShadow, Child = c, Margin = new Thickness(0, 0, 0, 10) };
 
-    /// <summary>Mitteilungen: offene Freigaben und die letzten Trendo-Hinweise; leer wie im System („Keine Benachrichtigungen“).</summary>
+    /// <summary>Mitteilungen: offene Freigaben und die letzten Trendo-Hinweise; leer wie im System („Keine neuen Benachrichtigungen“ bzw. „Keine Mitteilungen“).</summary>
     Control OsNotesView()
     {
         var sp = new StackPanel { Name = "os-notes", Spacing = 6 };
@@ -720,7 +751,7 @@ public sealed partial class MainWindow
         if (_osNotes.Count > 0)
         {
             var clear = new Button { Name = "os-notes-clear", Content = _style == "windows" ? "Alle löschen" : "Leeren", FontSize = Schrift.Hilfe, Padding = new Thickness(10, 3), HorizontalAlignment = HorizontalAlignment.Right, CornerRadius = new CornerRadius(_style == "linux" ? 12 : 4) };
-            clear.Click += (_, _) => { _osNotes.Clear(); sp.Children.Clear(); sp.Children.Add(OsNotesView()); };
+            clear.Click += (_, _) => { _osNotes.Clear(); _osNotesUnread = false; sp.Children.Clear(); sp.Children.Add(OsNotesView()); RefreshOsClocks(); };
             head.Children.Add(clear);
         }
         sp.Children.Add(head);
@@ -735,7 +766,7 @@ public sealed partial class MainWindow
                 Child = new StackPanel { Children = { new TextBlock { Text = "Trendo OS · " + at.ToString("HH:mm", OsDe), FontSize = Schrift.Hilfe, Foreground = Muted }, new TextBlock { Text = text, Foreground = Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap } } } });
         if (sp.Children.Count == 1)
             sp.Children.Add(new StackPanel { Name = "os-notes-empty", Spacing = 6, Margin = new Thickness(0, 16), HorizontalAlignment = HorizontalAlignment.Center, Children = {
-                Ico(Mdi.Bell, 28, Muted), new TextBlock { Text = _style == "windows" ? "Keine neuen Benachrichtigungen" : _style == "linux" ? "Keine Benachrichtigungen" : "Keine Mitteilungen", Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center } } });
+                Ico(Mdi.Bell, 28, Muted), new TextBlock { Text = _style == "windows" ? "Keine neuen Benachrichtigungen" : "Keine Mitteilungen", Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center } } });
         return sp;
     }
 

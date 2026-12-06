@@ -58,6 +58,16 @@ public class Design41RolloutTests
         Assert.True(w.Find<Button>("wall-bergsee-nacht")!.IsVisible);
         Press(w.Find<Button>("settings-nav-aussehen")!);
         Assert.True(w.Find<Button>("theme-dunkel")!.IsVisible);
+        // T-0816c2 (K8): jede Sprungmarke bringt ihren Abschnitt wirklich in den sichtbaren Bereich (IsVisible allein sagt das nicht)
+        foreach (var id in new[] { "start", "aussehen", "mehr", "farbe", "bedienung", "hintergrund" })
+        {
+            Press(w.Find<Button>("settings-nav-" + id)!);
+            for (var i = 0; i < 4; i++) { Dispatcher.UIThread.RunJobs(); w.UpdateLayout(); }
+            var sec = w.Find<StackPanel>("settings-section-" + id)!;
+            var scroll = Avalonia.VisualTree.VisualExtensions.GetVisualAncestors(sec).OfType<ScrollViewer>().First();
+            var at = Avalonia.VisualExtensions.TranslatePoint(sec, new Avalonia.Point(0, 0), scroll);
+            Assert.True(at is { } p && p.Y >= -1 && p.Y < scroll.Viewport.Height - 24, $"{id}: Abschnitt nicht im sichtbaren Bereich (oben bei {at?.Y:0} px, sichtbar 0–{scroll.Viewport.Height:0} px)");
+        }
         w.Close();
     }
 

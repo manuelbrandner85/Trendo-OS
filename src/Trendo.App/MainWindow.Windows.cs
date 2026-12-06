@@ -202,6 +202,8 @@ public partial class MainWindow
                 b.Width = 24; b.Height = 24; b.CornerRadius = new CornerRadius(12); b.Background = Brush.Parse(_theme == "hell" ? "#14000000" : "#1AFFFFFF"); b.FontSize = Schrift.Leiste; b.Margin = new Thickness(0, 0, name == "win-close" ? 10 : 6, 0);
                 if (_style == "linux" && name != "win-close") b.IsVisible = false; // GNOME zeigt nur „Schließen“ (Doppelklick auf den Titel maximiert)
             }
+            // T-0816c2 (K5): in Windows, Mac und GNOME wie im Original nur das Symbol – auch in „Einfach“ (Hinweis und Bildschirmleser-Name nennen es)
+            if ((_style is "windows" or "mac" or "linux") && (name is "win-close" or "win-min" or "win-max")) SimpleWords.Keep(b);
             ToolTip.SetTip(b, tip); Avalonia.Automation.AutomationProperties.SetName(b, tip); b.Click += (_, _) => a(); return b;
         }
         var bMin = Cap("win-min", "—", "Minimieren", () => { Windows.Minimize(id); AfterWindowChange(); });

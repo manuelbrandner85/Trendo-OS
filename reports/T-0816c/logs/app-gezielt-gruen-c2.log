@@ -1,0 +1,72 @@
+T0816c2Korrektur_Ui | Trendo.App.Tests  Total: 9, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 26,900s
+T0816cDesign_Ui | Trendo.App.Tests  Total: 13, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 37,601s
+WindowBackTests | Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,814s
+T0816Leiste_Ui | Trendo.App.Tests  Total: 14, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 130,293s
+T0816Design_Ui | Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 4,739s
+T0816Korrektur_Ui | Trendo.App.Tests  Total: 19, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 87,911s
+T0816b2Korrektur_Ui | Trendo.App.Tests  Total: 15, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 13,788s
+T0816b3Korrektur_Ui | Trendo.App.Tests  Total: 2, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 5,854s
+T0816bDesign_Ui | Trendo.App.Tests  Total: 9, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 10,471s
+ProgramHeadDesign_Ui | Trendo.App.Tests  Total: 6, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 56,091s
+Density_Ui | Trendo.App.Tests  Total: 2, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,452s
+OsStyles_Ui | Trendo.App.Tests  Total: 13, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 22,314s
+DockLookUiTests | Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,961s
+ClaudeDock_Ui | Trendo.App.Tests  Total: 2, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 4,723s
+StartMenu_Ui | Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 5,450s
+StartMenu_StudioFenster | Trendo.App.Tests  Total: 5, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 34,192s
+UebersichtVorschlaege_Ui | Trendo.App.Tests  Total: 13, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 12,571s
+UebersichtEinfach_Ui | Trendo.App.Tests  Total: 5, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 90,363s
+DeadButtonTests | Trendo.App.Tests  Total: 93, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 37,345s
+Design41RolloutTests | Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,961s
+DesignPaket1_Ui | Trendo.App.Tests  Total: 31, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 47,334s
+DesignPaket3_Ui | Trendo.App.Tests  Total: 14, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 20,340s
+DesignPaket4_Ui | Trendo.App.Tests  Total: 8, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 48,674s
+Leistungsprofil_Ui | Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,200s
+AppsAndSetupResumeTests | Trendo.App.Tests  Total: 8, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 5,116s
+EinfachBedienen_Ui | Trendo.App.Tests  Total: 11, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 13,685s
+T0736Seitennamen_Ui | Trendo.App.Tests  Total: 2, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 10,762s
+W0b_Hintergrund_Farbe_Ui | Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,520s
+W0b_Look | Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,647s
+StyleAndBrand_Ui | Trendo.App.Tests  Total: 2, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 5,016s
+Lizenz_Ui | Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,082s
+QA017_Keyboard | Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,638s
+T0754DateienSchutzUi | Trendo.App.Tests  Total: 4, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 4,780s
+T0808ZustimmungPlatte_Ui | Trendo.App.Tests  Total: 10, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 19,213s
+T0815Einzelaktionen_Ui | Trendo.App.Tests  Total: 31, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 39,806s
+T0806Kontextmenue_Ui | Trendo.App.Tests  Total: 11, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 26,135s
+ZipConflictUiTests | Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,232s
+T0809DateibaumZiehen_Ui | Trendo.App.Tests  Total: 12, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 20,171s
+ChatAttachT0734_Ui | Trendo.App.Tests  Total: 9, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 9,098s
+T0228_TrendoTabelleUi | Trendo.App.Tests  Total: 7, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 7,961s
+TabelleF3UiTests | Trendo.App.Tests  Total: 2, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 4,328s
+T0230_TrendoTextProUi | Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 6,677s
+T0223_TrendoPdfUi | Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 4,750s
+PdfWerkstatt_Ui | Trendo.App.Tests  Total: 8, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 15,525s
+TvStudioUiTests | Trendo.App.Tests  Total: 5, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 7,853s
+TvGuide_Ui | Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 4,983s
+WorkflowFlow_Ui | Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 4,382s
+T0201_Dateiauswahl_Ui | Trendo.App.Tests  Total: 4, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 26,024s
+ProgramShellUiTests | Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 8,656s
+ProgramCrashUiTests | Trendo.App.Tests  Total: 6, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 21,650s
+StudioOrder_Ui | Trendo.App.Tests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,336s
+T0229_TrendoPraesentationUi | Trendo.App.Tests  Total: 4, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 5,366s
+T0779QuizKurse_Ui | Trendo.App.Tests  Total: 11, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 23,725s
+T0813Korrektur4_Ui | Trendo.App.Tests  Total: 9, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 11,377s
+T0814ZustimmungRest_Ui | Trendo.App.Tests  Total: 21, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 33,619s
+W0_SetupWizard | Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,672s
+ProgramLevel_Ui | Trendo.App.Tests  Total: 2, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 7,587s
+Fenster_Ui | Trendo.App.Tests  Total: 4, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 6,494s
+WindowStayTests | Trendo.App.Tests  Total: 2, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,469s
+SimpleMode_Ui | Trendo.App.Tests  Total: 5, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 60,254s
+Hardware_Ui | Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,338s
+MarkerUiTests | Trendo.App.Tests  Total: 0
+SchnittEditorUiTests | Trendo.App.Tests  Total: 0
+WindowsUiTests | Trendo.App.Tests  Total: 0
+StartMenuWindowTests | Trendo.App.Tests  Total: 0
+EinstellungenSuche_Ui | Trendo.App.Tests  Total: 0
+FERTIG
+Marker_Ui | Trendo.App.Tests  Total: 2, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 5,268s
+SchnittEditor_Ui | Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 4,337s
+Fenster_Behalten_Ui | Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,604s
+Fenster_Erscheint_Ui | Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 1,714s
+FERTIG

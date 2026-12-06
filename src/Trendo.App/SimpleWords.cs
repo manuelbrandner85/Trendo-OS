@@ -111,6 +111,11 @@ public static class SimpleWords
     static readonly AttachedProperty<object?> OriginalProperty = AvaloniaProperty.RegisterAttached<ContentControl, object?>("Original", typeof(SimpleWords));
     static readonly AttachedProperty<object?> OriginalTipProperty = AvaloniaProperty.RegisterAttached<ContentControl, object?>("OriginalTip", typeof(SimpleWords));
     static readonly AttachedProperty<double> OriginalWidthProperty = AvaloniaProperty.RegisterAttached<Button, double>("OriginalWidth", typeof(SimpleWords), double.NaN);
+    static readonly AttachedProperty<Thickness?> OriginalPaddingProperty = AvaloniaProperty.RegisterAttached<Button, Thickness?>("OriginalPadding", typeof(SimpleWords));
+    static readonly AttachedProperty<bool> PaddingWasLocalProperty = AvaloniaProperty.RegisterAttached<Button, bool>("PaddingWasLocal", typeof(SimpleWords));
+    /// <summary>T-0816c2 (K5): seitlicher Innenabstand eines Knopfs mit angehängtem Wort – so klebt das Wort nicht am Symbol des Nachbarknopfs
+    /// (zusammen mit dem Abstand der Leiste mindestens 6 px zwischen Wort und nächstem Symbol).</summary>
+    public const double WordPadding = 6;
     static readonly AttachedProperty<bool> PlainedProperty = AvaloniaProperty.RegisterAttached<ContentControl, bool>("Plained", typeof(SimpleWords));
     static object? Tagged(Button b) => b.GetValue(WrapperProperty);
 
@@ -170,6 +175,8 @@ public static class SimpleWords
         b.SetValue(WordedProperty, true);
         // feste schmale Breite (Symbol-Knöpfe) würde das Wort abschneiden
         if (!double.IsNaN(b.Width) && b.Width < 120) { b.SetValue(OriginalWidthProperty, b.Width); b.MinWidth = b.Width; b.Width = double.NaN; }
+        if (b.Padding.Left < WordPadding || b.Padding.Right < WordPadding)
+        { b.SetValue(OriginalPaddingProperty, b.Padding); b.SetValue(PaddingWasLocalProperty, b.IsSet(Avalonia.Controls.Primitives.TemplatedControl.PaddingProperty)); b.Padding = new Thickness(Math.Max(b.Padding.Left, WordPadding), b.Padding.Top, Math.Max(b.Padding.Right, WordPadding), b.Padding.Bottom); }
         b.Content = panel;
         if (glyph is not null) b.SetValue(GlyphIcons.GlyphProperty, glyph); // Zeichen bleibt für Claude, Befehlsleiste und Tests abrufbar
     }
@@ -195,6 +202,11 @@ public static class SimpleWords
                 wb.SetValue(WrapperProperty, null);
                 wb.Content = orig;
                 if (!double.IsNaN(wb.GetValue(OriginalWidthProperty))) { wb.Width = wb.GetValue(OriginalWidthProperty); wb.SetValue(OriginalWidthProperty, double.NaN); }
+                if (wb.GetValue(OriginalPaddingProperty) is { } op)
+                {
+                    if (wb.GetValue(PaddingWasLocalProperty)) wb.Padding = op; else wb.ClearValue(Avalonia.Controls.Primitives.TemplatedControl.PaddingProperty);
+                    wb.SetValue(OriginalPaddingProperty, null);
+                }
                 if (glyph is not null && orig is not string) wb.SetValue(GlyphIcons.GlyphProperty, glyph);
             }
         }

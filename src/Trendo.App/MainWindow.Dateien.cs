@@ -418,6 +418,7 @@ public partial class MainWindow
             var b = new Button { Name = name, Content = c, Width = w, Height = 32, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(_style == "linux" ? 8 : _style == "mac" ? 6 : 4),
                 HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, IsEnabled = enabled, Foreground = Text };
             foreach (var k in new[] { "ButtonBackgroundDisabled", "ButtonBorderBrushDisabled" }) b.Resources[k] = Brushes.Transparent; // deaktiviert: nur blasses Zeichen wie im Original
+            if (double.IsNaN(w)) b.Padding = new Thickness(Raster.A8, 0); // T-0816c2 (K5): Wort klebt nicht am Rand bzw. am nächsten Symbol
             ToolTip.SetTip(b, tip); Avalonia.Automation.AutomationProperties.SetName(b, tip); b.Click += (_, _) => a(); return b;
         }
         TextBlock G(string s, double size = 15) => new() { Text = s, FontSize = size, Foreground = Text, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -644,7 +645,8 @@ public partial class MainWindow
         var status = new TextBlock { Name = "fb-status", Text = FilesMessage.Length > 0 ? count + "   ·   " + FilesMessage : count, FontSize = 11.5, Foreground = Muted, Margin = new Thickness(12, 4), VerticalAlignment = VerticalAlignment.Center };
 
         // Anordnung je System
-        var sideBox = new Border { Name = "fb-sidebar", Width = _style == "linux" ? 220 : 200, Padding = new Thickness(6), Child = new ScrollViewer { Content = side },
+        var sideBox = new Border { Name = "fb-sidebar", Width = _style switch { "linux" => 220, "mac" => 200, _ => double.NaN }, MinWidth = _style is "linux" or "mac" ? 0 : 220, MaxWidth = 320, // T-0816c2 (K6): Windows/Trendo – so breit wie der längste Eintrag (220–320 px), „Lokaler Datenträger (C:)“ einzeilig wie im Explorer
+            Padding = new Thickness(6), Child = new ScrollViewer { Content = side },
             Background = Brush.Parse(_style switch { "mac" => light ? "#E6E8E8EA" : "#E62A2A2C", "linux" => light ? "#FFEBEBED" : "#FF2E2E32", "windows" => light ? "#FFF3F3F3" : "#FF202020", _ => "#00000000" }) };
         Control top;
         switch (_style)
@@ -794,7 +796,8 @@ public partial class MainWindow
                     Background = Brush.Parse(col), Foreground = _style == "mac" ? Brush.Parse("#80000000") : Text, FontSize = _style == "mac" ? 8 : 10, Content = _style == "mac" ? "" : glyph,
                     HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(_style == "mac" ? 0 : 4, 0, _style == "mac" ? 8 : 0, 0), VerticalAlignment = VerticalAlignment.Center };
                 if (_style == "mac") { b.PointerEntered += (_, _) => b.Content = glyph; b.PointerExited += (_, _) => b.Content = ""; }
-                ToolTip.SetTip(b, tip); b.Click += (_, _) => a(); return b;
+                ToolTip.SetTip(b, tip); Avalonia.Automation.AutomationProperties.SetName(b, tip); SimpleWords.Keep(b); // T-0816c2 (K5): nur Symbol wie im Original
+                b.Click += (_, _) => a(); return b;
             }
             if (_style == "mac")
                 return new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center, Children = {

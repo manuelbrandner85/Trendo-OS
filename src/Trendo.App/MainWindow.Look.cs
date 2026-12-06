@@ -327,7 +327,7 @@ public sealed partial class MainWindow
         // Früher war immer nur ein Abschnitt sichtbar – Einstellungen „verschwanden“ hinter der inneren Liste.
         var sections = new StackPanel { Name = "settings-sections", Spacing = Raster.A24 };
         Control Section(string id, string title, Control body) => new StackPanel { Name = "settings-section-" + id, Spacing = Raster.A8, Children = {
-            new TextBlock { Text = title, FontSize = Schrift.Zwischentitel, FontWeight = FontWeight.SemiBold, Foreground = Text }, body } };
+            SectionHead(id, title), body } };
 
         var styles = new WrapPanel { Name = "settings-styles" };
         foreach (var (id, label, hint) in new[] { ("trendo", "Trendo", "Trendo-Desktop mit Gold, Seitenspalten und Dock"), ("windows", "Wie Windows 11", "Taskleiste unten mittig, Startmenü, Widgets"), ("mac", "Wie macOS", "Menüleiste oben, Dock, Launchpad, Spotlight"), ("linux", "Wie Linux (GNOME)", "Leiste oben, Aktivitäten-Übersicht, Dash") })
@@ -351,18 +351,34 @@ public sealed partial class MainWindow
         // T-0816c (D3, freigegeben 04.12.2026): Symbole in Leiste und Desktop-Kacheln – „Schlicht“ (Standard) oder die bisherigen Foto-Symbole.
         // Die Wahl wird gespeichert und wirkt sofort, ohne Neustart.
         var symbols = new WrapPanel { Name = "settings-symbols" };
+        // T-0816c2 (M1, Entscheidung 06.12.2026): Windows, Mac und GNOME behalten ihre gewohnten Farbsymbole – dort ist der Umschalter sichtbar
+        // gesperrt (mit Grund im Hinweis und im Namen für Bildschirmleser), statt wirkungslos anklickbar zu sein.
+        const string symbolsWhy = "gilt für den Trendo-Stil – Windows, Mac und GNOME zeigen ihre gewohnten Symbole";
         foreach (var (id, label, hint) in new[] { ("schlicht", "Schlicht", "Einfarbige Linien-Symbole auf ruhiger Kachel, Gold nur für Aktiv"), ("foto", "Foto", "Die bisherigen farbigen Foto-Symbole") })
         {
-            var on = FotoSymbole == (id == "foto");
+            var on = FotoSymbole == (id == "foto") && !OsStyle; // in Windows/Mac/GNOME wirkt keine der beiden – dort ist nichts „gewählt“
             var b = new Button { Name = "symbols-" + id, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10),
                 Content = new StackPanel { Children = { new TextBlock { Text = label, FontWeight = FontWeight.SemiBold, Foreground = Text }, new TextBlock { Text = hint, FontSize = Schrift.Hilfe, Foreground = Muted } } } };
             Picked(b, on, "Symbole: " + label);
             ToolTip.SetTip(b, hint);
+            if (OsStyle)
+            {
+                b.IsEnabled = false;
+                ToolTip.SetShowOnDisabled(b, true);
+                ToolTip.SetTip(b, hint + " – " + symbolsWhy + ".");
+                Avalonia.Automation.AutomationProperties.SetName(b, Avalonia.Automation.AutomationProperties.GetName(b) + ", gesperrt: " + symbolsWhy);
+                // ruhig statt grauem Fluent-Kasten: blasse Schrift, Rand bleibt, rechts ein Schloss als Zeichen für „gesperrt“
+                foreach (var rk in new[] { "ButtonBackgroundDisabled", "ButtonBorderBrushDisabled" }) b.Resources[rk] = rk.Contains("Border", StringComparison.Ordinal) ? Edge : Brushes.Transparent;
+                var lockMark = GlyphIcons.Symbol("🔒", 13, Muted); lockMark.Name = "symbols-lock-" + id; lockMark.Margin = new Thickness(Raster.A8, 0, 0, 0); lockMark.VerticalAlignment = VerticalAlignment.Center;
+                var inner = b.Content as Control ?? new TextBlock { Text = label, Foreground = Text }; b.Content = null; inner.Opacity = 0.6;
+                DockPanel.SetDock(lockMark, Avalonia.Controls.Dock.Right);
+                b.Content = new DockPanel { Children = { lockMark, inner } };
+            }
             var sid = id; b.Click += (_, _) => { _settingsSection = "aussehen"; _settingsKeepY = b.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault()?.Offset.Y; SetSymbolStyle(sid); Show("settings"); };
             symbols.Children.Add(b);
         }
         sections.Children.Add(Section("aussehen", "Aussehen", new StackPanel { Spacing = 6, Children = { themes,
-            H("Symbole", 13), P("Symbole in der Leiste und auf dem Startbildschirm.", null, 11.5), symbols,
+            H("Symbole", 13), P("Symbole in der Leiste und auf dem Startbildschirm – " + symbolsWhy + ".", null, 11.5), symbols,
             H("Bedienstil", 13), P("Ganze Oberfläche wie gewohnt: Desktop, Leisten, Startmenü, Fenster und Farben wie Windows 11, macOS oder Linux (GNOME) – alle Trendo-Funktionen bleiben erreichbar. Statt fremder Logos steht das Trendo-Logo.", null, 11.5), styles } }));
 
         var colors = new WrapPanel();
@@ -464,7 +480,7 @@ public sealed partial class MainWindow
         desk.Children.Add(apply);
         sections.Children.Add(Section("start", "Startbildschirm anpassen", desk));
 
-        sections.Children.Add(Section("mehr", "Mehr", new WrapPanel { Children = { Nav2("Zusatzprogramme", "components"), Nav2("Online-Dienste", "keys"), Nav2("Ersteinrichtung", "einrichtung"), Nav2("Systemcheck", "systemcheck") } }));
+        sections.Children.Add(Section("mehr", "Weiteres", new WrapPanel { Children = { Nav2("Zusatzprogramme", "components"), Nav2("Online-Dienste", "keys"), Nav2("Ersteinrichtung", "einrichtung"), Nav2("Systemcheck", "systemcheck") } }));
         sections.Children.Add(new TextBlock { Text = $"Version {CrashLog.AppVersion()} · Trendo-Logo: eigener Entwurf · Hintergründe: KI-erstellt für Trendo OS", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap });
 
         if (PinHinweisKarte() is { } pinHint) sections.Children.Insert(0, pinHint); // T-0713: über jedem Bereich sichtbar
@@ -486,32 +502,52 @@ public sealed partial class MainWindow
         NavItem("bedienung", "Bedienung", Mdi.Tune);
         NavItem("start", "Startbildschirm", Mdi.Monitor);
         NavItem("mehr", "Weiteres", Mdi.Cog);
-        var page = new StackPanel { Name = "settings-page", Spacing = Raster.A12, Children = { nav, sections } };
+        // T-0816c2 (K2): die Sprungmarken stehen fest über dem Bildlaufbereich – sie bleiben beim Lesen jedes Abschnitts erreichbar
+        var page = new StackPanel { Name = "settings-page", Spacing = Raster.A12, Children = { sections } };
         // nach dem Neuaufbau (z. B. nach einem Klick in „Bedienung“) wieder an derselben Stelle stehen
-        if (_settingsKeepY is { } keepY) { _settingsKeepY = null; _ui.Post(() => KeepSettingsOffset(keepY), DispatcherPriority.Loaded); }
-        else if (_settingsSection != "aussehen") { var target = _settingsSection; _ui.Post(() => { BringSettingsSection(target); _ui.Post(() => BringSettingsSection(target), DispatcherPriority.Background); }, DispatcherPriority.Loaded); } // zweiter Durchgang nach Dichte/Größe (Layout ändert sich nachträglich)
-        return Page("Einstellungen", page);
+        if (_settingsKeepY is { } keepY) { _settingsKeepY = null; _settingsJumpFocus = false; _ui.Post(() => KeepSettingsOffset(keepY), DispatcherPriority.Loaded); }
+        else if (_settingsSection != "aussehen" || _settingsJumpFocus) { var target = _settingsSection; _ui.Post(() => { BringSettingsSection(target); _ui.Post(() => { BringSettingsSection(target); _settingsJumpFocus = false; }, DispatcherPriority.Background); }, DispatcherPriority.Loaded); } // zweiter Durchgang nach Dichte/Größe (Layout ändert sich nachträglich)
+        else _settingsJumpFocus = false;
+        return Page("Einstellungen", page, top: nav);
+    }
+
+    /// <summary>T-0816c2 (K2): Abschnittsüberschrift – Ziel der Sprungmarke. Nach einem Sprung liegt der Tastaturfokus hier (mit sichtbarem Rahmen),
+    /// der Bildschirmleser nennt den Abschnitt; mit Tab geht es von hier in den Abschnitt weiter. Beim normalen Tabben wird sie übersprungen.</summary>
+    TextBlock SectionHead(string id, string title)
+    {
+        var t = new TextBlock { Name = "settings-head-" + id, Text = title, FontSize = Schrift.Zwischentitel, FontWeight = FontWeight.SemiBold, Foreground = Text,
+            Focusable = true, IsTabStop = false, HorizontalAlignment = HorizontalAlignment.Left,
+            FocusAdorner = new Avalonia.Controls.Templates.FuncTemplate<Control>(() => new Border { BorderBrush = PickedRim(), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(Raster.EckeKlein), Margin = new Thickness(-4, -2) }) };
+        Avalonia.Automation.AutomationProperties.SetName(t, "Abschnitt " + title);
+        Avalonia.Automation.AutomationProperties.SetHeadingLevel(t, 2);
+        return t;
     }
 
     /// <summary>T-0816c (D11): springt auf der Einstellungsseite zum Abschnitt <paramref name="id"/> (aussehen, farbe, hintergrund, bedienung, start, mehr).</summary>
     public void JumpToSettingsSection(string id)
     {
-        _settingsSection = id;
+        _settingsSection = id; _settingsJumpFocus = true;
         if (CurrentView != "settings") { Show("settings"); return; }
-        BringSettingsSection(id);
+        if (BringSettingsSection(id)) _settingsJumpFocus = false;
     }
 
-    void BringSettingsSection(string id)
+    /// <summary>T-0816c2 (K2): nach einem Sprung den Fokus auf die Abschnittsüberschrift legen (nur bei Sprung, nicht nach jedem Neuaufbau).</summary>
+    private bool _settingsJumpFocus;
+
+    /// <returns>false, wenn die Seite dafür neu aufgebaut wird (Stufe „Einfach“ öffnet „Mehr anzeigen“) – dann folgt der Sprung nach dem Aufbau.</returns>
+    bool BringSettingsSection(string id)
     {
-        if (ActivePageRoot?.GetLogicalDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "settings-section-" + id) is not { } sec) return;
+        if (ActivePageRoot?.GetLogicalDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "settings-section-" + id) is not { } sec) return true;
         // „Einfach“ blendet hintere Abschnitte hinter „Mehr anzeigen“ aus – Sprungmarke und Suche öffnen sie dann von selbst
-        if (!sec.IsVisible && !_pageMoreOpen.Contains("settings")) { _pageMoreOpen.Add("settings"); Show("settings"); return; }
+        if (!sec.IsVisible && !_pageMoreOpen.Contains("settings")) { _pageMoreOpen.Add("settings"); Show("settings"); return false; }
         var scroll = sec.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault();
-        if (scroll is null) { sec.BringIntoView(); return; }
         // Abschnitt oben an den sichtbaren Bereich setzen (BringIntoView allein scrollt nur so weit, bis er unten gerade sichtbar ist)
-        if (sec.TranslatePoint(new Point(0, 0), scroll.Content as Visual ?? scroll) is { } at)
+        if (scroll is not null && sec.TranslatePoint(new Point(0, 0), scroll.Content as Visual ?? scroll) is { } at)
             scroll.Offset = new Vector(scroll.Offset.X, Math.Max(0, Math.Min(at.Y - Raster.A8, scroll.Extent.Height - scroll.Viewport.Height)));
         else sec.BringIntoView();
+        if (_settingsJumpFocus && sec.GetLogicalDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Name == "settings-head-" + id) is { } head)
+            head.Focus(Avalonia.Input.NavigationMethod.Tab);
+        return true;
     }
 
     void KeepSettingsOffset(double y)
@@ -530,6 +566,31 @@ public sealed partial class MainWindow
         b.BorderBrush = on ? PickedRim() : Edge; b.BorderThickness = new Thickness(on ? 2 : 1);
         if (label.Length > 0) Avalonia.Automation.AutomationProperties.SetName(b, on ? label + " (gewählt)" : label);
         if (on) b.Classes.Add("picked"); else b.Classes.Remove("picked");
+        if (on) AddPickedCheck(b);
+    }
+
+    /// <summary>T-0816c2 (M2, WCAG 1.4.1): die gewählte Karte ist nicht nur an der Farbe erkennbar – rechts steht ein Häkchen auf einer runden
+    /// Fläche in der Randfarbe (wie Windows 11). Fläche gegen Karte mindestens 3 : 1 (siehe <see cref="PickedRim"/>), Häkchen in gemessener Gegenfarbe.</summary>
+    void AddPickedCheck(Button b)
+    {
+        if (b.Content is DockPanel { Name: "picked-row" }) return;
+        var rim = PickedRim();
+        var rimHex = rim is ISolidColorBrush { Color: var rc } ? $"#{rc.R:X2}{rc.G:X2}{rc.B:X2}" : "#C9A227";
+        var mark = GlyphIcons.Symbol("✓", 11, new ImmutableSolidColorBrush(Color.Parse(Trendo.Core.Sys.A11y.TextOn(rimHex))));
+        var check = new Border { Name = "picked-check", Width = 18, Height = 18, CornerRadius = new CornerRadius(9), Background = rim, Child = mark,
+            VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(Raster.A8, 0, 0, 0) };
+        Avalonia.Automation.AutomationProperties.SetAccessibilityView(check, Avalonia.Automation.AccessibilityView.Raw); // „gewählt“ steht schon im Namen des Knopfs
+        var inner = b.Content switch
+        {
+            Control c => c,
+            string s => new TextBlock { Text = s, Foreground = Text, VerticalAlignment = VerticalAlignment.Center },
+            _ => null,
+        };
+        b.Content = null;
+        DockPanel.SetDock(check, Avalonia.Controls.Dock.Right);
+        var row = new DockPanel { Name = "picked-row", Children = { check } };
+        if (inner is not null) row.Children.Add(inner);
+        b.Content = row;
     }
 
     /// <summary>Randfarbe der gewählten Karte: die Akzentfarbe, im hellen Modus so weit abgedunkelt, dass sie auf hellen Flächen (bis Weiß)

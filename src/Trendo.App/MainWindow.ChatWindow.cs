@@ -272,11 +272,17 @@ public partial class MainWindow
             ToolTip.SetTip(x, "Anhang entfernen");
             x.Click += (_, _) => { _askFiles.Remove(path); _askState = _askFiles.Count > 0 ? AskAttachHint() : ""; Show("ki-fragen"); };
             chips.Children.Add(new Border { Name = $"ask-file-{f}", Background = Brush.Parse("#22C9A227"), BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 3, 4, 3), Margin = new Thickness(0, 0, 6, 4),
-                Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { new TextBlock { Text = (KiAttachments.IsImage(path) ? "🖼 " : "📄 ") + Path.GetFileName(path), Foreground = Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, x } } });
+                // T-0816c2 (K4): Linien-Symbol in der Schriftfarbe statt Emoji
+                Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { GlyphIcons.Symbol(KiAttachments.IsImage(path) ? "🖼" : "📄", 13, Text),
+                    new TextBlock { Text = Path.GetFileName(path), Foreground = Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, x } } });
         }
-        var hint = new TextBlock { Name = "ask-attach-hint", Text = _askFiles.Count > 0 ? "🔒 " + AskAttachHint() : "", IsVisible = _askFiles.Count > 0, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
+        var hint = new TextBlock { Name = "ask-attach-hint", Text = _askFiles.Count > 0 ? AskAttachHint() : "", IsVisible = _askFiles.Count > 0, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
+        // T-0816c2 (K4): Schloss als Linien-Symbol neben dem Hinweis statt Emoji im Text
+        var lockIcon = GlyphIcons.Symbol("🔒", 12, Muted); lockIcon.VerticalAlignment = VerticalAlignment.Top; lockIcon.Margin = new Thickness(0, 1, 0, 0);
+        var hintRow = new DockPanel { Name = "ask-attach-hint-row", IsVisible = _askFiles.Count > 0, Children = { lockIcon, hint } };
+        DockPanel.SetDock(lockIcon, Avalonia.Controls.Dock.Left); hint.Margin = new Thickness(6, 0, 0, 0);
         var dock = new StackPanel { Name = "ask-dock", Spacing = 6, Children = {
-            chips, hint,
+            chips, hintRow,
             input,
             new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { send, stop, attach, clear, aUndo, aRedo } },
             new TextBlock { Name = "ask-state", Text = _askState, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap } } };
