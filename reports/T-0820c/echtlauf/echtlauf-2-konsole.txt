@@ -1,0 +1,16 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT) [FAIL]
+      Assert.All() Failure: 1 out of 3 items in the collection did not pass.
+      [1]: Item:  "Produktfoto: False"
+           Error: Assert.EndsWith() Failure: String end does not match
+                  String:       "Produktfoto: False"
+                  Expected end: "True"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0820cKundenUiTests.cs(540,0): at Trendo.App.Tests.T0820cKunden_Ui.Real_local_ki()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'f473a992eee824034c71b4fddd8db17c3794de8d0077091a83acaff4988f3160')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 38,057s

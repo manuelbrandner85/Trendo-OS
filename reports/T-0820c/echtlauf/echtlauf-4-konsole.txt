@@ -1,0 +1,15 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT) [FAIL]
+      kein Plan aus der KI-Antwort: {"steps":[{"action":"beitrag.entwerfen","args":{"titel":"Neue Frühlingskarte im Café am Markt","text":"Unser Café am Markt hat ab Montag, 08.03.2027, eine neue Frühlingskarte mit Bärlauchsuppe und Rhabarberkuchen. Besuchen Sie uns am 08.03.2027 um 09:00!","kanaele":"instagram,linkedin","hashtags":"#Frühlingskarte #Bärlauchsuppe #Rhabarberkuchen","zeit":"08.03.2027 09:00"}]},{"frage":"Ist der Termin korrekt und sollen die Hashtags so bleiben?"}]}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0820cKundenUiTests.cs(62,0): at Trendo.App.Tests.T0820cKunden_Ui.Ask(MainWindow w, String key, String prompt, Int32 ms)
+        tests\Trendo.App.Tests\T0820cKundenUiTests.cs(503,0): at Trendo.App.Tests.T0820cKunden_Ui.<>c__DisplayClass21_0.<<Real_local_ki>g__Lauf|7>d.MoveNext()
+        --- End of stack trace from previous location ---
+        tests\Trendo.App.Tests\T0820cKundenUiTests.cs(521,0): at Trendo.App.Tests.T0820cKunden_Ui.Real_local_ki()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'f473a992eee824034c71b4fddd8db17c3794de8d0077091a83acaff4988f3160')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 41,918s
