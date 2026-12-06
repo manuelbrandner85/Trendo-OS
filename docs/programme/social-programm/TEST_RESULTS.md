@@ -1,10 +1,10 @@
 # Social Media planen – Testergebnisse
 
-Studio: Social Media planen (STUDIO-SOCIAL-01) · Bereich: Business & Geld · Seite: `social-programm` · Stand: 0.9.137 (Stand fbd489d)
+Studio: Social Media planen (STUDIO-SOCIAL-01) · Bereich: Business & Geld · Seite: `social-programm` · Stand: 0.9.138
 
-Lauf: `app-t0820c.trx, core-t0820c.trx`
+Lauf: `api.trx, app-gruppe-1.trx, app-gruppe-2.trx, app-gruppe-3.trx, kern.trx`
 
-Bestanden 14 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 18 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -23,3 +23,7 @@ Bestanden 14 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0820c STUDIO-SOCIAL-01 Social: Prüfung meldet zu langen Text, zu viele Hashtags und zu langen Pinterest-Titel | ✓ bestanden |
 | T-0820c STUDIO-SOCIAL-01 Social: Zeichen zählen wie der Kanal (Link 23 bei X, Emoji und Umlaut je eins) | ✓ bestanden |
 | T-0820c STUDIO-SOCIAL-01 Social: Zuschnitt in der Mitte auf das Kanalformat | ✓ bestanden |
+| T-0820k K2/K9 (UI): X-Zähler sagt „gewichtet“, Terminbuchung spricht von „Probe-Ansicht“ und „Kalenderdatei“, Platzhalter widerspruchsfrei, Beschriftungen umbrechen | ✓ bestanden |
+| T-0820k K6 Social: „Text kopiert“ erst nach der Zwischenablage, mit Zeichenzahl | ✓ bestanden |
+| T-0820k W3 Social/Produktfotos (UI): Netzwerkpfad und .exe als Bild abgewiesen, Ausgabeordner nur lokal, nichts gestartet | ✓ bestanden |
+| T-0820k W7 Katalog: Mahnungen, Belege & Spesen, Preise, Social, Produktfotos und Terminbuchung melden eine benannte Arbeitsfläche | ✓ bestanden |

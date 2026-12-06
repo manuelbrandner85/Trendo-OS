@@ -1,6 +1,6 @@
 # Preise kalkulieren – Funktionsmatrix
 
-Studio: Preise kalkulieren (STUDIO-PRICING-01) · Bereich: Business & Geld · Seite: `preise-programm` · Stand: 0.9.137 (Stand 6d74388)
+Studio: Preise kalkulieren (STUDIO-PRICING-01) · Bereich: Business & Geld · Seite: `preise-programm` · Stand: 0.9.138
 
 Quelle: `docs/spec/kataloge/STUDIO-PRICING-01_KATALOG.md`
 

@@ -1,11 +1,12 @@
 # Belege & Spesen – Architektur
 
-Studio: Belege & Spesen (STUDIO-EXPENSE-01) · Bereich: Business & Geld · Seite: `spesen-programm` · Stand: 0.9.137 (Stand 6d74388)
+Studio: Belege & Spesen (STUDIO-EXPENSE-01) · Bereich: Business & Geld · Seite: `spesen-programm` · Stand: 0.9.138
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
+- Belege und Reisen mit Beleg-Vorschau und Abrechnung (wie Candis)
 - Menüband
 - Eigenschaften
 - Statusleiste

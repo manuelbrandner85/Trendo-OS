@@ -4024,7 +4024,7 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 935b38c)",
+    "Version": "0.9.138",
     "Shell": true,
     "WarmMs": 11,
     "WindowsOnly": []
@@ -4035,7 +4035,9 @@
     "Studio": "STUDIO-EXPENSE-01",
     "StudioName": "Belege & Spesen",
     "Area": "Business & Geld",
-    "Type": [],
+    "Type": [
+      "Belege und Reisen mit Beleg-Vorschau und Abrechnung (wie Candis)"
+    ],
     "Functions": [
       {
         "Nr": "SP-01",
@@ -4151,6 +4153,7 @@
     "Rea": "docs/claude/vorbilder/spesen-pleo-candis.md",
     "ReaSummary": "Vorbild-Analyse Belege & Spesen: Pleo, Candis, Circula, Lexware Office, SAP Concur (Clean-Room)",
     "Ui": [
+      "Belege und Reisen mit Beleg-Vorschau und Abrechnung (wie Candis)",
       "Menüband",
       "Eigenschaften",
       "Statusleiste",
@@ -4170,12 +4173,16 @@
       "T-0820a Sicherheit Spesen: Belegpfad aus dem Dokument – Netz-, Geräte- und fremde Pfade werden weder angezeigt noch geöffnet; ein Dateiname im Belege-Ordner geht",
       "T-0820a Spesen KI: „beleg.zuordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Kategorie und Satz (ein Rückgängig-Schritt), Rückgängig; erfundene Kategorie wird abgelehnt (KI ersetzt)",
       "T-0820a Spesen: Beleg-PDF per erstem Schritt (Text aus dem PDF, Original bleibt) → Reise mit Verpflegung und Kilometern, Frühstück kürzt → Abrechnung als PDF, CSV und DATEV-Stapel",
-      "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; mit Tesseract dieses PCs werden Betrag und Datum gelesen (sonst übersprungen)",
-      "T-0820i Namen: Verkaufsseiten und Belege & Spesen teilen keine Oberflächennamen; der Katalog erkennt den Baukasten nur bei den Verkaufsseiten"
+      "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; falscher Dateityp wird abgewiesen",
+      "T-0820a Spesen: mit Tesseract dieses PCs werden Betrag und Datum vom Belegfoto gelesen (ohne Tesseract übersprungen)",
+      "T-0820i Namen: Verkaufsseiten und Belege & Spesen teilen keine Oberflächennamen; der Katalog erkennt den Baukasten nur bei den Verkaufsseiten",
+      "T-0820k K5 (UI): Datei mit unpassenden Daten wird nicht still leer geöffnet und nicht überschrieben – Karte bietet eine Sicherungskopie an",
+      "T-0820k W4/W5 Spesen (UI): „mit Übernachtung“ abwählen ergibt 14 €; DATEV ohne Berater/Mandant gesperrt, danach privat Ausgelegtes gegen 1755",
+      "T-0820k W7 Katalog: Mahnungen, Belege & Spesen, Preise, Social, Produktfotos und Terminbuchung melden eine benannte Arbeitsfläche"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 1 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 935b38c)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 15 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.138",
     "Shell": true,
     "WarmMs": 11,
     "WindowsOnly": []
@@ -4425,11 +4432,12 @@
       "T-0820b ECHT: lokale KI (Ollama) – Visitenkarten-Text, Abschnitt der Verkaufsseite und Newsletter-Text je mit Vorschau, „Ja, behalten“ und Rückgängig (nur mit TRENDO_T0820B_ECHT)",
       "T-0820b Newsletter KI: „newsletter.text“ schreibt Betreff und Text (Vorschau, „Ja, behalten“, ein Schritt), Knopf ohne https fällt weg, Abmeldelink bleibt gesperrt (KI ersetzt)",
       "T-0820b Newsletter → „E-Mails & Termine“: Entwurf mit dem gestalteten HTML, zwei Empfänger abgelehnt, ein Empfänger erst nach „Ja, jetzt senden“ – gesendet wird genau das Newsletter-HTML",
-      "T-0820b Newsletter: leer → Kopf → Text → Pflichtangaben getippt → Vorschau hell/dunkel/Handy → Textfassung selbst → HTML, .eml (MIME geparst) und .txt"
+      "T-0820b Newsletter: leer → Kopf → Text → Pflichtangaben getippt → Vorschau hell/dunkel/Handy → Textfassung selbst → HTML, .eml (MIME geparst) und .txt",
+      "T-0820k K2/K9 (UI): X-Zähler sagt „gewichtet“, Terminbuchung spricht von „Probe-Ansicht“ und „Kalenderdatei“, Platzhalter widerspruchsfrei, Beschriftungen umbrechen"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 935b38c)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 4 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.138",
     "Shell": true,
     "WarmMs": 11,
     "WindowsOnly": []
@@ -4440,7 +4448,9 @@
     "Studio": "STUDIO-DUNNING-01",
     "StudioName": "Mahnungen",
     "Area": "Business & Geld",
-    "Type": [],
+    "Type": [
+      "Mahnliste mit Mahnstufen und Brief-Vorschau (wie lexoffice)"
+    ],
     "Functions": [
       {
         "Nr": "MN-01",
@@ -4549,6 +4559,7 @@
     "Rea": "docs/claude/vorbilder/mahnungen-easybill-lexware.md",
     "ReaSummary": "Vorbild-Analyse Mahnungen: easybill, Lexware Office, sevDesk, weclapp (Clean-Room)",
     "Ui": [
+      "Mahnliste mit Mahnstufen und Brief-Vorschau (wie lexoffice)",
       "Menüband",
       "Eigenschaften",
       "Statusleiste",
@@ -4568,13 +4579,15 @@
       "T-0820a Sicherheit Spesen: Belegpfad aus dem Dokument – Netz-, Geräte- und fremde Pfade werden weder angezeigt noch geöffnet; ein Dateiname im Belege-Ordner geht",
       "T-0820a Spesen KI: „beleg.zuordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Kategorie und Satz (ein Rückgängig-Schritt), Rückgängig; erfundene Kategorie wird abgelehnt (KI ersetzt)",
       "T-0820a Spesen: Beleg-PDF per erstem Schritt (Text aus dem PDF, Original bleibt) → Reise mit Verpflegung und Kilometern, Frühstück kürzt → Abrechnung als PDF, CSV und DATEV-Stapel",
-      "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; mit Tesseract dieses PCs werden Betrag und Datum gelesen (sonst übersprungen)"
+      "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; falscher Dateityp wird abgewiesen",
+      "T-0820a Spesen: mit Tesseract dieses PCs werden Betrag und Datum vom Belegfoto gelesen (ohne Tesseract übersprungen)",
+      "T-0820k W7 Katalog: Mahnungen, Belege & Spesen, Preise, Social, Produktfotos und Terminbuchung melden eine benannte Arbeitsfläche"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 935b38c)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.138",
     "Shell": true,
-    "WarmMs": 14,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -4738,7 +4751,9 @@
     "Studio": "STUDIO-PRICING-01",
     "StudioName": "Preise kalkulieren",
     "Area": "Business & Geld",
-    "Type": [],
+    "Type": [
+      "Preis-Rechner mit Varianten und Aufschlüsselung"
+    ],
     "Functions": [
       {
         "Nr": "PR-01",
@@ -4846,6 +4861,7 @@
     "Rea": "docs/claude/vorbilder/preise-streit-lexware.md",
     "ReaSummary": "Vorbild-Analyse Preise kalkulieren: Streit V.1, Taifun, Lexware Handelskalkulation, CalcStar (Clean-Room)",
     "Ui": [
+      "Preis-Rechner mit Varianten und Aufschlüsselung",
       "Menüband",
       "Eigenschaften",
       "Statusleiste",
@@ -4865,13 +4881,16 @@
       "T-0820a Sicherheit Spesen: Belegpfad aus dem Dokument – Netz-, Geräte- und fremde Pfade werden weder angezeigt noch geöffnet; ein Dateiname im Belege-Ordner geht",
       "T-0820a Spesen KI: „beleg.zuordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Kategorie und Satz (ein Rückgängig-Schritt), Rückgängig; erfundene Kategorie wird abgelehnt (KI ersetzt)",
       "T-0820a Spesen: Beleg-PDF per erstem Schritt (Text aus dem PDF, Original bleibt) → Reise mit Verpflegung und Kilometern, Frühstück kürzt → Abrechnung als PDF, CSV und DATEV-Stapel",
-      "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; mit Tesseract dieses PCs werden Betrag und Datum gelesen (sonst übersprungen)"
+      "T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; falscher Dateityp wird abgewiesen",
+      "T-0820a Spesen: mit Tesseract dieses PCs werden Betrag und Datum vom Belegfoto gelesen (ohne Tesseract übersprungen)",
+      "T-0820k K6: ProgramRun meldet OverflowException und JsonException als Satz statt abzustürzen",
+      "T-0820k W7 Katalog: Mahnungen, Belege & Spesen, Preise, Social, Produktfotos und Terminbuchung melden eine benannte Arbeitsfläche"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 935b38c)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 13 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.138",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -5079,10 +5098,10 @@
       "T-0820i Namen: Verkaufsseiten und Belege & Spesen teilen keine Oberflächennamen; der Katalog erkennt den Baukasten nur bei den Verkaufsseiten"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 1 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 935b38c)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 4 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.138",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -21925,7 +21944,9 @@
     "Studio": "STUDIO-SOCIAL-01",
     "StudioName": "Social Media planen",
     "Area": "Business & Geld",
-    "Type": [],
+    "Type": [
+      "Redaktionsplan (Woche/Monat, Beiträge, Ideen – wie Buffer)"
+    ],
     "Functions": [
       {
         "Nr": "F01",
@@ -22025,6 +22046,7 @@
     "Rea": "docs/claude/vorbilder/social-media-planen.md",
     "ReaSummary": "Vorbild-Analyse Social Media planen: Buffer, Later, Hootsuite, Meta Business Suite (Clean-Room)",
     "Ui": [
+      "Redaktionsplan (Woche/Monat, Beiträge, Ideen – wie Buffer)",
       "Menüband",
       "Eigenschaften",
       "Statusleiste",
@@ -22048,13 +22070,17 @@
       "T-0820c STUDIO-SOCIAL-01 Social: KI-Entwurf über der Grenze wird abgelehnt, nicht gekürzt; gültiger Entwurf bekommt Hashtags",
       "T-0820c STUDIO-SOCIAL-01 Social: Prüfung meldet zu langen Text, zu viele Hashtags und zu langen Pinterest-Titel",
       "T-0820c STUDIO-SOCIAL-01 Social: Zeichen zählen wie der Kanal (Link 23 bei X, Emoji und Umlaut je eins)",
-      "T-0820c STUDIO-SOCIAL-01 Social: Zuschnitt in der Mitte auf das Kanalformat"
+      "T-0820c STUDIO-SOCIAL-01 Social: Zuschnitt in der Mitte auf das Kanalformat",
+      "T-0820k K2/K9 (UI): X-Zähler sagt „gewichtet“, Terminbuchung spricht von „Probe-Ansicht“ und „Kalenderdatei“, Platzhalter widerspruchsfrei, Beschriftungen umbrechen",
+      "T-0820k K6 Social: „Text kopiert“ erst nach der Zwischenablage, mit Zeichenzahl",
+      "T-0820k W3 Social/Produktfotos (UI): Netzwerkpfad und .exe als Bild abgewiesen, Ausgabeordner nur lokal, nichts gestartet",
+      "T-0820k W7 Katalog: Mahnungen, Belege & Spesen, Preise, Social, Produktfotos und Terminbuchung melden eine benannte Arbeitsfläche"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 935b38c)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 18 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.138",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 11,
     "WindowsOnly": []
   },
   {
@@ -22063,7 +22089,9 @@
     "Studio": "STUDIO-PRODUCTPHOTO-01",
     "StudioName": "Produktfotos für Shops",
     "Area": "Business & Geld",
-    "Type": [],
+    "Type": [
+      "Foto-Stapel mit Vorher-Nachher-Vergleich"
+    ],
     "Functions": [
       {
         "Nr": "F01",
@@ -22153,6 +22181,7 @@
     "Rea": "docs/claude/vorbilder/produktfotos.md",
     "ReaSummary": "Vorbild-Analyse Produktfotos für Shops: Photoroom, remove.bg, Pixelcut (Clean-Room)",
     "Ui": [
+      "Foto-Stapel mit Vorher-Nachher-Vergleich",
       "Menüband",
       "Eigenschaften",
       "Statusleiste",
@@ -22175,11 +22204,15 @@
       "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: eigene Vorgabe mit transparentem Hintergrund, JPG bekommt Weiß",
       "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos (UI): Fotos hinzufügen (Umlaut-Pfad) → Amazon → „Alle verarbeiten“ → Datei 2000 × 2000, Rand reinweiß, Prüfung bestanden → Etsy → PNG und JPG exportiert; Original unverändert",
       "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos (UI): KI-Freisteller (nachgebildet) – Maske der KI wird genutzt; steigt die KI aus, steht der Grund am Foto",
-      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos KI: „bildtext.schreiben“ – Bildbeschreibung und Dateiname nach „Ja, behalten“, zu langer Text abgelehnt (KI ersetzt)"
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos KI: „bildtext.schreiben“ – Bildbeschreibung und Dateiname nach „Ja, behalten“, zu langer Text abgelehnt (KI ersetzt)",
+      "T-0820k K2/K9 (UI): X-Zähler sagt „gewichtet“, Terminbuchung spricht von „Probe-Ansicht“ und „Kalenderdatei“, Platzhalter widerspruchsfrei, Beschriftungen umbrechen",
+      "T-0820k K6 Produktfotos: Export rechnet im Hintergrund, „läuft“ endet auch bei einem Fehler (finally)",
+      "T-0820k W3 Social/Produktfotos (UI): Netzwerkpfad und .exe als Bild abgewiesen, Ausgabeordner nur lokal, nichts gestartet",
+      "T-0820k W7 Katalog: Mahnungen, Belege & Spesen, Preise, Social, Produktfotos und Terminbuchung melden eine benannte Arbeitsfläche"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 13 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 935b38c)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 17 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.138",
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []
@@ -22190,7 +22223,9 @@
     "Studio": "STUDIO-BOOKING-01",
     "StudioName": "Terminbuchung",
     "Area": "Business & Geld",
-    "Type": [],
+    "Type": [
+      "Wochenkalender mit freien Zeiten und Buchungsseite (wie Calendly)"
+    ],
     "Functions": [
       {
         "Nr": "F01",
@@ -22273,8 +22308,8 @@
       "Bestätigen (Buchung)",
       "Absagen (Buchung)",
       "Antwort als E-Mail-Entwurf (Buchung)",
-      "Testserver ein/aus (Buchungsseite)",
-      "ICS einlesen … (Kalender)",
+      "Probe-Ansicht ein/aus (Buchungsseite)",
+      "Kalenderdatei einlesen … (Kalender)",
       "Buchungsseite (HTML) (Exportieren)",
       "Buchungen (.ics) (Exportieren)"
     ],
@@ -22287,6 +22322,7 @@
     "Rea": "docs/claude/vorbilder/terminbuchung.md",
     "ReaSummary": "Vorbild-Analyse Terminbuchung: Calendly, Cal.com, Google-Terminplan, SimplyBook (Clean-Room)",
     "Ui": [
+      "Wochenkalender mit freien Zeiten und Buchungsseite (wie Calendly)",
       "Menüband",
       "Eigenschaften",
       "Statusleiste",
@@ -22310,11 +22346,13 @@
       "T-0820c STUDIO-BOOKING-01 Termine: Termintyp anlegen prüft Eingaben, Dokument speichern und laden",
       "T-0820c STUDIO-BOOKING-01 Termine: Testserver lauscht nur auf 127.0.0.1, liefert die Seite und nimmt nichts an",
       "T-0820c STUDIO-BOOKING-01 Termine: eigener Kalender belegt Zeiten, Bestätigen prüft erneut",
-      "T-0820c STUDIO-BOOKING-01 Termine: freie Zeiten im Wochenplan, Vorlauf und Raster"
+      "T-0820c STUDIO-BOOKING-01 Termine: freie Zeiten im Wochenplan, Vorlauf und Raster",
+      "T-0820k K2/K9 (UI): X-Zähler sagt „gewichtet“, Terminbuchung spricht von „Probe-Ansicht“ und „Kalenderdatei“, Platzhalter widerspruchsfrei, Beschriftungen umbrechen",
+      "T-0820k W7 Katalog: Mahnungen, Belege & Spesen, Preise, Social, Produktfotos und Terminbuchung melden eine benannte Arbeitsfläche"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.137 (Stand 935b38c)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 16 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.138",
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []

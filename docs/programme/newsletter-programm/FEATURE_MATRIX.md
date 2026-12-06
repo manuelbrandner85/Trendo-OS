@@ -1,6 +1,6 @@
 # Newsletter gestalten – Funktionsmatrix
 
-Studio: Newsletter gestalten (STUDIO-NEWSLETTER-01) · Bereich: Business & Geld · Seite: `newsletter-programm` · Stand: 0.9.137 (Stand 96455a3)
+Studio: Newsletter gestalten (STUDIO-NEWSLETTER-01) · Bereich: Business & Geld · Seite: `newsletter-programm` · Stand: 0.9.138
 
 Quelle: `docs/spec/kataloge/STUDIO-NEWSLETTER-01_KATALOG.md`
 

@@ -1,11 +1,12 @@
 # Social Media planen – Architektur
 
-Studio: Social Media planen (STUDIO-SOCIAL-01) · Bereich: Business & Geld · Seite: `social-programm` · Stand: 0.9.137 (Stand fbd489d)
+Studio: Social Media planen (STUDIO-SOCIAL-01) · Bereich: Business & Geld · Seite: `social-programm` · Stand: 0.9.138
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
+- Redaktionsplan (Woche/Monat, Beiträge, Ideen – wie Buffer)
 - Menüband
 - Eigenschaften
 - Statusleiste

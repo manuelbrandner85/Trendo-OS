@@ -1,9 +1,9 @@
 # Social Media planen – Produktionspaket
 
-Studio: Social Media planen (STUDIO-SOCIAL-01) · Bereich: Business & Geld · Seite: `social-programm` · Stand: 0.9.137 (Stand fbd489d)
+Studio: Social Media planen (STUDIO-SOCIAL-01) · Bereich: Business & Geld · Seite: `social-programm` · Stand: 0.9.138
 
-Arbeitsfläche: keine eigene Arbeitsfläche erkannt (Seite aus Listen, Feldern und Knöpfen)  
-Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test TESTED (Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Arbeitsfläche: Redaktionsplan (Woche/Monat, Beiträge, Ideen – wie Buffer)  
+Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 18 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 
 ## Inhalt

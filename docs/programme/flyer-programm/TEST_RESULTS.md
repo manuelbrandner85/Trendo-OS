@@ -1,8 +1,8 @@
 # Flyer & Visitenkarten – Testergebnisse
 
-Studio: Flyer & Visitenkarten (STUDIO-PRINT-01) · Bereich: Business & Geld · Seite: `flyer-programm` · Stand: 0.9.137 (Stand 96455a3)
+Studio: Flyer & Visitenkarten (STUDIO-PRINT-01) · Bereich: Business & Geld · Seite: `flyer-programm` · Stand: 0.9.138
 
-Lauf: `app.trx, kern.trx`
+Lauf: `api.trx, app-gruppe-1.trx, app-gruppe-2.trx, app-gruppe-3.trx, kern.trx`
 
 Bestanden 3 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 

@@ -1,6 +1,6 @@
 # Verkaufsseiten – Funktionsmatrix
 
-Studio: Verkaufsseiten (STUDIO-SALESPAGE-01) · Bereich: Business & Geld · Seite: `verkaufsseite-programm` · Stand: 0.9.137 (Stand 96455a3)
+Studio: Verkaufsseiten (STUDIO-SALESPAGE-01) · Bereich: Business & Geld · Seite: `verkaufsseite-programm` · Stand: 0.9.138
 
 Quelle: `docs/spec/kataloge/STUDIO-SALESPAGE-01_KATALOG.md`
 

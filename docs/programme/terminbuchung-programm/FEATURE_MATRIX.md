@@ -1,6 +1,6 @@
 # Terminbuchung – Funktionsmatrix
 
-Studio: Terminbuchung (STUDIO-BOOKING-01) · Bereich: Business & Geld · Seite: `terminbuchung-programm` · Stand: 0.9.137 (Stand fbd489d)
+Studio: Terminbuchung (STUDIO-BOOKING-01) · Bereich: Business & Geld · Seite: `terminbuchung-programm` · Stand: 0.9.138
 
 Quelle: `docs/w6-katalog/STUDIO-BOOKING-01.md`
 
@@ -25,7 +25,7 @@ Quelle: `docs/w6-katalog/STUDIO-BOOKING-01.md`
 - Bestätigen (Buchung)
 - Absagen (Buchung)
 - Antwort als E-Mail-Entwurf (Buchung)
-- Testserver ein/aus (Buchungsseite)
-- ICS einlesen … (Kalender)
+- Probe-Ansicht ein/aus (Buchungsseite)
+- Kalenderdatei einlesen … (Kalender)
 - Buchungsseite (HTML) (Exportieren)
 - Buchungen (.ics) (Exportieren)

@@ -1,10 +1,10 @@
 # Belege & Spesen – Testergebnisse
 
-Studio: Belege & Spesen (STUDIO-EXPENSE-01) · Bereich: Business & Geld · Seite: `spesen-programm` · Stand: 0.9.137 (Stand 6d74388)
+Studio: Belege & Spesen (STUDIO-EXPENSE-01) · Bereich: Business & Geld · Seite: `spesen-programm` · Stand: 0.9.138
 
-Lauf: `app-t0820a.trx, core-t0820a.trx`
+Lauf: `api.trx, app-gruppe-1.trx, app-gruppe-2.trx, app-gruppe-3.trx, kern.trx`
 
-Bestanden 10 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 15 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -18,4 +18,9 @@ Bestanden 10 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0820a Sicherheit Spesen: Belegpfad aus dem Dokument – Netz-, Geräte- und fremde Pfade werden weder angezeigt noch geöffnet; ein Dateiname im Belege-Ordner geht | ✓ bestanden |
 | T-0820a Spesen KI: „beleg.zuordnen“ – Vorschau ändert nichts, „Ja, behalten“ setzt Kategorie und Satz (ein Rückgängig-Schritt), Rückgängig; erfundene Kategorie wird abgelehnt (KI ersetzt) | ✓ bestanden |
 | T-0820a Spesen: Beleg-PDF per erstem Schritt (Text aus dem PDF, Original bleibt) → Reise mit Verpflegung und Kilometern, Frühstück kürzt → Abrechnung als PDF, CSV und DATEV-Stapel | ✓ bestanden |
-| T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; mit Tesseract dieses PCs werden Betrag und Datum gelesen (sonst übersprungen) | ✓ bestanden |
+| T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; falscher Dateityp wird abgewiesen | ✓ bestanden |
+| T-0820a Spesen: mit Tesseract dieses PCs werden Betrag und Datum vom Belegfoto gelesen (ohne Tesseract übersprungen) | ✓ bestanden |
+| T-0820i Namen: Verkaufsseiten und Belege & Spesen teilen keine Oberflächennamen; der Katalog erkennt den Baukasten nur bei den Verkaufsseiten | ✓ bestanden |
+| T-0820k K5 (UI): Datei mit unpassenden Daten wird nicht still leer geöffnet und nicht überschrieben – Karte bietet eine Sicherungskopie an | ✓ bestanden |
+| T-0820k W4/W5 Spesen (UI): „mit Übernachtung“ abwählen ergibt 14 €; DATEV ohne Berater/Mandant gesperrt, danach privat Ausgelegtes gegen 1755 | ✓ bestanden |
+| T-0820k W7 Katalog: Mahnungen, Belege & Spesen, Preise, Social, Produktfotos und Terminbuchung melden eine benannte Arbeitsfläche | ✓ bestanden |

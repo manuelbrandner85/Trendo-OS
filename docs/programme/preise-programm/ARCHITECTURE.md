@@ -1,11 +1,12 @@
 # Preise kalkulieren – Architektur
 
-Studio: Preise kalkulieren (STUDIO-PRICING-01) · Bereich: Business & Geld · Seite: `preise-programm` · Stand: 0.9.137 (Stand 6d74388)
+Studio: Preise kalkulieren (STUDIO-PRICING-01) · Bereich: Business & Geld · Seite: `preise-programm` · Stand: 0.9.138
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
+- Preis-Rechner mit Varianten und Aufschlüsselung
 - Menüband
 - Eigenschaften
 - Statusleiste

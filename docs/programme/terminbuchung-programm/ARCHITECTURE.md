@@ -1,11 +1,12 @@
 # Terminbuchung – Architektur
 
-Studio: Terminbuchung (STUDIO-BOOKING-01) · Bereich: Business & Geld · Seite: `terminbuchung-programm` · Stand: 0.9.137 (Stand fbd489d)
+Studio: Terminbuchung (STUDIO-BOOKING-01) · Bereich: Business & Geld · Seite: `terminbuchung-programm` · Stand: 0.9.138
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
+- Wochenkalender mit freien Zeiten und Buchungsseite (wie Calendly)
 - Menüband
 - Eigenschaften
 - Statusleiste

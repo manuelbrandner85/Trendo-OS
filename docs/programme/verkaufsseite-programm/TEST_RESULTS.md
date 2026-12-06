@@ -1,10 +1,10 @@
 # Verkaufsseiten – Testergebnisse
 
-Studio: Verkaufsseiten (STUDIO-SALESPAGE-01) · Bereich: Business & Geld · Seite: `verkaufsseite-programm` · Stand: 0.9.137 (Stand 96455a3)
+Studio: Verkaufsseiten (STUDIO-SALESPAGE-01) · Bereich: Business & Geld · Seite: `verkaufsseite-programm` · Stand: 0.9.138
 
-Lauf: `app.trx, kern.trx`
+Lauf: `api.trx, app-gruppe-1.trx, app-gruppe-2.trx, app-gruppe-3.trx, kern.trx`
 
-Bestanden 3 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 4 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -12,3 +12,4 @@ Bestanden 3 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0820b Verkaufsseite KI: „abschnitt.anlegen“ legt Fragen an (Vorschau, „Ja, behalten“, ein Schritt), unsicherer Link wird #kontakt, Pflichtangaben bleiben gesperrt (KI ersetzt) | ✓ bestanden |
 | T-0820b Verkaufsseite: Farben aus dem offenen Logo (ein Rückgängig-Schritt), Bild im Kopf verlangt Bildbeschreibung, axe-Lauf (ersetzt) meldet Befunde, Einfach zeigt die Hauptaktion | ✓ bestanden |
 | T-0820b Verkaufsseite: leer → Kopf (erster Schritt) → Überschrift tippen → Vorteile, Preise, Fragen über „Abschnitt hinzufügen“ → Rechtsklick nach oben → Vorschau Desktop/Handy → Pflichtangaben → HTML und Ordner → Übergabe an „Webseite bauen“ | ✓ bestanden |
+| T-0820i Namen: Verkaufsseiten und Belege & Spesen teilen keine Oberflächennamen; der Katalog erkennt den Baukasten nur bei den Verkaufsseiten | ✓ bestanden |
