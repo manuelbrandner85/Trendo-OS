@@ -71,6 +71,7 @@ public partial class MainWindow
         InitRezepte(); // T-0787: Wissen & Lernen – Rezepte & Ernährung
         InitStammbaum(); // T-0788: Wissen & Lernen – Stammbaum
         InitMahnungen(); InitSpesen(); InitPreise(); // T-0820a: Business & Geld – Mahnungen, Belege & Spesen, Preise kalkulieren
+        InitFlyer(); InitVerkaufsseite(); InitNewsletter(); // T-0820b: Business & Geld – Gestalten
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

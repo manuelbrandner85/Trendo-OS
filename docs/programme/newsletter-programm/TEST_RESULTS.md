@@ -1,0 +1,14 @@
+# Newsletter gestalten – Testergebnisse
+
+Studio: Newsletter gestalten (STUDIO-NEWSLETTER-01) · Bereich: Business & Geld · Seite: `newsletter-programm` · Stand: 0.9.137 (Stand 96455a3)
+
+Lauf: `app.trx, kern.trx`
+
+Bestanden 3 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+
+| Test | Ergebnis |
+|---|---|
+| T-0820b ECHT: lokale KI (Ollama) – Visitenkarten-Text, Abschnitt der Verkaufsseite und Newsletter-Text je mit Vorschau, „Ja, behalten“ und Rückgängig (nur mit TRENDO_T0820B_ECHT) | übersprungen |
+| T-0820b Newsletter KI: „newsletter.text“ schreibt Betreff und Text (Vorschau, „Ja, behalten“, ein Schritt), Knopf ohne https fällt weg, Abmeldelink bleibt gesperrt (KI ersetzt) | ✓ bestanden |
+| T-0820b Newsletter → „E-Mails & Termine“: Entwurf mit dem gestalteten HTML, zwei Empfänger abgelehnt, ein Empfänger erst nach „Ja, jetzt senden“ – gesendet wird genau das Newsletter-HTML | ✓ bestanden |
+| T-0820b Newsletter: leer → Kopf → Text → Pflichtangaben getippt → Vorschau hell/dunkel/Handy → Textfassung selbst → HTML, .eml (MIME geparst) und .txt | ✓ bestanden |

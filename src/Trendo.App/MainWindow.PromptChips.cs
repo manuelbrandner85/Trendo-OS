@@ -67,6 +67,9 @@ public partial class MainWindow
         ["STUDIO-DUNNING-01"] = ["Formulier den Text der Mahnung freundlicher", "Schreib die Zahlungserinnerung sachlich und kurz", "Formulier die 2. Mahnung bestimmt, aber höflich"], // T-0820a
         ["STUDIO-EXPENSE-01"] = ["Ordne diesen Beleg der passenden Kategorie zu", "Welcher Steuersatz gilt für diesen Beleg?", "Ordne den Tankbeleg zu"], // T-0820a
         ["STUDIO-PRICING-01"] = ["Leg eine Variante an: Holzregal, 60 € Material, 3 Stunden Arbeit", "Kalkulier eine günstigere Variante mit 8 % Gewinn", "Leg eine Variante für 500 Stück an"], // T-0820a
+        ["STUDIO-PRINT-01"] = ["Schreib den Text für meine Visitenkarte: ", "Schreib einen kurzen Flyer-Text für ein Sommerfest", "Text für die Rückseite mit meinen Leistungen"], // T-0820b
+        ["STUDIO-SALESPAGE-01"] = ["Schreib den Kopf für meine Verkaufsseite: ", "Schreib fünf häufige Fragen mit Antworten zu meinem Angebot", "Schreib drei Vorteile meines Angebots"], // T-0820b
+        ["STUDIO-NEWSLETTER-01"] = ["Schreib einen Newsletter über unsere Neuigkeiten", "Schreib den Text für die Dezember-Ausgabe", "Schreib einen kurzen Newsletter mit Einladung zum Tag der offenen Tür"], // T-0820b
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

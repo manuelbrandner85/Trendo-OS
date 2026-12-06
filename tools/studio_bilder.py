@@ -133,6 +133,10 @@ PROMPTS = {
     'STUDIO-DUNNING-01': 'a neat stack of business letters and envelopes with a red paper tab on a dark walnut desk, a brass paper clip, a wall calendar out of focus and a fountain pen, warm desk lamp light, no readable text, no faces, no people',
     'STUDIO-EXPENSE-01': 'crumpled paper shop receipts, a train ticket and a hotel key card spread on a dark wooden desk beside a leather wallet and a smartphone lying face down, warm evening light, no readable text, no faces, no people',
     'STUDIO-PRICING-01': 'a vintage desk calculator, a wooden folding ruler, a small stack of oak planks and a notebook with an empty hand drawn line chart on a dark workshop bench, warm light, no readable text, no faces, no people',
+    # T-0820b (Business & Geld – Gestalten)
+    'STUDIO-PRINT-01': 'a neat stack of blank premium business cards and a folded blank flyer on a dark slate desk, a metal ruler, a cutting mat corner with fine grid lines, a pencil and printed colour swatches, warm desk lamp light, no readable text, no faces, no people',
+    'STUDIO-SALESPAGE-01': 'a slim laptop and a smartphone side by side on a dark wooden desk, both screens showing an abstract clean web page layout with colour blocks and blank buttons out of focus, a notebook with sketched wireframe boxes, warm light, no readable text, no faces, no people',
+    'STUDIO-NEWSLETTER-01': 'a stack of blank envelopes and a sealed envelope with a small golden wax seal on a dark desk, a smartphone beside them showing an abstract email layout with colour blocks out of focus, a fountain pen, warm evening light, no readable text, no faces, no people',
 }
 
 def req(path, data=None, timeout=30):

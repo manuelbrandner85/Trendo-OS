@@ -1,0 +1,28 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0820b Rot-Grün: „Verkaufsseiten“ ist ein Programm der Hülle mit HTML-Ausgabe und KI-Fachaktion [FAIL]
+      verkaufsseite-programm fehlt
+      Stack Trace:
+        tests\Trendo.App.Tests\T0820bRotTests.cs(16,0): at Trendo.App.Tests.T0820b_Rot.Studio(String key, String studio, String[] exts, String ki)
+        tests\Trendo.App.Tests\T0820bRotTests.cs(31,0): at Trendo.App.Tests.T0820b_Rot.Salespage_exists()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0820b Rot-Grün: „Newsletter gestalten“ ist ein Programm der Hülle mit HTML- und EML-Ausgabe und KI-Fachaktion [FAIL]
+      newsletter-programm fehlt
+      Stack Trace:
+        tests\Trendo.App.Tests\T0820bRotTests.cs(16,0): at Trendo.App.Tests.T0820b_Rot.Studio(String key, String studio, String[] exts, String ki)
+        tests\Trendo.App.Tests\T0820bRotTests.cs(34,0): at Trendo.App.Tests.T0820b_Rot.Newsletter_exists()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0820b Rot-Grün: „Flyer & Visitenkarten“ ist ein Programm der Hülle mit Druck-PDF, PNG und KI-Fachaktion [FAIL]
+      flyer-programm fehlt
+      Stack Trace:
+        tests\Trendo.App.Tests\T0820bRotTests.cs(16,0): at Trendo.App.Tests.T0820b_Rot.Studio(String key, String studio, String[] exts, String ki)
+        tests\Trendo.App.Tests\T0820bRotTests.cs(28,0): at Trendo.App.Tests.T0820b_Rot.Print_exists()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = 'c9c6e195b3b50208d3738da1979770be1c97b6f5c3f30c2b1784b7caf400c7a8')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 3, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 5,139s

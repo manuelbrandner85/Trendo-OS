@@ -265,7 +265,7 @@ public partial class MainWindow
     {
         MailDraftFlush();
         if (!keepDraft) _draftId = null;
-        _composeSync = null; _sendDraft = d; _sendFormatted = d.Html.Length > 0; _composeOpen = true; _sentOpen = null; _mailKiUndo = null; _composeDirty = false; SendConfirmOpen = false;
+        _composeSync = null; _sendDraft = d; _sendFormatted = d.Html.Length > 0; _sendFixedHtml = null; _sendNewsletter = false; _composeOpen = true; _sentOpen = null; _mailKiUndo = null; _composeDirty = false; SendConfirmOpen = false;
         Show("posteingang");
     }
 
@@ -327,7 +327,23 @@ public partial class MainWindow
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _core.Audit.Append("app", "post.entwurf_fehler", e.GetType().Name); }
     }
 
-    MailDraft MailCurrentDraft() => _sendDraft with { Html = _sendFormatted ? MailMime.TextToHtml(_sendDraft.Body) : "" };
+    MailDraft MailCurrentDraft() => _sendDraft with { Html = _sendFixedHtml is { } fixedHtml && _sendFormatted && _sendDraft.Body == _sendFixedBody ? fixedHtml : _sendFormatted ? MailMime.TextToHtml(_sendDraft.Body) : "" };
+
+    /// <summary>T-0820b: fertig gestaltetes HTML (Newsletter) – gilt, solange der Text im Schreibfenster unverändert bleibt; wer den Text ändert, sendet die einfache Formatierung daraus.</summary>
+    string? _sendFixedHtml; string _sendFixedBody = "";
+    /// <summary>T-0820b: Das Schreibfenster enthält einen Newsletter aus „Newsletter gestalten“ – er geht hier nur an genau eine Adresse (Probe an sich selbst), nie an viele.</summary>
+    bool _sendNewsletter;
+    public bool MailIsNewsletter => _sendNewsletter && _composeOpen;
+    public const string NewsletterNurEinEmpfaenger = "Ein Newsletter geht hier nur an genau eine Adresse – zum Beispiel als Probe an dich selbst. Für viele Empfänger nimm einen Newsletter-Dienst, der Einwilligungen und Abmeldungen verwaltet.";
+
+    /// <summary>T-0820b: Newsletter als Entwurf ins Schreibfenster – HTML (Tabellen, Inline-Stile) und Textfassung bleiben unverändert, gesendet wird erst nach „Ja, jetzt senden“.</summary>
+    public void MailComposeNewsletter(MailDraft d)
+    {
+        if (d.Html.Trim().Length == 0) throw new ArgumentException("Der Newsletter hat kein HTML.");
+        MailCompose(d);
+        _sendFixedHtml = d.Html; _sendFixedBody = d.Body; _sendFormatted = true; _sendNewsletter = true;
+        _composeDirty = true; MailDraftFlush();
+    }
 
     /// <summary>Entwurf ausdrücklich speichern: hier und – wenn das Postfach einen Entwürfe-Ordner hat – auch auf dem Server.</summary>
     public async Task MailSaveDraft()
@@ -355,6 +371,7 @@ public partial class MainWindow
     /// <summary>O2: Senden vorbereiten – die Nachricht geht erst nach „Ja, jetzt senden“ raus.</summary>
     public void AskSend(MailDraft d)
     {
+        if (_sendNewsletter && MailMime.SplitAddresses(d.To + "," + d.Cc + "," + d.Bcc).Count(a => a.Trim().Length > 0) > 1) { _pimMsg = NewsletterNurEinEmpfaenger; return; } // T-0820b: keine Massenversendung
         var problems = MailCenter.Check(d with { To = string.Join(", ", MailMime.SplitAddresses(d.To).Select(MailMime.AddressOnly)), Cc = string.Join(", ", MailMime.SplitAddresses(d.Cc + "," + d.Bcc).Select(MailMime.AddressOnly)) })
             .Where(x => x.Contains("fehlt") || x.Contains("gültige") || (x.Contains("Anhang") && (d.Attachments?.Count ?? 0) == 0) || x.Contains("Passwort")).ToList();
         if (problems.Any(x => x.Contains("fehlt") || x.Contains("gültige"))) { _pimMsg = string.Join(" ", problems); return; }
@@ -370,6 +387,7 @@ public partial class MainWindow
         if (!yes || MailAccountCfg is not { } a) { _pimMsg = "Nicht gesendet."; return; }
         _draftTimer?.Stop();
         var d = MailCurrentDraft();
+        if (_sendNewsletter && MailMime.SplitAddresses(d.To + "," + d.Cc + "," + d.Bcc).Count(x => x.Trim().Length > 0) > 1) { _pimMsg = NewsletterNurEinEmpfaenger + " Nicht gesendet."; return; } // T-0820b
         try
         {
             byte[]? raw = null;

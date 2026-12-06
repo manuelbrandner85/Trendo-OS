@@ -1,0 +1,2 @@
+axe-core 4.14.0: 2 Seite(n), 52 Regeln bestanden, 0 Befund(e).
+

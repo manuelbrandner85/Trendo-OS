@@ -125,6 +125,10 @@ public static class StudioCatalog
         ["STUDIO-DUNNING-01"] = new("Mahnungen", "Überfällige Rechnungen mahnen – mit Fristen, Gebühren und Verzugszinsen.", "Business & Geld"),
         ["STUDIO-EXPENSE-01"] = new("Belege & Spesen", "Belege erfassen und Reisekosten abrechnen – als PDF, CSV und DATEV.", "Business & Geld"),
         ["STUDIO-PRICING-01"] = new("Preise kalkulieren", "Preise kalkulieren, Gewinnschwelle sehen und Varianten vergleichen.", "Business & Geld"),
+        // T-0820b (Freigabe 06.12.2026, Etappe 0.9.138): Business & Geld – Gestalten
+        ["STUDIO-PRINT-01"] = new("Flyer & Visitenkarten", "Visitenkarten, Flyer und Karten druckfertig: Endformat mit Beschnitt, Sicherheitsabstand, Vorder- und Rückseite, Logo als Vektor – Druckprüfung und Druck-PDF mit Schnittmarken.", "Business & Geld"),
+        ["STUDIO-SALESPAGE-01"] = new("Verkaufsseiten", "Verkaufsseite aus Abschnitten – Kopf, Vorteile, Preise, Stimmen, Fragen, Aufruf – mit Vorschau für Desktop und Handy, Farben aus dem Logo und Pflichtangaben; eigenständiges HTML/CSS.", "Business & Geld"),
+        ["STUDIO-NEWSLETTER-01"] = new("Newsletter gestalten", "Newsletter aus Blöcken als E-Mail-HTML in 600 Pixel mit Textfassung, Vorschau hell, dunkel und am Handy; Absender, Impressum und Abmeldelink geprüft.", "Business & Geld"),
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

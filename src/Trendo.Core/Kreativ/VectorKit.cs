@@ -786,51 +786,58 @@ public static class VectorKit
         using (var g = XGraphics.FromPdfPage(page))
         {
             g.ScaleTransform(pt);
-            if (IsColor(d.Background)) g.DrawRectangle(new XSolidBrush(XC(d.Background, 1)), 0, 0, d.W, d.H);
-            foreach (var s in d.Shapes)
-            {
-                var state = g.Save();
-                g.TranslateTransform(s.Cx, s.Cy); g.RotateTransform(s.Rot); g.ScaleTransform(s.Scale); g.TranslateTransform(-s.W / 2, -s.H / 2);
-                XBrush? brush = s.Fill.Length == 0 ? null : s.Fill2.Length > 0
-                    ? Grad(s, s.Opacity)
-                    : new XSolidBrush(XC(s.Fill, s.Opacity));
-                switch (s.Kind)
-                {
-                    case "text":
-                    {
-                        var font = new XFont(s.Font, s.FontSize, s.Bold ? XFontStyleEx.Bold : XFontStyleEx.Regular);
-                        var lines = Lines(s);
-                        for (var i = 0; i < lines.Length; i++) g.DrawString(lines[i], font, brush ?? XBrushes.Black, s.Anchor == "middle" ? s.W / 2 : s.Anchor == "end" ? s.W : 0, s.FontSize * (TextBase + i * TextLine), s.Anchor == "middle" ? XStringFormats.BaseLineCenter : s.Anchor == "end" ? XStringFormats.BaseLineRight : XStringFormats.BaseLineLeft);
-                        break;
-                    }
-                    case "image":
-                        if (DataUri(s.Image) is { } bytes) { using var ms = new MemoryStream(bytes); using var im = XImage.FromStream(ms); g.DrawImage(im, 0, 0, s.W, s.H); }
-                        break;
-                    default:
-                    {
-                        var (n, closed) = ToNodes(s);
-                        var path = new XGraphicsPath();
-                        var segs = closed ? n.Count : n.Count - 1;
-                        for (var i = 0; i < segs; i++)
-                        {
-                            var a = n[i]; var b = n[(i + 1) % n.Count];
-                            if (Same(a.OutX, a.OutY, a.X, a.Y) && Same(b.InX, b.InY, b.X, b.Y)) path.AddLine(a.X, a.Y, b.X, b.Y);
-                            else path.AddBezier(a.X, a.Y, a.OutX, a.OutY, b.InX, b.InY, b.X, b.Y);
-                        }
-                        if (closed) path.CloseFigure();
-                        var pen = s.Stroke.Length > 0 && s.StrokeW > 0 ? new XPen(XC(s.Stroke, s.Opacity), s.StrokeW) { LineJoin = XLineJoin.Round, LineCap = XLineCap.Round } : null;
-                        if (closed && brush is not null && pen is not null) g.DrawPath(pen, brush, path);
-                        else if (closed && brush is not null) g.DrawPath(brush, path);
-                        else if (pen is not null) g.DrawPath(pen, path);
-                        break;
-                    }
-                }
-                g.Restore(state);
-            }
+            Draw(g, d);
         }
         using var outMs = new MemoryStream();
         doc.Save(outMs, false);
         return outMs.ToArray();
+    }
+
+    /// <summary>T-0820b: alle Formen der Zeichenfläche in einen PDFsharp-Grafikkontext (Einheit = 1 Punkt der Zeichenfläche; Aufrufer setzt Maßstab und Lage).
+    /// Gemeinsam für das Logo-PDF und das Druck-PDF von „Flyer &amp; Visitenkarten“.</summary>
+    public static void Draw(XGraphics g, VDoc d)
+    {
+        if (IsColor(d.Background)) g.DrawRectangle(new XSolidBrush(XC(d.Background, 1)), 0, 0, d.W, d.H);
+        foreach (var s in d.Shapes)
+        {
+            var state = g.Save();
+            g.TranslateTransform(s.Cx, s.Cy); g.RotateTransform(s.Rot); g.ScaleTransform(s.Scale); g.TranslateTransform(-s.W / 2, -s.H / 2);
+            XBrush? brush = s.Fill.Length == 0 ? null : s.Fill2.Length > 0
+                ? Grad(s, s.Opacity)
+                : new XSolidBrush(XC(s.Fill, s.Opacity));
+            switch (s.Kind)
+            {
+                case "text":
+                {
+                    var font = new XFont(s.Font, s.FontSize, s.Bold ? XFontStyleEx.Bold : XFontStyleEx.Regular);
+                    var lines = Lines(s);
+                    for (var i = 0; i < lines.Length; i++) g.DrawString(lines[i], font, brush ?? XBrushes.Black, s.Anchor == "middle" ? s.W / 2 : s.Anchor == "end" ? s.W : 0, s.FontSize * (TextBase + i * TextLine), s.Anchor == "middle" ? XStringFormats.BaseLineCenter : s.Anchor == "end" ? XStringFormats.BaseLineRight : XStringFormats.BaseLineLeft);
+                    break;
+                }
+                case "image":
+                    if (DataUri(s.Image) is { } bytes) { using var ms = new MemoryStream(bytes); using var im = XImage.FromStream(ms); g.DrawImage(im, 0, 0, s.W, s.H); }
+                    break;
+                default:
+                {
+                    var (n, closed) = ToNodes(s);
+                    var path = new XGraphicsPath();
+                    var segs = closed ? n.Count : n.Count - 1;
+                    for (var i = 0; i < segs; i++)
+                    {
+                        var a = n[i]; var b = n[(i + 1) % n.Count];
+                        if (Same(a.OutX, a.OutY, a.X, a.Y) && Same(b.InX, b.InY, b.X, b.Y)) path.AddLine(a.X, a.Y, b.X, b.Y);
+                        else path.AddBezier(a.X, a.Y, a.OutX, a.OutY, b.InX, b.InY, b.X, b.Y);
+                    }
+                    if (closed) path.CloseFigure();
+                    var pen = s.Stroke.Length > 0 && s.StrokeW > 0 ? new XPen(XC(s.Stroke, s.Opacity), s.StrokeW) { LineJoin = XLineJoin.Round, LineCap = XLineCap.Round } : null;
+                    if (closed && brush is not null && pen is not null) g.DrawPath(pen, brush, path);
+                    else if (closed && brush is not null) g.DrawPath(brush, path);
+                    else if (pen is not null) g.DrawPath(pen, path);
+                    break;
+                }
+            }
+            g.Restore(state);
+        }
     }
 
     static XColor XC(string hex, double alpha) { var (r, g, b) = Rgb(hex); return XColor.FromArgb((int)Math.Round(Math.Clamp(alpha, 0, 1) * 255), r, g, b); }

@@ -350,6 +350,15 @@ public static class StudioTeams
         T("STUDIO-PRICING-01", "Kalkulations-Team", // T-0820a
             R("kalk-variante", "Kalkulator", "legt Varianten mit Material, Zeit und Zuschlägen an", "Zahlen nur aus der Beschreibung, rechnen tut Trendo", true),
             R("kalk-pruef", "Controllerin", "vergleicht Deckungsbeitrag und Gewinnschwelle", "Mindestmarge im Blick, Fixkosten nicht vergessen")),
+        T("STUDIO-PRINT-01", "Druck-Team", // T-0820b
+            R("druck-grafik", "Grafikerin", "setzt Text, Logo und Bilder auf Visitenkarte und Flyer", "Wichtiges im Sicherheitsabstand, Hintergrund bis in den Beschnitt", true),
+            R("druck-pruef", "Druckvorstufe", "prüft Beschnitt, Auflösung und Schriftgröße vor der Ausgabe", "300 dpi, mindestens 6 pt, keine Blitzer")),
+        T("STUDIO-SALESPAGE-01", "Verkaufsseiten-Team", // T-0820b
+            R("sp-text", "Texterin", "schreibt Kopf, Vorteile, Preise, Fragen und Aufruf", "ehrlich, konkret, keine erfundenen Stimmen", true),
+            R("sp-pruef", "Prüferin", "prüft Pflichtangaben, Links und Barrierefreiheit", "Impressum, Datenschutz, Kontrast, Alternativtexte")),
+        T("STUDIO-NEWSLETTER-01", "Newsletter-Team", // T-0820b
+            R("nl-text", "Redakteurin", "schreibt Betreff, Vorschauzeile und Text", "kurz, persönlich, kein künstlicher Zeitdruck", true),
+            R("nl-pruef", "Versandprüferin", "prüft Abmeldelink, Absender, Impressum und Größe", "nur mit Einwilligung, Abmeldung so einfach wie Anmeldung")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);
