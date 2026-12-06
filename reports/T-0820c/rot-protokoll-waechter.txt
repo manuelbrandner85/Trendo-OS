@@ -1,0 +1,23 @@
+T-0820c – Rot-Protokoll der vorhandenen Wächter (06.12.2026)
+
+Gezielter Kernlauf (T0820c, T0777Stille, RechteKern*, T0801AltRest, T0816*, NoFixedUser, W6Catalog, PromptAction, Density, CapabilityCatalog, StudioKnowledge, QA):
+Fehler!      : Fehler:     2, erfolgreich:   440, übersprungen:     0, gesamt:   442
+
+1) QA-019: Kernfunktionen laufen ohne Netzwerk (keine Netz-Abhängigkeit im Core) [FAIL]
+   Assert.DoesNotContain() Failure: Item found in collection
+   Found:      "System.Net.Sockets"
+   Ursache: der Testserver der Buchungsseite (BuchungsServer, TcpListener) lag im Kern (src/Trendo.Core/Business/Termine/BuchungsSeite.cs).
+   Korrektur: BuchungsServer nach src/Trendo.App/BuchungsServer.cs verschoben; sein Test steht jetzt in der App-Klasse T0820cKunden_Server
+   (gleicher Name „T-0820c STUDIO-BOOKING-01 Termine: Testserver lauscht nur auf 127.0.0.1, liefert die Seite und nimmt nichts an“).
+
+2) T-0764 M (Wächter, Heuristik): jede App-Methode mit Pfad-/Datei-/Ordner-Parameter, die schreibt, ruft UserFile/UserDir/ChildWrite [FAIL]
+   ohne ChildWrite: MainWindow.Terminbuchung.BookingWritePage (MainWindow.Terminbuchung.cs:239)
+   Korrektur: BookingWritePage schreibt über UserFile(file).
+   Bei der Durchsicht zusätzlich gefunden (vom Wächter nicht erkannt, weil ProduktfotoSkia.Speichern nicht in seinem Muster steht):
+   Produktfotos schrieben in den frei wählbaren Ausgabeordner ohne Freigabeprüfung für Kinder.
+   Korrektur: PhotoStart prüft den Ausgabeordner mit UserDirFixedNames(dir), PhotoExport das Ziel mit UserFile(file).
+
+Nach der Korrektur, gleicher Filter plus VorbildAnalysen/Katalog/ProgramCatalog:
+Bestanden!   : Fehler:     0, erfolgreich:   454, übersprungen:     0, gesamt:   454
+QA-019, T-0764*, QA-015 einzeln: Bestanden!   : Fehler:     0, erfolgreich:   286, übersprungen:     0, gesamt:   286
+Kernklasse T0820c: Bestanden!   : Fehler:     0, erfolgreich:    27, übersprungen:     0, gesamt:    27 (vorher 28 – der Servertest ist in die App gewandert)

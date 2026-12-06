@@ -2413,3 +2413,57 @@ verkaufsseite-programm (Dokument): sp-web
 verkaufsseite-programm: prog-level-einfach
 verkaufsseite-programm: prog-level-erweitert
 verkaufsseite-programm: prog-level-profi
+# T-0820c (06.12.2026): Eigenschaften und Stufenwahl der drei Business-Studios wie bei allen Programmen nur ab „Erweitert“
+produktfoto-programm: prog-level-einfach
+produktfoto-programm: prog-level-erweitert
+produktfoto-programm: prog-level-profi
+produktfoto-programm (Dokument): pf-f-fuellung
+produktfoto-programm (Dokument): pf-f-methode
+produktfoto-programm (Dokument): pf-f-schatten
+produktfoto-programm (Dokument): pf-f-staerke
+produktfoto-programm (Dokument): pf-f-tol
+produktfoto-programm (Dokument): pf-f-vorgabe
+produktfoto-programm (Dokument): prog-level-einfach
+produktfoto-programm (Dokument): prog-level-erweitert
+produktfoto-programm (Dokument): prog-level-profi
+social-programm: prog-level-einfach
+social-programm: prog-level-erweitert
+social-programm: prog-level-profi
+social-programm (Dokument): prog-level-einfach
+social-programm (Dokument): prog-level-erweitert
+social-programm (Dokument): prog-level-profi
+social-programm (Dokument): soc-group-name
+social-programm (Dokument): soc-group-save
+social-programm (Dokument): soc-group-tags
+terminbuchung-programm: prog-level-einfach
+terminbuchung-programm: prog-level-erweitert
+terminbuchung-programm: prog-level-profi
+terminbuchung-programm (Dokument): bk-exc-add-btn
+terminbuchung-programm (Dokument): bk-f-anbieter
+terminbuchung-programm (Dokument): bk-f-day-0
+terminbuchung-programm (Dokument): bk-f-day-1
+terminbuchung-programm (Dokument): bk-f-day-2
+terminbuchung-programm (Dokument): bk-f-day-3
+terminbuchung-programm (Dokument): bk-f-day-4
+terminbuchung-programm (Dokument): bk-f-day-5
+terminbuchung-programm (Dokument): bk-f-day-6
+terminbuchung-programm (Dokument): bk-f-email
+terminbuchung-programm (Dokument): bk-f-hinweis
+terminbuchung-programm (Dokument): bk-f-incal
+terminbuchung-programm (Dokument): bk-f-own
+terminbuchung-programm (Dokument): bk-type-0-active
+terminbuchung-programm (Dokument): bk-type-0-dauer
+terminbuchung-programm (Dokument): bk-type-0-del
+terminbuchung-programm (Dokument): bk-type-0-desc
+terminbuchung-programm (Dokument): bk-type-0-max
+terminbuchung-programm (Dokument): bk-type-0-name
+terminbuchung-programm (Dokument): bk-type-0-ort
+terminbuchung-programm (Dokument): bk-type-0-pn
+terminbuchung-programm (Dokument): bk-type-0-pv
+terminbuchung-programm (Dokument): bk-type-0-raster
+terminbuchung-programm (Dokument): bk-type-0-tage
+terminbuchung-programm (Dokument): bk-type-0-vorlauf
+terminbuchung-programm (Dokument): bk-type-add-btn
+terminbuchung-programm (Dokument): prog-level-einfach
+terminbuchung-programm (Dokument): prog-level-erweitert
+terminbuchung-programm (Dokument): prog-level-profi

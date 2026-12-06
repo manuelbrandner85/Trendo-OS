@@ -21916,5 +21916,405 @@
     "Shell": false,
     "WarmMs": 12,
     "WindowsOnly": []
+  },
+  {
+    "Id": "social-programm",
+    "Name": "Social Media planen",
+    "Studio": "STUDIO-SOCIAL-01",
+    "StudioName": "Social Media planen",
+    "Area": "Business & Geld",
+    "Type": [],
+    "Functions": [
+      {
+        "Nr": "F01",
+        "Name": "Redaktionskalender Woche",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-SOCIAL-01 Social (UI): erster Beitrag → Text, Kanäle, Termin → Zähler → planen (Erinnerung im Kalender) → Bild wählen und zuschneiden → kopieren → ICS und CSV als echte Dateien → erledigt"
+      },
+      {
+        "Nr": "F02",
+        "Name": "Monatsansicht und Ideen-Spalte",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-SOCIAL-01 Social (UI): erster Beitrag → Text, Kanäle, Termin → Zähler → planen (Erinnerung im Kalender) → Bild wählen und zuschneiden → kopieren → ICS und CSV als echte Dateien → erledigt"
+      },
+      {
+        "Nr": "F03",
+        "Name": "Zeichengrenze je Kanal",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-SOCIAL-01 Social: Zeichen zählen wie der Kanal (Link 23 bei X, Emoji und Umlaut je eins)"
+      },
+      {
+        "Nr": "F04",
+        "Name": "Prüfung je Beitrag",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-SOCIAL-01 Social: Prüfung meldet zu langen Text, zu viele Hashtags und zu langen Pinterest-Titel"
+      },
+      {
+        "Nr": "F05",
+        "Name": "Status-Folge",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-SOCIAL-01 Social: Idee → Entwurf → geplant → erledigt, „geplant“ nur mit Termin und Text"
+      },
+      {
+        "Nr": "F06",
+        "Name": "Erinnerung im Kalender",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-SOCIAL-01 Social (UI): erster Beitrag → Text, Kanäle, Termin → Zähler → planen (Erinnerung im Kalender) → Bild wählen und zuschneiden → kopieren → ICS und CSV als echte Dateien → erledigt"
+      },
+      {
+        "Nr": "F07",
+        "Name": "Bildformat je Kanal",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-SOCIAL-01 Social: Zuschnitt in der Mitte auf das Kanalformat"
+      },
+      {
+        "Nr": "F08",
+        "Name": "Hashtag-Sammlung",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-SOCIAL-01 Social: Dokument speichern und laden behält alle Felder"
+      },
+      {
+        "Nr": "F09",
+        "Name": "Text kopieren und Bild öffnen",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-SOCIAL-01 Social (UI): erster Beitrag → Text, Kanäle, Termin → Zähler → planen (Erinnerung im Kalender) → Bild wählen und zuschneiden → kopieren → ICS und CSV als echte Dateien → erledigt"
+      },
+      {
+        "Nr": "F10",
+        "Name": "Export ICS",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-SOCIAL-01 Social: ICS enthält nur geplante Beiträge mit Erinnerung und liest sich zurück"
+      },
+      {
+        "Nr": "F11",
+        "Name": "Export und Import CSV",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-SOCIAL-01 Social: CSV hin und zurück (Semikolon, Zeilenumbruch, Anführungszeichen, Umlaute)"
+      },
+      {
+        "Nr": "F12",
+        "Name": "KI-Entwurf",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-SOCIAL-01 Social KI: „beitrag.entwerfen“ – Vorschau ändert nichts, „Ja, behalten“ legt einen Entwurf an (EIN Rückgängig-Schritt); zu langer Text wird abgelehnt, nicht gekürzt (KI ersetzt)"
+      }
+    ],
+    "FunctionCatalog": "docs/w6-katalog/STUDIO-SOCIAL-01.md",
+    "Engine": [],
+    "Tools": [
+      "Neuer Beitrag (Beitrag)",
+      "Nächster Schritt (Beitrag)",
+      "Löschen (Beitrag)",
+      "Woche (Ansicht)",
+      "Monat (Ansicht)",
+      "Heute (Ansicht)",
+      "Text kopieren und Bild öffnen (Selbst posten)",
+      "Bild aufs Kanalformat zuschneiden (Selbst posten)",
+      "In „Bilder bearbeiten“ öffnen (Selbst posten)",
+      "CSV einlesen … (Austausch)",
+      "Termine mit Erinnerung (.ics) (Exportieren)",
+      "Redaktionsplan (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".ics",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/social-media-planen.md",
+    "ReaSummary": "Vorbild-Analyse Social Media planen: Buffer, Later, Hootsuite, Meta Business Suite (Clean-Room)",
+    "Ui": [
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Social Media planen"
+    ],
+    "Tests": [
+      "T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT)",
+      "T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) Stufe Einfach: je Studio genau eine goldene Hauptaktion, Kernbedienung sichtbar",
+      "T-0820c STUDIO-SOCIAL-01 Auftrag außerhalb des Studios: Zeilen → geprüfter Redaktionsplan (CSV) im Projekt, ohne Veröffentlichung",
+      "T-0820c STUDIO-SOCIAL-01 Social (UI): CSV aus einer Tabelle einlesen (Knopf), unbekannter Kanal wird mit Zeile genannt; Planen ohne Text lehnt mit Satz ab",
+      "T-0820c STUDIO-SOCIAL-01 Social (UI): erster Beitrag → Text, Kanäle, Termin → Zähler → planen (Erinnerung im Kalender) → Bild wählen und zuschneiden → kopieren → ICS und CSV als echte Dateien → erledigt",
+      "T-0820c STUDIO-SOCIAL-01 Social KI: „beitrag.entwerfen“ – Vorschau ändert nichts, „Ja, behalten“ legt einen Entwurf an (EIN Rückgängig-Schritt); zu langer Text wird abgelehnt, nicht gekürzt (KI ersetzt)",
+      "T-0820c STUDIO-SOCIAL-01 Social: CSV hin und zurück (Semikolon, Zeilenumbruch, Anführungszeichen, Umlaute)",
+      "T-0820c STUDIO-SOCIAL-01 Social: CSV-Zeile mit unbekanntem Kanal wird mit Grund übersprungen, Datei ohne Kopf abgelehnt",
+      "T-0820c STUDIO-SOCIAL-01 Social: Dokument speichern und laden behält alle Felder",
+      "T-0820c STUDIO-SOCIAL-01 Social: ICS enthält nur geplante Beiträge mit Erinnerung und liest sich zurück",
+      "T-0820c STUDIO-SOCIAL-01 Social: Idee → Entwurf → geplant → erledigt, „geplant“ nur mit Termin und Text",
+      "T-0820c STUDIO-SOCIAL-01 Social: KI-Entwurf über der Grenze wird abgelehnt, nicht gekürzt; gültiger Entwurf bekommt Hashtags",
+      "T-0820c STUDIO-SOCIAL-01 Social: Prüfung meldet zu langen Text, zu viele Hashtags und zu langen Pinterest-Titel",
+      "T-0820c STUDIO-SOCIAL-01 Social: Zeichen zählen wie der Kanal (Link 23 bei X, Emoji und Umlaut je eins)",
+      "T-0820c STUDIO-SOCIAL-01 Social: Zuschnitt in der Mitte auf das Kanalformat"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand fbd489d)",
+    "Shell": true,
+    "WarmMs": 16,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "produktfoto-programm",
+    "Name": "Produktfotos für Shops",
+    "Studio": "STUDIO-PRODUCTPHOTO-01",
+    "StudioName": "Produktfotos für Shops",
+    "Area": "Business & Geld",
+    "Type": [],
+    "Functions": [
+      {
+        "Nr": "F01",
+        "Name": "Stapel",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos (UI): Fotos hinzufügen (Umlaut-Pfad) → Amazon → „Alle verarbeiten“ → Datei 2000 × 2000, Rand reinweiß, Prüfung bestanden → Etsy → PNG und JPG exportiert; Original unverändert"
+      },
+      {
+        "Nr": "F02",
+        "Name": "Freistellen ohne KI",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: Freistellen vom Rand findet das Motiv"
+      },
+      {
+        "Nr": "F03",
+        "Name": "Freistellen mit lokaler KI",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos (UI): KI-Freisteller (nachgebildet) – Maske der KI wird genutzt; steigt die KI aus, steht der Grund am Foto"
+      },
+      {
+        "Nr": "F04",
+        "Name": "Modell sicher laden",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: Modelldatei mit falscher Prüfsumme wird nicht übernommen"
+      },
+      {
+        "Nr": "F05",
+        "Name": "Shop-Vorgaben mit Stand",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-PRODUCTPHOTO-01 Auftrag außerhalb des Studios: Shop-Vorgaben mit Stand und Quelle als Datei im Projekt"
+      },
+      {
+        "Nr": "F06",
+        "Name": "Hintergrund und Schatten",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: eigene Vorgabe mit transparentem Hintergrund, JPG bekommt Weiß"
+      },
+      {
+        "Nr": "F07",
+        "Name": "Zuschnitt auf Vorgabe",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: Amazon-Hauptbild 2000 × 2000, Rand reinweiß, Motiv füllt 85 %, Prüfung ohne Fehler"
+      },
+      {
+        "Nr": "F08",
+        "Name": "Prüfung der gespeicherten Datei",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: Prüfung meldet grauen Rand, falsche Größe und zu große Datei"
+      },
+      {
+        "Nr": "F09",
+        "Name": "Vorher/nachher",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos (UI): Fotos hinzufügen (Umlaut-Pfad) → Amazon → „Alle verarbeiten“ → Datei 2000 × 2000, Rand reinweiß, Prüfung bestanden → Etsy → PNG und JPG exportiert; Original unverändert"
+      },
+      {
+        "Nr": "F10",
+        "Name": "Export PNG und JPG",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos (UI): Fotos hinzufügen (Umlaut-Pfad) → Amazon → „Alle verarbeiten“ → Datei 2000 × 2000, Rand reinweiß, Prüfung bestanden → Etsy → PNG und JPG exportiert; Original unverändert"
+      },
+      {
+        "Nr": "F11",
+        "Name": "KI-Bildtext",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos KI: „bildtext.schreiben“ – Bildbeschreibung und Dateiname nach „Ja, behalten“, zu langer Text abgelehnt (KI ersetzt)"
+      }
+    ],
+    "FunctionCatalog": "docs/w6-katalog/STUDIO-PRODUCTPHOTO-01.md",
+    "Engine": [],
+    "Tools": [
+      "Fotos hinzufügen … (Fotos)",
+      "Aus dem Stapel nehmen (Fotos)",
+      "Alle verarbeiten (Verarbeiten)",
+      "Dieses Foto (Verarbeiten)",
+      "Ausgabeordner öffnen (Ergebnis)",
+      "Ausgabeordner wählen … (Ergebnis)",
+      "Gewähltes Foto als PNG (Exportieren)",
+      "Gewähltes Foto als JPG (Exportieren)"
+    ],
+    "Formats": [
+      ".jpg",
+      ".png",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/produktfotos.md",
+    "ReaSummary": "Vorbild-Analyse Produktfotos für Shops: Photoroom, remove.bg, Pixelcut (Clean-Room)",
+    "Ui": [
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Produktfotos für Shops"
+    ],
+    "Tests": [
+      "T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT)",
+      "T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) Stufe Einfach: je Studio genau eine goldene Hauptaktion, Kernbedienung sichtbar",
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Auftrag außerhalb des Studios: Shop-Vorgaben mit Stand und Quelle als Datei im Projekt",
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: Amazon-Hauptbild 2000 × 2000, Rand reinweiß, Motiv füllt 85 %, Prüfung ohne Fehler",
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: Bildtext und Dateiname (Umlaute ausgeschrieben, „Foto von“ fällt weg, zu lang abgelehnt)",
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: Dokument speichern und laden",
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: Freistellen vom Rand findet das Motiv",
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: KI-Maske mit falscher Größe wird abgelehnt, Rauschen wird 0",
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: Modelldatei mit falscher Prüfsumme wird nicht übernommen",
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: Prüfung meldet grauen Rand, falsche Größe und zu große Datei",
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfoto: eigene Vorgabe mit transparentem Hintergrund, JPG bekommt Weiß",
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos (UI): Fotos hinzufügen (Umlaut-Pfad) → Amazon → „Alle verarbeiten“ → Datei 2000 × 2000, Rand reinweiß, Prüfung bestanden → Etsy → PNG und JPG exportiert; Original unverändert",
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos (UI): KI-Freisteller (nachgebildet) – Maske der KI wird genutzt; steigt die KI aus, steht der Grund am Foto",
+      "T-0820c STUDIO-PRODUCTPHOTO-01 Produktfotos KI: „bildtext.schreiben“ – Bildbeschreibung und Dateiname nach „Ja, behalten“, zu langer Text abgelehnt (KI ersetzt)"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 13 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand fbd489d)",
+    "Shell": true,
+    "WarmMs": 11,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "terminbuchung-programm",
+    "Name": "Terminbuchung",
+    "Studio": "STUDIO-BOOKING-01",
+    "StudioName": "Terminbuchung",
+    "Area": "Business & Geld",
+    "Type": [],
+    "Functions": [
+      {
+        "Nr": "F01",
+        "Name": "Termintypen",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-BOOKING-01 Termine: Termintyp anlegen prüft Eingaben, Dokument speichern und laden"
+      },
+      {
+        "Nr": "F02",
+        "Name": "Wochen-Verfügbarkeit",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-BOOKING-01 Termine: freie Zeiten im Wochenplan, Vorlauf und Raster"
+      },
+      {
+        "Nr": "F03",
+        "Name": "Ausnahmen",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-BOOKING-01 Termine: Ausnahmen (geschlossen oder eigene Zeiten) und Tagesgrenze"
+      },
+      {
+        "Nr": "F04",
+        "Name": "Freie Zeiten mit Puffer",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-BOOKING-01 Termine: Puffer nach einer Buchung sperrt die Zeit davor und danach"
+      },
+      {
+        "Nr": "F05",
+        "Name": "Abgleich mit eigenem Kalender",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-BOOKING-01 Termine: eigener Kalender belegt Zeiten, Bestätigen prüft erneut"
+      },
+      {
+        "Nr": "F06",
+        "Name": "Buchungen verwalten",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-BOOKING-01 Terminbuchung (UI): eigener Kalender belegt Zeiten → freie Zeit anklicken → Buchung eintragen → bestätigen (Kalender) → E-Mail-Entwurf → Buchungsseite und ICS als Dateien → Testserver nur 127.0.0.1 → Anfrage per ICS zurück"
+      },
+      {
+        "Nr": "F07",
+        "Name": "Antwort als E-Mail-Entwurf",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-BOOKING-01 Terminbuchung (UI): eigener Kalender belegt Zeiten → freie Zeit anklicken → Buchung eintragen → bestätigen (Kalender) → E-Mail-Entwurf → Buchungsseite und ICS als Dateien → Testserver nur 127.0.0.1 → Anfrage per ICS zurück"
+      },
+      {
+        "Nr": "F08",
+        "Name": "Buchungsseite (HTML)",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-BOOKING-01 Termine: Buchungsseite ist eigenständig, Daten lesbar, Namen sicher maskiert"
+      },
+      {
+        "Nr": "F09",
+        "Name": "Testserver nur auf diesem PC",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-BOOKING-01 Termine: Testserver lauscht nur auf 127.0.0.1, liefert die Seite und nimmt nichts an"
+      },
+      {
+        "Nr": "F10",
+        "Name": "ICS-Export",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-BOOKING-01 Termine: ICS-Export liest sich zurück, Anfrage der Buchungsseite wird Buchung, fremder Termin wird belegt"
+      },
+      {
+        "Nr": "F11",
+        "Name": "ICS-Import",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-BOOKING-01 Termine: ICS-Export liest sich zurück, Anfrage der Buchungsseite wird Buchung, fremder Termin wird belegt"
+      },
+      {
+        "Nr": "F12",
+        "Name": "KI-Termintyp",
+        "State": "gebaut",
+        "Test": "T-0820c STUDIO-BOOKING-01 Terminbuchung KI: „termintyp.anlegen“ – Vorschau ändert nichts, „Ja, behalten“ legt den Typ an; Buchungen anlegen darf die KI nicht (KI ersetzt)"
+      }
+    ],
+    "FunctionCatalog": "docs/w6-katalog/STUDIO-BOOKING-01.md",
+    "Engine": [],
+    "Tools": [
+      "Termintyp hinzufügen (Termine)",
+      "Ausnahme hinzufügen (Termine)",
+      "Bestätigen (Buchung)",
+      "Absagen (Buchung)",
+      "Antwort als E-Mail-Entwurf (Buchung)",
+      "Testserver ein/aus (Buchungsseite)",
+      "ICS einlesen … (Kalender)",
+      "Buchungsseite (HTML) (Exportieren)",
+      "Buchungen (.ics) (Exportieren)"
+    ],
+    "Formats": [
+      ".html",
+      ".ics",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/terminbuchung.md",
+    "ReaSummary": "Vorbild-Analyse Terminbuchung: Calendly, Cal.com, Google-Terminplan, SimplyBook (Clean-Room)",
+    "Ui": [
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Terminbuchung"
+    ],
+    "Tests": [
+      "T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT)",
+      "T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) Stufe Einfach: je Studio genau eine goldene Hauptaktion, Kernbedienung sichtbar",
+      "T-0820c STUDIO-BOOKING-01 Auftrag außerhalb des Studios: Termin, Dauer und Zeiten → Buchungsseite (HTML) im Projekt, ohne Veröffentlichung",
+      "T-0820c STUDIO-BOOKING-01 Terminbuchung (UI): Sonntagabend ist die Woche voll vorbei – Hinweis nennt die nächste freie Zeit, Knopf springt in die Woche mit freien Zeiten",
+      "T-0820c STUDIO-BOOKING-01 Terminbuchung (UI): Testserver endet mit dem Fenster",
+      "T-0820c STUDIO-BOOKING-01 Terminbuchung (UI): eigener Kalender belegt Zeiten → freie Zeit anklicken → Buchung eintragen → bestätigen (Kalender) → E-Mail-Entwurf → Buchungsseite und ICS als Dateien → Testserver nur 127.0.0.1 → Anfrage per ICS zurück",
+      "T-0820c STUDIO-BOOKING-01 Terminbuchung KI: „termintyp.anlegen“ – Vorschau ändert nichts, „Ja, behalten“ legt den Typ an; Buchungen anlegen darf die KI nicht (KI ersetzt)",
+      "T-0820c STUDIO-BOOKING-01 Termine: Ausnahmen (geschlossen oder eigene Zeiten) und Tagesgrenze",
+      "T-0820c STUDIO-BOOKING-01 Termine: Buchungsseite ist eigenständig, Daten lesbar, Namen sicher maskiert",
+      "T-0820c STUDIO-BOOKING-01 Termine: ICS-Export liest sich zurück, Anfrage der Buchungsseite wird Buchung, fremder Termin wird belegt",
+      "T-0820c STUDIO-BOOKING-01 Termine: Puffer nach einer Buchung sperrt die Zeit davor und danach",
+      "T-0820c STUDIO-BOOKING-01 Termine: Termintyp anlegen prüft Eingaben, Dokument speichern und laden",
+      "T-0820c STUDIO-BOOKING-01 Termine: Testserver lauscht nur auf 127.0.0.1, liefert die Seite und nimmt nichts an",
+      "T-0820c STUDIO-BOOKING-01 Termine: eigener Kalender belegt Zeiten, Bestätigen prüft erneut",
+      "T-0820c STUDIO-BOOKING-01 Termine: freie Zeiten im Wochenplan, Vorlauf und Raster"
+    ],
+    "SourceFiles": [],
+    "Status": "IN_PROGRESS / Test TESTED (Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.137 (Stand fbd489d)",
+    "Shell": true,
+    "WarmMs": 13,
+    "WindowsOnly": []
   }
 ]

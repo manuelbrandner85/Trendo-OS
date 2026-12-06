@@ -56,6 +56,7 @@ public static class PromptActions
             new StammbaumGedcomAdapter(), // T-0788
             new MahnungTextAdapter(), new ReisekostenAdapter(), new KalkulationAdapter(), // T-0820a
             new DruckSvgAdapter(), new VerkaufsseiteHtmlAdapter(), new NewsletterHtmlAdapter(), // T-0820b
+            new SocialPlanAdapter(), new ProduktfotoVorgabenAdapter(), new TerminSeiteAdapter(), // T-0820c
             ..SystemActions.Create()
         ];
 }

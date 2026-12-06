@@ -1,0 +1,33 @@
+== Rückbau (Korrektur entfernt): src/Trendo.App/MainWindow.Terminbuchung.cs ==
+
+Build-Fehler: keine
+
+== Test mit Rückbau (erwartet ROT) ==
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0820c STUDIO-BOOKING-01 Terminbuchung (UI): Sonntagabend ist die Woche voll vorbei – Hinweis nennt die nächste freie Zeit, Knopf springt in die Woche mit freien Zeiten [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+        tests\Trendo.App.Tests\UiTests.cs(91,0): at Trendo.App.Tests.Ui.Find[T](Window w, String name)
+        tests\Trendo.App.Tests\T0820cKundenUiTests.cs(426,0): at Trendo.App.Tests.T0820cKunden_Ui.Booking_next_free_hint()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = 'f473a992eee824034c71b4fddd8db17c3794de8d0077091a83acaff4988f3160')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 4,178s
+
+
+Build nach Wiederherstellen: ohne Fehler
+
+== Test mit Korrektur (erwartet GRÜN) ==
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+  Finished:    Trendo.App.Tests (ID = 'f473a992eee824034c71b4fddd8db17c3794de8d0077091a83acaff4988f3160')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 4,755s

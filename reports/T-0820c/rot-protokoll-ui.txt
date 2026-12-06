@@ -1,0 +1,40 @@
+== Rückbau (Korrektur entfernt): src/Trendo.App/MainWindow.Terminbuchung.cs; src/Trendo.App/MainWindow.SocialPlan.cs; src/Trendo.App/MainWindow.SocialPlan.cs; src/Trendo.App/MainWindow.Produktfotos.cs ==
+
+Build-Fehler: keine
+
+== Test mit Rückbau (erwartet ROT) ==
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0820c Terminbuchung (UI): Testserver endet mit dem Fenster [FAIL]
+      Assert.ThrowsAny() Failure: No exception was thrown
+      Expected: typeof(System.Net.Http.HttpRequestException)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0820cKundenUiTests.cs(412,0): at Trendo.App.Tests.T0820cKunden_Ui.Booking_server_stops_with_window()
+        --- End of stack trace from previous location ---
+    T-0820c ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0820c Stufe Einfach: je Studio genau eine goldene Hauptaktion, Kernbedienung sichtbar [FAIL]
+      social-programm: soc-copy-btn fehlt in Stufe Einfach
+      Stack Trace:
+        tests\Trendo.App.Tests\T0820cKundenUiTests.cs(462,0): at Trendo.App.Tests.T0820cKunden_Ui.Simple_level_one_gold()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = 'f473a992eee824034c71b4fddd8db17c3794de8d0077091a83acaff4988f3160')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 11, Errors: 0, Failed: 2, Skipped: 1, Not Run: 0, Time: 23,271s
+
+
+Build nach Wiederherstellen: ohne Fehler
+
+== Test mit Korrektur (erwartet GRÜN) ==
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0820c ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+  Finished:    Trendo.App.Tests (ID = 'f473a992eee824034c71b4fddd8db17c3794de8d0077091a83acaff4988f3160')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 11, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 23,048s

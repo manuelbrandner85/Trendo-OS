@@ -70,6 +70,9 @@ public partial class MainWindow
         ["STUDIO-PRINT-01"] = ["Schreib den Text für meine Visitenkarte: ", "Schreib einen kurzen Flyer-Text für ein Sommerfest", "Text für die Rückseite mit meinen Leistungen"], // T-0820b
         ["STUDIO-SALESPAGE-01"] = ["Schreib den Kopf für meine Verkaufsseite: ", "Schreib fünf häufige Fragen mit Antworten zu meinem Angebot", "Schreib drei Vorteile meines Angebots"], // T-0820b
         ["STUDIO-NEWSLETTER-01"] = ["Schreib einen Newsletter über unsere Neuigkeiten", "Schreib den Text für die Dezember-Ausgabe", "Schreib einen kurzen Newsletter mit Einladung zum Tag der offenen Tür"], // T-0820b
+        ["STUDIO-SOCIAL-01"] = ["Schreib einen Instagram-Beitrag zu unserem neuen Angebot", "Mach daraus einen kurzen LinkedIn-Beitrag: ", "Welche Hashtags passen zu einem Café?"], // T-0820c
+        ["STUDIO-PRODUCTPHOTO-01"] = ["Schreib einen Bildtext für dieses Foto", "Schlag einen Dateinamen für das Foto vor", "Welche Vorgaben gelten für Amazon?"], // T-0820c
+        ["STUDIO-BOOKING-01"] = ["Leg einen Termintyp Erstgespräch mit 30 Minuten an", "Leg eine Behandlung mit 60 Minuten und 15 Minuten Puffer an", "Schreib eine Beschreibung für das Erstgespräch"], // T-0820c
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

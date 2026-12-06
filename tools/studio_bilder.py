@@ -137,6 +137,10 @@ PROMPTS = {
     'STUDIO-PRINT-01': 'a neat stack of blank premium business cards and a folded blank flyer on a dark slate desk, a metal ruler, a cutting mat corner with fine grid lines, a pencil and printed colour swatches, warm desk lamp light, no readable text, no faces, no people',
     'STUDIO-SALESPAGE-01': 'a slim laptop and a smartphone side by side on a dark wooden desk, both screens showing an abstract clean web page layout with colour blocks and blank buttons out of focus, a notebook with sketched wireframe boxes, warm light, no readable text, no faces, no people',
     'STUDIO-NEWSLETTER-01': 'a stack of blank envelopes and a sealed envelope with a small golden wax seal on a dark desk, a smartphone beside them showing an abstract email layout with colour blocks out of focus, a fountain pen, warm evening light, no readable text, no faces, no people',
+    # T-0820c (Business & Geld)
+    'STUDIO-SOCIAL-01': 'a smartphone lying on a dark wooden desk next to a paper weekly planner with colored sticky notes, a cup of coffee and a small potted plant, warm soft light, no readable text, no faces, no logos',
+    'STUDIO-PRODUCTPHOTO-01': 'a small product photo setup on a desk: a white paper sweep backdrop with a ceramic mug on it, a plain unbranded softbox light without any label and a camera on a tripod, clean studio light, no readable text, no faces, no logos',
+    'STUDIO-BOOKING-01': 'an open paper appointment book with blank time slots on a dark wooden reception desk, a pen, a small desk bell and a plant, warm light, no readable text, no faces',
 }
 
 def req(path, data=None, timeout=30):

@@ -1,0 +1,69 @@
+== Rückbau: Build ==
+    0 Fehler
+
+== Rückbau: Tests T0820c (erwartet ROT) ==
+Testlauf für "%USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0820c\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+  Fehler T-0820c Termine: ICS-Export liest sich zurück, Anfrage der Buchungsseite wird Buchung, fremder Termin wird belegt [66 ms]
+  Fehlermeldung:
+   Assert.Empty() Failure: Collection was not empty
+Collection: ["Anfrage von Erika Muster am 02.03. 11:00: Zeit ist"···]
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820c_Termine.Ics_ein_aus() in %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0820c\tests\Trendo.Core.Tests\T0820cKundenTests.cs:line 367
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0820c Auftrag außerhalb des Studios: Zeilen → geprüfter Redaktionsplan (CSV) im Projekt, ohne Veröffentlichung [108 ms]
+  Fehlermeldung:
+   Failed: Die Datei stimmt nach dem Lesen nicht. | Die Datei stimmt nach dem Lesen nicht. | Trendo veröffentlicht nichts – den Plan öffnest du in „Social Media planen“ oder einer Tabelle. | Die Datei stimmt nach dem Lesen nicht.
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820cAdapterLauf.Run(String studio, String prompt, String artefakt, Action`1 check) in %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0820c\tests\Trendo.Core.Tests\T0820cKundenTests.cs:line 461
+   at Trendo.Core.Tests.T0820c_Social.Adapter() in %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0820c\tests\Trendo.Core.Tests\T0820cKundenTests.cs:line 139
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0820c Termine: eigener Kalender belegt Zeiten, Bestätigen prüft erneut [3 ms]
+  Fehlermeldung:
+   System.InvalidOperationException : 02.03.2027 15:00 ist inzwischen belegt – bitte einen anderen Termin vorschlagen.
+  Stapelverfolgung:
+     at Trendo.Core.Business.Termine.Terminbuchung.Bestaetigen(BuchungsDaten s, String id, DateTime jetzt, IEnumerable`1 kalender) in %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0820c\src\Trendo.Core\Business\Termine\Terminbuchung.cs:line 230
+   at Trendo.Core.Tests.T0820c_Termine.Kalender_abgleich() in %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0820c\tests\Trendo.Core.Tests\T0820cKundenTests.cs:line 347
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0820c Produktfoto: Modelldatei mit falscher Prüfsumme wird nicht übernommen [10 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.FormatException)
+Actual:   typeof(System.Text.Json.JsonReaderException)
+---- System.Text.Json.JsonReaderException : 'F' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0820c_Produktfoto.Modell_pruefsumme() in %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0820c\tests\Trendo.Core.Tests\T0820cKundenTests.cs:line 246
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at System.Text.Json.ThrowHelper.ThrowJsonReaderException(Utf8JsonReader& json, ExceptionResource resource, Byte nextByte, ReadOnlySpan`1 bytes)
+   at System.Text.Json.Utf8JsonReader.ConsumeValue(Byte marker)
+   at System.Text.Json.Utf8JsonReader.ReadFirstToken(Byte first)
+   at System.Text.Json.Utf8JsonReader.ReadSingleSegment()
+   at System.Text.Json.Utf8JsonReader.Read()
+   at System.Text.Json.JsonDocument.Parse(ReadOnlySpan`1 utf8JsonSpan, JsonReaderOptions readerOptions, MetadataDb& database, StackRowStack& stack)
+   at System.Text.Json.JsonDocument.ParseUnrented(ReadOnlyMemory`1 utf8Json, JsonReaderOptions readerOptions, JsonTokenType tokenType, Boolean allowDuplicateProperties)
+   at System.Text.Json.JsonDocument.ParseValue(ReadOnlySpan`1 json, JsonDocumentOptions options)
+   at System.Text.Json.Nodes.JsonNode.Parse(String json, Nullable`1 nodeOptions, JsonDocumentOptions documentOptions)
+   at Trendo.Core.Business.Produktfoto.Freisteller.Parse(String stdout) in %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0820c\src\Trendo.Core\Business\Produktfoto\Freisteller.cs:line 36
+   at Trendo.Core.Tests.T0820c_Produktfoto.<>c.<Modell_pruefsumme>b__7_0() in %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0820c\tests\Trendo.Core.Tests\T0820cKundenTests.cs:line 246
+  Fehler T-0820c Termine: Testserver lauscht nur auf 127.0.0.1, liefert die Seite und nimmt nichts an [2 s]
+  Fehlermeldung:
+   System.ObjectDisposedException : The CancellationTokenSource has been disposed.
+  Stapelverfolgung:
+     at System.Threading.CancellationTokenSource.Cancel()
+   at Trendo.Core.Business.Termine.BuchungsServer.Dispose() in %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0820c\src\Trendo.Core\Business\Termine\BuchungsSeite.cs:line 188
+   at Trendo.Core.Tests.T0820c_Termine.Server_loopback() in %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0820c\tests\Trendo.Core.Tests\T0820cKundenTests.cs:line 409
+   at Trendo.Core.Tests.T0820c_Termine.Server_loopback()
+--- End of stack trace from previous location ---
+
+Fehler!      : Fehler:     5, erfolgreich:    23, übersprungen:     0, gesamt:    28, Dauer: 2 s - Trendo.Core.Tests.dll (net10.0)
+
+
+== Korrektur wiederhergestellt: Tests T0820c (erwartet GRÜN) ==
+Testlauf für "%USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0820c\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+
+Bestanden!   : Fehler:     0, erfolgreich:    28, übersprungen:     0, gesamt:    28, Dauer: 2 s - Trendo.Core.Tests.dll (net10.0)

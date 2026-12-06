@@ -359,6 +359,15 @@ public static class StudioTeams
         T("STUDIO-NEWSLETTER-01", "Newsletter-Team", // T-0820b
             R("nl-text", "Redakteurin", "schreibt Betreff, Vorschauzeile und Text", "kurz, persönlich, kein künstlicher Zeitdruck", true),
             R("nl-pruef", "Versandprüferin", "prüft Abmeldelink, Absender, Impressum und Größe", "nur mit Einwilligung, Abmeldung so einfach wie Anmeldung")),
+        T("STUDIO-SOCIAL-01", "Redaktions-Team", // T-0820c
+            R("social-redaktion", "Social-Media-Redakteurin", "schreibt Beiträge passend zu Kanal und Zielgruppe", "Zeichengrenzen einhalten, wenige Hashtags, nichts veröffentlichen", true),
+            R("social-plan", "Redaktionsplanerin", "verteilt Beiträge auf Woche und Monat", "regelmäßig statt viel auf einmal, Termine mit Erinnerung")),
+        T("STUDIO-PRODUCTPHOTO-01", "Produktfoto-Team", // T-0820c
+            R("foto-bild", "Bildredakteurin", "prüft Freistellung, Hintergrund und Zuschnitt", "Shop-Vorgabe mit Stand, Original bleibt unverändert", true),
+            R("foto-text", "Shop-Texterin", "schreibt Bildbeschreibung und Dateiname", "sachlich, ohne Werbung, 40 bis 125 Zeichen")),
+        T("STUDIO-BOOKING-01", "Termin-Team", // T-0820c
+            R("termin-orga", "Büroorganisatorin", "legt Termintypen, Zeiten und Puffer an", "Puffer zwischen Terminen, Ausnahmen für Urlaub", true),
+            R("termin-kontakt", "Kundenkontakt", "formuliert Bestätigung und Absage", "freundlich, kurz, nichts wird ohne Ja verschickt")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

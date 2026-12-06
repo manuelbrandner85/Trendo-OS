@@ -1011,6 +1011,27 @@ modules:
   implementation_status: IN_PROGRESS
   test_status: NOT_RUN
   evidence: "Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820b)"
+- id: STUDIO-SOCIAL-01
+  name: Social Media planen
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IN_PROGRESS
+  test_status: NOT_RUN
+  evidence: Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820c)
+- id: STUDIO-PRODUCTPHOTO-01
+  name: Produktfotos für Shops
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IN_PROGRESS
+  test_status: NOT_RUN
+  evidence: Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820c)
+- id: STUDIO-BOOKING-01
+  name: Terminbuchung
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IN_PROGRESS
+  test_status: NOT_RUN
+  evidence: Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820c)
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01
