@@ -73,6 +73,8 @@ public partial class MainWindow
         ["STUDIO-SOCIAL-01"] = ["Schreib einen Instagram-Beitrag zu unserem neuen Angebot", "Mach daraus einen kurzen LinkedIn-Beitrag: ", "Welche Hashtags passen zu einem Café?"], // T-0820c
         ["STUDIO-PRODUCTPHOTO-01"] = ["Schreib einen Bildtext für dieses Foto", "Schlag einen Dateinamen für das Foto vor", "Welche Vorgaben gelten für Amazon?"], // T-0820c
         ["STUDIO-BOOKING-01"] = ["Leg einen Termintyp Erstgespräch mit 30 Minuten an", "Leg eine Behandlung mit 60 Minuten und 15 Minuten Puffer an", "Schreib eine Beschreibung für das Erstgespräch"], // T-0820c
+        ["STUDIO-FILESYNC-01"] = ["Schlag Filter für Zwischendateien und Vorschaubilder vor", "Schließ Bau-Ordner wie bin und obj vom Abgleich aus", "Schließ Sicherungskopien *.bak und *.old aus"], // T-0821c
+        ["STUDIO-BACKUP-01"] = ["Leg einen Auftrag für meine Bilder an, Erinnerung jeden Monat", "Sichere Dokumente wöchentlich und behalte 10 Stände", "Leg einen Auftrag für Musik und Videos als Ordner an"], // T-0821c
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

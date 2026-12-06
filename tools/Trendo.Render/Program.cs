@@ -246,6 +246,42 @@ if (Environment.GetEnvironmentVariable("TRENDO_PF_DEMO") is { Length: > 0 }) // 
 }
 if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_BK_WOCHE"), out var bkWoche) && win.ProgramActive(MainWindow.BookingKey) is { } bkDoc) // T-0820c: Terminbuchung n Wochen weiter (freie Zeiten sichtbar)
 { win.BookingGo(bkDoc, bkWoche); win.Show(MainWindow.BookingKey); }
+void T0821cWarten(Func<Task?> lauf) { var bis = DateTime.UtcNow.AddSeconds(60); while (lauf() is { IsCompleted: false } && DateTime.UtcNow < bis) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } for (var k = 0; k < 5; k++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }
+void T0821cDatei(string f, string inhalt, DateTime zeit) { Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllText(f, inhalt); File.SetLastWriteTimeUtc(f, zeit); }
+if (Environment.GetEnvironmentVariable("TRENDO_FS_DEMO") is { Length: > 0 } fsDemo) // T-0821c: Dateien synchronisieren mit echten Ordnern im Render-Temp – Vergleich (und auf Wunsch der Plan)
+{
+    MainWindow.PapierkorbOverride = new Trendo.Core.Sys.Sichern.OrdnerPapierkorb(Path.Combine(root, "papierkorb"));
+    var l = Path.Combine(root, "abgleich", "Arbeit"); var r = Path.Combine(root, "abgleich", "USB-Stick"); var alt = new DateTime(2026, 11, 20, 9, 0, 0, DateTimeKind.Utc); var neu = new DateTime(2026, 12, 5, 16, 30, 0, DateTimeKind.Utc);
+    foreach (var n in new[] { "Angebote\\Angebot Müller.docx", "Angebote\\Angebot Schäfer.docx", "Rechnungen\\2026-11.pdf", "Notizen.txt", "Fotos\\Baustelle 1.jpg" }) { T0821cDatei(Path.Combine(l, n), "Inhalt " + n, alt); T0821cDatei(Path.Combine(r, n), "Inhalt " + n, alt); }
+    T0821cDatei(Path.Combine(l, "Rechnungen\\2026-12.pdf"), "neue Rechnung", neu);
+    T0821cDatei(Path.Combine(l, "Notizen.txt"), "Notizen – heute ergänzt", neu);
+    T0821cDatei(Path.Combine(l, "Angebote\\Angebot Schäfer.docx"), "links geändert", neu); T0821cDatei(Path.Combine(r, "Angebote\\Angebot Schäfer.docx"), "rechts auch geändert", neu.AddHours(2));
+    File.Delete(Path.Combine(l, "Fotos\\Baustelle 1.jpg"));
+    T0821cDatei(Path.Combine(r, "Fotos\\Baustelle 2.jpg"), "nur rechts", neu);
+    var fsDoc = win.ProgramNew(MainWindow.AbgleichKey, "leer");
+    win.FsSetzeOrdner(fsDoc, true, l); win.FsSetzeOrdner(fsDoc, false, r);
+    if (fsDemo == "zweiseitig") win.FsFeld(fsDoc, "art", "Zweiseitig");
+    win.FsVergleichen(fsDoc); T0821cWarten(() => win.FsLauf);
+    if (fsDemo == "plan") win.FsFragen(fsDoc);
+    win.Show(MainWindow.AbgleichKey);
+}
+if (Environment.GetEnvironmentVariable("TRENDO_DS_DEMO") is { Length: > 0 } dsDemo) // T-0821c: Sicherung mit echten Ordnern im Render-Temp – Stand anlegen, prüfen, öffnen, Plan
+{
+    MainWindow.PapierkorbOverride = new Trendo.Core.Sys.Sichern.OrdnerPapierkorb(Path.Combine(root, "papierkorb"));
+    var q = Path.Combine(root, "sicherung", "Dokumente"); var z = Path.Combine(root, "sicherung", "USB-Platte"); var t0 = new DateTime(2026, 12, 1, 8, 0, 0, DateTimeKind.Utc);
+    foreach (var n in new[] { "Steuer\\Steuer 2025.pdf", "Steuer\\Belege Übersicht.xlsx", "Verträge\\Mietvertrag.pdf", "Verträge\\Handy.pdf", "Lebenslauf.docx", "Rezepte\\Käsespätzle.txt" }) T0821cDatei(Path.Combine(q, n), "Inhalt von " + n + new string('x', 4000), t0);
+    Directory.CreateDirectory(z);
+    var dsDoc = win.ProgramNew(MainWindow.SicherungKey, "leer");
+    win.DsQuelleDazu(dsDoc, q); win.DsSetzeZiel(dsDoc, z);
+    if (dsDemo != "leer")
+    {
+        win.DsSichern(dsDoc); T0821cWarten(() => win.DsLauf);
+        if (dsDemo is "pruefen" or "offen" or "plan") { var st = Trendo.Core.Sys.Sichern.Sicherung.Staende(MainWindow.DsAktiv(dsDoc)!); win.DsPruefen(dsDoc, st[0]); T0821cWarten(() => win.DsLauf);
+            if (dsDemo is "offen" or "plan") { win.DsOeffnen(dsDoc, st[0]); T0821cWarten(() => win.DsLauf);
+                if (dsDemo == "plan") { File.WriteAllText(Path.Combine(q, "Lebenslauf.docx"), "heute geändert"); File.Delete(Path.Combine(q, "Verträge\\Handy.pdf")); win.DsPlanen(dsDoc, true, null); T0821cWarten(() => win.DsLauf); } } }
+    }
+    win.Show(MainWindow.SicherungKey);
+}
 if (Environment.GetEnvironmentVariable("TRENDO_KILIB_KIND") is { Length: > 0 } kiKind && Enum.TryParse<KiKind>(kiKind, out var kiK)) win.KiLibraryShow(kiK); // T-0790: KI-Bibliothek mit einer Art zeigen (z. B. BildErzeugen)
 if (Environment.GetEnvironmentVariable("TRENDO_TV_TAB") is { Length: > 0 } tvTab) { win.TvTabForTests = tvTab; win.Show("tv"); }
 if (Environment.GetEnvironmentVariable("TRENDO_TV_LEGAL") is { } tvLegal) { win.TvTabForTests = "mediathek"; win.Show("tv"); var lt = win.TvLegalSearchAsync(tvLegal, tvLegal.Length == 0 ? "Filme" : "Alle", null); var lw = DateTime.UtcNow; while (!lt.IsCompleted && DateTime.UtcNow - lw < TimeSpan.FromSeconds(40)) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(30); } win.Show("tv"); } // Mediatheken mit echter Suche zeigen

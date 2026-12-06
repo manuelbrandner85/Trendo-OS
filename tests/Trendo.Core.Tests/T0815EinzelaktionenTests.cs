@@ -28,7 +28,7 @@ public class T0815Einzelaktionen(ITestOutputHelper log)
     {
         var offen = Offene(Tabelle);
         Assert.True(offen.Count == 0, "OFFEN bzw. ohne Grund: " + string.Join(", ", offen));
-        Assert.Equal(100, Tabelle.Length);
+        Assert.Equal(104, Tabelle.Length);
         // jede Zeile „Liste“/„Dateibaum“ ist eine Aktion, die Claude auslösen kann – sie braucht einen echten Test (Status nur für Zustand/Werkzeug/Hinweis)
         var ohneTest = Tabelle.Where(z => z.Weg is "Liste" or "Dateibaum-Muster" && !IstTest(z.E2E) && !z.E2E.StartsWith("NICHT ERREICHBAR", StringComparison.Ordinal)).Select(z => z.Muster).ToList();
         Assert.True(ohneTest.Count == 0, "Liste/Dateibaum ohne Ende-zu-Ende-Test: " + string.Join(", ", ohneTest));
@@ -133,8 +133,8 @@ public class T0815Einzelaktionen(ITestOutputHelper log)
         log.WriteLine(sb.ToString());
         if (Environment.GetEnvironmentVariable("TRENDO_T0815_BESTAND") is { Length: > 0 } ziel) File.WriteAllText(ziel, sb.ToString().Replace("\r\n", "\n"));
         Assert.Equal(65, vorher);
-        Assert.Equal(30, neu.Count);
-        Assert.Equal(95, jetzt);
+        Assert.Equal(34, neu.Count);
+        Assert.Equal(99, jetzt);
     }
 
     // ---------- Korrekturrunde K1 ----------

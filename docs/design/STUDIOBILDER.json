@@ -987,5 +987,23 @@
     "erzeugt": "2026-12-06",
     "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
     "sha256": "9b2d234c359c3f1504956951ab577a9babc55d635fe3965b05607a34ec244e9d"
+  },
+  "STUDIO-FILESYNC-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-FILESYNC-01.jpg",
+    "seed": 20261102,
+    "prompt": "two external hard drives side by side on a dark wooden desk connected by a single braided cable, a small stack of paper folders between them, warm golden lamp light, no labels, no text, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-06",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "3bc71352329a3a69039645f9c04f8d6d2b499c79174cb0781c0c5249b9200de1"
+  },
+  "STUDIO-BACKUP-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-BACKUP-01.jpg",
+    "seed": 20261103,
+    "prompt": "a closed metal archive box with a small brass padlock next to an external hard drive and a neat stack of plain storage cards on a dark shelf, warm golden light, no text, no logos, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-06",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "dac304b701085840bcdbf555b223c7f51654a1cc4fb20b7ac38fb51e89984edf"
   }
 }

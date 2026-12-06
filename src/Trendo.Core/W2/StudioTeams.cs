@@ -368,6 +368,12 @@ public static class StudioTeams
         T("STUDIO-BOOKING-01", "Termin-Team", // T-0820c
             R("termin-orga", "Büroorganisatorin", "legt Termintypen, Zeiten und Puffer an", "Puffer zwischen Terminen, Ausnahmen für Urlaub", true),
             R("termin-kontakt", "Kundenkontakt", "formuliert Bestätigung und Absage", "freundlich, kurz, nichts wird ohne Ja verschickt")),
+        T("STUDIO-FILESYNC-01", "Abgleich-Team", // T-0821c
+            R("abgleich-filter", "Ordnungshelfer", "schlägt Ausschlussmuster vor", "Zwischendateien, Vorschaubilder, Bau-Ordner – nie Ordner der Person", true),
+            R("abgleich-pruefer", "Prüfer", "erklärt Plan und Konflikte", "nichts wird ohne Ja abgeglichen, Gelöschtes in den Papierkorb")),
+        T("STUDIO-BACKUP-01", "Sicherungs-Team", // T-0821c
+            R("sicherung-planer", "Sicherungsplaner", "legt Aufträge mit Aufbewahrung an", "Quellen nur aus den bekannten Ordnern, Ziel wählt die Person", true),
+            R("sicherung-pruefer", "Prüfer", "erklärt Prüfen und Zurückspielen", "vorhandene Dateien nie ohne Rückfrage ersetzen")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

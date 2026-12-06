@@ -57,6 +57,7 @@ public static class PromptActions
             new MahnungTextAdapter(), new ReisekostenAdapter(), new KalkulationAdapter(), // T-0820a
             new DruckSvgAdapter(), new VerkaufsseiteHtmlAdapter(), new NewsletterHtmlAdapter(), // T-0820b
             new SocialPlanAdapter(), new ProduktfotoVorgabenAdapter(), new TerminSeiteAdapter(), // T-0820c
+            new AbgleichProfilAdapter(), new SicherungAufbewahrungAdapter(), // T-0821c
             ..SystemActions.Create()
         ];
 }

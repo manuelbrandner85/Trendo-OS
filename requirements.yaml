@@ -1050,6 +1050,20 @@ modules:
   evidence: reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt
   evidence_sha256: 05ba66ed0561ff6891e92318c51441abcc00f3b35db33b671d88a4a5978d9508
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.138 Business & Geld, requirements.yaml freigegeben 06.12.2026 (T-0820c); gezielte Läufe T-0820i, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-FILESYNC-01
+  name: Dateien synchronisieren
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IN_PROGRESS
+  test_status: NOT_RUN
+  evidence: Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.139 System (T-0821c)
+- id: STUDIO-BACKUP-01
+  name: Sicherung & Wiederherstellen
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IN_PROGRESS
+  test_status: NOT_RUN
+  evidence: Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.139 System (T-0821c)
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01

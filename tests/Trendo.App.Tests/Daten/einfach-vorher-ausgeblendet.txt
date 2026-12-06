@@ -2471,3 +2471,33 @@ terminbuchung-programm (Dokument): bk-type-add-btn
 terminbuchung-programm (Dokument): prog-level-einfach
 terminbuchung-programm (Dokument): prog-level-erweitert
 terminbuchung-programm (Dokument): prog-level-profi
+abgleich-programm: prog-level-einfach
+abgleich-programm: prog-level-erweitert
+abgleich-programm: prog-level-profi
+abgleich-programm (Dokument): fs-f-ablage
+abgleich-programm (Dokument): fs-f-aus
+abgleich-programm (Dokument): fs-f-erinnern
+abgleich-programm (Dokument): fs-f-inhalt
+abgleich-programm (Dokument): fs-f-name
+abgleich-programm (Dokument): fs-f-name-pickdir
+abgleich-programm (Dokument): fs-f-name-recent
+abgleich-programm (Dokument): fs-f-nur
+abgleich-programm (Dokument): fs-f-stunde
+abgleich-programm (Dokument): prog-export-profile
+abgleich-programm (Dokument): prog-export-protokoll
+abgleich-programm (Dokument): prog-level-einfach
+abgleich-programm (Dokument): prog-level-erweitert
+abgleich-programm (Dokument): prog-level-profi
+datensicherung-programm: prog-level-einfach
+datensicherung-programm: prog-level-erweitert
+datensicherung-programm: prog-level-profi
+datensicherung-programm (Dokument): ds-f-aus
+datensicherung-programm (Dokument): ds-f-erinnern
+datensicherung-programm (Dokument): ds-f-letzte
+datensicherung-programm (Dokument): ds-f-monate
+datensicherung-programm (Dokument): ds-f-name
+datensicherung-programm (Dokument): ds-f-tage
+datensicherung-programm (Dokument): prog-export-inhalt
+datensicherung-programm (Dokument): prog-level-einfach
+datensicherung-programm (Dokument): prog-level-erweitert
+datensicherung-programm (Dokument): prog-level-profi

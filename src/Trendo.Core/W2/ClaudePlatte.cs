@@ -115,6 +115,11 @@ public static partial class ClaudeActions
         new("ca-claude-revert-file", "eine Datei im Projekt auf den Stand vor Claude zurücksetzen (überschreibt)"),
         new("claude-draft-ok-*", "einen Entwurf ins Projekt übernehmen (eine gleichnamige Datei wird ersetzt)"),
         new("claude-chat-del-yes", "einen Chat mit seinen Sicherungskopien löschen"),
+        // T-0821c: Dateien synchronisieren und Sicherung & Wiederherstellen (die Seiten nennen Ordnerpaar bzw. Stand über PlatteZiel)
+        new("fs-run-yes", "zwei Ordner nach dem gezeigten Plan abgleichen (kopiert, überschreibt und entfernt Dateien; Altes kommt in den Papierkorb oder Versionsordner)"),
+        new("prog-cmd-ds-jetzt", "einen neuen Sicherungsstand in das gewählte Ziel schreiben"),
+        new("ds-rueck-yes", "die Dateien aus einem Sicherungsstand zurückspielen (vorhandene nur bei „ersetzen“; die alte Fassung kommt in den Papierkorb)"),
+        new("ds-weg-yes", "alte Sicherungsstände entfernen (in den Papierkorb; ohne Papierkorb nur nach Bestätigung endgültig)"),
     ];
 
     /// <summary>T-0814 Korrektur 2 (M1): Ein Knopf, den die Seite als „Vorfrage“ markiert, zeigt keine eigene Zustimmungskarte. Das gilt nur für Knöpfe,

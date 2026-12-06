@@ -133,6 +133,8 @@ public static class StudioCatalog
         ["STUDIO-SOCIAL-01"] = new("Social Media planen", "Beiträge für Instagram, LinkedIn & Co. planen – posten tust du selbst.", "Business & Geld"),
         ["STUDIO-PRODUCTPHOTO-01"] = new("Produktfotos für Shops", "Fotos freistellen und passend für Amazon, eBay, Etsy oder den eigenen Shop speichern.", "Business & Geld"),
         ["STUDIO-BOOKING-01"] = new("Terminbuchung", "Freie Termine neben deinem Kalender anbieten – mit eigener Buchungsseite.", "Business & Geld"),
+        ["STUDIO-FILESYNC-01"] = new("Dateien synchronisieren", "Zwei Ordner abgleichen – erst dein Ja ändert etwas.", "System & Sicherheit"), // T-0821c
+        ["STUDIO-BACKUP-01"] = new("Sicherung & Wiederherstellen", "Ordner sichern, prüfen und zurückspielen.", "System & Sicherheit"), // T-0821c
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>
@@ -155,6 +157,7 @@ public static class StudioCatalog
         ["CORE-11"] = "Sicherheit & Daten", ["SPEC-12"] = "Sicherheit & Daten", ["SYS-03"] = "Sicherheit & Daten", ["SYS-06"] = "Sicherheit & Daten",
         ["SYS-04"] = "Programme & Geräte", ["SYS-11"] = "Programme & Geräte", ["SYS-07"] = "Programme & Geräte", ["X-08"] = "Programme & Geräte", ["CORE-04"] = "Programme & Geräte",
         ["SYS-13"] = "Prüfen & Messen", ["X-09"] = "Prüfen & Messen",
+        ["STUDIO-FILESYNC-01"] = "Sicherheit & Daten", ["STUDIO-BACKUP-01"] = "Sicherheit & Daten", // T-0821c
     };
 
     /// <summary>Sortiert Studios für die Übersicht: innerhalb einer Unterteilung alphabetisch (deutsche Sortierung).</summary>

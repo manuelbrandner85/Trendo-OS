@@ -1524,6 +1524,34 @@ public static class StudioKnowledgeBase
             ["Trendo veröffentlicht und verschickt nichts", "Testserver nur auf diesem PC", "Freie Zeiten sind ein Stand vom Export"],
             ["SYS-09", "CORE-07"],
             true),
+        ["STUDIO-FILESYNC-01"] = new("STUDIO-FILESYNC-01", // T-0821c
+            "Ordner abgleichen wie in Abgleichprogrammen: Ordnerpaar links und rechts, Spiegeln, Aktualisieren oder Zweiseitig mit gemerktem Stand, Vergleich nach Zeit und Größe oder Inhalt, Kategorien neu, geändert, gelöscht, Konflikt, Richtung je Zeile änderbar, Plan mit Ja, Gelöschtes in den Papierkorb oder einen Versionsordner, Filter, Protokoll, Profile als JSON.",
+            [
+                T("filter", "Filter vorschlagen", "Die KI schlägt Ausschlussmuster für das Ordnerpaar vor", "Schlag Filter vor für ", ["filter", "ausschließen", "ignorieren", "muster", "zwischendateien"], "Ordnerpaar"),
+                T("profil", "Abgleich-Profil", "Profil mit Name, Art und Filtern als JSON", "Leg ein Abgleich-Profil an: ", ["profil", "spiegeln", "zweiseitig", "aktualisieren"]),
+            ],
+            [],
+            ["Ordner links", "Ordner rechts", "Profile (JSON)"],
+            ["Vorschau (CSV)", "Protokoll (CSV)", "Profile (JSON)"],
+            [".tdoc", ".csv", ".json"],
+            ["Ordnerpaar anlegen → links und rechts wählen → Art wählen → Vergleichen → Richtung je Zeile prüfen → Synchronisieren … → Ja → Protokoll"],
+            ["Nichts ändert sich ohne Ja", "Gelöschtes und Überschriebenes in Papierkorb oder Versionsordner", "Keine Netzwerkpfade, keine Verknüpfungen", "Wiederholung nur als Erinnerung in Trendo"],
+            ["STUDIO-BACKUP-01", "CORE-11"],
+            true),
+        ["STUDIO-BACKUP-01"] = new("STUDIO-BACKUP-01", // T-0821c
+            "Dateien sichern wie in Sicherungsprogrammen: Aufträge mit Quellen, Ziel und Aufbewahrung, Stände als Ordner oder ZIP mit Prüfsummen-Liste, Verschlüsselung mit AES-256-GCM (Passwort wird nie gespeichert), Prüfen gegen SHA-256, Stand öffnen und durchsuchen, einzelne Dateien oder alles zurückspielen – an den Originalort oder in einen anderen Ordner, nie ohne Rückfrage über vorhandene Dateien. Kein Systemabbild.",
+            [
+                T("auftrag", "Auftrag anlegen", "Die KI legt einen Sicherungsauftrag aus einem Wunsch an", "Leg einen Sicherungsauftrag an: ", ["auftrag", "sichern", "backup", "aufheben", "versionen"], "Wunsch"),
+                T("aufbewahrung", "Aufbewahrung durchrechnen", "Wie viele Stände bleiben nach einem Jahr", "Rechne die Aufbewahrung durch: ", ["aufbewahrung", "wie viele stände", "platz"]),
+            ],
+            [],
+            ["Ordner zum Sichern", "Ziel (z. B. USB-Platte)", "Stände (Ordner, ZIP, verschlüsselt)"],
+            ["Stände mit manifest.json", "Protokoll (CSV)", "Inhaltsliste (CSV)"],
+            [".tdoc", ".zip", ".tsich", ".csv"],
+            ["Auftrag anlegen → Ordner und Ziel wählen → Jetzt sichern → Prüfen → bei Bedarf Stand öffnen → Dateien wählen → Plan → Ja, zurückspielen → alte Stände aufräumen (Plan, Ja)"],
+            ["Kein Systemabbild, keine Bare-Metal-Wiederherstellung", "Passwort wird nie gespeichert", "Vorhandene Dateien nie ohne Rückfrage ersetzen", "Der neueste Stand bleibt immer"],
+            ["STUDIO-FILESYNC-01", "CORE-11"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

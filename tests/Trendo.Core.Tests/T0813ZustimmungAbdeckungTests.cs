@@ -103,6 +103,11 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("ca-claude-revert-file", "Code mit KI", "überschreiben", L, T14 + "CodeMitKi_revert"),
         new("claude-draft-ok-*", "Claude-Bereich", "überschreiben", L, "NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt (Rechte von Claude ändert nur die Person)"),
         new("claude-chat-del-yes", "Claude-Bereich", "löschen", L, "NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt"),
+        // T-0821c: Dateien synchronisieren und Sicherung & Wiederherstellen
+        new("fs-run-yes", "Dateien synchronisieren", "kopieren, überschreiben, entfernen (Altes in Papierkorb oder Versionsordner)", L, "T0821cSichern_Ui.Abgleich_platte"),
+        new("prog-cmd-ds-jetzt", "Sicherung & Wiederherstellen", "neuen Stand ins Ziel schreiben", L, "T0821cSichern_Ui.Sicherung_platte"),
+        new("ds-rueck-yes", "Sicherung & Wiederherstellen", "Dateien zurückspielen (vorhandene nur bei „ersetzen“, alte Fassung in den Papierkorb)", L, "T0821cSichern_Ui.Sicherung_platte"),
+        new("ds-weg-yes", "Sicherung & Wiederherstellen", "alte Stände entfernen (Papierkorb; ohne Papierkorb nur nach Bestätigung)", L, "T0821cSichern_Ui.Sicherung_platte"),
         // Programme (Hülle aller Programme): Speichern unter / Exportieren
         new("prog-saveas", "Programme (Speichern unter, Export)", "überschreiben/anlegen außerhalb des Projekts", L, L13 + "Program_save_as_typed_path_only_with_yes"),
         new("prog-export-*", "Programme (Speichern unter, Export)", "überschreiben (nur wenn die Exportdatei schon da ist)", Z, L13 + "Program_export_overwrite_only_with_yes"),

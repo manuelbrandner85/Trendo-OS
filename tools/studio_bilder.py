@@ -141,6 +141,9 @@ PROMPTS = {
     'STUDIO-SOCIAL-01': 'a smartphone lying on a dark wooden desk next to a paper weekly planner with colored sticky notes, a cup of coffee and a small potted plant, warm soft light, no readable text, no faces, no logos',
     'STUDIO-PRODUCTPHOTO-01': 'a small product photo setup on a desk: a white paper sweep backdrop with a ceramic mug on it, a plain unbranded softbox light without any label and a camera on a tripod, clean studio light, no readable text, no faces, no logos',
     'STUDIO-BOOKING-01': 'an open paper appointment book with blank time slots on a dark wooden reception desk, a pen, a small desk bell and a plant, warm light, no readable text, no faces',
+    # T-0821c (Daten sichern)
+    'STUDIO-FILESYNC-01': 'two external hard drives side by side on a dark wooden desk connected by a single braided cable, a small stack of paper folders between them, warm golden lamp light, no labels, no text',
+    'STUDIO-BACKUP-01': 'a closed metal archive box with a small brass padlock next to an external hard drive and a neat stack of plain storage cards on a dark shelf, warm golden light, no text, no logos',
 }
 
 def req(path, data=None, timeout=30):
