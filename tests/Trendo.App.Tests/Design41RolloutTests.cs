@@ -40,17 +40,20 @@ public class Design41RolloutTests
         w.Close();
     }
 
-    [AvaloniaFact(DisplayName = "Einstellungen: linker Abschnitt schaltet um, Aussehen bleibt zuerst klickbar")]
+    // T-0816c (D11, Entscheidung des Nutzers 04.12.2026): alle Abschnitte stehen jetzt untereinander auf einer Seite; die Sprungmarken
+    // (gleiche Namen settings-nav-*) bringen den Abschnitt in Sicht (eigener Test T0816cDesign_Ui), statt die anderen auszublenden.
+    // Früher prüfte dieser Test das Ausblenden der übrigen Abschnitte – das ist die bewusst geänderte Vorgabe.
+    [AvaloniaFact(DisplayName = "Einstellungen: Sprungmarken führen zu jedem Abschnitt, alle Abschnitte bleiben auf der Seite, Aussehen steht zuerst")]
     public void Settings_sections()
     {
         var (w, _, _) = Ui.Open();
         w.Show("settings");
         Assert.True(w.Find<Button>("theme-dunkel")!.IsVisible);
-        Assert.False(w.Find<StackPanel>("settings-section-bedienung")!.IsVisible);
+        Assert.True(w.Find<StackPanel>("settings-section-bedienung")!.IsVisible);
         Press(w.Find<Button>("settings-nav-bedienung")!);
         Assert.True(w.Find<StackPanel>("settings-section-bedienung")!.IsVisible);
         Assert.True(w.Find<Button>("size-100")!.IsVisible);
-        Assert.False(w.Find<StackPanel>("settings-section-aussehen")!.IsVisible);
+        Assert.True(w.Find<StackPanel>("settings-section-aussehen")!.IsVisible);
         Press(w.Find<Button>("settings-nav-hintergrund")!);
         Assert.True(w.Find<Button>("wall-bergsee-nacht")!.IsVisible);
         Press(w.Find<Button>("settings-nav-aussehen")!);

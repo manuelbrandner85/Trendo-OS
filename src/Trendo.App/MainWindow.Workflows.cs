@@ -445,7 +445,7 @@ public partial class MainWindow
                 Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.Parse(c1), 0), new GradientStop(Color.Parse("#313131"), 1) } },
                 BorderBrush = Brush.Parse(selected ? "#FACC15" : "#44FFFFFF"), BorderThickness = new Thickness(selected ? 2 : 1), BoxShadow = CardShadow,
                 Child = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = {
-                    new TextBlock { Text = icon, FontSize = 22, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) },
+                    new Border { Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center, Child = GlyphIcons.Symbol(icon, 22, Brushes.White) },
                     Pos(new StackPanel { Spacing = 2, Children = { new TextBlock { Text = title, Foreground = Brushes.White, FontSize = 14, FontWeight = FontWeight.SemiBold }, new TextBlock { Text = sub, Foreground = Brush.Parse("#CFE0F5"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap },
                         badge is null ? new Border() : new TextBlock { Name = name + "-badge", Text = badge, Foreground = Brush.Parse(badgeColor), FontSize = 12, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) } } }, 1) } } };
             if (live) { b.BorderBrush = Brush.Parse("#FACC15"); b.BorderThickness = new Thickness(3); b.BoxShadow = BoxShadows.Parse("0 0 18 2 #88FACC15"); }

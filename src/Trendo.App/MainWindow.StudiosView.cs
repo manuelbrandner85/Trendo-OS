@@ -222,7 +222,7 @@ public partial class MainWindow
         var sp = new StackPanel { Spacing = 10 };
         Border Card(string name, string icon, string title, string? sub, Control body, Button? more = null)
         {
-            var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = { Ico(icon, 17, Accent),
+            var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = { Ico(icon, 17, Text) /* T-0816c (D3): einfarbig, Gold nur für aktiv/läuft */,
                 Pos(new StackPanel { Margin = new Thickness(8, 0, 0, 0), Children = { new TextBlock { Text = title, Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold } } }, 1) } };
             if (sub is not null) ((StackPanel)head.Children[1]).Children.Add(new TextBlock { Text = sub, Foreground = Muted, FontSize = 10.5 });
             if (more is not null) head.Children.Add(Pos(more, 2));

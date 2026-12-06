@@ -258,7 +258,10 @@ public partial class MainWindow
         // Eingabe fest am unteren Rand (wie in Chatprogrammen) – der Verlauf rollt darüber
         var (aUndo, aRedo) = LinkButtons(al);
         // T-0734: Datei anhängen (Knopf oder auf den Chat ziehen) – mit klarem Hinweis, wohin die Datei geht
-        var attach = new Button { Name = "ask-attach", Content = "📎 Datei anhängen", IsEnabled = _askCts is null };
+        var attach = new Button { Name = "ask-attach", IsEnabled = _askCts is null };
+        // T-0816c (D3): Linien-Symbol in der Schriftfarbe statt Emoji
+        attach.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { GlyphIcons.Symbol("📎", 14, owner: attach), new TextBlock { Text = "Datei anhängen", VerticalAlignment = VerticalAlignment.Center } } };
+        Avalonia.Automation.AutomationProperties.SetName(attach, "Datei anhängen");
         ToolTip.SetTip(attach, "Text, PDF, Word oder Bild an die Frage hängen – oder die Datei einfach auf den Chat ziehen");
         attach.Click += async (_, _) => await AskAttachPick();
         var chips = new WrapPanel { Name = "ask-files", IsVisible = _askFiles.Count > 0 };

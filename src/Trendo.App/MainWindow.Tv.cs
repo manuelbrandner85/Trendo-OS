@@ -503,7 +503,7 @@ public partial class MainWindow
         {
             Background = Brush.Parse("#1AFFFFFF"), BorderBrush = Brush.Parse("#33D4A84B"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 6), Margin = new Thickness(0, 0, 8, 0),
             Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = {
-                new TextBlock { Text = icon, FontSize = 18, VerticalAlignment = VerticalAlignment.Center },
+                GlyphIcons.Symbol(icon, 18, Text),
                 new StackPanel { Children = { new TextBlock { Text = value, Foreground = GoldText(), FontSize = 17, FontWeight = FontWeight.Bold }, new TextBlock { Text = label, Foreground = Muted, FontSize = 10.5 } } } } },
         };
         var hero = new Border

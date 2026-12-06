@@ -12,25 +12,25 @@ public partial class MainWindow
     /// <summary>Bereiche der Einstellungen-App (Reihenfolge wie Windows: System, Geräte, Programme, Datenschutz & Sicherheit, Zustand).</summary>
     public static readonly (string Group, string Icon, (string Key, string Label)[] Pages)[] SettingsGroups =
     [
-        ("System", "⚙", [("settings", "Darstellung & Sprache"), ("personen", "Personen & Konten"), ("bedien-sehen", "Sehen & Bedienhilfen"), ("updates", "Trendo-Updates"), ("lizenz", "Konto, Lizenz & Vollversion"), ("modus", "Betriebsmodus")]),
-        ("Geräte", "🖥", [("geraete", "Geräte & Laufwerke"), ("handy", "Handy verbinden"), ("verbund", "Geräteverbund"), ("teilen", "Im Heimnetz teilen")]),
-        ("Programme", "▦", [("apps", "Apps"), ("appcenter", "Programme verwalten"), ("hinzufuegen", "Hinzufügen"), ("prog-pflege", "Pflegen & Aktualisieren"), ("components", "Zusatzprogramme"), ("downloads", "Downloads & Links")]),
-        ("Datenschutz & Sicherheit", "🛡", [("schutz", "Schutz & Datenschutz"), ("approvals", "Freigaben"), ("sicherung", "Sicherung"), ("heilung", "Selbstheilung"), ("netz-pruefen", "Sicher prüfen"), ("forensik", "Sicherheits-Werkzeuge"), ("system", "Protokoll & Abstürze")]),
-        ("Zustand & Leistung", "📈", [("qual-check", "Alles prüfen"), ("hardware", "Hardware & Leistung"), ("ressourcen", "Speicher & Leistung"), ("qual-leistung", "Leistung messen"), ("systemcheck", "Systemcheck"), ("qualitaet", "Qualitäts-Ampel"), ("fortschritt", "Bau-Fortschritt")]),
+        ("System", Mdi.CogOutline, [("settings", "Darstellung & Sprache"), ("personen", "Personen & Konten"), ("bedien-sehen", "Sehen & Bedienhilfen"), ("updates", "Trendo-Updates"), ("lizenz", "Konto, Lizenz & Vollversion"), ("modus", "Betriebsmodus")]),
+        ("Geräte", Mdi.Monitor, [("geraete", "Geräte & Laufwerke"), ("handy", "Handy verbinden"), ("verbund", "Geräteverbund"), ("teilen", "Im Heimnetz teilen")]),
+        ("Programme", Mdi.Apps, [("apps", "Apps"), ("appcenter", "Programme verwalten"), ("hinzufuegen", "Hinzufügen"), ("prog-pflege", "Pflegen & Aktualisieren"), ("components", "Zusatzprogramme"), ("downloads", "Downloads & Links")]),
+        ("Datenschutz & Sicherheit", Mdi.ShieldCheck, [("schutz", "Schutz & Datenschutz"), ("approvals", "Freigaben"), ("sicherung", "Sicherung"), ("heilung", "Selbstheilung"), ("netz-pruefen", "Sicher prüfen"), ("forensik", "Sicherheits-Werkzeuge"), ("system", "Protokoll & Abstürze")]),
+        ("Zustand & Leistung", Mdi.ChartLine, [("qual-check", "Alles prüfen"), ("hardware", "Hardware & Leistung"), ("ressourcen", "Speicher & Leistung"), ("qual-leistung", "Leistung messen"), ("systemcheck", "Systemcheck"), ("qualitaet", "Qualitäts-Ampel"), ("fortschritt", "Bau-Fortschritt")]),
     ];
 
     /// <summary>E2 (freigegeben 03.11.2026): KI-Zentrale wie LM Studio – alles rund um KI in einer App: fragen, Modelle, Anweisungen, Team & Abläufe, Verbindungen.</summary>
     public static readonly (string Group, string Icon, (string Key, string Label)[] Pages)[] KiGroups =
     [
-        ("Fragen", "✳", [("ki-fragen", "KI fragen"), ("ki", "Trendo KI (lokal)"), ("claude-verbinden", "Mit Claude verbinden")]),
-        ("Modelle", "◈", [("ki-bibliothek", "KI-Bibliothek"), ("ki-quellen", "KI-Quellen"), ("ki-internet", "Kostenlose Internet-KIs")]),
-        ("Anweisungen", "✎", [("ki-vorlagen", "KI-Vorlagen"), ("ki-skills", "KI-Fähigkeiten (Skills)")]),
-        ("Team & Abläufe", "⚡", [("ki-rollen", "KI-Helfer und Teams"), ("ablaeufe", "Abläufe"), ("produktion", "Produktion")]),
-        ("Verbindungen", "⇄", [("verbindungen", "Verbindungen"), ("keys", "Online-Dienste")]),
+        ("Fragen", Mdi.StarFourPoints, [("ki-fragen", "KI fragen"), ("ki", "Trendo KI (lokal)"), ("claude-verbinden", "Mit Claude verbinden")]),
+        ("Modelle", Mdi.CubeOutline, [("ki-bibliothek", "KI-Bibliothek"), ("ki-quellen", "KI-Quellen"), ("ki-internet", "Kostenlose Internet-KIs")]),
+        ("Anweisungen", Mdi.Pencil, [("ki-vorlagen", "KI-Vorlagen"), ("ki-skills", "KI-Fähigkeiten (Skills)")]),
+        ("Team & Abläufe", Mdi.Robot, [("ki-rollen", "KI-Helfer und Teams"), ("ablaeufe", "Abläufe"), ("produktion", "Produktion")]),
+        ("Verbindungen", Mdi.Web, [("verbindungen", "Verbindungen"), ("keys", "Online-Dienste")]),
     ];
 
     sealed record AppShellDef(string Name, string Title, string Icon, (string Group, string Icon, (string Key, string Label)[] Pages)[] Groups);
-    static readonly AppShellDef[] AppShells = [new("settings", "Einstellungen", "⚙", SettingsGroups), new("ki", "KI-Zentrale", "✳", KiGroups)];
+    static readonly AppShellDef[] AppShells = [new("settings", "Einstellungen", Mdi.CogOutline, SettingsGroups), new("ki", "KI-Zentrale", Mdi.StarFourPoints, KiGroups)];
     static readonly Dictionary<string, AppShellDef> ShellOf = AppShells.SelectMany(d => d.Groups.SelectMany(g => g.Pages.Select(p => (p.Key, d)))).ToDictionary(x => x.Key, x => x.d, StringComparer.OrdinalIgnoreCase);
     public static bool IsSettingsPage(string key) => ShellOf.TryGetValue(key, out var d) && d.Name == "settings";
     /// <summary>Seite gehört zu einer App-Hülle (Einstellungen oder KI-Zentrale).</summary>
@@ -64,8 +64,30 @@ public partial class MainWindow
         if (q.Length == 0) return pages.Select(p => (p.Key, ShellLabel(p.Key, p.Label))).ToList();
         bool Hit(string s) => s.Contains(q, StringComparison.CurrentCultureIgnoreCase);
         // der frühere Leistenname bleibt ein Suchwort, damit gewohnte Begriffe die Seite weiter finden
-        return pages.Where(p => Hit(ShellLabel(p.Key, p.Label)) || Hit(p.Label) || Hit(p.Group) || ExtraPages.Any(e => string.Equals(e.Key, p.Key, StringComparison.OrdinalIgnoreCase) && (Hit(e.Title) || e.Words.Any(Hit))))
+        return pages.Where(p => Hit(ShellLabel(p.Key, p.Label)) || Hit(p.Label) || Hit(p.Group) || (p.Key == "settings" && SettingsSectionFor(q) is not null) || ExtraPages.Any(e => string.Equals(e.Key, p.Key, StringComparison.OrdinalIgnoreCase) && (Hit(e.Title) || e.Words.Any(Hit))))
             .Select(p => (p.Key, ShellLabel(p.Key, p.Label))).ToList();
+    }
+
+    /// <summary>T-0816c (D11): Abschnitte der Seite „Darstellung &amp; Sprache“ mit ihren Suchwörtern – die Suche findet auch einzelne Einstellungen
+    /// (Symbole, Dichte, Anzeigegröße …) und springt beim Öffnen direkt zum passenden Abschnitt.</summary>
+    public static readonly (string Id, string Title, string[] Words)[] SettingsSectionWords =
+    [
+        ("aussehen", "Aussehen", ["Aussehen", "Thema", "Dunkel", "Hell", "Kontrast", "Symbole", "Foto", "Schlicht", "Bedienstil", "Windows", "macOS", "Linux", "GNOME"]),
+        ("farbe", "Akzentfarbe", ["Akzentfarbe", "Farbe", "Akzent", "Gold"]),
+        ("hintergrund", "Hintergrund", ["Hintergrund", "Hintergrundbild", "Tageszeit"]),
+        ("bedienung", "Bedienung", ["Bedienung", "Bewegung", "Animation", "Updates", "Anzeigegröße", "Schriftgröße", "Größe", "Dichte", "Kompakt", "Leistung", "Sparsam", "Tastatur"]),
+        ("start", "Startbildschirm anpassen", ["Startbildschirm", "Kacheln", "Dock", "Leiste", "Reihenfolge"]),
+        ("mehr", "Mehr", ["Version", "Systemcheck", "Ersteinrichtung"]),
+    ];
+
+    /// <summary>Abschnitt der Seite „Darstellung &amp; Sprache“, zu dem der Suchbegriff passt (oder null).</summary>
+    public static string? SettingsSectionFor(string q)
+    {
+        q = q.Trim();
+        if (q.Length < 3) return null;
+        foreach (var (id, title, words) in SettingsSectionWords)
+            if (title.Split(' ').Append(title).Concat(words).Any(w => w.StartsWith(q, StringComparison.CurrentCultureIgnoreCase))) return id;
+        return null;
     }
 
     /// <summary>T-0736 (V-10, Entscheidung des Nutzers 17.11.2026 „Studio-Name überall“): Ist eine Seite der Einstellungen oder der KI-Zentrale
@@ -87,10 +109,9 @@ public partial class MainWindow
                 .Where(p => !ProOnlyPages.Contains(p.Key) || ProgramLevel == Trendo.Core.Programs.UserLevel.Profi || string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase)).ToList(); // V-18
             if (slim) { var all = visible.Count; visible = visible.Where(p => SimpleSettingsPages.Contains(p.Key) || string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase)).ToList(); hiddenCount += all - visible.Count; }
             if (visible.Count == 0) continue;
-            // T-0816 (Gegenprüfung S6): einfarbiges Linien-Symbol statt farbigem Emoji (🖥, 🛡 erschienen blau)
-            var groupIcon = icon switch { "⚙" => Mdi.CogOutline, "🖥" => Mdi.Monitor, "▦" => Mdi.Apps, "🛡" => Mdi.ShieldCheck, "📈" => Mdi.ChartLine, _ => null };
+            // T-0816 (S6) / T-0816c (D3): die Gruppensymbole sind selbst MDI-Pfade – einfarbig, kein Emoji mehr in der Quelle
             nav.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(10, 10, 0, 3), Children = {
-                groupIcon is null ? new TextBlock { Text = icon, Foreground = Muted, FontSize = Schrift.Hilfe } : Ico(groupIcon, 13, Muted),
+                Ico(icon, 13, Muted),
                 new TextBlock { Text = group, Foreground = Muted, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center } } });
             foreach (var (k, label) in visible)
             {
@@ -100,7 +121,7 @@ public partial class MainWindow
                     Content = new DockPanel { Children = {
                         Dk(new Border { Width = 3, Height = 16, CornerRadius = new CornerRadius(2), Background = on ? Accent : Brushes.Transparent, Margin = new Thickness(0, 0, 8, 0) }, Avalonia.Controls.Dock.Left),
                         new TextBlock { Text = ShellLabel(k, label), Foreground = on ? Text : Brush.Parse(C("#CCFFFFFF", "#CC000000")), FontSize = Schrift.Text, FontWeight = on ? FontWeight.SemiBold : FontWeight.Normal } } } };
-                b.Click += (_, _) => { _setQuery = ""; Show(target); };
+                b.Click += (_, _) => { if (target == "settings" && SettingsSectionFor(_setQuery) is { } sec) _settingsSection = sec; _setQuery = ""; Show(target); };
                 // die geöffnete Seite ist eine Markierung, kein Knopf (ein Klick darauf hätte nichts bewirkt)
                 if (on) { var c = (Control)b.Content!; b.Content = null; nav.Children.Add(new Border { Name = n + "-nav-" + k, Background = b.Background, CornerRadius = b.CornerRadius, Padding = b.Padding, Child = c }); }
                 else nav.Children.Add(b);
@@ -117,14 +138,14 @@ public partial class MainWindow
         var search = new TextBox { Name = n + "-search", Watermark = n == "settings" ? "Einstellung suchen" : "In der " + def.Title + " suchen", Text = _setQuery, Margin = new Thickness(6, 4, 6, 6) };
         search.KeyDown += (_, e) =>
         {
-            if (e.Key == Avalonia.Input.Key.Enter) { _setQuery = search.Text ?? ""; var found = SettingsSearch(_setQuery, n); if (found.Count == 1) { _setQuery = ""; Show(found[0].Key); } else Show(key); }
+            if (e.Key == Avalonia.Input.Key.Enter) { _setQuery = search.Text ?? ""; var found = SettingsSearch(_setQuery, n); if (found.Count == 1) { if (found[0].Key == "settings" && SettingsSectionFor(_setQuery) is { } sec) _settingsSection = sec; _setQuery = ""; Show(found[0].Key); } else Show(key); }
             if (e.Key == Avalonia.Input.Key.Escape) { _setQuery = ""; Show(key); }
         };
         var side = new Border { Name = n + "-side", Width = 250, Background = Brush.Parse(C("#F2161618", "#FFF2F4F8")) /* T-0816 (S6): neutral statt Marineblau #0E131C */, BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(6, 10),
             Child = new DockPanel { Children = {
                 Dk(new StackPanel { Children = {
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(8, 0, 0, 8), IsVisible = false /* T-0816b2 (M4): wie in Windows 11 keine Überschrift in der Seitenleiste, der Name steht in der Titelleiste (auch bei Downloads & Links einheitlich) */, Children = {
-                        new TextBlock { Text = def.Icon, FontSize = Schrift.Abschnitt, Foreground = Accent, VerticalAlignment = VerticalAlignment.Center },
+                        Ico(def.Icon, Schrift.Abschnitt, Accent),
                         new TextBlock { Text = def.Title, FontSize = Schrift.Abschnitt, FontWeight = FontWeight.SemiBold, Foreground = Text, VerticalAlignment = VerticalAlignment.Center } } },
                     search } }, Avalonia.Controls.Dock.Top),
                 new ScrollViewer { Content = nav } } } };

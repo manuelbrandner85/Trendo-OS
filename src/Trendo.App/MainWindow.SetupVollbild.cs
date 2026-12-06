@@ -114,7 +114,7 @@ public partial class MainWindow
             var b = new Button { Name = "wiz-use-" + id, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(16, 12), CornerRadius = new CornerRadius(14),
                 Background = on ? Brush.Parse("#33D4A84B") : Brush.Parse("#10FFFFFF"), BorderBrush = Brush.Parse(on ? "#D4A84B" : "#22FFFFFF"), BorderThickness = new Thickness(on ? 2 : 1),
                 Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = {
-                    new TextBlock { Text = icon, FontSize = 24, VerticalAlignment = VerticalAlignment.Center },
+                    GlyphIcons.Symbol(icon, 24, Text),
                     new StackPanel { Children = { new TextBlock { Text = title, Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold }, new TextBlock { Text = text, Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap } } } } } };
             b.Click += (_, _) => { _wizUse = id; Show("einrichtung-start"); };
             return b;

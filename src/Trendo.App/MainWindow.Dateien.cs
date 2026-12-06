@@ -352,6 +352,17 @@ public partial class MainWindow
             new Border { Height = s * 0.16, Width = s * 0.5, CornerRadius = new CornerRadius(s * 0.03), Background = Brush.Parse(tint), VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, s * 0.2) } } };
     }
     static Control ItemIcon(FileBrowser.Item i, double s) => i.IsDir ? FolderIcon(s) : FileIcon(i.Name, s);
+    /// <summary>T-0816c (D10): Laufwerksname wie im Windows-Explorer – „Lokaler Datenträger (C:)“: Bezeichnung und Laufwerksbuchstabe, nie ein
+    /// langer Pfad (im Testmodus liegt das Laufwerk in einem Ordner; angezeigt wird trotzdem nur der Buchstabe des Laufwerks).</summary>
+    internal static string DriveTitle(FileBrowser.Drive dr)
+    {
+        string root;
+        try { root = Path.GetPathRoot(dr.Path) ?? ""; }
+        catch (ArgumentException) { root = ""; }
+        var letter = root.TrimEnd('\\', '/');
+        return letter.Length == 2 && letter[1] == ':' ? $"{dr.Label} ({letter.ToUpperInvariant()})" : dr.Label;
+    }
+
     static Control DriveIcon(double s) => new Grid { Width = s, Height = s, Children = { Ico(DrivePath, s, Grad("#CFD8DC", "#78909C")), new Border { Width = s * 0.1, Height = s * 0.1, CornerRadius = new CornerRadius(s), Background = Brush.Parse("#4CAF50"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, s * 0.16, 0) } } };
 
     // ---------- Ansicht ----------
@@ -432,12 +443,19 @@ public partial class MainWindow
         // Befehle (Windows-Befehlsleiste; bei Mac/GNOME im Menü „⋯“ bzw. „☰“ und per Rechtsklick)
         var sel = _fbSel.Count > 0;
         _fbShown = [.. items.Select(i => i.Path)];
-        var newBtn = Tb("fb-new-folder", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { G("＋", 14), new TextBlock { Text = "Neu", FontSize = 12.5, Foreground = Text, VerticalAlignment = VerticalAlignment.Center } } }, "Neuer Ordner", () => FilesNewFolder(), FilesDir != PcPlace, 70);
-        var cut = Tb("fb-cut", G("✂", 14), "Ausschneiden", () => FilesCopy(true), sel);
-        var copy = Tb("fb-copy", G("⧉", 14), "Kopieren", () => FilesCopy(false), sel);
-        var paste = PlatteZiel(Tb("fb-paste", G("📋", 13), "Einfügen", FilesPaste, _fbClip is not null && FilesDir != PcPlace), FilesEinfuegenZiel); // T-0815: was wohin
-        var ren = Tb("fb-rename", G("✎", 14), "Umbenennen", () => { _fbRenaming = true; Show(FK); }, _fbSel.Count == 1);
-        var del = PlatteZiel(Tb("fb-delete", G("🗑", 13), "Löschen (in den Papierkorb)", FilesTrash, sel), () => FilesAuswahlZiel(null));
+        // T-0816c (D10, freigegeben 04.12.2026): Befehle wie im Windows-11-Explorer – „Neu“ und „Ansicht“ mit Wort, die Bearbeiten-Befehle als
+        // einfarbige Linien-Symbole (Hinweis und Bildschirmleser-Name kommen aus Tb), keine Emoji mehr.
+        Control Sym(string data, double size = 16) => Ico(data, size, Text);
+        Control Worded(string data, string word) => new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { Sym(data), new TextBlock { Text = word, FontSize = Schrift.Text, Foreground = Text, VerticalAlignment = VerticalAlignment.Center } } };
+        var newBtn = Tb("fb-new-folder", Worded(Mdi.Plus, "Neu"), "Neuer Ordner", () => FilesNewFolder(), FilesDir != PcPlace, double.NaN);
+        newBtn.Padding = new Thickness(10, 0);
+        var cut = Tb("fb-cut", Sym(Mdi.ContentCut), "Ausschneiden", () => FilesCopy(true), sel);
+        var copy = Tb("fb-copy", Sym(Mdi.ContentCopy), "Kopieren", () => FilesCopy(false), sel);
+        var paste = PlatteZiel(Tb("fb-paste", Sym(Mdi.ContentPaste), "Einfügen", FilesPaste, _fbClip is not null && FilesDir != PcPlace), FilesEinfuegenZiel); // T-0815: was wohin
+        var ren = Tb("fb-rename", Sym(Mdi.Pencil), "Umbenennen", () => { _fbRenaming = true; Show(FK); }, _fbSel.Count == 1);
+        var del = PlatteZiel(Tb("fb-delete", Sym(Mdi.Delete), "Löschen (in den Papierkorb)", FilesTrash, sel), () => FilesAuswahlZiel(null));
+        // gesperrte Symbole blass wie im Original (das Linien-Symbol folgt nicht der Schriftfarbe der Vorlage)
+        foreach (var tb in new[] { newBtn, cut, copy, paste, ren, del }) if (!tb.IsEnabled && tb.Content is Control cc) cc.Opacity = 0.4;
         // T-0754: Rückgängig / Wiederholen für Dateiaktionen (Befehlsleiste, Menüs, Rechtsklick)
         var undoList = FilesHistory.UndoList; var redoList = FilesHistory.RedoList; var mac = _style == "mac";
         var undoBtn = Tb("fb-undo", G("↶", 15), (undoList.Count > 0 ? "Rückgängig: " + undoList[0] : "Rückgängig") + (mac ? " (⌘Z)" : " (Strg+Z)"), () => FilesUndo(), undoList.Count > 0); PlatteZiel(undoBtn, () => FilesVerlaufZiel(false, 1)); // T-0815: welcher Schritt, welche Dateien
@@ -454,7 +472,9 @@ public partial class MainWindow
         }
         var sortBox = new ComboBox { Name = "fb-sort", ItemsSource = new[] { "Name", "Änderungsdatum", "Typ", "Größe" }, SelectedIndex = Array.IndexOf(new[] { "name", "datum", "typ", "groesse" }, _fbSort), Height = 32, FontSize = 12 };
         sortBox.SelectionChanged += (_, _) => { var v = new[] { "name", "datum", "typ", "groesse" }[Math.Max(0, sortBox.SelectedIndex)]; if (v != _fbSort) { _fbSort = v; Show(FK); } };
-        var viewBtn = Tb("fb-view", G(view == "liste" ? "▦" : "☰", 14), view == "liste" ? "Ansicht: Symbole" : "Ansicht: Liste", () => { FilesView = view == "liste" ? "symbole" : "liste"; Show(FK); });
+        var viewBtn = Tb("fb-view", _style is "windows" or "trendo" ? Worded(view == "liste" ? Mdi.ViewGrid : Mdi.ViewList, "Ansicht") : Sym(view == "liste" ? Mdi.ViewGrid : Mdi.ViewList, 15),
+            view == "liste" ? "Ansicht: Symbole" : "Ansicht: Liste", () => { FilesView = view == "liste" ? "symbole" : "liste"; Show(FK); }, true, _style is "windows" or "trendo" ? double.NaN : 32);
+        if (_style is "windows" or "trendo") viewBtn.Padding = new Thickness(10, 0);
         var hidden = new CheckBox { Name = "fb-hidden", Content = "Ausgeblendete Elemente", IsChecked = Files.ShowHidden, FontSize = 12, Foreground = Text, VerticalAlignment = VerticalAlignment.Center };
         hidden.IsCheckedChanged += (_, _) => { if (Files.ShowHidden != (hidden.IsChecked == true)) { Files.ShowHidden = hidden.IsChecked == true; Show(FK); } };
         var sysOpen = Tb("fb-system", G("⇱", 14), "Im System öffnen", () => { if (!_opt.Isolated) LaunchAs(CurDir); }, true);
@@ -466,7 +486,7 @@ public partial class MainWindow
             var on = target == FilesDir || (target != PcPlace && FilesDir != PcPlace && SamePath(target, FilesDir));
             var b = new Button { Name = "fb-side-" + name, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 5), CornerRadius = new CornerRadius(_style == "windows" ? 4 : 6), BorderThickness = new Thickness(0),
                 Background = on ? Brush.Parse(_style == "mac" ? (light ? "#1A000000" : "#26FFFFFF") : _style == "linux" ? (light ? "#1A000000" : "#1AFFFFFF") : (light ? "#0F000000" : "#0FFFFFFF")) : Brushes.Transparent,
-                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { icon, new TextBlock { Text = label, FontSize = 13, Foreground = Text, VerticalAlignment = VerticalAlignment.Center } } } };
+                Content = new DockPanel { Children = { Dk(new Border { Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, Child = icon }, Avalonia.Controls.Dock.Left), new TextBlock { Text = label, FontSize = 13, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap } } } };
             b.Click += (_, _) => FilesGo(target); if (target != PcPlace) DropTarget(b, target); return b;
         }
         TextBlock Head(string s) => new() { Text = s, FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = Muted, Margin = new Thickness(8, 10, 0, 4) };
@@ -495,7 +515,7 @@ public partial class MainWindow
                 foreach (var k in known) side.Children.Add(Side(k.Id, FolderIcon(16), k.Label, k.Path));
                 side.Children.Add(Sep());
                 side.Children.Add(Side("pc", Ico(Mdi.Monitor, 16, Brush.Parse("#4CC2FF")), "Dieser PC", PcPlace));
-                foreach (var dr in Files.Drives()) side.Children.Add(Side("drive-" + side.Children.Count, DriveIcon(16), $"{dr.Label} ({dr.Path.TrimEnd('\\', '/')})", dr.Path));
+                foreach (var dr in Files.Drives()) side.Children.Add(Side("drive-" + side.Children.Count, DriveIcon(16), DriveTitle(dr), dr.Path));
                 break;
         }
 
@@ -509,7 +529,7 @@ public partial class MainWindow
                 var used = dr.Total <= 0 ? 0 : 1 - dr.Free / (double)dr.Total;
                 var tile = new Button { Name = "fb-drive-" + wrap.Children.Count, Width = 260, Height = 70, Margin = new Thickness(0, 0, 10, 10), Padding = new Thickness(10, 6), Background = Brushes.Transparent, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(4), HorizontalContentAlignment = HorizontalAlignment.Left,
                     Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { DriveIcon(40), new StackPanel { Width = 190, Spacing = 3, Children = {
-                        new TextBlock { Text = _style == "windows" || _style == "trendo" ? $"{dr.Label} ({dr.Path.TrimEnd('\\', '/')})" : dr.Label, FontSize = 12.5, Foreground = Text, TextTrimming = TextTrimming.CharacterEllipsis },
+                        new TextBlock { Name = "fb-drive-title", Text = _style == "windows" || _style == "trendo" ? DriveTitle(dr) : dr.Label, FontSize = 12.5, Foreground = Text, TextWrapping = TextWrapping.Wrap },
                         new ProgressBar { Value = used * 100, Height = 12, MinHeight = 12, Foreground = used > 0.9 ? Brush.Parse("#C42B1C") : Accent, Background = Brush.Parse(light ? "#E6E6E6" : "#3A3A3A") },
                         new TextBlock { Text = $"{FileBrowser.SizeText(dr.Free)} frei von {FileBrowser.SizeText(dr.Total)}", FontSize = 11, Foreground = Muted } } } } } };
                 var p = dr.Path; tile.DoubleTapped += (_, _) => FilesGo(p); tile.Click += (_, _) => { if (_style is "mac" or "linux") FilesGo(p); };
@@ -674,13 +694,15 @@ public partial class MainWindow
                 var addrRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(6, 6, 6, 4), Children = {
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Children = { back, fwd, up, refresh } }, Pos(addr, 1), Pos(search, 2) } };
                 var cmd = new WrapPanel { Name = "fb-commands", Orientation = Orientation.Horizontal, ItemSpacing = 2, LineSpacing = 2, Margin = new Thickness(10, 2, 10, 6), Children = { // T-0754: bricht um statt abzuschneiden
-                    newBtn, new Border { Width = 1, Height = 22, Background = Edge, Margin = new Thickness(6, 0) }, cut, copy, paste, ren, del, undoBtn, redoBtn,
-                    new Border { Width = 1, Height = 22, Background = Edge, Margin = new Thickness(6, 0) }, sortBox, viewBtn, hidden, sysOpen } };
+                    newBtn, CmdSep(), cut, copy, paste, ren, del, CmdSep(), undoBtn, redoBtn, CmdSep(), sortBox, viewBtn, CmdSep(), hidden, sysOpen } };
                 top = new StackPanel { Background = Brush.Parse(_style == "windows" ? (light ? "#FFF3F3F3" : "#FF202020") : "#00000000"), Children = { addrRow, new Border { BorderBrush = Edge, BorderThickness = new Thickness(0, 1, 0, 1), Child = cmd } } };
                 var body = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { sideBox, Pos(area, 1) } };
                 return Frame(new DockPanel { Children = { DockTop(TabBar()), DockTop(top), DockBottom(status), body } });
             }
         }
+
+        // T-0816c (D10): Trenner zwischen den Befehlsgruppen (Neu | Bearbeiten | Verlauf | Ansicht | Weiteres)
+        Control CmdSep() => new Border { Name = "fb-cmd-sep", Width = 1, Height = 22, Background = Edge, Margin = new Thickness(Raster.A8, 0), VerticalAlignment = VerticalAlignment.Center };
 
         Control RenameBox(FileBrowser.Item it)
         {

@@ -654,9 +654,15 @@ public partial class MainWindow
             var caps = OsHeaderCaps(key);
             // Zurück zur vorigen Seite im Fenster (sonst in der weggefallenen Titelleiste)
             var backWin = WindowOfPage(key);
-            var hb = new Button { Name = "head-back", Content = "‹", FontSize = Schrift.Abschnitt, Width = 30, Height = 30, Padding = new Avalonia.Thickness(0, -3, 0, 0), Background = Brushes.Transparent, BorderThickness = new Avalonia.Thickness(0), CornerRadius = new Avalonia.CornerRadius(6),
+            // T-0816c (D12): schlichtes Chevron-Symbol ohne graue Fläche (wie Finder/Nautilus), auch in „Einfach“ ohne angehängtes Wort –
+            // das Wort steht im Hinweis und für Bildschirmleser
+            var hb = new Button { Name = "head-back", FontSize = Schrift.Abschnitt, Width = 30, Height = 30, Padding = new Avalonia.Thickness(0), Background = Brushes.Transparent, BorderThickness = new Avalonia.Thickness(0), CornerRadius = new Avalonia.CornerRadius(6),
                 Foreground = Text, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, IsEnabled = backWin?.CanGoBack ?? false, VerticalAlignment = VerticalAlignment.Center };
-            ToolTip.SetTip(hb, "Zurück"); hb.Click += (_, _) => { if (WindowOfPage(key) is { } bw) GoBack(bw.Id); };
+            var hbIcon = new Avalonia.Controls.Shapes.Path { Name = "head-back-icon", Data = Geometry.Parse(Mdi.ChevronLeft), Stretch = Stretch.Uniform, Width = 18, Height = 18, Fill = Text, Opacity = hb.IsEnabled ? 1 : 0.45 };
+            hb.Content = hbIcon;
+            hb.PropertyChanged += (_, e) => { if (e.Property == IsEnabledProperty) hbIcon.Opacity = hb.IsEnabled ? 1 : 0.45; };
+            foreach (var rk in new[] { "ButtonBackgroundDisabled", "ButtonBorderBrushDisabled" }) hb.Resources[rk] = Brushes.Transparent;
+            SimpleWords.Keep(hb); SimpleWords.Named(hb, "Zurück"); hb.Click += (_, _) => { if (WindowOfPage(key) is { } bw) GoBack(bw.Id); };
             // T-0816 (Gegenprüfung, KANN): ohne vorige Seite wie im System nur blass – kein grauer Kasten mit grauer Schrift (Fluent-Vorlage „deaktiviert“)
             hb.Styles.Add(new Avalonia.Styling.Style(x => x.OfType<Button>().Class(":disabled").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>())
                 { Setters = { new Avalonia.Styling.Setter(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Brushes.Transparent), new Avalonia.Styling.Setter(Avalonia.Controls.Presenters.ContentPresenter.ForegroundProperty, Muted) } });

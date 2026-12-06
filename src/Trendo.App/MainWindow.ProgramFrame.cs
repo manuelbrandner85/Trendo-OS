@@ -319,7 +319,7 @@ public partial class MainWindow
     /// <summary>G2: Symbol je Treffer-Art.</summary>
     static string PaletteIcon(string kind) => kind switch
     {
-        "Auf dieser Seite" => "▸", var p when p.StartsWith("Befehl im Programm") => "▸", "Studio öffnen" => "▦", "Seite öffnen" => "▤", "KI" => "✦", "Zuletzt benutzt" => "↺", var k when k.StartsWith("Claude") => "✳", _ => "•",
+        "Auf dieser Seite" => "▸", var p when p.StartsWith("Befehl im Programm") => "▸", "Studio öffnen" => "▦", "Seite öffnen" => "▤", "KI" => "◇", "Zuletzt benutzt" => "↺", var k when k.StartsWith("Claude") => "◇", _ => "•",
     };
 
     string PaletteRecentFile => Path.Combine(_core.DataRoot, "befehle-zuletzt.json");
@@ -418,7 +418,7 @@ public partial class MainWindow
                 new Border { Width = 92, Height = 92, CornerRadius = new CornerRadius(46), HorizontalAlignment = HorizontalAlignment.Center,
                     Background = new RadialGradientBrush { GradientStops = { new GradientStop(Color.Parse("#40D4AF37"), 0), new GradientStop(Color.Parse("#00D4AF37"), 1) } },
                     Child = TrendoIcons.Paths.ContainsKey(icon) ? new Viewbox { Width = 46, Height = 46, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = TrendoIcons.Icon(icon, 46, Accent) }
-                        : new TextBlock { Text = icon, FontSize = 42, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } },
+                        : GlyphIcons.Symbol(icon, 42, Accent) },
                 new TextBlock { Text = title, Foreground = Text, FontSize = 18, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center },
                 new TextBlock { Text = text, Foreground = Muted, FontSize = 13, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxWidth = 560, HorizontalAlignment = HorizontalAlignment.Center },
                 row,

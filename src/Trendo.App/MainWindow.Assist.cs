@@ -348,7 +348,7 @@ public partial class MainWindow
         for (var i = 0; i < r.Plan.Steps.Count; i++)
         {
             var st = i < r.StepState.Count ? r.StepState[i] : "offen";
-            var (icon, col) = st switch { "fertig" => ("✓", "#4ADE80"), "läuft" => ("◐", "#60A5FA"), "fehler" => ("✗", "#F87171"), "folgt" => ("⏵", "#FACC15"), _ => ("○", "#94A3B8") };
+            var (icon, col) = st switch { "fertig" => ("✓", "#4ADE80"), "läuft" => ("◐", "#60A5FA"), "fehler" => ("✗", "#F87171"), "folgt" => ("›", "#FACC15"), _ => ("○", "#94A3B8") };
             var s = r.Plan.Steps[i];
             // T-0779 (M4): Fachaktion mit Dokument-Vorschau und langem Wert (z. B. zwölf Fragen) – Kurzform, volle Fassung aufklappbar; sonst wie bisher der volle Text
             var shortOnly = StepShown(r.Target, s) != s.Text;

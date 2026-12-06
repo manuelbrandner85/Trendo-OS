@@ -27,12 +27,16 @@ public class DockLookUiTests
         return ms.ToArray();
     }
 
-    [AvaloniaFact(DisplayName = "Leiste: fotorealistische Bilder auf Glas-Kacheln für Dateien, Einstellungen, Papierkorb …; Blender/Unreal und Start behalten ihr Zeichen")]
+    // T-0816c (D3, Entscheidung des Nutzers 04.12.2026): Standard ist jetzt „Schlicht“ (Linien-Symbol auf Graphit). Die Foto-Kacheln
+    // bleiben vollständig erhalten und sind unter Einstellungen ▸ Aussehen ▸ „Symbole: Foto“ wählbar – genau das prüft dieser Test jetzt.
+    [AvaloniaFact(DisplayName = "Leiste: mit „Symbole: Foto“ fotorealistische Bilder auf Glas-Kacheln für Dateien, Einstellungen, Papierkorb …; Standard Schlicht ohne Foto")]
     public void Photo_tiles()
     {
         var (w, _, _) = Ui.Open();
         try
         {
+            Assert.False(w.Find<Button>("dock-files").GetLogicalDescendants().OfType<Image>().Any(), "Standard Schlicht zeigt noch ein Foto");
+            w.SetSymbolStyle("foto"); Dispatcher.UIThread.RunJobs();
             foreach (var id in new[] { "dock-files", "dock-settings", "dock-security", "dock-trash" })
                 Assert.True(w.Find<Button>(id).GetLogicalDescendants().OfType<Image>().Any(), "ohne Foto: " + id);
             Assert.NotNull(w.TryFind<Border>("dock-bar"));

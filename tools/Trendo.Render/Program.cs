@@ -104,6 +104,8 @@ if (Environment.GetEnvironmentVariable("TRENDO_PHONE_DEMO") is { Length: > 0 }) 
 var core = new TrendoCore(root, new InMemorySecretStore(), new NoopL());
 if (args.Length > 4) new UserSettings { Theme = args[4], SetupDone = true, Wallpaper = args.Length > 5 ? args[5] : "abendrot" }.Save(root);
 if (Environment.GetEnvironmentVariable("TRENDO_STYLE") is { Length: > 0 } stilWahl) { var us0 = UserSettings.Load(root); us0.SetupDone = true; us0.Style = stilWahl; us0.Save(root); } // Bedienstil (trendo, windows, mac, linux) zeigen
+if (Environment.GetEnvironmentVariable("TRENDO_SYMBOLE") is { Length: > 0 } symWahl) { var us1 = UserSettings.Load(root); us1.SetupDone = true; us1.Symbole = symWahl; us1.Save(root); } // T-0816c (D3): „schlicht“ oder „foto“
+if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_DESK"), out var deskN) && deskN > 0) { var us2 = UserSettings.Load(root); us2.SetupDone = true; us2.DesktopIcons = [.. StudioCatalog.ById.Keys.Where(StudioCatalog.InOverview).Take(deskN)]; us2.Save(root); } // T-0816c: Desktop-Kacheln zeigen
 if (Environment.GetEnvironmentVariable("TRENDO_DEMO_CASE") is not null)
 {
     var us = UserSettings.Load(root); us.SetupDone = true; us.ProjectsFolder = Path.Combine(root, "projekte"); us.Theme = args.Length > 4 ? args[4] : "dunkel"; us.Save(root);

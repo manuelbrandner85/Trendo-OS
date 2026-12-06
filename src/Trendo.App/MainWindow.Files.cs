@@ -131,18 +131,24 @@ public partial class MainWindow
         if (paths.Count == 0) { chip.IsVisible = false; chip.Child = null; return; }
         var first = paths[0]; var isDir = Directory.Exists(first);
         var ext = Path.GetExtension(first).ToLowerInvariant();
-        var icon = isDir ? "📁" : ext switch
+        // T-0816c (D3): einfarbiges Linien-Symbol je Dateiart statt farbiger Emoji
+        var icon = isDir ? Mdi.Folder : ext switch
         {
-            ".pdf" => "📕", ".docx" or ".odt" or ".txt" or ".md" => "📄", ".xlsx" or ".ods" or ".csv" => "📊", ".pptx" or ".odp" => "📽",
-            ".png" or ".jpg" or ".jpeg" or ".webp" or ".gif" or ".bmp" => "🖼", ".mp4" or ".mkv" or ".mov" or ".webm" or ".avi" => "🎬",
-            ".mp3" or ".wav" or ".flac" or ".ogg" or ".m4a" => "🎵", ".zip" or ".7z" or ".rar" => "🗜", ".stl" or ".obj" or ".glb" or ".gltf" or ".fbx" or ".blend" or ".3mf" => "🧊", _ => "📎",
+            ".pdf" or ".docx" or ".odt" or ".txt" or ".md" => Mdi.FileDocumentOutline, ".xlsx" or ".ods" or ".csv" => Mdi.ChartLine,
+            ".png" or ".jpg" or ".jpeg" or ".webp" or ".gif" or ".bmp" => Mdi.Image,
+            ".stl" or ".obj" or ".glb" or ".gltf" or ".fbx" or ".blend" or ".3mf" => Mdi.CubeOutline, _ => Mdi.FileDocument,
         };
+        var glyph = isDir ? null : ext switch
+        {
+            ".pptx" or ".odp" => "📽", ".mp4" or ".mkv" or ".mov" or ".webm" or ".avi" => "🎬", ".mp3" or ".wav" or ".flac" or ".ogg" or ".m4a" => "🎵", ".zip" or ".7z" or ".rar" => "🗜", _ => null,
+        };
+        Control Sym() => glyph is null ? Ico(icon, 16, CalmInk) : GlyphIcons.Symbol(glyph, 16, CalmInk);
         var size = isDir ? "Ordner" : FileSize(new FileInfo(first).Length);
         var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
         if (!isDir && ext is ".png" or ".jpg" or ".jpeg" or ".webp" or ".bmp" && new FileInfo(first).Length < 30_000_000)
             try { using var s = File.OpenRead(first); line.Children.Add(new Image { Source = Avalonia.Media.Imaging.Bitmap.DecodeToHeight(s, 28), Height = 28, MaxWidth = 48 }); }
-            catch (Exception e) when (e is IOException or ArgumentException or InvalidOperationException or NotSupportedException) { line.Children.Add(new TextBlock { Text = icon, FontSize = 16 }); }
-        else line.Children.Add(new TextBlock { Text = icon, FontSize = 16, VerticalAlignment = VerticalAlignment.Center });
+            catch (Exception e) when (e is IOException or ArgumentException or InvalidOperationException or NotSupportedException) { line.Children.Add(Sym()); }
+        else line.Children.Add(Sym());
         var name = Path.GetFileName(first.TrimEnd(Path.DirectorySeparatorChar));
         line.Children.Add(new TextBlock { Text = paths.Count > 1 ? $"{name} und {paths.Count - 1} weitere" : name, Foreground = Text, FontSize = 12, MaxWidth = 220, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
         line.Children.Add(new TextBlock { Text = size, Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center });

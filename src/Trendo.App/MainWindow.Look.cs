@@ -3,7 +3,9 @@ using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Avalonia.Media.Immutable;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
@@ -47,6 +49,9 @@ public sealed partial class MainWindow
     /// <summary>T-0700: aktuelle Akzentfarbe (für Tests: in jedem Bedienstil Gold).</summary>
     internal static Color AccentColorNow => Accent is ISolidColorBrush a ? a.Color : default;
     private string _settingsSection = "aussehen";
+    private bool _settingsOrderOpen;
+    /// <summary>T-0816c: Stelle der Einstellungsseite, die nach einem Neuaufbau wiederhergestellt wird (z. B. nach „Symbole: Foto“).</summary>
+    private double? _settingsKeepY;
     /// <summary>Nur für den direkten Neuaufbau: die nächste Instanz öffnet denselben Abschnitt. Sonst immer „Aussehen“.</summary>
     private static string? _reopenSection;
     /// <summary>Farbe je Design: im hellen Design die helle Variante.</summary>
@@ -318,27 +323,46 @@ public sealed partial class MainWindow
     // ---------- Einstellungen ----------
     private Control SettingsView()
     {
-        var sections = new StackPanel { Spacing = 12 };
-        Control Section(string id, string title, Control body) => new StackPanel { Name = "settings-section-" + id, Spacing = 6, IsVisible = _settingsSection == id, Children = { H(title, 15), body } };
+        // T-0816c (D11, freigegeben 04.12.2026): alle Abschnitte untereinander auf einer scrollbaren Seite (wie Windows 11), oben Sprungmarken.
+        // Früher war immer nur ein Abschnitt sichtbar – Einstellungen „verschwanden“ hinter der inneren Liste.
+        var sections = new StackPanel { Name = "settings-sections", Spacing = Raster.A24 };
+        Control Section(string id, string title, Control body) => new StackPanel { Name = "settings-section-" + id, Spacing = Raster.A8, Children = {
+            new TextBlock { Text = title, FontSize = Schrift.Zwischentitel, FontWeight = FontWeight.SemiBold, Foreground = Text }, body } };
 
         var styles = new WrapPanel { Name = "settings-styles" };
         foreach (var (id, label, hint) in new[] { ("trendo", "Trendo", "Trendo-Desktop mit Gold, Seitenspalten und Dock"), ("windows", "Wie Windows 11", "Taskleiste unten mittig, Startmenü, Widgets"), ("mac", "Wie macOS", "Menüleiste oben, Dock, Launchpad, Spotlight"), ("linux", "Wie Linux (GNOME)", "Leiste oben, Aktivitäten-Übersicht, Dash") })
         {
             var on = _settings.Style == id;
-            var b = new Button { Name = "style-" + id, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1),
-                Content = new StackPanel { Children = { new TextBlock { Text = (on ? "• " : "") + label, FontWeight = FontWeight.SemiBold, Foreground = on ? OnAccent : Text }, new TextBlock { Text = hint, FontSize = Schrift.Hilfe, Foreground = on ? OnAccent : Muted } } } };
-            var sid = id; b.Click += (_, _) => { _settings.Style = sid; SaveSettings(); ApplyTheme(_settings); _core.Audit.Append(Principal.LocalOwner.Name, "look.style", sid); Reopen("settings"); };
+            var b = new Button { Name = "style-" + id, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10),
+                Content = new StackPanel { Children = { new TextBlock { Text = label, FontWeight = FontWeight.SemiBold, Foreground = Text }, new TextBlock { Text = hint, FontSize = Schrift.Hilfe, Foreground = Muted } } } };
+            Picked(b, on, label);
+            var sid = id; b.Click += (_, _) => { _settings.Style = sid; SaveSettings(); ApplyTheme(_settings); _core.Audit.Append(Principal.LocalOwner.Name, "look.style", sid); _settingsSection = "aussehen"; Reopen("settings"); };
             styles.Children.Add(b);
         }
         var themes = new WrapPanel();
         foreach (var (id, label) in new[] { ("dunkel", "Dunkel Premium"), ("hell", "Hell"), ("system", "Wie Windows (hell/dunkel)"), ("kontrast", "Hoher Kontrast") })
         {
             var on = _settings.Theme == id;
-            var b = new Button { Name = "theme-" + id, Content = (on ? "• " : "") + label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
-            b.Click += (_, _) => { _settings.Theme = id; Reopen("settings"); };
+            var b = new Button { Name = "theme-" + id, Content = label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10) };
+            Picked(b, on, label);
+            b.Click += (_, _) => { _settings.Theme = id; _settingsSection = "aussehen"; Reopen("settings"); };
             themes.Children.Add(b);
         }
+        // T-0816c (D3, freigegeben 04.12.2026): Symbole in Leiste und Desktop-Kacheln – „Schlicht“ (Standard) oder die bisherigen Foto-Symbole.
+        // Die Wahl wird gespeichert und wirkt sofort, ohne Neustart.
+        var symbols = new WrapPanel { Name = "settings-symbols" };
+        foreach (var (id, label, hint) in new[] { ("schlicht", "Schlicht", "Einfarbige Linien-Symbole auf ruhiger Kachel, Gold nur für Aktiv"), ("foto", "Foto", "Die bisherigen farbigen Foto-Symbole") })
+        {
+            var on = FotoSymbole == (id == "foto");
+            var b = new Button { Name = "symbols-" + id, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10),
+                Content = new StackPanel { Children = { new TextBlock { Text = label, FontWeight = FontWeight.SemiBold, Foreground = Text }, new TextBlock { Text = hint, FontSize = Schrift.Hilfe, Foreground = Muted } } } };
+            Picked(b, on, "Symbole: " + label);
+            ToolTip.SetTip(b, hint);
+            var sid = id; b.Click += (_, _) => { _settingsSection = "aussehen"; _settingsKeepY = b.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault()?.Offset.Y; SetSymbolStyle(sid); Show("settings"); };
+            symbols.Children.Add(b);
+        }
         sections.Children.Add(Section("aussehen", "Aussehen", new StackPanel { Spacing = 6, Children = { themes,
+            H("Symbole", 13), P("Symbole in der Leiste und auf dem Startbildschirm.", null, 11.5), symbols,
             H("Bedienstil", 13), P("Ganze Oberfläche wie gewohnt: Desktop, Leisten, Startmenü, Fenster und Farben wie Windows 11, macOS oder Linux (GNOME) – alle Trendo-Funktionen bleiben erreichbar. Statt fremder Logos steht das Trendo-Logo.", null, 11.5), styles } }));
 
         var colors = new WrapPanel();
@@ -348,11 +372,11 @@ public sealed partial class MainWindow
                 Foreground = Brush.Parse(Trendo.Core.Sys.A11y.TextOn(id)), // D2: Fokus- und Hover-Schrift der Farbfläche passend gemessen (kein Inhalt, aber Vorlage)
                 BorderBrush = Brushes.White, BorderThickness = new Thickness(!_settings.AccentFromWallpaper && _settings.Accent == id ? 3 : 0) };
             ToolTip.SetTip(b, label); Avalonia.Automation.AutomationProperties.SetName(b, "Akzentfarbe " + label);
-            b.Click += (_, _) => { _settings.Accent = id; _settings.AccentFromWallpaper = false; Reopen("settings"); };
+            b.Click += (_, _) => { _settingsSection = "farbe"; _settings.Accent = id; _settings.AccentFromWallpaper = false; Reopen("settings"); };
             colors.Children.Add(b);
         }
         var auto = new CheckBox { Name = "accent-auto", Content = "Farbe passend zum Hintergrund wählen", IsChecked = _settings.AccentFromWallpaper, Foreground = Text };
-        auto.IsCheckedChanged += (_, _) => { _settings.AccentFromWallpaper = auto.IsChecked == true; Reopen("settings"); };
+        auto.IsCheckedChanged += (_, _) => { _settingsSection = "farbe"; _settings.AccentFromWallpaper = auto.IsChecked == true; Reopen("settings"); };
         sections.Children.Add(Section("farbe", "Akzentfarbe", new StackPanel { Spacing = 6, Children = { colors, auto } }));
 
         var walls = new WrapPanel();
@@ -374,7 +398,8 @@ public sealed partial class MainWindow
         foreach (var (id, label) in new[] { ("auto", "Automatisch"), ("hoch", "Volle Effekte"), ("sparsam", "Sparsam (Raspberry Pi)") })
         {
             var on = _settings.PowerProfile == id;
-            var b = new Button { Name = "power-" + id, Content = (on ? "• " : "") + label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+            var b = new Button { Name = "power-" + id, Content = label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10) };
+            Picked(b, on, label);
             b.Click += (_, _) => { _settingsSection = "bedienung"; _settings.PowerProfile = id; Reopen("settings"); };
             power.Children.Add(b);
         }
@@ -384,7 +409,8 @@ public sealed partial class MainWindow
         foreach (var (v, label) in new[] { (1.0, "Normal"), (1.15, "Groß"), (1.3, "Sehr groß") })
         {
             var on = Math.Abs(_settings.UiScale - v) < 0.01;
-            var b = new Button { Name = "size-" + (int)(v * 100), Content = (on ? "• " : "") + label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+            var b = new Button { Name = "size-" + (int)(v * 100), Content = label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10) };
+            Picked(b, on, label);
             b.Click += (_, _) => { _settingsSection = "bedienung"; _settings.UiScale = v; SaveSettings(); Rescale?.Invoke(); Show("settings"); };
             sizes.Children.Add(b);
         }
@@ -392,7 +418,8 @@ public sealed partial class MainWindow
         foreach (var (id, label) in new[] { ("normal", "Normal"), ("kompakt", "Kompakt") })
         {
             var on = (_settings.Density ?? "normal") == id;
-            var b = new Button { Name = "density-" + id, Content = label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 6), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1) };
+            var b = new Button { Name = "density-" + id, Content = label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 6) };
+            Picked(b, on, label);
             b.Click += (_, _) => { _settingsSection = "bedienung"; _settings.Density = id; SaveSettings(); ApplyDensity(); Show("settings"); };
             density.Children.Add(b);
         }
@@ -409,26 +436,48 @@ public sealed partial class MainWindow
             cb.IsCheckedChanged += (_, _) => { SetTileShown(id, cb.IsChecked == true); SaveSettings(); };
             desk.Children.Add(cb);
         }
-        desk.Children.Add(P("Reihenfolge der Studio-Kacheln:", Text));
-        desk.Children.Add(OrderList("tile", FeaturedStudios.Select(f => (f.Id, StudioCatalog.NameOf(f.Id, f.Title))).ToList(), _settings.TileOrder, l => _settings.TileOrder = l));
-        desk.Children.Add(P("Reihenfolge im Dock:", Text));
-        desk.Children.Add(OrderList("dock", DockIds, _settings.DockOrder, l => _settings.DockOrder = l));
+        // T-0816c (D11): Seit alle Abschnitte auf einer Seite stehen, liegen die langen Reihenfolge-Listen in einem aufklappbaren Bereich –
+        // sonst wiederholt die Seite viele Programmnamen (u. a. „Einstellungen“). Der Zustand bleibt nach einer Änderung offen.
+        var order = new StackPanel { Spacing = 4 };
+        order.Children.Add(P("Reihenfolge der Studio-Kacheln:", Text));
+        order.Children.Add(OrderList("tile", FeaturedStudios.Select(f => (f.Id, StudioCatalog.NameOf(f.Id, f.Title))).ToList(), _settings.TileOrder, l => _settings.TileOrder = l));
+        order.Children.Add(P("Reihenfolge im Dock:", Text));
+        order.Children.Add(OrderList("dock", DockIds, _settings.DockOrder, l => _settings.DockOrder = l));
+        // ruhiger Aufklapp-Knopf statt Expander (dessen Fluent-Kopf ist eine dunkle Fläche, die nicht zur Seite passt)
+        const string orderLabel = "Reihenfolge von Kacheln und Dock ändern";
+        var orderToggle = new Button { Name = "settings-order", HorizontalAlignment = HorizontalAlignment.Left, Background = Brushes.Transparent, BorderBrush = Edge,
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Raster.EckeKlein), Padding = new Thickness(Raster.A12, Raster.A4 + 2), Margin = new Thickness(0, Raster.A8, 0, 0) };
+        void OrderState()
+        {
+            order.IsVisible = _settingsOrderOpen;
+            orderToggle.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Raster.A8, Children = {
+                new TextBlock { Text = orderLabel, Foreground = Text, FontSize = Schrift.Text, VerticalAlignment = VerticalAlignment.Center },
+                Ico(_settingsOrderOpen ? Mdi.ChevronUp : Mdi.ChevronDown, 14, Muted) } };
+            Avalonia.Automation.AutomationProperties.SetName(orderToggle, orderLabel + (_settingsOrderOpen ? " (aufgeklappt)" : " (zugeklappt)"));
+        }
+        OrderState();
+        orderToggle.Click += (_, _) => { _settingsOrderOpen = !_settingsOrderOpen; OrderState(); };
+        desk.Children.Add(orderToggle);
+        desk.Children.Add(order);
         var apply = new Button { Name = "btn-apply-desktop", Content = "Startbildschirm übernehmen", Background = Accent, Foreground = OnAccent, CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 6) };
         apply.Click += (_, _) => Reopen("start");
         desk.Children.Add(apply);
         sections.Children.Add(Section("start", "Startbildschirm anpassen", desk));
 
         sections.Children.Add(Section("mehr", "Mehr", new WrapPanel { Children = { Nav2("Zusatzprogramme", "components"), Nav2("Online-Dienste", "keys"), Nav2("Ersteinrichtung", "einrichtung"), Nav2("Systemcheck", "systemcheck") } }));
-        sections.Children.Add(new TextBlock { Text = $"Version {CrashLog.AppVersion()} · Trendo-Logo: eigener Entwurf · Hintergründe: KI-erstellt für Trendo OS", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap, IsVisible = _settingsSection == "mehr" });
+        sections.Children.Add(new TextBlock { Text = $"Version {CrashLog.AppVersion()} · Trendo-Logo: eigener Entwurf · Hintergründe: KI-erstellt für Trendo OS", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap });
 
         if (PinHinweisKarte() is { } pinHint) sections.Children.Insert(0, pinHint); // T-0713: über jedem Bereich sichtbar
-        var nav = new StackPanel { Spacing = 4 };
+        // T-0816c (D11): Sprungmarken statt innerer Liste – ein Klick bringt den Abschnitt in Sicht, alles bleibt auf derselben Seite.
+        // Die Namen settings-nav-<abschnitt> bleiben (Tastatur, Claude, Tests); die linke Spalte der Einstellungen bleibt unverändert.
+        var nav = new WrapPanel { Name = "settings-jump" };
         void NavItem(string id, string label, string icon)
         {
-            var on = _settingsSection == id;
-            var b = new Button { Name = "settings-nav-" + id, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 8), CornerRadius = new CornerRadius(10), Foreground = on ? OnAccent : Text, Background = on ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(on ? 0 : 1),
-                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Ico(icon, 16, on ? OnAccent : Text), new TextBlock { Text = label, Foreground = on ? OnAccent : Text, VerticalAlignment = VerticalAlignment.Center } } } };
-            b.Click += (_, _) => { _settingsSection = id; Show("settings"); };
+            var b = new Button { Name = "settings-nav-" + id, Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 5), CornerRadius = new CornerRadius(Raster.EckeKlein),
+                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { Ico(icon, 14, Text), new TextBlock { Text = label, Foreground = Text, VerticalAlignment = VerticalAlignment.Center } } } };
+            Picked(b, false, label); // Sprungmarken sind keine Auswahl – kein Goldrand
+            ToolTip.SetTip(b, "Zu „" + label + "“ springen");
+            b.Click += (_, _) => JumpToSettingsSection(id);
             nav.Children.Add(b);
         }
         NavItem("aussehen", "Aussehen", Mdi.Palette);
@@ -437,10 +486,61 @@ public sealed partial class MainWindow
         NavItem("bedienung", "Bedienung", Mdi.Tune);
         NavItem("start", "Startbildschirm", Mdi.Monitor);
         NavItem("mehr", "Weiteres", Mdi.Cog);
-        var navBox = new Border { Background = Brush.Parse(C("#33000000", "#CCFFFFFF")), BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(8), Child = nav };
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("200,*"), ColumnSpacing = 14 };
-        grid.Children.Add(navBox); Grid.SetColumn(sections, 1); grid.Children.Add(sections);
-        return Page("Einstellungen", grid);
+        var page = new StackPanel { Name = "settings-page", Spacing = Raster.A12, Children = { nav, sections } };
+        // nach dem Neuaufbau (z. B. nach einem Klick in „Bedienung“) wieder an derselben Stelle stehen
+        if (_settingsKeepY is { } keepY) { _settingsKeepY = null; _ui.Post(() => KeepSettingsOffset(keepY), DispatcherPriority.Loaded); }
+        else if (_settingsSection != "aussehen") { var target = _settingsSection; _ui.Post(() => { BringSettingsSection(target); _ui.Post(() => BringSettingsSection(target), DispatcherPriority.Background); }, DispatcherPriority.Loaded); } // zweiter Durchgang nach Dichte/Größe (Layout ändert sich nachträglich)
+        return Page("Einstellungen", page);
+    }
+
+    /// <summary>T-0816c (D11): springt auf der Einstellungsseite zum Abschnitt <paramref name="id"/> (aussehen, farbe, hintergrund, bedienung, start, mehr).</summary>
+    public void JumpToSettingsSection(string id)
+    {
+        _settingsSection = id;
+        if (CurrentView != "settings") { Show("settings"); return; }
+        BringSettingsSection(id);
+    }
+
+    void BringSettingsSection(string id)
+    {
+        if (ActivePageRoot?.GetLogicalDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "settings-section-" + id) is not { } sec) return;
+        // „Einfach“ blendet hintere Abschnitte hinter „Mehr anzeigen“ aus – Sprungmarke und Suche öffnen sie dann von selbst
+        if (!sec.IsVisible && !_pageMoreOpen.Contains("settings")) { _pageMoreOpen.Add("settings"); Show("settings"); return; }
+        var scroll = sec.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault();
+        if (scroll is null) { sec.BringIntoView(); return; }
+        // Abschnitt oben an den sichtbaren Bereich setzen (BringIntoView allein scrollt nur so weit, bis er unten gerade sichtbar ist)
+        if (sec.TranslatePoint(new Point(0, 0), scroll.Content as Visual ?? scroll) is { } at)
+            scroll.Offset = new Vector(scroll.Offset.X, Math.Max(0, Math.Min(at.Y - Raster.A8, scroll.Extent.Height - scroll.Viewport.Height)));
+        else sec.BringIntoView();
+    }
+
+    void KeepSettingsOffset(double y)
+    {
+        if (ActivePageRoot?.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "settings-sections") is not { } secs) return;
+        if (secs.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault() is not { } scroll) return;
+        scroll.UpdateLayout();
+        scroll.Offset = new Vector(scroll.Offset.X, Math.Max(0, Math.Min(y, scroll.Extent.Height - scroll.Viewport.Height)));
+    }
+
+    /// <summary>T-0816c (D11, freigegeben 04.12.2026): gewählte Karte mit goldenem Rand (2 px) statt Goldfläche – die Schrift bleibt in der
+    /// normalen Textfarbe (Kontrast wie überall auf der Seite, mindestens 4,5 : 1). Bildschirmleser hören „gewählt“.</summary>
+    void Picked(Button b, bool on, string label)
+    {
+        b.Background = Brushes.Transparent; b.Foreground = Text;
+        b.BorderBrush = on ? PickedRim() : Edge; b.BorderThickness = new Thickness(on ? 2 : 1);
+        if (label.Length > 0) Avalonia.Automation.AutomationProperties.SetName(b, on ? label + " (gewählt)" : label);
+        if (on) b.Classes.Add("picked"); else b.Classes.Remove("picked");
+    }
+
+    /// <summary>Randfarbe der gewählten Karte: die Akzentfarbe, im hellen Modus so weit abgedunkelt, dass sie auf hellen Flächen (bis Weiß)
+    /// mindestens 3 : 1 erreicht (WCAG 1.4.11) – z. B. Gold #B8901C auf #F9F9F9 nur 2,8 : 1.</summary>
+    IBrush PickedRim()
+    {
+        if (!ThemeIsLight || Accent is not ISolidColorBrush { Color: var c }) return Accent;
+        static string Hex(Color x) => $"#{x.R:X2}{x.G:X2}{x.B:X2}";
+        for (var i = 0; i < 16 && Trendo.Core.Sys.A11y.Contrast(Hex(c), "#FFFFFF") < 3.2; i++)
+            c = Color.FromRgb((byte)(c.R * 0.9), (byte)(c.G * 0.9), (byte)(c.B * 0.9));
+        return new ImmutableSolidColorBrush(c);
     }
 
     private static readonly List<(string Id, string Label)> DockIds =
@@ -454,7 +554,7 @@ public sealed partial class MainWindow
         foreach (var id in cur)
         {
             var label = items.First(x => x.Id == id).Label;
-            Button Arrow(string t, int d) { var b = new Button { Name = $"{prefix}-{id}-{(d < 0 ? "vor" : "zurueck")}", Content = t, Padding = new Thickness(5, 0), FontSize = Schrift.Hilfe }; b.Click += (_, _) => { set(UserSettings.Move(cur, id, d)); SaveSettings(); Show("settings"); }; return SimpleWords.Named(b, d < 0 ? "Nach vorn" : "Nach hinten"); }
+            Button Arrow(string t, int d) { var b = new Button { Name = $"{prefix}-{id}-{(d < 0 ? "vor" : "zurueck")}", Content = t, Padding = new Thickness(5, 0), FontSize = Schrift.Hilfe }; b.Click += (_, _) => { set(UserSettings.Move(cur, id, d)); SaveSettings(); _settingsOrderOpen = true; _settingsSection = "start"; Show("settings"); }; return SimpleWords.Named(b, d < 0 ? "Nach vorn" : "Nach hinten"); }
             wrap.Children.Add(new Border { Background = Brush.Parse("#22FFFFFF"), CornerRadius = new CornerRadius(8), Padding = new Thickness(6, 3), Margin = new Thickness(0, 0, 6, 6),
                 Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Arrow("◀", -1), new TextBlock { Text = label, Foreground = Text, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center }, Arrow("▶", 1) } } });
         }

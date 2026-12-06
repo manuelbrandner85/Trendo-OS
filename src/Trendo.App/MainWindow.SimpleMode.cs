@@ -258,6 +258,8 @@ public partial class MainWindow
         var toggle = new Button { Name = "page-more", Content = open ? "Weniger anzeigen" : MoreLabel(rest, extra), HorizontalAlignment = HorizontalAlignment.Center, Padding = new Thickness(18, 7), CornerRadius = new CornerRadius(10), Foreground = Text, Background = Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(1), Margin = new Thickness(0, 6) };
         toggle.Click += (_, _) => { if (!_pageMoreOpen.Remove(view)) _pageMoreOpen.Add(view); Show(view); };
         main.Children.Insert(cut, toggle);
-        if (!open) foreach (var c in rest) main.Children.Remove(c);
+        // T-0816c (D11): Die Einstellungen sind eine Seite mit Sprungmarken – dort bleiben die weiteren Abschnitte im Baum und werden nur
+        // ausgeblendet, damit Sprungmarke und Suche sie finden und „Mehr anzeigen“ von selbst öffnen können.
+        if (!open) foreach (var c in rest) { if (view == "settings") c.IsVisible = false; else main.Children.Remove(c); }
     }
 }

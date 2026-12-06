@@ -334,7 +334,7 @@ public partial class MainWindow
         tlGrip.DragCompleted += (_, _) => SavePaneWidth("schnitt/zeitleiste", g.RowDefinitions[3].ActualHeight);
         Grid.SetRow(tlGrip, 2); g.Children.Add(tlGrip);
         // T-0695: Vollbild-Knopf oben rechts in der Vorschau (wie in Schnittprogrammen), Taste F
-        var full = new Button { Name = "ve-tp-full", Content = "⛶ Vollbild", FontSize = 12, Padding = new Thickness(8, 3), Background = Brush.Parse("#99000000"), Foreground = Text, BorderThickness = new Thickness(0),
+        var full = new Button { Name = "ve-tp-full", Content = "Vollbild" /* T-0816c (D3): Wort statt Emoji-Zeichen */, FontSize = 12, Padding = new Thickness(8, 3), Background = Brush.Parse("#99000000"), Foreground = Text, BorderThickness = new Thickness(0),
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 4, 4, 0) };
         ToolTip.SetTip(full, "Vorschau als Vollbild (F) – F oder Esc kehrt zurück"); full.Click += (_, _) => ProgramRun(VK, () => EditToggleFullscreen(d));
         g.Children.Add(new Border { Background = Brush.Parse("#05070C"), CornerRadius = new CornerRadius(10), Padding = new Thickness(6), Child = new Grid { Children = { view, full } }, MinHeight = 90 });

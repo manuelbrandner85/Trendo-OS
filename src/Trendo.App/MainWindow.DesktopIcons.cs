@@ -66,6 +66,16 @@ public partial class MainWindow
                     Child = new Border { Margin = new Thickness(0, 0, 0, label ? 32 : 0), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = WebAppTile(wa, iconSize * 1.2) } };
             return WebAppFace(wa, iconSize * 1.3);
         }
+        // T-0816c (D3): „Schlicht“ (Standard) – Linien-Symbol hellgrau auf ruhiger Graphitfläche, kein Foto, kein Verlauf. Web-Apps behalten ihr Original-Zeichen (oben).
+        if (!FotoSymbole)
+        {
+            var mod = id.StartsWith("page:", StringComparison.Ordinal) ? SystemModules.FirstOrDefault(x => "page:" + x.Key == id) : default;
+            var glyph = mod.Key is not null ? Ico(mod.Icon, iconSize, CalmInk) : CalmGlyph(id, iconSize);
+            glyph.HorizontalAlignment = label ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+            glyph.VerticalAlignment = label ? VerticalAlignment.Top : VerticalAlignment.Center;
+            if (label) glyph.Margin = new Thickness(10, 10, 0, 0);
+            return new Border { Name = "desk-face-schlicht", Background = GraphiteTile, Child = glyph };
+        }
         if (id.StartsWith("page:", StringComparison.Ordinal) && SystemModules.FirstOrDefault(m => "page:" + m.Key == id) is { Key: not null } m)
             return new Border { Background = new RadialGradientBrush { GradientStops = { new GradientStop(Color.Parse("#2B4C86"), 0), new GradientStop(Color.Parse("#262626"), 1) } },
                 Child = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 4, Children = { Chip(m.Icon, m.C1, m.C2, iconSize * 1.4, 0.58) } } };
@@ -104,10 +114,12 @@ public partial class MainWindow
         {
             var (title, sub) = DeskIconInfo(id)!.Value;
             var module = id.StartsWith("page:", StringComparison.Ordinal);
-            var face = new Grid { Children = { DeskIconFace(id, true) } };
-            face.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(8, 0, 6, 6), Children = {
-                new TextBlock { Text = title, Foreground = Brushes.White, FontSize = 11.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = sub, Foreground = Brush.Parse("#C9D6EA"), FontSize = 9.5, TextTrimming = TextTrimming.CharacterEllipsis } } });
+            var face = new Grid { Children = { DeskIconFace(id, true, FotoSymbole ? 30 : 22) } };
+            // T-0816c (D3): auf der Graphitfläche („Schlicht“) Schrift in Seitenfarben – über Fotos bleibt sie hell (Lesbarkeit über dem Bild)
+            var photoFace = FotoSymbole || id.StartsWith("app:", StringComparison.Ordinal);
+            face.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10, 0, 6, 6), Children = {
+                new TextBlock { Text = title, Foreground = photoFace ? Brushes.White : Text, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Text = sub, Foreground = photoFace ? Brush.Parse("#C9D6EA") : Muted, FontSize = Schrift.Hilfe, TextTrimming = TextTrimming.CharacterEllipsis } } });
             var webApp = id.StartsWith("app:", StringComparison.Ordinal);
             var t = new Button { Name = module ? "module-" + id[5..] : webApp ? "app-" + id[4..] : "tile-" + id, Width = 150, Height = 84, Margin = new Thickness(4), Padding = new Thickness(0),
                 HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch, CornerRadius = new CornerRadius(10), ClipToBounds = true,

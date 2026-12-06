@@ -212,6 +212,17 @@ public partial class MainWindow
         if (_style is "mac" or "linux") { title.TextAlignment = TextAlignment.Center; title.HorizontalAlignment = HorizontalAlignment.Center; }
         // Zurück-Knopf in jedem Fenster (Wunsch 01.11.2026): vorige Seite im selben Fenster, auch mit Alt+← oder der Zurück-Taste der Maus
         var back = Cap("win-back", "←", "Zurück", () => GoBack(id)); back.Margin = new Thickness(6, 0, 0, 0); back.Width = 34; back.FontSize = Schrift.Zwischentitel; back.IsEnabled = w.CanGoBack;
+        // T-0816c (D12): ohne vorige Seite nur blass – kein grauer Kasten (Fluent „deaktiviert“). Mac/GNOME: schlichtes Chevron wie Finder/Nautilus.
+        foreach (var rk in new[] { "ButtonBackgroundDisabled", "ButtonBorderBrushDisabled" }) back.Resources[rk] = Brushes.Transparent;
+        back.Styles.Add(new Avalonia.Styling.Style(x => Avalonia.Styling.Selectors.OfType<Avalonia.Controls.Presenters.ContentPresenter>(Avalonia.Styling.Selectors.Template(Avalonia.Styling.Selectors.Class(Avalonia.Styling.Selectors.OfType<Button>(x), ":disabled"))))
+            { Setters = { new Avalonia.Styling.Setter(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Brushes.Transparent) } });
+        if (_style is "mac" or "linux")
+        {
+            var backIcon = new Avalonia.Controls.Shapes.Path { Name = "win-back-icon-" + id, Data = Geometry.Parse(Mdi.ChevronLeft), Stretch = Stretch.Uniform, Width = 18, Height = 18, Fill = Text, Opacity = back.IsEnabled ? 1 : 0.45 };
+            back.Content = backIcon; back.Width = 30;
+            back.PropertyChanged += (_, e) => { if (e.Property == IsEnabledProperty) backIcon.Opacity = back.IsEnabled ? 1 : 0.45; };
+            SimpleWords.Keep(back); SimpleWords.Named(back, "Zurück");
+        }
         _backButtons[id] = back;
         // T-0816b (D6): ist die KI-Zeile der Seite eingeklappt, holt dieser Knopf sie zurück (Symbol + Wort, mit Tastatur erreichbar)
         var kiBtn = new Button { Name = "win-ki-" + id, IsVisible = false, Height = Raster.KnopfKlein, Padding = new Thickness(Raster.A8, 0), Margin = new Thickness(0, 0, Raster.A8, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(Raster.EckeKlein),

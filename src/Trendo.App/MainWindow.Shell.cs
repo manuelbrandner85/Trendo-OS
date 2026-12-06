@@ -513,12 +513,14 @@ public partial class MainWindow
             foreach (var p in list)
             {
                 var face = new Grid { ClipToBounds = true };
-                if (StudioPicture(pics[i++ % pics.Length]) is { } pic) face.Children.Add(new Image { Source = pic, Stretch = Stretch.UniformToFill, Opacity = 0.85 });
-                face.Children.Add(new Border { Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0.2, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                var foto = FotoSymbole; // T-0816c (D3): „Schlicht“ – Ordner-Symbol auf Graphit statt Foto mit Verlauf
+                if (!foto) { face.Children.Add(new Border { Background = GraphiteTile }); face.Children.Add(new Border { Margin = new Thickness(10, 10, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Child = Ico(Mdi.Folder, 20, CalmInk) }); i++; }
+                else if (StudioPicture(pics[i++ % pics.Length]) is { } pic) face.Children.Add(new Image { Source = pic, Stretch = Stretch.UniformToFill, Opacity = 0.85 });
+                if (foto) face.Children.Add(new Border { Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0.2, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
                     GradientStops = { new GradientStop(Color.Parse("#00040A18"), 0), new GradientStop(Color.Parse("#F0040A18"), 1) } } });
                 face.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10, 0, 8, 8), Children = {
-                    new TextBlock { Text = p.Name, Foreground = Brushes.White, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
-                    new TextBlock { Text = $"Angelegt {p.CreatedAt:dd.MM.yyyy}", Foreground = Brush.Parse("#C9D6EA"), FontSize = Schrift.Hilfe } } });
+                    new TextBlock { Text = p.Name, Foreground = foto ? Brushes.White : Text, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
+                    new TextBlock { Text = $"Angelegt {p.CreatedAt:dd.MM.yyyy}", Foreground = foto ? Brush.Parse("#C9D6EA") : Muted, FontSize = Schrift.Hilfe } } });
                 var card = new Button { Name = "project-open-" + p.Id, Width = 176, Height = 84, Padding = new Thickness(0), CornerRadius = new CornerRadius(8), ClipToBounds = true, Background = Brushes.Transparent,
                     BorderBrush = Edge, BorderThickness = new Thickness(1), HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch, Content = face };
                 ToolTip.SetTip(card, "Projekte öffnen"); Avalonia.Automation.AutomationProperties.SetName(card, $"{p.Name} öffnen");

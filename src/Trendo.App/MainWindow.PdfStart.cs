@@ -52,7 +52,7 @@ public partial class MainWindow
         foreach (var (icon, name, what) in new[] { ("🔍", "Suchen", "Text in allen Seiten finden"), ("🖍", "Markieren", "Stellen hervorheben, Notizen anheften"), ("🗂", "Seiten ordnen", "drehen, löschen, verschieben, leere Seite einfügen"),
             ("📋", "Text kopieren", "den Text einer Seite übernehmen"), ("🔒", "Geschützte PDFs", "mit Passwort öffnen"), ("➕", "Neue leere PDF", "zum Ausfüllen und Ergänzen") })
             tools.Children.Add(new Border { Background = Brush.Parse("#10FFFFFF"), CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 7), Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = {
-                new TextBlock { Text = icon, FontSize = 18, VerticalAlignment = VerticalAlignment.Center }, new StackPanel { MaxWidth = 205, Children = { new TextBlock { Text = name, Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold }, new TextBlock { Text = what, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap } } } } } });
+                GlyphIcons.Symbol(icon, 18, Text), new StackPanel { MaxWidth = 205, Children = { new TextBlock { Text = name, Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold }, new TextBlock { Text = what, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap } } } } } });
         return new Grid { Name = "pdf-start", ColumnDefinitions = new ColumnDefinitions("300,14,*,14,280"), Margin = new Thickness(0, 6, 0, 0), Children = {
             Card(new ScrollViewer { Content = left }), Pos(center, 2), Pos(Card(tools), 4) } };
     }

@@ -51,7 +51,79 @@ public static class GlyphIcons
         ["⬇"] = G("M11,4H13V15.2L17.6,10.6L19,12L12,19L5,12L6.4,10.6L11,15.2Z", "Herunterladen"), ["⬆"] = G("M13,20H11V8.8L6.4,13.4L5,12L12,5L19,12L17.6,13.4L13,8.8Z", "Hochladen"),
         ["⏏"] = G("M12,5L5,14H19ZM5,16H19V19H5Z", "Auswerfen"),
         ["●"] = G("M12,6A6,6 0 1,0 12,18A6,6 0 1,0 12,6Z", ""), ["⏺"] = G("M12,6A6,6 0 1,0 12,18A6,6 0 1,0 12,6Z", "Aufnahme"),
+        // T-0816c (D3, freigegeben 04.12.2026): die häufigsten farbigen Emoji, die allein als Knopf- oder Kachelsymbol stehen, werden ebenfalls
+        // einfarbige Linien-Symbole (eigene schlichte Formen im 24er-Raster bzw. die vorhandenen MDI-Formen). Nutzerinhalte (Chat, Emoji-Auswahl,
+        // Avatare, Medien-Kategorien) sind keine Knopfsymbole und bleiben unberührt.
+        ["📄"] = G(DocPath, "Dokument"), ["📕"] = G(DocPath, "Dokument"), ["📖"] = G("M3,5C5,4 8,4 11,6V20C8,18 5,18 3,19ZM21,5C19,4 16,4 13,6V20C16,18 19,18 21,19Z", "Lesen"),
+        ["🔒"] = G("M12,2A5,5 0 0,0 7,7V10H5V22H19V10H17V7A5,5 0 0,0 12,2ZM12,4A3,3 0 0,1 15,7V10H9V7A3,3 0 0,1 12,4ZM11,14H13V18H11Z", "Gesperrt"),
+        ["🔓"] = G("M5,10H19V22H5ZM11,14V18H13V14ZM7,7A5,5 0 0,1 17,7H15A3,3 0 0,0 9,7V10H7Z", "Entsperrt"),
+        ["🖼"] = G(PicturePath, "Bild"), ["♪"] = G(NotePath, "Musik"), ["♫"] = G(NotePath, "Musik"), ["🎵"] = G(NotePath, "Musik"),
+        ["⛶"] = G("M3,3H9V5H5V9H3ZM15,3H21V9H19V5H15ZM3,15H5V19H9V21H3ZM19,15H21V21H15V19H19Z", "Vollbild"),
+        ["👁"] = G("M12,5C7,5 3,8.5 1.5,12C3,15.5 7,19 12,19C17,19 21,15.5 22.5,12C21,8.5 17,5 12,5ZM12,7C15.6,7 18.6,9.2 20.3,12C18.6,14.8 15.6,17 12,17C8.4,17 5.4,14.8 3.7,12C5.4,9.2 8.4,7 12,7ZM12,9A3,3 0 1,0 12,15A3,3 0 1,0 12,9Z", "Ansehen"),
+        ["📎"] = G("M16.5,6V17.5A4,4 0 0,1 8.5,17.5V5A2.5,2.5 0 0,1 13.5,5V15.5A1,1 0 0,1 11.5,15.5V6H10V15.5A2.5,2.5 0 0,0 15,15.5V5A4,4 0 0,0 7,5V17.5A5.5,5.5 0 0,0 18,17.5V6Z", "Anhängen"),
+        ["✳"] = G(Mdi.StarFourPoints, "KI"), ["✨"] = G(Mdi.StarFourPoints, "KI"), ["✦"] = G(Mdi.StarFourPoints, "KI"),
+        ["🎨"] = G(Mdi.Palette, "Farben"),
+        ["📋"] = G("M9,2H15V4H19V22H5V4H9ZM7,6V20H17V6H15V8H9V6Z", "Einfügen"),
+        ["📅"] = G("M7,2H9V4H15V2H17V4H20V21H4V4H7ZM6,9V19H18V9ZM8,11H11V14H8Z", "Kalender"),
+        ["📺"] = G("M3,5H21V18H3ZM5,7V16H19V7ZM8,20H16V22H8Z", "Fernsehen"),
+        ["💬"] = G("M4,3H20V17H8L4,21ZM6,5V16.2L7.2,15H18V5Z", "Nachricht"),
+        ["⏱"] = G(ClockPath, "Zeit"), ["⏰"] = G(ClockPath, "Wecker"), ["🕘"] = G(ClockPath, "Zuletzt benutzt"),
+        ["🖥"] = G("M2,4H22V17H14V19H17V21H7V19H10V17H2ZM4,6V15H20V6Z", "Bildschirm"),
+        ["⚡"] = G("M11,2L4,14H11L9,22L20,9H13L15,2Z", "Schnell"),
+        ["📊"] = G("M4,20V10H8V20ZM10,20V4H14V20ZM16,20V13H20V20Z", "Diagramm"), ["📈"] = G(Mdi.ChartLine, "Verlauf"),
+        ["🗜"] = G("M3,4H21V8H3ZM4,9H20V20H4ZM6,11V18H18V11ZM10,12H14V14H10Z", "Archiv"),
+        ["🔁"] = G("M17.7,6.3A8,8 0 1,0 19.7,14H17.6A6,6 0 1,1 16.2,7.8L13,11H20V4Z", "Wiederholen"),
+        ["🎮"] = G(Mdi.GamepadVariant, "Spiel"),
+        ["🎬"] = G(FilmPath, "Film"), ["🎞"] = G(FilmPath, "Film"),
+        ["🌐"] = G(Mdi.Web, "Internet"),
+        ["🖨"] = G("M7,3H17V8H7ZM4,9H20V17H17V21H7V17H4ZM9,14V19H15V14Z", "Drucken"),
+        ["🔧"] = G(Mdi.Tools, "Werkzeuge"), ["🛡"] = G(Mdi.ShieldCheck, "Schutz"),
+        ["📽"] = G("M3,4H21V6H20V15H13V17.6L16,20.6L14.6,22L12,19.4L9.4,22L8,20.6L11,17.6V15H4V6H3ZM6,6V13H18V6Z", "Präsentation"),
+        ["👤"] = G(Mdi.AccountCircleOutline, "Person"), ["🎚"] = G(Mdi.Tune, "Regler"),
+        ["🔎"] = G("M9.5,3A6.5,6.5 0 0,1 14.8,13.3L20.6,19.1L19.1,20.6L13.3,14.8A6.5,6.5 0 1,1 9.5,3ZM9.5,5A4.5,4.5 0 1,0 9.5,14A4.5,4.5 0 1,0 9.5,5Z", "Suchen"),
+        ["📥"] = G("M11,4H13V15.2L17.6,10.6L19,12L12,19L5,12L6.4,10.6L11,15.2Z", "Herunterladen"),
+        ["🎙"] = G("M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2ZM5,11H7A5,5 0 0,0 17,11H19A7,7 0 0,1 13,17.9V21H11V17.9A7,7 0 0,1 5,11Z", "Mikrofon"),
+        ["🤖"] = G(Mdi.Robot, "KI-Helfer"),
+        ["⏷"] = G("M7.4,8.6L12,13.2L16.6,8.6L18,10L12,16L6,10Z", "Aufklappen"),
+        ["🗂"] = G("M3,5H10L12,7H21V19H3Z", "Ordnen"), ["➕"] = G("M11,4H13V11H20V13H13V20H11V13H4V11H11Z", "Neu"),
+        ["🖍"] = G("M3,17.2V21H6.8L17.8,10L14,6.2ZM20.7,7.1A1,1 0 0,0 20.7,5.7L18.3,3.3A1,1 0 0,0 16.9,3.3L15.1,5.1L18.9,8.9Z", "Markieren"),
+        ["🔗"] = G("M10,7H7A5,5 0 0,0 7,17H10V15H7A3,3 0 0,1 7,9H10ZM14,7V9H17A3,3 0 0,1 17,15H14V17H17A5,5 0 0,0 17,7ZM8,11V13H16V11Z", "Link"),
+        ["☺"] = G("M12,2A10,10 0 1,0 12,22A10,10 0 1,0 12,2ZM12,4A8,8 0 1,1 12,20A8,8 0 1,1 12,4ZM8.5,8A1.5,1.5 0 1,0 8.5,11A1.5,1.5 0 1,0 8.5,8ZM15.5,8A1.5,1.5 0 1,0 15.5,11A1.5,1.5 0 1,0 15.5,8ZM7,14H9A3,3 0 0,0 15,14H17A5,5 0 0,1 7,14Z", "Freundlich"),
+        ["🎩"] = G("M7,3H17V15H7ZM2,16H22V19H2Z", "Förmlich"),
+        ["🔌"] = G("M9,2V7H7V12A5,5 0 0,0 11,16.9V22H13V16.9A5,5 0 0,0 17,12V7H15V2H13V7H11V2Z", "Stecker"),
+        ["💽"] = G("M3,6H21V18H3ZM5,8V16H19V8ZM15,11H17V13H15Z", "Laufwerk"),
+        ["❚❚"] = G("M6,5H10V19H6ZM14,5H18V19H14Z", "Pause"), ["➡"] = G(Mdi.ArrowRight, "Weiter"), ["➜"] = G(Mdi.ArrowRight, "Weiter"),
+        ["💧"] = G("M12,3C12,3 6,10 6,14A6,6 0 0,0 18,14C18,10 12,3 12,3Z", "Wasserzeichen"),
+        ["📇"] = G("M3,5H21V19H3ZM5,7V17H19V7ZM7,9H11V13H7ZM13,9H17V10.6H13ZM13,12H17V13.6H13Z", "Karte"),
+        ["🏷"] = G("M3,3H11L21,13L13,21L3,11ZM7,6A1.5,1.5 0 1,0 7,9A1.5,1.5 0 1,0 7,6Z", "Etikett"),
+        ["♿"] = G("M12,2A2,2 0 1,0 12,6A2,2 0 1,0 12,2ZM4,7H20V9H14V22H12V16H11V22H9V9H4Z", "Barrierefreiheit"),
+        ["❄"] = G(Mdi.Pin, "Fixieren"),
+        ["📍"] = G("M12,2A7,7 0 0,0 5,9C5,14 12,22 12,22C12,22 19,14 19,9A7,7 0 0,0 12,2ZM12,6.5A2.5,2.5 0 1,1 12,11.5A2.5,2.5 0 1,1 12,6.5Z", "Ort"),
+        ["📡"] = G(Mdi.Wifi, "Empfang"),
+        ["🚚"] = G("M3,6H15V15H3ZM15,9H19L22,12V15H15ZM6,15A2,2 0 1,0 6,19A2,2 0 1,0 6,15ZM18,15A2,2 0 1,0 18,19A2,2 0 1,0 18,15Z", "Lieferung"),
+        ["🧪"] = G("M9,2H15V4H14V9L19,19A2,2 0 0,1 17,22H7A2,2 0 0,1 5,19L10,9V4H9Z", "Test"),
+        ["🧩"] = G(Mdi.Apps, "Erweiterung"), ["🐙"] = G(Mdi.CodeBraces, "Quellcode"),
     };
+
+    const string DocPath = "M5,2H14L20,8V22H5ZM7,4V20H18V9H13V4ZM9,12H16V13.6H9ZM9,15.5H16V17.1H9Z";
+    const string PicturePath = "M3,4H21V20H3ZM5,6V18H19V6ZM6,17L10,12L13,15L15,13L18,17ZM15.5,8A1.5,1.5 0 1,0 15.5,11A1.5,1.5 0 1,0 15.5,8Z";
+    const string NotePath = "M12,3V13.6A4,4 0 1,0 14,17V7H18V3Z";
+    const string ClockPath = "M12,2A10,10 0 1,0 12,22A10,10 0 1,0 12,2ZM12,4A8,8 0 1,1 12,20A8,8 0 1,1 12,4ZM11,7V13L16,16L17,14.3L13,12V7Z";
+    const string FilmPath = "M3,5H21V19H3ZM5,7V9H7V7ZM17,7V9H19V7ZM5,11V13H7V11ZM17,11V13H19V11ZM5,15V17H7V15ZM17,15V17H19V15ZM9,7V17H15V7Z";
+
+    /// <summary>T-0816c (D3): Symbol zu einem Zeichen – ein einfarbiges Linien-Symbol, wenn es in <see cref="Map"/> steht, sonst das Zeichen selbst.
+    /// Mit <paramref name="owner"/> folgt die Farbe der Schriftfarbe des Knopfs (auch beim Überfahren und im Hell-Thema).</summary>
+    public static Control Symbol(string glyph, double size, IBrush? fill = null, Avalonia.Controls.Primitives.TemplatedControl? owner = null)
+    {
+        if (!Map.TryGetValue(glyph.Replace("️", "").Trim(), out var g))
+            return new TextBlock { Text = glyph, FontSize = size, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Foreground = fill };
+        var p = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse(g.Path), Stretch = Stretch.Uniform, Width = size, Height = size,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        if (owner is not null) p[!Shape.FillProperty] = owner[!Avalonia.Controls.Primitives.TemplatedControl.ForegroundProperty];
+        else p.Fill = fill ?? Brushes.Gray;
+        AutomationProperties.SetName(p, g.Name);
+        return p;
+    }
 
     /// <summary>T-0700: Ausrichtungs-Symbole (vier Zeilen, je nach Ausrichtung eingerückt) – statt Dreiecken, die nach „Abspielen“ oder „Zurück“ aussehen.</summary>
     public static readonly IReadOnlyDictionary<string, string> AlignPaths = new Dictionary<string, string>

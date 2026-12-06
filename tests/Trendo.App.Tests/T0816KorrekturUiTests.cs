@@ -94,6 +94,42 @@ public class T0816Korrektur_Ui
         return bad;
     }
 
+    /// <summary>T-0816c (D11): Gewählte Karten der Einstellungen tragen statt einer Goldfläche einen goldenen Rand. Gemessen werden
+    /// Rand (≥ 3 : 1 gegen die Fläche dahinter, WCAG 1.4.11) und jede Schrift in der Karte (≥ 4,5 : 1); jede Messung zählt mit.</summary>
+    static List<string> LowOnPicked(MainWindow w, string where, out int measured)
+    {
+        var bad = new List<string>();
+        measured = 0;
+        static Color Under(Control c)
+        {
+            foreach (var a in c.GetVisualAncestors().OfType<Control>())
+            {
+                IBrush? b = a switch { Border x => x.Background, Panel p => p.Background, ContentPresenter cp => cp.Background, Avalonia.Controls.Primitives.TemplatedControl t => t.Background, _ => null };
+                if (b is ISolidColorBrush { Color.A: >= 230 } s) return s.Color;
+            }
+            return MainWindow.ThemeIsLight ? Avalonia.Media.Colors.White : Color.Parse("#1E1E1E");
+        }
+        foreach (var card in w.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("picked") && b.IsEffectivelyVisible))
+        {
+            var bg = Under(card);
+            if (card.BorderBrush is ISolidColorBrush { Color: var edge } && card.BorderThickness.Left >= 2)
+            {
+                measured++;
+                var k = A11y.Contrast(Hex(edge), Hex(bg));
+                if (k < 3) bad.Add($"{where}: Rand von {card.Name} {Hex(edge)} auf {Hex(bg)} = {k:0.00} : 1");
+            }
+            else bad.Add($"{where}: gewählte Karte {card.Name} ohne goldenen Rand");
+            foreach (var t in card.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && !string.IsNullOrWhiteSpace(t.Text)))
+            {
+                if (t.Foreground is not ISolidColorBrush { Color: var f } || f.A < 128) continue;
+                measured++;
+                var k = A11y.Contrast(Hex(f), Hex(bg));
+                if (k < 4.5) bad.Add($"{where}: „{t.Text}“ in {card.Name} {Hex(f)} auf {Hex(bg)} = {k:0.00} : 1");
+            }
+        }
+        return bad;
+    }
+
     /// <summary>Kernseiten: Start, alle Bereiche der Einstellungen, Projekte, Studios, Startmenü.</summary>
     static List<string> CorePages(MainWindow w) => CorePages(w, out _);
     static List<string> CorePages(MainWindow w, out int measured)
@@ -545,6 +581,8 @@ public class T0816Korrektur_Ui
                         {
                             w.Show("settings"); Settle(w);
                             foreach (var sec in SettingsSections) { NavPress(w, sec); bad.AddRange(LowOnGold(w, $"{theme}/{style} settings/{sec}", out var n)); measured += n; }
+                            // T-0816c (D11): die gewählten Karten haben keine Goldfläche mehr – ihr goldener Rand und ihre Schrift werden zusätzlich gemessen
+                            bad.AddRange(LowOnPicked(w, $"{theme}/{style} settings", out var picked)); measured += picked;
                         }
                         finally { CalmLook.GoldNet = true; }
                         Assert.True(bad.Count == 0, string.Join(Environment.NewLine, bad.Distinct().Take(30)));

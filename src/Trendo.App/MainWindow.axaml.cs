@@ -400,12 +400,14 @@ public sealed partial class MainWindow : Window
     private static Control Ico(string data, double size, IBrush fill, string? glow = null) =>
         new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse(data), Fill = fill, Stretch = Stretch.Uniform, Width = size, Height = size };
 
-    /// <summary>Symbolfeld (Seitenleiste, Schnellzugriff, Projekte, Studios): neutrale Fläche mit farbigem Linien-Symbol statt bunter Verlaufskachel.</summary>
+    /// <summary>Symbolfeld (Seitenleiste, Schnellzugriff, Projekte, Studios): neutrale Fläche mit Linien-Symbol.
+    /// T-0816c (D3): einfarbig (hellgrau bzw. im hellen Modus dunkelgrau) statt in sechs Farben – Farbe gibt es nur für Status. Die Farbwerte
+    /// <paramref name="c1"/>/<paramref name="c2"/> bleiben als Parameter für bestehende Aufrufe; eine ausdrücklich übergebene Schrift (<paramref name="fg"/>) gilt weiter.</summary>
     private static Border Chip(string data, string c1, string c2, double size = 26, double icon = 0.58, IBrush? fg = null) => new()
     {
         Width = size, Height = size, CornerRadius = new CornerRadius(Math.Max(4, size * 0.18)), Background = Brush.Parse(_theme == "hell" ? "#FFEDEEF1" : "#FF2C2D31"),
         BorderBrush = Brush.Parse(_theme == "hell" ? "#1A000000" : "#14FFFFFF"), BorderThickness = new Thickness(1),
-        Child = Ico(data, size * icon, fg is null || ReferenceEquals(fg, Brushes.White) ? new SolidColorBrush(Calm(Color.Parse(_theme == "hell" ? c2 : c1), 0.8)) : fg),
+        Child = Ico(data, size * icon, fg is null || ReferenceEquals(fg, Brushes.White) ? CalmInk : fg),
         HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
     };
 
@@ -625,8 +627,8 @@ public sealed partial class MainWindow : Window
                 "unreal" => a.Target() is not null,
                 _ => true, // eingebaute Trendo-Bereiche
             };
-            // Wunsch 03.11.2026: fotorealistische Symbole auf Glas-Kacheln
-            var b = new Button { Name = "dock-" + a.Id, Width = 48, Height = 48, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), IsVisible = installed, Content = DockFace(a.Id, Ico(a.Icon, 30, a.Fg ?? Grad(a.C1, a.C2), a.C2)) };
+            // Wunsch 03.11.2026: fotorealistische Symbole; T-0816c (D3): Standard „Schlicht“ (Linien-Symbol auf Graphit), „Foto“ wählbar
+            var b = new Button { Name = "dock-" + a.Id, Width = 48, Height = 48, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), IsVisible = installed, Content = DockFace(a.Id, a.Icon, () => Ico(a.Icon, 30, a.Fg ?? Grad(a.C1, a.C2), a.C2)) };
             ToolTip.SetTip(b, a.Label); Avalonia.Automation.AutomationProperties.SetName(b, a.Label);
             ToolTip.SetPlacement(b, Avalonia.Controls.PlacementMode.Top); ToolTip.SetVerticalOffset(b, -6);
             b.Click += async (_, _) =>
@@ -663,7 +665,7 @@ public sealed partial class MainWindow : Window
             DockLift(b); bar.Children.Add(b); _dockButtons[a.Id] = b;
         }
         RefreshDockWebApps(); // WhatsApp, Telegram … mit Original-Symbol
-        var trash = new Button { Name = "dock-trash", Width = 48, Height = 48, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Content = DockFace("trash", Ico(Mdi.Delete, 28, Grad("#ECEFF1", "#90A4AE"))) };
+        var trash = new Button { Name = "dock-trash", Width = 48, Height = 48, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Content = DockFace("trash", Mdi.Delete, () => Ico(Mdi.Delete, 28, Grad("#ECEFF1", "#90A4AE"))) };
         DockWord(trash, "Papierkorb");
         DockLift(trash); _dockButtons["trash"] = trash;
         ToolTip.SetTip(trash, "Papierkorb"); Avalonia.Automation.AutomationProperties.SetName(trash, "Papierkorb");

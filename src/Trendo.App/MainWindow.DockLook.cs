@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Trendo.Core;
 
@@ -27,21 +28,60 @@ public partial class MainWindow
         return _dockArt[id] = b;
     }
 
-    /// <summary>Glas-Kachel: Inhalt (Foto oder Zeichen), Lichtkante oben, feiner Goldrand, weicher Schatten.</summary>
+    /// <summary>Kachel: Inhalt (Foto oder Linien-Symbol) mit feinem neutralem Rand.</summary>
     Control DockTile(Control content, double size = 46, bool photo = true)
     {
         // S3 (13.11.2026): Bild bleibt; ohne Glanzschicht, ohne Goldrand, nur feiner neutraler Rand
         var r = new CornerRadius(size * 0.2);
-        var rim = new Border { CornerRadius = r, IsHitTestVisible = false, BorderThickness = new Thickness(1), BorderBrush = Brush.Parse("#26FFFFFF") };
-        var bg = new Border { CornerRadius = r, ClipToBounds = true, Child = content, Background = photo ? Brushes.Black : Brush.Parse("#FF26272B") };
+        var rim = new Border { CornerRadius = r, IsHitTestVisible = false, BorderThickness = new Thickness(1), BorderBrush = photo ? Brush.Parse("#26FFFFFF") : GraphiteRim };
+        var bg = new Border { CornerRadius = r, ClipToBounds = true, Child = content, Background = photo ? Brushes.Black : GraphiteTile };
         return new Border { Width = size, Height = size, CornerRadius = r, Child = new Grid { Children = { bg, rim } } };
     }
 
-    /// <summary>Kachel für einen Dock-Eintrag: Foto, wenn es eins gibt, sonst das Zeichen auf dunklem Glas.</summary>
-    Control DockFace(string id, Control glyph) =>
-        DockArt(id) is { } art
+    // ---------- T-0816c (D3): eine Symbolsprache – Linien-Symbole hellgrau auf ruhiger Graphitkachel, Gold nur für „aktiv“/„läuft“ ----------
+    /// <summary>Graphitkachel (dunkel) bzw. helles Grau (heller Modus) – das Symbol darauf erreicht in beiden Fällen mindestens 4,5 : 1.</summary>
+    static IBrush GraphiteTile => _theme == "hell" ? GraphiteTileLight : GraphiteTileDark;
+    static IBrush GraphiteRim => _theme == "hell" ? GraphiteRimLight : GraphiteRimDark;
+    static readonly IBrush GraphiteTileDark = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#FF2A2B2F"));
+    static readonly IBrush GraphiteTileLight = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#FFE6E7EA"));
+    static readonly IBrush GraphiteRimDark = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#1FFFFFFF"));
+    static readonly IBrush GraphiteRimLight = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#1F000000"));
+
+    /// <summary>„Foto“ gewählt (Einstellungen ▸ Aussehen ▸ Symbole)? Standard ist „Schlicht“.</summary>
+    bool FotoSymbole => string.Equals(_settings.Symbole, "foto", StringComparison.OrdinalIgnoreCase);
+    /// <summary>Hülle je festem Leisten-Eintrag (Id → Hülle, Linien-Symbol, bisheriges Ersatzzeichen) – beim Umschalten wird nur der Inhalt getauscht.</summary>
+    readonly Dictionary<string, (Border Host, string Icon, Func<Control> FotoErsatz)> _dockFaceHosts = [];
+
+    /// <summary>Kachel für einen festen Leisten-Eintrag. „Schlicht“: Linien-Symbol auf Graphit. „Foto“: das bisherige Foto aus Assets/dock
+    /// (unverändert), ohne Foto das bisherige Zeichen.</summary>
+    Control DockFace(string id, string icon, Func<Control> fotoErsatz)
+    {
+        var host = new Border { Name = "dock-face-" + id };
+        _dockFaceHosts[id] = (host, icon, fotoErsatz);
+        host.Child = DockFaceContent(id, icon, fotoErsatz);
+        return host;
+    }
+
+    Control DockFaceContent(string id, string icon, Func<Control> fotoErsatz)
+    {
+        if (!FotoSymbole) return DockTile(new Border { Padding = new Thickness(10), Child = Ico(icon, 26, DockInk) }, photo: false);
+        return DockArt(id) is { } art
             ? DockTile(new Image { Source = art, Stretch = Stretch.UniformToFill, RenderTransformOrigin = RelativePoint.Center, RenderTransform = new ScaleTransform(1.45, 1.45) }) // Objekt füllt die Kachel
-            : DockTile(new Border { Padding = new Thickness(7), Child = glyph }, photo: false);
+            : DockTile(new Border { Padding = new Thickness(7), Child = fotoErsatz() }, photo: false);
+    }
+
+    /// <summary>T-0816c (D3): Symbolart wechseln – speichert die Wahl und tauscht Leiste und Desktop-Kacheln sofort aus, ohne Neustart.</summary>
+    public void SetSymbolStyle(string art)
+    {
+        art = string.Equals(art, "foto", StringComparison.OrdinalIgnoreCase) ? "foto" : "schlicht";
+        if (_settings.Symbole == art) return;
+        _settings.Symbole = art;
+        SaveSettings();
+        _core.Audit.Append(Principal.LocalOwner.Name, "look.symbols", art);
+        foreach (var (id, (host, icon, ersatz)) in _dockFaceHosts) host.Child = DockFaceContent(id, icon, ersatz);
+        if (CurrentView == "start" || _deskHost.Children.Count > 0) { _deskHost.Children.Clear(); _deskHost.Children.Add(SafeView("start")); }
+        _ui.Post(FitDock, DispatcherPriority.Loaded);
+    }
 
     /// <summary>V-19 (T-0684, freigegeben 16.11.2026): kurze Wörter unter den Symbolen der Leiste – man erkennt jedes Programm, bevor man klickt.
     /// Der ausführliche Name bleibt im Hinweis und für Bildschirmleser.</summary>

@@ -67,6 +67,9 @@ public sealed class UserSettings
     public List<string> HiddenPanels { get; set; } = [];
     /// <summary>T-0816b (D6): Studios (IDs), in denen die KI-Zeile eingeklappt ist – je Studio gemerkt.</summary>
     public List<string> KiZeileEingeklappt { get; set; } = [];
+    /// <summary>T-0816c (D3, freigegeben 04.12.2026): Symbole in Leiste und Desktop-Kacheln – „schlicht“ (Linien-Symbole auf Graphit, Standard,
+    /// auch für bestehende Einstellungen ohne diesen Eintrag) oder „foto“ (die bisherigen Foto-Symbole, Entscheidung S3 vom 13.11.2026).</summary>
+    public string Symbole { get; set; } = "schlicht";
     /// <summary>Wunsch 27.10.2026: Symbole auf dem Desktop (Studio-IDs oder „page:Seite“). Standard: leer – der Desktop ist aufgeräumt.</summary>
     public List<string> DesktopIcons { get; set; } = [];
     public List<string> RecentPages { get; set; } = [];

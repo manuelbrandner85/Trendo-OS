@@ -1,0 +1,153 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0816c D3: Hülle ohne Emoji – Startbildschirm, Startmenü, Einstellungen, KI-Zentrale, Dateien, Alle Studios (⚠ bleibt Statuszeichen) [FAIL]
+      ki-fragen: ✳ in „✳“ (ki-nav)
+ki-fragen: ✎ in „✎“ (ki-nav)
+ki-fragen: ⚡ in „⚡“ (ki-nav)
+ki-fragen: 💬 in „💬“ (ask-empty)
+ki-fragen: 📎 in „📎 Datei anhängen“ (PART_ContentPresenter)
+studios: ✳ in „✳“ (ki-nav)
+studios: ✎ in „✎“ (ki-nav)
+studios: ⚡ in „⚡“ (ki-nav)
+studios: 💬 in „💬“ (ask-empty)
+studios: 📎 in „📎 Datei anhängen“ (PART_ContentPresenter)
+dateien: ✂ in „✂“ (PART_ContentPresenter)
+dateien: 📋 in „📋“ (PART_ContentPresenter)
+dateien: ✎ in „✎“ (PART_ContentPresenter)
+dateien: 🗑 in „🗑“ (PART_ContentPresenter)
+dateien: ✳ in „✳“ (ki-nav)
+dateien: ✎ in „✎“ (ki-nav)
+dateien: ⚡ in „⚡“ (ki-nav)
+dateien: 💬 in „💬“ (ask-empty)
+dateien: 📎 in „📎 Datei anhängen“ (PART_ContentPresenter)
+Startmenü: ✂ in „✂“ (PART_ContentPresenter)
+Startmenü: 📋 in „📋“ (PART_ContentPresenter)
+Startmenü: ✎ in „✎“ (PART_ContentPresenter)
+Startmenü: 🗑 in „🗑“ (PART_ContentPresenter)
+Startmenü: ✳ in „✳“ (ki-nav)
+Startmenü: ✎ in „✎“ (ki-nav)
+Startmenü: ⚡ in „⚡“ (ki-nav)
+Startmenü: 💬 in „💬“ (ask-empty)
+Startmenü: 📎 in „📎 Datei anhängen“ (PART_ContentPresenter)
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(210,0): at Trendo.App.Tests.T0816cDesign_Ui.D3_Huelle_ohne_Emoji()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816c D3: „Schlicht“ ist Standard – auch bei alten Einstellungen ohne Eintrag; Leiste und Desktop ohne Foto-Symbole, Linien-Symbol hell auf Graphit (≥ 3 : 1) [FAIL]
+      10 Foto-Symbole in der Leiste
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(149,0): at Trendo.App.Tests.T0816cDesign_Ui.D3_Schlicht_ist_Standard()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816c D11: Suche findet einzelne Einstellungen („Dichte“, „Symbole“) und springt zum Abschnitt [FAIL]
+      Assert.Single() Failure: The collection was empty
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(371,0): at Trendo.App.Tests.T0816cDesign_Ui.D11_Suche_springt_zum_Abschnitt()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816c D11: Einstellungen auf einer scrollbaren Seite – alle Abschnitte da, Sprungmarke bringt „Bedienung“ in Sicht, linke Spalte bleibt [FAIL]
+      Abschnitt farbe nicht auf der Seite
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(301,0): at Trendo.App.Tests.T0816cDesign_Ui.D11_Eine_Seite_mit_Sprungmarken()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816c D11: gewählte Karte mit goldenem Rand statt Goldfläche, Schrift ≥ 4,5 : 1, Rand ≥ 3 : 1 – dunkel und hell; Bildschirmleser hört „gewählt“ [FAIL]
+      dunkel/theme-dunkel: Goldfläche #ffb38b22
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(344,0): at Trendo.App.Tests.T0816cDesign_Ui.D11_Goldrand_statt_Goldflaeche()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816c D10: Dateien – Befehle in Gruppen mit Trennern, Bearbeiten-Befehle als Linien-Symbole mit Hinweis und Namen, „Neu“ und „Ansicht“ mit Wort [FAIL]
+      nur 2 Trenner in der Befehlsleiste
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(252,0): at Trendo.App.Tests.T0816cDesign_Ui.D10_Werkzeugleiste()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816c D3: Seitensymbole einfarbig – Startbildschirm, Alle Studios und Startmenü ohne bunte Symbolfarben (nur grau, Gold, Status) [FAIL]
+      119 bunte Symbole:
+start: #3EAEE2 (Farbton 199) (widget-eco)
+start: #51A0E0 (Farbton 207) (widget-eco)
+start: #9AD4F3 (Farbton 201) (widget-ki)
+start: #C4A9F1 (Farbton 263) (widget-ki)
+start: #51A0E0 (Farbton 207) (widget-system)
+start: #8DD8E2 (Farbton 187) (PART_ContentPresenter)
+start: #8BCEF2 (Farbton 201) (widget-github)
+studios: #3EAEE2 (Farbton 199) (widget-eco)
+studios: #51A0E0 (Farbton 207) (widget-eco)
+studios: #9AD4F3 (Farbton 201) (widget-ki)
+studios: #C4A9F1 (Farbton 263) (widget-ki)
+studios: #51A0E0 (Farbton 207) (widget-system)
+studios: #8DD8E2 (Farbton 187) (PART_ContentPresenter)
+studios: #8BCEF2 (Farbton 201) (widget-github)
+studios: #C3DAF6 (Farbton 213) (studio-icon-STUDIO-CV-01)
+studios: #C0E3F6 (Farbton 201) (studio-icon-STUDIO-DOCSCAN-01)
+studios: #9BE3F5 (Farbton 192) (studio-icon-SYS-09)
+studios: #C3DAF6 (Farbton 213) (studio-icon-STUDIO-FORMS-01)
+studios: #F5D2E6 (Farbton 326) (studio-icon-STUDIO-CARDS-01)
+studios: #8BCEF2 (Farbton 201) (studio-icon-X-11)
+studios: #8BCEF2 (Farbton 201) (studio-icon-SYS-10)
+studios: #C9D2F5 (Farbton 228) (studio-icon-STUDIO-CONTRACTS-01)
+studios: #8BCEF2 (Farbton 201) (studio-icon-STUDIO-ONLINE-BUSINESS-01)
+studios: #89D9C2 (Farbton 163) (studio-icon-STUDIO-POD-01)
+studios: #B0EEF5 (Farbton 186) (studio-icon-STUDIO-ANIM-01)
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(235,0): at Trendo.App.Tests.T0816cDesign_Ui.D3_Seitensymbole_einfarbig()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816c D3: Umschalter „Symbole: Schlicht | Foto“ unter Aussehen wirkt sofort ohne Neustart, wird gespeichert und gilt nach dem Neustart [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+           at System.Linq.ThrowHelper.ThrowNoMatchException()
+           at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(73,0): at Trendo.App.Tests.T0816cDesign_Ui.Find[T](MainWindow w, String name)
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(176,0): at Trendo.App.Tests.T0816cDesign_Ui.D3_Umschalter_Foto_Schlicht()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816c D12 GNOME: Uhr mit Datum, Mitteilungen im Uhr-Menü, Einstellungen im Systemmenü – keine Glocke, kein Zahnrad in der Leiste [FAIL]
+      Uhr ohne Datum: So. 01:39
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(440,0): at Trendo.App.Tests.T0816cDesign_Ui.D12_Gnome_Leiste()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816c D10: Laufwerk heißt „Lokaler Datenträger (C:)“ – ohne Pfad und ohne Abschneiden, in der Seitenleiste und auf „Dieser PC“ [FAIL]
+      Assert.Matches() Failure: Pattern not found in value
+      Regex: "^\\S.* \\([A-Z]:\\)$"
+      Value: "Lokaler Datenträger (C:\Users\<user>\\AppData\\Lo"···
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(280,0): at Trendo.App.Tests.T0816cDesign_Ui.D10_Laufwerksname()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816c D12 Windows: Start-Logo 24 px, Aufgabenansicht, Chevron im Infobereich, „Desktop anzeigen“ ganz rechts mit echter Funktion [FAIL]
+      Assert.InRange() Failure: Value not in range
+      Range:  (23,5 - 24,5)
+      Actual: 26
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(395,0): at Trendo.App.Tests.T0816cDesign_Ui.D12_Windows_Taskleiste()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816c D12 Mac: „Zurück“ in der Titelzeile als schlichtes Symbol ohne Fläche – auch in „Einfach“ ohne angehängtes Wort, Name „Zurück“ [FAIL]
+      Assert.IsAssignableFrom() Failure: Value is an incompatible type
+      Expected: typeof(Avalonia.Controls.Shapes.Path)
+      Actual:   typeof(Avalonia.Controls.StackPanel)
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(463,0): at Trendo.App.Tests.T0816cDesign_Ui.D12_Mac_Zurueck_schlicht()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0816c D12: Not-Stopp in allen Stilen sichtbar und das einzige Zusatzsymbol (Mac/GNOME ohne Glocke, Windows ohne Wolke) [FAIL]
+      windows: Zusatzsymbole os-cloud
+      Stack Trace:
+        %TEMP%\trendo-auftrag-T-0816c-basis\tests\Trendo.App.Tests\T0816cDesignUiTests.cs(483,0): at Trendo.App.Tests.T0816cDesign_Ui.D12_Not_Stopp_in_allen_Stilen()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '731cd5cb8e7c70631d1395b5af7f16fbf1655236a5e618f951c37f7218e7ff5a')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 13, Errors: 0, Failed: 13, Skipped: 0, Not Run: 0, Time: 25,356s

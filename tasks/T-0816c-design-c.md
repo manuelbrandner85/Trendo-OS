@@ -1,0 +1,14 @@
+# T-0816c: Design-Etappe C – eine Symbolsprache, Dateien wie ein Profi-Explorer, Einstellungen auf einer Seite, Bedienstile näher am Original (D3, D10, D11, D12)
+
+**Ziel:** Leiste, Desktop-Kacheln und Seiten sprechen eine ruhige, einfarbige Symbolsprache (Foto-Symbole bleiben wählbar), Dateien und Einstellungen arbeiten wie in Windows 11, und die Bedienstile Windows/GNOME/Mac kommen ihrem Original näher – ohne dass eine Funktion verloren geht.
+**Branch:** claude/T-0816-design-c (Basis main 8147809ac, 0.9.136)
+**Dateien/Bereich:** `src/Trendo.Core/UserSettings.cs` (`Symbole`), `src/Trendo.App/GlyphIcons.cs` (Symboltabelle, `Symbol(...)`), `MdiIcons.cs`, `MainWindow.DockLook.cs` (Umschalter, Graphitkacheln), `MainWindow.axaml.cs` (`Chip`, Leiste), `MainWindow.DesktopIcons.cs`, `MainWindow.Shell.cs`, `MainWindow.StudiosView.cs`, `MainWindow.Look.cs` (Einstellungen), `MainWindow.Einstellungen.cs` (Gruppensymbole, Suche), `MainWindow.Dateien.cs`, `MainWindow.Files.cs`, `MainWindow.OsStyles.cs`, neu `MainWindow.OsStylesC.cs`, `MainWindow.PromptAction.cs`, Studio-Helfer mit Symbolzeichen (`Tabelle.cs`, `PdfStart.cs`, `Tv.cs`, `Workflows.cs`, `ProgramFrame.cs`, `SetupVollbild.cs`, `ChatWindow.cs`, `Assist.cs`, `VideoSchnitt.cs`), `tools/Trendo.Render/Program.cs`, Tests `tests/Trendo.App.Tests/T0816cDesignUiTests.cs`, `Design41RolloutTests.cs`, Bilder `reports/T-0816c/`.
+**Fertig, wenn:**
+- [x] D3: Leiste und Desktop-Kacheln „Schlicht“ (hellgraues Linien-Symbol auf Graphit, Gold nur für aktiv/läuft) als Standard – auch für bestehende Einstellungen ohne Eintrag; Umschalter „Symbole: Schlicht | Foto“ unter Einstellungen ▸ Aussehen, gespeichert, wirkt sofort; Seitensymbole einfarbig; Emoji in Bedientexten ersetzt (Hülle 0), Zählung vorher/nachher, Ausnahmeliste
+- [x] D10: Befehlsleiste in Gruppen mit Trennern, Bearbeiten-Befehle als Symbolknöpfe mit Hinweis und Namen, „Neu“ und „Ansicht“ mit Wort, Laufwerk „Lokaler Datenträger (C:)“ ohne Pfad und ohne Abschneiden
+- [x] D11: alle Abschnitte auf einer scrollbaren Seite mit Sprungmarken, linke Spalte bleibt, gewählte Karte mit goldenem Rand (Schrift ≥ 4,5 : 1, Rand ≥ 3 : 1), Suche findet einzelne Einstellungen und springt hin
+- [x] D12: Windows mit Start-Logo 24 px, Aufgabenansicht, Chevron, „Desktop anzeigen“ (echte Funktion); GNOME mit Datum in der Uhr, Mitteilungen im Uhr-Menü, Einstellungen im Systemmenü; Mac „Zurück“ als schlichtes Symbol; Not-Stopp in allen Stilen als einziges Zusatzsymbol
+- [x] je Punkt mindestens ein Test, der auf 8147809ac rot war (Protokoll `reports/T-0816c/logs/`); gezielte Läufe grün (kein Volltest)
+- [x] Vorher/Nachher-Bilder unter `reports/T-0816c/`, ohne Benutzer- oder PC-Namen, mit `SHA256SUMS.txt`
+**Nicht tun:** keine Funktion entfernen; keine Nutzerinhalte (Chat, Emoji-Auswahl, Avatare) verändern; nichts nach main; kein Merge, kein Release; kein Volltest.
+**Am Ende:** Branch pushen, Bericht `tasks/T-0816c-design-c.bericht.md`.

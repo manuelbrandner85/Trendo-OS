@@ -206,7 +206,7 @@ public sealed partial class MainWindow
             case "maximize" when w is not null && !w.Maximized: Windows.ToggleMaximize(w.Id); AfterWindowChange(); return true;
             case "restore" when w is not null && w.Maximized: Windows.ToggleMaximize(w.Id); AfterWindowChange(); return true;
             case "restore" when w is not null: Windows.Minimize(w.Id); AfterWindowChange(); return true;
-            case "desktop": foreach (var x in Windows.TaskOrder.ToList()) Windows.Minimize(x.Id); AfterWindowChange(); return true;
+            case "desktop": ShowDesktopToggle(); return true; // T-0816c (D12): wie Windows – zweimal drücken holt die Fenster zurück
             case "spotlight": ToggleOsLauncher(_style == "mac" ? "spotlight" : "search"); return true;
             case "search": ToggleOsLauncher("search"); return true;
             case "apps" or "overview": ToggleOsLauncher("start"); return true;
@@ -369,13 +369,17 @@ public sealed partial class MainWindow
     private Control WinTaskbar()
     {
         var fg = Brush.Parse(OsLight ? "#FF1B1B1B" : "#FFFFFFFF");
-        var start = OsFlat("os-start", Logo(26, tile: false), "Start", () => ToggleOsLauncher("start"), 40, 40);
+        // T-0816c (D12): Start-Logo in Originalgröße 24 px
+        var start = OsFlat("os-start", Logo(24, tile: false), "Start", () => ToggleOsLauncher("start"), 40, 40);
         start.Name = "os-toggle-start";
         var search = new Button { Name = "os-toggle-search", Height = 32, Width = 210, Padding = new Thickness(12, 0), CornerRadius = new CornerRadius(16), HorizontalContentAlignment = HorizontalAlignment.Left,
             Background = Brush.Parse(OsLight ? "#B3FFFFFF" : "#0FFFFFFF"), BorderBrush = Brush.Parse(OsLight ? "#14000000" : "#17FFFFFF"), BorderThickness = new Thickness(1), Margin = new Thickness(4, 0),
             Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Ico(Mdi.Magnify, 15, fg), new TextBlock { Text = "Suche", Foreground = Brush.Parse(OsLight ? "#FF5C5C5C" : "#FFC5C5C5"), FontSize = Schrift.Text, VerticalAlignment = VerticalAlignment.Center } } } };
         ToolTip.SetTip(search, "Suchen und Trendo KI fragen"); search.Click += (_, _) => ToggleOsLauncher("search");
-        var center = new StackPanel { Name = "os-center", Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Children = { start, search } };
+        // T-0816c (D12): Knopf „Aufgabenansicht“ wie in Windows 11 – zeigt alle offenen Fenster zum Wechseln
+        var taskView = OsFlat("os-taskview", Ico(Mdi.TaskView, 20, fg), "Aufgabenansicht", () => { }, 40, 40);
+        taskView.Padding = new Thickness(0); taskView.Flyout = TaskViewFlyout(fg);
+        var center = new StackPanel { Name = "os-center", Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Children = { start, search, taskView } };
         var apps = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
         foreach (var a in _dockApps) apps.Children.Add(OsAppButton(a, 40, 24, 4, false));
         center.Children.Add(apps);
@@ -394,8 +398,12 @@ public sealed partial class MainWindow
         var clockBox = OsFlat("os-toggle-clock", new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = {
             Fg(OsClock("os-clock", d => d.ToString("HH:mm", OsDe), 12), fg), Fg(OsClock("os-date", d => d.ToString("dd.MM.yyyy", OsDe), 12), fg) } }, "Datum, Uhrzeit und Mitteilungen", ToggleOsCal, double.NaN, 40);
         var bell = OsFlat("os-bell", new Grid { Children = { Ico(Mdi.Bell, 16, fg), new Border { Background = Accent, CornerRadius = new CornerRadius(7), MinWidth = 12, Height = 12, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -4, -6, 0), Child = new Viewbox { Child = OsBadge() } } } }, "Freigaben", () => Show("approvals"), 36, 40);
-        var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0),
-            Children = { halt, OsFlat("os-cloud", Ico(Mdi.CloudOutline, 16, fg), "Online-Dienste", () => Show("keys"), 36, 40), tray, clockBox, bell } };
+        // T-0816c (D12): Chevron „Ausgeblendete Symbole“ (dort liegen jetzt die Online-Dienste) und ganz rechts „Desktop anzeigen“;
+        // der Not-Stopp bleibt als einziges Zusatzsymbol sichtbar
+        var trayMore = OsFlat("os-tray-more", Ico(Mdi.ChevronUp, 16, fg), "Ausgeblendete Symbole anzeigen", () => { }, 32, 40);
+        trayMore.Padding = new Thickness(0); trayMore.Flyout = TrayMoreFlyout();
+        var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0),
+            Children = { halt, trayMore, tray, clockBox, bell, ShowDesktopSliver() } };
         // T-0816 (D1): drei Spalten (Widgets | Mitte | Infobereich) – die Mitte bleibt auf die Bildschirmmitte zentriert und überdeckt nie den Infobereich; deckend wie das Original
         Grid.SetColumn(widgets, 0); Grid.SetColumn(center, 1); Grid.SetColumn(right, 2);
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*"), Children = { widgets, center, right } };
@@ -447,7 +455,7 @@ public sealed partial class MainWindow
         _osAppTitle = T("Trendo OS", FontWeight.Bold);
         _macMenuHost = new StackPanel { Name = "os-menu-host", Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         var left = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = {
-            Menu("logo", Logo(15, tile: false), Mi("Über Trendo OS", () => Show("system")), Mi("Systemeinstellungen …", () => Show("settings"), "Ctrl+OemComma"), Mi("Programme hinzufügen …", () => OpenAddHub()), Mi("Not-Stopp", () => _ = HaltAll("Not-Stopp (Menü)"))),
+            Menu("logo", Logo(15, tile: false), Mi("Über Trendo OS", () => Show("system")), Mi("Systemeinstellungen …", () => Show("settings"), "Ctrl+OemComma"), Mi("Programme hinzufügen …", () => OpenAddHub()), Mi("Freigaben …", () => Show("approvals")), Mi("Not-Stopp", () => _ = HaltAll("Not-Stopp (Menü)"))),
             Menu("app", _osAppTitle, Mi("Studios", () => Show("studios")), Mi("Projekte", () => Show("projects")), Mi("Command Center", () => Show("ki"))),
             _macMenuHost! } };
         _macDefaultMenus.Clear();
@@ -463,7 +471,8 @@ public sealed partial class MainWindow
         var cc = OsFlat("os-toggle-quick", Ico("M7 6 A4 4 0 1 1 7 14 A4 4 0 1 1 7 6 M17 6 A4 4 0 1 1 17 14 A4 4 0 1 1 17 6 M4 16 H20 V20 H4 Z", 14, fg), "Kontrollzentrum", ToggleOsQuick, 30, 22, 5);
         var clock = OsFlat("os-toggle-clock", Fg(OsClock("os-clock", d => d.ToString("ddd d. MMM  HH:mm", OsDe), 13), fg), "Mitteilungszentrale", ToggleOsWidgets, double.NaN, 22, 5);
         var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0),
-            Children = { HaltCompact(), OsFlat("os-bell", Ico(Mdi.Bell, 14, fg), "Freigaben", () => Show("approvals"), 30, 22, 5), OsFlat("os-tray", StatusGlyphs(fg, 14), "Kontrollzentrum", ToggleOsQuick, double.NaN, 22, 5), spot, cc, clock } };
+            // T-0816c (D12): wie macOS keine eigene Glocke – Freigaben stehen in der Mitteilungszentrale (Uhr) und im Logo-Menü; Not-Stopp bleibt
+            Children = { HaltCompact(), OsFlat("os-tray", StatusGlyphs(fg, 14), "Kontrollzentrum", ToggleOsQuick, double.NaN, 22, 5), spot, cc, clock } };
         var bar = new Border { Name = "os-menubar", Height = 24, VerticalAlignment = VerticalAlignment.Top, ZIndex = 40, Background = Brush.Parse(OsLight ? "#B8F6F6F6" : "#B81E1E1E"),
             Child = new Grid { Children = { left, right } } };
         Grid.SetRowSpan(bar, 2);
@@ -523,12 +532,19 @@ public sealed partial class MainWindow
             new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), Background = Brush.Parse("#99FFFFFF") } } };
         var act = OsFlat("os-toggle-activities", pill, "Aktivitäten – Übersicht, Programme und Suche", () => ToggleOsLauncher("start"), double.NaN, 24, 12);
         act.Padding = new Thickness(10, 0); act.Margin = new Thickness(6, 0, 0, 0); act.HorizontalAlignment = HorizontalAlignment.Left;
-        var clock = OsFlat("os-toggle-clock", Fg(OsClock("os-clock", d => d.ToString("ddd", OsDe).TrimEnd('.') + ". " + d.ToString("HH:mm", OsDe), 14, FontWeight.Bold, TextAlignment.Center), fg), "Kalender und Mitteilungen", ToggleOsWidgets, double.NaN, 24, 12);
+        // T-0816c (D12): Uhr mit Datum wie GNOME („Sa. 6. Dez. 14:30“); ein Punkt zeigt offene Mitteilungen und Freigaben – sie stehen im Uhr-Menü
+        var noteDot = new Border { Name = "os-clock-dot", Width = 6, Height = 6, CornerRadius = new CornerRadius(3), Background = fg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
+        _osClockUpdates.Add(() => { if (TopLevel.GetTopLevel(noteDot) is not null) noteDot.IsVisible = _osNotes.Count > 0 || _core.Approvals.Pending().Count > 0; });
+        noteDot.IsVisible = _osNotes.Count > 0 || _core.Approvals.Pending().Count > 0;
+        var clock = OsFlat("os-toggle-clock", new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = {
+            Fg(OsClock("os-clock", d => d.ToString("ddd", OsDe).TrimEnd('.') + ". " + d.ToString("d. MMM", OsDe) + "  " + d.ToString("HH:mm", OsDe), 14, FontWeight.Bold, TextAlignment.Center), fg), noteDot } },
+            "Kalender und Mitteilungen", ToggleOsWidgets, double.NaN, 24, 12);
         clock.Padding = new Thickness(10, 0); clock.HorizontalAlignment = HorizontalAlignment.Center;
         var status = OsFlat("os-toggle-quick", StatusGlyphs(fg, 14), "Schnelleinstellungen", ToggleOsQuick, double.NaN, 24, 12);
         status.Padding = new Thickness(8, 0);
         var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0),
-            Children = { HaltCompact(), OsFlat("os-bell", Ico(Mdi.Bell, 14, fg), "Freigaben", () => Show("approvals"), 30, 24, 12), OsFlat("os-settings", Ico(Mdi.CogOutline, 14, fg), "Einstellungen", () => Show("settings"), 30, 24, 12), status } };
+            // T-0816c (D12): wie GNOME nur das Systemmenü (dort: Einstellungen) – Mitteilungen im Uhr-Menü; Not-Stopp bleibt als einziges Zusatzsymbol
+            Children = { HaltCompact(), status } };
         var bar = new Border { Name = "os-topbar", Height = 32, VerticalAlignment = VerticalAlignment.Top, ZIndex = 40, Background = Brushes.Black, Child = new Grid { Children = { act, clock, right } } };
         Grid.SetRowSpan(bar, 2);
         return bar;
