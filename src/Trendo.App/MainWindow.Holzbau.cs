@@ -61,7 +61,7 @@ public partial class MainWindow
         return f.Count == 0 ? plan : throw new InvalidOperationException("Der Zuschnittplan ist noch nicht vollständig: " + string.Join(" ", plan.Fehlend.Concat(f).Take(2)));
     }
 
-    static double HbZahl(string s, string was) => (double)GeldBetrag((s ?? "").Replace("mm", "").Replace("€", "").Trim(), was);
+    static double HbZahl(string s, string was) => Holz.Zahl((s ?? "").Replace("mm", "").Replace("€", ""), was);
     static int HbGanz(string s, string was) { var v = HbZahl(s, was); return v == Math.Floor(v) && Math.Abs(v) < 1e6 ? (int)v : throw new ArgumentException($"{was}: bitte eine ganze Zahl eintragen."); }
     static string HbText(string s, int max) { var t = new string([.. (s ?? "").Select(c => char.IsControl(c) ? ' ' : c)]).Trim(); return t.Length > max ? t[..max] : t; }
 
@@ -177,6 +177,7 @@ public partial class MainWindow
             case "art": v.Art = wert == "Schrauben" ? "schraube" : "duebel"; v.D = v.Laenge = v.Kern = 0; break;
             case "a": v.TeilA = wert; break;
             case "b": v.TeilB = wert; break;
+            case "kante": v.Laengs = wert == "1"; break;
             case "stoesse": v.Stoesse = HbGanz(wert, "Anzahl Stöße"); break;
             case "d": v.D = HbZahl(wert, "Durchmesser"); break;
             case "laenge": v.Laenge = HbZahl(wert, "Länge"); break;
@@ -446,26 +447,32 @@ public partial class MainWindow
         for (var i = 0; i < plan.Tafeln.Count; i++) { var ii = i; wahl.Children.Add(GeldKnopf("hb-tafel-" + i, $"{i + 1}", () => { _hbTafel[d.Id] = ii; Show(HolzKey); }, $"Nr. {i + 1}: {plan.Tafeln[i].Lager.Name}").Also(b => { b.Margin = new Thickness(0, 0, 4, 4); if (ii == ix) { b.BorderBrush = Accent; b.Background = GeldWahl; } AutomationProperties.SetName(b, $"Plan {ii + 1} zeigen"); })); }
         right.Children.Add(wahl);
         var t = plan.Tafeln[ix]; right.Children.Add(H($"{ix + 1}. {t.Lager.Name}: {Holz.Mm(t.Lager.L)} × {Holz.Mm(t.Lager.B)} mm, {t.Nutzung:P0} genutzt", Schrift.Text));
-        right.Children.Add(HbTafelBild(t));
-        right.Children.Add(P("Hell: Teile. Braun: brauchbarer Rest. Dunkel: Verschnitt. " + (t.Lager.Art == "platte" ? "Die Maserung läuft waagerecht." : ""), Muted));
+        right.Children.Add(HbTafelBild(p, t));
+        right.Children.Add(P("Hell: Teile. Braun: brauchbarer Rest. Dunkel: Verschnitt. Goldene Linien: Schnitte. " + (t.Lager.Art == "platte" ? "Die Maserung läuft waagerecht." : ""), Muted));
         right.Children.Add(H("Schnittfolge", Schrift.Zwischentitel));
+        right.Children.Add(P("Maße ab der Ecke links unten der ganzen Platte. Jeder Schnitt geht durch das Stück, das gerade auf der Säge liegt.", Muted));
         var folge = new StackPanel { Name = "hb-schnitte", Spacing = 1 };
         foreach (var s in Saege.Schnitte(p, t) ?? []) folge.Children.Add(new TextBlock { Text = $"{s.Nr}. {(s.Senkrecht ? "Quer" : "Längs")} bei {Holz.Mm(s.Pos)} mm, {Holz.Mm(s.Laenge)} mm lang", Foreground = Text, FontSize = Schrift.Text });
         right.Children.Add(folge);
         return GtZweiSpalten("hb", left, right, 340);
     }
 
-    static Control HbTafelBild(PlanTafel t)
+    static Control HbTafelBild(HolzProjekt p, PlanTafel t)
     {
         const double W = 860; var k = W / t.Lager.L; var ky = t.Lager.Art == "leiste" ? Math.Max(k, 46 / t.Lager.B) : k; // Leisten sind sonst nur ein Strich
         var c = new Canvas { Name = "hb-tafel", Width = W, Height = t.Lager.B * ky, Background = HbAbfall, ClipToBounds = true };
-        foreach (var r in t.Reste.Where(r => r.Brauchbar)) { var q = new Rectangle { Width = r.W * k, Height = r.H * ky, Fill = HbRest }; Canvas.SetLeft(q, r.X * k); Canvas.SetTop(q, r.Y * ky); c.Children.Add(q); }
+        foreach (var r in t.Reste.Where(r => r.Brauchbar)) { var q = new Rectangle { Width = r.W * k, Height = r.H * ky, Fill = HbRest }; Canvas.SetLeft(q, r.X * k); Canvas.SetTop(q, (t.Lager.B - r.Y - r.H) * ky); c.Children.Add(q); }
         foreach (var s in t.Stuecke)
         {
             double w = s.W * k, h = s.H * ky; var mass = $"{Holz.Mm(s.W)} × {Holz.Mm(s.H)}";
             var tb = new TextBlock { Text = h >= 34 ? s.Name + "\n" + mass : s.Name + " " + mass, Foreground = HbDunkel, FontSize = Schrift.Hilfe, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var b = new Border { Width = Math.Max(1, w), Height = Math.Max(1, h), Background = HbHolz, BorderBrush = HbDunkel, BorderThickness = new Thickness(1), Child = new Viewbox { Child = tb, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(2) } };
-            ToolTip.SetTip(b, $"{s.Name}: {mass} mm" + (s.Gedreht ? ", gedreht" : "")); Canvas.SetLeft(b, s.X * k); Canvas.SetTop(b, s.Y * ky); c.Children.Add(b);
+            ToolTip.SetTip(b, $"{s.Name}: {mass} mm" + (s.Gedreht ? ", gedreht" : "")); Canvas.SetLeft(b, s.X * k); Canvas.SetTop(b, (t.Lager.B - s.Y - s.H) * ky); c.Children.Add(b);
+        }
+        foreach (var s in Saege.Schnitte(p, t) ?? [])
+        {
+            Point P(double x, double y) => new(x * k, (t.Lager.B - y) * ky);
+            c.Children.Add(new Line { StartPoint = s.Senkrecht ? P(s.Pos, s.Von) : P(s.Von, s.Pos), EndPoint = s.Senkrecht ? P(s.Pos, s.Bis) : P(s.Bis, s.Pos), Stroke = Accent, StrokeThickness = 1, IsHitTestVisible = false });
         }
         AutomationProperties.SetName(c, $"Zuschnittplan mit {(t.Stuecke.Count == 1 ? "1 Stück" : t.Stuecke.Count + " Stücken")}: " + string.Join(", ", t.Stuecke.Take(12).Select(s => $"{s.Name} {Holz.Mm(s.W)} × {Holz.Mm(s.H)}")));
         return new Viewbox { Child = c, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left };
@@ -482,16 +489,16 @@ public partial class MainWindow
         void F(string f, string w) => HbVerbFeld(d, f, w); var namen = p.Teile.Select(t => t.Name).ToList(); string Auto(double x) => x > 0 ? Holz.Mm(x) : "0";
         right.Children.Add(H(v.Name, Schrift.Zwischentitel));
         right.Children.Add(new WrapPanel { Children = { HbF("hb-vf-name", "Name", v.Name, w => F("name", w), 200), HbWahl("hb-vf-art", "Art", ["Dübel", "Schrauben"], v.Art == "schraube" ? 1 : 0, i => ProgramRun(HolzKey, () => F("art", i == 1 ? "Schrauben" : "Dübel")), 110),
-            HbWahl("hb-vf-a", "Bohren in die Fläche von", namen, p.Teile.FindIndex(t => t.Id == v.TeilA), i => ProgramRun(HolzKey, () => F("a", p.Teile[i].Id)), 170), HbWahl("hb-vf-b", "Bohren in die Stirnseite von", namen, p.Teile.FindIndex(t => t.Id == v.TeilB), i => ProgramRun(HolzKey, () => F("b", p.Teile[i].Id)), 170),
-            HbF("hb-vf-n", "Anzahl Stöße", v.Stoesse.ToString(), w => F("stoesse", w)) } });
+            HbWahl("hb-vf-a", "Bohren in die Fläche von", namen, p.Teile.FindIndex(t => t.Id == v.TeilA), i => ProgramRun(HolzKey, () => F("a", p.Teile[i].Id)), 170), HbWahl("hb-vf-b", "Bohren in die Kante von", namen, p.Teile.FindIndex(t => t.Id == v.TeilB), i => ProgramRun(HolzKey, () => F("b", p.Teile[i].Id)), 170),
+            HbWahl("hb-vf-kante", "An welcher Kante", ["kurze Seite (Stirn)", "lange Seite"], v.Laengs ? 1 : 0, i => ProgramRun(HolzKey, () => F("kante", i.ToString())), 160), HbF("hb-vf-n", "Anzahl Stöße", v.Stoesse.ToString(), w => F("stoesse", w)) } });
         var fein = new WrapPanel { Children = { HbF("hb-vf-d", "Durchmesser mm", Auto(v.D), w => F("d", w), 110), HbF("hb-vf-l", "Länge mm", Auto(v.Laenge), w => F("laenge", w)), HbF("hb-vf-rand", "Randabstand mm", Holz.Mm(v.Rand), w => F("rand", w), 110), HbF("hb-vf-abstand", "Lochabstand mm", Holz.Mm(v.Abstand), w => F("abstand", w), 110) } };
         if (v.Art == "schraube") { fein.Children.Add(HbF("hb-vf-kern", "Kern-Ø mm", Auto(v.Kern), w => F("kern", w))); fein.Children.Add(HbHaken("hb-vf-hart", "Hartholz", v.Hartholz, w => F("hart", w ? "1" : "0"))); }
         right.Children.Add(fein); right.Children.Add(P("0 heißt: Trendo schlägt den Wert vor.", Muted));
         try
         {
             var b = Verbinden.Rechnen(p, v); string Z(string was, double bohrer, double tiefe) => $"{was}: Bohrer {Holz.Mm(bohrer)} mm, {Holz.Mm(tiefe)} mm tief";
-            right.Children.Add(new StackPanel { Name = "hb-bohrmass", Spacing = 2, Children = { H("Bohrmaße", Schrift.Zwischentitel), P(b.Mittel + $", {b.Positionen.Count} je Stoß", Text), P(v.Art == "schraube" ? $"Fläche: Bohrer {Holz.Mm(b.BohrerFlaeche)} mm, durchbohren ({Holz.Mm(b.TiefeFlaeche)} mm)" : Z("Fläche", b.BohrerFlaeche, b.TiefeFlaeche), Text), P(Z("Stirnseite", b.BohrerStirn, b.TiefeStirn), Text),
-                P("Lochmitten ab Vorderkante: " + string.Join(" / ", b.Positionen.Select(Holz.Mm)) + " mm", Text) } });
+            right.Children.Add(new StackPanel { Name = "hb-bohrmass", Spacing = 2, Children = { H("Bohrmaße", Schrift.Zwischentitel), P(b.Mittel + $", {b.Positionen.Count} je Stoß", Text), P(v.Art == "schraube" ? $"Fläche: Bohrer {Holz.Mm(b.BohrerFlaeche)} mm, durchbohren ({Holz.Mm(b.TiefeFlaeche)} mm)" : Z("Fläche", b.BohrerFlaeche, b.TiefeFlaeche), Text), P(Z(v.Laengs ? "Längskante" : "Stirnseite", b.BohrerStirn, b.TiefeStirn), Text),
+                P((v.Laengs ? "Lochmitten ab Ende der Längskante: " : "Lochmitten ab Vorderkante: ") + string.Join(" / ", b.Positionen.Select(Holz.Mm)) + " mm", Text) } });
             foreach (var w in b.Warnungen) right.Children.Add(P(w, K4Warn));
         }
         catch (ArgumentException e) { right.Children.Add(P(e.Message, K4Warn)); }

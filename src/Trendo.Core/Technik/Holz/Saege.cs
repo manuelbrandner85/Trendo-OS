@@ -8,9 +8,12 @@ public sealed record PlanRest(double X, double Y, double W, double H, bool Brauc
 public sealed record PlanTafel(HolzLager Lager, List<PlanStueck> Stuecke, List<PlanRest> Reste)
 {
     public double Nutzung => Stuecke.Sum(s => s.W * s.H) / (Lager.L * Lager.B);
+    /// <summary>Schnittfolge aus derselben Teilung wie <see cref="Reste"/>. null nur bei Plänen, die nicht von <see cref="Saege.Rechnen"/> stammen.</summary>
+    public List<PlanSchnitt>? Folge { get; init; }
 }
-/// <summary>Ein Sägeschnitt: bei <see cref="Senkrecht"/> quer zur Plattenlänge bei X = <see cref="Pos"/>, sonst längs bei Y = <see cref="Pos"/>.</summary>
-public sealed record PlanSchnitt(int Nr, bool Senkrecht, double Pos, double Von, double Bis) { public double Laenge => Bis - Von; }
+/// <summary>Ein Sägeschnitt: bei <see cref="Senkrecht"/> quer zur Plattenlänge bei X = <see cref="Pos"/>, sonst längs bei Y = <see cref="Pos"/>.
+/// Das Blatt läuft hinter der Linie, bei <see cref="Davor"/> (erster Besäumschnitt) davor.</summary>
+public sealed record PlanSchnitt(int Nr, bool Senkrecht, double Pos, double Von, double Bis, bool Davor = false) { public double Laenge => Bis - Von; }
 public sealed record ZuschnittPlan(List<PlanTafel> Tafeln, List<string> Fehlend)
 {
     public double Nutzung => Tafeln.Count == 0 ? 0 : Tafeln.Sum(t => t.Stuecke.Sum(s => s.W * s.H)) / Tafeln.Sum(t => t.Lager.L * t.Lager.B);
@@ -22,7 +25,12 @@ public static class Saege
 {
     const double Eps = 0.01;
     sealed record Stueck(HolzTeil Teil, double W, double H, bool Drehbar);
-    record struct Feld(double X, double Y, double W, double H);
+    /// <summary>Ein Stück Platte. Liegt ein Teil darin, trennen höchstens zwei Schnitte <see cref="Rechts"/> und <see cref="Oben"/> ab; sonst ist es ein Rest.</summary>
+    sealed class Feld(double x, double y, double w, double h)
+    {
+        public double X => x; public double Y => y; public double W => w; public double H => h;
+        public bool Belegt, QuerZuerst, SchnittQuer, SchnittLaengs; public double TeilW, TeilH; public Feld? Rechts, Oben;
+    }
 
     public static ZuschnittPlan Rechnen(HolzProjekt p)
     {
@@ -91,7 +99,7 @@ public static class Saege
 
     static (List<PlanTafel> Tafeln, List<Stueck> Offen) Packen(HolzProjekt p, List<Stueck> sort, List<HolzLager> lager, int teilung, int wahl)
     {
-        var k = p.Saegeblatt; var tafeln = new List<(HolzLager L, List<PlanStueck> S, List<Feld> F)>(); var offen = new List<Stueck>();
+        var k = p.Saegeblatt; var tafeln = new List<(HolzLager L, List<PlanStueck> S, List<Feld> F, Feld Wurzel)>(); var offen = new List<Stueck>();
         var verbraucht = new Dictionary<string, int>();
         foreach (var s in sort)
         {
@@ -102,10 +110,10 @@ public static class Saege
             if (l is null) { offen.Add(s); continue; }
             verbraucht[l.Id] = verbraucht.GetValueOrDefault(l.Id) + 1;
             var r = l.Rest ? 0 : p.Besaeumen;
-            tafeln.Add((l, [], [new(r, r, l.L - 2 * r, l.B - 2 * r)]));
+            var ganz = new Feld(r, r, l.L - 2 * r, l.B - 2 * r); tafeln.Add((l, [], [ganz], ganz));
             if (!Setzen(s)) offen.Add(s);
         }
-        return ([.. tafeln.Select(t => new PlanTafel(t.L, t.S, [.. t.F.Where(f => f.W > 1 && f.H > 1).Select(f => new PlanRest(f.X, f.Y, f.W, f.H, Math.Min(f.W, f.H) >= p.RestMin))]))], offen);
+        return ([.. tafeln.Select(t => new PlanTafel(t.L, t.S, [.. t.F.Where(f => f.W > 1 && f.H > 1).Select(f => new PlanRest(f.X, f.Y, f.W, f.H, Math.Min(f.W, f.H) >= p.RestMin))]) { Folge = Folge(p, t.L, t.Wurzel) })], offen);
 
         bool Setzen(Stueck s)
         {
@@ -120,14 +128,46 @@ public static class Saege
                         if (wert < bw) { bw = wert; b = (ti, fi, w, h, dreh); }
                     }
             if (b is not { } z) return false;
-            var (_, st, felder) = tafeln[z.T]; var q = felder[z.F]; felder.RemoveAt(z.F);
+            var (_, st, felder, _) = tafeln[z.T]; var q = felder[z.F]; felder.RemoveAt(z.F);
             st.Add(new(s.Teil.Id, s.Teil.Name, q.X, q.Y, z.W, z.H, z.D));
             double rw = q.W - z.W - k, rh = q.H - z.H - k; // Rest schmaler als das Sägeblatt wird zu Spänen
             var querZuerst = teilung switch { 0 => rw > rh, 1 => rw <= rh, 2 => true, _ => false };
-            if (rw > Eps) felder.Add(new(q.X + z.W + k, q.Y, rw, querZuerst ? q.H : z.H));
-            if (rh > Eps) felder.Add(new(q.X, q.Y + z.H + k, querZuerst ? z.W : q.W, rh));
+            q.Belegt = true; q.QuerZuerst = querZuerst; q.TeilW = z.W; q.TeilH = z.H; q.SchnittQuer = q.W - z.W > Eps; q.SchnittLaengs = q.H - z.H > Eps;
+            if (rw > Eps) felder.Add(q.Rechts = new(q.X + z.W + k, q.Y, rw, querZuerst || !q.SchnittLaengs ? q.H : z.H));
+            if (rh > Eps) felder.Add(q.Oben = new(q.X, q.Y + z.H + k, querZuerst && q.SchnittQuer ? z.W : q.W, rh));
             return true;
         }
+    }
+
+    static List<PlanSchnitt> Besaeumt(HolzLager l, double rx, double ry)
+    {
+        var r = new List<PlanSchnitt>();
+        if (rx > 0) { r.Add(new(1, true, rx, 0, l.B, true)); r.Add(new(2, true, l.L - rx, 0, l.B)); }
+        if (ry > 0) { r.Add(new(r.Count + 1, false, ry, rx, l.L - rx, true)); r.Add(new(r.Count + 1, false, l.B - ry, rx, l.L - rx)); }
+        return r;
+    }
+
+    /// <summary>Schnittfolge aus der Teilung: erst besäumen, dann je Feld die beiden Schnitte, danach die abgetrennten Stücke.</summary>
+    static List<PlanSchnitt> Folge(HolzProjekt p, HolzLager l, Feld wurzel)
+    {
+        var rand = l.Rest ? 0 : p.Besaeumen; var r = Besaeumt(l, rand, rand); var offen = new Stack<Feld>([wurzel]);
+        while (offen.TryPop(out var f))
+        {
+            if (!f.Belegt) continue;
+            void Quer() { if (f.SchnittQuer) r.Add(new(r.Count + 1, true, f.X + f.TeilW, f.Y, f.Y + (f.QuerZuerst || !f.SchnittLaengs ? f.H : f.TeilH))); }
+            void Laengs() { if (f.SchnittLaengs) r.Add(new(r.Count + 1, false, f.Y + f.TeilH, f.X, f.X + (f.QuerZuerst && f.SchnittQuer ? f.TeilW : f.W))); }
+            if (f.QuerZuerst) { Quer(); Laengs(); } else { Laengs(); Quer(); }
+            if (f.Rechts is { } a) offen.Push(a);
+            if (f.Oben is { } b) offen.Push(b);
+        }
+        return r;
+    }
+
+    static List<PlanSchnitt> LeisteFolge(HolzProjekt p, HolzLager l, List<PlanStueck> st, double ende)
+    {
+        var r = Besaeumt(l, l.Rest ? 0 : p.Besaeumen, 0);
+        foreach (var s in st) if (ende - s.X - s.W > Eps) r.Add(new(r.Count + 1, true, s.X + s.W, 0, l.B));
+        return r;
     }
 
     /// <summary>Leisten: längstes Stück zuerst in die Stange mit dem kleinsten passenden Rest. Besäumen heißt hier: beide Stangenenden kappen.</summary>
@@ -153,7 +193,7 @@ public static class Saege
                 }
                 var z = st[i]; z.S.Add(new(s.Teil.Id, s.Teil.Name, z.Pos, 0, s.W, z.L.B, false)); st[i] = z with { Pos = z.Pos + s.W + k };
             }
-            return ([.. st.Select(z => new PlanTafel(z.L, z.S, z.Ende - z.Pos > 1 ? [new(z.Pos, 0, z.Ende - z.Pos, z.L.B, z.Ende - z.Pos >= p.RestMin)] : []))], offen);
+            return ([.. st.Select(z => new PlanTafel(z.L, z.S, z.Ende - z.Pos > 1 ? [new(z.Pos, 0, z.Ende - z.Pos, z.L.B, z.Ende - z.Pos >= p.RestMin)] : []) { Folge = LeisteFolge(p, z.L, z.S, z.Ende) })], offen);
         }
     }
 
@@ -178,20 +218,42 @@ public static class Saege
             }
             for (var a = 0; a < t.Stuecke.Count; a++) for (var b = a + 1; b < t.Stuecke.Count; b++)
                 { var u = t.Stuecke[a]; var v = t.Stuecke[b]; if (u.X < v.X + v.W - Eps && v.X < u.X + u.W - Eps && u.Y < v.Y + v.H - Eps && v.Y < u.Y + u.H - Eps) f.Add($"{wo}: „{u.Name}“ und „{v.Name}“ überlappen."); }
-            if (Schnitte(p, t) is null) f.Add($"{wo}: nicht mit durchgehenden Schnitten sägbar.");
+            if (Schnitte(p, t) is not { } folge) f.Add($"{wo}: nicht mit durchgehenden Schnitten sägbar.");
+            else if (Nachsaegen(p, t, folge) is { } fehler) f.Add($"{wo}: {fehler}");
         }
         foreach (var t in p.Teile) if (zahl.GetValueOrDefault(t.Id) != t.Anzahl) f.Add($"„{t.Name}“: {zahl.GetValueOrDefault(t.Id)} von {t.Anzahl} Stück im Plan.");
         foreach (var g in plan.Tafeln.GroupBy(t => t.Lager.Id)) { var l = g.First().Lager; var max = l.Rest ? Math.Max(1, l.Anzahl) : l.Anzahl; if (max > 0 && g.Count() > max) f.Add($"„{l.Name}“: {g.Count()} gebraucht, {max} vorhanden."); }
         return f;
     }
 
-    /// <summary>Schnittfolge einer Tafel – allein aus den Positionen hergeleitet: jeder Schnitt geht durch das ganze gerade liegende Stück. null = so nicht sägbar.</summary>
+    /// <summary>Führt die Schnittfolge aus: Jeder Schnitt muss ein vorhandenes Stück ganz durchtrennen, am Ende müssen alle Teile und alle gemeldeten Reste da sein. null = in Ordnung.</summary>
+    static string? Nachsaegen(HolzProjekt p, PlanTafel t, List<PlanSchnitt> folge)
+    {
+        const double e = 0.05; var da = new List<(double X0, double Y0, double X1, double Y1)> { (0, 0, t.Lager.L, t.Lager.B) };
+        foreach (var c in folge)
+        {
+            var i = da.FindIndex(q => c.Senkrecht ? c.Pos > q.X0 && c.Pos < q.X1 && Math.Abs(q.Y0 - c.Von) < e && Math.Abs(q.Y1 - c.Bis) < e : c.Pos > q.Y0 && c.Pos < q.Y1 && Math.Abs(q.X0 - c.Von) < e && Math.Abs(q.X1 - c.Bis) < e);
+            if (i < 0) return $"Schnitt {c.Nr} geht nicht durch ein ganzes Stück.";
+            var s = da[i]; da.RemoveAt(i); double a = c.Davor ? c.Pos - p.Saegeblatt : c.Pos, b = c.Davor ? c.Pos : c.Pos + p.Saegeblatt;
+            if (c.Senkrecht) { if (a > s.X0) da.Add(s with { X1 = a }); if (b < s.X1) da.Add(s with { X0 = b }); }
+            else { if (a > s.Y0) da.Add(s with { Y1 = a }); if (b < s.Y1) da.Add(s with { Y0 = b }); }
+        }
+        foreach (var (name, x, y, w, h) in t.Stuecke.Select(s => ($"„{s.Name}“", s.X, s.Y, s.W, s.H)).Concat(t.Reste.Select(r => ($"der Rest {Holz.Mm(r.W)} × {Holz.Mm(r.H)}", r.X, r.Y, r.W, r.H))))
+        {
+            var i = da.FindIndex(q => Math.Abs(q.X0 - x) < e && Math.Abs(q.Y0 - y) < e && Math.Abs(q.X1 - x - w) < e && Math.Abs(q.Y1 - y - h) < e);
+            if (i < 0) return $"Nach dem Sägen fehlt {name}.";
+            da.RemoveAt(i);
+        }
+        return null;
+    }
+
+    /// <summary>Schnittfolge einer Tafel. Gerechnete Pläne bringen sie mit (gleiche Teilung wie die Reste); sonst wird sie aus den Positionen hergeleitet. null = so nicht sägbar.</summary>
     public static List<PlanSchnitt>? Schnitte(HolzProjekt p, PlanTafel t)
     {
-        var r = new List<PlanSchnitt>(); var leiste = t.Lager.Art == "leiste"; double rx = t.Lager.Rest ? 0 : p.Besaeumen, ry = leiste ? 0 : rx;
-        void S(bool senk, double pos, double von, double bis) => r.Add(new(r.Count + 1, senk, pos, von, bis));
-        if (rx > 0) { S(true, rx, 0, t.Lager.B); S(true, t.Lager.L - rx, 0, t.Lager.B); }
-        if (ry > 0) { S(false, ry, rx, t.Lager.L - rx); S(false, t.Lager.B - ry, rx, t.Lager.L - rx); }
+        if (t.Folge is { } fertig) return fertig;
+        var leiste = t.Lager.Art == "leiste"; double rx = t.Lager.Rest ? 0 : p.Besaeumen, ry = leiste ? 0 : rx;
+        var r = Besaeumt(t.Lager, rx, ry);
+        void S(bool senk, double pos, double von, double bis, bool davor = false) => r.Add(new(r.Count + 1, senk, pos, von, bis, davor));
         return Teilen([.. t.Stuecke], rx, ry, t.Lager.L - rx, t.Lager.B - ry) ? r : null;
 
         bool Teilen(List<PlanStueck> st, double x0, double y0, double x1, double y1)
@@ -201,9 +263,9 @@ public static class Saege
             {
                 var s = st[0];
                 // ein Stück freisägen: Reste nur abschneiden, wo noch Material steht
-                if (s.X - x0 > Eps) { S(true, s.X, y0, y1); x0 = s.X; }
+                if (s.X - x0 > Eps) { S(true, s.X, y0, y1, true); x0 = s.X; }
                 if (x1 - s.X - s.W > Eps) { S(true, s.X + s.W, y0, y1); x1 = s.X + s.W; }
-                if (s.Y - y0 > Eps) { S(false, s.Y, x0, x1); y0 = s.Y; }
+                if (s.Y - y0 > Eps) { S(false, s.Y, x0, x1, true); y0 = s.Y; }
                 if (y1 - s.Y - s.H > Eps) S(false, s.Y + s.H, x0, x1);
                 return true;
             }

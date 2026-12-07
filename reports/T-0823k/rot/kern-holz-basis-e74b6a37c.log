@@ -1,0 +1,113 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:01.39]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:02.17]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:02.20]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:02.39]     Trendo.Core.Tests.T0823k_Holz.Loecher_reichen_ueber_die_echte_fuge(art: "kasten") [FAIL]
+[xUnit.net 00:00:02.39]       Boden an Langseite: Fuge 600 mm, Löcher 40 / 166 / 292
+[xUnit.net 00:00:02.39]       Stack Trace:
+[xUnit.net 00:00:02.39]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs(81,0): at Trendo.Core.Tests.T0823k_Holz.Loecher_reichen_ueber_die_echte_fuge(String art)
+[xUnit.net 00:00:02.39]            at InvokeStub_T0823k_Holz.Loecher_reichen_ueber_die_echte_fuge(Object, Span`1)
+[xUnit.net 00:00:02.39]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.39]     Trendo.Core.Tests.T0823k_Holz.Csv_lehnt_mehrdeutige_masse_ab(masse: "800;1.250;18") [FAIL]
+[xUnit.net 00:00:02.39]       Assert.Throws() Failure: No exception was thrown
+[xUnit.net 00:00:02.39]       Expected: typeof(System.IO.InvalidDataException)
+[xUnit.net 00:00:02.39]       Stack Trace:
+[xUnit.net 00:00:02.39]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs(101,0): at Trendo.Core.Tests.T0823k_Holz.Csv_lehnt_mehrdeutige_masse_ab(String masse)
+[xUnit.net 00:00:02.39]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.39]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.39]     Trendo.Core.Tests.T0823k_Holz.Csv_lehnt_mehrdeutige_masse_ab(masse: "1.200;300;18") [FAIL]
+[xUnit.net 00:00:02.39]       Assert.Throws() Failure: No exception was thrown
+[xUnit.net 00:00:02.39]       Expected: typeof(System.IO.InvalidDataException)
+[xUnit.net 00:00:02.39]       Stack Trace:
+[xUnit.net 00:00:02.39]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs(101,0): at Trendo.Core.Tests.T0823k_Holz.Csv_lehnt_mehrdeutige_masse_ab(String masse)
+[xUnit.net 00:00:02.39]            at InvokeStub_T0823k_Holz.Csv_lehnt_mehrdeutige_masse_ab(Object, Span`1)
+[xUnit.net 00:00:02.39]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.40]     Trendo.Core.Tests.T0823k_Holz.Kastenboden_haengt_an_allen_vier_seiten [FAIL]
+[xUnit.net 00:00:02.40]       Assert.Equal() Failure: Collections differ
+[xUnit.net 00:00:02.40]                                                  ↓ (pos 0)
+[xUnit.net 00:00:02.40]       Expected: <generated>                     ["Kurzseite", "Langseite"]
+[xUnit.net 00:00:02.40]       Actual:   OrderedIterator<string, string> ["Langseite"]
+[xUnit.net 00:00:02.40]                                                  ↑ (pos 0)
+[xUnit.net 00:00:02.40]       Stack Trace:
+[xUnit.net 00:00:02.40]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs(89,0): at Trendo.Core.Tests.T0823k_Holz.Kastenboden_haengt_an_allen_vier_seiten()
+[xUnit.net 00:00:02.40]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.40]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.42]     Trendo.Core.Tests.T0823k_Holz.Ein_brett_laesst_den_gebuchten_rest_ganz [FAIL]
+[xUnit.net 00:00:02.43]       Nach dem Sägen fehlt: Rest 1676,8 × 300
+[xUnit.net 00:00:02.43]       Stack Trace:
+[xUnit.net 00:00:02.43]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs(31,0): at Trendo.Core.Tests.T0823k_Holz.<AllesDa>g__Nimm|2_0(String was, Double w, Double h, <>c__DisplayClass2_0&)
+[xUnit.net 00:00:02.43]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs(33,0): at Trendo.Core.Tests.T0823k_Holz.AllesDa(HolzProjekt p, ZuschnittPlan plan)
+[xUnit.net 00:00:02.43]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs(41,0): at Trendo.Core.Tests.T0823k_Holz.Ein_brett_laesst_den_gebuchten_rest_ganz()
+[xUnit.net 00:00:02.43]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.43]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.43]     Trendo.Core.Tests.T0823k_Holz.Zufallsplaene_schnittfolge_liefert_teile_und_reste [FAIL]
+[xUnit.net 00:00:02.43]       Nach dem Sägen fehlt: Rest 2500 × 299,9
+[xUnit.net 00:00:02.43]       Stack Trace:
+[xUnit.net 00:00:02.43]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs(31,0): at Trendo.Core.Tests.T0823k_Holz.<AllesDa>g__Nimm|2_0(String was, Double w, Double h, <>c__DisplayClass2_0&)
+[xUnit.net 00:00:02.43]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs(33,0): at Trendo.Core.Tests.T0823k_Holz.AllesDa(HolzProjekt p, ZuschnittPlan plan)
+[xUnit.net 00:00:02.43]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs(55,0): at Trendo.Core.Tests.T0823k_Holz.Zufallsplaene_schnittfolge_liefert_teile_und_reste()
+[xUnit.net 00:00:02.43]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.43]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.43]   Finished:    Trendo.Core.Tests
+  Bestanden Trendo.Core.Tests.T0823k_Holz.Loecher_reichen_ueber_die_echte_fuge(art: "tisch") [148 ms]
+  Bestanden Trendo.Core.Tests.T0823k_Holz.Loecher_reichen_ueber_die_echte_fuge(art: "regal") [2 ms]
+  Fehler Trendo.Core.Tests.T0823k_Holz.Loecher_reichen_ueber_die_echte_fuge(art: "kasten") [1 ms]
+  Fehlermeldung:
+   Boden an Langseite: Fuge 600 mm, Löcher 40 / 166 / 292
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Holz.Loecher_reichen_ueber_die_echte_fuge(String art) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs:line 81
+   at InvokeStub_T0823k_Holz.Loecher_reichen_ueber_die_echte_fuge(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Holz.Csv_lehnt_mehrdeutige_masse_ab(masse: "800;1.250;18") [6 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.IO.InvalidDataException)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Holz.Csv_lehnt_mehrdeutige_masse_ab(String masse) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs:line 101
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler Trendo.Core.Tests.T0823k_Holz.Csv_lehnt_mehrdeutige_masse_ab(masse: "1.200;300;18") [< 1 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.IO.InvalidDataException)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Holz.Csv_lehnt_mehrdeutige_masse_ab(String masse) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs:line 101
+   at InvokeStub_T0823k_Holz.Csv_lehnt_mehrdeutige_masse_ab(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Holz.Kastenboden_haengt_an_allen_vier_seiten [10 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+                                           ↓ (pos 0)
+Expected: <generated>                     ["Kurzseite", "Langseite"]
+Actual:   OrderedIterator<string, string> ["Langseite"]
+                                           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Holz.Kastenboden_haengt_an_allen_vier_seiten() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs:line 89
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Holz.Ein_brett_laesst_den_gebuchten_rest_ganz [21 ms]
+  Fehlermeldung:
+   Nach dem Sägen fehlt: Rest 1676,8 × 300
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Holz.<AllesDa>g__Nimm|2_0(String was, Double w, Double h, <>c__DisplayClass2_0&) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs:line 31
+   at Trendo.Core.Tests.T0823k_Holz.AllesDa(HolzProjekt p, ZuschnittPlan plan) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs:line 33
+   at Trendo.Core.Tests.T0823k_Holz.Ein_brett_laesst_den_gebuchten_rest_ganz() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs:line 41
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Holz.Zufallsplaene_schnittfolge_liefert_teile_und_reste [4 ms]
+  Fehlermeldung:
+   Nach dem Sägen fehlt: Rest 2500 × 299,9
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Holz.<AllesDa>g__Nimm|2_0(String was, Double w, Double h, <>c__DisplayClass2_0&) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs:line 31
+   at Trendo.Core.Tests.T0823k_Holz.AllesDa(HolzProjekt p, ZuschnittPlan plan) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs:line 33
+   at Trendo.Core.Tests.T0823k_Holz.Zufallsplaene_schnittfolge_liefert_teile_und_reste() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHolzTests.cs:line 55
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 8
+     Bestanden: 2
+     Nicht bestanden: 6
+ Gesamtzeit: 3,8807 Sekunden

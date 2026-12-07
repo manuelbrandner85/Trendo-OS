@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Trendo.Core.Business;
 using Trendo.Core.Sys;
 
@@ -62,6 +63,8 @@ public sealed class HolzVerbindung
     public string TeilA { get; set; } = "";
     /// <summary>Teil, in dessen Stirnseite gebohrt wird (Boden).</summary>
     public string TeilB { get; set; } = "";
+    /// <summary>Der Stoß läuft an der Längskante von Teil B entlang (Kastenboden unter einer Seite) statt an der kurzen Stirnseite.</summary>
+    public bool Laengs { get; set; }
     /// <summary>Wie oft dieser Stoß im Möbel vorkommt.</summary>
     public int Stoesse { get; set; } = 1;
     /// <summary>Durchmesser in mm; 0 = Vorschlag.</summary>
@@ -129,6 +132,14 @@ public static partial class Holz
         foreach (var b in p.Beschlaege) b.Id = DokumentIds.Sicher(b.Id);
         if (Problem(p) is { } g) throw new BizDatenException(g);
         return p;
+    }
+
+    /// <summary>Maß oder Anzahl aus Text. „1.200“ ist nicht eindeutig und wird wie bei <see cref="Haus.HausZahl"/> abgelehnt statt als 1,2 gelesen.</summary>
+    public static double Zahl(string? text, string was)
+    {
+        var s = (text ?? "").Trim();
+        if (Regex.IsMatch(s, @"^[-+]?[1-9][0-9]{0,2}\.[0-9]{3}$")) throw new ArgumentException($"{was}: „{s}“ ist nicht eindeutig – bitte {s.Replace(".", "")} oder {s.Replace('.', ',')} schreiben.");
+        return BizJson.TryBetrag(s, out var v) ? (double)v : throw new ArgumentException($"{was}: bitte eine Zahl eintragen, z. B. 1200 oder 12,5.");
     }
 
     static bool Mass(double v) => double.IsFinite(v) && v is >= 1 and <= MaxMass;
@@ -257,7 +268,7 @@ public static partial class Holz
         var neu = new List<HolzTeil>(); var verb = new List<HolzVerbindung>();
         HolzTeil T(string n, double l, double br, double di, string faser, params HolzLage[] lagen) { var x = new HolzTeil { Id = BizJson.NewId("t"), Name = n, Gruppe = gruppe, Material = material, Anzahl = lagen.Length, L = l, B = br, D = di, Faser = faser, Lagen = [.. lagen] }; neu.Add(x); return x; }
         HolzLage La(double x, double y, double z, string a) => new() { X = x0 + x, Y = y, Z = z, Achsen = a };
-        void V(string n, HolzTeil flaeche, HolzTeil stirn, int stoesse, string va = "duebel") => verb.Add(new() { Id = BizJson.NewId("v"), Name = n, Art = va, TeilA = flaeche.Id, TeilB = stirn.Id, Stoesse = stoesse });
+        void V(string n, HolzTeil flaeche, HolzTeil stirn, int stoesse, string va = "duebel", bool laengs = false) => verb.Add(new() { Id = BizJson.NewId("v"), Name = n, Art = va, TeilA = flaeche.Id, TeilB = stirn.Id, Stoesse = stoesse, Laengs = laengs });
         switch (art)
         {
             case "regal":
@@ -289,7 +300,7 @@ public static partial class Holz
                 var lang = T("Langseite", b, h - d, d, "laengs", La(0, 0, d, "XZY"), La(0, t - d, d, "XZY")); lang.KanteL1 = true;
                 var kurz = T("Kurzseite", t - 2 * d, h - d, d, "laengs", La(0, d, d, "YZX"), La(b - d, d, d, "YZX")); kurz.KanteL1 = true;
                 var bo = T("Kastenboden", b, t, d, "laengs", La(0, 0, 0, "XYZ"));
-                V("Langseite an Kurzseite", lang, kurz, 4); V("Boden an Langseite", bo, lang, 2, "schraube");
+                V("Langseite an Kurzseite", lang, kurz, 4); V("Boden an Langseite", bo, lang, 2, "schraube", true); V("Boden an Kurzseite", bo, kurz, 2, "schraube", true);
                 break;
             }
         }

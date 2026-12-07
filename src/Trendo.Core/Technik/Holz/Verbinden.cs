@@ -2,7 +2,7 @@ using Trendo.Core.Business;
 
 namespace Trendo.Core.Technik.Holz;
 
-/// <summary>Bohrmaße eines Stoßes. <see cref="Positionen"/> = Abstand der Lochmitten von der Vorderkante (mm).</summary>
+/// <summary>Bohrmaße eines Stoßes. <see cref="Positionen"/> = Abstand der Lochmitten vom Anfang des Stoßes (mm).</summary>
 public sealed record Bohrmass(string Mittel, double BohrerFlaeche, double TiefeFlaeche, double BohrerStirn, double TiefeStirn, List<double> Positionen, List<string> Warnungen);
 
 public sealed record EinkaufZeile(string Was, string Menge, decimal Preis, string Art);
@@ -35,7 +35,7 @@ public static class Verbinden
         var a = p.Teile.FirstOrDefault(t => t.Id == v.TeilA) ?? throw new ArgumentException("Wähl zuerst das Teil, in dessen Fläche gebohrt wird.");
         var b = p.Teile.FirstOrDefault(t => t.Id == v.TeilB) ?? throw new ArgumentException("Wähl zuerst das Teil, in dessen Stirnseite gebohrt wird.");
         if (Holz.Problem(v) is { } g) throw new ArgumentException(g);
-        var w = new List<string>(); var pos = Verteilen(b.B, v.Rand, v.Abstand);
+        var w = new List<string>(); var pos = Verteilen(v.Laengs ? b.L : b.B, v.Rand, v.Abstand); var tief = v.Laengs ? b.B : b.L; // Holz hinter der gebohrten Kante
         if (v.Art == "duebel")
         {
             var d = v.D > 0 ? v.D : Duebel.Where(x => x.D >= b.D / 3 - 0.01 && x.D <= b.D / 2 + 0.01).Select(x => x.D).DefaultIfEmpty(b.D < 18 ? 6 : 12).Max();
@@ -44,7 +44,7 @@ public static class Verbinden
             else if (d < b.D / 3 - 0.01) w.Add($"Dübel {Holz.Mm(d)} mm ist dünner als ein Drittel der Holzdicke ({Holz.Mm(b.D)} mm).");
             var tf = Math.Floor(Math.Min(l / 2 + 1, a.D - 3)); var ts = l + 2 - tf;
             if (tf < 5) w.Add("Das Teil ist zu dünn für Dübel in der Fläche. Nimm Schrauben oder dickeres Holz.");
-            if (ts > b.L / 2) w.Add($"Das Loch in der Stirnseite ({Holz.Mm(ts)} mm) ist tiefer als das halbe Teil.");
+            if (ts > tief / 2) w.Add($"Das Loch in der Stirnseite ({Holz.Mm(ts)} mm) ist tiefer als das halbe Teil.");
             return new($"Holzdübel {Holz.Mm(d)} × {Holz.Mm(l)} mm", d, Math.Max(0, tf), d, ts, pos, w);
         }
         var sd = v.D > 0 ? v.D : b.D >= 25 ? 5 : b.D >= 18 ? 4 : 3.5;
@@ -52,7 +52,7 @@ public static class Verbinden
         var kern = v.Kern > 0 ? v.Kern : 0.6 * sd;
         if (kern >= sd) throw new ArgumentException("Der Kerndurchmesser muss kleiner sein als die Schraube.");
         if (sl <= a.D + 5) w.Add($"Die Schraube ({Holz.Mm(sl)} mm) ist zu kurz: das erste Teil ist schon {Holz.Mm(a.D)} mm dick.");
-        if (sl - a.D > b.L) w.Add("Die Schraube kommt auf der anderen Seite heraus.");
+        if (sl - a.D > tief) w.Add("Die Schraube kommt auf der anderen Seite heraus.");
         if (sd > b.D / 3 + 0.01) w.Add($"Schraube {Holz.Mm(sd)} mm ist dick für eine {Holz.Mm(b.D)} mm starke Stirnseite – auf jeden Fall vorbohren.");
         return new($"Holzschraube {Holz.Mm(sd)} × {Holz.Mm(sl)} mm", sd, a.D, Math.Round(kern * (v.Hartholz ? 0.9 : 0.7), 1), Math.Max(0, sl - a.D), pos, w);
     }

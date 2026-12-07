@@ -42,7 +42,7 @@ public static partial class Holz
         foreach (var (nr, f) in zeilen.Skip(1))
         {
             string F(int i) => i >= 0 && i < f.Count ? ExportZelle.Zurueck(f[i].Trim()) : "";
-            double Z(int i, string was) => BizJson.TryBetrag(F(i), out var v) ? (double)v : throw new InvalidDataException($"Zeile {nr}: „{was}“ ist keine Zahl.");
+            double Z(int i, string was) { try { return Zahl(F(i), was); } catch (ArgumentException e) { throw new InvalidDataException($"Zeile {nr}: {e.Message}"); } }
             bool J(int i) => F(i).ToLowerInvariant() is "ja" or "x" or "1" or "yes";
             var anzahl = iA < 0 || F(iA).Length == 0 ? 1 : Z(iA, "Anzahl");
             if (anzahl != Math.Floor(anzahl) || anzahl is < 1 or > 500) throw new InvalidDataException($"Zeile {nr}: Anzahl muss eine ganze Zahl von 1 bis 500 sein.");
@@ -145,7 +145,7 @@ public static partial class Holz
         if (verb.Count > 0)
         {
             d.Y += 5; d.Need(30); d.Write("Verbindungen (Bohrmaße in mm)", 13, true); d.Y += 2;
-            d.Table(["Stoß", "Mittel", "Fläche Ø × tief", "Stirn Ø × tief", "Lochmitten ab Vorderkante"], [38, 42, 26, 26, 38], "lllll", verb.Select(v => { var x = Verbinden.Rechnen(p, v); return new[] { $"{v.Name} ({v.Stoesse}×)", x.Mittel, $"{Mm(x.BohrerFlaeche)} × {Mm(x.TiefeFlaeche)}", $"{Mm(x.BohrerStirn)} × {Mm(x.TiefeStirn)}", string.Join(" / ", x.Positionen.Select(Mm)) }; }));
+            d.Table(["Stoß", "Mittel", "Fläche Ø × tief", "Stirn Ø × tief", "Lochmitten ab Stoßanfang"], [38, 42, 26, 26, 38], "lllll", verb.Select(v => { var x = Verbinden.Rechnen(p, v); return new[] { $"{v.Name} ({v.Stoesse}×)", x.Mittel, $"{Mm(x.BohrerFlaeche)} × {Mm(x.TiefeFlaeche)}", $"{Mm(x.BohrerStirn)} × {Mm(x.TiefeStirn)}", string.Join(" / ", x.Positionen.Select(Mm)) }; }));
         }
         d.Y += 5; d.Need(30); d.Write("Einkaufsliste", 13, true); d.Y += 2; var e = Verbinden.Einkauf(p, plan);
         d.Table(["Was", "Menge", "Preis"], [110, 30, 30], "lrr", e.Select(z => new[] { z.Was, z.Menge, z.Preis > 0 ? BizJson.Euro(z.Preis) : "–" }).Append(["Summe der eingetragenen Preise", "", BizJson.Euro(e.Sum(z => z.Preis))]), boldRow: i => i == e.Count);
