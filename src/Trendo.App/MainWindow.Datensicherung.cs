@@ -477,7 +477,7 @@ public partial class MainWindow
                 new("sb-key-neu", "Neuer Auftrag", () => ProgramRun(SicherungKey, () => SbNeuerAuftrag(d)), "Strg+Umschalt+N"),
             ]),
         ],
-        FirstStep = new("Ordner zum Sichern wählen", "Wähl die Ordner, die gesichert werden sollen, und danach ein Ziel (am besten eine USB-Platte). Dann „Jetzt sichern“.",
+        FirstStepStreifen = true, FirstStep = new("Ordner zum Sichern wählen", "Wähl die Ordner, die gesichert werden sollen, und danach ein Ziel (am besten eine USB-Platte). Dann „Jetzt sichern“.",
             d => { if (SbAktiv(d) is null) SbNeuerAuftrag(d); _ = SbWaehleOrdner(d, "quelle"); }, d => SbAktiv(d) is not { Quellen.Count: > 0 }),
         Workspace = SbWorkspace, DataCheck = d => SbBuch(d),
         Properties = SbProperties,

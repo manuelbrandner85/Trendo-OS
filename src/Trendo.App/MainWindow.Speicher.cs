@@ -269,7 +269,7 @@ public partial class MainWindow
         KiNurSicht = true, KiSichtExporte = ["csv", "pdf"], // T-0821a Befund 7: Claude bekommt nur die gekürzte Sicht, auch über Export und Speichern
         KiHint = "In „Speicher aufräumen“ merkst du mit „aufraeumen.vorschlagen“ Dateien für den Plan vor: pfade (vollständige Pfade genau so, wie sie in den Listen gross, alt, doppelt oder kategorien stehen, mit Semikolon getrennt) und grund. "
                + "Schlag nur vor, was wirklich entbehrlich wirkt (Installationsdateien, alte Temp-Dateien, die zweite Kopie doppelter Dateien) – keine Fotos oder Dokumente, nur weil sie alt sind. Du verschiebst und löschst nichts; das tut die Person mit Ja.",
-        FirstStep = new("Ordner einlesen", "Wähle einen Ordner (z. B. Downloads oder ein Laufwerk). Trendo liest nur – danach siehst du, was den Platz belegt, und planst in Ruhe.",
+        FirstStepStreifen = true, FirstStep = new("Ordner einlesen", "Wähle einen Ordner (z. B. Downloads oder ein Laufwerk). Trendo liest nur – danach siehst du, was den Platz belegt, und planst in Ruhe.",
             d => _ = DcOrdnerWaehlen(d), d => DcBuch(d) is { Ordner.Length: 0, Kategorien.Count: 0 }) { Befehl = "dc-ordner" },
         Workspace = DcWorkspace, DataCheck = d => DcBuch(d),
         Properties = DcProperties,

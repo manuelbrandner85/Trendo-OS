@@ -5,6 +5,8 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
@@ -127,14 +129,15 @@ public partial class MainWindow
                + "Buchungen legst du nie an und bestätigst nichts – das macht die Person selbst.",
         KiLocked = ["buchungen", "fremd", "typen", "woche", "ausnahmen", "email", "anbieter", "auswahl"],
         KiAllowed = ["hinweis"],
-        FirstStep = new("Deinen Namen und die Zeiten eintragen", "Rechts: wie du heißt (erscheint auf der Buchungsseite), an welchen Tagen du Zeit hast und welche Termine man buchen kann.",
+        FirstStepStreifen = true, FirstStep = new("Deinen Namen und die Zeiten eintragen", "Trag ein, wie du heißt (erscheint auf der Buchungsseite), an welchen Tagen du Zeit hast und welche Termine man buchen kann.",
             d => { ProgramShowProperties(BookingKey); _progMsg[BookingKey] = "Rechts „Name auf der Buchungsseite“ und die Wochenzeiten eintragen."; }, d => BookingOf(d).Anbieter.Length == 0),
         Workspace = BookingWorkspace, DataCheck = d => BookingOf(d), // T-0820k (K5)
         Properties = BookingProperties,
         Status = d =>
         {
             var s = BookingOf(d);
-            return $"{s.Typen.Count(t => t.Aktiv)} Termintypen · {s.Buchungen.Count(b => b.Status == "angefragt")} Anfragen · {s.Buchungen.Count(b => b.Status == "bestaetigt")} bestätigt"
+            int tn = s.Typen.Count(t => t.Aktiv), an = s.Buchungen.Count(b => b.Status == "angefragt");
+            return $"{(tn == 1 ? "1 Termintyp" : tn + " Termintypen")} · {(an == 1 ? "1 Anfrage" : an + " Anfragen")} · {s.Buchungen.Count(b => b.Status == "bestaetigt")} bestätigt"
                 + (_bkServer is { } sv ? $" · Probe-Ansicht auf diesem PC: {sv.Adresse}" : " · Buchungsseite noch nicht veröffentlicht");
         },
         Help = "Oben wählst du den Termintyp; die Woche zeigt je Tag, wie viele Zeiten frei sind, und darunter die freien Anfangszeiten des gewählten Tages – berechnet aus deinen Wochenzeiten, Ausnahmen, Puffern, schon gebuchten Terminen und (wenn eingeschaltet) deinem Kalender in „E-Mails & Termine“. "
@@ -324,6 +327,8 @@ public partial class MainWindow
         var cal = BookingCalendar(s, week, week.AddDays(6));
         List<Slot> frei = typ is null ? [] : Terminbuchung.FreieZeiten(s, typ.Id, week, week.AddDays(6), now, cal);
         var busy = Terminbuchung.Belegungen(s, cal);
+        List<string> Belegt(DateOnly tag) => [.. busy.Where(x => DateOnly.FromDateTime(x.Von) == tag).OrderBy(x => x.Von).Select(x => $"{x.Von:HH:mm}–{x.Bis:HH:mm} {x.Was}")];
+        static string FreieZeitenText(int n) => n == 1 ? "1 freie Zeit" : $"{n} freie Zeiten";
         for (var i = 0; i < 7; i++)
         {
             var day = week.AddDays(i); var col = new StackPanel { Spacing = 2, Margin = new Thickness(0) };
@@ -335,8 +340,9 @@ public partial class MainWindow
                 col.Children.Add(new Border { Background = BookingBelegt, CornerRadius = new CornerRadius(4), Padding = new Thickness(Raster.A4, 1), Child = new TextBlock { Name = $"bk-busy-{i}-{k++}", Text = $"{b.Von:HH:mm}–{b.Bis:HH:mm} {b.Was}", Foreground = Text, FontSize = Schrift.Hilfe, TextTrimming = TextTrimming.CharacterEllipsis } });
             var anzahl = frei.Count(x => DateOnly.FromDateTime(x.Start) == day);
             col.Children.Add(new TextBlock { Name = $"bk-day-{i}-free", Text = anzahl == 0 ? "nichts frei" : $"{anzahl} frei", Foreground = anzahl == 0 ? Muted : Text, FontSize = Schrift.Text, FontWeight = anzahl == 0 ? FontWeight.Normal : FontWeight.SemiBold });
-            var item = new ListBoxItem { Name = $"bk-day-{i}", Tag = day, Content = col, IsEnabled = anzahl > 0, Padding = new Thickness(Raster.A8), BorderThickness = new Thickness(1), VerticalContentAlignment = VerticalAlignment.Top, CornerRadius = new CornerRadius(Raster.EckeKlein) };
-            AutomationProperties.SetName(item, $"{day.ToString("dddd dd.MM.", BookingDe)}: {(anzahl == 0 ? "nichts frei" : $"{anzahl} freie Zeiten")}");
+            var belegt = Belegt(day); // volle Tage bleiben wählbar: So kommen Tastatur und Vorleser an das Belegte
+            var item = new ListBoxItem { Name = $"bk-day-{i}", Tag = day, Content = col, IsEnabled = anzahl > 0 || belegt.Count > 0, Padding = new Thickness(Raster.A8), BorderThickness = new Thickness(1), VerticalContentAlignment = VerticalAlignment.Top, CornerRadius = new CornerRadius(Raster.EckeKlein) };
+            AutomationProperties.SetName(item, $"{day.ToString("dddd dd.MM.", BookingDe)}: {(anzahl == 0 ? "nichts frei" : FreieZeitenText(anzahl))}{(belegt.Count == 0 ? "" : ". Belegt: " + string.Join(", ", belegt))}");
             grid.Items.Add(item);
         }
         var tage = grid.Items.OfType<ListBoxItem>().Where(x => x.IsEnabled).ToList();
@@ -348,13 +354,20 @@ public partial class MainWindow
             foreach (var x in grid.Items.OfType<ListBoxItem>()) x.BorderBrush = x == grid.SelectedItem ? Accent : Brushes.Transparent;
             if (grid.SelectedItem is not ListBoxItem { Tag: DateOnly tag }) return;
             var i = tag.DayNumber - week.DayNumber; var am = frei.Where(x => DateOnly.FromDateTime(x.Start) == tag).Select(x => x.Start).ToList();
-            slots.Children.Add(new TextBlock { Name = "bk-slots-title", Text = $"{tag.ToString("dddd, d. MMMM", BookingDe)}: Anfangszeit wählen", Foreground = Text, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold });
+            slots.Children.Add(new TextBlock { Name = "bk-slots-title", Text = $"{tag.ToString("dddd, d. MMMM", BookingDe)}: {(am.Count == 0 ? "nichts frei" : "Anfangszeit wählen")}", Foreground = Text, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold });
+            if (am.Count == 0) { slots.Children.Add(new TextBlock { Name = "bk-slots-belegt", Text = "Belegt: " + string.Join(", ", Belegt(tag)), Foreground = Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap }); return; }
             if (am.Count > BookingMaxSlotButtons)
             {
-                var liste = new ComboBox { Name = "bk-slot-list", PlaceholderText = $"{am.Count} freie Zeiten …", ItemsSource = am.Select(x => x.ToString("HH:mm", CultureInfo.InvariantCulture)).ToList(), SelectedIndex = _bkSlot is { } g ? am.IndexOf(g) : -1, MinWidth = 180 };
+                var liste = new ComboBox { Name = "bk-slot-list", PlaceholderText = FreieZeitenText(am.Count) + " …", ItemsSource = am.Select(x => x.ToString("HH:mm", CultureInfo.InvariantCulture)).ToList(), SelectedIndex = _bkSlot is { } g ? am.IndexOf(g) : -1, MinWidth = 180 };
                 AutomationProperties.SetName(liste, $"Freie Zeiten am {tag.ToString("dddd dd.MM.", BookingDe)}");
-                liste.SelectionChanged += (_, _) => { if (liste.SelectedIndex >= 0 && am[liste.SelectedIndex] != _bkSlot) Waehlen(am[liste.SelectedIndex]); };
-                slots.Children.Add(liste);
+                AutomationProperties.SetHelpText(liste, "Mit den Pfeiltasten wählen, Enter übernimmt.");
+                // Pfeiltasten wandern nur; übernommen wird mit Enter oder per Klick (Liste schließt sich). Esc und Weggehen stellen den alten Stand wieder her.
+                var alt = liste.SelectedIndex; void Zurueck() => liste.SelectedIndex = alt;
+                bool Uebernehmen() { if (liste.SelectedIndex < 0 || liste.SelectedIndex == alt) return false; Waehlen(am[liste.SelectedIndex]); return true; }
+                liste.DropDownClosed += (_, _) => Uebernehmen();
+                liste.AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Escape) Zurueck(); else if (e.Key == Key.Enter && !liste.IsDropDownOpen && Uebernehmen()) e.Handled = true; }, RoutingStrategies.Tunnel);
+                liste.LostFocus += (_, _) => { if (!liste.IsDropDownOpen) Zurueck(); };
+                slots.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = Raster.A8, Children = { liste, P("Pfeiltasten wählen, Enter übernimmt.").Also(t => t.VerticalAlignment = VerticalAlignment.Center) } });
                 return;
             }
             var reihe = new WrapPanel();
@@ -369,9 +382,17 @@ public partial class MainWindow
             }
             slots.Children.Add(reihe);
         }
-        grid.SelectedItem = tage.FirstOrDefault(x => x.Tag is DateOnly t && t == _bkTag) ?? tage.FirstOrDefault();
+        grid.SelectedItem = tage.FirstOrDefault(x => x.Tag is DateOnly t && t == _bkTag) ?? tage.FirstOrDefault(x => frei.Any(f => DateOnly.FromDateTime(f.Start) == (DateOnly)x.Tag!)) ?? tage.FirstOrDefault();
         Zeiten();
         grid.SelectionChanged += (_, _) => { if (grid.SelectedItem is ListBoxItem { Tag: DateOnly t }) { _bkTag = t; Zeiten(); } }; // ohne Neuaufbau: der Tastaturfokus bleibt in der Woche
+        // Pfeil links/rechts, Pos1 und Ende gehen durch die wählbaren Tage (ein UniformGrid kann das nicht von selbst)
+        grid.AddHandler(KeyDownEvent, (_, e) =>
+        {
+            var i = grid.SelectedItem is ListBoxItem x ? tage.IndexOf(x) : -1; var ziel = e.Key switch { Key.Left => i - 1, Key.Right => i + 1, Key.Home => 0, Key.End => tage.Count - 1, _ => -2 };
+            if (ziel == -2 || tage.Count == 0) return;
+            e.Handled = true; if (ziel < 0 || ziel >= tage.Count) return;
+            grid.SelectedItem = tage[ziel]; tage[ziel].Focus(NavigationMethod.Directional);
+        }, RoutingStrategies.Tunnel);
         // Woche ohne freie Zeit (z. B. Sonntagabend): wie bei Buchungsplanern die nächste freie Zeit nennen und hinspringen lassen
         var bisVoraus = typ is null ? week : DateOnly.FromDateTime(now).AddDays(Math.Max(0, typ.TageVoraus));
         if (typ is not null && frei.Count == 0 && week.AddDays(7) <= bisVoraus)

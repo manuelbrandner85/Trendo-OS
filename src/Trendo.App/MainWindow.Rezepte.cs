@@ -454,7 +454,7 @@ public partial class MainWindow
         KiHint = "Ein neues Rezept schreibst du mit „rezept.anlegen“: name, portionen (Zahl), zutaten (eine Zutat je Zeile mit Menge und Einheit, z. B. „200 g Weizenmehl“, „2 EL Olivenöl“, „1 Zwiebel“), "
                + "schritte (ein Arbeitsschritt je Zeile, ganze Sätze), beschreibung (ein sachlicher Satz). Je Auftrag genau diese eine Aktion. Steht im Auftrag ein Rezepttext, übernimm dessen Zutaten und Schritte. "
                + "Keine Nährwerte, Kalorien oder Gesundheitsversprechen schreiben (nichts wie „gesund“, „heilt“, „entgiftet“, „zum Abnehmen“) – die Nährwerte rechnet Trendo selbst als Richtwert. Wochenplan und Einkaufsliste ändert nur die Person.",
-        FirstStep = new("Erstes Rezept anlegen", "Leg ein Rezept an – oder zieh eine Rezept-Datei (JSON-LD oder gespeicherte Rezeptseite) hierher. Wochenplan und Einkaufsliste folgen oben.",
+        FirstStepStreifen = true, FirstStep = new("Erstes Rezept anlegen", "Leg ein Rezept an – oder zieh eine Rezept-Datei (JSON-LD oder gespeicherte Rezeptseite) hierher. Wochenplan und Einkaufsliste folgen oben.",
             d => RzNew(d), d => RzRezepte(d).Count == 0),
         Workspace = RzWorkspace,
         Properties = RzProperties,

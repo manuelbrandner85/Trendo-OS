@@ -374,7 +374,7 @@ public partial class MainWindow
         KiHint = "Mit „bauteile.anlegen“ legst du Bauteile in den Pinplan – GENAU EIN Schritt mit teile (Arten mit Komma, nur aus dieser Liste: " + string.Join(", ", Mcu.Arten.Select(a => a.Id)) + "; zwei LEDs = „led, led“) und optional board (uno, nano, esp32, pico). "
                + "Pins und Sketch macht Trendo. Du lädst nie etwas auf ein Board und nennst keine Zugangsdaten. „bauteile.anlegen“ ist der einzige Schritt.",
         Menus = d => [new("Board", [new("mc-key-bau", "Übersetzen", () => ProgramRun(McuKey, () => _ = McUebersetzen(d)), "F5")])],
-        FirstStep = new("Bauteil hinzufügen", "Wähl links Board und Bauteil. Trendo sucht einen passenden Pin und meldet Konflikte.", McTeilNeu, d => McProjekt(d) is { Teile.Count: 0, Code.Length: 0 }) { Befehl = "mc-teil" },
+        FirstStepStreifen = true, FirstStep = new("Bauteil hinzufügen", "Wähl links Board und Bauteil. Trendo sucht einen passenden Pin und meldet Konflikte.", McTeilNeu, d => McProjekt(d) is { Teile.Count: 0, Code.Length: 0 }) { Befehl = "mc-teil" },
         Workspace = McWorkspace, DataCheck = d => McProjekt(d), Properties = McProperties,
         Status = d => { var p = McProjekt(d); var f = Mcu.Pruefen(p); int n = f.Count(x => x.Fehler), w = f.Count - n; return $"{McuBoards.Von(p.Board).Name} · {(p.Teile.Count == 1 ? "1 Bauteil" : p.Teile.Count + " Bauteile")} · " + (f.Count == 0 ? "keine Konflikte" : $"{(n == 1 ? "1 Fehler" : n + " Fehler")}, {(w == 1 ? "1 Hinweis" : w + " Hinweise")}"); },
         Help = "Unter „Pins“ legst du Bauteile an das Board. Trendo prüft doppelte Belegung, reine Eingänge, Boot-Pins, Spannung und Strom; die Grenzwerte stehen mit Quelle rechts. Ein Klick auf einen Stift legt das gewählte Bauteil dorthin. "

@@ -86,7 +86,7 @@ public partial class MainWindow
                 new("nh-key-solution", "Lösungsweg zeigen", () => ProgramRun(TutorKey, () => TutorSolution(d)), "Strg+L"),
             ]),
         ],
-        FirstStep = new("Erste Übung holen", "Wähle Fach und Klasse und ein Thema im Lernpfad. Dann geht es los – Hinweise gibt es jederzeit, den Lösungsweg nach deinem ersten Versuch.",
+        FirstStepStreifen = true, FirstStep = new("Erste Übung holen", "Wähle Fach und Klasse und ein Thema im Lernpfad. Dann geht es los – Hinweise gibt es jederzeit, den Lösungsweg nach deinem ersten Versuch.",
             d => TutorNext(d), d => Nachhilfe.Uebung(d) is null && d.List("verlauf").Count == 0),
         Workspace = TutorWorkspace,
         Properties = TutorProperties,

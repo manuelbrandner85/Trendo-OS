@@ -138,7 +138,7 @@ public partial class MainWindow
         ],
         SimpleExports = 2,
         // T-0702 (V-02): leerer Lebenslauf – der erste Schritt holt das Namensfeld
-        FirstStep = new("Namen eintragen", "Fang mit deinem Namen an – danach Stationen, Ausbildung und Sprachen. Rechts siehst du sofort, wie der Lebenslauf aussieht.",
+        FirstStepStreifen = true, FirstStep = new("Namen eintragen", "Fang mit deinem Namen an – danach Stationen, Ausbildung und Sprachen. Rechts siehst du sofort, wie der Lebenslauf aussieht.",
             d => { d.Data["view"] = "lebenslauf"; ProgramFirstFocus(d, "cv-p-name"); },
             d => !ProgramFirstDone(d) && CvOf(d).Cv is { Stationen.Count: 0, Ausbildung.Count: 0 } cv && cv.Person.Name.Trim().Length == 0),
         Workspace = CvWorkspace,

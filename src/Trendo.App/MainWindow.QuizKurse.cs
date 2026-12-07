@@ -757,7 +757,7 @@ public partial class MainWindow
             new("csv", "Fortschritt der Lernenden (CSV)", ".csv", (d, f) => { AtomicFile.WriteAllBytes(f, [.. new UTF8Encoding(true).GetPreamble(), .. Encoding.UTF8.GetBytes(KursKit.Csv(CourseOf(d)))]); return f; }),
         ],
         SimpleExports = 2,
-        FirstStep = new("Ersten Text schreiben", "Schreib den ersten Absatz deiner Lektion – Bilder, Listen und ein Quiz kommen danach dazu.", d => ProgramRun(CourseKey, () => CourseAddBlock(d, "text")),
+        FirstStepStreifen = true, FirstStep = new("Ersten Text schreiben", "Schreib den ersten Absatz deiner Lektion – Bilder, Listen und ein Quiz kommen danach dazu.", d => ProgramRun(CourseKey, () => CourseAddBlock(d, "text")),
             d => KursKit.Lektionen(CourseOf(d)).All(x => x.Lektion.Bloecke.Count == 0)),
         Workspace = CourseWorkspace,
         Properties = CourseProperties,

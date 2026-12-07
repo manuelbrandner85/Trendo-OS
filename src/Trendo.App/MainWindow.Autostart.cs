@@ -197,7 +197,7 @@ public partial class MainWindow
         KiNurSicht = true, KiSichtExporte = ["csv"], // T-0821a Befund 7: Claude bekommt Befehlszeilen nie, auch nicht über Export, Speichern oder die Arbeitsdatei
         KiHint = "In „Autostart aufräumen“ erklärst du mit „autostart.erklaeren“ einen Eintrag: name (genau wie in der Liste) und erklaerung (zwei bis vier Sätze in Alltagswörtern: was das Programm ist, ob man es beim Start braucht). "
                + "Keine Befehle, keine Links. Du schaltest nichts aus und änderst keine Liste – das tut die Person mit Ja.",
-        FirstStep = new("Autostarts einlesen", "Trendo liest, was mit Windows startet, und prüft die Signaturen. Es ändert dabei nichts.", d => _ = AsEinlesen(d), d => AsBuch(d).Gelesen.Length == 0) { Befehl = "as-einlesen" },
+        FirstStepStreifen = true, FirstStep = new("Autostarts einlesen", "Trendo liest, was mit Windows startet, und prüft die Signaturen. Es ändert dabei nichts.", d => _ = AsEinlesen(d), d => AsBuch(d).Gelesen.Length == 0) { Befehl = "as-einlesen" },
         Workspace = AsWorkspace, DataCheck = d => AsBuch(d),
         Properties = AsProperties,
         Status = d =>

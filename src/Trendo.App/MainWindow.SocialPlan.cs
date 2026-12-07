@@ -116,7 +116,7 @@ public partial class MainWindow
         KiLocked = ["beitraege", "hashtags", "auswahl"],
         KiAllowed = ["ansicht", "datum"],
         KiAllowedValue = (k, v) => k == "ansicht" && v is not ("woche" or "monat") ? "Ansicht ist „woche“ oder „monat“." : k == "datum" && BizJson.Datum(v) is null ? "Datum bitte als JJJJ-MM-TT." : null,
-        FirstStep = new("Ersten Beitrag anlegen", "Leg eine Idee an – Text, Kanäle und Termin trägst du rechts ein. Die Zähler zeigen sofort, ob der Text für jeden Kanal passt.",
+        FirstStepStreifen = true, FirstStep = new("Ersten Beitrag anlegen", "Leg eine Idee an – Text, Kanäle und Termin trägst du rechts ein. Die Zähler zeigen sofort, ob der Text für jeden Kanal passt.",
             d => { SocialAdd(d, null); ProgramShowProperties(SocialKey); }, d => SocialOf(d).Beitraege.Count == 0),
         Workspace = SocialWorkspace, DataCheck = d => SocialOf(d), // T-0820k (K5)
         Properties = SocialProperties,

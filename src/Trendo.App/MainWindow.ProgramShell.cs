@@ -103,6 +103,8 @@ public sealed class ProgramSpec(string key, string studio, string title)
     public bool ScrollWorkspace { get; init; }
     /// <summary>T-0686 (V-02): erster Schritt im leeren Dokument (Text + Aktion); fehlt = kein Knopf.</summary>
     public ProgramFirstStep? FirstStep { get; init; }
+    /// <summary>T-0823k (S-W7): Auch das leere Dokument zeigt schon Bedienbares (z. B. die Woche der Terminbuchung). Dann liegt der erste Schritt als Streifen darüber statt als Karte davor.</summary>
+    public bool FirstStepStreifen { get; init; }
     /// <summary>T-0700 (offener Punkt aus T-0686): Programme ohne eigenen Hauptbefehl – die Ausgabe, um die es geht (Bericht, Druckdatei, fertiges Bild), ist die eine goldene Aktion.
     /// Name eines Eintrags aus <see cref="Exports"/>; steht auch in „Einfach“ direkt im Menüband.</summary>
     public string? PrimaryExport { get; init; }
@@ -1050,6 +1052,13 @@ public partial class MainWindow
             Background = Accent, Foreground = OnAccent, BorderThickness = new Thickness(0) };
         go.Click += (_, _) => ProgramRun(key, () => step.Run(d));
         if (step.Befehl is { Length: > 0 } befehl) HauptschrittMerken(go, "prog-cmd-" + befehl); // T-0821i Nachtrag (Befund 4)
+        if (spec.FirstStepStreifen)
+        {
+            var hinweis = new TextBlock { Name = "prog-first-hint", Text = step.Hint, Foreground = Text, FontSize = 14, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 900, Margin = new Thickness(0, 4, 16, 4) };
+            go.Padding = new Thickness(18, 8); go.VerticalAlignment = VerticalAlignment.Center; go.Margin = new Thickness(0, 4);
+            return new Border { Name = "prog-first", Padding = new Thickness(16, 10), Margin = new Thickness(0, 0, 0, 10), CornerRadius = new CornerRadius(10), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1),
+                Child = new WrapPanel { Children = { hinweis, go } } }; // schmal: der Knopf rutscht unter den Text
+        }
         return new Border { Name = "prog-first", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, FirstStepLift), MaxWidth = 460, Padding = new Thickness(26, 20), CornerRadius = new CornerRadius(14),
             Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), BoxShadow = CardShadow,
             Child = new StackPanel { Spacing = 12, Children = {
@@ -1446,7 +1455,7 @@ public partial class MainWindow
         // Arbeitsfläche und Eigenschaften
         var work = new Border { Name = "prog-workspace", ClipToBounds = true, CornerRadius = new CornerRadius(14), Background = PaneBg, BorderBrush = PaneEdge, BorderThickness = new Thickness(1), BoxShadow = CardShadow, Padding = new Thickness(spec.FillHeight ? 8 : 12), MinHeight = spec.FillHeight ? 220 : 420, Child = spec.FillHeight && spec.ScrollWorkspace ? new ScrollViewer { Name = "prog-workspace-scroll", Content = spec.Workspace(d), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } : spec.Workspace(d) };
         // V-02 (T-0686): leeres Dokument – großer Knopf für den ersten Schritt mitten auf der Arbeitsfläche
-        if (spec.FirstStep is { } step && !d.ReadOnly && step.Empty(d)) { var body = work.Child!; work.Child = null; work.Child = new Panel { Children = { body, ProgramFirstStepCard(spec, d, step) } }; }
+        if (spec.FirstStep is { } step && !d.ReadOnly && step.Empty(d)) { var body = work.Child!; work.Child = null; var karte = ProgramFirstStepCard(spec, d, step); if (spec.FirstStepStreifen) Grid.SetRow(body, 1); work.Child = spec.FirstStepStreifen ? new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Children = { karte, body } } : new Panel { Children = { body, karte } }; }
         // Paket F (A1 Profi-Bauplan): Werkzeuge links · große Mitte · Eigenschaften rechts · Bereich unten – jeder Rand einklappbar
         bool Hidden(string part) => _settings.HiddenPanels.Contains(key + ":" + part);
         var showTools = spec.Tools.Count > 0 && !Hidden("werkzeuge"); var showProps = spec.Properties is not null && !Hidden("eigenschaften") && !SimpleCollapsed(key); var showBottom = spec.Bottom is not null && !Hidden("unten");

@@ -43,7 +43,7 @@ public partial class MainWindow
         Sentence = "Folge aufnehmen, Versprecher und Pausen herausschneiden, Kapitel setzen, Lautheit angleichen – fertig als MP3 mit Kapiteln, dazu Shownotes und Feed.",
         Folder = "Podcast",
         ScrollWorkspace = true,
-        FirstStep = new("Aufnahme starten", "Sprich ins Mikrofon – jede Aufnahme wird eine eigene Spur (Sprecher 1, Sprecher 2 …). Eine fertige Datei kannst du auch hineinziehen.",
+        FirstStepStreifen = true, FirstStep = new("Aufnahme starten", "Sprich ins Mikrofon – jede Aufnahme wird eine eigene Spur (Sprecher 1, Sprecher 2 …). Eine fertige Datei kannst du auch hineinziehen.",
             d => _ = PodcRecordStart(d), d => PodcastEdit.Tracks(d.Data).Count == 0 && !PodcRecording),
         Templates =
         [

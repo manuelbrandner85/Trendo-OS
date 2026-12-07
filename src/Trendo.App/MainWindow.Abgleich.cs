@@ -396,7 +396,7 @@ public partial class MainWindow
                 new("fs-key-neu", "Neues Ordnerpaar", () => ProgramRun(AbgleichKey, () => FsNeuesPaar(d)), "Strg+Umschalt+N"),
             ]),
         ],
-        FirstStep = new("Ordner links wählen", "Wähl links den Ordner, von dem aus abgeglichen wird, und rechts das Ziel (z. B. den USB-Stick). Dann „Vergleichen“ – geändert wird erst nach deinem Ja.",
+        FirstStepStreifen = true, FirstStep = new("Ordner links wählen", "Wähl links den Ordner, von dem aus abgeglichen wird, und rechts das Ziel (z. B. den USB-Stick). Dann „Vergleichen“ – geändert wird erst nach deinem Ja.",
             d => { if (FsAktiv(d) is null) FsNeuesPaar(d); _ = FsWaehleOrdner(d, true); }, d => FsAktiv(d) is not { Links.Length: > 0 }),
         Workspace = FsWorkspace, DataCheck = d => FsBuch(d),
         Properties = FsProperties,

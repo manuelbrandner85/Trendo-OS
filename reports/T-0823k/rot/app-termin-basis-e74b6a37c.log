@@ -1,0 +1,58 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0823k 27: In der Zeitenliste wandern die Pfeiltasten, Enter übernimmt, Esc und Weggehen lassen alles beim Alten; auch aufgeklappt [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 2
+      Actual:   0
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kTerminUiTests.cs(72,0): at Trendo.App.Tests.T0823kTermin_Ui.Zeitenliste()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0823k 20: Außer im Videoschnitt verdeckt der erste Schritt in keinem Programm Knöpfe oder Felder des leeren Dokuments (1600 × 1000, Einfach, ganzes Fenster) [FAIL]
+      podcast-programm: podc-ch-title-0, podc-ch-del-0
+bilder-erkennen-programm: vi-objects-setup, vi-claude-allow, vi-sidecar
+bewerbung-programm: cv-p-web, cv-p-geb, cv-p-profil, cv-station-add
+scannen-programm: scan-empty-folder
+pdf-werkstatt-programm: pw-run-now
+referate-programm: ref-f-subtitle, ref-f-author, ref-f-matrikel
+kurse-programm: cs-add-ueberschrift-end, cs-add-liste-end, cs-add-hinweis-end, cs-add-image-end, cs-add-quiz-end
+nachhilfe-programm: nh-ki-frage
+rezepte-programm: rz-paste, rz-paste-apply
+social-programm: soc-day-1-add, soc-day-2-add, soc-day-3-add, soc-day-4-add
+terminbuchung-programm: bk-day-2, bk-day-3, bk-day-4
+speicher-programm: dc-tab-gross, dc-tab-sicher
+autostart-programm: as-filter-ohne-ms
+ereignisse-programm: ev-f-bis, ev-f-text
+abgleich-programm: fs-links-wahl, fs-links, fs-art, fs-rechts
+datensicherung-programm: sb-ziel, sb-verschl
+mikrocontroller-programm: mc-pin-A0, mc-pin-D11, mc-pin-D10, mc-pin-D9, mc-pin-D8
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kTerminUiTests.cs(58,0): at Trendo.App.Tests.T0823kTermin_Ui.Kein_programm_verdeckt()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0823k 27: „1 freie Zeit“ in der Einzahl; ein voller Tag ist per Taste erreichbar, Vorleser und Anzeige nennen das Belegte [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+                                ↓ (pos 17)
+      String: "Dienstag 08.12.: 1 freie Zeiten"
+      Found:  "1 freie Zeiten"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kTerminUiTests.cs(91,0): at Trendo.App.Tests.T0823kTermin_Ui.Voller_tag()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0823k 20: Der erste Schritt liegt als Streifen über der Woche und verdeckt nichts(stufe: 0, b: 1600, h: 1000) [FAIL]
+      Karte bis 579, Inhalt ab 289
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kTerminUiTests.cs(35,0): at Trendo.App.Tests.T0823kTermin_Ui.Streifen(Int32 stufe, Double b, Double h)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+    T-0823k 20: Der erste Schritt liegt als Streifen über der Woche und verdeckt nichts(stufe: 2, b: 1100, h: 700) [FAIL]
+      Karte bis 672, Inhalt ab 198
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kTerminUiTests.cs(35,0): at Trendo.App.Tests.T0823kTermin_Ui.Streifen(Int32 stufe, Double b, Double h)
+           at InvokeStub_T0823kTermin_Ui.Streifen(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Finished:    Trendo.App.Tests (ID = '53bd78e43e8f9bb50bb2e4cd05407d453a73185af8f9bbdd22b0335b68a3a4ab')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 5, Errors: 0, Failed: 5, Skipped: 0, Not Run: 0, Time: 30,456s

@@ -401,7 +401,7 @@ public partial class MainWindow
         KiHint = "Eine Gliederung entsteht mit „referat.gliederung“ (eine Zeile je Punkt, nummeriert wie „1 Einleitung“, „1.1 …“); den Text eines Abschnitts schreibst du mit „referat.abschnitt“ "
                + "(abschnitt = Nummer oder Überschrift, text = fertiger Text in ganzen Sätzen, Absätze durch eine Leerzeile). Je Auftrag genau eine dieser Aktionen, danach nichts mehr. Zitiere nur Quellen aus „sources“ und nur als Verweis [@kennung] oder [@kennung, S. 12] "
                + "mit der Kennung („id“) aus der Liste. Erfinde keine Quellen, Autorinnen, Jahre oder Seiten – gibt es keine passende Quelle, schreib ohne Verweis. Quellen legt nur die Person an.",
-        FirstStep = new("Thema eintragen", "Worum geht es? Trag das Thema ein – danach kommen Gliederung, Text, Quellen und Folien Schritt für Schritt.",
+        FirstStepStreifen = true, FirstStep = new("Thema eintragen", "Worum geht es? Trag das Thema ein – danach kommen Gliederung, Text, Quellen und Folien Schritt für Schritt.",
             d => { _refStep[d.Id] = 0; ProgramFirstFocus(d, "ref-f-title"); }, d => d.Text("title").Trim().Length == 0 && RefSections(d).Count == 0 && !ProgramFirstDone(d)),
         Workspace = RefWorkspace,
         Properties = RefProperties,

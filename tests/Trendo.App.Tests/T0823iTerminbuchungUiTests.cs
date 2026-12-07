@@ -1,6 +1,8 @@
 using System.Globalization;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Trendo.Core.Business.Termine;
 using Trendo.Core.Programs;
@@ -92,7 +94,8 @@ public class T0823iTerminbuchung_Ui
             if (raster == 5)
             {
                 var l = w.Find<ComboBox>("bk-slot-list");
-                l.SelectedItem = zeit; Settle();
+                l.SelectedItem = zeit; l.Focus(); Settle(); Assert.Null(w.TryFind<TextBlock>("bk-new-time")); // T-0823k: wählen allein übernimmt nicht, erst Enter
+                w.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None); Settle();
             }
             else Tap(w, w.GetLogicalDescendants().OfType<Button>().Single(b => b.Name?.StartsWith("bk-slot-3-", StringComparison.Ordinal) == true && (string)b.Content! == zeit).Name!);
             Assert.Contains(zeit, w.Find<TextBlock>("bk-new-time").Text);

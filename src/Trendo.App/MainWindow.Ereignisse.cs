@@ -189,7 +189,7 @@ public partial class MainWindow
         KiNurSicht = true, KiSichtExporte = ["csv"], // T-0821a Befund 7: Protokolltexte nur geschwärzt; die EVTX-Kopie (Rohdaten) exportiert nur die Person
         KiHint = "In „Systemprotokolle“ erklärst du mit „ereignis.erklaeren“ einen Eintrag: erklaerung (zwei bis vier Sätze in Alltagswörtern – was passiert ist, ob es schlimm ist, was man tun kann), dazu quelle und id, wenn nicht der gewählte Eintrag gemeint ist. "
                + "Keine Befehle zum Abtippen, keine Links. Du änderst keine Einträge und keinen Filter.",
-        FirstStep = new("Protokolle lesen", "Trendo liest die Protokolle der letzten Tage und sortiert sie nach dem, was passiert ist. Es ändert nichts.", d => _ = EvEinlesen(d), d => EvBuch(d).Gelesen.Length == 0) { Befehl = "ev-einlesen" },
+        FirstStepStreifen = true, FirstStep = new("Protokolle lesen", "Trendo liest die Protokolle der letzten Tage und sortiert sie nach dem, was passiert ist. Es ändert nichts.", d => _ = EvEinlesen(d), d => EvBuch(d).Gelesen.Length == 0) { Befehl = "ev-einlesen" },
         Workspace = EvWorkspace, DataCheck = d => EvBuch(d),
         Properties = EvProperties,
         Status = d =>

@@ -867,7 +867,7 @@ public partial class MainWindow
             // erkannte Bilder: Liste mit Schlagworten, Beschreibung, Objekten und Text; sonst die Prüfliste
             new("csv", "Liste (.csv)", ".csv", (d, f) => { var rec = VisionResults(d); File.WriteAllText(f, rec.Count > 0 ? VisionTags.Csv(VisionTags.Search(rec, d.Text("query"))) : VisionKit.Csv(ViAll(d)), new UTF8Encoding(true)); return f; }),
         ],
-        FirstStep = new("Ordner erkennen …", "Wähle einen Bildordner: Trendo erkennt darin Objekte, Personen, Szenen und Text. Danach findest du Fotos mit der Suche, z. B. „zeig alle Fotos mit Hund“.",
+        FirstStepStreifen = true, FirstStep = new("Ordner erkennen …", "Wähle einen Bildordner: Trendo erkennt darin Objekte, Personen, Szenen und Text. Danach findest du Fotos mit der Suche, z. B. „zeig alle Fotos mit Hund“.",
             d => _ = ViPickRecognizeFolder(d), d => d.Text("image").Length == 0 && d.List("recog").Count == 0 && (_viFor != d.Id || _viFolder is null)),
         Workspace = VisionWorkspace,
         Properties = VisionProperties,

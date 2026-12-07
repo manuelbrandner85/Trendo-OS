@@ -87,7 +87,7 @@ public partial class MainWindow
             d => ProgramRun(ScanKey, () => { if (ScanPages(d).Count == 0) ScanSetModeAll(d, m.Id); else ScanSetMode(d, ScanSelected(d), m.Id); }),
             () => ProgramActive(ScanKey) is { } a && ScanModeOf(a, ScanSelected(a)) == m.Id))],
         // T-0702 (V-02): noch keine Seite – erst Fotos holen
-        FirstStep = new("Fotos hinzufügen …", "Wähl Fotos von Briefen, Rechnungen oder Whiteboards oder zieh sie hierher – Trendo findet das Blatt, rückt es gerade und macht daraus eine saubere PDF.",
+        FirstStepStreifen = true, FirstStep = new("Fotos hinzufügen …", "Wähl Fotos von Briefen, Rechnungen oder Whiteboards oder zieh sie hierher – Trendo findet das Blatt, rückt es gerade und macht daraus eine saubere PDF.",
             d => _ = ScanPickFiles(d), d => ScanPages(d).Count == 0),
         Workspace = DocScanWorkspace,
         Properties = DocScanProperties,
