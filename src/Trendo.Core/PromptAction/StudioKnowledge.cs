@@ -1739,6 +1739,20 @@ public static class StudioKnowledgeBase
             ["Überschlag, das Merkblatt des Produkts geht vor", "Keine Marktpreise, es wird nichts bestellt", "Strom, Gas, Heizung und tragende Teile in Fachhände", "Verlegeplan nur für rechteckige Räume, diagonal nur Überschlag"],
             ["SPEC-01", "STUDIO-GARDEN-01"],
             true),
+        ["STUDIO-GAMEAUDIO-01"] = new("STUDIO-GAMEAUDIO-01", // T-0824c
+            "Klang für Spiele wie mit Klang-Generator und Audio-Werkzeug: 14 Klangarten mit Reglern und fester Saat, Ereignisse mit Varianten, Zufall, Wichtigkeit und Höchstzahl, Musik in Abschnitten und Spuren, die der Spiellage taktgenau folgt, Noten- und Schlagzeugraster, Mischpult mit Absenken bei Sprache, Lautheit nach EBU R128, Aufnahmen mit Lizenzliste, Probelauf und Export als Klangpaket.",
+            [
+                T("klang", "Klang anlegen", "Die KI legt ein neues Ereignis mit Klängen an", "Leg einen Klang an: ", ["klang", "sound", "geräusch", "schritte", "münze", "tür"], "Klangart"),
+                T("schleife", "Schleife berechnen", "Länge einer Musikschleife in Sekunden und Samples", "Wie lang ist die Schleife bei ", ["schleife", "loop", "takte", "tempo"]),
+            ],
+            [],
+            ["Aufnahmen (WAV, MP3, OGG, FLAC)", "MIDI-Datei", "Mikrofon"],
+            ["Klangpaket (ZIP mit WAV, OGG und spielklang.json)", "Paket für Godot oder Unreal", "Einzelner Klang (WAV, OGG)", "Lizenzliste (CSV)"],
+            [".tdoc", ".zip", ".wav", ".ogg", ".mid", ".csv"],
+            ["Klang erzeugen → Varianten → Ereignis → Musik in Abschnitten → Mischpult → Probelauf → Klangpaket"],
+            ["Ganze Lieder macht „Trendo Musik“", "Skripte für Godot und Unreal sind in keiner Engine ausgeführt", "Aufnahmen ohne Lizenzangabe kommen in keinen Export"],
+            ["CORE-06", "STUDIO-MUSIK-01"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

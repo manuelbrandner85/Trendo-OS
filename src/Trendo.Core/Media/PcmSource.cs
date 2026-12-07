@@ -19,6 +19,9 @@ public static class PcmSource
     /// <summary>Formate, die Trendo selbst abspielt. Alles andere braucht den freien Player mpv.</summary>
     public static readonly string[] Playable = [".mp3", ".wav"];
 
+    /// <summary>T-0824c: Ton aus dem Speicher als Quelle.</summary>
+    public static IPcmSource Aus(AudioBuf a) => new BufferSource(a);
+
     public static bool CanPlay(string path) => Playable.Contains(Path.GetExtension(path).ToLowerInvariant());
 
     public static IPcmSource Open(string path)

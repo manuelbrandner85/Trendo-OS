@@ -1122,5 +1122,14 @@
     "erzeugt": "2026-12-07",
     "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
     "sha256": "98ffd7b08e0d2153ddba294e73c0d664d6dd74033d91d7444871daa839e5efdf"
+  },
+  "STUDIO-GAMEAUDIO-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-GAMEAUDIO-01.jpg",
+    "seed": 20261104,
+    "prompt": "a small wooden box of foley props with gravel, a leather boot standing flat on a wooden board and a pair of coconut halves lying on a dark desk, a studio microphone on a short desk stand pointing at them, a plain game controller lying beside, realistic, no text, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "aeb5bc47baea47ab3e6d6c8138c986ea15444a1802c87549016a03d98a4b8411"
   }
 }

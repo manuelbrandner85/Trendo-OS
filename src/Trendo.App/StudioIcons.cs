@@ -130,6 +130,7 @@ public static class StudioIcons
         ["STUDIO-WOODWORK-01"] = new("hand-saw", "F0 M2,7L15,4H21A1,1 0 0,1 22,5V13A1,1 0 0,1 21,14H16L14,12L12.5,13L11.5,11.6L10,12.6L9,11.2L7.5,12.2L6.5,10.8L5,11.8L4,10.4L2,11ZM17,6.5V11.5H19.5V6.5ZM3,17H21V20H3Z", "#FCD9A5", "#92400E"), // T-0823b
         ["STUDIO-GARDEN-01"] = new("garden-sprout", "F0 M11,21V13C6.5,13 4,10.5 4,6C8,6 10.6,7.8 11.6,10.8C12.4,6.6 15.2,4 20,4C20,9.2 17.5,12 13,12.2V21ZM3,20H21V22H3Z", "#BBF7D0", "#15803D"), // T-0823c eigenes Symbol: Keimling
         ["STUDIO-RENOVATE-01"] = new("paint-roller-own", "F0 M4,3H18V5H21V12H13V14H14V22H10V14H11V10H19V7H18V9H4ZM6,5V7H16V5Z", "#FED7AA", "#C2410C"), // T-0823c eigenes Symbol: Farbrolle
+        ["STUDIO-GAMEAUDIO-01"] = new("game-sound", "F0 M4,9H8L13,4V20L8,15H4ZM16,8A5,5 0 0,1 16,16V14A3,3 0 0,0 16,10ZM16,4A9,9 0 0,1 16,20V18A7,7 0 0,0 16,6Z", "#FDE68A", "#B45309"), // T-0824c eigenes Symbol: Lautsprecher mit Wellen
     };
 
     /// <summary>Bereiche der Seitenleiste (Schlüssel area-…) → Symbol.</summary>

@@ -1,0 +1,7 @@
+Rot vor der Korrektur: Nach der ersten Note sprang das Raster um eine Oktave, weil der Ausschnitt aus den Noten neu gerechnet wurde.
+    T-0824c STUDIO-GAMEAUDIO-01 Musik: Klick und Ziehen im Raster, Pfeile und Enter, kürzere Takte melden verlorene Noten; Probelauf live mit Lage-Regler und Ereignis; Durchrechnen zeigt Lautheit und Protokoll [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: Tuple (91, 4, 4)
+      Actual:   Tuple (79, 4, 4)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0824cKlangUiTests.cs(154,0): at Trendo.App.Tests.T0824cKlang_Ui.Musik_und_probelauf()
