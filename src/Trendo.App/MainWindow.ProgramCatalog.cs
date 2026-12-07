@@ -106,6 +106,10 @@ public partial class MainWindow
                 Grid { Name: "ds-work" } => "Drucker mit Warteschlange, Scannen zu PDF und Fehlersuche (wie Drucker & Scanner)",
                 Grid { Name: "fz-work" } => "Verbindungsliste mit Gruppen und Details (wie Remote Desktop Manager)",
                 StackPanel { Name: "fs-work" } => "Ordnerpaar mit Vergleichsliste links – Aktion – rechts (wie FreeFileSync)", StackPanel { Name: "sb-work" } => "Sicherungsaufträge mit Ständen, Prüfen und Zurückspielen (wie Duplicati)", // T-0821c
+                // T-0823a: Haus & Netz
+                Grid { Name: "hs-work" } => "Räume als Kacheln, Abläufe aus Wenn, Und, Dann und Probetag auf der Zeitachse (wie Home Assistant)",
+                Grid { Name: "hz-work" } => "Raumliste mit Bauteilen und Heizlast, Verbrauch im Jahresverlauf und Vergleich (wie Heizlast-Rechner und Energiekonten)",
+                Grid { Name: "np-work" } => "Zeichenfläche mit Geräten, Ports und Kabeln, Adressplan und Prüfung (wie draw.io und NetBox)",
                 _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))

@@ -51,6 +51,7 @@ public partial class MainWindow
         ["ds-s-scan"] = "ds-scan", ["ds-s-bild"] = "ds-bild", ["ds-p-windows"] = "ds-windows", ["ds-m-windows"] = "ds-windows",
         ["fz-d-verbinden"] = "fz-verbinden", ["fz-m-verbinden"] = "fz-verbinden", ["fz-d-testen"] = "fz-testen", ["fz-m-testen"] = "fz-testen",
         ["fz-m-kopie"] = "fz-kopie", ["fz-m-del"] = "fz-del", ["fz-pc-neu"] = "fz-v-pc",
+        ["hs-v-lesen"] = "hs-lesen", ["hs-g-ein"] = "hs-lesen", ["hs-g-aus"] = "hs-lesen", // T-0823a: Geräte lesen und schalten
     };
 
     static string? SeitenKnopfBefehl(string name) =>

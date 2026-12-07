@@ -116,7 +116,7 @@ public partial class MainWindow
     /// <summary>Alltagswörter für Namen, deren Hauptwort zu lang für die Leiste ist.</summary>
     static readonly IReadOnlyDictionary<string, string> DockWordFor = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        ["Präsentationen"] = "Folien", ["Einladungen"] = "Karten", ["Automatisieren"] = "Abläufe", ["Lebenslauf"] = "Bewerbung",
+        ["Präsentationen"] = "Folien", ["Einladungen"] = "Karten", ["Automatisieren"] = "Abläufe", ["Lebenslauf"] = "Bewerbung", ["Heimautomation"] = "Zuhause",
         ["Medien"] = "Fotos", // Fotoalbum-Fenster neben dem festen „Medien“ (Videos & Fotos bearbeiten) – sonst stünde „Medien“ doppelt
     };
     /// <summary>Beiwörter am Anfang eines Namens, die allein nichts sagen („Neues Projekt“ → „Projekt“, „Kleine Helfer“ → „Helfer“).</summary>

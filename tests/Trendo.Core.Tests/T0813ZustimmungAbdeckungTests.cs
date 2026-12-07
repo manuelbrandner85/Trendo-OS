@@ -137,6 +137,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("prog-cmd-fz-import", "Fernzugriff", "Verbindungen importieren", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
         new("prog-cmd-bt-import", "Bluetooth", "Geräteliste einlesen", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
         new("prog-cmd-ds-bild", "Drucker & Scanner", "Bilder als Seiten übernehmen", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
+        new("hs-plan-ja", "Heimautomation", "Gerät im Haus schalten", L, "T0823aHaus_Ui.Claude_schaltet_nicht"), // T-0823a
         // Claude-Werkzeuge der Brücke und Wege ohne eigenen Knopf
         new("speichern", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, L13 + "Mcp_save_never_overwrites"),
         new("exportieren", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, T8 + "Export_tool_never_overwrites"),

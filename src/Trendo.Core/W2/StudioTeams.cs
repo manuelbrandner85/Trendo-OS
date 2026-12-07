@@ -392,6 +392,15 @@ public static class StudioTeams
         T("STUDIO-BACKUP-01", "Sicherungs-Team", // T-0821c
             R("sicherung-planer", "Sicherungsplaner", "legt Aufträge mit Aufbewahrung an", "Quellen nur aus den bekannten Ordnern, Ziel wählt die Person", true),
             R("sicherung-pruefer", "Prüfer", "erklärt Prüfen und Zurückspielen", "vorhandene Dateien nie ohne Rückfrage ersetzen")),
+        T("STUDIO-SMARTHOME-01", "Zuhause-Team", // T-0823a
+            R("heim-ablauf", "Automations-Planerin", "baut Abläufe aus Wenn, Und, Dann", "ein Auslöser, eine Aktion, beginnt ausgeschaltet", true),
+            R("heim-pruefer", "Prüfer", "liest den Probelauf", "nichts schalten, Türschlösser nur durch die Person")),
+        T("STUDIO-HEATING-01", "Energie-Team", // T-0823a
+            R("heizung-raum", "Energieberater", "legt Räume mit Flächen an", "nur Maße aus dem Auftrag, U-Werte aus der Tabelle", true),
+            R("heizung-pruefer", "Rechnerin", "prüft Heizlast und Verbrauch", "Überschlag bleibt Überschlag, Preise gibt die Person ein")),
+        T("STUDIO-NETPLAN-01", "Netzwerk-Team", // T-0823a
+            R("netz-plan", "Netzwerktechnikerin", "setzt Geräte und Kabel in den Plan", "freie Ports, höchstens 20 Geräte je Auftrag", true),
+            R("netz-pruefer", "Prüfer", "achtet auf Adressen, Kabellängen und PoE", "doppelte Adressen, 100 m Kupfer, Budget am Switch")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);
