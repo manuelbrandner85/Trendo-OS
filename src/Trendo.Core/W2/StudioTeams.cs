@@ -392,6 +392,12 @@ public static class StudioTeams
         T("STUDIO-BACKUP-01", "Sicherungs-Team", // T-0821c
             R("sicherung-planer", "Sicherungsplaner", "legt Aufträge mit Aufbewahrung an", "Quellen nur aus den bekannten Ordnern, Ziel wählt die Person", true),
             R("sicherung-pruefer", "Prüfer", "erklärt Prüfen und Zurückspielen", "vorhandene Dateien nie ohne Rückfrage ersetzen")),
+        T("STUDIO-MCU-01", "Maker-Team", // T-0823b
+            R("mcu-planer", "Elektronik-Planer", "wählt Bauteile und Board", "nur Arten aus der Liste, Pins verteilt Trendo", true),
+            R("mcu-pruefer", "Prüferin", "erklärt Konflikte, Spannung und Strom", "Grenzwerte mit Quelle, nie selbst hochladen")),
+        T("STUDIO-WOODWORK-01", "Werkstatt-Team", // T-0823b
+            R("holz-planer", "Möbelplanerin", "legt Regal, Tisch oder Kasten an", "Außenmaße in mm, Vorhandenes bleibt", true),
+            R("holz-zuschnitt", "Zuschneider", "erklärt Zuschnitt und Verbindungen", "Sägeblatt, Maserung und Bohrmaße mit Quelle")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

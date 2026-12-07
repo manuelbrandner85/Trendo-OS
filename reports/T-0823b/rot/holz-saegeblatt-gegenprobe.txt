@@ -1,0 +1,15 @@
+T-0823b Rot-Nachweis Holz (Gegenprobe): Saegeblattbreite im Verfahren auf 0 gesetzt - der unabhaengige Pruefer faellt durch, danach zurueckgesetzt
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:12.73]     Trendo.Core.Tests.T0823b_Holz.Vorlagen_passen_zusammen(art: "regal", b: 900, h: 2000, t: 350, d: 18, n: 4) [FAIL]
+[xUnit.net 00:00:12.73]     Trendo.Core.Tests.T0823b_Holz.Vorlagen_passen_zusammen(art: "kasten", b: 600, h: 350, t: 400, d: 18, n: 0) [FAIL]
+Collection: ["Tafel 1: nicht mit durchgehenden Schnitten sägbar.", "Tafel 2: nicht mit durchgehenden Schnitten sägbar."]
+Collection: ["Tafel 1: nicht mit durchgehenden Schnitten sägbar."]
+[xUnit.net 00:00:13.05]     Trendo.Core.Tests.T0823b_Holz.Messung_grosser_plan [FAIL]
+[xUnit.net 00:00:13.06]     Trendo.Core.Tests.T0823b_Holz.Regal_masse_von_hand [FAIL]
+[xUnit.net 00:00:13.07]     Trendo.Core.Tests.T0823b_Holz.Zufallsplaene_sind_immer_saegbar [FAIL]
+Collection: ["Tafel 1: nicht mit durchgehenden Schnitten sägbar.", "Tafel 2: nicht mit durchgehenden Schnitten sägbar.", "Tafel 3: nicht mit durchgehenden Schnitten sägbar.", "Tafel 4: nicht mit du
+Collection: ["Tafel 1: nicht mit durchgehenden Schnitten sägbar."]
+Collection: ["Tafel 1: nicht mit durchgehenden Schnitten sägbar.", "Tafel 2: nicht mit durchgehenden Schnitten sägbar.", "Tafel 3: nicht mit durchgehenden Schnitten sägbar."]
+[xUnit.net 00:00:13.18]     Trendo.Core.Tests.T0823b_Holz.Saegeblatt_zaehlt_zwischen_den_teilen [FAIL]
+Collection: ["Tafel 1: nicht mit durchgehenden Schnitten sägbar."]
+Fehler!      : Fehler:     6, erfolgreich:    13, übersprungen:     0, gesamt:    19, Dauer: 609 ms - Trendo.Core.Tests.dll (net10.0)

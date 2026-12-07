@@ -81,6 +81,8 @@ public partial class MainWindow
         ["STUDIO-REMOTE-01"] = ["Leg eine SSH-Verbindung zum Raspberry Pi 192.168.178.30 an, Benutzer pi", "Leg einen Remotedesktop zum Büro-PC an", "Leg eine Verbindung zum NAS per SSH an"], // T-0821b
         ["STUDIO-FILESYNC-01"] = ["Schlag Filter für Zwischendateien und Vorschaubilder vor", "Schließ Bau-Ordner wie bin und obj vom Abgleich aus", "Schließ Sicherungskopien *.bak und *.old aus"], // T-0821c
         ["STUDIO-BACKUP-01"] = ["Leg einen Auftrag für meine Bilder an, Erinnerung jeden Monat", "Sichere Dokumente wöchentlich und behalte 10 Stände", "Leg einen Auftrag für Musik und Videos als Ordner an"], // T-0821c
+        ["STUDIO-MCU-01"] = ["Leg eine LED, einen Taster und einen Drehregler am Arduino Uno an", "Plan ein I2C-Display und einen analogen Sensor am ESP32", "Füg einen Servo hinzu"], // T-0823b
+        ["STUDIO-WOODWORK-01"] = ["Bau ein Regal, 80 cm breit, 180 cm hoch, 30 cm tief, mit 4 Böden", "Plan einen Tisch aus Buche, 140 × 80 cm, 75 cm hoch", "Füg einen Kasten 60 × 40 × 35 cm hinzu"], // T-0823b
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

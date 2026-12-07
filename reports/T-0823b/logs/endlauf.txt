@@ -1,0 +1,13 @@
+T-0823b Endlauf, 07.12.2026, gezielte Läufe, kein Volltest
+
+App (49 Klassen, darunter T0823bTechnik_Ui, DeadButton, Density, RechteKern*, T0771, T0801, T0813, T0815, T0816, T0821b, T0822, ClaudeBridge, QA019)
+  Total: 418, Errors: 0, Failed: 1, Skipped: 2, Time: 1224,627s
+  Rot: UebersichtEinfach_Ui.Every_view_stays_clear, einzige Meldung "terminbuchung-programm (Dokument): 77 Knöpfe".
+  Das Programm Terminbuchung ist in diesem Paket unverändert. Es zeigt die freien Zeiten der laufenden Woche; am Montag sind das am meisten.
+  Gegenprobe (nicht eingecheckt): gleicher Test mit Sonntag, 06.12.2026, 20 Uhr als "jetzt": Total: 1, Failed: 0.
+
+Kern (Filter T0823b, PromptAction, T0813, T0815, T0816, Katalog, Vorbild, NoFixedUser, QA0, RechteKern, T0801, T0777, T0771, Dependenc, Studio, Evidence, Lizenz, Density)
+  Fehler: 1, erfolgreich: 700, übersprungen: 2, gesamt: 703, Dauer: 1 m 58 s
+  Rot: T-0245 (Prüfsumme), weil diese Datei zu dem Zeitpunkt noch nicht geschrieben war. Wiederholung danach: siehe Bericht tasks/T-0823b-technik.bericht.md.
+
+Echtlauf lokale KI (T0823bTechnik_Ui.Real_local_ki, qwen3:14b): Total: 1, Failed: 0, Time: 57,691s

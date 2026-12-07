@@ -60,6 +60,7 @@ public static class PromptActions
             new SpeicherPruefAdapter(), new AutostartEinschaetzungAdapter(), new EreignisErklaerAdapter(), // T-0821a
             new BluetoothHilfeAdapter(), new DruckerHilfeAdapter(), new RdpDateiAdapter(), // T-0821b
             new AbgleichProfilAdapter(), new SicherungAufbewahrungAdapter(), // T-0821c
+            new PinplanAdapter(), new HolzStuecklisteAdapter(), // T-0823b
             ..SystemActions.Create()
         ];
 }

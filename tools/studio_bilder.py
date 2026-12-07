@@ -152,6 +152,9 @@ PROMPTS = {
     # T-0821c (Daten sichern)
     'STUDIO-FILESYNC-01': 'two external hard drives side by side on a dark wooden desk connected by a single braided cable, a small stack of paper folders between them, warm golden lamp light, no labels, no text',
     'STUDIO-BACKUP-01': 'a closed metal archive box with a small brass padlock next to an external hard drive and a neat stack of plain storage cards on a dark shelf, warm golden light, no text, no logos',
+    # T-0823b (Technik)
+    'STUDIO-MCU-01': 'a small bare green microcontroller board on a breadboard with a few colored jumper wires, one glowing amber LED and a push button on a dark walnut workbench, a soldering iron blurred behind, warm lamp light, no readable text, no logos, no people',
+    'STUDIO-WOODWORK-01': 'a half-assembled small pine shelf on a dark workbench with wooden dowels, a hand saw, a steel ruler without markings and fresh wood shavings, warm golden workshop light, no text, no logos, no people',
 }
 
 def req(path, data=None, timeout=30):

@@ -1,0 +1,11 @@
+T-0823b Rot-Nachweis Mikrocontroller: URL-Zugangsdaten wurden beim zweiten Lauf zerstoert (Code beschaedigt), erster Testlauf vor der Korrektur
+[xUnit.net 00:00:25.63]     Trendo.Core.Tests.T0823b_Mcu.Zugangsdaten_verschwinden(code: "String u = \"http://nutzer9:geheim123@box/x?token="···, geheim: "nutzer9|geheim123|abc987") [FAIL]
+[xUnit.net 00:00:25.63]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:25.63]       Expected: Tuple ("String u = \"http://box/x?token=\";", 0)
+[xUnit.net 00:00:25.63]       Actual:   Tuple ("String u = \"http://box/x?token=", 2)
+[xUnit.net 00:00:25.63]       Stack Trace:
+[xUnit.net 00:00:25.95]     Trendo.Core.Tests.T0823b_Mcu.Zugangsdaten_nur_waehrend_des_uebersetzens [FAIL]
+[xUnit.net 00:00:25.95]       System.IO.IOException : Die Syntax für den Dateinamen, Verzeichnisnamen oder die Datenträgerbezeichnung ist falsch. : '<repo>\tests\Trendo.Core.Tests\bin\Release\net10.0\https:\espressif.github.io\arduino-esp32\package_esp32_index.json\arduino_secrets.h'.
+Gesamtzahl Tests: 46
+     Bestanden: 42
+     Nicht bestanden: 3

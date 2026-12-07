@@ -2554,3 +2554,22 @@ datensicherung-programm (Dokument): prog-export-inhalt
 datensicherung-programm (Dokument): prog-level-einfach
 datensicherung-programm (Dokument): prog-level-erweitert
 datensicherung-programm (Dokument): prog-level-profi
+holzbau-programm: prog-level-einfach
+holzbau-programm: prog-level-erweitert
+holzbau-programm: prog-level-profi
+holzbau-programm (Dokument): hb-e-name
+holzbau-programm (Dokument): hb-e-notiz
+holzbau-programm (Dokument): prog-export-dxf
+holzbau-programm (Dokument): prog-export-einkauf
+holzbau-programm (Dokument): prog-level-einfach
+holzbau-programm (Dokument): prog-level-erweitert
+holzbau-programm (Dokument): prog-level-profi
+mikrocontroller-programm: prog-level-einfach
+mikrocontroller-programm: prog-level-erweitert
+mikrocontroller-programm: prog-level-profi
+mikrocontroller-programm (Dokument): mc-notiz
+mikrocontroller-programm (Dokument): prog-export-csv
+mikrocontroller-programm (Dokument): prog-export-zip
+mikrocontroller-programm (Dokument): prog-level-einfach
+mikrocontroller-programm (Dokument): prog-level-erweitert
+mikrocontroller-programm (Dokument): prog-level-profi

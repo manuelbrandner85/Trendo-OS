@@ -1059,5 +1059,23 @@
     "erzeugt": "2026-12-06",
     "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
     "sha256": "dac304b701085840bcdbf555b223c7f51654a1cc4fb20b7ac38fb51e89984edf"
+  },
+  "STUDIO-MCU-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-MCU-01.jpg",
+    "seed": 20261102,
+    "prompt": "a small bare green microcontroller board on a breadboard with a few colored jumper wires, one glowing amber LED and a push button on a dark walnut workbench, a soldering iron blurred behind, warm lamp light, no readable text, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-07",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "1c607434a333dbc41ce7999d18f54e16896f4eac79ab4340d994e81900960ac6"
+  },
+  "STUDIO-WOODWORK-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-WOODWORK-01.jpg",
+    "seed": 20261103,
+    "prompt": "a half-assembled small pine shelf on a dark workbench with wooden dowels, a hand saw, a steel ruler without markings and fresh wood shavings, warm golden workshop light, no text, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-07",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "53f7f3bf8292e6620f01f23c5f47512a9611e4533b5795743b6d4cb0b2336516"
   }
 }

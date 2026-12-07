@@ -143,6 +143,8 @@ public static class StudioCatalog
         ["STUDIO-REMOTE-01"] = new("Fernzugriff", "Eigene Rechner per Remotedesktop oder SSH öffnen.", "System & Sicherheit"),
         ["STUDIO-FILESYNC-01"] = new("Dateien synchronisieren", "Zwei Ordner abgleichen – erst dein Ja ändert etwas.", "System & Sicherheit"), // T-0821c
         ["STUDIO-BACKUP-01"] = new("Sicherung & Wiederherstellen", "Ordner sichern, prüfen und zurückspielen.", "System & Sicherheit"), // T-0821c
+        ["STUDIO-MCU-01"] = new("Mikrocontroller", "Arduino, ESP32 und Pico planen und programmieren.", "Technik & Fachgebiete"), // T-0823b
+        ["STUDIO-WOODWORK-01"] = new("Werkstatt & Holzbau", "Möbel planen, zuschneiden und einkaufen.", "Technik & Fachgebiete"), // T-0823b
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

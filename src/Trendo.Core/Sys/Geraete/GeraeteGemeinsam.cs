@@ -26,7 +26,7 @@ public sealed record SysErgebnis(bool Ok, string Meldung, bool VerwalterNoetig =
 /// <summary>Rechte für Systemänderungen (T-0764: wie <c>CanManageSoftware</c>). Lesen dürfen alle; ändern nur Erwachsene.</summary>
 public static class GeraeteRechte
 {
-    public const string NurErwachseneSystem = "Geräte koppeln, Drucker umstellen, drucken, scannen und Fernverbindungen starten kann nur ein Erwachsenen-Profil. Ansehen geht weiter. Es wurde nichts geändert.";
+    public const string NurErwachseneSystem = "Geräte koppeln, Drucker umstellen, drucken, scannen, Mikrocontroller beschreiben oder mitlesen und Fernverbindungen starten kann nur ein Erwachsenen-Profil. Ansehen geht weiter. Es wurde nichts geändert.";
 
     public static bool DarfAendern(Principal p) => Rbac.Has(p, Permission.ManageSoftware);
 

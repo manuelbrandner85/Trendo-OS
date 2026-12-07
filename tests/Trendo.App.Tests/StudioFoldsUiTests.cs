@@ -13,7 +13,7 @@ public class StudioFolds_Ui
     [Fact(DisplayName = "Studio-Ordnung: 49 Studios in der Übersicht; jedes Ziel einer Zusammenlegung existiert und bleibt selbst sichtbar")]
     public void Plan_is_consistent()
     {
-        Assert.Equal(88, StudioCatalog.ById.Keys.Count(StudioCatalog.InOverview)); // + zwei Studios System (T-0821c), + drei Geräte-Studios (T-0821b), + drei Studios System – Aufräumen (T-0821a), + drei Studios Kunden & Reichweite (T-0820c), + drei Gestalten-Studios (T-0820b), + drei Studios Business & Geld (T-0820a), + Stammbaum (T-0788), + Rezepte & Ernährung (T-0787), + acht Studios Wissen & Lernen (T-0779 Quiz/Kurse, T-0780 Referate/Zeitleisten, T-0781 Mathe/Naturwissenschaft, T-0782 Nachhilfe/Programmieren lernen; T-0784), + sieben Büro-Studios, + Künstlerstudio (15.11.2026)
+        Assert.Equal(90, StudioCatalog.ById.Keys.Count(StudioCatalog.InOverview)); // + zwei Studios Technik (T-0823b), + zwei Studios System (T-0821c), + drei Geräte-Studios (T-0821b), + drei Studios System – Aufräumen (T-0821a), + drei Studios Kunden & Reichweite (T-0820c), + drei Gestalten-Studios (T-0820b), + drei Studios Business & Geld (T-0820a), + Stammbaum (T-0788), + Rezepte & Ernährung (T-0787), + acht Studios Wissen & Lernen (T-0779 Quiz/Kurse, T-0780 Referate/Zeitleisten, T-0781 Mathe/Naturwissenschaft, T-0782 Nachhilfe/Programmieren lernen; T-0784), + sieben Büro-Studios, + Künstlerstudio (15.11.2026)
         Assert.Equal(18, StudioCatalog.FoldedInto.Count);
         foreach (var (id, host) in StudioCatalog.FoldedInto)
         {
@@ -27,7 +27,7 @@ public class StudioFolds_Ui
     {
         var (w, _, _) = Ui.Open(); w.Width = 1600; w.Height = 1000;
         w.Show("studios"); Settle();
-        Assert.Equal("88 Studios", w.Find<TextBlock>("studios-count").Text![..10]); // + drei Studios Kunden & Reichweite (T-0820c), + drei Gestalten-Studios (T-0820b), T-0820a: + Mahnungen, Belege & Spesen, Preise kalkulieren; T-0787: + Rezepte & Ernährung; T-0788: + Stammbaum; T-0784: acht neue Studios; zählt erst mit den Einträgen in requirements.yaml
+        Assert.Equal("90 Studios", w.Find<TextBlock>("studios-count").Text![..10]); // + drei Studios Kunden & Reichweite (T-0820c), + drei Gestalten-Studios (T-0820b), T-0820a: + Mahnungen, Belege & Spesen, Preise kalkulieren; T-0787: + Rezepte & Ernährung; T-0788: + Stammbaum; T-0784: acht neue Studios; zählt erst mit den Einträgen in requirements.yaml
         w.Find<TextBox>("txt-studio-search").Text = "Kostenlose KI finden"; Settle();
         Assert.StartsWith("1 Studios", w.Find<TextBlock>("studios-count").Text);
         w.Find<TextBox>("txt-studio-search").Text = "Texte übersetzen"; Settle();

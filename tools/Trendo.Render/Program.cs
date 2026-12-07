@@ -1286,6 +1286,11 @@ else if (shot == "seite")
     if (Environment.GetEnvironmentVariable("TRENDO_RZ_MODE") is { Length: > 0 } rzMode && win.ProgramActive(Trendo.App.MainWindow.RzKey) is { } rzDoc) { win.RzSetMode(rzDoc, int.Parse(rzMode)); win.Show(page); } // T-0787: Rezepte – Ansicht 0 Rezepte, 1 Wochenplan, 2 Einkaufsliste
     if (Environment.GetEnvironmentVariable("TRENDO_SP_MODE") is { Length: > 0 } spMode && win.ProgramActive(Trendo.App.MainWindow.SpesenKey) is { } spDoc) { win.SpSetMode(spDoc, int.Parse(spMode)); win.Show(page); } // T-0820a: Belege & Spesen – Ansicht 0 Belege, 1 Reisen, 2 Abrechnung
     if (Environment.GetEnvironmentVariable("TRENDO_GS_MODE") is { Length: > 0 } gsMode) { if (win.ProgramActive(Trendo.App.MainWindow.VsKey) is { } vsDoc) win.VsSetMode(vsDoc, int.Parse(gsMode)); if (win.ProgramActive(Trendo.App.MainWindow.NlKey) is { } nlDoc) win.NlSetMode(nlDoc, int.Parse(gsMode)); win.Show(page); } // T-0820b: Verkaufsseite (0 Bearbeiten, 1 Desktop, 2 Handy), Newsletter (0 Bearbeiten, 1 hell, 2 dunkel, 3 Handy, 4 Textfassung)
+    if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_TECHNIK_ANSICHT"), out var technik)) // T-0823b: Ansicht 0 … 3 von Werkstatt & Holzbau bzw. Mikrocontroller; 9 = Pin-Konflikt. Kein arduino-cli, kein Board.
+    {
+        if (win.ProgramActive(Trendo.App.MainWindow.HolzKey) is { } hbDoc) { win.HbSetMode(hbDoc, technik); win.Show(Trendo.App.MainWindow.HolzKey); }
+        if (win.ProgramActive(Trendo.App.MainWindow.McuKey) is { } mcDoc) { if (technik == 9) win.McPinKlick(mcDoc, Trendo.App.MainWindow.McProjekt(mcDoc).Teile[1].Pins.Values.First()); win.McSetMode(mcDoc, technik == 9 ? 0 : technik); win.Show(Trendo.App.MainWindow.McuKey); }
+    }
     if (Environment.GetEnvironmentVariable("TRENDO_GT_DEMO") is { Length: > 0 } gtDemo) // T-0821b: Geräte & Verbindung – Vorschau-Karten und Ansichten zeigen (nichts wird ausgeführt)
     {
         static Task<Trendo.Core.Sys.Geraete.SysErgebnis> NurZeigen() => Task.FromResult(new Trendo.Core.Sys.Geraete.SysErgebnis(false, "Nur Vorschau."));
