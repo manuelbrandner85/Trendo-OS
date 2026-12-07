@@ -198,7 +198,7 @@ public class QA015_StudioStatus
         File.WriteAllText(f, "modules:\n" + mods); return f;
     }
 
-    [Fact(DisplayName = "QA-015: Fehlendes Programm → Blockiert, auch wenn gebaut; echte Liste hat 112 Studios")]
+    [Fact(DisplayName = "QA-015: Fehlendes Programm → Blockiert, auch wenn gebaut; echte Liste hat 117 Studios")]
     public void Missing_tool_blocked()
     {
         var list = new StudioRegistry().Load(Req, new Probe());

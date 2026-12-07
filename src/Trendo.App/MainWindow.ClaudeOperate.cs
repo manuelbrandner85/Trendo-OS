@@ -211,7 +211,7 @@ public partial class MainWindow
     {
         null => "",
         string s => s,
-        ContentControl cc => cc.Content as string ?? (cc.Content as TextBlock)?.Text ?? (cc is Button gb && GlyphIcons.GetGlyph(gb) is { } g ? g : null) ?? cc.Content?.ToString() ?? "",
+        ContentControl cc => cc.Content as string ?? (cc.Content as TextBlock)?.Text ?? (cc is Button gb && GlyphIcons.GetGlyph(gb) is { } g ? g : null) ?? Avalonia.Automation.AutomationProperties.GetName(cc) ?? cc.Content?.ToString() ?? "", // T-0823i: Einträge mit mehreren Texten (Tage der Terminbuchung) unter ihrem Vorlesenamen
         TextBlock tb => tb.Text ?? "",
         _ => o.ToString() ?? "",
     };

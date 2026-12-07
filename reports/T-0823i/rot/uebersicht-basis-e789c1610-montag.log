@@ -1,0 +1,7 @@
+2026-12-07 02:25:47
+    V10 Übersicht: jede Ansicht in „Einfach“ höchstens 40 Knöpfe, höchstens 8 Knöpfe ohne Wort, höchstens 400 Wörter [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["terminbuchung-programm (Dokument): 75 Knöpfe, 0 oh"···]
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 50,338s
+        terminbuchung-programm (Dokument)	Knöpfe 75	ohneWort 0	Wörter 252

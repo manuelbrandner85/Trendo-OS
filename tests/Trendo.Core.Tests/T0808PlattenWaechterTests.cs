@@ -231,6 +231,7 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["WebPublishing.ToFolder"] = "nur mit Freigabe (ApprovalGate, approvalId)",
         ["TileConsent.Revoke"] = "Einstellung (Kartenkacheln)",
         ["ExtensionSandbox.DefineDataApi"] = "eigener Datenordner der Erweiterung",
+        ["McuCli.BauenAsync"] = "eigener, zufällig benannter Zwischenordner trendo-mcu-… im Temp (T-0823b); wirken tut mc-plan-ja (gekennzeichnet)",
         ["IntelligenceCore.ClearHistory"] = "(Knopf ask-history-clear steht in der Liste)",
     };
 
