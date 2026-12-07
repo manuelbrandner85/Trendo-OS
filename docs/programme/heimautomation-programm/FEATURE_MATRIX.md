@@ -16,7 +16,7 @@ Quelle: `docs/spec/kataloge/STUDIO-SMARTHOME-01_KATALOG.md`
 | HA-08 | Fremde YAML lesen; Unbekanntes lässt den ganzen Ablauf aus, mit Grund | Vorhanden | umgesetzt |
 | HA-09 | Geräte über Home Assistant (REST) oder MQTT lesen | Vorhanden | umgesetzt |
 | HA-10 | Gerät schalten nur nach Vorschau und Ja der Person | Vorhanden | umgesetzt |
-| HA-11 | Zugangsschlüssel nur im Tresor; gilt nicht für eine andere Adresse; keine Weiterleitung | Vorhanden | umgesetzt |
+| HA-11 | Zugangsschlüssel nur im Arbeitsspeicher, nie gespeichert; gilt nicht für eine andere Adresse; keine Weiterleitung | Vorhanden | umgesetzt |
 | HA-12 | KI legt einen ausgeschalteten Ablauf an (Vorschau, Ja, Rückgängig); Türschloss abgelehnt | Vorhanden | umgesetzt |
 | HA-13 | Dauerbetrieb der Abläufe in Trendo, Szenen, Vorlagen (Blueprints) | Noch zu entwickeln | fehlt (bewusst) |
 

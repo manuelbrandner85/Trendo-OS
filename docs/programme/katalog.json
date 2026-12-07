@@ -23587,7 +23587,7 @@
       },
       {
         "Nr": "HA-11",
-        "Name": "Zugangsschlüssel nur im Tresor; gilt nicht für eine andere Adresse; keine Weiterleitung",
+        "Name": "Zugangsschlüssel nur im Arbeitsspeicher, nie gespeichert; gilt nicht für eine andere Adresse; keine Weiterleitung",
         "State": "umgesetzt",
         "Test": "T0823aHaus_Ui"
       },

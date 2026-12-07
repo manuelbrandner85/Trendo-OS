@@ -15,6 +15,6 @@ Funktionen nach den Vorbildern (Home Assistant, openHAB, Node-RED – nur Funkti
 | HA-08 | Fremde YAML lesen; Unbekanntes lässt den ganzen Ablauf aus, mit Grund | Home Assistant | Vorlagen, !secret, unbekannte Schlüssel | umgesetzt | T0823a_Haus |
 | HA-09 | Geräte über Home Assistant (REST) oder MQTT lesen | Home Assistant | Testserver auf 127.0.0.1 | umgesetzt | T0823aHaus_Ui |
 | HA-10 | Gerät schalten nur nach Vorschau und Ja der Person | – | Claude, KI und Kinderprofil abgelehnt | umgesetzt | T0823aHaus_Ui |
-| HA-11 | Zugangsschlüssel nur im Tresor; gilt nicht für eine andere Adresse; keine Weiterleitung | – | Dokument, Export und Protokoll ohne Schlüssel | umgesetzt | T0823aHaus_Ui |
+| HA-11 | Zugangsschlüssel nur im Arbeitsspeicher, nie gespeichert; gilt nicht für eine andere Adresse; keine Weiterleitung | – | Dokument, Export und Protokoll ohne Schlüssel | umgesetzt | T0823aHaus_Ui |
 | HA-12 | KI legt einen ausgeschalteten Ablauf an (Vorschau, Ja, Rückgängig); Türschloss abgelehnt | – | KiCheck, Echtlauf | umgesetzt | T0823a_Haus, T0823aHaus_Ui |
 | HA-13 | Dauerbetrieb der Abläufe in Trendo, Szenen, Vorlagen (Blueprints) | Home Assistant | – | fehlt (bewusst) | – |

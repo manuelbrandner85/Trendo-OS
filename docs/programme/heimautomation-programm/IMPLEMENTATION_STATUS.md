@@ -16,7 +16,7 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | HA-08 | Fremde YAML lesen; Unbekanntes lässt den ganzen Ablauf aus, mit Grund | Implementiert | `T0823a_Haus` |
 | HA-09 | Geräte über Home Assistant (REST) oder MQTT lesen | Implementiert | `T0823aHaus_Ui` |
 | HA-10 | Gerät schalten nur nach Vorschau und Ja der Person | Implementiert | `T0823aHaus_Ui` |
-| HA-11 | Zugangsschlüssel nur im Tresor; gilt nicht für eine andere Adresse; keine Weiterleitung | Implementiert | `T0823aHaus_Ui` |
+| HA-11 | Zugangsschlüssel nur im Arbeitsspeicher, nie gespeichert; gilt nicht für eine andere Adresse; keine Weiterleitung | Implementiert | `T0823aHaus_Ui` |
 | HA-12 | KI legt einen ausgeschalteten Ablauf an (Vorschau, Ja, Rückgängig); Türschloss abgelehnt | Implementiert | `T0823a_Haus, T0823aHaus_Ui` |
 | HA-13 | Dauerbetrieb der Abläufe in Trendo, Szenen, Vorlagen (Blueprints) | Geplant | `–` |
 
