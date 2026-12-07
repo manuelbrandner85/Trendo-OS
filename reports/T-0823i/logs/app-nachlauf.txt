@@ -1,0 +1,12 @@
+2026-12-07 19:00:32
+0b374fadc6ebe3369e2072dd0c585061ec0db86a
+Klassen: StudioBilder QA017_Keyboard QA004_UiApproval QA019_OfflineUi T0823iTerminbuchung_Ui T0823iQuerpruefung_Ui ProgramCatalog_Ui StudioFolds_Ui StudioOrder_Ui T0822Menueleiste_Ui T0822bMenueleiste_Ui UebersichtEinfach_Ui UebersichtVorschlaege_Ui 
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+  Finished:    Trendo.App.Tests (ID = '350724b1c62c4a06e6a3ee73cd65de354004646c4b7b8e350a6748f13e353eb5')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 55, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 211,727s
+Exit 0
+2026-12-07 19:04:07
