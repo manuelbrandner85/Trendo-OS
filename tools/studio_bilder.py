@@ -159,6 +159,9 @@ PROMPTS = {
     # T-0823b (Technik)
     'STUDIO-MCU-01': 'a small bare green microcontroller board on a breadboard with a few colored jumper wires, one glowing amber LED and a push button on a dark walnut workbench, a soldering iron blurred behind, warm lamp light, no readable text, no logos, no people',
     'STUDIO-WOODWORK-01': 'a half-assembled small pine shelf on a dark workbench with wooden dowels, a hand saw, a steel ruler without markings and fresh wood shavings, warm golden workshop light, no text, no logos, no people',
+    # T-0823c (Haus)
+    'STUDIO-GARDEN-01': 'close view of rows of young green lettuce and leafy beet plants growing in dark soil inside a raised wooden garden bed outdoors at sunrise, one terracotta pot on the wooden edge, realistic, no tools, no fruit, no people',
+    'STUDIO-RENOVATE-01': 'an open metal paint can with warm white wall paint and a wide flat paint brush resting across the rim, behind it neatly stacked square ceramic tiles and oak laminate floor planks, wooden floor of an empty room, window light, realistic, no text, no labels, no people',
 }
 
 def req(path, data=None, timeout=30):

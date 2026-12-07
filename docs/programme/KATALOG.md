@@ -2,7 +2,7 @@
 
 Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funktionskataloge, Vorbild-Analysen, Tests). Nicht von Hand pflegen – neu erzeugen mit `TRENDO_KATALOG=. TRENDO_KATALOG_TRX=<Ordner mit .trx> dotnet run --project tools/Trendo.Render -c Release`. Der Teststand kommt aus Belegen: Register-Status nur mit gültigem Rohbeleg (SHA-256) unter `reports/`, dazu die Ergebnisse des eingelesenen Testlaufs (TRX); übersprungene Tests zählen nicht als bestanden.
 
-155 Programme in 112 Studios.
+157 Programme in 114 Studios.
 
 | Ampel | Programm | Studio | Bereich | Arbeitsfläche | Funktionen | Tests | Vorbild-Analyse | Öffnen (warm) | Trendo OS (Linux) | Modulstatus | Doku |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -161,3 +161,5 @@ Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funk
 | 🟢 100 | Sicherung & Wiederherstellen | Sicherung & Wiederherstellen (STUDIO-BACKUP-01) | System & Sicherheit | Sicherungsaufträge mit Ständen, Prüfen und Zurückspielen (wie Duplicati) | 15 | 10 | ja | 32 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](datensicherung-programm/README.md) |
 | 🟢 100 | Mikrocontroller | Mikrocontroller (STUDIO-MCU-01) | Technik & Fachgebiete | Board-Zeichnung mit Pinplan, Sketch-Editor und Monitor (wie Arduino IDE) | 13 | 12 | ja | 20 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0823b/logs/endlauf.txt; Lauf: 11 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](mikrocontroller-programm/README.md) |
 | 🟢 100 | Werkstatt & Holzbau | Werkstatt & Holzbau (STUDIO-WOODWORK-01) | Technik & Fachgebiete | 3D-Ansicht, 3D-Möbel mit Stückliste, Zuschnittplan und Bohrmaßen (wie CutList Optimizer) | 13 | 12 | ja | 26 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0823b/logs/endlauf.txt; Lauf: 11 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](holzbau-programm/README.md) |
+| 🟢 100 | Garten planen | Garten planen (STUDIO-GARDEN-01) | Technik & Fachgebiete | Maßstäblicher Gartenplan zum Ziehen mit Pflanzenliste, Fruchtfolge und Aufgaben (wie GrowVeg) | 13 | 10 | ja | 13 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0823c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](garten-programm/README.md) |
+| 🟢 100 | Renovieren & Material | Renovieren & Material (STUDIO-RENOVATE-01) | Technik & Fachgebiete | Raumblatt mit Rechenweg, Verlegeplan, Einkaufsliste und Ablauf (wie ein Handwerker-Aufmaß) | 14 | 10 | ja | 20 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0823c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](renovieren-programm/README.md) |

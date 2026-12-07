@@ -1,0 +1,24 @@
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.22]     T-0823c STUDIO-GARDEN-01 Adapter: 150 Möhren im Beet 1,2 × 3 m mit Quelle; unbekannte Pflanze wird abgelehnt [FAIL]
+  Fehler T-0823c STUDIO-GARDEN-01 Adapter: 150 Möhren im Beet 1,2 × 3 m mit Quelle; unbekannte Pflanze wird abgelehnt [101 ms]
+  Fehlermeldung:
+   Failed: Dieses Studio gibt es nicht. | Zuerst den Plan prüfen. Es wird nichts geschrieben.
+  Stapelverfolgung:
+[xUnit.net 00:00:01.39]     T-0823c RENOVIEREN Austausch: Aufmaß-CSV mit fremdem Parser lesbar, hin und zurück gleiche Flächen, fehlerhafte Zeilen mit Grund; kaputte Dateien werden abgelehnt [FAIL]
+  Fehler T-0823c RENOVIEREN Austausch: Aufmaß-CSV mit fremdem Parser lesbar, hin und zurück gleiche Flächen, fehlerhafte Zeilen mit Grund; kaputte Dateien werden abgelehnt [24 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(Trendo.Core.Business.BizDatenException)
+  Stapelverfolgung:
+[xUnit.net 00:00:01.62]     T-0823c STUDIO-RENOVATE-01 Adapter: Wandfarbe für 5 × 4 × 2,50 m = 14,14 Liter mit Rechenweg und ganzen Eimern; unmögliche Maße werden abgelehnt [FAIL]
+[xUnit.net 00:00:01.62]     T-0823c GARTEN Abstände: Zoll-Werte der USDA-Tabelle 2 richtig in cm (Möhre 14–16 → 38, 2–3 → 6; Tomate 24–36 → 76, 18–36 → 69), jede Pflanze mit Quelle und bekannter Familie [FAIL]
+  Fehler T-0823c STUDIO-RENOVATE-01 Adapter: Wandfarbe für 5 × 4 × 2,50 m = 14,14 Liter mit Rechenweg und ganzen Eimern; unmögliche Maße werden abgelehnt [25 ms]
+  Fehlermeldung:
+   Failed: Dieses Studio gibt es nicht. | Zuerst den Plan prüfen. Es wird nichts geschrieben.
+  Stapelverfolgung:
+  Fehler T-0823c GARTEN Abstände: Zoll-Werte der USDA-Tabelle 2 richtig in cm (Möhre 14–16 → 38, 2–3 → 6; Tomate 24–36 → 76, 18–36 → 69), jede Pflanze mit Quelle und bekannter Familie [1 ms]
+  Fehlermeldung:
+   Assert.NotNull() Failure: Value is null
+  Stapelverfolgung:
+
+Fehler!      : Fehler:     4, erfolgreich:    29, übersprungen:     0, gesamt:    33, Dauer: 668 ms - Trendo.Core.Tests.dll (net10.0)

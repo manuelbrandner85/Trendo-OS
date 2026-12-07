@@ -86,6 +86,8 @@ public partial class MainWindow
         ["STUDIO-NETPLAN-01"] = ["Setz vier Kameras in den Plan und schließ sie an", "Setz einen Access Point ins Obergeschoss und schließ ihn an", "Setz zwei PCs für das Büro in den Plan"], // T-0823a
         ["STUDIO-MCU-01"] = ["Leg eine LED, einen Taster und einen Drehregler am Arduino Uno an", "Plan ein I2C-Display und einen analogen Sensor am ESP32", "Füg einen Servo hinzu"], // T-0823b
         ["STUDIO-WOODWORK-01"] = ["Bau ein Regal, 80 cm breit, 180 cm hoch, 30 cm tief, mit 4 Böden", "Plan einen Tisch aus Buche, 140 × 80 cm, 75 cm hoch", "Füg einen Kasten 60 × 40 × 35 cm hinzu"], // T-0823b
+        ["STUDIO-GARDEN-01"] = ["Leg ein Beet mit Möhren und Zwiebeln an", "Leg ein Hochbeet 1 × 2 m mit Kopfsalat und Radieschen an", "Leg ein Tomatenbeet 1,2 × 4 m an"], // T-0823c
+        ["STUDIO-RENOVATE-01"] = ["Leg ein Wohnzimmer 5 × 4 m an, streichen und Boden verlegen", "Leg ein Bad 2,6 × 2 m mit Fliesen an", "Leg ein Schlafzimmer 4 × 3,5 m an, tapezieren"], // T-0823c
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

@@ -1711,6 +1711,34 @@ public static class StudioKnowledgeBase
             ["Überschlag, keine Statik", "Preise trägt die Person ein", "Nur durchgehende Schnitte"],
             ["SPEC-14", "SPEC-03"],
             true),
+        ["STUDIO-GARDEN-01"] = new("STUDIO-GARDEN-01", // T-0823c
+            "Garten planen wie in Gartenplanern: maßstäblicher Plan mit Beeten, Wegen, Bäumen, Rasen, Gebäuden und Kompost, Pflanzstreifen mit Abständen und Anzahl, Pflanzzeiten zum eingetragenen letzten Frost, Mischkultur-Hinweise, Fruchtfolge über mehrere Jahre, Aufgaben mit Kalenderdatei, Erde, Mulch und Wasser mit Rechenweg, eigene Pflanzen und CSV-Import.",
+            [
+                T("beet", "Beet anlegen", "Die KI legt ein neues Beet mit Pflanzen aus der Liste an", "Leg ein Beet an mit ", ["beet", "hochbeet", "pflanzen", "gemüse"], "Pflanzen"),
+                T("bedarf", "Pflanzen berechnen", "Wie viele Pflanzen in ein Beet passen", "Wie viele passen ins Beet: ", ["wie viele", "bedarf", "abstand"]),
+            ],
+            [],
+            ["Maße des Gartens", "Datum des letzten Frosts", "Pflanzenliste (CSV)"],
+            ["Gartenplan (PDF)", "Plan (SVG)", "Aufgaben (ICS)", "Pflanzenliste (CSV)"],
+            [".tdoc", ".pdf", ".svg", ".ics", ".csv"],
+            ["Beet anlegen → an den Platz ziehen → letzten Frost eintragen → Pflanzen setzen → Aufgaben ansehen → Folgejahr planen → PDF oder Kalender"],
+            ["Richtwerte aus US-Quellen, die Samentüte geht vor", "Mischkultur ist Erfahrungswissen", "Kein Wetterabruf, der letzte Frost kommt aus deiner Eingabe"],
+            ["SPEC-01", "STUDIO-RENOVATE-01"],
+            true),
+        ["STUDIO-RENOVATE-01"] = new("STUDIO-RENOVATE-01", // T-0823c
+            "Renovieren wie mit Handwerker-Aufmaß und Baumarkt-Rechner: Räume mit Fenstern, Türen und Schrägen, Flächen mit Rechenweg, Farbe, Grundierung, Tapete mit Rapport, Fliesen und Boden mit Verlegeplan, Putz, Sockelleisten, ganze Packungen, Kosten je Raum aus eigenen Preisen, Ablauf mit Trockenzeiten, Einkaufsliste und Aufmaß. Räume lassen sich aus „Wohnung planen“ übernehmen.",
+            [
+                T("raum", "Raum anlegen", "Die KI legt einen neuen Raum mit Arbeiten an", "Leg einen Raum an: ", ["raum", "zimmer", "streichen", "tapezieren", "renovieren"], "Maße"),
+                T("farbe", "Wandfarbe berechnen", "Liter und Eimer für einen Raum", "Wie viel Wandfarbe für ", ["wandfarbe", "farbe", "liter"]),
+            ],
+            [],
+            ["Raummaße", "Grundriss aus „Wohnung planen“", "Räume (CSV)"],
+            ["Einkaufsliste und Aufmaß (PDF)", "Einkaufsliste (CSV)", "Aufmaß (CSV)", "Verlegeplan (SVG)"],
+            [".tdoc", ".pdf", ".csv", ".svg"],
+            ["Raum anlegen → Maße, Fenster und Türen → Arbeiten wählen → Packungen und Preise → Einkaufsliste → Ablauf → PDF"],
+            ["Überschlag, das Merkblatt des Produkts geht vor", "Keine Marktpreise, es wird nichts bestellt", "Strom, Gas, Heizung und tragende Teile in Fachhände", "Verlegeplan nur für rechteckige Räume, diagonal nur Überschlag"],
+            ["SPEC-01", "STUDIO-GARDEN-01"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

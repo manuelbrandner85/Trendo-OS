@@ -407,6 +407,12 @@ public static class StudioTeams
         T("STUDIO-WOODWORK-01", "Werkstatt-Team", // T-0823b
             R("holz-planer", "Möbelplanerin", "legt Regal, Tisch oder Kasten an", "Außenmaße in mm, Vorhandenes bleibt", true),
             R("holz-zuschnitt", "Zuschneider", "erklärt Zuschnitt und Verbindungen", "Sägeblatt, Maserung und Bohrmaße mit Quelle")),
+        T("STUDIO-GARDEN-01", "Garten-Team", // T-0823c
+            R("ga-gaertner", "Gemüsegärtnerin", "stellt Beete mit passenden Pflanzen zusammen", "nur Pflanzen aus der Liste, gute Nachbarn, vorhandene Beete bleiben", true),
+            R("ga-pruefer", "Fruchtfolge-Prüfer", "achtet auf Anbaupausen und Platz", "gleiche Pflanzenfamilie nicht zu früh auf dasselbe Beet")),
+        T("STUDIO-RENOVATE-01", "Renovier-Team", // T-0823c
+            R("re-aufmass", "Malermeister", "legt Räume mit Maßen und Arbeiten an", "nur genannte Maße, keine erfundenen Preise", true),
+            R("re-pruefer", "Bauprüferin", "prüft Ablauf, Trockenzeiten und Sicherheit", "Strom, Gas, Heizung und tragende Teile in Fachhände")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

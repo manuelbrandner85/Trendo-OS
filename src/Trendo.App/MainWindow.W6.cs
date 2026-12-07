@@ -78,6 +78,7 @@ public partial class MainWindow
         InitAbgleich(); InitDatensicherung(); // T-0821c: System – Dateien synchronisieren, Sicherung & Wiederherstellen
         InitHeimautomation(); InitHeizung(); InitNetzplan(); // T-0823a: Technik – Haus & Netz
         InitMikrocontroller(); InitHolzbau(); // T-0823b: Technik – Mikrocontroller, Werkstatt & Holzbau
+        InitGarten(); InitRenovieren(); // T-0823c: Technik – Garten planen, Renovieren & Material
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

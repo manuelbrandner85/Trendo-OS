@@ -1,0 +1,35 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0823c STUDIO-RENOVATE-01 Raumblatt: 5 × 4 × 2,5 m mit Tür zeigt 43,22 m² Wand; Farbe 12,72 Liter → Packungen, eigener Preis, Kosten; falsche Eingabe und unmögliche Öffnung ändern nichts [FAIL]
+      Assert.Equal() Failure: Strings differ
+                                             ↓ (pos 282)
+      Expected: ···"art":"tuer","b":88.5,"h":201,"bruestung":0,"anzahl"···
+      Actual:   ···"art":"tuer","b":88.5,"h":900,"bruestung":0,"anzahl"···
+                                             ↑ (pos 282)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823cHausUiTests.cs(154,0): at Trendo.App.Tests.T0823cHaus_Ui.Reno_raumblatt()
+    T-0823c KI: „beet.anlegen“ und „raum.anlegen“ – Vorschau ändert nichts, „Ja, behalten“ ein Schritt, Rückgängig; Notizen gehen nicht an die KI [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "vorschau"
+      Actual:   "fehler"
+                 ↑ (pos 0)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823cHausUiTests.cs(191,0): at Trendo.App.Tests.T0823cHaus_Ui.<>c__DisplayClass19_0.<<Ki_vorschau_ja_rueckgaengig>g__Lauf|0>d.MoveNext()
+        --- End of stack trace from previous location ---
+        tests\Trendo.App.Tests\T0823cHausUiTests.cs(195,0): at Trendo.App.Tests.T0823cHaus_Ui.Ki_vorschau_ja_rueckgaengig()
+        --- End of stack trace from previous location ---
+    T-0823c STUDIO-RENOVATE-01 Übernahme und Dateien: Räume aus „Wohnung planen“ (Grundriss bleibt gleich), CSV einlesen, PDF, zwei CSV und Verlegeplan-SVG; unpassende Rolle zeigt eine Meldung statt Absturz [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+      Stack Trace:
+        tests\Trendo.App.Tests\UiTests.cs(95,0): at Trendo.App.Tests.Ui.Find[T](Window w, String name)
+        tests\Trendo.App.Tests\T0823cHausUiTests.cs(177,0): at Trendo.App.Tests.T0823cHaus_Ui.<Reno_dateien>g__Open2|18_0(MainWindow w)
+        tests\Trendo.App.Tests\T0823cHausUiTests.cs(172,0): at Trendo.App.Tests.T0823cHaus_Ui.Reno_dateien()
+        --- End of stack trace from previous location ---
+    T-0823c (STUDIO-GARDEN-01, STUDIO-RENOVATE-01) ECHT: lokale KI (Ollama) legt ein Beet und einen Raum an (nur mit TRENDO_T0823C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0823C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+  Finished:    Trendo.App.Tests (ID = '50eda260afe0685ac6ba36c4e1b536284b0ce811619ec5a131da7a0a9fe89c1d')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 9, Errors: 0, Failed: 3, Skipped: 1, Not Run: 0, Time: 28,009s
