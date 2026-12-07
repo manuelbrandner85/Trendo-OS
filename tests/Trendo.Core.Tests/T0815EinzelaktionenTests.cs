@@ -28,7 +28,7 @@ public class T0815Einzelaktionen(ITestOutputHelper log)
     {
         var offen = Offene(Tabelle);
         Assert.True(offen.Count == 0, "OFFEN bzw. ohne Grund: " + string.Join(", ", offen));
-        Assert.Equal(115, Tabelle.Length); // T-0823a: +1 (hs-plan-ja), T-0821a: +4 (as-ja, as-s-*-zurueck, dc-ja, dc-plan-*-zurueck), T-0821b: +6 Systemknöpfe (bt-/ds-/fz-plan-ja, drei Importe), T-0821c: +4 (fs-run-yes, prog-cmd-sb-jetzt, sb-rueck-yes, sb-weg-yes), alle mit E2E-Test
+        Assert.Equal(116, Tabelle.Length); // T-0823a: +1 (hs-plan-ja), T-0823b: +1 (mc-plan-ja), T-0821a: +4 (as-ja, as-s-*-zurueck, dc-ja, dc-plan-*-zurueck), T-0821b: +6 Systemknöpfe (bt-/ds-/fz-plan-ja, drei Importe), T-0821c: +4 (fs-run-yes, prog-cmd-sb-jetzt, sb-rueck-yes, sb-weg-yes), alle mit E2E-Test
         // jede Zeile „Liste“/„Dateibaum“ ist eine Aktion, die Claude auslösen kann – sie braucht einen echten Test (Status nur für Zustand/Werkzeug/Hinweis)
         var ohneTest = Tabelle.Where(z => z.Weg is "Liste" or "Dateibaum-Muster" && !IstTest(z.E2E) && !z.E2E.StartsWith("NICHT ERREICHBAR", StringComparison.Ordinal)).Select(z => z.Muster).ToList();
         Assert.True(ohneTest.Count == 0, "Liste/Dateibaum ohne Ende-zu-Ende-Test: " + string.Join(", ", ohneTest));
@@ -133,8 +133,8 @@ public class T0815Einzelaktionen(ITestOutputHelper log)
         log.WriteLine(sb.ToString());
         if (Environment.GetEnvironmentVariable("TRENDO_T0815_BESTAND") is { Length: > 0 } ziel) File.WriteAllText(ziel, sb.ToString().Replace("\r\n", "\n"));
         Assert.Equal(65, vorher);
-        Assert.Equal(45, neu.Count); // + 1 aus T-0823a, 30 aus T-0815 + 4 aus T-0821a + 6 aus T-0821b + 4 aus T-0821c (Spaeter zählt alle Pakete ab T-0815)
-        Assert.Equal(110, jetzt);
+        Assert.Equal(46, neu.Count); // + 1 aus T-0823a, 30 aus T-0815 + 4 aus T-0821a + 6 aus T-0821b + 4 aus T-0821c + 1 aus T-0823b (Spaeter zählt alle Pakete ab T-0815)
+        Assert.Equal(111, jetzt);
     }
 
     // ---------- Korrekturrunde K1 ----------

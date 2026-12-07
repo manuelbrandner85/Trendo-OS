@@ -134,6 +134,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("bt-plan-ja", "Bluetooth", "koppeln/entkoppeln (System)", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
         new("ds-plan-ja", "Drucker & Scanner", "Standard/Testseite/abbrechen/scannen (System)", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
         new("fz-plan-ja", "Fernzugriff", "Verbindung starten (mstsc/ssh)", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
+        new("mc-plan-ja", "Mikrocontroller", "Board beschreiben, Monitor, Pakete laden", L, "T0823bTechnik_Ui.Claude_loest_board_nicht_aus"), // T-0823b
         new("prog-cmd-fz-import", "Fernzugriff", "Verbindungen importieren", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
         new("prog-cmd-bt-import", "Bluetooth", "Geräteliste einlesen", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
         new("prog-cmd-ds-bild", "Drucker & Scanner", "Bilder als Seiten übernehmen", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),

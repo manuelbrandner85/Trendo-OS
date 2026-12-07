@@ -1149,6 +1149,24 @@ modules:
   evidence: reports/T-0823a/ergebnis.txt
   evidence_sha256: 92efdd8a208466386f24f7edcf2351a932bfb83f7dbcd536d02afc006f76e83f
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.140 Technik (T-0823a); gezielte Läufe, kein Volltest; Geräte nur mit Testserver auf 127.0.0.1"
+- id: STUDIO-MCU-01
+  name: Mikrocontroller
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0823b/logs/endlauf.txt
+  evidence_sha256: 5506b1962e4857e0d3e9a0003abc39061de937fa7e3eddb9f2fe29a892de5822
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.140 Technik (T-0823b); gezielte Läufe, kein Volltest; Boards und serielle Anschlüsse in Tests nur mit Ersatz; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-WOODWORK-01
+  name: Werkstatt & Holzbau
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0823b/logs/endlauf.txt
+  evidence_sha256: 5506b1962e4857e0d3e9a0003abc39061de937fa7e3eddb9f2fe29a892de5822
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.140 Technik (T-0823b); gezielte Läufe, kein Volltest; Boards und serielle Anschlüsse in Tests nur mit Ersatz; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01

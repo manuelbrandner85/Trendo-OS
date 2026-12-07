@@ -125,6 +125,7 @@ public static partial class ClaudeActions
         new("bt-plan-ja", "ein Bluetooth-Gerät mit Windows koppeln oder entkoppeln"),
         new("ds-plan-ja", "am Drucker oder Scanner etwas ausführen (Standarddrucker, Testseite, Auftrag abbrechen oder scannen)"),
         new("fz-plan-ja", "eine Fernverbindung mit Remotedesktop (mstsc) oder ssh starten"),
+        new("mc-plan-ja", "ein Board beschreiben, seinen Anschluss öffnen oder Arduino-Dateien laden"), // T-0823b
         new("prog-cmd-fz-import", "neue Verbindungen aus einer Datei (.rdp, SSH-Konfiguration, .json) übernehmen"),
         new("prog-cmd-bt-import", "eine Geräteliste aus einer Datei einlesen"),
         new("prog-cmd-ds-bild", "ein Bild aus einer Datei als Scan-Seite übernehmen"),

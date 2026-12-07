@@ -156,6 +156,9 @@ PROMPTS = {
     'STUDIO-SMARTHOME-01': 'a minimalist brass wall light switch panel and a warm glowing pendant lamp in a dark modern hallway at dusk, half closed roller shutter at the window, no readable text, no logos, no people',
     'STUDIO-HEATING-01': 'a classic white panel radiator with a brass thermostat valve under a window with frost on the glass, dark charcoal wall, warm golden light, no readable text, no logos, no people',
     'STUDIO-NETPLAN-01': 'close-up of neatly bundled golden and dark grey ethernet patch cables with transparent rj45 plugs lying on a dark wooden desk beside a rolled blank paper plan and a brass pencil, plain surfaces without any labels or markings, no devices, no readable text, no logos, no people',
+    # T-0823b (Technik)
+    'STUDIO-MCU-01': 'a small bare green microcontroller board on a breadboard with a few colored jumper wires, one glowing amber LED and a push button on a dark walnut workbench, a soldering iron blurred behind, warm lamp light, no readable text, no logos, no people',
+    'STUDIO-WOODWORK-01': 'a half-assembled small pine shelf on a dark workbench with wooden dowels, a hand saw, a steel ruler without markings and fresh wood shavings, warm golden workshop light, no text, no logos, no people',
 }
 
 def req(path, data=None, timeout=30):

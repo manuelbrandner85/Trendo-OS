@@ -36,7 +36,7 @@ public partial class MainWindow
 
     /// <summary>Knöpfe mit Wirkung am System – stehen so in <see cref="ClaudeActions.PlattenKnoepfe"/>. Die Plan-Karte nimmt ihren Namen aus dieser Liste
     /// (ein neues Studio mit anderem Präfix fällt sofort auf); die Import-Knöpfe entstehen in der Programm-Hülle als „prog-cmd-“ + Befehl.</summary>
-    internal static readonly string[] GtSystemKnoepfe = ["bt-plan-ja", "ds-plan-ja", "fz-plan-ja", "prog-cmd-fz-import", "prog-cmd-bt-import", "prog-cmd-ds-bild", "hs-plan-ja"]; // hs: T-0823a Heimautomation
+    internal static readonly string[] GtSystemKnoepfe = ["bt-plan-ja", "ds-plan-ja", "fz-plan-ja", "mc-plan-ja", "prog-cmd-fz-import", "prog-cmd-bt-import", "prog-cmd-ds-bild", "hs-plan-ja"]; // hs: T-0823a Heimautomation
 
     /// <summary>Lehre aus T-0821a: Eingriffe am System (koppeln, entkoppeln, Standarddrucker, Testseite, Auftrag abbrechen, scannen, verbinden) und Importe
     /// löst nur die Person aus – nie Claude oder die KI-Bedienung, auch nicht mit Zustimmungskarte. Läuft gerade ein KI-Schritt: Satz, Protokoll, nichts passiert.</summary>

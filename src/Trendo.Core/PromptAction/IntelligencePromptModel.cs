@@ -61,6 +61,7 @@ public static class PromptActions
             new BluetoothHilfeAdapter(), new DruckerHilfeAdapter(), new RdpDateiAdapter(), // T-0821b
             new AbgleichProfilAdapter(), new SicherungAufbewahrungAdapter(), // T-0821c
             new HeimAblaufAdapter(), new HeizlastAdapter(), new SubnetzAdapter(), // T-0823a
+            new PinplanAdapter(), new HolzStuecklisteAdapter(), // T-0823b
             ..SystemActions.Create()
         ];
 }

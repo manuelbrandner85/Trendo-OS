@@ -52,6 +52,7 @@ public partial class MainWindow
         ["fz-d-verbinden"] = "fz-verbinden", ["fz-m-verbinden"] = "fz-verbinden", ["fz-d-testen"] = "fz-testen", ["fz-m-testen"] = "fz-testen",
         ["fz-m-kopie"] = "fz-kopie", ["fz-m-del"] = "fz-del", ["fz-pc-neu"] = "fz-v-pc",
         ["hs-v-lesen"] = "hs-lesen", ["hs-g-ein"] = "hs-lesen", ["hs-g-aus"] = "hs-lesen", // T-0823a: Geräte lesen und schalten
+        ["mc-b-suchen"] = "mc-suchen", ["mc-b-einrichten"] = "mc-einrichten", // T-0823b
     };
 
     static string? SeitenKnopfBefehl(string name) =>

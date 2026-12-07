@@ -77,6 +77,7 @@ public partial class MainWindow
         InitBluetooth(); InitDruckScan(); InitFernzugriff(); // T-0821b: System – Geräte & Verbindung (Bluetooth, Drucker & Scanner, Fernzugriff)
         InitAbgleich(); InitDatensicherung(); // T-0821c: System – Dateien synchronisieren, Sicherung & Wiederherstellen
         InitHeimautomation(); InitHeizung(); InitNetzplan(); // T-0823a: Technik – Haus & Netz
+        InitMikrocontroller(); InitHolzbau(); // T-0823b: Technik – Mikrocontroller, Werkstatt & Holzbau
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

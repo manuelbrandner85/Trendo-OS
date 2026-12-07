@@ -110,6 +110,7 @@ public partial class MainWindow
                 Grid { Name: "hs-work" } => "Räume als Kacheln, Abläufe aus Wenn, Und, Dann und Probetag auf der Zeitachse (wie Home Assistant)",
                 Grid { Name: "hz-work" } => "Raumliste mit Bauteilen und Heizlast, Verbrauch im Jahresverlauf und Vergleich (wie Heizlast-Rechner und Energiekonten)",
                 Grid { Name: "np-work" } => "Zeichenfläche mit Geräten, Ports und Kabeln, Adressplan und Prüfung (wie draw.io und NetBox)",
+                Grid { Name: "mc-work" } => "Board-Zeichnung mit Pinplan, Sketch-Editor und Monitor (wie Arduino IDE)", Grid { Name: "hb-work" } => "3D-Möbel mit Stückliste, Zuschnittplan und Bohrmaßen (wie CutList Optimizer)", // T-0823b
                 _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))

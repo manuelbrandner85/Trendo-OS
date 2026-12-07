@@ -23984,5 +23984,312 @@
     "Shell": true,
     "WarmMs": 32,
     "WindowsOnly": []
+  },
+  {
+    "Id": "mikrocontroller-programm",
+    "Name": "Mikrocontroller",
+    "Studio": "STUDIO-MCU-01",
+    "StudioName": "Mikrocontroller",
+    "Area": "Technik & Fachgebiete",
+    "Type": [
+      "Board-Zeichnung mit Pinplan, Sketch-Editor und Monitor (wie Arduino IDE)"
+    ],
+    "Functions": [
+      {
+        "Nr": "MC-01",
+        "Name": "Uno, Nano, ESP32 und Pico mit Stiftfolge und Grenzwerten",
+        "State": "umgesetzt",
+        "Test": "T0823b_Mcu"
+      },
+      {
+        "Nr": "MC-02",
+        "Name": "Bauteil hinzufügen, freien Pin vorschlagen, Klick aufs Board",
+        "State": "umgesetzt",
+        "Test": "T0823b_Mcu, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "MC-03",
+        "Name": "Konflikte: doppelt, nur Eingang, Boot-Pin, WLAN und ADC2, Spannung",
+        "State": "umgesetzt",
+        "Test": "T0823b_Mcu, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "MC-04",
+        "Name": "Strom je Pin und Summe gegen Grenzwert",
+        "State": "umgesetzt",
+        "Test": "T0823b_Mcu"
+      },
+      {
+        "Nr": "MC-05",
+        "Name": "Sketch aus dem Pinplan, Beispiele, Editor",
+        "State": "umgesetzt",
+        "Test": "T0823b_Mcu, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "MC-06",
+        "Name": "Bibliotheksliste, Laden nach Ja",
+        "State": "umgesetzt",
+        "Test": "T0823b_Mcu, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "MC-07",
+        "Name": "Übersetzen mit Fehlerzeilen und Speicherbedarf",
+        "State": "umgesetzt",
+        "Test": "T0823b_Mcu, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "MC-08",
+        "Name": "Boards suchen, Hochladen nach Vorschau und Ja",
+        "State": "umgesetzt",
+        "Test": "T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "MC-09",
+        "Name": "Serieller Monitor nach Ja, Ausgabe nur im Arbeitsspeicher",
+        "State": "umgesetzt",
+        "Test": "T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "MC-10",
+        "Name": "Arduino-Ordner und ZIP schreiben, .ino einlesen",
+        "State": "umgesetzt",
+        "Test": "T0823b_Mcu, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "MC-11",
+        "Name": "Zugangsdaten nie in Dokument, Export, KI-Sicht oder Protokoll",
+        "State": "umgesetzt",
+        "Test": "T0823b_Mcu, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "MC-12",
+        "Name": "Pinplan als PDF und CSV",
+        "State": "umgesetzt",
+        "Test": "T0823b_Mcu, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "MC-13",
+        "Name": "KI legt Bauteile an (Vorschau, Ja, Rückgängig)",
+        "State": "umgesetzt",
+        "Test": "T0823bTechnik_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-MCU-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Bauteil hinzufügen (Pinplan)",
+      "Bauteil löschen (Pinplan)",
+      "Sketch aus Pinplan (Code)",
+      "Arduino-Projekt einlesen … (Code)",
+      "Übersetzen (Board)",
+      "Boards suchen (Board)",
+      "Hochladen … (Board)",
+      "Monitor starten … (Board)",
+      "Monitor stoppen (Board)",
+      "Board-Paket laden … (Board)",
+      "Bibliotheken laden … (Board)",
+      "arduino-cli einrichten … (Board)",
+      "Pins (Ansicht)",
+      "Code (Ansicht)",
+      "Board (Ansicht)",
+      "Arduino-Projekt (Ordner mit .ino) (Exportieren)",
+      "Pinplan (PDF) (Exportieren)",
+      "Pinplan (CSV) (Exportieren)",
+      "Arduino-Projekt (ZIP) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".ino",
+      ".pdf",
+      ".tdoc",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/mikrocontroller-arduino-ide.md",
+    "ReaSummary": "Vorbild-Analyse Mikrocontroller: Arduino IDE, PlatformIO, Wokwi (Clean-Room)",
+    "Ui": [
+      "Board-Zeichnung mit Pinplan, Sketch-Editor und Monitor (wie Arduino IDE)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Mikrocontroller"
+    ],
+    "Tests": [
+      "T-0823b Claude-Weg Ende zu Ende: Claude klickt über die echte Brücke „Ja“ beim Hochladen, „Übersetzen“, „Boards suchen“ (auch den Seitenknopf) und die Importe – nichts davon läuft",
+      "T-0823b ECHT: lokale KI (Ollama) in beiden Studios – nur mit TRENDO_T0823B_ECHT",
+      "T-0823b Holzbau: Knopfleiste aus → Menü „Möbel hinzufügen“, „Zuschnitt berechnen“ → geprüfter Plan",
+      "T-0823b Holzbau: erster Schritt → Maß ändern → Reste → Verbindung → Einkauf → PDF, CSV, Einkauf, DXF → CSV-Import in neues Werkstück",
+      "T-0823b KI-Sperre: Während Claude oder die KI bedient, lösen Übersetzen, Suchen, Hochladen, Monitor, „Ja“ und beide Importe nichts aus; danach wirkt es für die Person",
+      "T-0823b KI: Möbel und Bauteile erst als Vorschau, „Ja, behalten“ = ein Rückgängig-Schritt; KI sieht weder Notiz noch Code; Vorhandenes ist geschützt",
+      "T-0823b Mikrocontroller: Fehler im Sketch, fehlendes Board-Paket und fehlendes arduino-cli werden ehrlich gemeldet",
+      "T-0823b Mikrocontroller: Hochladen und Monitor zeigen erst eine Vorschau; „Nein“ ruft nichts auf, „Ja“ lädt (Ersatz); Monitor liest mit und stoppt; Protokoll ohne Anschluss",
+      "T-0823b Mikrocontroller: Knopfleiste aus → Menü „Bauteil hinzufügen“, „Sketch aus Pinplan“, „Übersetzen“ (Ersatz)",
+      "T-0823b Mikrocontroller: erster Schritt → doppelter Pin wird rot gemeldet → anderer Pin → Sketch → Ordner, PDF, CSV, ZIP → .ino wieder einlesen",
+      "T-0823b Rechte: Kinderprofil darf nicht hochladen, mitlesen oder Pakete laden – Satz, Protokoll „rbac.denied“, kein Aufruf",
+      "T-0823b Zugangsdaten: getipptes WLAN-Passwort kommt nie in Dokument, Export, KI-Sicht oder Protokoll; nur der Übersetzer bekommt es"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0823b/logs/endlauf.txt; Lauf: 11 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.140 (Stand e789c16)",
+    "Shell": true,
+    "WarmMs": 20,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "holzbau-programm",
+    "Name": "Werkstatt & Holzbau",
+    "Studio": "STUDIO-WOODWORK-01",
+    "StudioName": "Werkstatt & Holzbau",
+    "Area": "Technik & Fachgebiete",
+    "Type": [
+      "3D-Ansicht",
+      "3D-Möbel mit Stückliste, Zuschnittplan und Bohrmaßen (wie CutList Optimizer)"
+    ],
+    "Functions": [
+      {
+        "Nr": "HB-01",
+        "Name": "Regal, Tisch, Kasten nach Maß und eigene Teile",
+        "State": "umgesetzt",
+        "Test": "T0823b_Holz, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "HB-02",
+        "Name": "3D-Ansicht und Maßzeichnung",
+        "State": "umgesetzt",
+        "Test": "T0823b_Holz"
+      },
+      {
+        "Nr": "HB-03",
+        "Name": "Stückliste mit Kanten, Maserung und Zuschnittmaß",
+        "State": "umgesetzt",
+        "Test": "T0823b_Holz, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "HB-04",
+        "Name": "Plattenzuschnitt mit Sägeblatt und Besäumschnitt",
+        "State": "umgesetzt",
+        "Test": "T0823b_Holz, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "HB-05",
+        "Name": "Leistenzuschnitt",
+        "State": "umgesetzt",
+        "Test": "T0823b_Holz"
+      },
+      {
+        "Nr": "HB-06",
+        "Name": "Unabhängige Kontrolle: keine Überlappung, alle Teile, durchgehende Schnitte",
+        "State": "umgesetzt",
+        "Test": "T0823b_Holz"
+      },
+      {
+        "Nr": "HB-07",
+        "Name": "Schnittfolge",
+        "State": "umgesetzt",
+        "Test": "T0823b_Holz, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "HB-08",
+        "Name": "Reststücke ins Lager, zuerst verbraucht",
+        "State": "umgesetzt",
+        "Test": "T0823b_Holz, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "HB-09",
+        "Name": "Dübel und Schrauben mit Bohrmaßen und Quelle",
+        "State": "umgesetzt",
+        "Test": "T0823b_Holz, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "HB-10",
+        "Name": "Beschläge, Einkaufsliste, Kosten aus eigenen Preisen",
+        "State": "umgesetzt",
+        "Test": "T0823b_Holz, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "HB-11",
+        "Name": "Werkstattplan (PDF), CSV, DXF",
+        "State": "umgesetzt",
+        "Test": "T0823b_Holz, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "HB-12",
+        "Name": "Stückliste aus CSV einlesen",
+        "State": "umgesetzt",
+        "Test": "T0823b_Holz, T0823bTechnik_Ui"
+      },
+      {
+        "Nr": "HB-13",
+        "Name": "KI legt ein Möbel an (Vorschau, Ja, Rückgängig)",
+        "State": "umgesetzt",
+        "Test": "T0823bTechnik_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-WOODWORK-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Möbel hinzufügen (Werkstück)",
+      "Teil hinzufügen (Werkstück)",
+      "Teil kopieren (Werkstück)",
+      "Teil löschen (Werkstück)",
+      "Stückliste einlesen … (Werkstück)",
+      "Zuschnitt berechnen (Zuschnitt)",
+      "Platte ins Lager (Zuschnitt)",
+      "Leiste ins Lager (Zuschnitt)",
+      "Reste ins Lager (Zuschnitt)",
+      "Verbindung hinzufügen (Verbinden)",
+      "Beschlag hinzufügen (Verbinden)",
+      "Werkstück (Ansicht)",
+      "Zuschnitt (Ansicht)",
+      "Verbindungen (Ansicht)",
+      "Einkauf (Ansicht)",
+      "Werkstattplan (PDF) (Exportieren)",
+      "Stückliste (CSV) (Exportieren)",
+      "Einkaufsliste (CSV) (Exportieren)",
+      "Zuschnitt (DXF) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".dxf",
+      ".pdf",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/holzbau-cutlist.md",
+    "ReaSummary": "Vorbild-Analyse Werkstatt & Holzbau: CutList Optimizer, OpenCutList, SketchList 3D, MaxCut (Clean-Room)",
+    "Ui": [
+      "3D-Ansicht",
+      "3D-Möbel mit Stückliste, Zuschnittplan und Bohrmaßen (wie CutList Optimizer)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Werkstatt & Holzbau"
+    ],
+    "Tests": [
+      "T-0823b Claude-Weg Ende zu Ende: Claude klickt über die echte Brücke „Ja“ beim Hochladen, „Übersetzen“, „Boards suchen“ (auch den Seitenknopf) und die Importe – nichts davon läuft",
+      "T-0823b ECHT: lokale KI (Ollama) in beiden Studios – nur mit TRENDO_T0823B_ECHT",
+      "T-0823b Holzbau: Knopfleiste aus → Menü „Möbel hinzufügen“, „Zuschnitt berechnen“ → geprüfter Plan",
+      "T-0823b Holzbau: erster Schritt → Maß ändern → Reste → Verbindung → Einkauf → PDF, CSV, Einkauf, DXF → CSV-Import in neues Werkstück",
+      "T-0823b KI-Sperre: Während Claude oder die KI bedient, lösen Übersetzen, Suchen, Hochladen, Monitor, „Ja“ und beide Importe nichts aus; danach wirkt es für die Person",
+      "T-0823b KI: Möbel und Bauteile erst als Vorschau, „Ja, behalten“ = ein Rückgängig-Schritt; KI sieht weder Notiz noch Code; Vorhandenes ist geschützt",
+      "T-0823b Mikrocontroller: Fehler im Sketch, fehlendes Board-Paket und fehlendes arduino-cli werden ehrlich gemeldet",
+      "T-0823b Mikrocontroller: Hochladen und Monitor zeigen erst eine Vorschau; „Nein“ ruft nichts auf, „Ja“ lädt (Ersatz); Monitor liest mit und stoppt; Protokoll ohne Anschluss",
+      "T-0823b Mikrocontroller: Knopfleiste aus → Menü „Bauteil hinzufügen“, „Sketch aus Pinplan“, „Übersetzen“ (Ersatz)",
+      "T-0823b Mikrocontroller: erster Schritt → doppelter Pin wird rot gemeldet → anderer Pin → Sketch → Ordner, PDF, CSV, ZIP → .ino wieder einlesen",
+      "T-0823b Rechte: Kinderprofil darf nicht hochladen, mitlesen oder Pakete laden – Satz, Protokoll „rbac.denied“, kein Aufruf",
+      "T-0823b Zugangsdaten: getipptes WLAN-Passwort kommt nie in Dokument, Export, KI-Sicht oder Protokoll; nur der Übersetzer bekommt es"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0823b/logs/endlauf.txt; Lauf: 11 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.140 (Stand e789c16)",
+    "Shell": true,
+    "WarmMs": 26,
+    "WindowsOnly": []
   }
 ]

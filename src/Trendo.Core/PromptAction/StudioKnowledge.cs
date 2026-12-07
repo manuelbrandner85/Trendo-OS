@@ -1683,6 +1683,34 @@ public static class StudioKnowledgeBase
             ["Reine Planung, kein Zugriff auf Geräte", "Feste Elektroinstallation macht eine Elektrofachkraft"],
             ["STUDIO-REMOTE-01", "STUDIO-SMARTHOME-01"],
             true),
+        ["STUDIO-MCU-01"] = new("STUDIO-MCU-01", // T-0823b
+            "Mikrocontroller wie in Arduino IDE und Wokwi: Boards Arduino Uno, Nano, ESP32 und Raspberry Pi Pico mit Pinbelegung, Pinplan mit Konfliktprüfung (doppelt, nur Eingang, Boot-Pins, Spannung, Strom), Sketch aus dem Pinplan, Editor mit Beispielen und Bibliotheken, Übersetzen mit arduino-cli, Hochladen und serieller Monitor nur durch die Person. Keine Simulation.",
+            [
+                T("bauteile", "Bauteile anlegen", "Die KI legt Bauteile an, Trendo verteilt die Pins und schreibt den Sketch", "Leg diese Bauteile an: ", ["bauteil", "led", "taster", "sensor", "servo", "anschließen"], "Bauteile"),
+                T("pinplan", "Pinplan", "Pinplan als CSV aus Board und Bauteilen", "Mach einen Pinplan: ", ["pinplan", "pinbelegung", "belegung"]),
+            ],
+            [],
+            ["Arduino-Projekt (.ino)"],
+            ["Arduino-Projekt (Ordner, ZIP)", "Pinplan (PDF, CSV)"],
+            [".tdoc", ".ino", ".zip", ".pdf", ".csv"],
+            ["Board wählen → Bauteile hinzufügen → Konflikte lösen → Sketch aus Pinplan → Übersetzen → Boards suchen → Hochladen: Vorschau → Ja → Monitor"],
+            ["Zugangsdaten nie im Dokument oder Export", "Hochladen und Monitor nur durch die Person im Erwachsenen-Profil", "arduino-cli liegt nicht bei", "230 V nur durch Fachkräfte"],
+            ["SPEC-02", "SPEC-10"],
+            true),
+        ["STUDIO-WOODWORK-01"] = new("STUDIO-WOODWORK-01", // T-0823b
+            "Möbel und Werkstücke wie in Zuschnittprogrammen: Regal, Tisch und Kasten aus Teilen mit 3D-Ansicht und Maßen, Stückliste mit Kanten und Maserung, Zuschnittplan für Platten und Leisten mit Sägeblatt, Besäumschnitt, Resten und Schnittfolge (jeder Plan geprüft), Dübel und Schrauben mit Bohrmaßen, Einkaufsliste mit eigenen Preisen. Keine Statik.",
+            [
+                T("moebel", "Möbel anlegen", "Die KI legt Regal, Tisch oder Kasten mit Maßen an", "Bau ein Möbel: ", ["regal", "tisch", "kasten", "möbel", "bauen"], "Art und Maße"),
+                T("stueckliste", "Stückliste", "Stückliste als CSV für ein Möbel", "Mach eine Stückliste: ", ["stückliste", "teileliste", "zuschnitt"]),
+            ],
+            [],
+            ["Stückliste (CSV)"],
+            ["Werkstattplan (PDF)", "Stückliste und Einkauf (CSV)", "Zuschnitt (DXF)"],
+            [".tdoc", ".pdf", ".csv", ".dxf"],
+            ["Möbel hinzufügen → Teile anpassen → Zuschnitt berechnen → Verbindungen prüfen → Einkauf → PDF → nach dem Sägen Reste ins Lager"],
+            ["Überschlag, keine Statik", "Preise trägt die Person ein", "Nur durchgehende Schnitte"],
+            ["SPEC-14", "SPEC-03"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

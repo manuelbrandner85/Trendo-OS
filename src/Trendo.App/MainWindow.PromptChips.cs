@@ -84,6 +84,8 @@ public partial class MainWindow
         ["STUDIO-SMARTHOME-01"] = ["Leg einen Ablauf an: um 22:00 Uhr Licht Flur aus", "Bei Sonnenuntergang die Stehlampe einschalten", "Wenn Bewegung Flur ausgelöst wird, Licht Flur einschalten"], // T-0823a
         ["STUDIO-HEATING-01"] = ["Leg ein Büro mit 14 m², 10 m² Außenwand und 2 m² Fenster an", "Leg ein Bad mit 8 m² und 24 Grad an", "Leg ein Gästezimmer mit 12 m² an"], // T-0823a
         ["STUDIO-NETPLAN-01"] = ["Setz vier Kameras in den Plan und schließ sie an", "Setz einen Access Point ins Obergeschoss und schließ ihn an", "Setz zwei PCs für das Büro in den Plan"], // T-0823a
+        ["STUDIO-MCU-01"] = ["Leg eine LED, einen Taster und einen Drehregler am Arduino Uno an", "Plan ein I2C-Display und einen analogen Sensor am ESP32", "Füg einen Servo hinzu"], // T-0823b
+        ["STUDIO-WOODWORK-01"] = ["Bau ein Regal, 80 cm breit, 180 cm hoch, 30 cm tief, mit 4 Böden", "Plan einen Tisch aus Buche, 140 × 80 cm, 75 cm hoch", "Füg einen Kasten 60 × 40 × 35 cm hinzu"], // T-0823b
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

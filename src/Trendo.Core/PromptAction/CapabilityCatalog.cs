@@ -130,6 +130,8 @@ public static class CapabilityCatalog
         P("STUDIO-SMARTHOME-01", "Heimautomation", "Technik & Fachgebiete", "Heimautomation, HeimProbelauf, HeimYaml, HeimNetz (Home Assistant REST, MQTT)", "Ablauf für Home Assistant", "Zeit, Kennung, Aktion", "Ablauf (YAML), ausgeschaltet", "Geräte lesen und schalten nur im Studio durch die Person, Schalten nach Vorschau und Ja."), // T-0823a
         P("STUDIO-HEATING-01", "Heizung & Energie", "Technik & Fachgebiete", "Heizung, HzTabellen, BizPdf", "Heizlast eines Raums überschlagen", "Fläche, Außentemperatur, optional Außenwand, Fenster, Baujahr", "Heizlast (MD) mit Rechenweg und Quellen", "Überschlag, ersetzt keine Heizlastberechnung nach Norm durch den Fachbetrieb."), // T-0823a
         P("STUDIO-NETPLAN-01", "Netzwerk planen", "Technik & Fachgebiete", "Netzplan, IpNetz, TimelineKit, BizPdf", "Netz in Teilnetze zerlegen", "Netz, Präfix", "Teilnetze (CSV)", "Reine Planung, kein Netzscan und kein Zugriff auf Geräte."), // T-0823a
+        P("STUDIO-MCU-01", "Mikrocontroller", "Technik & Fachgebiete", "Mcu, McuBoards, McuGeheim, arduino-cli (getrennt)", "Pinplan anlegen", "Board, Bauteile", "Pinplan (CSV)", "Lädt nichts auf ein Board. Übersetzen, Hochladen und Monitor nur im Studio durch die Person."), // T-0823b
+        P("STUDIO-WOODWORK-01", "Werkstatt & Holzbau", "Technik & Fachgebiete", "Holz, Saege, Verbinden", "Stückliste für ein Möbel", "Art, Breite, Höhe, Tiefe", "Stückliste (CSV)", "Keine Statik und keine Preise. Zuschnittplan, Bohrmaße, PDF und DXF im Studio."), // T-0823b
     ];
 
     private static StudioProfile P(string id, string title, string area, string existing, string action, string inputs, string outputs, string blocker) =>

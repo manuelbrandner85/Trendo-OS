@@ -147,6 +147,8 @@ public static class StudioCatalog
         ["STUDIO-SMARTHOME-01"] = new("Heimautomation", "Abläufe fürs Zuhause bauen und testen.", "Technik & Fachgebiete"),
         ["STUDIO-HEATING-01"] = new("Heizung & Energie", "Heizlast, Verbrauch und Dämmung rechnen.", "Technik & Fachgebiete"),
         ["STUDIO-NETPLAN-01"] = new("Netzwerk planen", "Geräte, Kabel und Adressen planen.", "Technik & Fachgebiete"),
+        ["STUDIO-MCU-01"] = new("Mikrocontroller", "Arduino, ESP32 und Pico planen und programmieren.", "Technik & Fachgebiete"), // T-0823b
+        ["STUDIO-WOODWORK-01"] = new("Werkstatt & Holzbau", "Möbel planen, zuschneiden und einkaufen.", "Technik & Fachgebiete"), // T-0823b
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

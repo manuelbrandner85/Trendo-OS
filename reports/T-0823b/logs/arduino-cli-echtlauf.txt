@@ -1,0 +1,14 @@
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+  Bestanden Trendo.Core.Tests.T0823b_Mcu.Echtes_arduino_cli_uebersetzt [18 s]
+  Standardausgabemeldungen:
+ uno, alle Bauteile: Übersetzt: 5.714 von 32.256 Byte Programmspeicher, 523 von 2.048 Byte Arbeitsspeicher.
+ nano, alle Bauteile: Übersetzt: 5.714 von 30.720 Byte Programmspeicher, 523 von 2.048 Byte Arbeitsspeicher.
+ blinken: Übersetzt: 924 von 32.256 Byte Programmspeicher, 9 von 2.048 Byte Arbeitsspeicher.
+ seriell: Übersetzt: 1.838 von 32.256 Byte Programmspeicher, 200 von 2.048 Byte Arbeitsspeicher.
+ takt: Übersetzt: 2.108 von 32.256 Byte Programmspeicher, 197 von 2.048 Byte Arbeitsspeicher.
+ i2c: Übersetzt: 3.670 von 32.256 Byte Programmspeicher, 416 von 2.048 Byte Arbeitsspeicher.
+ Fehler erkannt: Probe.ino:1:16: error: 'fehlt' was not declared in this scope
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 1
+     Bestanden: 1
+ Gesamtzeit: 19,8556 Sekunden
