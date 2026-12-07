@@ -12,7 +12,7 @@ Quelle: `docs/spec/kataloge/STUDIO-NETPLAN-01_KATALOG.md`
 | NP-04 | Subnetz-Rechner für IPv4 (auch /31, /32) und IPv6 | Vorhanden | umgesetzt |
 | NP-05 | Netz aufteilen: gleich große Teile oder nach Bedarf | Vorhanden | umgesetzt |
 | NP-06 | Adressplan, nächste freie Adresse | Vorhanden | umgesetzt |
-| NP-07 | Prüfung: doppelte Adresse, Überschneidung, VLAN, Port, DHCP, Kabel über 100 m, Ring | Vorhanden | umgesetzt |
+| NP-07 | Prüfung: doppelte Adresse, Überschneidung, VLAN, Port, DHCP, Strecke über 100 m (auch durch Patchfelder), Ring | Vorhanden | umgesetzt |
 | NP-08 | PoE-Bedarf gegen Budget des Switches, auch durch das Patchfeld | Vorhanden | umgesetzt |
 | NP-09 | Materialliste mit Kabelreserve | Vorhanden | umgesetzt |
 | NP-10 | Geräteliste einlesen (eigene CSV, NetBox-Spalten) | Vorhanden | umgesetzt |

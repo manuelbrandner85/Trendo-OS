@@ -37,7 +37,7 @@ public sealed class NetzplanCanvas : Control
         get
         {
             if (Ansicht is { } v) return v;
-            double w = Math.Max(100, Bounds.Width), h = Math.Max(100, Bounds.Height), z = Math.Clamp(Passt, Netzplan.Lesbar / Schirm, 1.3);
+            double w = Math.Max(100, Bounds.Width), h = Math.Max(100, Bounds.Height), unten = Netzplan.Lesbar / Schirm, z = Math.Clamp(Passt, unten, Math.Max(1.3, unten)); // stark verkleinerte Oberfläche (z. B. Fenster-Animation): lesbar geht vor, nie Min über Max
             return (z, Math.Max(0, (w - _szene.Width * z) / 2), Math.Max(0, (h - _szene.Height * z) / 2));
         }
     }

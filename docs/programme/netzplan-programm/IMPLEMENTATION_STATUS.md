@@ -12,7 +12,7 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | NP-04 | Subnetz-Rechner für IPv4 (auch /31, /32) und IPv6 | Implementiert | `T0823a_Haus, T0823aHaus_Ui` |
 | NP-05 | Netz aufteilen: gleich große Teile oder nach Bedarf | Implementiert | `T0823a_Haus, T0823aHaus_Ui` |
 | NP-06 | Adressplan, nächste freie Adresse | Implementiert | `T0823a_Haus, T0823aHaus_Ui` |
-| NP-07 | Prüfung: doppelte Adresse, Überschneidung, VLAN, Port, DHCP, Kabel über 100 m, Ring | Implementiert | `T0823a_Haus` |
+| NP-07 | Prüfung: doppelte Adresse, Überschneidung, VLAN, Port, DHCP, Strecke über 100 m (auch durch Patchfelder), Ring | Implementiert | `T0823a_Haus` |
 | NP-08 | PoE-Bedarf gegen Budget des Switches, auch durch das Patchfeld | Implementiert | `T0823a_Haus` |
 | NP-09 | Materialliste mit Kabelreserve | Implementiert | `T0823a_Haus` |
 | NP-10 | Geräteliste einlesen (eigene CSV, NetBox-Spalten) | Implementiert | `T0823a_Haus, T0823aHaus_Ui` |

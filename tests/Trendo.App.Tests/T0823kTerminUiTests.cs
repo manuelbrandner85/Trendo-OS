@@ -38,6 +38,25 @@ public class T0823kTermin_Ui
         finally { MainWindow.BookingNowOverride = null; w.ProgramSetLevel(UserLevel.Profi); w.Close(); }
     }
 
+    [AvaloniaFact(DisplayName = "T-0823k 20: Im normalen Fenster mit Knopfleiste nimmt der Streifen höchstens 110 px und höchstens ein Viertel der Arbeitsfläche – in allen Programmen mit Streifen")]
+    public void Streifen_laesst_platz()
+    {
+        var (w, _, _) = Ui.Open(); var fehler = new List<string>(); var geprueft = 0;
+        try
+        {
+            w.Width = 1600; w.Height = 1100; w.ProgramSetLevel(UserLevel.Erweitert);
+            foreach (var s in MainWindow.Programs.Values.Where(s => s.FirstStepStreifen).ToList())
+            {
+                w.Show(s.Key); w.ProgramNew(s.Key, s.Templates[0].Id); w.Show(s.Key); Settle(); w.UpdateLayout(); Settle();
+                if (w.GetVisualDescendants().OfType<Border>().FirstOrDefault(c => c.Name == "prog-first" && c.IsEffectivelyVisible) is not { } k) continue;
+                var ws = k.GetVisualAncestors().OfType<Control>().First(c => c.Name == "prog-workspace"); geprueft++;
+                if (k.Bounds.Height > 110 || k.Bounds.Height > ws.Bounds.Height / 4) fehler.Add($"{s.Key}: Streifen {k.Bounds.Height:0} von {ws.Bounds.Height:0} px");
+            }
+            Assert.True(fehler.Count == 0, string.Join("; ", fehler)); Assert.True(geprueft >= 15, $"nur {geprueft} Programme geprüft");
+        }
+        finally { w.ProgramSetLevel(UserLevel.Profi); w.Close(); }
+    }
+
     [AvaloniaFact(DisplayName = "T-0823k 20: Außer im Videoschnitt verdeckt der erste Schritt in keinem Programm Knöpfe oder Felder des leeren Dokuments (1600 × 1000, Einfach, ganzes Fenster)")]
     public void Kein_programm_verdeckt()
     {

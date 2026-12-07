@@ -1044,6 +1044,22 @@ public partial class MainWindow
     /// <summary>V-02: so weit sitzt die Karte des ersten Schritts über der genauen Mitte (halber Wert) – unten liegen oft Zeitleiste und Abspielknöpfe.</summary>
     public const double FirstStepLift = 90;
 
+    /// <summary>T-0823k 20: Streifen über der Arbeitsfläche. Knopf rechts neben dem Text, in schmalen Fenstern darunter; in niedrigen nur eine Textzeile (ganz im Tooltip), damit die Fläche darunter bedienbar bleibt.</summary>
+    static Grid ErsterSchrittStreifen(Border streifen, Control flaeche)
+    {
+        var g = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Children = { streifen, flaeche } }; Grid.SetRow(flaeche, 1);
+        var inhalt = (DockPanel)streifen.Child!; var (knopf, text) = ((Button)inhalt.Children[0], (TextBlock)inhalt.Children[1]); ToolTip.SetTip(text, text.Text);
+        void Anpassen(Size s)
+        {
+            var niedrig = s.Height < 320; var schmal = !niedrig && s.Width - knopf.DesiredSize.Width < 420; // dem Text bleiben sonst nur schmale Zeilen
+            DockPanel.SetDock(knopf, schmal ? Avalonia.Controls.Dock.Bottom : Avalonia.Controls.Dock.Right); knopf.HorizontalAlignment = schmal ? HorizontalAlignment.Left : HorizontalAlignment.Right; knopf.Padding = niedrig ? new Thickness(14, 4) : new Thickness(18, 8); knopf.Margin = new Thickness(0, niedrig ? 0 : 4);
+            text.TextWrapping = niedrig ? TextWrapping.NoWrap : TextWrapping.Wrap; text.TextTrimming = niedrig ? TextTrimming.CharacterEllipsis : TextTrimming.None;
+            streifen.Padding = niedrig ? new Thickness(12, 3) : new Thickness(16, 10); streifen.Margin = new Thickness(0, 0, 0, niedrig ? 4 : 10);
+        }
+        Anpassen(new Size(1600, 1000)); g.SizeChanged += (_, e) => Anpassen(e.NewSize);
+        return g;
+    }
+
     /// <summary>V-02: großer Knopf für den ersten Schritt, mittig über der leeren Arbeitsfläche. Nur die Karte nimmt Klicks an – daneben bleibt die Fläche bedienbar.</summary>
     Control ProgramFirstStepCard(ProgramSpec spec, ProgramDocument d, ProgramFirstStep step)
     {
@@ -1054,10 +1070,10 @@ public partial class MainWindow
         if (step.Befehl is { Length: > 0 } befehl) HauptschrittMerken(go, "prog-cmd-" + befehl); // T-0821i Nachtrag (Befund 4)
         if (spec.FirstStepStreifen)
         {
-            var hinweis = new TextBlock { Name = "prog-first-hint", Text = step.Hint, Foreground = Text, FontSize = 14, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 900, Margin = new Thickness(0, 4, 16, 4) };
+            var hinweis = new TextBlock { Name = "prog-first-hint", Text = step.Hint, Foreground = Text, FontSize = 14, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 16, 4) };
             go.Padding = new Thickness(18, 8); go.VerticalAlignment = VerticalAlignment.Center; go.Margin = new Thickness(0, 4);
             return new Border { Name = "prog-first", Padding = new Thickness(16, 10), Margin = new Thickness(0, 0, 0, 10), CornerRadius = new CornerRadius(10), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1),
-                Child = new WrapPanel { Children = { hinweis, go } } }; // schmal: der Knopf rutscht unter den Text
+                Child = new DockPanel { Children = { go, hinweis } } };
         }
         return new Border { Name = "prog-first", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, FirstStepLift), MaxWidth = 460, Padding = new Thickness(26, 20), CornerRadius = new CornerRadius(14),
             Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), BoxShadow = CardShadow,
@@ -1455,7 +1471,7 @@ public partial class MainWindow
         // Arbeitsfläche und Eigenschaften
         var work = new Border { Name = "prog-workspace", ClipToBounds = true, CornerRadius = new CornerRadius(14), Background = PaneBg, BorderBrush = PaneEdge, BorderThickness = new Thickness(1), BoxShadow = CardShadow, Padding = new Thickness(spec.FillHeight ? 8 : 12), MinHeight = spec.FillHeight ? 220 : 420, Child = spec.FillHeight && spec.ScrollWorkspace ? new ScrollViewer { Name = "prog-workspace-scroll", Content = spec.Workspace(d), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } : spec.Workspace(d) };
         // V-02 (T-0686): leeres Dokument – großer Knopf für den ersten Schritt mitten auf der Arbeitsfläche
-        if (spec.FirstStep is { } step && !d.ReadOnly && step.Empty(d)) { var body = work.Child!; work.Child = null; var karte = ProgramFirstStepCard(spec, d, step); if (spec.FirstStepStreifen) Grid.SetRow(body, 1); work.Child = spec.FirstStepStreifen ? new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Children = { karte, body } } : new Panel { Children = { body, karte } }; }
+        if (spec.FirstStep is { } step && !d.ReadOnly && step.Empty(d)) { var body = work.Child!; work.Child = null; var karte = ProgramFirstStepCard(spec, d, step); work.Child = spec.FirstStepStreifen ? ErsterSchrittStreifen((Border)karte, body) : new Panel { Children = { body, karte } }; }
         // Paket F (A1 Profi-Bauplan): Werkzeuge links · große Mitte · Eigenschaften rechts · Bereich unten – jeder Rand einklappbar
         bool Hidden(string part) => _settings.HiddenPanels.Contains(key + ":" + part);
         var showTools = spec.Tools.Count > 0 && !Hidden("werkzeuge"); var showProps = spec.Properties is not null && !Hidden("eigenschaften") && !SimpleCollapsed(key); var showBottom = spec.Bottom is not null && !Hidden("unten");

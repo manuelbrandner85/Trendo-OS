@@ -9,7 +9,7 @@ Abgrenzung: „Wohnung planen“ (SPEC-01) zeichnet Innenräume; hier entsteht d
 | GA-01 | Maßstäblicher Plan mit Beeten, Wegen, Bäumen, Rasen, Gebäuden und Kompost | GrowVeg, myGarden | umgesetzt | erster Schritt legt ein Beet an; alle Arten über das Menü | T0823cHaus_Ui |
 | GA-02 | Ziehen und Vergrößern mit der Maus im 10-cm-Raster, Pfeiltasten, Entf, Drehen | GrowVeg | umgesetzt | Maus und Tasten ändern das Beet, je ein Rückgängig-Schritt | T0823cHaus_Ui |
 | GA-03 | Pflanzenliste mit Reihen- und Pflanzabstand, Familie und Quelle je Pflanze | GrowVeg Plant List | umgesetzt | Zoll-Werte der USDA-Tabelle richtig in cm | T0823c_Haus |
-| GA-04 | Pflanzenzahl je Streifen, längs oder quer | GrowVeg | umgesetzt | Anzahl von Hand nachgerechnet | T0823c_Haus |
+| GA-04 | Pflanzenzahl je Streifen, längs oder quer, Abstand je Pflanzung änderbar | GrowVeg | umgesetzt | Anzahl von Hand nachgerechnet | T0823c_Haus |
 | GA-05 | Aussaat, Auspflanzen und Ernte zum eingetragenen letzten Frost | GrowVeg | umgesetzt | Tomate bei Frost 10.05.: vorziehen 27.03., auspflanzen 15.05., ernten 14.07. bis 13.08. | T0823c_Haus |
 | GA-06 | Mischkultur: gute und ungünstige Nachbarn mit Quelle; Platz und Nachkultur im selben Streifen | BUND, GrowVeg | umgesetzt | gute und ungünstige Paare erkannt, volles Beet gemeldet | T0823c_Haus |
 | GA-07 | Fruchtfolge über mehrere Jahre mit frühestem Jahr; Folgejahr planen | GrowVeg Crop Rotation | umgesetzt | vier Beete ohne Verstoß verteilt, Vorhandenes bleibt | T0823c_Haus |

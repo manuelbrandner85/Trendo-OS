@@ -23868,7 +23868,7 @@
       },
       {
         "Nr": "NP-07",
-        "Name": "Prüfung: doppelte Adresse, Überschneidung, VLAN, Port, DHCP, Kabel über 100 m, Ring",
+        "Name": "Prüfung: doppelte Adresse, Überschneidung, VLAN, Port, DHCP, Strecke über 100 m (auch durch Patchfelder), Ring",
         "State": "umgesetzt",
         "Test": "T0823a_Haus"
       },
@@ -24322,7 +24322,7 @@
       },
       {
         "Nr": "GA-04",
-        "Name": "Pflanzenzahl je Streifen, längs oder quer",
+        "Name": "Pflanzenzahl je Streifen, längs oder quer, Abstand je Pflanzung änderbar",
         "State": "umgesetzt",
         "Test": "T0823c_Haus"
       },

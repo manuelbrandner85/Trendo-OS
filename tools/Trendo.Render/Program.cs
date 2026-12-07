@@ -1301,10 +1301,10 @@ else if (shot == "seite")
         if (hnMode != "plan" && win.ProgramActive(Trendo.App.MainWindow.NetzplanKey) is { } npDoc) win.NpSetMode(npDoc, int.Parse(hnMode));
         win.Show(page);
     }
-    if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_TECHNIK_ANSICHT"), out var technik)) // T-0823b: Ansicht 0 … 3 von Werkstatt & Holzbau bzw. Mikrocontroller; 9 = Pin-Konflikt. Kein arduino-cli, kein Board.
+    if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_TECHNIK_ANSICHT"), out var technik)) // T-0823b: Ansicht 0 … 3 von Werkstatt & Holzbau bzw. Mikrocontroller; 8 = Servo stört PWM an D9 (T-0823k), 9 = Pin-Konflikt. Kein arduino-cli, kein Board.
     {
         if (win.ProgramActive(Trendo.App.MainWindow.HolzKey) is { } hbDoc) { win.HbSetMode(hbDoc, technik); win.Show(Trendo.App.MainWindow.HolzKey); }
-        if (win.ProgramActive(Trendo.App.MainWindow.McuKey) is { } mcDoc) { if (technik == 9) win.McPinKlick(mcDoc, Trendo.App.MainWindow.McProjekt(mcDoc).Teile[1].Pins.Values.First()); win.McSetMode(mcDoc, technik == 9 ? 0 : technik); win.Show(Trendo.App.MainWindow.McuKey); }
+        if (win.ProgramActive(Trendo.App.MainWindow.McuKey) is { } mcDoc) { if (technik == 8) { var sp = new Trendo.Core.Technik.Mcu.McuProjekt(); Trendo.Core.Technik.Mcu.Mcu.Hinzu(sp, "servo"); Trendo.Core.Technik.Mcu.Mcu.Hinzu(sp, "led-dimmbar").Pins["Signal"] = "D9"; foreach (var (k, v) in Trendo.Core.Technik.Mcu.Mcu.Json(sp)) mcDoc.Data[k] = v?.DeepClone(); } if (technik == 9) win.McPinKlick(mcDoc, Trendo.App.MainWindow.McProjekt(mcDoc).Teile[1].Pins.Values.First()); win.McSetMode(mcDoc, technik >= 8 ? 0 : technik); win.Show(Trendo.App.MainWindow.McuKey); }
     }
     if (Environment.GetEnvironmentVariable("TRENDO_GT_DEMO") is { Length: > 0 } gtDemo) // T-0821b: Geräte & Verbindung – Vorschau-Karten und Ansichten zeigen (nichts wird ausgeführt)
     {

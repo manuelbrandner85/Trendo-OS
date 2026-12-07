@@ -1,0 +1,13 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0823k 20: Im normalen Fenster mit Knopfleiste nimmt der Streifen höchstens 110 px und höchstens ein Viertel der Arbeitsfläche – in allen Programmen mit Streifen [FAIL]
+      podcast-programm: Streifen 118 von 581 px; bilder-erkennen-programm: Streifen 118 von 550 px; scannen-programm: Streifen 118 von 974 px; pdf-werkstatt-programm: Streifen 118 von 563 px; referate-programm: Streifen 103 von 220 px; nachhilfe-programm: Streifen 118 von 511 px; rezepte-programm: Streifen 118 von 233 px; speicher-programm: Streifen 118 von 494 px; abgleich-programm: Streifen 118 von 769 px; mikrocontroller-programm: Streifen 103 von 265 px
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kTerminUiTests.cs(55,0): at Trendo.App.Tests.T0823kTermin_Ui.Streifen_laesst_platz()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '273003fa1462426c50dc32501eb0fce343ab9f543b73e74333049625a47db9fa')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 13,046s

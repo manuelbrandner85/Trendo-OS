@@ -9,7 +9,7 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | GA-01 | Maßstäblicher Plan mit Beeten, Wegen, Bäumen, Rasen, Gebäuden und Kompost | Implementiert | `T0823cHaus_Ui` |
 | GA-02 | Ziehen und Vergrößern mit der Maus im 10-cm-Raster, Pfeiltasten, Entf, Drehen | Implementiert | `T0823cHaus_Ui` |
 | GA-03 | Pflanzenliste mit Reihen- und Pflanzabstand, Familie und Quelle je Pflanze | Implementiert | `T0823c_Haus` |
-| GA-04 | Pflanzenzahl je Streifen, längs oder quer | Implementiert | `T0823c_Haus` |
+| GA-04 | Pflanzenzahl je Streifen, längs oder quer, Abstand je Pflanzung änderbar | Implementiert | `T0823c_Haus` |
 | GA-05 | Aussaat, Auspflanzen und Ernte zum eingetragenen letzten Frost | Implementiert | `T0823c_Haus` |
 | GA-06 | Mischkultur: gute und ungünstige Nachbarn mit Quelle; Platz und Nachkultur im selben Streifen | Implementiert | `T0823c_Haus` |
 | GA-07 | Fruchtfolge über mehrere Jahre mit frühestem Jahr; Folgejahr planen | Implementiert | `T0823c_Haus` |

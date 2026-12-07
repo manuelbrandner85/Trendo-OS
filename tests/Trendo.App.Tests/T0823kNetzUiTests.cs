@@ -48,6 +48,18 @@ public class T0823kNetz_Ui
         finally { w.Close(); }
     }
 
+    [AvaloniaTheory(DisplayName = "T-0823k 19: Stark verkleinert gezeichnet (Fenster-Animation) – der Plan stürzt nicht ab und bleibt lesbar")]
+    [InlineData(1.0)]
+    [InlineData(0.5)]
+    [InlineData(0.2)]
+    public void Verkleinert_kein_absturz(double faktor)
+    {
+        var b = new NpBuch(); b.Geraete.Add(new() { Id = "g1", Name = "Router", X = 40, Y = 40 }); var c = new NetzplanCanvas(b) { Width = 800, Height = 600 };
+        var f = new Window { Width = 900, Height = 700, Content = new Border { Child = c, RenderTransform = new Avalonia.Media.ScaleTransform(faktor, faktor) } }; f.Show();
+        try { Settle(); Assert.Equal(faktor, c.TransformToVisual(f)!.Value.M11, 3); Assert.True(c.Pixel(Netzplan.NameGroesse) >= 11.99, $"{c.Pixel(Netzplan.NameGroesse):0.0} px"); c.Zoom(1.2); c.Einpassen(); Settle(); }
+        finally { f.Close(); }
+    }
+
     [AvaloniaFact(DisplayName = "T-0823k 24: Netzrechner zählt den Router mit – 254 Geräte brauchen ein /23, die Spalte „mit Router“ zeigt 255")]
     public void Rechner_mit_router()
     {

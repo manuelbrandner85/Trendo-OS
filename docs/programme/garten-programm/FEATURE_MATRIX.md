@@ -9,7 +9,7 @@ Quelle: `docs/spec/kataloge/STUDIO-GARDEN-01_KATALOG.md`
 | GA-01 | Maßstäblicher Plan mit Beeten, Wegen, Bäumen, Rasen, Gebäuden und Kompost | Vorhanden | umgesetzt |
 | GA-02 | Ziehen und Vergrößern mit der Maus im 10-cm-Raster, Pfeiltasten, Entf, Drehen | Vorhanden | umgesetzt |
 | GA-03 | Pflanzenliste mit Reihen- und Pflanzabstand, Familie und Quelle je Pflanze | Vorhanden | umgesetzt |
-| GA-04 | Pflanzenzahl je Streifen, längs oder quer | Vorhanden | umgesetzt |
+| GA-04 | Pflanzenzahl je Streifen, längs oder quer, Abstand je Pflanzung änderbar | Vorhanden | umgesetzt |
 | GA-05 | Aussaat, Auspflanzen und Ernte zum eingetragenen letzten Frost | Vorhanden | umgesetzt |
 | GA-06 | Mischkultur: gute und ungünstige Nachbarn mit Quelle; Platz und Nachkultur im selben Streifen | Vorhanden | umgesetzt |
 | GA-07 | Fruchtfolge über mehrere Jahre mit frühestem Jahr; Folgejahr planen | Vorhanden | umgesetzt |
