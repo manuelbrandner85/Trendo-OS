@@ -65,16 +65,16 @@ public sealed record IpNetz(bool V6, UInt128 Start, int Praefix)
     }
 
     /// <summary>Netz nach Gerätezahl aufteilen (größte zuerst, jedes Teilnetz so klein wie möglich). Reihenfolge der Eingabe bleibt in der Ausgabe.</summary>
-    public List<(string Name, int Geraete, IpNetz Netz)> NachGeraeten(IReadOnlyList<(string Name, int Geraete)> bedarf)
+    public List<(string Name, int Geraete, IpNetz Netz)> NachGeraeten(IReadOnlyList<(string Name, int Geraete)> bedarf, bool mitRouter = false)
     {
         if (V6) throw new ArgumentException("Bei IPv6 bekommt jedes Netz ein /64 – nimm dafür „Gleich teilen“.");
         var erg = new (string, int, IpNetz)[bedarf.Count]; var frei = Start;
         foreach (var (b, i) in bedarf.Select((b, i) => (b, i)).OrderByDescending(x => x.b.Geraete))
         {
             if (b.Geraete < 1) throw new ArgumentException($"{b.Name}: mindestens 1 Gerät.");
-            var p = 30; while (p > 0 && (UInt128.One << (32 - p)) - 2 < (UInt128)b.Geraete) p--;
+            var p = 30; while (p > 0 && (UInt128.One << (32 - p)) - 2 < (UInt128)b.Geraete + (mitRouter ? 1u : 0u)) p--;
             var n = new IpNetz(false, frei, p);
-            if (p < Praefix || n.Ende > Ende) throw new ArgumentException($"{this} ist zu klein: Für „{b.Name}“ mit {b.Geraete} Geräten ist kein Platz mehr.");
+            if (p < Praefix || n.Ende > Ende) throw new ArgumentException($"{this} ist zu klein: Für „{b.Name}“ mit {b.Geraete} {(b.Geraete == 1 ? "Gerät" : "Geräten")}{(mitRouter ? " und dem Router" : "")} ist kein Platz mehr.");
             erg[i] = (b.Name, b.Geraete, n); frei = n.Ende + 1;
         }
         return [.. erg];

@@ -37,15 +37,25 @@ public sealed class NetzplanCanvas : Control
         get
         {
             if (Ansicht is { } v) return v;
-            double w = Math.Max(100, Bounds.Width), h = Math.Max(100, Bounds.Height), z = Math.Clamp(Math.Min(w / _szene.Width, h / _szene.Height), 0.35, 1.3);
+            double w = Math.Max(100, Bounds.Width), h = Math.Max(100, Bounds.Height), z = Math.Clamp(Passt, Netzplan.Lesbar / Schirm, 1.3);
             return (z, Math.Max(0, (w - _szene.Width * z) / 2), Math.Max(0, (h - _szene.Height * z) / 2));
         }
     }
+    /// <summary>Echte Bildschirmpixel je Einheit dieser Fläche: Das Fenster skaliert seine Oberfläche mit.</summary>
+    double Schirm => TopLevel.GetTopLevel(this) is { } t && this.TransformToVisual(t) is { M11: > 0.1 } m ? m.M11 : 1;
+    double Passt => Math.Min(Math.Max(100, Bounds.Width) / _szene.Width, Math.Max(100, Bounds.Height) / _szene.Height);
+    /// <summary>Schriftgröße in Bildschirmpixeln bei der jetzigen Ansicht.</summary>
+    public double Pixel(double groesse) => groesse * Jetzt.Zoom * Schirm;
+    /// <summary>Die lesbare Ansicht zeigt nicht den ganzen Plan.</summary>
+    public bool ZuGross => Ansicht is null && Passt < Netzplan.Lesbar / Schirm - 0.001;
+    /// <summary>Portnummern erscheinen erst, wenn sie lesbar sind.</summary>
+    public bool ZeigtPorts => Pixel(Netzplan.PortGroesse) >= 11;
     public Point AufSchirm(double x, double y) { var (z, ox, oy) = Jetzt; return new(x * z + ox, y * z + oy); }
     string? Treffer(Point p) { var (z, ox, oy) = Jetzt; double x = (p.X - ox) / z, y = (p.Y - oy) / z; return _szene.Hits.Where(h => x >= h.Value.X && x <= h.Value.X + h.Value.W && y >= h.Value.Y && y <= h.Value.Y + h.Value.H).Select(h => h.Key).LastOrDefault(); }
     void Setzen((double, double, double)? v) { Ansicht = v; InvalidateVisual(); AnsichtNeu?.Invoke(v); }
-    public void Zoom(double f, Point? um = null) { var (z, x, y) = Jetzt; var c = um ?? new Point(Bounds.Width / 2, Bounds.Height / 2); var n = Math.Clamp(z * f, 0.2, 3); Setzen((n, c.X - (c.X - x) * n / z, c.Y - (c.Y - y) * n / z)); }
-    public void Einpassen() => Setzen(null);
+    public void Zoom(double f, Point? um = null) { var (z, x, y) = Jetzt; var c = um ?? new Point(Bounds.Width / 2, Bounds.Height / 2); var n = Math.Clamp(z * f, Math.Min(0.2, z), 3); Setzen((n, c.X - (c.X - x) * n / z, c.Y - (c.Y - y) * n / z)); }
+    /// <summary>Alles zeigen: bei großen Plänen auch kleiner als die lesbare Startansicht.</summary>
+    public void Einpassen() { Setzen(null); if (!ZuGross) return; var z = Math.Max(0.05, Passt); Setzen((z, Math.Max(0, (Bounds.Width - _szene.Width * z) / 2), Math.Max(0, (Bounds.Height - _szene.Height * z) / 2))); }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e) { base.OnPointerWheelChanged(e); Zoom(e.Delta.Y > 0 ? 1.15 : 1 / 1.15, e.GetPosition(this)); e.Handled = true; }
 
@@ -60,6 +70,7 @@ public sealed class NetzplanCanvas : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e); _maus = e.GetPosition(this);
+        if (!_aktiv) { var tipp = Treffer(_maus) is { } t && _b.Geraete.FirstOrDefault(q => q.Id == t) is { } n ? string.Join("\n", new[] { n.Name, n.Art, n.Ort, n.Ip, n.Ip6 }.Where(q => q.Length > 0).Distinct()) : null; if (!Equals(ToolTip.GetTip(this), tipp)) ToolTip.SetTip(this, tipp); }
         if (!_aktiv) { if (VerbindenVon is not null) InvalidateVisual(); return; }
         var d = _maus - _start; if (Math.Abs(d.X) + Math.Abs(d.Y) < 4) return;
         if (_zug is not null && VerbindenVon is null) { if (Ansicht is null) Ansicht = _v0; var g = _b.Geraete.First(x => x.Id == _zug); (g.X, g.Y) = Platz(_gx + d.X / _v0.Z, _gy + d.Y / _v0.Z); _szene = Netzplan.Szene(_b); }
@@ -105,7 +116,7 @@ public sealed class NetzplanCanvas : Control
 
     public override void Render(DrawingContext g)
     {
-        g.FillRectangle(Grund, new Rect(Bounds.Size)); var (z, ox, oy) = Jetzt; var schritt = 40 * z;
+        g.FillRectangle(Grund, new Rect(Bounds.Size)); var (z, ox, oy) = Jetzt; var schritt = 40 * z; var ports = ZeigtPorts;
         if (schritt >= 14) for (var x = (ox % schritt + schritt) % schritt; x < Bounds.Width; x += schritt) for (var y = (oy % schritt + schritt) % schritt; y < Bounds.Height; y += schritt) g.FillRectangle(Punkt, new Rect(x, y, 2, 2));
         using (g.PushTransform(Matrix.CreateScale(z, z) * Matrix.CreateTranslation(ox, oy)))
             foreach (var p in _szene.Prims)
@@ -113,6 +124,7 @@ public sealed class NetzplanCanvas : Control
                 {
                     case PLine l: g.DrawLine(new Pen(F(l.Color), l.Width, l.Dashed ? new DashStyle([4, 3], 0) : null), new(l.X1, l.Y1), new(l.X2, l.Y2)); break;
                     case PRect r: { var an = r.ItemId == Gewaehlt || r.ItemId == VerbindenVon; g.DrawRectangle(F(r.Fill), new Pen(an ? Gold : F(r.Stroke ?? r.Fill), an ? 2.4 : 1.2), new Rect(r.X, r.Y, r.W, r.H), r.Radius, r.Radius); break; }
+                    case PText { Size: Netzplan.PortGroesse } when !ports: break;
                     case PText t: { var ft = new FormattedText(t.Text, CultureInfo.GetCultureInfo("de-DE"), FlowDirection.LeftToRight, new Typeface("Inter", FontStyle.Normal, t.Bold ? FontWeight.SemiBold : FontWeight.Normal), t.Size, F(t.Color)); g.DrawText(ft, new(t.Anchor > 0 ? t.X - ft.Width : t.X, t.Y - ft.Baseline)); break; }
                 }
         if (VerbindenVon is { } id && _b.Geraete.FirstOrDefault(x => x.Id == id) is { } von && _maus != default) g.DrawLine(new Pen(Gold, 1.5, new DashStyle([4, 3], 0)), AufSchirm(von.X + Netzplan.B / 2, von.Y + Netzplan.H / 2), _maus);

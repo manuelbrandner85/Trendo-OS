@@ -1,0 +1,195 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.01] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.55]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:02.18]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:02.47]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:02.88]     Trendo.Core.Tests.T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(breit: 40) [FAIL]
+[xUnit.net 00:00:02.88]       kleinste Schrift 3 pt
+[xUnit.net 00:00:02.88]       Stack Trace:
+[xUnit.net 00:00:02.88]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs(74,0): at Trendo.Core.Tests.T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(Int32 breit)
+[xUnit.net 00:00:02.88]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.88]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.91]     Trendo.Core.Tests.T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(breit: 7) [FAIL]
+[xUnit.net 00:00:02.91]       kleinste Schrift 3,778 pt
+[xUnit.net 00:00:02.91]       Stack Trace:
+[xUnit.net 00:00:02.91]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs(74,0): at Trendo.Core.Tests.T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(Int32 breit)
+[xUnit.net 00:00:02.91]            at InvokeStub_T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(Object, Span`1)
+[xUnit.net 00:00:02.91]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.96]     Trendo.Core.Tests.T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(breit: 0) [FAIL]
+[xUnit.net 00:00:02.96]       kleinste Schrift 3,778 pt
+[xUnit.net 00:00:02.96]       Stack Trace:
+[xUnit.net 00:00:02.96]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs(74,0): at Trendo.Core.Tests.T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(Int32 breit)
+[xUnit.net 00:00:02.96]            at InvokeStub_T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(Object, Span`1)
+[xUnit.net 00:00:02.96]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.97]     Trendo.Core.Tests.T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(n: 12, hoechstens: 4) [FAIL]
+[xUnit.net 00:00:02.97]       Assert.All() Failure: 1 out of 3 items in the collection did not pass.
+[xUnit.net 00:00:02.97]       [2]: Item:  [400] = [NpGeraet { Art = "PC", Id = "ng20255002", Ip = "", Ip6 = "", Name = "PC 1", ··· }, NpGeraet { Art = "PC", Id = "ngcab82ad6", Ip = "", Ip6 = "", Name = "PC 2", ··· }, NpGeraet { Art = "PC", Id = "ng3509f615", Ip = "", Ip6 = "", Name = "PC 3", ··· }, NpGeraet { Art = "PC", Id = "ng6040227d", Ip = "", Ip6 = "", Name = "PC 4", ··· }, NpGeraet { Art = "PC", Id = "ngfb396b57", Ip = "", Ip6 = "", Name = "PC 5", ··· }, ···]
+[xUnit.net 00:00:02.97]            Error: Assert.True() Failure
+[xUnit.net 00:00:02.97]                   Expected: True
+[xUnit.net 00:00:02.97]                   Actual:   False
+[xUnit.net 00:00:02.97]       Stack Trace:
+[xUnit.net 00:00:02.97]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs(56,0): at Trendo.Core.Tests.T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(Int32 n, Int32 hoechstens)
+[xUnit.net 00:00:02.97]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.97]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.97]     Trendo.Core.Tests.T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(n: 7, hoechstens: 4) [FAIL]
+[xUnit.net 00:00:02.97]       Assert.All() Failure: 1 out of 3 items in the collection did not pass.
+[xUnit.net 00:00:02.97]       [2]: Item:  [400] = [NpGeraet { Art = "PC", Id = "ngd3ba0335", Ip = "", Ip6 = "", Name = "PC 1", ··· }, NpGeraet { Art = "PC", Id = "ngb404b88a", Ip = "", Ip6 = "", Name = "PC 2", ··· }, NpGeraet { Art = "PC", Id = "ng3fa79e93", Ip = "", Ip6 = "", Name = "PC 3", ··· }, NpGeraet { Art = "PC", Id = "ng82aa5f35", Ip = "", Ip6 = "", Name = "PC 4", ··· }, NpGeraet { Art = "PC", Id = "nga4936707", Ip = "", Ip6 = "", Name = "PC 5", ··· }, ···]
+[xUnit.net 00:00:02.97]            Error: Assert.True() Failure
+[xUnit.net 00:00:02.97]                   Expected: True
+[xUnit.net 00:00:02.97]                   Actual:   False
+[xUnit.net 00:00:02.97]       Stack Trace:
+[xUnit.net 00:00:02.97]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs(56,0): at Trendo.Core.Tests.T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(Int32 n, Int32 hoechstens)
+[xUnit.net 00:00:02.97]            at InvokeStub_T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(Object, Span`1)
+[xUnit.net 00:00:02.97]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.98]     Trendo.Core.Tests.T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(n: 30, hoechstens: 6) [FAIL]
+[xUnit.net 00:00:02.98]       Assert.All() Failure: 1 out of 3 items in the collection did not pass.
+[xUnit.net 00:00:02.98]       [2]: Item:  [400] = [NpGeraet { Art = "PC", Id = "ngbf6b5ee7", Ip = "", Ip6 = "", Name = "PC 1", ··· }, NpGeraet { Art = "PC", Id = "ng9a29c0af", Ip = "", Ip6 = "", Name = "PC 2", ··· }, NpGeraet { Art = "PC", Id = "ngcddd7ef4", Ip = "", Ip6 = "", Name = "PC 3", ··· }, NpGeraet { Art = "PC", Id = "ngb3666faf", Ip = "", Ip6 = "", Name = "PC 4", ··· }, NpGeraet { Art = "PC", Id = "ng4ce1f23c", Ip = "", Ip6 = "", Name = "PC 5", ··· }, ···]
+[xUnit.net 00:00:02.98]            Error: Assert.True() Failure
+[xUnit.net 00:00:02.98]                   Expected: True
+[xUnit.net 00:00:02.98]                   Actual:   False
+[xUnit.net 00:00:02.98]       Stack Trace:
+[xUnit.net 00:00:02.98]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs(56,0): at Trendo.Core.Tests.T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(Int32 n, Int32 hoechstens)
+[xUnit.net 00:00:02.98]            at InvokeStub_T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(Object, Span`1)
+[xUnit.net 00:00:02.98]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.99]     Trendo.Core.Tests.T0823k_Netz.Lange_namen_stehen_ganz_im_plan [FAIL]
+[xUnit.net 00:00:02.99]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:02.99]       String:    "Kamera Einfahrt N… PoE"
+[xUnit.net 00:00:02.99]       Not found: "Kamera Einfahrt Nordseite"
+[xUnit.net 00:00:02.99]       Stack Trace:
+[xUnit.net 00:00:02.99]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs(44,0): at Trendo.Core.Tests.T0823k_Netz.Lange_namen_stehen_ganz_im_plan()
+[xUnit.net 00:00:02.99]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.99]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:03.00]     Trendo.Core.Tests.T0823k_Netz.Grenze_und_anderer_port(a: 10, z: 90,5, port: 1, fehler: 1) [FAIL]
+[xUnit.net 00:00:03.00]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:03.00]       Expected: 1
+[xUnit.net 00:00:03.00]       Actual:   0
+[xUnit.net 00:00:03.00]       Stack Trace:
+[xUnit.net 00:00:03.00]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs(28,0): at Trendo.Core.Tests.T0823k_Netz.Grenze_und_anderer_port(Double a, Double z, Int32 port, Int32 fehler)
+[xUnit.net 00:00:03.00]            at InvokeStub_T0823k_Netz.Grenze_und_anderer_port(Object, Span`1)
+[xUnit.net 00:00:03.00]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(breit: 40) [359 ms]
+  Fehlermeldung:
+   kleinste Schrift 3 pt
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(Int32 breit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs:line 74
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler Trendo.Core.Tests.T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(breit: 7) [33 ms]
+  Fehlermeldung:
+   kleinste Schrift 3,778 pt
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(Int32 breit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs:line 74
+   at InvokeStub_T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(breit: 0) [44 ms]
+  Fehlermeldung:
+   kleinste Schrift 3,778 pt
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(Int32 breit) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs:line 74
+   at InvokeStub_T0823k_Netz.Pdf_schrift_mindestens_sieben_punkt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(n: 12, hoechstens: 4) [16 ms]
+  Fehlermeldung:
+   Assert.All() Failure: 1 out of 3 items in the collection did not pass.
+[2]: Item:  [400] = [NpGeraet { Art = "PC", Id = "ng20255002", Ip = "", Ip6 = "", Name = "PC 1", ··· }, NpGeraet { Art = "PC", Id = "ngcab82ad6", Ip = "", Ip6 = "", Name = "PC 2", ··· }, NpGeraet { Art = "PC", Id = "ng3509f615", Ip = "", Ip6 = "", Name = "PC 3", ··· }, NpGeraet { Art = "PC", Id = "ng6040227d", Ip = "", Ip6 = "", Name = "PC 4", ··· }, NpGeraet { Art = "PC", Id = "ngfb396b57", Ip = "", Ip6 = "", Name = "PC 5", ··· }, ···]
+     Error: Assert.True() Failure
+            Expected: True
+            Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(Int32 n, Int32 hoechstens) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs:line 56
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler Trendo.Core.Tests.T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(n: 7, hoechstens: 4) [1 ms]
+  Fehlermeldung:
+   Assert.All() Failure: 1 out of 3 items in the collection did not pass.
+[2]: Item:  [400] = [NpGeraet { Art = "PC", Id = "ngd3ba0335", Ip = "", Ip6 = "", Name = "PC 1", ··· }, NpGeraet { Art = "PC", Id = "ngb404b88a", Ip = "", Ip6 = "", Name = "PC 2", ··· }, NpGeraet { Art = "PC", Id = "ng3fa79e93", Ip = "", Ip6 = "", Name = "PC 3", ··· }, NpGeraet { Art = "PC", Id = "ng82aa5f35", Ip = "", Ip6 = "", Name = "PC 4", ··· }, NpGeraet { Art = "PC", Id = "nga4936707", Ip = "", Ip6 = "", Name = "PC 5", ··· }, ···]
+     Error: Assert.True() Failure
+            Expected: True
+            Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(Int32 n, Int32 hoechstens) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs:line 56
+   at InvokeStub_T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(n: 30, hoechstens: 6) [3 ms]
+  Fehlermeldung:
+   Assert.All() Failure: 1 out of 3 items in the collection did not pass.
+[2]: Item:  [400] = [NpGeraet { Art = "PC", Id = "ngbf6b5ee7", Ip = "", Ip6 = "", Name = "PC 1", ··· }, NpGeraet { Art = "PC", Id = "ng9a29c0af", Ip = "", Ip6 = "", Name = "PC 2", ··· }, NpGeraet { Art = "PC", Id = "ngcddd7ef4", Ip = "", Ip6 = "", Name = "PC 3", ··· }, NpGeraet { Art = "PC", Id = "ngb3666faf", Ip = "", Ip6 = "", Name = "PC 4", ··· }, NpGeraet { Art = "PC", Id = "ng4ce1f23c", Ip = "", Ip6 = "", Name = "PC 5", ··· }, ···]
+     Error: Assert.True() Failure
+            Expected: True
+            Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(Int32 n, Int32 hoechstens) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs:line 56
+   at InvokeStub_T0823k_Netz.Anordnen_bricht_reihen_um_und_fuehrt_kein_kabel_ueber_geraete(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Netz.Lange_namen_stehen_ganz_im_plan [12 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "Kamera Einfahrt N… PoE"
+Not found: "Kamera Einfahrt Nordseite"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Netz.Lange_namen_stehen_ganz_im_plan() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs:line 44
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Bestanden Trendo.Core.Tests.T0823k_Netz.Grenze_und_anderer_port(a: 10, z: 90, port: 1, fehler: 0) [4 ms]
+  Fehler Trendo.Core.Tests.T0823k_Netz.Grenze_und_anderer_port(a: 10, z: 90,5, port: 1, fehler: 1) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Netz.Grenze_und_anderer_port(Double a, Double z, Int32 port, Int32 fehler) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs:line 28
+   at InvokeStub_T0823k_Netz.Grenze_und_anderer_port(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.01]     Trendo.Core.Tests.T0823k_Netz.Sechzig_und_neunzig_meter_durch_das_patchfeld_sind_ein_fehler [FAIL]
+[xUnit.net 00:00:03.01]       Assert.Single() Failure: The collection was empty
+[xUnit.net 00:00:03.01]       Stack Trace:
+[xUnit.net 00:00:03.01]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs(21,0): at Trendo.Core.Tests.T0823k_Netz.Sechzig_und_neunzig_meter_durch_das_patchfeld_sind_ein_fehler()
+[xUnit.net 00:00:03.01]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:03.01]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Bestanden Trendo.Core.Tests.T0823k_Netz.Grenze_und_anderer_port(a: 101, z: 5, port: 2, fehler: 1) [< 1 ms]
+  Bestanden Trendo.Core.Tests.T0823k_Netz.Grenze_und_anderer_port(a: 60, z: 90, port: 2, fehler: 0) [< 1 ms]
+  Fehler Trendo.Core.Tests.T0823k_Netz.Sechzig_und_neunzig_meter_durch_das_patchfeld_sind_ein_fehler [3 ms]
+  Fehlermeldung:
+   Assert.Single() Failure: The collection was empty
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Netz.Sechzig_und_neunzig_meter_durch_das_patchfeld_sind_ein_fehler() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs:line 21
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:06.16]     Trendo.Core.Tests.T0823k_Netz.Fuenfhundert_geraete_bleiben_lesbar_gespeichert [FAIL]
+[xUnit.net 00:00:06.17]       Trendo.Core.Business.BizDatenException : Gerät „PC 129“ hat ungültige Werte. Trendo hat nichts überschrieben.
+[xUnit.net 00:00:06.17]       Stack Trace:
+[xUnit.net 00:00:06.17]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.Core\Haus\Netzplan.cs(101,0): at Trendo.Core.Haus.Netzplan.Lesen(JsonObject o)
+[xUnit.net 00:00:06.17]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs(62,0): at Trendo.Core.Tests.T0823k_Netz.Fuenfhundert_geraete_bleiben_lesbar_gespeichert()
+[xUnit.net 00:00:06.17]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:06.17]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler Trendo.Core.Tests.T0823k_Netz.Fuenfhundert_geraete_bleiben_lesbar_gespeichert [2 s]
+  Fehlermeldung:
+   Trendo.Core.Business.BizDatenException : Gerät „PC 129“ hat ungültige Werte. Trendo hat nichts überschrieben.
+  Stapelverfolgung:
+     at Trendo.Core.Haus.Netzplan.Lesen(JsonObject o) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.Core\Haus\Netzplan.cs:line 101
+   at Trendo.Core.Tests.T0823k_Netz.Fuenfhundert_geraete_bleiben_lesbar_gespeichert() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs:line 62
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:06.17]     Trendo.Core.Tests.T0823k_Netz.Zwei_patchfelder_und_ring_werden_einmal_gemeldet [FAIL]
+[xUnit.net 00:00:06.17]       Assert.Single() Failure: The collection was empty
+[xUnit.net 00:00:06.17]       Stack Trace:
+[xUnit.net 00:00:06.17]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs(34,0): at Trendo.Core.Tests.T0823k_Netz.Zwei_patchfelder_und_ring_werden_einmal_gemeldet()
+[xUnit.net 00:00:06.17]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:00:06.17]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:06.17]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:06.18]   Finished:    Trendo.Core.Tests
+  Fehler Trendo.Core.Tests.T0823k_Netz.Zwei_patchfelder_und_ring_werden_einmal_gemeldet [1 ms]
+  Fehlermeldung:
+   Assert.Single() Failure: The collection was empty
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Netz.Zwei_patchfelder_und_ring_werden_einmal_gemeldet() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kNetzTests.cs:line 34
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 14
+     Bestanden: 3
+     Nicht bestanden: 11
+ Gesamtzeit: 18,5433 Sekunden

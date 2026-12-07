@@ -110,7 +110,7 @@ public partial class MainWindow
         FirstStep = new("Mit dem Router beginnen", "Danach Switch, WLAN und Geräte dazusetzen und verbinden. Trendo plant nur und sucht nichts in deinem Netz.", d => NpNeu(d, "Router"), d => NpBuchVon(d) is { Geraete.Count: 0, Netze.Count: 0 }) { Befehl = "np-neu-router" },
         Workspace = NpWorkspace, DataCheck = d => NpBuchVon(d), Properties = NpProperties,
         Status = d => { var b = NpBuchVon(d); return $"{GeraeteText.Anzahl(b.Geraete.Count, "Gerät", "Geräte")} · {GeraeteText.Anzahl(b.Kabel.Count, "Verbindung", "Verbindungen")} · {GeraeteText.Anzahl(b.Netze.Count, "Netz", "Netze")} · {GeraeteText.Anzahl(Netzplan.Pruefen(b).Count(x => x.Fehler), "Fehler", "Fehler")}"; },
-        Help = "Geräte über das Menü „Gerät“ einsetzen und im Plan verschieben. „Verbinden“ und dann das zweite Gerät anklicken legt ein Kabel an den nächsten freien Port. Im Plan: Mausrad zoomt, N und P wechseln das Gerät, Pfeile schieben, Entf löscht, 0 zeigt alles. "
+        Help = "Geräte über das Menü „Gerät“ einsetzen und im Plan verschieben. „Verbinden“ und dann das zweite Gerät anklicken legt ein Kabel an den nächsten freien Port. Im Plan: Mausrad zoomt, N und P wechseln das Gerät, Pfeile schieben, Entf löscht, 0 zeigt alles. Portnummern erscheinen beim Vergrößern und stehen immer rechts in der Liste. "
              + "„Adressen“ hält VLANs, Gateway und DHCP. „Rechner“ teilt IPv4- und IPv6-Netze. „Prüfung“ meldet doppelte Adressen, überschneidende Netze, belegte Ports, zu lange Kabel und zu wenig PoE. Feste Elektroinstallation macht eine Elektrofachkraft.",
     };
 
@@ -128,14 +128,16 @@ public partial class MainWindow
     Control NpPlan(ProgramDocument d, NpBuch b)
     {
         var c = new NetzplanCanvas(b) { Name = "np-plan", Gewaehlt = _npSel.GetValueOrDefault(d.Id), VerbindenVon = _npVon.GetValueOrDefault(d.Id), Ansicht = _npAnsicht.GetValueOrDefault(d.Id) };
-        AutomationProperties.SetName(c, $"Netzplan mit {GeraeteText.Anzahl(b.Geraete.Count, "Gerät", "Geräten")}. N und P wechseln das Gerät, Pfeiltasten verschieben es.");
+        AutomationProperties.SetName(c, $"Netzplan mit {GeraeteText.Anzahl(b.Geraete.Count, "Gerät", "Geräten")}. N und P wechseln das Gerät, Pfeiltasten verschieben es." + (NpGewaehlt(d, b) is { } an ? $" Gewählt: {an.Name}, {an.Art}{(an.Ip.Length > 0 ? ", " + an.Ip : "")}." : ""));
         // Nach jeder Änderung baut die Seite neu auf: Tastatur bleibt im Plan
         void Fokus() => UiThread.Post(() => this.GetVisualDescendants().OfType<NetzplanCanvas>().FirstOrDefault()?.Focus());
-        c.AnsichtNeu = v => _npAnsicht[d.Id] = v; c.Geklickt = id => { ProgramRun(NetzplanKey, () => NpKlick(d, id)); Fokus(); };
+        var hinweis = new Border { Name = "np-groesse-hinweis", IsVisible = false, Background = TileBg, CornerRadius = new CornerRadius(Raster.Ecke), Padding = new Thickness(Raster.A8, Raster.A4), Margin = new Thickness(Raster.A8), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false, Child = HausText("Der Plan ist größer als die Fläche. Ziehen zeigt den Rest, „Anordnen“ rückt ihn zusammen.") };
+        void Hinweis() => hinweis.IsVisible = c.ZuGross; c.SizeChanged += (_, _) => Hinweis();
+        c.AnsichtNeu = v => { _npAnsicht[d.Id] = v; Hinweis(); }; c.Geklickt = id => { ProgramRun(NetzplanKey, () => NpKlick(d, id)); Fokus(); };
         c.Verschoben = (id, x, y) => { ProgramRun(NetzplanKey, () => NpAendern(d, "Gerät verschoben", q => { var g = q.Geraete.First(z => z.Id == id); (g.X, g.Y) = (x, y); })); Fokus(); };
         c.Loeschen = () => { ProgramRun(NetzplanKey, () => NpLoeschen(d)); Fokus(); }; c.Abbrechen = () => { _npVon.Remove(d.Id); _progMsg[NetzplanKey] = "Kein Kabel gelegt."; Show(NetzplanKey); Fokus(); };
         var zoom = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(Raster.A8), Children = { GeldKnopf("np-kleiner", "Kleiner", () => c.Zoom(1 / 1.2)), GeldKnopf("np-groesser", "Größer", () => c.Zoom(1.2)), GeldKnopf("np-alles", "Alles zeigen", c.Einpassen) } };
-        var flaeche = new Border { CornerRadius = new CornerRadius(Raster.Ecke), ClipToBounds = true, BorderBrush = GeldLinie, BorderThickness = new Thickness(1), Child = new Grid { Children = { c, zoom } } };
+        var flaeche = new Border { CornerRadius = new CornerRadius(Raster.Ecke), ClipToBounds = true, BorderBrush = GeldLinie, BorderThickness = new Thickness(1), Child = new Grid { Children = { c, hinweis, zoom } } };
         var rechts = GeldKarte(HausRollen(NpGewaehlt(d, b) is { } g ? NpDetail(d, b, g) : P(b.Geraete.Count == 0 ? "Setz über das Menü „Gerät“ das erste Gerät in den Plan." : "Klick auf ein Gerät zeigt Ports, Adresse und Kabel.", Muted)), "np-detail-karte");
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,12,310") }; Grid.SetColumn(rechts, 2); grid.Children.Add(flaeche); grid.Children.Add(rechts); return grid;
     }
@@ -198,7 +200,7 @@ public partial class MainWindow
         if (r.Item3.Length > 0) Teil("Nach Bedarf, größtes zuerst", () =>
         {
             var bedarf = r.Item3.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(x => Regex.Match(x, @"^(.+?)[ :]+([0-9]{1,7})\z") is { Success: true } m ? (m.Groups[1].Value, int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture)) : throw new ArgumentException($"„{x}“: bitte Name und Anzahl schreiben, getrennt mit Semikolon.")).ToList();
-            var l = netz.NachGeraeten(bedarf); sp.Children.Add(HausTabelle("np-r-plan", "1.4*,*,1.6*,1.6*,1.6*,*", "lrlllr", ["Name", "Geräte", "Netz", "Erste Adresse", "Letzte Adresse", "Nutzbar"], l.Select(x => new[] { x.Name, x.Geraete.ToString(CultureInfo.InvariantCulture), x.Netz.ToString(), T(x.Netz.Erste), T(x.Netz.Letzte), IpNetz.Zahl(x.Netz.Nutzbar) })));
+            var l = netz.NachGeraeten(bedarf, true); sp.Children.Add(P("Der Router braucht in jedem Netz eine eigene Adresse und ist eingerechnet.", Muted)); sp.Children.Add(HausTabelle("np-r-plan", "1.4*,*,1.1*,1.6*,1.6*,1.6*,*", "lrrlllr", ["Name", "Geräte", "mit Router", "Netz", "Erste Adresse", "Letzte Adresse", "Nutzbar"], l.Select(x => new[] { x.Name, x.Geraete.ToString(CultureInfo.InvariantCulture), (x.Geraete + 1).ToString(CultureInfo.InvariantCulture), x.Netz.ToString(), T(x.Netz.Erste), T(x.Netz.Letzte), IpNetz.Zahl(x.Netz.Nutzbar) })));
             sp.Children.Add(new WrapPanel { Children = { GeldKnopf("np-r-uebernehmen", "In den Adressplan übernehmen", () => ProgramRun(NetzplanKey, () => { NpAendern(d, "Netze übernommen", b => b.Netze.AddRange(l.Select(x => new NpNetz { Id = BizJson.NewId("nn"), Name = x.Name, Cidr = netz.V6 ? "" : x.Netz.ToString(), Cidr6 = netz.V6 ? x.Netz.ToString() : "", Gateway = netz.V6 ? "" : T(x.Netz.Erste) }))); NpSetMode(d, 1); _progMsg[NetzplanKey] = $"{GeraeteText.Anzahl(l.Count, "Netz", "Netze")} übernommen. VLAN-Nummern trägst du selbst ein."; })) } });
         });
         return GeldKarte(HausRollen(sp), "np-rechner-karte");

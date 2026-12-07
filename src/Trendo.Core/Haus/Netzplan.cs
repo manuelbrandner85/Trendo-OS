@@ -66,7 +66,13 @@ public sealed record NpMaterial(string Art, int Anzahl, double Meter, string Hin
 public static class Netzplan
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-    public const double B = 132, H = 54;
+    public const double B = 152, H = 64;
+    /// <summary>Schriftgrößen in der Zeichnung; ab <see cref="Lesbar"/> (Bildschirm-Zoom) haben Namen mindestens 12 und Adressen 11 Pixel.</summary>
+    public const double NameGroesse = 14, AdressGroesse = 13, PortGroesse = 9, Lesbar = 0.86;
+    const double Schritt = B + 24;
+    static int Ebene(NpGeraet g) => Arten.FirstOrDefault(a => a.Name == g.Art) is { Name: not null } a ? a.Ebene : 3;
+    /// <summary>Geräte je Reihe: vier, bei vielen Geräten so viele, dass der Plan etwa quadratisch bleibt.</summary>
+    static int Spalten(int n) => Math.Max(4, (int)Math.Ceiling(Math.Sqrt(n)));
 
     /// <summary>Gerätearten mit üblicher Portzahl und Ebene im Plan (0 oben).</summary>
     public static readonly (string Name, int Ports, int Ebene)[] Arten =
@@ -112,7 +118,8 @@ public static class Netzplan
         var a = Arten.FirstOrDefault(x => x.Name.Equals(art, StringComparison.OrdinalIgnoreCase)); if (a.Name is null) throw new ArgumentException($"Die Geräteart „{GeraeteRechte.Einzeilig(art, 30)}“ gibt es nicht.");
         name = GeraeteRechte.Einzeilig(name, 60);
         if (name.Length == 0) { var n = 1; while (b.Geraete.Any(g => g.Name == $"{a.Name} {n}")) n++; name = $"{a.Name} {n}"; }
-        var y = 40 + a.Ebene * 120.0; var x = 40.0; while (b.Geraete.Any(g => Math.Abs(g.Y - y) < H && Math.Abs(g.X - x) < B + 8)) x += B + 24;
+        var spalten = Spalten(b.Geraete.Count); var platz = 0; double x, y;
+        do { x = 20 + platz % spalten * Schritt; y = 20 + (a.Ebene + platz / spalten) * 120.0; platz++; } while (b.Geraete.Any(g => Math.Abs(g.Y - y) < H + 8 && Math.Abs(g.X - x) < B + 4));
         var neu = new NpGeraet { Id = BizJson.NewId("ng"), Name = name, Art = a.Name, Ports = a.Ports, X = x, Y = y, PoeKlasse = a.Name is "Access Point" ? 4 : a.Name is "Kamera" ? 3 : a.Name is "Telefon" ? 2 : 0 };
         b.Geraete.Add(neu); return neu;
     }
@@ -136,15 +143,20 @@ public static class Netzplan
     /// <summary>Plan ordnen: Router oben, darunter Switches, Patchfelder und Endgeräte; Endgeräte stehen nahe an ihrem Switch.</summary>
     public static void Ordnen(NpBuch b)
     {
-        double y = 40; var platz = new Dictionary<string, double>(); const double s = B + 24;
-        var breit = Math.Min(7, b.Geraete.GroupBy(g => Arten.FirstOrDefault(a => a.Name == g.Art) is { Name: not null } a ? a.Ebene : 3).Select(g => g.Count()).DefaultIfEmpty(1).Max());
-        foreach (var e in b.Geraete.GroupBy(g => Arten.FirstOrDefault(a => a.Name == g.Art) is { Name: not null } a ? a.Ebene : 3).OrderBy(g => g.Key))
+        double y = 20; var platz = new Dictionary<string, double>();
+        var groesste = b.Geraete.GroupBy(Ebene).Select(g => g.Count()).DefaultIfEmpty(1).Max(); var spalten = Spalten(groesste); var breit = Math.Min(spalten, groesste);
+        foreach (var e in b.Geraete.GroupBy(Ebene).OrderBy(g => g.Key))
         {
             double Nachbar(NpGeraet g) => b.Kabel.Where(k => k.Von == g.Id || k.Nach == g.Id).Select(k => platz.GetValueOrDefault(k.Von == g.Id ? k.Nach : k.Von, 1e9)).DefaultIfEmpty(1e9).Min();
             var l = e.Select(g => (G: g, N: Nachbar(g))).OrderBy(x => x.N).ThenBy(x => x.G.Name, StringComparer.CurrentCultureIgnoreCase).Select(x => x.G).ToList();
             // Reihen mittig; jede zweite Reihe um eine halbe Breite versetzt, damit Kabel zwischen den Geräten hindurchlaufen
-            for (var i = 0; i < l.Count; i++) { var reihe = i / 7; l[i].X = Math.Round(40 + (l.Count <= 7 ? (breit - l.Count) * s / 2 : 0) + (i % 7 + reihe % 2 * 0.5) * s); l[i].Y = y + reihe * (H + 46); platz[l[i].Id] = l[i].X; }
-            y += (l.Count - 1) / 7 * (H + 46) + 130;
+            for (var i = 0; i < l.Count; i++)
+            {
+                var reihe = i / spalten; var links = (breit - Math.Min(spalten, l.Count - reihe * spalten)) / 2.0;
+                if (l.Count > spalten) links = Math.Floor(links) + reihe % 2 * 0.5;
+                l[i].X = Math.Round(20 + (links + i % spalten) * Schritt); l[i].Y = y + reihe * (H + 46); platz[l[i].Id] = l[i].X;
+            }
+            y += (l.Count - 1) / spalten * (H + 46) + H + 56;
         }
     }
 
@@ -220,8 +232,9 @@ public static class Netzplan
             var a = b.Geraete.First(g => g.Id == k.Von); var z = b.Geraete.First(g => g.Id == k.Nach);
             if (k.Typ == "WLAN") continue;
             foreach (var (g, p) in new[] { (a, k.VonPort), (z, k.NachPort) }) if (p < 1 || p > g.Ports) F($"{g.Name} hat keinen Port {p}.", k.Id);
-            if (k.Typ.StartsWith("Cat", StringComparison.Ordinal) && k.Meter > 100) F($"{a.Name} – {z.Name}: {HausZahl.Text(k.Meter)} m sind zu lang, Kupferkabel gehen bis 100 m.", k.Id);
         }
+        foreach (var (namen, kabel) in Strecken(b))
+            if (kabel.Sum(k => k.Meter) is > 100 and var m) F($"{string.Join(" – ", namen)}: {(kabel.Count > 1 ? string.Join(" + ", kabel.Select(k => HausZahl.Text(k.Meter))) + " = " : "")}{HausZahl.Text(m)} m sind zu lang, Kupferkabel gehen bis 100 m{(kabel.Count > 1 ? " für die ganze Strecke" : "")}.", kabel[0].Id);
         foreach (var g in b.Geraete) for (var p = 1; p <= g.Ports; p++) if (Belegt(b, g.Id, p) > Plaetze(g)) F($"{g.Name}: Port {p} ist doppelt belegt.", g.Id);
         foreach (var g in b.Geraete.Where(g => b.Geraete.Count > 1 && b.Kabel.All(k => k.Von != g.Id && k.Nach != g.Id))) W($"{g.Name} ist nicht verbunden.", g.Id);
         foreach (var p in Poe(b).Where(p => !p.Passt)) F($"{p.Quelle.Name}: PoE reicht nicht – {HausZahl.Text(p.Bedarf)} W gebraucht, {HausZahl.Text(p.Quelle.PoeBudget)} W vorhanden.", p.Quelle.Id);
@@ -230,6 +243,28 @@ public static class Netzplan
             else if (g.PoeKlasse > q.PoeBis) F($"{g.Name} braucht PoE-Klasse {g.PoeKlasse}, {q.Name} liefert nur bis Klasse {q.PoeBis}.", g.Id);
         if (Schleife(b)) W("Im Plan gibt es einen Ring. Das geht nur, wenn die Switches STP können und es eingeschaltet ist.");
         return [.. l.OrderByDescending(x => x.Fehler)];
+    }
+
+    /// <summary>Kupferstrecken von aktivem Gerät zu aktivem Gerät. Ein Patchfeld verstärkt nichts: Kabel am selben Port gehören zu einer Strecke.</summary>
+    static List<(List<string> Namen, List<NpKabel> Kabel)> Strecken(NpBuch b)
+    {
+        var geraet = b.Geraete.ToDictionary(g => g.Id); var cat = b.Kabel.Where(k => k.Typ.StartsWith("Cat", StringComparison.Ordinal)).ToList(); var fertig = new HashSet<string>(); var l = new List<(List<string>, List<NpKabel>)>();
+        foreach (var start in cat)
+        {
+            if (!fertig.Add(start.Id)) continue;
+            var namen = new List<string> { geraet[start.Von].Name, geraet[start.Nach].Name }; var kabel = new List<NpKabel> { start };
+            foreach (var hinten in new[] { true, false })
+            {
+                var (id, port) = hinten ? (start.Nach, start.NachPort) : (start.Von, start.VonPort);
+                while (geraet[id].Art == "Patchfeld" && cat.FirstOrDefault(x => !fertig.Contains(x.Id) && (x.Von == id && x.VonPort == port || x.Nach == id && x.NachPort == port)) is { } k)
+                {
+                    fertig.Add(k.Id); (id, port) = k.Von == id && k.VonPort == port ? (k.Nach, k.NachPort) : (k.Von, k.VonPort);
+                    if (hinten) { namen.Add(geraet[id].Name); kabel.Add(k); } else { namen.Insert(0, geraet[id].Name); kabel.Insert(0, k); }
+                }
+            }
+            l.Add((namen, kabel));
+        }
+        return l;
     }
 
     /// <summary>PoE-Quelle eines Geräts: entlang der Kabel, durch Patchfelder am selben Port hindurch.</summary>
@@ -281,7 +316,7 @@ public static class Netzplan
     /// <summary>Szene für Arbeitsfläche, SVG und PDF. <paramref name="hell"/> = auf weißem Grund (Druck).</summary>
     public static Scene Szene(NpBuch b, bool hell = false)
     {
-        double w = Math.Max(900, b.Geraete.Select(g => g.X + B + 40).DefaultIfEmpty(0).Max()), h = Math.Max(420, b.Geraete.Select(g => g.Y + H + 40).DefaultIfEmpty(0).Max());
+        double w = Math.Max(500, b.Geraete.Select(g => g.X + B + 20).DefaultIfEmpty(0).Max()), h = Math.Max(300, b.Geraete.Select(g => g.Y + H + 20).DefaultIfEmpty(0).Max());
         var (text, leise, flaeche, rand) = hell ? ("#1A1D21", "#4A5158", "#F4F1E8", "#8A6A12") : ("#F2F2F2", "#B8BEC6", "#1E2126", "#4A4F57");
         var p = new List<Prim>(); var hits = new Dictionary<string, (double, double, double, double)>();
         if (hell) p.Add(new PRect(0, 0, w, h, "#FFFFFF"));
@@ -289,9 +324,10 @@ public static class Netzplan
         foreach (var g in b.Geraete)
         {
             p.Add(new PRect(g.X, g.Y, B, H, flaeche, rand, 8, false, 1, g.Id)); hits[g.Id] = (g.X, g.Y, B, H);
-            p.Add(new PText(g.X + 10, g.Y + 21, Kurz(g.Name, 18), 12, text, true, -1));
-            p.Add(new PText(g.X + 10, g.Y + 40, Kurz(g.Ip.Length > 0 ? g.Ip : g.Ort.Length > 0 ? g.Art + " · " + g.Ort : g.Art, 22), 10.5, leise, false, -1));
-            if (g.PoeKlasse > 0 || g.PoeBudget > 0) p.Add(new PText(g.X + B - 8, g.Y + 40, "PoE", 9.5, hell ? "#8A6A12" : "#D4A017", true, 1));
+            var poe = g.PoeKlasse > 0 || g.PoeBudget > 0; var name = Zeilen(g.Name, B - 16, NameGroesse, 2, true); var unten = g.Y + (name.Count > 1 ? 55 : 47);
+            for (var i = 0; i < name.Count; i++) p.Add(new PText(g.X + 8, g.Y + (name.Count > 1 ? 19 + i * 17 : 26), name[i], NameGroesse, text, true, -1));
+            p.Add(new PText(g.X + 8, unten, Zeilen(g.Ip.Length > 0 ? g.Ip : g.Ort.Length > 0 ? g.Art + " · " + g.Ort : g.Art, B - 16 - (poe ? 27 : 0), AdressGroesse, 1, false)[0], AdressGroesse, leise, false, -1));
+            if (poe) p.Add(new PText(g.X + B - 7, unten, "PoE", 11, hell ? "#8A6A12" : "#D4A017", true, 1));
         }
         return new(w, h, 0, 0, p, hits);
     }
@@ -310,32 +346,71 @@ public static class Netzplan
         for (var i = 0; i < enden.Count; i++)
         {
             var (k, a, z, pa, pz, hoch) = enden[i]; var f = KabelFarbe(k.Typ); var wlan = k.Typ == "WLAN"; var (oa, sa) = Platz(i, true); var (oz, sz) = Platz(i, false);
-            if (!hoch) { p.Add(new PLine(a.X + B, a.Y + oa, z.X, z.Y + oz, f, 2, wlan)); if (!wlan && sa >= 12) p.Add(new PText(a.X + B + 4, a.Y + oa - 4, pa.ToString(Inv), 9, leise, false, -1)); if (!wlan && sz >= 12) p.Add(new PText(z.X - 4, z.Y + oz - 4, pz.ToString(Inv), 9, leise, false, 1)); continue; }
+            if (!hoch) { p.Add(new PLine(a.X + B, a.Y + oa, z.X, z.Y + oz, f, 2, wlan)); if (!wlan && sa >= 12) p.Add(new PText(a.X + B + 4, a.Y + oa - 4, pa.ToString(Inv), PortGroesse, leise, false, -1)); if (!wlan && sz >= 12) p.Add(new PText(z.X - 4, z.Y + oz - 4, pz.ToString(Inv), PortGroesse, leise, false, 1)); continue; }
             double ax = a.X + oa, ay = a.Y + H, zx = z.X + oz, zy = z.Y, luft = zy - ay;
             var gleich = enden.Where(x => x.Hoch && x.A == a && Math.Sign(x.Z.X - a.X) == Math.Sign(z.X - a.X)).ToList(); var rang = gleich.Count(x => Math.Abs(x.Z.X - a.X) > Math.Abs(z.X - a.X));
             var spur = ay + Math.Min(luft * 0.6, 18 + rang * Math.Min(5, 26.0 / gleich.Count) + b.Geraete.IndexOf(a) % 3 * 2);
-            if (Math.Abs(ax - zx) < 1) p.Add(new PLine(ax, ay, zx, zy, f, 2, wlan)); else { p.Add(new PLine(ax, ay, ax, spur, f, 2, wlan)); p.Add(new PLine(ax, spur, zx, spur, f, 2, wlan)); p.Add(new PLine(zx, spur, zx, zy, f, 2, wlan)); }
+            // Steht ein anderes Gerät im Weg, läuft das Kabel durch die nächste Lücke daneben
+            var gasse = Gasse(b, a, z, zx, spur, rang % 3 * 4 - 4); var weg = new List<(double X, double Y)> { (ax, ay), (ax, spur), (gasse, spur) }; if (gasse != zx) { weg.Add((gasse, zy - 14)); weg.Add((zx, zy - 14)); } weg.Add((zx, zy));
+            if (Math.Abs(ax - zx) < 1 && gasse == zx) weg = [(ax, ay), (zx, zy)];
+            for (var n = 1; n < weg.Count; n++) if (weg[n] != weg[n - 1]) p.Add(new PLine(weg[n - 1].X, weg[n - 1].Y, weg[n].X, weg[n].Y, f, 2, wlan));
             if (wlan || luft < 40) continue;
-            if (sa >= 14) p.Add(new PText(ax + 3, ay + 11, pa.ToString(Inv), 9, leise, false, -1)); if (sz >= 14) p.Add(new PText(zx + 3, zy - 4, pz.ToString(Inv), 9, leise, false, -1));
+            if (sa >= 14) p.Add(new PText(ax + 3, ay + 11, pa.ToString(Inv), PortGroesse, leise, false, -1)); if (sz >= 14) p.Add(new PText(zx + 3, zy - 4, pz.ToString(Inv), PortGroesse, leise, false, -1));
         }
     }
-    static string Kurz(string s, int n) => s.Length <= n ? s : s[..(n - 1)] + "…";
+    /// <summary>Freie Senkrechte von der Spur bis über das Zielgerät: die eigene, sonst die nächste Lücke neben den Geräten dazwischen.</summary>
+    static double Gasse(NpBuch b, NpGeraet a, NpGeraet z, double x, double von, double versatz)
+    {
+        var im = b.Geraete.Where(g => g != a && g != z && g.Y < z.Y - 14 && g.Y + H > von).ToList(); bool Frei(double q) => im.All(g => q < g.X - 2 || q > g.X + B + 2);
+        return Frei(x) ? x : im.SelectMany(g => new[] { g.X - 12 + versatz, g.X + B + 12 + versatz }).Where(q => q > 0 && Frei(q)).OrderBy(q => Math.Abs(q - x)).Select(q => (double?)q).FirstOrDefault() ?? x;
+    }
+
+    /// <summary>Text auf höchstens <paramref name="max"/> Zeilen, umbrochen nach geschätzter Breite (eher zu breit gerechnet). Nur was dann noch übersteht, endet mit „…“.</summary>
+    static List<string> Zeilen(string s, double breite, double groesse, int max, bool fett)
+    {
+        double W(string t) => t.Sum(c => c is ' ' or '.' or ',' or ':' or 'i' or 'l' or 'j' or 'I' or '|' or '\'' or '(' or ')' ? 0.3 : c is 't' or 'f' or 'r' or '-' or '·' or '/' ? 0.42 : c is 'm' or 'w' or 'M' or 'W' or '…' ? 0.95 : char.IsUpper(c) ? 0.72 : c < 0x250 ? 0.61 : 1.05) * groesse * (fett ? 1.04 : 1);
+        var l = new List<string>(); var rest = s.Trim();
+        while (l.Count < max - 1 && W(rest) > breite)
+        {
+            var n = rest.Length; while (n > 1 && W(rest[..n]) > breite) n--;
+            var ende = n < rest.Length && rest[n] == ' ' ? n : rest.LastIndexOfAny([' ', '-'], n - 1) + 1; if (ende <= 0) ende = char.IsLowSurrogate(rest[n]) && n > 1 ? n - 1 : n;
+            l.Add(rest[..ende].TrimEnd()); rest = rest[ende..].TrimStart();
+        }
+        if (W(rest) > breite) { while (rest.Length > 1 && W(rest + "…") > breite) rest = rest[..^1]; if (char.IsHighSurrogate(rest[^1])) rest = rest[..^1]; rest = rest.TrimEnd() + "…"; }
+        l.Add(rest); return l;
+    }
 
     public static string Pdf(NpBuch b, string datei)
     {
         using var p = new BizPdf("Netzplan", "Trendo OS") { Footer = "Planung, nicht am echten Netz geprüft" };
         p.Write(b.Titel.Length > 0 ? b.Titel : "Netzplan", 18, true); p.Y += 3;
-        var s = Szene(b, true); var f = Math.Min(170 / s.Width, 110 / s.Height); const double mm = 72 / 25.4; var (ox, oy) = (p.Left, p.Y);
+        // Kleinste Gerätezeile („PoE“, 11 Einheiten) braucht 7 pt. Reicht Hochformat nicht, kommt die Zeichnung quer, notfalls auf mehrere Seiten.
+        const double mm = 72 / 25.4, min = 7 / (11 * mm); var s = Szene(b, true); double ox = p.Left, oy = p.Y, f = Math.Min(170 / s.Width, 110 / s.Height); if (f < min) f = Math.Min(min * 1.05, Math.Min(170 / s.Width, (p.Bottom - oy) / s.Height));
         PdfSharp.Drawing.XColor C(string hex) => PdfSharp.Drawing.XColor.FromArgb(Convert.ToInt32(hex[1..3], 16), Convert.ToInt32(hex[3..5], 16), Convert.ToInt32(hex[5..7], 16));
         double X(double x) => (ox + x * f) * mm; double Y(double y) => (oy + y * f) * mm;
-        foreach (var q in s.Prims.Skip(1))
+        void Zeichnen() { foreach (var q in s.Prims.Skip(1))
             switch (q)
             {
                 case PLine l: p.G.DrawLine(new PdfSharp.Drawing.XPen(C(l.Color), 0.9) { DashStyle = l.Dashed ? PdfSharp.Drawing.XDashStyle.Dash : PdfSharp.Drawing.XDashStyle.Solid }, X(l.X1), Y(l.Y1), X(l.X2), Y(l.Y2)); break;
                 case PRect r: p.G.DrawRectangle(new PdfSharp.Drawing.XPen(C(r.Stroke!), 0.7), new PdfSharp.Drawing.XSolidBrush(C(r.Fill)), X(r.X), Y(r.Y), r.W * f * mm, r.H * f * mm); break;
-                case PText t: p.G.DrawString(t.Text, BizPdf.F(Math.Max(3, t.Size * f * mm), t.Bold), new PdfSharp.Drawing.XSolidBrush(C(t.Color)), new PdfSharp.Drawing.XPoint(X(t.X), Y(t.Y)), t.Anchor > 0 ? PdfSharp.Drawing.XStringFormats.BaseLineRight : PdfSharp.Drawing.XStringFormats.BaseLineLeft); break;
+                case PText t: p.G.DrawString(t.Text, BizPdf.F(Math.Max(7, t.Size * f * mm), t.Bold), new PdfSharp.Drawing.XSolidBrush(C(t.Color)), new PdfSharp.Drawing.XPoint(X(t.X), Y(t.Y)), t.Anchor > 0 ? PdfSharp.Drawing.XStringFormats.BaseLineRight : PdfSharp.Drawing.XStringFormats.BaseLineLeft); break;
             }
-        p.Y = oy + s.Height * f + 6;
+        }
+        if (f >= min) { Zeichnen(); p.Y = oy + s.Height * f + 6; }
+        else
+        {
+            const double w = 257, h = 150; f = Math.Max(min, Math.Min(w / s.Width, h / s.Height)); double tw = w / f, th = h / f;
+            // Teile überlappen um eine Gerätekarte, damit jedes Gerät auf mindestens einer Seite ganz zu sehen ist
+            int nx = s.Width <= tw + 0.01 ? 1 : (int)Math.Ceiling((s.Width - B) / (tw - B)), ny = s.Height <= th + 0.01 ? 1 : (int)Math.Ceiling((s.Height - H) / (th - H));
+            var teile = (from r in Enumerable.Range(0, ny) from c in Enumerable.Range(0, nx) let x = c * (tw - B) let y = r * (th - H) where b.Geraete.Any(g => g.X + B > x && g.X < x + tw && g.Y + H > y && g.Y < y + th) select (r, c, x, y)).ToList();
+            p.Write(teile.Count == 1 ? "Die Zeichnung steht auf der nächsten Seite im Querformat." : $"Die Zeichnung steht auf den nächsten {teile.Count} Seiten im Querformat. Die Teile überlappen sich am Rand.");
+            foreach (var t in teile)
+            {
+                p.NewPage(true); p.At(teile.Count == 1 ? "Zeichnung" : $"Zeichnung, Reihe {t.r + 1} von {ny}, Spalte {t.c + 1} von {nx}", 20, 20, w, 11, true);
+                var zustand = p.G.Save(); p.G.IntersectClip(new PdfSharp.Drawing.XRect(20 * mm, 30 * mm, w * mm, h * mm)); (ox, oy) = (20 - t.x * f, 30 - t.y * f); Zeichnen(); p.G.Restore(zustand);
+            }
+            p.NewPage();
+        }
         string N(string id) => b.Geraete.First(g => g.Id == id).Name;
         void Teil(string titel, string[] kopf, double[] breiten, string aus, IEnumerable<string[]> zeilen) { var z = zeilen.ToList(); if (z.Count == 0) return; p.Need(22); p.Write(titel, 13, true); p.Y += 1; p.Table(kopf, breiten, aus, z); p.Y += 5; }
         Teil("Geräte", ["Name", "Art", "Ort", "IPv4", "IPv6", "Ports"], [38, 24, 30, 28, 38, 12], "lllllr", b.Geraete.Select(g => new[] { g.Name, g.Art, g.Ort, g.Ip, g.Ip6, g.Ports.ToString(Inv) }));

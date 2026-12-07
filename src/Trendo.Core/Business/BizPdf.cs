@@ -36,9 +36,12 @@ public sealed class BizPdf : IDisposable
     }
     public static double LineH(double pt) => pt * 0.3528 * 1.25;
 
-    public void NewPage()
+    public void NewPage() => NewPage(false);
+
+    /// <summary>Neue Seite, auf Wunsch quer (297 × 210 mm) – für breite Zeichnungen an fester Stelle.</summary>
+    public void NewPage(bool quer)
     {
-        var p = _doc.AddPage(); p.Width = XUnit.FromMillimeter(210); p.Height = XUnit.FromMillimeter(297);
+        var p = _doc.AddPage(); p.Width = XUnit.FromMillimeter(quer ? 297 : 210); p.Height = XUnit.FromMillimeter(quer ? 210 : 297);
         G = XGraphics.FromPdfPage(p); _pages.Add(G); Y = Top;
         OnNewPage?.Invoke(this);
     }
@@ -116,9 +119,9 @@ public sealed class BizPdf : IDisposable
     {
         for (var i = 0; i < _pages.Count; i++)
         {
-            var g = _pages[i];
-            if (Footer.Length > 0) foreach (var (l, k) in Wrap(Footer, F(7), 170).Select((l, k) => (l, k))) g.DrawString(l, F(7), new XSolidBrush(Grey), new XRect(20 * Mm, (279 + k * LineH(7)) * Mm, 170 * Mm, 4 * Mm), XStringFormats.TopCenter);
-            if (_pages.Count > 1) g.DrawString($"Seite {i + 1} von {_pages.Count}", F(7.5), new XSolidBrush(Grey), new XRect(150 * Mm, 290 * Mm, 40 * Mm, 4 * Mm), XStringFormats.TopRight);
+            var g = _pages[i]; var (dx, dy) = g.PageSize.Width > g.PageSize.Height ? (87, -87) : (0, 0); // Querformat: gleiche Abstände zum Rand
+            if (Footer.Length > 0) foreach (var (l, k) in Wrap(Footer, F(7), 170 + dx).Select((l, k) => (l, k))) g.DrawString(l, F(7), new XSolidBrush(Grey), new XRect(20 * Mm, (279 + dy + k * LineH(7)) * Mm, (170 + dx) * Mm, 4 * Mm), XStringFormats.TopCenter);
+            if (_pages.Count > 1) g.DrawString($"Seite {i + 1} von {_pages.Count}", F(7.5), new XSolidBrush(Grey), new XRect((150 + dx) * Mm, (290 + dy) * Mm, 40 * Mm, 4 * Mm), XStringFormats.TopRight);
         }
         foreach (var g in _pages) g.Dispose();
         _pages.Clear();

@@ -1,0 +1,121 @@
+== Automatik_sichert_gesaeubert
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0823k 16: Mit Passwort im Text sichert die Automatik die gesäuberte Fassung, der Editor bleibt; ein Rückgängig-Schritt; beim Verlassen wird auch der Editor sauber [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "#include <Wire.h>\n\n// Erzeugt aus dem Pinplan für "···
+      Not found: "wichtige Arbeit"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kMcuUiTests.cs(48,0): at Trendo.App.Tests.T0823kMcu_Ui.Automatik_sichert_gesaeubert()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '53bd78e43e8f9bb50bb2e4cd05407d453a73185af8f9bbdd22b0335b68a3a4ab')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 6,723s
+== Editor_ueberschreibt_neuen_sketch_nicht
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0823k: Board wechseln erzeugt den Sketch neu; der alte Editortext überschreibt ihn danach nicht [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "// Erzeugt aus dem Pinplan für Arduino Uno R3\ncons"···
+      Not found: "ESP32"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kMcuUiTests.cs(62,0): at Trendo.App.Tests.T0823kMcu_Ui.Editor_ueberschreibt_neuen_sketch_nicht()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '53bd78e43e8f9bb50bb2e4cd05407d453a73185af8f9bbdd22b0335b68a3a4ab')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 8,870s
+== Programm_startet_nicht
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0823k 17: Startet arduino-cli nicht, kommt bei „Übersetzen“ und „Boards suchen“ ein Satz statt „Wird übersetzt …“ [FAIL]
+      Assert.Null() Failure: Value is not null
+      Expected: null
+      Actual:   System.ComponentModel.Win32Exception (193): %1 ist keine zulässige Win32-Anwendung.
+         at Trendo.App.Tests.T0823kMcu_Ui.Cli.LaufAsync(IReadOnlyList`1 args, TimeSpan zeit, Action`1 zeile, CancellationToken ct) in C:\Users<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.App.Tests\T0823kMcuUiTests.cs:line 32
+         at Trendo.App.MainWindow.McLauf(IMcuSystem sys, IReadOnlyList`1 args, Int32 minuten) in C:\Users<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.App\MainWindow.Mikrocontroller.cs:line 167
+         at Trendo.App.MainWindow.McPaketPruefen(IMcuSystem sys, McuBoard b) in C:\Users<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.App\MainWindow.Mikrocontroller.cs:line 169
+         at Trendo.App.MainWindow.<>c__DisplayClass5601_0.<<McUebersetzen>b__0>d.MoveNext() in C:\Users<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.App\MainWindow.Mikrocontroller.cs:line 177
+      --- End of stack trace from previous location ---
+         at Trendo.App.MainWindow.GtLauf(String key, String meldung, Func`1 arbeit) in C:\Users<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.App\MainWindow.GeraeteStudios.cs:line 92
+         at Xunit.Record.ExceptionAsync(Func`1 testCode) in /_/src/xunit.v3.core/Record.cs:line 97
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kMcuUiTests.cs(76,0): at Trendo.App.Tests.T0823kMcu_Ui.Programm_startet_nicht()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '53bd78e43e8f9bb50bb2e4cd05407d453a73185af8f9bbdd22b0335b68a3a4ab')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 5,379s
+== Einlesen_als_neues_dokument
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0823k 18: .ino einlesen öffnet ein neues Dokument, das offene Projekt bleibt unverändert [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: Tuple ("{\"board\":\"uno\",\"teile\":[{\"id\":\"b89b4a133\"···, 0)
+      Actual:   Tuple ("{\"board\":\"uno\",\"teile\":[],\"code\":\"void se"···, 1)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kMcuUiTests.cs(90,0): at Trendo.App.Tests.T0823kMcu_Ui.Einlesen_als_neues_dokument()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '53bd78e43e8f9bb50bb2e4cd05407d453a73185af8f9bbdd22b0335b68a3a4ab')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 6,065s
+== Monitor_gebuendelt
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+ABGEBROCHEN nach 120 s (haengt)
+== Vorschau_gilt_nur_fuer_ihren_stand
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0823k 29: Die Vorschau zum Hochladen gilt nur für ihr Dokument und ihren Stand [FAIL]
+      Assert.Null() Failure: Value is not null
+      Expected: null
+      Actual:   Button { ActualThemeVariant = Dark, Background = #33ffffff, BackgroundSizing = CenterBorder, BorderBrush = #ffb38b22, BorderThickness = 1,1,1,1, ··· }
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kMcuUiTests.cs(115,0): at Trendo.App.Tests.T0823kMcu_Ui.Vorschau_gilt_nur_fuer_ihren_stand()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '53bd78e43e8f9bb50bb2e4cd05407d453a73185af8f9bbdd22b0335b68a3a4ab')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 5,909s
+== Belegte_pins_lesbar
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0823k 30: Belegte Pins haben dunkle Schrift auf Gold mit Kontrast ab 4,5:1 [FAIL]
+      D2: 4,2
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kMcuUiTests.cs(139,0): at Trendo.App.Tests.T0823kMcu_Ui.Belegte_pins_lesbar()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '53bd78e43e8f9bb50bb2e4cd05407d453a73185af8f9bbdd22b0335b68a3a4ab')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 6,066s
+== Listen_nur_begrenzt
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0823k 29: Garten und Renovieren lesen nur CSV oder TXT bis 2 MB ein [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "Es fehlen Spalten. Nötig sind „Name“, „Reihenabsta"···
+      Not found: "größer"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kMcuUiTests.cs(153,0): at Trendo.App.Tests.T0823kMcu_Ui.Listen_nur_begrenzt()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '53bd78e43e8f9bb50bb2e4cd05407d453a73185af8f9bbdd22b0335b68a3a4ab')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 6,224s

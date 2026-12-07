@@ -1,0 +1,33 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0823k 19: Beispielplan in der Gesamtansicht – ganz zu sehen, Namen ab 12 px, Adressen ab 11 px auf dem Bildschirm(breite: 1600, hoehe: 1000, profi: False) [FAIL]
+      Namen 10,6 px
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kNetzUiTests.cs(32,0): at Trendo.App.Tests.T0823kNetz_Ui.Gesamtansicht_lesbar(Int32 breite, Int32 hoehe, Boolean profi)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+    T-0823k 19: Beispielplan in der Gesamtansicht – ganz zu sehen, Namen ab 12 px, Adressen ab 11 px auf dem Bildschirm(breite: 1600, hoehe: 1000, profi: True) [FAIL]
+      Namen 7,2 px
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kNetzUiTests.cs(32,0): at Trendo.App.Tests.T0823kNetz_Ui.Gesamtansicht_lesbar(Int32 breite, Int32 hoehe, Boolean profi)
+           at InvokeStub_T0823kNetz_Ui.Gesamtansicht_lesbar(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0823k 19: Beispielplan in der Gesamtansicht – ganz zu sehen, Namen ab 12 px, Adressen ab 11 px auf dem Bildschirm(breite: 1100, hoehe: 700, profi: False) [FAIL]
+      Namen 7,3 px
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kNetzUiTests.cs(32,0): at Trendo.App.Tests.T0823kNetz_Ui.Gesamtansicht_lesbar(Int32 breite, Int32 hoehe, Boolean profi)
+           at InvokeStub_T0823kNetz_Ui.Gesamtansicht_lesbar(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0823k 24: Netzrechner zählt den Router mit – 254 Geräte brauchen ein /23, die Spalte „mit Router“ zeigt 255 [FAIL]
+      Assert.Contains() Failure: Item not found in collection
+      Collection: ["Trendo OS", "Trendo KI", "Not-Stopp", "Mo, 7. Dez. 2026", "20:30", ···]
+      Not found:  "mit Router"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kNetzUiTests.cs(45,0): at Trendo.App.Tests.T0823kNetz_Ui.Rechner_mit_router()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '53bd78e43e8f9bb50bb2e4cd05407d453a73185af8f9bbdd22b0335b68a3a4ab')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 4, Errors: 0, Failed: 4, Skipped: 0, Not Run: 0, Time: 9,338s
