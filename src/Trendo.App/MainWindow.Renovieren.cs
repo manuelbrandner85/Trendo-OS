@@ -224,7 +224,7 @@ public partial class MainWindow
     {
         var sp = new StackPanel { Spacing = 4 }; sp.Children.Add(H("Maße"));
         sp.Children.Add(ReFeld("re-name", "Name", r.Name, t => ReRaum(d, "Name", x => x.Name = HausName(t)), 230));
-        Control M(string n, string label, double cm, Action<RenoRaum, double> set) => ReFeld(n, label + " (m)", HausText(cm / 100), t => ReRaum(d, label, x => set(x, HausZahl(t, label) * 100)), 74);
+        Control M(string n, string label, double cm, Action<RenoRaum, double> set) => ReFeld(n, label + " (m)", HausText(cm / 100), t => ReRaum(d, label, x => set(x, MassZahl(t, label) * 100)), 74);
         sp.Children.Add(new WrapPanel { Children = { M("re-l", "Länge", r.L, (x, v) => { x.L = v; x.Flaeche = x.Umfang = 0; }), M("re-b", "Breite", r.B, (x, v) => { x.B = v; x.Flaeche = x.Umfang = 0; }), M("re-h", "Höhe", r.H, (x, v) => x.H = v) } });
         if (r.Flaeche > 0) sp.Children.Add(P("Fläche und Umfang kommen aus dem Grundriss. Änderst du Länge oder Breite, rechnet Trendo mit einem Rechteck."));
         sp.Children.Add(ReAuswahl("re-schraegen", "Dachschrägen", [(0, "keine"), (1, "eine Seite"), (2, "zwei Seiten")], r.Schraegen, v => ReRaum(d, "Dachschrägen", x => { x.Schraegen = v; if (v > 0) { x.SchraegTiefe = Math.Min(x.SchraegTiefe, x.B / v); x.Knie = Math.Min(x.Knie, x.H); } }), 150));
@@ -233,7 +233,7 @@ public partial class MainWindow
         for (var i = 0; i < r.Oeffnungen.Count; i++)
         {
             var o = r.Oeffnungen[i]; var k = i; var wort = o.Art == "tuer" ? "Tür" : "Fenster";
-            Control O(string n, string label, string wert, Action<RenoOeffnung, double> set, double w = 62) => ReFeld($"re-o-{n}-{k}", label, wert, t => ReRaum(d, wort, x => set(x.Oeffnungen[k], HausZahl(t, label))), w);
+            Control O(string n, string label, string wert, Action<RenoOeffnung, double> set, double w = 62) => ReFeld($"re-o-{n}-{k}", label, wert, t => ReRaum(d, wort, x => set(x.Oeffnungen[k], MassZahl(t, label))), w);
             var weg = GeldKnopf("re-o-weg-" + k, "Entfernen", () => ProgramRun(RenoKey, () => ReRaum(d, wort + " entfernt", x => x.Oeffnungen.RemoveAt(k)))); AutomationProperties.SetName(weg, wort + " entfernen"); weg.HorizontalAlignment = HorizontalAlignment.Left;
             var felder = new WrapPanel { Children = { O("n", "Anzahl", o.Anzahl.ToString(CultureInfo.InvariantCulture), (x, v) => x.Anzahl = v is >= 1 and <= 50 && v == Math.Floor(v) ? (int)v : throw new ArgumentException("Anzahl bitte 1 bis 50.")), O("b", "Breite (m)", HausText(o.B / 100), (x, v) => x.B = v * 100), O("h", "Höhe (m)", HausText(o.H / 100), (x, v) => x.H = v * 100) } };
             if (o.Art != "tuer") felder.Children.Add(O("u", "Unterkante (m)", HausText(o.Bruestung / 100), (x, v) => x.Bruestung = v * 100, 90));
@@ -241,7 +241,7 @@ public partial class MainWindow
         }
         sp.Children.Add(new WrapPanel { Children = { GeldKnopf("re-o-fenster", "Fenster dazu", () => ProgramRun(RenoKey, () => ReRaum(d, "Fenster", x => x.Oeffnungen.Add(ReOeffnung("fenster"))))), GeldKnopf("re-o-tuer", "Tür dazu", () => ProgramRun(RenoKey, () => ReRaum(d, "Tür", x => x.Oeffnungen.Add(ReOeffnung("tuer"))))) } });
         sp.Children.Add(new Border { Height = 8 });
-        sp.Children.Add(ReFeld("re-uebermessen", "Öffnungen bis … m² nicht abziehen", HausText(b.UebermessenBis), t => ReTun(d, "Übermessen", x => x.UebermessenBis = HausZahl(t, "Öffnungen")), 90));
+        sp.Children.Add(ReFeld("re-uebermessen", "Öffnungen bis … m² nicht abziehen", HausText(b.UebermessenBis), t => ReTun(d, "Übermessen", x => x.UebermessenBis = MassZahl(t, "Öffnungen")), 90));
         sp.Children.Add(P("Nur für die Abrechnung mit einem Betrieb. Welche Grenze gilt, steht im Vertrag. 0 zieht alles ab. Das Material rechnet immer ohne Öffnungen."));
         return sp;
     }
@@ -253,7 +253,7 @@ public partial class MainWindow
         var dazu = new ComboBox { Name = "re-dazu", ItemsSource = Renovieren.Arten.Select(x => x.Name).ToList(), PlaceholderText = "Auswählen", MinWidth = 200 }; AutomationProperties.SetName(dazu, "Arbeit hinzufügen");
         dazu.SelectionChanged += (_, _) => { if (dazu.SelectedIndex >= 0) ProgramRun(RenoKey, () => ReNeueArbeit(d, Renovieren.Arten[dazu.SelectedIndex].Art)); };
         sp.Children.Add(GeldBeschriftet("Arbeit hinzufügen", dazu)); if (a is null) return sp;
-        Control Z(string n, string label, double wert, Action<RenoArbeit, double> set, double w = 90) => ReFeld("re-a-" + n, label, HausText(wert), t => ReArbeit(d, label, x => set(x, HausZahl(t, label))), w);
+        Control Z(string n, string label, double wert, Action<RenoArbeit, double> set, double w = 90) => ReFeld("re-a-" + n, label, HausText(wert), t => ReArbeit(d, label, x => set(x, MassZahl(t, label))), w);
         sp.Children.Add(H(Renovieren.ArtName(a.Art))); sp.Children.Add(ReFeld("re-a-material", "Material", a.Material, t => ReArbeit(d, "Material", x => x.Material = HausName(t)), 270));
         if (a.Art is not ("boden" or "sockel")) sp.Children.Add(ReAuswahl("re-a-ziel", "Fläche", [.. Renovieren.Ziele.Where(z => a.Art switch { "fliesen" => z.Ziel is "boden" or "waende", "tapete" or "putz" => z.Ziel != "boden", _ => true })], a.Ziel, v => ReArbeit(d, "Fläche", x => x.Ziel = v)));
         var w = new WrapPanel(); sp.Children.Add(w);
@@ -277,7 +277,7 @@ public partial class MainWindow
         // Packungen mit eigenen Preisen
         var einheit = a.Art switch { "farbe" or "grund" => "Liter", "putz" => "kg", "tapete" => "Rollen", _ => "Stück" }; sp.Children.Add(H("Packungen und deine Preise"));
         Control Pack(string n, string label, RenoPackung p, Func<RenoArbeit, RenoPackung> von) => new WrapPanel { Children = {
-            ReFeld($"re-p-{n}", label, HausText(p.Inhalt), t => ReArbeit(d, "Packung", x => von(x).Inhalt = HausZahl(t, "Inhalt")), 110),
+            ReFeld($"re-p-{n}", label, HausText(p.Inhalt), t => ReArbeit(d, "Packung", x => von(x).Inhalt = MassZahl(t, "Inhalt")), 110),
             ReFeld($"re-p-{n}-preis", "Preis (€)", p.Preis > 0 ? BizJson.Num(p.Preis, "0.00") : "", t => ReArbeit(d, "Preis", x => von(x).Preis = t.Trim().Length == 0 ? 0 : GeldBetrag(t.Replace("€", ""), "Preis")), 80) } };
         for (var i = 0; i < a.Packungen.Count; i++) { var k = i; sp.Children.Add(Pack(k.ToString(CultureInfo.InvariantCulture), $"Inhalt ({einheit})", a.Packungen[k], x => x.Packungen[k])); }
         var pk = new WrapPanel(); if (a.Packungen.Count < 4) pk.Children.Add(GeldKnopf("re-p-neu", "Größe dazu", () => ProgramRun(RenoKey, () => ReArbeit(d, "Packung", x => x.Packungen.Add(new() { Inhalt = x.Packungen[^1].Inhalt })))));
@@ -286,7 +286,7 @@ public partial class MainWindow
         sp.Children.Add(H("Bedarf in diesem Raum"));
         try { var bedarf = Renovieren.Bedarf(r).Where(x => x.ArbeitId == a.Id).ToList(); for (var i = 0; i < bedarf.Count; i++) { sp.Children.Add(HausZeile($"{bedarf[i].Material}: {HausText(Math.Round(bedarf[i].Menge, 1))} {bedarf[i].Einheit}", null, "re-bedarf-" + i, true)); foreach (var z in bedarf[i].Rechenweg) sp.Children.Add(P(z)); } }
         catch (InvalidOperationException e) { sp.Children.Add(HausZeile(e.Message, K4Bad, "re-bedarf-fehler")); }
-        sp.Children.Add(H("Zeit")); sp.Children.Add(new WrapPanel { Children = { Z("tage", "Arbeit (Tage)", a.Tage, (x, v) => x.Tage = v), ReFeld("re-a-trocken", "Trocknen (Stunden)", a.Trocken < 0 ? "" : HausText(a.Trocken), t => ReArbeit(d, "Trockenzeit", x => x.Trocken = t.Trim().Length == 0 ? -1 : HausZahl(t, "Trocknen")), 120) } });
+        sp.Children.Add(H("Zeit")); sp.Children.Add(new WrapPanel { Children = { Z("tage", "Arbeit (Tage)", a.Tage, (x, v) => x.Tage = v), ReFeld("re-a-trocken", "Trocknen (Stunden)", a.Trocken < 0 ? "" : HausText(a.Trocken), t => ReArbeit(d, "Trockenzeit", x => x.Trocken = t.Trim().Length == 0 ? -1 : MassZahl(t, "Trocknen")), 120) } });
         if (Renovieren.Sicherheit(a) is { } s) sp.Children.Add(HausZeile(s, K4Warn, "re-sicherheit"));
         var weg = GeldKnopf("re-a-weg", "Arbeit entfernen", () => ProgramRun(RenoKey, () => ReTun(d, "Arbeit entfernt", x => { Renovieren.Aktiver(x)!.Arbeiten.RemoveAll(y => y.Id == a.Id); x.AktiveArbeit = ""; }))); weg.HorizontalAlignment = HorizontalAlignment.Left; weg.Margin = new Thickness(0, 8, 0, 0); sp.Children.Add(weg);
         return sp;

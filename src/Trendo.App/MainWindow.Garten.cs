@@ -40,7 +40,7 @@ public partial class MainWindow
     static void GaTun(ProgramDocument d, string label, Action<GartenBuch> f) => GaAendern(d, label, b => { f(b); return 0; });
 
     /// <summary>Zahl mit Komma oder Punkt; eine Einheit dahinter ist erlaubt („1,2 m“).</summary>
-    static double HausZahl(string text, string was)
+    static double MassZahl(string text, string was)
     {
         var t = (text ?? "").Trim();
         foreach (var e in new[] { "m²", "cm", "mm", "kg", "%", "€", "m", "l" }) if (t.EndsWith(e, StringComparison.OrdinalIgnoreCase)) { t = t[..^e.Length].Trim(); break; }
@@ -145,7 +145,7 @@ public partial class MainWindow
     public static double HausKiMeter(IReadOnlyDictionary<string, string> a, string k, double def)
     {
         var t = (a.GetValueOrDefault(k) ?? "").Trim(); if (t.Length == 0) return def;
-        try { var z = HausZahl(t, k); return Math.Round(z >= 50 ? z : z * 100, 1); }
+        try { var z = MassZahl(t, k); return Math.Round(z >= 50 ? z : z * 100, 1); }
         catch (ArgumentException) { throw new InvalidOperationException($"Die KI hat für „{k}“ keine Zahl geliefert. Nichts übernommen."); }
     }
 
@@ -343,8 +343,8 @@ public partial class MainWindow
             var id = e.Id; sp.Children.Add(H(Garten.ArtName(e.Art)));
             sp.Children.Add(GaFeld("ga-name", "Name", e.Name, t => GaTun(d, "Name", x => Garten.Element(x, id)!.Name = HausName(t)), 240));
             sp.Children.Add(new WrapPanel { Children = {
-                GaFeld("ga-breite", "Breite (m)", HausText(e.B / 100), t => GaGroesse(d, id, HausZahl(t, "Breite") * 100, Garten.Element(GaBuch(d), id)!.T)),
-                GaFeld("ga-laenge", "Länge (m)", HausText(e.T / 100), t => GaGroesse(d, id, Garten.Element(GaBuch(d), id)!.B, HausZahl(t, "Länge") * 100)) } });
+                GaFeld("ga-breite", "Breite (m)", HausText(e.B / 100), t => GaGroesse(d, id, MassZahl(t, "Breite") * 100, Garten.Element(GaBuch(d), id)!.T)),
+                GaFeld("ga-laenge", "Länge (m)", HausText(e.T / 100), t => GaGroesse(d, id, Garten.Element(GaBuch(d), id)!.B, MassZahl(t, "Länge") * 100)) } });
             sp.Children.Add(new WrapPanel { Children = { GeldKnopf("ga-k-drehen", "Drehen", () => ProgramRun(GartenKey, () => GaDrehen(d))), GeldKnopf("ga-k-weg", "Fläche entfernen", () => ProgramRun(GartenKey, () => GaEntfernen(d, id))) } });
             if (e.Art == "beet") GaStreifen(d, b, e, sp);
         }
@@ -359,8 +359,8 @@ public partial class MainWindow
         sp.Children.Add(H("Garten"));
         sp.Children.Add(GaFeld("ga-titel", "Name des Gartens", b.Name, t => GaTun(d, "Name", x => x.Name = HausName(t)), 240));
         sp.Children.Add(new WrapPanel { Children = {
-            GaFeld("ga-g-breite", "Breite (m)", HausText(b.Breite / 100), t => GaTun(d, "Gartengröße", x => x.Breite = HausZahl(t, "Breite") * 100)),
-            GaFeld("ga-g-tiefe", "Länge (m)", HausText(b.Tiefe / 100), t => GaTun(d, "Gartengröße", x => x.Tiefe = HausZahl(t, "Länge") * 100)) } });
+            GaFeld("ga-g-breite", "Breite (m)", HausText(b.Breite / 100), t => GaTun(d, "Gartengröße", x => x.Breite = MassZahl(t, "Breite") * 100)),
+            GaFeld("ga-g-tiefe", "Länge (m)", HausText(b.Tiefe / 100), t => GaTun(d, "Gartengröße", x => x.Tiefe = MassZahl(t, "Länge") * 100)) } });
         return sp;
     }
 
@@ -379,8 +379,8 @@ public partial class MainWindow
                 HausZeile($"{x.Name}: {Garten.Pflanzen(n)}", null, "ga-s-" + i, true),
                 P($"{r} × {je}, Reihen {HausText(x.Reihe)} cm, in der Reihe {HausText(x.Abstand)} cm"),
                 new WrapPanel { Children = {
-                    GaFeld("ga-s-ab-" + i, "Ab (m)", HausText(p.Ab / 100), t => Aendern("Streifen", q => q.Ab = HausZahl(t, "Ab") * 100), 70),
-                    GaFeld("ga-s-len-" + i, "Länge (m)", HausText(p.Laenge / 100), t => Aendern("Streifen", q => q.Laenge = HausZahl(t, "Länge") * 100), 70),
+                    GaFeld("ga-s-ab-" + i, "Ab (m)", HausText(p.Ab / 100), t => Aendern("Streifen", q => q.Ab = MassZahl(t, "Ab") * 100), 70),
+                    GaFeld("ga-s-len-" + i, "Länge (m)", HausText(p.Laenge / 100), t => Aendern("Streifen", q => q.Laenge = MassZahl(t, "Länge") * 100), 70),
                     GaFeld("ga-s-tag-" + i, "Pflanztag", Garten.Start(b, p) is { } s ? BizJson.Text(s) : "", t => Aendern("Pflanztag", q => q.Datum = t.Trim().Length == 0 ? "" : HausTag(GeldDatum(t, "Pflanztag"))), 110) } },
                 weg } }));
         }
@@ -452,7 +452,7 @@ public partial class MainWindow
         static string Sack(int n) => n == 1 ? "1 Sack" : n + " Säcke";
         sp.Children.Add(new WrapPanel { Children = { GeldKennzahl("ga-m-flaeche", "Beetfläche", HausText(Math.Round(m.Beetflaeche, 2)) + " m²"), GeldKennzahl("ga-m-erde", "Erde", Sack(m.ErdeSaecke)),
             GeldKennzahl("ga-m-mulch", "Mulch", Sack(m.MulchSaecke)), GeldKennzahl("ga-m-wasser", "Gießen je Woche", HausText(Math.Round(m.WasserWoche)) + " Liter") } });
-        Control F(string n, string label, double wert, Action<GartenBuch, double> set) => GaFeld(n, label, HausText(wert), t => GaTun(d, label, x => set(x, HausZahl(t, label))), 120);
+        Control F(string n, string label, double wert, Action<GartenBuch, double> set) => GaFeld(n, label, HausText(wert), t => GaTun(d, label, x => set(x, MassZahl(t, label))), 120);
         sp.Children.Add(new WrapPanel { Children = { F("ga-m-hoehe", "Erde auffüllen (cm)", b.Fuellhoehe, (x, v) => x.Fuellhoehe = v), F("ga-m-sack", "Sack Erde (Liter)", b.SackErde, (x, v) => x.SackErde = v),
             F("ga-m-dicke", "Mulchdicke (cm)", b.Mulch, (x, v) => x.Mulch = v), F("ga-m-msack", "Sack Mulch (Liter)", b.SackMulch, (x, v) => x.SackMulch = v), F("ga-m-regen", "Regen (mm je Woche)", b.Regen, (x, v) => x.Regen = v) } });
         sp.Children.Add(H("Rechenweg")); foreach (var z in m.Rechenweg) sp.Children.Add(HausZeile(z));
@@ -498,7 +498,7 @@ public partial class MainWindow
         var jung = new CheckBox { Name = "ga-e-jung", Content = "Als Jungpflanze setzen", IsChecked = v.Jungpflanze };
         void Sichern()
         {
-            static double N(TextBox t) => (t.Text ?? "").Trim().Length == 0 ? 0 : HausZahl(t.Text!, AutomationProperties.GetName(t)!);
+            static double N(TextBox t) => (t.Text ?? "").Trim().Length == 0 ? 0 : MassZahl(t.Text!, AutomationProperties.GetName(t)!);
             static int G(TextBox t) => N(t) is <= 10000 and var x ? (int)x : throw new ArgumentException(AutomationProperties.GetName(t) + ": Die Zahl ist zu groß.");
             var p = new GartenPflanze { Id = eigen ? v.Id : BizJson.NewId("e"), Name = (name.Text ?? "").Trim(), Familie = fam.SelectedItem as string ?? GartenKatalog.Andere, Reihe = N(reihe), Abstand = N(abst), Tiefe = N(tiefe), ErnteVon = G(ev), ErnteBis = Math.Max(G(eb), G(ev)),
                 Vorzucht = G(vz), Jungpflanze = jung.IsChecked == true, Ab = (ab.Text ?? "").Trim(), Bis = (bis.Text ?? "").Trim(), Quelle = (quelle.Text ?? "").Trim() };
