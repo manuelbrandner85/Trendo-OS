@@ -34,12 +34,14 @@ public partial class MainWindow
     readonly Dictionary<string, Dictionary<string, string>> _mcGeheim = [];
     string _mcNeu = "led", _mcPort = "", _mcBauFuer = "";
     TextDocument? _mcDoc; string? _mcFor; DispatcherTimer? _mcTimer;
+    /// <summary>Editortext beim letzten Abgleich, der daraus ins Dokument geschriebene Code und ob im Editor noch Zugangsdaten stehen.</summary>
+    string _mcSync = "", _mcCode = ""; bool _mcRoh;
     List<McuAnschluss> _mcPorts = [];
     McuBau? _mcBau;
     CancellationTokenSource? _mcMonitor;
     readonly List<string> _mcZeilen = [];
     SelectableTextBlock? _mcAusgabe;
-    static readonly IBrush McPlatine = new ImmutableSolidColorBrush(Color.Parse("#1D3A34")), McBelegt = new ImmutableSolidColorBrush(Color.Parse("#8A6D1B")), McStift = new ImmutableSolidColorBrush(Color.Parse("#2B2F36")), McEditorBg = new ImmutableSolidColorBrush(Color.Parse("#0E1117")), McEditorFg = new ImmutableSolidColorBrush(Color.Parse("#D4D4D4")), McEditorNr = new ImmutableSolidColorBrush(Color.Parse("#7D8797"));
+    static readonly IBrush McPlatine = new ImmutableSolidColorBrush(Color.Parse("#1D3A34")), McBelegt = new ImmutableSolidColorBrush(Color.Parse("#D9B24A")), McStift = new ImmutableSolidColorBrush(Color.Parse("#2B2F36")), McEditorBg = new ImmutableSolidColorBrush(Color.Parse("#0E1117")), McEditorFg = new ImmutableSolidColorBrush(Color.Parse("#D4D4D4")), McEditorNr = new ImmutableSolidColorBrush(Color.Parse("#7D8797"));
     static readonly FontFamily McSchrift = new("Cascadia Code, Consolas, Menlo, monospace");
 
     /// <summary>Tests: Ersatz für arduino-cli. Ohne Ersatz startet Trendo im abgeschotteten Modus kein Programm und berührt keinen Anschluss.</summary>
@@ -71,22 +73,28 @@ public partial class MainWindow
         GeldSetzen(d, label, Mcu.Json(p));
     }
 
-    /// <summary>Getippten Code ins Dokument übernehmen. Fest eingetragene Zugangsdaten werden vorher durch SECRET_… ersetzt, damit sie nie im Dokument landen.</summary>
-    public void McUebernehmen(ProgramDocument d)
+    /// <summary>Getippten Code ins Dokument übernehmen. Erkannte Zugangsdaten werden vorher durch SECRET_… ersetzt, damit sie nie im Dokument landen.
+    /// Mit <paramref name="editorLassen"/> (Automatik beim Tippen) wird nur die gesäuberte Fassung gesichert, der Text im Editor bleibt, wie er ist.</summary>
+    public void McUebernehmen(ProgramDocument d, bool editorLassen = false)
     {
         if (_mcDoc is null || _mcFor != d.Id) return;
-        _mcTimer?.Stop(); var p = McProjekt(d); if (_mcDoc.Text == p.Code) return;
-        var (code, n) = McuGeheim.Saeubern(_mcDoc.Text); p.Code = code;
-        if (Mcu.Problem(p) is { } g) throw new ArgumentException(g);
-        GeldSetzen(d, "Code geändert", Mcu.Json(p));
-        if (n > 0) { _mcDoc.Text = code; _progMsg[McuKey] = "Zugangsdaten stehen nicht mehr im Sketch. Trag sie unter „Board“ ein, dort bleiben sie nur im Arbeitsspeicher."; }
+        _mcTimer?.Stop(); var p = McProjekt(d); var text = _mcDoc.Text; if (text == p.Code) { (_mcSync, _mcCode, _mcRoh) = (text, text, false); return; }
+        var neu = text != _mcSync; if (!neu && (!_mcRoh || editorLassen)) return; // nichts getippt: Board gewechselt oder rückgängig gemacht, der Editor zieht beim Zeichnen nach
+        var (code, n) = McuGeheim.Saeubern(text);
+        if (neu && code != p.Code)
+        {
+            p.Code = code; if (Mcu.Problem(p) is { } g) { if (editorLassen) return; throw new ArgumentException(g); }
+            GeldSetzen(d, "Code geändert", Mcu.Json(p));
+        }
+        (_mcSync, _mcCode, _mcRoh) = (text, code, n > 0);
+        if (n > 0 && !editorLassen) { _mcDoc.Text = code; (_mcSync, _mcRoh) = (code, false); _progMsg[McuKey] = "Erkannte Zugangsdaten stehen nicht mehr im Sketch. Trag sie unter „Board“ ein, dort bleiben sie nur im Arbeitsspeicher."; }
     }
 
     void McTick(object? s, EventArgs e)
     {
         _mcTimer!.Stop();
-        // Solange Zugangsdaten im Text stehen, schreibt die Automatik nichts ins Dokument; gesäubert wird beim Verlassen, Speichern und vor jedem Befehl
-        if (ProgramActive(McuKey) is { } d && _mcFor == d.Id && _mcDoc is { } t && t.TextLength <= Mcu.MaxCode && !McuGeheim.Enthaelt(t.Text)) McUebernehmen(d);
+        // Stehen Zugangsdaten im Text, kommt die gesäuberte Fassung ins Dokument; der Editor wird erst beim Verlassen, Speichern und vor jedem Befehl angepasst
+        if (ProgramActive(McuKey) is { } d && _mcFor == d.Id && _mcDoc is { } t && t.TextLength <= Mcu.MaxCode) McUebernehmen(d, editorLassen: true);
     }
 
     // ---------------- Pins ----------------
@@ -137,12 +145,13 @@ public partial class MainWindow
     public void McBeispiel(ProgramDocument d, string id) { var b = Mcu.Beispiele.First(x => x.Id == id); McAendern(d, "Beispiel geladen", p => p.Code = b.Code); _mcMode[d.Id] = 1; _progMsg[McuKey] = $"Beispiel „{b.Name}“ geladen. Strg+Z holt den alten Code zurück."; }
     public void McBibliothek(ProgramDocument d, string name, bool an) => McAendern(d, an ? "Bibliothek gemerkt" : "Bibliothek entfernt", p => { name = name.Trim(); if (!Mcu.BibliothekOk(name)) throw new ArgumentException("Der Name der Bibliothek ist ungültig."); p.Bibliotheken.Remove(name); if (an) p.Bibliotheken.Add(name); });
 
+    /// <summary>Arduino-Projekt als neues Dokument öffnen; das offene Projekt bleibt, wie es ist.</summary>
     public void McImport(ProgramDocument d, string datei)
     {
         if (NurPersonSperre(McuKey, "Arduino-Projekt einlesen")) return;
         var (p, n, hin) = Mcu.OrdnerLesen(datei); McUebernehmen(d);
-        GeldSetzen(d, "Arduino-Projekt eingelesen", Mcu.Json(p)); _mcMode[d.Id] = 1; _mcBau = null;
-        _progMsg[McuKey] = "Arduino-Projekt eingelesen." + (n > 0 ? $" {(n == 1 ? "1 Stelle mit Zugangsdaten" : n + " Stellen mit Zugangsdaten")} ersetzt." : "") + (hin.Count > 0 ? " " + string.Join(" ", hin) : "");
+        var neu = ProgramNew(McuKey, "leer"); neu.Title = Mcu.Einzeilig(Path.GetFileNameWithoutExtension(datei), 60); GeldSetzen(neu, "Arduino-Projekt eingelesen", Mcu.Json(p)); _mcMode[neu.Id] = 1; _mcBau = null;
+        _progMsg[McuKey] = "Arduino-Projekt als neues Dokument geöffnet." + (n > 0 ? $" {(n == 1 ? "1 Stelle mit erkannten Zugangsdaten" : n + " Stellen mit erkannten Zugangsdaten")} ersetzt." : "") + (hin.Count > 0 ? " " + string.Join(" ", hin) : "");
     }
 
     async Task McImportWaehlen(ProgramDocument d)
@@ -176,17 +185,19 @@ public partial class MainWindow
         {
             _mcBau = null; await McPaketPruefen(sys, McuBoards.Von(p.Board));
             var (bau, _) = await McuCli.BauenAsync<object>(sys, p, Mcu.SketchName(d.Title), geheim, Path.GetTempPath());
-            _mcBau = bau; _mcBauFuer = McStand(d.Id, p); _progMsg[McuKey] = bau.Meldung;
+            _mcBau = bau; _mcBauFuer = McStand(d.Id, p); _progMsg[McuKey] = bau.Meldung + bau.Rest;
         });
     }
     static string McStand(string id, McuProjekt p) => id + "|" + p.Board + "|" + p.Code;
+    /// <summary>Alles, was eine Vorschau zum Hochladen zeigt: Projekt samt noch nicht übernommenem Text, Anschluss und Zugangsdaten.</summary>
+    string McPlanStand(ProgramDocument d) => string.Join("\n", [d.Data.ToJsonString(), _mcPort, _mcFor == d.Id && _mcDoc is { } t && t.Text != _mcSync ? t.Text : "", .. McGeheim(d).Where(x => x.Value.Length > 0).OrderBy(x => x.Key).Select(x => x.Key + "=" + x.Value)]);
 
     public bool McPaketPlan(ProgramDocument d)
     {
         if (NurPersonSperre(McuKey, "Board-Paket laden")) return false;
         var b = McuBoards.Von(McProjekt(d).Board); var sys = McCli(); _mcMode[d.Id] = 2;
         return GtPlanZeigen(McuKey, new("mc-paket", $"Board-Paket für {b.Name} laden", [$"„{b.Paket}“ vom Hersteller laden. Es braucht je nach Board etwa 400 MB bis mehrere GB Platz.", "Treiber und Systemeinstellungen bleiben unberührt."], "Den Ordner TrendoWerkzeuge\\arduino-daten löschen.", Ziel: b.Name),
-            async () => { foreach (var a in McuCli.PaketLaden(b)) await McLauf(sys, a, 60); return new(true, $"Das Board-Paket für {b.Name} ist da."); });
+            async () => { foreach (var a in McuCli.PaketLaden(b)) await McLauf(sys, a, 60); return new(true, $"Das Board-Paket für {b.Name} ist da."); }, GtAn(d, () => McProjekt(d).Board));
     }
 
     public bool McBibPlan(ProgramDocument d)
@@ -195,7 +206,7 @@ public partial class MainWindow
         McUebernehmen(d); var l = McProjekt(d).Bibliotheken; var sys = McCli(); if (l.Count == 0) throw new InvalidOperationException("Wähl zuerst unter „Code“ eine Bibliothek.");
         _mcMode[d.Id] = 2;
         return GtPlanZeigen(McuKey, new("mc-bibliothek", l.Count == 1 ? "1 Bibliothek laden" : $"{l.Count} Bibliotheken laden", [.. l.Select(x => $"„{x}“ aus dem Arduino-Verzeichnis, samt benötigten Bibliotheken")], "Den Ordner TrendoWerkzeuge\\arduino-daten löschen.", Ziel: string.Join(", ", l)),
-            async () => { foreach (var x in l) await McLauf(sys, McuCli.BibliothekLaden(x), 10); return new(true, "Bibliotheken geladen."); });
+            async () => { foreach (var x in l) await McLauf(sys, McuCli.BibliothekLaden(x), 10); return new(true, "Bibliotheken geladen."); }, GtAn(d, () => string.Join("|", McProjekt(d).Bibliotheken)));
     }
 
     public Task McSuchen(ProgramDocument d)
@@ -223,8 +234,8 @@ public partial class MainWindow
             McMonitorStopp(); await McPaketPruefen(sys, b);
             var (bau, r) = await McuCli.BauenAsync(sys, p, Mcu.SketchName(d.Title), geheim, Path.GetTempPath(), (o, t) => sys.LaufAsync(McuCli.Hochladen(b, o, t, an.Port), TimeSpan.FromMinutes(5)));
             _mcBau = bau; _mcBauFuer = McStand(d.Id, p);
-            return !bau.Ok ? new(false, bau.Meldung) : r is { Code: 0 } ? new(true, $"Das Programm läuft auf dem {b.Name}.") : new(false, "Das Board hat das Programm nicht angenommen. " + McuGeheim.Schwaerzen(McuCli.Kurz(r?.Fehler ?? ""), geheim.Values));
-        });
+            return !bau.Ok ? new(false, bau.Meldung + bau.Rest) : r is { Code: 0 } ? new(true, $"Das Programm läuft auf dem {b.Name}.{bau.Rest}") : new(false, "Das Board hat das Programm nicht angenommen. " + McuGeheim.Schwaerzen(McuCli.Kurz(r?.Fehler ?? ""), geheim.Values) + bau.Rest);
+        }, GtAn(d, () => McPlanStand(d)));
     }
 
     public bool McMonitorPlan(ProgramDocument d)
@@ -236,25 +247,35 @@ public partial class MainWindow
         {
             var cts = _mcMonitor = new CancellationTokenSource(); _mcZeilen.Clear(); _ = McMitlesen(sys, an.Port, p.Baud, cts);
             return Task.FromResult(new SysErgebnis(true, "Der Monitor liest mit. Die Ausgabe wird nicht gespeichert."));
-        });
+        }, GtAn(d, () => McProjekt(d) is var q ? $"{q.Board}|{q.Baud}|{_mcPort}" : ""));
     }
+
+    const int McMaxZeilen = 300;
 
     async Task McMitlesen(IMcuSystem sys, string port, int baud, CancellationTokenSource cts)
     {
-        var ende = "Der Monitor ist gestoppt.";
+        var ende = "Der Monitor ist gestoppt."; var puffer = new Queue<string>(); var geplant = false;
+        // Ein Board kann tausende Zeilen je Sekunde schicken: die erste sofort zeigen, danach höchstens alle 100 ms, nur die letzten 300 Zeilen
+        void An(string z)
+        {
+            lock (puffer) { puffer.Enqueue(z.Length > 400 ? z[..400] + " …" : z); if (puffer.Count > McMaxZeilen) puffer.Dequeue(); if (geplant) return; geplant = true; }
+            UiThread.Post(() => _ = Zeigen());
+        }
+        async Task Zeigen() { while (Leeren()) await Task.Delay(100); }
+        bool Leeren() { List<string> l; lock (puffer) { if (puffer.Count == 0) return geplant = false; l = [.. puffer]; puffer.Clear(); } McZeilen(cts, l); return true; }
         try
         {
-            var a = await sys.LaufAsync(McuCli.Monitor(port, baud), TimeSpan.FromHours(24), z => UiThread.Post(() => McZeile(cts, z)), cts.Token);
+            var a = await sys.LaufAsync(McuCli.Monitor(port, baud), TimeSpan.FromHours(24), An, cts.Token);
             if (!cts.IsCancellationRequested) ende = a.Code == 0 ? "Die Verbindung zum Board ist beendet." : "Der Monitor wurde beendet: " + McuCli.Kurz(a.Fehler);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or TimeoutException or OperationCanceledException or System.ComponentModel.Win32Exception) { if (!cts.IsCancellationRequested) ende = "Der Monitor wurde beendet: " + FriendlyError.Say(ex); }
-        UiThread.Post(() => { if (_mcMonitor != cts) return; _mcMonitor = null; _progMsg[McuKey] = ende; if (CurrentView == McuKey) Show(McuKey); });
+        UiThread.Post(() => { if (_mcMonitor != cts) return; Leeren(); _mcMonitor = null; _progMsg[McuKey] = ende; if (CurrentView == McuKey) Show(McuKey); });
     }
 
-    void McZeile(CancellationTokenSource cts, string z)
+    void McZeilen(CancellationTokenSource cts, List<string> neu)
     {
         if (_mcMonitor != cts) return;
-        _mcZeilen.Add(z.Length > 400 ? z[..400] + " …" : z); if (_mcZeilen.Count > 300) _mcZeilen.RemoveRange(0, _mcZeilen.Count - 300);
+        _mcZeilen.AddRange(neu); if (_mcZeilen.Count > McMaxZeilen) _mcZeilen.RemoveRange(0, _mcZeilen.Count - McMaxZeilen);
         if (_mcAusgabe is { } t) t.Text = McMonitorText();
     }
     /// <summary>Neueste Zeile oben, damit sie ohne Scrollen sichtbar ist.</summary>
@@ -358,7 +379,7 @@ public partial class MainWindow
         Status = d => { var p = McProjekt(d); var f = Mcu.Pruefen(p); int n = f.Count(x => x.Fehler), w = f.Count - n; return $"{McuBoards.Von(p.Board).Name} · {(p.Teile.Count == 1 ? "1 Bauteil" : p.Teile.Count + " Bauteile")} · " + (f.Count == 0 ? "keine Konflikte" : $"{(n == 1 ? "1 Fehler" : n + " Fehler")}, {(w == 1 ? "1 Hinweis" : w + " Hinweise")}"); },
         Help = "Unter „Pins“ legst du Bauteile an das Board. Trendo prüft doppelte Belegung, reine Eingänge, Boot-Pins, Spannung und Strom; die Grenzwerte stehen mit Quelle rechts. Ein Klick auf einen Stift legt das gewählte Bauteil dorthin. "
              + "„Sketch aus Pinplan“ schreibt ein Testprogramm, das du unter „Code“ weiterbearbeitest. Zum Übersetzen nutzt Trendo arduino-cli, ein getrenntes Programm unter GPL-3.0. Hochladen und Monitor starten nur nach Vorschau und deinem Ja und nur in Erwachsenen-Profilen. "
-             + "WLAN-Name und Passwort trägst du unter „Board“ ein. Sie bleiben im Arbeitsspeicher und fehlen in jedem Export; auf das Board kommen sie beim Hochladen. Der ältere Nano-Bootloader wird nicht unterstützt. 230 V gehören in Fachhand.",
+             + "WLAN-Name und Passwort trägst du unter „Board“ ein. Sie bleiben im Arbeitsspeicher und fehlen in jedem Export; auf das Board kommen sie beim Hochladen. Stehen Zugangsdaten im Sketch, ersetzt Trendo die erkannten. Sieh ihn vor dem Weitergeben trotzdem selbst kurz durch. Eine vorhandene arduino_secrets.h überschreibt der Export nicht. Der ältere Nano-Bootloader wird nicht unterstützt. 230 V gehören in Fachhand.",
     };
 
     // ---------------- Arbeitsfläche ----------------
@@ -368,6 +389,11 @@ public partial class MainWindow
         var p = McProjekt(d); var mode = McModeOf(d); _mcAusgabe = null; var fehler = Mcu.Pruefen(p).Count(x => x.Fehler);
         var kopf = GtAnsichten(McuKey, "mc", McModes, mode, i => ProgramRun(McuKey, () => McSetMode(d, i)), i => i == 0 && fehler > 0 ? $"Pins ({fehler} Fehler)" : McModes[i]);
         var grid = GtRahmen("mc-work", McuKey, "mc", kopf, mode switch { 1 => McCodeView(d, p), 2 => McBoardView(d, p), _ => McPinView(d, p) });
+        if (p.Code.Length > 0)
+        {
+            grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); var h = new TextBlock { Name = "mc-export-hinweis", Text = "Vor dem Export: " + McuGeheim.ExportHinweis, Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, Raster.A8, 0, 0) };
+            Grid.SetRow(h, 3); grid.Children.Add(h);
+        }
         BueroFileDrop(grid, McuKey, BueroExt(".ino"), "eine .ino-Datei", (doc, files) => ProgramRun(McuKey, () => McImport(doc, files[0])));
         return grid;
     }
@@ -433,10 +459,11 @@ public partial class MainWindow
             {
                 var pin = reihe[i]; var id = pin.Id.Trim(); var y = T + (n - reihe.Length + i) * Z; var teile = p.Teile.Where(t => t.Pins.ContainsValue(pin.Id) && pin.IstGpio).ToList(); var x = seite == 0 ? X0 : X0 + Breit - PW;
                 var fehler = pin.IstGpio && bef.Any(q => q.Fehler && q.Pin == pin.Id);
-                var text = new TextBlock { Text = id, FontSize = Schrift.Hilfe, Foreground = pin.IstGpio && pin.Sperre.Length == 0 ? Text : Muted, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                var text = new TextBlock { Text = id, FontSize = Schrift.Hilfe, Foreground = pin.IstGpio && pin.Sperre.Length == 0 ? teile.Count > 0 ? HbDunkel : Text : Muted, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
                 if (pin.IstGpio && pin.Sperre.Length == 0)
                 {
                     var k = new Button { Name = "mc-pin-" + id, Width = PW, Height = Z - 1, MinHeight = 0, Padding = default, Content = text, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = teile.Count > 0 ? McBelegt : McStift, BorderThickness = new Thickness(fehler ? 2 : 1), BorderBrush = fehler ? K4Bad : teile.Contains(sel!) ? Accent : GeldLinie, CornerRadius = new CornerRadius(3) };
+                    if (teile.Count > 0) k.Resources["ButtonBackgroundPointerOver"] = k.Resources["ButtonBackgroundPressed"] = McBelegt; // dunkle Schrift braucht auch unter der Maus den hellen Grund
                     var info = id + (teile.Count > 0 ? ": " + string.Join(", ", teile.Select(t => t.Name)) : ": frei") + (pin.Warnung.Length > 0 ? ". " + pin.Warnung : ""); ToolTip.SetTip(k, info); AutomationProperties.SetName(k, info + (fehler ? " Fehler." : ""));
                     var pid = pin.Id; k.Click += (_, _) => ProgramRun(McuKey, () => McPinKlick(d, pid)); An(k, x, y);
                 }
@@ -449,8 +476,8 @@ public partial class MainWindow
 
     Control McCodeView(ProgramDocument d, McuProjekt p)
     {
-        if (_mcFor != d.Id || _mcDoc is null) { _mcDoc = new TextDocument(p.Code); _mcFor = d.Id; }
-        else if (_mcDoc.Text != p.Code && !(_mcTimer?.IsEnabled ?? false) && !McuGeheim.Enthaelt(_mcDoc.Text)) _mcDoc.Text = p.Code; // Rückgängig oder neuer Sketch
+        if (_mcFor != d.Id || _mcDoc is null) { _mcDoc = new TextDocument(p.Code); _mcFor = d.Id; (_mcSync, _mcCode, _mcRoh) = (_mcDoc.Text, p.Code, false); }
+        else if (_mcDoc.Text != p.Code && _mcDoc.Text == _mcSync && (!_mcRoh || p.Code != _mcCode)) { (_mcSync, _mcCode, _mcRoh) = (p.Code, p.Code, false); _mcDoc.Text = p.Code; } // Rückgängig, Board gewechselt oder neuer Sketch
         CodeDarkColors();
         var ed = new TextEditor { Name = "mc-editor", Document = _mcDoc, ShowLineNumbers = true, FontFamily = McSchrift, FontSize = 14, Background = McEditorBg, Foreground = McEditorFg, LineNumbersForeground = McEditorNr, Padding = new Thickness(6, 4), SyntaxHighlighting = HighlightingManager.Instance.GetDefinition("C++") };
         ed.Options.ConvertTabsToSpaces = true; ed.Options.IndentationSize = 2; ed.Options.EnableHyperlinks = false; AutomationProperties.SetName(ed, "Sketch");

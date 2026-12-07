@@ -18,7 +18,12 @@ namespace Trendo.App;
 public partial class MainWindow
 {
     /// <summary>Wartender Plan je Programm: was gezeigt wird und was „Ja“ ausführt.</summary>
-    readonly Dictionary<string, (SysPlan Plan, Func<Task<SysErgebnis>> Run)> _gtPlan = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, (SysPlan Plan, Func<Task<SysErgebnis>> Run, GtBezug? Bezug)> _gtPlan = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>T-0823k: Woran eine Vorschau hängt. <paramref name="Stand"/> beschreibt alles, was sie gezeigt hat; ändert es sich, gilt sie nicht mehr.</summary>
+    public sealed record GtBezug(string Dokument, Func<string> Stand, string Gezeigt);
+    GtBezug GtAn(ProgramDocument d, Func<string> stand) => new(d.Id, stand, stand());
+    bool GtFremd(string key, GtBezug? b) => b is not null && ProgramActive(key)?.Id != b.Dokument;
+    static bool GtVeraltet(GtBezug? b) => b is not null && b.Stand() != b.Gezeigt;
     /// <summary>Läuft gerade eine Systemabfrage oder ein Eingriff? (je Programm, gegen doppelte Läufe)</summary>
     readonly HashSet<string> _gtBusy = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Tests: der zuletzt gestartete Lauf (lesen, ausführen) – zum Abwarten.</summary>
@@ -50,10 +55,10 @@ public partial class MainWindow
     }
 
     /// <summary>Plan als Vorschau zeigen (noch nichts ausführen). Ohne Recht: Ablehnung statt Plan.</summary>
-    public bool GtPlanZeigen(string key, SysPlan plan, Func<Task<SysErgebnis>> run)
+    public bool GtPlanZeigen(string key, SysPlan plan, Func<Task<SysErgebnis>> run, GtBezug? bezug = null)
     {
         if (!GtDarf(key, plan.Titel)) return false;
-        _gtPlan[key] = (plan, run);
+        _gtPlan[key] = (plan, run, bezug);
         _progMsg[key] = "Vorschau: " + plan.Titel + " – bitte prüfen und „Ja, ausführen“ oder „Nein“.";
         Show(key);
         return true;
@@ -70,19 +75,24 @@ public partial class MainWindow
     public Task GtPlanAusfuehren(string key)
     {
         if (GtKiSperre(key, _gtPlan.TryGetValue(key, out var w) ? w.Plan.Titel : "Plan ausführen")) return Task.CompletedTask; // der Plan bleibt für die Person stehen
+        if (_gtPlan.TryGetValue(key, out w) && GtFremd(key, w.Bezug)) { _progMsg[key] = $"Die Vorschau „{w.Plan.Titel}“ gehört zu einem anderen Projekt. Es wurde nichts ausgeführt."; Show(key); return Task.CompletedTask; }
         if (!_gtPlan.Remove(key, out var p)) return Task.CompletedTask;
+        if (GtVeraltet(p.Bezug)) { _progMsg[key] = $"Seit der Vorschau „{p.Plan.Titel}“ hat sich etwas geändert. Es wurde nichts ausgeführt, starte die Vorschau noch einmal."; Show(key); return Task.CompletedTask; }
         if (!GtDarf(key, p.Plan.Titel)) return Task.CompletedTask;
         return GtLetzterLauf = GtLauf(key, "Wird ausgeführt: " + p.Plan.Titel + " …", async () =>
         {
             SysErgebnis r;
             try { r = await p.Run(); }
             catch (Exception ex) when (ex is IOException or InvalidOperationException or ArgumentException or UnauthorizedAccessException or InvalidDataException or TimeoutException or System.ComponentModel.Win32Exception)
-            { r = new SysErgebnis(false, FriendlyError.Say(ex)); }
+            { r = new SysErgebnis(false, GtFehler(ex)); }
             _core.Audit.Append(CurrentPrincipal.Name, "geraete." + p.Plan.Art, (r.Ok ? "ok " : "nein ") + GeraeteRechte.Einzeilig(p.Plan.Ziel, 80));
             _progMsg[key] = (r.Ok ? "Erledigt: " : "Nicht geklappt: ") + r.Meldung
                 + (!r.Ok && (r.VerwalterNoetig || p.Plan.BrauchtVerwalter) && p.Plan.WindowsWeg is not null ? " Über „Windows-Einstellungen öffnen“ geht es mit Verwalterrechten." : "");
         });
     }
+
+    /// <summary>Startet Windows ein Programm nicht (fehlt, beschädigt, falsche Bauart, gesperrt), sagt es das nur in Fachsprache.</summary>
+    static string GtFehler(Exception ex) => ex is System.ComponentModel.Win32Exception { NativeErrorCode: 2 or 3 or 193 or 216 or 225 or 1260 or 4551 } ? "Ein benötigtes Programm ließ sich nicht starten. Vielleicht ist die Datei beschädigt oder ein Virenschutz hält sie auf." : FriendlyError.Say(ex);
 
     /// <summary>Hintergrund-Lauf mit „läuft“-Anzeige; Fehler werden zum Satz, nie zum Absturz.</summary>
     async Task GtLauf(string key, string meldung, Func<Task> arbeit)
@@ -90,8 +100,8 @@ public partial class MainWindow
         if (!_gtBusy.Add(key)) { _progMsg[key] = "Es läuft gerade schon etwas – bitte kurz warten."; Show(key); return; }
         _progMsg[key] = meldung; Show(key);
         try { await arbeit(); }
-        catch (Exception ex) when (ex is IOException or InvalidOperationException or ArgumentException or UnauthorizedAccessException or InvalidDataException or TimeoutException or OperationCanceledException or System.Text.Json.JsonException)
-        { _progMsg[key] = FriendlyError.Say(ex); }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or ArgumentException or UnauthorizedAccessException or InvalidDataException or TimeoutException or OperationCanceledException or System.Text.Json.JsonException or System.ComponentModel.Win32Exception or NotSupportedException)
+        { _progMsg[key] = GtFehler(ex); }
         finally { _gtBusy.Remove(key); Show(key); }
     }
 
@@ -108,8 +118,14 @@ public partial class MainWindow
     /// <summary>Plan-Karte über der Arbeitsfläche: Titel, Schritte, Rückweg, Verwalter-Hinweis, „Ja, ausführen“ und „Nein“.</summary>
     Control? GtPlanKarte(string key, string prefix)
     {
-        if (!_gtPlan.TryGetValue(key, out var p)) return null;
+        if (!_gtPlan.TryGetValue(key, out var p) || GtFremd(key, p.Bezug)) return null;
         var sp = new StackPanel { Spacing = 4 };
+        if (GtVeraltet(p.Bezug))
+        {
+            sp.Children.Add(new TextBlock { Name = prefix + "-plan-alt", Text = $"Seit der Vorschau „{p.Plan.Titel}“ hat sich etwas geändert. Starte sie noch einmal.", Foreground = Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
+            sp.Children.Add(new WrapPanel { Children = { GeldKnopf(prefix + "-plan-nein", "Vorschau schließen", () => GtPlanVerwerfen(key), "Nichts ändern (Esc)") } });
+            return GeldKarte(sp, prefix + "-plan").Also(k => k.Margin = new Thickness(0, 0, 0, Raster.A8));
+        }
         sp.Children.Add(new TextBlock { Text = "Vorschau: " + p.Plan.Titel, Foreground = Text, FontSize = Schrift.Zwischentitel, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         var liste = new StackPanel { Name = prefix + "-plan-schritte", Spacing = 2 };
         var i = 0;

@@ -1,0 +1,915 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.41]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:01.76]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:01.83]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:02.02]     Trendo.Core.Tests.T0823kMcuTests.Ordner_eines_laufenden_trendo_bleibt [FAIL]
+[xUnit.net 00:00:02.02]       Assert.False() Failure
+[xUnit.net 00:00:02.02]       Expected: False
+[xUnit.net 00:00:02.02]       Actual:   True
+[xUnit.net 00:00:02.02]       Stack Trace:
+[xUnit.net 00:00:02.02]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(167,0): at Trendo.Core.Tests.T0823kMcuTests.Ordner_eines_laufenden_trendo_bleibt()
+[xUnit.net 00:00:02.02]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.04]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char* wifiPw = \"geheim123\";") [FAIL]
+[xUnit.net 00:00:02.04]       const char* wifiPw = "geheim123";
+[xUnit.net 00:00:02.04]       Stack Trace:
+[xUnit.net 00:00:02.04]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.04]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.04]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.05]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "client.setCredentials(user, \"geheim123\");") [FAIL]
+[xUnit.net 00:00:02.05]       client.setCredentials(user, "geheim123");
+[xUnit.net 00:00:02.05]       Stack Trace:
+[xUnit.net 00:00:02.05]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.05]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.05]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.07]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char* pass = \"geheim\" \"123\";") [FAIL]
+[xUnit.net 00:00:02.07]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.07]       Expected: Tuple ("#include \"arduino_secrets.h\"\nconst char* pass ="···, 0)
+[xUnit.net 00:00:02.07]       Actual:   Tuple ("#include \"arduino_secrets.h\"\nconst char* pass ="···, 1)
+[xUnit.net 00:00:02.07]       Stack Trace:
+[xUnit.net 00:00:02.07]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.07]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.07]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.07]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "strcpy(pass, \"geheim123\");") [FAIL]
+[xUnit.net 00:00:02.07]       strcpy(pass, "geheim123");
+[xUnit.net 00:00:02.07]       Stack Trace:
+[xUnit.net 00:00:02.07]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.07]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.07]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.07]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "#define WIFI_PASS F(\"geheim123\")") [FAIL]
+[xUnit.net 00:00:02.07]       #define WIFI_PASS F("geheim123")
+[xUnit.net 00:00:02.07]       Stack Trace:
+[xUnit.net 00:00:02.07]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.07]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.07]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.07]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "WiFi.begin(ssid, \"geheim123\");") [FAIL]
+[xUnit.net 00:00:02.07]       WiFi.begin(ssid, "geheim123");
+[xUnit.net 00:00:02.07]       Stack Trace:
+[xUnit.net 00:00:02.07]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.07]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.07]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.07]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "wm.autoConnect(\"MeinNetz\", \"geheim123\");") [FAIL]
+[xUnit.net 00:00:02.07]       wm.autoConnect("MeinNetz", "geheim123");
+[xUnit.net 00:00:02.07]       Stack Trace:
+[xUnit.net 00:00:02.07]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.07]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.07]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Ordner_eines_laufenden_trendo_bleibt [132 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Ordner_eines_laufenden_trendo_bleibt() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 167
+--- End of stack trace from previous location ---
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char* wifiPw = \"geheim123\";") [< 1 ms]
+  Fehlermeldung:
+   const char* wifiPw = "geheim123";
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "client.setCredentials(user, \"geheim123\");") [< 1 ms]
+  Fehlermeldung:
+   client.setCredentials(user, "geheim123");
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "struct N { N() : kanal(1), pass(\"geheim123\") {} "···) [19 ms]
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char* pass = \"geheim\" \"123\";") [3 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("#include \"arduino_secrets.h\"\nconst char* pass ="···, 0)
+Actual:   Tuple ("#include \"arduino_secrets.h\"\nconst char* pass ="···, 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "strcpy(pass, \"geheim123\");") [< 1 ms]
+  Fehlermeldung:
+   strcpy(pass, "geheim123");
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "#define WIFI_PASS F(\"geheim123\")") [< 1 ms]
+  Fehlermeldung:
+   #define WIFI_PASS F("geheim123")
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "WiFi.begin(ssid, \"geheim123\");") [< 1 ms]
+  Fehlermeldung:
+   WiFi.begin(ssid, "geheim123");
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "wm.autoConnect(\"MeinNetz\", \"geheim123\");") [< 1 ms]
+  Fehlermeldung:
+   wm.autoConnect("MeinNetz", "geheim123");
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.08]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "String schlüssel = \"geheim123\";") [FAIL]
+[xUnit.net 00:00:02.08]       String schlüssel = "geheim123";
+[xUnit.net 00:00:02.08]       Stack Trace:
+[xUnit.net 00:00:02.08]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.08]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.08]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.08]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "// Passwort: \"geheim123\"") [FAIL]
+[xUnit.net 00:00:02.08]       // Passwort: "geheim123"
+[xUnit.net 00:00:02.08]       Stack Trace:
+[xUnit.net 00:00:02.08]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.08]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.08]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.08]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "strcpy_P(cfg.pass, PSTR(\"geheim123\"));") [FAIL]
+[xUnit.net 00:00:02.08]       strcpy_P(cfg.pass, PSTR("geheim123"));
+[xUnit.net 00:00:02.08]       Stack Trace:
+[xUnit.net 00:00:02.08]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.08]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.08]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.08]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "String s = prefs.getString(\"pass\", \"geheim123\""···) [FAIL]
+[xUnit.net 00:00:02.08]       String s = prefs.getString("pass", "geheim123");
+[xUnit.net 00:00:02.08]       Stack Trace:
+[xUnit.net 00:00:02.08]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.08]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.08]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.09]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "if (server.arg(\"pass\") == \"geheim123\") auf();") [FAIL]
+[xUnit.net 00:00:02.09]       if (server.arg("pass") == "geheim123") auf();
+[xUnit.net 00:00:02.09]       Stack Trace:
+[xUnit.net 00:00:02.09]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.09]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.09]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.09]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "/* Zugang\n * Passwort: geheim123\n */") [FAIL]
+[xUnit.net 00:00:02.09]       /* Zugang
+ * Passwort: geheim123
+ */
+[xUnit.net 00:00:02.09]       Stack Trace:
+[xUnit.net 00:00:02.09]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.09]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.09]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.09]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "WiFi.begin(\"MeinNetz\", WPA2_AUTH_PEAP, \"nutzer9"···) [FAIL]
+[xUnit.net 00:00:02.09]       Assert.DoesNotContain() Failure: Sub-string found
+[xUnit.net 00:00:02.09]                                                ↓ (pos 92)
+[xUnit.net 00:00:02.09]       String: ···"PEAP, "nutzer9", "nutzer9", "geheim123");"
+[xUnit.net 00:00:02.09]       Found:  "geheim"
+[xUnit.net 00:00:02.09]       Stack Trace:
+[xUnit.net 00:00:02.09]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.09]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.09]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.09]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "if (\"geheim123\" == eingabePasswort) auf();") [FAIL]
+[xUnit.net 00:00:02.09]       if ("geheim123" == eingabePasswort) auf();
+[xUnit.net 00:00:02.09]       Stack Trace:
+[xUnit.net 00:00:02.09]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.09]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.09]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.09]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "if (passwort.equals(\"geheim123\")) auf();") [FAIL]
+[xUnit.net 00:00:02.09]       if (passwort.equals("geheim123")) auf();
+[xUnit.net 00:00:02.09]       Stack Trace:
+[xUnit.net 00:00:02.09]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.09]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.09]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "String schlüssel = \"geheim123\";") [< 1 ms]
+  Fehlermeldung:
+   String schlüssel = "geheim123";
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "// Passwort: \"geheim123\"") [< 1 ms]
+  Fehlermeldung:
+   // Passwort: "geheim123"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "strcpy_P(cfg.pass, PSTR(\"geheim123\"));") [< 1 ms]
+  Fehlermeldung:
+   strcpy_P(cfg.pass, PSTR("geheim123"));
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "String s = prefs.getString(\"pass\", \"geheim123\""···) [< 1 ms]
+  Fehlermeldung:
+   String s = prefs.getString("pass", "geheim123");
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "if (server.arg(\"pass\") == \"geheim123\") auf();") [< 1 ms]
+  Fehlermeldung:
+   if (server.arg("pass") == "geheim123") auf();
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "/* Zugang\n * Passwort: geheim123\n */") [< 1 ms]
+  Fehlermeldung:
+   /* Zugang
+ * Passwort: geheim123
+ */
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "WiFi.begin(\"MeinNetz\", WPA2_AUTH_PEAP, \"nutzer9"···) [2 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                         ↓ (pos 92)
+String: ···"PEAP, "nutzer9", "nutzer9", "geheim123");"
+Found:  "geheim"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "if (\"geheim123\" == eingabePasswort) auf();") [< 1 ms]
+  Fehlermeldung:
+   if ("geheim123" == eingabePasswort) auf();
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "if (passwort.equals(\"geheim123\")) auf();") [< 1 ms]
+  Fehlermeldung:
+   if (passwort.equals("geheim123")) auf();
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.09]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "String s = \"{\\\"pass\\\":\\\"geheim123\\\"}\";") [FAIL]
+[xUnit.net 00:00:02.09]       String s = "{\"pass\":\"geheim123\"}";
+[xUnit.net 00:00:02.09]       Stack Trace:
+[xUnit.net 00:00:02.09]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.09]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.09]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.09]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "doc[\"pass\"] = \"geheim123\";") [FAIL]
+[xUnit.net 00:00:02.09]       doc["pass"] = "geheim123";
+[xUnit.net 00:00:02.09]       Stack Trace:
+[xUnit.net 00:00:02.09]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.09]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.09]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.09]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "strlcpy(conf.password, \"geheim123\", sizeof(conf."···) [FAIL]
+[xUnit.net 00:00:02.09]       strlcpy(conf.password, "geheim123", sizeof(conf.password));
+[xUnit.net 00:00:02.09]       Stack Trace:
+[xUnit.net 00:00:02.09]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.09]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.09]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.10]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "WiFi.begin(ssid, \"geheim123\", 6, bssid, true);") [FAIL]
+[xUnit.net 00:00:02.10]       WiFi.begin(ssid, "geheim123", 6, bssid, true);
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.10]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.10]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "#define WIFI_PW \"geheim123\"") [FAIL]
+[xUnit.net 00:00:02.10]       #define WIFI_PW "geheim123"
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.10]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.10]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "client.setCredentials(\"nutzer9\", \"geheim123\");") [FAIL]
+[xUnit.net 00:00:02.10]       Assert.DoesNotContain() Failure: Sub-string found
+[xUnit.net 00:00:02.10]                                                ↓ (pos 65)
+[xUnit.net 00:00:02.10]       String: ···"setCredentials(SECRET_PASS, "geheim123");"
+[xUnit.net 00:00:02.10]       Found:  "geheim"
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.10]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.10]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "WiFi.begin(\n  ssid,   // Name\n  \"geheim123\"\n)"···) [FAIL]
+[xUnit.net 00:00:02.10]       WiFi.begin(
+  ssid,   // Name
+  "geheim123"
+);
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.10]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.10]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "String pw = \"geheim123\";") [FAIL]
+[xUnit.net 00:00:02.10]       String pw = "geheim123";
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.10]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "String s = \"{\\\"pass\\\":\\\"geheim123\\\"}\";") [< 1 ms]
+  Fehlermeldung:
+   String s = "{\"pass\":\"geheim123\"}";
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "doc[\"pass\"] = \"geheim123\";") [< 1 ms]
+  Fehlermeldung:
+   doc["pass"] = "geheim123";
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char *a = \"x\", *pass = \"geheim123\";") [< 1 ms]
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "strlcpy(conf.password, \"geheim123\", sizeof(conf."···) [< 1 ms]
+  Fehlermeldung:
+   strlcpy(conf.password, "geheim123", sizeof(conf.password));
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "WiFi.begin(ssid, \"geheim123\", 6, bssid, true);") [< 1 ms]
+  Fehlermeldung:
+   WiFi.begin(ssid, "geheim123", 6, bssid, true);
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "#define WIFI_PW \"geheim123\"") [< 1 ms]
+  Fehlermeldung:
+   #define WIFI_PW "geheim123"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "client.setCredentials(\"nutzer9\", \"geheim123\");") [< 1 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                         ↓ (pos 65)
+String: ···"setCredentials(SECRET_PASS, "geheim123");"
+Found:  "geheim"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "WiFi.begin(\n  ssid,   // Name\n  \"geheim123\"\n)"···) [< 1 ms]
+  Fehlermeldung:
+   WiFi.begin(
+  ssid,   // Name
+  "geheim123"
+);
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "String pw = \"geheim123\";") [< 1 ms]
+  Fehlermeldung:
+   String pw = "geheim123";
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.10]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char* pass = R\"(geheim123)\";") [FAIL]
+[xUnit.net 00:00:02.10]       const char* pass = R"(geheim123)";
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.10]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.10]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "if (pass == \"geheim123\") auf();") [FAIL]
+[xUnit.net 00:00:02.10]       if (pass == "geheim123") auf();
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.10]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.10]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "http.addHeader(\"Authorization\", \"Bearer geheim1"···) [FAIL]
+[xUnit.net 00:00:02.10]       http.addHeader("Authorization", "Bearer geheim123");
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.10]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.10]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "String url = \"https://api.telegram.org/bot1234567"···) [FAIL]
+[xUnit.net 00:00:02.10]       String url = "https://api.telegram.org/bot1234567890:AAbbCCddEEffGGhhIIjjKKllMMnnOOppQQr/x";
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.10]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.11]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char* pass = R\"x(geheim\n123)x\";") [FAIL]
+[xUnit.net 00:00:02.11]       const char* pass = R"x(geheim
+123)x";
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.11]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.11]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "Blynk.begin(auth, \"MeinNetz\", \"geheim123\");") [FAIL]
+[xUnit.net 00:00:02.11]       Blynk.begin(auth, "MeinNetz", "geheim123");
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.11]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.11]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char pass[] PROGMEM = \"geheim123\";") [FAIL]
+[xUnit.net 00:00:02.11]       const char pass[] PROGMEM = "geheim123";
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.11]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.11]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "WiFi.begin(ssid, \"geheim123") [FAIL]
+[xUnit.net 00:00:02.11]       WiFi.begin(ssid, "geheim123
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.11]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.11]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "char kennwort[] = \"geheim123\";") [FAIL]
+[xUnit.net 00:00:02.11]       char kennwort[] = "geheim123";
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.11]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char* pass = R\"(geheim123)\";") [< 1 ms]
+  Fehlermeldung:
+   const char* pass = R"(geheim123)";
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "if (pass == \"geheim123\") auf();") [< 1 ms]
+  Fehlermeldung:
+   if (pass == "geheim123") auf();
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "http.addHeader(\"Authorization\", \"Bearer geheim1"···) [< 1 ms]
+  Fehlermeldung:
+   http.addHeader("Authorization", "Bearer geheim123");
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "String url = \"https://api.telegram.org/bot1234567"···) [< 1 ms]
+  Fehlermeldung:
+   String url = "https://api.telegram.org/bot1234567890:AAbbCCddEEffGGhhIIjjKKllMMnnOOppQQr/x";
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char* pass = R\"x(geheim\n123)x\";") [< 1 ms]
+  Fehlermeldung:
+   const char* pass = R"x(geheim
+123)x";
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "Blynk.begin(auth, \"MeinNetz\", \"geheim123\");") [< 1 ms]
+  Fehlermeldung:
+   Blynk.begin(auth, "MeinNetz", "geheim123");
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char pass[] PROGMEM = \"geheim123\";") [< 1 ms]
+  Fehlermeldung:
+   const char pass[] PROGMEM = "geheim123";
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "WiFi.begin(ssid, \"geheim123") [< 1 ms]
+  Fehlermeldung:
+   WiFi.begin(ssid, "geheim123
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "char kennwort[] = \"geheim123\";") [< 1 ms]
+  Fehlermeldung:
+   char kennwort[] = "geheim123";
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.11]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char pass[] PROGMEM = {\"geheim123\"};") [FAIL]
+[xUnit.net 00:00:02.11]       const char pass[] PROGMEM = {"geheim123"};
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.11]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.11]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "client.connect(id, user, \"geheim123\");") [FAIL]
+[xUnit.net 00:00:02.11]       client.connect(id, user, "geheim123");
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.11]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.11]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "if (strcmp(pass, \"geheim123\") == 0) auf();") [FAIL]
+[xUnit.net 00:00:02.11]       if (strcmp(pass, "geheim123") == 0) auf();
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.11]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.11]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "String pass = test ? \"geheim123\" : \"geheim123\""···) [FAIL]
+[xUnit.net 00:00:02.11]       String pass = test ? "geheim123" : "geheim123";
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.11]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.11]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "WiFi.softAP(name, \"geheim123\");") [FAIL]
+[xUnit.net 00:00:02.11]       WiFi.softAP(name, "geheim123");
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.11]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.11]     Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char* wlanKey = \"geheim123\";") [FAIL]
+[xUnit.net 00:00:02.11]       const char* wlanKey = "geheim123";
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(82,0): at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code)
+[xUnit.net 00:00:02.11]            at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char pass[] PROGMEM = {\"geheim123\"};") [< 1 ms]
+  Fehlermeldung:
+   const char pass[] PROGMEM = {"geheim123"};
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "client.connect(id, user, \"geheim123\");") [1 ms]
+  Fehlermeldung:
+   client.connect(id, user, "geheim123");
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "if (strcmp(pass, \"geheim123\") == 0) auf();") [< 1 ms]
+  Fehlermeldung:
+   if (strcmp(pass, "geheim123") == 0) auf();
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "String pass = test ? \"geheim123\" : \"geheim123\""···) [< 1 ms]
+  Fehlermeldung:
+   String pass = test ? "geheim123" : "geheim123";
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "WiFi.softAP(name, \"geheim123\");") [< 1 ms]
+  Fehlermeldung:
+   WiFi.softAP(name, "geheim123");
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "client.connect(id, \"nutzer9\", \"geheim123\", \"t"···) [< 1 ms]
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "const char* wlanKey = \"geheim123\";") [< 1 ms]
+  Fehlermeldung:
+   const char* wlanKey = "geheim123";
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 82
+   at InvokeStub_T0823kMcuTests.Zugangsdaten_erkannt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "// WiFi.begin(\"MeinNetz\", \"geheim123\");") [< 1 ms]
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Zugangsdaten_erkannt(code: "ArduinoOTA.setPassword(\"geheim123\");") [< 1 ms]
+[xUnit.net 00:00:02.12]     Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "// Token: wird unten gesetzt") [FAIL]
+[xUnit.net 00:00:02.12]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.12]       Expected: Tuple ("// Token: wird unten gesetzt", 0)
+[xUnit.net 00:00:02.12]       Actual:   Tuple ("// Token: (entfernt)", 1)
+[xUnit.net 00:00:02.12]       Stack Trace:
+[xUnit.net 00:00:02.12]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(104,0): at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code)
+[xUnit.net 00:00:02.12]            at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+[xUnit.net 00:00:02.12]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.12]     Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "if (tokenPruefen(\"abc\")) auf();") [FAIL]
+[xUnit.net 00:00:02.12]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.12]       Expected: Tuple ("if (tokenPruefen(\"abc\")) auf();", 0)
+[xUnit.net 00:00:02.12]       Actual:   Tuple ("#include \"arduino_secrets.h\"\nif (tokenPruefen(S"···, 1)
+[xUnit.net 00:00:02.12]       Stack Trace:
+[xUnit.net 00:00:02.12]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(104,0): at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code)
+[xUnit.net 00:00:02.12]            at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+[xUnit.net 00:00:02.12]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.12]     Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "// Passwort: siehe Zettel") [FAIL]
+[xUnit.net 00:00:02.12]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.12]       Expected: Tuple ("// Passwort: siehe Zettel", 0)
+[xUnit.net 00:00:02.12]       Actual:   Tuple ("// Passwort: (entfernt)", 1)
+[xUnit.net 00:00:02.12]       Stack Trace:
+[xUnit.net 00:00:02.12]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(104,0): at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code)
+[xUnit.net 00:00:02.12]            at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+[xUnit.net 00:00:02.12]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.12]     Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "tokenPruefen(\"abc\");") [FAIL]
+[xUnit.net 00:00:02.12]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.12]       Expected: Tuple ("tokenPruefen(\"abc\");", 0)
+[xUnit.net 00:00:02.12]       Actual:   Tuple ("#include \"arduino_secrets.h\"\ntokenPruefen(SECRE"···, 1)
+[xUnit.net 00:00:02.12]       Stack Trace:
+[xUnit.net 00:00:02.12]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(104,0): at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code)
+[xUnit.net 00:00:02.12]            at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+[xUnit.net 00:00:02.12]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "#include \"token.h\"\n#error \"password \"") [< 1 ms]
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "long x = 1'000'000; // 5 'x") [< 1 ms]
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "// Token: wird unten gesetzt") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("// Token: wird unten gesetzt", 0)
+Actual:   Tuple ("// Token: (entfernt)", 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 104
+   at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "if (tokenPruefen(\"abc\")) auf();") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("if (tokenPruefen(\"abc\")) auf();", 0)
+Actual:   Tuple ("#include \"arduino_secrets.h\"\nif (tokenPruefen(S"···, 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 104
+   at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "// Passwort: siehe Zettel") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("// Passwort: siehe Zettel", 0)
+Actual:   Tuple ("// Passwort: (entfernt)", 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 104
+   at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "if (token == \"AN\") an();") [< 1 ms]
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "String pass = server.arg(\"pass\");") [< 1 ms]
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "wifiClient.connect(\"example.org\", 80);") [< 1 ms]
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "tokenPruefen(\"abc\");") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("tokenPruefen(\"abc\");", 0)
+Actual:   Tuple ("#include \"arduino_secrets.h\"\ntokenPruefen(SECRE"···, 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 104
+   at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.12]     Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "const char* passend = \"ja\"; const char* kompass "···) [FAIL]
+[xUnit.net 00:00:02.12]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.12]       Expected: Tuple ("const char* passend = \"ja\"; const char* kompass "···, 0)
+[xUnit.net 00:00:02.12]       Actual:   Tuple ("#include \"arduino_secrets.h\"\nconst char* passen"···, 2)
+[xUnit.net 00:00:02.12]       Stack Trace:
+[xUnit.net 00:00:02.12]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(104,0): at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code)
+[xUnit.net 00:00:02.12]            at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+[xUnit.net 00:00:02.12]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.12]     Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "String token = \"Bearer \" + wert;") [FAIL]
+[xUnit.net 00:00:02.12]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.12]       Expected: Tuple ("String token = \"Bearer \" + wert;", 0)
+[xUnit.net 00:00:02.12]       Actual:   Tuple ("#include \"arduino_secrets.h\"\nString token = SEC"···, 1)
+[xUnit.net 00:00:02.12]       Stack Trace:
+[xUnit.net 00:00:02.12]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(104,0): at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code)
+[xUnit.net 00:00:02.12]            at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+[xUnit.net 00:00:02.12]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.12]     Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "return tokenPruefen(\"abc\");") [FAIL]
+[xUnit.net 00:00:02.12]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.12]       Expected: Tuple ("return tokenPruefen(\"abc\");", 0)
+[xUnit.net 00:00:02.12]       Actual:   Tuple ("#include \"arduino_secrets.h\"\nreturn tokenPruefe"···, 1)
+[xUnit.net 00:00:02.12]       Stack Trace:
+[xUnit.net 00:00:02.12]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(104,0): at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code)
+[xUnit.net 00:00:02.12]            at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+[xUnit.net 00:00:02.12]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.12]     Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "printPassword(\"falsch\");") [FAIL]
+[xUnit.net 00:00:02.12]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.12]       Expected: Tuple ("printPassword(\"falsch\");", 0)
+[xUnit.net 00:00:02.12]       Actual:   Tuple ("#include \"arduino_secrets.h\"\nprintPassword(SECR"···, 1)
+[xUnit.net 00:00:02.12]       Stack Trace:
+[xUnit.net 00:00:02.12]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(104,0): at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code)
+[xUnit.net 00:00:02.12]            at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+[xUnit.net 00:00:02.12]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.13]     Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "char c = '\"'; Serial.print(\"Passwort = \");") [FAIL]
+[xUnit.net 00:00:02.13]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.13]       Expected: Tuple ("char c = '\"'; Serial.print(\"Passwort = \");", 0)
+[xUnit.net 00:00:02.13]       Actual:   Tuple ("#include \"arduino_secrets.h\"\nchar c = '\"'; Ser"···, 1)
+[xUnit.net 00:00:02.13]       Stack Trace:
+[xUnit.net 00:00:02.13]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(104,0): at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code)
+[xUnit.net 00:00:02.13]            at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+[xUnit.net 00:00:02.13]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "const char* passend = \"ja\"; const char* kompass "···) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("const char* passend = \"ja\"; const char* kompass "···, 0)
+Actual:   Tuple ("#include \"arduino_secrets.h\"\nconst char* passen"···, 2)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 104
+   at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "String token = \"Bearer \" + wert;") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("String token = \"Bearer \" + wert;", 0)
+Actual:   Tuple ("#include \"arduino_secrets.h\"\nString token = SEC"···, 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 104
+   at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "client.connect(\"esp\", \"haus/status\", 0, true, "···) [< 1 ms]
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "return tokenPruefen(\"abc\");") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("return tokenPruefen(\"abc\");", 0)
+Actual:   Tuple ("#include \"arduino_secrets.h\"\nreturn tokenPruefe"···, 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 104
+   at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "printPassword(\"falsch\");") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("printPassword(\"falsch\");", 0)
+Actual:   Tuple ("#include \"arduino_secrets.h\"\nprintPassword(SECR"···, 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 104
+   at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "if (pass == \"\") return;") [< 1 ms]
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "snprintf(pass, 20, \"%s\", x);") [< 1 ms]
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "char c = '\"'; Serial.print(\"Passwort = \");") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("char c = '\"'; Serial.print(\"Passwort = \");", 0)
+Actual:   Tuple ("#include \"arduino_secrets.h\"\nchar c = '\"'; Ser"···, 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 104
+   at InvokeStub_T0823kMcuTests.Harmloser_code_bleibt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden Trendo.Core.Tests.T0823kMcuTests.Harmloser_code_bleibt(code: "String s = \"{\\\"token\\\":\\\"%s\\\"}\";") [< 1 ms]
+[xUnit.net 00:00:02.13]     Trendo.Core.Tests.T0823kMcuTests.Servo_nimmt_pwm_an_d9_und_d10(board: "nano") [FAIL]
+[xUnit.net 00:00:02.13]       Servo belegt unnötig einen PWM-Pin
+[xUnit.net 00:00:02.13]       Stack Trace:
+[xUnit.net 00:00:02.13]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(17,0): at Trendo.Core.Tests.T0823kMcuTests.Servo_nimmt_pwm_an_d9_und_d10(String board)
+[xUnit.net 00:00:02.13]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.13]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.13]     Trendo.Core.Tests.T0823kMcuTests.Servo_nimmt_pwm_an_d9_und_d10(board: "uno") [FAIL]
+[xUnit.net 00:00:02.13]       Servo belegt unnötig einen PWM-Pin
+[xUnit.net 00:00:02.13]       Stack Trace:
+[xUnit.net 00:00:02.13]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(17,0): at Trendo.Core.Tests.T0823kMcuTests.Servo_nimmt_pwm_an_d9_und_d10(String board)
+[xUnit.net 00:00:02.13]            at InvokeStub_T0823kMcuTests.Servo_nimmt_pwm_an_d9_und_d10(Object, Span`1)
+[xUnit.net 00:00:02.13]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.14]     Trendo.Core.Tests.T0823kMcuTests.Programm_das_nicht_startet_wird_verstaendlich_gemeldet [FAIL]
+[xUnit.net 00:00:02.14]       Assert.Throws() Failure: Exception type was not an exact match
+[xUnit.net 00:00:02.14]       Expected: typeof(System.InvalidOperationException)
+[xUnit.net 00:00:02.14]       Actual:   typeof(System.ComponentModel.Win32Exception)
+[xUnit.net 00:00:02.14]       ---- System.ComponentModel.Win32Exception : An error occurred trying to start process 'C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-40860-6b1702e9\t0823k-5lz3mrpu.1gq\arduino-cli.exe' with working directory 'C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-40860-6b1702e9\t0823k-5lz3mrpu.1gq'. The specified executable is not a valid application for this OS platform.
+[xUnit.net 00:00:02.14]       Stack Trace:
+[xUnit.net 00:00:02.14]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(176,0): at Trendo.Core.Tests.T0823kMcuTests.Programm_das_nicht_startet_wird_verstaendlich_gemeldet()
+[xUnit.net 00:00:02.14]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:02.14]         ----- Inner Stack Trace -----
+[xUnit.net 00:00:02.14]            at System.Diagnostics.Process.StartWithCreateProcess(ProcessStartInfo startInfo)
+[xUnit.net 00:00:02.14]            at System.Diagnostics.Process.Start(ProcessStartInfo startInfo)
+[xUnit.net 00:00:02.14]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.Core\Technik\Mcu\McuCli.cs(28,0): at Trendo.Core.Technik.Mcu.ArduinoCli.LaufAsync(IReadOnlyList`1 args, TimeSpan zeit, Action`1 zeile, CancellationToken ct)
+[xUnit.net 00:00:02.15]     Trendo.Core.Tests.T0823kMcuTests.Servo_dimmbare_leds_weichen_d9_und_d10_aus [FAIL]
+[xUnit.net 00:00:02.15]       Assert.Equal() Failure: Collections differ
+[xUnit.net 00:00:02.15]                                                               ↓ (pos 0)
+[xUnit.net 00:00:02.15]       Expected: <generated>                                  ["D3", "D5", "D6", "D11"]
+[xUnit.net 00:00:02.15]       Actual:   IListSkipTakeSelectIterator<McuTeil, string> ["D5", "D6", "D9", "D10"]
+[xUnit.net 00:00:02.16]                                                               ↑ (pos 0)
+[xUnit.net 00:00:02.16]       Stack Trace:
+[xUnit.net 00:00:02.16]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(26,0): at Trendo.Core.Tests.T0823kMcuTests.Servo_dimmbare_leds_weichen_d9_und_d10_aus()
+[xUnit.net 00:00:02.16]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.16]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.17]     Trendo.Core.Tests.T0823kMcuTests.Loeschfehler_verdeckt_das_ergebnis_nicht_und_wird_spaeter_aufgeraeumt [FAIL]
+[xUnit.net 00:00:02.17]       System.IO.IOException : The process cannot access the file 'halt.bin' because it is being used by another process.
+[xUnit.net 00:00:02.17]       Stack Trace:
+[xUnit.net 00:00:02.17]            at System.IO.FileSystem.RemoveDirectoryRecursive(String fullPath, WIN32_FIND_DATA& findData, Boolean topLevel)
+[xUnit.net 00:00:02.17]            at System.IO.FileSystem.RemoveDirectory(String fullPath, Boolean recursive)
+[xUnit.net 00:00:02.17]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.Core\Technik\Mcu\McuCli.cs(108,0): at Trendo.Core.Technik.Mcu.McuCli.BauenAsync[T](IMcuSystem sys, McuProjekt p, String name, IReadOnlyDictionary`2 geheim, String temp, Func`3 danach)
+[xUnit.net 00:00:02.17]            at Trendo.Core.Technik.Mcu.McuCli.BauenAsync[T](IMcuSystem sys, McuProjekt p, String name, IReadOnlyDictionary`2 geheim, String temp, Func`3 danach)
+[xUnit.net 00:00:02.17]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(149,0): at Trendo.Core.Tests.T0823kMcuTests.Loeschfehler_verdeckt_das_ergebnis_nicht_und_wird_spaeter_aufgeraeumt()
+[xUnit.net 00:00:02.17]         --- End of stack trace from previous location ---
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Servo_nimmt_pwm_an_d9_und_d10(board: "nano") [12 ms]
+  Fehlermeldung:
+   Servo belegt unnötig einen PWM-Pin
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Servo_nimmt_pwm_an_d9_und_d10(String board) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 17
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Servo_nimmt_pwm_an_d9_und_d10(board: "uno") [< 1 ms]
+  Fehlermeldung:
+   Servo belegt unnötig einen PWM-Pin
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Servo_nimmt_pwm_an_d9_und_d10(String board) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 17
+   at InvokeStub_T0823kMcuTests.Servo_nimmt_pwm_an_d9_und_d10(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Programm_das_nicht_startet_wird_verstaendlich_gemeldet [37 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.InvalidOperationException)
+Actual:   typeof(System.ComponentModel.Win32Exception)
+---- System.ComponentModel.Win32Exception : An error occurred trying to start process 'C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-40860-6b1702e9\t0823k-5lz3mrpu.1gq\arduino-cli.exe' with working directory 'C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-40860-6b1702e9\t0823k-5lz3mrpu.1gq'. The specified executable is not a valid application for this OS platform.
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Programm_das_nicht_startet_wird_verstaendlich_gemeldet() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 176
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at System.Diagnostics.Process.StartWithCreateProcess(ProcessStartInfo startInfo)
+   at System.Diagnostics.Process.Start(ProcessStartInfo startInfo)
+   at Trendo.Core.Technik.Mcu.ArduinoCli.LaufAsync(IReadOnlyList`1 args, TimeSpan zeit, Action`1 zeile, CancellationToken ct) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.Core\Technik\Mcu\McuCli.cs:line 28
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Servo_dimmbare_leds_weichen_d9_und_d10_aus [16 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+                                                        ↓ (pos 0)
+Expected: <generated>                                  ["D3", "D5", "D6", "D11"]
+Actual:   IListSkipTakeSelectIterator<McuTeil, string> ["D5", "D6", "D9", "D10"]
+                                                        ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Servo_dimmbare_leds_weichen_d9_und_d10_aus() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 26
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Loeschfehler_verdeckt_das_ergebnis_nicht_und_wird_spaeter_aufgeraeumt [13 ms]
+  Fehlermeldung:
+   System.IO.IOException : The process cannot access the file 'halt.bin' because it is being used by another process.
+  Stapelverfolgung:
+     at System.IO.FileSystem.RemoveDirectoryRecursive(String fullPath, WIN32_FIND_DATA& findData, Boolean topLevel)
+   at System.IO.FileSystem.RemoveDirectory(String fullPath, Boolean recursive)
+   at Trendo.Core.Technik.Mcu.McuCli.BauenAsync[T](IMcuSystem sys, McuProjekt p, String name, IReadOnlyDictionary`2 geheim, String temp, Func`3 danach) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.Core\Technik\Mcu\McuCli.cs:line 108
+   at Trendo.Core.Technik.Mcu.McuCli.BauenAsync[T](IMcuSystem sys, McuProjekt p, String name, IReadOnlyDictionary`2 geheim, String temp, Func`3 danach)
+   at Trendo.Core.Tests.T0823kMcuTests.Loeschfehler_verdeckt_das_ergebnis_nicht_und_wird_spaeter_aufgeraeumt() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 149
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:06.41]     Trendo.Core.Tests.T0823kMcuTests.Erkennung_bleibt_schnell_und_stuerzt_nie_ab [FAIL]
+[xUnit.net 00:00:06.41]       System.Text.RegularExpressions.RegexMatchTimeoutException : The Regex engine has timed out while trying to match a pattern to an input string. This can occur for many reasons, including very large inputs or excessive backtracking caused by nested quantifiers, back-references and other factors.
+[xUnit.net 00:00:06.41]       Stack Trace:
+[xUnit.net 00:00:06.41]            at System.Text.RegularExpressions.RegexRunner.<CheckTimeout>g__ThrowRegexTimeout|25_0()
+[xUnit.net 00:00:06.41]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.Core\obj\Release\net10.0\System.Text.RegularExpressions.Generator\System.Text.RegularExpressions.Generator.RegexGenerator\RegexGenerator.g.cs(72194,0): at System.Text.RegularExpressions.Generated.<RegexGenerator_g>FFCF5E8350EBC8EABB4E15FE43F5EF8B0F30890300064F307DE6E1B53D4CEEFCC__Kommentar_190.RunnerFactory.Runner.TryMatchAtCurrentPosition(ReadOnlySpan`1 inputSpan)
+[xUnit.net 00:00:06.41]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.Core\obj\Release\net10.0\System.Text.RegularExpressions.Generator\System.Text.RegularExpressions.Generator.RegexGenerator\RegexGenerator.g.cs(71500,0): at System.Text.RegularExpressions.Generated.<RegexGenerator_g>FFCF5E8350EBC8EABB4E15FE43F5EF8B0F30890300064F307DE6E1B53D4CEEFCC__Kommentar_190.RunnerFactory.Runner.Scan(ReadOnlySpan`1 inputSpan)
+[xUnit.net 00:00:06.41]            at System.Text.RegularExpressions.Regex.ScanInternal(RegexRunnerMode mode, Boolean reuseMatchObject, String input, Int32 beginning, RegexRunner runner, ReadOnlySpan`1 span, Boolean returnNullIfReuseMatchObject)
+[xUnit.net 00:00:06.41]            at System.Text.RegularExpressions.Regex.RunAllMatchesWithCallback[TState](String inputString, ReadOnlySpan`1 inputSpan, Int32 startat, TState& state, MatchCallback`1 callback, RegexRunnerMode mode, Boolean reuseMatchObject)
+[xUnit.net 00:00:06.41]            at System.Text.RegularExpressions.Regex.RunAllMatchesWithCallback[TState](String input, Int32 startat, TState& state, MatchCallback`1 callback, RegexRunnerMode mode, Boolean reuseMatchObject)
+[xUnit.net 00:00:06.41]            at System.Text.RegularExpressions.Regex.Replace(MatchEvaluator evaluator, Regex regex, String input, Int32 count, Int32 startat)
+[xUnit.net 00:00:06.41]            at System.Text.RegularExpressions.Regex.Replace(String input, MatchEvaluator evaluator)
+[xUnit.net 00:00:06.41]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.Core\Technik\Mcu\McuDateien.cs(53,0): at Trendo.Core.Technik.Mcu.McuGeheim.Saeubern(String code)
+[xUnit.net 00:00:06.41]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(117,0): at Trendo.Core.Tests.T0823kMcuTests.Erkennung_bleibt_schnell_und_stuerzt_nie_ab()
+[xUnit.net 00:00:06.41]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:06.41]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Erkennung_bleibt_schnell_und_stuerzt_nie_ab [4 s]
+  Fehlermeldung:
+   System.Text.RegularExpressions.RegexMatchTimeoutException : The Regex engine has timed out while trying to match a pattern to an input string. This can occur for many reasons, including very large inputs or excessive backtracking caused by nested quantifiers, back-references and other factors.
+  Stapelverfolgung:
+     at System.Text.RegularExpressions.RegexRunner.<CheckTimeout>g__ThrowRegexTimeout|25_0()
+   at System.Text.RegularExpressions.Generated.<RegexGenerator_g>FFCF5E8350EBC8EABB4E15FE43F5EF8B0F30890300064F307DE6E1B53D4CEEFCC__Kommentar_190.RunnerFactory.Runner.TryMatchAtCurrentPosition(ReadOnlySpan`1 inputSpan) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.Core\obj\Release\net10.0\System.Text.RegularExpressions.Generator\System.Text.RegularExpressions.Generator.RegexGenerator\RegexGenerator.g.cs:line 72194
+   at System.Text.RegularExpressions.Generated.<RegexGenerator_g>FFCF5E8350EBC8EABB4E15FE43F5EF8B0F30890300064F307DE6E1B53D4CEEFCC__Kommentar_190.RunnerFactory.Runner.Scan(ReadOnlySpan`1 inputSpan) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.Core\obj\Release\net10.0\System.Text.RegularExpressions.Generator\System.Text.RegularExpressions.Generator.RegexGenerator\RegexGenerator.g.cs:line 71500
+   at System.Text.RegularExpressions.Regex.ScanInternal(RegexRunnerMode mode, Boolean reuseMatchObject, String input, Int32 beginning, RegexRunner runner, ReadOnlySpan`1 span, Boolean returnNullIfReuseMatchObject)
+   at System.Text.RegularExpressions.Regex.RunAllMatchesWithCallback[TState](String inputString, ReadOnlySpan`1 inputSpan, Int32 startat, TState& state, MatchCallback`1 callback, RegexRunnerMode mode, Boolean reuseMatchObject)
+   at System.Text.RegularExpressions.Regex.RunAllMatchesWithCallback[TState](String input, Int32 startat, TState& state, MatchCallback`1 callback, RegexRunnerMode mode, Boolean reuseMatchObject)
+   at System.Text.RegularExpressions.Regex.Replace(MatchEvaluator evaluator, Regex regex, String input, Int32 count, Int32 startat)
+   at System.Text.RegularExpressions.Regex.Replace(String input, MatchEvaluator evaluator)
+   at Trendo.Core.Technik.Mcu.McuGeheim.Saeubern(String code) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\src\Trendo.Core\Technik\Mcu\McuDateien.cs:line 53
+   at Trendo.Core.Tests.T0823kMcuTests.Erkennung_bleibt_schnell_und_stuerzt_nie_ab() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 117
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:06.41]     Trendo.Core.Tests.T0823kMcuTests.Servo_am_pico_nennt_die_bibliothek [FAIL]
+[xUnit.net 00:00:06.41]       Assert.Equal() Failure: Collections differ
+[xUnit.net 00:00:06.41]                              ↓ (pos 0)
+[xUnit.net 00:00:06.41]       Expected: <generated> ["Servo"]
+[xUnit.net 00:00:06.41]       Actual:   string[]    []
+[xUnit.net 00:00:06.41]       Stack Trace:
+[xUnit.net 00:00:06.41]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(31,0): at Trendo.Core.Tests.T0823kMcuTests.Servo_am_pico_nennt_die_bibliothek()
+[xUnit.net 00:00:06.41]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:00:06.41]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:06.41]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:06.43]     Trendo.Core.Tests.T0823kMcuTests.Vorhandene_zugangsdatei_bleibt_beim_export [FAIL]
+[xUnit.net 00:00:06.43]       Assert.DoesNotContain() Failure: Item found in collection
+[xUnit.net 00:00:06.43]                                                                                                                                      ↓ (pos 2)
+[xUnit.net 00:00:06.43]       Collection: ["C:\\Users\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+[xUnit.net 00:00:06.43]       Found:      "C:\\Users\<user>\\AppData\\Local\\Temp\\trendo-tes"···
+[xUnit.net 00:00:06.43]       Stack Trace:
+[xUnit.net 00:00:06.43]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(135,0): at Trendo.Core.Tests.T0823kMcuTests.Vorhandene_zugangsdatei_bleibt_beim_export()
+[xUnit.net 00:00:06.43]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:00:06.43]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:06.43]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:06.43]     Trendo.Core.Tests.T0823kMcuTests.Eigene_define_zeile_ueberschreibt_die_werte_nicht [FAIL]
+[xUnit.net 00:00:06.43]       Assert.DoesNotContain() Failure: Sub-string found
+[xUnit.net 00:00:06.43]                                        ↓ (pos 29)
+[xUnit.net 00:00:06.43]       String: ···""arduino_secrets.h"\n#define SECRET_PASS ""···
+[xUnit.net 00:00:06.43]       Found:  "#define SECRET_PASS"
+[xUnit.net 00:00:06.43]       Stack Trace:
+[xUnit.net 00:00:06.43]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs(110,0): at Trendo.Core.Tests.T0823kMcuTests.Eigene_define_zeile_ueberschreibt_die_werte_nicht()
+[xUnit.net 00:00:06.43]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:00:06.43]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:06.43]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:06.44]   Finished:    Trendo.Core.Tests
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Servo_am_pico_nennt_die_bibliothek [1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+                       ↓ (pos 0)
+Expected: <generated> ["Servo"]
+Actual:   string[]    []
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Servo_am_pico_nennt_die_bibliothek() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 31
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Vorhandene_zugangsdatei_bleibt_beim_export [18 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Item found in collection
+                                                                                                                               ↓ (pos 2)
+Collection: ["C:\\Users\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+Found:      "C:\\Users\<user>\\AppData\\Local\\Temp\\trendo-tes"···
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Vorhandene_zugangsdatei_bleibt_beim_export() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 135
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823kMcuTests.Eigene_define_zeile_ueberschreibt_die_werte_nicht [< 1 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                 ↓ (pos 29)
+String: ···""arduino_secrets.h"\n#define SECRET_PASS ""···
+Found:  "#define SECRET_PASS"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kMcuTests.Eigene_define_zeile_ueberschreibt_die_werte_nicht() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kMcuTests.cs:line 110
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 72
+     Bestanden: 14
+     Nicht bestanden: 58
+ Gesamtzeit: 8,4714 Sekunden

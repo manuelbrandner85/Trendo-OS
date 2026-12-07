@@ -53,7 +53,7 @@ public static partial class Mcu
         new("taster", "Taster", [("Signal", Ein | PinKann.PullUp)], 0, 0, "Zwischen Pin und GND, der interne Pull-up hält den Pin auf High."),
         new("poti", "Drehregler (Poti)", [("Signal", PinKann.Analog)], 0, 0, "Außen an Boardspannung und GND, Mitte an den Pin."),
         new("analog", "Analoger Sensor", [("Signal", PinKann.Analog)], 0, 0, "Die Ausgangsspannung darf nicht über der Boardspannung liegen."),
-        new("servo", "Servo", [("Signal", Aus | PinKann.Pwm)], 1, 0, "Strom für den Motor aus eigener 5-V-Quelle, GND verbinden."),
+        new("servo", "Servo", [("Signal", Aus)], 1, 0, "Jeder digitale Pin passt, PWM-Pins bleiben so frei. Strom für den Motor aus eigener 5-V-Quelle, GND verbinden."),
         new("summer", "Summer", [("Signal", Aus)], 10, 0, "Kleiner passiver Summer mit Widerstand. Strom im Datenblatt nachsehen."),
         new("relais", "Relaismodul", [("Signal", Aus)], 5, 0, "Nur Module mit Treiberstufe. 230 V anschließen darf nur eine Elektrofachkraft."),
         new("ultraschall", "Ultraschall-Sensor (5 V)", [("Trigger", Aus), ("Echo", Ein)], 1, 5, "Der Echo-Ausgang liefert 5 V."),
@@ -139,9 +139,12 @@ public static partial class Mcu
             if (l.Any(x => (x.K & Bus) == 0) || l.Select(x => x.K).Distinct().Count() > 1) r.Add(new(true, $"{id} ist doppelt belegt: {string.Join(" und ", l.Select(x => $"{x.T.Name} ({x.Rolle})"))}.", id, l[0].T.Id));
         foreach (var g in p.Teile.Where(t => t.Art == "i2c" && t.Adresse.Length > 0).GroupBy(t => t.Adresse.ToLowerInvariant()).Where(g => g.Count() > 1)) r.Add(new(true, $"Gleiche I2C-Adresse {g.Key}: {string.Join(" und ", g.Select(t => t.Name))}."));
         if (summe > b.SummeMa + 0.05) r.Add(new(true, $"Zusammen {summe.ToString("0.#", De)} mA. {b.SummeText}."));
+        if (ServoStoert(p)) foreach (var t in p.Teile.Where(t => t.Art == "led-dimmbar" && t.Pins.GetValueOrDefault("Signal") is "D9" or "D10")) r.Add(new(false, $"{t.Name}: Die Servo-Bibliothek schaltet PWM an D9 und D10 ab, dimmen geht dort nicht. Nimm D3, D5, D6 oder D11.", t.Pins["Signal"], t.Id));
         if (p.Wlan && !b.Wlan) r.Add(new(true, $"Das {b.Name} hat kein WLAN."));
         return [.. r.OrderByDescending(x => x.Fehler)];
     }
+    /// <summary>Servo.h belegt auf ATmega328P-Boards Timer 1, damit fällt PWM an D9 und D10 aus, egal an welchem Pin der Servo hängt (Arduino-Doku „Servo“).</summary>
+    static bool ServoStoert(McuProjekt p) => p.Board is "uno" or "nano" && p.Teile.Any(t => t.Art == "servo");
     static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
 
     /// <summary>Passenden freien Pin suchen: erst ohne Warnung, dann mit. Bus-Pins bleiben frei, solange es andere gibt. null = keiner frei.</summary>
@@ -151,7 +154,7 @@ public static partial class Mcu
         if ((k & Bus) != 0) return b.Pins.First(x => (x.Kann & k) != 0).Id;
         var weg = p.Teile.SelectMany(t => t.Pins.Values).ToHashSet();
         return b.Pins.Where(x => x.Sperre.Length == 0 && (x.Kann & k) == k && !weg.Contains(x.Id))
-            .OrderBy(x => x.Warnung.Length > 0 ? 1 : 0).ThenBy(x => (x.Kann & Bus) != 0 ? 1 : 0).ThenBy(x => (k & PinKann.Analog) != 0 ? x.Adc2 ? 1 : 0 : (x.Kann & PinKann.Analog) != 0 && b.Volt > 4 ? 1 : 0).ThenBy(x => (k & PinKann.Pwm) == 0 && (x.Kann & PinKann.Pwm) != 0 ? 1 : 0)
+            .OrderBy(x => (k & PinKann.Pwm) != 0 && x.Id is "D9" or "D10" && ServoStoert(p) ? 1 : 0).ThenBy(x => x.Warnung.Length > 0 ? 1 : 0).ThenBy(x => (x.Kann & Bus) != 0 ? 1 : 0).ThenBy(x => (k & PinKann.Analog) != 0 ? x.Adc2 ? 1 : 0 : (x.Kann & PinKann.Analog) != 0 && b.Volt > 4 ? 1 : 0).ThenBy(x => (k & PinKann.Pwm) == 0 && (x.Kann & PinKann.Pwm) != 0 ? 1 : 0)
             .ThenBy(x => int.TryParse(x.Code, out var n) ? n : 100).FirstOrDefault()?.Id;
     }
 
@@ -211,12 +214,12 @@ public static partial class Mcu
         return string.Concat(inc.Select(x => $"#include <{x}>\n")) + (inc.Count > 0 ? "\n" : "") + kopf + $"\nvoid setup() {{\n  Serial.begin({p.Baud.ToString(CultureInfo.InvariantCulture)});\n{setup}}}\n\nvoid loop() {{\n{loop}  delay(100);\n}}\n";
     }
 
-    /// <summary>Bibliotheken, die der erzeugte Sketch zusätzlich braucht (beim Pico ist Servo im Board-Paket).</summary>
-    public static IEnumerable<string> Noetig(McuProjekt p) => p.Teile.Any(t => t.Art == "servo") ? p.Board switch { "esp32" => ["ESP32Servo"], "pico" => [], _ => ["Servo"] } : [];
+    /// <summary>Bibliotheken, die der erzeugte Sketch zusätzlich braucht (Servo liegt keinem der Board-Pakete bei, auch nicht dem Pico-Paket arduino:mbed_rp2040; das Arduino-Verzeichnis nennt „Servo“ 1.3.0 auch dafür).</summary>
+    public static IEnumerable<string> Noetig(McuProjekt p) => p.Teile.Any(t => t.Art == "servo") ? p.Board switch { "esp32" => ["ESP32Servo"], _ => ["Servo"] } : [];
 
     public static readonly (string Name, string Wozu)[] BibliothekListe =
     [
-        ("Servo", "Servos am Uno und Nano"), ("ESP32Servo", "Servos am ESP32"), ("Adafruit NeoPixel", "Farb-LED-Streifen"), ("DHT sensor library", "Temperatur und Feuchte (DHT11, DHT22)"),
+        ("Servo", "Servos am Uno, Nano und Pico"), ("ESP32Servo", "Servos am ESP32"), ("Adafruit NeoPixel", "Farb-LED-Streifen"), ("DHT sensor library", "Temperatur und Feuchte (DHT11, DHT22)"),
         ("LiquidCrystal I2C", "Textdisplay über I2C"), ("Adafruit SSD1306", "Kleines OLED-Display"), ("OneWire", "Sensoren mit einer Datenleitung"), ("DallasTemperature", "Temperatur (DS18B20)"), ("PubSubClient", "MQTT-Nachrichten"),
     ];
 

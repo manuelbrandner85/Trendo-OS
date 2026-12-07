@@ -72,7 +72,7 @@ public partial class MainWindow
 
     public void ReEinlesen(ProgramDocument d, string file)
     {
-        var text = File.ReadAllText(file); var (neu, weg) = ReAendern(d, "Räume eingelesen", b => { b.Ansicht = "raum"; return Renovieren.AufmassEinlesen(b, text); });
+        var text = GtTextDatei(file, [".csv", ".txt"], 2_000_000); var (neu, weg) = ReAendern(d, "Räume eingelesen", b => { b.Ansicht = "raum"; return Renovieren.AufmassEinlesen(b, text); });
         _progMsg[RenoKey] = (neu == 1 ? "1 Raum übernommen." : $"{neu} Räume übernommen.") + HausWeg(weg);
     }
     async Task RePickCsv(ProgramDocument d) { if (await PickMediaFile("re-csv", "Räume (CSV)", ["*.csv", "*.txt"]) is { } f) ProgramRun(RenoKey, () => ReEinlesen(d, f)); }

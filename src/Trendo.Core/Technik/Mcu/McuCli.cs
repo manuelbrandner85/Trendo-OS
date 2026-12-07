@@ -7,7 +7,11 @@ namespace Trendo.Core.Technik.Mcu;
 
 public sealed record CliAntwort(int Code, string Aus, string Fehler);
 public sealed record McuAnschluss(string Port, string Board, string Fqbn);
-public sealed record McuBau(bool Ok, string Meldung, long Flash, long FlashMax, long Ram, long RamMax, List<string> Fehler);
+public sealed record McuBau(bool Ok, string Meldung, long Flash, long FlashMax, long Ram, long RamMax, List<string> Fehler)
+{
+    /// <summary>Satz, wenn der Arbeitsordner nach dem Lauf nicht ganz weg ist; sonst leer.</summary>
+    public string Rest { get; init; } = "";
+}
 
 /// <summary>Zugang zu arduino-cli. Tests setzen einen Ersatz ein; echte Boards und Ports berührt nur die Person.</summary>
 public interface IMcuSystem
@@ -18,6 +22,8 @@ public interface IMcuSystem
 /// <summary>arduino-cli (GPL-3.0) als getrenntes Programm. Eigener Datenordner, keine Nutzungsdaten, nie mit Shell.</summary>
 public sealed class ArduinoCli(string exe, string daten) : IMcuSystem
 {
+    public const string StartFehler = "arduino-cli ließ sich nicht starten. Vielleicht ist die Datei beschädigt oder ein Virenschutz hält sie auf. Richte es mit „arduino-cli einrichten …“ neu ein.";
+
     public async Task<CliAntwort> LaufAsync(IReadOnlyList<string> args, TimeSpan zeit, Action<string>? zeile = null, CancellationToken ct = default)
     {
         Directory.CreateDirectory(daten);
@@ -25,17 +31,14 @@ public sealed class ArduinoCli(string exe, string daten) : IMcuSystem
         foreach (var a in args) psi.ArgumentList.Add(a);
         psi.Environment["ARDUINO_DIRECTORIES_DATA"] = Path.Combine(daten, "data"); psi.Environment["ARDUINO_DIRECTORIES_DOWNLOADS"] = Path.Combine(daten, "staging"); psi.Environment["ARDUINO_DIRECTORIES_USER"] = Path.Combine(daten, "user");
         psi.Environment["ARDUINO_BUILD_CACHE_PATH"] = Path.Combine(daten, "cache"); psi.Environment["ARDUINO_METRICS_ENABLED"] = "false"; psi.Environment["ARDUINO_UPDATER_ENABLE_NOTIFICATION"] = "false";
-        using var p = Process.Start(psi) ?? throw new InvalidOperationException("arduino-cli ließ sich nicht starten.");
+        Process? start;
+        try { start = Process.Start(psi); }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or PlatformNotSupportedException) { throw new InvalidOperationException(StartFehler, e); }
+        using var p = start ?? throw new InvalidOperationException(StartFehler);
         using var ende = CancellationTokenSource.CreateLinkedTokenSource(ct); ende.CancelAfter(zeit);
-        async Task<string> Lies(StreamReader r, bool melden)
-        {
-            var sb = new StringBuilder();
-            while (await r.ReadLineAsync(ende.Token) is { } l) { if (sb.Length < 4_000_000) sb.Append(l).Append('\n'); if (melden) zeile?.Invoke(l); }
-            return sb.ToString();
-        }
         try
         {
-            var aus = Lies(p.StandardOutput, true); var err = Lies(p.StandardError, false);
+            var aus = McuCli.LiesAsync(p.StandardOutput, zeile, ende.Token); var err = McuCli.LiesAsync(p.StandardError, null, ende.Token);
             await Task.WhenAll(aus, err); await p.WaitForExitAsync(ende.Token);
             return new(p.ExitCode, await aus, await err);
         }
@@ -51,6 +54,28 @@ public sealed class ArduinoCli(string exe, string daten) : IMcuSystem
 /// <summary>T-0823b: Aufrufe von arduino-cli 1.6 bauen und Antworten lesen. Doku: docs.arduino.cc/arduino-cli, Abruf 07.12.2026.</summary>
 public static class McuCli
 {
+    public const int MaxZeile = 1000;
+
+    /// <summary>Ausgabe in Blöcken lesen. Ohne <paramref name="zeile"/> bis 4 Mio. Zeichen sammeln; mit (serieller Monitor) nur die letzten Zeichen behalten und jede Zeile melden,
+    /// nach <see cref="MaxZeile"/> Zeichen auch ohne Zeilenende – ein Board, das nie umbricht, füllt sonst den Speicher.</summary>
+    public static async Task<string> LiesAsync(TextReader r, Action<string>? zeile, CancellationToken ct = default)
+    {
+        var sb = new StringBuilder(); var l = new StringBuilder(); var block = new char[4096]; var cr = false; int n;
+        while ((n = await r.ReadAsync(block.AsMemory(), ct)) > 0)
+        {
+            if (zeile is null) { sb.Append(block, 0, Math.Min(n, Math.Max(0, 4_000_000 - sb.Length))); continue; }
+            sb.Append(block, 0, n); if (sb.Length > 8192) sb.Remove(0, sb.Length - 4096);
+            for (var i = 0; i < n; i++)
+            {
+                var c = block[i]; if (c == '\n' && cr) { cr = false; continue; }
+                cr = c == '\r'; if (c is not ('\r' or '\n')) l.Append(c);
+                if (c is '\r' or '\n' || l.Length >= MaxZeile) { zeile(l.ToString()); l.Clear(); }
+            }
+        }
+        if (l.Length > 0) zeile!(l.ToString());
+        return sb.ToString();
+    }
+
     static List<string> Mit(McuBoard b, params string[] a) { return b.PaketUrl.Length > 0 ? ["--additional-urls", b.PaketUrl, .. a] : [.. a]; }
     public static List<string> Uebersetzen(McuBoard b, string ordner, string bau) => Mit(b, "compile", "--fqbn", b.Fqbn, "--build-path", bau, "--json", ordner);
     public static List<string> Hochladen(McuBoard b, string ordner, string bau, string port) => Mit(b, "upload", "--fqbn", b.Fqbn, "--port", Port(port), "--input-dir", bau, ordner);
@@ -94,17 +119,73 @@ public static class McuCli
 
     public static string Kurz(string s) { s = string.Join(' ', (s ?? "").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)); return s.Length > 300 ? s[..300] + " …" : s; }
 
-    /// <summary>Sketch in einem eigenen Arbeitsordner übersetzen und auf Wunsch mit dem fertigen Programm weitermachen (hochladen). Der Ordner samt Zugangsdaten wird immer gelöscht.</summary>
+    /// <summary>Sketch in einem eigenen Arbeitsordner übersetzen und auf Wunsch mit dem fertigen Programm weitermachen (hochladen). Der Ordner samt Zugangsdaten wird danach gelöscht; klappt das nicht, steht es in <see cref="McuBau.Rest"/>.</summary>
     public static async Task<(McuBau Bau, T? Danach)> BauenAsync<T>(IMcuSystem sys, McuProjekt p, string name, IReadOnlyDictionary<string, string> geheim, string temp, Func<string, string, Task<T>>? danach = null)
     {
+        AltesAufraeumen(temp); McuBau? r = null; T? ergebnis = default; var rest = "";
         var b = McuBoards.Von(p.Board); var wurzel = Path.Combine(temp, "trendo-mcu-" + Guid.NewGuid().ToString("N")[..12]); string ordner = Path.Combine(wurzel, name), bau = Path.Combine(wurzel, "bau");
-        Directory.CreateDirectory(ordner); Directory.CreateDirectory(bau);
+        lock (Aktiv) Aktiv.Add(wurzel);
         try
         {
+            Directory.CreateDirectory(wurzel); File.WriteAllText(Path.Combine(wurzel, Marke), new JsonObject { ["kennung"] = Kennung, ["ordner"] = Path.GetFileName(wurzel), ["pid"] = Environment.ProcessId, ["start"] = Startzeit(Environment.ProcessId) }.ToJsonString());
+            Directory.CreateDirectory(ordner); Directory.CreateDirectory(bau);
             foreach (var (n, inhalt) in Mcu.Ordner(p, name).Where(x => x.Name != Mcu.ProjektDatei)) File.WriteAllText(Path.Combine(ordner, n), n == McuGeheim.Datei ? McuGeheim.Inhalt(geheim) : inhalt, new UTF8Encoding(false));
-            var r = BauLesen(await sys.LaufAsync(Uebersetzen(b, ordner, bau), TimeSpan.FromMinutes(10)), ordner); r = r with { Fehler = [.. r.Fehler.Select(x => McuGeheim.Schwaerzen(x, geheim.Values))] };
-            return (r, r.Ok && danach is not null ? await danach(ordner, bau) : default);
+            r = BauLesen(await sys.LaufAsync(Uebersetzen(b, ordner, bau), TimeSpan.FromMinutes(10)), ordner); r = r with { Fehler = [.. r.Fehler.Select(x => McuGeheim.Schwaerzen(x, geheim.Values))] };
+            if (r.Ok && danach is not null) ergebnis = await danach(ordner, bau);
         }
-        finally { Directory.Delete(wurzel, true); }
+        finally
+        {
+            // Ein Löschfehler darf weder das Ergebnis noch einen echten Fehler verdecken
+            for (var i = 0; i < 5 && !Loeschen(wurzel); i++) await Task.Delay(150);
+            if (Directory.Exists(wurzel)) rest = (File.Exists(Path.Combine(ordner, McuGeheim.Datei)) ? " Achtung: Der Arbeitsordner mit deinen Zugangsdaten ist gerade gesperrt" : " Der Arbeitsordner ist gerade gesperrt") + " und liegt noch im Temp-Ordner. Trendo löscht ihn beim nächsten Übersetzen.";
+            lock (Aktiv) Aktiv.Remove(wurzel);
+        }
+        return (r! with { Rest = rest }, ergebnis);
+    }
+
+    // ---------------- Arbeitsordner aufräumen ----------------
+
+    const string Marke = "trendo-arbeitsordner.json", Kennung = "trendo-mcu-arbeitsordner";
+    static readonly HashSet<string> Aktiv = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Startzeit eines laufenden Prozesses, 0 = läuft nicht, -1 = nicht lesbar.</summary>
+    static long Startzeit(int pid)
+    {
+        try { using var p = Process.GetProcessById(pid); return p.StartTime.ToUniversalTime().Ticks; }
+        catch (ArgumentException) { return 0; }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException) { return -1; }
+    }
+
+    /// <summary>Zugangsdaten zuerst, die Marke zuletzt: Bleibt etwas liegen, erkennt Trendo den Ordner später wieder als eigenen.</summary>
+    static bool Loeschen(string wurzel)
+    {
+        try
+        {
+            if (!Directory.Exists(wurzel)) return true;
+            foreach (var f in Directory.EnumerateDirectories(wurzel).Select(d => Path.Combine(d, McuGeheim.Datei)).Where(File.Exists)) File.Delete(f);
+            foreach (var d in Directory.EnumerateDirectories(wurzel)) Directory.Delete(d, true);
+            Directory.Delete(wurzel, true); return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>Liegen gebliebene eigene Arbeitsordner löschen: nur mit passendem Namen und gültiger Marke, keine Verknüpfungen, und nur wenn das Trendo, das sie angelegt hat, nicht mehr damit arbeitet.</summary>
+    public static int AltesAufraeumen(string temp)
+    {
+        var n = 0;
+        foreach (var d in Directory.Exists(temp) ? Directory.GetDirectories(temp, "trendo-mcu-*") : [])
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(d), @"^trendo-mcu-[0-9a-f]{12}\z")) continue;
+            lock (Aktiv) if (Aktiv.Contains(d)) continue;
+            try
+            {
+                var f = new FileInfo(Path.Combine(d, Marke)); if ((File.GetAttributes(d) & FileAttributes.ReparsePoint) != 0 || !f.Exists || f.Length > 1000 || (f.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+                if (Parse(File.ReadAllText(f.FullName)) is not JsonObject o || o["kennung"]?.ToString() != Kennung || o["ordner"]?.ToString() != Path.GetFileName(d) || !int.TryParse(o["pid"]?.ToString(), out var pid) || !long.TryParse(o["start"]?.ToString(), out var start)) continue;
+                if (pid != Environment.ProcessId && Startzeit(pid) is var jetzt && (jetzt == -1 || jetzt != 0 && (start <= 0 || jetzt == start))) continue; // läuft noch oder nicht sicher
+                if (Loeschen(d)) n++;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; /* gerade gesperrt: beim nächsten Mal */ }
+        }
+        return n;
     }
 }

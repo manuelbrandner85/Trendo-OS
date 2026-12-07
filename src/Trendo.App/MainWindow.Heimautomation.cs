@@ -76,7 +76,7 @@ public partial class MainWindow
         {
             var r = await netz.SchaltenAsync(ziel, geheim, g, was, CancellationToken.None);
             return r.Ok ? r with { Meldung = r.Meldung + " „Geräte lesen“ zeigt den neuen Zustand." } : r;
-        });
+        }, GtAn(d, () => d.Data.ToJsonString() + "\n" + HsGeheim(d, HsBuchVon(d))));
     }
 
     public void HsImport(ProgramDocument d, string datei)

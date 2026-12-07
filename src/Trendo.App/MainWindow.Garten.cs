@@ -109,7 +109,7 @@ public partial class MainWindow
 
     public void GaEinlesen(ProgramDocument d, string file)
     {
-        var text = File.ReadAllText(file); var (neu, weg) = GaAendern(d, "Pflanzenliste eingelesen", b => { b.Ansicht = "pflanzen"; return Garten.PflanzenEinlesen(b, text); });
+        var text = GtTextDatei(file, [".csv", ".txt"], 2_000_000); var (neu, weg) = GaAendern(d, "Pflanzenliste eingelesen", b => { b.Ansicht = "pflanzen"; return Garten.PflanzenEinlesen(b, text); });
         _progMsg[GartenKey] = (neu == 1 ? "1 Pflanze übernommen." : $"{neu} Pflanzen übernommen.") + HausWeg(weg);
     }
     static string HausWeg(List<string> weg) => weg.Count == 0 ? "" : $" {(weg.Count == 1 ? "1 Zeile" : weg.Count + " Zeilen")} übersprungen: {string.Join("; ", weg.Take(3))}{(weg.Count > 3 ? " …" : "")}";

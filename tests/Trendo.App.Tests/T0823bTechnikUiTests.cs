@@ -164,7 +164,7 @@ public class T0823bTechnik_Ui
             var ino = Exportiere(w, MK, "ordner"); Assert.Equal(".ino", Path.GetExtension(ino)); Assert.Equal(Path.GetFileNameWithoutExtension(ino), Path.GetFileName(Path.GetDirectoryName(ino)));
             Assert.Equal("%PDF-", Encoding.ASCII.GetString(File.ReadAllBytes(Exportiere(w, MK, "pdf")), 0, 5)); Assert.Contains(pin, File.ReadAllText(Exportiere(w, MK, "csv")));
             using (var z = ZipFile.OpenRead(Exportiere(w, MK, "zip"))) Assert.Contains(z.Entries, e => e.FullName.EndsWith(".ino", StringComparison.Ordinal));
-            var vorher = MainWindow.McProjekt(d); var d2 = Open(w, MK); w.McImport(d2, ino); var nachher = MainWindow.McProjekt(d2);
+            var vorher = MainWindow.McProjekt(d); var d2 = Open(w, MK); w.McImport(d2, ino); var nachher = MainWindow.McProjekt(w.ProgramActive(MK)!); Assert.Empty(MainWindow.McProjekt(d2).Teile); // T-0823k: kommt als neues Dokument
             Assert.Equal(vorher.Code, nachher.Code); Assert.Equal(vorher.Teile.Select(t => t.Pins.Values.Single()), nachher.Teile.Select(t => t.Pins.Values.Single()));
         }
         finally { w.Close(); }

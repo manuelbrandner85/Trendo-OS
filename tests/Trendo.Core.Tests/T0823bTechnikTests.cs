@@ -296,8 +296,8 @@ public class T0823b_Mcu(ITestOutputHelper log)
         try
         {
             var p = Mcu.Lesen(Mcu.BeispielEsp()); p.Notiz = "privat77"; p.Code = "WiFi.begin(\"MeinNetz\", \"geheim123\");\n"; var ziel = Path.Combine(dir, "Nacht Licht ü.ino");
-            var ino = Mcu.OrdnerSchreiben(p, ziel); Assert.Equal(Path.Combine(dir, "Nacht_Licht_ue", "Nacht_Licht_ue.ino"), ino);
-            Assert.Equal(Mcu.OrdnerZiele(p, ziel).Order(), Directory.GetFiles(Path.GetDirectoryName(ino)!).Order()); foreach (var f in Directory.GetFiles(Path.GetDirectoryName(ino)!)) { var t = File.ReadAllText(f); Assert.DoesNotContain("geheim123", t); Assert.DoesNotContain("MeinNetz", t); Assert.DoesNotContain("privat77", t); }
+            var ziele = Mcu.OrdnerZiele(p, ziel).Order().ToList(); /* T-0823k: danach bleibt die vorhandene arduino_secrets.h stehen */ var ino = Mcu.OrdnerSchreiben(p, ziel); Assert.Equal(Path.Combine(dir, "Nacht_Licht_ue", "Nacht_Licht_ue.ino"), ino);
+            Assert.Equal(ziele, Directory.GetFiles(Path.GetDirectoryName(ino)!).Order()); foreach (var f in Directory.GetFiles(Path.GetDirectoryName(ino)!)) { var t = File.ReadAllText(f); Assert.DoesNotContain("geheim123", t); Assert.DoesNotContain("MeinNetz", t); Assert.DoesNotContain("privat77", t); }
             File.WriteAllText(Path.Combine(Path.GetDirectoryName(ino)!, McuGeheim.Datei), "#define SECRET_PASS \"geheim123\""); File.AppendAllText(ino, "char pass[] = \"nochwas5\";\n");
             var (q, n, _) = Mcu.OrdnerLesen(ino); Assert.Equal(1, n); Assert.Equal(("esp32", 3), (q.Board, q.Teile.Count)); Assert.Equal(p.Teile.Select(t => t.Pins["SDA".Length > 0 && t.Art == "i2c" ? "SDA" : "Signal"]), q.Teile.Select(t => t.Pins[t.Art == "i2c" ? "SDA" : "Signal"])); Assert.DoesNotContain("geheim123", q.Code); Assert.DoesNotContain("nochwas5", q.Code);
             File.WriteAllText(Path.Combine(Path.GetDirectoryName(ino)!, Mcu.ProjektDatei), "{kaputt"); Assert.Contains("beschädigt", Assert.Single(Mcu.OrdnerLesen(ino).Hinweise));

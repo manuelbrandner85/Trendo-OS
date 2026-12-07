@@ -8,60 +8,6 @@ using Trendo.Core.Business;
 
 namespace Trendo.Core.Technik.Mcu;
 
-/// <summary>T-0823b: Zugangsdaten im Sketch erkennen und herausnehmen. Arduino-Brauch: <c>arduino_secrets.h</c> mit SECRET_SSID und SECRET_PASS.
-/// Die Werte stehen nie im Dokument, Export oder Protokoll – nur im Arbeitsspeicher und für die Dauer des Übersetzens im Arbeitsordner.</summary>
-public static partial class McuGeheim
-{
-    public const string Datei = "arduino_secrets.h";
-    const string Str = "\"((?:[^\"\\\\\r\n]|\\\\.)+)(?:\"|(?=\r?\n|$))";
-    const string Wort = @"(?:ssid|passw?or[dt]|passwd|passphrase|(?<!com)(?<!by)pass|psk|pwd|token|api_?key|secret|schluessel|credential|user_?name|mqtt_?user)";
-
-    [GeneratedRegex(@"(?<![A-Za-z])(?<n>\w*" + Wort + @"\w*)(?<m>\s*(?:\[[^\]\r\n]*\]\s*)?(?:=\s*|\{\s*|\(\s*)(?:\{\s*|F\(\s*)?|\s+)" + Str, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)] private static partial Regex Zuweisung();
-    [GeneratedRegex(@"(?<m>\b\w*(?:\.|->)?(?:begin|addAP|softAP|beginEnterprise)\s*\(\s*)" + Str + @"(?:(?<k>\s*,\s*)" + Str + ")?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)] private static partial Regex Wlan();
-    [GeneratedRegex(@"(?<m>(?:\.|->)connect\s*\(\s*[^,;()]+,\s*)" + Str + @"(?<k>\s*,\s*)" + Str, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)] private static partial Regex Verbinden();
-    [GeneratedRegex(@"(?<a>(?:(?<!:)//|/\*)[^\r\n]*?" + Wort + @"\w*\s*[:=]\s*)(?<w>[^\s*""][^\r\n*]*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)] private static partial Regex Kommentar();
-    [GeneratedRegex(@"(?<a>[a-z][a-z0-9+.-]*://)[^\s/@""]+@", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)] private static partial Regex Url();
-
-    [GeneratedRegex(@"(?<a>[?&](?:token|key|api_?key|appid|access_?token|pass\w*|pwd)=)[^&""\s]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)] private static partial Regex UrlWert();
-
-    /// <summary>Namen in arduino_secrets.h und ihre Beschriftung.</summary>
-    public static readonly (string Name, string Text)[] Felder = [("SECRET_SSID", "WLAN-Name"), ("SECRET_PASS", "WLAN-Passwort"), ("SECRET_USER", "Benutzername"), ("SECRET_KEY", "Schlüssel oder Dienst-Passwort")];
-
-    /// <summary>Feste Zugangsdaten durch Namen aus arduino_secrets.h ersetzen. Auch halb getippte Texte ohne schließendes Anführungszeichen. Gibt den sauberen Code und die Zahl der Ersetzungen.</summary>
-    public static (string Code, int Anzahl) Saeubern(string code)
-    {
-        var n = 0;
-        static string Name(string s) { s = s.ToLowerInvariant(); return s.Contains("ssid") ? "SECRET_SSID" : s.Contains("user") && !s.Contains("pass") ? "SECRET_USER" : s.Contains("mqtt") || s.Contains("token") || s.Contains("key") || s.Contains("secret") || s.Contains("schluessel") || s.Contains("user") ? "SECRET_KEY" : "SECRET_PASS"; }
-        // Treffer mitten in einem Text ("…&token=" + wert) ist kein fester Zugang
-        static bool ImText(string c, int i) { var an = false; for (var k = i == 0 ? 0 : c.LastIndexOf('\n', i - 1) + 1; k < i; k++) { if (c[k] == '\\') k++; else if (c[k] == '"') an = !an; } return an; }
-        var q = code;
-        code = Wlan().Replace(code, m =>
-        {
-            if (ImText(q, m.Index)) return m.Value;
-            if (!Regex.IsMatch(m.Groups["m"].Value, "wifi|wlan|multi|addAP|softAP|Enterprise", RegexOptions.IgnoreCase)) return m.Value;
-            n++; return m.Groups["m"].Value + "SECRET_SSID" + (m.Groups["k"].Success ? m.Groups["k"].Value + "SECRET_PASS" : "");
-        });
-        q = code; code = Verbinden().Replace(code, m => { if (ImText(q, m.Index)) return m.Value; n++; return m.Groups["m"].Value + "SECRET_USER" + m.Groups["k"].Value + "SECRET_KEY"; });
-        q = code; code = Zuweisung().Replace(code, m =>
-        {
-            if (ImText(q, m.Index)) return m.Value;
-            if (m.Groups["n"].Value.StartsWith("SECRET_", StringComparison.Ordinal) && m.Groups["m"].Value.Trim().Length == 0) { n++; return m.Groups["n"].Value + m.Groups["m"].Value + "\"\""; } // #define SECRET_PASS "…"
-            n++; return m.Groups["n"].Value + m.Groups["m"].Value + Name(m.Groups["n"].Value);
-        });
-        code = Url().Replace(code, m => { n++; return m.Groups["a"].Value; });
-        code = UrlWert().Replace(code, m => { n++; return m.Groups["a"].Value; });
-        code = Kommentar().Replace(code, m => { if (m.Groups["w"].Value.StartsWith("(entfernt)", StringComparison.Ordinal) || m.Groups["w"].Value.StartsWith("SECRET_", StringComparison.Ordinal)) return m.Value; n++; return m.Groups["a"].Value + "(entfernt)"; });
-        if (n > 0 && code.Contains("SECRET_", StringComparison.Ordinal) && !code.Contains(Datei, StringComparison.Ordinal)) code = $"#include \"{Datei}\"\n" + code;
-        return (code, n);
-    }
-
-    public static bool Enthaelt(string code) => Saeubern(code).Anzahl > 0;
-    public static bool Braucht(string code) => code.Contains(Datei, StringComparison.Ordinal);
-    static string C(string s) => s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "");
-    public static string Inhalt(IReadOnlyDictionary<string, string>? werte = null) => "// Zugangsdaten nur hier eintragen und diese Datei nicht weitergeben\n" + string.Concat(Felder.Select(f => $"#define {f.Name} \"{C(werte?.GetValueOrDefault(f.Name) ?? "")}\"\n"));
-    public static string Schwaerzen(string text, IEnumerable<string> werte) { foreach (var w in werte.Where(w => w.Length > 0).OrderByDescending(w => w.Length)) text = text.Replace(w, "•••", StringComparison.Ordinal).Replace(C(w), "•••", StringComparison.Ordinal); return text; }
-}
-
 public static partial class Mcu
 {
     public const string ProjektDatei = "trendo-projekt.json";
@@ -85,14 +31,16 @@ public static partial class Mcu
         return r;
     }
 
-    public static IReadOnlyList<string> OrdnerZiele(McuProjekt p, string inoDatei) { var (ordner, name) = OrdnerVon(inoDatei); return [.. Ordner(p, name).Select(x => Path.Combine(ordner, x.Name))]; }
+    public static IReadOnlyList<string> OrdnerZiele(McuProjekt p, string inoDatei) { var (ordner, name) = OrdnerVon(inoDatei); return [.. Ordner(p, name).Where(x => !Bleibt(ordner, x.Name)).Select(x => Path.Combine(ordner, x.Name))]; }
+    /// <summary>Eine vorhandene arduino_secrets.h gehört der Person: Der Export überschreibt sie nie.</summary>
+    static bool Bleibt(string ordner, string name) => name == McuGeheim.Datei && File.Exists(Path.Combine(ordner, name));
     /// <summary>„…\Blinken.ino“ wird zu „…\Blinken\Blinken.ino“ – so verlangt es Arduino.</summary>
     static (string Ordner, string Name) OrdnerVon(string inoDatei) { var name = SketchName(Path.GetFileNameWithoutExtension(inoDatei)); return (Path.Combine(Path.GetDirectoryName(Path.GetFullPath(inoDatei))!, name), name); }
 
     public static string OrdnerSchreiben(McuProjekt p, string inoDatei)
     {
         var (ordner, name) = OrdnerVon(inoDatei); Directory.CreateDirectory(ordner);
-        foreach (var (n, inhalt) in Ordner(p, name)) AtomicFile.WriteAllText(Path.Combine(ordner, n), inhalt);
+        foreach (var (n, inhalt) in Ordner(p, name).Where(x => !Bleibt(ordner, x.Name))) AtomicFile.WriteAllText(Path.Combine(ordner, n), inhalt);
         return Path.Combine(ordner, name + ".ino");
     }
 
