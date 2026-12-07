@@ -1059,5 +1059,23 @@
     "erzeugt": "2026-12-06",
     "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
     "sha256": "dac304b701085840bcdbf555b223c7f51654a1cc4fb20b7ac38fb51e89984edf"
+  },
+  "STUDIO-GARDEN-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-GARDEN-01.jpg",
+    "seed": 20261102,
+    "prompt": "close view of rows of young green lettuce and leafy beet plants growing in dark soil inside a raised wooden garden bed outdoors at sunrise, one terracotta pot on the wooden edge, realistic, no tools, no fruit, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-07",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "3bed714251d4fc1ae21996d88df8f3054e69efbd569ee2b6c1a3a75d143b5cbd"
+  },
+  "STUDIO-RENOVATE-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-RENOVATE-01.jpg",
+    "seed": 20261103,
+    "prompt": "an open metal paint can with warm white wall paint and a wide flat paint brush resting across the rim, behind it neatly stacked square ceramic tiles and oak laminate floor planks, wooden floor of an empty room, window light, realistic, no text, no labels, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-07",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "98ffd7b08e0d2153ddba294e73c0d664d6dd74033d91d7444871daa839e5efdf"
   }
 }

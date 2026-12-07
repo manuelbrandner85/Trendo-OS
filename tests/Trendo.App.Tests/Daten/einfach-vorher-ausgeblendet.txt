@@ -2554,3 +2554,20 @@ datensicherung-programm (Dokument): prog-export-inhalt
 datensicherung-programm (Dokument): prog-level-einfach
 datensicherung-programm (Dokument): prog-level-erweitert
 datensicherung-programm (Dokument): prog-level-profi
+# T-0823c (07.12.2026, Garten und Renovieren): Stufenwahl wie bei allen Programmen nur ab „Erweitert“; CSV- und SVG-Export in „Einfach“ über „Datei ▸ Exportieren“.
+garten-programm: prog-level-einfach
+garten-programm: prog-level-erweitert
+garten-programm: prog-level-profi
+garten-programm (Dokument): prog-export-csv
+garten-programm (Dokument): prog-export-svg
+garten-programm (Dokument): prog-level-einfach
+garten-programm (Dokument): prog-level-erweitert
+garten-programm (Dokument): prog-level-profi
+renovieren-programm: prog-level-einfach
+renovieren-programm: prog-level-erweitert
+renovieren-programm: prog-level-profi
+renovieren-programm (Dokument): prog-export-csv
+renovieren-programm (Dokument): prog-export-svg
+renovieren-programm (Dokument): prog-level-einfach
+renovieren-programm (Dokument): prog-level-erweitert
+renovieren-programm (Dokument): prog-level-profi

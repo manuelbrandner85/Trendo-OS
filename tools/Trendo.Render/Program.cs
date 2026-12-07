@@ -377,6 +377,13 @@ if (Environment.GetEnvironmentVariable("TRENDO_DS_DEMO") is { Length: > 0 } dsDe
     }
     win.Show(MainWindow.SicherungKey);
 }
+if (Environment.GetEnvironmentVariable("TRENDO_GA_DEMO") is { Length: > 0 } gaDemo) { var gd = win.ProgramNew(MainWindow.GartenKey, "beispiel"); if (gaDemo == "folge") win.GaFolgejahr(gd); win.GaZeige(gd, gaDemo); win.Show(MainWindow.GartenKey); } // T-0823c: Ansicht plan, folge, aufgaben, mengen, pflanzen
+if (Environment.GetEnvironmentVariable("TRENDO_RE_DEMO") is { Length: > 0 } reDemo) // T-0823c: Ansicht raum, einkauf, ablauf, quellen oder Arbeit wie a-fliesen; Preise sind Beispielzahlen
+{
+    var rd = win.ProgramNew(MainWindow.RenoKey, "beispiel"); var rb = MainWindow.ReBuch(rd); foreach (var x in rb.Raeume.SelectMany(r => r.Arbeiten).SelectMany(x => x.Packungen)) x.Preis = 20;
+    if (reDemo.StartsWith("a-", StringComparison.Ordinal)) { rb.Aktiv = rb.Raeume.First(r => r.Arbeiten.Any(x => x.Id == reDemo)).Id; rb.AktiveArbeit = reDemo; } else rb.Ansicht = reDemo;
+    foreach (var (k, v) in Trendo.Core.Haus.Renovieren.Json(rb)) rd.Data[k] = v?.DeepClone(); win.Show(MainWindow.RenoKey);
+}
 if (Environment.GetEnvironmentVariable("TRENDO_KILIB_KIND") is { Length: > 0 } kiKind && Enum.TryParse<KiKind>(kiKind, out var kiK)) win.KiLibraryShow(kiK); // T-0790: KI-Bibliothek mit einer Art zeigen (z. B. BildErzeugen)
 if (Environment.GetEnvironmentVariable("TRENDO_TV_TAB") is { Length: > 0 } tvTab) { win.TvTabForTests = tvTab; win.Show("tv"); }
 if (Environment.GetEnvironmentVariable("TRENDO_TV_LEGAL") is { } tvLegal) { win.TvTabForTests = "mediathek"; win.Show("tv"); var lt = win.TvLegalSearchAsync(tvLegal, tvLegal.Length == 0 ? "Filme" : "Alle", null); var lw = DateTime.UtcNow; while (!lt.IsCompleted && DateTime.UtcNow - lw < TimeSpan.FromSeconds(40)) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(30); } win.Show("tv"); } // Mediatheken mit echter Suche zeigen

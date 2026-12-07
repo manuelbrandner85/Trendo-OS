@@ -152,6 +152,9 @@ PROMPTS = {
     # T-0821c (Daten sichern)
     'STUDIO-FILESYNC-01': 'two external hard drives side by side on a dark wooden desk connected by a single braided cable, a small stack of paper folders between them, warm golden lamp light, no labels, no text',
     'STUDIO-BACKUP-01': 'a closed metal archive box with a small brass padlock next to an external hard drive and a neat stack of plain storage cards on a dark shelf, warm golden light, no text, no logos',
+    # T-0823c (Haus)
+    'STUDIO-GARDEN-01': 'close view of rows of young green lettuce and leafy beet plants growing in dark soil inside a raised wooden garden bed outdoors at sunrise, one terracotta pot on the wooden edge, realistic, no tools, no fruit, no people',
+    'STUDIO-RENOVATE-01': 'an open metal paint can with warm white wall paint and a wide flat paint brush resting across the rim, behind it neatly stacked square ceramic tiles and oak laminate floor planks, wooden floor of an empty room, window light, realistic, no text, no labels, no people',
 }
 
 def req(path, data=None, timeout=30):

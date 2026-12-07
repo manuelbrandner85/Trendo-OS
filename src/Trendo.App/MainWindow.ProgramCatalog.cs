@@ -106,6 +106,7 @@ public partial class MainWindow
                 Grid { Name: "ds-work" } => "Drucker mit Warteschlange, Scannen zu PDF und Fehlersuche (wie Drucker & Scanner)",
                 Grid { Name: "fz-work" } => "Verbindungsliste mit Gruppen und Details (wie Remote Desktop Manager)",
                 StackPanel { Name: "fs-work" } => "Ordnerpaar mit Vergleichsliste links – Aktion – rechts (wie FreeFileSync)", StackPanel { Name: "sb-work" } => "Sicherungsaufträge mit Ständen, Prüfen und Zurückspielen (wie Duplicati)", // T-0821c
+                Grid { Name: "ga-work" } => "Maßstäblicher Gartenplan zum Ziehen mit Pflanzenliste, Fruchtfolge und Aufgaben (wie GrowVeg)", StackPanel { Name: "re-work" } => "Raumblatt mit Rechenweg, Verlegeplan, Einkaufsliste und Ablauf (wie ein Handwerker-Aufmaß)", // T-0823c
                 _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))

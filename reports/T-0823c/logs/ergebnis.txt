@@ -1,0 +1,8 @@
+T-0823c, Garten planen (STUDIO-GARDEN-01) und Renovieren & Material (STUDIO-RENOVATE-01)
+Stand 07.12.2026, Release-Build, .NET 10
+
+Kern  T0823c_Haus       33 gruen, 0 rot, 0 uebersprungen
+App   T0823cHaus_Ui      9 gruen, 0 rot, 1 uebersprungen (Echtlauf, nur mit TRENDO_T0823C_ECHT)
+Echt  Real_local_ki      1 gruen mit qwen3:14b, beide Studios im ersten Versuch (reports/T-0823c/echtlauf-lokale-ki.md)
+
+Vorher rot: reports/T-0823c/logs/rot/

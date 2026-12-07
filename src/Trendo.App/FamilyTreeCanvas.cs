@@ -134,15 +134,21 @@ public sealed class FamilyTreeCanvas : Control
     {
         g.FillRectangle(new SolidColorBrush(Color.Parse("#101014")), new Rect(Bounds.Size));
         var (z, ox, oy) = Current;
-        var de = CultureInfo.GetCultureInfo("de-DE");
         using var _ = g.PushTransform(Matrix.CreateScale(z, z) * Matrix.CreateTranslation(ox, oy));
-        foreach (var p in Scene.Prims)
+        Draw(g, Scene, Selected);
+    }
+
+    /// <summary>Bausteine einer Szene zeichnen (auch für <see cref="HausCanvas"/>).</summary>
+    internal static void Draw(DrawingContext g, Scene scene, string? selected)
+    {
+        var de = CultureInfo.GetCultureInfo("de-DE");
+        foreach (var p in scene.Prims)
         {
             switch (p)
             {
                 case PRect r:
                 {
-                    var sel = r.ItemId is { } id && id == Selected && r.W > 10;
+                    var sel = r.ItemId is { } id && id == selected && r.W > 10;
                     IPen? pen = r.Stroke is { } st ? new Pen(new SolidColorBrush(C(sel ? "#D4A017" : st)), sel ? 2.4 : 1.2, r.Dashed ? new DashStyle([5, 3], 0) : null) : null;
                     g.DrawRectangle(new SolidColorBrush(C(r.Fill), r.Opacity), pen, new Rect(r.X, r.Y, Math.Max(0.5, r.W), Math.Max(0.5, r.H)), r.Radius, r.Radius);
                     break;

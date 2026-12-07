@@ -76,6 +76,7 @@ public partial class MainWindow
         InitSpeicher(); InitAutostart(); InitEreignisse(); // T-0821a: System – Speicher aufräumen, Autostart aufräumen, Systemprotokolle
         InitBluetooth(); InitDruckScan(); InitFernzugriff(); // T-0821b: System – Geräte & Verbindung (Bluetooth, Drucker & Scanner, Fernzugriff)
         InitAbgleich(); InitDatensicherung(); // T-0821c: System – Dateien synchronisieren, Sicherung & Wiederherstellen
+        InitGarten(); InitRenovieren(); // T-0823c: Technik – Garten planen, Renovieren & Material
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

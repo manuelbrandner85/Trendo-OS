@@ -23514,5 +23514,314 @@
     "Shell": true,
     "WarmMs": 32,
     "WindowsOnly": []
+  },
+  {
+    "Id": "garten-programm",
+    "Name": "Garten planen",
+    "Studio": "STUDIO-GARDEN-01",
+    "StudioName": "Garten planen",
+    "Area": "Technik & Fachgebiete",
+    "Type": [
+      "Maßstäblicher Gartenplan zum Ziehen mit Pflanzenliste, Fruchtfolge und Aufgaben (wie GrowVeg)"
+    ],
+    "Functions": [
+      {
+        "Nr": "GA-01",
+        "Name": "Maßstäblicher Plan mit Beeten, Wegen, Bäumen, Rasen, Gebäuden und Kompost",
+        "State": "umgesetzt",
+        "Test": "T0823cHaus_Ui"
+      },
+      {
+        "Nr": "GA-02",
+        "Name": "Ziehen und Vergrößern mit der Maus im 10-cm-Raster, Pfeiltasten, Entf, Drehen",
+        "State": "umgesetzt",
+        "Test": "T0823cHaus_Ui"
+      },
+      {
+        "Nr": "GA-03",
+        "Name": "Pflanzenliste mit Reihen- und Pflanzabstand, Familie und Quelle je Pflanze",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "GA-04",
+        "Name": "Pflanzenzahl je Streifen, längs oder quer",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "GA-05",
+        "Name": "Aussaat, Auspflanzen und Ernte zum eingetragenen letzten Frost",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "GA-06",
+        "Name": "Mischkultur: gute und ungünstige Nachbarn mit Quelle; Platz und Nachkultur im selben Streifen",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "GA-07",
+        "Name": "Fruchtfolge über mehrere Jahre mit frühestem Jahr; Folgejahr planen",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "GA-08",
+        "Name": "Aufgabenliste mit Abhaken und eigenen Aufgaben, Kalenderdatei (ICS)",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus, T0823cHaus_Ui"
+      },
+      {
+        "Nr": "GA-09",
+        "Name": "Erde, Mulch und Wasser mit Rechenweg, ganze Säcke",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "GA-10",
+        "Name": "Eigene Pflanzen; Pflanzenliste als CSV hinaus und hinein, fehlerhafte Zeilen mit Grund",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus, T0823cHaus_Ui"
+      },
+      {
+        "Nr": "GA-11",
+        "Name": "Plan als SVG (1 Einheit = 1 cm) und PDF mit Listen und Quellen",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "GA-12",
+        "Name": "Speichern und Laden; kaputte Dateien werden abgelehnt statt leer geöffnet",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "GA-13",
+        "Name": "KI legt ein neues Beet an, ändert nichts Vorhandenes, sieht keine Notizen",
+        "State": "umgesetzt",
+        "Test": "T0823cHaus_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-GARDEN-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Beet anlegen (Plan)",
+      "Weg anlegen (Plan)",
+      "Baum anlegen (Plan)",
+      "Rasen anlegen (Plan)",
+      "Gebäude anlegen (Plan)",
+      "Kompost anlegen (Plan)",
+      "Fläche entfernen (Plan)",
+      "Plan einpassen (Plan)",
+      "Letzten Frost eintragen (Pflanzen)",
+      "Pflanze setzen (Pflanzen)",
+      "Folgejahr planen (Pflanzen)",
+      "Pflanzenliste einlesen … (Pflanzen)",
+      "Plan (Ansehen)",
+      "Fruchtfolge (Ansehen)",
+      "Aufgaben (Ansehen)",
+      "Mengen (Ansehen)",
+      "Pflanzen und Quellen (Ansehen)",
+      "Gartenplan mit Listen (PDF) (Exportieren)",
+      "Aufgaben für den Kalender (ICS) (Exportieren)",
+      "Plan als Zeichnung (SVG) (Exportieren)",
+      "Pflanzenliste (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".ics",
+      ".pdf",
+      ".svg",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/garten-growveg-gardena.md",
+    "ReaSummary": "Vorbild-Analyse Garten planen: GrowVeg Garden Planner, GARDENA myGarden, BUND-Mischkulturtafel (Clean-Room)",
+    "Ui": [
+      "Maßstäblicher Gartenplan zum Ziehen mit Pflanzenliste, Fruchtfolge und Aufgaben (wie GrowVeg)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Garten planen"
+    ],
+    "Tests": [
+      "T-0823c (STUDIO-GARDEN-01, STUDIO-RENOVATE-01) ECHT: lokale KI (Ollama) legt ein Beet und einen Raum an (nur mit TRENDO_T0823C_ECHT)",
+      "T-0823c KI: „beet.anlegen“ und „raum.anlegen“ – Vorschau ändert nichts, „Ja, behalten“ ein Schritt, Rückgängig; Notizen gehen nicht an die KI",
+      "T-0823c KiCheck: Die KI darf nur neue Beete und neue Räume ohne Preise anlegen; Änderungen an Vorhandenem werden abgelehnt, Notizen und eigene Aufgaben fehlen in der KI-Sicht",
+      "T-0823c STUDIO-GARDEN-01 Adapter: 150 Möhren im Beet 1,2 × 3 m mit Quelle; unbekannte Pflanze wird abgelehnt",
+      "T-0823c STUDIO-GARDEN-01 Dateien: Beispiel → PDF, SVG, ICS (ical.net) und CSV; Pflanzenliste einlesen, Aufgabe abhaken und anlegen",
+      "T-0823c STUDIO-GARDEN-01 Menüleiste: Knopfleiste aus → Beet anlegen, Pflanze setzen, Folgejahr und alle Ansichten über das Menü",
+      "T-0823c STUDIO-GARDEN-01 Plan: erster Schritt legt ein Beet an, Maus zieht und vergrößert im 10-cm-Raster, Pfeiltaste und Entf wirken, je ein Rückgängig-Schritt; falsche Eingabe ändert nichts",
+      "T-0823c STUDIO-RENOVATE-01 Menüleiste: Knopfleiste aus → Raum anlegen, jede Arbeit, Einkaufsliste und Ablauf über das Menü",
+      "T-0823c STUDIO-RENOVATE-01 Raumblatt: 5 × 4 × 2,5 m mit Tür zeigt 43,22 m² Wand; Farbe 13,58 Liter → Packungen, eigener Preis, Kosten; falsche Eingabe und unmögliche Öffnung ändern nichts",
+      "T-0823c STUDIO-RENOVATE-01 Übernahme und Dateien: Räume aus „Wohnung planen“ (Grundriss bleibt gleich), CSV einlesen, PDF, zwei CSV und Verlegeplan-SVG; unpassende Rolle zeigt eine Meldung statt Absturz"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0823c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.140 (Stand e789c16)",
+    "Shell": true,
+    "WarmMs": 13,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "renovieren-programm",
+    "Name": "Renovieren & Material",
+    "Studio": "STUDIO-RENOVATE-01",
+    "StudioName": "Renovieren & Material",
+    "Area": "Technik & Fachgebiete",
+    "Type": [
+      "Raumblatt mit Rechenweg, Verlegeplan, Einkaufsliste und Ablauf (wie ein Handwerker-Aufmaß)"
+    ],
+    "Functions": [
+      {
+        "Nr": "RE-01",
+        "Name": "Räume mit Länge, Breite, Höhe, Fenstern und Türen; Rechenweg sichtbar",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus, T0823cHaus_Ui"
+      },
+      {
+        "Nr": "RE-02",
+        "Name": "Schrägen mit Kniestock, eine oder zwei Seiten",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "RE-03",
+        "Name": "Farbe und Grundierung mit Anstrichen und Reserve",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "RE-04",
+        "Name": "Tapete mit Rapport, Bahnen und Rollen",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "RE-05",
+        "Name": "Fliesen mit Verlegeplan, Reststücken, Kleber und Fugenmörtel; diagonal als Überschlag",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "RE-06",
+        "Name": "Bodendielen mit Verlegeplan und Versatz",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "RE-07",
+        "Name": "Putz und Sockelleisten",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "RE-08",
+        "Name": "Ganze Packungen, günstigste Mischung, gleiches Material aller Räume zusammen",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "RE-09",
+        "Name": "Kosten je Raum nur aus eigenen Preisen; fehlende Preise werden gezählt",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus, T0823cHaus_Ui"
+      },
+      {
+        "Nr": "RE-10",
+        "Name": "Ablauf mit Trockenzeiten über mehrere Räume",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus"
+      },
+      {
+        "Nr": "RE-11",
+        "Name": "Räume aus „Wohnung planen“ übernehmen",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus, T0823cHaus_Ui"
+      },
+      {
+        "Nr": "RE-12",
+        "Name": "Einkaufsliste und Aufmaß als PDF und CSV, Verlegeplan als SVG, CSV-Import",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus, T0823cHaus_Ui"
+      },
+      {
+        "Nr": "RE-13",
+        "Name": "Unmögliche Maße und kaputte Dateien werden abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0823c_Haus, T0823cHaus_Ui"
+      },
+      {
+        "Nr": "RE-14",
+        "Name": "KI legt einen neuen Raum mit Arbeiten an, nie Preise, sieht keine Notizen",
+        "State": "umgesetzt",
+        "Test": "T0823cHaus_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-RENOVATE-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Raum anlegen (Räume)",
+      "Aus „Wohnung planen“ übernehmen (Räume)",
+      "Räume einlesen … (Räume)",
+      "Raum entfernen (Räume)",
+      "Streichen (Arbeiten)",
+      "Tapezieren (Arbeiten)",
+      "Fliesen (Arbeiten)",
+      "Boden verlegen (Arbeiten)",
+      "Verputzen (Arbeiten)",
+      "Grundieren (Arbeiten)",
+      "Sockelleisten (Arbeiten)",
+      "Räume (Ansehen)",
+      "Einkaufsliste (Ansehen)",
+      "Ablauf (Ansehen)",
+      "Quellen (Ansehen)",
+      "Einkaufsliste und Aufmaß (PDF) (Exportieren)",
+      "Einkaufsliste (CSV) (Exportieren)",
+      "Aufmaß (CSV) (Exportieren)",
+      "Zeichnung oder Verlegeplan (SVG) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".pdf",
+      ".svg",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/renovieren-aufmass-baumarkt.md",
+    "ReaSummary": "Vorbild-Analyse Renovieren & Material: Handwerker-Aufmaß, magicplan, Baumarkt-Rechner (Clean-Room)",
+    "Ui": [
+      "Raumblatt mit Rechenweg, Verlegeplan, Einkaufsliste und Ablauf (wie ein Handwerker-Aufmaß)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Renovieren & Material"
+    ],
+    "Tests": [
+      "T-0823c (STUDIO-GARDEN-01, STUDIO-RENOVATE-01) ECHT: lokale KI (Ollama) legt ein Beet und einen Raum an (nur mit TRENDO_T0823C_ECHT)",
+      "T-0823c KI: „beet.anlegen“ und „raum.anlegen“ – Vorschau ändert nichts, „Ja, behalten“ ein Schritt, Rückgängig; Notizen gehen nicht an die KI",
+      "T-0823c KiCheck: Die KI darf nur neue Beete und neue Räume ohne Preise anlegen; Änderungen an Vorhandenem werden abgelehnt, Notizen und eigene Aufgaben fehlen in der KI-Sicht",
+      "T-0823c STUDIO-GARDEN-01 Dateien: Beispiel → PDF, SVG, ICS (ical.net) und CSV; Pflanzenliste einlesen, Aufgabe abhaken und anlegen",
+      "T-0823c STUDIO-GARDEN-01 Menüleiste: Knopfleiste aus → Beet anlegen, Pflanze setzen, Folgejahr und alle Ansichten über das Menü",
+      "T-0823c STUDIO-GARDEN-01 Plan: erster Schritt legt ein Beet an, Maus zieht und vergrößert im 10-cm-Raster, Pfeiltaste und Entf wirken, je ein Rückgängig-Schritt; falsche Eingabe ändert nichts",
+      "T-0823c STUDIO-RENOVATE-01 Adapter: Wandfarbe für 5 × 4 × 2,50 m = 14,14 Liter mit Rechenweg und ganzen Eimern; unmögliche Maße werden abgelehnt",
+      "T-0823c STUDIO-RENOVATE-01 Menüleiste: Knopfleiste aus → Raum anlegen, jede Arbeit, Einkaufsliste und Ablauf über das Menü",
+      "T-0823c STUDIO-RENOVATE-01 Raumblatt: 5 × 4 × 2,5 m mit Tür zeigt 43,22 m² Wand; Farbe 13,58 Liter → Packungen, eigener Preis, Kosten; falsche Eingabe und unmögliche Öffnung ändern nichts",
+      "T-0823c STUDIO-RENOVATE-01 Übernahme und Dateien: Räume aus „Wohnung planen“ (Grundriss bleibt gleich), CSV einlesen, PDF, zwei CSV und Verlegeplan-SVG; unpassende Rolle zeigt eine Meldung statt Absturz"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0823c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.140 (Stand e789c16)",
+    "Shell": true,
+    "WarmMs": 20,
+    "WindowsOnly": []
   }
 ]

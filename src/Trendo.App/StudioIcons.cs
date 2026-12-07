@@ -123,6 +123,8 @@ public static class StudioIcons
         ["STUDIO-REMOTE-01"] = new("remote-desktop", "F0 M3,3H21A1,1 0 0,1 22,4V16A1,1 0 0,1 21,17H14V19H17V21H7V19H10V17H3A1,1 0 0,1 2,16V4A1,1 0 0,1 3,3ZM4,5V15H20V5ZM11,7L15,10L11,13V11H7V9H11Z", "#C7D2FE", "#3730A3"), // T-0821b
         ["STUDIO-FILESYNC-01"] = new("folder-sync", "F0 M12,4V1L8,5L12,9V6A6,6 0 0,1 18,12A6,6 0 0,1 17.3,14.8L18.7,16.2A8,8 0 0,0 20,12A8,8 0 0,0 12,4ZM12,18A6,6 0 0,1 6,12A6,6 0 0,1 6.7,9.2L5.3,7.8A8,8 0 0,0 4,12A8,8 0 0,0 12,20V23L16,19L12,15Z", "#BAE6FD", "#0369A1"), // T-0821c
         ["STUDIO-BACKUP-01"] = new("archive-restore", "F0 M3,3H21V7H3ZM4,8H20V21H4ZM12,10L7.5,14.5H11V19H13V14.5H16.5Z", "#FDE68A", "#B45309"), // T-0821c
+        ["STUDIO-GARDEN-01"] = new("garden-sprout", "F0 M11,21V13C6.5,13 4,10.5 4,6C8,6 10.6,7.8 11.6,10.8C12.4,6.6 15.2,4 20,4C20,9.2 17.5,12 13,12.2V21ZM3,20H21V22H3Z", "#BBF7D0", "#15803D"), // T-0823c eigenes Symbol: Keimling
+        ["STUDIO-RENOVATE-01"] = new("paint-roller-own", "F0 M4,3H18V5H21V12H13V14H14V22H10V14H11V10H19V7H18V9H4ZM6,5V7H16V5Z", "#FED7AA", "#C2410C"), // T-0823c eigenes Symbol: Farbrolle
     };
 
     /// <summary>Bereiche der Seitenleiste (Schlüssel area-…) → Symbol.</summary>
