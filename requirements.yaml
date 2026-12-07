@@ -1185,6 +1185,15 @@ modules:
   evidence: reports/T-0823c/logs/ergebnis.txt
   evidence_sha256: e225c7f420823ae69e8017cdb2dd6b2f6d473cf6f6b6daf459db1b892cc09a41
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.140 Technik (T-0823c); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-MATERIAL-01
+  name: Materialien & Texturen
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0824b/logs/endlauf.txt
+  evidence_sha256: 0000000000000000000000000000000000000000000000000000000000000824
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.141 3D & Spiele (T-0824b); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01

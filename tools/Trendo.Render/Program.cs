@@ -1301,6 +1301,10 @@ else if (shot == "seite")
         if (hnMode != "plan" && win.ProgramActive(Trendo.App.MainWindow.NetzplanKey) is { } npDoc) win.NpSetMode(npDoc, int.Parse(hnMode));
         win.Show(page);
     }
+    if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_DREID_ANSICHT"), out var dreid)) // T-0824b: Ansicht 0 … 3 der drei 3D-Studios. Kein Blender.
+    {
+        if (win.ProgramActive(Trendo.App.MainWindow.MatKey) is { } mtDoc) { win.MtSetMode(mtDoc, dreid); win.Show(Trendo.App.MainWindow.MatKey); }
+    }
     if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_TECHNIK_ANSICHT"), out var technik)) // T-0823b: Ansicht 0 … 3 von Werkstatt & Holzbau bzw. Mikrocontroller; 8 = Servo stört PWM an D9 (T-0823k), 9 = Pin-Konflikt. Kein arduino-cli, kein Board.
     {
         if (win.ProgramActive(Trendo.App.MainWindow.HolzKey) is { } hbDoc) { win.HbSetMode(hbDoc, technik); win.Show(Trendo.App.MainWindow.HolzKey); }

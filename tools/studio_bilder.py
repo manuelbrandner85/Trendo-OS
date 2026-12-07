@@ -162,6 +162,10 @@ PROMPTS = {
     # T-0823c (Haus)
     'STUDIO-GARDEN-01': 'close view of rows of young green lettuce and leafy beet plants growing in dark soil inside a raised wooden garden bed outdoors at sunrise, one terracotta pot on the wooden edge, realistic, no tools, no fruit, no people',
     'STUDIO-RENOVATE-01': 'an open metal paint can with warm white wall paint and a wide flat paint brush resting across the rim, behind it neatly stacked square ceramic tiles and oak laminate floor planks, wooden floor of an empty room, window light, realistic, no text, no labels, no people',
+    # T-0824b (3D & Spiele)
+    'STUDIO-MATERIAL-01': 'a row of real material sample tiles lying flat on a dark walnut table: rough red brick, oak wood, brushed steel, grey linen fabric and white plaster, raking warm lamp light showing the surface relief, close view, no text, no logos, no people',
+    'STUDIO-CHARACTER-01': 'a jointed wooden artist mannequin figure standing firmly with both feet on a dark desk in a calm walking pose, a blurred dark animation studio behind, warm golden desk lamp light, no text, no logos, no people',
+    'STUDIO-ARCHTOUR-01': 'a bright modern living room seen from the open doorway at eye level, oak floor, linen sofa standing on the floor, large window with low evening sun casting long warm light across the floor, calm interior photograph, no text, no logos, no people',
 }
 
 def req(path, data=None, timeout=30):

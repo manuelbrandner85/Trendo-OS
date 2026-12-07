@@ -112,6 +112,7 @@ public partial class MainWindow
                 Grid { Name: "np-work" } => "Zeichenfläche mit Geräten, Ports und Kabeln, Adressplan und Prüfung (wie draw.io und NetBox)",
                 Grid { Name: "mc-work" } => "Board-Zeichnung mit Pinplan, Sketch-Editor und Monitor (wie Arduino IDE)", Grid { Name: "hb-work" } => "3D-Möbel mit Stückliste, Zuschnittplan und Bohrmaßen (wie CutList Optimizer)", // T-0823b
                 Grid { Name: "ga-work" } => "Maßstäblicher Gartenplan zum Ziehen mit Pflanzenliste, Fruchtfolge und Aufgaben (wie GrowVeg)", StackPanel { Name: "re-work" } => "Raumblatt mit Rechenweg, Verlegeplan, Einkaufsliste und Ablauf (wie ein Handwerker-Aufmaß)", // T-0823c
+                Grid { Name: "mt-work" } => "Schichten mit Kugelvorschau, Foto mit vier Ecken, Kartenübersicht mit Prüfung und Blender-Bild (wie Substance Designer)", // T-0824b
                 _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))

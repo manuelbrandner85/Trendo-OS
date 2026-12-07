@@ -154,6 +154,7 @@ public class T0813ExportZiele_Ui
         ["ton/flac"] = "wie mp3.",
         ["ton/ogg"] = "wie mp3.",
         ["datensicherung-programm/inhalt"] = "braucht einen geöffneten Stand (Sicherung erst laufen lassen, dann öffnen – Zustand des Fensters, nicht des Dokuments); schreibt nur die Zieldatei (RzAtomic), der Stand wird nur gelesen. Mit echten Dateien geprüft in T0821cSichern_Ui.Sicherung_click_to_files (T-0821c).",
+        ["material-programm/bild"] = "braucht ein zuvor gerechnetes Blender-Bild (Zustand des Fensters); schreibt nur die Zieldatei (RzAtomic). Mit Ersatz geprüft in T0824bDreiD_Ui (T-0824b).",
         ["ereignisse-programm/evtx"] = "nur von den Protokollen dieses PCs (Ereignis-Schnittstelle von Windows) – im Wächter ohne Ersatz nicht ausführbar; schreibt nur die Zieldatei (RzAtomic). Mit Ersatz geprüft in T0821aAufraeumen_Ui.Ereignisse_klick_bis_datei (T-0821a).",
     };
 
@@ -167,6 +168,7 @@ public class T0813ExportZiele_Ui
         MainWindow.ToolRunOverride = (_, a, _) => { File.WriteAllText(a[4], "%PDF-1.7 typst-ersatz"); return new Cli.Result(0, "", ""); }; // Args: compile --root R ein aus
         MainWindow.IfcRunOverride = (mode, input, output) => { File.WriteAllText(output, mode == "info" ? "{\"schema\":\"IFC4\",\"anzahl\":{\"IfcWall\":4}}" : "ISO-10303-21;"); return new Cli.Result(0, "", ""); };
         w.ExportOverride = (_, f) => { File.WriteAllText(f, "MP4 ersatz"); return f; };
+        w.DdBlenderErsatz = (s, _, _) => { foreach (var k in new[] { "blend", "out" }) if (s[k] is { } z) File.WriteAllText(z.GetValue<string>(), "BLENDER ersatz"); return Task.CompletedTask; }; // T-0824b
         var vorbereitung = Vorbereitung(); var vorbereitet = new List<string>();
         try
         {

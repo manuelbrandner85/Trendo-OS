@@ -1,0 +1,54 @@
+using Trendo.Core.Business;
+using Trendo.Core.DreiD;
+
+namespace Trendo.Core.PromptAction;
+
+/// <summary>T-0824b STUDIO-MATERIAL-01: nahtlose PBR-Karten (PNG im ZIP, 1024 px) aus „Art: ziegel“, wahlweise „Farbe: #8E5644“ und „Kachel: 200“ in cm. Ohne KI, ohne Netz.</summary>
+public sealed class MaterialKartenAdapter : IStudioActionAdapter
+{
+    public string StudioId => "STUDIO-MATERIAL-01";
+    public string ActionId => "material.karten";
+    public string Label => "Materialkarten erzeugen";
+    public SideEffectClass Effect => SideEffectClass.None;
+    public CapabilityLevel DeclaredLevel => CapabilityLevel.Partial;
+    public string Evidence => "T0824b_Material.Adapter_karten";
+    public bool CanPerformSideEffect => false;
+    public IReadOnlyList<string> RequiredFields => ["art"];
+    public IReadOnlyList<string> OutputKinds => ["zip"];
+
+    public ActionDraft? TryParse(string prompt, IReadOnlyDictionary<string, string> known) => new(ActionId, FieldKit.Read(prompt, known));
+    public IReadOnlyList<ClarificationQuestion> Missing(IReadOnlyDictionary<string, string> p) => FieldKit.Has(p, "art") ? [] : [new("art", "art", "Welches Material? Schreib „Art: “ und eines davon: " + string.Join(", ", MaterialKern.Arten.Where(a => MaterialKern.IstGrund(a.Id)).Select(a => a.Id)) + ".", true)];
+
+    static MatProjekt Projekt(IReadOnlyDictionary<string, string> p)
+    {
+        var art = FieldKit.Text(p, "art").Trim().ToLowerInvariant(); if (!MaterialKern.Arten.Any(a => a.Id == art && MaterialKern.IstGrund(art))) throw new ArgumentException($"Das Material „{art}“ gibt es nicht. Möglich sind: {string.Join(", ", MaterialKern.Arten.Where(a => MaterialKern.IstGrund(a.Id)).Select(a => a.Id))}.");
+        var m = new MatProjekt { Px = 1024, Cm = art == "stoff" ? 5 : art is "ziegel" or "holz" ? 200 : 50 }; if (FieldKit.Has(p, "kachel")) m.Cm = BizJson.TryBetrag(FieldKit.Text(p, "kachel").Replace("cm", "").Trim(), out var v) ? (double)v : throw new ArgumentException("Kachel: bitte eine Zahl in Zentimetern.");
+        MaterialKern.Anfuegen(m, art, FieldKit.Has(p, "farbe") ? FieldKit.Text(p, "farbe").Trim() : null); m.Name = MaterialKern.Art(art).Name; return MaterialKern.Problem(m) is { } g ? throw new ArgumentException(g) : m;
+    }
+
+    public IReadOnlyList<ValidationFinding> Validate(IReadOnlyDictionary<string, string> p)
+    {
+        if (!FieldKit.Has(p, "art")) return []; try { Projekt(p); return []; } catch (ArgumentException ex) { return [new("art", ex.Message, true)]; }
+    }
+
+    public AdapterOutcome Produce(AdapterCall call)
+    {
+        try
+        {
+            var m = Projekt(call.Parameters); var k = MaterialRechner.Rechnen(m, m.Px); var f = MaterialRechner.Pruefen(k).Where(x => x.Gut == false).ToList();
+            return DreiDAusgabe.Bytes(call, FieldKit.Slot("material", call.Version, MaterialAusgabe.Name(m) + ".zip"), MaterialAusgabe.PngSatz(m, k), $"Material {m.Name}, {m.Cm:0.#} cm", new(ActionId, f.Count == 0, f.Count == 0 ? "Nahtlos, Farben, Rauheit, Metall und Normalen geprüft." : f[0].Text, "cm", m.Name, "MaterialRechner"), []);
+        }
+        catch (ArgumentException ex) { return FieldKit.Fail(ex.Message); }
+    }
+    public AdapterOutcome SideEffect(AdapterCall call) => FieldKit.Blocked("Es wird nichts gesendet oder veröffentlicht.");
+}
+
+static class DreiDAusgabe
+{
+    /// <summary>Wie FieldKit.Save, aber für Binärdateien: schreiben, zurücklesen, vergleichen.</summary>
+    public static AdapterOutcome Bytes(AdapterCall call, string relative, byte[] b, string preview, QaResult qa, IReadOnlyList<string> warnings)
+    {
+        var f = call.Projects.ResolveInProject(call.ProjectId, relative); Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllBytes(f, b); var ok = File.ReadAllBytes(f).AsSpan().SequenceEqual(b); var gut = qa.Passed && ok;
+        var c = qa with { Passed = gut, Detail = ok ? qa.Detail : "Die Datei stimmt nach dem Lesen nicht." }; return new(true, [new ProducedFile(relative, Path.GetExtension(relative).TrimStart('.'), true)], [c], preview, warnings, gut ? [] : [c.Detail], null);
+    }
+}

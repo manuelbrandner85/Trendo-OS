@@ -2616,3 +2616,17 @@ renovieren-programm (Dokument): prog-export-svg
 renovieren-programm (Dokument): prog-level-einfach
 renovieren-programm (Dokument): prog-level-erweitert
 renovieren-programm (Dokument): prog-level-profi
+material-programm: prog-level-einfach
+material-programm: prog-level-erweitert
+material-programm: prog-level-profi
+material-programm (Dokument): mt-e-cm
+material-programm (Dokument): mt-e-herkunft
+material-programm (Dokument): mt-e-name
+material-programm (Dokument): mt-e-px
+material-programm (Dokument): prog-export-bild
+material-programm (Dokument): prog-export-blend
+material-programm (Dokument): prog-export-godot
+material-programm (Dokument): prog-export-unreal
+material-programm (Dokument): prog-level-einfach
+material-programm (Dokument): prog-level-erweitert
+material-programm (Dokument): prog-level-profi

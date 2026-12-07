@@ -1,0 +1,22 @@
+# Rot-Nachweis: Material kachelt nicht mehr nahtlos
+Absichtlich eingebauter Fehler in src/Trendo.Core/DreiD/MaterialRechner.cs:
+  vorher: u = (x + .5f) / n, v
+  Fehler: u = (x + .5f) / n * .97f, v
+
+  Fehler Trendo.Core.Tests.T0824b_Material.Vorlage_ist_nahtlos_und_plausibel(id: "dielen") [669 ms]
+   Assert.DoesNotContain() Failure: Filter matched in collection
+             ↓ (pos 0)
+Collection: [MatPruefung { Was = Nahtlos, Gut = False, Text = Am Rand ist eine Naht zu sehen. Der Sprung ist 1,83-mal so groß wie daneben. }, MatPruefung { Was = Farbe, Gut = True, Text = Alle Farben liegen im Bereich echter Stoffe. }, MatPruefung { Was = Metall, Gut = True, Text = Kein Metall. }, MatPruefung { Was = Rauheit, Gut = True, Text = Im Mittel 0,49, Unterschiede 0,08. }, MatPruefung { 
+  Fehler Trendo.Core.Tests.T0824b_Material.Vorlage_ist_nahtlos_und_plausibel(id: "stahl") [999 ms]
+   Assert.DoesNotContain() Failure: Filter matched in collection
+             ↓ (pos 0)
+Collection: [MatPruefung { Was = Nahtlos, Gut = False, Text = Am Rand ist eine Naht zu sehen. Der Sprung ist 7,63-mal so groß wie daneben. }, MatPruefung { Was = Farbe, Gut = True, Text = Alle Farben liegen im Bereich echter Stoffe. }, MatPruefung { Was = Metall, Gut = True, Text = 76,6 % blankes Metall, Übergänge nur an Rändern. }, MatPruefung { Was = Rauheit, Gut = True, Text = Im Mittel 0,5
+  Fehler Trendo.Core.Tests.T0824b_Material.Vorlage_ist_nahtlos_und_plausibel(id: "stoff") [76 ms]
+   Assert.DoesNotContain() Failure: Filter matched in collection
+             ↓ (pos 0)
+Collection: [MatPruefung { Was = Nahtlos, Gut = False, Text = Am Rand ist eine Naht zu sehen. Der Sprung ist 1,82-mal so groß wie daneben. }, MatPruefung { Was = Farbe, Gut = True, Text = Alle Farben liegen im Bereich echter Stoffe. }, MatPruefung { Was = Metall, Gut = True, Text = Kein Metall. }, MatPruefung { Was = Rauheit, Gut = True, Text = Im Mittel 0,92, Unterschiede 0,02. }, MatPruefung { 
+  Fehler Trendo.Core.Tests.T0824b_Material.Adapter_karten [493 ms]
+   Failed: Am Rand ist eine Naht zu sehen. Der Sprung ist 1,58-mal so groß wie daneben. | Am Rand ist eine Naht zu sehen. Der Sprung ist 1,58-mal so groß wie daneben. | Am Rand ist eine Naht zu sehen. Der Sprung ist 1,58-mal so groß wie daneben.
+Fehler!      : Fehler:     4, erfolgreich:    14, übersprungen:     0, gesamt:    18, Dauer: 6 s - Trendo.Core.Tests.dll (net10.0)
+
+Danach zurückgesetzt.

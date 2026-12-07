@@ -151,6 +151,7 @@ public static class StudioCatalog
         ["STUDIO-WOODWORK-01"] = new("Werkstatt & Holzbau", "Möbel planen, zuschneiden und einkaufen.", "Technik & Fachgebiete"), // T-0823b
         ["STUDIO-GARDEN-01"] = new("Garten planen", "Beete, Pflanzen und Termine planen.", "Technik & Fachgebiete"), // T-0823c
         ["STUDIO-RENOVATE-01"] = new("Renovieren & Material", "Räume ausmessen und Material berechnen.", "Technik & Fachgebiete"), // T-0823c
+        ["STUDIO-MATERIAL-01"] = new("Materialien & Texturen", "Eigene Oberflächen bauen, aus Schichten oder einem Foto.", "3D & Spiele"), // T-0824b
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

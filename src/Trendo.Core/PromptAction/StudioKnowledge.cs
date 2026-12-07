@@ -1739,6 +1739,20 @@ public static class StudioKnowledgeBase
             ["Überschlag, das Merkblatt des Produkts geht vor", "Keine Marktpreise, es wird nichts bestellt", "Strom, Gas, Heizung und tragende Teile in Fachhände", "Verlegeplan nur für rechteckige Räume, diagonal nur Überschlag"],
             ["SPEC-01", "STUDIO-GARDEN-01"],
             true),
+        ["STUDIO-MATERIAL-01"] = new("STUDIO-MATERIAL-01", // T-0824b
+            "Eigene Materialien wie in Substance Designer und Material Maker: Schichten aus Ziegeln, Holz, Putz, Stoff, Metall, Schmutz, Flecken, Abrieb und Rost, nahtlos mit echtem Maß; oder aus einem eigenen Foto mit Entzerren und Lichtausgleich (Karten geschätzt); Farbe, Normalen, Rauheit, Metall, Höhe und Verdeckung mit Prüfung; Vorschau auf Kugel, Platte und eigenem Modell; fotoreal mit Blender.",
+            [
+                T("schicht", "Schicht anlegen", "Die KI legt genau eine Schicht an", "Füg eine Schicht hinzu: ", ["schicht", "material", "textur", "rost", "ziegel", "holz", "schmutz"], "Schicht"),
+                T("karten", "Materialkarten", "Nahtlose Karten als ZIP ohne Studio", "Mach Materialkarten: ", ["karten", "pbr", "texturkarten"]),
+            ],
+            [],
+            ["Foto", "Kartensatz (Ordner)", "Modell (GLB, OBJ, STL)"],
+            ["Karten (PNG im ZIP)", "GLB", "Unreal (ORM, DirectX)", "Godot 4", "Blender", "Fotoreales Bild"],
+            [".tdoc", ".zip", ".glb", ".blend", ".png"],
+            ["Grundschicht anlegen → Maße und Farben anpassen → Schmutz oder Abrieb darüber → Karten prüfen → fotoreal rechnen → für Blender, Unreal oder Godot ausgeben"],
+            ["Karten aus Fotos sind geschätzt", "Eingebaute Vorschau ist eine Näherung, fotoreal rechnet Blender", "Herkunft und Lizenz eigener Bilder trägt die Person ein"],
+            ["STUDIO-12", "STUDIO-11"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

@@ -413,6 +413,9 @@ public static class StudioTeams
         T("STUDIO-RENOVATE-01", "Renovier-Team", // T-0823c
             R("re-aufmass", "Malermeister", "legt Räume mit Maßen und Arbeiten an", "nur genannte Maße, keine erfundenen Preise", true),
             R("re-pruefer", "Bauprüferin", "prüft Ablauf, Trockenzeiten und Sicherheit", "Strom, Gas, Heizung und tragende Teile in Fachhände")),
+        T("STUDIO-MATERIAL-01", "Material-Team", // T-0824b
+            R("mat-kuenstler", "Material-Künstlerin", "legt passende Schichten an", "nur Arten aus der Liste, Vorhandenes bleibt", true),
+            R("mat-pruefer", "Karten-Prüfer", "erklärt Naht, Farbbereich, Rauheit und Metall", "Werte aus der Prüfung, Fotokarten gelten als geschätzt")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);
