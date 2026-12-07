@@ -1641,6 +1641,48 @@ public static class StudioKnowledgeBase
             ["Kein Systemabbild, keine Bare-Metal-Wiederherstellung", "Passwort wird nie gespeichert", "Vorhandene Dateien nie ohne Rückfrage ersetzen", "Der neueste Stand bleibt immer"],
             ["STUDIO-FILESYNC-01", "CORE-11"],
             true),
+        ["STUDIO-SMARTHOME-01"] = new("STUDIO-SMARTHOME-01", // T-0823a
+            "Heimautomation: Räume und Geräte, Abläufe aus Wenn, Und, Dann, Probelauf über einen gedachten Tag auf der Zeitachse, Abläufe als YAML aus und für Home Assistant. Verbindung zum eigenen Home Assistant (REST) oder MQTT-Server: Lesen und Schalten nur durch die Person, Schalten nach Vorschau und Ja.",
+            [
+                T("ablauf", "Ablauf anlegen", "Die KI legt einen ausgeschalteten Ablauf an", "Leg einen Ablauf an: ", ["ablauf", "wenn", "dann", "licht", "uhr", "automation"], "Wunsch"),
+                T("probe", "Probelauf", "Einen Tag durchspielen, ohne etwas zu schalten", "Spiel den Probetag durch", ["probelauf", "testen", "probetag"]),
+            ],
+            [],
+            ["Abläufe aus Home Assistant (YAML)", "Geräte aus Home Assistant oder MQTT"],
+            ["Abläufe für Home Assistant (YAML)", "Geräteliste (CSV)"],
+            [".tdoc", ".yaml", ".csv"],
+            ["Geräte anlegen oder lesen → Ablauf bauen → Probelauf → als YAML ausgeben → in Home Assistant einfügen"],
+            ["Zugriffstoken und Passwort werden nie gespeichert", "Unverschlüsselt nur im eigenen Netz", "Trendo führt Abläufe nicht selbst aus, das macht Home Assistant", "Arbeiten an 230 Volt macht eine Elektrofachkraft"],
+            ["SPEC-10", "STUDIO-NETPLAN-01"],
+            true),
+        ["STUDIO-HEATING-01"] = new("STUDIO-HEATING-01", // T-0823a
+            "Heizung und Energie: Räume mit Bauteilen und U-Werten nach Baujahr, überschlägige Heizlast je Raum, Heizkörper bei niedrigerem Vorlauf, Zählerstände mit Zählerwechsel, Verbrauch je Monat und Jahr, Witterungsbereinigung mit Gradtagen, Vergleich von Heizarten und Dämmung mit eigenen Preisen, PDF-Bericht mit Quellen.",
+            [
+                T("raum", "Raum anlegen", "Die KI legt einen Raum mit Flächen an", "Leg einen Raum an: ", ["raum", "zimmer", "fläche", "fenster", "heizlast"], "Raum und Maße"),
+                T("verbrauch", "Verbrauch auswerten", "Zählerstände und Gradtage auswerten", "Zeig meinen Verbrauch", ["verbrauch", "zähler", "gradtage", "gas"]),
+            ],
+            [],
+            ["Zählerstände (CSV)", "Gradtage (CSV)"],
+            ["Bericht (PDF)", "Zählerstände (CSV)", "Heizlast je Raum (CSV)"],
+            [".tdoc", ".csv", ".pdf"],
+            ["Baujahr und Außentemperatur → Räume mit Wänden und Fenstern → Zählerstände → Gradtage → Heizarten und Maßnahmen vergleichen → Bericht"],
+            ["Überschlag, keine Heizlast nach Norm", "Preise gibt die Person ein", "Arbeiten an Gas und Heizung macht ein Fachbetrieb"],
+            ["SPEC-01", "STUDIO-SMARTHOME-01"],
+            true),
+        ["STUDIO-NETPLAN-01"] = new("STUDIO-NETPLAN-01", // T-0823a
+            "Netzwerk planen: Zeichenfläche mit Geräten, Ports und Kabeln, Adressplan mit VLAN, Gateway und DHCP, Rechner für IPv4- und IPv6-Teilnetze, Prüfung auf doppelte Adressen, Überschneidungen, belegte Ports, Kabellänge, Ringe und PoE-Budget, Materialliste. Kein Netzscan.",
+            [
+                T("geraete", "Geräte einsetzen", "Die KI setzt Geräte in den Plan und schließt sie an", "Setz in den Plan: ", ["gerät", "kamera", "switch", "access point", "anschließen"], "Art und Anzahl"),
+                T("pruefen", "Plan prüfen", "Adressen, Ports, Kabel und PoE prüfen", "Prüf den Netzplan", ["prüfen", "konflikt", "poe", "doppelt"]),
+            ],
+            [],
+            ["Geräteliste (CSV, auch aus NetBox)"],
+            ["Netzplan (PDF)", "Zeichnung (SVG)", "Geräteliste (CSV)", "Materialliste (CSV)"],
+            [".tdoc", ".csv", ".svg", ".pdf"],
+            ["Router und Switch einsetzen → Geräte verbinden → Netze und Adressen → Plan prüfen → Material und PDF"],
+            ["Reine Planung, kein Zugriff auf Geräte", "Feste Elektroinstallation macht eine Elektrofachkraft"],
+            ["STUDIO-REMOTE-01", "STUDIO-SMARTHOME-01"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

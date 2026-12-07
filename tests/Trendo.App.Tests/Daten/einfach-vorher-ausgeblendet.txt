@@ -2554,3 +2554,29 @@ datensicherung-programm (Dokument): prog-export-inhalt
 datensicherung-programm (Dokument): prog-level-einfach
 datensicherung-programm (Dokument): prog-level-erweitert
 datensicherung-programm (Dokument): prog-level-profi
+# T-0823a (07.12.2026, Haus & Netz): Stufenwahl und Eigenschaften (Titel, Heizkörper-Exponent) wie bei allen Programmen nur ab „Erweitert“; weitere CSV-Dateien über „Datei ▸ Exportieren“.
+heimautomation-programm: prog-level-einfach
+heimautomation-programm: prog-level-erweitert
+heimautomation-programm: prog-level-profi
+heimautomation-programm (Dokument): hs-titel
+heimautomation-programm (Dokument): prog-level-einfach
+heimautomation-programm (Dokument): prog-level-erweitert
+heimautomation-programm (Dokument): prog-level-profi
+heizung-programm: prog-level-einfach
+heizung-programm: prog-level-erweitert
+heizung-programm: prog-level-profi
+heizung-programm (Dokument): hz-exponent
+heizung-programm (Dokument): hz-titel
+heizung-programm (Dokument): prog-export-raeume
+heizung-programm (Dokument): prog-level-einfach
+heizung-programm (Dokument): prog-level-erweitert
+heizung-programm (Dokument): prog-level-profi
+netzplan-programm: prog-level-einfach
+netzplan-programm: prog-level-erweitert
+netzplan-programm: prog-level-profi
+netzplan-programm (Dokument): np-titel
+netzplan-programm (Dokument): prog-export-geraete
+netzplan-programm (Dokument): prog-export-material
+netzplan-programm (Dokument): prog-level-einfach
+netzplan-programm (Dokument): prog-level-erweitert
+netzplan-programm (Dokument): prog-level-profi

@@ -1059,5 +1059,32 @@
     "erzeugt": "2026-12-06",
     "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
     "sha256": "dac304b701085840bcdbf555b223c7f51654a1cc4fb20b7ac38fb51e89984edf"
+  },
+  "STUDIO-SMARTHOME-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-SMARTHOME-01.jpg",
+    "seed": 20261171,
+    "prompt": "a minimalist brass wall light switch panel and a warm glowing pendant lamp in a dark modern hallway at dusk, half closed roller shutter at the window, no readable text, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-07",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "6925a47cd7536d3bd2915aa847947995891cce5be0874799f2405e8487df4917"
+  },
+  "STUDIO-HEATING-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-HEATING-01.jpg",
+    "seed": 20261172,
+    "prompt": "a classic white panel radiator with a brass thermostat valve under a window with frost on the glass, dark charcoal wall, warm golden light, no readable text, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-07",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "447e928844a2c61963d3444b64069d40d1783e58b6c52d1fb2d6dc2b6aebbe3b"
+  },
+  "STUDIO-NETPLAN-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-NETPLAN-01.jpg",
+    "seed": 20261174,
+    "prompt": "close-up of neatly bundled golden and dark grey ethernet patch cables with transparent rj45 plugs lying on a dark wooden desk beside a rolled blank paper plan and a brass pencil, plain surfaces without any labels or markings, no devices, no readable text, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-07",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "3cc34c61cdf6cdc6904657088b3eac3717feef5643dec0a6f70f3d1014eb19e8"
   }
 }

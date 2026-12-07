@@ -23514,5 +23514,475 @@
     "Shell": true,
     "WarmMs": 32,
     "WindowsOnly": []
+  },
+  {
+    "Id": "heimautomation-programm",
+    "Name": "Heimautomation",
+    "Studio": "STUDIO-SMARTHOME-01",
+    "StudioName": "Heimautomation",
+    "Area": "Technik & Fachgebiete",
+    "Type": [
+      "Räume als Kacheln, Abläufe aus Wenn, Und, Dann und Probetag auf der Zeitachse (wie Home Assistant)"
+    ],
+    "Functions": [
+      {
+        "Nr": "HA-01",
+        "Name": "Räume und Geräte (Licht, Steckdose, Rollladen, Heizung, Sensoren) anlegen, ordnen, umbenennen",
+        "State": "umgesetzt",
+        "Test": "T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HA-02",
+        "Name": "Abläufe mit Wenn, Und, Dann; Wiederholmodus",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HA-03",
+        "Name": "Auslöser: Uhrzeit, Sonne mit Abstand, Zustand „seit“, Grenzwert",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus"
+      },
+      {
+        "Nr": "HA-04",
+        "Name": "Bedingungen: Wochentag, Zeitfenster über Mitternacht, Zustand",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus"
+      },
+      {
+        "Nr": "HA-05",
+        "Name": "Probelauf eines gedachten Tages mit Zeitachse und Verlauf, schaltet nichts",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HA-06",
+        "Name": "Endlosschleife zwischen Abläufen wird abgebrochen und gemeldet",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus"
+      },
+      {
+        "Nr": "HA-07",
+        "Name": "YAML für Home Assistant schreiben und zurücklesen",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HA-08",
+        "Name": "Fremde YAML lesen; Unbekanntes lässt den ganzen Ablauf aus, mit Grund",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus"
+      },
+      {
+        "Nr": "HA-09",
+        "Name": "Geräte über Home Assistant (REST) oder MQTT lesen",
+        "State": "umgesetzt",
+        "Test": "T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HA-10",
+        "Name": "Gerät schalten nur nach Vorschau und Ja der Person",
+        "State": "umgesetzt",
+        "Test": "T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HA-11",
+        "Name": "Zugangsschlüssel nur im Tresor; gilt nicht für eine andere Adresse; keine Weiterleitung",
+        "State": "umgesetzt",
+        "Test": "T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HA-12",
+        "Name": "KI legt einen ausgeschalteten Ablauf an (Vorschau, Ja, Rückgängig); Türschloss abgelehnt",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HA-13",
+        "Name": "Dauerbetrieb der Abläufe in Trendo, Szenen, Vorlagen (Blueprints)",
+        "State": "fehlt (bewusst)",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-SMARTHOME-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Gerät hinzufügen (Haus)",
+      "Raum hinzufügen (Haus)",
+      "Geräte lesen (Haus)",
+      "Ablauf hinzufügen (Ablauf)",
+      "Probelauf (Ablauf)",
+      "Abläufe einlesen … (Ablauf)",
+      "Räume (Ansicht)",
+      "Abläufe (Ansicht)",
+      "Probelauf (Ansicht)",
+      "Verbindung (Ansicht)",
+      "Abläufe für Home Assistant (YAML) (Exportieren)",
+      "Geräteliste (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".tdoc",
+      ".yaml"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/heimautomation-home-assistant.md",
+    "ReaSummary": "Vorbild-Analyse Heimautomation: Home Assistant, openHAB, Node-RED (Clean-Room)",
+    "Ui": [
+      "Räume als Kacheln, Abläufe aus Wenn, Und, Dann und Probetag auf der Zeitachse (wie Home Assistant)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Heimautomation"
+    ],
+    "Tests": [
+      "T-0823a Claude-Weg: Claude klickt „Ja, ausführen“ über die echte Brücke – Karte nennt die Wirkung, weder „Nein“ noch „Ja“ schaltet ein Gerät; „Geräte lesen“ lehnt die Brücke ab",
+      "T-0823a ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0823A_ECHT",
+      "T-0823a HeimNetz HTTP (127.0.0.1): liest /api/states, schaltet über /api/services, 401 mit klarem Satz, Weiterleitung wird nicht gefolgt (Token bleibt hier)",
+      "T-0823a HeimNetz MQTT (Broker im Test, 127.0.0.1): liest den gemerkten Wert des Themas und sendet ON an das Schalt-Thema",
+      "T-0823a Heimautomation Probetag: Alltagswörter für den Zustand passen zur Geräteart (auf, zu, offen, an, aus)",
+      "T-0823a Heimautomation Verbindung: Lesen aktualisiert, Schalten nur nach Vorschau und Ja; Token steht weder im Dokument noch im Export noch im Protokoll und gilt nicht für eine neue Adresse",
+      "T-0823a Heimautomation: Gerät → Ablauf mit Wenn/Und/Dann → Probelauf → YAML-Export lässt sich wieder einlesen, CSV; kaputte YAML ändert nichts",
+      "T-0823a Heizung: Raum mit Wand und Fenster → Heizlast; Zähler mit Ständen aus CSV, Gradtage aus CSV; Export PDF und CSV; falsche Eingabe ändert nichts",
+      "T-0823a Heizung: jede Ansicht des Beispiels zeigt Ergebnis und Quelle; Heizart und Maßnahme anlegen",
+      "T-0823a KI-Sperre: Während Claude oder die KI bedient, wird nichts gelesen, geschaltet oder eingelesen; die Person selbst kann es danach",
+      "T-0823a KI: Vorschau ändert nichts, „Ja, behalten“ ist ein Rückgängig-Schritt, Rückgängig stellt alles her; die KI sieht keine privaten Namen und Adressen; unsinnige Antwort ändert nichts",
+      "T-0823a Menü: Knopfleiste aus – Hauptaktion je Studio läuft über die Menüleiste (Probelauf, Raum hinzufügen, Plan prüfen)",
+      "T-0823a Netzplan Rechner: 192.168.50.0/24 in /26 zeigt vier Teile, IPv6 geht ebenso, ungültiges Netz ändert nichts; „nach Bedarf“ landet im Adressplan",
+      "T-0823a Netzplan: Meldung nach dem Einsetzen passt zu jeder Geräteart (kein falsches „ihn“ oder „es“)",
+      "T-0823a Netzplan: Router und Switch setzen → im Plan mit der Maus verbinden und verschieben → doppelte Adresse wird gemeldet → Import CSV → PDF, SVG, CSV",
+      "T-0823a Rechte: Kinderprofil liest und schaltet nichts im Haus (Protokoll „rbac.denied“); Heizung und Netzplan sind reine Planung ohne Systemschritt",
+      "T-0823a STUDIO-SMARTHOME-01 Adapter: Ablauf als YAML, ausgeschaltet, schaltet nichts; Türschloss und falsche Uhrzeit werden abgelehnt"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0823a/ergebnis.txt; Lauf: 16 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.140 (Stand 96e590f)",
+    "Shell": true,
+    "WarmMs": 27,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "heizung-programm",
+    "Name": "Heizung & Energie",
+    "Studio": "STUDIO-HEATING-01",
+    "StudioName": "Heizung & Energie",
+    "Area": "Technik & Fachgebiete",
+    "Type": [
+      "Raumliste mit Bauteilen und Heizlast, Verbrauch im Jahresverlauf und Vergleich (wie Heizlast-Rechner und Energiekonten)"
+    ],
+    "Functions": [
+      {
+        "Nr": "HZ-01",
+        "Name": "Räume mit Wänden, Fenstern, Dach, Boden; U-Werte nach Baujahr aus amtlicher Tabelle",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus"
+      },
+      {
+        "Nr": "HZ-02",
+        "Name": "Heizlast je Raum und Haus als Überschlag (Bauteile und Lüften)",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HZ-03",
+        "Name": "Heizkörper bei anderer Vorlauftemperatur, Warnung „zu klein“",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus"
+      },
+      {
+        "Nr": "HZ-04",
+        "Name": "Gegenprobe der Heizlast aus dem Verbrauch",
+        "State": "umgesetzt",
+        "Test": "T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HZ-05",
+        "Name": "Zähler mit Ständen, Zählerwechsel, mehrere Energiearten",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HZ-06",
+        "Name": "Monatsvergleich mit dem Vorjahr als Diagramm",
+        "State": "umgesetzt",
+        "Test": "T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HZ-07",
+        "Name": "Witterungsbereinigung mit Gradtagen, Warmwasser getrennt",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus"
+      },
+      {
+        "Nr": "HZ-08",
+        "Name": "Heizarten vergleichen: Energie, Kosten, Anschaffung, CO2; Preise trägt die Person ein",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus"
+      },
+      {
+        "Nr": "HZ-09",
+        "Name": "Maßnahmen vergleichen (Dämmung): neuer U-Wert, Ersparnis",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus"
+      },
+      {
+        "Nr": "HZ-10",
+        "Name": "Einlesen: Zählerstände, Gradtage (auch DWD-Spalten) mit Fehler je Zeile",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HZ-11",
+        "Name": "Bericht als PDF, Tabellen als CSV",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HZ-12",
+        "Name": "Ansicht „Rechenwege“ mit Formel, Quelle und Stand",
+        "State": "umgesetzt",
+        "Test": "T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HZ-13",
+        "Name": "KI legt einen Raum an (Vorschau, Ja, Rückgängig)",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "HZ-14",
+        "Name": "Normberechnung nach DIN EN 12831, hydraulischer Abgleich, Förderantrag",
+        "State": "fehlt (bewusst)",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-HEATING-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Raum hinzufügen (Haus)",
+      "Zähler hinzufügen (Haus)",
+      "Tabelle einlesen … (Haus)",
+      "Heizart hinzufügen (Vergleich)",
+      "Maßnahme hinzufügen (Vergleich)",
+      "Räume (Ansicht)",
+      "Verbrauch (Ansicht)",
+      "Heizarten (Ansicht)",
+      "Maßnahmen (Ansicht)",
+      "Rechenwege (Ansicht)",
+      "Bericht (PDF) (Exportieren)",
+      "Zählerstände (CSV) (Exportieren)",
+      "Heizlast je Raum (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".pdf",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/heizung-energie-rechner.md",
+    "ReaSummary": "Vorbild-Analyse Heizung & Energie: Heizlast- und Heizkörperrechner, Energiesparkonto (Clean-Room)",
+    "Ui": [
+      "Raumliste mit Bauteilen und Heizlast, Verbrauch im Jahresverlauf und Vergleich (wie Heizlast-Rechner und Energiekonten)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Heizung & Energie"
+    ],
+    "Tests": [
+      "T-0823a Claude-Weg: Claude klickt „Ja, ausführen“ über die echte Brücke – Karte nennt die Wirkung, weder „Nein“ noch „Ja“ schaltet ein Gerät; „Geräte lesen“ lehnt die Brücke ab",
+      "T-0823a ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0823A_ECHT",
+      "T-0823a HeimNetz HTTP (127.0.0.1): liest /api/states, schaltet über /api/services, 401 mit klarem Satz, Weiterleitung wird nicht gefolgt (Token bleibt hier)",
+      "T-0823a HeimNetz MQTT (Broker im Test, 127.0.0.1): liest den gemerkten Wert des Themas und sendet ON an das Schalt-Thema",
+      "T-0823a Heimautomation Probetag: Alltagswörter für den Zustand passen zur Geräteart (auf, zu, offen, an, aus)",
+      "T-0823a Heimautomation Verbindung: Lesen aktualisiert, Schalten nur nach Vorschau und Ja; Token steht weder im Dokument noch im Export noch im Protokoll und gilt nicht für eine neue Adresse",
+      "T-0823a Heimautomation: Gerät → Ablauf mit Wenn/Und/Dann → Probelauf → YAML-Export lässt sich wieder einlesen, CSV; kaputte YAML ändert nichts",
+      "T-0823a Heizung: Raum mit Wand und Fenster → Heizlast; Zähler mit Ständen aus CSV, Gradtage aus CSV; Export PDF und CSV; falsche Eingabe ändert nichts",
+      "T-0823a Heizung: jede Ansicht des Beispiels zeigt Ergebnis und Quelle; Heizart und Maßnahme anlegen",
+      "T-0823a KI-Sperre: Während Claude oder die KI bedient, wird nichts gelesen, geschaltet oder eingelesen; die Person selbst kann es danach",
+      "T-0823a KI: Vorschau ändert nichts, „Ja, behalten“ ist ein Rückgängig-Schritt, Rückgängig stellt alles her; die KI sieht keine privaten Namen und Adressen; unsinnige Antwort ändert nichts",
+      "T-0823a Menü: Knopfleiste aus – Hauptaktion je Studio läuft über die Menüleiste (Probelauf, Raum hinzufügen, Plan prüfen)",
+      "T-0823a Netzplan Rechner: 192.168.50.0/24 in /26 zeigt vier Teile, IPv6 geht ebenso, ungültiges Netz ändert nichts; „nach Bedarf“ landet im Adressplan",
+      "T-0823a Netzplan: Meldung nach dem Einsetzen passt zu jeder Geräteart (kein falsches „ihn“ oder „es“)",
+      "T-0823a Netzplan: Router und Switch setzen → im Plan mit der Maus verbinden und verschieben → doppelte Adresse wird gemeldet → Import CSV → PDF, SVG, CSV",
+      "T-0823a Rechte: Kinderprofil liest und schaltet nichts im Haus (Protokoll „rbac.denied“); Heizung und Netzplan sind reine Planung ohne Systemschritt",
+      "T-0823a STUDIO-HEATING-01 Adapter: Raum überschlagen – Lüften von Hand 20 m² × 2,5 m × 0,5 × 0,34 × 32 K = 272 W; Quellen und Überschlag-Hinweis stehen in der Datei; -60 °C wird abgelehnt"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0823a/ergebnis.txt; Lauf: 16 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.140 (Stand 96e590f)",
+    "Shell": true,
+    "WarmMs": 27,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "netzplan-programm",
+    "Name": "Netzwerk planen",
+    "Studio": "STUDIO-NETPLAN-01",
+    "StudioName": "Netzwerk planen",
+    "Area": "Technik & Fachgebiete",
+    "Type": [
+      "Zeichenfläche mit Geräten, Ports und Kabeln, Adressplan und Prüfung (wie draw.io und NetBox)"
+    ],
+    "Functions": [
+      {
+        "Nr": "NP-01",
+        "Name": "Zeichenfläche: Geräte einsetzen, ziehen, zoomen, anordnen",
+        "State": "umgesetzt",
+        "Test": "T0823aHaus_Ui"
+      },
+      {
+        "Nr": "NP-02",
+        "Name": "Kabel von Port zu Port, rechtwinklig mit Portnummern; Typ und Länge",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "NP-03",
+        "Name": "Netze mit VLAN, Gateway, DHCP-Bereich, IPv4 und IPv6",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "NP-04",
+        "Name": "Subnetz-Rechner für IPv4 (auch /31, /32) und IPv6",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "NP-05",
+        "Name": "Netz aufteilen: gleich große Teile oder nach Bedarf",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "NP-06",
+        "Name": "Adressplan, nächste freie Adresse",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "NP-07",
+        "Name": "Prüfung: doppelte Adresse, Überschneidung, VLAN, Port, DHCP, Kabel über 100 m, Ring",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus"
+      },
+      {
+        "Nr": "NP-08",
+        "Name": "PoE-Bedarf gegen Budget des Switches, auch durch das Patchfeld",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus"
+      },
+      {
+        "Nr": "NP-09",
+        "Name": "Materialliste mit Kabelreserve",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus"
+      },
+      {
+        "Nr": "NP-10",
+        "Name": "Geräteliste einlesen (eigene CSV, NetBox-Spalten)",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "NP-11",
+        "Name": "Export SVG, PDF, CSV",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "NP-12",
+        "Name": "KI setzt Geräte ein und schließt sie an (Vorschau, Ja, Rückgängig)",
+        "State": "umgesetzt",
+        "Test": "T0823a_Haus, T0823aHaus_Ui"
+      },
+      {
+        "Nr": "NP-13",
+        "Name": "Netz durchsuchen, Geräte einrichten, Überwachung",
+        "State": "fehlt (bewusst)",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-NETPLAN-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Verbinden (Plan)",
+      "Netz hinzufügen (Plan)",
+      "Plan prüfen (Plan)",
+      "Anordnen (Plan)",
+      "Geräteliste einlesen … (Plan)",
+      "Gerät löschen (Plan)",
+      "Router (Gerät)",
+      "Firewall (Gerät)",
+      "Switch (Gerät)",
+      "Patchfeld (Gerät)",
+      "Access Point (Gerät)",
+      "Server (Gerät)",
+      "NAS (Gerät)",
+      "PC (Gerät)",
+      "Drucker (Gerät)",
+      "Kamera (Gerät)",
+      "Telefon (Gerät)",
+      "Sonstiges (Gerät)",
+      "Plan (Ansicht)",
+      "Adressen (Ansicht)",
+      "Rechner (Ansicht)",
+      "Prüfung (Ansicht)",
+      "Material (Ansicht)",
+      "Netzplan mit Listen (PDF) (Exportieren)",
+      "Zeichnung (SVG) (Exportieren)",
+      "Geräteliste (CSV) (Exportieren)",
+      "Materialliste (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".pdf",
+      ".svg",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/netzplan-netbox-drawio.md",
+    "ReaSummary": "Vorbild-Analyse Netzwerk planen: NetBox, draw.io, Subnetz-Rechner (Clean-Room)",
+    "Ui": [
+      "Zeichenfläche mit Geräten, Ports und Kabeln, Adressplan und Prüfung (wie draw.io und NetBox)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Netzwerk planen"
+    ],
+    "Tests": [
+      "T-0823a Claude-Weg: Claude klickt „Ja, ausführen“ über die echte Brücke – Karte nennt die Wirkung, weder „Nein“ noch „Ja“ schaltet ein Gerät; „Geräte lesen“ lehnt die Brücke ab",
+      "T-0823a ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0823A_ECHT",
+      "T-0823a HeimNetz HTTP (127.0.0.1): liest /api/states, schaltet über /api/services, 401 mit klarem Satz, Weiterleitung wird nicht gefolgt (Token bleibt hier)",
+      "T-0823a HeimNetz MQTT (Broker im Test, 127.0.0.1): liest den gemerkten Wert des Themas und sendet ON an das Schalt-Thema",
+      "T-0823a Heimautomation Probetag: Alltagswörter für den Zustand passen zur Geräteart (auf, zu, offen, an, aus)",
+      "T-0823a Heimautomation Verbindung: Lesen aktualisiert, Schalten nur nach Vorschau und Ja; Token steht weder im Dokument noch im Export noch im Protokoll und gilt nicht für eine neue Adresse",
+      "T-0823a Heimautomation: Gerät → Ablauf mit Wenn/Und/Dann → Probelauf → YAML-Export lässt sich wieder einlesen, CSV; kaputte YAML ändert nichts",
+      "T-0823a Heizung: Raum mit Wand und Fenster → Heizlast; Zähler mit Ständen aus CSV, Gradtage aus CSV; Export PDF und CSV; falsche Eingabe ändert nichts",
+      "T-0823a Heizung: jede Ansicht des Beispiels zeigt Ergebnis und Quelle; Heizart und Maßnahme anlegen",
+      "T-0823a KI-Sperre: Während Claude oder die KI bedient, wird nichts gelesen, geschaltet oder eingelesen; die Person selbst kann es danach",
+      "T-0823a KI: Vorschau ändert nichts, „Ja, behalten“ ist ein Rückgängig-Schritt, Rückgängig stellt alles her; die KI sieht keine privaten Namen und Adressen; unsinnige Antwort ändert nichts",
+      "T-0823a Menü: Knopfleiste aus – Hauptaktion je Studio läuft über die Menüleiste (Probelauf, Raum hinzufügen, Plan prüfen)",
+      "T-0823a Netzplan Rechner: 192.168.50.0/24 in /26 zeigt vier Teile, IPv6 geht ebenso, ungültiges Netz ändert nichts; „nach Bedarf“ landet im Adressplan",
+      "T-0823a Netzplan: Meldung nach dem Einsetzen passt zu jeder Geräteart (kein falsches „ihn“ oder „es“)",
+      "T-0823a Netzplan: Router und Switch setzen → im Plan mit der Maus verbinden und verschieben → doppelte Adresse wird gemeldet → Import CSV → PDF, SVG, CSV",
+      "T-0823a Rechte: Kinderprofil liest und schaltet nichts im Haus (Protokoll „rbac.denied“); Heizung und Netzplan sind reine Planung ohne Systemschritt",
+      "T-0823a STUDIO-NETPLAN-01 Adapter: /24 in vier /26 mit 62 nutzbaren Adressen; kürzeres Präfix und falsches Netz werden abgelehnt"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0823a/ergebnis.txt; Lauf: 16 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.140 (Stand 96e590f)",
+    "Shell": true,
+    "WarmMs": 32,
+    "WindowsOnly": []
   }
 ]

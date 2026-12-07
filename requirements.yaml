@@ -1122,6 +1122,33 @@ modules:
   evidence: reports/T-0821i/logs/nachtrag/endlauf/ergebnis.txt
   evidence_sha256: f0b5a2a55d636cdae34abd5da24f341b909f1628f771a498caf4e409f229fa25
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.139 System (T-0821c, zusammengeführt T-0821i); gezielte Läufe, kein Volltest; Geräte-/Systemeingriffe in Tests nur mit Ersatz; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-SMARTHOME-01
+  name: Heimautomation
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0823a/ergebnis.txt
+  evidence_sha256: 92efdd8a208466386f24f7edcf2351a932bfb83f7dbcd536d02afc006f76e83f
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.140 Technik (T-0823a); gezielte Läufe, kein Volltest; Geräte nur mit Testserver auf 127.0.0.1"
+- id: STUDIO-HEATING-01
+  name: Heizung & Energie
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0823a/ergebnis.txt
+  evidence_sha256: 92efdd8a208466386f24f7edcf2351a932bfb83f7dbcd536d02afc006f76e83f
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.140 Technik (T-0823a); gezielte Läufe, kein Volltest; Geräte nur mit Testserver auf 127.0.0.1"
+- id: STUDIO-NETPLAN-01
+  name: Netzwerk planen
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0823a/ergebnis.txt
+  evidence_sha256: 92efdd8a208466386f24f7edcf2351a932bfb83f7dbcd536d02afc006f76e83f
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.140 Technik (T-0823a); gezielte Läufe, kein Volltest; Geräte nur mit Testserver auf 127.0.0.1"
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01

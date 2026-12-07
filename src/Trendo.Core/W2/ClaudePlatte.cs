@@ -133,6 +133,7 @@ public static partial class ClaudeActions
         new("prog-cmd-sb-jetzt", "einen neuen Sicherungsstand in das gewählte Ziel schreiben"),
         new("sb-rueck-yes", "die Dateien aus einem Sicherungsstand zurückspielen (vorhandene nur bei „ersetzen“; die alte Fassung kommt in den Papierkorb)"),
         new("sb-weg-yes", "alte Sicherungsstände entfernen (in den Papierkorb; ohne Papierkorb nur nach Bestätigung endgültig)"),
+        new("hs-plan-ja", "ein Gerät im Haus schalten (Licht, Rollladen, Heizung, Türschloss)"), // T-0823a: nur die Person, die Seite lehnt KI-Schritte zusätzlich ab (GtKiSperre)
     ];
 
     /// <summary>T-0814 Korrektur 2 (M1): Ein Knopf, den die Seite als „Vorfrage“ markiert, zeigt keine eigene Zustimmungskarte. Das gilt nur für Knöpfe,

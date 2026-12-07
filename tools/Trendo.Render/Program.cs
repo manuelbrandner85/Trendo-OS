@@ -1287,6 +1287,13 @@ else if (shot == "seite")
     if (Environment.GetEnvironmentVariable("TRENDO_RZ_MODE") is { Length: > 0 } rzMode && win.ProgramActive(Trendo.App.MainWindow.RzKey) is { } rzDoc) { win.RzSetMode(rzDoc, int.Parse(rzMode)); win.Show(page); } // T-0787: Rezepte – Ansicht 0 Rezepte, 1 Wochenplan, 2 Einkaufsliste
     if (Environment.GetEnvironmentVariable("TRENDO_SP_MODE") is { Length: > 0 } spMode && win.ProgramActive(Trendo.App.MainWindow.SpesenKey) is { } spDoc) { win.SpSetMode(spDoc, int.Parse(spMode)); win.Show(page); } // T-0820a: Belege & Spesen – Ansicht 0 Belege, 1 Reisen, 2 Abrechnung
     if (Environment.GetEnvironmentVariable("TRENDO_GS_MODE") is { Length: > 0 } gsMode) { if (win.ProgramActive(Trendo.App.MainWindow.VsKey) is { } vsDoc) win.VsSetMode(vsDoc, int.Parse(gsMode)); if (win.ProgramActive(Trendo.App.MainWindow.NlKey) is { } nlDoc) win.NlSetMode(nlDoc, int.Parse(gsMode)); win.Show(page); } // T-0820b: Verkaufsseite (0 Bearbeiten, 1 Desktop, 2 Handy), Newsletter (0 Bearbeiten, 1 hell, 2 dunkel, 3 Handy, 4 Textfassung)
+    if (Environment.GetEnvironmentVariable("TRENDO_HN_MODE") is { Length: > 0 } hnMode) // T-0823a: Haus & Netz – Ansicht 0 bis 4; „plan“ zeigt die Vorschau-Karte vor dem Schalten (nichts wird gesendet)
+    {
+        if (win.ProgramActive(Trendo.App.MainWindow.HeimKey) is { } hsDoc) { if (hnMode == "plan") win.GtPlanZeigen(Trendo.App.MainWindow.HeimKey, new Trendo.Core.Sys.Geraete.SysPlan("heim-schalten", "Licht Flur ausschalten", ["Trendo sendet einen Befehl an homeassistant.local: Licht Flur ausschalten."], "Den Gegenbefehl senden."), () => Task.FromResult(new Trendo.Core.Sys.Geraete.SysErgebnis(false, "Nur Vorschau."))); else win.HsSetMode(hsDoc, int.Parse(hnMode)); }
+        if (hnMode != "plan" && win.ProgramActive(Trendo.App.MainWindow.HeizungKey) is { } hzDoc) win.HzSetMode(hzDoc, int.Parse(hnMode));
+        if (hnMode != "plan" && win.ProgramActive(Trendo.App.MainWindow.NetzplanKey) is { } npDoc) win.NpSetMode(npDoc, int.Parse(hnMode));
+        win.Show(page);
+    }
     if (Environment.GetEnvironmentVariable("TRENDO_GT_DEMO") is { Length: > 0 } gtDemo) // T-0821b: Geräte & Verbindung – Vorschau-Karten und Ansichten zeigen (nichts wird ausgeführt)
     {
         static Task<Trendo.Core.Sys.Geraete.SysErgebnis> NurZeigen() => Task.FromResult(new Trendo.Core.Sys.Geraete.SysErgebnis(false, "Nur Vorschau."));

@@ -81,6 +81,9 @@ public partial class MainWindow
         ["STUDIO-REMOTE-01"] = ["Leg eine SSH-Verbindung zum Raspberry Pi 192.168.178.30 an, Benutzer pi", "Leg einen Remotedesktop zum Büro-PC an", "Leg eine Verbindung zum NAS per SSH an"], // T-0821b
         ["STUDIO-FILESYNC-01"] = ["Schlag Filter für Zwischendateien und Vorschaubilder vor", "Schließ Bau-Ordner wie bin und obj vom Abgleich aus", "Schließ Sicherungskopien *.bak und *.old aus"], // T-0821c
         ["STUDIO-BACKUP-01"] = ["Leg einen Auftrag für meine Bilder an, Erinnerung jeden Monat", "Sichere Dokumente wöchentlich und behalte 10 Stände", "Leg einen Auftrag für Musik und Videos als Ordner an"], // T-0821c
+        ["STUDIO-SMARTHOME-01"] = ["Leg einen Ablauf an: um 22:00 Uhr Licht Flur aus", "Bei Sonnenuntergang die Stehlampe einschalten", "Wenn Bewegung Flur ausgelöst wird, Licht Flur einschalten"], // T-0823a
+        ["STUDIO-HEATING-01"] = ["Leg ein Büro mit 14 m², 10 m² Außenwand und 2 m² Fenster an", "Leg ein Bad mit 8 m² und 24 Grad an", "Leg ein Gästezimmer mit 12 m² an"], // T-0823a
+        ["STUDIO-NETPLAN-01"] = ["Setz vier Kameras in den Plan und schließ sie an", "Setz einen Access Point ins Obergeschoss und schließ ihn an", "Setz zwei PCs für das Büro in den Plan"], // T-0823a
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

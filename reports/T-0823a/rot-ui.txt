@@ -1,0 +1,136 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:11.07]   Discovering: Trendo.App.Tests
+[xUnit.net 00:00:12.29]   Discovered:  Trendo.App.Tests
+[xUnit.net 00:00:12.64]   Starting:    Trendo.App.Tests
+[xUnit.net 00:00:15.53]     T-0823a Menü: Knopfleiste aus – Hauptaktion je Studio läuft über die Menüleiste (Probelauf, Raum hinzufügen, Plan prüfen) [FAIL]
+[xUnit.net 00:00:15.53]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:15.53]       Expected: Maßnahmen
+[xUnit.net 00:00:15.53]       Actual:   Maßnahme hinzufügen
+[xUnit.net 00:00:15.53]       Stack Trace:
+[xUnit.net 00:00:15.53]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\T0823aHausUiTests.cs(363,0): at Trendo.App.Tests.T0823aHaus_Ui.Menue_ohne_leiste()
+[xUnit.net 00:00:15.53]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:15.53]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0823a Menü: Knopfleiste aus – Hauptaktion je Studio läuft über die Menüleiste (Probelauf, Raum hinzufügen, Plan prüfen) [2 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Maßnahmen
+Actual:   Maßnahme hinzufügen
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0823aHaus_Ui.Menue_ohne_leiste() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\T0823aHausUiTests.cs:line 363
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:16.47]     T-0823a Heimautomation Probetag: Alltagswörter für den Zustand passen zur Geräteart (auf, zu, offen, an, aus)(geraet: "Rollladen Wohnzimmer", wort: "auf", zustand: "open") [FAIL]
+[xUnit.net 00:00:16.47]       Für „Rollladen Wohnzimmer“ geht.
+[xUnit.net 00:00:16.47]       Stack Trace:
+[xUnit.net 00:00:16.47]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\T0823aHausUiTests.cs(140,0): at Trendo.App.Tests.T0823aHaus_Ui.Heim_ereignis_woerter(String geraet, String wort, String zustand)
+[xUnit.net 00:00:16.47]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:16.47]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0823a Heimautomation Probetag: Alltagswörter für den Zustand passen zur Geräteart (auf, zu, offen, an, aus)(geraet: "Rollladen Wohnzimmer", wort: "auf", zustand: "open") [928 ms]
+  Fehlermeldung:
+   Für „Rollladen Wohnzimmer“ geht.
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0823aHaus_Ui.Heim_ereignis_woerter(String geraet, String wort, String zustand) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\T0823aHausUiTests.cs:line 140
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Bestanden T-0823a Heimautomation Probetag: Alltagswörter für den Zustand passen zur Geräteart (auf, zu, offen, an, aus)(geraet: "Licht Flur", wort: "aus", zustand: "off") [1 s]
+  Bestanden T-0823a Heimautomation Probetag: Alltagswörter für den Zustand passen zur Geräteart (auf, zu, offen, an, aus)(geraet: "Haustür", wort: "zu", zustand: "off") [1 s]
+  Bestanden T-0823a Heimautomation Probetag: Alltagswörter für den Zustand passen zur Geräteart (auf, zu, offen, an, aus)(geraet: "Haustür", wort: "offen", zustand: "on") [1 s]
+  Bestanden T-0823a Heimautomation Probetag: Alltagswörter für den Zustand passen zur Geräteart (auf, zu, offen, an, aus)(geraet: "Rollladen Wohnzimmer", wort: "zu", zustand: "closed") [898 ms]
+  Bestanden T-0823a Heimautomation Probetag: Alltagswörter für den Zustand passen zur Geräteart (auf, zu, offen, an, aus)(geraet: "Temperatur Wohnzimmer", wort: "21,5", zustand: "21.5") [877 ms]
+[xUnit.net 00:00:22.52]     T-0823a Heimautomation Probetag: Alltagswörter für den Zustand passen zur Geräteart (auf, zu, offen, an, aus)(geraet: "Heizung Wohnzimmer", wort: "an", zustand: "heat") [FAIL]
+[xUnit.net 00:00:22.52]       Für „Heizung Wohnzimmer“ geht: heizt, aus.
+[xUnit.net 00:00:22.52]       Stack Trace:
+[xUnit.net 00:00:22.52]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\T0823aHausUiTests.cs(140,0): at Trendo.App.Tests.T0823aHaus_Ui.Heim_ereignis_woerter(String geraet, String wort, String zustand)
+[xUnit.net 00:00:22.52]            at InvokeStub_T0823aHaus_Ui.Heim_ereignis_woerter(Object, Span`1)
+[xUnit.net 00:00:22.52]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823a Heimautomation Probetag: Alltagswörter für den Zustand passen zur Geräteart (auf, zu, offen, an, aus)(geraet: "Heizung Wohnzimmer", wort: "an", zustand: "heat") [962 ms]
+  Fehlermeldung:
+   Für „Heizung Wohnzimmer“ geht: heizt, aus.
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0823aHaus_Ui.Heim_ereignis_woerter(String geraet, String wort, String zustand) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\T0823aHausUiTests.cs:line 140
+   at InvokeStub_T0823aHaus_Ui.Heim_ereignis_woerter(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0823a HeimNetz HTTP (127.0.0.1): liest /api/states, schaltet über /api/services, 401 mit klarem Satz, Weiterleitung wird nicht gefolgt (Token bleibt hier) [26 ms]
+  Bestanden T-0823a Heimautomation: Gerät → Ablauf mit Wenn/Und/Dann → Probelauf → YAML-Export lässt sich wieder einlesen, CSV; kaputte YAML ändert nichts [2 s]
+  Bestanden T-0823a KI: Vorschau ändert nichts, „Ja, behalten“ ist ein Rückgängig-Schritt, Rückgängig stellt alles her; die KI sieht keine privaten Namen und Adressen; unsinnige Antwort ändert nichts(key: "netzplan-programm") [1 s]
+  Bestanden T-0823a KI: Vorschau ändert nichts, „Ja, behalten“ ist ein Rückgängig-Schritt, Rückgängig stellt alles her; die KI sieht keine privaten Namen und Adressen; unsinnige Antwort ändert nichts(key: "heimautomation-programm") [762 ms]
+  Bestanden T-0823a KI: Vorschau ändert nichts, „Ja, behalten“ ist ein Rückgängig-Schritt, Rückgängig stellt alles her; die KI sieht keine privaten Namen und Adressen; unsinnige Antwort ändert nichts(key: "heizung-programm") [1 s]
+[xUnit.net 00:00:29.92]     T-0823a ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0823A_ECHT [SKIP]
+[xUnit.net 00:00:29.92]       Echtlauf nur mit TRENDO_T0823A_ECHT=<Ordner> (braucht Ollama mit Modell).
+  Bestanden T-0823a Claude-Weg: Claude klickt „Ja, ausführen“ über die echte Brücke – Karte nennt die Wirkung, weder „Nein“ noch „Ja“ schaltet ein Gerät; „Geräte lesen“ lehnt die Brücke ab [1 s]
+  Übersprungen T-0823a ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0823A_ECHT [1 ms]
+[xUnit.net 00:00:30.21]     T-0823a Netzplan: Meldung nach dem Einsetzen passt zu jeder Geräteart (kein falsches „ihn“ oder „es“)(art: "Telefon") [FAIL]
+[xUnit.net 00:00:30.21]       Assert.DoesNotContain() Failure: Sub-string found
+[xUnit.net 00:00:30.21]                                                        ↓ (pos 38)
+[xUnit.net 00:00:30.21]       String: ···"elefon hinzugefügt. Ziehen verschiebt ihn im Plan."
+[xUnit.net 00:00:30.21]       Found:  " ihn "
+[xUnit.net 00:00:30.21]       Stack Trace:
+[xUnit.net 00:00:30.21]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\T0823aHausUiTests.cs(336,0): at Trendo.App.Tests.T0823aHaus_Ui.Netzplan_meldung(String art)
+[xUnit.net 00:00:30.21]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:30.21]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:30.55]     T-0823a Netzplan: Meldung nach dem Einsetzen passt zu jeder Geräteart (kein falsches „ihn“ oder „es“)(art: "Kamera") [FAIL]
+[xUnit.net 00:00:30.55]       Assert.DoesNotContain() Failure: Sub-string found
+[xUnit.net 00:00:30.55]                                                     ↓ (pos 37)
+[xUnit.net 00:00:30.55]       String: "Kamera hinzugefügt. Ziehen verschiebt ihn im Plan."
+[xUnit.net 00:00:30.55]       Found:  " ihn "
+[xUnit.net 00:00:30.55]       Stack Trace:
+[xUnit.net 00:00:30.55]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\T0823aHausUiTests.cs(336,0): at Trendo.App.Tests.T0823aHaus_Ui.Netzplan_meldung(String art)
+[xUnit.net 00:00:30.55]            at InvokeStub_T0823aHaus_Ui.Netzplan_meldung(Object, Span`1)
+[xUnit.net 00:00:30.55]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:30.88]     T-0823a Netzplan: Meldung nach dem Einsetzen passt zu jeder Geräteart (kein falsches „ihn“ oder „es“)(art: "Router") [FAIL]
+[xUnit.net 00:00:30.88]       Assert.DoesNotContain() Failure: Sub-string found
+[xUnit.net 00:00:30.88]                                                     ↓ (pos 37)
+[xUnit.net 00:00:30.88]       String: "Router hinzugefügt. Ziehen verschiebt ihn im Plan."
+[xUnit.net 00:00:30.88]       Found:  " ihn "
+[xUnit.net 00:00:30.88]       Stack Trace:
+[xUnit.net 00:00:30.88]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\T0823aHausUiTests.cs(336,0): at Trendo.App.Tests.T0823aHaus_Ui.Netzplan_meldung(String art)
+[xUnit.net 00:00:30.88]            at InvokeStub_T0823aHaus_Ui.Netzplan_meldung(Object, Span`1)
+[xUnit.net 00:00:30.88]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823a Netzplan: Meldung nach dem Einsetzen passt zu jeder Geräteart (kein falsches „ihn“ oder „es“)(art: "Telefon") [284 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                                 ↓ (pos 38)
+String: ···"elefon hinzugefügt. Ziehen verschiebt ihn im Plan."
+Found:  " ihn "
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0823aHaus_Ui.Netzplan_meldung(String art) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\T0823aHausUiTests.cs:line 336
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0823a Netzplan: Meldung nach dem Einsetzen passt zu jeder Geräteart (kein falsches „ihn“ oder „es“)(art: "Kamera") [341 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                              ↓ (pos 37)
+String: "Kamera hinzugefügt. Ziehen verschiebt ihn im Plan."
+Found:  " ihn "
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0823aHaus_Ui.Netzplan_meldung(String art) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\T0823aHausUiTests.cs:line 336
+   at InvokeStub_T0823aHaus_Ui.Netzplan_meldung(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823a Netzplan: Meldung nach dem Einsetzen passt zu jeder Geräteart (kein falsches „ihn“ oder „es“)(art: "Router") [322 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                              ↓ (pos 37)
+String: "Router hinzugefügt. Ziehen verschiebt ihn im Plan."
+Found:  " ihn "
+  Stapelverfolgung:
+     at Trendo.App.Tests.T0823aHaus_Ui.Netzplan_meldung(String art) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823a\tests\Trendo.App.Tests\T0823aHausUiTests.cs:line 336
+   at InvokeStub_T0823aHaus_Ui.Netzplan_meldung(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0823a Netzplan Rechner: 192.168.50.0/24 in /26 zeigt vier Teile und übernimmt sie in den Adressplan; IPv6 geht ebenso [712 ms]
+  Bestanden T-0823a KI-Sperre: Während Claude oder die KI bedient, wird nichts gelesen, geschaltet oder eingelesen; die Person selbst kann es danach [786 ms]
+  Bestanden T-0823a Heimautomation Verbindung: Lesen aktualisiert, Schalten nur nach Vorschau und Ja; Token steht weder im Dokument noch im Export noch im Protokoll und gilt nicht für eine neue Adresse [1 s]
+  Bestanden T-0823a Heizung: Raum mit Wand und Fenster → Heizlast; Zähler mit Ständen aus CSV, Gradtage aus CSV; Export PDF und CSV; falsche Eingabe ändert nichts [2 s]
+  Bestanden T-0823a HeimNetz MQTT (Broker im Test, 127.0.0.1): liest den gemerkten Wert des Themas und sendet ON an das Schalt-Thema [85 ms]
+  Bestanden T-0823a Rechte: Kinderprofil liest und schaltet nichts im Haus (Protokoll „rbac.denied“); Heizung und Netzplan sind reine Planung ohne Systemschritt [431 ms]
+  Bestanden T-0823a Heizung: jede Ansicht des Beispiels zeigt Ergebnis und Quelle; Heizart und Maßnahme anlegen [1 s]
+[xUnit.net 00:00:39.97]   Finished:    Trendo.App.Tests
+  Bestanden T-0823a Netzplan: Router und Switch setzen → im Plan mit der Maus verbinden und verschieben → doppelte Adresse wird gemeldet → Import CSV → PDF, SVG, CSV [2 s]
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 26
+     Bestanden: 19
+     Nicht bestanden: 6
+    Übersprungen: 1
+ Gesamtzeit: 40,7892 Sekunden
