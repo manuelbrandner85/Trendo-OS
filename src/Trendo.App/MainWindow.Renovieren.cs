@@ -331,7 +331,7 @@ public partial class MainWindow
             var t = new StackPanel { Margin = new Thickness(0, 4, 12, 4), Children = { HausZeile(x.Titel, null, "re-s-" + i, true), P($"{BizJson.Text(x.Von)}{(x.Bis > x.Von ? " bis " + BizJson.Text(x.Bis) : "")}. {x.Info}", x.Info.StartsWith("Trockenzeit fehlt", StringComparison.Ordinal) ? K4Warn : null) } };
             Grid.SetRow(t, i); Grid.SetRow(bar, i); Grid.SetColumn(bar, 1); g.Children.Add(t); g.Children.Add(bar);
         }
-        sp.Children.Add(GeldKarte(g)); sp.Children.Add(HausZeile($"Fertig am {BizJson.Text(plan.Max(x => x.Bis))}", null, "re-fertig", true));
+        sp.Children.Add(GeldKarte(g)); sp.Children.Add(HausZeile(Renovieren.FertigText(plan), null, "re-fertig", true));
         sp.Children.Add(P("Gold ist Arbeit, grau ist Trocknen. Gerechnet ist mit einer Person, die in einem anderen Raum weitermacht, während es trocknet. Arbeitstage schätzt du selbst. Kälte und feuchte Luft verlängern die Trockenzeit."));
         return sp;
     }

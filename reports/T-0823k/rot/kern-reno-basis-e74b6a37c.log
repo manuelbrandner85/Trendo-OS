@@ -1,0 +1,301 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:01.04]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:02.66]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:02.69]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:02.77]     Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "fliesen/waende grund/alles", aus: "grund/alles fliesen/waende") [FAIL]
+[xUnit.net 00:00:02.77]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.77]                  ↓ (pos 0)
+[xUnit.net 00:00:02.77]       Expected: "grund/alles fliesen/waende"
+[xUnit.net 00:00:02.77]       Actual:   "fliesen/waende grund/alles"
+[xUnit.net 00:00:02.77]                  ↑ (pos 0)
+[xUnit.net 00:00:02.77]       Stack Trace:
+[xUnit.net 00:00:02.77]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(25,0): at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus)
+[xUnit.net 00:00:02.77]            at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+[xUnit.net 00:00:02.77]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.77]     Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "sockel/boden boden/boden grund/boden farbe/waende "···, aus: "putz/decke farbe/decke tapete/waende farbe/waende "···) [FAIL]
+[xUnit.net 00:00:02.77]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.77]                             ↓ (pos 11)
+[xUnit.net 00:00:02.77]       Expected: "putz/decke farbe/decke tapete/waende farb"···
+[xUnit.net 00:00:02.77]       Actual:   "putz/decke grund/boden farbe/decke tapete"···
+[xUnit.net 00:00:02.77]                             ↑ (pos 11)
+[xUnit.net 00:00:02.77]       Stack Trace:
+[xUnit.net 00:00:02.77]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(25,0): at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus)
+[xUnit.net 00:00:02.77]            at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+[xUnit.net 00:00:02.77]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.77]     Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "fliesen/boden grund/boden", aus: "grund/boden fliesen/boden") [FAIL]
+[xUnit.net 00:00:02.77]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.77]                  ↓ (pos 0)
+[xUnit.net 00:00:02.77]       Expected: "grund/boden fliesen/boden"
+[xUnit.net 00:00:02.77]       Actual:   "fliesen/boden grund/boden"
+[xUnit.net 00:00:02.77]                  ↑ (pos 0)
+[xUnit.net 00:00:02.77]       Stack Trace:
+[xUnit.net 00:00:02.77]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(25,0): at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus)
+[xUnit.net 00:00:02.77]            at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+[xUnit.net 00:00:02.77]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.77]     Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "farbe/boden farbe/decke farbe/waende grund/boden", aus: "farbe/decke farbe/waende grund/boden farbe/boden") [FAIL]
+[xUnit.net 00:00:02.77]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.77]                  ↓ (pos 0)
+[xUnit.net 00:00:02.77]       Expected: "farbe/decke farbe/waende grund/boden farb"···
+[xUnit.net 00:00:02.77]       Actual:   "grund/boden farbe/decke farbe/boden farbe"···
+[xUnit.net 00:00:02.77]                  ↑ (pos 0)
+[xUnit.net 00:00:02.77]       Stack Trace:
+[xUnit.net 00:00:02.77]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(25,0): at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus)
+[xUnit.net 00:00:02.77]            at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+[xUnit.net 00:00:02.77]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.78]     Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "fliesen/waende grund/waende farbe/waende putz/waen"···, aus: "putz/waende grund/waende fliesen/waende farbe/waen"···) [FAIL]
+[xUnit.net 00:00:02.78]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.78]                              ↓ (pos 12)
+[xUnit.net 00:00:02.78]       Expected: "putz/waende grund/waende fliesen/waende f"···
+[xUnit.net 00:00:02.78]       Actual:   "putz/waende fliesen/waende grund/waende f"···
+[xUnit.net 00:00:02.78]                              ↑ (pos 12)
+[xUnit.net 00:00:02.78]       Stack Trace:
+[xUnit.net 00:00:02.78]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(25,0): at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus)
+[xUnit.net 00:00:02.78]            at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+[xUnit.net 00:00:02.78]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.78]     Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "farbe/decke tapete/alles farbe/waende", aus: "tapete/alles farbe/decke farbe/waende") [FAIL]
+[xUnit.net 00:00:02.78]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.78]                  ↓ (pos 0)
+[xUnit.net 00:00:02.78]       Expected: "tapete/alles farbe/decke farbe/waende"
+[xUnit.net 00:00:02.78]       Actual:   "farbe/decke tapete/alles farbe/waende"
+[xUnit.net 00:00:02.78]                  ↑ (pos 0)
+[xUnit.net 00:00:02.78]       Stack Trace:
+[xUnit.net 00:00:02.78]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(25,0): at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus)
+[xUnit.net 00:00:02.78]            at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+[xUnit.net 00:00:02.78]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.78]     Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "farbe/decke tapete/decke grund/decke", aus: "grund/decke tapete/decke farbe/decke") [FAIL]
+[xUnit.net 00:00:02.78]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.78]                              ↓ (pos 12)
+[xUnit.net 00:00:02.78]       Expected: "grund/decke tapete/decke farbe/decke"
+[xUnit.net 00:00:02.78]       Actual:   "grund/decke farbe/decke tapete/decke"
+[xUnit.net 00:00:02.78]                              ↑ (pos 12)
+[xUnit.net 00:00:02.78]       Stack Trace:
+[xUnit.net 00:00:02.78]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(25,0): at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus)
+[xUnit.net 00:00:02.78]            at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+[xUnit.net 00:00:02.78]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.36]     Trendo.Core.Tests.T0823k_Reno.Nie_schlechter_als_vorher_gleich_bei_gleicher_eingabe_und_schnell [FAIL]
+[xUnit.net 00:00:03.36]       nur 0 von 400 sparsamer
+[xUnit.net 00:00:03.36]       Stack Trace:
+[xUnit.net 00:00:03.36]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(74,0): at Trendo.Core.Tests.T0823k_Reno.Nie_schlechter_als_vorher_gleich_bei_gleicher_eingabe_und_schnell()
+[xUnit.net 00:00:03.36]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:03.36]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Bestanden Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "grund/waende fliesen/boden farbe/waende", aus: "fliesen/boden grund/waende farbe/waende") [32 ms]
+  Fehler Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "fliesen/waende grund/alles", aus: "grund/alles fliesen/waende") [2 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "grund/alles fliesen/waende"
+Actual:   "fliesen/waende grund/alles"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 25
+   at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "sockel/boden boden/boden grund/boden farbe/waende "···, aus: "putz/decke farbe/decke tapete/waende farbe/waende "···) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                      ↓ (pos 11)
+Expected: "putz/decke farbe/decke tapete/waende farb"···
+Actual:   "putz/decke grund/boden farbe/decke tapete"···
+                      ↑ (pos 11)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 25
+   at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "fliesen/boden grund/boden", aus: "grund/boden fliesen/boden") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "grund/boden fliesen/boden"
+Actual:   "fliesen/boden grund/boden"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 25
+   at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "farbe/boden farbe/decke farbe/waende grund/boden", aus: "farbe/decke farbe/waende grund/boden farbe/boden") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "farbe/decke farbe/waende grund/boden farb"···
+Actual:   "grund/boden farbe/decke farbe/boden farbe"···
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 25
+   at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "fliesen/waende grund/waende farbe/waende putz/waen"···, aus: "putz/waende grund/waende fliesen/waende farbe/waen"···) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                       ↓ (pos 12)
+Expected: "putz/waende grund/waende fliesen/waende f"···
+Actual:   "putz/waende fliesen/waende grund/waende f"···
+                       ↑ (pos 12)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 25
+   at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "farbe/decke tapete/alles farbe/waende", aus: "tapete/alles farbe/decke farbe/waende") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "tapete/alles farbe/decke farbe/waende"
+Actual:   "farbe/decke tapete/alles farbe/waende"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 25
+   at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(ein: "farbe/decke tapete/decke grund/decke", aus: "grund/decke tapete/decke farbe/decke") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                       ↓ (pos 12)
+Expected: "grund/decke tapete/decke farbe/decke"
+Actual:   "grund/decke farbe/decke tapete/decke"
+                       ↑ (pos 12)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Reihenfolge_je_flaeche(String ein, String aus) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 25
+   at InvokeStub_T0823k_Reno.Reihenfolge_je_flaeche(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Nie_schlechter_als_vorher_gleich_bei_gleicher_eingabe_und_schnell [589 ms]
+  Fehlermeldung:
+   nur 0 von 400 sparsamer
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Nie_schlechter_als_vorher_gleich_bei_gleicher_eingabe_und_schnell() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 74
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:03.37]     Trendo.Core.Tests.T0823k_Reno.Kniestockwand_braucht_kurze_bahnen [FAIL]
+[xUnit.net 00:00:03.37]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:03.37]       Expected: 11
+[xUnit.net 00:00:03.37]       Actual:   13
+[xUnit.net 00:00:03.37]       Stack Trace:
+[xUnit.net 00:00:03.37]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(117,0): at Trendo.Core.Tests.T0823k_Reno.Kniestockwand_braucht_kurze_bahnen()
+[xUnit.net 00:00:03.37]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:03.37]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.40]     Trendo.Core.Tests.T0823k_Reno.Packen_ist_wirklich_am_guenstigsten [FAIL]
+[xUnit.net 00:00:03.40]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:03.40]       Expected: 518
+[xUnit.net 00:00:03.40]       Actual:   520
+[xUnit.net 00:00:03.40]       Stack Trace:
+[xUnit.net 00:00:03.40]            at Trendo.Core.Tests.T0823k_Reno.Packen_ist_wirklich_am_guenstigsten()
+[xUnit.net 00:00:03.40]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:03.40]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.41]     Trendo.Core.Tests.T0823k_Reno.Kleber_und_fugen_erst_summieren_dann_runden [FAIL]
+[xUnit.net 00:00:03.41]       Assert.Single() Failure: The collection contained 3 matching items
+[xUnit.net 00:00:03.41]       Expected:      (predicate expression)
+[xUnit.net 00:00:03.41]       Collection:    [RenoPosten { Material = Fliesen, Menge = 27, Einheit = Stück, Packungen = System.Collections.Generic.List`1[System.ValueTuple`3[System.Double,System.Int32,System.Decimal]], Kosten = , JeRaum = System.Collections.Generic.Dictionary`2[System.String,System.Double] }, RenoPosten { Material = Fliesenkleber, Menge = 6,4, Einheit = kg, Packungen = System.Collections.Generic.List`1[System.ValueTuple`3[System.Double,System.Int32,System.Decimal]], Kosten = , JeRaum = System.Collections.Generic.Dictionary`2[System.String,System.Double] }, RenoPosten { Material = Fugenmörtel, Menge = 0,768, Einheit = kg, Packungen = System.Collections.Generic.List`1[System.ValueTuple`3[System.Double,System.Int32,System.Decimal]], Kosten = , JeRaum = System.Collections.Generic.Dictionary`2[System.String,System.Double] }, RenoPosten { Material = Fliesen, Menge = 54, Einheit = Stück, Packungen = System.Collections.Generic.List`1[System.ValueTuple`3[System.Double,System.Int32,System.Decimal]], Kosten = , JeRaum = System.Collections.Generic.Dictionary`2[System.String,System.Double] }, RenoPosten { Material = Fliesenkleber, Menge = 6,4, Einheit = kg, Packungen = System.Collections.Generic.List`1[System.ValueTuple`3[System.Double,System.Int32,System.Decimal]], Kosten = , JeRaum = System.Collections.Generic.Dictionary`2[System.String,System.Double] }, ···]
+[xUnit.net 00:00:03.41]       Match indices: 1, 4, 7
+[xUnit.net 00:00:03.41]       Stack Trace:
+[xUnit.net 00:00:03.41]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(89,0): at Trendo.Core.Tests.T0823k_Reno.Kleber_und_fugen_erst_summieren_dann_runden()
+[xUnit.net 00:00:03.41]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:03.41]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.41]     Trendo.Core.Tests.T0823k_Reno.Fertig_text_nennt_das_trocknen [FAIL]
+[xUnit.net 00:00:03.41]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:03.41]                  ↓ (pos 0)
+[xUnit.net 00:00:03.41]       Expected: "Letzte Arbeit am 01.03.2027. Danach trock"···
+[xUnit.net 00:00:03.41]       Actual:   "fehlt"
+[xUnit.net 00:00:03.41]                  ↑ (pos 0)
+[xUnit.net 00:00:03.41]       Stack Trace:
+[xUnit.net 00:00:03.41]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(124,0): at Trendo.Core.Tests.T0823k_Reno.Fertig_text_nennt_das_trocknen()
+[xUnit.net 00:00:03.41]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:03.41]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.69]     Trendo.Core.Tests.T0823k_Reno.Raumkosten_ergeben_auf_den_cent_die_summe [FAIL]
+[xUnit.net 00:00:03.69]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:03.69]       Expected: 100
+[xUnit.net 00:00:03.69]       Actual:   99,99
+[xUnit.net 00:00:03.69]       Stack Trace:
+[xUnit.net 00:00:03.69]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(110,0): at Trendo.Core.Tests.T0823k_Reno.Raumkosten_ergeben_auf_den_cent_die_summe()
+[xUnit.net 00:00:03.69]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:03.69]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.70]     Trendo.Core.Tests.T0823k_Reno.Reststuecke_nur_nennen_wenn_es_welche_gibt [FAIL]
+[xUnit.net 00:00:03.70]       Assert.DoesNotContain() Failure: Sub-string found
+[xUnit.net 00:00:03.70]                                       ↓ (pos 25)
+[xUnit.net 00:00:03.70]       String: ···"geplan: 24 Fliesen (Reststücke mitgenutzt"···
+[xUnit.net 00:00:03.70]       Found:  "Reststücke"
+[xUnit.net 00:00:03.70]       Stack Trace:
+[xUnit.net 00:00:03.70]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(80,0): at Trendo.Core.Tests.T0823k_Reno.Reststuecke_nur_nennen_wenn_es_welche_gibt()
+[xUnit.net 00:00:03.70]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:03.70]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.70]     Trendo.Core.Tests.T0823k_Reno.Fuenf_mal_vier_meter_brauchen_77_dielen [FAIL]
+[xUnit.net 00:00:03.70]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:03.70]       Expected: 77
+[xUnit.net 00:00:03.70]       Actual:   84
+[xUnit.net 00:00:03.70]       Stack Trace:
+[xUnit.net 00:00:03.71]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs(59,0): at Trendo.Core.Tests.T0823k_Reno.Fuenf_mal_vier_meter_brauchen_77_dielen()
+[xUnit.net 00:00:03.71]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:03.71]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.72]   Finished:    Trendo.Core.Tests
+  Fehler Trendo.Core.Tests.T0823k_Reno.Kniestockwand_braucht_kurze_bahnen [11 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 11
+Actual:   13
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Kniestockwand_braucht_kurze_bahnen() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 117
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Packen_ist_wirklich_am_guenstigsten [26 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 518
+Actual:   520
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Packen_ist_wirklich_am_guenstigsten()
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Kleber_und_fugen_erst_summieren_dann_runden [14 ms]
+  Fehlermeldung:
+   Assert.Single() Failure: The collection contained 3 matching items
+Expected:      (predicate expression)
+Collection:    [RenoPosten { Material = Fliesen, Menge = 27, Einheit = Stück, Packungen = System.Collections.Generic.List`1[System.ValueTuple`3[System.Double,System.Int32,System.Decimal]], Kosten = , JeRaum = System.Collections.Generic.Dictionary`2[System.String,System.Double] }, RenoPosten { Material = Fliesenkleber, Menge = 6,4, Einheit = kg, Packungen = System.Collections.Generic.List`1[System.ValueTuple`3[System.Double,System.Int32,System.Decimal]], Kosten = , JeRaum = System.Collections.Generic.Dictionary`2[System.String,System.Double] }, RenoPosten { Material = Fugenmörtel, Menge = 0,768, Einheit = kg, Packungen = System.Collections.Generic.List`1[System.ValueTuple`3[System.Double,System.Int32,System.Decimal]], Kosten = , JeRaum = System.Collections.Generic.Dictionary`2[System.String,System.Double] }, RenoPosten { Material = Fliesen, Menge = 54, Einheit = Stück, Packungen = System.Collections.Generic.List`1[System.ValueTuple`3[System.Double,System.Int32,System.Decimal]], Kosten = , JeRaum = System.Collections.Generic.Dictionary`2[System.String,System.Double] }, RenoPosten { Material = Fliesenkleber, Menge = 6,4, Einheit = kg, Packungen = System.Collections.Generic.List`1[System.ValueTuple`3[System.Double,System.Int32,System.Decimal]], Kosten = , JeRaum = System.Collections.Generic.Dictionary`2[System.String,System.Double] }, ···]
+Match indices: 1, 4, 7
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Kleber_und_fugen_erst_summieren_dann_runden() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 89
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Fertig_text_nennt_das_trocknen [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "Letzte Arbeit am 01.03.2027. Danach trock"···
+Actual:   "fehlt"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Fertig_text_nennt_das_trocknen() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 124
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Raumkosten_ergeben_auf_den_cent_die_summe [271 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 100
+Actual:   99,99
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Raumkosten_ergeben_auf_den_cent_die_summe() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 110
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Reststuecke_nur_nennen_wenn_es_welche_gibt [14 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                ↓ (pos 25)
+String: ···"geplan: 24 Fliesen (Reststücke mitgenutzt"···
+Found:  "Reststücke"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Reststuecke_nur_nennen_wenn_es_welche_gibt() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 80
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Trendo.Core.Tests.T0823k_Reno.Fuenf_mal_vier_meter_brauchen_77_dielen [1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 77
+Actual:   84
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Fuenf_mal_vier_meter_brauchen_77_dielen() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 59
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 16
+     Bestanden: 1
+     Nicht bestanden: 15
+ Gesamtzeit: 16,1376 Sekunden

@@ -295,6 +295,7 @@ public static class Renovieren
     /// <summary>Fugenmörtel in kg je m². Maße der Fliese in cm, Fuge in mm, Dichte 1,6 kg/dm³.</summary>
     public static double Fugenmoertel(double l, double b, double breite, double tiefe) => (l + b) * 10 / (l * 10 * (b * 10)) * breite * tiefe * 1.6;
 
+    static string Mitgenutzt(RenoVerlegung v) => v.Teile.Any(t => t.Art == "rest") ? " (Reststücke mitgenutzt)" : "";
     static int Auf(double v) => (int)Math.Ceiling(v - 1e-9);
 
     public static List<RenoBedarf> Bedarf(RenoRaum r)
@@ -303,7 +304,7 @@ public static class Renovieren
         foreach (var a in r.Arbeiten)
         {
             void Add(string mat, double menge, string einheit, List<RenoPackung> packs, params string[] weg) =>
-                res.Add(new(r.Id, a.Id, string.Join("|", a.Art, mat.Trim().ToLowerInvariant(), einheit, N(a.L), N(a.B), string.Join("/", packs.Select(p => $"{N(p.Inhalt)}:{p.Preis}"))), mat, menge, einheit, packs, [.. weg]));
+                res.Add(new(r.Id, a.Id, string.Join("|", a.Art, mat.Trim().ToLowerInvariant(), einheit, mat is "Fliesenkleber" or "Fugenmörtel" ? "" : N(a.L) + "x" + N(a.B), string.Join("/", packs.Select(p => $"{N(p.Inhalt)}:{p.Preis}"))), mat, menge, einheit, packs, [.. weg]));
             var mat = a.Material.Trim().Length > 0 ? a.Material.Trim() : ArtName(a.Art); var m2 = ZielFlaeche(r, a); var ziel = ZielName(a.Ziel);
             var plus = a.Reserve > 0 ? $" + {N(a.Reserve)} %" : ""; var f = 1 + a.Reserve / 100;
             switch (a.Art)
@@ -315,7 +316,13 @@ public static class Renovieren
                 {
                     var fl = Flaechen(r); var teile = new List<string>(); var rollen = 0;
                     void T(string was, double um, double h) { if (um <= 0 || h <= 0) return; var t = Tapete(um, h, a.B, a.L, a.Rapport, a.Zugabe); rollen += t.Rollen; teile.Add($"{was}: {N(um / 100)} m ÷ {N(a.B / 100)} m = {t.Bahnen} Bahnen zu {N(t.Bahnlaenge / 100)} m, {t.JeRolle} je Rolle = {t.Rollen} {(t.Rollen == 1 ? "Rolle" : "Rollen")}"); }
-                    if (a.Ziel is "waende" or "alles") T("Wände", fl.Umfang * 100, r.H);
+                    if (a.Ziel is "waende" or "alles")
+                    {
+                        // Unter der Schräge steht nur die Kniestockwand: eigene, kürzere Bahnen – außer das Aufrunden auf ganze Rollen macht es teurer
+                        double um = fl.Umfang * 100, knie = Math.Min(um, r.Schraegen * r.L); int R(double u, double h) => u > 0 && h > 0 ? Tapete(u, h, a.B, a.L, a.Rapport, a.Zugabe).Rollen : 0;
+                        if (knie > 0 && R(um - knie, r.H) + R(knie, r.Knie) <= R(um, r.H)) { T("Wände ohne Kniestock", um - knie, r.H); T(r.Schraegen == 1 ? "Kniestockwand" : "Kniestockwände", knie, r.Knie); } else T("Wände", um, r.H);
+                        if (r.Schraegen > 0) teile.Add("Giebelwände sind mit voller Raumhöhe gerechnet, obwohl die Bahnen unter der Schräge kürzer sind.");
+                    }
                     if (a.Ziel is "decke" or "alles")
                     {
                         var db = Frei(r) ? fl.Decke * 10000 / r.L : r.B - r.Schraegen * r.SchraegTiefe;
@@ -329,7 +336,7 @@ public static class Renovieren
                 case "fliesen":
                 {
                     int st; string weg;
-                    if (Verlegeplan(r, a) is { } v) { st = Auf(v.Stueck * f); weg = $"Verlegeplan: {N(v.Stueck, "#,0")} Fliesen (Reststücke mitgenutzt){plus} = {N(st, "#,0")}"; }
+                    if (Verlegeplan(r, a) is { } v) { st = Auf(v.Stueck * f); weg = $"Verlegeplan: {N(v.Stueck, "#,0")} Fliesen{Mitgenutzt(v)}{plus} = {N(st, "#,0")}"; }
                     else { var u = FliesenUeberschlag(m2, a.L, a.B, a.Fuge, a.Reserve); st = u.Mit; weg = $"{ziel}: {N(m2)} m² ÷ ({N(a.L + a.Fuge / 10)} × {N(a.B + a.Fuge / 10)} cm mit Fuge) = {N(u.Ohne, "#,0")}{plus} = {N(st, "#,0")} Fliesen"; }
                     Add(mat, st, "Stück", a.Packungen, weg);
                     if (a.Kleber > 0) Add("Fliesenkleber", m2 * a.Kleber, "kg", [a.KleberSack], $"Kleber: {N(m2)} m² × {N(a.Kleber)} kg = {N(m2 * a.Kleber)} kg");
@@ -338,7 +345,7 @@ public static class Renovieren
                 }
                 case "boden":
                 {
-                    if (Verlegeplan(r, a) is { } v) { var st = Auf(v.Stueck * f); Add(mat, st, "Stück", a.Packungen, $"Verlegeplan: {N(v.Stueck, "#,0")} Dielen (Reststücke mitgenutzt){plus} = {N(st, "#,0")}"); }
+                    if (Verlegeplan(r, a) is { } v) { var st = Auf(v.Stueck * f); Add(mat, st, "Stück", a.Packungen, $"Verlegeplan: {N(v.Stueck, "#,0")} Dielen{Mitgenutzt(v)}{plus} = {N(st, "#,0")}"); }
                     else { var ohne = Auf(m2 / (a.L * a.B / 10000)); var p = Math.Max(a.Reserve, 10); var st = Auf(ohne * (1 + p / 100)); Add(mat, st, "Stück", a.Packungen, $"Boden: {N(m2)} m² ÷ ({N(a.L)} × {N(a.B)} cm) = {N(ohne, "#,0")} + {N(p)} % = {N(st, "#,0")} Dielen (kein Verlegeplan, weil der Raum nicht rechteckig ist)"); }
                     break;
                 }
@@ -353,6 +360,7 @@ public static class Renovieren
     {
         if (menge <= 1e-9) return [];
         var p = packs.Where(x => x.Inhalt > 0).OrderByDescending(x => x.Inhalt).ToList(); var mitPreis = p.All(x => x.Preis > 0);
+        if (Genau(menge, p, mitPreis) is { } genau) return genau;
         int[]? best = null; (decimal, decimal, int) bk = default; var z = new int[p.Count];
         void Pruefe()
         {
@@ -371,6 +379,26 @@ public static class Renovieren
         return [.. p.Select((x, i) => (x.Inhalt, best![i], x.Preis)).Where(x => x.Item2 > 0)];
     }
 
+    /// <summary>Exakt: kleinste Kosten (dann kleinster Rest, dann wenige Packungen), die den Bedarf decken, Schritt für Schritt in der größten gemeinsamen Maßeinheit.
+    /// Von den übrigen Größen braucht es zusammen weniger Packungen, als die günstigste Einheiten hat – sonst ließe sich ein Teil davon durch sie ersetzen. Nur dieser Rest wird durchgerechnet. null = zu feine Maße.</summary>
+    static List<(double, int, decimal)>? Genau(double menge, List<RenoPackung> p, bool mitPreis)
+    {
+        var g = p.Select(x => (long)Math.Round(x.Inhalt * 10000)).ToArray(); if (p.Where((x, i) => g[i] < 1 || Math.Abs(x.Inhalt * 10000 - g[i]) > 1e-3).Any()) return null;
+        var teiler = g.Aggregate((a, b) => { while (b != 0) (a, b) = (b, a % b); return a; }); for (var i = 0; i < g.Length; i++) g[i] /= teiler;
+        var bedarf = Math.Ceiling(menge * 10000 / teiler - 1e-6); if (bedarf > 1e15) return null; var rest = Math.Max(1, (long)bedarf);
+        var b0 = Enumerable.Range(0, g.Length).OrderBy(i => mitPreis ? p[i].Preis / g[i] : 0m).ThenByDescending(i => g[i]).First();
+        var grenze = (double)g[b0] * g.Max(); var voll = rest > grenze ? (long)((rest - grenze) / g[b0]) : 0; if (voll > int.MaxValue / 2) return null; rest -= voll * g[b0]; if (rest > 400_000) return null;
+        var k = new (decimal Preis, long Inhalt, int Anzahl)[rest + 1]; var von = new int[rest + 1];
+        for (var m = 1L; m <= rest; m++)
+            for (var i = 0; i < g.Length; i++)
+            {
+                var v = k[Math.Max(0, m - g[i])]; var n = (v.Preis + (mitPreis ? p[i].Preis : 0m), v.Inhalt + g[i], v.Anzahl + 1);
+                if (i == 0 || n.CompareTo(k[m]) < 0) { k[m] = n; von[m] = i; }
+            }
+        var z = new int[g.Length]; z[b0] = (int)voll; for (var m = rest; m > 0; m -= g[von[m]]) z[von[m]]++;
+        return [.. p.Select((x, i) => (x.Inhalt, z[i], x.Preis)).Where(x => x.Item2 > 0)];
+    }
+
     /// <summary>Einkaufsliste: gleiches Material aus allen Räumen zusammengezählt und erst dann auf ganze Packungen gerundet. Kosten null = ein Preis fehlt.</summary>
     public static List<RenoPosten> Einkauf(RenoBuch b) => [.. b.Raeume.SelectMany(Bedarf).GroupBy(x => x.Schluessel).Select(g =>
     {
@@ -382,8 +410,11 @@ public static class Renovieren
     /// <summary>Kosten je Raum: der Anteil am Posten der Einkaufsliste – die Summe der Räume ist die Summe der Liste.</summary>
     public static (Dictionary<string, decimal> JeRaum, decimal Summe, int OhnePreis) Kosten(RenoBuch b)
     {
-        var posten = Einkauf(b); var je = b.Raeume.ToDictionary(r => r.Id, r => Math.Round(posten.Sum(p => (p.Kosten ?? 0) * (decimal)p.JeRaum.GetValueOrDefault(r.Id)), 2));
-        return (je, posten.Sum(p => p.Kosten ?? 0), posten.Count(p => p.Kosten is null));
+        var posten = Einkauf(b); var summe = Math.Round(posten.Sum(p => p.Kosten ?? 0), 2, MidpointRounding.AwayFromZero);
+        var genau = b.Raeume.ToDictionary(r => r.Id, r => posten.Sum(p => (p.Kosten ?? 0) * (decimal)p.JeRaum.GetValueOrDefault(r.Id))); var je = genau.ToDictionary(x => x.Key, x => Math.Floor(x.Value * 100) / 100);
+        // Fehlende Cent bekommen die Räume mit dem größten abgeschnittenen Rest
+        foreach (var id in genau.Keys.OrderByDescending(i => genau[i] - je[i]).Take((int)Math.Clamp((summe - je.Values.Sum()) * 100, 0, genau.Count)).ToList()) je[id] += 0.01m;
+        return (je, summe, posten.Count(p => p.Kosten is null));
     }
 
     public static string PackText(RenoPosten p)
@@ -431,6 +462,7 @@ public static class Renovieren
     static double Verlust(double gekauft, double verlegt) => gekauft > 0 ? (gekauft - verlegt) / gekauft * 100 : 0;
 
     /// <summary>Dielen: Reihen entlang der Länge. Das Endstück einer Reihe beginnt eine spätere, wenn es ab 40 cm lang ist und die Querfugen den Mindestversatz halten.
+    /// Gesucht wird der sparsamste Plan: reihenweise mit verschiedenen Anfangslängen und als wiederkehrendes Muster (<see cref="Muster"/>). Gleiche Eingabe = gleicher Plan.
     /// Wird die letzte Reihe schmaler als 5 cm, teilt Trendo den Rest auf die erste und letzte Reihe auf.</summary>
     static RenoVerlegung Dielen(double lang, double breit, RenoArbeit a)
     {
@@ -440,18 +472,45 @@ public static class Renovieren
         var reihen = Auf(H / a.B); var rest = H - (reihen - 1) * a.B; var erste = a.B;
         if (reihen > 1 && rest < MinReihe) { erste = rest = (a.B + rest) / 2; ang.Add($"Erste und letzte Reihe auf {N(erste, "0.#")} cm zuschneiden, sonst wäre die letzte schmaler als 5 cm."); }
         else if (reihen > 1 && rest < a.B - 1e-6) ang.Add($"Letzte Reihe auf {N(rest, "0.#")} cm zuschneiden.");
+        double Hoehe(int z) => reihen == 1 ? H : z == 0 ? erste : z == reihen - 1 ? rest : a.B;
+        var (teile, stueck, eng) = Reihenweise(null);
+        if (!eng && W > a.L)
+        {
+            var mind = Auf(reihen * W / a.L);
+            if (teile.Count <= 500) for (var s = a.L - 5; s >= Math.Min(MinRest, a.L / 4) && stueck > mind; s -= 5) if (Reihenweise(s) is { Eng: false } n && n.Stueck < stueck) (teile, stueck, eng) = n;
+            if (stueck > mind && Muster(W, reihen, a.L, versatz, stueck, mind) is { } m) { var n = NachMuster(m); if (n.Stueck < stueck) (teile, stueck) = n; }
+        }
+        if (eng) ang.Add("An einer Stelle ließ sich der Mindestversatz nicht ganz einhalten.");
+        var v2 = Verlust(stueck * a.L * a.B, W * H);
+        ang.InsertRange(0, [$"{reihen} {(reihen == 1 ? "Reihe" : "Reihen")}, {N(stueck, "#,0")} Dielen, Versatz mindestens {N(versatz, "0.#")} cm", $"Verschnitt im Plan: {N(v2, "0.#")} %"]);
+        return new(lang, breit, teile, stueck, v2, ang);
+
+        // Reihen mit festen Anfangslängen: Anfang der einen und Ende einer anderen Reihe kommen aus derselben Diele, wenn beides hineinpasst
+        (List<RenoTeil> Teile, int Stueck) NachMuster(double[] muster)
+        {
+            var s = Enumerable.Range(0, reihen).Select(z => muster[z % muster.Length]).ToArray(); var e = s.Select(x => Ende(W, x, a.L)).ToArray(); var ausRest = new HashSet<(int, bool)>(); var paare = 0;
+            var freie = new Queue<int>(Enumerable.Range(0, reihen).OrderBy(z => e[z]).ThenBy(z => z));
+            foreach (var z in Enumerable.Range(0, reihen).Where(z => s[z] >= MinRest).OrderByDescending(z => s[z]).ThenBy(z => z)) if (freie.Count > 0 && s[z] + e[freie.Peek()] <= a.L + 1e-6) { var q = freie.Dequeue(); paare++; ausRest.Add(z <= q ? (q, true) : (z, false)); }
+            var l = new List<RenoTeil>(); var y = rand;
+            for (var z = 0; z < reihen; y += Hoehe(z), z++)
+                for (var x = 0.0; x < W - 1e-6;) { var b = x == 0 ? s[z] : Math.Min(a.L, W - x); var letzte = x + b > W - 1e-6; l.Add(new(rand + x, y, b, Hoehe(z), b > a.L - 1e-6 ? "ganz" : (x == 0 || letzte) && ausRest.Contains((z, x > 0)) ? "rest" : "schnitt")); x += b; }
+            return (l, l.Count - paare);
+        }
+
+        (List<RenoTeil> Teile, int Stueck, bool Eng) Reihenweise(double? ersterAnfang)
+        {
         var teile = new List<RenoTeil>(); var anfang = new List<double>(); var enden = new List<double>(); var stueck = 0; List<double> vorher = []; var y = rand; var eng = false;
         List<double> Fugen(double start) { var f = new List<double>(); for (var x = start; x < W - 1e-6; x += a.L) f.Add(x); return f; }
         bool Passt(double start, bool ende) { var f = Fugen(start); return f.All(x => vorher.All(v => Math.Abs(v - x) >= versatz - 1e-6)) && (!ende || f.Count == 0 || W - f[^1] >= Math.Min(MinRest, a.L / 4)); }
         for (var z = 0; z < reihen; z++)
         {
-            var hoehe = reihen == 1 ? H : z == 0 ? erste : z == reihen - 1 ? rest : a.B; double start; var art = "ganz";
+            var hoehe = Hoehe(z); double start; var art = "ganz";
             var i = anfang.FindIndex(x => Passt(x, true));
             if (i >= 0) { start = anfang[i]; anfang.RemoveAt(i); art = "rest"; }
             else
             {
                 var kand = Enumerable.Range(0, Math.Max(1, (int)((a.L - Math.Min(MinRest, a.L / 4)) / 5) + 1)).Select(k => a.L - 5 * k).ToList();
-                var ok = kand.Where(x => Passt(x, true)).ToList(); if (ok.Count == 0) ok = [.. kand.Where(x => Passt(x, false))];
+                var ok = kand.Where(x => Passt(x, true)).ToList(); if (z == 0 && ersterAnfang is { } wunsch) ok.RemoveAll(x => Math.Abs(x - wunsch) > 1e-6); if (ok.Count == 0) ok = [.. kand.Where(x => Passt(x, false))];
                 if (ok.Count > 0) start = ok[0]; else { start = kand.MaxBy(x => Fugen(x).SelectMany(q => vorher.Select(v => Math.Abs(v - q))).DefaultIfEmpty(1e9).Min()); eng = true; }
                 stueck++; if (start < a.L - 1e-6) { art = "schnitt"; enden.Add(a.L - start); }
             }
@@ -471,10 +530,42 @@ public static class Renovieren
             }
             vorher = Fugen(start); y += hoehe;
         }
-        if (eng) ang.Add("An einer Stelle ließ sich der Mindestversatz nicht ganz einhalten.");
-        var v2 = Verlust(stueck * a.L * a.B, W * H);
-        ang.InsertRange(0, [$"{reihen} {(reihen == 1 ? "Reihe" : "Reihen")}, {N(stueck, "#,0")} Dielen, Versatz mindestens {N(versatz, "0.#")} cm", $"Verschnitt im Plan: {N(v2, "0.#")} %"]);
-        return new(lang, breit, teile, stueck, v2, ang);
+        return (teile, stueck, eng);
+        }
+    }
+
+    /// <summary>Länge des letzten Stücks einer Reihe, die mit <paramref name="start"/> beginnt.</summary>
+    static double Ende(double w, double start, double l) { var r = (w - start) % l; return r < 1e-6 || r > l - 1e-6 ? l : r; }
+
+    /// <summary>Anfangslängen, die sich alle zwei, drei oder vier Reihen wiederholen und weniger Dielen brauchen als <paramref name="bisher"/>. Probiert werden die Grenzfälle
+    /// der Regeln (kürzestes Stück, Versatz, Rest der Vorreihe), denn dort passen Anfang und Ende am besten in eine Diele. null = nichts Besseres.</summary>
+    static double[]? Muster(double w, int reihen, double l, double versatz, int bisher, int mind)
+    {
+        const double MinRest = 40; var min = Math.Min(MinRest, l / 4); var r = Ende(w, 0, l); double Mod(double x) { x = (x % l + l) % l; return x < 1e-6 ? l : x; }
+        double[] v = [min, MinRest, r - min, r - MinRest, r, l, l - min, l - MinRest, l / 2, r / 2, (r + l) / 2, r - l + MinRest, r + l - min, r + l - MinRest];
+        var c = v.SelectMany(x => new[] { x, Mod(x + versatz), Mod(x - versatz), Mod(x - w) }).Select(x => Math.Round(x, 4)).Distinct().Where(x => x >= min - 1e-9 && x <= l && Ende(w, x, l) >= min - 1e-6).Order().ToArray();
+        var e = c.Select(x => Ende(w, x, l)).ToArray(); var fest = c.Select((x, i) => (int)Math.Round((w - x - e[i]) / l) + 2).ToArray();
+        bool Nachbar(int i, int k) { var d = Math.Abs(c[i] - c[k]); return d >= versatz - 1e-6 && l - d >= versatz - 1e-6; }
+        double[]? best = null; Span<int> anzahl = stackalloc int[4], oben = stackalloc int[4], unten = stackalloc int[4], frei = stackalloc int[4];
+        for (var i = 0; i < c.Length; i++)
+            for (var k = 0; k < c.Length; k++)
+            {
+                if (!Nachbar(i, k)) continue; Probe([i, k], anzahl, oben, unten, frei);
+                for (var m = 0; m < c.Length; m++) { if (!Nachbar(i, m)) continue; if (m > k) { Probe([i, k, i, m], anzahl, oben, unten, frei); Probe([k, i, m, i], anzahl, oben, unten, frei); } if (Nachbar(k, m)) Probe([i, k, m], anzahl, oben, unten, frei); }
+                if (bisher <= mind) return best;
+            }
+        return best;
+
+        void Probe(ReadOnlySpan<int> p, Span<int> anzahl, Span<int> oben, Span<int> unten, Span<int> frei)
+        {
+            var n = p.Length; var summe = 0;
+            for (var i = 0; i < n; i++) { anzahl[i] = (reihen - i + n - 1) / n; summe += anzahl[i] * fest[p[i]]; oben[i] = unten[i] = i; }
+            if (summe - reihen >= bisher) return; // selbst wenn jeder Anfang aus einem Rest käme
+            for (var i = 1; i < n; i++) for (var k = i; k > 0; k--) { if (c[p[oben[k]]] > c[p[oben[k - 1]]]) (oben[k], oben[k - 1]) = (oben[k - 1], oben[k]); if (e[p[unten[k]]] < e[p[unten[k - 1]]]) (unten[k], unten[k - 1]) = (unten[k - 1], unten[k]); }
+            for (var i = 0; i < n; i++) frei[i] = anzahl[unten[i]];
+            for (int i = 0, q = 0; i < n; i++) { var s = c[p[oben[i]]]; if (s < MinRest) continue; var da = anzahl[oben[i]]; while (da > 0 && q < n && s + e[p[unten[q]]] <= l + 1e-6) { var x = Math.Min(da, frei[q]); da -= x; frei[q] -= x; summe -= x; if (frei[q] == 0) q++; } }
+            if (summe >= bisher) return; bisher = summe; best = new double[n]; for (var i = 0; i < n; i++) best[i] = c[p[i]];
+        }
     }
 
     /// <summary>Kleinster Abstand der Querfugen zwischen benachbarten Reihen eines Dielenplans (für Prüfung und Anzeige).</summary>
@@ -507,14 +598,30 @@ public static class Renovieren
 
     // ---------------- Ablauf ----------------
 
-    static int Rang(RenoArbeit a) => a.Art switch { "putz" => 0, "fliesen" => 1, "grund" => 2, "farbe" when a.Ziel == "decke" => 3, "tapete" => 4, "farbe" => 5, "boden" => 6, _ => 7 };
+    /// <summary>Übliche Reihenfolge im Raum: Putz, Fliesen (ihre Fläche vorher grundieren), dann Decke vor Wand und je Fläche Grund, Tapete, Farbe; zuletzt Boden (Grund, Farbe, Belag) und Sockel.</summary>
+    static int Rang(RenoRaum r, RenoArbeit a)
+    {
+        static bool Trifft(string x, string y) => x == y || x == "alles" && y != "boden" || y == "alles" && x != "boden";
+        return (a.Art, a.Ziel) switch
+        {
+            ("putz", _) => 0, ("grund", _) when r.Arbeiten.Any(f => f.Art == "fliesen" && Trifft(a.Ziel, f.Ziel)) => 1, ("fliesen", _) => 2,
+            ("grund", "boden") => 8, ("grund", _) => 3, ("tapete", "decke" or "alles") => 4, ("farbe", "decke") => 5, ("tapete", _) => 6, ("farbe", "boden") => 9, ("farbe", _) => 7, ("boden", _) => 10, _ => 11,
+        };
+    }
+
+    /// <summary>Wann alles fertig ist: letzter Arbeitstag und, wenn danach noch etwas trocknet, der Tag, ab dem es trocken ist.</summary>
+    public static string FertigText(IReadOnlyCollection<RenoSchritt> plan)
+    {
+        var bis = plan.Max(x => x.Bis); var trocken = plan.Max(x => x.Weiter); var offen = plan.GroupBy(x => x.RaumId).Any(g => g.Last().Info.StartsWith("Trockenzeit fehlt", StringComparison.Ordinal));
+        return (trocken > bis.AddDays(1) ? $"Letzte Arbeit am {BizJson.Text(bis)}. Danach trocknet es noch, fertig ab {BizJson.Text(trocken)}." : $"Fertig am {BizJson.Text(bis)}.") + (offen ? " Dazu kommt Trockenzeit, die noch fehlt." : "");
+    }
 
     /// <summary>Ablaufplan für eine Person: je Raum in der üblichen Reihenfolge, Wartezeiten eingehalten; während ein Raum trocknet, geht es im nächsten weiter.
     /// Eine Nacht (12 Stunden) zählt als Trockenzeit, darüber hinaus zählen ganze Tage. Arbeitszeiten schätzt die Person.</summary>
     public static List<RenoSchritt> Ablauf(RenoBuch b, DateOnly heute)
     {
         var start = BizJson.Datum(b.Beginn) ?? heute; var frei = start; var res = new List<RenoSchritt>();
-        var offen = b.Raeume.Where(r => r.Arbeiten.Count > 0).Select(r => (Raum: r, Offen: new Queue<RenoArbeit>(r.Arbeiten.OrderBy(Rang)))).ToList(); var bereit = offen.ToDictionary(o => o.Raum.Id, _ => start);
+        var offen = b.Raeume.Where(r => r.Arbeiten.Count > 0).Select(r => (Raum: r, Offen: new Queue<RenoArbeit>(r.Arbeiten.OrderBy(a => Rang(r, a))))).ToList(); var bereit = offen.ToDictionary(o => o.Raum.Id, _ => start);
         while (offen.Any(o => o.Offen.Count > 0))
         {
             var o = offen.Where(x => x.Offen.Count > 0).MinBy(x => bereit[x.Raum.Id] > frei ? bereit[x.Raum.Id] : frei); var a = o.Offen.Dequeue();
@@ -631,7 +738,7 @@ public static class Renovieren
             foreach (var a in r.Arbeiten) if (Verlegeplan(r, a) is { } v) { pdf.Y += 2; pdf.Need(95); pdf.Write("Verlegeplan " + a.Material, 10.5, true); HausPdf.Zeichnung(pdf, Zeichnung(r, a, true), 80); foreach (var z in v.Angaben) pdf.Write(z, 9.5); }
         }
         var ab = Ablauf(b, heute);
-        if (ab.Count > 0) { Titel("Ablauf"); pdf.Table(["Von", "Bis", "Arbeit", "Danach"], [22, 22, 66, 60], "llll", ab.Select(s => new[] { BizJson.Text(s.Von), BizJson.Text(s.Bis), s.Titel, s.Info }), 9); }
+        if (ab.Count > 0) { Titel("Ablauf"); pdf.Table(["Von", "Bis", "Arbeit", "Danach"], [22, 22, 66, 60], "llll", ab.Select(s => new[] { BizJson.Text(s.Von), BizJson.Text(s.Bis), s.Titel, s.Info }), 9); pdf.Y += 2; pdf.Write(FertigText(ab), 10, true); }
         Titel("Quellen"); foreach (var q in Quellen) pdf.Write($"{q.Titel}. Stand: {q.Stand}.", 8.5);
         return pdf.Save(path);
     }

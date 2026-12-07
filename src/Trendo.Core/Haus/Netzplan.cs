@@ -414,7 +414,7 @@ public static class Netzplan
         string N(string id) => b.Geraete.First(g => g.Id == id).Name;
         void Teil(string titel, string[] kopf, double[] breiten, string aus, IEnumerable<string[]> zeilen) { var z = zeilen.ToList(); if (z.Count == 0) return; p.Need(22); p.Write(titel, 13, true); p.Y += 1; p.Table(kopf, breiten, aus, z); p.Y += 5; }
         Teil("Geräte", ["Name", "Art", "Ort", "IPv4", "IPv6", "Ports"], [38, 24, 30, 28, 38, 12], "lllllr", b.Geraete.Select(g => new[] { g.Name, g.Art, g.Ort, g.Ip, g.Ip6, g.Ports.ToString(Inv) }));
-        Teil("Netze", ["Name", "VLAN", "IPv4", "Gateway", "DHCP", "IPv6"], [30, 14, 32, 27, 37, 30], "lrllll", b.Netze.Select(n => new[] { n.Name, n.Vlan > 0 ? n.Vlan.ToString(Inv) : "–", n.Cidr, n.Gateway, n.DhcpVon.Length > 0 ? n.DhcpVon + " bis " + n.DhcpBis : "–", n.Cidr6 }));
+        Teil("Netze", ["Name", "VLAN", "IPv4", "Gateway", "DHCP", "IPv6"], [27, 13, 30, 26, 36, 38], "lrllll", b.Netze.Select(n => new[] { n.Name, n.Vlan > 0 ? n.Vlan.ToString(Inv) : "–", n.Cidr, n.Gateway, n.DhcpVon.Length > 0 ? n.DhcpVon + " bis " + n.DhcpBis : "–", n.Cidr6 }));
         Teil("Kabel", ["Von", "Port", "Nach", "Port", "Typ", "Meter"], [50, 14, 50, 14, 24, 18], "lrlrlr", b.Kabel.Select(k => new[] { N(k.Von), k.VonPort.ToString(Inv), N(k.Nach), k.NachPort.ToString(Inv), k.Typ, HausZahl.Text(k.Meter) }));
         Teil("Material", ["Was", "Anzahl", "Meter", "Hinweis"], [62, 18, 18, 72], "lrrl", Material(b).Select(m => new[] { m.Art, m.Anzahl.ToString(Inv), m.Meter > 0 ? HausZahl.Text(m.Meter) : "–", m.Hinweis }));
         var bef = Pruefen(b); p.Need(20); p.Write(bef.Count == 0 ? "Prüfung: keine Konflikte" : "Prüfung", 13, true); foreach (var x in bef) p.Write((x.Fehler ? "Fehler: " : "Hinweis: ") + x.Text, 9);
