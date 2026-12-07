@@ -1,0 +1,12 @@
+T-0823a Haus & Netz: gezielte Läufe (kein Volltest), 07.12.2026, Zweig claude/T-0823a-technik
+Build: dotnet build Trendo.sln -c Release -> 0 Fehler
+Kern, eigene Tests (T0823a_Haus): bestanden 49, Fehler 0
+App, eigene Tests (T0823aHaus_Ui): bestanden 25, Fehler 0, übersprungen 1 (Echtlauf, läuft nur mit Umgebungsvariable)
+Kern, Pflichtrunde: bestanden 639, Fehler 3, übersprungen 1 (QA-015, VorbildAnalysen, T0771 N-b: Register und Katalog fehlten noch)
+Kern, Endlauf nach Register und Katalog: bestanden 290, Fehler 0
+App, Pflichtrunde Gruppe 1: bestanden 519, Fehler 3, übersprungen 1 (ProgramCatalog, StudioFolds: Register und Katalog fehlten noch; dazu Terminbuchung, siehe unten)
+App, Pflichtrunde Gruppe 2 (RechteKern, Claude): bestanden 219, Fehler 0, übersprungen 6
+App, Endlauf nach Register und Katalog: bestanden 304, Fehler 1, übersprungen 1
+Offen rot, nicht aus diesem Paket: UebersichtEinfach „höchstens 40 Knöpfe“ - terminbuchung-programm (Dokument) zeigt 75 bis 77 Knöpfe, weil die freien Termine der laufenden Woche als Knöpfe zählen (zu Wochenbeginn sind es viele). Eigene Ansichten: höchstens 22 Knöpfe und 88 Wörter.
+Echtlauf lokale KI (qwen3:14b), alle drei Studios je Lauf: letzter Stand der KI-Hinweise 3 von 3 bestanden. Davor 5 bestanden, 5 rot (Vorläufe unter echt-vorlaeufe/); jeder rote Lauf endete mit einer Fehlermeldung vor der Vorschau.
+ERGEBNIS EIGENES PAKET: GRUEN

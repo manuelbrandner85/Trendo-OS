@@ -2,7 +2,7 @@
 
 Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funktionskataloge, Vorbild-Analysen, Tests). Nicht von Hand pflegen – neu erzeugen mit `TRENDO_KATALOG=. TRENDO_KATALOG_TRX=<Ordner mit .trx> dotnet run --project tools/Trendo.Render -c Release`. Der Teststand kommt aus Belegen: Register-Status nur mit gültigem Rohbeleg (SHA-256) unter `reports/`, dazu die Ergebnisse des eingelesenen Testlaufs (TRX); übersprungene Tests zählen nicht als bestanden.
 
-150 Programme in 107 Studios.
+153 Programme in 110 Studios.
 
 | Ampel | Programm | Studio | Bereich | Arbeitsfläche | Funktionen | Tests | Vorbild-Analyse | Öffnen (warm) | Trendo OS (Linux) | Modulstatus | Doku |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -65,6 +65,9 @@ Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funk
 | 🟢 100 | Werkstatt | Spiele bauen (CORE-06) | 3D & Spiele | Bildansicht, Spielesammlung (Bibliothek, gewähltes Spiel mit Einstellungen, Neu und Unreal) | 38 | 36 | ja | 35 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 36 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](spiele/README.md) |
 | 🟢 85 | CNC-Werkstatt | Fräsen & Fertigen (SPEC-14) | Technik & Fachgebiete | Werkzeugbahn-Ansicht | 20 | 26 | ja | 10 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 26 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](cnc/README.md) |
 | 🟢 85 | Geräte überwachen | Geräte überwachen (SPEC-10) | Technik & Fachgebiete | Diagramm/Zeichnung | 20 | 25 | ja | 49 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 25 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](zwilling/README.md) |
+| 🟢 99 | Heimautomation | Heimautomation (STUDIO-SMARTHOME-01) | Technik & Fachgebiete | Räume als Kacheln, Abläufe aus Wenn, Und, Dann und Probetag auf der Zeitachse (wie Home Assistant) | 13 | 17 | ja | 27 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0823a/ergebnis.txt; Lauf: 16 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](heimautomation-programm/README.md) |
+| 🟢 99 | Heizung & Energie | Heizung & Energie (STUDIO-HEATING-01) | Technik & Fachgebiete | Raumliste mit Bauteilen und Heizlast, Verbrauch im Jahresverlauf und Vergleich (wie Heizlast-Rechner und Energiekonten) | 14 | 17 | ja | 27 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0823a/ergebnis.txt; Lauf: 16 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](heizung-programm/README.md) |
+| 🟢 99 | Netzwerk planen | Netzwerk planen (STUDIO-NETPLAN-01) | Technik & Fachgebiete | Zeichenfläche mit Geräten, Ports und Kabeln, Adressplan und Prüfung (wie draw.io und NetBox) | 13 | 17 | ja | 32 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0823a/ergebnis.txt; Lauf: 16 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](netzplan-programm/README.md) |
 | 🟢 85 | Karten & Touren | Routen & Karten (SPEC-13) | Technik & Fachgebiete | Karte | 20 | 22 | ja | 10 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 22 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](karten/README.md) |
 | 🟢 85 | Schaltung & Simulation | Schaltungen berechnen (SPEC-02) | Technik & Fachgebiete | Schaltplan-Zeichenfläche | 16 | 19 | ja | 22 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 19 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](elektronik/README.md) |
 | 🟢 85 | Tragwerk & Mechanik | Statik nachrechnen (SPEC-03) | Technik & Fachgebiete | Tragwerks-Zeichenfläche | 16 | 26 | ja | 10 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 26 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](technik/README.md) |

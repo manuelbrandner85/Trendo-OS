@@ -106,7 +106,7 @@ public partial class MainWindow
         SimpleExports = 2, SimplePrefer = ["np-verbinden", "np-netz", "np-pruefen", "np-neu-router", "np-neu-switch"],
         KiActions = [NpKiGeraete], KiCheck = NpKiCheck, KiLocked = [.. Netzplan.Neu().Select(x => x.Key)],
         KiView = o => Netzplan.Json(Netzplan.KiSicht(Netzplan.Lesen(o))), KiNurSicht = true, KiSichtExporte = ["material"],
-        KiHint = "In „Netzwerk planen“ setzt du mit „geraete.anlegen“ neue Geräte in den Plan: art, anzahl, optional name, ort, verbinden (ja). Vorhandene Geräte, Adressen und Netze änderst du nicht. „geraete.anlegen“ ist der einzige Schritt: kein „dokument.setzen“ davor oder danach.",
+        KiHint = "In „Netzwerk planen“ setzt du mit „geraete.anlegen“ neue Geräte in den Plan: art, anzahl, optional name, ort, verbinden (ja). Mehrere gleiche Geräte sind EIN Schritt mit anzahl; name nur, wenn er im Auftrag steht. Vorhandene Geräte, Adressen und Netze änderst du nicht. „geraete.anlegen“ ist der einzige Schritt: kein „dokument.setzen“ davor oder danach.",
         FirstStep = new("Mit dem Router beginnen", "Danach Switch, WLAN und Geräte dazusetzen und verbinden. Trendo plant nur und sucht nichts in deinem Netz.", d => NpNeu(d, "Router"), d => NpBuchVon(d) is { Geraete.Count: 0, Netze.Count: 0 }) { Befehl = "np-neu-router" },
         Workspace = NpWorkspace, DataCheck = d => NpBuchVon(d), Properties = NpProperties,
         Status = d => { var b = NpBuchVon(d); return $"{GeraeteText.Anzahl(b.Geraete.Count, "Gerät", "Geräte")} · {GeraeteText.Anzahl(b.Kabel.Count, "Verbindung", "Verbindungen")} · {GeraeteText.Anzahl(b.Netze.Count, "Netz", "Netze")} · {GeraeteText.Anzahl(Netzplan.Pruefen(b).Count(x => x.Fehler), "Fehler", "Fehler")}"; },
