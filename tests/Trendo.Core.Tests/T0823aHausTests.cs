@@ -59,7 +59,7 @@ public class T0823a_Haus
         var z = new HzZaehler { Staende = [S("2023-01-01", 0), S("2024-01-01", 2000), S("2024-03-01", 2300)] }; b.Zaehler = [z]; var j = Heizung.Jahre(b, z);
         Assert.Equal(21700, j[0].Bereinigt!.Value, 6); Assert.Equal(60, j[1].Tage); Assert.Null(j[1].Bereinigt); Assert.Equal(21700 * 0.9, Heizung.Nutzwaerme(b)!.Value, 6);
         Assert.Equal(18700 * 0.9 / (0.024 * 3300) * 30, Heizung.LastAusVerbrauch(b)!.Value, 6);
-        b.WarmwasserKwh = null; b.Wohnflaeche = 100; Assert.Equal(3552, Heizung.WarmwasserJahr(b, z), 6); z.Energie = "Heizöl EL"; Assert.Equal(3200, Heizung.WarmwasserJahr(b, z), 6);
+        b.WarmwasserKwh = null; b.Wohnflaeche = 100; Assert.Equal(3200, Heizung.WarmwasserJahr(b, z), 6); z.Brennwert = true; Assert.Equal(3552, Heizung.WarmwasserJahr(b, z), 6); z.Energie = "Heizöl EL"; Assert.Equal(3200, Heizung.WarmwasserJahr(b, z), 6);
     }
 
     [Fact(DisplayName = "T-0823a Vergleich: Wärmepumpe JAZ 3 (6.000 kWh, 1.950 €, 2.850 € mit Anschaffung, 3.360 kg CO2), Gas (20.000 kWh, 4.800 kg); Dämmung spart 640 kWh und 64 €")]

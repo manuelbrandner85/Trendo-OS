@@ -1,0 +1,102 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.28]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:00.92]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:00.94]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:01.03]     T-0823k Heizung: Stände-CSV behält Brennwert und Stromart; ältere CSV ohne die Spalten geht weiter [FAIL]
+[xUnit.net 00:00:01.03]       System.NullReferenceException : Object reference not set to an instance of an object.
+[xUnit.net 00:00:01.03]       Stack Trace:
+[xUnit.net 00:00:01.03]            at System.Text.Json.Nodes.JsonNode.op_Explicit(JsonNode value)
+[xUnit.net 00:00:01.03]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeizungTests.cs(68,0): at Trendo.Core.Tests.T0823k_Heizung.Csv()
+[xUnit.net 00:00:01.03]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.03]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.04]     T-0823k R-W3: Warmwasser bei Wärmepumpe 32 × 100 m² × 0,30 = 960 kWh; Strom direkt 3.200 kWh [FAIL]
+[xUnit.net 00:00:01.04]       Assert.Equal() Failure: Values are not within 6 decimal places
+[xUnit.net 00:00:01.04]       Expected: 960 (rounded from 960)
+[xUnit.net 00:00:01.04]       Actual:   3200 (rounded from 3200)
+[xUnit.net 00:00:01.04]       Stack Trace:
+[xUnit.net 00:00:01.04]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeizungTests.cs(23,0): at Trendo.Core.Tests.T0823k_Heizung.Waermepumpe()
+[xUnit.net 00:00:01.04]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.04]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.04]     T-0823k R-W5: zwei Heizungszähler mit je 10.000 kWh ziehen das Warmwasser zusammen nur einmal ab; gewählter Zähler gilt; eigener Wert auch nur einmal [FAIL]
+[xUnit.net 00:00:01.04]       Assert.Equal() Failure: Values are not within 6 decimal places
+[xUnit.net 00:00:01.04]       Expected: 3200 (rounded from 3200)
+[xUnit.net 00:00:01.04]       Actual:   6400 (rounded from 6400)
+[xUnit.net 00:00:01.04]       Stack Trace:
+[xUnit.net 00:00:01.04]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeizungTests.cs(38,0): at Trendo.Core.Tests.T0823k_Heizung.Warmwasser_einmal()
+[xUnit.net 00:00:01.04]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.04]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.06]     T-0823k R-W6: Ablesung immer am 31.12. – 2023 hat 365 und das Schaltjahr 2024 hat 366 erfasste Tage, beide sind bereinigt, kein Scheinjahr [FAIL]
+[xUnit.net 00:00:01.06]       Assert.Equal() Failure: Collections differ
+[xUnit.net 00:00:01.06]                                                                           ↓ (pos 0)
+[xUnit.net 00:00:01.06]       Expected: <generated>                                              [Tuple (2023, 365, 1000), Tuple (2024, 366, 1500)]
+[xUnit.net 00:00:01.06]       Actual:   ListSelectIterator<HzJahr, ValueTuple<int, int, double>> [Tuple (2022, 1, 2,7397260000000001), Tuple (2023, 365, 1001,358635), Tuple (2024, 365, 1495,9016389999999)]
+[xUnit.net 00:00:01.06]                                                                           ↑ (pos 0)
+[xUnit.net 00:00:01.06]       Stack Trace:
+[xUnit.net 00:00:01.06]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeizungTests.cs(54,0): at Trendo.Core.Tests.T0823k_Heizung.Silvester()
+[xUnit.net 00:00:01.06]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.06]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.06]     T-0823k R-W4: Erdgas mit Heizwert 3.200 kWh, nur mit Brennwert-kWh × 1,11 = 3.552 kWh; Öl nie [FAIL]
+[xUnit.net 00:00:01.06]       Assert.Equal() Failure: Values are not within 6 decimal places
+[xUnit.net 00:00:01.06]       Expected: 3200 (rounded from 3200)
+[xUnit.net 00:00:01.06]       Actual:   3552 (rounded from 3552,0000000000005)
+[xUnit.net 00:00:01.06]       Stack Trace:
+[xUnit.net 00:00:01.06]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeizungTests.cs(30,0): at Trendo.Core.Tests.T0823k_Heizung.Brennwert()
+[xUnit.net 00:00:01.06]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.06]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.07]   Finished:    Trendo.Core.Tests
+  Fehler T-0823k Heizung: Stände-CSV behält Brennwert und Stromart; ältere CSV ohne die Spalten geht weiter [52 ms]
+  Fehlermeldung:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Stapelverfolgung:
+     at System.Text.Json.Nodes.JsonNode.op_Explicit(JsonNode value)
+   at Trendo.Core.Tests.T0823k_Heizung.Csv() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeizungTests.cs:line 68
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0823k R-W3: Warmwasser bei Wärmepumpe 32 × 100 m² × 0,30 = 960 kWh; Strom direkt 3.200 kWh [1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values are not within 6 decimal places
+Expected: 960 (rounded from 960)
+Actual:   3200 (rounded from 3200)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heizung.Waermepumpe() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeizungTests.cs:line 23
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0823k R-W5: zwei Heizungszähler mit je 10.000 kWh ziehen das Warmwasser zusammen nur einmal ab; gewählter Zähler gilt; eigener Wert auch nur einmal [1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values are not within 6 decimal places
+Expected: 3200 (rounded from 3200)
+Actual:   6400 (rounded from 6400)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heizung.Warmwasser_einmal() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeizungTests.cs:line 38
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Bestanden T-0823k R-W6: Stände am 31.12. und am 1.1. bleiben getrennt; Fehlermeldung nennt das eingetragene Datum; Jahr 9999 stürzt nicht ab [15 ms]
+  Fehler T-0823k R-W6: Ablesung immer am 31.12. – 2023 hat 365 und das Schaltjahr 2024 hat 366 erfasste Tage, beide sind bereinigt, kein Scheinjahr [16 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+                                                                    ↓ (pos 0)
+Expected: <generated>                                              [Tuple (2023, 365, 1000), Tuple (2024, 366, 1500)]
+Actual:   ListSelectIterator<HzJahr, ValueTuple<int, int, double>> [Tuple (2022, 1, 2,7397260000000001), Tuple (2023, 365, 1001,358635), Tuple (2024, 365, 1495,9016389999999)]
+                                                                    ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heizung.Silvester() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeizungTests.cs:line 54
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Bestanden T-0823k R-W5: Heizungstausch – alter Zähler 2023, neuer 2024: Jedes Jahr hat sein Warmwasser genau einmal [< 1 ms]
+  Fehler T-0823k R-W4: Erdgas mit Heizwert 3.200 kWh, nur mit Brennwert-kWh × 1,11 = 3.552 kWh; Öl nie [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values are not within 6 decimal places
+Expected: 3200 (rounded from 3200)
+Actual:   3552 (rounded from 3552,0000000000005)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heizung.Brennwert() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeizungTests.cs:line 30
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 7
+     Bestanden: 2
+     Nicht bestanden: 5
+ Gesamtzeit: 2,2997 Sekunden

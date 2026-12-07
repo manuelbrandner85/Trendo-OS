@@ -39,6 +39,8 @@ public sealed class HsBaustein
     /// <summary>Dauer („seit …“, warten) oder Abstand zur Sonne; darf dort negativ sein.</summary>
     public double Minuten { get; set; }
     public List<string> Tage { get; set; } = [];
+    /// <summary>Auslöser „zustand“ ohne Zustand: auch reine Einzelwerte wie Helligkeit oder Lautstärke lösen aus (in Home Assistant: kein „to“).</summary>
+    public bool AuchEinzelwerte { get; set; }
     public string Text { get; set; } = "";
 }
 
@@ -97,6 +99,7 @@ public static partial class Heimautomation
     ];
 
     [GeneratedRegex(@"^[a-z0-9_]{1,40}\.[a-z0-9_]{1,120}\z")] private static partial Regex EntityMuster();
+    [GeneratedRegex(@"(^|\.)([0-9]+|0x[0-9a-f]*)\.?\z", RegexOptions.IgnoreCase)] private static partial Regex Zahlenadresse();
     public static bool GueltigeEntity(string? s) => EntityMuster().IsMatch(s ?? "");
 
     // ---------------- Dokument ----------------
@@ -107,7 +110,7 @@ public static partial class Heimautomation
         static BizDatenException Kaputt(string was) => new(was + " Trendo hat nichts überschrieben.");
         if (b.Geraete.FirstOrDefault(g => !GueltigeEntity(g.Entity)) is { } x) throw Kaputt($"Gerät „{x.Name}“ hat eine ungültige Kennung.");
         if (b.Geraete.GroupBy(g => g.Entity).FirstOrDefault(g => g.Count() > 1) is { } d) throw Kaputt($"Die Kennung {d.Key} ist doppelt.");
-        if (b.Verbindung is not ("ha" or "mqtt") || !Wochentage.Contains(b.Wochentag) || b.Ablaeufe.Any(a => Modi.All(m => m.Id != a.Modus))) throw Kaputt("Die Datei enthält ungültige Einstellungen.");
+        if (b.Verbindung is not ("ha" or "mqtt") || !Wochentage.Contains(b.Wochentag) || b.Ablaeufe.Any(a => Modi.All(m => m.Id != a.Modus)) || Bausteine(b).Any(x => x.Tage.Any(t => !Wochentage.Contains(t)))) throw Kaputt("Die Datei enthält ungültige Einstellungen.");
         return b;
     }
     public static JsonObject Json(HsBuch b) => BizJson.To(b);
@@ -170,9 +173,9 @@ public static partial class Heimautomation
         {
             "zeit" => $"Um {x.Zeit} Uhr",
             "sonne" => (x.Minuten == 0 ? "Bei " : Dauer(Math.Abs(x.Minuten)) + (x.Minuten < 0 ? " vor " : " nach ")) + (x.Wert == "sunrise" ? "Sonnenaufgang" : "Sonnenuntergang"),
-            "zustand" => teil == "wenn" && x.Wert.Length == 0 ? $"{n} ändert sich" : $"{n}: {ZustandText(x.Wert, ber)}{seit}",
+            "zustand" => teil == "wenn" && x.Wert.Length == 0 ? $"{n} ändert sich{(x.AuchEinzelwerte ? " (auch Einzelwerte wie Helligkeit)" : "")}" : $"{n}: {ZustandText(x.Wert, ber)}{seit}",
             "zahl" => $"{n} {Grenze()}{seit}",
-            "uhrzeit" => (x.Zeit.Length > 0 && x.Bis.Length > 0 ? $"Zwischen {x.Zeit} und {x.Bis} Uhr" : x.Zeit.Length > 0 ? $"Ab {x.Zeit} Uhr" : x.Bis.Length > 0 ? $"Vor {x.Bis} Uhr" : "Jede Uhrzeit") + (x.Tage.Count > 0 ? ", " + string.Join(" ", x.Tage.Select(t => WochentageDe[Math.Max(0, Array.IndexOf(Wochentage, t))])) : ""),
+            "uhrzeit" => (x.Zeit.Length > 0 && Sekunde(x.Zeit) == Sekunde(x.Bis) ? $"Rund um die Uhr ({x.Zeit} bis {x.Bis})" : x.Zeit.Length > 0 && x.Bis.Length > 0 ? $"Zwischen {x.Zeit} und {x.Bis} Uhr" : x.Zeit.Length > 0 ? $"Ab {x.Zeit} Uhr" : x.Bis.Length > 0 ? $"Vor {x.Bis} Uhr" : "Jede Uhrzeit") + (x.Tage.Count > 0 ? ", " + string.Join(" ", x.Tage.Select(t => WochentageDe[Math.Max(0, Array.IndexOf(Wochentage, t))])) : ""),
             "schalten" => $"{n} {SchaltText(ber, x.Wert)}",
             "wert" => $"{n} auf {(x.Ueber is { } w ? HausZahl.Text(w) : "?")}{(ber is "light" or "cover" ? " %" : ber == "climate" ? " °C" : "")}",
             "warten" => $"{Dauer(x.Minuten)} warten",
@@ -189,19 +192,22 @@ public static partial class Heimautomation
 
     public static List<string> Pruefen(HsBuch b, HsAblauf a)
     {
-        var l = new List<string>();
+        var l = new List<string>(); if (Modi.All(m => m.Id != a.Modus)) l.Add("Die Einstellung „Wenn er schon läuft“ ist ungültig.");
         if (a.Wenn.Count == 0) l.Add("Es fehlt ein Auslöser bei „Wenn“.");
         if (a.Dann.All(x => x.Art == "warten")) l.Add("Es fehlt eine Aktion bei „Dann“.");
         foreach (var (teil, x) in a.Wenn.Select(x => ("wenn", x)).Concat(a.Und.Select(x => ("und", x))).Concat(a.Dann.Select(x => ("dann", x))))
         {
             var t = Satz(b, x, teil); var ber = x.Entity.Split('.')[0];
             if (x.Art is "zustand" or "zahl" or "schalten" or "wert" && b.Geraete.All(g => g.Entity != x.Entity)) { l.Add($"„{t}“: Das Gerät fehlt."); continue; }
+            if (x.Art is "zustand" or "zahl" or "schalten" or "wert" && !GueltigeEntity(x.Entity)) { l.Add($"„{t}“: Die Kennung ist ungültig."); continue; }
+            if (x.Tage.Any(d => !Wochentage.Contains(d))) { l.Add($"„{t}“: Den Wochentag gibt es nicht."); continue; }
+            if (x.Art is "zustand" or "zahl" && x.Minuten is < 0 or > MaxSeit) { l.Add($"„{t}“: „Seit“ geht von 0 bis {HausZahl.Text(MaxSeit / 60)} Stunden."); continue; }
             var f = (teil, x.Art) switch
             {
                 ("wenn", "zeit") => Sekunde(x.Zeit) is null ? "Uhrzeit wie 07:30 eintragen." : null,
                 ("wenn", "sonne") => x.Wert is "sunrise" or "sunset" && Math.Abs(x.Minuten) < 720 ? null : "Sonnenauf- oder -untergang wählen.",
-                ("wenn", "zustand") => x.Minuten < 0 ? "Die Dauer darf nicht negativ sein." : x.Minuten > 0 && x.Wert.Length == 0 ? "Für „seit“ braucht es einen Zustand." : null,
-                ("und", "zustand") => x.Wert.Length == 0 ? "Zustand fehlt." : x.Minuten < 0 ? "Die Dauer darf nicht negativ sein." : null,
+                ("wenn", "zustand") => x.Minuten > 0 && x.Wert.Length == 0 ? "Für „seit“ braucht es einen Zustand." : null,
+                ("und", "zustand") => x.Wert.Length == 0 ? "Zustand fehlt." : null,
                 ("wenn" or "und", "zahl") => x.Ueber is null && x.Unter is null ? "Eine Grenze eintragen." : x.Ueber >= x.Unter ? "Die untere Grenze muss kleiner sein." : teil == "und" && x.Minuten != 0 ? "„Seit“ geht hier nicht." : null,
                 ("und", "uhrzeit") => x.Zeit.Length > 0 && Sekunde(x.Zeit) is null || x.Bis.Length > 0 && Sekunde(x.Bis) is null ? "Uhrzeit wie 07:30 eintragen." : x.Zeit.Length + x.Bis.Length + x.Tage.Count == 0 ? "Uhrzeit oder Wochentag eintragen." : null,
                 ("dann", "schalten") => !Schaltbar.Contains(ber) ? "Dieses Gerät lässt sich nicht schalten." : x.Wert is not ("ein" or "aus" or "um") || ber == "lock" && x.Wert == "um" || ber is "scene" or "script" && x.Wert != "ein" ? "Diese Schaltart geht hier nicht." : null,
@@ -214,6 +220,7 @@ public static partial class Heimautomation
         }
         return l;
     }
+    const double MaxSeit = 999 * 60;
     static string? WertGrund(string bereich, double? w) => bereich switch { "light" or "cover" => w is >= 0 and <= 100 ? null : "0 bis 100 Prozent.", "climate" => w is >= 5 and <= 35 ? null : "5 bis 35 °C.", "number" => w is null ? "Wert fehlt." : null, _ => "Hier lässt sich kein Wert einstellen." };
 
     /// <summary>Dienst in Home Assistant und Zusatzdaten für einen Schalt- oder Wert-Baustein.</summary>
@@ -242,6 +249,7 @@ public static partial class Heimautomation
     {
         host = host.Trim('[', ']').ToLowerInvariant();
         if (IpNetz.Adresse(host, out var v6, out var ip)) return Privat.Select(IpNetz.Lesen).Any(n => n.V6 == v6 && n.Enthaelt(ip));
+        if (Zahlenadresse().IsMatch(host)) return false; // 134744072 und 0x08080808 sind andere Schreibweisen für 8.8.8.8
         return !host.Contains(':') && (!host.Contains('.') || new[] { ".local", ".fritz.box", ".home.arpa", ".lan", ".internal" }.Any(e => host.EndsWith(e, StringComparison.Ordinal)));
     }
 

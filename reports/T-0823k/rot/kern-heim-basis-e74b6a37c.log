@@ -1,0 +1,315 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.28]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:00.97]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:01.01]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:01.14]     T-0823k R-W9: „Gerät wechselt“ schreibt to: null; leeres to bleibt, fehlendes to bleibt fehlend; Probelauf löst beim Wechsel aus(to: "to: null", soll: True) [FAIL]
+[xUnit.net 00:00:01.14]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:01.14]       Expected: Tuple (1, "")
+[xUnit.net 00:00:01.14]       Actual:   Tuple (1, "null")
+[xUnit.net 00:00:01.14]       Stack Trace:
+[xUnit.net 00:00:01.14]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(29,0): at Trendo.Core.Tests.T0823k_Heim.To_null(String to, Boolean soll)
+[xUnit.net 00:00:01.14]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.14]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.15]     T-0823k R-W9: „Gerät wechselt“ schreibt to: null; leeres to bleibt, fehlendes to bleibt fehlend; Probelauf löst beim Wechsel aus(to: "to: ~", soll: True) [FAIL]
+[xUnit.net 00:00:01.15]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:01.15]       Expected: Tuple (1, "")
+[xUnit.net 00:00:01.15]       Actual:   Tuple (1, "~")
+[xUnit.net 00:00:01.15]       Stack Trace:
+[xUnit.net 00:00:01.15]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(29,0): at Trendo.Core.Tests.T0823k_Heim.To_null(String to, Boolean soll)
+[xUnit.net 00:00:01.15]            at InvokeStub_T0823k_Heim.To_null(Object, Span`1)
+[xUnit.net 00:00:01.15]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.17]     T-0823k R-W9: „Gerät wechselt“ schreibt to: null; leeres to bleibt, fehlendes to bleibt fehlend; Probelauf löst beim Wechsel aus(to: "to: ", soll: True) [FAIL]
+[xUnit.net 00:00:01.17]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:01.17]       Expected: True
+[xUnit.net 00:00:01.17]       Actual:   False
+[xUnit.net 00:00:01.17]       Stack Trace:
+[xUnit.net 00:00:01.17]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(29,0): at Trendo.Core.Tests.T0823k_Heim.To_null(String to, Boolean soll)
+[xUnit.net 00:00:01.17]            at InvokeStub_T0823k_Heim.To_null(Object, Span`1)
+[xUnit.net 00:00:01.17]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.17]     T-0823k R-W8: data, target oder metadata als Vorlage, einfacher Wert oder Liste → Ablauf mit Grund nicht übernommen; leeres data bleibt erlaubt(aktion: "{action: light.turn_on, target: {entity_id: light."···, grund: "data") [FAIL]
+[xUnit.net 00:00:01.17]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:01.17]       Expected: 0
+[xUnit.net 00:00:01.17]       Actual:   1
+[xUnit.net 00:00:01.17]       Stack Trace:
+[xUnit.net 00:00:01.17]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(22,0): at Trendo.Core.Tests.T0823k_Heim.Data_vorlage(String aktion, String grund)
+[xUnit.net 00:00:01.17]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.17]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.17]     T-0823k R-W8: data, target oder metadata als Vorlage, einfacher Wert oder Liste → Ablauf mit Grund nicht übernommen; leeres data bleibt erlaubt(aktion: "{action: light.turn_on, entity_id: light.x, target"···, grund: "Vorlage") [FAIL]
+[xUnit.net 00:00:01.17]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:01.17]       Expected: 0
+[xUnit.net 00:00:01.17]       Actual:   1
+[xUnit.net 00:00:01.17]       Stack Trace:
+[xUnit.net 00:00:01.17]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(22,0): at Trendo.Core.Tests.T0823k_Heim.Data_vorlage(String aktion, String grund)
+[xUnit.net 00:00:01.17]            at InvokeStub_T0823k_Heim.Data_vorlage(Object, Span`1)
+[xUnit.net 00:00:01.17]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.17]     T-0823k R-W8: data, target oder metadata als Vorlage, einfacher Wert oder Liste → Ablauf mit Grund nicht übernommen; leeres data bleibt erlaubt(aktion: "{action: light.turn_on, target: {entity_id: light."···, grund: "metadata") [FAIL]
+[xUnit.net 00:00:01.17]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:01.17]       Expected: 0
+[xUnit.net 00:00:01.17]       Actual:   1
+[xUnit.net 00:00:01.17]       Stack Trace:
+[xUnit.net 00:00:01.17]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(22,0): at Trendo.Core.Tests.T0823k_Heim.Data_vorlage(String aktion, String grund)
+[xUnit.net 00:00:01.17]            at InvokeStub_T0823k_Heim.Data_vorlage(Object, Span`1)
+[xUnit.net 00:00:01.17]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.17]     T-0823k R-W8: data, target oder metadata als Vorlage, einfacher Wert oder Liste → Ablauf mit Grund nicht übernommen; leeres data bleibt erlaubt(aktion: "{action: light.turn_on, target: {entity_id: light."···, grund: "Vorlage") [FAIL]
+[xUnit.net 00:00:01.17]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:01.17]       Expected: 0
+[xUnit.net 00:00:01.17]       Actual:   1
+[xUnit.net 00:00:01.17]       Stack Trace:
+[xUnit.net 00:00:01.17]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(22,0): at Trendo.Core.Tests.T0823k_Heim.Data_vorlage(String aktion, String grund)
+[xUnit.net 00:00:01.17]            at InvokeStub_T0823k_Heim.Data_vorlage(Object, Span`1)
+[xUnit.net 00:00:01.17]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823k R-W9: „Gerät wechselt“ schreibt to: null; leeres to bleibt, fehlendes to bleibt fehlend; Probelauf löst beim Wechsel aus(to: "to: null", soll: True) [97 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (1, "")
+Actual:   Tuple (1, "null")
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.To_null(String to, Boolean soll) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 29
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0823k R-W9: „Gerät wechselt“ schreibt to: null; leeres to bleibt, fehlendes to bleibt fehlend; Probelauf löst beim Wechsel aus(to: "to: ~", soll: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (1, "")
+Actual:   Tuple (1, "~")
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.To_null(String to, Boolean soll) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 29
+   at InvokeStub_T0823k_Heim.To_null(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0823k R-W9: „Gerät wechselt“ schreibt to: null; leeres to bleibt, fehlendes to bleibt fehlend; Probelauf löst beim Wechsel aus(to: "id: a", soll: False) [31 ms]
+  Fehler T-0823k R-W9: „Gerät wechselt“ schreibt to: null; leeres to bleibt, fehlendes to bleibt fehlend; Probelauf löst beim Wechsel aus(to: "to: ", soll: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.To_null(String to, Boolean soll) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 29
+   at InvokeStub_T0823k_Heim.To_null(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823k R-W8: data, target oder metadata als Vorlage, einfacher Wert oder Liste → Ablauf mit Grund nicht übernommen; leeres data bleibt erlaubt(aktion: "{action: light.turn_on, target: {entity_id: light."···, grund: "data") [2 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Data_vorlage(String aktion, String grund) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 22
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0823k R-W8: data, target oder metadata als Vorlage, einfacher Wert oder Liste → Ablauf mit Grund nicht übernommen; leeres data bleibt erlaubt(aktion: "{action: light.turn_on, entity_id: light.x, target"···, grund: "Vorlage") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Data_vorlage(String aktion, String grund) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 22
+   at InvokeStub_T0823k_Heim.Data_vorlage(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823k R-W8: data, target oder metadata als Vorlage, einfacher Wert oder Liste → Ablauf mit Grund nicht übernommen; leeres data bleibt erlaubt(aktion: "{action: light.turn_on, target: {entity_id: light."···, grund: "metadata") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Data_vorlage(String aktion, String grund) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 22
+   at InvokeStub_T0823k_Heim.Data_vorlage(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823k R-W8: data, target oder metadata als Vorlage, einfacher Wert oder Liste → Ablauf mit Grund nicht übernommen; leeres data bleibt erlaubt(aktion: "{action: light.turn_on, target: {entity_id: light."···, grund: "Vorlage") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Data_vorlage(String aktion, String grund) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 22
+   at InvokeStub_T0823k_Heim.Data_vorlage(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0823k R-W8: data, target oder metadata als Vorlage, einfacher Wert oder Liste → Ablauf mit Grund nicht übernommen; leeres data bleibt erlaubt(aktion: "{action: light.turn_on, target: {entity_id: light."···, grund: "") [< 1 ms]
+[xUnit.net 00:00:01.18]     T-0823k R-W8: data, target oder metadata als Vorlage, einfacher Wert oder Liste → Ablauf mit Grund nicht übernommen; leeres data bleibt erlaubt(aktion: "{action: light.turn_on, target: {entity_id: light."···, grund: "data") [FAIL]
+[xUnit.net 00:00:01.18]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:01.19]       Expected: 0
+[xUnit.net 00:00:01.19]       Actual:   1
+[xUnit.net 00:00:01.19]       Stack Trace:
+[xUnit.net 00:00:01.19]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(22,0): at Trendo.Core.Tests.T0823k_Heim.Data_vorlage(String aktion, String grund)
+[xUnit.net 00:00:01.19]            at InvokeStub_T0823k_Heim.Data_vorlage(Object, Span`1)
+[xUnit.net 00:00:01.19]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.19]     T-0823k R-K5: Uhrzeit-Bedingung wie in Home Assistant (condition.time): gleiche Zeiten gelten rund um die Uhr, auch „bis 00:00“(von: "08:00", bis: "08:00", laeuft: True) [FAIL]
+[xUnit.net 00:00:01.19]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:01.19]       Expected: True
+[xUnit.net 00:00:01.19]       Actual:   False
+[xUnit.net 00:00:01.19]       Stack Trace:
+[xUnit.net 00:00:01.19]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(66,0): at Trendo.Core.Tests.T0823k_Heim.Gleiche_zeiten(String von, String bis, Boolean laeuft)
+[xUnit.net 00:00:01.19]            at InvokeStub_T0823k_Heim.Gleiche_zeiten(Object, Span`1)
+[xUnit.net 00:00:01.19]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.19]     T-0823k R-K5: Uhrzeit-Bedingung wie in Home Assistant (condition.time): gleiche Zeiten gelten rund um die Uhr, auch „bis 00:00“(von: "", bis: "00:00", laeuft: True) [FAIL]
+[xUnit.net 00:00:01.19]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:01.19]       Expected: True
+[xUnit.net 00:00:01.19]       Actual:   False
+[xUnit.net 00:00:01.19]       Stack Trace:
+[xUnit.net 00:00:01.19]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(66,0): at Trendo.Core.Tests.T0823k_Heim.Gleiche_zeiten(String von, String bis, Boolean laeuft)
+[xUnit.net 00:00:01.19]            at InvokeStub_T0823k_Heim.Gleiche_zeiten(Object, Span`1)
+[xUnit.net 00:00:01.19]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0823k R-W8: data, target oder metadata als Vorlage, einfacher Wert oder Liste → Ablauf mit Grund nicht übernommen; leeres data bleibt erlaubt(aktion: "{action: light.turn_on, target: {entity_id: light."···, grund: "") [< 1 ms]
+  Fehler T-0823k R-W8: data, target oder metadata als Vorlage, einfacher Wert oder Liste → Ablauf mit Grund nicht übernommen; leeres data bleibt erlaubt(aktion: "{action: light.turn_on, target: {entity_id: light."···, grund: "data") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Data_vorlage(String aktion, String grund) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 22
+   at InvokeStub_T0823k_Heim.Data_vorlage(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0823k R-K5: Uhrzeit-Bedingung wie in Home Assistant (condition.time): gleiche Zeiten gelten rund um die Uhr, auch „bis 00:00“(von: "22:00", bis: "10:01", laeuft: True) [2 ms]
+  Bestanden T-0823k R-K5: Uhrzeit-Bedingung wie in Home Assistant (condition.time): gleiche Zeiten gelten rund um die Uhr, auch „bis 00:00“(von: "10:00", bis: "11:00", laeuft: True) [< 1 ms]
+  Bestanden T-0823k R-K5: Uhrzeit-Bedingung wie in Home Assistant (condition.time): gleiche Zeiten gelten rund um die Uhr, auch „bis 00:00“(von: "10:01", bis: "", laeuft: False) [< 1 ms]
+  Fehler T-0823k R-K5: Uhrzeit-Bedingung wie in Home Assistant (condition.time): gleiche Zeiten gelten rund um die Uhr, auch „bis 00:00“(von: "08:00", bis: "08:00", laeuft: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Gleiche_zeiten(String von, String bis, Boolean laeuft) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 66
+   at InvokeStub_T0823k_Heim.Gleiche_zeiten(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0823k R-K5: Uhrzeit-Bedingung wie in Home Assistant (condition.time): gleiche Zeiten gelten rund um die Uhr, auch „bis 00:00“(von: "09:00", bis: "10:00", laeuft: False) [< 1 ms]
+  Bestanden T-0823k R-K5: Uhrzeit-Bedingung wie in Home Assistant (condition.time): gleiche Zeiten gelten rund um die Uhr, auch „bis 00:00“(von: "22:00", bis: "09:00", laeuft: False) [< 1 ms]
+  Fehler T-0823k R-K5: Uhrzeit-Bedingung wie in Home Assistant (condition.time): gleiche Zeiten gelten rund um die Uhr, auch „bis 00:00“(von: "", bis: "00:00", laeuft: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Gleiche_zeiten(String von, String bis, Boolean laeuft) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 66
+   at InvokeStub_T0823k_Heim.Gleiche_zeiten(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.19]     T-0823k S-K1: Zahlen-Schreibweisen öffentlicher Adressen gelten nicht als eigenes Netz(adresse: "134744072", ok: False) [FAIL]
+[xUnit.net 00:00:01.19]       Assert.Throws() Failure: No exception was thrown
+[xUnit.net 00:00:01.19]       Expected: typeof(System.ArgumentException)
+[xUnit.net 00:00:01.19]       Stack Trace:
+[xUnit.net 00:00:01.19]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(78,0): at Trendo.Core.Tests.T0823k_Heim.Zahlenadresse(String adresse, Boolean ok)
+[xUnit.net 00:00:01.19]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.19]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.19]     T-0823k S-K1: Zahlen-Schreibweisen öffentlicher Adressen gelten nicht als eigenes Netz(adresse: "mqtt://134744072", ok: False) [FAIL]
+[xUnit.net 00:00:01.19]       Assert.Throws() Failure: No exception was thrown
+[xUnit.net 00:00:01.19]       Expected: typeof(System.ArgumentException)
+[xUnit.net 00:00:01.19]       Stack Trace:
+[xUnit.net 00:00:01.19]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(78,0): at Trendo.Core.Tests.T0823k_Heim.Zahlenadresse(String adresse, Boolean ok)
+[xUnit.net 00:00:01.19]            at InvokeStub_T0823k_Heim.Zahlenadresse(Object, Span`1)
+[xUnit.net 00:00:01.19]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.19]     T-0823k S-K1: Zahlen-Schreibweisen öffentlicher Adressen gelten nicht als eigenes Netz(adresse: "mqtt://0x08080808", ok: False) [FAIL]
+[xUnit.net 00:00:01.19]       Assert.Throws() Failure: No exception was thrown
+[xUnit.net 00:00:01.19]       Expected: typeof(System.ArgumentException)
+[xUnit.net 00:00:01.19]       Stack Trace:
+[xUnit.net 00:00:01.19]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(78,0): at Trendo.Core.Tests.T0823k_Heim.Zahlenadresse(String adresse, Boolean ok)
+[xUnit.net 00:00:01.19]            at InvokeStub_T0823k_Heim.Zahlenadresse(Object, Span`1)
+[xUnit.net 00:00:01.19]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.19]     T-0823k S-K1: Zahlen-Schreibweisen öffentlicher Adressen gelten nicht als eigenes Netz(adresse: "mqtt://0X8080808", ok: False) [FAIL]
+[xUnit.net 00:00:01.19]       Assert.Throws() Failure: No exception was thrown
+[xUnit.net 00:00:01.19]       Expected: typeof(System.ArgumentException)
+[xUnit.net 00:00:01.19]       Stack Trace:
+[xUnit.net 00:00:01.19]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(78,0): at Trendo.Core.Tests.T0823k_Heim.Zahlenadresse(String adresse, Boolean ok)
+[xUnit.net 00:00:01.19]            at InvokeStub_T0823k_Heim.Zahlenadresse(Object, Span`1)
+[xUnit.net 00:00:01.19]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.19]     T-0823k S-K2: fremder Text bei Wochentag, Modus oder Kennung kommt weder aus der Datei noch ins YAML [FAIL]
+[xUnit.net 00:00:01.19]       Assert.Throws() Failure: No exception was thrown
+[xUnit.net 00:00:01.19]       Expected: typeof(System.InvalidOperationException)
+[xUnit.net 00:00:01.19]       Stack Trace:
+[xUnit.net 00:00:01.19]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(83,0): at Trendo.Core.Tests.T0823k_Heim.Felder_geprueft()
+[xUnit.net 00:00:01.19]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.19]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.20]     T-0823k R-W9: im Studio angelegtes „jeder Wechsel“ ergibt to: null; to: "" in Anführungszeichen wird gemeldet [FAIL]
+[xUnit.net 00:00:01.20]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:01.20]       String:    "- id: "trendo_a"\n  alias: "A"\n  descripti"···
+[xUnit.net 00:00:01.20]       Not found: "entity_id: light.l\n      to: null\n"
+[xUnit.net 00:00:01.20]       Stack Trace:
+[xUnit.net 00:00:01.20]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(38,0): at Trendo.Core.Tests.T0823k_Heim.To_null_neu()
+[xUnit.net 00:00:01.20]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.20]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.33]     T-0823k S-K14: 1.001 Abläufe – 1.000 gelesen und die Grenze gemeldet [FAIL]
+[xUnit.net 00:00:01.33]       Assert.Single() Failure: The collection was empty
+[xUnit.net 00:00:01.33]       Stack Trace:
+[xUnit.net 00:00:01.33]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(92,0): at Trendo.Core.Tests.T0823k_Heim.Viele_ablaeufe()
+[xUnit.net 00:00:01.33]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.33]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0823k S-K1: Zahlen-Schreibweisen öffentlicher Adressen gelten nicht als eigenes Netz(adresse: "134744072", ok: False) [2 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.ArgumentException)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Zahlenadresse(String adresse, Boolean ok) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 78
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0823k S-K1: Zahlen-Schreibweisen öffentlicher Adressen gelten nicht als eigenes Netz(adresse: "mqtt://134744072", ok: False) [< 1 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.ArgumentException)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Zahlenadresse(String adresse, Boolean ok) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 78
+   at InvokeStub_T0823k_Heim.Zahlenadresse(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0823k S-K1: Zahlen-Schreibweisen öffentlicher Adressen gelten nicht als eigenes Netz(adresse: "mqtt://192.168.1.4", ok: True) [1 ms]
+  Fehler T-0823k S-K1: Zahlen-Schreibweisen öffentlicher Adressen gelten nicht als eigenes Netz(adresse: "mqtt://0x08080808", ok: False) [< 1 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.ArgumentException)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Zahlenadresse(String adresse, Boolean ok) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 78
+   at InvokeStub_T0823k_Heim.Zahlenadresse(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Bestanden T-0823k S-K1: Zahlen-Schreibweisen öffentlicher Adressen gelten nicht als eigenes Netz(adresse: "mqtt://nas2", ok: True) [< 1 ms]
+  Fehler T-0823k S-K1: Zahlen-Schreibweisen öffentlicher Adressen gelten nicht als eigenes Netz(adresse: "mqtt://0X8080808", ok: False) [< 1 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.ArgumentException)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Zahlenadresse(String adresse, Boolean ok) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 78
+   at InvokeStub_T0823k_Heim.Zahlenadresse(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823k S-K2: fremder Text bei Wochentag, Modus oder Kennung kommt weder aus der Datei noch ins YAML [< 1 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Felder_geprueft() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 83
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0823k R-W9: im Studio angelegtes „jeder Wechsel“ ergibt to: null; to: "" in Anführungszeichen wird gemeldet [6 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "- id: "trendo_a"\n  alias: "A"\n  descripti"···
+Not found: "entity_id: light.l\n      to: null\n"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.To_null_neu() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 38
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0823k S-K14: 1.001 Abläufe – 1.000 gelesen und die Grenze gemeldet [134 ms]
+  Fehlermeldung:
+   Assert.Single() Failure: The collection was empty
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Viele_ablaeufe() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 92
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.33]     T-0823k R-K6: Einschalten um 23:50 mit 20 Minuten Warten → Probelauf nennt das offene Ausschalten um 00:10; ohne Offenes steht nichts da [FAIL]
+[xUnit.net 00:00:01.33]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:01.33]       String:    "L einschalten"
+[xUnit.net 00:00:01.33]       Not found: "nach 24 Uhr"
+[xUnit.net 00:00:01.33]       Stack Trace:
+[xUnit.net 00:00:01.33]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs(71,0): at Trendo.Core.Tests.T0823k_Heim.Nach_mitternacht()
+[xUnit.net 00:00:01.33]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.33]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.34]   Finished:    Trendo.Core.Tests
+  Fehler T-0823k R-K6: Einschalten um 23:50 mit 20 Minuten Warten → Probelauf nennt das offene Ausschalten um 00:10; ohne Offenes steht nichts da [1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "L einschalten"
+Not found: "nach 24 Uhr"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Heim.Nach_mitternacht() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kHeimTests.cs:line 71
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 28
+     Bestanden: 10
+     Nicht bestanden: 18
+ Gesamtzeit: 2,5550 Sekunden

@@ -89,13 +89,16 @@ public static class Heizung
     /// <summary>Verbrauch je Abschnitt zwischen zwei Ständen (Einheit des Zählers), Zählerwechsel berücksichtigt. Fällt ein Stand ohne Wechsel, ist das ein Fehler und zählt nicht.</summary>
     public static (List<(DateOnly Von, DateOnly Bis, double Menge)> Teile, List<string> Fehler) Abschnitte(HzZaehler z)
     {
-        var s = z.Staende.Select(x => (D: BizJson.Datum(x.Datum)!.Value, S: x)).OrderBy(x => x.D).ToList();
+        // Ein Stand vom 31.12. ist der Jahresabschluss und zählt wie der 1.1. danach – außer für den 1.1. gibt es einen eigenen Stand.
+        var tage = z.Staende.Select(x => BizJson.Datum(x.Datum)!.Value).ToHashSet();
+        DateOnly Grenze(DateOnly d) => d is { Month: 12, Day: 31, Year: < 9999 } && !tage.Contains(d.AddDays(1)) ? d.AddDays(1) : d;
+        var s = z.Staende.Select(x => (D: Grenze(BizJson.Datum(x.Datum)!.Value), S: x)).OrderBy(x => x.D).ToList();
         var teile = new List<(DateOnly, DateOnly, double)>(); var fehler = new List<string>();
         for (var i = 1; i < s.Count; i++)
         {
             var menge = s[i].S.Stand - (s[i - 1].S.NeuerAnfang ?? s[i - 1].S.Stand);
-            if (s[i].D == s[i - 1].D) fehler.Add($"{z.Name}: zwei Stände am {BizJson.Text(s[i].D)}.");
-            else if (menge < 0) fehler.Add($"{z.Name}: Der Stand am {BizJson.Text(s[i].D)} ist kleiner als davor. Zählerwechsel eintragen oder Stand berichtigen.");
+            if (s[i].D == s[i - 1].D) fehler.Add($"{z.Name}: zwei Stände am {BizJson.TextOf(s[i].S.Datum)}.");
+            else if (menge < 0) fehler.Add($"{z.Name}: Der Stand am {BizJson.TextOf(s[i].S.Datum)} ist kleiner als davor. Zählerwechsel eintragen oder Stand berichtigen.");
             else teile.Add((s[i - 1].D, s[i].D, menge));
         }
         return (teile, fehler);
@@ -118,7 +121,21 @@ public static class Heizung
         return (m, tage);
     }
 
-    public static double WarmwasserJahr(HzBuch b, HzZaehler z) => !b.Warmwasser || !z.Heizung ? 0 : b.WarmwasserKwh ?? 32 * b.Wohnflaeche * (z.Energie.StartsWith("Erdgas", StringComparison.Ordinal) ? 1.11 : 1);
+    public static bool IstGas(HzZaehler z) => z.Energie.StartsWith("Erdgas", StringComparison.Ordinal);
+    /// <summary>Faktor auf 32 kWh je m² nach HeizkostenV § 9 Abs. 2: 1,11 nur bei Brennwert-kWh, 0,30 nur bei einer Wärmepumpe ohne zweite Heizung.</summary>
+    static double WarmwasserFaktor(HzZaehler z) => IstGas(z) && z.Brennwert ? 1.11 : z is { Energie: "Strom", Waermepumpe: true } ? 0.30 : 1;
+
+    /// <summary>Zähler, über den das Warmwasser in diesem Jahr läuft: der gewählte, sonst der erste voll erfasste, sonst der erste mit Verbrauch. Ohne Jahr: nach dem letzten Jahr mit Verbrauch.</summary>
+    public static HzZaehler? WarmwasserUeber(HzBuch b, int? jahr = null)
+    {
+        var l = b.Zaehler.Where(z => z.Heizung).ToList(); if (l.Count < 2) return l.FirstOrDefault();
+        var j = jahr ?? l.SelectMany(z => Abschnitte(z).Teile).Select(t => t.Bis.AddDays(-1).Year).DefaultIfEmpty(0).Max();
+        var mit = j < 1 ? [] : l.Select(z => (Z: z, T: Monate(z, j).Tage)).Where(x => x.T > 0).ToList(); if (mit.Count == 0) return l.FirstOrDefault(z => z.Id == b.WarmwasserZaehler) ?? l[0];
+        return mit.OrderByDescending(x => b.WarmwasserZaehler.Length > 0 && x.Z.Id == b.WarmwasserZaehler).ThenByDescending(x => x.T >= (DateTime.IsLeapYear(j) ? 366 : 365)).First().Z;
+    }
+
+    /// <summary>Warmwasser in kWh dieses Zählers. Ein Haushalt hat nur ein Warmwasser: Bei mehreren Heizungszählern zählt es bei genau einem.</summary>
+    public static double WarmwasserJahr(HzBuch b, HzZaehler z, int? jahr = null) => !b.Warmwasser || !z.Heizung || b.Zaehler.Contains(z) && WarmwasserUeber(b, jahr) != z ? 0 : b.WarmwasserKwh ?? 32 * b.Wohnflaeche * WarmwasserFaktor(z);
     public static double? Mittel(HzBuch b) => b.GradMittel ?? (b.Gradtage.Count > 0 ? b.Gradtage.Average(g => g.Wert) : null);
 
     public static double Bereinigen(double kwh, double warmwasser, double gradJahr, double gradMittel)
@@ -138,7 +155,7 @@ public static class Heizung
             var (mo, tage) = Monate(z, j); if (tage == 0) continue;
             var imJahr = DateTime.IsLeapYear(j) ? 366 : 365; var kwh = mo.Sum(); var g = b.Gradtage.FirstOrDefault(x => x.Jahr == j)?.Wert ?? 0;
             var geht = tage == imJahr && z.Heizung && g > 0 && mittel > 0;
-            r.Add(new(j, kwh, tage, imJahr, geht ? Bereinigen(kwh, WarmwasserJahr(b, z), g, mittel!.Value) : null, geht ? mittel!.Value / g : null));
+            r.Add(new(j, kwh, tage, imJahr, geht ? Bereinigen(kwh, WarmwasserJahr(b, z, j), g, mittel!.Value) : null, geht ? mittel!.Value / g : null));
         }
         return r;
     }
@@ -149,7 +166,7 @@ public static class Heizung
     public static double? Nutzwaerme(HzBuch b, bool ohneWarmwasser = false)
     {
         var l = b.Zaehler.Where(z => z.Heizung).Select(z => (Z: z, J: Jahre(b, z).Where(x => x.Bereinigt is not null).ToList())).Where(x => x.J.Count > 0)
-            .Select(x => Math.Max(0, x.J.Average(j => j.Bereinigt!.Value) - (ohneWarmwasser ? WarmwasserJahr(b, x.Z) : 0))).ToList();
+            .Select(x => x.J.Average(j => Math.Max(0, j.Bereinigt!.Value - (ohneWarmwasser ? WarmwasserJahr(b, x.Z, j.Jahr) : 0)))).ToList();
         return l.Count == 0 ? null : l.Sum() * (Heute(b)?.Faktor ?? 0.9);
     }
 
@@ -183,7 +200,7 @@ public static class Heizung
     {
         var c = new HausCsv(text);
         int iz = c.Spalte("zähler", "zaehler", "meter", "name"), id = c.Spalte("datum", "date"), ist = c.Spalte("stand", "zählerstand", "zaehlerstand", "value", "reading"), iw = c.Spalte("neueranfang", "neuer anfang"),
-            ie = c.Spalte("energie"), ik = c.Spalte("kwhjeeinheit"), ih = c.Spalte("heizung");
+            ie = c.Spalte("energie"), ik = c.Spalte("kwhjeeinheit"), ih = c.Spalte("heizung"), ib = c.Spalte("brennwert"), ip = c.Spalte("wärmepumpe", "waermepumpe");
         if (id < 0 || ist < 0) throw new InvalidDataException("Die Tabelle braucht die Spalten „Datum“ und „Stand“ (dazu möglich: Zähler, NeuerAnfang).");
         var n = 0; var hin = new List<string>();
         foreach (var (nr, f) in c.Zeilen)
@@ -199,7 +216,7 @@ public static class Heizung
                     var en = Energien.FirstOrDefault(e => e.Name.Equals(HausCsv.Wert(f, ie), StringComparison.OrdinalIgnoreCase));
                     if (en is null) hin.Add($"Zähler „{(name.Length > 0 ? name : "Zähler")}“ als {Energien[0].Name} angelegt – bitte prüfen.");
                     en ??= Energien[0];
-                    z = new() { Id = BizJson.NewId("zl"), Name = name.Length > 0 ? name : "Zähler", Energie = en.Name, Einheit = en.Einheit, Heizung = HausCsv.Wert(f, ih) != "nein", KwhJeEinheit = HausCsv.Wert(f, ik) is { Length: > 0 } k ? HausZahl.Lesen(k, "kWh je Einheit", 0.01, 1000) : en.Kwh };
+                    z = new() { Id = BizJson.NewId("zl"), Name = name.Length > 0 ? name : "Zähler", Energie = en.Name, Einheit = en.Einheit, Heizung = HausCsv.Wert(f, ih) != "nein", Brennwert = HausCsv.Wert(f, ib) == "ja", Waermepumpe = HausCsv.Wert(f, ip) != "nein", KwhJeEinheit = HausCsv.Wert(f, ik) is { Length: > 0 } k ? HausZahl.Lesen(k, "kWh je Einheit", 0.01, 1000) : en.Kwh };
                     b.Zaehler.Add(z);
                 }
                 if (z.Staende.Any(s => BizJson.Datum(s.Datum) == d)) { hin.Add($"Zeile {nr}: {z.Name} hat am {BizJson.Text(d)} schon einen Stand."); continue; }
@@ -253,9 +270,9 @@ public static class Heizung
 
     public static string StaendeCsv(HzBuch b)
     {
-        var sb = new StringBuilder("Zähler;Energie;KwhJeEinheit;Heizung;Datum;Stand;NeuerAnfang\r\n");
+        var sb = new StringBuilder("Zähler;Energie;KwhJeEinheit;Heizung;Datum;Stand;NeuerAnfang;Brennwert;Wärmepumpe\r\n");
         foreach (var z in b.Zaehler) foreach (var s in z.Staende)
-            sb.Append($"{ExportZelle.Csv(z.Name)};{ExportZelle.Csv(z.Energie)};{HausZahl.Feld(z.KwhJeEinheit)};{(z.Heizung ? "ja" : "nein")};{ExportZelle.Csv(s.Datum)};{HausZahl.Feld(s.Stand)};{(s.NeuerAnfang is { } n ? HausZahl.Feld(n) : "")}\r\n");
+            sb.Append($"{ExportZelle.Csv(z.Name)};{ExportZelle.Csv(z.Energie)};{HausZahl.Feld(z.KwhJeEinheit)};{(z.Heizung ? "ja" : "nein")};{ExportZelle.Csv(s.Datum)};{HausZahl.Feld(s.Stand)};{(s.NeuerAnfang is { } n ? HausZahl.Feld(n) : "")};{(z.Brennwert ? "ja" : "nein")};{(z.Waermepumpe ? "ja" : "nein")}\r\n");
         return sb.ToString();
     }
 

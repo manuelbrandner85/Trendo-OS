@@ -42,6 +42,10 @@ public sealed class HzZaehler
     public string Einheit { get; set; } = "m³";
     public double KwhJeEinheit { get; set; } = 10;
     public bool Heizung { get; set; } = true;
+    /// <summary>Nur Erdgas: Die kWh sind über den Brennwert gerechnet (so steht es meist auf der Gasrechnung). Die Vorgabe 10 kWh/m³ ist der Heizwert.</summary>
+    public bool Brennwert { get; set; }
+    /// <summary>Nur Strom: Wärmepumpe, die allein heizt. false = Strom heizt direkt.</summary>
+    public bool Waermepumpe { get; set; } = true;
     public List<HzStand> Staende { get; set; } = [];
 }
 
@@ -87,6 +91,8 @@ public sealed class HzBuch
     public bool Warmwasser { get; set; } = true;
     /// <summary>Eigener Warmwasserwert in kWh/Jahr; null = 32 kWh je m² Wohnfläche (HeizkostenV § 9).</summary>
     public double? WarmwasserKwh { get; set; }
+    /// <summary>Bei mehreren Heizungszählern: der Zähler, über den das Warmwasser läuft. Leer = der erste voll erfasste.</summary>
+    public string WarmwasserZaehler { get; set; } = "";
     /// <summary>Langjähriges Mittel der Gradtage; null = Mittel der eingetragenen Jahre.</summary>
     public double? GradMittel { get; set; }
     public string HeizartId { get; set; } = "";
@@ -158,7 +164,8 @@ public static class HzTabellen
         new("U-Wert nach Dämmung", "1 ÷ (1 ÷ U + Dicke ÷ λ)", "Reihenschaltung der Wärmewiderstände", "Physik"),
         new("Gradtage Gt20/15", "20 − Tagesmittel, nur an Tagen unter 15 °C", "Deutscher Wetterdienst, Datensatzbeschreibung Gradtage", "abgerufen 07.12.2026"),
         new("Witterungsbereinigung", "(Verbrauch − Warmwasser) · Mittel ÷ Jahr + Warmwasser", "Faktor wie bei den Bereinigungsfaktoren Berlin (berlin.de, Daten FU Berlin)", "2006–2025"),
-        new("Warmwasser", "32 kWh je m² Wohnfläche und Jahr, bei Erdgas · 1,11", "Heizkostenverordnung § 9 Abs. 2", "abgerufen 07.12.2026"),
+        new("Volles Jahr", "Verbrauch zwischen zwei Ständen gleichmäßig je Tag; ein Stand vom 31.12. gilt als Jahresende", "Rechenweg in Trendo", "T-0823k"),
+        new("Warmwasser", "32 kWh je m² Wohnfläche und Jahr; Erdgas mit Brennwert-kWh · 1,11, Wärmepumpe ohne zweite Heizung · 0,30. Je Haushalt einmal abgezogen", "Heizkostenverordnung § 9 Abs. 2", "abgerufen 07.12.2026"),
         new("Heizwerte", "Gas H 10 und L 9 kWh/m³, Öl 10 kWh/l, Pellets 5 kWh/kg", "Heizkostenverordnung § 9 Abs. 3; genauer ist der Wert auf der Rechnung", "abgerufen 07.12.2026"),
         new("CO2-Äquivalent", "Gramm je kWh und Energieträger", "Gebäudemodernisierungsgesetz (früher GEG), Anlage 9", "abgerufen 07.12.2026"),
         new("Heizkörper", "Normleistung · (ΔT ÷ 49,83)^n, ΔT logarithmisch", "Normpunkt 75/65/20 °C; n steht im Datenblatt, üblich 1,3", "Herstellerangabe"),

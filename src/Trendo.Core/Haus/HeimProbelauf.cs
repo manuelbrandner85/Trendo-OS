@@ -3,7 +3,7 @@ using static Trendo.Core.Haus.Heimautomation;
 
 namespace Trendo.Core.Haus;
 
-/// <summary>Eintrag im Probelauf. Art: ereignis, start, nein (Bedingung nicht erfüllt oder läuft schon), aktion, fehler.</summary>
+/// <summary>Eintrag im Probelauf. Art: ereignis, start, nein (Bedingung nicht erfüllt oder läuft schon), aktion, danach (käme erst nach 24 Uhr), fehler.</summary>
 public sealed record HsSchritt(int Sekunde, string Art, string Text, string AblaufId = "");
 public sealed record HsProbe(List<HsSchritt> Schritte, Dictionary<string, List<(int Sekunde, string Zustand)>> Spuren, bool Abgebrochen);
 
@@ -22,7 +22,8 @@ public static class HeimProbelauf
         var zustand = b.Geraete.ToDictionary(g => g.Entity, g => g.Zustand); var seit = b.Geraete.ToDictionary(g => g.Entity, _ => -Tag);
         var spuren = b.Geraete.ToDictionary(g => g.Entity, g => new List<(int, string)> { (0, g.Zustand) });
         var laeuft = new Dictionary<HsAblauf, List<Lauf>>(); var schlange = new Dictionary<HsAblauf, int>();
-        void Plan(int sek, Action tu) { if (sek < Tag) q.Enqueue(tu, (sek, nr++)); }
+        var danach = new List<(int Sek, Func<string?> Text, HsAblauf A)>();
+        void Plan(int sek, Action tu, HsAblauf? a = null, Func<string?>? spaeter = null) { if (sek < Tag) q.Enqueue(tu, (sek, nr++)); else if (a is not null && spaeter is not null) danach.Add((sek, spaeter, a)); }
         void Log(string art, string text, HsAblauf? a = null) => log.Add(new(jetzt, art, text, a?.Id ?? ""));
         var ablaeufe = b.Ablaeufe.Where(a => (nur is null ? a.Aktiv || auchAus : a.Id == nur) && Pruefen(b, a).Count == 0).ToList();
         foreach (var a in b.Ablaeufe.Where(a => (nur is null ? a.Aktiv || auchAus : a.Id == nur) && !ablaeufe.Contains(a))) Log("fehler", $"{a.Name} läuft nicht mit: {Pruefen(b, a)[0]}", a);
@@ -36,7 +37,8 @@ public static class HeimProbelauf
                 if (!(w.Art == "zustand" ? w.Wert.Length == 0 || w.Wert == neu : w.Art == "zahl" && Zahl(neu, w) && !Zahl(alt, w))) continue;
                 if (w.Minuten <= 0) { Plan(jetzt, () => Start(a)); continue; }
                 // „seit“: Zustand darf bis dahin nicht wechseln; bei Zahlen muss der Wert durchgehend in der Grenze bleiben
-                var von = jetzt; Plan(jetzt + (int)Math.Round(w.Minuten * 60), () => { if (w.Art == "zustand" ? seit[e] == stand : spuren[e].Where(s => s.Item1 >= von).All(s => Zahl(s.Item2, w))) Start(a); });
+                var von = jetzt; var stelle = spuren[e].Count - 1; bool Gilt() => w.Art == "zustand" ? seit[e] == stand && stelle == spuren[e].Count - 1 : spuren[e].Skip(stelle).All(s => Zahl(s.Item2, w));
+                Plan(von + (int)Math.Round(w.Minuten * 60), () => { if (Gilt()) Start(a); }, a, () => Gilt() ? "Auslöser „" + Satz(b, w, "wenn") + "“" : null);
             }
         }
 
@@ -45,8 +47,8 @@ public static class HeimProbelauf
             if (u.Art == "zustand") return zustand[u.Entity] == u.Wert && jetzt - seit[u.Entity] >= u.Minuten * 60;
             if (u.Art == "zahl") return Zahl(zustand[u.Entity], u);
             if (u.Tage.Count > 0 && !u.Tage.Contains(b.Wochentag)) return false;
-            int? von = Sekunde(u.Zeit), bis = Sekunde(u.Bis);
-            return von is { } v && bis is { } z && v > z ? jetzt >= v || jetzt < z : (von is null || jetzt >= von) && (bis is null || jetzt < bis);
+            int v = Sekunde(u.Zeit) ?? 0, z = Sekunde(u.Bis) ?? Tag; // wie Home Assistant: gleiche Zeiten heißen rund um die Uhr
+            return v == z || (v > z ? jetzt >= v || jetzt < z : jetzt >= v && jetzt < z);
         }
 
         void Start(HsAblauf a)
@@ -71,7 +73,7 @@ public static class HeimProbelauf
             while (l.Schritt < l.Ablauf.Dann.Count)
             {
                 var x = l.Ablauf.Dann[l.Schritt++];
-                if (x.Art == "warten") { Plan(jetzt + Math.Max(1, (int)Math.Round(x.Minuten * 60)), () => Weiter(l)); return; }
+                if (x.Art == "warten") { Plan(jetzt + Math.Max(1, (int)Math.Round(x.Minuten * 60)), () => Weiter(l), l.Ablauf, () => !l.Tot && l.Ablauf.Dann.Skip(l.Schritt).FirstOrDefault(y => y.Art != "warten") is { } y ? Satz(b, y, "dann") : null); return; }
                 Log("aktion", Satz(b, x, "dann"), l.Ablauf);
                 if (x.Art is "schalten" or "wert") Setzen(x.Entity, Danach(x, zustand[x.Entity]));
             }
@@ -82,13 +84,18 @@ public static class HeimProbelauf
         foreach (var a in ablaeufe) foreach (var w in a.Wenn)
         {
             if (w.Art == "zeit") Plan(Sekunde(w.Zeit)!.Value, () => Start(a));
-            else if (w.Art == "sonne" && Sekunde(w.Wert == "sunrise" ? b.Aufgang : b.Untergang) is { } s && s + (int)Math.Round(w.Minuten * 60) is >= 0 and var t) Plan(t, () => Start(a));
+            else if (w.Art == "sonne" && Sekunde(w.Wert == "sunrise" ? b.Aufgang : b.Untergang) is { } s && s + (int)Math.Round(w.Minuten * 60) is var t) { if (t < 0) danach.Add((t, () => "Start schon am Vortag", a)); else Plan(t, () => Start(a), a, () => "Start"); }
         }
         foreach (var e in b.Ereignisse) if (Sekunde(e.Zeit) is { } s && zustand.ContainsKey(e.Entity)) Plan(s, () => { Log("ereignis", $"{NameVon(b, e.Entity)}: {ZustandText(e.Zustand, e.Entity.Split('.')[0], b.Geraete.First(g => g.Entity == e.Entity).Einheit)}"); Setzen(e.Entity, e.Zustand); });
         while (q.TryDequeue(out var tu, out var p))
         {
             jetzt = p.Item1; tu();
             if (log.Count > MaxSchritte) { ab = true; Log("fehler", "Abgebrochen: Die Abläufe lösen sich gegenseitig immer wieder aus."); break; }
+        }
+        if (!ab)
+        {
+            jetzt = Tag;
+            foreach (var (sek, text, a) in danach.OrderBy(x => x.Sek)) if (text() is { } t) Log("danach", sek < 0 ? $"{a.Name}: {t} um {Uhr(sek + Tag)} Uhr, nicht im Probetag" : $"{a.Name}: noch offen nach 24 Uhr – {t} {(sek < 2 * Tag ? "am nächsten Tag" : $"{sek / Tag} Tage später")} um {Uhr(sek % Tag)} Uhr", a);
         }
         return new(log, spuren, ab);
     }

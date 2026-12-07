@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using Trendo.Core.Business;
 using Trendo.Core.Sys.Geraete;
 using YamlDotNet.Core;
+using YamlDotNet.Core.Events;
 using YamlDotNet.RepresentationModel;
 using static Trendo.Core.Haus.Heimautomation;
 
@@ -43,7 +44,7 @@ public static class HeimYaml
         {
             case "zeit": yield return $"{wort}: time"; yield return "at: " + Uhrzeit(x.Zeit); break;
             case "sonne": yield return $"{wort}: sun"; yield return "event: " + x.Wert; if (x.Minuten != 0) yield return "offset: " + Dauer(x.Minuten); break;
-            case "zustand": yield return $"{wort}: state"; yield return "entity_id: " + x.Entity; if (x.Wert.Length > 0) yield return (wort == "trigger" ? "to: " : "state: ") + Q(x.Wert); if (x.Minuten > 0) yield return "for: " + Dauer(x.Minuten); break;
+            case "zustand": yield return $"{wort}: state"; yield return "entity_id: " + x.Entity; if (x.Wert.Length > 0) yield return (wort == "trigger" ? "to: " : "state: ") + Q(x.Wert); else if (!x.AuchEinzelwerte) yield return "to: null"; /* ohne „to“ lösten auch reine Attribute aus */ if (x.Minuten > 0) yield return "for: " + Dauer(x.Minuten); break;
             case "zahl": yield return $"{wort}: numeric_state"; yield return "entity_id: " + x.Entity; if (x.Ueber is { } u) yield return "above: " + N(u); if (x.Unter is { } o) yield return "below: " + N(o); if (x.Minuten > 0) yield return "for: " + Dauer(x.Minuten); break;
             case "uhrzeit": yield return $"{wort}: time"; if (x.Zeit.Length > 0) yield return "after: " + Uhrzeit(x.Zeit); if (x.Bis.Length > 0) yield return "before: " + Uhrzeit(x.Bis); if (x.Tage.Count > 0) yield return $"weekday: [{string.Join(", ", x.Tage)}]"; break;
         }
@@ -64,21 +65,23 @@ public static class HeimYaml
     public static (int Neu, List<string> Hinweise) Lesen(HsBuch b, string text)
     {
         if (text.Length > 2_000_000) throw new InvalidDataException("Die Datei ist zu groß.");
-        YamlNode wurzel;
-        try { var y = new YamlStream(); y.Load(new StringReader(text)); wurzel = y.Documents.Count > 0 ? y.Documents[0].RootNode : throw new InvalidDataException("Die Datei ist leer."); }
+        Vorab(text); YamlNode wurzel; var hin = new List<string>();
+        try { var y = new YamlStream(); y.Load(new StringReader(text)); if (y.Documents.Count > 1) hin.Add($"Die Datei enthält {y.Documents.Count} YAML-Dokumente, gelesen wurde nur das erste."); wurzel = y.Documents.Count > 0 ? y.Documents[0].RootNode : throw new InvalidDataException("Die Datei ist leer."); }
         catch (YamlException e) { throw new InvalidDataException($"Das ist kein gültiges YAML (Zeile {e.Start.Line}).", e); }
         if (wurzel is YamlMappingNode m && Hol(m, "automation") is { } inner) wurzel = inner;
         var l = wurzel switch { YamlSequenceNode s => s.Children.ToList(), YamlMappingNode e => [e], _ => throw new InvalidDataException("In der Datei stehen keine Abläufe.") };
-        var n = 0; var hin = new List<string>();
-        for (var i = 0; i < l.Count && i < 1000; i++)
+        var n = 0; if (l.Count > MaxAblaeufe) hin.Add($"Die Datei enthält {HausZahl.Text(l.Count, 0)} Abläufe. Gelesen wurden die ersten {HausZahl.Text(MaxAblaeufe, 0)}, der Rest fehlt. Bitte die Datei teilen.");
+        for (var i = 0; i < l.Count && i < MaxAblaeufe; i++)
         {
             var name = l[i] is YamlMappingNode k && Hol(k, "alias") is YamlScalarNode a ? GeraeteRechte.Einzeilig(a.Value, 100) : $"Ablauf {i + 1}";
             try
             {
                 var neu = Ablauf(l[i] as YamlMappingNode ?? throw new Fremd("unerwarteter Aufbau"), name);
                 if (b.Ablaeufe.Any(x => x.HaId.Length > 0 && x.HaId == neu.HaId || "trendo_" + x.Id == neu.HaId)) { hin.Add($"„{name}“ gibt es schon, übersprungen."); continue; }
+                if (neu.Wenn.Count + neu.Und.Count + neu.Dann.Count > 500) throw new Fremd("mehr als 500 Bausteine");
                 var ents = neu.Wenn.Concat(neu.Und).Concat(neu.Dann).Select(x => x.Entity).Where(e => e.Length > 0).Distinct().Where(e => b.Geraete.All(g => g.Entity != e)).ToList();
                 if (ents.FirstOrDefault(e => !GueltigeEntity(e)) is { } u) throw new Fremd($"ungültige Kennung {GeraeteRechte.Einzeilig(u, 60)}");
+                if (b.Geraete.Count + ents.Count > 2000) throw new Fremd("es wären mehr als 2000 Geräte");
                 var probe = new HsBuch { Geraete = [.. b.Geraete, .. ents.Select(e => new HsGeraet { Entity = e, Name = e })] };
                 if (Pruefen(probe, neu) is { Count: > 0 } f) throw new Fremd(f[0]);
                 foreach (var e in ents) NeuesGeraet(b, e.Split('.')[0], e.Split('.')[1].Replace('_', ' '), "", e);
@@ -90,21 +93,59 @@ public static class HeimYaml
         return (n, hin);
     }
 
-    static YamlNode? Hol(YamlMappingNode m, params string[] namen) => m.Children.FirstOrDefault(k => k.Key is YamlScalarNode s && namen.Contains(s.Value)).Value;
+    const int MaxAblaeufe = 1000, MaxTiefe = 60; const long MaxVerweise = 2_000_000;
+
+    /// <summary>Geht die Datei nur als Ereignisfolge durch, bevor sie geladen wird: zu tiefe Verschachtelung liefe beim Laden in einen Stapelüberlauf,
+    /// vervielfachende Verweise (*name) füllten den Speicher. Gezählt wird, wie viel Text die Verweise zusammen einsetzen.</summary>
+    static void Vorab(string text)
+    {
+        var anker = new Dictionary<string, long>(); var offen = new Stack<(string Anker, long Summe)>(); long verweise = 0;
+        void Dazu(string name, long w) { if (name.Length > 0) anker[name] = w; if (offen.TryPop(out var o)) offen.Push((o.Anker, o.Summe + w)); }
+        static string Name(AnchorName a) => a.IsEmpty ? "" : a.Value;
+        try
+        {
+            var p = new Parser(new StringReader(text));
+            while (p.MoveNext())
+                switch (p.Current)
+                {
+                    case MappingStart or SequenceStart:
+                        var start = Name(((NodeEvent)p.Current).Anchor); anker.Remove(start); offen.Push((start, 10));
+                        if (offen.Count > MaxTiefe) throw new InvalidDataException($"Die Datei ist zu tief verschachtelt (Zeile {p.Current.Start.Line}). So sieht keine Datei aus Home Assistant aus.");
+                        break;
+                    case MappingEnd or SequenceEnd: var zu = offen.Pop(); Dazu(zu.Anker, zu.Summe); break;
+                    case Scalar s: Dazu(Name(s.Anchor), 10 + s.Value.Length); break;
+                    case AnchorAlias v:
+                        if (!anker.TryGetValue(v.Value.Value, out var w)) throw new InvalidDataException($"Der Verweis „*{GeraeteRechte.Einzeilig(v.Value.Value, 40)}“ in Zeile {v.Start.Line} zeigt auf nichts oder auf sich selbst.");
+                        if ((verweise += w) > MaxVerweise) throw new InvalidDataException($"Die Verweise (*{GeraeteRechte.Einzeilig(v.Value.Value, 40)}) in der Datei vervielfachen sich zu stark (Zeile {v.Start.Line}). Trendo liest sie nicht.");
+                        Dazu("", w); break;
+                }
+        }
+        catch (YamlException e) { throw new InvalidDataException($"Das ist kein gültiges YAML (Zeile {e.Start.Line}).", e); }
+    }
+
+    static YamlNode? Hol(YamlMappingNode m, params string[] namen)
+    {
+        var l = m.Children.Where(k => k.Key is YamlScalarNode s && namen.Contains(s.Value)).ToList();
+        return l.Count > 1 ? throw new Fremd($"„{string.Join("“ und „", namen)}“ stehen doppelt") : l.FirstOrDefault().Value;
+    }
+    /// <summary>Leerer Wert in YAML: nichts, null oder ~ ohne Anführungszeichen.</summary>
+    static bool Leer(YamlNode? n) => n is YamlScalarNode { Style: ScalarStyle.Plain or ScalarStyle.Any, Value: null or "" or "~" or "null" or "Null" or "NULL" } s && (s.Tag.IsEmpty || !s.Tag.Value.StartsWith('!'));
+    /// <summary>Teil mit Unterpunkten. Eine Vorlage oder ein einfacher Wert an dieser Stelle wird gemeldet statt verworfen.</summary>
+    static YamlMappingNode? Punkte(YamlMappingNode m, string name) => Hol(m, name) switch { null => null, YamlMappingNode x => x, var n when Leer(n) => null, YamlScalarNode s when T(s) is var t => throw new Fremd($"„{name}“ ist ein einzelner Wert ({GeraeteRechte.Einzeilig(t, 30)})"), _ => throw new Fremd($"„{name}“ ist eine Liste") };
     static void Nur(YamlMappingNode m, params string[] erlaubt) { foreach (var k in m.Children.Keys) if (k is not YamlScalarNode s || !erlaubt.Contains(s.Value)) throw new Fremd($"„{GeraeteRechte.Einzeilig((k as YamlScalarNode)?.Value, 40)}“ kennt das Studio nicht"); }
     static string T(YamlNode? n, string sonst = "")
     {
-        if (n is null) return sonst; if (n is not YamlScalarNode s) throw new Fremd("verschachtelter Wert");
+        if (n is null || Leer(n)) return sonst; if (n is not YamlScalarNode s) throw new Fremd("verschachtelter Wert");
         if (!s.Tag.IsEmpty && s.Tag.Value.StartsWith('!')) throw new Fremd("Verweis wie !secret oder !input");
         var v = s.Value ?? ""; if (v.Contains("{{") || v.Contains("{%")) throw new Fremd("enthält eine Vorlage ({{ … }})"); return v;
     }
     static List<string> Viele(YamlNode? n) => n switch { null => [], YamlSequenceNode s => s.Children.Select(c => T(c)).ToList(), _ => [.. T(n).Split(',').Select(x => x.Trim())] };
-    static List<YamlMappingNode> Liste(YamlNode? n) => n switch { null => [], YamlScalarNode { Value: "" or null } => [], YamlMappingNode m => [m], YamlSequenceNode s => s.Children.Select(c => c as YamlMappingNode ?? throw new Fremd("Kurzform")).ToList(), _ => throw new Fremd("Kurzform") };
+    static List<YamlMappingNode> Liste(YamlNode? n) => n switch { null => [], _ when Leer(n) => [], YamlMappingNode m => [m], YamlSequenceNode s => s.Children.Select(c => c as YamlMappingNode ?? throw new Fremd("Kurzform")).ToList(), _ => throw new Fremd("Kurzform") };
     static double? Zahl(YamlNode? n) => n is null ? null : double.TryParse(T(n), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && double.IsFinite(v) ? v : throw new Fremd("Grenze ist keine feste Zahl");
 
     static double Minuten(YamlNode? n)
     {
-        if (n is null) return 0;
+        if (n is null || Leer(n)) return 0;
         if (n is YamlMappingNode m) { Nur(m, "hours", "minutes", "seconds"); return (Zahl(Hol(m, "hours")) ?? 0) * 60 + (Zahl(Hol(m, "minutes")) ?? 0) + (Zahl(Hol(m, "seconds")) ?? 0) / 60; }
         var t = T(n);
         if (Regex.Match(t, @"^([-+]?)([0-9]{1,3}):([0-5][0-9])(:([0-5][0-9]))?\z") is { Success: true } x) { int G(int i) => x.Groups[i].Success ? int.Parse(x.Groups[i].Value, CultureInfo.InvariantCulture) : 0; return (G(2) * 60 + G(3) + G(5) / 60.0) * (x.Groups[1].Value == "-" ? -1 : 1); }
@@ -138,7 +179,7 @@ public static class HeimYaml
             case "time" when wenn: Nur(m, wort, "platform", "at", "id"); foreach (var t in Hol(m, "at") is YamlSequenceNode s ? s.Children : [Hol(m, "at") ?? throw new Fremd("Uhrzeit fehlt")]) { var x = Neu("zeit"); x.Zeit = Zeit(t); l.Add(x); } break;
             case "time": { Nur(m, wort, "after", "before", "weekday"); var x = Neu("uhrzeit"); x.Zeit = Zeit(Hol(m, "after")); x.Bis = Zeit(Hol(m, "before")); x.Tage = Viele(Hol(m, "weekday")); if (x.Tage.Any(t => !Wochentage.Contains(t))) throw new Fremd("Wochentag"); l.Add(x); break; }
             case "sun" when wenn: { Nur(m, wort, "platform", "event", "offset", "id"); var x = Neu("sonne"); x.Wert = T(Hol(m, "event")); x.Minuten = Minuten(Hol(m, "offset")); l.Add(x); break; }
-            case "state": Nur(m, wenn ? [wort, "platform", "entity_id", "to", "for", "id"] : [wort, "entity_id", "state", "for"]); foreach (var e in Viele(Hol(m, "entity_id"))) { var x = Neu("zustand", e); x.Wert = T(Hol(m, wenn ? "to" : "state")); x.Minuten = Minuten(Hol(m, "for")); l.Add(x); } break;
+            case "state": Nur(m, wenn ? [wort, "platform", "entity_id", "to", "for", "id"] : [wort, "entity_id", "state", "for"]); foreach (var e in Viele(Hol(m, "entity_id"))) { var x = Neu("zustand", e); var ziel = Hol(m, wenn ? "to" : "state"); x.Wert = T(ziel); if (wenn && ziel is not null && x.Wert.Length == 0 && !Leer(ziel)) throw new Fremd("leerer Zustand bei „to“"); if (wenn && x.Wert == "*") x.Wert = ""; x.AuchEinzelwerte = wenn && ziel is null; x.Minuten = Minuten(Hol(m, "for")); l.Add(x); } break;
             case "numeric_state": Nur(m, wenn ? [wort, "platform", "entity_id", "above", "below", "for", "id"] : [wort, "entity_id", "above", "below"]); foreach (var e in Viele(Hol(m, "entity_id"))) { var x = Neu("zahl", e); x.Ueber = Zahl(Hol(m, "above")); x.Unter = Zahl(Hol(m, "below")); x.Minuten = Minuten(Hol(m, "for")); l.Add(x); } break;
             default: throw new Fremd($"{(wenn ? "Auslöser" : "Bedingung")} „{GeraeteRechte.Einzeilig(art, 40)}“ kennt das Studio nicht");
         }
@@ -147,12 +188,12 @@ public static class HeimYaml
 
     static IEnumerable<HsBaustein> Tun(YamlMappingNode m)
     {
-        if (Hol(m, "delay") is { } d) { Nur(m, "delay"); var w = Neu("warten"); w.Minuten = Minuten(d); return [w]; }
+        if (Hol(m, "delay") is { } d) { Nur(m, "delay"); if (Leer(d)) throw new Fremd("Dauer fehlt"); var w = Neu("warten"); w.Minuten = Minuten(d); return [w]; }
         Nur(m, "action", "service", "target", "data", "entity_id", "metadata");
-        if (Hol(m, "metadata") is YamlMappingNode { Children.Count: > 0 }) throw new Fremd("Zusatzangaben (metadata)");
-        var dienst = T(Hol(m, "action", "service")); var daten = Hol(m, "data") as YamlMappingNode;
+        if (Punkte(m, "metadata") is { Children.Count: > 0 }) throw new Fremd("Zusatzangaben (metadata)");
+        var dienst = T(Hol(m, "action", "service")); var daten = Punkte(m, "data");
         if (dienst == "persistent_notification.create") { if (Hol(m, "target", "entity_id") is not null) throw new Fremd("Ziel bei einer Meldung"); Nur(daten ?? throw new Fremd("Text fehlt"), "message"); var x = Neu("melden"); x.Text = GeraeteRechte.Einzeilig(T(Hol(daten, "message")), 400); return [x]; }
-        var ziel = Hol(m, "target") as YamlMappingNode; if (ziel is not null) Nur(ziel, "entity_id");
+        var ziel = Punkte(m, "target"); if (ziel is not null) Nur(ziel, "entity_id"); if (ziel is not null && Hol(m, "entity_id") is not null) throw new Fremd("zwei Ziele");
         var ents = Viele(ziel is not null ? Hol(ziel, "entity_id") : Hol(m, "entity_id")).Concat(daten is null ? [] : Viele(Hol(daten, "entity_id"))).ToList(); if (ents.Count == 0) throw new Fremd($"Aktion „{GeraeteRechte.Einzeilig(dienst, 60)}“ ohne Gerät");
         var werte = daten?.Children.Where(k => (k.Key as YamlScalarNode)?.Value != "entity_id").ToList() ?? [];
         var l = new List<HsBaustein>();
