@@ -3,6 +3,8 @@ using System.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
@@ -31,6 +33,10 @@ public partial class MainWindow
     /// <summary>Gewählte freie Zeit (für „Buchung eintragen“) – nur in der Oberfläche, nicht im Dokument.</summary>
     DateTime? _bkSlot;
     string _bkTyp = "";
+    /// <summary>T-0823i: gewählter Tag der Woche – die Seite zeigt nur dessen freie Zeiten (vorher ein Knopf je freier Zeit der ganzen Woche, montags über 70 Knöpfe).</summary>
+    DateOnly? _bkTag;
+    /// <summary>Bis zu so viele freie Zeiten eines Tages stehen als Knöpfe da, mehr (feines Raster) in einer Auswahlliste.</summary>
+    const int BookingMaxSlotButtons = 16;
     /// <summary>Tests: Adresse des laufenden Testservers (leer = aus).</summary>
     public string BookingServerAddress => _bkServer?.Adresse ?? "";
     public string BookingLastDraft { get; private set; } = "";
@@ -131,8 +137,8 @@ public partial class MainWindow
             return $"{s.Typen.Count(t => t.Aktiv)} Termintypen · {s.Buchungen.Count(b => b.Status == "angefragt")} Anfragen · {s.Buchungen.Count(b => b.Status == "bestaetigt")} bestätigt"
                 + (_bkServer is { } sv ? $" · Probe-Ansicht auf diesem PC: {sv.Adresse}" : " · Buchungsseite noch nicht veröffentlicht");
         },
-        Help = "Oben wählst du den Termintyp; das Raster zeigt die freien Anfangszeiten der Woche – berechnet aus deinen Wochenzeiten, Ausnahmen, Puffern, schon gebuchten Terminen und (wenn eingeschaltet) deinem Kalender in „E-Mails & Termine“. "
-             + "Ein Klick auf eine freie Zeit trägt rechts eine Buchung ein. „Bestätigen“ prüft die Zeit erneut und legt den Termin in deinen Kalender. "
+        Help = "Oben wählst du den Termintyp; die Woche zeigt je Tag, wie viele Zeiten frei sind, und darunter die freien Anfangszeiten des gewählten Tages – berechnet aus deinen Wochenzeiten, Ausnahmen, Puffern, schon gebuchten Terminen und (wenn eingeschaltet) deinem Kalender in „E-Mails & Termine“. "
+             + "Nach einem Klick auf eine freie Zeit trägst du rechts die Buchung ein. „Bestätigen“ prüft die Zeit erneut und legt den Termin in deinen Kalender. "
              + "Die Buchungsseite (Export HTML) ist eine einzelne Datei ohne Server: Kundinnen und Kunden wählen eine Zeit und laden eine Kalenderdatei mit der Anfrage herunter oder öffnen einen E-Mail-Entwurf an dich. "
              + "Ehrlich: Erreichbar ist die Seite erst, wenn DU sie veröffentlichst (z. B. mit dem Webseiten-Studio) – Trendo lädt nichts hoch. Freie Zeiten auf der Seite sind ein Stand vom Export; nach neuen Buchungen neu exportieren. "
              + "Die Probe-Ansicht zeigt die Seite nur auf diesem PC (127.0.0.1). Anfragen kommen per „Kalenderdatei einlesen“ oder E-Mail zurück.",
@@ -310,33 +316,62 @@ public partial class MainWindow
                     KrBtn("bk-server-btn", _bkServer is null ? "Probe-Ansicht auf diesem PC starten" : "Probe-Ansicht beenden", () => BookingServerToggle(d), key: BookingKey).Also(b => b.Margin = new Thickness(0, 0, Raster.A8, 0)),
                     KrBtn("bk-server-open", "Im Browser öffnen", () => { if (_bkServer is null) throw new InvalidOperationException("Die Probe-Ansicht läuft nicht."); if (!_opt.Isolated) Launch(_bkServer.Adresse); }, key: BookingKey).Also(b => b.IsEnabled = _bkServer is not null) } } } } });
 
-        // Wochenraster: freie Anfangszeiten und belegte Zeiten
-        var grid = new Grid { Name = "bk-week", ColumnDefinitions = new ColumnDefinitions(string.Join(",", Enumerable.Repeat("*", 7))) };
+        // Woche als Tagesauswahl (Zeiten, Belegtes, Zahl der freien Zeiten), darunter die freien Anfangszeiten des gewählten Tages
+        var grid = new ListBox { Name = "bk-week", SelectionMode = SelectionMode.Single, Background = Brushes.Transparent, Padding = new Thickness(0), ItemsPanel = new FuncTemplate<Panel?>(() => new UniformGrid { Rows = 1 }) };
+        ScrollViewer.SetHorizontalScrollBarVisibility(grid, ScrollBarVisibility.Disabled);
+        AutomationProperties.SetName(grid, "Tag wählen");
+        foreach (var r in new[] { "SystemControlHighlightListAccentLowBrush", "SystemControlHighlightListAccentMediumBrush", "SystemControlHighlightListAccentHighBrush" }) grid.Resources[r] = BookingFlaeche; // gewählt: goldener Rand statt Goldfläche (Schrift bleibt lesbar)
         var cal = BookingCalendar(s, week, week.AddDays(6));
         List<Slot> frei = typ is null ? [] : Terminbuchung.FreieZeiten(s, typ.Id, week, week.AddDays(6), now, cal);
         var busy = Terminbuchung.Belegungen(s, cal);
         for (var i = 0; i < 7; i++)
         {
-            var day = week.AddDays(i); var col = new StackPanel { Spacing = 2, Margin = new Thickness(Raster.A4, 0) };
+            var day = week.AddDays(i); var col = new StackPanel { Spacing = 2, Margin = new Thickness(0) };
             var exc = s.Ausnahmen.FirstOrDefault(a => a.Datum == BizJson.Iso(day));
             col.Children.Add(new TextBlock { Text = day.ToString("ddd dd.MM.", BookingDe), Foreground = day == DateOnly.FromDateTime(now) ? Accent : Muted, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold });
             col.Children.Add(new TextBlock { Text = exc is not null ? (exc.Zeiten.Length == 0 ? "geschlossen" : exc.Zeiten) + (exc.Grund.Length > 0 ? $" ({exc.Grund})" : "") : Terminbuchung.FensterText(Terminbuchung.TagFenster(s, day)) is { Length: > 0 } ft ? ft : "keine Zeiten", Foreground = exc is not null ? K4Warn : Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap });
             var k = 0;
             foreach (var b in busy.Where(x => DateOnly.FromDateTime(x.Von) == day).OrderBy(x => x.Von))
                 col.Children.Add(new Border { Background = BookingBelegt, CornerRadius = new CornerRadius(4), Padding = new Thickness(Raster.A4, 1), Child = new TextBlock { Name = $"bk-busy-{i}-{k++}", Text = $"{b.Von:HH:mm}–{b.Bis:HH:mm} {b.Was}", Foreground = Text, FontSize = Schrift.Hilfe, TextTrimming = TextTrimming.CharacterEllipsis } });
-            var j = 0;
-            foreach (var sl in frei.Where(x => DateOnly.FromDateTime(x.Start) == day))
-            {
-                var st = sl.Start; var tid = typ!.Id;
-                var btn = new Button { Name = $"bk-slot-{i}-{j++}", Content = sl.Start.ToString("HH:mm", CultureInfo.InvariantCulture), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, Padding = new Thickness(Raster.A4, 2),
-                    Background = _bkSlot == st ? BookingGewaehlt : BookingFlaeche, FontSize = Schrift.Hilfe };
-                AutomationProperties.SetName(btn, $"Frei: {st.ToString("dddd dd.MM. HH:mm", BookingDe)} für {typ.Name}");
-                btn.Click += (_, _) => { _bkSlot = st; _bkTyp = tid; Show(BookingKey); ProgramShowProperties(BookingKey); };
-                col.Children.Add(btn);
-            }
-            if (j == 0) col.Children.Add(new TextBlock { Text = "nichts frei", Foreground = Muted, FontSize = Schrift.Hilfe });
-            grid.Children.Add(Pos(col, i));
+            var anzahl = frei.Count(x => DateOnly.FromDateTime(x.Start) == day);
+            col.Children.Add(new TextBlock { Name = $"bk-day-{i}-free", Text = anzahl == 0 ? "nichts frei" : $"{anzahl} frei", Foreground = anzahl == 0 ? Muted : Text, FontSize = Schrift.Text, FontWeight = anzahl == 0 ? FontWeight.Normal : FontWeight.SemiBold });
+            var item = new ListBoxItem { Name = $"bk-day-{i}", Tag = day, Content = col, IsEnabled = anzahl > 0, Padding = new Thickness(Raster.A8), BorderThickness = new Thickness(1), VerticalContentAlignment = VerticalAlignment.Top, CornerRadius = new CornerRadius(Raster.EckeKlein) };
+            AutomationProperties.SetName(item, $"{day.ToString("dddd dd.MM.", BookingDe)}: {(anzahl == 0 ? "nichts frei" : $"{anzahl} freie Zeiten")}");
+            grid.Items.Add(item);
         }
+        var tage = grid.Items.OfType<ListBoxItem>().Where(x => x.IsEnabled).ToList();
+        var slots = new StackPanel { Name = "bk-slots", Spacing = Raster.A8 };
+        void Waehlen(DateTime st) { _bkSlot = st; _bkTyp = typ!.Id; _bkTag = DateOnly.FromDateTime(st); Show(BookingKey); ProgramShowProperties(BookingKey); }
+        void Zeiten()
+        {
+            slots.Children.Clear();
+            foreach (var x in grid.Items.OfType<ListBoxItem>()) x.BorderBrush = x == grid.SelectedItem ? Accent : Brushes.Transparent;
+            if (grid.SelectedItem is not ListBoxItem { Tag: DateOnly tag }) return;
+            var i = tag.DayNumber - week.DayNumber; var am = frei.Where(x => DateOnly.FromDateTime(x.Start) == tag).Select(x => x.Start).ToList();
+            slots.Children.Add(new TextBlock { Name = "bk-slots-title", Text = $"{tag.ToString("dddd, d. MMMM", BookingDe)}: Anfangszeit wählen", Foreground = Text, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold });
+            if (am.Count > BookingMaxSlotButtons)
+            {
+                var liste = new ComboBox { Name = "bk-slot-list", PlaceholderText = $"{am.Count} freie Zeiten …", ItemsSource = am.Select(x => x.ToString("HH:mm", CultureInfo.InvariantCulture)).ToList(), SelectedIndex = _bkSlot is { } g ? am.IndexOf(g) : -1, MinWidth = 180 };
+                AutomationProperties.SetName(liste, $"Freie Zeiten am {tag.ToString("dddd dd.MM.", BookingDe)}");
+                liste.SelectionChanged += (_, _) => { if (liste.SelectedIndex >= 0 && am[liste.SelectedIndex] != _bkSlot) Waehlen(am[liste.SelectedIndex]); };
+                slots.Children.Add(liste);
+                return;
+            }
+            var reihe = new WrapPanel();
+            for (var j = 0; j < am.Count; j++)
+            {
+                var st = am[j];
+                var btn = new Button { Name = $"bk-slot-{i}-{j}", Content = st.ToString("HH:mm", CultureInfo.InvariantCulture), MinWidth = 72, HorizontalContentAlignment = HorizontalAlignment.Center, Padding = new Thickness(Raster.A8, Raster.A4), Margin = new Thickness(0, 0, Raster.A8, Raster.A8),
+                    Background = _bkSlot == st ? BookingGewaehlt : BookingFlaeche, FontSize = Schrift.Text };
+                AutomationProperties.SetName(btn, $"Frei: {st.ToString("dddd dd.MM. HH:mm", BookingDe)} für {typ!.Name}");
+                btn.Click += (_, _) => Waehlen(st);
+                reihe.Children.Add(btn);
+            }
+            slots.Children.Add(reihe);
+        }
+        grid.SelectedItem = tage.FirstOrDefault(x => x.Tag is DateOnly t && t == _bkTag) ?? tage.FirstOrDefault();
+        Zeiten();
+        grid.SelectionChanged += (_, _) => { if (grid.SelectedItem is ListBoxItem { Tag: DateOnly t }) { _bkTag = t; Zeiten(); } }; // ohne Neuaufbau: der Tastaturfokus bleibt in der Woche
         // Woche ohne freie Zeit (z. B. Sonntagabend): wie bei Buchungsplanern die nächste freie Zeit nennen und hinspringen lassen
         var bisVoraus = typ is null ? week : DateOnly.FromDateTime(now).AddDays(Math.Max(0, typ.TageVoraus));
         if (typ is not null && frei.Count == 0 && week.AddDays(7) <= bisVoraus)
@@ -355,7 +390,7 @@ public partial class MainWindow
             root.Children.Add(hint);
         }
         root.Children.Add(KrCard(new StackPanel { Spacing = Raster.A8, Children = { H(typ is null ? "Freie Zeiten" : $"Freie Zeiten für „{typ.Name}“ ({frei.Count})", Schrift.Text),
-            P(s.EigenerKalender ? "Belegt (rot): Buchungen und Termine aus deinem Kalender in „E-Mails & Termine“, jeweils mit Puffer." : "Belegt (rot): nur Buchungen – dein Kalender wird nicht berücksichtigt (rechts einschaltbar).", Muted), grid } }, "bk-week-card"));
+            P(s.EigenerKalender ? "Belegt (rot): Buchungen und Termine aus deinem Kalender in „E-Mails & Termine“, jeweils mit Puffer." : "Belegt (rot): nur Buchungen – dein Kalender wird nicht berücksichtigt (rechts einschaltbar).", Muted), grid, slots } }, "bk-week-card"));
 
         // Buchungen
         var list = new StackPanel { Name = "bk-list", Spacing = Raster.A4, Children = { H($"Buchungen ({s.Buchungen.Count(b => b.Status != "abgesagt")})", Schrift.Text) } };
@@ -380,7 +415,7 @@ public partial class MainWindow
                 ("bk-ctx-del", "Löschen", () => BookingChange(d, "Buchung gelöscht", x => x.Buchungen.RemoveAll(y => y.Id == id)), b.Status != "bestaetigt"));
             list.Children.Add(row);
         }
-        if (n == 0) list.Children.Add(P("Noch keine Buchungen. Eine freie Zeit anklicken, um selbst eine einzutragen – oder Anfragen von der Buchungsseite per „Kalenderdatei einlesen“ übernehmen.", Muted));
+        if (n == 0) list.Children.Add(P("Noch keine Buchungen. Einen Tag und eine freie Zeit anklicken, um selbst eine einzutragen – oder Anfragen von der Buchungsseite per „Kalenderdatei einlesen“ übernehmen.", Muted));
         root.Children.Add(KrCard(list, "bk-list-card"));
         BueroFileDrop(root, BookingKey, BueroExt([".ics"]), "Kalenderdateien (ICS)", (dd, files) => { foreach (var f in files) BookingImportIcs(dd, f); });
         return root;

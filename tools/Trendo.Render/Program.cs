@@ -12,6 +12,7 @@ var outPath = args.Length > 0 ? args[0] : "render.png";
 int w = args.Length > 1 ? int.Parse(args[1]) : 1536, h = args.Length > 2 ? int.Parse(args[2]) : 1024;
 var shot = Environment.GetEnvironmentVariable("TRENDO_SHOT");
 AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).WithInterFont().SetupWithoutStarting();
+if (DateTime.TryParse(Environment.GetEnvironmentVariable("TRENDO_BK_JETZT"), System.Globalization.CultureInfo.InvariantCulture, out var bkJetzt)) MainWindow.BookingNowOverride = () => bkJetzt; // T-0823i: feste Uhr der Terminbuchung
 if (Environment.GetEnvironmentVariable("TRENDO_LEISTE_AUDIT") is { Length: > 0 }) // T-0816 (D1, D9): Leisten aller Stile mit echter Schrift prüfen – 1366 × 768 und 1920 × 1080, Größe 100/130 %, Startseite und zehn Fenster
 {
     var found = new List<string>(); var cases = 0;
