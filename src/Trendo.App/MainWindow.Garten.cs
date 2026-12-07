@@ -3,8 +3,11 @@ using System.Text.Json.Nodes;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Trendo.Core;
 using Trendo.Core.Business;
@@ -65,13 +68,14 @@ public partial class MainWindow
 
     public void GaSetzen(ProgramDocument d)
     {
+        string? eng = null;
         var (g, e, n) = GaAendern(d, "Pflanze gesetzt", b =>
         {
             if (Garten.Element(b, b.Aktiv) is not { Art: "beet" } && b.Elemente.Where(x => x.Art == "beet").ToList() is [var einziges]) b.Aktiv = einziges.Id;
-            b.Ansicht = "plan"; var p = Garten.Setze(b, b.Aktiv, GaPflanze(d, b)); var beet = Garten.Element(b, p.Beet)!; var pf = Garten.Pflanze(b, p.Pflanze)!;
+            b.Ansicht = "plan"; var p = Garten.Setze(b, b.Aktiv, GaPflanze(d, b)); var beet = Garten.Element(b, p.Beet)!; var pf = Garten.Pflanze(b, p.Pflanze)!; eng = Garten.KeinPlatz(b, p);
             return (pf, beet, Garten.Anzahl(beet, pf, p.Laenge).Anzahl);
         });
-        _progMsg[GartenKey] = n > 0 ? $"{g.Name} in „{e.Name}“ gesetzt: {Garten.Pflanzen(n)}." : $"{g.Name} braucht mehr Platz, als der Streifen in „{e.Name}“ hat. Mach ihn rechts länger.";
+        _progMsg[GartenKey] = eng is null ? $"{g.Name} in „{e.Name}“ gesetzt: {Garten.Pflanzen(n)}." : $"Streifen in „{e.Name}“ angelegt, aber noch ohne Pflanze. {eng} Die Felder stehen rechts.";
     }
 
     public void GaVerschieben(ProgramDocument d, string id, double dx, double dy) => GaTun(d, "Verschoben", b =>
@@ -131,12 +135,12 @@ public partial class MainWindow
             if (namen.Count is 0 or > 8) throw new InvalidOperationException("Die KI hat keine passende Pflanzenliste geliefert (1 bis 8). Nichts übernommen.");
             var b = GaBuch(d); var pfl = namen.Select(n => Garten.Finde(b, n) ?? throw new InvalidOperationException($"„{(n.Length > 40 ? n[..40] : n)}“ ist nicht in der Pflanzenliste. Nichts übernommen.")).DistinctBy(p => p.Id).ToList();
             var name = (a.GetValueOrDefault("name") ?? "").Trim(); if (name.Length > 60) name = name[..60];
-            var e = Garten.Neues(b, "beet", HausKiMeter(a, "breite", 120), HausKiMeter(a, "laenge", 300), name); b.Ansicht = "plan"; var len = Garten.Lang(e) / pfl.Count;
-            for (var i = 0; i < pfl.Count; i++) b.Pflanzungen.Add(new() { Id = BizJson.NewId("p"), Beet = e.Id, Pflanze = pfl[i].Id, Jahr = b.Jahr, Ab = i * len, Laenge = len });
+            var e = Garten.Neues(b, "beet", HausKiMeter(a, "breite", 120), HausKiMeter(a, "laenge", 300), name); b.Ansicht = "plan"; var len = Garten.Aufteilen(e, pfl);
+            for (var i = 0; i < pfl.Count; i++) b.Pflanzungen.Add(new() { Id = BizJson.NewId("p"), Beet = e.Id, Pflanze = pfl[i].Id, Jahr = b.Jahr, Ab = len.Take(i).Sum(), Laenge = len[i] });
             if (Garten.Problem(b) is { } p) throw new InvalidOperationException(p + " Nichts übernommen.");
             GeldSetzen(d, "Beet von der KI", Garten.Json(b));
             var warn = Garten.Hinweise(b, b.Jahr).Where(h => h.BeetId == e.Id && h.Stufe == "warnung").Select(h => h.Text).ToList();
-            _progMsg[GartenKey] = $"KI: „{e.Name}“ mit {string.Join(", ", pfl.Select(x => $"{x.Name} ({Garten.Anzahl(e, x, len).Anzahl})"))}." + (warn.Count > 0 ? " " + string.Join(" ", warn) : "");
+            _progMsg[GartenKey] = $"KI: „{e.Name}“ mit {string.Join(", ", pfl.Select((x, i) => $"{x.Name} ({Garten.Anzahl(e, x, len[i]).Anzahl})"))}." + (warn.Count > 0 ? " " + string.Join(" ", warn) : "");
         },
         (_, _) => []) { MakesFile = false, OnApplyNote = "Erst bei „Ja, behalten“ kommt das Beet in den Plan. Ein Rückgängig-Schritt nimmt es wieder heraus." };
 
@@ -223,12 +227,12 @@ public partial class MainWindow
         Status = d =>
         {
             var b = GaBuch(d); var beete = b.Elemente.Count(e => e.Art == "beet"); var w = Garten.Hinweise(b, b.Jahr).Count(h => h.Stufe == "warnung");
-            var n = b.Pflanzungen.Where(p => p.Jahr == b.Jahr).Sum(p => Garten.Anzahl(Garten.Element(b, p.Beet)!, Garten.Pflanze(b, p.Pflanze)!, p.Laenge).Anzahl);
+            var n = b.Pflanzungen.Where(p => p.Jahr == b.Jahr).Sum(p => Garten.Anzahl(Garten.Element(b, p.Beet)!, Garten.Wirksam(b, p), p.Laenge).Anzahl);
             return $"{(beete == 1 ? "1 Beet" : beete + " Beete")} · {Garten.Pflanzen(n)} {b.Jahr}" + (w == 0 ? "" : w == 1 ? " · 1 Warnung" : $" · {w} Warnungen");
         },
         Help = "Leg Beete, Wege und Bäume an und zieh sie im Plan an ihren Platz. Der goldene Griff unten rechts ändert die Größe, die Pfeiltasten schieben um 10 cm. Wähl links eine Pflanze und setz sie in das gewählte Beet. "
-             + "Trendo rechnet aus Reihenabstand und Pflanzabstand, wie viele passen. Trag den mittleren letzten Frost deines Orts ein: Daraus kommen Pflanz- und Erntezeiten. "
-             + "Die Fruchtfolge warnt, wenn eine Pflanzenfamilie zu früh auf dasselbe Beet kommt. „Folgejahr planen“ verteilt die Pflanzen neu. " + Garten.Hinweis,
+             + "Trendo rechnet aus Reihenabstand und Pflanzabstand, wie viele passen. Steht auf der Samentüte ein anderer Abstand, trag ihn rechts beim Streifen ein. Trag den mittleren letzten Frost deines Orts ein: Daraus kommen Pflanz- und Erntezeiten. "
+             + "Die Fruchtfolge warnt, wenn eine Pflanzenfamilie zu früh auf dasselbe Beet kommt. " + GartenKatalog.PausenZaehlung + " „Folgejahr planen“ verteilt die Pflanzen neu. " + Garten.Hinweis,
     };
 
     // ---------------- Arbeitsfläche ----------------
@@ -290,6 +294,7 @@ public partial class MainWindow
         // Pflanzenliste
         var liste = new ListBox { Name = "ga-liste", Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0) }; var leer = P("Nicht dabei. Unter „Pflanzen und Quellen“ legst du eigene an."); leer.IsVisible = false;
         AutomationProperties.SetName(liste, "Pflanzen"); ScrollViewer.SetHorizontalScrollBarVisibility(liste, Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled);
+        GaListenFarben(liste);
         void Fuellen(string q)
         {
             var zeilen = Garten.AllePflanzen(b).Where(p => q.Length == 0 || p.Name.Contains(q, StringComparison.OrdinalIgnoreCase)).Select(p =>
@@ -297,8 +302,9 @@ public partial class MainWindow
                 var z = new ListBoxItem
                 {
                     Name = "ga-p-" + p.Id, Tag = p.Id, Padding = new Thickness(8, 4),
-                    Content = new StackPanel { Children = { new TextBlock { Text = p.Name, Foreground = Text, FontSize = Schrift.Text, TextTrimming = TextTrimming.CharacterEllipsis }, new TextBlock { Text = $"{HausText(p.Reihe)} × {HausText(p.Abstand)} cm", Foreground = Text, Opacity = 0.75, FontSize = Schrift.Hilfe } } },
+                    Content = new StackPanel { Children = { new TextBlock { Text = p.Name, FontSize = Schrift.Text, TextTrimming = TextTrimming.CharacterEllipsis }, new TextBlock { Text = $"{HausText(p.Reihe)} × {HausText(p.Abstand)} cm" + (GartenKatalog.TerminHinweis(p.Id) is null ? "" : " · Termin prüfen"), Opacity = 0.85, FontSize = Schrift.Hilfe } } },
                 };
+                if (GartenKatalog.TerminHinweis(p.Id) is { } th) { ToolTip.SetTip(z, th); AutomationProperties.SetHelpText(z, th); }
                 AutomationProperties.SetName(z, p.Name); return z;
             }).ToList();
             liste.ItemsSource = zeilen; leer.IsVisible = zeilen.Count == 0; var gewaehlt = _gaPflanze.GetValueOrDefault(d.Id, wahl); liste.SelectedItem = zeilen.FirstOrDefault(z => (string)z.Tag! == gewaehlt);
@@ -327,6 +333,21 @@ public partial class MainWindow
         var rahmen = new Border { CornerRadius = new CornerRadius(Raster.Ecke), ClipToBounds = true, BorderBrush = GeldLinie, BorderThickness = new Thickness(1), Child = c }; Grid.SetColumn(rahmen, 2); g.Children.Add(rahmen);
         var rechts = new ScrollViewer { Content = GaDetails(d, b) }; Grid.SetColumn(rechts, 4); g.Children.Add(rechts);
         return g;
+    }
+
+    static readonly IBrush GaGold = new ImmutableSolidColorBrush(Color.Parse("#D9B24A")), GaDunkel = new ImmutableSolidColorBrush(Color.Parse("#1B1508"));
+
+    /// <summary>Gewählte Pflanze: dunkle Schrift auf Gold, auch mit Fokus, beim Überfahren und beim Drücken.</summary>
+    static void GaListenFarben(ListBox liste)
+    {
+        void Stil(string? zustand, IBrush? grund, IBrush schrift, bool gewaehlt)
+        {
+            var s = new Style(x => { var y = x.OfType<ListBoxItem>(); if (gewaehlt) y = y.Class(":selected"); if (zustand is not null) y = y.Class(zustand); return y.Template().OfType<ContentPresenter>(); });
+            if (grund is not null) s.Setters.Add(new Setter(ContentPresenter.BackgroundProperty, grund));
+            s.Setters.Add(new Setter(ContentPresenter.ForegroundProperty, schrift)); liste.Styles.Add(s);
+        }
+        foreach (var z in new[] { null, ":pointerover", ":pressed" }) Stil(z, null, Text, false);
+        foreach (var z in new[] { null, ":focus", ":pointerover", ":pressed" }) Stil(z, GaGold, GaDunkel, true);
     }
 
     public void GaDrehen(ProgramDocument d)
@@ -364,25 +385,31 @@ public partial class MainWindow
         return sp;
     }
 
-    /// <summary>Pflanzstreifen des gewählten Beets: Anzahl, Lage, Länge und Pflanztag.</summary>
+    /// <summary>Pflanzstreifen des gewählten Beets: Anzahl, Lage, Länge, Abstände und Pflanztag.</summary>
     void GaStreifen(ProgramDocument d, GartenBuch b, GartenElement e, StackPanel sp)
     {
         var pfl = b.Pflanzungen.Where(p => p.Beet == e.Id && p.Jahr == b.Jahr).OrderBy(p => p.Ab).ToList();
         sp.Children.Add(H($"Pflanzen {b.Jahr}")); if (pfl.Count == 0) sp.Children.Add(P("Noch leer. Wähl links eine Pflanze und setz sie ins Beet."));
         for (var i = 0; i < pfl.Count; i++)
         {
-            var p = pfl[i]; var pid = p.Id; var x = Garten.Pflanze(b, p.Pflanze)!; var (n, r, je, _) = Garten.Anzahl(e, x, p.Laenge);
+            var p = pfl[i]; var pid = p.Id; var x = Garten.Wirksam(b, p); var liste = Garten.Pflanze(b, p.Pflanze)!; var (n, r, je, _) = Garten.Anzahl(e, x, p.Laenge);
             void Aendern(string label, Action<Pflanzung> f) => GaTun(d, label, y => f(y.Pflanzungen.First(q => q.Id == pid)));
             var weg = GeldKnopf("ga-s-weg-" + i, "Entfernen", () => ProgramRun(GartenKey, () => GaTun(d, "Pflanze entfernt", y => y.Pflanzungen.RemoveAll(q => q.Id == pid))));
             AutomationProperties.SetName(weg, x.Name + " entfernen"); weg.HorizontalAlignment = HorizontalAlignment.Left;
-            sp.Children.Add(GeldKarte(new StackPanel { Spacing = 4, Children = {
+            static double Cm(string t, string was) => t.Trim().Length == 0 ? 0 : MassZahl(t, was) is > 0 and var v ? v : throw new ArgumentException($"{was} bitte 1 bis 1000 cm. Leer gilt der Wert der Pflanzenliste.");
+            var karte = new StackPanel { Spacing = 4, Children = {
                 HausZeile($"{x.Name}: {Garten.Pflanzen(n)}", null, "ga-s-" + i, true),
-                P($"{r} × {je}, Reihen {HausText(x.Reihe)} cm, in der Reihe {HausText(x.Abstand)} cm"),
+                P(n == 0 ? Garten.KeinPlatz(b, p)! : $"{(r == 1 ? "1 Reihe" : r + " Reihen")} mit je {Garten.Pflanzen(je)}"),
                 new WrapPanel { Children = {
                     GaFeld("ga-s-ab-" + i, "Ab (m)", HausText(p.Ab / 100), t => Aendern("Streifen", q => q.Ab = MassZahl(t, "Ab") * 100), 70),
                     GaFeld("ga-s-len-" + i, "Länge (m)", HausText(p.Laenge / 100), t => Aendern("Streifen", q => q.Laenge = MassZahl(t, "Länge") * 100), 70),
                     GaFeld("ga-s-tag-" + i, "Pflanztag", Garten.Start(b, p) is { } s ? BizJson.Text(s) : "", t => Aendern("Pflanztag", q => q.Datum = t.Trim().Length == 0 ? "" : HausTag(GeldDatum(t, "Pflanztag"))), 110) } },
-                weg } }));
+                new WrapPanel { Children = {
+                    GaFeld("ga-s-reihe-" + i, "Reihen (cm)", HausText(x.Reihe), t => Aendern("Abstand", q => q.Reihe = Cm(t, "Reihenabstand") is var v && v == liste.Reihe ? 0 : v), 90),
+                    GaFeld("ga-s-abstand-" + i, "In der Reihe (cm)", HausText(x.Abstand), t => Aendern("Abstand", q => q.Abstand = Cm(t, "Abstand") is var v && v == liste.Abstand ? 0 : v), 90) } } } };
+            if (p.Reihe > 0 || p.Abstand > 0) karte.Children.Add(P($"Eigener Abstand. Liste: {HausText(liste.Reihe)} × {HausText(liste.Abstand)} cm. Feld leeren setzt ihn zurück."));
+            if (GartenKatalog.TerminHinweis(p.Pflanze) is { } th && p.Datum.Length == 0) karte.Children.Add(P(th));
+            karte.Children.Add(weg); sp.Children.Add(GeldKarte(karte));
         }
     }
 
@@ -413,6 +440,7 @@ public partial class MainWindow
         foreach (var h in jahre.SelectMany(j => Garten.Hinweise(b, j)).Where(h => h.Stufe == "warnung").Select(h => h.Text).Distinct().Take(20)) sp.Children.Add(HausZeile(h, K4Warn));
         var q = GartenKatalog.Quellen.First(x => x.Id == "pause");
         sp.Children.Add(P("Anbaupausen: " + string.Join(", ", GartenKatalog.Pausen.Where(x => x.Value > 0).Select(x => $"{x.Key} {x.Value} Jahre")) + $". Quelle: {q.Titel}, {q.Stand}. Andere Ratgeber nennen leicht andere Werte."));
+        sp.Children.Add(HausZeile(GartenKatalog.PausenZaehlung, null, "ga-pause-zaehlung"));
         return sp;
     }
 
@@ -471,12 +499,13 @@ public partial class MainWindow
         {
             var p = alle[i]; var id = p.Id; var f = Garten.Fenster(b, p, b.Jahr);
             Zelle(HausZeile(p.Name), i + 1, 0); Zelle(HausZeile(p.Familie, Muted), i + 1, 1); Zelle(HausZeile($"{HausText(p.Reihe)} × {HausText(p.Abstand)} cm"), i + 1, 2);
-            Zelle(HausZeile(f is { } x ? $"{x.Von.ToString("dd.MM.", de)} bis {x.Bis.ToString("dd.MM.", de)}" : b.Frost.Length == 0 ? "Frost fehlt" : "keine Angabe"), i + 1, 3);
+            Zelle(HausZeile((f is { } x ? $"{x.Von.ToString("dd.MM.", de)} bis {x.Bis.ToString("dd.MM.", de)}" : (b.Frost.Length == 0 ? "Frost fehlt" : "keine Angabe")) + (GartenKatalog.TerminHinweis(id) is null ? "" : "\nTermin prüfen")), i + 1, 3);
             Zelle(HausZeile(p.ErnteVon == 0 ? "keine Angabe" : p.ErnteVon == p.ErnteBis ? $"{p.ErnteVon} Tagen" : $"{p.ErnteVon} bis {p.ErnteBis} Tagen"), i + 1, 4);
             var k = GeldKnopf("ga-l-" + id, i < b.Eigene.Count ? "Ändern" : "Anpassen", () => { _gaForm[d.Id] = id; Show(GartenKey); }, "Werte in die Felder oben übernehmen"); AutomationProperties.SetName(k, p.Name + " anpassen"); Zelle(k, i + 1, 5);
         }
         sp.Children.Add(GeldKarte(t, "ga-tabelle"));
         sp.Children.Add(P("Buschbohne: Die Quelle nennt 55 bis 75 Tage für grüne Bohnenkerne. Zarte Schoten sind früher reif. " + Garten.Hinweis));
+        sp.Children.Add(P("Feldsalat, Knoblauch, Grünkohl und Rosenkohl: " + GartenKatalog.TerminHinweis("feldsalat")));
         sp.Children.Add(GeldKarte(HausQuellen("ga-quellen", GartenKatalog.Quellen)));
         return sp;
     }

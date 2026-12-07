@@ -1,0 +1,29 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0823k 25: Zuckermelone einsetzen erklärt, warum nichts passt; kleinerer Abstand am Streifen hilft, leeres Feld setzt ihn zurück [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "Zuckermelone braucht mehr Platz, als der Streifen "···
+      Not found: "198 × 183 cm"
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kGartenUiTests.cs(31,0): at Trendo.App.Tests.T0823kGarten_Ui.Melone()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0823k 25: Die Fruchtfolge nennt, wie die Anbaupause zählt; die Pflanzenliste markiert Termine, die man prüfen soll [FAIL]
+      Assert.Contains() Failure: Filter not matched in collection
+      Collection: [TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 0, 174, 15, CacheMode = null, ··· }, TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 15, 174, 14, CacheMode = null, ··· }, TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 0, 174, 15, CacheMode = null, ··· }, TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 15, 174, 14, CacheMode = null, ··· }]
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kGartenUiTests.cs(45,0): at Trendo.App.Tests.T0823kGarten_Ui.Zaehlweise()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0823k 30: Gewählte Pflanze in der Liste hat Kontrast ab 4,5:1, beide Zeilen, auch mit Fokus und beim Überfahren [FAIL]
+      gewählt, Möhre: 4,4
+      Stack Trace:
+        tests\Trendo.App.Tests\T0823kGartenUiTests.cs(62,0): at Trendo.App.Tests.T0823kGarten_Ui.<Auswahl_lesbar>g__Pruefe|6_1(String was, <>c__DisplayClass6_0&)
+        tests\Trendo.App.Tests\T0823kGartenUiTests.cs(57,0): at Trendo.App.Tests.T0823kGarten_Ui.Auswahl_lesbar()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Trendo.App.Tests (ID = '53bd78e43e8f9bb50bb2e4cd05407d453a73185af8f9bbdd22b0335b68a3a4ab')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 3, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 7,658s

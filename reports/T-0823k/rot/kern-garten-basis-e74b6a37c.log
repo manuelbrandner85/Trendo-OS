@@ -1,0 +1,198 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.34]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:01.96]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:01.99]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:02.09]     T-0823k 25: Feldsalat, Knoblauch, Grünkohl und Rosenkohl sagen, dass der US-Termin nur das Frühjahr nennt; mit eigenem Pflanztag ist der Hinweis weg(id: "feldsalat") [FAIL]
+[xUnit.net 00:00:02.09]       Assert.Contains() Failure: Filter not matched in collection
+[xUnit.net 00:00:02.09]       Collection: []
+[xUnit.net 00:00:02.09]       Stack Trace:
+[xUnit.net 00:00:02.09]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(44,0): at Trendo.Core.Tests.T0823kGartenTests.Termin_hinweis(String id)
+[xUnit.net 00:00:02.09]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.09]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.10]     T-0823k 25: Feldsalat, Knoblauch, Grünkohl und Rosenkohl sagen, dass der US-Termin nur das Frühjahr nennt; mit eigenem Pflanztag ist der Hinweis weg(id: "rosenkohl") [FAIL]
+[xUnit.net 00:00:02.10]       Assert.Contains() Failure: Filter not matched in collection
+[xUnit.net 00:00:02.10]       Collection: []
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(44,0): at Trendo.Core.Tests.T0823kGartenTests.Termin_hinweis(String id)
+[xUnit.net 00:00:02.10]            at InvokeStub_T0823kGartenTests.Termin_hinweis(Object, Span`1)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.10]     T-0823k 25: Feldsalat, Knoblauch, Grünkohl und Rosenkohl sagen, dass der US-Termin nur das Frühjahr nennt; mit eigenem Pflanztag ist der Hinweis weg(id: "gruenkohl") [FAIL]
+[xUnit.net 00:00:02.10]       Assert.Contains() Failure: Filter not matched in collection
+[xUnit.net 00:00:02.10]       Collection: []
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(44,0): at Trendo.Core.Tests.T0823kGartenTests.Termin_hinweis(String id)
+[xUnit.net 00:00:02.10]            at InvokeStub_T0823kGartenTests.Termin_hinweis(Object, Span`1)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.10]     T-0823k 25: Feldsalat, Knoblauch, Grünkohl und Rosenkohl sagen, dass der US-Termin nur das Frühjahr nennt; mit eigenem Pflanztag ist der Hinweis weg(id: "knoblauch") [FAIL]
+[xUnit.net 00:00:02.10]       Assert.Contains() Failure: Filter not matched in collection
+[xUnit.net 00:00:02.10]       Collection: []
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(44,0): at Trendo.Core.Tests.T0823kGartenTests.Termin_hinweis(String id)
+[xUnit.net 00:00:02.10]            at InvokeStub_T0823kGartenTests.Termin_hinweis(Object, Span`1)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.10]     T-0823k 30: Auch bei 600 zufälligen Streifen verdeckt kein Schild eine Pflanze und jeder Punkt bleibt in seinem Beet [FAIL]
+[xUnit.net 00:00:02.10]       Schild bei 131,128 verdeckt Pflanze bei 154,138
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(56,0): at Trendo.Core.Tests.T0823kGartenTests.Pruefe(GartenBuch b, Boolean alleNamen)
+[xUnit.net 00:00:02.10]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(72,0): at Trendo.Core.Tests.T0823kGartenTests.Schilder_zufall()
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.10]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.11]     T-0823k 25: Gurke und Zucchini passen beim Setzen sofort in ein Beet 1,2 × 3 m(id: "gurke", n: 1) [FAIL]
+[xUnit.net 00:00:02.11]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.11]       Expected: 1
+[xUnit.net 00:00:02.11]       Actual:   0
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(19,0): at Trendo.Core.Tests.T0823kGartenTests.Passt_sofort(String id, Int32 n)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.11]     T-0823k 25: Gurke und Zucchini passen beim Setzen sofort in ein Beet 1,2 × 3 m(id: "zucchini", n: 2) [FAIL]
+[xUnit.net 00:00:02.11]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:02.11]       Expected: 2
+[xUnit.net 00:00:02.11]       Actual:   0
+[xUnit.net 00:00:02.11]       Stack Trace:
+[xUnit.net 00:00:02.11]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(19,0): at Trendo.Core.Tests.T0823kGartenTests.Passt_sofort(String id, Int32 n)
+[xUnit.net 00:00:02.11]            at InvokeStub_T0823kGartenTests.Passt_sofort(Object, Span`1)
+[xUnit.net 00:00:02.11]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.12]     T-0823k 25: Passt nichts (Zuckermelone), nennt der Hinweis Bedarf, freie Maße und den Ausweg; mit eigenem Abstand passt sie, auch in Plan, Aufgaben und Folgejahr [FAIL]
+[xUnit.net 00:00:02.12]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:02.12]       String:    "Beet 1: Zuckermelone braucht mehr Platz ("···
+[xUnit.net 00:00:02.12]       Not found: "120 × "
+[xUnit.net 00:00:02.12]       Stack Trace:
+[xUnit.net 00:00:02.12]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(25,0): at Trendo.Core.Tests.T0823kGartenTests.Melone()
+[xUnit.net 00:00:02.12]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.12]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.17]     T-0823k 25: Unsinnige Abstände werden abgelehnt(r: 0, a: 0,5) [FAIL]
+[xUnit.net 00:00:02.17]       Assert.ThrowsAny() Failure: No exception was thrown
+[xUnit.net 00:00:02.17]       Expected: typeof(System.Exception)
+[xUnit.net 00:00:02.17]       Stack Trace:
+[xUnit.net 00:00:02.17]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(35,0): at Trendo.Core.Tests.T0823kGartenTests.Abstand_grenzen(Double r, Double a)
+[xUnit.net 00:00:02.17]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.17]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0823k 25: Feldsalat, Knoblauch, Grünkohl und Rosenkohl sagen, dass der US-Termin nur das Frühjahr nennt; mit eigenem Pflanztag ist der Hinweis weg(id: "feldsalat") [52 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: []
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kGartenTests.Termin_hinweis(String id) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 44
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0823k 25: Feldsalat, Knoblauch, Grünkohl und Rosenkohl sagen, dass der US-Termin nur das Frühjahr nennt; mit eigenem Pflanztag ist der Hinweis weg(id: "rosenkohl") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: []
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kGartenTests.Termin_hinweis(String id) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 44
+   at InvokeStub_T0823kGartenTests.Termin_hinweis(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823k 25: Feldsalat, Knoblauch, Grünkohl und Rosenkohl sagen, dass der US-Termin nur das Frühjahr nennt; mit eigenem Pflanztag ist der Hinweis weg(id: "gruenkohl") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: []
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kGartenTests.Termin_hinweis(String id) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 44
+   at InvokeStub_T0823kGartenTests.Termin_hinweis(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823k 25: Feldsalat, Knoblauch, Grünkohl und Rosenkohl sagen, dass der US-Termin nur das Frühjahr nennt; mit eigenem Pflanztag ist der Hinweis weg(id: "knoblauch") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: []
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kGartenTests.Termin_hinweis(String id) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 44
+   at InvokeStub_T0823kGartenTests.Termin_hinweis(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823k 30: Auch bei 600 zufälligen Streifen verdeckt kein Schild eine Pflanze und jeder Punkt bleibt in seinem Beet [15 ms]
+  Fehlermeldung:
+   Schild bei 131,128 verdeckt Pflanze bei 154,138
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kGartenTests.Pruefe(GartenBuch b, Boolean alleNamen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 56
+   at Trendo.Core.Tests.T0823kGartenTests.Schilder_zufall() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 72
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0823k 25: Gurke und Zucchini passen beim Setzen sofort in ein Beet 1,2 × 3 m(id: "gurke", n: 1) [7 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kGartenTests.Passt_sofort(String id, Int32 n) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 19
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0823k 25: Gurke und Zucchini passen beim Setzen sofort in ein Beet 1,2 × 3 m(id: "zucchini", n: 2) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kGartenTests.Passt_sofort(String id, Int32 n) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 19
+   at InvokeStub_T0823kGartenTests.Passt_sofort(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823k 25: Passt nichts (Zuckermelone), nennt der Hinweis Bedarf, freie Maße und den Ausweg; mit eigenem Abstand passt sie, auch in Plan, Aufgaben und Folgejahr [7 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "Beet 1: Zuckermelone braucht mehr Platz ("···
+Not found: "120 × "
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kGartenTests.Melone() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 25
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Fehler T-0823k 25: Unsinnige Abstände werden abgelehnt(r: 0, a: 0,5) [53 ms]
+  Fehlermeldung:
+   Assert.ThrowsAny() Failure: No exception was thrown
+Expected: typeof(System.Exception)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kGartenTests.Abstand_grenzen(Double r, Double a) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 35
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.18]     T-0823k 25: Unsinnige Abstände werden abgelehnt(r: 1001, a: 0) [FAIL]
+[xUnit.net 00:00:02.18]       Assert.ThrowsAny() Failure: No exception was thrown
+[xUnit.net 00:00:02.18]       Expected: typeof(System.Exception)
+[xUnit.net 00:00:02.18]       Stack Trace:
+[xUnit.net 00:00:02.18]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(35,0): at Trendo.Core.Tests.T0823kGartenTests.Abstand_grenzen(Double r, Double a)
+[xUnit.net 00:00:02.18]            at InvokeStub_T0823kGartenTests.Abstand_grenzen(Object, Span`1)
+[xUnit.net 00:00:02.18]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.18]     T-0823k 25: Unsinnige Abstände werden abgelehnt(r: -1, a: 0) [FAIL]
+[xUnit.net 00:00:02.18]       Assert.ThrowsAny() Failure: No exception was thrown
+[xUnit.net 00:00:02.18]       Expected: typeof(System.Exception)
+[xUnit.net 00:00:02.18]       Stack Trace:
+[xUnit.net 00:00:02.18]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(35,0): at Trendo.Core.Tests.T0823kGartenTests.Abstand_grenzen(Double r, Double a)
+[xUnit.net 00:00:02.18]            at InvokeStub_T0823kGartenTests.Abstand_grenzen(Object, Span`1)
+[xUnit.net 00:00:02.18]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.18]     T-0823k 30: Im Beispielplan verdeckt kein Schild eine Pflanze, jeder Name steht ganz da [FAIL]
+[xUnit.net 00:00:02.18]       Schild bei 111,405 verdeckt Pflanze bei 114,415
+[xUnit.net 00:00:02.18]       Stack Trace:
+[xUnit.net 00:00:02.18]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(56,0): at Trendo.Core.Tests.T0823kGartenTests.Pruefe(GartenBuch b, Boolean alleNamen)
+[xUnit.net 00:00:02.18]         C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs(62,0): at Trendo.Core.Tests.T0823kGartenTests.Schilder_beispiel()
+[xUnit.net 00:00:02.18]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.18]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.18]   Finished:    Trendo.Core.Tests
+  Fehler T-0823k 25: Unsinnige Abstände werden abgelehnt(r: 1001, a: 0) [< 1 ms]
+  Fehlermeldung:
+   Assert.ThrowsAny() Failure: No exception was thrown
+Expected: typeof(System.Exception)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kGartenTests.Abstand_grenzen(Double r, Double a) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 35
+   at InvokeStub_T0823kGartenTests.Abstand_grenzen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823k 25: Unsinnige Abstände werden abgelehnt(r: -1, a: 0) [< 1 ms]
+  Fehlermeldung:
+   Assert.ThrowsAny() Failure: No exception was thrown
+Expected: typeof(System.Exception)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kGartenTests.Abstand_grenzen(Double r, Double a) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 35
+   at InvokeStub_T0823kGartenTests.Abstand_grenzen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0823k 30: Im Beispielplan verdeckt kein Schild eine Pflanze, jeder Name steht ganz da [3 ms]
+  Fehlermeldung:
+   Schild bei 111,405 verdeckt Pflanze bei 114,415
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823kGartenTests.Pruefe(GartenBuch b, Boolean alleNamen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 56
+   at Trendo.Core.Tests.T0823kGartenTests.Schilder_beispiel() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0823k-rot\tests\Trendo.Core.Tests\T0823kGartenTests.cs:line 62
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Fehler beim Testlauf.
+Gesamtzahl Tests: 12
+     Nicht bestanden: 12
+ Gesamtzeit: 10,5865 Sekunden

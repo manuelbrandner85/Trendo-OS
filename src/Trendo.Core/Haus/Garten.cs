@@ -34,6 +34,9 @@ public sealed class Pflanzung
     public double Laenge { get; set; }
     /// <summary>Gewählter Tag (JJJJ-MM-TT); leer = Anfang des Pflanzfensters.</summary>
     public string Datum { get; set; } = "";
+    /// <summary>Eigener Reihenabstand und Abstand in der Reihe in cm, z. B. von der Samentüte; 0 = Wert der Pflanzenliste.</summary>
+    public double Reihe { get; set; }
+    public double Abstand { get; set; }
 }
 
 public sealed class GartenAufgabe
@@ -132,6 +135,7 @@ public static class Garten
             if (Pflanze(b, p.Pflanze) is null) return $"Die Pflanze „{p.Pflanze}“ ist nicht in der Liste.";
             if (p.Jahr is < 2000 or > 2200) return "Das Jahr einer Pflanzung passt nicht.";
             if (!Mass(p.Laenge, 5, Lang(beet) + 0.01) || !Mass(p.Ab, 0, Lang(beet)) || p.Ab + p.Laenge > Lang(beet) + 0.01) return $"Der Streifen ragt über „{beet.Name}“ hinaus ({Meter(Lang(beet))} lang).";
+            if ((p.Reihe != 0 && !Mass(p.Reihe, 1, 1000)) || (p.Abstand != 0 && !Mass(p.Abstand, 1, 1000))) return $"{Pflanze(b, p.Pflanze)!.Name}: Abstände bitte 1 bis 1000 cm.";
             if (p.Datum.Length > 0 && BizJson.Datum(p.Datum) is null) return "Das Datum einer Pflanzung ist kein Datum.";
         }
         foreach (var p in b.Eigene) if (PflanzeProblem(p) is { } x) return x;
@@ -229,8 +233,33 @@ public static class Garten
             pos = Math.Max(pos, bis);
         }
         if (len < 10) throw new InvalidOperationException($"„{beet.Name}“ ist {b.Jahr} schon voll. Kürz einen Streifen oder nimm ein anderes Beet.");
-        neu.Ab = ab; neu.Laenge = Math.Min(len, laenge ?? Math.Max(Math.Min(g.Reihe, Math.Max(g.Abstand, 40)), Lang(beet) / 3));
+        neu.Ab = ab; neu.Laenge = Math.Min(len, laenge ?? Math.Max(Math.Max(Math.Min(g.Reihe, Math.Max(g.Abstand, 40)), Lang(beet) / 3), Mindestlaenge(beet, g) ?? 0));
         b.Pflanzungen.Add(neu); return neu;
+    }
+
+    /// <summary>Kürzester Streifen (cm), in den eine Pflanze passt; null, wenn das Beet dafür zu schmal ist.</summary>
+    public static double? Mindestlaenge(GartenElement beet, GartenPflanze g) =>
+        (Kurz(beet) >= g.Reihe, Kurz(beet) >= g.Abstand) switch { (true, true) => Math.Min(g.Reihe, g.Abstand), (true, _) => g.Abstand, (_, true) => g.Reihe, _ => null };
+
+    /// <summary>Beet unter mehreren Pflanzen aufteilen: gleich lang; braucht eine mehr, bekommt jede zuerst ihr Mindestmaß, sofern das Beet reicht.</summary>
+    public static double[] Aufteilen(GartenElement beet, IReadOnlyList<GartenPflanze> pfl)
+    {
+        var gleich = Lang(beet) / pfl.Count; var min = pfl.Select(p => Mindestlaenge(beet, p) ?? 0).ToArray(); var rest = Lang(beet) - min.Sum();
+        return min.All(m => m <= gleich) || rest < 5 * pfl.Count ? [.. pfl.Select(_ => gleich)] : [.. min.Select(m => m + rest / pfl.Count)];
+    }
+
+    /// <summary>Warum keine Pflanze in den Streifen passt und was hilft; null, wenn mindestens eine passt.</summary>
+    public static string? KeinPlatz(GartenBuch b, Pflanzung p)
+    {
+        var beet = Element(b, p.Beet)!; var g = Wirksam(b, p); if (Anzahl(beet, g, p.Laenge).Anzahl > 0) return null;
+        var laenger = Mindestlaenge(beet, g) is { } m ? $"Mach den Streifen mindestens {Meter(Math.Ceiling(m))} lang oder trag kleinere Abstände ein" : "Trag kleinere Abstände ein";
+        return $"{g.Name} braucht {N(g.Reihe)} × {N(g.Abstand)} cm je Pflanze, der Streifen hat {N(Kurz(beet), "0.#")} × {N(p.Laenge, "0.#")} cm. {laenger}, z. B. von der Samentüte.";
+    }
+
+    /// <summary>Die Pflanze einer Pflanzung mit den Abständen, die dort gelten.</summary>
+    public static GartenPflanze Wirksam(GartenBuch b, Pflanzung p)
+    {
+        var g = Pflanze(b, p.Pflanze)!; return p.Reihe == 0 && p.Abstand == 0 ? g : g.MitAbstand(p.Reihe > 0 ? p.Reihe : g.Reihe, p.Abstand > 0 ? p.Abstand : g.Abstand);
     }
 
     /// <summary>Stehen zwei Kulturen zur selben Zeit im Beet? Ohne bekannte Termine gilt: ja.</summary>
@@ -264,7 +293,8 @@ public static class Garten
         var r = new List<GartenTermin>();
         foreach (var p in b.Pflanzungen.Where(p => p.Jahr == jahr))
         {
-            if (Pflanze(b, p.Pflanze) is not { } g || Element(b, p.Beet) is not { } beet || Start(b, p) is not { } s) continue;
+            if (Pflanze(b, p.Pflanze) is null || Element(b, p.Beet) is not { } beet || Start(b, p) is not { } s) continue;
+            var g = Wirksam(b, p);
             var menge = Pflanzen(Anzahl(beet, g, p.Laenge).Anzahl);
             void T(string art, DateOnly von, DateOnly bis, string titel, string info) { var k = $"{p.Id}-{art}"; r.Add(new(k, art, von, bis, titel, info, b.Erledigt.Contains(k))); }
             if (g.Jungpflanze && g.Vorzucht > 0) T("vorziehen", s.AddDays(-7 * g.Vorzucht), s.AddDays(-7 * g.Vorzucht), $"{g.Name} vorziehen", $"{beet.Name}, {menge}, {(g.Vorzucht == 1 ? "1 Woche" : g.Vorzucht + " Wochen")} vor dem Auspflanzen");
@@ -295,15 +325,16 @@ public static class Garten
         void Add(string stufe, string text, GartenElement beet) { if (r.All(x => x.Text != text)) r.Add(new(stufe, text, beet.Id)); }
         foreach (var beet in b.Elemente.Where(e => e.Art == "beet"))
         {
-            var jetzt = b.Pflanzungen.Where(p => p.Beet == beet.Id && p.Jahr == jahr).Select(p => (P: p, G: Pflanze(b, p.Pflanze)!)).ToList();
+            var jetzt = b.Pflanzungen.Where(p => p.Beet == beet.Id && p.Jahr == jahr).Select(p => (P: p, G: Wirksam(b, p))).ToList();
             foreach (var fam in jetzt.Select(x => x.G.Familie).Distinct())
                 if (ZuFrueh(b, beet.Id, fam, jahr) is { } vor)
                     Add("warnung", $"{beet.Name}: {fam} standen hier schon {vor.Jahr} ({Pflanze(b, vor.Pflanze)!.Name}). Frühestens {vor.Jahr + GartenKatalog.Pausen[fam]} wieder.", beet);
             for (var i = 0; i < jetzt.Count; i++)
             {
                 var (p, g) = jetzt[i];
-                if (Anzahl(beet, g, p.Laenge).Anzahl == 0) Add("warnung", $"{beet.Name}: {g.Name} braucht mehr Platz ({N(g.Reihe)} × {N(g.Abstand)} cm je Pflanze).", beet);
-                if (b.Frost.Length > 0 && Start(b, p) is null) Add("info", GartenKatalog.Hole(g.Id) is null ? $"{g.Name}: Pflanzzeit fehlt. Trag sie bei der Pflanze oder als Datum ein." : $"{g.Name}: Für dieses Frostdatum nennt die Quelle keine sichere Pflanzzeit im Freien. Trag ein Datum ein.", beet);
+                if (KeinPlatz(b, p) is { } eng) Add("warnung", $"{beet.Name}: {eng}", beet);
+                if (GartenKatalog.TerminHinweis(g.Id) is { } th) { if (p.Datum.Length == 0) Add("info", $"{g.Name}: {th}", beet); }
+                else if (b.Frost.Length > 0 && Start(b, p) is null) Add("info", GartenKatalog.Hole(g.Id) is null ? $"{g.Name}: Pflanzzeit fehlt. Trag sie bei der Pflanze oder als Datum ein." : $"{g.Name}: Für dieses Frostdatum nennt die Quelle keine sichere Pflanzzeit im Freien. Trag ein Datum ein.", beet);
                 foreach (var (q, h) in jetzt.Skip(i + 1).Where(x => ZeitUeberlappt(b, p, x.P)))
                 {
                     if (p.Ab < q.Ab + q.Laenge - 0.5 && q.Ab < p.Ab + p.Laenge - 0.5) Add("warnung", $"{beet.Name}: {g.Name} und {h.Name} liegen auf demselben Streifen.", beet);
@@ -330,7 +361,7 @@ public static class Garten
             for (var k = 0; k < beete.Count; k++)
                 foreach (var p in alt.Where(p => p.Beet == beete[i].Id))
                 {
-                    var g = Pflanze(b, p.Pflanze)!;
+                    var g = Wirksam(b, p);
                     if (ZuFrueh(b, beete[k].Id, g.Familie, ziel) is not null) kosten[i, k] += 1000;
                     if (Anzahl(beete[i], g, p.Laenge).Anzahl > 0 && Anzahl(beete[k], g, p.Laenge * Lang(beete[k]) / Lang(beete[i])).Anzahl == 0) kosten[i, k] += 10;
                     if (i == k) kosten[i, k]++;
@@ -344,7 +375,7 @@ public static class Garten
             foreach (var p in alt.Where(p => p.Beet == beete[i].Id))
             {
                 var len = Math.Clamp(p.Laenge * f, 5, Lang(nach));
-                b.Pflanzungen.Add(new() { Id = BizJson.NewId("p"), Beet = nach.Id, Pflanze = p.Pflanze, Jahr = ziel, Ab = Math.Min(p.Ab * f, Lang(nach) - len), Laenge = len });
+                b.Pflanzungen.Add(new() { Id = BizJson.NewId("p"), Beet = nach.Id, Pflanze = p.Pflanze, Jahr = ziel, Ab = Math.Min(p.Ab * f, Lang(nach) - len), Laenge = len, Reihe = p.Reihe, Abstand = p.Abstand });
             }
         }
         b.Jahr = ziel;
@@ -387,7 +418,7 @@ public static class Garten
         double W = b.Breite, H = b.Tiefe, sc = Math.Max(1, Math.Max(W, H) / 1200); // große Gärten: Schrift wächst mit, damit sie eingepasst lesbar bleibt
         var s = new List<Prim> { new PRect(0, 0, W + L * sc + 20, H + (O + U) * sc, papier ? "#FFFFFF" : "#101014"), new PRect(L * sc, O * sc, W, H, papier ? "#F7F6F1" : "#191B1E", leise) };
         double X0 = L * sc, Y0 = O * sc, F = 13 * sc; var hits = new Dictionary<string, (double, double, double, double)>();
-        var groesste = Math.Max(W, H); var schritt = groesste <= 2000 ? 100 : groesste <= 6000 ? 500 : 2000;
+        var ohne = false; var schilder = new List<(double X, double Y, double W, double H)>(); var groesste = Math.Max(W, H); var schritt = groesste <= 2000 ? 100 : groesste <= 6000 ? 500 : 2000;
         for (double x = 0; x <= W + 0.1; x += schritt) { if (x > 0 && x < W) s.Add(new PLine(X0 + x, Y0, X0 + x, Y0 + H, gitter, sc)); s.Add(new PText(X0 + x, Y0 - 8 * sc, N(x / 100, "0") + " m", F, leise)); }
         for (double y = schritt; y <= H + 0.1; y += schritt) { if (y < H) s.Add(new PLine(X0, Y0 + y, X0 + W, Y0 + y, gitter, sc)); s.Add(new PText(X0 - 6 * sc, Y0 + y + 4 * sc, N(y / 100, "0") + " m", F, leise, false, 1)); }
         foreach (var e in b.Elemente.OrderBy(e => e.Art switch { "rasen" => 0, "weg" => 1, "baum" => 3, _ => 2 }))
@@ -399,11 +430,11 @@ public static class Garten
             {
                 foreach (var p in b.Pflanzungen.Where(p => p.Beet == e.Id && p.Jahr == b.Jahr).OrderBy(p => Start(b, p)))
                 {
-                    if (Pflanze(b, p.Pflanze) is not { } g) continue;
+                    if (Pflanze(b, p.Pflanze) is null) continue;
+                    var g = Wirksam(b, p);
                     var hoch = e.T >= e.B; var (sx, sy, sw, sh) = hoch ? (x, y + p.Ab, e.B, p.Laenge) : (x + p.Ab, y, p.Laenge, e.T);
                     s.Add(new PRect(sx + 2, sy + 2, Math.Max(1, sw - 4), Math.Max(1, sh - 4), "#463524", "#8A6B47", 3));
-                    Stellen(s, e, p, g, hoch, sx, sy);
-                    if (sh >= 18 * sc && sw >= 34 * sc) Schild(s, g.Name, sx + sw / 2, sy + sh / 2, sw - 6, F);
+                    ohne |= !Streifen(s, b, e, p, g, hoch, (sx, sy, sw, sh), (X0, Y0), F, schilder);
                 }
                 s.Add(new PText(x, y - 5 * sc, Kuerzen(e.Name, Math.Max(e.B + 30, 60 * sc), F), F, ink, true, -1));
             }
@@ -411,14 +442,14 @@ public static class Garten
             hits[e.Id] = (x, y, e.B, e.T);
         }
         s.Add(new PText(X0, Y0 + H + 20 * sc, $"{b.Name} · {b.Jahr} · {Meter(W)} × {Meter(H)}", F, ink, true, -1));
-        s.Add(new PText(X0, Y0 + H + 37 * sc, $"Maßstäblich, Raster {N(schritt / 100.0, "0")} m", F, leise, false, -1));
+        s.Add(new PText(X0, Y0 + H + 37 * sc, $"Flächen maßstäblich, Raster {N(schritt / 100.0, "0")} m" + (ohne ? ". Namen ohne Platz im Plan stehen in der Liste." : ""), F, leise, false, -1));
         return new(W + L * sc + 20, H + (O + U) * sc, 0, 1, s, hits);
     }
 
     /// <summary>Ein Punkt je Pflanzstelle; dichte Saat wird ausgedünnt gezeichnet (höchstens rund 300 Punkte je Streifen) – die genaue Zahl steht in der Liste.</summary>
-    static void Stellen(List<Prim> s, GartenElement e, Pflanzung p, GartenPflanze g, bool hoch, double sx, double sy)
+    static List<PCircle> Stellen(GartenElement e, Pflanzung p, GartenPflanze g, bool hoch, double sx, double sy)
     {
-        var (n, reihen, je, laengs) = Anzahl(e, g, p.Laenge); if (n == 0) return;
+        var s = new List<PCircle>(); var (n, reihen, je, laengs) = Anzahl(e, g, p.Laenge); if (n == 0) return s;
         var jeder = (int)Math.Ceiling(Math.Max(n / 300.0, 6 / g.Abstand)); var r = Math.Clamp(g.Abstand / 4, 2, 11);
         for (var i = 0; i < reihen; i += Math.Max(1, reihen / 60))
             for (var k = 0; k < je; k += jeder)
@@ -427,14 +458,49 @@ public static class Garten
                 var (l, q) = laengs ? (entlang * p.Laenge, quer * Kurz(e)) : (quer * p.Laenge, entlang * Kurz(e));
                 s.Add(hoch ? new PCircle(sx + q, sy + l, r, "#6FA35C") : new PCircle(sx + l, sy + q, r, "#6FA35C"));
             }
+        return s;
     }
+
+    /// <summary>Pflanzstellen und Name eines Streifens, ohne dass das Schild eine Pflanze verdeckt: erst eine Lücke nahe der Mitte, sonst ein Band am oberen Rand
+    /// (die Punkte rücken zusammen), sonst neben dem Beet. Findet sich nirgends Platz, bleibt der Name weg und die Antwort ist false.</summary>
+    static bool Streifen(List<Prim> s, GartenBuch b, GartenElement e, Pflanzung p, GartenPflanze g, bool hoch, (double X, double Y, double W, double H) f, (double X, double Y) null0, double pt, List<(double X, double Y, double W, double H)> schilder)
+    {
+        var st = Stellen(e, p, g, hoch, f.X, f.Y); double h = pt * 1.5, rand = pt * 0.8; var name = Kuerzen(g.Name, f.W - 6 - rand, pt); var w = SchildBreite(name, pt); var innen = w <= f.W - 4 && (name == g.Name || name.Length >= 4);
+        bool Frei(double cx, double cy) => st.All(c => { var dx = Math.Max(0, Math.Abs(c.Cx - cx) - w / 2); var dy = Math.Max(0, Math.Abs(c.Cy - cy) - h / 2); return dx * dx + dy * dy >= c.R * c.R; });
+        if (innen && f.H >= h + 4)
+        {
+            double hx = (f.W - w) / 2 - 2, hy = (f.H - h) / 2 - 2; (double X, double Y)? best = null; var nah = double.MaxValue;
+            for (var i = -20; i <= 20; i++)
+                for (var k = -2; k <= 2; k++)
+                {
+                    double dx = hx * k / 2, dy = hy * i / 20, weit = dx * dx + dy * dy;
+                    if (weit < nah && Frei(f.X + f.W / 2 + dx, f.Y + f.H / 2 + dy)) { best = (f.X + f.W / 2 + dx, f.Y + f.H / 2 + dy); nah = weit; }
+                }
+            if (best is { } m) { s.AddRange(st); Merken(m.X, m.Y, name); return true; }
+            var band = h + 4; // so viel Höhe bekommt der Name; die Punkte dürfen sich dabei nicht berühren
+            var eng = st.Select(c => c.Cy).Distinct().Order().ToList(); var pitch = eng.Zip(eng.Skip(1), (u, v) => v - u).DefaultIfEmpty(f.H).Min(); var q = (f.H - band) / f.H;
+            var neu = st.Select(c => c with { Cy = f.Y + band + (c.Cy - f.Y) * q }).ToList();
+            if (q > 0 && pitch * q >= 2 * st[0].R && neu.All(c => c.Cy - c.R >= f.Y + band - 2)) { s.AddRange(neu); Merken(f.X + f.W / 2, f.Y + 2 + h / 2, name); return true; }
+        }
+        s.AddRange(st); name = g.Name; w = SchildBreite(name, pt);
+        foreach (var x in new[] { e.X + null0.X + e.B + 4 + w / 2, e.X + null0.X - 4 - w / 2 })
+        {
+            var r = (X: x - w / 2, Y: f.Y + f.H / 2 - h / 2, W: w, H: h);
+            bool Trifft(double ax, double ay, double aw, double ah) => r.X < ax + aw && ax < r.X + r.W && r.Y < ay + ah && ay < r.Y + r.H;
+            if (r.X < null0.X || r.X + w > null0.X + b.Breite || b.Elemente.Any(o => Trifft(o.X + null0.X, o.Y + null0.Y - (o.Art == "beet" ? h : 0), o.B, o.T + (o.Art == "beet" ? h : 0))) || schilder.Any(o => Trifft(o.X, o.Y, o.W, o.H))) continue;
+            Merken(x, f.Y + f.H / 2, name); return true;
+        }
+        return false;
+        void Merken(double cx, double cy, string t) { schilder.Add((cx - w / 2, cy - h / 2, w, h)); Schild(s, t, cx, cy, double.MaxValue, pt); }
+    }
+    static double SchildBreite(string t, double pt) => t.Length * pt * 0.58 + pt * 0.8;
 
     static void Schild(List<Prim> s, string t, double cx, double cy, double breite, double pt)
     {
-        var k = Kuerzen(t, breite, pt); var w = k.Length * pt * 0.58 + pt * 0.8;
+        var k = Kuerzen(t, breite, pt); var w = SchildBreite(k, pt);
         s.Add(new PRect(cx - w / 2, cy - pt * 0.75, w, pt * 1.5, "#15130F", null, 3, false, 0.85)); s.Add(new PText(cx, cy + pt * 0.35, k, pt, "#F4EFE3"));
     }
-    static string Kuerzen(string t, double breite, double pt) { var n = Math.Max(2, (int)(breite / (pt * 0.58))); return t.Length <= n ? t : t[..(n - 1)].TrimEnd() + "…"; }
+    static string Kuerzen(string t, double breite, double pt) { var n = (int)Math.Clamp(breite / (pt * 0.58), 2, 1000); return t.Length <= n ? t : t[..(n - 1)].TrimEnd() + "…"; }
 
     // ---------------- Austausch ----------------
 
@@ -495,7 +561,7 @@ public static class Garten
             Titel("Pflanzliste");
             pdf.Table(["Beet", "Pflanze", "Streifen", "Pflanzen", "Reihe × Abstand", "Termin"], [36, 36, 24, 18, 32, 24], "llrrrl", pfl.Select(p =>
             {
-                var e = Element(b, p.Beet)!; var g = Pflanze(b, p.Pflanze)!;
+                var e = Element(b, p.Beet)!; var g = Wirksam(b, p);
                 return new[] { e.Name, g.Name, Meter(p.Laenge), N(Anzahl(e, g, p.Laenge).Anzahl, "0"), $"{N(g.Reihe)} × {N(g.Abstand)} cm", Start(b, p) is { } d ? BizJson.Text(d) : "offen" };
             }), 9);
         }

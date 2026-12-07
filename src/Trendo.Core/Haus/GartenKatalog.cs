@@ -23,6 +23,8 @@ public sealed class GartenPflanze
     public string Ab { get; set; } = "";
     public string Bis { get; set; } = "";
     public string Quelle { get; set; } = "";
+    /// <summary>Dieselbe Pflanze mit anderen Abständen (Kopie).</summary>
+    public GartenPflanze MitAbstand(double reihe, double abstand) { var p = (GartenPflanze)MemberwiseClone(); (p.Reihe, p.Abstand) = (reihe, abstand); return p; }
 }
 
 /// <summary>Quelle mit Stand und Rechtslage – im Programm sichtbar.</summary>
@@ -55,6 +57,13 @@ public static class GartenKatalog
     {
         [Kreuz] = 4, [Dolden] = 3, [Huelsen] = 5, [Zwiebel] = 5, [Fuchs] = 3, [Korb] = 3, [Nacht] = 4, [Kuerbis] = 3, [Gras] = 0, [Geissblatt] = 0, [Andere] = 0,
     };
+
+    /// <summary>So zählt Trendo die Anbaupause – steht bei der Fruchtfolge und in der Hilfe.</summary>
+    public const string PausenZaehlung = "So zählt Trendo: Bei 4 Jahren darf eine Familie, die 2026 im Beet stand, 2030 wieder dorthin. Dazwischen liegen drei Gartenjahre ohne sie.";
+
+    /// <summary>Für diese vier nennt die US-Quelle nur ein Frühjahrsfenster. Eine freie, zitierbare Quelle mit deutschen Terminen fand sich nicht (Suche am 07.12.2026), darum ein Hinweis statt geschätzter Daten.</summary>
+    static readonly HashSet<string> NurFruehjahr = ["feldsalat", "knoblauch", "gruenkohl", "rosenkohl"];
+    public static string? TerminHinweis(string id) => NurFruehjahr.Contains(id) ? "Der Termin kommt aus einer US-Quelle und nennt nur das Frühjahr. Hierzulande ist oft eine andere Zeit üblich. Schau auf die Samentüte und trag den Pflanztag selbst ein." : null;
 
     /// <summary>Spalten der Tabelle 4: mittleres Datum des letzten Frosts (Tag im Jahr, ohne Schalttag).</summary>
     public static readonly IReadOnlyList<int> FrostSpalten = [.. new[] { "10.4", "20.4", "30.4", "10.5", "20.5", "30.5" }.Select(Tag)];
