@@ -1,0 +1,7 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+  Finished:    Trendo.App.Tests (ID = '273003fa1462426c50dc32501eb0fce343ab9f543b73e74333049625a47db9fa')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 153, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 240,164s
