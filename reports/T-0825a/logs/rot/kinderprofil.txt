@@ -1,0 +1,9 @@
+Kinderprofil: Bauen und Starten war in den vier Studios nicht gesperrt. Lauf vor der Korrektur:
+    T-0825a Kinderprofil: In allen vier Studios baut, startet und exportiert ein Kind kein Programm und vertraut keinem fremden Projekt; Entwerfen geht [FAIL]
+      Assert.Throws() Failure: No exception was thrown
+      Expected: typeof(System.InvalidOperationException)
+        tests\Trendo.App.Tests\T0825aKonsoleUiTests.cs(125,0): at Trendo.App.Tests.T0825aKonsole_Ui.Kinderprofil()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '26a02d4ddf0335892aed53d680c0d1db65df95fc2780694c786fc436baf63aa1')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 5,460s

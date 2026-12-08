@@ -26,8 +26,10 @@ public partial class MainWindow
     }
     /// <summary>Ab hier ist der Inhalt eigen. Die neue Herkunft sorgt dafür, dass Rückgängig keinen früheren fremden Stand mitnimmt.</summary>
     void EwNeu(ProgramDocument d) => _ewEigen.GetValue(d, _ => []).Add(d.NeueHerkunft());
-    void EwPruefeVertrauen(ProgramDocument d) { if (!EwVertraut(d)) throw new InvalidOperationException("Dieses Projekt kommt nicht von diesem PC. Trendo baut und startet es erst, wenn du oben „Projekt vertrauen“ wählst."); }
-    void EwVertrauenGeben(ProgramDocument d, string key) { if (NurPersonSperre(key, "Projekt vertrauen")) return; EwNeu(d); EwVertraut(d); _progMsg[key] = "Trendo baut und startet dieses Projekt jetzt."; }
+    /// <summary>Programme bauen, starten und weitergeben darf nur ein Erwachsenen-Profil. Entwerfen und die Vorschau gehen immer.</summary>
+    void EwErwachsen() { if (!DarfAusfuehrenStill("ausfuehren", out var warum)) throw new InvalidOperationException(warum); }
+    void EwPruefeVertrauen(ProgramDocument d) { EwErwachsen(); if (!EwVertraut(d)) throw new InvalidOperationException("Dieses Projekt kommt nicht von diesem PC. Trendo baut und startet es erst, wenn du oben „Projekt vertrauen“ wählst."); }
+    void EwVertrauenGeben(ProgramDocument d, string key) { EwErwachsen(); if (NurPersonSperre(key, "Projekt vertrauen")) return; EwNeu(d); EwVertraut(d); _progMsg[key] = "Trendo baut und startet dieses Projekt jetzt."; }
     Control? EwFremd(ProgramDocument d, string key, string pre, string wo) => EwVertraut(d) ? null : GeldKarte(BgS(HausZeile("Dieses Projekt kommt nicht von diesem PC", K4Warn, pre + "-fremd", true),
         P($"Beim Bauen und Starten läuft Code aus dieser Datei auf deinem PC. Sieh ihn dir zuerst {wo} an. Vertrau nur Projekten, deren Absender du kennst.", null, Schrift.Text), BgR(GeldKnopf(pre + "-b-vertrauen", "Projekt vertrauen", () => ProgramRun(key, () => EwVertrauenGeben(d, key))))));
     ProgramCmd EwVertrauenCmd(string key, string pre) => new(pre + "-vertrauen", "Projekt vertrauen", d => EwVertrauenGeben(d, key), Level: 1, Tip: "Erlaubt Bauen und Starten eines Projekts von einem anderen PC") { NurPerson = true };

@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Trendo.App;
+using Trendo.Core;
 using Trendo.Core.Entwickeln;
 using Trendo.Core.Entwickeln.Konsole;
 using Trendo.Core.Programs;
@@ -103,8 +104,29 @@ public class T0825aKonsole_Ui
         try
         {
             if (KonsolenBau.Fehlt("csharp") is { } f) Assert.Skip(f); Open(w, KB, "umrechnen"); var r = await T0825aHilfe.Alle(w, KB, root, "projekt-csharp", "projekt-python", "projekt-rust", "liesmich", "powershell", "bash", "fertig"); Assert.Contains(T0825aHilfe.Inhalt(r["projekt-rust"]), x => x.Name == "umrechnen/src/main.rs"); Assert.Contains(T0825aHilfe.Inhalt(r["projekt-csharp"]), x => x.Name == "umrechnen/.gitignore");
-            var exe = T0825aHilfe.Inhalt(r["fertig"]).Single(x => x.Name.StartsWith("umrechnen/umrechnen", StringComparison.Ordinal)); var o = Directory.CreateDirectory(Path.Combine(root, "lauf")).FullName; var p = Path.Combine(o, Path.GetFileName(exe.Name)); File.WriteAllBytes(p, exe.Inhalt); if (!OperatingSystem.IsWindows()) return;
+            var exe = T0825aHilfe.Inhalt(r["fertig"]).Single(x => x.Name.StartsWith("umrechnen/umrechnen", StringComparison.Ordinal)); var o = Directory.CreateDirectory(Path.Combine(root, "lauf")).FullName; var p = Path.Combine(o, Path.GetFileName(exe.Name)); File.WriteAllBytes(p, exe.Inhalt); if (!OperatingSystem.IsWindows()) Assert.Skip("Das fertige Programm ist eine Windows-EXE.");
             var l = await EwProzess.Lauf(p, ["temperatur", "100"], o, TimeSpan.FromMinutes(1), TestContext.Current.CancellationToken); Assert.Equal((0, "212 °F"), (l.Exit, l.Aus.Trim()));
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0825a Kinderprofil: In allen vier Studios baut, startet und exportiert ein Kind kein Programm und vertraut keinem fremden Projekt; Entwerfen geht", Timeout = 120_000)]
+    public async Task Kinderprofil()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "trendo-ui-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(root); new UserSettings { Child = true, Name = "Kind" }.Save(root);
+        var w = new MainWindow(new TrendoCore(root, new InMemorySecretStore(), new FakeLauncher(), offline: false), new AppOptions(root, null, 0, false, Isolated: true), new Probe("browser")) { ProgramBand = true }; w.Show(); Settle();
+        try
+        {
+            Assert.Equal(Principal.ChildProfile.Name, w.CurrentPrincipal.Name); w.PaStartErsatz = (_, _, _) => throw new InvalidOperationException("gestartet");
+            foreach (var (key, vorlage, taten, export) in new (string, string, Func<ProgramDocument, Task>[], string)[] {
+                (MainWindow.KonsoleKey, "umrechnen", [w.KbEcht, d => w.KbTestsEcht(d, false)], "fertig"), (MainWindow.InstallerKey, "leer", [w.IbBeispiel, w.IbPruefen, w.IbBauen], "setup"), (MainWindow.AddonKey, "", [w.AdProbieren], "paket"), (MainWindow.DesktopappKey, "rechner", [d => w.PaStarten(d)], "programm") })
+            {
+                w.Show(key); Settle(); var d = w.ProgramNew(key, vorlage.Length > 0 ? vorlage : MainWindow.Programs[key].Templates[^1].Id); w.Show(key); Settle(); Assert.True(w.EwVertraut(d));
+                foreach (var t in taten) { var e = await Assert.ThrowsAsync<InvalidOperationException>(() => t(d)); Assert.Equal(MainWindow.NurErwachseneAusfuehren, e.Message); Assert.False(w.DdLaeuft(key)); }
+                var x = MainWindow.Programs[key].Exports.Single(y => y.Name == export); var ziel = Path.Combine(root, "kind" + x.Extension); Assert.Equal(MainWindow.NurErwachseneAusfuehren, (await Assert.ThrowsAsync<InvalidOperationException>(() => x.WriteAsync!(d, ziel))).Message); Assert.Equal(MainWindow.NurErwachseneAusfuehren, Assert.Throws<InvalidOperationException>(() => x.Write(d, ziel)).Message); Assert.False(File.Exists(ziel));
+                if (key == KB) foreach (var n in new[] { "projekt-python", "powershell", "bash" }) Assert.Equal(MainWindow.NurErwachseneAusfuehren, Assert.Throws<InvalidOperationException>(() => MainWindow.Programs[key].Exports.Single(y => y.Name == n).Write(d, ziel)).Message);
+                var c = MainWindow.Programs[key].Ribbon.SelectMany(g => g.Cmds).Single(y => y.Label == "Projekt vertrauen"); Assert.Equal(MainWindow.NurErwachseneAusfuehren, Assert.Throws<InvalidOperationException>(() => c.Run(d)).Message);
+            }
         }
         finally { w.Close(); }
     }

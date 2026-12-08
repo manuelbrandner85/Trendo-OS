@@ -108,7 +108,11 @@ public class T0813ExportZiele_Ui
             File.WriteAllBytes(f, Trendo.Core.Kreativ.PngCodec.Encode(Trendo.Core.Office.DocScan.TestPhoto(600, 450, [(130, 45), (465, 75), (505, 410), (85, 380)])));
             w.DsBilderHinzu(d, [f]);
         },
+        // T-0825a: Der Wächter legt Dokumente ohne ProgramNew an, sie gelten als fremd. Freigabe wie von der Person mit „Projekt vertrauen“
+        ["addon-programm/paket"] = Vertrauen, ["addon-programm/vsix"] = Vertrauen, ["addon-programm/quelle"] = Vertrauen, ["addon-programm/liesmich"] = Vertrauen, ["desktopapp-programm/projekt"] = Vertrauen, ["desktopapp-programm/liesmich"] = Vertrauen,
     };
+
+    static void Vertrauen(MainWindow w, ProgramDocument d, string root) => MainWindow.Programs.Values.Single(p => p.Studio == d.Studio).Ribbon.SelectMany(g => g.Cmds).Single(c => c.Label == "Projekt vertrauen").Run(d);
 
     /// <summary>Ein echtes Produktfoto (einfarbiger Hintergrund, rotes Produkt) im Testordner in den Stapel legen.</summary>
     static void Produktfoto(MainWindow w, ProgramDocument d, string root)
@@ -157,6 +161,10 @@ public class T0813ExportZiele_Ui
         ["material-programm/bild"] = "braucht ein zuvor gerechnetes Blender-Bild (Zustand des Fensters); schreibt nur die Zieldatei (RzAtomic). Mit Ersatz geprüft in T0824bDreiD_Ui (T-0824b).",
         ["figuren-programm/bild"] = "wie material-programm/bild (T-0824b).",
         ["rundgang-programm/bild"] = "wie material-programm/bild (T-0824b).", ["rundgang-programm/video"] = "Video entsteht vorher über „Vorschau-Video“ oder Blender, Export kopiert es (T-0824b, Rundgang_video).",
+        ["kommandozeile-programm/fertig"] = "baut mit dem echten .NET SDK oder Rust; schreibt nur die Zieldatei (RzAtomic). Mit echtem Bau geprüft in T0825aKonsole_Ui.Dateien (T-0825a).",
+        ["desktopapp-programm/programm"] = "baut mit dem echten .NET SDK; schreibt nur die Zieldatei (RzAtomic). Mit echtem Bau geprüft in T0825aDesktop_Ui (T-0825a).",
+        ["installer-programm/setup"] = "braucht einen Programmordner und das echte Setup-Werkzeug; schreibt nur die Zieldatei (RzAtomic). Mit echtem Bau geprüft in T0825aInstaller_Ui (T-0825a).",
+        ["installer-programm/portabel"] = "wie installer-programm/setup.", ["installer-programm/inno"] = "wie installer-programm/setup.", ["installer-programm/update"] = "wie installer-programm/setup.", ["installer-programm/summen"] = "wie installer-programm/setup.",
         ["ereignisse-programm/evtx"] = "nur von den Protokollen dieses PCs (Ereignis-Schnittstelle von Windows) – im Wächter ohne Ersatz nicht ausführbar; schreibt nur die Zieldatei (RzAtomic). Mit Ersatz geprüft in T0821aAufraeumen_Ui.Ereignisse_klick_bis_datei (T-0821a).",
     };
 

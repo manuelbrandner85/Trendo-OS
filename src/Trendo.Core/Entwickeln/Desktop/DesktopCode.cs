@@ -70,7 +70,8 @@ public static class DesktopCode
                     public static Programmlauf Bauen(string? datenordner)
                     {
                         var p = new Programmlauf({{T(b.Name)}}, {{T(b.Akzent)}}, {{T(Desktopbuch.AkzentSchrift(b.Akzent))}}, datenordner);
-                {{string.Concat(b.Fenster.Select(x => $"        Fenster_{x.Id}.Bauen(p);\n"))}}        return p;
+                {{string.Concat(b.Fenster.Select(x => $"        Fenster_{x.Id}.Bauen(p);\n"))}}        Dialoge.Anschliessen(p);
+                        return p;
                     }
                 }
 
@@ -78,7 +79,7 @@ public static class DesktopCode
         };
         foreach (var x in b.Fenster) d[$"Fenster_{x.Id}.cs"] = Fenster(b, x);
         if (Desktopbuch.EigenerCode(b)) d[Eigenes] = b.Code.ReplaceLineEndings("\n");
-        d["Fensterlauf.cs"] = Quelle("Fensterlauf.cs"); d["Kern.cs"] = Quelle("Kern.cs"); d[".gitignore"] = "bin/\nobj/\n*.user\n";
+        d["Fensterlauf.cs"] = Quelle("Fensterlauf.cs"); d["Kern.cs"] = Quelle("Kern.cs"); d["Dialoge.cs"] = Quelle("Dialoge.cs"); d[".gitignore"] = "bin/\nobj/\n*.user\n";
         d["README.md"] = $"""
             # {EwText.Markdown(b.Name)}
 
@@ -89,7 +90,7 @@ public static class DesktopCode
             - Fenster kurz prüfen: `dotnet run -- --selbsttest`
             - Daten in einem anderen Ordner: `dotnet run -- --daten Ordner`
 
-            Jedes Fenster steht mit seinen Regeln in einer eigenen Datei `Fenster_….cs`. `Fensterlauf.cs` und `Kern.cs` sind die gemeinsame Laufzeit.
+            Jedes Fenster steht mit seinen Regeln in einer eigenen Datei `Fenster_….cs`. `Fensterlauf.cs`, `Kern.cs` und `Dialoge.cs` sind die gemeinsame Laufzeit.
             Gemerkte Werte liegen unverschlüsselt in `%LOCALAPPDATA%\{b.Kennung}-daten\daten.json`.
 
             Fremder Baustein: Avalonia (MIT). Beim ersten Bauen lädt .NET das Paket von nuget.org.

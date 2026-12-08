@@ -1,0 +1,15 @@
+T-0825a, Kommandozeilen-Programme (STUDIO-CLI-01), Installer bauen (STUDIO-INSTALLER-01), Plugins & Add-ons bauen (STUDIO-ADDON-01), Desktop-Programme (STUDIO-DESKTOPAPP-01)
+Stand 08.12.2026, Release-Build, .NET 10
+
+Kern  T0825a_Konsole      28 gruen, 0 rot, 0 uebersprungen
+Kern  T0825a_Sicherheit   15 gruen, 0 rot, 0 uebersprungen
+Kern  T0825a_Setup         5 gruen, 0 rot, 0 uebersprungen
+Kern  T0825a_Addon         4 gruen, 0 rot, 3 uebersprungen (sichtbare Starts, getrennt gelaufen)
+Kern  T0825a_Desktop       5 gruen, 0 rot, 1 uebersprungen (sichtbare Starts, getrennt gelaufen)
+App   T0825aKonsole_Ui    16 gruen, 0 rot, 1 uebersprungen (Echtlauf KI)
+App   T0825aInstaller_Ui   6 gruen, 0 rot, 1 uebersprungen (Echtlauf KI)
+App   T0825aAddon_Ui       6 gruen, 0 rot, 1 uebersprungen (Echtlauf KI)
+App   T0825aDesktop_Ui     8 gruen, 0 rot, 1 uebersprungen (Echtlauf KI)
+Echt  lokale KI qwen3:14b, getrennt gelaufen: reports/T-0825a/echtlauf-lokale-ki-*.md
+
+Vorher rot: reports/T-0825a/logs/rot/

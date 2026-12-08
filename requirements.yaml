@@ -1255,7 +1255,7 @@ modules:
   implementation_status: IMPLEMENTED
   test_status: TESTED
   evidence: reports/T-0825a/logs/ergebnis.txt
-  evidence_sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  evidence_sha256: 20d9a5402cc59159a87aabd4aebaf77c94aa8918e13d66284874cf5827d54fcd
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825a); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-INSTALLER-01
   name: Installer bauen
@@ -1264,7 +1264,7 @@ modules:
   implementation_status: IMPLEMENTED
   test_status: TESTED
   evidence: reports/T-0825a/logs/ergebnis.txt
-  evidence_sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  evidence_sha256: 20d9a5402cc59159a87aabd4aebaf77c94aa8918e13d66284874cf5827d54fcd
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825a); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-ADDON-01
   name: Plugins & Add-ons bauen
@@ -1273,7 +1273,7 @@ modules:
   implementation_status: IMPLEMENTED
   test_status: TESTED
   evidence: reports/T-0825a/logs/ergebnis.txt
-  evidence_sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  evidence_sha256: 20d9a5402cc59159a87aabd4aebaf77c94aa8918e13d66284874cf5827d54fcd
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825a); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-DESKTOPAPP-01
   name: Desktop-Programme
@@ -1282,7 +1282,7 @@ modules:
   implementation_status: IMPLEMENTED
   test_status: TESTED
   evidence: reports/T-0825a/logs/ergebnis.txt
-  evidence_sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  evidence_sha256: 20d9a5402cc59159a87aabd4aebaf77c94aa8918e13d66284874cf5827d54fcd
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825a); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 business_requirements:
 - id: BUS-001

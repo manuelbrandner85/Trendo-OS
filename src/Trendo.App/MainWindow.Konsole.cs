@@ -155,8 +155,8 @@ public partial class MainWindow
 
     // ---------------- Programm ----------------
 
-    static ProgramExport KbProjekt(string sp, string name) => new("projekt-" + sp, $"Projekt in {name} (ZIP)", ".zip", (d, f) => { var b = KbBuchVon(d); Konsolenbuch.Bereit(b); return RzAtomic(f, t => File.WriteAllBytes(t, EwDateien.Zip(KonsolenCode.Projekt(b, sp), b.Name))); });
-    static ProgramExport KbTextExport(string id, string label, string ext, Func<KbBuch, string> f) => new(id, label, ext, (d, z) => { var b = KbBuchVon(d); Konsolenbuch.Bereit(b); AtomicFile.WriteAllText(z, f(b)); return z; });
+    ProgramExport KbProjekt(string sp, string name) => new("projekt-" + sp, $"Projekt in {name} (ZIP)", ".zip", (d, f) => { EwErwachsen(); var b = KbBuchVon(d); Konsolenbuch.Bereit(b); return RzAtomic(f, t => File.WriteAllBytes(t, EwDateien.Zip(KonsolenCode.Projekt(b, sp), b.Name))); });
+    ProgramExport KbTextExport(string id, string label, string ext, Func<KbBuch, string> f) => new(id, label, ext, (d, z) => { if (ext != ".md") EwErwachsen(); var b = KbBuchVon(d); Konsolenbuch.Bereit(b); AtomicFile.WriteAllText(z, f(b)); return z; });
     static async Task<byte[]> KbFertig(ProgramDocument d, string o, CancellationToken ct)
     {
         var b = KbBuchVon(d); Konsolenbuch.Bereit(b); var p = KonsolenCode.Projekt(b, b.Sprache); var l = p.Where(x => x.Key is "LIESMICH.md" || x.Key.StartsWith("vervollstaendigung/", StringComparison.Ordinal)).Select(x => (x.Key, Encoding.UTF8.GetBytes(x.Value))).ToList();

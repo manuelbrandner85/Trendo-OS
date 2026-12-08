@@ -25777,5 +25777,683 @@
     "Shell": true,
     "WarmMs": 10,
     "WindowsOnly": []
+  },
+  {
+    "Id": "desktopapp-programm",
+    "Name": "Desktop-Programme",
+    "Studio": "STUDIO-DESKTOPAPP-01",
+    "StudioName": "Desktop-Programme",
+    "Area": "Entwickeln",
+    "Type": [
+      "Fenster-Designer mit Elementen, Eigenschaften und Hilfslinien, Verhalten als Wenn und Dann, Vorschau, Code und Prüfung (wie Visual Studio, Qt Designer, Lazarus)"
+    ],
+    "Functions": [
+      {
+        "Nr": "PA-01",
+        "Name": "Elemente ins Fenster ziehen, schieben mit Hilfslinien, Größe an der Ecke, alles auch per Tastatur",
+        "State": "umgesetzt",
+        "Test": "T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-02",
+        "Name": "Mehrere Elemente ausrichten, angleichen, verteilen",
+        "State": "umgesetzt",
+        "Test": "T0825a_Desktop, T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-03",
+        "Name": "Neun Arten von Elementen mit Eigenschaften",
+        "State": "umgesetzt",
+        "Test": "T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-04",
+        "Name": "Ränder verankern, kleinste Fenstergröße",
+        "State": "umgesetzt",
+        "Test": "T0825a_Desktop, T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-05",
+        "Name": "Menüs, Tastenkürzel, Tab-Reihenfolge",
+        "State": "umgesetzt",
+        "Test": "T0825a_Desktop, T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-06",
+        "Name": "Mehrere Fenster",
+        "State": "umgesetzt",
+        "Test": "T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-07",
+        "Name": "Verhalten als Wenn und Dann mit Bedingung",
+        "State": "umgesetzt",
+        "Test": "T0825a_Desktop, T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-08",
+        "Name": "Eigener C#-Code",
+        "State": "umgesetzt",
+        "Test": "T0825a_Desktop, T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-09",
+        "Name": "Werte merken und wieder laden",
+        "State": "umgesetzt",
+        "Test": "T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-10",
+        "Name": "Vier fertige Vorlagen: Notizen, Liste mit Suche, Rechner, Bildbetrachter",
+        "State": "umgesetzt",
+        "Test": "T0825a_Desktop, T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-11",
+        "Name": "Vorschau im Studio in verschiedenen Größen",
+        "State": "umgesetzt",
+        "Test": "T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-12",
+        "Name": "Bauen und starten, Fehler springt zur Zeile",
+        "State": "umgesetzt",
+        "Test": "T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-13",
+        "Name": "Prüfung von Kontrast, Beschriftung, Größe und Tastatur",
+        "State": "umgesetzt",
+        "Test": "T0825a_Desktop, T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-14",
+        "Name": "Export als EXE, C#-Projekt und Anleitung",
+        "State": "umgesetzt",
+        "Test": "T0825a_Desktop, T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-15",
+        "Name": "Fremde Programme und eigener Code starten nie von selbst",
+        "State": "umgesetzt",
+        "Test": "T0825aDesktop_Ui"
+      },
+      {
+        "Nr": "PA-16",
+        "Name": "KI legt Elemente an, ändert nichts anderes",
+        "State": "umgesetzt",
+        "Test": "T0825aDesktop_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-DESKTOPAPP-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Text dazu (Element)",
+      "Eingabefeld dazu (Element)",
+      "Großes Textfeld dazu (Element)",
+      "Knopf dazu (Element)",
+      "Häkchen dazu (Element)",
+      "Auswahl dazu (Element)",
+      "Liste dazu (Element)",
+      "Bild dazu (Element)",
+      "Rahmen dazu (Element)",
+      "Verdoppeln (Element)",
+      "Element entfernen (Element)",
+      "Links ausrichten (Ausrichten)",
+      "Rechts ausrichten (Ausrichten)",
+      "Oben ausrichten (Ausrichten)",
+      "Unten ausrichten (Ausrichten)",
+      "Gleiche Breite (Ausrichten)",
+      "Gleiche Höhe (Ausrichten)",
+      "Waagerecht verteilen (Ausrichten)",
+      "Senkrecht verteilen (Ausrichten)",
+      "Fenster dazu (Fenster)",
+      "Fenster entfernen (Fenster)",
+      "Menüpunkt dazu (Fenster)",
+      "Tab-Reihenfolge ordnen (Fenster)",
+      "Regel dazu (Fenster)",
+      "Eigener Code (Fenster)",
+      "Bauen und starten (Starten)",
+      "Nur bauen (Starten)",
+      "Projekt vertrauen (Starten)",
+      "Fenster (Ansehen)",
+      "Verhalten (Ansehen)",
+      "Vorschau (Ansehen)",
+      "Code (Ansehen)",
+      "Prüfen (Ansehen)",
+      "Programm (Ansehen)",
+      "Fertiges Programm (EXE) (Exportieren)",
+      "C#-Projekt (ZIP) (Exportieren)",
+      "Anleitung (Markdown) (Exportieren)"
+    ],
+    "Formats": [
+      ".exe",
+      ".md",
+      ".tdoc",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/desktopapp-visualstudio-qt.md",
+    "ReaSummary": "Vorbild-Analyse Desktop-Programme: Visual Studio, Qt Designer, Lazarus (Clean-Room)",
+    "Ui": [
+      "Fenster-Designer mit Elementen, Eigenschaften und Hilfslinien, Verhalten als Wenn und Dann, Vorschau, Code und Prüfung (wie Visual Studio, Qt Designer, Lazarus)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Desktop-Programme"
+    ],
+    "Tests": [
+      "T-0825a (STUDIO-DESKTOPAPP-01) ECHT: lokale KI (Ollama) legt Elemente an (nur mit TRENDO_T0825A_ECHT)",
+      "T-0825a Kinderprofil: In allen vier Studios baut, startet und exportiert ein Kind kein Programm und vertraut keinem fremden Projekt; Entwerfen geht",
+      "T-0825a STUDIO-DESKTOPAPP-01 Adapter: Name und Felder ergeben den C#-Code eines Fensters, zu lange Namen werden abgelehnt",
+      "T-0825a STUDIO-DESKTOPAPP-01 Bau: boshafte Namen und Texte bleiben Text und führen beim Bauen nichts aus; eigener Code läuft beim Bauen nicht; ein Fehler darin meldet Datei und Zeile",
+      "T-0825a STUDIO-DESKTOPAPP-01 Bauen, Starten, Exporte: Verlassen springt nicht zurück, Absturz wird gemeldet, Codefehler springt zur Zeile, EXE, Projekt und Anleitung bleiben nacheinander, kein Benutzerpfad",
+      "T-0825a STUDIO-DESKTOPAPP-01 Bearbeiten: Einrasten an Kanten und Raster, Ausrichten, Verteilen, Tab-Reihenfolge; Entfernen nimmt Regeln und Schritte mit; neue Elemente passen ins Fenster",
+      "T-0825a STUDIO-DESKTOPAPP-01 Claude baut: Element und Regel anlegen, ändern, bauen und starten, speichern, exportieren ohne Karte; mit eigenem Code startet über Befehl und Knopf nur die Person, bauen darf Claude; Autor bleibt",
+      "T-0825a STUDIO-DESKTOPAPP-01 ECHT: jede Vorlage als fertige EXE in einem Stück, öffnet sichtbar alle Fenster und beendet den Selbsttest gut (nur mit TRENDO_T0825A_ECHT)",
+      "T-0825a STUDIO-DESKTOPAPP-01 Eigenschaften und Verhalten per Klick: Text, Anker, Einträge, Regel mit Bedingung und Schritt; Vorschau rechnet, filtert, wechselt Fenster und Größe; Befund springt zum Element",
+      "T-0825a STUDIO-DESKTOPAPP-01 Fremdes Programm: Öffnen baut und startet nichts, der eigene Code ist lesbar, Bauen und Exporte sind gesperrt, Claude kann nicht vertrauen",
+      "T-0825a STUDIO-DESKTOPAPP-01 Gebaute Vorlagen wirklich bedient: Rechner mit Tastatur, Liste mit Suche, Nachfrage und Merken über den Neustart, Notizen mit zweitem Fenster, Bildbetrachter blättert; kaputte Daten werden zur Seite gelegt",
+      "T-0825a STUDIO-DESKTOPAPP-01 KI „elemente.anlegen“: Vorschau ändert nichts, Ja ist ein Schritt, Rückgängig; nur neue Elemente im gezeigten Fenster, nie Code oder Regeln",
+      "T-0825a STUDIO-DESKTOPAPP-01 Laufzeit: Rechnen mit Punkt vor Strich, Klammern, Prozent und klaren Fehlern; Anker; Platzhalter nur einmal; Bedingungen",
+      "T-0825a STUDIO-DESKTOPAPP-01 Menüleiste: Knopfleiste aus → jedes Element, Fenster, Menüpunkt, Regel, Code, Ausrichten, Entfernen und alle Ansichten über das Menü, ruhig in jeder Vorlage; der goldene Hauptschritt ist der nächste Schritt",
+      "T-0825a STUDIO-DESKTOPAPP-01 Prüfung: Vorlagen sind sauber; fehlende Beschriftung, Kontrast, zu klein, abgeschnitten, doppelte und störende Tasten, tote Verweise und fehlende Methoden werden gefunden; kaputte Dateien werden abgelehnt",
+      "T-0825a STUDIO-DESKTOPAPP-01 Zeichnen: Element aus der Liste ins Fenster ziehen, schieben mit Einrasten, Größe an der Ecke, Strg-Klick wählt mehrere und richtet aus, Pfeile, Umschalt und Entf; jede Aktion ist ein Rückgängig-Schritt"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825a/logs/ergebnis.txt; Lauf: 14 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.142 (Stand e5a2e2d)",
+    "Shell": true,
+    "WarmMs": 12,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "installer-programm",
+    "Name": "Installer bauen",
+    "Studio": "STUDIO-INSTALLER-01",
+    "StudioName": "Installer bauen",
+    "Area": "Entwickeln",
+    "Type": [
+      "Programmordner, Dateien, Installation, Prüfung und Setup in fünf Schritten (wie Inno Setup, Advanced Installer, Velopack)"
+    ],
+    "Functions": [
+      {
+        "Nr": "IB-01",
+        "Name": "Programmordner wählen; Hauptprogramm, Name, Version und Herausgeber kommen aus der EXE",
+        "State": "umgesetzt",
+        "Test": "T0825a_Setup, T0825aInstaller_Ui"
+      },
+      {
+        "Nr": "IB-02",
+        "Name": "Dateien weglassen, einzeln, als Ordner oder nach Endung",
+        "State": "umgesetzt",
+        "Test": "T0825a_Setup, T0825aInstaller_Ui"
+      },
+      {
+        "Nr": "IB-03",
+        "Name": "Symbol aus ICO oder PNG",
+        "State": "umgesetzt",
+        "Test": "T0825aInstaller_Ui"
+      },
+      {
+        "Nr": "IB-04",
+        "Name": "Kennung, die über Versionen gleich bleibt",
+        "State": "umgesetzt",
+        "Test": "T0825a_Setup, T0825aInstaller_Ui"
+      },
+      {
+        "Nr": "IB-05",
+        "Name": "Prüfung: fehlende Dateien, Debug-Bau, Schlüsseldateien, Zugangsdaten, Benutzerpfade, Version, Größe, Signatur",
+        "State": "umgesetzt",
+        "Test": "T0825a_Setup"
+      },
+      {
+        "Nr": "IB-06",
+        "Name": "Ein Befund springt zur Stelle",
+        "State": "umgesetzt",
+        "Test": "T0825aInstaller_Ui"
+      },
+      {
+        "Nr": "IB-07",
+        "Name": "Setup ohne Administrator mit Startmenü, Desktop und Entfernen",
+        "State": "umgesetzt",
+        "Test": "T0825a_Setup, T0825aInstaller_Ui"
+      },
+      {
+        "Nr": "IB-08",
+        "Name": "Starter für Programme ohne Velopack",
+        "State": "umgesetzt",
+        "Test": "T0825a_Setup"
+      },
+      {
+        "Nr": "IB-09",
+        "Name": "Portables ZIP mit Prüfsummen",
+        "State": "umgesetzt",
+        "Test": "T0825a_Setup"
+      },
+      {
+        "Nr": "IB-10",
+        "Name": "Inno-Setup-Projekt mit Lizenztext, wahlweise für alle Benutzer",
+        "State": "umgesetzt",
+        "Test": "T0825a_Setup"
+      },
+      {
+        "Nr": "IB-11",
+        "Name": "Update-Dateien und Neuerungen",
+        "State": "umgesetzt",
+        "Test": "T0825a_Setup, T0825aInstaller_Ui"
+      },
+      {
+        "Nr": "IB-12",
+        "Name": "Beispielprogramm zum Ausprobieren",
+        "State": "umgesetzt",
+        "Test": "T0825aInstaller_Ui"
+      },
+      {
+        "Nr": "IB-13",
+        "Name": "Fremde Setups: Öffnen liest keinen Ordner, Bauen erst nach dem Ja der Person",
+        "State": "umgesetzt",
+        "Test": "T0825aInstaller_Ui"
+      },
+      {
+        "Nr": "IB-14",
+        "Name": "KI schreibt Neuerungen, ändert nichts anderes",
+        "State": "umgesetzt",
+        "Test": "T0825aInstaller_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-INSTALLER-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Programmordner wählen (Programm)",
+      "Beispielprogramm nehmen (Programm)",
+      "Symbol wählen (Programm)",
+      "Ordner neu einlesen (Programm)",
+      "Datei weglassen oder aufnehmen (Programm)",
+      "Prüfen (Setup)",
+      "Setup bauen (Setup)",
+      "Projekt vertrauen (Setup)",
+      "Programm (Ansehen)",
+      "Dateien (Ansehen)",
+      "Installation (Ansehen)",
+      "Prüfung (Ansehen)",
+      "Setup (Ansehen)",
+      "Setup (EXE) (Exportieren)",
+      "Portables Programm (ZIP) (Exportieren)",
+      "Inno-Setup-Projekt (ZIP) (Exportieren)",
+      "Update-Dateien (ZIP) (Exportieren)",
+      "Prüfsummen (TXT) (Exportieren)"
+    ],
+    "Formats": [
+      ".exe",
+      ".tdoc",
+      ".txt",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/installer-inno-velopack.md",
+    "ReaSummary": "Vorbild-Analyse Installer bauen: Inno Setup, Advanced Installer, Velopack (Clean-Room)",
+    "Ui": [
+      "Programmordner, Dateien, Installation, Prüfung und Setup in fünf Schritten (wie Inno Setup, Advanced Installer, Velopack)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Installer bauen"
+    ],
+    "Tests": [
+      "T-0825a (STUDIO-INSTALLER-01) ECHT: lokale KI (Ollama) schreibt Neuerungen (nur mit TRENDO_T0825A_ECHT)",
+      "T-0825a Kinderprofil: In allen vier Studios baut, startet und exportiert ein Kind kein Programm und vertraut keinem fremden Projekt; Entwerfen geht",
+      "T-0825a STUDIO-INSTALLER-01 Angaben per Klick: Kennung folgt dem Namen, bis man sie selbst setzt; PNG wird ein Symbol in sieben Größen; Getipptes überlebt den Ansichtswechsel; ein Befund springt zur Datei; Laufwerk und Benutzerordner sind kein Programmordner",
+      "T-0825a STUDIO-INSTALLER-01 Auftrag: aus vier Angaben wird ein Inno-Setup-Skript; Pfade, Klammern und falsche Versionen werden abgelehnt",
+      "T-0825a STUDIO-INSTALLER-01 Claude baut: Beispiel nehmen, Angaben ändern, prüfen, bauen, speichern, exportieren ohne Karte; sieht nur den Ordnernamen; Ordner, Symbol und Lizenz bleiben bei der Person",
+      "T-0825a STUDIO-INSTALLER-01 ECHT: Beispiel nehmen, prüfen, Setup bauen, alle Exporte nacheinander, jede Datei bleibt, kein Benutzerpfad; Verlassen springt nicht zurück; nach einer Änderung gilt das Setup nicht mehr als fertig; Abbrechen endet",
+      "T-0825a STUDIO-INSTALLER-01 Fremdes Setup: Öffnen liest den genannten Ordner nicht, Prüfen, Bauen und Exporte sind gesperrt, Claude kann weder vertrauen noch den Ordner setzen",
+      "T-0825a STUDIO-INSTALLER-01 KI „neuerungen.schreiben“: Vorschau ändert nichts, Ja ist ein Schritt, Rückgängig; ältere Neuerungen bleiben; alles andere ist gesperrt; die KI sieht weder Pfad noch Symbol",
+      "T-0825a STUDIO-INSTALLER-01 Menüleiste: Knopfleiste aus → Ordner, Symbol, Dateien, Prüfen und alle Ansichten über das Menü; der goldene Hauptschritt ist der nächste Schritt; keine Ansicht ist überladen"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825a/logs/ergebnis.txt; Lauf: 8 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.142 (Stand e5a2e2d)",
+    "Shell": true,
+    "WarmMs": 11,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "kommandozeile-programm",
+    "Name": "Kommandozeilen-Programme",
+    "Studio": "STUDIO-CLI-01",
+    "StudioName": "Kommandozeilen-Programme",
+    "Area": "Entwickeln",
+    "Type": [
+      "Befehlsbaum, Angaben, Bausteine, Probelauf mit Exitcode, Testfälle und Code in drei Sprachen (wie Click, Typer, clap)"
+    ],
+    "Functions": [
+      {
+        "Nr": "KB-01",
+        "Name": "Befehle und Unterbefehle als Baum",
+        "State": "umgesetzt",
+        "Test": "T0825a_Konsole, T0825aKonsole_Ui"
+      },
+      {
+        "Nr": "KB-02",
+        "Name": "Angaben, Optionen, Schalter und Zähler mit Typ, Vorgabe, Grenzen, Auswahl und Umgebungsvariable",
+        "State": "umgesetzt",
+        "Test": "T0825a_Konsole"
+      },
+      {
+        "Nr": "KB-03",
+        "Name": "Bausteine: rechnen, ausgeben, Textdatei lesen und schreiben, filtern, sortieren, abbrechen, je mit Bedingung",
+        "State": "umgesetzt",
+        "Test": "T0825a_Konsole"
+      },
+      {
+        "Nr": "KB-04",
+        "Name": "Formeln mit Funktionen, ohne Programmcode",
+        "State": "umgesetzt",
+        "Test": "T0825a_Konsole"
+      },
+      {
+        "Nr": "KB-05",
+        "Name": "Hilfe, Version, Exitcodes und Vorschläge bei Tippfehlern",
+        "State": "umgesetzt",
+        "Test": "T0825a_Konsole"
+      },
+      {
+        "Nr": "KB-06",
+        "Name": "Geheimes nur über Umgebungsvariablen",
+        "State": "umgesetzt",
+        "Test": "T0825a_Konsole"
+      },
+      {
+        "Nr": "KB-07",
+        "Name": "Sofort-Probe ohne Bauen im Übungsordner",
+        "State": "umgesetzt",
+        "Test": "T0825a_Konsole"
+      },
+      {
+        "Nr": "KB-08",
+        "Name": "Bauen und starten mit Ausgabe, Fehlerkanal, Exitcode, Zeitlimit und Abbruch; startet Claude oder eine KI, gehen nur Dateien im Übungsordner",
+        "State": "umgesetzt",
+        "Test": "T0825a_Konsole, T0825a_Sicherheit, T0825aKonsole_Ui"
+      },
+      {
+        "Nr": "KB-09",
+        "Name": "Gespeicherte Testfälle mit Eingabedateien, auch in allen Sprachen",
+        "State": "umgesetzt",
+        "Test": "T0825aKonsole_Ui"
+      },
+      {
+        "Nr": "KB-10",
+        "Name": "Code in C#, Python und Rust mit gleichem Verhalten",
+        "State": "umgesetzt",
+        "Test": "T0825a_Konsole"
+      },
+      {
+        "Nr": "KB-11",
+        "Name": "Tab-Vervollständigung für PowerShell und Bash",
+        "State": "umgesetzt",
+        "Test": "T0825a_Konsole"
+      },
+      {
+        "Nr": "KB-12",
+        "Name": "Fertiges Programm, Projekt je Sprache und Anleitung als Datei",
+        "State": "umgesetzt",
+        "Test": "T0825aKonsole_Ui"
+      },
+      {
+        "Nr": "KB-13",
+        "Name": "Fremde Projekte: Öffnen startet nichts, Bauen erst nach dem Ja der Person",
+        "State": "umgesetzt",
+        "Test": "T0825aKonsole_Ui"
+      },
+      {
+        "Nr": "KB-14",
+        "Name": "KI legt einen neuen Befehl an, ändert nichts Vorhandenes",
+        "State": "umgesetzt",
+        "Test": "T0825aKonsole_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-CLI-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Befehl anlegen (Befehle)",
+      "Unterbefehl anlegen (Befehle)",
+      "Angabe anlegen (Befehle)",
+      "Option anlegen (Befehle)",
+      "Schalter anlegen (Befehle)",
+      "Angabe entfernen (Befehle)",
+      "Befehl entfernen (Befehle)",
+      "Baustein anlegen (Bausteine)",
+      "Baustein nach oben (Bausteine)",
+      "Baustein nach unten (Bausteine)",
+      "Baustein entfernen (Bausteine)",
+      "Prüfen (Ausprobieren)",
+      "Sofort ausprobieren (Ausprobieren)",
+      "Bauen und starten (Ausprobieren)",
+      "Übungsordner leeren (Ausprobieren)",
+      "Projekt vertrauen (Ausprobieren)",
+      "Aufruf als Testfall merken (Testfälle)",
+      "Testfälle prüfen (Testfälle)",
+      "Gebaut prüfen (Testfälle)",
+      "In allen Sprachen prüfen (Testfälle)",
+      "Heutiges Ergebnis übernehmen (Testfälle)",
+      "Testfall entfernen (Testfälle)",
+      "Befehle (Ansehen)",
+      "Probelauf (Ansehen)",
+      "Testfälle (Ansehen)",
+      "Code (Ansehen)",
+      "Fertiges Programm (ZIP) (Exportieren)",
+      "Projekt in C# (ZIP) (Exportieren)",
+      "Projekt in Python (ZIP) (Exportieren)",
+      "Projekt in Rust (ZIP) (Exportieren)",
+      "Anleitung (Markdown) (Exportieren)",
+      "Tab-Vervollständigung PowerShell (PS1) (Exportieren)",
+      "Tab-Vervollständigung Bash (SH) (Exportieren)"
+    ],
+    "Formats": [
+      ".md",
+      ".ps1",
+      ".sh",
+      ".tdoc",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/konsole-click-typer-clap.md",
+    "ReaSummary": "Vorbild-Analyse Kommandozeilen-Programme: Click, Typer, clap (Clean-Room)",
+    "Ui": [
+      "Befehlsbaum, Angaben, Bausteine, Probelauf mit Exitcode, Testfälle und Code in drei Sprachen (wie Click, Typer, clap)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Kommandozeilen-Programme"
+    ],
+    "Tests": [
+      "T-0825a (STUDIO-CLI-01) ECHT: lokale KI (Ollama) legt einen Befehl an (nur mit TRENDO_T0825A_ECHT)",
+      "T-0825a Fremdes Projekt: Öffnen baut und startet nichts, „Bauen und starten“ und der Programm-Export sind gesperrt, Claude kann nicht vertrauen; nach dem Ja der Person läuft es; eigene Projekte gelten nach dem Wiederöffnen weiter als eigene",
+      "T-0825a Kinderprofil: In allen vier Studios baut, startet und exportiert ein Kind kein Programm und vertraut keinem fremden Projekt; Entwerfen geht",
+      "T-0825a STUDIO-CLI-01 Auftrag: Formel wird eine Python-Datei, die allein läuft und richtig rechnet; falsche Namen und Formeln werden abgelehnt",
+      "T-0825a STUDIO-CLI-01 Bauen per Klick: erster Schritt, Namen, Angabe mit Grenzen, Rechnung und Text; Getipptes überlebt den Ansichtswechsel; ein Fehler springt an seine Stelle; Probelauf zeigt Ausgabe, Fehlerkanal und Exitcode",
+      "T-0825a STUDIO-CLI-01 Claude baut: Befehl anlegen, ändern, ausprobieren, testen, speichern, exportieren ohne Karte; alles rückgängig zu machen; Antworten ohne vollen Pfad; Dateien außerhalb des Übungsordners startet Claude nicht",
+      "T-0825a STUDIO-CLI-01 Dateien: alle Exporte nacheinander, jede Datei bleibt, kein Benutzerpfad; das fertige Programm aus dem ZIP läuft",
+      "T-0825a STUDIO-CLI-01 ECHT gebaut: derselbe Aufruf läuft in C#, Python und Rust mit gleichem Ergebnis, alle Testfälle stimmen in allen Sprachen, ein geänderter Testfall fällt auf; Verlassen der Seite springt nicht zurück; Abbrechen endet sofort",
+      "T-0825a STUDIO-CLI-01 KI „befehl.anlegen“: Vorschau ändert nichts, Ja ist ein Schritt, Rückgängig; Namen mit Umlaut, Großschreibung und Klammern ergeben denselben laufenden Befehl",
+      "T-0825a STUDIO-CLI-01 KI-Grenzen: nur ein neuer Befehl, Vorhandenes bleibt; doppelte Namen, unbekannte Werte und fehlende Ausgabe werden abgelehnt; die Vorschläge haben genug Wörter",
+      "T-0825a STUDIO-CLI-01 Menüleiste: Knopfleiste aus → Befehle, Angaben, Bausteine, Probe, Testfälle und alle Ansichten über das Menü; der goldene Hauptschritt ist der nächste Schritt",
+      "T-0825a Sicherheit: Eigen ist nur, was in Trendo neu entstand. Fremder Inhalt bleibt fremd nach Abkoppeln, Neuladen, Übernehmen, alter Version, Einfügen und Wiederholen; Rückgängig zum eigenen Stand gilt wieder; ein fremdes Dokument mit „help“ führt beim Öffnen nichts aus",
+      "T-0825a Sicherheit: Vorher, Nachher, Behalten, KI-Vorschau und Claudes Arbeitsdatei machen aus fremdem Inhalt kein eigenes Projekt"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825a/logs/ergebnis.txt; Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.142 (Stand e5a2e2d)",
+    "Shell": true,
+    "WarmMs": 11,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "addon-programm",
+    "Name": "Plugins & Add-ons bauen",
+    "Studio": "STUDIO-ADDON-01",
+    "StudioName": "Plugins & Add-ons bauen",
+    "Area": "Entwickeln",
+    "Type": [
+      "Programm und Angaben, Befehle aus Bausteinen, Einstellungen, Code und echte Probe (wie Yeoman, Blender Extensions)"
+    ],
+    "Functions": [
+      {
+        "Nr": "AD-01",
+        "Name": "Add-ons für Blender, Godot, VS Code und Obsidian, je eine fertige Vorlage",
+        "State": "umgesetzt",
+        "Test": "T0825a_Addon, T0825aAddon_Ui"
+      },
+      {
+        "Nr": "AD-02",
+        "Name": "Befehle aus je vier Bausteinen, die wirklich etwas tun",
+        "State": "umgesetzt",
+        "Test": "T0825a_Addon"
+      },
+      {
+        "Nr": "AD-03",
+        "Name": "Eigener Code je Befehl in Python, GDScript oder JavaScript",
+        "State": "umgesetzt",
+        "Test": "T0825a_Addon, T0825aAddon_Ui"
+      },
+      {
+        "Nr": "AD-04",
+        "Name": "Einstellungen mit Text, Zahl, Schalter und Auswahl, nutzbar als {name}",
+        "State": "umgesetzt",
+        "Test": "T0825a_Addon, T0825aAddon_Ui"
+      },
+      {
+        "Nr": "AD-05",
+        "Name": "Knopf in Seitenleiste, Dock, Rechtsklick-Menü oder Symbolleiste",
+        "State": "umgesetzt",
+        "Test": "T0825a_Addon"
+      },
+      {
+        "Nr": "AD-06",
+        "Name": "Tastenkürzel, doppelte werden gefunden",
+        "State": "umgesetzt",
+        "Test": "T0825a_Addon"
+      },
+      {
+        "Nr": "AD-07",
+        "Name": "Angaben nach den Regeln des Programms, mit Quelle und Datum",
+        "State": "umgesetzt",
+        "Test": "T0825a_Addon"
+      },
+      {
+        "Nr": "AD-08",
+        "Name": "Versionsbereich",
+        "State": "umgesetzt",
+        "Test": "T0825a_Addon"
+      },
+      {
+        "Nr": "AD-09",
+        "Name": "Echte Probe in einem eigenen Fenster mit leerem Profil",
+        "State": "umgesetzt",
+        "Test": "T0825a_Addon"
+      },
+      {
+        "Nr": "AD-10",
+        "Name": "Fehler im eigenen Code springt zur Zeile",
+        "State": "umgesetzt",
+        "Test": "T0825a_Addon, T0825aAddon_Ui"
+      },
+      {
+        "Nr": "AD-11",
+        "Name": "Installierbares Paket, Quelltext und Anleitung",
+        "State": "umgesetzt",
+        "Test": "T0825aAddon_Ui"
+      },
+      {
+        "Nr": "AD-12",
+        "Name": "Programm wechseln, passende Befehle bleiben",
+        "State": "umgesetzt",
+        "Test": "T0825a_Addon, T0825aAddon_Ui"
+      },
+      {
+        "Nr": "AD-13",
+        "Name": "Fremde Add-ons und eigener Code starten nie von selbst",
+        "State": "umgesetzt",
+        "Test": "T0825aAddon_Ui"
+      },
+      {
+        "Nr": "AD-14",
+        "Name": "KI legt Befehle aus Bausteinen an, ändert nichts anderes",
+        "State": "umgesetzt",
+        "Test": "T0825aAddon_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-ADDON-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Befehl dazu (Add-on)",
+      "Eigener Code dazu (Add-on)",
+      "Befehl entfernen (Add-on)",
+      "Einstellung dazu (Add-on)",
+      "Einstellung entfernen (Add-on)",
+      "Echt ausprobieren (Prüfen)",
+      "Projekt vertrauen (Prüfen)",
+      "Add-on (Ansehen)",
+      "Befehle (Ansehen)",
+      "Einstellungen (Ansehen)",
+      "Code (Ansehen)",
+      "Prüfen (Ansehen)",
+      "Fertiges Paket (ZIP) (Exportieren)",
+      "Paket für VS Code (VSIX) (Exportieren)",
+      "Quelltext (ZIP) (Exportieren)",
+      "Anleitung (Markdown) (Exportieren)"
+    ],
+    "Formats": [
+      ".md",
+      ".tdoc",
+      ".vsix",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/addon-yeoman-blender.md",
+    "ReaSummary": "Vorbild-Analyse Plugins & Add-ons bauen: Yeoman, Blender Extensions (Clean-Room)",
+    "Ui": [
+      "Programm und Angaben, Befehle aus Bausteinen, Einstellungen, Code und echte Probe (wie Yeoman, Blender Extensions)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Plugins & Add-ons bauen"
+    ],
+    "Tests": [
+      "T-0825a (STUDIO-ADDON-01) ECHT: lokale KI (Ollama) legt Befehle an (nur mit TRENDO_T0825A_ECHT)",
+      "T-0825a Kinderprofil: In allen vier Studios baut, startet und exportiert ein Kind kein Programm und vertraut keinem fremden Projekt; Entwerfen geht",
+      "T-0825a STUDIO-ADDON-01 Auftrag: aus Name und Rasterweite wird ein Godot-Skript; falsche Angaben werden abgelehnt",
+      "T-0825a STUDIO-ADDON-01 Bearbeiten per Klick: Kennung folgt dem Namen, Programmwechsel nennt Verlorenes und Rückgängig holt es zurück, Baustein, Werte, Einstellung als {wert}, getippter Code bleibt, Befund springt zur Stelle",
+      "T-0825a STUDIO-ADDON-01 Claude baut: Befehl anlegen, Angaben ändern, ausprobieren, speichern, exportieren ohne Karte; mit eigenem Code startet die Probe über Befehl und Knopf nur die Person; Lizenz und Autor bleiben",
+      "T-0825a STUDIO-ADDON-01 ECHT Blender: Paket im eigenen Fenster mit eigenem Profil installiert, Boden, Treppe, Reihe und Nummern stimmen, boshafte Namen schaden nicht, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT)",
+      "T-0825a STUDIO-ADDON-01 ECHT Godot: Add-on im eigenen Editorfenster eingeschaltet, Raster, Reihe, Nummern und Zählen stimmen, eigener Code läuft (nur mit TRENDO_T0825A_ECHT)",
+      "T-0825a STUDIO-ADDON-01 ECHT VS Code: VSIX in ein eigenes Profil installiert, Einfügen, Sortieren, Schreibweise und Zählen stimmen, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT)",
+      "T-0825a STUDIO-ADDON-01 Fremdes Add-on: Öffnen startet nichts, der eigene Code ist lesbar, Probe und Exporte sind gesperrt, Claude kann nicht vertrauen",
+      "T-0825a STUDIO-ADDON-01 KI „befehle.anlegen“: Vorschau ändert nichts, Ja ist ein Schritt, Rückgängig; nur Bausteine des gewählten Programms, nie eigener Code, alles andere ist gesperrt",
+      "T-0825a STUDIO-ADDON-01 Menüleiste: Knopfleiste aus → Befehl, eigener Code, Einstellung, Entfernen, Probe und alle Ansichten über das Menü, für jedes Programm ruhig; der goldene Hauptschritt ist der nächste Schritt",
+      "T-0825a STUDIO-ADDON-01 Obsidian: jeder Befehl läuft in Node gegen die nachgebaute Schnittstelle, auch mit boshaften Namen und Texten; eigener Code meldet Befehl und Zeile",
+      "T-0825a STUDIO-ADDON-01 Pakete: Aufbau je Programm, gültiges JSON und XML, boshafte Namen bleiben Text (Python, JavaScript und TOML echt gelesen)",
+      "T-0825a STUDIO-ADDON-01 Probe und Exporte: Obsidian-Add-on läuft in Node, Fehler im eigenen Code springt zur Zeile, nach einer Änderung gilt die Probe nicht mehr, alle Exporte nacheinander bleiben, kein Benutzerpfad; unpassendes Paket wird abgelehnt",
+      "T-0825a STUDIO-ADDON-01 Regeln: jede Vorlage ist sauber; falsche Version, Kennung, Beschreibung, Taste, Zahl, Auswahl, Webseite und doppelte Taste werden gefunden; Passwort-Einstellung warnt; Wechsel des Programms behält Passendes"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825a/logs/ergebnis.txt; Lauf: 11 bestanden · 4 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.142 (Stand e5a2e2d)",
+    "Shell": true,
+    "WarmMs": 14,
+    "WindowsOnly": []
   }
 ]

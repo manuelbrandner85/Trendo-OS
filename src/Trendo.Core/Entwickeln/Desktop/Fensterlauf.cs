@@ -10,7 +10,6 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
@@ -123,6 +122,10 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
     public Dictionary<string, string> MenueText { get; } = [];
     /// <summary>Gesetzt in einer Vorschau: Meldungen gehen hierhin, es öffnen sich keine Fenster und keine Dateien.</summary>
     public Action<string, string>? Vorschau { get; set; }
+    /// <summary>Dateidialoge. Nur das fertige Programm hat welche (Dialoge.cs).</summary>
+    public Func<Window, string[], Task<string?>>? BildWahl { get; set; }
+    public Func<Window, Task<Stream?>>? TextWahl { get; set; }
+    public Func<Window, string, Task<Stream?>>? Ablage { get; set; }
 
     public Flaeche Neu(string id, string titel, double b, double h, double minB, double minH) => Fenster[id] = new Flaeche(this, id, titel, b, h, minB, minH);
 
@@ -320,9 +323,7 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
     async Task<bool> BildOeffnen(string id)
     {
         if (Vorschau is not null) { Vorschau("meldung", "Bilder öffnen geht im gestarteten Programm."); return false; }
-        if (Vorn() is not { } w) return false;
-        var f = await w.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Bild öffnen", FileTypeFilter = [new FilePickerFileType("Bilder") { Patterns = [.. BildArten.Select(e => "*" + e)] }] });
-        if (f.Count == 0 || f[0].TryGetLocalPath() is not { } pfad) return false;
+        if (Vorn() is not { } w || BildWahl is null || await BildWahl(w, BildArten) is not { } pfad) return false;
         BildZeigen(id, pfad);
         return true;
     }
@@ -364,10 +365,9 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
     async Task<bool> DateiOeffnen(string id)
     {
         if (Vorschau is not null) { Vorschau("meldung", "Dateien öffnen geht im gestarteten Programm."); return false; }
-        if (Vorn() is not { } w) return false;
-        var f = await w.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Textdatei öffnen", FileTypeFilter = [FilePickerFileTypes.TextPlain, FilePickerFileTypes.All] });
-        if (f.Count == 0) return false;
-        await using var s = await f[0].OpenReadAsync();
+        if (Vorn() is not { } w || TextWahl is null) return false;
+        await using var s = await TextWahl(w);
+        if (s is null) return false;
         using var r = new StreamReader(s);
         var puffer = new char[Kern.MaxText + 1];
         var n = await r.ReadBlockAsync(puffer);
@@ -381,11 +381,10 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
     async Task<bool> DateiSichern(string id, string vorschlag)
     {
         if (Vorschau is not null) { Vorschau("meldung", "Dateien speichern geht im gestarteten Programm."); return false; }
-        if (Vorn() is not { } w) return false;
-        var f = await w.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = "Speichern unter", SuggestedFileName = vorschlag.Length > 0 ? vorschlag : name, DefaultExtension = "txt", FileTypeChoices = [FilePickerFileTypes.TextPlain], ShowOverwritePrompt = true });
-        if (f is null) return false;
+        if (Vorn() is not { } w || Ablage is null) return false;
+        await using var s = await Ablage(w, vorschlag.Length > 0 ? vorschlag : name);
+        if (s is null) return false;
         var inhalt = _listen.TryGetValue(id, out var l) ? string.Join(Environment.NewLine, l) : Wert(id) ?? "";
-        await using var s = await f.OpenWriteAsync();
         if (s.CanSeek) s.SetLength(0);
         await using var t = new StreamWriter(s);
         await t.WriteAsync(inhalt);
