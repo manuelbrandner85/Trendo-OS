@@ -131,6 +131,7 @@ public static class StudioIcons
         ["STUDIO-GARDEN-01"] = new("garden-sprout", "F0 M11,21V13C6.5,13 4,10.5 4,6C8,6 10.6,7.8 11.6,10.8C12.4,6.6 15.2,4 20,4C20,9.2 17.5,12 13,12.2V21ZM3,20H21V22H3Z", "#BBF7D0", "#15803D"), // T-0823c eigenes Symbol: Keimling
         ["STUDIO-RENOVATE-01"] = new("paint-roller-own", "F0 M4,3H18V5H21V12H13V14H14V22H10V14H11V10H19V7H18V9H4ZM6,5V7H16V5Z", "#FED7AA", "#C2410C"), // T-0823c eigenes Symbol: Farbrolle
         ["STUDIO-MATERIAL-01"] = new("material-layers-own", "F0 M12,2L22,7.5L12,13L2,7.5ZM12,4.3L6.2,7.5L12,10.7L17.8,7.5ZM4.3,10.6L12,14.8L19.7,10.6L22,11.9L12,17.4L2,11.9ZM4.3,15L12,19.2L19.7,15L22,16.3L12,21.8L2,16.3Z", "#FDE68A", "#92400E"), // T-0824b
+        ["STUDIO-CHARACTER-01"] = new("figure-walk-own", "F0 M13.5,1.6A2,2 0 1 1 13.5,5.6A2,2 0 1 1 13.5,1.6ZM10.2,6.6L14.1,7.2L15.6,10.4L18.6,11.6L17.9,13.4L14.2,12L13.4,10.6L12.6,14L15.4,16.7L16.4,22.3L14.4,22.6L13.4,17.8L10.6,15.4L9.4,18.6L5.6,22.4L4.2,21L7.5,17.5L9.6,9.4L7.9,10.4L7.4,13.6L5.4,13.3L6.1,9.2Z", "#C7D2FE", "#3730A3"), // T-0824b
     };
 
     /// <summary>Bereiche der Seitenleiste (Schlüssel area-…) → Symbol.</summary>

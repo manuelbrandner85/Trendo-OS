@@ -64,6 +64,7 @@ public static class PromptActions
             new PinplanAdapter(), new HolzStuecklisteAdapter(), // T-0823b
             new GartenBedarfAdapter(), new RenovierenFarbeAdapter(), // T-0823c
             new MaterialKartenAdapter(), // T-0824b
+            new FigurBewegungAdapter(), // T-0824b
             ..SystemActions.Create()
         ];
 }

@@ -217,7 +217,7 @@ public partial class MainWindow
         Exports =
         [
             MtExport("png", "Alle Karten (PNG im ZIP)", ".zip", MaterialAusgabe.PngSatz), MtExport("glb", "GLB mit Material", ".glb", MaterialAusgabe.Glb), MtExport("unreal", "Für Unreal (ORM, DirectX)", ".zip", MaterialAusgabe.Unreal), MtExport("godot", "Für Godot 4", ".zip", MaterialAusgabe.Godot),
-            new("blend", "Für Blender (.blend)", ".blend", (d, f) => MtBlendExport(d, f).GetAwaiter().GetResult()) { WriteAsync = MtBlendExport }, new("bild", "Fotoreales Bild (PNG)", ".png", MtFotoExport),
+            new("blend", "Für Blender (.blend)", ".blend", (d, f) => Task.Run(() => MtBlendExport(d, f)).GetAwaiter().GetResult()) { WriteAsync = MtBlendExport }, new("bild", "Fotoreales Bild (PNG)", ".png", MtFotoExport),
         ],
         KiActions = [MtKi], KiCheck = MtKiCheck, KiView = MtKiView, KiLocked = ["name", "cm", "saat", "px", "quelle", "ebenen", "foto", "bilder", "reliefMm", "herkunft", "vorschau", "modell", "modellCm"],
         KiHint = "Mit „schicht.anlegen“ fügst du GENAU EINE Schicht hinzu. art ist eine von: " + string.Join(", ", MaterialKern.Arten.Select(a => $"{a.Id} ({a.Name})")) + ". farbe ist optional und immer #RRGGBB. Das ist der einzige Schritt.",
@@ -244,7 +244,7 @@ public partial class MainWindow
     /// <summary>Regler 0 … 1: ändert das Dokument erst beim Loslassen oder nach einer Taste, also ein Rückgängig-Schritt.</summary>
     Control MtRegler(string key, string name, string label, double wert, double min, double max, Action<double> setzen, Func<double, string>? text = null)
     {
-        text ??= v => v.ToString("0.00", CultureInfo.GetCultureInfo("de-DE")); var t = new TextBlock { Text = $"{label}: {text(wert)}", Foreground = Text, FontSize = Schrift.Text }; var s = new Slider { Name = name, Minimum = min, Maximum = max, Value = wert, Width = 190, SmallChange = (max - min) / 100, LargeChange = (max - min) / 10 }; AutomationProperties.SetName(s, label); var stand = wert;
+        text ??= v => v.ToString("0.00", CultureInfo.GetCultureInfo("de-DE")); var t = new TextBlock { Text = $"{label}: {text(wert)}", Foreground = Text, FontSize = Schrift.Text }; var s = new Slider { Name = name, Minimum = min, Maximum = max, Value = wert, Width = 190, HorizontalAlignment = HorizontalAlignment.Left, SmallChange = (max - min) / 100, LargeChange = (max - min) / 10 }; AutomationProperties.SetName(s, label); var stand = wert;
         void Fertig() { if (Math.Abs(s.Value - stand) < 1e-9) return; stand = s.Value; ProgramRun(key, () => setzen(Math.Round(s.Value, 3))); }
         s.PropertyChanged += (_, e) => { if (e.Property == Slider.ValueProperty) t.Text = $"{label}: {text(s.Value)}"; }; s.AddHandler(PointerReleasedEvent, (_, _) => Fertig(), Avalonia.Interactivity.RoutingStrategies.Tunnel | Avalonia.Interactivity.RoutingStrategies.Bubble, true); s.KeyUp += (_, _) => Fertig(); s.LostFocus += (_, _) => Fertig();
         return new StackPanel { Margin = new Thickness(0, 0, Raster.A12, 0), Children = { t, s } };

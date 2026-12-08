@@ -1753,6 +1753,20 @@ public static class StudioKnowledgeBase
             ["Karten aus Fotos sind geschätzt", "Eingebaute Vorschau ist eine Näherung, fotoreal rechnet Blender", "Herkunft und Lizenz eigener Bilder trägt die Person ein"],
             ["STUDIO-12", "STUDIO-11"],
             true),
+        ["STUDIO-CHARACTER-01"] = new("STUDIO-CHARACTER-01", // T-0824b
+            "Figuren mit Skelett wie in Cascadeur und Mixamo: GLB laden (FBX und DAE über assimp), Skelett erkennen und prüfen, Hände und Füße ziehen mit Gelenkgrenzen und Schwerpunkt, Zeitleiste mit Schlüsselbildern und Kurven; Stehen, Gehen, Laufen, Sitzen und Springen gerechnet für die Maße der Figur; BVH und GLB-Bewegungen übertragen, überblenden, am Platz oder mit Vorwärtsweg; Ausgabe für Blender, Unreal und Godot.",
+            [
+                T("bewegung", "Bewegung anlegen", "Die KI legt genau eine Bewegung an", "Füg eine Bewegung hinzu: ", ["bewegung", "gehen", "laufen", "sitzen", "springen", "stehen"], "Bewegung"),
+                T("figur", "Figur mit Bewegung", "Beispielfigur als GLB ohne Studio", "Mach eine Figur mit Bewegung: ", ["figur", "charakter", "animation"]),
+            ],
+            [],
+            ["Figur (GLB, FBX, DAE)", "Bewegung (BVH, GLB, FBX)"],
+            ["GLB mit Bewegungen", "Unreal", "Godot 4", "Blender", "Bild aus Blender"],
+            [".tdoc", ".glb", ".zip", ".blend", ".png"],
+            ["Figur laden und prüfen → Bewegung hinzufügen → Messung ansehen → Haltung anpassen → Ablauf mit Übergängen → für Blender, Unreal oder Godot ausgeben"],
+            ["Braucht ein vorhandenes menschliches Skelett, kein automatisches Rigging", "Keine Gesichter, kein Stoff, keine Haare", "Mixamo-Figuren nur im fertigen Spiel über „Spiele bauen“"],
+            ["STUDIO-11", "STUDIO-12"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

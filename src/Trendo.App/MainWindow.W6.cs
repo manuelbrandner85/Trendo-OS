@@ -80,6 +80,7 @@ public partial class MainWindow
         InitMikrocontroller(); InitHolzbau(); // T-0823b: Technik – Mikrocontroller, Werkstatt & Holzbau
         InitGarten(); InitRenovieren(); // T-0823c: Technik – Garten planen, Renovieren & Material
         InitMaterialien(); // T-0824b: 3D & Spiele – Materialien & Texturen
+        InitFiguren(); // T-0824b: 3D & Spiele – Figuren & Animation
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

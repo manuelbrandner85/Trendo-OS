@@ -2630,3 +2630,14 @@ material-programm (Dokument): prog-export-unreal
 material-programm (Dokument): prog-level-einfach
 material-programm (Dokument): prog-level-erweitert
 material-programm (Dokument): prog-level-profi
+figuren-programm: prog-level-einfach
+figuren-programm: prog-level-erweitert
+figuren-programm: prog-level-profi
+figuren-programm (Dokument): fg-e-herkunft
+figuren-programm (Dokument): fg-e-name
+figuren-programm (Dokument): prog-export-bild
+figuren-programm (Dokument): prog-export-blend
+figuren-programm (Dokument): prog-export-godot
+figuren-programm (Dokument): prog-level-einfach
+figuren-programm (Dokument): prog-level-erweitert
+figuren-programm (Dokument): prog-level-profi

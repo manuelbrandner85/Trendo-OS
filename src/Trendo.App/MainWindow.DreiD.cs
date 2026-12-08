@@ -91,4 +91,28 @@ public partial class MainWindow
         if (name.Length == 0 || name != Path.GetFileName(name) || name.Contains("..")) throw new InvalidDataException("Der Dateiname ist ungültig.");
         var f = Path.Combine(_core.DataRoot, "programme", "dreid", name); return File.Exists(f) ? f : throw new FileNotFoundException("Die eingelesene Datei ist auf diesem PC nicht vorhanden. Lies sie noch einmal ein.");
     }
+
+    /// <summary>Rohbild einer GLB-Datei als Textur (mit Deckung), höchstens 2048 Bildpunkte je Kante.</summary>
+    static Textur? DdTextur(byte[] bytes)
+    {
+        using var codec = SKCodec.Create(new MemoryStream(bytes)); if (codec is null) return null; int w = codec.Info.Width, h = codec.Info.Height; if (w < 1 || h < 1 || (long)w * h > 70_000_000 || w > 16384 || h > 16384) return null;
+        using var roh = new SKBitmap(new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Unpremul)); if (codec.GetPixels(roh.Info, roh.GetPixels()) != SKCodecResult.Success) return null; var f = Math.Min(1.0, 2048.0 / Math.Max(w, h)); using var klein = f < 1 ? roh.Resize(new SKImageInfo(Math.Max(1, (int)(w * f)), Math.Max(1, (int)(h * f)), SKColorType.Rgba8888, SKAlphaType.Unpremul), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear)) : null;
+        var b = klein ?? roh; var px = new byte[b.Width * b.Height * 4]; for (var y = 0; y < b.Height; y++) b.GetPixelSpan().Slice(y * b.RowBytes, b.Width * 4).CopyTo(px.AsSpan(y * b.Width * 4)); return new(b.Width, b.Height, px);
+    }
+
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, List<Netz3>> _ddMoebel = new();
+    /// <summary>Ein mitgeliefertes Möbelstück als Netze (Meter, Y oben, Vorderseite +Z).</summary>
+    List<Netz3> DdMoebel(string name) => _ddMoebel.GetOrAdd(name, n =>
+    {
+        using var s = AssetLoader.Open(new Uri($"avares://TrendoOS/Assets/moebel/{n}.glb")); using var m = new MemoryStream(); s.CopyTo(m); return DdNetze(new GlbDatei(m.ToArray()));
+    });
+    static List<Netz3> DdNetze(GlbDatei g)
+    {
+        var w = g.Welt(); var bild = g.Bilder.Select(DdTextur).ToArray(); return [.. g.Teile.Where(t => t.Haut < 0).Select(t => { var q = t.Material >= 0 ? g.Stoffe[t.Material] : new("", new(.6f), .7f, 0, 0, -1); return new Netz3 { Name = t.Name, P = [.. t.P.Select(p => System.Numerics.Vector3.Transform(p, w[t.Knoten]))], N = [.. t.N.Select(p => System.Numerics.Vector3.Normalize(System.Numerics.Vector3.TransformNormal(p, w[t.Knoten])))], Uv = t.Uv, I = t.I, A = new(q.Farbe, q.Bild >= 0 && q.Bild < bild.Length ? bild[q.Bild] : null, q.Schnitt, Math.Clamp(q.Rau, .15f, 1), q.Metall) }; })];
+    }
+    /// <summary>RGB-Bild ohne Umweg über PNG, für laufende Ansichten.</summary>
+    static WriteableBitmap DdSchnell(int w, int h, byte[] rgb)
+    {
+        var b = new WriteableBitmap(new Avalonia.PixelSize(w, h), new Avalonia.Vector(96, 96), PixelFormat.Rgba8888, AlphaFormat.Opaque); using var l = b.Lock(); var z = new byte[w * 4]; for (var y = 0; y < h; y++) { for (int x = 0, q = y * w * 3; x < w; x++, q += 3) { z[x * 4] = rgb[q]; z[x * 4 + 1] = rgb[q + 1]; z[x * 4 + 2] = rgb[q + 2]; z[x * 4 + 3] = 255; } System.Runtime.InteropServices.Marshal.Copy(z, 0, l.Address + y * l.RowBytes, z.Length); } return b;
+    }
 }

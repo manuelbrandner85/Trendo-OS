@@ -416,6 +416,9 @@ public static class StudioTeams
         T("STUDIO-MATERIAL-01", "Material-Team", // T-0824b
             R("mat-kuenstler", "Material-Künstlerin", "legt passende Schichten an", "nur Arten aus der Liste, Vorhandenes bleibt", true),
             R("mat-pruefer", "Karten-Prüfer", "erklärt Naht, Farbbereich, Rauheit und Metall", "Werte aus der Prüfung, Fotokarten gelten als geschätzt")),
+        T("STUDIO-CHARACTER-01", "Animations-Team", // T-0824b
+            R("fig-animation", "Animatorin", "legt passende Bewegungen an", "nur Arten und Werte aus der Liste, Vorhandenes bleibt", true),
+            R("fig-pruefer", "Bewegungs-Prüfer", "erklärt Fußrutschen, Gleichgewicht und Gelenkgrenzen", "Werte aus der Messung")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

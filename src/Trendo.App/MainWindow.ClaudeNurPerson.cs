@@ -53,7 +53,7 @@ public partial class MainWindow
         ["fz-m-kopie"] = "fz-kopie", ["fz-m-del"] = "fz-del", ["fz-pc-neu"] = "fz-v-pc",
         ["hs-v-lesen"] = "hs-lesen", ["hs-g-ein"] = "hs-lesen", ["hs-g-aus"] = "hs-lesen", // T-0823a: Geräte lesen und schalten
         ["mc-b-suchen"] = "mc-suchen", ["mc-b-einrichten"] = "mc-einrichten", // T-0823b
-        ["mt-b-foto"] = "mt-foto", ["mt-b-karten"] = "mt-karten", // T-0824b
+        ["mt-b-foto"] = "mt-foto", ["mt-b-karten"] = "mt-karten", ["fg-b-figur"] = "fg-figur", ["fg-b-motion"] = "fg-motion", // T-0824b
     };
 
     static string? SeitenKnopfBefehl(string name) =>

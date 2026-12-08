@@ -135,6 +135,7 @@ public static class CapabilityCatalog
         P("STUDIO-GARDEN-01", "Garten planen", "Technik & Fachgebiete", "Garten, GartenKatalog (USDA HGB 202), Ics, BizPdf", "Pflanzen für ein Beet berechnen", "Pflanze, Breite, Länge", "Anzahl mit Abständen und Quelle (Markdown)", "Nur die Rechnung für ein Beet. Plan, Fruchtfolge, Aufgaben und Mengen im Studio; Richtwerte, die Samentüte geht vor."), // T-0823c
         P("STUDIO-RENOVATE-01", "Renovieren & Material", "Technik & Fachgebiete", "Renovieren, FloorPlan, BizPdf", "Wandfarbe für einen Raum berechnen", "Länge, Breite, Höhe", "Bedarf mit Rechenweg und ganzen Eimern (Markdown)", "Überschlag ohne Öffnungen. Tapete, Fliesen, Boden, Kosten und Ablauf im Studio; es wird nichts bestellt, Preise trägt die Person ein."), // T-0823c
         P("STUDIO-MATERIAL-01", "Materialien & Texturen", "3D & Spiele", "MaterialKern, MaterialRechner, MaterialFoto, MaterialAusgabe", "Materialkarten erzeugen", "Art, optional Farbe, Kachel", "PBR-Karten (ZIP)", "Rechnet Karten mit 1024 px. Foto, größere Karten und Blender-Bild im Studio."), // T-0824b
+        P("STUDIO-CHARACTER-01", "Figuren & Animation", "3D & Spiele", "FigurPlan, FigurDatei, Skelett, Bewegungen, Bvh", "Figur mit Bewegung erzeugen", "Art, optional Wert", "GLB", "Beispielfigur mit einer Bewegung. Eigene Figuren, Haltungen und Abläufe im Studio."), // T-0824b
     ];
 
     private static StudioProfile P(string id, string title, string area, string existing, string action, string inputs, string outputs, string blocker) =>

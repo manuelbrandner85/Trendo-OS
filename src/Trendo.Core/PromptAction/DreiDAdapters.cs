@@ -43,6 +43,40 @@ public sealed class MaterialKartenAdapter : IStudioActionAdapter
     public AdapterOutcome SideEffect(AdapterCall call) => FieldKit.Blocked("Es wird nichts gesendet oder veröffentlicht.");
 }
 
+/// <summary>T-0824b STUDIO-CHARACTER-01: Beispielfigur mit einer Bewegung als GLB aus „Art: gehen“, wahlweise „Wert: 1,4“ (Tempo in m/s, Sitz- oder Sprunghöhe in m). Ohne KI, ohne Netz.</summary>
+public sealed class FigurBewegungAdapter : IStudioActionAdapter
+{
+    public string StudioId => "STUDIO-CHARACTER-01";
+    public string ActionId => "figur.bewegung";
+    public string Label => "Figur mit Bewegung erzeugen";
+    public SideEffectClass Effect => SideEffectClass.None;
+    public CapabilityLevel DeclaredLevel => CapabilityLevel.Partial;
+    public string Evidence => "T0824b_Figur.Adapter_bewegung";
+    public bool CanPerformSideEffect => false;
+    public IReadOnlyList<string> RequiredFields => ["art"];
+    public IReadOnlyList<string> OutputKinds => ["glb"];
+    static readonly Lazy<FigurDatei> Figur = new(() => new(FigurPlan.Beispiel));
+
+    public ActionDraft? TryParse(string prompt, IReadOnlyDictionary<string, string> known) => new(ActionId, FieldKit.Read(prompt, known));
+    public IReadOnlyList<ClarificationQuestion> Missing(IReadOnlyDictionary<string, string> p) => FieldKit.Has(p, "art") ? [] : [new("art", "art", "Welche Bewegung? Schreib „Art: “ und eines davon: " + string.Join(", ", Bewegungen.Arten.Select(a => a.Id)) + ".", true)];
+    static FigurProjekt Projekt(IReadOnlyDictionary<string, string> p)
+    {
+        var art = FieldKit.Text(p, "art").Trim().ToLowerInvariant(); if (Bewegungen.Arten.All(a => a.Id != art)) throw new ArgumentException($"Die Bewegung „{art}“ gibt es nicht. Möglich sind: {string.Join(", ", Bewegungen.Arten.Select(a => a.Id))}."); double? w = null;
+        if (FieldKit.Has(p, "wert")) w = BizJson.TryBetrag(FieldKit.Text(p, "wert").Replace("m/s", "").Replace("m", "").Trim(), out var v) ? (double)v : throw new ArgumentException("Wert: bitte eine Zahl."); var f = new FigurProjekt(); f.Name = FigurPlan.Anfuegen(f, art, w).Name; return f;
+    }
+    public IReadOnlyList<ValidationFinding> Validate(IReadOnlyDictionary<string, string> p) { if (!FieldKit.Has(p, "art")) return []; try { Projekt(p); return []; } catch (ArgumentException ex) { return [new("art", ex.Message, true)]; } }
+    public AdapterOutcome Produce(AdapterCall call)
+    {
+        try
+        {
+            var p = Projekt(call.Parameters); var f = Figur.Value; var a = FigurPlan.Rechnen(p.Bewegungen[0], f.S, _ => throw new InvalidOperationException("Es gibt keine eingelesene Datei.")); var m = Bewegungen.Messen(f.S, a); var ok = m.FuesseFest && m.UeberGrenze == 0;
+            return DreiDAusgabe.Bytes(call, FieldKit.Slot("figur", call.Version, FigurPlan.Dateiname(p) + ".glb"), f.Glb([a], false), $"Figur, {p.Name}, {a.Dauer:0.0} s", new(ActionId, ok, ok ? "Füße stehen fest, alle Gelenke im möglichen Bereich." : "Die Bewegung besteht die Messung nicht.", "s", p.Name, "Bewegungen"), []);
+        }
+        catch (ArgumentException ex) { return FieldKit.Fail(ex.Message); }
+    }
+    public AdapterOutcome SideEffect(AdapterCall call) => FieldKit.Blocked("Es wird nichts gesendet oder veröffentlicht.");
+}
+
 static class DreiDAusgabe
 {
     /// <summary>Wie FieldKit.Save, aber für Binärdateien: schreiben, zurücklesen, vergleichen.</summary>
