@@ -240,19 +240,19 @@ public sealed class PixelSpiel
             if (NameFalsch(a.Name)) return "Jede Figur braucht einen Namen mit höchstens 40 Zeichen.";
             if (BildOf(a.Bild) is null) return $"„{a.Name}“ hat noch kein Bild.";
             if (Verhalten.All(v => v.Id != a.Verhalten)) return $"„{a.Name}“ hat ein unbekanntes Verhalten.";
-            if (a.Tempo is < 0 or > 240) return $"„{a.Name}“: Tempo 0 bis 240.";
-            if (a.Leben is < 1 or > 99) return $"„{a.Name}“: Leben 1 bis 99.";
-            if (a.Takt is < 2 or > 600) return $"„{a.Name}“: Schusspause 0,2 bis 60 Sekunden.";
+            if (a.Tempo is < 0 or > 240) return $"Das Tempo von „{a.Name}“ geht von 0 bis 240.";
+            if (a.Leben is < 1 or > 99) return $"„{a.Name}“ kann 1 bis 99 Leben haben.";
+            if (a.Takt is < 2 or > 600) return $"Die Schusspause von „{a.Name}“ geht von 0,2 bis 60 Sekunden.";
             if (a.Fest && a.Verhalten != "steht") return $"„{a.Name}“ kann nur versperren, wenn es stillsteht.";
             if (a.Feuert is null || a.Feuert != "" && ArtOf(a.Feuert) is not { Verhalten: "schuss" }) return $"„{a.Name}“ verschießt etwas, das kein Schuss ist.";
         }
         var s = Spieler;
         if (BildOf(s.Bild) is null) return "Die Spielfigur hat noch kein Bild.";
         if (s.BildLauf is null || s.BildSprung is null || s.BildLauf != "" && BildOf(s.BildLauf) is null || s.BildSprung != "" && BildOf(s.BildSprung) is null) return "Ein Bild der Spielfigur fehlt.";
-        if (s.Tempo is < 10 or > 240) return "Tempo der Spielfigur: 10 bis 240.";
-        if (s.Sprung is < 8 or > 160) return "Sprunghöhe der Spielfigur: 8 bis 160 Bildpunkte.";
+        if (s.Tempo is < 10 or > 240) return "Das Tempo der Spielfigur geht von 10 bis 240.";
+        if (s.Sprung is < 8 or > 160) return "Die Sprunghöhe der Spielfigur geht von 8 bis 160 Bildpunkten.";
         if (s.Leben is < 1 or > 9) return "Die Spielfigur hat 1 bis 9 Leben.";
-        if (s.Takt is < 1 or > 100) return "Schusspause der Spielfigur: 0,1 bis 10 Sekunden.";
+        if (s.Takt is < 1 or > 100) return "Die Schusspause der Spielfigur geht von 0,1 bis 10 Sekunden.";
         if (s.Schuss is null || s.Schuss != "" && ArtOf(s.Schuss) is not { Verhalten: "schuss" }) return "Die Spielfigur verschießt etwas, das kein Schuss ist.";
         foreach (var r in Regeln) if (RegelProblem(r) is { } p) return p;
         var kz = Kacheln.Select(k => k.Z[0]).Append('.').ToHashSet();
@@ -282,7 +282,7 @@ public sealed class PixelSpiel
     {
         if (NameFalsch(b.Name)) return "Jedes Bild braucht einen Namen mit höchstens 40 Zeichen.";
         if (!Groessen.Contains(b.W) || !Groessen.Contains(b.H)) return $"„{b.Name}“: Seitenlängen 8, 16, 24 oder 32 Bildpunkte.";
-        if (b.Fps is < 0 or > 30) return $"„{b.Name}“: 0 bis 30 Bilder je Sekunde.";
+        if (b.Fps is < 0 or > 30) return $"„{b.Name}“ kann 0 bis 30 Bilder je Sekunde zeigen.";
         if (b.Herkunft is null || b.Herkunft.Length > 200) return $"„{b.Name}“: Die Herkunft darf höchstens 200 Zeichen haben.";
         if (b.Ebenen is null || b.Bilder is null || b.Ebenen.Count is < 1 or > MaxEbenen || b.Ebenen.Any(e => e is null || NameFalsch(e.Name))) return $"„{b.Name}“ braucht 1 bis {MaxEbenen} benannte Ebenen.";
         if (b.Bilder.Count is < 1 or > MaxEinzelbilder) return $"„{b.Name}“ braucht 1 bis {MaxEinzelbilder} Einzelbilder.";
@@ -304,7 +304,7 @@ public sealed class PixelSpiel
         var a = Ausloeser.FirstOrDefault(x => x.Id == r.Wenn);
         if (a.Id is null) return "Eine Regel hat einen unbekannten Auslöser.";
         if (a.Mit && ArtOf(r.Art) is null) return $"Regel „Wenn {a.Name} …“: Bitte eine Figur wählen.";
-        if (a.Zahl && r.N is < 1 or > 9999) return $"Regel „Wenn {a.Name} …“: Zahl 1 bis 9999.";
+        if (a.Zahl && r.N is < 1 or > 9999) return $"Regel „Wenn {a.Name} …“: Die Zahl geht von 1 bis 9999.";
         if (r.Wenn == "springt" && Ansicht != "seite") return "Auf Figuren springen geht nur in der Ansicht von der Seite.";
         if (r.UndArt is null || r.UndArt != "" && ArtOf(r.UndArt) is null) return "Eine Regel fragt nach einem Gegenstand, den es nicht gibt.";
         if (r.UndArt != "" && r.UndN is < 1 or > 999) return "Eine Regel fragt nach 1 bis 999 Gegenständen.";

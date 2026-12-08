@@ -1306,6 +1306,11 @@ else if (shot == "seite")
         if (win.ProgramActive(Trendo.App.MainWindow.HolzKey) is { } hbDoc) { win.HbSetMode(hbDoc, technik); win.Show(Trendo.App.MainWindow.HolzKey); }
         if (win.ProgramActive(Trendo.App.MainWindow.McuKey) is { } mcDoc) { if (technik == 8) { var sp = new Trendo.Core.Technik.Mcu.McuProjekt(); Trendo.Core.Technik.Mcu.Mcu.Hinzu(sp, "servo"); Trendo.Core.Technik.Mcu.Mcu.Hinzu(sp, "led-dimmbar").Pins["Signal"] = "D9"; foreach (var (k, v) in Trendo.Core.Technik.Mcu.Mcu.Json(sp)) mcDoc.Data[k] = v?.DeepClone(); } if (technik == 9) win.McPinKlick(mcDoc, Trendo.App.MainWindow.McProjekt(mcDoc).Teile[1].Pins.Values.First()); win.McSetMode(mcDoc, technik >= 8 ? 0 : technik); win.Show(Trendo.App.MainWindow.McuKey); }
     }
+    if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_MODS_ANSICHT"), out var mods) && win.ProgramActive(Trendo.App.MainWindow.ModsKey) is { } moDoc) // T-0824a: Ansicht 0 … 3 von „Mods für eigene Spiele“
+    {
+        win.MoS(moDoc).ModId = "beispiel-nacht"; if (mods == 1) win.MoS(moDoc).Art = "geaendert"; if (mods == 3) win.MoSpielen(moDoc); else win.MoS(moDoc).Modus = mods; win.Show(Trendo.App.MainWindow.ModsKey);
+        if (mods == 3) win.MoS(moDoc).Lauf!.Value.Pixel!.Schritte(150, 2);
+    }
     if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_PIXEL_ANSICHT"), out var pixel) && win.ProgramActive(Trendo.App.MainWindow.PixelKey) is { } pgDoc) // T-0824a: Ansicht 0 … 4 von Pixel-Spiele
     {
         if (pixel == 4) win.PgSpielen(pgDoc); else win.PgS(pgDoc).Modus = pixel; win.PgS(pgDoc).Kollision = Environment.GetEnvironmentVariable("TRENDO_PIXEL_KOLLISION") == "1"; win.Show(Trendo.App.MainWindow.PixelKey);

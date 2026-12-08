@@ -1194,6 +1194,15 @@ modules:
   evidence: reports/T-0824a/logs/endlauf.txt
   evidence_sha256: PLATZHALTER
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.141 3D & Spiele (T-0824a); gezielte Läufe, kein Volltest; Controller in Tests nur mit Ersatz; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-MODS-01
+  name: Mods für eigene Spiele
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0824a/logs/endlauf.txt
+  evidence_sha256: PLATZHALTER
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.141 3D & Spiele (T-0824a); gezielte Läufe, kein Volltest; nur eigene Spiele, kein Hochladen; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01

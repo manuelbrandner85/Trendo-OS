@@ -69,7 +69,7 @@ public static class PixelMalen
         [.. s.Kacheln.Where(k => k.Bild == id).Select(k => k.Name), .. s.Arten.Where(a => a.Bild == id).Select(a => a.Name), .. s.Spieler.Bild == id || s.Spieler.BildLauf == id || s.Spieler.BildSprung == id ? new[] { "Spielfigur" } : []];
     public static void BildLoeschen(PixelSpiel s, string id)
     {
-        if (BildBenutzt(s, id) is { Count: > 0 } wo) throw new InvalidOperationException($"Dieses Bild wird noch gebraucht: {string.Join(", ", wo.Distinct().Take(4))}.");
+        if (BildBenutzt(s, id) is { Count: > 0 } wo) throw new InvalidOperationException($"Dieses Bild wird noch gebraucht von {string.Join(", ", wo.Distinct().Take(4))}.");
         s.Bilder.RemoveAll(b => b.Id == id);
     }
     /// <summary>Löscht eine Figur samt ihren Plätzen auf den Karten und allen Regeln, die sie nennen. Gibt die Zahl der gelöschten Regeln zurück.</summary>

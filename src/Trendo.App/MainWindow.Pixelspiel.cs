@@ -162,6 +162,17 @@ public partial class MainWindow
 
     // ---------------- Spielen und prüfen ----------------
 
+    /// <summary>Legt das Godot-Projekt im eigenen Datenordner ab und startet es sichtbar im gefundenen Godot. Geladen wird nichts.</summary>
+    public void PgGodot(ProgramDocument d)
+    {
+        if (NurPersonSperre(PixelKey, "Godot starten")) return;
+        if (!DarfAusfuehrenStill("pixelspiel.godot", out _)) throw new InvalidOperationException(NurErwachseneEngine);
+        if (LibGodot() is not { } exe) throw new InvalidOperationException("Godot 4 ist auf diesem PC nicht eingerichtet. Richte es unter „Programme“ ein. Spielen geht hier auch ohne Godot.");
+        var s = PgSpiel(d); var dir = Path.Combine(_core.DataRoot, "programme", "pixel-godot", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(s.Kennung)))[..16].ToLowerInvariant());
+        foreach (var (name, inhalt) in PixelExport.Godot(s)) { var f = Path.Combine(dir, name); Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllBytes(f, inhalt); }
+        if (!LibStart(exe, Trendo.Core.ConsolePort.GameLibrary.PlayArgs(dir), dir)) throw new InvalidOperationException("Godot ließ sich nicht starten.");
+        _progMsg[PixelKey] = "Das Spiel startet in einem eigenen Godot-Fenster. Zum Weiterbauen in Godot nimm „Datei, Exportieren, Godot-Projekt“.";
+    }
     public void PgSpielen(ProgramDocument d) { var v = PgS(d); v.Modus = 4; v.Gespielt = true; v.Lauf = null; v.SpielLevel = 0; }
     public void PgAbHier(ProgramDocument d) { var l = Math.Clamp(PgS(d).Level, 0, PgSpiel(d).Level.Count - 1); PgSpielen(d); PgS(d).SpielLevel = l; }
     int PgTasten() => PgController?.Invoke() ?? (_opt.Isolated ? 0 : _pgPad.Tasten());
@@ -263,6 +274,7 @@ public partial class MainWindow
                 new ProgramCmd("pg-regel", "Regel hinzufügen", PgRegelNeu, Tip: "Wenn …, dann …") { NoKi = true },
                 new ProgramCmd("pg-regel-weg", "Regel löschen", PgRegelWeg, Level: 1) { NoKi = true },
                 new ProgramCmd("pg-pruefen", "Ist es schaffbar?", d => _ = PgPruefen(d), Tip: "Trendo sucht selbst einen Weg zum Ziel", Level: 1) { NoKi = true },
+                new ProgramCmd("pg-godot", "In Godot spielen", PgGodot, Tip: "Startet das Spiel in dem Godot, das auf diesem PC eingerichtet ist", Level: 1) { NurPerson = true },
                 new ProgramCmd("pg-stop", "Prüfung abbrechen", _ => PgStop(), Level: 1) { NoKi = true },
             ]),
             ("Bild", [

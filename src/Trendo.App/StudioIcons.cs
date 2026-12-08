@@ -131,6 +131,7 @@ public static class StudioIcons
         ["STUDIO-GARDEN-01"] = new("garden-sprout", "F0 M11,21V13C6.5,13 4,10.5 4,6C8,6 10.6,7.8 11.6,10.8C12.4,6.6 15.2,4 20,4C20,9.2 17.5,12 13,12.2V21ZM3,20H21V22H3Z", "#BBF7D0", "#15803D"), // T-0823c eigenes Symbol: Keimling
         ["STUDIO-RENOVATE-01"] = new("paint-roller-own", "F0 M4,3H18V5H21V12H13V14H14V22H10V14H11V10H19V7H18V9H4ZM6,5V7H16V5Z", "#FED7AA", "#C2410C"), // T-0823c eigenes Symbol: Farbrolle
         ["STUDIO-PIXELGAME-01"] = new("pixel-figure", "F0 M6,3H9V6H15V3H18V6H21V15H18V18H15V21H12V18H9V21H6V18H3V6H6ZM7,9V12H10V9ZM14,9V12H17V9Z", "#F5D78E", "#8A5A1C"), // T-0824a
+        ["STUDIO-MODS-01"] = new("mod-puzzle", "F0 M4,8H8V7A2.5,2.5 0 0 1 13,7V8H17V12H18A2.5,2.5 0 0 1 18,17H17V21H12.5V20A2,2 0 0 0 8.5,20V21H4V16.5H5A2,2 0 0 0 5,12.5H4Z", "#F5D78E", "#8A5A1C"), // T-0824a
     };
 
     /// <summary>Bereiche der Seitenleiste (Schlüssel area-…) → Symbol.</summary>

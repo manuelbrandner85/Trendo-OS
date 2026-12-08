@@ -15,7 +15,7 @@ Funktionen nach den Vorbildern (GB Studio, Aseprite, PICO-8, TIC-80 – nur Funk
 | PG-08 | Feste Zeitschritte: gleiche Eingaben, gleicher Verlauf | – | Zwei Läufe und Kopien mittendrin gleich | umgesetzt | T0824aPixelTests |
 | PG-09 | „Ist es schaffbar?“ mit Vorspielen des Wegs | – | Gefundener Weg führt zum Ziel, Abbrechen geht | umgesetzt | T0824aPixelTests, T0824aSpiele_Ui |
 | PG-10 | Export als eine HTML-Datei ohne Internet | PICO-8 | Code der Datei Schritt für Schritt gleich wie im Studio | umgesetzt | T0824aPixelTests, T0824aSpiele_Ui |
-| PG-11 | Export als Godot-Projekt | – | Echter Lauf in Godot 4.7.1: jeder Schritt und das letzte Bild gleich | umgesetzt | T0824aPixelTests, T0824aSpiele_Ui |
+| PG-11 | Export als Godot-Projekt, „In Godot spielen“ startet das vorhandene Godot | – | Echter Lauf des Projekts in Godot 4.7.1: jeder Schritt und das letzte Bild gleich | umgesetzt | T0824aPixelTests, T0824aSpiele_Ui |
 | PG-12 | Bilderbogen als PNG mit JSON | Aseprite | Maße, Anzahl und Lizenzen geprüft | umgesetzt | T0824aPixelTests, T0824aSpiele_Ui |
 | PG-13 | PNG und Tiled-Karten einlesen, immer als neuer Teil | PICO-8, Tiled | Kaputte, riesige und feindliche Dateien ändern nichts | umgesetzt | T0824aPixelTests, T0824aSpiele_Ui |
 | PG-14 | KI fügt eine Regel hinzu (Vorschau, Ja, Rückgängig) | – | Alles andere geschützt | umgesetzt | T0824aPixelTests, T0824aSpiele_Ui |

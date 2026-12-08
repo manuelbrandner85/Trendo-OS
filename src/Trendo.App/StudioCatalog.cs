@@ -152,6 +152,7 @@ public static class StudioCatalog
         ["STUDIO-GARDEN-01"] = new("Garten planen", "Beete, Pflanzen und Termine planen.", "Technik & Fachgebiete"), // T-0823c
         ["STUDIO-RENOVATE-01"] = new("Renovieren & Material", "Räume ausmessen und Material berechnen.", "Technik & Fachgebiete"), // T-0823c
         ["STUDIO-PIXELGAME-01"] = new("Pixel-Spiele", "Kleine Spiele zeichnen, bauen und sofort spielen.", "3D & Spiele"), // T-0824a
+        ["STUDIO-MODS-01"] = new("Mods für eigene Spiele", "Eigene Spiele mit Mods verändern und weitergeben.", "3D & Spiele"), // T-0824a
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

@@ -2629,3 +2629,10 @@ pixelspiel-programm (Dokument): prog-export-bogen
 pixelspiel-programm (Dokument): prog-level-einfach
 pixelspiel-programm (Dokument): prog-level-erweitert
 pixelspiel-programm (Dokument): prog-level-profi
+mods-programm: prog-level-einfach
+mods-programm: prog-level-erweitert
+mods-programm: prog-level-profi
+mods-programm (Dokument): prog-export-html
+mods-programm (Dokument): prog-level-einfach
+mods-programm (Dokument): prog-level-erweitert
+mods-programm (Dokument): prog-level-profi

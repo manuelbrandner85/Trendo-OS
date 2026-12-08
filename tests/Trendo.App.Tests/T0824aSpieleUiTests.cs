@@ -234,9 +234,32 @@ public partial class T0824aSpiele_Ui
             Tap(w, "assist-apply"); await Until(() => w.AssistLast?.Phase is "fertig" or "fehler"); Assert.True(w.AssistLast!.Value.Phase == "fertig", w.AssistLast.Value.Message); Assert.Equal(hist + 1, d.History.Count); Assert.Equal(50, MainWindow.PgSpiel(d).Regeln[^1].Dann[0].N);
             Assert.NotEmpty(ki.Texte); Assert.DoesNotContain(ki.Texte, t => t.Contains(s.Bilder[0].Bilder[0][0])); Tap(w, "assist-undo"); Assert.Equal(vorher, w.ProgramActive(PK)!.Data.ToJsonString());
             var q = MainWindow.PgSpiel(d); q.Level[0].Objekte.Clear(); Assert.NotNull(MainWindow.PgKiCheck(d.Data, q.Json())); q = MainWindow.PgSpiel(d); q.Regeln.RemoveAt(0); Assert.NotNull(MainWindow.PgKiCheck(d.Data, q.Json()));
-            var m = await PlatteE2E.Bridge(w, PK, Path.Combine(root, "claude-pg")); foreach (var k in new[] { "prog-cmd-pg-png", "prog-cmd-pg-tiled" }) { var r = await PlatteE2E.Klick(w, m, k, ja: true); Assert.True(r.Failed, k + ": " + r.Text); }
+            var m = await PlatteE2E.Bridge(w, PK, Path.Combine(root, "claude-pg")); foreach (var k in new[] { "prog-cmd-pg-png", "prog-cmd-pg-tiled", "prog-cmd-pg-godot" }) { var r = await PlatteE2E.Klick(w, m, k, ja: true); Assert.True(r.Failed, k + ": " + r.Text); }
         }
         finally { PlatteE2E.End(); MainWindow.AssistStepDelayMs = 140; w.KiBackendsOverride = null; w.InstalledModelsOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0824a Pixel-Spiele: „In Godot spielen“ schreibt das Projekt und startet das gefundene Godot; fehlendes Godot, Startfehler, KI und Kinderprofil mit klarer Antwort")]
+    public void Godot_start()
+    {
+        var (w, _, _) = Ui.Open(knopfleiste: false);
+        try
+        {
+            w.Width = 1600; w.Height = 1100; w.ProgramSetLevel(UserLevel.Erweitert); w.Show(PK); Settle(); RealClick(w, w.Find<Button>("prog-tpl-huepfen")); Settle(); var d = w.ProgramActive(PK)!; Menue(w, PK, "pg-godot"); Assert.Contains("nicht eingerichtet", w.ProgramMessage(PK));
+            var starts = new List<string>(); w.LibGodotOverride = "godot-ersatz.exe"; w.LibStartOverride = (_, a) => { starts.Add(a[1]); return true; }; Menue(w, PK, "pg-godot"); var dir = Assert.Single(starts); foreach (var f in new[] { "project.godot", "spiel.gd" }) Assert.True(File.Exists(Path.Combine(dir, f)), f); Assert.Contains("eigenen Godot-Fenster", w.ProgramMessage(PK));
+            KiFeld.SetValue(w, 1); w.PgGodot(d); KiFeld.SetValue(w, 0); Assert.Single(starts); w.LibStartOverride = (_, _) => false; Menue(w, PK, "pg-godot"); Assert.Contains("nicht starten", w.ProgramMessage(PK));
+        }
+        finally { KiFeld.SetValue(w, 0); w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0824a Pixel-Spiele: Im Kinderprofil startet kein Godot, spielen im Studio geht")]
+    public void Godot_kind()
+    {
+        using var t = TempDir.Create("trendo-ui-"); var root = t.Path; new UserSettings { Child = true, Name = "Kind" }.Save(root);
+        var w = new MainWindow(new TrendoCore(root, new InMemorySecretStore(), new FakeLauncher(), offline: false), new AppOptions(root, null, 0, false, Isolated: true), new Probe("browser")) { LibGodotOverride = "godot-ersatz.exe", LibStartOverride = (_, _) => throw new InvalidOperationException("gestartet") };
+        w.Show(); Settle();
+        try { var d = w.ProgramNew(PK, "huepfen"); Assert.Equal(MainWindow.NurErwachseneEngine, Assert.Throws<InvalidOperationException>(() => w.PgGodot(d)).Message); w.PgSpielen(d); Assert.Equal(4, w.PgS(d).Modus); }
+        finally { w.Close(); }
     }
 
     // ===================================================================== Echtlauf
@@ -260,7 +283,7 @@ public partial class T0824aSpiele_Ui
             L("# T-0824a ECHT: Spiele zum Bauen mit lokaler KI"); L($"Datum: {DateTimeOffset.Now:yyyy-MM-dd HH:mm zzz}"); L($"Ollama 127.0.0.1:11434 · Modell {w.KiModelChoice.Model}. Bedienung über die Oberfläche, Fenster headless. Claude nicht beteiligt.");
             var d = Open(w, PK, "huepfen"); var fig = MainWindow.PgSpiel(d).Arten.First(a => a.Verhalten == "steht").Name;
             await Lauf(PK, "Pixel-Spiele: regel.anlegen", d, $"Füge eine Regel hinzu: Wenn der Spieler „{fig}“ berührt, bekommt er 50 Punkte.", () => { var s = MainWindow.PgSpiel(d); var r = s.Regeln[^1]; L("- Ergebnis: " + s.RegelText(r)); Assert.Equal(("beruehrt", "punkte", 50), (r.Wenn, r.Dann[0].Was, r.Dann[0].N)); });
-            // MODS-ECHT
+            var mo = Open(w, MK, "beispiel"); await Lauf(MK, "Mods für eigene Spiele: mod.wert", mo, "Gib der Spielfigur im gewählten Mod bitte 5 Leben.", () => { var m = MainWindow.MoWerk(mo).Mods[0]; var e = m.Eintraege.First(x => x.Ziel == "leben"); L($"- Ergebnis: {e.Name} im Mod „{m.Name}“ = {e.Inhalt["wert"]}"); Assert.Equal(5, e.Inhalt["wert"]!.GetValue<int>()); });
         }
         catch (Exception ex) { L("- FEHLER: " + ex.Message.ReplaceLineEndings(" ")); throw; }
         finally { File.WriteAllText(Path.Combine(ordner, "echtlauf-lokale-ki.md"), log.ToString()); MainWindow.AssistStepDelayMs = 140; w.KiBackendsOverride = null; w.Close(); }

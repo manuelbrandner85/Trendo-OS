@@ -1753,6 +1753,20 @@ public static class StudioKnowledgeBase
             ["Nur eigene oder frei lizenzierte Bilder, Herkunft steht in jedem Export", "Gleiche Tasten ergeben immer denselben Verlauf", "Im Studio und in Godot ohne Ton"],
             ["CORE-06"],
             true),
+        ["STUDIO-MODS-01"] = new("STUDIO-MODS-01", // T-0824a
+            "Mods für eigene Spiele, geordnet wie in Mod Organizer und Vortex: ein Spiel aus „Pixel-Spiele“ oder ein Browserspiel aus „Spiele bauen“ wählen, Inhalte hinzufügen oder ersetzen, mit dem Original vergleichen, Ladereihenfolge und Abhängigkeiten prüfen, Überschneidungen je Inhalt entscheiden, mit Mods spielen, als Paket oder fertiges Spiel weitergeben. Das Original bleibt unverändert.",
+            [
+                T("modwert", "Wert im Mod ändern", "Die KI ändert einen Wert oder eine Figur im gewählten Mod", "Ändere im Mod: ", ["mod", "leben", "tempo", "sprung", "leichter", "schwerer"], "Ziel und Zahl"),
+                T("modspiel", "Spiel mit Mod", "Vorlage mit geänderten Werten als HTML-Datei", "Mach ein Spiel mit Mod: ", ["mod", "vorlage", "spiel"]),
+            ],
+            [],
+            ["Mod-Paket (.trendomod)", "Bild (PNG)"],
+            ["Mod-Paket (.trendomod)", "Spiel mit Mods (ZIP)", "Pixel-Spiel mit Mods (HTML)"],
+            [".tdoc", ".trendomod", ".zip", ".html"],
+            ["Eigenes Spiel wählen → Mod anlegen → Werte ändern oder Arbeitskopie umbauen → Änderungen übernehmen → prüfen → mit Mods spielen → als Paket oder Spiel weitergeben"],
+            ["Nur eigene Spiele aus Trendo", "Pakete enthalten nur Daten und Bilder, nie Programme", "Fremde Pakete kommen ausgeschaltet an", "Trendo lädt nichts hoch"],
+            ["STUDIO-PIXELGAME-01", "CORE-06"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>
