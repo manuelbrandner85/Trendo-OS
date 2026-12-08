@@ -2616,3 +2616,28 @@ renovieren-programm (Dokument): prog-export-svg
 renovieren-programm (Dokument): prog-level-einfach
 renovieren-programm (Dokument): prog-level-erweitert
 renovieren-programm (Dokument): prog-level-profi
+brettspiel-programm: prog-level-einfach
+brettspiel-programm: prog-level-erweitert
+brettspiel-programm: prog-level-profi
+brettspiel-programm (Dokument): prog-export-3mf
+brettspiel-programm (Dokument): prog-export-csv
+brettspiel-programm (Dokument): prog-export-karte-png
+brettspiel-programm (Dokument): prog-export-plan
+brettspiel-programm (Dokument): prog-export-plan-png
+brettspiel-programm (Dokument): prog-export-schachtel
+brettspiel-programm (Dokument): prog-export-schachtel-blaetter
+brettspiel-programm (Dokument): prog-export-stl
+brettspiel-programm (Dokument): prog-level-einfach
+brettspiel-programm (Dokument): prog-level-erweitert
+brettspiel-programm (Dokument): prog-level-profi
+spielklang-programm: prog-level-einfach
+spielklang-programm: prog-level-erweitert
+spielklang-programm: prog-level-profi
+spielklang-programm (Dokument): prog-export-lizenzen
+spielklang-programm (Dokument): prog-export-midi
+spielklang-programm (Dokument): prog-export-ogg
+spielklang-programm (Dokument): prog-export-probelauf
+spielklang-programm (Dokument): prog-export-wav
+spielklang-programm (Dokument): prog-level-einfach
+spielklang-programm (Dokument): prog-level-erweitert
+spielklang-programm (Dokument): prog-level-profi

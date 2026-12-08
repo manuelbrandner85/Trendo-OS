@@ -1192,7 +1192,7 @@ modules:
   implementation_status: IMPLEMENTED
   test_status: TESTED
   evidence: reports/T-0824c/logs/ergebnis.txt
-  evidence_sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  evidence_sha256: 19acbf0146797df584fc5956dce75651c37c76fa15ca80b751c5ce5c0be7388b
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.141 3D & Spiele (T-0824c); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-BOARDGAME-01
   name: Brettspiele entwerfen
@@ -1201,7 +1201,7 @@ modules:
   implementation_status: IMPLEMENTED
   test_status: TESTED
   evidence: reports/T-0824c/logs/ergebnis.txt
-  evidence_sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  evidence_sha256: 19acbf0146797df584fc5956dce75651c37c76fa15ca80b751c5ce5c0be7388b
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.141 3D & Spiele (T-0824c); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 business_requirements:
 - id: BUS-001
