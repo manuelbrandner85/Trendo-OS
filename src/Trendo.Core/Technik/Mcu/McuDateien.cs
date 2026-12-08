@@ -35,7 +35,7 @@ public static partial class Mcu
     /// <summary>Eine vorhandene arduino_secrets.h gehört der Person: Der Export überschreibt sie nie.</summary>
     static bool Bleibt(string ordner, string name) => name == McuGeheim.Datei && File.Exists(Path.Combine(ordner, name));
     /// <summary>„…\Blinken.ino“ wird zu „…\Blinken\Blinken.ino“ – so verlangt es Arduino.</summary>
-    static (string Ordner, string Name) OrdnerVon(string inoDatei) { var name = SketchName(Path.GetFileNameWithoutExtension(inoDatei)); return (Path.Combine(Path.GetDirectoryName(Path.GetFullPath(inoDatei))!, name), name); }
+    static (string Ordner, string Name) OrdnerVon(string inoDatei) { var name = SketchName(Path.GetFileNameWithoutExtension(inoDatei)); if (Regex.Match(inoDatei, @" \((\d+)\)\.ino$") is { Success: true } m && !name.EndsWith("_" + m.Groups[1].Value, StringComparison.Ordinal)) name = name[..Math.Min(name.Length, 44)] + "_" + m.Groups[1].Value; /* T-0825d: die Nummer bleibt auch bei langen Titeln, Ordner und .ino heißen gleich */ return (Path.Combine(Path.GetDirectoryName(Path.GetFullPath(inoDatei))!, name), name); }
 
     public static string OrdnerSchreiben(McuProjekt p, string inoDatei)
     {

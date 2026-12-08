@@ -37,9 +37,9 @@ public class T0813SchreibWaechter(ITestOutputHelper log)
         ["web-fontsource-holen"] = "Schrift laden: schreibt in einen neuen Ordner unter %TEMP% mit Zufallsnamen, danach in die eigene Medienbibliothek",
     };
 
-    /// <summary>Selbstschutz im Schreibweg: freier Name (<c>FreierStamm</c>, <c>FreierZielname</c>, Zählschleife „solange es die Datei gibt“) oder Abbruch, wenn es die Datei schon gibt.
+    /// <summary>Selbstschutz im Schreibweg: freier Name (<c>FreierStamm</c>, <c>ExportSchreiben</c>, Zählschleife „solange es die Datei gibt“) oder Abbruch, wenn es die Datei schon gibt.
     /// Solche Knöpfe ersetzen keine vorhandene Datei und brauchen keine Rückfrage – fällt der Schutz weg, wird der Fund OFFEN.</summary>
-    internal static readonly Regex Schutz = new(@"FreierStamm\(|FreierZielname\(|for \(var \w+ = 2; File\.Exists\(|if \(File\.Exists\(\w+\)\) throw");
+    internal static readonly Regex Schutz = new(@"FreierStamm\(|ExportSchreiben\(|for \(var \w+ = 2; File\.Exists\(|if \(File\.Exists\(\w+\)\) throw");
     const string Selbst = " · schützt selbst (freier Name / Abbruch)";
 
     static List<(string Name, string Ort, string Warum)> Scan()

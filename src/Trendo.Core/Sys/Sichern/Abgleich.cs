@@ -37,6 +37,8 @@ public sealed class AbgleichPaar
     /// <summary>Änderungszeiten, die genau eine Stunde auseinanderliegen, gelten als gleich (USB-Sticks mit FAT nach der Zeitumstellung).
     /// T-0821k K4: standardmäßig aus; beim Wählen eines Ordners automatisch an, wenn eine Seite FAT/exFAT ist (<see cref="Abgleich.FatSeite"/>).</summary>
     public bool StundeIgnorieren { get; set; }
+    /// <summary>T-0825d: verschobene oder umbenannte Dateien auf der anderen Seite nur verschieben statt entfernen und neu kopieren (Spiegeln und Zweiseitig).</summary>
+    public bool VerschiebenErkennen { get; set; } = true;
     public AbgleichAblage Ablage { get; set; } = AbgleichAblage.Papierkorb;
     public List<string> Ausschliessen { get; set; } = [.. Abgleich.StandardAusschluss];
     public List<string> NurDiese { get; set; } = [];
@@ -53,6 +55,8 @@ public sealed class AbgleichEintrag
     public string Art { get; set; } = "";
     public int Kopiert { get; set; }
     public int Geloescht { get; set; }
+    /// <summary>T-0825d: auf der anderen Seite nur verschobene Dateien.</summary>
+    public int Verschoben { get; set; }
     public int Uebersprungen { get; set; }
     public int Fehler { get; set; }
     public long Bytes { get; set; }
@@ -70,9 +74,9 @@ public sealed class AbgleichBuch
 /// <summary>Eine Datei auf einer Seite, wie sie beim Vergleich gesehen wurde.</summary>
 public sealed record AbgleichDatei(long Groesse, DateTime GeaendertUtc);
 
-public enum AbgleichKategorie { Gleich, NurLinks, NurRechts, LinksNeuer, RechtsNeuer, Verschieden, Konflikt, GeloeschtLinks, GeloeschtRechts }
+public enum AbgleichKategorie { Gleich, NurLinks, NurRechts, LinksNeuer, RechtsNeuer, Verschieden, Konflikt, GeloeschtLinks, GeloeschtRechts, Verschoben }
 
-public enum AbgleichAktion { Nichts, NachRechts, NachLinks, LoeschenRechts, LoeschenLinks, OrdnerRechts, OrdnerLinks, OrdnerWegRechts, OrdnerWegLinks }
+public enum AbgleichAktion { Nichts, NachRechts, NachLinks, LoeschenRechts, LoeschenLinks, OrdnerRechts, OrdnerLinks, OrdnerWegRechts, OrdnerWegLinks, VerschiebenRechts, VerschiebenLinks }
 
 /// <summary>Eine Zeile der Vorschau. <see cref="Aktion"/> kann die Person je Zeile ändern (z. B. Konflikt nach rechts oder links, oder überspringen).</summary>
 public sealed class AbgleichZeile
@@ -87,6 +91,10 @@ public sealed class AbgleichZeile
     public string Grund { get; init; } = "";
     /// <summary>T-0821k W2: liegt unter einem Ordner, der auf einer Seite nicht gelesen werden konnte – nichts tun, Stand bleibt.</summary>
     public bool Unlesbar { get; init; }
+    /// <summary>T-0825d: bisheriger Ort der verschobenen Datei auf der Seite, die nachzieht (leer = keine Verschiebung). <see cref="Pfad"/> ist der neue Ort.</summary>
+    public string Von { get; init; } = "";
+    /// <summary>T-0825d: die Datei am bisherigen Ort, wie sie beim Vergleich gesehen wurde.</summary>
+    public AbgleichDatei? VonDatei { get; init; }
 }
 
 public sealed record AbgleichPlan(AbgleichPaar Paar, string Links, string Rechts, IReadOnlyList<AbgleichZeile> Zeilen, IReadOnlyList<string> Hinweise, DateTimeOffset Erstellt)
@@ -100,6 +108,20 @@ public sealed record AbgleichErgebnis(int Kopiert, int Geloescht, int Uebersprun
 {
     /// <summary>T-0821k W1: relative Pfade der Zeilen, die nicht erledigt wurden (Kopier- oder Löschfehler, übersprungen, nach Abbruch) – ihr alter Stand bleibt.</summary>
     public IReadOnlySet<string> Offen { get; init; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    /// <summary>T-0825d: was wirklich verschoben wurde (zum Zurücknehmen).</summary>
+    public IReadOnlyList<AbgleichUmzug> Verschoben { get; init; } = [];
+}
+
+/// <summary>T-0825d: eine ausgeführte Verschiebung – Seite, alter und neuer Ort (relativ), Größe und beide Änderungszeiten (vorher und nachher).</summary>
+public sealed record AbgleichUmzug(bool Rechts, string Von, string Nach, long Groesse, DateTime ZeitVorher, DateTime ZeitNachher);
+
+/// <summary>T-0825d: die Verschiebungen des letzten Laufs eines Ordnerpaars (Datei in Trendos Datenordner) – Grundlage für „Verschieben zurücknehmen“.</summary>
+public sealed class AbgleichUmzuege
+{
+    public string Links { get; set; } = "";
+    public string Rechts { get; set; } = "";
+    public string Zeit { get; set; } = "";
+    public List<AbgleichUmzug> Liste { get; set; } = [];
 }
 
 /// <summary>T-0821k W2: Ergebnis des Einlesens einer Seite – mit den Ordnern (relativ zur Wurzel, „“ = die Wurzel selbst), die nicht gelesen werden konnten.</summary>
@@ -320,6 +342,7 @@ public static class Abgleich
             }
             zeilen.Add(new AbgleichZeile { Pfad = rel, L = a, R = b, Kategorie = k, Vorschlag = v, Aktion = v, Grund = grund });
         }
+        if (p.VerschiebenErkennen) VerschobenErkennen(zeilen, lw, rw, hinweise, ct);
         // Ordner: leere neue Ordner anlegen; Ordner, die nach dem Abgleich leer wären, wegräumen (nur wenn wirklich leer – nie mit ausgeschlossenem Inhalt)
         foreach (var o in lo.Except(ro, StringComparer.OrdinalIgnoreCase).OrderBy(x => x.Length))
         {
@@ -344,6 +367,49 @@ public static class Abgleich
         return new AbgleichPlan(p, lw, rw, zeilen, hinweise, jetzt);
     }
 
+    /// <summary>T-0825d: Aus „hier neu“ und „dort entfernen“ wird eine Verschiebung, wenn es genau ein Gegenstück gibt: gleiche Größe und gleiche SHA-256, beide Dateien
+    /// werden dafür ganz gelesen. Gibt es mehrere gleiche Dateien, ist die Datei leer, nicht lesbar oder inzwischen geändert, bleibt alles wie ohne Erkennung.
+    /// Grundlage sind nur Zeilen, die ohnehin zum Entfernen vorgeschlagen sind – bei „Aktualisieren“, beim ersten zweiseitigen Lauf und bei Konflikten gibt es keine.</summary>
+    static void VerschobenErkennen(List<AbgleichZeile> zeilen, string lw, string rw, List<string> hinweise, CancellationToken ct)
+    {
+        foreach (var rechts in new[] { true, false }) // rechts = die rechte Seite zieht nach
+        {
+            var (neuW, altW) = rechts ? (lw, rw) : (rw, lw);
+            var neu = zeilen.Where(z => z.Vorschlag == (rechts ? AbgleichAktion.NachRechts : AbgleichAktion.NachLinks) && (rechts ? z.R : z.L) is null).ToLookup(z => (rechts ? z.L : z.R)!.Groesse);
+            var alt = zeilen.Where(z => z.Vorschlag == (rechts ? AbgleichAktion.LoeschenRechts : AbgleichAktion.LoeschenLinks)).ToLookup(z => (rechts ? z.R : z.L)!.Groesse);
+            foreach (var g in alt.Where(g => g.Key > 0 && neu.Contains(g.Key)).ToList())
+            {
+                var unklar = false; // eine nicht lesbare Datei gleicher Größe könnte ein zweites Gegenstück sein
+                List<(string Hash, AbgleichZeile Z)> Mit(IEnumerable<AbgleichZeile> zs, string w)
+                {
+                    var l = new List<(string, AbgleichZeile)>();
+                    foreach (var z in zs)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        try { l.Add((Hash(Path.Combine(w, z.Pfad)), z)); }
+                        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { unklar = true; hinweise.Add($"Nicht auf Verschieben geprüft (nicht lesbar): {z.Pfad} ({e.Message})"); }
+                    }
+                    return l;
+                }
+                var n = Mit(neu[g.Key], neuW).ToLookup(x => x.Hash, x => x.Z); var a = Mit(g, altW).ToLookup(x => x.Hash, x => x.Z);
+                if (unklar) continue;
+                foreach (var h in a)
+                {
+                    if (h.Count() != 1 || n[h.Key].Count() != 1) continue; // mehrdeutig
+                    var von = h.First(); var nach = n[h.Key].First();
+                    if (nach.Pfad.StartsWith(von.Pfad + "\\", StringComparison.OrdinalIgnoreCase) || von.Pfad.StartsWith(nach.Pfad + "\\", StringComparison.OrdinalIgnoreCase)) continue; // aus einer Datei wurde ein Ordner gleichen Namens (oder umgekehrt)
+                    var akt = rechts ? AbgleichAktion.VerschiebenRechts : AbgleichAktion.VerschiebenLinks;
+                    zeilen[zeilen.IndexOf(nach)] = new AbgleichZeile
+                    {
+                        Pfad = nach.Pfad, L = nach.L, R = nach.R, Von = von.Pfad, VonDatei = rechts ? von.R : von.L, Kategorie = AbgleichKategorie.Verschoben, Vorschlag = akt, Aktion = akt,
+                        Grund = $"{(rechts ? "links" : "rechts")} verschoben von „{von.Pfad}“ nach „{nach.Pfad}“ – gleicher Inhalt, {(rechts ? "rechts" : "links")} wird nur verschoben",
+                    };
+                    zeilen.Remove(von);
+                }
+            }
+        }
+    }
+
     /// <summary>T-0821k W2: liegt <paramref name="rel"/> in (oder ist) einem nicht lesbaren Ordner? „“ steht für die ganze Seite.</summary>
     static bool UnterUnlesbar(string rel, IReadOnlySet<string> unlesbar) =>
         unlesbar.Count > 0 && unlesbar.Any(u => u.Length == 0 || rel.Equals(u, StringComparison.OrdinalIgnoreCase) || rel.StartsWith(u.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase));
@@ -351,6 +417,7 @@ public static class Abgleich
     /// <summary>Wer darf eine Aktion für eine Zeile wählen? Konflikte: nach rechts, nach links oder nichts; sonst Vorschlag oder nichts.
     /// T-0821k W2: unter einem nicht lesbaren Ordner nur „nichts tun“.</summary>
     public static IReadOnlyList<AbgleichAktion> Wahl(AbgleichZeile z) => z.Unlesbar ? [AbgleichAktion.Nichts] : z.Ordner ? [z.Vorschlag, AbgleichAktion.Nichts]
+        : z.Von.Length > 0 ? [z.Vorschlag, z.Vorschlag == AbgleichAktion.VerschiebenRechts ? AbgleichAktion.NachRechts : AbgleichAktion.NachLinks, AbgleichAktion.Nichts] // T-0825d: verschieben, zusätzlich kopieren (alter Ort bleibt) oder nichts
         : z.L is not null && z.R is not null ? [AbgleichAktion.NachRechts, AbgleichAktion.NachLinks, AbgleichAktion.Nichts]
         : z.L is not null ? [AbgleichAktion.NachRechts, AbgleichAktion.LoeschenLinks, AbgleichAktion.Nichts]
         : [AbgleichAktion.NachLinks, AbgleichAktion.LoeschenRechts, AbgleichAktion.Nichts];
@@ -361,6 +428,8 @@ public static class Abgleich
         AbgleichAktion.NachLinks => "nach links kopieren",
         AbgleichAktion.LoeschenRechts => "rechts entfernen",
         AbgleichAktion.LoeschenLinks => "links entfernen",
+        AbgleichAktion.VerschiebenRechts => "rechts verschieben",
+        AbgleichAktion.VerschiebenLinks => "links verschieben",
         AbgleichAktion.OrdnerRechts => "Ordner rechts anlegen",
         AbgleichAktion.OrdnerLinks => "Ordner links anlegen",
         AbgleichAktion.OrdnerWegRechts => "leeren Ordner rechts entfernen",
@@ -378,6 +447,7 @@ public static class Abgleich
         AbgleichKategorie.Verschieden => "Verschieden",
         AbgleichKategorie.GeloeschtLinks => "Links gelöscht",
         AbgleichKategorie.GeloeschtRechts => "Rechts gelöscht",
+        AbgleichKategorie.Verschoben => "Verschoben",
         _ => "Konflikt",
     };
 
@@ -391,6 +461,8 @@ public static class Abgleich
         var weg = w.Count(z => z.Aktion is AbgleichAktion.LoeschenRechts or AbgleichAktion.LoeschenLinks or AbgleichAktion.OrdnerWegLinks or AbgleichAktion.OrdnerWegRechts);
         if (nr.Count > 0) teile.Add($"{nr.Count} nach rechts ({Zeit.Groesse(Bytes(nr, true))})");
         if (nl.Count > 0) teile.Add($"{nl.Count} nach links ({Zeit.Groesse(Bytes(nl, false))})");
+        var um = w.Count(z => z.Aktion is AbgleichAktion.VerschiebenRechts or AbgleichAktion.VerschiebenLinks);
+        if (um > 0) teile.Add($"{um} nur verschieben");
         if (weg > 0) teile.Add($"{weg} entfernen ({(plan.Paar.Ablage == AbgleichAblage.Papierkorb ? "in den Papierkorb" : "in den Versionsordner")})");
         var ers = w.Count(z => z.L is not null && z.R is not null && z.Aktion is AbgleichAktion.NachRechts or AbgleichAktion.NachLinks);
         if (ers > 0) teile.Add(ers == 1 ? "davon 1 ersetzt eine vorhandene Datei (die alte Fassung kommt in die Ablage)" : $"davon {ers} ersetzen vorhandene Dateien (die alten Fassungen kommen in die Ablage)");
@@ -411,26 +483,32 @@ public static class Abgleich
     {
         Rbac.DemandSoftware(wer, "Abgleich ausführen: " + plan.Paar.Name, audit, NurErwachsene);
         // Ziele erneut prüfen (Dokument kann seit der Vorschau geändert sein)
-        if (SicherPfade.OrdnerProblem(plan.Links, plan.Arbeit.Any(z => z.Aktion is AbgleichAktion.NachLinks or AbgleichAktion.LoeschenLinks or AbgleichAktion.OrdnerLinks or AbgleichAktion.OrdnerWegLinks), out _) is { } pl) throw new InvalidOperationException("Links: " + pl);
+        if (SicherPfade.OrdnerProblem(plan.Links, plan.Arbeit.Any(z => z.Aktion is AbgleichAktion.NachLinks or AbgleichAktion.LoeschenLinks or AbgleichAktion.OrdnerLinks or AbgleichAktion.OrdnerWegLinks or AbgleichAktion.VerschiebenLinks), out _) is { } pl) throw new InvalidOperationException("Links: " + pl);
         if (SicherPfade.OrdnerProblem(plan.Rechts, true, out _) is { } pr) throw new InvalidOperationException("Rechts: " + pr);
         var jetzt = DateTimeOffset.Now; // Ordnername in Ortszeit MIT Abstand zu UTC – eindeutig auch in der doppelten Oktober-Stunde
         var stempel = jetzt.ToString("yyyy-MM-dd HHmmss", System.Globalization.CultureInfo.InvariantCulture) + (jetzt.Offset < TimeSpan.Zero ? " -" : " +") + jetzt.Offset.ToString("hhmm", System.Globalization.CultureInfo.InvariantCulture);
-        int kopiert = 0, geloescht = 0, ueber = 0, fehler = 0; long bytes = 0; var meld = new List<string>();
+        int kopiert = 0, geloescht = 0, ueber = 0, fehler = 0; long bytes = 0; var meld = new List<string>(); var umzuege = new List<AbgleichUmzug>();
         var offen = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // T-0821k W1: nicht erledigte Zeilen behalten ihren alten Stand
         var arbeit = plan.Arbeit.OrderBy(z => z.Ordner && z.Aktion is AbgleichAktion.OrdnerWegLinks or AbgleichAktion.OrdnerWegRechts ? 2 : z.Ordner ? 0 : 1).ThenByDescending(z => z.Aktion is AbgleichAktion.OrdnerWegLinks or AbgleichAktion.OrdnerWegRechts ? z.Pfad.Length : 0).ToList();
         var i = 0; var abgebrochen = false;
+        void Bleibt(AbgleichZeile z) { offen.Add(z.Pfad); if (z.Von.Length > 0) offen.Add(z.Von); } // T-0825d: bei einer Verschiebung bleiben beide Orte offen
         foreach (var z in arbeit)
         {
-            if (ct.IsCancellationRequested) { abgebrochen = true; meld.Add("Abgebrochen – Erledigtes bleibt, der Rest blieb unverändert."); foreach (var rest in arbeit.Skip(i)) offen.Add(rest.Pfad); break; }
+            if (ct.IsCancellationRequested) { abgebrochen = true; meld.Add("Abgebrochen – Erledigtes bleibt, der Rest blieb unverändert."); foreach (var rest in arbeit.Skip(i)) Bleibt(rest); break; }
             fortschritt?.Invoke(++i, arbeit.Count, z.Pfad);
             try
             {
                 // T-0821c (Lehre Paket a): nur zulässige relative Pfade und keine Verknüpfung auf dem Weg der Seite, die geschrieben oder geleert wird
                 if (SicherPfade.Relativ(z.Pfad) is null) throw new UebersprungenException("unzulässiger Pfad – übersprungen.");
-                var seite = z.Aktion is AbgleichAktion.NachLinks or AbgleichAktion.LoeschenLinks or AbgleichAktion.OrdnerLinks or AbgleichAktion.OrdnerWegLinks ? plan.Links : plan.Rechts;
+                var seite = z.Aktion is AbgleichAktion.NachLinks or AbgleichAktion.LoeschenLinks or AbgleichAktion.OrdnerLinks or AbgleichAktion.OrdnerWegLinks or AbgleichAktion.VerschiebenLinks ? plan.Links : plan.Rechts;
                 if (SicherPfade.VerknuepfungAufDemWeg(seite, Path.Combine(seite, z.Pfad)) is { } vk) throw new UebersprungenException($"„{vk}“ ist eine Verknüpfung (Junction/Symlink) – übersprungen, nichts geändert.");
                 switch (z.Aktion)
                 {
+                    case AbgleichAktion.VerschiebenRechts or AbgleichAktion.VerschiebenLinks:
+                        var um = Verschiebe(plan, z, seite); umzuege.Add(um);
+                        if (umzuege.Count <= 40) meld.Add($"{(um.Rechts ? "Rechts" : "Links")} verschoben von „{um.Von}“ nach „{um.Nach}“.");
+                        else if (umzuege.Count == 41) meld.Add("Weitere verschobene Dateien stehen nicht einzeln hier.");
+                        break;
                     case AbgleichAktion.NachRechts: bytes += Kopiere(plan, z, true, korb, stempel); kopiert++; break;
                     case AbgleichAktion.NachLinks: bytes += Kopiere(plan, z, false, korb, stempel); kopiert++; break;
                     case AbgleichAktion.LoeschenRechts: Ablegen(plan, Path.Combine(plan.Rechts, z.Pfad), plan.Rechts, z.Pfad, z.R, korb, stempel); geloescht++; break;
@@ -445,11 +523,11 @@ public static class Abgleich
                         break;
                 }
             }
-            catch (UebersprungenException e) { ueber++; offen.Add(z.Pfad); meld.Add($"{z.Pfad}: {e.Message}"); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { fehler++; offen.Add(z.Pfad); meld.Add($"{z.Pfad}: {e.Message}"); }
+            catch (UebersprungenException e) { ueber++; Bleibt(z); meld.Add($"{z.Pfad}: {e.Message}"); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { fehler++; Bleibt(z); meld.Add($"{z.Pfad}: {e.Message}"); }
         }
-        audit?.Append(wer.Name, "abgleich.lauf", $"{plan.Paar.Name}: {kopiert} kopiert, {geloescht} entfernt, {ueber} übersprungen, {fehler} Fehler");
-        return new AbgleichErgebnis(kopiert, geloescht, ueber, fehler, bytes, meld, abgebrochen) { Offen = offen };
+        audit?.Append(wer.Name, "abgleich.lauf", $"{plan.Paar.Name}: {kopiert} kopiert, {umzuege.Count} verschoben, {geloescht} entfernt, {ueber} übersprungen, {fehler} Fehler");
+        return new AbgleichErgebnis(kopiert, geloescht, ueber, fehler, bytes, meld, abgebrochen) { Offen = offen, Verschoben = umzuege };
     }
 
     sealed class UebersprungenException(string m) : Exception(m);
@@ -476,6 +554,71 @@ public static class Abgleich
         if (zu is not null) Ablegen(plan, ziel, zuW, z.Pfad, zu, korb, stempel);
         File.Move(zw.Path, ziel);
         return von.Groesse;
+    }
+
+    /// <summary>T-0825d: verschiebt die Datei auf der nachziehenden Seite an ihren neuen Ort. Vorher muss die Datei am alten Ort und die Vorlage auf der anderen Seite noch
+    /// so sein wie in der Vorschau, der neue Ort muss frei sein. Überschreibt nie. Danach trägt sie die Änderungszeit der Vorlage (der Inhalt ist gleich).</summary>
+    static AbgleichUmzug Verschiebe(AbgleichPlan plan, AbgleichZeile z, string seite)
+    {
+        var rechts = z.Aktion == AbgleichAktion.VerschiebenRechts;
+        if (SicherPfade.Relativ(z.Von) is null || z.VonDatei is not { } alt || (rechts ? z.L : z.R) is not { } vorlage) throw new UebersprungenException("unzulässiger Pfad – übersprungen.");
+        var von = Path.Combine(seite, z.Von); var nach = Path.Combine(seite, z.Pfad);
+        if (SicherPfade.VerknuepfungAufDemWeg(seite, von) is { } vk) throw new UebersprungenException($"„{vk}“ ist eine Verknüpfung (Junction/Symlink) – übersprungen, nichts geändert.");
+        PruefeUnveraendert(Path.Combine(rechts ? plan.Links : plan.Rechts, z.Pfad), vorlage); PruefeUnveraendert(von, alt); PruefeUnveraendert(nach, null);
+        var vorher = File.GetLastWriteTimeUtc(von);
+        Directory.CreateDirectory(Path.GetDirectoryName(nach)!);
+        File.Move(von, nach);
+        ZeitSetzen(nach, vorlage.GeaendertUtc);
+        return new AbgleichUmzug(rechts, z.Von, z.Pfad, alt.Groesse, vorher, File.GetLastWriteTimeUtc(nach));
+    }
+
+    /// <summary>Änderungszeit setzen, auch bei schreibgeschützten Dateien (der Schreibschutz bleibt).</summary>
+    static void ZeitSetzen(string datei, DateTime utc)
+    {
+        var at = File.GetAttributes(datei); var schutz = at.HasFlag(FileAttributes.ReadOnly);
+        if (schutz) File.SetAttributes(datei, at & ~FileAttributes.ReadOnly);
+        try { File.SetLastWriteTimeUtc(datei, utc); }
+        finally { if (schutz) File.SetAttributes(datei, at); }
+    }
+
+    /// <summary>T-0825d: nimmt die Verschiebungen des letzten Laufs zurück – nur nach Ja, nur Erwachsene. Jede Datei kommt an ihren alten Ort, aber nur, wenn sie noch
+    /// so ist wie nach dem Verschieben und der alte Ort frei ist; sonst bleibt sie, wo sie ist. Nichts wird überschrieben oder gelöscht.</summary>
+    public static (int Zurueck, List<string> Meldungen) VerschiebenZuruecknehmen(Principal wer, AbgleichPaar p, AbgleichUmzuege u, AuditLog? audit)
+    {
+        Rbac.DemandSoftware(wer, "Verschieben zurücknehmen: " + p.Name, audit, NurErwachsene);
+        var n = 0; var meld = new List<string>();
+        foreach (var x in Enumerable.Reverse(u.Liste))
+        {
+            try
+            {
+                if (SicherPfade.OrdnerProblem(x.Rechts ? p.Rechts : p.Links, true, out var seite) is { } op) throw new UebersprungenException(op);
+                if (!string.Equals(seite, x.Rechts ? u.Rechts : u.Links, StringComparison.OrdinalIgnoreCase)) throw new UebersprungenException("gehört zu einem anderen Ordner – übersprungen.");
+                if (SicherPfade.Unter(seite, x.Von) is not { } alt || SicherPfade.Unter(seite, x.Nach) is not { } jetzt) throw new UebersprungenException("unzulässiger Pfad – übersprungen.");
+                if ((SicherPfade.VerknuepfungAufDemWeg(seite, alt) ?? SicherPfade.VerknuepfungAufDemWeg(seite, jetzt)) is { } vk) throw new UebersprungenException($"„{vk}“ ist eine Verknüpfung (Junction/Symlink) – übersprungen, nichts geändert.");
+                var fi = new FileInfo(jetzt);
+                if (!fi.Exists || fi.Length != x.Groesse || (fi.LastWriteTimeUtc - x.ZeitNachher).Duration() > TimeSpan.FromSeconds(1)) throw new UebersprungenException("ist nicht mehr da oder wurde seitdem geändert – bleibt, wie sie ist.");
+                if (File.Exists(alt) || Directory.Exists(alt)) throw new UebersprungenException($"am alten Ort „{x.Von}“ liegt schon etwas – bleibt, wo sie ist.");
+                Directory.CreateDirectory(Path.GetDirectoryName(alt)!);
+                File.Move(jetzt, alt); n++;
+                ZeitSetzen(alt, x.ZeitVorher);
+            }
+            catch (Exception e) when (e is UebersprungenException or IOException or UnauthorizedAccessException) { meld.Add($"{x.Nach}: {e.Message}"); }
+        }
+        audit?.Append(wer.Name, "abgleich.verschieben-zurueck", $"{p.Name}: {n} zurück, {meld.Count} nicht");
+        return (n, meld);
+    }
+
+    public static AbgleichUmzuege Umzuege(AbgleichPlan plan, AbgleichErgebnis e, DateTimeOffset jetzt) => new() { Links = plan.Links, Rechts = plan.Rechts, Zeit = Sichern.Zeit.Iso(jetzt), Liste = [.. e.Verschoben] };
+    public static void UmzuegeSpeichern(string datei, AbgleichUmzuege u) => AtomicFile.WriteAllText(datei, JsonSerializer.Serialize(u, StandJson));
+    /// <summary>Verschiebungen des letzten Laufs laden; null, wenn es keine gibt, die Datei unlesbar ist oder sie zu anderen Ordnern gehört.</summary>
+    public static AbgleichUmzuege? UmzuegeLaden(string datei, AbgleichPaar p)
+    {
+        if (!File.Exists(datei)) return null;
+        AbgleichUmzuege? u;
+        try { u = JsonSerializer.Deserialize<AbgleichUmzuege>(File.ReadAllText(datei), StandJson); }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException) { System.Diagnostics.Trace.WriteLine("Abgleich: letzte Verschiebungen nicht lesbar – " + e.Message); return null; }
+        SicherPfade.OrdnerProblem(p.Links, false, out var lw); SicherPfade.OrdnerProblem(p.Rechts, false, out var rw);
+        return u is { Liste.Count: > 0 } && string.Equals(u.Links, lw, StringComparison.OrdinalIgnoreCase) && string.Equals(u.Rechts, rw, StringComparison.OrdinalIgnoreCase) ? u : null;
     }
 
     /// <summary>Datei aus dem Weg räumen, ohne sie zu verlieren: Papierkorb (wenn es dort einen gibt und so eingestellt) oder Versionsordner der Seite.</summary>
@@ -518,6 +661,7 @@ public static class Abgleich
         var unlesbar = le.Unlesbar.Concat(re.Unlesbar).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var offen = new HashSet<string>(e.Offen, StringComparer.OrdinalIgnoreCase);
         foreach (var z in plan.Zeilen) if (z.Unlesbar || z.Aktion == AbgleichAktion.Nichts && z.Kategorie != AbgleichKategorie.Gleich) offen.Add(z.Pfad);
+        foreach (var z in plan.Zeilen) if (z.Von.Length > 0 && z.Aktion is not (AbgleichAktion.VerschiebenRechts or AbgleichAktion.VerschiebenLinks)) offen.Add(z.Von); // T-0825d: alter Ort blieb liegen
         bool Behalten(string rel) => offen.Contains(rel) || UnterUnlesbar(rel, unlesbar);
         var s = new AbgleichStand { Links = lw, Rechts = rw };
         var alleDateien = le.Dateien.Keys.Union(re.Dateien.Keys, StringComparer.OrdinalIgnoreCase).Union(alt?.Dateien.Keys.Where(Behalten) ?? [], StringComparer.OrdinalIgnoreCase);
@@ -588,7 +732,7 @@ public static class Abgleich
 
     public static AbgleichEintrag Eintrag(AbgleichPaar p, AbgleichErgebnis e, DateTimeOffset jetzt) => new()
     {
-        Zeit = Zeit.Iso(jetzt), Paar = p.Name, Art = ArtName(p.Art), Kopiert = e.Kopiert, Geloescht = e.Geloescht, Uebersprungen = e.Uebersprungen, Fehler = e.Fehler, Bytes = e.Bytes,
+        Zeit = Zeit.Iso(jetzt), Paar = p.Name, Art = ArtName(p.Art), Kopiert = e.Kopiert, Geloescht = e.Geloescht, Verschoben = e.Verschoben.Count, Uebersprungen = e.Uebersprungen, Fehler = e.Fehler, Bytes = e.Bytes,
         Meldungen = [.. e.Meldungen.Take(50)],
     };
 
@@ -601,20 +745,20 @@ public static class Abgleich
     /// <summary>Vorschau als CSV (Semikolon, UTF-8 mit BOM – öffnet in Calc/Excel). Jeder Freitext über <see cref="ExportZelle"/>.</summary>
     public static string PlanCsv(AbgleichPlan plan)
     {
-        var sb = new StringBuilder("Pfad;Kategorie;Aktion;Grund;Größe links;Geändert links;Größe rechts;Geändert rechts\r\n");
+        var sb = new StringBuilder("Pfad;Kategorie;Aktion;Grund;Größe links;Geändert links;Größe rechts;Geändert rechts;Verschoben von\r\n");
         foreach (var z in plan.Zeilen)
             sb.Append(string.Join(';', ExportZelle.Csv(z.Pfad), ExportZelle.Csv(KategorieText(z.Kategorie)), ExportZelle.Csv(AktionText(z.Aktion)), ExportZelle.Csv(z.Grund),
-                z.L?.Groesse.ToString() ?? "", ExportZelle.Csv(z.L is { } a ? Zeit.Iso(a.GeaendertUtc) : ""), z.R?.Groesse.ToString() ?? "", ExportZelle.Csv(z.R is { } b ? Zeit.Iso(b.GeaendertUtc) : ""))).Append("\r\n");
+                z.L?.Groesse.ToString() ?? "", ExportZelle.Csv(z.L is { } a ? Zeit.Iso(a.GeaendertUtc) : ""), z.R?.Groesse.ToString() ?? "", ExportZelle.Csv(z.R is { } b ? Zeit.Iso(b.GeaendertUtc) : ""), ExportZelle.Csv(z.Von))).Append("\r\n");
         return sb.ToString();
     }
 
     /// <summary>Protokoll als CSV. Zeit mit Zeitzone (UTC „Z“ und Ortszeit mit Abstand).</summary>
     public static string ProtokollCsv(AbgleichBuch b)
     {
-        var sb = new StringBuilder("Zeit (UTC);Zeit (Ortszeit);Ordnerpaar;Art;Kopiert;Entfernt;Übersprungen;Fehler;Bytes;Meldungen\r\n");
+        var sb = new StringBuilder("Zeit (UTC);Zeit (Ortszeit);Ordnerpaar;Art;Kopiert;Entfernt;Übersprungen;Fehler;Bytes;Meldungen;Verschoben\r\n");
         foreach (var e in b.Protokoll)
             sb.Append(string.Join(';', ExportZelle.Csv(e.Zeit), ExportZelle.Csv(Zeit.Lesen(e.Zeit) is { } t ? Zeit.Text(t) : ""), ExportZelle.Csv(e.Paar), ExportZelle.Csv(e.Art),
-                e.Kopiert, e.Geloescht, e.Uebersprungen, e.Fehler, e.Bytes, ExportZelle.Csv(string.Join(" | ", e.Meldungen)))).Append("\r\n");
+                e.Kopiert, e.Geloescht, e.Uebersprungen, e.Fehler, e.Bytes, ExportZelle.Csv(string.Join(" | ", e.Meldungen)), e.Verschoben)).Append("\r\n");
         return sb.ToString();
     }
 

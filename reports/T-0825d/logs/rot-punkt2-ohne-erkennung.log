@@ -1,0 +1,95 @@
+Absichtlicher Rückbau: if (p.VerschiebenErkennen) VerschobenErkennen  =>  if (false) VerschobenErkennen
+
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+  Fehler T-0825d 2 Seit der Vorschau verändert: Ziel belegt, alte Datei geändert, Vorlage geändert, Ordner am Ziel → übersprungen oder Fehler, nichts überschrieben; beide Orte bleiben für den nächsten Lauf offen(fall: "ziel") [147 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dAbgleichTests.Seit_vorschau_veraendert(String fall) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dAbgleichTests.cs:line 93
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0825d 2 Seit der Vorschau verändert: Ziel belegt, alte Datei geändert, Vorlage geändert, Ordner am Ziel → übersprungen oder Fehler, nichts überschrieben; beide Orte bleiben für den nächsten Lauf offen(fall: "alt") [11 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dAbgleichTests.Seit_vorschau_veraendert(String fall) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dAbgleichTests.cs:line 93
+   at InvokeStub_T0825dAbgleichTests.Seit_vorschau_veraendert(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0825d 2 Seit der Vorschau verändert: Ziel belegt, alte Datei geändert, Vorlage geändert, Ordner am Ziel → übersprungen oder Fehler, nichts überschrieben; beide Orte bleiben für den nächsten Lauf offen(fall: "vorlage") [16 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dAbgleichTests.Seit_vorschau_veraendert(String fall) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dAbgleichTests.cs:line 93
+   at InvokeStub_T0825dAbgleichTests.Seit_vorschau_veraendert(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0825d 2 Seit der Vorschau verändert: Ziel belegt, alte Datei geändert, Vorlage geändert, Ordner am Ziel → übersprungen oder Fehler, nichts überschrieben; beide Orte bleiben für den nächsten Lauf offen(fall: "ordner") [10 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dAbgleichTests.Seit_vorschau_veraendert(String fall) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dAbgleichTests.cs:line 93
+   at InvokeStub_T0825dAbgleichTests.Seit_vorschau_veraendert(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0825d 2 „Aktualisieren“ und der erste zweiseitige Lauf entfernen nichts – also auch kein Verschieben; „nach rechts kopieren“ statt verschieben lässt den alten Ort stehen; aus einer Datei wird ein Ordner gleichen Namens [19 ms]
+  Fehlermeldung:
+   System.InvalidOperationException : Sequence contains no matching element
+  Stapelverfolgung:
+     at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+   at Trendo.Core.Tests.T0825dAbgleichTests.Ohne_loeschen_kein_verschieben() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dAbgleichTests.cs:line 110
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0825d 2 Zweiseitig: verschoben auf einer Seite → die andere zieht nach, in beide Richtungen; nächster Lauf hat nichts zu tun(links: False) [34 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (1, 0, 0)
+Actual:   Tuple (0, 1, 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dAbgleichTests.Zweiseitig_verschiebt(Boolean links) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dAbgleichTests.cs:line 56
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0825d 2 Zweiseitig: verschoben auf einer Seite → die andere zieht nach, in beide Richtungen; nächster Lauf hat nichts zu tun(links: True) [20 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (1, 0, 0)
+Actual:   Tuple (0, 1, 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dAbgleichTests.Zweiseitig_verschiebt(Boolean links) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dAbgleichTests.cs:line 56
+   at InvokeStub_T0825dAbgleichTests.Zweiseitig_verschiebt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0825d 2 Spiegeln: verschobene und umbenannte Datei wird rechts nur verschoben (nichts im Papierkorb, nichts kopiert); Vorschau nennt „von … nach …“; leerer alter Ordner ist weg; danach sind beide Seiten gleich [31 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (Verschoben, VerschiebenRechts, "Alt\\Urlaub Ä.jpg")
+Actual:   Tuple (NurLinks, NachRechts, "")
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dAbgleichTests.Spiegeln_verschiebt() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dAbgleichTests.cs:line 44
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0825d 2 Mehrdeutig: zwei gleiche Dateien, leere Dateien, gleiche Größe mit anderem Inhalt und gesperrte Dateien laufen wie bisher (kopieren und in den Papierkorb) [120 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: []
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dAbgleichTests.Mehrdeutig_wie_bisher() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dAbgleichTests.cs:line 67
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0825d 2 Zurücknehmen: bringt Verschobenes an den alten Ort (mit alter Zeit); geänderte Dateien und belegte Orte bleiben unberührt; nur Erwachsene; manipulierte Liste und andere Ordner wirken nicht [145 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dAbgleichTests.Zuruecknehmen() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dAbgleichTests.cs:line 120
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:    10, erfolgreich:     2, übersprungen:     0, gesamt:    12, Dauer: 667 ms - Trendo.Core.Tests.dll (net10.0)

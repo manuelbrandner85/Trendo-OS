@@ -271,13 +271,13 @@ public partial class MainWindow
                 var export = spec.Exports.FirstOrDefault(x => x.Name == Need(a, "format") || x.Label.Equals(Need(a, "format"), StringComparison.OrdinalIgnoreCase)) ?? throw new ArgumentException("Dieses Format gibt es nicht.");
                 if (spec.KiDarfSichern) // T-0824k: vollständiger Export, immer unter freiem Namen; Sperren des Formats (z. B. Mixamo, fehlende Lizenz) gelten unverändert
                 {
-                    var name = DevStudio.SafeName(Path.GetFileNameWithoutExtension(Need(a, "datei"))); var frei = FreierZielname(export, doc, Path.Combine(WorkFolder(spec.Folder), name + export.Extension));
-                    string Fertig(string text) { var z = File.Exists(text) ? text : export.TargetsFor(doc, frei).FirstOrDefault(File.Exists) ?? frei; _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(z)} (Claude)"); BigExported(spec.Key, doc, z); return $"Exportiert: „{Path.GetFileName(z)}“ im Ordner „{spec.Folder}“."; }
-                    async Task Nachreichen(Task<string> l) { try { var t = await l; DdErgebnis(spec.Key, () => _progMsg[spec.Key] = Fertig(t)); } catch (Exception e) when (e is InvalidOperationException or ArgumentException or IOException or UnauthorizedAccessException or InvalidDataException) { DdErgebnis(spec.Key, () => throw e); } }
+                    var name = DevStudio.SafeName(Path.GetFileNameWithoutExtension(Need(a, "datei"))); var frei = Path.Combine(WorkFolder(spec.Folder), name + export.Extension);
+                    string Fertig((string? Datei, string Text) e) { var z = e.Datei ?? e.Text; _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(z)} (Claude)"); BigExported(spec.Key, doc, z); return $"Exportiert: „{Path.GetFileName(z)}“ im Ordner „{spec.Folder}“."; }
+                    async Task Nachreichen(Task<(string?, string)> l) { try { var t = await l; DdErgebnis(spec.Key, () => _progMsg[spec.Key] = Fertig(t)); } catch (Exception e) when (e is InvalidOperationException or ArgumentException or IOException or UnauthorizedAccessException or InvalidDataException) { DdErgebnis(spec.Key, () => throw e); } }
                     try
                     {
-                        if (export.WriteAsync is not { } spaeter) return new McpResult(Fertig(export.Write(doc, frei)));
-                        var lauf = spaeter(doc, frei);
+                        if (export.WriteAsync is null) return new McpResult(Fertig(ExportSchreiben(export, doc, frei)));
+                        var lauf = ExportSchreibenAsync(export, doc, frei, f => frei = f);
                         _bridgeAufruf.Value!.Danach = async () => // T-0824m: gewartet wird nach dem überwachten Schritt, die Person arbeitet inzwischen weiter
                         {
                             try { if (await Task.WhenAny(lauf, Task.Delay(ClaudeExportWarten)) == lauf) return new McpResult(Fertig(await lauf)); }
@@ -296,11 +296,9 @@ public partial class MainWindow
                     quelle = sicht;
                 }
                 // T-0808 Korrektur H1: vorhandene Datei nie überschreiben – „name (2).endung“; T-0813 Korrektur 1 (S1): frei sind ALLE Dateien, die der Export schreibt
-                var path = FreierZielname(export, quelle, BridgeInside(run, Need(a, "datei")));
-                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                var note = export.Write(quelle, path);
-                BigExported(spec.Key, doc, File.Exists(note) ? note : path); // T-0743: Ergebnis zurück an die Karte eines Großprojekts
-                return new McpResult(note is { Length: > 0 } ? note : "Exportiert: " + path);
+                var (datei, note) = ExportSchreiben(export, quelle, BridgeInside(run, Need(a, "datei")));
+                BigExported(spec.Key, doc, datei ?? note); // T-0743: Ergebnis zurück an die Karte eines Großprojekts
+                return new McpResult(note is { Length: > 0 } ? note : "Exportiert: " + datei);
             }),
             S("bild_ansehen", "Bildschirmfoto der offenen Trendo-Seite.", TrendoMcp.Schema(), _ => BridgeShot()),
             .. StudioIntelTools(run),
@@ -505,7 +503,7 @@ public partial class MainWindow
     /// <list type="bullet">
     /// <item>„Speichern unter“ der Programme mit eingetipptem Ort (<c>prog-saveas</c>, steht auch in der Liste): das Feld liegt im Aufklapp-Menü und ist kein
     /// schreibgeschütztes Pfadfeld. Pfadfelder auf den Seiten (z. B. Editor <c>ed-path</c>) sind schreibgeschützt – den Ort wählt dort die Person in der Dateiauswahl.</item>
-    /// <item>„Exportieren“ (<c>prog-export-*</c>), wenn die Exportdatei schon da ist – sie würde überschrieben. Liegt sie noch nicht da, entsteht nur eine neue Datei (keine Rückfrage).</item>
+    /// <item>„Exportieren“ (<c>prog-export-*</c>), schreibt immer unter freiem Namen (T-0825d), ersetzt also nichts und fragt nicht. Gefragt wird nur, falls eine der wirklichen Zieldateien doch schon da wäre.</item>
     /// </list>
     /// Bewusste Ausnahme: „Speichern“ der eigenen offenen Datei (Editor, Programme, Werkzeug „speichern“) fragt nicht – wie das Autospeichern.</summary>
     /// <summary>T-0813 Korrektur 4 (S1): dieselbe Datei nach echtem Endpfad (Junctions, Kurznamen, „..\“, Groß-/Kleinschreibung unter Windows).</summary>
@@ -546,7 +544,7 @@ public partial class MainWindow
                 return Typed("prog-saveas-path") is { } p ? Ort(ProgramDocument.TargetOf(Path.GetFullPath(ProgramSaveTargetOf(spec, d, p))), "das Dokument", "ersetzt (die alte Fassung wird aufgehoben)") : ClaudeActions.DiskEffectText(n);
             // T-0813 Korrektur 1 (S1): alle Dateien, die der Export wirklich schreibt (z. B. „Titel – Kochbuch.pdf“, OBJ mit .mtl), nicht nur Titel + Endung
             if (n.StartsWith("prog-export-", StringComparison.Ordinal) && spec.Exports.FirstOrDefault(x => "prog-export-" + x.Name == n) is { } x
-                && ProgramExportTargets(spec, d, x).Where(File.Exists).ToList() is { Count: > 0 } da)
+                && ProgramExportZiele(spec, d, x).Where(File.Exists).ToList() is { Count: > 0 } da)
             {
                 var namen = string.Join(", ", da.Select(f => $"„{Path.GetFileName(f)}“"));
                 return da.Count == 1 ? $"die Exportdatei {namen} im Ordner „{Path.GetDirectoryName(da[0])}“ neu schreiben – die vorhandene Datei {namen} wird überschrieben"

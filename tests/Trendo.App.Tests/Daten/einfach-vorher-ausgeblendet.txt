@@ -2536,6 +2536,7 @@ abgleich-programm (Dokument): fs-f-name-pickdir
 abgleich-programm (Dokument): fs-f-name-recent
 abgleich-programm (Dokument): fs-f-nur
 abgleich-programm (Dokument): fs-f-stunde
+abgleich-programm (Dokument): fs-f-verschieben
 abgleich-programm (Dokument): prog-export-profile
 abgleich-programm (Dokument): prog-export-protokoll
 abgleich-programm (Dokument): prog-level-einfach

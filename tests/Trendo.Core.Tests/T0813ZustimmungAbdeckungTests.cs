@@ -104,18 +104,19 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("claude-draft-ok-*", "Claude-Bereich", "überschreiben", L, "NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt (Rechte von Claude ändert nur die Person)"),
         new("claude-chat-del-yes", "Claude-Bereich", "löschen", L, "NICHT ERREICHBAR: Namen „claude-…“ sind für Claude gesperrt"),
         // T-0821c: Dateien synchronisieren und Sicherung & Wiederherstellen
+        new("fs-um-yes", "Dateien synchronisieren", "verschobene Dateien an den alten Ort bringen (überschreibt nichts)", L, "T0825dSystem_Ui.Verschieben_platte"),
         new("fs-run-yes", "Dateien synchronisieren", "kopieren, überschreiben, entfernen (Altes in Papierkorb oder Versionsordner)", L, "T0821cSichern_Ui.Abgleich_platte"),
         new("prog-cmd-sb-jetzt", "Sicherung & Wiederherstellen", "neuen Stand ins Ziel schreiben", L, "T0821cSichern_Ui.Sicherung_platte"),
         new("sb-rueck-yes", "Sicherung & Wiederherstellen", "Dateien zurückspielen (vorhandene nur bei „ersetzen“, alte Fassung in den Papierkorb)", L, "T0821cSichern_Ui.Sicherung_platte"),
         new("sb-weg-yes", "Sicherung & Wiederherstellen", "alte Stände entfernen (Papierkorb; ohne Papierkorb nur nach Bestätigung)", L, "T0821cSichern_Ui.Sicherung_platte"),
         // Programme (Hülle aller Programme): Speichern unter / Exportieren
         new("prog-saveas", "Programme (Speichern unter, Export)", "überschreiben/anlegen außerhalb des Projekts", L, L13 + "Program_save_as_typed_path_only_with_yes"),
-        new("prog-export-*", "Programme (Speichern unter, Export)", "überschreiben (nur wenn die Exportdatei schon da ist)", Z, L13 + "Program_export_overwrite_only_with_yes"),
+        new("prog-export-*", "Programme (Speichern unter, Export)", "neue Datei unter freiem Namen, ersetzt nichts (T-0825d)", Z, L13 + "Program_export_never_replaces"),
         // T-0813 Korrektur 1 (S1): Exporte, die nicht nur „Titel + Endung“ schreiben – Ziele aus ProgramExport.Targets (Wächter T0813ExportZiele_Ui über alle Exporte)
-        new("prog-export-kochbuch", "Programme (Speichern unter, Export)", "überschreiben „Titel – Kochbuch.pdf“ (Ziel ist nicht Titel + Endung)", Z, K1 + "Kochbuch_export_overwrite_asks"),
-        new("prog-export-obj", "Programme (Speichern unter, Export)", "überschreiben .obj und .mtl", Z, K1 + "Obj_mtl_export_overwrite_asks"),
+        new("prog-export-kochbuch", "Programme (Speichern unter, Export)", "neue Datei „Titel (2) – Kochbuch.pdf“ (Ziel ist nicht Titel + Endung)", Z, K1 + "Kochbuch_export_never_replaces"),
+        new("prog-export-obj", "Programme (Speichern unter, Export)", "neue .obj und .mtl mit gemeinsamer Nummer", Z, K1 + "Obj_mtl_export_never_replaces"),
         // T-0813 Korrektur 1 (S2): Plan-Weg prüft direkt vor jedem Klick neu (frühere Schritte ändern Titel/Ort)
-        new("prog-export-*", "Plan-Weg (Claude ohne Klicks)", "überschreiben – neu geprüft direkt vor dem Klick", Z, K1 + "Plan_rechecks_export_before_click"),
+        new("prog-export-*", "Plan-Weg (Claude ohne Klicks)", "neue Datei unter freiem Namen, ersetzt nichts (T-0825d)", Z, K1 + "Plan_export_never_replaces"),
         // T-0813 Korrektur 1 (M2): Editor ohne Versionen – Speichern fragt, wenn Claude den Text geändert hat
         new("ed-save", "Editor", "überschreiben, wenn Claude den Text geändert hat (keine alte Fassung)", Z, K1 + "Editor_save_after_claude_edit_asks"),
         new("ed-saveas", "Editor", "überschreiben, wenn Claude den Text geändert hat (keine alte Fassung)", Z, K1 + "Editor_save_after_claude_edit_asks"),

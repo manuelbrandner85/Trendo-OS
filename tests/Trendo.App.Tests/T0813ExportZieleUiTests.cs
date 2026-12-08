@@ -50,6 +50,15 @@ public class T0813ExportZiele_Ui
         foreach (var e in ext) { yield return Path.ChangeExtension(file, e); yield return file + e; }
     }
 
+    /// <summary>T-0825d: steht der Zwischenordner des Exports im Inhalt (Text in UTF-8 oder UTF-16, auch in ZIP-Dateien)?</summary>
+    static bool NenntZwischenordner(byte[] b, int tiefe)
+    {
+        if (b.AsSpan().IndexOf(System.Text.Encoding.UTF8.GetBytes(ExportAblage.Vorsilbe)) >= 0 || b.AsSpan().IndexOf(System.Text.Encoding.Unicode.GetBytes(ExportAblage.Vorsilbe)) >= 0) return true;
+        if (tiefe > 2 || b.Length < 4 || b[0] != 'P' || b[1] != 'K' || b[2] != 3) return false;
+        using var z = new System.IO.Compression.ZipArchive(new MemoryStream(b));
+        return z.Entries.Any(e => { using var s = e.Open(); using var m = new MemoryStream(); s.CopyTo(m); return NenntZwischenordner(m.ToArray(), tiefe + 1); });
+    }
+
     internal static string Png(string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -164,7 +173,7 @@ public class T0813ExportZiele_Ui
     public void Every_export_writes_exactly_its_targets()
     {
         var (w, _, root) = Ui.Open();
-        var log = new List<string>(); var fehler = new List<string>(); var geprueft = 0; var nichtAusfuehrbar = new List<string>();
+        var log = new List<string>(); var fehler = new List<string>(); var geprueft = 0; var nummern = new List<string>(); var nichtAusfuehrbar = new List<string>();
         var exe = Path.Combine(Path.GetTempPath(), "trendo-ui-typst-" + Guid.NewGuid().ToString("N") + ".exe"); File.WriteAllText(exe, "x");
         MainWindow.ToolExeOverride["typst"] = exe;
         MainWindow.ToolRunOverride = (_, a, _) => { File.WriteAllText(a[4], "%PDF-1.7 typst-ersatz"); return new Cli.Result(0, "", ""); }; // Args: compile --root R ein aus
@@ -206,6 +215,21 @@ public class T0813ExportZiele_Ui
                         try { x.Write(d, file); } catch (Exception e) when (e is not OutOfMemoryException) { fehler.Add($"{id}: zweites Mal fehlgeschlagen – {e.Message}"); }
                         var zweit = Wirkung(vor2, Stand(root)).Where(p => !ziele.Contains(p) && !Eigen(p)).ToList();
                         if (zweit.Count > 0) fehler.Add($"{id}: beim zweiten Mal (Ziele und Köder vorhanden) nicht vorhergesagt geändert/gelöscht [{string.Join(", ", zweit.Select(a => Path.GetRelativePath(root, a)))}]");
+                        // T-0825d: dritter Lauf wie der Export-Knopf. Nichts Vorhandenes ändert sich, die Vorschau nennt genau die neuen Dateien, der Zwischenordner hinterlässt keine Spur
+                        var vor3 = Stand(root); IReadOnlyList<string> Ziele3(string f) => x.TargetsFor(d, f);
+                        try
+                        {
+                            var plan = ExportAblage.Vorschau(file, Ziele3).Select(Path.GetFullPath).ToHashSet(Pfad); var e3 = ExportAblage.Lauf(file, Ziele3, f => x.Write(d, f)); var nach3 = Stand(root);
+                            var neu = Wirkung(vor3, nach3).Where(p => !Eigen(p)).ToHashSet(Pfad);
+                            if (neu.Where(vor3.ContainsKey).ToList() is { Count: > 0 } alt) fehler.Add($"{id}: Export ersetzt Vorhandenes [{Rel(alt)}]");
+                            if (!neu.SetEquals(plan)) fehler.Add($"{id}: angekündigt [{Rel(plan)}], geschrieben [{Rel(neu)}]");
+                            if (e3.Datei is null || !neu.Contains(Path.GetFullPath(e3.Datei))) fehler.Add($"{id}: Meldung nennt „{e3.Datei}“ ({e3.Text}), geschrieben [{Rel(neu)}]");
+                            if (Directory.GetDirectories(dir, ExportAblage.Vorsilbe + "*").Length > 0) fehler.Add($"{id}: Zwischenordner liegt noch da");
+                            foreach (var n in Wirkung(vor3, nach3).Where(File.Exists)) if (NenntZwischenordner(File.ReadAllBytes(n), 0)) fehler.Add($"{id}: „{Path.GetFileName(n)}“ nennt den Zwischenordner");
+                            if (d.Data.ToJsonString().Contains(ExportAblage.Vorsilbe, StringComparison.Ordinal)) fehler.Add($"{id}: Dokument merkt sich den Zwischenordner");
+                            nummern.Add($"{id}: {Rel(neu)}");
+                        }
+                        catch (Exception e) when (e is not OutOfMemoryException) { fehler.Add($"{id}: über die Ablage fehlgeschlagen – {e.Message}"); }
                         ok = $"{id} ({t?.Id}, {sw.ElapsedMilliseconds} ms): {Rel(ziele)}";
                         Directory.Delete(dir, true);
                         break;
@@ -221,7 +245,7 @@ public class T0813ExportZiele_Ui
             w.Close(); try { Directory.Delete(root, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
         var bericht = $"geprüft {geprueft} (mit Vorbereitung im Testordner: {string.Join(", ", vorbereitet.Distinct())}; mit Werkzeug-Ersatz: typst, IFC, FFmpeg-Videoexport), nicht ausführbar {nichtAusfuehrbar.Count}:\n"
-            + string.Join("\n", nichtAusfuehrbar) + "\n\n" + string.Join("\n", log);
+            + string.Join("\n", nichtAusfuehrbar) + "\n\n" + string.Join("\n", log) + "\n\nNamen, wenn der Wunschname belegt ist (T-0825d):\n" + string.Join("\n", nummern);
         if (Environment.GetEnvironmentVariable("TRENDO_T0813_EXPORTE") is { Length: > 0 } ziel) File.WriteAllText(ziel, bericht.Replace("\r\n", "\n"));
         Assert.True(fehler.Count == 0, string.Join("\n", fehler) + "\n\n" + bericht);
         Assert.True(geprueft >= 170, "zu wenige Exporte ausführbar – Wächter sagt sonst nichts: " + bericht);

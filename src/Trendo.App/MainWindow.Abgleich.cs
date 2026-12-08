@@ -64,6 +64,33 @@ public partial class MainWindow
     /// der volle Pfad muss in <c>DataRoot\abgleich</c> bleiben – eine Kennung aus dem Dokument führt nie aus dem Ordner heraus.</summary>
     internal string FsStandDatei(AbgleichPaar p) => Trendo.Core.Sys.DokumentIds.Unter(Path.Combine(_core.DataRoot, "abgleich"), Trendo.Core.Sys.DokumentIds.DateiName(p.Id) + ".json");
 
+    /// <summary>T-0825d: Datei mit den Verschiebungen des letzten Laufs (neben dem Stand, gleicher Schutz des Namens).</summary>
+    internal string FsUmzugDatei(AbgleichPaar p) => Trendo.Core.Sys.DokumentIds.Unter(Path.Combine(_core.DataRoot, "abgleich"), Trendo.Core.Sys.DokumentIds.DateiName(p.Id) + ".verschoben.json");
+    /// <summary>T-0825d: gezeigte Rückfrage „Verschieben zurücknehmen“ (genau diese Liste wird nach dem Ja zurückgenommen).</summary>
+    (string Paar, AbgleichUmzuege Liste)? _fsUmFrage;
+
+    /// <summary>„Verschieben zurücknehmen …“: zeigt nur, was zurückkäme (keine Wirkung).</summary>
+    public void FsUmzugFragen(ProgramDocument d)
+    {
+        if (NurPersonSperre(AbgleichKey, "Verschieben zurücknehmen")) return;
+        var p = FsAktiv(d) ?? throw new InvalidOperationException("Es ist kein Ordnerpaar gewählt.");
+        _fsUmFrage = (p.Id, Abgleich.UmzuegeLaden(FsUmzugDatei(p), p) ?? throw new InvalidOperationException("Beim letzten Abgleich wurde nichts verschoben."));
+        _progMsg[AbgleichKey] = "Bitte prüfen und bestätigen.";
+    }
+
+    /// <summary>„Ja, zurücknehmen“: jede Datei an ihren alten Ort, wenn sie unverändert und der Ort frei ist – nur Erwachsene, nie durch die KI.</summary>
+    public void FsUmzugJa(ProgramDocument d)
+    {
+        NichtDurchKi("Verschieben zurücknehmen (Seite)");
+        if (_fsLaeuft.Length > 0) throw new InvalidOperationException("Gerade läuft ein Vergleich oder Abgleich – bitte warten oder abbrechen.");
+        var p = FsAktiv(d); if (p is null || _fsUmFrage is not { } f || f.Paar != p.Id) throw new InvalidOperationException("Bitte zuerst „Verschieben zurücknehmen …“.");
+        if (!CanManageSoftware) { _core.Audit.Append(CurrentPrincipal.Name, "rbac.denied", "Verschieben zurücknehmen (Seite)"); throw new UnauthorizedAccessException(Abgleich.NurErwachsene); }
+        var (n, meld) = Abgleich.VerschiebenZuruecknehmen(CurrentPrincipal, p, f.Liste, _core.Audit);
+        _fsUmFrage = null; _fsPlan.Remove(d.Id); _fsFrage.Remove(d.Id);
+        Abgleich.UmzuegeSpeichern(FsUmzugDatei(p), new AbgleichUmzuege { Links = f.Liste.Links, Rechts = f.Liste.Rechts });
+        _progMsg[AbgleichKey] = $"{n} Datei(en) wieder am alten Ort." + (meld.Count > 0 ? $" {meld.Count} blieben, wo sie sind: " + string.Join(" · ", meld.Take(3)) : "");
+    }
+
     void FsAendern(ProgramDocument d, string label, Action<AbgleichBuch, AbgleichPaar> change)
     {
         if (_fsLaeuft.Length > 0) throw new InvalidOperationException("Gerade läuft ein Vergleich oder Abgleich – bitte warten oder abbrechen.");
@@ -146,6 +173,7 @@ public partial class MainWindow
                 case "art": p.Art = Enum.Parse<AbgleichArt>(w); break;
                 case "inhalt": p.NachInhalt = w == "1"; break;
                 case "stunde": p.StundeIgnorieren = w == "1"; break;
+                case "verschieben": p.VerschiebenErkennen = w == "1"; break;
                 case "ablage": p.Ablage = Enum.Parse<AbgleichAblage>(w); break;
                 case "erinnern":
                     if (!int.TryParse(w.Length == 0 ? "0" : w, out var t) || t is < 0 or > 365) throw new ArgumentException("Erinnern: 0 (aus) bis 365 Tage.");
@@ -239,6 +267,8 @@ public partial class MainWindow
             try
             {
                 e = Abgleich.Ausfuehren(wer, plan, korb, _core.Audit, (i, n, f) => UiThread.Post(() => { _fsLaeuft = $"{i} von {n}: {f}"; if (IsShowing(AbgleichKey)) Show(AbgleichKey); }), cts.Token);
+                var umDatei = FsUmzugDatei(p); // T-0825d: auch nach einem Abbruch – Erledigtes lässt sich zurücknehmen
+                if (e.Verschoben.Count > 0 || File.Exists(umDatei)) Abgleich.UmzuegeSpeichern(umDatei, Abgleich.Umzuege(plan, e, DateTimeOffset.UtcNow));
                 if (p.Art == AbgleichArt.Zweiseitig && !e.Abgebrochen)
                 {
                     // T-0821k W1: nicht entschiedene Konflikte und Zeilen mit Fehler behalten ihren alten Stand-Eintrag (sonst überschriebe der nächste Lauf still)
@@ -247,7 +277,7 @@ public partial class MainWindow
                     catch (InvalidDataException x) { System.Diagnostics.Trace.WriteLine("Abgleich: alter Stand unlesbar, offene Zeilen bekommen keinen Eintrag – " + x.Message); }
                     stand = Abgleich.StandNachLauf(p, plan, e, alt, default, AbgleichLeserOverride); Abgleich.StandSpeichern(FsStandDatei(p), stand);
                 }
-                meldung = $"Fertig: {e.Kopiert} kopiert ({Zeit.Groesse(e.Bytes)}), {e.Geloescht} entfernt" + (e.Uebersprungen > 0 ? $", {e.Uebersprungen} übersprungen" : "") + (e.Fehler > 0 ? $", {e.Fehler} mit Fehler (siehe Protokoll)" : "") + ".";
+                meldung = $"Fertig: {e.Kopiert} kopiert ({Zeit.Groesse(e.Bytes)}), " + (e.Verschoben.Count > 0 ? $"{e.Verschoben.Count} verschoben, " : "") + $"{e.Geloescht} entfernt" + (e.Uebersprungen > 0 ? $", {e.Uebersprungen} übersprungen" : "") + (e.Fehler > 0 ? $", {e.Fehler} mit Fehler (siehe Protokoll)" : "") + ".";
                 if (e.Abgebrochen) meldung = "Abgebrochen: " + meldung["Fertig: ".Length..];
             }
             catch (Exception x) when (x is IOException or UnauthorizedAccessException or InvalidOperationException) { meldung = "Abgleich ging nicht: " + x.Message; }
@@ -338,7 +368,7 @@ public partial class MainWindow
         {
             var y = b.Paare.FirstOrDefault(q => q.Id == x.Id);
             if (y is null) return "Die KI darf keine Ordnerpaare entfernen.";
-            if (y.Links != x.Links || y.Rechts != x.Rechts || y.Art != x.Art || y.Ablage != x.Ablage || y.NachInhalt != x.NachInhalt || y.StundeIgnorieren != x.StundeIgnorieren || y.ErinnernTage != x.ErinnernTage || y.Name != x.Name
+            if (y.Links != x.Links || y.Rechts != x.Rechts || y.Art != x.Art || y.Ablage != x.Ablage || y.NachInhalt != x.NachInhalt || y.StundeIgnorieren != x.StundeIgnorieren || y.VerschiebenErkennen != x.VerschiebenErkennen || y.ErinnernTage != x.ErinnernTage || y.Name != x.Name
                 || (y.LetzterLauf != x.LetzterLauf && neuDurchTrendo == 0) || !y.NurDiese.SequenceEqual(x.NurDiese)) return "Ordner, Art und Ablage stellt nur die Person ein – die KI schlägt nur Filter vor.";
             if (!x.Ausschliessen.All(m => y.Ausschliessen.Contains(m))) return "Die KI darf keine Ausschlussmuster entfernen.";
             foreach (var m in y.Ausschliessen.Except(x.Ausschliessen)) if (DateiFilter.MusterProblem(m) is { } mp) return mp;
@@ -409,6 +439,8 @@ public partial class MainWindow
         Help = "Links steht der Ausgangsordner, rechts das Ziel. „Spiegeln“ macht rechts genau wie links (auch Löschen), „Aktualisieren“ kopiert nur Neues und Geändertes nach rechts, "
              + "„Zweiseitig“ übernimmt Änderungen von beiden Seiten und merkt sich den letzten Stand – so erkennt es Löschen und Konflikte. Gleich ist eine Datei bei gleicher Größe und Änderungszeit "
              + "(± 2 Sekunden; genau 1 Stunde Unterschied nach der Zeitumstellung zählt auf Wunsch auch als gleich) oder – mit „Inhalt vergleichen“ – bei gleichem Inhalt. "
+             + "Hast du eine Datei nur verschoben oder umbenannt, zieht Trendo sie auf der anderen Seite nach, statt sie zu entfernen und neu zu kopieren – bei „Spiegeln“ und „Zweiseitig“, und nur bei genau einem Gegenstück mit gleichem Inhalt. "
+             + "„Verschieben zurücknehmen …“ bringt die Dateien des letzten Laufs an ihren alten Ort. "
              + "„Vergleichen“ ändert nichts. Die Liste zeigt je Datei, was geschehen soll; ein Klick auf die Aktion oder ein Rechtsklick ändert sie. „Synchronisieren …“ zeigt den Plan, erst „Ja, synchronisieren“ ändert Dateien – "
              + "nur in einem Erwachsenen-Profil. Gelöschtes und Überschriebenes kommt in den Papierkorb; wo es keinen gibt (USB-Stick), in den Versionsordner „.trendo-versionen“. "
              + "Verknüpfungen (Junctions) verfolgt Trendo nicht. Netzwerkpfade (\\\\server\\…) gehen hier nicht. Wiederholen: Trendo erinnert dich nach der eingestellten Zahl an Tagen – eine Windows-Aufgabe legt es nicht an.",
@@ -455,8 +487,12 @@ public partial class MainWindow
         var paarKarte = new StackPanel { Spacing = 6, Children = { kopf, P(Abgleich.Arten.First(a => a.Art == p.Art).Satz, Muted) } };
         // Das letzte Ergebnis steht sichtbar auf der Seite (die Kopfzeile ist für kurze Hinweise oft zu schmal)
         if (FsBuch(d).Protokoll.FirstOrDefault(x => x.Paar == p.Name) is { } letzt)
-            paarKarte.Children.Add(new TextBlock { Name = "fs-letztes", Text = $"Zuletzt ({(Zeit.Lesen(letzt.Zeit) is { } lt ? Zeit.Text(lt) : letzt.Zeit)}): {letzt.Kopiert} kopiert, {letzt.Geloescht} entfernt" + (letzt.Uebersprungen > 0 ? $", {letzt.Uebersprungen} übersprungen" : "") + (letzt.Fehler > 0 ? $", {letzt.Fehler} mit Fehler (siehe Protokoll)" : "") + ".", Foreground = letzt.Fehler > 0 ? K4Warn : Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
+            paarKarte.Children.Add(new TextBlock { Name = "fs-letztes", Text = $"Zuletzt ({(Zeit.Lesen(letzt.Zeit) is { } lt ? Zeit.Text(lt) : letzt.Zeit)}): {letzt.Kopiert} kopiert, " + (letzt.Verschoben > 0 ? $"{letzt.Verschoben} verschoben, " : "") + $"{letzt.Geloescht} entfernt" + (letzt.Uebersprungen > 0 ? $", {letzt.Uebersprungen} übersprungen" : "") + (letzt.Fehler > 0 ? $", {letzt.Fehler} mit Fehler (siehe Protokoll)" : "") + ".", Foreground = letzt.Fehler > 0 ? K4Warn : Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
+        var um = _fsLaeuft.Length == 0 ? Abgleich.UmzuegeLaden(FsUmzugDatei(p), p) : null; // T-0825d
+        if (um is not null && (_fsUmFrage is not { } uf || uf.Paar != p.Id))
+            paarKarte.Children.Add(GeldKnopf("fs-um-zurueck", "Verschieben zurücknehmen …", () => ProgramRun(AbgleichKey, () => FsUmzugFragen(d)), $"{um.Liste.Count} beim letzten Abgleich verschobene Datei(en) an den alten Ort bringen – erst nach deinem Ja"));
         root.Children.Add(GeldKarte(paarKarte, "fs-paar-karte"));
+        if (um is not null && _fsUmFrage is { } frage && frage.Paar == p.Id) root.Children.Add(FsUmzugKarte(d, p, frage.Liste));
 
         var fehler = Abgleich.Pruefen(p);
         if (fehler.Count > 0 && (p.Links.Length > 0 || p.Rechts.Length > 0))
@@ -478,8 +514,22 @@ public partial class MainWindow
         return root;
     }
 
+    Control FsUmzugKarte(ProgramDocument d, AbgleichPaar p, AbgleichUmzuege u)
+    {
+        var sp = new StackPanel { Spacing = 6 };
+        sp.Children.Add(H("Verschieben zurücknehmen", Schrift.Zwischentitel));
+        sp.Children.Add(new TextBlock { Name = "fs-um-liste", Text = string.Join("\n", u.Liste.Take(12).Select(x => $"• {(x.Rechts ? "rechts" : "links")}: von „{x.Nach}“ zurück nach „{x.Von}“")) + (u.Liste.Count > 12 ? $"\n• … und {u.Liste.Count - 12} weitere" : ""), Foreground = Text, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(P("Überschrieben wird nichts: Eine Datei, die seitdem geändert wurde oder deren alter Ort belegt ist, bleibt, wo sie ist.", Muted));
+        var ja = PlatteZiel(GeldKnopf("fs-um-yes", "Ja, zurücknehmen", () => ProgramRun(AbgleichKey, () => FsUmzugJa(d)), "Bringt genau diese Dateien an ihren alten Ort"), () => $"„{p.Name}“: {u.Liste.Count} Datei(en)");
+        if (!CanManageSoftware) { ja.IsEnabled = false; ToolTip.SetTip(ja, Abgleich.NurErwachsene); sp.Children.Add(P(Abgleich.NurErwachsene, K4Warn)); }
+        sp.Children.Add(new WrapPanel { Children = { ja, GeldKnopf("fs-um-no", "Abbrechen", () => { _fsUmFrage = null; _progMsg[AbgleichKey] = "Nichts zurückgenommen."; Show(AbgleichKey); }) } });
+        return new Border { Name = "fs-um-frage", BorderBrush = Accent, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Raster.EckeKlein), Padding = new Thickness(Raster.A12, Raster.A8), Child = sp };
+    }
+
     static string FsPfeil(AbgleichAktion a) => a switch
     {
+        AbgleichAktion.VerschiebenRechts => "umziehen →",
+        AbgleichAktion.VerschiebenLinks => "← umziehen",
         AbgleichAktion.NachRechts or AbgleichAktion.OrdnerRechts => "→",
         AbgleichAktion.NachLinks or AbgleichAktion.OrdnerLinks => "←",
         AbgleichAktion.LoeschenRechts or AbgleichAktion.OrdnerWegRechts => "– rechts",
@@ -552,7 +602,7 @@ public partial class MainWindow
         sp.Children.Add(H("Plan prüfen", Schrift.Zwischentitel));
         sp.Children.Add(P($"„{plan.Paar.Name}“ ({Abgleich.ArtName(plan.Paar.Art)}): {Abgleich.Zusammenfassung(plan)}", Text, Schrift.Text));
         sp.Children.Add(P($"Links: {plan.Links} · Rechts: {plan.Rechts}", Muted));
-        var liste = plan.Arbeit.Take(12).Select(z => $"• {Abgleich.AktionText(z.Aktion)}: {z.Pfad}").ToList();
+        var liste = plan.Arbeit.Take(12).Select(z => $"• {Abgleich.AktionText(z.Aktion)}: " + (z.Aktion is AbgleichAktion.VerschiebenRechts or AbgleichAktion.VerschiebenLinks ? $"von „{z.Von}“ nach „{z.Pfad}“" : z.Pfad)).ToList();
         if (plan.Arbeit.Count() > 12) liste.Add($"• … und {plan.Arbeit.Count() - 12} weitere (siehe Liste unten)");
         sp.Children.Add(new TextBlock { Name = "fs-plan-liste", Text = string.Join("\n", liste), Foreground = Text, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(P(plan.Paar.Ablage == AbgleichAblage.Papierkorb ? "Überschriebenes und Gelöschtes kommt in den Papierkorb (wo es keinen gibt: in den Versionsordner „.trendo-versionen“). Nichts wird endgültig gelöscht."
@@ -580,6 +630,7 @@ public partial class MainWindow
         sp.Children.Add(H("Vergleich", Schrift.Text));
         sp.Children.Add(Haken("fs-f-inhalt", "Inhalt vergleichen (langsamer, genauer)", p.NachInhalt, "inhalt", "Gleich ist nur, was denselben Inhalt hat (SHA-256) – sinnvoll, wenn Zeitstempel unzuverlässig sind"));
         sp.Children.Add(Haken("fs-f-stunde", "1 Stunde Unterschied ignorieren (Zeitumstellung, USB-Sticks)", p.StundeIgnorieren, "stunde", "FAT-Laufwerke speichern Ortszeit – nach der Zeitumstellung liegen Zeiten genau 1 Stunde auseinander"));
+        sp.Children.Add(Haken("fs-f-verschieben", "Verschobene Dateien erkennen", p.VerschiebenErkennen, "verschieben", "Verschobenes und Umbenanntes wird auf der anderen Seite nur verschoben statt entfernt und neu kopiert – bei „Spiegeln“ und „Zweiseitig“, nur bei genau einem Gegenstück mit gleichem Inhalt"));
         sp.Children.Add(H("Gelöschtes und Überschriebenes", Schrift.Text));
         var ablage = new ComboBox { Name = "fs-f-ablage", ItemsSource = new[] { "In den Papierkorb", "In den Versionsordner" }, SelectedIndex = (int)p.Ablage, MinWidth = 200 };
         AutomationProperties.SetName(ablage, "Ablage für Gelöschtes und Überschriebenes");

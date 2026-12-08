@@ -300,7 +300,7 @@ public partial class MainWindow
         var (pages, skipped) = ScanFinalPages(d);
         var n = DocScan.WritePdf(pages, path, d.Text("title"), d.Text("pageSize", "a4"), 300);
         _core.Audit.Append(Principal.LocalOwner.Name, "scannen.pdf", $"{n} Seiten {Path.GetFileName(path)}");
-        d.Data["last"] = path; d.EditMeta(_ => { });
+        Trendo.Core.Programs.ExportAblage.NachAblage(path, z => { d.Data["last"] = z; d.EditMeta(_ => { }); }); // T-0825d: endgültiger Ort
         _progMsg[ScanKey] = $"PDF mit {n} Seite(n) abgelegt: {path}" + (skipped > 0 ? $" ({skipped} leere Seite(n) weggelassen)" : "");
         return n;
     }

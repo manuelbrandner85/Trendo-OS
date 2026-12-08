@@ -1,0 +1,33 @@
+Absichtlicher Rückbau: Meldung bleibt immer in der Dokumentzeile (Panel ziel = zeile;)
+
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0825d 4: lange Meldung nutzt den freien Platz des Programmkopfs – neben den Menüs, wenn die Dokumentzeile voll ist; nichts ragt hinaus, der Kopf wird nicht höher; voller Text beim Zeigen und per Tabulator, Esc schließt(breite: 1600, hoehe: 1000) [FAIL]
+      Assert.Equal() Failure: Strings differ
+      Expected: "prog-head-top"
+      Actual:   null
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825dSystemUiTests.cs(89,0): at Trendo.App.Tests.T0825dSystem_Ui.Meldung_breit(Int32 breite, Int32 hoehe)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+    T-0825d 4: lange Meldung nutzt den freien Platz des Programmkopfs – neben den Menüs, wenn die Dokumentzeile voll ist; nichts ragt hinaus, der Kopf wird nicht höher; voller Text beim Zeigen und per Tabulator, Esc schließt(breite: 1100, hoehe: 700) [FAIL]
+      Assert.Equal() Failure: Strings differ
+      Expected: "prog-head-top"
+      Actual:   null
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825dSystemUiTests.cs(89,0): at Trendo.App.Tests.T0825dSystem_Ui.Meldung_breit(Int32 breite, Int32 hoehe)
+           at InvokeStub_T0825dSystem_Ui.Meldung_breit(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0825d 3 (UI): „Nur Geändertes neu speichern“ ist aus, bis die Person den Haken setzt; der zweite Stand schreibt nichts neu und ist vollständig; „alles lesen und prüfen“ gilt genau einmal und findet eine Änderung mit gleicher Zeit und Größe [FAIL]
+      Ging nicht: In dieser Sekunde ist schon ein Stand entstanden. Bitte gleich noch einmal versuchen.
+      Stack Trace:
+           at Trendo.App.Tests.T0825dSystem_Ui.Until(Func`1 f, Func`1 sonst)
+        tests\Trendo.App.Tests\T0825dSystemUiTests.cs(79,0): at Trendo.App.Tests.T0825dSystem_Ui.<>c__DisplayClass5_1.<<Sicherung_haken>g__Sichern|1>d.MoveNext()
+        --- End of stack trace from previous location ---
+        tests\Trendo.App.Tests\T0825dSystemUiTests.cs(75,0): at Trendo.App.Tests.T0825dSystem_Ui.Sicherung_haken()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = 'cc3faee823102cfe66de9192d14cb6e7325f736498b3aab7ebd49456650f6a9c')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 5, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 63,947s

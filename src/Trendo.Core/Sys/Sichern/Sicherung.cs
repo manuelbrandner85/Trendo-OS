@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Trendo.Core.Business;
 
@@ -29,6 +30,8 @@ public sealed class SicherAuftrag
     public SicherFormat Format { get; set; } = SicherFormat.Zip;
     /// <summary>Nur mit ZIP: AES-256-GCM, Passwort wird nie gespeichert.</summary>
     public bool Verschluesselt { get; set; }
+    /// <summary>T-0825d: Unverändertes aus dem letzten Stand mitnutzen statt neu schreiben (<c>SicherungSparsam.cs</c>). Jeder Stand bleibt für sich vollständig.</summary>
+    public bool NurGeaendert { get; set; }
     public List<string> Ausschliessen { get; set; } = [.. Sicherung.StandardAusschluss];
     /// <summary>Aufbewahrung wie bei restic: die letzten N Stände, je Tag (letzte N Tage mit Stand) und je Monat den neuesten.</summary>
     public int BehaltenLetzte { get; set; } = 5;
@@ -55,7 +58,13 @@ public sealed class SicherBuch
 }
 
 public sealed class SicherQuelle { public int Nr { get; set; } public string Pfad { get; set; } = ""; public string Name { get; set; } = ""; }
-public sealed class SicherDatei { public int Q { get; set; } public string Pfad { get; set; } = ""; public long Groesse { get; set; } public string Geaendert { get; set; } = ""; public string Sha256 { get; set; } = ""; }
+public sealed class SicherDatei { public int Q { get; set; } public string Pfad { get; set; } = ""; public long Groesse { get; set; } public string Geaendert { get; set; } = ""; public string Sha256 { get; set; } = "";
+    // T-0825d, nur bei „Nur Geändertes neu speichern“: Kennung der Quelldatei, zuletzt ganz geprüft (UTC), ZIP-Teil und Name darin
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Kennung { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Geprueft { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Teil { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Eintrag { get; set; }
+}
 
 /// <summary>Inhaltsliste eines Stands (manifest.json) – liegt im Stand und beschreibt jede Datei mit Größe, Änderungszeit (UTC) und SHA-256.</summary>
 public sealed class SicherManifest
@@ -68,19 +77,25 @@ public sealed class SicherManifest
     public List<SicherDatei> Dateien { get; set; } = [];
     public List<string> NichtGesichert { get; set; } = [];
     public bool Vollstaendig { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<SicherTeil>? Teile { get; set; }
 }
 
-public enum StandArt { Ordner, Zip, Tresor }
+/// <summary>„Teile“ (T-0825d): Ordner „stand-….teile“ aus ZIP-Teilen und inhalt.zip.</summary>
+public enum StandArt { Ordner, Zip, Tresor, Teile }
 
 /// <summary>Ein Stand auf dem Sicherungslaufwerk.</summary>
 public sealed record SicherStand(string Pfad, StandArt Art, DateTimeOffset Zeit, long Groesse)
 {
     public string Name => Path.GetFileName(Pfad);
+    public bool Verschluesselt => Art == StandArt.Tresor || Art == StandArt.Teile && File.Exists(System.IO.Path.Combine(Pfad, Sicherung.InhaltName + Tresor.Endung));
 }
 
 public sealed record SicherErgebnis(SicherStand Stand, int Dateien, long Bytes, IReadOnlyList<string> NichtGesichert)
 {
     public bool Vollstaendig => NichtGesichert.Count == 0;
+    /// <summary>T-0825d: davon wirklich neu geschrieben (null = alles, normaler Stand).</summary>
+    public long? NeuBytes { get; init; }
+    public IReadOnlyList<string> Hinweise { get; init; } = [];
 }
 
 public sealed record PruefBericht(int Ok, IReadOnlyList<string> Fehlend, IReadOnlyList<string> Veraendert, IReadOnlyList<string> Ungueltig, int Dateien)
@@ -199,7 +214,7 @@ public static partial class Sicherung
         return DokumentIds.Unter(z, (name.Length == 0 ? "Sicherung" : name) + " - " + id);
     }
 
-    [GeneratedRegex(@"^stand-(\d{8})-(\d{6})Z(\.zip(\.tsich)?)?$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^stand-(\d{8})-(\d{6})Z(\.zip(\.tsich)?|\.teile)?$", RegexOptions.CultureInvariant)]
     private static partial Regex StandName();
 
     static string StandStempel(DateTimeOffset t) => "stand-" + t.ToUniversalTime().ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + "Z";
@@ -221,10 +236,11 @@ public static partial class Sicherung
         {
             var m = StandName().Match(Path.GetFileName(p));
             if (!m.Success || !DateTimeOffset.TryParseExact(m.Groups[1].Value + m.Groups[2].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var t)) continue;
-            var art = m.Groups[4].Success ? StandArt.Tresor : m.Groups[3].Success ? StandArt.Zip : StandArt.Ordner;
-            if (art == StandArt.Ordner && !Directory.Exists(p) || art != StandArt.Ordner && !File.Exists(p)) continue;
+            var art = m.Groups[3].Value == ".teile" ? StandArt.Teile : m.Groups[4].Success ? StandArt.Tresor : m.Groups[3].Success ? StandArt.Zip : StandArt.Ordner;
+            var istOrdner = art is StandArt.Ordner or StandArt.Teile;
+            if (istOrdner ? !Directory.Exists(p) : !File.Exists(p)) continue;
             if (File.GetAttributes(p).HasFlag(FileAttributes.ReparsePoint)) continue;
-            l.Add(new SicherStand(p, art, t, art == StandArt.Ordner ? 0 : new FileInfo(p).Length));
+            l.Add(new SicherStand(p, art, t, art switch { StandArt.Ordner => 0, StandArt.Teile => new DirectoryInfo(p).EnumerateFiles().Sum(f => f.Length), _ => new FileInfo(p).Length }));
         }
         return [.. l.OrderByDescending(s => s.Zeit)];
     }
@@ -233,6 +249,7 @@ public static partial class Sicherung
     public static SicherStand? StandAus(string pfad)
     {
         if (SichererPfad.Grund(pfad, null, out var voll) is not null) return null;
+        if (Path.GetFileName(voll) is InhaltName or InhaltName + Tresor.Endung) voll = Path.GetDirectoryName(voll) ?? voll; // T-0825d: Inhalt eines „.teile“-Stands gewählt
         var m = StandName().Match(Path.GetFileName(voll.TrimEnd('\\')));
         if (!m.Success || Path.GetDirectoryName(voll.TrimEnd('\\')) is not { } eltern) return null;
         return StaendeIn(eltern).FirstOrDefault(s => string.Equals(s.Pfad, voll.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
@@ -266,11 +283,12 @@ public static partial class Sicherung
     /// <summary>Neuen Stand anlegen. Nur Erwachsene. Entsteht erst unter einem Zwischennamen („.partial“) und bekommt den echten Namen erst, wenn alles
     /// und die Inhaltsliste geschrieben sind – ein abgebrochener Stand sieht nie fertig aus. Dateien, die gerade belegt sind, stehen in der Liste
     /// „nicht gesichert“ (der Stand gilt dann als unvollständig). <paramref name="passwort"/> nur bei verschlüsselten Aufträgen, wird nicht gespeichert.</summary>
-    public static SicherErgebnis Sichern(Principal wer, SicherAuftrag a, string? passwort, DateTimeOffset jetzt, AuditLog? audit, Action<int, int, string>? fortschritt = null, CancellationToken ct = default, int wiederholungen = Tresor.Wiederholungen)
+    public static SicherErgebnis Sichern(Principal wer, SicherAuftrag a, string? passwort, DateTimeOffset jetzt, AuditLog? audit, Action<int, int, string>? fortschritt = null, CancellationToken ct = default, int wiederholungen = Tresor.Wiederholungen, bool allesPruefen = false)
     {
         Rbac.DemandSoftware(wer, "Sicherung anlegen: " + a.Name, audit, NurErwachsene);
         if (Pruefen(a) is { Count: > 0 } fehler) throw new InvalidOperationException(string.Join(" ", fehler));
         if (a.Verschluesselt && Tresor.PasswortProblem(passwort) is { } pp) throw new InvalidOperationException(pp);
+        if (a.NurGeaendert) return SichernSparsam(wer, a, passwort, jetzt, audit, fortschritt, ct, wiederholungen, allesPruefen); // T-0825d
         var (dateien, hinweise) = Sammeln(a, ct);
         var dir = AuftragsOrdner(a); Directory.CreateDirectory(dir);
         var summe = dateien.Sum(d => d.Info.Length);
@@ -302,6 +320,7 @@ public static partial class Sicherung
                         File.SetLastWriteTimeUtc(ziel, info.LastWriteTimeUtc); // T-0821k K1: Zeit nach dem Lesen (Kopieren frischt info auf)
                         m.Dateien.Add(sd); bytes += sd.Groesse;
                     }
+                    catch (IOException e) when (Abbruchgrund(e, tmp, quelle) is { } grund) { throw new IOException(grund, e); } // T-0825d: volles oder abgezogenes Ziel ist kein „nicht gesichert“
                     catch (IOException e) { m.NichtGesichert.Add($"{rel}: {e.Message}"); TeilWeg(ziel); }
                     catch (UnauthorizedAccessException e) { m.NichtGesichert.Add($"{rel}: {e.Message}"); TeilWeg(ziel); }
                 }
@@ -330,6 +349,7 @@ public static partial class Sicherung
                             // (Liste „nicht gesichert“), die ZIP bekommt nie einen halben Eintrag. Schreibfehler am Ziel brechen weiter den ganzen Stand ab.
                             Stream puffer; SicherDatei sd;
                             try { (puffer, sd) = Zwischenspeichern(info, q, rel); }
+                            catch (IOException e) when (!Directory.Exists(quelle)) { throw new IOException(Abbruchgrund(e, dir, quelle) ?? e.Message, e); } // T-0825d: Quelle abgezogen
                             catch (IOException e) { m.NichtGesichert.Add($"{rel}: {e.Message}"); continue; }
                             catch (UnauthorizedAccessException e) { m.NichtGesichert.Add($"{rel}: {e.Message}"); continue; }
                             using (puffer)
@@ -451,6 +471,7 @@ public static partial class Sicherung
     public sealed class Leser : IDisposable
     {
         readonly ZipArchive? _zip; readonly Stream? _strom; readonly string? _ordner;
+        readonly string? _passwort; ZipArchive? _teil; string _teilName = ""; // T-0825d: der gerade offene ZIP-Teil
         public SicherStand Stand { get; }
         public SicherManifest Manifest { get; }
         /// <summary>Einträge, deren Pfad unzulässig ist (fremde oder veränderte Inhaltsliste) – werden nie zurückgespielt.</summary>
@@ -459,25 +480,21 @@ public static partial class Sicherung
         public Leser(SicherStand s, string? passwort)
         {
             Stand = s;
+            _passwort = passwort;
             if (s.Art == StandArt.Ordner) _ordner = s.Pfad;
-            else
+            else if (s.Art == StandArt.Teile)
             {
-                if (s.Art == StandArt.Tresor)
-                {
-                    if (string.IsNullOrEmpty(passwort)) throw new CryptographicException("Dieser Stand ist verschlüsselt – bitte das Passwort eingeben.");
-                    var tmp = NeueZwischendatei(out _); // T-0821k2: die entschlüsselte ZIP liegt nur verschlüsselt (Schlüssel im Arbeitsspeicher) auf der Platte
-                    try
-                    {
-                        using (var v = File.OpenRead(s.Pfad)) Tresor.Entschluesseln(v, tmp, passwort);
-                        tmp.Position = 0; _strom = tmp;
-                    }
-                    catch { tmp.Dispose(); throw; }
-                }
-                else _strom = File.OpenRead(s.Pfad);
-                try { _zip = new ZipArchive(_strom, ZipArchiveMode.Read, leaveOpen: false); }
-                catch (InvalidDataException e) { _strom.Dispose(); throw new InvalidDataException("Die ZIP-Datei des Stands ist beschädigt: " + e.Message, e); }
+                _ordner = s.Pfad; var inhalt = TeilDatei(s.Pfad, Path.GetFileNameWithoutExtension(InhaltName));
+                if (!File.Exists(inhalt)) throw new InvalidDataException("Im Stand fehlt die Inhaltsliste (inhalt.zip) – er ist unvollständig oder keine Trendo-Sicherung.");
+                (_strom, _zip) = ZipOeffnen(inhalt, s.Verschluesselt, passwort);
             }
-            Manifest = LeseManifest();
+            else (_strom, _zip) = ZipOeffnen(s.Pfad, s.Art == StandArt.Tresor, passwort);
+            try { Manifest = LeseManifest(); } catch { Dispose(); throw; }
+            if (s.Art == StandArt.Teile) // Namen aus der Inhaltsliste sind fremde Daten: nur „teil-…“ dieses Ordners, nie ein Pfad
+            {
+                Manifest.Teile = [.. (Manifest.Teile ?? []).Where(t => TeilName().IsMatch(t.Name ?? ""))];
+                foreach (var d in Manifest.Dateien) if (d.Teil is null || d.Eintrag is null || !TeilName().IsMatch(d.Teil)) d.Sha256 = ""; // zählt unten als ungültig
+            }
             var sauber = new List<SicherDatei>();
             foreach (var d in Manifest.Dateien)
                 if (SicherPfade.Relativ(d.Pfad) is null || Manifest.Quellen.All(q => q.Nr != d.Q) || !Regex.IsMatch(d.Sha256 ?? "", "^[0-9a-f]{64}$")) Ungueltig.Add(d.Pfad ?? "(leer)");
@@ -485,10 +502,29 @@ public static partial class Sicherung
             Manifest.Dateien = sauber;
         }
 
+        static (Stream, ZipArchive) ZipOeffnen(string datei, bool verschluesselt, string? passwort)
+        {
+            Stream strom;
+            if (verschluesselt)
+            {
+                if (string.IsNullOrEmpty(passwort)) throw new CryptographicException("Dieser Stand ist verschlüsselt – bitte das Passwort eingeben.");
+                var tmp = NeueZwischendatei(out _); // T-0821k2: die entschlüsselte ZIP liegt nur verschlüsselt (Schlüssel im Arbeitsspeicher) auf der Platte
+                try
+                {
+                    using (var v = File.OpenRead(datei)) Tresor.Entschluesseln(v, tmp, passwort);
+                    tmp.Position = 0; strom = tmp;
+                }
+                catch { tmp.Dispose(); throw; }
+            }
+            else strom = File.OpenRead(datei);
+            try { return (strom, new ZipArchive(strom, ZipArchiveMode.Read, leaveOpen: false)); }
+            catch (InvalidDataException e) { strom.Dispose(); throw new InvalidDataException("Die ZIP-Datei des Stands ist beschädigt: " + e.Message, e); }
+        }
+
         SicherManifest LeseManifest()
         {
             string text;
-            if (_ordner is not null)
+            if (_zip is null && _ordner is not null)
             {
                 var f = Path.Combine(_ordner, ManifestName);
                 if (!File.Exists(f)) throw new InvalidDataException("Im Stand fehlt die Inhaltsliste (manifest.json) – er ist unvollständig oder keine Trendo-Sicherung.");
@@ -509,6 +545,18 @@ public static partial class Sicherung
         /// <summary>Inhalt einer Datei des Stands lesen. Null, wenn sie im Stand fehlt.</summary>
         public Stream? Oeffne(SicherDatei d)
         {
+            if (Stand.Art == StandArt.Teile)
+            {
+                if (_teilName != d.Teil)
+                {
+                    _teil?.Dispose(); _teil = null; _teilName = d.Teil!;
+                    var t = TeilDatei(Stand.Pfad, d.Teil!);
+                    if (File.Exists(t) && !File.GetAttributes(t).HasFlag(FileAttributes.ReparsePoint))
+                        try { _teil = ZipOeffnen(t, t.EndsWith(Tresor.Endung, StringComparison.Ordinal), _passwort).Item2; }
+                        catch (Exception e) when (e is InvalidDataException or CryptographicException) { System.Diagnostics.Trace.WriteLine($"Sicherung: Teil {d.Teil} ist beschädigt – {e.Message}"); } // gilt als fehlend: Prüfen und Zurückspielen melden jede Datei daraus
+                }
+                return _teil?.GetEntry(d.Eintrag!)?.Open();
+            }
             if (_ordner is not null)
             {
                 var f = SicherPfade.Unter(Path.Combine(_ordner, DatenOrdner, d.Q.ToString(CultureInfo.InvariantCulture)), d.Pfad);
@@ -517,7 +565,7 @@ public static partial class Sicherung
             return _zip!.GetEntry(EintragName(d.Q, d.Pfad))?.Open();
         }
 
-        public void Dispose() { _zip?.Dispose(); _strom?.Dispose(); }
+        public void Dispose() { _teil?.Dispose(); _zip?.Dispose(); _strom?.Dispose(); }
     }
 
     /// <summary>Prüft einen Stand: jede Datei der Inhaltsliste vorhanden, Größe und SHA-256 gleich. Liest nur, ändert nichts.</summary>
@@ -525,12 +573,17 @@ public static partial class Sicherung
     {
         using var l = new Leser(s, passwort);
         int ok = 0, i = 0; var fehlt = new List<string>(); var anders = new List<string>();
-        foreach (var d in l.Manifest.Dateien)
+        foreach (var d in l.Manifest.Dateien.OrderBy(d => d.Teil, StringComparer.Ordinal)) // T-0825d: Teil für Teil, sonst würde jeder Teil oft geöffnet
         {
             ct.ThrowIfCancellationRequested(); fortschritt?.Invoke(++i, l.Manifest.Dateien.Count, d.Pfad);
-            using var st = l.Oeffne(d);
-            if (st is null) { fehlt.Add(d.Pfad); continue; }
-            var (hash, len) = Hash(st);
+            string hash; long len;
+            try
+            {
+                using var st = l.Oeffne(d);
+                if (st is null) { fehlt.Add(d.Pfad); continue; }
+                (hash, len) = Hash(st);
+            }
+            catch (InvalidDataException) { anders.Add(d.Pfad); continue; } // T-0825d: beschädigte gepackte Daten sind ein Befund dieser Datei, kein Abbruch der Prüfung
             if (len != d.Groesse || hash != d.Sha256) anders.Add(d.Pfad); else ok++;
         }
         return new PruefBericht(ok, fehlt, anders, l.Ungueltig, l.Manifest.Dateien.Count + l.Ungueltig.Count);
@@ -592,7 +645,7 @@ public static partial class Sicherung
         if (!ReferenceEquals(l.Stand, plan.Stand) && l.Stand.Pfad != plan.Stand.Pfad) throw new InvalidOperationException("Plan und geöffneter Stand passen nicht zusammen.");
         int neu = 0, ers = 0, ueber = 0, fehler = 0, i = 0; var meld = new List<string>();
         var stempel = TimeZoneInfo.ConvertTime(jetzt, Zeit.Zone()).ToString("yyyy-MM-dd HHmm", CultureInfo.InvariantCulture);
-        foreach (var z in plan.Zeilen)
+        foreach (var z in plan.Zeilen.OrderBy(z => z.Datei.Teil, StringComparer.Ordinal))
         {
             ct.ThrowIfCancellationRequested(); fortschritt?.Invoke(++i, plan.Zeilen.Count, z.Datei.Pfad);
             if (z.Aktion == RueckAktion.Ueberspringen) { ueber++; continue; }
@@ -629,7 +682,7 @@ public static partial class Sicherung
                 }
                 else { File.Move(zw.Path, z.Ziel); neu++; }
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { fehler++; meld.Add($"{z.Datei.Pfad}: {e.Message}"); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { fehler++; meld.Add($"{z.Datei.Pfad}: {e.Message}"); }
         }
         audit?.Append(wer.Name, "sicherung.zurueck", $"{plan.Stand.Name} {plan.Wohin}: {neu} angelegt, {ers} ersetzt, {ueber} übersprungen, {fehler} Fehler");
         return new RueckErgebnis(neu, ers, ueber, fehler, meld);
@@ -667,7 +720,7 @@ public static partial class Sicherung
             try
             {
                 if (korb.Problem(s.Pfad) is null) korb.Wegwerfen(s.Pfad);
-                else if (endgueltigErlaubt) { if (s.Art == StandArt.Ordner) Directory.Delete(s.Pfad, true); else File.Delete(s.Pfad); }
+                else if (endgueltigErlaubt) { if (s.Art is StandArt.Ordner or StandArt.Teile) Directory.Delete(s.Pfad, true); else File.Delete(s.Pfad); }
                 else { meld.Add($"{s.Name}: kein Papierkorb auf diesem Laufwerk – bleibt, bis du endgültiges Löschen bestätigst."); continue; }
                 n++;
             }

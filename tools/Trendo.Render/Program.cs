@@ -338,6 +338,7 @@ if (Environment.GetEnvironmentVariable("TRENDO_FS_DEMO") is { Length: > 0 } fsDe
     T0821cDatei(Path.Combine(r, "Fotos\\Baustelle 2.jpg"), "nur rechts", neu);
     var fsDoc = win.ProgramNew(MainWindow.AbgleichKey, "leer");
     win.FsSetzeOrdner(fsDoc, true, l); win.FsSetzeOrdner(fsDoc, false, r);
+    if (fsDemo == "verschoben") File.Move(Path.Combine(l, "Rechnungen", "2026-11.pdf"), Path.Combine(l, "Angebote", "Rechnung November.pdf")); // T-0825d: rechts nur verschieben
     if (fsDemo == "zweiseitig") win.FsFeld(fsDoc, "art", "Zweiseitig");
     if (fsDemo == "unlesbar") // T-0821k W2: „Angebote“ links simuliert „Zugriff verweigert“ – kein Löschvorschlag darunter, Hinweis sichtbar
         MainWindow.AbgleichLeserOverride = (wurzel, f, h, ct) =>
@@ -349,7 +350,7 @@ if (Environment.GetEnvironmentVariable("TRENDO_FS_DEMO") is { Length: > 0 } fsDe
             return e;
         };
     win.FsVergleichen(fsDoc); T0821cWarten(() => win.FsLauf);
-    if (fsDemo == "plan") win.FsFragen(fsDoc);
+    if (fsDemo is "plan" or "verschoben") win.FsFragen(fsDoc);
     win.Show(MainWindow.AbgleichKey);
 }
 if (Environment.GetEnvironmentVariable("TRENDO_DS_DEMO") is { Length: > 0 } dsDemo) // T-0821c: Sicherung mit echten Ordnern im Render-Temp – Stand anlegen, prüfen, öffnen, Plan
@@ -371,6 +372,7 @@ if (Environment.GetEnvironmentVariable("TRENDO_DS_DEMO") is { Length: > 0 } dsDe
     }
     else if (dsDemo != "leer")
     {
+        if (dsDemo == "geaendert") { win.SbFeld(dsDoc, "geaendert", "1"); win.SbSichern(dsDoc); T0821cWarten(() => win.SbLauf); T0821cDatei(Path.Combine(q, "Lebenslauf.docx"), "neu", t0.AddDays(2)); Thread.Sleep(1100); } // T-0825d: zweiter Stand schreibt nur Geändertes
         win.SbSichern(dsDoc); T0821cWarten(() => win.SbLauf);
         if (dsDemo is "pruefen" or "offen" or "plan") { var st = Trendo.Core.Sys.Sichern.Sicherung.Staende(MainWindow.SbAktiv(dsDoc)!); win.SbPruefen(dsDoc, st[0]); T0821cWarten(() => win.SbLauf);
             if (dsDemo is "offen" or "plan") { win.SbOeffnen(dsDoc, st[0]); T0821cWarten(() => win.SbLauf);
@@ -1300,6 +1302,10 @@ else if (shot == "seite")
     if (Environment.GetEnvironmentVariable("TRENDO_PROGTPL") is not { Length: > 0 } && Environment.GetEnvironmentVariable("TRENDO_LEVEL") is { Length: > 0 } lvPage) { win.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Of(lvPage)); win.Show(page); } // T-0700: Stufe auch für Seiten ohne Vorlage
     if (page == "posteingang" && Environment.GetEnvironmentVariable("TRENDO_MAIL_COMPOSE") is { Length: > 0 }) { win.MailCompose(new Trendo.Core.MailDraft("kunde@example.org", "Angebot", "Guten Tag,\n\nanbei das Angebot.")); win.Show(page); } // T-0709: Schreibfenster zeigen (V-14: Speichern links oben)
     if (Environment.GetEnvironmentVariable("TRENDO_PROGTPL") is { Length: > 0 } tpl) { if (Environment.GetEnvironmentVariable("TRENDO_LEVEL") is { Length: > 0 } lv) win.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Of(lv)); win.ProgramNew(page, tpl); if (Environment.GetEnvironmentVariable("TRENDO_GAMESEC") is { Length: > 0 } gs) win.GameSection = gs; if (Environment.GetEnvironmentVariable("TRENDO_CONSTEP") is { Length: > 0 } cs) win.ConsoleStep = cs; foreach (var (ev, key) in new[] { ("TRENDO_FP_TITLE", "fp_title"), ("TRENDO_FP_LICENSE", "fp_license"), ("TRENDO_FP_ELF", "fp_elf") }) if (Environment.GetEnvironmentVariable(ev) is { Length: > 0 } fv && win.ProgramActive(page) is { } fpd) fpd.Set(key, fv); win.Show(page); } // Programm mit Vorlage öffnen
+    if (Environment.GetEnvironmentVariable("TRENDO_MELDUNG") is { Length: > 0 } meldung) // T-0825d: Meldung in der Kopfzeile des Programms zeigen
+    {
+        ((Dictionary<string, string>)typeof(MainWindow).GetField("_progMsg", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(win)!)[page] = meldung; win.Show(page);
+    }
     foreach (var knopf in (Environment.GetEnvironmentVariable("TRENDO_KNOPF") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)) { win.GetLogicalDescendants().OfType<Button>().First(b => b.Name == knopf).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); for (var i = 0; i < 40; i++) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(25); } } // T-0824k: Knöpfe der Reihe nach drücken (Name)
     if (Environment.GetEnvironmentVariable("TRENDO_TOOLS_OPEN") == "1" && win.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "prog-tools-more") is { } more) { more.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); } // T-0801: „Einfach“ mit „Mehr Werkzeuge“ (Kopfzeile prüfen)
     if (Environment.GetEnvironmentVariable("TRENDO_RZ_MODE") is { Length: > 0 } rzMode && win.ProgramActive(Trendo.App.MainWindow.RzKey) is { } rzDoc) { win.RzSetMode(rzDoc, int.Parse(rzMode)); win.Show(page); } // T-0787: Rezepte – Ansicht 0 Rezepte, 1 Wochenplan, 2 Einkaufsliste

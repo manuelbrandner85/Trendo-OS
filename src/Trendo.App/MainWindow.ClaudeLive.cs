@@ -80,7 +80,7 @@ public partial class MainWindow
         void On(string path)
         {
             var rel = Path.GetRelativePath(folder, path);
-            if (rel.Split(Path.DirectorySeparatorChar).Any(p => p is ".trendo" or ".claude" or "anhang" or ".git" or "node_modules") || path.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)) return;
+            if (rel.Split(Path.DirectorySeparatorChar).Any(p => p is ".trendo" or ".claude" or "anhang" or ".git" or "node_modules" || p.StartsWith(Trendo.Core.Programs.ExportAblage.Vorsilbe, StringComparison.Ordinal)) || path.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)) return;
             lock (pending) if (!pending.Add(path)) return;
             _ = Task.Delay(220).ContinueWith(_ => _ui.Post(() => // kurz bündeln: mehrere Schreibvorgänge an derselben Datei → eine Anzeige
             {

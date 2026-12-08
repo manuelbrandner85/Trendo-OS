@@ -24,7 +24,7 @@ public class T0813Korrektur2_Ui
         return d;
     }
 
-    [AvaloniaFact(DisplayName = "T-0813 K2 N1 Film „Drehbuch (PDF)“: eine vorhandene „Titel.typ“ der Person neben dem PDF bleibt byte-gleich – beim ersten Export und beim Überschreiben nach „Ja“")]
+    [AvaloniaFact(DisplayName = "T-0813 K2 N1 Film „Drehbuch (PDF)“: eine vorhandene „Titel.typ“ der Person neben dem PDF bleibt byte-gleich – beim ersten Export und beim zweiten („Titel (2).pdf“, T-0825d)")]
     public async Task Film_pdf_keeps_persons_typ()
     {
         var exe = Path.Combine(Path.GetTempPath(), "trendo-ui-typst-" + Guid.NewGuid().ToString("N") + ".exe"); File.WriteAllText(exe, "x");
@@ -42,8 +42,8 @@ public class T0813Korrektur2_Ui
             Assert.False(File.Exists(typ)); // keine Zwischendatei neben dem Ziel liegen geblieben
             File.WriteAllText(typ, "MEINE TYPST-QUELLE");
             File.WriteAllText(pdf, "MEIN PDF");
-            await PlatteE2E.Ja(w, m, "prog-export-pdf", Path.GetFileName(pdf)); // PDF ist da: Karte, „Ja“ → nur das PDF neu
-            Assert.Equal("%PDF-1.7 NEU", File.ReadAllText(pdf));
+            var zwei = await PlatteE2E.Klick(w, m, "prog-export-pdf", ja: false); // PDF ist da: es bleibt, das neue heißt „(2)“
+            Assert.False(zwei.Failed, zwei.Text); Assert.Empty(zwei.Karten); Assert.Equal("MEIN PDF", File.ReadAllText(pdf)); Assert.Equal("%PDF-1.7 NEU", File.ReadAllText(Path.ChangeExtension(pdf, null) + " (2).pdf"));
             Assert.Equal("MEINE TYPST-QUELLE", File.ReadAllText(typ));
             File.Delete(pdf); // nur die .typ der Person liegt da: neuer Export ohne Karte, .typ bleibt
             var dritt = await PlatteE2E.Klick(w, m, "prog-export-pdf", ja: false);
@@ -53,8 +53,8 @@ public class T0813Korrektur2_Ui
         finally { PlatteE2E.End(); w.Close(); MainWindow.ToolExeOverride.Clear(); MainWindow.ToolRunOverride = null; File.Delete(exe); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0813 K2 M-a Bildstudio „Neuestes Bild (.png)“: schreibt auch „….png.json“ – liegt nur diese Begleitdatei schon da, fragt Claude und nennt sie (Nein → byte-gleich, Ja → neu)")]
-    public async Task Bildstudio_png_json_overwrite_asks()
+    [AvaloniaFact(DisplayName = "T-0813 K2 M-a Bildstudio „Neuestes Bild (.png)“: schreibt auch „….png.json“ – liegt nur diese Begleitdatei schon da, bleibt sie byte-gleich und Bild und Nachweis bekommen gemeinsam „(2)“ (T-0825d)")]
+    public async Task Bildstudio_png_json_never_replaces()
     {
         var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
         try
@@ -67,10 +67,9 @@ public class T0813Korrektur2_Ui
             var png = Assert.Single(Directory.GetFiles(root, "*.png", SearchOption.AllDirectories).Where(f => !f.Contains("ki-bilder", StringComparison.Ordinal)));
             var json = png + ".json"; Assert.True(File.Exists(json));
             File.Delete(png); File.WriteAllText(json, "MEIN NACHWEIS");
-            var nein = await PlatteE2E.Nein(w, m, "prog-export-png", Path.GetFileName(json), Path.GetDirectoryName(json)!);
-            Assert.Contains("überschrieben", nein.Karte); Assert.False(File.Exists(png));
-            await PlatteE2E.Ja(w, m, "prog-export-png", Path.GetFileName(json));
-            Assert.NotEqual("MEIN NACHWEIS", File.ReadAllText(json)); Assert.True(File.Exists(png));
+            var zwei = await PlatteE2E.Klick(w, m, "prog-export-png", ja: false);
+            Assert.False(zwei.Failed, zwei.Text); Assert.Empty(zwei.Karten); Assert.False(File.Exists(png)); Assert.Equal("MEIN NACHWEIS", File.ReadAllText(json));
+            var png2 = Path.ChangeExtension(png, null) + " (2).png"; Assert.True(File.Exists(png2) && File.Exists(png2 + ".json"));
         }
         finally { PlatteE2E.End(); w.Close(); }
     }
@@ -123,8 +122,8 @@ public class T0813Korrektur2_Ui
 
     static async Task Run(Task t) { while (!t.IsCompleted) { Settle(); await Task.Delay(5); } await t; }
 
-    [AvaloniaFact(DisplayName = "T-0813 K2 Plan-Weg: ändert sich das Exportziel, während die Karte offen ist (Titel umbenannt), fragt Trendo nach „Ja“ erneut und nennt die neue Datei – „Nein“ lässt beide byte-gleich")]
-    public async Task Plan_rechecks_after_yes()
+    [AvaloniaFact(DisplayName = "T-0813 K2 Plan-Weg: benennt die Person das Dokument vor „Ausführen“ um, landet der Export unter freiem Namen zum neuen Titel, beide vorhandenen Dateien bleiben byte-gleich, keine Karte (T-0825d; das erneute Fragen nach „Ja“ deckt T0813Korrektur4_Ui.Plan_saveas_foreign_asks ab)")]
+    public async Task Plan_export_after_rename_never_replaces()
     {
         var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
         MainWindow.ClaudeStatusOverride = () => Task.FromResult(new ClaudeCode.Status(true, true, "claude.ai", "max", @"C:\x\claude.exe"));
@@ -165,17 +164,14 @@ public class T0813Korrektur2_Ui
                     var card = w.GetLogicalDescendants().OfType<TextBlock>().FirstOrDefault(c => c.Name == "claude-consent-text" && !seen.Contains(c));
                     if (card is null) continue;
                     seen.Add(card); karten.Add(card.Text ?? "");
-                    var ja = karten.Count == 1;
-                    if (ja) Titel((card.Text ?? "").Contains("SpielAlpha.md", StringComparison.Ordinal) ? "SpielBeta" : "SpielAlpha"); // während die erste Karte offen ist, benennt die Person das Dokument um – das Ziel ist jetzt die andere Datei
-                    card.GetLogicalAncestors().OfType<Control>().First(c => c.Name == "claude-consent").GetLogicalDescendants().OfType<Button>().First(x => x.Name == (ja ? "claude-consent-yes" : "claude-consent-no")).Press();
+                    card.GetLogicalAncestors().OfType<Control>().First(c => c.Name == "claude-consent").GetLogicalDescendants().OfType<Button>().First(x => x.Name == "claude-consent-no").Press();
                 }
                 Assert.True(t.IsCompleted, "Lauf endete nicht"); await t; Settle();
             }
-            await Antworten(w.ClaudeChatSend("SpielAlpha")); // Plan-Karte zeigt „SpielAlpha.md“ (der erste Chat benennt ein Dokument nach der Bitte – deshalb heißt die Bitte wie der Titel)
-            if (w.ClaudePlanPending()) { Titel("SpielBeta"); await Antworten(w.ClaudeRunPlan()); } // vor „Ausführen“ über das Titelfeld umbenannt: Karte für „SpielBeta.md“, nicht durch die Plan-Karte gedeckt
-            Assert.True(karten.Count == 2, $"Karten [{string.Join(" / ", karten)}]");
-            Assert.True(karten[0].Contains("SpielAlpha.md", StringComparison.Ordinal) != karten[1].Contains("SpielAlpha.md", StringComparison.Ordinal), $"Karten [{string.Join(" / ", karten)}]");
-            Assert.True(karten.All(k => k.Contains("überschrieben", StringComparison.Ordinal)), $"Karten [{string.Join(" / ", karten)}]");
+            await Antworten(w.ClaudeChatSend("SpielAlpha")); // (der erste Chat benennt ein Dokument nach der Bitte – deshalb heißt die Bitte wie der Titel)
+            if (w.ClaudePlanPending()) { Titel("SpielBeta"); await Antworten(w.ClaudeRunPlan()); } // vor „Ausführen“ über das Titelfeld umbenannt
+            Assert.True(karten.Count == 0, $"Karten [{string.Join(" / ", karten)}]");
+            Assert.Single(Directory.GetFiles(Path.GetDirectoryName(a)!, "Spiel* (2).md"));
             Assert.Equal("MEIN A", File.ReadAllText(a)); Assert.Equal("MEIN B", File.ReadAllText(b));
         }
         finally { w.ClaudeNoClicks = false; MainWindow.ClaudeStepDelay = 350; MainWindow.ClaudeStatusOverride = null; MainWindow.ClaudeRunOverride = null; w.Close(); }

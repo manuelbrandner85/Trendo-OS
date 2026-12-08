@@ -1,0 +1,69 @@
+Absichtlicher Rückbau: static bool Da(string pfad) => File.Exists(pfad) || Directory.Exists(pfad);  =>  static bool Da(string pfad) => false;; File.Move(von, nach, false)  =>  File.Move(von, nach, true)
+
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+  Fehler T-0825d 1: Während des Schreibens ist unter dem endgültigen Namen nichts zu sehen; fester Dateiname (DATEV) und Ordnerziel bekommen auch eine Nummer [157 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+                                                                                                     ↓ (pos 1)
+Expected: <generated>                      ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+Actual:   RangeSelectIterator<int, string> ["C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···, "C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-tes"···]
+                                                                                                     ↑ (pos 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dExportTests.Sonderfaelle() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dExportTests.cs:line 61
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0825d 1: 24 gleichzeitige Exporte desselben Namens ergeben 24 verschiedene Dateien [192 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 24
+Actual:   21
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dExportTests.Gleichzeitig() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dExportTests.cs:line 45
+--- End of stack trace from previous location ---
+  Fehler T-0825d 1: OBJ und MTL bekommen dieselbe Nummer, auch wenn nur eine der beiden Dateien da ist; der Verweis stimmt(da: "Haus.mtl") [10 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                                                ↓ (pos 102)
+Expected: ···"do-0825d-export-ubsn5nvw.brv\\Haus (2).obj"
+Actual:   ···"trendo-0825d-export-ubsn5nvw.brv\\Haus.obj"
+                                                    ↑ (pos 102)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dExportTests.Gemeinsam(String da) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dExportTests.cs:line 29
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0825d 1: OBJ und MTL bekommen dieselbe Nummer, auch wenn nur eine der beiden Dateien da ist; der Verweis stimmt(da: "Haus.obj") [7 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                                                ↓ (pos 102)
+Expected: ···"do-0825d-export-hlaxuoly.rcw\\Haus (2).obj"
+Actual:   ···"trendo-0825d-export-hlaxuoly.rcw\\Haus.obj"
+                                                    ↑ (pos 102)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dExportTests.Gemeinsam(String da) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dExportTests.cs:line 29
+   at InvokeStub_T0825dExportTests.Gemeinsam(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0825d 1: Dreimal exportiert ergibt drei Dateien, keine wird ersetzt, die Meldung nennt die wirkliche Datei [6 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                                                ↓ (pos 102)
+Expected: ···"do-0825d-export-p31l14yn.xpk\\Plan (2).pdf"
+Actual:   ···"trendo-0825d-export-p31l14yn.xpk\\Plan.pdf"
+                                                    ↑ (pos 102)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dExportTests.Nummern() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dExportTests.cs:line 21
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0825d 1: Ein anderes Programm belegt den Namen während des Exports. Nichts wird ersetzt, auch bei mehreren Dateien bleibt die Nummer gemeinsam [6 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                                                ↓ (pos 99)
+Expected: ···"rendo-0825d-export-1fqmqh4z.jjv\\a (2).pdf"
+Actual:   ···"1e\\trendo-0825d-export-1fqmqh4z.jjv\\a.pdf"
+                                                     ↑ (pos 99)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dExportTests.Dazwischen() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dExportTests.cs:line 36
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:     6, erfolgreich:     2, übersprungen:     0, gesamt:     8, Dauer: 425 ms - Trendo.Core.Tests.dll (net10.0)

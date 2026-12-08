@@ -523,11 +523,13 @@ public partial class MainWindow
     string ProgramSaveTargetOf(ProgramSpec spec, ProgramDocument d, string path) => Path.IsPathRooted(path) ? path
         : Path.Combine(d.Path is { } current && Path.IsPathRooted(current) ? Path.GetDirectoryName(current)! : WorkFolder(spec.Folder), path);
 
-    /// <summary>T-0813: Datei, in die „Exportieren“ (prog-export-*) schreibt – Studio-Ordner, Titel des Dokuments, Endung des Formats.</summary>
+    /// <summary>T-0813: Wunschname für „Exportieren“ (prog-export-*); ist er belegt, kommt eine Nummer dazu (T-0825d) – Studio-Ordner, Titel des Dokuments, Endung des Formats.</summary>
     internal string ProgramExportTarget(ProgramSpec spec, ProgramDocument d, ProgramExport x) => Path.Combine(WorkFolder(spec.Folder), DevStudio.SafeName(d.Title) + x.Extension);
 
-    /// <summary>T-0813 Korrektur 1 (S1): alle Dateien, die „Exportieren“ wirklich schreibt (nicht nur Titel + Endung).</summary>
+    /// <summary>T-0813 Korrektur 1 (S1): alle Dateien des Wunschnamens (nicht nur Titel + Endung).</summary>
     internal IReadOnlyList<string> ProgramExportTargets(ProgramSpec spec, ProgramDocument d, ProgramExport x) => x.TargetsFor(d, ProgramExportTarget(spec, d, x));
+    /// <summary>T-0825d (1): die Dateien, die „Exportieren“ jetzt wirklich anlegt (freie Namen). Daran hängt die Rückfrage vor einem Klick von Claude.</summary>
+    internal IReadOnlyList<string> ProgramExportZiele(ProgramSpec spec, ProgramDocument d, ProgramExport x) => ExportAblage.Vorschau(ProgramExportTarget(spec, d, x), f => x.TargetsFor(d, f));
 
     /// <summary>T-0813 Korrektur 1 (M1): freier Dateistamm in <paramref name="dir"/> – keiner der Namen „stamm + endung“ ist schon da (sonst „stamm-2“, „stamm-3“ …).
     /// Für Knöpfe, die aus eingetipptem Text einen Dateinamen bilden und sonst eine frühere Datei still ersetzen würden.</summary>
@@ -538,17 +540,9 @@ public partial class MainWindow
         return s;
     }
 
-    /// <summary>T-0813 Korrektur 1 (S1): freier Name für das Werkzeug „exportieren“ – so, dass KEINE der Dateien, die der Export schreibt, schon da ist („name (2).endung“).</summary>
-    internal static string FreierZielname(ProgramExport x, ProgramDocument d, string path)
-    {
-        var dir = Path.GetDirectoryName(path)!; var stem = Path.GetFileNameWithoutExtension(path); var ext = Path.GetExtension(path);
-        for (var i = 1; i < 10000; i++)
-        {
-            var p = i == 1 ? path : Path.Combine(dir, $"{stem} ({i}){ext}");
-            if (!x.TargetsFor(d, p).Any(File.Exists)) return p;
-        }
-        throw new IOException("Kein freier Dateiname gefunden.");
-    }
+    /// <summary>T-0825d (1): Export-Knopf, Menü und Claude „exportieren“ schreiben alle über <see cref="ExportAblage"/>: immer ein freier Name („Titel (2)“), nie eine Teildatei.</summary>
+    static (string? Datei, string Text) ExportSchreiben(ProgramExport x, ProgramDocument d, string wunsch) => ExportAblage.Lauf(wunsch, f => x.TargetsFor(d, f), f => x.Write(d, f));
+    static Task<(string? Datei, string Text)> ExportSchreibenAsync(ProgramExport x, ProgramDocument d, string wunsch, Action<string> beginn) => ExportAblage.LaufAsync(wunsch, f => x.TargetsFor(d, f), f => x.WriteAsync!(d, f), beginn);
 
     /// <summary>Freier Dateiname im Studio-Ordner der Projekte (vorhandene Dateien werden nie überschrieben).</summary>
     string ProgramNewTarget(ProgramSpec spec, ProgramDocument d)
@@ -706,17 +700,18 @@ public partial class MainWindow
     }
 
     /// <summary>T-0820k (K6): Export im Hintergrund – Fehler erscheinen wie bei <see cref="ProgramRun"/> als Satz mit „Was tun?“.</summary>
-    async Task ExportInBackground(string key, ProgramSpec spec, ProgramDocument d, Func<ProgramDocument, string, Task<string>> write, string file)
+    async Task ExportInBackground(string key, ProgramSpec spec, ProgramDocument d, ProgramExport x)
     {
         try
         {
-            var res = await write(d, file);
+            var (datei, text) = await ExportSchreibenAsync(x, d, ProgramExportTarget(spec, d, x), f => _progMsg[key] = $"Wird exportiert: {Path.GetFileName(f)} …"); var res = datei ?? text;
             _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
             _progMsg[key] = "Exportiert: " + res; _progErr.Remove(key); BigExported(key, d, res); NotifyFileResult(_progMsg[key]);
         }
+        catch (OperationCanceledException) { _progMsg[key] = "Export abgebrochen. Es wurde nichts gespeichert."; _progErr.Remove(key); }
         catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or OverflowException)
         {
-            var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => _ = ExportInBackground(key, spec, d, write, file));
+            var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => _ = ExportInBackground(key, spec, d, x));
         }
         if (CurrentView == key) Show(key);
     }
@@ -854,7 +849,7 @@ public partial class MainWindow
         if (msg is { Length: > 0 })
         {
             var note = new SelectableTextBlock { Name = "prog-msg", Text = msg, Foreground = msgIsError ? Text : Muted, FontSize = 12.5, FontWeight = msgIsError ? FontWeight.SemiBold : FontWeight.Normal, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
-            ToolTip.SetTip(note, msg);
+            HeadNoteTip(note, msg);
             grid.Children.Add(Pos(note, 4));
             if (passing && _progNoteTimed.Add(key + d.Id + msg)) // ein Zeitgeber je Hinweis, auch wenn die Seite inzwischen neu gezeichnet wird
             {
@@ -882,9 +877,13 @@ public partial class MainWindow
         if (menuOwnRow && menuBar is Menu own)
         {
             own.HorizontalAlignment = HorizontalAlignment.Left; own.Margin = new Thickness(0, 0, 0, 2);
-            var rows = new StackPanel { Name = "prog-head-rows", Spacing = 2, Children = { own, grid } };
-            void FitOwn() { if (rows.Bounds.Width > 0) MenuBarFit(own, rows.Bounds.Width - 4); }
+            // T-0825d: rechts neben den Menüs ist meist viel Platz – eine Meldung, die in der Zeile darunter nicht ganz hineinpasst, steht dort
+            var oben = new Grid { Name = "prog-head-top", ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 16, Children = { own } };
+            var rows = new StackPanel { Name = "prog-head-rows", Spacing = 2, Children = { oben, grid } };
+            var meldung = grid.Children.OfType<SelectableTextBlock>().FirstOrDefault(c => c.Name == "prog-msg");
+            void FitOwn() { if (rows.Bounds.Width > 0) { MenuBarFit(own, rows.Bounds.Width - 4); if (meldung is not null) HeadNotePlace(meldung, own, oben, grid); } }
             rows.SizeChanged += (_, _) => Trendo.App.UiThread.Post(FitOwn, DispatcherPriority.Background);
+            grid.SizeChanged += (_, _) => Trendo.App.UiThread.Post(FitOwn, DispatcherPriority.Background);
             return new Border { Name = "prog-band", BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(2, 0, 2, 6), Child = rows };
         }
         if (menuBar is Menu mb) MenuBarFitIn(grid, mb);
@@ -922,6 +921,36 @@ public partial class MainWindow
         grid.SizeChanged += (_, _) => Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background);
         if (note is not null)
             note.PropertyChanged += (_, e) => { if (e.Property == Visual.IsVisibleProperty) Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background); };
+    }
+
+    /// <summary>T-0825d: Meldung der Kopfzeile dorthin, wo mehr von ihr zu lesen ist: zweizeilig in den Rest der Dokumentzeile oder einzeilig neben die Menüs.
+    /// Die Menüs, Knöpfe und Felder behalten ihren Platz; die Höhe des Kopfes wächst nicht.</summary>
+    void HeadNotePlace(SelectableTextBlock note, Menu menu, Grid oben, Grid zeile)
+    {
+        var menus = MenuBarNeed(menu); if (menus <= 0 || oben.Bounds.Width <= 0) return;
+        var andere = zeile.Children.Where(c => Grid.GetRow(c) == 0 && c.IsVisible && Grid.GetColumn(c) != 4).ToList();
+        var unten = Math.Max(0, zeile.Bounds.Width - andere.Sum(c => c.DesiredSize.Width) - zeile.ColumnSpacing * andere.Count);
+        var frei = Math.Max(0, oben.Bounds.Width - menus - oben.ColumnSpacing - 4);
+        var probe = new TextBlock { Text = note.Text, FontSize = note.FontSize, FontWeight = note.FontWeight, FontFamily = note.FontFamily, TextWrapping = TextWrapping.Wrap };
+        probe.Measure(Size.Infinity); var hoehe = probe.DesiredSize.Height;
+        if (unten > 0) probe.Measure(new Size(unten, double.PositiveInfinity));
+        var passt = unten >= 120 && probe.DesiredSize.Height <= hoehe * 2 + 1;
+        Panel ziel = !passt && frei > unten * 1.6 ? oben : zeile;
+        if (ReferenceEquals(note.Parent, ziel)) return;
+        (note.Parent as Panel)?.Children.Remove(note);
+        note.MaxLines = ziel == oben ? 1 : 2; note.TextWrapping = ziel == oben ? TextWrapping.NoWrap : TextWrapping.Wrap;
+        ziel.Children.Add(Pos(note, ziel == oben ? 1 : 4));
+    }
+
+    /// <summary>T-0825d: voller Text der Meldung beim Zeigen und per Tastatur (Tab öffnet, Esc oder Weitergehen schließt); Vorlesehilfen bekommen immer den ganzen Satz.</summary>
+    static void HeadNoteTip(SelectableTextBlock note, string full)
+    {
+        ToolTip.SetTip(note, new TextBlock { Text = full, TextWrapping = TextWrapping.Wrap, MaxWidth = 560 });
+        Avalonia.Automation.AutomationProperties.SetName(note, full);
+        note.Focusable = true;
+        note.GotFocus += (_, e) => { if (e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional) ToolTip.SetIsOpen(note, true); };
+        note.LostFocus += (_, _) => ToolTip.SetIsOpen(note, false);
+        note.KeyDown += (_, e) => { if (e.Key == Key.Escape && ToolTip.GetIsOpen(note)) { ToolTip.SetIsOpen(note, false); e.Handled = true; } };
     }
 
     /// <summary>T-0820i: kleinste Breite, in der der Hinweis der Kopfzeile in höchstens <see cref="TextBlock.MaxLines"/> Zeilen ganz steht (höchstens 360 px).</summary>
@@ -1299,9 +1328,8 @@ public partial class MainWindow
         Action CmdRun(ProgramCmd c) => () => ProgramRun(key, () => c.Run(d));
         Action ExportRun(ProgramExport x) => () => ProgramRun(key, () =>
         {
-            var file = ProgramExportTarget(spec, d, x);
-            if (x.WriteAsync is { } wa) { _progMsg[key] = $"Wird exportiert: {Path.GetFileName(file)} …"; _ = ExportInBackground(key, spec, d, wa, file); return; } // T-0820k (K6)
-            var res = x.Write(d, file);
+            if (x.WriteAsync is not null) { _ = ExportInBackground(key, spec, d, x); return; } // T-0820k (K6)
+            var (datei, text) = ExportSchreiben(x, d, ProgramExportTarget(spec, d, x)); var res = datei ?? text;
             _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
             _progMsg[key] = "Exportiert: " + res; BigExported(key, d, res); NotifyFileResult(_progMsg[key]); // T-0743: Ergebnis zurück an die Karte eines Großprojekts
         });
