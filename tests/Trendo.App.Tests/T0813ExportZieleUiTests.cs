@@ -171,6 +171,8 @@ public class T0813ExportZiele_Ui
         ["figuren-programm/bild"] = "wie material-programm/bild (T-0824b).",
         ["rundgang-programm/bild"] = "wie material-programm/bild (T-0824b).", ["rundgang-programm/video"] = "Video entsteht vorher über „Vorschau-Video“ oder Blender, Export kopiert es (T-0824b, Rundgang_video).",
         ["kommandozeile-programm/fertig"] = "baut mit dem echten .NET SDK oder Rust; schreibt nur die Zieldatei (RzAtomic). Mit echtem Bau geprüft in T0825aKonsole_Ui.Dateien (T-0825a). Läuft automatisch, zweimal und auch mit Claude: T0825iEntwickeln_Ui.Zweimal.",
+        ["spielserver-programm/liste"] = "braucht einen laufenden Server; schreibt nur die Zieldatei. Läuft automatisch mit echtem Server, zweimal, nur für die Person: T0825iEntwickeln_Ui.Zweimal.",
+        ["spielserver-programm/bericht"] = "braucht einen Lasttest; schreibt nur die Zieldatei. Läuft automatisch mit echtem Server, zweimal und auch mit Claude: T0825iEntwickeln_Ui.Zweimal.",
         ["desktopapp-programm/programm"] = "baut mit dem echten .NET SDK; schreibt nur die Zieldatei (RzAtomic). Mit echtem Bau geprüft in T0825aDesktop_Ui (T-0825a). Läuft automatisch, zweimal und auch mit Claude: T0825iEntwickeln_Ui.Zweimal.",
         ["installer-programm/setup"] = "braucht einen Programmordner und das echte Setup-Werkzeug; schreibt nur die Zieldatei (RzAtomic). Mit echtem Bau geprüft in T0825aInstaller_Ui (T-0825a). Läuft automatisch, zweimal und auch mit Claude: T0825iEntwickeln_Ui.Zweimal.",
         ["installer-programm/portabel"] = "wie installer-programm/setup.", ["installer-programm/inno"] = "wie installer-programm/setup.", ["installer-programm/update"] = "wie installer-programm/setup.", ["installer-programm/summen"] = "wie installer-programm/setup.",

@@ -1,0 +1,60 @@
+11cfbbd6f0447f3e72844c3f8cfb77032c9643f6
+Testlauf für "%USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0825i\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.67]     T-0821c Messung: 2 000 Dateien (100 MB) vergleichen, abgleichen, sichern (ZIP/Ordner) und prüfen – Zeiten ins Rohprotokoll (nur mit TRENDO_T0821C_LEISTUNG) [SKIP]
+[xUnit.net 00:00:01.68]     T-0825a STUDIO-ADDON-01 ECHT VS Code: VSIX in ein eigenes Profil installiert, Einfügen, Sortieren, Schreibweise und Zählen stimmen, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) [SKIP]
+  Übersprungen T-0821c Messung: 2 000 Dateien (100 MB) vergleichen, abgleichen, sichern (ZIP/Ordner) und prüfen – Zeiten ins Rohprotokoll (nur mit TRENDO_T0821C_LEISTUNG) [1 ms]
+  Übersprungen T-0825a STUDIO-ADDON-01 ECHT VS Code: VSIX in ein eigenes Profil installiert, Einfügen, Sortieren, Schreibweise und Zählen stimmen, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) [1 ms]
+[xUnit.net 00:00:01.70]     T-0688 Beleg: „Mit Claude ändern“ mit dem echten Claude Code im Projektordner (nur mit TRENDO_CLAUDE_ECHT=1 und Abo-Anmeldung) [SKIP]
+  Übersprungen T-0688 Beleg: „Mit Claude ändern“ mit dem echten Claude Code im Projektordner (nur mit TRENDO_CLAUDE_ECHT=1 und Abo-Anmeldung) [1 ms]
+[xUnit.net 00:00:02.03]     T-0825a STUDIO-DESKTOPAPP-01 ECHT: jede Vorlage als fertige EXE in einem Stück, öffnet sichtbar alle Fenster und beendet den Selbsttest gut (nur mit TRENDO_T0825A_ECHT) [SKIP]
+  Übersprungen T-0825a STUDIO-DESKTOPAPP-01 ECHT: jede Vorlage als fertige EXE in einem Stück, öffnet sichtbar alle Fenster und beendet den Selbsttest gut (nur mit TRENDO_T0825A_ECHT) [1 ms]
+[xUnit.net 00:00:02.37]     T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [SKIP]
+  Übersprungen T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [1 ms]
+[xUnit.net 00:00:03.00]     T-0825a STUDIO-ADDON-01 ECHT Godot: Add-on im eigenen Editorfenster eingeschaltet, Raster, Reihe, Nummern und Zählen stimmen, eigener Code läuft (nur mit TRENDO_T0825A_ECHT) [SKIP]
+  Übersprungen T-0825a STUDIO-ADDON-01 ECHT Godot: Add-on im eigenen Editorfenster eingeschaltet, Raster, Reihe, Nummern und Zählen stimmen, eigener Code läuft (nur mit TRENDO_T0825A_ECHT) [1 ms]
+[xUnit.net 00:00:03.49]     T-0825a STUDIO-ADDON-01 ECHT Blender: Paket im eigenen Fenster mit eigenem Profil installiert, Boden, Treppe, Reihe und Nummern stimmen, boshafte Namen schaden nicht, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) [SKIP]
+  Übersprungen T-0825a STUDIO-ADDON-01 ECHT Blender: Paket im eigenen Fenster mit eigenem Profil installiert, Boden, Treppe, Reihe und Nummern stimmen, boshafte Namen schaden nicht, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) [1 ms]
+[xUnit.net 00:00:05.90]     Trendo.Core.Tests.T0825bErweiterungTests.Vorlagen_ablegen [SKIP]
+  Übersprungen Trendo.Core.Tests.T0825bErweiterungTests.Vorlagen_ablegen [1 ms]
+[xUnit.net 00:00:09.48]     T-0825d 3 Messung: 2 000 Dateien (100 MB), zweiter Lauf ohne Änderung – bisher gegen „nur Geändertes“, Zeit und Platz (nur mit TRENDO_T0825D_MESSUNG) [SKIP]
+  Übersprungen T-0825d 3 Messung: 2 000 Dateien (100 MB), zweiter Lauf ohne Änderung – bisher gegen „nur Geändertes“, Zeit und Platz (nur mit TRENDO_T0825D_MESSUNG) [1 ms]
+[xUnit.net 00:00:14.30]     T-0787 FREMD: LibreOffice öffnet Rezept als DOCX und ODT sowie die Einkaufsliste (CSV); pdftotext und qpdf lesen die PDFs von Trendo (nur mit TRENDO_T0787_FREMD) [SKIP]
+  Übersprungen T-0787 FREMD: LibreOffice öffnet Rezept als DOCX und ODT sowie die Einkaufsliste (CSV); pdftotext und qpdf lesen die PDFs von Trendo (nur mit TRENDO_T0787_FREMD) [1 ms]
+[xUnit.net 00:00:18.58]     T-0824i ECHT Godot: Export von „Materialien“ und „Figuren“ lädt ohne Fehler; Material hat alle Karten, Figur bewegt sich in Schleifen (nur mit TRENDO_T0824A_GODOT) [SKIP]
+[xUnit.net 00:00:18.58]     T-0824i ECHT Godot: Pixel-Spiel meldet dieselben Klänge, Taste für Taste (nur mit TRENDO_T0824A_GODOT) [SKIP]
+  Übersprungen T-0824i ECHT Godot: Export von „Materialien“ und „Figuren“ lädt ohne Fehler; Material hat alle Karten, Figur bewegt sich in Schleifen (nur mit TRENDO_T0824A_GODOT) [1 ms]
+  Übersprungen T-0824i ECHT Godot: Pixel-Spiel meldet dieselben Klänge, Taste für Taste (nur mit TRENDO_T0824A_GODOT) [1 ms]
+[xUnit.net 00:00:19.05]     T-0824i ECHT Godot: Skript des Klangpakets spielt Ereignisse, wechselt Musik nach Lage, stoppt Dauerklänge, rechnet den Gesamtpegel ein (nur mit TRENDO_T0824A_GODOT) [SKIP]
+  Übersprungen T-0824i ECHT Godot: Skript des Klangpakets spielt Ereignisse, wechselt Musik nach Lage, stoppt Dauerklänge, rechnet den Gesamtpegel ein (nur mit TRENDO_T0824A_GODOT) [1 ms]
+[xUnit.net 00:00:21.65]     T-0808 Punkt 3 Wächter: jeder Knopf, der auf der Platte löscht, verschiebt, umbenennt oder überschreibt, steht in der zentralen Liste (oder ist mit Grund als intern geprüft) [FAIL]
+  Fehler T-0808 Punkt 3 Wächter: jeder Knopf, der auf der Platte löscht, verschiebt, umbenennt oder überschreibt, steht in der zentralen Liste (oder ist mit Grund als intern geprüft) [14 s]
+  Fehlermeldung:
+   9 Knöpfe mit Wirkung auf der Platte ohne Kennzeichnung in ClaudeActions.PlattenKnoepfe:
+ib-b-bauen (MainWindow.InstallerAnsicht.cs:63: IbBauen)
+ib-bauen (MainWindow.Installer.cs:127: IbBauen)
+kb-b-echt (MainWindow.KonsoleAnsicht.cs:86: KbEcht)
+kb-echt (MainWindow.Konsole.cs:179: KbEcht)
+pg-e-server (MainWindow.Pixelspiel.cs:562: PgServer)
+pg-server (MainWindow.Pixelspiel.cs:279: PgServer)
+setup (MainWindow.Installer.cs:131: IbFuerExport)
+summen (MainWindow.Installer.cs:132: IbFuerExport)
+update (MainWindow.Installer.cs:132: IbFuerExport)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0808PlattenWaechter.Neue_Plattenknoepfe_sind_gekennzeichnet() in %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0825i\tests\Trendo.Core.Tests\T0808PlattenWaechterTests.cs:line 438
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:24.83]     Trendo.Core.Tests.T0825bGeraeteTests.Kotlin_Projekte_ablegen [SKIP]
+  Übersprungen Trendo.Core.Tests.T0825bGeraeteTests.Kotlin_Projekte_ablegen [1 ms]
+[xUnit.net 00:00:33.04]     T-0782 Belege: Arbeitsblatt ODT/DOCX, Übungen CSV, Lösung mit Tests .py [SKIP]
+  Übersprungen T-0782 Belege: Arbeitsblatt ODT/DOCX, Übungen CSV, Lösung mit Tests .py [1 ms]
+[xUnit.net 00:00:35.60]     T-0824k 19 ECHT Godot: unter allen Schwellen spielt der Abschnitt mit der kleinsten, eine stumme Sprachgruppe senkt nichts ab, wie im Studio (nur mit TRENDO_T0824A_GODOT) [SKIP]
+  Übersprungen T-0824k 19 ECHT Godot: unter allen Schwellen spielt der Abschnitt mit der kleinsten, eine stumme Sprachgruppe senkt nichts ab, wie im Studio (nur mit TRENDO_T0824A_GODOT) [1 ms]
+[xUnit.net 00:00:50.48]     Trendo.Core.Tests.T0823b_Mcu.Echtes_arduino_cli_uebersetzt [SKIP]
+  Übersprungen Trendo.Core.Tests.T0823b_Mcu.Echtes_arduino_cli_uebersetzt [1 ms]
+[xUnit.net 00:01:25.22]     Trendo.Core.Tests.T0824aPixelTests.Godot_Projekt_spielt_Schritt_fuer_Schritt_wie_das_Studio [SKIP]
+[xUnit.net 00:01:25.33]     Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_im_echten_Browser_wie_das_Studio [SKIP]
+  Übersprungen Trendo.Core.Tests.T0824aPixelTests.Godot_Projekt_spielt_Schritt_fuer_Schritt_wie_das_Studio [1 ms]
+  Übersprungen Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_im_echten_Browser_wie_das_Studio [1 ms]
+
+Fehler!      : Fehler:     1, erfolgreich:  1894, übersprungen:    19, gesamt:  1914, Dauer: 2 m 4 s - Trendo.Core.Tests.dll (net10.0)

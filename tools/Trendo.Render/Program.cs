@@ -1325,7 +1325,7 @@ else if (shot == "seite")
     if (Environment.GetEnvironmentVariable("TRENDO_PROGTPL") is { Length: > 0 } tpl) { if (Environment.GetEnvironmentVariable("TRENDO_LEVEL") is { Length: > 0 } lv) win.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Of(lv)); win.ProgramNew(page, tpl); if (Environment.GetEnvironmentVariable("TRENDO_GAMESEC") is { Length: > 0 } gs) win.GameSection = gs; if (Environment.GetEnvironmentVariable("TRENDO_CONSTEP") is { Length: > 0 } cs) win.ConsoleStep = cs; foreach (var (ev, key) in new[] { ("TRENDO_FP_TITLE", "fp_title"), ("TRENDO_FP_LICENSE", "fp_license"), ("TRENDO_FP_ELF", "fp_elf") }) if (Environment.GetEnvironmentVariable(ev) is { Length: > 0 } fv && win.ProgramActive(page) is { } fpd) fpd.Set(key, fv); win.Show(page); } // Programm mit Vorlage öffnen
     if (Environment.GetEnvironmentVariable("TRENDO_MELDUNG") is { Length: > 0 } meldung) // T-0825d: Meldung in der Kopfzeile des Programms zeigen
     {
-        ((Dictionary<string, string>)typeof(MainWindow).GetField("_progMsg", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(win)!)[page] = meldung; win.Show(page);
+        ((Dictionary<string, string>)typeof(MainWindow).GetField("_progMsg", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(win)!)[page] = meldung; if (Environment.GetEnvironmentVariable("TRENDO_MELDUNG_TITEL") is { Length: > 0 } voll) { win.ProgramNew(page, "leer").Title = voll; ((Dictionary<string, string>)typeof(MainWindow).GetField("_progMsg", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(win)!)[page] = meldung; } win.Show(page); // T-0825i: …_TITEL öffnet ein zweites Dokument, dann ist die Dokumentzeile voll
     }
     if (Environment.GetEnvironmentVariable("TRENDO_LAUF") is { Length: > 0 } laufFenster && win.ProgramActive(page) is { } laufDoc) // T-0825i: <Breite>|<Höhe>: kleines Fenster mit Knopfleiste, während im Hintergrund gebaut wird
     {
@@ -1414,6 +1414,7 @@ else if (shot == "seite")
         win.Show("studios"); for (var i = 0; i < 5; i++) Dispatcher.UIThread.RunJobs();
         if (win.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "studio-filter-" + stFilter) is { } chip) chip.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         else Console.Error.WriteLine("Bereich nicht gefunden: " + stFilter);
+        if (Environment.GetEnvironmentVariable("TRENDO_STUDIO_ALLE") == "1") { for (var i = 0; i < 5; i++) Dispatcher.UIThread.RunJobs(); foreach (var mehr in win.GetLogicalDescendants().OfType<Button>().Where(b => b.Content is string s && s.Contains(": alle ", StringComparison.Ordinal)).ToList()) mehr.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); } // T-0825i: alle Karten des Bereichs
     }
     if (Environment.GetEnvironmentVariable("TRENDO_CODETREE_DEMO") is { Length: > 0 } ctDemo && page == "code") // T-0806: Dateibaum mit Rückfrage „Neue Datei“ (new) bzw. ungültigem Namen mit „Was tun“ (bad)
     {

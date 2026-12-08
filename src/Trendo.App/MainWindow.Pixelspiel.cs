@@ -429,7 +429,7 @@ public partial class MainWindow
         var fl = new PixelKarteFlaeche(s, l, v.Hinten, v.Zoom) { Name = "pg-karte", Spiel = s, Werkzeug = _pgWerkzeug, Farbe = k?.Z[0] ?? '.', Setze = v.Setze, Kollision = v.Kollision, Zeiger = (Math.Min(v.ZeigerKarte.Item1, l.W - 1), Math.Min(v.ZeigerKarte.Item2, l.H - 1)), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
             Fertig = (f, t) => ProgramRun(PixelKey, () => PgKarteGemalt(d, f, t)), ZeigerBewegt = (x, y) => v.ZeigerKarte = (x, y), Gesetzt = (x, y, weg) => ProgramRun(PixelKey, () => PgSetzen(d, x, y, weg)) };
         fl.Aufgenommen = c => { if (s.Kacheln.FirstOrDefault(x => x.Z[0] == c) is { } n) v.KachelId = n.Id; _pgWerkzeug = "stift"; Show(PixelKey); }; AutomationProperties.SetName(fl, $"Karte {l.Name}, {l.W} mal {l.H} Felder"); PgFokus(v, fl);
-        var sv = new ScrollViewer { Name = "pg-karte-rollen", Content = fl, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
+        var sv = new ScrollViewer { Name = "pg-karte-rollen", Content = fl, AllowAutoHide = false, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto }; // Balken mit eigenem Platz: Sonst liegt er über der letzten Reihe und fängt dort den Klick ab (T-0825i)
         var ziel = v.Rolle; sv.Loaded += (_, _) => { sv.Offset = ziel; sv.ScrollChanged += (_, _) => v.Rolle = sv.Offset; };
         var kopf = new WrapPanel { Children = {
             PgWahl("pg-level", "Level", s.Level.Select((x, i) => ($"{i}", $"{i + 1}. {x.Name}")), $"{v.Level}", w => { v.Level = int.Parse(w); v.Rolle = default; }, 160), PgWahl("pg-schicht", "Malen auf", [("v", "Vorn"), ("h", "Hinten")], v.Hinten ? "h" : "v", w => v.Hinten = w == "h", 90),
@@ -540,7 +540,7 @@ public partial class MainWindow
     /// <summary>T-0825i: Legt das Spiel unter eigenem Namen in den Ordner des laufenden Servers. Ersetzt nie eine Datei; dasselbe Spiel landet nicht doppelt dort.</summary>
     public string PgServer(ProgramDocument d)
     {
-        EwErwachsen(); var s = PgSpiel(d); if (!s.Bestenliste) throw new InvalidOperationException("Schalte zuerst rechts unter „Spiel“ die Bestenliste ein.");
+        EwErwachsen(); var s = PgSpiel(d); if (!s.Bestenliste) throw new InvalidOperationException("Schalte zuerst im Menü „Spiel“ die Bestenliste ein.");
         var offen = ProgramDocs(SpielserverKey); var g = offen.Where(x => GsServer(x) is not null).OrderByDescending(x => x == ProgramActive(SpielserverKey)).FirstOrDefault() ?? throw new InvalidOperationException("Starte zuerst im Studio „Spiele-Server & Bestenlisten“ den Server.");
         GsDarf(g); var b = GsLies(g); var laeuft = GsServer(g)!; var listen = laeuft.Buch.Einstellungen.Listen; var l = listen.FirstOrDefault(x => x.Id == b.Aktiv && x.Hoeher) ?? listen.FirstOrDefault(x => x.Hoeher) ?? throw new InvalidOperationException("Der Server braucht eine Bestenliste, bei der mehr Punkte besser sind.");
         var name = SpielserverPlan.SeitenName(s.Name); var www = Path.Combine(WorkFolder("Spiele-Server"), b.Kennung, "www"); Directory.CreateDirectory(www); var inhalt = new System.Text.UTF8Encoding(false).GetBytes(PixelExport.Html(s, l.Id)); string datei;

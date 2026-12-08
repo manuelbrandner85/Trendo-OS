@@ -82,6 +82,10 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["DdWeg"] = "eigener Zwischenordner (Blender, FFmpeg, Einlesen)", ["SkTeilWeg"] = "eigene unvollständige Tondatei",
         ["DdBlendExport"] = "Export an einen gewählten Ort (Speichern unter)",
         ["MtFotoExport"] = "Export an einen gewählten Ort (Speichern unter)", ["FgFotoExport"] = "Export an einen gewählten Ort (Speichern unter)", ["RgKopie"] = "Export an einen gewählten Ort (Speichern unter)", ["SkPaket"] = "Export an einen gewählten Ort; gelöscht wird nur die eigene Zwischendatei",
+        // T-0825i: gebaut wird in cache/dreid im Datenordner, gelöscht wird nur dort
+        ["IbBauen"] = "baut das Setup im eigenen Zwischenordner, der Programmordner der Person wird nur gelesen", ["IbFuerExport"] = "baut im eigenen Zwischenordner; die fertige Datei geht über RzAtomic an einen freien Namen",
+        ["KbEcht"] = "baut im eigenen Zwischenordner, startet im Übungsordner; Aufrufe nach draußen startet keine KI (KbKiDraussen)",
+        ["PgServer"] = "legt eine neue Datei in den Ordner des eigenen Servers (File.Move ohne Ersetzen), gelöscht wird nur die eigene Teildatei",
     };
 
     /// <summary>T-0808 S3: Kern-Methoden mit Plattenwirkung nur auf Trendo-eigenen Dateien (Speichern über Zwischendatei, Wiederherstellung, Downloads …).

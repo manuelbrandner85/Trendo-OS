@@ -2622,6 +2622,7 @@ pixelspiel-programm: prog-level-einfach
 pixelspiel-programm: prog-level-erweitert
 pixelspiel-programm: prog-level-profi
 pixelspiel-programm (Dokument): pg-e-ansicht
+pixelspiel-programm (Dokument): pg-e-bestenliste
 pixelspiel-programm (Dokument): pg-e-name
 pixelspiel-programm (Dokument): pg-l-h
 pixelspiel-programm (Dokument): pg-l-name
