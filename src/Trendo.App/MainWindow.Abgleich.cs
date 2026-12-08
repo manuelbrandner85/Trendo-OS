@@ -490,7 +490,7 @@ public partial class MainWindow
             paarKarte.Children.Add(new TextBlock { Name = "fs-letztes", Text = $"Zuletzt ({(Zeit.Lesen(letzt.Zeit) is { } lt ? Zeit.Text(lt) : letzt.Zeit)}): {letzt.Kopiert} kopiert, " + (letzt.Verschoben > 0 ? $"{letzt.Verschoben} verschoben, " : "") + $"{letzt.Geloescht} entfernt" + (letzt.Uebersprungen > 0 ? $", {letzt.Uebersprungen} übersprungen" : "") + (letzt.Fehler > 0 ? $", {letzt.Fehler} mit Fehler (siehe Protokoll)" : "") + ".", Foreground = letzt.Fehler > 0 ? K4Warn : Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
         var um = _fsLaeuft.Length == 0 ? Abgleich.UmzuegeLaden(FsUmzugDatei(p), p) : null; // T-0825d
         if (um is not null && (_fsUmFrage is not { } uf || uf.Paar != p.Id))
-            paarKarte.Children.Add(PlatteVorfrage(GeldKnopf("fs-um-zurueck", "Verschieben zurücknehmen …", () => ProgramRun(AbgleichKey, () => FsUmzugFragen(d)), $"{um.Liste.Count} beim letzten Abgleich verschobene Datei(en) an den alten Ort bringen – erst nach deinem Ja")));
+            paarKarte.Children.Add(GeldKnopf("fs-um-zurueck", "Verschieben zurücknehmen …", () => ProgramRun(AbgleichKey, () => FsUmzugFragen(d)), $"{um.Liste.Count} beim letzten Abgleich verschobene Datei(en) an den alten Ort bringen – erst nach deinem Ja"));
         root.Children.Add(GeldKarte(paarKarte, "fs-paar-karte"));
         if (um is not null && _fsUmFrage is { } frage && frage.Paar == p.Id) root.Children.Add(FsUmzugKarte(d, p, frage.Liste));
 

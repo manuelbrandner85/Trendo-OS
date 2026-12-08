@@ -338,6 +338,7 @@ if (Environment.GetEnvironmentVariable("TRENDO_FS_DEMO") is { Length: > 0 } fsDe
     T0821cDatei(Path.Combine(r, "Fotos\\Baustelle 2.jpg"), "nur rechts", neu);
     var fsDoc = win.ProgramNew(MainWindow.AbgleichKey, "leer");
     win.FsSetzeOrdner(fsDoc, true, l); win.FsSetzeOrdner(fsDoc, false, r);
+    if (fsDemo == "verschoben") File.Move(Path.Combine(l, "Rechnungen", "2026-11.pdf"), Path.Combine(l, "Angebote", "Rechnung November.pdf")); // T-0825d: rechts nur verschieben
     if (fsDemo == "zweiseitig") win.FsFeld(fsDoc, "art", "Zweiseitig");
     if (fsDemo == "unlesbar") // T-0821k W2: „Angebote“ links simuliert „Zugriff verweigert“ – kein Löschvorschlag darunter, Hinweis sichtbar
         MainWindow.AbgleichLeserOverride = (wurzel, f, h, ct) =>
@@ -349,7 +350,7 @@ if (Environment.GetEnvironmentVariable("TRENDO_FS_DEMO") is { Length: > 0 } fsDe
             return e;
         };
     win.FsVergleichen(fsDoc); T0821cWarten(() => win.FsLauf);
-    if (fsDemo == "plan") win.FsFragen(fsDoc);
+    if (fsDemo is "plan" or "verschoben") win.FsFragen(fsDoc);
     win.Show(MainWindow.AbgleichKey);
 }
 if (Environment.GetEnvironmentVariable("TRENDO_DS_DEMO") is { Length: > 0 } dsDemo) // T-0821c: Sicherung mit echten Ordnern im Render-Temp – Stand anlegen, prüfen, öffnen, Plan
@@ -371,6 +372,7 @@ if (Environment.GetEnvironmentVariable("TRENDO_DS_DEMO") is { Length: > 0 } dsDe
     }
     else if (dsDemo != "leer")
     {
+        if (dsDemo == "geaendert") { win.SbFeld(dsDoc, "geaendert", "1"); win.SbSichern(dsDoc); T0821cWarten(() => win.SbLauf); T0821cDatei(Path.Combine(q, "Lebenslauf.docx"), "neu", t0.AddDays(2)); Thread.Sleep(1100); } // T-0825d: zweiter Stand schreibt nur Geändertes
         win.SbSichern(dsDoc); T0821cWarten(() => win.SbLauf);
         if (dsDemo is "pruefen" or "offen" or "plan") { var st = Trendo.Core.Sys.Sichern.Sicherung.Staende(MainWindow.SbAktiv(dsDoc)!); win.SbPruefen(dsDoc, st[0]); T0821cWarten(() => win.SbLauf);
             if (dsDemo is "offen" or "plan") { win.SbOeffnen(dsDoc, st[0]); T0821cWarten(() => win.SbLauf);

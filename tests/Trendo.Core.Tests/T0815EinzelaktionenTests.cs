@@ -133,8 +133,8 @@ public class T0815Einzelaktionen(ITestOutputHelper log)
         log.WriteLine(sb.ToString());
         if (Environment.GetEnvironmentVariable("TRENDO_T0815_BESTAND") is { Length: > 0 } ziel) File.WriteAllText(ziel, sb.ToString().Replace("\r\n", "\n"));
         Assert.Equal(65, vorher);
-        Assert.Equal(46, neu.Count); // + 1 aus T-0823a, 30 aus T-0815 + 4 aus T-0821a + 6 aus T-0821b + 4 aus T-0821c + 1 aus T-0823b (Spaeter zählt alle Pakete ab T-0815)
-        Assert.Equal(111, jetzt);
+        Assert.Equal(47, neu.Count); // + 1 aus T-0825d, + 1 aus T-0823a, 30 aus T-0815 + 4 aus T-0821a + 6 aus T-0821b + 4 aus T-0821c + 1 aus T-0823b (Spaeter zählt alle Pakete ab T-0815)
+        Assert.Equal(112, jetzt);
     }
 
     // ---------- Korrekturrunde K1 ----------
