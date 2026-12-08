@@ -1,0 +1,229 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0824m 5 Gegenprobe: Herkunft, Lizenz, eingelesene Dateien und Notizen bleiben für Claude gesperrt, Einlesen und Mikrofon auch(key: "brettspiel-programm", felder: "notiz=\"Claude\";symbole=[{\"id\":\"s1\",\"name\":"···, befehle: "bg-csv;bg-symbol") [FAIL]
+      bg-csv: {"ok":true,"seite":"brettspiel-programm","meldung":"Vorlage \u201EBeispiel: Wegspiel\u201C ge\u00F6ffnet.","dateibaum":null,"status":"40 Felder \u00B7 24 Karten und Teile \u00B7 Regelheft vollst\u00E4ndig"}
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(191,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Claude_grenzen(String key, String felder, String befehle)
+        --- End of stack trace from previous location ---
+    T-0824m 5 Gegenprobe: Herkunft, Lizenz, eingelesene Dateien und Notizen bleiben für Claude gesperrt, Einlesen und Mikrofon auch(key: "spielklang-programm", felder: "notiz=\"Claude\";klaenge/0/lizenz=\"cc0\";klaenge/"···, befehle: "sk-aufnehmen;sk-datei;sk-midi") [FAIL]
+      sk-datei: {"ok":true,"seite":"spielklang-programm","meldung":"Vorlage \u201EBeispiel: Abenteuerspiel\u201C ge\u00F6ffnet.","dateibaum":null,"status":"13 Kl\u00E4nge \u00B7 8 Ereignisse \u00B7 3 Abschnitte"}
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(191,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Claude_grenzen(String key, String felder, String befehle)
+        --- End of stack trace from previous location ---
+    T-0824m 1: Beim Verlassen der Seite ist das Mikrofon sofort aus und die Aufnahme liegt im Dokument, auch nach „Ton aus“, nach dem Schließen eines anderen Dokuments und nach einem Probelauf(fall: "ohne") [FAIL]
+      Das Mikrofon läuft nach dem Verlassen weiter.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(42,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Mikrofon_beim_verlassen(String fall)
+        --- End of stack trace from previous location ---
+    T-0824m 1: Beim Verlassen der Seite ist das Mikrofon sofort aus und die Aufnahme liegt im Dokument, auch nach „Ton aus“, nach dem Schließen eines anderen Dokuments und nach einem Probelauf(fall: "tonaus") [FAIL]
+      Das Mikrofon läuft nach dem Verlassen weiter.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(42,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Mikrofon_beim_verlassen(String fall)
+        --- End of stack trace from previous location ---
+    T-0824m 1: Beim Verlassen der Seite ist das Mikrofon sofort aus und die Aufnahme liegt im Dokument, auch nach „Ton aus“, nach dem Schließen eines anderen Dokuments und nach einem Probelauf(fall: "anderesdok") [FAIL]
+      Das Mikrofon läuft nach dem Verlassen weiter.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(42,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Mikrofon_beim_verlassen(String fall)
+        --- End of stack trace from previous location ---
+    T-0824m 1: Beim Verlassen der Seite ist das Mikrofon sofort aus und die Aufnahme liegt im Dokument, auch nach „Ton aus“, nach dem Schließen eines anderen Dokuments und nach einem Probelauf(fall: "probelauf") [FAIL]
+      Das Mikrofon läuft nach dem Verlassen weiter.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(42,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Mikrofon_beim_verlassen(String fall)
+        --- End of stack trace from previous location ---
+    T-0824m 2: Wechselt die Person bei offener Karte das Dokument oder die Seite, führt Claude nichts aus; angefangener Text der Person bleibt [FAIL]
+      {"ok":true,"seite":"figuren-programm","meldung":"Gespeichert: C:\\Users\\<user>\\AppData\\Local\\Temp\\trendo-testlauf-53092-6b17c59b\\trendo-ui-42ee1a9f36874b8abf31e24441a39244\\fremd.tdoc","dateibaum":null,"status":"Beispielfigur \u00B7 1,80 m \u00B7 53 Gelenke \u00B7 2 Bewegungen"}
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(102,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Karte_und_wechsel()
+        --- End of stack trace from previous location ---
+    T-0824m 2: Was die Person tut, während Claude exportiert oder auf ihr Ja wartet, bleibt samt Rückgängig-Verlauf(wann: "warten", wo: "selbes") [FAIL]
+      Zurückgenommen: „name“, „figur“, „figurName“, „herkunft“, „figurQuelle“, „faktor“, „rollen“, „bewegungen“, „ablauf“, „amPlatz“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(89,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Eingaben_bleiben(String wann, String wo)
+        --- End of stack trace from previous location ---
+    T-0824m 2: Was die Person tut, während Claude exportiert oder auf ihr Ja wartet, bleibt samt Rückgängig-Verlauf(wann: "warten", wo: "anderes") [FAIL]
+      Zurückgenommen: „name“, „figur“, „figurName“, „herkunft“, „figurQuelle“, „faktor“, „rollen“, „bewegungen“, „ablauf“, „amPlatz“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(89,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Eingaben_bleiben(String wann, String wo)
+        --- End of stack trace from previous location ---
+    T-0824m 2: Was die Person tut, während Claude exportiert oder auf ihr Ja wartet, bleibt samt Rückgängig-Verlauf(wann: "warten", wo: "programm") [FAIL]
+      Zurückgenommen: „v“, „kennung“, „name“, „ansicht“, „farben“, „bilder“, „kacheln“, „arten“, „regeln“, „level“, „spieler“, „ton“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(89,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Eingaben_bleiben(String wann, String wo)
+        --- End of stack trace from previous location ---
+    T-0824m 2: Was die Person tut, während Claude exportiert oder auf ihr Ja wartet, bleibt samt Rückgängig-Verlauf(wann: "speichern", wo: "selbes") [FAIL]
+      Zurückgenommen: „name“, „figur“, „figurName“, „herkunft“, „figurQuelle“, „faktor“, „rollen“, „bewegungen“, „ablauf“, „amPlatz“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(89,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Eingaben_bleiben(String wann, String wo)
+        --- End of stack trace from previous location ---
+    T-0824m 2: Was die Person tut, während Claude exportiert oder auf ihr Ja wartet, bleibt samt Rückgängig-Verlauf(wann: "speichern", wo: "anderes") [FAIL]
+      Zurückgenommen: „name“, „figur“, „figurName“, „herkunft“, „figurQuelle“, „faktor“, „rollen“, „bewegungen“, „ablauf“, „amPlatz“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(89,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Eingaben_bleiben(String wann, String wo)
+        --- End of stack trace from previous location ---
+    T-0824m 2: Was die Person tut, während Claude exportiert oder auf ihr Ja wartet, bleibt samt Rückgängig-Verlauf(wann: "speichern", wo: "programm") [FAIL]
+      Zurückgenommen: „v“, „kennung“, „name“, „ansicht“, „farben“, „bilder“, „kacheln“, „arten“, „regeln“, „level“, „spieler“, „ton“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(89,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Eingaben_bleiben(String wann, String wo)
+        --- End of stack trace from previous location ---
+    T-0824m 2: Was die Person tut, während Claude exportiert oder auf ihr Ja wartet, bleibt samt Rückgängig-Verlauf(wann: "klicken", wo: "selbes") [FAIL]
+      Zurückgenommen: „name“, „figur“, „figurName“, „herkunft“, „figurQuelle“, „faktor“, „rollen“, „bewegungen“, „ablauf“, „amPlatz“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(89,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Eingaben_bleiben(String wann, String wo)
+        --- End of stack trace from previous location ---
+    T-0824m 2: Was die Person tut, während Claude exportiert oder auf ihr Ja wartet, bleibt samt Rückgängig-Verlauf(wann: "klicken", wo: "anderes") [FAIL]
+      Zurückgenommen: „name“, „figur“, „figurName“, „herkunft“, „figurQuelle“, „faktor“, „rollen“, „bewegungen“, „ablauf“, „amPlatz“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(89,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Eingaben_bleiben(String wann, String wo)
+        --- End of stack trace from previous location ---
+    T-0824m 2: Was die Person tut, während Claude exportiert oder auf ihr Ja wartet, bleibt samt Rückgängig-Verlauf(wann: "klicken", wo: "programm") [FAIL]
+      Zurückgenommen: „v“, „kennung“, „name“, „ansicht“, „farben“, „bilder“, „kacheln“, „arten“, „regeln“, „level“, „spieler“, „ton“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(89,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Eingaben_bleiben(String wann, String wo)
+        --- End of stack trace from previous location ---
+    T-0824m 4: Der Speichern-Knopf fragt bei Claude wie das Werkzeug; eigene Dateien ohne Frage; die Antwort nennt keinen Pfad(key: "figuren-programm") [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+                                           ↓ (pos 62)
+      String: ···","meldung":"Gespeichert: C:\\\\Users\\\\<user>\\\\AppData"···
+      Found:  "C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\trendo-tes"···
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(148,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<Speichern_knopf>g__Ohne|18_0(String t, <>c__DisplayClass18_0&)
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(149,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Speichern_knopf(String key)
+        --- End of stack trace from previous location ---
+    T-0824m 4: Der Speichern-Knopf fragt bei Claude wie das Werkzeug; eigene Dateien ohne Frage; die Antwort nennt keinen Pfad(key: "material-programm") [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+                                           ↓ (pos 63)
+      String: ···","meldung":"Gespeichert: C:\\\\Users\\\\<user>\\\\AppData"···
+      Found:  "C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\trendo-tes"···
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(148,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<Speichern_knopf>g__Ohne|18_0(String t, <>c__DisplayClass18_0&)
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(149,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Speichern_knopf(String key)
+        --- End of stack trace from previous location ---
+    T-0824m 4: Der Speichern-Knopf fragt bei Claude wie das Werkzeug; eigene Dateien ohne Frage; die Antwort nennt keinen Pfad(key: "mods-programm") [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+                                           ↓ (pos 59)
+      String: ···","meldung":"Gespeichert: C:\\\\Users\\\\<user>\\\\AppData"···
+      Found:  "C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\trendo-tes"···
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(148,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<Speichern_knopf>g__Ohne|18_0(String t, <>c__DisplayClass18_0&)
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(149,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Speichern_knopf(String key)
+        --- End of stack trace from previous location ---
+    T-0824m 4: Der Speichern-Knopf fragt bei Claude wie das Werkzeug; eigene Dateien ohne Frage; die Antwort nennt keinen Pfad(key: "pixelspiel-programm") [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+                                           ↓ (pos 65)
+      String: ···","meldung":"Gespeichert: C:\\\\Users\\\\<user>\\\\AppData"···
+      Found:  "C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\trendo-tes"···
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(148,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<Speichern_knopf>g__Ohne|18_0(String t, <>c__DisplayClass18_0&)
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(149,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Speichern_knopf(String key)
+        --- End of stack trace from previous location ---
+    T-0824m 4: Der Speichern-Knopf fragt bei Claude wie das Werkzeug; eigene Dateien ohne Frage; die Antwort nennt keinen Pfad(key: "brettspiel-programm") [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+                                           ↓ (pos 65)
+      String: ···","meldung":"Gespeichert: C:\\\\Users\\\\<user>\\\\AppData"···
+      Found:  "C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\trendo-tes"···
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(148,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<Speichern_knopf>g__Ohne|18_0(String t, <>c__DisplayClass18_0&)
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(149,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Speichern_knopf(String key)
+        --- End of stack trace from previous location ---
+    T-0824m 4: Der Speichern-Knopf fragt bei Claude wie das Werkzeug; eigene Dateien ohne Frage; die Antwort nennt keinen Pfad(key: "spielklang-programm") [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+                                           ↓ (pos 65)
+      String: ···","meldung":"Gespeichert: C:\\\\Users\\\\<user>\\\\AppData"···
+      Found:  "C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\trendo-tes"···
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(148,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<Speichern_knopf>g__Ohne|18_0(String t, <>c__DisplayClass18_0&)
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(149,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Speichern_knopf(String key)
+        --- End of stack trace from previous location ---
+    T-0824m 3: Alle Exporte eines Dokuments liegen danach nebeneinander, keiner ersetzt einen anderen(key: "figuren-programm") [FAIL]
+      godot ersetzt unreal: Gehen-und-stehen-bleiben.zip
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(127,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<>c__DisplayClass17_0.<<Exporte_nebeneinander>g__Alle|2>d.MoveNext()
+        --- End of stack trace from previous location ---
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(131,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Exporte_nebeneinander(String key)
+        --- End of stack trace from previous location ---
+    T-0824m 3: Alle Exporte eines Dokuments liegen danach nebeneinander, keiner ersetzt einen anderen(key: "material-programm") [FAIL]
+      unreal ersetzt png: Stahl-mit-Rost.zip
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(127,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<>c__DisplayClass17_0.<<Exporte_nebeneinander>g__Alle|2>d.MoveNext()
+        --- End of stack trace from previous location ---
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(131,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Exporte_nebeneinander(String key)
+        --- End of stack trace from previous location ---
+    T-0824m 3: Alle Exporte eines Dokuments liegen danach nebeneinander, keiner ersetzt einen anderen(key: "rundgang-programm") [FAIL]
+      bild ersetzt ansicht: Wohnung-mit-zwei-Zimmern.png
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(127,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<>c__DisplayClass17_0.<<Exporte_nebeneinander>g__Alle|2>d.MoveNext()
+        --- End of stack trace from previous location ---
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(131,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Exporte_nebeneinander(String key)
+        --- End of stack trace from previous location ---
+    T-0824m 3: Alle Exporte eines Dokuments liegen danach nebeneinander, keiner ersetzt einen anderen(key: "mods-programm") [FAIL]
+      paket von Mod 0 ersetzt paket: Beispiel.trendomod
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(127,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<>c__DisplayClass17_0.<<Exporte_nebeneinander>g__Alle|2>d.MoveNext()
+        --- End of stack trace from previous location ---
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(134,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Exporte_nebeneinander(String key)
+        --- End of stack trace from previous location ---
+    T-0824m 1 und 6: Claude startet und beendet keine Aufnahme; öffnet Claude eine andere Seite, endet sie und kommt ins Dokument [FAIL]
+      Claude hat das Mikrofon gestartet.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(64,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Mikrofon_und_claude()
+        --- End of stack trace from previous location ---
+    T-0824m 7: Nach dem Einlesen fragt Trendo, woher die Figur stammt; ohne Antwort kein Export, „Selbst gemacht“ gibt frei, „Mixamo“ sperrt und bleibt [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "offen"
+      Actual:   ""
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(222,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Figur_herkunft()
+        --- End of stack trace from previous location ---
+    T-0824m 5: Eine Mixamo-Angabe übersteht Umwandeln, Rückgängig und Auswahl durch Claude; die Kopie trägt sie mit, der Export bleibt gesperrt [FAIL]
+      Zurückgenommen: „name“, „figur“, „figurName“, „herkunft“, „figurQuelle“, „faktor“, „rollen“, „bewegungen“, „ablauf“, „amPlatz“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(205,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Claude_und_mixamo()
+        --- End of stack trace from previous location ---
+    T-0824m 5: Claude legt in jedem der sechs Studios etwas an, ändert es, speichert und exportiert; das Ergebnis ist gültig und rückgängig zu machen(key: "figuren-programm", befehl: "fg-neu", liste: "bewegungen", feld: "name", format: "glb", anfang: "glTF") [FAIL]
+      befehl: Zurückgenommen: „name“, „figur“, „figurName“, „herkunft“, „figurQuelle“, „faktor“, „rollen“, „bewegungen“, „ablauf“, „amPlatz“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(167,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<>c__DisplayClass19_0.<<Claude_baut>g__Ok|1>d.MoveNext()
+        --- End of stack trace from previous location ---
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(168,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Claude_baut(String key, String befehl, String liste, String feld, String format, String anfang)
+        --- End of stack trace from previous location ---
+    T-0824m 5: Claude legt in jedem der sechs Studios etwas an, ändert es, speichert und exportiert; das Ergebnis ist gültig und rückgängig zu machen(key: "material-programm", befehl: "mt-neu", liste: "ebenen", feld: "name", format: "png", anfang: "PK") [FAIL]
+      befehl: Zurückgenommen: „name“, „cm“, „saat“, „px“, „quelle“, „ebenen“, „foto“, „bilder“, „reliefMm“, „herkunft“, „vorschau“, „modell“, „modellCm“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(167,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<>c__DisplayClass19_0.<<Claude_baut>g__Ok|1>d.MoveNext()
+        --- End of stack trace from previous location ---
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(168,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Claude_baut(String key, String befehl, String liste, String feld, String format, String anfang)
+        --- End of stack trace from previous location ---
+    T-0824m 5: Claude legt in jedem der sechs Studios etwas an, ändert es, speichert und exportiert; das Ergebnis ist gültig und rückgängig zu machen(key: "pixelspiel-programm", befehl: "pg-regel", liste: "regeln", feld: "", format: "html", anfang: "<!") [FAIL]
+      befehl: Zurückgenommen: „v“, „kennung“, „name“, „ansicht“, „farben“, „bilder“, „kacheln“, „arten“, „regeln“, „level“, „spieler“, „ton“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(167,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<>c__DisplayClass19_0.<<Claude_baut>g__Ok|1>d.MoveNext()
+        --- End of stack trace from previous location ---
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(168,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Claude_baut(String key, String befehl, String liste, String feld, String format, String anfang)
+        --- End of stack trace from previous location ---
+    T-0824m 5: Claude legt in jedem der sechs Studios etwas an, ändert es, speichert und exportiert; das Ergebnis ist gültig und rückgängig zu machen(key: "mods-programm", befehl: "mo-neu", liste: "mods", feld: "name", format: "zip", anfang: "PK") [FAIL]
+      befehl: Zurückgenommen: „v“, „spiel“, „mods“, „vorrang“ legt die Person selbst fest – Claude ändert das nicht.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(167,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<>c__DisplayClass19_0.<<Claude_baut>g__Ok|1>d.MoveNext()
+        --- End of stack trace from previous location ---
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(168,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Claude_baut(String key, String befehl, String liste, String feld, String format, String anfang)
+        --- End of stack trace from previous location ---
+    T-0824m 5: Claude legt in jedem der sechs Studios etwas an, ändert es, speichert und exportiert; das Ergebnis ist gültig und rückgängig zu machen(key: "brettspiel-programm", befehl: "bg-karten", liste: "serien", feld: "name", format: "bogen", anfang: "%PDF") [FAIL]
+      dokument_setzen: Die KI darf in „Brettspiele entwerfen“ nur neue Kartenserien anlegen. Vorhandenes bleibt.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(167,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<>c__DisplayClass19_0.<<Claude_baut>g__Ok|1>d.MoveNext()
+        --- End of stack trace from previous location ---
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(168,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Claude_baut(String key, String befehl, String liste, String feld, String format, String anfang)
+        --- End of stack trace from previous location ---
+    T-0824m 5: Claude legt in jedem der sechs Studios etwas an, ändert es, speichert und exportiert; das Ergebnis ist gültig und rückgängig zu machen(key: "spielklang-programm", befehl: "sk-neu-sprung", liste: "klaenge", feld: "name", format: "wav", anfang: "RIFF") [FAIL]
+      dokument_setzen: Die KI darf in „Spiel-Sound & Musik“ nur neue Klänge und Ereignisse anlegen. Vorhandenes bleibt.
+      Stack Trace:
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(167,0): at Trendo.App.Tests.T0824mKorrektur_Ui.<>c__DisplayClass19_0.<<Claude_baut>g__Ok|1>d.MoveNext()
+        --- End of stack trace from previous location ---
+        C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.App.Tests\T0824mKorrekturUiTests.cs(168,0): at Trendo.App.Tests.T0824mKorrektur_Ui.Claude_baut(String key, String befehl, String liste, String feld, String format, String anfang)
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '843a13ea04714d69b4c4a6b047f038478dd8ef8d0cbafed1ec5870d8c3253df6')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 44, Errors: 0, Failed: 35, Skipped: 0, Not Run: 0, Time: 60,715s

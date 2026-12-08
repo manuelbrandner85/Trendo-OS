@@ -1,0 +1,16 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824m\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:10.21]     T-0824k 19 ECHT Godot: unter allen Schwellen spielt der Abschnitt mit der kleinsten, eine stumme Sprachgruppe senkt nichts ab, wie im Studio (nur mit TRENDO_T0824A_GODOT) [SKIP]
+  Übersprungen T-0824k 19 ECHT Godot: unter allen Schwellen spielt der Abschnitt mit der kleinsten, eine stumme Sprachgruppe senkt nichts ab, wie im Studio (nur mit TRENDO_T0824A_GODOT) [1 ms]
+[xUnit.net 00:00:14.22]     T-0824i ECHT Godot: Export von „Materialien“ und „Figuren“ lädt ohne Fehler; Material hat alle Karten, Figur bewegt sich in Schleifen (nur mit TRENDO_T0824A_GODOT) [SKIP]
+[xUnit.net 00:00:14.22]     T-0824i ECHT Godot: Pixel-Spiel meldet dieselben Klänge, Taste für Taste (nur mit TRENDO_T0824A_GODOT) [SKIP]
+  Übersprungen T-0824i ECHT Godot: Export von „Materialien“ und „Figuren“ lädt ohne Fehler; Material hat alle Karten, Figur bewegt sich in Schleifen (nur mit TRENDO_T0824A_GODOT) [1 ms]
+  Übersprungen T-0824i ECHT Godot: Pixel-Spiel meldet dieselben Klänge, Taste für Taste (nur mit TRENDO_T0824A_GODOT) [1 ms]
+[xUnit.net 00:00:14.42]     T-0824i ECHT Godot: Skript des Klangpakets spielt Ereignisse, wechselt Musik nach Lage, stoppt Dauerklänge, rechnet den Gesamtpegel ein (nur mit TRENDO_T0824A_GODOT) [SKIP]
+  Übersprungen T-0824i ECHT Godot: Skript des Klangpakets spielt Ereignisse, wechselt Musik nach Lage, stoppt Dauerklänge, rechnet den Gesamtpegel ein (nur mit TRENDO_T0824A_GODOT) [1 ms]
+[xUnit.net 00:00:36.81]     Trendo.Core.Tests.T0824aPixelTests.Godot_Projekt_spielt_Schritt_fuer_Schritt_wie_das_Studio [SKIP]
+[xUnit.net 00:00:36.91]     Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_im_echten_Browser_wie_das_Studio [SKIP]
+  Übersprungen Trendo.Core.Tests.T0824aPixelTests.Godot_Projekt_spielt_Schritt_fuer_Schritt_wie_das_Studio [1 ms]
+  Übersprungen Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_im_echten_Browser_wie_das_Studio [1 ms]
+
+Bestanden!   : Fehler:     0, erfolgreich:   423, übersprungen:     6, gesamt:   429, Dauer: 35 s - Trendo.Core.Tests.dll (net10.0)

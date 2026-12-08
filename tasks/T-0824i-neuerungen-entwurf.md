@@ -12,7 +12,7 @@ Verändere eigene Spiele, ohne das Original anzufassen: Werte, Figuren, Level un
 Baue Oberflächen wie Fliesen, Holz oder Metall aus Schichten oder mach aus einem eigenen Foto eine nahtlose Kachel. Trendo rechnet alle Karten aus und prüft, ob die Kanten passen. Ein fotoreales Bild kommt aus Blender. Export für Blender, Unreal und Godot, als Bilder oder GLB.
 
 **Figuren & Animation**
-Lade eine Figur mit Skelett oder nimm die Beispielfigur. Stehen, Gehen, Laufen, Sitzen und Springen rechnet Trendo passend zu ihrer Größe. Posen stellst du mit Griffen ein, die Gelenke bleiben dabei in ihren Grenzen. Bewegungen aus BVH- und GLB-Dateien lassen sich übertragen, auch von Skeletten mit schrägen Armen. Beim Einlesen gibst du an, ob eine Datei von Mixamo kommt.
+Lade eine Figur mit Skelett oder nimm die Beispielfigur. Stehen, Gehen, Laufen, Sitzen und Springen rechnet Trendo passend zu ihrer Größe. Posen stellst du mit Griffen ein, die Gelenke bleiben dabei in ihren Grenzen. Bewegungen aus BVH- und GLB-Dateien lassen sich übertragen, auch von Skeletten mit schrägen Armen. Nach dem Einlesen gibst du bei Figuren und Bewegungen an, ob sie von Mixamo kommen. Ohne diese Angabe gibt Trendo sie nicht aus.
 
 **Architektur-Rundgang**
 Geh durch deinen Grundriss aus „Wohnung planen“, öffne Türen und sieh, wie die Sonne an einem bestimmten Tag hineinscheint. Kamerapunkte werden zu Bildern oder zu einem Video aus Blender. Den Rundgang gibst du als HTML-Datei weiter, die ohne Internet läuft. Vorher fragt Trendo, ob Titel, Ort und die Namen der Räume mit hinein sollen. Haben die Geschosse verschiedene Nordrichtungen, wählst du eine für das ganze Haus. Dein Grundriss bleibt unverändert.
@@ -34,7 +34,7 @@ Zeichne den Spielplan in Millimetern, erstelle Karten aus einer Tabelle und schr
 - Mikrocontroller: Beim Aufräumen des eigenen Arbeitsordners folgt Trendo keinen Verknüpfungen.
 
 **KI in den neuen Studios**
-Auf Wunsch legt die KI eine Regel, eine Schicht, eine Bewegung, einen Kamerapunkt, ein Klang-Ereignis oder eine Kartenserie an oder ändert einen Wert in einem Mod. Du siehst zuerst die Vorschau, entscheidest und kannst es rückgängig machen. Claude darf in diesen Studios auch speichern und exportieren, außer beim Rundgang. Eine fremde Datei ersetzt Claude nur mit deinem Ja. Beim Rundgang fragt Trendo, bevor Claude die Seite lesen darf, weil dort Wohnung und Standort stehen.
+Auf Wunsch legt die KI eine Regel, eine Schicht, eine Bewegung, einen Kamerapunkt, ein Klang-Ereignis oder eine Kartenserie an oder ändert einen Wert in einem Mod. Du siehst zuerst die Vorschau, entscheidest und kannst es rückgängig machen. Claude arbeitet in diesen Studios auch ohne Vorschau: anlegen, ändern, speichern und exportieren, außer beim Rundgang. Auch das nimmst du mit „Rückgängig“ zurück. Eine vorhandene Datei, die nicht Claude oder das automatische Speichern angelegt hat, ersetzt Claude nur mit deinem Ja. Herkunft, Lizenzen, das Einlesen von Dateien und das Mikrofon bleiben bei dir. Beim Rundgang fragt Trendo, bevor Claude die Seite lesen darf, weil dort Wohnung und Standort stehen.
 
 **Ehrlich**
 - Controller sind eingebaut, aber nicht mit einem echten Gerät geprüft.
