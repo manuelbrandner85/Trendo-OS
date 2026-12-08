@@ -183,7 +183,7 @@ public partial class MainWindow
     {
         if (path is not null) UserFile(path); // T-0764 (12. Prüfrunde): Ort/Name bestimmt der Nutzer – Kinder nur Freigabe, keine ausführbare Endung
         if (Twin.Model.Rules.Count == 0) throw new InvalidOperationException("Es gibt noch keine Alarmregel.");
-        path ??= Path.Combine(WorkFolder("Anlagen-Monitor"), "alarmregeln.json");
+        path ??= ExportFrei(Path.Combine(WorkFolder("Anlagen-Monitor"), "alarmregeln.json"));
         AtomicFile.WriteAllText(path, TwinRules.ExportJson(Twin.Model.Rules));
         return path;
     }
@@ -208,7 +208,7 @@ public partial class MainWindow
     public string TwinExportAlarmLog()
     {
         if (Twin.Model.Alarms.Count == 0) throw new InvalidOperationException("Das Alarmprotokoll ist noch leer.");
-        var p = Path.Combine(WorkFolder("Anlagen-Monitor"), "alarmprotokoll.csv");
+        var p = ExportFrei(Path.Combine(WorkFolder("Anlagen-Monitor"), "alarmprotokoll.csv"));
         AtomicFile.WriteAllText(p, TwinRules.LogCsv(Twin.Model.Alarms));
         return p;
     }

@@ -88,7 +88,7 @@ public partial class MainWindow
     Button DkK(string n, string label, Action a, string? tip = null) => GeldKnopf(n, label, () => ProgramRun(DokuKey, a), tip);
     Control DkWorkspace(ProgramDocument d)
     {
-        var b = DkLies(d); var root = new StackPanel { Name = "dk-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(DokuKey, "dk", DokuPlan.Ansichten, b.Ansicht, a => DkTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(DokuKey, "dk") is { } lauf) root.Children.Add(lauf); root.Children.Add(b.Ansicht switch { "pruefung" => DkPruefung(d, b), "versionen" => DkVersionen(d, b), "bilder" => DkAussehen(d, b), _ => DkSchreiben(d, b) }); return root;
+        var b = DkLies(d); var root = new FuellStapel { Dehnt = b.Ansicht is not ("pruefung" or "versionen" or "bilder"), Name = "dk-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(DokuKey, "dk", DokuPlan.Ansichten, b.Ansicht, a => DkTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(DokuKey, "dk") is { } lauf) root.Children.Add(lauf); root.Children.Add(b.Ansicht switch { "pruefung" => DkPruefung(d, b), "versionen" => DkVersionen(d, b), "bilder" => DkAussehen(d, b), _ => DkSchreiben(d, b) }); return root;
     }
     Control DkSchreiben(ProgramDocument d, DkBuch b)
     {
@@ -188,7 +188,7 @@ public partial class MainWindow
     ProgramCmd DkC(string id, string name, Action<ProgramDocument> f, int level = 0, string? tip = null) => new(id, name, f, Tip: tip, Level: level) { NoKi = true };
     ProgramSpec DkSpec() => new(DokuKey, DokuStudio, "Dokumentation schreiben")
     {
-        Sentence = "Schreib Anleitungen für deine Programme und gib sie als Webseite mit Suche heraus.", Folder = "Dokumentation", ScrollWorkspace = true, GroupLevels = new() { ["Seiten"] = 0, ["Einfügen"] = 0, ["Einlesen"] = 0, ["Ansehen"] = 0 }, SimplePrefer = ["dk-neu", "dk-unter", "dk-code", "dk-hinweis", "dk-pruefen"],
+        Sentence = "Schreib Anleitungen für deine Programme und gib sie als Webseite mit Suche heraus.", Folder = "Dokumentation", FillHeight = true, ScrollWorkspace = true, GroupLevels = new() { ["Seiten"] = 0, ["Einfügen"] = 0, ["Einlesen"] = 0, ["Ansehen"] = 0 }, SimplePrefer = ["dk-neu", "dk-unter", "dk-code", "dk-hinweis", "dk-pruefen"],
         Templates = [new("leer", "Neue Dokumentation", "Ohne Seiten", () => DokuPlan.Json(new DkBuch())), new("beispiel", "Beispiel: Notizen-App", "Vier Seiten und eine alte Version", () => DokuPlan.Json(DokuPlan.Beispiel()))],
         Ribbon =
         [

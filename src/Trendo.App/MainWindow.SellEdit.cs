@@ -97,7 +97,7 @@ public partial class MainWindow
         });
     }
 
-    string SellCsvFile(string kind) => Path.Combine(BusinessFolder, DevStudio.SafeName(BizIdea.Name) + "-" + kind + "-shopify.csv");
+    string SellCsvFile(string kind) => ExportFrei(Path.Combine(BusinessFolder, DevStudio.SafeName(BizIdea.Name) + "-" + kind + "-shopify.csv"));
 
     /// <summary>CSV-Austausch im Shopify-Spaltensatz.</summary>
     Control SellCsvCard()
@@ -231,7 +231,7 @@ public partial class MainWindow
                 _sellNewImage = ""; Say($"Artikel „{name}“ angelegt.", SellV);
             })), Act("sell-shop-save", "Als Webseite speichern", () => SellTry(SellV, () =>
             {
-                var f = Path.Combine(BusinessFolder, DevStudio.SafeName(BizIdea.Name) + "-Shop.html");
+                var f = ExportFrei(Path.Combine(BusinessFolder, DevStudio.SafeName(BizIdea.Name) + "-Shop.html"));
                 AtomicFile.WriteAllText(f, Shop.ShopHtml(BizIdea.Name, shop.Products.All(), _settings.SmallBusiness, shop.ImageDir)); Launch(f); Say("Gespeichert: " + f, SellV);
             }))),
             Line(pd, pv, Act("sell-prod-image", _sellNewImage.Length > 0 ? "Bild gewählt ✓" : "Bild wählen …", () => { _ = SellPickImage(false); })),

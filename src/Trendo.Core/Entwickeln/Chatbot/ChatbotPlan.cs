@@ -113,7 +113,7 @@ public static partial class ChatbotPlan
     {
         var da = b.Schritte.ToDictionary(s => s.Id); var tiefe = new Dictionary<string, int>(); var q = new Queue<string>(); void Auf(string id, int t) { if (tiefe.TryAdd(id, t)) q.Enqueue(id); }
         if (b.Start.Length > 0) Auf(b.Start, 0); while (q.TryDequeue(out var id)) foreach (var z in Ziele(da[id])) Auf(z, tiefe[id] + 1); var rest = tiefe.Count == 0 ? 0 : tiefe.Values.Max() + 1; foreach (var s in b.Schritte) tiefe.TryAdd(s.Id, rest);
-        foreach (var g in b.Schritte.GroupBy(s => tiefe[s.Id])) { var i = 0; foreach (var s in g) (s.X, s.Y) = (Math.Min(7700, 40 + g.Key * 290), Math.Min(7800, 40 + i++ * 130)); }
+        foreach (var g in b.Schritte.GroupBy(s => tiefe[s.Id])) { var i = 0; foreach (var s in g) (s.X, s.Y) = (Math.Min(7700, 40 + i++ * 270), Math.Min(7800, 40 + g.Key * 140)); } // von oben nach unten: so passt ein Gespräch lesbar ins Fenster
     }
 
     /// <summary>Prüft den Ablauf, ohne ihn zu ändern.</summary>
@@ -143,7 +143,7 @@ public static partial class ChatbotPlan
     public static Scene Szene(CbBuch b)
     {
         var p = new List<Prim>(); var hits = new Dictionary<string, (double X, double Y, double W, double H)>(); var da = b.Schritte.ToDictionary(s => s.Id);
-        foreach (var s in b.Schritte) foreach (var z in Ziele(s)) if (z != s.Id) ServerPlan.Pfeil(p, (s.X, s.Y, B, H), (da[z].X, da[z].Y, B, H), "#8C929B", s.Art == "bedingung" && z == s.Nach);
+        var nr = b.Schritte.Select((s, i) => (s.Id, i)).ToDictionary(x => x.Id, x => x.i); PlanWege.Zeichne(p, [.. b.Schritte.Select(s => (s.X, s.Y, B, H))], b.Schritte.SelectMany((s, i) => Ziele(s).Where(z => z != s.Id).Select(z => (i, nr[z], s.Art == "bedingung" && z == s.Nach))));
         foreach (var s in b.Schritte)
         {
             hits[s.Id] = (s.X, s.Y, B, H); p.Add(new PRect(s.X, s.Y, B, H, "#1B1D22", "#3A3E46", 8, ItemId: s.Id)); p.Add(new PRect(s.X, s.Y + 10, 4, H - 20, Arten.First(a => a.Id == s.Art).Farbe)); p.Add(new PText(s.X + 16, s.Y + 25, K(s.Name, 23), 15, "#F2F0EA", true, -1));

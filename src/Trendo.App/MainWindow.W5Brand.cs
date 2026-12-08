@@ -35,7 +35,7 @@ public partial class MainWindow
         foreach (var t in BusinessBrand.Taglines(i)) bsec.Children.Add(P("„" + t + "“", Text, 11.5));
         bsec.Children.Add(Act("br-export", "Marke speichern (Farben als CSS)", () =>
         {
-            var f = System.IO.Path.Combine(BusinessFolder, DevStudio.SafeName(i.Name) + "-Marke.css"); File.WriteAllText(f, BusinessBrand.BrandCss(pal)); Say("Gespeichert: " + System.IO.Path.GetFileName(f), "biz-marke");
+            var f = ExportFrei(System.IO.Path.Combine(BusinessFolder, DevStudio.SafeName(i.Name) + "-Marke.css")); File.WriteAllText(f, BusinessBrand.BrandCss(pal)); Say("Gespeichert: " + System.IO.Path.GetFileName(f), "biz-marke");
         }));
         sp.Children.Add(Card(bsec));
 
@@ -49,7 +49,7 @@ public partial class MainWindow
             new WrapPanel { Children = { pw, pwhat, Act("br-p-add", "Schritt anhängen", () => { if (string.IsNullOrWhiteSpace(pwhat.Text)) { Say("Bitte zuerst eintragen, was in diesem Schritt passiert.", "biz-marke"); return; } ProcessSteps.Add(new(pw.Text ?? "", pwhat.Text!)); Say("Schritt angehängt.", "biz-marke"); }) } } } };
         foreach (var s in BusinessBrand.Stages) { var c = tps.Count(t => t.Stage == s); jsec.Children.Add(P($"{(c > 0 ? "✓" : "○")} {s}: {string.Join(" · ", tps.Where(t => t.Stage == s).Select(t => t.Where))}", c > 0 ? Text : null, 11)); }
         if (steps.Count > 0) jsec.Children.Add(P("Ablauf: " + string.Join(" → ", steps.Select(s => $"{s.Who}: {s.What}")), Text, 11));
-        jsec.Children.Add(Act("br-journey-export", "Als Dokument speichern", () => { var f = System.IO.Path.Combine(BusinessFolder, DevStudio.SafeName(i.Name) + "-Kundenweg.md"); File.WriteAllText(f, BusinessBrand.JourneyMarkdown(i, tps, steps)); Launch(f); }));
+        jsec.Children.Add(Act("br-journey-export", "Als Dokument speichern", () => { var f = ExportFrei(System.IO.Path.Combine(BusinessFolder, DevStudio.SafeName(i.Name) + "-Kundenweg.md")); File.WriteAllText(f, BusinessBrand.JourneyMarkdown(i, tps, steps)); Launch(f); }));
         sp.Children.Add(Card(jsec));
 
         // BUS-021

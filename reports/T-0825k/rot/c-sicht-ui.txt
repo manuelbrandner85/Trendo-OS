@@ -1,0 +1,106 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0825k C3: Beim Öffnen ist der ganze Plan zu sehen(key: "chatbot-programm", plan: "cb-plan") [FAIL]
+      1084.7999965286401, 175.520000270336 in 1072, 520
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(59,0): at Trendo.App.Tests.T0825kSicht_Ui.Plan_ganz(String key, String plan)
+    T-0825k C5: „Bausteine an“ in der Vorschau der Erweiterung hat einen hellen Haken [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+        tests\Trendo.App.Tests\UiTests.cs(95,0): at Trendo.App.Tests.Ui.Find[T](Window w, String name)
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(120,0): at Trendo.App.Tests.T0825kSicht_Ui.Haken()
+    T-0825k C7: Die Punkte des Doppelpunkts bleiben samt Rand getrennt [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 2
+      Actual:   1
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(115,0): at Trendo.App.Tests.T0825kSicht_Ui.Doppelpunkt()
+    T-0825k C1: Gewählte Zeile in Listen mit zwei Zeilen hat in jedem Stil für beide Zeilen mindestens 4,5:1, auch mit Fokus(stil: "trendo") [FAIL]
+      Assert.All() Failure: 2 out of 2 items in the collection did not pass.
+      [0]: Item:  TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 0, 200, 15, CacheMode = null, ··· }
+           Error: trendo werkzeug: #ffecedef auf #ffc9a227 = 2,07
+      [1]: Item:  TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 15, 200, 17, CacheMode = null, ··· }
+           Error: trendo Das Programm: #ffecedef auf #ffc9a227 = 2,07
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(77,0): at Trendo.App.Tests.T0825kSicht_Ui.Kontrast(String stil)
+    T-0825k C1: Gewählte Zeile in Listen mit zwei Zeilen hat in jedem Stil für beide Zeilen mindestens 4,5:1, auch mit Fokus(stil: "windows") [FAIL]
+      Assert.All() Failure: 2 out of 2 items in the collection did not pass.
+      [0]: Item:  TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 0, 200, 15, CacheMode = null, ··· }
+           Error: windows werkzeug: White auf #ffc9a227 = 2,42
+      [1]: Item:  TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 15, 200, 17, CacheMode = null, ··· }
+           Error: windows Das Programm: White auf #ffc9a227 = 2,42
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(77,0): at Trendo.App.Tests.T0825kSicht_Ui.Kontrast(String stil)
+    T-0825k C1: Gewählte Zeile in Listen mit zwei Zeilen hat in jedem Stil für beide Zeilen mindestens 4,5:1, auch mit Fokus(stil: "mac") [FAIL]
+      Assert.All() Failure: 2 out of 2 items in the collection did not pass.
+      [0]: Item:  TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 0, 200, 15, CacheMode = null, ··· }
+           Error: mac werkzeug: #e5ffffff auf #ffc9a227 = 2,22
+      [1]: Item:  TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 15, 200, 17, CacheMode = null, ··· }
+           Error: mac Das Programm: #e5ffffff auf #ffc9a227 = 2,22
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(77,0): at Trendo.App.Tests.T0825kSicht_Ui.Kontrast(String stil)
+    T-0825k C1: Gewählte Zeile in Listen mit zwei Zeilen hat in jedem Stil für beide Zeilen mindestens 4,5:1, auch mit Fokus(stil: "linux") [FAIL]
+      Assert.All() Failure: 2 out of 2 items in the collection did not pass.
+      [0]: Item:  TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 0, 200, 15, CacheMode = null, ··· }
+           Error: linux werkzeug: White auf #ffc9a227 = 2,42
+      [1]: Item:  TextBlock { ActualThemeVariant = Dark, Background = null, BaselineOffset = 0, Bounds = 0, 15, 200, 17, CacheMode = null, ··· }
+           Error: linux Das Programm: White auf #ffc9a227 = 2,42
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(77,0): at Trendo.App.Tests.T0825kSicht_Ui.Kontrast(String stil)
+    T-0825k C2: Die Arbeitsfläche reicht bis zur Statuszeile unten im Fenster, in jeder Größe; die Seite selbst rollt nicht(key: "installer-programm", name: "installer") [FAIL]
+      Assert.InRange() Failure: Value not in range
+      Range:  (953,75000317999991 - 994,75000317999991)
+      Actual: 669,79166880999992
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(46,0): at Trendo.App.Tests.T0825kSicht_Ui.Hoehe(String key, String name)
+    T-0825k C2: Die Arbeitsfläche reicht bis zur Statuszeile unten im Fenster, in jeder Größe; die Seite selbst rollt nicht(key: "addon-programm", name: "addons") [FAIL]
+      Assert.InRange() Failure: Value not in range
+      Range:  (953,75000317999991 - 994,75000317999991)
+      Actual: 783,33333584000002
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(46,0): at Trendo.App.Tests.T0825kSicht_Ui.Hoehe(String key, String name)
+    T-0825k C2: Die Arbeitsfläche reicht bis zur Statuszeile unten im Fenster, in jeder Größe; die Seite selbst rollt nicht(key: "desktopapp-programm", name: "desktop-programme") [FAIL]
+      Assert.InRange() Failure: Value not in range
+      Range:  (953,75000317999991 - 994,75000317999991)
+      Actual: 852,08333605999997
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(46,0): at Trendo.App.Tests.T0825kSicht_Ui.Hoehe(String key, String name)
+    T-0825k C2: Die Arbeitsfläche reicht bis zur Statuszeile unten im Fenster, in jeder Größe; die Seite selbst rollt nicht(key: "server-programm", name: "server") [FAIL]
+      Assert.InRange() Failure: Value not in range
+      Range:  (953,75000317999991 - 994,75000317999991)
+      Actual: 1331,2500042599997
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(46,0): at Trendo.App.Tests.T0825kSicht_Ui.Hoehe(String key, String name)
+    T-0825k C2: Die Arbeitsfläche reicht bis zur Statuszeile unten im Fenster, in jeder Größe; die Seite selbst rollt nicht(key: "chatbot-programm", name: "chatbots") [FAIL]
+      Assert.InRange() Failure: Value not in range
+      Range:  (953,75000317999991 - 994,75000317999991)
+      Actual: 1144,7916703299998
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(46,0): at Trendo.App.Tests.T0825kSicht_Ui.Hoehe(String key, String name)
+    T-0825k C2: Die Arbeitsfläche reicht bis zur Statuszeile unten im Fenster, in jeder Größe; die Seite selbst rollt nicht(key: "kommandozeile-programm", name: "kommandozeile") [FAIL]
+      Assert.InRange() Failure: Value not in range
+      Range:  (953,75000317999991 - 994,75000317999991)
+      Actual: 878,12500280999996
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(46,0): at Trendo.App.Tests.T0825kSicht_Ui.Hoehe(String key, String name)
+    T-0825k C2: Die Arbeitsfläche reicht bis zur Statuszeile unten im Fenster, in jeder Größe; die Seite selbst rollt nicht(key: "doku-programm", name: "dokumentation") [FAIL]
+      Assert.InRange() Failure: Value not in range
+      Range:  (953,75000317999991 - 994,75000317999991)
+      Actual: 1007,29166989
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(46,0): at Trendo.App.Tests.T0825kSicht_Ui.Hoehe(String key, String name)
+    T-0825k C3: Keine Linie läuft durch einen Kasten: Beispiele, alte Anordnung nebeneinander und 60 zufällige Pläne [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["s3", "s8", "s8"]
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(110,0): at Trendo.App.Tests.T0825kSicht_Ui.Linien()
+    T-0825k C4: Kein Platzhalter wiederholt die Beschriftung über dem Feld(key: "desktopapp-programm") [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["pa-f-titel", "pa-f-b", "pa-f-h", "pa-f-minb", "pa-f-minh"]
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(99,0): at Trendo.App.Tests.T0825kSicht_Ui.Platzhalter(String key)
+    T-0825k C4: Kein Platzhalter wiederholt die Beschriftung über dem Feld(key: "server-programm") [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["sv-name", "sv-nutzer", "sv-kontext", "sv-cpu", "sv-ram", ···]
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(99,0): at Trendo.App.Tests.T0825kSicht_Ui.Platzhalter(String key)
+    T-0825k C4: Kein Platzhalter wiederholt die Beschriftung über dem Feld(key: "chatbot-programm") [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["cb-name", "cb-text", "cb-variable", "cb-weg-text-0", "cb-weg-text-1", ···]
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(99,0): at Trendo.App.Tests.T0825kSicht_Ui.Platzhalter(String key)
+    T-0825k C4: Kein Platzhalter wiederholt die Beschriftung über dem Feld(key: "kommandozeile-programm") [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["kb-p-name", "kb-p-version", "kb-p-hilfe"]
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(99,0): at Trendo.App.Tests.T0825kSicht_Ui.Platzhalter(String key)
+    T-0825k C4: Kein Platzhalter wiederholt die Beschriftung über dem Feld(key: "addon-programm") [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["ad-ab", "ad-bis", "ad-name", "ad-version", "ad-autor", ···]
+        tests\Trendo.App.Tests\T0825kSichtUiTests.cs(99,0): at Trendo.App.Tests.T0825kSicht_Ui.Platzhalter(String key)
+  Finished:    Trendo.App.Tests
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 22, Errors: 0, Failed: 20, Skipped: 0, Not Run: 0, Time: 19,274s

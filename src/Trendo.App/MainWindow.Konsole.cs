@@ -165,7 +165,7 @@ public partial class MainWindow
 
     ProgramSpec KbSpec() => new(KonsoleKey, KonsoleStudio, "Kommandozeilen-Programme")
     {
-        Sentence = "Programme für die Kommandozeile aus Befehlen und Bausteinen bauen, testen und als C#, Python oder Rust mitnehmen.", Folder = "Kommandozeilen-Programme", ScrollWorkspace = true,
+        Sentence = "Programme für die Kommandozeile aus Befehlen und Bausteinen bauen, testen und als C#, Python oder Rust mitnehmen.", Folder = "Kommandozeilen-Programme", FillHeight = true, ScrollWorkspace = true,
         GroupLevels = new() { ["Befehle"] = 0, ["Bausteine"] = 0, ["Ausprobieren"] = 0, ["Testfälle"] = 0, ["Ansehen"] = 0 }, SimplePrefer = ["kb-befehl", "kb-angabe", "kb-baustein", "kb-probe", "kb-tests"],
         Templates = [new("leer", "Neues Programm", "Leer, mit Hilfe und Version", () => Konsolenbuch.Json(Konsolenbuch.Leer())), new("notizen", "Notizen", "Merkt sich Notizen in einer Textdatei", () => Konsolenbuch.Json(Konsolenbuch.Notizen())), new("umrechnen", "Umrechnen", "Temperatur, Strecke und Mehrwertsteuer", () => Konsolenbuch.Json(Konsolenbuch.Umrechnen())), new("textwerkzeug", "Textwerkzeug", "Zählt, ersetzt und sortiert in Dateien", () => Konsolenbuch.Json(Konsolenbuch.Textwerkzeug()))],
         Ribbon =

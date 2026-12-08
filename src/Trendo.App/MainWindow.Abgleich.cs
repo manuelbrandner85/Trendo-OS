@@ -49,6 +49,8 @@ public partial class MainWindow
     readonly HashSet<string> _fsFrage = [];
     readonly HashSet<AbgleichKategorie> _fsAus = [AbgleichKategorie.Gleich];
     CancellationTokenSource? _fsCts; string _fsLaeuft = "";
+    /// <summary>T-0825k: Höchstens dreimal je Sekunde neu zeichnen. Bei vielen kleinen Dateien kam das Fenster sonst nicht hinterher.</summary>
+    Action<int, int, string> FsFortschritt(CancellationTokenSource cts) { long zuletzt = -1000; return (i, n, f) => { if (Environment.TickCount64 - zuletzt < 330) return; zuletzt = Environment.TickCount64; UiThread.Post(() => { if (_fsCts != cts) return; _fsLaeuft = $"{i} von {n}: {f}"; if (IsShowing(AbgleichKey)) Show(AbgleichKey); }); }; }
     /// <summary>Tests: der laufende Vergleich bzw. Abgleich.</summary>
     public Task? FsLauf { get; private set; }
     public AbgleichPlan? FsPlan(ProgramDocument d) => _fsPlan.GetValueOrDefault(d.Id);
@@ -85,10 +87,21 @@ public partial class MainWindow
         if (_fsLaeuft.Length > 0) throw new InvalidOperationException("Gerade läuft ein Vergleich oder Abgleich – bitte warten oder abbrechen.");
         var p = FsAktiv(d); if (p is null || _fsUmFrage is not { } f || f.Paar != p.Id) throw new InvalidOperationException("Bitte zuerst „Verschieben zurücknehmen …“.");
         if (!CanManageSoftware) { _core.Audit.Append(CurrentPrincipal.Name, "rbac.denied", "Verschieben zurücknehmen (Seite)"); throw new UnauthorizedAccessException(Abgleich.NurErwachsene); }
-        var (n, meld) = Abgleich.VerschiebenZuruecknehmen(CurrentPrincipal, p, f.Liste, _core.Audit);
-        _fsUmFrage = null; _fsPlan.Remove(d.Id); _fsFrage.Remove(d.Id);
-        Abgleich.UmzuegeSpeichern(FsUmzugDatei(p), new AbgleichUmzuege { Links = f.Liste.Links, Rechts = f.Liste.Rechts });
-        _progMsg[AbgleichKey] = $"{n} Datei(en) wieder am alten Ort." + (meld.Count > 0 ? $" {meld.Count} blieben, wo sie sind: " + string.Join(" · ", meld.Take(3)) : "");
+        var wer = CurrentPrincipal; var datei = FsUmzugDatei(p); var cts = _fsCts = new CancellationTokenSource(); var fertig = new TaskCompletionSource(); FsLauf = fertig.Task;
+        _fsUmFrage = null; _fsPlan.Remove(d.Id); _fsFrage.Remove(d.Id); _progMsg[AbgleichKey] = _fsLaeuft = "Nehme das Verschieben zurück …";
+        _ = Task.Run(() => // T-0825k B14: viele Dateien oder ein langsames Laufwerk halten das Fenster nicht auf
+        {
+            string meldung;
+            try
+            {
+                var (n, meld, rest) = Abgleich.VerschiebenZuruecknehmen(wer, p, f.Liste, _core.Audit, FsFortschritt(cts), cts.Token);
+                Abgleich.UmzuegeSpeichern(datei, new AbgleichUmzuege { Links = f.Liste.Links, Rechts = f.Liste.Rechts, Zeit = f.Liste.Zeit, Liste = rest });
+                meldung = (rest.Count > 0 ? "Abgebrochen. " : "") + (n == 1 ? "1 Datei ist" : $"{n} Dateien sind") + " wieder am alten Ort." + (meld.Count > 0 ? $" {meld.Count} blieben, wo sie sind: " + string.Join(" · ", meld.Take(3)) : "") + (rest.Count > 0 ? $" {rest.Count} kannst du noch zurücknehmen." : "")
+                    + (n == 0 ? "" : p.Art == AbgleichArt.Zweiseitig ? " Achtung: Der nächste Abgleich überträgt den alten Ort auch auf die andere Seite." : " Achtung: Der nächste Abgleich verschiebt sie wieder. Soll es so bleiben, verschieb sie auch links zurück.");
+            }
+            catch (Exception x) when (x is IOException or UnauthorizedAccessException or InvalidOperationException) { meldung = "Zurücknehmen ging nicht: " + x.Message; }
+            UiThread.Post(() => { try { _fsCts = null; _fsLaeuft = ""; _progMsg[AbgleichKey] = meldung; if (IsShowing(AbgleichKey)) Show(AbgleichKey); else NotifyFileResult(meldung); } finally { fertig.TrySetResult(); } });
+        });
     }
 
     void FsAendern(ProgramDocument d, string label, Action<AbgleichBuch, AbgleichPaar> change)
@@ -266,7 +279,7 @@ public partial class MainWindow
             AbgleichErgebnis? e = null; string meldung; AbgleichStand? stand = null;
             try
             {
-                e = Abgleich.Ausfuehren(wer, plan, korb, _core.Audit, (i, n, f) => UiThread.Post(() => { _fsLaeuft = $"{i} von {n}: {f}"; if (IsShowing(AbgleichKey)) Show(AbgleichKey); }), cts.Token);
+                e = Abgleich.Ausfuehren(wer, plan, korb, _core.Audit, FsFortschritt(cts), cts.Token);
                 var umDatei = FsUmzugDatei(p); // T-0825d: auch nach einem Abbruch – Erledigtes lässt sich zurücknehmen
                 if (e.Verschoben.Count > 0 || File.Exists(umDatei)) Abgleich.UmzuegeSpeichern(umDatei, Abgleich.Umzuege(plan, e, DateTimeOffset.UtcNow));
                 if (p.Art == AbgleichArt.Zweiseitig && !e.Abgebrochen)
@@ -630,7 +643,7 @@ public partial class MainWindow
         sp.Children.Add(H("Vergleich", Schrift.Text));
         sp.Children.Add(Haken("fs-f-inhalt", "Inhalt vergleichen (langsamer, genauer)", p.NachInhalt, "inhalt", "Gleich ist nur, was denselben Inhalt hat (SHA-256) – sinnvoll, wenn Zeitstempel unzuverlässig sind"));
         sp.Children.Add(Haken("fs-f-stunde", "1 Stunde Unterschied ignorieren (Zeitumstellung, USB-Sticks)", p.StundeIgnorieren, "stunde", "FAT-Laufwerke speichern Ortszeit – nach der Zeitumstellung liegen Zeiten genau 1 Stunde auseinander"));
-        sp.Children.Add(Haken("fs-f-verschieben", "Verschobene Dateien erkennen", p.VerschiebenErkennen, "verschieben", "Verschobenes und Umbenanntes wird auf der anderen Seite nur verschoben statt entfernt und neu kopiert – bei „Spiegeln“ und „Zweiseitig“, nur bei genau einem Gegenstück mit gleichem Inhalt"));
+        sp.Children.Add(Haken("fs-f-verschieben", "Verschobene Dateien erkennen", p.VerschiebenErkennen, "verschieben", "Verschobenes und Umbenanntes (auch nur groß oder klein geschrieben) wird auf der anderen Seite nur verschoben statt entfernt und neu kopiert – bei „Spiegeln“ und „Zweiseitig“, nur bei genau einem Gegenstück mit gleichem Inhalt"));
         sp.Children.Add(H("Gelöschtes und Überschriebenes", Schrift.Text));
         var ablage = new ComboBox { Name = "fs-f-ablage", ItemsSource = new[] { "In den Papierkorb", "In den Versionsordner" }, SelectedIndex = (int)p.Ablage, MinWidth = 200 };
         AutomationProperties.SetName(ablage, "Ablage für Gelöschtes und Überschriebenes");

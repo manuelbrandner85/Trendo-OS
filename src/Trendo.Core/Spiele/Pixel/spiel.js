@@ -332,10 +332,11 @@ function start(d, td) {
     klaenge.forEach((v, i) => { if (k >> i & 1 && v.length) { const q = ton.createBufferSource(); q.buffer = v[naechste[i]++ % v.length]; q.connect(ton.destination); q.start(); } });
   };
   const los = () => { an = true; pause = false; knopf.hidden = true; if (!ton && window.AudioContext) tonAn(); c.focus(); };
-  knopf.onclick = los;
+  const halt = () => { pause = true; knopf.textContent = "Weiter"; knopf.hidden = false; knopf.focus(); };
+  knopf.onclick = los; document.getElementById("pause").onclick = () => { if (an && !pause) halt(); };
   addEventListener("keydown", e => {
     if (e.code === "Enter" || e.code === "NumpadEnter") { if (!an || pause) los(); else if (s.Modus !== 0) nochmal = true; e.preventDefault(); return; }
-    if (e.code === "Escape" && an) { pause = true; knopf.textContent = "Weiter"; knopf.hidden = false; knopf.focus(); return; }
+    if (e.code === "Escape" && an) { halt(); return; }
     if (e.code === "KeyM" && !e.repeat) { tonKnopf.click(); return; }
     if (tasten[e.code] && an && !pause) { gedrueckt.add(e.code); e.preventDefault(); }
   });

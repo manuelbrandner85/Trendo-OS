@@ -17,7 +17,7 @@ Quelle: `docs/spec/kataloge/STUDIO-SERVER-01_KATALOG.md`
 | SV-09 | Container entfernen lässt Daten stehen, Daten löschen hat eine eigene Frage | Vorhanden | umgesetzt |
 | SV-10 | Projektordner, der Dateien der Person nie überschreibt; Export als ZIP | Vorhanden | umgesetzt |
 | SV-11 | Plan als SVG und PDF, Prüfbericht als Markdown | Vorhanden | umgesetzt |
-| SV-12 | Lokale KI legt Dienste nach Ja an, Claude baut mit; Ports ins Netz, Starten und Passwörter nur die Person | Vorhanden | umgesetzt |
+| SV-12 | Lokale KI legt Dienste nach Ja an, Claude baut mit und startet eigene Pläne ohne schwere Funde; Ports ins Netz und Passwörter nur die Person | Vorhanden | umgesetzt |
 | SV-13 | Konsole im Container, mehrere Rechner, Abbilder verwalten | Noch zu entwickeln | offen |
 
 ## Werkzeuge der Oberfläche

@@ -57,13 +57,13 @@ public static class PixelExport
             #start{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;padding:14px 34px;font:600 20px system-ui,sans-serif;background:#c9a24b;color:#15110d;border:0;border-radius:8px;cursor:pointer}
             #start:focus-visible{outline:3px solid #fff6e0;outline-offset:3px}[hidden]{display:none!important}
             p{margin:0;text-align:center;font-size:14px;color:#c9bfae}#touch{display:none;width:100%;justify-content:space-between;touch-action:none;user-select:none}
-            #ton{font:14px system-ui,sans-serif;padding:4px 12px;border:1px solid #c9a24b;border-radius:6px;background:#241d16;color:#f2e9d8;cursor:pointer}#ton:focus-visible{outline:3px solid #fff6e0;outline-offset:2px}
-            #touch div{display:flex;gap:8px}#touch button{width:56px;height:56px;font-size:20px;border:1px solid #c9a24b;border-radius:50%;background:#241d16;color:#f2e9d8;touch-action:none}
-            @media (pointer:coarse){#touch{display:flex} }
+            .finger{display:none}#ton,#pause{font:14px system-ui,sans-serif;padding:4px 12px;border:1px solid #c9a24b;border-radius:6px;background:#241d16;color:#f2e9d8;cursor:pointer}#ton:focus-visible,#pause:focus-visible{outline:3px solid #fff6e0;outline-offset:2px}
+            #touch div{display:flex;gap:8px}#touch button{width:min(56px,calc((100vw - 56px)/6));height:56px;font-size:20px;border:1px solid #c9a24b;border-radius:50%;background:#241d16;color:#f2e9d8;touch-action:none}
+            @media (any-pointer:coarse){#touch{display:flex} }@media (pointer:coarse){.tasten{display:none}.finger{display:inline}#ton,#pause{min-height:44px;padding:4px 16px} }
             </style></head><body>
             <div id="b"><canvas id="spiel" width="320" height="180" tabindex="0" aria-label="{{titel}}"></canvas><button id="start">Spielen</button></div>
             <div id="touch"><div><button data-t="1" aria-label="Links">◀</button><button data-t="2" aria-label="Rechts">▶</button><button data-t="4" aria-label="Hoch">▲</button><button data-t="8" aria-label="Runter">▼</button></div><div><button data-t="32">B</button><button data-t="16">A</button></div></div>
-            <p>Pfeiltasten oder WASD, Leertaste = A, X = B, Esc = Pause. Controller geht auch. <button id="ton">Ton aus</button> (M)</p>
+            <p><span class="tasten">Pfeiltasten oder WASD, Leertaste = A, X = B, Esc = Pause. Controller geht auch.</span><span class="finger">Nach dem Ende startet A neu. <button id="pause">Pause</button></span> <button id="ton">Ton aus</button> <span class="tasten">(M)</span></p>
             <script type="application/json" id="daten">{{daten}}</script>
             <script type="application/json" id="tondaten">{{s.Ton.Json().ToJsonString()}}</script>
             <!--

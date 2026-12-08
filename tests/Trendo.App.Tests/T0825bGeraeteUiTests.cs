@@ -217,7 +217,7 @@ public class T0825bGeraete_Ui
         finally { PlatteE2E.End(); w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0825b Grenzen für Claude: Kennung, Gerät, Bilder und Herkunft gesperrt, Einlesen nur Person, erster Gradle-Lauf nur Person, kaputter Plan abgelehnt")]
+    [AvaloniaFact(DisplayName = "T-0825b Grenzen für Claude: Kennung, Gerät, Bilder und Herkunft gesperrt, Einlesen nur Person, kaputter Plan abgelehnt; den ersten Gradle-Lauf startet Claude selbst, sichtbar und mit Abbrechen")]
     public async Task Claude_grenzen()
     {
         var (w, _, root) = Ui.Open();
@@ -225,8 +225,9 @@ public class T0825bGeraete_Ui
         {
             var d = T0825bHilfe.Auf(w, TU, "rahmen"); var m = await PlatteE2E.Bridge(w, TU, Path.Combine(root, "c")); var vorher = d.Data.ToJsonString();
             foreach (var (pfad, wert) in new (string, JsonNode)[] { ("kennung", "x"), ("geraet", "handy"), ("bilder/0/herkunft", "CC0"), ("bilder/0/daten", "AAAA"), ("bilder", new JsonArray()), ("paket", "Nicht Gut"), ("seiten", new JsonArray()) }) { var r = await PlatteE2E.Rufe(w, m, "dokument_setzen", new() { ["pfad"] = pfad, ["wert"] = wert }, true); Assert.True(r.Failed, pfad + ": " + r.Text); Assert.Equal(vorher, d.Data.ToJsonString()); }
-            var b = await PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = "tu-bild" }, true); Assert.True(b.Failed, b.Text); Assert.Contains("nur die Person", b.Text); var lauf = 0; IReadOnlyList<string> args = []; var da = false; w.GappSdkSuche = () => ("C:\\sdk", "java.exe"); w.GappGradleDa = () => da; w.GappGradle = (_, a, _, _, _) => { lauf++; args = a; return Task.FromResult(1); };
-            await PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = "tu-apk" }, true); Assert.Equal(0, lauf); Assert.Null(w.GappS(d).Frage); da = true; await PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = "tu-apk" }, true); await T0825bHilfe.Fertig(w); Assert.Equal(1, lauf); Assert.Contains("--offline", args);
+            var b = await PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = "tu-bild" }, true); Assert.True(b.Failed, b.Text); Assert.Contains("nur die Person", b.Text); var lauf = 0; IReadOnlyList<string> args = []; var da = false; w.GappSdkSuche = () => ("C:\\sdk", "java.exe"); w.GappGradleDa = () => da; var weiter = new TaskCompletionSource(); w.GappGradle = async (_, a, _, z, ct) => { lauf++; args = a; if (lauf == 1) { z("Downloading https://services.gradle.org/distributions/gradle-9-bin.zip"); await weiter.Task.WaitAsync(ct); } if (lauf == 2) z("Failed to install the following Android SDK packages as some licences have not been accepted."); return 1; };
+            await PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = "tu-apk" }, true); await Until(() => lauf == 1); Assert.Null(w.GappS(d).Frage); Assert.DoesNotContain("--offline", args); Assert.Contains("mehrere hundert MB", w.ProgramMessage(TU)); await Until(() => { w.Show(TU); Settle(); return w.TryFind<TextBlock>("tu-zeile")?.Text == "Lädt gradle-9-bin.zip"; }); Tap(w, "tu-abbrechen"); await T0825bHilfe.Fertig(w); Assert.Contains("Abgebrochen", w.ProgramMessage(TU));
+            await PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = "tu-apk" }, true); await T0825bHilfe.Fertig(w); Assert.Equal(2, lauf); Assert.Contains("Lizenz des Android-SDK", w.ProgramMessage(TU)); lauf = 2; da = true; await PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = "tu-apk" }, true); await T0825bHilfe.Fertig(w); Assert.Equal(3, lauf); Assert.Contains("--offline", args);
         }
         finally { PlatteE2E.End(); w.Close(); }
     }

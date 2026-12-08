@@ -30,7 +30,7 @@ public partial class MainWindow
     public string EditInterchange(ProgramDocument d, string kind)
     {
         if (VideoEdit.Clips(d.Data).Count == 0) throw new InvalidOperationException("Die Bildspur ist leer – zuerst Videos oder Bilder hinzufügen.");
-        var file = Path.Combine(WorkFolder(Programs[VK].Folder), DevStudio.SafeName(d.Title) + (kind == "edl" ? ".edl" : ".fcpxml"));
+        var file = ExportFrei(Path.Combine(WorkFolder(Programs[VK].Folder), DevStudio.SafeName(d.Title) + (kind == "edl" ? ".edl" : ".fcpxml")));
         File.WriteAllText(file, kind == "edl" ? VideoExport.Edl(d.Data, d.Title) : VideoExport.Fcpxml(d.Data, d.Title));
         _core.Audit.Append(Principal.LocalOwner.Name, "video.interchange", Path.GetFileName(file));
         _progMsg[VK] = $"Gespeichert: {file} – öffnen mit DaVinci Resolve, Premiere oder Final Cut.";

@@ -152,8 +152,8 @@ public partial class MainWindow
                 try
                 {
                     var be = AppCenter.Default(new RealProcessRunner()); var l = await be.InstalledAsync();
-                    File.WriteAllText(Path.Combine(ProgFolder, "softwareliste.csv"), Software.ToCsv(l)); File.WriteAllText(Path.Combine(ProgFolder, "wiederherstellen.json"), Software.WingetExport(l));
-                    Say($"{l.Count} Programme gespeichert: softwareliste.csv und wiederherstellen.json.", V);
+                    string csv = ExportFrei(Path.Combine(ProgFolder, "softwareliste.csv")), json = ExportFrei(Path.Combine(ProgFolder, "wiederherstellen.json")); File.WriteAllText(csv, Software.ToCsv(l)); File.WriteAllText(json, Software.WingetExport(l));
+                    Say($"{l.Count} Programme gespeichert: {Path.GetFileName(csv)} und {Path.GetFileName(json)}.", V);
                 }
                 catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { Say("Die Paketverwaltung ist hier nicht verfügbar.", V); }
             } /* T-0799: nicht golden */)),

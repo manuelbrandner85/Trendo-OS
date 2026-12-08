@@ -61,7 +61,7 @@ public partial class MainWindow
             if (GeldChange("Neue Buchung", () => Money.Add(new(d, text.Text ?? "", a, FinanceExtra.AllCategories[Math.Max(0, cat.SelectedIndex)], vat.SelectedIndex switch { 1 => LegalRates.VatReduced, 2 => LegalRates.VatStandard, _ => 0m })), refresh: false))
             { Say("Eingetragen.", "finanzen"); BudgetWarn(); }
         }, true);
-        var export = Act("fin-export", "Als CSV speichern", () => { var f = Path.Combine(BusinessFolder, $"Buchungen-{DateTime.Today:yyyy-MM-dd}.csv"); File.WriteAllText(f, Finance.ExportCsv(Money.All()), new System.Text.UTF8Encoding(true)); Say("Gespeichert: " + Path.GetFileName(f), "finanzen"); });
+        var export = Act("fin-export", "Als CSV speichern", () => { var f = ExportFrei(Path.Combine(BusinessFolder, $"Buchungen-{DateTime.Today:yyyy-MM-dd}.csv")); File.WriteAllText(f, Finance.ExportCsv(Money.All()), new System.Text.UTF8Encoding(true)); Say("Gespeichert: " + Path.GetFileName(f), "finanzen"); });
         return Card(new StackPanel { Spacing = 5, Children = { H("Neue Buchung", 14), new WrapPanel { Children = { date, text, amount, cat, vat, add } }, new WrapPanel { Children = { export } } } });
     }
 

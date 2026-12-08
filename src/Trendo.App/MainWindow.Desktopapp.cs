@@ -99,7 +99,7 @@ public partial class MainWindow
 
     ProgramSpec PaSpec() => new(DesktopappKey, DesktopappStudio, "Desktop-Programme")
     {
-        Sentence = "Fenster zeichnen, Verhalten als Wenn und Dann festlegen, sofort ausprobieren und als fertige EXE speichern.", Folder = "Desktop-Programme", ScrollWorkspace = true,
+        Sentence = "Fenster zeichnen, Verhalten als Wenn und Dann festlegen, sofort ausprobieren und als fertige EXE speichern.", Folder = "Desktop-Programme", FillHeight = true, ScrollWorkspace = true,
         GroupLevels = new() { ["Element"] = 0, ["Fenster"] = 0, ["Starten"] = 0, ["Ansehen"] = 0, ["Ausrichten"] = 1 }, SimplePrefer = ["pa-neu-knopf", "pa-regel", "pa-starten"],
         Templates = [new("leer", "Neues Programm", "Ein leeres Fenster", () => Desktopbuch.Json(DesktopVorlagen.Vorlage(""))), new("notizen", "Notizen", "Schreiben, öffnen, speichern, merken", () => Desktopbuch.Json(DesktopVorlagen.Vorlage("notizen"))), new("liste", "Liste mit Suche", "Eintragen, suchen, ändern, sortieren", () => Desktopbuch.Json(DesktopVorlagen.Vorlage("liste"))), new("rechner", "Rechner", "Mit Klammern, Prozent und Tastatur", () => Desktopbuch.Json(DesktopVorlagen.Vorlage("rechner"))), new("bilder", "Bildbetrachter", "Öffnen, blättern, Originalgröße", () => Desktopbuch.Json(DesktopVorlagen.Vorlage("bilder")))],
         Ribbon =

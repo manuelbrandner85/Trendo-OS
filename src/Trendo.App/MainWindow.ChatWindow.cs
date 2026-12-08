@@ -203,7 +203,7 @@ public partial class MainWindow
                 new Border { Width = 4 },
                 RemoveButton("chat:" + chat.Id, "ask-chat-del", () => { Chats.Delete(chat.Id); _chatId = null; _chat.Clear(); _askState = "Gespräch gelöscht."; }),
                 new Border { Width = 4 },
-                Act("ask-chat-save", "Als Dokument", () => { var f = Path.Combine(WorkFolder("KI-Gespräche"), DevStudio.SafeName(chat.Title) + ".md"); AtomicFile.WriteAllText(f, ChatStore.ToMarkdown(chat)); /* T-0717: atomar */ _askState = "Gespeichert: " + f; NotifyFileResult(_askState); Show("ki-fragen"); }) } });
+                Act("ask-chat-save", "Als Dokument", () => { var f = ExportFrei(Path.Combine(WorkFolder("KI-Gespräche"), DevStudio.SafeName(chat.Title) + ".md")); AtomicFile.WriteAllText(f, ChatStore.ToMarkdown(chat)); /* T-0717: atomar */ _askState = "Gespeichert: " + f; NotifyFileResult(_askState); Show("ki-fragen"); }) } });
         }
 
         left.Children.Add(KiMemoryPanel());
@@ -370,7 +370,7 @@ public partial class MainWindow
                 new TextBlock { Text = m.Model is { Length: > 0 } md ? md : "", Foreground = Muted, FontSize = 10.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) },
                 Act($"ask-copy-{k}", "Kopieren", () => Copy(text, "Antwort")),
                 new Border { Width = 4 },
-                Act($"ask-save-{k}", "Als Dokument", () => { var f = Path.Combine(WorkFolder("KI-Antworten"), $"Antwort {DateTime.Now:yyyy-MM-dd HH-mm-ss}.md"); File.WriteAllText(f, text); _askState = "Gespeichert: " + f; NotifyFileResult(_askState); Show("ki-fragen"); }) } });
+                Act($"ask-save-{k}", "Als Dokument", () => { var f = ExportFrei(Path.Combine(WorkFolder("KI-Antworten"), $"Antwort {DateTime.Now:yyyy-MM-dd HH-mm-ss}.md")); File.WriteAllText(f, text); _askState = "Gespeichert: " + f; NotifyFileResult(_askState); Show("ki-fragen"); }) } });
         }
         return new Border { Name = k >= 0 ? $"ask-msg-{k}" : "ask-msg-pending", MaxWidth = 760, HorizontalAlignment = mine ? HorizontalAlignment.Right : HorizontalAlignment.Left,
             Background = mine ? Brush.Parse("#33C9A227") : TileBg, BorderBrush = mine ? Accent : EdgeLit, BorderThickness = new Thickness(1),

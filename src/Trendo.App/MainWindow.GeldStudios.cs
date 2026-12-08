@@ -55,7 +55,9 @@ public partial class MainWindow
     }
 
     /// <summary>Feld mit Beschriftung darüber (für Formulare in Zeilen).</summary>
-    static Control GeldBeschriftet(string label, Control c) => new StackPanel { Margin = new Thickness(0, 0, Raster.A12, Raster.A8), Spacing = 2, Children = { new TextBlock { Text = label, Foreground = Muted, FontSize = Schrift.Hilfe }, c } };
+    /// <summary>Feld mit sichtbarer Beschriftung. T-0825k: Dann wiederholt der Platzhalter sie nicht.</summary>
+    static Control GeldBeschriftet(string label, Control c) { if (c is TextBox t && t.PlaceholderText == label) t.PlaceholderText = null; return GeldStapel(label, c); }
+    static StackPanel GeldStapel(string label, Control c) => new() { Margin = new Thickness(0, 0, Raster.A12, Raster.A8), Spacing = 2, Children = { new TextBlock { Text = label, Foreground = Muted, FontSize = Schrift.Hilfe }, c } };
 
     static Button GeldKnopf(string name, string label, Action click, string? tip = null)
     {

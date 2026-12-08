@@ -17,7 +17,7 @@ public partial class MainWindow
 
     Control KbWorkspace(ProgramDocument d)
     {
-        var b = KbBuchVon(d); var root = new StackPanel { Name = "kb-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(KonsoleKey, "kb", Konsolenbuch.Ansichten, b.Ansicht, a => KbZeige(d, a)));
+        var b = KbBuchVon(d); var root = new FuellStapel { Fuellt = b.Ansicht is not ("probe" or "faelle" or "code"), Name = "kb-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(KonsoleKey, "kb", Konsolenbuch.Ansichten, b.Ansicht, a => KbZeige(d, a)));
         if (EwFremd(d, KonsoleKey, "kb", "unter „Code“") is { } fremd) root.Children.Add(fremd); if (DdFortschritt(KonsoleKey, "kb") is { } fort) root.Children.Add(fort);
         try { root.Children.Add(b.Ansicht switch { "probe" => KbProbeSicht(d, b), "faelle" => KbFaelleSicht(d, b), "code" => KbCodeSicht(d, b), _ => KbBefehleSicht(d, b) }); }
         catch (Exception e) when (e is InvalidOperationException or IOException or ArgumentException) { root.Children.Add(HausZeile(e.Message, K4Bad, "kb-fehler")); }
@@ -47,7 +47,7 @@ public partial class MainWindow
             else s.Children.Add(SkSpalten("300,12,*", SkListe(KonsoleKey, "kb-schritte", "Bausteine", [.. a.Schritte.Select((x, n) => (SkT(n), $"{n + 1}. {Konsolenbuch.Bausteine.First(y => y.Id == x.Art).Name}", KbSchrittInfo(x)))], SkT(i), id => KbTun(d, "Baustein gewählt", x => x.AktivSchritt = int.Parse(id, CultureInfo.InvariantCulture)), 360), s0 is null ? P("Wähl links einen Baustein.", null, Schrift.Text) : KbSchrittSicht(d, b, a, s0)));
             s.Children.Add(BgR(GeldKnopf("kb-b-baustein", "Baustein dazu", () => ProgramRun(KonsoleKey, () => KbNeuerBaustein(d))))); r.Children.Add(GeldKarte(s));
         }
-        if (!bef.Any(p => p.Fehler)) r.Children.Add(GeldKarte(BgS(H("So sieht die Hilfe aus"), EwLesen("kb-hilfetext", "Hilfetext", Konsolenbuch.Hilfetext(b, a).TrimEnd())))); return SkSpalten("250,12,*", GeldKarte(links), r);
+        if (!bef.Any(p => p.Fehler)) r.Children.Add(GeldKarte(BgS(H("So sieht die Hilfe aus"), EwLesen("kb-hilfetext", "Hilfetext", Konsolenbuch.Hilfetext(b, a).TrimEnd())))); return SkSpalten("250,12,*", GeldKarte(new ScrollViewer { Content = links }), new ScrollViewer { Name = "kb-rechts", Content = r });
     }
     static string KbTeilInfo(KbTeil t) => string.Join(", ", new[] { Konsolenbuch.Arten.First(a => a.Id == t.Art).Name, t.Art is "argument" or "option" ? Konsolenbuch.Typen.First(a => a.Id == t.Typ).Name : "", t.Pflicht ? "Pflicht" : "", t.Vorgabe.Length > 0 ? "sonst " + t.Vorgabe : "" }.Where(x => x.Length > 0));
     static string KbSchrittInfo(KbSchritt s) { var t = string.Join(" · ", new[] { s.Ziel, s.A, s.B }.Where(x => x.Length > 0)).ReplaceLineEndings(" "); return (t.Length > 60 ? t[..60] + "…" : t) + (s.Wenn.Length == 0 ? "" : $" · nur wenn {s.WennName} {Konsolenbuch.Vergleiche.First(v => v.Id == s.Wenn).Name} {s.WennWert}".TrimEnd()); }

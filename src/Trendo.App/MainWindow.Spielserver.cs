@@ -84,7 +84,7 @@ public partial class MainWindow
     void GsSpielen(ProgramDocument d) { GsDarf(d); var s = GsDa(d); if (!_opt.Isolated) Launch($"http://127.0.0.1:{s.Port}/"); _progMsg[SpielserverKey] = "Das Beispielspiel öffnet sich im Browser."; }
     /// <summary>Spiele aus diesem Ordner liefert der Server selbst aus. Als Datei geöffnete Seiten lehnt er ab.</summary>
     void GsOrdner(ProgramDocument d) { if (NurPersonSperre(SpielserverKey, "Ordner öffnen")) return; EwErwachsen(); var o = Path.Combine(WorkFolder("Spiele-Server"), GsLies(d).Kennung, "www"); Directory.CreateDirectory(o); if (!_opt.Isolated) Launch(o); _progMsg[SpielserverKey] = $"Leg dein Spiel als HTML-Datei in diesen Ordner. Du öffnest es unter 127.0.0.1:{GsServer(d)?.Port ?? GsLies(d).Port}/name.html, solange der Server läuft."; }
-    void GsAuskunft(ProgramDocument d, string id) { if (NurPersonSperre(SpielserverKey, "Spielerdaten sichern")) return; var f = Path.Combine(WorkFolder("Spiele-Server"), $"Auskunft {id}.json"); AtomicFile.WriteAllText(f, GsDa(d).Buch.Auskunft(id).ToJsonString(new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); _progMsg[SpielserverKey] = "Die Daten dieses Spielers liegen im Ordner „Spiele-Server“."; }
+    void GsAuskunft(ProgramDocument d, string id) { if (NurPersonSperre(SpielserverKey, "Spielerdaten sichern")) return; var f = ExportFrei(Path.Combine(WorkFolder("Spiele-Server"), $"Auskunft {id}.json")); AtomicFile.WriteAllText(f, GsDa(d).Buch.Auskunft(id).ToJsonString(new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); _progMsg[SpielserverKey] = "Die Daten dieses Spielers liegen im Ordner „Spiele-Server“."; }
 
     // ---------------- Lasttest ----------------
 
@@ -125,7 +125,7 @@ public partial class MainWindow
     static List<string> GsZeilen(string t) => [.. t.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct()];
     Control GsWorkspace(ProgramDocument d)
     {
-        EwVertraut(d); var b = GsLies(d); var root = new StackPanel { Name = "gs-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(SpielserverKey, "gs", SpielserverPlan.Ansichten, b.Ansicht, a => GsTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(SpielserverKey, "gs") is { } lauf) root.Children.Add(lauf);
+        EwVertraut(d); var b = GsLies(d); var root = new FuellStapel { Dehnt = b.Ansicht is not ("schutz" or "server" or "last" or "code"), Name = "gs-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(SpielserverKey, "gs", SpielserverPlan.Ansichten, b.Ansicht, a => GsTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(SpielserverKey, "gs") is { } lauf) root.Children.Add(lauf);
         root.Children.Add(b.Ansicht switch { "schutz" => GsSchutz(d, b), "server" => GsBetrieb(d, b), "last" => GsLast(d), "code" => GsCode(d, b), _ => GsListen(d, b) }); return root;
     }
     Control GsListen(ProgramDocument d, GsBuch b)
@@ -182,7 +182,7 @@ public partial class MainWindow
     string GsBericht(ProgramDocument d) => _gsMessung.TryGetValue(d.Id, out var m) ? string.Create(GsDe, $"# Lasttest {GsLies(d).Name}\n\n| Messwert | Ergebnis |\n|---|---|\n| Spieler gleichzeitig | {m.Spieler} |\n| Dauer | {m.Sekunden:0.0} s |\n| Anfragen | {m.Anfragen} |\n| Anfragen je Sekunde | {m.JeSekunde:0} |\n| Antwort, mittlerer Wert | {m.Mittel:0.00} ms |\n| 95 von 100 unter | {m.P95:0.00} ms |\n| 99 von 100 unter | {m.P99:0.00} ms |\n| Längste Antwort | {m.Laengste:0.0} ms |\n| Fehler | {m.Fehler} |\n| Bestenliste stimmt | {(m.ListeStimmt ? "ja" : "nein")} |\n\nServer und Test liefen auf demselben PC.\n") : throw new InvalidOperationException("Starte zuerst den Lasttest.");
     ProgramSpec GsSpec() => new(SpielserverKey, SpielserverStudio, "Spiele-Server & Bestenlisten")
     {
-        Sentence = "Bestenlisten, Spielstände und Räume für deine Spiele, mit eigenem Server.", Folder = "Spiele-Server", ScrollWorkspace = true, GroupLevels = new() { ["Listen"] = 0, ["Server"] = 0, ["Ansehen"] = 0 }, SimplePrefer = ["gs-neu-mehr", "gs-neu-weniger", "gs-start", "gs-spiel-auf", "gs-last"],
+        Sentence = "Bestenlisten, Spielstände und Räume für deine Spiele, mit eigenem Server.", Folder = "Spiele-Server", FillHeight = true, ScrollWorkspace = true, GroupLevels = new() { ["Listen"] = 0, ["Server"] = 0, ["Ansehen"] = 0 }, SimplePrefer = ["gs-neu-mehr", "gs-neu-weniger", "gs-start", "gs-spiel-auf", "gs-last"],
         Templates = [new("leer", "Neuer Spiele-Server", "Ohne Bestenliste", () => SpielserverPlan.Json(new GsBuch { Kennung = SvKennung() })), new("beispiel", "Beispiel: Fang den Punkt", "Kleines Browserspiel mit zwei Bestenlisten", () => { var b = SpielserverPlan.Beispiel(); b.Kennung = SvKennung(); return SpielserverPlan.Json(b); })],
         Ribbon =
         [

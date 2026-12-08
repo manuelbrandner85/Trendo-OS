@@ -78,13 +78,13 @@ public partial class MainWindow
             Act("ab-new", "+ Neuer Kontakt", () => { var c = Mail.UpdateContact(new Contact(Guid.NewGuid().ToString("N")[..8], "Neuer Kontakt", "", Groups: _abGroup.StartsWith("g:") ? [_abGroup[2..]] : null)); _abSel = c.Id; _abEdit = true; Show(AB); }, true),
             new Border { Width = 10 }, file,
             Act("ab-vcf-import", "Einlesen", () => Try(AB, () => { var f = (file.Text ?? "").Trim('"', ' '); if (!File.Exists(f)) throw new ArgumentException("Diese Datei gibt es nicht."); var n = Path.GetExtension(f).Equals(".csv", StringComparison.OrdinalIgnoreCase) ? Mail.ImportCsv(File.ReadAllText(f)) : Mail.ImportVcf(File.ReadAllText(f)); Say($"{n} Kontakt(e) eingelesen.", AB); })),
-            Act("ab-vcf-export", "Alle als vCard sichern", () => Try(AB, () => { Directory.CreateDirectory(MailDraftFolder); var f = Path.Combine(MailDraftFolder, "kontakte.vcf"); AtomicFile.WriteAllText(f, Mail.ExportVcf()); NotifyFileResult("Gespeichert: " + f); Say("Gespeichert: " + f, AB); })),
-            Act("ab-csv-export", "Als CSV (Google, Outlook)", () => Try(AB, () => { Directory.CreateDirectory(MailDraftFolder); var f = Path.Combine(MailDraftFolder, "kontakte.csv"); AtomicFile.WriteAllBytes(f, [.. System.Text.Encoding.UTF8.Preamble, .. System.Text.Encoding.UTF8.GetBytes(Mail.ExportCsv())]); NotifyFileResult("Gespeichert: " + f); Say("Gespeichert: " + f, AB); })),
+            Act("ab-vcf-export", "Alle als vCard sichern", () => Try(AB, () => { Directory.CreateDirectory(MailDraftFolder); var f = ExportFrei(Path.Combine(MailDraftFolder, "kontakte.vcf")); AtomicFile.WriteAllText(f, Mail.ExportVcf()); NotifyFileResult("Gespeichert: " + f); Say("Gespeichert: " + f, AB); })),
+            Act("ab-csv-export", "Als CSV (Google, Outlook)", () => Try(AB, () => { Directory.CreateDirectory(MailDraftFolder); var f = ExportFrei(Path.Combine(MailDraftFolder, "kontakte.csv")); AtomicFile.WriteAllBytes(f, [.. System.Text.Encoding.UTF8.Preamble, .. System.Text.Encoding.UTF8.GetBytes(Mail.ExportCsv())]); NotifyFileResult("Gespeichert: " + f); Say("Gespeichert: " + f, AB); })),
             Act("ab-fix-phones", "Nummern vereinheitlichen", () => Try(AB, () => { var n = Mail.FixPhones(); Say(n == 0 ? "Alle Nummern sind schon einheitlich." : $"{n} Kontakt(e): Nummern jetzt einheitlich (+49 …).", AB); })),
             sheet,
             Act("ab-labels", "Etiketten (PDF)", () => Try(AB, () =>
             {
-                Directory.CreateDirectory(MailDraftFolder); var f = Path.Combine(MailDraftFolder, "etiketten.pdf"); var list = Shown();
+                Directory.CreateDirectory(MailDraftFolder); var f = ExportFrei(Path.Combine(MailDraftFolder, "etiketten.pdf")); var list = Shown();
                 var pages = MailCenter.WriteLabels(list, f, _abSheet); var n = list.Count(c => c.Street.Trim().Length > 0 && c.City.Trim().Length > 0);
                 NotifyFileResult("Gespeichert: " + f); Say($"{n} Etiketten auf {pages} Bogen – {f}" + (n < list.Count ? $" ({list.Count - n} ohne Anschrift übersprungen)" : ""), AB);
             })),
@@ -169,7 +169,7 @@ public partial class MainWindow
         if (c.Email.Length > 0) acts.Children.Add(Act("ab-mail", "E-Mail schreiben", () => { _mailTo = c.Email; Show("post"); }, true));
         acts.Children.Add(Act("ab-edit", "Bearbeiten", () => { _abEdit = true; Show(AB); }));
         acts.Children.Add(Act("ab-fav", c.Favorite ? "Favorit" : "Favorit", () => { Mail.UpdateContact(c with { Favorite = !c.Favorite }); Show(AB); }, c.Favorite));
-        acts.Children.Add(Act("ab-vcard", "Als vCard", () => Try(AB, () => { Directory.CreateDirectory(MailDraftFolder); var f = Path.Combine(MailDraftFolder, DevStudio.SafeName(c.Name) + ".vcf"); AtomicFile.WriteAllText(f, MailCenter.Vcard(c)); NotifyFileResult("Gespeichert: " + f); Say("Gespeichert: " + f, AB); })));
+        acts.Children.Add(Act("ab-vcard", "Als vCard", () => Try(AB, () => { Directory.CreateDirectory(MailDraftFolder); var f = ExportFrei(Path.Combine(MailDraftFolder, DevStudio.SafeName(c.Name) + ".vcf")); AtomicFile.WriteAllText(f, MailCenter.Vcard(c)); NotifyFileResult("Gespeichert: " + f); Say("Gespeichert: " + f, AB); })));
         foreach (var b in acts.Children.OfType<Control>()) b.Margin = new Thickness(0, 0, 6, 6);
         sp.Children.Add(acts);
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("120,*"), Name = "ab-fields" };

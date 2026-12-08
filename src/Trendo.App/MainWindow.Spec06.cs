@@ -328,7 +328,7 @@ public partial class MainWindow
             var rev = new Button { Name = "learn-reverse", Content = "Umgekehrt lernen", Padding = new Thickness(10, 4) };
             rev.Click += (_, _) => { var n = Learn.AddReversed(dk); _learnMsg = $"{n} umgekehrte Karte(n) im Stapel „{dk} (umgekehrt)“."; Show("lernen"); };
             var exp = new Button { Name = "learn-export", Content = "Als CSV speichern", Padding = new Thickness(10, 4) };
-            exp.Click += (_, _) => { var f = Path.Combine(WorkFolder("Karteikarten"), DevStudio.SafeName(dk) + ".csv"); AtomicFile.WriteAllText(f, Learn.Export(dk)); /* T-0717: atomar */ _learnMsg = "Gespeichert: " + f; NotifyFileResult(_learnMsg); Show("lernen"); };
+            exp.Click += (_, _) => { var f = ExportFrei(Path.Combine(WorkFolder("Karteikarten"), DevStudio.SafeName(dk) + ".csv")); AtomicFile.WriteAllText(f, Learn.Export(dk)); /* T-0717: atomar */ _learnMsg = "Gespeichert: " + f; NotifyFileResult(_learnMsg); Show("lernen"); };
             sp.Children.Add(new WrapPanel { Children = { rev, new Border { Width = 4 }, exp } });
         }
         return sp;

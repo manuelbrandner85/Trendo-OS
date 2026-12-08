@@ -36,7 +36,7 @@ public partial class MainWindow
                 SimpleWords.Named(Act("hb-next", "▶", () => Go(1)), "Nächster Monat"), Act("hb-today", "Heute", () => { _hbYear = DateTime.Today.Year; _hbMonth = DateTime.Today.Month; _hbCat = null; Show("finanzen"); }) } },
             Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { undo, Act("fin-to-sheet", "In Trendo Tabelle öffnen", () => Try("finanzen", () =>
             {
-                var f = Path.Combine(BusinessFolder, $"Buchungen-{DateTime.Today:yyyy-MM-dd}.csv");
+                var f = ExportFrei(Path.Combine(BusinessFolder, $"Buchungen-{DateTime.Today:yyyy-MM-dd}.csv"));
                 File.WriteAllText(f, Finance.ExportCsv(Money.All()), new System.Text.UTF8Encoding(true)); SheetOpen(f); Show("tabelle");
             })) } }, 2) } };
         var kpis = new WrapPanel { Name = "hb-kpis", Children = {

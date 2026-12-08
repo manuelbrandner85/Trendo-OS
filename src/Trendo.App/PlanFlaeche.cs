@@ -27,18 +27,14 @@ public sealed class PlanFlaeche(Scene szene) : Control
     string? _zug, _ziel; bool _aktiv; Point _start, _maus; (double Z, double X, double Y) _v0; Vector _versatz;
 
     protected override Size MeasureOverride(Size a) => new(double.IsInfinity(a.Width) ? 900 : a.Width, double.IsInfinity(a.Height) ? 480 : a.Height);
-    double Schirm => TopLevel.GetTopLevel(this) is { } t && this.TransformToVisual(t) is { M11: > 0.1 } m ? m.M11 : 1;
     double Passt => Math.Min(Math.Max(100, Bounds.Width) / _szene.Width, Math.Max(100, Bounds.Height) / _szene.Height);
-    /// <summary>Kleinste Schrift auf dem Plan ist 12; die Startansicht bleibt lesbar, statt alles zu zeigen.</summary>
-    double Lesbar => 1 / Schirm;
-    public bool ZuGross => Ansicht is null && Passt < Lesbar - 0.001;
-    public (double Zoom, double X, double Y) Jetzt { get { if (Ansicht is { } v) return v; var z = Math.Clamp(Passt, Lesbar, Math.Max(1.25, Lesbar)); double x = Math.Max(0, (Bounds.Width - _szene.Width * z) / 2), y = Math.Max(0, (Bounds.Height - _szene.Height * z) / 2); if (Gewaehlt is { } g && _szene.Hits.TryGetValue(g, out var h)) { if ((h.X + h.W) * z + x > Bounds.Width) x = Bounds.Width - (h.X + h.W) * z - 20; if ((h.Y + h.H) * z + y > Bounds.Height) y = Bounds.Height - (h.Y + h.H) * z - 20; } return (z, x, y); } }
+    /// <summary>T-0825k: Beim Öffnen ist der ganze Plan zu sehen. Näher heran geht es mit Mausrad und +.</summary>
+    public (double Zoom, double X, double Y) Jetzt { get { if (Ansicht is { } v) return v; var z = Math.Min(Passt, 1.25); return (z, Math.Max(0, (Bounds.Width - _szene.Width * z) / 2), Math.Max(0, (Bounds.Height - _szene.Height * z) / 2)); } }
     public Point AufSchirm(double x, double y) { var (z, ox, oy) = Jetzt; return new(x * z + ox, y * z + oy); }
     string? Treffer(Point p) { var (z, ox, oy) = Jetzt; double x = (p.X - ox) / z, y = (p.Y - oy) / z; return _szene.Hits.Where(h => x >= h.Value.X && x <= h.Value.X + h.Value.W && y >= h.Value.Y && y <= h.Value.Y + h.Value.H).Select(h => h.Key).LastOrDefault(); }
     void Setzen((double, double, double)? v) { Ansicht = v; InvalidateVisual(); AnsichtNeu?.Invoke(v); }
     public void Zoom(double f, Point? um = null) { var (z, x, y) = Jetzt; var c = um ?? new Point(Bounds.Width / 2, Bounds.Height / 2); var n = Math.Clamp(z * f, Math.Min(0.2, z), 3); Setzen((n, c.X - (c.X - x) * n / z, c.Y - (c.Y - y) * n / z)); }
-    /// <summary>Alles zeigen, bei großen Plänen auch kleiner als die lesbare Startansicht.</summary>
-    public void Einpassen() { Setzen(null); if (!ZuGross) return; var z = Math.Max(0.05, Passt); Setzen((z, Math.Max(0, (Bounds.Width - _szene.Width * z) / 2), Math.Max(0, (Bounds.Height - _szene.Height * z) / 2))); }
+    public void Einpassen() => Setzen(null);
     static (double, double) Platz(double x, double y) => (Math.Clamp(Math.Round(x / 10) * 10, 0, 7900), Math.Clamp(Math.Round(y / 10) * 10, 0, 7900));
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e) { base.OnPointerWheelChanged(e); if (e.KeyModifiers is KeyModifiers.None && !IsFocused) return; /* sonst bliebe die Seite beim Scrollen hängen */ Zoom(e.Delta.Y > 0 ? 1.15 : 1 / 1.15, e.GetPosition(this)); e.Handled = true; }

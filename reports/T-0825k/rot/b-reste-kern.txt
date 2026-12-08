@@ -1,0 +1,56 @@
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:02.17]     T-0825k B16: Nur ein Absturz von Godot zählt als Absturz, nie ein Fehler im Projekt, ein Zeitablauf oder ein fehlendes Recht(exit: 139, aus: "", absturz: True) [FAIL]
+[xUnit.net 00:00:02.17]     T-0825k B16: Nur ein Absturz von Godot zählt als Absturz, nie ein Fehler im Projekt, ein Zeitablauf oder ein fehlendes Recht(exit: 1, aus: "CrashHandlerException: Program crashed", absturz: True) [FAIL]
+[xUnit.net 00:00:02.18]     T-0825k B16: Nur ein Absturz von Godot zählt als Absturz, nie ein Fehler im Projekt, ein Zeitablauf oder ein fehlendes Recht(exit: -1073741819, aus: "", absturz: True) [FAIL]
+  Fehler T-0825k B16: Nur ein Absturz von Godot zählt als Absturz, nie ein Fehler im Projekt, ein Zeitablauf oder ein fehlendes Recht(exit: 139, aus: "", absturz: True) [6 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Fehler T-0825k B16: Nur ein Absturz von Godot zählt als Absturz, nie ein Fehler im Projekt, ein Zeitablauf oder ein fehlendes Recht(exit: 1, aus: "CrashHandlerException: Program crashed", absturz: True) [2 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Fehler T-0825k B16: Nur ein Absturz von Godot zählt als Absturz, nie ein Fehler im Projekt, ein Zeitablauf oder ein fehlendes Recht(exit: -1073741819, aus: "", absturz: True) [2 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+[xUnit.net 00:00:02.23]     T-0825k B12 Zweiseitig: Wer umbenannt hat, gibt den Namen weiter, in beide Richtungen(links: True) [FAIL]
+[xUnit.net 00:00:02.24]     T-0825k B12 Zweiseitig: Wer umbenannt hat, gibt den Namen weiter, in beide Richtungen(links: False) [FAIL]
+[xUnit.net 00:00:02.28]     T-0825k B13: Nach falscher Eingabe steht der Weg zum Menschen dabei; getippte Wünsche führen hin, Namen und Verneinungen nicht [FAIL]
+[xUnit.net 00:00:02.32]     T-0825k P2: Ein Symbol mit riesigen Maßen im Inneren ist ungültig, ein normales bleibt [FAIL]
+[xUnit.net 00:00:02.35]     T-0825k B9: Die Prüfung sagt, dass ein Update Daten neben der EXE entfernt [FAIL]
+[xUnit.net 00:00:02.36]     T-0825k B12 Spiegeln: nur groß oder klein anders geschriebene Dateien und Ordner heißen danach rechts wie links, nichts kommt in den Papierkorb; Zurücknehmen bringt den alten Namen [FAIL]
+  Fehler T-0825k B12 Zweiseitig: Wer umbenannt hat, gibt den Namen weiter, in beide Richtungen(links: True) [49 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 2)
+Actual:   Tuple (0, 0)
+  Fehler T-0825k B12 Zweiseitig: Wer umbenannt hat, gibt den Namen weiter, in beide Richtungen(links: False) [14 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 2)
+Actual:   Tuple (0, 0)
+  Fehler T-0825k B13: Nach falscher Eingabe steht der Weg zum Menschen dabei; getippte Wünsche führen hin, Namen und Verneinungen nicht [41 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+                       ↓ (pos 0)
+Expected: <generated> ["Mit einem Menschen sprechen"]
+Actual:   string[]    []
+  Fehler T-0825k P2: Ein Symbol mit riesigen Maßen im Inneren ist ungültig, ein normales bleibt [35 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.IO.InvalidDataException)
+  Fehler T-0825k B9: Die Prüfung sagt, dass ein Update Daten neben der EXE entfernt [15 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [IbBefund { Fehler = True, Text = Die Kennung besteht aus Buchstaben, Ziffern und Punkten, zum Beispiel ErikaMuster.Notizen., Ansicht = programm, Datei =  }, IbBefund { Fehler = True, Text = Der Herausgeber fehlt. Windows zeigt ihn in der Liste der installierten Programme., Ansicht = programm, Datei =  }, IbBefund { Fehler = False, Text = Automatische Updates gehen nur mit Velopack im Programm. Ohne bekommt man eine neue Version, indem man das neue Setup startet., Ansicht = installat
+  Fehler T-0825k B12 Spiegeln: nur groß oder klein anders geschriebene Dateien und Ordner heißen danach rechts wie links, nichts kommt in den Papierkorb; Zurücknehmen bringt den alten Namen [17 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "Beide Seiten sind gleich – nichts zu tun."
+Not found: "2 nur umbenennen"
+
+Fehler!      : Fehler:     9, erfolgreich:     7, übersprungen:     0, gesamt:    16, Dauer: 378 ms - Trendo.Core.Tests.dll (net10.0)

@@ -208,9 +208,9 @@ public partial class MainWindow
         sp.Children.Add(H("Weitergeben", 12));
         var d = Fach.StoreDir(_core.DataRoot, "sendung");
         sp.Children.Add(new WrapPanel { Children = {
-            B("bc-export", "Ablaufplan (CSV)", () => { if (Broadcast.Plan.Segments.Count == 0) throw new InvalidOperationException("Bitte zuerst Programmpunkte anlegen."); var p = Path.Combine(d, "ablaufplan.csv"); AtomicFile.WriteAllText(p, Broadcast.Sheet()); _bcMsg = "Gespeichert: " + p; NotifyFileResult(_bcMsg); }),
-            B("bc-chapters", "YouTube-Kapitel", () => { var ch = Broadcast.Chapters(); var p = Path.Combine(d, "kapitel.txt"); AtomicFile.WriteAllText(p, ch); _ = Clipboard?.SetTextAsync(ch); _bcMsg = "Kapitelmarken kopiert und gespeichert: " + p; }),
-            B("bc-cards", "Moderationskarten", () => { if (Broadcast.Plan.Segments.Count == 0) throw new InvalidOperationException("Bitte zuerst Programmpunkte anlegen."); var p = Path.Combine(d, "moderationskarten.md"); AtomicFile.WriteAllText(p, BroadcastPlus.CueCards(Broadcast)); _bcMsg = "Gespeichert: " + p; NotifyFileResult(_bcMsg); }),
+            B("bc-export", "Ablaufplan (CSV)", () => { if (Broadcast.Plan.Segments.Count == 0) throw new InvalidOperationException("Bitte zuerst Programmpunkte anlegen."); var p = ExportFrei(Path.Combine(d, "ablaufplan.csv")); AtomicFile.WriteAllText(p, Broadcast.Sheet()); _bcMsg = "Gespeichert: " + p; NotifyFileResult(_bcMsg); }),
+            B("bc-chapters", "YouTube-Kapitel", () => { var ch = Broadcast.Chapters(); var p = ExportFrei(Path.Combine(d, "kapitel.txt")); AtomicFile.WriteAllText(p, ch); _ = Clipboard?.SetTextAsync(ch); _bcMsg = "Kapitelmarken kopiert und gespeichert: " + p; }),
+            B("bc-cards", "Moderationskarten", () => { if (Broadcast.Plan.Segments.Count == 0) throw new InvalidOperationException("Bitte zuerst Programmpunkte anlegen."); var p = ExportFrei(Path.Combine(d, "moderationskarten.md")); AtomicFile.WriteAllText(p, BroadcastPlus.CueCards(Broadcast)); _bcMsg = "Gespeichert: " + p; NotifyFileResult(_bcMsg); }),
         } });
         sp.Children.Add(P("OBS-Szenen (eine je Programmpunkt):", null, 11)); sp.Children.Add(new WrapPanel { Children = { OpenInButton("obs", () => ObsCollectionFile(), "sendung") } });
         // Rechner (sofort)
@@ -231,7 +231,7 @@ public partial class MainWindow
         sp.Children.Add(H("Wochenplan", 12));
         var week = new TextBox { Name = "bc-week-spec", AcceptsReturn = true, MinHeight = 54, Text = "Mo 20:00 60 Talk\nFr 18:00 45 Musik", TextWrapping = TextWrapping.Wrap };
         sp.Children.Add(P("Eine Sendung pro Zeile: Tag, Beginn, Minuten, Titel", null, 11)); sp.Children.Add(week);
-        sp.Children.Add(B("bc-week", "Zwei Wochen planen", () => { var (sl, c) = BroadcastPlus.Weekly(week.Text ?? "", DateTime.Today, 2); var p = Path.Combine(d, "wochenplan.csv"); AtomicFile.WriteAllText(p, "Datum;Beginn;Ende;Sendung\n" + string.Concat(sl.Select(x => $"{x.Start:dd.MM.yyyy};{x.Start:HH:mm};{x.End:HH:mm};{x.Title}\n"))); _bcMsg = $"{sl.Count} Termine" + (c.Count == 0 ? " ohne Überschneidung" : " · ⚠ " + string.Join(" · ", c)) + $" – gespeichert: {p}"; }));
+        sp.Children.Add(B("bc-week", "Zwei Wochen planen", () => { var (sl, c) = BroadcastPlus.Weekly(week.Text ?? "", DateTime.Today, 2); var p = ExportFrei(Path.Combine(d, "wochenplan.csv")); AtomicFile.WriteAllText(p, "Datum;Beginn;Ende;Sendung\n" + string.Concat(sl.Select(x => $"{x.Start:dd.MM.yyyy};{x.Start:HH:mm};{x.End:HH:mm};{x.Title}\n"))); _bcMsg = $"{sl.Count} Termine" + (c.Count == 0 ? " ohne Überschneidung" : " · ⚠ " + string.Join(" · ", c)) + $" – gespeichert: {p}"; }));
         sp.Children.Add(H("Untertitel verschieben", 12));
         var srt = Field("bc-srt-path", "SRT-Datei (.srt)", 150); sp.Children.Add(srt);
         var shift = new TextBox { Name = "bc-srt-shift", Text = "0", Width = 70 };
@@ -244,7 +244,7 @@ public partial class MainWindow
     {
         if (Broadcast.Plan.Segments.Count == 0) throw new InvalidOperationException("Bitte zuerst Programmpunkte anlegen.");
         var name = "Trendo " + (string.IsNullOrWhiteSpace(Broadcast.Plan.Show) ? "Sendung" : Broadcast.Plan.Show.Trim());
-        var f = Path.Combine(Fach.StoreDir(_core.DataRoot, "sendung"), string.Concat(name.Split(Path.GetInvalidFileNameChars())) + ".json");
+        var f = ExportFrei(Path.Combine(Fach.StoreDir(_core.DataRoot, "sendung"), string.Concat(name.Split(Path.GetInvalidFileNameChars())) + ".json"));
         AtomicFile.WriteAllText(f, ObsScenes.Collection(name, Broadcast.Plan.Segments.Select(s => s.Title))); // T-0715: Exporte atomar
         return f;
     }

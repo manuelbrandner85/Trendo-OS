@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Trendo.Core.Business;
 using Trendo.Core.Media;
@@ -47,11 +48,21 @@ public partial class MainWindow
         return new StackPanel { Margin = new Thickness(0, 0, Raster.A16, Raster.A8), Children = { t, s } };
     }
 
+    /// <summary>T-0825k: Gewählte Zeile mit goldenem Rand auf ruhiger Fläche. Auf der Goldfläche kam die zweite Zeile nur auf 4,05:1.</summary>
+    static void SkGewaehlt(ListBox l)
+    {
+        foreach (var r in new[] { "SystemControlHighlightListAccentLowBrush", "SystemControlHighlightListAccentMediumBrush", "SystemControlHighlightListAccentHighBrush" }) l.Resources[r] = Brush.Parse(C("#14FFFFFF", "#12000000"));
+        l.Styles.Add(new Style(x => x.OfType<ListBoxItem>()) { Setters = { new Setter(ListBoxItem.BorderThicknessProperty, new Thickness(3, 0, 0, 0)), new Setter(ListBoxItem.BorderBrushProperty, Brushes.Transparent) } });
+        l.Styles.Add(new Style(x => x.OfType<ListBoxItem>().Class(":selected")) { Setters = { new Setter(ListBoxItem.BorderBrushProperty, Accent) } });
+        l.Styles.Add(new Style(x => x.OfType<ListBoxItem>().Descendant().OfType<TextBlock>().Class("info")) { Setters = { new Setter(TextBlock.ForegroundProperty, Muted) } });
+        l.Styles.Add(new Style(x => x.OfType<ListBoxItem>().Class(":selected").Descendant().OfType<TextBlock>().Class("info")) { Setters = { new Setter(TextBlock.ForegroundProperty, Text) } });
+    }
+
     /// <summary>Echte Liste: Pfeile wandern, die Auswahl gilt sofort.</summary>
     Control SkListe(string key, string name, string label, IReadOnlyList<(string Id, string Text, string Info)> z, string aktiv, Action<string> waehle, double hoehe = 520)
     {
-        var l = new ListBox { Name = name, MaxHeight = hoehe, Background = Brushes.Transparent, Padding = new Thickness(0) }; AutomationProperties.SetName(l, label);
-        foreach (var (id, text, info) in z) { var i = new ListBoxItem { Tag = id, Padding = new Thickness(8, 5), Content = new StackPanel { Children = { HausZeile(text), P(info, id == aktiv ? Text : null) } } }; AutomationProperties.SetName(i, $"{text}, {info}"); l.Items.Add(i); if (id == aktiv) l.SelectedItem = i; }
+        var l = new ListBox { Name = name, MaxHeight = hoehe, Background = Brushes.Transparent, Padding = new Thickness(0) }; AutomationProperties.SetName(l, label); SkGewaehlt(l);
+        foreach (var (id, text, info) in z) { var i = new ListBoxItem { Tag = id, Padding = new Thickness(8, 5), Content = new StackPanel { Children = { HausZeile(text), P(info).Also(p => { p.ClearValue(TextBlock.ForegroundProperty); p.Classes.Add("info"); }) } } }; AutomationProperties.SetName(i, $"{text}, {info}"); l.Items.Add(i); if (id == aktiv) l.SelectedItem = i; }
         l.SelectionChanged += (_, _) =>
         {
             if (l.SelectedItem is not ListBoxItem { Tag: string id } || id == aktiv) return; var fokus = l.IsKeyboardFocusWithin; ProgramRun(key, () => waehle(id));

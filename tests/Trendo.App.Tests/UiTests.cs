@@ -19,7 +19,8 @@ public static class TestApp
 {
     public static AppBuilder BuildAvaloniaApp()
     {
-        var b = AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+        // T-0825k: TRENDO_TEST_BILDER=1 zeichnet wirklich (Skia), damit Tests Bilder als Beleg ablegen können
+        var bilder = Environment.GetEnvironmentVariable("TRENDO_TEST_BILDER") == "1"; var b = AppBuilder.Configure<App>(); if (bilder) b = b.UseSkia().WithInterFont(); b = b.UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = !bilder });
         // T-0807: als ALLERERSTER Schritt jeder Einrichtung (vor Laufzeit, Schrift, Zeichnen, Fenstern) den Dispatcher für den Thread der
         // Testsitzung anlegen und prüfen, dass er ihm gehört. Begründung und Nachstellung: T0807AvaloniaStart_Ui.
         var laufzeit = b.RuntimePlatformServicesInitializer;

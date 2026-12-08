@@ -185,19 +185,13 @@ public static partial class ServerPlan
     static string Kurz(string s, int n) => s.Length > n ? s[..(n - 1)] + "…" : s;
     public static Scene Szene(SvBuch b, IReadOnlyDictionary<string, string>? stand = null)
     {
-        var p = new List<Prim>(); var hits = new Dictionary<string, (double X, double Y, double W, double H)>(); foreach (var d in b.Dienste) foreach (var a in d.Nach) if (b.Dienste.FirstOrDefault(x => x.Name == a.Dienst) is { } z) Pfeil(p, (d.X, d.Y, B, H), (z.X, z.Y, B, H), "#8C929B", a.Bedingung == "service_started");
+        var p = new List<Prim>(); var hits = new Dictionary<string, (double X, double Y, double W, double H)>(); PlanWege.Zeichne(p, [.. b.Dienste.Select(d => (d.X, d.Y, B, H))], b.Dienste.SelectMany((d, i) => d.Nach.Select(a => (Von: i, Nach: b.Dienste.FindIndex(x => x.Name == a.Dienst), Strich: a.Bedingung == "service_started"))).Where(x => x.Nach >= 0));
         foreach (var d in b.Dienste)
         {
             var farbe = Arten.FirstOrDefault(a => a.Id == d.Art).Farbe ?? "#A3A7AE"; hits[d.Name] = (d.X, d.Y, B, H); p.Add(new PRect(d.X, d.Y, B, H, "#1B1D22", "#3A3E46", 8, ItemId: d.Name)); p.Add(new PRect(d.X, d.Y + 10, 4, H - 20, farbe)); p.Add(new PText(d.X + 16, d.Y + 25, Kurz(d.Name, 21), 15, "#F2F0EA", true, -1)); p.Add(new PText(d.X + 16, d.Y + 45, Kurz(d.Abbild.Length > 0 ? d.Abbild : d.Kontext.Length > 0 ? "Dockerfile in " + d.Kontext : "eigener Bau", 29), 12, "#B8BCC4", false, -1));
             p.Add(new PText(d.X + 16, d.Y + 63, d.Ports.Count == 0 ? "kein Port nach außen" : Kurz("Port " + string.Join(", ", d.Ports.Select(x => x.Aussen.Length > 0 ? x.Aussen : x.Innen)) + (d.Ports.Any(x => !NurHier(x.Ip)) ? ", offen im Netz" : ""), 29), 12, d.Ports.Any(x => !NurHier(x.Ip)) ? "#E0A35C" : "#B8BCC4", false, -1)); var s = stand?.GetValueOrDefault(d.Name); p.Add(new PText(d.X + 16, d.Y + 81, Kurz(s ?? (d.Netze.Count > 0 ? "Netz " + string.Join(", ", d.Netze) : "Netz automatisch"), 29), 12, s is null ? "#9CA1A9" : "#E8C767", false, -1));
         }
         return new(Math.Max(400, b.Dienste.Select(d => d.X + B + 40).DefaultIfEmpty(400).Max()), Math.Max(260, b.Dienste.Select(d => d.Y + H + 40).DefaultIfEmpty(260).Max()), 0, 0, p, hits);
-    }
-    /// <summary>Verbindung mit Pfeilspitze von Kasten zu Kasten, gemeinsam mit dem Ablaufplan der Chatbots.</summary>
-    public static void Pfeil(List<Prim> p, (double X, double Y, double B, double H) a, (double X, double Y, double B, double H) z, string farbe, bool strich = false)
-    {
-        static (double X, double Y) Rand((double X, double Y, double B, double H) k, double tx, double ty) { double vx = k.X + k.B / 2, vy = k.Y + k.H / 2, dx = tx - vx, dy = ty - vy; if (dx == 0 && dy == 0) return (vx, vy); var s = Math.Min(dx == 0 ? double.MaxValue : k.B / 2 / Math.Abs(dx), dy == 0 ? double.MaxValue : k.H / 2 / Math.Abs(dy)); return (vx + dx * s, vy + dy * s); }
-        var s = Rand(a, z.X + z.B / 2, z.Y + z.H / 2); var e = Rand(z, a.X + a.B / 2, a.Y + a.H / 2); p.Add(new PLine(s.X, s.Y, e.X, e.Y, farbe, 1.6, strich)); var w = Math.Atan2(e.Y - s.Y, e.X - s.X); foreach (var v in new[] { 0.45, -0.45 }) p.Add(new PLine(e.X, e.Y, e.X - 11 * Math.Cos(w + v), e.Y - 11 * Math.Sin(w + v), farbe, 1.8));
     }
 
     public static SvBuch Beispiel() { var b = new SvBuch { Projekt = "notizen" }; Neu(b, "db"); Neu(b, "speicher"); Neu(b, "node"); var w = Neu(b, "web"); w.Nach.Add(new() { Dienst = "app", Bedingung = "service_healthy" }); Ordnen(b); b.Aktiv = "app"; return b; }

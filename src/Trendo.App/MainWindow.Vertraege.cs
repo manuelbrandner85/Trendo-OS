@@ -113,7 +113,7 @@ public partial class MainWindow
     public string ConIcsNow(ProgramDocument d)
     {
         var o = ConOf(d); var ics = Vertraege.Ics(o.Vertraege, ConNow, o.VorlaufTage);
-        var f = Path.Combine(WorkFolder("Verträge"), $"Kündigungsfristen {ConNow:yyyy-MM-dd}.ics");
+        var f = ExportFrei(Path.Combine(WorkFolder("Verträge"), $"Kündigungsfristen {ConNow:yyyy-MM-dd}.ics"));
         File.WriteAllText(f, ics, new UTF8Encoding(false));
         var n = ics.Split("\r\n").Count(l => l == "BEGIN:VEVENT");
         _core.Audit.Append(Principal.LocalOwner.Name, "contracts.calendar", $"{n} Fristen");

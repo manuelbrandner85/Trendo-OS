@@ -147,7 +147,7 @@ public partial class MainWindow
         sp.Children.Add(Card(Section("Lesezeichen", $"Deine Lesezeichen auf diesem Rechner ({bms.Count}). Einlesen aus Chrome, Edge oder Firefox: dort „Lesezeichen exportieren“ wählen und die HTML-Datei hier angeben.",
             Line(bt, bu, bf, Act("bm-add", "Speichern", () => Try(V, () => { Bookmarks.Add(_core.DataRoot, new(bt.Text?.Trim() ?? "", Clean(bu), bf.Text?.Trim() ?? "")); Show(V); }), true)),
             Line(bi, Act("bm-import-run", "Einlesen", () => Try(V, () => { var n = Bookmarks.ImportHtml(File.ReadAllText(Clean(bi))); foreach (var b in n) Bookmarks.Add(_core.DataRoot, b); Say($"{n.Count} Lesezeichen eingelesen.", V); })),
-                Act("bm-export", "Als HTML speichern", () => Try(V, () => { var f = Path.Combine(WorkFolder("lesezeichen"), "lesezeichen.html"); File.WriteAllText(f, Bookmarks.ExportHtml(Bookmarks.Load(_core.DataRoot))); Say("Gespeichert: " + f, V); }))), list)));
+                Act("bm-export", "Als HTML speichern", () => Try(V, () => { var f = ExportFrei(Path.Combine(WorkFolder("lesezeichen"), "lesezeichen.html")); File.WriteAllText(f, Bookmarks.ExportHtml(Bookmarks.Load(_core.DataRoot))); Say("Gespeichert: " + f, V); }))), list)));
 
         var priv = Line(); foreach (var b in browsers) if (Web.PrivateArg(b.Id) is { } arg) { var path = b.Path; priv.Children.Add(Act("priv-" + b.Id, b.Name + " privat", () => { if (!_core.Offline) LaunchAs(path, arg); })); }
         var tor = Web.TorPaths.Select(Environment.ExpandEnvironmentVariables).FirstOrDefault(File.Exists);

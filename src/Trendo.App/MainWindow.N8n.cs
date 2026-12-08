@@ -196,8 +196,10 @@ public partial class MainWindow
     {
         if (_n8nPreview is not { } wf) return;
         var clean = (JsonObject)wf.DeepClone(); clean.Remove("active"); clean.Remove("id");
-        var file = Path.Combine(WorkFolder("Abläufe"), DevStudio.SafeName(clean["name"]?.GetValue<string>() ?? "ablauf") + ".n8n.json");
-        Directory.CreateDirectory(Path.GetDirectoryName(file)!); File.WriteAllText(file, clean.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        // T-0825k: ein anderer Ablauf gleichen Namens bleibt („name-2.n8n.json“, die Endung muss für die Liste bleiben); derselbe Inhalt bekommt keine zweite Datei
+        string dir = WorkFolder("Abläufe"), stem = DevStudio.SafeName(clean["name"]?.GetValue<string>() ?? "ablauf"), inhalt = clean.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }), file = Path.Combine(dir, stem + ".n8n.json");
+        if (File.Exists(file) && File.ReadAllText(file) != inhalt) file = Path.Combine(dir, FreierStamm(dir, stem, ".n8n.json") + ".n8n.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!); File.WriteAllText(file, inhalt);
         string? res = N8nKey is { } key ? await AutoSend("POST", N8n.EditorUrl + "api/v1/workflows", clean.ToJsonString(), key) : null;
         _core.Audit.Append(Principal.LocalOwner.Name, "automatik.import", $"{clean["name"]} ({_n8nPreviewName}){(res is null ? " als Datei" : "")}");
         _n8nMsg = res is not null ? $"✓ „{clean["name"]}“ ist in n8n angelegt (noch ausgeschaltet – in n8n prüfen und einschalten)." : $"Gespeichert als {Path.GetFileName(file)} – in n8n über „…“ → „Import from File“ öffnen (für den direkten Weg den n8n-API-Schlüssel eintragen).";

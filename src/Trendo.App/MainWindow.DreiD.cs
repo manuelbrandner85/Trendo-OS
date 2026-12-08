@@ -45,7 +45,7 @@ public partial class MainWindow
     }
     /// <summary>Dokument oder Trendo schließt: laufende Arbeit dazu endet, auch der selbst gestartete Blender- oder FFmpeg-Prozess.</summary>
     void DdDokumentZu(string key, ProgramDocument d) { if (_ddLauf.TryGetValue(key, out var l) && l.Dok == d.Id) l.Cts.Cancel(); EwOrdnerWeg(d); if (_rgFrage?.Doc == d.Id) RgFrageZu(null); if (_skAufnahme is not null && _skAufnahmeDok == d.Id) SkAufnahmeWeg(); if (_skMotorDok == d.Id || key == KlangKey) SkStopp(); GsStopp(d.Id); }
-    void DdAllesZu() { _ddZu = true; foreach (var l in _ddLauf.Values.ToList()) l.Cts.Cancel(); EwAllesWeg(); if (_skAufnahme is not null) SkAufnahmeWeg(); SkStopp(); GsAlleStoppen(); }
+    void DdAllesZu() { _ddZu = true; foreach (var l in _ddLauf.Values.ToList()) l.Cts.Cancel(); _fsCts?.Cancel(); EwAllesWeg(); if (_skAufnahme is not null) SkAufnahmeWeg(); SkStopp(); GsAlleStoppen(); }
     static void DdWeg(string ordner) { try { if (Directory.Exists(ordner)) Directory.Delete(ordner, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* eigener Zwischenordner, noch in Benutzung: bleibt liegen */ } }
 
     /// <summary>Blender im Hintergrund. Je Programm läuft höchstens ein Auftrag; der Zustand wird immer zurückgesetzt, auch bei Fehler und Abbruch.</summary>
@@ -83,7 +83,17 @@ public partial class MainWindow
         catch (OperationCanceledException) { _progMsg[key] = "Abgebrochen. Es wurde nichts gespeichert."; }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or ArgumentException or UnauthorizedAccessException or InvalidDataException or TimeoutException or System.ComponentModel.Win32Exception) { _progMsg[key] = GtFehler(ex); }
         catch (Exception ex) { _progMsg[key] = FriendlyError.Say(ex); } // Hintergrundaufgabe: nie stumm hängen bleiben
-        finally { _ddLauf.Remove(key); _ddBalken.Remove(key); DdNachher(key); }
+        finally { _ddLauf.Remove(key); _ddBalken.Remove(key); _ddZeile.Remove(key); _ddZeileText.Remove(key); DdNachher(key); }
+    }
+    /// <summary>T-0825k: Was ein laufendes Werkzeug gerade tut, etwa welches Abbild es lädt. Steht unter dem Fortschritt, höchstens zweimal je Sekunde neu.</summary>
+    readonly Dictionary<string, string> _ddZeile = new(StringComparer.OrdinalIgnoreCase); readonly Dictionary<string, TextBlock> _ddZeileText = new(StringComparer.OrdinalIgnoreCase);
+    Action<string> DdZeilen(string key, Func<string, string?> lesbar)
+    {
+        var zuletzt = -1000L; var lauf = _ddLauf.TryGetValue(key, out var l) ? l.Cts : null; return z =>
+        {
+            if (Environment.TickCount64 - Interlocked.Read(ref zuletzt) < 500 || lesbar(z) is not { Length: > 0 } t) return; Interlocked.Exchange(ref zuletzt, Environment.TickCount64);
+            _ui.Post(() => { if (!_ddLauf.TryGetValue(key, out var j) || j.Cts != lauf) return; _ddZeile[key] = t; if (_ddZeileText.TryGetValue(key, out var b)) (b.Text, b.IsVisible) = (t, true); });
+        };
     }
     public void DdAbbrechen(string key) { if (_ddLauf.TryGetValue(key, out var c)) c.Cts.Cancel(); }
     /// <summary>Fortschritt und „Abbrechen“ über jeder Ansicht, solange etwas läuft. Die Bildansicht zeigt beides selbst.</summary>
@@ -107,7 +117,8 @@ public partial class MainWindow
     Control? DdFortschritt(string key, string prefix)
     {
         if (!DdLaeuft(key)) return null; var b = new ProgressBar { Name = prefix + "-fortschritt", Minimum = 0, Maximum = 100, Value = Math.Max(0, _ddStand.GetValueOrDefault(key)) * 100, IsIndeterminate = _ddStand.GetValueOrDefault(key) < 0, Width = 260, Height = 8 }; AutomationProperties.SetName(b, "Fortschritt"); _ddBalken[key] = b;
-        return new WrapPanel { Children = { b.Also(x => x.Margin = new Avalonia.Thickness(0, 0, 12, 0)), GeldKnopf(prefix + "-abbrechen", "Abbrechen", () => DdAbbrechen(key), "Beendet die Berechnung").Also(x => _ddStopp[key] = x) } };
+        var zeile = P(_ddZeile.GetValueOrDefault(key, ""), Muted); (zeile.Name, zeile.IsVisible, zeile.VerticalAlignment) = (prefix + "-zeile", zeile.Text is { Length: > 0 }, VerticalAlignment.Center); _ddZeileText[key] = zeile;
+        return new WrapPanel { Children = { b.Also(x => x.Margin = new Avalonia.Thickness(0, 0, 12, 0)), GeldKnopf(prefix + "-abbrechen", "Abbrechen", () => DdAbbrechen(key), "Beendet die Berechnung").Also(x => _ddStopp[key] = x), zeile } };
     }
 
     /// <summary>Eigener Zwischenordner für einen Lauf.</summary>

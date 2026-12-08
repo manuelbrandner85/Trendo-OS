@@ -14,7 +14,7 @@ Studio: TV- & Uhr-Apps (STUDIO-TVWATCH-01) · Bereich: Entwickeln · Seite: `tvu
 - T-0825b ECHT: Web-App im Browser (unsichtbar, leeres Profil) startet, läuft nach dem Abschalten des Servers weiter
 - T-0825b Exporte nacheinander: jede Datei eigener Name und noch da, ZIP vollständig, Uhr ohne Web-App
 - T-0825b Fernseher: nur mit Steuerkreuz bis zur Mediathek und zurück, Fokus immer sichtbar; Uhr: Krone rollt, Timer läuft ab und vibriert
-- T-0825b Grenzen für Claude: Kennung, Gerät, Bilder und Herkunft gesperrt, Einlesen nur Person, erster Gradle-Lauf nur Person, kaputter Plan abgelehnt
+- T-0825b Grenzen für Claude: Kennung, Gerät, Bilder und Herkunft gesperrt, Einlesen nur Person, kaputter Plan abgelehnt; den ersten Gradle-Lauf startet Claude selbst, sichtbar und mit Abbrechen
 - T-0825b Knopfleiste aus: jeder Befehl geht über die Menüleiste
 - T-0825b Kotlin-Projekte aller Vorlagen für den echten Bau ablegen, genau wie der Export (TRENDO_T0825B_AUS)
 - T-0825b Projekt von der Platte ist fremd: Claude baut und prüft es nicht, auch nicht nach einer eigenen Änderung; die Person wird gefragt, gebaut wird nur der bestätigte Stand

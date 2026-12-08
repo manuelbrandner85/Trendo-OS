@@ -72,7 +72,7 @@ public partial class MainWindow
     void GappApk(ProgramDocument d, GappArt g)
     {
         if (!DarfAusfuehrenStill("geraete.apk", out var warum)) throw new InvalidOperationException(warum); GappS(d).Modus = 4; if (GappSdk() is null) { _progMsg[g.Key] = GappOhneSdk; return; } var p = GappPlan(d); if (p.Problem() is { } x) throw new InvalidOperationException(x);
-        if (GappFragen(d, p, "apk", !GappGradleVorhanden())) return; GappBauen(d, g, p, !KiActing);
+        var laden = !GappGradleVorhanden(); if (GappFragen(d, p, "apk", laden)) return; GappBauen(d, g, p, !KiActing || laden);
     }
     public void GappApk(ProgramDocument d) => GappApk(d, GappVon(d));
     /// <summary>Antwort auf die Frage vor dem ersten Bau. Nur die Person.</summary>
@@ -82,11 +82,11 @@ public partial class MainWindow
         var p = GappPlan(d); if (EwStand(d) is var jetzt && jetzt != f.Stand) { v.Frage = (f.Was, jetzt); _progMsg[g.Key] = "Die App hat sich seit der Frage geändert. Sieh sie dir noch einmal an und bestätige dann."; return; }
         EwNeu(d); EwVertraut(d); if (f.Was == "web") _ = GappWebPruefen(d, g, p); else if (GappSdk() is null) _progMsg[g.Key] = GappOhneSdk; else GappBauen(d, g, p, true);
     }
-    /// <summary>Wahr, wenn vor dem Start erst die Person gefragt wird: Das Projekt ist fremd (<see cref="EwVertraut"/>), oder Gradle muss laden. Claude bekommt dann eine Absage.</summary>
+    /// <summary>Wahr, wenn vor dem Start erst die Person gefragt wird: Das Projekt ist fremd (<see cref="EwVertraut"/>), oder Gradle muss laden. Claude lädt bei eigenen Projekten selbst (Nutzerentscheidung vom 08.12.2026), bei fremden bekommt es eine Absage.</summary>
     bool GappFragen(ProgramDocument d, AppPlan p, string was, bool laden)
     {
-        var stand = EwStand(d); var fremd = !EwVertraut(d); if (!fremd && !laden) return false;
-        if (KiActing) throw new InvalidOperationException(fremd ? "Dieses Projekt kam aus einer Datei. Bauen und prüfen startet beim ersten Mal nur die Person selbst." : "Beim ersten Bau lädt Gradle Dateien aus dem Internet. Das startet nur die Person selbst.");
+        var stand = EwStand(d); var fremd = !EwVertraut(d); if (!fremd && (!laden || KiActing)) return false;
+        if (KiActing) throw new InvalidOperationException("Dieses Projekt kam aus einer Datei. Bauen und prüfen startet beim ersten Mal nur die Person selbst.");
         GappS(d).Frage = (was, stand); return true;
     }
 
@@ -94,13 +94,13 @@ public partial class MainWindow
     void GappBauen(ProgramDocument d, GappArt g, AppPlan p, bool netz)
     {
         var (sdk, java) = GappSdk()!.Value; var ziel = WorkFolder(g.Key == AndroidKey ? "Android-Apps" : "TV- und Uhr-Apps"); var titel = DevStudio.SafeName(d.Title); GappS(d).Apk = null;
-        _ = DdArbeit(d, g.Key, "Trendo baut die Test-App. Beim ersten Mal dauert das einige Minuten.", async ct =>
+        _ = DdArbeit(d, g.Key, netz && !GappGradleVorhanden() ? $"Trendo baut die Test-App. Gradle {AppExport.Gradle} lädt dazu sich selbst und die Android-Bauteile aus dem Internet, zusammen mehrere hundert MB." : "Trendo baut die Test-App. Das kann einige Minuten dauern.", async ct =>
         {
             var o = DdZwischen(); try
             {
                 await Task.Run(() => { foreach (var (n, b) in GappKotlin(p)) { var f = Path.Combine(o, n.Replace('/', Path.DirectorySeparatorChar)); Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllBytes(f, b); } }, ct);
                 List<string> args = ["-classpath", Path.Combine(o, "gradle", "wrapper", "gradle-wrapper.jar"), "org.gradle.wrapper.GradleWrapperMain", "testDebugUnitTest", "assembleDebug", "--no-daemon", "--console=plain", "-Pandroid.overridePathCheck=true"]; if (!netz) args.AddRange(["--offline", "-Pandroid.builder.sdkDownload=false"]);
-                var zeilen = new List<string>(); void Zeile(string z) { lock (zeilen) { zeilen.Add(z); if (zeilen.Count > 400) zeilen.RemoveAt(0); } } int code;
+                var zeilen = new List<string>(); var zeigen = DdZeilen(g.Key, GappZeile); void Zeile(string z) { zeigen(z); lock (zeilen) { zeilen.Add(z); if (zeilen.Count > 400) zeilen.RemoveAt(0); } } int code;
                 if (GappGradle is { } ersatz) code = await ersatz(java, args, o, Zeile, ct);
                 else { using var job = new ProcessJob(); code = (await Cli.RunStreamAsync(java, args, o, Zeile, ct, 45 * 60_000, id => { using var q = Process.GetProcessById(id); job.Add(q); }, new Dictionary<string, string> { ["ANDROID_HOME"] = sdk })).Exit; }
                 ct.ThrowIfCancellationRequested(); if (code != 0) { string t; lock (zeilen) t = GappBauFehler(zeilen, o); return "Die Test-App ließ sich nicht bauen: " + t; }
@@ -111,9 +111,12 @@ public partial class MainWindow
             finally { DdWeg(o); }
         }, offen: true);
     }
+    /// <summary>Aus der Ausgabe von Gradle nur, was es lädt oder gerade baut.</summary>
+    static string? GappZeile(string z) { z = z.Trim(); var m = System.Text.RegularExpressions.Regex.Match(z, @"^(Download(?:ing)?|> Task|Preparing ""Install|Installing)\s+([^""]{1,200})", System.Text.RegularExpressions.RegexOptions.NonBacktracking); return !m.Success ? null : m.Groups[1].Value switch { "> Task" => "Schritt " + PgText(m.Groups[2].Value.Split(' ')[0], 80), "Download" or "Downloading" => "Lädt " + PgText(m.Groups[2].Value.Split(' ')[0].Split('/')[^1], 80), _ => "Lädt " + PgText(m.Groups[2].Value.Split(" in ")[0], 80) }; }
     /// <summary>Die Zeile, die den Fehler erklärt, ohne Pfade dieses PCs.</summary>
     public static string GappBauFehler(IReadOnlyList<string> zeilen, string ordner)
     {
+        if (zeilen.Any(z => z.Contains("licences have not been accepted", StringComparison.OrdinalIgnoreCase) || z.Contains("licenses have not been accepted", StringComparison.OrdinalIgnoreCase))) return "Die Lizenz des Android-SDK ist noch nicht angenommen. Das machst nur du selbst: Öffne in Android Studio den SDK Manager und nimm sie dort an.";
         var i = zeilen.ToList().FindIndex(z => z.StartsWith("* What went wrong", StringComparison.Ordinal)); var t = zeilen.FirstOrDefault(z => z.StartsWith("e: ", StringComparison.Ordinal)) ?? (i >= 0 ? string.Join(" ", zeilen.Skip(i + 1).Take(2)) : zeilen.LastOrDefault(z => z.Trim().Length > 0)) ?? "Gradle hat keinen Grund genannt.";
         t = t.Replace(ordner, "Projekt", StringComparison.OrdinalIgnoreCase).Replace(ordner.Replace('\\', '/'), "Projekt", StringComparison.OrdinalIgnoreCase); return PgText(System.Text.RegularExpressions.Regex.Replace(t, @"(?:file:/+)?[A-Za-z]:[\\/][^\s'""]+", "(Pfad)"), 300);
     }

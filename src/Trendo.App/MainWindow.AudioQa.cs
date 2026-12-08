@@ -91,7 +91,7 @@ public partial class MainWindow
     {
         var roots = (PluginRootsOverride ?? PluginScan.DefaultRoots()).ToList();
         var list = PluginScan.Scan(roots); AuPluginsLast = list;
-        var f = Path.Combine(WorkFolder(Programs[AUK].Folder), "Plugin-Prüfung.md");
+        var f = ExportFrei(Path.Combine(WorkFolder(Programs[AUK].Folder), "Plugin-Prüfung.md"));
         File.WriteAllText(f, PluginScan.Report(list, roots));
         var ok = list.Count(p => p.Status.StartsWith("ok"));
         _progMsg[AUK] = list.Count == 0 ? "Keine VST3- oder CLAP-Plugins gefunden. Bericht: " + f

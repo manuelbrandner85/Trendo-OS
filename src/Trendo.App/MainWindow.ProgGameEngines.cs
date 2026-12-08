@@ -50,6 +50,14 @@ public partial class MainWindow
         return (r.Incomplete && r.Exit == 0 ? Cli.IncompleteExit : r.Exit, r.Out + "\n" + r.Err); // T-0802 K2: unvollständige Ausgabe ist kein Erfolg
     }
 
+    internal const string GodotAbsturz = "Godot ist abgestürzt. Prüf noch einmal.";
+    /// <summary>T-0825k: ein Godot-Lauf. Nur ein Absturz des Programms ohne Fehlermeldung des Projekts wird einmal wiederholt, und der zweite Anlauf steht im Bericht.</summary>
+    (int Exit, string Output, bool Absturz, bool Nochmal) GodotRun(string exe, IReadOnlyList<string> args, string dir, int ms)
+    {
+        var (exit, aus) = EngineRun(exe, args, dir, ms); if (!EngineTargets.GodotAbgestuerzt(exit, aus)) return (exit, aus, false, false);
+        (exit, var zwei) = EngineRun(exe, args, dir, ms); return (exit, aus + "\n--- zweiter Anlauf ---\n" + zwei, EngineTargets.GodotAbgestuerzt(exit, zwei), true);
+    }
+
     /// <summary>Trendo-Spiel (gebauter Plattformer) als Unity- oder Godot-Projekt anlegen.</summary>
     public string GameToEngine(ProgramDocument d, string engine)
     {
@@ -90,13 +98,16 @@ public partial class MainWindow
         }
         else
         {
-            EngineRun(exe, EngineTargets.GodotImportArgs(dir), dir, 600_000);
-            foreach (var (label, args, file) in new[] { ("Level-Prüfung", EngineTargets.GodotCheckArgs(dir), "godot-level.txt"), ("Spiel-Prüfung", EngineTargets.GodotPlayArgs(dir), "godot-spiel.txt"), ("Spielstand-Prüfung", EngineTargets.GodotSaveArgs(dir), "godot-spielstand.txt"), ("Gameplay-Prüfung", EngineTargets.GodotGameplayArgs(dir), "godot-gameplay.txt"), ("Menü-Prüfung", EngineTargets.GodotMenuArgs(dir), "godot-menue.txt"), ("Durchspiel-Prüfung", EngineTargets.GodotSelfPlayArgs(dir), "godot-durchspiel.txt") })
+            var import = GodotRun(exe, EngineTargets.GodotImportArgs(dir), dir, 600_000); File.WriteAllText(Path.Combine(logs, "godot-import.txt"), import.Output);
+            if (import.Absturz) lines.Add($"Godot Import: ⚠ {GodotAbsturz} (Exitcode {import.Exit})");
+            else if (import.Nochmal) lines.Add("Godot Import: Godot ist einmal abgestürzt, der zweite Anlauf ging.");
+            if (!import.Absturz) foreach (var (label, args, file) in new[] { ("Level-Prüfung", EngineTargets.GodotCheckArgs(dir), "godot-level.txt"), ("Spiel-Prüfung", EngineTargets.GodotPlayArgs(dir), "godot-spiel.txt"), ("Spielstand-Prüfung", EngineTargets.GodotSaveArgs(dir), "godot-spielstand.txt"), ("Gameplay-Prüfung", EngineTargets.GodotGameplayArgs(dir), "godot-gameplay.txt"), ("Menü-Prüfung", EngineTargets.GodotMenuArgs(dir), "godot-menue.txt"), ("Durchspiel-Prüfung", EngineTargets.GodotSelfPlayArgs(dir), "godot-durchspiel.txt") })
             {
-                var (exit, output) = EngineRun(exe, args, dir, 300_000);
+                var (exit, output, absturz, nochmal) = GodotRun(exe, args, dir, 300_000);
                 File.WriteAllText(Path.Combine(logs, file), output);
                 var (ok, text) = EngineTargets.ParseGodotCheck(output);
-                lines.Add($"Godot {label}: {(ok ? "✓ " : "⚠ ")}{text} (Exitcode {exit})");
+                if (absturz) (ok, text) = (false, GodotAbsturz);
+                lines.Add($"Godot {label}: {(ok ? "✓ " : "⚠ ")}{text} (Exitcode {exit}){(nochmal && !absturz ? " Godot ist vorher einmal abgestürzt." : "")}");
             }
         }
         LastEngineReport = string.Join("\n", lines);

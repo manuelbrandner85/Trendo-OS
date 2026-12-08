@@ -615,7 +615,7 @@ public partial class MainWindow
         B("nb-ins-link", "[[ ]] Verknüpfen", () => Insert("[[Seitenname]]"));
         var img = Field("nb-image-path", "Bilddatei", 170); img.Margin = new Thickness(0, 0, 4, 4); bar.Children.Add(img);
         B("nb-ins-image", "Bild", () => Try(V, () => { var f = Need(img, "eine Bilddatei"); if (!File.Exists(f)) throw new FileNotFoundException("Bild nicht gefunden."); Insert($"\n![]({f})\n"); }));
-        B("nb-pdf", "Als PDF", () => Try(V, () => { nb.Write(sec, page, NoteReadMode ? nb.Read(sec, page) : text.Text ?? ""); var f = Path.Combine(WorkFolder("Notizen"), Notebook.SafeName(page) + ".pdf"); Trendo.Core.Office.TextPdf.Export(NoteText.ToDoc(page, nb.Read(sec, page)), f); Say("Gespeichert: " + f, V); }));
+        B("nb-pdf", "Als PDF", () => Try(V, () => { nb.Write(sec, page, NoteReadMode ? nb.Read(sec, page) : text.Text ?? ""); var f = ExportFrei(Path.Combine(WorkFolder("Notizen"), Notebook.SafeName(page) + ".pdf")); Trendo.Core.Office.TextPdf.Export(NoteText.ToDoc(page, nb.Read(sec, page)), f); Say("Gespeichert: " + f, V); }));
         return bar;
     }
 

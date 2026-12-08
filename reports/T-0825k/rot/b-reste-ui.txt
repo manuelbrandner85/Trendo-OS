@@ -1,0 +1,58 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0825k B6: Im kleinen Fenster mit Knopfleiste ist die Meldung ganz zu lesen, kein Menü weicht, nichts überdeckt sich(breite: 1100, key: "abgleich-programm") [FAIL]
+      nur 0 px
+        tests\Trendo.App.Tests\T0825kResteUiTests.cs(35,0): at Trendo.App.Tests.T0825kReste_Ui.Meldung_klein(Int32 breite, String key)
+    T-0825k B6: Im kleinen Fenster mit Knopfleiste ist die Meldung ganz zu lesen, kein Menü weicht, nichts überdeckt sich(breite: 900, key: "abgleich-programm") [FAIL]
+      nur 0 px
+        tests\Trendo.App.Tests\T0825kResteUiTests.cs(35,0): at Trendo.App.Tests.T0825kReste_Ui.Meldung_klein(Int32 breite, String key)
+    T-0825k B6: Im kleinen Fenster mit Knopfleiste ist die Meldung ganz zu lesen, kein Menü weicht, nichts überdeckt sich(breite: 1100, key: "installer-programm") [FAIL]
+      nur 0 px
+        tests\Trendo.App.Tests\T0825kResteUiTests.cs(35,0): at Trendo.App.Tests.T0825kReste_Ui.Meldung_klein(Int32 breite, String key)
+    T-0825k B6: Im kleinen Fenster mit Knopfleiste ist die Meldung ganz zu lesen, kein Menü weicht, nichts überdeckt sich(breite: 900, key: "installer-programm") [FAIL]
+      nur 0 px
+        tests\Trendo.App.Tests\T0825kResteUiTests.cs(35,0): at Trendo.App.Tests.T0825kReste_Ui.Meldung_klein(Int32 breite, String key)
+    T-0825k B16: Stürzt Godot ab, versucht Trendo es einmal neu und sagt das; bleibt es dabei, steht „Godot ist abgestürzt. Prüf noch einmal.“; ein Fehler im Projekt wird nie wiederholt(wo: "import", mal: 1) [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 2
+      Actual:   1
+        tests\Trendo.App.Tests\T0825kResteUiTests.cs(107,0): at Trendo.App.Tests.T0825kReste_Ui.Godot(String wo, Int32 mal)
+    T-0825k B16: Stürzt Godot ab, versucht Trendo es einmal neu und sagt das; bleibt es dabei, steht „Godot ist abgestürzt. Prüf noch einmal.“; ein Fehler im Projekt wird nie wiederholt(wo: "import", mal: 2) [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 2
+      Actual:   1
+        tests\Trendo.App.Tests\T0825kResteUiTests.cs(107,0): at Trendo.App.Tests.T0825kReste_Ui.Godot(String wo, Int32 mal)
+    T-0825k B16: Stürzt Godot ab, versucht Trendo es einmal neu und sagt das; bleibt es dabei, steht „Godot ist abgestürzt. Prüf noch einmal.“; ein Fehler im Projekt wird nie wiederholt(wo: "pruefung", mal: 1) [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 2
+      Actual:   1
+        tests\Trendo.App.Tests\T0825kResteUiTests.cs(107,0): at Trendo.App.Tests.T0825kReste_Ui.Godot(String wo, Int32 mal)
+    T-0825k B16: Stürzt Godot ab, versucht Trendo es einmal neu und sagt das; bleibt es dabei, steht „Godot ist abgestürzt. Prüf noch einmal.“; ein Fehler im Projekt wird nie wiederholt(wo: "pruefung", mal: 2) [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 2
+      Actual:   1
+        tests\Trendo.App.Tests\T0825kResteUiTests.cs(107,0): at Trendo.App.Tests.T0825kReste_Ui.Godot(String wo, Int32 mal)
+    T-0825k B17: Kein Export mit festem Namen schreibt mehr ohne freien Namen (Adressen, Kalender, Listen) [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["MainWindow.AddressBook.cs: Act(\"ab-vcf-export\", "···, "MainWindow.AddressBook.cs: Act(\"ab-csv-export\", "···, "MainWindow.AddressBook.cs: Directory.CreateDirecto"···, "MainWindow.Mail.cs: exp.Click += (_, _) => { Direc"···, "MainWindow.Pim.cs: ics.Click += (_, _) => { var f "···, ···]
+        tests\Trendo.App.Tests\T0825kResteUiTests.cs(85,0): at Trendo.App.Tests.T0825kReste_Ui.Export_liste()
+    T-0825k B17: Adressbuch zweimal sichern ergibt zwei Dateien, die erste bleibt [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "meins"
+      Actual:   ""
+        tests\Trendo.App.Tests\T0825kResteUiTests.cs(75,0): at Trendo.App.Tests.T0825kReste_Ui.Export_frei()
+    T-0825k B14 Installer: Der Programmordner wird im Hintergrund gelesen, „Abbrechen“ lässt die Angaben, wie sie waren, Schließen hält nicht auf [FAIL]
+      Assert.True() Failure
+      Expected: True
+      Actual:   False
+        tests\Trendo.App.Tests\T0825kResteUiTests.cs(47,0): at Trendo.App.Tests.T0825kReste_Ui.Ordner_hintergrund()
+        --- End of stack trace from previous location ---
+    T-0825k B14/B12 Abgleich: „Verschieben zurücknehmen“ läuft im Hintergrund; nach Abbrechen bleibt der Rest zurücknehmbar; die Meldung warnt vor dem nächsten Abgleich [FAIL]
+      Test execution timed out after 120000 milliseconds
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 13, Errors: 0, Failed: 12, Skipped: 0, Not Run: 0, Time: 219,719s

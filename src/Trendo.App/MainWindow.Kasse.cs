@@ -163,7 +163,7 @@ public partial class MainWindow
             pay.Children.Add(new Border { Name = "kasse-done", Background = Brush.Parse("#332FBF71"), BorderBrush = Brush.Parse("#2FBF71"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12), Child = new StackPanel { Spacing = 6, Children = {
                 new TextBlock { Text = $"✓ {last.No} · {Eu(last.Gross)} € {(last.Payment == "bar" ? "bar" : "mit Karte")}", Foreground = Text, FontWeight = FontWeight.SemiBold },
                 last.Payment == "bar" ? new TextBlock { Name = "kasse-done-change", Text = $"Rückgeld: {Eu(last.Change)} €", Foreground = GoldText(), FontSize = 22, FontWeight = FontWeight.Bold } : new TextBlock { Text = "Bezahlt.", Foreground = Muted },
-                Act("kasse-receipt", "Bon als PDF", () => Try(V, () => { var f = Path.Combine(BusinessFolder, "Kasse", last.No + ".pdf"); Directory.CreateDirectory(Path.GetDirectoryName(f)!); CashRegister.ReceiptPdf(f, last, Seller); NotifyFileResult("Gespeichert: " + f); Say("Bon gespeichert: " + Path.GetFileName(f), V); })) } } });
+                Act("kasse-receipt", "Bon als PDF", () => Try(V, () => { var f = ExportFrei(Path.Combine(BusinessFolder, "Kasse", last.No + ".pdf")); Directory.CreateDirectory(Path.GetDirectoryName(f)!); CashRegister.ReceiptPdf(f, last, Seller); NotifyFileResult("Gespeichert: " + f); Say("Bon gespeichert: " + Path.GetFileName(f), V); })) } } });
         var right = Glass2(new StackPanel { Spacing = 10, Width = 400, Children = { H("Warenkorb", 15), new ScrollViewer { Content = cart, MaxHeight = 300 }, pay } }, 14);
 
         // Unten: heute
@@ -188,7 +188,7 @@ public partial class MainWindow
             list.Children.Add(row);
         }
         if (sales.Count == 0) list.Children.Add(P("Heute noch keine Verkäufe.", Muted, 12));
-        var close = Act("kasse-day-pdf", "Tagesabschluss als PDF", () => Try(V, () => { var f = Path.Combine(BusinessFolder, "Kasse", $"Tagesabschluss-{today:yyyy-MM-dd}.pdf"); Directory.CreateDirectory(Path.GetDirectoryName(f)!); CashRegister.DayPdf(f, Kasse.Day(today), Kasse.Of(today), Seller); NotifyFileResult("Gespeichert: " + f); Say("Tagesabschluss gespeichert: " + Path.GetFileName(f), V); }));
+        var close = Act("kasse-day-pdf", "Tagesabschluss als PDF", () => Try(V, () => { var f = ExportFrei(Path.Combine(BusinessFolder, "Kasse", $"Tagesabschluss-{today:yyyy-MM-dd}.pdf")); Directory.CreateDirectory(Path.GetDirectoryName(f)!); CashRegister.DayPdf(f, Kasse.Day(today), Kasse.Of(today), Seller); NotifyFileResult("Gespeichert: " + f); Say("Tagesabschluss gespeichert: " + Path.GetFileName(f), V); }));
         var dayCard = Card(new StackPanel { Spacing = 6, Children = {
             new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { H($"Heute, {DateTime.Today:dddd dd.MM.}", 14), Pos(close, 1) } },
             new WrapPanel { Name = "kasse-day", Children = {

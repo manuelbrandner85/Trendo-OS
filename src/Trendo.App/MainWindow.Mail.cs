@@ -99,7 +99,7 @@ public partial class MainWindow
             Show("post");
         };
         var exp = new Button { Name = "contact-export", Content = "Kontakte sichern (.vcf)" };
-        exp.Click += (_, _) => { Directory.CreateDirectory(MailDraftFolder); var f = Path.Combine(MailDraftFolder, "kontakte.vcf"); File.WriteAllText(f, Mail.ExportVcf()); _mailMsg = $"Gespeichert: {f}"; Show("post"); };
+        exp.Click += (_, _) => { Directory.CreateDirectory(MailDraftFolder); var f = ExportFrei(Path.Combine(MailDraftFolder, "kontakte.vcf")); File.WriteAllText(f, Mail.ExportVcf()); _mailMsg = $"Gespeichert: {f}"; Show("post"); };
         sp.Children.Add(new WrapPanel { Children = { MSp(cn), MSp(ce), MSp(cp), MSp(add) } });
         sp.Children.Add(new WrapPanel { Children = { MSp(path), MSp(imp), MSp(exp) } });
         sp.Children.Add(Act("mail-to-addressbook", $"Zum Adressbuch ({people.Count} Kontakte) →", () => Show("kontakte")));

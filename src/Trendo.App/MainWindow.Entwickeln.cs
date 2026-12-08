@@ -48,6 +48,12 @@ public partial class MainWindow
     // ---------------- Felder ----------------
 
     /// <summary>Mehrzeiliges Feld, das jede Taste sofort ins Dokument schreibt. So geht beim Wechseln oder Schließen nichts verloren; das Tippen ist zusammen ein Rückgängig-Schritt.</summary>
+    /// <summary>T-0825k: Plan in voller Höhe, darunter seine Knöpfe, rechts die Eigenschaften mit eigener Rollfläche.</summary>
+    static Control EwPlanSeite(Control plan, Control unten, Control eigenschaften, string name)
+    {
+        var fuss = new ScrollViewer { Content = unten, MaxHeight = 150, Margin = new Thickness(0, Raster.A8, 0, 0) }; DockPanel.SetDock(fuss, Avalonia.Controls.Dock.Bottom); var rechts = GeldKarte(new ScrollViewer { Name = name + "-rollen", Content = eigenschaften }, name);
+        return SkSpalten("*,12,330", GeldKarte(new DockPanel { Children = { fuss, plan } }), rechts);
+    }
     Control EwText(ProgramDocument d, string name, string label, string wert, Action<JsonObject, string> setze, double hoehe = 90, int max = 4000, string platz = "", bool code = false, Action? danach = null)
     {
         var alt = wert; var erst = true; var t = new TextBox { Name = name, Text = wert, AcceptsReturn = true, AcceptsTab = false, TextWrapping = code ? TextWrapping.NoWrap : TextWrapping.Wrap, MinHeight = hoehe, MaxHeight = Math.Max(hoehe, 420), MaxLength = max, PlaceholderText = platz, HorizontalAlignment = HorizontalAlignment.Stretch }; if (code) t.FontFamily = EwMono; AutomationProperties.SetName(t, label);

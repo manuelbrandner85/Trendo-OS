@@ -119,7 +119,7 @@ public partial class MainWindow
                     foreach (var t in det.Textures) sp.Children.Add(P($"{t.Name}: {t.Width} × {t.Height} · {Fach.F(t.VramBytes / 1048576.0, 1)} MB", null, 11));
                 }
                 foreach (var n in XrPlus.ExtensionNotes(det)) sp.Children.Add(P(n, null, 11));
-                sp.Children.Add(new Button { Name = "xr-report", Content = "Prüfbericht speichern", Padding = new Thickness(10, 4) }.Also(bt => bt.Click += (_, _) => XrRun(() => { var p = Path.Combine(WorkFolder("Modell-Prüfer"), Path.GetFileNameWithoutExtension(XrFile) + ".pruefbericht.md"); File.WriteAllText(p, XrPlus.Report(det)); _xrMsg = "Gespeichert: " + p; NotifyFileResult(_xrMsg); })));
+                sp.Children.Add(new Button { Name = "xr-report", Content = "Prüfbericht speichern", Padding = new Thickness(10, 4) }.Also(bt => bt.Click += (_, _) => XrRun(() => { var p = ExportFrei(Path.Combine(WorkFolder("Modell-Prüfer"), Path.GetFileNameWithoutExtension(XrFile) + ".pruefbericht.md")); File.WriteAllText(p, XrPlus.Report(det)); _xrMsg = "Gespeichert: " + p; NotifyFileResult(_xrMsg); })));
             }
         }
         // Rechner (sofort)

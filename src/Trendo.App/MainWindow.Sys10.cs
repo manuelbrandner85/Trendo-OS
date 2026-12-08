@@ -186,7 +186,7 @@ public partial class MainWindow
             }))),
             Line(pm, pa, Act("pkg-run", "Paket erstellen", () => Try(V, () =>
             {
-                var z = Path.Combine(DokuOut, Path.GetFileNameWithoutExtension(Clean(pm)) + "-paket.zip");
+                var z = ExportFrei(Path.Combine(DokuOut, Path.GetFileNameWithoutExtension(Clean(pm)) + "-paket.zip"));
                 DocVersions.ExportPackage(Clean(pm), (pa.Text ?? "").Split('\n').Select(x => x.Trim().Trim('"')).Where(x => x.Length > 0), z);
                 Say($"Paket erstellt: {Path.GetFileName(z)} (Prüfsummen {(DocVersions.VerifyPackage(z) ? "stimmen" : "FEHLER")}).", V);
             }))))));
@@ -234,7 +234,7 @@ public partial class MainWindow
                 if (string.IsNullOrWhiteSpace(at.Text)) throw new ArgumentException("Bitte die Aufgabe eintragen.");
                 DateTime? due = Clean(ad).Length == 0 ? null : DateTime.TryParseExact(Clean(ad), "dd.MM.yyyy", De, System.Globalization.DateTimeStyles.None, out var d) ? d.AddHours(9) : throw new ArgumentException("Datum bitte als TT.MM.JJJJ.");
                 Tasks.Add(at.Text, due); Show(V);
-            }), true), Act("task-ics", "Als Kalender speichern", () => Try(V, () => { var f = Path.Combine(DokuOut, "aufgaben.ics"); File.WriteAllText(f, TaskList.ToIcs(Tasks.All().Where(t => !t.Done))); Say("Gespeichert: " + f, V); }))), tlist)));
+            }), true), Act("task-ics", "Als Kalender speichern", () => Try(V, () => { var f = ExportFrei(Path.Combine(DokuOut, "aufgaben.ics")); File.WriteAllText(f, TaskList.ToIcs(Tasks.All().Where(t => !t.Done))); Say("Gespeichert: " + f, V); }))), tlist)));
 
         var qf = Field("docsearch-folder", "Ordner", 300, ProjectsRoot); var qq = Field("docsearch-query", "Suchwort", 200); var qo = new StackPanel { Name = "docsearch-result", Spacing = 2 };
         sp.Children.Add(Card(Section("In Dokumenten suchen", "Sucht im Text von Word-, LibreOffice-, PDF- und Textdateien und zeigt die Fundstelle.",

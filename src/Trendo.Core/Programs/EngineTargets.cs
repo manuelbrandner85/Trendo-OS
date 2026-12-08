@@ -206,6 +206,11 @@ public static class EngineTargets
     }
 
     /// <summary>Godot-Prüfskript meldet „TRENDO-OK n Level“ oder „TRENDO-FEHLER …“.</summary>
+    /// <summary>T-0825k: Das Programm selbst ist abgestürzt (Windows 0xC…, sonst Signal 128+n oder Godots eigene Absturzmeldung). Eine Fehlermeldung des Projekts ist nie ein Absturz,
+    /// auch nicht Zeitablauf, fehlendes Recht (-1 …) oder ein gewöhnlicher Fehlercode.</summary>
+    public static bool GodotAbgestuerzt(int exit, string output) => !output.Contains("TRENDO-FEHLER", StringComparison.Ordinal) && !output.Contains("SCRIPT ERROR", StringComparison.Ordinal) && !output.Contains("Parse Error", StringComparison.Ordinal)
+        && (unchecked((uint)exit) >> 28 == 0xC || exit is 132 or 134 or 135 or 136 or 139 || output.Contains("handle_crash:", StringComparison.Ordinal) || output.Contains("CrashHandlerException", StringComparison.Ordinal));
+
     public static (bool Ok, string Text) ParseGodotCheck(string output)
     {
         var line = output.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.StartsWith("TRENDO-")) ?? "";

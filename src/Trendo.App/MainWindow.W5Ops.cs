@@ -59,7 +59,7 @@ public partial class MainWindow
         var gn = T("op-g-name", "Empfänger", 160); var gi = T("op-g-iban", "IBAN", 220); var ga = T("op-g-amount", "Betrag", 80); var gz = T("op-g-purpose", "Verwendungszweck", 180);
         psec.Children.Add(new WrapPanel { Children = { gn, gi, ga, gz, Act("op-g-make", "GiroCode erstellen", () =>
         {
-            try { _giro = BusinessOps.GiroCode(gn.Text ?? "", gi.Text ?? "", Finance.ParseAmount(ga.Text ?? ""), gz.Text ?? ""); var f = System.IO.Path.Combine(BusinessFolder, "girocode.txt"); File.WriteAllText(f, _giro); Say("GiroCode-Inhalt gespeichert. Ein QR-Programm macht daraus das Bild für die Rechnung.", "biz-betrieb"); }
+            try { _giro = BusinessOps.GiroCode(gn.Text ?? "", gi.Text ?? "", Finance.ParseAmount(ga.Text ?? ""), gz.Text ?? ""); var f = ExportFrei(System.IO.Path.Combine(BusinessFolder, "girocode.txt")); File.WriteAllText(f, _giro); Say("GiroCode-Inhalt gespeichert. Ein QR-Programm macht daraus das Bild für die Rechnung.", "biz-betrieb"); }
             catch (Exception ex) when (ex is ArgumentException or FormatException) { Say("Hat nicht geklappt: " + Trendo.Core.FriendlyError.Say(ex), "biz-betrieb"); }
         }) } });
         if (_giro.Length > 0) psec.Children.Add(new SelectableTextBlock { Name = "op-g-out", Text = _giro, Foreground = Text, FontFamily = new FontFamily("monospace"), FontSize = 11 });
@@ -87,7 +87,7 @@ public partial class MainWindow
                 Act($"op-k-solve-{n}", "Gelöst", () => { var l = BizTickets.All(); l[idx] = l[idx] with { State = "gelöst", Answer = ans.Text ?? "" }; BizTickets.Save(l); Show("biz-betrieb"); }) } }));
         }
         ksec.Children.Add(P($"{tickets.Count(t => t.State != "gelöst")} offen · {tickets.Count(t => BusinessOps.Overdue(t, now))} überfällig · {tickets.Count(t => t.State == "gelöst")} gelöst", null, 11));
-        ksec.Children.Add(Act("op-k-faq", "Häufige Fragen aus gelösten Anfragen erstellen", () => { var f = System.IO.Path.Combine(BusinessFolder, DevStudio.SafeName(i.Name) + "-FAQ.md"); File.WriteAllText(f, BusinessOps.Faq(BizTickets.All())); Launch(f); }));
+        ksec.Children.Add(Act("op-k-faq", "Häufige Fragen aus gelösten Anfragen erstellen", () => { var f = ExportFrei(System.IO.Path.Combine(BusinessFolder, DevStudio.SafeName(i.Name) + "-FAQ.md")); File.WriteAllText(f, BusinessOps.Faq(BizTickets.All())); Launch(f); }));
         sp.Children.Add(Card(ksec));
 
         // BUS-024 + 025 Zahlen

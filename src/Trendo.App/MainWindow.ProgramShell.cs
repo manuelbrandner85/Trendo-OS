@@ -533,6 +533,9 @@ public partial class MainWindow
     /// <summary>T-0825d (1): die Dateien, die „Exportieren“ jetzt wirklich anlegt (freie Namen). Daran hängt die Rückfrage vor einem Klick von Claude.</summary>
     internal IReadOnlyList<string> ProgramExportZiele(ProgramSpec spec, ProgramDocument d, ProgramExport x) => ExportAblage.Vorschau(ProgramExportTarget(spec, d, x), f => x.TargetsFor(d, f));
 
+    /// <summary>T-0825k: Exporte außerhalb des Export-Knopfs nehmen ebenfalls einen freien Namen („kontakte (2).vcf“) und ersetzen nichts.</summary>
+    static string ExportFrei(string pfad) => Trendo.Core.Sys.PdfTools.Free(pfad);
+
     /// <summary>T-0813 Korrektur 1 (M1): freier Dateistamm in <paramref name="dir"/> – keiner der Namen „stamm + endung“ ist schon da (sonst „stamm-2“, „stamm-3“ …).
     /// Für Knöpfe, die aus eingetipptem Text einen Dateinamen bilden und sonst eine frühere Datei still ersetzen würden.</summary>
     internal static string FreierStamm(string dir, string stem, params string[] endungen)
@@ -761,11 +764,13 @@ public partial class MainWindow
             {
                 // Kopf (Zeile, Karten, Menüband) fest, darunter Arbeitsfläche + Eigenschaften in voller Höhe, Statusleiste unten
                 var top = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 0, 8), Children = { head } };
-                top.Children.AddRange(cards); top.Children.Add(parts.Top);
+                top.Children.AddRange(cards); var bandRolle = spec.ScrollWorkspace && ProgramBand ? new ScrollViewer { Name = "prog-band-rollen", Content = parts.Top } : null; top.Children.Add(bandRolle ?? (Control)parts.Top);
                 parts.Status.Margin = new Thickness(0, 8, 0, 0);
                 // DockPanel: Kopf und Statusleiste bekommen die echte Breite (Menüband bricht richtig um), die Arbeitsfläche den Rest
                 DockPanel.SetDock(top, Avalonia.Controls.Dock.Top); DockPanel.SetDock(parts.Status, Avalonia.Controls.Dock.Bottom);
                 root = new DockPanel { Name = "prog-root", LastChildFill = true, Children = { top, parts.Status, parts.Grid } };
+                // T-0825k: Im kleinen Fenster rollt eine hohe Knopfleiste, sonst läge die Arbeitsfläche unter dem Fensterrand
+                if (bandRolle is not null) root.SizeChanged += (_, e) => bandRolle.MaxHeight = Math.Max(96, e.NewSize.Height - 400 - cards.Sum(c => c.Bounds.Height));
             }
             else
             {
@@ -905,7 +910,7 @@ public partial class MainWindow
         // 2. sonst steht die Kurzform („Vorlage geöffnet.“ – der Name steht schon links im Namensfeld, der volle Satz im Tooltip);
         // 3. passt auch die nicht, wandern hintere Menüs für die paar Sekunden des flüchtigen Hinweises unter „…“ (Alt+Buchstabe geht weiter)
         //    und kommen zurück, sobald er weg ist.
-        // Andere Hinweise (Fehler) verdrängen keine Menüs; der volle Satz steht im Tooltip und in den Meldungen.
+        // T-0825k: Andere Hinweise (Ergebnis, Fehler) verdrängen keine Menüs. Passen sie nicht ganz in den Rest, stehen sie in einer eigenen Zeile darunter (vorher blieb im kleinen Fenster „Tre…“).
         var note = grid.Children.OfType<SelectableTextBlock>().FirstOrDefault(c => c.Name == "prog-msg" && Grid.GetRow(c) == 0);
         var full = note?.Text ?? "";
         var kurz = full == "Neues Dokument." ? full
@@ -918,10 +923,18 @@ public partial class MainWindow
             if (note is not { IsVisible: true }) { MenuBarFit(menuBar, avail); return; }
             var menus = MenuBarNeed(menuBar);
             var rest = avail - menus - grid.ColumnSpacing;
-            if (kurz is null || menus <= 0 || HeadNoteWidth(note, full) <= rest) { note.Text = full; MenuBarFit(menuBar, avail); return; }
+            if (kurz is null) { Darunter(!PasstIn(note, full, rest)); MenuBarFit(menuBar, avail); return; }
+            if (menus <= 0 || HeadNoteWidth(note, full) <= rest) { note.Text = full; MenuBarFit(menuBar, avail); return; }
             note.Text = kurz;
             var need = HeadNoteWidth(note, kurz);
             MenuBarFit(menuBar, need <= rest ? avail : avail - need - grid.ColumnSpacing);
+        }
+        var eigene = -1;
+        void Darunter(bool ja)
+        {
+            if (ja == Grid.GetRow(note!) > 0) return;
+            if (ja && eigene < 0) { eigene = grid.RowDefinitions.Count; grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); }
+            Grid.SetRow(note!, ja ? eigene : 0); Grid.SetColumn(note!, ja ? 0 : 4); Grid.SetColumnSpan(note!, ja ? 7 : 1); note!.Margin = ja ? new Thickness(6, 4, 6, 0) : default;
         }
         grid.SizeChanged += (_, _) => Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background);
         if (stopp is not null) stopp.PropertyChanged += (_, e) => { if (e.Property == Visual.IsVisibleProperty) Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background); };
@@ -967,6 +980,14 @@ public partial class MainWindow
         note.GotFocus += (_, e) => { if (e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional) ToolTip.SetIsOpen(note, true); };
         note.LostFocus += (_, _) => ToolTip.SetIsOpen(note, false);
         note.KeyDown += (_, e) => { if (e.Key == Key.Escape && ToolTip.GetIsOpen(note)) { ToolTip.SetIsOpen(note, false); e.Handled = true; } };
+    }
+
+    /// <summary>T-0825k: Steht der ganze Text in dieser Breite, in höchstens so vielen Zeilen, wie die Meldung haben darf?</summary>
+    static bool PasstIn(SelectableTextBlock note, string text, double breite)
+    {
+        TextBlock Probe() => new() { Text = text, FontSize = note.FontSize, FontWeight = note.FontWeight, FontFamily = note.FontFamily, TextWrapping = TextWrapping.Wrap };
+        var eine = Probe(); eine.Measure(Size.Infinity); if (eine.DesiredSize.Width <= breite) return true; if (breite < 120) return false;
+        var zwei = Probe(); zwei.Measure(new Size(breite, double.PositiveInfinity)); return zwei.DesiredSize.Height <= eine.DesiredSize.Height * Math.Max(1, note.MaxLines) + 1;
     }
 
     /// <summary>T-0820i: kleinste Breite, in der der Hinweis der Kopfzeile in höchstens <see cref="TextBlock.MaxLines"/> Zeilen ganz steht (höchstens 360 px).</summary>
@@ -1520,7 +1541,7 @@ public partial class MainWindow
         }
 
         // Arbeitsfläche und Eigenschaften
-        var work = new Border { Name = "prog-workspace", ClipToBounds = true, CornerRadius = new CornerRadius(14), Background = PaneBg, BorderBrush = PaneEdge, BorderThickness = new Thickness(1), BoxShadow = CardShadow, Padding = new Thickness(spec.FillHeight ? 8 : 12), MinHeight = spec.FillHeight ? 220 : 420, Child = spec.FillHeight && spec.ScrollWorkspace ? new ScrollViewer { Name = "prog-workspace-scroll", Content = spec.Workspace(d), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } : spec.Workspace(d) };
+        var work = new Border { Name = "prog-workspace", ClipToBounds = true, CornerRadius = new CornerRadius(14), Background = PaneBg, BorderBrush = PaneEdge, BorderThickness = new Thickness(1), BoxShadow = CardShadow, Padding = new Thickness(spec.FillHeight ? 8 : 12), MinHeight = spec.FillHeight ? 220 : 420, Child = spec.FillHeight && spec.ScrollWorkspace ? new HoehenRoller { Name = "prog-workspace-scroll", Content = spec.Workspace(d), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } : spec.Workspace(d) };
         // V-02 (T-0686): leeres Dokument – großer Knopf für den ersten Schritt mitten auf der Arbeitsfläche
         if (spec.FirstStep is { } step && !d.ReadOnly && step.Empty(d)) { var body = work.Child!; work.Child = null; var karte = ProgramFirstStepCard(spec, d, step); work.Child = spec.FirstStepStreifen ? ErsterSchrittStreifen((Border)karte, body) : new Panel { Children = { body, karte } }; }
         // Paket F (A1 Profi-Bauplan): Werkzeuge links · große Mitte · Eigenschaften rechts · Bereich unten – jeder Rand einklappbar

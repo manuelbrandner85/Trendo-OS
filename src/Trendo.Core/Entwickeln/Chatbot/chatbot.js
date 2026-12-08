@@ -44,10 +44,12 @@
       l.forEach((s, i) => { let a = 0, k = 0; f.forEach((w, j) => { if (tr[j][i]) { a += g[j]; if (s.k.some(x => passt(w, x))) k++; } }); a = runden(a / summe); if (a > 0 && (!best || a > best.a || a === best.a && k > best.k)) best = { s, a, k }; });
       return best && best.a >= runden(this.d.schwelle) ? best.s : null;
     }
+    willMensch(f, frei) { const u = this.d.wunsch, l = (f.match(/[a-z0-9]+/g) || []).filter(x => !u.fuell.includes(x)), w = l.filter(x => !u.tun.includes(x)), tun = l.length - w.length; return w.length === 1 && tun <= 1 && (u.wer.includes(w[0]) && (tun === 1 || !frei) || u.werTun.includes(w[0]) && tun === 1); }
     sag(eingabe) {
       this.aus = []; const t = eingabe.trim().slice(0, 500), s = this.s.get(this.bei); if (this.ende || !t || !s) return this.aus; const f = falten(t);
       if (this.mensch && f === falten(this.d.mensch)) { this.weiter(this.mensch.id); return this.aus; }
-      if (s.art === "frage") { const nein = this.falsch(s.eingabe, t); if (nein) { this.sagt("fehler", nein); return this.aus; } if (s.variable) this.werte.set(s.variable, t); this.weiter(s.nach); return this.aus; }
+      if (this.mensch && (s.art !== "auswahl" || !this.wahl(s, f)) && this.willMensch(f, s.art === "frage" && !["zahl", "email", "datum"].includes(s.eingabe))) { this.weiter(this.mensch.id); return this.aus; }
+      if (s.art === "frage") { const nein = this.falsch(s.eingabe, t); if (nein) { this.sagt("fehler", nein, "", this.mensch ? [this.d.mensch] : []); return this.aus; } if (s.variable) this.werte.set(s.variable, t); this.weiter(s.nach); return this.aus; }
       const w = s.art === "auswahl" ? this.wahl(s, f) : null; if (w) { if (s.variable) this.werte.set(s.variable, w.text); this.weiter(w.ziel || s.nach); return this.aus; }
       if (s.art === "wissen" && s.nach && ["fertig", "zurueck", "nein", "nein danke", "danke"].includes(f)) { this.weiter(s.nach); return this.aus; }
       const r = this.suchen(t); if (r) this.sagt("wissen", r.t, r.q, this.knoepfe(s)); else { this.offen.push(t); this.sagt("nichts", this.d.nichts, "", this.mensch ? [...this.knoepfe(s), this.d.mensch] : this.knoepfe(s)); }

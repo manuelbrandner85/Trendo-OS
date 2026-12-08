@@ -36,7 +36,7 @@ public sealed class IbBuch
 
 public sealed record IbDatei(string Rel, long Groesse, DateTime Zeit, bool Dabei);
 public sealed record IbExe(string Bauart, bool Fenster, bool DotNet, bool Signiert, string Version, string Produkt, string Firma);
-public sealed record IbInventar(List<IbDatei> Dateien, List<string> Links, IbExe? Exe, bool Velopack, string Stand)
+public sealed record IbInventar(List<IbDatei> Dateien, List<string> Links, IbExe? Exe, bool Velopack, string Stand, bool ExeVelopack = false)
 {
     public IEnumerable<IbDatei> Dabei => Dateien.Where(d => d.Dabei);
     public long Groesse => Dabei.Sum(d => d.Groesse);
@@ -64,24 +64,39 @@ public static partial class Setupbuch
         if (b.Ohne is not { Count: <= 500 } || b.Ohne.Any(o => !Kurz(o, 300) || o.Length == 0)) return "Die Liste der weggelassenen Dateien ist ungültig.";
         if (b.Symbol is not { Length: <= 1_500_000 } || b.Symbol.Length > 0 && !IcoOk(b.Symbol)) return "Das Symbol ist keine gültige ICO-Datei."; return null;
     }
-    static bool IcoOk(string b64) { var b = new byte[b64.Length]; return Convert.TryFromBase64String(b64, b, out var n) && n > 22 && b[0] == 0 && b[1] == 0 && b[2] == 1 && b[3] == 0 && b[4] is > 0 and < 30; }
+    /// <summary>T-0825k P2: Auch die Maße in den Bildern selbst zählen. Ein kleines Bild mit riesigen Maßen würde beim Anzeigen den Speicher füllen.</summary>
+    static bool IcoOk(string b64)
+    {
+        var b = new byte[b64.Length]; if (!Convert.TryFromBase64String(b64, b, out var n) || n <= 22 || b[0] != 0 || b[1] != 0 || b[2] != 1 || b[3] != 0 || b[4] is 0 or >= 30) return false;
+        for (var i = 0; i < b[4]; i++)
+        {
+            var e = 6 + i * 16; if (e + 16 > n) return false; long ab = BitConverter.ToUInt32(b, e + 12); if (ab + 24 > n) return false; var p = (int)ab; var png = b[p] == 0x89 && b[p + 1] == 'P';
+            var (w, h) = png ? (System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(b.AsSpan(p + 16)), System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(b.AsSpan(p + 20))) : (BitConverter.ToInt32(b, p + 4), BitConverter.ToInt32(b, p + 8)); if (w is < 0 or > 1024 || h is < 0 or > 2048) return false;
+        }
+        return true;
+    }
     static readonly char[] Verboten = ['<', '>', ':', '"', '/', '\\', '|', '?', '*', '{', '}'];
     public static string KennungAus(IbBuch b) { static string T(string t) => string.Concat(EwText.Kennung(t, '-', "x").Split('-').Select(w => char.ToUpperInvariant(w[0]) + w[1..])); var n = b.Name.Length == 0 ? "" : T(b.Name); return b.Herausgeber.Length > 0 && n.Length > 0 ? T(b.Herausgeber) + "." + n : n; }
 
     // ---------------- Programmordner lesen ----------------
 
     static bool Weg(string rel, List<string> ohne) => ohne.Any(o => o.StartsWith("*.", StringComparison.Ordinal) ? rel.EndsWith(o[1..], StringComparison.OrdinalIgnoreCase) : rel.Equals(o.TrimEnd('/'), StringComparison.OrdinalIgnoreCase) || rel.StartsWith(o.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase));
-    public static IbInventar Einlesen(IbBuch b)
+    public static IbInventar Einlesen(IbBuch b, CancellationToken ct = default)
     {
         if (!Directory.Exists(b.Ordner)) throw new DirectoryNotFoundException("Den Programmordner gibt es nicht mehr. Wähl ihn neu."); var l = new List<IbDatei>(); var links = new List<string>(); var offen = new Stack<string>([b.Ordner]);
         while (offen.TryPop(out var o)) foreach (var e in new DirectoryInfo(o).EnumerateFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false }))
         {
-            var rel = Path.GetRelativePath(b.Ordner, e.FullName).Replace('\\', '/'); if (e.Attributes.HasFlag(FileAttributes.ReparsePoint)) { links.Add(rel); continue; } if (e is DirectoryInfo) { if (rel is not (".git" or ".vs")) offen.Push(e.FullName); continue; }
+            ct.ThrowIfCancellationRequested(); var rel = Path.GetRelativePath(b.Ordner, e.FullName).Replace('\\', '/'); if (e.Attributes.HasFlag(FileAttributes.ReparsePoint)) { links.Add(rel); continue; } if (e is DirectoryInfo) { if (rel is not (".git" or ".vs")) offen.Push(e.FullName); continue; }
             var f = (FileInfo)e; l.Add(new(rel, f.Length, f.LastWriteTimeUtc, !Weg(rel, b.Ohne))); if (l.Count > MaxDateien) throw new InvalidDataException($"In diesem Ordner liegen mehr als {MaxDateien:N0} Dateien. Das ist kein fertiger Programmordner.");
         }
-        l = [.. l.OrderBy(x => x.Rel, StringComparer.OrdinalIgnoreCase)]; IbExe? exe = null; var velo = l.Any(x => x.Dabei && Path.GetFileName(x.Rel).Equals("Velopack.dll", StringComparison.OrdinalIgnoreCase));
-        if (l.Any(x => x.Rel.Equals(b.Haupt, StringComparison.OrdinalIgnoreCase))) { var p = Path.Combine(b.Ordner, b.Haupt); exe = Exe(p); if (!velo && new FileInfo(p).Length < 200_000_000) velo = File.ReadAllBytes(p).AsSpan().IndexOf("VelopackApp"u8) >= 0; }
-        return new(l, links, exe, velo, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", l.Select(x => $"{x.Rel}|{x.Groesse}|{x.Zeit.Ticks}|{x.Dabei}"))))));
+        l = [.. l.OrderBy(x => x.Rel, StringComparer.OrdinalIgnoreCase)]; IbExe? exe = null; var velo = false;
+        if (l.Any(x => x.Rel.Equals(b.Haupt, StringComparison.OrdinalIgnoreCase))) { var p = Path.Combine(b.Ordner, b.Haupt); exe = Exe(p); if (new FileInfo(p).Length < 200_000_000) velo = File.ReadAllBytes(p).AsSpan().IndexOf("VelopackApp"u8) >= 0; }
+        return Auswahl(new(l, links, exe, velo, "", velo), b.Ohne);
+    }
+    /// <summary>T-0825k B14: Wendet „Weglassen“ auf eine schon gelesene Liste an, ohne den Ordner noch einmal zu lesen.</summary>
+    public static IbInventar Auswahl(IbInventar i, List<string> ohne)
+    {
+        var l = i.Dateien.Select(x => x with { Dabei = !Weg(x.Rel, ohne) }).ToList(); return i with { Dateien = l, Velopack = i.ExeVelopack || l.Any(x => x.Dabei && Path.GetFileName(x.Rel).Equals("Velopack.dll", StringComparison.OrdinalIgnoreCase)), Stand = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", l.Select(x => $"{x.Rel}|{x.Groesse}|{x.Zeit.Ticks}|{x.Dabei}"))))) };
     }
     /// <summary>Was steht in der EXE? Gelesen, nicht gestartet.</summary>
     public static IbExe? Exe(string datei)
@@ -94,9 +109,9 @@ public static partial class Setupbuch
         catch (Exception e) when (e is BadImageFormatException or IOException or UnauthorizedAccessException) { return null; }
     }
     /// <summary>Füllt leere Angaben aus der EXE: Hauptprogramm, Name, Version, Herausgeber.</summary>
-    public static void Erkennen(IbBuch b)
+    public static void Erkennen(IbBuch b, CancellationToken ct = default)
     {
-        var l = Einlesen(b).Dateien; static bool Hilfs(string n) => n is "createdump.exe" or "update.exe" or "setup.exe" || n.StartsWith("unins", StringComparison.Ordinal) || n.Contains("crash", StringComparison.Ordinal);
+        var l = Einlesen(b, ct).Dateien; static bool Hilfs(string n) => n is "createdump.exe" or "update.exe" or "setup.exe" || n.StartsWith("unins", StringComparison.Ordinal) || n.Contains("crash", StringComparison.Ordinal);
         if (l.All(x => !x.Rel.Equals(b.Haupt, StringComparison.OrdinalIgnoreCase))) b.Haupt = l.Where(x => x.Rel.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)).OrderBy(x => x.Rel.Count(c => c == '/')).ThenBy(x => Hilfs(Path.GetFileName(x.Rel).ToLowerInvariant())).ThenByDescending(x => Exe(Path.Combine(b.Ordner, x.Rel))?.Fenster == true).ThenByDescending(x => x.Groesse).FirstOrDefault()?.Rel ?? "";
         if (b.Haupt.Length == 0) return; var e = Exe(Path.Combine(b.Ordner, b.Haupt)); static string Ohne(string t) => string.Concat(t.Where(c => !Verboten.Contains(c))).Trim();
         if (b.Name.Length == 0) b.Name = Ohne(e?.Produkt is { Length: > 0 } p ? p : Path.GetFileNameWithoutExtension(b.Haupt)); if (b.Herausgeber.Length == 0 && e?.Firma is { Length: > 0 } f && f != e.Produkt) b.Herausgeber = Ohne(f); if (b.Version == "1.0.0" && e is not null && Drei(e.Version) is { } v && v != "0.0.0") b.Version = v; if (b.Kennung.Length == 0) b.Kennung = KennungAus(b);
@@ -119,7 +134,7 @@ public static partial class Setupbuch
         foreach (var d in inv.Dabei) { var n = Path.GetFileName(d.Rel).ToLowerInvariant(); if (Schluessel.Contains(Path.GetExtension(n)) || n is ".env" or "id_rsa" or "id_ed25519" or ".npmrc" or ".git-credentials" || n.StartsWith(".env.", StringComparison.Ordinal)) F($"„{d.Rel}“ ist eine Datei für Schlüssel oder Zugangsdaten. Lass sie weg.", "dateien", d.Rel); else if (Path.GetExtension(n) is ".log" or ".tmp" or ".bak" or ".user" or ".suo" or ".dmp") H($"„{d.Rel}“ braucht beim Nutzer niemand.", "dateien", d.Rel); else if (n is "vcruntime140d.dll" or "ucrtbased.dll") F($"„{d.Rel}“ gehört zu einem Debug-Bau und darf nicht weitergegeben werden. Bau dein Programm als Release.", "dateien", d.Rel); if (Reserviert(d.Rel)) F($"„{d.Rel}“ heißt wie eine Datei, die das Setup selbst anlegt.", "dateien", d.Rel); }
         if (inv.Exe is { } e)
         {
-            Fehlende(b, inv, r); if (Drei(e.Version) is { } v && EwText.Version(b.Version) && v != b.Version) H($"Die EXE sagt Version {v}, das Setup {b.Version}.", "programm"); if (!inv.Velopack) H("Automatische Updates gehen nur mit Velopack im Programm. Ohne bekommt man eine neue Version, indem man das neue Setup startet.", "installation");
+            Fehlende(b, inv, r); if (Drei(e.Version) is { } v && EwText.Version(b.Version) && v != b.Version) H($"Die EXE sagt Version {v}, das Setup {b.Version}.", "programm"); if (!inv.Velopack) H("Automatische Updates gehen nur mit Velopack im Programm. Ohne bekommt man eine neue Version, indem man das neue Setup startet.", "installation"); H("Das schnelle Setup ersetzt beim Aktualisieren den ganzen Programmordner. Speichert dein Programm Daten neben der EXE, sind sie danach weg. Nimm dafür %AppData%.", "installation");
         }
         if (b.Symbol.Length == 0) H("Das Programm hat noch kein eigenes Symbol.", "programm"); if (b.Lizenz.Trim().Length == 0) H("Es fehlt ein Lizenztext. Er sagt, was andere mit deinem Programm tun dürfen.", "installation");
         H("Das Setup ist nicht signiert. Windows warnt beim ersten Start vor einem unbekannten Herausgeber (SmartScreen). Dagegen hilft nur ein eigenes Zertifikat zum Signieren.", "bauen"); return r;

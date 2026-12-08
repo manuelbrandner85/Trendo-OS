@@ -428,7 +428,7 @@ public partial class MainWindow
                 Cal.Add(new(Guid.NewGuid().ToString("N"), s, s.AddMinutes(int.TryParse(cl.Text, out var m) ? m : 60), ct.Text.Trim(), co.Text?.Trim() ?? "")); Show(V);
             }), true)),
             Line(cf, Act("cal-import", "Einlesen", () => Try(V, () => Say($"{Cal.ImportFile(Clean(cf))} Termine eingelesen.", V))),
-                Act("cal-export", "Als ICS speichern", () => Try(V, () => { var f = Path.Combine(WorkFolder("kalender"), "termine.ics"); Cal.ExportFile(f); Say("Gespeichert: " + f, V); }))), list)));
+                Act("cal-export", "Als ICS speichern", () => Try(V, () => { var f = ExportFrei(Path.Combine(WorkFolder("kalender"), "termine.ics")); Cal.ExportFile(f); Say("Gespeichert: " + f, V); }))), list)));
         return AlltagPage("Zeit & Kalender", sp);
     }
 

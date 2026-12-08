@@ -328,7 +328,7 @@ public partial class MainWindow
     /// <summary>T-0719: Kalenderdatei mit Aufgaben, Pausen und Terminen in den Arbeitsordner (die normale Kalenderdatei lässt Termine weg, weil sie meist schon im Kalender stehen).</summary>
     public string DayExportWithAppointments(ProgramDocument d)
     {
-        var file = Path.Combine(WorkFolder("Tagesplaner"), Trendo.Core.DevStudio.SafeName(d.Title) + " mit Terminen.ics");
+        var file = ExportFrei(Path.Combine(WorkFolder("Tagesplaner"), Trendo.Core.DevStudio.SafeName(d.Title) + " mit Terminen.ics"));
         Trendo.Core.AtomicFile.WriteAllText(file, DayPlanner.Ics(DpForExport(d), DateTime.UtcNow, withAppointments: true));
         _core.Audit.Append(Trendo.Core.Principal.LocalOwner.Name, "program.export", $"STUDIO-DAYPLAN-01 {Path.GetFileName(file)}");
         _progMsg[DayKey] = "Exportiert: " + file;

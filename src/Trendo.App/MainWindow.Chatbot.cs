@@ -76,16 +76,16 @@ public partial class MainWindow
     Button CbK(string n, string label, Action a, string? tip = null) => GeldKnopf(n, label, () => ProgramRun(ChatbotKey, a), tip);
     Control CbWorkspace(ProgramDocument d)
     {
-        var b = CbLies(d); var root = new StackPanel { Name = "cb-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(ChatbotKey, "cb", ChatbotPlan.Ansichten, b.Ansicht, a => CbTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(ChatbotKey, "cb") is { } lauf) root.Children.Add(lauf);
+        var b = CbLies(d); var root = new FuellStapel { Fuellt = b.Ansicht is not ("wissen" or "gespraech" or "faelle" or "offen" or "aussehen") && b.Schritte.Count > 0, Name = "cb-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(ChatbotKey, "cb", ChatbotPlan.Ansichten, b.Ansicht, a => CbTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(ChatbotKey, "cb") is { } lauf) root.Children.Add(lauf);
         root.Children.Add(b.Ansicht switch { "wissen" => CbWissen(d, b), "gespraech" => CbChat(d), "faelle" => CbFallListe(d, b), "offen" => CbOffen(d, b), "aussehen" => CbAussehen(d, b), _ => CbAblauf(d, b) }); return root;
     }
     Control CbAblauf(ProgramDocument d, CbBuch b)
     {
         if (b.Schritte.Count == 0) return P("Noch kein Schritt. Beginn mit einer Auswahl oder öffne das Beispiel.", null, Schrift.Text);
-        var c = new PlanFlaeche(ChatbotPlan.Szene(b)) { Name = "cb-plan", Height = 520, Focusable = true, ClipToBounds = true, Gewaehlt = ChatbotPlan.Aktiv(b)!.Id, VerbindenVon = _cbVerbinden.Contains(d.Id) ? ChatbotPlan.Aktiv(b)!.Id : null, Ansicht = _cbSicht.GetValueOrDefault(d.Id), AnsichtNeu = v => _cbSicht[d.Id] = v }; AutomationProperties.SetName(c, "Plan des Gesprächs, N und P wählen, Pfeile verschieben, Entf entfernt");
+        var c = new PlanFlaeche(ChatbotPlan.Szene(b)) { Name = "cb-plan", Focusable = true, ClipToBounds = true, Gewaehlt = ChatbotPlan.Aktiv(b)!.Id, VerbindenVon = _cbVerbinden.Contains(d.Id) ? ChatbotPlan.Aktiv(b)!.Id : null, Ansicht = _cbSicht.GetValueOrDefault(d.Id), AnsichtNeu = v => _cbSicht[d.Id] = v }; AutomationProperties.SetName(c, "Plan des Gesprächs, N und P wählen, Pfeile verschieben, Entf entfernt");
         void Tun(Action a) { var fokus = c.IsFocused; ProgramRun(ChatbotKey, a); if (fokus) HausFokus("cb-plan"); } c.Geklickt = z => Tun(() => CbKlick(d, z)); c.Verschoben = (n, x, y) => Tun(() => CbTun(d, "Schritt verschoben", q => { var e = q.Schritte.First(i => i.Id == n); (e.X, e.Y) = (x, y); q.Aktiv = n; })); c.Loeschen = () => Tun(() => CbWeg(d)); c.Abbrechen = () => Tun(() => _cbVerbinden.Remove(d.Id));
-        var links = BgS(c, BgR(CbK("cb-p-verbinden", "Verbinden", () => CbVerbindenStart(d)), GeldKnopf("cb-p-alles", "Alles zeigen", () => c.Einpassen()), CbK("cb-p-ordnen", "Ordnen", () => CbOrdnen(d)))); var funde = ChatbotPlan.Pruefen(b); foreach (var (f, i) in funde.Take(6).Select((f, i) => (f, i))) links.Children.Add(HausZeile((b.Schritte.FirstOrDefault(s => s.Id == f.Schritt) is { } s ? $"„{s.Name}“: " : "") + f.Text, f.Schwer ? K4Bad : K4Warn, "cb-fund-" + i)); if (funde.Count > 6) links.Children.Add(P($"Dazu {funde.Count - 6} weitere Funde."));
-        return SkSpalten("*,12,330", GeldKarte(links), GeldKarte(CbEigenschaften(d, b, ChatbotPlan.Aktiv(b)!), "cb-eigenschaften"));
+        var links = BgS(BgR(CbK("cb-p-verbinden", "Verbinden", () => CbVerbindenStart(d)), GeldKnopf("cb-p-alles", "Alles zeigen", () => c.Einpassen()), CbK("cb-p-ordnen", "Ordnen", () => CbOrdnen(d)))); var funde = ChatbotPlan.Pruefen(b); foreach (var (f, i) in funde.Take(6).Select((f, i) => (f, i))) links.Children.Add(HausZeile((b.Schritte.FirstOrDefault(s => s.Id == f.Schritt) is { } s ? $"„{s.Name}“: " : "") + f.Text, f.Schwer ? K4Bad : K4Warn, "cb-fund-" + i)); if (funde.Count > 6) links.Children.Add(P($"Dazu {funde.Count - 6} weitere Funde."));
+        return EwPlanSeite(c, links, CbEigenschaften(d, b, ChatbotPlan.Aktiv(b)!), "cb-eigenschaften");
     }
     Control CbEigenschaften(ProgramDocument d, CbBuch b, CbSchritt s)
     {
@@ -152,7 +152,7 @@ public partial class MainWindow
     static CbBuch CbGanz(ProgramDocument d) => d.Data["sicht"] is null ? CbLies(d) : throw new InvalidOperationException("Der Bot enthält Kontaktdaten oder eingelesene Texte. Diesen Export macht nur die Person.");
     ProgramSpec CbSpec() => new(ChatbotKey, ChatbotStudio, "Chatbots bauen")
     {
-        Sentence = "Plane ein Gespräch, gib deinem Bot Wissen und setz ihn auf deine Webseite.", Folder = "Chatbots", ScrollWorkspace = true, GroupLevels = new() { ["Schritte"] = 0, ["Wissen"] = 0, ["Testen"] = 0, ["Ansehen"] = 0 }, SimplePrefer = ["cb-neu-auswahl", "cb-neu-wissen", "cb-text", "cb-test", "cb-faelle"],
+        Sentence = "Plane ein Gespräch, gib deinem Bot Wissen und setz ihn auf deine Webseite.", Folder = "Chatbots", FillHeight = true, ScrollWorkspace = true, GroupLevels = new() { ["Schritte"] = 0, ["Wissen"] = 0, ["Testen"] = 0, ["Ansehen"] = 0 }, SimplePrefer = ["cb-neu-auswahl", "cb-neu-wissen", "cb-text", "cb-test", "cb-faelle"],
         Templates = [new("leer", "Neuer Chatbot", "Leerer Gesprächsablauf", () => ChatbotPlan.Json(new CbBuch())), new("beispiel", "Beispiel: Fahrradladen", "Fragen beantworten und Reparatur anmelden", () => ChatbotPlan.Json(ChatbotPlan.Beispiel()))],
         Ribbon =
         [

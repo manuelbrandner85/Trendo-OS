@@ -127,7 +127,7 @@ public partial class MainWindow
             new TextBlock { Text = $"Postausgangsbuch: {book.Count} Einträge", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) },
             Act("post-book-csv", "Als Tabelle (CSV) speichern", () =>
             {
-                var f = Path.Combine(ProjectsRoot, "Briefe", $"Postausgangsbuch-{Today:yyyy-MM-dd}.csv"); Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+                var f = ExportFrei(Path.Combine(ProjectsRoot, "Briefe", $"Postausgangsbuch-{Today:yyyy-MM-dd}.csv")); Directory.CreateDirectory(Path.GetDirectoryName(f)!);
                 File.WriteAllText(f, PostOut.Csv(), new System.Text.UTF8Encoding(true)); _caseMsg = "Gespeichert: " + f; NotifyFileResult(_caseMsg); Show("akten");
             }) } });
         foreach (var e in book.Take(8)) sp.Children.Add(P($"{e.Date:dd.MM.yyyy} · {e.Recipient} · {e.Subject} · {LetterOffice.Channels.FirstOrDefault(x => x.Id == e.Channel).Label}", Muted, 11));

@@ -17,7 +17,7 @@ Abgrenzung: Hier entsteht die Beschreibung eines Servers. Den Quelltext der eige
 | SV-09 | Container entfernen lässt Daten stehen, Daten löschen hat eine eigene Frage | Portainer | umgesetzt | ohne eigenes Ja kein `--volumes` | T0825cServer_Ui |
 | SV-10 | Projektordner, der Dateien der Person nie überschreibt; Export als ZIP | Dockge | umgesetzt | eigene Datei bleibt byte-gleich | T0825cServerTests |
 | SV-11 | Plan als SVG und PDF, Prüfbericht als Markdown | – | umgesetzt | Datei gelesen | T0825cServer_Ui |
-| SV-12 | Lokale KI legt Dienste nach Ja an, Claude baut mit; Ports ins Netz, Starten und Passwörter nur die Person | – | umgesetzt | echte Brücke mit Gegenproben | T0825cServer_Ui |
+| SV-12 | Lokale KI legt Dienste nach Ja an, Claude baut mit und startet eigene Pläne ohne schwere Funde; Ports ins Netz und Passwörter nur die Person | – | umgesetzt | echte Brücke mit Gegenproben | T0825cServer_Ui |
 | SV-13 | Konsole im Container, mehrere Rechner, Abbilder verwalten | Portainer, Komodo | offen | – | – |
 | SV-14 | Geprüft wird die Datei, die wirklich startet, samt Zusatzangaben; offene Netze, Zugriff auf diesen Rechner und nachgeladene Dateien werden genannt | – | umgesetzt | 20 feindliche Pläne, vorher 19 rot | T0825cServerSicherTests |
 | SV-15 | Docker oder Podman bekommt nur Systemwerte, hinterlegte Geheimnisse und bestätigte Werte von diesem PC | – | umgesetzt | Ersatzprogramm schreibt seine Umgebung mit | T0825cServerSicherTests, T0825cServer_Ui |

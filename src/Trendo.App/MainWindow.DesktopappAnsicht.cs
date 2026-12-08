@@ -72,7 +72,7 @@ public partial class MainWindow
 
     Control PaWorkspace(ProgramDocument d)
     {
-        var b = PaBuchVon(d); var root = new StackPanel { Name = "pa-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(DesktopappKey, "pa", Desktopbuch.Ansichten, b.Ansicht, a => PaZeige(d, a)));
+        var b = PaBuchVon(d); var root = new FuellStapel { Dehnt = b.Ansicht is not ("regeln" or "vorschau" or "code" or "pruefung" or "programm"), Name = "pa-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(DesktopappKey, "pa", Desktopbuch.Ansichten, b.Ansicht, a => PaZeige(d, a)));
         if (EwFremd(d, DesktopappKey, "pa", "unter „Code“") is { } fremd) root.Children.Add(fremd); if (DdFortschritt(DesktopappKey, "pa") is { } fort) root.Children.Add(fort);
         try { root.Children.Add(b.Ansicht switch { "regeln" => PaRegelSicht(d, b), "vorschau" => PaVorschauSicht(d, b), "code" => PaCodeSicht(d, b), "pruefung" => PaPruefSicht(d, b), "programm" => PaProgrammSicht(d, b), _ => PaEntwurfSicht(d, b) }); }
         catch (Exception e) when (e is InvalidOperationException or IOException or ArgumentException or FormatException) { root.Children.Add(HausZeile(e.Message, K4Bad, "pa-fehler")); }

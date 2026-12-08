@@ -272,7 +272,7 @@ public partial class MainWindow
             _pimMsg = $"„{t.Text!.Trim()}“ eingetragen."; CalDay = d; Show("kalender");
         };
         var ics = new Button { Name = "cal-export", Content = "Als ICS speichern" };
-        ics.Click += (_, _) => { var f = Path.Combine(WorkFolder("kalender"), "kalender.ics"); Cal.ExportFile(f); _pimMsg = "Gespeichert: " + f; NotifyFileResult(_pimMsg); Show("kalender"); };
+        ics.Click += (_, _) => { var f = ExportFrei(Path.Combine(WorkFolder("kalender"), "kalender.ics")); Cal.ExportFile(f); _pimMsg = "Gespeichert: " + f; NotifyFileResult(_pimMsg); Show("kalender"); };
         var imp = new Button { Name = "cal-import", Content = "ICS einlesen …" };
         imp.Click += async (_, _) => { if (await PickMedia("cal-ics", ["*.ics"]) is { } f) CalendarImportFile(f); Show("kalender"); };
         return Card(new StackPanel { Spacing = 6, Children = { H("Termin eintragen", 14), new WrapPanel { Children = { t, new Border { Width = 4 }, date, new Border { Width = 4 }, time, new Border { Width = 4 }, dur, new TextBlock { Text = " min ", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center }, allDay } },

@@ -17,7 +17,7 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | SV-09 | Container entfernen lässt Daten stehen, Daten löschen hat eine eigene Frage | Implementiert | `T0825cServer_Ui` |
 | SV-10 | Projektordner, der Dateien der Person nie überschreibt; Export als ZIP | Implementiert | `T0825cServerTests` |
 | SV-11 | Plan als SVG und PDF, Prüfbericht als Markdown | Implementiert | `T0825cServer_Ui` |
-| SV-12 | Lokale KI legt Dienste nach Ja an, Claude baut mit; Ports ins Netz, Starten und Passwörter nur die Person | Implementiert | `T0825cServer_Ui` |
+| SV-12 | Lokale KI legt Dienste nach Ja an, Claude baut mit und startet eigene Pläne ohne schwere Funde; Ports ins Netz und Passwörter nur die Person | Implementiert | `T0825cServer_Ui` |
 | SV-13 | Konsole im Container, mehrere Rechner, Abbilder verwalten | Geplant | `–` |
 
 0 von 13 Funktionen getestet.

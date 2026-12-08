@@ -54,12 +54,23 @@ public sealed partial class ChatbotGespraech(CbBuch b)
     }
     static string? Falsch(string art, string t) => art switch { "zahl" when Zahl(t) is null => "Bitte schreib eine Zahl.", "email" when !MailForm().IsMatch(t) => "Das ist keine E-Mail-Adresse.", "datum" when !Datum(t) => "Bitte schreib das Datum so: 24.12.2026", _ => null };
 
+    /// <summary>T-0825k: getippte Wünsche nach einem Menschen („Mitarbeiter“, „Ich möchte mit jemandem sprechen“). Füllwörter zählen nicht, jedes andere Wort („nicht“, „werden“) hebt den Wunsch auf.</summary>
+    static readonly string[] WunschWer = ["mensch", "menschen", "mitarbeiter", "mitarbeiterin", "mitarbeitern", "ansprechpartner", "ansprechpartnerin", "ansprechperson", "kundenberater", "kundenberaterin"], WunschWerTun = ["jemand", "jemanden", "jemandem", "person", "berater", "beraterin"],
+        WunschTun = ["sprechen", "reden", "telefonieren", "verbinden", "verbinde"], WunschFuell = ["ich", "mich", "mir", "du", "sie", "bitte", "will", "moechte", "mag", "wuerde", "kann", "koennte", "darf", "gern", "gerne", "lieber", "jetzt", "mal", "hallo", "mit", "zu", "zum", "einem", "einen", "ein", "eine", "einer", "echt", "echte", "echten", "echter", "richtigen"];
+    /// <summary>In freien Textfragen zählt nur ein ganzer Satz mit „sprechen“ oder Ähnlichem: „Mensch“ kann dort ein Name sein.</summary>
+    static bool WillMensch(string f, bool frei)
+    {
+        var w = Regex.Matches(f, "[a-z0-9]+").Select(m => m.Value).Where(x => !WunschFuell.Contains(x)).ToList(); var tun = w.RemoveAll(x => WunschTun.Contains(x));
+        return w.Count == 1 && tun <= 1 && (WunschWer.Contains(w[0]) && (tun == 1 || !frei) || WunschWerTun.Contains(w[0]) && tun == 1);
+    }
+
     /// <summary>Antwort der Person. Leeres zählt nicht, nach 500 Zeichen ist Schluss.</summary>
     public List<CbAus> Sag(string eingabe)
     {
         _aus = []; var t = eingabe.Trim(); if (t.Length > 500) t = t[..500]; if (Ende || t.Length == 0 || !_s.TryGetValue(Bei, out var s)) return _aus; var f = ChatbotSuche.Falten(t);
         if (MenschId is { } me && f == ChatbotSuche.Falten(ChatbotPlan.Mensch)) { Weiter(me); return _aus; }
-        if (s.Art == "frage") { if (Falsch(s.Eingabe, t) is { } nein) { Sagt("fehler", nein); return _aus; } if (s.Variable.Length > 0) _werte[s.Variable] = t; Weiter(s.Nach); return _aus; }
+        if (MenschId is { } wm && (s.Art != "auswahl" || Wahl(s, f) is null) && WillMensch(f, s.Art == "frage" && s.Eingabe is not ("zahl" or "email" or "datum"))) { Weiter(wm); return _aus; }
+        if (s.Art == "frage") { if (Falsch(s.Eingabe, t) is { } nein) { Sagt("fehler", nein, "", MenschId is null ? [] : [ChatbotPlan.Mensch]); return _aus; } if (s.Variable.Length > 0) _werte[s.Variable] = t; Weiter(s.Nach); return _aus; }
         if (s.Art == "auswahl" && Wahl(s, f) is { } w) { if (s.Variable.Length > 0) _werte[s.Variable] = w.Text; Weiter(w.Ziel.Length > 0 ? w.Ziel : s.Nach); return _aus; }
         if (s.Art == "wissen" && s.Nach.Length > 0 && f is "fertig" or "zurueck" or "nein" or "nein danke" or "danke") { Weiter(s.Nach); return _aus; }
         if (ChatbotSuche.Suchen(_wissen, t, b.Schwelle) is { } r) Sagt("wissen", r.Stueck.Text, r.Stueck.Quelle, Knoepfe(s)); else { Offen.Add(t); Sagt("nichts", b.Nichts, "", MenschId is null ? Knoepfe(s) : [.. Knoepfe(s), ChatbotPlan.Mensch]); }
@@ -101,7 +112,7 @@ public sealed partial class ChatbotGespraech(CbBuch b)
         ["name"] = b.Name, ["offenlegung"] = ChatbotPlan.Offenlegung, ["hinweis"] = b.Hinweis, ["nichts"] = b.Nichts, ["farbe"] = b.Farbe, ["schwelle"] = b.Schwelle, ["merken"] = b.Merken, ["start"] = b.Start, ["mensch"] = ChatbotPlan.Mensch, ["fertig"] = ChatbotPlan.Fertig,
         ["kontakt"] = b.Schritte.Any(s => s.Art == "mensch") ? new JsonObject { ["name"] = b.KontaktName, ["mail"] = b.KontaktMail, ["telefon"] = b.KontaktTelefon, ["web"] = b.KontaktWeb } : null,
         ["schritte"] = new JsonArray([.. b.Schritte.Select(s => (JsonNode)new JsonObject { ["id"] = s.Id, ["art"] = s.Art, ["text"] = s.Text, ["variable"] = s.Variable, ["eingabe"] = s.Eingabe, ["nach"] = s.Nach, ["wege"] = new JsonArray([.. s.Wege.Select(w => (JsonNode)new JsonObject { ["text"] = w.Text, ["ziel"] = w.Ziel, ["variable"] = w.Variable, ["vergleich"] = w.Vergleich, ["wert"] = w.Wert })]) })]),
-        ["wissen"] = new JsonArray([.. ChatbotSuche.Stuecke(b).Select(s => (JsonNode)new JsonObject { ["q"] = s.Quelle, ["t"] = s.Text, ["w"] = A(s.Worte), ["k"] = A(s.Kopf) })]), ["stopp"] = A(ChatbotSuche.Stopp),
+        ["wissen"] = new JsonArray([.. ChatbotSuche.Stuecke(b).Select(s => (JsonNode)new JsonObject { ["q"] = s.Quelle, ["t"] = s.Text, ["w"] = A(s.Worte), ["k"] = A(s.Kopf) })]), ["stopp"] = A(ChatbotSuche.Stopp), ["wunsch"] = new JsonObject { ["wer"] = A(WunschWer), ["werTun"] = A(WunschWerTun), ["tun"] = A(WunschTun), ["fuell"] = A(WunschFuell) },
     }.ToJsonString(Sicher);
     static string Skript(CbBuch b, bool seite)
     {

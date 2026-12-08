@@ -57,7 +57,7 @@ public class T0825dSystem_Ui
             Tap(w, "fs-um-zurueck"); Assert.Contains("von „Neu.txt“ zurück nach „Alt.txt“", w.Find<TextBlock>("fs-um-liste").Text);
             var m = await PlatteE2E.Bridge(w, K, Path.Combine(root, "bruecke")); await PlatteE2E.Nein(w, m, "fs-um-yes", "wieder an ihren alten Ort bringen", l, r);
             var vorher = PlatteE2E.Snap(l, r); var a = await PlatteE2E.Klick(w, m, "fs-um-yes", ja: true); Assert.Equal(vorher, PlatteE2E.Snap(l, r)); Assert.Contains(MainWindow.NurPersonSelbst, w.ProgramMessage(K) + a.Text);
-            w.Show(K); Settle(); Tap(w, "fs-um-yes"); Assert.True(File.Exists(Path.Combine(r, "Alt.txt")) && !File.Exists(Path.Combine(r, "Neu.txt")), w.ProgramMessage(K)); Assert.DoesNotContain(w.GetLogicalDescendants().OfType<Button>(), b => b.Name == "fs-um-zurueck");
+            w.Show(K); Settle(); Tap(w, "fs-um-yes"); await Until(() => w.FsLauf is { IsCompleted: true }, () => w.ProgramMessage(K)); Settle(); Assert.True(File.Exists(Path.Combine(r, "Alt.txt")) && !File.Exists(Path.Combine(r, "Neu.txt")), w.ProgramMessage(K)); Assert.DoesNotContain(w.GetLogicalDescendants().OfType<Button>(), b => b.Name == "fs-um-zurueck");
         }
         finally { PlatteE2E.End(); MainWindow.PapierkorbOverride = null; w.Close(); Directory.Delete(dir, true); }
     }

@@ -18,7 +18,7 @@ Bau Erweiterungen für Blender, Godot, VS Code und Obsidian. Trendo prüft die A
 Klick eine App aus Seiten, Knöpfen, Feldern und Regeln zusammen und bedien sie sofort im Studio, in mehreren Gerätegrößen, hell und dunkel. Weitergeben kannst du sie als Web-App, die ohne Internet läuft, oder als Projekt für Android Studio.
 
 **TV- & Uhr-Apps**
-Bau Apps für Fernseher und Uhr mit sieben Vorlagen. Trendo zeigt den Weg der Fernbedienung und meldet Stellen, die du mit ihr nicht erreichst. Bei der Uhr prüft es, ob alles groß genug zum Tippen ist.
+Bau Apps für Fernseher und Uhr mit sieben Vorlagen. Trendo zeigt den Weg der Fernbedienung und meldet Stellen, die du mit ihr nicht erreichst. Bei der Uhr warnt es, wenn zu viel nebeneinander steht, Knopftexte zu lang sind oder der Weg zu einer Seite weit ist.
 
 **Browser-Erweiterungen**
 Tausch Wörter aus, heb Text hervor, blende Störendes aus, merk dir Seiten oder heft Notizen an Webseiten. Eine Ampel zeigt, was die Erweiterung darf und warum. Es gibt Pakete für Chrome, Edge und Firefox.
@@ -30,7 +30,7 @@ Stell Dienste als Plan zusammen. Trendo schreibt daraus Compose-Datei und Docker
 Bestenlisten, Spielstände und Räume für deine eigenen Spiele. Der Server läuft im Studio nur auf diesem PC. Für einen anderen Rechner nimmst du ihn als fertiges Projekt mit.
 
 **Chatbots bauen**
-Plane Gespräche als Ablauf und gib dem Bot eigene Texte als Wissen. Er antwortet mit Fundstelle und reicht an einen Menschen weiter, wenn er nicht weiterkommt. Du testest ihn im Studio und gibst ihn als Webseite weiter, die ohne Internet und ohne KI läuft.
+Plane Gespräche als Ablauf und gib dem Bot eigene Texte als Wissen. Er antwortet mit Fundstelle. Kommt er nicht weiter oder will jemand mit einem Menschen sprechen, zeigt er die Kontaktdaten, die du hinterlegt hast. Du testest ihn im Studio und gibst ihn als Webseite weiter, die ohne Internet und ohne KI läuft.
 
 **Dokumentation schreiben**
 Schreib Seiten mit Vorschau, Tabellen, Bildern und Hinweisen. Aus C#-, Python- oder JavaScript-Quelltext baut Trendo ein Gerüst. Ausgeben kannst du eine Webseite mit Suche, ein PDF oder Markdown.
@@ -39,14 +39,14 @@ Schreib Seiten mit Vorschau, Tabellen, Bildern und Hinweisen. Aus C#-, Python- o
 Schalte im Menü „Spiel“ die Bestenliste ein und leg das Spiel mit „Auf den Spiele-Server legen“ auf deinen laufenden Server. Das Spiel meldet dann Name und Punkte und zeigt die Liste. Ab Werk ist das aus, dann geht die HTML-Datei nicht ins Netz.
 
 **Kleine Verbesserungen**
-- Exportieren ersetzt keine Datei mehr. Gibt es den Namen schon, entsteht „Name (2)“.
-- Dateien synchronisieren erkennt verschobene und umbenannte Dateien und verschiebt sie auf der anderen Seite, statt sie neu zu kopieren. Das lässt sich zurücknehmen.
+- Was du exportierst, überschreibt keinen früheren Export mehr. Gibt es den Namen schon, bekommt der neue eine Nummer. Dateien, die ein Programm selbst pflegt, zum Beispiel Entwürfe für Mahnungen, werden weiter aktualisiert.
+- Dateien synchronisieren erkennt beim Spiegeln und beim Abgleich in beide Richtungen verschobene und umbenannte Dateien und zieht sie auf der anderen Seite nach, statt sie neu zu kopieren. Auch Namen, bei denen sich nur Groß- und Kleinschreibung ändert, gehören dazu. Das lässt sich zurücknehmen.
 - Sicherung & Wiederherstellen kann nur Geändertes neu speichern. Jede Sicherung bleibt trotzdem vollständig. Ab Werk ist das aus.
-- Lange Meldungen haben mehr Platz, auch im Windows-, Mac- und GNOME-Stil.
+- Passt eine Meldung nicht neben die Menüs, steht sie darunter in einer eigenen Zeile.
 - Läuft in einem 3D-, Spiele- oder Entwickeln-Studio etwas, ist „Abbrechen“ auch im kleinen Fenster immer zu sehen.
 
 **KI in den neuen Studios**
-Die lokale KI fügt auf Wunsch ein Teil hinzu, zum Beispiel einen Befehl, einen Knopf oder eine Seite. Du siehst zuerst die Vorschau und entscheidest. Claude legt an, ändert, speichert und exportiert ohne Vorschau und baut und startet auch eigene Projekte. Änderungen nimmst du mit „Rückgängig“ zurück. Projekte aus fremden Dateien baut und startet Trendo erst, wenn du selbst „Projekt vertrauen“ wählst. Ports ins Netz öffnen, Geheimnisse, Serverdaten löschen und Veröffentlichen bleiben bei dir. Einen neuen oder geänderten Server-Plan startest du beim ersten Mal selbst, und auch das erste Laden der Android-Bauteile bleibt bei dir. Im Kinderprofil geht Entwerfen, aber nicht Bauen und Starten.
+Die lokale KI fügt auf Wunsch ein Teil hinzu, zum Beispiel einen Befehl, einen Knopf oder eine Seite. Du siehst zuerst die Vorschau und entscheidest. Claude legt an, ändert, speichert und exportiert ohne Vorschau und baut und startet auch eigene Projekte. Änderungen nimmst du mit „Rückgängig“ zurück. Projekte aus fremden Dateien baut und startet Trendo erst, wenn du selbst „Projekt vertrauen“ wählst. Ports ins Netz öffnen, Geheimnisse, Serverdaten löschen, eine Browser-Erweiterung für fast alle Webseiten und Veröffentlichen bleiben bei dir. Eigene Server-Pläne startet Claude selbst, auch beim ersten Mal, und lädt beim ersten Android-Bau Gradle und die Bauteile. Du siehst, was geladen wird, und kannst abbrechen. Hat ein Plan einen schweren Fund, zum Beispiel einen Ordner außerhalb des Projekts, oder kommt er aus einer fremden Datei, fragt Trendo dich vorher. Die Lizenz des Android-SDK nimmst nur du an. Im Kinderprofil geht Entwerfen, aber nicht Bauen und Starten.
 
 **Ehrlich**
 - Server & Container ist noch nicht mit echtem Docker oder Podman erprobt, nur mit einem Ersatzprogramm.

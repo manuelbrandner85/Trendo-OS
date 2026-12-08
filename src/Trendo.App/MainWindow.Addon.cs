@@ -70,7 +70,7 @@ public partial class MainWindow
 
     ProgramSpec AdSpec() => new(AddonKey, AddonStudio, "Plugins & Add-ons bauen")
     {
-        Sentence = "Add-ons für Blender, Godot, VS Code und Obsidian zusammenstellen, echt ausprobieren und als fertiges Paket speichern.", Folder = "Add-ons", ScrollWorkspace = true,
+        Sentence = "Add-ons für Blender, Godot, VS Code und Obsidian zusammenstellen, echt ausprobieren und als fertiges Paket speichern.", Folder = "Add-ons", FillHeight = true, ScrollWorkspace = true,
         GroupLevels = new() { ["Add-on"] = 0, ["Prüfen"] = 0, ["Ansehen"] = 0 }, SimplePrefer = ["ad-befehl", "ad-einstellung", "ad-probieren"],
         Templates = [new("leer", "Neues Add-on", "Leer, für das Programm deiner Wahl", () => Addonbuch.Json(Addonbuch.Vorlage(""))), new("blender", "Blender: Szenen-Helfer", "Auf den Boden stellen, Treppe, Reihe, Nummern", () => Addonbuch.Json(Addonbuch.Vorlage("blender"))), new("godot", "Godot: Raster-Helfer", "Ausrichten, anordnen, nummerieren, zählen", () => Addonbuch.Json(Addonbuch.Vorlage("godot"))), new("vscode", "VS Code: Text-Helfer", "Kopfzeile, sortieren, Schreibweise, zählen", () => Addonbuch.Json(Addonbuch.Vorlage("vscode"))), new("obsidian", "Obsidian: Notiz-Helfer", "Aufgaben, Datum, sortieren, zählen", () => Addonbuch.Json(Addonbuch.Vorlage("obsidian")))],
         Ribbon =
