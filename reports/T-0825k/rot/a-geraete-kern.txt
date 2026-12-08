@@ -1,0 +1,36 @@
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.11]     Trendo.Core.Tests.T0825kGeraeteTests.Ausgaben_sagen_wenn_der_Betrag_keine_Zahl_ist [FAIL]
+[xUnit.net 00:00:01.12]     Trendo.Core.Tests.T0825kGeraeteTests.Lange_Meldungen_werden_gekuerzt [FAIL]
+[xUnit.net 00:00:01.13]     Trendo.Core.Tests.T0825kGeraeteTests.Eine_Bedienung_oeffnet_hoechstens_eine_Adresse_und_zeigt_hoechstens_zehn_Meldungen [FAIL]
+  Fehler Trendo.Core.Tests.T0825kGeraeteTests.Ausgaben_sagen_wenn_der_Betrag_keine_Zahl_ist [27 ms]
+  Fehlermeldung:
+   Assert.Single() Failure: The collection was empty
+  Fehler Trendo.Core.Tests.T0825kGeraeteTests.Lange_Meldungen_werden_gekuerzt [15 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 508
+Actual:   20008
+  Fehler Trendo.Core.Tests.T0825kGeraeteTests.Eine_Bedienung_oeffnet_hoechstens_eine_Adresse_und_zeigt_hoechstens_zehn_Meldungen [8 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+Expected: <generated>               ["oeffnen:http…/"]
+Actual:   ListWhereIterator<string> ["oeffnen:http…/", "oeffnen:http…/", "oeffnen:http…/", "oeffnen:http…/", "oeffnen:http…/", ···]
+                                                              ↑ (pos 1)
+[xUnit.net 00:00:21.16]     Trendo.Core.Tests.T0825kGeraeteTests.Ein_ganzer_Tag_mit_teuren_Regeln_bleibt_kurz_und_ein_normaler_Timer_holt_alles_nach [FAIL]
+  Fehler Trendo.Core.Tests.T0825kGeraeteTests.Ein_ganzer_Tag_mit_teuren_Regeln_bleibt_kurz_und_ein_normaler_Timer_holt_alles_nach [20 s]
+  Fehlermeldung:
+   Die App hängt.
+[xUnit.net 00:00:24.81]     Trendo.Core.Tests.T0825kGeraeteTests.Ein_Timer_im_Kreis_hoert_auf_statt_jede_Sekunde_zu_melden [FAIL]
+  Fehler Trendo.Core.Tests.T0825kGeraeteTests.Ein_Timer_im_Kreis_hoert_auf_statt_jede_Sekunde_zu_melden [3 s]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+[xUnit.net 00:00:24.84]     Trendo.Core.Tests.T0825kGeraeteTests.Anleitung_warnt_vor_dem_Datenverlust_beim_Wechsel_der_Test_APK [FAIL]
+  Fehler Trendo.Core.Tests.T0825kGeraeteTests.Anleitung_warnt_vor_dem_Datenverlust_beim_Wechsel_der_Test_APK [30 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "# Einkaufsliste 1.0\n\nAndroid-Projekt in K"···
+Not found: "Testschlüssel"
+
+Fehler!      : Fehler:     6, erfolgreich:     0, übersprungen:     0, gesamt:     6, Dauer: 23 s - Trendo.Core.Tests.dll (net10.0)

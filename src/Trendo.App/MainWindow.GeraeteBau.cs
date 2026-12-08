@@ -29,7 +29,9 @@ public partial class MainWindow
         var java = new[] { P(Environment.SpecialFolder.ProgramFiles, "Android", "Android Studio", "jbr"), E("JAVA_HOME") }.Where(o => o is not null).Select(o => Path.Combine(o!, "bin", "java.exe")).Concat((E("PATH") ?? "").Split(Path.PathSeparator).Where(o => o.Length > 0 && Path.IsPathFullyQualified(o)).Select(o => Path.Combine(o, "java.exe"))).FirstOrDefault(File.Exists);
         _gaSdk = (DateTime.UtcNow, sdk is null || java is null ? null : (sdk, java)); return _gaSdk.Was;
     }
-    bool GappGradleVorhanden() => GappGradleDa?.Invoke() ?? Directory.Exists(Path.Combine(Environment.GetEnvironmentVariable("GRADLE_USER_HOME") is { Length: > 0 } h ? h : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gradle"), "wrapper", "dists", $"gradle-{AppExport.Gradle}-bin"));
+    /// <summary>T-0825k: Vorhanden heißt vollständig. Gradle ist ganz entpackt, und mit genau diesen Fassungen ist schon einmal ein Bau fertig geworden. Ein abgebrochener Download zählt nicht.</summary>
+    bool GappGradleVorhanden() => GappGradleDa?.Invoke() ?? (EwBuch.Kennt(GappBauteile) && AppExport.GradleDa(Environment.GetEnvironmentVariable("GRADLE_USER_HOME") is { Length: > 0 } h ? h : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gradle")));
+    static string GappBauteile => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"android-bauteile {AppExport.Gradle} {AppExport.Agp}")));
 
     /// <summary>Alle Dateien des Kotlin-Projekts. Für den Fernseher gehört ein Banner mit dem Namen dazu.</summary>
     public static SortedDictionary<string, byte[]> GappKotlin(AppPlan p) => AppExport.Kotlin(p, p.Geraet == "tv" ? GappBanner(p) : null);
@@ -66,7 +68,7 @@ public partial class MainWindow
 
     // ---------------- Test-App (APK) ----------------
 
-    public const string GappOhneSdk = "Auf diesem PC fehlt das Android-SDK. Nächster Schritt: „Kotlin-Projekt (ZIP)“ exportieren und bei GitHub hochladen, dort baut der mitgelieferte Ablauf die APK. Die Anleitung liegt im Projekt.";
+    public const string GappOhneSdk = "Auf diesem PC fehlt das Android-SDK. Nächster Schritt: „Kotlin-Projekt (ZIP)“ exportieren und bei GitHub hochladen, dort baut der mitgelieferte Ablauf die APK. Eine neue Test-APK von dort ersetzt die alte eventuell nicht, und beim Deinstallieren gehen die Daten der App verloren. Die Anleitung liegt im Projekt.";
     void GappApk(ProgramDocument d, GappArt g)
     {
         if (!DarfAusfuehrenStill("geraete.apk", out var warum)) throw new InvalidOperationException(warum); GappS(d).Modus = 4; if (GappSdk() is null) { _progMsg[g.Key] = GappOhneSdk; return; } var p = GappPlan(d); if (p.Problem() is { } x) throw new InvalidOperationException(x);
@@ -103,8 +105,8 @@ public partial class MainWindow
                 else { using var job = new ProcessJob(); code = (await Cli.RunStreamAsync(java, args, o, Zeile, ct, 45 * 60_000, id => { using var q = Process.GetProcessById(id); job.Add(q); }, new Dictionary<string, string> { ["ANDROID_HOME"] = sdk })).Exit; }
                 ct.ThrowIfCancellationRequested(); if (code != 0) { string t; lock (zeilen) t = GappBauFehler(zeilen, o); return "Die Test-App ließ sich nicht bauen: " + t; }
                 var apk = Directory.EnumerateFiles(Path.Combine(o, "app", "build", "outputs", "apk", "debug"), "*.apk").FirstOrDefault() ?? throw new InvalidOperationException("Gradle war fertig, aber es liegt keine APK da.");
-                Directory.CreateDirectory(ziel); var f = Path.Combine(ziel, titel + " – Test-App.apk"); for (var n = 2; File.Exists(f); n++) f = Path.Combine(ziel, $"{titel} – Test-App {n}.apk"); File.Copy(apk, f); GappS(d).Apk = Path.GetFileName(f);
-                return $"Fertig: „{Path.GetFileName(f)}“ liegt im Ordner „{Path.GetFileName(ziel)}“. Sie ist nur zum Testen unterschrieben.";
+                Directory.CreateDirectory(ziel); var f = Path.Combine(ziel, titel + " – Test-App.apk"); for (var n = 2; File.Exists(f); n++) f = Path.Combine(ziel, $"{titel} – Test-App {n}.apk"); File.Copy(apk, f); GappS(d).Apk = Path.GetFileName(f); EwBuch.Merken(GappBauteile);
+                return $"Fertig: „{Path.GetFileName(f)}“ liegt im Ordner „{Path.GetFileName(ziel)}“. Sie ist nur zum Testen unterschrieben. Ersetzt sie eine ältere Test-App nicht, kam die von einem anderen PC oder von GitHub. Beim Deinstallieren gehen deren Daten verloren.";
             }
             finally { DdWeg(o); }
         }, offen: true);

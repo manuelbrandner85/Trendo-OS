@@ -34,7 +34,7 @@ public static class AppVorlagen
                 (p.Farbe, p.Symbol) = ("#8a4b1f", "liste"); p.Werte = [X("wofuer"), Z("betrag", "0", false)]; p.Listen = [new() { Id = "ausgaben", Felder = ["Wofür", "Euro", "Datum"] }];
                 p.Seiten = [S("s1", "Ausgaben", T("t1", "titel", "Ausgaben"), T("t2", "gross", "{ausgaben.summe2} €"), T("t3", "eingabe", "Wofür?", "wofuer"), T("t4", "zahlfeld", "Betrag in Euro", "betrag"), T("t5", "knopf", "Eintragen", haupt: true), T("t6", "liste", "Noch keine Ausgaben.", "ausgaben")),
                     S("s2", "Eintrag", T("t7", "titel", "{zeile.1}"), T("t8", "gross", "{zeile.2} €"), T("t9", "text", "Eingetragen am {zeile.3}"), T("t10", "knopf", "Löschen"), T("t11", "knopf", "Zurück", neben: true, haupt: true))];
-                F(p, "tippen", "t5", "betrag", "groesser", "0", D("liste_dazu", "ausgaben", "{wofuer}|{betrag.geld}|{heute}"), D("setze", "wofuer"), D("setze", "betrag", "0")); F(p, "tippen", "t5", "betrag", "hoechstens", "0", D("meldung", "", "Trag einen Betrag ein, zum Beispiel 12,50."));
+                R(p, "tippen", "t5", D("setze", "betrag", "{betrag}")); F(p, "tippen", "t5", "betrag", "groesser", "0", D("liste_dazu", "ausgaben", "{wofuer}|{betrag.geld}|{heute}"), D("setze", "wofuer"), D("setze", "betrag", "0")); F(p, "tippen", "t5", "betrag", "hoechstens", "0", D("meldung", "", "Trag einen Betrag ein, zum Beispiel 12,50."));
                 R(p, "zeile", "t6", D("seite", "s2")); R(p, "tippen", "t10", D("zeile_weg"), D("zurueck")); R(p, "tippen", "t11", D("zurueck")); break;
             case "trinkgeld":
                 (p.Farbe, p.Symbol) = ("#6b3f8f", "plus"); p.Werte = [Z("rechnung"), Z("prozent", "10"), Z("personen", "2"), Z("trinkgeld"), Z("gesamt"), Z("jeder")];

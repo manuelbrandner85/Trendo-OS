@@ -12,11 +12,11 @@ public sealed class AppLauf
     public static readonly Regex Platz = new(@"\{([a-z][a-z0-9_]*(?:\.[a-z0-9]+)?)\}", RegexOptions.CultureInvariant);
     static readonly Regex ZahlForm = new(@"^(-?)([0-9]{1,9})(?:[.,]([0-9]{1,2}))?\z", RegexOptions.CultureInvariant);
     static readonly Regex AdressForm = new(@"^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?([/?#][!#-&(-;=?-\[\]_a-z~]*)?\z", RegexOptions.CultureInvariant);
-    const long Grenze = 99_999_999_999;
+    const long Grenze = 99_999_999_999; const int MaxArbeit = 2_000_000;
     const string KeineZahl = "Bitte eine Zahl eintragen, zum Beispiel 12,50.", Leer = "Bitte zuerst ausfüllen.";
 
     readonly AppPlan _p; readonly Func<string, string> _uhr; readonly List<string> _weg = [];
-    Zeile? _zeile; List<Zeile>? _liste;
+    Zeile? _zeile; List<Zeile>? _liste; int _ab, _arbeit; bool _auf;
     public Dictionary<string, string> Werte { get; } = [];
     public Dictionary<string, List<Zeile>> Listen { get; } = [];
     public string Seite { get; private set; }
@@ -32,13 +32,16 @@ public sealed class AppLauf
         foreach (var l in plan.Listen) Listen[l.Id] = [.. l.Start.Select(z => new Zeile { F = [.. z] })];
         Seite = plan.Seiten[0].Id;
     }
-    public void Starten() { Ereignis("start", "", -1); Ereignis("seite", Seite, -1); }
-    public void Tippen(string teil) => Ereignis("tippen", teil, -1);
-    public void ZeileTippen(string teil, int zeile) => Ereignis("zeile", teil, zeile);
-    public void Eingabe(string wert, string text) { if (Setze(wert, text)) Ereignis("aendert", wert, -1); }
-    public void Zurueck() { if (Heim()) Ereignis("seite", Seite, -1); }
+    /// <summary>T-0825k: Je Bedienung bleiben höchstens die letzten zehn Wirkungen, es öffnet sich höchstens eine Adresse, und die Rechenarbeit ist begrenzt.</summary>
+    void Beginn() { _ab = Wirkung.Count; _arbeit = 0; _auf = false; }
+    void Wirke(string w) { if (w.StartsWith("oeffnen:", StringComparison.Ordinal)) { if (_auf) return; _auf = true; } if (Wirkung.Count - _ab >= 10) Wirkung.RemoveAt(Wirkung.FindIndex(_ab, x => !x.StartsWith("oeffnen:", StringComparison.Ordinal))); Wirkung.Add(w); }
+    public void Starten() { Beginn(); Ereignis("start", "", -1); Ereignis("seite", Seite, -1); }
+    public void Tippen(string teil) { Beginn(); Ereignis("tippen", teil, -1); }
+    public void ZeileTippen(string teil, int zeile) { Beginn(); Ereignis("zeile", teil, zeile); }
+    public void Eingabe(string wert, string text) { Beginn(); if (Setze(wert, text)) Ereignis("aendert", wert, -1); }
+    public void Zurueck() { Beginn(); if (Heim()) Ereignis("seite", Seite, -1); }
     /// <summary>Holt vergangene Sekunden nach, höchstens einen Tag.</summary>
-    public void Takt(long sekunden) { for (var i = 0L; i < Math.Min(sekunden, 86_400) && Timer; i++) Ereignis("takt", "", -1); }
+    public void Takt(long sekunden) { Beginn(); for (var i = 0L; i < Math.Min(sekunden, 86_400) && Timer; i++) Ereignis("takt", "", -1); }
 
     // ---------------- Zahlen und Texte ----------------
 
@@ -59,11 +62,12 @@ public sealed class AppLauf
 
     string? Wert(string key)
     {
+        _arbeit++;
         if (key is "heute" or "uhrzeit") return _uhr(key);
         var i = key.IndexOf('.'); var vorn = i < 0 ? key : key[..i]; var hinten = i < 0 ? "" : key[(i + 1)..];
         if (vorn == "zeile") return hinten is not ("1" or "2" or "3" or "4") ? null : _zeile is { } z && hinten[0] - '1' < z.F.Length ? z.F[hinten[0] - '1'] : "";
         if (Werte.TryGetValue(vorn, out var w)) return hinten switch { "" => w, "zeit" => Zahl(w) is { } a ? Zeit(a) : w, "geld" => Zahl(w) is { } b ? Geld(b) : w, _ => null };
-        if (!Listen.TryGetValue(vorn, out var l)) return null;
+        if (!Listen.TryGetValue(vorn, out var l)) return null; _arbeit += l.Count;
         if (hinten == "anzahl") return "" + l.Count;
         if (hinten == "offen") return "" + l.Count(x => !x.H);
         if (hinten is not ("summe1" or "summe2" or "summe3" or "summe4")) return null;
@@ -83,10 +87,10 @@ public sealed class AppLauf
     // ---------------- Regeln ----------------
 
     bool Setze(string id, string text) { text = Kurz(text); if (Werte[id] == text) return false; Werte[id] = text; return true; }
-    bool Halt(string meldung) { Wirkung.Add("meldung:" + meldung); return false; }
+    bool Halt(string meldung) { Wirke("meldung:" + meldung); return false; }
     void Verloren() { if (_zeile is not null && !_liste!.Contains(_zeile)) _zeile = null; }
     void Spalten(string[] f, string text) { var teile = text.Split('|'); for (var i = 0; i < f.Length; i++) f[i] = i < teile.Length ? Kurz(Fuelle(teile[i]).Trim(' ')) : ""; }
-    bool Heim() { if (_weg.Count == 0) { Wirkung.Add("ende"); return false; } Seite = _weg[^1]; _weg.RemoveAt(_weg.Count - 1); return true; }
+    bool Heim() { if (_weg.Count == 0) { Wirke("ende"); return false; } Seite = _weg[^1]; _weg.RemoveAt(_weg.Count - 1); return true; }
 
     /// <summary>Erst alle Bedingungen prüfen, dann alle passenden Regeln von oben nach unten ausführen. Geänderte Werte lösen danach „Wert ändert sich“ aus.</summary>
     void Ereignis(string wenn, string ziel, int zeile)
@@ -95,11 +99,13 @@ public sealed class AppLauf
         var offen = new Queue<(string Wenn, string Ziel)>(); offen.Enqueue((wenn, ziel)); var schritte = 0;
         while (offen.Count > 0)
         {
-            if (++schritte > 50) { Halt("Die Regeln drehen sich im Kreis."); return; }
+            if (++schritte > 50) { Kreis(wenn); return; }
             var e = offen.Dequeue();
-            foreach (var r in _p.Regeln.Where(r => r.Wenn == e.Wenn && r.Ziel == e.Ziel && Falls(r)).ToList()) foreach (var t in r.Dann) if (!Tue(t, offen)) return;
+            foreach (var r in _p.Regeln.Where(r => r.Wenn == e.Wenn && r.Ziel == e.Ziel && Falls(r)).ToList()) foreach (var t in r.Dann) { if (++_arbeit > MaxArbeit) { Kreis(wenn); return; } if (!Tue(t, offen)) return; }
         }
     }
+    /// <summary>Ein Timer, dessen Regeln sich im Kreis drehen, hört auf, sonst kommt die Meldung jede Sekunde wieder.</summary>
+    void Kreis(string wenn) { if (wenn == "takt") Timer = false; Halt("Die Regeln drehen sich im Kreis."); }
 
     bool Tue(AppTat t, Queue<(string, string)> offen)
     {
@@ -129,13 +135,13 @@ public sealed class AppLauf
                 return true;
             case "seite": if (t.Ziel == Seite) return true; _weg.Add(Seite); if (_weg.Count > 20) _weg.RemoveAt(0); Seite = t.Ziel; offen.Enqueue(("seite", Seite)); return true;
             case "zurueck": if (Heim()) offen.Enqueue(("seite", Seite)); return true;
-            case "meldung": Wirkung.Add("meldung:" + Fuelle(t.Text)); return true;
+            case "meldung": Wirke("meldung:" + Kurz(Fuelle(t.Text))); return true;
             case "timer_start": Timer = true; return true;
             case "timer_stop": Timer = false; return true;
-            case "vibrieren": Wirkung.Add("vibrieren"); return true;
+            case "vibrieren": Wirke("vibrieren"); return true;
             default:
                 var u = Fuelle(t.Text); if (!AdresseGut(u)) return Halt("Diese Adresse lässt sich nicht öffnen. Sie muss mit https:// anfangen.");
-                Wirkung.Add("oeffnen:" + u); return true;
+                Wirke("oeffnen:" + u); return true;
         }
     }
 

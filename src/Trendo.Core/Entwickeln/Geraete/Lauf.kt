@@ -18,6 +18,9 @@ class Lauf(private val p: Plan, private val uhr: (String) -> String) {
     private val weg = ArrayList<String>()
     private var zeile: Zeile? = null
     private var liste: MutableList<Zeile>? = null
+    private var ab = 0
+    private var arbeit = 0
+    private var auf = false
     val werte = HashMap<String, String>()
     val listen = HashMap<String, MutableList<Zeile>>()
     var seite = p.seiten[0].id
@@ -33,19 +36,24 @@ class Lauf(private val p: Plan, private val uhr: (String) -> String) {
         for (l in p.listen) listen[l.id] = l.start.mapTo(ArrayList()) { Zeile(it) }
     }
 
-    fun starten() { ereignis("start", "", -1); ereignis("seite", seite, -1) }
-    fun tippen(teil: String) = ereignis("tippen", teil, -1)
-    fun zeileTippen(teil: String, nr: Int) = ereignis("zeile", teil, nr)
-    fun eingabe(wert: String, text: String) { if (setze(wert, text)) ereignis("aendert", wert, -1) }
-    fun zurueck() { if (heim()) ereignis("seite", seite, -1) }
+    /** Je Bedienung bleiben höchstens die letzten zehn Wirkungen, es öffnet sich höchstens eine Adresse, und die Rechenarbeit ist begrenzt. */
+    private fun beginn() { ab = wirkung.size; arbeit = 0; auf = false }
+    private fun wirke(w: String) { if (w.startsWith("oeffnen:")) { if (auf) return; auf = true }; if (wirkung.size - ab >= 10) wirkung.removeAt(if (wirkung[ab].startsWith("oeffnen:")) ab + 1 else ab); wirkung.add(w) }
+    fun starten() { beginn(); ereignis("start", "", -1); ereignis("seite", seite, -1) }
+    fun tippen(teil: String) { beginn(); ereignis("tippen", teil, -1) }
+    fun zeileTippen(teil: String, nr: Int) { beginn(); ereignis("zeile", teil, nr) }
+    fun eingabe(wert: String, text: String) { beginn(); if (setze(wert, text)) ereignis("aendert", wert, -1) }
+    fun zurueck() { beginn(); if (heim()) ereignis("seite", seite, -1) }
 
     /** Holt vergangene Sekunden nach, höchstens einen Tag. */
     fun takt(sekunden: Long) {
+        beginn()
         var i = 0L
         while (i < minOf(sekunden, 86_400L) && timer) { ereignis("takt", "", -1); i++ }
     }
 
     private fun wert(key: String): String? {
+        arbeit++
         if (key == "heute" || key == "uhrzeit") return uhr(key)
         val vorn = key.substringBefore('.')
         val hinten = key.substringAfter('.', "")
@@ -59,6 +67,7 @@ class Lauf(private val p: Plan, private val uhr: (String) -> String) {
             }
         }
         val l = listen[vorn] ?: return null
+        arbeit += l.size
         if (hinten == "anzahl") return "" + l.size
         if (hinten == "offen") return "" + l.count { !it.h }
         if (hinten.length != 6 || !hinten.startsWith("summe") || hinten[5] !in '1'..'4') return null
@@ -88,8 +97,8 @@ class Lauf(private val p: Plan, private val uhr: (String) -> String) {
     }
 
     private fun setze(id: String, neu: String): Boolean { val t = kurz(neu); if (werte[id] == t) return false; werte[id] = t; return true }
-    private fun halt(meldung: String): Boolean { wirkung.add("meldung:$meldung"); return false }
-    private fun heim(): Boolean { if (weg.isEmpty()) { wirkung.add("ende"); return false }; seite = weg.removeAt(weg.size - 1); return true }
+    private fun halt(meldung: String): Boolean { wirke("meldung:$meldung"); return false }
+    private fun heim(): Boolean { if (weg.isEmpty()) { wirke("ende"); return false }; seite = weg.removeAt(weg.size - 1); return true }
     private fun verloren() { val z = zeile; if (z != null && liste?.contains(z) != true) zeile = null }
     private fun spalten(anzahl: Int, text: String): List<String> { val t = text.split('|'); return List(anzahl) { i -> if (i < t.size) kurz(fuelle(t[i]).trim(' ')) else "" } }
 
@@ -104,11 +113,15 @@ class Lauf(private val p: Plan, private val uhr: (String) -> String) {
         offen.addLast(wenn to ziel)
         var schritte = 0
         while (offen.isNotEmpty()) {
-            if (++schritte > 50) { halt("Die Regeln drehen sich im Kreis."); return }
+            if (++schritte > 50) { kreis(wenn); return }
             val (w, z) = offen.removeFirst()
-            for (r in p.regeln.filter { it.wenn == w && it.ziel == z && falls(it.falls) }) for (t in r.dann) if (!tue(t, offen)) return
+            for (r in p.regeln.filter { it.wenn == w && it.ziel == z && falls(it.falls) }) for (t in r.dann) {
+                if (++arbeit > 2_000_000) { kreis(wenn); return }
+                if (!tue(t, offen)) return
+            }
         }
     }
+    private fun kreis(wenn: String) { if (wenn == "takt") timer = false; halt("Die Regeln drehen sich im Kreis.") }
 
     private fun tue(t: Tat, offen: ArrayDeque<Pair<String, String>>): Boolean {
         when (t.was) {
@@ -149,11 +162,11 @@ class Lauf(private val p: Plan, private val uhr: (String) -> String) {
             }
             "seite" -> if (t.ziel != seite) { weg.add(seite); if (weg.size > 20) weg.removeAt(0); seite = t.ziel; offen.addLast("seite" to seite) }
             "zurueck" -> if (heim()) offen.addLast("seite" to seite)
-            "meldung" -> wirkung.add("meldung:" + fuelle(t.text))
+            "meldung" -> wirke("meldung:" + kurz(fuelle(t.text)))
             "timer_start" -> timer = true
             "timer_stop" -> timer = false
-            "vibrieren" -> wirkung.add("vibrieren")
-            else -> { val u = fuelle(t.text); if (!adresseGut(u)) return halt("Diese Adresse lässt sich nicht öffnen. Sie muss mit https:// anfangen."); wirkung.add("oeffnen:$u") }
+            "vibrieren" -> wirke("vibrieren")
+            else -> { val u = fuelle(t.text); if (!adresseGut(u)) return halt("Diese Adresse lässt sich nicht öffnen. Sie muss mit https:// anfangen."); wirke("oeffnen:$u") }
         }
         return true
     }

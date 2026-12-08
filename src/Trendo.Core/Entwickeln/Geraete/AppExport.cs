@@ -10,6 +10,8 @@ namespace Trendo.Core.Entwickeln.Geraete;
 /// <summary>T-0825b: macht aus einem <see cref="AppPlan"/> ein vollständiges Kotlin-Projekt und eine Web-App, die ohne Internet läuft. Versionen geprüft am 08.12.2026 (developer.android.com, gradle.org).</summary>
 public static class AppExport
 {
+    /// <summary>Wahr, wenn der Gradle-Starter diese Fassung ganz geladen und entpackt hat. Erst danach legt er die Datei „….zip.ok“ an.</summary>
+    public static bool GradleDa(string heim) { try { var o = Path.Combine(heim, "wrapper", "dists", $"gradle-{Gradle}-bin"); return Directory.Exists(o) && Directory.EnumerateDirectories(o).Any(h => File.Exists(Path.Combine(h, $"gradle-{Gradle}-bin.zip.ok"))); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; } }
     public const string Agp = "9.5.3", Gradle = "9.6.0", GradleSumme = "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01", WrapperSumme = "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7";
     public const int MinSdk = 26, Sdk = 36;
 
@@ -240,6 +242,8 @@ public static class AppExport
 
             - **Am PC:** Ordner in Android Studio öffnen und „Run“ drücken. Oder im Ordner `gradlew.bat assembleDebug` (Windows) beziehungsweise `sh gradlew assembleDebug` starten. Nötig sind Java 17 oder neuer und das Android-SDK {Sdk}.
             - **Ohne Android-SDK:** Lade das Projekt in ein eigenes GitHub-Repository. Unter „Actions“ baut der Ablauf „Android“ die App und legt die Test-APK als Download ab.
+
+            **Neue Test-APK über die alte:** Jeder PC und jeder Lauf bei GitHub unterschreibt Test-APKs mit einem eigenen Testschlüssel. Android ersetzt eine App nur, wenn der Schlüssel gleich ist. Meldet das Gerät „App nicht installiert“, musst du die alte Fassung zuerst deinstallieren. Dabei gehen die in der App gespeicherten Daten verloren. Baue Test-APKs darum immer am selben PC. Für echte Nutzer unterschreibst du in Android Studio mit deinem eigenen Schlüssel und hebst ihn gut auf. Er gehört nicht in dieses Projekt.
 
             Beim ersten Bau lädt Gradle {Gradle} sich selbst und das Android-Gradle-Plugin {Agp} von gradle.org und Google. Die Prüfsumme von Gradle steht in `gradle/wrapper/gradle-wrapper.properties`.
 

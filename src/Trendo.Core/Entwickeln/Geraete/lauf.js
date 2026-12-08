@@ -2,17 +2,20 @@
 "use strict";
 class AppLauf {
   constructor(plan, uhr) {
-    this.p = plan; this.uhr = uhr; this.weg = []; this.zeile = null; this.liste = null; this.werte = new Map(); this.listen = new Map(); this.timer = false; this.wirkung = [];
+    this.p = plan; this.uhr = uhr; this.weg = []; this.zeile = null; this.liste = null; this.werte = new Map(); this.listen = new Map(); this.timer = false; this.wirkung = []; this.ab = 0; this.arbeit = 0; this.auf = false;
     for (const w of plan.werte) this.werte.set(w.id, w.start);
     for (const l of plan.listen) this.listen.set(l.id, l.start.map(f => ({ f: [...f], h: false })));
     this.seite = plan.seiten[0].id;
   }
-  starten() { this.ereignis("start", "", -1); this.ereignis("seite", this.seite, -1); }
-  tippen(teil) { this.ereignis("tippen", teil, -1); }
-  zeileTippen(teil, nr) { this.ereignis("zeile", teil, nr); }
-  eingabe(wert, text) { if (this.setze(wert, text)) this.ereignis("aendert", wert, -1); }
-  zurueck() { if (this.heim()) this.ereignis("seite", this.seite, -1); }
-  takt(sekunden) { for (let i = 0; i < Math.min(sekunden, 86400) && this.timer; i++) this.ereignis("takt", "", -1); }
+  // Je Bedienung bleiben höchstens die letzten zehn Wirkungen, es öffnet sich höchstens eine Adresse, und die Rechenarbeit ist begrenzt.
+  beginn() { this.ab = this.wirkung.length; this.arbeit = 0; this.auf = false; }
+  wirke(w) { if (w.startsWith("oeffnen:")) { if (this.auf) return; this.auf = true; } if (this.wirkung.length - this.ab >= 10) this.wirkung.splice(this.wirkung.findIndex((x, i) => i >= this.ab && !x.startsWith("oeffnen:")), 1); this.wirkung.push(w); }
+  starten() { this.beginn(); this.ereignis("start", "", -1); this.ereignis("seite", this.seite, -1); }
+  tippen(teil) { this.beginn(); this.ereignis("tippen", teil, -1); }
+  zeileTippen(teil, nr) { this.beginn(); this.ereignis("zeile", teil, nr); }
+  eingabe(wert, text) { this.beginn(); if (this.setze(wert, text)) this.ereignis("aendert", wert, -1); }
+  zurueck() { this.beginn(); if (this.heim()) this.ereignis("seite", this.seite, -1); }
+  takt(sekunden) { this.beginn(); for (let i = 0; i < Math.min(sekunden, 86400) && this.timer; i++) this.ereignis("takt", "", -1); }
 
   static zahl(t) {
     const m = /^(-?)([0-9]{1,9})(?:[.,]([0-9]{1,2}))?$/.exec(t.replace(/^ +| +$/g, "")); if (!m) return null;
@@ -27,6 +30,7 @@ class AppLauf {
   static kurz(t) { if (t.length <= 500) return t; t = t.slice(0, 500); const c = t.charCodeAt(499); return c >= 0xd800 && c <= 0xdbff ? t.slice(0, 499) : t; }
 
   wert(key) {
+    this.arbeit++;
     if (key === "heute" || key === "uhrzeit") return this.uhr(key);
     const i = key.indexOf("."), vorn = i < 0 ? key : key.slice(0, i), hinten = i < 0 ? "" : key.slice(i + 1);
     if (vorn === "zeile") return /^[1-4]$/.test(hinten) ? (this.zeile && this.zeile.f[hinten - 1]) ?? "" : null;
@@ -34,7 +38,7 @@ class AppLauf {
       const w = this.werte.get(vorn); if (hinten === "") return w; if (hinten !== "zeit" && hinten !== "geld") return null;
       const n = AppLauf.zahl(w); return n === null ? w : hinten === "zeit" ? AppLauf.zeit(n) : AppLauf.geld(n);
     }
-    const l = this.listen.get(vorn); if (!l) return null;
+    const l = this.listen.get(vorn); if (!l) return null; this.arbeit += l.length;
     if (hinten === "anzahl") return "" + l.length;
     if (hinten === "offen") return "" + l.filter(x => !x.h).length;
     if (!/^summe[1-4]$/.test(hinten)) return null;
@@ -56,8 +60,8 @@ class AppLauf {
   }
 
   setze(id, text) { text = AppLauf.kurz(text); if (this.werte.get(id) === text) return false; this.werte.set(id, text); return true; }
-  halt(meldung) { this.wirkung.push("meldung:" + meldung); return false; }
-  heim() { if (this.weg.length === 0) { this.wirkung.push("ende"); return false; } this.seite = this.weg.pop(); return true; }
+  halt(meldung) { this.wirke("meldung:" + meldung); return false; }
+  heim() { if (this.weg.length === 0) { this.wirke("ende"); return false; } this.seite = this.weg.pop(); return true; }
   verloren() { if (this.zeile && !this.liste.includes(this.zeile)) this.zeile = null; }
   spalten(anzahl, text) { const t = text.split("|"); return Array.from({ length: anzahl }, (_, i) => i < t.length ? AppLauf.kurz(this.fuelle(t[i]).replace(/^ +| +$/g, "")) : ""); }
   teil(id) { for (const s of this.p.seiten) for (const t of s.teile) if (t.id === id) return t; return null; }
@@ -66,11 +70,12 @@ class AppLauf {
     if (wenn === "zeile") { const l = this.listen.get(this.teil(ziel).ziel); if (nr < 0 || nr >= l.length) return; this.liste = l; this.zeile = l[nr]; }
     const offen = [[wenn, ziel]]; let schritte = 0;
     while (offen.length > 0) {
-      if (++schritte > 50) { this.halt("Die Regeln drehen sich im Kreis."); return; }
+      if (++schritte > 50) { this.kreis(wenn); return; }
       const [w, z] = offen.shift();
-      for (const r of this.p.regeln.filter(r => r.wenn === w && r.ziel === z && this.falls(r))) for (const t of r.dann) if (!this.tue(t, offen)) return;
+      for (const r of this.p.regeln.filter(r => r.wenn === w && r.ziel === z && this.falls(r))) for (const t of r.dann) { if (++this.arbeit > 2000000) { this.kreis(wenn); return; } if (!this.tue(t, offen)) return; }
     }
   }
+  kreis(wenn) { if (wenn === "takt") this.timer = false; this.halt("Die Regeln drehen sich im Kreis."); }
   tue(t, offen) {
     const keineZahl = "Bitte eine Zahl eintragen, zum Beispiel 12,50.", leer = "Bitte zuerst ausfüllen.";
     switch (t.was) {
@@ -102,11 +107,11 @@ class AppLauf {
       }
       case "seite": if (t.ziel === this.seite) return true; this.weg.push(this.seite); if (this.weg.length > 20) this.weg.shift(); this.seite = t.ziel; offen.push(["seite", this.seite]); return true;
       case "zurueck": if (this.heim()) offen.push(["seite", this.seite]); return true;
-      case "meldung": this.wirkung.push("meldung:" + this.fuelle(t.text)); return true;
+      case "meldung": this.wirke("meldung:" + AppLauf.kurz(this.fuelle(t.text))); return true;
       case "timer_start": this.timer = true; return true;
       case "timer_stop": this.timer = false; return true;
-      case "vibrieren": this.wirkung.push("vibrieren"); return true;
-      default: { const u = this.fuelle(t.text); if (!AppLauf.adresseGut(u)) return this.halt("Diese Adresse lässt sich nicht öffnen. Sie muss mit https:// anfangen."); this.wirkung.push("oeffnen:" + u); return true; }
+      case "vibrieren": this.wirke("vibrieren"); return true;
+      default: { const u = this.fuelle(t.text); if (!AppLauf.adresseGut(u)) return this.halt("Diese Adresse lässt sich nicht öffnen. Sie muss mit https:// anfangen."); this.wirke("oeffnen:" + u); return true; }
     }
   }
 

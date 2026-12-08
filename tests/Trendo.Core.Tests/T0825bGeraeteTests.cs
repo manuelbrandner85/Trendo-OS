@@ -122,7 +122,7 @@ public sealed class T0825bGeraeteTests
     public void Web_App_verhaelt_sich_wie_das_Studio()
     {
         if (Cli.Find("node") is not { } node) { Ueberspringen.Weil("Node ist auf diesem PC nicht da."); return; }
-        var faelle = AppVorlagen.Alle.Select(v => AppVorlagen.Neu(v.Id, "k")).Concat(Enumerable.Range(0, 300).Select(i => Zufall(i))).Select((p, i) => { var (f, s) = AppExport.Probe(p, i, 80); return (JsonNode)new JsonObject { ["plan"] = AppExport.WebPlan(p), ["folge"] = f, ["soll"] = s }; }).ToArray();
+        var faelle = AppVorlagen.Alle.Select(v => AppVorlagen.Neu(v.Id, "k")).Concat(Enumerable.Range(0, 300).Select(i => Zufall(i))).Concat(T0825kGeraeteTests.Plaene()).Select((p, i) => { var (f, s) = AppExport.Probe(p, i, 80); return (JsonNode)new JsonObject { ["plan"] = AppExport.WebPlan(p), ["folge"] = f, ["soll"] = s }; }).ToArray();
         using var temp = TempDir.Create("trendo-ui-"); var dir = temp.Path;
         try
         {
@@ -182,6 +182,6 @@ public sealed class T0825bGeraeteTests
     public void Kotlin_Projekte_ablegen()
     {
         if (Environment.GetEnvironmentVariable("TRENDO_T0825B_AUS") is not { Length: > 0 } aus) { Ueberspringen.Weil("Nur für den echten Bau."); return; }
-        foreach (var (name, p) in AppVorlagen.Alle.Select(v => (v.Id, AppVorlagen.Neu(v.Id, "k"))).Append(("zufall", Zufall(5)))) foreach (var (datei, inhalt) in AppExport.Kotlin(p)) { var f = Path.Combine(aus, name, datei); Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllBytes(f, inhalt); }
+        foreach (var (name, p) in AppVorlagen.Alle.Select(v => (v.Id, AppVorlagen.Neu(v.Id, "k"))).Append(("zufall", Zufall(5))).Concat(T0825kGeraeteTests.Plaene().Select((p, i) => ("grenze" + i, p)))) foreach (var (datei, inhalt) in AppExport.Kotlin(p)) { var f = Path.Combine(aus, name, datei); Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllBytes(f, inhalt); }
     }
 }
