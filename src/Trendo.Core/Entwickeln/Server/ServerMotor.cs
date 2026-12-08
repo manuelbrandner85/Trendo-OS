@@ -13,15 +13,22 @@ public sealed record SvLast(string Behaelter, string Cpu, string Ram, string Ram
 public sealed record SvMotorDa(string Programm, string[] Davor, string Name);
 
 /// <summary>T-0825c: Docker oder Podman bedienen. Immer mit Argumentliste, nie über eine Shell. Geheime Werte gehen nur als Umgebung an den Prozess, nie in eine Datei oder Befehlszeile.</summary>
-public sealed class ServerMotor(SvMotorDa motor, string ordner, string projekt, IReadOnlyDictionary<string, string> geheim)
+public sealed class ServerMotor(SvMotorDa motor, string ordner, string projekt, IReadOnlyDictionary<string, string> geheim, IReadOnlyCollection<string>? vomPc = null)
 {
+    /// <summary>Docker bekommt nur diese Umgebung: nötige Systemwerte, von der Person bestätigte Werte dieses PCs und die Geheimnisse.</summary>
+    readonly Dictionary<string, string> _umgebung = Umgebung(geheim, vomPc ?? []);
+    static Dictionary<string, string> Umgebung(IReadOnlyDictionary<string, string> geheim, IReadOnlyCollection<string> vomPc)
+    {
+        if (geheim.Keys.FirstOrDefault(k => !ServerGeheim.Erlaubt(k)) is { } n) throw new ArgumentException($"„{n}“ steuert Docker oder Windows selbst und kann kein geheimer Wert sein."); var r = new Dictionary<string, string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+        foreach (var k in ServerGeheim.Systemwerte.Concat(ServerGeheim.Systemwerte.Where(x => x.EndsWith("_PROXY", StringComparison.Ordinal)).Select(x => x.ToLowerInvariant())).Concat(vomPc)) if (Environment.GetEnvironmentVariable(k) is { } w) r[k] = w; foreach (var (k, w) in geheim) r[k] = w; return r;
+    }
     public const string Merker = ".trendo-server.json";
     public static SvMotorDa? Suchen() => Cli.Find("docker") is { } d ? new(d, [], "Docker") : Cli.Find("podman") is { } p ? new(p, [], "Podman") : null;
 
     string[] Compose(params string[] a) => [.. motor.Davor, "compose", "-p", projekt, "-f", Path.Combine(ordner, "compose.yaml"), .. a];
     async Task<string> Lauf(IEnumerable<string> args, CancellationToken ct, Action<string>? zeile = null, int ms = 120_000, int grenze = 400_000)
     {
-        var aus = new StringBuilder(); void Z(string s) { s = ServerGeheim.Schwaerzen(s, geheim.Values); lock (aus) if (aus.Length < grenze) aus.Append(s).Append('\n'); zeile?.Invoke(s); } var r = await Cli.RunStreamAsync(motor.Programm, args, ordner, Z, ct, ms, env: geheim.ToDictionary(), encoding: Encoding.UTF8); ct.ThrowIfCancellationRequested();
+        var aus = new StringBuilder(); void Z(string s) { s = ServerGeheim.Schwaerzen(s, geheim.Values); lock (aus) if (aus.Length < grenze) aus.Append(s).Append('\n'); zeile?.Invoke(s); } var r = await Cli.RunStreamAsync(motor.Programm, args, ordner, Z, ct, ms, env: _umgebung, encoding: Encoding.UTF8, nurDieseUmgebung: true); ct.ThrowIfCancellationRequested();
         if (r.Exit != 0) throw new InvalidOperationException(Fehler(motor.Name, ServerGeheim.Schwaerzen(r.Out + (char)10 + r.Err, geheim.Values), r.Exit)); return aus.ToString();
     }
     /// <summary>Übersetzt die häufigen Fehler in einen verständlichen nächsten Schritt.</summary>

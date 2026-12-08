@@ -88,6 +88,7 @@ public partial class MainWindow
         InitServer(); // T-0825c: Entwickeln – Server & Container
         InitSpielserver(); // T-0825c: Entwickeln – Spiele-Server & Bestenlisten
         InitChatbot(); // T-0825c: Entwickeln – Chatbots bauen
+        InitDoku(); // T-0825c: Entwickeln – Dokumentation schreiben
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

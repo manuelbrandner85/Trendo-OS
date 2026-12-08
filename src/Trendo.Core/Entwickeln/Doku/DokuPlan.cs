@@ -26,7 +26,7 @@ public sealed record DkFund(bool Schwer, string Seite, string Text);
 public static partial class DokuPlan
 {
     public static readonly (string Id, string Name)[] Ansichten = [("schreiben", "Schreiben"), ("pruefung", "Prüfung"), ("versionen", "Versionen"), ("bilder", "Bilder und Aussehen")];
-    public const long MaxBilder = 12_000_000;
+    public const long MaxBilder = 6_000_000;
     [GeneratedRegex(@"\A[a-z0-9]{1,20}\z")] private static partial Regex Kurz();
     [GeneratedRegex(@"\A#[0-9A-Fa-f]{6}\z")] private static partial Regex Farbwert();
     [GeneratedRegex(@"\A[0-9A-Za-zäöüÄÖÜß][0-9A-Za-zäöüÄÖÜß ._\-]{0,29}\z")] private static partial Regex VersionName();
@@ -49,11 +49,13 @@ public static partial class DokuPlan
         if (b.V != 1) return "Diese Datei stammt aus einer anderen Version."; if (b.Bilder is null || b.Versionen is null || b.Bilder.Any(x => x?.Daten is null) || b.Versionen.Any(x => x is null)) return "Im Dokument fehlen Angaben.";
         if (!T(b.Name, 80) || b.Name.Trim().Length == 0) return "Die Dokumentation braucht einen Namen mit höchstens 80 Zeichen."; if (b.Version is null || !VersionName().IsMatch(b.Version)) return "Die Version besteht aus Buchstaben, Ziffern, Punkt und Bindestrich, zum Beispiel 1.0."; if (b.Farbe is null || !Farbwert().IsMatch(b.Farbe)) return "Die Farbe steht so: #8A6A12"; if (!T(b.Notiz, 20_000) || b.Aktiv is null || Ansichten.All(a => a.Id != b.Ansicht)) return "Ein Feld im Dokument ist ungültig."; if (Seiten(b.Seiten) is { } p) return p;
         if (b.Versionen.Count > 12) return "Mehr als 12 alte Versionen gehen nicht."; foreach (var v in b.Versionen) { if (v.Name is null || !VersionName().IsMatch(v.Name) || !T(v.Datum, 20)) return "Eine alte Version hat keinen gültigen Namen."; if (Seiten(v.Seiten) is { } q) return q; } if (b.Versionen.Select(v => Slug(v.Name)).Distinct().Count() != b.Versionen.Count) return "Zwei alte Versionen heißen gleich.";
-        if (b.Bilder.Count > 300 || b.Bilder.Sum(x => (long)x.Daten.Length) > MaxBilder / 3 * 4 + 1200) return "Die Bilder sind zusammen größer als 12 MB."; if (b.Bilder.Select(x => x.Datei?.ToLowerInvariant()).Distinct().Count() != b.Bilder.Count) return "Zwei Bilder heißen gleich."; foreach (var x in b.Bilder) if (!Pfad(x.Datei) || !BildOk(x.Datei, x.Daten)) return "Ein Bild ist nicht lesbar. Erlaubt sind PNG, JPG, GIF und WebP."; return null;
+        if (b.Bilder.Count > 300 || b.Bilder.Sum(x => (long)x.Daten.Length) > MaxBilder / 3 * 4 + 1200) return "Die Bilder sind zusammen größer als 6 MB."; if (b.Bilder.Select(x => x.Datei?.ToLowerInvariant()).Distinct().Count() != b.Bilder.Count) return "Zwei Bilder heißen gleich."; foreach (var x in b.Bilder) if (!Pfad(x.Datei) || !BildOk(x.Datei, x.Daten)) return "Ein Bild ist nicht lesbar. Erlaubt sind PNG, JPG, GIF und WebP."; return null;
     }
     /// <summary>Endung und Anfang der Datei passen zusammen. SVG ist nicht dabei, weil darin Code stecken kann.</summary>
     static bool BildOk(string datei, string daten) { Span<byte> k = stackalloc byte[12]; if (daten.Length < 16 || daten.Length % 4 != 0 || !Convert.TryFromBase64Chars(daten.AsSpan(0, 16), k, out _)) return false; return BildArt(k) is { } a && Path.GetExtension(datei).ToLowerInvariant() is var e && (e == a || e == ".jpeg" && a == ".jpg") && daten.AsSpan().TrimEnd('=').IndexOfAnyExcept(B64) < 0; }
     static readonly System.Buffers.SearchValues<char> B64 = System.Buffers.SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
+    /// <summary>Höchstens 40 Millionen Bildpunkte. Die Größe steht im Dateikopf, vor dem Entpacken.</summary>
+    public static bool BildZeigbar(byte[] d) { var (w, h) = d.Length < 30 ? (0, 0) : d[0] == 'G' ? (d[6] | d[7] << 8, d[8] | d[9] << 8) : d[0] != 'R' ? XrPlus.ImageSize(d) : d[15] switch { (byte)'X' => (1 + (d[24] | d[25] << 8 | d[26] << 16), 1 + (d[27] | d[28] << 8 | d[29] << 16)), (byte)'L' => (1 + ((d[21] | d[22] << 8) & 0x3FFF), 1 + ((d[22] >> 6 | d[23] << 2 | d[24] << 10) & 0x3FFF)), _ => ((d[26] | d[27] << 8) & 0x3FFF, (d[28] | d[29] << 8) & 0x3FFF) }; return w > 0 && h > 0 && (long)w * h <= 40_000_000; }
     static string? BildArt(ReadOnlySpan<byte> k) => k.Length > 4 && k[0] == 0x89 && k[1..4].SequenceEqual("PNG"u8) ? ".png" : k.Length > 3 && k[0] == 0xFF && k[1] == 0xD8 && k[2] == 0xFF ? ".jpg" : k.StartsWith("GIF8"u8) ? ".gif" : k.Length >= 12 && k.StartsWith("RIFF"u8) && k[8..12].SequenceEqual("WEBP"u8) ? ".webp" : null;
 
     // ---------------- Bauen ----------------

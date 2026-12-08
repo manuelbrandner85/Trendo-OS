@@ -1,0 +1,53 @@
+Gegenprobe 08.12.2026: Maskierung in Chatbot-Seite und Doku sowie die Claude-Sperren beider Studios waren absichtlich ausgebaut, danach wiederhergestellt.
+0 Fehler
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   9
+  Stapelverfolgung:
+  Fehler T-0825c Doku: Fremdes HTML und gefährliche Verweise bleiben wirkungsloser Text(md: "[x](javascript:alert(1))") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   8
+  Stapelverfolgung:
+  Fehler T-0825c Doku: Fremdes HTML und gefährliche Verweise bleiben wirkungsloser Text(md: "# <svg onload=alert(1)>") [2 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   7
+  Stapelverfolgung:
+[xUnit.net 00:00:03.14]     T-0825c Doku: Überschriften, Listen, Tabellen, Hinweise, Code und Auszeichnung werden richtig gelesen [FAIL]
+[xUnit.net 00:00:03.22]     T-0825c Chatbot: Texte mit script, Anführungszeichen, ${} und Emoji können aus der Seite nicht ausbrechen; Notiz und Tests bleiben hier [FAIL]
+  Fehler T-0825c Doku: Überschriften, Listen, Tabellen, Hinweise, Code und Auszeichnung werden richtig gelesen [2 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Sub-string not found
+String:    "<h1 id="titel">Titel</h1>\n<p>Ein <strong>"···
+Not found: "<code>a&lt;b</code>"
+  Stapelverfolgung:
+  Fehler T-0825c Chatbot: Texte mit script, Anführungszeichen, ${} und Emoji können aus der Seite nicht ausbrechen; Notiz und Tests bleiben hier [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   5
+  Stapelverfolgung:
+[xUnit.net 00:00:03.28]     T-0825c Doku: Aus C#, Python und JavaScript entstehen nur öffentliche Funktionen mit ihrem Kommentar; Text und Kommentare täuschen nichts vor [FAIL]
+  Fehler T-0825c Doku: Aus C#, Python und JavaScript entstehen nur öffentliche Funktionen mit ihrem Kommentar; Text und Kommentare täuschen nichts vor [15 ms]
+  Fehlermeldung:
+   Assert.DoesNotContain() Failure: Sub-string found
+                                 ↓ (pos 147)
+String: ···">')</code></pre>\n<p><script>x</script> [k"···
+Found:  "<script"
+  Stapelverfolgung:
+Fehler!      : Fehler:    13, erfolgreich:    28, übersprungen:     0, gesamt:    41, Dauer: 847 ms - Trendo.Core.Tests.dll (net10.0)
+    T-0825c Doku Gegenprobe: Notiz, Freigabe, Bilder, eingefrorene Versionen und Einlesen bleiben für Claude gesperrt [FAIL]
+      notiz: {"ok":true,"seite":"doku-programm","meldung":"Vorlage \u201EBeispiel: Notizen-App\u201C ge\u00F6ffnet.","dateibaum":null,"status":"4 Seiten \u00B7 Version 1.1"}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825cServerUiTests.cs(47,0): at Trendo.App.Tests.T0825cHilfe.ClaudeGrenzen(String key, String vorlage, ValueTuple`2[] felder, String[] befehle)
+--
+    T-0825c Chatbot Gegenprobe: Notiz, Kontakt, Besucherfragen, Merken und Einlesen bleiben für Claude gesperrt [FAIL]
+      notiz: {"ok":true,"seite":"chatbot-programm","meldung":"Vorlage \u201EBeispiel: Fahrradladen\u201C ge\u00F6ffnet.","dateibaum":null,"status":"8 Schritte \u00B7 3 Wissenstexte"}
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825cServerUiTests.cs(47,0): at Trendo.App.Tests.T0825cHilfe.ClaudeGrenzen(String key, String vorlage, ValueTuple`2[] felder, String[] befehle)
+--
+   Trendo.App.Tests  Total: 16, Errors: 0, Failed: 2, Skipped: 2, Not Run: 0, Time: 26,600s

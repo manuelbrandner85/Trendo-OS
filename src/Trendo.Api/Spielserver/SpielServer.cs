@@ -48,7 +48,7 @@ public sealed class Einstellungen
     public int LaufMinuten { get; set; } = 240;
     /// <summary>Wann Tag und Woche wechseln.</summary>
     public string Zeitzone { get; set; } = "Europe/Berlin";
-    /// <summary>Webseiten, die den Server aus dem Browser nutzen dürfen. Dieser PC und lokale Dateien gehen immer, solange der Server nur lokal lauscht.</summary>
+    /// <summary>Webseiten, die den Server aus dem Browser nutzen dürfen. Seiten von diesem PC (http://127.0.0.1 oder localhost) gehen immer, solange der Server nur lokal lauscht. Als Datei geöffnete Seiten gehen nie: Sie melden sich als „null“, und das kann auch eine fremde Webseite. Leg solche Spiele in den Ordner www.</summary>
     public List<string> Webseiten { get; set; } = [];
     public List<string> GesperrteWoerter { get; set; } = [];
     /// <summary>true nur hinter einem eigenen Webserver, der X-Forwarded-For selbst setzt.</summary>
@@ -64,9 +64,10 @@ public sealed class RegelException(int status, string text) : Exception(text) { 
 /// <summary>Alle Daten im Speicher, jede Änderung sofort als Zeile in journal.jsonl. Löschen schreibt die Datei neu, damit nichts Persönliches liegen bleibt.</summary>
 public sealed class Spielbuch : IDisposable
 {
-    sealed class Person { public string Id = "", Name = "", Schluessel = ""; public bool Gesperrt; public DateTimeOffset Seit; public Dictionary<string, (string Daten, int Nr, DateTimeOffset Zeit)> Staende = []; public Queue<DateTimeOffset> Meldungen = new(); }
+    sealed class Person { public string Id = "", Name = "", Schluessel = ""; public bool Gesperrt; public DateTimeOffset Seit; public Dictionary<string, (string Daten, int Nr, DateTimeOffset Zeit)> Staende = []; public Queue<DateTimeOffset> Meldungen = new(), Sicherungen = new(); }
     sealed class Topf { public readonly Dictionary<string, Wert> Werte = []; public List<(string Id, Wert W)>? Sortiert; public Dictionary<string, int>? Rang; }
-    const int MaxSpieler = 200_000;
+    const int MaxSpieler = 200_000, MaxZeile = 8_000_000, SicherungenJeMinute = 30; const long MaxStaende = 512L << 20, Wachstum = 16L << 20;
+    long _staende, _grund;
     readonly object _tor = new(); readonly Einstellungen _e; readonly TimeZoneInfo _zone; readonly byte[] _geheim; readonly string _datei; readonly FileStream _sperre; FileStream _schreiber = null!; bool _zu;
     readonly Dictionary<string, Person> _spieler = []; readonly Dictionary<string, string> _namen = new(StringComparer.Ordinal); readonly Dictionary<string, Topf> _toepfe = []; readonly Dictionary<string, DateTimeOffset> _benutzt = []; readonly LinkedList<Abgelehnt> _abgelehnt = new();
     public Func<DateTimeOffset> Uhr { get; init; } = () => DateTimeOffset.UtcNow;
@@ -108,7 +109,7 @@ public sealed class Spielbuch : IDisposable
     public void Umbenennen(string id, string? name) { var n = NamePruefen(name); lock (_tor) { var p = _spieler[id]; if (_namen.TryGetValue(Faltung(n), out var da) && da != id) throw new RegelException(409, "Diesen Namen gibt es schon."); var alt = p.Name; p.Name = n; try { Verdichten(); } catch { p.Name = alt; throw; } _namen.Remove(Faltung(alt)); _namen[Faltung(n)] = id; } }
     public void Loeschen(string id)
     {
-        lock (_tor) { if (!_spieler.Remove(id, out var p)) throw new RegelException(404, "Diesen Spieler gibt es nicht."); _namen.Remove(Faltung(p.Name)); foreach (var t in _toepfe.Values) if (t.Werte.Remove(id)) t.Sortiert = null; for (var n = _abgelehnt.First; n is not null;) { var w = n.Next; if (n.Value.Spieler == id) _abgelehnt.Remove(n); n = w; } Verdichten(); }
+        lock (_tor) { if (!_spieler.Remove(id, out var p)) throw new RegelException(404, "Diesen Spieler gibt es nicht."); _namen.Remove(Faltung(p.Name)); foreach (var t in _toepfe.Values) if (t.Werte.Remove(id)) t.Sortiert = null; for (var n = _abgelehnt.First; n is not null;) { var w = n.Next; if (n.Value.Spieler == id) _abgelehnt.Remove(n); n = w; } _staende -= p.Staende.Values.Sum(g => Bytes(g.Daten)); Verdichten(); }
     }
     public void Sperren(string id, bool an) { lock (_tor) { if (!_spieler.TryGetValue(id, out var p)) throw new RegelException(404, "Diesen Spieler gibt es nicht."); Schreiben(new JsonObject { ["a"] = "x", ["s"] = id, ["an"] = an }); p.Gesperrt = an; foreach (var t in _toepfe.Values) t.Sortiert = null; } }
     public List<SpielerInfo> Spieler(string suche = "", int max = 200) { var f = Faltung(suche.Trim()); lock (_tor) return [.. _spieler.Values.Where(p => f.Length == 0 || Faltung(p.Name).Contains(f, StringComparison.Ordinal)).OrderByDescending(p => p.Seit).Take(max).Select(p => new SpielerInfo(p.Id, p.Name, p.Gesperrt, p.Seit, _toepfe.Count(t => t.Key.EndsWith("|immer", StringComparison.Ordinal) && t.Value.Werte.ContainsKey(p.Id))))]; }
@@ -136,7 +137,7 @@ public sealed class Spielbuch : IDisposable
             var start = DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(teile[2], System.Globalization.CultureInfo.InvariantCulture)); var dauer = (jetzt - start).TotalSeconds; if (dauer < 0 || dauer > _e.LaufMinuten * 60) throw Nein(400, "Der Lauf ist abgelaufen."); if (_benutzt.ContainsKey(teile[3])) throw Nein(409, "Dieser Lauf wurde schon gemeldet.");
             if (punkte < l.Min || punkte > l.Max) throw Nein(422, "Der Wert liegt außerhalb der Grenzen."); if (dauer < l.MinSekunden) throw Nein(422, "Der Lauf war zu kurz."); if (l.JeSekunde > 0 && l.Hoeher && punkte - Math.Max(0, l.Min) > l.JeSekunde * (dauer + 1)) throw Nein(422, "So viele Punkte sind in dieser Zeit nicht möglich.");
             var vorher = TopfVon(l, "immer").Werte.GetValueOrDefault(spieler); Schreiben(new JsonObject { ["a"] = "p", ["l"] = l.Id, ["s"] = spieler, ["w"] = punkte, ["t"] = jetzt.ToUnixTimeMilliseconds(), ["n"] = teile[3] }); Buchen(l, spieler, punkte, jetzt); _benutzt[teile[3]] = start; if (_benutzt.Count > 5000 && _benutzt.Count % 1000 == 0) foreach (var k in _benutzt.Where(x => jetzt - x.Value > TimeSpan.FromMinutes(_e.LaufMinuten + 1)).Select(x => x.Key).ToList()) _benutzt.Remove(k);
-            var nun = TopfVon(l, "immer").Werte[spieler]; return (Rang(l, "immer", spieler), nun.Punkte, vorher != nun);
+            var nun = TopfVon(l, "immer").Werte[spieler]; Pflegen(); return (Rang(l, "immer", spieler), nun.Punkte, vorher != nun);
         }
     }
     string Zeitraum(string art, DateTimeOffset t) { var d = TimeZoneInfo.ConvertTime(t, _zone).Date; return art switch { "immer" => "immer", "tag" => "T" + d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), "woche" => "W" + d.AddDays(-(((int)d.DayOfWeek + 6) % 7)).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), _ => throw new RegelException(400, "Zeitraum ist tag, woche oder immer.") }; }
@@ -161,13 +162,16 @@ public sealed class Spielbuch : IDisposable
     // ---------------- Spielstände ----------------
 
     static string PlatzPruefen(string? p) => p is not null && Regex.IsMatch(p, @"\A[a-z0-9]{1,16}\z") ? p : throw new RegelException(400, "Der Speicherplatz heißt zum Beispiel 1 oder auto.");
+    static long Bytes(string? t) => t is null ? 0 : Encoding.UTF8.GetByteCount(t);
+    /// <summary>Jede Sicherung kostet Platz und Schreibzeit, darum gilt eine Höchstzahl je Spieler.</summary>
+    static void Takt(Person p, DateTimeOffset jetzt) { while (p.Sicherungen.TryPeek(out var alt) && jetzt - alt > TimeSpan.FromMinutes(1)) p.Sicherungen.Dequeue(); if (p.Sicherungen.Count >= SicherungenJeMinute) throw new RegelException(429, "Zu viele Sicherungen. Warte eine Minute."); p.Sicherungen.Enqueue(jetzt); }
     /// <summary>Speichert nur, wenn <paramref name="nr"/> noch stimmt. So überschreibt kein altes Gerät einen neueren Stand.</summary>
     public int StandSichern(string spieler, string? platz, string daten, int nr)
     {
-        platz = PlatzPruefen(platz); if (Encoding.UTF8.GetByteCount(daten) > _e.StandKb * 1024) throw new RegelException(413, $"Der Spielstand ist größer als {_e.StandKb} KB."); lock (_tor) { var p = _spieler[spieler]; var da = p.Staende.TryGetValue(platz, out var s) ? s.Nr : 0; if (da != nr) throw new RegelException(409, "Es gibt schon einen neueren Spielstand. Lade ihn zuerst."); if (da == 0 && p.Staende.Count >= 5) throw new RegelException(409, "Mehr als 5 Spielstände gehen nicht."); var t = Uhr(); Schreiben(new JsonObject { ["a"] = "g", ["s"] = spieler, ["p"] = platz, ["d"] = daten, ["n"] = nr + 1, ["t"] = t.ToUnixTimeMilliseconds() }); p.Staende[platz] = (daten, nr + 1, t); return nr + 1; }
+        platz = PlatzPruefen(platz); if (Encoding.UTF8.GetByteCount(daten) > _e.StandKb * 1024) throw new RegelException(413, $"Der Spielstand ist größer als {_e.StandKb} KB."); lock (_tor) { var p = _spieler[spieler]; var da = p.Staende.TryGetValue(platz, out var s) ? s.Nr : 0; if (da != nr) throw new RegelException(409, "Es gibt schon einen neueren Spielstand. Lade ihn zuerst."); if (da == 0 && p.Staende.Count >= 5) throw new RegelException(409, "Mehr als 5 Spielstände gehen nicht."); var t = Uhr(); Takt(p, t); var mehr = Bytes(daten) - Bytes(s.Daten); if (mehr > 0 && _staende + mehr > MaxStaende) throw new RegelException(507, "Der Platz für Spielstände ist voll."); Schreiben(new JsonObject { ["a"] = "g", ["s"] = spieler, ["p"] = platz, ["d"] = daten, ["n"] = nr + 1, ["t"] = t.ToUnixTimeMilliseconds() }); p.Staende[platz] = (daten, nr + 1, t); _staende += mehr; Pflegen(); return nr + 1; }
     }
     public (string Daten, int Nr, DateTimeOffset Zeit)? Stand(string spieler, string? platz) { platz = PlatzPruefen(platz); lock (_tor) return _spieler[spieler].Staende.TryGetValue(platz, out var s) ? s : null; }
-    public void StandWeg(string spieler, string? platz) { platz = PlatzPruefen(platz); lock (_tor) if (_spieler[spieler].Staende.Remove(platz)) Verdichten(); }
+    public void StandWeg(string spieler, string? platz) { platz = PlatzPruefen(platz); lock (_tor) { var p = _spieler[spieler]; if (!p.Staende.ContainsKey(platz)) return; Takt(p, Uhr()); p.Staende.Remove(platz, out var s); _staende -= Bytes(s.Daten); Verdichten(); } }
 
     // ---------------- Datei ----------------
 
@@ -175,14 +179,34 @@ public sealed class Spielbuch : IDisposable
     static JsonObject ZSpieler(Person p) => new() { ["a"] = "s", ["s"] = p.Id, ["n"] = p.Name, ["k"] = p.Schluessel, ["t"] = p.Seit.ToUnixTimeMilliseconds(), ["x"] = p.Gesperrt };
     FileStream Neu() { var f = new FileStream(_datei, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read, 0); f.Seek(0, SeekOrigin.End); return f; }
     void Schreiben(JsonObject z) { if (_zu) throw new RegelException(503, "Der Server wird gerade beendet."); var ab = _schreiber.Position; try { _schreiber.Write(Encoding.UTF8.GetBytes(z.ToJsonString(Json) + "\n")); } catch (IOException) { _schreiber.SetLength(ab); _schreiber.Position = ab; throw; } /* keine halbe Zeile mitten in der Datei */ }
+    /// <summary>Zeile für Zeile mit fester Höchstlänge. „Ganz“ heißt: Die Zeile endet mit einem Zeilenumbruch.</summary>
+    static IEnumerable<(int Nr, string Text, bool Ganz)> Zeilen(string datei)
+    {
+        using var r = new StreamReader(datei, new UTF8Encoding(false, false)); var puffer = new char[65536]; var z = new StringBuilder(); var nr = 1; int n;
+        while ((n = r.Read(puffer)) > 0)
+            for (var i = 0; i < n;)
+            {
+                var ende = Array.IndexOf(puffer, '\n', i, n - i); var bis = ende < 0 ? n : ende; if (z.Length + bis - i > MaxZeile) throw new InvalidDataException($"Die Datei journal.jsonl ist in Zeile {nr} zu lang. Der Server hat nichts geändert.");
+                z.Append(puffer, i, bis - i); i = bis + 1; if (ende < 0) continue; yield return (nr++, z.ToString(), true); z.Clear();
+            }
+        if (z.Length > 0) yield return (nr, z.ToString(), false);
+    }
     void Laden()
     {
-        if (!File.Exists(_datei)) return; var roh = File.ReadAllText(_datei, new UTF8Encoding(false, false)); var zeilen = roh.Split('\n'); var nr = 0; foreach (var z in zeilen)
+        if (!File.Exists(_datei)) return; foreach (var (nr, z, ganz) in Zeilen(_datei))
         {
-            nr++; if (z.Length == 0) continue; try { Anwenden(JsonNode.Parse(z)!.AsObject()); }
-            catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException or KeyNotFoundException or NullReferenceException or ArgumentException) { if (nr == zeilen.Length) break; /* halbe letzte Zeile nach Stromausfall */ throw new InvalidDataException($"Die Datei journal.jsonl ist in Zeile {nr} beschädigt. Der Server hat nichts geändert.", e); }
+            if (z.Length == 0) continue; try { Anwenden(JsonNode.Parse(z)!.AsObject()); }
+            catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException or KeyNotFoundException or NullReferenceException or ArgumentException) { if (!ganz) break; /* halbe letzte Zeile nach Stromausfall */ throw new InvalidDataException($"Die Datei journal.jsonl ist in Zeile {nr} beschädigt. Der Server hat nichts geändert.", e); }
         }
-        foreach (var k in _toepfe.Keys.Where(k => !k.EndsWith("|immer", StringComparison.Ordinal) && k.Split('|') is [_, var z] && z != Zeitraum("tag", Uhr()) && z != Zeitraum("woche", Uhr())).ToList()) _toepfe.Remove(k); Verdichten();
+        Aufraeumen(); Verdichten();
+    }
+    /// <summary>Vergangene Tage und Wochen fallen weg.</summary>
+    void Aufraeumen() { var (tag, woche) = (Zeitraum("tag", Uhr()), Zeitraum("woche", Uhr())); foreach (var k in _toepfe.Keys.Where(k => !k.EndsWith("|immer", StringComparison.Ordinal) && k.Split('|') is [_, var z] && z != tag && z != woche).ToList()) _toepfe.Remove(k); }
+    /// <summary>Die Datei wächst mit jeder Änderung. Ab einer festen Menge schreibt der Server sie neu; alles ist da schon gespeichert.</summary>
+    void Pflegen()
+    {
+        if (_schreiber.Position - _grund <= Math.Max(Wachstum, _grund / 2)) return; Aufraeumen();
+        try { Verdichten(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _grund = _schreiber.Position; /* nichts verloren: Die alte Datei gilt weiter, der nächste Versuch folgt */ }
     }
     void Anwenden(JsonObject z)
     {
@@ -192,7 +216,7 @@ public sealed class Spielbuch : IDisposable
             case "x": _spieler[s].Gesperrt = (bool)z["an"]!; break;
             case "p": if (_spieler.ContainsKey(s) && _e.Listen.FirstOrDefault(l => l.Id == (string)z["l"]!) is { } li) Buchen(li, s, (long)z["w"]!, T()); _benutzt[(string)z["n"]!] = T(); break;
             case "w": TopfVon((string)z["l"]!).Werte[s] = new((long)z["w"]!, T()); break;
-            case "g": _spieler[s].Staende[(string)z["p"]!] = ((string)z["d"]!, (int)z["n"]!, T()); break;
+            case "g": { var l = _spieler[s].Staende; var k = (string)z["p"]!; var d = (string)z["d"]!; _staende += Bytes(d) - Bytes(l.GetValueOrDefault(k).Daten); l[k] = (d, (int)z["n"]!, T()); break; }
             case "b": _benutzt[(string)z["n"]!] = T(); break;
             default: throw new FormatException("unbekannte Zeile");
         }
@@ -205,7 +229,7 @@ public sealed class Spielbuch : IDisposable
             foreach (var p in _spieler.Values) { w.WriteLine(ZSpieler(p).ToJsonString(Json)); foreach (var (k, g) in p.Staende) w.WriteLine(new JsonObject { ["a"] = "g", ["s"] = p.Id, ["p"] = k, ["d"] = g.Daten, ["n"] = g.Nr, ["t"] = g.Zeit.ToUnixTimeMilliseconds() }.ToJsonString(Json)); }
             foreach (var (k, t) in _toepfe) foreach (var (s, x) in t.Werte) w.WriteLine(new JsonObject { ["a"] = "w", ["l"] = k, ["s"] = s, ["w"] = x.Punkte, ["t"] = x.Zeit.ToUnixTimeMilliseconds() }.ToJsonString(Json)); foreach (var (n, t) in _benutzt.Where(x => Uhr() - x.Value < TimeSpan.FromMinutes(_e.LaufMinuten + 1))) w.WriteLine(new JsonObject { ["a"] = "b", ["n"] = n, ["t"] = t.ToUnixTimeMilliseconds() }.ToJsonString(Json));
         }
-        _schreiber?.Dispose(); try { File.Move(neu, _datei, true); } finally { if (_schreiber is not null) _schreiber = Neu(); }
+        _schreiber?.Dispose(); try { File.Move(neu, _datei, true); } finally { if (_schreiber is not null) _schreiber = Neu(); } _grund = new FileInfo(_datei).Length;
     }
     public void Dispose() { lock (_tor) { if (_zu) return; _zu = true; _schreiber.Dispose(); _sperre.Dispose(); } }
 }
@@ -268,7 +292,8 @@ public sealed class Server : IAsyncDisposable
     }
 
     static bool Hiesig(string? host) => host is "127.0.0.1" or "localhost" or "[::1]" or "::1";
-    bool Erlaubt(string herkunft, bool lokal) => Buch.Einstellungen.Webseiten.Any(w => string.Equals(w.TrimEnd('/'), herkunft, StringComparison.OrdinalIgnoreCase)) || lokal && (herkunft == "null" || Uri.TryCreate(herkunft, UriKind.Absolute, out var u) && Hiesig(u.Host));
+    /// <summary>„null“ senden lokale Dateien, aber auch jede fremde Seite in einem abgeschotteten Rahmen. Darum gilt es nie.</summary>
+    bool Erlaubt(string herkunft, bool lokal) => herkunft != "null" && (Buch.Einstellungen.Webseiten.Any(w => string.Equals(w.TrimEnd('/'), herkunft, StringComparison.OrdinalIgnoreCase)) || lokal && Uri.TryCreate(herkunft, UriKind.Absolute, out var u) && Hiesig(u.Host));
     static async Task<JsonObject> Koerper(HttpContext c) { try { return await JsonNode.ParseAsync(c.Request.Body, null, new() { MaxDepth = 32 }, c.RequestAborted) as JsonObject ?? throw new RegelException(400, "Erwartet wird ein JSON-Objekt."); } catch (JsonException) { throw new RegelException(400, "Das ist kein gültiges JSON."); } }
     static string? S(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
     static long Zahl(JsonNode? n) => n is JsonValue v ? v.TryGetValue<long>(out var l) ? l : v.TryGetValue<double>(out var d) && d == Math.Truncate(d) && Math.Abs(d) < 9.1e15 ? (long)d : throw new RegelException(400, "Punkte sind eine ganze Zahl.") : throw new RegelException(400, "Punkte sind eine ganze Zahl.");
@@ -311,8 +336,8 @@ public sealed class Server : IAsyncDisposable
         }
         if (www is not null) _app.MapGet("/{datei?}", (HttpContext c, string? datei) =>
         {
-            datei ??= "index.html"; if (!Regex.IsMatch(datei, @"\A[a-z0-9-]+\.(html|js|css|png|svg)\z") || !File.Exists(Path.Combine(www, datei))) return J(new JsonObject { ["fehler"] = "Nicht gefunden." }, 404); c.Response.Headers.ContentSecurityPolicy = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
-            return Results.File(Path.Combine(www, datei), Path.GetExtension(datei) switch { ".js" => "text/javascript; charset=utf-8", ".css" => "text/css; charset=utf-8", ".png" => "image/png", ".svg" => "image/svg+xml", _ => "text/html; charset=utf-8" });
+            datei ??= "index.html"; if (!Regex.IsMatch(datei, @"\A[\p{L}\p{N}_-][\p{L}\p{N} ._-]{0,100}\.(html|js|css|json|png|jpg|webp|gif|svg|ico|mp3|ogg|wav|woff2)\z") || !File.Exists(Path.Combine(www, datei))) return J(new JsonObject { ["fehler"] = "Nicht gefunden." }, 404); c.Response.Headers.ContentSecurityPolicy = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+            return Results.File(Path.Combine(www, datei), Path.GetExtension(datei) switch { ".js" => "text/javascript; charset=utf-8", ".css" => "text/css; charset=utf-8", ".png" => "image/png", ".svg" => "image/svg+xml", ".json" => "application/json", ".jpg" => "image/jpeg", ".webp" => "image/webp", ".gif" => "image/gif", ".ico" => "image/x-icon", ".mp3" => "audio/mpeg", ".ogg" => "audio/ogg", ".wav" => "audio/wav", ".woff2" => "font/woff2", _ => "text/html; charset=utf-8" });
         });
     }
     public Task Warten() => _app.WaitForShutdownAsync();

@@ -8,7 +8,7 @@ public static class DockerErsatz
 {
     const string Skript = """
         const fs = require("fs"), path = require("path"); const a = process.argv.slice(2), z = path.join(__dirname, "zustand.json");
-        fs.appendFileSync(path.join(__dirname, "aufrufe.txt"), JSON.stringify({ a, geheim: process.env.DATENBANK_PASSWORT ? "da" : "" }) + "\n");
+        fs.appendFileSync(path.join(__dirname, "aufrufe.txt"), JSON.stringify({ a, geheim: process.env.DATENBANK_PASSWORT ? "da" : "", env: Object.keys(process.env) }) + "\n");
         const s = fs.existsSync(z) ? JSON.parse(fs.readFileSync(z)) : { laeuft: false, daten: true }; const sichern = () => fs.writeFileSync(z, JSON.stringify(s));
         if (fs.existsSync(path.join(__dirname, "aus"))) { console.error("Cannot connect to the Docker daemon at npipe:////./pipe/dockerDesktopLinuxEngine. Is the docker daemon running?"); process.exit(1); }
         if (a[0] === "stats") { console.log(JSON.stringify({ CPUPerc: "0.15%", MemPerc: "4.20%", MemUsage: "21.5MiB / 512MiB", Name: "notizen-datenbank-1", NetIO: "1.2kB / 800B" })); process.exit(0); }

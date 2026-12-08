@@ -1879,6 +1879,20 @@ public static class StudioKnowledgeBase
             ["Der Bot vergleicht Wörter und versteht keine freien Gespräche", "Die lokale KI formuliert nur im Testgespräch", "Auf eine Webseite stellt den Bot nur die Person"],
             ["STUDIO-AGENTS-01"],
             true),
+        ["STUDIO-DOCS-01"] = new("STUDIO-DOCS-01", // T-0825c
+            "Dokumentation für eigene Programme: Seitenbaum, Markdown mit Vorschau, Code mit Farben, Hinweise, Tabellen, Bilder, Querverweise und eingefrorene Versionen. Ein Gerüst entsteht aus öffentlichen Funktionen und Kommentaren in C#, Python und JavaScript, ohne das Projekt zu bauen. Die Prüfung findet tote Verweise, fehlende Bilder, leere Seiten und lange Sätze. Export als Webseite mit Suche ohne Internet, PDF und Markdown.",
+            [
+                T("seite", "Seite anlegen", "Die KI legt eine Seite mit Abschnitten an", "Leg eine Seite in der Dokumentation an: ", ["softwaredoku", "dokuseite", "programmdoku", "entwicklerdoku"], "Worum es auf der Seite geht"),
+                T("webseite", "Dokumentation erzeugen", "Webseite mit Suche aus kurzen Seiten", "Erzeuge eine Dokumentation mit diesen Seiten: ", ["doku-webseite", "mkdocs", "docusaurus"]),
+            ],
+            [],
+            [".md"],
+            ["Webseite mit Suche (ZIP)", "Handbuch (PDF)", "Markdown für GitHub (ZIP)", "MkDocs-Ordner (ZIP)", "Prüfbericht (Markdown)"],
+            [".tdoc", ".zip", ".pdf", ".md"],
+            ["Seiten → Text → Bilder und Verweise → Prüfung → Version → Webseite"],
+            ["Adressen im Internet werden nicht geprüft", "HTML in Texten wird als Text gezeigt", "SVG-Bilder und MkDocs-Erweiterungen werden nicht übernommen", "Auf eine Webseite stellt die Dokumentation nur die Person"],
+            ["STUDIO-CHATBOT-01"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

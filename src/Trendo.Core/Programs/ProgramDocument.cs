@@ -54,7 +54,7 @@ public sealed class ProgramDocument
     /// Stapelhöhe – die bleibt bei vollem Stapel (100) durch das Kürzen gleich, und Zurücksetzen bzw. Zusammenfassen träfe sonst nichts.</summary>
     readonly Stack<(string Data, string Label, long Seq)> _undo = new(), _redo = new();
     long _pushes;
-    void PushUndo(string data, string label) { _undo.Push((data, label, ++_pushes)); if (_undo.Count > MaxUndo) Trim(_undo); }
+    void PushUndo(string data, string label) { _undo.Push((data, label, ++_pushes)); if (_undo.Count > MaxUndo || _undo.Count > 20 && data.Length > 1_000_000 && _undo.Sum(u => (long)u.Data.Length) > 100_000_000) Trim(_undo, Math.Min(MaxUndo, _undo.Count - 1)); } // T-0825c: große Dokumente (Bilder) behalten mindestens 20 Schritte
 
     /// <summary>T-0680: Fassung des Dateiformats, die dieses Programm schreibt und versteht. Neuere Dateien werden nicht geöffnet (sonst gingen beim Speichern Inhalte verloren).</summary>
     public const int FormatVersion = 1;
@@ -188,7 +188,7 @@ public sealed class ProgramDocument
         return true;
     }
 
-    static void Trim(Stack<(string, string, long)> s) { var keep = s.Take(MaxUndo).Reverse().ToList(); s.Clear(); foreach (var x in keep) s.Push(x); }
+    static void Trim(Stack<(string, string, long)> s, int n = MaxUndo) { var keep = s.Take(n).Reverse().ToList(); s.Clear(); foreach (var x in keep) s.Push(x); }
 
     // ---------- Werte bequem lesen/schreiben ----------
     public string Text(string key, string fallback = "") => Data[key]?.GetValueKind() == JsonValueKind.String ? Data[key]!.GetValue<string>() : fallback;

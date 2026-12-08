@@ -161,6 +161,7 @@ public static class StudioCatalog
         ["STUDIO-SERVER-01"] = new("Server & Container", "Dienste für Docker planen und starten.", "Entwickeln"), // T-0825c
         ["STUDIO-GAMESERVER-01"] = new("Spiele-Server & Bestenlisten", "Bestenlisten und Räume für deine Spiele.", "Entwickeln"), // T-0825c
         ["STUDIO-CHATBOT-01"] = new("Chatbots bauen", "Antwort-Bots für deine Webseite.", "Entwickeln"), // T-0825c
+        ["STUDIO-DOCS-01"] = new("Dokumentation schreiben", "Anleitungen für deine Programme.", "Entwickeln"), // T-0825c
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

@@ -1275,6 +1275,15 @@ modules:
   evidence: reports/T-0825c/logs/ergebnis.txt
   evidence_sha256: 46413ac26c5241c6f9212fb83ad6c8a2bbd0aeaf81b802b76203250dbeb3138e
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825c); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-DOCS-01
+  name: Dokumentation schreiben
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0825c/logs/ergebnis.txt
+  evidence_sha256: 46413ac26c5241c6f9212fb83ad6c8a2bbd0aeaf81b802b76203250dbeb3138e
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825c); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01

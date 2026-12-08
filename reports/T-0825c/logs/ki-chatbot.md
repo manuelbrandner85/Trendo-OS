@@ -1,4 +1,4 @@
-# T-0824c ECHT: lokale KI in „Chatbots bauen“
+# T-0825c ECHT: lokale KI in „Chatbots bauen“
 
 Datum: 2026-12-08 15:10 · Ollama 127.0.0.1:11434 · Modell: qwen3:14b
 

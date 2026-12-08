@@ -10,6 +10,10 @@ dotnet run
 
 Dann http://127.0.0.1:__PORT__ öffnen. Dort läuft ein Beispielspiel. Der Server ist nur auf diesem Rechner erreichbar.
 
+## Dein eigenes Spiel
+
+Leg die HTML-Datei in den Ordner `www` und öffne `http://127.0.0.1:__PORT__/name.html`. `spielserver.js` liegt schon dort. Per Doppelklick geöffnete Dateien lehnt der Server ab, weil sie sich nicht von fremden Webseiten unterscheiden lassen. `index.html` ist das Beispielspiel.
+
 ## Ins Internet stellen
 
 1. Stell einen Webserver mit HTTPS davor, zum Beispiel Caddy: `spiel.beispiel.de { reverse_proxy 127.0.0.1:__PORT__ }`

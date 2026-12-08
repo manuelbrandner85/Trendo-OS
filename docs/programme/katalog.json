@@ -25865,6 +25865,18 @@
         "Name": "Konsole im Container, mehrere Rechner, Abbilder verwalten",
         "State": "offen",
         "Test": "–"
+      },
+      {
+        "Nr": "SV-14",
+        "Name": "Geprüft wird die Datei, die wirklich startet, samt Zusatzangaben; offene Netze, Zugriff auf diesen Rechner und nachgeladene Dateien werden genannt",
+        "State": "umgesetzt",
+        "Test": "T0825cServerSicherTests"
+      },
+      {
+        "Nr": "SV-15",
+        "Name": "Docker oder Podman bekommt nur Systemwerte, hinterlegte Geheimnisse und bestätigte Werte von diesem PC",
+        "State": "umgesetzt",
+        "Test": "T0825cServerSicherTests, T0825cServer_Ui"
       }
     ],
     "FunctionCatalog": "docs/spec/kataloge/STUDIO-SERVER-01_KATALOG.md",
@@ -25925,6 +25937,7 @@
     "Tests": [
       "T-0825c ECHT: lokale KI in „Server & Container“",
       "T-0825c Server Gegenprobe: Notiz, Herkunft, offene Ports, Einlesen, Starten und Löschen bleiben für Claude gesperrt",
+      "T-0825c Server sicher: Claude sieht aus eingelesenen Plänen nur bekannte Felder ohne Vorgabetexte und ändert keine Zusatzangaben",
       "T-0825c Server: Alle Exporte entstehen nacheinander, jede Datei bleibt, kein Passwort steht darin",
       "T-0825c Server: Claude legt über die echte Brücke einen Dienst an, ändert ihn, speichert und exportiert",
       "T-0825c Server: Die lokale KI legt Dienste erst nach Ja an, Vorhandenes bleibt, Notizen gehen nicht an die KI",
@@ -25934,10 +25947,10 @@
       "T-0825c Server: Über die Menüleiste anlegen, verbinden, bearbeiten, prüfen und beheben; die Tastatur bedient den Plan"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825c/logs/ergebnis.txt; Lauf: 8 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.142 (Stand f817b6a)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.142 (Stand 3f8856d)",
     "Shell": true,
-    "WarmMs": 11,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -26027,6 +26040,18 @@
         "Name": "Freunde, Chat, Turniere, Spielsuche, Regeln auf dem Server",
         "State": "offen",
         "Test": "–"
+      },
+      {
+        "Nr": "GS-14",
+        "Name": "Eigene HTML-Spiele im Ordner `www` liefert der Server selbst aus; fremde Seiten und per Doppelklick geöffnete Dateien lehnt er ab",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielserver_Ui"
+      },
+      {
+        "Nr": "GS-15",
+        "Name": "Die Datendatei bleibt begrenzt: Verdichten, Höchstzahl je Spieler und Minute, Obergrenze für alle Spielstände",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielbuch_Ui"
       }
     ],
     "FunctionCatalog": "docs/spec/kataloge/STUDIO-GAMESERVER-01_KATALOG.md",
@@ -26038,6 +26063,7 @@
       "Server starten (Server)",
       "Server stoppen (Server)",
       "Beispielspiel öffnen (Server)",
+      "Ordner für eigene Spiele (Server)",
       "Lasttest (Server)",
       "Bestenlisten (Ansehen)",
       "Schutz (Ansehen)",
@@ -26078,9 +26104,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825c/logs/ergebnis.txt; Lauf: 1 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.142 (Stand f817b6a)",
+    "Version": "0.9.142 (Stand 3f8856d)",
     "Shell": true,
-    "WarmMs": 14,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -26243,9 +26269,168 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825c/logs/ergebnis.txt; Lauf: 6 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.142 (Stand f817b6a)",
+    "Version": "0.9.142 (Stand 3f8856d)",
     "Shell": true,
-    "WarmMs": 11,
+    "WarmMs": 10,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "doku-programm",
+    "Name": "Dokumentation schreiben",
+    "Studio": "STUDIO-DOCS-01",
+    "StudioName": "Dokumentation schreiben",
+    "Area": "Entwickeln",
+    "Type": [
+      "Code-Editor (Dateibaum, Reiter, Farben je Sprache – wie VS Code)",
+      "Seitenbaum, Markdown-Editor und Vorschau nebeneinander, dazu Prüfung, Versionen und Bilder (wie MkDocs Material und GitBook)"
+    ],
+    "Functions": [
+      {
+        "Nr": "DK-01",
+        "Name": "Seitenbaum: anlegen, verschieben, einrücken, entfernen",
+        "State": "umgesetzt",
+        "Test": "T0825cDoku_Ui"
+      },
+      {
+        "Nr": "DK-02",
+        "Name": "Markdown-Editor mit Vorschau, Getipptes bleibt beim Wechsel und Schließen",
+        "State": "umgesetzt",
+        "Test": "T0825cDoku_Ui"
+      },
+      {
+        "Nr": "DK-03",
+        "Name": "Code mit Farben, Hinweise, Tabellen, Listen, Bilder, Querverweise",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-04",
+        "Name": "Versionen einfrieren, alte Versionen bleiben lesbar",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-05",
+        "Name": "Gerüst aus C#, Python und JavaScript, ohne zu bauen",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-06",
+        "Name": "Prüfung: tote Verweise, fehlende Bilder, leere Seiten, übersprungene Überschriften, lange Sätze",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-07",
+        "Name": "Webseite mit Suche ohne Internet, hell und dunkel, Handy",
+        "State": "umgesetzt",
+        "Test": "reports/T-0825c/logs/doku-browser.txt"
+      },
+      {
+        "Nr": "DK-08",
+        "Name": "Handbuch als PDF mit Inhalt und Seitenzahlen",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-09",
+        "Name": "Markdown für GitHub mit Startseite und Hinweisen",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-10",
+        "Name": "MkDocs-Ordner einlesen und ausgeben",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-11",
+        "Name": "Fremdes Markdown, HTML und `mkdocs.yml` bleiben wirkungslos",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-12",
+        "Name": "Lokale KI legt Seiten nach Ja an, Claude baut mit; Einlesen, Bilder, Freigabe und alte Versionen nur die Person",
+        "State": "umgesetzt",
+        "Test": "T0825cDoku_Ui"
+      },
+      {
+        "Nr": "DK-13",
+        "Name": "Gemeinsam schreiben, Kommentare, Übersetzungen, Veröffentlichen",
+        "State": "offen",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-DOCS-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Neue Seite (Seiten)",
+      "Neue Seite darunter (Seiten)",
+      "Nach oben (Seiten)",
+      "Nach unten (Seiten)",
+      "Einrücken (Seiten)",
+      "Ausrücken (Seiten)",
+      "Seite entfernen (Seiten)",
+      "Version einfrieren (Seiten)",
+      "Überschrift (Einfügen)",
+      "Hinweis (Einfügen)",
+      "Achtung (Einfügen)",
+      "Tabelle (Einfügen)",
+      "Code (Einfügen)",
+      "Verweis (Einfügen)",
+      "Bild … (Einfügen)",
+      "Gerüst aus Projekt … (Einlesen)",
+      "MkDocs oder Markdown-Ordner … (Einlesen)",
+      "Schreiben (Ansehen)",
+      "Prüfung (Ansehen)",
+      "Versionen (Ansehen)",
+      "Bilder und Aussehen (Ansehen)",
+      "Alles prüfen (Ansehen)",
+      "Webseite mit Suche (ZIP) (Exportieren)",
+      "Handbuch (PDF) (Exportieren)",
+      "Markdown für GitHub (ZIP) (Exportieren)",
+      "MkDocs-Ordner (ZIP) (Exportieren)",
+      "Prüfbericht (Markdown) (Exportieren)"
+    ],
+    "Formats": [
+      ".md",
+      ".pdf",
+      ".tdoc",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/doku-mkdocs-docusaurus.md",
+    "ReaSummary": "Vorbild-Analyse Dokumentation schreiben: MkDocs Material, Docusaurus, GitBook (Clean-Room)",
+    "Ui": [
+      "Code-Editor (Dateibaum, Reiter, Farben je Sprache – wie VS Code)",
+      "Seitenbaum, Markdown-Editor und Vorschau nebeneinander, dazu Prüfung, Versionen und Bilder (wie MkDocs Material und GitBook)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Dokumentation schreiben"
+    ],
+    "Tests": [
+      "T-0825c Doku Gegenprobe: Notiz, Freigabe, Bilder, eingefrorene Versionen und Einlesen bleiben für Claude gesperrt",
+      "T-0825c Doku: Claude legt über die echte Brücke eine Seite an, ändert Text, speichert und exportiert",
+      "T-0825c Doku: Claude sieht eingelesene Seiten erst nach Freigabe und ändert sie vorher nicht; Bilder sieht Claude nie",
+      "T-0825c Doku: Die lokale KI legt eine Seite erst nach Ja an, Vorhandenes bleibt, Notizen gehen nicht an die KI",
+      "T-0825c Doku: Ein Klick auf den Verweis in der Vorschau öffnet die Seite, ein Klick daneben nicht",
+      "T-0825c Doku: Gerüst, Ordner und Bild einlesen; Einlesen ersetzt kein Dokument, kaputte Dateien ändern nichts; alle Exporte entstehen",
+      "T-0825c Doku: Getipptes bleibt beim Seitenwechsel, beim Wechsel des Dokuments, beim Sichern und im Export; Rückgängig erscheint im Editor",
+      "T-0825c Doku: Über die Menüleiste Seiten anlegen, ordnen, Bausteine einfügen und prüfen; falsche Dateinamen ändern nichts",
+      "T-0825c ECHT: lokale KI in „Dokumentation schreiben“"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825c/logs/ergebnis.txt; Lauf: 8 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.142 (Stand 3f8856d)",
+    "Shell": true,
+    "WarmMs": 15,
     "WindowsOnly": []
   }
 ]

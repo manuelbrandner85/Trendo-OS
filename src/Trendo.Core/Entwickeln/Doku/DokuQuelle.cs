@@ -27,7 +27,7 @@ public static partial class DokuQuelle
         return new(r);
     }
 
-    [GeneratedRegex(@"^[ \t]*(?:\[[^\n]{0,400}\][ \t]*)?public[ \t]+(?:(?:static|sealed|abstract|partial|readonly|ref|unsafe|new|virtual|override|async|const|required|extern|event|delegate|volatile|implicit|explicit)[ \t]+){0,6}(?:(?<art>class|interface|struct|enum|record(?:[ \t]+(?:class|struct))?)[ \t]+(?<typ>\w{1,120})|[^=;(){}\n]{0,300}?\b(?<name>\w{1,120})[ \t]*(?:<[^<>()\n]{0,120}>[ \t]*)?(?<ende>\(|\{|=|;|$))", RegexOptions.Multiline, 3000)] private static partial Regex CsRx();
+    [GeneratedRegex(@"(?:^|(?<=[{};]))[ \t]*(?:\[[^\n]{0,400}\][ \t]*)?public[ \t]+(?:(?:static|sealed|abstract|partial|readonly|ref|unsafe|new|virtual|override|async|const|required|extern|event|delegate|volatile|implicit|explicit)[ \t]+){0,6}(?:(?<art>class|interface|struct|enum|record(?:[ \t]+(?:class|struct))?)[ \t]+(?<typ>\w{1,120})|[^=;(){}\n]{0,300}?\b(?<name>\w{1,120})[ \t]*(?:<[^<>()\n]{0,120}>[ \t]*)?(?<ende>\(|\{|=|;|$))", RegexOptions.Multiline, 3000)] private static partial Regex CsRx();
     [GeneratedRegex(@"^(?<ein>[ ]*)(?:async[ ]+)?(?<art>def|class)[ ]+(?<name>\w{1,120})", RegexOptions.Multiline, 3000)] private static partial Regex PyRx();
     [GeneratedRegex(@"^(?:export[ ]+(?<def>default[ ]+)?)(?:abstract[ ]+)?(?:(?:async[ ]+)?(?<art>function|class|const|let|var|interface|type|enum)\b[ ]*\*?[ ]*)(?<name>[\w$]{0,120})|^(?:module\.)?exports\.(?<cjs>[\w$]{1,120})[ ]*=", RegexOptions.Multiline, 3000)] private static partial Regex JsRx();
 
@@ -37,7 +37,7 @@ public static partial class DokuQuelle
         foreach (Match m in (sprache switch { "csharp" => CsRx(), "python" => PyRx(), _ => JsRx() }).Matches(blind).Take(2000))
         {
             var g = m.Groups; var start = m.Index; while (start < code.Length && code[start] == ' ') start++; var z = Zeile(start);
-            if (sprache == "csharp") { var typ = g["typ"].Success; var name = typ ? g["typ"].Value : g["name"].Value; if (name.Length == 0 || name is "public") continue; var p = code.IndexOf("public", start, StringComparison.Ordinal); r.Add(new(typ ? "Typ" : g["ende"].Value == "(" ? "Funktion" : "Wert", name, Kopf(code, blind, p < 0 ? start : p, ";{=", true), XmlText(DavorCs(zeilen, z)), !typ)); }
+            if (sprache == "csharp") { var typ = g["typ"].Success; var name = typ ? g["typ"].Value : g["name"].Value; if (name.Length == 0 || name is "public") continue; var p = code.IndexOf("public", start, StringComparison.Ordinal); r.Add(new(typ ? "Typ" : g["ende"].Value == "(" ? "Funktion" : "Wert", name, Kopf(code, blind, p < 0 ? start : p, ";{=", true), blind[ab[z]..start].Trim().Length > 0 ? "" : XmlText(DavorCs(zeilen, z)), !typ)); }
             else if (sprache == "python") { var name = g["name"].Value; var ein = g["ein"].Length; if (name.StartsWith('_') || ein > 0 && !InKlasse(blind, ab, z, ein)) continue; var kopf = Kopf(code, blind, start, ":", true); r.Add(new(g["art"].Value == "class" ? "Typ" : "Funktion", name, kopf, DocPy(code, blind, start), ein > 0)); }
             else { var name = g["cjs"].Success ? g["cjs"].Value : g["name"].Value is { Length: > 0 } n ? n : "default"; var art = g["art"].Value; r.Add(new(art is "class" or "interface" or "type" or "enum" ? "Typ" : art == "function" || blind.AsSpan(start, Math.Min(200, blind.Length - start)).IndexOf("=>") > 0 ? "Funktion" : "Wert", name, Kopf(code, blind, start, "{;=", art is "function" or "class"), JsDoc(zeilen, z), false)); }
         }

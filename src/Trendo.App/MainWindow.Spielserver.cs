@@ -60,6 +60,8 @@ public partial class MainWindow
     SpielServer.Server GsDa(ProgramDocument d) => GsServer(d) ?? throw new InvalidOperationException("Starte zuerst den Server.");
     void GsAus(ProgramDocument d) { if (NurPersonSperre(SpielserverKey, "Server stoppen")) return; GsDa(d); GsStopp(d.Id); _progMsg[SpielserverKey] = "Der Server ist aus."; }
     void GsSpielen(ProgramDocument d) { if (NurPersonSperre(SpielserverKey, "Beispielspiel öffnen")) return; var s = GsDa(d); if (!_opt.Isolated) Launch($"http://127.0.0.1:{s.Port}/"); _progMsg[SpielserverKey] = "Das Beispielspiel öffnet sich im Browser."; }
+    /// <summary>Spiele aus diesem Ordner liefert der Server selbst aus. Als Datei geöffnete Seiten lehnt er ab.</summary>
+    void GsOrdner(ProgramDocument d) { if (NurPersonSperre(SpielserverKey, "Ordner öffnen")) return; var o = Path.Combine(WorkFolder("Spiele-Server"), GsLies(d).Kennung, "www"); Directory.CreateDirectory(o); if (!_opt.Isolated) Launch(o); _progMsg[SpielserverKey] = $"Leg dein Spiel als HTML-Datei in diesen Ordner. Du öffnest es unter 127.0.0.1:{GsServer(d)?.Port ?? GsLies(d).Port}/name.html, solange der Server läuft."; }
     void GsAuskunft(ProgramDocument d, string id) { if (NurPersonSperre(SpielserverKey, "Spielerdaten sichern")) return; var f = Path.Combine(WorkFolder("Spiele-Server"), $"Auskunft {id}.json"); AtomicFile.WriteAllText(f, GsDa(d).Buch.Auskunft(id).ToJsonString(new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); _progMsg[SpielserverKey] = "Die Daten dieses Spielers liegen im Ordner „Spiele-Server“."; }
 
     // ---------------- Lasttest ----------------
@@ -136,7 +138,7 @@ public partial class MainWindow
     Control GsCode(ProgramDocument d, GsBuch b)
     {
         var z = _gsZiel.GetValueOrDefault(d.Id, "browser"); var t = new TextBox { Name = "gs-code", Text = SpielserverPlan.Einbau(b, z), IsReadOnly = true, AcceptsReturn = true, FontFamily = new FontFamily("Cascadia Mono, Consolas, monospace"), FontSize = Schrift.Hilfe, MaxHeight = 460 }; AutomationProperties.SetName(t, "Code zum Einbauen");
-        return GeldKarte(BgS(H("In dein Spiel einbauen"), SkWahl(SpielserverKey, "gs-ziel", "Spiel", [("browser", "Browserspiel"), ("pixel", "Pixel-Spiele"), ("godot", "Godot 4")], z, x => _gsZiel[d.Id] = x, 220), t, P(z == "godot" ? "Exportiere dazu „Anbindung für Godot“ und leg die Datei ins Projekt." : "Exportiere dazu „Anbindung für Browser“ und leg die Datei neben deine Seite."), P("Ruf „start“ beim Spielbeginn auf und „melden“ am Ende. Der Server misst die Zeit dazwischen.")));
+        return GeldKarte(BgS(H("In dein Spiel einbauen"), SkWahl(SpielserverKey, "gs-ziel", "Spiel", [("browser", "Browserspiel"), ("pixel", "Pixel-Spiele"), ("godot", "Godot 4")], z, x => _gsZiel[d.Id] = x, 220), t, P(z == "godot" ? "Exportiere dazu „Anbindung für Godot“ und leg die Datei ins Projekt." : $"Leg deine Seite in den Ordner aus „Server“, „Ordner für eigene Spiele“. spielserver.js liegt nach dem ersten Start schon darin. Öffne sie dann unter http://127.0.0.1:{b.Port}/name.html, nicht per Doppelklick."), P("Ruf „start“ beim Spielbeginn auf und „melden“ am Ende. Der Server misst die Zeit dazwischen.")));
     }
 
     // ---------------- KI und Programm ----------------
@@ -160,7 +162,7 @@ public partial class MainWindow
         Ribbon =
         [
             ("Listen", [new ProgramCmd("gs-neu-mehr", "Liste: mehr ist besser", d => GsNeu(d, true)) { NoKi = true }, new ProgramCmd("gs-neu-weniger", "Liste: weniger ist besser", d => GsNeu(d, false)) { NoKi = true }, new ProgramCmd("gs-weg", "Bestenliste entfernen", d => GsWeg(d), Level: 1) { NoKi = true }]),
-            ("Server", [new ProgramCmd("gs-start", "Server starten", d => _ = GsStart(d), Tip: "Nur auf diesem PC erreichbar") { NurPerson = true }, new ProgramCmd("gs-stopp", "Server stoppen", d => GsAus(d)) { NurPerson = true }, new ProgramCmd("gs-spiel-auf", "Beispielspiel öffnen", d => GsSpielen(d)) { NurPerson = true }, new ProgramCmd("gs-last", "Lasttest", d => _ = GsLasttest(d), Level: 1) { NoKi = true }]),
+            ("Server", [new ProgramCmd("gs-start", "Server starten", d => _ = GsStart(d), Tip: "Nur auf diesem PC erreichbar") { NurPerson = true }, new ProgramCmd("gs-stopp", "Server stoppen", d => GsAus(d)) { NurPerson = true }, new ProgramCmd("gs-spiel-auf", "Beispielspiel öffnen", d => GsSpielen(d)) { NurPerson = true }, new ProgramCmd("gs-ordner", "Ordner für eigene Spiele", d => GsOrdner(d), Level: 1) { NurPerson = true }, new ProgramCmd("gs-last", "Lasttest", d => _ = GsLasttest(d), Level: 1) { NoKi = true }]),
             ("Ansehen", [.. SpielserverPlan.Ansichten.Select(a => new ProgramCmd("gs-v-" + a.Id, a.Name, d => GsTun(d, "Ansicht", x => x.Ansicht = a.Id)) { NoKi = true })]),
         ],
         MainStep = d => GsLies(d).Listen.Count == 0 ? "gs-neu-mehr" : _gsLauf.ContainsKey(d.Id) ? "gs-spiel-auf" : "gs-start",

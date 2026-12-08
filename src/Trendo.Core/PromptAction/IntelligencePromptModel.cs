@@ -73,6 +73,7 @@ public static class PromptActions
             new ServerComposeAdapter(), // T-0825c
             new SpielserverListenAdapter(), // T-0825c
             new ChatbotSeiteAdapter(), // T-0825c
+            new DokuWebseiteAdapter(), // T-0825c
             ..SystemActions.Create()
         ];
 }

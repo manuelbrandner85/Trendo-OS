@@ -29,6 +29,7 @@
     <EmbeddedResource Include="Skills\*.md" />
     <EmbeddedResource Include="Spiele\Pixel\spiel.js;Spiele\Pixel\spiel.gd" LogicalName="Trendo.Core.Spiele.Pixel.%(Filename)%(Extension)" /><!-- T-0824a -->
     <EmbeddedResource WithCulture="false" Include="Entwickeln\Spielserver\*.txt;Entwickeln\Spielserver\spielserver.js;Entwickeln\Spielserver\spielserver.gd;Entwickeln\Spielserver\beispiel.html;..\Trendo.Api\Spielserver\SpielServer.cs" LogicalName="Trendo.Core.Spielserver.%(Filename)%(Extension)" /><!-- T-0825c: Spiele-Server, dieselbe Quelle im Studio und im Export -->
+    <EmbeddedResource WithCulture="false" Include="Entwickeln\Doku\doku.css;Entwickeln\Doku\doku.js" LogicalName="Trendo.Core.Doku.%(Filename)%(Extension)" /><!-- T-0825c: Dokumentation als Webseite -->
     <EmbeddedResource WithCulture="false" Include="Entwickeln\Chatbot\chatbot.js" LogicalName="Trendo.Core.Chatbot.chatbot.js" /><!-- T-0825c: Chatbot im Export -->
     <EmbeddedResource Include="WebAssets\LIZENZEN.txt" />
     <EmbeddedResource Include="WebAssets\THREE-LICENSE.txt" />

@@ -72,6 +72,29 @@ public sealed class T0825cSpielbuch_Ui : IDisposable
         File.WriteAllText(Journal, "kaputt\n" + File.ReadAllText(Journal)); var vor = File.ReadAllBytes(Journal); Assert.Contains("Zeile 1", Assert.Throws<InvalidDataException>(() => Neu()).Message); Assert.Equal(vor, File.ReadAllBytes(Journal));
     }
 
+    [Fact(DisplayName = "T-0825c Spiele-Server sicher: Das Journal wächst beim Sichern nicht ohne Ende, Sichern ist je Spieler begrenzt, nach dem Verdichten ist alles da")]
+    public void Journal_bleibt_klein()
+    {
+        string a; using (var b = Neu()) { (a, _, _) = b.Anmelden("Erika Muster"); for (var i = 0; i < 700; i++) { _jetzt = _jetzt.AddSeconds(10); b.StandSichern(a, "1", new string('x', 60_000) + i, i); } Assert.InRange(new FileInfo(Journal).Length, 1, 25_000_000); _jetzt = _jetzt.AddMinutes(2); Melde(b, a, "punkte", 40); for (var i = 0; i < 30; i++) b.StandSichern(a, "2", "x", i); Nein(429, () => b.StandSichern(a, "2", "x", 30)); }
+        using (var b = Neu()) { Assert.EndsWith("699", b.Stand(a, "1")!.Value.Daten); Assert.Equal(40, b.Plaetze("punkte").Single().Punkte); }
+    }
+
+    [Fact(DisplayName = "T-0825c Spiele-Server sicher: Eine riesige Zeile im Journal wird abgelehnt statt geladen, die Datei bleibt")]
+    public void Riesige_Zeile()
+    {
+        string a; using (var b = Neu()) (a, _, _) = b.Anmelden("Erika Muster"); File.AppendAllText(Journal, $"{{\"a\":\"g\",\"s\":\"{a}\",\"p\":\"1\",\"d\":\"{new string('x', 20_000_000)}\",\"n\":1,\"t\":0}}\n"); var n = new FileInfo(Journal).Length; Assert.Contains("Zeile 2", Assert.Throws<InvalidDataException>(() => Neu()).Message); Assert.Equal(n, new FileInfo(Journal).Length);
+    }
+
+    [Fact(DisplayName = "T-0825c Spiele-Server sicher: Origin null (fremde Seite im abgeschotteten Rahmen) kommt nicht durch")]
+    public async Task Ohne_Herkunft()
+    {
+        await using var s = await Server.Starten(Neu(), IPAddress.Loopback, 0, null, null); using var h = new HttpClient { BaseAddress = new($"http://127.0.0.1:{s.Port}") }; void Null(HttpRequestMessage q) => q.Headers.TryAddWithoutValidation("Origin", "null"); Assert.Equal(403, (await Ruf(h, HttpMethod.Get, "/api", null, null, Null)).Code); Assert.Equal(403, (await Ruf(h, HttpMethod.Options, "/api/spieler", null, null, Null)).Code); Assert.Equal(200, (await Ruf(h, HttpMethod.Get, "/api")).Code);
+        var o = Directory.CreateTempSubdirectory("t0825c-www-").FullName;
+        try { File.WriteAllText(Path.Combine(o, "Mein Spiel.html"), "<p>da</p>"); File.WriteAllText(Path.Combine(o, ".geheim.html"), "x"); await using var t = await Server.Starten(new Spielbuch(new() { Listen = [new()], Webseiten = ["null"] }, Path.Combine(o, "daten"), new byte[32]), IPAddress.Loopback, 0, o, null); using var g = new HttpClient { BaseAddress = new($"http://127.0.0.1:{t.Port}") }; Assert.Equal("<p>da</p>", await g.GetStringAsync("/Mein%20Spiel.html")); foreach (var x in new[] { "/.geheim.html", "/daten%2Fjournal.jsonl", "/..%2Fx.html", "/daten%5Cx.html" }) Assert.Equal(404, (int)(await g.GetAsync(x)).StatusCode); Assert.Equal(403, (await Ruf(g, HttpMethod.Get, "/api", null, null, Null)).Code); }
+        finally { Directory.Delete(o, true); }
+        var e = SpielserverPlan.Einbau(SpielserverPlan.Beispiel(), "pixel"); Assert.Contains("location.origin", e); Assert.Contains("content=\"default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'", e);
+    }
+
     static async Task<(int Code, JsonNode? Json)> Ruf(HttpClient h, HttpMethod m, string weg, JsonNode? k = null, (string Id, string Key)? wer = null, Action<HttpRequestMessage>? mehr = null)
     {
         using var q = new HttpRequestMessage(m, weg); if (k is not null) q.Content = JsonContent.Create(k); if (wer is { } w) { q.Headers.Add("X-Spieler", w.Id); q.Headers.Add("Authorization", "Bearer " + w.Key); } mehr?.Invoke(q); using var a = await h.SendAsync(q); var t = await a.Content.ReadAsStringAsync(); return ((int)a.StatusCode, t.Length == 0 ? null : JsonNode.Parse(t));

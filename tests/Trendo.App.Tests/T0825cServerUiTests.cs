@@ -127,7 +127,7 @@ public class T0825cServer_Ui
             if (DockerErsatz.Neu(Path.Combine(root, "docker")) is not { } e) { Assert.Skip("Node.js fehlt, der Docker-Ersatz läuft damit."); return; } w.SvMotorErsatz = e.Motor; bool Rufe() => File.Exists(Path.Combine(e.Ordner, "aufrufe.txt")); const string Warnung = "kommt aus einer Datei"; string Text() => string.Concat(w.Find<Control>("sv-frage").GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text));
             var d = Open(w, K); w.SvNeu(d, "web"); w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.DoesNotContain(Warnung, Text()); w.SvNeu(d, "web"); Assert.Throws<InvalidOperationException>(() => { w.SvJa(d).GetAwaiter().GetResult(); }); Assert.False(Rufe()); Assert.False(d.VonPlatte);
             d.Edit("Test", x => x["dienste"]![0]!["umgebung"] = new JsonArray(new JsonObject { ["name"] = "T0825C_PROBE", ["wert"] = "", ["durch"] = true })); var f = Path.Combine(root, "plan.tdoc"); d.Save(f); d.ReloadFromDisk(); Assert.True(d.VonPlatte); Assert.True(ProgramDocument.Load(f).VonPlatte); Assert.True(ProgramDocument.Restore(f).VonPlatte);
-            w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.Contains(Warnung, Text()); Assert.Contains("T0825C_PROBE", Text()); Tap(w, "sv-ja"); await Until(() => w.ProgramMessage(K).Contains("Alle Dienste laufen"), 30000, () => w.ProgramMessage(K)); d.Edit("Test", x => x["notiz"] = "nur Notiz"); w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.DoesNotContain(Warnung, Text()); w.SvNeu(d, "web"); w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.Contains(Warnung, Text());
+            w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.Contains(Warnung, Text()); Assert.Contains("T0825C_PROBE", Text()); Tap(w, "sv-ja"); await Until(() => w.ProgramMessage(K).Contains("Alle Dienste laufen"), 30000, () => w.ProgramMessage(K)); Assert.Contains("\"T0825C_PROBE\"", File.ReadAllText(Path.Combine(e.Ordner, "aufrufe.txt"))); d.Edit("Test", x => x["notiz"] = "nur Notiz"); w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.DoesNotContain(Warnung, Text()); w.SvNeu(d, "web"); w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.Contains(Warnung, Text());
         }
         finally { Environment.SetEnvironmentVariable("T0825C_PROBE", null); w.SvMotorErsatz = null; w.Close(); }
     }
@@ -137,6 +137,15 @@ public class T0825cServer_Ui
 
     [AvaloniaFact(DisplayName = "T-0825c Server Gegenprobe: Notiz, Herkunft, offene Ports, Einlesen, Starten und Löschen bleiben für Claude gesperrt")]
     public Task Claude_grenzen() => T0825cHilfe.ClaudeGrenzen(K, "beispiel", [("notiz", "\"x\""), ("fremd", "true"), ("kennung", "\"abcdef0123456789\""), ("dienste/0/ports", "[{\"aussen\":\"80\",\"innen\":\"80\"}]")], ["sv-einlesen", "sv-start", "sv-stopp", "sv-stand", "sv-container-weg", "sv-daten-weg", "sv-ordner"]);
+
+    [AvaloniaFact(DisplayName = "T-0825c Server sicher: Claude sieht aus eingelesenen Plänen nur bekannte Felder ohne Vorgabetexte und ändert keine Zusatzangaben")]
+    public void Sicht()
+    {
+        var b = ServerCompose.Lesen("services:\n  a:\n    image: \"${BILD:-GEHEIM1}\"\n    build: {context: ., args: {A: GEHEIM2}}\n    ports: [{target: 80, published: \"80\", host_ip: 127.0.0.1, name: GEHEIM3}]\n    volumes: [{type: volume, source: v, target: /v, volume: {subpath: GEHEIM4}}]\n    networks: {n: {aliases: [GEHEIM5]}}\n    depends_on: {b: {condition: service_started, x-a: GEHEIM6}}\n    environment: {W: \"${A:-${B:-GEHEIM7}}GEHEIM8\", K: GEHEIM9}\n    labels: {l: GEHEIM10}\n  b: {image: y:1}\nnetworks: {n: }\nvolumes: {v: {labels: {a: GEHEIM11}}}\n").Buch;
+        var j = ServerPlan.Json(b); Assert.Contains("GEHEIM3", j.ToJsonString()); var s = MainWindow.SvKiSicht(j).ToJsonString(); Assert.DoesNotContain("GEHEIM", s); foreach (var x in new[] { "${BILD}", "\"W\"", "\"127.0.0.1\"", "\"/v\"" }) Assert.Contains(x, s);
+        foreach (var f in new Action<SvBuch>[] { x => x.Dienste[0].Rest = "cap_add: [ALL]", x => x.Dienste[0].Rest = "", x => x.Dienste[1].Rest = "labels: {a: b}", x => x.Dienste[0].BauRoh = "{context: ., args: {A: neu}}", x => x.Dienste[0].NetzeRoh = "{n: {aliases: [neu]}}", x => x.Rest = "x-a: 1", x => x.Speicher[0].Rest = "", x => x.Dienste[0].Ports.Clear(), x => x.Dienste.Add(new() { Name = "c", Abbild = "z:1", Rest = "labels: {a: b}" }) }) { var n = ServerPlan.Lesen(j); f(n); Assert.NotNull(MainWindow.SvClaudeCheck(j, ServerPlan.Json(n))); }
+        var gut = ServerPlan.Lesen(j); gut.Dienste[1].Abbild = "y:2"; gut.Dienste.Add(new() { Name = "c", Abbild = "z:1" }); Assert.Null(MainWindow.SvClaudeCheck(j, ServerPlan.Json(gut)));
+    }
 
     [AvaloniaFact(DisplayName = "T-0825c Server: Die lokale KI legt Dienste erst nach Ja an, Vorhandenes bleibt, Notizen gehen nicht an die KI")]
     public async Task Ki()

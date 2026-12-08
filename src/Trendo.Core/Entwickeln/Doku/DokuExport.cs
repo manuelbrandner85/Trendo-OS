@@ -84,8 +84,8 @@ public static class DokuExport
         }
         void Bild(DkSpan s)
         {
-            if (DokuPlan.Ziel(datei, s.Url) is { } z && bilder.TryGetValue(z.Datei, out var d) && Path.GetExtension(d.Datei).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg")
-                try { using var m = new MemoryStream(Convert.FromBase64String(bilder[DokuPlan.Ziel(datei, s.Url)!.Value.Datei].Daten)); using var i = XImage.FromStream(m); double br = Math.Min(p.Right - x, i.PixelWidth * 25.4 / 120), h = br * i.PixelHeight / i.PixelWidth; if (h > 200) (br, h) = (br * 200 / h, 200); p.Need(h + 2); p.G.DrawImage(i, x * Mm, p.Y * Mm, br * Mm, h * Mm); p.Y += h + 2; return; } catch (Exception e) when (e is InvalidOperationException or IOException or ArgumentException or NotSupportedException or IndexOutOfRangeException) { Wort($"[Bild nicht lesbar: {s.Text}]", Schnitt(10, false, true), BizPdf.Grey); Raus(); return; }
+            if (DokuPlan.Ziel(datei, s.Url) is { } z && bilder.TryGetValue(z.Datei, out var d) && Path.GetExtension(d.Datei).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" && Convert.FromBase64String(d.Daten) is var roh && DokuPlan.BildZeigbar(roh))
+                try { using var m = new MemoryStream(roh); using var i = XImage.FromStream(m); double br = Math.Min(p.Right - x, i.PixelWidth * 25.4 / 120), h = br * i.PixelHeight / i.PixelWidth; if (h > 200) (br, h) = (br * 200 / h, 200); p.Need(h + 2); p.G.DrawImage(i, x * Mm, p.Y * Mm, br * Mm, h * Mm); p.Y += h + 2; return; } catch (Exception e) when (e is InvalidOperationException or IOException or ArgumentException or NotSupportedException or IndexOutOfRangeException) { Wort($"[Bild nicht lesbar: {s.Text}]", Schnitt(10, false, true), BizPdf.Grey); Raus(); return; }
             Wort($"[Bild: {(s.Text.Length > 0 ? s.Text : s.Url)}]", Schnitt(10, false, true), BizPdf.Grey); Raus();
         }
         Geh(DokuMarkdown.Innen(text), false, false, false); Raus();

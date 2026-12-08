@@ -122,6 +122,7 @@ public partial class MainWindow
                 StackPanel { Name: "sv-work" } => "Plan der Dienste mit Verbindungen, Prüfung, Compose-Datei und Betrieb (wie Portainer und Dockge)", // T-0825c
                 StackPanel { Name: "gs-work" } => "Bestenlisten mit Grenzwerten, Schutz, laufender Server mit Spielern, Lasttest und Anbindung (wie Nakama und LootLocker)", // T-0825c
                 StackPanel { Name: "cb-work" } => "Gesprächsplan mit Verbindungen, Wissenstexte, Testgespräch, Testfälle und offene Fragen (wie Voiceflow und Typebot)", // T-0825c
+                StackPanel { Name: "dk-work" } => "Seitenbaum, Markdown-Editor und Vorschau nebeneinander, dazu Prüfung, Versionen und Bilder (wie MkDocs Material und GitBook)", // T-0825c
                 _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))

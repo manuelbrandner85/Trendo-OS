@@ -443,6 +443,9 @@ public static class StudioTeams
         T("STUDIO-CHATBOT-01", "Chatbot-Team", // T-0825c
             R("cb-gespraech", "Gesprächsgestalterin", "legt Fragen mit kurzen Antworten an", "nichts Vorhandenes ändern", true),
             R("cb-pruefer", "Gesprächs-Prüfer", "nennt Sackgassen und fehlende Wissenstexte", "erfindet keine Antworten")),
+        T("STUDIO-DOCS-01", "Doku-Team", // T-0825c
+            R("dk-autor", "Doku-Autorin", "legt Seiten mit klaren Abschnitten an", "nichts Vorhandenes ändern", true),
+            R("dk-pruefer", "Doku-Prüfer", "nennt Lücken, tote Verweise und lange Sätze", "erfindet keine Funktionen")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

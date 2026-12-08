@@ -17,3 +17,5 @@ Stand 08.12.2026, T-0825c. Vorbilder: `docs/claude/vorbilder/spielserver-nakama-
 | GS-11 | Anbindung für Browserspiele, Pixel-Spiele und Godot, dazu ein Beispielspiel | LootLocker | umgesetzt | Edge, Chrome und Godot 4.7.1 haben wirklich gemeldet | `reports/T-0825c/logs` |
 | GS-12 | Lokale KI legt Listen nach Ja an, Claude baut mit; Starten und weitere Webseiten nur die Person | – | umgesetzt | echte Brücke mit Gegenproben | T0825cSpielserver_Ui |
 | GS-13 | Freunde, Chat, Turniere, Spielsuche, Regeln auf dem Server | Nakama | offen | – | – |
+| GS-14 | Eigene HTML-Spiele im Ordner `www` liefert der Server selbst aus; fremde Seiten und per Doppelklick geöffnete Dateien lehnt er ab | – | umgesetzt | Edge und Chrome, Herkunft „null“ abgewiesen | T0825cSpielserver_Ui |
+| GS-15 | Die Datendatei bleibt begrenzt: Verdichten, Höchstzahl je Spieler und Minute, Obergrenze für alle Spielstände | – | umgesetzt | vorher wuchs sie im Test auf 42 MB | T0825cSpielbuch_Ui |

@@ -10,12 +10,13 @@
     let rest = teil; while (rest) { const k = rest.toLowerCase(); let best = -1, n = 0; for (const w of worte) { const p = k.indexOf(w); if (p >= 0 && (best < 0 || p < best)) { best = p; n = w.length; } } if (best < 0) { s.append(rest); break; } s.append(rest.slice(0, best)); const m = document.createElement("mark"); m.textContent = rest.slice(best, best + n); s.append(m); rest = rest.slice(best + n); }
     return s;
   };
+  const punkte = (s, w) => (s.ft.includes(w) ? 20 : 0) + (s.fk.includes(w) ? 8 : 0) + (s.fx.includes(w) ? 1 + Math.min(4, s.fx.split(w).length - 1) : 0); // „einrichten“ findet auch „Einrichtung“
   const suchen = () => {
     const roh = feld.value.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8), worte = roh.map(falten); liste.replaceChildren(); stand.textContent = ""; if (!worte.length) return;
-    const l = seiten.map(s => ({ s, p: worte.reduce((p, w) => { const n = (s.ft.includes(w) ? 20 : 0) + (s.fk.includes(w) ? 8 : 0) + (s.fx.includes(w) ? 1 + Math.min(4, s.fx.split(w).length - 1) : 0); return p < 0 || !n ? -1 : p + n; }, 0) })).filter(x => x.p > 0).sort((a, b) => b.p - a.p).slice(0, 12);
+    const l = seiten.map(s => ({ s, p: worte.reduce((p, w) => { const n = punkte(s, w) || (w.length > 6 ? punkte(s, w.slice(0, -2)) / 2 : 0); return p < 0 || !n ? -1 : p + n; }, 0) })).filter(x => x.p > 0).sort((a, b) => b.p - a.p).slice(0, 12);
     stand.textContent = l.length === 1 ? "1 Treffer" : l.length + " Treffer";
     if (!l.length) { const e = document.createElement("li"), p = document.createElement("p"); p.textContent = "Nichts gefunden."; e.append(p); liste.append(e); }
-    for (const { s } of l) { const e = document.createElement("li"), a = document.createElement("a"); a.href = ort + s.u; a.append(s.t, ausschnitt(s.x, roh)); e.append(a); liste.append(e); }
+    for (const { s } of l) { const e = document.createElement("li"), a = document.createElement("a"); a.href = ort + s.u; a.append(s.t, ausschnitt(s.x.startsWith(s.t) ? s.x.slice(s.t.length).trim() : s.x, roh)); e.append(a); liste.append(e); }
   };
   feld.closest(".suche").hidden = false; feld.addEventListener("input", suchen);
   const links = () => [...liste.querySelectorAll("a")];

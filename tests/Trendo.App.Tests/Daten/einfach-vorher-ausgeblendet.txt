@@ -2728,3 +2728,11 @@ chatbot-programm (Dokument): prog-export-plan-pdf
 chatbot-programm (Dokument): prog-level-einfach
 chatbot-programm (Dokument): prog-level-erweitert
 chatbot-programm (Dokument): prog-level-profi
+doku-programm: prog-level-einfach
+doku-programm: prog-level-erweitert
+doku-programm: prog-level-profi
+doku-programm (Dokument): prog-export-bericht
+doku-programm (Dokument): prog-export-mkdocs
+doku-programm (Dokument): prog-level-einfach
+doku-programm (Dokument): prog-level-erweitert
+doku-programm (Dokument): prog-level-profi

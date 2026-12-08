@@ -174,6 +174,7 @@ PROMPTS = {
     'STUDIO-SERVER-01': 'a small home server cabinet standing on a dark wooden sideboard, three compact black server units stacked evenly on solid shelves, neat short network cables plugged in, a few tiny warm status lights, realistic, no text, no logos, no people',  # T-0825c
     'STUDIO-GAMESERVER-01': 'a small arcade cabinet with a softly glowing abstract screen standing firmly on a dark wooden floor next to a compact black home server on a low shelf, a small golden trophy cup standing upright on the shelf, realistic, no text, no logos, no people',  # T-0825c
     'STUDIO-CHATBOT-01': 'a small friendly service counter in a warm dark bicycle shop, a tablet in a sturdy stand resting flat on the wooden counter showing two abstract empty chat bubbles, a brass desk bell standing next to it, realistic, no text, no letters, no logos, no people',  # T-0825c
+    'STUDIO-DOCS-01': 'an open ring binder with neatly sorted blank pages and coloured index tabs lying flat and alone in the centre of a dark walnut desk, a brass desk lamp standing upright casting warm light, realistic, no text, no letters, no logos, no people',  # T-0825c
 }
 
 def req(path, data=None, timeout=30):
