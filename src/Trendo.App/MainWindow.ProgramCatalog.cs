@@ -121,6 +121,7 @@ public partial class MainWindow
                 StackPanel { Name: "bg-work" } => "Spielplan in Millimetern, Kartenvorlage mit Tabelle, Testpartie, Simulation und Druckbogen (wie nanDECK)", // T-0824c
                 Grid { Name: "an-work" } => "Bildschirme in echten Gerätegrößen, Wenn-Dann-Regeln, Daten und bedienbare App (wie Android Studio und Kodular)", // T-0825b
                 Grid { Name: "tu-work" } => "Fernseher mit Steuerkreuz und Fokusweg, runde und eckige Uhr mit Krone, Wenn-Dann-Regeln (wie Compose for TV und Wear OS)", // T-0825b
+                Grid { Name: "ew-work" } => "Bausteine für Webseiten, Rechte-Ampel, Testseite mit Vorher und Nachher und erzeugter Code (wie WXT und Extensionizr)", // T-0825b
                 _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))

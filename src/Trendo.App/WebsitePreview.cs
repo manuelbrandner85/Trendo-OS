@@ -13,7 +13,7 @@ namespace Trendo.Core;
 public sealed record WebsitePreviewResult(bool Ok, string Path, string Note);
 
 /// <summary>Bildvorschau über einen lokalen Chrome oder Chromium. Kein CDN, kein WebView im Fenster.</summary>
-public static class WebsitePreview
+public static partial class WebsitePreview
 {
     public static string? FindBrowser()
     {

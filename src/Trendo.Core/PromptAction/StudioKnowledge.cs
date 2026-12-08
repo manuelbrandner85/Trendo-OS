@@ -1865,6 +1865,20 @@ public static class StudioKnowledgeBase
             ["Die Medienliste öffnet Internetseiten und spielt selbst nichts ab", "Uhr-Apps haben keine Web-App", "Auf echten Geräten testet die Person"],
             ["STUDIO-ANDROID-01"],
             true),
+        ["STUDIO-BROWSEREXT-01"] = new("STUDIO-BROWSEREXT-01", // T-0825b
+            "Browser-Erweiterungen nach Manifest V3 für Chrome, Edge und Firefox ohne Code: Text ersetzen, Elemente ausblenden, Wörter hervorheben, Seite merken, Notiz zur Seite, dazu Fenster am Symbol, Seitenleiste, Rechtsklick-Menü, Optionen und Tastenkürzel. Rechte-Ampel mit Begründung, Testseite und Lauf im echten Browser mit leerem Profil.",
+            [
+                T("baustein", "Baustein hinzufügen", "Die KI fügt einen Baustein hinzu", "Füg einen Baustein hinzu: ", ["ersetzen", "ausblenden", "hervorheben", "erweiterung", "add-on"], "Was auf der Seite passieren soll"),
+                T("rechte", "Rechte erklären", "Was eine Erweiterung mit einem Recht darf", "Erklär mir die Rechte: ", ["rechte", "manifest", "permissions", "zugriff"]),
+            ],
+            [],
+            ["Eigener Code (JavaScript, CSS)"],
+            ["Erweiterung für Chrome, Edge und Firefox (ZIP)", "Ordner zum Laden im Browser", "Store-Checkliste (Markdown)"],
+            [".tdoc", ".zip", ".md"],
+            ["Vorlage wählen → Seiten eintragen → Bausteine anpassen → Testseite → im Browser ausprobieren → ZIP je Browser"],
+            ["Keine Bausteine, die Zugangsdaten mitlesen, Werbung einbauen oder Verläufe sammeln", "Daten bleiben im Browser", "Hochladen in einen Store macht die Person selbst"],
+            ["CORE-07", "X-04"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

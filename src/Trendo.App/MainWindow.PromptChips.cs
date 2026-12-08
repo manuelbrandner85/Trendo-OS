@@ -97,6 +97,7 @@ public partial class MainWindow
         ["STUDIO-BOARDGAME-01"] = ["Mach acht Ereigniskarten für ein Wanderspiel, jede nur einmal", "Schreib zehn Schatzkarten für ein Piratenspiel, jede nur einmal", "Leg sechs Wetterkarten für mein Wegspiel an, jede zweimal"], // T-0824c
         ["STUDIO-ANDROID-01"] = ["Füg einen Knopf „Liste leeren“ hinzu, der die Einkaufsliste leert", "Mach einen Knopf, der den Timer anhält", "Füg einen Knopf hinzu, der „Gespeichert“ meldet"], // T-0825b
         ["STUDIO-TVWATCH-01"] = ["Füg einen Knopf hinzu, der 5 Minuten zum Timer dazuzählt", "Mach einen Knopf, der kurz vibriert", "Füg einen Knopf hinzu, der den Zähler auf 0 setzt"], // T-0825b
+        ["STUDIO-BROWSEREXT-01"] = ["Ersetze auf meinen Seiten „Colour“ durch „Farbe“", "Blende auf der Seite alles mit der Klasse „hinweis“ aus", "Heb das Wort „Angebot“ farbig hervor"], // T-0825b
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

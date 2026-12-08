@@ -440,6 +440,9 @@ public static class StudioTeams
         T("STUDIO-TVWATCH-01", "TV- und Uhr-Team", // T-0825b
             R("tu-bau", "Geräte-Entwickler", "fügt Knöpfe mit einer Folge hinzu", "ein Knopf je Auftrag, nur vorhandene Werte", true),
             R("tu-bedienung", "Bedien-Prüferin", "achtet auf Steuerkreuz, Schrift und kurze Wege", "spricht nur über das, was in der App steht")),
+        T("STUDIO-BROWSEREXT-01", "Erweiterungs-Team", // T-0825b
+            R("ew-bau", "Erweiterungs-Entwicklerin", "fügt Bausteine für Webseiten hinzu", "ein Baustein je Auftrag, wenige Rechte", true),
+            R("ew-rechte", "Rechte-Prüfer", "erklärt Rechte und Risiken", "warnt bei Zugriff auf alle Seiten")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

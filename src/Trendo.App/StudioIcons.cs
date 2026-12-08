@@ -139,6 +139,7 @@ public static class StudioIcons
         ["STUDIO-BOARDGAME-01"] = new("board-game", "F0 M12,3A3,3 0 0,1 14,8.2L16,14H8L10,8.2A3,3 0 0,1 12,3ZM7,16H17V18H7ZM4,19H20V21H4Z", "#FDE68A", "#92400E"), // T-0824c eigenes Symbol: Spielfigur auf Brett
         ["STUDIO-ANDROID-01"] = new("android-phone", "F0 M7,2H17A2,2 0 0,1 19,4V20A2,2 0 0,1 17,22H7A2,2 0 0,1 5,20V4A2,2 0 0,1 7,2ZM7,5V18H17V5ZM11,19.2V20.4H13V19.2ZM9,8H15V10H9ZM9,12H13V14H9Z", "#F5D78E", "#8A5A1C"), // T-0825b eigenes Symbol
         ["STUDIO-TVWATCH-01"] = new("tv-watch", "F0 M3,4H17V6H5V14H11V16H10V18H7V16H5A2,2 0 0,1 3,14ZM15,8H20L20.5,10.5A4.5,4.5 0 0,1 20.5,17.5L20,20H15L14.5,17.5A4.5,4.5 0 0,1 14.5,10.5ZM17.5,11A3,3 0 0,0 17.5,17A3,3 0 0,0 17.5,11Z", "#F5D78E", "#8A5A1C"), // T-0825b eigenes Symbol
+        ["STUDIO-BROWSEREXT-01"] = new("browser-extension", "F0 M4,5H10A2.2,2.2 0 1,1 14,5H20V11A2.2,2.2 0 1,1 20,15V20H14A2.2,2.2 0 1,0 10,20H4V14A2.2,2.2 0 1,0 4,10Z", "#F5D78E", "#8A5A1C"), // T-0825b eigenes Symbol
     };
 
     /// <summary>Bereiche der Seitenleiste (Schlüssel area-…) → Symbol.</summary>

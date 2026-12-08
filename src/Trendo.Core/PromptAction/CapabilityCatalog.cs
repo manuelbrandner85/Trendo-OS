@@ -143,6 +143,7 @@ public static class CapabilityCatalog
         P("STUDIO-BOARDGAME-01", "Brettspiele entwerfen", "3D & Spiele", "Brettspiel, Wuerfel, BrettPartie, BrettZeichnen, BrettDruck", "Würfelchance berechnen", "Würfel, Mindestzahl", "Chance mit Zählung aller Würfe (Markdown)", "Nur die Rechnung. Plan, Karten, Regelheft, Testpartie, Simulation, Druckbogen, Schachtel und 3D-Teile im Studio; ein echter Ausdruck ist nicht nachgemessen."), // T-0824c
         P("STUDIO-ANDROID-01", "Android-Apps", "Entwickeln", "AppPlan, AppLauf, AppExport", "Store-Checkliste für eine App", "App-Kennung, Name, Version", "Checkliste (Markdown)", "Veröffentlicht nichts. Bildschirme, Regeln, Ausprobieren, Kotlin-Projekt und Web-App im Studio."), // T-0825b
         P("STUDIO-TVWATCH-01", "TV- & Uhr-Apps", "Entwickeln", "AppPlan, AppFokus, AppExport", "Schriftgröße für den Fernseher berechnen", "Abstand, Zoll", "Schriftgröße mit Rechenweg (Markdown)", "Nur die Rechnung. Bildschirme, Fokusweg, Ausprobieren und Kotlin-Projekt im Studio."), // T-0825b
+        P("STUDIO-BROWSEREXT-01", "Browser-Erweiterungen", "Entwickeln", "ErwPlan, ErwExport, ErwPruefung", "Rechte einer Erweiterung erklären", "Rechte, Seiten", "Rechte-Ampel (Markdown)", "Nur die Erklärung. Bausteine, Testseite, echter Browserlauf und ZIP je Browser im Studio."), // T-0825b
     ];
 
     private static StudioProfile P(string id, string title, string area, string existing, string action, string inputs, string outputs, string blocker) =>

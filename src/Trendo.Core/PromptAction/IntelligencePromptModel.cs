@@ -72,6 +72,7 @@ public static class PromptActions
             new BrettWuerfelAdapter(), // T-0824c
             new AndroidCheckAdapter(), // T-0825b
             new TvSchriftAdapter(), // T-0825b
+            new ErwRechteAdapter(), // T-0825b
             ..SystemActions.Create()
         ];
 }

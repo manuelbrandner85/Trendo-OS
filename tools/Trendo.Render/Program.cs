@@ -1341,6 +1341,8 @@ else if (shot == "seite")
                 var gs = win.GappS(gd); gs.Dunkel = Environment.GetEnvironmentVariable("TRENDO_GERAETE_DUNKEL") == "1"; gs.Weg = Environment.GetEnvironmentVariable("TRENDO_GERAETE_WEG") == "1"; gs.Groesse = Environment.GetEnvironmentVariable("TRENDO_GERAETE_GROESSE") ?? ""; if (Environment.GetEnvironmentVariable("TRENDO_GERAETE_SCHRIFT") == "2") gs.Schrift = 2; gs.Teil = Environment.GetEnvironmentVariable("TRENDO_GERAETE_TEIL") ?? "";
                 if (gapp == 3) win.GappProbieren(gd); else gs.Modus = gapp; win.Show(gk);
             }
+    if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_ERW_ANSICHT"), out var erw) && win.ProgramActive(MainWindow.ErwKey) is { } ewDoc) // T-0825b: Ansicht 0 … 4 von Browser-Erweiterungen
+    { win.ErwS(ewDoc).Modus = erw; win.Show(MainWindow.ErwKey); }
     if (Environment.GetEnvironmentVariable("TRENDO_GT_DEMO") is { Length: > 0 } gtDemo) // T-0821b: Geräte & Verbindung – Vorschau-Karten und Ansichten zeigen (nichts wird ausgeführt)
     {
         static Task<Trendo.Core.Sys.Geraete.SysErgebnis> NurZeigen() => Task.FromResult(new Trendo.Core.Sys.Geraete.SysErgebnis(false, "Nur Vorschau."));

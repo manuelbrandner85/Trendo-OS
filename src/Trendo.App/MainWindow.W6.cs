@@ -87,6 +87,7 @@ public partial class MainWindow
         InitSpielklang(); InitBrettspiel(); // T-0824c: 3D & Spiele – Spiel-Sound & Musik, Brettspiele entwerfen
         InitAndroidApps(); // T-0825b: Entwickeln – Android-Apps
         InitTvUhrApps(); // T-0825b: Entwickeln – TV- & Uhr-Apps
+        InitErweiterungen(); // T-0825b: Entwickeln – Browser-Erweiterungen
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

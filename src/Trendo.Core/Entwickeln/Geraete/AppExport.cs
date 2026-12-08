@@ -28,7 +28,7 @@ public static class AppExport
     public static string AndroidText(string s) { var t = s.ReplaceLineEndings(" ").Trim().Replace("\\", "\\\\").Replace("'", "\\'").Replace("\"", "\\\""); if (t.StartsWith('@') || t.StartsWith('?')) t = "\\" + t; return t.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;"); }
     /// <summary>JSON für eine Skriptdatei: &lt;, &gt;, &amp; und Zeilentrenner sind maskiert.</summary>
     static string Js(JsonNode n) => n.ToJsonString(new JsonSerializerOptions { Encoder = JavaScriptEncoder.Default });
-    static string Markdown(string s) => string.Concat(s.Select(c => "\\`*_{}[]<>#|!".Contains(c) ? "\\" + c : c.ToString()));
+    public static string Markdown(string s) => string.Concat(s.Select(c => "\\`*_{}[]<>#|!".Contains(c) ? "\\" + c : c.ToString()));
 
     // ---------------- Web-App ----------------
 

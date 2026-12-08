@@ -1,6 +1,7 @@
 // Oberfläche der App. Baut die Seiten aus Plan.kt mit normalen Android-Ansichten, ohne weitere Bibliotheken.
 package PAKET
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException // wenn:oeffnen
 import android.content.Context
@@ -91,6 +92,8 @@ class MainActivity : Activity() {
     private fun sichern() = getPreferences(Context.MODE_PRIVATE).edit().putString("stand", lauf.sichern(stand)).apply()
     private fun zurueck() { lauf.zurueck(); nachher() }
 
+    // Nur für Android 8 bis 12. Ab Android 13 kommt „Zurück“ über onBackInvokedDispatcher (siehe onCreate), das erkennt Lint nicht.
+    @SuppressLint("GestureBackNavigation")
     @Deprecated("Bis Android 12")
     override fun onBackPressed() = zurueck()
 
