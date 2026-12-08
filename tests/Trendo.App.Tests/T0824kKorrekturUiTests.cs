@@ -215,7 +215,8 @@ public class T0824kKorrektur_Ui
             var d = Open(w, PG, "huepfen"); const string lang = "Ein sehr langer Bildname für links"; d.Edit("Namen", x => { var s = PixelSpiel.Aus(x); s.Bilder[0].Name = lang + " A"; s.Bilder[1].Name = lang + " B"; foreach (var (k, v) in s.Json().ToList()) x[k] = v?.DeepClone(); }); w.PgS(d).Modus = 0; w.Show(PG); Settle();
             var l = w.Find<ListBox>("pg-bilder"); l.ScrollIntoView(0); Settle(); var z = l.GetVisualDescendants().OfType<ListBoxItem>().ToList(); Assert.Equal([lang + " A", lang + " B"], z.Take(2).Select(i => ToolTip.GetTip(i) as string)); Assert.Equal(2, z.Take(2).Select(i => AutomationProperties.GetName(i)).Distinct().Count());
             for (var i = 0; i < 2; i++) { var t = z[i].GetVisualDescendants().OfType<TextBlock>().ToList(); var n = t.Single(x => x.Text!.StartsWith(lang, StringComparison.Ordinal)); Assert.Equal(TextTrimming.CharacterEllipsis, n.TextTrimming); Assert.Single(n.TextLayout.TextLines); Assert.True(n.TextLayout.TextLines[0].HasCollapsed, "nicht gekürzt"); Assert.Contains(t, x => x.Text == $"Nr. {i + 1}"); }
-            Assert.DoesNotContain(z.Skip(2).SelectMany(i => i.GetVisualDescendants().OfType<TextBlock>()), t => t.Text!.StartsWith("Nr. ", StringComparison.Ordinal));
+            d.Edit("Kronen", x => { var s = PixelSpiel.Aus(x); (s.Bilder[0].Name, s.Bilder[1].Name, s.Bilder[2].Name, s.Bilder[3].Name) = ("Baumkrone oben links", "Baumkrone oben rechts", "Baumkrone unten links", "Ast"); foreach (var (k, v) in s.Json().ToList()) x[k] = v?.DeepClone(); }); w.Show(PG); Settle(); l = w.Find<ListBox>("pg-bilder"); l.ScrollIntoView(0); Settle();
+            Assert.Equal(["Nr. 1", "Nr. 2", "Nr. 3", null], l.GetVisualDescendants().OfType<ListBoxItem>().Take(4).Select(i => i.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Text!.StartsWith("Nr. ", StringComparison.Ordinal))?.Text));
         }
         finally { w.Close(); }
     }

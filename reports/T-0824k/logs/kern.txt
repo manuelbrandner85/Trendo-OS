@@ -1,0 +1,38 @@
+2026-12-08 08:40:09
+6e63c96d7839ee2ca3e6e41acc8098114e6d1ae4
+Filter: FullyQualifiedName~T0824|FullyQualifiedName~T0823|FullyQualifiedName~T0822|FullyQualifiedName~T0821|FullyQualifiedName~T0808|FullyQualifiedName~T0800|FullyQualifiedName~T0801|FullyQualifiedName~T0813|FullyQualifiedName~T0814|FullyQualifiedName~T0815|FullyQualifiedName~T0816|FullyQualifiedName~T0771|FullyQualifiedName~T0777|FullyQualifiedName~RechteKern|FullyQualifiedName~NoFixedUser|FullyQualifiedName~Claude|FullyQualifiedName~VorbildAnalysen|FullyQualifiedName~PromptAction|FullyQualifiedName~PromptBar|FullyQualifiedName~ProgramCatalog|FullyQualifiedName~StudioOrder|FullyQualifiedName~Uebersicht|FullyQualifiedName~Tests.LetterQa|FullyQualifiedName~Shop|FullyQualifiedName~Csv|FullyQualifiedName~Wav|FullyQualifiedName~Audio|FullyQualifiedName~ProcessJob|FullyQualifiedName~Arch|FullyQualifiedName~FloorPlan|FullyQualifiedName~PlanPhoto|FullyQualifiedName~Game|FullyQualifiedName~Studio3D|FullyQualifiedName~Print3D|FullyQualifiedName~Print|FullyQualifiedName~Mixamo|FullyQualifiedName~Glb|FullyQualifiedName~BlenderScript|FullyQualifiedName~KreativKits3|FullyQualifiedName~Terminbuchung|FullyQualifiedName~Tiled
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:03.28]     Tiled echt: pytiled-parser liest Trendos Karten – Größe, Tileset, Ebenen, Objekte mit Eigenschaften und Welt stimmen [SKIP]
+  Übersprungen Tiled echt: pytiled-parser liest Trendos Karten – Größe, Tileset, Ebenen, Objekte mit Eigenschaften und Welt stimmen [1 ms]
+[xUnit.net 00:00:04.94]     T-0821c Messung: 2 000 Dateien (100 MB) vergleichen, abgleichen, sichern (ZIP/Ordner) und prüfen – Zeiten ins Rohprotokoll (nur mit TRENDO_T0821C_LEISTUNG) [SKIP]
+  Übersprungen T-0821c Messung: 2 000 Dateien (100 MB) vergleichen, abgleichen, sichern (ZIP/Ordner) und prüfen – Zeiten ins Rohprotokoll (nur mit TRENDO_T0821C_LEISTUNG) [1 ms]
+[xUnit.net 00:00:12.46]     T-0824i ECHT Godot: Export von „Materialien“ und „Figuren“ lädt ohne Fehler; Material hat alle Karten, Figur bewegt sich in Schleifen (nur mit TRENDO_T0824A_GODOT) [SKIP]
+  Übersprungen T-0824i ECHT Godot: Export von „Materialien“ und „Figuren“ lädt ohne Fehler; Material hat alle Karten, Figur bewegt sich in Schleifen (nur mit TRENDO_T0824A_GODOT) [1 ms]
+[xUnit.net 00:00:12.47]     T-0824i ECHT Godot: Pixel-Spiel meldet dieselben Klänge, Taste für Taste (nur mit TRENDO_T0824A_GODOT) [SKIP]
+  Übersprungen T-0824i ECHT Godot: Pixel-Spiel meldet dieselben Klänge, Taste für Taste (nur mit TRENDO_T0824A_GODOT) [1 ms]
+[xUnit.net 00:00:12.59]     T-0824k 19 ECHT Godot: unter allen Schwellen spielt der Abschnitt mit der kleinsten, eine stumme Sprachgruppe senkt nichts ab, wie im Studio (nur mit TRENDO_T0824A_GODOT) [SKIP]
+  Übersprungen T-0824k 19 ECHT Godot: unter allen Schwellen spielt der Abschnitt mit der kleinsten, eine stumme Sprachgruppe senkt nichts ab, wie im Studio (nur mit TRENDO_T0824A_GODOT) [1 ms]
+[xUnit.net 00:00:12.88]     T-0824i ECHT Godot: Skript des Klangpakets spielt Ereignisse, wechselt Musik nach Lage, stoppt Dauerklänge, rechnet den Gesamtpegel ein (nur mit TRENDO_T0824A_GODOT) [SKIP]
+  Übersprungen T-0824i ECHT Godot: Skript des Klangpakets spielt Ereignisse, wechselt Musik nach Lage, stoppt Dauerklänge, rechnet den Gesamtpegel ein (nur mit TRENDO_T0824A_GODOT) [1 ms]
+[xUnit.net 00:00:16.53]     T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [SKIP]
+  Übersprungen T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [1 ms]
+[xUnit.net 00:00:20.76]     T-0688 Beleg: „Mit Claude ändern“ mit dem echten Claude Code im Projektordner (nur mit TRENDO_CLAUDE_ECHT=1 und Abo-Anmeldung) [SKIP]
+  Übersprungen T-0688 Beleg: „Mit Claude ändern“ mit dem echten Claude Code im Projektordner (nur mit TRENDO_CLAUDE_ECHT=1 und Abo-Anmeldung) [1 ms]
+[xUnit.net 00:00:29.21]     Trendo.Core.Tests.T0823b_Mcu.Echtes_arduino_cli_uebersetzt [SKIP]
+  Übersprungen Trendo.Core.Tests.T0823b_Mcu.Echtes_arduino_cli_uebersetzt [1 ms]
+[xUnit.net 00:00:43.01]     Trendo.Core.Tests.T0823k_Reno.Nie_schlechter_als_vorher_gleich_bei_gleicher_eingabe_und_schnell [FAIL]
+  Fehler Trendo.Core.Tests.T0823k_Reno.Nie_schlechter_als_vorher_gleich_bei_gleicher_eingabe_und_schnell [12 s]
+  Fehlermeldung:
+   95 % unter 53,9 ms, längster 178,2 ms
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0823k_Reno.Nie_schlechter_als_vorher_gleich_bei_gleicher_eingabe_und_schnell() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0823kRenoTests.cs:line 74
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:01:06.42]     Trendo.Core.Tests.T0824aPixelTests.Godot_Projekt_spielt_Schritt_fuer_Schritt_wie_das_Studio [SKIP]
+[xUnit.net 00:01:06.55]     Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_im_echten_Browser_wie_das_Studio [SKIP]
+  Übersprungen Trendo.Core.Tests.T0824aPixelTests.Godot_Projekt_spielt_Schritt_fuer_Schritt_wie_das_Studio [1 ms]
+  Übersprungen Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_im_echten_Browser_wie_das_Studio [1 ms]
+
+Fehler!      : Fehler:     1, erfolgreich:  1820, übersprungen:    11, gesamt:  1832, Dauer: 2 m 14 s - Trendo.Core.Tests.dll (net10.0)

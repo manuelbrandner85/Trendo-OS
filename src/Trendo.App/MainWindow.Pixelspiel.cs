@@ -357,7 +357,7 @@ public partial class MainWindow
     ListBox PgListe(string name, string label, PixelSpiel s, IReadOnlyList<(string Id, string Name, PixelBild? Bild)> zeilen, string aktiv, Action<string> wahl)
     {
         // Namen, die gekürzt gleich aussehen, bekommen rechts ihre Nummer
-        static string Anfang(string t) { t = string.Join(' ', t.Normalize(System.Text.NormalizationForm.FormKC).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant(); return t.Length > 14 ? t[..14] : t; }
+        static string Anfang(string t) { t = string.Join(' ', t.Normalize(System.Text.NormalizationForm.FormKC).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant(); return t.Length > 14 ? t[..7] + "…" : t; } // neben der Nummer bleiben rund acht Zeichen sichtbar
         var gleich = zeilen.GroupBy(z => Anfang(z.Name)).Where(g => g.Count() > 1).SelectMany(g => g.Select((z, i) => (z.Id, Nr: i + 1))).ToDictionary(x => x.Id, x => x.Nr);
         var l = new ListBox { Name = name, Background = Brushes.Transparent, ItemsSource = zeilen.Select(z =>
         {
