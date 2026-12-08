@@ -385,6 +385,16 @@ if (Environment.GetEnvironmentVariable("TRENDO_RE_DEMO") is { Length: > 0 } reDe
     if (reDemo.StartsWith("a-", StringComparison.Ordinal)) { rb.Aktiv = rb.Raeume.First(r => r.Arbeiten.Any(x => x.Id == reDemo)).Id; rb.AktiveArbeit = reDemo; } else rb.Ansicht = reDemo;
     foreach (var (k, v) in Trendo.Core.Haus.Renovieren.Json(rb)) rd.Data[k] = v?.DeepClone(); win.Show(MainWindow.RenoKey);
 }
+if (Environment.GetEnvironmentVariable("TRENDO_SK_DEMO") is { Length: > 0 } skDemo) // T-0824c: Ansicht klaenge, ereignisse, musik, mischpult, probelauf, lizenzen; probelauf ist durchgerechnet
+{
+    var kd = win.ProgramNew(MainWindow.KlangKey, "beispiel"); win.SkZeige(kd, skDemo); win.Show(MainWindow.KlangKey);
+    if (skDemo == "probelauf") { var lauf = win.SkRechnen(kd); while (!lauf.IsCompleted) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }
+}
+if (Environment.GetEnvironmentVariable("TRENDO_BG_DEMO") is { Length: > 0 } bgDemo) // T-0824c: Ansicht plan, karten, regeln, chancen, partie, simulation, druck, schachtel, teile
+{
+    var bd = win.ProgramNew(MainWindow.BrettKey, "beispiel"); if (bgDemo == "partie") { win.BgPartieStart(bd); for (var i = 0; i < 7; i++) win.BgZug(bd, "wurf"); for (var i = 0; i < 2; i++) { win.BgZug(bd, "setzen", MainWindow.BgBuch(bd).Plan.Felder.First(f => f.Nr == 9).Id); win.BgZug(bd, "weiter"); } }
+    win.BgZeige(bd, bgDemo); win.Show(MainWindow.BrettKey); if (bgDemo == "simulation") { var lauf = win.BgSimulieren(bd); while (!lauf.IsCompleted) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }
+}
 if (Environment.GetEnvironmentVariable("TRENDO_KILIB_KIND") is { Length: > 0 } kiKind && Enum.TryParse<KiKind>(kiKind, out var kiK)) win.KiLibraryShow(kiK); // T-0790: KI-Bibliothek mit einer Art zeigen (z. B. BildErzeugen)
 if (Environment.GetEnvironmentVariable("TRENDO_TV_TAB") is { Length: > 0 } tvTab) { win.TvTabForTests = tvTab; win.Show("tv"); }
 if (Environment.GetEnvironmentVariable("TRENDO_TV_LEGAL") is { } tvLegal) { win.TvTabForTests = "mediathek"; win.Show("tv"); var lt = win.TvLegalSearchAsync(tvLegal, tvLegal.Length == 0 ? "Filme" : "Alle", null); var lw = DateTime.UtcNow; while (!lt.IsCompleted && DateTime.UtcNow - lw < TimeSpan.FromSeconds(40)) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(30); } win.Show("tv"); } // Mediatheken mit echter Suche zeigen

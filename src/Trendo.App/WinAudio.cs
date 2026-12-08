@@ -45,6 +45,18 @@ public sealed class WinAudio : IAudioOut, IAudioFailure
         try { src = PcmSource.Open(file); }
         catch (Exception x) when (x is InvalidDataException or InvalidOperationException or IOException or IndexOutOfRangeException or ArgumentException)
         { throw new AudioBlockedException($"„{Path.GetFileName(file)}“ ließ sich nicht lesen ({x.Message})."); }
+        Starten(src);
+    }
+
+    /// <summary>T-0824c: fertige Tonquelle abspielen, zum Beispiel einen gerechneten Klang oder den laufenden Spielklang-Motor.</summary>
+    public void Load(IPcmSource src)
+    {
+        if (!OperatingSystem.IsWindows()) throw new AudioBlockedException("Die eingebaute Tonausgabe gibt es bisher nur unter Windows.");
+        StopThread(); Starten(src);
+    }
+
+    void Starten(IPcmSource src)
+    {
         var fmt = new Native.WAVEFORMATEX
         {
             wFormatTag = 1, nChannels = (ushort)src.Channels, nSamplesPerSec = (uint)src.Rate, wBitsPerSample = 16,

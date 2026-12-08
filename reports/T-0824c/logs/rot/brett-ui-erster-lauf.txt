@@ -1,0 +1,28 @@
+    T-0824c STUDIO-BOARDGAME-01 Dateien: alle Exporte vom Klick bis zur Datei, PNG hat 300 dpi, kein Benutzerpfad in den Dateien; leeres Regelheft wird abgelehnt; die KI gibt nichts an den 3D-Druck [FAIL]
+      Assert.InRange() Failure: Value not in range
+      Range:  (742,09448818897636 - 746,09448818897636)
+      Actual: 1
+      Stack Trace:
+        tests\Trendo.App.Tests\T0824cBrettUiTests.cs(105,0): at Trendo.App.Tests.T0824cBrett_Ui.Dateien()
+        --- End of stack trace from previous location ---
+    T-0824c STUDIO-BOARDGAME-01 KI „karten.anlegen“: Vorschau ändert nichts, Ja ist ein Schritt, Rückgängig; Notiz geht nicht an die KI; auch mit JSON-Liste(karten: "Regen: Geh 1 zurück|Sonne: Geh 2 vor|Wind: Setz au"···) [FAIL]
+      fragen: 
+      Stack Trace:
+        tests\Trendo.App.Tests\T0824cKlangUiTests.cs(76,0): at Trendo.App.Tests.T0824cHilfe.KiLauf(MainWindow w, String key, String antwort, String prompt, Action`1 notiz, Action`1 check)
+        tests\Trendo.App.Tests\T0824cBrettUiTests.cs(119,0): at Trendo.App.Tests.T0824cBrett_Ui.Ki(String karten)
+        --- End of stack trace from previous location ---
+    T-0824c STUDIO-BOARDGAME-01 KI „karten.anlegen“: Vorschau ändert nichts, Ja ist ein Schritt, Rückgängig; Notiz geht nicht an die KI; auch mit JSON-Liste(karten: "[\"Regen: Geh 1 zurück\", \"Sonne: Geh 2 vor\", \""···) [FAIL]
+      fragen: 
+      Stack Trace:
+        tests\Trendo.App.Tests\T0824cKlangUiTests.cs(76,0): at Trendo.App.Tests.T0824cHilfe.KiLauf(MainWindow w, String key, String antwort, String prompt, Action`1 notiz, Action`1 check)
+        tests\Trendo.App.Tests\T0824cBrettUiTests.cs(119,0): at Trendo.App.Tests.T0824cBrett_Ui.Ki(String karten)
+        --- End of stack trace from previous location ---
+    T-0824c (STUDIO-BOARDGAME-01) ECHT: lokale KI (Ollama) schreibt Karten (nur mit TRENDO_T0824C_ECHT) [SKIP]
+--
+    T-0824c STUDIO-BOARDGAME-01 Menüleiste: Knopfleiste aus → Plan, Karten, Regelheft, Partie, Schachtel und alle Ansichten über das Menü; der goldene Hauptschritt wandert mit [FAIL]
+      Assert.Equal() Failure: Collections differ at index 1
+                 ↓ (pos 0)
+      Expected: "sechseck"
+      Actual:   "hex"
+                 ↑ (pos 0)
+      Stack Trace:

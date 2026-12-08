@@ -2,7 +2,7 @@
 
 Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funktionskataloge, Vorbild-Analysen, Tests). Nicht von Hand pflegen – neu erzeugen mit `TRENDO_KATALOG=. TRENDO_KATALOG_TRX=<Ordner mit .trx> dotnet run --project tools/Trendo.Render -c Release`. Der Teststand kommt aus Belegen: Register-Status nur mit gültigem Rohbeleg (SHA-256) unter `reports/`, dazu die Ergebnisse des eingelesenen Testlaufs (TRX); übersprungene Tests zählen nicht als bestanden.
 
-162 Programme in 119 Studios.
+164 Programme in 121 Studios.
 
 | Ampel | Programm | Studio | Bereich | Arbeitsfläche | Funktionen | Tests | Vorbild-Analyse | Öffnen (warm) | Trendo OS (Linux) | Modulstatus | Doku |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -168,3 +168,5 @@ Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funk
 | 🟢 100 | Werkstatt & Holzbau | Werkstatt & Holzbau (STUDIO-WOODWORK-01) | Technik & Fachgebiete | 3D-Ansicht, 3D-Möbel mit Stückliste, Zuschnittplan und Bohrmaßen (wie CutList Optimizer) | 13 | 12 | ja | 26 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0823b/logs/endlauf.txt; Lauf: 11 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](holzbau-programm/README.md) |
 | 🟢 100 | Garten planen | Garten planen (STUDIO-GARDEN-01) | Technik & Fachgebiete | Maßstäblicher Gartenplan zum Ziehen mit Pflanzenliste, Fruchtfolge und Aufgaben (wie GrowVeg) | 13 | 10 | ja | 13 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0823c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](garten-programm/README.md) |
 | 🟢 100 | Renovieren & Material | Renovieren & Material (STUDIO-RENOVATE-01) | Technik & Fachgebiete | Raumblatt mit Rechenweg, Verlegeplan, Einkaufsliste und Ablauf (wie ein Handwerker-Aufmaß) | 14 | 10 | ja | 20 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0823c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](renovieren-programm/README.md) |
+| 🟢 100 | Spiel-Sound & Musik | Spiel-Sound & Musik (STUDIO-GAMEAUDIO-01) | 3D & Spiele | Klang-Erzeuger, Ereignisse, Musikraster nach Spiellage und Mischpult (wie FMOD Studio) | 15 | 9 | ja | 17 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 8 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](spielklang-programm/README.md) |
+| 🟢 100 | Brettspiele entwerfen | Brettspiele entwerfen (STUDIO-BOARDGAME-01) | 3D & Spiele | Spielplan in Millimetern, Kartenvorlage mit Tabelle, Testpartie, Simulation und Druckbogen (wie nanDECK) | 15 | 10 | ja | 14 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](brettspiel-programm/README.md) |

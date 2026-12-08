@@ -156,6 +156,8 @@ public static class StudioCatalog
         ["STUDIO-MATERIAL-01"] = new("Materialien & Texturen", "Eigene Oberflächen bauen, aus Schichten oder einem Foto.", "3D & Spiele"), // T-0824b
         ["STUDIO-CHARACTER-01"] = new("Figuren & Animation", "Figuren mit Skelett bewegen und für Spiele ausgeben.", "3D & Spiele"), // T-0824b
         ["STUDIO-ARCHTOUR-01"] = new("Architektur-Rundgang", "Durch den eigenen Grundriss gehen, mit echtem Sonnenstand.", "3D & Spiele"), // T-0824b
+        ["STUDIO-GAMEAUDIO-01"] = new("Spiel-Sound & Musik", "Geräusche und Musik für Spiele machen.", "3D & Spiele"), // T-0824c
+        ["STUDIO-BOARDGAME-01"] = new("Brettspiele entwerfen", "Eigene Brett- und Kartenspiele machen.", "3D & Spiele"), // T-0824c
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

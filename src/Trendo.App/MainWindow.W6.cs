@@ -84,6 +84,7 @@ public partial class MainWindow
         InitMaterialien(); // T-0824b: 3D & Spiele – Materialien & Texturen
         InitFiguren(); // T-0824b: 3D & Spiele – Figuren & Animation
         InitRundgang(); // T-0824b: 3D & Spiele – Architektur-Rundgang
+        InitSpielklang(); InitBrettspiel(); // T-0824c: 3D & Spiele – Spiel-Sound & Musik, Brettspiele entwerfen
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

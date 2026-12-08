@@ -1,0 +1,64 @@
+Testlauf für "<repo>\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:02.47]     T-0824c KLANG Erzeuger: jede Art hat genau die verlangte Länge, Spitze −3 dBFS, kein Gleichanteil und kein Knacken am Ende; gleiche Saat gleiche Samples, andere Saat anderer Klang(art: "sprung", sorte: "") [FAIL]
+  Fehler T-0824c KLANG Erzeuger: jede Art hat genau die verlangte Länge, Spitze −3 dBFS, kein Gleichanteil und kein Knacken am Ende; gleiche Saat gleiche Samples, andere Saat anderer Klang(art: "sprung", sorte: "") [72 ms]
+  Fehlermeldung:
+   Assert.All() Failure: 1 out of 1 items in the collection did not pass.
+[0]: Item:  [0,0431646891, 0,192698941, 0,359827846, 0,48249954, 0,545079052, ···]
+     Error: Assert.InRange() Failure: Value not in range
+            Range:  (0 - 0,059999999999999998)
+            Actual: 0,082365505397319794
+  Stapelverfolgung:
+[xUnit.net 00:00:07.53]     T-0824c MUSIK Taktlänge: 120 Schläge, 4/4 → 88200 Samples; 100, 3/4 → 79380; 7. Sechzehntel bei 120 → 33075; 110 gerundet → 96218 [FAIL]
+  Fehler T-0824c MUSIK Taktlänge: 120 Schläge, 4/4 → 88200 Samples; 100, 3/4 → 79380; 7. Sechzehntel bei 120 → 33075; 110 gerundet → 96218 [4 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (33075, 88200, 181913)
+Actual:   Tuple (33075, 88200, 181912)
+  Stapelverfolgung:
+[xUnit.net 00:00:09.65]     T-0824c DOKUMENT Beispiel ist gültig und bleibt beim Speichern gleich; fehlende Felder, unsinnige Zahlen und lose Verweise werden gemeldet statt überschrieben [FAIL]
+[xUnit.net 00:00:09.95]     T-0824c MISCHPULT Begrenzer: 8 laute Glocken zugleich bleiben unter −1 dBTP, der Probelauf meldet das; leise Mischung bleibt unangetastet; gleiche Saat gleiche Samples [FAIL]
+[xUnit.net 00:00:10.06]     T-0824c MUSIK Wechsel: Lage steigt bei 2,7 s → bei 120 Schlägen wechselt der nächste Schlag bei 3,0 s, der nächste Takt bei 4,0 s, das Abschnittsende (2 Takte) bei 4,0 s; genau auf das Sample, auch im Ton messbar(art: "ende", sample: 176400) [FAIL]
+[xUnit.net 00:00:10.15]     T-0824c MUSIK Wechsel: Lage steigt bei 2,7 s → bei 120 Schlägen wechselt der nächste Schlag bei 3,0 s, der nächste Takt bei 4,0 s, das Abschnittsende (2 Takte) bei 4,0 s; genau auf das Sample, auch im Ton messbar(art: "takt", sample: 176400) [FAIL]
+  Fehler T-0824c DOKUMENT Beispiel ist gültig und bleibt beim Speichern gleich; fehlende Felder, unsinnige Zahlen und lose Verweise werden gemeldet statt überschrieben [14 ms]
+  Fehlermeldung:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Stapelverfolgung:
+  Fehler T-0824c MISCHPULT Begrenzer: 8 laute Glocken zugleich bleiben unter −1 dBTP, der Probelauf meldet das; leise Mischung bleibt unangetastet; gleiche Saat gleiche Samples [66 ms]
+  Fehlermeldung:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+  Fehler T-0824c MUSIK Wechsel: Lage steigt bei 2,7 s → bei 120 Schlägen wechselt der nächste Schlag bei 3,0 s, der nächste Takt bei 4,0 s, das Abschnittsende (2 Takte) bei 4,0 s; genau auf das Sample, auch im Ton messbar(art: "ende", sample: 176400) [115 ms]
+  Fehlermeldung:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+  Fehler T-0824c MUSIK Wechsel: Lage steigt bei 2,7 s → bei 120 Schlägen wechselt der nächste Schlag bei 3,0 s, der nächste Takt bei 4,0 s, das Abschnittsende (2 Takte) bei 4,0 s; genau auf das Sample, auch im Ton messbar(art: "takt", sample: 176400) [91 ms]
+  Fehlermeldung:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+[xUnit.net 00:00:10.24]     T-0824c MUSIK Wechsel: Lage steigt bei 2,7 s → bei 120 Schlägen wechselt der nächste Schlag bei 3,0 s, der nächste Takt bei 4,0 s, das Abschnittsende (2 Takte) bei 4,0 s; genau auf das Sample, auch im Ton messbar(art: "schlag", sample: 132300) [FAIL]
+[xUnit.net 00:00:10.51]     T-0824c LEISTUNG Motor rechnet den Beispiel-Probelauf mindestens zehnmal schneller als Echtzeit [FAIL]
+  Fehler T-0824c MUSIK Wechsel: Lage steigt bei 2,7 s → bei 120 Schlägen wechselt der nächste Schlag bei 3,0 s, der nächste Takt bei 4,0 s, das Abschnittsende (2 Takte) bei 4,0 s; genau auf das Sample, auch im Ton messbar(art: "schlag", sample: 132300) [86 ms]
+  Fehlermeldung:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Stapelverfolgung:
+  Fehler T-0824c LEISTUNG Motor rechnet den Beispiel-Probelauf mindestens zehnmal schneller als Echtzeit [208 ms]
+  Fehlermeldung:
+   System.InvalidOperationException : Sequence contains no matching element
+  Stapelverfolgung:
+[xUnit.net 00:00:16.70]     T-0824c AUFNAHME 48-kHz-WAV wird auf 44,1 kHz umgetastet (1 kHz bleibt 1 kHz), Ausschnitt und Naht stimmen; ohne Lizenz kein Export; veränderte, fehlende und kaputte Dateien werden gemeldet [FAIL]
+  Fehler T-0824c AUFNAHME 48-kHz-WAV wird auf 44,1 kHz umgetastet (1 kHz bleibt 1 kHz), Ausschnitt und Naht stimmen; ohne Lizenz kein Export; veränderte, fehlende und kaputte Dateien werden gemeldet [36 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 88200
+Actual:   88199
+  Stapelverfolgung:
+Fehler!      : Fehler:     9, erfolgreich:    48, übersprungen:     0, gesamt:    57, Dauer: 14 s - Trendo.Core.Tests.dll (net10.0)

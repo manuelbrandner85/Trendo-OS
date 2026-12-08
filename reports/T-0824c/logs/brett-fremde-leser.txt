@@ -1,0 +1,12 @@
+pypdf 7.1.1
+alles.pdf: 6 Seite(n), Blatt 210.00 x 297.00 mm, Endformat 210.00 x 297.00 mm, Angaben {'/CreationDate': "D:20261208010649+01'00'", '/Title': 'Beispiel: Wegspiel', '/Creator': '', '/Producer': 'PDFsharp 6.2.4'}
+bogen.pdf: 4 Seite(n), Blatt 210.00 x 297.00 mm, Endformat 210.00 x 297.00 mm, Angaben {'/CreationDate': "D:20261208010649+01'00'", '/Title': 'Wegkarten', '/Creator': '', '/Producer': 'PDFsharp 6.2.4'}
+plan-blaetter.pdf: 1 Seite(n), Blatt 297.00 x 210.00 mm, Endformat 297.00 x 210.00 mm, Angaben {'/CreationDate': "D:20261208010650+01'00'", '/Title': 'Beispiel: Wegspiel', '/Creator': '', '/Producer': 'PDFsharp 6.2.4'}
+plan.pdf: 1 Seite(n), Blatt 289.00 x 202.00 mm, Endformat 277.00 x 190.00 mm, Angaben {'/CreationDate': "D:20261208010651+01'00'", '/Title': 'Beispiel: Wegspiel', '/Creator': '', '/Producer': 'PDFsharp 6.2.4'}
+regelheft.pdf: 1 Seite(n), Blatt 210.00 x 297.00 mm, Endformat 210.00 x 297.00 mm, Angaben {'/CreationDate': "D:20261208010650+01'00'", '/Title': 'Beispiel: Wegspiel', '/Author': '', '/Creator': 'PDFsharp 6.2.4 (www.pdfsharp.com)', '/Producer': 'PDFsharp 6.2.4'}
+schachtel-blaetter.pdf: 4 Seite(n), Blatt 210.00 x 297.00 mm, Endformat 210.00 x 297.00 mm, Angaben {'/CreationDate': "D:20261208010651+01'00'", '/Title': 'Schachtel', '/Creator': '', '/Producer': 'PDFsharp 6.2.4'}
+schachtel.pdf: 2 Seite(n), Blatt 292.00 x 232.00 mm, Endformat 280.00 x 220.00 mm, Angaben {'/CreationDate': "D:20261208010651+01'00'", '/Title': 'Schachtel', '/Creator': '', '/Producer': 'PDFsharp 6.2.4'}
+Linien auf Seite 1 nach Länge in mm (häufigste und 100er): {100.0: 1} [(0.35, 216), (1.19, 44), (63.0, 36), (1.18, 29), (4.0, 24), (88.0, 18)]
+CSV: ['Anzahl', 'Titel', 'Text', 'Symbol', 'Wirkung', 'Wert'] 4 Zeilen, alle gleich breit: True
+STL: 20928 Dreiecke, offene Kanten 0, Volumen 2.176 cm3, Maße 16.00 x 16.00 x 28.00 mm
+3MF: Einheit millimeter 20928 Dreiecke, offene Kanten 0, Volumen 2.176 cm3, Maße 16.00 x 16.00 x 28.00 mm

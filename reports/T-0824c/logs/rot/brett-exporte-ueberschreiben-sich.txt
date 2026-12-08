@@ -1,0 +1,7 @@
+    T-0824c STUDIO-BOARDGAME-01 Dateien: alle Exporte vom Klick bis zur Datei, PNG hat 300 dpi, kein Benutzerpfad in den Dateien; leeres Regelheft wird abgelehnt; die KI gibt nichts an den 3D-Druck [FAIL]
+      Assert.InRange() Failure: Value not in range
+      Range:  (742,09448818897636 - 746,09448818897636)
+      Actual: 3271
+      Stack Trace:
+        tests\Trendo.App.Tests\T0824cBrettUiTests.cs(105,0): at Trendo.App.Tests.T0824cBrett_Ui.Dateien()
+        --- End of stack trace from previous location ---

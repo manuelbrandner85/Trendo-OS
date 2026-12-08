@@ -93,6 +93,8 @@ public partial class MainWindow
         ["STUDIO-MATERIAL-01"] = ["Füg Rost hinzu", "Leg für eine alte Mauer eine Schicht aus roten Ziegeln an", "Füg dunklen Schmutz in den Vertiefungen hinzu"], // T-0824b
         ["STUDIO-CHARACTER-01"] = ["Füg Gehen hinzu", "Lass die Figur mit 4 m/s laufen", "Füg Hinsetzen auf einen Stuhl hinzu"], // T-0824b
         ["STUDIO-ARCHTOUR-01"] = ["Füg einen Kamerapunkt im Wohnzimmer hinzu", "Zeig mir die Küche als Kamerapunkt", "Füg einen Kamerapunkt im Flur hinzu"], // T-0824b
+        ["STUDIO-GAMEAUDIO-01"] = ["Leg Schritte auf Holz mit vier Varianten an", "Mach für mein Spiel einen Münzklang mit drei Varianten", "Leg eine knarrende Tür an, tief und langsam"], // T-0824c
+        ["STUDIO-BOARDGAME-01"] = ["Mach acht Ereigniskarten für ein Wanderspiel, jede nur einmal", "Schreib zehn Schatzkarten für ein Piratenspiel, jede nur einmal", "Leg sechs Wetterkarten für mein Wegspiel an, jede zweimal"], // T-0824c
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

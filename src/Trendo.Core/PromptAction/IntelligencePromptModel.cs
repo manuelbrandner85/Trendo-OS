@@ -68,6 +68,8 @@ public static class PromptActions
             new MaterialKartenAdapter(), // T-0824b
             new FigurBewegungAdapter(), // T-0824b
             new RundgangHtmlAdapter(), // T-0824b
+            new SpielSchleifeAdapter(), // T-0824c
+            new BrettWuerfelAdapter(), // T-0824c
             ..SystemActions.Create()
         ];
 }

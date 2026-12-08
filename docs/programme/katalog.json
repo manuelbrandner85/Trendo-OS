@@ -25384,5 +25384,382 @@
     "Shell": true,
     "WarmMs": 20,
     "WindowsOnly": []
+  },
+  {
+    "Id": "spielklang-programm",
+    "Name": "Spiel-Sound & Musik",
+    "Studio": "STUDIO-GAMEAUDIO-01",
+    "StudioName": "Spiel-Sound & Musik",
+    "Area": "3D & Spiele",
+    "Type": [
+      "Klang-Erzeuger, Ereignisse, Musikraster nach Spiellage und Mischpult (wie FMOD Studio)"
+    ],
+    "Functions": [
+      {
+        "Nr": "SK-01",
+        "Name": "14 Klangarten mit Sorten und Reglern für Tonhöhe, Länge, Helligkeit, Härte und Hall",
+        "State": "umgesetzt",
+        "Test": "T0824c_Klang"
+      },
+      {
+        "Nr": "SK-02",
+        "Name": "Feste Saat: gleiche Saat, gleiche Samples; neu würfeln und vier Varianten",
+        "State": "umgesetzt",
+        "Test": "T0824c_Klang, T0824cKlang_Ui"
+      },
+      {
+        "Nr": "SK-03",
+        "Name": "Ereignisse mit Varianten nach Gewicht, Tonhöhe und Lautstärke zufällig in Grenzen",
+        "State": "umgesetzt",
+        "Test": "T0824c_Klang"
+      },
+      {
+        "Nr": "SK-04",
+        "Name": "Wichtigkeit, Höchstzahl gleichzeitig, Verhalten bei voller Zahl, Mindestabstand",
+        "State": "umgesetzt",
+        "Test": "T0824c_Klang"
+      },
+      {
+        "Nr": "SK-05",
+        "Name": "Musik in Abschnitten und Spuren nach Spiellage, Wechsel am Schlag, Takt oder Abschnittsende",
+        "State": "umgesetzt",
+        "Test": "T0824c_Klang"
+      },
+      {
+        "Nr": "SK-06",
+        "Name": "Noten- und Schlagzeugraster mit Maus und Tasten",
+        "State": "umgesetzt",
+        "Test": "T0824cKlang_Ui"
+      },
+      {
+        "Nr": "SK-07",
+        "Name": "Nahtlose Schleifen, Überblendung für Aufnahmen",
+        "State": "umgesetzt",
+        "Test": "T0824c_Klang"
+      },
+      {
+        "Nr": "SK-08",
+        "Name": "Mischpult mit Gruppen, Stummschalten und Absenken der Musik bei Sprache",
+        "State": "umgesetzt",
+        "Test": "T0824c_Klang"
+      },
+      {
+        "Nr": "SK-09",
+        "Name": "Lautheit nach EBU R128 messen und angleichen, Spitze höchstens −1 dBTP",
+        "State": "umgesetzt",
+        "Test": "T0824c_Klang"
+      },
+      {
+        "Nr": "SK-10",
+        "Name": "Probelauf live mit Lage-Regler oder als durchgerechneter Ablauf mit Protokoll",
+        "State": "umgesetzt",
+        "Test": "T0824cKlang_Ui"
+      },
+      {
+        "Nr": "SK-11",
+        "Name": "Aufnahmen (WAV, MP3, OGG, FLAC, Mikrofon) mit Lizenzliste; ohne Lizenz kein Export",
+        "State": "umgesetzt",
+        "Test": "T0824cKlang_Ui"
+      },
+      {
+        "Nr": "SK-12",
+        "Name": "MIDI hinein und hinaus",
+        "State": "umgesetzt",
+        "Test": "T0824c_Klang, T0824cKlang_Ui"
+      },
+      {
+        "Nr": "SK-13",
+        "Name": "Klangpaket mit WAV, OGG und `spielklang.json`; Beigaben für Godot und Unreal",
+        "State": "umgesetzt",
+        "Test": "T0824c_Klang, T0824cKlang_Ui"
+      },
+      {
+        "Nr": "SK-14",
+        "Name": "Speichern und Laden; kaputte Dateien werden abgelehnt statt leer geöffnet",
+        "State": "umgesetzt",
+        "Test": "T0824c_Klang"
+      },
+      {
+        "Nr": "SK-15",
+        "Name": "KI legt ein neues Ereignis mit Klängen an, ändert nichts Vorhandenes, sieht keine Notizen und Pfade",
+        "State": "umgesetzt",
+        "Test": "T0824cKlang_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-GAMEAUDIO-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Sprung (Erzeugen)",
+      "Münze (Erzeugen)",
+      "Treffer (Erzeugen)",
+      "Schritt (Erzeugen)",
+      "Wind (Erzeugen)",
+      "Tür (Erzeugen)",
+      "Motor (Erzeugen)",
+      "Schuss (Erzeugen)",
+      "Explosion (Erzeugen)",
+      "Aufwertung (Erzeugen)",
+      "Menü-Klick (Erzeugen)",
+      "Glocke (Erzeugen)",
+      "Regen (Erzeugen)",
+      "Feuer (Erzeugen)",
+      "Anhören (Klang)",
+      "4 Varianten (Klang)",
+      "Aufnahme einlesen … (Klang)",
+      "Aufnehmen oder Aufnahme beenden (Klang)",
+      "Klang entfernen (Klang)",
+      "Ereignis anlegen (Ereignis)",
+      "Ereignis entfernen (Ereignis)",
+      "Abschnitt anlegen (Musik)",
+      "Abschnitt verdoppeln (Musik)",
+      "Abschnitt entfernen (Musik)",
+      "Spur anlegen (Musik)",
+      "Spur entfernen (Musik)",
+      "MIDI einlesen … (Musik)",
+      "Klänge (Ansehen)",
+      "Ereignisse (Ansehen)",
+      "Musik (Ansehen)",
+      "Mischpult (Ansehen)",
+      "Probelauf (Ansehen)",
+      "Lizenzen (Ansehen)",
+      "Lautheit angleichen (Ansehen)",
+      "Probelauf durchrechnen (Ansehen)",
+      "Klangpaket mit WAV (ZIP) (Exportieren)",
+      "Klangpaket mit WAV und OGG (ZIP) (Exportieren)",
+      "Für Godot (ZIP) (Exportieren)",
+      "Für Unreal (ZIP) (Exportieren)",
+      "Gewählter Klang (WAV) (Exportieren)",
+      "Gewählter Klang (OGG) (Exportieren)",
+      "Probelauf (WAV) (Exportieren)",
+      "Gewählte Spur (MIDI) (Exportieren)",
+      "Lizenzliste (CSV) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".mid",
+      ".ogg",
+      ".tdoc",
+      ".wav",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/spielklang-fmod-beepbox.md",
+    "ReaSummary": "Vorbild-Analyse Spiel-Sound & Musik: FMOD Studio, Wwise, sfxr, BeepBox (Clean-Room)",
+    "Ui": [
+      "Klang-Erzeuger, Ereignisse, Musikraster nach Spiellage und Mischpult (wie FMOD Studio)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Spiel-Sound & Musik"
+    ],
+    "Tests": [
+      "T-0824c (STUDIO-GAMEAUDIO-01) ECHT: lokale KI (Ollama) legt Schritte an (nur mit TRENDO_T0824C_ECHT)",
+      "T-0824c STUDIO-GAMEAUDIO-01 Adapter: 4 Takte bei 120 Schlägen je Minute sind 8,000 Sekunden oder 352.800 Samples; unmögliches Tempo wird abgelehnt",
+      "T-0824c STUDIO-GAMEAUDIO-01 Dateien: alle Exporte vom Klick bis zur Datei; Aufnahme ohne Lizenz sperrt das Paket, mit Lizenz steht sie in lizenzen.csv; MIDI hin und zurück; Mikrofon-Ersatz wird ein Klang, KI darf nicht aufnehmen",
+      "T-0824c STUDIO-GAMEAUDIO-01 KI „klang.anlegen“: Vorschau ändert nichts, Ja ist ein Schritt, Rückgängig; Notiz geht nicht an die KI; auch mit Befehlsnamen als Art",
+      "T-0824c STUDIO-GAMEAUDIO-01 KiCheck: nur neue erzeugte Klänge und Ereignisse; Änderungen, Löschen und Aufnahmen abgelehnt; Notiz, Pfade und Urheber fehlen in der KI-Sicht",
+      "T-0824c STUDIO-GAMEAUDIO-01 Klang: erster Schritt, Regler per Taste ist ein Rückgängig-Schritt, Würfeln ändert die Samples, Liste mit Pfeiltasten, Anhören liefert genau die gerechneten Samples; falsche Saat ändert nichts",
+      "T-0824c STUDIO-GAMEAUDIO-01 Menüleiste: Knopfleiste aus → jede Klangart, Varianten, Ereignis, Musik und alle Ansichten über das Menü; goldener Hauptschritt ist der nächste Schritt",
+      "T-0824c STUDIO-GAMEAUDIO-01 Musik: Klick und Ziehen im Raster, Pfeile und Enter, kürzere Takte melden verlorene Noten; Probelauf live mit Lage-Regler und Ereignis; Durchrechnen zeigt Lautheit und Protokoll",
+      "T-0824c Vorschläge beider Studios haben mindestens 8 Wörter und gehen damit an die KI statt in Rückfragen"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 8 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.141 (Stand 9a78799)",
+    "Shell": true,
+    "WarmMs": 17,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "brettspiel-programm",
+    "Name": "Brettspiele entwerfen",
+    "Studio": "STUDIO-BOARDGAME-01",
+    "StudioName": "Brettspiele entwerfen",
+    "Area": "3D & Spiele",
+    "Type": [
+      "Spielplan in Millimetern, Kartenvorlage mit Tabelle, Testpartie, Simulation und Druckbogen (wie nanDECK)"
+    ],
+    "Functions": [
+      {
+        "Nr": "BG-01",
+        "Name": "Spielplan in Millimetern mit Quadrat- oder Sechseckraster oder frei, Felder, Wege, Laufstrecke",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett, T0824cBrett_Ui"
+      },
+      {
+        "Nr": "BG-02",
+        "Name": "Feldwirkungen: vor, zurück, Punkte, aussetzen, noch einmal, Karte",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett"
+      },
+      {
+        "Nr": "BG-03",
+        "Name": "Karten, Plättchen und Marker aus Vorlage und Tabelle, Anzahl je Zeile",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett"
+      },
+      {
+        "Nr": "BG-04",
+        "Name": "CSV hinein als neue Serie und hinaus",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett, T0824cBrett_Ui"
+      },
+      {
+        "Nr": "BG-05",
+        "Name": "15 eigene Symbole, dazu SVG-Dateien mit Flächen",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett"
+      },
+      {
+        "Nr": "BG-06",
+        "Name": "Regelheft mit Prüfung auf Ziel, Aufbau, Zug, Ende, Gleichstand und fehlendes Material",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett, T0824cBrett_Ui"
+      },
+      {
+        "Nr": "BG-07",
+        "Name": "Würfel (2W6+1, beste drei, eigene Seiten) exakt gezählt",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett"
+      },
+      {
+        "Nr": "BG-08",
+        "Name": "Beutel und Stapel mit und ohne Zurücklegen",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett"
+      },
+      {
+        "Nr": "BG-09",
+        "Name": "Testpartie für bis zu 8 Personen an einem PC, verdeckte Hand, Zugprotokoll, Zug zurück",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett, T0824cBrett_Ui"
+      },
+      {
+        "Nr": "BG-10",
+        "Name": "Simulation mit fester Saat: Siegchance je Platz mit 95-%-Bereich, Dauer mit Streuung; nicht Simulierbares wird genannt",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett"
+      },
+      {
+        "Nr": "BG-11",
+        "Name": "Druckbogen A4 oder A3 mit Beschnitt, Schnittmarken, 100-mm-Linie und Rückseiten für beide Duplexarten",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett"
+      },
+      {
+        "Nr": "BG-12",
+        "Name": "Spielplan auf Blättern zum Zusammenkleben oder in einem Stück mit Endformat",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett"
+      },
+      {
+        "Nr": "BG-13",
+        "Name": "Schachtel nach Maß: Boden mit Deckel oder Kartenschachtel, Maß aus der Serie",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett"
+      },
+      {
+        "Nr": "BG-14",
+        "Name": "3D-Teile: Kegel, Turm, Marker, Standfuß, Sortiereinsatz als STL und 3MF, Übergabe an 3D-Druck",
+        "State": "umgesetzt",
+        "Test": "T0824c_Brett, T0824cBrett_Ui"
+      },
+      {
+        "Nr": "BG-15",
+        "Name": "KI schreibt eine neue Kartenserie, ändert nichts Vorhandenes, sieht keine Notiz und keine Namen",
+        "State": "umgesetzt",
+        "Test": "T0824cBrett_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-BOARDGAME-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Laufstrecke anlegen (Plan)",
+      "Feld anlegen (Plan)",
+      "Weg verbinden (Plan)",
+      "In die Laufstrecke oder heraus (Plan)",
+      "Feld entfernen (Plan)",
+      "Plan leeren (Plan)",
+      "Karten anlegen (Karten)",
+      "Plättchen anlegen (Karten)",
+      "Marker anlegen (Karten)",
+      "Karte dazu (Karten)",
+      "Karte entfernen (Karten)",
+      "Serie entfernen (Karten)",
+      "Tabelle einlesen … (Karten)",
+      "Symbol einlesen … (Karten)",
+      "Nächstes Kapitel (Regelheft)",
+      "Materialliste übernehmen (Regelheft)",
+      "Kapitel entfernen (Regelheft)",
+      "Neue Testpartie (Spielen)",
+      "Würfeln und ziehen (Spielen)",
+      "Zug zurücknehmen (Spielen)",
+      "Partien simulieren (Spielen)",
+      "Schachtel für gewählte Serie (Schachtel und Teile)",
+      "Teil an den 3D-Druck geben (Schachtel und Teile)",
+      "Plan (Ansehen)",
+      "Karten (Ansehen)",
+      "Regelheft (Ansehen)",
+      "Chancen (Ansehen)",
+      "Testpartie (Ansehen)",
+      "Simulation (Ansehen)",
+      "Druck (Ansehen)",
+      "Schachtel (Ansehen)",
+      "3D-Teile (Ansehen)",
+      "Druckbogen der Serie (PDF) (Exportieren)",
+      "Druckbogen aller Serien (PDF) (Exportieren)",
+      "Spielplan auf Blättern (PDF) (Exportieren)",
+      "Regelheft (PDF) (Exportieren)",
+      "Spielplan in einem Stück (PDF) (Exportieren)",
+      "Schachtel in einem Stück (PDF) (Exportieren)",
+      "Schachtel auf Blättern (PDF) (Exportieren)",
+      "Gewählte Karte (PNG) (Exportieren)",
+      "Spielplan (PNG) (Exportieren)",
+      "Serie als Tabelle (CSV) (Exportieren)",
+      "3D-Teil (STL) (Exportieren)",
+      "3D-Teil (3MF) (Exportieren)"
+    ],
+    "Formats": [
+      ".3mf",
+      ".csv",
+      ".pdf",
+      ".png",
+      ".stl",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/brettspiel-nandeck-componentstudio.md",
+    "ReaSummary": "Vorbild-Analyse Brettspiele entwerfen: nanDECK, Component.Studio, Tabletop-Werkzeuge (Clean-Room)",
+    "Ui": [
+      "Spielplan in Millimetern, Kartenvorlage mit Tabelle, Testpartie, Simulation und Druckbogen (wie nanDECK)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Brettspiele entwerfen"
+    ],
+    "Tests": [
+      "T-0824c (STUDIO-BOARDGAME-01) ECHT: lokale KI (Ollama) schreibt Karten (nur mit TRENDO_T0824C_ECHT)",
+      "T-0824c STUDIO-BOARDGAME-01 Dateien: alle Exporte vom Klick bis zur Datei, PNG hat 300 dpi, kein Benutzerpfad in den Dateien; leeres Regelheft wird abgelehnt; die KI gibt nichts an den 3D-Druck",
+      "T-0824c STUDIO-BOARDGAME-01 KI „karten.anlegen“: Vorschau ändert nichts, Ja ist ein Schritt, Rückgängig; Notiz geht nicht an die KI; auch mit JSON-Liste",
+      "T-0824c STUDIO-BOARDGAME-01 KI-Antwort mit ausgeschriebenen Feldnamen (Echtlauf qwen3:14b) wird zu 2 Karten statt 10, die Wirkung steht auch im Text; unbekannte Wirkung entfällt",
+      "T-0824c STUDIO-BOARDGAME-01 Karten und Regeltext: Tabelle wird eine neue Serie, SVG ein Symbol, kaputte Dateien ändern nichts; getippter Regeltext überlebt Ansichtswechsel und ist ein Rückgängig-Schritt",
+      "T-0824c STUDIO-BOARDGAME-01 KiCheck: nur neue Serien; Änderungen und Löschen abgelehnt; Notiz und Namen der Mitspielenden fehlen in der KI-Sicht",
+      "T-0824c STUDIO-BOARDGAME-01 Menüleiste: Knopfleiste aus → Plan, Karten, Regelheft, Partie, Schachtel und alle Ansichten über das Menü; der goldene Hauptschritt wandert mit",
+      "T-0824c STUDIO-BOARDGAME-01 Plan: erster Schritt, Klick setzt ein Feld, Ziehen verschiebt es, Umschalt und Klick verbindet, Pfeile wandern, Enter setzt, Entf entfernt; Rastergröße bei belegtem Plan ändert nichts",
+      "T-0824c STUDIO-BOARDGAME-01 Spielen: Partie für drei Personen mit Protokoll und Zurücknehmen, Hand bleibt verdeckt; Chancen zeigen 58,3 % für 2W6 ab 7; Simulation zeigt Streubereich und verschwindet nach Regeländerung",
+      "T-0824c Vorschläge beider Studios haben mindestens 8 Wörter und gehen damit an die KI statt in Rückfragen"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.141 (Stand 9a78799)",
+    "Shell": true,
+    "WarmMs": 14,
+    "WindowsOnly": []
   }
 ]

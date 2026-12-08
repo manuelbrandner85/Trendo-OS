@@ -1,0 +1,10 @@
+T-0824c, Spiel-Sound & Musik (STUDIO-GAMEAUDIO-01) und Brettspiele entwerfen (STUDIO-BOARDGAME-01)
+Stand 08.12.2026, Release-Build, .NET 10
+
+Kern  T0824c_Klang      58 gruen, 0 rot, 0 uebersprungen
+Kern  T0824c_Brett      17 gruen, 0 rot, 0 uebersprungen
+App   T0824cKlang_Ui     7 gruen, 0 rot, 1 uebersprungen (Echtlauf, nur mit TRENDO_T0824C_ECHT)
+App   T0824cBrett_Ui    12 gruen, 0 rot, 1 uebersprungen (Echtlauf, nur mit TRENDO_T0824C_ECHT)
+Echt  lokale KI qwen3:14b, getrennt gelaufen: reports/T-0824c/echtlauf-lokale-ki*.md
+
+Vorher rot: reports/T-0824c/logs/rot/
