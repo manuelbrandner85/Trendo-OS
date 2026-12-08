@@ -122,14 +122,14 @@ public class T0824iTonTests(Xunit.Abstractions.ITestOutputHelper log)
 
     // ---------------- Echtläufe mit Godot (sichtbares Fenster, stumm über --audio-driver Dummy) ----------------
 
-    static string Godot(string exe, string ordner, params string[] arg)
+    internal static string Godot(string exe, string ordner, params string[] arg)
     {
         var si = new ProcessStartInfo(exe) { WorkingDirectory = ordner, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
         foreach (var a in (string[])["--audio-driver", "Dummy", "--path", ordner, .. arg]) si.ArgumentList.Add(a);
         using var p = Process.Start(si)!; var o = p.StandardOutput.ReadToEndAsync(); var e = p.StandardError.ReadToEndAsync(); if (!p.WaitForExit(180_000)) { p.Kill(true); Assert.Fail("Godot wurde nicht fertig"); } return $"Ende {p.ExitCode}\n{o.Result}\n{e.Result}";
     }
-    static void Schreibe(string ordner, IReadOnlyDictionary<string, byte[]> d) { foreach (var (k, v) in d) { var z = Path.Combine(ordner, k); Directory.CreateDirectory(Path.GetDirectoryName(z)!); File.WriteAllBytes(z, v); } }
-    static void Sauber(string aus) { Assert.StartsWith("Ende 0", aus); Assert.DoesNotContain("SCRIPT ERROR", aus); Assert.DoesNotContain("Parse Error", aus); Assert.DoesNotContain("ERROR:", aus); }
+    internal static void Schreibe(string ordner, IReadOnlyDictionary<string, byte[]> d) { foreach (var (k, v) in d) { var z = Path.Combine(ordner, k); Directory.CreateDirectory(Path.GetDirectoryName(z)!); File.WriteAllBytes(z, v); } }
+    internal static void Sauber(string aus) { Assert.StartsWith("Ende 0", aus); Assert.DoesNotContain("SCRIPT ERROR", aus); Assert.DoesNotContain("Parse Error", aus); Assert.DoesNotContain("ERROR:", aus); }
 
     [Fact(DisplayName = "T-0824i ECHT Godot: Pixel-Spiel meldet dieselben Klänge, Taste für Taste (nur mit TRENDO_T0824A_GODOT)")]
     public void Godot_pixelton()

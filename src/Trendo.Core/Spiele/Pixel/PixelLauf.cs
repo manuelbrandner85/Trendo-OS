@@ -138,11 +138,13 @@ public sealed class PixelLauf
         }
         O.RemoveAll(o => o.Weg != 0);
         Kamera();
-        if (Leben <= 0 && Modus == 0) { Leben = 0; Modus = 2; }
+        if (Leben <= 0 && Modus == 0 && !Geschafft) { Leben = 0; Modus = 2; }
         if (Modus == 0 && Weiter == 1) { if (Lv + 1 < D.Levels.Length) Lade(Lv + 1); else Modus = 1; }
         if (Modus == 1) Klang |= 32;
         if (Modus == 2) Klang |= 64;
     }
+    /// <summary>Das letzte Level ist in diesem Schritt geschafft. Wie nach „Spiel gewonnen“ macht danach nichts mehr „verloren“ daraus.</summary>
+    bool Geschafft => Weiter == 1 && Lv + 1 >= D.Levels.Length;
     public int Zahl(int art) { var n = 0; foreach (var o in O) if (o.A == art && o.Weg == 0) n++; return n; }
 
     void Figur(int e, int neu)
@@ -250,12 +252,19 @@ public sealed class PixelLauf
         }
         else if (v == 8)
         {
-            o.X += o.VX; o.Y += o.VY; px = o.X >> 8; py = o.Y >> 8;
+            int sx = px, sy = py; o.X += o.VX; o.Y += o.VY; px = o.X >> 8; py = o.Y >> 8;
             if (px + a[11] < KX - 8 || px > KX + 328 || py + a[12] < KY - 8 || py > KY + 188) o.Weg = 1;
             else if (D.Ansicht != 2)
             {
-                int tx = (px + a[7] + a[9] / 2) >> 4, ty = (py + a[8] + a[10] / 2) >> 4;
-                if (tx >= 0 && tx < L.W && ty >= 0 && ty < L.H && D.Kacheln[L.Boden[ty * L.W + tx]][1] == 1) o.Weg = 1;
+                int hx = sx, hy = sy;
+                while (true)
+                {
+                    var w = Wand(o, hx, hy, sx, sy);
+                    if (w == 1) { o.Weg = 1; break; }
+                    if (w == 2) { o.X = hx * 256; o.Y = hy * 256; break; }
+                    if (hx == px && hy == py) break;
+                    hx += Math.Sign(px - hx); hy += Math.Sign(py - hy);
+                }
             }
         }
         if (D.Ansicht == 2 && (o.Y >> 8) > KY + 190 || (o.Y >> 8) > L.H * 16 + 40) o.Weg = 1;
@@ -267,6 +276,25 @@ public sealed class PixelLauf
             else ry = dy >= 0 ? 1 : -1;
             Neu(a[5], o.X + (a[11] - s[11]) / 2 * 256, o.Y + (a[12] - s[12]) / 2 * 256, rx * s[2], ry * s[2], 2, 1);
         }
+    }
+
+    /// <summary>Trifft ein Schuss an dieser Stelle mit seiner Fläche etwas Festes? 1 = er endet dort, 2 = festes Ziel mit Trefferregel (zählt in <see cref="Kontakt"/>), 0 = frei.
+    /// Schüsse von Figuren beginnen in der Figur: Was sie am Anfang des Schritts schon berühren, hält sie nicht auf.</summary>
+    int Wand(Obj o, int x, int y, int sx, int sy)
+    {
+        var a = D.Arten[o.A]; int x0 = x + a[7], y0 = y + a[8], x1 = x0 + a[9] - 1, y1 = y0 + a[10] - 1;
+        for (var ty = y0 >> 4; ty <= y1 >> 4; ty++)
+            for (var tx = x0 >> 4; tx <= x1 >> 4; tx++)
+                if (tx >= 0 && tx < L.W && ty >= 0 && ty < L.H && D.Kacheln[L.Boden[ty * L.W + tx]][1] == 1) return 1;
+        if (_fest) foreach (var z in O)
+        {
+            var b = D.Arten[z.A]; if (b[4] != 1 || b[1] == 8 || z.Weg != 0) continue;
+            int zx = (z.X >> 8) + b[7], zy = (z.Y >> 8) + b[8];
+            if (!Ueber(x0, y0, a[9], a[10], zx, zy, b[9], b[10])) continue;
+            if (o.Von == 1) return _trifft[z.A] && z.Von == 0 && z.An != 0 ? 2 : 1;
+            if (!Ueber(sx + a[7], sy + a[8], a[9], a[10], zx, zy, b[9], b[10])) return 1;
+        }
+        return 0;
     }
 
     void Kontakt(Obj o)
@@ -323,8 +351,8 @@ public sealed class PixelLauf
                     break;
                 case 11: TextNr = r[k + 3]; TextT = 210; break;
                 case 12: Weiter = 1; break;
-                case 13: Modus = 1; break;
-                case 14: Modus = 2; break;
+                case 13: if (Modus == 0) Modus = 1; break;
+                case 14: if (Modus == 0 && !Geschafft) Modus = 2; break;
                 case 15: Sam[art] = Math.Max(0, Sam[art] - n); break;
             }
             if (Modus != 0) return;

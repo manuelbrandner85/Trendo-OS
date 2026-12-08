@@ -81,7 +81,7 @@ class Lauf {
     }
     this.O = this.O.filter(o => o.Weg === 0);
     this.kamera();
-    if (this.Leben <= 0 && this.Modus === 0) { this.Leben = 0; this.Modus = 2; }
+    if (this.Leben <= 0 && this.Modus === 0 && !this.geschafft()) { this.Leben = 0; this.Modus = 2; }
     if (this.Modus === 0 && this.Weiter === 1) { if (this.Lv + 1 < D.level.length) this.lade(this.Lv + 1); else this.Modus = 1; }
     if (this.Modus === 1) this.Klang |= 32;
     if (this.Modus === 2) this.Klang |= 64;
@@ -166,11 +166,17 @@ class Lauf {
       const z = (this.KY + 20) * 256; o.Y = o.Y < z ? Math.min(o.Y + 256, z) : z;
       o.X += o.R * t; if ((o.X >> 8) < 8) o.R = 1; if ((o.X >> 8) + a[11] > 312) o.R = -1;
     } else if (v === 8) {
-      o.X += o.VX; o.Y += o.VY; px = o.X >> 8; py = o.Y >> 8;
+      const sx = px, sy = py; o.X += o.VX; o.Y += o.VY; px = o.X >> 8; py = o.Y >> 8;
       if (px + a[11] < this.KX - 8 || px > this.KX + 328 || py + a[12] < this.KY - 8 || py > this.KY + 188) o.Weg = 1;
       else if (D.ansicht !== 2) {
-        const tx = (px + a[7] + teil(a[9], 2)) >> 4, ty = (py + a[8] + teil(a[10], 2)) >> 4;
-        if (tx >= 0 && tx < L.w && ty >= 0 && ty < L.h && D.kacheln[L.boden[ty * L.w + tx]][1] === 1) o.Weg = 1;
+        let hx = sx, hy = sy;
+        while (true) {
+          const w = this.wand(o, hx, hy, sx, sy);
+          if (w === 1) { o.Weg = 1; break; }
+          if (w === 2) { o.X = hx * 256; o.Y = hy * 256; break; }
+          if (hx === px && hy === py) break;
+          hx += Math.sign(px - hx); hy += Math.sign(py - hy);
+        }
       }
     }
     if (D.ansicht === 2 && (o.Y >> 8) > this.KY + 190 || (o.Y >> 8) > L.h * 16 + 40) o.Weg = 1;
@@ -182,6 +188,21 @@ class Lauf {
       this.neu(a[5], o.X + teil(a[11] - s[11], 2) * 256, o.Y + teil(a[12] - s[12], 2) * 256, rx * s[2], ry * s[2], 2, 1);
     }
   }
+  wand(o, x, y, sx, sy) {
+    const D = this.D, L = this.L, a = D.arten[o.A], x0 = x + a[7], y0 = y + a[8], x1 = x0 + a[9] - 1, y1 = y0 + a[10] - 1;
+    for (let ty = y0 >> 4; ty <= y1 >> 4; ty++)
+      for (let tx = x0 >> 4; tx <= x1 >> 4; tx++)
+        if (tx >= 0 && tx < L.w && ty >= 0 && ty < L.h && D.kacheln[L.boden[ty * L.w + tx]][1] === 1) return 1;
+    for (const z of this.O) {
+      const b = D.arten[z.A]; if (b[4] !== 1 || b[1] === 8 || z.Weg !== 0) continue;
+      const zx = (z.X >> 8) + b[7], zy = (z.Y >> 8) + b[8];
+      if (!ueber(x0, y0, a[9], a[10], zx, zy, b[9], b[10])) continue;
+      if (o.Von === 1) return this.trifft[z.A] && z.Von === 0 && z.An !== 0 ? 2 : 1;
+      if (!ueber(sx + a[7], sy + a[8], a[9], a[10], zx, zy, b[9], b[10])) return 1;
+    }
+    return 0;
+  }
+  geschafft() { return this.Weiter === 1 && this.Lv + 1 >= this.D.level.length; }
   kontakt(o) {
     const D = this.D, a = D.arten[o.A], s = D.spieler, ox = (o.X >> 8) + a[7], oy = (o.Y >> 8) + a[8];
     if (o.Von === 1) {
@@ -223,8 +244,8 @@ class Lauf {
           break;
         case 11: this.TextNr = r[k + 3]; this.TextT = 210; break;
         case 12: this.Weiter = 1; break;
-        case 13: this.Modus = 1; break;
-        case 14: this.Modus = 2; break;
+        case 13: if (this.Modus === 0) this.Modus = 1; break;
+        case 14: if (this.Modus === 0 && !this.geschafft()) this.Modus = 2; break;
         case 15: this.Sam[art] = Math.max(0, this.Sam[art] - n); break;
       }
       if (this.Modus !== 0) return;

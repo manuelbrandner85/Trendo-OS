@@ -151,23 +151,13 @@ public partial class MainWindow
     public Task MtFotoreal(ProgramDocument d)
     {
         _mtMode[d.Id] = 3; var p = MtProjekt(d); if (!DdBlenderDa) throw new InvalidOperationException(DdOhneBlender); if (_mtForm == "modell" && p.Modell.Length == 0) throw new InvalidOperationException("Lade zuerst ein eigenes Modell.");
-        var (form, fein, o) = (_mtForm, _mtFein, DdZwischen()); var ziel = Path.Combine(_core.DataRoot, "cache", "foto", $"material-{DateTime.Now:yyyyMMdd-HHmmss-fff}.png"); Directory.CreateDirectory(Path.GetDirectoryName(ziel)!);
-        return DdRechnen(MatKey, "Blender rechnet das Bild …", ct => { var s = MtSzene(d, o, ct); s["form"] = form; s["w"] = fein ? 1920 : 1000; s["h"] = fein ? 1200 : 625; s["samples"] = fein ? 512 : 96; s["out"] = ziel; if (form == "modell") { s["modell"] = DdDatei(p.Modell); s["modellCm"] = p.ModellCm; } return (s, ["trendo_material.py"]); },
-            () => { if (!File.Exists(ziel)) throw new InvalidDataException("Blender hat kein Bild geschrieben."); _mtFoto[d.Id] = ziel; return "Das Bild ist fertig. Speichern: Export „Fotoreales Bild“."; }, () => Directory.Delete(o, true));
+        var (form, fein) = (_mtForm, _mtFein); var ziel = Path.Combine(_core.DataRoot, "cache", "foto", $"material-{DateTime.Now:yyyyMMdd-HHmmss-fff}.png"); Directory.CreateDirectory(Path.GetDirectoryName(ziel)!);
+        return DdRechnen(d, MatKey, "Blender rechnet das Bild …", (ct, o) => { var s = MtSzene(d, o, ct); s["form"] = form; s["w"] = fein ? 1920 : 1000; s["h"] = fein ? 1200 : 625; s["samples"] = fein ? 512 : 96; s["out"] = ziel; if (form == "modell") { s["modell"] = DdDatei(p.Modell); s["modellCm"] = p.ModellCm; } return (s, ["trendo_material.py"]); },
+            () => { if (!File.Exists(ziel)) throw new InvalidDataException("Blender hat kein Bild geschrieben."); _mtFoto[d.Id] = ziel; return "Das Bild ist fertig. Speichern: Export „Fotoreales Bild“."; });
     }
     string MtFotoExport(ProgramDocument d, string f) => _mtFoto.TryGetValue(d.Id, out var q) && File.Exists(q) ? RzAtomic(f, t => File.Copy(q, t, true)) : throw new InvalidOperationException("Rechne zuerst unter „Fotoreal“ ein Bild.");
 
-    async Task<string> MtBlendExport(ProgramDocument d, string f)
-    {
-        if (!DdBlenderDa) throw new InvalidOperationException(DdOhneBlender); if (DdBlenderErsatz is null && _opt.Isolated) throw new InvalidOperationException("Im abgeschotteten Testmodus startet Trendo kein Blender."); var o = DdZwischen(); var neu = Path.Combine(o, "material.blend");
-        try
-        {
-            var s = await Task.Run(() => MtSzene(d, o, default)); s["form"] = "kugel"; s["blend"] = neu;
-            if (DdBlenderErsatz is { } e) await e(s, new Progress<double>(), default); else await BlenderLauf.Starten(ModelConverter.FindBlender()!, s, [DdSkript("trendo_material.py")]);
-            var b = await File.ReadAllBytesAsync(neu); DdPfadeWeg(b, o, "material.blend"); return RzAtomic(f, t => File.WriteAllBytes(t, b));
-        }
-        finally { try { Directory.Delete(o, true); } catch (IOException) { /* eigener Zwischenordner */ } }
-    }
+    Task<string> MtBlendExport(ProgramDocument d, string f) => DdBlendExport(d, MatKey, "material.blend", "trendo_material.py", f, (ct, o) => { var s = MtSzene(d, o, ct); s["form"] = "kugel"; return s; });
     ProgramExport MtExport(string id, string label, string ext, Func<MatProjekt, MatKarten, byte[]> f) => new(id, label, ext, (d, z) => { var b = f(MtProjekt(d), MtFertig(d)); return RzAtomic(z, t => File.WriteAllBytes(t, b)); })
     { WriteAsync = async (d, z) => { var p = MtProjekt(d); var b = await Task.Run(() => f(p, MtRechnen(p, p.Px))); return RzAtomic(z, t => File.WriteAllBytes(t, b)); } };
 
@@ -224,7 +214,7 @@ public partial class MainWindow
             MtExport("png", "Alle Karten (PNG im ZIP)", ".zip", MaterialAusgabe.PngSatz), MtExport("glb", "GLB mit Material", ".glb", MaterialAusgabe.Glb), MtExport("unreal", "Für Unreal (ORM, DirectX)", ".zip", MaterialAusgabe.Unreal), MtExport("godot", "Für Godot 4", ".zip", MaterialAusgabe.Godot),
             new("blend", "Für Blender (.blend)", ".blend", (d, f) => Task.Run(() => MtBlendExport(d, f)).GetAwaiter().GetResult()) { WriteAsync = MtBlendExport }, new("bild", "Fotoreales Bild (PNG)", ".png", MtFotoExport),
         ],
-        KiActions = [MtKi], KiCheck = MtKiCheck, KiView = MtKiView, KiNurSicht = true, KiLocked = ["name", "cm", "saat", "px", "quelle", "ebenen", "foto", "bilder", "reliefMm", "herkunft", "vorschau", "modell", "modellCm"],
+        KiActions = [MtKi], KiCheck = MtKiCheck, KiView = MtKiView, KiNurSicht = true, KiDarfSichern = true, KiLocked = ["name", "cm", "saat", "px", "quelle", "ebenen", "foto", "bilder", "reliefMm", "herkunft", "vorschau", "modell", "modellCm"],
         KiHint = "Mit „schicht.anlegen“ fügst du GENAU EINE Schicht hinzu. art ist eine von: " + string.Join(", ", MaterialKern.Arten.Select(a => $"{a.Id} ({a.Name})")) + ". farbe ist optional und immer #RRGGBB. Das ist der einzige Schritt: kein „dokument.setzen“ davor oder danach, alle übrigen Werte setzt Trendo selbst. Vorhandenes änderst du nicht.",
         Menus = d => [new("Fotoreal", [new("mt-key-f5", "Fotoreal rechnen", () => ProgramRun(MatKey, () => _ = MtFotoreal(d)), "F5")])],
         FirstStep = new("Ziegelschicht anlegen", "Beginne mit Ziegeln, ändere sie oder wähl links eine andere Grundschicht. Ein Foto geht auch.", d => MtNeu(d, MaterialKern.IstGrund(_mtNeu) ? null : "ziegel"), d => { var p = MtProjekt(d); return p.Quelle == "ebenen" && p.Ebenen.Count == 0; }) { Befehl = "mt-neu" }, FirstStepStreifen = true,
@@ -241,6 +231,7 @@ public partial class MainWindow
         var p = MtProjekt(d); var m = MtModeOf(d); var kopf = GtAnsichten(MatKey, "mt", MtModes, m, i => MtSetMode(d, i));
         var grid = GtRahmen("mt-work", MatKey, "mt", kopf, m switch { 1 => MtFotoView(d, p), 2 => MtKartenView(d, p), 3 => MtRealView(d, p), _ => MtSchichtView(d, p) });
         BueroFileDrop(grid, MatKey, BueroExt([.. MtBildEnd, .. MtModellEnd]), "ein Foto, einen Kartensatz oder ein Modell", (doc, f) => ProgramRun(MatKey, () => { if (MtModellEnd.Contains(Path.GetExtension(f[0]).ToLowerInvariant())) MtModellLaden(doc, f[0]); else if (f.Count > 1) MtKartenLaden(doc, f); else MtFotoLaden(doc, f[0]); }));
+        DdStreifen(grid, MatKey, "mt", m == 3);
         return grid;
     }
     Control MtF(string n, string l, string w, Action<string> c, double b = 100) => GeldBeschriftet(l, GeldFeld(MatKey, n, w, l, c, b));

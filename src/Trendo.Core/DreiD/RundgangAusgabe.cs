@@ -65,7 +65,8 @@ public static class RundgangAusgabe
     }
 
     /// <summary>Rundgang als eine HTML-Datei: alles eingebettet, kein Nachladen, keine Verbindung nach außen.</summary>
-    public static string Html(RgHaus h, CancellationToken ct = default)
+    /// <param name="ohneNamen">Lässt Titel, Ort und die Namen von Räumen und Kamerapunkten weg. Grundriss und Sonnenlauf bleiben.</param>
+    public static string Html(RgHaus h, CancellationToken ct = default, bool ohneNamen = false)
     {
         if (h.Raeume.Count == 0) throw new InvalidOperationException("Der Rundgang ist noch leer. Übernimm zuerst einen Grundriss."); var weit = h.Netze.SelectMany(n => n.P).Max(p => MathF.Max(MathF.Abs(p.X), MathF.Max(MathF.Abs(p.Y), MathF.Abs(p.Z)))) + .1f; var mass = 32767 / weit; var puf = new Puffer(mass); var bilder = h.Karten.Keys.ToList(); var nulls = new float[h.Raeume.Count];
         var lampen = h.Raeume.ToDictionary(r => r.Nr, r => new Lampe3(new(r.Mitte.X, r.Boden + r.Hoehe - .25f, r.Mitte.Y), RgHaus.Lampenlicht(r), r.Nr));
@@ -86,14 +87,14 @@ public static class RundgangAusgabe
         var sonne = new JsonArray(); for (var i = 0; i < 144; i++) { var so = Rundgang.Sonne(h.P, i / 6.0); var (s, hi) = RgHaus.Tageslicht(so.Hoehe); var v = Rundgang.ZurSonne(so, h.Nord); sonne.Add(Z(v.X, v.Y, v.Z, s.X, s.Y, s.Z, hi.X, hi.Y, hi.Z)); }
         var d = new JsonObject
         {
-            ["name"] = h.P.Name, ["ort"] = h.P.Ort, ["datum"] = DateOnly.ParseExact(h.P.Datum, "yyyy-MM-dd").ToString("dd.MM.yyyy"), ["uhr"] = h.P.Uhr, ["auge"] = h.P.Auge, ["mass"] = 1 / mass, ["fest"] = fest, ["klar"] = klar, ["licht"] = h.Raeume.Any(r => r.Lampe), ["sonne"] = sonne, ["tueren"] = tueren,
-            ["boden"] = Z([.. h.Plaene.Select(p => p.Elevation / 100)]), ["wand"] = Z([.. h.Plaene.Select((_, g) => (double)h.Wandhoehe(g))]), ["raeume"] = new JsonArray([.. h.Raeume.Select(r => (JsonNode)new JsonObject { ["n"] = r.Name, ["g"] = r.Geschoss, ["a"] = r.Art == "balkon" ? 1 : 0, ["o"] = Math.Round(h.Oberflaeche(r), 3), ["l"] = Math.Round(RgHaus.Lampenlicht(r).X, 4), ["m"] = Z(r.Mitte.X, r.Mitte.Y), ["e"] = new JsonArray([.. r.Ecken.Select(e => (JsonNode)Z(e.X, e.Y))]) })]),
+            ["name"] = ohneNamen ? "Rundgang" : h.P.Name, ["ort"] = ohneNamen ? "" : h.P.Ort, ["datum"] = DateOnly.ParseExact(h.P.Datum, "yyyy-MM-dd").ToString("dd.MM.yyyy"), ["uhr"] = h.P.Uhr, ["auge"] = h.P.Auge, ["mass"] = 1 / mass, ["fest"] = fest, ["klar"] = klar, ["licht"] = h.Raeume.Any(r => r.Lampe), ["sonne"] = sonne, ["tueren"] = tueren,
+            ["boden"] = Z([.. h.Plaene.Select(p => p.Elevation / 100)]), ["wand"] = Z([.. h.Plaene.Select((_, g) => (double)h.Wandhoehe(g))]), ["raeume"] = new JsonArray([.. h.Raeume.Select(r => (JsonNode)new JsonObject { ["n"] = ohneNamen ? $"Raum {r.Nr}" : r.Name, ["g"] = r.Geschoss, ["a"] = r.Art == "balkon" ? 1 : 0, ["o"] = Math.Round(h.Oberflaeche(r), 3), ["l"] = Math.Round(RgHaus.Lampenlicht(r).X, 4), ["m"] = Z(r.Mitte.X, r.Mitte.Y), ["e"] = new JsonArray([.. r.Ecken.Select(e => (JsonNode)Z(e.X, e.Y))]) })]),
             ["fenster"] = new JsonArray([.. h.Fenster.Where(f => f.Raum > 0).Select(f => (JsonNode)Z(f.Raum, f.Mitte.X, f.Unten + f.Hoehe / 2, f.Mitte.Y, f.NachInnen.X, f.NachInnen.Y, f.Breite * f.Hoehe, h.Gardine(f) ? .6 : 1))]),
             ["dunkel"] = new JsonArray([.. h.Dunkel.Select(x => (JsonNode)Z(x.Raum, x.Von, h.Fenster.Any(f => f.Raum == x.Von) ? 1 : 0))]), ["bloecke"] = new JsonArray([.. h.Bloecke.Select(b => { var z = Z(b.Geschoss, b.Mitte.X, b.Mitte.Y, b.A.X, b.A.Y, b.Ha, b.Hb); z.Add(b.Tuer is null ? -1 : h.Tueren.FindIndex(t => t.Id == b.Tuer)); return (JsonNode)z; })]), ["treppen"] = new JsonArray([.. h.Treppen.Select(t => (JsonNode)Z(t.Geschoss, t.Mitte.X, t.Mitte.Y, t.Seite.X, t.Seite.Y, t.Rauf.X, t.Rauf.Y, t.Breite, t.Tiefe, t.Hub))]),
-            ["punkte"] = new JsonArray([.. (h.P.Punkte.Count > 0 ? h.P.Punkte : [Start(h)]).Select(p => (JsonNode)new JsonObject { ["n"] = p.Name, ["g"] = Math.Clamp(p.Geschoss, 0, h.Plaene.Count - 1), ["x"] = p.X, ["y"] = p.Y, ["b"] = p.Blick, ["k"] = p.Neigung })]),
+            ["punkte"] = new JsonArray([.. (h.P.Punkte.Count > 0 ? h.P.Punkte : [Start(h)]).Select((p, i) => (JsonNode)new JsonObject { ["n"] = ohneNamen ? $"Blick {i + 1}" : p.Name, ["g"] = Math.Clamp(p.Geschoss, 0, h.Plaene.Count - 1), ["x"] = p.X, ["y"] = p.Y, ["b"] = p.Blick, ["k"] = p.Neigung })]),
             ["bilder"] = new JsonArray([.. bilder.Select(n => { var k = h.Karten[n]; return (JsonNode)("data:image/png;base64," + Convert.ToBase64String(PngSchreiber.Bytes8(k.N, k.N, 3, k.Farbe))); })]), ["kante"] = bilder.Count > 0 ? h.Karten[bilder[0]].N : 1, ["ecken"] = Packen(puf.Ecken), ["index"] = Packen(puf.Index),
         };
-        ct.ThrowIfCancellationRequested(); return Seite.Value.Replace("@@TITEL@@", WebUtility.HtmlEncode(h.P.Name)).Replace("@@HERKUNFT@@", WebUtility.HtmlEncode(Herkunft)).Replace("@@DATEN@@", d.ToJsonString());
+        ct.ThrowIfCancellationRequested(); return Seite.Value.Replace("@@TITEL@@", WebUtility.HtmlEncode(ohneNamen ? "Rundgang" : h.P.Name)).Replace("@@HERKUNFT@@", WebUtility.HtmlEncode(Herkunft)).Replace("@@DATEN@@", d.ToJsonString());
     }
     static RgPunkt Start(RgHaus h) { var r = h.Raeume[0]; var (x, y, b) = h.BesterBlick(r); return new() { Name = r.Name, Geschoss = r.Geschoss, X = x, Y = y, Blick = b, Neigung = -4 }; }
     static string Packen(MemoryStream m) { using var z = new MemoryStream(); using (var g = new GZipStream(z, CompressionLevel.SmallestSize, true)) { m.Position = 0; m.CopyTo(g); } return Convert.ToBase64String(z.ToArray()); }

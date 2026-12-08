@@ -43,7 +43,8 @@ public partial class T0824bDreiD_Ui
 
     static async Task<string> Exportiere(MainWindow w, string key, string name)
     {
-        RealClick(w, w.Find<Button>("prog-export-" + name)); await Until(() => w.ProgramMessage(key).StartsWith("Exportiert:", StringComparison.Ordinal) && w.ProgramMessage(key).Contains("." + (name switch { "png" or "unreal" or "godot" => "zip", "blend" => "blend", "bild" => "png", _ => name.Split('-')[0] }), StringComparison.Ordinal), 60000, name + ": " + w.ProgramMessage(key)); Settle();
+        RealClick(w, w.Find<Button>("prog-export-" + name)); if (key == RG && name == "html") { await Until(() => w.TryFind<Button>("rg-namen-mit") is not null, 10000); Tap(w, "rg-namen-mit"); } // T-0824k: fragt nach den Raumnamen
+        await Until(() => w.ProgramMessage(key).StartsWith("Exportiert:", StringComparison.Ordinal) && w.ProgramMessage(key).Contains("." + (name switch { "png" or "unreal" or "godot" => "zip", "blend" => "blend", "bild" => "png", _ => name.Split('-')[0] }), StringComparison.Ordinal), 60000, name + ": " + w.ProgramMessage(key)); Settle();
         var f = w.ProgramMessage(key)["Exportiert: ".Length..].Trim(); Assert.True(File.Exists(f) && new FileInfo(f).Length > 20, f); return f;
     }
 

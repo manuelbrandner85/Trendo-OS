@@ -254,7 +254,7 @@ public partial class MainWindow
             new("html", "Pixel-Spiel mit Mods (HTML)", ".html", (d, f) => { var h = MoHtml(MoWerk(d)); return RzAtomic(f, t => File.WriteAllText(t, h, new System.Text.UTF8Encoding(false))); }),
         ],
         SimpleExports = 2, SimplePrefer = ["mo-spiel-nehmen", "mo-spielen", "mo-neu", "mo-kopie", "mo-holen"],
-        KiActions = [MoKiWert], KiCheck = MoKiCheck, KiView = MoKiView, KiNurSicht = true, KiLocked = ["v", "spiel", "mods", "vorrang"],
+        KiActions = [MoKiWert], KiCheck = MoKiCheck, KiView = MoKiView, KiNurSicht = true, KiDarfSichern = true, KiLocked = ["v", "spiel", "mods", "vorrang"],
         KiHint = "Mit „mod.wert“ änderst du GENAU EINEN Wert im gewählten Mod: ziel (Name aus „werte“ oder „figuren“) und zahl. Bei Figuren dazu feld=tempo oder feld=leben. Beispiel: ziel=Leben der Spielfigur, zahl=5. Das Originalspiel bleibt. „mod.wert“ ist der einzige Schritt.",
         Menus = d => [new("Spiel", [new("mo-key-spielen", "Mit Mods spielen", () => ProgramRun(ModsKey, () => MoSpielen(d)), "F5")])],
         FirstStep = new("Mit Mods spielen", "Spiel einmal mit den eingeschalteten Mods.", MoSpielen, d => !MoS(d).Geprueft && MoS(d).Modus != 3 && MoWerk(d).Mods.Any(m => m.Eintraege.Count > 0)) { Befehl = "mo-spielen" }, FirstStepStreifen = true,
@@ -284,8 +284,8 @@ public partial class MainWindow
     }
 
     Control MoF(string name, string label, string wert, Action<string> commit, double breite = 80, bool mehr = false) => GeldBeschriftet(label, GeldFeld(ModsKey, name, wert, label, commit, breite, mehr));
-    Control MoWahl(string name, string label, IEnumerable<(string Id, string Name)> liste, string aktiv, Action<string> setzen, double breite = 190)
-    { var l = liste.ToList(); return HbWahl(name, label, [.. l.Select(x => x.Name)], l.FindIndex(x => x.Id == aktiv), i => ProgramRun(ModsKey, () => setzen(l[i].Id)), breite); }
+    Control MoWahl(string name, string label, IEnumerable<(string Id, string Name)> liste, string aktiv, Action<string> setzen, double breite = 190, string? platzhalter = null)
+    { var l = liste.ToList(); return HbWahl(name, label, [.. l.Select(x => x.Name)], l.FindIndex(x => x.Id == aktiv), i => ProgramRun(ModsKey, () => setzen(l[i].Id)), breite, platzhalter); }
     Button MoKnopf(string name, string label, Action click, string? tip = null) => GeldKnopf(name, label, () => ProgramRun(ModsKey, click), tip);
 
     /// <summary>Liste mit zwei Textzeilen: Pfeiltasten wandern, die Wahl gilt sofort.</summary>
@@ -334,7 +334,7 @@ public partial class MainWindow
             r.Children.Add(MoF("mo-text", "Beschreibung", m.Text, t => F("text", t), 480, true)); r.Children.Add(MoF("mo-lizenz", "Lizenz", m.Lizenz, t => F("lizenz", t), 480));
             r.Children.Add(H("Braucht diese Mods", Schrift.Zwischentitel));
             for (var i = 0; i < m.Braucht.Count; i++) { var b = m.Braucht[i]; r.Children.Add(new WrapPanel { Children = { new TextBlock { Text = $"{w.ModOf(b.Id)?.Name ?? b.Name} ab {b.Ab}", FontSize = Schrift.Text, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, Raster.A12, 0) }, MoKnopf($"mo-braucht-weg-{i}", "Entfernen", () => F("brauchtweg", b.Id)) }, Margin = new Thickness(0, 4) }); }
-            var frei = w.Mods.Where(x => x != m && m.Braucht.All(b => b.Id != x.Id)).Select(x => (x.Id, x.Name)).ToList(); if (m.Braucht.Count == 0) r.Children.Add(P("Keine.", Muted)); if (frei.Count > 0) r.Children.Add(MoWahl("mo-braucht", "Hinzufügen", frei, "", id => F("braucht", id), 260));
+            var frei = w.Mods.Where(x => x != m && m.Braucht.All(b => b.Id != x.Id)).Select(x => (x.Id, x.Name)).ToList(); if (m.Braucht.Count == 0) r.Children.Add(P("Keine.", Muted)); r.Children.Add(frei.Count > 0 ? MoWahl("mo-braucht", "Hinzufügen", frei, "", id => F("braucht", id), 260, "Mod auswählen …") : P(w.Mods.Count == 1 ? "Es gibt keinen anderen Mod. Leg einen zweiten an oder lies ein Paket ein, dann kannst du ihn hier auswählen." : "Alle anderen Mods stehen schon in der Liste.", Muted));
             if (m.Fremd) r.Children.Add(P("Aus einer Paketdatei eingelesen.", Muted));
         }
         g.Children.Add(PgKarte(PgRollen(r), 2)); return g;

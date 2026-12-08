@@ -165,7 +165,6 @@ public partial class MainWindow
     /// <summary>Legt das Godot-Projekt im eigenen Datenordner ab und startet es sichtbar im gefundenen Godot. Geladen wird nichts.</summary>
     public void PgGodot(ProgramDocument d)
     {
-        if (NurPersonSperre(PixelKey, "Godot starten")) return;
         if (!DarfAusfuehrenStill("pixelspiel.godot", out _)) throw new InvalidOperationException(NurErwachseneEngine);
         if (LibGodot() is not { } exe) throw new InvalidOperationException("Godot 4 ist auf diesem PC nicht eingerichtet. Richte es unter „Programme“ ein. Spielen geht hier auch ohne Godot.");
         var s = PgSpiel(d); var dir = Path.Combine(_core.DataRoot, "programme", "pixel-godot", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(s.Kennung)))[..16].ToLowerInvariant());
@@ -274,7 +273,7 @@ public partial class MainWindow
                 new ProgramCmd("pg-regel", "Regel hinzufügen", PgRegelNeu, Tip: "Wenn …, dann …") { NoKi = true },
                 new ProgramCmd("pg-regel-weg", "Regel löschen", PgRegelWeg, Level: 1) { NoKi = true },
                 new ProgramCmd("pg-pruefen", "Ist es schaffbar?", d => GtLetzterLauf = PgPruefen(d), Tip: "Trendo sucht selbst einen Weg zum Ziel", Level: 1) { NoKi = true },
-                new ProgramCmd("pg-godot", "In Godot spielen", PgGodot, Tip: "Startet das Spiel in dem Godot, das auf diesem PC eingerichtet ist", Level: 1) { NurPerson = true },
+                new ProgramCmd("pg-godot", "In Godot spielen", PgGodot, Tip: "Startet das Spiel in dem Godot, das auf diesem PC eingerichtet ist", Level: 1) { NoKi = true }, // T-0824k: Claude darf starten, die lokale KI nicht
                 new ProgramCmd("pg-stop", "Prüfung abbrechen", _ => PgStop(), Level: 1) { NoKi = true },
             ]),
             ("Bild", [
@@ -318,7 +317,7 @@ public partial class MainWindow
             }) { Targets = (_, f) => [f, Path.ChangeExtension(f, ".json")] },
         ],
         SimpleExports = 2, SimplePrefer = ["pg-spielen", "pg-regel", "pg-bild", "pg-level"],
-        KiActions = [PgKiRegel], KiCheck = PgKiCheck, KiView = PgKiView, KiNurSicht = true, // Arbeitsdatei, Speichern und Exporte trügen fremde Namen mit
+        KiActions = [PgKiRegel], KiCheck = PgKiCheck, KiView = PgKiView, KiNurSicht = true, KiDarfSichern = true, ToolsVisible = d => PgS(d).Modus <= 1, // eine Arbeitsdatei in Claudes Ordner trüge fremde Namen mit
         KiLocked = ["v", "kennung", "name", "ansicht", "farben", "bilder", "kacheln", "arten", "regeln", "level", "spieler", "ton"],
         KiHint = "Mit „regel.anlegen“ fügst du GENAU EINE Regel hinzu: wenn (Auslöser) und dann (Folge), dazu figur, zahl, folge_figur, folge_zahl oder text, wenn sie gebraucht werden. "
                + "Beispiel: wenn=beruehrt, figur=Münze, dann=punkte, folge_zahl=10. Nimm nur Figuren aus „figuren“. Bilder und Karten malt die Person. „regel.anlegen“ ist der einzige Schritt.",
@@ -357,11 +356,16 @@ public partial class MainWindow
     /// <summary>Liste mit kleinen Bildern: Pfeiltasten wandern, die Wahl gilt sofort.</summary>
     ListBox PgListe(string name, string label, PixelSpiel s, IReadOnlyList<(string Id, string Name, PixelBild? Bild)> zeilen, string aktiv, Action<string> wahl)
     {
+        // Namen, die gekürzt gleich aussehen, bekommen rechts ihre Nummer
+        static string Anfang(string t) { t = string.Join(' ', t.Normalize(System.Text.NormalizationForm.FormKC).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant(); return t.Length > 14 ? t[..14] : t; }
+        var gleich = zeilen.GroupBy(z => Anfang(z.Name)).Where(g => g.Count() > 1).SelectMany(g => g.Select((z, i) => (z.Id, Nr: i + 1))).ToDictionary(x => x.Id, x => x.Nr);
         var l = new ListBox { Name = name, Background = Brushes.Transparent, ItemsSource = zeilen.Select(z =>
         {
+            var doppelt = gleich.TryGetValue(z.Id, out var nummer);
             var sp = new DockPanel(); if (z.Bild is { } b) { var bi = PixelGrafik.Bildchen(s, b); bi.Margin = new Thickness(0, 0, Raster.A8, 0); sp.Children.Add(bi); }
-            sp.Children.Add(new TextBlock { Text = z.Name, FontSize = Schrift.Text, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
-            var i = new ListBoxItem { Content = sp, Padding = new Thickness(Raster.A8, 3) }; AutomationProperties.SetName(i, z.Name); return i;
+            if (doppelt) { var n = new TextBlock { Text = $"Nr. {nummer}", FontSize = Schrift.Hilfe, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(Raster.A4, 0, 0, 0) }; DockPanel.SetDock(n, Avalonia.Controls.Dock.Right); sp.Children.Add(n); }
+            sp.Children.Add(new TextBlock { Text = z.Name.ReplaceLineEndings(" "), FontSize = Schrift.Text, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+            var i = new ListBoxItem { Content = sp, Padding = new Thickness(Raster.A8, 3) }; ToolTip.SetTip(i, z.Name); AutomationProperties.SetName(i, doppelt ? $"{z.Name}, Nr. {nummer}" : z.Name); return i;
         }).ToList() };
         ScrollViewer.SetHorizontalScrollBarVisibility(l, Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled); AutomationProperties.SetName(l, label); var nr = zeilen.ToList().FindIndex(z => z.Id == aktiv); l.SelectedIndex = nr;
         l.AttachedToVisualTree += (_, _) => { if (l.SelectedIndex >= 0) l.ScrollIntoView(l.SelectedIndex); if (_pgListe == name) { _pgListe = ""; UiThread.Post(() => (l.ContainerFromIndex(Math.Max(0, l.SelectedIndex)) ?? l).Focus(NavigationMethod.Directional)); } };

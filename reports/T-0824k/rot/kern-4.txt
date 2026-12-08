@@ -1,0 +1,8 @@
+Basis be5562476c11bac59f4f787fed5da5c6f43c2531, neue Tests: tests/Trendo.Core.Tests/T0824kSpielTests.cs tests/Trendo.Core.Tests/T0824kTests.cs tests/Trendo.Core.Tests/T0824iTonTests.cs
+[xUnit.net 00:00:06.36]     T-0824k 3: Abbruch und ein Fehler beim Melden beenden den gestarteten Prozess samt Kindern(abbruch: False) [FAIL]
+  Fehler T-0824k 3: Abbruch und ein Fehler beim Melden beenden den gestarteten Prozess samt Kindern(abbruch: False) [5 s]
+   Das Programm lief weiter.
+[xUnit.net 00:00:12.01]     T-0824k: SCHEMA.md nennt jedes Feld aus spielklang.json, und das Paket hat jedes genannte Feld [FAIL]
+  Fehler T-0824k: SCHEMA.md nennt jedes Feld aus spielklang.json, und das Paket hat jedes genannte Feld [535 ms]
+   Assert.Contains() Failure: Sub-string not found
+Fehler!      : Fehler:     2, erfolgreich:     1, übersprungen:     0, gesamt:     3, Dauer: 10 s - Trendo.Core.Tests.dll (net10.0)

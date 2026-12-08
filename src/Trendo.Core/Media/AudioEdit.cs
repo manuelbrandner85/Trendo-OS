@@ -35,7 +35,8 @@ public static class AudioFile
         };
     }
 
-    public static AudioBuf ReadWav(byte[] b)
+    /// <summary>Format und Länge, ohne die Tondaten umzurechnen. Prüft dasselbe wie <see cref="ReadWav"/>.</summary>
+    public static (int Format, int Kanaele, int Rate, int Bits, int Ab, int Werte) WavKopf(byte[] b)
     {
         if (b.Length < 12 || Encoding.ASCII.GetString(b, 0, 4) != "RIFF" || Encoding.ASCII.GetString(b, 8, 4) != "WAVE") throw new InvalidOperationException("Das ist keine gültige WAV-Datei.");
         int fmt = 0, ch = 0, rate = 0, bits = 0, pos = 12; int dataAt = -1, dataLen = 0;
@@ -53,7 +54,12 @@ public static class AudioFile
         }
         if (dataAt < 0 || ch < 1 || rate < 1) throw new InvalidOperationException("Die WAV-Datei hat keine lesbaren Tondaten.");
         if (!(fmt == 1 && bits is 8 or 16 or 24 or 32) && !(fmt == 3 && bits == 32)) throw new InvalidOperationException($"WAV-Format {fmt}/{bits} Bit wird nicht unterstützt.");
-        var step = bits / 8; var n = dataLen / (step * ch);
+        return (fmt, ch, rate, bits, dataAt, dataLen / (bits / 8 * ch));
+    }
+
+    public static AudioBuf ReadWav(byte[] b)
+    {
+        var (fmt, ch, rate, bits, dataAt, n) = WavKopf(b); var step = bits / 8;
         var data = Enumerable.Range(0, ch).Select(_ => new float[n]).ToArray();
         for (var i = 0; i < n; i++)
             for (var c = 0; c < ch; c++)

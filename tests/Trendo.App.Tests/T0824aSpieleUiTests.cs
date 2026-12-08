@@ -234,7 +234,7 @@ public partial class T0824aSpiele_Ui
             Tap(w, "assist-apply"); await Until(() => w.AssistLast?.Phase is "fertig" or "fehler"); Assert.True(w.AssistLast!.Value.Phase == "fertig", w.AssistLast.Value.Message); Assert.Equal(hist + 1, d.History.Count); Assert.Equal(50, MainWindow.PgSpiel(d).Regeln[^1].Dann[0].N);
             Assert.NotEmpty(ki.Texte); Assert.DoesNotContain(ki.Texte, t => t.Contains(s.Bilder[0].Bilder[0][0])); Tap(w, "assist-undo"); Assert.Equal(vorher, w.ProgramActive(PK)!.Data.ToJsonString());
             var q = MainWindow.PgSpiel(d); q.Level[0].Objekte.Clear(); Assert.NotNull(MainWindow.PgKiCheck(d.Data, q.Json())); q = MainWindow.PgSpiel(d); q.Regeln.RemoveAt(0); Assert.NotNull(MainWindow.PgKiCheck(d.Data, q.Json()));
-            var m = await PlatteE2E.Bridge(w, PK, Path.Combine(root, "claude-pg")); foreach (var k in new[] { "prog-cmd-pg-png", "prog-cmd-pg-tiled", "prog-cmd-pg-godot" }) { var r = await PlatteE2E.Klick(w, m, k, ja: true); Assert.True(r.Failed, k + ": " + r.Text); }
+            var m = await PlatteE2E.Bridge(w, PK, Path.Combine(root, "claude-pg")); foreach (var k in new[] { "prog-cmd-pg-png", "prog-cmd-pg-tiled" }) { var r = await PlatteE2E.Klick(w, m, k, ja: true); Assert.True(r.Failed, k + ": " + r.Text); }
         }
         finally { PlatteE2E.End(); MainWindow.AssistStepDelayMs = 140; w.KiBackendsOverride = null; w.InstalledModelsOverride = null; w.Close(); }
     }
@@ -247,7 +247,7 @@ public partial class T0824aSpiele_Ui
         {
             w.Width = 1600; w.Height = 1100; w.ProgramSetLevel(UserLevel.Erweitert); w.Show(PK); Settle(); RealClick(w, w.Find<Button>("prog-tpl-huepfen")); Settle(); var d = w.ProgramActive(PK)!; Menue(w, PK, "pg-godot"); Assert.Contains("nicht eingerichtet", w.ProgramMessage(PK));
             var starts = new List<string>(); w.LibGodotOverride = "godot-ersatz.exe"; w.LibStartOverride = (_, a) => { starts.Add(a[1]); return true; }; Menue(w, PK, "pg-godot"); var dir = Assert.Single(starts); foreach (var f in new[] { "project.godot", "spiel.gd" }) Assert.True(File.Exists(Path.Combine(dir, f)), f); Assert.Contains("eigenen Godot-Fenster", w.ProgramMessage(PK));
-            KiFeld.SetValue(w, 1); w.PgGodot(d); KiFeld.SetValue(w, 0); Assert.Single(starts); w.LibStartOverride = (_, _) => false; Menue(w, PK, "pg-godot"); Assert.Contains("nicht starten", w.ProgramMessage(PK));
+            KiFeld.SetValue(w, 1); w.PgGodot(d); KiFeld.SetValue(w, 0); Assert.Equal(2, starts.Count); /* T-0824k: Claude darf starten */ w.LibStartOverride = (_, _) => false; Menue(w, PK, "pg-godot"); Assert.Contains("nicht starten", w.ProgramMessage(PK));
         }
         finally { KiFeld.SetValue(w, 0); w.Close(); }
     }

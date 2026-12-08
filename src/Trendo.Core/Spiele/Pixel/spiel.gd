@@ -156,7 +156,7 @@ func schritt(e: int) -> void:
 					Einmal[i] = 1; regel(i, null)
 	O = O.filter(func(o: Obj) -> bool: return o.Weg == 0)
 	kamera()
-	if Leben <= 0 and Modus == 0:
+	if Leben <= 0 and Modus == 0 and not geschafft():
 		Leben = 0; Modus = 2
 	if Modus == 0 and Weiter == 1:
 		if Lv + 1 < D.level.size(): lade(Lv + 1)
@@ -269,11 +269,19 @@ func bewege(o: Obj) -> void:
 		if sch(o.X, 256) < 8: o.R = 1
 		if sch(o.X, 256) + a[11] > 312: o.R = -1
 	elif v == 8:
+		var sx := px; var sy := py
 		o.X += o.VX; o.Y += o.VY; px = sch(o.X, 256); py = sch(o.Y, 256)
 		if px + a[11] < KX - 8 or px > KX + 328 or py + a[12] < KY - 8 or py > KY + 188: o.Weg = 1
 		elif ansicht != 2:
-			var tx := sch(px + a[7] + a[9] / 2, 16); var ty := sch(py + a[8] + a[10] / 2, 16)
-			if tx >= 0 and tx < Lev.w and ty >= 0 and ty < Lev.h and kacheln[Lev.boden[ty * Lev.w + tx]][1] == 1: o.Weg = 1
+			var hx := sx; var hy := sy
+			while true:
+				var w := wand(o, hx, hy, sx, sy)
+				if w == 1:
+					o.Weg = 1; break
+				if w == 2:
+					o.X = hx * 256; o.Y = hy * 256; break
+				if hx == px and hy == py: break
+				hx += signi(px - hx); hy += signi(py - hy)
 	if (ansicht == 2 and sch(o.Y, 256) > KY + 190) or sch(o.Y, 256) > Lev.h * 16 + 40: o.Weg = 1
 	if a[5] >= 0 and o.Weg == 0 and o.T % int(a[6]) == 0:
 		var s: Array = arten[a[5]]; var dx := X - o.X; var dy := Y - o.Y; var rx := 0; var ry := 0
@@ -281,6 +289,23 @@ func bewege(o: Obj) -> void:
 		elif ansicht == 0 or absi(dx) >= absi(dy): rx = 1 if dx >= 0 else -1
 		else: ry = 1 if dy >= 0 else -1
 		neu(a[5], o.X + int((a[11] - s[11]) / 2) * 256, o.Y + int((a[12] - s[12]) / 2) * 256, rx * s[2], ry * s[2], 2, 1)
+
+func wand(o: Obj, x: int, y: int, sx: int, sy: int) -> int:
+	var a: Array = arten[o.A]; var x0: int = x + a[7]; var y0: int = y + a[8]; var x1: int = x0 + a[9] - 1; var y1: int = y0 + a[10] - 1
+	for ty in range(sch(y0, 16), sch(y1, 16) + 1):
+		for tx in range(sch(x0, 16), sch(x1, 16) + 1):
+			if tx >= 0 and tx < Lev.w and ty >= 0 and ty < Lev.h and kacheln[Lev.boden[ty * Lev.w + tx]][1] == 1: return 1
+	for z: Obj in O:
+		var b: Array = arten[z.A]
+		if b[4] != 1 or b[1] == 8 or z.Weg != 0: continue
+		var zx: int = sch(z.X, 256) + b[7]; var zy: int = sch(z.Y, 256) + b[8]
+		if not ueber(x0, y0, a[9], a[10], zx, zy, b[9], b[10]): continue
+		if o.Von == 1: return 2 if trifft[z.A] and z.Von == 0 and z.An != 0 else 1
+		if not ueber(sx + a[7], sy + a[8], a[9], a[10], zx, zy, b[9], b[10]): return 1
+	return 0
+
+func geschafft() -> bool:
+	return Weiter == 1 and Lv + 1 >= D.level.size()
 
 func kontakt(o: Obj) -> void:
 	var a: Array = arten[o.A]; var ox: int = sch(o.X, 256) + a[7]; var oy: int = sch(o.Y, 256) + a[8]
@@ -341,8 +366,10 @@ func regel(i: int, o: Obj) -> void:
 			11:
 				TextNr = r[k + 3]; TextT = 210
 			12: Weiter = 1
-			13: Modus = 1
-			14: Modus = 2
+			13:
+				if Modus == 0: Modus = 1
+			14:
+				if Modus == 0 and not geschafft(): Modus = 2
 			15: Sam[art] = maxi(0, Sam[art] - n)
 		if Modus != 0: return
 

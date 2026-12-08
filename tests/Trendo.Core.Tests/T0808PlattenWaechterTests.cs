@@ -79,8 +79,8 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["Move"] = "der Papierkorb-Helfer selbst (RecycleBin)",
         ["VsAxeAsync"] = "eigener Prüf-Ordner im Temp (axe-Prüfung der Verkaufsseite, T-0820b)",
         // T-0824: gerechnet wird in cache/dreid im Datenordner, gelöscht werden nur diese eigenen Zwischenordner; Exporte gehen über RzAtomic an den Ort, den die Person bestätigt (T-0813)
-        ["MtFotoreal"] = "eigener Zwischenordner (Blender)", ["FgBildRechnen"] = "eigener Zwischenordner (Blender)", ["RgBildRechnen"] = "eigener Zwischenordner (Blender)", ["RgVideoRechnen"] = "eigener Zwischenordner (Blender, FFmpeg)",
-        ["MtBlendExport"] = "eigener Zwischenordner, Export an einen gewählten Ort", ["FgBlendExport"] = "eigener Zwischenordner, Export an einen gewählten Ort",
+        ["DdWeg"] = "eigener Zwischenordner (Blender, FFmpeg, Einlesen)", ["SkTeilWeg"] = "eigene unvollständige Tondatei",
+        ["DdBlendExport"] = "Export an einen gewählten Ort (Speichern unter)",
         ["MtFotoExport"] = "Export an einen gewählten Ort (Speichern unter)", ["FgFotoExport"] = "Export an einen gewählten Ort (Speichern unter)", ["RgKopie"] = "Export an einen gewählten Ort (Speichern unter)", ["SkPaket"] = "Export an einen gewählten Ort; gelöscht wird nur die eigene Zwischendatei",
     };
 

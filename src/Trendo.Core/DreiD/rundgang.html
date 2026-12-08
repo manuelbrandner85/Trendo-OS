@@ -62,7 +62,7 @@ const FL=`#version 300 es
 precision mediump float;void main(){}`;
 (async()=>{
 const c=$('c'),g=c.getContext('webgl2',{antialias:true});if(!g)return fehler('Dieser Browser zeigt kein WebGL 2. Öffne die Datei in einem aktuellen Edge, Chrome oder Firefox.');
-$('titel').textContent=D.name;$('ort').textContent=D.ort+', '+D.datum;
+$('titel').textContent=D.name;$('ort').textContent=[D.ort,D.datum].filter(Boolean).join(', ');
 const prog=(a,b)=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,a],[g.FRAGMENT_SHADER,b]]){const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(x));g.attachShader(p,x)}g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));const u={};return{p,u:n=>u[n]??=g.getUniformLocation(p,n)}};
 const haus=prog(VS,FS),himmelP=prog(VH,FH),schatten=prog(VS,FL);
 const[ecken,index]=await Promise.all([roh(D.ecken),roh(D.index)]);D.ecken=D.index='';

@@ -334,9 +334,9 @@ public partial class MainWindow
 
     Control HbF(string name, string label, string wert, Action<string> commit, double breite = 90) => GeldBeschriftet(label, GeldFeld(HolzKey, name, wert, label, commit, breite));
 
-    static Control HbWahl(string name, string label, IReadOnlyList<string> namen, int aktiv, Action<int> setzen, double breite = 130)
+    static Control HbWahl(string name, string label, IReadOnlyList<string> namen, int aktiv, Action<int> setzen, double breite = 130, string? platzhalter = null)
     {
-        var c = new ComboBox { Name = name, ItemsSource = namen, SelectedIndex = aktiv, MinWidth = breite };
+        var c = new ComboBox { Name = name, ItemsSource = namen, SelectedIndex = aktiv, MinWidth = breite, PlaceholderText = platzhalter, PlaceholderForeground = Text };
         AutomationProperties.SetName(c, label);
         c.SelectionChanged += (_, _) => { if (c.SelectedIndex >= 0 && c.SelectedIndex != aktiv) { aktiv = c.SelectedIndex; setzen(aktiv); } };
         return GeldBeschriftet(label, c);

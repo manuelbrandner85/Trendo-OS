@@ -34,6 +34,10 @@
         <Style Selector="TextBox">
             <Setter Property="CornerRadius" Value="{StaticResource Raster.EckeKlein}" />
         </Style>
+        <!-- T-0824k: Platzhalter in Feldern ist lesbar. Das Grundthema legt zusätzlich halbe Deckkraft darüber (rund 2:1) -->
+        <Style Selector="TextBox:empty /template/ TextBlock#PART_Placeholder">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
         <Style Selector="ComboBox">
             <Setter Property="CornerRadius" Value="{StaticResource Raster.EckeKlein}" />
         </Style>

@@ -33,14 +33,16 @@ public static class SpielklangPaket
     }
 
     /// <summary>Alle Dateien des Pakets. <paramref name="ogg"/> wandelt WAV in OGG; null = nur WAV. <paramref name="ziel"/>: "", godot oder unreal.</summary>
-    public static Dictionary<string, byte[]> Dateien(KlangBuch b, string name, string ziel = "", Func<byte[], int, byte[]>? ogg = null)
+    public static Dictionary<string, byte[]> Dateien(KlangBuch b, string name, string ziel = "", Func<byte[], int, byte[]>? ogg = null, long maxGesamt = MaxGesamt)
     {
         if (b.Klaenge.Count == 0 && b.Musik.Abschnitte.Count == 0) throw new InvalidOperationException("Es gibt noch keinen Klang zum Exportieren.");
         if (b.Klaenge.FirstOrDefault(k => SpielKlang.LizenzFehlt(k) is not null) is { } ohne) throw new InvalidOperationException($"„{ohne.Name}“: {SpielKlang.LizenzFehlt(ohne)}. Trag das unter „Lizenzen“ ein, dann geht der Export.");
-        var f = new Dictionary<string, byte[]>(StringComparer.Ordinal); var da = new HashSet<string>(); var kennung = new Dictionary<string, string>();
+        var f = new Dictionary<string, byte[]>(StringComparer.Ordinal); var m0 = b.Musik; var da = new HashSet<string>(); var kennung = new Dictionary<string, string>(); var summe = 0L;
+        void Platz(long mehr) { if ((summe += mehr) > maxGesamt) throw new InvalidOperationException($"Das Klangpaket wird größer als {maxGesamt / 1_000_000} MB. Kürze lange Aufnahmen oder teile das Projekt auf."); } // vor dem Umrechnen, nicht erst beim Nachprüfen der fertigen Datei
+        foreach (var a in m0.Abschnitte) Platz((long)a.Takte * KlangNoten.SamplesJeTakt(m0) * 4 * m0.Spuren.Count(s => a.Noten.Any(q => q.Spur == s.Id)));
         JsonObject Datei(string ordner, string n, AudioBuf a, bool schleife)
         {
-            var w = Wav(a, schleife); var o = new JsonObject { ["wav"] = $"{ordner}/{n}.wav" }; f[$"{ordner}/{n}.wav"] = w; if (ogg is not null) { f[$"{ordner}/{n}.ogg"] = ogg(w, schleife ? a.Length : 0); o["ogg"] = $"{ordner}/{n}.ogg"; } return o;
+            if (ordner == "klang") Platz(44L + 2L * a.Length * a.Channels); var w = Wav(a, schleife); var o = new JsonObject { ["wav"] = $"{ordner}/{n}.wav" }; f[$"{ordner}/{n}.wav"] = w; if (ogg is not null) { var g = ogg(w, schleife ? a.Length : 0); Platz(g.Length); f[$"{ordner}/{n}.ogg"] = g; o["ogg"] = $"{ordner}/{n}.ogg"; } return o;
         }
         static double Z(double v) => Math.Round(v, 3);
         var klaenge = new JsonArray();
@@ -97,7 +99,7 @@ public static class SpielklangPaket
             if (!d.TryGetValue("spielklang.json", out var pj)) throw F("spielklang.json fehlt."); var plan = JsonNode.Parse(pj, null, new JsonDocumentOptions { MaxDepth = 16 }) as JsonObject ?? throw F("falscher Aufbau.");
             if ((string?)plan["format"] != Format) throw F("anderes Format."); if ((int?)plan["version"] != Version) throw F("andere Version.");
             var laenge = new Dictionary<string, int>(); // jede Datei nur einmal lesen, auch wenn tausend Einträge auf sie zeigen
-            void Wav(JsonNode? o, int samples) { var p = (string?)o?["wav"] ?? throw F("Dateiangabe fehlt."); if (!d.TryGetValue(p, out var w)) throw F($"„{p}“ fehlt."); if (!laenge.TryGetValue(p, out var n)) laenge[p] = n = AudioFile.ReadWav(w).Length; if (n != samples) throw F($"„{p}“ hat {n} statt {samples} Samples."); }
+            void Wav(JsonNode? o, int samples) { var p = (string?)o?["wav"] ?? throw F("Dateiangabe fehlt."); if (!d.TryGetValue(p, out var w)) throw F($"„{p}“ fehlt."); if (!laenge.TryGetValue(p, out var n)) laenge[p] = n = AudioFile.WavKopf(w).Werte; if (n != samples) throw F($"„{p}“ hat {n} statt {samples} Samples."); }
             var ids = new HashSet<string>(); foreach (var k in plan["klaenge"]!.AsArray()) { if (!ids.Add((string)k!["id"]!)) throw F("doppelte Kennung."); Wav(k["dateien"], (int)k["samples"]!); }
             foreach (var e in plan["ereignisse"]!.AsArray()) foreach (var v in e!["varianten"]!.AsArray()) if (!ids.Contains((string)v!["klang"]!)) throw F("ein Ereignis verweist auf einen fehlenden Klang.");
             foreach (var a in plan["musik"]!["abschnitte"]!.AsArray()) foreach (var s in a!["spuren"]!.AsObject()) Wav(s.Value, (int)a["samples"]!);
@@ -139,6 +141,7 @@ public static class SpielklangPaket
         var _pos := 0.0
         var _duck := 0.0
         var _summe := 0.0
+        var _sprache_stumm := false
 
         func _ready() -> void:
         	var text := FileAccess.get_file_as_string(ORDNER + "spielklang.json")
@@ -149,6 +152,8 @@ public static class SpielklangPaket
         		if g.id == "summe":
         			_summe = g.pegel_db
         			stumm = g.stumm
+        		elif g.id == "sprache":
+        			_sprache_stumm = g.stumm
         	for g in _plan.gruppen:
         		if g.id == "summe":
         			continue
@@ -235,7 +240,7 @@ public static class SpielklangPaket
 
         func _process(delta: float) -> void:
         	_musik_weiter()
-        	var spricht := _stimmen.any(func(s): return s.gruppe == "sprache")
+        	var spricht := not _sprache_stumm and _stimmen.any(func(s): return s.gruppe == "sprache")
         	var ziel: float = _plan.absenken.db if spricht else 0.0
         	var zeit: float = (_plan.absenken.an_ms if spricht else _plan.absenken.ab_ms) / 1000.0
         	_duck = lerpf(_duck, ziel, 1.0 - exp(-3.0 * delta / zeit))
@@ -275,11 +280,15 @@ public static class SpielklangPaket
         		_spuren()
 
         func _passend() -> Dictionary:
+        	# höchste erreichte Schwelle, sonst der Abschnitt mit der kleinsten
         	var beste: Dictionary = {}
+        	var kleinste: Dictionary = _plan.musik.abschnitte[0]
         	for a in _plan.musik.abschnitte:
+        		if a.ab_lage < kleinste.ab_lage:
+        			kleinste = a
         		if a.ab_lage <= lage and (beste.is_empty() or a.ab_lage > beste.ab_lage):
         			beste = a
-        	return beste if not beste.is_empty() else _plan.musik.abschnitte[0]
+        	return beste if not beste.is_empty() else kleinste
 
         func _starte_abschnitt(a: Dictionary) -> void:
         	for p in _musik:

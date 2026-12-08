@@ -94,8 +94,8 @@ public partial class MainWindow
     public async Task BgSimulieren(ProgramDocument d)
     {
         BgZeige(d, "simulation"); var b = BgBuch(d); _progMsg[BrettKey] = "Partien werden gerechnet …"; Show(BrettKey);
-        try { var s = await Task.Run(() => BrettPartie.Simulieren(b, b.Frage.Spieler, b.Frage.Partien, b.Frage.Saat)); ProgramRun(BrettKey, () => { _bgSim[d.Id] = (s, BgStand(b)); _progMsg[BrettKey] = $"{s.Partien.ToString("N0", Brettspiel.De)} Partien gerechnet."; }); }
-        catch (Exception e) when (e is InvalidOperationException or ArgumentException) { ProgramRun(BrettKey, () => throw e); }
+        try { var s = await Task.Run(() => BrettPartie.Simulieren(b, b.Frage.Spieler, b.Frage.Partien, b.Frage.Saat)); DdErgebnis(BrettKey, () => { _bgSim[d.Id] = (s, BgStand(b)); _progMsg[BrettKey] = $"{s.Partien.ToString("N0", Brettspiel.De)} Partien gerechnet."; }); }
+        catch (Exception e) when (e is InvalidOperationException or ArgumentException) { DdErgebnis(BrettKey, () => throw e); }
     }
 
     // ---------------- Druck und 3D ----------------
@@ -193,7 +193,7 @@ public partial class MainWindow
             SkSpaeter("karte-png", "Gewählte Karte (PNG)", ".png", (d, f) => { var b = BgBuch(d); var s = BgDa(Brettspiel.Serie(b)); if (s.Karten.Count == 0) throw new InvalidOperationException("Die Serie hat keine Karte."); return BgPng(f, BrettZeichnen.Teil(b, s, Math.Clamp(b.AktivKarte, 0, s.Karten.Count - 1), false), s.Name); }), SkSpaeter("plan-png", "Spielplan (PNG)", ".png", (d, f) => BgPng(f, BrettZeichnen.Plan(BgBuch(d)), d.Title)),
             new("csv", "Serie als Tabelle (CSV)", ".csv", (d, f) => { AtomicFile.WriteAllText(f, "﻿" + Brettspiel.Csv(BgDa(Brettspiel.Serie(BgBuch(d))))); return f; }), SkSpaeter("stl", "3D-Teil (STL)", ".stl", (d, f) => { var t = BrettTeile.Bauen(BgBuch(d).Teil); return RzAtomic(f, x => CadExport.WriteStl([t], x)); }), SkSpaeter("3mf", "3D-Teil (3MF)", ".3mf", Bg3mf),
         ], (d, n) => { var b = BgBuch(d); return n switch { "bogen" => "Druckbogen " + Brettspiel.Serie(b)?.Name, "karte-png" when Brettspiel.Serie(b) is { } s => $"{s.Name} {Math.Clamp(b.AktivKarte, 0, Math.Max(0, s.Karten.Count - 1)) + 1}", "csv" => "Tabelle " + Brettspiel.Serie(b)?.Name, "stl" or "3mf" => BrettTeile.Arten.First(a => a.Id == b.Teil.Art).Name, _ => null }; }),
-        SimpleExports = 4, KiActions = [BgKiKarten], KiCheck = BgKiCheck, KiView = BgKiSicht, KiNurSicht = true, KiSichtExporte = ["bogen", "csv", "plan"],
+        SimpleExports = 4, KiActions = [BgKiKarten], KiCheck = BgKiCheck, KiView = BgKiSicht, KiNurSicht = true, KiDarfSichern = true, KiSichtExporte = ["bogen", "csv", "plan"],
         KiHint = "In „Brettspiele entwerfen“ legst du mit „karten.anlegen“ genau eine neue Kartenserie an. Dein Plan hat immer genau einen Schritt: name, karten (alle Karten in einem Text, zum Beispiel „Regen: Geh 2 Felder zurück.|Sonne: Zieh 1 Feld vor.“), symbol, anzahl (wie oft jede Karte vorkommt). Jede Karte steht genau einmal in „karten“, auch wenn sie mehrfach gebraucht wird: „sechs Karten, jede zweimal“ heißt sechs Karten im Text und anzahl 2. Nimm nie „dokument.setzen“ und nicht einen Schritt je Karte. Schreib eigene Texte, keine Karten, Namen oder Regeln bekannter Spiele. Vorhandenes änderst du nicht.",
         FirstStep = new("Spielplan anlegen", "Trendo legt eine Laufstrecke mit Start und Ziel an. Für ein reines Kartenspiel nimm „Karten anlegen“.", d => BgStrecke(d), d => { var b = BgBuch(d); return b.Plan.Felder.Count == 0 && b.Serien.Count == 0; }) { Befehl = "bg-strecke" }, FirstStepStreifen = true,
         Workspace = BgWorkspace, DataCheck = d => BgBuch(d),

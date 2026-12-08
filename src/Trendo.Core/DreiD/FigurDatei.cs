@@ -11,7 +11,7 @@ public sealed class FigurDatei
     public GlbDatei D { get; } public Skelett S { get; } public int[] G { get; } public bool Mixamo { get; } public float Hoehe { get; } public string Herkunft { get; } readonly Matrix4x4[] _ruhe; readonly int[] _knotenZuGelenk;
     static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
 
-    public FigurDatei(byte[] b, IReadOnlyDictionary<string, string>? zuordnung = null, float faktor = 0, CancellationToken ct = default)
+    public FigurDatei(byte[] b, IReadOnlyDictionary<string, string>? zuordnung = null, float faktor = 0, CancellationToken ct = default, bool mixamo = false)
     {
         D = new(b, ct: ct); if (D.Haeute.Count == 0) throw new InvalidDataException("Die Datei hat kein Skelett. Trendo braucht eine Figur mit Gelenken und Gewichten."); var gel = D.Haeute.SelectMany(h => h.Gelenke).ToHashSet(); void Grenze() { if (gel.Count > GlbDatei.MaxGelenke) throw new InvalidDataException($"Die Figur hat mehr als {GlbDatei.MaxGelenke} Gelenke."); } Grenze();
         // Eltern der Gelenke, die selbst kein Gelenk sind, gehören nur dazu, wenn sie zwischen Gelenken liegen
@@ -19,7 +19,7 @@ public sealed class FigurDatei
         var folge = D.Reihe.Where(gel.Contains).ToArray(); G = folge; _knotenZuGelenk = new int[D.K.Count]; Array.Fill(_knotenZuGelenk, -1); for (var i = 0; i < G.Length; i++) _knotenZuGelenk[G[i]] = i;
         _ruhe = D.Welt(); var el = G.Select(k => { for (var e = D.K[k].Eltern; e >= 0; e = D.K[e].Eltern) if (_knotenZuGelenk[e] >= 0) return _knotenZuGelenk[e]; return -1; }).ToArray(); var ru = G.Select(k => _ruhe[k].Translation).ToArray(); var rq = G.Select(k => Drehung(_ruhe[k])).ToArray(); var na = G.Select(k => D.K[k].Name).ToArray();
         var pk = Punkte(_ruhe); if (pk.Count == 0) throw new InvalidDataException("Die Datei enthält keine Figur mit Gewichten."); var vor = new Skelett(na, el, ru, rq, 1, zuordnung, pk); var h = vor.Brauchbar ? pk.Select(p => Vector3.Transform(p, vor.Basis).Y).Aggregate((Lo: float.MaxValue, Hi: float.MinValue), (a, y) => (MathF.Min(a.Lo, y), MathF.Max(a.Hi, y))) : (pk.Min(p => p.Y), pk.Max(p => p.Y)); Hoehe = h.Item2 - h.Item1;
-        S = faktor is 0 or 1 ? vor : new Skelett(na, el, ru, rq, faktor, zuordnung, pk); Mixamo = D.Mixamo; Herkunft = D.Json["asset"]?["copyright"] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var c) ? (c.Length > 300 ? c[..300] : c) : "";
+        S = faktor is 0 or 1 ? vor : new Skelett(na, el, ru, rq, faktor, zuordnung, pk); Mixamo = mixamo || D.Mixamo; Herkunft = D.Json["asset"]?["copyright"] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var c) ? (c.Length > 300 ? c[..300] : c) : "";
     }
 
     public static Quaternion Drehung(Matrix4x4 m)

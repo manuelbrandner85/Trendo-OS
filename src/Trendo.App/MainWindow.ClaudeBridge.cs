@@ -25,7 +25,7 @@ public partial class MainWindow
     /// <summary>Durchgänge, bis Claude fertig sein muss.</summary>
     int ClaudeRounds => ClaudeNoClicks ? 8 : ClaudeProbe.Rounds;
 
-    sealed class BridgeRun { public ClaudeDock? Dock; public required string Folder; public string? Page; public string? ChatId; public readonly HashSet<string> Allowed = []; }
+    sealed class BridgeRun { public ClaudeDock? Dock; public required string Folder; public string? Page; public string? ChatId; public readonly HashSet<string> Allowed = []; /* T-0824k: von Claude in diesem Lauf angelegte Dokumente */ public readonly HashSet<string> Angelegt = new(StringComparer.OrdinalIgnoreCase); }
 
     sealed class ClaudeBridgeSession(ClaudeBridgeHost host, string configFile) : IAsyncDisposable
     {
@@ -243,9 +243,16 @@ public partial class MainWindow
                 if (!doc.Undo()) return McpResult.Fail("Es gibt nichts zum Zurücknehmen.");
                 Show(spec.Key); return BridgeDone(run);
             }),
-            S("speichern", "Speichert das Dokument im Projektordner.", TrendoMcp.Schema(programArg), a =>
+            T("speichern", "Speichert das Dokument im Projektordner; Dokumente der Spiele- und 3D-Studios im Ordner ihres Programms.", TrendoMcp.Schema(programArg), async a =>
             {
                 var spec = BridgeSpec(run, a); var doc = BridgeOpenDoc(spec);
+                if (spec.KiDarfSichern) // T-0824k: eigene Datei des Laufs ohne Frage, jede andere vorhandene nur mit Ja
+                {
+                    if (doc.Path is { } da && File.Exists(da) && !run.Angelegt.Contains(da) && !await BridgeConsent(run, $"„{Path.GetFileName(da)}“ speichern – die vorhandene Datei wird ersetzt", true)) return McpResult.Fail("Nicht bestätigt: Die vorhandene Datei bleibt, wie sie ist.");
+                    if (ProgramActive(spec.Key) != doc) return McpResult.Fail("Inzwischen ist ein anderes Dokument offen. Es wurde nichts gespeichert.");
+                    var neu = doc.Path is null || !File.Exists(doc.Path); ProgramSave(spec.Key); if (neu) run.Angelegt.Add(doc.Path!);
+                    return new McpResult($"Gespeichert: „{Path.GetFileName(doc.Path)}“ im Ordner „{spec.Folder}“.");
+                }
                 if (BridgeSicht(spec, doc) is { } sicht)
                 {
                     // T-0821a Befund 7: nur die geschwärzte Sicht als eigene Datei im Projektordner – das Original (Rohdaten) speichert nur die Person
@@ -258,10 +265,23 @@ public partial class MainWindow
                 ProgramSave(spec.Key, doc.Path is null ? Trendo.Core.Sys.PdfTools.Free(BridgeInside(run, BridgeFileName(doc.Title) + ProgramDocument.Extension)) : null);
                 return new McpResult("Gespeichert: " + doc.Path);
             }),
-            S("exportieren", "Exportiert das Dokument in eine Datei im Projektordner.", TrendoMcp.Schema(("format", "string", "Name aus befehle", true), ("datei", "string", "Dateiname im Projektordner", true), programArg), a =>
+            T("exportieren", "Exportiert das Dokument in eine Datei im Projektordner; Exporte der Spiele- und 3D-Studios im Ordner ihres Programms.", TrendoMcp.Schema(("format", "string", "Name aus befehle", true), ("datei", "string", "Dateiname im Projektordner", true), programArg), async a =>
             {
                 var spec = BridgeSpec(run, a); var doc = BridgeOpenDoc(spec);
                 var export = spec.Exports.FirstOrDefault(x => x.Name == Need(a, "format") || x.Label.Equals(Need(a, "format"), StringComparison.OrdinalIgnoreCase)) ?? throw new ArgumentException("Dieses Format gibt es nicht.");
+                if (spec.KiDarfSichern) // T-0824k: vollständiger Export, immer unter freiem Namen; Sperren des Formats (z. B. Mixamo, fehlende Lizenz) gelten unverändert
+                {
+                    var name = DevStudio.SafeName(Path.GetFileNameWithoutExtension(Need(a, "datei"))); var frei = FreierZielname(export, doc, Path.Combine(WorkFolder(spec.Folder), name + export.Extension));
+                    string Fertig(string text) { var z = File.Exists(text) ? text : export.TargetsFor(doc, frei).FirstOrDefault(File.Exists) ?? frei; _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(z)} (Claude)"); BigExported(spec.Key, doc, z); return $"Exportiert: „{Path.GetFileName(z)}“ im Ordner „{spec.Folder}“."; }
+                    async Task Nachreichen(Task<string> l) { try { var t = await l; DdErgebnis(spec.Key, () => _progMsg[spec.Key] = Fertig(t)); } catch (Exception e) when (e is InvalidOperationException or ArgumentException or IOException or UnauthorizedAccessException or InvalidDataException) { DdErgebnis(spec.Key, () => throw e); } }
+                    try
+                    {
+                        if (export.WriteAsync is not { } spaeter) return new McpResult(Fertig(export.Write(doc, frei)));
+                        var lauf = spaeter(doc, frei); if (await Task.WhenAny(lauf, Task.Delay(ClaudeExportWarten)) == lauf) return new McpResult(Fertig(await lauf));
+                        _ = Nachreichen(lauf); return new McpResult($"Der Export nach „{Path.GetFileName(frei)}“ läuft noch. Das Ergebnis steht danach in der Meldung des Programms."); // länger darf ein Schritt die Person nicht sperren
+                    }
+                    catch (InvalidDataException e) { return McpResult.Fail(e.Message); }
+                }
                 // T-0821a Befund 7: bei Programmen mit Sicht nur erlaubte Formate, geschrieben aus der geschwärzten Sicht – nie die Rohdaten
                 var quelle = doc;
                 if (BridgeSicht(spec, doc) is { } sicht)
@@ -284,6 +304,8 @@ public partial class MainWindow
     }
 
     const int MaxToolText = 90000;
+    /// <summary>T-0824k: So lange wartet „exportieren“ auf einen Export im Hintergrund (Millisekunden).</summary>
+    public int ClaudeExportWarten { get; set; } = 15000;
 
     static string Need(JsonObject a, string key) => a[key].AsText() is { Length: > 0 } s ? s : throw new ArgumentException($"Es fehlt „{key}“.");
     static string BridgeFileName(string title) => string.Concat(title.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)).Trim() is { Length: > 0 } s ? s : "Dokument";

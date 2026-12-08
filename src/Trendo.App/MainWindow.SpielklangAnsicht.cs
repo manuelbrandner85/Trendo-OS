@@ -65,10 +65,10 @@ public partial class MainWindow
     Control SkWorkspace(ProgramDocument d)
     {
         var b = SkBuch(d); var root = new StackPanel { Name = "sk-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(KlangKey, "sk", SkAnsichten, b.Ansicht, a => SkZeige(d, a)));
-        if (_skAufnahme is not null) root.Children.Add(GeldKarte(new StackPanel { Spacing = 6, Children = { HausZeile("Aufnahme läuft", K4Warn, "sk-rec", true), GeldKnopf("sk-rec-ende", "Aufnahme beenden", () => ProgramRun(KlangKey, () => SkAufnehmen(d))) } }));
+        if (DdFortschritt(KlangKey, "sk") is { } fort) root.Children.Add(fort); if (_skAufnahme is { } rec) root.Children.Add(GeldKarte(new StackPanel { Spacing = 6, Children = { (_skRecText = HausZeile(SkAufnahmeText(rec), K4Warn, "sk-rec", true)), GeldKnopf("sk-rec-ende", "Aufnahme beenden", () => ProgramRun(KlangKey, () => SkAufnehmen(d))) } }));
         try { root.Children.Add(b.Ansicht switch { "ereignisse" => SkEreignisse(d, b), "musik" => SkMusik(d, b), "mischpult" => SkMischpult(d, b), "probelauf" => SkProbelauf(d, b), "lizenzen" => SkLizenzen(d, b), _ => SkKlaenge(d, b) }); }
         catch (Exception e) when (e is InvalidOperationException or IOException or ArgumentException) { root.Children.Add(HausZeile(e.Message, K4Bad, "sk-fehler")); }
-        BueroFileDrop(root, KlangKey, f => KlangErzeuger.AufnahmeEndungen.Contains(Path.GetExtension(f).ToLowerInvariant()), "Klänge (WAV, MP3, OGG, FLAC)", (doc, files) => { foreach (var f in files) ProgramRun(KlangKey, () => SkEinlesen(doc, f)); }); return root;
+        BueroFileDrop(root, KlangKey, f => KlangErzeuger.AufnahmeEndungen.Contains(Path.GetExtension(f).ToLowerInvariant()), "Klänge (WAV, MP3, OGG, FLAC)", (doc, files) => _ = SkEinlesen(doc, files)); return root;
     }
 
     static string SkMess(KlangDef k)

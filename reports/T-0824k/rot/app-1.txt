@@ -1,0 +1,116 @@
+Basis be5562476c11bac59f4f787fed5da5c6f43c2531, neue Tests: tests/Trendo.App.Tests/T0824kKorrekturUiTests.cs
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "trendo", design: "dunkel") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "windows", design: "dunkel") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "mac", design: "dunkel") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "gnome", design: "dunkel") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "daw", design: "dunkel") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "trendo", design: "hell") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "windows", design: "hell") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "mac", design: "hell") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "gnome", design: "hell") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "daw", design: "hell") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "trendo", design: "kontrast") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "windows", design: "kontrast") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "mac", design: "kontrast") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "gnome", design: "kontrast") [FAIL]
+      Stack Trace:
+    T-0824k 32: Platzhalter im KI-Feld und in Feldern hat in jedem Stil mindestens 4,5:1, auch mit Fokus(stil: "daw", design: "kontrast") [FAIL]
+      Stack Trace:
+    T-0824k 27: verschiedene Nordrichtungen der Geschosse: Trendo fragt, die Wahl gilt für alle und ist ein Rückgängig-Schritt [FAIL]
+      Assert.NotNull() Failure: Value is null
+      Stack Trace:
+    T-0824k 28: lange Namen in der Pixel-Liste stehen gekürzt in einer Zeile mit Tooltip, gleich aussehende tragen eine Nummer [FAIL]
+      Assert.Equal() Failure: Collections differ
+      Expected: <generated>                                      ["Ein sehr langer Bildname für links A", "Ein sehr langer Bildname für links B"]
+      Actual:   IListSkipTakeSelectIterator<ListBoxItem, string> [null, null]
+      Stack Trace:
+    T-0824k 1: eine Mixamo-Bewegung auf der Beispielfigur gibt kein Export einzeln aus, auch nicht umgewandelt oder nach Speichern und Laden(art: "glb") [FAIL]
+      Stack Trace:
+    T-0824k 1: eine Mixamo-Bewegung auf der Beispielfigur gibt kein Export einzeln aus, auch nicht umgewandelt oder nach Speichern und Laden(art: "bvh") [FAIL]
+      Stack Trace:
+    T-0824k 1: eine Mixamo-Bewegung auf der Beispielfigur gibt kein Export einzeln aus, auch nicht umgewandelt oder nach Speichern und Laden(art: "fbx") [FAIL]
+      Stack Trace:
+    T-0824k 1: eine Mixamo-Bewegung auf der Beispielfigur gibt kein Export einzeln aus, auch nicht umgewandelt oder nach Speichern und Laden(art: "dae") [FAIL]
+      Stack Trace:
+    T-0824k 24: eine beschädigte FLAC-Datei wird abgelehnt, es bleibt keine Teildatei [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "„kaputt“ eingelesen. Trag die Lizenz ein, sonst ko"···
+      Not found: "unvollständig"
+      Stack Trace:
+    T-0824k 31: „Hinzufügen“ bei Mods zeigt einen Platzhalter; ohne weitere Mods steht dort, warum [FAIL]
+      Assert.Equal() Failure: Strings differ
+      Expected: "Mod auswählen …"
+      Actual:   null
+      Stack Trace:
+    T-0824k 2: die Mixamo-Sperre gilt auch für Claude, der Rundgang bleibt geschützt [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "„GLB mit Bewegungen“ enthält die ungeschwärzten Da"···
+      Not found: "Mixamo"
+      Stack Trace:
+    T-0824k 7: Einlesen läuft im Hintergrund und lässt sich abbrechen [FAIL]
+      Das Einlesen hielt die Oberfläche an
+      Stack Trace:
+    T-0824k 30: Zeichenwerkzeuge stehen nur in „Zeichnen“ und „Karte“, auch im Menü [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: Tuple (False, False)
+      Actual:   Tuple (True, True)
+      Stack Trace:
+    T-0824k 3: Dokument oder Trendo schließen bricht den Blender-Lauf ab(dokument: True) [FAIL]
+      Der Lauf ging weiter
+      Stack Trace:
+    T-0824k 3: Dokument oder Trendo schließen bricht den Blender-Lauf ab(dokument: False) [FAIL]
+      Der Lauf ging weiter
+      Stack Trace:
+    T-0824k 26: vor dem Browser-Export fragt Trendo nach Ort und Raumnamen; „Abbrechen“ schreibt nichts, „Ohne“ lässt sie weg, „Mit“ nimmt sie auf [FAIL]
+      Keine Frage: Exportiert: C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-18528-6b17aa28\trendo-ui-d5d196f523bb44f4b98b52e59c7cb417\Projekte\Rundgänge\Wohnung-mit-zwei-Zimmern.html
+      Stack Trace:
+    T-0824k 5: Seite verlassen beendet die Aufnahme und legt sie ins Dokument, in dem sie begann; die Höchstdauer beendet sie von selbst; Schließen schaltet das Mikrofon aus [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "Aufnahme läuft. „Aufnahme beenden“ legt sie als Kl"···
+      Not found: "höchstens 10 Minuten"
+      Stack Trace:
+    T-0824k 6: „Anhören“ endet beim Verlassen der Seite [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: True
+      Actual:   null
+      Stack Trace:
+    T-0824k 22/23: .blend-Export zeigt Fortschritt und „Abbrechen“; ein zweiter Start legt keinen Ordner an; danach ist nichts übrig [FAIL]
+      Assert.Single() Failure: The collection was empty
+      Stack Trace:
+    T-0824k 4: fertige Berechnungen holen die Person nicht auf ihre Seite zurück [FAIL]
+      Assert.Equal() Failure: Strings differ
+      Expected: "projects"
+      Actual:   "material-programm"
+      Stack Trace:
+    T-0824k 2: Claude speichert und exportiert in den Spiele- und 3D-Studios; die fremde Datei wird nur mit Ja ersetzt, Exporte bekommen einen freien Namen(key: "pixelspiel-programm", vorlage: "huepfen", format: "html") [FAIL]
+      Gespeichert: C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-18528-6b17aa28\trendo-ui-63f73077d0d3496ea0ae5d4a8535914c\claude-k\Jump ’n’ Run (Sicht für Claude).tdoc – nur die Sicht für Claude (ohne Befehlszeilen, Benutzernamen und Geheimnisse). Das Original speichert die Person selbst.
+      Stack Trace:
+    T-0824k 2: Claude speichert und exportiert in den Spiele- und 3D-Studios; die fremde Datei wird nur mit Ja ersetzt, Exporte bekommen einen freien Namen(key: "mods-programm", vorlage: "beispiel", format: "paket") [FAIL]
+      Gespeichert: C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-18528-6b17aa28\trendo-ui-0e554887e5404452a3e15955da0fa276\claude-k\Beispiel (Sicht für Claude).tdoc – nur die Sicht für Claude (ohne Befehlszeilen, Benutzernamen und Geheimnisse). Das Original speichert die Person selbst.
+      Stack Trace:
+    T-0824k 2: Claude speichert und exportiert in den Spiele- und 3D-Studios; die fremde Datei wird nur mit Ja ersetzt, Exporte bekommen einen freien Namen(key: "material-programm", vorlage: "dielen", format: "glb") [FAIL]
+      Gespeichert: C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-18528-6b17aa28\trendo-ui-0d9ffc2be87a41a6aa10b169b9858f1e\claude-k\Holzdielen (Sicht für Claude).tdoc – nur die Sicht für Claude (ohne Befehlszeilen, Benutzernamen und Geheimnisse). Das Original speichert die Person selbst.
+      Stack Trace:
+    T-0824k 2: Claude speichert und exportiert in den Spiele- und 3D-Studios; die fremde Datei wird nur mit Ja ersetzt, Exporte bekommen einen freien Namen(key: "figuren-programm", vorlage: "gang", format: "glb") [FAIL]
+      Gespeichert: C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-18528-6b17aa28\trendo-ui-4be940ee7337498a90b1b676e80edd74\claude-k\Gehen und stehen bleiben (Sicht für Claude).tdoc – nur die Sicht für Claude (ohne Befehlszeilen, Benutzernamen und Geheimnisse). Das Original speichert die Person selbst.
+      Stack Trace:
+    T-0824k 2: Claude speichert und exportiert in den Spiele- und 3D-Studios; die fremde Datei wird nur mit Ja ersetzt, Exporte bekommen einen freien Namen(key: "spielklang-programm", vorlage: "beispiel", format: "paket") [FAIL]
+      Gespeichert: C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-18528-6b17aa28\trendo-ui-8330f7bb0e82403f96faaeda767e2138\claude-k\Beispiel_ Abenteuerspiel (Sicht für Claude).tdoc – nur die Sicht für Claude (ohne Befehlszeilen, Benutzernamen und Geheimnisse). Das Original speichert die Person selbst.
+      Stack Trace:
+    T-0824k 2: Claude speichert und exportiert in den Spiele- und 3D-Studios; die fremde Datei wird nur mit Ja ersetzt, Exporte bekommen einen freien Namen(key: "brettspiel-programm", vorlage: "beispiel", format: "csv") [FAIL]
+      Gespeichert: C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-18528-6b17aa28\trendo-ui-a235195ffaf940f9b1400e40d2dd8e79\claude-k\Beispiel_ Wegspiel (Sicht für Claude).tdoc – nur die Sicht für Claude (ohne Befehlszeilen, Benutzernamen und Geheimnisse). Das Original speichert die Person selbst.
+      Stack Trace:
+   Trendo.App.Tests  Total: 39, Errors: 0, Failed: 39, Skipped: 0, Not Run: 0, Time: 76,017s

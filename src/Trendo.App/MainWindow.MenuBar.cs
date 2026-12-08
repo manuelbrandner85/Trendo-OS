@@ -581,7 +581,7 @@ public partial class MainWindow
 
         bool Hidden(string part) => _settings.HiddenPanels.Contains(key + ":" + part);
         var view = new List<MenuCmd>();
-        if (spec.Tools.Count > 0) view.Add(new("view-tools", "Werkzeugleiste", () => ProgramTogglePanel(key, "werkzeuge"), Checked: () => !Hidden("werkzeuge")));
+        if (spec.HasTools(d)) view.Add(new("view-tools", "Werkzeugleiste", () => ProgramTogglePanel(key, "werkzeuge"), Checked: () => !Hidden("werkzeuge")));
         if (spec.Properties is not null) view.Add(new("view-props", "Eigenschaften", () => ProgramTogglePanel(key, "eigenschaften"), Checked: () => !Hidden("eigenschaften") && !SimpleCollapsed(key)));
         if (spec.Bottom is { } bottom) view.Add(new("view-bottom", bottom.Title, () => ProgramTogglePanel(key, "unten"), Checked: () => !Hidden("unten")));
         // T-0822: die Knopfleiste (früher immer unter der Menüleiste) ist standardmäßig aus – hier lässt sie sich wieder einschalten (gemerkt)
@@ -590,7 +590,7 @@ public partial class MainWindow
         view.AddRange(ProgramViewCmds(key));
 
         var menus = new List<MenuTop> { new(ProgramMenu.Datei, file), new(ProgramMenu.Bearbeiten, edit), new(ProgramMenu.Ansicht, view) };
-        if (spec.Tools.Count > 0)
+        if (spec.HasTools(d))
             menus.Add(new("Werkzeuge", [.. spec.Tools.Select(t => new MenuCmd("tool-" + t.Name, t.Label, () => ProgramRun(key, () => t.Select(d)), t.Shortcut, Checked: t.Active, Tip: t.Tip))]));
         // T-0822: „… fehlt – Jetzt einrichten“ steht auch im Menü – direkt nach der Hauptaktion (sonst am Ende des ersten Fachmenüs bzw. unter „Hilfe“)
         var setup = a.Blocker is { } bl ? new MenuCmd("prog-blocker-setup", bl.SetupLabel.TrimEnd('…', ' ') + " …", bl.Setup, Tip: bl.Missing) : null;

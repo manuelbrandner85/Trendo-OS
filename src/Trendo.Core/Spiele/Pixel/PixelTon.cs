@@ -100,9 +100,14 @@ public sealed class PixelTon
 
     /// <summary>Sofort umgerechnet, damit ein Paket mit vielen langen Dateien nicht den Speicher füllt.</summary>
     sealed record Quelle(string Name, List<(string Pcm, bool Lang, string Lizenz)> Varianten);
-    static (string, bool, string) Um(AudioBuf a, double db, string lizenz) =>
-        a.Length == 0 || a.Rate is < 8000 or > 192000 || a.Channels is < 1 or > 8 ? throw new InvalidDataException("Ein Klang im Paket ist leer oder hat ein unbekanntes Format.")
-        : a.Seconds > 60 ? throw new InvalidDataException("Ein kurzer Klang im Paket ist länger als eine Minute.") : (Pcm(a, db), a.Seconds > 3, lizenz);
+    static void Grenzen(long werte, int rate, int kanaele)
+    {
+        if (werte == 0 || rate is < 8000 or > 192000 || kanaele is < 1 or > 8) throw new InvalidDataException("Ein Klang im Paket ist leer oder hat ein unbekanntes Format.");
+        if (werte > 60L * rate) throw new InvalidDataException("Ein kurzer Klang im Paket ist länger als eine Minute.");
+    }
+    /// <summary>Prüft Länge und Format am Dateikopf, bevor die Tondaten im Speicher auf das Mehrfache wachsen.</summary>
+    static AudioBuf KurzeWav(byte[] b) { var k = AudioFile.WavKopf(b); Grenzen(k.Werte, k.Rate, k.Kanaele); return AudioFile.ReadWav(b); }
+    static (string, bool, string) Um(AudioBuf a, double db, string lizenz) { Grenzen(a.Length, a.Rate, a.Channels); return (Pcm(a, db), a.Seconds > 3, lizenz); }
     static string Kurz(string? t, int max) { var s = new string([.. (t ?? "").Select(c => char.IsControl(c) ? ' ' : c)]).Trim(); return s.Length > max ? s[..max].TrimEnd() : s; }
     static string Zeile(string? lizenz, string? urheber, string? quelle) => string.Join(", ", new[] { Kurz(lizenz, 100), Kurz(urheber, 120), Kurz(quelle, 170) }.Where(x => x != ""));
 
@@ -134,7 +139,7 @@ public sealed class PixelTon
                 if (l.Count == MaxKlaenge) throw new InvalidDataException($"Das Klangpaket hat mehr als {MaxKlaenge} Ereignisse.");
                 var db = Math.Clamp(((double)e["laut_von"]! + (double)e["laut_bis"]!) / 2, -40, 12) + pegel.GetValueOrDefault((string)e["gruppe"]!) + pegel.GetValueOrDefault("summe");
                 l.Add(new(Kurz((string?)e["name"], 40), [.. va.Take(MaxVarianten).Select(k =>
-                    Um(AudioFile.ReadWav(p.Dateien[(string)k["dateien"]!["wav"]!]), db, Kurz((string?)k["lizenz"], 100) is { Length: > 0 } z && z != "ohne Lizenz" ? Zeile(z, (string?)k["urheber"], (string?)k["quelle"]) : throw new InvalidDataException("Einem Klang im Paket fehlt die Lizenz. Ohne Lizenz kommt er in kein Spiel.")))]));
+                    Um(KurzeWav(p.Dateien[(string)k["dateien"]!["wav"]!]), db, Kurz((string?)k["lizenz"], 100) is { Length: > 0 } z && z != "ohne Lizenz" ? Zeile(z, (string?)k["urheber"], (string?)k["quelle"]) : throw new InvalidDataException("Einem Klang im Paket fehlt die Lizenz. Ohne Lizenz kommt er in kein Spiel.")))]));
             }
             return Bau(l, schleifen, p.Plan["musik"]!["abschnitte"]!.AsArray().Count > 0);
         }

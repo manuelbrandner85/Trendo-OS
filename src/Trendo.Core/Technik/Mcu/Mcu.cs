@@ -147,8 +147,10 @@ public static partial class Mcu
     /// <summary>Servo.h belegt auf ATmega328P-Boards Timer 1, damit fällt PWM an D9 und D10 aus, egal an welchem Pin der Servo hängt (Arduino-Doku „Servo“).</summary>
     static bool ServoStoert(McuProjekt p) => p.Board is "uno" or "nano" && p.Teile.Any(t => t.Art == "servo");
     /// <summary>tone() belegt auf ATmega328P-Boards Timer 2 und stört damit PWM an D3 und D11 (Arduino-Doku „tone()“). Zählt auch, wenn tone() nur im Sketch steht.</summary>
-    static bool TonStoert(McuProjekt p) => p.Board is "uno" or "nano" && (p.Teile.Any(t => t.Art == "summer") || ToneAufruf().IsMatch(p.Code));
-    [System.Text.RegularExpressions.GeneratedRegex(@"\btone\s{0,5}\(")] private static partial System.Text.RegularExpressions.Regex ToneAufruf();
+    static bool TonStoert(McuProjekt p) => p.Board is "uno" or "nano" && (p.Teile.Any(t => t.Art == "summer") || RuftTone(p.Code));
+    /// <summary>Ein echter Aufruf. Kommentare, Texte in Anführungszeichen und einzelne Zeichen überspringt das Muster.</summary>
+    static bool RuftTone(string code) { for (var m = ToneAufruf().Match(code); m.Success; m = m.NextMatch()) if (m.Groups["t"].Success) return true; return false; }
+    [System.Text.RegularExpressions.GeneratedRegex("""//[^\n]*|/\*[\s\S]*?(?:\*/|\z)|\bR"(?<e>[^(\s"]{0,16})\([\s\S]*?(?:\)\k<e>"|\z)|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n]){1,4}'|(?<t>\btone\s{0,5}\()""")] private static partial System.Text.RegularExpressions.Regex ToneAufruf();
     static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
 
     /// <summary>Passenden freien Pin suchen: erst ohne Warnung, dann mit. Bus-Pins bleiben frei, solange es andere gibt. null = keiner frei.</summary>

@@ -1,0 +1,43 @@
+Basis be5562476c11bac59f4f787fed5da5c6f43c2531, neue Tests: tests/Trendo.Core.Tests/T0824kTests.cs tests/Trendo.Core.Tests/T0824kFigurTests.cs tests/Trendo.Core.Tests/T0824kSpielTests.cs tests/Trendo.Core.Tests/T0824iTonTests.cs
+[xUnit.net 00:00:01.32]     T-0824k 18: tone() zählt nur als echter Aufruf(code: "/* früher:\n tone(8, 440); */", stoert: False) [FAIL]
+[xUnit.net 00:00:01.33]     T-0824k 18: tone() zählt nur als echter Aufruf(code: "// tone(8, 440);\nvoid loop(){}", stoert: False) [FAIL]
+[xUnit.net 00:00:01.33]     T-0824k 18: tone() zählt nur als echter Aufruf(code: "Serial.println(\"tone(8) aus\");", stoert: False) [FAIL]
+[xUnit.net 00:00:01.33]     T-0824k 18: tone() zählt nur als echter Aufruf(code: "print(\"a\\\"tone(8)\");", stoert: False) [FAIL]
+[xUnit.net 00:00:01.33]     T-0824k 18: tone() zählt nur als echter Aufruf(code: "char* t = R\"x(\" tone(8) \")x\";", stoert: False) [FAIL]
+  Fehler T-0824k 18: tone() zählt nur als echter Aufruf(code: "/* früher:\n tone(8, 440); */", stoert: False) [29 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 18: tone() zählt nur als echter Aufruf(code: "// tone(8, 440);\nvoid loop(){}", stoert: False) [< 1 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 18: tone() zählt nur als echter Aufruf(code: "Serial.println(\"tone(8) aus\");", stoert: False) [< 1 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 18: tone() zählt nur als echter Aufruf(code: "print(\"a\\\"tone(8)\");", stoert: False) [< 1 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 18: tone() zählt nur als echter Aufruf(code: "char* t = R\"x(\" tone(8) \")x\";", stoert: False) [< 1 ms]
+   Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:01.34]     T-0824k 18: tone() zählt nur als echter Aufruf(code: "/* offen tone(8)", stoert: False) [FAIL]
+[xUnit.net 00:00:01.43]     T-0824k 25: Tiled liest dasselbe Kachelbild nur einmal [FAIL]
+  Fehler T-0824k 18: tone() zählt nur als echter Aufruf(code: "/* offen tone(8)", stoert: False) [< 1 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 25: Tiled liest dasselbe Kachelbild nur einmal [111 ms]
+   Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:08.90]     T-0824k 19 ECHT Godot: unter allen Schwellen spielt der Abschnitt mit der kleinsten, eine stumme Sprachgruppe senkt nichts ab, wie im Studio (nur mit TRENDO_T0824A_GODOT) [FAIL]
+  Fehler T-0824k 19 ECHT Godot: unter allen Schwellen spielt der Abschnitt mit der kleinsten, eine stumme Sprachgruppe senkt nichts ab, wie im Studio (nur mit TRENDO_T0824A_GODOT) [7 s]
+   Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:08.91]     T-0824k 20: gewonnen bleibt gewonnen, auch wenn im selben Schritt eine Regel „verloren“ sagt oder das letzte Leben weg ist(erst: "weiter", dann: "leben") [FAIL]
+[xUnit.net 00:00:08.91]     T-0824k 20: gewonnen bleibt gewonnen, auch wenn im selben Schritt eine Regel „verloren“ sagt oder das letzte Leben weg ist(erst: "gewonnen", dann: "verloren") [FAIL]
+[xUnit.net 00:00:08.93]     T-0824k 20: gewonnen bleibt gewonnen, auch wenn im selben Schritt eine Regel „verloren“ sagt oder das letzte Leben weg ist(erst: "weiter", dann: "verloren") [FAIL]
+[xUnit.net 00:00:08.94]     T-0824k 20: ein Schuss endet an der Wand, die er nur mit dem Rand streift, und an festen Gegenständen; frei fliegt er weiter [FAIL]
+[xUnit.net 00:00:08.94]     T-0824k 25: das Klangpaket bricht vor dem Umrechnen ab, wenn es zu groß wird [FAIL]
+[xUnit.net 00:00:09.01]     T-0824k 25: Einlesen prüft Töne am Dateikopf, ohne sie im Speicher umzurechnen [FAIL]
+  Fehler T-0824k 20: gewonnen bleibt gewonnen, auch wenn im selben Schritt eine Regel „verloren“ sagt oder das letzte Leben weg ist(erst: "weiter", dann: "leben") [15 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 20: gewonnen bleibt gewonnen, auch wenn im selben Schritt eine Regel „verloren“ sagt oder das letzte Leben weg ist(erst: "gewonnen", dann: "verloren") [< 1 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 20: gewonnen bleibt gewonnen, auch wenn im selben Schritt eine Regel „verloren“ sagt oder das letzte Leben weg ist(erst: "weiter", dann: "verloren") [14 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 20: ein Schuss endet an der Wand, die er nur mit dem Rand streift, und an festen Gegenständen; frei fliegt er weiter [2 ms]
+   Assert.InRange() Failure: Value not in range
+  Fehler T-0824k 25: das Klangpaket bricht vor dem Umrechnen ab, wenn es zu groß wird [2 ms]
+   Assert.Contains() Failure: Filter not matched in collection
+  Fehler T-0824k 25: Einlesen prüft Töne am Dateikopf, ohne sie im Speicher umzurechnen [68 ms]
+Fehler!      : Fehler:    14, erfolgreich:     8, übersprungen:     0, gesamt:    22, Dauer: 7 s - Trendo.Core.Tests.dll (net10.0)

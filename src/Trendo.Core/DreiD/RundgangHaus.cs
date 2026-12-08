@@ -25,6 +25,11 @@ public sealed class RgHaus
     public const float Koerper = .22f; const float Auf = .15f;
     public static bool Begehbar(PlanRoom r) => r.Points.Count >= 3 && r.Area > 100;
     public RgProjekt P { get; set; } public List<FloorPlan> Plaene { get; } public List<HausRaum> Raeume { get; } = []; public List<HausTuer> Tueren { get; } = []; public List<HausFenster> Fenster { get; } = []; public List<HausTreppe> Treppen { get; } = []; public List<HausBlock> Bloecke { get; } = []; public List<string> Hinweise { get; } = [];
+    /// <summary>Verschiedene Nordrichtungen der Geschosse in Grad (0 bis unter 360). Mehr als eine heißt: Der Grundriss widerspricht sich, die Sonne nimmt so lange das oberste Geschoss.</summary>
+    public IReadOnlyList<double> Nordrichtungen
+    {
+        get { var l = new List<double>(); foreach (var g in Plaene) { var n = (g.North % 360 + 360) % 360; if (!l.Any(x => Math.Abs(Math.IEEERemainder(x - n, 360)) <= .5)) l.Add(n); } return l; }
+    }
     /// <summary>Feste Teile. Der Name nennt den Stoff (boden:parkett, wand, glas …).</summary>
     public List<Netz3> Netze { get; } = []; public float Nord { get; }
     readonly Dictionary<string, MatKarten> _karten = []; public IReadOnlyDictionary<string, MatKarten> Karten => _karten; readonly Dictionary<string, Textur> _textur = [];

@@ -197,12 +197,16 @@ public static class KlangErzeuger
     public static string Pruefsumme(byte[] b) => Convert.ToHexStringLower(SHA256.HashData(b));
 
     /// <summary>Tondatei prüfen und als Klang anlegen. <paramref name="datei"/> muss WAV oder MP3 sein (andere Formate wandelt die App vorher um).</summary>
-    public static KlangDef AusDatei(KlangBuch b, string datei, string name)
+    /// <param name="geprueft">Ergebnis von <see cref="Pruefen"/>, wenn die Datei schon im Hintergrund gelesen wurde.</param>
+    public static KlangDef AusDatei(KlangBuch b, string datei, string name, (string Sha, double Laenge)? geprueft = null)
     {
-        var bytes = Laden(datei); var a = Lies(datei, bytes); if (a.Length < 64) throw new InvalidOperationException("Die Tondatei ist leer.");
+        var (sha, laenge) = geprueft ?? Pruefen(datei);
         if (b.Klaenge.Count >= SpielKlang.MaxKlaenge) throw new InvalidOperationException($"Höchstens {SpielKlang.MaxKlaenge} Klänge."); name = name.Trim(); if (name.Length is 0) name = "Aufnahme"; if (name.Length > 50) name = name[..50];
-        var k = new KlangDef { Art = "datei", Name = SpielKlang.FreierName(b.Klaenge.Select(x => x.Name), name), Datei = Path.GetFullPath(datei), Sha = Pruefsumme(bytes), Laenge = Math.Round(a.Seconds, 3) }; b.Klaenge.Add(k); b.AktivKlang = k.Id; return k;
+        var k = new KlangDef { Art = "datei", Name = SpielKlang.FreierName(b.Klaenge.Select(x => x.Name), name), Datei = Path.GetFullPath(datei), Sha = sha, Laenge = laenge }; b.Klaenge.Add(k); b.AktivKlang = k.Id; return k;
     }
+
+    /// <summary>Liest die Datei ganz und nennt Prüfsumme und Länge in Sekunden.</summary>
+    public static (string Sha, double Laenge) Pruefen(string datei) { var bytes = Laden(datei); var a = Lies(datei, bytes); return a.Length < 64 ? throw new InvalidOperationException("Die Tondatei ist leer.") : (Pruefsumme(bytes), Math.Round(a.Seconds, 3)); }
 
     static byte[] Laden(string datei)
     {

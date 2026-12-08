@@ -11,7 +11,7 @@ public sealed class MicRecorder : IDisposable
     /// <summary>Abtastrate des Pegel-Stroms.</summary>
     public const int MeterRate = 8000;
 
-    readonly Process _p;
+    readonly Process _p; readonly ProcessJob _job = new(); // FFmpeg endet auch, wenn Trendo abstürzt
     readonly Task _pump;
     readonly System.Text.StringBuilder _err = new();
     long _samples;
@@ -24,7 +24,7 @@ public sealed class MicRecorder : IDisposable
 
     MicRecorder(Process p, string wav)
     {
-        _p = p; Wav = wav;
+        _p = p; Wav = wav; _job.Add(p);
         p.ErrorDataReceived += (_, e) => { if (e.Data is { } l) lock (_err) { if (_err.Length < 8000) _err.AppendLine(l); } };
         p.BeginErrorReadLine();
         // T-0800: eigener Thread statt Thread-Pool – unter Volllast startete das Auslesen sonst verspätet: Pegel und Dauer standen still,
@@ -105,6 +105,6 @@ public sealed class MicRecorder : IDisposable
     public void Dispose()
     {
         if (!_stopped) Stop(3000);
-        _p.Dispose();
+        _job.Dispose(); _p.Dispose();
     }
 }

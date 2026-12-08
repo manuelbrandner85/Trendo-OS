@@ -8,6 +8,7 @@ using SkiaSharp;
 using Trendo.Core;
 using Trendo.Core.Bibliothek;
 using Trendo.Core.DreiD;
+using Trendo.Core.Programs;
 
 namespace Trendo.App;
 
@@ -18,7 +19,7 @@ public partial class MainWindow
     public Func<JsonObject, IProgress<double>, CancellationToken, Task>? DdBlenderErsatz { get; set; }
     /// <summary>Für Tests: zuletzt gestarteter Hintergrundlauf.</summary>
     public Task DdLetzterLauf { get; private set; } = Task.CompletedTask;
-    readonly Dictionary<string, CancellationTokenSource> _ddLauf = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, (CancellationTokenSource Cts, string Dok)> _ddLauf = new(StringComparer.OrdinalIgnoreCase); bool _ddZu;
     readonly Dictionary<string, ProgressBar> _ddBalken = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, double> _ddStand = new(StringComparer.OrdinalIgnoreCase);
 
@@ -32,36 +33,62 @@ public partial class MainWindow
         var f = Path.Combine(dir, name); File.WriteAllBytes(f, m.ToArray()); return (f, BlenderScript.Sha(m.ToArray()));
     }
 
-    /// <summary>Blender im Hintergrund. Je Programm läuft höchstens ein Auftrag; der Zustand wird immer zurückgesetzt, auch bei Fehler und Abbruch.</summary>
-    Task DdRechnen(string key, string meldung, Func<CancellationToken, (JsonObject Szene, string[] Skripte)> bauen, Func<string> fertig, Action? aufraeumen = null, TimeSpan? zeit = null, Func<CancellationToken, Task>? danach = null) => DdLetzterLauf = DdRechnenKern(key, meldung, bauen, fertig, aufraeumen, zeit, danach);
-    async Task DdRechnenKern(string key, string meldung, Func<CancellationToken, (JsonObject Szene, string[] Skripte)> bauen, Func<string> fertig, Action? aufraeumen, TimeSpan? zeit, Func<CancellationToken, Task>? danach)
+    /// <summary>Nach Hintergrundarbeit: neu zeichnen nur, wenn die Person noch auf der Seite ist. Sonst eine kurze Meldung, nie ein Sprung zurück.</summary>
+    void DdNachher(string key) { if (_ddZu) return; if (CurrentView.Equals(key, StringComparison.OrdinalIgnoreCase)) Show(key); else if (_progMsg.GetValueOrDefault(key) is { Length: > 0 } m) Toast($"{Programs[key].Title}: {m}", ("Öffnen", () => Show(key))); }
+    /// <summary>Ergebnis einer Hintergrundarbeit übernehmen: Fehler wie bei <see cref="ProgramRun"/>, aber ohne Zurückspringen.</summary>
+    void DdErgebnis(string key, Action a)
     {
-        if (DdLaeuft(key)) { _progMsg[key] = "Es wird gerade schon ein Bild gerechnet."; Show(key); return; }
-        using var cts = new CancellationTokenSource(); _ddLauf[key] = cts; _ddStand[key] = 0; _progMsg[key] = meldung; Show(key);
-        var p = new Progress<double>(v => { _ddStand[key] = v; if (_ddBalken.TryGetValue(key, out var b)) b.Value = v * 100; });
+        if (_ddZu) return; try { a(); _progErr.Remove(key); } catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or OverflowException) { var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => DdErgebnis(key, a)); } DdNachher(key);
+    }
+    /// <summary>Dokument oder Trendo schließt: laufende Arbeit dazu endet, auch der selbst gestartete Blender- oder FFmpeg-Prozess.</summary>
+    void DdDokumentZu(string key, ProgramDocument d) { if (_ddLauf.TryGetValue(key, out var l) && l.Dok == d.Id) l.Cts.Cancel(); if (_rgFrage?.Doc == d.Id) RgFrageZu(null); if (_skAufnahme is not null && _skAufnahmeDok == d.Id) SkAufnahmeWeg(); if (_skMotorDok == d.Id || key == KlangKey) SkStopp(); }
+    void DdAllesZu() { _ddZu = true; foreach (var l in _ddLauf.Values.ToList()) l.Cts.Cancel(); if (_skAufnahme is not null) SkAufnahmeWeg(); SkStopp(); }
+    static void DdWeg(string ordner) { try { if (Directory.Exists(ordner)) Directory.Delete(ordner, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* eigener Zwischenordner, noch in Benutzung: bleibt liegen */ } }
+
+    /// <summary>Blender im Hintergrund. Je Programm läuft höchstens ein Auftrag; der Zustand wird immer zurückgesetzt, auch bei Fehler und Abbruch.</summary>
+    Task DdRechnen(ProgramDocument d, string key, string meldung, Func<CancellationToken, string, (JsonObject Szene, string[] Skripte)> bauen, Func<string> fertig, TimeSpan? zeit = null, Func<CancellationToken, string, Task>? danach = null) => DdArbeit(d, key, meldung, async ct =>
+    {
+        var o = DdZwischen(); try
+        {
+            var (szene, skripte) = await Task.Run(() => bauen(ct, o), ct); if (skripte.Length > 0) await DdBlender(key, szene, skripte, zeit, ct); /* sonst ist beim Bauen schon alles gerechnet */ if (danach is not null) await danach(ct, o); return fertig();
+        }
+        finally { DdWeg(o); }
+    });
+    async Task DdBlender(string key, JsonObject szene, string[] skripte, TimeSpan? zeit, CancellationToken ct)
+    {
+        var p = new Progress<double>(v => DdStand(key, v)); if (DdBlenderErsatz is { } ersatz) { await ersatz(szene, p, ct); return; } if (_opt.Isolated) throw new InvalidOperationException("Im abgeschotteten Testmodus startet Trendo kein Blender.");
+        await BlenderLauf.Starten(ModelConverter.FindBlender() ?? throw new InvalidOperationException(DdOhneBlender), szene, [.. skripte.Select(DdSkript)], p, zeit, ct, TimeSpan.FromMinutes(20));
+    }
+    void DdStand(string key, double v) { _ddStand[key] = v; if (_ddBalken.TryGetValue(key, out var b)) { b.IsIndeterminate = v < 0; b.Value = Math.Max(0, v) * 100; } }
+    /// <summary>.blend-Datei schreiben: wie jede Berechnung mit Fortschritt und „Abbrechen“. Fehler gehen an den Export.</summary>
+    async Task<string> DdBlendExport(ProgramDocument d, string key, string name, string skript, string ziel, Func<CancellationToken, string, JsonObject> bauen)
+    {
+        if (!DdBlenderDa) throw new InvalidOperationException(DdOhneBlender); if (DdLaeuft(key)) throw new InvalidOperationException("Es läuft gerade schon eine Berechnung. Warte kurz oder brich sie ab."); using var cts = new CancellationTokenSource(); _ddLauf[key] = (cts, d.Id); DdStand(key, 0); string? o = null;
         try
         {
-            var (szene, skripte) = await Task.Run(() => bauen(cts.Token), cts.Token);
-            if (skripte.Length == 0) { } // alles schon beim Bauen gerechnet
-            else if (DdBlenderErsatz is { } ersatz) await ersatz(szene, p, cts.Token);
-            else
-            {
-                if (_opt.Isolated) throw new InvalidOperationException("Im abgeschotteten Testmodus startet Trendo kein Blender.");
-                await BlenderLauf.Starten(ModelConverter.FindBlender() ?? throw new InvalidOperationException(DdOhneBlender), szene, [.. skripte.Select(DdSkript)], p, zeit, cts.Token);
-            }
-            if (danach is not null) await danach(cts.Token);
-            _progMsg[key] = fertig();
+            if (CurrentView == key) _ui.Post(() => { if (DdLaeuft(key) && CurrentView == key && !_ddZu) Show(key); }); o = DdZwischen(); var neu = Path.Combine(o, name); var s = await Task.Run(() => bauen(cts.Token, o), cts.Token); s["blend"] = neu; await DdBlender(key, s, [skript], null, cts.Token); cts.Token.ThrowIfCancellationRequested(); var b = await File.ReadAllBytesAsync(neu, cts.Token); DdPfadeWeg(b, o, name); return RzAtomic(ziel, t => File.WriteAllBytes(t, b));
         }
+        catch (OperationCanceledException e) { throw new InvalidOperationException("Abgebrochen. Es wurde nichts gespeichert.", e); } catch (Exception e) when (e is TimeoutException or System.ComponentModel.Win32Exception) { throw new InvalidOperationException(GtFehler(e), e); }
+        finally { _ddLauf.Remove(key); _ddBalken.Remove(key); if (o is not null) DdWeg(o); }
+    }
+    Task DdArbeit(ProgramDocument d, string key, string meldung, Func<CancellationToken, Task<string>> arbeit, bool offen = false) => DdLetzterLauf = DdArbeitKern(d, key, meldung, arbeit, offen);
+    async Task DdArbeitKern(ProgramDocument d, string key, string meldung, Func<CancellationToken, Task<string>> arbeit, bool offen)
+    {
+        if (DdLaeuft(key)) { _progMsg[key] = "Es läuft gerade schon eine Berechnung."; Show(key); return; }
+        using var cts = new CancellationTokenSource(); _ddLauf[key] = (cts, d.Id); _ddStand[key] = offen ? -1 : 0; _progMsg[key] = meldung; _progErr.Remove(key); Show(key);
+        try { var m = await arbeit(cts.Token); _progMsg[key] = m; }
         catch (OperationCanceledException) { _progMsg[key] = "Abgebrochen. Es wurde nichts gespeichert."; }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or ArgumentException or UnauthorizedAccessException or InvalidDataException or TimeoutException or System.ComponentModel.Win32Exception) { _progMsg[key] = GtFehler(ex); }
         catch (Exception ex) { _progMsg[key] = FriendlyError.Say(ex); } // Hintergrundaufgabe: nie stumm hängen bleiben
-        finally { _ddLauf.Remove(key); _ddBalken.Remove(key); try { aufraeumen?.Invoke(); } catch (IOException) { /* eigener Zwischenordner bleibt bis zum nächsten Lauf */ } Show(key); }
+        finally { _ddLauf.Remove(key); _ddBalken.Remove(key); DdNachher(key); }
     }
-    public void DdAbbrechen(string key) { if (_ddLauf.TryGetValue(key, out var c)) c.Cancel(); }
+    public void DdAbbrechen(string key) { if (_ddLauf.TryGetValue(key, out var c)) c.Cts.Cancel(); }
+    /// <summary>Fortschritt und „Abbrechen“ über jeder Ansicht, solange etwas läuft. Die Bildansicht zeigt beides selbst.</summary>
+    void DdStreifen(Grid g, string key, string prefix, bool selbst) { if (selbst || DdFortschritt(key, prefix) is not { } x) return; x.Margin = new Avalonia.Thickness(0, 0, 0, Raster.A8); var s = new StackPanel { Children = { x } }; if (g.Children.FirstOrDefault(c => Grid.GetRow(c) == 1) is { } plan) { g.Children.Remove(plan); s.Children.Add(plan); } Grid.SetRow(s, 1); g.Children.Add(s); }
 
     Control? DdFortschritt(string key, string prefix)
     {
-        if (!DdLaeuft(key)) return null; var b = new ProgressBar { Name = prefix + "-fortschritt", Minimum = 0, Maximum = 100, Value = _ddStand.GetValueOrDefault(key) * 100, Width = 260, Height = 8 }; AutomationProperties.SetName(b, "Fortschritt"); _ddBalken[key] = b;
+        if (!DdLaeuft(key)) return null; var b = new ProgressBar { Name = prefix + "-fortschritt", Minimum = 0, Maximum = 100, Value = Math.Max(0, _ddStand.GetValueOrDefault(key)) * 100, IsIndeterminate = _ddStand.GetValueOrDefault(key) < 0, Width = 260, Height = 8 }; AutomationProperties.SetName(b, "Fortschritt"); _ddBalken[key] = b;
         return new WrapPanel { Children = { b.Also(x => x.Margin = new Avalonia.Thickness(0, 0, 12, 0)), GeldKnopf(prefix + "-abbrechen", "Abbrechen", () => DdAbbrechen(key), "Beendet die Berechnung") } };
     }
 

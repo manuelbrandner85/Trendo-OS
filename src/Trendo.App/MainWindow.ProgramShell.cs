@@ -145,6 +145,12 @@ public sealed class ProgramSpec(string key, string studio, string title)
     /// <summary>T-0821a Befund 7: Claude bekommt von diesem Programm nur die Sicht <see cref="KiView"/> – auch nicht über Umwege: die Brücke exportiert und speichert
     /// nur die Sicht (nie die Rohdaten in den Projektordner) und der Claude-Chat legt keine Arbeitsdatei (.tdoc mit Rohdaten) an. Nur mit <see cref="KiView"/>.</summary>
     public bool KiNurSicht { get; init; }
+    /// <summary>T-0824k: Ergänzung zu <see cref="KiNurSicht"/>. Claude liest weiter nur die Sicht, darf das Dokument aber im Ordner des Programms speichern und lokal exportieren
+    /// (Inhalt vollständig, Antwort an Claude nur Datei- und Ordnername). Vorhandene Dateien ersetzt es nie ohne Rückfrage. Nur für Studios ohne private Daten.</summary>
+    public bool KiDarfSichern { get; init; }
+    /// <summary>T-0824k: Werkzeugleiste und Menü „Werkzeuge“ nur in Ansichten, in denen die Werkzeuge wirken. Ohne Angabe immer.</summary>
+    public Func<ProgramDocument, bool>? ToolsVisible { get; init; }
+    public bool HasTools(ProgramDocument d) => Tools.Count > 0 && ToolsVisible?.Invoke(d) != false;
     /// <summary>T-0821a Befund 7: Exportformate, die Claude bei <see cref="KiNurSicht"/> aus der Sicht schreiben darf (z. B. „csv“); andere Formate (z. B. EVTX-Kopie) nur die Person.</summary>
     public IReadOnlyList<string> KiSichtExporte { get; init; } = [];
     /// <summary>T-0782 (2. Gegenprüfung M6): Texte der KI-Kette vor dem Anzeigen und Protokollieren filtern (Plan, Vorschau-Meldung, Protokoll) – z. B. Lösungen verdecken.</summary>
@@ -661,7 +667,7 @@ public partial class MainWindow
     public void ProgramClose(string key, int index)
     {
         var l = ProgramDocs(key); if (index < 0 || index >= l.Count) return;
-        var gone = l[index];
+        var gone = l[index]; DdDokumentZu(key, gone); // T-0824k: Blender, Mikrofon und Ton dieses Dokuments enden
         if (gone.Path is { } gp && !gone.ReadOnly) ProgLocks.Release(gp); // T-0680: Datei für andere Fenster freigeben
         ProgLocks.Release(gone.BackupFile(ProgBackup)); _progLocked.Remove(gone.Id); _progRecover.Remove(gone.Id); _progConflict.Remove(gone.Id);
         l.RemoveAt(index); _progActive[key] = Math.Max(0, Math.Min(_progActive.GetValueOrDefault(key), l.Count - 1));
@@ -1475,7 +1481,7 @@ public partial class MainWindow
         if (spec.FirstStep is { } step && !d.ReadOnly && step.Empty(d)) { var body = work.Child!; work.Child = null; var karte = ProgramFirstStepCard(spec, d, step); work.Child = spec.FirstStepStreifen ? ErsterSchrittStreifen((Border)karte, body) : new Panel { Children = { body, karte } }; }
         // Paket F (A1 Profi-Bauplan): Werkzeuge links · große Mitte · Eigenschaften rechts · Bereich unten – jeder Rand einklappbar
         bool Hidden(string part) => _settings.HiddenPanels.Contains(key + ":" + part);
-        var showTools = spec.Tools.Count > 0 && !Hidden("werkzeuge"); var showProps = spec.Properties is not null && !Hidden("eigenschaften") && !SimpleCollapsed(key); var showBottom = spec.Bottom is not null && !Hidden("unten");
+        var showTools = spec.HasTools(d) && !Hidden("werkzeuge"); var showProps = spec.Properties is not null && !Hidden("eigenschaften") && !SimpleCollapsed(key); var showBottom = spec.Bottom is not null && !Hidden("unten");
         Control center = work;
         if (spec.Bottom is { } bottom && showBottom)
         {
@@ -1537,7 +1543,7 @@ public partial class MainWindow
             b.Click += (_, _) => ProgramTogglePanel(key, part);
             toggles.Children.Add(b);
         }
-        if (spec.Tools.Count > 0) Toggle("werkzeuge", "◧", "Werkzeuge", showTools);
+        if (spec.HasTools(d)) Toggle("werkzeuge", "◧", "Werkzeuge", showTools);
         if (spec.Bottom is not null) Toggle("unten", "⬓", spec.Bottom.Title, showBottom);
         if (spec.Properties is not null) Toggle("eigenschaften", "◨", "Eigenschaften", showProps);
         toggles.IsVisible = !SimpleCollapsed(key); // E2: in „Einfach“ erst nach „Mehr Werkzeuge“

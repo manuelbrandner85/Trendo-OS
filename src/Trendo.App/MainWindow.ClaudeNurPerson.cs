@@ -89,7 +89,7 @@ public partial class MainWindow
             if (spec.Ribbon.SelectMany(g => g.Cmds).FirstOrDefault(x => x.Name == cmdName) is { NurPerson: true } cmd)
                 return $"„{cmd.Label}“ startet nur die Person selbst – Claude führt diesen Befehl nicht aus.";
         }
-        if (spec.KiNurSicht && (id.StartsWith("prog-export", StringComparison.Ordinal) || id.StartsWith("prog-save", StringComparison.Ordinal)))
+        if (spec is { KiNurSicht: true, KiDarfSichern: false } && (id.StartsWith("prog-export", StringComparison.Ordinal) || id.StartsWith("prog-save", StringComparison.Ordinal)))
             return "Speichern und Exportieren schreiben hier die ungeschwärzten Daten – das macht nur die Person selbst. Claude nutzt dafür „exportieren“ oder „speichern“ (nur die Sicht).";
         return null;
     }
