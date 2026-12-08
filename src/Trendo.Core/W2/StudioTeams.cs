@@ -413,6 +413,12 @@ public static class StudioTeams
         T("STUDIO-RENOVATE-01", "Renovier-Team", // T-0823c
             R("re-aufmass", "Malermeister", "legt Räume mit Maßen und Arbeiten an", "nur genannte Maße, keine erfundenen Preise", true),
             R("re-pruefer", "Bauprüferin", "prüft Ablauf, Trockenzeiten und Sicherheit", "Strom, Gas, Heizung und tragende Teile in Fachhände")),
+        T("STUDIO-PIXELGAME-01", "Pixel-Team", // T-0824a
+            R("pixel-regeln", "Spielemacherin", "fügt Wenn-Dann-Regeln hinzu", "eine Regel je Auftrag, nur vorhandene Figuren", true),
+            R("pixel-tester", "Testspieler", "erklärt Schwierigkeit und fehlende Ziele", "spricht nur über das, was im Spiel steht")),
+        T("STUDIO-MODS-01", "Mod-Team", // T-0824a
+            R("mods-bauer", "Modderin", "ändert Werte und Figuren im Mod", "ein Wert je Auftrag, das Original bleibt", true),
+            R("mods-pruefer", "Prüfer", "erklärt Reihenfolge, Abhängigkeiten und Überschneidungen", "spricht nur über Mods in dieser Werkbank")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

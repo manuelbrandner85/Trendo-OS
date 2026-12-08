@@ -1122,5 +1122,23 @@
     "erzeugt": "2026-12-07",
     "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
     "sha256": "98ffd7b08e0d2153ddba294e73c0d664d6dd74033d91d7444871daa839e5efdf"
+  },
+  "STUDIO-PIXELGAME-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-PIXELGAME-01.jpg",
+    "seed": 20261102,
+    "prompt": "a small handmade figure built from square colored wooden cubes like a pixel art adventurer, standing firmly on a dark walnut desk next to a simple unbranded black game controller and a tray of colored wooden cubes, warm lamp light, no text, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "89f48f9ddb0bb3d5efc10c5732b84d375d4578fb5bee0228cd69d18b04040ea2"
+  },
+  "STUDIO-MODS-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-MODS-01.jpg",
+    "seed": 20261102,
+    "prompt": "a simple unpainted wooden toy race car standing on its four wheels on a dark walnut workbench, beside it a shallow felt lined tray with neatly sorted spare wheels, a blue wooden roof part and a red wooden spoiler lying flat, small brass screwdriver lying on the bench, warm workshop lamp light, plain surfaces, no text, no labels, no logos, no bottles, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "52826a6881d0de605b24a1fec52565f4865f1bb0535eb32040c31554475b3636"
   }
 }

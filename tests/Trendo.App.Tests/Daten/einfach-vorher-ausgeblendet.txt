@@ -2616,3 +2616,23 @@ renovieren-programm (Dokument): prog-export-svg
 renovieren-programm (Dokument): prog-level-einfach
 renovieren-programm (Dokument): prog-level-erweitert
 renovieren-programm (Dokument): prog-level-profi
+# T-0824a (08.12.2026, Pixel-Spiele und Mods): Stufenwahl und Eigenschaften (Name, Ansicht, Levelgröße, Hintergrund) wie bei allen Programmen unter „Mehr Werkzeuge“; weitere Exporte über „Datei ▸ Exportieren“.
+pixelspiel-programm: prog-level-einfach
+pixelspiel-programm: prog-level-erweitert
+pixelspiel-programm: prog-level-profi
+pixelspiel-programm (Dokument): pg-e-ansicht
+pixelspiel-programm (Dokument): pg-e-name
+pixelspiel-programm (Dokument): pg-l-h
+pixelspiel-programm (Dokument): pg-l-name
+pixelspiel-programm (Dokument): pg-l-w
+pixelspiel-programm (Dokument): prog-export-bogen
+pixelspiel-programm (Dokument): prog-level-einfach
+pixelspiel-programm (Dokument): prog-level-erweitert
+pixelspiel-programm (Dokument): prog-level-profi
+mods-programm: prog-level-einfach
+mods-programm: prog-level-erweitert
+mods-programm: prog-level-profi
+mods-programm (Dokument): prog-export-html
+mods-programm (Dokument): prog-level-einfach
+mods-programm (Dokument): prog-level-erweitert
+mods-programm (Dokument): prog-level-profi

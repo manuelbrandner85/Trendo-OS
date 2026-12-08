@@ -1,0 +1,27 @@
+# Gegenprobe: Zufallskonstante in spiel.js absichtlich um 1 verändert. Der Vergleich HTML gegen Studio muss rot werden.
+  Fehler Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "alles-oben") [412 ms]
+   alles-oben/zufall1: anders ab Schritt 120 (Level 1, T 120)
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "weltraum") [5 s]
+ weltraum/sieg: 7637 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: Ziel, 4170 Punkte
+ weltraum/niederlage: 2085 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: verloren, 0 Punkte
+ weltraum/zufall1: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 0 Punkte
+ weltraum/zufall2: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 80 Punkte
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "abenteuer") [1 s]
+ abenteuer/sieg: 1953 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: Ziel, 800 Punkte
+ abenteuer/niederlage: 3568 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: verloren, 0 Punkte
+ abenteuer/zufall1: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 0 Punkte
+ abenteuer/zufall2: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 30 Punkte
+  Fehler Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "alles") [125 ms]
+   alles/zufall1: anders ab Schritt 120 (Level 1, T 120)
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "huepfen") [1 s]
+ huepfen/sieg: 2067 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: Ziel, 690 Punkte
+ huepfen/niederlage: 389 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: verloren, 30 Punkte
+ huepfen/zufall1: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 50 Punkte
+ huepfen/zufall2: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 50 Punkte
+  Fehler Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "alles-weltraum") [114 ms]
+   alles-weltraum/zufall1: anders ab Schritt 120 (Level 1, T 120)
+Fehler beim Testlauf.
+Gesamtzahl Tests: 6
+     Bestanden: 3
+     Nicht bestanden: 3
+ Gesamtzeit: 11,5748 Sekunden

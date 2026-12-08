@@ -2,7 +2,7 @@
 
 Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funktionskataloge, Vorbild-Analysen, Tests). Nicht von Hand pflegen – neu erzeugen mit `TRENDO_KATALOG=. TRENDO_KATALOG_TRX=<Ordner mit .trx> dotnet run --project tools/Trendo.Render -c Release`. Der Teststand kommt aus Belegen: Register-Status nur mit gültigem Rohbeleg (SHA-256) unter `reports/`, dazu die Ergebnisse des eingelesenen Testlaufs (TRX); übersprungene Tests zählen nicht als bestanden.
 
-157 Programme in 114 Studios.
+159 Programme in 116 Studios.
 
 | Ampel | Programm | Studio | Bereich | Arbeitsfläche | Funktionen | Tests | Vorbild-Analyse | Öffnen (warm) | Trendo OS (Linux) | Modulstatus | Doku |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -61,6 +61,8 @@ Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funk
 | 🟢 85 | Aus Fotos | Gegenstände einscannen (SPEC-09) | 3D & Spiele | Fotoscan (Fotos, Rechnung, 3D-Ergebnis – wie Meshroom) | 20 | 32 | ja | 16 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 30 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](scan3d/README.md) |
 | 🟢 85 | Punktwolke | Gegenstände einscannen (SPEC-09) | 3D & Spiele | Punktwolken-Ansicht | 20 | 27 | ja | 9 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 27 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](punktwolke/README.md) |
 | 🟡 70 | Konsolenspiele portieren | Konsolenspiele portieren (STUDIO-CONSOLE-01) | 3D & Spiele | Bildansicht | – | 12 | – | 10 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 12 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](konsole-programm/README.md) |
+| 🟢 90 | Mods für eigene Spiele | Mods für eigene Spiele (STUDIO-MODS-01) | 3D & Spiele | Mod-Liste mit Ladereihenfolge, Vergleich mit dem Original und Testspiel (wie Mod Organizer und Vortex) | 14 | 6 | ja | 11 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0824a/logs/endlauf.txt; Lauf: 6 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](mods-programm/README.md) |
+| 🟢 100 | Pixel-Spiele | Pixel-Spiele (STUDIO-PIXELGAME-01) | 3D & Spiele | Sprite-Zeichner mit Ebenen, Kachelkarte, Wenn-Dann-Regeln und Spielfläche (wie GB Studio und Aseprite) | 14 | 11 | ja | 10 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0824a/logs/endlauf.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](pixelspiel-programm/README.md) |
 | 🔴 70 | Spiele bauen | Spiele bauen (CORE-06) | 3D & Spiele | keine eigene erkannt | 38 | 120 | ja | 12 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 120 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](spiele-programm/README.md) |
 | 🟢 100 | Werkstatt | Spiele bauen (CORE-06) | 3D & Spiele | Bildansicht, Spielesammlung (Bibliothek, gewähltes Spiel mit Einstellungen, Neu und Unreal) | 38 | 36 | ja | 35 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 36 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](spiele/README.md) |
 | 🟢 85 | CNC-Werkstatt | Fräsen & Fertigen (SPEC-14) | Technik & Fachgebiete | Werkzeugbahn-Ansicht | 20 | 26 | ja | 10 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 26 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](cnc/README.md) |

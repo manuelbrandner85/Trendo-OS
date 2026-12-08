@@ -1,0 +1,6 @@
+# Erstlauf der Mod-Kerntests, 08.12.2026: 28 Tests, 26 bestanden, 2 nicht bestanden
+Feindliche_Angaben_im_Paket_werden_abgelehnt
+  Erwartet: InvalidDataException, erhalten: ArgumentException (An item with the same key has already been added. Key: wert)
+  Ursache: Ein doppelter Schlüssel in einer Inhaltsdatei kam als ungefangener Systemfehler an. Behoben in ModPaket.Json, das Paket wird jetzt mit deutschem Satz abgelehnt.
+Spiele_bauen_Level_Bild_und_Wert_landen_im_gebauten_Spiel_Original_bleibt (topdown)
+  Ursache: Der Test setzte eine Münze auf ein Feld, das schon eine Münze hatte. Testfehler, im Test behoben.

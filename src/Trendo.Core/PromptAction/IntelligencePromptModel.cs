@@ -63,6 +63,8 @@ public static class PromptActions
             new HeimAblaufAdapter(), new HeizlastAdapter(), new SubnetzAdapter(), // T-0823a
             new PinplanAdapter(), new HolzStuecklisteAdapter(), // T-0823b
             new GartenBedarfAdapter(), new RenovierenFarbeAdapter(), // T-0823c
+            new PixelSpielAdapter(), // T-0824a
+            new ModSpielAdapter(), // T-0824a
             ..SystemActions.Create()
         ];
 }

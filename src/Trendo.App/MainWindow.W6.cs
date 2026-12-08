@@ -79,6 +79,8 @@ public partial class MainWindow
         InitHeimautomation(); InitHeizung(); InitNetzplan(); // T-0823a: Technik – Haus & Netz
         InitMikrocontroller(); InitHolzbau(); // T-0823b: Technik – Mikrocontroller, Werkstatt & Holzbau
         InitGarten(); InitRenovieren(); // T-0823c: Technik – Garten planen, Renovieren & Material
+        InitPixelspiel(); // T-0824a: 3D & Spiele – Pixel-Spiele
+        InitMods(); // T-0824a: 3D & Spiele – Mods für eigene Spiele
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

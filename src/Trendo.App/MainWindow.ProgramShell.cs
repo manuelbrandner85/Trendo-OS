@@ -685,7 +685,7 @@ public partial class MainWindow
     private static void OnEnter(TextBox t, Action commit) => t.KeyDown += (_, e) => { if (e.Key == Key.Enter && !t.AcceptsReturn) { commit(); e.Handled = true; } };
 
     /// <summary>Befehl ausführen: Fehler werden zur Meldung, danach Seite neu zeichnen.</summary>
-    private void ProgramRun(string key, Action a)
+    internal void ProgramRun(string key, Action a)
     {
         if (AssistQuiet > 0) { a(); return; } // T-0315: Vorschau-Lauf des Assistenten – kein Neuzeichnen, Fehler gehen an den Assistenten
         try { a(); _progErr.Remove(key); }
