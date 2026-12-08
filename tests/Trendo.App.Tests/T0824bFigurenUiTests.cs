@@ -28,7 +28,7 @@ public partial class T0824bDreiD_Ui
     [AvaloniaFact(DisplayName = "T-0824b Figuren: Knopfleiste aus → Menü „Bewegung hinzufügen“, „Bild rechnen“ (Blender-Ersatz) → Bild; Sitzen bringt den Stuhl mit")]
     public async Task Figur_menue()
     {
-        var (w, _, _) = Ui.Open(knopfleiste: false); JsonObject? szene = null; w.DdBlenderErsatz = (s, _, _) => { szene = s.DeepClone().AsObject(); Assert.True(File.Exists(s["figur"]!.GetValue<string>()) && File.Exists(s["stuhl"]!.GetValue<string>())); File.WriteAllBytes(s["out"]!.GetValue<string>(), PngSchreiber.Bytes8(32, 40, 3, new byte[32 * 40 * 3])); return Task.CompletedTask; };
+        var (w, _, _) = Ui.Open(knopfleiste: false); JsonObject? szene = null; w.DdBlenderErsatz = (s, _, _) => { szene = s.DeepClone().AsObject(); Assert.True(File.Exists(s["figur"]!.GetValue<string>()) && s["stuhl"]!.GetValue<bool>()); if (Environment.GetEnvironmentVariable("TRENDO_T0824K_SZENE") is { Length: > 0 } ablage) { File.Copy(s["figur"]!.GetValue<string>(), Path.Combine(ablage, "figur.glb"), true); File.WriteAllText(Path.Combine(ablage, "szene.json"), s.ToJsonString()); } File.WriteAllBytes(s["out"]!.GetValue<string>(), PngSchreiber.Bytes8(32, 40, 3, new byte[32 * 40 * 3])); return Task.CompletedTask; };
         try
         {
             w.Width = 1600; w.Height = 1100; w.Show(FG); Settle(); RealClick(w, w.Find<Button>("prog-tpl-leer")); Settle(); var d = w.ProgramActive(FG)!; Menue(w, FG, "fg-neu"); Assert.Equal("gehen", MainWindow.FgProjekt(d).Bewegungen.Single().Art); Assert.NotNull(w.TryFind<Image>("fg-bild"));

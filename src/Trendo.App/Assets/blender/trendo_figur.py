@@ -1,5 +1,5 @@
 # Trendo OS – Figur im Fotostudio und als .blend (T-0824b). Aufruf: blender -b --factory-startup --python-expr <geprüft> -- szene.json
-# Szene: figur (GLB mit Skelett), hoehe (m), dreh (Blickwinkel), stuhl (GLB), sitz (m), sitzZ (m), w, h, samples, out (PNG) und/oder blend. Maße in Metern, Cycles.
+# Szene: figur (GLB mit Skelett), hoehe (m), dreh (Blickwinkel), stuhl (ja/nein, aus trendo_moebel), sitz (m), sitzZ (m), w, h, samples, out (PNG) und/oder blend. Maße in Metern, Cycles.
 import bpy, bmesh, sys, os, json, math
 from mathutils import Vector
 
@@ -58,12 +58,13 @@ if S.get('out'):
     for o in netze:
         if len(o.data.polygons) < 60000: s = o.modifiers.new('Glatt', 'SUBSURF'); s.levels = 0; s.render_levels = 1
 if S.get('stuhl'):
-    g = S['sitz'] / 0.493
-    for o in laden(S['stuhl']):
-        if o.type != 'MESH': continue
-        me = o.data.copy(); me.transform(o.matrix_world); o.parent = None; o.matrix_world.identity(); o.data = me
-        for v in me.vertices: v.co.z = v.co.z * g if v.co.z <= 0.5 else v.co.z - 0.5 + 0.5 * g
-        o.location = (0, -S['sitzZ'], 0)
+    import trendo_moebel as tm   # lädt Trendo geprüft vorab
+    g = S['sitz'] / 0.493; stuhl = tm.build('stuhl', 0.45, 0.5, 0.9); dg = bpy.context.evaluated_depsgraph_get(); dg.update()
+    for o in [x for x in stuhl.children_recursive if x.type == 'MESH']:   # Fasen festschreiben, dann unterhalb der Sitzfläche strecken; die Maserung bleibt am Bauteil
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); mw = o.matrix_world.copy(); inv = mw.inverted()
+        for v in me.vertices: c = mw @ v.co; c.z = c.z * g if c.z <= 0.5 else c.z - 0.5 + 0.5 * g; v.co = inv @ c
+        o.modifiers.clear(); o.data = me
+    stuhl.location = (0, -S['sitzZ'], 0)
 
 q = max(0.05, S.get('hoehe', 1.8)) / 1.8
 m = bpy.data.materials.new('Hintergrundpapier'); m.use_nodes = True; b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (0.33, 0.32, 0.305, 1); b.inputs['Roughness'].default_value = 0.85

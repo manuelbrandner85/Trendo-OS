@@ -1,0 +1,11 @@
+TRENDO_OK
+SITZ Streifen 0 tiefster Punkt minus Polster oben mm -17
+SITZ Streifen 1 tiefster Punkt minus Polster oben mm -10
+SITZ Streifen 2 tiefster Punkt minus Polster oben mm -18
+SITZ Streifen 3 tiefster Punkt minus Polster oben mm -37
+SITZ Streifen 4 tiefster Punkt minus Polster oben mm -31
+SITZ Streifen 5 tiefster Punkt minus Polster oben mm 18
+POLSTER y 0.121 0.526 oben 0.479 GESAESS hinten y 0.492
+Lehnenriegel vorn y 0.562 Ruecken hinten y 0.492 Arme/aussen 0.492
+Lehne vorn y 0.571 Ruecken hinten y 0.495 Arme/aussen 0.495
+SCHUHE -0.0016

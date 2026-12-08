@@ -62,8 +62,11 @@ public partial class MainWindow
     {
         var l = new List<(Vector3, float)>(); if (b is not null) { if (FigurPlan.Sitz(b, f.S) is > 0 and var s) l.Add((default, s)); return l; } var a = FgRechnen(p, f, null); double t = 0; foreach (var x in p.Ablauf) { var q = p.Bewegungen.First(z => z.Id == x.Bewegung); if (FigurPlan.Sitz(q, f.S) is > 0 and var s) { a.Bei((float)Math.Min(a.Dauer, t + x.Blende), out var w); l.Add((w, s)); } t += x.Sek; } return l;
     }
+    /// <summary>So weit steht die Stuhlmitte vor dem Becken (m): das Gesäß bleibt vor der Lehne und ganz auf dem Polster.</summary>
+    const float StuhlVor = .06f;
+    static readonly string[] FgSkripte = ["trendo_figur.py", "trendo_moebel.py"];
     /// <summary>Der mitgelieferte Stuhl, in der Höhe an den Sitz angepasst. Das Polster gibt 2 cm nach.</summary>
-    IEnumerable<Netz3> FgStuhl(FigurDatei f, (Vector3 Ort, float Sitz) s) { var g = s.Sitz / .493f; var o = s.Ort + new Vector3(0, 0, -Bewegungen.SitzTiefe(f.S) + .1f); return DdMoebel("stuhl").Select(n => new Netz3 { P = [.. n.P.Select(p => new Vector3(p.X, p.Y <= .5f ? p.Y * g : p.Y - .5f + .5f * g, p.Z) + o)], N = n.N, Uv = n.Uv, I = n.I, A = n.A, Name = n.Name }); }
+    IEnumerable<Netz3> FgStuhl(FigurDatei f, (Vector3 Ort, float Sitz) s) { var g = s.Sitz / .493f; var o = s.Ort + new Vector3(0, 0, -Bewegungen.SitzTiefe(f.S) + StuhlVor); return DdMoebel("stuhl").Select(n => new Netz3 { P = [.. n.P.Select(p => new Vector3(p.X, p.Y <= .5f ? p.Y * g : p.Y - .5f + .5f * g, p.Z) + o)], N = n.N, Uv = n.Uv, I = n.I, A = n.A, Name = n.Name }); }
 
     Netz3 FgBoden()
     {
@@ -220,16 +223,16 @@ public partial class MainWindow
         return o =>
         {
         var glb = Path.Combine(o, "figur.glb"); File.WriteAllBytes(glb, bild && f.S.Brauchbar ? f.Glb([new() { Name = "Haltung", Bilder = [po, po], Weg = [default, default] }], true) : f.Glb(f.S.Brauchbar ? FigurPlan.Alle(p, f.S, FgBytes) : [], p.AmPlatz));
-        var s = new JsonObject { ["figur"] = glb, ["hoehe"] = f.Hoehe * f.S.Faktor, ["dreh"] = dreh }; if (st.Count > 0) { var x = Path.Combine(o, "stuhl.glb"); using (var q = Avalonia.Platform.AssetLoader.Open(new Uri("avares://TrendoOS/Assets/moebel/stuhl.glb"))) using (var z = File.Create(x)) q.CopyTo(z); s["stuhl"] = x; s["sitz"] = st[0].Sitz; s["sitzZ"] = st[0].Ort.Z - w.Z - Bewegungen.SitzTiefe(f.S) + .1f; } return s;
+        var s = new JsonObject { ["figur"] = glb, ["hoehe"] = f.Hoehe * f.S.Faktor, ["dreh"] = dreh }; if (st.Count > 0) { s["stuhl"] = true; s["sitz"] = st[0].Sitz; s["sitzZ"] = st[0].Ort.Z - w.Z - Bewegungen.SitzTiefe(f.S) + StuhlVor; } return s;
         };
     }
     public Task FgBildRechnen(ProgramDocument d)
     {
         _fgMode[d.Id] = 3; _fgSpielt = false; if (!DdBlenderDa) throw new InvalidOperationException(DdOhneBlender); var fein = _fgFein; var ziel = Path.Combine(_core.DataRoot, "cache", "foto", $"figur-{DateTime.Now:yyyyMMdd-HHmmss-fff}.png"); Directory.CreateDirectory(Path.GetDirectoryName(ziel)!); var sz = FgSzene(d, true);
-        return DdRechnen(d, FigKey, "Blender rechnet das Bild …", (_, o) => { var s = sz(o); s["w"] = fein ? 1600 : 800; s["h"] = fein ? 2000 : 1000; s["samples"] = fein ? 512 : 96; s["out"] = ziel; return (s, ["trendo_figur.py"]); }, () => { if (!File.Exists(ziel)) throw new InvalidDataException("Blender hat kein Bild geschrieben."); _fgFoto[d.Id] = ziel; return "Das Bild ist fertig. Speichern: Export „Bild aus Blender“."; });
+        return DdRechnen(d, FigKey, "Blender rechnet das Bild …", (_, o) => { var s = sz(o); s["w"] = fein ? 1600 : 800; s["h"] = fein ? 2000 : 1000; s["samples"] = fein ? 512 : 96; s["out"] = ziel; return (s, FgSkripte); }, () => { if (!File.Exists(ziel)) throw new InvalidDataException("Blender hat kein Bild geschrieben."); _fgFoto[d.Id] = ziel; return "Das Bild ist fertig. Speichern: Export „Bild aus Blender“."; });
     }
     string FgFotoExport(ProgramDocument d, string f) => _fgFoto.TryGetValue(d.Id, out var q) && File.Exists(q) ? RzAtomic(f, t => File.Copy(q, t, true)) : throw new InvalidOperationException("Rechne zuerst unter „Bild“ ein Bild.");
-    async Task<string> FgBlendExport(ProgramDocument d, string f) { if (!DdBlenderDa) throw new InvalidOperationException(DdOhneBlender); var s = FgSzene(d, false); return await DdBlendExport(d, FigKey, "figur.blend", "trendo_figur.py", f, (_, o) => s(o)); }
+    async Task<string> FgBlendExport(ProgramDocument d, string f) { if (!DdBlenderDa) throw new InvalidOperationException(DdOhneBlender); var s = FgSzene(d, false); return await DdBlendExport(d, FigKey, "figur.blend", FgSkripte, f, (_, o) => s(o)); }
     ProgramExport FgExport(string id, string label, string ext) => new(id, label, ext, (d, z) => { var b = FgAusgabe(FgProjekt(d), id); return RzAtomic(z, t => File.WriteAllBytes(t, b)); }) { WriteAsync = async (d, z) => { var p = FgProjekt(d); FgFigur(p); var b = await Task.Run(() => FgAusgabe(p, id)); return RzAtomic(z, t => File.WriteAllBytes(t, b)); } };
     byte[] FgAusgabe(FigurProjekt p, string ziel) { var f = FgBauen(p, p.Figur.Length == 0 ? FigurPlan.Beispiel : FgBytes(p.Figur)); var l = f.S.Brauchbar ? FigurPlan.Alle(p, f.S, FgBytes) : []; return ziel == "glb" ? f.Glb(l, p.AmPlatz) : f.Paket(ziel, FigurPlan.Dateiname(p), l, p.AmPlatz, p.Herkunft); }
 

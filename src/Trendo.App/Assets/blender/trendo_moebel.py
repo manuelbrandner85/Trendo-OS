@@ -167,6 +167,52 @@ def legs(prefix, w, d, inset, h, r, mat, tapered=True):
     for i, (sx, sy) in enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)]):
         cyl(f"{prefix}Bein{i}", sx * (w / 2 - inset), sy * (d / 2 - inset), 0, r, h, mat, r2=r * 0.7 if tapered else None)
 
+def stab(name, punkte, mat, bevel=0.004):
+    """Kantholz aus einem Stück: (x, y, z, Breite, Tiefe) je Querschnitt, dazwischen gerade. Objektursprung = Mitte, damit die Maserung längs läuft."""
+    mitte = Vector([(min(p[i] for p in punkte) + max(p[i] for p in punkte)) / 2 for i in range(3)]); bm = bmesh.new()
+    ringe = [[bm.verts.new(Vector((x + sx * w / 2, y + sy * d / 2, z)) - mitte) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for x, y, z, w, d in punkte]
+    for a, b in zip(ringe, ringe[1:]):
+        for i in range(4): bm.faces.new((a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]))
+    bm.faces.new(ringe[0][::-1]); bm.faces.new(ringe[-1]); o = _obj(name, bm, mitte, mat, smooth=False); _mods(o, bevel, 3, 0, min(min(p[3], p[4]) for p in punkte)); return o
+
+def bogen(name, y, z, w, h, dick, tiefe, neigung, mat, bevel=0.005):
+    """Lehnenbrett: waagerecht nach hinten gebogen (tiefe = Stich), um die Unterkante geneigt wie die Pfosten."""
+    n = _q(24, 10); bm = bmesh.new(); ringe = []
+    for i in range(n + 1):
+        t = i / n * 2 - 1; s = tiefe * (1 - t * t); ringe.append([bm.verts.new((t * w / 2, s + a * dick / 2 + b * math.tan(neigung), b - h / 2)) for a, b in ((-1, 0), (1, 0), (1, h), (-1, h))])
+    for a, b in zip(ringe, ringe[1:]):
+        for i in range(4): bm.faces.new((a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]))
+    bm.faces.new(ringe[0][::-1]); bm.faces.new(ringe[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = _obj(name, bm, (0, y, z + h / 2), mat)
+    _mods(o, bevel, 3, 0, dick); o.modifiers[0].angle_limit = math.radians(40)
+    for e in o.data.edges: e.use_edge_sharp = False
+    nw = o.modifiers.new("Normalen", 'WEIGHTED_NORMAL'); nw.keep_sharp = True; return o
+
+def brett(name, umriss, z, h, mat, bevel=0.005):
+    """Platte aus einem Umriss (x, y gegen den Uhrzeigersinn), zum Beispiel mit Ausklinkungen."""
+    bm = bmesh.new(); u = [bm.verts.new((x, y, -h / 2)) for x, y in umriss]; o = [bm.verts.new((x, y, h / 2)) for x, y in umriss]; n = len(umriss)
+    bm.faces.new(u[::-1]); bm.faces.new(o)
+    for i in range(n): bm.faces.new((u[i], u[(i + 1) % n], o[(i + 1) % n], o[i]))
+    ob = _obj(name, bm, (0, 0, z + h / 2), mat, smooth=False); _mods(ob, bevel, 3, 0, h); return ob
+
+def sitzkissen(name, x, y, z, w, d, h, mat, keder=0.0028):
+    """Flaches Stuhlkissen: gewölbt, runde Ecken, unten flach aufliegend, umlaufender Keder."""
+    n = _q(56, 14); bm = bmesh.new(); s = [math.sin(math.pi / 2 * (i / n * 2 - 1)) for i in range(n + 1)]
+    def ort(u, v, seite):
+        f = max(0.0, (1 - u ** 8) * (1 - v ** 8)) ** 0.4; welle = 0.0007 * math.sin(7 * u + 2 * v) * math.sin(5 * v - u) * f
+        return (u * w / 2 * (1 - 0.05 * v ** 8), v * d / 2 * (1 - 0.05 * u ** 8), seite * f * h * (0.64 + 0.16 * (1 - u * u) * (1 - v * v) if seite > 0 else 0.2) + (welle if seite > 0 else 0))
+    rand = lambda i, j: i in (0, n) or j in (0, n)
+    oben = [[bm.verts.new(ort(u, v, 1)) for v in s] for u in s]; unten = [[oben[i][j] if rand(i, j) else bm.verts.new(ort(u, v, -1)) for j, v in enumerate(s)] for i, u in enumerate(s)]
+    for i in range(n):
+        for j in range(n):
+            bm.faces.new((oben[i][j], oben[i + 1][j], oben[i + 1][j + 1], oben[i][j + 1]))
+            if len({unten[i][j], unten[i + 1][j], unten[i + 1][j + 1], unten[i][j + 1]} - {oben[i][j], oben[i + 1][j], oben[i + 1][j + 1], oben[i][j + 1]}) > 0: bm.faces.new((unten[i][j + 1], unten[i + 1][j + 1], unten[i + 1][j], unten[i][j]))
+    ring = [oben[i][0].co.copy() for i in range(n)] + [oben[n][j].co.copy() for j in range(n)] + [oben[i][n].co.copy() for i in range(n, 0, -1)] + [oben[0][j].co.copy() for j in range(n, 0, -1)]; k = _q(10, 5); m = len(ring); rohr = []
+    for i, p in enumerate(ring):
+        t = (ring[(i + 1) % m] - ring[i - 1]).normalized(); q = Vector((t.y, -t.x, 0)); rohr.append([bm.verts.new(p + (q * math.cos(a) + Vector((0, 0, 1)) * math.sin(a)) * keder) for a in [2 * math.pi * e / k for e in range(k)]])
+    for i in range(m):
+        for e in range(k): bm.faces.new((rohr[i][e], rohr[(i + 1) % m][e], rohr[(i + 1) % m][(e + 1) % k], rohr[i][(e + 1) % k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return _obj(name, bm, (x, y, z + h * 0.2), mat)
+
 def basin(name, x, y, z, w, d, depth, wall, mat):
     """Becken (Wanne, Waschbecken): Körper mit eingesenkter, abgerundeter Mulde (Boolesche Differenz)."""
     outer = box(name, x, y, z, w, d, depth, mat, bevel=wall * 0.9, seg=4)
@@ -288,11 +334,19 @@ def build(kind, W, D, H, mats=None):
         box("Zarge", 0, 0, H - 0.12, W - 0.2, D - 0.2, 0.08, m['eiche'], 0.003)
         legs("", W, D, 0.08, H - 0.04, 0.03, m['eiche_stab'], False)
     elif k == "stuhl":
-        legs("", W, D, 0.03, 0.45, 0.014, m['eiche_stab'])
-        box("Sitz", 0, 0, 0.45, W, D, 0.03, m['eiche'], 0.006)
-        cushion("Polster", 0, -0.01, 0.48, W - 0.04, D - 0.06, 0.03, m['stoff_beige'], 0.4)
-        for s in (-1, 1): cyl(f"Lehnenstab{s}", s * (W / 2 - 0.03), D / 2 - 0.03, 0.45, 0.014, H - 0.45, m['eiche_stab'], 16)
-        box("Lehne", 0, D / 2 - 0.03, H - 0.22, W, 0.025, 0.2, m['eiche'], 0.006).rotation_euler[0] = math.radians(-6)
+        # T-0824k: Gestell wie vom Tischler. Hinterbein und Lehnenpfosten sind ein Stück, Zargen und Lehnenbretter sitzen mit Zapfen zwischen den Pfosten
+        b, t, zo, nei = 0.034, 0.030, 0.452, math.radians(6); xb = W / 2 - b / 2 - 0.006; yh = D / 2 - t / 2 - (H - zo) * math.tan(nei); yv = -D / 2 + 0.034; hinten = lambda z: yh + (z - zo) * math.tan(nei)
+        for s in (-1, 1):
+            stab(f"Vorderbein{s}", [(s * xb, yv, 0, 0.024, 0.024), (s * xb, yv, zo - 0.07, b, b), (s * xb, yv, zo, b, b)], m['eiche_stab'])
+            stab(f"Pfosten{s}", [(s * xb, D / 2 - 0.02, 0, 0.024, 0.026), (s * xb, yh, zo - 0.07, b, t + 0.006), (s * xb, yh, zo + 0.03, b, t + 0.006), (s * xb, hinten(H), H, 0.026, 0.022)], m['eiche_stab'])
+            box(f"Seitenzarge{s}", s * xb, (yv + yh) / 2, zo - 0.06, yh - yv - t + 0.01, 0.02, 0.06, m['eiche'], 0.002, rot=math.pi / 2)
+        innen = 2 * xb - b
+        for n2, y in (("Vorderzarge", yv), ("Hinterzarge", yh)): box(n2, 0, y, zo - 0.06, innen + 0.01, 0.02, 0.06, m['eiche'], 0.002)
+        vorn, ende = -D / 2, yh - (t + 0.006) / 2 - 0.001; kl = innen / 2 - 0.001; hk = yh + 0.014
+        brett("Sitz", [(-W / 2, vorn), (W / 2, vorn), (W / 2, ende), (kl, ende), (kl, hk), (-kl, hk), (-kl, ende), (-W / 2, ende)], zo, 0.02, m['eiche'])
+        sitzkissen("Polster", 0, (vorn + ende) / 2, zo + 0.0195, W - 0.04, ende - vorn - 0.02, 0.04, m['stoff_beige'])
+        bogen("Lehne", hinten(H - 0.15) - 0.004, H - 0.15, innen + 0.012, 0.12, 0.018, 0.012, nei, m['eiche'])
+        bogen("Lehnenriegel", hinten(H - 0.25) - 0.004, H - 0.25, innen + 0.012, 0.045, 0.016, 0.012, nei, m['eiche'])
     elif k == "badewanne":
         basin("Wanne", 0, 0, 0, W, D, H, 0.06, m['keramik'])
         cyl("Ablauf", -W / 2 + 0.2, 0, 0.065, 0.03, 0.004, m['chrom'], 32, 0)
@@ -356,7 +410,7 @@ def catalog():
             ("badewanne", 170, 75, 60), ("dusche", 90, 90, 200), ("wc", 40, 65, 80), ("waschbecken", 60, 45, 85), ("waschmaschine", 60, 60, 85),
             ("schreibtisch", 140, 70, 75), ("buerostuhl", 60, 60, 110), ("treppe", 100, 280, 275)]
 
-def export_previews(out_dir):
+def export_previews(out_dir, nur=None):
     """Vorschau-Modelle (GLB, leichte Netze, mittlere Materialfarben) für die 3D-Ansicht in Trendo schreiben.
     Aufruf aus Blender: import trendo_moebel as tm; tm.export_previews(r"…/Assets/moebel")."""
     import os, io, contextlib
@@ -371,6 +425,7 @@ def export_previews(out_dir):
                 for l in list(b.inputs['Base Color'].links): mt.node_tree.links.remove(l)
                 b.inputs['Base Color'].default_value = mt.diffuse_color
         for k, w, d, h in catalog():
+            if nur and k not in nur: continue
             root = build(k, w / 100, d / 100, h / 100, mats)
             objs = [o for o in [root] + list(root.children_recursive) if not o.hide_render]
             for o in view.objects: o.select_set(False)

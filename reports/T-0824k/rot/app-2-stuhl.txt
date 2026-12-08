@@ -1,0 +1,7 @@
+Basis be5562476c11bac59f4f787fed5da5c6f43c2531, neue Tests: tests/Trendo.App.Tests/T0824kKorrekturUiTests.cs
+    T-0824k 29: der Stuhl steht auf vier Beinen, die Lehne sitzt zwischen zwei durchgehenden Pfosten [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 2
+      Actual:   0
+      Stack Trace:
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 0,295s

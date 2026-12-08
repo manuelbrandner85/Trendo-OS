@@ -220,6 +220,17 @@ public class T0824kKorrektur_Ui
         finally { w.Close(); }
     }
 
+    [AvaloniaFact(DisplayName = "T-0824k 29: der Stuhl steht auf vier Beinen, die Lehne sitzt zwischen zwei durchgehenden Pfosten")]
+    public void Stuhl_gebaut()
+    {
+        using var q = Avalonia.Platform.AssetLoader.Open(new Uri("avares://TrendoOS/Assets/moebel/stuhl.glb")); using var ms = new MemoryStream(); q.CopyTo(ms); var b = ms.ToArray(); var g = JsonNode.Parse(b.AsSpan(20, BitConverter.ToInt32(b, 12)))!;
+        // Grenzen je Bauteil in Metern, Y oben
+        var t = g["nodes"]!.AsArray().Where(n => n!["mesh"] is not null).ToDictionary(n => n!["name"]!.GetValue<string>(), n => { var o = n!["translation"]?.AsArray().Select(x => x!.GetValue<double>()).ToArray() ?? [0, 0, 0]; var a = g["accessors"]![g["meshes"]![n["mesh"]!.GetValue<int>()]!["primitives"]![0]!["attributes"]!["POSITION"]!.GetValue<int>()]!; double[] W(string k) => [.. a[k]!.AsArray().Select((x, i) => x!.GetValue<double>() + o[i])]; return (Min: W("min"), Max: W("max")); });
+        var pfosten = t.Where(x => x.Key.StartsWith("Pfosten", StringComparison.Ordinal)).Select(x => x.Value).ToList(); Assert.Equal(2, pfosten.Count); Assert.All(pfosten, p => { Assert.Equal(0, p.Min[1], .002); Assert.Equal(.9, p.Max[1], .002); });
+        Assert.Equal(4, t.Values.Count(x => x.Min[1] < .002)); var innen = pfosten.Max(p => p.Min[0]); Assert.All(t.Where(x => x.Key.StartsWith("Lehne", StringComparison.Ordinal)), x => Assert.InRange(x.Value.Max[0], innen - .001, innen + .01)); // nur der Zapfen steckt im Pfosten
+        Assert.InRange(t["Polster"].Min[1] - t["Sitz"].Max[1], -.002, .001); Assert.InRange(t["Polster"].Max[1], .505, .515);
+    }
+
     [AvaloniaFact(DisplayName = "T-0824k 30: Zeichenwerkzeuge stehen nur in „Zeichnen“ und „Karte“, auch im Menü")]
     public void Pixel_werkzeuge()
     {

@@ -61,12 +61,12 @@ public partial class MainWindow
     }
     void DdStand(string key, double v) { _ddStand[key] = v; if (_ddBalken.TryGetValue(key, out var b)) { b.IsIndeterminate = v < 0; b.Value = Math.Max(0, v) * 100; } }
     /// <summary>.blend-Datei schreiben: wie jede Berechnung mit Fortschritt und „Abbrechen“. Fehler gehen an den Export.</summary>
-    async Task<string> DdBlendExport(ProgramDocument d, string key, string name, string skript, string ziel, Func<CancellationToken, string, JsonObject> bauen)
+    async Task<string> DdBlendExport(ProgramDocument d, string key, string name, string[] skripte, string ziel, Func<CancellationToken, string, JsonObject> bauen)
     {
         if (!DdBlenderDa) throw new InvalidOperationException(DdOhneBlender); if (DdLaeuft(key)) throw new InvalidOperationException("Es läuft gerade schon eine Berechnung. Warte kurz oder brich sie ab."); using var cts = new CancellationTokenSource(); _ddLauf[key] = (cts, d.Id); DdStand(key, 0); string? o = null;
         try
         {
-            if (CurrentView == key) _ui.Post(() => { if (DdLaeuft(key) && CurrentView == key && !_ddZu) Show(key); }); o = DdZwischen(); var neu = Path.Combine(o, name); var s = await Task.Run(() => bauen(cts.Token, o), cts.Token); s["blend"] = neu; await DdBlender(key, s, [skript], null, cts.Token); cts.Token.ThrowIfCancellationRequested(); var b = await File.ReadAllBytesAsync(neu, cts.Token); DdPfadeWeg(b, o, name); return RzAtomic(ziel, t => File.WriteAllBytes(t, b));
+            if (CurrentView == key) _ui.Post(() => { if (DdLaeuft(key) && CurrentView == key && !_ddZu) Show(key); }); o = DdZwischen(); var neu = Path.Combine(o, name); var s = await Task.Run(() => bauen(cts.Token, o), cts.Token); s["blend"] = neu; await DdBlender(key, s, skripte, null, cts.Token); cts.Token.ThrowIfCancellationRequested(); var b = await File.ReadAllBytesAsync(neu, cts.Token); DdPfadeWeg(b, o, name); return RzAtomic(ziel, t => File.WriteAllBytes(t, b));
         }
         catch (OperationCanceledException e) { throw new InvalidOperationException("Abgebrochen. Es wurde nichts gespeichert.", e); } catch (Exception e) when (e is TimeoutException or System.ComponentModel.Win32Exception) { throw new InvalidOperationException(GtFehler(e), e); }
         finally { _ddLauf.Remove(key); _ddBalken.Remove(key); if (o is not null) DdWeg(o); }

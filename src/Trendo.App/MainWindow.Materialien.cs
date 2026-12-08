@@ -157,7 +157,7 @@ public partial class MainWindow
     }
     string MtFotoExport(ProgramDocument d, string f) => _mtFoto.TryGetValue(d.Id, out var q) && File.Exists(q) ? RzAtomic(f, t => File.Copy(q, t, true)) : throw new InvalidOperationException("Rechne zuerst unter „Fotoreal“ ein Bild.");
 
-    Task<string> MtBlendExport(ProgramDocument d, string f) => DdBlendExport(d, MatKey, "material.blend", "trendo_material.py", f, (ct, o) => { var s = MtSzene(d, o, ct); s["form"] = "kugel"; return s; });
+    Task<string> MtBlendExport(ProgramDocument d, string f) => DdBlendExport(d, MatKey, "material.blend", ["trendo_material.py"], f, (ct, o) => { var s = MtSzene(d, o, ct); s["form"] = "kugel"; return s; });
     ProgramExport MtExport(string id, string label, string ext, Func<MatProjekt, MatKarten, byte[]> f) => new(id, label, ext, (d, z) => { var b = f(MtProjekt(d), MtFertig(d)); return RzAtomic(z, t => File.WriteAllBytes(t, b)); })
     { WriteAsync = async (d, z) => { var p = MtProjekt(d); var b = await Task.Run(() => f(p, MtRechnen(p, p.Px))); return RzAtomic(z, t => File.WriteAllBytes(t, b)); } };
 
