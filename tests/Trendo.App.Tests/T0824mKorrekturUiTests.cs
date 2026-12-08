@@ -106,6 +106,28 @@ public class T0824mKorrektur_Ui
         finally { w.ClaudeConsentOverride = null; w.Close(); }
     }
 
+    [AvaloniaTheory(DisplayName = "Nachabnahme 0.9.141: Ein Ja zum Löschen trifft nie einen anderen Zettel, auch wenn die Person bei offener Karte die Liste ändert")]
+    [InlineData("nichts"), InlineData("neu"), InlineData("weg"), InlineData("leer")]
+    public async Task Ja_gilt_nur_fuer_das_gefragte(string fall)
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            List<string> L() { var l = new List<string>(); for (var i = 0; w.TryFind<TextBox>("zt-text-" + i) is { } t; i++) l.Add(t.Text ?? ""); return l; }
+            w.Show("zettel"); Settle(); foreach (var text in new[] { "A", "B" }) { Tap(w, "zt-add"); Settle(); w.Find<TextBox>("zt-text-" + L().IndexOf("")).Text = text; Settle(); w.Show("zettel"); Settle(); }
+            var vorher = L(); Assert.Equal(2, vorher.Count); List<string> mitte = vorher; var karten = 0; var m = w.ClaudeBridgeForTest(Path.Combine(root, "c"), "zettel");
+            w.ClaudeConsentOverride = async x =>
+            {
+                if (!x.Contains("Löschen")) return true; karten++; await Task.Delay(30);
+                if (fall == "neu") Tap(w, "zt-add"); if (fall is "weg" or "leer") Tap(w, "zt-del-0"); Settle(); if (fall == "leer") { Tap(w, "zt-del-0"); Settle(); }
+                mitte = L(); return true;
+            };
+            var t = m.HandleAsync(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = "tools/call", ["params"] = new JsonObject { ["name"] = "klicken", ["arguments"] = new JsonObject { ["ziel"] = "zt-del-0" } } }); await Until(() => t.IsCompleted); var r = (await t)!["result"]!; Settle();
+            Assert.Equal(1, karten); Assert.Equal(fall == "nichts" ? [vorher[1]] : mitte, L()); if (fall is "neu" or "weg") { Assert.True((bool)r["isError"]!); Assert.Contains("nichts ausgeführt", (string)r["content"]![0]!["text"]!); }
+        }
+        finally { w.ClaudeConsentOverride = null; w.Close(); }
+    }
+
     // ---------------- 3: Exporte ----------------
 
     [AvaloniaTheory(DisplayName = "T-0824m 3: Alle Exporte eines Dokuments liegen danach nebeneinander, keiner ersetzt einen anderen")]

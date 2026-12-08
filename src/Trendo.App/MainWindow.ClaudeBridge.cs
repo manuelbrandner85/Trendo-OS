@@ -107,7 +107,7 @@ public partial class MainWindow
             S("seite_lesen", "Alles auf der offenen Seite: Texte, Felder, Auswahllisten, Schalter, Regler, Knöpfe. Ohne Geheimnisfelder.", TrendoMcp.Schema(), _ => BridgePage(run)),
             T("feld_setzen", "Trägt einen Wert in ein Feld, einen Regler oder einen Schalter ein. Ziel ist der Name oder die Beschriftung aus seite_lesen.", TrendoMcp.Schema(("ziel", "string", "Name oder Beschriftung", true), ("wert", "any", "Text, Zahl oder true/false", true)), async a =>
             {
-                var c = BridgeZiel(Need(a, "ziel")) ?? throw new ArgumentException("Dieses Element gibt es auf der Seite nicht: " + Need(a, "ziel"));
+                var c = BridgeZiel(Need(a, "ziel"), false) ?? throw new ArgumentException("Dieses Element gibt es auf der Seite nicht: " + Need(a, "ziel"));
                 if (BridgeBestaetigt(BridgeVorfrage(run, "feld_setzen", a)) is { } refusedField) return refusedField;
                 var value = a["wert"].AsText() ?? "";
                 switch (c)
@@ -125,7 +125,7 @@ public partial class MainWindow
             }),
             T("auswaehlen", "Wählt einen Eintrag in einer Auswahlliste, Liste oder einem Reiter.", TrendoMcp.Schema(("ziel", "string", "Name oder Beschriftung", true), ("eintrag", "string", "Text des Eintrags", true)), async a =>
             {
-                var c = BridgeZiel(Need(a, "ziel")) as SelectingItemsControl ?? throw new ArgumentException("Hier gibt es keine Auswahl: " + Need(a, "ziel"));
+                var c = BridgeZiel(Need(a, "ziel"), false) as SelectingItemsControl ?? throw new ArgumentException("Hier gibt es keine Auswahl: " + Need(a, "ziel"));
                 if (BridgeBestaetigt(BridgeVorfrage(run, "auswaehlen", a)) is { } refusedChoice) return refusedChoice;
                 var wanted = Need(a, "eintrag");
                 var item = c.Items.FirstOrDefault(i => ItemText(i).Equals(wanted, StringComparison.OrdinalIgnoreCase));
@@ -135,7 +135,7 @@ public partial class MainWindow
             }),
             T("klicken", "Drückt einen Knopf oder Menüeintrag der offenen Seite. Danach kommt der neue Stand zurück.", TrendoMcp.Schema(("ziel", "string", "Name oder Beschriftung", true)), async a =>
             {
-                var c = BridgeZiel(Need(a, "ziel")) ?? throw new ArgumentException("Dieses Element gibt es auf der Seite nicht: " + Need(a, "ziel"));
+                var c = BridgeZiel(Need(a, "ziel"), true) ?? throw new ArgumentException("Dieses Element gibt es auf der Seite nicht: " + Need(a, "ziel"));
                 if (BridgeBestaetigt(BridgeVorfrage(run, "klicken", a)) is { } refused) return refused;
                 var page = BridgeKey(run); var doc = page is null ? null : ProgramActive(page);
                 var ohneDatei = Programs.TryGetValue(CurrentView, out var offen) && offen.KiDarfSichern && ProgramActive(CurrentView) is { Path: null } nd ? nd : null;
@@ -379,15 +379,21 @@ public partial class MainWindow
     /// <summary>T-0824m: &gt; 0, solange eine Zustimmungskarte für ein Werkzeug offen ist. Fokuswechsel der Person zählen dann wie in einem Schritt.</summary>
     int _kiFrage;
 
-    /// <summary>Das Element auf der Seite. Ein Eintrag, der nach der Karte nicht mehr in der Liste steht (zugeklapptes Menü), bleibt der, zu dem die Person Ja gesagt hat.</summary>
-    Control? BridgeZiel(string target) => BridgeFind(target) ?? _bridgeAufruf.Value?.Ziel;
+    /// <summary>Das Element auf der Seite. Nach einem Ja gilt nur das Element, zu dem gefragt wurde, nie ein anderes gleichen Namens: „zt-del-0“ kann inzwischen eine andere Zeile sein.
+    /// Wurde die Seite bei offener Karte neu aufgebaut, lehnt Trendo bei Feldern und bei Knöpfen mit Nummer oder ohne Namen ab.</summary>
+    Control? BridgeZiel(string target, bool knopf)
+    {
+        var jetzt = BridgeFind(target); if (_bridgeAufruf.Value?.Ziel is not { } gefragt || ReferenceEquals(jetzt, gefragt)) return jetzt;
+        if (!knopf || jetzt is not null && (gefragt.Name is not { Length: > 0 } n || n.Any(char.IsAsciiDigit))) throw new ArgumentException("Inzwischen hat sich die Seite geändert. Es wurde nichts ausgeführt. Lies die Seite neu.");
+        return gefragt;
+    }
 
     /// <summary>T-0824m: Muss die Person vor diesem Werkzeug gefragt werden? Ändert nichts. Läuft vor dem überwachten Schritt (dort wird gefragt) und im Schritt noch einmal.</summary>
     BridgeFrage BridgeVorfrage(BridgeRun run, string tool, JsonObject a)
     {
         switch (tool)
         {
-            case "feld_setzen" or "auswaehlen" or "klicken" when BridgeZiel(Need(a, "ziel")) is { } c && (tool != "auswaehlen" || c is SelectingItemsControl):
+            case "feld_setzen" or "auswaehlen" or "klicken" when BridgeZiel(Need(a, "ziel"), tool == "klicken") is { } c && (tool != "auswaehlen" || c is SelectingItemsControl):
                 var label = c is Button bt ? ButtonText(bt) : c is MenuItem mi ? MenuLabel(mi) : ""; // T-0800 K1: saubere Beschriftung, sonst greift die Zustimmung nicht
                 return BridgeControlGuard(run, c, tool == "klicken" ? $"„{label}“ im Programm drücken" : $"„{BridgeLabel(c)}“ {(tool == "feld_setzen" ? "ausfüllen" : "auswählen")}");
             case "befehl" when BridgeSpec(run, a).Ribbon.SelectMany(g => g.Cmds).FirstOrDefault(x => x.Name == Need(a, "name") || x.Label.Equals(Need(a, "name"), StringComparison.OrdinalIgnoreCase)) is { NurPerson: false } cmd:
@@ -419,6 +425,7 @@ public partial class MainWindow
         if (_core.Approvals.Halted) return McpResult.Fail("Nicht bestätigt: Der Not-Stopp ist aktiv. " + _core.Approvals.HaltReason);
         if (key is not null && ProgramActive(key) != doc) return McpResult.Fail("Inzwischen ist ein anderes Dokument offen. Es wurde nichts " + (tool == "speichern" ? "gespeichert." : "ausgeführt."));
         if (!ProgramTools.Contains(tool) && CurrentView != seite) return McpResult.Fail("Inzwischen ist eine andere Seite offen. Es wurde nichts ausgeführt.");
+        if (ProgramTools.Contains(tool)) a["programm"] = key; // das Ja gilt für das Programm aus der Frage, auch wenn inzwischen ein anderes offen ist
         ruf.Ja = f.Text; return null;
     }
 
