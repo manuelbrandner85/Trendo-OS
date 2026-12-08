@@ -515,7 +515,7 @@ public partial class MainWindow
         DocSave(d, target); ProgRecent.Add(spec.Studio, d.Path!); RememberLastDoc(key, d.Path!); DropBackup(d);
         if (path is not null) _progAutoNamed.Remove(d.Id); // selbst benannt: nicht mehr umbenennen
         _core.Audit.Append(Principal.LocalOwner.Name, "program.save", $"{spec.Studio} {Path.GetFileName(d.Path)}");
-        _progMsg[key] = _claudeMoveNote ?? "Gespeichert: " + d.Path; _claudeMoveNote = null; return d.Path!;
+        _progMsg[key] = _claudeMoveNote ?? "Gespeichert: " + (KiActing && spec.KiDarfSichern ? $"„{Path.GetFileName(d.Path)}“ im Ordner „{Path.GetFileName(Path.GetDirectoryName(d.Path))}“." : d.Path); _claudeMoveNote = null; return d.Path!;
     }
 
     /// <summary>Ort beim Speichern mit Pfad: nur ein Name landet neben dem Dokument, sonst im Ordner des Programms, nie im Arbeitsverzeichnis des Prozesses

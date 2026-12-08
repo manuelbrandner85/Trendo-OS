@@ -107,8 +107,8 @@ public partial class MainWindow
             S("seite_lesen", "Alles auf der offenen Seite: Texte, Felder, Auswahllisten, Schalter, Regler, Knöpfe. Ohne Geheimnisfelder.", TrendoMcp.Schema(), _ => BridgePage(run)),
             T("feld_setzen", "Trägt einen Wert in ein Feld, einen Regler oder einen Schalter ein. Ziel ist der Name oder die Beschriftung aus seite_lesen.", TrendoMcp.Schema(("ziel", "string", "Name oder Beschriftung", true), ("wert", "any", "Text, Zahl oder true/false", true)), async a =>
             {
-                var c = BridgeFind(Need(a, "ziel")) ?? throw new ArgumentException("Dieses Element gibt es auf der Seite nicht: " + Need(a, "ziel"));
-                if (await BridgeControlGuard(run, c, $"„{BridgeLabel(c)}“ ausfüllen") is { } refusedField) return refusedField;
+                var c = BridgeZiel(Need(a, "ziel")) ?? throw new ArgumentException("Dieses Element gibt es auf der Seite nicht: " + Need(a, "ziel"));
+                if (BridgeBestaetigt(BridgeVorfrage(run, "feld_setzen", a)) is { } refusedField) return refusedField;
                 var value = a["wert"].AsText() ?? "";
                 switch (c)
                 {
@@ -125,8 +125,8 @@ public partial class MainWindow
             }),
             T("auswaehlen", "Wählt einen Eintrag in einer Auswahlliste, Liste oder einem Reiter.", TrendoMcp.Schema(("ziel", "string", "Name oder Beschriftung", true), ("eintrag", "string", "Text des Eintrags", true)), async a =>
             {
-                var c = BridgeFind(Need(a, "ziel")) as SelectingItemsControl ?? throw new ArgumentException("Hier gibt es keine Auswahl: " + Need(a, "ziel"));
-                if (await BridgeControlGuard(run, c, $"„{BridgeLabel(c)}“ auswählen") is { } refusedChoice) return refusedChoice;
+                var c = BridgeZiel(Need(a, "ziel")) as SelectingItemsControl ?? throw new ArgumentException("Hier gibt es keine Auswahl: " + Need(a, "ziel"));
+                if (BridgeBestaetigt(BridgeVorfrage(run, "auswaehlen", a)) is { } refusedChoice) return refusedChoice;
                 var wanted = Need(a, "eintrag");
                 var item = c.Items.FirstOrDefault(i => ItemText(i).Equals(wanted, StringComparison.OrdinalIgnoreCase));
                 if (item is null) return McpResult.Fail("Diesen Eintrag gibt es nicht. Vorhanden: " + string.Join(", ", c.Items.Select(ItemText).Take(60)));
@@ -135,10 +135,10 @@ public partial class MainWindow
             }),
             T("klicken", "Drückt einen Knopf oder Menüeintrag der offenen Seite. Danach kommt der neue Stand zurück.", TrendoMcp.Schema(("ziel", "string", "Name oder Beschriftung", true)), async a =>
             {
-                var c = BridgeFind(Need(a, "ziel")) ?? throw new ArgumentException("Dieses Element gibt es auf der Seite nicht: " + Need(a, "ziel"));
-                var label = c is Button bt ? ButtonText(bt) : c is MenuItem mi0 ? MenuLabel(mi0) : ""; // T-0800 K1: saubere Beschriftung, sonst greift die Zustimmung nicht
-                if (await BridgeControlGuard(run, c, $"„{label}“ im Programm drücken") is { } refused) return refused;
+                var c = BridgeZiel(Need(a, "ziel")) ?? throw new ArgumentException("Dieses Element gibt es auf der Seite nicht: " + Need(a, "ziel"));
+                if (BridgeBestaetigt(BridgeVorfrage(run, "klicken", a)) is { } refused) return refused;
                 var page = BridgeKey(run); var doc = page is null ? null : ProgramActive(page);
+                var ohneDatei = Programs.TryGetValue(CurrentView, out var offen) && offen.KiDarfSichern && ProgramActive(CurrentView) is { Path: null } nd ? nd : null;
                 if (doc is not null) ClaudeChangeBegin(page!, doc);
                 ClaudeFlash(c);
                 switch (c)
@@ -151,6 +151,7 @@ public partial class MainWindow
                 }
                 await Pump();
                 if (doc is not null) ClaudeChangeAfter(page!, doc);
+                if (ohneDatei?.Path is { } angelegt) run.Angelegt.Add(angelegt); // T-0824m: mit dem Knopf „Speichern“ angelegt, wie beim Werkzeug
                 return BridgeDone(run);
             }),
             S("befehle", "Vollständige Liste eines Programms, unabhängig von der Bedienstufe: Befehle je Gruppe, Vorlagen, Exporte, Werkzeuge.", TrendoMcp.Schema(programArg), a =>
@@ -175,7 +176,7 @@ public partial class MainWindow
                 // T-0821i: nicht mehr NoKi – das heißt seit T-0780 nur „nicht als Schritt der lokalen KI“ (z. B. „Buch“, „Person“ anlegen).
                 if (cmd.NurPerson) return McpResult.Fail($"„{cmd.Label}“ startet nur die Person selbst – Claude führt diesen Befehl nicht aus.");
                 var doc = BridgeOpenDoc(spec);
-                if ((_core.Approvals.Pending().Count > 0 || ClaudeActions.NeedsConsent(cmd.Label, cmd.Name, true)) && !await BridgeConsent(run, $"„{cmd.Label}“ ausführen")) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
+                if (BridgeBestaetigt(BridgeVorfrage(run, "befehl", a)) is { } refusedCmd) return refusedCmd;
                 run.Page = spec.Key; ClaudeChangeBegin(spec.Key, doc);
                 cmd.Run(doc); await Pump();
                 ClaudeChangeAfter(spec.Key, doc);
@@ -248,8 +249,7 @@ public partial class MainWindow
                 var spec = BridgeSpec(run, a); var doc = BridgeOpenDoc(spec);
                 if (spec.KiDarfSichern) // T-0824k: eigene Datei des Laufs ohne Frage, jede andere vorhandene nur mit Ja
                 {
-                    if (doc.Path is { } da && File.Exists(da) && !run.Angelegt.Contains(da) && !await BridgeConsent(run, $"„{Path.GetFileName(da)}“ speichern – die vorhandene Datei wird ersetzt", true)) return McpResult.Fail("Nicht bestätigt: Die vorhandene Datei bleibt, wie sie ist.");
-                    if (ProgramActive(spec.Key) != doc) return McpResult.Fail("Inzwischen ist ein anderes Dokument offen. Es wurde nichts gespeichert.");
+                    if (BridgeBestaetigt(BridgeVorfrage(run, "speichern", a)) is { } refusedSave) return refusedSave;
                     var neu = doc.Path is null || !File.Exists(doc.Path); ProgramSave(spec.Key); if (neu) run.Angelegt.Add(doc.Path!);
                     return new McpResult($"Gespeichert: „{Path.GetFileName(doc.Path)}“ im Ordner „{spec.Folder}“.");
                 }
@@ -277,8 +277,14 @@ public partial class MainWindow
                     try
                     {
                         if (export.WriteAsync is not { } spaeter) return new McpResult(Fertig(export.Write(doc, frei)));
-                        var lauf = spaeter(doc, frei); if (await Task.WhenAny(lauf, Task.Delay(ClaudeExportWarten)) == lauf) return new McpResult(Fertig(await lauf));
-                        _ = Nachreichen(lauf); return new McpResult($"Der Export nach „{Path.GetFileName(frei)}“ läuft noch. Das Ergebnis steht danach in der Meldung des Programms."); // länger darf ein Schritt die Person nicht sperren
+                        var lauf = spaeter(doc, frei);
+                        _bridgeAufruf.Value!.Danach = async () => // T-0824m: gewartet wird nach dem überwachten Schritt, die Person arbeitet inzwischen weiter
+                        {
+                            try { if (await Task.WhenAny(lauf, Task.Delay(ClaudeExportWarten)) == lauf) return new McpResult(Fertig(await lauf)); }
+                            catch (InvalidDataException e) { return McpResult.Fail(e.Message); }
+                            _ = Nachreichen(lauf); return new McpResult($"Der Export nach „{Path.GetFileName(frei)}“ läuft noch. Das Ergebnis steht danach in der Meldung des Programms.");
+                        };
+                        return new McpResult("");
                     }
                     catch (InvalidDataException e) { return McpResult.Fail(e.Message); }
                 }
@@ -336,14 +342,15 @@ public partial class MainWindow
     static readonly HashSet<string> PageTools = ["programm_oeffnen", "seite_lesen", "feld_setzen", "auswaehlen", "klicken", "bild_ansehen"];
 
     /// <summary>Darf Claude dieses Element bedienen? Rechte-Schalter nie. Bei offener Freigabe oder Wirkung nach außen fragt es den Nutzer, damit Claude keine Freigabe selbst erteilt.</summary>
-    async Task<McpResult?> BridgeControlGuard(BridgeRun run, Control c, string what)
+    BridgeFrage BridgeControlGuard(BridgeRun run, Control c, string what)
     {
+        static BridgeFrage Nein(string text) => new(McpResult.Fail(text));
         var name = c.Name ?? "";
-        if (name.StartsWith("claude-", StringComparison.Ordinal) || name.StartsWith("ki-cloud-use-", StringComparison.Ordinal)) return McpResult.Fail("Rechte von Claude ändert nur der Nutzer selbst.");
+        if (name.StartsWith("claude-", StringComparison.Ordinal) || name.StartsWith("ki-cloud-use-", StringComparison.Ordinal)) return Nein("Rechte von Claude ändert nur der Nutzer selbst.");
         // T-0821i (Befund 1): NoKi-Befehle und bei KiNurSicht Speichern/Exporte auch nicht als Knopf, Menüeintrag, Spiegel oder Hauptschritt
-        if (ClaudeNurPerson(CurrentView, c) is { } nurPerson) { _core.Audit.Append(Principal.LocalOwner.Name, "claude.nur-person", $"{CurrentView} {c.Name}"); return McpResult.Fail(nurPerson); }
+        if (ClaudeNurPerson(CurrentView, c) is { } nurPerson) { _core.Audit.Append(Principal.LocalOwner.Name, "claude.nur-person", $"{CurrentView} {c.Name}"); return Nein(nurPerson); }
         // T-0802: gesperrt oder ausgeblendet (auch über eine Elternfläche oder den gespiegelten Knopf) – nicht bedienbar, nichts passiert
-        if (!ClaudeBedienbar(c)) return McpResult.Fail("Dieses Element ist gerade gesperrt oder ausgeblendet – nicht bedienbar.");
+        if (!ClaudeBedienbar(c)) return Nein("Dieses Element ist gerade gesperrt oder ausgeblendet – nicht bedienbar.");
         // T-0814 (Rest b aus T-0813): Knopf öffnet nur die eigene Rückfrage der Seite bzw. macht sich scharf (erst der zweite Klick wirkt) – keine Plattenwirkung,
         // keine eigene Karte. Gefragt wird genau einmal: vor dem Knopf, der wirklich löscht (er steht in der zentralen Liste und fragt immer).
         // T-0814 Korrektur 2 (M1): die Markierung zählt nur für Knöpfe aus der festen Liste ClaudeActions.VorfrageKnoepfe und nur in der passenden Art
@@ -351,7 +358,8 @@ public partial class MainWindow
         var vorfrageKnopf = c is MenuItem { Tag: OsSpiegel vs } ? vs.Knopf : c;
         var vorfrage = PlattenZielVon(vorfrageKnopf) is { Vorfrage: true } vi && ClaudeActions.VorfrageErlaubt(vorfrageKnopf.Name, vi.ZweiKlick);
         // T-0808: Knopf mit Wirkung auf der Platte (zentrale Liste) – immer fragen, mit der Wirkung in Alltagswörtern („Claude möchte … löschen – erlauben?“)
-        var platte = vorfrage ? null : PlatteJetzt(name) // T-0813: Speichern unter / Export über eine vorhandene Datei – nennt Ort und Namen
+        var sechs = Programs.TryGetValue(CurrentView, out var ks) && ks.KiDarfSichern; // T-0824m: dort zählt der Befehl hinter Spiegel, Überlauf-Kopie und Hauptschritt
+        var platte = vorfrage ? null : PlatteJetzt(sechs ? BefehlsKennung(c, name) : name, run) // T-0813: Speichern unter / Export über eine vorhandene Datei – nennt Ort und Namen
             ?? (ClaudeActions.DiskEffectText(name) is not null ? CodeTreeConsentText(name) : null) // T-0810 Korrektur 1 (M1): Dateibaum nennt die tatsächliche Menge
             ?? ClaudeActions.DiskEffectText(name)
             ?? (c is MenuItem { Tag: OsSpiegel sp } ? ClaudeActions.DiskEffectText(sp.Knopf.Name) : null); // T-0808 Korrektur S4: Spiegel im Systemmenü wirkt wie sein Knopf
@@ -359,8 +367,81 @@ public partial class MainWindow
         // T-0808 Korrektur M1: Menüeintrag ohne festen Namen – nicht prüfbar, ob er Dateien ändert, deshalb immer nachfragen
         var unbenannt = platte is null && c is MenuItem && string.IsNullOrEmpty(name); // T-0808 Korrektur M1: nicht prüfbar – immer fragen, allgemeiner Kartentext (H1, Runde 2)
         if (unbenannt) what = $"den Menüeintrag „{BridgeLabel(c)}“ drücken (er hat keine feste Kennung, Trendo kann seine Wirkung nicht prüfen)";
-        if ((_core.Approvals.Pending().Count > 0 || platte is not null || unbenannt || (!vorfrage && ClaudeActions.NeedsConsent(BridgeLabel(c), name, BridgeDoc(run) is not null))) && !await BridgeConsent(run, what, platte is not null)) return McpResult.Fail("Nicht bestätigt: Der Nutzer möchte das nicht.");
-        return null;
+        if ((_core.Approvals.Pending().Count > 0 || platte is not null || unbenannt || (!vorfrage && ClaudeActions.NeedsConsent(BridgeLabel(c), name, BridgeDoc(run) is not null)))) return new(null, what, platte is not null);
+        return default;
+    }
+
+    /// <summary>T-0824m: Ergebnis der Prüfung vor einem Werkzeug: abgelehnt, Frage an die Person (mit Plattenwirkung) oder nichts davon (frei).</summary>
+    readonly record struct BridgeFrage(McpResult? Nein, string? Text = null, bool Platte = false);
+    /// <summary>T-0824m: Was zu genau einem Werkzeugaufruf gehört: die Frage, zu der die Person Ja gesagt hat, das Element dazu und was nach dem überwachten Schritt noch kommt.</summary>
+    sealed class BridgeAufruf { public string? Ja; public Control? Ziel; public Func<Task<McpResult>>? Danach; }
+    readonly AsyncLocal<BridgeAufruf?> _bridgeAufruf = new();
+    /// <summary>T-0824m: &gt; 0, solange eine Zustimmungskarte für ein Werkzeug offen ist. Fokuswechsel der Person zählen dann wie in einem Schritt.</summary>
+    int _kiFrage;
+
+    /// <summary>Das Element auf der Seite. Ein Eintrag, der nach der Karte nicht mehr in der Liste steht (zugeklapptes Menü), bleibt der, zu dem die Person Ja gesagt hat.</summary>
+    Control? BridgeZiel(string target) => BridgeFind(target) ?? _bridgeAufruf.Value?.Ziel;
+
+    /// <summary>T-0824m: Muss die Person vor diesem Werkzeug gefragt werden? Ändert nichts. Läuft vor dem überwachten Schritt (dort wird gefragt) und im Schritt noch einmal.</summary>
+    BridgeFrage BridgeVorfrage(BridgeRun run, string tool, JsonObject a)
+    {
+        switch (tool)
+        {
+            case "feld_setzen" or "auswaehlen" or "klicken" when BridgeZiel(Need(a, "ziel")) is { } c && (tool != "auswaehlen" || c is SelectingItemsControl):
+                var label = c is Button bt ? ButtonText(bt) : c is MenuItem mi ? MenuLabel(mi) : ""; // T-0800 K1: saubere Beschriftung, sonst greift die Zustimmung nicht
+                return BridgeControlGuard(run, c, tool == "klicken" ? $"„{label}“ im Programm drücken" : $"„{BridgeLabel(c)}“ {(tool == "feld_setzen" ? "ausfüllen" : "auswählen")}");
+            case "befehl" when BridgeSpec(run, a).Ribbon.SelectMany(g => g.Cmds).FirstOrDefault(x => x.Name == Need(a, "name") || x.Label.Equals(Need(a, "name"), StringComparison.OrdinalIgnoreCase)) is { NurPerson: false } cmd:
+                return _core.Approvals.Pending().Count > 0 || ClaudeActions.NeedsConsent(cmd.Label, cmd.Name, true) ? new(null, $"„{cmd.Label}“ ausführen") : default;
+            case "speichern" when BridgeSpec(run, a) is { KiDarfSichern: true } spec && ProgramActive(spec.Key) is { } d:
+                return new(null, SpeicherFrage(spec, d, run), true);
+            default: return default;
+        }
+    }
+
+    /// <summary>T-0824m: In den Studios mit <see cref="ProgramSpec.KiDarfSichern"/> fragt jedes Speichern durch Claude (Werkzeug, Knopf, Menü, Plan), wenn eine vorhandene Datei ersetzt würde.
+    /// Ohne Frage: noch keine Datei da, von Claude in diesem Lauf angelegt oder von Trendo selbst für dieses Dokument angelegt (automatisches Speichern).</summary>
+    string? SpeicherFrage(ProgramSpec spec, ProgramDocument d, BridgeRun? run) =>
+        spec.KiDarfSichern && d.Path is { } da && File.Exists(da) && run?.Angelegt.Contains(da) != true && !_progAutoNamed.Contains(d.Id) ? $"„{Path.GetFileName(da)}“ speichern – die vorhandene Datei wird ersetzt" : null;
+
+    /// <summary>Im überwachten Schritt: Gilt das Ja noch? Eine andere Frage als die bestätigte (Ziel, Titel oder Auswahl hat sich geändert) führt zur Ablehnung.</summary>
+    McpResult? BridgeBestaetigt(BridgeFrage f) => f.Nein ?? (f.Text is null || f.Text == _bridgeAufruf.Value?.Ja ? null : McpResult.Fail("Inzwischen hat sich geändert, was betroffen ist. Es wurde nichts ausgeführt."));
+
+    /// <summary>T-0824m: Rückfrage vor dem überwachten Schritt. Was die Person bei offener Karte tut, ist ihre Arbeit und wird nie mit Claudes Schritt zurückgenommen.</summary>
+    async Task<McpResult?> BridgeVorher(BridgeRun run, string tool, JsonObject a)
+    {
+        var f = BridgeVorfrage(run, tool, a); if (f.Nein is not null || f.Text is null) return f.Nein;
+        var ruf = _bridgeAufruf.Value!; if (a["ziel"].AsText() is { Length: > 0 } ziel) ruf.Ziel = BridgeFind(ziel);
+        var seite = CurrentView; var key = ProgramTools.Contains(tool) ? BridgeSpec(run, a).Key : Programs.ContainsKey(seite) ? seite : null; var doc = key is null ? null : ProgramActive(key);
+        var start = FocusMarkOf(FocusManager?.GetFocusedElement() as Control); if (!KiActing && _kiFrage == 0) _kiUserFocus = null; KiWatchFocus(); _kiFrage++; bool ja;
+        try { ja = await BridgeConsent(run, f.Text, f.Platte); }
+        finally { _kiFrage--; var mine = _kiUserFocus; if (!KiActing) _kiUserFocus = null; KiGiveBackFocus(mine, start); }
+        if (!ja) return McpResult.Fail(tool == "speichern" ? "Nicht bestätigt: Die vorhandene Datei bleibt, wie sie ist." : "Nicht bestätigt: Der Nutzer möchte das nicht.");
+        if (_core.Approvals.Halted) return McpResult.Fail("Nicht bestätigt: Der Not-Stopp ist aktiv. " + _core.Approvals.HaltReason);
+        if (key is not null && ProgramActive(key) != doc) return McpResult.Fail("Inzwischen ist ein anderes Dokument offen. Es wurde nichts " + (tool == "speichern" ? "gespeichert." : "ausgeführt."));
+        if (!ProgramTools.Contains(tool) && CurrentView != seite) return McpResult.Fail("Inzwischen ist eine andere Seite offen. Es wurde nichts ausgeführt.");
+        ruf.Ja = f.Text; return null;
+    }
+
+    /// <summary>T-0824m: Was die Person gerade tippt, gehört ihr. Vor Claudes Schritt übernimmt das Programm den Text, danach steht der Fokus wieder im Feld.</summary>
+    async Task BridgeTextDerPerson()
+    {
+        if (FocusManager?.GetFocusedElement() is not TextBox tb || InsideClaude(tb) || !Programs.TryGetValue(CurrentView, out var s) || s.KiLocked.Count == 0 && s.KiCheck is null) return;
+        var mark = FocusMarkOf(tb); await BridgeFlushFields(); KiGiveBackFocus(null, mark);
+    }
+
+    /// <summary>T-0824m: Antworten aus den Studios mit <see cref="ProgramSpec.KiDarfSichern"/> nennen Datei und Ordner, nie den vollen Pfad (Meldung, Status, Texte, Fehler; auch im JSON).</summary>
+    McpResult BridgeOhnePfad(BridgeRun run, McpResult r)
+    {
+        var specs = new[] { BridgeKey(run), CurrentView }.OfType<string>().Distinct().Select(k => Programs.GetValueOrDefault(k)).OfType<ProgramSpec>().Where(s => s.KiDarfSichern).ToList(); if (specs.Count == 0) return r;
+        var orte = specs.SelectMany(s => ProgramDocs(s.Key).Select(d => d.Path is { } p ? Path.GetDirectoryName(Path.GetFullPath(p)) : null).Append(WorkFolder(s.Folder))).Concat([run.Folder, _core.DataRoot, Path.GetTempPath(), Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)]);
+        var t = r.Text;
+        foreach (var o in orte.OfType<string>().Where(o => o.Length > 0).Select(o => Path.TrimEndingDirectorySeparator(Path.GetFullPath(o))).Where(o => Path.GetFileName(o).Length > 0).Distinct().OrderByDescending(o => o.Length).ToList())
+        {
+            static string Json(string x) => System.Text.Json.JsonSerializer.Serialize(x)[1..^1];
+            var kurz = string.Equals(o, Path.TrimEndingDirectorySeparator(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)), StringComparison.OrdinalIgnoreCase) ? "…" : Path.GetFileName(o); // der Benutzername ist kein Ordnername für Claude
+            t = t.Replace(Json(o), Json(kurz), StringComparison.OrdinalIgnoreCase).Replace(o, kurz, StringComparison.OrdinalIgnoreCase);
+        }
+        return t == r.Text ? r : r with { Text = t };
     }
 
     /// <summary>Darf ein Plan aus [[trendo:…]]-Zeilen ohne Klick laufen? Es gelten dieselben Regeln wie für die Werkzeuge.</summary>
@@ -423,7 +504,8 @@ public partial class MainWindow
     /// <summary>T-0813 Korrektur 4 (S1): dieselbe Datei nach echtem Endpfad (Junctions, Kurznamen, „..\“, Groß-/Kleinschreibung unter Windows).</summary>
     internal static bool EdGleicheDatei(string a, string b) => string.Equals(FinalPath(a), FinalPath(b), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
-    internal string? PlatteJetzt(string? name, string? page = null)
+    internal string? PlatteJetzt(string? name, string? page = null) => PlatteJetzt(name, null, page);
+    string? PlatteJetzt(string? name, BridgeRun? run, string? page = null)
     {
         page ??= CurrentView; // T-0813 Korrektur 1 (S2): Plan-Weg übergibt seine Seite
         if (string.IsNullOrEmpty(name)) return null;
@@ -452,6 +534,7 @@ public partial class MainWindow
                 return null;
             }
             if (!Programs.TryGetValue(page, out var spec) || ProgramActive(page) is not { } d) return null;
+            if (n is "prog-save" or "prog-save-now") return SpeicherFrage(spec, d, run); // T-0824m
             if (n == "prog-saveas")
                 return Typed("prog-saveas-path") is { } p ? Ort(ProgramDocument.TargetOf(Path.GetFullPath(ProgramSaveTargetOf(spec, d, p))), "das Dokument", "ersetzt (die alte Fassung wird aufgehoben)") : ClaudeActions.DiskEffectText(n);
             // T-0813 Korrektur 1 (S1): alle Dateien, die der Export wirklich schreibt (z. B. „Titel – Kochbuch.pdf“, OBJ mit .mtl), nicht nur Titel + Endung
@@ -494,14 +577,21 @@ public partial class MainWindow
             try
             {
                 if (await BridgeGuard(run, name, a) is { } refused) return refused; // Rückfragen/Zustimmung vor dem Merken – Eingaben der Person währenddessen zählen nicht als Claudes Schritt
-                McpResult? res = null;
+                McpResult? res = null; var ruf = new BridgeAufruf(); _bridgeAufruf.Value = ruf;
+                if (name != "programme")
+                {
+                    if (KiStepPreReject(BridgeKey(run)) is { } vorab) return McpResult.Fail("Zurückgenommen: " + vorab);
+                    if (await BridgeVorher(run, name, a) is { } nein) return BridgeOhnePfad(run, nein); // T-0824m: gefragt wird vor dem überwachten Schritt
+                    await BridgeTextDerPerson();
+                }
                 // T-0784: „programme“ (nur die Liste lesen) ist auch in Programmen nur mit lokaler KI erlaubt (BridgeLocalOnlyRefusal) – ohne Vorab-Ablehnung, ändert nichts
                 string? why = null;
                 if (name == "programme") res = await body(a); else why = await KiStepGuarded(BridgeKey(run), async () => res = await body(a));
-                return why is not null ? McpResult.Fail("Zurückgenommen: " + why) : res!;
+                if (why is not null) return McpResult.Fail("Zurückgenommen: " + why);
+                return BridgeOhnePfad(run, ruf.Danach is { } danach ? await danach() : res!);
             }
             catch (Exception e) when (e is InvalidOperationException or ArgumentException or IOException or UnauthorizedAccessException or FormatException or KeyNotFoundException or NullReferenceException or IndexOutOfRangeException)
-            { return McpResult.Fail(e.Message); }
+            { return BridgeOhnePfad(run, McpResult.Fail(e.Message)); }
         });
         _core.Audit.Append(Principal.LocalOwner.Name, "claude.werkzeug", name + (result.Error ? " · abgelehnt" : ""));
         return result;
@@ -601,7 +691,7 @@ public partial class MainWindow
         _kiFocusWatch = true;
         AddHandler(GotFocusEvent, (_, e) =>
         {
-            if (KiActing && e.NavigationMethod is Avalonia.Input.NavigationMethod.Pointer or Avalonia.Input.NavigationMethod.Tab or Avalonia.Input.NavigationMethod.Directional
+            if ((KiActing || _kiFrage > 0) && e.NavigationMethod is Avalonia.Input.NavigationMethod.Pointer or Avalonia.Input.NavigationMethod.Tab or Avalonia.Input.NavigationMethod.Directional
                 && e.Source is Control c && OnActivePage(c))
                 _kiUserFocus = FocusMarkOf(c);
         }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);

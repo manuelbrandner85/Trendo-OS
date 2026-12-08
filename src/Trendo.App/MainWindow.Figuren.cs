@@ -47,7 +47,7 @@ public partial class MainWindow
     // ---------------- Figur und Bewegung: Anzeige, Messung und Export nehmen denselben Weg ----------------
 
     static string FgSchluessel(FigurProjekt p) => p.Figur + "|" + p.FigurQuelle + "|" + p.Faktor.ToString("R", CultureInfo.InvariantCulture) + "|" + string.Join(";", p.Rollen.OrderBy(r => r.Key).Select(r => r.Key + "=" + r.Value));
-    static FigurDatei FgBauen(FigurProjekt p, byte[] b, CancellationToken ct = default) => new(b, p.Rollen, (float)p.Faktor, ct, p.FigurQuelle == "mixamo");
+    static FigurDatei FgBauen(FigurProjekt p, byte[] b, CancellationToken ct = default) => new(b, p.Rollen, (float)p.Faktor, ct, p.FigurQuelle == "mixamo") { Offen = p.Figur.Length > 0 && p.FigurQuelle is "" or "offen" };
     public FigurDatei FgFigur(FigurProjekt p)
     {
         var s = FgSchluessel(p); if (_fgFigur is { } c && c.Schluessel == s) return c.F; var f = FgBauen(p, p.Figur.Length == 0 ? FigurPlan.Beispiel : FgBytes(p.Figur));
@@ -128,7 +128,13 @@ public partial class MainWindow
     static readonly (string Id, string Name)[] FgQuellen = [("offen", "Bitte wählen"), ("eigen", "Selbst gemacht"), ("andere", "Andere Quelle, Weitergabe erlaubt"), ("mixamo", "Mixamo, nur im fertigen Spiel")];
     /// <summary>Woher eine eingelesene Bewegung stammt. Das sagt nur die Person; „Mixamo“ sperrt die einzelne Ausgabe.</summary>
     public void FgHerkunft(ProgramDocument d, string wert) { if (NurPersonSperre(FigKey, "Herkunft angeben")) return; FgAendern(d, "Herkunft angegeben", p => FigurPlan.HerkunftSetzen(p, FgPflicht(d, p), wert)); _progMsg[FigKey] = wert == "mixamo" ? "Als Mixamo eingetragen. Einzeln ausgeben geht damit nicht, im fertigen Spiel über „Spiele bauen“ schon." : "Herkunft eingetragen."; }
-    public void FgFigurMixamo(ProgramDocument d) { if (NurPersonSperre(FigKey, "Herkunft angeben")) return; FgAendern(d, "Figur von Mixamo", p => p.FigurQuelle = "mixamo"); _progMsg[FigKey] = FigurDatei.MixamoFigur; }
+    /// <summary>T-0824m: Woher die eingelesene Figur stammt, gefragt wie bei Bewegungen. Ohne Angabe gibt Trendo die Figur nicht aus.</summary>
+    public void FgFigurHerkunft(ProgramDocument d, string wert)
+    {
+        if (NurPersonSperre(FigKey, "Herkunft angeben")) return; FgAendern(d, "Herkunft der Figur angegeben", p => { if (wert != "mixamo" && (p.FigurQuelle == "mixamo" || FgFigur(p).Mixamo)) throw new InvalidOperationException("Diese Figur ist als Mixamo eingetragen. Das bleibt so. Eine falsche Wahl nimmst du mit „Rückgängig“ zurück."); p.FigurQuelle = wert; });
+        _progMsg[FigKey] = wert == "mixamo" ? FigurDatei.MixamoFigur : wert == "offen" ? FigurDatei.FigurOffen : "Herkunft eingetragen.";
+    }
+    public void FgFigurMixamo(ProgramDocument d) => FgFigurHerkunft(d, "mixamo");
     public void FgWeg(ProgramDocument d) { FgAendern(d, "Bewegung gelöscht", p => { var b = FgPflicht(d, p); p.Bewegungen.Remove(b); p.Ablauf.RemoveAll(t => t.Bewegung == b.Id); }); _fgSel.Remove(d.Id); }
     /// <summary>Macht aus einer gerechneten oder eingelesenen Bewegung eine eigene. Das Original bleibt.</summary>
     public void FgUmwandeln(ProgramDocument d)
@@ -183,7 +189,7 @@ public partial class MainWindow
     Func<string> FgFigurLesen(ProgramDocument d, string datei, CancellationToken ct)
     {
         var (b, e, mix) = FgLesen(datei, FgFigurEnd, ct); var name = Path.GetFileNameWithoutExtension(datei); var neu = new FigurProjekt { FigurQuelle = mix ? "mixamo" : "" }; var f = FgBauen(neu, b, ct); var tex = DdTexturen(f.D, f.D.Stoffe.Select(x => x.Bild)); ct.ThrowIfCancellationRequested(); var n = DdAblegen(b, e);
-        return () => { FgAendern(d, "Figur eingelesen", p => (p.Figur, p.FigurName, p.Herkunft, p.FigurQuelle, p.Faktor, p.Rollen) = (n, name.Length > 80 ? name[..80] : name, f.Herkunft.Length > 500 ? f.Herkunft[..500] : f.Herkunft, neu.FigurQuelle, 0, [])); _fgFigur = (FgSchluessel(FgProjekt(d)), f, tex); _fgAblauf.Clear(); FgSetMode(d, 0); return (f.S.Brauchbar ? $"„{name}“ eingelesen. Deine Bewegungen gelten jetzt für diese Figur." : "Figur eingelesen. Ordne die fehlenden Gelenke von Hand zu.") + (f.Mixamo ? " Sie stammt von Mixamo und lässt sich nur im fertigen Spiel weitergeben." : FgMixHinweis); };
+        return () => { if (neu.FigurQuelle.Length == 0) neu.FigurQuelle = f.Mixamo ? "mixamo" : FgProjekt(d) is var da && da.Figur == n && da.FigurQuelle.Length > 0 ? da.FigurQuelle : "offen"; /* dieselbe Datei noch einmal: Angabe bleibt */ FgAendern(d, "Figur eingelesen", p => (p.Figur, p.FigurName, p.Herkunft, p.FigurQuelle, p.Faktor, p.Rollen) = (n, name.Length > 80 ? name[..80] : name, f.Herkunft.Length > 500 ? f.Herkunft[..500] : f.Herkunft, neu.FigurQuelle, 0, [])); f.Offen = neu.FigurQuelle == "offen"; if (neu.FigurQuelle == "mixamo" == f.Mixamo) _fgFigur = (FgSchluessel(FgProjekt(d)), f, tex); _fgAblauf.Clear(); FgSetMode(d, 0); return (f.S.Brauchbar ? $"„{name}“ eingelesen. Deine Bewegungen gelten jetzt für diese Figur." : "Figur eingelesen. Ordne die fehlenden Gelenke von Hand zu.") + (neu.FigurQuelle == "mixamo" ? " Sie stammt von Mixamo und lässt sich nur im fertigen Spiel weitergeben." : (neu.FigurQuelle == "offen" ? " Wähl noch, woher die Figur stammt." : "") + FgMixHinweis); };
     }
     Func<string> FgBewegungLesen(ProgramDocument d, string datei, CancellationToken ct)
     {
@@ -219,7 +225,7 @@ public partial class MainWindow
     /// <summary>Liest jetzt, was zu sehen ist, und schreibt später im Hintergrund. Ein Bild ist nur eine Haltung, die .blend-Datei enthält alle Bewegungen und damit dieselbe Sperre wie die GLB.</summary>
     Func<string, JsonObject> FgSzene(ProgramDocument d, bool bild)
     {
-        var p = FgProjekt(d); var f = FgFigur(p); if (f.Mixamo) f.Glb([], true); var b = FgWahl(d, p); var st = p.Bewegungen.Count == 0 ? [] : FgStuehle(p, f, b); Vector3 w = default; var po = new Pose(); if (bild && f.S.Brauchbar && p.Bewegungen.Count > 0) po = FgRechnen(p, f, b).Bei((float)_fgZeit.GetValueOrDefault(d.Id), out w); var dreh = _fgKam.GetValueOrDefault(d.Id, (.55f, .12f, 1)).Dreh;
+        var p = FgProjekt(d); var f = FgFigur(p); if (f.Mixamo || f.Offen) f.Glb([], true); var b = FgWahl(d, p); var st = p.Bewegungen.Count == 0 ? [] : FgStuehle(p, f, b); Vector3 w = default; var po = new Pose(); if (bild && f.S.Brauchbar && p.Bewegungen.Count > 0) po = FgRechnen(p, f, b).Bei((float)_fgZeit.GetValueOrDefault(d.Id), out w); var dreh = _fgKam.GetValueOrDefault(d.Id, (.55f, .12f, 1)).Dreh;
         return o =>
         {
         var glb = Path.Combine(o, "figur.glb"); File.WriteAllBytes(glb, bild && f.S.Brauchbar ? f.Glb([new() { Name = "Haltung", Bilder = [po, po], Weg = [default, default] }], true) : f.Glb(f.S.Brauchbar ? FigurPlan.Alle(p, f.S, FgBytes) : [], p.AmPlatz));
@@ -280,8 +286,8 @@ public partial class MainWindow
         ],
         MainStep = d => { var p = FgProjekt(d); return p.Bewegungen.Count == 0 ? "fg-neu" : FgModeOf(d) switch { 0 => "fg-v-2", 1 => FgWahl(d, p) is { Art: not "schluessel" } ? "fg-eigene" : "fg-v-2", 2 => "fg-v-3", _ => "fg-rechnen" }; },
         PrimaryExport = "glb", SimpleExports = 2, SimplePrefer = ["fg-neu", "fg-eigene", "fg-figur", "fg-motion"],
-        Exports = [FgExport("glb", "GLB mit Bewegungen", ".glb"), FgExport("unreal", "Für Unreal", ".zip"), FgExport("godot", "Für Godot 4", ".zip"), new("blend", "Für Blender (.blend)", ".blend", (d, f) => Task.Run(() => FgBlendExport(d, f)).GetAwaiter().GetResult()) { WriteAsync = FgBlendExport }, new("bild", "Bild aus Blender (PNG)", ".png", FgFotoExport)],
-        KiActions = [FgKi], KiCheck = FgKiCheck, KiView = FgKiView, KiNurSicht = true, KiDarfSichern = true, KiLocked = ["name", "figur", "figurName", "herkunft", "figurQuelle", "faktor", "rollen", "bewegungen", "ablauf", "amPlatz"],
+        Exports = SkEigeneNamen([FgExport("glb", "GLB mit Bewegungen", ".glb"), FgExport("unreal", "Für Unreal", ".zip"), FgExport("godot", "Für Godot 4", ".zip"), new("blend", "Für Blender (.blend)", ".blend", (d, f) => Task.Run(() => FgBlendExport(d, f)).GetAwaiter().GetResult()) { WriteAsync = FgBlendExport }, new("bild", "Bild aus Blender (PNG)", ".png", FgFotoExport)], (_, _) => null),
+        KiActions = [FgKi], KiCheck = KiOderClaude(FgKiCheck, FgClaudeCheck), KiView = FgKiView, KiNurSicht = true, KiDarfSichern = true, KiLocked = ["figur", "figurName", "figurQuelle"],
         KiHint = "Mit „bewegung.anlegen“ fügst du GENAU EINE Bewegung hinzu. art ist eine von: " + string.Join(", ", Bewegungen.Arten.Select(a => string.Create(CultureInfo.InvariantCulture, $"{a.Id} ({a.Wert} {a.Von:0.##} bis {a.Bis:0.##} {a.Einheit})"))) + ". wert ist optional, nur die Zahl. Das ist der einzige Schritt: kein „dokument.setzen“ davor oder danach, alle übrigen Werte setzt Trendo selbst. Vorhandenes änderst du nicht.",
         Menus = d => [new("Bild", [new("fg-key-f5", "Bild rechnen", () => ProgramRun(FigKey, () => _ = FgBildRechnen(d)), "F5")])],
         FirstStep = new("Figur gehen lassen", "Beginne mit einer gehenden Figur. Tempo und Haltung änderst du danach, deine eigene Figur lädst du über „Einlesen“.", d => FgNeu(d, "gehen"), d => FgProjekt(d).Bewegungen.Count == 0) { Befehl = "fg-neu" }, FirstStepStreifen = true,
@@ -303,7 +309,8 @@ public partial class MainWindow
 
     Control FgFigurView(ProgramDocument d, FigurProjekt p, FigurDatei f)
     {
-        var l = new StackPanel { Name = "fg-figurteil", Spacing = 4 }; l.Children.Add(new WrapPanel { Children = { GeldKnopf("fg-b-figur", "Figur einlesen …", () => _ = FgDateiWaehlen(d, true), "GLB, FBX oder DAE"), p.Figur.Length > 0 ? GeldKnopf("fg-b-beispiel", "Beispielfigur verwenden", () => ProgramRun(FigKey, () => FgEinstellung(d, "beispiel", ""))) : new Control(), p.Figur.Length > 0 && !f.Mixamo ? GeldKnopf("fg-b-mixamo", "Figur ist von Mixamo", () => ProgramRun(FigKey, () => FgFigurMixamo(d)), "Sperrt die einzelne Ausgabe. Nötig, wenn die Gelenke umbenannt wurden.") : new Control() } });
+        var l = new StackPanel { Name = "fg-figurteil", Spacing = 4 }; l.Children.Add(new WrapPanel { Children = { GeldKnopf("fg-b-figur", "Figur einlesen …", () => _ = FgDateiWaehlen(d, true), "GLB, FBX oder DAE"), p.Figur.Length > 0 ? GeldKnopf("fg-b-beispiel", "Beispielfigur verwenden", () => ProgramRun(FigKey, () => FgEinstellung(d, "beispiel", ""))) : new Control() } });
+        if (p.Figur.Length > 0) l.Children.Add(HbWahl("fg-figurquelle", "Woher stammt diese Figur?", [.. FgQuellen.Select(x => x.Name)], Math.Max(0, Array.FindIndex(FgQuellen, x => x.Id == (f.Mixamo ? "mixamo" : p.FigurQuelle))), i => ProgramRun(FigKey, () => FgFigurHerkunft(d, FgQuellen[i].Id)), 260));
         l.Children.Add(H("Prüfung", Schrift.Zwischentitel)); foreach (var q in f.Pruefen()) l.Children.Add(GtZeile("fg-p-" + q.Was, q.Was + ": " + q.Text, q.Gut)); l.Children.Add(FgF("fg-hoehe", "Größe in m", MtText(Math.Round(f.Hoehe * f.S.Faktor, 3)), v => FgEinstellung(d, "hoehe", v), 110));
         l.Children.Add(H("Gelenke zuordnen", Schrift.Zwischentitel)); var ro = Enum.GetValues<Rolle>(); var r = Enum.Parse<Rolle>(_fgRolle); string[] namen = ["Automatisch", .. f.S.Namen.Distinct()]; l.Children.Add(HbWahl("fg-rolle", "Körperteil", [.. ro.Select(x => FigurKern.Info(x).Name)], (int)r, i => { _fgRolle = ro[i].ToString(); Show(FigKey); }, 220)); l.Children.Add(HbWahl("fg-knochen", "Gelenk in der Datei", namen, Math.Max(0, Array.IndexOf(namen, p.Rollen.GetValueOrDefault(_fgRolle) ?? "Automatisch")), i => ProgramRun(FigKey, () => FgEinstellung(d, "gelenk", i == 0 ? "" : namen[i])), 220));
         l.Children.Add(P(f.S.Von[(int)r] is { Length: > 0 } v ? "Erkannt: " + string.Join(", ", v.Select(i => f.S.Namen[i])) : "Nicht erkannt.", Muted)); var re = new StackPanel { Spacing = Raster.A8 }; re.Children.Add(FgHaken("fg-skelett", "Skelett zeigen", _fgSkelett, x => _fgSkelett = x)); re.Children.Add(FgRahmen(FgAnsicht(d, f, null, default, [], null))); re.Children.Add(P("Ziehen dreht die Ansicht. Schnelle Vorschau, kein fotoreales Bild.", Muted)); return GtZweiSpalten("fg", l, re, 400);

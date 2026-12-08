@@ -68,7 +68,7 @@ public sealed partial class MainWindow : Window
     private int _studioRebuild;
 
     public TrendoCore Core => _core;
-    public string CurrentView { get; private set; } = "";
+    public string CurrentView { get; private set { field = value; SkSeiteWeg(); } } = "";
     public DependencyManager Deps => _deps;
 
     public MainWindow() : this(new AppOptions(null, null, 0)) { }

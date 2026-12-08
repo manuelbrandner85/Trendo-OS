@@ -21,7 +21,7 @@ public sealed class FpBewegung { public string Id { get; set; } = ""; public str
 public sealed class FpTeil { public string Bewegung { get; set; } = ""; public double Sek { get; set; } = 2; public double Blende { get; set; } = .4; }
 public sealed class FigurProjekt
 {
-    public string Name { get; set; } = "Neue Figur"; public string Figur { get; set; } = ""; public string FigurName { get; set; } = ""; public string Herkunft { get; set; } = ""; /// <summary>„mixamo“, wenn die Originaldatei oder die Person das sagt.</summary>
+    public string Name { get; set; } = "Neue Figur"; public string Figur { get; set; } = ""; public string FigurName { get; set; } = ""; public string Herkunft { get; set; } = ""; /// <summary>Wie bei Bewegungen: offen, eigen, andere oder mixamo; leer bei der Beispielfigur. „mixamo“ setzt auch Trendo, wenn die Originaldatei es nennt.</summary>
     public string FigurQuelle { get; set; } = ""; public double Faktor { get; set; } public Dictionary<string, string> Rollen { get; set; } = [];
     public List<FpBewegung> Bewegungen { get; set; } = []; public List<FpTeil> Ablauf { get; set; } = []; public bool AmPlatz { get; set; }
 }
@@ -45,7 +45,7 @@ public static class FigurPlan
     public static string? Problem(FigurProjekt p)
     {
         static bool In(double v, double a, double b) => double.IsFinite(v) && v >= a && v <= b; static bool Datei(string s) => s.Length == 0 || s.Length <= 80 && s == Path.GetFileName(s) && !s.Contains("..");
-        if (p.Name is null || p.Name.Trim().Length is 0 or > 60) return "Der Name braucht 1 bis 60 Zeichen."; if (p.Herkunft is null || p.Herkunft.Length > 500 || p.FigurName is null || p.FigurName.Length > 120) return "Herkunft oder Figurname ist zu lang."; if (p.Figur is null || !Datei(p.Figur)) return "Der Dateiname der Figur ist ungültig."; if (p.FigurQuelle is not ("" or "mixamo")) return "Die Herkunft der Figur ist ungültig.";
+        if (p.Name is null || p.Name.Trim().Length is 0 or > 60) return "Der Name braucht 1 bis 60 Zeichen."; if (p.Herkunft is null || p.Herkunft.Length > 500 || p.FigurName is null || p.FigurName.Length > 120) return "Herkunft oder Figurname ist zu lang."; if (p.Figur is null || !Datei(p.Figur)) return "Der Dateiname der Figur ist ungültig."; if (p.FigurQuelle is not ("" or "offen" or "eigen" or "andere" or "mixamo")) return "Die Herkunft der Figur ist ungültig.";
         if (p.Faktor != 0 && !In(p.Faktor, 1e-5, 1000)) return "Der Maßstab ist ungültig."; if (p.Rollen.Count > FigurKern.Rollen || p.Rollen.Any(r => !Enum.TryParse<Rolle>(r.Key, out _) || r.Value is null || r.Value.Length > 200)) return "Die Zuordnung der Gelenke ist ungültig.";
         if (p.Bewegungen.Count > MaxBewegungen) return $"Mehr als {MaxBewegungen} Bewegungen gehen nicht."; if (p.Ablauf.Count > MaxTeile) return $"Mehr als {MaxTeile} Teile im Ablauf gehen nicht."; if (p.Bewegungen.Any(b => !DokumentIds.Gueltig(b.Id)) || p.Bewegungen.Select(b => b.Id).Distinct().Count() != p.Bewegungen.Count) return "Eine Bewegung hat eine ungültige Kennung.";
         foreach (var b in p.Bewegungen)

@@ -66,7 +66,8 @@ public class T0823k_Reno
         for (var i = 0; i < 400; i++)
         {
             var a = Renovieren.Neu("boden"); a.L = laengen[z.Next(laengen.Length)]; a.Versatz = z.Next(2) == 0 ? 40 : 30; double l = z.Next(2300, 12000) / 10.0, b = z.Next(1000, 8000) / 10.0; var was = $"{l} × {b}, Diele {a.L}, Versatz {a.Versatz}";
-            var t = Stopwatch.GetTimestamp(); var v = Renovieren.Verlegeplan(Raum(l, b), a)!; zeiten.Add(Stopwatch.GetElapsedTime(t).TotalMilliseconds); var alt = Vorher(l - 2, (int)Math.Ceiling((b - 2) / a.B - 1e-9), a.L, Math.Min(a.Versatz, a.L / 3));
+            RenoVerlegung v = null!; var zeit = double.MaxValue; for (var lauf = 0; lauf < 5; lauf++) { var t = Stopwatch.GetTimestamp(); v = Renovieren.Verlegeplan(Raum(l, b), a)!; zeit = Math.Min(zeit, Stopwatch.GetElapsedTime(t).TotalMilliseconds); } zeiten.Add(zeit); // T-0824m: kürzester von fünf Läufen misst die Rechnung, nicht die Auslastung des PCs; Verlegeplan merkt sich nichts
+            var alt = Vorher(l - 2, (int)Math.Ceiling((b - 2) / a.B - 1e-9), a.L, Math.Min(a.Versatz, a.L / 3));
             Assert.True(v.Stueck <= alt, $"{was}: {v.Stueck} statt {alt}"); if (v.Stueck < alt) besser++; Assert.Equal(v.Teile, Renovieren.Verlegeplan(Raum(l, b), a)!.Teile);
             if (v.Angaben.Any(x => x.Contains("nicht ganz einhalten")) || v.Teile.Any(q => q.B < Math.Min(40, a.L / 4) - 1e-6)) continue; // Ausnahmefall: unverändert wie vorher
             Nachgezaehlt(v, a, was); Assert.True(Renovieren.KleinsterVersatz(v) >= Math.Min(a.Versatz, a.L / 3) - 0.001, was);

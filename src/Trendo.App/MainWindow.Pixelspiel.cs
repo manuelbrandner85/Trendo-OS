@@ -317,8 +317,8 @@ public partial class MainWindow
             }) { Targets = (_, f) => [f, Path.ChangeExtension(f, ".json")] },
         ],
         SimpleExports = 2, SimplePrefer = ["pg-spielen", "pg-regel", "pg-bild", "pg-level"],
-        KiActions = [PgKiRegel], KiCheck = PgKiCheck, KiView = PgKiView, KiNurSicht = true, KiDarfSichern = true, ToolsVisible = d => PgS(d).Modus <= 1, // eine Arbeitsdatei in Claudes Ordner trüge fremde Namen mit
-        KiLocked = ["v", "kennung", "name", "ansicht", "farben", "bilder", "kacheln", "arten", "regeln", "level", "spieler", "ton"],
+        KiActions = [PgKiRegel], KiCheck = KiOderClaude(PgKiCheck, PgClaudeCheck), KiView = PgKiView, KiNurSicht = true, KiDarfSichern = true, ToolsVisible = d => PgS(d).Modus <= 1, // eine Arbeitsdatei in Claudes Ordner trüge fremde Namen mit
+        KiLocked = ["kennung"],
         KiHint = "Mit „regel.anlegen“ fügst du GENAU EINE Regel hinzu: wenn (Auslöser) und dann (Folge), dazu figur, zahl, folge_figur, folge_zahl oder text, wenn sie gebraucht werden. "
                + "Beispiel: wenn=beruehrt, figur=Münze, dann=punkte, folge_zahl=10. Nimm nur Figuren aus „figuren“. Bilder und Karten malt die Person. „regel.anlegen“ ist der einzige Schritt.",
         Menus = d => [new("Spiel", [new("pg-key-spielen", "Spielen", () => ProgramRun(PixelKey, () => PgSpielen(d)), "F5"), new("pg-key-hier", "Ab diesem Level spielen", () => ProgramRun(PixelKey, () => PgAbHier(d)), "Umschalt+F5")])],
@@ -524,7 +524,7 @@ public partial class MainWindow
             var gr = PixelSpiel.Groessen.Select(x => ($"{x}", $"{x}")).ToList();
             sp.Children.Add(new WrapPanel { Children = { PgWahl("pg-ein-w", "Breite je Einzelbild", gr, $"{e.W}", w => v.Einlesen = v.Einlesen!.Value with { W = int.Parse(w) }), PgWahl("pg-ein-h", "Höhe je Einzelbild", gr, $"{e.H}", w => v.Einlesen = v.Einlesen!.Value with { H = int.Parse(w) }) } });
         }
-        var t = new TextBox { Name = "pg-ein-herkunft", Text = e.Herkunft, Width = 420, MaxLength = 200, PlaceholderText = "z. B. selbst gezeichnet", HorizontalAlignment = HorizontalAlignment.Left }; AutomationProperties.SetName(t, "Herkunft und Lizenz"); t.TextChanged += (_, _) => { if (v.Einlesen is { } x) v.Einlesen = x with { Herkunft = t.Text ?? "" }; };
+        var t = new TextBox { Name = "pg-ein-herkunft", Text = e.Herkunft, Width = 420, MaxLength = 200, PlaceholderText = "z. B. selbst gezeichnet", HorizontalAlignment = HorizontalAlignment.Left }; AutomationProperties.SetName(t, "Herkunft und Lizenz"); t.TextChanged += (_, _) => { if (v.Einlesen is not { } x || (t.Text ?? "") == x.Herkunft) return; if (NurPersonSperre(PixelKey, "Herkunft angeben")) t.Text = x.Herkunft; else v.Einlesen = x with { Herkunft = t.Text ?? "" }; };
         sp.Children.Add(GeldBeschriftet("Herkunft und Lizenz (steht später in jedem Export)", t)); var ja = PgKnopf("pg-ein-ja", "Übernehmen", () => PgEinlesenFertig(d)); ja.Classes.Add("haupt");
         sp.Children.Add(new WrapPanel { Children = { ja, PgKnopf("pg-ein-nein", "Abbrechen", () => v.Einlesen = null) } }); return PgKarte(sp, 0);
     }

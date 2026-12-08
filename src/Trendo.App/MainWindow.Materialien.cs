@@ -209,12 +209,12 @@ public partial class MainWindow
         ],
         MainStep = d => { var p = MtProjekt(d); return p.Quelle == "ebenen" && p.Ebenen.Count == 0 ? "mt-neu" : MtModeOf(d) == 3 ? "mt-rechnen" : "mt-v-3"; },
         PrimaryExport = "png", SimpleExports = 2, SimplePrefer = ["mt-neu", "mt-foto", "mt-rechnen", "mt-v-2"],
-        Exports =
+        Exports = SkEigeneNamen(
         [
             MtExport("png", "Alle Karten (PNG im ZIP)", ".zip", MaterialAusgabe.PngSatz), MtExport("glb", "GLB mit Material", ".glb", MaterialAusgabe.Glb), MtExport("unreal", "Für Unreal (ORM, DirectX)", ".zip", MaterialAusgabe.Unreal), MtExport("godot", "Für Godot 4", ".zip", MaterialAusgabe.Godot),
             new("blend", "Für Blender (.blend)", ".blend", (d, f) => Task.Run(() => MtBlendExport(d, f)).GetAwaiter().GetResult()) { WriteAsync = MtBlendExport }, new("bild", "Fotoreales Bild (PNG)", ".png", MtFotoExport),
-        ],
-        KiActions = [MtKi], KiCheck = MtKiCheck, KiView = MtKiView, KiNurSicht = true, KiDarfSichern = true, KiLocked = ["name", "cm", "saat", "px", "quelle", "ebenen", "foto", "bilder", "reliefMm", "herkunft", "vorschau", "modell", "modellCm"],
+        ], (_, _) => null),
+        KiActions = [MtKi], KiCheck = KiOderClaude(MtKiCheck, MtClaudeCheck), KiView = MtKiView, KiNurSicht = true, KiDarfSichern = true, KiLocked = ["bilder", "herkunft", "modell"],
         KiHint = "Mit „schicht.anlegen“ fügst du GENAU EINE Schicht hinzu. art ist eine von: " + string.Join(", ", MaterialKern.Arten.Select(a => $"{a.Id} ({a.Name})")) + ". farbe ist optional und immer #RRGGBB. Das ist der einzige Schritt: kein „dokument.setzen“ davor oder danach, alle übrigen Werte setzt Trendo selbst. Vorhandenes änderst du nicht.",
         Menus = d => [new("Fotoreal", [new("mt-key-f5", "Fotoreal rechnen", () => ProgramRun(MatKey, () => _ = MtFotoreal(d)), "F5")])],
         FirstStep = new("Ziegelschicht anlegen", "Beginne mit Ziegeln, ändere sie oder wähl links eine andere Grundschicht. Ein Foto geht auch.", d => MtNeu(d, MaterialKern.IstGrund(_mtNeu) ? null : "ziegel"), d => { var p = MtProjekt(d); return p.Quelle == "ebenen" && p.Ebenen.Count == 0; }) { Befehl = "mt-neu" }, FirstStepStreifen = true,

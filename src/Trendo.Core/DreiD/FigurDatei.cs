@@ -68,11 +68,14 @@ public sealed class FigurDatei
         l.Add(("Lizenz", Mixamo ? false : Herkunft.Length > 0 ? true : null, Mixamo ? "Mixamo-Figur: Sie darf nur im fertigen Spiel weitergegeben werden. Der Export ist hier gesperrt, nutze „Spiele bauen“." : Herkunft.Length > 0 ? Herkunft : "In der Datei steht keine Lizenz. Kläre sie, bevor du die Figur weitergibst.")); return l;
     }
 
+    /// <summary>T-0824m: Die Person hat noch nicht gesagt, woher die eingelesene Figur stammt.</summary>
+    public bool Offen { get; set; }
+    public const string FigurOffen = "Die Figur ist eingelesen. Wähl unter „Figur“ zuerst, woher sie stammt.";
     public const string MixamoFigur = "Mixamo-Figuren darf Trendo nicht einzeln ausgeben. Nutze sie im fertigen Spiel über „Spiele bauen“.";
     /// <summary>GLB mit allen Bewegungen. Mixamo-Bewegungen und solche ohne Angabe der Herkunft sind gesperrt. Vorwärtsweg liegt auf dem Wurzelgelenk, sonst auf dem Becken.</summary>
     public byte[] Glb(IReadOnlyList<Ablauf> ab, bool amPlatz, bool alteBehalten = false, bool godot = false)
     {
-        if (Mixamo) throw new InvalidOperationException(MixamoFigur); for (var i = 0; i < ab.Count; i++) if (ab[i].Quelle.Length > 0) throw new InvalidOperationException(ab[i].Quelle == "mixamo" ? $"Bewegung {i + 1} in der Liste stammt von Mixamo. Solche Bewegungen darf Trendo nicht einzeln ausgeben. Lösch sie hier für die Ausgabe und nutze sie im fertigen Spiel über „Spiele bauen“." : $"Bewegung {i + 1} in der Liste ist eingelesen. Wähl unter „Bewegung“ zuerst, woher sie stammt."); if (ab.Count > 0 && !S.Brauchbar) throw new InvalidOperationException("Der Figur fehlen Gelenke: " + string.Join(", ", S.Fehlt) + ".");
+        if (Mixamo) throw new InvalidOperationException(MixamoFigur); if (Offen) throw new InvalidOperationException(FigurOffen); for (var i = 0; i < ab.Count; i++) if (ab[i].Quelle.Length > 0) throw new InvalidOperationException(ab[i].Quelle == "mixamo" ? $"Bewegung {i + 1} in der Liste stammt von Mixamo. Solche Bewegungen darf Trendo nicht einzeln ausgeben. Lösch sie hier für die Ausgabe und nutze sie im fertigen Spiel über „Spiele bauen“." : $"Bewegung {i + 1} in der Liste ist eingelesen. Wähl unter „Bewegung“ zuerst, woher sie stammt."); if (ab.Count > 0 && !S.Brauchbar) throw new InvalidOperationException("Der Figur fehlen Gelenke: " + string.Join(", ", S.Fehlt) + ".");
         var neu = new List<(string, float[], List<(int, string, float[])>)>(); var namen = new HashSet<string>(); foreach (var a in ab)
         {
             var n = a.Bilder.Count; var la = new (Vector3 T, Quaternion R)[n][]; Parallel.For(0, n, i => la[i] = Lage(a.Bilder[i], amPlatz || a.Weg.Count != n ? default : a.Weg[i])); var kv = new List<(int, string, float[])>(); foreach (var k in G)

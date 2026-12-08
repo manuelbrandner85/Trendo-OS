@@ -247,14 +247,14 @@ public partial class MainWindow
             ("Ansicht", [.. MoModes.Take(3).Select((n, i) => new ProgramCmd("mo-v-" + i, n, d => MoS(d).Modus = i) { NoKi = true })]),
         ],
         MainStep = d => { var w = MoWerk(d); var m = w.Mods; return w.Spiel.Daten is null ? "mo-spiel-nehmen" : m.Count == 0 ? "mo-neu" : m.Any(x => x.Eintraege.Count > 0) ? MoS(d).Modus == 3 ? "mo-v-0" : "mo-spielen" : m.Any(x => x.Arbeit != "") ? "mo-holen" : "mo-kopie"; },
-        Exports =
+        Exports = SkEigeneNamen(
         [
             new("paket", "Mod als Paket", ModPaket.Endung, (d, f) => { var w = MoWerk(d); var b = ModPaket.Schreibe(w.Spiel, MoMuss(d, w)); return RzAtomic(f, t => File.WriteAllBytes(t, b)); }),
             new("zip", "Spiel mit Mods (ZIP)", ".zip", (d, f) => { var b = MoSpielZip(MoWerk(d)); return RzAtomic(f, t => File.WriteAllBytes(t, b)); }),
             new("html", "Pixel-Spiel mit Mods (HTML)", ".html", (d, f) => { var h = MoHtml(MoWerk(d)); return RzAtomic(f, t => File.WriteAllText(t, h, new System.Text.UTF8Encoding(false))); }),
-        ],
+        ], (d, n) => n == "paket" ? SkStueck("Mod ", MoMuss(d, MoWerk(d)).Id, MoWerk(d).Mods.Select(m => (m.Id, m.Name))) : null),
         SimpleExports = 2, SimplePrefer = ["mo-spiel-nehmen", "mo-spielen", "mo-neu", "mo-kopie", "mo-holen"],
-        KiActions = [MoKiWert], KiCheck = MoKiCheck, KiView = MoKiView, KiNurSicht = true, KiDarfSichern = true, KiLocked = ["v", "spiel", "mods", "vorrang"],
+        KiActions = [MoKiWert], KiCheck = KiOderClaude(MoKiCheck, MoClaudeCheck), KiView = MoKiView, KiNurSicht = true, KiDarfSichern = true,
         KiHint = "Mit „mod.wert“ änderst du GENAU EINEN Wert im gewählten Mod: ziel (Name aus „werte“ oder „figuren“) und zahl. Bei Figuren dazu feld=tempo oder feld=leben. Beispiel: ziel=Leben der Spielfigur, zahl=5. Das Originalspiel bleibt. „mod.wert“ ist der einzige Schritt.",
         Menus = d => [new("Spiel", [new("mo-key-spielen", "Mit Mods spielen", () => ProgramRun(ModsKey, () => MoSpielen(d)), "F5")])],
         FirstStep = new("Mit Mods spielen", "Spiel einmal mit den eingeschalteten Mods.", MoSpielen, d => !MoS(d).Geprueft && MoS(d).Modus != 3 && MoWerk(d).Mods.Any(m => m.Eintraege.Count > 0)) { Befehl = "mo-spielen" }, FirstStepStreifen = true,
@@ -440,8 +440,8 @@ public partial class MainWindow
     Control MoPngView(ProgramDocument d, (string Ziel, string Name, byte[] Png, string Quelle, string Lizenz) q)
     {
         var v = MoS(d); var (b, h) = PixelImport.PngMasse(q.Png); var sp = new StackPanel { Name = "mo-einlesen", Spacing = Raster.A8, Margin = new Thickness(Raster.A8) }; sp.Children.Add(H($"Bild „{q.Name}“ in den Mod übernehmen", Schrift.Zwischentitel)); sp.Children.Add(P($"{b} × {h} Bildpunkte. Es ersetzt das gewählte Bild nur im Mod.", Text));
-        TextBox T(string name, string label, string wert, Action<string> setzen) { var t = new TextBox { Name = name, Text = wert, Width = 420, MaxLength = 200, PlaceholderText = label, HorizontalAlignment = HorizontalAlignment.Left }; AutomationProperties.SetName(t, label); t.TextChanged += (_, _) => setzen(t.Text ?? ""); return t; }
-        sp.Children.Add(GeldBeschriftet("Quelle", T("mo-ein-quelle", "z. B. selbst gemacht", q.Quelle, x => v.Png = v.Png is { } p ? p with { Quelle = x } : null))); sp.Children.Add(GeldBeschriftet("Lizenz", T("mo-ein-lizenz", "z. B. eigene Rechte oder CC0", q.Lizenz, x => v.Png = v.Png is { } p ? p with { Lizenz = x } : null)));
+        TextBox T(string name, string label, string wert, Func<string> alt, Action<string> setzen) { var t = new TextBox { Name = name, Text = wert, Width = 420, MaxLength = 200, PlaceholderText = label, HorizontalAlignment = HorizontalAlignment.Left }; AutomationProperties.SetName(t, label); t.TextChanged += (_, _) => { if ((t.Text ?? "") == alt()) return; if (NurPersonSperre(ModsKey, "Quelle und Lizenz angeben")) t.Text = alt(); else setzen(t.Text ?? ""); }; return t; }
+        sp.Children.Add(GeldBeschriftet("Quelle", T("mo-ein-quelle", "z. B. selbst gemacht", q.Quelle, () => v.Png?.Quelle ?? "", x => v.Png = v.Png is { } p ? p with { Quelle = x } : null))); sp.Children.Add(GeldBeschriftet("Lizenz", T("mo-ein-lizenz", "z. B. eigene Rechte oder CC0", q.Lizenz, () => v.Png?.Lizenz ?? "", x => v.Png = v.Png is { } p ? p with { Lizenz = x } : null)));
         var ja = MoKnopf("mo-ein-ja", "Übernehmen", () => MoPngFertig(d)); ja.Classes.Add("haupt"); sp.Children.Add(new WrapPanel { Children = { ja, MoKnopf("mo-ein-nein", "Abbrechen", () => v.Png = null) } }); return PgKarte(sp, 0);
     }
 }

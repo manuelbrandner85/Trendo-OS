@@ -128,8 +128,8 @@ public partial class MainWindow
         var f = Path.Combine(o, n + ".wav"); for (var i = 2; File.Exists(f); i++) f = Path.Combine(o, $"{n} {i}.wav"); return f;
     }
 
-    async Task SkPick(ProgramDocument d) { if (await PickMediaFile("sk-datei", "Klang", [.. KlangErzeuger.AufnahmeEndungen.Select(e => "*" + e)]) is { } f) await SkEinlesen(d, [f]); }
-    async Task SkPickMidi(ProgramDocument d) { if (await PickMediaFile("sk-midi", "MIDI-Datei", ["*.mid", "*.midi"]) is { } f) ProgramRun(KlangKey, () => SkMidi(d, f)); }
+    async Task SkPick(ProgramDocument d) { if (NurPersonSperre(KlangKey, "Aufnahme einlesen")) return; if (await PickMediaFile("sk-datei", "Klang", [.. KlangErzeuger.AufnahmeEndungen.Select(e => "*" + e)]) is { } f) await SkEinlesen(d, [f]); }
+    async Task SkPickMidi(ProgramDocument d) { if (NurPersonSperre(KlangKey, "MIDI einlesen")) return; if (await PickMediaFile("sk-midi", "MIDI-Datei", ["*.mid", "*.midi"]) is { } f) ProgramRun(KlangKey, () => SkMidi(d, f)); }
     public void SkMidi(ProgramDocument d, string f)
     {
         var by = GtBytesDatei(f, [".mid", ".midi"], 2_000_000); var (a, weg) = SkAendern(d, "MIDI eingelesen", b => { b.Ansicht = "musik"; return KlangNoten.MidiEinlesen(b, by, Path.GetFileNameWithoutExtension(f), SkDa(SpielKlang.AktiveSpur(b)).Id); });
@@ -139,6 +139,7 @@ public partial class MainWindow
     /// <summary>Mikrofon starten oder beenden. Nur die Person löst das aus.</summary>
     public void SkAufnehmen(ProgramDocument d)
     {
+        if (NurPersonSperre(KlangKey, "Aufnehmen oder Aufnahme beenden")) return;
         if (AssistQuiet > 0) throw new InvalidOperationException("Das Mikrofon startet nur die Person.");
         if (_skAufnahme is not null) { SkAufnahmeEnde(); return; }
         var ff = FfmpegPath ?? throw new InvalidOperationException("Zum Aufnehmen braucht Trendo FFmpeg. Richte es unter „Programme“ mit einem Klick ein."); string[] ein;
@@ -154,12 +155,15 @@ public partial class MainWindow
     /// <summary>Beendet das Mikrofon und legt die Aufnahme in das Dokument, in dem sie begann, nie in ein anderes.</summary>
     void SkAufnahmeEnde()
     {
-        var r = _skAufnahme!; _skAufnahme = null; var wav = r.Stop(); var sek = r.Seconds; var err = r.Errors; r.Dispose(); if (wav is null || sek < 0.05) throw new InvalidOperationException("Es kam kein Ton an." + (err.Length > 0 ? " " + Short(err) : ""));
+        if (_skAufnahme is not { } r) return; _skAufnahme = null; var wav = r.Stop(); var sek = r.Seconds; var err = r.Errors; r.Dispose(); if (wav is null || sek < 0.05) throw new InvalidOperationException("Es kam kein Ton an." + (err.Length > 0 ? " " + Short(err) : ""));
         var ziel = ProgramDocs(KlangKey).FirstOrDefault(x => x.Id == _skAufnahmeDok) ?? throw new InvalidOperationException($"Das Dokument zur Aufnahme ist nicht mehr offen. Die Datei „{Path.GetFileName(wav)}“ liegt im Ordner „Spielklang“ bei deinen Medien."); var k = SkAendern(ziel, "Aufnahme", b => { b.Ansicht = "klaenge"; var k = KlangErzeuger.AusDatei(b, wav, "Aufnahme"); k.Lizenz = "eigen"; return k; });
         _progMsg[KlangKey] = $"„{k.Name}“ aufgenommen, {HausText(Math.Round(sek, 1))} Sekunden.";
     }
     /// <summary>Dokument oder Trendo schließt: Mikrofon aus. Die Datei bleibt im Ordner „Spielklang“ liegen.</summary>
     void SkAufnahmeWeg() { var r = _skAufnahme!; _skAufnahme = null; var w = r.Stop(3000); r.Dispose(); _progMsg[KlangKey] = "Das Mikrofon ist aus." + (w is null ? "" : $" Die Aufnahme „{Path.GetFileName(w)}“ liegt im Ordner „Spielklang“ bei deinen Medien."); }
+    /// <summary>T-0824m: Jeder Seitenwechsel läuft hier durch (<see cref="CurrentView"/>) und schaltet das Mikrofon sofort aus. Wechselt Claude die Seite, hört FFmpeg auch sofort auf;
+    /// ins Dokument kommt die Aufnahme dann erst nach Claudes Schritt (<see cref="SkTick"/>), sonst zählte sie als Änderung von Claude.</summary>
+    void SkSeiteWeg() { if (_skAufnahme is not { } r || CurrentView == KlangKey) return; if (KiActing) { r.Stop(); SkUhrAn(); } else DdErgebnis(KlangKey, SkAufnahmeEnde); }
     void SkUhrAn() { _skUhr ??= new(TimeSpan.FromMilliseconds(200), DispatcherPriority.Background, (_, _) => SkTick()); _skUhr.Start(); }
 
     // ---------------- Abspielen ----------------
@@ -172,7 +176,8 @@ public partial class MainWindow
         try { _skTon.Load(q); } catch (AudioBlockedException e) { throw new InvalidOperationException(e.Message, e); }
     }
     void SkZu() { SkStopp(); _skTon?.Dispose(); _skTon = null; }
-    public void SkStopp() { _skUhr?.Stop(); _skTon?.Stop(); _skMotor = null; _skMotorDok = ""; SkHoert = false; _skAn.Clear(); }
+    /// <summary>Ton aus. Solange das Mikrofon läuft, bleibt die Uhr an: Sie ist der zweite Riegel, der es ausschaltet.</summary>
+    public void SkStopp() { if (_skAufnahme is null) _skUhr?.Stop(); _skTon?.Stop(); _skMotor = null; _skMotorDok = ""; SkHoert = false; _skAn.Clear(); }
     /// <summary>„Anhören“ läuft, bis „Ton aus“, ein neuer Ton oder das Verlassen der Seite es beendet.</summary>
     public bool SkHoert { get; private set; }
 
@@ -196,7 +201,7 @@ public partial class MainWindow
 
     public void SkTick()
     {
-        if (_skAufnahme is { } r && (CurrentView != KlangKey || !r.Running || r.Seconds >= SkAufnahmeMax)) DdErgebnis(KlangKey, SkAufnahmeEnde); // Seite verlassen oder Höchstdauer: Mikrofon aus
+        if (_skAufnahme is { } r && !KiActing && (CurrentView != KlangKey || !r.Running || r.Seconds >= SkAufnahmeMax)) DdErgebnis(KlangKey, SkAufnahmeEnde); // Seite verlassen oder Höchstdauer: Mikrofon aus
         if (CurrentView != KlangKey) { SkStopp(); return; } // Programm verlassen: Ton aus
         if (_skAufnahme is { } q && _skRecText is { } zeit) zeit.Text = SkAufnahmeText(q);
         if (_skMotor is not { } m) { if (_skAufnahme is null && !SkHoert) _skUhr?.Stop(); return; }
@@ -284,8 +289,15 @@ public partial class MainWindow
             string? n; try { n = name(d, e.Name); } catch (Exception x) when (x is InvalidOperationException or ArgumentException) { n = null; } var art = e.Label.Split(" (")[0]; var z = string.Concat((n is { Length: > 0 } ? n : art).Select(c => c < ' ' || "<>:\"/\\|?*".Contains(c) ? '_' : c)).Trim(' ', '.');
             return Path.Combine(Path.GetDirectoryName(f) ?? "", $"{Path.GetFileNameWithoutExtension(f)} – {(z.Length > 60 ? z[..60].TrimEnd(' ', '.') : z.Length == 0 ? art : z)}{e.Extension}");
         }
-        return e with { Write = (d, f) => e.Write(d, Ziel(d, f)), WriteAsync = e.WriteAsync is { } a ? (d, f) => a(d, Ziel(d, f)) : null, Targets = (d, f) => [Ziel(d, f)] };
+        return e with { Write = (d, f) => e.Write(d, Ziel(d, f)), WriteAsync = e.WriteAsync is { } a ? (d, f) => a(d, Ziel(d, f)) : null, Targets = (d, f) => e.TargetsFor(d, Ziel(d, f)) };
     })];
+    /// <summary>T-0824m: Dateiname für ein gewähltes Stück. Heißen zwei Stücke gleich (Dateinamen unterscheiden weder Groß/Klein noch Sonderzeichen), kommt ein Teil der Kennung dazu.</summary>
+    static string? SkStueck(string vor, string? id, IEnumerable<(string Id, string Name)> alle)
+    {
+        static string Kurz(string n) { var s = string.Concat(n.Select(c => c < ' ' || "<>:\"/\\|?*".Contains(c) ? '_' : c)).Trim(' ', '.').ToLowerInvariant(); return s.Length > 36 ? s[..36] : s; }
+        var l = alle.ToList(); var i = l.FindIndex(x => x.Id == id); if (i < 0) return null; var n = l[i].Name;
+        return l.Where((x, k) => k != i && Kurz(x.Name) == Kurz(n)).Any() ? $"{vor}{(n.Length > 36 ? n[..36] : n).Trim(' ', '.')} {(l[i].Id.Length > 8 ? l[i].Id[^8..] : l[i].Id)}" : vor + n;
+    }
     static void SkLizenzPruefen(KlangDef k) { if (SpielKlang.LizenzFehlt(k) is { } l) throw new InvalidOperationException($"„{k.Name}“: {l}. Trag das unter „Lizenzen“ ein, dann geht der Export."); }
     static KlangDef SkOffen(ProgramDocument d) { var k = SkDa(SpielKlang.AktiverKlang(SkBuch(d))); SkLizenzPruefen(k); return k; }
 
@@ -304,7 +316,7 @@ public partial class MainWindow
             ("Klang", [
                 new ProgramCmd("sk-anhoeren", "Anhören", d => SkAnhoeren(d), Tip: "Gewählten Klang abspielen (F5)") { NoKi = true },
                 new ProgramCmd("sk-varianten", "4 Varianten", d => SkVarianten(d), Tip: "Vier leicht andere Geschwister mit fester Saat") { NoKi = true },
-                new ProgramCmd("sk-datei", "Aufnahme einlesen …", d => _ = SkPick(d), Tip: "WAV, MP3, OGG oder FLAC") { NoKi = true },
+                new ProgramCmd("sk-datei", "Aufnahme einlesen …", d => _ = SkPick(d), Tip: "WAV, MP3, OGG oder FLAC") { NurPerson = true },
                 new ProgramCmd("sk-aufnehmen", "Aufnehmen oder Aufnahme beenden", d => SkAufnehmen(d), Level: 1, Tip: "Mikrofon dieses PCs") { NoKi = true, NurPerson = true },
                 new ProgramCmd("sk-weg", "Klang entfernen", d => SkKlangWeg(d), Level: 1) { NoKi = true },
             ]),
@@ -318,7 +330,7 @@ public partial class MainWindow
                 new ProgramCmd("sk-abschnitt-weg", "Abschnitt entfernen", d => SkAbschnittWeg(d), Level: 1) { NoKi = true },
                 new ProgramCmd("sk-spur", "Spur anlegen", d => SkNeueSpur(d)) { NoKi = true },
                 new ProgramCmd("sk-spur-weg", "Spur entfernen", d => SkSpurWeg(d), Level: 1) { NoKi = true },
-                new ProgramCmd("sk-midi", "MIDI einlesen …", d => _ = SkPickMidi(d), Level: 1, Tip: "Als neuer Abschnitt auf der gewählten Spur") { NoKi = true },
+                new ProgramCmd("sk-midi", "MIDI einlesen …", d => _ = SkPickMidi(d), Level: 1, Tip: "Als neuer Abschnitt auf der gewählten Spur") { NurPerson = true },
             ]),
             ("Ansehen", [
                 .. SkAnsichten.Select(a => new ProgramCmd("sk-" + a.Id, a.Name, d => SkZeige(d, a.Id)) { NoKi = true }),
@@ -339,8 +351,8 @@ public partial class MainWindow
             SkSpaeter("probelauf", "Probelauf (WAV)", ".wav", (d, f) => { var b = SkBuch(d); b.Klaenge.ForEach(SkLizenzPruefen); var e = KlangMotor.Probelauf(b); return RzAtomic(f, t => File.WriteAllBytes(t, SpielklangPaket.Wav(e.Ton, false))); }),
             new("midi", "Gewählte Spur (MIDI)", ".mid", (d, f) => { var b = SkBuch(d); var m = KlangNoten.Midi(b.Musik, SkDa(SpielKlang.AktiverAbschnitt(b)), SkDa(SpielKlang.AktiveSpur(b))); return RzAtomic(f, t => File.WriteAllBytes(t, m)); }),
             new("lizenzen", "Lizenzliste (CSV)", ".csv", (d, f) => { AtomicFile.WriteAllText(f, "﻿" + SpielKlang.LizenzCsv(SkBuch(d))); return f; }),
-        ], (d, n) => n is "wav" or "ogg" ? "Klang " + SpielKlang.AktiverKlang(SkBuch(d))?.Name : n == "midi" ? "Spur " + SpielKlang.AktiveSpur(SkBuch(d))?.Name : null),
-        SimpleExports = 4, KiActions = [SkKiKlang], KiCheck = SkKiCheck, KiView = SkKiSicht, KiNurSicht = true, KiDarfSichern = true, KiSichtExporte = ["midi"],
+        ], (d, n) => { var b = SkBuch(d); return n is "wav" or "ogg" ? SkStueck("Klang ", SpielKlang.AktiverKlang(b)?.Id, b.Klaenge.Select(k => (k.Id, k.Name))) : n == "midi" && SpielKlang.AktiverAbschnitt(b) is { } ab ? SkStueck("Spur ", ab.Id + SpielKlang.AktiveSpur(b)?.Id, b.Musik.Abschnitte.SelectMany(x => b.Musik.Spuren.Select(s => (x.Id + s.Id, b.Musik.Abschnitte.Count == 1 ? s.Name : $"{s.Name} {x.Name}")))) : null; }),
+        SimpleExports = 4, KiActions = [SkKiKlang], KiCheck = KiOderClaude(SkKiCheck, SkClaudeCheck), KiLocked = ["notiz"], KiView = SkKiSicht, KiNurSicht = true, KiDarfSichern = true, KiSichtExporte = ["midi"],
         KiHint = "In „Spiel-Sound & Musik“ legst du mit „klang.anlegen“ genau ein neues Ereignis mit Klängen an: name, art (" + string.Join(", ", KlangErzeuger.Arten.Select(a => a.Id)) + "), sorte (schritte: holz, stein, kies, gras, schnee; treffer: dumpf, holz, metall; tuer: knarren, zu, klopfen), varianten 1 bis 8, tonhoehe in Halbtönen. Dein Plan hat immer genau einen Schritt: „varianten“ ist die Anzahl der Klänge, vier Varianten heißt varianten 4 in einem Schritt, nicht vier Schritte. Das Ereignis entsteht dabei von selbst, nimm nie „dokument.setzen“. Vorhandenes änderst du nicht. Das Mikrofon startet die Person.",
         Menus = d => [new("Klang", [new("sk-key-hoeren", "Anhören", () => ProgramRun(KlangKey, () => SkAnhoeren(d)), "F5"), new("sk-key-stopp", "Ton aus", () => ProgramRun(KlangKey, () => { SkStopp(); _progMsg[KlangKey] = "Ton aus."; }), "Umschalt+F5")])],
         FirstStep = new("Ersten Klang erzeugen", "Erzeug einen Sprung und stell ihn mit den Reglern ein. Danach machst du ein Ereignis daraus.", d => SkNeu(d, "sprung"), d => SkBuch(d).Klaenge.Count == 0) { Befehl = "sk-neu-sprung" }, FirstStepStreifen = true,
