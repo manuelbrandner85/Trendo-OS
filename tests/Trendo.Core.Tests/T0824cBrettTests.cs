@@ -125,12 +125,12 @@ public class T0824c_Brett(ITestOutputHelper o)
         Assert.Equal(senkrecht, !((BrettGruppe)seiten[1].Bild.Formen[0]).Kopf);
     }
 
-    [Fact(DisplayName = "T-0824c Plan und Schachtel im Druck: Endformat als TrimBox, Kacheln decken alles ohne Lücke, Deckel 1 mm größer als der Boden außen")]
+    [Fact(DisplayName = "T-0824c Plan und Schachtel im Druck: Endformat als TrimBox, Kacheln decken alles ohne Lücke, Deckel innen 1 mm größer als der Boden außen (T-0824k: mit Pappe und Laschen)")]
     public void Druck_plan_schachtel()
     {
         var b = Brettspiel.BeispielBuch(); b.Plan.B = 420; b.Plan.H = 297; b.Druck.Beschnitt = 3; var pdf = BrettDruck.Pdf([BrettDruck.Ganz(BrettZeichnen.Plan(b, 3), 3, true)], "Plan"); using (var d = PdfReader.Open(new MemoryStream(pdf), PdfDocumentOpenMode.Import)) { var t = d.Pages[0].TrimBox; Assert.Equal(420, t.Width * 25.4 / 72, 0.02); Assert.Equal(297, t.Height * 25.4 / 72, 0.02); Assert.Equal(426, d.Pages[0].BleedBox.Width * 25.4 / 72, 0.02); }
         Assert.Contains(Lesen(pdf, 0), a => a.Art.StartsWith('f') && Math.Abs(a.X2 - a.X1 - 426) < 0.02 && Math.Abs(a.Y2 - a.Y1 - 303) < 0.02); var k = BrettDruck.Kacheln(BrettZeichnen.Plan(b), "a4", "Plan"); Assert.Equal(4, k.Count); Assert.Equal(420 * 297, k.Sum(s => { var c = ((BrettGruppe)s.Bild.Formen[0]).Schnitt!.Value; return c.B * c.H; }), 0.01);
-        var n = BrettDruck.Schachtel(new() { L = 200, B = 140, H = 40, Deckel = 25, Dicke = 0.5 }); Assert.Equal((280d, 220d), (n[0].Bild.B, n[0].Bild.H)); Assert.Equal((252d, 192d), (n[1].Bild.B, n[1].Bild.H)); var f = BrettDruck.Schachtel(new() { Art = "falt", L = 65, B = 18, H = 90, Dicke = 0.5 })[0].Bild; Assert.Equal((10 + 2 * 65.5 + 2 * 18.5, 90.5 + 2 * 30.5), (f.B, f.H)); foreach (var x in n.Select(q => q.Bild).Append(f)) Assert.All(((BrettFlaeche)x.Formen[0]).Ringe[0], p => { Assert.InRange(p.X, 0, x.B); Assert.InRange(p.Y, 0, x.H); });
+        var n = BrettDruck.Schachtel(new() { L = 200, B = 140, H = 40, Deckel = 25, Dicke = 0.5 }); Assert.Equal((282d, 221d), (n[0].Bild.B, n[0].Bild.H)); Assert.Equal((255d, 193d), (n[1].Bild.B, n[1].Bild.H)); var f = BrettDruck.Schachtel(new() { Art = "falt", L = 65, B = 18, H = 90, Dicke = 0.5 })[0].Bild; Assert.Equal((10 + 65.5 + 66 + 2 * 19, 91.5 + 2 * 30.5), (f.B, f.H)); foreach (var x in n.Select(q => q.Bild).Append(f)) Assert.All(((BrettFlaeche)x.Formen[0]).Ringe[0], p => { Assert.InRange(p.X, 0, x.B); Assert.InRange(p.Y, 0, x.H); });
         BrettDruck.AusSerie(b, b.Serien[0]); Assert.Equal(("falt", 65d, 90d, 10d), (b.Schachtel.Art, b.Schachtel.L, b.Schachtel.H, b.Schachtel.B)); Assert.Null(Brettspiel.Problem(b));
     }
 

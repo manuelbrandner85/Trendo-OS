@@ -88,27 +88,28 @@ public static class BrettDruck
     /// <summary>Innenmaß so, dass die Serie hineinpasst: 2 mm Luft, 0,3 mm je Karte.</summary>
     public static void AusSerie(BrettBuch b, BrettSerie s) { var n = s.Karten.Sum(k => k.Anzahl); (b.Schachtel.Art, b.Schachtel.L, b.Schachtel.H, b.Schachtel.B) = ("falt", Math.Max(20, Math.Ceiling(s.B + 2)), Math.Max(10, Math.Ceiling(s.H + 2)), Math.Max(10, Math.Ceiling(n * KarteDick + 2))); }
 
-    /// <summary>Abwicklung mit Schnitt- (schwarz) und Faltlinien (gestrichelt), Innenmaß plus Pappe.</summary>
+    /// <summary>Abwicklung mit Schnitt- (schwarz) und Faltlinien (gestrichelt). Angegeben ist das Innenmaß. Faltlinien liegen in der Mitte der Pappe, jede Wand nimmt also innen und außen eine halbe Dicke weg, jede innen liegende Lasche eine ganze. Der Deckel hat 1 mm Luft um den Boden.</summary>
     public static List<(string Name, BrettBild Bild)> Schachtel(BrettSchachtel c)
     {
-        var d = c.Dicke; if (c.Art == "falt") return [("Faltschachtel", Falt(c.L + d, c.B + d, c.H + d))]; return [("Boden", Wanne(c.L, c.B, c.H)), ("Deckel", Wanne(c.L + 2 * d + 1, c.B + 2 * d + 1, c.Deckel))];
+        var d = c.Dicke; if (c.Art == "falt") return [("Faltschachtel", Falt(c.L, c.B, c.H, d))]; return [("Boden", Wanne(c.L, c.B, c.H, d)), ("Deckel", Wanne(c.L + 4 * d + 1, c.B + 2 * d + 1, c.Deckel, d))];
     }
     static BrettBild Netz(double pt, double b, double h, IReadOnlyList<(double, double)> um, IEnumerable<(double, double, double, double)> falten, params (string T, double X, double Y)[] texte) { var v = new BrettBild { B = b, H = h }; v.Formen.Add(new BrettFlaeche([um], "#FFFFFF", Schwarz, 0.2)); foreach (var (a, c, e, f) in falten) v.Formen.Add(new BrettLinie(a, c, e, f, "#C02020", 0.2, true)); foreach (var t in texte) v.Formen.Add(new BrettText(t.T, t.X, t.Y, pt, "#444444", false, true)); return v; }
 
-    /// <summary>Offene Wanne: Grundfläche l × b, vier Wände h, Klebelaschen an den Enden der oberen und unteren Wand.</summary>
-    static BrettBild Wanne(double l, double b, double h)
+    /// <summary>Offene Wanne mit Innenmaß li × bi × hi: vier Wände, Klebelaschen an den Enden der oberen und unteren Wand. Diese beiden Wände sind je Ende um d kürzer, weil ihre Laschen innen an den Seitenwänden kleben.</summary>
+    static BrettBild Wanne(double li, double bi, double hi, double d)
     {
-        var t = Math.Min(15, h - 1); var s = Math.Min(3, h / 4); var (x1, x2, y1, y2) = (h, h + l, h, h + b); var (w, g) = (l + 2 * h, b + 2 * h);
-        var pt = Math.Clamp(l * 0.15, 6, 22); return Netz(pt, w, g, [(x1, 0), (x2, 0), (x2 + t, s), (x2 + t, y1 - s), (x2, y1), (w, y1), (w, y2), (x2, y2), (x2 + t, y2 + s), (x2 + t, g - s), (x2, g), (x1, g), (x1 - t, g - s), (x1 - t, y2 + s), (x1, y2), (0, y2), (0, y1), (x1, y1), (x1 - t, y1 - s), (x1 - t, s)],
-            [(x1, 0, x1, y1), (x2, 0, x2, y1), (x1, y2, x1, g), (x2, y2, x2, g), (x1, y1, x2, y1), (x1, y2, x2, y2), (x1, y1, x1, y2), (x2, y1, x2, y2)], ($"{Brettspiel.Mm(l)} × {Brettspiel.Mm(b)} × {Brettspiel.Mm(h)} mm", w / 2, g / 2), ("Laschen innen ankleben", w / 2, g / 2 + pt * 0.5));
+        var (l, b, h) = (li + 3 * d, bi + d, hi + d / 2); var t = Math.Min(Math.Min(15, h - 1), bi / 2 - 0.5); var s = Math.Min(3, h / 4); var (x1, x2, y1, y2) = (h, h + l, h, h + b); var (a1, a2) = (x1 + d, x2 - d); var (w, g) = (l + 2 * h, b + 2 * h);
+        var pt = Math.Clamp(li * 0.15, 6, 22); return Netz(pt, w, g, [(a1, 0), (a2, 0), (a2 + t, s), (a2 + t, y1 - s), (a2, y1), (w, y1), (w, y2), (a2, y2), (a2 + t, y2 + s), (a2 + t, g - s), (a2, g), (a1, g), (a1 - t, g - s), (a1 - t, y2 + s), (a1, y2), (0, y2), (0, y1), (a1, y1), (a1 - t, y1 - s), (a1 - t, s)],
+            [(a1, 0, a1, y1), (a2, 0, a2, y1), (a1, y2, a1, g), (a2, y2, a2, g), (a1, y1, a2, y1), (a1, y2, a2, y2), (x1, y1, x1, y2), (x2, y1, x2, y2)], ($"innen {Brettspiel.Mm(li)} × {Brettspiel.Mm(bi)} × {Brettspiel.Mm(hi)} mm", w / 2, g / 2), ("Laschen innen ankleben", w / 2, g / 2 + pt * 0.5));
     }
 
-    /// <summary>Kartenschachtel: Klebelasche 10 | Rückwand | Seite | Front | Seite, oben und unten Deckel mit 12-mm-Einstecklasche an der Rückwand, Staublaschen an den Seiten.</summary>
-    static BrettBild Falt(double l, double b, double h)
+    /// <summary>Kartenschachtel: Klebelasche 10 | Rückwand | Seite | Front | Seite, oben und unten Deckel mit 12-mm-Einstecklasche an der Rückwand, Staublaschen an den Seiten.
+    /// Innenmaß li × bi × hi: Die Front ist um d breiter (Klebelasche liegt innen), die Seiten um d tiefer (Einstecklasche hinter der Front), Seiten und Front enden oben und unten d tiefer (Staublaschen unter dem Deckel).</summary>
+    static BrettBild Falt(double li, double bi, double hi, double d)
     {
-        const double k = 10, e = 12; var o = b + e; var st = Math.Min(b, l / 2 - 1); var (x0, x1, x2, x3, x4) = (k, k + l, k + l + b, k + 2 * l + b, k + 2 * l + 2 * b); var (y1, y2) = (o, o + h); var g = h + 2 * o; var r = Math.Min(3, b / 4);
-        return Netz(Math.Clamp(l * 0.25, 6, 18), x4, g, [(0, y1 + 3), (x0, y1), (x0, e), (x0 + 3, 0), (x1 - 3, 0), (x1, e), (x1, y1), (x1 + r, y1 - st), (x2 - r, y1 - st), (x2, y1), (x3, y1), (x3 + r, y1 - st), (x4 - r, y1 - st), (x4, y1), (x4, y2), (x4 - r, y2 + st), (x3 + r, y2 + st), (x3, y2), (x2, y2), (x2 - r, y2 + st), (x1 + r, y2 + st), (x1, y2), (x1, g - e), (x1 - 3, g), (x0 + 3, g), (x0, g - e), (x0, y2), (0, y2 - 3)],
-            [(x0, y1, x0, y2), (x1, y1, x1, y2), (x2, y1, x2, y2), (x3, y1, x3, y2), (x0, y1, x2, y1), (x3, y1, x4, y1), (x0, y2, x2, y2), (x3, y2, x4, y2), (x0, e, x1, e), (x0, g - e, x1, g - e)], ("Rückwand", (x0 + x1) / 2, (y1 + y2) / 2), ("Front", (x2 + x3) / 2, (y1 + y2) / 2));
+        const double k = 10, e = 12; var (l, f, b, h, de) = (li + d, li + 2 * d, bi + 2 * d, hi + 3 * d, bi + d); var o = de + e; var st = Math.Min(b, l / 2 - 1); var (x0, x1, x2, x3, x4) = (k, k + l, k + l + b, k + l + b + f, k + l + f + 2 * b); var (y1, y2) = (o, o + h); var (s1, s2) = (y1 + d, y2 - d); var g = h + 2 * o; var r = Math.Min(3, b / 4); var (t0, t1) = (x0 + d, x1 - d);
+        return Netz(Math.Clamp(li * 0.25, 6, 18), x4, g, [(0, y1 + d + 3), (x0, y1 + d), (x0, e), (t0, e), (t0 + 3, 0), (t1 - 3, 0), (t1, e), (x1, e), (x1, s1), (x1 + r, s1 - st), (x2 - r, s1 - st), (x2, s1), (x3, s1), (x3 + r, s1 - st), (x4 - r, s1 - st), (x4, s1), (x4, s2), (x4 - r, s2 + st), (x3 + r, s2 + st), (x3, s2), (x2, s2), (x2 - r, s2 + st), (x1 + r, s2 + st), (x1, s2), (x1, g - e), (t1, g - e), (t1 - 3, g), (t0 + 3, g), (t0, g - e), (x0, g - e), (x0, y2 - d), (0, y2 - d - 3)],
+            [(x0, s1, x0, s2), (x1, s1, x1, s2), (x2, s1, x2, s2), (x3, s1, x3, s2), (x0, y1, x1, y1), (x1, s1, x2, s1), (x3, s1, x4, s1), (x0, y2, x1, y2), (x1, s2, x2, s2), (x3, s2, x4, s2), (t0, e, t1, e), (t0, g - e, t1, g - e)], ("Rückwand", (x0 + x1) / 2, (y1 + y2) / 2), ("Front", (x2 + x3) / 2, (y1 + y2) / 2));
     }
 }
 

@@ -103,36 +103,48 @@ public static class PixelImport
         if (zw != w || zh != h) hin.Add($"Die Karte war kleiner als {PixelSpiel.MinBreite} × {PixelSpiel.MinHoehe} Felder und ist rechts und unten mit leeren Feldern ergänzt.");
         if (tw != 16 || th != 16) hin.Add($"Die Kacheln hatten {tw} × {th} Bildpunkte und sind auf 16 × 16 umgerechnet.");
         if (objekte) hin.Add("Objekte aus Tiled sind nicht übernommen. Figuren setzt du im Studio.");
-        var fw = new Farbwahl(neu); var zeichen = new Dictionary<uint, char>(); var ohneFest = saetze.All(x => x.Fest.Count == 0);
-        foreach (var t in saetze) if (t.Bild != "") t.Px = Png(leser(Dateiname(t.Bild)) ?? throw new InvalidDataException($"Das Kachelbild „{Dateiname(t.Bild)}“ liegt nicht neben der Karte."), png);
-        char Kachel(uint roh, bool vorn)
+        var fw = new Farbwahl(neu); var zeichen = new Dictionary<(uint, bool), char>(); var bilder = new Dictionary<uint, PixelBild>(); var ohneFest = saetze.All(x => x.Fest.Count == 0);
+        var gelesen = new Dictionary<string, Pixmap>(StringComparer.OrdinalIgnoreCase); // viele Kachelsätze teilen sich oft ein Bild
+        foreach (var t in saetze) if (t.Bild != "") { var dn = Dateiname(t.Bild); if (!gelesen.TryGetValue(dn, out t.Px)) gelesen[dn] = t.Px = Png(leser(dn) ?? throw new InvalidDataException($"Das Kachelbild „{dn}“ liegt nicht neben der Karte."), png); }
+        // Dieselbe Kachel kann hinten Zierde und vorn fester Boden sein, deshalb gehört die Art zur Ebene
+        char Kachel(uint roh, bool vorn, bool festeEbene)
         {
-            var gid = (int)(roh & 0x0FFFFFFF); if (gid == 0) return '.';
-            if (zeichen.TryGetValue(roh, out var c)) return c;
-            var t = saetze.LastOrDefault(x => x.Erste <= gid) ?? throw new InvalidDataException("Die Karte nutzt eine Kachel ohne Kachelsatz.");
+            var gid = (int)(roh & 0x0FFFFFFF); if (gid == 0) return '.'; var satz = saetze.LastOrDefault(x => x.Erste <= gid); var fest = vorn && (ohneFest ? festeEbene : satz?.Fest.Contains(gid - satz.Erste) == true);
+            if (zeichen.TryGetValue((roh, fest), out var c)) return c;
+            var t = satz ?? throw new InvalidDataException("Die Karte nutzt eine Kachel ohne Kachelsatz.");
             if (t.Px is null) throw new InvalidDataException($"Der Kachelsatz „{Kurz(t.Name, "ohne Namen")}“ hat kein gemeinsames Bild. Nur Kachelsätze mit einem Bild gehen.");
             var n = gid - t.Erste; int sp = t.Spalten > 0 ? t.Spalten : Math.Max(1, (t.Px.W - 2 * t.Rand + t.Abstand) / (t.Breite + t.Abstand));
             long x = t.Rand + (long)(n % sp) * (t.Breite + t.Abstand), y = t.Rand + (long)(n / sp) * (t.Hoehe + t.Abstand);
             if (x + t.Breite > t.Px.W || y + t.Hoehe > t.Px.H) throw new InvalidDataException("Die Karte nutzt eine Kachel außerhalb des Kachelbilds.");
-            if (neu.Kacheln.Count >= PixelSpiel.MaxKacheln || neu.Bilder.Count >= PixelSpiel.MaxBilder) throw new InvalidDataException($"Die Karte braucht mehr verschiedene Kacheln, als noch Platz ist (höchstens {PixelSpiel.MaxKacheln} je Spiel).");
-            var b = PixelBild.Leer(BizJson.NewId("b"), Kurz($"{t.Name} {n}", "Kachel"), 16, 16);
-            b.Bilder[0][0] = Gedreht(Ausschnitt(t.Px, (int)x, (int)y, t.Breite, t.Hoehe, fw, 16, 16), roh); b.Herkunft = Kurz(herkunft, "", 200);
-            neu.Bilder.Add(b);
-            c = neu.NeuesZeichen(); neu.Kacheln.Add(new() { Id = BizJson.NewId("k"), Name = b.Name, Z = c.ToString(), Bild = b.Id, Art = t.Fest.Contains(n) || ohneFest && vorn ? "fest" : "frei" });
-            return zeichen[roh] = c;
+            if (neu.Kacheln.Count >= PixelSpiel.MaxKacheln || neu.Bilder.Count >= PixelSpiel.MaxBilder && !bilder.ContainsKey(roh)) throw new InvalidDataException($"Die Karte braucht mehr verschiedene Kacheln, als noch Platz ist (höchstens {PixelSpiel.MaxKacheln} je Spiel).");
+            if (!bilder.TryGetValue(roh, out var b))
+            {
+                bilder[roh] = b = PixelBild.Leer(BizJson.NewId("b"), Kurz($"{t.Name} {n}", "Kachel"), 16, 16);
+                b.Bilder[0][0] = Gedreht(Ausschnitt(t.Px, (int)x, (int)y, t.Breite, t.Hoehe, fw, 16, 16), roh); b.Herkunft = Kurz(herkunft, "", 200);
+                neu.Bilder.Add(b);
+            }
+            c = neu.NeuesZeichen(); neu.Kacheln.Add(new() { Id = BizJson.NewId("k"), Name = b.Name, Z = c.ToString(), Bild = b.Id, Art = fest ? "fest" : "frei" });
+            return zeichen[(roh, fest)] = c;
         }
         char[][] Leer() => [.. Enumerable.Range(0, zh).Select(_ => Enumerable.Repeat('.', zw).ToArray())];
-        char[][] hinten = Leer(), boden = Leer();
+        char[][] hinten = Leer(), boden = Leer(); var festDa = new bool[zh, zw]; var verdeckt = 0; bool Heisst(Ebene e, params string[] w) => w.Any(x => e.Name.Contains(x, StringComparison.OrdinalIgnoreCase));
+        // Hintergrund ist nur, was so heißt. Eine Zier-Ebene und eine lückenlose Fläche unter anderen Ebenen sind ohne Kollisionsangaben nicht fest.
+        bool Hinten(Ebene e) => Heisst(e, "hint", "back", "himmel", "sky") || e.Name.Equals("bg", StringComparison.OrdinalIgnoreCase); var alleHinten = ebenen.All(Hinten);
         for (var e = 0; e < ebenen.Count; e++)
         {
-            var nm = ebenen[e].Name.ToLowerInvariant();
-            var vorn = ebenen.Count == 1 || !(nm.Contains("hint") || nm.Contains("back") || nm.Contains("himmel") || nm.Contains("sky") || e == 0 && !ebenen.Any(x => x.Name.Contains("hint", StringComparison.OrdinalIgnoreCase) || x.Name.Contains("back", StringComparison.OrdinalIgnoreCase)));
-            for (var i = 0; i < w * h; i++) if (Kachel(ebenen[e].Felder[i], vorn) is var c && c != '.') (vorn ? boden : hinten)[i / w][i % w] = c;
+            var eb = ebenen[e]; var vorn = alleHinten ? e == ebenen.Count - 1 : !Hinten(eb); var festeEbene = ebenen.Count == 1 || !Heisst(eb, "deco", "deko", "zier", "schmuck", "detail", "overlay") && !(e < ebenen.Count - 1 && eb.Felder.All(f => (f & 0x0FFFFFFF) != 0));
+            for (var i = 0; i < w * h; i++)
+            {
+                var c = Kachel(eb.Felder[i], vorn, festeEbene); if (c == '.') continue; int y = i / w, x = i % w; if (!vorn) { hinten[y][x] = c; continue; }
+                var fest = neu.Kacheln.Last(k => k.Z[0] == c).Art == "fest"; if (festDa[y, x] && !fest) { verdeckt++; continue; } // frei überschreibt nie fest
+                if (boden[y][x] != '.' && !festDa[y, x]) hinten[y][x] = boden[y][x]; (boden[y][x], festDa[y, x]) = (c, fest);
+            }
         }
-        hin.Add(ohneFest ? "In der Karte steht nicht, was fest ist. Alles auf der vorderen Ebene ist jetzt fest – ändern kannst du das unter „Kacheln“." : "Fest ist, was in Tiled eine Kollisionsform oder die Eigenschaft „fest“ hat.");
+        if (verdeckt > 0) hin.Add(verdeckt == 1 ? "1 Zierkachel lag auf einem festen Feld und ist weggelassen." : $"{verdeckt} Zierkacheln lagen auf festen Feldern und sind weggelassen.");
+        hin.Add(ohneFest ? "In der Karte steht nicht, was fest ist. Alles auf der vorderen Ebene ist jetzt fest, Zier-Ebenen nicht. Ändern kannst du das unter „Kacheln“." : "Fest ist, was in Tiled eine Kollisionsform oder die Eigenschaft „fest“ hat.");
         fw.Melde(hin);
         int sx = 1, sy = 1; // Start: erstes freies Feld über festem Boden
-        for (int x = 0, gefunden = 0; x < zw && gefunden == 0; x++) for (var y = 0; y < zh - 1; y++) if (boden[y][x] == '.' && boden[y + 1][x] != '.') { (sx, sy, gefunden) = (x, y, 1); break; }
+        for (int x = 0, gefunden = 0; x < zw && gefunden == 0; x++) for (var y = 0; y < zh - 1; y++) if (!festDa[y, x] && festDa[y + 1, x]) { (sx, sy, gefunden) = (x, y, 1); break; }
         var l = new PixelLevel { Id = BizJson.NewId("l"), Name = Kurz(name, "Karte"), Himmel = neu.Level[0].Himmel, StartX = sx, StartY = sy, Hinten = [.. hinten.Select(z => new string(z))], Boden = [.. boden.Select(z => new string(z))] };
         neu.Level.Add(l);
         if (neu.Problem() is { } p) throw new InvalidDataException(p);

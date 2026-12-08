@@ -20,6 +20,8 @@ public sealed class BrettPartie
     public List<int> Sieger { get; } = [];
     public bool Vorbei => Sieger.Count > 0;
     public int LetzterWurf { get; private set; }
+    /// <summary>Gespielte Züge, auch ausgesetzte. Die letzte Runde endet oft mittendrin, deshalb zählt die Dauer nach Zügen.</summary>
+    public int Zuege { get; private set; }
     public List<string> Protokoll { get; } = [];
 
     public BrettPartie(BrettBuch b, int spieler, BrettZufall misch, bool protokoll = true)
@@ -48,19 +50,21 @@ public sealed class BrettPartie
     /// <summary>Ein ganzer Zug: aussetzen oder würfeln, ziehen, Feld und Karte ausführen, nächste Person.</summary>
     public void Zug(BrettZufall z)
     {
-        if (WurfProblem is { } p) throw new InvalidOperationException(p); var s = Dran; var r = _b.Regeln; if (Pause[s] > 0) { Pause[s]--; Log($"{Name(s)} setzt aus."); Weiter(); return; }
+        if (WurfProblem is { } p) throw new InvalidOperationException(p); var s = Dran; var r = _b.Regeln; Zuege++; if (Pause[s] > 0) { Pause[s]--; Log($"{Name(s)} setzt aus."); Weiter(); return; }
         for (var mal = 0; mal < 10; mal++) // höchstens 10 Würfe je Zug, damit Zusatzwürfe nie endlos laufen
         {
-            var w = LetzterWurf = _w.Wurf(z); var noch = r.Nochmal && w == _max && _max > _w.Min; Log($"{Name(s)} würfelt {w}."); Ziehen(s, w, r.Genau); if (Ziel(s)) return;
-            var f = _feld[Nr[s]]; noch |= Wirken(s, f, z); if (Ziel(s)) return; if (!noch) break; Log($"{Name(s)} würfelt noch einmal.");
+            var w = LetzterWurf = _w.Wurf(z); var noch = r.Nochmal && w == _max && _max > _w.Min; Log($"{Name(s)} würfelt {w}."); var gezogen = Ziehen(s, w, r.Genau); if (Ziel(s)) return;
+            noch |= gezogen && Wirken(s, _feld[Nr[s]], z); if (Ziel(s)) return; if (!noch) break; Log($"{Name(s)} würfelt noch einmal.");
         }
         Weiter();
     }
 
-    void Ziehen(int s, int schritte, bool genau)
+    /// <summary>Ergebnis: Die Figur hat das Feld gewechselt. Nur dann wirkt das Feld.</summary>
+    bool Ziehen(int s, int schritte, bool genau)
     {
-        var n = _ids.Length - 1; if (n == 0 || schritte == 0) return; var ziel = Nr[s] + schritte; if (ziel > n && genau) { Log("Der Wurf ist zu hoch, die Figur bleibt stehen."); return; } ziel = Math.Clamp(ziel, schritte < 0 ? Math.Min(1, Nr[s]) : 0, n); if (ziel == Nr[s]) return; Nr[s] = ziel; Ort[s] = _ids[ziel]; if (_log) Log($"{Name(s)} steht auf Feld {ziel}.");
+        var n = _ids.Length - 1; if (n == 0 || schritte == 0) return false; var ziel = Nr[s] + schritte; if (ziel > n && genau) { Log("Der Wurf ist zu hoch, die Figur bleibt stehen."); return false; } ziel = Math.Clamp(ziel, schritte < 0 ? Math.Min(1, Nr[s]) : 0, n); if (ziel == Nr[s]) return false; Nr[s] = ziel; Ort[s] = _ids[ziel]; if (_log) Log($"{Name(s)} steht auf Feld {ziel}.");
         if (_b.Regeln.Schlagen && ziel > 0 && ziel < n) for (var i = 0; i < Spieler; i++) if (i != s && Nr[i] == ziel) { Nr[i] = 0; Ort[i] = ""; Log($"{Name(i)} muss zurück neben den Start."); }
+        return true;
     }
 
     /// <summary>Feld- oder Kartenwirkung. Das Feld, auf dem man dadurch landet, wirkt nicht noch einmal. Ergebnis: noch einmal würfeln.</summary>
@@ -116,6 +120,7 @@ public sealed class BrettPartie
     // ---------------- Simulation ----------------
 
     public sealed record Platz(double Anteil, double Von, double Bis, int Siege);
+    /// <param name="Runden">Runde, in der Schluss ist. Sie ist meist angebrochen; die Minuten zählen deshalb nach gespielten Zügen.</param>
     /// <param name="Offen">Partien, die nach 1000 Runden kein Ende hatten.</param>
     public sealed record Simulation(IReadOnlyList<Platz> Plaetze, int Partien, int Gleichstand, int Offen, double Runden, double Streuung, double Median, double Fruehe, double Spaete, double Minuten, IReadOnlyList<string> Nicht);
     public const int RundenGrenze = 1000;
@@ -133,13 +138,13 @@ public sealed class BrettPartie
 
     public static Simulation Simulieren(BrettBuch b, int spieler, int partien, int saat, CancellationToken ct = default)
     {
-        if (Brettspiel.Strecke(b).Count < 2) throw new InvalidOperationException("Leg zuerst eine Laufstrecke mit mindestens 2 Feldern an."); var siege = new int[spieler]; int gleich = 0, offen = 0; var runden = new List<int>(partien);
+        if (Brettspiel.Strecke(b).Count < 2) throw new InvalidOperationException("Leg zuerst eine Laufstrecke mit mindestens 2 Feldern an."); var siege = new int[spieler]; int gleich = 0, offen = 0; var runden = new List<int>(partien); long zuege = 0;
         for (var i = 0; i < partien; i++)
         {
             if (i % 256 == 0) ct.ThrowIfCancellationRequested(); var z = BrettZufall.Aus(saat, i); var p = new BrettPartie(b, spieler, z, false); while (!p.Vorbei && p.Runde <= RundenGrenze) p.Zug(z);
-            if (!p.Vorbei) { offen++; continue; } runden.Add(p.Runde); if (p.Sieger.Count > 1) gleich++; else siege[p.Sieger[0]]++;
+            if (!p.Vorbei) { offen++; continue; } runden.Add(p.Runde); zuege += p.Zuege; if (p.Sieger.Count > 1) gleich++; else siege[p.Sieger[0]]++;
         }
         runden.Sort(); var n = runden.Count; double Q(double q) => n == 0 ? double.NaN : runden[(int)Math.Min(n - 1, Math.Floor(q * n))]; var m = n == 0 ? double.NaN : runden.Average(); var sd = n < 2 ? 0 : Math.Sqrt(runden.Sum(r => (r - m) * (r - m)) / (n - 1)); var med = n == 0 ? double.NaN : n % 2 == 1 ? runden[n / 2] : (runden[n / 2 - 1] + runden[n / 2]) / 2.0;
-        return new([.. siege.Select(k => { var (von, bis) = Wilson(k, partien); return new Platz((double)k / partien, von, bis, k); })], partien, gleich, offen, m, sd, med, Q(0.05), Q(0.95), m * spieler * b.Regeln.Sekunden / 60, NichtSimuliert(b));
+        return new([.. siege.Select(k => { var (von, bis) = Wilson(k, partien); return new Platz((double)k / partien, von, bis, k); })], partien, gleich, offen, m, sd, med, Q(0.05), Q(0.95), (double)zuege / n * b.Regeln.Sekunden / 60, NichtSimuliert(b));
     }
 }

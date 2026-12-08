@@ -87,13 +87,16 @@ public static partial class Brettspiel
     public static BrettBuch Lesen(JsonObject d)
     {
         BrettBuch b;
-        try { b = BizJson.From<BrettBuch>(d); } catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException or FormatException) { throw new InvalidOperationException("Dieses Brettspiel ist beschädigt und wird nicht geöffnet. Die Datei bleibt, wie sie ist.", e); }
+        try { b = BizJson.From<BrettBuch>(d); } catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException or FormatException or BizDatenException) { throw new InvalidOperationException("Dieses Brettspiel ist beschädigt und wird nicht geöffnet. Die Datei bleibt, wie sie ist.", e); }
         if (b.Plan is null || b.Regeln is null || b.Partie?.Spieler is null || b.Partie.Zuege is null || b.Druck is null || b.Schachtel is null || b.Teil is null || b.Frage is null || b.Serien is null || b.Symbole is null || b.Regelheft is null || b.Plan.Felder is null || b.Plan.Wege is null
             || b.Serien.Any(s => s?.Spalten is null || s.Karten is null || s.Elemente is null || s.Karten.Any(k => k?.Werte is null) || s.Elemente.Any(e => e is null)) || b.Plan.Felder.Contains(null!) || b.Plan.Wege.Contains(null!) || b.Symbole.Contains(null!) || b.Regelheft.Contains(null!) || b.Partie.Zuege.Contains(null!))
-            throw new InvalidOperationException("Diesem Brettspiel fehlen Angaben. Es wird nicht geöffnet, die Datei bleibt, wie sie ist.");
+            throw Luecke();
+        if (new[] { b.Ansicht, b.Notiz, b.AktivFeld, b.AktivSerie, b.Plan.Farbe, b.Plan.Raster, b.Regeln.Wuerfel, b.Regeln.Ende, b.Regeln.Kartenserie, b.Regeln.Freitext, b.Druck.Papier, b.Druck.Duplex, b.Schachtel.Art, b.Teil.Art, b.Frage.Wuerfel }.Concat(b.Plan.Felder.SelectMany(f => new[] { f.Id, f.Text, f.Farbe, f.Wirkung })).Concat(b.Plan.Wege.SelectMany(w => new[] { w.Von, w.Nach }))
+            .Concat(b.Serien.SelectMany(s => new[] { s.Id, s.Name, s.Form, s.Farbe, s.Rueckfarbe, s.Rueckseite, s.Ruecksymbol }.Concat(s.Spalten).Concat(s.Elemente.SelectMany(e => new[] { e.Art, e.Inhalt, e.Farbe })))).Concat(b.Symbole.SelectMany(y => new[] { y.Id, y.Name, y.Pfad })).Concat(b.Regelheft.SelectMany(k => new[] { k.Art, k.Titel, k.Text })).Concat(b.Partie.Spieler).Concat(b.Partie.Zuege.SelectMany(z => new[] { z.Art, z.Ziel })).Contains(null!)) throw Luecke();
         if (Problem(b) is { } p) throw new InvalidOperationException($"Dieses Brettspiel hat ungültige Angaben: {p}"); return b;
     }
 
+    static InvalidOperationException Luecke() => new("Diesem Brettspiel fehlen Angaben. Es wird nicht geöffnet, die Datei bleibt, wie sie ist.");
     [GeneratedRegex("^#[0-9A-Fa-f]{6}$")] private static partial Regex FarbeForm();
     static bool In(double v, double von, double bis) => double.IsFinite(v) && v >= von && v <= bis;
     static bool Kennt((string Id, string Name)[] l, string id) => l.Any(x => x.Id == id);
@@ -202,17 +205,20 @@ public static partial class Brettspiel
 
     public static string Csv(BrettSerie s) => string.Join(';', s.Spalten.Prepend("Anzahl").Select(ExportZelle.Csv)) + "\r\n" + string.Concat(s.Karten.Select(k => string.Join(';', k.Werte.Select(ExportZelle.Csv).Prepend(k.Anzahl.ToString(CultureInfo.InvariantCulture))) + "\r\n"));
 
+    /// <summary>Tabulator-Datei: In der Kopfzeile stehen außerhalb von Anführungszeichen mindestens so viele Tabulatoren wie Kommas oder Semikolons.</summary>
+    static bool Tabulator(string csv) { int t = 0, k = 0, s = 0; var q = false; foreach (var c in csv) { if (c == '"') q = !q; else if (q) continue; else if (c is '\r' or '\n') break; else if (c == '\t') t++; else if (c == ',') k++; else if (c == ';') s++; } return t > 0 && t >= k && t >= s; }
+
     /// <summary>CSV als neue Serie mit der Vorlage der gewählten. Spalte „Anzahl“ ist freiwillig. Zeilen mit falscher Anzahl werden gemeldet und ausgelassen.</summary>
     public static (BrettSerie Serie, List<string> Fehler) CsvEinlesen(BrettBuch b, string csv, string name)
     {
-        if (csv.Length > 2_000_000) throw new InvalidOperationException("Die Tabelle ist zu groß."); var rows = Shop.ParseCsv(csv); if (rows.Count < 2) throw new InvalidOperationException("Die Tabelle braucht eine Kopfzeile und mindestens eine Karte."); if (rows.Count > MaxKarten + 1) throw new InvalidOperationException($"Höchstens {MaxKarten} Karten je Tabelle.");
-        var kopf = rows[0].Select(c => c.Trim().TrimStart('﻿')).ToList(); while (kopf.Count > 0 && kopf[^1].Length == 0) kopf.RemoveAt(kopf.Count - 1); var ia = kopf.FindIndex(c => c.Equals("Anzahl", StringComparison.OrdinalIgnoreCase)); var spalten = kopf.Where((_, i) => i != ia).ToList();
+        if (csv.Length > 2_000_000) throw new InvalidOperationException("Die Tabelle ist zu groß."); var rows = Shop.ParseCsv(csv, Tabulator(csv) ? '\t' : null); if (rows.Count < 2) throw new InvalidOperationException("Die Tabelle braucht eine Kopfzeile und mindestens eine Karte."); if (rows.Count > MaxKarten + 1) throw new InvalidOperationException($"Höchstens {MaxKarten} Karten je Tabelle.");
+        var kopf = rows[0].Select(c => ExportZelle.Zurueck(c.Trim().TrimStart('﻿'))).ToList(); while (kopf.Count > 0 && kopf[^1].Length == 0) kopf.RemoveAt(kopf.Count - 1); var ia = kopf.FindIndex(c => c.Equals("Anzahl", StringComparison.OrdinalIgnoreCase)); var spalten = kopf.Where((_, i) => i != ia).ToList();
         var v = Serie(b); var neu = v is null ? NeueSerie(new BrettBuch(), "karte", name) : BizJson.Clone(v); neu.Id = BizJson.NewId("s"); neu.Name = FreierName(b.Serien.Select(x => x.Name), name.Length > 50 ? name[..50] : name); (neu.Spalten, neu.Karten, neu.Fremd) = (spalten, [], true); var fehler = new List<string>();
         for (var r = 1; r < rows.Count; r++)
         {
             var z = rows[r].ToList(); if (z.All(string.IsNullOrWhiteSpace)) continue; while (z.Count < kopf.Count) z.Add(""); var n = 1;
             if (ia >= 0 && z[ia].Trim().Length > 0 && (!int.TryParse(z[ia].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out n) || n > 500)) { fehler.Add($"Zeile {r + 1}: „{(z[ia].Length > 20 ? z[ia][..20] : z[ia])}“ ist keine Anzahl."); continue; }
-            neu.Karten.Add(new() { Anzahl = n, Werte = [.. z.Take(kopf.Count).Where((_, i) => i != ia).Select(x => x.Trim())] });
+            neu.Karten.Add(new() { Anzahl = n, Werte = [.. z.Take(kopf.Count).Where((_, i) => i != ia).Select(x => ExportZelle.Zurueck(x.Trim()))] });
         }
         if (neu.Karten.Count == 0) throw new InvalidOperationException("Keine Karte lesbar. " + string.Join(" ", fehler.Take(3))); if (SerieProblem(neu) is { } p) throw new InvalidOperationException(p); b.Serien.Add(neu); b.AktivSerie = neu.Id; b.AktivKarte = 0; return (neu, fehler);
     }

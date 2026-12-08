@@ -10,7 +10,7 @@ public sealed class GlbDatei
 {
     public const int MaxBytes = 200 * 1024 * 1024, MaxKnoten = 20000, MaxGelenke = 1000, MaxPunkte = 3_000_000, MaxBilder = 256, MaxHaeute = 256, MaxTeile = 20_000, MaxKurven = 200_000, MaxEintraege = 3_000_000;
     /// <summary>Speicher, den eine Datei beim Lesen insgesamt anlegen darf. Jede Zahlenreihe, jedes Bild und jedes Netz zählt vor dem Anlegen.</summary>
-    public const long MaxSpeicher = 512L * 1024 * 1024; long _frei; readonly Dictionary<(int, int), (float[] W, int N)> _reihen = []; readonly Dictionary<(int, int), byte[]> _bilder = [];
+    public const long MaxSpeicher = 512L * 1024 * 1024; long _frei; readonly CancellationToken _ct; readonly Dictionary<(int, int), (float[] W, int N)> _reihen = []; readonly Dictionary<(int, int), byte[]> _bilder = [];
     void Belegen(long bytes) { if (bytes > _frei) throw Kaputt("Die Datei braucht beim Lesen zu viel Speicher. Verkleinere Bilder, Netze oder Bewegungen."); _frei -= bytes; }
     public JsonObject Json { get; } public byte[] Bin { get; }
     public sealed record Knoten(string Name, int Eltern, Vector3 T, Quaternion R, Vector3 S, int Netz, int Haut);
@@ -24,9 +24,9 @@ public sealed class GlbDatei
     public int[] Reihe { get; } public int Dreiecke => Teile.Sum(t => t.I.Length / 3);
 
     static InvalidDataException Kaputt(string s) => new(s);
-    public GlbDatei(byte[] b, long speicher = MaxSpeicher)
+    public GlbDatei(byte[] b, long speicher = MaxSpeicher, CancellationToken ct = default)
     {
-        _frei = speicher; if (b.Length > MaxBytes) throw Kaputt("Die Datei ist größer als 200 MB."); if (b.Length < 28 || BinaryPrimitives.ReadUInt32LittleEndian(b) != 0x46546C67) throw Kaputt("Das ist keine GLB-Datei.");
+        _frei = speicher; _ct = ct; if (b.Length > MaxBytes) throw Kaputt("Die Datei ist größer als 200 MB."); if (b.Length < 28 || BinaryPrimitives.ReadUInt32LittleEndian(b) != 0x46546C67) throw Kaputt("Das ist keine GLB-Datei.");
         if (BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(4)) != 2) throw Kaputt("Nur glTF 2.0 wird gelesen."); var ges = BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(8)); if (ges > b.Length || ges < 28) throw Kaputt("Die GLB-Datei ist abgeschnitten.");
         var jl = BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(12)); if (BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(16)) != 0x4E4F534A || jl > ges - 20 || jl > 64 * 1024 * 1024) throw Kaputt("Die GLB-Datei ist beschädigt.");
         if (b.AsSpan(20, (int)jl).Count((byte)',') > MaxEintraege) throw Kaputt("Die Beschreibung in der GLB-Datei ist zu umfangreich.");
@@ -74,13 +74,14 @@ public sealed class GlbDatei
             var p = x?["pbrMetallicRoughness"]; var f = p?["baseColorFactor"] is JsonArray { Count: 4 } a ? new Vector3(F(a[0]), F(a[1]), F(a[2])) : Vector3.One; var ti = Z(p?["baseColorTexture"]?["index"]); var bi = ti >= 0 && ti < tex.Count ? Z(tex[ti]?["source"]) : -1;
             Stoffe.Add(new(S(x?["name"]), f, F(p?["roughnessFactor"], 1), F(p?["metallicFactor"], 1), S(x?["alphaMode"]) is "MASK" or "BLEND" ? F(x?["alphaCutoff"], .5f) : 0, bi < Bilder.Count ? bi : -1));
         }
-        var netze = Arr(Json["meshes"]); long punkte = 0;
+        var netze = Arr(Json["meshes"]); long punkte = 0; // Netze mal Knoten zählt vorab und ganz, auch Einträge, die später übersprungen werden
+        if (K.Sum(k => k.Netz >= 0 && k.Netz < netze.Count ? (long)Arr(netze[k.Netz]?["primitives"]).Count : 0) > MaxTeile) throw Kaputt("Die Datei hat zu viele Teile.");
         for (var i = 0; i < K.Count; i++)
         {
-            if (K[i].Netz < 0) continue; var m = netze[Bereich(K[i].Netz, netze.Count, "Netze")]; if (K[i].Haut >= 0) Bereich(K[i].Haut, Haeute.Count, "Skelette");
+            _ct.ThrowIfCancellationRequested(); if (K[i].Netz < 0) continue; var m = netze[Bereich(K[i].Netz, netze.Count, "Netze")]; if (K[i].Haut >= 0) Bereich(K[i].Haut, Haeute.Count, "Skelette");
             foreach (var pr in Arr(m?["primitives"]))
             {
-                if (Z(pr?["mode"], 4) != 4 || pr?["attributes"] is not JsonObject at || at["POSITION"] is null) continue; if (Teile.Count >= MaxTeile) throw Kaputt("Die Datei hat zu viele Teile."); var po = Werte(Z(at["POSITION"]), 3, out var n); if ((punkte += n) > MaxPunkte) throw Kaputt("Die Datei hat mehr als drei Millionen Punkte."); Belegen(200 + n * 24L); var P = new Vector3[n]; for (var v = 0; v < n; v++) P[v] = new(po[v * 3], po[v * 3 + 1], po[v * 3 + 2]);
+                if (Z(pr?["mode"], 4) != 4 || pr?["attributes"] is not JsonObject at || at["POSITION"] is null) continue; _ct.ThrowIfCancellationRequested(); var po = Werte(Z(at["POSITION"]), 3, out var n); if ((punkte += n) > MaxPunkte) throw Kaputt("Die Datei hat mehr als drei Millionen Punkte."); Belegen(200 + n * 24L); var P = new Vector3[n]; for (var v = 0; v < n; v++) P[v] = new(po[v * 3], po[v * 3 + 1], po[v * 3 + 2]);
                 int[] ix; if (pr["indices"] is { } q) { var w = Werte(Z(q), 1, out var c); Belegen(c * 4L); ix = new int[c - c % 3]; for (var v = 0; v < ix.Length; v++) ix[v] = Bereich((int)w[v], n, "Punkte"); } else { Belegen(n * 4L); ix = [.. Enumerable.Range(0, n - n % 3)]; }
                 var N = new Vector3[n]; if (at["NORMAL"] is { } no) { var w = Werte(Z(no), 3, out var c); if (c != n) throw Kaputt("Die Normalen passen nicht zu den Punkten."); for (var v = 0; v < n; v++) N[v] = new(w[v * 3], w[v * 3 + 1], w[v * 3 + 2]); } else { for (var v = 0; v < ix.Length; v += 3) { var k = Vector3.Cross(P[ix[v + 1]] - P[ix[v]], P[ix[v + 2]] - P[ix[v]]); N[ix[v]] += k; N[ix[v + 1]] += k; N[ix[v + 2]] += k; } for (var v = 0; v < n; v++) N[v] = N[v].LengthSquared() > 1e-20f ? Vector3.Normalize(N[v]) : Vector3.UnitY; }
                 Vector2[]? uv = null; if (at["TEXCOORD_0"] is { } te) { var w = Werte(Z(te), 2, out var c); if (c != n) throw Kaputt("Die Bildkoordinaten passen nicht zu den Punkten."); Belegen(n * 8L); uv = new Vector2[n]; for (var v = 0; v < n; v++) uv[v] = new(w[v * 2], w[v * 2 + 1]); }
@@ -109,7 +110,7 @@ public sealed class GlbDatei
     float[] Werte(int i, int teile, out int anzahl) { if (!_reihen.TryGetValue((i, teile), out var r)) { var w = Holen(i, teile, out var n); _reihen[(i, teile)] = r = (w, n); } anzahl = r.N; return r.W; }
     float[] Holen(int i, int teile, out int anzahl)
     {
-        var l = Arr(Json["accessors"]); var a = l[Bereich(i, l.Count, "Zahlenreihen")]!; if (a["sparse"] is not null) throw Kaputt("Die Datei nutzt lückenhafte Zahlenreihen. Exportiere sie neu als GLB."); anzahl = Z(a["count"], 0); var ty = S(a["type"]) switch { "SCALAR" => 1, "VEC2" => 2, "VEC3" => 3, "VEC4" => 4, "MAT4" => 16, _ => 0 }; if (ty < teile || anzahl < 0 || anzahl > 20_000_000) throw Kaputt("Eine Zahlenreihe in der Datei hat die falsche Form.");
+        var l = Arr(Json["accessors"]); _ct.ThrowIfCancellationRequested(); var a = l[Bereich(i, l.Count, "Zahlenreihen")] as JsonObject ?? throw Kaputt("Die GLB-Datei ist beschädigt: Eine Zahlenreihe ist leer."); if (a["sparse"] is not null) throw Kaputt("Die Datei nutzt lückenhafte Zahlenreihen. Exportiere sie neu als GLB."); anzahl = Z(a["count"], 0); var ty = S(a["type"]) switch { "SCALAR" => 1, "VEC2" => 2, "VEC3" => 3, "VEC4" => 4, "MAT4" => 16, _ => 0 }; if (ty < teile || anzahl < 0 || anzahl > 20_000_000) throw Kaputt("Eine Zahlenreihe in der Datei hat die falsche Form.");
         var ct = Z(a["componentType"]); var gr = ct switch { 5120 or 5121 => 1, 5122 or 5123 => 2, 5125 or 5126 => 4, _ => throw Kaputt("Eine Zahlenreihe hat ein unbekanntes Format.") }; var norm = a["normalized"]?.GetValue<bool>() == true; if (a["bufferView"] is null) throw Kaputt("Eine Zahlenreihe in der Datei hat keine Daten.");
         var (ab, len, sch) = Sicht(Z(a["bufferView"])); var of = Z(a["byteOffset"], 0); if (sch == 0) sch = ty * gr; if (of < 0 || sch < ty * gr || anzahl > 0 && of + (long)(anzahl - 1) * sch + ty * gr > len) throw Kaputt("Die GLB-Datei verweist hinter ihr Ende.");
         Belegen(anzahl * 4L * teile); var r = new float[anzahl * teile]; for (var k = 0; k < anzahl; k++) for (var c = 0; c < teile; c++)

@@ -1,0 +1,358 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.88]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "T_Metall_H.png", rolle: "hoehe") [FAIL]
+[xUnit.net 00:00:01.88]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "metal_plate_diff_1k.png", rolle: "farbe") [FAIL]
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "T_Metall_H.png", rolle: "hoehe") [1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "hoehe"
+Actual:   "metall"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Kartennamen(String datei, String rolle) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 104
+   at InvokeStub_T0824kTests.Kartennamen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "metal_plate_diff_1k.png", rolle: "farbe") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "farbe"
+Actual:   "metall"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Kartennamen(String datei, String rolle) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 104
+   at InvokeStub_T0824kTests.Kartennamen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.89]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "rough_wood_diff_1k.png", rolle: "farbe") [FAIL]
+[xUnit.net 00:00:01.89]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Metall_ao.png", rolle: "ao") [FAIL]
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "rough_wood_diff_1k.png", rolle: "farbe") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "farbe"
+Actual:   "rauheit"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Kartennamen(String datei, String rolle) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 104
+   at InvokeStub_T0824kTests.Kartennamen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Metall_ao.png", rolle: "ao") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "ao"
+Actual:   "metall"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Kartennamen(String datei, String rolle) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 104
+   at InvokeStub_T0824kTests.Kartennamen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.89]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Metall_farbe.png", rolle: "farbe") [FAIL]
+[xUnit.net 00:00:01.89]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "T_Ordner/Metall_normal.png", rolle: "normal") [FAIL]
+[xUnit.net 00:00:01.89]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "rough_wood_disp_1k.png", rolle: "hoehe") [FAIL]
+[xUnit.net 00:00:01.89]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Ordner/T_Metall_N.png", rolle: "normaldx") [FAIL]
+[xUnit.net 00:00:01.89]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "metal_plate_disp_1k.png", rolle: "hoehe") [FAIL]
+[xUnit.net 00:00:01.89]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Metall_hoehe.png", rolle: "hoehe") [FAIL]
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Metall_farbe.png", rolle: "farbe") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "farbe"
+Actual:   "metall"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Kartennamen(String datei, String rolle) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 104
+   at InvokeStub_T0824kTests.Kartennamen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "T_Ordner/Metall_normal.png", rolle: "normal") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "normal"
+Actual:   "normaldx"
+                 ↑ (pos 6)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Kartennamen(String datei, String rolle) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 104
+   at InvokeStub_T0824kTests.Kartennamen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "rough_wood_disp_1k.png", rolle: "hoehe") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "hoehe"
+Actual:   "rauheit"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Kartennamen(String datei, String rolle) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 104
+   at InvokeStub_T0824kTests.Kartennamen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Ordner/T_Metall_N.png", rolle: "normaldx") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+                 ↓ (pos 6)
+Expected: "normaldx"
+Actual:   "normal"
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Kartennamen(String datei, String rolle) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 104
+   at InvokeStub_T0824kTests.Kartennamen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "metal_plate_disp_1k.png", rolle: "hoehe") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "hoehe"
+Actual:   "metall"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Kartennamen(String datei, String rolle) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 104
+   at InvokeStub_T0824kTests.Kartennamen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Metall_hoehe.png", rolle: "hoehe") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "hoehe"
+Actual:   "metall"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Kartennamen(String datei, String rolle) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 104
+   at InvokeStub_T0824kTests.Kartennamen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.90]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "T_Metall_BC.png", rolle: "farbe") [FAIL]
+[xUnit.net 00:00:01.99]     T-0824k 25: Tiled liest dasselbe Kachelbild nur einmal [FAIL]
+[xUnit.net 00:00:02.00]     T-0824k 12: Stülpschachtel – Innenmaß stimmt mit Laschen, der Deckel hat Luft(d: 2) [FAIL]
+[xUnit.net 00:00:02.00]     T-0824k 12: Stülpschachtel – Innenmaß stimmt mit Laschen, der Deckel hat Luft(d: 1) [FAIL]
+[xUnit.net 00:00:02.00]     T-0824k 12: Stülpschachtel – Innenmaß stimmt mit Laschen, der Deckel hat Luft(d: 0,5) [FAIL]
+[xUnit.net 00:00:02.00]     T-0824k 9: Tiled – dieselbe Kachel im Hintergrund und im Boden: hinten frei, vorn fest(mitFest: False) [FAIL]
+[xUnit.net 00:00:02.00]     T-0824k 9: Tiled – dieselbe Kachel im Hintergrund und im Boden: hinten frei, vorn fest(mitFest: True) [FAIL]
+[xUnit.net 00:00:02.01]     T-0824k 12: Faltschachtel – Innenmaß stimmt mit Klebe-, Staub- und Einstecklasche(d: 2) [FAIL]
+[xUnit.net 00:00:02.01]     T-0824k 12: Faltschachtel – Innenmaß stimmt mit Klebe-, Staub- und Einstecklasche(d: 1) [FAIL]
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "T_Metall_BC.png", rolle: "farbe") [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "farbe"
+Actual:   "metall"
+           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Kartennamen(String datei, String rolle) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 104
+   at InvokeStub_T0824kTests.Kartennamen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 25: Tiled liest dasselbe Kachelbild nur einmal [111 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   8
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Tiled_liest_Bild_einmal() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 95
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 12: Stülpschachtel – Innenmaß stimmt mit Laschen, der Deckel hat Luft(d: 2) [13 ms]
+  Fehlermeldung:
+   Die Laschen passen nicht zwischen die Seitenwände.
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Wanne(BrettBild b, Double d) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 121
+   at Trendo.Core.Tests.T0824kTests.Stuelpschachtel(Double d) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 127
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0824k 12: Stülpschachtel – Innenmaß stimmt mit Laschen, der Deckel hat Luft(d: 1) [< 1 ms]
+  Fehlermeldung:
+   Die Laschen passen nicht zwischen die Seitenwände.
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Wanne(BrettBild b, Double d) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 121
+   at Trendo.Core.Tests.T0824kTests.Stuelpschachtel(Double d) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 127
+   at InvokeStub_T0824kTests.Stuelpschachtel(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 12: Stülpschachtel – Innenmaß stimmt mit Laschen, der Deckel hat Luft(d: 0,5) [< 1 ms]
+  Fehlermeldung:
+   Die Laschen passen nicht zwischen die Seitenwände.
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Wanne(BrettBild b, Double d) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 121
+   at Trendo.Core.Tests.T0824kTests.Stuelpschachtel(Double d) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 127
+   at InvokeStub_T0824kTests.Stuelpschachtel(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 9: Tiled – dieselbe Kachel im Hintergrund und im Boden: hinten frei, vorn fest(mitFest: False) [1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+            ↓ (pos 1)
+Expected: "fest"
+Actual:   "frei"
+            ↑ (pos 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Tiled_Kachel_in_beiden(Boolean mitFest) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 89
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0824k 9: Tiled – dieselbe Kachel im Hintergrund und im Boden: hinten frei, vorn fest(mitFest: True) [1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+            ↓ (pos 1)
+Expected: "frei"
+Actual:   "fest"
+            ↑ (pos 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Tiled_Kachel_in_beiden(Boolean mitFest) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 89
+   at InvokeStub_T0824kTests.Tiled_Kachel_in_beiden(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 12: Faltschachtel – Innenmaß stimmt mit Klebe-, Staub- und Einstecklasche(d: 2) [3 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values are not within 6 decimal places
+Expected: 2 (rounded from 2)
+Actual:   0 (rounded from 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Faltschachtel(Double d) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 136
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0824k 12: Faltschachtel – Innenmaß stimmt mit Klebe-, Staub- und Einstecklasche(d: 1) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values are not within 6 decimal places
+Expected: 1 (rounded from 1)
+Actual:   0 (rounded from 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Faltschachtel(Double d) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 136
+   at InvokeStub_T0824kTests.Faltschachtel(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.01]     T-0824k 12: Faltschachtel – Innenmaß stimmt mit Klebe-, Staub- und Einstecklasche(d: 0,5) [FAIL]
+[xUnit.net 00:00:02.03]     T-0824k 16: Farbe wird linear verkleinert, Normalen bleiben danach einen lang [FAIL]
+[xUnit.net 00:00:02.03]     T-0824k 9: Tiled – der Boden liegt vorn und ist fest, Zierde bleibt frei(mitFest: True) [FAIL]
+[xUnit.net 00:00:02.04]     T-0824k 9: Tiled – der Boden liegt vorn und ist fest, Zierde bleibt frei(mitFest: False) [FAIL]
+[xUnit.net 00:00:02.35]     T-0824k 7: Netze mal Knoten werden vor dem Lesen gezählt, auch übersprungene Einträge [FAIL]
+[xUnit.net 00:00:02.41]     T-0824k 8: ein späterer Mod ersetzt neue Kacheln und Schuss-Arten eines früheren [FAIL]
+[xUnit.net 00:00:02.48]     T-0824k 14: fehlende Angaben im Brettspiel geben eine verständliche Meldung [FAIL]
+[xUnit.net 00:00:02.48]     T-0824k 9: Tiled – Hintergrund, Boden und Zierde über einem Bodenfeld(mitFest: True) [FAIL]
+[xUnit.net 00:00:02.48]     T-0824k 9: Tiled – Hintergrund, Boden und Zierde über einem Bodenfeld(mitFest: False) [FAIL]
+  Fehler T-0824k 12: Faltschachtel – Innenmaß stimmt mit Klebe-, Staub- und Einstecklasche(d: 0,5) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values are not within 6 decimal places
+Expected: 0,5 (rounded from 0,5)
+Actual:   0 (rounded from 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Faltschachtel(Double d) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 136
+   at InvokeStub_T0824kTests.Faltschachtel(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 16: Farbe wird linear verkleinert, Normalen bleiben danach einen lang [22 ms]
+  Fehlermeldung:
+   Assert.InRange() Failure: Value not in range
+Range:  (186 - 190)
+Actual: 128
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Karten_verkleinern() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 111
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 9: Tiled – der Boden liegt vorn und ist fest, Zierde bleibt frei(mitFest: True) [1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "fest"
+Actual:   ""
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Tiled_Boden_und_Zierde(Boolean mitFest) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 75
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0824k 9: Tiled – der Boden liegt vorn und ist fest, Zierde bleibt frei(mitFest: False) [4 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "fest"
+Actual:   ""
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Tiled_Boden_und_Zierde(Boolean mitFest) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 75
+   at InvokeStub_T0824kTests.Tiled_Boden_und_Zierde(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 7: Netze mal Knoten werden vor dem Lesen gezählt, auch übersprungene Einträge [314 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.IO.InvalidDataException)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Glb_begrenzt_Wiederholungen() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 26
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 8: ein späterer Mod ersetzt neue Kacheln und Schuss-Arten eines früheren [46 ms]
+  Fehlermeldung:
+   System.ArgumentException : Der Mod „Aufbau“ passt so nicht zum Spiel: Dem Level „Am Waldrand“ fehlt eine Kachel, die es im Spiel nicht gibt.
+---- System.ArgumentException : Dem Level „Am Waldrand“ fehlt eine Kachel, die es im Spiel nicht gibt.
+  Stapelverfolgung:
+     at Trendo.Core.Spiele.Mods.ModWerk.Anwenden(Mod vor, Boolean mitDiesem) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\src\Trendo.Core\Spiele\Mods\ModWerk.cs:line 196
+   at Trendo.Core.Tests.T0824kTests.Mods_ersetzen_neue_Inhalte() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 49
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+----- Inner Stack Trace -----
+   at Trendo.Core.Spiele.Mods.ModWerk.<>c__DisplayClass49_2.<Setze>b__11(KeyValuePair`2 x) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\src\Trendo.Core\Spiele\Mods\ModWerk.cs:line 223
+   at System.Linq.Enumerable.ToDictionary[TSource,TKey,TElement](IEnumerable`1 source, Func`2 keySelector, Func`2 elementSelector, IEqualityComparer`1 comparer)
+   at System.Linq.Enumerable.ToDictionary[TSource,TKey,TElement](IEnumerable`1 source, Func`2 keySelector, Func`2 elementSelector)
+   at Trendo.Core.Spiele.Mods.ModWerk.Setze(PixelSpiel s, ModEintrag e, Mod m) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\src\Trendo.Core\Spiele\Mods\ModWerk.cs:line 223
+   at Trendo.Core.Spiele.Mods.ModWerk.Anwenden(Mod vor, Boolean mitDiesem) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\src\Trendo.Core\Spiele\Mods\ModWerk.cs:line 193
+  Fehler T-0824k 14: fehlende Angaben im Brettspiel geben eine verständliche Meldung [73 ms]
+  Fehlermeldung:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(System.InvalidOperationException)
+Actual:   typeof(System.NullReferenceException)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Brett_leere_Angaben() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 155
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 9: Tiled – Hintergrund, Boden und Zierde über einem Bodenfeld(mitFest: True) [1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+            ↓ (pos 1)
+Expected: "fest"
+Actual:   "frei"
+            ↑ (pos 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Tiled_drei_Ebenen(Boolean mitFest) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 82
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler T-0824k 9: Tiled – Hintergrund, Boden und Zierde über einem Bodenfeld(mitFest: False) [1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+            ↓ (pos 1)
+Expected: "frei"
+Actual:   "fest"
+            ↑ (pos 1)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Tiled_drei_Ebenen(Boolean mitFest) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 82
+   at InvokeStub_T0824kTests.Tiled_drei_Ebenen(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.50]     T-0824k 15: eigener CSV-Export kommt unverändert zurück, Tabulator-Dateien werden richtig gelesen [FAIL]
+[xUnit.net 00:00:02.50]     T-0824k 13: ist der Wurf zu hoch, wirkt das Feld nicht noch einmal [FAIL]
+[xUnit.net 00:00:02.51]     T-0824k 21: die angebrochene letzte Runde zählt nur mit den gespielten Zügen [FAIL]
+[xUnit.net 00:00:02.51]     T-0824k 14: leere Einträge in der GLB-Datei geben eine verständliche Meldung [FAIL]
+  Fehler T-0824k 15: eigener CSV-Export kommt unverändert zurück, Tabulator-Dateien werden richtig gelesen [13 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+                                                           ↓ (pos 0)
+Expected: <generated>                                     ["-2 Felder, =Pech", "'zitiert"]
+Actual:   IListSkipTakeSelectIterator<BrettKarte, string> ["'-2 Felder, =Pech", "'zitiert"]
+                                                           ↑ (pos 0)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Brett_csv() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 164
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 13: ist der Wurf zu hoch, wirkt das Feld nicht noch einmal [9 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (3, 0)
+Actual:   Tuple (3, 5)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Zu_hoher_Wurf() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 149
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 21: die angebrochene letzte Runde zählt nur mit den gespielten Zügen [4 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values are not within 9 decimal places
+Expected: 9 (rounded from 9)
+Actual:   12 (rounded from 12)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Letzte_Runde() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 172
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler T-0824k 14: leere Einträge in der GLB-Datei geben eine verständliche Meldung [1 ms]
+  Fehlermeldung:
+   Assert.IsType() Failure: Value is not the exact type
+Expected: typeof(System.IO.InvalidDataException)
+Actual:   typeof(System.NullReferenceException)
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0824kTests.Glb_leere_Zahlenreihe() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824k\tests\Trendo.Core.Tests\T0824kTests.cs:line 33
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:    32, erfolgreich:    18, übersprungen:     0, gesamt:    50, Dauer: 741 ms - Trendo.Core.Tests.dll (net10.0)

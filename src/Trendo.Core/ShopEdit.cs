@@ -434,11 +434,11 @@ public sealed partial class Shop
     }
 
     /// <summary>Liest CSV nach RFC 4180 (Komma oder – bei deutschen Tabellen – Semikolon, Felder in Anführungszeichen mit Zeilenumbruch).</summary>
-    public static List<string[]> ParseCsv(string text)
+    public static List<string[]> ParseCsv(string text, char? trenner = null)
     {
         if (text.Length > 0 && text[0] == '﻿') text = text[1..];
         var firstLine = text.Split('\n', 2)[0];
-        var sep = firstLine.Count(c => c == ';') > firstLine.Count(c => c == ',') ? ';' : ',';
+        var sep = trenner ?? (firstLine.Count(c => c == ';') > firstLine.Count(c => c == ',') ? ';' : ',');
         var rows = new List<string[]>(); var row = new List<string>(); var cell = new StringBuilder(); var q = false;
         for (var i = 0; i < text.Length; i++)
         {

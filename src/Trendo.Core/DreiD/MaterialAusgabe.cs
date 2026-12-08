@@ -13,53 +13,54 @@ public static class MaterialAusgabe
 
     public static readonly (string Rolle, string Name)[] Rollen = [("farbe", "Farbe"), ("normal", "Normalen (OpenGL)"), ("normaldx", "Normalen (DirectX)"), ("rauheit", "Rauheit"), ("metall", "Metall"), ("hoehe", "Höhe"), ("ao", "Verdeckung"), ("orm", "ORM")];
 
-    /// <summary>Erkennt die Karte am Dateinamen, wie ihn freie Materialsammlungen verwenden. null = unbekannt.</summary>
+    static readonly (string Rolle, string[] Worte)[] Marken = [("orm", ["orm", "arm", "occlusionroughnessmetallic"]), ("normal", ["normal", "nor", "nrm", "normalgl", "normaldx", "n", "normalmap"]), ("rauheit", ["rauheit", "roughness", "rough", "r"]), ("metall", ["metall", "metallic", "metalness", "metal", "m"]), ("hoehe", ["hoehe", "höhe", "height", "displacement", "disp", "bump", "h"]), ("ao", ["ao", "ambientocclusion", "occlusion"]), ("farbe", ["farbe", "color", "colour", "albedo", "basecolor", "base", "diff", "diffuse", "col", "bc", "d"])];
+    /// <summary>Erkennt die Karte am Dateinamen, wie ihn freie Materialsammlungen verwenden. Die letzte passende Wortmarke zählt, denn davor steht der Name des Materials („metal_plate_diff“). null = unbekannt.</summary>
     public static string? Rolle(string datei)
     {
-        var t = Path.GetFileNameWithoutExtension(datei).ToLowerInvariant().Split(['_', '-', ' ', '.', '(', ')'], StringSplitOptions.RemoveEmptyEntries); bool Hat(params string[] w) => t.Any(x => w.Contains(x));
-        if (Hat("orm", "arm", "occlusionroughnessmetallic")) return "orm";
-        if (Hat("normal", "nor", "nrm", "normalgl", "normaldx", "n", "normalmap")) return Hat("dx", "directx", "normaldx") || datei.StartsWith("T_", StringComparison.Ordinal) ? "normaldx" : "normal";
-        if (Hat("rauheit", "roughness", "rough", "r")) return "rauheit";
-        if (Hat("metall", "metallic", "metalness", "metal", "m")) return "metall";
-        if (Hat("hoehe", "höhe", "height", "displacement", "disp", "bump", "h")) return "hoehe";
-        if (Hat("ao", "ambientocclusion", "occlusion")) return "ao";
-        return Hat("farbe", "color", "colour", "albedo", "basecolor", "base", "diff", "diffuse", "col", "bc", "d") ? "farbe" : null;
+        var name = Path.GetFileNameWithoutExtension(datei); var t = name.ToLowerInvariant().Split(['_', '-', ' ', '.', '(', ')'], StringSplitOptions.RemoveEmptyEntries);
+        var r = t.Reverse().Select(x => Marken.FirstOrDefault(m => m.Worte.Contains(x)).Rolle).FirstOrDefault(x => x is not null); return r == "normal" && (t.Any(x => x is "dx" or "directx" or "normaldx") || name.StartsWith("T_", StringComparison.Ordinal)) ? "normaldx" : r;
     }
 
     public static MatKarten AusKarten(IReadOnlyDictionary<string, RgbBild> b, MatProjekt p, int px = 0)
     {
         if (!b.TryGetValue("farbe", out var farbe)) throw new InvalidDataException("Die Farbkarte fehlt. Ihr Dateiname braucht „color“, „albedo“, „diff“ oder „farbe“.");
         foreach (var (r, x) in b) if (x.B != x.H) throw new InvalidDataException($"Die Karte „{Rollen.First(q => q.Rolle == r).Name}“ ist nicht quadratisch ({x.B} × {x.H}).");
-        var n = px > 0 ? px : p.Px; var k = new MatKarten(n) { Cm = p.Cm }; Skaliert(farbe, n).CopyTo(k.Farbe, 0);
+        var n = px > 0 ? px : p.Px; var k = new MatKarten(n) { Cm = p.Cm }; Skaliert(farbe, n, "farbe").CopyTo(k.Farbe, 0);
         byte[]? Grau(string rolle, int kanal) => b.TryGetValue(rolle, out var x) ? Kanal(Skaliert(x, n), kanal) : b.TryGetValue("orm", out var o) && rolle != "hoehe" ? Kanal(Skaliert(o, n), rolle switch { "ao" => 0, "rauheit" => 1, _ => 2 }) : null;
         if (Grau("rauheit", 0) is { } r1) r1.CopyTo(k.Rauheit, 0); else { Array.Fill(k.Rauheit, (byte)179); k.Hinweise.Add("Keine Rauheitskarte: überall 0,7 angenommen."); }
         if (Grau("metall", 0) is { } m1) m1.CopyTo(k.Metall, 0);
         if (Grau("hoehe", 0) is { } h1) { for (var i = 0; i < h1.Length; i++) k.Hoehe[i] = h1[i] / 255f; k.ReliefMm = p.ReliefMm; k.Hinweise.Add("Die Höhe wurde mit 8 Bit gelesen."); } else { Array.Fill(k.Hoehe, .5f); k.Hinweise.Add("Keine Höhenkarte: Das Relief kommt nur aus den Normalen."); }
-        if (b.TryGetValue("normal", out var nb)) Skaliert(nb, n).CopyTo(k.Normal, 0);
-        else if (b.TryGetValue("normaldx", out var nd)) { var s = Skaliert(nd, n); for (var i = 0; i < s.Length; i++) k.Normal[i] = i % 3 == 1 ? (byte)(255 - s[i]) : s[i]; }
+        if (b.TryGetValue("normal", out var nb)) Skaliert(nb, n, "normal").CopyTo(k.Normal, 0);
+        else if (b.TryGetValue("normaldx", out var nd)) { var s = Skaliert(nd, n, "normal"); for (var i = 0; i < s.Length; i++) k.Normal[i] = i % 3 == 1 ? (byte)(255 - s[i]) : s[i]; }
         else { MaterialRechner.NormalAusHoehe(k); k.Hinweise.Add(k.ReliefMm > 0 ? "Keine Normalenkarte: aus der Höhe gerechnet." : "Keine Normalenkarte: Die Fläche ist glatt."); }
         if (Grau("ao", 0) is { } a1) a1.CopyTo(k.Ao, 0); else MaterialRechner.AoAusHoehe(k);
         return k;
     }
     static byte[] Kanal(byte[] rgb, int c) { var r = new byte[rgb.Length / 3]; for (var i = 0; i < r.Length; i++) r[i] = rgb[i * 3 + c]; return r; }
 
-    /// <summary>Auf n × n bringen: verkleinern durch Mitteln, vergrößern bilinear über den Kachelrand.</summary>
-    static byte[] Skaliert(RgbBild b, int n)
+    static readonly double[] Gerade = [.. Enumerable.Range(0, 256).Select(i => (double)i)], Licht = [.. Enumerable.Range(0, 256).Select(i => (double)MaterialKern.ZuLinear(i / 255f))];
+    /// <summary>Auf n × n bringen: verkleinern durch Mitteln, vergrößern bilinear über den Kachelrand. Farbe wird als Licht gemittelt (sonst wird sie zu dunkel), Normalen sind danach wieder einen lang.</summary>
+    static byte[] Skaliert(RgbBild b, int n, string art = "")
     {
-        if (b.B == n) return b.Px; var r = new byte[n * n * 3]; var q = (double)b.B / n; var fein = Math.Clamp((int)Math.Ceiling(q), 1, 8);
+        if (b.B == n) return b.Px; var tab = art == "farbe" ? Licht : Gerade; var r = new byte[n * n * 3]; var q = (double)b.B / n; var fein = Math.Clamp((int)Math.Ceiling(q), 1, 8);
         Parallel.For(0, n, y =>
         {
+            Span<double> v = stackalloc double[3];
             for (var x = 0; x < n; x++)
+            {
                 for (var c = 0; c < 3; c++)
                 {
                     double s = 0;
                     for (var i = 0; i < fein * fein; i++)
                     {
-                        double sx = (x + (i % fein + .5) / fein) * q - .5, sy = (y + (i / fein + .5) / fein) * q - .5; int x0 = (int)Math.Floor(sx), y0 = (int)Math.Floor(sy); double tx = sx - x0, ty = sy - y0; double L(int xx, int yy) => b.Px[((yy + b.H) % b.H * b.B + (xx + b.B) % b.B) * 3 + c];
+                        double sx = (x + (i % fein + .5) / fein) * q - .5, sy = (y + (i / fein + .5) / fein) * q - .5; int x0 = (int)Math.Floor(sx), y0 = (int)Math.Floor(sy); double tx = sx - x0, ty = sy - y0; double L(int xx, int yy) => tab[b.Px[((yy + b.H) % b.H * b.B + (xx + b.B) % b.B) * 3 + c]];
                         s += (L(x0, y0) * (1 - tx) + L(x0 + 1, y0) * tx) * (1 - ty) + (L(x0, y0 + 1) * (1 - tx) + L(x0 + 1, y0 + 1) * tx) * ty;
                     }
-                    r[(y * n + x) * 3 + c] = (byte)(s / (fein * fein) + .5);
+                    v[c] = s / (fein * fein);
                 }
+                if (art == "normal") { double a = v[0] - 127.5, d = v[1] - 127.5, e = v[2] - 127.5, l = Math.Sqrt(a * a + d * d + e * e); if (l > 1) (v[0], v[1], v[2]) = (127.5 + a / l * 127.5, 127.5 + d / l * 127.5, 127.5 + e / l * 127.5); }
+                for (var c = 0; c < 3; c++) r[(y * n + x) * 3 + c] = (byte)(art == "farbe" ? MaterialKern.ZuSrgb((float)v[c]) * 255 + .5f : v[c] + .5);
+            }
         });
         return r;
     }

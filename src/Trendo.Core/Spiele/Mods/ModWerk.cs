@@ -185,16 +185,22 @@ public sealed class ModWerk
         if (Spiel.Daten is null) throw new InvalidOperationException("Wähl zuerst ein Spiel.");
         var liste = Mods.TakeWhile(m => m != vor).Where(m => m.An).ToList(); if (vor is not null && mitDiesem) liste.Add(vor);
         var sieger = liste.SelectMany(m => m.Eintraege.Select(e => (m, e))).GroupBy(x => x.e.Schluessel).ToDictionary(g => g.Key, g => mitDiesem && g.Any(x => x.m == vor) ? vor! : Sieger(g.Key, [.. g.Select(x => x.m)]));
-        var d = Spiel.Daten.DeepClone().AsObject(); var s = Spiel.Art == "pixel" ? PixelSpiel.Aus(d) : null;
-        foreach (var m in liste)
-            try
-            {
-                foreach (var e in m.Eintraege.Where(e => sieger[e.Schluessel] == m).OrderBy(e => Rang(e.Art)))
-                    if (s is not null) Setze(s, e, m); else SetzeSpiele(d, e);
-                if (s is null) GameDesign.SettingsOf(d); else if (s.Problem() is { } p) throw new ArgumentException(p);
-            }
-            catch (Exception e) when (e is ArgumentException or BizDatenException or InvalidDataException) { throw new ArgumentException($"Der Mod „{m.Name}“ passt so nicht zum Spiel: {e.Message}", e); }
-        return s?.Json() ?? d;
+        if (liste.Count == 0) return Spiel.Art == "pixel" ? PixelSpiel.Aus(Spiel.Daten.DeepClone().AsObject()).Json() : Spiel.Daten.DeepClone().AsObject();
+        var (erg, fehler, schuld) = Setzen(liste, sieger); if (fehler is null) return erg!;
+        if (schuld is null) { var n = liste.Count; while (n > 1 && Setzen(liste[..(n - 1)], sieger).Fehler?.Message == fehler.Message) n--; schuld = liste[n - 1]; } // der Mod, ab dem genau dieses Problem besteht
+        throw new ArgumentException($"Der Mod „{schuld.Name}“ passt so nicht zum Spiel: {fehler.Message}", fehler);
+    }
+    /// <summary>Setzt zuerst alle Gewinner aller Mods (Bilder vor Kacheln vor Figuren vor Leveln) und prüft dann einmal. So darf ein späterer Mod ersetzen, was ein früherer neu mitbringt.</summary>
+    (JsonObject? Daten, Exception? Fehler, Mod? Mod) Setzen(List<Mod> liste, Dictionary<string, Mod> sieger)
+    {
+        var d = Spiel.Daten!.DeepClone().AsObject(); var s = Spiel.Art == "pixel" ? PixelSpiel.Aus(d) : null; Mod? dran = null;
+        try
+        {
+            foreach (var (m, e) in liste.SelectMany(m => m.Eintraege.Where(e => sieger[e.Schluessel] == m).Select(e => (m, e))).OrderBy(x => Rang(x.e.Art))) { dran = m; if (s is not null) Setze(s, e, m); else SetzeSpiele(d, e); }
+            dran = null; if (s is null) GameDesign.SettingsOf(d); else if (s.Problem() is { } p) throw new ArgumentException(p);
+            return (s?.Json() ?? d, null, null);
+        }
+        catch (Exception e) when (e is ArgumentException or BizDatenException or InvalidDataException) { return (null, e, dran); }
     }
     static void Tausche<T>(List<T> l, T neu, Func<T, string> id) { var i = l.FindIndex(x => id(x) == id(neu)); if (i < 0) l.Add(neu); else l[i] = neu; }
     static char Farbe(PixelSpiel s, string hex)
