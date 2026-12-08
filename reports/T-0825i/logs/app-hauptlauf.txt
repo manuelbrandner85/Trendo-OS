@@ -1,0 +1,93 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+T-0747-fix: Klick bis Oberfläche wieder frei 60 ms, fertig nach 2653 ms, 180 Wände
+    Godot ECHT über die Oberfläche (ohne Ersatz): Spiel von oben bauen → „Als Godot-Projekt“ → „Godot prüfen“ startet die echte Engine; Bericht nennt jede Prüfung mit ✓ und die Durchspiel-Prüfung [FAIL]
+      Assert.All() Failure: 1 out of 7 items in the collection did not pass.
+      [0]: Item:  "Godot_v4.7.2-stable_win64.exe --headless --path <p"···
+           Error: Assert.EndsWith() Failure: String end does not match
+                  String:       ···"s --path <projekt> --import → Exitcode -1073741819"
+                  Expected end: "Exitcode 0"
+      Stack Trace:
+        tests\Trendo.App.Tests\GameFreeUiTests.cs(260,0): at Trendo.App.Tests.GameFree_Ui.Godot_real_from_ui()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0821b ECHT: lokale KI (Ollama) in allen drei Studios und nur-lesende Abfrage des echten Systems (Bluetooth, Drucker, dieser PC) – nur mit TRENDO_T0821B_ECHT [SKIP]
+      Echtlauf nur mit TRENDO_T0821B_ECHT=<Ordner> (braucht Ollama mit Modell und Windows).
+    T-0823a ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0823A_ECHT [SKIP]
+      Echtlauf nur mit TRENDO_T0823A_ECHT=<Ordner> (braucht Ollama mit Modell).
+    T-0821c (STUDIO-FILESYNC-01, STUDIO-BACKUP-01) ECHT: lokale KI (Ollama) – Filter vorschlagen und Sicherungsauftrag anlegen in den offenen Dokumenten (nur mit TRENDO_T0821C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0821C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0824c (STUDIO-BOARDGAME-01) ECHT: lokale KI (Ollama) schreibt Karten (nur mit TRENDO_T0824C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0824C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825a (STUDIO-DESKTOPAPP-01) ECHT: lokale KI (Ollama) legt Elemente an (nur mit TRENDO_T0825A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0825A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0787 ECHT: lokale KI (Ollama) macht aus einem eingefügten Rezepttext ein Rezept im offenen Buch – Vorschau, „Ja, behalten“, Nährwerte vom Kern, Rückgängig (nur mit TRENDO_T0787_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0787_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825a (STUDIO-INSTALLER-01) ECHT: lokale KI (Ollama) schreibt Neuerungen (nur mit TRENDO_T0825A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0825A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [SKIP]
+      Echtlauf nur mit TRENDO_T0821A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0824a ECHT: lokale KI (Ollama) – nur mit TRENDO_T0824A_ECHT [SKIP]
+      Echtlauf nur mit TRENDO_T0824A_ECHT=<Ordner> (braucht Ollama mit Modell).
+    T-0820b ECHT: lokale KI (Ollama) – Visitenkarten-Text, Abschnitt der Verkaufsseite und Newsletter-Text je mit Vorschau, „Ja, behalten“ und Rückgängig (nur mit TRENDO_T0820B_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820B_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0775 ECHT Technik: Claude verschiebt im Programm „Grundriss & Wohnen“ eine Wand im offenen Plan – Strg+Z nimmt es zurück (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT KI fragen: Frage mit angehängter Textdatei geht an Claude (Abo), Antwort nennt den Inhalt der Datei (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Code mit KI: „Mit Claude ändern“ ändert im Projektordner eine Python-Datei, Diff, „Zurücknehmen“ stellt sie her (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Büro: Claude kürzt im Programm „Briefe schreiben“ den offenen Brief – Änderung im Brief, Strg+Z stellt ihn wieder her (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Kreativ: „Ideen mit Claude“ in Logos & Marken färbt das offene Logo um – Vorschau, Ja, Datei, Strg+Z (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0825a (STUDIO-CLI-01) ECHT: lokale KI (Ollama) legt einen Befehl an (nur mit TRENDO_T0825A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0825A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825b ECHT lokale KI Browser-Erweiterungen [SKIP]
+      Echtlauf nur mit TRENDO_T0825B_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0824c (STUDIO-GAMEAUDIO-01) ECHT: lokale KI (Ollama) legt Schritte an (nur mit TRENDO_T0824C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0824C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0788 ECHT: lokale KI (Ollama) – „Personen aus Text“ im offenen Stammbaum, Prüfung, GEDCOM, Rückgängig (nur mit TRENDO_T0788_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0788_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825b Kotlin-Projekte aller Vorlagen für den echten Bau ablegen, genau wie der Export (TRENDO_T0825B_AUS) [SKIP]
+      Nur für den echten Bau.
+    T-0825b ECHT lokale KI TV- & Uhr-Apps [SKIP]
+      Echtlauf nur mit TRENDO_T0825B_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825b ECHT lokale KI Android-Apps [SKIP]
+      Echtlauf nur mit TRENDO_T0825B_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0823c (STUDIO-GARDEN-01, STUDIO-RENOVATE-01) ECHT: lokale KI (Ollama) legt ein Beet und einen Raum an (nur mit TRENDO_T0823C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0823C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0823b ECHT: lokale KI (Ollama) in beiden Studios – nur mit TRENDO_T0823B_ECHT [SKIP]
+      Echtlauf nur mit TRENDO_T0823B_ECHT=<Ordner> (braucht Ollama mit Modell).
+    T-0820a ECHT: lokale KI (Ollama) in allen drei Studios – Mahntext, Beleg zuordnen, Variante anlegen; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0820A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825c ECHT: lokale KI in „Dokumentation schreiben“ [SKIP]
+      Echtlauf nur mit TRENDO_T0825C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0824b ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0824B_ECHT [SKIP]
+      Echtlauf nur mit TRENDO_T0824B_ECHT=<Ordner> (braucht Ollama mit Modell).
+    T-0780 ECHT: lokale KI (Ollama) – Referate „Gliederung“ und „Abschnitt“, Zeitleisten „Ereignisse aus Text“ im offenen Programm, Rückgängig (nur mit TRENDO_T0780_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0780_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825a (STUDIO-ADDON-01) ECHT: lokale KI (Ollama) legt Befehle an (nur mit TRENDO_T0825A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0825A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0781 ECHT: lokale KI (Ollama) übersetzt Textaufgaben – Mathe-Helfer (Rechteck) und Naturwissenschaft (Glucose), gerechnet vom Kern, Rückgängig (nur mit TRENDO_T0781_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0781_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0781 FREMD: Aufgabenblatt aus LibreOffice (Text) über die Oberfläche einlesen, rechnen, als PDF/Markdown exportieren; Laborheft als CSV/PDF – Dateien für die Gegenprobe im Fremdprogramm (nur mit TRENDO_T0781_FREMD) [SKIP]
+      Nur mit TRENDO_T0781_FREMD=<Ordner mit aufgaben-libreoffice.txt aus LibreOffice>.
+    T-0825c ECHT: lokale KI in „Chatbots bauen“ [SKIP]
+      Echtlauf nur mit TRENDO_T0825C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825c ECHT: lokale KI in „Spiele-Server & Bestenlisten“ [SKIP]
+      Echtlauf nur mit TRENDO_T0825C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825c ECHT: lokale KI in „Server & Container“ [SKIP]
+      Echtlauf nur mit TRENDO_T0825C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0782 ECHT: lokale KI (Ollama) – Nachhilfe „Übung erzeugen“ und Programmieren „Hinweis geben“ im offenen Dokument, Rückgängig; Code-Tests echt (nur mit TRENDO_T0782_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0782_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+  Finished:    Trendo.App.Tests (ID = '3a9e0260114f7f724922b84a630f68159c4e6d9a2c8fbbe0269b959535c18cb5')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1427, Errors: 0, Failed: 1, Skipped: 36, Not Run: 0, Time: 2635,609s
+Waiting 10 seconds for foreground threads to exit...
+exit 1
