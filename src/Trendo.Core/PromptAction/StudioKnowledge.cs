@@ -1767,6 +1767,20 @@ public static class StudioKnowledgeBase
             ["Braucht ein vorhandenes menschliches Skelett, kein automatisches Rigging", "Keine Gesichter, kein Stoff, keine Haare", "Mixamo-Figuren nur im fertigen Spiel über „Spiele bauen“"],
             ["STUDIO-11", "STUDIO-12"],
             true),
+        ["STUDIO-ARCHTOUR-01"] = new("STUDIO-ARCHTOUR-01", // T-0824b
+            "Rundgang wie in Twinmotion, Enscape und Sweet Home 3D: Grundriss aus „Wohnung planen“ als Kopie mit Geschossen, Türen, Fenstern, Treppen und Möbeln; in Augenhöhe gehen mit Tastatur und Maus, Wände und Möbel halten auf, Türen gehen auf; Sonnenstand nach Datum, Uhrzeit, Ort und Nordrichtung, Lampen, Böden und Wandfarben; Kamerapunkte und Kamerafahrt durch Türen und über Treppen; Bild und Video aus Blender, Vorschau-Video ohne Blender, Rundgang als eine HTML-Datei ohne Internet, GLB.",
+            [
+                T("kamerapunkt", "Kamerapunkt anlegen", "Die KI fügt genau einen Kamerapunkt an", "Füg einen Kamerapunkt hinzu in: ", ["kamerapunkt", "kamera", "ansicht", "raum"], "Kamerapunkt"),
+                T("rundgang", "Rundgang für den Browser", "Beispiel als HTML ohne Studio", "Mach einen Rundgang: ", ["rundgang", "besichtigung", "browser"]),
+            ],
+            [],
+            ["Grundriss aus „Wohnung planen“ (.tdoc)"],
+            ["Rundgang (HTML)", "Bilder", "Video", "3D-Modell (GLB)"],
+            [".tdoc", ".html", ".png", ".zip", ".glb", ".mp4"],
+            ["Grundriss übernehmen → durchgehen → Uhrzeit, Ort und Räume einstellen → Kamerapunkte merken → Fahrt ansehen → Bild, Video oder Browser-Rundgang ausgeben"],
+            ["Dachschrägen als gerade Decke", "Vorschau und Browser-Rundgang mit vereinfachtem Licht", "Keine VR-Brille", "Umgebung nur Garten mit Hecke"],
+            ["SPEC-01", "STUDIO-11"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

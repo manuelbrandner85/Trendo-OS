@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- @@HERKUNFT@@ -->
+<title>@@TITEL@@</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#161513;color:#f1ede4;font:15px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:3px solid #d9b45b;outline-offset:-3px}
+header{position:fixed;left:16px;top:14px;padding:10px 14px;background:#1b1a17e6;border-radius:8px;max-width:min(60vw,420px)}
+h1{font-size:17px;font-weight:600;margin:0}header p{margin:2px 0 0;color:#cfc8b9}
+footer{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:#1b1a17f0;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+nav{display:flex;flex-wrap:wrap;gap:6px;max-height:88px;overflow:auto}
+button{font:inherit;color:#f1ede4;background:#2b2924;border:1px solid #6c6554;border-radius:6px;padding:7px 12px;min-height:36px;cursor:pointer}
+button:hover{background:#38352e}button[aria-pressed=true]{background:#d9b45b;border-color:#d9b45b;color:#1b1a17}
+button:focus-visible,input:focus-visible{outline:3px solid #d9b45b;outline-offset:2px}
+label{display:flex;align-items:center;gap:10px}input[type=range]{width:min(34vw,240px);accent-color:#d9b45b;height:28px}output{min-width:78px;font-variant-numeric:tabular-nums}
+#hilfe{color:#cfc8b9;margin:0}#fehler{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;background:#161513}
+@media(max-width:700px){#hilfe{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Begehbare Ansicht. Pfeiltasten oder W, A, S, D gehen, Q und E drehen, Leertaste öffnet Türen."></canvas>
+<header><h1 id="titel"></h1><p id="ort"></p></header>
+<footer>
+<nav id="punkte" aria-label="Räume"></nav>
+<label>Uhrzeit <input id="uhr" type="range" min="0" max="143" step="1"><output id="zeit"></output></label>
+<button id="lampen" aria-pressed="false">Lampen</button><button id="tuer">Tür</button>
+<p id="hilfe">W A S D gehen, ziehen zum Umsehen, Leertaste für Türen. Vereinfachtes Licht, kein Foto.</p>
+</footer>
+<div id="fehler" role="alert"></div>
+<script type="application/json" id="daten">@@DATEN@@</script>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),D=JSON.parse($('daten').textContent);
+const fehler=t=>{$('fehler').textContent=t;$('fehler').style.display='grid'};
+const roh=async s=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
+const VS=`#version 300 es
+layout(location=0) in vec4 p;layout(location=1) in vec4 n;layout(location=2) in vec4 f;layout(location=3) in vec2 u;layout(location=4) in vec4 l;
+uniform mat4 M,S;uniform float mass,korn;uniform vec4 tuer;uniform vec3 zurSonne;uniform sampler2D innen;
+out vec3 P,N;out vec4 F,Q;out vec2 U;out float H,L;flat out int B;
+void main(){vec3 q=p.xyz*mass,m=n.xyz;if(tuer.w!=0.){vec2 d=q.xz-tuer.xy;float s=sin(tuer.z),c=cos(tuer.z);q.xz=tuer.xy+vec2(d.x*c-d.y*s,d.x*s+d.y*c);m.xz=vec2(m.x*c-m.z*s,m.x*s+m.z*c);}
+P=q;N=m;F=f;U=u;int r=int(p.w);H=l.x*l.x+(r>0?texelFetch(innen,ivec2(r,0),0).r:0.);L=l.y*l.y*2.;B=int(l.z*255.+.5)-1;Q=S*vec4(q+m*korn*1.6,1);Q.w=l.w;gl_Position=M*vec4(q,1);}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;precision highp sampler2DArray;
+in vec3 P,N;in vec4 F,Q;in vec2 U;in float H,L;flat in int B;out vec4 o;
+uniform vec3 auge,zurSonne,sonne,himmel;uniform float belichtung,lampe;uniform sampler2DShadow karte;uniform sampler2DArray bild;
+vec3 ton(vec3 x){x=clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);return mix(12.92*x,1.055*pow(max(x,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,x));}
+void main(){vec3 n=normalize(N),v=normalize(auge-P);if(F.a<.99&&dot(n,v)<0.)n=-n;vec3 c=F.rgb*F.rgb;vec3 t=texture(bild,vec3(U,float(max(B,0)))).rgb;if(B>=0)c*=t;
+vec3 e=mix(himmel*.62,himmel,n.y*.5+.5)*min(1.,H)+L*lampe*vec3(1,.794,.559);float g=0.;
+if(dot(zurSonne,zurSonne)>.5){float d=dot(n,zurSonne);if(d>0.){vec3 q=Q.xyz*.5+.5;float s=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++)s+=texture(karte,vec3(q.xy+vec2(x,y)/2048.,q.z-.0006));if(any(greaterThan(abs(Q.xyz),vec3(1))))s=9.;s/=9.;e+=sonne*d*s;g=pow(max(0.,dot(n,normalize(zurSonne+v))),40.)*s*.06;}}
+vec3 r=c*e+sonne*g;if(Q.w>.5)r=mix(r,vec3(1,.83,.62),lampe);o=vec4(ton(r*belichtung),F.a);}`;
+const VH=`#version 300 es
+out vec2 q;void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(q,.99999,1);}`;
+const FH=`#version 300 es
+precision highp float;in vec2 q;out vec4 o;uniform vec3 oben,horizont;uniform vec4 blick;
+void main(){vec3 d=normalize(vec3(q.x*blick.x,blick.z+q.y*blick.y*blick.w,0.)+vec3(0,0,blick.w-q.y*blick.y*blick.z));vec3 x=mix(horizont,oben,sqrt(clamp(d.y,0.,1.)));x=clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);o=vec4(mix(12.92*x,1.055*pow(max(x,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,x)),1);}`;
+const FL=`#version 300 es
+precision mediump float;void main(){}`;
+(async()=>{
+const c=$('c'),g=c.getContext('webgl2',{antialias:true});if(!g)return fehler('Dieser Browser zeigt kein WebGL 2. Öffne die Datei in einem aktuellen Edge, Chrome oder Firefox.');
+$('titel').textContent=D.name;$('ort').textContent=D.ort+', '+D.datum;
+const prog=(a,b)=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,a],[g.FRAGMENT_SHADER,b]]){const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(x));g.attachShader(p,x)}g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));const u={};return{p,u:n=>u[n]??=g.getUniformLocation(p,n)}};
+const haus=prog(VS,FS),himmelP=prog(VH,FH),schatten=prog(VS,FL);
+const[ecken,index]=await Promise.all([roh(D.ecken),roh(D.index)]);D.ecken=D.index='';
+const va=g.createVertexArray();g.bindVertexArray(va);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,ecken,g.STATIC_DRAW);
+[[4,g.SHORT,0,0],[4,g.BYTE,1,8],[4,g.UNSIGNED_BYTE,1,12],[2,g.FLOAT,0,16],[4,g.UNSIGNED_BYTE,1,24]].forEach(([n,t,z,o],i)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,t,!!z,28,o)});
+g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ELEMENT_ARRAY_BUFFER,index,g.STATIC_DRAW);
+const bt=g.createTexture();g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D_ARRAY,bt);const st=Math.log2(D.kante)+1|0;g.texStorage3D(g.TEXTURE_2D_ARRAY,st,g.SRGB8_ALPHA8,D.kante,D.kante,Math.max(1,D.bilder.length));
+await Promise.all(D.bilder.map(async(s,i)=>{const b=new Image();b.src=s;await b.decode();g.activeTexture(g.TEXTURE1);g.texSubImage3D(g.TEXTURE_2D_ARRAY,0,0,0,i,D.kante,D.kante,1,g.RGBA,g.UNSIGNED_BYTE,b)}));
+g.activeTexture(g.TEXTURE1);g.generateMipmap(g.TEXTURE_2D_ARRAY);g.texParameteri(g.TEXTURE_2D_ARRAY,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);const af=g.getExtension('EXT_texture_filter_anisotropic');if(af)g.texParameterf(g.TEXTURE_2D_ARRAY,af.TEXTURE_MAX_ANISOTROPY_EXT,8);
+const R=D.raeume.length,innen=new Float32Array(R+1),it=g.createTexture();g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,it);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);
+const K=2048,kt=g.createTexture(),kf=g.createFramebuffer();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,kt);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,K,K);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE);g.bindFramebuffer(g.FRAMEBUFFER,kf);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,kt,0);g.drawBuffers([g.NONE]);g.bindFramebuffer(g.FRAMEBUFFER,null);
+const mal=(a,b)=>{const r=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];r[i*4+j]=s}return r};
+const len=v=>Math.hypot(...v),norm=v=>{const l=len(v)||1;return v.map(x=>x/l)},kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const sicht=(o,d)=>{const z=d.map(x=>-x),x=norm(kreuz(Math.abs(d[1])>.98?[0,0,1]:[0,1,0],z)),y=kreuz(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,o),-dot(y,o),-dot(z,o),1])};
+// ---- Haus ----
+let lo=[1e9,1e9],hi=[-1e9,-1e9];for(const r of D.raeume)for(const e of r.e)for(const i of[0,1]){lo[i]=Math.min(lo[i],e[i]-.5);hi[i]=Math.max(hi[i],e[i]+.5)}
+const y0=Math.min(...D.boden),y1=Math.max(...D.boden.map((b,i)=>b+D.wand[i]))+.3,mitte=[(lo[0]+hi[0])/2,(y0+y1)/2,(lo[1]+hi[1])/2],rad=Math.hypot(hi[0]-lo[0],y1-y0,hi[1]-lo[1])/2*1.05;
+const drin=(e,x,y)=>{let d=false;for(let i=0,j=e.length-1;i<e.length;j=i++)if(e[i][1]>y!==e[j][1]>y&&x<(e[j][0]-e[i][0])*(y-e[i][1])/(e[j][1]-e[i][1])+e[i][0])d=!d;return d};
+const raumBei=s=>D.raeume.findIndex(r=>r.g===s.g&&drin(r.e,s.x,s.y))+1;
+const offen=D.tueren.map(()=>0),stand=D.tueren.map(()=>0),RK=.22;
+const druck=(b,x,y,r)=>{const dx=x-b[1],dy=y-b[2],a=dx*b[3]+dy*b[4],q=-dx*b[4]+dy*b[3],ca=Math.max(-b[5],Math.min(b[5],a)),cq=Math.max(-b[6],Math.min(b[6],q));let u,v,t;
+ if(a===ca&&q===cq){const ea=b[5]-Math.abs(a),eq=b[6]-Math.abs(q);if(ea<eq){u=a<0?-1:1;v=0;t=ea+r}else{u=0;v=q<0?-1:1;t=eq+r}}else{u=a-ca;v=q-cq;const l=Math.hypot(u,v);t=r-l;u/=l;v/=l}return[t,u*b[3]-v*b[4],u*b[4]+v*b[3]]};
+const lage=(t,x,y)=>[(x-t[1])*t[3]+(y-t[2])*t[4],((x-t[1])*t[5]+(y-t[2])*t[6])/t[8]+.5];
+let an=-1;
+const schritt=(s,wx,wy)=>{let x=s.x+wx,y=s.y+wy;
+ if(s.t>=0){const t=D.treppen[s.t],[q]=lage(t,x,y),m=Math.max(.02,t[7]/2-RK),k=Math.max(-m,Math.min(m,q))-q;x+=t[3]*k;y+=t[4]*k;const l=lage(t,x,y)[1];if(l>=0&&l<=1)return{g:s.g,x,y,t:s.t};const G=l>1?t[0]+1:t[0];return D.bloecke.some(b=>b[0]===G&&(b[7]<0||!offen[b[7]])&&druck(b,x,y,RK/2)[0]>.001)?s:{g:G,x,y,t:-1}}
+ for(let k=0;k<5;k++){let frei=true;for(const b of D.bloecke){if(b[0]!==s.g||b[7]>=0&&offen[b[7]])continue;const e=druck(b,x,y,RK);if(e[0]<=.001)continue;if(b[7]>=0)an=b[7];x+=e[1]*e[0];y+=e[2]*e[0];frei=false}if(frei)break;if(k===4)return s}
+ if(Math.hypot(x-s.x,y-s.y)>.3)return s;
+ for(let i=0;i<D.treppen.length;i++){const t=D.treppen[i];if(t[0]!==s.g&&t[0]!==s.g-1)continue;const[q,l]=lage(t,x,y);if(Math.abs(q)>=t[7]/2+.05||l<=0||l>=1)continue;return(t[0]===s.g?l<.15:l>.85)&&Math.abs(q)<t[7]/2?{g:t[0],x,y,t:i}:s}
+ return{g:s.g,x,y,t:-1}};
+const gehen=(s,wx,wy)=>{const n=Math.max(1,Math.ceil(Math.hypot(wx,wy)/.05));an=-1;for(let i=0;i<n;i++)s=schritt(s,wx/n,wy/n);return s};
+const hoehe=s=>D.boden[s.g]+(s.t>=0?Math.max(0,Math.min(1,lage(D.treppen[s.t],s.x,s.y)[1]))*D.treppen[s.t][9]:0);
+// ---- Zustand ----
+let S={g:0,x:0,y:0,t:-1},blick=0,neig=0,augeY=null,uhr=Math.min(143,Math.round(D.uhr*6)),lampen=D.licht?1:0,lampeW=lampen,bel=null,neuSchatten=true,SM=new Float32Array(16),letzte=0,aktiv=true;
+const knoepfe=D.punkte.map((p,i)=>{const b=document.createElement('button');b.textContent=p.n;b.onclick=()=>hin(i);$('punkte').append(b);return b});
+const hin=i=>{const p=D.punkte[i];S={g:p.g,x:p.x,y:p.y,t:-1};blick=p.b*Math.PI/180;neig=p.k*Math.PI/180;augeY=null;bel=null;knoepfe.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));aktiv=true};hin(0);
+const zeit=()=>{$('zeit').textContent=String(uhr/6|0).padStart(2,'0')+':'+uhr%6+'0 Uhr';$('uhr').setAttribute('aria-valuetext',$('zeit').textContent);neuSchatten=aktiv=true};$('uhr').value=uhr;$('uhr').oninput=e=>{uhr=+e.target.value;zeit()};zeit();
+const lk=()=>{$('lampen').setAttribute('aria-pressed',!!lampen);$('lampen').textContent=lampen?'Lampen an':'Lampen aus';aktiv=true};$('lampen').onclick=()=>{lampen=1-lampen;lk()};lk();
+const tuer=()=>{let b=-1,w=1.8;D.tueren.forEach((t,i)=>{const d=Math.hypot(t.m[0]-S.x,t.m[1]-S.y);if(t.g===S.g&&d<w){w=d;b=i}});if(b>=0&&!(offen[b]&&w<.5)){offen[b]=1-offen[b];aktiv=true}};$('tuer').onclick=tuer;
+const T={};addEventListener('keydown',e=>{if(e.target.matches('input')||e.ctrlKey||e.altKey||e.metaKey)return;if(e.code==='Space'&&!e.target.matches('button')){tuer();e.preventDefault()}if(e.code.startsWith('Arrow'))e.preventDefault();T[e.code]=1;aktiv=true});addEventListener('keyup',e=>delete T[e.code]);addEventListener('blur',()=>{for(const k in T)delete T[k]});
+const fing=new Map();c.onpointerdown=e=>{c.focus();c.setPointerCapture(e.pointerId);fing.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,geh:e.pointerType==='touch'&&e.clientX<innerWidth/2})};
+c.onpointermove=e=>{const f=fing.get(e.pointerId);if(!f)return;if(!f.geh){blick-=(e.clientX-f.x)*.0035;neig=Math.max(-1.3,Math.min(1.3,neig+(e.clientY-f.y)*.0035))}f.x=e.clientX;f.y=e.clientY;aktiv=true};c.onpointerup=c.onpointercancel=e=>fing.delete(e.pointerId);addEventListener('resize',()=>aktiv=true);
+const alles=p=>{g.uniform4f(p.u('tuer'),0,0,0,0);g.drawElements(g.TRIANGLES,D.fest,g.UNSIGNED_INT,0);D.tueren.forEach((t,i)=>{g.uniform4f(p.u('tuer'),t.a[0],t.a[1],stand[i]*1.536*t.d,1);g.drawElements(g.TRIANGLES,t.n,g.UNSIGNED_INT,t.s*4)})};
+g.enable(g.DEPTH_TEST);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
+const bild=t=>{requestAnimationFrame(bild);const dt=Math.min(.05,(t-letzte)/1000);letzte=t;
+ let v=(T.KeyW||T.ArrowUp?1:0)-(T.KeyS||T.ArrowDown?1:0),q=(T.KeyD?1:0)-(T.KeyA?1:0),dr=(T.ArrowRight||T.KeyE?1:0)-(T.ArrowLeft||T.KeyQ?1:0);for(const f of fing.values())if(f.geh){v+=Math.max(-1,Math.min(1,(f.sy-f.y)/60));q+=Math.max(-1,Math.min(1,(f.x-f.sx)/60))}
+ if(v||q||dr){aktiv=true;blick+=dr*1.7*dt;const l=Math.max(1,Math.hypot(v,q)),w=(T.ShiftLeft?2.6:1.4)*dt/l,s=Math.sin(blick),k=Math.cos(blick);S=gehen(S,(s*v+k*q)*w,(-k*v+s*q)*w);if(an>=0&&!offen[an])offen[an]=1;knoepfe.forEach(b=>b.setAttribute('aria-pressed',false))}
+ stand.forEach((x,i)=>{const n=x+Math.max(-dt*1.8,Math.min(dt*1.8,offen[i]-x));if(n!==x){stand[i]=n;neuSchatten=aktiv=true}});const lw=lampeW+Math.max(-dt*4,Math.min(dt*4,lampen-lampeW));if(lw!==lampeW){lampeW=lw;aktiv=true}
+ if(!aktiv)return;aktiv=false;const pr=Math.min(2,devicePixelRatio||1),W=Math.max(1,innerWidth*pr|0),H=Math.max(1,innerHeight*pr|0);if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ const z=D.sonne[uhr],so=z.slice(3,6),hm=z.slice(6,9),zs=so[0]>0?z.slice(0,3):[0,0,0],sl=(so[0]+so[1]+so[2])/3,hl=Math.max(1e-4,(hm[0]+hm[1]+hm[2])/3);
+ innen.fill(0);for(const f of D.fenster)innen[f[0]]+=f[6]*(hl*.5+sl*Math.max(0,-(zs[0]*f[4]+zs[2]*f[5]))*f[7]);for(let i=0;i<R;i++)innen[i+1]=Math.min(.5,innen[i+1]*.9/(D.raeume[i].o*hl));for(const[i,j,w]of D.dunkel)innen[i]=Math.max(innen[i],.3*(w?innen[j]+.01:0));g.activeTexture(g.TEXTURE2);g.texImage2D(g.TEXTURE_2D,0,g.R32F,R+1,1,0,g.RED,g.FLOAT,innen);
+ const ziel=hoehe(S)+D.auge;augeY=augeY===null?ziel:augeY+(ziel-augeY)*Math.min(1,dt*12);if(Math.abs(ziel-augeY)>.002)aktiv=true;const A=[S.x,augeY,S.y],ra=raumBei(S);
+ const teil=p=>{if(!ra||D.raeume[ra-1].a)return 1;let e=.002+innen[ra];for(const f of D.fenster)if(f[0]===ra){const d=[p[0]-f[1],p[1]-f[2],p[2]-f[3]],d2=dot(d,d),k=(d[0]*f[4]+d[2]*f[5])/Math.sqrt(d2+1e-6);if(k>0)e+=.32*f[6]*k/(d2+f[6]*.5)}return Math.min(1,e)};
+ let e=hl*(ra?Math.pow(teil(A),.25)*Math.pow(teil([D.raeume[ra-1].m[0],A[1],D.raeume[ra-1].m[1]]),.75)*.75:1)+(ra?0:.3*sl)+(ra?D.raeume[ra-1].l*.28*lampeW:0);e=.5/Math.max(e,.0035);
+ bel=bel===null?e:bel*Math.pow(e/bel,Math.min(1,dt*4));if(Math.abs(e/bel-1)>.01)aktiv=true;g.bindVertexArray(va);
+ if(neuSchatten&&zs[1]!==0&&so[0]>0){const b=sicht(mitte.map((m,i)=>m+zs[i]*rad*2),zs.map(x=>-x)),o=new Float32Array([1/rad,0,0,0,0,1/rad,0,0,0,0,-1/rad,0,0,0,-2,1]);SM=mal(o,b);g.bindFramebuffer(g.FRAMEBUFFER,kf);g.viewport(0,0,K,K);g.clear(g.DEPTH_BUFFER_BIT);g.useProgram(schatten.p);g.uniformMatrix4fv(schatten.u('M'),false,SM);g.uniform1f(schatten.u('mass'),D.mass);g.uniform1i(schatten.u('innen'),2);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.5,2);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,null);alles(schatten);g.bindTexture(g.TEXTURE_2D,kt);g.disable(g.POLYGON_OFFSET_FILL);g.bindFramebuffer(g.FRAMEBUFFER,null)}neuSchatten=false;
+ const fh=Math.tan(.5),fw=fh*W/H,d=[Math.sin(blick)*Math.cos(neig),Math.sin(neig),-Math.cos(blick)*Math.cos(neig)],n=.04,f=160,pm=new Float32Array([1/fw,0,0,0,0,1/fh,0,0,0,0,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0]);
+ g.viewport(0,0,W,H);g.clear(g.DEPTH_BUFFER_BIT);g.disable(g.DEPTH_TEST);g.useProgram(himmelP.p);g.uniform3f(himmelP.u('oben'),hm[0]*.2*.55*bel,hm[1]*.32*.55*bel,hm[2]*.5*.55*bel);g.uniform3f(himmelP.u('horizont'),hm[0]*.42*bel,hm[1]*.42*bel,hm[2]*.42*bel);g.uniform4f(himmelP.u('blick'),fw,fh,Math.sin(neig),Math.cos(neig));g.drawArrays(g.TRIANGLES,0,3);g.enable(g.DEPTH_TEST);
+ g.useProgram(haus.p);const u=haus.u;g.uniformMatrix4fv(u('M'),false,mal(pm,sicht(A,d)));g.uniformMatrix4fv(u('S'),false,SM);g.uniform1f(u('mass'),D.mass);g.uniform1f(u('korn'),2*rad/K);g.uniform3fv(u('auge'),A);g.uniform3fv(u('zurSonne'),zs);g.uniform3fv(u('sonne'),so);g.uniform3fv(u('himmel'),hm);g.uniform1f(u('belichtung'),bel);g.uniform1f(u('lampe'),lampeW);g.uniform1i(u('karte'),0);g.uniform1i(u('bild'),1);g.uniform1i(u('innen'),2);
+ alles(haus);g.uniform4f(u('tuer'),0,0,0,0);g.enable(g.BLEND);g.depthMask(false);g.drawElements(g.TRIANGLES,D.klar-D.fest,g.UNSIGNED_INT,D.fest*4);g.depthMask(true);g.disable(g.BLEND)};
+window.trendo={stand:()=>({...S,blick,ra:raumBei(S)}),offen,gehen:(x,y)=>{S=gehen(S,x,y);aktiv=true;return S},an:()=>an,fehler:()=>g.getError()};
+requestAnimationFrame(bild)})().catch(e=>fehler('Der Rundgang lässt sich hier nicht zeigen: '+e.message));
+</script>
+</body>
+</html>

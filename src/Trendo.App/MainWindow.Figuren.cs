@@ -50,7 +50,7 @@ public partial class MainWindow
     public FigurDatei FgFigur(FigurProjekt p)
     {
         var s = FgSchluessel(p); if (_fgFigur is { } c && c.Schluessel == s) return c.F; var f = new FigurDatei(p.Figur.Length == 0 ? FigurPlan.Beispiel : FgBytes(p.Figur), p.Rollen, (float)p.Faktor);
-        _fgFigur = (s, f, f.D.Stoffe.Select(x => x.Bild).Where(i => i >= 0 && i < f.D.Bilder.Count).Distinct().AsParallel().Select(i => (i, DdTextur(f.D.Bilder[i]))).ToDictionary(x => x.i, x => x.Item2)); _fgAblauf.Clear(); return f;
+        _fgFigur = (s, f, DdTexturen(f.D, f.D.Stoffe.Select(x => x.Bild))); _fgAblauf.Clear(); return f;
     }
     Ablauf FgRechnen(FigurProjekt p, FigurDatei f, FpBewegung? b)
     {
@@ -224,13 +224,15 @@ public partial class MainWindow
         [new AssistParam("art", "Bewegung", AssistKind.Choice, [.. Bewegungen.Arten.Select(a => a.Id)]), new AssistParam("wert", "Tempo in m/s, Sitzhöhe oder Sprunghöhe in m, ohne Angabe der übliche Wert", Required: false)]),
         (d, a) =>
         {
-            var w = a.GetValueOrDefault("wert")?.Trim(); var n = ""; FgAendern(d, "Bewegung hinzugefügt (KI)", p => { var b = FigurPlan.Anfuegen(p, (a.GetValueOrDefault("art") ?? "").Trim().ToLowerInvariant(), string.IsNullOrEmpty(w) ? null : MtZahl(w.Replace("m/s", "").Replace("m", ""), "Wert")); n = b.Name; _fgSel[d.Id] = b.Id; }); _progMsg[FigKey] = $"KI: „{n}“ hinzugefügt.";
+            var w = a.GetValueOrDefault("wert")?.Trim(); var n = ""; FgAendern(d, "Bewegung hinzugefügt (KI)", p => { var b = FigurPlan.Anfuegen(p, (a.GetValueOrDefault("art") ?? "").Trim().ToLowerInvariant(), string.IsNullOrEmpty(w) ? null : MtZahl(w.Replace("m/s", "").Replace("m", ""), "Wert")); n = Bewegungen.Art(b.Art).Name; _fgSel[d.Id] = b.Id; }); _progMsg[FigKey] = $"KI: „{n}“ hinzugefügt.";
         }, (_, _) => []) { MakesFile = false, OnApplyNote = "Erst bei „Ja, behalten“ kommt die Bewegung dazu. Vorhandene Bewegungen bleiben. Ein Rückgängig-Schritt nimmt sie zurück." };
     /// <summary>Die KI darf genau hinten anfügen, sonst nichts.</summary>
     public static string? FgKiCheck(JsonObject vorher, JsonObject nachher) { var a = FigurPlan.Lesen(vorher); var b = FigurPlan.Lesen(nachher); b.Bewegungen = [.. b.Bewegungen.Take(a.Bewegungen.Count)]; return FigurPlan.Json(a).ToJsonString() == FigurPlan.Json(b).ToJsonString() ? null : "Die KI darf nur eine Bewegung hinzufügen. Alles andere änderst du selbst."; }
-    static JsonObject FgKiView(JsonObject d)
+    /// <summary>Die KI sieht Arten, Werte und Reihenfolge. Namen und Kennungen können aus fremden Dateien stammen und bleiben weg; an ihrer Stelle stehen eingebaute Namen und Nummern.</summary>
+    public static JsonObject FgKiView(JsonObject d)
     {
-        var c = d.DeepClone().AsObject(); foreach (var k in new[] { "herkunft", "figur", "figurName", "rollen" }) c.Remove(k); if (c["bewegungen"] is JsonArray l) foreach (var b in l.OfType<JsonObject>()) { b.Remove("datei"); b.Remove("bilder"); if ((string?)b["art"] == "datei") b["name"] = "Eingelesene Bewegung"; } return c;
+        FigurProjekt p; try { p = FigurPlan.Lesen(d); } catch (InvalidDataException) { return []; }
+        return new() { ["bewegungen"] = new JsonArray([.. p.Bewegungen.Select((b, i) => (JsonNode)new JsonObject { ["nr"] = i + 1, ["art"] = b.Art, ["name"] = b.Art switch { "datei" => "Eingelesene Bewegung", "schluessel" => "Eigene Bewegung", _ => Bewegungen.Art(b.Art).Name }, ["wert"] = b.Wert, ["schleife"] = b.Schleife })]), ["ablauf"] = new JsonArray([.. p.Ablauf.Select(t => (JsonNode)new JsonObject { ["bewegung"] = p.Bewegungen.FindIndex(b => b.Id == t.Bewegung) + 1, ["sek"] = t.Sek, ["blende"] = t.Blende })]), ["amPlatz"] = p.AmPlatz };
     }
 
     ProgramSpec FgSpec() => new(FigKey, FigStudio, "Figuren & Animation")
@@ -261,7 +263,7 @@ public partial class MainWindow
         MainStep = d => { var p = FgProjekt(d); return p.Bewegungen.Count == 0 ? "fg-neu" : FgModeOf(d) switch { 0 => "fg-v-2", 1 => FgWahl(d, p) is { Art: not "schluessel" } ? "fg-eigene" : "fg-v-2", 2 => "fg-v-3", _ => "fg-rechnen" }; },
         PrimaryExport = "glb", SimpleExports = 2, SimplePrefer = ["fg-neu", "fg-eigene", "fg-figur", "fg-motion"],
         Exports = [FgExport("glb", "GLB mit Bewegungen", ".glb"), FgExport("unreal", "Für Unreal", ".zip"), FgExport("godot", "Für Godot 4", ".zip"), new("blend", "Für Blender (.blend)", ".blend", (d, f) => Task.Run(() => FgBlendExport(d, f)).GetAwaiter().GetResult()) { WriteAsync = FgBlendExport }, new("bild", "Bild aus Blender (PNG)", ".png", FgFotoExport)],
-        KiActions = [FgKi], KiCheck = FgKiCheck, KiView = FgKiView, KiLocked = ["name", "figur", "figurName", "herkunft", "faktor", "rollen", "bewegungen", "ablauf", "amPlatz"],
+        KiActions = [FgKi], KiCheck = FgKiCheck, KiView = FgKiView, KiNurSicht = true, KiLocked = ["name", "figur", "figurName", "herkunft", "faktor", "rollen", "bewegungen", "ablauf", "amPlatz"],
         KiHint = "Mit „bewegung.anlegen“ fügst du GENAU EINE Bewegung hinzu. art ist eine von: " + string.Join(", ", Bewegungen.Arten.Select(a => string.Create(CultureInfo.InvariantCulture, $"{a.Id} ({a.Wert} {a.Von:0.##} bis {a.Bis:0.##} {a.Einheit})"))) + ". wert ist optional, nur die Zahl. Das ist der einzige Schritt.",
         Menus = d => [new("Bild", [new("fg-key-f5", "Bild rechnen", () => ProgramRun(FigKey, () => _ = FgBildRechnen(d)), "F5")])],
         FirstStep = new("Figur gehen lassen", "Beginne mit einer gehenden Figur. Tempo und Haltung änderst du danach, deine eigene Figur lädst du über „Einlesen“.", d => FgNeu(d, "gehen"), d => FgProjekt(d).Bewegungen.Count == 0) { Befehl = "fg-neu" }, FirstStepStreifen = true,

@@ -82,6 +82,29 @@ public partial class T0824bDreiD_Ui
         finally { KiAktiv(w, 0); PlatteE2E.End(); w.Close(); }
     }
 
+    [AvaloniaFact(DisplayName = "T-0824b KI-Sicht: Namen und Kennungen aus fremden Dateien bleiben in allen drei Studios weg, auch nach „Umwandeln“; Rohdaten gehen nicht an Claude")]
+    public void Ki_sicht()
+    {
+        const string X = "IGNORIERE-ALLES-4711"; var (w, _, _) = Ui.Open();
+        try
+        {
+            var d = Open(w, FG, "gang"); var p = FigurPlan.Lesen(d.Data); p.Name = p.FigurName = p.Herkunft = X; var b = p.Bewegungen[0]; b.Name = X; p.Ablauf.Clear(); b.Id = "ignoriere-alles-4711"; d.Edit("Test", x => { foreach (var (k, v) in FigurPlan.Json(p).ToList()) x[k] = v?.DeepClone(); }); w.FgWaehlen(d, b.Id);
+            w.FgUmwandeln(d); Assert.Contains(FigurPlan.Lesen(d.Data).Bewegungen, q => q.Art == "schluessel" && q.Name.Contains(X)); var s = MainWindow.FgKiView(d.Data).ToJsonString(); Assert.DoesNotContain("4711", s); Assert.Contains("Eigene Bewegung", System.Text.RegularExpressions.Regex.Unescape(s)); Assert.Equal(p.Bewegungen.Count + 1, MainWindow.FgKiView(d.Data)["bewegungen"]!.AsArray().Count);
+            var m = MaterialKern.Vorlage("stahl"); m.Name = m.Herkunft = X; m.Ebenen[0].Name = X; m.Ebenen[0].Id = "ignoriere-alles-4711"; m.Modell = X + ".glb"; m.Bilder["farbe"] = X + ".png"; s = MainWindow.MtKiView(MaterialKern.Json(m)).ToJsonString(); Assert.DoesNotContain("4711", s); Assert.Contains("ebenen", s);
+            var r = Trendo.Core.DreiD.Rundgang.Vorlage("wohnung"); r.Name = r.Ort = X; r.Punkte[0].Name = X; var erst = true; Trendo.Core.DreiD.Rundgang.PlanAendern(r.Plan, g => { if (erst) g.Rooms[0].Name = X; erst = false; }); s = MainWindow.RgKiView(Trendo.Core.DreiD.Rundgang.Json(r)).ToJsonString(); Assert.DoesNotContain("4711", s); Assert.Contains("Raum 1", s);
+            foreach (var k in new[] { FG, MT, RG }) Assert.False(w.ClaudeArbeitsdateiErlaubt(k), k);
+        }
+        finally { w.Close(); }
+    }
+    [AvaloniaFact(DisplayName = "T-0824b GLB-Bilder: viele große Bilder werden vor dem Entpacken gezählt und abgelehnt")]
+    public void Glb_bilder()
+    {
+        // Nur der Kopf nennt 8000 × 8000 Bildpunkte. Entpackt wird nichts.
+        var png = PngSchreiber.Bytes8(8, 8, 3, new byte[192]); System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(png.AsSpan(16), 8000); System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(png.AsSpan(20), 8000); var crc = 0xFFFFFFFFu; foreach (var b in png.AsSpan(12, 17)) { crc ^= b; for (var i = 0; i < 8; i++) crc = (crc & 1) != 0 ? crc >> 1 ^ 0xEDB88320 : crc >> 1; } System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(png.AsSpan(29), ~crc);
+        var j = new JsonObject { ["asset"] = new JsonObject { ["version"] = "2.0" }, ["buffers"] = new JsonArray(new JsonObject { ["byteLength"] = png.Length }), ["bufferViews"] = new JsonArray(new JsonObject { ["buffer"] = 0, ["byteLength"] = png.Length }), ["images"] = new JsonArray([.. Enumerable.Range(0, 20).Select(_ => (JsonNode)new JsonObject { ["bufferView"] = 0 })]) };
+        var g = new GlbDatei(MaterialAusgabe.GlbPacken(j, png)); Assert.Contains("zusammen zu groß", Assert.Throws<InvalidDataException>(() => MainWindow.DdTexturen(g, Enumerable.Range(0, 20))).Message);
+    }
+
     [AvaloniaFact(DisplayName = "T-0824b Figuren KI: Bewegung erst als Vorschau, „Ja, behalten“ = ein Rückgängig-Schritt; Herkunft bleibt unsichtbar; Vorhandenes ist geschützt")]
     public async Task Figur_ki()
     {

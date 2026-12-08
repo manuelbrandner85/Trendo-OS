@@ -153,6 +153,7 @@ public static class StudioCatalog
         ["STUDIO-RENOVATE-01"] = new("Renovieren & Material", "Räume ausmessen und Material berechnen.", "Technik & Fachgebiete"), // T-0823c
         ["STUDIO-MATERIAL-01"] = new("Materialien & Texturen", "Eigene Oberflächen bauen, aus Schichten oder einem Foto.", "3D & Spiele"), // T-0824b
         ["STUDIO-CHARACTER-01"] = new("Figuren & Animation", "Figuren mit Skelett bewegen und für Spiele ausgeben.", "3D & Spiele"), // T-0824b
+        ["STUDIO-ARCHTOUR-01"] = new("Architektur-Rundgang", "Durch den eigenen Grundriss gehen, mit echtem Sonnenstand.", "3D & Spiele"), // T-0824b
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

@@ -1304,6 +1304,7 @@ else if (shot == "seite")
     if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_DREID_ANSICHT"), out var dreid)) // T-0824b: Ansicht 0 … 3 der drei 3D-Studios. Kein Blender.
     {
         if (win.ProgramActive(Trendo.App.MainWindow.MatKey) is { } mtDoc) { win.MtSetMode(mtDoc, dreid); win.Show(Trendo.App.MainWindow.MatKey); }
+        if (win.ProgramActive(Trendo.App.MainWindow.RgKey) is { } rgDoc) { if (Environment.GetEnvironmentVariable("TRENDO_RUNDGANG_UHR") is { } rgU) win.RgEinstellung(rgDoc, "uhr", rgU); if (Environment.GetEnvironmentVariable("TRENDO_RUNDGANG_LAMPEN") == "1") win.RgLampen(rgDoc, true); win.RgSetMode(rgDoc, dreid); win.Show(Trendo.App.MainWindow.RgKey); }
         if (win.ProgramActive(Trendo.App.MainWindow.FigKey) is { } fgDoc) { if (Environment.GetEnvironmentVariable("TRENDO_FIGUR_EIGEN") == "1") win.FgUmwandeln(fgDoc); win.FgSetMode(fgDoc, dreid); if (double.TryParse(Environment.GetEnvironmentVariable("TRENDO_FIGUR_ZEIT"), System.Globalization.CultureInfo.InvariantCulture, out var fgT)) win.FgZeitSetzen(fgDoc, fgT); win.Show(Trendo.App.MainWindow.FigKey); }
     }
     if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_TECHNIK_ANSICHT"), out var technik)) // T-0823b: Ansicht 0 … 3 von Werkstatt & Holzbau bzw. Mikrocontroller; 8 = Servo stört PWM an D9 (T-0823k), 9 = Pin-Konflikt. Kein arduino-cli, kein Board.

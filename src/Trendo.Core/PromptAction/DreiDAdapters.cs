@@ -86,3 +86,35 @@ static class DreiDAusgabe
         var c = qa with { Passed = gut, Detail = ok ? qa.Detail : "Die Datei stimmt nach dem Lesen nicht." }; return new(true, [new ProducedFile(relative, Path.GetExtension(relative).TrimStart('.'), true)], [c], preview, warnings, gut ? [] : [c.Detail], null);
     }
 }
+
+/// <summary>T-0824b STUDIO-ARCHTOUR-01: Rundgang als eine HTML-Datei aus „Haus: wohnung“ oder „Haus: haus“, wahlweise „Uhr: 15“. Ohne KI, ohne Netz.</summary>
+public sealed class RundgangHtmlAdapter : IStudioActionAdapter
+{
+    public string StudioId => "STUDIO-ARCHTOUR-01";
+    public string ActionId => "rundgang.html";
+    public string Label => "Rundgang für den Browser erzeugen";
+    public SideEffectClass Effect => SideEffectClass.None;
+    public CapabilityLevel DeclaredLevel => CapabilityLevel.Partial;
+    public string Evidence => "T0824b_Rundgang.Adapter_html";
+    public bool CanPerformSideEffect => false;
+    public IReadOnlyList<string> RequiredFields => ["haus"];
+    public IReadOnlyList<string> OutputKinds => ["html"];
+
+    public ActionDraft? TryParse(string prompt, IReadOnlyDictionary<string, string> known) => new(ActionId, FieldKit.Read(prompt, known));
+    public IReadOnlyList<ClarificationQuestion> Missing(IReadOnlyDictionary<string, string> p) => FieldKit.Has(p, "haus") ? [] : [new("haus", "haus", "Welches Beispiel? Schreib „Haus: wohnung“ oder „Haus: haus“.", true)];
+    static RgProjekt Projekt(IReadOnlyDictionary<string, string> p)
+    {
+        var v = FieldKit.Text(p, "haus").Trim().ToLowerInvariant(); if (Rundgang.Vorlagen.All(x => x.Id != v)) throw new ArgumentException($"Das Beispiel „{v}“ gibt es nicht. Möglich sind: {string.Join(", ", Rundgang.Vorlagen.Select(x => x.Id))}."); var r = Rundgang.Vorlage(v); Rundgang.PlanAendern(r.Plan, g => g.Items.RemoveAll(i => i.Type != "treppe"));
+        if (FieldKit.Has(p, "uhr")) r.Uhr = BizJson.TryBetrag(FieldKit.Text(p, "uhr").Replace("Uhr", "", StringComparison.OrdinalIgnoreCase).Trim(), out var u) ? (double)u : throw new ArgumentException("Uhr: bitte eine Zahl von 0 bis 23."); return Rundgang.Problem(r) is { } f ? throw new ArgumentException(f) : r;
+    }
+    public IReadOnlyList<ValidationFinding> Validate(IReadOnlyDictionary<string, string> p) { if (!FieldKit.Has(p, "haus")) return []; try { Projekt(p); return []; } catch (ArgumentException ex) { return [new(ex.Message.StartsWith("Das Beispiel", StringComparison.Ordinal) ? "haus" : "uhr", ex.Message, true)]; } }
+    public AdapterOutcome Produce(AdapterCall call)
+    {
+        try
+        {
+            var p = Projekt(call.Parameters); var h = new RgHaus(p, _ => []); var s = RundgangAusgabe.Html(h); var ok = !s.Contains("://", StringComparison.Ordinal) && h.Raeume.Count > 0; return DreiDAusgabe.Bytes(call, FieldKit.Slot("rundgang", call.Version, Rundgang.Dateiname(p) + ".html"), new System.Text.UTF8Encoding(false).GetBytes(s), $"Rundgang, {h.Raeume.Count} Räume, unmöbliert", new(ActionId, ok, ok ? "Eine Datei, lädt nichts aus dem Internet nach." : "Der Rundgang besteht die Prüfung nicht.", "", p.Name, "Rundgang"), []);
+        }
+        catch (ArgumentException ex) { return FieldKit.Fail(ex.Message); }
+    }
+    public AdapterOutcome SideEffect(AdapterCall call) => FieldKit.Blocked("Es wird nichts gesendet oder veröffentlicht.");
+}

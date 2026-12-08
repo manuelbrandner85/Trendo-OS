@@ -47,7 +47,7 @@ public partial class MainWindow
         {
             case "foto":
                 if (!p.Bilder.TryGetValue("foto", out var n)) throw new InvalidOperationException("Lade zuerst ein Foto."); var c = _mtFotoBild; if (c?.Name != n) _mtFotoBild = c = (n, DdFoto(File.ReadAllBytes(DdDatei(n)))); return MaterialFoto.Rechnen(c.Value.B, p, px, ct);
-            case "karten": return MaterialAusgabe.AusKarten(p.Bilder.Where(b => b.Key != "foto").ToDictionary(b => b.Key, b => DdFoto(File.ReadAllBytes(DdDatei(b.Value)))), p, px);
+            case "karten": return MaterialAusgabe.AusKarten(p.Bilder.Where(b => b.Key != "foto").ToDictionary(b => b.Key, b => DdFoto(File.ReadAllBytes(DdDatei(b.Value)), 4096)), p, px);
             default: if (p.Ebenen.All(e => !e.An)) throw new InvalidOperationException("Füg zuerst eine Schicht hinzu."); return MaterialRechner.Rechnen(p, px, ct);
         }
     }
@@ -123,7 +123,7 @@ public partial class MainWindow
     public void MtKartenLaden(ProgramDocument d, IReadOnlyList<string> dateien)
     {
         if (NurPersonSperre(MatKey, "Karten einlesen")) return; if (dateien.Count > 24) throw new InvalidOperationException("Bitte höchstens 24 Bilder auf einmal."); var neu = new Dictionary<string, string>(); var offen = new List<string>(); var bilder = new Dictionary<string, RgbBild>();
-        foreach (var f in dateien) { if (MaterialAusgabe.Rolle(f) is not { } r || neu.ContainsKey(r)) { offen.Add(Path.GetFileName(f)); continue; } var b = GtBytesDatei(f, MtBildEnd, 200_000_000); bilder[r] = DdFoto(b); neu[r] = DdAblegen(b, Path.GetExtension(f)); }
+        foreach (var f in dateien) { if (MaterialAusgabe.Rolle(f) is not { } r || neu.ContainsKey(r)) { offen.Add(Path.GetFileName(f)); continue; } var b = GtBytesDatei(f, MtBildEnd, 200_000_000); bilder[r] = DdFoto(b, 4096); /* größer wird keine Karte gerechnet */ neu[r] = DdAblegen(b, Path.GetExtension(f)); }
         var probe = MtProjekt(d); MaterialAusgabe.AusKarten(bilder, probe, 64); // prüft Farbe und Seitenverhältnis, bevor sich etwas ändert
         MtAendern(d, "Karten eingelesen", p => { var foto = p.Bilder.GetValueOrDefault("foto"); p.Bilder = neu; if (foto is not null) p.Bilder["foto"] = foto; p.Quelle = "karten"; }); _mtMode[d.Id] = 2;
         _progMsg[MatKey] = $"{(neu.Count == 1 ? "1 Karte" : neu.Count + " Karten")} eingelesen." + (offen.Count > 0 ? $" Nicht zugeordnet: {string.Join(", ", offen.Take(3))}." : "") + " Trag rechts Herkunft und Lizenz ein.";
@@ -178,7 +178,7 @@ public partial class MainWindow
         (d, a) =>
         {
             var art = (a.GetValueOrDefault("art") ?? "").Trim().ToLowerInvariant() switch { "fliesen" => "ziegel", "beton" => "putz", var s => s }; var f = a.GetValueOrDefault("farbe")?.Trim(); var n = "";
-            MtAendern(d, "Schicht hinzugefügt (KI)", p => n = MaterialKern.Anfuegen(p, art, string.IsNullOrEmpty(f) ? null : f).Name); _progMsg[MatKey] = $"KI: „{n}“ hinzugefügt.";
+            MtAendern(d, "Schicht hinzugefügt (KI)", p => n = MaterialKern.Art(MaterialKern.Anfuegen(p, art, string.IsNullOrEmpty(f) ? null : f).Art).Name); _progMsg[MatKey] = $"KI: „{n}“ hinzugefügt.";
         }, (_, _) => []) { MakesFile = false, OnApplyNote = "Erst bei „Ja, behalten“ kommt die Schicht oben dazu. Vorhandene Schichten bleiben. Ein Rückgängig-Schritt nimmt sie zurück." };
 
     /// <summary>Die KI darf genau hinten anfügen, sonst nichts.</summary>
@@ -187,7 +187,12 @@ public partial class MainWindow
         var a = MaterialKern.Lesen(vorher); var b = MaterialKern.Lesen(nachher); b.Ebenen = [.. b.Ebenen.Take(a.Ebenen.Count)];
         return MaterialKern.Json(a).ToJsonString() == MaterialKern.Json(b).ToJsonString() ? null : "Die KI darf nur eine Schicht hinzufügen. Alles andere änderst du selbst.";
     }
-    static JsonObject MtKiView(JsonObject d) { var c = d.DeepClone().AsObject(); foreach (var k in new[] { "herkunft", "bilder", "modell", "foto" }) c.Remove(k); return c; }
+    /// <summary>Die KI sieht Maße und Schichten mit ihren eingebauten Namen. Eigene Namen, Kennungen, Herkunft und Dateien bleiben weg.</summary>
+    public static JsonObject MtKiView(JsonObject d)
+    {
+        MatProjekt p; try { p = MaterialKern.Lesen(d); } catch (InvalidDataException) { return []; }
+        var c = MaterialKern.Json(p); foreach (var k in new[] { "name", "herkunft", "bilder", "modell", "foto", "vorschau" }) c.Remove(k); foreach (var e in c["ebenen"]!.AsArray()) { e!.AsObject().Remove("id"); e["name"] = MaterialKern.Art((string)e["art"]!).Name; } return c;
+    }
 
     ProgramSpec MtSpec() => new(MatKey, MatStudio, "Materialien & Texturen")
     {
@@ -219,7 +224,7 @@ public partial class MainWindow
             MtExport("png", "Alle Karten (PNG im ZIP)", ".zip", MaterialAusgabe.PngSatz), MtExport("glb", "GLB mit Material", ".glb", MaterialAusgabe.Glb), MtExport("unreal", "Für Unreal (ORM, DirectX)", ".zip", MaterialAusgabe.Unreal), MtExport("godot", "Für Godot 4", ".zip", MaterialAusgabe.Godot),
             new("blend", "Für Blender (.blend)", ".blend", (d, f) => Task.Run(() => MtBlendExport(d, f)).GetAwaiter().GetResult()) { WriteAsync = MtBlendExport }, new("bild", "Fotoreales Bild (PNG)", ".png", MtFotoExport),
         ],
-        KiActions = [MtKi], KiCheck = MtKiCheck, KiView = MtKiView, KiLocked = ["name", "cm", "saat", "px", "quelle", "ebenen", "foto", "bilder", "reliefMm", "herkunft", "vorschau", "modell", "modellCm"],
+        KiActions = [MtKi], KiCheck = MtKiCheck, KiView = MtKiView, KiNurSicht = true, KiLocked = ["name", "cm", "saat", "px", "quelle", "ebenen", "foto", "bilder", "reliefMm", "herkunft", "vorschau", "modell", "modellCm"],
         KiHint = "Mit „schicht.anlegen“ fügst du GENAU EINE Schicht hinzu. art ist eine von: " + string.Join(", ", MaterialKern.Arten.Select(a => $"{a.Id} ({a.Name})")) + ". farbe ist optional und immer #RRGGBB. Das ist der einzige Schritt.",
         Menus = d => [new("Fotoreal", [new("mt-key-f5", "Fotoreal rechnen", () => ProgramRun(MatKey, () => _ = MtFotoreal(d)), "F5")])],
         FirstStep = new("Ziegelschicht anlegen", "Beginne mit Ziegeln, ändere sie oder wähl links eine andere Grundschicht. Ein Foto geht auch.", d => MtNeu(d, MaterialKern.IstGrund(_mtNeu) ? null : "ziegel"), d => { var p = MtProjekt(d); return p.Quelle == "ebenen" && p.Ebenen.Count == 0; }) { Befehl = "mt-neu" }, FirstStepStreifen = true,

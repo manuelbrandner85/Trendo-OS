@@ -1,0 +1,12 @@
+# Rot-Nachweis: Geschlossene Türen halten nicht mehr auf
+Absichtlich eingebauter Fehler in src/Trendo.Core/DreiD/RundgangHaus.cs:
+  vorher: if (b.Geschoss != s.Geschoss || b.Tuer is not null && offen.Contains(b.Tuer)) continue;
+  Fehler: if (b.Geschoss != s.Geschoss || b.Tuer is not null) continue;
+
+  Fehler Gehen: niemand kommt durch Wände, Möbel oder geschlossene Türen; offene Tür geht; an der Wand gleitet man entlang [18 ms]
+   Assert.Equal() Failure: Strings differ
+Expected: "e94f0991"
+Actual:   null
+Fehler!      : Fehler:     1, erfolgreich:    20, übersprungen:     0, gesamt:    21, Dauer: 3 s - Trendo.Core.Tests.dll (net10.0)
+
+Danach zurückgesetzt.

@@ -42,7 +42,8 @@ public partial class MainWindow
         try
         {
             var (szene, skripte) = await Task.Run(() => bauen(cts.Token), cts.Token);
-            if (DdBlenderErsatz is { } ersatz) await ersatz(szene, p, cts.Token);
+            if (skripte.Length == 0) { } // alles schon beim Bauen gerechnet
+            else if (DdBlenderErsatz is { } ersatz) await ersatz(szene, p, cts.Token);
             else
             {
                 if (_opt.Isolated) throw new InvalidOperationException("Im abgeschotteten Testmodus startet Trendo kein Blender.");
@@ -92,11 +93,19 @@ public partial class MainWindow
         var f = Path.Combine(_core.DataRoot, "programme", "dreid", name); return File.Exists(f) ? f : throw new FileNotFoundException("Die eingelesene Datei ist auf diesem PC nicht vorhanden. Lies sie noch einmal ein.");
     }
 
+    /// <summary>Alle benutzten Bilder einer GLB-Datei. Die Größen stehen vor dem Entpacken fest: höchstens eine Milliarde Bildpunkte, große Bilder nacheinander, zusammen höchstens 512 MB im Speicher.</summary>
+    public static Dictionary<int, Textur?> DdTexturen(GlbDatei g, IEnumerable<int> nr)
+    {
+        static (int W, int H) Mass(byte[] b) { using var c = SKCodec.Create(new MemoryStream(b)); return c is null ? default : (c.Info.Width, c.Info.Height); }
+        var l = nr.Where(i => i >= 0 && i < g.Bilder.Count).Distinct().Select(i => (I: i, M: Mass(g.Bilder[i]))).ToList(); var ges = l.Sum(x => (long)x.M.W * x.M.H); if (ges > 1_000_000_000) throw new InvalidDataException("Die Bilder in der Datei sind zusammen zu groß. Verkleinere sie.");
+        var kante = 2048; while (kante > 64 && l.Sum(x => { var f = Math.Min(1.0, (double)kante / Math.Max(1, Math.Max(x.M.W, x.M.H))); return x.M.W * f * x.M.H * f * 4; }) > 512L * 1024 * 1024) kante /= 2;
+        return l.AsParallel().WithDegreeOfParallelism(ges > 100_000_000 ? 1 : Math.Clamp(Environment.ProcessorCount, 1, 16)).Select(x => (x.I, T: DdTextur(g.Bilder[x.I], kante))).ToDictionary(x => x.I, x => x.T);
+    }
     /// <summary>Rohbild einer GLB-Datei als Textur (mit Deckung), höchstens 2048 Bildpunkte je Kante.</summary>
-    static Textur? DdTextur(byte[] bytes)
+    static Textur? DdTextur(byte[] bytes, int kante = 2048)
     {
         using var codec = SKCodec.Create(new MemoryStream(bytes)); if (codec is null) return null; int w = codec.Info.Width, h = codec.Info.Height; if (w < 1 || h < 1 || (long)w * h > 70_000_000 || w > 16384 || h > 16384) return null;
-        using var roh = new SKBitmap(new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Unpremul)); if (codec.GetPixels(roh.Info, roh.GetPixels()) != SKCodecResult.Success) return null; var f = Math.Min(1.0, 2048.0 / Math.Max(w, h)); using var klein = f < 1 ? roh.Resize(new SKImageInfo(Math.Max(1, (int)(w * f)), Math.Max(1, (int)(h * f)), SKColorType.Rgba8888, SKAlphaType.Unpremul), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear)) : null;
+        using var roh = new SKBitmap(new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Unpremul)); if (codec.GetPixels(roh.Info, roh.GetPixels()) != SKCodecResult.Success) return null; var f = Math.Min(1.0, (double)kante / Math.Max(w, h)); using var klein = f < 1 ? roh.Resize(new SKImageInfo(Math.Max(1, (int)(w * f)), Math.Max(1, (int)(h * f)), SKColorType.Rgba8888, SKAlphaType.Unpremul), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear)) : null;
         var b = klein ?? roh; var px = new byte[b.Width * b.Height * 4]; for (var y = 0; y < b.Height; y++) b.GetPixelSpan().Slice(y * b.RowBytes, b.Width * 4).CopyTo(px.AsSpan(y * b.Width * 4)); return new(b.Width, b.Height, px);
     }
 
@@ -108,7 +117,7 @@ public partial class MainWindow
     });
     static List<Netz3> DdNetze(GlbDatei g)
     {
-        var w = g.Welt(); var bild = g.Bilder.Select(DdTextur).ToArray(); return [.. g.Teile.Where(t => t.Haut < 0).Select(t => { var q = t.Material >= 0 ? g.Stoffe[t.Material] : new("", new(.6f), .7f, 0, 0, -1); return new Netz3 { Name = t.Name, P = [.. t.P.Select(p => System.Numerics.Vector3.Transform(p, w[t.Knoten]))], N = [.. t.N.Select(p => System.Numerics.Vector3.Normalize(System.Numerics.Vector3.TransformNormal(p, w[t.Knoten])))], Uv = t.Uv, I = t.I, A = new(q.Farbe, q.Bild >= 0 && q.Bild < bild.Length ? bild[q.Bild] : null, q.Schnitt, Math.Clamp(q.Rau, .15f, 1), q.Metall) }; })];
+        var w = g.Welt(); var bild = g.Bilder.Select(b => DdTextur(b)).ToArray(); return [.. g.Teile.Where(t => t.Haut < 0).Select(t => { var q = t.Material >= 0 ? g.Stoffe[t.Material] : new("", new(.6f), .7f, 0, 0, -1); return new Netz3 { Name = t.Name, P = [.. t.P.Select(p => System.Numerics.Vector3.Transform(p, w[t.Knoten]))], N = [.. t.N.Select(p => System.Numerics.Vector3.Normalize(System.Numerics.Vector3.TransformNormal(p, w[t.Knoten])))], Uv = t.Uv, I = t.I, A = new(q.Farbe, q.Bild >= 0 && q.Bild < bild.Length ? bild[q.Bild] : null, q.Schnitt, Math.Clamp(q.Rau, .15f, 1), q.Metall) }; })];
     }
     /// <summary>RGB-Bild ohne Umweg über PNG, für laufende Ansichten.</summary>
     static WriteableBitmap DdSchnell(int w, int h, byte[] rgb)

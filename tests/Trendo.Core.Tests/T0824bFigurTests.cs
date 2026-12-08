@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Text;
+using System.Text.Json.Nodes;
 using Trendo.Core.DreiD;
 using Trendo.Core.PromptAction;
 using Xunit;
@@ -130,6 +131,32 @@ public class T0824b_Figur
     }
 
     static byte[] Aendern(Func<string, string> f) { var d = new GlbDatei(Roh.Value); return MaterialAusgabe.GlbPacken((System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse(f(d.Json.ToJsonString()))!, d.Bin); }
+    static JsonObject J(string s) => JsonNode.Parse(s.Replace((char)39, (char)34))!.AsObject();
+    /// <summary>64 KB Daten, dazu die Beschreibung. Die Tests setzen eine kleine Speichergrenze, damit auch ein Fehler den PC nicht füllt.</summary>
+    static byte[] Klein(Action<JsonObject> f) { var j = J("{'asset':{'version':'2.0'},'buffers':[{'byteLength':65536}],'bufferViews':[{'buffer':0,'byteLength':65536}],'nodes':[{'name':'a','mesh':0}],'accessors':[{'bufferView':0,'componentType':5126,'count':4800,'type':'VEC3'},{'bufferView':0,'componentType':5126,'count':4096,'type':'SCALAR'}],'meshes':[{'primitives':[]}],'images':[],'skins':[],'animations':[]}"); f(j); return MaterialAusgabe.GlbPacken(j, new byte[65536]); }
+    static void Mal(JsonNode? l, int n, Func<int, string> s) { for (var i = 0; i < n; i++) l!.AsArray().Add(J(s(i))); }
+    const long MB = 1 << 20;
+    [Fact(DisplayName = "GLB: viele Verweise auf dieselben Daten belegen den Speicher nur einmal, jede neue Kopie zählt vorher gegen die Grenze")]
+    public void Speichergrenze()
+    {
+        static void Nein(string teil, Action<JsonObject> f) { var x = Assert.Throws<InvalidDataException>(() => new GlbDatei(Klein(f), MB)); Assert.Contains(teil, x.Message); }
+        var g = new GlbDatei(Klein(j => Mal(j["images"], 200, _ => "{'bufferView':0}")), MB); Assert.Equal(200, g.Bilder.Count); Assert.All(g.Bilder, b => Assert.Same(g.Bilder[0], b));
+        const string K = "{'sampler':0,'target':{'node':0,'path':'translation'}}"; void Anim(JsonObject j, int n) { j["animations"]!.AsArray().Add(J("{'samplers':[{'input':1,'output':0}],'channels':[]}")); j["accessors"]![0]!["count"] = 4096; Mal(j["animations"]![0]!["channels"], n, _ => K); }
+        g = new GlbDatei(Klein(j => Anim(j, 2000)), MB); Assert.Equal(2000, g.Animationen[0].Kurven.Count); Assert.All(g.Animationen[0].Kurven, k => { Assert.Same(g.Animationen[0].Kurven[0].Zeiten, k.Zeiten); Assert.Same(g.Animationen[0].Kurven[0].Werte, k.Werte); });
+        Nein("Speicher", j => { Mal(j["bufferViews"], 40, i => $"{{'buffer':0,'byteOffset':{i},'byteLength':65000}}"); Mal(j["images"], 40, i => $"{{'bufferView':{i + 1}}}"); });
+        Nein("Speicher", j => Mal(j["meshes"]![0]!["primitives"], 40, _ => "{'attributes':{'POSITION':0}}"));
+        Nein("Speicher", j => { j["animations"]!.AsArray().Add(J("{'samplers':[],'channels':[]}")); Mal(j["accessors"], 40, _ => "{'bufferView':0,'componentType':5126,'count':4096,'type':'VEC3'}"); var a = j["animations"]![0]!; Mal(a["samplers"], 40, i => $"{{'input':1,'output':{i + 2}}}"); Mal(a["channels"], 40, i => $"{{'sampler':{i},'target':{{'node':0,'path':'translation'}}}}"); foreach (var x in j["accessors"]!.AsArray().Skip(2)) x!["type"] = "VEC4"; });
+        Nein("mehr als 256 Bilder", j => Mal(j["images"], 257, _ => "{'bufferView':0}")); Nein("zu viele Skelette", j => Mal(j["skins"], 257, _ => "{'joints':[0]}")); Nein("keine Daten", j => { Anim(j, 1); j["accessors"]![1]!.AsObject().Remove("bufferView"); }); Nein("keine Daten", j => { Anim(j, 1); j["accessors"]![0]!.AsObject().Remove("bufferView"); });
+        Nein("keine Daten", j => { Mal(j["accessors"], 1, _ => "{'componentType':5125,'count':3,'type':'SCALAR'}"); Mal(j["meshes"]![0]!["primitives"], 1, _ => "{'attributes':{'POSITION':0},'indices':2}"); });
+        Assert.Equal(GlbDatei.MaxSpeicher, typeof(GlbDatei).GetConstructors()[0].GetParameters()[1].DefaultValue); Assert.True(new FigurDatei(Roh.Value).S.Brauchbar);
+    }
+    [Fact(DisplayName = "BVH: eine Datei voller kurzer Wörter braucht kein Vielfaches ihrer Größe, zu viele Kanäle werden abgelehnt")]
+    public void Bvh_speicher()
+    {
+        var text = "HIERARCHY ROOT a { OFFSET 0 0 0 CHANNELS 7 " + string.Concat(Enumerable.Repeat("1 ", 2_000_000)); var vor = GC.GetAllocatedBytesForCurrentThread(); Assert.Throws<InvalidDataException>(() => Bvh.Lesen(text, "x", out _)); Assert.True(GC.GetAllocatedBytesForCurrentThread() - vor < 1_000_000);
+        var viel = "HIERARCHY ROOT a { OFFSET 0 0 0 " + string.Concat(Enumerable.Repeat("CHANNELS 1 Xposition ", 3001)) + "}"; Assert.Contains("zu viele Kanäle", Assert.Throws<InvalidDataException>(() => Bvh.Lesen(viel, "x", out _)).Message);
+    }
+
     [Fact(DisplayName = "Figur: kaputte und feindliche Dateien werden verständlich abgelehnt, Mixamo-Figuren nicht ausgegeben")]
     public void Feindlich()
     {

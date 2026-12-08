@@ -197,7 +197,7 @@ public static class Bewegungen
     /// <summary>Bewegung einer eingelesenen GLB-Datei in Trendos Haltungen umrechnen.</summary>
     public static Ablauf AusGlb(GlbDatei d, Skelett s, int[] gelenke, GlbDatei.Animation a, float rate = 30)
     {
-        var n = Math.Min(18000, Math.Max(1, (int)MathF.Round(a.Dauer * rate))); var l = new List<Pose>(); for (var i = 0; i <= n; i++) { var w = d.Welt(d.Abspielen(a, i / rate)); l.Add(s.Ablesen([.. gelenke.Select(g => w[g].Translation)], [.. gelenke.Select(g => FigurDatei.Drehung(w[g]))])); } return WegTrennen(a.Name, l, rate);
+        var n = Math.Min(18000, Math.Max(1, (int)MathF.Round(a.Dauer * rate))); if (n * (long)(d.K.Count + a.Kurven.Count) > 60_000_000) throw new InvalidDataException("Die Bewegung in der Datei ist zu umfangreich. Kürze sie oder entferne unbenutzte Knoten."); var l = new List<Pose>(); for (var i = 0; i <= n; i++) { var w = d.Welt(d.Abspielen(a, i / rate)); l.Add(s.Ablesen([.. gelenke.Select(g => w[g].Translation)], [.. gelenke.Select(g => FigurDatei.Drehung(w[g]))])); } return WegTrennen(a.Name, l, rate);
     }
     /// <summary>Trennt den waagrechten Weg des Beckens ab, wenn sich die Figur wirklich fortbewegt.</summary>
     public static Ablauf WegTrennen(string name, List<Pose> l, float rate)
@@ -211,19 +211,19 @@ public static class Bvh
 {
     public static Ablauf Lesen(string text, string name, out Skelett skelett)
     {
-        if (text.Length > 50 * 1024 * 1024) throw new InvalidDataException("Die BVH-Datei ist größer als 50 MB."); var t = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries); var p = 0; string W() => p < t.Length ? t[p++] : throw new InvalidDataException("Die BVH-Datei ist abgeschnitten."); float Z() { var s = W(); return float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && float.IsFinite(v) ? v : throw new InvalidDataException($"Die BVH-Datei enthält an einer Zahlenstelle „{(s.Length > 20 ? s[..20] : s)}“."); }
+        if (text.Length > 50 * 1024 * 1024) throw new InvalidDataException("Die BVH-Datei ist größer als 50 MB."); var p = 0; string W() { while (p < text.Length && char.IsWhiteSpace(text[p])) p++; var a = p; while (p < text.Length && !char.IsWhiteSpace(text[p])) p++; return p > a ? text[a..p] : throw new InvalidDataException("Die BVH-Datei ist abgeschnitten."); } float Z() { var s = W(); return float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && float.IsFinite(v) ? v : throw new InvalidDataException($"Die BVH-Datei enthält an einer Zahlenstelle „{(s.Length > 20 ? s[..20] : s)}“."); }
         void Muss(string s) { if (!W().Equals(s, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Das ist keine gültige BVH-Datei."); } Muss("HIERARCHY"); var namen = new List<string>(); var eltern = new List<int>(); var off = new List<Vector3>(); var kan = new List<(int G, string K)>(); var st = new Stack<int>(); Muss("ROOT"); var ende = false;
         Neu(); void Neu() { if (namen.Count >= 500 || st.Count >= 64) throw new InvalidDataException("Die BVH-Datei hat zu viele Gelenke."); var s = W(); namen.Add(s.Length > 80 ? s[..80] : s); eltern.Add(st.Count > 0 ? st.Peek() : -1); off.Add(default); Muss("{"); st.Push(namen.Count - 1); }
         while (!ende) switch (W().ToUpperInvariant())
             {
                 case "OFFSET": off[st.Peek()] = new(Z(), Z(), Z()); break;
-                case "CHANNELS": var n = (int)Z(); if (n is < 0 or > 6) throw new InvalidDataException("Ein Gelenk hat zu viele Kanäle."); for (var i = 0; i < n; i++) { var k = W().ToUpperInvariant(); if (k is not ("XPOSITION" or "YPOSITION" or "ZPOSITION" or "XROTATION" or "YROTATION" or "ZROTATION")) throw new InvalidDataException("Ein Kanal der BVH-Datei ist unbekannt."); kan.Add((st.Peek(), k)); } break;
+                case "CHANNELS": var n = (int)Z(); if (n is < 0 or > 6) throw new InvalidDataException("Ein Gelenk hat zu viele Kanäle."); for (var i = 0; i < n; i++) { var k = W().ToUpperInvariant(); if (k is not ("XPOSITION" or "YPOSITION" or "ZPOSITION" or "XROTATION" or "YROTATION" or "ZROTATION")) throw new InvalidDataException("Ein Kanal der BVH-Datei ist unbekannt."); if (kan.Count >= 3000) throw new InvalidDataException("Die BVH-Datei hat zu viele Kanäle."); kan.Add((st.Peek(), k)); } break;
                 case "JOINT": Neu(); break;
                 case "END": W(); Muss("{"); Muss("OFFSET"); Z(); Z(); Z(); Muss("}"); break;
                 case "}": st.Pop(); ende = st.Count == 0; break;
                 default: throw new InvalidDataException("Das ist keine gültige BVH-Datei.");
             }
-        Muss("MOTION"); Muss("Frames:"); var bilder = Z(); Muss("Frame"); Muss("Time:"); var dt = Z(); if (bilder is < 1 or > 36000) throw new InvalidDataException("Die BVH-Datei hat keine oder zu viele Bilder (höchstens 36.000)."); if (dt is < .001f or > 1) throw new InvalidDataException("Die Bildzeit der BVH-Datei ist ungültig."); if (t.Length - p < (long)bilder * kan.Count) throw new InvalidDataException("Die BVH-Datei ist abgeschnitten.");
+        Muss("MOTION"); Muss("Frames:"); var bilder = Z(); Muss("Frame"); Muss("Time:"); var dt = Z(); if (bilder is < 1 or > 36000) throw new InvalidDataException("Die BVH-Datei hat keine oder zu viele Bilder (höchstens 36.000)."); if (dt is < .001f or > 1) throw new InvalidDataException("Die Bildzeit der BVH-Datei ist ungültig."); if ((text.Length - p + 1) / 2 < (long)bilder * kan.Count) throw new InvalidDataException("Die BVH-Datei ist abgeschnitten.");
         var ruhe = new Vector3[namen.Count]; for (var i = 0; i < ruhe.Length; i++) ruhe[i] = eltern[i] < 0 ? default : ruhe[eltern[i]] + off[i]; var roh = new Skelett(namen, eltern, ruhe, [.. namen.Select(_ => Quaternion.Identity)]); if (!roh.Brauchbar) throw new InvalidDataException("Trendo erkennt in der BVH-Datei diese Gelenke nicht: " + string.Join(", ", roh.Fehlt) + ".");
         // BVH kennt keine Einheit: Beinlänge auf 0,88 m bringen
         var f = .88f / MathF.Max(1e-4f, roh.M.Ober + roh.M.Unter); var sk = skelett = new Skelett(namen, eltern, ruhe, [.. namen.Select(_ => Quaternion.Identity)], f); var l = new List<Pose>(); var q = new Quaternion[namen.Count]; var o = new Vector3[namen.Count]; var schritt = Math.Max(1, (int)MathF.Round(1 / 30f / dt));

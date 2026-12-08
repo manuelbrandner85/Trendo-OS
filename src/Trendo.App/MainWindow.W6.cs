@@ -81,6 +81,7 @@ public partial class MainWindow
         InitGarten(); InitRenovieren(); // T-0823c: Technik – Garten planen, Renovieren & Material
         InitMaterialien(); // T-0824b: 3D & Spiele – Materialien & Texturen
         InitFiguren(); // T-0824b: 3D & Spiele – Figuren & Animation
+        InitRundgang(); // T-0824b: 3D & Spiele – Architektur-Rundgang
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

@@ -156,6 +156,7 @@ public class T0813ExportZiele_Ui
         ["datensicherung-programm/inhalt"] = "braucht einen geöffneten Stand (Sicherung erst laufen lassen, dann öffnen – Zustand des Fensters, nicht des Dokuments); schreibt nur die Zieldatei (RzAtomic), der Stand wird nur gelesen. Mit echten Dateien geprüft in T0821cSichern_Ui.Sicherung_click_to_files (T-0821c).",
         ["material-programm/bild"] = "braucht ein zuvor gerechnetes Blender-Bild (Zustand des Fensters); schreibt nur die Zieldatei (RzAtomic). Mit Ersatz geprüft in T0824bDreiD_Ui (T-0824b).",
         ["figuren-programm/bild"] = "wie material-programm/bild (T-0824b).",
+        ["rundgang-programm/bild"] = "wie material-programm/bild (T-0824b).", ["rundgang-programm/video"] = "Video entsteht vorher über „Vorschau-Video“ oder Blender, Export kopiert es (T-0824b, Rundgang_video).",
         ["ereignisse-programm/evtx"] = "nur von den Protokollen dieses PCs (Ereignis-Schnittstelle von Windows) – im Wächter ohne Ersatz nicht ausführbar; schreibt nur die Zieldatei (RzAtomic). Mit Ersatz geprüft in T0821aAufraeumen_Ui.Ereignisse_klick_bis_datei (T-0821a).",
     };
 

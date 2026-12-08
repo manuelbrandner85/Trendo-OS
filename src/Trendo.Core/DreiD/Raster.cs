@@ -6,7 +6,7 @@ namespace Trendo.Core.DreiD;
 public sealed class Textur
 {
     readonly List<(int W, int H, byte[] Px)> _stufen = [];
-    public int W => _stufen[0].W; public int H => _stufen[0].H; public int Stufen => _stufen.Count;
+    public int W => _stufen[0].W; public int H => _stufen[0].H; public int Stufen => _stufen.Count; public byte[] Rohbild => _stufen[0].Px;
     public Textur(int w, int h, byte[] rgba)
     {
         if (w < 1 || h < 1 || rgba.Length < (long)w * h * 4) throw new ArgumentException("Das Bild ist unvollständig."); _stufen.Add((w, h, rgba));
@@ -45,7 +45,7 @@ public sealed class Licht3
 {
     /// <summary>Richtung zur Sonne; Länge 0 heißt keine Sonne.</summary>
     public Vector3 ZurSonne { get; init; } = Vector3.Normalize(new(-.45f, .8f, .6f)); public Vector3 Sonne { get; init; } = new(2.6f, 2.5f, 2.35f); public Vector3 Himmel { get; init; } = new(.62f, .68f, .78f); public Vector3 Boden { get; init; } = new(.32f, .29f, .26f);
-    public Vector3 Oben { get; init; } = new(.21f, .22f, .235f); public Vector3 Horizont { get; init; } = new(.21f, .22f, .235f); public float Belichtung { get; init; } = .62f; public List<Lampe3> Lampen { get; init; } = []; public Func<Vector3, int>? Raum { get; init; }
+    public Vector3 Oben { get; init; } = new(.21f, .22f, .235f); public Vector3 Horizont { get; init; } = new(.21f, .22f, .235f); public float Belichtung { get; set; } = .62f; public List<Lampe3> Lampen { get; init; } = []; public Func<Vector3, int>? Raum { get; init; }
     /// <summary>Anteil des Himmelslichts an einem Punkt (innen weniger als draußen).</summary>
     public Func<Vector3, float>? HimmelAnteil { get; init; }
 }
@@ -150,7 +150,7 @@ public static class Raster
         {
             var a = netze[d.Netz].A; var (p, nn, uv) = Mitte(d, u, v, z); var zurK = Vector3.Normalize(k.Ort - p); var no = nn.LengthSquared() > 1e-12f ? Vector3.Normalize(nn) : zurK; if (Vector3.Dot(no, zurK) < 0 && Vector3.Dot(Vector3.Cross(d.B.P - d.A.P, d.C.P - d.A.P), zurK) * Vector3.Dot(Vector3.Cross(d.B.P - d.A.P, d.C.P - d.A.P), no) < 0) no = -no;
             var c = a.Farbe; if (a.Bild is { } t) { var q = t.Lesen(uv.X, uv.Y, d.Stufe); c *= new Vector3(q.X, q.Y, q.Z); }
-            var hi = l.HimmelAnteil?.Invoke(p) ?? 1; var e = Vector3.Lerp(l.Boden, l.Himmel, no.Y * .5f + .5f) * hi; var gl = Vector3.Zero; var exp = 2 / MathF.Max(.02f, a.Rau * a.Rau * a.Rau * a.Rau); exp = MathF.Min(600, exp); var ks = a.Metall > .5f ? c : new Vector3(.04f);
+            var hi = l.HimmelAnteil?.Invoke(p + no * .06f) ?? 1; var e = Vector3.Lerp(l.Boden, l.Himmel, no.Y * .5f + .5f) * hi; var gl = Vector3.Zero; var exp = 2 / MathF.Max(.02f, a.Rau * a.Rau * a.Rau * a.Rau); exp = MathF.Min(600, exp); var ks = a.Metall > .5f ? c : new Vector3(.04f);
             void Dazu(Vector3 L, Vector3 s) { var nl = Vector3.Dot(no, L); if (nl <= 0) return; e += s * nl; var hv = Vector3.Normalize(L + zurK); gl += s * nl * MathF.Pow(MathF.Max(0, Vector3.Dot(no, hv)), exp) * (exp + 8) / 25f; }
             if (l.ZurSonne.LengthSquared() > .5f) { var fr = Vector3.Dot(no, l.ZurSonne) <= 0 ? 0 : schatten is null ? 1 : Frei(schatten, p, no); if (fr > 0) Dazu(l.ZurSonne, l.Sonne * fr); }
             if (l.Lampen.Count > 0) { var r = l.Raum?.Invoke(p + no * .06f) ?? 0; foreach (var la in l.Lampen) { if (la.Raum != 0 && la.Raum != r) continue; var dv = la.Ort - p; var d2 = MathF.Max(.04f, dv.LengthSquared()); Dazu(dv / MathF.Sqrt(d2), la.Licht / d2); e += la.Licht * .05f; } }
