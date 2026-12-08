@@ -162,11 +162,21 @@ public static class McuCli
         try
         {
             if (!Directory.Exists(wurzel)) return true;
-            foreach (var f in Directory.EnumerateDirectories(wurzel).Select(d => Path.Combine(d, McuGeheim.Datei)).Where(File.Exists)) File.Delete(f);
-            foreach (var d in Directory.EnumerateDirectories(wurzel)) Directory.Delete(d, true);
-            Directory.Delete(wurzel, true); return true;
+            var w = new DirectoryInfo(wurzel); if (Verknuepft(w)) { w.Delete(); return true; }
+            foreach (var f in w.GetDirectories().Where(d => !Verknuepft(d)).Select(d => Path.Combine(d.FullName, McuGeheim.Datei)).Where(File.Exists)) File.Delete(f);
+            foreach (var d in w.GetDirectories()) Weg(d);
+            foreach (var f in w.GetFiles().OrderBy(f => f.Name == Marke)) f.Delete();
+            w.Delete(); return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    static bool Verknuepft(FileSystemInfo f) => (f.Attributes & FileAttributes.ReparsePoint) != 0;
+    /// <summary>Löscht einen Ordner. Von einer Verknüpfung verschwindet nur sie selbst, nie das, worauf sie zeigt.</summary>
+    static void Weg(DirectoryInfo d)
+    {
+        if (!Verknuepft(d)) { foreach (var f in d.GetFiles()) f.Delete(); foreach (var u in d.GetDirectories()) Weg(u); }
+        d.Delete();
     }
 
     /// <summary>Liegen gebliebene eigene Arbeitsordner löschen: nur mit passendem Namen und gültiger Marke, keine Verknüpfungen, und nur wenn das Trendo, das sie angelegt hat, nicht mehr damit arbeitet.</summary>

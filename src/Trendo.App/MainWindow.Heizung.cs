@@ -50,9 +50,30 @@ public partial class MainWindow
     {
         if (NurPersonSperre(HeizungKey, "Tabelle einlesen")) return;
         var text = GtTextDatei(datei, [".csv", ".txt"], 10_000_000); var kopf = text.TrimStart('﻿', '\r', '\n').Split('\n')[0].ToLowerInvariant(); var b = HzBuchVon(d); var grad = !kopf.Contains("stand");
-        var (n, h) = grad ? Heizung.GradtageLesen(b, text) : Heizung.StaendeLesen(b, text, HzZaehlerVon(d, b)?.Id);
+        var offen = new SortedDictionary<int, double>();
+        var (n, h) = grad ? Heizung.GradtageLesen(b, text, offen) : Heizung.StaendeLesen(b, text, HzZaehlerVon(d, b)?.Id);
         if (n > 0) GeldSetzen(d, grad ? "Gradtage eingelesen" : "Zählerstände eingelesen", Heizung.Json(b));
         HzSetMode(d, 1); _progMsg[HeizungKey] = HausImportText(grad ? $"Gradtage für {GeraeteText.Anzahl(n, "Jahr", "Jahre")} übernommen." : $"{GeraeteText.Anzahl(n, "Zählerstand", "Zählerstände")} übernommen.", h);
+        if (offen.Count == 0) return;
+        if (!_hzOffen.TryGetValue(d.Id, out var o)) _hzOffen[d.Id] = o = []; foreach (var (j, w) in offen) o[j] = w;
+        _progMsg[HeizungKey] += $" Schon vorhanden mit anderem Wert: {string.Join(", ", offen.Keys)}. Trendo hat dort nichts ersetzt, entscheide unten.";
+    }
+    /// <summary>Eingelesene Gradtage für Jahre, die schon einen anderen Wert haben: erst fragen, dann ersetzen.</summary>
+    readonly Dictionary<string, SortedDictionary<int, double>> _hzOffen = [];
+    public void HzGradtageErsetzen(ProgramDocument d, bool ja)
+    {
+        if (NurPersonSperre(HeizungKey, "Gradtage ersetzen") || !_hzOffen.Remove(d.Id, out var o)) return;
+        if (ja) HzAendern(d, "Gradtage ersetzt", b => { b.Gradtage.RemoveAll(g => o.ContainsKey(g.Jahr)); b.Gradtage = [.. b.Gradtage.Concat(o.Select(x => new HzGradjahr { Jahr = x.Key, Wert = x.Value })).OrderBy(g => g.Jahr)]; });
+        _progMsg[HeizungKey] = ja ? $"Gradtage ersetzt: {string.Join(", ", o.Keys)}. Strg+Z holt die alten Werte zurück." : "Die bisherigen Gradtage bleiben.";
+    }
+    Control HzMitFrage(ProgramDocument d, HzBuch b, Control body)
+    {
+        if (!_hzOffen.TryGetValue(d.Id, out var o)) return body;
+        var zeilen = o.Select(x => b.Gradtage.FirstOrDefault(g => g.Jahr == x.Key) is { } alt ? $"{x.Key}: {HausZahl.Text(alt.Wert)} → {HausZahl.Text(x.Value)}" : $"{x.Key}: neu {HausZahl.Text(x.Value)}").ToList();
+        var karte = GeldKarte(new StackPanel { Name = "hz-ersetzen", Spacing = Raster.A8, Children = { H(o.Count == 1 ? "Gradtage für dieses Jahr ersetzen?" : "Gradtage für diese Jahre ersetzen?", Schrift.Zwischentitel),
+            HausText(string.Join("; ", zeilen.Take(12)) + (zeilen.Count > 12 ? $"; und {zeilen.Count - 12} weitere Jahre" : "")),
+            new WrapPanel { Children = { GeldKnopf("hz-ersetzen-ja", "Ersetzen", () => ProgramRun(HeizungKey, () => HzGradtageErsetzen(d, true))), GeldKnopf("hz-ersetzen-nein", "Alte Werte behalten", () => ProgramRun(HeizungKey, () => HzGradtageErsetzen(d, false))) } } } });
+        DockPanel.SetDock(karte, Avalonia.Controls.Dock.Top); return new DockPanel { Children = { karte, body } };
     }
     async Task HzImportWaehlen(ProgramDocument d)
     {
@@ -89,7 +110,7 @@ public partial class MainWindow
         KiActions = [HzKiRaum], KiCheck = HzKiCheck, KiLocked = [.. Heizung.Neu().Select(x => x.Key)],
         KiView = o => Heizung.Json(Heizung.KiSicht(Heizung.Lesen(o))), KiNurSicht = true, KiSichtExporte = ["raeume"],
         KiHint = "In „Heizung & Energie“ legst du mit „raum.anlegen“ genau einen Raum an: name, flaeche (m²), optional wand, fenster (m²), hoehe (m), innen (°C). Nur diese Felder, kein „bauteile“: Wand und Fenster legt Trendo daraus selbst an. Übernimm nur Zahlen aus dem Auftrag, erfinde keine. Zähler, Preise und vorhandene Räume änderst du nicht. „raum.anlegen“ ist der einzige Schritt: kein „dokument.setzen“ davor oder danach.",
-        FirstStep = new("Ersten Raum anlegen", "Fläche, Wände und Fenster eintragen. Trendo rechnet die Heizlast und schlägt U-Werte zum Baujahr vor.", HzNeuerRaum, d => HzBuchVon(d) is { Raeume.Count: 0, Zaehler.Count: 0 }) { Befehl = "hz-raum" },
+        FirstStep = new("Ersten Raum anlegen", "Fläche, Wände und Fenster eintragen. Trendo rechnet die Heizlast und schlägt U-Werte zum Baujahr vor.", HzNeuerRaum, d => HzBuchVon(d) is { Raeume.Count: 0, Gradtage.Count: 0, Zaehler.Count: 0 }) { Befehl = "hz-raum" },
         Workspace = HzWorkspace, DataCheck = d => HzBuchVon(d), Properties = HzProperties,
         Status = d => { var b = HzBuchVon(d); var l = Heizung.Lasten(b); return $"{GeraeteText.Anzahl(b.Raeume.Count, "Raum", "Räume")} · {(l.Count > 0 ? HausZahl.Text(l.Sum(x => x.Summe) / 1000, 1) + " kW Heizlast (Überschlag)" : "noch keine Heizlast")} · {GeraeteText.Anzahl(b.Zaehler.Count, "Zähler", "Zähler")}"; },
         Help = "Räume: Baujahr und Auslegungs-Außentemperatur eintragen, dann je Raum Wände, Fenster, Dach oder Boden. Verbrauch: Zählerstände mit Datum; beim Zählerwechsel Endstand und neuen Anfangsstand eintragen. Mit Gradtagen rechnet Trendo milde und kalte Winter heraus. "
@@ -101,7 +122,7 @@ public partial class MainWindow
     Control HzWorkspace(ProgramDocument d)
     {
         var b = HzBuchVon(d); var mode = _hzMode.GetValueOrDefault(d.Id);
-        Control body = mode switch { 1 => HzVerbrauch(d, b), 2 => HzHeizarten(d, b), 3 => HzMassnahmen(d, b), 4 => GeldKarte(HausRollen(new StackPanel { Spacing = Raster.A16, MaxWidth = 820, HorizontalAlignment = HorizontalAlignment.Left, Children = { HausQuellen("hz-quellen", HzTabellen.Quellen), HausText(Heizung.Hinweis, Muted) } })), _ => HzRaeume(d, b) };
+        Control body = mode switch { 1 => HzMitFrage(d, b, HzVerbrauch(d, b)), 2 => HzHeizarten(d, b), 3 => HzMassnahmen(d, b), 4 => GeldKarte(HausRollen(new StackPanel { Spacing = Raster.A16, MaxWidth = 820, HorizontalAlignment = HorizontalAlignment.Left, Children = { HausQuellen("hz-quellen", HzTabellen.Quellen), HausText(Heizung.Hinweis, Muted) } })), _ => HzRaeume(d, b) };
         var g = GtRahmen("hz-work", HeizungKey, "hz", GtAnsichten(HeizungKey, "hz", HzModes, mode, i => HzSetMode(d, i)), body);
         BueroFileDrop(g, HeizungKey, f => Path.GetExtension(f).ToLowerInvariant() is ".csv" or ".txt", "Zählerstände oder Gradtage (CSV)", (doc, files) => ProgramRun(HeizungKey, () => { foreach (var f in files) HzImport(doc, f); }));
         return g;

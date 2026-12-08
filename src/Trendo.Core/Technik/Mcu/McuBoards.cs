@@ -56,18 +56,18 @@ public static class McuBoards
     static McuPin Pico(int n) { var id = "GP" + n; return P(id, n.ToString(System.Globalization.CultureInfo.InvariantCulture), (n >= 26 ? DPA : DP) | n switch { 4 => PinKann.Sda, 5 => PinKann.Scl, 19 => PinKann.Mosi, 16 => PinKann.Miso, 18 => PinKann.Sck, _ => 0 }); }
 
     const string AvrSumme = "Summe aller Pins: 200 mA ist die absolute Grenze des ATmega328P";
-    static readonly (string, string) AvrKern = ("PWM, I2C, SPI", "ArduinoCore-avr, variants/standard/pins_arduino.h"), AvrBlatt = ("200 mA Gesamtgrenze", "Datenblatt ATmega328P (Microchip/Atmel 7810)"), AvrServo = ("Servo schaltet PWM an D9 und D10 ab", "Arduino-Doku zur Bibliothek „Servo“");
+    static readonly (string, string) AvrKern = ("PWM, I2C, SPI", "ArduinoCore-avr, variants/standard/pins_arduino.h"), AvrBlatt = ("200 mA Gesamtgrenze", "Datenblatt ATmega328P (Microchip/Atmel 7810)"), AvrServo = ("Servo schaltet PWM an D9 und D10 ab", "Arduino-Doku zur Bibliothek „Servo“"), AvrTon = ("tone() stört PWM an D3 und D11", "Arduino-Doku zu „tone()“");
 
     public static readonly McuBoard[] Alle =
     [
         new("uno", "Arduino Uno R3", "ATmega328P", "arduino:avr:uno", "arduino:avr", "", 5, 20, "20 mA je Pin (Arduino)", 200, AvrSumme, false,
             Avr("NC", "IOREF", "RESET", "3V3", "5V", "GND", "GND ", "VIN", "A0", "A1", "A2", "A3", "A4", "A5"),
             Avr("SCL", "SDA", "AREF", "GND  ", "D13", "D12", "D11", "D10", "D9", "D8", "D7", "D6", "D5", "D4", "D3", "D2", "D1", "D0"),
-            [("Stifte, 20 mA je Pin, 50 mA am 3,3-V-Stift", "Arduino Pinout A000066 und Datenblatt A000066"), AvrKern, AvrBlatt, AvrServo]),
+            [("Stifte, 20 mA je Pin, 50 mA am 3,3-V-Stift", "Arduino Pinout A000066 und Datenblatt A000066"), AvrKern, AvrBlatt, AvrServo, AvrTon]),
         new("nano", "Arduino Nano", "ATmega328P", "arduino:avr:nano", "arduino:avr", "", 5, 20, "20 mA je Pin (Arduino)", 200, AvrSumme, false,
             Avr("D13", "3V3", "AREF", "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "5V", "RESET", "GND", "VIN"),
             Avr("D12", "D11", "D10", "D9", "D8", "D7", "D6", "D5", "D4", "D3", "D2", "GND ", "RESET ", "D0", "D1"),
-            [("Stifte, 20 mA je Pin, 50 mA am 3,3-V-Stift", "Arduino Pinout A000005 (30.06.2021)"), AvrKern, AvrBlatt, AvrServo]),
+            [("Stifte, 20 mA je Pin, 50 mA am 3,3-V-Stift", "Arduino Pinout A000005 (30.06.2021)"), AvrKern, AvrBlatt, AvrServo, AvrTon]),
         new("esp32", "ESP32 DevKitC V4", "ESP32", "esp32:esp32:esp32", "esp32:esp32", "https://espressif.github.io/arduino-esp32/package_esp32_index.json", 3.3, 20, "etwa 20 mA je Pin bei Standard-Treiberstufe", 1200, "Summe aller Pins: 1200 mA ist die absolute Grenze des Chips", true,
             [X("3V3"), X("EN"), Esp(36), Esp(39), Esp(34), Esp(35), Esp(32), Esp(33), Esp(25), Esp(26), Esp(27), Esp(14), Esp(12), X("GND"), Esp(13), Esp(9), Esp(10), Esp(11), X("5V")],
             [X("GND "), Esp(23), Esp(22), Esp(1), Esp(3), Esp(21), X("GND  "), Esp(19), Esp(18), Esp(5), Esp(17), Esp(16), Esp(4), Esp(0), Esp(2), Esp(15), Esp(8), Esp(7), Esp(6)],

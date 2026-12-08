@@ -35,6 +35,11 @@ public static partial class McuGeheim
     static bool Schwach(string w) => w.Contains("token", StringComparison.OrdinalIgnoreCase);
     static bool WieSchluessel(string t) => t.Length >= 12 || t.Any(char.IsDigit);
 
+    /// <summary>Namen, hinter denen Paare aus WLAN-Name und Passwort stehen: <c>netze[] = {{"Netz", "Passwort"}}</c>.</summary>
+    [GeneratedRegex(@"netz(?!teil|spannung|frequenz|strom|plan)|wlan|wi_?fi|network|hotspot|access_?point|credential|zugang|ssid|^ap(?:s|_?list)", Opt, 2000)] private static partial Regex Netzliste();
+    [GeneratedRegex(@"men(?:u|ü)|text|tit(?:el|le)|label|stat(?:us|e)|meldung|message|hilfe|help|seite|page|sprach|lang|befehl|command|cmd|event|err(?:or)?|fehler|mod(?:e|us)|topic|thema|farbe|color|icon|symbol|taste|button", Opt, 2000)] private static partial Regex Anzeige();
+    static bool WieNetze(string w) => w.Length is > 0 and <= 200 && Netzliste().IsMatch(w) && !Anzeige().IsMatch(w);
+
     // ---------------- Zerlegen ----------------
 
     enum A { Wort, Text, Kommentar, Zahl, Sonst }
@@ -173,6 +178,64 @@ public static partial class McuGeheim
             return W(i - 1) == ":" && W(i - 2) == ")" && Zurueck(i - 2) is > 0 and var a && W(a - 2) is "" or ";" or "}" or "{" or "::" or "explicit" or ":" or "constexpr" or "inline";
         }
 
+        // Strukturen mit ihren Feldern: struct Zugang { const char* name; const char* passwort; };
+        var felder = new Dictionary<string, List<string>>(StringComparer.Ordinal); var felderBei = new Dictionary<int, List<string>>(); // Name bzw. schließende Klammer → Feldnamen
+        for (var i = 0; i < t.Count; i++)
+        {
+            if (W(i) is not ("struct" or "class")) continue; var auf = i + 1; while (auf - i < 8 && auf < t.Count && W(auf) is not ("{" or ";" or "(" or "=" or "[")) auf++;
+            if (W(auf) != "{") continue;
+            var l = new List<string>(); var wort = ""; var fertig = false; var methode = false; int tief = 1, spitz = 0, j = auf + 1;
+            for (; j < t.Count && j - auf < Weit; j++)
+            {
+                var w = W(j); if (w is "}" or ")" or "]") { if (--tief == 0) break; if (tief == 1 && w == "}" && methode) (wort, fertig, methode) = ("", false, false); continue; }
+                if (tief == 1)
+                {
+                    if (w == "<") spitz++; else if (w == ">") spitz = Math.Max(0, spitz - 1);
+                    else if (spitz > 0) continue;
+                    else if (w == ":" && wort is "public" or "private" or "protected") wort = "";
+                    else if (w == "(") { if (!fertig) methode = fertig = true; }
+                    else if (w is ";" or "," or "=" or "[" or "{" or ":") { if (!fertig && wort.Length > 0) l.Add(wort); fertig = true; if (w is ";" || w == "," && !methode) (wort, fertig, methode) = ("", false, false); }
+                    else if (t[j].Art == A.Wort && !fertig) wort = w;
+                }
+                if (w is "{" or "(" or "[") tief++;
+            }
+            if (tief != 0 || l.Count == 0) continue;
+            felderBei[j] = l; if (auf > i + 1 && t[i + 1].Art == A.Wort) felder[W(i + 1)] = l; if (W(i - 1) == "typedef" && j + 1 < t.Count && t[j + 1].Art == A.Wort) felder[W(j + 1)] = l;
+        }
+        (string Name, List<string>? Felder) Typ(int i) // Typ vor dem Variablennamen an Stelle i
+        {
+            var j = i - 1; while (j >= 0 && i - j < 6 && W(j) is "*" or "&" or "const") j--;
+            if (W(j) == "}") return ("", felderBei.GetValueOrDefault(j));
+            if (W(j) == ">") for (var k = j - 1; k >= 0 && j - k < 10 && W(k) != ";"; k--) if (felder.TryGetValue(W(k), out var f)) return (W(k), f);
+            return j >= 0 && t[j].Art == A.Wort ? (W(j), felder.GetValueOrDefault(W(j))) : ("", null);
+        }
+        void Eintrag(int auf, List<string>? f, bool netz) // {"Netz", "Passwort"}; auf = Klammer
+        {
+            var a = Argumente(auf); bool Nur(int k) => k < a.Count && IstText(a[k].Von) && a[k].Texte.Count == 1;
+            string? Feld(string x) => Rolle(x) ?? (x.ToLowerInvariant() is "name" or "netz" or "netzname" or "network" && f!.Any(y => Rolle(y) is Pass) ? Ssid : null);
+            if (f is not null && f.Any(x => Rolle(x) is not null))
+                for (var k = 0; k < a.Count; k++) { if (W(a[k].Von) != "." && Feld(f[k % f.Count]) is { } r) foreach (var x in a[k].Texte) if (!Schwach(f[k % f.Count]) || WieSchluessel(GruppeText(x))) Ersetzen(x, r); }
+            if (netz && Nur(0) && Nur(1)) { Ersetzen(a[0].Von, Ssid); Ersetzen(a[1].Von, Pass); }
+        }
+        void Liste(int i) // Name an Stelle i, dahinter [] = { … } oder { … }
+        {
+            var k = i + 1; var feld = false; while (k - i < 30 && Gleich(i, k) && (W(k) == "[" || Zusatz(k))) { if (W(k) == "[") { feld = true; while (Gleich(i, k) && W(k) != "]" && k - i < 30) k++; } k++; }
+            if (W(k) == "=") k++; if (k < t.Count && t[k].Art == A.Wort && W(k + 1) == "{") k++; if (W(k) != "{") return;
+            var (typ, f) = Typ(i); var geheim = f is not null && f.Any(x => Rolle(x) is not null); var netz = WieNetze(W(i)) && !Anzeige().IsMatch(typ) || WieNetze(typ) && !Anzeige().IsMatch(W(i)); if (!geheim && !netz) return;
+            var j = k + 1; var erste = true;
+            for (; j < t.Count && j - k < 4000; erste = false)
+            {
+                if (W(j) == ",") { j++; continue; }
+                if (t[j].Art == A.Wort && W(j + 1) is "{" or "(") j++;
+                if (W(j) is not ("{" or "(")) break;
+                var auf = j; if (W(auf + 1) == "{") auf++; Eintrag(auf, f, netz); // std::array hat eine Klammer mehr
+                if (auf > j) { j = auf; continue; }
+                var tief = 0; var e = j; for (; e < t.Count && e - j < Weit; e++) { if (W(e) is "{" or "(") tief++; else if (W(e) is "}" or ")" && --tief == 0) break; }
+                if (tief != 0) break; j = e + 1;
+            }
+            if ((erste || W(j) != "}") && (geheim || !feld && WieNetze(typ))) Eintrag(k, f, !feld && WieNetze(typ)); // eine einzelne Struktur oder Liste ohne innere Klammern
+        }
+
         for (var i = 0; i < t.Count; i++)
         {
             if (t[i].Zeile > 0 && W(i) == "#")
@@ -201,6 +264,8 @@ public static partial class McuGeheim
             if (W(i) == "]" && IstText(i - 1) && W(i - 2) == "[" && W(i + 1) is "=" or "+=" && Rolle(Inhalt(i - 1)) is not null) { Wert(i + 2, Inhalt(i - 1)); continue; } // doc["pass"] = "…"
             if (t[i].Art != A.Wort) continue;
             var wort = W(i); var rolle = Rolle(wort);
+            if (W(i + 1) is "[" or "=" or "{" || Zusatz(i + 1)) Liste(i);
+            else if (W(i + 1) == "." && W(i + 2) is "push_back" or "emplace_back" or "add" or "insert" && W(i + 3) == "(" && WieNetze(wort)) Eintrag(W(i + 4) == "{" ? i + 4 : i + 3, null, true);
             if (rolle is not null || AuthTeil().IsMatch(wort))
             {
                 var k = i + 1; while (Gleich(i, k) && (W(k) == "[" || Zusatz(k)) && k - i < 30) { if (W(k) == "[") { while (Gleich(i, k) && W(k) != "]" && k - i < 30) k++; } k++; }

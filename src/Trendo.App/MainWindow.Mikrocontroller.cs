@@ -90,11 +90,14 @@ public partial class MainWindow
         if (n > 0 && !editorLassen) { _mcDoc.Text = code; (_mcSync, _mcRoh) = (code, false); _progMsg[McuKey] = "Erkannte Zugangsdaten stehen nicht mehr im Sketch. Trag sie unter „Board“ ein, dort bleiben sie nur im Arbeitsspeicher."; }
     }
 
+    /// <summary>T-0824i: Was seit dem letzten Takt getippt wurde, gesäubert ins Dokument holen. Läuft vor jedem Sichern und Schließen, damit auch die letzte Sekunde bleibt.</summary>
+    void McSichern(ProgramDocument d) { if (_mcFor == d.Id && _mcDoc is { } t && t.TextLength <= Mcu.MaxCode) McUebernehmen(d, editorLassen: true); }
+
     void McTick(object? s, EventArgs e)
     {
         _mcTimer!.Stop();
         // Stehen Zugangsdaten im Text, kommt die gesäuberte Fassung ins Dokument; der Editor wird erst beim Verlassen, Speichern und vor jedem Befehl angepasst
-        if (ProgramActive(McuKey) is { } d && _mcFor == d.Id && _mcDoc is { } t && t.TextLength <= Mcu.MaxCode) McUebernehmen(d, editorLassen: true);
+        if (ProgramActive(McuKey) is { } d) McSichern(d);
     }
 
     // ---------------- Pins ----------------
@@ -476,6 +479,7 @@ public partial class MainWindow
 
     Control McCodeView(ProgramDocument d, McuProjekt p)
     {
+        if (_mcFor is { } vorher && vorher != d.Id && ProgramDocs(McuKey).FirstOrDefault(x => x.Id == vorher) is { } alt) McSichern(alt); // anderer Reiter
         if (_mcFor != d.Id || _mcDoc is null) { _mcDoc = new TextDocument(p.Code); _mcFor = d.Id; (_mcSync, _mcCode, _mcRoh) = (_mcDoc.Text, p.Code, false); }
         else if (_mcDoc.Text != p.Code && _mcDoc.Text == _mcSync && (!_mcRoh || p.Code != _mcCode)) { (_mcSync, _mcCode, _mcRoh) = (p.Code, p.Code, false); _mcDoc.Text = p.Code; } // Rückgängig, Board gewechselt oder neuer Sketch
         CodeDarkColors();

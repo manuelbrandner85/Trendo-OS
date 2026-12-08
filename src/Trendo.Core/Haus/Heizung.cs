@@ -231,7 +231,7 @@ public static class Heizung
     public static double Gradtag(double tagesmittel) => tagesmittel < 15 ? 20 - tagesmittel : 0;
 
     /// <summary>Gradtage aus „Jahr;Gradtage“, „Jahr;Monat;Gradtage“ oder Tagesmitteln („Datum;Tagesmittel“, auch DWD-Spalten MESS_DATUM und TMK). Nur vollständige Jahre werden übernommen.</summary>
-    public static (int Jahre, List<string> Hinweise) GradtageLesen(HzBuch b, string text)
+    public static (int Jahre, List<string> Hinweise) GradtageLesen(HzBuch b, string text, IDictionary<int, double>? offen = null)
     {
         var c = new HausCsv(text);
         int ij = c.Spalte("jahr", "year"), im = c.Spalte("monat", "month"), ig = c.Spalte("gradtage", "gradtagzahl", "hdd"), id = c.Spalte("datum", "date", "mess_datum"), it = c.Spalte("tagesmittel", "temperatur", "tmk", "temperature");
@@ -260,7 +260,14 @@ public static class Heizung
         {
             var soll = taeglich ? DateTime.IsLeapYear(jahr) ? 366 : 365 : im >= 0 ? 12 : 1; var summe = Math.Round(t.Values.Sum(), 1);
             if (t.Count != soll || summe <= 0) { hin.Add($"{jahr}: {t.Count} von {soll} Werten – nicht übernommen."); continue; }
-            b.Gradtage.RemoveAll(g => g.Jahr == jahr); b.Gradtage.Add(new() { Jahr = jahr, Wert = summe }); n++;
+            if (b.Gradtage.FirstOrDefault(g => g.Jahr == jahr) is { } da)
+            { // vorhandene Jahre nie still ersetzen
+                if (Math.Abs(da.Wert - summe) < 0.05) hin.Add($"{jahr} steht schon mit demselben Wert da.");
+                else if (offen is null) hin.Add($"{jahr} steht schon mit {HausZahl.Text(da.Wert)} da – nicht ersetzt.");
+                else offen[jahr] = summe;
+                continue;
+            }
+            b.Gradtage.Add(new() { Jahr = jahr, Wert = summe }); n++;
         }
         b.Gradtage = [.. b.Gradtage.OrderBy(g => g.Jahr)];
         return (n, hin);

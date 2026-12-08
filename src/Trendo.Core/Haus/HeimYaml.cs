@@ -68,14 +68,17 @@ public static class HeimYaml
         Vorab(text); YamlNode wurzel; var hin = new List<string>();
         try { var y = new YamlStream(); y.Load(new StringReader(text)); if (y.Documents.Count > 1) hin.Add($"Die Datei enthält {y.Documents.Count} YAML-Dokumente, gelesen wurde nur das erste."); wurzel = y.Documents.Count > 0 ? y.Documents[0].RootNode : throw new InvalidDataException("Die Datei ist leer."); }
         catch (YamlException e) { throw new InvalidDataException($"Das ist kein gültiges YAML (Zeile {e.Start.Line}).", e); }
-        if (wurzel is YamlMappingNode m && Hol(m, "automation") is { } inner) wurzel = inner;
+        catch (Exception e) when (Parserfehler(e)) { throw new InvalidDataException("Das ist kein gültiges YAML.", e); }
+        try { if (wurzel is YamlMappingNode m && Hol(m, "automation") is { } inner) wurzel = inner; }
+        catch (Fremd e) { throw new InvalidDataException($"Die Datei ist nicht eindeutig: {e.Message}. Trendo hat nichts übernommen.", e); }
         var l = wurzel switch { YamlSequenceNode s => s.Children.ToList(), YamlMappingNode e => [e], _ => throw new InvalidDataException("In der Datei stehen keine Abläufe.") };
         var n = 0; if (l.Count > MaxAblaeufe) hin.Add($"Die Datei enthält {HausZahl.Text(l.Count, 0)} Abläufe. Gelesen wurden die ersten {HausZahl.Text(MaxAblaeufe, 0)}, der Rest fehlt. Bitte die Datei teilen.");
         for (var i = 0; i < l.Count && i < MaxAblaeufe; i++)
         {
-            var name = l[i] is YamlMappingNode k && Hol(k, "alias") is YamlScalarNode a ? GeraeteRechte.Einzeilig(a.Value, 100) : $"Ablauf {i + 1}";
+            var name = $"Ablauf {i + 1}";
             try
             {
+                if (l[i] is YamlMappingNode k && Hol(k, "alias") is YamlScalarNode a) name = GeraeteRechte.Einzeilig(a.Value, 100);
                 var neu = Ablauf(l[i] as YamlMappingNode ?? throw new Fremd("unerwarteter Aufbau"), name);
                 if (b.Ablaeufe.Any(x => x.HaId.Length > 0 && x.HaId == neu.HaId || "trendo_" + x.Id == neu.HaId)) { hin.Add($"„{name}“ gibt es schon, übersprungen."); continue; }
                 if (neu.Wenn.Count + neu.Und.Count + neu.Dann.Count > 500) throw new Fremd("mehr als 500 Bausteine");
@@ -121,12 +124,15 @@ public static class HeimYaml
                 }
         }
         catch (YamlException e) { throw new InvalidDataException($"Das ist kein gültiges YAML (Zeile {e.Start.Line}).", e); }
+        catch (Exception e) when (Parserfehler(e)) { throw new InvalidDataException("Das ist kein gültiges YAML.", e); }
     }
+    /// <summary>Was der YAML-Leser bei kaputten Dateien außer YamlException noch wirft.</summary>
+    static bool Parserfehler(Exception e) => e is ArgumentException or InvalidOperationException or FormatException or OverflowException or IndexOutOfRangeException or KeyNotFoundException or NullReferenceException or InvalidCastException or NotSupportedException;
 
     static YamlNode? Hol(YamlMappingNode m, params string[] namen)
     {
         var l = m.Children.Where(k => k.Key is YamlScalarNode s && namen.Contains(s.Value)).ToList();
-        return l.Count > 1 ? throw new Fremd($"„{string.Join("“ und „", namen)}“ stehen doppelt") : l.FirstOrDefault().Value;
+        return l.Count > 1 ? throw new Fremd($"„{string.Join("“ und „", namen)}“ {(namen.Length == 1 ? "steht" : "stehen")} doppelt") : l.FirstOrDefault().Value;
     }
     /// <summary>Leerer Wert in YAML: nichts, null oder ~ ohne Anführungszeichen.</summary>
     static bool Leer(YamlNode? n) => n is YamlScalarNode { Style: ScalarStyle.Plain or ScalarStyle.Any, Value: null or "" or "~" or "null" or "Null" or "NULL" } s && (s.Tag.IsEmpty || !s.Tag.Value.StartsWith('!'));

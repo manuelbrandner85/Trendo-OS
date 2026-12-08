@@ -139,12 +139,16 @@ public static partial class Mcu
             if (l.Any(x => (x.K & Bus) == 0) || l.Select(x => x.K).Distinct().Count() > 1) r.Add(new(true, $"{id} ist doppelt belegt: {string.Join(" und ", l.Select(x => $"{x.T.Name} ({x.Rolle})"))}.", id, l[0].T.Id));
         foreach (var g in p.Teile.Where(t => t.Art == "i2c" && t.Adresse.Length > 0).GroupBy(t => t.Adresse.ToLowerInvariant()).Where(g => g.Count() > 1)) r.Add(new(true, $"Gleiche I2C-Adresse {g.Key}: {string.Join(" und ", g.Select(t => t.Name))}."));
         if (summe > b.SummeMa + 0.05) r.Add(new(true, $"Zusammen {summe.ToString("0.#", De)} mA. {b.SummeText}."));
-        if (ServoStoert(p)) foreach (var t in p.Teile.Where(t => t.Art == "led-dimmbar" && t.Pins.GetValueOrDefault("Signal") is "D9" or "D10")) r.Add(new(false, $"{t.Name}: Die Servo-Bibliothek schaltet PWM an D9 und D10 ab, dimmen geht dort nicht. Nimm D3, D5, D6 oder D11.", t.Pins["Signal"], t.Id));
+        if (ServoStoert(p)) foreach (var t in p.Teile.Where(t => t.Art == "led-dimmbar" && t.Pins.GetValueOrDefault("Signal") is "D9" or "D10")) r.Add(new(false, $"{t.Name}: Die Servo-Bibliothek schaltet PWM an D9 und D10 ab, dimmen geht dort nicht. Nimm {(TonStoert(p) ? "D5 oder D6" : "D3, D5, D6 oder D11")}.", t.Pins["Signal"], t.Id));
+        if (TonStoert(p)) foreach (var t in p.Teile.Where(t => t.Art == "led-dimmbar" && t.Pins.GetValueOrDefault("Signal") is "D3" or "D11")) r.Add(new(false, $"{t.Name}: tone() für den Summer stört PWM an D3 und D11, das Dimmen flackert oder setzt aus. Nimm {(ServoStoert(p) ? "D5 oder D6" : "D5, D6, D9 oder D10")}.", t.Pins["Signal"], t.Id));
         if (p.Wlan && !b.Wlan) r.Add(new(true, $"Das {b.Name} hat kein WLAN."));
         return [.. r.OrderByDescending(x => x.Fehler)];
     }
     /// <summary>Servo.h belegt auf ATmega328P-Boards Timer 1, damit fällt PWM an D9 und D10 aus, egal an welchem Pin der Servo hängt (Arduino-Doku „Servo“).</summary>
     static bool ServoStoert(McuProjekt p) => p.Board is "uno" or "nano" && p.Teile.Any(t => t.Art == "servo");
+    /// <summary>tone() belegt auf ATmega328P-Boards Timer 2 und stört damit PWM an D3 und D11 (Arduino-Doku „tone()“). Zählt auch, wenn tone() nur im Sketch steht.</summary>
+    static bool TonStoert(McuProjekt p) => p.Board is "uno" or "nano" && (p.Teile.Any(t => t.Art == "summer") || ToneAufruf().IsMatch(p.Code));
+    [System.Text.RegularExpressions.GeneratedRegex(@"\btone\s{0,5}\(")] private static partial System.Text.RegularExpressions.Regex ToneAufruf();
     static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
 
     /// <summary>Passenden freien Pin suchen: erst ohne Warnung, dann mit. Bus-Pins bleiben frei, solange es andere gibt. null = keiner frei.</summary>
@@ -154,7 +158,7 @@ public static partial class Mcu
         if ((k & Bus) != 0) return b.Pins.First(x => (x.Kann & k) != 0).Id;
         var weg = p.Teile.SelectMany(t => t.Pins.Values).ToHashSet();
         return b.Pins.Where(x => x.Sperre.Length == 0 && (x.Kann & k) == k && !weg.Contains(x.Id))
-            .OrderBy(x => (k & PinKann.Pwm) != 0 && x.Id is "D9" or "D10" && ServoStoert(p) ? 1 : 0).ThenBy(x => x.Warnung.Length > 0 ? 1 : 0).ThenBy(x => (x.Kann & Bus) != 0 ? 1 : 0).ThenBy(x => (k & PinKann.Analog) != 0 ? x.Adc2 ? 1 : 0 : (x.Kann & PinKann.Analog) != 0 && b.Volt > 4 ? 1 : 0).ThenBy(x => (k & PinKann.Pwm) == 0 && (x.Kann & PinKann.Pwm) != 0 ? 1 : 0)
+            .OrderBy(x => (k & PinKann.Pwm) != 0 && (x.Id is "D9" or "D10" && ServoStoert(p) || x.Id is "D3" or "D11" && TonStoert(p)) ? 1 : 0).ThenBy(x => (k & PinKann.Pwm) != 0 && p.Board is "uno" or "nano" && !ServoStoert(p) && x.Id is not ("D5" or "D6") ? 1 : 0 /* D5 und D6 dimmen auch noch, wenn später Servo oder Summer dazukommen */).ThenBy(x => x.Warnung.Length > 0 ? 1 : 0).ThenBy(x => (x.Kann & Bus) != 0 ? 1 : 0).ThenBy(x => (k & PinKann.Analog) != 0 ? x.Adc2 ? 1 : 0 : (x.Kann & PinKann.Analog) != 0 && b.Volt > 4 ? 1 : 0).ThenBy(x => (k & PinKann.Pwm) == 0 && (x.Kann & PinKann.Pwm) != 0 ? 1 : 0)
             .ThenBy(x => int.TryParse(x.Code, out var n) ? n : 100).FirstOrDefault()?.Id;
     }
 
