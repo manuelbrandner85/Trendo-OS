@@ -50,9 +50,14 @@ public sealed class ProgramDocument
     public string Id { get; private set; } = Guid.NewGuid().ToString("N")[..10];
     /// <summary>T-0730: Jeder Rückgängig-Schritt trägt eine fortlaufende Nummer (<see cref="_pushes"/>). Eine Marke merkt sich die Nummer statt der
     /// Stapelhöhe – die bleibt bei vollem Stapel (100) durch das Kürzen gleich, und Zurücksetzen bzw. Zusammenfassen träfe sonst nichts.</summary>
-    readonly Stack<(string Data, string Label, long Seq)> _undo = new(), _redo = new();
+    readonly Stack<(string Data, string Label, long Seq, long Von)> _undo = new(), _redo = new();
+    /// <summary>T-0825a: Woher der jetzige Inhalt stammt. Bearbeiten lässt die Nummer stehen; Inhalt aus einer Datei (Version, Sicherung, neu geladen) bekommt eine neue.
+    /// Rückgängig, Wiederholen und Zurücksetzen bringen die Nummer des jeweiligen Stands mit. Programme, die Code ausführen, hängen daran, ob sie einem Stand vertrauen.</summary>
+    public long Herkunft { get; private set; }
+    long _herkuenfte;
+    public long NeueHerkunft() => Herkunft = ++_herkuenfte;
     long _pushes;
-    void PushUndo(string data, string label) { _undo.Push((data, label, ++_pushes)); if (_undo.Count > MaxUndo) Trim(_undo); }
+    void PushUndo(string data, string label, long von) { _undo.Push((data, label, ++_pushes, von)); if (_undo.Count > MaxUndo) Trim(_undo); }
 
     /// <summary>T-0680: Fassung des Dateiformats, die dieses Programm schreibt und versteht. Neuere Dateien werden nicht geöffnet (sonst gingen beim Speichern Inhalte verloren).</summary>
     public const int FormatVersion = 1;
@@ -114,7 +119,7 @@ public sealed class ProgramDocument
         var before = Data.ToJsonString();
         change(Data);
         if (Data.ToJsonString() == before) return;
-        PushUndo(before, label);
+        PushUndo(before, label, Herkunft);
         _redo.Clear(); Dirty = true; Changed = DateTime.Now;
     }
 
@@ -142,21 +147,21 @@ public sealed class ProgramDocument
     public bool Undo()
     {
         if (_undo.Count == 0) return false;
-        var (data, label, seq) = _undo.Pop(); _redo.Push((Data.ToJsonString(), label, seq)); // T-0774: Nummer merken, damit Wiederholen den Schritt wiedererkennt
+        var (data, label, seq, von) = _undo.Pop(); _redo.Push((Data.ToJsonString(), label, seq, Herkunft)); Herkunft = von; // T-0774: Nummer merken, damit Wiederholen den Schritt wiedererkennt
         Data = JsonNode.Parse(data)!.AsObject(); Dirty = true; Changed = DateTime.Now; Restored?.Invoke(this); Stepped?.Invoke(this, (seq, seq, true)); return true;
     }
 
     public bool Redo()
     {
         if (_redo.Count == 0) return false;
-        var (data, label, old) = _redo.Pop(); PushUndo(Data.ToJsonString(), label); // neue Nummer: gilt als nach einer Marke hinzugekommen
+        var (data, label, old, von) = _redo.Pop(); PushUndo(Data.ToJsonString(), label, Herkunft); Herkunft = von; // neue Nummer: gilt als nach einer Marke hinzugekommen
         Data = JsonNode.Parse(data)!.AsObject(); Dirty = true; Changed = DateTime.Now; Restored?.Invoke(this); Stepped?.Invoke(this, (old, _pushes, false)); return true;
     }
 
     /// <summary>T-0315: Stand merken (Daten, Rückgängig-Tiefe, „geändert“) – für Vorschau-Läufe des Assistenten.</summary>
     /// <param name="Seq">T-0730: Nummer des letzten Rückgängig-Schritts beim Merken – alles mit größerer Nummer kam danach hinzu.</param>
-    public readonly record struct Mark(string Data, int Undo, int Redo, bool Dirty, DateTime Changed, long Seq = 0);
-    public Mark Remember() => new(Data.ToJsonString(), _undo.Count, _redo.Count, Dirty, Changed, _pushes);
+    public readonly record struct Mark(string Data, int Undo, int Redo, bool Dirty, DateTime Changed, long Seq = 0, long Von = 0);
+    public Mark Remember() => new(Data.ToJsonString(), _undo.Count, _redo.Count, Dirty, Changed, _pushes, Herkunft);
 
     /// <summary>T-0730: Anzahl der Schritte oben auf dem Stapel, die nach der Marke hinzugekommen sind (auch bei vollem, gekürztem Stapel richtig).</summary>
     int SinceMark(Mark m) => _undo.TakeWhile(e => e.Seq > m.Seq).Count();
@@ -168,7 +173,7 @@ public sealed class ProgramDocument
     {
         for (var n = SinceMark(m); n > 0; n--) _undo.Pop();
         if (_redo.Count == 0 && m.Redo > 0) { } // Wiederholen-Liste ist durch Bearbeiten geleert – sie bleibt leer (wie nach jeder Änderung)
-        Data = JsonNode.Parse(m.Data)!.AsObject(); Dirty = m.Dirty; Changed = m.Changed; Restored?.Invoke(this);
+        Data = JsonNode.Parse(m.Data)!.AsObject(); Herkunft = m.Von; Dirty = m.Dirty; Changed = m.Changed; Restored?.Invoke(this);
     }
 
     /// <summary>T-0728: Alle Rückgängig-Schritte seit <paramref name="since"/> werden EIN Schritt mit <paramref name="label"/> (Stand davor = Stand beim Merken).
@@ -180,13 +185,13 @@ public sealed class ProgramDocument
         var n = SinceMark(since);
         if (n < 2) return false;
         var trimmed = _undo.Count == n && _undo.Last().Seq != since.Seq + 1; // unterste Einträge seit der Marke fehlen
-        (string Data, string Label, long Seq) first = default;
+        (string Data, string Label, long Seq, long Von) first = default;
         for (var i = 0; i < n; i++) first = _undo.Pop();
-        PushUndo(trimmed ? since.Data : first.Data, label);
+        PushUndo(trimmed ? since.Data : first.Data, label, trimmed ? since.Von : first.Von);
         return true;
     }
 
-    static void Trim(Stack<(string, string, long)> s) { var keep = s.Take(MaxUndo).Reverse().ToList(); s.Clear(); foreach (var x in keep) s.Push(x); }
+    static void Trim(Stack<(string, string, long, long)> s) { var keep = s.Take(MaxUndo).Reverse().ToList(); s.Clear(); foreach (var x in keep) s.Push(x); }
 
     // ---------- Werte bequem lesen/schreiben ----------
     public string Text(string key, string fallback = "") => Data[key]?.GetValueKind() == JsonValueKind.String ? Data[key]!.GetValue<string>() : fallback;
@@ -284,7 +289,7 @@ public sealed class ProgramDocument
     {
         var v = Load(versionFile, Studio);
         var json = v.Data.ToJsonString();
-        Edit("Version wiederherstellen", d => { d.Clear(); foreach (var kv in JsonNode.Parse(json)!.AsObject().ToList()) d[kv.Key] = kv.Value?.DeepClone(); });
+        Edit("Version wiederherstellen", d => { d.Clear(); foreach (var kv in JsonNode.Parse(json)!.AsObject().ToList()) d[kv.Key] = kv.Value?.DeepClone(); }); NeueHerkunft();
     }
 
     public static ProgramDocument Load(string path, string? expectStudio = null)
@@ -386,7 +391,7 @@ public sealed class ProgramDocument
     {
         var json = other.Data.ToJsonString();
         Edit(label, d => { d.Clear(); foreach (var kv in JsonNode.Parse(json)!.AsObject().ToList()) d[kv.Key] = kv.Value?.DeepClone(); });
-        Title = other.Title; Meta = other.Meta.DeepClone().AsObject();
+        NeueHerkunft(); Title = other.Title; Meta = other.Meta.DeepClone().AsObject();
     }
 
     /// <summary>T-0680: Fassung von der Platte neu laden (nach „von außen geändert“): Inhalt übernehmen, danach gilt das Dokument als gespeichert.</summary>

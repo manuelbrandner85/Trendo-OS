@@ -28,6 +28,35 @@ public sealed class Teil(string art, string name, string kurz, string typ, strin
     public string Wo => art == "argument" ? "<" + name + ">" : "--" + name;
 }
 
+/// <summary>Ist die Umgebungsvariable WERKZEUG_NUR_ORDNER gesetzt, sieht das Programm nur Dateien in diesem Ordner. Verknüpfungen, "..", volle Pfade und Gerätenamen gehen dann nicht.</summary>
+public static class Grenze
+{
+    public const string Name = "WERKZEUG_NUR_ORDNER";
+    static readonly string[] Geraete = ["con", "prn", "aux", "nul", "conin$", "conout$", "clock$"];
+
+    public static bool Leer(string p) => p.Trim(' ').Length == 0 || p.Any(char.IsControl);
+
+    public static string Pfad(string p, string? ordner)
+    {
+        if (string.IsNullOrEmpty(ordner)) return p;
+        var ziel = ordner;
+        foreach (var t in p.Split('/', '\\'))
+        {
+            if (t == ".") continue;
+            var n = t.Split('.')[0].TrimEnd(' ').ToLowerInvariant();
+            var geraet = Geraete.Contains(n) || (n.Length == 4 && n[..3] is "com" or "lpt" && "0123456789¹²³".Contains(n[3]));
+            if (t.Length == 0 || t.Contains(':') || t[^1] is '.' or ' ' || geraet) throw new UnauthorizedAccessException(p);
+            ziel = Path.Combine(ziel, t);
+            try
+            {
+                if ((File.GetAttributes(ziel) & FileAttributes.ReparsePoint) != 0) throw new UnauthorizedAccessException(p);
+            }
+            catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { continue; } // gibt es noch nicht
+        }
+        return ziel;
+    }
+}
+
 public sealed class Befehl(string name, string hilfe, Action<Lauf>? tun)
 {
     public string Name => name;
@@ -42,6 +71,8 @@ public sealed class Lauf(Stream aus, Stream fehler)
 {
     readonly Dictionary<string, List<string>> werte = new(StringComparer.Ordinal);
     public Func<string, string> Pfad = p => p;
+
+    string Ort(string p) => Grenze.Leer(p) ? throw new ArgumentException("leer") : Pfad(p);
 
     public void Werte(string name, List<string> liste) => werte[name] = liste;
     List<string> Liste(string name)
@@ -90,7 +121,7 @@ public sealed class Lauf(Stream aus, Stream fehler)
     {
         var p = Text(datei);
         byte[] b;
-        try { b = File.ReadAllBytes(Pfad(p)); }
+        try { b = File.ReadAllBytes(Ort(p)); }
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
         {
             if (!fehltOk) throw new Ende(1, $"Fehler: Die Datei gibt es nicht: {p}");
@@ -111,9 +142,10 @@ public sealed class Lauf(Stream aus, Stream fehler)
         var p = Text(datei);
         try
         {
-            var ziel = Pfad(p);
-            File.WriteAllBytes(ziel + ".neu", Encoding.UTF8.GetBytes(string.Concat(Liste(quelle).Select(z => z + "\n"))));
-            File.Move(ziel + ".neu", ziel, true);
+            var ziel = Ort(p);
+            var neu = Ort(p + ".neu");
+            File.WriteAllBytes(neu, Encoding.UTF8.GetBytes(string.Concat(Liste(quelle).Select(z => z + "\n"))));
+            File.Move(neu, ziel, true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { throw new Ende(1, $"Fehler: Die Datei lässt sich nicht schreiben: {p}"); }
     }
@@ -256,7 +288,7 @@ public static class Zahlen
 /// <summary>Liest den Aufruf, prüft alle Angaben, zeigt Hilfe und startet den Befehl.</summary>
 public sealed class Programm(string version, Befehl wurzel)
 {
-    public Func<string, string> Pfad = p => p;
+    public Func<string, string> Pfad = p => Grenze.Pfad(p, Environment.GetEnvironmentVariable(Grenze.Name));
     public Func<string, string?> Umgebung = Environment.GetEnvironmentVariable;
 
     public int Start(string[] args, Stream aus, Stream fehler)
@@ -385,8 +417,8 @@ public sealed class Programm(string version, Befehl wurzel)
         if (t.Typ is "datei" or "ordner")
         {
             bool da;
-            try { da = t.Typ == "datei" ? File.Exists(Pfad(wert)) : Directory.Exists(Pfad(wert)); }
-            catch (IOException) { da = false; }
+            try { da = !Grenze.Leer(wert) && (t.Typ == "datei" ? File.Exists(Pfad(wert)) : Directory.Exists(Pfad(wert))); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { da = false; }
             if (!da) throw Falsch(kette, $"{t.Wo}: {(t.Typ == "datei" ? "Die Datei" : "Den Ordner")} gibt es nicht: {wert}");
         }
         return wert;
@@ -394,6 +426,15 @@ public sealed class Programm(string version, Befehl wurzel)
 
     static string Bereich(Teil t) =>
         t.Min is { } a && t.Max is { } b ? $"{Zahlen.Form(a)} bis {Zahlen.Form(b)}" : t.Min is { } c ? $"mindestens {Zahlen.Form(c)}" : t.Max is { } d ? $"höchstens {Zahlen.Form(d)}" : "";
+
+    /// <summary>Hilfe zu einem Befehl, ohne etwas auszuführen.</summary>
+    public string Hilfetext(params string[] weg)
+    {
+        var kette = new List<Befehl> { wurzel };
+        foreach (var n in weg)
+            if (kette[^1].Unter.FirstOrDefault(b => b.Name == n) is { } u) kette.Add(u);
+        return Hilfe(kette);
+    }
 
     static string Hilfe(List<Befehl> kette)
     {

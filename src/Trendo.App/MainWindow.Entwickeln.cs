@@ -16,15 +16,18 @@ public partial class MainWindow
 {
     // ---------------- Fremde Projekte ----------------
 
-    EwVertrauen? _ewBuch; readonly ConditionalWeakTable<ProgramDocument, object> _ewEigen = [];
+    EwVertrauen? _ewBuch; readonly ConditionalWeakTable<ProgramDocument, HashSet<long>> _ewEigen = [];
     EwVertrauen EwBuch => _ewBuch ??= new(Path.Combine(_core.DataRoot, "entwickeln", "eigene-staende.txt"));
-    /// <summary>Ist das Projekt auf diesem PC entstanden oder von der Person freigegeben? Nur dann baut und startet Trendo es. Jeder gezeigte Stand eines eigenen Projekts wird gemerkt (nur Prüfsummen), damit es auch nach dem Schließen als eigenes gilt.</summary>
+    /// <summary>Ist das Projekt auf diesem PC entstanden oder von der Person freigegeben? Nur dann baut und startet Trendo es. Eigen ist, was über <see cref="ProgramNew"/> entstand. Alles aus einer Datei (geöffnet, Version, Sicherung, neu geladen, abgekoppelt) gilt als fremd,
+    /// bis sein Stand bekannt ist oder die Person zustimmt. Jeder gezeigte Stand eines eigenen Projekts wird gemerkt (nur Prüfsummen), damit es auch nach dem Schließen als eigenes gilt.</summary>
     public bool EwVertraut(ProgramDocument d)
     {
-        var s = EwVertrauen.Stand(d.Studio, d.Data); if (d.Path is not null && !_ewEigen.TryGetValue(d, out _) && !EwBuch.Kennt(s)) return false; _ewEigen.GetValue(d, _ => new()); EwBuch.Merken(s); return true;
+        var s = EwVertrauen.Stand(d.Studio, d.Data); if (!(_ewEigen.TryGetValue(d, out var h) && h.Contains(d.Herkunft))) { if (!EwBuch.Kennt(s)) return false; EwNeu(d); } EwBuch.Merken(s); return true;
     }
+    /// <summary>Ab hier ist der Inhalt eigen. Die neue Herkunft sorgt dafür, dass Rückgängig keinen früheren fremden Stand mitnimmt.</summary>
+    void EwNeu(ProgramDocument d) => _ewEigen.GetValue(d, _ => []).Add(d.NeueHerkunft());
     void EwPruefeVertrauen(ProgramDocument d) { if (!EwVertraut(d)) throw new InvalidOperationException("Dieses Projekt kommt nicht von diesem PC. Trendo baut und startet es erst, wenn du oben „Projekt vertrauen“ wählst."); }
-    void EwVertrauenGeben(ProgramDocument d, string key) { if (NurPersonSperre(key, "Projekt vertrauen")) return; _ewEigen.GetValue(d, _ => new()); EwVertraut(d); _progMsg[key] = "Trendo baut und startet dieses Projekt jetzt."; }
+    void EwVertrauenGeben(ProgramDocument d, string key) { if (NurPersonSperre(key, "Projekt vertrauen")) return; EwNeu(d); EwVertraut(d); _progMsg[key] = "Trendo baut und startet dieses Projekt jetzt."; }
     Control? EwFremd(ProgramDocument d, string key, string pre, string wo) => EwVertraut(d) ? null : GeldKarte(BgS(HausZeile("Dieses Projekt kommt nicht von diesem PC", K4Warn, pre + "-fremd", true),
         P($"Beim Bauen und Starten läuft Code aus dieser Datei auf deinem PC. Sieh ihn dir zuerst {wo} an. Vertrau nur Projekten, deren Absender du kennst.", null, Schrift.Text), BgR(GeldKnopf(pre + "-b-vertrauen", "Projekt vertrauen", () => ProgramRun(key, () => EwVertrauenGeben(d, key))))));
     ProgramCmd EwVertrauenCmd(string key, string pre) => new(pre + "-vertrauen", "Projekt vertrauen", d => EwVertrauenGeben(d, key), Level: 1, Tip: "Erlaubt Bauen und Starten eines Projekts von einem anderen PC") { NurPerson = true };

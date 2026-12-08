@@ -133,7 +133,7 @@ public static partial class Konsolenbuch
             foreach (var t in x.Teile) if (Lang(t.Id, t.Name, t.Kurz, t.Hilfe, t.Vorgabe, t.Umgebung) || t.Werte is null || t.Werte.Count > 100 || Lang([.. t.Werte]) || Arten.All(a => a.Id != t.Art) || Typen.All(a => a.Id != t.Typ) || !(Math.Abs(t.Min ?? 0) < 1e15 && Math.Abs(t.Max ?? 0) < 1e15)) return $"Eine Angabe von „{x.Name}“ ist ungültig.";
             foreach (var s in x.Schritte) if (Lang(s.Ziel, s.A, s.B, s.Wenn, s.WennName, s.WennWert) || Bausteine.All(a => a.Id != s.Art) || Vergleiche.All(a => a.Id != s.Wenn)) return $"Ein Baustein von „{x.Name}“ ist ungültig.";
         }
-        foreach (var f in b.Faelle) if (Lang(f.Id, f.Name, f.Aufrufe) || f.Ausgabe is null || f.Fehler is null || f.Ausgabe.Length > 100_000 || f.Fehler.Length > 100_000 || f.Dateien is null || f.Dateien.Count > 20 || f.Dateien.Any(d => Lang(d.Name) || d.Inhalt is null || d.Inhalt.Length > 100_000)) return $"Der Testfall „{f.Name}“ ist ungültig.";
+        foreach (var f in b.Faelle) if (Lang(f.Id, f.Name, f.Aufrufe) || f.Ausgabe is null || f.Fehler is null || f.Ausgabe.Length > 100_000 || f.Fehler.Length > 100_000 || f.Dateien is null || f.Dateien.Count > 20 || f.Dateien.Any(d => d is null || Lang(d.Name) || d.Inhalt is null || d.Inhalt.Length > 100_000)) return $"Der Testfall „{f.Name}“ ist ungültig."; else foreach (var d in f.Dateien) try { EwDateien.Unter("x", d.Name); if (d.Name != d.Name.Trim()) return $"Der Testfall „{f.Name}“ hat einen ungültigen Dateinamen."; } catch (InvalidDataException) { return $"Der Testfall „{f.Name}“ will eine Datei außerhalb seines Ordners anlegen oder hat einen ungültigen Dateinamen."; }
         return null;
     }
 
@@ -153,6 +153,7 @@ public static partial class Konsolenbuch
             foreach (var t in x.Teile)
             {
                 void T(string s, bool hart = true) => B(s, t.Id, hart: hart); var n = t.Art == "argument" ? $"<{t.Name}>" : "--" + t.Name; if (!NameOk(t.Name) || t.Name is "nr" or "zeile") { T($"Der Name „{t.Name}“ geht nicht. Nimm Kleinbuchstaben, Ziffern und Bindestrich („nr“ und „zeile“ sind vergeben)."); continue; }
+                if (t.Name is "help" or "version") T($"„{t.Name}“ hat jedes Programm schon selbst. Nimm einen anderen Namen."); if (t.Umgebung == Grenze.Name) T($"{n}: Die Umgebungsvariable {Grenze.Name} ist vergeben.");
                 if (namen.Count(y => y.Name == t.Name) > 1) T($"{n} gibt es in diesem Befehl oder darüber schon."); if (t.Kurz.Length > 0 && (t.Kurz.Length != 1 || !char.IsAsciiLetter(t.Kurz[0]))) T($"{n}: Der Kurzname ist genau ein Buchstabe."); if (t.Kurz.Length > 0 && namen.Count(y => y.Kurz == t.Kurz) > 1) T($"{n}: Der Kurzname -{t.Kurz} ist schon vergeben."); if (t.Art == "argument" && t.Kurz.Length > 0) T($"{n}: Angaben ohne Namen haben keinen Kurznamen.");
                 if (t.Art == "argument") { if (viele) T($"{n}: Nach einer Angabe, die mehrfach vorkommen darf, kann keine weitere stehen."); if (t.Pflicht && weg) T($"{n}: Pflichtangaben stehen vor den freiwilligen."); weg |= !t.Pflicht; viele |= t.Mehrfach; }
                 if (t.Typ == "geheim" && (t.Art != "option" || !Umgebungen().IsMatch(t.Umgebung))) T($"{n}: Geheimes kommt nur aus einer Umgebungsvariable, zum Beispiel MEIN_SCHLUESSEL."); if (t.Typ == "geheim" && t.Vorgabe.Length > 0) T($"{n}: Für Geheimes gibt es keine Vorgabe."); if (t.Umgebung.Length > 0 && !Umgebungen().IsMatch(t.Umgebung)) T($"{n}: Eine Umgebungsvariable besteht aus Großbuchstaben, Ziffern und Unterstrich.");
@@ -187,6 +188,8 @@ public static partial class Konsolenbuch
         }
         return new(b.Version, Eins(b.Befehle[0], true));
     }
+    /// <summary>Der Hilfetext eines Befehls. Führt nichts aus und fasst keine Datei an.</summary>
+    public static string Hilfetext(KbBuch b, KbBefehl x) => Bauen(b).Hilfetext([.. Kette(b, x).Skip(1).Select(y => y.Name)]);
     static void Tun(Lauf l, List<KbSchritt> schritte)
     {
         foreach (var s in schritte)
@@ -206,15 +209,16 @@ public static partial class Konsolenbuch
     /// <summary>Sofort-Probe in Trendo: Dateien liest und schreibt sie nur im Probeordner, Umgebungsvariablen des PCs sieht sie nicht.</summary>
     public static Probe Sofort(KbBuch b, string[] args, string ordner)
     {
-        Bereit(b); var p = Bauen(b); p.Umgebung = _ => null; var wurzel = Path.TrimEndingDirectorySeparator(Path.GetFullPath(ordner)) + Path.DirectorySeparatorChar; var draussen = false; Exception Weg() { draussen = true; return new UnauthorizedAccessException(); }
-        p.Pfad = f => { if (f.Length == 0) throw new ArgumentException("leer"); if (f.Contains(':')) throw Weg(); var v = Path.GetFullPath(Path.Combine(wurzel, f)); return (v + Path.DirectorySeparatorChar).StartsWith(wurzel, StringComparison.OrdinalIgnoreCase) && !EwText.Geraetename(Path.GetFileName(v)) ? v : throw Weg(); };
-        using var aus = new MemoryStream(); using var err = new MemoryStream(); int c; try { c = p.Start([.. args.Select(EwText.Heil)], aus, err); } catch (Exception e) when (e is UnauthorizedAccessException or ArgumentException) { err.Write("Die Sofort-Probe sieht nur Dateien im Probeordner.\n"u8); c = 2; }
+        Bereit(b); var p = Bauen(b); p.Umgebung = _ => null; var wurzel = Path.TrimEndingDirectorySeparator(Path.GetFullPath(ordner)) + Path.DirectorySeparatorChar; var draussen = false;
+        // Dieselbe Grenze wie im gestarteten Programm. Jede Ausnahme dabei zählt als „draußen“.
+        p.Pfad = f => { try { return Grenze.Pfad(f, wurzel); } catch (Exception e) { draussen = true; throw new UnauthorizedAccessException("draußen", e); } };
+        using var aus = new MemoryStream(); using var err = new MemoryStream(); var c = p.Start([.. args.Select(EwText.Heil)], aus, err); if (draussen) err.Write("Die Sofort-Probe sieht nur Dateien im Probeordner.\n"u8);
         return new(c, Encoding.UTF8.GetString(aus.ToArray()), Encoding.UTF8.GetString(err.ToArray()), "Sofort-Probe", false, draussen);
     }
 
     /// <summary>Zeilen eines Testfalls als Aufrufe. Der Programmname am Anfang darf fehlen.</summary>
-    public static List<string[]> Aufrufe(KbBuch b, string text) => [.. text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(z => { var w = EwText.Woerter(z); return w.Length > 0 && w[0] == b.Name ? w[1..] : w; })];
-    public static void FallOrdner(KbFall f, string ordner) { Directory.CreateDirectory(ordner); foreach (var d in f.Dateien) { var z = EwDateien.Unter(ordner, d.Name.Trim()); Directory.CreateDirectory(Path.GetDirectoryName(z)!); File.WriteAllText(z, d.Inhalt, new UTF8Encoding(false)); } }
+    public static List<string[]> Aufrufe(KbBuch b, string text) => [.. EwText.Heil(text).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(z => { var w = EwText.Woerter(z); return w.Length > 0 && w[0] == b.Name ? w[1..] : w; })];
+    public static void FallOrdner(KbFall f, string ordner) { Directory.CreateDirectory(ordner); foreach (var d in f.Dateien) { var z = EwDateien.Unter(ordner, d.Name); Directory.CreateDirectory(Path.GetDirectoryName(z)!); File.WriteAllText(z, d.Inhalt, new UTF8Encoding(false)); } }
     /// <summary>Führt alle Aufrufe eines Falls nacheinander aus. Die Ausgaben zählen zusammen, der Exitcode ist der letzte.</summary>
     public static async Task<Probe> FallLauf(KbBuch b, KbFall f, string ordner, Func<string[], string, Task<Probe>> lauf)
     {

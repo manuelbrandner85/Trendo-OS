@@ -61,7 +61,7 @@ public static partial class Konsolenbuch
     }
     public static void Erwarten(KbBuch b, KbFall f)
     {
-        var o = Directory.CreateTempSubdirectory("trendo-konsole-"); try { var p = FallLauf(b, f, o.FullName, (w, x) => Task.FromResult(Sofort(b, w, x))).GetAwaiter().GetResult(); (f.Exit, f.Ausgabe, f.Fehler) = (p.Exit, p.Ausgabe, p.Fehler); } finally { o.Delete(true); }
+        var o = Directory.CreateTempSubdirectory("trendo-konsole-"); try { var p = FallLauf(b, f, o.FullName, (w, x) => Task.FromResult(Sofort(b, w, x))).GetAwaiter().GetResult(); if (p.Draussen) throw new InvalidOperationException("Der Aufruf will Dateien außerhalb des Übungsordners. Das geht nicht als Testfall."); (f.Exit, f.Ausgabe, f.Fehler) = (p.Exit, p.Ausgabe, p.Fehler); } finally { o.Delete(true); }
     }
 }
 
@@ -100,9 +100,10 @@ public static class KonsolenBau
     }
     static string Kurz(string t) => t.Length > 1500 ? t[..1500] + " …" : t;
 
-    public static async Task<Konsolenbuch.Probe> Starten(Fertig f, string[] args, string ordner, TimeSpan zeit, CancellationToken ct, string sprache = "", KbBuch? b = null)
+    /// <param name="grenze">Das gestartete Programm sieht nur Dateien in <paramref name="ordner"/>. Das setzt seine eigene Laufzeit bei jedem Dateizugriff durch, auch gegen Verknüpfungen.</param>
+    public static async Task<Konsolenbuch.Probe> Starten(Fertig f, string[] args, string ordner, TimeSpan zeit, CancellationToken ct, string sprache = "", KbBuch? b = null, bool grenze = false)
     {
         // Umgebungsvariablen des Programms (zum Beispiel ein Zugangsschlüssel) sind im Probelauf leer
-        var r = await EwProzess.Lauf(f.Exe, [.. f.Vor, .. args], ordner, zeit, ct, b?.Befehle.SelectMany(x => x.Teile).Where(t => t.Umgebung.Length > 0).Select(t => t.Umgebung).Distinct().ToDictionary(n => n, _ => (string?)null)).ConfigureAwait(false); return new(r.Exit, r.Aus, r.Fehler, Konsolenbuch.Sprachen.FirstOrDefault(s => s.Id == sprache).Name ?? "Gebautes Programm", r.ZeitUm);
+        var u = (b?.Befehle ?? []).SelectMany(x => x.Teile).Where(t => t.Umgebung.Length > 0).Select(t => t.Umgebung).Distinct().ToDictionary(n => n, _ => (string?)null); u[Laufzeit.Grenze.Name] = grenze ? Path.GetFullPath(ordner) : null; var r = await EwProzess.Lauf(f.Exe, [.. f.Vor, .. args], ordner, zeit, ct, u).ConfigureAwait(false); return new(r.Exit, r.Aus, r.Fehler, Konsolenbuch.Sprachen.FirstOrDefault(s => s.Id == sprache).Name ?? "Gebautes Programm", r.ZeitUm);
     }
 }

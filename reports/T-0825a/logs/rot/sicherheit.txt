@@ -1,0 +1,55 @@
+  Fehler T-0825a Sicherheit: NUL und Steuerzeichen im Aufruf werden abgelehnt, beim Zerlegen und beim Starten [125 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.ArgumentException)
+  Fehler T-0825a Sicherheit: Ein Testfall mit Dateinamen außerhalb des Ordners wird schon beim Einlesen abgewiesen und ergibt in keiner Sprache ein Projekt(sprache: "python") [78 ms]
+  Fehlermeldung:
+   Assert.ThrowsAny() Failure: No exception was thrown
+Expected: typeof(System.Exception)
+  Fehler T-0825a Sicherheit: Ein Testfall mit Dateinamen außerhalb des Ordners wird schon beim Einlesen abgewiesen und ergibt in keiner Sprache ein Projekt(sprache: "csharp") [17 ms]
+  Fehlermeldung:
+   Assert.ThrowsAny() Failure: No exception was thrown
+Expected: typeof(System.Exception)
+  Fehler T-0825a Sicherheit: Ein Testfall mit Dateinamen außerhalb des Ordners wird schon beim Einlesen abgewiesen und ergibt in keiner Sprache ein Projekt(sprache: "rust") [14 ms]
+  Fehlermeldung:
+   Assert.ThrowsAny() Failure: No exception was thrown
+Expected: typeof(System.Exception)
+  Fehler T-0825a Sicherheit: Freitext in der Projektdatei wird beim Bauen nicht ausgewertet, er steht wörtlich im Programm [4 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "$([System.IO.File]::ReadAllText('C:/…"···
+Actual:   "STRENG-GEHEIM <Benutzername> A Program.cs;Werkzeug"···
+           ↑ (pos 0)
+  Fehler T-0825a Sicherheit: Ein leerer Dateiname ist in jeder Sprache ein Fehler, genau wie in der Sofort-Probe(sprache: "csharp") [4 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (1, "", "Keine Notiz gefunden.\n")
+Actual:   Tuple (1, "", "Fehler: Die Datei lässt sich nicht lesen:   \n")
+  Fehler T-0825a Sicherheit: Ein leerer Dateiname ist in jeder Sprache ein Fehler, genau wie in der Sofort-Probe(sprache: "python") [268 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (1, "", "Fehler: Die Datei lässt sich nicht lesen: \n")
+Actual:   Tuple (3, "", "Keine Notiz gefunden.\n")
+  Fehler T-0825a Sicherheit: Ein leerer Dateiname ist in jeder Sprache ein Fehler, genau wie in der Sofort-Probe(sprache: "rust") [3 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (1, "", "Fehler: Die Datei lässt sich nicht lesen: \n")
+Actual:   Tuple (3, "", "Keine Notiz gefunden.\n")
+  Fehler T-0825a Sicherheit: „help“ und „version“ lassen sich nicht als Angabe vergeben [17 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: []
+  Fehler T-0825a Sicherheit: Ein vervollständigter Wert bleibt in PowerShell ein einziges Wort, auch mit ‘ ’ ‚ ‛ und ' [834 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Collections differ
+                                                                   ↓ (pos 1)
+Expected: ArraySelectIterator<string, string> ["1|0|a'; $x=1; 'b", "1|0|a‘; $x=1; ‘b", "1|0|a’; $x=1; ’b", "1|0|a‚; $x=1; ‚b", "1|0|a‛; $x=1; ‛b"]
+Actual:   ArrayWhereIterator<string>          ["1|0|a'; $x=1; 'b"]
+  Fehler T-0825a Sicherheit: Der gespeicherte Aufruf gehört zum Fingerabdruck, reine Ansichtsfelder nicht [22 ms]
+  Fehlermeldung:
+   Assert.NotEqual() Failure: Strings are equal
+Expected: Not "0ea3ecbbf0008602e5ef3a7871ae4221cebe8217d6ab723aa7"···
+Actual:       "0ea3ecbbf0008602e5ef3a7871ae4221cebe8217d6ab723aa7"···
+
+Fehler!      : Fehler:    11, erfolgreich:     0, übersprungen:     0, gesamt:    11, Dauer: 13 s - Trendo.Core.Tests.dll (net10.0)

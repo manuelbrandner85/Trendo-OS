@@ -34,6 +34,8 @@ public static class EwText
     /// <summary>Zeichenkette für GDScript und plugin.cfg von Godot.</summary>
     public static string Godot(string t) => Maske(t, U4);
     public static string Xml(string t) => System.Security.SecurityElement.Escape(new string([.. Heil(t).Where(c => c is '\n' or '\t' || !char.IsControl(c) && c is not ('\ufffe' or '\uffff'))]));
+    /// <summary>Text in einer Projektdatei für MSBuild (csproj, props). Dort leiten $ @ % Ausdrücke ein, die beim Bauen ausgeführt werden. Prozentzeichen machen daraus wieder Text.</summary>
+    public static string MsBuild(string t) => Xml(string.Concat(t.Select(c => "%$@();*?'".Contains(c) ? "%" + ((int)c).ToString("X2", CultureInfo.InvariantCulture) : c.ToString())));
     /// <summary>Text für Markdown: eine Zeile, ohne Formatierung und ohne HTML.</summary>
     public static string Markdown(string t) => Regex.Replace(Heil(t).ReplaceLineEndings(" "), @"[\\`*_{}\[\]<>#|~!]", m => "\\" + m.Value);
     public static string PowerShell(string t) => "'" + Regex.Replace(Heil(t).ReplaceLineEndings(" "), "['‘’‚‛]", m => m.Value + m.Value) + "'";
@@ -56,7 +58,7 @@ public static class EwText
     /// <summary>Teilt eine eingegebene Zeile in Wörter. "…" und '…' halten Wörter zusammen, \" steht für ein Anführungszeichen. Es läuft nie eine Shell mit.</summary>
     public static string[] Woerter(string zeile)
     {
-        var l = new List<string>(); var s = new StringBuilder(); var offen = '\0'; var da = false;
+        if (zeile.Any(c => char.IsControl(c) && c is not ('\t' or '\r' or '\n'))) throw new ArgumentException("Im Aufruf steht ein unsichtbares Steuerzeichen. Schreib ihn neu."); var l = new List<string>(); var s = new StringBuilder(); var offen = '\0'; var da = false;
         for (var i = 0; i < zeile.Length; i++)
         {
             var c = zeile[i];
@@ -81,7 +83,8 @@ public static class EwProzess
     public static async Task<Ergebnis> Lauf(string exe, IEnumerable<string> args, string ordner, TimeSpan zeit, CancellationToken ct, IReadOnlyDictionary<string, string?>? umgebung = null, int maxZeichen = 400_000, bool fenster = false, Action<int>? gestartet = null)
     {
         var psi = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = !fenster, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = ordner, StandardOutputEncoding = new UTF8Encoding(false), StandardErrorEncoding = new UTF8Encoding(false) };
-        foreach (var a in args) psi.ArgumentList.Add(a);
+        // NUL beendet einen Text für Windows: Das gestartete Programm sähe etwas anderes, als vorher geprüft wurde
+        foreach (var a in args) psi.ArgumentList.Add(a.Any(c => char.IsControl(c) && c is not ('\t' or '\r' or '\n')) ? throw new ArgumentException("Im Aufruf steht ein unsichtbares Steuerzeichen. Nichts gestartet.") : a);
         foreach (var (k, v) in umgebung ?? new Dictionary<string, string?>()) if (v is null) psi.Environment.Remove(k); else psi.Environment[k] = v;
         var uhr = Stopwatch.StartNew(); using var job = new ProcessJob(); Process p;
         try { p = Process.Start(psi) ?? throw new InvalidOperationException("Das Programm ließ sich nicht starten."); }
@@ -120,6 +123,15 @@ public static class EwDateien
         if (rel.Length is 0 or > 200 || rel.Contains('\\') || rel.Contains(':') || rel.Split('/').Any(t => t.Length == 0 || t is "." or ".." || t.EndsWith(' ') || t.EndsWith('.') || EwText.Geraetename(t) || t.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)) throw new InvalidDataException($"„{rel}“ ist kein gültiger Dateiname im Projekt.");
         return Path.Combine(ordner, rel.Replace('/', Path.DirectorySeparatorChar));
     }
+    /// <summary>Alle Dateien eines Ordners. Verknüpfungen und zu viele Dateien sind ein Fehler, nie ein stilles Weglassen.</summary>
+    public static List<string> Liste(string ordner, int max)
+    {
+        var l = new List<string>(); var offen = new Stack<string>([ordner]); while (offen.TryPop(out var o)) foreach (var e in new DirectoryInfo(o).EnumerateFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false }))
+        {
+            if (e.Attributes.HasFlag(FileAttributes.ReparsePoint)) throw new InvalidOperationException($"„{e.Name}“ ist eine Verknüpfung. Damit arbeitet Trendo hier nicht."); if (e is DirectoryInfo) offen.Push(e.FullName); else l.Add(e.FullName); if (l.Count > max || offen.Count > 10_000) throw new InvalidOperationException($"Im Übungsordner liegen mehr als {max} Dateien. Leer ihn zuerst.");
+        }
+        return l;
+    }
     public static void Ordner(string ordner, IReadOnlyDictionary<string, string> dateien) { foreach (var (n, t) in dateien) { var f = Unter(ordner, n); Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllText(f, t, new UTF8Encoding(false)); } }
     public static byte[] Zip(IEnumerable<(string Name, byte[] Inhalt)> dateien, string wurzel = "")
     {
@@ -133,10 +145,11 @@ public static class EwDateien
 public sealed class EwVertrauen(string datei)
 {
     const int Max = 20_000; readonly Lock _schloss = new(); HashSet<string>? _da;
-    /// <summary>Was die Ansicht betrifft (Auswahl, Reiter), zählt nicht.</summary>
+    /// <summary>Nur diese Felder zählen nicht: Sie wählen aus, was zu sehen ist, und ändern nichts an dem, was gebaut oder gestartet wird.</summary>
+    static readonly HashSet<string> NurAnsicht = ["ansicht", "aktivBefehl", "aktivTeil", "aktivSchritt", "aktivFall", "aktivDatei"];
     public static string Stand(string studio, JsonObject d)
     {
-        var o = new JsonObject(); foreach (var (k, v) in d.OrderBy(x => x.Key, StringComparer.Ordinal)) if (k != "ansicht" && !k.StartsWith("aktiv", StringComparison.Ordinal)) o[k] = v?.DeepClone();
+        var o = new JsonObject(); foreach (var (k, v) in d.OrderBy(x => x.Key, StringComparer.Ordinal)) if (!NurAnsicht.Contains(k)) o[k] = v?.DeepClone();
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(studio + "\n" + o.ToJsonString())));
     }
     HashSet<string> Da { get { if (_da is null) { _da = []; try { if (File.Exists(datei)) foreach (var z in File.ReadLines(datei).Where(z => z.Length == 64).TakeLast(Max)) _da.Add(z); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* unlesbar: lieber einmal mehr fragen */ } } return _da; } }

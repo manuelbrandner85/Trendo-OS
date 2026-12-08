@@ -77,17 +77,18 @@ public partial class MainWindow
         KbZeige(d, "probe"); var b = KbBuchVon(d); var p = Konsolenbuch.Sofort(b, KbArgs(b), EwOrdner(d)); _kbProbe[d.Id] = new(KbStempel(b) + b.AktivAufruf, [p]); _progMsg[KonsoleKey] = KbSatz(p);
     }
     static string KbSatz(Konsolenbuch.Probe p) => p.ZeitUm ? $"{p.Womit}: nach {KbZeit.TotalSeconds:0} Sekunden beendet." : $"{p.Womit}: Exitcode {p.Exit}{(p.Exit == 0 ? ", alles gut." : p.Fehler.Split('\n')[0] is { Length: > 0 } f ? ". " + f : ".")}";
-    /// <summary>Baut das Programm in der gewählten Sprache und startet denselben Aufruf wirklich. Claude startet nur, was im Übungsordner bleibt; das zeigt vorher die Sofort-Probe, die sich gleich verhält.</summary>
+    /// <summary>Baut das Programm in der gewählten Sprache und startet denselben Aufruf wirklich. Startet Claude, sieht das Programm nur den Übungsordner: Das setzt seine Laufzeit bei jedem Dateizugriff durch. Die Sofort-Probe vorher dient nur der verständlichen Meldung.</summary>
     public Task KbEcht(ProgramDocument d)
     {
         EwPruefeVertrauen(d); KbZeige(d, "probe"); var b = KbBuchVon(d); Konsolenbuch.Bereit(b); var args = KbArgs(b); var v1 = DdZwischen(); Konsolenbuch.Probe soll; try { KbKopie(EwOrdner(d), v1); soll = Konsolenbuch.Sofort(b, args, v1); KbKiDraussen(soll); } finally { DdWeg(v1); }
-        var o = EwOrdner(d); var sp = b.Sprache; return DdArbeit(d, KonsoleKey, $"{Konsolenbuch.Sprachen.First(s => s.Id == sp).Name} baut das Programm …", async ct =>
+        var o = EwOrdner(d); var sp = b.Sprache; var ki = KbKi; return DdArbeit(d, KonsoleKey, $"{Konsolenbuch.Sprachen.First(s => s.Id == sp).Name} baut das Programm …", async ct =>
         {
-            var bau = DdZwischen(); try { var p = await Task.Run(async () => await KonsolenBau.Starten(await KonsolenBau.Bauen(b, sp, bau, ct), args, o, KbZeit, ct, sp, b), ct); _kbProbe[d.Id] = new(KbStempel(b) + b.AktivAufruf, [p, soll]); return KbSatz(p); } catch (InvalidOperationException e) { throw new InvalidOperationException(EwOhnePfad(e.Message, bau), e); } finally { DdWeg(bau); }
+            var bau = DdZwischen(); try { var p = await Task.Run(async () => await KonsolenBau.Starten(await KonsolenBau.Bauen(b, sp, bau, ct), args, o, KbZeit, ct, sp, b, ki), ct); _kbProbe[d.Id] = new(KbStempel(b) + b.AktivAufruf, [p, soll]); return KbSatz(p); } catch (InvalidOperationException e) { throw new InvalidOperationException(EwOhnePfad(e.Message, bau), e); } finally { DdWeg(bau); }
         }, offen: true);
     }
-    static void KbKopie(string von, string nach) { foreach (var f in Directory.EnumerateFiles(von, "*", SearchOption.AllDirectories).Take(500)) { var z = Path.Combine(nach, Path.GetRelativePath(von, f)); Directory.CreateDirectory(Path.GetDirectoryName(z)!); File.Copy(f, z, true); } }
-    void KbKiDraussen(Konsolenbuch.Probe p) { if (p.Draussen && (KiActing || AssistQuiet > 0)) throw new InvalidOperationException("Dieser Aufruf will Dateien außerhalb des Übungsordners. Das startet nur die Person."); }
+    bool KbKi => KiActing || AssistQuiet > 0;
+    static void KbKopie(string von, string nach) { foreach (var f in EwDateien.Liste(von, 500)) { var z = Path.Combine(nach, Path.GetRelativePath(von, f)); Directory.CreateDirectory(Path.GetDirectoryName(z)!); File.Copy(f, z, true); } }
+    void KbKiDraussen(Konsolenbuch.Probe p) { if (p.Draussen && KbKi) throw new InvalidOperationException("Dieser Aufruf will Dateien außerhalb des Übungsordners. Das startet nur die Person."); }
     void KbLeeren(ProgramDocument d) { EwOrdnerWeg(d); _kbProbe.Remove(d.Id); KbZeige(d, "probe"); _progMsg[KonsoleKey] = "Der Übungsordner ist leer."; }
 
     // ---------------- Testfälle ----------------
@@ -98,7 +99,7 @@ public partial class MainWindow
         {
             if (b.AktivAufruf.Trim().Length == 0) throw new InvalidOperationException("Schreib zuerst einen Aufruf in das Feld „Aufruf“."); var f = new KbFall { Name = b.AktivAufruf.Trim() is var n && n.Length > 60 ? n[..60] : b.AktivAufruf.Trim(), Aufrufe = b.AktivAufruf.Trim() }; var o = EwOrdner(d); var groesse = 0L;
             // der Testfall startet mit denselben Dateien wie der Übungsordner
-            foreach (var p in Directory.EnumerateFiles(o, "*", SearchOption.AllDirectories).Take(21)) { var i = new FileInfo(p); if ((groesse += i.Length) > 100_000 || f.Dateien.Count == 20) throw new InvalidOperationException("Im Übungsordner liegt zu viel für einen Testfall. Leer ihn zuerst."); f.Dateien.Add(new() { Name = Path.GetRelativePath(o, p).Replace('\\', '/'), Inhalt = File.ReadAllText(p) }); }
+            foreach (var p in EwDateien.Liste(o, 500)) { var i = new FileInfo(p); if ((groesse += i.Length) > 100_000 || f.Dateien.Count == 20) throw new InvalidOperationException("Im Übungsordner liegt zu viel für einen Testfall. Leer ihn zuerst."); f.Dateien.Add(new() { Name = Path.GetRelativePath(o, p).Replace('\\', '/'), Inhalt = File.ReadAllText(p) }); }
             Konsolenbuch.Erwarten(b, f); b.Faelle.Add(f); (b.Ansicht, b.AktivFall) = ("faelle", f.Id);
         }); _progMsg[KonsoleKey] = "Testfall angelegt. Das heutige Ergebnis gilt jetzt als richtig.";
     }
@@ -120,7 +121,7 @@ public partial class MainWindow
             var saetze = new List<string>(); (string, string, Dictionary<string, (string?, Konsolenbuch.Probe)>)? merk = null; foreach (var sp in l)
             {
                 var name = Konsolenbuch.Sprachen.First(s => s.Id == sp).Name; if (KonsolenBau.Fehlt(sp) is { } fehlt) { if (!alle) throw new InvalidOperationException(fehlt); saetze.Add($"{name}: nicht geprüft, das Werkzeug fehlt."); continue; }
-                var bau = DdZwischen(); try { var r = await Task.Run(async () => { var f = await KonsolenBau.Bauen(b, sp, bau, ct); return await KbFaelle(b, (a, o) => KonsolenBau.Starten(f, a, o, KbZeit, ct, sp, b)); }, ct); saetze.Add(KbTestSatz(name, r)); if (merk is null || r.Values.Any(x => x.Item1 is not null)) merk = (KbTestStempel(b), name, r); } catch (InvalidOperationException e) { throw new InvalidOperationException(EwOhnePfad(e.Message, bau), e); } finally { DdWeg(bau); }
+                var bau = DdZwischen(); try { var r = await Task.Run(async () => { var f = await KonsolenBau.Bauen(b, sp, bau, ct); return await KbFaelle(b, (a, o) => KonsolenBau.Starten(f, a, o, KbZeit, ct, sp, b, true)); }, ct); saetze.Add(KbTestSatz(name, r)); if (merk is null || r.Values.Any(x => x.Item1 is not null)) merk = (KbTestStempel(b), name, r); } catch (InvalidOperationException e) { throw new InvalidOperationException(EwOhnePfad(e.Message, bau), e); } finally { DdWeg(bau); }
             }
             if (merk is { } m) _kbTest[d.Id] = m; return string.Join(" ", saetze);
         }, offen: true);

@@ -124,6 +124,23 @@ public class T0825aKonsole_Ui
         finally { w.Close(); }
     }
 
+    [AvaloniaFact(DisplayName = "T-0825a Sicherheit: Eigen ist nur, was in Trendo neu entstand. Fremder Inhalt bleibt fremd nach Abkoppeln, Neuladen, Übernehmen, alter Version, Einfügen und Wiederholen; Rückgängig zum eigenen Stand gilt wieder; ein fremdes Dokument mit „help“ führt beim Öffnen nichts aus")]
+    public void Fremd_bleibt_fremd()
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            ProgramDocument Fremd(string hilfe) { var b = Konsolenbuch.Notizen(); b.Hilfe = hilfe; return new(MainWindow.KonsoleStudio, "Fremd", Konsolenbuch.Json(b)); } string Datei(string n) { var f = Path.Combine(root, n + ".tdoc"); Fremd("Fremd " + n).Save(f); return f; }
+            Assert.False(w.EwVertraut(Fremd("ohne Datei"))); var lose = ProgramDocument.Load(Datei("lose")); lose.Detach("Kopie"); Assert.False(w.EwVertraut(lose)); Assert.False(w.EwVertraut(ProgramDocument.Restore(Datei("sicherung"))));
+            var d = Open(w, KB, "umrechnen"); Assert.True(w.EwVertraut(d)); d.TakeOver(ProgramDocument.Load(Datei("a")), "x"); Assert.False(w.EwVertraut(d)); d.Edit("x", x => x["hilfe"] = "bearbeitet"); Assert.False(w.EwVertraut(d)); d.Undo(); Assert.False(w.EwVertraut(d)); d.Undo(); Assert.True(w.EwVertraut(d)); d.Redo(); Assert.False(w.EwVertraut(d)); d.Undo();
+            d.RestoreVersion(Datei("b")); Assert.False(w.EwVertraut(d)); d.Undo(); Assert.True(w.EwVertraut(d)); var eigen = Path.Combine(root, "eigen.tdoc"); d.Save(eigen); File.Copy(Datei("c"), eigen, true); d.ReloadFromDisk(); Assert.False(w.EwVertraut(d));
+            // Ein fremdes Dokument kurz auf einen bekannten Stand setzen und zurück: bleibt fremd
+            var q = ProgramDocument.Load(Datei("e")); var bekannt = w.ProgramNew(KB, "notizen"); Assert.True(w.EwVertraut(bekannt)); q.ReplaceData(bekannt.Data.ToJsonString()); Assert.True(w.EwVertraut(q)); q.Undo(); Assert.False(w.EwVertraut(q));
+            var h = Konsolenbuch.Notizen(); h.Befehle[1].Teile.Add(new() { Art = "schalter", Name = "help", Hilfe = "x" }); h.Befehle[1].Teile[0].Pflicht = false; h.Befehle[1].Schritte[^1].A = "x"; h.AktivBefehl = h.Befehle[1].Id; var spur = Path.Combine(Path.GetTempPath(), "notizen.txt"); var vorher = File.Exists(spur); var hf = Path.Combine(root, "hilfe.tdoc"); new ProgramDocument(MainWindow.KonsoleStudio, "Hilfe", Konsolenbuch.Json(h)).Save(hf); w.ProgramOpen(KB, hf); w.Show(KB); Settle(); Assert.NotNull(w.TryFind<TextBlock>("kb-fremd")); Assert.Null(w.TryFind<TextBox>("kb-hilfetext")); Assert.Equal(vorher, File.Exists(spur));
+        }
+        finally { w.Close(); }
+    }
+
     [AvaloniaFact(DisplayName = "T-0825a STUDIO-CLI-01 Claude baut: Befehl anlegen, ändern, ausprobieren, testen, speichern, exportieren ohne Karte; alles rückgängig zu machen; Antworten ohne vollen Pfad; Dateien außerhalb des Übungsordners startet Claude nicht", Timeout = 600_000)]
     public async Task Claude()
     {

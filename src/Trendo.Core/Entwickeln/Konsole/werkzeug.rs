@@ -2,8 +2,8 @@
 #![allow(dead_code)]
 
 use std::collections::HashMap;
-use std::io::{ErrorKind, Write};
-use std::path::Path;
+use std::io::{Error, ErrorKind, Write};
+use std::path::PathBuf;
 
 /// Beendet das Programm. 1 = Fehler bei der Arbeit, 2 = falsch aufgerufen.
 #[derive(Debug)]
@@ -206,6 +206,52 @@ fn schreib(ziel: &mut dyn Write, text: &str) {
     let _ = ziel.write_all(text.as_bytes());
 }
 
+#[cfg(windows)]
+fn verknuepfung(m: &std::fs::Metadata) -> bool {
+    std::os::windows::fs::MetadataExt::file_attributes(m) & 0x400 != 0
+}
+
+#[cfg(not(windows))]
+fn verknuepfung(m: &std::fs::Metadata) -> bool {
+    m.file_type().is_symlink()
+}
+
+/// Prüft einen Dateinamen vor jedem Zugriff. Ist die Umgebungsvariable WERKZEUG_NUR_ORDNER gesetzt,
+/// sieht das Programm nur Dateien in diesem Ordner: keine Verknüpfungen, kein "..", keine vollen Pfade.
+fn ort(p: &str) -> std::io::Result<PathBuf> {
+    if p.trim_matches(' ').is_empty() || p.chars().any(char::is_control) {
+        return Err(Error::from(ErrorKind::InvalidInput));
+    }
+    let mut ziel = match std::env::var_os("WERKZEUG_NUR_ORDNER") {
+        Some(o) if !o.is_empty() => PathBuf::from(o),
+        _ => return Ok(p.into()),
+    };
+    for t in p.split(['/', '\\']).filter(|t| *t != ".") {
+        let n = t.split('.').next().unwrap_or("");
+        let n = n.trim_end_matches(' ').to_lowercase();
+        let nummer = n.strip_prefix("com").or(n.strip_prefix("lpt"));
+        let nummer = nummer.is_some_and(|r| {
+            r.chars().count() == 1 && r.chars().all(|c| "0123456789¹²³".contains(c))
+        });
+        let fest = ["con", "prn", "aux", "nul", "conin$", "conout$", "clock$"];
+        if t.is_empty()
+            || t.contains(':')
+            || t.ends_with(['.', ' '])
+            || nummer
+            || fest.contains(&n.as_str())
+        {
+            return Err(Error::from(ErrorKind::PermissionDenied));
+        }
+        ziel.push(t);
+        match std::fs::symlink_metadata(&ziel) {
+            Ok(m) if verknuepfung(&m) => return Err(Error::from(ErrorKind::PermissionDenied)),
+            Err(e) if e.kind() != ErrorKind::NotFound => return Err(e),
+            _ => {}
+        }
+    }
+    Ok(ziel)
+}
+
 /// Was ein Befehl tut: Werte lesen, Listen bearbeiten, Text ausgeben. Vorlagen setzen {name} ein.
 pub struct Lauf<'a> {
     aus: &'a mut dyn Write,
@@ -289,7 +335,7 @@ impl Lauf<'_> {
 
     pub fn lies(&mut self, ziel: &str, datei: &str, fehlt_ok: bool) -> Ergebnis<()> {
         let p = self.text(datei);
-        let b = match std::fs::read(&p) {
+        let b = match ort(&p).and_then(std::fs::read) {
             Ok(b) => b,
             Err(e) if e.kind() == ErrorKind::NotFound => {
                 if !fehlt_ok {
@@ -314,13 +360,18 @@ impl Lauf<'_> {
     /// Schreibt erst eine Zwischendatei, damit bei einem Fehler die alte Datei heil bleibt.
     pub fn schreibe(&mut self, quelle: &str, datei: &str) -> Ergebnis<()> {
         let p = self.text(datei);
-        let neu = format!("{p}.neu");
+
         let inhalt: String = self
             .liste(quelle)
             .iter()
             .map(|z| z.clone() + "\n")
             .collect();
-        match std::fs::write(&neu, inhalt).and_then(|()| std::fs::rename(&neu, &p)) {
+        let geschrieben = ort(&p).and_then(|ziel| {
+            let neu = ort(&format!("{p}.neu"))?;
+            std::fs::write(&neu, inhalt)?;
+            std::fs::rename(&neu, ziel)
+        });
+        match geschrieben {
             Ok(()) => Ok(()),
             Err(_) => ende(
                 1,
@@ -566,10 +617,10 @@ fn pruefe(kette: &[&Befehl], t: &Teil, wert: &str) -> Ergebnis<String> {
             let alle = t.werte.join(", ");
             falsch(kette, format!("{wo}: „{wert}“ geht nicht. Erlaubt: {alle}"))
         }
-        "datei" if !Path::new(wert).is_file() => {
+        "datei" if !ort(wert).is_ok_and(|p| p.is_file()) => {
             falsch(kette, format!("{wo}: Die Datei gibt es nicht: {wert}"))
         }
-        "ordner" if !Path::new(wert).is_dir() => {
+        "ordner" if !ort(wert).is_ok_and(|p| p.is_dir()) => {
             falsch(kette, format!("{wo}: Den Ordner gibt es nicht: {wert}"))
         }
         _ => Ok(wert.into()),

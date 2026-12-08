@@ -2,6 +2,9 @@
 
 import math
 import os
+import stat
+
+GERAETE = ("con", "prn", "aux", "nul", "conin$", "conout$", "clock$")
 
 
 class Ende(Exception):
@@ -109,6 +112,39 @@ def vorschlag(wort, namen):
     return best
 
 
+def ort(p):
+    """Prüft einen Dateinamen vor jedem Zugriff. Ist die Umgebungsvariable WERKZEUG_NUR_ORDNER gesetzt,
+    sieht das Programm nur Dateien in diesem Ordner: keine Verknüpfungen, kein "..", keine vollen Pfade."""
+    if not p.strip(" ") or any(c < " " or "\x7f" <= c <= "\x9f" for c in p):
+        raise ValueError("leer")
+    ordner = os.environ.get("WERKZEUG_NUR_ORDNER")
+    if not ordner:
+        return p
+    ziel = ordner
+    for t in p.replace("\\", "/").split("/"):
+        if t == ".":
+            continue
+        n = t.split(".")[0].rstrip(" ").lower()
+        geraet = n in GERAETE or (len(n) == 4 and n[:3] in ("com", "lpt") and n[3] in "0123456789¹²³")
+        if not t or ":" in t or t[-1] in ". " or geraet:
+            raise PermissionError(p)
+        ziel = os.path.join(ziel, t)
+        try:
+            s = os.lstat(ziel)
+        except FileNotFoundError:
+            continue  # gibt es noch nicht
+        if stat.S_ISLNK(s.st_mode) or getattr(s, "st_file_attributes", 0) & 0x400:
+            raise PermissionError(p)
+    return ziel
+
+
+def gibt_es(p, art):
+    try:
+        return art(ort(p))
+    except (OSError, ValueError):
+        return False
+
+
 class Lauf:
     """Was ein Befehl tut: Werte lesen, Listen bearbeiten, Text ausgeben. Vorlagen setzen {name} ein."""
 
@@ -174,7 +210,7 @@ class Lauf:
     def lies(self, ziel, datei, fehlt_ok):
         p = self.text(datei)
         try:
-            with open(p, "rb") as f:
+            with open(ort(p), "rb") as f:
                 t = f.read().decode("utf-8", "replace")
         except FileNotFoundError:
             if not fehlt_ok:
@@ -195,9 +231,10 @@ class Lauf:
         """Schreibt erst eine Zwischendatei, damit bei einem Fehler die alte Datei heil bleibt."""
         p = self.text(datei)
         try:
-            with open(p + ".neu", "wb") as f:
+            ziel, neu = ort(p), ort(p + ".neu")
+            with open(neu, "wb") as f:
                 f.write("".join(z + "\n" for z in self.liste(quelle)).encode("utf-8", "replace"))
-            os.replace(p + ".neu", p)
+            os.replace(neu, ziel)
         except (OSError, ValueError):
             raise Ende(1, f"Fehler: Die Datei lässt sich nicht schreiben: {p}") from None
 
@@ -337,9 +374,9 @@ def pruefe(kette, t, wert):
         return form(z)
     if t.typ == "wahl" and wert not in t.werte:
         raise falsch(kette, f"{t.wo}: „{wert}“ geht nicht. Erlaubt: {', '.join(t.werte)}")
-    if t.typ == "datei" and not os.path.isfile(wert):
+    if t.typ == "datei" and not gibt_es(wert, os.path.isfile):
         raise falsch(kette, f"{t.wo}: Die Datei gibt es nicht: {wert}")
-    if t.typ == "ordner" and not os.path.isdir(wert):
+    if t.typ == "ordner" and not gibt_es(wert, os.path.isdir):
         raise falsch(kette, f"{t.wo}: Den Ordner gibt es nicht: {wert}")
     return wert
 
