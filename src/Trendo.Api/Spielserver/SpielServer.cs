@@ -20,6 +20,9 @@ namespace SpielServer;
 public sealed class Liste
 {
     public string Id { get; set; } = "punkte";
+    /// <summary>Unter diesem Namen liegen die Punkte in der Datei. Er bleibt gleich, wenn sich die Kennung ändert. Leer heißt: wie die Kennung.</summary>
+    public string Ablage { get; set; } = "";
+    internal string Ort => string.IsNullOrEmpty(Ablage) ? Id : Ablage;
     public string Name { get; set; } = "Punkte";
     /// <summary>true: mehr ist besser. false: weniger ist besser, zum Beispiel Zeit.</summary>
     public bool Hoeher { get; set; } = true;
@@ -69,6 +72,7 @@ public sealed class Spielbuch : IDisposable
     const int MaxSpieler = 200_000, MaxZeile = 8_000_000, SicherungenJeMinute = 30; const long MaxStaende = 512L << 20, Wachstum = 16L << 20;
     long _staende, _grund;
     readonly object _tor = new(); readonly Einstellungen _e; readonly TimeZoneInfo _zone; readonly byte[] _geheim; readonly string _datei; readonly FileStream _sperre; FileStream _schreiber = null!; bool _zu;
+    readonly List<JsonObject> _offen = []; // Punktzeilen einer Liste, die gerade fehlt. Sie bleiben in der Datei, bis die Liste wieder da ist oder jemand sie löscht.
     readonly Dictionary<string, Person> _spieler = []; readonly Dictionary<string, string> _namen = new(StringComparer.Ordinal); readonly Dictionary<string, Topf> _toepfe = []; readonly Dictionary<string, DateTimeOffset> _benutzt = []; readonly LinkedList<Abgelehnt> _abgelehnt = new();
     public Func<DateTimeOffset> Uhr { get; }
     public Einstellungen Einstellungen => _e;
@@ -82,8 +86,8 @@ public sealed class Spielbuch : IDisposable
 
     public static string? Pruefen(Einstellungen e)
     {
-        if (e.Listen.Count is 0 or > 20) return "Der Server braucht 1 bis 20 Bestenlisten."; if (e.Listen.Select(l => l.Id).Distinct().Count() != e.Listen.Count) return "Zwei Bestenlisten haben dieselbe Kennung."; if (!TimeZoneInfo.TryFindSystemTimeZoneById(e.Zeitzone, out _)) return $"Die Zeitzone „{e.Zeitzone}“ kennt dieser Rechner nicht.";
-        foreach (var l in e.Listen) { if (!Regex.IsMatch(l.Id, @"\A[a-z0-9][a-z0-9-]{0,29}\z")) return $"„{l.Id}“ geht nicht als Kennung. Erlaubt sind kleine Buchstaben, Ziffern und Bindestrich."; if (l.Min > l.Max) return $"Bei „{l.Name}“ ist der kleinste Wert größer als der größte."; if (Math.Max(Math.Abs((decimal)l.Min), Math.Abs((decimal)l.Max)) > 9_007_199_254_740_991m) return $"Bei „{l.Name}“ ist eine Grenze zu groß für Browserspiele."; if (l.Modus is not ("best" or "letzter" or "summe")) return $"Bei „{l.Name}“ fehlt, was zählt."; if (!double.IsFinite(l.JeSekunde) || l.JeSekunde < 0 || !double.IsFinite(l.MinSekunden) || l.MinSekunden is < 0 or > 86400) return $"Bei „{l.Name}“ passt ein Grenzwert nicht."; }
+        if (e.Listen.Count is 0 or > 20) return "Der Server braucht 1 bis 20 Bestenlisten."; if (e.Listen.Select(l => l.Id).Distinct().Count() != e.Listen.Count) return "Zwei Bestenlisten haben dieselbe Kennung."; if (e.Listen.Select(l => l.Ort).Distinct().Count() != e.Listen.Count) return "Zwei Bestenlisten haben dieselbe Ablage."; if (!TimeZoneInfo.TryFindSystemTimeZoneById(e.Zeitzone, out _)) return $"Die Zeitzone „{e.Zeitzone}“ kennt dieser Rechner nicht.";
+        foreach (var l in e.Listen) { if (!Regex.IsMatch(l.Id, @"\A[a-z0-9][a-z0-9-]{0,29}\z")) return $"„{l.Id}“ geht nicht als Kennung. Erlaubt sind kleine Buchstaben, Ziffern und Bindestrich."; if (!Regex.IsMatch(l.Ort, @"\A[a-z0-9][a-z0-9-]{0,29}\z")) return $"„{l.Ort}“ geht nicht als Ablage."; if (l.Min > l.Max) return $"Bei „{l.Name}“ ist der kleinste Wert größer als der größte."; if (Math.Max(Math.Abs((decimal)l.Min), Math.Abs((decimal)l.Max)) > 9_007_199_254_740_991m) return $"Bei „{l.Name}“ ist eine Grenze zu groß für Browserspiele."; if (l.Modus is not ("best" or "letzter" or "summe")) return $"Bei „{l.Name}“ fehlt, was zählt."; if (!double.IsFinite(l.JeSekunde) || l.JeSekunde < 0 || !double.IsFinite(l.MinSekunden) || l.MinSekunden is < 0 or > 86400) return $"Bei „{l.Name}“ passt ein Grenzwert nicht."; }
         return e.MeldungenJeMinute is < 1 or > 100_000 || e.AnfragenJeMinute is < 1 or > 10_000_000 || e.NeueJeStunde is < 1 or > 1_000_000 || e.StandKb is < 1 or > 1024 || e.RaumSpieler is < 2 or > 16 || e.LaufMinuten is < 1 or > 1440 ? "Eine Begrenzung liegt außerhalb des erlaubten Bereichs." : null;
     }
 
@@ -109,7 +113,7 @@ public sealed class Spielbuch : IDisposable
     public void Umbenennen(string id, string? name) { var n = NamePruefen(name); lock (_tor) { var p = _spieler[id]; if (_namen.TryGetValue(Faltung(n), out var da) && da != id) throw new RegelException(409, "Diesen Namen gibt es schon."); var alt = p.Name; p.Name = n; try { Verdichten(); } catch { p.Name = alt; throw; } _namen.Remove(Faltung(alt)); _namen[Faltung(n)] = id; } }
     public void Loeschen(string id)
     {
-        lock (_tor) { if (!_spieler.Remove(id, out var p)) throw new RegelException(404, "Diesen Spieler gibt es nicht."); _namen.Remove(Faltung(p.Name)); foreach (var t in _toepfe.Values) if (t.Werte.Remove(id)) t.Sortiert = null; for (var n = _abgelehnt.First; n is not null;) { var w = n.Next; if (n.Value.Spieler == id) _abgelehnt.Remove(n); n = w; } _staende -= p.Staende.Values.Sum(g => Bytes(g.Daten)); Verdichten(); }
+        lock (_tor) { if (!_spieler.Remove(id, out var p)) throw new RegelException(404, "Diesen Spieler gibt es nicht."); _namen.Remove(Faltung(p.Name)); foreach (var t in _toepfe.Values) if (t.Werte.Remove(id)) t.Sortiert = null; _offen.RemoveAll(z => (string?)z["s"] == id); for (var n = _abgelehnt.First; n is not null;) { var w = n.Next; if (n.Value.Spieler == id) _abgelehnt.Remove(n); n = w; } _staende -= p.Staende.Values.Sum(g => Bytes(g.Daten)); Verdichten(); }
     }
     public void Sperren(string id, bool an) { lock (_tor) { if (!_spieler.TryGetValue(id, out var p)) throw new RegelException(404, "Diesen Spieler gibt es nicht."); Schreiben(new JsonObject { ["a"] = "x", ["s"] = id, ["an"] = an }); p.Gesperrt = an; foreach (var t in _toepfe.Values) t.Sortiert = null; } }
     public List<SpielerInfo> Spieler(string suche = "", int max = 200) { var f = Faltung(suche.Trim()); lock (_tor) return [.. _spieler.Values.Where(p => f.Length == 0 || Faltung(p.Name).Contains(f, StringComparison.Ordinal)).OrderByDescending(p => p.Seit).Take(max).Select(p => new SpielerInfo(p.Id, p.Name, p.Gesperrt, p.Seit, _toepfe.Count(t => t.Key.EndsWith("|immer", StringComparison.Ordinal) && t.Value.Werte.ContainsKey(p.Id))))]; }
@@ -118,11 +122,12 @@ public sealed class Spielbuch : IDisposable
     /// <summary>Alles, was über einen Spieler gespeichert ist. Der Schlüssel liegt nur als Prüfwert vor.</summary>
     public JsonObject Auskunft(string id)
     {
-        lock (_tor) { if (!_spieler.TryGetValue(id, out var p)) throw new RegelException(404, "Diesen Spieler gibt es nicht."); return new() { ["id"] = p.Id, ["name"] = p.Name, ["seit"] = p.Seit.ToString("O"), ["gesperrt"] = p.Gesperrt, ["punkte"] = new JsonArray([.. _toepfe.Where(t => t.Value.Werte.ContainsKey(id)).Select(t => (JsonNode)new JsonObject { ["liste"] = t.Key.Split('|')[0], ["zeitraum"] = t.Key.Split('|')[1], ["punkte"] = t.Value.Werte[id].Punkte, ["zeit"] = t.Value.Werte[id].Zeit.ToString("O") })]), ["staende"] = new JsonArray([.. p.Staende.Select(s => (JsonNode)new JsonObject { ["platz"] = s.Key, ["nr"] = s.Value.Nr, ["zeit"] = s.Value.Zeit.ToString("O"), ["daten"] = s.Value.Daten })]), ["abgelehnt"] = new JsonArray([.. _abgelehnt.Where(a => a.Spieler == id).Select(a => (JsonNode)new JsonObject { ["zeit"] = a.Zeit.ToString("O"), ["liste"] = a.Liste, ["punkte"] = a.Punkte, ["grund"] = a.Grund })]) }; }
+        lock (_tor) { if (!_spieler.TryGetValue(id, out var p)) throw new RegelException(404, "Diesen Spieler gibt es nicht."); return new() { ["id"] = p.Id, ["name"] = p.Name, ["seit"] = p.Seit.ToString("O"), ["gesperrt"] = p.Gesperrt, ["punkte"] = new JsonArray([.. _toepfe.Where(t => t.Value.Werte.ContainsKey(id)).Select(t => (JsonNode)new JsonObject { ["liste"] = Kennung(t.Key.Split('|')[0]), ["zeitraum"] = t.Key.Split('|')[1], ["punkte"] = t.Value.Werte[id].Punkte, ["zeit"] = t.Value.Werte[id].Zeit.ToString("O") }), .. _offen.Where(z => (string?)z["s"] == id).Select(z => (JsonNode)new JsonObject { ["liste"] = (string?)z["l"], ["zeitraum"] = "lauf", ["punkte"] = (long)z["w"]!, ["zeit"] = DateTimeOffset.FromUnixTimeMilliseconds((long)z["t"]!).ToString("O") })]), ["staende"] = new JsonArray([.. p.Staende.Select(s => (JsonNode)new JsonObject { ["platz"] = s.Key, ["nr"] = s.Value.Nr, ["zeit"] = s.Value.Zeit.ToString("O"), ["daten"] = s.Value.Daten })]), ["abgelehnt"] = new JsonArray([.. _abgelehnt.Where(a => a.Spieler == id).Select(a => (JsonNode)new JsonObject { ["zeit"] = a.Zeit.ToString("O"), ["liste"] = a.Liste, ["punkte"] = a.Punkte, ["grund"] = a.Grund })]) }; }
     }
 
     // ---------------- Läufe und Punkte ----------------
 
+    string Kennung(string ort) => _e.Listen.FirstOrDefault(l => l.Ort == ort)?.Id ?? ort;
     Liste ListeVon(string? id) => _e.Listen.FirstOrDefault(l => l.Id == id) ?? throw new RegelException(404, "Diese Bestenliste gibt es nicht.");
     string Siegel(string t) => Convert.ToHexString(HMACSHA256.HashData(_geheim, Encoding.UTF8.GetBytes(t))).ToLowerInvariant();
     /// <summary>Beginn eines Laufs. Der Zettel ist vom Server unterschrieben, gilt einmal und nur für diesen Spieler und diese Liste.</summary>
@@ -136,28 +141,32 @@ public sealed class Spielbuch : IDisposable
             if (teile.Length != 5 || lauf!.Length > 300 || !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(teile[4]), Encoding.ASCII.GetBytes(Siegel(string.Join('.', teile[..4]))))) throw Nein(400, "Der Lauf ist nicht vom Server unterschrieben."); if (teile[1] != spieler) throw Nein(400, "Der Lauf gehört einem anderen Spieler."); l = ListeVon(teile[0]);
             var start = DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(teile[2], System.Globalization.CultureInfo.InvariantCulture)); var dauer = (jetzt - start).TotalSeconds; if (dauer < 0 || dauer > _e.LaufMinuten * 60) throw Nein(400, "Der Lauf ist abgelaufen."); if (_benutzt.ContainsKey(teile[3])) throw Nein(409, "Dieser Lauf wurde schon gemeldet.");
             if (punkte < l.Min || punkte > l.Max) throw Nein(422, "Der Wert liegt außerhalb der Grenzen."); if (dauer < l.MinSekunden) throw Nein(422, "Der Lauf war zu kurz."); if (l.JeSekunde > 0 && l.Hoeher && punkte - Math.Max(0, l.Min) > l.JeSekunde * (dauer + 1)) throw Nein(422, "So viele Punkte sind in dieser Zeit nicht möglich.");
-            var vorher = TopfVon(l, "immer").Werte.GetValueOrDefault(spieler); Schreiben(new JsonObject { ["a"] = "p", ["l"] = l.Id, ["s"] = spieler, ["w"] = punkte, ["t"] = jetzt.ToUnixTimeMilliseconds(), ["n"] = teile[3] }); Buchen(l, spieler, punkte, jetzt); _benutzt[teile[3]] = start; if (_benutzt.Count > 5000 && _benutzt.Count % 1000 == 0) foreach (var k in _benutzt.Where(x => jetzt - x.Value > TimeSpan.FromMinutes(_e.LaufMinuten + 1)).Select(x => x.Key).ToList()) _benutzt.Remove(k);
+            var vorher = TopfVon(l, "immer").Werte.GetValueOrDefault(spieler); Schreiben(new JsonObject { ["a"] = "p", ["l"] = l.Ort, ["s"] = spieler, ["w"] = punkte, ["t"] = jetzt.ToUnixTimeMilliseconds(), ["n"] = teile[3] }); Buchen(l, spieler, punkte, jetzt); _benutzt[teile[3]] = start; if (_benutzt.Count > 5000 && _benutzt.Count % 1000 == 0) foreach (var k in _benutzt.Where(x => jetzt - x.Value > TimeSpan.FromMinutes(_e.LaufMinuten + 1)).Select(x => x.Key).ToList()) _benutzt.Remove(k);
             var nun = TopfVon(l, "immer").Werte[spieler]; Pflegen(); return (Rang(l, "immer", spieler), nun.Punkte, vorher != nun);
         }
     }
     string Zeitraum(string art, DateTimeOffset t) { var d = TimeZoneInfo.ConvertTime(t, _zone).Date; return art switch { "immer" => "immer", "tag" => "T" + d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), "woche" => "W" + d.AddDays(-(((int)d.DayOfWeek + 6) % 7)).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), _ => throw new RegelException(400, "Zeitraum ist tag, woche oder immer.") }; }
     Topf TopfVon(string key) { if (!_toepfe.TryGetValue(key, out var t)) _toepfe[key] = t = new(); return t; }
-    Topf TopfVon(Liste l, string zeitraum) => TopfVon(l.Id + "|" + zeitraum);
+    Topf TopfVon(Liste l, string zeitraum) => TopfVon(l.Ort + "|" + zeitraum);
     void Buchen(Liste l, string spieler, long punkte, DateTimeOffset zeit)
     {
         foreach (var art in new[] { "immer", "woche", "tag" }) { var t = TopfVon(l, Zeitraum(art, zeit)); var da = t.Werte.GetValueOrDefault(spieler); if (da is not null && l.Modus == "best" && (l.Hoeher ? punkte <= da.Punkte : punkte >= da.Punkte)) continue; t.Werte[spieler] = new(da is not null && l.Modus == "summe" ? Math.Clamp(da.Punkte + punkte, -9_007_199_254_740_991, 9_007_199_254_740_991) : punkte, zeit); t.Sortiert = null; }
     }
     List<(string Id, Wert W)> Sortiert(Liste l, string zeitraum)
     {
-        if (!_toepfe.TryGetValue(l.Id + "|" + zeitraum, out var t)) return []; if (t.Sortiert is { } s) return s; s = [.. t.Werte.Where(x => _spieler.TryGetValue(x.Key, out var p) && !p.Gesperrt).Select(x => (x.Key, x.Value))]; s.Sort((a, b) => a.W.Punkte != b.W.Punkte ? l.Hoeher ? b.W.Punkte.CompareTo(a.W.Punkte) : a.W.Punkte.CompareTo(b.W.Punkte) : a.W.Zeit != b.W.Zeit ? a.W.Zeit.CompareTo(b.W.Zeit) : string.CompareOrdinal(a.Id, b.Id)); t.Rang = s.Select((x, i) => (x.Id, i)).ToDictionary(x => x.Id, x => x.i); return t.Sortiert = s;
+        if (!_toepfe.TryGetValue(l.Ort + "|" + zeitraum, out var t)) return []; if (t.Sortiert is { } s) return s; s = [.. t.Werte.Where(x => _spieler.TryGetValue(x.Key, out var p) && !p.Gesperrt).Select(x => (x.Key, x.Value))]; s.Sort((a, b) => a.W.Punkte != b.W.Punkte ? l.Hoeher ? b.W.Punkte.CompareTo(a.W.Punkte) : a.W.Punkte.CompareTo(b.W.Punkte) : a.W.Zeit != b.W.Zeit ? a.W.Zeit.CompareTo(b.W.Zeit) : string.CompareOrdinal(a.Id, b.Id)); t.Rang = s.Select((x, i) => (x.Id, i)).ToDictionary(x => x.Id, x => x.i); return t.Sortiert = s;
     }
-    int Rang(Liste l, string zeitraum, string spieler) { Sortiert(l, zeitraum); return _toepfe.TryGetValue(l.Id + "|" + zeitraum, out var t) && t.Rang is { } r && r.TryGetValue(spieler, out var i) ? i + 1 : 0; }
+    int Rang(Liste l, string zeitraum, string spieler) { Sortiert(l, zeitraum); return _toepfe.TryGetValue(l.Ort + "|" + zeitraum, out var t) && t.Rang is { } r && r.TryGetValue(spieler, out var i) ? i + 1 : 0; }
     /// <summary>Oberste Plätze oder die Plätze rund um einen Spieler.</summary>
     public List<Platz> Plaetze(string? liste, string art = "immer", int anzahl = 10, string? um = null)
     {
         lock (_tor) { var l = ListeVon(liste); var z = Zeitraum(art, Uhr()); var s = Sortiert(l, z); anzahl = Math.Clamp(anzahl, 1, 100); var ab = 0; if (um is not null) { var r = Rang(l, z, um); if (r == 0) return []; ab = Math.Clamp(r - 1 - anzahl / 2, 0, Math.Max(0, s.Count - anzahl)); } return [.. s.Skip(ab).Take(anzahl).Select((x, i) => new Platz(ab + i + 1, x.Id, _spieler[x.Id].Name, x.W.Punkte, x.W.Zeit))]; }
     }
-    public void ListeLeeren(string? liste) { lock (_tor) { var l = ListeVon(liste); foreach (var k in _toepfe.Keys.Where(k => k.StartsWith(l.Id + "|", StringComparison.Ordinal)).ToList()) _toepfe.Remove(k); Verdichten(); } }
+    public void ListeLeeren(string? liste) { string o; lock (_tor) o = ListeVon(liste).Ort; AblageLeeren(o); }
+    /// <summary>Löscht alle Punkte einer Ablage endgültig, auch wenn es die Bestenliste dazu nicht mehr gibt. Spieler und Spielstände bleiben.</summary>
+    public void AblageLeeren(string ort) { lock (_tor) { foreach (var k in _toepfe.Keys.Where(k => k.StartsWith(ort + "|", StringComparison.Ordinal)).ToList()) _toepfe.Remove(k); _offen.RemoveAll(z => (string?)z["l"] == ort); Verdichten(); } }
+    /// <summary>Gespeicherte Punkte, zu denen gerade keine Bestenliste gehört, mit der Zahl der Spieler.</summary>
+    public List<(string Ort, int Spieler)> Verwaist() { lock (_tor) return [.. _toepfe.SelectMany(t => t.Value.Werte.Keys.Select(s => (Ort: t.Key.Split('|')[0], S: s))).Concat(_offen.Select(z => (Ort: (string)z["l"]!, S: (string)z["s"]!))).Where(x => _e.Listen.All(l => l.Ort != x.Ort)).GroupBy(x => x.Ort).Select(g => (g.Key, g.Select(x => x.S).Distinct().Count())).OrderBy(x => x.Key, StringComparer.Ordinal)]; }
 
     // ---------------- Spielstände ----------------
 
@@ -214,7 +223,7 @@ public sealed class Spielbuch : IDisposable
         {
             case "s": { var p = new Person { Id = s, Name = (string)z["n"]!, Schluessel = (string)z["k"]!, Seit = T(), Gesperrt = (bool)z["x"]! }; _spieler.Add(s, p); _namen.Add(Faltung(p.Name), s); break; }
             case "x": _spieler[s].Gesperrt = (bool)z["an"]!; break;
-            case "p": if (_spieler.ContainsKey(s) && _e.Listen.FirstOrDefault(l => l.Id == (string)z["l"]!) is { } li) Buchen(li, s, (long)z["w"]!, T()); _benutzt[(string)z["n"]!] = T(); break;
+            case "p": { var (ort, wert, zeit) = ((string)z["l"]!, (long)z["w"]!, T()); if (_spieler.ContainsKey(s)) if (_e.Listen.FirstOrDefault(l => l.Ort == ort) is { } li) Buchen(li, s, wert, zeit); else _offen.Add(z); } _benutzt[(string)z["n"]!] = T(); break;
             case "w": TopfVon((string)z["l"]!).Werte[s] = new((long)z["w"]!, T()); break;
             case "g": { var l = _spieler[s].Staende; var k = (string)z["p"]!; var d = (string)z["d"]!; _staende += Bytes(d) - Bytes(l.GetValueOrDefault(k).Daten); l[k] = (d, (int)z["n"]!, T()); break; }
             case "b": _benutzt[(string)z["n"]!] = T(); break;
@@ -227,7 +236,7 @@ public sealed class Spielbuch : IDisposable
         var neu = _datei + ".neu"; using (var w = new StreamWriter(neu, false, new UTF8Encoding(false)) { NewLine = "\n" })
         {
             foreach (var p in _spieler.Values) { w.WriteLine(ZSpieler(p).ToJsonString(Json)); foreach (var (k, g) in p.Staende) w.WriteLine(new JsonObject { ["a"] = "g", ["s"] = p.Id, ["p"] = k, ["d"] = g.Daten, ["n"] = g.Nr, ["t"] = g.Zeit.ToUnixTimeMilliseconds() }.ToJsonString(Json)); }
-            foreach (var (k, t) in _toepfe) foreach (var (s, x) in t.Werte) w.WriteLine(new JsonObject { ["a"] = "w", ["l"] = k, ["s"] = s, ["w"] = x.Punkte, ["t"] = x.Zeit.ToUnixTimeMilliseconds() }.ToJsonString(Json)); foreach (var (n, t) in _benutzt.Where(x => Uhr() - x.Value < TimeSpan.FromMinutes(_e.LaufMinuten + 1))) w.WriteLine(new JsonObject { ["a"] = "b", ["n"] = n, ["t"] = t.ToUnixTimeMilliseconds() }.ToJsonString(Json));
+            foreach (var (k, t) in _toepfe) foreach (var (s, x) in t.Werte) w.WriteLine(new JsonObject { ["a"] = "w", ["l"] = k, ["s"] = s, ["w"] = x.Punkte, ["t"] = x.Zeit.ToUnixTimeMilliseconds() }.ToJsonString(Json)); foreach (var z in _offen) w.WriteLine(z.ToJsonString(Json)); foreach (var (n, t) in _benutzt.Where(x => Uhr() - x.Value < TimeSpan.FromMinutes(_e.LaufMinuten + 1))) w.WriteLine(new JsonObject { ["a"] = "b", ["n"] = n, ["t"] = t.ToUnixTimeMilliseconds() }.ToJsonString(Json));
         }
         _schreiber?.Dispose(); try { File.Move(neu, _datei, true); } finally { if (_schreiber is not null) _schreiber = Neu(); } _grund = new FileInfo(_datei).Length;
     }
@@ -238,10 +247,11 @@ public sealed class Spielbuch : IDisposable
 sealed class Raeume(Spielbuch buch)
 {
     sealed class Gast(string id, string name, WebSocket ws) { public string Id => id; public string Name => name; public WebSocket Ws => ws; public readonly SemaphoreSlim Tor = new(1, 1); }
-    sealed class Raum { public readonly List<Gast> Gaeste = []; public DateTimeOffset Leer = DateTimeOffset.UtcNow; }
+    sealed class Raum(string von) { public string Von => von; public readonly List<Gast> Gaeste = []; public DateTimeOffset Leer = DateTimeOffset.UtcNow; }
     readonly Dictionary<string, Raum> _raeume = []; const string Zeichen = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     public int Anzahl { get { lock (_raeume) return _raeume.Count; } }
-    public string Neu() { lock (_raeume) { foreach (var k in _raeume.Where(r => r.Value.Gaeste.Count == 0 && DateTimeOffset.UtcNow - r.Value.Leer > TimeSpan.FromMinutes(2)).Select(r => r.Key).ToList()) _raeume.Remove(k); if (_raeume.Count >= 500) throw new RegelException(503, "Zu viele Räume offen."); string c; do c = RandomNumberGenerator.GetString(Zeichen, 6); while (_raeume.ContainsKey(c)); _raeume[c] = new(); return c; } }
+    const int JeSpieler = 5; // Räume, die ein Spieler offen hält, und Räume, in denen er gleichzeitig ist
+    public string Neu(string spieler) { lock (_raeume) { foreach (var k in _raeume.Where(r => r.Value.Gaeste.Count == 0 && DateTimeOffset.UtcNow - r.Value.Leer > TimeSpan.FromMinutes(2)).Select(r => r.Key).ToList()) _raeume.Remove(k); if (_raeume.Values.Count(r => r.Von == spieler) >= JeSpieler) throw new RegelException(429, $"Du hast schon {JeSpieler} Räume offen. Ein leerer Raum verschwindet nach zwei Minuten."); if (_raeume.Count >= 500) throw new RegelException(503, "Zu viele Räume offen."); string c; do c = RandomNumberGenerator.GetString(Zeichen, 6); while (_raeume.ContainsKey(c)); _raeume[c] = new(spieler); return c; } }
     static async Task Senden(Gast g, JsonObject o, CancellationToken ct)
     {
         using var zeit = CancellationTokenSource.CreateLinkedTokenSource(ct); zeit.CancelAfter(3000); try { await g.Tor.WaitAsync(zeit.Token); try { if (g.Ws.State == WebSocketState.Open) await g.Ws.SendAsync(Encoding.UTF8.GetBytes(o.ToJsonString()), WebSocketMessageType.Text, true, zeit.Token); } finally { g.Tor.Release(); } } catch (Exception e) when (e is OperationCanceledException or WebSocketException or ObjectDisposedException) { g.Ws.Abort(); }
@@ -257,7 +267,7 @@ sealed class Raeume(Spielbuch buch)
         try
         {
             using (var zeit = CancellationTokenSource.CreateLinkedTokenSource(ct)) { zeit.CancelAfter(5000); var h = await Lesen(ws, puffer, zeit.Token); string id; try { id = buch.Wer(S(h?["id"]), S(h?["schluessel"])); } catch (RegelException e) { await Zu(e.Message); return; } ich = new(id, buch.NameVon(id), ws); }
-            List<Gast> andere; string? nein = null; lock (_raeume) { if (!_raeume.TryGetValue(code, out raum)) nein = "Diesen Raum gibt es nicht."; else if (raum.Gaeste.Any(g => g.Id == ich.Id)) nein = "Du bist schon in diesem Raum."; else if (raum.Gaeste.Count >= buch.Einstellungen.RaumSpieler) nein = "Der Raum ist voll."; andere = nein is null ? [.. raum!.Gaeste] : []; if (nein is null) raum!.Gaeste.Add(ich); } if (nein is not null) { raum = null; await Zu(nein); return; }
+            List<Gast> andere; string? nein = null; lock (_raeume) { if (!_raeume.TryGetValue(code, out raum)) nein = "Diesen Raum gibt es nicht."; else if (raum.Gaeste.Any(g => g.Id == ich.Id)) nein = "Du bist schon in diesem Raum."; else if (raum.Gaeste.Count >= buch.Einstellungen.RaumSpieler) nein = "Der Raum ist voll."; else if (_raeume.Values.Count(r => r.Gaeste.Any(g => g.Id == ich.Id)) >= JeSpieler) nein = "Du bist schon in zu vielen Räumen."; andere = nein is null ? [.. raum!.Gaeste] : []; if (nein is null) raum!.Gaeste.Add(ich); } if (nein is not null) { raum = null; await Zu(nein); return; }
             await Senden(ich, new() { ["typ"] = "willkommen", ["du"] = ich.Id, ["gastgeber"] = andere.Count == 0 ? ich.Id : andere[0].Id, ["spieler"] = new JsonArray([.. andere.Append(ich).Select(g => (JsonNode)new JsonObject { ["id"] = g.Id, ["name"] = g.Name })]) }, ct); foreach (var g in andere) await Senden(g, new() { ["typ"] = "dazu", ["id"] = ich.Id, ["name"] = ich.Name }, ct);
             var fenster = Environment.TickCount64; var zahl = 0; while (await Lesen(ws, puffer, ct) is { } m)
             {
@@ -326,7 +336,7 @@ public sealed class Server : IAsyncDisposable
         _app.MapGet("/api/listen/{id}", (string id, string? zeit, int? anzahl, string? um) => J(Feld(Buch.Plaetze(id, zeit ?? "immer", anzahl ?? 10, um).Select(p => new JsonObject { ["rang"] = p.Rang, ["spieler"] = p.Spieler, ["name"] = p.Name, ["punkte"] = p.Punkte, ["zeit"] = p.Zeit.ToString("O") }))));
         _app.MapGet("/api/stand/{platz}", (HttpContext c, string platz) => Buch.Stand(Wer(c), platz) is { } s ? J(new JsonObject { ["daten"] = s.Daten, ["nr"] = s.Nr, ["zeit"] = s.Zeit.ToString("O") }) : J(new JsonObject { ["fehler"] = "Hier ist noch nichts gespeichert." }, 404));
         _app.MapPut("/api/stand/{platz}", async (HttpContext c, string platz) => { var w = Wer(c); var k = await Koerper(c); return J(new JsonObject { ["nr"] = Buch.StandSichern(w, platz, S(k["daten"]) ?? throw new RegelException(400, "„daten“ ist ein Text."), (int)Math.Clamp(k["nr"] is null ? 0 : Zahl(k["nr"]), 0, int.MaxValue - 1)) }); }); _app.MapDelete("/api/stand/{platz}", (HttpContext c, string platz) => { Buch.StandWeg(Wer(c), platz); return Results.NoContent(); });
-        _app.MapPost("/api/raum", (HttpContext c) => { Wer(c); return J(new JsonObject { ["raum"] = _raeume.Neu() }, 201); }); _app.MapGet("/api/raum/{code}", async (HttpContext c, string code) => { if (!c.WebSockets.IsWebSocketRequest) throw new RegelException(400, "Räume laufen über WebSocket."); using var ws = await c.WebSockets.AcceptWebSocketAsync(); await _raeume.Betreten(code.ToUpperInvariant(), ws, c.RequestAborted); });
+        _app.MapPost("/api/raum", (HttpContext c) => { var w = Wer(c); return J(new JsonObject { ["raum"] = _raeume.Neu(w) }, 201); }); _app.MapGet("/api/raum/{code}", async (HttpContext c, string code) => { if (!c.WebSockets.IsWebSocketRequest) throw new RegelException(400, "Räume laufen über WebSocket."); using var ws = await c.WebSockets.AcceptWebSocketAsync(); await _raeume.Betreten(code.ToUpperInvariant(), ws, c.RequestAborted); });
 
         if (verwaltung is not null)
         {

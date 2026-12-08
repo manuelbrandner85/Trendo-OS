@@ -550,7 +550,8 @@ public partial class MainWindow
             if (File.Exists(f)) { if (new FileInfo(f).Length == inhalt.Length && File.ReadAllBytes(f).AsSpan().SequenceEqual(inhalt)) break; if (i == 999) throw new IOException("Im Ordner des Servers liegen schon zu viele Spiele mit diesem Namen."); continue; }
             if (Directory.Exists(f)) continue; var teil = Path.Combine(www, "." + Guid.NewGuid().ToString("N") + ".teil"); try { File.WriteAllBytes(teil, inhalt); File.Move(teil, f, false); break; } finally { File.Delete(teil); }
         }
-        var adresse = $"http://127.0.0.1:{laeuft.Port}/{Uri.EscapeDataString(datei)}"; if (!_opt.Isolated) Launch(adresse); _progMsg[PixelKey] = $"„{datei}“ liegt auf dem Server und öffnet sich im Browser. Bestenliste: {l.Name}."; return adresse;
+        var adresse = $"http://127.0.0.1:{laeuft.Port}/{Uri.EscapeDataString(datei)}"; if (!_opt.Isolated) Launch(adresse); var hoch = s.Regeln.SelectMany(r => r.Dann).Where(t => t.Was == "punkte").Select(t => t.N).DefaultIfEmpty(0).Max(); var eng = l.Max < hoch * 10L || l.JeSekunde > 0 && l.JeSekunde < hoch;
+        _progMsg[PixelKey] = $"„{datei}“ liegt auf dem Server und öffnet sich im Browser. Bestenliste: {l.Name}." + (eng ? $" Sie lässt höchstens {l.Max.ToString("N0", GsDe)} Punkte{(l.JeSekunde > 0 ? $" und {l.JeSekunde.ToString("N0", GsDe)} je Sekunde" : "")} zu. Für dieses Spiel ist das knapp, leg dort besser eine neue Bestenliste an." : ""); return adresse;
     }
 
     Control PgProperties(ProgramDocument d)
