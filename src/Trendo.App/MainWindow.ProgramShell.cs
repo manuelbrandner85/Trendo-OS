@@ -693,7 +693,7 @@ public partial class MainWindow
         if (AssistQuiet > 0) { a(); return; } // T-0315: Vorschau-Lauf des Assistenten – kein Neuzeichnen, Fehler gehen an den Assistenten
         try { a(); _progErr.Remove(key); }
         catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or KeyNotFoundException
-                                   or OverflowException or System.Text.Json.JsonException) // T-0820k (K6): zu große Zahl, kaputte JSON-Datei → Meldung statt Absturz
+                                   or OverflowException or System.Text.Json.JsonException or System.Text.RegularExpressions.RegexMatchTimeoutException) // T-0820k (K6): zu große Zahl, kaputte JSON-Datei → Meldung statt Absturz
         {
             // E7: Alltagssatz statt Systemtext, dazu ein Knopf (Nochmal, Einrichten, anderen Ort wählen, Claude fragen); der technische Text bleibt aufklappbar
             var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => ProgramRun(key, a));
@@ -711,7 +711,7 @@ public partial class MainWindow
             _progMsg[key] = "Exportiert: " + res; _progErr.Remove(key); BigExported(key, d, res); NotifyFileResult(_progMsg[key]);
         }
         catch (OperationCanceledException) { _progMsg[key] = "Export abgebrochen. Es wurde nichts gespeichert."; _progErr.Remove(key); }
-        catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or OverflowException)
+        catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or OverflowException or System.Text.RegularExpressions.RegexMatchTimeoutException)
         {
             var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => _ = ExportInBackground(key, spec, d, x));
         }

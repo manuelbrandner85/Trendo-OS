@@ -75,11 +75,15 @@ public static partial class DokuMarkdown
     public static IReadOnlyList<DkSpan> Innen(string t, int tiefe = 0)
     {
         if (tiefe > 4) return [new("text", t, "", [])]; var r = new List<DkSpan>(); var text = new StringBuilder(); void Raus() { if (text.Length > 0) r.Add(new("text", text.ToString(), "", [])); text.Clear(); } var ab = 0; DkSpan Mit(string art, string x, string url = "") { var k = Innen(x, tiefe + 1); return new(art, Nur(k), url, k); }
+        try
+        {
         foreach (Match m in InnenRx().Matches(t))
         {
             text.Append(t, ab, m.Index - ab); ab = m.Index + m.Length; var g = m.Groups; if (g["esc"].Success) { text.Append(g["esc"].Value); continue; }
             Raus(); r.Add(g["c"].Success ? new("code", g["c"].Value.Trim(), "", []) : g["bu"].Success ? new("bild", g["ba"].Value, g["bu"].Value, []) : g["lu"].Success ? Mit("link", g["la"].Value, g["lu"].Value) : g["b"].Success ? Mit("fett", g["b"].Value) : g["b2"].Success ? Mit("fett", g["b2"].Value) : g["s"].Success ? Mit("weg", g["s"].Value) : g["i"].Success ? Mit("kursiv", g["i"].Value) : g["i2"].Success ? Mit("kursiv", g["i2"].Value) : new("link", g["u"].Value, g["u"].Value, [new("text", g["u"].Value, "", [])]));
         }
+        }
+        catch (RegexMatchTimeoutException) { System.Diagnostics.Trace.WriteLine("Doku: Auszeichnung dauert zu lange, der Rest bleibt einfacher Text."); }
         text.Append(t, ab, t.Length - ab); Raus(); return r;
     }
     static string Nur(IEnumerable<DkSpan> l) => string.Concat(l.Select(s => s.Text));

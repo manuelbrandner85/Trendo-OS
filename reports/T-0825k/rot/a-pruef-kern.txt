@@ -1,0 +1,33 @@
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.25]     Trendo.Core.Tests.T0825kPruefTests.Beschaedigte_Inhaltsliste_ergibt_eine_volle_Sicherung(inhalt: "\"quellen\":[null],\"dateien\":[{\"q\":1}]") [FAIL]
+[xUnit.net 00:00:01.28]     Trendo.Core.Tests.T0825kPruefTests.Beschaedigte_Inhaltsliste_ergibt_eine_volle_Sicherung(inhalt: "\"dateien\":[null]") [FAIL]
+[xUnit.net 00:00:01.29]     Trendo.Core.Tests.T0825kPruefTests.Ganze_Endungen_sind_rot(seite: "*.github.io", ampel: 2) [FAIL]
+[xUnit.net 00:00:01.29]     Trendo.Core.Tests.T0825kPruefTests.Ganze_Endungen_sind_rot(seite: "*.co.uk", ampel: 2) [FAIL]
+  Fehler Trendo.Core.Tests.T0825kPruefTests.Beschaedigte_Inhaltsliste_ergibt_eine_volle_Sicherung(inhalt: "\"quellen\":[null],\"dateien\":[{\"q\":1}]") [11 ms]
+  Fehlermeldung:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Fehler Trendo.Core.Tests.T0825kPruefTests.Beschaedigte_Inhaltsliste_ergibt_eine_volle_Sicherung(inhalt: "\"dateien\":[null]") [9 ms]
+  Fehlermeldung:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Fehler Trendo.Core.Tests.T0825kPruefTests.Ganze_Endungen_sind_rot(seite: "*.github.io", ampel: 2) [7 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Fehler Trendo.Core.Tests.T0825kPruefTests.Ganze_Endungen_sind_rot(seite: "*.co.uk", ampel: 2) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+[xUnit.net 00:00:01.30]     Trendo.Core.Tests.T0825kPruefTests.Ganze_Endungen_sind_rot(seite: "*.com", ampel: 2) [FAIL]
+  Fehler Trendo.Core.Tests.T0825kPruefTests.Ganze_Endungen_sind_rot(seite: "*.com", ampel: 2) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+[xUnit.net 00:00:03.29]     Trendo.Core.Tests.T0825kPruefTests.Codepruefung_endet_auch_bei_boesartigem_Code [FAIL]
+  Fehler Trendo.Core.Tests.T0825kPruefTests.Codepruefung_endet_auch_bei_boesartigem_Code [1 s]
+  Fehlermeldung:
+   System.Text.RegularExpressions.RegexMatchTimeoutException : The Regex engine has timed out while trying to match a pattern to an input string. This can occur for many reasons, including very large inputs or excessive backtracking caused by nested quantifiers, back-references and other factors.
+
+Fehler!      : Fehler:     6, erfolgreich:     7, übersprungen:     0, gesamt:    13, Dauer: 2 s - Trendo.Core.Tests.dll (net10.0)

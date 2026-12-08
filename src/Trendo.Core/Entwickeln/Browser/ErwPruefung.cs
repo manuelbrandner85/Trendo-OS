@@ -20,13 +20,18 @@ public static class ErwPruefung
         [Alle] = (2, "Liest und ändert alles auf jeder Seite, auch bei Bank und E-Mail."),
     };
     /// <summary>Was ein Recht bedeutet. Ein Seitenname wie beispiel.de ist gelb, Unbekanntes auch.</summary>
-    public static (int Ampel, string Darf) Erklaer(string recht) => Bekannt.TryGetValue(recht.Trim(), out var r) ? r : recht.Contains("://*/", StringComparison.Ordinal) ? Bekannt[Alle] : recht.Contains('.') ? (1, $"Liest und ändert alles auf {recht.Trim()}.") : (1, "Dieses Recht kennt Trendo nicht. Lies in der Anleitung des Browsers nach.");
+    public static (int Ampel, string Darf) Erklaer(string recht) => Bekannt.TryGetValue(recht.Trim(), out var r) ? r : recht.Contains("://*/", StringComparison.Ordinal) ? Bekannt[Alle] : GanzeEndung(recht.Trim()) ? (2, $"Liest und ändert alles auf jeder Seite, die auf {recht.Trim()[1..]} endet, auch bei Bank und E-Mail.") : recht.Contains('.') ? (1, $"Liest und ändert alles auf {recht.Trim()}.") : (1, "Dieses Recht kennt Trendo nicht. Lies in der Anleitung des Browsers nach.");
+
+    static readonly HashSet<string> Zweite = [.. "ac co com edu ed go gob gouv gov govt gv id info biz ltd me mil ne net nhs nom or org plc police sch school web k12 asso firm gen ind nic res adv eng art blog tm press name pro coop museum aero".Split(' ')];
+    static readonly HashSet<string> Baukasten = [.. "github.io gitlab.io pages.dev workers.dev netlify.app vercel.app web.app firebaseapp.com blogspot.com herokuapp.com azurewebsites.net cloudfront.net amazonaws.com wordpress.com jimdofree.com wixsite.com".Split(' ')];
+    /// <summary>T-0825k: „*.com“, „*.co.uk“ oder „*.github.io“ treffen unzählige fremde Seiten. So etwas trägt nur die Person ein.</summary>
+    public static bool GanzeEndung(string seite) { if (!seite.StartsWith("*.", StringComparison.Ordinal)) return false; var t = seite[2..].ToLowerInvariant(); var l = t.Split('.'); return l.Length == 1 || Baukasten.Contains(t) || l.Length == 2 && (l[1].Length == 2 || l[1].StartsWith("xn--", StringComparison.Ordinal)) && Zweite.Contains(l[0]); }
 
     public static List<Recht> Rechte(ErwPlan p)
     {
         var r = new List<Recht>(); void R(string id, string warum) { var (a, d) = Erklaer(id); r.Add(new(id, a, d, warum)); }
         if (p.Inhalt() && p.Wo == "alle") R(Alle, "Du hast „auf allen Seiten“ gewählt. Besser: nur auf bestimmten Seiten oder nach einem Klick.");
-        if (p.Inhalt() && p.Wo == "liste") foreach (var s in p.Seiten) R(s, "Dort arbeiten die Bausteine von selbst.");
+        if (p.Inhalt() && p.Wo == "liste") foreach (var s in p.Seiten) R(s, GanzeEndung(s) ? "Das sind fast alle Seiten einer ganzen Endung. Trag besser die einzelnen Seiten ein." : "Dort arbeiten die Bausteine von selbst.");
         foreach (var id in ErwExport.Rechte(p)) R(id, id switch
         {
             "storage" => p.Merken || p.Notiz ? "Für deine Notizen, gemerkten Seiten und Einstellungen." : "Damit sich Bausteine abschalten lassen.", "activeTab" => p.Inhalt() && p.Wo == "klick" ? "Damit die Bausteine nach deinem Klick wirken." : "Damit Notiz und Merkliste wissen, welche Seite offen ist.",
@@ -50,7 +55,7 @@ public static class ErwPruefung
         (false, M(@"\\x[0-9a-f]|\\u|fromCharCode|fromCodePoint|\batob\b|\[\s*['""`]|\+\s*['""`]\s*\]|\bReflect\b|\bconstructor\b|\b(window|globalThis|self|document|chrome|browser|top|parent|frames)\s*(\?\.)?\s*\["), "Der Code ist verschleiert oder greift auf Umwegen zu. Schreib ihn direkt."),
     ];
     static readonly (bool Rot, Regex Muster, string Text)[] CssMuster = [(true, M(@"@import|url\s*\(|image-set\s*\(|\bsrc\s*\(|\\"), "CSS darf nichts aus dem Internet laden."), (true, M(@"\[\s*value"), "Der Code greift nach Eingaben.")];
-    static Regex M(string s) => new(s, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+    static Regex M(string s) => new(s, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking); // T-0825k: Zeit wächst nur mit der Länge, darum keine Zeitgrenze nötig
     public static List<Fund> Code(ErwPlan p) => [.. Such(p.Js, false, JsMuster), .. Such(p.Css, true, CssMuster)];
     static IEnumerable<Fund> Such(string code, bool css, (bool Rot, Regex Muster, string Text)[] l) => l.Select(m => (m, t: m.Muster.Match(code))).Where(x => x.t.Success).Select(x => new Fund(x.m.Rot, css, code.AsSpan(0, x.t.Index).Count('\n') + 1, x.m.Text));
 }

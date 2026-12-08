@@ -539,6 +539,7 @@ public static partial class Sicherung
             try { m = JsonSerializer.Deserialize<SicherManifest>(text, MJson); }
             catch (JsonException ex) { throw new InvalidDataException("Die Inhaltsliste (manifest.json) ist beschädigt: " + ex.Message, ex); }
             if (m is null || m.Format != ManifestFormat || m.Version != 1) throw new InvalidDataException("Die Inhaltsliste gehört nicht zu einer Trendo-Sicherung (Format oder Version unbekannt).");
+            if (m.Quellen is null || m.Dateien is null || m.NichtGesichert is null || m.Quellen.Any(q => q?.Pfad is null) || m.Dateien.Contains(null!) || m.Teile?.Contains(null!) == true) throw new InvalidDataException("Die Inhaltsliste (manifest.json) ist beschädigt: Angaben fehlen."); // T-0825k
             return m;
         }
 

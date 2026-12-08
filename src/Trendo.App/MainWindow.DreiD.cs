@@ -41,7 +41,7 @@ public partial class MainWindow
     /// <summary>Ergebnis einer Hintergrundarbeit übernehmen: Fehler wie bei <see cref="ProgramRun"/>, aber ohne Zurückspringen.</summary>
     void DdErgebnis(string key, Action a)
     {
-        if (_ddZu) return; try { a(); _progErr.Remove(key); } catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or OverflowException) { var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => DdErgebnis(key, a)); } DdNachher(key);
+        if (_ddZu) return; try { a(); _progErr.Remove(key); } catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or OverflowException or System.Text.RegularExpressions.RegexMatchTimeoutException) { var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => DdErgebnis(key, a)); } DdNachher(key);
     }
     /// <summary>Dokument oder Trendo schließt: laufende Arbeit dazu endet, auch der selbst gestartete Blender- oder FFmpeg-Prozess.</summary>
     void DdDokumentZu(string key, ProgramDocument d) { if (_ddLauf.TryGetValue(key, out var l) && l.Dok == d.Id) l.Cts.Cancel(); EwOrdnerWeg(d); if (_rgFrage?.Doc == d.Id) RgFrageZu(null); if (_skAufnahme is not null && _skAufnahmeDok == d.Id) SkAufnahmeWeg(); if (_skMotorDok == d.Id || key == KlangKey) SkStopp(); GsStopp(d.Id); }

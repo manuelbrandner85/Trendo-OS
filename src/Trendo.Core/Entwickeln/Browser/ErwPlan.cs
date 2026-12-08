@@ -94,6 +94,7 @@ public sealed class ErwPlan
         var r = new List<string>();
         if (!Inhalt() && !Merken && !Notiz) r.Add("Die Erweiterung macht noch nichts. Füg einen Baustein hinzu.");
         if (Inhalt() && Wo == "liste" && Seiten.Count == 0) r.Add("Es ist noch keine Seite eingetragen, auf der die Erweiterung laufen soll.");
+        if (Inhalt() && Wo == "liste" && Seiten.FirstOrDefault(ErwPruefung.GanzeEndung) is { } weit) r.Add($"„{weit}“ trifft fast alle Seiten mit dieser Endung, auch Banken und E-Mail. Trag besser die einzelnen Seiten ein.");
         if ((Merken || Notiz) && !Popup && !Leiste) r.Add("Für gemerkte Seiten und Notizen fehlt ein Fenster. Schalte das kleine Fenster oder die Seitenleiste ein.");
         if (Beschreibung.Trim() == "") r.Add("Die Beschreibung für den Store fehlt.");
         if (Gecko.EndsWith(".beispiel", StringComparison.Ordinal)) r.Add("Die Firefox-Kennung ist noch das Beispiel. Ändere sie vor dem Veröffentlichen.");

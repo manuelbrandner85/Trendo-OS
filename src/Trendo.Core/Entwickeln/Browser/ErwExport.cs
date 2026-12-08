@@ -69,6 +69,7 @@ public static class ErwExport
         return r;
     }
 
+    public const string NeueFassung = "Neue Fassung: Entpack sie in denselben Ordner und ersetz die alten Dateien, dann im Browser neu laden. Aus einem anderen Ordner gilt sie im Browser als andere Erweiterung, und deine gespeicherten Notizen und gemerkten Seiten fehlen dort.";
     public static string Laden(string browser) => browser == "firefox" ? "about:debugging#/runtime/this-firefox öffnen, „Temporäres Add-on laden“ wählen und die Datei manifest.json aus dem Ordner nehmen. Nach einem Neustart von Firefox ist sie wieder weg." : $"{browser}://extensions öffnen, den Entwicklermodus einschalten, „Entpackte Erweiterung laden“ wählen und den Ordner nehmen.";
     public static string Checkliste(ErwPlan p)
     {

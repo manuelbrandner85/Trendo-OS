@@ -1,0 +1,22 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0825k: Eine Zeitüberschreitung bei einem Muster wird zur Meldung statt zum Absturz [FAIL]
+      System.Text.RegularExpressions.RegexMatchTimeoutException : The Regex engine has timed out while trying to match a pattern to an input string. This can occur for many reasons, including very large inputs or excessive backtracking caused by nested quantifiers, back-references and other factors.
+        tests\Trendo.App.Tests\T0825kPruefUiTests.cs(39,0): at Trendo.App.Tests.T0825kPruef_Ui.<>c.<Zeitgrenze>b__2_0()
+        src\Trendo.App\MainWindow.ProgramShell.cs(694,0): at Trendo.App.MainWindow.ProgramRun(String key, Action a)
+        tests\Trendo.App.Tests\T0825kPruefUiTests.cs(39,0): at Trendo.App.Tests.T0825kPruef_Ui.Zeitgrenze()
+    T-0825k Doku: Die KI-Sicht nennt weder Name, Titel noch Dateiname eingelesener Seiten, auch nicht in alten Versionen; nach der Freigabe schon [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+                              ↓ (pos 15)
+      String: "{"v":1,"name":"GEHEIM Firma","version":"9.9","farb"···
+      Found:  "GEHEIM"
+        tests\Trendo.App.Tests\T0825kPruefUiTests.cs(32,0): at Trendo.App.Tests.T0825kPruef_Ui.Doku_sicht()
+    T-0825k Erweiterung: Claude trägt keine Muster über ganze Endungen ein; bei der Person sind sie rot, und die Anleitung nennt denselben Ordner für neue Fassungen [FAIL]
+      *.co.uk{"ok":true,"seite":"erweiterung-programm","meldung":"Neues Dokument.","dateibaum":null,"status":"0 Bausteine \u00B7 Rechte gr\u00FCn \u00B7 Die Erweiterung macht noch nichts. F\u00FCg einen Baustein hinzu."}
+        tests\Trendo.App.Tests\T0825kPruefUiTests.cs(23,0): at Trendo.App.Tests.T0825kPruef_Ui.Endungen()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 3, Errors: 0, Failed: 3, Skipped: 0, Not Run: 0, Time: 3,767s
