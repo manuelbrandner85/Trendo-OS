@@ -64,8 +64,8 @@ public class T0813Luecken_Ui
         finally { PlatteE2E.End(); w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0813 L2 Programme „Exportieren“ (prog-export-*): Liegt die Exportdatei schon da, fragt Claude vor dem Überschreiben (Nein → byte-gleich, Ja → neu geschrieben); eigener Klick wie bisher ohne Rückfrage")]
-    public async Task Program_export_overwrite_only_with_yes()
+    [AvaloniaFact(DisplayName = "T-0813 L2 Programme „Exportieren“ (prog-export-*): Liegt die Exportdatei schon da, schreiben Person und Claude „Titel (2)“, „Titel (3)“ – die vorhandene bleibt byte-gleich, deshalb keine Karte (T-0825d, vorher Überschreiben nach „Ja“)")]
+    public async Task Program_export_never_replaces()
     {
         var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
         try
@@ -76,14 +76,11 @@ public class T0813Luecken_Ui
             var file = Assert.Single(Directory.GetFiles(root, "*.md", SearchOption.AllDirectories).Where(f => !before.Contains(f)));
             File.WriteAllText(file, "MEINE ÄNDERUNGEN AM EXPORT");
             var m = await PlatteE2E.Bridge(w, GK, Path.Combine(root, "bruecke"));
-            var nein = await PlatteE2E.Nein(w, m, "prog-export-bible", Path.GetFileName(file), Path.GetDirectoryName(file)!);
-            Assert.True(nein.Karte.Contains("überschrieben", StringComparison.Ordinal), nein.Karte);
-            await PlatteE2E.Ja(w, m, "prog-export-bible", Path.GetFileName(file));
-            Assert.NotEqual("MEINE ÄNDERUNGEN AM EXPORT", File.ReadAllText(file));
-            // gibt es die Datei noch nicht, legt Claude sie ohne Rückfrage neu an (nichts wird ersetzt)
-            File.Delete(file);
+            string Nr(int i) => Path.ChangeExtension(file, null) + $" ({i}).md";
             var neu = await PlatteE2E.Klick(w, m, "prog-export-bible", ja: false);
-            Assert.False(neu.Failed, neu.Text); Assert.Empty(neu.Karten); Assert.True(File.Exists(file));
+            Assert.False(neu.Failed, neu.Text); Assert.Empty(neu.Karten); Assert.True(File.Exists(Nr(2))); Assert.Contains(Path.GetFileName(Nr(2)), w.ProgramMessage(GK));
+            w.Show(GK); Settle(); RealClickName(w, "prog-export-bible"); Assert.True(File.Exists(Nr(3))); Assert.Equal("Exportiert: " + Nr(3), w.ProgramMessage(GK));
+            Assert.Equal("MEINE ÄNDERUNGEN AM EXPORT", File.ReadAllText(file)); Assert.Equal(File.ReadAllText(Nr(2)), File.ReadAllText(Nr(3)));
         }
         finally { PlatteE2E.End(); w.Close(); }
     }

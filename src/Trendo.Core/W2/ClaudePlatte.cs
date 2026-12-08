@@ -130,6 +130,7 @@ public static partial class ClaudeActions
         new("prog-cmd-bt-import", "eine Geräteliste aus einer Datei einlesen"),
         new("prog-cmd-ds-bild", "ein Bild aus einer Datei als Scan-Seite übernehmen"),
         // T-0821c: Dateien synchronisieren und Sicherung & Wiederherstellen (die Seiten nennen Ordnerpaar bzw. Stand über PlatteZiel)
+        new("fs-um-yes", "beim letzten Abgleich verschobene Dateien wieder an ihren alten Ort bringen (überschreibt nichts)"),
         new("fs-run-yes", "zwei Ordner nach dem gezeigten Plan abgleichen (kopiert, überschreibt und entfernt Dateien; Altes kommt in den Papierkorb oder Versionsordner)"),
         new("prog-cmd-sb-jetzt", "einen neuen Sicherungsstand in das gewählte Ziel schreiben"),
         new("sb-rueck-yes", "die Dateien aus einem Sicherungsstand zurückspielen (vorhandene nur bei „ersetzen“; die alte Fassung kommt in den Papierkorb)"),

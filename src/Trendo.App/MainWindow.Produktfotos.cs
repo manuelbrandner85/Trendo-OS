@@ -291,7 +291,7 @@ public partial class MainWindow
         UserFile(file); // T-0764: Ziel wählt die Person
         var (p, e) = PhotoExportPrep(d);
         var r = Task.Run(() => PhotoProcessAsync(p, e, file, format)).GetAwaiter().GetResult();
-        PhotoExportTrack(d, p, file, r.Befunde);
+        Trendo.Core.Programs.ExportAblage.NachAblage(file, z => PhotoExportTrack(d, p, z, r.Befunde));
         return file;
     }
 
@@ -305,7 +305,7 @@ public partial class MainWindow
         try
         {
             var r = await Task.Run(() => PhotoProcessAsync(p, e, file, format));
-            PhotoExportTrack(d, p, file, r.Befunde);
+            Trendo.Core.Programs.ExportAblage.NachAblage(file, z => PhotoExportTrack(d, p, z, r.Befunde));
             return file;
         }
         finally { _photoBusy = false; }

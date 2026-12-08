@@ -28,7 +28,7 @@ public class T0815Einzelaktionen(ITestOutputHelper log)
     {
         var offen = Offene(Tabelle);
         Assert.True(offen.Count == 0, "OFFEN bzw. ohne Grund: " + string.Join(", ", offen));
-        Assert.Equal(116, Tabelle.Length); // T-0823a: +1 (hs-plan-ja), T-0823b: +1 (mc-plan-ja), T-0821a: +4 (as-ja, as-s-*-zurueck, dc-ja, dc-plan-*-zurueck), T-0821b: +6 Systemknöpfe (bt-/ds-/fz-plan-ja, drei Importe), T-0821c: +4 (fs-run-yes, prog-cmd-sb-jetzt, sb-rueck-yes, sb-weg-yes), alle mit E2E-Test
+        Assert.Equal(117, Tabelle.Length); // T-0825d: +1 (fs-um-yes), T-0823a: +1 (hs-plan-ja), T-0823b: +1 (mc-plan-ja), T-0821a: +4 (as-ja, as-s-*-zurueck, dc-ja, dc-plan-*-zurueck), T-0821b: +6 Systemknöpfe (bt-/ds-/fz-plan-ja, drei Importe), T-0821c: +4 (fs-run-yes, prog-cmd-sb-jetzt, sb-rueck-yes, sb-weg-yes), alle mit E2E-Test
         // jede Zeile „Liste“/„Dateibaum“ ist eine Aktion, die Claude auslösen kann – sie braucht einen echten Test (Status nur für Zustand/Werkzeug/Hinweis)
         var ohneTest = Tabelle.Where(z => z.Weg is "Liste" or "Dateibaum-Muster" && !IstTest(z.E2E) && !z.E2E.StartsWith("NICHT ERREICHBAR", StringComparison.Ordinal)).Select(z => z.Muster).ToList();
         Assert.True(ohneTest.Count == 0, "Liste/Dateibaum ohne Ende-zu-Ende-Test: " + string.Join(", ", ohneTest));

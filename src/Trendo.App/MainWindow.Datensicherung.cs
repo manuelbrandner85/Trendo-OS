@@ -27,6 +27,7 @@ public partial class MainWindow
     /// <summary>Name des Menüband-Knopfs „Jetzt sichern“ (Hülle: „prog-cmd-“ + Befehl). Er steht in <c>ClaudeActions.PlattenKnoepfe</c> – klickt Claude ihn, fragt Trendo vorher.</summary>
     public const string SbJetztKnopf = "prog-cmd-sb-jetzt";
 
+    bool _sbVoll; // T-0825d: beim nächsten Sichern alles lesen und prüfen (gilt einmal)
     string _sbPw = ""; // nur im Arbeitsspeicher, nie im Dokument, nie auf der Platte
     string _sbPw2 = ""; // T-0821k W4: „Passwort wiederholen“ – ebenso nur im Arbeitsspeicher
     CancellationTokenSource? _sbCts; string _sbLaeuft = "";
@@ -135,6 +136,7 @@ public partial class MainWindow
                 case "name": if (w.Length is 0 or > 80) throw new ArgumentException("Name: 1 bis 80 Zeichen."); a.Name = w; break;
                 case "format": a.Format = Enum.Parse<SicherFormat>(w); if (a.Format == SicherFormat.Ordner) a.Verschluesselt = false; break;
                 case "verschluesselt": a.Verschluesselt = w == "1"; if (a.Verschluesselt) a.Format = SicherFormat.Zip; break;
+                case "geaendert": a.NurGeaendert = w == "1"; break;
                 case "letzte": a.BehaltenLetzte = Zahl(w, 1, 999, "Letzte Stände behalten"); break;
                 case "tage": a.BehaltenTage = Zahl(w, 0, 365, "Je Tag behalten"); break;
                 case "monate": a.BehaltenMonate = Zahl(w, 0, 120, "Je Monat behalten"); break;
@@ -200,13 +202,14 @@ public partial class MainWindow
         // T-0821k W4: Ein Tippfehler im Passwort machte den Stand für immer unlesbar – darum erst verschlüsseln, wenn die Wiederholung genau passt
         if (a.Verschluesselt && !string.Equals(_sbPw, _sbPw2, StringComparison.Ordinal))
             throw new InvalidOperationException("Die beiden Passwörter stimmen nicht überein. Bitte bei „Passwort wiederholen“ genau dasselbe eingeben. Es wurde nichts gesichert.");
-        var wer = CurrentPrincipal; var pw = a.Verschluesselt ? _sbPw : null; var wdh = SbWdh;
+        var wer = CurrentPrincipal; var pw = a.Verschluesselt ? _sbPw : null; var wdh = SbWdh; var alles = _sbVoll;
         SbHintergrund("Sichere …", ct =>
         {
-            var e = Sicherung.Sichern(wer, a, pw, DateTimeOffset.UtcNow, _core.Audit, SbFortschritt("Sichere"), ct, wdh);
+            var e = Sicherung.Sichern(wer, a, pw, DateTimeOffset.UtcNow, _core.Audit, SbFortschritt("Sichere"), ct, wdh, alles);
             return () =>
             {
-                var satz = $"Gesichert: {e.Dateien} Dateien ({Zeit.Groesse(e.Bytes)}) als „{e.Stand.Name}“." + (e.Vollstaendig ? "" : $" {e.NichtGesichert.Count} Datei(en) waren belegt oder nicht lesbar – siehe Protokoll.");
+                _sbVoll = false;
+                var satz = $"Gesichert: {e.Dateien} Dateien ({Zeit.Groesse(e.Bytes)}) als „{e.Stand.Name}“" + (e.NeuBytes is { } nb ? $", davon {Zeit.Groesse(nb)} neu geschrieben, geprüft" : "") + "." + (e.Hinweise.Count > 0 ? " " + string.Join(" ", e.Hinweise.Take(5)) : "") + (e.Vollstaendig ? "" : $" {e.NichtGesichert.Count} Datei(en) waren belegt oder nicht lesbar – siehe Protokoll.");
                 d.Edit("Sicherung protokolliert", x =>
                 {
                     var b = Sicherung.Lesen(x); var jetzt = DateTimeOffset.UtcNow;
@@ -270,7 +273,7 @@ public partial class MainWindow
         if (NurPersonSperre(SicherungKey, "Stand öffnen")) return; // T-0821i Nachtrag (Befund 4): nur die Person – auf jedem Weg (Knopf, Menü, erster Schritt, Plan)
         string? pfad;
         if (OrdnerWahlOverride is { } o) pfad = o("Stand öffnen");
-        else pfad = (await PickOpenFiles(new FilePickerOpenOptions { Title = "Sicherungsstand öffnen (ZIP oder verschlüsselt)", AllowMultiple = false, FileTypeFilter = [new FilePickerFileType("Sicherungsstand") { Patterns = ["stand-*.zip", "stand-*.zip.tsich"] }] })).Select(x => x.TryGetLocalPath()).OfType<string>().FirstOrDefault();
+        else pfad = (await PickOpenFiles(new FilePickerOpenOptions { Title = "Sicherungsstand öffnen (ZIP oder verschlüsselt)", AllowMultiple = false, FileTypeFilter = [new FilePickerFileType("Sicherungsstand") { Patterns = ["stand-*.zip", "stand-*.zip.tsich", Sicherung.InhaltName, Sicherung.InhaltName + Tresor.Endung] }] })).Select(x => x.TryGetLocalPath()).OfType<string>().FirstOrDefault();
         if (pfad is null) return;
         ProgramRun(SicherungKey, () => SbStandAus(d, pfad));
     }
@@ -488,6 +491,7 @@ public partial class MainWindow
         },
         Help = "Ein Auftrag sagt, welche Ordner gesichert werden, wohin (Ziel, am besten eine USB-Platte oder ein anderes Laufwerk) und wie lange alte Stände bleiben. "
              + "„Jetzt sichern“ legt einen Stand an – als ZIP oder als Ordner, mit einer Inhaltsliste (manifest.json) und der Prüfsumme (SHA-256) jeder Datei; ein ZIP öffnet auch der Explorer. "
+             + "Mit „Nur Geändertes neu speichern“ nutzt ein neuer Stand die unveränderten Dateien des letzten mit. Trotzdem ist jeder Stand für sich vollständig, und du kannst alte Stände löschen, ohne neuere zu beschädigen. Das geht auf NTFS-Laufwerken; auf anderen (viele USB-Sticks) entsteht ein vollständiger Stand. Als ZIP besteht der Stand dann aus mehreren ZIP-Teilen in einem Ordner. "
              + "Verschlüsselt (AES-256-GCM) wird nur auf Wunsch; das Passwort speichert Trendo nie – ohne Passwort lässt sich der Stand nie wieder öffnen. "
              + "„Prüfen“ vergleicht jede Datei mit ihrer Prüfsumme. „Öffnen“ zeigt den Inhalt; daraus kannst du einzelne Dateien oder den ganzen Stand zurückspielen – an den Originalort oder in einen anderen Ordner. "
              + "Vorhandene Dateien bleiben, außer du wählst „ersetzen“; dann kommt die heutige Fassung in den Papierkorb. Sichern, Zurückspielen und Aufräumen darf nur ein Erwachsenen-Profil. "
@@ -543,7 +547,19 @@ public partial class MainWindow
         AutomationProperties.SetName(vers, "Verschlüsseln");
         vers.IsCheckedChanged += (_, _) => { if ((vers.IsChecked == true) != a.Verschluesselt) ProgramRun(SicherungKey, () => SbFeld(d, "verschluesselt", vers.IsChecked == true ? "1" : "0")); };
         was.Children.Add(new WrapPanel { Margin = new Thickness(0, 6, 0, 0), Children = { format, vers.Also(x => x.Margin = new Thickness(12, 0, 0, 0)) } });
-        if (a.Verschluesselt || _sbOffen?.Art == StandArt.Tresor || Sicherung.Staende(a).Any(s => s.Art == StandArt.Tresor))
+        var sparsam = new CheckBox { Name = "sb-geaendert", Content = "Nur Geändertes neu speichern (spart Zeit und Platz)", IsChecked = a.NurGeaendert, Foreground = Text };
+        AutomationProperties.SetName(sparsam, "Nur Geändertes neu speichern"); ToolTip.SetTip(sparsam, "Unverändertes nutzt der neue Stand aus dem letzten mit. Jeder Stand bleibt für sich vollständig. Braucht ein NTFS-Laufwerk als Ziel.");
+        sparsam.IsCheckedChanged += (_, _) => { if ((sparsam.IsChecked == true) != a.NurGeaendert) ProgramRun(SicherungKey, () => SbFeld(d, "geaendert", sparsam.IsChecked == true ? "1" : "0")); };
+        was.Children.Add(sparsam);
+        if (a.NurGeaendert)
+        {
+            var alles = new CheckBox { Name = "sb-alles", Content = "Beim nächsten Sichern alles lesen und prüfen", IsChecked = _sbVoll, Foreground = Text };
+            AutomationProperties.SetName(alles, "Beim nächsten Sichern alles lesen und prüfen"); ToolTip.SetTip(alles, "Liest jede Datei ganz und prüft auch die mitgenutzten Daten im Ziel. Dauert länger und gilt einmal.");
+            alles.IsCheckedChanged += (_, _) => _sbVoll = alles.IsChecked == true;
+            was.Children.Add(alles);
+            was.Children.Add(P((a.Format == SicherFormat.Zip ? "Ein Stand ist dann ein Ordner mit mehreren ZIP-Teilen. " : "") + $"Mitgenutzte Daten prüft Trendo spätestens alle {Sicherung.PruefTage} Tage ganz. Bitte in den Ständen nichts von Hand ändern, sie teilen sich Dateien.", Muted));
+        }
+        if (a.Verschluesselt || _sbOffen?.Verschluesselt == true || Sicherung.Staende(a).Any(s => s.Verschluesselt))
         {
             var pw = new TextBox { Name = "sb-pw", PasswordChar = '•', Text = _sbPw, PlaceholderText = $"Passwort (mindestens {Tresor.MinPasswort} Zeichen)", Width = 300, HorizontalAlignment = HorizontalAlignment.Left };
             AutomationProperties.SetName(pw, "Passwort für verschlüsselte Stände");
@@ -587,7 +603,7 @@ public partial class MainWindow
         for (var i = 0; i < Math.Min(staende.Count, 50); i++)
         {
             var s = staende[i];
-            var art = s.Art switch { StandArt.Ordner => "Ordner", StandArt.Zip => "ZIP", _ => "ZIP, verschlüsselt" };
+            var art = s.Art switch { StandArt.Ordner => "Ordner", StandArt.Zip => "ZIP", StandArt.Teile => s.Verschluesselt ? "ZIP-Teile, verschlüsselt" : "ZIP-Teile", _ => "ZIP, verschlüsselt" };
             var info = $"{Zeit.Text(s.Zeit)} · {art}" + (s.Groesse > 0 ? " · " + Zeit.Groesse(s.Groesse) : "");
             var ber = _sbBericht.GetValueOrDefault(s.Pfad);
             var zeile = new DockPanel { Name = "sb-stand-" + i, Margin = new Thickness(0, 2) };

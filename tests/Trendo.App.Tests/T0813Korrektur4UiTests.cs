@@ -192,8 +192,9 @@ public class T0813Korrektur4_Ui
 
     static async Task Run(Task t) { while (!t.IsCompleted) { Settle(); await Task.Delay(5); } await t; }
 
-    [AvaloniaFact(DisplayName = "T-0813 K4 S1 Editor (Profi), Plan-Weg: die Plan-Karte nennt „andere.txt wird ersetzt“; ändert die Person danach das Ziel auf eine andere vorhandene Datei, kommt vor dem Klick die Karte – „Nein“ lässt beide byte-gleich")]
-    public async Task Plan_saveas_foreign_asks()
+    [InlineData(false), InlineData(true)] // T-0825d: true = das Ziel ändert sich, während die Karte offen ist (vorher über den Export-Knopf geprüft, der nichts mehr ersetzt)
+    [AvaloniaTheory(DisplayName = "T-0813 K4 S1 Editor (Profi), Plan-Weg: die Plan-Karte nennt „andere.txt wird ersetzt“; ändert die Person danach das Ziel auf eine andere vorhandene Datei, kommt vor dem Klick die Karte – „Nein“ lässt beide byte-gleich")]
+    public async Task Plan_saveas_foreign_asks(bool waehrend)
     {
         var l = await Oeffne(bruecke: false);
         var w = l.W;
@@ -227,7 +228,8 @@ public class T0813Korrektur4_Ui
                     var card = w.GetLogicalDescendants().OfType<TextBlock>().FirstOrDefault(c => c.Name == "claude-consent-text" && !seen.Contains(c));
                     if (card is null) continue;
                     seen.Add(card); karten.Add(card.Text ?? "");
-                    card.GetLogicalAncestors().OfType<Control>().First(c => c.Name == "claude-consent").GetLogicalDescendants().OfType<Button>().First(x => x.Name == "claude-consent-no").Press();
+                    var ja = waehrend && karten.Count == 1; if (ja) { w.Find<TextBox>("ed-path").Text = l.Andere; Settle(); } // dieses „Ja“ galt „dritte.txt“, nicht „andere.txt“
+                    card.GetLogicalAncestors().OfType<Control>().First(c => c.Name == "claude-consent").GetLogicalDescendants().OfType<Button>().First(x => x.Name == (ja ? "claude-consent-yes" : "claude-consent-no")).Press();
                 }
                 Assert.True(t.IsCompleted, "Lauf endete nicht"); await t; Settle();
             }

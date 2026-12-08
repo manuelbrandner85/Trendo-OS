@@ -27,8 +27,8 @@ public class T0813Korrektur1_Ui
         return d;
     }
 
-    [AvaloniaFact(DisplayName = "T-0813 K1 S1 Rezepte „Kochbuch“: schreibt „Titel – Kochbuch.pdf“ – liegt diese Datei schon da, fragt Claude (Nein → byte-gleich, Ja → neu geschrieben)")]
-    public async Task Kochbuch_export_overwrite_asks()
+    [AvaloniaFact(DisplayName = "T-0813 K1 S1 Rezepte „Kochbuch“: schreibt „Titel – Kochbuch.pdf“ – liegt diese Datei schon da, bleibt sie byte-gleich und Claude legt „Titel (2) – Kochbuch.pdf“ ohne Karte an (T-0825d)")]
+    public async Task Kochbuch_export_never_replaces()
     {
         var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
         try
@@ -39,16 +39,15 @@ public class T0813Korrektur1_Ui
             Assert.False(neu.Failed, neu.Text); Assert.Empty(neu.Karten);
             var file = Assert.Single(Directory.GetFiles(root, "* – Kochbuch.pdf", SearchOption.AllDirectories));
             File.WriteAllText(file, "MEINE ÄNDERUNGEN AM KOCHBUCH");
-            var nein = await PlatteE2E.Nein(w, m, "prog-export-kochbuch", Path.GetFileName(file), Path.GetDirectoryName(file)!);
-            Assert.Contains("überschrieben", nein.Karte);
-            await PlatteE2E.Ja(w, m, "prog-export-kochbuch", Path.GetFileName(file));
-            Assert.NotEqual("MEINE ÄNDERUNGEN AM KOCHBUCH", File.ReadAllText(file));
+            var zwei = await PlatteE2E.Klick(w, m, "prog-export-kochbuch", ja: false);
+            Assert.False(zwei.Failed, zwei.Text); Assert.Empty(zwei.Karten);
+            Assert.Equal("MEINE ÄNDERUNGEN AM KOCHBUCH", File.ReadAllText(file)); Assert.True(File.Exists(file.Replace(" – Kochbuch", " (2) – Kochbuch")));
         }
         finally { PlatteE2E.End(); w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0813 K1 S1 Grundriss „3D (OBJ)“: schreibt .obj UND .mtl – ist nur die .mtl schon da, fragt Claude und nennt sie (Nein → byte-gleich, Ja → neu)")]
-    public async Task Obj_mtl_export_overwrite_asks()
+    [AvaloniaFact(DisplayName = "T-0813 K1 S1 Grundriss „3D (OBJ)“: schreibt .obj UND .mtl – ist nur die .mtl schon da, bleibt sie byte-gleich; beide neuen Dateien heißen „(2)“ und die .obj verweist auf ihre .mtl (T-0825d)")]
+    public async Task Obj_mtl_export_never_replaces()
     {
         var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
         try
@@ -60,10 +59,10 @@ public class T0813Korrektur1_Ui
             var obj = Assert.Single(Directory.GetFiles(root, "*.obj", SearchOption.AllDirectories)); var mtl = Path.ChangeExtension(obj, ".mtl");
             Assert.True(File.Exists(mtl));
             File.Delete(obj); File.WriteAllText(mtl, "MEINE MATERIALIEN"); // nur die Materialdatei liegt da (z. B. von der Person angepasst)
-            var nein = await PlatteE2E.Nein(w, m, "prog-export-obj", Path.GetFileName(mtl), Path.GetDirectoryName(mtl)!);
-            Assert.Contains("überschrieben", nein.Karte); Assert.False(File.Exists(obj));
-            await PlatteE2E.Ja(w, m, "prog-export-obj", Path.GetFileName(mtl));
-            Assert.NotEqual("MEINE MATERIALIEN", File.ReadAllText(mtl)); Assert.True(File.Exists(obj));
+            var zwei = await PlatteE2E.Klick(w, m, "prog-export-obj", ja: false);
+            Assert.False(zwei.Failed, zwei.Text); Assert.Empty(zwei.Karten); Assert.False(File.Exists(obj)); Assert.Equal("MEINE MATERIALIEN", File.ReadAllText(mtl));
+            var obj2 = Path.ChangeExtension(obj, null) + " (2).obj"; Assert.True(File.Exists(Path.ChangeExtension(obj2, ".mtl")));
+            Assert.Contains("mtllib " + Path.GetFileName(Path.ChangeExtension(obj2, ".mtl")), File.ReadAllText(obj2));
         }
         finally { PlatteE2E.End(); w.Close(); }
     }
@@ -103,8 +102,8 @@ public class T0813Korrektur1_Ui
         await t; Settle();
     }
 
-    [AvaloniaFact(DisplayName = "T-0813 K1 S2 Plan-Weg: Schritt 1 setzt den alten Titel, Schritt 2 exportiert – direkt vor dem Klick wird neu geprüft: die bearbeitete Exportdatei wird nur nach „Ja, machen“ überschrieben")]
-    public async Task Plan_rechecks_export_before_click()
+    [AvaloniaFact(DisplayName = "T-0813 K1 S2 Plan-Weg: Schritt 1 setzt den alten Titel, Schritt 2 exportiert – die bearbeitete Exportdatei bleibt byte-gleich, jeder Lauf legt ohne Karte die nächste Nummer an (T-0825d; das erneute Prüfen vor dem Klick deckt T0813Korrektur4_Ui.Plan_saveas_foreign_asks ab)")]
+    public async Task Plan_export_never_replaces()
     {
         var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
         MainWindow.ClaudeStatusOverride = () => Task.FromResult(new ClaudeCode.Status(true, true, "claude.ai", "max", @"C:\x\claude.exe"));
@@ -134,19 +133,16 @@ public class T0813Korrektur1_Ui
             w.ClaudeDockToggle(w.ClaudeStudioOf(GK)); w.Show(GK); Settle();
             if (w.Windows.Active?.Id is { } wid && w.ClaudeDockIsMax(wid)) w.Find<Button>("claude-dock-max").Press();
             w.Show(GK); Settle();
-            foreach (var ja in new[] { false, true })
+            foreach (var nr in new[] { 2, 3 })
             {
                 // die Person benennt ihr Dokument (wieder) um – über das Titelfeld wie mit der Hand
                 var tt = w.Find<TextBox>("prog-title"); tt.Focus(); tt.Text = "Mein neues Spiel"; w.Find<Button>("prog-export-bible").Focus(); Settle(); w.Show(GK); Settle();
                 Assert.Equal("Mein neues Spiel", w.ProgramActive(GK)!.Title);
                 var karten = new List<string>();
-                await Pumpe(w, w.ClaudeChatSend("Exportiere die Spielbeschreibung"), ja, karten);
-                if (w.ClaudePlanPending()) await Pumpe(w, w.ClaudeRunPlan(), ja, karten); // Plan mit Knopf: „Ausführen“
-                Assert.True(karten.Count(k => k.Contains("überschrieben", StringComparison.Ordinal)) == 1, $"Karten [{string.Join(" / ", karten)}], Titel „{w.ProgramActive(GK)?.Title}“");
-                var karte = karten.Single(k => k.Contains("überschrieben", StringComparison.Ordinal));
-                Assert.Contains(Path.GetFileName(file), karte); Assert.StartsWith("⚠ Claude möchte", karte);
-                if (!ja) Assert.Equal("MEINE BEARBEITETE SPIELBESCHREIBUNG", File.ReadAllText(file));
-                else Assert.NotEqual("MEINE BEARBEITETE SPIELBESCHREIBUNG", File.ReadAllText(file));
+                await Pumpe(w, w.ClaudeChatSend("Exportiere die Spielbeschreibung"), false, karten);
+                if (w.ClaudePlanPending()) await Pumpe(w, w.ClaudeRunPlan(), false, karten); // Plan mit Knopf: „Ausführen“
+                Assert.True(karten.Count == 0, $"Karten [{string.Join(" / ", karten)}], Titel „{w.ProgramActive(GK)?.Title}“");
+                Assert.Equal("MEINE BEARBEITETE SPIELBESCHREIBUNG", File.ReadAllText(file)); Assert.True(File.Exists(Path.ChangeExtension(file, null) + $" ({nr}).md"), w.ProgramMessage(GK));
                 Assert.DoesNotContain(w.GetLogicalDescendants().OfType<Control>(), c => c.Name == "claude-consent");
             }
         }
