@@ -18,11 +18,12 @@ public partial class MainWindow
 
     EwVertrauen? _ewBuch; readonly ConditionalWeakTable<ProgramDocument, HashSet<long>> _ewEigen = [];
     EwVertrauen EwBuch => _ewBuch ??= new(Path.Combine(_core.DataRoot, "entwickeln", "eigene-staende.txt"));
+    static string EwStand(ProgramDocument d) => EwVertrauen.Stand(d.Studio, d.Data);
     /// <summary>Ist das Projekt auf diesem PC entstanden oder von der Person freigegeben? Nur dann baut und startet Trendo es. Eigen ist, was über <see cref="ProgramNew"/> entstand. Alles aus einer Datei (geöffnet, Version, Sicherung, neu geladen, abgekoppelt) gilt als fremd,
     /// bis sein Stand bekannt ist oder die Person zustimmt. Jeder gezeigte Stand eines eigenen Projekts wird gemerkt (nur Prüfsummen), damit es auch nach dem Schließen als eigenes gilt.</summary>
     public bool EwVertraut(ProgramDocument d)
     {
-        var s = EwVertrauen.Stand(d.Studio, d.Data); if (!(_ewEigen.TryGetValue(d, out var h) && h.Contains(d.Herkunft))) { if (!EwBuch.Kennt(s)) return false; EwNeu(d); } EwBuch.Merken(s); return true;
+        var s = EwStand(d); if (!(_ewEigen.TryGetValue(d, out var h) && h.Contains(d.Herkunft))) { if (!EwBuch.Kennt(s)) return false; EwNeu(d); } EwBuch.Merken(s); return true;
     }
     /// <summary>Ab hier ist der Inhalt eigen. Die neue Herkunft sorgt dafür, dass Rückgängig keinen früheren fremden Stand mitnimmt.</summary>
     void EwNeu(ProgramDocument d) => _ewEigen.GetValue(d, _ => []).Add(d.NeueHerkunft());

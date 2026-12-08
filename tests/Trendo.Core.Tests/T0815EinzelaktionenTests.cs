@@ -34,7 +34,12 @@ public class T0815Einzelaktionen(ITestOutputHelper log)
         Assert.True(ohneTest.Count == 0, "Liste/Dateibaum ohne Ende-zu-Ende-Test: " + string.Join(", ", ohneTest));
         // K1 (L1): der Beleg für „NICHT ERREICHBAR“ ist ausführbar – die Brücke lehnt „claude-…“ im Wächter jedes Klicks ab (Quelle), und jede so markierte Zeile hat einen solchen Namen
         var bruecke = File.ReadAllText(Path.Combine(RepoWurzel(), "src", "Trendo.App", "MainWindow.ClaudeBridge.cs"));
-        Assert.Matches(@"async Task<McpResult\?> BridgeControlGuard\([^)]*\)\s*\{\s*var name = c\.Name \?\? """";\s*if \(name\.StartsWith\(""claude-"", StringComparison\.Ordinal\)[^\n]*return McpResult\.Fail\(", bruecke.Replace("\r\n", "\n"));
+        // T-0825i: Seit T-0824m ist der Wächter synchron und lehnt über „Nein“ ab. Geprüft wird weiter: Die Ablehnung kommt als Allererstes, „Nein“ ist eine echte Absage, und „klicken“ ruft den Wächter vor dem Druck auf.
+        var quelle = bruecke.Replace("\r\n", "\n");
+        Assert.Matches(@"BridgeFrage BridgeControlGuard\([^)]*\)\s*\{\s*static BridgeFrage Nein\(string text\) => new\(McpResult\.Fail\(text\)\);\s*var name = c\.Name \?\? """";\s*if \(name\.StartsWith\(""claude-"", StringComparison\.Ordinal\)[^\n;]*\) return Nein\(", quelle);
+        Assert.Matches(@"case ""feld_setzen"" or ""auswaehlen"" or ""klicken"" when [^\n]*\n[^\n]*\n\s*return BridgeControlGuard\(run, c, ", quelle);
+        Assert.Matches(@"T\(""klicken"",[^\n]*\n\s*\{\n[^\n]*\n\s*if \(BridgeBestaetigt\(BridgeVorfrage\(run, ""klicken"", a\)\) is \{ \} refused\) return refused;", quelle);
+        Assert.Matches(@"McpResult\? BridgeBestaetigt\(BridgeFrage f\) => f\.Nein \?\? ", quelle);
         Assert.All(Tabelle.Where(z => z.Weg is "Liste" or "Dateibaum-Muster" && z.E2E.StartsWith("NICHT ERREICHBAR", StringComparison.Ordinal)), z => Assert.True(GesperrterName(z.Muster), z.Muster));
     }
 

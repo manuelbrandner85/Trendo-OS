@@ -25,7 +25,7 @@ public sealed class T0825cSpielbuch_Ui : IDisposable
     readonly string _dir = Directory.CreateTempSubdirectory("t0825c-").FullName; readonly byte[] _geheim = RandomNumberGenerator.GetBytes(32); DateTimeOffset _jetzt = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);
     public void Dispose() => Directory.Delete(_dir, true);
     static Einstellungen E() => new() { Listen = [new() { Id = "punkte", Max = 1000, JeSekunde = 10, MinSekunden = 5 }, new() { Id = "zeit", Hoeher = false, Min = 1000, Max = 99_999 }, new() { Id = "summe", Modus = "summe" }, new() { Id = "letzter", Modus = "letzter" }], GesperrteWoerter = ["böse"], MeldungenJeMinute = 4 };
-    Spielbuch Neu(Einstellungen? e = null) => new(e ?? E(), _dir, _geheim) { Uhr = () => _jetzt };
+    Spielbuch Neu(Einstellungen? e = null) => new(e ?? E(), _dir, _geheim, () => _jetzt); // T-0825i: Die Uhr gilt schon beim Laden, sonst hing der Neustart-Test an der echten Uhrzeit
     string Journal => Path.Combine(_dir, "journal.jsonl");
     long Melde(Spielbuch b, string s, string liste, long p, double sek = 60) { var l = b.Lauf(s, liste); _jetzt = _jetzt.AddSeconds(sek); return b.Melden(s, l, p).Punkte; }
     static void Nein(int code, Action f) => Assert.Equal(code, Assert.Throws<RegelException>(f).Status);
@@ -184,7 +184,19 @@ public class T0825cSpielserver_Ui
     public Task Claude_baut() => T0825cHilfe.ClaudeBaut(K, "beispiel", "gs-neu-mehr", "listen", "name", "einstellungen", f => Assert.Contains("von-claude", File.ReadAllText(f)));
 
     [AvaloniaFact(DisplayName = "T-0825c Spiele-Server Gegenprobe: Notiz, Kennung, weitere Webseiten, Starten und Stoppen bleiben für Claude gesperrt")]
-    public Task Claude_grenzen() => T0825cHilfe.ClaudeGrenzen(K, "beispiel", [("notiz", "\"x\""), ("kennung", "\"abcdef0123456789\""), ("webseiten", "[\"https://boese.example\"]")], ["gs-start", "gs-stopp", "gs-spiel-auf"]);
+    public Task Claude_grenzen() => T0825cHilfe.ClaudeGrenzen(K, "beispiel", [("notiz", "\"x\""), ("kennung", "\"abcdef0123456789\""), ("webseiten", "[\"https://boese.example\"]")], ["gs-ordner"]);
+
+    [AvaloniaFact(DisplayName = "T-0825i Spiele-Server: Claude startet, öffnet und stoppt den Server im eigenen Projekt, im fremden nicht")]
+    public async Task Claude_startet()
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            var d = Open(w, K, "beispiel"); var m = await PlatteE2E.Bridge(w, K, Path.Combine(root, "c")); Task<PlatteE2E.Antwort> B(string b) => PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = b }, true); Assert.False((await B("gs-start")).Failed); await Until(() => w.GsServer(d) is not null, 15000, () => w.ProgramMessage(K)); Assert.False((await B("gs-spiel-auf")).Failed); Assert.False((await B("gs-stopp")).Failed); Assert.Null(w.GsServer(d));
+            d.Edit("x", x => x["name"] = "Fremd"); d.NeueHerkunft(); Assert.False(w.EwVertraut(d)); var r = await B("gs-start"); Assert.True(r.Failed || r.Text.Contains("kommt nicht von diesem PC"), r.Text); Assert.Null(w.GsServer(d)); Assert.False(w.DdLaeuft(K));
+        }
+        finally { PlatteE2E.End(); w.Close(); }
+    }
 
     [AvaloniaFact(DisplayName = "T-0825c Spiele-Server: Die lokale KI legt eine Liste erst nach Ja an, Vorhandenes bleibt, Notizen gehen nicht an die KI")]
     public async Task Ki()

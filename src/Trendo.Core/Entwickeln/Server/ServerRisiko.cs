@@ -105,6 +105,7 @@ public static partial class ServerCompose
         return b.Dienste.SelectMany(d => new[] { Z($"d {d.Name} rest", d.Rest), Z($"d {d.Name} bau", d.BauRoh), Z($"d {d.Name} netze", d.NetzeRoh), Z($"d {d.Name} pruefung", d.Pruefung?.Rest ?? "") }.Concat(d.Ports.Select(p => Z($"d {d.Name} port", p.Roh))).Concat(d.Ordner.Select(o => Z($"d {d.Name} ordner", o.Roh))).Concat(d.Nach.Select(a => Z($"d {d.Name} nach {a.Dienst}", a.Roh))))
             .Concat(b.Netze.Select(t => Z("n " + t.Name, t.Rest))).Concat(b.Speicher.Select(t => Z("s " + t.Name, t.Rest))).Append(Z("oben", b.Rest)).Where(x => x.Length > 0).Order(StringComparer.Ordinal);
     }
+    public static bool HatRoh(SvBuch b) => RohTeile(b).Any();
     /// <summary>Sind alle eigenen YAML-Angaben unverändert? Wer einen ganzen Dienst, ein Netz oder einen Speicher entfernt, nimmt dessen Angaben mit.</summary>
     public static bool RohGleich(SvBuch a, SvBuch b) => RohTeile(new() { Rest = a.Rest, Dienste = [.. a.Dienste.Where(x => b.Dienste.Any(y => y.Name == x.Name))], Netze = [.. a.Netze.Where(x => b.Netze.Any(y => y.Name == x.Name))], Speicher = [.. a.Speicher.Where(x => b.Speicher.Any(y => y.Name == x.Name))] }).SequenceEqual(RohTeile(b));
 }

@@ -58,7 +58,7 @@ public partial class MainWindow
 
     public Task PaStarten(ProgramDocument d, bool nurBauen = false)
     {
-        EwPruefeVertrauen(d); var b = PaBuchVon(d); if (!nurBauen && Desktopbuch.EigenerCode(b) && NurPersonSperre(DesktopappKey, "Programm mit eigenem Code starten")) return Task.CompletedTask; if (Desktopbuch.Pruefen(b).FirstOrDefault(x => x.Fehler) is { } f) { PaSpringe(d, f); throw new InvalidOperationException(f.Text); } if (DesktopBau.Fehlt() is { } w) { PaZeige(d, "pruefung"); throw new InvalidOperationException(w); }
+        EwPruefeVertrauen(d); var b = PaBuchVon(d); if (Desktopbuch.Pruefen(b).FirstOrDefault(x => x.Fehler) is { } f) { PaSpringe(d, f); throw new InvalidOperationException(f.Text); } if (DesktopBau.Fehlt() is { } w) { PaZeige(d, "pruefung"); throw new InvalidOperationException(w); }
         var o = DdZwischen(); return DdArbeit(d, DesktopappKey, "Trendo baut dein Programm. Beim ersten Mal lädt .NET die Fensterbausteine …", async ct =>
         {
             try

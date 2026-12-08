@@ -30,7 +30,7 @@ public partial class MainWindow
         public (string Was, string Stand)? Frage; public double Schrift = 1; public List<string> Verlauf = [];
         public (string Plan, AppLauf Lauf)? Lauf; public (byte[] Jpeg, string Name, string Herkunft)? Bild; public string? Apk, Geprueft;
     }
-    readonly EigenerStand _gaEigen = new(); readonly Dictionary<string, GappSicht> _gaSicht = []; string _gaListe = "";
+    readonly Dictionary<string, GappSicht> _gaSicht = []; string _gaListe = "";
 
     private void InitAndroidApps() => RegisterProgram(FachTabs, GappSpec(GappAndroid), "android", "android app", "android-apps", "handy app", "app bauen", "apk", "kotlin", "pwa", "web-app", "app ohne code", "smartphone app");
     private void InitTvUhrApps() => RegisterProgram(FachTabs, GappSpec(GappTv), "tv app", "fernseher app", "android tv", "google tv", "uhr app", "smartwatch", "wear os", "tv- und uhr-apps", "bilderrahmen tv", "wearable");
@@ -46,7 +46,7 @@ public partial class MainWindow
     /// <summary>Eine Änderung = ein Rückgängig-Schritt. Wird die App dadurch ungültig, bleibt alles, wie es war.</summary>
     public void GappAendern(ProgramDocument d, string label, Action<AppPlan> change)
     {
-        var p = GappPlan(d); var vorher = p.Json(); change(p); if (p.Problem() is { } x) throw new ArgumentException(x); var neu = p.Json(); GeldSetzen(d, label, neu); _gaEigen.Weiter(vorher, neu);
+        var p = GappPlan(d); change(p); if (p.Problem() is { } x) throw new ArgumentException(x); GeldSetzen(d, label, p.Json());
     }
     static string GappText(string? t, int max = AppPlan.MaxText) { var s = new string([.. (t ?? "").ReplaceLineEndings("\n").Where(c => c == '\n' || !char.IsControl(c))]); return s.Length <= max ? s : char.IsHighSurrogate(s[max - 1]) ? s[..(max - 1)] : s[..max]; }
 
@@ -165,7 +165,7 @@ public partial class MainWindow
     {
         var a = AppPlan.Aus(vorher); var b = AppPlan.Aus(nachher); if (b.Problem() is { } p) return p; if ((a.Kennung, a.Geraet) != (b.Kennung, b.Geraet)) return "Kennung und Gerät legt die Vorlage fest.";
         if (b.Bilder.Any(x => a.BildOf(x.Id) is not { } alt || (alt.Daten, alt.Herkunft, alt.Name) != (x.Daten, x.Herkunft, x.Name))) return KiHerkunft;
-        _gaEigen.Weiter(a.Json(), b.Json()); return null;
+        return null;
     }
     /// <summary>Der Plan ohne Bilddaten und ohne Dateinamen eingelesener Bilder.</summary>
     static JsonObject GappKiView(JsonObject data)
@@ -183,7 +183,7 @@ public partial class MainWindow
         {
             Sentence = an ? "Bildschirme zusammenklicken, sofort ausprobieren und als Kotlin-Projekt oder installierbare Web-App weitergeben." : "Apps für Fernseher und Uhr bauen, mit Steuerkreuz oder Krone ausprobieren und als Kotlin-Projekt weitergeben.",
             Folder = an ? "Android-Apps" : "TV- und Uhr-Apps", FillHeight = true, GroupLevels = new() { ["App"] = 0, ["Seite"] = 0, ["Daten"] = 0, ["Ansicht"] = 0 },
-            Templates = [.. AppVorlagen.Alle.Where(v => v.Geraet == "handy" == an).Select(v => new ProgramTemplate(v.Id, v.Name, v.Hinweis, () => { var j = AppVorlagen.Neu(v.Id, BizJson.NewId("ap")).Json(); _gaEigen.Merke(EigenerStand.Von(j)); return j; }))],
+            Templates = [.. AppVorlagen.Alle.Where(v => v.Geraet == "handy" == an).Select(v => new ProgramTemplate(v.Id, v.Name, v.Hinweis, () => AppVorlagen.Neu(v.Id, BizJson.NewId("ap")).Json()))],
             Ribbon =
             [
                 ("App", [
@@ -204,8 +204,8 @@ public partial class MainWindow
             MainStep = d => N(GappS(d).Modus switch { 3 => "fertig", 4 => GappSdk() is not null ? "apk" : GappPlan(d).Geraet == "uhr" ? "probe" : "pruefen", _ => "probe" }),
             Exports = SkEigeneNamen(
             [
-                new("kotlin", "Kotlin-Projekt (ZIP)", ".zip", (d, f) => { var z = PixelSpielZip(GappKotlin(GappPlan(d))); return RzAtomic(f, t => File.WriteAllBytes(t, z)); }),
-                new("web", "Web-App (ZIP)", ".zip", (d, f) => { var p = GappPlan(d); if (p.Geraet == "uhr") throw new InvalidOperationException("Uhren haben keinen Browser für Web-Apps. Nimm das Kotlin-Projekt."); var z = PixelSpielZip(AppExport.Web(p)); return RzAtomic(f, t => File.WriteAllBytes(t, z)); }),
+                new("kotlin", "Kotlin-Projekt (ZIP)", ".zip", (d, f) => { EwErwachsen(); var z = PixelSpielZip(GappKotlin(GappPlan(d))); return RzAtomic(f, t => File.WriteAllBytes(t, z)); }),
+                new("web", "Web-App (ZIP)", ".zip", (d, f) => { EwErwachsen(); var p = GappPlan(d); if (p.Geraet == "uhr") throw new InvalidOperationException("Uhren haben keinen Browser für Web-Apps. Nimm das Kotlin-Projekt."); var z = PixelSpielZip(AppExport.Web(p)); return RzAtomic(f, t => File.WriteAllBytes(t, z)); }),
                 new("liste", "Store-Checkliste (Text)", ".md", (d, f) => { var t0 = AppExport.Checkliste(GappPlan(d)); return RzAtomic(f, t => File.WriteAllText(t, t0, new System.Text.UTF8Encoding(false))); }),
             ], (_, _) => null),
             SimpleExports = 2, SimplePrefer = [N("probe"), N("seite"), N("regel"), N("fertig")],
@@ -228,7 +228,7 @@ public partial class MainWindow
 
     Control GappWorkspace(ProgramDocument d, GappArt g)
     {
-        var p = GappPlan(d); var v = GappS(d); Control inhalt;
+        EwVertraut(d); var p = GappPlan(d); var v = GappS(d); Control inhalt;
         if (p.Problem() is { } x) inhalt = P("Diese App lässt sich nicht anzeigen: " + x + " Strg+Z nimmt die letzte Änderung zurück.", Text);
         else inhalt = v.Modus switch { 1 => GappRegelnView(d, g, p), 2 => GappDatenView(d, g, p), 3 => GappProbeView(d, g, p), 4 => GappFertigView(d, g, p), _ => GappSeitenView(d, g, p) };
         var grid = GtRahmen(g.Px + "-work", g.Key, g.Px, GtAnsichten(g.Key, g.Px, GappModes, v.Modus, i => { if (i == 3) GappProbieren(d); else v.Modus = i; }), inhalt); DdStreifen(grid, g.Key, g.Px, false);

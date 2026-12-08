@@ -70,12 +70,12 @@ public sealed class Spielbuch : IDisposable
     long _staende, _grund;
     readonly object _tor = new(); readonly Einstellungen _e; readonly TimeZoneInfo _zone; readonly byte[] _geheim; readonly string _datei; readonly FileStream _sperre; FileStream _schreiber = null!; bool _zu;
     readonly Dictionary<string, Person> _spieler = []; readonly Dictionary<string, string> _namen = new(StringComparer.Ordinal); readonly Dictionary<string, Topf> _toepfe = []; readonly Dictionary<string, DateTimeOffset> _benutzt = []; readonly LinkedList<Abgelehnt> _abgelehnt = new();
-    public Func<DateTimeOffset> Uhr { get; init; } = () => DateTimeOffset.UtcNow;
+    public Func<DateTimeOffset> Uhr { get; }
     public Einstellungen Einstellungen => _e;
 
-    public Spielbuch(Einstellungen e, string ordner, byte[] geheim)
+    public Spielbuch(Einstellungen e, string ordner, byte[] geheim, Func<DateTimeOffset>? uhr = null)
     {
-        if (geheim.Length < 32) throw new ArgumentException("Der Schlüssel ist zu kurz."); if (Pruefen(e) is { } f) throw new InvalidDataException(f); _e = e; _geheim = geheim; _zone = TimeZoneInfo.FindSystemTimeZoneById(e.Zeitzone); Directory.CreateDirectory(ordner); _datei = Path.Combine(ordner, "journal.jsonl");
+        Uhr = uhr ?? (() => DateTimeOffset.UtcNow); if (geheim.Length < 32) throw new ArgumentException("Der Schlüssel ist zu kurz."); if (Pruefen(e) is { } f) throw new InvalidDataException(f); _e = e; _geheim = geheim; _zone = TimeZoneInfo.FindSystemTimeZoneById(e.Zeitzone); Directory.CreateDirectory(ordner); _datei = Path.Combine(ordner, "journal.jsonl");
         try { _sperre = new FileStream(Path.Combine(ordner, "sperre"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose); } catch (IOException x) { throw new IOException("Dieser Datenordner wird schon von einem laufenden Server benutzt.", x); }
         try { Laden(); _schreiber = Neu(); } catch { _sperre.Dispose(); throw; }
     }

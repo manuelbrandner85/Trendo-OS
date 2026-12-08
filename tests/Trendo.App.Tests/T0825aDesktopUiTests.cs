@@ -122,7 +122,7 @@ public class T0825aDesktop_Ui
         finally { PlatteE2E.End(); w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0825a STUDIO-DESKTOPAPP-01 Claude baut: Element und Regel anlegen, ändern, bauen und starten, speichern, exportieren ohne Karte; mit eigenem Code startet über Befehl und Knopf nur die Person, bauen darf Claude; Autor bleibt", Timeout = 600_000)]
+    [AvaloniaFact(DisplayName = "T-0825a STUDIO-DESKTOPAPP-01 Claude baut: Element und Regel anlegen, ändern, bauen und starten, speichern, exportieren ohne Karte; im eigenen Projekt auch mit eigenem Code, über Befehl und Knopf; Autor bleibt", Timeout = 600_000)]
     public async Task Claude()
     {
         if (DesktopBau.Fehlt() is { } fehlt) { Assert.Skip(fehlt); return; } var (w, _, root) = Ui.Open();
@@ -130,8 +130,8 @@ public class T0825aDesktop_Ui
         {
             var laeufe = Ersatz(w); var d = Open(w, PA, "liste"); var m = await PlatteE2E.Bridge(w, PA, Path.Combine(root, "c")); async Task<string> Ok(string t, JsonObject a) { var x = await T0825aHilfe.Ok(w, m, t, a); Assert.DoesNotContain(root, x, StringComparison.OrdinalIgnoreCase); return x; }
             await Ok("befehl", new() { ["name"] = "pa-neu-knopf" }); await Ok("befehl", new() { ["name"] = "pa-regel" }); Assert.Equal("knopf", B(d).Regeln[^1].Element); await Ok("dokument_setzen", new() { ["pfad"] = "version", ["wert"] = "2.0.0" }); await Ok("befehl", new() { ["name"] = "pa-starten" }); await T0825aHilfe.Fertig(w, PA); Assert.Single(laeufe); await Ok("speichern", []); Assert.Equal("2.0.0", B(ProgramDocument.Load(d.Path!, d.Studio)).Version); await Ok("exportieren", new() { ["format"] = "projekt", ["datei"] = "von-claude" }); Assert.Single(Directory.GetFiles(root, "von-claude*", SearchOption.AllDirectories));
-            await Ok("befehl", new() { ["name"] = "pa-code" }); Zeige(w, d, "pruefung"); foreach (var (t, a) in new (string, JsonObject)[] { ("befehl", new() { ["name"] = "pa-starten" }), ("klicken", new() { ["ziel"] = "pa-b-starten" }) }) { await PlatteE2E.Rufe(w, m, t, a, true); await T0825aHilfe.Fertig(w, PA); Assert.Single(laeufe); } await Ok("befehl", new() { ["name"] = "pa-bauen" }); await T0825aHilfe.Fertig(w, PA); Assert.Contains("Gebaut", w.ProgramMessage(PA)); Assert.Single(laeufe);
-            var r = await PlatteE2E.Rufe(w, m, "dokument_setzen", new() { ["pfad"] = "autor", ["wert"] = "x" }, true); Assert.True(r.Failed, r.Text); Assert.Equal("Erika Muster", B(d).Autor); PlatteE2E.End(); Tap(w, "pa-b-starten"); await T0825aHilfe.Fertig(w, PA); Assert.Equal(2, laeufe.Count);
+            await Ok("befehl", new() { ["name"] = "pa-code" }); Zeige(w, d, "pruefung"); foreach (var (t, a) in new (string, JsonObject)[] { ("befehl", new() { ["name"] = "pa-starten" }), ("klicken", new() { ["ziel"] = "pa-b-starten" }) }) { var vor = laeufe.Count; await Ok(t, a); await T0825aHilfe.Fertig(w, PA); Assert.Equal(vor + 1, laeufe.Count); } await Ok("befehl", new() { ["name"] = "pa-bauen" }); await T0825aHilfe.Fertig(w, PA); Assert.Contains("Gebaut", w.ProgramMessage(PA)); Assert.Equal(3, laeufe.Count);
+            var r = await PlatteE2E.Rufe(w, m, "dokument_setzen", new() { ["pfad"] = "autor", ["wert"] = "x" }, true); Assert.True(r.Failed, r.Text); Assert.Equal("Erika Muster", B(d).Autor); PlatteE2E.End(); Tap(w, "pa-b-starten"); await T0825aHilfe.Fertig(w, PA); Assert.Equal(4, laeufe.Count);
         }
         finally { PlatteE2E.End(); w.Close(); }
     }

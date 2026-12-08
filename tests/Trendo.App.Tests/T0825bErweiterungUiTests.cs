@@ -106,7 +106,7 @@ public class T0825bErweiterung_Ui
         finally { PlatteE2E.End(); w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0825b Claude baut eine Erweiterung über die Brücke: anlegen, ändern, speichern, exportieren, rückgängig; alle Seiten, Kennung und auffälliger Code sind gesperrt, Ausprobieren nur Person")]
+    [AvaloniaFact(DisplayName = "T-0825b Claude baut eine Erweiterung über die Brücke: anlegen, ändern, speichern, exportieren, rückgängig; alle Seiten, Kennung und auffälliger Code sind gesperrt, Ausprobieren geht im eigenen Projekt")]
     public async Task Claude_baut()
     {
         var (w, _, root) = Ui.Open();
@@ -114,7 +114,7 @@ public class T0825bErweiterung_Ui
         {
             var d = T0825bHilfe.Auf(w, EW, "woerter"); var vorher = d.Data.ToJsonString(); var m = await PlatteE2E.Bridge(w, EW, Path.Combine(root, "c")); async Task Ok(string tool, JsonObject a) { var r = await PlatteE2E.Rufe(w, m, tool, a, false); Assert.False(r.Failed, tool + ": " + r.Text); Assert.Equal("", r.Karte); Assert.DoesNotContain(root, r.Text); }
             foreach (var (pfad, wert) in new (string, JsonNode)[] { ("kennung", "x"), ("wo", "alle"), ("js", "fetch('https://x.de')"), ("js", "addEventListener('keydown', f)"), ("css", "a{background:url(x)}"), ("teile/0/art", "spion"), ("seiten", new JsonArray("*")) }) { var r = await PlatteE2E.Rufe(w, m, "dokument_setzen", new() { ["pfad"] = pfad, ["wert"] = wert }, true); Assert.True(r.Failed, pfad + ": " + r.Text); Assert.Equal(vorher, d.Data.ToJsonString()); }
-            var lauf = 0; w.ErwBrowserSuche = () => [("edge", "Edge", "msedge.exe")]; w.ErwBrowserLauf = (_, _, _, s, _) => { lauf++; return Task.FromResult(new WebsitePreview.ErweiterungLauf([.. s.Select(_ => "ok")], [])); }; var z = await PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = "ew-zeigen" }, true); Assert.True(z.Failed, z.Text); Assert.Equal(0, lauf);
+            var lauf = 0; w.ErwBrowserSuche = () => [("edge", "Edge", "msedge.exe")]; w.ErwBrowserLauf = (_, _, _, s, _) => { lauf++; return Task.FromResult(new WebsitePreview.ErweiterungLauf([.. s.Select(_ => "ok")], [])); }; await Ok("befehl", new() { ["name"] = "ew-zeigen" }); await T0825bHilfe.Fertig(w); Assert.Equal(1, lauf); lauf = 0;
             await Ok("befehl", new() { ["name"] = "ew-b-hervorheben" }); await Ok("dokument_setzen", new() { ["pfad"] = "teile/2/suche", ["wert"] = "Zwiebel" }); await Ok("dokument_setzen", new() { ["pfad"] = "js", ["wert"] = "document.title = 'Von Claude';" }); Assert.Equal(("Zwiebel", "document.title = 'Von Claude';"), (P(d).Teile[2].Suche, P(d).Js)); await Ok("befehl", new() { ["name"] = "ew-test" }); await T0825bHilfe.Fertig(w); Assert.Equal(1, lauf);
             await Ok("speichern", []); Assert.Equal(d.Data.ToJsonString(), ProgramDocument.Load(d.Path!, d.Studio).Data.ToJsonString()); await Ok("exportieren", new() { ["format"] = "firefox", ["datei"] = "von-claude" }); Assert.Single(Directory.GetFiles(root, "von-claude*", SearchOption.AllDirectories)); for (var k = 0; k < 10 && d.Data.ToJsonString() != vorher; k++) Assert.True(d.Undo()); Assert.Equal(vorher, d.Data.ToJsonString());
         }

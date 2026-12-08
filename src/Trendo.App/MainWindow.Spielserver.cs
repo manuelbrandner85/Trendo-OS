@@ -44,9 +44,11 @@ public partial class MainWindow
 
     // ---------------- Betrieb ----------------
 
+    /// <summary>Server starten, stoppen und öffnen: nur Erwachsene. Claude darf es bei eigenen Projekten, bei fremden nie.</summary>
+    void GsDarf(ProgramDocument d) { EwErwachsen(); if (KiActing && !EwVertraut(d)) throw new InvalidOperationException("Dieses Projekt kommt nicht von diesem PC. Den Server bedient hier nur die Person selbst."); }
     public Task GsStart(ProgramDocument d)
     {
-        if (NurPersonSperre(SpielserverKey, "Server starten")) return Task.CompletedTask; var b = GsLies(d); if (b.Listen.Count == 0) throw new InvalidOperationException("Leg zuerst eine Bestenliste an."); GsTun(d, "Ansicht", x => x.Ansicht = "server"); if (_gsLauf.ContainsKey(d.Id)) { _progMsg[SpielserverKey] = "Der Server läuft schon."; return Task.CompletedTask; }
+        GsDarf(d); var b = GsLies(d); if (b.Listen.Count == 0) throw new InvalidOperationException("Leg zuerst eine Bestenliste an."); GsTun(d, "Ansicht", x => x.Ansicht = "server"); if (_gsLauf.ContainsKey(d.Id)) { _progMsg[SpielserverKey] = "Der Server läuft schon."; return Task.CompletedTask; }
         var name = "spielserver-" + b.Kennung; if (_core.Secrets.Get(name) is not { Length: > 0 } geheim) _core.Secrets.Set(name, geheim = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))); var basis = Path.Combine(WorkFolder("Spiele-Server"), b.Kennung); var port = _opt.Isolated ? 0 : b.Port;
         return DdArbeit(d, SpielserverKey, "Server startet …", async ct =>
         {
@@ -58,10 +60,10 @@ public partial class MainWindow
     void GsStopp(string doc) { if (_gsLauf.Remove(doc, out var s)) Task.Run(async () => await s.Server.DisposeAsync()).Wait(8000); }
     void GsAlleStoppen() { foreach (var k in _gsLauf.Keys.ToList()) GsStopp(k); }
     SpielServer.Server GsDa(ProgramDocument d) => GsServer(d) ?? throw new InvalidOperationException("Starte zuerst den Server.");
-    void GsAus(ProgramDocument d) { if (NurPersonSperre(SpielserverKey, "Server stoppen")) return; GsDa(d); GsStopp(d.Id); _progMsg[SpielserverKey] = "Der Server ist aus."; }
-    void GsSpielen(ProgramDocument d) { if (NurPersonSperre(SpielserverKey, "Beispielspiel öffnen")) return; var s = GsDa(d); if (!_opt.Isolated) Launch($"http://127.0.0.1:{s.Port}/"); _progMsg[SpielserverKey] = "Das Beispielspiel öffnet sich im Browser."; }
+    void GsAus(ProgramDocument d) { GsDarf(d); GsDa(d); GsStopp(d.Id); _progMsg[SpielserverKey] = "Der Server ist aus."; }
+    void GsSpielen(ProgramDocument d) { GsDarf(d); var s = GsDa(d); if (!_opt.Isolated) Launch($"http://127.0.0.1:{s.Port}/"); _progMsg[SpielserverKey] = "Das Beispielspiel öffnet sich im Browser."; }
     /// <summary>Spiele aus diesem Ordner liefert der Server selbst aus. Als Datei geöffnete Seiten lehnt er ab.</summary>
-    void GsOrdner(ProgramDocument d) { if (NurPersonSperre(SpielserverKey, "Ordner öffnen")) return; var o = Path.Combine(WorkFolder("Spiele-Server"), GsLies(d).Kennung, "www"); Directory.CreateDirectory(o); if (!_opt.Isolated) Launch(o); _progMsg[SpielserverKey] = $"Leg dein Spiel als HTML-Datei in diesen Ordner. Du öffnest es unter 127.0.0.1:{GsServer(d)?.Port ?? GsLies(d).Port}/name.html, solange der Server läuft."; }
+    void GsOrdner(ProgramDocument d) { if (NurPersonSperre(SpielserverKey, "Ordner öffnen")) return; EwErwachsen(); var o = Path.Combine(WorkFolder("Spiele-Server"), GsLies(d).Kennung, "www"); Directory.CreateDirectory(o); if (!_opt.Isolated) Launch(o); _progMsg[SpielserverKey] = $"Leg dein Spiel als HTML-Datei in diesen Ordner. Du öffnest es unter 127.0.0.1:{GsServer(d)?.Port ?? GsLies(d).Port}/name.html, solange der Server läuft."; }
     void GsAuskunft(ProgramDocument d, string id) { if (NurPersonSperre(SpielserverKey, "Spielerdaten sichern")) return; var f = Path.Combine(WorkFolder("Spiele-Server"), $"Auskunft {id}.json"); AtomicFile.WriteAllText(f, GsDa(d).Buch.Auskunft(id).ToJsonString(new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); _progMsg[SpielserverKey] = "Die Daten dieses Spielers liegen im Ordner „Spiele-Server“."; }
 
     // ---------------- Lasttest ----------------
@@ -69,7 +71,7 @@ public partial class MainWindow
     /// <summary>Misst auf einem zweiten Server mit leeren Daten. Grenzen gegen Schummeln sind dabei aus, sonst würde der Test sich selbst sperren.</summary>
     public Task GsLasttest(ProgramDocument d, int spieler = 50, double sekunden = 5)
     {
-        var b = GsLies(d); if (b.Listen.Count == 0) throw new InvalidOperationException("Leg zuerst eine Bestenliste an."); GsTun(d, "Ansicht", x => x.Ansicht = "last"); return DdArbeit(d, SpielserverKey, $"{spieler} Spieler melden Punkte …", async ct => { var m = await Task.Run(() => GsMessen(b, spieler, sekunden, ct), ct); _gsMessung[d.Id] = m; return m is { Fehler: 0, ListeStimmt: true } ? $"{m.JeSekunde.ToString("N0", GsDe)} Anfragen je Sekunde, kein Fehler." : "Der Lasttest hat Fehler gefunden."; });
+        GsDarf(d); var b = GsLies(d); if (b.Listen.Count == 0) throw new InvalidOperationException("Leg zuerst eine Bestenliste an."); GsTun(d, "Ansicht", x => x.Ansicht = "last"); return DdArbeit(d, SpielserverKey, $"{spieler} Spieler melden Punkte …", async ct => { var m = await Task.Run(() => GsMessen(b, spieler, sekunden, ct), ct); _gsMessung[d.Id] = m; return m is { Fehler: 0, ListeStimmt: true } ? $"{m.JeSekunde.ToString("N0", GsDe)} Anfragen je Sekunde, kein Fehler." : "Der Lasttest hat Fehler gefunden."; });
     }
     async Task<GsMessung> GsMessen(GsBuch b, int spieler, double sekunden, CancellationToken ct)
     {
@@ -103,7 +105,7 @@ public partial class MainWindow
     static List<string> GsZeilen(string t) => [.. t.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct()];
     Control GsWorkspace(ProgramDocument d)
     {
-        var b = GsLies(d); var root = new StackPanel { Name = "gs-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(SpielserverKey, "gs", SpielserverPlan.Ansichten, b.Ansicht, a => GsTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(SpielserverKey, "gs") is { } lauf) root.Children.Add(lauf);
+        EwVertraut(d); var b = GsLies(d); var root = new StackPanel { Name = "gs-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(SpielserverKey, "gs", SpielserverPlan.Ansichten, b.Ansicht, a => GsTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(SpielserverKey, "gs") is { } lauf) root.Children.Add(lauf);
         root.Children.Add(b.Ansicht switch { "schutz" => GsSchutz(d, b), "server" => GsBetrieb(d, b), "last" => GsLast(d), "code" => GsCode(d, b), _ => GsListen(d, b) }); return root;
     }
     Control GsListen(ProgramDocument d, GsBuch b)
@@ -149,7 +151,7 @@ public partial class MainWindow
         }, (_, _) => []) { MakesFile = false, OnApplyNote = "Erst bei „Ja, behalten“ kommt die Bestenliste dazu. Gestartet wird nichts." };
     public static string? GsKiCheck(JsonObject vorher, JsonObject nachher) { var a = SpielserverPlan.Lesen(vorher); var b = SpielserverPlan.Lesen(nachher); b.Listen.RemoveAll(l => a.Listen.All(x => x.Id != l.Id)); (b.Ansicht, b.Aktiv) = (a.Ansicht, a.Aktiv); return SpielserverPlan.Json(a).ToJsonString() == SpielserverPlan.Json(b).ToJsonString() ? null : "Die KI darf hier nur neue Bestenlisten anlegen. Vorhandenes bleibt."; }
     public static string? GsClaudeCheck(JsonObject vorher, JsonObject nachher) { var a = SpielserverPlan.Lesen(vorher); var b = SpielserverPlan.Lesen(nachher); return a.Notiz != b.Notiz ? KiNotiz : a.Kennung != b.Kennung ? KiHerkunft : b.Webseiten.Except(a.Webseiten).Any() ? "Weitere Webseiten erlaubt nur die Person." : null; }
-    static string GsZip(ProgramDocument d, string f) { var l = SpielserverPlan.Projekt(GsLies(d)); return RzAtomic(f, t => { using var z = ZipFile.Open(t, ZipArchiveMode.Create); foreach (var (p, text) in l) { using var w = new StreamWriter(z.CreateEntry(p).Open(), new UTF8Encoding(false)); w.Write(text); } }); }
+    string GsZip(ProgramDocument d, string f) { EwErwachsen(); var l = SpielserverPlan.Projekt(GsLies(d)); return RzAtomic(f, t => { using var z = ZipFile.Open(t, ZipArchiveMode.Create); foreach (var (p, text) in l) { using var w = new StreamWriter(z.CreateEntry(p).Open(), new UTF8Encoding(false)); w.Write(text); } }); }
     string GsCsv(ProgramDocument d, string f)
     {
         if (NurPersonSperre(SpielserverKey, "Bestenliste exportieren")) throw new InvalidOperationException("Spielernamen exportiert nur die Person."); var b = GsLies(d); var s = GsDa(d).Buch; var id = s.Einstellungen.Listen.FirstOrDefault(x => x.Id == b.Aktiv)?.Id ?? s.Einstellungen.Listen[0].Id; return SvText(f, "﻿Platz;Name;Punkte;Zeit\r\n" + string.Concat(s.Plaetze(id, _gsZeit.GetValueOrDefault(d.Id, "immer"), 100).Select(p => $"{p.Rang};{Trendo.Core.Business.ExportZelle.Csv(p.Name)};{p.Punkte};{p.Zeit.ToLocalTime():dd.MM.yyyy HH:mm:ss}\r\n")));
@@ -162,11 +164,11 @@ public partial class MainWindow
         Ribbon =
         [
             ("Listen", [new ProgramCmd("gs-neu-mehr", "Liste: mehr ist besser", d => GsNeu(d, true)) { NoKi = true }, new ProgramCmd("gs-neu-weniger", "Liste: weniger ist besser", d => GsNeu(d, false)) { NoKi = true }, new ProgramCmd("gs-weg", "Bestenliste entfernen", d => GsWeg(d), Level: 1) { NoKi = true }]),
-            ("Server", [new ProgramCmd("gs-start", "Server starten", d => _ = GsStart(d), Tip: "Nur auf diesem PC erreichbar") { NurPerson = true }, new ProgramCmd("gs-stopp", "Server stoppen", d => GsAus(d)) { NurPerson = true }, new ProgramCmd("gs-spiel-auf", "Beispielspiel öffnen", d => GsSpielen(d)) { NurPerson = true }, new ProgramCmd("gs-ordner", "Ordner für eigene Spiele", d => GsOrdner(d), Level: 1) { NurPerson = true }, new ProgramCmd("gs-last", "Lasttest", d => _ = GsLasttest(d), Level: 1) { NoKi = true }]),
+            ("Server", [new ProgramCmd("gs-start", "Server starten", d => _ = GsStart(d), Tip: "Nur auf diesem PC erreichbar") { NoKi = true }, new ProgramCmd("gs-stopp", "Server stoppen", d => GsAus(d)) { NoKi = true }, new ProgramCmd("gs-spiel-auf", "Beispielspiel öffnen", d => GsSpielen(d)) { NoKi = true }, new ProgramCmd("gs-ordner", "Ordner für eigene Spiele", d => GsOrdner(d), Level: 1) { NurPerson = true }, new ProgramCmd("gs-last", "Lasttest", d => _ = GsLasttest(d), Level: 1) { NoKi = true }]),
             ("Ansehen", [.. SpielserverPlan.Ansichten.Select(a => new ProgramCmd("gs-v-" + a.Id, a.Name, d => GsTun(d, "Ansicht", x => x.Ansicht = a.Id)) { NoKi = true })]),
         ],
         MainStep = d => GsLies(d).Listen.Count == 0 ? "gs-neu-mehr" : _gsLauf.ContainsKey(d.Id) ? "gs-spiel-auf" : "gs-start",
-        Exports = SkEigeneNamen([SkSpaeter("projekt", "Server-Projekt (ZIP)", ".zip", GsZip), new("browser", "Anbindung für Browser (JavaScript)", ".js", (_, f) => SvText(f, SpielserverPlan.Browser())), new("godot", "Anbindung für Godot (GDScript)", ".gd", (d, f) => SvText(f, SpielserverPlan.Godot($"http://127.0.0.1:{GsLies(d).Port}"))), new("einstellungen", "Einstellungen (JSON)", ".json", (d, f) => SvText(f, SpielserverPlan.Einstellungen(GsLies(d)))), new("liste", "Bestenliste (CSV)", ".csv", GsCsv), new("bericht", "Lasttest (Markdown)", ".md", (d, f) => SvText(f, GsBericht(d)))], (_, _) => null),
+        Exports = SkEigeneNamen([SkSpaeter("projekt", "Server-Projekt (ZIP)", ".zip", GsZip), new("browser", "Anbindung für Browser (JavaScript)", ".js", (_, f) => SvKind(f, SpielserverPlan.Browser())), new("godot", "Anbindung für Godot (GDScript)", ".gd", (d, f) => SvKind(f, SpielserverPlan.Godot($"http://127.0.0.1:{GsLies(d).Port}"))), new("einstellungen", "Einstellungen (JSON)", ".json", (d, f) => SvKind(f, SpielserverPlan.Einstellungen(GsLies(d)))), new("liste", "Bestenliste (CSV)", ".csv", GsCsv), new("bericht", "Lasttest (Markdown)", ".md", (d, f) => SvText(f, GsBericht(d)))], (_, _) => null),
         SimpleExports = 3, KiActions = [GsKiListe], KiCheck = KiOderClaude(GsKiCheck, GsClaudeCheck), KiLocked = ["notiz", "kennung"], KiView = j => { var b = SpielserverPlan.Lesen(j); b.Notiz = ""; return SpielserverPlan.Json(b); }, KiNurSicht = true, KiDarfSichern = true, KiSichtExporte = ["projekt", "browser", "godot", "einstellungen"],
         KiHint = "In „Spiele-Server & Bestenlisten“ legst du mit „bestenliste.anlegen“ eine neue Bestenliste an. Dein Plan hat genau einen Schritt mit „name“ und „besser“. „besser“ ist „mehr“ bei Punkten und „weniger“ bei Zeiten oder Schlägen. Den Server startet nur die Person.",
         FirstStep = new("Erste Bestenliste anlegen", "Trendo legt eine Liste für Punkte an.", d => GsNeu(d, true), d => GsLies(d).Listen.Count == 0) { Befehl = "gs-neu-mehr" }, FirstStepStreifen = true, Workspace = GsWorkspace, DataCheck = d => GsLies(d),

@@ -45,7 +45,7 @@ public partial class MainWindow
 
     public Task AdProbieren(ProgramDocument d)
     {
-        EwPruefeVertrauen(d); var b = AdBuchVon(d); if (Addonbuch.EigenerCode(b) && NurPersonSperre(AddonKey, "Add-on mit eigenem Code ausprobieren")) return Task.CompletedTask; if (Addonbuch.Pruefen(b).FirstOrDefault(x => x.Fehler) is { } f) { AdSpringe(d, f); throw new InvalidOperationException(f.Text); } if (AdFehlt(b) is { } w) { AdZeige(d, "pruefung"); throw new InvalidOperationException(w); }
+        EwPruefeVertrauen(d); var b = AdBuchVon(d); if (Addonbuch.Pruefen(b).FirstOrDefault(x => x.Fehler) is { } f) { AdSpringe(d, f); throw new InvalidOperationException(f.Text); } if (AdFehlt(b) is { } w) { AdZeige(d, "pruefung"); throw new InvalidOperationException(w); }
         AdZeige(d, "pruefung"); var z = Addonbuch.Ziel(b).Name; var o = DdZwischen(); var godot = AdProbeErsatz is null && b.Ziel == "godot" ? AdGodot : null; return DdArbeit(d, AddonKey, b.Ziel == "obsidian" ? "Trendo probiert jeden Befehl aus …" : $"{z} öffnet sich mit leerem Profil und probiert jeden Befehl aus …", async ct =>
         {
             try { var p = AdProbeErsatz is { } e ? await e(b, ct) : await Task.Run(() => AddonProbe.Starten(b, o, ModelConverter.FindBlender(), godot, ct), ct); lock (_adProbe) _adProbe[d.Id] = (AdStempel(b), p with { Fehler = EwOhnePfad(p.Fehler, o), Befehle = [.. p.Befehle.Select(x => x with { Text = EwOhnePfad(x.Text, o) })] }); var n = p.Befehle.Count(x => !x.Ok); return p.Ok ? $"Ausprobiert in {p.Wo}: Alle {p.Befehle.Count} Befehle laufen." : p.Fehler.Length > 0 ? "Die Probe ist gescheitert. Den Grund siehst du unter „Prüfen“." : n == 1 ? "Ein Befehl meldet einen Fehler." : $"{n} Befehle melden einen Fehler."; }

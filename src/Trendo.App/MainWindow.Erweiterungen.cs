@@ -30,7 +30,7 @@ public partial class MainWindow
         /// <summary>Offene Frage vor dem Start: was (test, zeigen) und für welchen Stand.</summary>
         public (string Was, string Stand)? Frage;
     }
-    readonly Dictionary<string, ErwSicht> _ewSicht = []; readonly EigenerStand _ewEigen = new();
+    readonly Dictionary<string, ErwSicht> _ewSicht = [];
     /// <summary>Ersatz für den Browserlauf in Tests: Browser, Ordner der Erweiterung, sichtbar, Schritte.</summary>
     public Func<string, string, bool, IReadOnlyList<(string Adresse, string Js)>, CancellationToken, Task<WebsitePreview.ErweiterungLauf>>? ErwBrowserLauf { get; set; }
     /// <summary>Installierte Browser. Tests setzen einen Ersatz.</summary>
@@ -48,7 +48,7 @@ public partial class MainWindow
     /// <summary>Eine Änderung = ein Rückgängig-Schritt. Wird die Erweiterung dadurch ungültig, bleibt alles, wie es war.</summary>
     public void ErwAendern(ProgramDocument d, string label, Action<ErwPlan> change)
     {
-        var p = ErwPlanVon(d); var vorher = p.Json(); change(p); if (p.Problem() is { } x) throw new ArgumentException(x); var neu = p.Json(); GeldSetzen(d, label, neu); _ewEigen.Weiter(vorher, neu);
+        var p = ErwPlanVon(d); change(p); if (p.Problem() is { } x) throw new ArgumentException(x); GeldSetzen(d, label, p.Json());
     }
     static string ErwZeile(string t, int max = 200) => GappText(t, max).Replace('\n', ' ');
     ErwTeil? ErwTeilVon(ProgramDocument d, ErwPlan p) { var v = ErwS(d); var t = p.TeilOf(v.Teil) ?? p.Teile.FirstOrDefault(); v.Teil = t?.Id ?? ""; return t; }
@@ -76,7 +76,7 @@ public partial class MainWindow
     public void ErwCode(ProgramDocument d, bool css, string text, bool erst)
     {
         text = GappText(text.Replace("\t", "  "), ErwPlan.MaxCode); if (erst) { ErwAendern(d, "Eigener Code", p => { if (css) p.Css = text; else p.Js = text; }); return; }
-        var p = ErwPlanVon(d); var vorher = p.Json(); if (css) p.Css = text; else p.Js = text; var neu = p.Json(); d.EditMeta(_ => { foreach (var (k, w) in neu.ToList()) d.Data[k] = w?.DeepClone(); }); _ewEigen.Weiter(vorher, neu);
+        var p = ErwPlanVon(d); if (css) p.Css = text; else p.Js = text; var neu = p.Json(); d.EditMeta(_ => { foreach (var (k, w) in neu.ToList()) d.Data[k] = w?.DeepClone(); }); EwVertraut(d);
     }
 
     // ---------------- Im Browser ----------------
@@ -86,16 +86,16 @@ public partial class MainWindow
     /// <summary>„test“ prüft unsichtbar, „zeigen“ öffnet ein Fenster zum Ausprobieren. Beides mit leerem Profil und nur gegen die Testseite auf diesem PC.</summary>
     public void ErwStart(ProgramDocument d, string was)
     {
-        if (!DarfAusfuehrenStill("erweiterung.browser", out var warum)) throw new InvalidOperationException(warum); if (was == "zeigen" && NurPersonSperre(ErwKey, "Im Browser ausprobieren")) return; var v = ErwS(d); ErwGewaehlt(v); var p = ErwPlanVon(d); ErwExport.Dateien(p, "chrome", true); v.Modus = 4;
-        var stand = EigenerStand.Von(p.Json()); if (_ewEigen.Kennt(stand)) { ErwLauf(d, p, was); return; }
-        if (KiActing) throw new InvalidOperationException("Dieses Projekt kam aus einer Datei. Prüfen und starten macht beim ersten Mal nur die Person selbst."); v.Frage = (was, stand);
+        if (!DarfAusfuehrenStill("erweiterung.browser", out var warum)) throw new InvalidOperationException(warum); var v = ErwS(d); ErwGewaehlt(v); var p = ErwPlanVon(d); ErwExport.Dateien(p, "chrome", true); v.Modus = 4;
+        if (EwVertraut(d)) { ErwLauf(d, p, was); return; }
+        if (KiActing) throw new InvalidOperationException("Dieses Projekt kam aus einer Datei. Prüfen und starten macht beim ersten Mal nur die Person selbst."); v.Frage = (was, EwStand(d));
     }
     /// <summary>Antwort auf die Frage vor dem ersten Start eines Projekts aus einer Datei. Nur die Person.</summary>
     public void ErwFrage(ProgramDocument d, bool ja)
     {
-        if (NurPersonSperre(ErwKey, "Frage vor dem Start beantworten")) return; var v = ErwS(d); if (v.Frage is not { } f) return; v.Frage = null; if (!ja) return; var p = ErwPlanVon(d);
-        if (EigenerStand.Von(p.Json()) is var jetzt && jetzt != f.Stand) { v.Frage = (f.Was, jetzt); _progMsg[ErwKey] = "Die Erweiterung hat sich seit der Frage geändert. Sieh sie dir noch einmal an und bestätige dann."; return; }
-        _ewEigen.Merke(f.Stand); ErwLauf(d, p, f.Was);
+        if (NurPersonSperre(ErwKey, "Frage vor dem Start beantworten")) return; EwErwachsen(); var v = ErwS(d); if (v.Frage is not { } f) return; v.Frage = null; if (!ja) return; var p = ErwPlanVon(d);
+        if (EwStand(d) is var jetzt && jetzt != f.Stand) { v.Frage = (f.Was, jetzt); _progMsg[ErwKey] = "Die Erweiterung hat sich seit der Frage geändert. Sieh sie dir noch einmal an und bestätige dann."; return; }
+        EwNeu(d); EwVertraut(d); ErwLauf(d, p, f.Was);
     }
     /// <summary>Was die Testseite im Browser zeigt: je Absatz sichtbar (+) oder versteckt (-) und der Text, am Ende die Zahl der hervorgehobenen Stellen.</summary>
     public const string ErwLesen = "([...document.querySelectorAll('[data-z]')].map(e=>(getComputedStyle(e).display==='none'?'-':'+')+(e.querySelector('input')?.value??e.textContent)).join('\\n')+'\\n'+(CSS.highlights?.get('erweiterung')?.size??0))";
@@ -129,7 +129,7 @@ public partial class MainWindow
     /// <summary>Je Browser ein Ordner zum Laden. Vorhandenes wird nie überschrieben.</summary>
     public void ErwOrdner(ProgramDocument d)
     {
-        var p = ErwPlanVon(d); var alle = ErwExport.Browser.Select(b => (b.Id, D: ErwExport.Dateien(p, b.Id))).ToList(); var w = WorkFolder("Browser-Erweiterungen"); var n = DevStudio.SafeName(d.Title) + " – Ordner"; var o = Path.Combine(w, n); for (var i = 2; Directory.Exists(o) || File.Exists(o); i++) o = Path.Combine(w, $"{n} {i}");
+        EwErwachsen(); var p = ErwPlanVon(d); var alle = ErwExport.Browser.Select(b => (b.Id, D: ErwExport.Dateien(p, b.Id))).ToList(); var w = WorkFolder("Browser-Erweiterungen"); var n = DevStudio.SafeName(d.Title) + " – Ordner"; var o = Path.Combine(w, n); for (var i = 2; Directory.Exists(o) || File.Exists(o); i++) o = Path.Combine(w, $"{n} {i}");
         foreach (var (id, dat) in alle) ErwSchreiben(Path.Combine(o, id), dat); var v = ErwS(d); (v.Ordner, v.Modus) = (Path.GetFileName(o), 4); _progMsg[ErwKey] = $"Abgelegt: „{v.Ordner}“ im Ordner „{Path.GetFileName(w)}“, darin je ein Ordner für Chrome, Edge und Firefox.";
     }
 
@@ -144,23 +144,23 @@ public partial class MainWindow
     string? ErwClaudeCheck(JsonObject vorher, JsonObject nachher)
     {
         var a = ErwPlan.Aus(vorher); var b = ErwPlan.Aus(nachher); if (b.Problem() is { } p) return p; if (a.Kennung != b.Kennung) return "Die Kennung legt die Vorlage fest."; if (b.Wo == "alle" && a.Wo != "alle") return "Zugriff auf alle Seiten gibt nur die Person selbst.";
-        if ((a.Js, a.Css) != (b.Js, b.Css) && ErwPruefung.Code(b).FirstOrDefault() is { } f) return $"Zeile {f.Zeile}: {f.Text} Solchen Code baut Claude nicht ein."; _ewEigen.Weiter(a.Json(), b.Json()); return null;
+        if ((a.Js, a.Css) != (b.Js, b.Css) && ErwPruefung.Code(b).FirstOrDefault() is { } f) return $"Zeile {f.Zeile}: {f.Text} Solchen Code baut Claude nicht ein."; return null;
     }
 
     // ---------------- Programm ----------------
 
     ProgramSpec ErwSpec()
     {
-        ProgramCmd C(string id, string label, Action<ProgramDocument> a, string? tip = null, int stufe = 1, bool haupt = false, bool person = false) => new("ew-" + id, label, a, Primary: haupt, Tip: tip, Level: stufe) { NoKi = true, NurPerson = person };
-        ProgramExport Zip(string id, string name) => new(id, $"Erweiterung für {name} (ZIP)", ".zip", (d, f) => { var z = PixelSpielZip(ErwExport.Dateien(ErwPlanVon(d), id)); return RzAtomic(f, t => File.WriteAllBytes(t, z)); });
+        ProgramCmd C(string id, string label, Action<ProgramDocument> a, string? tip = null, int stufe = 1, bool haupt = false) => new("ew-" + id, label, a, Primary: haupt, Tip: tip, Level: stufe) { NoKi = true };
+        ProgramExport Zip(string id, string name) => new(id, $"Erweiterung für {name} (ZIP)", ".zip", (d, f) => { EwErwachsen(); var z = PixelSpielZip(ErwExport.Dateien(ErwPlanVon(d), id)); return RzAtomic(f, t => File.WriteAllBytes(t, z)); });
         return new(ErwKey, ErwStudio, ErwArt.Name)
         {
             Sentence = "Kleine Helfer für Webseiten bauen, auf einer Testseite prüfen und für Chrome, Edge und Firefox weitergeben.", Folder = "Browser-Erweiterungen", FillHeight = true, GroupLevels = new() { ["Erweiterung"] = 0, ["Baustein"] = 0, ["Ansicht"] = 0 },
-            Templates = [.. ErwVorlagen.Alle.Select(v => new ProgramTemplate(v.Id, v.Name, v.Hinweis, () => { var j = ErwVorlagen.Neu(v.Id, BizJson.NewId("ew")).Json(); _ewEigen.Merke(EigenerStand.Von(j)); return j; }))],
+            Templates = [.. ErwVorlagen.Alle.Select(v => new ProgramTemplate(v.Id, v.Name, v.Hinweis, () => ErwVorlagen.Neu(v.Id, BizJson.NewId("ew")).Json()))],
             Ribbon =
             [
                 ("Erweiterung", [
-                    C("test", "Automatisch prüfen", d => ErwStart(d, "test"), "Lädt die Erweiterung unsichtbar in Edge oder Chrome und vergleicht die Testseite (F5)", 0, true), C("zeigen", "Im Browser ausprobieren", d => ErwStart(d, "zeigen"), "Öffnet Edge oder Chrome mit leerem Profil. Dein eigener Browser bleibt unberührt", 0, person: true),
+                    C("test", "Automatisch prüfen", d => ErwStart(d, "test"), "Lädt die Erweiterung unsichtbar in Edge oder Chrome und vergleicht die Testseite (F5)", 0, true), C("zeigen", "Im Browser ausprobieren", d => ErwStart(d, "zeigen"), "Öffnet Edge oder Chrome mit leerem Profil. Dein eigener Browser bleibt unberührt", 0),
                     C("ordner", "Als Ordner ablegen", ErwOrdner, "Je Browser ein Ordner zum Laden"), C("fertig", "Fertigstellen", d => ErwS(d).Modus = 4, "Name, Symbol, Version und Prüfungen", 0), C("stop", "Browser beenden", _ => { if (DdLaeuft(ErwKey)) DdAbbrechen(ErwKey); else _progMsg[ErwKey] = "Gerade läuft nichts."; }),
                 ]),
                 ("Baustein", [.. ErwPlan.Arten.Select((a, i) => C("b-" + a.Id, a.Name, d => ErwTeilNeu(d, a.Id), a.Hinweis, i < 3 ? 0 : 1)), C("hoch", "Baustein nach oben", ErwTeilHoch), C("weg", "Baustein löschen", ErwTeilWeg)]),
@@ -188,7 +188,7 @@ public partial class MainWindow
 
     Control ErwWorkspace(ProgramDocument d)
     {
-        var p = ErwPlanVon(d); var v = ErwS(d); Control inhalt = p.Problem() is { } x ? P("Diese Erweiterung lässt sich nicht anzeigen: " + x + " Strg+Z nimmt die letzte Änderung zurück.", Text) : v.Modus switch { 1 => ErwFensterView(d, p), 2 => ErwRechteView(d, p), 3 => ErwCodeView(d, p), 4 => ErwFertigView(d, p), _ => ErwTeileView(d, p) };
+        EwVertraut(d); var p = ErwPlanVon(d); var v = ErwS(d); Control inhalt = p.Problem() is { } x ? P("Diese Erweiterung lässt sich nicht anzeigen: " + x + " Strg+Z nimmt die letzte Änderung zurück.", Text) : v.Modus switch { 1 => ErwFensterView(d, p), 2 => ErwRechteView(d, p), 3 => ErwCodeView(d, p), 4 => ErwFertigView(d, p), _ => ErwTeileView(d, p) };
         var g = GtRahmen("ew-work", ErwKey, "ew", GtAnsichten(ErwKey, "ew", ErwModes, v.Modus, i => v.Modus = i), inhalt); DdStreifen(g, ErwKey, "ew", false); return g;
     }
     static Image ErwSymbol(ErwPlan p, double g) { var b = new Image { Source = new Avalonia.Media.Imaging.Bitmap(new MemoryStream(AppSymbole.Png(new AppPlan { Farbe = p.Farbe, Symbol = p.Symbol }, 96, 96, 0.66))), Width = g, Height = g }; AutomationProperties.SetName(b, "Symbol der Erweiterung"); return b; }

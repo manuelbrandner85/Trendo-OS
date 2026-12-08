@@ -118,16 +118,16 @@ public class T0825cServer_Ui
         finally { w.SvMotorErsatz = null; w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0825c Server: Pläne von der Platte warnen bis zum ersten Start, auch nach Wiederherstellen; ein Ja gilt nur für den gezeigten Plan; Werte vom PC werden genannt")]
+    [AvaloniaFact(DisplayName = "T-0825c Server: fremde Pläne warnen bis zum ersten Start, eigene auch nach dem Wiederöffnen nicht; ein Ja gilt nur für den gezeigten Plan; Werte vom PC werden genannt")]
     public async Task Fremdes()
     {
         var (w, _, root) = Ui.Open(); Environment.SetEnvironmentVariable("T0825C_PROBE", "x");
         try
         {
             if (DockerErsatz.Neu(Path.Combine(root, "docker")) is not { } e) { Assert.Skip("Node.js fehlt, der Docker-Ersatz läuft damit."); return; } w.SvMotorErsatz = e.Motor; bool Rufe() => File.Exists(Path.Combine(e.Ordner, "aufrufe.txt")); const string Warnung = "kommt aus einer Datei"; string Text() => string.Concat(w.Find<Control>("sv-frage").GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text));
-            var d = Open(w, K); w.SvNeu(d, "web"); w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.DoesNotContain(Warnung, Text()); w.SvNeu(d, "web"); Assert.Throws<InvalidOperationException>(() => { w.SvJa(d).GetAwaiter().GetResult(); }); Assert.False(Rufe()); Assert.False(d.VonPlatte);
-            d.Edit("Test", x => x["dienste"]![0]!["umgebung"] = new JsonArray(new JsonObject { ["name"] = "T0825C_PROBE", ["wert"] = "", ["durch"] = true })); var f = Path.Combine(root, "plan.tdoc"); d.Save(f); d.ReloadFromDisk(); Assert.True(d.VonPlatte); Assert.True(ProgramDocument.Load(f).VonPlatte); Assert.True(ProgramDocument.Restore(f).VonPlatte);
-            w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.Contains(Warnung, Text()); Assert.Contains("T0825C_PROBE", Text()); Tap(w, "sv-ja"); await Until(() => w.ProgramMessage(K).Contains("Alle Dienste laufen"), 30000, () => w.ProgramMessage(K)); Assert.Contains("\"T0825C_PROBE\"", File.ReadAllText(Path.Combine(e.Ordner, "aufrufe.txt"))); d.Edit("Test", x => x["notiz"] = "nur Notiz"); w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.DoesNotContain(Warnung, Text()); w.SvNeu(d, "web"); w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.Contains(Warnung, Text());
+            var d = Open(w, K); w.SvNeu(d, "web"); w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.DoesNotContain(Warnung, Text()); w.SvNeu(d, "web"); Assert.Throws<InvalidOperationException>(() => { w.SvJa(d).GetAwaiter().GetResult(); }); Assert.False(Rufe());
+            d.Edit("Test", x => x["dienste"]![0]!["umgebung"] = new JsonArray(new JsonObject { ["name"] = "T0825C_PROBE", ["wert"] = "", ["durch"] = true })); var f = Path.Combine(root, "plan.tdoc"); w.Show(K); Settle(); d.Save(f); Assert.True(w.EwVertraut(ProgramDocument.Load(f))); Assert.True(w.EwVertraut(ProgramDocument.Restore(f))); var j = JsonNode.Parse(File.ReadAllText(f))!; j["data"]!["dienste"]![0]!["ram"] = "64m"; File.WriteAllText(f, j.ToJsonString()); Assert.False(w.EwVertraut(ProgramDocument.Load(f))); Assert.False(w.EwVertraut(ProgramDocument.Restore(f))); d.ReloadFromDisk(); Assert.False(w.EwVertraut(d));
+            w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.Contains(Warnung, Text()); Assert.Contains("T0825C_PROBE", Text()); Tap(w, "sv-ja"); await Until(() => w.ProgramMessage(K).Contains("Alle Dienste laufen"), 30000, () => w.ProgramMessage(K)); Assert.Contains("\"T0825C_PROBE\"", File.ReadAllText(Path.Combine(e.Ordner, "aufrufe.txt"))); d.Edit("Test", x => x["notiz"] = "nur Notiz"); w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.DoesNotContain(Warnung, Text()); w.SvNeu(d, "web"); w.SvFragen(d, "start"); w.Show(K); Settle(); Assert.DoesNotContain(Warnung, Text()); var df = Path.Combine(root, "Dockerfile"); File.WriteAllText(df, "FROM scratch\n"); w.SvEinlesen(d, df); Assert.False(w.EwVertraut(d)); d.Undo(); Assert.True(w.EwVertraut(d)); d.Redo(); Assert.False(w.EwVertraut(d));
         }
         finally { Environment.SetEnvironmentVariable("T0825C_PROBE", null); w.SvMotorErsatz = null; w.Close(); }
     }
@@ -136,7 +136,21 @@ public class T0825cServer_Ui
     public Task Claude_baut() => T0825cHilfe.ClaudeBaut(K, "beispiel", "sv-neu-web", "dienste", "projekt", "compose", f => Assert.Contains("name: von-claude", File.ReadAllText(f)));
 
     [AvaloniaFact(DisplayName = "T-0825c Server Gegenprobe: Notiz, Herkunft, offene Ports, Einlesen, Starten und Löschen bleiben für Claude gesperrt")]
-    public Task Claude_grenzen() => T0825cHilfe.ClaudeGrenzen(K, "beispiel", [("notiz", "\"x\""), ("fremd", "true"), ("kennung", "\"abcdef0123456789\""), ("dienste/0/ports", "[{\"aussen\":\"80\",\"innen\":\"80\"}]")], ["sv-einlesen", "sv-start", "sv-stopp", "sv-stand", "sv-container-weg", "sv-daten-weg", "sv-ordner"]);
+    public Task Claude_grenzen() => T0825cHilfe.ClaudeGrenzen(K, "beispiel", [("notiz", "\"x\""), ("fremd", "true"), ("kennung", "\"abcdef0123456789\""), ("dienste/0/ports", "[{\"aussen\":\"80\",\"innen\":\"80\"}]")], ["sv-einlesen", "sv-start", "sv-container-weg", "sv-daten-weg", "sv-ordner"]);
+
+    [AvaloniaFact(DisplayName = "T-0825i Server: Claude startet und stoppt genau den eigenen Stand, den die Person schon gestartet hat; geänderte, fremde, offene und rohe Pläne nicht")]
+    public async Task Claude_startet()
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            if (DockerErsatz.Neu(Path.Combine(root, "docker")) is not { } e) { Assert.Skip("Node.js fehlt, der Docker-Ersatz läuft damit."); return; } w.SvMotorErsatz = e.Motor; var f = Path.Combine(e.Ordner, "aufrufe.txt"); int Rufe() => File.Exists(f) ? File.ReadAllLines(f).Length : 0;
+            var d = Open(w, K); w.SvNeu(d, "web"); w.Show(K); Settle(); var m = await PlatteE2E.Bridge(w, K, Path.Combine(root, "c")); async Task Nein(string grund) { var n = Rufe(); var r = await PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = "sv-start" }, true); Assert.True(r.Failed, r.Text); Assert.Contains(grund, r.Text); Assert.Equal(n, Rufe()); } await Nein("beim ersten Mal");
+            w.SvFragen(d, "start"); w.Show(K); Settle(); Tap(w, "sv-ja"); await Until(() => w.ProgramMessage(K).Contains("Alle Dienste laufen"), 30000, () => w.ProgramMessage(K)); foreach (var (b, text) in new[] { ("sv-stopp", "angehalten"), ("sv-start", "Alle Dienste laufen"), ("sv-stand", "Stand aktualisiert") }) { var n = Rufe(); var r = await PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = b }, true); Assert.False(r.Failed, b + r.Text); await Until(() => w.ProgramMessage(K).Contains(text), 30000, () => w.ProgramMessage(K)); Assert.True(Rufe() > n); }
+            var gut = d.Data.ToJsonString(); void Setze(Action<JsonNode> a) { d.Edit("x", x => { x.Clear(); foreach (var (k, v) in JsonNode.Parse(gut)!.AsObject().ToList()) x[k] = v?.DeepClone(); a(x); }); } Setze(x => x["dienste"]![0]!["abbild"] = "boese:1"); await Nein("beim ersten Mal"); Setze(x => x["dienste"]![0]!["ports"]![0]!["ip"] = "0.0.0.0"); await Nein("Ports ins Netz"); Setze(x => x["dienste"]![0]!["rest"] = "privileged: true\n"); await Nein("YAML"); Setze(_ => { }); d.NeueHerkunft(); Assert.True(w.EwVertraut(d)); d.Edit("x", x => x["fremd"] = true); await Nein("aus einer Datei");
+        }
+        finally { PlatteE2E.End(); w.SvMotorErsatz = null; w.Close(); }
+    }
 
     [AvaloniaFact(DisplayName = "T-0825c Server sicher: Claude sieht aus eingelesenen Plänen nur bekannte Felder ohne Vorgabetexte und ändert keine Zusatzangaben")]
     public void Sicht()

@@ -76,14 +76,14 @@ public partial class MainWindow
     /// <summary>Antwort auf die Frage vor dem ersten Bau. Nur die Person.</summary>
     public void GappFrage(ProgramDocument d, bool ja)
     {
-        var g = GappVon(d); if (NurPersonSperre(g.Key, "Frage vor dem Start beantworten")) return; var v = GappS(d); if (v.Frage is not { } f) return; v.Frage = null; if (!ja) return;
-        var p = GappPlan(d); if (EigenerStand.Von(p.Json()) is var jetzt && jetzt != f.Stand) { v.Frage = (f.Was, jetzt); _progMsg[g.Key] = "Die App hat sich seit der Frage geändert. Sieh sie dir noch einmal an und bestätige dann."; return; }
-        _gaEigen.Merke(f.Stand); if (f.Was == "web") _ = GappWebPruefen(d, g, p); else if (GappSdk() is null) _progMsg[g.Key] = GappOhneSdk; else GappBauen(d, g, p, true);
+        var g = GappVon(d); if (NurPersonSperre(g.Key, "Frage vor dem Start beantworten")) return; EwErwachsen(); var v = GappS(d); if (v.Frage is not { } f) return; v.Frage = null; if (!ja) return;
+        var p = GappPlan(d); if (EwStand(d) is var jetzt && jetzt != f.Stand) { v.Frage = (f.Was, jetzt); _progMsg[g.Key] = "Die App hat sich seit der Frage geändert. Sieh sie dir noch einmal an und bestätige dann."; return; }
+        EwNeu(d); EwVertraut(d); if (f.Was == "web") _ = GappWebPruefen(d, g, p); else if (GappSdk() is null) _progMsg[g.Key] = GappOhneSdk; else GappBauen(d, g, p, true);
     }
-    /// <summary>Wahr, wenn vor dem Start erst die Person gefragt wird: Der Stand kam von der Platte, oder Gradle muss laden. Claude bekommt dann eine Absage.</summary>
+    /// <summary>Wahr, wenn vor dem Start erst die Person gefragt wird: Das Projekt ist fremd (<see cref="EwVertraut"/>), oder Gradle muss laden. Claude bekommt dann eine Absage.</summary>
     bool GappFragen(ProgramDocument d, AppPlan p, string was, bool laden)
     {
-        var stand = EigenerStand.Von(p.Json()); var fremd = !_gaEigen.Kennt(stand); if (!fremd && !laden) return false;
+        var stand = EwStand(d); var fremd = !EwVertraut(d); if (!fremd && !laden) return false;
         if (KiActing) throw new InvalidOperationException(fremd ? "Dieses Projekt kam aus einer Datei. Bauen und prüfen startet beim ersten Mal nur die Person selbst." : "Beim ersten Bau lädt Gradle Dateien aus dem Internet. Das startet nur die Person selbst.");
         GappS(d).Frage = (was, stand); return true;
     }
@@ -128,7 +128,7 @@ public partial class MainWindow
         var r = new StackPanel { Spacing = 4 };
         if (v.Frage is { } fr)
         {
-            var fremd = !_gaEigen.Kennt(fr.Stand); var laden = fr.Was == "apk" && !GappGradleVorhanden();
+            var fremd = !EwVertraut(d); var laden = fr.Was == "apk" && !GappGradleVorhanden();
             r.Children.Add(GeldKarte(new StackPanel { Spacing = Raster.A8, Children = { P((fremd ? "Dieses Projekt kam aus einer Datei. Starte es nur, wenn du weißt, woher es stammt. " : "") + (laden ? $"Beim ersten Bau lädt Gradle {AppExport.Gradle} sich selbst und die Android-Bauteile aus dem Internet, zusammen mehrere hundert MB. Die Prüfsumme von Gradle ist im Projekt hinterlegt. Jetzt laden und bauen?" : fr.Was == "web" ? "Jetzt im Browser prüfen?" : "Jetzt bauen?"), Text), new WrapPanel { Children = { GappKnopf(g, "bau-ja", fr.Was == "web" ? "Prüfen" : laden ? "Laden und bauen" : "Bauen", () => GappFrage(d, true)), GappKnopf(g, "bau-nein", "Nicht jetzt", () => GappFrage(d, false)) } } } }, g.Px + "-frage"));
         }
         r.Children.Add(H("Rechte", Schrift.Zwischentitel)); var re = AppExport.Rechte(p); if (re.Count == 0) r.Children.Add(GtZeile(g.Px + "-recht-0", "Die App braucht keine Rechte. Sie schickt nichts ins Internet, Daten bleiben auf dem Gerät.", true)); for (var i = 0; i < re.Count; i++) r.Children.Add(GtZeile($"{g.Px}-recht-{i}", $"{re[i].Recht.Split('.')[^1]}: {re[i].Warum}", true));

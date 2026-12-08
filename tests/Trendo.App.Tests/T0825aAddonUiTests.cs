@@ -78,7 +78,7 @@ public class T0825aAddon_Ui
         finally { PlatteE2E.End(); w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0825a STUDIO-ADDON-01 Claude baut: Befehl anlegen, Angaben ändern, ausprobieren, speichern, exportieren ohne Karte; mit eigenem Code startet die Probe über Befehl und Knopf nur die Person; Lizenz und Autor bleiben", Timeout = 300_000)]
+    [AvaloniaFact(DisplayName = "T-0825a STUDIO-ADDON-01 Claude baut: Befehl anlegen, Angaben ändern, ausprobieren, speichern, exportieren ohne Karte; im eigenen Projekt auch mit eigenem Code, über Befehl und Knopf; Lizenz und Autor bleiben", Timeout = 300_000)]
     public async Task Claude()
     {
         var (w, _, root) = Ui.Open();
@@ -86,8 +86,8 @@ public class T0825aAddon_Ui
         {
             var laeufe = Ersatz(w); var d = Open(w, AD, "godot"); var m = await PlatteE2E.Bridge(w, AD, Path.Combine(root, "c")); async Task<string> Ok(string t, JsonObject a) { var x = await T0825aHilfe.Ok(w, m, t, a); Assert.DoesNotContain(root, x, StringComparison.OrdinalIgnoreCase); return x; }
             await Ok("befehl", new() { ["name"] = "ad-befehl" }); Assert.Equal(5, B(d).Befehle.Count); await Ok("dokument_setzen", new() { ["pfad"] = "version", ["wert"] = "2.0.0" }); await Ok("befehl", new() { ["name"] = "ad-probieren" }); await T0825aHilfe.Fertig(w, AD); Assert.Single(laeufe); await Ok("speichern", []); Assert.Equal("2.0.0", B(ProgramDocument.Load(d.Path!, d.Studio)).Version); await Ok("exportieren", new() { ["format"] = "paket", ["datei"] = "von-claude" }); Assert.Single(Directory.GetFiles(root, "von-claude*", SearchOption.AllDirectories));
-            await Ok("befehl", new() { ["name"] = "ad-code" }); Zeige(w, d, "pruefung"); foreach (var (t, a) in new (string, JsonObject)[] { ("befehl", new() { ["name"] = "ad-probieren" }), ("klicken", new() { ["ziel"] = "ad-b-probieren" }) }) { await PlatteE2E.Rufe(w, m, t, a, true); await T0825aHilfe.Fertig(w, AD); Assert.Single(laeufe); }
-            foreach (var p in new[] { "lizenz", "autor" }) { var r = await PlatteE2E.Rufe(w, m, "dokument_setzen", new() { ["pfad"] = p, ["wert"] = "GPL-3.0-or-later" }, true); Assert.True(r.Failed, p + r.Text); } Assert.Equal(("MIT", "Erika Muster"), (B(d).Lizenz, B(d).Autor)); PlatteE2E.End(); Tap(w, "ad-b-probieren"); await T0825aHilfe.Fertig(w, AD); Assert.Equal(2, laeufe.Count);
+            await Ok("befehl", new() { ["name"] = "ad-code" }); Zeige(w, d, "pruefung"); foreach (var (t, a) in new (string, JsonObject)[] { ("befehl", new() { ["name"] = "ad-probieren" }), ("klicken", new() { ["ziel"] = "ad-b-probieren" }) }) { var vor = laeufe.Count; await Ok(t, a); await T0825aHilfe.Fertig(w, AD); Assert.Equal(vor + 1, laeufe.Count); }
+            foreach (var p in new[] { "lizenz", "autor" }) { var r = await PlatteE2E.Rufe(w, m, "dokument_setzen", new() { ["pfad"] = p, ["wert"] = "GPL-3.0-or-later" }, true); Assert.True(r.Failed, p + r.Text); } Assert.Equal(("MIT", "Erika Muster"), (B(d).Lizenz, B(d).Autor)); PlatteE2E.End(); Tap(w, "ad-b-probieren"); await T0825aHilfe.Fertig(w, AD); Assert.Equal(4, laeufe.Count);
         }
         finally { PlatteE2E.End(); w.Close(); }
     }
