@@ -1,1 +1,12 @@
-T-0825c in Arbeit
+T-0825c, Server & Container, Spiele-Server & Bestenlisten, Chatbots bauen, Dokumentation schreiben
+Stand 08.12.2026, Release-Build ohne Fehler, .NET 10, gezielte Laeufe, kein Volltest
+
+Kern  eigene Tests T0825c        78 gruen, 0 rot
+App   eigene Tests T0825c*_Ui    41 gruen, 0 rot, 4 uebersprungen (Echtlaeufe, getrennt gelaufen)
+Kern  gezielter Filter          213 gruen, 0 rot, 1 uebersprungen
+App   46 Klassen                455 gruen, 0 rot, 4 uebersprungen (dieselben Echtlaeufe)
+Echt  lokale KI qwen3:14b, vier Studios je ein Lauf bestanden: ki-*.md
+Echt  Edge, Chrome, Godot 4.7.1: spielserver-*.txt, chatbot-browser.txt, doku-browser.txt
+Docker und Podman nur mit Ersatzprogramm geprueft
+
+Vorher rot: reports/T-0825c/logs/rot/
