@@ -1192,7 +1192,7 @@ modules:
   implementation_status: IMPLEMENTED
   test_status: TESTED
   evidence: reports/T-0824b/logs/endlauf.txt
-  evidence_sha256: 0000000000000000000000000000000000000000000000000000000000000824
+  evidence_sha256: 5468f5628a237cbe0fb6ae1a0aba598900bc1359a4f8c34f78be51ba52001772
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.141 3D & Spiele (T-0824b); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-CHARACTER-01
   name: Figuren & Animation
@@ -1201,7 +1201,7 @@ modules:
   implementation_status: IMPLEMENTED
   test_status: TESTED
   evidence: reports/T-0824b/logs/endlauf.txt
-  evidence_sha256: 0000000000000000000000000000000000000000000000000000000000000824
+  evidence_sha256: 5468f5628a237cbe0fb6ae1a0aba598900bc1359a4f8c34f78be51ba52001772
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.141 3D & Spiele (T-0824b); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 - id: STUDIO-ARCHTOUR-01
   name: Architektur-Rundgang
@@ -1210,7 +1210,7 @@ modules:
   implementation_status: IMPLEMENTED
   test_status: TESTED
   evidence: reports/T-0824b/logs/endlauf.txt
-  evidence_sha256: 0000000000000000000000000000000000000000000000000000000000000824
+  evidence_sha256: 5468f5628a237cbe0fb6ae1a0aba598900bc1359a4f8c34f78be51ba52001772
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.141 3D & Spiele (T-0824b); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 business_requirements:
 - id: BUS-001

@@ -1,0 +1,13 @@
+T-0824b Endlauf, 08.12.2026, gezielte Läufe, kein Volltest
+
+App (45 Klassen, darunter T0824bDreiD_Ui, DeadButton, Density, RechteKern*, T0771, T0801, T0813, T0815, T0816, T0822, UebersichtEinfach)
+  Total: 387, Errors: 0, Failed: 1, Skipped: 1, Time: 830,464s
+  Rot: ProgramCatalog_Ui, weil der Katalog mit den drei neuen Programmen zu dem Zeitpunkt noch nicht eingebaut war.
+  Wiederholung danach: siehe Bericht tasks/T-0824b-spiele.bericht.md.
+  Übersprungen: Echtlauf mit lokaler KI, einzeln gelaufen (siehe unten).
+
+Kern (Filter T0824b, PromptAction, T0813, T0815, T0816, Katalog, Vorbild, NoFixedUser, QA0, RechteKern, T0801, T0777, T0771, Dependenc, Studio, Evidence, Lizenz, Density)
+  Fehler: 1, erfolgreich: 725, übersprungen: 1, gesamt: 727, Dauer: 1 m 55 s
+  Rot: T-0245 (Prüfsumme), weil diese Datei zu dem Zeitpunkt noch nicht geschrieben war. Wiederholung danach: siehe Bericht.
+
+Echtlauf lokale KI (T0824bDreiD_Ui.Real_local_ki, qwen3:14b): alle drei Studios bestanden, siehe echtlauf-lokale-ki.md
