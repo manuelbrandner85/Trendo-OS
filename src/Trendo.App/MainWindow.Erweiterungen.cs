@@ -136,8 +136,8 @@ public partial class MainWindow
     // ---------------- KI ----------------
 
     static ProgramKiAction ErwKiTeil(MainWindow w) => new(new AssistAction("baustein.hinzufuegen", "Seitenhelfer ergänzen", [], // ohne Stichwörter: auch kurze Aufträge gehen an die KI statt an den Wort-Planer
-        [new AssistParam("art", "Art"), new AssistParam("suche", "Suche", Required: false), new AssistParam("ersatz", "Ersatz", Required: false)]),
-        (d, a) => { string V(string k) => ErwZeile(a.GetValueOrDefault(k) ?? ""); var satz = ""; w.ErwAendern(d, "Baustein hinzugefügt (KI)", p => satz = p.TeilDazu(V("art"), V("suche"), V("ersatz"))); w._progMsg[ErwKey] = "KI: " + satz; },
+        [new AssistParam("art", "Art"), new AssistParam("suche", "Suche", Required: false), new AssistParam("ersatz", "Ersatz", Required: false), new AssistParam("ganz", "Nur ganze Wörter", Required: false), new AssistParam("gross", "Groß und klein beachten", Required: false)]),
+        (d, a) => { string V(string k) => ErwZeile(a.GetValueOrDefault(k) ?? ""); bool J(string k) => !(V(k).Trim().ToLowerInvariant() is "false" or "nein" or "0"); var satz = ""; w.ErwAendern(d, "Baustein hinzugefügt (KI)", p => satz = p.TeilDazu(V("art"), V("suche"), V("ersatz"), J("ganz"), J("gross"))); w._progMsg[ErwKey] = "KI: " + satz; },
         (_, _) => []) { MakesFile = false, OnApplyNote = "Erst bei „Ja, behalten“ kommt der Baustein dazu. Rechte und Seiten bleiben, wie sie sind. Ein Rückgängig-Schritt nimmt ihn zurück." };
     public static string? ErwKiCheck(JsonObject vorher, JsonObject nachher) { var b = ErwPlan.Aus(nachher); return b.Problem() ?? (ErwPlan.NurEinTeil(ErwPlan.Aus(vorher), b) ? null : "Die KI darf nur einen Baustein hinzufügen. Alles andere änderst du selbst."); }
     /// <summary>Claude baut alles um. Zugriff auf alle Seiten gibt nur die Person, und Claudes Code muss ohne jeden Hinweis durch die Prüfung.</summary>
@@ -170,7 +170,7 @@ public partial class MainWindow
             Exports = SkEigeneNamen([.. ErwExport.Browser.Select(b => Zip(b.Id, b.Name)), new("liste", "Store-Checkliste (Text)", ".md", (d, f) => { var t0 = ErwExport.Checkliste(ErwPlanVon(d)); return RzAtomic(f, t => File.WriteAllText(t, t0, new System.Text.UTF8Encoding(false))); })], (_, _) => null),
             SimpleExports = 3, SimplePrefer = ["ew-test", "ew-zeigen", "ew-b-ersetzen", "ew-fertig"],
             KiActions = [ErwKiTeil(this)], KiCheck = KiOderClaude(ErwKiCheck, ErwClaudeCheck), KiDarfSichern = true, KiLocked = ["kennung"],
-            KiHint = "Mit „baustein.hinzufuegen“ fügst du GENAU EINEN Baustein hinzu. art ist eins von: ersetzen, hervorheben, ausblenden, lesbar. Beispiele: art=ersetzen, suche=Sale, ersatz=Angebot; art=hervorheben, suche=Termin; art=ausblenden, suche=.werbung (Klasse mit Punkt, Kennung mit #). „baustein.hinzufuegen“ ist der einzige Schritt.",
+            KiHint = "Mit „baustein.hinzufuegen“ fügst du GENAU EINEN Baustein hinzu. art ist eins von: ersetzen, hervorheben, ausblenden, lesbar. Beispiele: art=ersetzen, suche=Sale, ersatz=Angebot; art=hervorheben, suche=Termin; art=ausblenden, suche=.werbung (Klasse mit Punkt, Kennung mit #). ganz und gross sind true oder false. Auf welchen Seiten er läuft, legt die Person fest, frage nicht danach. „baustein.hinzufuegen“ ist der einzige Schritt.",
             Menus = d => [new("Erweiterung", [new("ew-key-test", "Automatisch prüfen", () => ProgramRun(ErwKey, () => ErwStart(d, "test")), "F5")])],
             FirstStep = new("Automatisch prüfen", "Trendo lädt die Erweiterung einmal unsichtbar im Browser. Danach baust du sie um.", d => ErwStart(d, "test"), d => !ErwS(d).Probiert && ErwS(d).Frage is null) { Befehl = "ew-test" }, FirstStepStreifen = true,
             Workspace = ErwWorkspace, DataCheck = d => { if (ErwPlanVon(d).Problem() is { } x) throw new BizDatenException(x); }, Properties = ErwProperties,

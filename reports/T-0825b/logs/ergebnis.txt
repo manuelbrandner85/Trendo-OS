@@ -1,0 +1,13 @@
+T-0825b Ergebnis, 08.12.2026, gezielte Läufe, kein Volltest
+
+App, eigene Klassen und Wächter (T0825bGeraete_Ui, T0825bErweiterung_Ui, RechteKernUi und Fix1 bis Fix14, ClaudeEverywhere, DeadButton, Density, DesignPaket1, ProgramCatalog, ProgramHeadDesign, PromptBar, StudioFolds, T0771, T0801AltRest, T0813Korrektur1, T0816*, T0822*, UebersichtEinfach)
+  Total: 370, Errors: 0, Failed: 1, Skipped: 4, Time: 947,738s
+  Rot: ProgramCatalog_Ui, der Katalog kannte die neuen Programme noch nicht. Danach erzeugt.
+App danach, T0825bErweiterung_Ui mit geschärftem Browser-Test (echtes Edge und Chrome, unsichtbar, leeres Profil)
+  Total: 13, Errors: 0, Failed: 0, Skipped: 1, Time: 41,355s
+Kern (T0825b, NoFixedUser, PromptAction, QA0*, RechteKern, T0801, T0816Leiste, StudioKnowledge, StudioTeams)
+  Gesamt: 505, Bestanden: 504, Fehler: 0, Übersprungen: 1
+
+Android, Fernseher und Uhr mit echtem SDK bei GitHub: 12 von 12 Vorlagen grün, siehe github-bau.txt
+Firefox-Ausgabe mit addons-linter: 5 von 5 ohne Fehler, siehe firefox-linter.txt
+Lokale KI qwen3:14b: 3 von 3 Studios, siehe echtlauf-lokale-ki-*.md

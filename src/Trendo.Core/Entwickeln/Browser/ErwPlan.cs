@@ -101,10 +101,10 @@ public sealed class ErwPlan
     }
 
     /// <summary>Für die KI: genau ein Baustein am Ende.</summary>
-    public string TeilDazu(string art, string suche, string ersatz)
+    public string TeilDazu(string art, string suche, string ersatz, bool ganz = true, bool gross = true)
     {
         var a = Arten.FirstOrDefault(x => string.Equals(x.Id, art.Trim(), StringComparison.OrdinalIgnoreCase) || string.Equals(x.Name, art.Trim(), StringComparison.OrdinalIgnoreCase)); if (a.Id is null) throw new ArgumentException($"Den Baustein „{art}“ gibt es nicht. Möglich sind: {string.Join(", ", Arten.Select(x => x.Id))}.");
-        var t = new ErwTeil { Id = NeueId(), Art = a.Id, Suche = a.Id == "lesbar" ? "" : suche.Trim(), Ersatz = a.Id == "ersetzen" ? ersatz.Trim() : "" }; Teile.Add(t); return t.Satz;
+        var t = new ErwTeil { Id = NeueId(), Art = a.Id, Suche = a.Id == "lesbar" ? "" : suche.Trim(), Ersatz = a.Id == "ersetzen" ? ersatz.Trim() : "", Ganz = ganz, Gross = gross }; Teile.Add(t); return t.Satz;
     }
     /// <summary>Nach einer Änderung der lokalen KI darf nur ein Baustein am Ende dazugekommen sein.</summary>
     public static bool NurEinTeil(ErwPlan a, ErwPlan b) { b = Aus(b.Json()); if (b.Teile.Count == a.Teile.Count + 1) b.Teile.RemoveAt(b.Teile.Count - 1); return a.Json().ToJsonString() == b.Json().ToJsonString(); }

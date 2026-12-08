@@ -103,6 +103,14 @@ public class T0825bErweiterungTests
         var a = V("woerter"); var b = V("woerter"); Assert.Equal("„Sale“ durch „Angebot“ ersetzen", b.TeilDazu("ersetzen", "Sale", "Angebot")); Assert.True(ErwPlan.NurEinTeil(a, b)); b.Wo = "alle"; Assert.False(ErwPlan.NurEinTeil(a, b)); b = V("woerter"); b.TeilDazu("lesbar", "", ""); b.TeilDazu("lesbar", "", ""); Assert.False(ErwPlan.NurEinTeil(a, b)); Assert.Throws<ArgumentException>(() => b.TeilDazu("mitlesen", "", ""));
     }
 
+    /// <summary>Legt alle Vorlagen für die Prüfung mit Mozillas addons-linter ab (TRENDO_T0825B_ERW). Sonst übersprungen.</summary>
+    [Fact]
+    public void Vorlagen_ablegen()
+    {
+        if (Environment.GetEnvironmentVariable("TRENDO_T0825B_ERW") is not { Length: > 0 } aus) { Ueberspringen.Weil("Nur für die Prüfung mit addons-linter."); return; }
+        foreach (var v in ErwVorlagen.Alle) foreach (var b in ErwExport.Browser) foreach (var (n, x) in ErwExport.Dateien(V(v.Id), b.Id)) { var f = Path.Combine(aus, v.Id + "-" + b.Id, n); Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllBytes(f, x); }
+    }
+
     [Fact]
     public void Adapter_rechte()
     {

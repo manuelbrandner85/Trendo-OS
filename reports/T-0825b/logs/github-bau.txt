@@ -1,0 +1,25 @@
+T-0825b: Android-, TV- und Uhr-Vorlagen mit echtem Android-SDK bei GitHub gebaut, 08.12.2026
+Lauf 1  https://github.com/manuelbrandner85/Trendo-OS/actions/runs/48068876968  rot (Lint), Grund im Workflow nicht sichtbar
+Lauf 2  https://github.com/manuelbrandner85/Trendo-OS/actions/runs/48070956445  rot: Lint-Regel GestureBackNavigation in MainActivity.kt
+Lauf 3  https://github.com/manuelbrandner85/Trendo-OS/actions/runs/48073228628  GRÜN, Commit f9018ed10022552dbde9abcefe5a4a6921a63acc, 7 min 44 s
+
+Zu Lauf 2: Ab Android 13 läuft „Zurück“ über onBackInvokedDispatcher, onBackPressed bleibt nur für Android 8 bis 12.
+Lint erkennt diesen doppelten Weg ohne AndroidX nicht. Die Regel ist an genau dieser Methode mit Begründung unterdrückt, sonst nirgends.
+
+Aufgaben je Projekt: gradlew testDebugUnitTest lintDebug assembleDebug. Projekte direkt aus dem Trendo-Generator.
+Vorlage      APK (Bytes)  Tests  Lint-Warnungen
+ausgaben         916598      1      5
+einkauf          916070      1      5
+leer             915346      1      5
+medien           920588      1      6
+notizen          916398      1      5
+rahmen          1477981      1      6
+trinkgeld        916658      1      5
+tvleer           918288      1      6
+tvtimer          921328      1      6
+uhrleer          915090      1      5
+uhrtimer         916666      1      5
+uhrzaehler       915810      1      5
+
+Warnungen am Beispiel einkauf: AndroidGradlePluginVersion, DataExtractionRules, GradleDependency, OldTargetApi, UnusedAttribute (je 1).
+Nicht geprüft: Start auf einem echten Gerät oder Emulator, signierter Store-Bau.

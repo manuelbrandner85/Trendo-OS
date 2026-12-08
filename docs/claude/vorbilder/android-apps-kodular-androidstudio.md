@@ -1,5 +1,7 @@
 # Vorbild-Analyse Android-Apps und TV- & Uhr-Apps (Clean-Room)
 
+- Programme: „Android-Apps“, „TV- & Uhr-Apps“
+
 Stand 08.12.2026. Grundlage sind nur öffentliche Anleitungen und Produktseiten. Kein fremder Code, keine fremden Grafiken.
 
 | Vorbild | Was es gut macht | Daraus in Trendo |

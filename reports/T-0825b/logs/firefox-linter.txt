@@ -1,0 +1,4 @@
+T-0825b: Firefox-Ausgabe aller fünf Vorlagen mit Mozillas addons-linter 10.17.0 (MPL-2.0, nur Testwerkzeug) geprüft, 08.12.2026
+woerter, ruhe, notizen, code, leer: je 0 Fehler, 0 Hinweise, 1 Warnung
+Warnung: UNSUPPORTED_API sidePanel.open in speicher.js. Der Aufruf steht nur im Zweig für Chrome und Edge, Firefox nimmt sidebarAction.
+Firefox selbst war auf dem PC nicht vorhanden, die Erweiterung lief dort nicht.

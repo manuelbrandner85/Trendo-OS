@@ -2702,3 +2702,33 @@ spielklang-programm (Dokument): prog-export-wav
 spielklang-programm (Dokument): prog-level-einfach
 spielklang-programm (Dokument): prog-level-erweitert
 spielklang-programm (Dokument): prog-level-profi
+android-programm: prog-level-einfach
+android-programm: prog-level-erweitert
+android-programm: prog-level-profi
+android-programm (Dokument): an-e-farbe
+android-programm (Dokument): an-e-name
+android-programm (Dokument): an-e-symbol
+android-programm (Dokument): prog-export-liste
+android-programm (Dokument): prog-level-einfach
+android-programm (Dokument): prog-level-erweitert
+android-programm (Dokument): prog-level-profi
+erweiterung-programm: prog-level-einfach
+erweiterung-programm: prog-level-erweitert
+erweiterung-programm: prog-level-profi
+erweiterung-programm (Dokument): ew-e-farbe
+erweiterung-programm (Dokument): ew-e-name
+erweiterung-programm (Dokument): ew-e-symbol
+erweiterung-programm (Dokument): prog-export-liste
+erweiterung-programm (Dokument): prog-level-einfach
+erweiterung-programm (Dokument): prog-level-erweitert
+erweiterung-programm (Dokument): prog-level-profi
+tvuhr-programm: prog-level-einfach
+tvuhr-programm: prog-level-erweitert
+tvuhr-programm: prog-level-profi
+tvuhr-programm (Dokument): prog-export-liste
+tvuhr-programm (Dokument): prog-level-einfach
+tvuhr-programm (Dokument): prog-level-erweitert
+tvuhr-programm (Dokument): prog-level-profi
+tvuhr-programm (Dokument): tu-e-farbe
+tvuhr-programm (Dokument): tu-e-name
+tvuhr-programm (Dokument): tu-e-symbol

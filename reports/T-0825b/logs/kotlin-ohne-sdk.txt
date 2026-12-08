@@ -1,0 +1,40 @@
+T-0825b: Kotlin-Projekte auf dem PC ohne Android-SDK geprüft (aapt2, Kotlin-Compiler, d8, apksig in der Testkopie), 08.12.2026. Maßgeblich ist github-bau.txt.
+== zufall
+RegelTest gleich
+APK geprueft: true v2=true 2679331 Byte
+== ausgaben
+RegelTest gleich
+APK geprueft: true v2=true 2675235 Byte
+== einkauf
+RegelTest gleich
+APK geprueft: true v2=true 2671139 Byte
+== leer
+RegelTest gleich
+APK geprueft: true v2=true 2671138 Byte
+== medien
+RegelTest gleich
+APK geprueft: true v2=true 2675314 Byte
+== notizen
+RegelTest gleich
+APK geprueft: true v2=true 2675233 Byte
+== rahmen
+RegelTest gleich
+APK geprueft: true v2=true 3232607 Byte
+== trinkgeld
+RegelTest gleich
+APK geprueft: true v2=true 2675235 Byte
+== tvleer
+RegelTest gleich
+APK geprueft: true v2=true 2671216 Byte
+== tvtimer
+RegelTest gleich
+APK geprueft: true v2=true 2675314 Byte
+== uhrleer
+RegelTest gleich
+APK geprueft: true v2=true 2671137 Byte
+== uhrtimer
+RegelTest gleich
+APK geprueft: true v2=true 2675235 Byte
+== uhrzaehler
+RegelTest gleich
+APK geprueft: true v2=true 2671137 Byte

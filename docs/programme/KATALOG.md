@@ -2,7 +2,7 @@
 
 Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funktionskataloge, Vorbild-Analysen, Tests). Nicht von Hand pflegen – neu erzeugen mit `TRENDO_KATALOG=. TRENDO_KATALOG_TRX=<Ordner mit .trx> dotnet run --project tools/Trendo.Render -c Release`. Der Teststand kommt aus Belegen: Register-Status nur mit gültigem Rohbeleg (SHA-256) unter `reports/`, dazu die Ergebnisse des eingelesenen Testlaufs (TRX); übersprungene Tests zählen nicht als bestanden.
 
-164 Programme in 121 Studios.
+167 Programme in 124 Studios.
 
 | Ampel | Programm | Studio | Bereich | Arbeitsfläche | Funktionen | Tests | Vorbild-Analyse | Öffnen (warm) | Trendo OS (Linux) | Modulstatus | Doku |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -170,3 +170,6 @@ Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funk
 | 🟢 100 | Renovieren & Material | Renovieren & Material (STUDIO-RENOVATE-01) | Technik & Fachgebiete | Raumblatt mit Rechenweg, Verlegeplan, Einkaufsliste und Ablauf (wie ein Handwerker-Aufmaß) | 14 | 10 | ja | 20 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0823c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](renovieren-programm/README.md) |
 | 🟢 100 | Spiel-Sound & Musik | Spiel-Sound & Musik (STUDIO-GAMEAUDIO-01) | 3D & Spiele | Klang-Erzeuger, Ereignisse, Musikraster nach Spiellage und Mischpult (wie FMOD Studio) | 15 | 11 | ja | 10 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](spielklang-programm/README.md) |
 | 🟢 100 | Brettspiele entwerfen | Brettspiele entwerfen (STUDIO-BOARDGAME-01) | 3D & Spiele | Spielplan in Millimetern, Kartenvorlage mit Tabelle, Testpartie, Simulation und Druckbogen (wie nanDECK) | 15 | 11 | ja | 10 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](brettspiel-programm/README.md) |
+| 🟢 100 | Android-Apps | Android-Apps (STUDIO-ANDROID-01) | Entwickeln | Bildschirme in echten Gerätegrößen, Wenn-Dann-Regeln, Daten und bedienbare App (wie Android Studio und Kodular) | 13 | 15 | ja | 12 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt) | [Paket](android-programm/README.md) |
+| 🟢 100 | Browser-Erweiterungen | Browser-Erweiterungen (STUDIO-BROWSEREXT-01) | Entwickeln | Bausteine für Webseiten, Rechte-Ampel, Testseite mit Vorher und Nachher und erzeugter Code (wie WXT und Extensionizr), Bildansicht | 11 | 8 | ja | 12 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt) | [Paket](erweiterung-programm/README.md) |
+| 🟢 100 | TV- & Uhr-Apps | TV- & Uhr-Apps (STUDIO-TVWATCH-01) | Entwickeln | Fernseher mit Steuerkreuz und Fokusweg, runde und eckige Uhr mit Krone, Wenn-Dann-Regeln (wie Compose for TV und Wear OS) | 10 | 15 | ja | 16 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt) | [Paket](tvuhr-programm/README.md) |
