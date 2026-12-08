@@ -163,6 +163,9 @@ public class T0824cKlang_Ui
         finally { w.Close(); }
     }
 
+    /// <summary>Weder Benutzername noch Benutzerordner in einer Datei des Pakets, auch nicht in WAV und OGG.</summary>
+    static void Sauber(IEnumerable<KeyValuePair<string, byte[]>> dateien) { Assert.NotEmpty(dateien); Assert.All(dateien, x => { var t = Encoding.Latin1.GetString(x.Value); Assert.False(t.Replace((char)92, (char)47).Contains("/Users/", StringComparison.OrdinalIgnoreCase) || t.Contains(Environment.UserName, StringComparison.OrdinalIgnoreCase), x.Key); }); }
+
     [AvaloniaFact(DisplayName = "T-0824c STUDIO-GAMEAUDIO-01 Dateien: alle Exporte vom Klick bis zur Datei; Aufnahme ohne Lizenz sperrt das Paket, mit Lizenz steht sie in lizenzen.csv; MIDI hin und zurück; Mikrofon-Ersatz wird ein Klang, KI darf nicht aufnehmen")]
     public async Task Dateien()
     {
@@ -170,8 +173,8 @@ public class T0824cKlang_Ui
         try
         {
             var d = Open(w, SK, "beispiel"); var ff = Cli.Find("ffmpeg") is not null;
-            var zips = new HashSet<string>(); foreach (var n in new[] { "paket", "godot", "unreal" }) { var z0 = await Exportiere(w, SK, n); Assert.True(zips.Add(z0), z0); var i = SpielklangPaket.Lesen(z0); Assert.Equal(MainWindow.SkBuch(d).Klaenge.Count, i.Plan["klaenge"]!.AsArray().Count); if (n != "paket") Assert.Contains(i.Dateien.Keys, k => k.EndsWith(n == "godot" ? ".gd" : ".py", StringComparison.Ordinal)); }
-            if (ff) { Assert.Contains(SpielklangPaket.Lesen(await Exportiere(w, SK, "ogg-paket")).Dateien.Keys, k => k.EndsWith(".ogg", StringComparison.Ordinal)); Assert.Equal("OggS"u8.ToArray(), File.ReadAllBytes(await Exportiere(w, SK, "ogg"))[..4]); }
+            var zips = new HashSet<string>(); foreach (var n in new[] { "paket", "godot", "unreal" }) { var z0 = await Exportiere(w, SK, n); Assert.True(zips.Add(z0), z0); var i = SpielklangPaket.Lesen(z0); Sauber(i.Dateien); Assert.Equal(MainWindow.SkBuch(d).Klaenge.Count, i.Plan["klaenge"]!.AsArray().Count); if (n != "paket") Assert.Contains(i.Dateien.Keys, k => k.EndsWith(n == "godot" ? ".gd" : ".py", StringComparison.Ordinal)); }
+            if (ff) { var og = SpielklangPaket.Lesen(await Exportiere(w, SK, "ogg-paket")).Dateien; Sauber(og); Assert.Contains(og.Keys, k => k.EndsWith(".ogg", StringComparison.Ordinal)); Assert.Equal("OggS"u8.ToArray(), File.ReadAllBytes(await Exportiere(w, SK, "ogg"))[..4]); }
             var wav = AudioFile.ReadWav(File.ReadAllBytes(await Exportiere(w, SK, "wav"))); Assert.Equal(KlangErzeuger.Rechnen(SpielKlang.AktiverKlang(MainWindow.SkBuch(d))!).Length, wav.Length); Assert.Equal(MainWindow.SkBuch(d).Dauer, AudioFile.ReadWav(File.ReadAllBytes(await Exportiere(w, SK, "probelauf"))).Seconds, 2);
             var mid = await Exportiere(w, SK, "midi"); await Exportiere(w, SK, "lizenzen"); w.PickOverride = _ => Task.FromResult<string[]?>([mid]); var abs = MainWindow.SkBuch(d).Musik.Abschnitte.Count; var soll = Noten(MainWindow.SkBuch(d), 0); BueroAusbau_Ui.Cmd(w, "prog-cmd-sk-midi"); await Until(() => MainWindow.SkBuch(d).Musik.Abschnitte.Count == abs + 1, what: () => w.ProgramMessage(SK)); Assert.Equal(soll, Noten(MainWindow.SkBuch(d), abs));
 

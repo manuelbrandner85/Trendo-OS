@@ -51,6 +51,7 @@ Beide Studios: 15 Katalogfunktionen, Speichern und Laden, Menüleiste, Programmo
 - PDF mit pypdf 7.1.1: A4 210,00 × 297,00 mm, Kontrolllinie 100,00 mm, Karte 63,0 × 88,0 mm, Plan 277 × 190 mm.
 - STL und 3MF mit getrenntem Leser: 0 offene Kanten, 2,176 cm³, 16 × 16 × 28 mm (`reports/T-0824c/logs/brett-fremde-leser.txt`).
 - Klänge als Samples: Länge, Spitze, Gleichanteil, Ende, Schleifennaht, Wechsel auf das Sample. Nichts wurde abgespielt.
+- Klangpakete (WAV, OGG, Godot, Unreal) und Brettspiel-Exporte (7 PDF, PNG, 3MF, STL, CSV) ohne Benutzername und Benutzerpfad; beim Klang als dauerhafter Test.
 
 ## Tests (gezielt, kein Volltest)
 - Eigene Kerntests: `T0824c_Klang` 58 grün, `T0824c_Brett` 17 grün.
