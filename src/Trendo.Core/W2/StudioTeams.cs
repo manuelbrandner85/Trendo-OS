@@ -434,6 +434,9 @@ public static class StudioTeams
         T("STUDIO-BOARDGAME-01", "Spiele-Team", // T-0824c
             R("bg-autorin", "Spieleautorin", "schreibt Kartentexte und achtet auf klare Regeln", "eigene Ideen, keine bekannten Spiele, Vorhandenes bleibt", true),
             R("bg-testerin", "Testerin", "prüft Chancen, Spieldauer und Lücken im Regelheft", "nur Zahlen aus der Rechnung")),
+        T("STUDIO-CLI-01", "Entwickler-Team", // T-0825a
+            R("kb-entwicklerin", "Entwicklerin", "legt Befehle, Angaben und Bausteine an", "klare Namen, geprüfte Eingaben, Vorhandenes bleibt", true),
+            R("kb-testerin", "Testerin", "prüft Aufrufe, Exitcodes und Testfälle", "nur Ergebnisse aus dem Lauf")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

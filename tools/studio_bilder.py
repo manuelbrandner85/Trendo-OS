@@ -171,6 +171,7 @@ PROMPTS = {
     'STUDIO-ARCHTOUR-01': 'a bright modern living room seen from the open doorway at eye level, oak floor, linen sofa standing on the floor, large window with low evening sun casting long warm light across the floor, calm interior photograph, no text, no logos, no people',
     'STUDIO-GAMEAUDIO-01': 'a small wooden box of foley props with gravel, a leather boot standing flat on a wooden board and a pair of coconut halves lying on a dark desk, a studio microphone on a short desk stand pointing at them, a plain game controller lying beside, realistic, no text, no logos, no people',  # T-0824c
     'STUDIO-BOARDGAME-01': 'an original wooden board game with a simple winding path of plain round spaces lying flat on a dark oak table, four turned wooden pawns standing upright on the board, one plain die resting flat on the table well away from the board, a neat stack of blank cards lying beside the board, warm side light, realistic, no text, no logos, no people',  # T-0824c
+    'STUDIO-CLI-01': 'a compact mechanical keyboard with blank unmarked keycaps lying flat on a dark oak desk, a single glowing amber cursor block on an otherwise completely black monitor behind it, a small brass desk lamp standing firmly on the desk, realistic, no text, no letters, no logos, no people',  # T-0825a
 }
 
 def req(path, data=None, timeout=30):

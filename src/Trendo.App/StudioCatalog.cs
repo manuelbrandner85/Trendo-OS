@@ -158,6 +158,7 @@ public static class StudioCatalog
         ["STUDIO-ARCHTOUR-01"] = new("Architektur-Rundgang", "Durch den eigenen Grundriss gehen, mit echtem Sonnenstand.", "3D & Spiele"), // T-0824b
         ["STUDIO-GAMEAUDIO-01"] = new("Spiel-Sound & Musik", "Geräusche und Musik für Spiele machen.", "3D & Spiele"), // T-0824c
         ["STUDIO-BOARDGAME-01"] = new("Brettspiele entwerfen", "Eigene Brett- und Kartenspiele machen.", "3D & Spiele"), // T-0824c
+        ["STUDIO-CLI-01"] = new("Kommandozeilen-Programme", "Kleine Programme für die Kommandozeile bauen.", "Entwickeln"), // T-0825a
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

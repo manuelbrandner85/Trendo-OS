@@ -1,0 +1,23 @@
+Erster Lauf des Sprachvergleichs, 08.12.2026 13:26 (Ortszeit), gekürzt, Ordner entfernt.
+
+1) Python: Das erzeugte Programm nannte seinen Hauptbefehl "wurzel" und überschrieb damit die Rechenfunktion wurzel().
+  File "__main__.py", line 13, in befehl_echo_test
+    l.rechne("m", max(abs(0.0 - l.zahl("zahl")), wurzel(2.0)) + ...
+TypeError: 'Befehl' object is not callable
+  at Trendo.Core.Tests.T0825a_Konsole.Vergleich(String sprache) in T0825aKonsoleTests.cs:line 44
+Behoben: Der Hauptbefehl heißt im Code "hauptbefehl".
+
+2) PowerShell: Das Vervollständigungs-Skript begann mit dem Text "FEFF#" statt mit einem BOM.
+  Assert.Equal() Failure: Strings differ
+  Expected: ""
+  Actual:   "FEFF# : Die Benennung "FEFF#" wurde nicht"
+  at Trendo.Core.Tests.T0825a_Konsole.Vervollstaendigung() in T0825aKonsoleTests.cs:line 75
+Behoben: Das BOM wird als Zeichen geschrieben.
+
+3) Rust: Das Projekt ließ sich nicht übersetzen.
+  error[E0308]: mismatched types
+   --> src\werkzeug.rs:513:25
+  expected `Vec<_>`, found `Map<Iter<'_, Befehl>, {closure@...}>`
+Behoben: Die Liste wird einmal eingesammelt.
+
+Nach den Korrekturen: T0825a_Konsole 28 von 28 bestanden.

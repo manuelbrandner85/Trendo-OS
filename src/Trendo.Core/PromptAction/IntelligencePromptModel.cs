@@ -70,6 +70,7 @@ public static class PromptActions
             new RundgangHtmlAdapter(), // T-0824b
             new SpielSchleifeAdapter(), // T-0824c
             new BrettWuerfelAdapter(), // T-0824c
+            new KonsoleAdapter(), // T-0825a
             ..SystemActions.Create()
         ];
 }
