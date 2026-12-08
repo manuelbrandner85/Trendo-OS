@@ -13,6 +13,15 @@ public class T0824b_Figur
     static string Asset(string n) { var d = new DirectoryInfo(AppContext.BaseDirectory); while (d is not null && !File.Exists(Path.Combine(d.FullName, "Trendo.sln"))) d = d.Parent; return Path.Combine(d!.FullName, "src", "Trendo.App", "Assets", n); }
     static readonly Lazy<byte[]> Roh = new(() => FigurPlan.Beispiel); static FigurDatei Figur() => new(Roh.Value);
 
+    [Fact(DisplayName = "T-0824i Figur: Die Skelettlinien liegen auch ohne Haltung im Körper (vorher hingen die Arme gerade herunter)")]
+    public void Skelett_passt_in_der_Ruhelage_zum_Netz()
+    {
+        var f = Figur(); var punkte = f.Netze(null).SelectMany(n => n.P).ToArray(); float Weg(System.Numerics.Vector3 o) => punkte.Min(p => (p - o).Length());
+        foreach (var r in new[] { Rolle.HandL, Rolle.HandR, Rolle.UnterarmL, Rolle.UnterarmR, Rolle.FussL, Rolle.FussR, Rolle.Kopf }) Assert.True(Weg(f.S.RuheOrt(r)) < .1f, $"{r}: {Weg(f.S.RuheOrt(r))} m neben dem Körper");
+        var spitze = punkte.MaxBy(p => p.X); float Hand(System.Numerics.Vector3 o) => (spitze - o).Length(); // Fingerspitze der abgespreizten Hand
+        Assert.True(Hand(f.S.RuheOrt(Rolle.HandL)) < .25f && Hand(f.S.Stellen(new()).Ort(Rolle.HandL)) > .25f, $"neu {Hand(f.S.RuheOrt(Rolle.HandL))} m, alte Linie {Hand(f.S.Stellen(new()).Ort(Rolle.HandL))} m");
+    }
+
     [Fact(DisplayName = "Figur: Beispielfigur ist vollständig, 1,78 m groß, steht auf dem Boden, jeder Punkt hängt am Skelett, Lizenz CC0")]
     public void Beispiel() { var f = Figur(); Assert.True(f.S.Brauchbar, string.Join(",", f.S.Fehlt)); Assert.InRange(f.Hoehe, 1.77f, 1.82f); Assert.All(f.Pruefen(), p => Assert.True(p.Gut, p.Was + ": " + p.Text)); Assert.Contains("CC0", f.Herkunft); Assert.Equal(53, f.G.Length); Assert.True(f.D.Dreiecke > 20000); }
 

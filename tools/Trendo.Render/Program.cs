@@ -1327,10 +1327,11 @@ else if (shot == "seite")
         win.MoS(moDoc).ModId = "beispiel-nacht"; if (mods == 1) win.MoS(moDoc).Art = "geaendert"; if (mods == 3) win.MoSpielen(moDoc); else win.MoS(moDoc).Modus = mods; win.Show(Trendo.App.MainWindow.ModsKey);
         if (mods == 3) win.MoS(moDoc).Lauf!.Value.Pixel!.Schritte(150, 2);
     }
-    if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_PIXEL_ANSICHT"), out var pixel) && win.ProgramActive(Trendo.App.MainWindow.PixelKey) is { } pgDoc) // T-0824a: Ansicht 0 … 4 von Pixel-Spiele
+    if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_PIXEL_ANSICHT"), out var pixel) && win.ProgramActive(Trendo.App.MainWindow.PixelKey) is { } pgDoc) // T-0824a: Ansicht 0 … 4 von Pixel-Spiele; T-0824i: 5 = Klänge, aus dem Beispiel von „Spiel-Sound & Musik“ übernommen
     {
         if (pixel == 4) win.PgSpielen(pgDoc); else win.PgS(pgDoc).Modus = pixel; win.PgS(pgDoc).Kollision = Environment.GetEnvironmentVariable("TRENDO_PIXEL_KOLLISION") == "1"; win.Show(Trendo.App.MainWindow.PixelKey);
         if (pixel == 4) win.PgS(pgDoc).Lauf!.Value.Flaeche.Schritte(150, 2);
+        if (pixel == 5) { win.ProgramNew(MainWindow.KlangKey, "beispiel"); var lauf = win.PgTonStudio(pgDoc); while (!lauf.IsCompleted) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } win.Show(MainWindow.PixelKey); }
     }
     if (Environment.GetEnvironmentVariable("TRENDO_GT_DEMO") is { Length: > 0 } gtDemo) // T-0821b: Geräte & Verbindung – Vorschau-Karten und Ansichten zeigen (nichts wird ausgeführt)
     {

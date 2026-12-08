@@ -83,7 +83,7 @@ public partial class MainWindow
         sp.Children.Add(new WrapPanel { Children = { PgHaken("pg-ton-an", "Ton im Spiel", !t.Aus, an => { if (an == PgSpiel(d).Ton.Aus) PgTonSchalten(d); }), PgKnopf("pg-ton-holen", "Aus „Spiel-Sound & Musik“ übernehmen", () => _ = PgTonStudio(d)), PgKnopf("pg-ton-datei", "Klangpaket einlesen …", () => _ = PgTonWaehlen(d)) } });
         for (var i = 0; i < PixelTon.Ereignisse.Length; i++)
         {
-            var e = PixelTon.Ereignisse[i]; var nr = i; var ton = PgKnopf("pg-ton-probe-" + e.Id, "Anhören", () => PgTonProbe(d, nr)); ton.Margin = new Thickness(Raster.A8, 0, 0, 0); ton.VerticalAlignment = VerticalAlignment.Bottom;
+            var e = PixelTon.Ereignisse[i]; var nr = i; var ton = PgKnopf("pg-ton-probe-" + e.Id, "Anhören", () => PgTonProbe(d, nr)); ton.Margin = new Thickness(Raster.A8, 0, 0, Raster.A8); ton.VerticalAlignment = VerticalAlignment.Bottom;
             sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { PgWahl("pg-ton-" + e.Id, e.Name, [("", "Eigener Klang von Trendo"), (PixelTon.Stumm, "Kein Ton"), .. t.Klaenge.Select(k => (k.Id, k.Name))], t.Zuordnung.GetValueOrDefault(e.Id, ""), w => PgTonZuordnen(d, e.Id, w), 320), ton } });
         }
         if (t.Klaenge.Count > 0)

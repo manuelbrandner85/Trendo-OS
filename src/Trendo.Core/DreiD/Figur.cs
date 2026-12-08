@@ -128,6 +128,9 @@ public sealed class Skelett
     }
     public Stellung Stellung0 { get; private set; } = null!;
 
+    /// <summary>Ort eines Gelenks in der Haltung, in der die Datei gespeichert ist (oft mit abgespreizten Armen). Passt zu <see cref="FigurDatei.Netze"/> ohne Haltung.</summary>
+    public Vector3 RuheOrt(Rolle r) { while (Von[(int)r].Length == 0 && r != Rolle.Becken) r = FigurKern.Eltern(r); return T(Ruhe[Von[(int)r][^1]]) - new Vector3(0, Boden, 0); }
+
     /// <summary>Rechnet eine Haltung in Gelenklagen um. D ist die Drehung jedes Gelenks gegenüber der Ruhelage, in Trendos Achsen.</summary>
     public Stellung Stellen(Pose p, Vector3 wurzel = default)
     {

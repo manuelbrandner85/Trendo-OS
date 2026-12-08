@@ -85,7 +85,7 @@ public partial class MainWindow
         void Malen(Pose? p, Vector3 w, bool grob)
         {
             jetzt = p; ort = w; kam = FgKamera(d.Id, f, w); int b = grob ? FgW : FgW * 3 / 2, h = grob ? FgH : FgH * 3 / 2; im.Source = DdSchnell(b, h, FgZeichnen(f, p, w, stuehle, kam, b, h)); oben.Children.Clear(); if (!f.S.Brauchbar) return; st = f.S.Stellen(p ?? new(), w); Point B(Vector3 q) { var v = kam.Bildpunkt(q, FgW, FgH); return new(v.X, v.Y); }
-            if (p is null) st = f.S.Stellen(new(), w); if (_fgSkelett) for (var r = 1; r < FigurKern.Rollen; r++) if (f.S.Von[r].Length > 0) oben.Children.Add(new Avalonia.Controls.Shapes.Line { StartPoint = B(st.Ort(FigurKern.Eltern((Rolle)r))), EndPoint = B(st.Ort((Rolle)r)), Stroke = FgLinie, StrokeThickness = 2 });
+            Vector3 O(Rolle r) => p is null ? f.S.RuheOrt(r) : st.Ort(r); if (_fgSkelett) for (var r = 1; r < FigurKern.Rollen; r++) if (f.S.Von[r].Length > 0) oben.Children.Add(new Avalonia.Controls.Shapes.Line { StartPoint = B(O(FigurKern.Eltern((Rolle)r))), EndPoint = B(O((Rolle)r)), Stroke = FgLinie, StrokeThickness = 2 });
             if (fertig is not null) foreach (var g in FgGriffe) { var q = B(st.Ort(g)); var e = new Avalonia.Controls.Shapes.Ellipse { Width = 18, Height = 18, Fill = Accent, Stroke = HbDunkel, StrokeThickness = 2 }; SetLeft(e, q.X - 9); SetTop(e, q.Y - 9); oben.Children.Add(e); }
         }
         static void SetLeft(Control c, double v) => Canvas.SetLeft(c, v); static void SetTop(Control c, double v) => Canvas.SetTop(c, v);

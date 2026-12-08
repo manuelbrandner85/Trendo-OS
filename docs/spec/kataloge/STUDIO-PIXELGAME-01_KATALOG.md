@@ -19,3 +19,4 @@ Funktionen nach den Vorbildern (GB Studio, Aseprite, PICO-8, TIC-80 – nur Funk
 | PG-12 | Bilderbogen als PNG mit JSON | Aseprite | Maße, Anzahl und Lizenzen geprüft | umgesetzt | T0824aPixelTests, T0824aSpiele_Ui |
 | PG-13 | PNG und Tiled-Karten einlesen, immer als neuer Teil | PICO-8, Tiled | Kaputte, riesige und feindliche Dateien ändern nichts | umgesetzt | T0824aPixelTests, T0824aSpiele_Ui |
 | PG-14 | KI fügt eine Regel hinzu (Vorschau, Ja, Rückgängig) | – | Alles andere geschützt | umgesetzt | T0824aPixelTests, T0824aSpiele_Ui |
+| PG-15 | Ton zu acht Ereignissen: eigene Klänge, Klänge aus „Spiel-Sound & Musik“ oder einem Klangpaket, Ton aus mit M, Lizenzliste im Export | PICO-8 | Verlauf mit und ohne Ton gleich; feindliche Pakete ändern nichts; echter Godot-Lauf ohne Lautsprecher | umgesetzt | T0824iTonTests, T0824aSpiele_Ui |

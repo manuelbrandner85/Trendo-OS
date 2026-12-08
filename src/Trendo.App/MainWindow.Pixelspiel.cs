@@ -273,7 +273,7 @@ public partial class MainWindow
                 new ProgramCmd("pg-spielen", "Spielen", PgSpielen, Primary: true, Tip: "Von vorn spielen (F5)") { NoKi = true },
                 new ProgramCmd("pg-regel", "Regel hinzufügen", PgRegelNeu, Tip: "Wenn …, dann …") { NoKi = true },
                 new ProgramCmd("pg-regel-weg", "Regel löschen", PgRegelWeg, Level: 1) { NoKi = true },
-                new ProgramCmd("pg-pruefen", "Ist es schaffbar?", d => _ = PgPruefen(d), Tip: "Trendo sucht selbst einen Weg zum Ziel", Level: 1) { NoKi = true },
+                new ProgramCmd("pg-pruefen", "Ist es schaffbar?", d => GtLetzterLauf = PgPruefen(d), Tip: "Trendo sucht selbst einen Weg zum Ziel", Level: 1) { NoKi = true },
                 new ProgramCmd("pg-godot", "In Godot spielen", PgGodot, Tip: "Startet das Spiel in dem Godot, das auf diesem PC eingerichtet ist", Level: 1) { NurPerson = true },
                 new ProgramCmd("pg-stop", "Prüfung abbrechen", _ => PgStop(), Level: 1) { NoKi = true },
             ]),
