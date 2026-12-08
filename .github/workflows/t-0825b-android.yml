@@ -59,13 +59,13 @@ jobs:
           rot=0; gut=""
           for o in projekte/*/; do
             n=$(basename "$o")
-            if (cd "$o" && sh gradlew --console=plain testDebugUnitTest lintDebug assembleDebug) > "$n.log" 2>&1; then
+            if (cd "$o" && sh gradlew --console=plain --continue testDebugUnitTest lintDebug assembleDebug) > "$n.log" 2>&1; then
               apk=$(ls "$o"app/build/outputs/apk/debug/*.apk); tests=$(grep -ho 'tests="[0-9]*"' "$o"app/build/test-results/testDebugUnitTest/*.xml | tr -dc '0-9\n' | paste -sd+ | bc)
               warn=$(grep -c 'severity="Warning"' "$o"app/build/reports/lint-results-debug.xml 2>/dev/null || true)
               gut="$gut$n: APK $(stat -c %s "$apk") Bytes, $tests Tests, ${warn:-?} Lint-Warnungen%0A"
               [ "$n" = einkauf ] && grep -o 'id="[A-Za-z]*"' "$o"app/build/reports/lint-results-debug.xml | sort | uniq -c | tr '\n' ' ' | sed 's/^/::notice title=Lint einkauf::/' && echo
             else
-              rot=1; echo "::error title=$n::$(grep -E '^e: |error:|Error:|What went wrong|^> ' -A2 "$n.log" | head -n 25 | cut -c1-300 | sed 's/%/%25/g' | paste -sd'~' | sed 's/~/%0A/g')"
+              rot=1; echo "::error title=$n::$( { grep -E '^e: |^w: ' "$n.log"; grep -E ' FAILED$' -A3 "$n.log"; grep -A7 'What went wrong' "$n.log"; grep -B1 -A3 'severity="\(Error\|Fatal\)"' "$o"app/build/reports/lint-results-debug.xml; } 2>/dev/null | head -n 40 | cut -c1-260 | sed 's/%/%25/g' | paste -sd'~' | sed 's/~/%0A/g')"
             fi
             tail -n 5 "$n.log"
           done
