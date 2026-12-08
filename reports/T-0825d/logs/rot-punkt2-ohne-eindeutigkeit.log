@@ -1,0 +1,15 @@
+Absichtlicher Rückbau: if (h.Count() != 1 || n[h.Key].Count() != 1) continue;  =>  if (!n[h.Key].Any()) continue;
+
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+  Fehler T-0825d 2 Mehrdeutig: zwei gleiche Dateien, leere Dateien, gleiche Größe mit anderem Inhalt und gesperrte Dateien laufen wie bisher (kopieren und in den Papierkorb) [39 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dAbgleichTests.Mehrdeutig_wie_bisher() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dAbgleichTests.cs:line 67
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:     1, erfolgreich:    11, übersprungen:     0, gesamt:    12, Dauer: 550 ms - Trendo.Core.Tests.dll (net10.0)

@@ -1,0 +1,22 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.81]     T-0781 Periodensystem: Abgleich mit PubChem (Masse ±0,02, EN ±0,05, Konfiguration) – nur mit TRENDO_PUBCHEM_CSV [SKIP]
+  Übersprungen T-0781 Periodensystem: Abgleich mit PubChem (Masse ±0,02, EN ±0,05, Konfiguration) – nur mit TRENDO_PUBCHEM_CSV [1 ms]
+[xUnit.net 00:00:01.86]     T-0821c Messung: 2 000 Dateien (100 MB) vergleichen, abgleichen, sichern (ZIP/Ordner) und prüfen – Zeiten ins Rohprotokoll (nur mit TRENDO_T0821C_LEISTUNG) [SKIP]
+  Übersprungen T-0821c Messung: 2 000 Dateien (100 MB) vergleichen, abgleichen, sichern (ZIP/Ordner) und prüfen – Zeiten ins Rohprotokoll (nur mit TRENDO_T0821C_LEISTUNG) [1 ms]
+[xUnit.net 00:00:02.65]     T-0815 Wächter: keine Aktion mit Plattenwirkung steht mehr als OFFEN in der Tabelle – jede hat einen Ende-zu-Ende-Test oder einen Status mit Grund [FAIL]
+  Fehler T-0815 Wächter: keine Aktion mit Plattenwirkung steht mehr als OFFEN in der Tabelle – jede hat einen Ende-zu-Ende-Test oder einen Status mit Grund [55 ms]
+  Fehlermeldung:
+   Assert.Matches() Failure: Pattern not found in value
+Regex: "async Task<McpResult\\?> BridgeControlGuard\\([^)]"···
+Value: "using System.Text.Json.Nodes;\nusing Avalonia;\nus"···
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0815Einzelaktionen.Keine_Aktion_offen() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0815EinzelaktionenTests.cs:line 37
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:03.19]     Trendo.Core.Tests.T0823b_Mcu.Echtes_arduino_cli_uebersetzt [SKIP]
+  Übersprungen Trendo.Core.Tests.T0823b_Mcu.Echtes_arduino_cli_uebersetzt [1 ms]
+[xUnit.net 00:00:07.90]     T-0825d 3 Messung: 2 000 Dateien (100 MB), zweiter Lauf ohne Änderung – bisher gegen „nur Geändertes“, Zeit und Platz (nur mit TRENDO_T0825D_MESSUNG) [SKIP]
+  Übersprungen T-0825d 3 Messung: 2 000 Dateien (100 MB), zweiter Lauf ohne Änderung – bisher gegen „nur Geändertes“, Zeit und Platz (nur mit TRENDO_T0825D_MESSUNG) [1 ms]
+
+Fehler!      : Fehler:     1, erfolgreich:   642, übersprungen:     4, gesamt:   647, Dauer: 1 m 55 s - Trendo.Core.Tests.dll (net10.0)

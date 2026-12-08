@@ -76,7 +76,7 @@ public class T0825dSystem_Ui
             var zeit = File.GetLastWriteTimeUtc(datei); File.WriteAllText(datei, "neu"); File.SetLastWriteTimeUtc(datei, zeit);
             w.Show(K); Settle(); w.Find<CheckBox>("sb-alles").IsChecked = true; Settle(); await Sichern(3); Assert.DoesNotContain("davon 0 Byte neu geschrieben", w.ProgramMessage(K));
             w.Show(K); Settle(); Assert.False(w.Find<CheckBox>("sb-alles").IsChecked);
-            async Task Sichern(int n) { w.SbSichern(d); await Until(() => Sicherung.Staende(MainWindow.SbAktiv(d)!).Count == n && w.ProgramMessage(K).Contains("neu geschrieben", StringComparison.Ordinal), () => w.ProgramMessage(K)); Settle(); }
+            async Task Sichern(int n) { if (n > 1) await Task.Delay(1100); /* ein Stand je Sekunde */ w.SbSichern(d); await Until(() => Sicherung.Staende(MainWindow.SbAktiv(d)!).Count == n && w.ProgramMessage(K).Contains("neu geschrieben", StringComparison.Ordinal), () => w.ProgramMessage(K)); Settle(); }
         }
         finally { w.Close(); Directory.Delete(dir, true); }
     }

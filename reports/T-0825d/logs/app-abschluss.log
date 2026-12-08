@@ -1,0 +1,32 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    V10 Übersicht: „Einfach“ verliert keine Funktion – jedes Bedienelement aus „Erweitert“ ist da oder hat einen genannten Ersatzweg [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["abgleich-programm (Dokument): fs-f-verschieben"]
+      Stack Trace:
+        tests\Trendo.App.Tests\UebersichtEinfachUiTests.cs(232,0): at Trendo.App.Tests.UebersichtEinfach_Ui.Simple_keeps_every_function()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0820i Kopfzeile: neun Business-Programme bei 1600 px in „Professionell“ – Hinweis „Vorlage … geöffnet.“ und alle Texte vollständig (echte Schrift) [FAIL]
+      Render-Werkzeug enthält eine andere Trendo-Fassung als dieser Testlauf – neu bauen
+      Stack Trace:
+        tests\Trendo.App.Tests\T0820iKopfzeileUiTests.cs(24,0): at Trendo.App.Tests.T0820iKopfzeile_Ui.Kopfzeile_ohne_abgeschnittenen_text()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0816 D9: kein abgeschnittener Text in Leiste, Seitenleiste und Startseite – echte Schrift (Render-Werkzeug), alle Stile, 1366 × 768 und 1920 × 1080, Größe 100/130 % [FAIL]
+      Render-Werkzeug enthält eine andere Trendo-Fassung als dieser Testlauf – neu bauen
+      Stack Trace:
+        tests\Trendo.App.Tests\T0816LeisteUiTests.cs(219,0): at Trendo.App.Tests.T0816Leiste_Ui.Texte_echte_Schrift()
+           at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0821c (STUDIO-FILESYNC-01, STUDIO-BACKUP-01) ECHT: lokale KI (Ollama) – Filter vorschlagen und Sicherungsauftrag anlegen in den offenen Dokumenten (nur mit TRENDO_T0821C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0821C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+  Finished:    Trendo.App.Tests (ID = 'cc3faee823102cfe66de9192d14cb6e7325f736498b3aab7ebd49456650f6a9c')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 498, Errors: 0, Failed: 3, Skipped: 1, Not Run: 0, Time: 1247,556s
+Waiting 10 seconds for foreground threads to exit...

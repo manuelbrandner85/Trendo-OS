@@ -1,0 +1,17 @@
+Absichtlicher Rückbau: -{b.Geschrieben:x}-{b.Vermerk:x}-  =>  -{b.Geschrieben:x}-
+
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:06.74]     T-0825d 3 Messung: 2 000 Dateien (100 MB), zweiter Lauf ohne Änderung – bisher gegen „nur Geändertes“, Zeit und Platz (nur mit TRENDO_T0825D_MESSUNG) [SKIP]
+  Übersprungen T-0825d 3 Messung: 2 000 Dateien (100 MB), zweiter Lauf ohne Änderung – bisher gegen „nur Geändertes“, Zeit und Platz (nur mit TRENDO_T0825D_MESSUNG) [1 ms]
+  Fehler T-0825d 3: gleich groß, gleiche Änderungszeit, anderer Inhalt → wird erkannt (Änderungsvermerk von Windows); „alles prüfen“ findet es auch ohne Vermerk(alles: False) [43 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 5
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dSicherungTests.Gleich_alt_gleich_gross(Boolean alles) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dSicherungTests.cs:line 68
+   at InvokeStub_T0825dSicherungTests.Gleich_alt_gleich_gross(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:     1, erfolgreich:    17, übersprungen:     1, gesamt:    19, Dauer: 4 s - Trendo.Core.Tests.dll (net10.0)

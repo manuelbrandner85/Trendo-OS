@@ -1,0 +1,25 @@
+Absichtlicher Rückbau: || faellig && HashDatei(von).Hash != alt.Sha256)  =>  )
+
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+  Fehler T-0825d 3: beschädigte oder fehlende Daten im letzten Stand → werden erkannt, gemeldet und neu gesichert; der neue Stand ist heil(art: "ordner", kippen: True) [31 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: []
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dSicherungTests.Beschaedigt_heilt(String art, Boolean kippen) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dSicherungTests.cs:line 77
+   at InvokeStub_T0825dSicherungTests.Beschaedigt_heilt(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:04.69]     T-0825d 3 Messung: 2 000 Dateien (100 MB), zweiter Lauf ohne Änderung – bisher gegen „nur Geändertes“, Zeit und Platz (nur mit TRENDO_T0825D_MESSUNG) [SKIP]
+  Übersprungen T-0825d 3 Messung: 2 000 Dateien (100 MB), zweiter Lauf ohne Änderung – bisher gegen „nur Geändertes“, Zeit und Platz (nur mit TRENDO_T0825D_MESSUNG) [1 ms]
+  Fehler T-0825d 3: gleich groß, gleiche Änderungszeit, anderer Inhalt → wird erkannt (Änderungsvermerk von Windows); „alles prüfen“ findet es auch ohne Vermerk(alles: False) [33 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 5
+Actual:   0
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0825dSicherungTests.Gleich_alt_gleich_gross(Boolean alles) in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0825d\tests\Trendo.Core.Tests\T0825dSicherungTests.cs:line 68
+   at InvokeStub_T0825dSicherungTests.Gleich_alt_gleich_gross(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:     2, erfolgreich:    16, übersprungen:     1, gesamt:    19, Dauer: 3 s - Trendo.Core.Tests.dll (net10.0)
