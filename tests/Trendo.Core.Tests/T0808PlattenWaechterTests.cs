@@ -86,6 +86,7 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["IbBauen"] = "baut das Setup im eigenen Zwischenordner, der Programmordner der Person wird nur gelesen", ["IbFuerExport"] = "baut im eigenen Zwischenordner; die fertige Datei geht über RzAtomic an einen freien Namen",
         ["KbEcht"] = "baut im eigenen Zwischenordner, startet im Übungsordner; Aufrufe nach draußen startet keine KI (KbKiDraussen)",
         ["PgServer"] = "legt eine neue Datei in den Ordner des eigenen Servers (File.Move ohne Ersetzen), gelöscht wird nur die eigene Teildatei",
+        ["GsStart"] = "legt eine von Hand geänderte spielserver.js im Ordner des eigenen Servers unter freiem Namen beiseite (File.Move ohne Ersetzen), eine eigene index.html bleibt (T-0825k B3)",
     };
 
     /// <summary>T-0808 S3: Kern-Methoden mit Plattenwirkung nur auf Trendo-eigenen Dateien (Speichern über Zwischendatei, Wiederherstellung, Downloads …).

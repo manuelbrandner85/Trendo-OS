@@ -764,13 +764,13 @@ public partial class MainWindow
             {
                 // Kopf (Zeile, Karten, Menüband) fest, darunter Arbeitsfläche + Eigenschaften in voller Höhe, Statusleiste unten
                 var top = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 0, 8), Children = { head } };
-                top.Children.AddRange(cards); var bandRolle = spec.ScrollWorkspace && ProgramBand ? new ScrollViewer { Name = "prog-band-rollen", Content = parts.Top } : null; top.Children.Add(bandRolle ?? (Control)parts.Top);
+                top.Children.AddRange(cards); var bandRolle = ProgramBand ? new ScrollViewer { Name = "prog-band-rollen", Content = parts.Top } : null; top.Children.Add(bandRolle ?? (Control)parts.Top);
                 parts.Status.Margin = new Thickness(0, 8, 0, 0);
                 // DockPanel: Kopf und Statusleiste bekommen die echte Breite (Menüband bricht richtig um), die Arbeitsfläche den Rest
                 DockPanel.SetDock(top, Avalonia.Controls.Dock.Top); DockPanel.SetDock(parts.Status, Avalonia.Controls.Dock.Bottom);
                 root = new DockPanel { Name = "prog-root", LastChildFill = true, Children = { top, parts.Status, parts.Grid } };
-                // T-0825k: Im kleinen Fenster rollt eine hohe Knopfleiste, sonst läge die Arbeitsfläche unter dem Fensterrand
-                if (bandRolle is not null) root.SizeChanged += (_, e) => bandRolle.MaxHeight = Math.Max(96, e.NewSize.Height - 400 - cards.Sum(c => c.Bounds.Height));
+                // T-0825k: Im kleinen Fenster rollt eine hohe Knopfleiste, sonst läge die Arbeitsfläche unter dem Fensterrand (Pixel-Spiele: 39 px hoch)
+                if (bandRolle is not null) root.SizeChanged += (_, e) => bandRolle.MaxHeight = Math.Max(96, e.NewSize.Height - (spec.ScrollWorkspace ? 400 : 260) - cards.Sum(c => c.Bounds.Height));
             }
             else
             {

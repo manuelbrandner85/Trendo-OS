@@ -257,7 +257,8 @@ public class GameFree_Ui
             var rep = w.LastEngineReport;
             foreach (var label in new[] { "Level-Prüfung", "Spiel-Prüfung", "Spielstand-Prüfung", "Gameplay-Prüfung", "Menü-Prüfung", "Durchspiel-Prüfung" }) Assert.Contains($"Godot {label}: ✓", rep);
             Assert.Contains("Blick von oben", rep); Assert.Contains("Durchgespielt", rep); Assert.DoesNotContain("⚠", rep);
-            Assert.Equal(7, runs.Count); Assert.All(runs, x => Assert.EndsWith("Exitcode 0", x));
+            // T-0825k: Die echte Engine stürzt beim Import gelegentlich ab; dann gibt es genau einen zweiten Anlauf, und der Bericht nennt ihn
+            Assert.Equal(7, runs.Count(x => x.EndsWith("Exitcode 0"))); Assert.Equal(runs.Count - 7, rep.Split("einmal abgestürzt").Length - 1);
             Assert.True(File.Exists(Path.Combine(godot, "Trendo-Pruefung", "godot-durchspiel.txt")));
             if (Environment.GetEnvironmentVariable("TRENDO_BELEG_DIR") is { Length: > 0 } beleg)
                 File.WriteAllLines(Path.Combine(beleg, "godot-ueber-oberflaeche-rohlog.txt"), [$"Engine: {engines.First(e => e.Id == "godot").Name} {engines.First(e => e.Id == "godot").Version}", .. runs, rep]);

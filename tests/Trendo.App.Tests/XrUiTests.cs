@@ -31,7 +31,7 @@ public class SPEC04_Ui
         var page = MainWindow.ExtraPages.Single(p => p.Key == "xr");
         Assert.Equal("3D-Modelle ansehen", page.Title); Assert.Contains("modell ansehen", page.Words);
         Assert.DoesNotContain(page.Words, x => x is "vr" or "ar" or "brille" or "quest");
-        Assert.Equal("3D-Modelle ansehen", Get<TextBlock>(w, "page-title").Text);
+        Assert.Equal("3D-Modelle ansehen", w.Find<TextBlock>("page-title").Text);
         Press(w, "xr-sample");
         var view = Get<MeshView>(w, "xr-view"); Assert.Equal(XrSample.Build().Triangles, view.Model!.Triangles); Assert.True(view.Model.Triangles > 3000); // echte Möbel statt Kisten
         var c = view.TranslatePoint(new Point(view.Bounds.Width / 2, view.Bounds.Height / 2), w)!.Value; var yaw = view.Yaw;

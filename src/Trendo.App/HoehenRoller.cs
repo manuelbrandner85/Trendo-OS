@@ -1,11 +1,20 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 
 namespace Trendo.App;
 
 /// <summary>T-0825k: Rollfläche der Arbeitsfläche, die ihrem <see cref="FuellStapel"/> sagt, wie hoch sie ist.</summary>
 public sealed class HoehenRoller : ScrollViewer
 {
+    bool _nach;
+    /// <summary>Rollt innen schon eine Liste, rechnet die äußere Fläche noch mit der alten Lage. Darum nach dem Anordnen noch einmal, sonst bleibt das Feld halb unter dem Rand.</summary>
+    public HoehenRoller() => AddHandler(RequestBringIntoViewEvent, (_, e) =>
+    {
+        if (_nach || e.TargetObject is not { } ziel || !ziel.GetVisualAncestors().TakeWhile(v => v != this).Any(v => v is ScrollViewer)) return;
+        var stelle = e.TargetRect;
+        UiThread.Post(() => { if (ziel is not Control { IsEffectivelyVisible: true } c || !c.GetVisualAncestors().Contains(this)) return; _nach = true; try { c.BringIntoView(stelle); } finally { _nach = false; } }, Avalonia.Threading.DispatcherPriority.Background);
+    }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
     protected override Type StyleKeyOverride => typeof(ScrollViewer);
     protected override Size MeasureOverride(Size a) { if (Content is FuellStapel s) s.Platz = a.Height; return base.MeasureOverride(a); }
 }
