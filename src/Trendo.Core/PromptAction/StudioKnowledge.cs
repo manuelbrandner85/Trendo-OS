@@ -1753,6 +1753,20 @@ public static class StudioKnowledgeBase
             ["Ganze Lieder macht „Trendo Musik“", "Skripte für Godot und Unreal sind in keiner Engine ausgeführt", "Aufnahmen ohne Lizenzangabe kommen in keinen Export"],
             ["CORE-06", "STUDIO-MUSIK-01"],
             true),
+        ["STUDIO-BOARDGAME-01"] = new("STUDIO-BOARDGAME-01", // T-0824c
+            "Brett- und Kartenspiele entwerfen: Spielplan mit Feldern, Wegen und Quadrat- oder Sechseckraster in Millimetern, Karten, Plättchen und Marker aus Vorlage und Tabelle, eigene Symbole, Regelheft mit Prüfung auf Lücken, genaue Chancen für Würfel, Beutel und Stapel, Testpartie an einem PC mit Zugprotokoll, Simulation vieler Partien mit fester Saat, Druckbogen mit Beschnitt, Schnittmarken und Rückseiten, Schachtel nach Maß und 3D-Teile.",
+            [
+                T("karten", "Karten schreiben", "Die KI legt eine neue Kartenserie an", "Mach Karten für: ", ["karten", "kartenserie", "ereigniskarten", "plättchen", "marker"], "Thema und Anzahl"),
+                T("chance", "Würfelchance berechnen", "Chance, mindestens eine Zahl zu würfeln", "Wie hoch ist die Chance mit ", ["würfel", "chance", "wahrscheinlichkeit", "w6"]),
+            ],
+            [],
+            ["Kartentabelle (CSV)", "Symbol (SVG mit Flächen)"],
+            ["Druckbogen, Spielplan, Regelheft und Schachtel (PDF)", "Karte und Plan (PNG)", "Kartentabelle (CSV)", "3D-Teil (STL, 3MF)"],
+            [".tdoc", ".pdf", ".png", ".csv", ".stl", ".3mf"],
+            ["Spielplan → Karten → Regelheft → Testpartie → Simulation → Druckbogen → Schachtel"],
+            ["Simuliert werden nur Regeln aus Bausteinen, der Rest wird genannt", "Gespielt wird an einem PC, nicht über das Netz", "Bögen mit 100 % drucken und die Linie von 100 mm nachmessen"],
+            ["CORE-06"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

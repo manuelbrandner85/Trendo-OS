@@ -79,7 +79,7 @@ public partial class MainWindow
         InitHeimautomation(); InitHeizung(); InitNetzplan(); // T-0823a: Technik – Haus & Netz
         InitMikrocontroller(); InitHolzbau(); // T-0823b: Technik – Mikrocontroller, Werkstatt & Holzbau
         InitGarten(); InitRenovieren(); // T-0823c: Technik – Garten planen, Renovieren & Material
-        InitSpielklang(); // T-0824c: 3D & Spiele – Spiel-Sound & Musik
+        InitSpielklang(); InitBrettspiel(); // T-0824c: 3D & Spiele – Spiel-Sound & Musik, Brettspiele entwerfen
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

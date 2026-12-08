@@ -416,6 +416,9 @@ public static class StudioTeams
         T("STUDIO-GAMEAUDIO-01", "Klang-Team", // T-0824c
             R("sk-sound", "Sounddesignerin", "legt Ereignisse mit passenden Klängen und Varianten an", "nur erzeugte Klänge, Vorhandenes bleibt", true),
             R("sk-mischer", "Mischer", "achtet auf Lautheit, Absenken und Höchstzahlen", "Sprache bleibt verständlich, Spitze unter −1 dBTP")),
+        T("STUDIO-BOARDGAME-01", "Spiele-Team", // T-0824c
+            R("bg-autorin", "Spieleautorin", "schreibt Kartentexte und achtet auf klare Regeln", "eigene Ideen, keine bekannten Spiele, Vorhandenes bleibt", true),
+            R("bg-testerin", "Testerin", "prüft Chancen, Spieldauer und Lücken im Regelheft", "nur Zahlen aus der Rechnung")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

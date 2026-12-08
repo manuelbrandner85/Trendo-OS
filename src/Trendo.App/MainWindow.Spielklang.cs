@@ -253,6 +253,16 @@ public partial class MainWindow
         var dateien = SpielklangPaket.Dateien(SkBuch(d), d.Title, ziel, o); return RzAtomic(f, t => { File.Delete(t); SpielklangPaket.Zip(dateien, t); SpielklangPaket.Lesen(t); });
     }
     static ProgramExport SkSpaeter(string id, string label, string ext, Func<ProgramDocument, string, string> f) => new(id, label, ext, f) { WriteAsync = (d, x) => Task.Run(() => f(d, x)) };
+    /// <summary>Jeder Export bekommt einen eigenen Dateinamen („Titel – Druckbogen.pdf“), damit sich zwei PDF- oder ZIP-Exporte nicht überschreiben. <paramref name="name"/> nennt bei Exporten eines gewählten Stücks dessen Namen.</summary>
+    static List<ProgramExport> SkEigeneNamen(IEnumerable<ProgramExport> l, Func<ProgramDocument, string, string?> name) => [.. l.Select(e =>
+    {
+        string Ziel(ProgramDocument d, string f)
+        {
+            string? n; try { n = name(d, e.Name); } catch (Exception x) when (x is InvalidOperationException or ArgumentException) { n = null; } var art = e.Label.Split(" (")[0]; var z = string.Concat((n is { Length: > 0 } ? n : art).Select(c => c < ' ' || "<>:\"/\\|?*".Contains(c) ? '_' : c)).Trim(' ', '.');
+            return Path.Combine(Path.GetDirectoryName(f) ?? "", $"{Path.GetFileNameWithoutExtension(f)} – {(z.Length > 60 ? z[..60].TrimEnd(' ', '.') : z.Length == 0 ? art : z)}{e.Extension}");
+        }
+        return e with { Write = (d, f) => e.Write(d, Ziel(d, f)), WriteAsync = e.WriteAsync is { } a ? (d, f) => a(d, Ziel(d, f)) : null, Targets = (d, f) => [Ziel(d, f)] };
+    })];
     static void SkLizenzPruefen(KlangDef k) { if (SpielKlang.LizenzFehlt(k) is { } l) throw new InvalidOperationException($"„{k.Name}“: {l}. Trag das unter „Lizenzen“ ein, dann geht der Export."); }
     static KlangDef SkOffen(ProgramDocument d) { var k = SkDa(SpielKlang.AktiverKlang(SkBuch(d))); SkLizenzPruefen(k); return k; }
 
@@ -294,7 +304,7 @@ public partial class MainWindow
             ]),
         ],
         MainStep = d => { var b = SkBuch(d); return b.Klaenge.Count == 0 ? "sk-neu-sprung" : b.Ereignisse.Count == 0 ? "sk-ereignis" : b.Musik.Abschnitte.Count == 0 ? "sk-abschnitt" : b.Ansicht == "probelauf" ? "sk-rechnen" : "sk-probelauf"; },
-        Exports =
+        Exports = SkEigeneNamen(
         [
             SkSpaeter("paket", "Klangpaket mit WAV (ZIP)", ".zip", (d, f) => SkPaket(d, f, "", false)), SkSpaeter("ogg-paket", "Klangpaket mit WAV und OGG (ZIP)", ".zip", (d, f) => SkPaket(d, f, "", true)),
             SkSpaeter("godot", "Für Godot (ZIP)", ".zip", (d, f) => SkPaket(d, f, "godot", false)), SkSpaeter("unreal", "Für Unreal (ZIP)", ".zip", (d, f) => SkPaket(d, f, "unreal", false)),
@@ -306,7 +316,7 @@ public partial class MainWindow
             SkSpaeter("probelauf", "Probelauf (WAV)", ".wav", (d, f) => { var b = SkBuch(d); b.Klaenge.ForEach(SkLizenzPruefen); var e = KlangMotor.Probelauf(b); return RzAtomic(f, t => File.WriteAllBytes(t, SpielklangPaket.Wav(e.Ton, false))); }),
             new("midi", "Gewählte Spur (MIDI)", ".mid", (d, f) => { var b = SkBuch(d); var m = KlangNoten.Midi(b.Musik, SkDa(SpielKlang.AktiverAbschnitt(b)), SkDa(SpielKlang.AktiveSpur(b))); return RzAtomic(f, t => File.WriteAllBytes(t, m)); }),
             new("lizenzen", "Lizenzliste (CSV)", ".csv", (d, f) => { AtomicFile.WriteAllText(f, "﻿" + SpielKlang.LizenzCsv(SkBuch(d))); return f; }),
-        ],
+        ], (d, n) => n is "wav" or "ogg" ? "Klang " + SpielKlang.AktiverKlang(SkBuch(d))?.Name : n == "midi" ? "Spur " + SpielKlang.AktiveSpur(SkBuch(d))?.Name : null),
         SimpleExports = 4, KiActions = [SkKiKlang], KiCheck = SkKiCheck, KiView = SkKiSicht, KiNurSicht = true, KiSichtExporte = ["midi"],
         KiHint = "In „Spiel-Sound & Musik“ legst du mit „klang.anlegen“ genau ein neues Ereignis mit Klängen an: name, art (" + string.Join(", ", KlangErzeuger.Arten.Select(a => a.Id)) + "), sorte (schritte: holz, stein, kies, gras, schnee; treffer: dumpf, holz, metall; tuer: knarren, zu, klopfen), varianten 1 bis 8, tonhoehe in Halbtönen. Dein Plan hat immer genau einen Schritt: „varianten“ ist die Anzahl der Klänge, vier Varianten heißt varianten 4 in einem Schritt, nicht vier Schritte. Das Ereignis entsteht dabei von selbst, nimm nie „dokument.setzen“. Vorhandenes änderst du nicht. Das Mikrofon startet die Person.",
         Menus = d => [new("Klang", [new("sk-key-hoeren", "Anhören", () => ProgramRun(KlangKey, () => SkAnhoeren(d)), "F5"), new("sk-key-stopp", "Ton aus", () => ProgramRun(KlangKey, () => { SkStopp(); _progMsg[KlangKey] = "Ton aus."; }), "Umschalt+F5")])],
