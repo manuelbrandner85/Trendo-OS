@@ -1266,6 +1266,15 @@ modules:
   evidence: reports/T-0825a/logs/ergebnis.txt
   evidence_sha256: 0000000000000000000000000000000000000000000000000000000000000000
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825a); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-ADDON-01
+  name: Plugins & Add-ons bauen
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0825a/logs/ergebnis.txt
+  evidence_sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825a); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01

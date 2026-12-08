@@ -1865,6 +1865,20 @@ public static class StudioKnowledgeBase
             ["Signieren braucht ein eigenes Zertifikat", "Automatische Updates nur für Programme mit Velopack", "Das Setup wird gebaut und geprüft, nicht installiert"],
             ["STUDIO-CLI-01"],
             true),
+        ["STUDIO-ADDON-01"] = new("STUDIO-ADDON-01", // T-0825a
+            "Add-ons für Blender, Godot, VS Code und Obsidian bauen: Befehle aus Bausteinen oder eigenem Code, Tastenkürzel, Knöpfe in Seitenleiste, Dock, Rechtsklick-Menü oder Symbolleiste, Einstellungen mit Text, Zahl, Schalter und Auswahl, Manifest und Versionsbereich nach den Regeln des Programms prüfen, Paket in einem eigenen Fenster mit leerem Profil echt ausprobieren, Fehler mit Sprung zur Zeile, fertiges Paket als ZIP oder VSIX.",
+            [
+                T("befehle", "Befehle anlegen", "Die KI legt passende Bausteine an", "Leg Befehle an: ", ["befehl", "baustein", "add-on"], "Was das Add-on können soll"),
+                T("raster", "Raster-Skript für Godot", "Name und Rasterweite ergeben ein Editor-Skript", "Mach ein Godot-Raster-Skript namens ", ["godot", "raster", "gdscript"]),
+            ],
+            [],
+            ["Eigener Code (Python, GDScript, JavaScript)"],
+            ["Fertiges Paket (ZIP)", "Paket für VS Code (VSIX)", "Quelltext (ZIP)", "Anleitung (MD)"],
+            [".tdoc", ".zip", ".vsix", ".gd"],
+            ["Programm wählen → Befehle → Einstellungen → echt ausprobieren → Paket"],
+            ["Veröffentlicht nichts in Sammlungen oder Marktplätzen", "Obsidian wird nicht gestartet, nur die Schnittstelle nachgebildet", "Add-ons mit eigenem Code probiert nur die Person aus"],
+            ["STUDIO-CLI-01", "STUDIO-INSTALLER-01"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

@@ -404,6 +404,10 @@ if (Environment.GetEnvironmentVariable("TRENDO_IB_DEMO") is { Length: > 0 } ibDe
     void Warte(Task t) { while (!t.IsCompleted) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } }
     var id = win.ProgramNew(MainWindow.InstallerKey, Environment.GetEnvironmentVariable("TRENDO_PROGTPL") ?? "beispiel"); win.Show(MainWindow.InstallerKey); Warte(win.IbBeispiel(id)); if (ibDemo is "pruefung" or "bauen") Warte(win.IbPruefen(id)); if (ibDemo == "bauen") Warte(win.IbBauen(id)); win.IbZeige(id, ibDemo); win.Show(MainWindow.InstallerKey);
 }
+if (Environment.GetEnvironmentVariable("TRENDO_AD_DEMO") is { Length: > 0 } adDemo) // T-0825a: Ansicht des Studios Plugins & Add-ons bauen; „pruefung“ probiert die Befehle wirklich aus
+{
+    var ad = win.ProgramNew(MainWindow.AddonKey, Environment.GetEnvironmentVariable("TRENDO_PROGTPL") ?? "blender"); win.Show(MainWindow.AddonKey); if (adDemo == "pruefung") { var lauf = win.AdProbieren(ad); while (!lauf.IsCompleted) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } } win.AdZeige(ad, adDemo); win.Show(MainWindow.AddonKey);
+}
 if (Environment.GetEnvironmentVariable("TRENDO_KILIB_KIND") is { Length: > 0 } kiKind && Enum.TryParse<KiKind>(kiKind, out var kiK)) win.KiLibraryShow(kiK); // T-0790: KI-Bibliothek mit einer Art zeigen (z. B. BildErzeugen)
 if (Environment.GetEnvironmentVariable("TRENDO_TV_TAB") is { Length: > 0 } tvTab) { win.TvTabForTests = tvTab; win.Show("tv"); }
 if (Environment.GetEnvironmentVariable("TRENDO_TV_LEGAL") is { } tvLegal) { win.TvTabForTests = "mediathek"; win.Show("tv"); var lt = win.TvLegalSearchAsync(tvLegal, tvLegal.Length == 0 ? "Filme" : "Alle", null); var lw = DateTime.UtcNow; while (!lt.IsCompleted && DateTime.UtcNow - lw < TimeSpan.FromSeconds(40)) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(30); } win.Show("tv"); } // Mediatheken mit echter Suche zeigen

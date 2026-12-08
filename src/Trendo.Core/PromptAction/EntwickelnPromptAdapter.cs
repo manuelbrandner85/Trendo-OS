@@ -60,3 +60,14 @@ public sealed class SetupAdapter() : EntwickelnAdapter("STUDIO-INSTALLER-01", "s
         return FieldKit.Save(call, FieldKit.Slot("setup", call.Version, EwText.Kennung(b.Name) + ".iss"), "\ufeff" + Entwickeln.Setup.SetupBau.Inno(b, "x64"), "setup.iss", new QaResult(ActionId, true, "Angaben geprüft, Skript nicht kompiliert.", null, $"{b.Name} {b.Version}, Installation ohne Administrator", "SetupBau.Inno"), ["Leg dein Programm in den Ordner „programm“ neben das Skript und öffne es in Inno Setup.", "Ein fertiges Setup ohne Inno Setup baut das Studio „Installer bauen“."]);
     }
 }
+
+/// <summary>STUDIO-ADDON-01: der Quelltext eines Godot-Add-ons, das ausgewählte Knoten am Raster ausrichtet.</summary>
+public sealed class AddonAdapter() : EntwickelnAdapter("STUDIO-ADDON-01", "addon.godotraster", "Godot-Skript für ein Raster-Add-on erzeugen", "T0825a_Addon.Adapter", "gd", ("name", "Wie soll das Add-on heißen?"), ("raster", "Welche Rasterweite, zum Beispiel 16?"))
+{
+    static Entwickeln.Addon.AdBuch Buch(string name, string raster) { var b = Entwickeln.Addon.Addonbuch.Vorlage("godot"); b.Befehle.RemoveRange(1, b.Befehle.Count - 1); b.Name = name; b.Kennung = Entwickeln.Addon.Addonbuch.KennungAus(b); b.Einstellungen[0].Wert = raster; return b; }
+    protected override string? Problem(string feld, string wert) { var b = Buch(feld == "name" ? wert : "Raster", feld == "raster" ? wert : "16"); return Entwickeln.Addon.Addonbuch.Struktur(b) ?? Entwickeln.Addon.Addonbuch.Pruefen(b).FirstOrDefault(x => x.Fehler)?.Text; }
+    public override AdapterOutcome Produce(AdapterCall call)
+    {
+        var b = Buch(W(call.Parameters, "name"), W(call.Parameters, "raster")); return FieldKit.Save(call, FieldKit.Slot("addon", call.Version, b.Kennung + ".gd"), Entwickeln.Addon.AddonCode.Dateien(b)["plugin.gd"], "plugin.gd", new QaResult(ActionId, true, "Angaben nach den Regeln von Godot geprüft, nicht gestartet.", null, $"{b.Name}, Raster {b.Einstellungen[0].Wert}", "Addonbuch.Pruefen"), ["Das Skript gehört als plugin.gd in addons/" + b.Kennung + " und braucht eine plugin.cfg daneben.", "Das fertige Paket und eine echte Probe gibt es im Studio „Plugins & Add-ons bauen“."]);
+    }
+}

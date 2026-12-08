@@ -173,6 +173,7 @@ PROMPTS = {
     'STUDIO-BOARDGAME-01': 'an original wooden board game with a simple winding path of plain round spaces lying flat on a dark oak table, four turned wooden pawns standing upright on the board, one plain die resting flat on the table well away from the board, a neat stack of blank cards lying beside the board, warm side light, realistic, no text, no logos, no people',  # T-0824c
     'STUDIO-CLI-01': 'a compact mechanical keyboard with blank unmarked keycaps lying flat on a dark oak desk, a single glowing amber cursor block on an otherwise completely black monitor behind it, a small brass desk lamp standing firmly on the desk, realistic, no text, no letters, no logos, no people',  # T-0825a
     'STUDIO-INSTALLER-01': 'a small plain cardboard shipping box with open flaps standing firmly on a dark walnut workbench, inside it a single matte black computer drive resting on paper padding, a roll of brown packing tape lying flat beside it, warm desk lamp light, realistic, no text, no letters, no logos, no people',  # T-0825a
+    'STUDIO-ADDON-01': 'a wooden jigsaw puzzle lying flat on a dark walnut desk, nearly complete, one last brass-colored puzzle piece lying flat beside the gap, warm desk lamp light, shallow depth of field, realistic, no text, no letters, no logos, no people',  # T-0825a
 }
 
 def req(path, data=None, timeout=30):
