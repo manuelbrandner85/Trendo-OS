@@ -22,6 +22,7 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Trendo.Core\Entwickeln\Desktop\Fensterlauf.cs" Link="Entwickeln\Fensterlauf.cs" /><!-- T-0825a: dieselbe Laufzeit wie im erzeugten Desktop-Programm, für Entwurf und Vorschau -->
     <AvaloniaResource Include="Assets\**" Exclude="Assets\webdesign\**;Assets\karten\**;Assets\ifc\**" />
     <!-- Web Design Studio: Editor-Bündel als Dateien neben dem Programm (lädt per file:// im WebView, nicht in die Programmdatei eingebettet) -->
     <None Include="Assets\webdesign\**" CopyToOutputDirectory="PreserveNewest" />

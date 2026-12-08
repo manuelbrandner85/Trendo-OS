@@ -23,12 +23,15 @@ public static class SimpleWords
     /// <summary>Knopf trägt schon das Wort (Inhalt von hier).</summary>
     public static readonly AttachedProperty<bool> WordedProperty = AvaloniaProperty.RegisterAttached<Button, bool>("Worded", typeof(SimpleWords));
 
+    /// <summary>T-0825a: Fenster, die die Person selbst zeichnet („Desktop-Programme“). Darunter ändert Trendo keine Wörter, Symbole oder Eingabefelder.</summary>
+    public static readonly AttachedProperty<bool> EigenesProperty = AvaloniaProperty.RegisterAttached<Control, bool>("Eigenes", typeof(SimpleWords), false, inherits: true);
+
     static bool _on;
 
     static IEnumerable<ILogical> SelfAndBelow(Control c) => new ILogical[] { c }.Concat(c.GetLogicalDescendants());
 
     /// <summary>Allgemein verständliche Zeichen, die kein Wort brauchen: Hilfe, Reiter schließen/neu, Tasten eines Rechners.</summary>
-    public static bool Universal(Button b) => b.GetValue(KeepProperty) || b.Name is { } n && (n == "btn-help" || n.Contains("tab-close") || n.EndsWith("tab-new", StringComparison.Ordinal)
+    public static bool Universal(Button b) => b.GetValue(KeepProperty) || b.GetValue(EigenesProperty) || b.Name is { } n && (n == "btn-help" || n.Contains("tab-close") || n.EndsWith("tab-new", StringComparison.Ordinal)
         || n.StartsWith("calc-", StringComparison.Ordinal) || n.StartsWith("rc-key-", StringComparison.Ordinal) // Rechnertasten
         || n.StartsWith("wiz-avatar-", StringComparison.Ordinal) // Bildchen zur Wahl
         || n.StartsWith("mode-marker-size-", StringComparison.Ordinal)); // Kleidergrößen S/M/L
@@ -125,7 +128,7 @@ public static class SimpleWords
     /// <summary>V7: feste Beschriftung mit Fachwort in „Einfach“ durch das Alltagswort ersetzen; das Fachwort kommt in den Hinweis.</summary>
     public static void Plain(ContentControl c)
     {
-        if (!AnySimple || c.GetValue(PlainedProperty) || c.Content is not string s || c.TemplatedParent is not null || PersonContent(c)) return;
+        if (!AnySimple || c.GetValue(EigenesProperty) || c.GetValue(PlainedProperty) || c.Content is not string s || c.TemplatedParent is not null || PersonContent(c)) return;
         // V-11 (T-0700): Tastenkürzel („Teilen (S)“) wandert in den Hinweis
         var key = Trendo.Core.Programs.PlainWords.WithoutShortcut(s);
         if ((Trendo.Core.Programs.PlainWords.SimpleFor(c.Name!, s) ?? key?.Label) is not { } plain || IsSimple?.Invoke(c) != true) return;

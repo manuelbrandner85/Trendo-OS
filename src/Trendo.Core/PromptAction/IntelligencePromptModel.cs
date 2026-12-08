@@ -73,6 +73,7 @@ public static class PromptActions
             new KonsoleAdapter(), // T-0825a
             new SetupAdapter(), // T-0825a
             new AddonAdapter(), // T-0825a
+            new DesktopappAdapter(), // T-0825a
             ..SystemActions.Create()
         ];
 }

@@ -1879,6 +1879,20 @@ public static class StudioKnowledgeBase
             ["Veröffentlicht nichts in Sammlungen oder Marktplätzen", "Obsidian wird nicht gestartet, nur die Schnittstelle nachgebildet", "Add-ons mit eigenem Code probiert nur die Person aus"],
             ["STUDIO-CLI-01", "STUDIO-INSTALLER-01"],
             true),
+        ["STUDIO-DESKTOPAPP-01"] = new("STUDIO-DESKTOPAPP-01", // T-0825a
+            "Windows-Programme mit Fenstern bauen: Elemente ziehen, ausrichten und verankern, Menüs, Tastenkürzel und Tab-Reihenfolge, Verhalten als Wenn und Dann oder als eigener C#-Code, Werte merken, mehrere Fenster, sofortige Vorschau, Prüfung von Kontrast, Beschriftung und Tastatur, bauen und starten mit dem .NET SDK, Fehler mit Sprung zur Zeile, Export als C#-Projekt und fertige EXE.",
+            [
+                T("elemente", "Elemente anlegen", "Die KI legt passende Felder und Knöpfe an", "Leg Elemente an: ", ["element", "feld", "knopf", "fenster"], "Was im Fenster stehen soll"),
+                T("formular", "Formular als C#-Code", "Name und Felder ergeben den Code für ein Fenster", "Mach C#-Code für ein Formular namens ", ["formular", "c#", "avalonia"]),
+            ],
+            [],
+            ["Eigener Code (C#)"],
+            ["Fertiges Programm (EXE)", "C#-Projekt (ZIP)", "Anleitung (MD)"],
+            [".tdoc", ".zip", ".exe"],
+            ["Fenster zeichnen → Verhalten → Vorschau → bauen und starten → EXE"],
+            ["Zum Bauen braucht es das .NET SDK", "Programme mit eigenem Code startet nur die Person", "Die EXE ist nicht signiert"],
+            ["STUDIO-INSTALLER-01", "STUDIO-CLI-01"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

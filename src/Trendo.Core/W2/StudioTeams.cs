@@ -443,6 +443,9 @@ public static class StudioTeams
         T("STUDIO-ADDON-01", "Entwickler-Team", // T-0825a
             R("ad-entwicklung", "Entwicklung", "wählt Bausteine und schreibt kurzen Code", "nur Schnittstellen aus der offiziellen Doku", true),
             R("ad-pruefung", "Prüfung", "prüft Manifest, Version und Probe", "nur Ergebnisse aus der echten Probe")),
+        T("STUDIO-DESKTOPAPP-01", "Entwickler-Team", // T-0825a
+            R("pa-entwurf", "Fenster-Entwurf", "ordnet Felder, Knöpfe und Menüs", "jedes Feld ist beschriftet und per Tastatur erreichbar", true),
+            R("pa-pruefung", "Prüfung", "prüft Regeln, Kontrast und Bau", "nur Ergebnisse aus Prüfung und Compiler")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

@@ -140,6 +140,7 @@ public static class StudioIcons
         ["STUDIO-CLI-01"] = new("cli", "F0 M3,4H21A1,1 0 0,1 22,5V19A1,1 0 0,1 21,20H3A1,1 0 0,1 2,19V5A1,1 0 0,1 3,4ZM6.4,8L5,9.4L7.6,12L5,14.6L6.4,16L10.4,12ZM11,14V16H18V14Z", "#A7F3D0", "#065F46"), // T-0825a eigenes Symbol: Eingabeaufforderung
         ["STUDIO-INSTALLER-01"] = new("installer", "F0 M12,2L21,7V17L12,22L3,17V7ZM12,4.3L6.2,7.5L12,10.7L17.8,7.5ZM5,9.2V15.8L11,19.1V12.5ZM19,9.2L13,12.5V19.1L19,15.8Z", "#FDE68A", "#92400E"), // T-0825a eigenes Symbol: Paketkarton
         ["STUDIO-ADDON-01"] = new("addon", "M4,8H9.5A2.8,2.8 0 1 1 13.5,8H18V12.5A2.8,2.8 0 1 1 18,16.5V21H4Z", "#C7D2FE", "#3730A3"), // T-0825a eigenes Symbol: Puzzleteil
+        ["STUDIO-DESKTOPAPP-01"] = new("desktopapp", "F0 M3,4H21V20H3ZM5,9V18H19V9ZM7,11H13V13H7ZM15,14H18V17H15Z", "#BFDBFE", "#1E40AF"), // T-0825a eigenes Symbol: Fenster mit Feld und Knopf
     };
 
     /// <summary>Bereiche der Seitenleiste (Schlüssel area-…) → Symbol.</summary>

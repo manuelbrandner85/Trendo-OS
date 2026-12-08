@@ -71,3 +71,16 @@ public sealed class AddonAdapter() : EntwickelnAdapter("STUDIO-ADDON-01", "addon
         var b = Buch(W(call.Parameters, "name"), W(call.Parameters, "raster")); return FieldKit.Save(call, FieldKit.Slot("addon", call.Version, b.Kennung + ".gd"), Entwickeln.Addon.AddonCode.Dateien(b)["plugin.gd"], "plugin.gd", new QaResult(ActionId, true, "Angaben nach den Regeln von Godot geprüft, nicht gestartet.", null, $"{b.Name}, Raster {b.Einstellungen[0].Wert}", "Addonbuch.Pruefen"), ["Das Skript gehört als plugin.gd in addons/" + b.Kennung + " und braucht eine plugin.cfg daneben.", "Das fertige Paket und eine echte Probe gibt es im Studio „Plugins & Add-ons bauen“."]);
     }
 }
+
+public sealed class DesktopappAdapter() : EntwickelnAdapter("STUDIO-DESKTOPAPP-01", "desktopapp.formular", "C#-Fenster für ein kleines Formular erzeugen", "T0825a_Desktop.Adapter", "cs", ("name", "Wie soll das Programm heißen?"), ("felder", "Welche Felder, zum Beispiel Vorname, Nachname?"))
+{
+    static Entwickeln.Desktop.PaBuch Buch(string name, string felder)
+    {
+        var b = Entwickeln.Desktop.DesktopVorlagen.Vorlage(""); b.Name = b.Fenster[0].Titel = name; b.Kennung = Entwickeln.EwText.Kennung(name); foreach (var f in felder.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Take(12)) { Entwickeln.Desktop.Desktopbuch.Dazu(b, "text", f); Entwickeln.Desktop.Desktopbuch.Dazu(b, "feld", f).Merken = true; } return b;
+    }
+    protected override string? Problem(string feld, string wert) { var b = Buch(feld == "name" ? wert : "Formular", feld == "felder" ? wert : "Name"); return Entwickeln.Desktop.Desktopbuch.Struktur(b) ?? Entwickeln.Desktop.Desktopbuch.Pruefen(b).FirstOrDefault(x => x.Fehler)?.Text; }
+    public override AdapterOutcome Produce(AdapterCall call)
+    {
+        var b = Buch(W(call.Parameters, "name"), W(call.Parameters, "felder")); var n = b.Fenster[0].Elemente.Count / 2; return FieldKit.Save(call, FieldKit.Slot("desktop", call.Version, b.Kennung + ".cs"), Entwickeln.Desktop.DesktopCode.Dateien(b)["Fenster_haupt.cs"], b.Kennung + ".cs", new QaResult(ActionId, true, "Fenster, Beschriftung und Kontrast geprüft, nicht gebaut.", null, $"{b.Name}, {(n == 1 ? "1 Feld" : n + " Felder")}", "Desktopbuch.Pruefen"), ["Der Code gehört in ein Projekt aus „Desktop-Programme“.", "Knöpfe, Regeln, das ganze Projekt und die fertige EXE gibt es im Studio „Desktop-Programme“."]);
+    }
+}

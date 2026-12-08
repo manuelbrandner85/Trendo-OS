@@ -82,6 +82,7 @@ public partial class MainWindow
         foreach (var tb in root.GetLogicalDescendants().OfType<TextBox>().ToList())
         {
             if (_pathFields.TryGetValue(tb, out var known)) { PathFieldLook(tb, known); continue; }
+            if (tb.GetValue(SimpleWords.EigenesProperty)) continue;
             var hint = tb.PlaceholderText;
             var kind = PathFields.Classify(tb.Name, hint);
             if (kind == PathFields.Kind.None) continue;

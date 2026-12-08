@@ -408,6 +408,10 @@ if (Environment.GetEnvironmentVariable("TRENDO_AD_DEMO") is { Length: > 0 } adDe
 {
     var ad = win.ProgramNew(MainWindow.AddonKey, Environment.GetEnvironmentVariable("TRENDO_PROGTPL") ?? "blender"); win.Show(MainWindow.AddonKey); if (adDemo == "pruefung") { var lauf = win.AdProbieren(ad); while (!lauf.IsCompleted) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } } win.AdZeige(ad, adDemo); win.Show(MainWindow.AddonKey);
 }
+if (Environment.GetEnvironmentVariable("TRENDO_PA_DEMO") is { Length: > 0 } paDemo) // T-0825a: Ansicht des Studios Desktop-Programme
+{
+    var pa = win.ProgramNew(MainWindow.DesktopappKey, Environment.GetEnvironmentVariable("TRENDO_PROGTPL") ?? "liste"); win.Show(MainWindow.DesktopappKey); var paBuch = MainWindow.PaBuchVon(pa); pa.Edit("Demo", x => { x["aktivTeil"] = paBuch.Fenster[0].Elemente.LastOrDefault()?.Id ?? ""; x["aktivFall"] = paBuch.Regeln.FirstOrDefault()?.Id ?? ""; }); if (paDemo == "pruefung") { var lauf = win.PaStarten(pa, true); while (!lauf.IsCompleted) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } } win.PaZeige(pa, paDemo); win.Show(MainWindow.DesktopappKey);
+}
 if (Environment.GetEnvironmentVariable("TRENDO_KILIB_KIND") is { Length: > 0 } kiKind && Enum.TryParse<KiKind>(kiKind, out var kiK)) win.KiLibraryShow(kiK); // T-0790: KI-Bibliothek mit einer Art zeigen (z. B. BildErzeugen)
 if (Environment.GetEnvironmentVariable("TRENDO_TV_TAB") is { Length: > 0 } tvTab) { win.TvTabForTests = tvTab; win.Show("tv"); }
 if (Environment.GetEnvironmentVariable("TRENDO_TV_LEGAL") is { } tvLegal) { win.TvTabForTests = "mediathek"; win.Show("tv"); var lt = win.TvLegalSearchAsync(tvLegal, tvLegal.Length == 0 ? "Filme" : "Alle", null); var lw = DateTime.UtcNow; while (!lt.IsCompleted && DateTime.UtcNow - lw < TimeSpan.FromSeconds(40)) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(30); } win.Show("tv"); } // Mediatheken mit echter Suche zeigen
