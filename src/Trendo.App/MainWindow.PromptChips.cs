@@ -99,6 +99,9 @@ public partial class MainWindow
         ["STUDIO-INSTALLER-01"] = ["Schreib Neuerungen: schnellerer Start, dunkle Farben und ein Fehler beim Speichern behoben", "Schreib Neuerungen zur ersten Version mit Suche, Export und Drucken", "Fass diese Änderungen für Nutzer zusammen: neue Suche, weniger Abstürze, größere Schrift"], // T-0825a
         ["STUDIO-ADDON-01"] = ["Leg Befehle an, die Objekte auf den Boden stellen und eine Treppe bauen", "Leg einen Befehl an, der die Auswahl fortlaufend nummeriert", "Leg Befehle zum Sortieren von Zeilen und Zählen von Wörtern an"], // T-0825a
         ["STUDIO-DESKTOPAPP-01"] = ["Leg ein Formular mit Feldern für Vorname, Nachname und E-Mail an", "Leg ein Eingabefeld und einen Knopf zum Speichern an", "Leg eine Liste und einen Knopf zum Eintragen an"], // T-0825a
+        ["STUDIO-ANDROID-01"] = ["Füg einen Knopf „Liste leeren“ hinzu, der die Einkaufsliste leert", "Mach einen Knopf, der den Timer anhält", "Füg einen Knopf hinzu, der „Gespeichert“ meldet"], // T-0825b
+        ["STUDIO-TVWATCH-01"] = ["Füg einen Knopf hinzu, der 5 Minuten zum Timer dazuzählt", "Mach einen Knopf, der kurz vibriert", "Füg einen Knopf hinzu, der den Zähler auf 0 setzt"], // T-0825b
+        ["STUDIO-BROWSEREXT-01"] = ["Ersetze auf meinen Seiten „Colour“ durch „Farbe“", "Blende auf der Seite alles mit der Klasse „hinweis“ aus", "Heb das Wort „Angebot“ farbig hervor"], // T-0825b
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

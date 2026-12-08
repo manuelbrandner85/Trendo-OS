@@ -86,6 +86,9 @@ public partial class MainWindow
         InitRundgang(); // T-0824b: 3D & Spiele – Architektur-Rundgang
         InitSpielklang(); InitBrettspiel(); // T-0824c: 3D & Spiele – Spiel-Sound & Musik, Brettspiele entwerfen
         InitKonsole(); InitInstaller(); InitAddon(); InitDesktopapp(); // T-0825a: Entwickeln – Programme
+        InitAndroidApps(); // T-0825b: Entwickeln – Android-Apps
+        InitTvUhrApps(); // T-0825b: Entwickeln – TV- & Uhr-Apps
+        InitErweiterungen(); // T-0825b: Entwickeln – Browser-Erweiterungen
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

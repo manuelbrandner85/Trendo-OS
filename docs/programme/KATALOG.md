@@ -2,7 +2,7 @@
 
 Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funktionskataloge, Vorbild-Analysen, Tests). Nicht von Hand pflegen – neu erzeugen mit `TRENDO_KATALOG=. TRENDO_KATALOG_TRX=<Ordner mit .trx> dotnet run --project tools/Trendo.Render -c Release`. Der Teststand kommt aus Belegen: Register-Status nur mit gültigem Rohbeleg (SHA-256) unter `reports/`, dazu die Ergebnisse des eingelesenen Testlaufs (TRX); übersprungene Tests zählen nicht als bestanden.
 
-168 Programme in 125 Studios.
+171 Programme in 128 Studios.
 
 | Ampel | Programm | Studio | Bereich | Arbeitsfläche | Funktionen | Tests | Vorbild-Analyse | Öffnen (warm) | Trendo OS (Linux) | Modulstatus | Doku |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -174,3 +174,6 @@ Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funk
 | 🟢 100 | Installer bauen | Installer bauen (STUDIO-INSTALLER-01) | Entwickeln | Programmordner, Dateien, Installation, Prüfung und Setup in fünf Schritten (wie Inno Setup, Advanced Installer, Velopack) | 14 | 9 | ja | 11 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0825a/logs/ergebnis.txt; Lauf: 8 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](installer-programm/README.md) |
 | 🟢 100 | Kommandozeilen-Programme | Kommandozeilen-Programme (STUDIO-CLI-01) | Entwickeln | Befehlsbaum, Angaben, Bausteine, Probelauf mit Exitcode, Testfälle und Code in drei Sprachen (wie Click, Typer, clap) | 14 | 13 | ja | 11 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0825a/logs/ergebnis.txt; Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](kommandozeile-programm/README.md) |
 | 🟢 100 | Plugins & Add-ons bauen | Plugins & Add-ons bauen (STUDIO-ADDON-01) | Entwickeln | Programm und Angaben, Befehle aus Bausteinen, Einstellungen, Code und echte Probe (wie Yeoman, Blender Extensions) | 14 | 15 | ja | 14 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0825a/logs/ergebnis.txt; Lauf: 11 bestanden · 4 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](addon-programm/README.md) |
+| 🟢 100 | Android-Apps | Android-Apps (STUDIO-ANDROID-01) | Entwickeln | Bildschirme in echten Gerätegrößen, Wenn-Dann-Regeln, Daten und bedienbare App (wie Android Studio und Kodular) | 13 | 15 | ja | 12 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt) | [Paket](android-programm/README.md) |
+| 🟢 100 | Browser-Erweiterungen | Browser-Erweiterungen (STUDIO-BROWSEREXT-01) | Entwickeln | Bausteine für Webseiten, Rechte-Ampel, Testseite mit Vorher und Nachher und erzeugter Code (wie WXT und Extensionizr), Bildansicht | 11 | 8 | ja | 12 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt) | [Paket](erweiterung-programm/README.md) |
+| 🟢 100 | TV- & Uhr-Apps | TV- & Uhr-Apps (STUDIO-TVWATCH-01) | Entwickeln | Fernseher mit Steuerkreuz und Fokusweg, runde und eckige Uhr mit Krone, Wenn-Dann-Regeln (wie Compose for TV und Wear OS) | 10 | 15 | ja | 16 ms | ja | IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt) | [Paket](tvuhr-programm/README.md) |

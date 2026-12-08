@@ -123,6 +123,9 @@ public partial class MainWindow
                 StackPanel { Name: "ib-work" } => "Programmordner, Dateien, Installation, Prüfung und Setup in fünf Schritten (wie Inno Setup, Advanced Installer, Velopack)", // T-0825a
                 StackPanel { Name: "ad-work" } => "Programm und Angaben, Befehle aus Bausteinen, Einstellungen, Code und echte Probe (wie Yeoman, Blender Extensions)", // T-0825a
                 StackPanel { Name: "pa-work" } => "Fenster-Designer mit Elementen, Eigenschaften und Hilfslinien, Verhalten als Wenn und Dann, Vorschau, Code und Prüfung (wie Visual Studio, Qt Designer, Lazarus)", // T-0825a
+                Grid { Name: "an-work" } => "Bildschirme in echten Gerätegrößen, Wenn-Dann-Regeln, Daten und bedienbare App (wie Android Studio und Kodular)", // T-0825b
+                Grid { Name: "tu-work" } => "Fernseher mit Steuerkreuz und Fokusweg, runde und eckige Uhr mit Krone, Wenn-Dann-Regeln (wie Compose for TV und Wear OS)", // T-0825b
+                Grid { Name: "ew-work" } => "Bausteine für Webseiten, Rechte-Ampel, Testseite mit Vorher und Nachher und erzeugter Code (wie WXT und Extensionizr)", // T-0825b
                 _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))

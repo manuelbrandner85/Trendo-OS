@@ -1,0 +1,12 @@
+Gegenprobe 08.12.2026 (danach zurückgesetzt): EigenerStand.Kennt sagt immer ja (jedes Projekt gilt als eigenes)
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Starting:    Trendo.App.Tests
+    T-0825b Erweiterung von der Platte ist fremd: Claude startet sie nicht, die Person wird gefragt; gestartet wird nur der bestätigte Stand; Abbrechen und Schließen beenden den Browser [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["(() => {\n// Zählt die Wörter der Seite und zeigt "···, "(() => {\n// Zählt die Wörter der Seite und zeigt "···]
+    T-0825b Projekt von der Platte ist fremd: Claude baut und prüft es nicht, auch nicht nach einer eigenen Änderung; die Person wird gefragt, gebaut wird nur der bestätigte Stand [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resou"···]
+  Finished:    Trendo.App.Tests (ID = 'ac234281efeee303033efac80c6bd43b1ef21625b93f0d0ab6dabcd503008534')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 2, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 8,893s

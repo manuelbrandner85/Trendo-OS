@@ -141,6 +141,9 @@ public static class StudioIcons
         ["STUDIO-INSTALLER-01"] = new("installer", "F0 M12,2L21,7V17L12,22L3,17V7ZM12,4.3L6.2,7.5L12,10.7L17.8,7.5ZM5,9.2V15.8L11,19.1V12.5ZM19,9.2L13,12.5V19.1L19,15.8Z", "#FDE68A", "#92400E"), // T-0825a eigenes Symbol: Paketkarton
         ["STUDIO-ADDON-01"] = new("addon", "M4,8H9.5A2.8,2.8 0 1 1 13.5,8H18V12.5A2.8,2.8 0 1 1 18,16.5V21H4Z", "#C7D2FE", "#3730A3"), // T-0825a eigenes Symbol: Puzzleteil
         ["STUDIO-DESKTOPAPP-01"] = new("desktopapp", "F0 M3,4H21V20H3ZM5,9V18H19V9ZM7,11H13V13H7ZM15,14H18V17H15Z", "#BFDBFE", "#1E40AF"), // T-0825a eigenes Symbol: Fenster mit Feld und Knopf
+        ["STUDIO-ANDROID-01"] = new("android-phone", "F0 M7,2H17A2,2 0 0,1 19,4V20A2,2 0 0,1 17,22H7A2,2 0 0,1 5,20V4A2,2 0 0,1 7,2ZM7,5V18H17V5ZM11,19.2V20.4H13V19.2ZM9,8H15V10H9ZM9,12H13V14H9Z", "#F5D78E", "#8A5A1C"), // T-0825b eigenes Symbol
+        ["STUDIO-TVWATCH-01"] = new("tv-watch", "F0 M3,4H17V6H5V14H11V16H10V18H7V16H5A2,2 0 0,1 3,14ZM15,8H20L20.5,10.5A4.5,4.5 0 0,1 20.5,17.5L20,20H15L14.5,17.5A4.5,4.5 0 0,1 14.5,10.5ZM17.5,11A3,3 0 0,0 17.5,17A3,3 0 0,0 17.5,11Z", "#F5D78E", "#8A5A1C"), // T-0825b eigenes Symbol
+        ["STUDIO-BROWSEREXT-01"] = new("browser-extension", "F0 M4,5H10A2.2,2.2 0 1,1 14,5H20V11A2.2,2.2 0 1,1 20,15V20H14A2.2,2.2 0 1,0 10,20H4V14A2.2,2.2 0 1,0 4,10Z", "#F5D78E", "#8A5A1C"), // T-0825b eigenes Symbol
     };
 
     /// <summary>Bereiche der Seitenleiste (Schlüssel area-…) → Symbol.</summary>

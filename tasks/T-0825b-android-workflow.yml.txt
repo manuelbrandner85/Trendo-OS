@@ -1,0 +1,73 @@
+# T-0825b: baut die Vorlagen der Studios „Android-Apps“ und „TV- & Uhr-Apps“ mit dem echten Android-SDK.
+# Nur zur Prüfung auf dem Arbeitszweig. Nichts wird veröffentlicht oder signiert (nur die übliche Test-Unterschrift von Gradle).
+name: T-0825b Android-Vorlagen
+
+on:
+  push:
+    branches: [claude/T-0825b-entwickeln]
+    paths: [.github/workflows/t-0825b-android.yml, "src/Trendo.Core/Entwickeln/Geraete/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: t-0825b-android
+  cancel-in-progress: true
+
+jobs:
+  erzeugen:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Projekte mit dem Trendo-Generator erzeugen
+        shell: bash
+        env:
+          TRENDO_T0825B_AUS: ${{ runner.temp }}\projekte
+        run: |
+          dotnet build tests/Trendo.App.Tests -c Release -v q 2>&1 | tail -n 40 > bau.txt || { grep -m1 'error' bau.txt | sed 's/^/::error title=Generator::/'; exit 1; }
+          ./tests/Trendo.App.Tests/bin/Release/net10.0/Trendo.App.Tests.exe -method "Trendo.App.Tests.T0825bGeraete_Ui.Kotlin_Projekte_ablegen"
+          ls "$RUNNER_TEMP/projekte"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: projekte
+          path: ${{ runner.temp }}/projekte
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  bauen:
+    needs: erzeugen
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: projekte
+          path: projekte
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Jede Vorlage bauen, testen und mit Lint prüfen
+        run: |
+          rot=0; gut=""
+          for o in projekte/*/; do
+            n=$(basename "$o")
+            if (cd "$o" && sh gradlew --console=plain --continue testDebugUnitTest lintDebug assembleDebug) > "$n.log" 2>&1; then
+              apk=$(ls "$o"app/build/outputs/apk/debug/*.apk); tests=$(grep -ho 'tests="[0-9]*"' "$o"app/build/test-results/testDebugUnitTest/*.xml | tr -dc '0-9\n' | paste -sd+ | bc)
+              warn=$(grep -c 'severity="Warning"' "$o"app/build/reports/lint-results-debug.xml 2>/dev/null || true)
+              gut="$gut$n: APK $(stat -c %s "$apk") Bytes, $tests Tests, ${warn:-?} Lint-Warnungen%0A"
+              [ "$n" = einkauf ] && grep -o 'id="[A-Za-z]*"' "$o"app/build/reports/lint-results-debug.xml | sort | uniq -c | tr '\n' ' ' | sed 's/^/::notice title=Lint einkauf::/' && echo
+            else
+              rot=1; echo "::error title=$n::$( { grep -E '^e: |^w: ' "$n.log"; grep -E ' FAILED$' -A3 "$n.log"; grep -A7 'What went wrong' "$n.log"; grep -B1 -A3 'severity="\(Error\|Fatal\)"' "$o"app/build/reports/lint-results-debug.xml; } 2>/dev/null | head -n 40 | cut -c1-260 | sed 's/%/%25/g' | paste -sd'~' | sed 's/~/%0A/g')"
+            fi
+            tail -n 5 "$n.log"
+          done
+          echo "::notice title=Ergebnis::$gut"
+          exit $rot

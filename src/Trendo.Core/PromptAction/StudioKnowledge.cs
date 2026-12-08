@@ -1893,6 +1893,48 @@ public static class StudioKnowledgeBase
             ["Zum Bauen braucht es das .NET SDK", "Programme mit eigenem Code startet nur die Person", "Die EXE ist nicht signiert"],
             ["STUDIO-INSTALLER-01", "STUDIO-CLI-01"],
             true),
+        ["STUDIO-ANDROID-01"] = new("STUDIO-ANDROID-01", // T-0825b
+            "Handy-Apps ohne Code wie in Kodular: Bildschirme aus Teilen in echten Gerätegrößen, hell, dunkel und mit großer Schrift, Verhalten aus Wenn, Falls und Dann, Werte und Listen auf dem Gerät merken, sofort ausprobieren. Ausgabe als vollständiges Kotlin-Projekt mit Test und GitHub-Ablauf und als Web-App, die ohne Internet läuft. Für Internetseiten ist „Webseite bauen“ da, für Werkzeuge in Trendo „Apps zusammenklicken“.",
+            [
+                T("knopf", "Knopf anlegen", "Die KI fügt einen Knopf mit einer Folge hinzu", "Füg einen Knopf hinzu: ", ["knopf", "button", "app", "timer", "liste"], "Beschriftung und Folge"),
+                T("store", "Store-Checkliste", "Was vor dem Veröffentlichen zu tun ist", "Mach eine Store-Checkliste für: ", ["store", "play", "veröffentlichen", "checkliste"]),
+            ],
+            [],
+            ["Bild (JPG, PNG, WebP)"],
+            ["Kotlin-Projekt (ZIP)", "Web-App (ZIP)", "Test-App (APK, mit Android-SDK)", "Store-Checkliste (Markdown)"],
+            [".tdoc", ".zip", ".apk", ".md"],
+            ["Vorlage wählen → ausprobieren → Bildschirme umbauen → Regeln anpassen → Name, Symbol und Version → Web-App prüfen → Kotlin-Projekt weitergeben"],
+            ["Die Apps schicken nichts ins Internet und brauchen keine Rechte, außer kurz zu vibrieren", "Eine APK entsteht mit dem Android-SDK auf dem PC, bei GitHub oder in Android Studio", "Veröffentlichen und Signieren macht die Person selbst"],
+            ["CORE-07", "X-03"],
+            true),
+        ["STUDIO-TVWATCH-01"] = new("STUDIO-TVWATCH-01", // T-0825b
+            "Apps für Fernseher und Uhr ohne Code: Medienliste, Bilderrahmen, Timer und Zähler als Vorlagen, Bedienung nur mit Steuerkreuz und sichtbarem Fokus, Fokusweg prüfen, Randabstand und Schrift für drei Meter. Uhr rund und eckig mit großen Tippzielen und Krone. Ausgabe als Kotlin-Projekt, für den Fernseher auch als Web-App.",
+            [
+                T("knopf", "Knopf anlegen", "Die KI fügt einen Knopf mit einer Folge hinzu", "Füg einen Knopf hinzu: ", ["knopf", "timer", "zähler", "fernseher", "uhr"], "Beschriftung und Folge"),
+                T("schrift", "Schriftgröße berechnen", "Wie groß Schrift auf dem Fernseher sein muss", "Wie groß muss die Schrift sein bei ", ["schrift", "abstand", "zoll", "lesbar"]),
+            ],
+            [],
+            ["Bild (JPG, PNG, WebP)"],
+            ["Kotlin-Projekt (ZIP)", "Web-App für den TV-Browser (ZIP)", "Test-App (APK, mit Android-SDK)", "Store-Checkliste (Markdown)"],
+            [".tdoc", ".zip", ".apk", ".md"],
+            ["Vorlage wählen → mit Steuerkreuz oder Krone ausprobieren → Bildschirme umbauen → Fokusweg prüfen → Kotlin-Projekt weitergeben"],
+            ["Die Medienliste öffnet Internetseiten und spielt selbst nichts ab", "Uhr-Apps haben keine Web-App", "Auf echten Geräten testet die Person"],
+            ["STUDIO-ANDROID-01"],
+            true),
+        ["STUDIO-BROWSEREXT-01"] = new("STUDIO-BROWSEREXT-01", // T-0825b
+            "Browser-Erweiterungen nach Manifest V3 für Chrome, Edge und Firefox ohne Code: Text ersetzen, Elemente ausblenden, Wörter hervorheben, Seite merken, Notiz zur Seite, dazu Fenster am Symbol, Seitenleiste, Rechtsklick-Menü, Optionen und Tastenkürzel. Rechte-Ampel mit Begründung, Testseite und Lauf im echten Browser mit leerem Profil.",
+            [
+                T("baustein", "Baustein hinzufügen", "Die KI fügt einen Baustein hinzu", "Füg einen Baustein hinzu: ", ["ersetzen", "ausblenden", "hervorheben", "erweiterung", "add-on"], "Was auf der Seite passieren soll"),
+                T("rechte", "Rechte erklären", "Was eine Erweiterung mit einem Recht darf", "Erklär mir die Rechte: ", ["rechte", "manifest", "permissions", "zugriff"]),
+            ],
+            [],
+            ["Eigener Code (JavaScript, CSS)"],
+            ["Erweiterung für Chrome, Edge und Firefox (ZIP)", "Ordner zum Laden im Browser", "Store-Checkliste (Markdown)"],
+            [".tdoc", ".zip", ".md"],
+            ["Vorlage wählen → Seiten eintragen → Bausteine anpassen → Testseite → im Browser ausprobieren → ZIP je Browser"],
+            ["Keine Bausteine, die Zugangsdaten mitlesen, Werbung einbauen oder Verläufe sammeln", "Daten bleiben im Browser", "Hochladen in einen Store macht die Person selbst"],
+            ["CORE-07", "X-04"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

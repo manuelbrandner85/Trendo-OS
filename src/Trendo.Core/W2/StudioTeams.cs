@@ -446,6 +446,15 @@ public static class StudioTeams
         T("STUDIO-DESKTOPAPP-01", "Entwickler-Team", // T-0825a
             R("pa-entwurf", "Fenster-Entwurf", "ordnet Felder, Knöpfe und Menüs", "jedes Feld ist beschriftet und per Tastatur erreichbar", true),
             R("pa-pruefung", "Prüfung", "prüft Regeln, Kontrast und Bau", "nur Ergebnisse aus Prüfung und Compiler")),
+        T("STUDIO-ANDROID-01", "App-Team", // T-0825b
+            R("an-bau", "App-Entwicklerin", "fügt Knöpfe mit einer Folge hinzu", "ein Knopf je Auftrag, nur vorhandene Werte", true),
+            R("an-store", "Store-Berater", "erklärt Rechte, Version und Veröffentlichung", "veröffentlicht nichts selbst")),
+        T("STUDIO-TVWATCH-01", "TV- und Uhr-Team", // T-0825b
+            R("tu-bau", "Geräte-Entwickler", "fügt Knöpfe mit einer Folge hinzu", "ein Knopf je Auftrag, nur vorhandene Werte", true),
+            R("tu-bedienung", "Bedien-Prüferin", "achtet auf Steuerkreuz, Schrift und kurze Wege", "spricht nur über das, was in der App steht")),
+        T("STUDIO-BROWSEREXT-01", "Erweiterungs-Team", // T-0825b
+            R("ew-bau", "Erweiterungs-Entwicklerin", "fügt Bausteine für Webseiten hinzu", "ein Baustein je Auftrag, wenige Rechte", true),
+            R("ew-rechte", "Rechte-Prüfer", "erklärt Rechte und Risiken", "warnt bei Zugriff auf alle Seiten")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

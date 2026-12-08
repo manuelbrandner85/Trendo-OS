@@ -162,6 +162,9 @@ public static class StudioCatalog
         ["STUDIO-INSTALLER-01"] = new("Installer bauen", "Aus einem Programm ein Setup machen.", "Entwickeln"), // T-0825a
         ["STUDIO-ADDON-01"] = new("Plugins & Add-ons bauen", "Blender, Godot und Co. erweitern.", "Entwickeln"), // T-0825a
         ["STUDIO-DESKTOPAPP-01"] = new("Desktop-Programme", "Windows-Programme mit Fenstern bauen.", "Entwickeln"), // T-0825a
+        ["STUDIO-ANDROID-01"] = new("Android-Apps", "Eigene Handy-Apps bauen und ausprobieren.", "Entwickeln"), // T-0825b
+        ["STUDIO-TVWATCH-01"] = new("TV- & Uhr-Apps", "Apps für Fernseher und Uhr bauen.", "Entwickeln"), // T-0825b
+        ["STUDIO-BROWSEREXT-01"] = new("Browser-Erweiterungen", "Kleine Helfer für Chrome, Edge und Firefox.", "Entwickeln"), // T-0825b
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

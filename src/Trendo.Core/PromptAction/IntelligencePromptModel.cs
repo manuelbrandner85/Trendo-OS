@@ -74,6 +74,9 @@ public static class PromptActions
             new SetupAdapter(), // T-0825a
             new AddonAdapter(), // T-0825a
             new DesktopappAdapter(), // T-0825a
+            new AndroidCheckAdapter(), // T-0825b
+            new TvSchriftAdapter(), // T-0825b
+            new ErwRechteAdapter(), // T-0825b
             ..SystemActions.Create()
         ];
 }

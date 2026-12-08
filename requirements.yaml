@@ -1284,6 +1284,33 @@ modules:
   evidence: reports/T-0825a/logs/ergebnis.txt
   evidence_sha256: 20d9a5402cc59159a87aabd4aebaf77c94aa8918e13d66284874cf5827d54fcd
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825a); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-ANDROID-01
+  name: "Android-Apps"
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0825b/logs/ergebnis.txt
+  evidence_sha256: 22f3f2172a2350b8ddbe2f1ebd54bcb71e2d02b80cff12d256a8d36b4b436944
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825b); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-TVWATCH-01
+  name: "TV- & Uhr-Apps"
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0825b/logs/ergebnis.txt
+  evidence_sha256: 22f3f2172a2350b8ddbe2f1ebd54bcb71e2d02b80cff12d256a8d36b4b436944
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825b); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-BROWSEREXT-01
+  name: "Browser-Erweiterungen"
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0825b/logs/ergebnis.txt
+  evidence_sha256: 22f3f2172a2350b8ddbe2f1ebd54bcb71e2d02b80cff12d256a8d36b4b436944
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825b); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01

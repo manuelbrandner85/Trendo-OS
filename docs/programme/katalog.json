@@ -26455,5 +26455,442 @@
     "Shell": true,
     "WarmMs": 14,
     "WindowsOnly": []
+  },
+  {
+    "Id": "android-programm",
+    "Name": "Android-Apps",
+    "Studio": "STUDIO-ANDROID-01",
+    "StudioName": "Android-Apps",
+    "Area": "Entwickeln",
+    "Type": [
+      "Bildschirme in echten Gerätegrößen, Wenn-Dann-Regeln, Daten und bedienbare App (wie Android Studio und Kodular)"
+    ],
+    "Functions": [
+      {
+        "Nr": "AN-01",
+        "Name": "Bildschirme aus elf Teilen, anklicken, ziehen, Tasten",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "AN-02",
+        "Name": "Vorschau in echten Gerätegrößen, hell und dunkel, Schrift bis 200 %",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "AN-03",
+        "Name": "Mehrere Seiten mit Zurück",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "AN-04",
+        "Name": "Regeln aus Wenn, Falls und Dann, als Satz lesbar",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "AN-05",
+        "Name": "Werte und Listen, auf dem Gerät gemerkt, überall umbenennen",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraeteTests"
+      },
+      {
+        "Nr": "AN-06",
+        "Name": "Ausprobieren im Studio mit denselben Regeln wie im erzeugten Code",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraeteTests"
+      },
+      {
+        "Nr": "AN-07",
+        "Name": "Fünf Vorlagen: Einkaufsliste, Ausgaben, Trinkgeld, Notizen, leer",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraeteTests"
+      },
+      {
+        "Nr": "AN-08",
+        "Name": "Vollständiges Kotlin-Projekt mit Gradle-Wrapper, Test und GitHub-Ablauf",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "AN-09",
+        "Name": "Web-App zum Installieren, läuft ohne Internet",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "AN-10",
+        "Name": "Name, Symbol, Farbe, Kennung, Version, Rechte mit Begründung, Store-Checkliste",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraeteTests"
+      },
+      {
+        "Nr": "AN-11",
+        "Name": "Test-App (APK) bauen, wenn das Android-SDK da ist",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "AN-12",
+        "Name": "Eigene Bilder mit Herkunft, ohne Aufnahmeort",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "AN-13",
+        "Name": "KI fügt einen Knopf hinzu; Claude baut mit",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-ANDROID-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Ausprobieren (App)",
+      "Fertigstellen (App)",
+      "Web-App im Browser prüfen (App)",
+      "Test-App bauen (APK) (App)",
+      "Bau oder Prüfung abbrechen (App)",
+      "Neue Seite (Seite)",
+      "Regel hinzufügen (Seite)",
+      "Teil nach oben (Seite)",
+      "Teil nach unten (Seite)",
+      "Teil löschen (Seite)",
+      "Seite löschen (Seite)",
+      "Regel löschen (Seite)",
+      "Neue Zahl (Daten)",
+      "Neuer Text (Daten)",
+      "Neues Ja oder Nein (Daten)",
+      "Neue Liste (Daten)",
+      "Eintrag löschen (Daten)",
+      "Bild einlesen … (Daten)",
+      "Bildschirme (Ansicht)",
+      "Verhalten (Ansicht)",
+      "Daten (Ansicht)",
+      "Kotlin-Projekt (ZIP) (Exportieren)",
+      "Web-App (ZIP) (Exportieren)",
+      "Store-Checkliste (Text) (Exportieren)"
+    ],
+    "Formats": [
+      ".md",
+      ".tdoc",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/android-apps-kodular-androidstudio.md",
+    "ReaSummary": "Vorbild-Analyse Android-Apps und TV- & Uhr-Apps (Clean-Room)",
+    "Ui": [
+      "Bildschirme in echten Gerätegrößen, Wenn-Dann-Regeln, Daten und bedienbare App (wie Android Studio und Kodular)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Android-Apps"
+    ],
+    "Tests": [
+      "T-0825b APK mit ersetztem Gradle: erst fragen, Argumente als Liste, Datei nie überschrieben, Fehler ohne Pfad, Abbruch und Schließen beenden den Lauf, Claude baut ohne Netz",
+      "T-0825b Ausprobieren: Einkauf eintragen, abhaken, Erledigtes löschen; Notiz öffnen und mit Esc zurück; dunkel und 200 % Schrift",
+      "T-0825b Bauen: Teil hinzufügen, anklicken, ziehen, mit Tasten verschieben und löschen; Regel einstellen; die App verhält sich danach so",
+      "T-0825b Bild einlesen: nur mit Herkunft, ohne Aufnahmeort, kaputte und falsche Dateien ändern nichts, Uhr lehnt ab",
+      "T-0825b Claude über die Brücke: anlegen, ändern, speichern, exportieren, rückgängig",
+      "T-0825b ECHT lokale KI Android-Apps",
+      "T-0825b ECHT lokale KI TV- & Uhr-Apps",
+      "T-0825b ECHT: Web-App im Browser (unsichtbar, leeres Profil) startet, läuft nach dem Abschalten des Servers weiter",
+      "T-0825b Exporte nacheinander: jede Datei eigener Name und noch da, ZIP vollständig, Uhr ohne Web-App",
+      "T-0825b Fernseher: nur mit Steuerkreuz bis zur Mediathek und zurück, Fokus immer sichtbar; Uhr: Krone rollt, Timer läuft ab und vibriert",
+      "T-0825b Grenzen für Claude: Kennung, Gerät, Bilder und Herkunft gesperrt, Einlesen nur Person, erster Gradle-Lauf nur Person, kaputter Plan abgelehnt",
+      "T-0825b Knopfleiste aus: jeder Befehl geht über die Menüleiste",
+      "T-0825b Kotlin-Projekte aller Vorlagen für den echten Bau ablegen, genau wie der Export (TRENDO_T0825B_AUS)",
+      "T-0825b Projekt von der Platte ist fremd: Claude baut und prüft es nicht, auch nicht nach einer eigenen Änderung; die Person wird gefragt, gebaut wird nur der bestätigte Stand",
+      "T-0825b lokale KI (ersetzt): ein Knopf mit Folge, Vorschau ändert nichts, ein Rückgängig-Schritt; Bilder und Dateinamen gehen nicht an die KI"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt)",
+    "Version": "0.9.142",
+    "Shell": true,
+    "WarmMs": 12,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "erweiterung-programm",
+    "Name": "Browser-Erweiterungen",
+    "Studio": "STUDIO-BROWSEREXT-01",
+    "StudioName": "Browser-Erweiterungen",
+    "Area": "Entwickeln",
+    "Type": [
+      "Bausteine für Webseiten, Rechte-Ampel, Testseite mit Vorher und Nachher und erzeugter Code (wie WXT und Extensionizr)",
+      "Bildansicht"
+    ],
+    "Functions": [
+      {
+        "Nr": "EW-01",
+        "Name": "Manifest V3 für Chrome, Edge und Firefox aus einem Projekt",
+        "State": "umgesetzt",
+        "Test": "T0825bErweiterungTests"
+      },
+      {
+        "Nr": "EW-02",
+        "Name": "Text ersetzen, hervorheben, Bereiche ausblenden, leichter lesen",
+        "State": "umgesetzt",
+        "Test": "T0825bErweiterung_Ui"
+      },
+      {
+        "Nr": "EW-03",
+        "Name": "Seite merken und Notiz zur Seite, nur im Browser gespeichert",
+        "State": "umgesetzt",
+        "Test": "T0825bErweiterung_Ui"
+      },
+      {
+        "Nr": "EW-04",
+        "Name": "Kleines Fenster, Seitenleiste, Einstellungen",
+        "State": "umgesetzt",
+        "Test": "T0825bErweiterung_Ui"
+      },
+      {
+        "Nr": "EW-05",
+        "Name": "Rechtsklick-Menü und Tastenkürzel",
+        "State": "umgesetzt",
+        "Test": "T0825bErweiterungTests, T0825bErweiterung_Ui"
+      },
+      {
+        "Nr": "EW-06",
+        "Name": "Rechte-Ampel mit Begründung, Warnung bei allen Seiten",
+        "State": "umgesetzt",
+        "Test": "T0825bErweiterungTests"
+      },
+      {
+        "Nr": "EW-07",
+        "Name": "Eigener Code mit grober Prüfung",
+        "State": "umgesetzt",
+        "Test": "T0825bErweiterungTests"
+      },
+      {
+        "Nr": "EW-08",
+        "Name": "Testseite im Studio, mit und ohne Erweiterung",
+        "State": "umgesetzt",
+        "Test": "T0825bErweiterungTests"
+      },
+      {
+        "Nr": "EW-09",
+        "Name": "Echter Lauf in Edge und Chrome mit leerem Profil",
+        "State": "umgesetzt",
+        "Test": "T0825bErweiterung_Ui"
+      },
+      {
+        "Nr": "EW-10",
+        "Name": "ZIP je Browser, Ordner und Store-Checkliste",
+        "State": "umgesetzt",
+        "Test": "T0825bErweiterung_Ui"
+      },
+      {
+        "Nr": "EW-11",
+        "Name": "KI fügt einen Baustein hinzu; Claude baut mit",
+        "State": "umgesetzt",
+        "Test": "T0825bErweiterung_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-BROWSEREXT-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Automatisch prüfen (Erweiterung)",
+      "Im Browser ausprobieren (Erweiterung)",
+      "Als Ordner ablegen (Erweiterung)",
+      "Fertigstellen (Erweiterung)",
+      "Browser beenden (Erweiterung)",
+      "Text ersetzen (Baustein)",
+      "Wort hervorheben (Baustein)",
+      "Bereich ausblenden (Baustein)",
+      "Leichter lesen (Baustein)",
+      "Baustein nach oben (Baustein)",
+      "Baustein löschen (Baustein)",
+      "Bausteine (Ansicht)",
+      "Fenster und Menüs (Ansicht)",
+      "Seiten und Rechte (Ansicht)",
+      "Eigener Code (Ansicht)",
+      "Erweiterung für Chrome (ZIP) (Exportieren)",
+      "Erweiterung für Edge (ZIP) (Exportieren)",
+      "Erweiterung für Firefox (ZIP) (Exportieren)",
+      "Store-Checkliste (Text) (Exportieren)"
+    ],
+    "Formats": [
+      ".md",
+      ".tdoc",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/browser-erweiterungen-wxt-plasmo.md",
+    "ReaSummary": "Vorbild-Analyse Browser-Erweiterungen (Clean-Room)",
+    "Ui": [
+      "Bausteine für Webseiten, Rechte-Ampel, Testseite mit Vorher und Nachher und erzeugter Code (wie WXT und Extensionizr)",
+      "Bildansicht",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Browser-Erweiterungen"
+    ],
+    "Tests": [
+      "T-0825b Claude baut eine Erweiterung über die Brücke: anlegen, ändern, speichern, exportieren, rückgängig; alle Seiten, Kennung und auffälliger Code sind gesperrt, Ausprobieren nur Person",
+      "T-0825b ECHT im Browser: Erweiterung lädt, Testseite wie in der Vorschau, Fenster öffnen sich",
+      "T-0825b ECHT im Browser: Pausieren stellt die Seite wieder her, neue Inhalte werden bearbeitet, keine Endlosschleife, Eingaben bleiben, Rechtsklick-Menü angelegt, Merkliste, Skriptfehler wird gemeldet",
+      "T-0825b ECHT lokale KI Browser-Erweiterungen",
+      "T-0825b Erweiterung bauen: Baustein einstellen, Testseite ändert sich, Fenster, Rechte-Ampel mit Warnung, Code live mit Prüfung, ungültige Eingabe ändert nichts",
+      "T-0825b Erweiterung exportieren: alle vier Arten nacheinander, jede mit eigenem Namen, Firefox anders als Chrome",
+      "T-0825b Erweiterung von der Platte ist fremd: Claude startet sie nicht, die Person wird gefragt; gestartet wird nur der bestätigte Stand; Abbrechen und Schließen beenden den Browser",
+      "T-0825b Erweiterung: Knopfleiste aus, jeder Befehl geht über die Menüleiste"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt)",
+    "Version": "0.9.142",
+    "Shell": true,
+    "WarmMs": 12,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "tvuhr-programm",
+    "Name": "TV- & Uhr-Apps",
+    "Studio": "STUDIO-TVWATCH-01",
+    "StudioName": "TV- & Uhr-Apps",
+    "Area": "Entwickeln",
+    "Type": [
+      "Fernseher mit Steuerkreuz und Fokusweg, runde und eckige Uhr mit Krone, Wenn-Dann-Regeln (wie Compose for TV und Wear OS)"
+    ],
+    "Functions": [
+      {
+        "Nr": "TU-01",
+        "Name": "Fernseher nur mit Steuerkreuz, Fokus immer sichtbar",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "TU-02",
+        "Name": "Fokusweg mit Nummern und Prüfung auf Sackgassen",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraeteTests, T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "TU-03",
+        "Name": "Randabstand und Schrift für drei Meter",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "TU-04",
+        "Name": "Uhr rund, groß rund und eckig, Tippziele ab 48 dp",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "TU-05",
+        "Name": "Krone rollt die Seite",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "TU-06",
+        "Name": "Vorlagen Medienliste, Bilderrahmen, zwei Timer, Zähler und leere Apps, im Studio bedienbar",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "TU-07",
+        "Name": "Eigene Bilder im Bilderrahmen mit Herkunft",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "TU-08",
+        "Name": "Kotlin-Projekt für Android TV und Wear OS",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "TU-09",
+        "Name": "Web-App für den TV-Browser, ohne Internet",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      },
+      {
+        "Nr": "TU-10",
+        "Name": "KI fügt einen Knopf hinzu; Claude baut mit",
+        "State": "umgesetzt",
+        "Test": "T0825bGeraete_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-TVWATCH-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Ausprobieren (App)",
+      "Fertigstellen (App)",
+      "Web-App im Browser prüfen (App)",
+      "Test-App bauen (APK) (App)",
+      "Bau oder Prüfung abbrechen (App)",
+      "Neue Seite (Seite)",
+      "Regel hinzufügen (Seite)",
+      "Teil nach oben (Seite)",
+      "Teil nach unten (Seite)",
+      "Teil löschen (Seite)",
+      "Seite löschen (Seite)",
+      "Regel löschen (Seite)",
+      "Neue Zahl (Daten)",
+      "Neuer Text (Daten)",
+      "Neues Ja oder Nein (Daten)",
+      "Neue Liste (Daten)",
+      "Eintrag löschen (Daten)",
+      "Bild einlesen … (Daten)",
+      "Bildschirme (Ansicht)",
+      "Verhalten (Ansicht)",
+      "Daten (Ansicht)",
+      "Kotlin-Projekt (ZIP) (Exportieren)",
+      "Web-App (ZIP) (Exportieren)",
+      "Store-Checkliste (Text) (Exportieren)"
+    ],
+    "Formats": [
+      ".md",
+      ".tdoc",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/android-apps-kodular-androidstudio.md",
+    "ReaSummary": "Vorbild-Analyse Android-Apps und TV- & Uhr-Apps (Clean-Room)",
+    "Ui": [
+      "Fernseher mit Steuerkreuz und Fokusweg, runde und eckige Uhr mit Krone, Wenn-Dann-Regeln (wie Compose for TV und Wear OS)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "TV- & Uhr-Apps"
+    ],
+    "Tests": [
+      "T-0825b APK mit ersetztem Gradle: erst fragen, Argumente als Liste, Datei nie überschrieben, Fehler ohne Pfad, Abbruch und Schließen beenden den Lauf, Claude baut ohne Netz",
+      "T-0825b Ausprobieren: Einkauf eintragen, abhaken, Erledigtes löschen; Notiz öffnen und mit Esc zurück; dunkel und 200 % Schrift",
+      "T-0825b Bauen: Teil hinzufügen, anklicken, ziehen, mit Tasten verschieben und löschen; Regel einstellen; die App verhält sich danach so",
+      "T-0825b Bild einlesen: nur mit Herkunft, ohne Aufnahmeort, kaputte und falsche Dateien ändern nichts, Uhr lehnt ab",
+      "T-0825b Claude über die Brücke: anlegen, ändern, speichern, exportieren, rückgängig",
+      "T-0825b ECHT lokale KI Android-Apps",
+      "T-0825b ECHT lokale KI TV- & Uhr-Apps",
+      "T-0825b ECHT: Web-App im Browser (unsichtbar, leeres Profil) startet, läuft nach dem Abschalten des Servers weiter",
+      "T-0825b Exporte nacheinander: jede Datei eigener Name und noch da, ZIP vollständig, Uhr ohne Web-App",
+      "T-0825b Fernseher: nur mit Steuerkreuz bis zur Mediathek und zurück, Fokus immer sichtbar; Uhr: Krone rollt, Timer läuft ab und vibriert",
+      "T-0825b Grenzen für Claude: Kennung, Gerät, Bilder und Herkunft gesperrt, Einlesen nur Person, erster Gradle-Lauf nur Person, kaputter Plan abgelehnt",
+      "T-0825b Knopfleiste aus: jeder Befehl geht über die Menüleiste",
+      "T-0825b Kotlin-Projekte aller Vorlagen für den echten Bau ablegen, genau wie der Export (TRENDO_T0825B_AUS)",
+      "T-0825b Projekt von der Platte ist fremd: Claude baut und prüft es nicht, auch nicht nach einer eigenen Änderung; die Person wird gefragt, gebaut wird nur der bestätigte Stand",
+      "T-0825b lokale KI (ersetzt): ein Knopf mit Folge, Vorschau ändert nichts, ein Rückgängig-Schritt; Bilder und Dateinamen gehen nicht an die KI"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt)",
+    "Version": "0.9.142",
+    "Shell": true,
+    "WarmMs": 16,
+    "WindowsOnly": []
   }
 ]

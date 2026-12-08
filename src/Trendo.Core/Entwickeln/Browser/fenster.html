@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAME</title>
+<link rel="stylesheet" href="fenster.css">
+</head>
+<body data-art="ART">
+<h1>NAME</h1>
+<p id="titel"></p>
+<label id="teil-an" class="schalter"><input type="checkbox" id="an"> Bausteine an</label>
+<button type="button" id="anwenden" class="haupt">Auf dieser Seite anwenden</button>
+<button type="button" id="merken">Seite merken</button>
+<div id="teil-notiz"><label for="notiz">Notiz zu dieser Seite</label><textarea id="notiz" rows="5"></textarea></div>
+<section id="teil-seiten"><h2>Gemerkte Seiten</h2><p id="leer">Noch keine.</p><ul id="seiten"></ul></section>
+<button type="button" id="zur-leiste">Seitenleiste öffnen</button>
+<button type="button" id="optionen">Einstellungen</button>
+<p id="meldung" role="status"></p>
+<script src="plan.js"></script>
+<script src="speicher.js"></script>
+<script src="fenster.js"></script>
+</body>
+</html>
