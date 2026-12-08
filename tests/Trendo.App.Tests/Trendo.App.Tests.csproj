@@ -22,6 +22,7 @@
     <None Include="..\..\requirements.yaml" Link="requirements.yaml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Daten\einfach-vorher-ausgeblendet.txt" CopyToOutputDirectory="PreserveNewest" />
     <!-- T-0689: derselbe echte lokale Mailserver wie in den Kern-Tests -->
+    <Compile Include="..\Trendo.Core.Tests\DockerErsatz.cs" Link="DockerErsatz.cs" /><!-- T-0825c -->
     <Compile Include="..\Trendo.Core.Tests\MailTestServer.cs" Link="MailTestServer.cs" />
   </ItemGroup>
 </Project>

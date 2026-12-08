@@ -70,6 +70,9 @@ public static class PromptActions
             new RundgangHtmlAdapter(), // T-0824b
             new SpielSchleifeAdapter(), // T-0824c
             new BrettWuerfelAdapter(), // T-0824c
+            new ServerComposeAdapter(), // T-0825c
+            new SpielserverListenAdapter(), // T-0825c
+            new ChatbotSeiteAdapter(), // T-0825c
             ..SystemActions.Create()
         ];
 }

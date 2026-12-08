@@ -171,6 +171,9 @@ PROMPTS = {
     'STUDIO-ARCHTOUR-01': 'a bright modern living room seen from the open doorway at eye level, oak floor, linen sofa standing on the floor, large window with low evening sun casting long warm light across the floor, calm interior photograph, no text, no logos, no people',
     'STUDIO-GAMEAUDIO-01': 'a small wooden box of foley props with gravel, a leather boot standing flat on a wooden board and a pair of coconut halves lying on a dark desk, a studio microphone on a short desk stand pointing at them, a plain game controller lying beside, realistic, no text, no logos, no people',  # T-0824c
     'STUDIO-BOARDGAME-01': 'an original wooden board game with a simple winding path of plain round spaces lying flat on a dark oak table, four turned wooden pawns standing upright on the board, one plain die resting flat on the table well away from the board, a neat stack of blank cards lying beside the board, warm side light, realistic, no text, no logos, no people',  # T-0824c
+    'STUDIO-SERVER-01': 'a small home server cabinet standing on a dark wooden sideboard, three compact black server units stacked evenly on solid shelves, neat short network cables plugged in, a few tiny warm status lights, realistic, no text, no logos, no people',  # T-0825c
+    'STUDIO-GAMESERVER-01': 'a small arcade cabinet with a softly glowing abstract screen standing firmly on a dark wooden floor next to a compact black home server on a low shelf, a small golden trophy cup standing upright on the shelf, realistic, no text, no logos, no people',  # T-0825c
+    'STUDIO-CHATBOT-01': 'a small friendly service counter in a warm dark bicycle shop, a tablet in a sturdy stand resting flat on the wooden counter showing two abstract empty chat bubbles, a brass desk bell standing next to it, realistic, no text, no letters, no logos, no people',  # T-0825c
 }
 
 def req(path, data=None, timeout=30):

@@ -85,6 +85,9 @@ public partial class MainWindow
         InitFiguren(); // T-0824b: 3D & Spiele – Figuren & Animation
         InitRundgang(); // T-0824b: 3D & Spiele – Architektur-Rundgang
         InitSpielklang(); InitBrettspiel(); // T-0824c: 3D & Spiele – Spiel-Sound & Musik, Brettspiele entwerfen
+        InitServer(); // T-0825c: Entwickeln – Server & Container
+        InitSpielserver(); // T-0825c: Entwickeln – Spiele-Server & Bestenlisten
+        InitChatbot(); // T-0825c: Entwickeln – Chatbots bauen
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

@@ -45,6 +45,8 @@ public sealed class ProgramDocument
     public JsonObject Meta { get; private set; } = [];
     public string? Path { get; private set; }
     public bool Dirty { get; private set; }
+    /// <summary>T-0825c: Der Inhalt kam ganz oder teilweise von der Platte (Öffnen, Neuladen, Wiederherstellen). Bleibt an, auch nach Rückgängig.</summary>
+    public bool VonPlatte { get; private set; }
     public DateTime Created { get; }
     public DateTime Changed { get; private set; }
     public string Id { get; private set; } = Guid.NewGuid().ToString("N")[..10];
@@ -284,7 +286,7 @@ public sealed class ProgramDocument
     {
         var v = Load(versionFile, Studio);
         var json = v.Data.ToJsonString();
-        Edit("Version wiederherstellen", d => { d.Clear(); foreach (var kv in JsonNode.Parse(json)!.AsObject().ToList()) d[kv.Key] = kv.Value?.DeepClone(); });
+        VonPlatte = true; Edit("Version wiederherstellen", d => { d.Clear(); foreach (var kv in JsonNode.Parse(json)!.AsObject().ToList()) d[kv.Key] = kv.Value?.DeepClone(); });
     }
 
     public static ProgramDocument Load(string path, string? expectStudio = null)
@@ -306,7 +308,7 @@ public sealed class ProgramDocument
         if (version > FormatVersion) throw Fail(LoadProblem.Newer, $"Diese Datei wurde mit einer neueren Trendo-Fassung gespeichert (Dateiformat {version}, dieses Trendo kennt {FormatVersion}). Bitte aktualisiere Trendo – die Datei bleibt so lange unverändert.");
         if (expectStudio is not null && !studio.Equals(expectStudio, StringComparison.OrdinalIgnoreCase)) throw Fail(LoadProblem.OtherStudio, "Diese Projektdatei gehört zu einem anderen Studio.");
         var d = new ProgramDocument(studio, title, data);
-        d.Path = path; d.Meta = meta ?? []; d._disk = stamp; d._diskHash = System.Security.Cryptography.SHA256.HashData(bytes); return d;
+        d.VonPlatte = true; d.Path = path; d.Meta = meta ?? []; d._disk = stamp; d._diskHash = System.Security.Cryptography.SHA256.HashData(bytes); return d;
     }
 
     /// <summary>T-0680: Warum sich eine Datei nicht laden ließ. Die Ausnahme bleibt <see cref="InvalidDataException"/>; der Grund hängt daran.</summary>
@@ -371,7 +373,7 @@ public sealed class ProgramDocument
     {
         var d = Load(autosaveFile);
         target ??= new[] { ".autosave", ".wiederherstellen" }.Where(s => autosaveFile.EndsWith(s, StringComparison.Ordinal)).Select(s => autosaveFile[..^s.Length]).FirstOrDefault();
-        var r = new ProgramDocument(d.Studio, d.Title, d.Data) { Path = target, Dirty = true, Meta = d.Meta };
+        var r = new ProgramDocument(d.Studio, d.Title, d.Data) { Path = target, Dirty = true, Meta = d.Meta, VonPlatte = true };
         if (target is null)
         {
             var name = System.IO.Path.GetFileNameWithoutExtension(autosaveFile);
@@ -385,7 +387,7 @@ public sealed class ProgramDocument
     public void TakeOver(ProgramDocument other, string label)
     {
         var json = other.Data.ToJsonString();
-        Edit(label, d => { d.Clear(); foreach (var kv in JsonNode.Parse(json)!.AsObject().ToList()) d[kv.Key] = kv.Value?.DeepClone(); });
+        VonPlatte |= other.VonPlatte; Edit(label, d => { d.Clear(); foreach (var kv in JsonNode.Parse(json)!.AsObject().ToList()) d[kv.Key] = kv.Value?.DeepClone(); });
         Title = other.Title; Meta = other.Meta.DeepClone().AsObject();
     }
 

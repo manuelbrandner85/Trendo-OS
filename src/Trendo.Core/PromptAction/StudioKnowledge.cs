@@ -1837,6 +1837,48 @@ public static class StudioKnowledgeBase
             ["Simuliert werden nur Regeln aus Bausteinen, der Rest wird genannt", "Gespielt wird an einem PC, nicht über das Netz", "Bögen mit 100 % drucken und die Linie von 100 mm nachmessen"],
             ["CORE-06"],
             true),
+        ["STUDIO-SERVER-01"] = new("STUDIO-SERVER-01", // T-0825c
+            "Server aus Containern planen: Webserver, Datenbank, Zwischenspeicher und eigene App als Bausteine mit Ports, Ordnern, Netzen und Abhängigkeiten, als Plan und als Liste. Compose-Dateien und Dockerfiles erzeugen und einlesen, Unbekanntes bleibt erhalten. Prüfung auf doppelte und offene Ports, fehlende Versionen, root, fehlende Grenzen und Zustandsprüfungen, Passwörter im Klartext und gefährliche Ordner. Starten, Stoppen, Protokoll und Auslastung mit Docker oder Podman, immer mit Ja.",
+            [
+                T("dienste", "Dienste anlegen", "Die KI legt Bausteine in den Plan", "Plane einen Server mit: ", ["server", "docker", "container", "webserver", "datenbank", "dienste"], "Welche Dienste"),
+                T("compose", "Compose-Datei erzeugen", "YAML-Datei aus Bausteinen", "Erzeuge eine Compose-Datei mit: ", ["compose", "docker compose", "yaml"]),
+            ],
+            [],
+            ["Compose-Datei (YAML)", "Dockerfile"],
+            ["Compose-Datei (YAML)", "Projektordner (ZIP)", "Dockerfile", "Plan (SVG, PDF)", "Prüfbericht (Markdown)"],
+            [".tdoc", ".yaml", ".zip", ".dockerfile", ".svg", ".pdf", ".md"],
+            ["Bausteine → Verbinden → Prüfen → Geheime Werte → Starten → Protokoll"],
+            ["Zum Starten braucht es Docker oder Podman auf dem PC", "Kommentare aus Compose-Dateien fallen beim Einlesen weg", "Passwörter liegen im Geheimnis-Speicher, nie in der Datei"],
+            ["CORE-07"],
+            true),
+        ["STUDIO-GAMESERVER-01"] = new("STUDIO-GAMESERVER-01", // T-0825c
+            "Server für eigene Spiele: Bestenlisten für heute, diese Woche und immer, mehr oder weniger ist besser, Spielernamen, Spielstände und Räume für Mehrspieler. Läuft im Studio nur auf diesem PC, mit Verwaltung, Sperrliste und Lasttest. Schutz gegen Schummeln mit unterschriebenen Läufen, Grenzwerten und Begrenzung je Zeit. Export als .NET-Projekt, Anbindung für Browserspiele, Pixel-Spiele und Godot.",
+            [
+                T("bestenliste", "Bestenliste anlegen", "Die KI legt eine Bestenliste an", "Leg eine Bestenliste an für: ", ["bestenliste", "highscore", "rangliste", "leaderboard", "spieleserver"], "Was zählt in deinem Spiel"),
+                T("einstellungen", "Einstellungen erzeugen", "server.json aus Bestenlisten", "Erzeuge Einstellungen für die Bestenlisten: ", ["server.json", "spielserver", "mehrspieler"]),
+            ],
+            [],
+            [],
+            ["Server-Projekt (ZIP)", "Anbindung für Browser (JavaScript)", "Anbindung für Godot (GDScript)", "Einstellungen (JSON)", "Bestenliste (CSV)", "Lasttest (Markdown)"],
+            [".tdoc", ".zip", ".js", ".gd", ".json", ".csv", ".md"],
+            ["Bestenliste → Grenzwerte → Server starten → Beispielspiel → Lasttest → Projekt"],
+            ["Ein verändertes Spiel kann falsche Punkte innerhalb der Grenzen melden", "Räume reichen Nachrichten nur weiter", "Ins Internet stellt den Server nur die Person"],
+            ["STUDIO-PIXELGAME-01"],
+            true),
+        ["STUDIO-CHATBOT-01"] = new("STUDIO-CHATBOT-01", // T-0825c
+            "Chatbots für eigene Webseiten: Gesprächsplan mit Nachrichten, Auswahl, Fragen, Bedingungen und gemerkten Werten. Antworten kommen aus eigenen Wissenstexten, immer mit Quelle. Findet der Bot nichts, sagt er das und bietet einen Menschen an. Testgespräch, Testfälle und Liste offener Fragen. Export als Seite ohne Internet und als Einbau für Webseiten. Der fertige Bot braucht keine KI.",
+            [
+                T("frage", "Frage anlegen", "Die KI legt eine Frage mit Antworten an", "Leg eine Frage für den Chatbot an: ", ["chatbot", "gesprächsablauf", "hilfebot", "besucherfrage"], "Was der Bot fragen soll"),
+                T("seite", "Antwort-Bot erzeugen", "Webseite aus Fragen und Antworten", "Erzeuge einen Antwort-Bot mit diesem Wissen: ", ["antwort-bot", "faq-bot", "faq"]),
+            ],
+            [],
+            [".txt", ".md"],
+            ["Webseite ohne Internet (HTML)", "Einbau für eigene Webseiten (JavaScript)", "Gesprächsplan (SVG, PDF)", "Testbericht (Markdown)"],
+            [".tdoc", ".html", ".js", ".svg", ".pdf", ".md"],
+            ["Frage → Wissen → Verbinden → Testgespräch → Testfälle → Webseite"],
+            ["Der Bot vergleicht Wörter und versteht keine freien Gespräche", "Die lokale KI formuliert nur im Testgespräch", "Auf eine Webseite stellt den Bot nur die Person"],
+            ["STUDIO-AGENTS-01"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

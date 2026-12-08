@@ -1,0 +1,39 @@
+# __NAME__: Spiele-Server
+
+Bestenlisten, Spielernamen, Spielstände und Räume. Ein .NET-Projekt ohne Fremdpakete.
+
+## Starten
+
+```
+dotnet run
+```
+
+Dann http://127.0.0.1:__PORT__ öffnen. Dort läuft ein Beispielspiel. Der Server ist nur auf diesem Rechner erreichbar.
+
+## Ins Internet stellen
+
+1. Stell einen Webserver mit HTTPS davor, zum Beispiel Caddy: `spiel.beispiel.de { reverse_proxy 127.0.0.1:__PORT__ }`
+2. Setz in `server.json` `hinterWebserver` auf `true`, damit die Begrenzung je Gerät stimmt. Nur dann, sonst lässt sie sich fälschen.
+3. Trag unter `webseiten` die Adresse deines Spiels ein, wenn es auf einer anderen Seite liegt.
+
+## Verwaltung
+
+Setz `SPIEL_VERWALTUNG` auf einen langen, zufälligen Schlüssel. Er gehört nie ins Spiel.
+
+| Aufruf | Wirkung |
+|---|---|
+| `GET /verwaltung/spieler?suche=` | Spieler ansehen |
+| `GET /verwaltung/auffaellig` | abgelehnte Meldungen |
+| `POST /verwaltung/sperren/{id}` und `/verwaltung/freigeben/{id}` | sperren, freigeben |
+| `DELETE /verwaltung/spieler/{id}` | Spieler mit allen Daten löschen |
+
+Jeder Aufruf braucht die Kopfzeile `Authorization: Bearer <Schlüssel>`.
+
+## Was der Schutz kann und was nicht
+
+Jeder Lauf ist vom Server unterschrieben, gilt einmal und nur für einen Spieler. Der Server prüft Dauer, Grenzwerte und Punkte je Sekunde und begrenzt die Zahl der Meldungen.
+Das Spiel selbst läuft beim Spieler. Wer es verändert, kann weiter Punkte melden, die innerhalb deiner Grenzen liegen. Ganz verhindern lässt sich das nur, wenn der Server das Spiel selbst berechnet.
+
+## Daten
+
+Gespeichert werden Spielername, Punkte, Zeitpunkte und Spielstände in `daten/`, keine E-Mail-Adressen und keine IP-Adressen. Spieler können ihre Daten abrufen (`GET /api/spieler`) und löschen (`DELETE /api/spieler`). Sichere den Ordner `daten/` regelmäßig. Betreibst du den Server öffentlich, bist du für den Datenschutz verantwortlich.

@@ -95,6 +95,9 @@ public partial class MainWindow
         ["STUDIO-ARCHTOUR-01"] = ["Füg einen Kamerapunkt im Wohnzimmer hinzu", "Zeig mir die Küche als Kamerapunkt", "Füg einen Kamerapunkt im Flur hinzu"], // T-0824b
         ["STUDIO-GAMEAUDIO-01"] = ["Leg Schritte auf Holz mit vier Varianten an", "Mach für mein Spiel einen Münzklang mit drei Varianten", "Leg eine knarrende Tür an, tief und langsam"], // T-0824c
         ["STUDIO-BOARDGAME-01"] = ["Mach acht Ereigniskarten für ein Wanderspiel, jede nur einmal", "Schreib zehn Schatzkarten für ein Piratenspiel, jede nur einmal", "Leg sechs Wetterkarten für mein Wegspiel an, jede zweimal"], // T-0824c
+        ["STUDIO-SERVER-01"] = ["Plane eine Node-App mit Datenbank und einem Webserver davor", "Leg für meine Python-App eine Datenbank und einen Zwischenspeicher an", "Leg einen Webserver für eine einfache Seite im Plan an"], // T-0825c
+        ["STUDIO-GAMESERVER-01"] = ["Leg eine Bestenliste für die gesammelten Münzen in meinem Spiel an", "Leg eine Bestenliste für die schnellste Zeit in meinem Rennspiel an", "Leg eine Bestenliste an, bei der wenige Schläge am besten sind"], // T-0825c
+        ["STUDIO-CHATBOT-01"] = ["Leg eine Frage an, ob es um Verkauf oder Reparatur geht", "Leg eine Frage an, welche Größe der Besucher für sein Shirt sucht", "Leg eine Frage an, ob der Besucher einen Termin möchte"], // T-0825c
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

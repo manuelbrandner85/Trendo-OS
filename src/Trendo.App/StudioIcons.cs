@@ -137,6 +137,9 @@ public static class StudioIcons
         ["STUDIO-ARCHTOUR-01"] = new("home-walk-own", "F0 M12,2.5L22,11L20.7,12.5L19.5,11.5V21H14.5V14H9.5V21H4.5V11.5L3.3,12.5L2,11ZM11,15.5H13V21H11Z", "#FDE7C3", "#92400E"), // T-0824b
         ["STUDIO-GAMEAUDIO-01"] = new("game-sound", "F0 M4,9H8L13,4V20L8,15H4ZM16,8A5,5 0 0,1 16,16V14A3,3 0 0,0 16,10ZM16,4A9,9 0 0,1 16,20V18A7,7 0 0,0 16,6Z", "#FDE68A", "#B45309"), // T-0824c eigenes Symbol: Lautsprecher mit Wellen
         ["STUDIO-BOARDGAME-01"] = new("board-game", "F0 M12,3A3,3 0 0,1 14,8.2L16,14H8L10,8.2A3,3 0 0,1 12,3ZM7,16H17V18H7ZM4,19H20V21H4Z", "#FDE68A", "#92400E"), // T-0824c eigenes Symbol: Spielfigur auf Brett
+        ["STUDIO-SERVER-01"] = new("server-stack", "F0 M4,3H20V9H4ZM6,5V7H8V5ZM4,10H20V16H4ZM6,12V14H8V12ZM11,17H13V19H20V21H4V19H11Z", "#FDE68A", "#92400E"), // T-0825c eigenes Symbol: zwei Einschübe mit Netzanschluss
+        ["STUDIO-GAMESERVER-01"] = new("leaderboard-server", "F0 M9,3H15V13H9ZM11,5V7H13V5ZM2,8H8V13H2ZM16,10H22V13H16ZM2,15H22V21H2ZM4,17V19H6V17ZM8,17V19H10V17Z", "#FDE68A", "#92400E"), // T-0825c eigenes Symbol: Siegertreppchen auf einem Server
+        ["STUDIO-CHATBOT-01"] = new("chatbot-plan", "F0 M4,3H20A2,2 0 0 1 22,5V15A2,2 0 0 1 20,17H12L7,21.5V17H4A2,2 0 0 1 2,15V5A2,2 0 0 1 4,3ZM6,7V9H10V7ZM14,7V9H18V7ZM8,12V14H16V12Z", "#FDE68A", "#92400E"), // T-0825c eigenes Symbol: Sprechblase mit Gesicht aus drei Feldern
     };
 
     /// <summary>Bereiche der Seitenleiste (Schlüssel area-…) → Symbol.</summary>

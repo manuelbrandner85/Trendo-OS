@@ -434,6 +434,15 @@ public static class StudioTeams
         T("STUDIO-BOARDGAME-01", "Spiele-Team", // T-0824c
             R("bg-autorin", "Spieleautorin", "schreibt Kartentexte und achtet auf klare Regeln", "eigene Ideen, keine bekannten Spiele, Vorhandenes bleibt", true),
             R("bg-testerin", "Testerin", "prüft Chancen, Spieldauer und Lücken im Regelheft", "nur Zahlen aus der Rechnung")),
+        T("STUDIO-SERVER-01", "Server-Team", // T-0825c
+            R("sv-admin", "Administratorin", "stellt Dienste mit sicheren Vorgaben zusammen", "keine Ports ins Netz, nichts starten, Vorhandenes bleibt", true),
+            R("sv-pruefer", "Prüfer", "erklärt Funde und schlägt die Behebung vor", "nur Funde aus der eingebauten Prüfung")),
+        T("STUDIO-GAMESERVER-01", "Spiele-Server-Team", // T-0825c
+            R("gs-entwickler", "Entwicklerin", "legt Bestenlisten mit passender Richtung und Grenzen an", "nichts starten, Vorhandenes bleibt", true),
+            R("gs-schutz", "Schutz-Prüfer", "erklärt, welche Grenzwerte fehlen", "verspricht keinen vollständigen Schutz")),
+        T("STUDIO-CHATBOT-01", "Chatbot-Team", // T-0825c
+            R("cb-gespraech", "Gesprächsgestalterin", "legt Fragen mit kurzen Antworten an", "nichts Vorhandenes ändern", true),
+            R("cb-pruefer", "Gesprächs-Prüfer", "nennt Sackgassen und fehlende Wissenstexte", "erfindet keine Antworten")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

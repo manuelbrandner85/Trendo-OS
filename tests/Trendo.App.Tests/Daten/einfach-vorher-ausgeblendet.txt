@@ -2702,3 +2702,29 @@ spielklang-programm (Dokument): prog-export-wav
 spielklang-programm (Dokument): prog-level-einfach
 spielklang-programm (Dokument): prog-level-erweitert
 spielklang-programm (Dokument): prog-level-profi
+server-programm: prog-level-einfach
+server-programm: prog-level-erweitert
+server-programm: prog-level-profi
+server-programm (Dokument): prog-export-bericht
+server-programm (Dokument): prog-export-plan
+server-programm (Dokument): prog-export-plan-pdf
+server-programm (Dokument): prog-level-einfach
+server-programm (Dokument): prog-level-erweitert
+server-programm (Dokument): prog-level-profi
+spielserver-programm: prog-level-einfach
+spielserver-programm: prog-level-erweitert
+spielserver-programm: prog-level-profi
+spielserver-programm (Dokument): prog-export-bericht
+spielserver-programm (Dokument): prog-export-einstellungen
+spielserver-programm (Dokument): prog-export-liste
+spielserver-programm (Dokument): prog-level-einfach
+spielserver-programm (Dokument): prog-level-erweitert
+spielserver-programm (Dokument): prog-level-profi
+chatbot-programm: prog-level-einfach
+chatbot-programm: prog-level-erweitert
+chatbot-programm: prog-level-profi
+chatbot-programm (Dokument): prog-export-bericht
+chatbot-programm (Dokument): prog-export-plan-pdf
+chatbot-programm (Dokument): prog-level-einfach
+chatbot-programm (Dokument): prog-level-erweitert
+chatbot-programm (Dokument): prog-level-profi
