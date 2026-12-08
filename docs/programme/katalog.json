@@ -11198,6 +11198,470 @@
     "WindowsOnly": []
   },
   {
+    "Id": "rundgang-programm",
+    "Name": "Architektur-Rundgang",
+    "Studio": "STUDIO-ARCHTOUR-01",
+    "StudioName": "Architektur-Rundgang",
+    "Area": "3D & Spiele",
+    "Type": [
+      "Bildansicht",
+      "Ich-Ansicht mit Kollision und Türen, Grundrisskarte mit Kamerapunkten, Sonnenstand nach Ort und Zeit, Bild und Video aus Blender (wie Twinmotion und Enscape)"
+    ],
+    "Functions": [
+      {
+        "Nr": "RG-01",
+        "Name": "Grundriss aus „Wohnung planen“ übernehmen, offen oder aus Datei",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui, T0824b_Rundgang"
+      },
+      {
+        "Nr": "RG-02",
+        "Name": "Gehen mit Tastatur und Maus, Augenhöhe, Tempo",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "RG-03",
+        "Name": "Wände, Möbel und geschlossene Türen halten auf",
+        "State": "umgesetzt",
+        "Test": "T0824b_Rundgang"
+      },
+      {
+        "Nr": "RG-04",
+        "Name": "Türen öffnen und schließen",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "RG-05",
+        "Name": "Treppe in das nächste Geschoss",
+        "State": "umgesetzt",
+        "Test": "T0824b_Rundgang"
+      },
+      {
+        "Nr": "RG-06",
+        "Name": "Sonne nach Datum, Uhrzeit, Ort und Norden",
+        "State": "umgesetzt",
+        "Test": "T0824b_Rundgang"
+      },
+      {
+        "Nr": "RG-07",
+        "Name": "Lampen je Raum",
+        "State": "umgesetzt",
+        "Test": "T0824b_Rundgang"
+      },
+      {
+        "Nr": "RG-08",
+        "Name": "Boden und Wandfarbe je Raum",
+        "State": "umgesetzt",
+        "Test": "T0824b_Rundgang, T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "RG-09",
+        "Name": "Kamerapunkte und Kamerafahrt durch die Türen",
+        "State": "umgesetzt",
+        "Test": "T0824b_Rundgang"
+      },
+      {
+        "Nr": "RG-10",
+        "Name": "Ansicht als PNG, alle Ansichten als ZIP",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "RG-11",
+        "Name": "Fotoreales Bild mit Blender, Fortschritt, Abbruch",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "RG-12",
+        "Name": "Video der Kamerafahrt mit FFmpeg",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "RG-13",
+        "Name": "GLB-Ausgabe",
+        "State": "umgesetzt",
+        "Test": "T0824b_Rundgang"
+      },
+      {
+        "Nr": "RG-14",
+        "Name": "Rundgang als eine HTML-Datei ohne Internet",
+        "State": "umgesetzt",
+        "Test": "T0824b_Rundgang, T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "RG-15",
+        "Name": "KI legt einen Kamerapunkt an (Vorschau, Ja, Rückgängig)",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-ARCHTOUR-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Beispielwohnung begehen (Grundriss)",
+      "Offenen Grundriss übernehmen (Grundriss)",
+      "Grundriss aus Datei … (Grundriss)",
+      "Kamerapunkt merken (Kamera)",
+      "Blick neu setzen (Kamera)",
+      "Kamerapunkt löschen (Kamera)",
+      "Tür öffnen oder schließen (Kamera)",
+      "Alle Lampen an (Licht)",
+      "Alle Lampen aus (Licht)",
+      "Bild rechnen (Bild)",
+      "Vorschau-Video (Bild)",
+      "Video mit Blender (Bild)",
+      "Berechnung abbrechen (Bild)",
+      "Rundgang (Ansicht)",
+      "Licht & Räume (Ansicht)",
+      "Kamera (Ansicht)",
+      "Bild & Video (Ansicht)",
+      "Rundgang für den Browser (Exportieren)",
+      "Aktuelle Ansicht (PNG) (Exportieren)",
+      "Alle Kamerapunkte als Bilder (Exportieren)",
+      "3D-Modell (GLB) (Exportieren)",
+      "Bild aus Blender (PNG) (Exportieren)",
+      "Video der Kamerafahrt (Exportieren)"
+    ],
+    "Formats": [
+      ".glb",
+      ".html",
+      ".mp4",
+      ".png",
+      ".tdoc",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/rundgang-twinmotion.md",
+    "ReaSummary": "Vorbild-Analyse Architektur-Rundgang: Twinmotion, Enscape, Sweet Home 3D (Clean-Room)",
+    "Ui": [
+      "Bildansicht",
+      "Ich-Ansicht mit Kollision und Türen, Grundrisskarte mit Kamerapunkten, Sonnenstand nach Ort und Zeit, Bild und Video aus Blender (wie Twinmotion und Enscape)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Architektur-Rundgang"
+    ],
+    "Tests": [
+      "T-0824b ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0824B_ECHT",
+      "T-0824b Rundgang KI: Kamerapunkt erst als Vorschau, „Ja, behalten“ = ein Rückgängig-Schritt; Standort bleibt unsichtbar; Vorhandenes ist geschützt",
+      "T-0824b Rundgang Video: Abbruch speichert nichts und räumt auf; FFmpeg-Fehler steht verständlich da; ohne FFmpeg ein nächster Schritt; mit echtem FFmpeg entsteht ein MP4",
+      "T-0824b Rundgang: Grundriss aus „Wohnung planen“ kommt als Kopie, offen und aus Datei; kaputte und leere Pläne ändern nichts; das Original bleibt",
+      "T-0824b Rundgang: KI-Sperre und Claude-Brücke – den Grundriss übernimmt nur die Person",
+      "T-0824b Rundgang: Knopfleiste aus → Menü „Beispielwohnung begehen“, „Kamerapunkt merken“, „Bild rechnen“ (Blender-Ersatz) → Bild",
+      "T-0824b Rundgang: gehen mit Taste, Tür zu hält auf und geht beim Berühren auf, Karte und Raumwahl springen, Licht und Raum ändern, Export HTML, GLB, Ansicht, Bilder"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824b/logs/endlauf.txt; Lauf: 6 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.141 (Stand 2b4152d)",
+    "Shell": true,
+    "WarmMs": 12,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "figuren-programm",
+    "Name": "Figuren & Animation",
+    "Studio": "STUDIO-CHARACTER-01",
+    "StudioName": "Figuren & Animation",
+    "Area": "3D & Spiele",
+    "Type": [
+      "Bildansicht",
+      "Drehbare Figur mit Griffen, Zeitleiste mit Winkelkurven, Bewegungsliste mit Messung und Blender-Bild (wie Cascadeur)"
+    ],
+    "Functions": [
+      {
+        "Nr": "FG-01",
+        "Name": "Figur einlesen: GLB direkt, FBX und DAE über assimp",
+        "State": "umgesetzt",
+        "Test": "T0824b_Figur, T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "FG-02",
+        "Name": "Skelett erkennen, anzeigen, von Hand zuordnen",
+        "State": "umgesetzt",
+        "Test": "T0824b_Figur"
+      },
+      {
+        "Nr": "FG-03",
+        "Name": "Prüfung: Gelenke, Gewichte, Maßstab, Boden, Lizenz",
+        "State": "umgesetzt",
+        "Test": "T0824b_Figur"
+      },
+      {
+        "Nr": "FG-04",
+        "Name": "Haltung mit Griffen (IK) und Winkeln, Gelenkgrenzen",
+        "State": "umgesetzt",
+        "Test": "T0824b_Figur, T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "FG-05",
+        "Name": "Schwerpunkt und Gleichgewicht",
+        "State": "umgesetzt",
+        "Test": "T0824b_Figur, T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "FG-06",
+        "Name": "Zeitleiste, Schlüsselbilder, Kurven",
+        "State": "umgesetzt",
+        "Test": "T0824b_Figur, T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "FG-07",
+        "Name": "Stehen, Gehen, Laufen, Sitzen, Springen",
+        "State": "umgesetzt",
+        "Test": "T0824b_Figur"
+      },
+      {
+        "Nr": "FG-08",
+        "Name": "Ablauf mit Übergängen",
+        "State": "umgesetzt",
+        "Test": "T0824b_Figur"
+      },
+      {
+        "Nr": "FG-09",
+        "Name": "Am Platz oder vorwärts",
+        "State": "umgesetzt",
+        "Test": "T0824b_Figur"
+      },
+      {
+        "Nr": "FG-10",
+        "Name": "BVH- und GLB-Bewegungen übertragen",
+        "State": "umgesetzt",
+        "Test": "T0824b_Figur, T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "FG-11",
+        "Name": "In Schlüsselbilder umwandeln, Original bleibt",
+        "State": "umgesetzt",
+        "Test": "T0824b_Figur, T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "FG-12",
+        "Name": "Ausgabe GLB, Blender, Unreal, Godot mit Lizenz; Mixamo-Figuren gesperrt",
+        "State": "umgesetzt",
+        "Test": "T0824b_Figur, T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "FG-13",
+        "Name": "Bild im Fotostudio über Blender",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "FG-14",
+        "Name": "KI legt eine Bewegung an (Vorschau, Ja, Rückgängig)",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-CHARACTER-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Bewegung hinzufügen (Bewegung)",
+      "An den Ablauf hängen (Bewegung)",
+      "In Schlüsselbilder umwandeln (Bewegung)",
+      "Bewegung löschen (Bewegung)",
+      "Eigene Haltung beginnen (Haltung)",
+      "Ins Gleichgewicht bringen (Haltung)",
+      "Schlüsselbild setzen (Haltung)",
+      "Schlüsselbild löschen (Haltung)",
+      "Figur einlesen … (Einlesen)",
+      "Bewegung einlesen … (Einlesen)",
+      "Bild rechnen (Bild)",
+      "Berechnung abbrechen (Bild)",
+      "Figur (Ansicht)",
+      "Haltung (Ansicht)",
+      "Bewegung (Ansicht)",
+      "Bild (Ansicht)",
+      "GLB mit Bewegungen (Exportieren)",
+      "Für Unreal (Exportieren)",
+      "Für Godot 4 (Exportieren)",
+      "Für Blender (.blend) (Exportieren)",
+      "Bild aus Blender (PNG) (Exportieren)"
+    ],
+    "Formats": [
+      ".blend",
+      ".glb",
+      ".png",
+      ".tdoc",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/figuren-cascadeur.md",
+    "ReaSummary": "Vorbild-Analyse Figuren & Animation: Cascadeur, Mixamo, Rigify (Clean-Room)",
+    "Ui": [
+      "Bildansicht",
+      "Drehbare Figur mit Griffen, Zeitleiste mit Winkelkurven, Bewegungsliste mit Messung und Blender-Bild (wie Cascadeur)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Figuren & Animation"
+    ],
+    "Tests": [
+      "T-0824b Figuren KI: Bewegung erst als Vorschau, „Ja, behalten“ = ein Rückgängig-Schritt; Herkunft bleibt unsichtbar; Vorhandenes ist geschützt",
+      "T-0824b Figuren: BVH und GLB einlesen überträgt, FBX geht über assimp (Ersatz); kaputte Dateien, Mixamo-Ausgabe und fehlende Figur ändern nichts und sagen warum",
+      "T-0824b Figuren: KI-Sperre und Claude-Brücke – Figur und Bewegung liest nur die Person ein; danach wirkt es",
+      "T-0824b Figuren: Knopfleiste aus → Menü „Bewegung hinzufügen“, „Bild rechnen“ (Blender-Ersatz) → Bild; Sitzen bringt den Stuhl mit",
+      "T-0824b Figuren: erster Schritt → Tempo, Ablauf, Schlüsselbilder, Gelenk, Gleichgewicht, Kurve → GLB, Unreal, Godot, Blender (Ersatz); ungültige Werte ändern nichts",
+      "T-0824b GLB-Bilder: viele große Bilder werden vor dem Entpacken gezählt und abgelehnt",
+      "T-0824b KI-Sicht: Namen und Kennungen aus fremden Dateien bleiben in allen drei Studios weg, auch nach „Umwandeln“; Rohdaten gehen nicht an Claude"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824b/logs/endlauf.txt; Lauf: 7 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.141 (Stand 2b4152d)",
+    "Shell": true,
+    "WarmMs": 27,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "material-programm",
+    "Name": "Materialien & Texturen",
+    "Studio": "STUDIO-MATERIAL-01",
+    "StudioName": "Materialien & Texturen",
+    "Area": "3D & Spiele",
+    "Type": [
+      "Bildansicht",
+      "Schichten mit Kugelvorschau, Foto mit vier Ecken, Kartenübersicht mit Prüfung und Blender-Bild (wie Substance Designer)"
+    ],
+    "Functions": [
+      {
+        "Nr": "MT-01",
+        "Name": "Schichten aus prozeduralen Materialien, sortieren, mischen, ausblenden",
+        "State": "umgesetzt",
+        "Test": "T0824b_Material, T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "MT-02",
+        "Name": "Nahtlose Kachel mit echtem Maß in Zentimetern",
+        "State": "umgesetzt",
+        "Test": "T0824b_Material"
+      },
+      {
+        "Nr": "MT-03",
+        "Name": "Farbe, Normalen, Rauheit, Metall, Höhe, Schattierung",
+        "State": "umgesetzt",
+        "Test": "T0824b_Material"
+      },
+      {
+        "Nr": "MT-04",
+        "Name": "Normalen für OpenGL und DirectX",
+        "State": "umgesetzt",
+        "Test": "T0824b_Material"
+      },
+      {
+        "Nr": "MT-05",
+        "Name": "Prüfung mit verständlichem Ergebnis",
+        "State": "umgesetzt",
+        "Test": "T0824b_Material"
+      },
+      {
+        "Nr": "MT-06",
+        "Name": "Foto: entzerren, Licht angleichen, nahtlos, geschätzte Werte",
+        "State": "umgesetzt",
+        "Test": "T0824b_Material, T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "MT-07",
+        "Name": "Kartensatz einlesen",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "MT-08",
+        "Name": "Vorschau auf Kugel, Platte und 3 × 3 Kacheln",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "MT-09",
+        "Name": "Fotoreal über Blender: Wand, Boden, Kugel, Platte, eigenes Modell",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "MT-10",
+        "Name": "Ausgabe PNG-Satz, GLB, Blender, Unreal (ORM), Godot",
+        "State": "umgesetzt",
+        "Test": "T0824b_Material, T0824bDreiD_Ui"
+      },
+      {
+        "Nr": "MT-11",
+        "Name": "KI legt eine Schicht an (Vorschau, Ja, Rückgängig)",
+        "State": "umgesetzt",
+        "Test": "T0824bDreiD_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-MATERIAL-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Schicht hinzufügen (Schicht)",
+      "Schicht kopieren (Schicht)",
+      "Schicht nach oben (Schicht)",
+      "Schicht nach unten (Schicht)",
+      "Schicht löschen (Schicht)",
+      "Andere Variante (Schicht)",
+      "Foto einlesen … (Einlesen)",
+      "Karten einlesen … (Einlesen)",
+      "Modell einlesen … (Einlesen)",
+      "Fotoreal rechnen (Fotoreal)",
+      "Berechnung abbrechen (Fotoreal)",
+      "Schichten (Ansicht)",
+      "Foto (Ansicht)",
+      "Karten (Ansicht)",
+      "Fotoreal (Ansicht)",
+      "Alle Karten (PNG im ZIP) (Exportieren)",
+      "GLB mit Material (Exportieren)",
+      "Für Unreal (ORM, DirectX) (Exportieren)",
+      "Für Godot 4 (Exportieren)",
+      "Für Blender (.blend) (Exportieren)",
+      "Fotoreales Bild (PNG) (Exportieren)"
+    ],
+    "Formats": [
+      ".blend",
+      ".glb",
+      ".png",
+      ".tdoc",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/materialien-substance.md",
+    "ReaSummary": "Vorbild-Analyse Materialien & Texturen: Substance 3D, Material Maker, Materialize (Clean-Room)",
+    "Ui": [
+      "Bildansicht",
+      "Schichten mit Kugelvorschau, Foto mit vier Ecken, Kartenübersicht mit Prüfung und Blender-Bild (wie Substance Designer)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Materialien & Texturen"
+    ],
+    "Tests": [
+      "T-0824b Blender: Fehler und Abbruch setzen den Lauf zurück, es bleibt kein Bild; ohne Blender steht genau ein nächster Schritt da",
+      "T-0824b Materialien KI: Schicht erst als Vorschau, „Ja, behalten“ = ein Rückgängig-Schritt; Herkunft bleibt unsichtbar; Vorhandenes ist geschützt",
+      "T-0824b Materialien: Foto einlesen lässt Schichten stehen, Ecken per Feld, unmögliche Ecken und kaputte, riesige oder falsche Dateien ändern nichts",
+      "T-0824b Materialien: KI-Sperre und Claude-Brücke – Foto, Karten und Modell liest nur die Person ein; danach wirkt es",
+      "T-0824b Materialien: Knopfleiste aus → Menü „Schicht hinzufügen“, „Fotoreal rechnen“ (Blender-Ersatz) → Bild",
+      "T-0824b Materialien: erster Schritt → Farbe, Maß, Schmutz → ungültige Eingabe ändert nichts → PNG, GLB, Unreal, Godot, Blender (Ersatz) → Kartensatz wieder einlesen"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824b/logs/endlauf.txt; Lauf: 6 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.141 (Stand 2b4152d)",
+    "Shell": true,
+    "WarmMs": 13,
+    "WindowsOnly": []
+  },
+  {
     "Id": "cnc",
     "Name": "CNC-Werkstatt",
     "Studio": "SPEC-14",

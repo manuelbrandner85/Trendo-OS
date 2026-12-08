@@ -165,6 +165,10 @@ PROMPTS = {
     # T-0824a (Spiele)
     'STUDIO-PIXELGAME-01': 'a small handmade figure built from square colored wooden cubes like a pixel art adventurer, standing firmly on a dark walnut desk next to a simple unbranded black game controller and a tray of colored wooden cubes, warm lamp light, no text, no logos, no people',
     'STUDIO-MODS-01': 'a simple unpainted wooden toy race car standing on its four wheels on a dark walnut workbench, beside it a shallow felt lined tray with neatly sorted spare wheels, a blue wooden roof part and a red wooden spoiler lying flat, small brass screwdriver lying on the bench, warm workshop lamp light, plain surfaces, no text, no labels, no logos, no bottles, no people',
+    # T-0824b (3D & Spiele)
+    'STUDIO-MATERIAL-01': 'a row of real material sample tiles lying flat on a dark walnut table: rough red brick, oak wood, brushed steel, grey linen fabric and white plaster, raking warm lamp light showing the surface relief, close view, no text, no logos, no people',
+    'STUDIO-CHARACTER-01': 'a jointed wooden artist mannequin figure standing firmly with both feet on a dark desk in a calm walking pose, a blurred dark animation studio behind, warm golden desk lamp light, no text, no logos, no people',
+    'STUDIO-ARCHTOUR-01': 'a bright modern living room seen from the open doorway at eye level, oak floor, linen sofa standing on the floor, large window with low evening sun casting long warm light across the floor, calm interior photograph, no text, no logos, no people',
 }
 
 def req(path, data=None, timeout=30):

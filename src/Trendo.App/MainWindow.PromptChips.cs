@@ -90,6 +90,9 @@ public partial class MainWindow
         ["STUDIO-RENOVATE-01"] = ["Leg ein Wohnzimmer 5 × 4 m an, streichen und Boden verlegen", "Leg ein Bad 2,6 × 2 m mit Fliesen an", "Leg ein Schlafzimmer 4 × 3,5 m an, tapezieren"], // T-0823c
         ["STUDIO-PIXELGAME-01"] = ["Wenn der Spieler die Münze berührt, gibt es 50 Punkte", "Neue Regel: Nach 60 Sekunden ist das Spiel verloren", "Neue Regel: Bei 300 Punkten ist das Spiel gewonnen"], // T-0824a
         ["STUDIO-MODS-01"] = ["Gib der Spielfigur im Mod 5 Leben statt bisher", "Setz im Mod die Sprunghöhe der Spielfigur auf 70", "Setz im Mod das Tempo der Spielfigur auf 120"], // T-0824a
+        ["STUDIO-MATERIAL-01"] = ["Füg Rost hinzu", "Leg für eine alte Mauer eine Schicht aus roten Ziegeln an", "Füg dunklen Schmutz in den Vertiefungen hinzu"], // T-0824b
+        ["STUDIO-CHARACTER-01"] = ["Füg Gehen hinzu", "Lass die Figur mit 4 m/s laufen", "Füg Hinsetzen auf einen Stuhl hinzu"], // T-0824b
+        ["STUDIO-ARCHTOUR-01"] = ["Füg einen Kamerapunkt im Wohnzimmer hinzu", "Zeig mir die Küche als Kamerapunkt", "Füg einen Kamerapunkt im Flur hinzu"], // T-0824b
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

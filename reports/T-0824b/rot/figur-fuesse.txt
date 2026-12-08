@@ -1,0 +1,10 @@
+# Rot-Nachweis: Beim Hinsetzen fehlt die Rückwärtskinematik der Beine
+Absichtlich eingebauter Fehler in src/Trendo.Core/DreiD/Bewegung.cs:
+  vorher: foreach (var o in new[] { 0, 8 }) { Setze(p, Rolle.OberarmL + o, 4 + 26 * f + 14 * vor, 7 + 3 * f, 4 - 12 * f); Setze(p, Rolle.UnterarmL + o, 14 + 46 * f); } Beine(s, p, a, b);
+  Fehler: foreach (var o in new[] { 0, 8 }) { Setze(p, Rolle.OberarmL + o, 4 + 26 * f + 14 * vor, 7 + 3 * f, 4 - 12 * f); Setze(p, Rolle.UnterarmL + o, 14 + 46 * f); }
+
+  Fehler Figur: Bewegungen – Füße rutschen nicht, Schleife ohne Sprung, nichts sinkt in den Boden, Gelenke bleiben in ihren Grenzen(art: "sitzen", wert: 0,46000000000000002) [36 ms]
+   Rutschen 933,9 mm
+Fehler!      : Fehler:     1, erfolgreich:    26, übersprungen:     0, gesamt:    27, Dauer: 2 s - Trendo.Core.Tests.dll (net10.0)
+
+Danach zurückgesetzt.

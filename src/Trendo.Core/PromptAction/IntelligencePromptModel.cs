@@ -65,6 +65,9 @@ public static class PromptActions
             new GartenBedarfAdapter(), new RenovierenFarbeAdapter(), // T-0823c
             new PixelSpielAdapter(), // T-0824a
             new ModSpielAdapter(), // T-0824a
+            new MaterialKartenAdapter(), // T-0824b
+            new FigurBewegungAdapter(), // T-0824b
+            new RundgangHtmlAdapter(), // T-0824b
             ..SystemActions.Create()
         ];
 }

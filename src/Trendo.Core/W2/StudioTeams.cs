@@ -419,6 +419,15 @@ public static class StudioTeams
         T("STUDIO-MODS-01", "Mod-Team", // T-0824a
             R("mods-bauer", "Modderin", "ändert Werte und Figuren im Mod", "ein Wert je Auftrag, das Original bleibt", true),
             R("mods-pruefer", "Prüfer", "erklärt Reihenfolge, Abhängigkeiten und Überschneidungen", "spricht nur über Mods in dieser Werkbank")),
+        T("STUDIO-MATERIAL-01", "Material-Team", // T-0824b
+            R("mat-kuenstler", "Material-Künstlerin", "legt passende Schichten an", "nur Arten aus der Liste, Vorhandenes bleibt", true),
+            R("mat-pruefer", "Karten-Prüfer", "erklärt Naht, Farbbereich, Rauheit und Metall", "Werte aus der Prüfung, Fotokarten gelten als geschätzt")),
+        T("STUDIO-CHARACTER-01", "Animations-Team", // T-0824b
+            R("fig-animation", "Animatorin", "legt passende Bewegungen an", "nur Arten und Werte aus der Liste, Vorhandenes bleibt", true),
+            R("fig-pruefer", "Bewegungs-Prüfer", "erklärt Fußrutschen, Gleichgewicht und Gelenkgrenzen", "Werte aus der Messung")),
+        T("STUDIO-ARCHTOUR-01", "Rundgang-Team", // T-0824b
+            R("rg-kamera", "Kamerafrau", "wählt Räume für Kamerapunkte", "nur Räume aus dem Grundriss, Vorhandenes bleibt", true),
+            R("rg-licht", "Licht-Beraterin", "erklärt Sonnenstand und Lampen", "Werte aus der Statuszeile")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

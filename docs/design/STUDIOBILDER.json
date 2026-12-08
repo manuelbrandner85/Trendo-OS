@@ -1140,5 +1140,32 @@
     "erzeugt": "2026-12-08",
     "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
     "sha256": "52826a6881d0de605b24a1fec52565f4865f1bb0535eb32040c31554475b3636"
+  },
+  "STUDIO-MATERIAL-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-MATERIAL-01.jpg",
+    "seed": 20261102,
+    "prompt": "a row of real material sample tiles lying flat on a dark walnut table: rough red brick, oak wood, brushed steel, grey linen fabric and white plaster, raking warm lamp light showing the surface relief, close view, no text, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "9216c78db3d1f407fe7122aa9f13eb41539cef4018fda94d78d820802225bdb3"
+  },
+  "STUDIO-CHARACTER-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-CHARACTER-01.jpg",
+    "seed": 20261103,
+    "prompt": "a jointed wooden artist mannequin figure standing firmly with both feet on a dark desk in a calm walking pose, a blurred dark animation studio behind, warm golden desk lamp light, no text, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "15eec6d650923358c3f96bed254550a8bde99ee0ba7f004e4ab8c8b843adfafe"
+  },
+  "STUDIO-ARCHTOUR-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-ARCHTOUR-01.jpg",
+    "seed": 20261104,
+    "prompt": "a bright modern living room seen from the open doorway at eye level, oak floor, linen sofa standing on the floor, large window with low evening sun casting long warm light across the floor, calm interior photograph, no text, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "6b83044cf6dd7f5845c39ef1ce957ffcced3b5ec24e5b9a03abad7543d08e70e"
   }
 }

@@ -114,6 +114,9 @@ public partial class MainWindow
                 Grid { Name: "ga-work" } => "Maßstäblicher Gartenplan zum Ziehen mit Pflanzenliste, Fruchtfolge und Aufgaben (wie GrowVeg)", StackPanel { Name: "re-work" } => "Raumblatt mit Rechenweg, Verlegeplan, Einkaufsliste und Ablauf (wie ein Handwerker-Aufmaß)", // T-0823c
                 Grid { Name: "pg-work" } => "Sprite-Zeichner mit Ebenen, Kachelkarte, Wenn-Dann-Regeln und Spielfläche (wie GB Studio und Aseprite)", // T-0824a
                 Grid { Name: "mo-work" } => "Mod-Liste mit Ladereihenfolge, Vergleich mit dem Original und Testspiel (wie Mod Organizer und Vortex)", // T-0824a
+                Grid { Name: "mt-work" } => "Schichten mit Kugelvorschau, Foto mit vier Ecken, Kartenübersicht mit Prüfung und Blender-Bild (wie Substance Designer)", // T-0824b
+                Grid { Name: "fg-work" } => "Drehbare Figur mit Griffen, Zeitleiste mit Winkelkurven, Bewegungsliste mit Messung und Blender-Bild (wie Cascadeur)", // T-0824b
+                Grid { Name: "rg-work" } => "Ich-Ansicht mit Kollision und Türen, Grundrisskarte mit Kamerapunkten, Sonnenstand nach Ort und Zeit, Bild und Video aus Blender (wie Twinmotion und Enscape)", // T-0824b
                 _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))

@@ -1767,6 +1767,48 @@ public static class StudioKnowledgeBase
             ["Nur eigene Spiele aus Trendo", "Pakete enthalten nur Daten und Bilder, nie Programme", "Fremde Pakete kommen ausgeschaltet an", "Trendo lädt nichts hoch"],
             ["STUDIO-PIXELGAME-01", "CORE-06"],
             true),
+        ["STUDIO-MATERIAL-01"] = new("STUDIO-MATERIAL-01", // T-0824b
+            "Eigene Materialien wie in Substance Designer und Material Maker: Schichten aus Ziegeln, Holz, Putz, Stoff, Metall, Schmutz, Flecken, Abrieb und Rost, nahtlos mit echtem Maß; oder aus einem eigenen Foto mit Entzerren und Lichtausgleich (Karten geschätzt); Farbe, Normalen, Rauheit, Metall, Höhe und Verdeckung mit Prüfung; Vorschau auf Kugel, Platte und eigenem Modell; fotoreal mit Blender.",
+            [
+                T("schicht", "Schicht anlegen", "Die KI legt genau eine Schicht an", "Füg eine Schicht hinzu: ", ["schicht", "material", "textur", "rost", "ziegel", "holz", "schmutz"], "Schicht"),
+                T("karten", "Materialkarten", "Nahtlose Karten als ZIP ohne Studio", "Mach Materialkarten: ", ["karten", "pbr", "texturkarten"]),
+            ],
+            [],
+            ["Foto", "Kartensatz (Ordner)", "Modell (GLB, OBJ, STL)"],
+            ["Karten (PNG im ZIP)", "GLB", "Unreal (ORM, DirectX)", "Godot 4", "Blender", "Fotoreales Bild"],
+            [".tdoc", ".zip", ".glb", ".blend", ".png"],
+            ["Grundschicht anlegen → Maße und Farben anpassen → Schmutz oder Abrieb darüber → Karten prüfen → fotoreal rechnen → für Blender, Unreal oder Godot ausgeben"],
+            ["Karten aus Fotos sind geschätzt", "Eingebaute Vorschau ist eine Näherung, fotoreal rechnet Blender", "Herkunft und Lizenz eigener Bilder trägt die Person ein"],
+            ["STUDIO-12", "STUDIO-11"],
+            true),
+        ["STUDIO-CHARACTER-01"] = new("STUDIO-CHARACTER-01", // T-0824b
+            "Figuren mit Skelett wie in Cascadeur und Mixamo: GLB laden (FBX und DAE über assimp), Skelett erkennen und prüfen, Hände und Füße ziehen mit Gelenkgrenzen und Schwerpunkt, Zeitleiste mit Schlüsselbildern und Kurven; Stehen, Gehen, Laufen, Sitzen und Springen gerechnet für die Maße der Figur; BVH und GLB-Bewegungen übertragen, überblenden, am Platz oder mit Vorwärtsweg; Ausgabe für Blender, Unreal und Godot.",
+            [
+                T("bewegung", "Bewegung anlegen", "Die KI legt genau eine Bewegung an", "Füg eine Bewegung hinzu: ", ["bewegung", "gehen", "laufen", "sitzen", "springen", "stehen"], "Bewegung"),
+                T("figur", "Figur mit Bewegung", "Beispielfigur als GLB ohne Studio", "Mach eine Figur mit Bewegung: ", ["figur", "charakter", "animation"]),
+            ],
+            [],
+            ["Figur (GLB, FBX, DAE)", "Bewegung (BVH, GLB, FBX)"],
+            ["GLB mit Bewegungen", "Unreal", "Godot 4", "Blender", "Bild aus Blender"],
+            [".tdoc", ".glb", ".zip", ".blend", ".png"],
+            ["Figur laden und prüfen → Bewegung hinzufügen → Messung ansehen → Haltung anpassen → Ablauf mit Übergängen → für Blender, Unreal oder Godot ausgeben"],
+            ["Braucht ein vorhandenes menschliches Skelett, kein automatisches Rigging", "Keine Gesichter, kein Stoff, keine Haare", "Mixamo-Figuren nur im fertigen Spiel über „Spiele bauen“"],
+            ["STUDIO-11", "STUDIO-12"],
+            true),
+        ["STUDIO-ARCHTOUR-01"] = new("STUDIO-ARCHTOUR-01", // T-0824b
+            "Rundgang wie in Twinmotion, Enscape und Sweet Home 3D: Grundriss aus „Wohnung planen“ als Kopie mit Geschossen, Türen, Fenstern, Treppen und Möbeln; in Augenhöhe gehen mit Tastatur und Maus, Wände und Möbel halten auf, Türen gehen auf; Sonnenstand nach Datum, Uhrzeit, Ort und Nordrichtung, Lampen, Böden und Wandfarben; Kamerapunkte und Kamerafahrt durch Türen und über Treppen; Bild und Video aus Blender, Vorschau-Video ohne Blender, Rundgang als eine HTML-Datei ohne Internet, GLB.",
+            [
+                T("kamerapunkt", "Kamerapunkt anlegen", "Die KI fügt genau einen Kamerapunkt an", "Füg einen Kamerapunkt hinzu in: ", ["kamerapunkt", "kamera", "ansicht", "raum"], "Kamerapunkt"),
+                T("rundgang", "Rundgang für den Browser", "Beispiel als HTML ohne Studio", "Mach einen Rundgang: ", ["rundgang", "besichtigung", "browser"]),
+            ],
+            [],
+            ["Grundriss aus „Wohnung planen“ (.tdoc)"],
+            ["Rundgang (HTML)", "Bilder", "Video", "3D-Modell (GLB)"],
+            [".tdoc", ".html", ".png", ".zip", ".glb", ".mp4"],
+            ["Grundriss übernehmen → durchgehen → Uhrzeit, Ort und Räume einstellen → Kamerapunkte merken → Fahrt ansehen → Bild, Video oder Browser-Rundgang ausgeben"],
+            ["Dachschrägen als gerade Decke", "Vorschau und Browser-Rundgang mit vereinfachtem Licht", "Keine VR-Brille", "Umgebung nur Garten mit Hecke"],
+            ["SPEC-01", "STUDIO-11"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

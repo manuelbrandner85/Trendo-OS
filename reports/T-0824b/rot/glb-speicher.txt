@@ -1,0 +1,10 @@
+# Rot-Nachweis: GLB ohne Speichergrenze
+Absichtlich eingebaute Fehler in src/Trendo.Core/DreiD/GlbDatei.cs: Belegen() lehnt nichts ab, Zahlenreihen ohne bufferView liefern Nullen.
+Die Testdateien sind 64 KB groß, die Grenze im Test ist 1 MB. Der Speicher des PCs wird nicht gefüllt.
+
+  Fehler GLB: viele Verweise auf dieselben Daten belegen den Speicher nur einmal, jede neue Kopie zählt vorher gegen die Grenze [60 ms]
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.IO.InvalidDataException)
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 60 ms - Trendo.Core.Tests.dll (net10.0)
+
+Danach zurückgesetzt.

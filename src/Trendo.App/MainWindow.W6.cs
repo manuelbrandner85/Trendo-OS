@@ -81,6 +81,9 @@ public partial class MainWindow
         InitGarten(); InitRenovieren(); // T-0823c: Technik – Garten planen, Renovieren & Material
         InitPixelspiel(); // T-0824a: 3D & Spiele – Pixel-Spiele
         InitMods(); // T-0824a: 3D & Spiele – Mods für eigene Spiele
+        InitMaterialien(); // T-0824b: 3D & Spiele – Materialien & Texturen
+        InitFiguren(); // T-0824b: 3D & Spiele – Figuren & Animation
+        InitRundgang(); // T-0824b: 3D & Spiele – Architektur-Rundgang
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>
