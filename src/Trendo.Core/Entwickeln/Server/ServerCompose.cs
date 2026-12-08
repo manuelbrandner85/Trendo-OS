@@ -62,11 +62,12 @@ public static partial class ServerCompose
     // ---------------- Schreiben ----------------
 
     static void Anhaengen(YamlMappingNode m, string rest) { if (rest.Length > 0 && Knoten(rest) is YamlMappingNode r) foreach (var (k, v) in r.Children) if (!m.Children.ContainsKey(k)) m.Add(k, v); }
-    public static string Schreiben(SvBuch b) { if (ServerPlan.Problem(b) is { } p) throw new InvalidOperationException(p); if (b.Dienste.Count == 0) throw new InvalidOperationException("Es gibt noch keinen Dienst."); return Roh(Baum(b)) + "\n"; }
+    /// <param name="projekt">Wirksamer Projektname im Projektordner (<see cref="ServerPlan.Wirksam"/>). Ohne Angabe steht der Name aus dem Plan in der Datei.</param>
+    public static string Schreiben(SvBuch b, string? projekt = null) { if (ServerPlan.Problem(b) is { } p) throw new InvalidOperationException(p); if (b.Dienste.Count == 0) throw new InvalidOperationException("Es gibt noch keinen Dienst."); return Roh(Baum(b, projekt)) + "\n"; }
     /// <summary>Genau dieser Baum wird zur Datei. Auch die Prüfung liest ihn.</summary>
-    static YamlMappingNode Baum(SvBuch b)
+    static YamlMappingNode Baum(SvBuch b, string? projekt = null)
     {
-        var w = new YamlMappingNode { { Z("name"), S(b.Projekt) } }; var dienste = new YamlMappingNode();
+        var w = new YamlMappingNode { { Z("name"), S(projekt ?? b.Projekt) } }; var dienste = new YamlMappingNode();
         foreach (var d in b.Dienste)
         {
             var m = new YamlMappingNode(); if (d.Abbild.Length > 0) m.Add(Z("image"), S(d.Abbild)); if (d.BauRoh.Length > 0) m.Add(Z("build"), Knoten(d.BauRoh)); else if (d.Kontext.Length > 0) m.Add(Z("build"), d.Dockerdatei.Length == 0 ? S(d.Kontext) : new YamlMappingNode { { Z("context"), S(d.Kontext) }, { Z("dockerfile"), S(d.Dockerdatei) } });

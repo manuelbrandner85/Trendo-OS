@@ -1,0 +1,145 @@
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.10]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [\"./a/../../…/"]", oben: "", pfad: "./a/../../b") [FAIL]
+[xUnit.net 00:00:01.11]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: ['..\\b:/x']", oben: "", pfad: "..\\b") [FAIL]
+[xUnit.net 00:00:01.11]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [{type: bind, source: /srv/b, target: /x}"···, oben: "", pfad: "/srv/b") [FAIL]
+[xUnit.net 00:00:01.11]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "build: ../nebenan", oben: "", pfad: "../nebenan") [FAIL]
+[xUnit.net 00:00:01.12]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "secrets: [s]", oben: "secrets: {s: {file: /srv/s.txt}}\n", pfad: "/srv/s.txt") [FAIL]
+[xUnit.net 00:00:01.12]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [\"~/Bilde…/"]", oben: "", pfad: "~/Bilder") [FAIL]
+[xUnit.net 00:00:01.12]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "env_file: [./gut.env, ../a.env]", oben: "", pfad: "../a.env") [FAIL]
+[xUnit.net 00:00:01.12]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [\"${ORT}:/x\"]", oben: "", pfad: "${ORT}") [FAIL]
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [\"./a/../../…/"]", oben: "", pfad: "./a/../../b") [73 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: ['..\\b:/x']", oben: "", pfad: "..\\b") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [{type: bind, source: /srv/b, target: /x}"···, oben: "", pfad: "/srv/b") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "build: ../nebenan", oben: "", pfad: "../nebenan") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "secrets: [s]", oben: "secrets: {s: {file: /srv/s.txt}}\n", pfad: "/srv/s.txt") [2 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = weitere-datei, Schwer = False, Dienst = , Text = „s“ liest die Datei /srv/s.txt von diesem Rechner., Rat = Sieh nach, ob der Dienst sie wirklich braucht., Behebung =  }, SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder P
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [\"~/Bilde…/"]", oben: "", pfad: "~/Bilder") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "env_file: [./gut.env, ../a.env]", oben: "", pfad: "../a.env") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = weitere-datei, Schwer = False, Dienst = a, Text = Der Dienst liest Werte aus einer weiteren Datei (env_file)., Rat = Sieh nach, was darin steht., Behebung =  }, SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor.
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [\"${ORT}:/x\"]", oben: "", pfad: "${ORT}") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+[xUnit.net 00:00:01.14]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "build: http…/x.git", oben: "", pfad: "http…/x.git") [FAIL]
+[xUnit.net 00:00:01.14]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "configs: [s]", oben: "configs: {s: {file: ../s.txt}}\n", pfad: "../s.txt") [FAIL]
+[xUnit.net 00:00:01.14]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [{type: bind, source: ../b, target: /x, r"···, oben: "", pfad: "../b") [FAIL]
+[xUnit.net 00:00:01.14]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [\"/srv/bilde…/"]", oben: "", pfad: "/srv/bilder") [FAIL]
+[xUnit.net 00:00:01.14]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "env_file: /srv/a.env", oben: "", pfad: "/srv/a.env") [FAIL]
+[xUnit.net 00:00:01.14]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [\"${ORT:-./a}:/x\"]", oben: "", pfad: "${ORT}") [FAIL]
+[xUnit.net 00:00:01.14]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: ['…/x']", oben: "", pfad: "D:\\Fotos") [FAIL]
+[xUnit.net 00:00:01.14]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "build: {context: ., dockerfile: ../Dockerfile}", oben: "", pfad: "../Dockerfile") [FAIL]
+[xUnit.net 00:00:01.14]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [\"../../gehei…/"]", oben: "", pfad: "../../geheim") [FAIL]
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "build: http…/x.git", oben: "", pfad: "http…/x.git") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "configs: [s]", oben: "configs: {s: {file: ../s.txt}}\n", pfad: "../s.txt") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = weitere-datei, Schwer = False, Dienst = , Text = „s“ liest die Datei ../s.txt von diesem Rechner., Rat = Sieh nach, ob der Dienst sie wirklich braucht., Behebung =  }, SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Pro
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [{type: bind, source: ../b, target: /x, r"···, oben: "", pfad: "../b") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [\"/srv/bilde…/"]", oben: "", pfad: "/srv/bilder") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "env_file: /srv/a.env", oben: "", pfad: "/srv/a.env") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = weitere-datei, Schwer = False, Dienst = a, Text = Der Dienst liest Werte aus einer weiteren Datei (env_file)., Rat = Sieh nach, was darin steht., Behebung =  }, SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor.
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [\"${ORT:-./a}:/x\"]", oben: "", pfad: "${ORT}") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: ['…/x']", oben: "", pfad: "D:\\Fotos") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "build: {context: ., dockerfile: ../Dockerfile}", oben: "", pfad: "../Dockerfile") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: [\"../../gehei…/"]", oben: "", pfad: "../../geheim") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+[xUnit.net 00:00:01.15]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "build: {context: ., additional_contexts: {b: /srv/"···, oben: "", pfad: "/srv/b") [FAIL]
+[xUnit.net 00:00:01.15]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "env_file: [{path: ~/a.env, required: false}]", oben: "", pfad: "~/a.env") [FAIL]
+[xUnit.net 00:00:01.15]     T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: ['\\\\nas\\fotos:/x']", oben: "", pfad: "\\\\nas\\fotos") [FAIL]
+[xUnit.net 00:00:01.35]     T-0825k S2: „Daten löschen“ nimmt Speicher mit eigenem Namen nie mit und rührt Container aus einem anderen Ordner nicht an (Ersatz für Docker) [FAIL]
+[xUnit.net 00:00:01.35]     T-0825k S2: Speicher mit eigenem Namen oder von außerhalb stehen als Fund in der Prüfung [FAIL]
+[xUnit.net 00:00:01.35]     T-0825k S4: Rechte und Nutzerwechsel in post_start und pre_stop werden gefunden(dienst: "post_start: [{command: ./a.sh, user: root}]", id: "root") [FAIL]
+[xUnit.net 00:00:01.35]     T-0825k S4: Rechte und Nutzerwechsel in post_start und pre_stop werden gefunden(dienst: "post_start: [{command: ./a.sh, privileged: true}]", id: "privilegiert") [FAIL]
+[xUnit.net 00:00:01.35]     T-0825k S4: Rechte und Nutzerwechsel in post_start und pre_stop werden gefunden(dienst: "pre_stop: [{command: ./a.sh, user: \"${WER}\"}]", id: "root") [FAIL]
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "build: {context: ., additional_contexts: {b: /srv/"···, oben: "", pfad: "/srv/b") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "env_file: [{path: ~/a.env, required: false}]", oben: "", pfad: "~/a.env") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = weitere-datei, Schwer = False, Dienst = a, Text = Der Dienst liest Werte aus einer weiteren Datei (env_file)., Rat = Sieh nach, was darin steht., Behebung =  }, SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor.
+  Fehler T-0825k S3: Jeder Ordner und jede Datei außerhalb des Projektordners ist ein wichtiger Fund(dienst: "volumes: ['\\\\nas\\fotos:/x']", oben: "", pfad: "\\\\nas\\fotos") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S2: „Daten löschen“ nimmt Speicher mit eigenem Namen nie mit und rührt Container aus einem anderen Ordner nicht an (Ersatz für Docker) [216 ms]
+  Fehlermeldung:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+--- End of stack trace from previous location ---
+  Fehler T-0825k S2: Speicher mit eigenem Namen oder von außerhalb stehen als Fund in der Prüfung [3 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   0
+  Fehler T-0825k S4: Rechte und Nutzerwechsel in post_start und pre_stop werden gefunden(dienst: "post_start: [{command: ./a.sh, user: root}]", id: "root") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S4: Rechte und Nutzerwechsel in post_start und pre_stop werden gefunden(dienst: "post_start: [{command: ./a.sh, privileged: true}]", id: "privilegiert") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S4: Rechte und Nutzerwechsel in post_start und pre_stop werden gefunden(dienst: "pre_stop: [{command: ./a.sh, user: \"${WER}\"}]", id: "root") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+[xUnit.net 00:00:01.35]     T-0825k S4: Rechte und Nutzerwechsel in post_start und pre_stop werden gefunden(dienst: "pre_stop: [{command: ./a.sh, user: \"0:0\"}]", id: "root") [FAIL]
+[xUnit.net 00:00:01.36]     T-0825k S4: Rechte und Nutzerwechsel in post_start und pre_stop werden gefunden(dienst: "pre_stop: [{command: ./a.sh, privileged: true}]", id: "privilegiert") [FAIL]
+[xUnit.net 00:00:01.36]     T-0825k S3: Lesen und Schreiben werden unterschieden [FAIL]
+  Fehler T-0825k S4: Rechte und Nutzerwechsel in post_start und pre_stop werden gefunden(dienst: "pre_stop: [{command: ./a.sh, user: \"0:0\"}]", id: "root") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S4: Rechte und Nutzerwechsel in post_start und pre_stop werden gefunden(dienst: "pre_stop: [{command: ./a.sh, privileged: true}]", id: "privilegiert") [< 1 ms]
+  Fehlermeldung:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [SvFund { Id = root, Schwer = False, Dienst = a, Text = Der Dienst läuft vermutlich als root., Rat = Trag unter „Nutzer“ eine Nummer ein, wenn das Abbild es erlaubt, zum Beispiel 1000:1000., Behebung =  }, SvFund { Id = grenzen, Schwer = False, Dienst = a, Text = Es fehlt eine Grenze für Speicher oder Prozessor., Rat = Ohne Grenze kann ein Dienst den ganzen PC ausbremsen., Behebung = grenzen }, SvFund { Id = zustand, Schwer = False, Dienst = a, Text = Es gibt keine Zustandsprüfung., 
+  Fehler T-0825k S3: Lesen und Schreiben werden unterschieden [< 1 ms]
+  Fehlermeldung:
+   Auf der Basis gibt es die Liste der Freigaben nicht.
+
+Fehler!      : Fehler:    28, erfolgreich:     2, übersprungen:     0, gesamt:    30, Dauer: 342 ms - Trendo.Core.Tests.dll (net10.0)

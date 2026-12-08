@@ -1,0 +1,33 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0825k S2: Die Löschfrage nennt die echten Namen aus der wirksamen Datei; eine von Hand geänderte Datei hält Start und Löschen an [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "Daten endgültig löschen?Alle gespeicherten Daten d"···
+      Not found: "trendo-ui-edd51b42e4b549bb89ac01ed7f846e_u"
+        tests\Trendo.App.Tests\T0825kServerUiTests.cs(76,0): at Trendo.App.Tests.T0825kServer_Ui.Loeschfrage()
+        --- End of stack trace from previous location ---
+    T-0825k S1: Claude stoppt über die echte Brücke nur, was dieser Plan selbst gestartet hat [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["fremdes-projekt"]
+        tests\Trendo.App.Tests\T0825kServerUiTests.cs(64,0): at Trendo.App.Tests.T0825kServer_Ui.Claude_stoppt()
+        --- End of stack trace from previous location ---
+    T-0825k S3: Die Startfrage nennt jeden eingebundenen Ordner mit Pfad und Schreibrecht; Claude trägt keinen ein und startet so einen Plan nicht [FAIL]
+      /srv/b
+        tests\Trendo.App.Tests\T0825kServerUiTests.cs(89,0): at Trendo.App.Tests.T0825kServer_Ui.Ordner()
+        --- End of stack trace from previous location ---
+    T-0825k S1: Kopie, „Speichern unter“ und fremde Datei bekommen eine eigene Kennung; Verschieben und Wiederöffnen behalten sie [FAIL]
+      Assert.NotEqual() Failure: Strings are equal
+      Expected: Not "f6e8c7f2478976c6"
+      Actual:       "f6e8c7f2478976c6"
+        tests\Trendo.App.Tests\T0825kServerUiTests.cs(48,0): at Trendo.App.Tests.T0825kServer_Ui.Kopie()
+    T-0825k S1: Zwei Pläne mit gleichem Projektnamen sind in Docker getrennt; Löschen im zweiten trifft den ersten nicht, auch nicht nach dem Umbenennen [FAIL]
+      Assert.NotEqual() Failure: Strings are equal
+      Expected: Not "mein-server"
+      Actual:       "mein-server"
+        tests\Trendo.App.Tests\T0825kServerUiTests.cs(36,0): at Trendo.App.Tests.T0825kServer_Ui.Getrennt()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 5, Errors: 0, Failed: 5, Skipped: 0, Not Run: 0, Time: 9,549s

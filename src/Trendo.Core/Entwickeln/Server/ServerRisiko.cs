@@ -6,6 +6,14 @@ namespace Trendo.Core.Entwickeln.Server;
 /// <summary>Was der geschriebene Plan diesem Rechner abverlangt. <see cref="Offen"/>: andere Geräte kommen heran, oder Trendo kann es nicht ausschließen.</summary>
 public sealed record SvRisiko(string Dienst, string Id, bool Offen, bool Schwer, string Text, string Rat);
 
+/// <summary>Was der Plan von außerhalb seines Projektordners bekommt: ein Ordner, eine Datei oder ein fremder Speicher.</summary>
+public sealed record SvFreigabe(string Dienst, string Pfad, bool Schreiben, string Art)
+{
+    public string Text => Art switch { "speicher" => $"{(Dienst.Length > 0 ? Dienst + " benutzt den" : "Der")} Speicher „{Pfad}“, der nicht nur zu diesem Plan gehört", "netz" => $"{Dienst} baut aus dem Internet: {Pfad}", _ => $"{(Dienst.Length > 0 ? Dienst : "Der Plan")} {(Schreiben ? "liest und ändert" : "liest")} {Pfad}" };
+}
+/// <summary>Speicher, wie er in Docker wirklich heißt. <see cref="Eigen"/>: Docker legt ihn nur für diesen Plan an.</summary>
+public sealed record SvSpeicher(string Name, string Wirklich, bool Eigen);
+
 /// <summary>T-0825c Sicherheit: Geprüft wird der Baum, der als compose.yaml bei Docker landet, nicht die Felder der Oberfläche.</summary>
 public static partial class ServerCompose
 {
@@ -56,6 +64,46 @@ public static partial class ServerCompose
         return null;
     }
 
+    /// <summary>Liegt der Weg nachweislich im Projektordner? Platzhalter, ~, Laufwerke, feste Wege und zu viele „..“ gelten als außerhalb.</summary>
+    internal static bool Drinnen(string q)
+    {
+        if (q.Contains('$') || q.Contains(':') || q.Any(char.IsControl)) return false; q = q.Replace('\\', '/'); if (q.StartsWith('/') || q.StartsWith('~')) return false; var tiefe = 0;
+        foreach (var t in q.Split('/')) { if (t.Trim() is "" or ".") continue; if (t.Trim(' ', '.').Length == 0) { if (--tiefe < 0) return false; } else tiefe++; } return true;
+    }
+    static IEnumerable<YamlNode> Alle(YamlNode? n) => n switch { YamlSequenceNode s => s.Children, YamlMappingNode m => m.Children.Values, null => [], _ => Null(n) ? [] : [n] };
+    /// <summary>Alle Ordner, Dateien und Speicher von außerhalb, gelesen aus dem wirksamen YAML. Sie stehen in der Startfrage, und keine KI trägt sie ein.</summary>
+    public static List<SvFreigabe> Freigaben(SvBuch b)
+    {
+        var l = new List<SvFreigabe>(); var w = Baum(b); var fremd = Speicher(b, b.Projekt).Where(s => !s.Eigen).Select(s => s.Name).ToHashSet(); void P(string dienst, string pfad, bool schreiben, string art = "ordner") { if (!Drinnen(pfad)) l.Add(new(dienst, ServerGeheim.OhneVorgabe(pfad), schreiben, art)); }
+        foreach (var (dienst, knoten) in Paare(G(w, "services")))
+        {
+            var m = knoten as YamlMappingNode;
+            foreach (var v in Alle(G(m, "volumes")))
+            {
+                var o = Ordner(v); var vm = v as YamlMappingNode; var rw = vm is null ? !o.Modus.Split(',').Contains("ro") : T(G(vm, "read_only")) != "true"; var q = o.Quelle; if (fremd.Contains(q)) { l.Add(new(dienst, q, rw, "speicher")); continue; }
+                if (vm is not null) { if (T(G(vm, "type")) is "volume" or "tmpfs" or "image" && !q.Contains('$')) continue; P(dienst, T(G(vm, "type")) == "bind" ? q : "/" + q.TrimStart('/'), rw); }
+                else if (q.Length > 0 && !(char.IsAsciiLetterOrDigit(q[0]) && q.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-'))) P(dienst, q[0] is '.' or '/' or '~' or '\\' or '$' || q.Contains(':') ? q : "/" + q, rw);
+            }
+            foreach (var k in new[] { "env_file", "label_file" }) foreach (var v in G(m, k) is YamlMappingNode e ? [e] : Alle(G(m, k))) P(dienst, T(v) ?? T(G(v as YamlMappingNode, "path")) ?? "$?", false, "datei");
+            if (T(G(G(m, "credential_spec") as YamlMappingNode, "file")) is { } cs) P(dienst, "/" + cs, false, "datei");
+            if (G(m, "build") is { } bau && Da(bau))
+            {
+                var bm = bau as YamlMappingNode; var ktx = T(bau) ?? T(G(bm, "context")) ?? "."; void K(string x) { if (x.Contains("://", StringComparison.Ordinal) || x.StartsWith("git@", StringComparison.Ordinal) || x.StartsWith("github.com/", StringComparison.Ordinal)) l.Add(new(dienst, ServerGeheim.OhneVorgabe(x), false, "netz")); else if (!x.StartsWith("service:", StringComparison.Ordinal)) P(dienst, x, false, "bau"); }
+                K(ktx); if (T(G(bm, "dockerfile")) is { } df) P(dienst, Drinnen(ktx) ? ktx.TrimEnd('/', '\\') + "/" + df : df, false, "datei"); if (T(G(bm, "dockerfile")) is { } dz && dz.TrimStart() is ['/' or '\\' or '~', ..]) P(dienst, dz, false, "datei");
+                foreach (var x in G(bm, "additional_contexts") is YamlSequenceNode s ? s.Children.Select(Schluessel).Select(x => x[(x.IndexOf('=') + 1)..]) : Paare(G(bm, "additional_contexts")).Select(x => T(x.Wert) ?? "$?")) if (!x.StartsWith("docker-image://", StringComparison.Ordinal)) K(x);
+                foreach (var k in new[] { "cache_from", "cache_to" }) foreach (var x in Alle(G(bm, k)).Select(Schluessel)) if (x.Contains("local", StringComparison.Ordinal)) l.Add(new(dienst, ServerGeheim.OhneVorgabe(x), k == "cache_to", "ordner"));
+            }
+            foreach (var v in Alle(G(m, "volumes_from")).Select(Schluessel)) if (v.StartsWith("container:", StringComparison.Ordinal) || v.Contains('$')) l.Add(new(dienst, v, !v.EndsWith(":ro", StringComparison.Ordinal), "ordner"));
+        }
+        foreach (var (n, v) in Paare(G(w, "volumes"))) if (G(v as YamlMappingNode, "driver_opts") is YamlMappingNode opt && (Da(G(opt, "device")) || (T(G(opt, "o")) ?? "") is var o && (o.Contains("bind", StringComparison.Ordinal) || o.Contains('$')))) l.Add(new("", T(G(opt, "device")) is { } g ? ServerGeheim.OhneVorgabe(g) : n, !(T(G(opt, "o")) ?? "").Split(',').Contains("ro"), "ordner"));
+        foreach (var k in new[] { "secrets", "configs" }) foreach (var (_, v) in Paare(G(w, k))) if (T(G(v as YamlMappingNode, "file")) is { } f) P("", f, false, "datei");
+        return [.. l.Distinct()];
+    }
+    /// <summary>Die Speicher des Plans mit ihrem wirklichen Namen in Docker.</summary>
+    public static List<SvSpeicher> Speicher(SvBuch b, string projekt) => [.. b.Speicher.Select(s => { var eigen = s.Rest.Length > 0 && Knoten(s.Rest) is YamlMappingNode m ? T(G(m, "name")) : null; return new SvSpeicher(s.Name, eigen ?? (s.Extern ? s.Name : projekt + "_" + s.Name), eigen is null && !s.Extern); })];
+    /// <summary>Derselbe Plan, in dem Speicher mit eigenem Namen als „gehört nicht dazu“ gelten. Docker löscht sie dann nicht mit.</summary>
+    internal static SvBuch NurEigeneSpeicher(SvBuch b) { var r = ServerPlan.Lesen(ServerPlan.Json(b)); foreach (var s in Speicher(r, r.Projekt).Where(s => !s.Eigen)) { var t = r.Speicher.First(x => x.Name == s.Name); t.Extern = true; t.Rest = Roh(new YamlMappingNode { { Z("name"), S(s.Wirklich) } }); } return r; }
+
     /// <summary>Alles, was den Plan ins Netz stellt oder ihm Zugriff auf diesen Rechner gibt, gelesen aus dem wirksamen YAML.</summary>
     public static List<SvRisiko> Risiken(SvBuch b)
     {
@@ -77,6 +125,11 @@ public static partial class ServerCompose
                     F("netz-offen", true, true, $"Das Netz „{n}“ hat eigene Einstellungen oder gehört nicht zu diesem Plan. Trendo kann nicht prüfen, wer den Dienst darüber erreicht.", Netz);
 
             if (Wahr(G(m, "privileged"))) F("privilegiert", false, true, "Der Dienst läuft mit allen Rechten (privileged).");
+            foreach (var k in new[] { "post_start", "pre_stop" }) foreach (var h in (G(m, k) is YamlMappingNode eins ? [eins] : Alle(G(m, k))).OfType<YamlMappingNode>())
+            {
+                if (Wahr(G(h, "privileged"))) F("privilegiert", false, true, $"Ein Befehl des Dienstes läuft mit allen Rechten ({k}: privileged).");
+                if (T(G(h, "user")) is { } nutzer) F("root", false, nutzer.Split(':')[0] is "root" or "0" || nutzer.Contains('$'), $"Ein Befehl des Dienstes läuft als anderer Nutzer ({k}: {ServerGeheim.OhneVorgabe(nutzer)}).", "Nimm denselben Nutzer wie beim Dienst.");
+            }
             foreach (var k in new[] { "pid", "ipc", "userns_mode", "uts", "cgroup" }) if (V(k) is var v && (v == "host" || v.Contains('$'))) F("host", false, true, $"Der Dienst ist nicht sauber von diesem Rechner getrennt ({k}: {ServerGeheim.OhneVorgabe(v)}).");
             if (Wahr(G(m, "use_api_socket"))) F("socket", false, true, "Der Dienst bekommt den Docker-Anschluss und damit die volle Kontrolle über diesen Rechner.");
             if (Da(G(m, "devices")) || Da(G(m, "device_cgroup_rules"))) F("geraete", false, true, "Der Dienst bekommt direkten Zugriff auf Geräte dieses Rechners (devices).");
@@ -87,6 +140,8 @@ public static partial class ServerCompose
             if (G(m, "build") is YamlMappingNode bau && ((T(G(bau, "network")) ?? "") is not ("" or "none" or "default") || Wahr(G(bau, "privileged")) || Da(G(bau, "entitlements")) || Da(G(bau, "ssh")))) F("bau", false, true, "Der Bau bekommt Zugriff auf das Netz, die Rechte oder die Schlüssel dieses Rechners (build).");
         }
         foreach (var (n, v) in Paare(G(w, "volumes"))) if (G(G(v as YamlMappingNode, "driver_opts") as YamlMappingNode, "device") is { } g && Da(g)) l.Add(new("", "systemordner", false, true, $"Der Speicher „{n}“ zeigt auf einen Ordner oder ein Gerät dieses Rechners ({ServerGeheim.OhneVorgabe(T(g) ?? "")}).", "Nimm einen normalen Speicher ohne driver_opts."));
+        foreach (var f in Freigaben(b).Where(f => f.Art != "speicher" && !(f.Art == "ordner" && (f.Dienst.Length == 0 || ServerPlan.EigeneWarnung(f.Pfad)))).DistinctBy(f => (f.Dienst, f.Text))) l.Add(new(f.Dienst, "ordner-ausserhalb", false, true, f.Art == "netz" ? $"Der Bau lädt fremden Code aus dem Internet: {f.Pfad}." : $"{f.Pfad} liegt nicht nachweislich im Projektordner. Der Plan kann dort {(f.Schreiben ? "lesen und ändern" : "lesen")}.", f.Art == "netz" ? "Leg den Code in den Projektordner." : "Leg die Dateien in den Projektordner."));
+        foreach (var s in Speicher(b, b.Projekt).Where(s => !s.Eigen)) l.Add(new("", "speicher-fremd", false, false, $"Der Speicher „{s.Name}“ heißt in Docker fest „{ServerGeheim.OhneVorgabe(s.Wirklich)}“. Auch andere Projekte können ihn benutzen.", "Trendo löscht ihn nie mit. Nimm einen normalen Speicher, wenn er nur hierher gehört."));
         foreach (var k in new[] { "secrets", "configs" }) foreach (var (n, v) in Paare(G(w, k))) if (T(G(v as YamlMappingNode, "file")) is { } f) l.Add(new("", "weitere-datei", false, false, $"„{n}“ liest die Datei {ServerGeheim.OhneVorgabe(f)} von diesem Rechner.", "Sieh nach, ob der Dienst sie wirklich braucht."));
         return l;
     }

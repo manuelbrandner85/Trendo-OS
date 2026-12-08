@@ -75,6 +75,8 @@ public static partial class ServerPlan
         return ServerCompose.Abweichung(b);
     }
 
+    /// <summary>T-0825k: Unter diesem Namen fasst Docker Container, Netze und Speicher zusammen. Die Kennung gehört dazu, sonst träfe „Löschen“ jeden anderen Plan mit gleichem Projektnamen.</summary>
+    public static string Wirksam(SvBuch b) => $"{(b.Projekt.Length > 40 ? b.Projekt[..40] : b.Projekt)}-{b.Kennung}";
     public static SvDienst? Aktiv(SvBuch b) => b.Dienste.FirstOrDefault(d => d.Name == b.Aktiv);
     public static string Frei(IEnumerable<string> da, string name) { var s = da.ToHashSet(StringComparer.OrdinalIgnoreCase); if (!s.Contains(name)) return name; var i = 2; while (s.Contains(name + i)) i++; return name + i; }
     static int FreierPort(SvBuch b, int ab) { var s = b.Dienste.SelectMany(d => d.Ports).SelectMany(p => Bereich(p.Aussen)).ToHashSet(); while (s.Contains(ab)) ab++; return ab <= 65535 ? ab : throw new InvalidOperationException("Es ist kein Port mehr frei."); }
@@ -131,6 +133,9 @@ public static partial class ServerPlan
     internal static bool NurHier(string ip) => System.Net.IPAddress.TryParse(ip.Trim('[', ']'), out var a) && System.Net.IPAddress.IsLoopback(a);
     public static bool Offen(SvBuch b) => ServerCompose.Risiken(b).Any(r => r.Offen);
     static bool Systemordner(string q) => Gefaehrlich.Contains(q) || q.StartsWith("/etc/", StringComparison.Ordinal) || WinSystem().IsMatch(q);
+    static bool Anschluss(string q) => q.EndsWith("docker.sock", StringComparison.Ordinal) || q.EndsWith("podman.sock", StringComparison.Ordinal) || q.Contains("docker_engine", StringComparison.Ordinal);
+    /// <summary>Für diese Quelle gibt es schon eine eigene, deutlichere Warnung.</summary>
+    internal static bool EigeneWarnung(string quelle) => Pfad(quelle) is var q && (Anschluss(q) || Systemordner(q));
     static string Pfad(string s) { s = ServerGeheim.MitVorgabe(s); var q = s.Replace('\\', '/').TrimEnd('/'); return q.Length == 0 && s.Length > 0 ? "/" : q; }
 
     public static List<SvFund> Pruefen(SvBuch b)
@@ -151,8 +156,8 @@ public static partial class ServerPlan
             if (d.Kontext.Length > 0 && Systemordner(Pfad(d.Kontext))) F("systemordner", true, $"Der Bau bekommt den Systemordner {d.Kontext}.", "Nimm einen eigenen Ordner im Projekt.");
             foreach (var o in d.Ordner)
             {
-                var q = Pfad(o.Quelle); if (q.EndsWith("docker.sock", StringComparison.Ordinal) || q.EndsWith("podman.sock", StringComparison.Ordinal) || q.Contains("docker_engine", StringComparison.Ordinal)) F("socket", true, "Der Dienst bekommt den Docker-Anschluss und damit die volle Kontrolle über diesen Rechner.", "Entferne den Ordner, außer du vertraust dem Programm vollständig.");
-                else if (Systemordner(q)) F("systemordner", true, $"Der Dienst bekommt den Systemordner {o.Quelle}.", "Gib nur den einen Ordner frei, den der Dienst braucht."); else if (q.Split('/').Contains("..")) F("ordner-ausserhalb", false, $"{o.Quelle} liegt außerhalb des Projektordners.", "Leg die Dateien in den Projektordner.");
+                var q = Pfad(o.Quelle); if (Anschluss(q)) F("socket", true, "Der Dienst bekommt den Docker-Anschluss und damit die volle Kontrolle über diesen Rechner.", "Entferne den Ordner, außer du vertraust dem Programm vollständig.");
+                else if (Systemordner(q)) F("systemordner", true, $"Der Dienst bekommt den Systemordner {o.Quelle}.", "Gib nur den einen Ordner frei, den der Dienst braucht.");
                 if (NameForm().IsMatch(o.Quelle) && b.Speicher.All(s => s.Name != o.Quelle)) F("speicher", true, $"Der Speicher „{o.Quelle}“ ist nicht angelegt.", "Leg ihn an.", "speicher:" + o.Quelle); if (name == "postgres" && int.TryParse(Marke(d.Abbild).Split('.', '-')[0], out var pg) && pg >= 18 && o.Ziel.TrimEnd('/') == "/var/lib/postgresql/data") F("postgres-18", true, "Ab PostgreSQL 18 liegen die Daten unter /var/lib/postgresql.", "Ändere den Ordner im Container, sonst landen die Daten nicht im Speicher.");
             }
             foreach (var w in d.Umgebung.Where(w => ServerGeheim.Dollar(w.Wert))) F("dollar", false, $"{w.Name} enthält ein einzelnes $. Docker hält das für einen Platzhalter.", "Schreib $$, wenn ein echtes Dollarzeichen gemeint ist.", "dollar:" + w.Name); if (d.DockerText.Length > 0) foreach (var f in ServerDatei.Pruefen(d.DockerText)) F("dockerfile", f.Schwer, f.Text, f.Rat);
