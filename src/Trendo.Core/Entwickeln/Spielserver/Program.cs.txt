@@ -1,0 +1,29 @@
+using System.Net;
+using System.Security.Cryptography;
+using System.Text.Json;
+using SpielServer;
+
+// Ohne Angaben lauscht der Server nur auf diesem Rechner. SPIEL_ADRESSE=0.0.0.0 öffnet ihn für das Netz.
+var ordner = Environment.GetEnvironmentVariable("SPIEL_DATEN") ?? Path.Combine(Directory.GetCurrentDirectory(), "daten");
+var adresse = IPAddress.Parse(Environment.GetEnvironmentVariable("SPIEL_ADRESSE") ?? "127.0.0.1");
+var port = int.Parse(Environment.GetEnvironmentVariable("SPIEL_PORT") ?? "__PORT__");
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+try
+{
+    Directory.CreateDirectory(ordner);
+    var datei = Path.Combine(ordner, "schluessel.bin");
+    if (!File.Exists(datei)) File.WriteAllBytes(datei, RandomNumberGenerator.GetBytes(32));
+    if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(datei, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+    var e = JsonSerializer.Deserialize<Einstellungen>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "server.json")), new JsonSerializerOptions(JsonSerializerDefaults.Web)) ?? throw new InvalidDataException("server.json ist leer.");
+    // Verwaltung über das Netz gibt es nur, wenn SPIEL_VERWALTUNG gesetzt ist (mindestens 16 Zeichen).
+    var verwaltung = Environment.GetEnvironmentVariable("SPIEL_VERWALTUNG") is { Length: > 0 } v ? v : null;
+    await using var server = await Server.Starten(new Spielbuch(e, ordner, File.ReadAllBytes(datei)), adresse, port, Path.Combine(AppContext.BaseDirectory, "www"), verwaltung);
+    Console.WriteLine($"{e.Name} läuft auf http://{(IPAddress.IsLoopback(adresse) ? "127.0.0.1" : adresse)}:{server.Port}. Beenden mit Strg+C.");
+    await server.Warten();
+    return 0;
+}
+catch (Exception x) when (x is IOException or InvalidDataException or ArgumentException or JsonException or UnauthorizedAccessException)
+{
+    Console.Error.WriteLine("Der Server startet nicht: " + x.Message);
+    return 1;
+}

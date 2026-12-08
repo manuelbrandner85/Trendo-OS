@@ -455,6 +455,18 @@ public static class StudioTeams
         T("STUDIO-BROWSEREXT-01", "Erweiterungs-Team", // T-0825b
             R("ew-bau", "Erweiterungs-Entwicklerin", "fügt Bausteine für Webseiten hinzu", "ein Baustein je Auftrag, wenige Rechte", true),
             R("ew-rechte", "Rechte-Prüfer", "erklärt Rechte und Risiken", "warnt bei Zugriff auf alle Seiten")),
+        T("STUDIO-SERVER-01", "Server-Team", // T-0825c
+            R("sv-admin", "Administratorin", "stellt Dienste mit sicheren Vorgaben zusammen", "keine Ports ins Netz, nichts starten, Vorhandenes bleibt", true),
+            R("sv-pruefer", "Prüfer", "erklärt Funde und schlägt die Behebung vor", "nur Funde aus der eingebauten Prüfung")),
+        T("STUDIO-GAMESERVER-01", "Spiele-Server-Team", // T-0825c
+            R("gs-entwickler", "Entwicklerin", "legt Bestenlisten mit passender Richtung und Grenzen an", "nichts starten, Vorhandenes bleibt", true),
+            R("gs-schutz", "Schutz-Prüfer", "erklärt, welche Grenzwerte fehlen", "verspricht keinen vollständigen Schutz")),
+        T("STUDIO-CHATBOT-01", "Chatbot-Team", // T-0825c
+            R("cb-gespraech", "Gesprächsgestalterin", "legt Fragen mit kurzen Antworten an", "nichts Vorhandenes ändern", true),
+            R("cb-pruefer", "Gesprächs-Prüfer", "nennt Sackgassen und fehlende Wissenstexte", "erfindet keine Antworten")),
+        T("STUDIO-DOCS-01", "Doku-Team", // T-0825c
+            R("dk-autor", "Doku-Autorin", "legt Seiten mit klaren Abschnitten an", "nichts Vorhandenes ändern", true),
+            R("dk-pruefer", "Doku-Prüfer", "nennt Lücken, tote Verweise und lange Sätze", "erfindet keine Funktionen")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

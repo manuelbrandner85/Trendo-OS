@@ -1,0 +1,14 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS bau
+WORKDIR /quelle
+COPY . .
+RUN dotnet publish SpielServer.csproj -c Release -o /fertig && mkdir /daten
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=bau /fertig .
+COPY --from=bau --chown=$APP_UID /daten /daten
+ENV SPIEL_ADRESSE=0.0.0.0 SPIEL_PORT=__PORT__ SPIEL_DATEN=/daten
+USER $APP_UID
+VOLUME /daten
+EXPOSE __PORT__
+ENTRYPOINT ["dotnet", "SpielServer.dll"]

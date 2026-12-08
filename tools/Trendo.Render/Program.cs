@@ -414,6 +414,10 @@ if (Environment.GetEnvironmentVariable("TRENDO_PA_DEMO") is { Length: > 0 } paDe
 {
     var pa = win.ProgramNew(MainWindow.DesktopappKey, Environment.GetEnvironmentVariable("TRENDO_PROGTPL") ?? "liste"); win.Show(MainWindow.DesktopappKey); var paBuch = MainWindow.PaBuchVon(pa); pa.Edit("Demo", x => { x["aktivTeil"] = paBuch.Fenster[0].Elemente.LastOrDefault()?.Id ?? ""; x["aktivFall"] = paBuch.Regeln.FirstOrDefault()?.Id ?? ""; }); if (paDemo == "pruefung") { var lauf = win.PaStarten(pa, true); while (!lauf.IsCompleted) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } } win.PaZeige(pa, paDemo); win.Show(MainWindow.DesktopappKey);
 }
+if (Environment.GetEnvironmentVariable("TRENDO_ENTWICKELN_DEMO") is { Length: > 0 } ewDemo) // T-0825c: <Programm>|<Ansicht> auf der Beispielvorlage, z. B. server-programm|liste
+{
+    var ew = ewDemo.Split('|'); win.ProgramNew(ew[0], "beispiel").Edit("Ansicht", x => x["ansicht"] = ew[1]); if (ewDemo == "chatbot-programm|gespraech" && win.ProgramActive(ew[0]) is { } cbDoc) { win.CbStart(cbDoc); win.CbSag(cbDoc, "1"); win.CbSag(cbDoc, "Wann habt ihr samstags offen?"); win.CbSag(cbDoc, "Verkauft ihr Boote?"); } win.Show(ew[0]);
+}
 if (Environment.GetEnvironmentVariable("TRENDO_KILIB_KIND") is { Length: > 0 } kiKind && Enum.TryParse<KiKind>(kiKind, out var kiK)) win.KiLibraryShow(kiK); // T-0790: KI-Bibliothek mit einer Art zeigen (z. B. BildErzeugen)
 if (Environment.GetEnvironmentVariable("TRENDO_TV_TAB") is { Length: > 0 } tvTab) { win.TvTabForTests = tvTab; win.Show("tv"); }
 if (Environment.GetEnvironmentVariable("TRENDO_TV_LEGAL") is { } tvLegal) { win.TvTabForTests = "mediathek"; win.Show("tv"); var lt = win.TvLegalSearchAsync(tvLegal, tvLegal.Length == 0 ? "Filme" : "Alle", null); var lw = DateTime.UtcNow; while (!lt.IsCompleted && DateTime.UtcNow - lw < TimeSpan.FromSeconds(40)) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(30); } win.Show("tv"); } // Mediatheken mit echter Suche zeigen

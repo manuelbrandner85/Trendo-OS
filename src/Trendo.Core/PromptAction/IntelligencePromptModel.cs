@@ -77,6 +77,10 @@ public static class PromptActions
             new AndroidCheckAdapter(), // T-0825b
             new TvSchriftAdapter(), // T-0825b
             new ErwRechteAdapter(), // T-0825b
+            new ServerComposeAdapter(), // T-0825c
+            new SpielserverListenAdapter(), // T-0825c
+            new ChatbotSeiteAdapter(), // T-0825c
+            new DokuWebseiteAdapter(), // T-0825c
             ..SystemActions.Create()
         ];
 }

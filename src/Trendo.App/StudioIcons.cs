@@ -144,6 +144,10 @@ public static class StudioIcons
         ["STUDIO-ANDROID-01"] = new("android-phone", "F0 M7,2H17A2,2 0 0,1 19,4V20A2,2 0 0,1 17,22H7A2,2 0 0,1 5,20V4A2,2 0 0,1 7,2ZM7,5V18H17V5ZM11,19.2V20.4H13V19.2ZM9,8H15V10H9ZM9,12H13V14H9Z", "#F5D78E", "#8A5A1C"), // T-0825b eigenes Symbol
         ["STUDIO-TVWATCH-01"] = new("tv-watch", "F0 M3,4H17V6H5V14H11V16H10V18H7V16H5A2,2 0 0,1 3,14ZM15,8H20L20.5,10.5A4.5,4.5 0 0,1 20.5,17.5L20,20H15L14.5,17.5A4.5,4.5 0 0,1 14.5,10.5ZM17.5,11A3,3 0 0,0 17.5,17A3,3 0 0,0 17.5,11Z", "#F5D78E", "#8A5A1C"), // T-0825b eigenes Symbol
         ["STUDIO-BROWSEREXT-01"] = new("browser-extension", "F0 M4,5H10A2.2,2.2 0 1,1 14,5H20V11A2.2,2.2 0 1,1 20,15V20H14A2.2,2.2 0 1,0 10,20H4V14A2.2,2.2 0 1,0 4,10Z", "#F5D78E", "#8A5A1C"), // T-0825b eigenes Symbol
+        ["STUDIO-SERVER-01"] = new("server-stack", "F0 M4,3H20V9H4ZM6,5V7H8V5ZM4,10H20V16H4ZM6,12V14H8V12ZM11,17H13V19H20V21H4V19H11Z", "#FDE68A", "#92400E"), // T-0825c eigenes Symbol: zwei Einschübe mit Netzanschluss
+        ["STUDIO-GAMESERVER-01"] = new("leaderboard-server", "F0 M9,3H15V13H9ZM11,5V7H13V5ZM2,8H8V13H2ZM16,10H22V13H16ZM2,15H22V21H2ZM4,17V19H6V17ZM8,17V19H10V17Z", "#FDE68A", "#92400E"), // T-0825c eigenes Symbol: Siegertreppchen auf einem Server
+        ["STUDIO-CHATBOT-01"] = new("chatbot-plan", "F0 M4,3H20A2,2 0 0 1 22,5V15A2,2 0 0 1 20,17H12L7,21.5V17H4A2,2 0 0 1 2,15V5A2,2 0 0 1 4,3ZM6,7V9H10V7ZM14,7V9H18V7ZM8,12V14H16V12Z", "#FDE68A", "#92400E"), // T-0825c eigenes Symbol: Sprechblase mit Gesicht aus drei Feldern
+        ["STUDIO-DOCS-01"] = new("doku-seiten", "F0 M5,2H15L20,7V20A2,2 0 0 1 18,22H5A2,2 0 0 1 3,20V4A2,2 0 0 1 5,2ZM14,3.5V8H18.5ZM6,11V13H17V11ZM6,15V17H13V15Z", "#FDE68A", "#92400E"), // T-0825c eigenes Symbol: Blatt mit umgeknickter Ecke und zwei Zeilen
     };
 
     /// <summary>Bereiche der Seitenleiste (Schlüssel area-…) → Symbol.</summary>

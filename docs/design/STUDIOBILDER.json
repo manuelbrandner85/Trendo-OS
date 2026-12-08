@@ -1248,5 +1248,41 @@
     "erzeugt": "2026-12-08",
     "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
     "sha256": "07e0ff7ce874e4eaa2c8f9a34dc4d1c571f92c312c04364049271d2585750379"
+  },
+  "STUDIO-SERVER-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-SERVER-01.jpg",
+    "seed": 20261208,
+    "prompt": "a small home server cabinet standing on a dark wooden sideboard, three compact black server units stacked evenly on solid shelves, neat short network cables plugged in, a few tiny warm status lights, realistic, no text, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "7d06d74478a1db855cf11f6d0545fb9dc991dfd254a0a6a6779679731332e3b3"
+  },
+  "STUDIO-GAMESERVER-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-GAMESERVER-01.jpg",
+    "seed": 20261102,
+    "prompt": "a small arcade cabinet with a softly glowing abstract screen standing firmly on a dark wooden floor next to a compact black home server on a low shelf, a small golden trophy cup standing upright on the shelf, realistic, no text, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "28609e7f04936a19d1e2670efdfbdebd7d57066790a61cd25b9c50b0073a7b97"
+  },
+  "STUDIO-CHATBOT-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-CHATBOT-01.jpg",
+    "seed": 20261102,
+    "prompt": "a small friendly service counter in a warm dark bicycle shop, a tablet in a sturdy stand resting flat on the wooden counter showing two abstract empty chat bubbles, a brass desk bell standing next to it, realistic, no text, no letters, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "a6d8b8f8176adb60cb2526d69a8b3111df4351bac8f2b1e9a4a400dc8d5cf494"
+  },
+  "STUDIO-DOCS-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-DOCS-01.jpg",
+    "seed": 20261102,
+    "prompt": "an open ring binder with neatly sorted blank pages and coloured index tabs lying flat and alone in the centre of a dark walnut desk, a brass desk lamp standing upright casting warm light, realistic, no text, no letters, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "2957c8c1041a589640e4712de63a02371916039222d1bcda0da1394de0df5c76"
   }
 }

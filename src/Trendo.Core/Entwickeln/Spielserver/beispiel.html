@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fang den Punkt</title><link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; } * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 860px; padding: 24px 16px; background: #15161a; color: #f2efe6; font: 17px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; } p { margin: 0 0 16px; color: #cfcabb; }
+  .zeile { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; } label { display: grid; gap: 4px; font-size: .95rem; }
+  input, select, button { font: inherit; min-height: 44px; border-radius: 8px; border: 1px solid #77705c; padding: 8px 14px; background: #202228; color: inherit; }
+  button { cursor: pointer; } .gold { background: #e0b03a; color: #17130a; border-color: #e0b03a; font-weight: 600; } button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 3px solid #ffd773; outline-offset: 2px; }
+  #feld { position: relative; height: 300px; border-radius: 12px; background: #0e0f12; border: 1px solid #4a4638; overflow: hidden; margin-bottom: 12px; }
+  #ziel { position: absolute; width: 60px; height: 60px; min-height: 0; padding: 0; border-radius: 50%; }
+  table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #35332b; } td:last-child, th:last-child { text-align: right; } tr.ich td { color: #ffd773; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Fang den Punkt</h1>
+<p>Triff den Punkt zehn Sekunden lang so oft du kannst, mit Maus, Finger oder Eingabetaste.</p>
+<div class="zeile" id="vorn"><label>Dein Spielername<input id="name" maxlength="20" autocomplete="off"></label><button class="gold" id="los">Spielen</button><button id="weg" hidden>Meine Daten löschen</button></div>
+<div id="feld"><button id="ziel" class="gold" aria-label="Punkt" hidden></button></div>
+<p id="text" role="status">Bereit.</p>
+<div class="zeile"><label>Bestenliste<select id="zeit"><option value="tag">Heute</option><option value="woche">Diese Woche</option><option value="immer" selected>Immer</option></select></label></div>
+<table><thead><tr><th scope="col">Platz</th><th scope="col">Name</th><th scope="col">Punkte</th></tr></thead><tbody id="liste"></tbody></table>
+<script src="spielserver.js"></script>
+<script>
+  const LISTE = "__LISTE__", $ = id => document.getElementById(id), server = new SpielServer("__ADRESSE__" || location.origin); let punkte = 0, laeuft = false;
+  const sag = t => { $("text").textContent = t; };
+  function kopf() { $("weg").hidden = !server.ich; $("name").disabled = !!server.ich; if (server.ich) $("name").value = server.ich.name; }
+  async function zeigen() {
+    try { const l = await server.bestenliste(LISTE, $("zeit").value); $("liste").replaceChildren(...l.map(p => { const r = document.createElement("tr"); if (server.ich && p.spieler === server.ich.id) r.className = "ich"; for (const t of [p.rang, p.name, p.punkte]) { const z = document.createElement("td"); z.textContent = t; r.append(z); } return r; })); } catch (f) { sag(f.message); }
+  }
+  function springen() { const f = $("feld"), z = $("ziel"); z.style.left = Math.random() * (f.clientWidth - 64) + "px"; z.style.top = Math.random() * (f.clientHeight - 64) + "px"; }
+  $("ziel").onclick = () => { if (laeuft) { punkte++; sag(punkte + " Punkte"); springen(); } };
+  $("los").onclick = async () => {
+    $("los").disabled = true;
+    try {
+      await server.anmelden($("name").value); kopf(); await server.start(LISTE); punkte = 0; laeuft = true; $("ziel").hidden = false; springen(); $("ziel").focus(); sag("Los!"); await new Promise(r => setTimeout(r, 10000)); laeuft = false; $("ziel").hidden = true;
+      const e = await server.melden(punkte); sag(`${punkte} Punkte. Dein bester Platz: ${e.rang}.`); await zeigen();
+    } catch (f) { laeuft = false; $("ziel").hidden = true; kopf(); sag(f.message); } $("los").disabled = false; $("los").focus();
+  };
+  $("weg").onclick = async () => { if (!confirm("Name, Punkte und Spielstände auf dem Server endgültig löschen?")) return; try { await server.loeschen(); kopf(); $("name").value = ""; sag("Deine Daten sind gelöscht."); await zeigen(); } catch (f) { sag(f.message); } };
+  $("zeit").onchange = zeigen; kopf(); zeigen();
+</script>
+</body>
+</html>

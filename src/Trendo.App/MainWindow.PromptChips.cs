@@ -102,6 +102,10 @@ public partial class MainWindow
         ["STUDIO-ANDROID-01"] = ["Füg einen Knopf „Liste leeren“ hinzu, der die Einkaufsliste leert", "Mach einen Knopf, der den Timer anhält", "Füg einen Knopf hinzu, der „Gespeichert“ meldet"], // T-0825b
         ["STUDIO-TVWATCH-01"] = ["Füg einen Knopf hinzu, der 5 Minuten zum Timer dazuzählt", "Mach einen Knopf, der kurz vibriert", "Füg einen Knopf hinzu, der den Zähler auf 0 setzt"], // T-0825b
         ["STUDIO-BROWSEREXT-01"] = ["Ersetze auf meinen Seiten „Colour“ durch „Farbe“", "Blende auf der Seite alles mit der Klasse „hinweis“ aus", "Heb das Wort „Angebot“ farbig hervor"], // T-0825b
+        ["STUDIO-SERVER-01"] = ["Plane eine Node-App mit Datenbank und einem Webserver davor", "Leg für meine Python-App eine Datenbank und einen Zwischenspeicher an", "Leg einen Webserver für eine einfache Seite im Plan an"], // T-0825c
+        ["STUDIO-GAMESERVER-01"] = ["Leg eine Bestenliste für die gesammelten Münzen in meinem Spiel an", "Leg eine Bestenliste für die schnellste Zeit in meinem Rennspiel an", "Leg eine Bestenliste an, bei der wenige Schläge am besten sind"], // T-0825c
+        ["STUDIO-CHATBOT-01"] = ["Leg eine Frage an, ob es um Verkauf oder Reparatur geht", "Leg eine Frage an, welche Größe der Besucher für sein Shirt sucht", "Leg eine Frage an, ob der Besucher einen Termin möchte"], // T-0825c
+        ["STUDIO-DOCS-01"] = ["Leg eine Seite an, wie man das Programm auf dem PC einrichtet", "Leg eine Seite mit Antworten auf häufige Fragen zur App an", "Leg eine Seite an, die alle Einstellungen des Programms erklärt"], // T-0825c
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

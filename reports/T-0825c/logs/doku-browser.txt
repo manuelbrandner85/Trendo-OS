@@ -1,0 +1,18 @@
+edge Titel: Überblick – Notizen-App | Suche sichtbar: true | Seiten im Verzeichnis: 5
+  Erster Tab: Zum Inhalt
+  Suche einrichten: 2 Treffer
+  Pfeil ab, Fokus: EinrichtungLade das Programm. Starte es 
+  Enter öffnet: einrichtung.html
+  Suche qqqq: Nichts gefunden.
+  Escape leert: true
+  Seiten: 11 | breiter als das Fenster: 0  | Ziele unter 24 px: 0 | ohne genau eine Hauptüberschrift: 0  | eingeschleuste Skripte: 0
+  Konsole: 0  | Netz außerhalb: 0
+chrome Titel: Überblick – Notizen-App | Suche sichtbar: true | Seiten im Verzeichnis: 5
+  Erster Tab: Zum Inhalt
+  Suche einrichten: 2 Treffer
+  Pfeil ab, Fokus: EinrichtungLade das Programm. Starte es 
+  Enter öffnet: einrichtung.html
+  Suche qqqq: Nichts gefunden.
+  Escape leert: true
+  Seiten: 11 | breiter als das Fenster: 0  | Ziele unter 24 px: 0 | ohne genau eine Hauptüberschrift: 0  | eingeschleuste Skripte: 0
+  Konsole: 0  | Netz außerhalb: 0

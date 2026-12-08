@@ -34,6 +34,9 @@
     <EmbeddedResource Include="Entwickeln\Desktop\Dialoge.cs.txt" LogicalName="Trendo.Core.Entwickeln.Dialoge.cs" WithCulture="false" /><!-- T-0825a: Dateidialoge nur im erzeugten Programm, baut in Trendo nicht mit -->
     <EmbeddedResource Include="Entwickeln\Geraete\*.js;Entwickeln\Geraete\*.kt;Entwickeln\Geraete\web.css;Entwickeln\Geraete\web.html;Entwickeln\Geraete\*.jpg;Entwickeln\Geraete\gradle\*" LogicalName="Trendo.Core.Geraete.%(Filename)%(Extension)" /><!-- T-0825b -->
     <EmbeddedResource Include="Entwickeln\Browser\*.js;Entwickeln\Browser\*.html;Entwickeln\Browser\*.css" LogicalName="Trendo.Core.Browser.%(Filename)%(Extension)" /><!-- T-0825b Erweiterungen -->
+    <EmbeddedResource WithCulture="false" Include="Entwickeln\Spielserver\*.txt;Entwickeln\Spielserver\spielserver.js;Entwickeln\Spielserver\spielserver.gd;Entwickeln\Spielserver\beispiel.html;..\Trendo.Api\Spielserver\SpielServer.cs" LogicalName="Trendo.Core.Spielserver.%(Filename)%(Extension)" /><!-- T-0825c: Spiele-Server, dieselbe Quelle im Studio und im Export -->
+    <EmbeddedResource WithCulture="false" Include="Entwickeln\Doku\doku.css;Entwickeln\Doku\doku.js" LogicalName="Trendo.Core.Doku.%(Filename)%(Extension)" /><!-- T-0825c: Dokumentation als Webseite -->
+    <EmbeddedResource WithCulture="false" Include="Entwickeln\Chatbot\chatbot.js" LogicalName="Trendo.Core.Chatbot.chatbot.js" /><!-- T-0825c: Chatbot im Export -->
     <EmbeddedResource Include="WebAssets\LIZENZEN.txt" />
     <EmbeddedResource Include="WebAssets\THREE-LICENSE.txt" />
     <EmbeddedResource Include="..\Trendo.App\Assets\moebel\sessel.glb;..\Trendo.App\Assets\moebel\pflanze.glb;..\Trendo.App\Assets\moebel\teppich.glb" LogicalName="Trendo.Core.Moebel.%(Filename).glb" />

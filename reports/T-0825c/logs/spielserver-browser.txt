@@ -1,0 +1,11 @@
+Fang den Punkt läuft auf http://127.0.0.1:18095. Beenden mit Strg+C.
+edge Erika Muster -> 10 Punkte. Dein bester Platz: 1.
+  Liste: 1 Erika Muster 10 Fehler: 1 Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:18095/favicon.ico
+chrome Zoë 2 -> 19 Punkte. Dein bester Platz: 1.
+  Liste: 1 Zoë 2 19 | 2 Erika Muster 10 Fehler: 1 Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:18095/favicon.ico
+edge Pixel-Einbau aus dem Ordner www: Platz 3
+edge fremde Seite mit Origin null: abgewiesen
+chrome Pixel-Einbau aus dem Ordner www: Platz 3
+chrome fremde Seite mit Origin null: abgewiesen
+API: 1 Zoë 2 19 | 2 Erika Muster 10
+LISTE STIMMT

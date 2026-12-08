@@ -198,11 +198,11 @@ public class QA015_StudioStatus
         File.WriteAllText(f, "modules:\n" + mods); return f;
     }
 
-    [Fact(DisplayName = "QA-15: Fehlendes Programm → Blockiert, auch wenn gebaut; echte Liste hat 131 Studios")]
+    [Fact(DisplayName = "QA-15: Fehlendes Programm → Blockiert, auch wenn gebaut; echte Liste hat 135 Studios")]
     public void Missing_tool_blocked()
     {
         var list = new StudioRegistry().Load(Req, new Probe());
-        Assert.Equal(131, list.Count); // + Pixel-Spiele, Mods (T-824a), + Materialien, Figuren, Rundgang (T-824b), + Spiel-Sound, Brettspiele (T-824c), + drei Studios Haus & Netz (T-823a), + zwei Studios Elektronik & Werkstatt (7.12.2026, T-823b), + zwei Studios System (T-821c), + drei Geräte-Studios (T-821b), + drei Studios System – Aufräumen (6.12.2026, T-821a), + drei Studios Kunden & Reichweite (T-820c), + drei Studios Business & Geld Gestalten (T-820b), + Mahnungen, Belege & Spesen, Preise kalkulieren (6.12.2026, T-820a), + Rezepte & Ernährung und Stammbaum (28.11.2026), + acht Studios Wissen & Lernen (26.11.2026), + sieben Studios Arbeiten & Büro (15.11.2026), + Künstlerstudio (15.11.2026), + TV & Live (27.10.2026), + Trendo Musik (3.11.2026), + Filme machen und Print on Demand (8.11.2026), + vier + vier Studios Kreativ & KI (11.11.2026), + Teil 3 und 4 (14.11.2026)
+        Assert.Equal(135, list.Count); // + Pixel-Spiele, Mods (T-824a), + Materialien, Figuren, Rundgang (T-824b), + Spiel-Sound, Brettspiele (T-824c), + drei Studios Haus & Netz (T-823a), + zwei Studios Elektronik & Werkstatt (7.12.2026, T-823b), + zwei Studios System (T-821c), + drei Geräte-Studios (T-821b), + drei Studios System – Aufräumen (6.12.2026, T-821a), + drei Studios Kunden & Reichweite (T-820c), + drei Studios Business & Geld Gestalten (T-820b), + Mahnungen, Belege & Spesen, Preise kalkulieren (6.12.2026, T-820a), + Rezepte & Ernährung und Stammbaum (28.11.2026), + acht Studios Wissen & Lernen (26.11.2026), + sieben Studios Arbeiten & Büro (15.11.2026), + Künstlerstudio (15.11.2026), + TV & Live (27.10.2026), + Trendo Musik (3.11.2026), + Filme machen und Print on Demand (8.11.2026), + vier + vier Studios Kreativ & KI (11.11.2026), + Teil 3 und 4 (14.11.2026)
         Assert.Equal(Capability.Blocked, list.Single(s => s.Id == "CORE-05").Capability);
         Assert.All(list.Where(s => StudioRegistry.RequiredTools.ContainsKey(s.Id)), s => Assert.NotEqual(Capability.Ready, s.Capability));
     }

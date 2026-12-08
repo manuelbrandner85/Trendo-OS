@@ -1,0 +1,12 @@
+anmelden: Godot Probe
+melden 15: { "rang": 2.0, "punkte": 15.0, "neu": true }
+doppelt: Der Lauf ist nicht vom Server unterschrieben.
+1 Zoë 2 19
+2 Godot Probe 15
+3 Erika Muster 10
+sichern: { "nr": 1.0 }
+laden: Ebene 3 äöü 😀
+raum: ["willkommen"]
+loeschen: {  }
+FERTIG
+Ende 0

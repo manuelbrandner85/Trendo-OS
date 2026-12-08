@@ -1311,6 +1311,42 @@ modules:
   evidence: reports/T-0825b/logs/ergebnis.txt
   evidence_sha256: 22f3f2172a2350b8ddbe2f1ebd54bcb71e2d02b80cff12d256a8d36b4b436944
   note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825b); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-SERVER-01
+  name: Server & Container
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0825c/logs/ergebnis.txt
+  evidence_sha256: 8a5ceab342ad50194f235d38a8d2438f9f79ad82c6769aceb8d22b69d00e4ced
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825c); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-GAMESERVER-01
+  name: Spiele-Server & Bestenlisten
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0825c/logs/ergebnis.txt
+  evidence_sha256: 8a5ceab342ad50194f235d38a8d2438f9f79ad82c6769aceb8d22b69d00e4ced
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825c); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-CHATBOT-01
+  name: Chatbots bauen
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0825c/logs/ergebnis.txt
+  evidence_sha256: 8a5ceab342ad50194f235d38a8d2438f9f79ad82c6769aceb8d22b69d00e4ced
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825c); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
+- id: STUDIO-DOCS-01
+  name: Dokumentation schreiben
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: TESTED
+  evidence: reports/T-0825c/logs/ergebnis.txt
+  evidence_sha256: 8a5ceab342ad50194f235d38a8d2438f9f79ad82c6769aceb8d22b69d00e4ced
+  note: "Freigabe im Chat 09.11.2026 (79 neue Studios), Etappe 0.9.142 Entwickeln (T-0825c); gezielte Läufe, kein Volltest; QA-017, QA-019 und Code-Signing nicht bestanden/offen"
 business_requirements:
 - id: BUS-001
   module: STUDIO-ONLINE-BUSINESS-01

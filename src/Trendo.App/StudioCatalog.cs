@@ -165,6 +165,10 @@ public static class StudioCatalog
         ["STUDIO-ANDROID-01"] = new("Android-Apps", "Eigene Handy-Apps bauen und ausprobieren.", "Entwickeln"), // T-0825b
         ["STUDIO-TVWATCH-01"] = new("TV- & Uhr-Apps", "Apps für Fernseher und Uhr bauen.", "Entwickeln"), // T-0825b
         ["STUDIO-BROWSEREXT-01"] = new("Browser-Erweiterungen", "Kleine Helfer für Chrome, Edge und Firefox.", "Entwickeln"), // T-0825b
+        ["STUDIO-SERVER-01"] = new("Server & Container", "Dienste für Docker planen und starten.", "Entwickeln"), // T-0825c
+        ["STUDIO-GAMESERVER-01"] = new("Spiele-Server & Bestenlisten", "Bestenlisten und Räume für deine Spiele.", "Entwickeln"), // T-0825c
+        ["STUDIO-CHATBOT-01"] = new("Chatbots bauen", "Antwort-Bots für deine Webseite.", "Entwickeln"), // T-0825c
+        ["STUDIO-DOCS-01"] = new("Dokumentation schreiben", "Anleitungen für deine Programme.", "Entwickeln"), // T-0825c
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

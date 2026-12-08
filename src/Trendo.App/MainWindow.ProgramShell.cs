@@ -655,7 +655,7 @@ public partial class MainWindow
     /// <summary>Vor dem Schließen: speichern (automatisch) oder wenigstens sichern.</summary>
     void ProgramKeep(string key, ProgramDocument d)
     {
-        McSichern(d);
+        McSichern(d); DkSichern(d);
         if (!d.Dirty || ProgramAutoSave(key, d)) return;
         DocBackup(d);
     }
@@ -671,7 +671,7 @@ public partial class MainWindow
 
     public void ProgramAutosaveAll()
     {
-        foreach (var (key, l) in _progDocs) foreach (var d in l.ToList()) try { McSichern(d); if (!ProgramAutoSave(key, d)) DocBackup(d); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        foreach (var (key, l) in _progDocs) foreach (var d in l.ToList()) try { McSichern(d); DkSichern(d); if (!ProgramAutoSave(key, d)) DocBackup(d); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         LinksAutosave(); // T-0708: angeschlossene Programme außerhalb der Hülle (Briefe …); T-0714: auch Text, Tabelle, Präsentation, CAD, 3D – eine Notsicherung
     }
 

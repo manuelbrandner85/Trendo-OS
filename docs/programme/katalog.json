@@ -26892,5 +26892,660 @@
     "Shell": true,
     "WarmMs": 16,
     "WindowsOnly": []
+  },
+  {
+    "Id": "server-programm",
+    "Name": "Server & Container",
+    "Studio": "STUDIO-SERVER-01",
+    "StudioName": "Server & Container",
+    "Area": "Entwickeln",
+    "Type": [
+      "Plan der Dienste mit Verbindungen, Prüfung, Compose-Datei und Betrieb (wie Portainer und Dockge)"
+    ],
+    "Functions": [
+      {
+        "Nr": "SV-01",
+        "Name": "Dienste als Bausteine: Webserver, PostgreSQL, MariaDB, Zwischenspeicher, eigene App mit Node.js oder Python, eigener Dienst",
+        "State": "umgesetzt",
+        "Test": "T0825cServerTests, T0825cServer_Ui"
+      },
+      {
+        "Nr": "SV-02",
+        "Name": "Plan mit Verbindungen, Ziehen, Ordnen, Tastatur; dieselben Daten als Liste",
+        "State": "umgesetzt",
+        "Test": "T0825cServer_Ui"
+      },
+      {
+        "Nr": "SV-03",
+        "Name": "Ports, Speicherorte, Werte, Netze, Grenzen, Neustart und Reihenfolge je Dienst",
+        "State": "umgesetzt",
+        "Test": "T0825cServer_Ui"
+      },
+      {
+        "Nr": "SV-04",
+        "Name": "Compose-Datei erzeugen und einlesen; Unbekanntes bleibt als YAML-Stück erhalten, Kommentare fallen weg",
+        "State": "umgesetzt",
+        "Test": "T0825cServerTests"
+      },
+      {
+        "Nr": "SV-05",
+        "Name": "Dockerfile erzeugen, einlesen und bearbeiten",
+        "State": "umgesetzt",
+        "Test": "T0825cServerTests"
+      },
+      {
+        "Nr": "SV-06",
+        "Name": "Prüfung: doppelte und offene Ports, fehlende Version, root, Grenzen, Zustandsprüfung, Klartext-Passwörter, gefährliche Ordner, Kreise; eindeutige Funde per Klick beheben",
+        "State": "umgesetzt",
+        "Test": "T0825cServerTests, T0825cServer_Ui"
+      },
+      {
+        "Nr": "SV-07",
+        "Name": "Geheime Werte im Geheimnis-Speicher, in der Datei nur Platzhalter",
+        "State": "umgesetzt",
+        "Test": "T0825cServerTests, T0825cServer_Ui"
+      },
+      {
+        "Nr": "SV-08",
+        "Name": "Starten, Stoppen, Neustart, Stand, Protokoll, Auslastung mit Docker oder Podman, erst nach Ja",
+        "State": "umgesetzt",
+        "Test": "T0825cServerTests, T0825cServer_Ui"
+      },
+      {
+        "Nr": "SV-09",
+        "Name": "Container entfernen lässt Daten stehen, Daten löschen hat eine eigene Frage",
+        "State": "umgesetzt",
+        "Test": "T0825cServer_Ui"
+      },
+      {
+        "Nr": "SV-10",
+        "Name": "Projektordner, der Dateien der Person nie überschreibt; Export als ZIP",
+        "State": "umgesetzt",
+        "Test": "T0825cServerTests"
+      },
+      {
+        "Nr": "SV-11",
+        "Name": "Plan als SVG und PDF, Prüfbericht als Markdown",
+        "State": "umgesetzt",
+        "Test": "T0825cServer_Ui"
+      },
+      {
+        "Nr": "SV-12",
+        "Name": "Lokale KI legt Dienste nach Ja an, Claude baut mit; Ports ins Netz, Starten und Passwörter nur die Person",
+        "State": "umgesetzt",
+        "Test": "T0825cServer_Ui"
+      },
+      {
+        "Nr": "SV-13",
+        "Name": "Konsole im Container, mehrere Rechner, Abbilder verwalten",
+        "State": "offen",
+        "Test": "–"
+      },
+      {
+        "Nr": "SV-14",
+        "Name": "Geprüft wird die Datei, die wirklich startet, samt Zusatzangaben; offene Netze, Zugriff auf diesen Rechner und nachgeladene Dateien werden genannt",
+        "State": "umgesetzt",
+        "Test": "T0825cServerSicherTests"
+      },
+      {
+        "Nr": "SV-15",
+        "Name": "Docker oder Podman bekommt nur Systemwerte, hinterlegte Geheimnisse und bestätigte Werte von diesem PC",
+        "State": "umgesetzt",
+        "Test": "T0825cServerSicherTests, T0825cServer_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-SERVER-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Webserver (Dienste)",
+      "Datenbank (PostgreSQL) (Dienste)",
+      "Datenbank (MariaDB) (Dienste)",
+      "Zwischenspeicher (Dienste)",
+      "Eigene App (Node.js) (Dienste)",
+      "Eigene App (Python) (Dienste)",
+      "Anderer Dienst (Dienste)",
+      "Verbinden (Dienste)",
+      "Dienst entfernen (Dienste)",
+      "Plan ordnen (Dienste)",
+      "Datei einlesen … (Dienste)",
+      "Funde beheben (Prüfen)",
+      "Starten … (Betrieb)",
+      "Stoppen … (Betrieb)",
+      "Stand aktualisieren (Betrieb)",
+      "Container entfernen … (Betrieb)",
+      "Daten löschen … (Betrieb)",
+      "Projektordner öffnen (Betrieb)",
+      "Plan (Ansehen)",
+      "Liste (Ansehen)",
+      "Prüfung (Ansehen)",
+      "Dateien (Ansehen)",
+      "Betrieb (Ansehen)",
+      "Compose-Datei (YAML) (Exportieren)",
+      "Projektordner (ZIP) (Exportieren)",
+      "Dockerfile (Text) (Exportieren)",
+      "Plan (SVG) (Exportieren)",
+      "Plan (PDF) (Exportieren)",
+      "Prüfbericht (Markdown) (Exportieren)"
+    ],
+    "Formats": [
+      ".dockerfile",
+      ".md",
+      ".pdf",
+      ".svg",
+      ".tdoc",
+      ".yaml",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/server-portainer-dockge.md",
+    "ReaSummary": "Vorbild-Analyse Server & Container: Portainer, Dockge, Docker Desktop (Clean-Room)",
+    "Ui": [
+      "Plan der Dienste mit Verbindungen, Prüfung, Compose-Datei und Betrieb (wie Portainer und Dockge)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Server & Container"
+    ],
+    "Tests": [
+      "T-0825c ECHT: lokale KI in „Server & Container“",
+      "T-0825c Server Gegenprobe: Notiz, Herkunft, offene Ports, Einlesen, Starten und Löschen bleiben für Claude gesperrt",
+      "T-0825c Server sicher: Claude sieht aus eingelesenen Plänen nur bekannte Felder ohne Vorgabetexte und ändert keine Zusatzangaben",
+      "T-0825c Server: Alle Exporte entstehen nacheinander, jede Datei bleibt, kein Passwort steht darin",
+      "T-0825c Server: Claude legt über die echte Brücke einen Dienst an, ändert ihn, speichert und exportiert",
+      "T-0825c Server: Die lokale KI legt Dienste erst nach Ja an, Vorhandenes bleibt, Notizen gehen nicht an die KI",
+      "T-0825c Server: Einlesen ersetzt keinen Plan, legt Passwörter getrennt ab und startet nichts; kaputte Dateien ändern nichts",
+      "T-0825c Server: Pläne von der Platte warnen bis zum ersten Start, auch nach Wiederherstellen; ein Ja gilt nur für den gezeigten Plan; Werte vom PC werden genannt",
+      "T-0825c Server: Starten, Protokoll, Stoppen und Löschen laufen erst nach Ja; Daten bleiben ohne eigenes Ja (Ersatz für Docker)",
+      "T-0825c Server: Über die Menüleiste anlegen, verbinden, bearbeiten, prüfen und beheben; die Tastatur bedient den Plan"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.142 (Stand 3f8856d)",
+    "Shell": true,
+    "WarmMs": 10,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "spielserver-programm",
+    "Name": "Spiele-Server & Bestenlisten",
+    "Studio": "STUDIO-GAMESERVER-01",
+    "StudioName": "Spiele-Server & Bestenlisten",
+    "Area": "Entwickeln",
+    "Type": [
+      "Bestenlisten mit Grenzwerten, Schutz, laufender Server mit Spielern, Lasttest und Anbindung (wie Nakama und LootLocker)"
+    ],
+    "Functions": [
+      {
+        "Nr": "GS-01",
+        "Name": "Bestenlisten: mehr oder weniger ist besser; bester, letzter oder alle Läufe zählen",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielbuch_Ui"
+      },
+      {
+        "Nr": "GS-02",
+        "Name": "Heute, diese Woche, immer; Wechsel um Mitternacht der gewählten Zeitzone",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielbuch_Ui"
+      },
+      {
+        "Nr": "GS-03",
+        "Name": "Spielernamen ohne Konto, eindeutig, gesperrte Wörter",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielbuch_Ui"
+      },
+      {
+        "Nr": "GS-04",
+        "Name": "Spielstände, ein altes Gerät überschreibt keinen neueren Stand",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielbuch_Ui"
+      },
+      {
+        "Nr": "GS-05",
+        "Name": "Räume für 2 bis 16 Spieler, der Server reicht Nachrichten weiter",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielbuch_Ui"
+      },
+      {
+        "Nr": "GS-06",
+        "Name": "Schutz: unterschriebene Läufe, Grenzwerte, Begrenzung je Zeit, Sperrliste; Hinweis auf die Grenzen",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielbuch_Ui"
+      },
+      {
+        "Nr": "GS-07",
+        "Name": "Datensparsam: Auskunft und Löschen, auch auf der Platte",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielbuch_Ui"
+      },
+      {
+        "Nr": "GS-08",
+        "Name": "Server im Studio starten, nur auf diesem PC, mit Verwaltung; endet mit dem Dokument",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielserver_Ui"
+      },
+      {
+        "Nr": "GS-09",
+        "Name": "Lasttest mit Messwerten und Abgleich der Liste",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielserver_Ui"
+      },
+      {
+        "Nr": "GS-10",
+        "Name": "Server-Projekt als ZIP mit Dockerfile und Anleitung",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielserver_Ui"
+      },
+      {
+        "Nr": "GS-11",
+        "Name": "Anbindung für Browserspiele, Pixel-Spiele und Godot, dazu ein Beispielspiel",
+        "State": "umgesetzt",
+        "Test": "reports/T-0825c/logs"
+      },
+      {
+        "Nr": "GS-12",
+        "Name": "Lokale KI legt Listen nach Ja an, Claude baut mit; Starten und weitere Webseiten nur die Person",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielserver_Ui"
+      },
+      {
+        "Nr": "GS-13",
+        "Name": "Freunde, Chat, Turniere, Spielsuche, Regeln auf dem Server",
+        "State": "offen",
+        "Test": "–"
+      },
+      {
+        "Nr": "GS-14",
+        "Name": "Eigene HTML-Spiele im Ordner `www` liefert der Server selbst aus; fremde Seiten und per Doppelklick geöffnete Dateien lehnt er ab",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielserver_Ui"
+      },
+      {
+        "Nr": "GS-15",
+        "Name": "Die Datendatei bleibt begrenzt: Verdichten, Höchstzahl je Spieler und Minute, Obergrenze für alle Spielstände",
+        "State": "umgesetzt",
+        "Test": "T0825cSpielbuch_Ui"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-GAMESERVER-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Liste: mehr ist besser (Listen)",
+      "Liste: weniger ist besser (Listen)",
+      "Bestenliste entfernen (Listen)",
+      "Server starten (Server)",
+      "Server stoppen (Server)",
+      "Beispielspiel öffnen (Server)",
+      "Ordner für eigene Spiele (Server)",
+      "Lasttest (Server)",
+      "Bestenlisten (Ansehen)",
+      "Schutz (Ansehen)",
+      "Server (Ansehen)",
+      "Lasttest (Ansehen)",
+      "Anbindung (Ansehen)",
+      "Server-Projekt (ZIP) (Exportieren)",
+      "Anbindung für Browser (JavaScript) (Exportieren)",
+      "Anbindung für Godot (GDScript) (Exportieren)",
+      "Einstellungen (JSON) (Exportieren)",
+      "Bestenliste (CSV) (Exportieren)",
+      "Lasttest (Markdown) (Exportieren)"
+    ],
+    "Formats": [
+      ".csv",
+      ".gd",
+      ".js",
+      ".json",
+      ".md",
+      ".tdoc",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/spielserver-nakama-lootlocker.md",
+    "ReaSummary": "Vorbild-Analyse Spiele-Server & Bestenlisten: Nakama, LootLocker (Clean-Room)",
+    "Ui": [
+      "Bestenlisten mit Grenzwerten, Schutz, laufender Server mit Spielern, Lasttest und Anbindung (wie Nakama und LootLocker)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Spiele-Server & Bestenlisten"
+    ],
+    "Tests": [
+      "T-0825c Spiele-Server: Zwei Spieler reden im Raum, der dritte passt nicht hinein, ohne Anmeldung geht nichts"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825c/logs/ergebnis.txt; Lauf: 1 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.142 (Stand 3f8856d)",
+    "Shell": true,
+    "WarmMs": 12,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "chatbot-programm",
+    "Name": "Chatbots bauen",
+    "Studio": "STUDIO-CHATBOT-01",
+    "StudioName": "Chatbots bauen",
+    "Area": "Entwickeln",
+    "Type": [
+      "Gesprächsplan mit Verbindungen, Wissenstexte, Testgespräch, Testfälle und offene Fragen (wie Voiceflow und Typebot)"
+    ],
+    "Functions": [
+      {
+        "Nr": "CB-01",
+        "Name": "Gesprächsplan mit Nachricht, Auswahl, Frage, Bedingung, gemerktem Wert, Wissen, Mensch und Ende",
+        "State": "umgesetzt",
+        "Test": "T0825cChatbotTests"
+      },
+      {
+        "Nr": "CB-02",
+        "Name": "Eingaben prüfen: Text, Zahl, E-Mail, Datum",
+        "State": "umgesetzt",
+        "Test": "T0825cChatbotTests"
+      },
+      {
+        "Nr": "CB-03",
+        "Name": "Antworten nur aus eigenen Wissenstexten, mit Quelle und Schreibfehler-Suche",
+        "State": "umgesetzt",
+        "Test": "T0825cChatbotTests"
+      },
+      {
+        "Nr": "CB-04",
+        "Name": "Eingelesene Texte bleiben Text und steuern den Bot nicht",
+        "State": "umgesetzt",
+        "Test": "T0825cChatbot_Ui"
+      },
+      {
+        "Nr": "CB-05",
+        "Name": "Prüfung auf Kreise, Sackgassen, unbekannte Werte und fehlenden Kontakt",
+        "State": "umgesetzt",
+        "Test": "T0825cChatbotTests"
+      },
+      {
+        "Nr": "CB-06",
+        "Name": "Testgespräch im Studio, auf Wunsch von der lokalen KI formuliert",
+        "State": "umgesetzt",
+        "Test": "T0825cChatbotTests"
+      },
+      {
+        "Nr": "CB-07",
+        "Name": "Gespeicherte Testfälle",
+        "State": "umgesetzt",
+        "Test": "T0825cChatbot_Ui"
+      },
+      {
+        "Nr": "CB-08",
+        "Name": "Offene Fragen sammeln, aus der fertigen Seite einlesen, als Wissenstext beantworten",
+        "State": "umgesetzt",
+        "Test": "T0825cChatbot_Ui"
+      },
+      {
+        "Nr": "CB-09",
+        "Name": "Übergabe an einen Menschen per E-Mail mit Gesprächsverlauf, Telefon oder Webseite",
+        "State": "umgesetzt",
+        "Test": "reports/T-0825c/logs/chatbot-browser.txt"
+      },
+      {
+        "Nr": "CB-10",
+        "Name": "Webseite als eine Datei, ohne Internet, mit Hinweis auf den Bot",
+        "State": "umgesetzt",
+        "Test": "reports/T-0825c/logs/chatbot-browser.txt"
+      },
+      {
+        "Nr": "CB-11",
+        "Name": "Einbau als Fenster für eigene Webseiten, vom Stil der Seite getrennt",
+        "State": "umgesetzt",
+        "Test": "reports/T-0825c/logs/chatbot-browser.txt"
+      },
+      {
+        "Nr": "CB-12",
+        "Name": "Studio und fertiger Bot führen dieselben Gespräche",
+        "State": "umgesetzt",
+        "Test": "T0825cChatbotTests"
+      },
+      {
+        "Nr": "CB-13",
+        "Name": "Lokale KI legt Fragen nach Ja an, Claude baut mit; Kontakt, Besucherfragen und Einlesen nur die Person",
+        "State": "umgesetzt",
+        "Test": "T0825cChatbot_Ui"
+      },
+      {
+        "Nr": "CB-14",
+        "Name": "WhatsApp, Telegram, Sprache, Anbindung an andere Programme",
+        "State": "offen",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-CHATBOT-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Nachricht (Schritte)",
+      "Auswahl (Schritte)",
+      "Frage (Schritte)",
+      "Wissen fragen (Schritte)",
+      "Bedingung (Schritte)",
+      "Wert merken (Schritte)",
+      "An einen Menschen (Schritte)",
+      "Ende (Schritte)",
+      "Verbinden (Schritte)",
+      "Schritt entfernen (Schritte)",
+      "Plan ordnen (Schritte)",
+      "Text schreiben (Wissen)",
+      "Datei einlesen … (Wissen)",
+      "Offene Fragen einlesen … (Wissen)",
+      "Testgespräch beginnen (Testen)",
+      "Gespräch als Testfall sichern (Testen)",
+      "Alle Testfälle prüfen (Testen)",
+      "Ablauf prüfen (Testen)",
+      "Ablauf (Ansehen)",
+      "Wissen (Ansehen)",
+      "Testgespräch (Ansehen)",
+      "Testfälle (Ansehen)",
+      "Offene Fragen (Ansehen)",
+      "Kontakt und Aussehen (Ansehen)",
+      "Webseite ohne Internet (HTML) (Exportieren)",
+      "Einbau für eigene Webseiten (JavaScript) (Exportieren)",
+      "Gesprächsplan (SVG) (Exportieren)",
+      "Gesprächsplan (PDF) (Exportieren)",
+      "Testbericht (Markdown) (Exportieren)"
+    ],
+    "Formats": [
+      ".html",
+      ".js",
+      ".md",
+      ".pdf",
+      ".svg",
+      ".tdoc"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/chatbot-voiceflow-typebot.md",
+    "ReaSummary": "Vorbild-Analyse Chatbots bauen: Voiceflow, Typebot (Clean-Room)",
+    "Ui": [
+      "Gesprächsplan mit Verbindungen, Wissenstexte, Testgespräch, Testfälle und offene Fragen (wie Voiceflow und Typebot)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Chatbots bauen"
+    ],
+    "Tests": [
+      "T-0825c Chatbot Gegenprobe: Notiz, Kontakt, Besucherfragen, Merken und Einlesen bleiben für Claude gesperrt",
+      "T-0825c Chatbot: Claude legt über die echte Brücke einen Schritt an, ändert ihn, speichert und exportiert",
+      "T-0825c Chatbot: Die KI-Sicht zeigt weder Kontakt noch eingelesene Texte; die Seite exportiert dann nur die Person",
+      "T-0825c Chatbot: Die lokale KI legt eine Frage erst nach Ja an, Vorhandenes bleibt, Notizen gehen nicht an die KI",
+      "T-0825c Chatbot: Testgespräch, offene Frage, Testfall, Wissen einlesen; alle Exporte entstehen",
+      "T-0825c Chatbot: Über die Menüleiste anlegen, verbinden und bearbeiten; die Tastatur bedient den Plan; falsche Eingaben ändern nichts",
+      "T-0825c ECHT: lokale KI in „Chatbots bauen“"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825c/logs/ergebnis.txt; Lauf: 6 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.142 (Stand 3f8856d)",
+    "Shell": true,
+    "WarmMs": 10,
+    "WindowsOnly": []
+  },
+  {
+    "Id": "doku-programm",
+    "Name": "Dokumentation schreiben",
+    "Studio": "STUDIO-DOCS-01",
+    "StudioName": "Dokumentation schreiben",
+    "Area": "Entwickeln",
+    "Type": [
+      "Code-Editor (Dateibaum, Reiter, Farben je Sprache – wie VS Code)",
+      "Seitenbaum, Markdown-Editor und Vorschau nebeneinander, dazu Prüfung, Versionen und Bilder (wie MkDocs Material und GitBook)"
+    ],
+    "Functions": [
+      {
+        "Nr": "DK-01",
+        "Name": "Seitenbaum: anlegen, verschieben, einrücken, entfernen",
+        "State": "umgesetzt",
+        "Test": "T0825cDoku_Ui"
+      },
+      {
+        "Nr": "DK-02",
+        "Name": "Markdown-Editor mit Vorschau, Getipptes bleibt beim Wechsel und Schließen",
+        "State": "umgesetzt",
+        "Test": "T0825cDoku_Ui"
+      },
+      {
+        "Nr": "DK-03",
+        "Name": "Code mit Farben, Hinweise, Tabellen, Listen, Bilder, Querverweise",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-04",
+        "Name": "Versionen einfrieren, alte Versionen bleiben lesbar",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-05",
+        "Name": "Gerüst aus C#, Python und JavaScript, ohne zu bauen",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-06",
+        "Name": "Prüfung: tote Verweise, fehlende Bilder, leere Seiten, übersprungene Überschriften, lange Sätze",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-07",
+        "Name": "Webseite mit Suche ohne Internet, hell und dunkel, Handy",
+        "State": "umgesetzt",
+        "Test": "reports/T-0825c/logs/doku-browser.txt"
+      },
+      {
+        "Nr": "DK-08",
+        "Name": "Handbuch als PDF mit Inhalt und Seitenzahlen",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-09",
+        "Name": "Markdown für GitHub mit Startseite und Hinweisen",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-10",
+        "Name": "MkDocs-Ordner einlesen und ausgeben",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-11",
+        "Name": "Fremdes Markdown, HTML und `mkdocs.yml` bleiben wirkungslos",
+        "State": "umgesetzt",
+        "Test": "T0825cDokuTests"
+      },
+      {
+        "Nr": "DK-12",
+        "Name": "Lokale KI legt Seiten nach Ja an, Claude baut mit; Einlesen, Bilder, Freigabe und alte Versionen nur die Person",
+        "State": "umgesetzt",
+        "Test": "T0825cDoku_Ui"
+      },
+      {
+        "Nr": "DK-13",
+        "Name": "Gemeinsam schreiben, Kommentare, Übersetzungen, Veröffentlichen",
+        "State": "offen",
+        "Test": "–"
+      }
+    ],
+    "FunctionCatalog": "docs/spec/kataloge/STUDIO-DOCS-01_KATALOG.md",
+    "Engine": [],
+    "Tools": [
+      "Neue Seite (Seiten)",
+      "Neue Seite darunter (Seiten)",
+      "Nach oben (Seiten)",
+      "Nach unten (Seiten)",
+      "Einrücken (Seiten)",
+      "Ausrücken (Seiten)",
+      "Seite entfernen (Seiten)",
+      "Version einfrieren (Seiten)",
+      "Überschrift (Einfügen)",
+      "Hinweis (Einfügen)",
+      "Achtung (Einfügen)",
+      "Tabelle (Einfügen)",
+      "Code (Einfügen)",
+      "Verweis (Einfügen)",
+      "Bild … (Einfügen)",
+      "Gerüst aus Projekt … (Einlesen)",
+      "MkDocs oder Markdown-Ordner … (Einlesen)",
+      "Schreiben (Ansehen)",
+      "Prüfung (Ansehen)",
+      "Versionen (Ansehen)",
+      "Bilder und Aussehen (Ansehen)",
+      "Alles prüfen (Ansehen)",
+      "Webseite mit Suche (ZIP) (Exportieren)",
+      "Handbuch (PDF) (Exportieren)",
+      "Markdown für GitHub (ZIP) (Exportieren)",
+      "MkDocs-Ordner (ZIP) (Exportieren)",
+      "Prüfbericht (Markdown) (Exportieren)"
+    ],
+    "Formats": [
+      ".md",
+      ".pdf",
+      ".tdoc",
+      ".zip"
+    ],
+    "Dependencies": [],
+    "Rea": "docs/claude/vorbilder/doku-mkdocs-docusaurus.md",
+    "ReaSummary": "Vorbild-Analyse Dokumentation schreiben: MkDocs Material, Docusaurus, GitBook (Clean-Room)",
+    "Ui": [
+      "Code-Editor (Dateibaum, Reiter, Farben je Sprache – wie VS Code)",
+      "Seitenbaum, Markdown-Editor und Vorschau nebeneinander, dazu Prüfung, Versionen und Bilder (wie MkDocs Material und GitBook)",
+      "Menüband",
+      "Eigenschaften",
+      "Statusleiste",
+      "Dokument-Reiter"
+    ],
+    "Tabs": [
+      "Dokumentation schreiben"
+    ],
+    "Tests": [
+      "T-0825c Doku Gegenprobe: Notiz, Freigabe, Bilder, eingefrorene Versionen und Einlesen bleiben für Claude gesperrt",
+      "T-0825c Doku: Claude legt über die echte Brücke eine Seite an, ändert Text, speichert und exportiert",
+      "T-0825c Doku: Claude sieht eingelesene Seiten erst nach Freigabe und ändert sie vorher nicht; Bilder sieht Claude nie",
+      "T-0825c Doku: Die lokale KI legt eine Seite erst nach Ja an, Vorhandenes bleibt, Notizen gehen nicht an die KI",
+      "T-0825c Doku: Ein Klick auf den Verweis in der Vorschau öffnet die Seite, ein Klick daneben nicht",
+      "T-0825c Doku: Gerüst, Ordner und Bild einlesen; Einlesen ersetzt kein Dokument, kaputte Dateien ändern nichts; alle Exporte entstehen",
+      "T-0825c Doku: Getipptes bleibt beim Seitenwechsel, beim Wechsel des Dokuments, beim Sichern und im Export; Rückgängig erscheint im Editor",
+      "T-0825c Doku: Über die Menüleiste Seiten anlegen, ordnen, Bausteine einfügen und prüfen; falsche Dateinamen ändern nichts",
+      "T-0825c ECHT: lokale KI in „Dokumentation schreiben“"
+    ],
+    "SourceFiles": [],
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0825c/logs/ergebnis.txt; Lauf: 8 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.142 (Stand 3f8856d)",
+    "Shell": true,
+    "WarmMs": 15,
+    "WindowsOnly": []
   }
 ]

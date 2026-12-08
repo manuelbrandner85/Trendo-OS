@@ -41,8 +41,8 @@ public partial class MainWindow
         if (_ddZu) return; try { a(); _progErr.Remove(key); } catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or OverflowException) { var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => DdErgebnis(key, a)); } DdNachher(key);
     }
     /// <summary>Dokument oder Trendo schließt: laufende Arbeit dazu endet, auch der selbst gestartete Blender- oder FFmpeg-Prozess.</summary>
-    void DdDokumentZu(string key, ProgramDocument d) { if (_ddLauf.TryGetValue(key, out var l) && l.Dok == d.Id) l.Cts.Cancel(); EwOrdnerWeg(d); if (_rgFrage?.Doc == d.Id) RgFrageZu(null); if (_skAufnahme is not null && _skAufnahmeDok == d.Id) SkAufnahmeWeg(); if (_skMotorDok == d.Id || key == KlangKey) SkStopp(); }
-    void DdAllesZu() { _ddZu = true; foreach (var l in _ddLauf.Values.ToList()) l.Cts.Cancel(); EwAllesWeg(); if (_skAufnahme is not null) SkAufnahmeWeg(); SkStopp(); }
+    void DdDokumentZu(string key, ProgramDocument d) { if (_ddLauf.TryGetValue(key, out var l) && l.Dok == d.Id) l.Cts.Cancel(); EwOrdnerWeg(d); if (_rgFrage?.Doc == d.Id) RgFrageZu(null); if (_skAufnahme is not null && _skAufnahmeDok == d.Id) SkAufnahmeWeg(); if (_skMotorDok == d.Id || key == KlangKey) SkStopp(); GsStopp(d.Id); }
+    void DdAllesZu() { _ddZu = true; foreach (var l in _ddLauf.Values.ToList()) l.Cts.Cancel(); EwAllesWeg(); if (_skAufnahme is not null) SkAufnahmeWeg(); SkStopp(); GsAlleStoppen(); }
     static void DdWeg(string ordner) { try { if (Directory.Exists(ordner)) Directory.Delete(ordner, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* eigener Zwischenordner, noch in Benutzung: bleibt liegen */ } }
 
     /// <summary>Blender im Hintergrund. Je Programm läuft höchstens ein Auftrag; der Zustand wird immer zurückgesetzt, auch bei Fehler und Abbruch.</summary>

@@ -13,7 +13,7 @@ public class StudioFolds_Ui
     [Fact(DisplayName = "Studio-Ordnung: 49 Studios in der Übersicht; jedes Ziel einer Zusammenlegung existiert und bleibt selbst sichtbar")]
     public void Plan_is_consistent()
     {
-        Assert.Equal(109, StudioCatalog.ById.Keys.Count(StudioCatalog.InOverview)); // + Pixel-Spiele, Mods (T-824a), + Materialien, Figuren, Rundgang (T-824b), + Spiel-Sound, Brettspiele (T-824c), + drei Studios Haus & Netz (T-823a), + zwei Studios Technik (T-823b), + zwei Studios System (T-821c), + drei Geräte-Studios (T-821b), + drei Studios System – Aufräumen (T-821a), + drei Studios Kunden & Reichweite (T-820c), + drei Gestalten-Studios (T-820b), + drei Studios Business & Geld (T-820a), + Stammbaum (T-788), + Rezepte & Ernährung (T-787), + acht Studios Wissen & Lernen (T-779 Quiz/Kurse, T-780 Referate/Zeitleisten, T-781 Mathe/Naturwissenschaft, T-782 Nachhilfe/Programmieren lernen; T-784), + sieben Büro-Studios, + Künstlerstudio (15.11.2026)
+        Assert.Equal(113, StudioCatalog.ById.Keys.Count(StudioCatalog.InOverview)); // + Pixel-Spiele, Mods (T-824a), + Materialien, Figuren, Rundgang (T-824b), + Spiel-Sound, Brettspiele (T-824c), + drei Studios Haus & Netz (T-823a), + zwei Studios Technik (T-823b), + zwei Studios System (T-821c), + drei Geräte-Studios (T-821b), + drei Studios System – Aufräumen (T-821a), + drei Studios Kunden & Reichweite (T-820c), + drei Gestalten-Studios (T-820b), + drei Studios Business & Geld (T-820a), + Stammbaum (T-788), + Rezepte & Ernährung (T-787), + acht Studios Wissen & Lernen (T-779 Quiz/Kurse, T-780 Referate/Zeitleisten, T-781 Mathe/Naturwissenschaft, T-782 Nachhilfe/Programmieren lernen; T-784), + sieben Büro-Studios, + Künstlerstudio (15.11.2026)
         Assert.Equal(18, StudioCatalog.FoldedInto.Count);
         foreach (var (id, host) in StudioCatalog.FoldedInto)
         {
@@ -27,7 +27,7 @@ public class StudioFolds_Ui
     {
         var (w, _, _) = Ui.Open(); w.Width = 1600; w.Height = 1000;
         w.Show("studios"); Settle();
-        Assert.Equal("109 Studios", w.Find<TextBlock>("studios-count").Text![..11]); // + Pixel-Spiele, Mods (T-824a), + Materialien, Figuren, Rundgang (T-824b), + Spiel-Sound, Brettspiele (T-824c), + drei Studios Kunden & Reichweite (T-820c), + drei Gestalten-Studios (T-820b), T-820a: + Mahnungen, Belege & Spesen, Preise kalkulieren; T-787: + Rezepte & Ernährung; T-788: + Stammbaum; T-784: acht neue Studios; zählt erst mit den Einträgen in requirements.yaml
+        Assert.Equal("113 Studios", w.Find<TextBlock>("studios-count").Text![..11]); // + Pixel-Spiele, Mods (T-824a), + Materialien, Figuren, Rundgang (T-824b), + Spiel-Sound, Brettspiele (T-824c), + drei Studios Kunden & Reichweite (T-820c), + drei Gestalten-Studios (T-820b), T-820a: + Mahnungen, Belege & Spesen, Preise kalkulieren; T-787: + Rezepte & Ernährung; T-788: + Stammbaum; T-784: acht neue Studios; zählt erst mit den Einträgen in requirements.yaml
         w.Find<TextBox>("txt-studio-search").Text = "Kostenlose KI finden"; Settle();
         Assert.StartsWith("1 Studios", w.Find<TextBlock>("studios-count").Text);
         w.Find<TextBox>("txt-studio-search").Text = "Texte übersetzen"; Settle();

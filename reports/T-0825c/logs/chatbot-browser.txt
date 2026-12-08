@@ -1,0 +1,22 @@
+edge Titel: Hilfe im Fahrradladen | Anfang: Du sprichst mit einem Chatbot, nicht mit einem Menschen. Fragen ohne Antwort merkt sich nur dieser Browser.
+  Tab-Weg: Neu beginnen > Du sprichst mit eine > Frage zum Laden
+   Wann habt ihr samstags offen? -> Chatbot: Der Laden ist Montag bis Freitag von 9 bis 18 Uhr geöffnet, am Samstag von 10 bis 14 Uhr.Quelle: Öffnungszeiten, Laden
+   Verkauft ihr Boote? -> Chatbot: Dazu habe ich nichts gefunden.
+   Mensch: E-Mail mit diesem Gespräch schreiben mailto:hallo@example.org | Anrufen: +49 30 000000 tel:+4930000000
+   Mail: mailto:hallo@example.org?subject=Frage über den Chatbot&body=Chatbot: Hallo! Worum geht es? / Ich: Frage zum Laden / Chatbot: Frag mich zu Öffnungszeiten, Reparatur oder Leihrädern. / Ich: Wann habt ihr samstags offen? / Chatbot: Der Laden ist Montag bis Freitag von 9 bis 18 Uhr geöffnet, am Samstag
+   Ziele unter 24 px: 0 quer: false
+   Auswertung: data:application/json;charset=utf-8,{"offen":[{"frage":"Verkauft ihr Boote?","zahl":1}]}
+  Einbau offen: true Fokus: INPUT
+  Escape schließt: true Fokus: Hilfe im Fahrradladen
+  Konsole: 0  | Netz außerhalb: 0
+chrome Titel: Hilfe im Fahrradladen | Anfang: Du sprichst mit einem Chatbot, nicht mit einem Menschen. Fragen ohne Antwort merkt sich nur dieser Browser.
+  Tab-Weg: Neu beginnen > Du sprichst mit eine > Frage zum Laden
+   Wann habt ihr samstags offen? -> Chatbot: Der Laden ist Montag bis Freitag von 9 bis 18 Uhr geöffnet, am Samstag von 10 bis 14 Uhr.Quelle: Öffnungszeiten, Laden
+   Verkauft ihr Boote? -> Chatbot: Dazu habe ich nichts gefunden.
+   Mensch: E-Mail mit diesem Gespräch schreiben mailto:hallo@example.org | Anrufen: +49 30 000000 tel:+4930000000
+   Mail: mailto:hallo@example.org?subject=Frage über den Chatbot&body=Chatbot: Hallo! Worum geht es? / Ich: Frage zum Laden / Chatbot: Frag mich zu Öffnungszeiten, Reparatur oder Leihrädern. / Ich: Wann habt ihr samstags offen? / Chatbot: Der Laden ist Montag bis Freitag von 9 bis 18 Uhr geöffnet, am Samstag
+   Ziele unter 24 px: 0 quer: false
+   Auswertung: data:application/json;charset=utf-8,{"offen":[{"frage":"Verkauft ihr Boote?","zahl":1}]}
+  Einbau offen: true Fokus: INPUT
+  Escape schließt: true Fokus: Hilfe im Fahrradladen
+  Konsole: 0  | Netz außerhalb: 0
