@@ -32,6 +32,8 @@ public sealed class BrettSerie
     public string Id { get; set; } = BizJson.NewId("s"); public string Name { get; set; } = "Karten"; public string Form { get; set; } = "rechteck"; public double B { get; set; } = 63; public double H { get; set; } = 88; public double Ecke { get; set; } = 3;
     public string Farbe { get; set; } = "#FBF7EC"; public string Rueckfarbe { get; set; } = "#1E3A5F"; public string Rueckseite { get; set; } = ""; public string Ruecksymbol { get; set; } = "stern";
     public List<string> Spalten { get; set; } = ["Titel", "Text", "Symbol"]; public List<BrettKarte> Karten { get; set; } = []; public List<BrettElement> Elemente { get; set; } = [];
+    /// <summary>Aus einer Tabelle eingelesen. Den Inhalt bekommt die KI nicht zu sehen.</summary>
+    public bool Fremd { get; set; }
 }
 public sealed class BrettSymbol { public string Id { get; set; } = BizJson.NewId("y"); public string Name { get; set; } = ""; public string Pfad { get; set; } = ""; }
 public sealed class BrettKapitel { public string Art { get; set; } = "sonst"; public string Titel { get; set; } = ""; public string Text { get; set; } = ""; }
@@ -205,7 +207,7 @@ public static partial class Brettspiel
     {
         if (csv.Length > 2_000_000) throw new InvalidOperationException("Die Tabelle ist zu groß."); var rows = Shop.ParseCsv(csv); if (rows.Count < 2) throw new InvalidOperationException("Die Tabelle braucht eine Kopfzeile und mindestens eine Karte."); if (rows.Count > MaxKarten + 1) throw new InvalidOperationException($"Höchstens {MaxKarten} Karten je Tabelle.");
         var kopf = rows[0].Select(c => c.Trim().TrimStart('﻿')).ToList(); while (kopf.Count > 0 && kopf[^1].Length == 0) kopf.RemoveAt(kopf.Count - 1); var ia = kopf.FindIndex(c => c.Equals("Anzahl", StringComparison.OrdinalIgnoreCase)); var spalten = kopf.Where((_, i) => i != ia).ToList();
-        var v = Serie(b); var neu = v is null ? NeueSerie(new BrettBuch(), "karte", name) : BizJson.Clone(v); neu.Id = BizJson.NewId("s"); neu.Name = FreierName(b.Serien.Select(x => x.Name), name.Length > 50 ? name[..50] : name); (neu.Spalten, neu.Karten) = (spalten, []); var fehler = new List<string>();
+        var v = Serie(b); var neu = v is null ? NeueSerie(new BrettBuch(), "karte", name) : BizJson.Clone(v); neu.Id = BizJson.NewId("s"); neu.Name = FreierName(b.Serien.Select(x => x.Name), name.Length > 50 ? name[..50] : name); (neu.Spalten, neu.Karten, neu.Fremd) = (spalten, [], true); var fehler = new List<string>();
         for (var r = 1; r < rows.Count; r++)
         {
             var z = rows[r].ToList(); if (z.All(string.IsNullOrWhiteSpace)) continue; while (z.Count < kopf.Count) z.Add(""); var n = 1;

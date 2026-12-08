@@ -291,17 +291,31 @@ class Lauf {
 }
 
 // ---- Seite: Bild, Tasten, Controller, Töne ----
-function start(d) {
+function start(d, td) {
   const c = document.getElementById("spiel"), g = c.getContext("2d"), bild = g.createImageData(320, 180), puffer = new Uint8Array(57600);
   const farben = [[0, 0, 0], ...d.farben.map(f => [1, 3, 5].map(i => parseInt(f.slice(i, i + 2), 16)))];
   const tasten = { ArrowLeft: 1, KeyA: 1, ArrowRight: 2, KeyD: 2, ArrowUp: 4, KeyW: 4, ArrowDown: 8, KeyS: 8, Space: 16, KeyK: 16, KeyX: 32, KeyL: 32, ControlLeft: 32 };
   const gedrueckt = new Set(); let finger = 0, s = new Lauf(d), ton = null, an = false, pause = false, vor = 0, rest = 0, nochmal = false, pad0 = 0;
-  const knopf = document.getElementById("start");
-  const los = () => { an = true; pause = false; knopf.hidden = true; if (!ton && window.AudioContext) ton = new AudioContext(); c.focus(); };
+  const knopf = document.getElementById("start"), tonKnopf = document.getElementById("ton");
+  // Ton hört nur zu: Er liest s.Klang nach jedem Schritt und ändert am Ablauf nichts.
+  let stumm = td.aus, klaenge = [], naechste = [];
+  const tonAn = () => {
+    ton = new AudioContext();
+    klaenge = td.klang.map(v => v.map(t => { const r = atob(t), b = ton.createBuffer(1, r.length / 2, td.rate), f = b.getChannelData(0); for (let i = 0; i < f.length; i++) { const x = r.charCodeAt(i * 2) | r.charCodeAt(i * 2 + 1) << 8; f[i] = (x > 32767 ? x - 65536 : x) / 32768; } return b; }));
+    naechste = klaenge.map(() => 0);
+  };
+  const schalter = () => { tonKnopf.textContent = stumm ? "Ton an" : "Ton aus"; };
+  tonKnopf.onclick = () => { stumm = !stumm; schalter(); if (an && !pause) c.focus(); }; schalter();
+  const klang = k => {
+    if (!ton || stumm) return;
+    klaenge.forEach((v, i) => { if (k >> i & 1 && v.length) { const q = ton.createBufferSource(); q.buffer = v[naechste[i]++ % v.length]; q.connect(ton.destination); q.start(); } });
+  };
+  const los = () => { an = true; pause = false; knopf.hidden = true; if (!ton && window.AudioContext) tonAn(); c.focus(); };
   knopf.onclick = los;
   addEventListener("keydown", e => {
     if (e.code === "Enter" || e.code === "NumpadEnter") { if (!an || pause) los(); else if (s.Modus !== 0) nochmal = true; e.preventDefault(); return; }
     if (e.code === "Escape" && an) { pause = true; knopf.textContent = "Weiter"; knopf.hidden = false; knopf.focus(); return; }
+    if (e.code === "KeyM" && !e.repeat) { tonKnopf.click(); return; }
     if (tasten[e.code] && an && !pause) { gedrueckt.add(e.code); e.preventDefault(); }
   });
   addEventListener("keyup", e => gedrueckt.delete(e.code));
@@ -320,15 +334,6 @@ function start(d) {
     }
     return e;
   };
-  const piep = (von, bis, dauer, art) => {
-    if (!ton) return; const o = ton.createOscillator(), l = ton.createGain(), t = ton.currentTime;
-    o.type = art; o.frequency.setValueAtTime(von, t); o.frequency.exponentialRampToValueAtTime(bis, t + dauer);
-    l.gain.setValueAtTime(0.06, t); l.gain.exponentialRampToValueAtTime(0.001, t + dauer); o.connect(l).connect(ton.destination); o.start(t); o.stop(t + dauer);
-  };
-  const klang = k => {
-    if (k & 1) piep(280, 560, 0.12, "square"); if (k & 2) piep(880, 1320, 0.1, "square"); if (k & 4) piep(220, 70, 0.3, "sawtooth"); if (k & 8) piep(900, 300, 0.07, "square");
-    if (k & 16) piep(300, 60, 0.18, "square"); if (k & 32) piep(440, 1760, 0.6, "triangle"); if (k & 64) piep(330, 60, 0.8, "triangle");
-  };
   const malen = () => { s.male(puffer); for (let i = 0; i < 57600; i++) { const f = farben[puffer[i]]; bild.data[i * 4] = f[0]; bild.data[i * 4 + 1] = f[1]; bild.data[i * 4 + 2] = f[2]; bild.data[i * 4 + 3] = 255; } g.putImageData(bild, 0, 0); };
   const lauf = jetzt => {
     requestAnimationFrame(lauf);
@@ -337,11 +342,11 @@ function start(d) {
     else if (an && !pause && s.Modus !== 0 && neu & 80) nochmal = true;
     rest = Math.min(rest + jetzt - vor, 100); vor = jetzt;
     if (nochmal) { s = new Lauf(d); nochmal = false; }
-    if (an && !pause) { let e = (finger | p) & 63; for (const t of gedrueckt) e |= tasten[t]; while (rest >= 1000 / 60) { rest -= 1000 / 60; const m = s.Modus; s.schritt(e); if (m === 0) klang(s.Klang); } } else rest = 0;
+    if (an && !pause) { let e = (finger | p) & 63; for (const t of gedrueckt) e |= tasten[t]; while (rest >= 1000 / 60) { rest -= 1000 / 60; const m = s.Modus, lv = s.Lv; s.schritt(e); if (m === 0) klang(s.Klang | (s.Lv !== lv ? 128 : 0)); } } else rest = 0;
     malen();
   };
   // Für Vergleichsläufe: Band abspielen und das letzte Bild liefern.
   window.trendoBand = band => { pause = true; an = true; s = new Lauf(d); const h = []; for (const e of band) { s.schritt(e); h.push(s.summe()); } malen(); return { summen: h, bild: Array.from(puffer) }; };
   requestAnimationFrame(lauf);
 }
-if (typeof module !== "undefined") module.exports = { Lauf }; else start(JSON.parse(document.getElementById("daten").textContent));
+if (typeof module !== "undefined") module.exports = { Lauf }; else start(JSON.parse(document.getElementById("daten").textContent), JSON.parse(document.getElementById("tondaten").textContent));

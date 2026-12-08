@@ -108,7 +108,7 @@ public static class PixelMalen
     public static PixelRegel RegelAusWorten(PixelSpiel s, string wenn, string figur, string zahl, string dann, string folgeFigur, string folgeZahl, string text)
     {
         static string Gleich(string? x) => (x ?? "").Trim().Trim('„', '“', '"').ToLowerInvariant().Replace("ä", "ae").Replace("ö", "oe").Replace("ü", "ue").Replace("ß", "ss");
-        string Fig(string n, string was) => Gleich(n) is var g && s.Arten.FirstOrDefault(a => Gleich(a.Id) == g || Gleich(a.Name) == g) is { } a ? a.Id : throw new ArgumentException($"{was}: „{n}“ gibt es in diesem Spiel nicht. Es gibt: {string.Join(", ", s.Arten.Select(a => a.Name).Take(12))}.");
+        string Fig(string n, string was) => Gleich(n) is var g && s.Arten.FirstOrDefault(a => Gleich(a.Id) == g || Gleich(a.Name) == g || Gleich(s.KiName(a)) == g) is { } a ? a.Id : throw new ArgumentException($"{was}: „{n}“ gibt es in diesem Spiel nicht. Es gibt: {string.Join(", ", s.Arten.Select(s.KiName).Take(12))}.");
         static int Zahl(string z, string was) => string.IsNullOrWhiteSpace(z) ? 1 : int.TryParse(z.Trim(), out var n) ? n : throw new ArgumentException($"{was}: bitte eine ganze Zahl.");
         var a = PixelSpiel.Ausloeser.FirstOrDefault(x => x.Id == Gleich(wenn)); var d = PixelSpiel.Taten.FirstOrDefault(x => x.Id == Gleich(dann));
         if (a.Id is null) throw new ArgumentException($"Auslöser „{wenn}“ gibt es nicht. Möglich: {string.Join(", ", PixelSpiel.Ausloeser.Select(x => x.Id))}.");

@@ -334,7 +334,7 @@ public class T0824aPixelTests(ITestOutputHelper log)
     {
         var s = PixelVorlagen.Neu("huepfen", "t"); s.Name = "</script><img src=x onerror=alert(1)>"; s.Bilder[0].Herkunft = "--><script>alert(2)</script>"; s.Regeln[0].Dann[0].Text = "</script><b>";
         var h = PixelExport.Html(s);
-        Assert.DoesNotContain("<img", h); Assert.DoesNotContain("alert(2)</script>", h); Assert.Equal(2, h.Split("</script>").Length - 1); Assert.Equal(2, h.Split("<script").Length - 1);
+        Assert.DoesNotContain("<img", h); Assert.DoesNotContain("alert(2)</script>", h); Assert.Equal(3, h.Split("</script>").Length - 1); Assert.Equal(3, h.Split("<script").Length - 1); // Spieldaten, Tondaten (T-0824i), Code
         Assert.DoesNotContain("http://", h); Assert.DoesNotContain("https://", h); Assert.Contains("default-src 'none'", h); Assert.True(h.Length < 900_000);
     }
 

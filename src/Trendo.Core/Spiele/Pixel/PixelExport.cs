@@ -20,7 +20,7 @@ public static class PixelExport
     {
         var sb = new StringBuilder($"{s.Name}\nGebaut mit Trendo OS, Programm „Pixel-Spiele“.\n\nSpielcode (Ablauf, Anzeige, Pixelschrift): von Trendo, darf mit dem Spiel weitergegeben werden.\n\nBilder:\n");
         foreach (var b in s.Bilder) sb.Append($"- {b.Name}: {(b.Herkunft == "" ? "im Studio gezeichnet oder aus einer Trendo-Vorlage" : b.Herkunft)}\n");
-        return sb.ToString();
+        return sb.Append(s.Ton.Lizenzen()).ToString();
     }
 
     /// <summary>Das ganze Spiel in einer Datei, läuft ohne Internet in jedem neueren Browser.</summary>
@@ -40,19 +40,21 @@ public static class PixelExport
             #start{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;padding:14px 34px;font:600 20px system-ui,sans-serif;background:#c9a24b;color:#15110d;border:0;border-radius:8px;cursor:pointer}
             #start:focus-visible{outline:3px solid #fff6e0;outline-offset:3px}[hidden]{display:none!important}
             p{margin:0;text-align:center;font-size:14px;color:#c9bfae}#touch{display:none;width:100%;justify-content:space-between;touch-action:none;user-select:none}
+            #ton{font:14px system-ui,sans-serif;padding:4px 12px;border:1px solid #c9a24b;border-radius:6px;background:#241d16;color:#f2e9d8;cursor:pointer}#ton:focus-visible{outline:3px solid #fff6e0;outline-offset:2px}
             #touch div{display:flex;gap:8px}#touch button{width:56px;height:56px;font-size:20px;border:1px solid #c9a24b;border-radius:50%;background:#241d16;color:#f2e9d8;touch-action:none}
             @media (pointer:coarse){#touch{display:flex} }
             </style></head><body>
             <div id="b"><canvas id="spiel" width="320" height="180" tabindex="0" aria-label="{{titel}}"></canvas><button id="start">Spielen</button></div>
             <div id="touch"><div><button data-t="1" aria-label="Links">◀</button><button data-t="2" aria-label="Rechts">▶</button><button data-t="4" aria-label="Hoch">▲</button><button data-t="8" aria-label="Runter">▼</button></div><div><button data-t="32">B</button><button data-t="16">A</button></div></div>
-            <p>Pfeiltasten oder WASD, Leertaste = A, X = B, Esc = Pause. Controller geht auch.</p>
+            <p>Pfeiltasten oder WASD, Leertaste = A, X = B, Esc = Pause. Controller geht auch. <button id="ton">Ton aus</button> (M)</p>
             <script type="application/json" id="daten">{{daten}}</script>
+            <script type="application/json" id="tondaten">{{s.Ton.Json().ToJsonString()}}</script>
             <!--
             {{Lizenzen(s).Replace("--", "–").Replace("<", "").Replace(">", "")}}-->
             <script>
             {{Quelltext("spiel.js")}}
             </script></body></html>
-            """;
+            """.ReplaceLineEndings("\n"); // gleiche Datei, egal wie der Quelltext ausgecheckt ist
     }
 
     /// <summary>Dateien des Godot-4-Projekts (Pfad → Inhalt).</summary>
@@ -68,12 +70,13 @@ public static class PixelExport
             ["spiel.tscn"] = U("[gd_scene load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://spiel.gd\" id=\"1\"]\n\n[node name=\"Spiel\" type=\"Node2D\"]\nscript = ExtResource(\"1\")\n"),
             ["spiel.gd"] = U(Quelltext("spiel.gd")),
             ["daten.json"] = U(PixelBau.Daten(s).Json().ToJsonString()),
+            ["ton.json"] = U(s.Ton.Json().ToJsonString()),
             ["bilder/bilderbogen.png"] = Bogen(s).Png,
             ["bilder/bilderbogen.json"] = U(Bogen(s).Json),
             ["bilder/.gdignore"] = [],
             [".gitignore"] = U(".godot/\n"),
             ["LIZENZEN.txt"] = U(Lizenzen(s)),
-            ["LIESMICH.txt"] = U($"{s.Name} – Godot-4-Projekt von Trendo.\nÖffnen: Godot starten, „Importieren“, project.godot wählen. Spielen mit F5.\nDie Spielregeln stehen in daten.json, der Ablauf in spiel.gd. Er ist derselbe wie im Studio.\n"),
+            ["LIESMICH.txt"] = U($"{s.Name} – Godot-4-Projekt von Trendo.\nÖffnen: Godot starten, „Importieren“, project.godot wählen. Spielen mit F5.\nDie Spielregeln stehen in daten.json, der Ablauf in spiel.gd. Er ist derselbe wie im Studio.\nDie Klänge stecken in ton.json. Die Taste M schaltet den Ton aus und an. Wem sie gehören, steht in LIZENZEN.txt.\n"),
         };
     }
 

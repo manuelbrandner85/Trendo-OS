@@ -152,8 +152,14 @@ public partial class MainWindow
     {
         var a = Brettspiel.Lesen(vorher); var b = Brettspiel.Lesen(nachher); var alt = a.Serien.Select(s => s.Id).ToHashSet(); b.Serien.RemoveAll(s => !alt.Contains(s.Id)); (b.Ansicht, b.AktivSerie, b.AktivKarte, b.AktivElement) = (a.Ansicht, a.AktivSerie, a.AktivKarte, a.AktivElement); return Brettspiel.Json(a).ToJsonString() == Brettspiel.Json(b).ToJsonString() ? null : "Die KI darf in „Brettspiele entwerfen“ nur neue Kartenserien anlegen. Vorhandenes bleibt.";
     }
-    /// <summary>Sicht für KI-Dienste: ohne Notiz und ohne Namen der Mitspielenden.</summary>
-    public static JsonObject BgKiSicht(JsonObject d) { var b = Brettspiel.Lesen(d); b.Notiz = ""; b.Partie.Spieler = [.. b.Partie.Spieler.Select((_, i) => "Person " + (i + 1))]; return Brettspiel.Json(b); }
+    /// <summary>Sicht für KI-Dienste: ohne Notiz, ohne Namen der Mitspielenden und ohne Texte aus eingelesenen Tabellen und Symboldateien.</summary>
+    public static JsonObject BgKiSicht(JsonObject d)
+    {
+        var b = Brettspiel.Lesen(d); b.Notiz = ""; b.Partie.Spieler = [.. b.Partie.Spieler.Select((_, i) => "Person " + (i + 1))];
+        foreach (var (s, i) in b.Serien.Select((s, i) => (s, i)).Where(x => x.s.Fremd)) { s.Name = $"Tabelle {i + 1}"; s.Rueckseite = ""; s.Spalten = [.. s.Spalten.Select((_, n) => $"Spalte {n + 1}")]; s.Elemente = []; foreach (var k in s.Karten) k.Werte = [.. k.Werte.Select(_ => "")]; }
+        foreach (var (y, i) in b.Symbole.Select((y, i) => (y, i))) { var neu = $"Eigenes Symbol {i + 1}"; foreach (var k in b.Serien.SelectMany(s => s.Karten)) k.Werte = [.. k.Werte.Select(v => v == y.Name ? neu : v)]; foreach (var s in b.Serien) { if (s.Ruecksymbol == y.Name) s.Ruecksymbol = neu; foreach (var e in s.Elemente) if (e.Inhalt == y.Name) e.Inhalt = neu; } y.Name = neu; }
+        return Brettspiel.Json(b);
+    }
 
     // ---------------- Programm ----------------
 

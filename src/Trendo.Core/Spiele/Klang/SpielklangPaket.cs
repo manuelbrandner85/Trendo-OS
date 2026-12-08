@@ -66,7 +66,7 @@ public static class SpielklangPaket
             ["absenken"] = new JsonObject { ["db"] = Z(b.AbsenkenDb), ["an_ms"] = Z(b.AbsenkenAn), ["ab_ms"] = Z(b.AbsenkenAb) }, ["stimmen"] = b.Stimmen,
         };
         f["spielklang.json"] = Encoding.UTF8.GetBytes(plan.ToJsonString(Schoen)); f["lizenzen.csv"] = [0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes(SpielKlang.LizenzCsv(b))];
-        if (ziel == "godot") { f["spielklang.gd"] = Encoding.UTF8.GetBytes(GodotSkript); f["LIESMICH.txt"] = Encoding.UTF8.GetBytes(GodotText); }
+        if (ziel == "godot") { f["spielklang.gd"] = Encoding.UTF8.GetBytes(GodotSkript); f["lizenzen.csv.import"] = "[remap]\nimporter=\"keep\"\n"u8.ToArray(); /* sonst hält Godot die Liste für eine Übersetzung */ f["LIESMICH.txt"] = Encoding.UTF8.GetBytes(GodotText); }
         if (ziel == "unreal") { f["spielklang_import.py"] = Encoding.UTF8.GetBytes(UnrealSkript); f["LIESMICH.txt"] = Encoding.UTF8.GetBytes(UnrealText); }
         return f;
     }
@@ -79,22 +79,25 @@ public static class SpielklangPaket
     public sealed record Inhalt(JsonObject Plan, IReadOnlyDictionary<string, byte[]> Dateien);
 
     /// <summary>Paket lesen und vollständig prüfen: Größe, Anzahl, Pfade, Verweise und jede WAV-Datei. Fremde Pakete gelten als unsicher.</summary>
-    public static Inhalt Lesen(string zip)
+    public static Inhalt Lesen(string zip) { using var s = File.OpenRead(zip); return Lesen(s); }
+    /// <summary>Wie oben, mit engeren Grenzen für Programme, die wenig brauchen.</summary>
+    public static Inhalt Lesen(Stream zip, int maxEintraege = MaxEintraege, long maxGesamt = MaxGesamt)
     {
         InvalidOperationException F(string s, Exception? e = null) => new("Dieses Klangpaket ist nicht lesbar: " + s, e);
         try
         {
-            using var z = ZipFile.OpenRead(zip); if (z.Entries.Count > MaxEintraege) throw F($"mehr als {MaxEintraege} Dateien."); var d = new Dictionary<string, byte[]>(StringComparer.Ordinal); long summe = 0;
+            using var z = new ZipArchive(zip, ZipArchiveMode.Read); if (z.Entries.Count > maxEintraege) throw F($"mehr als {maxEintraege} Dateien."); var d = new Dictionary<string, byte[]>(StringComparer.Ordinal); long summe = 0;
             foreach (var e in z.Entries)
             {
                 var n = e.FullName; if (n.EndsWith('/')) continue; if (n.Length > 200 || n.Contains('\\') || n.Contains(':') || n.StartsWith('/') || n.Split('/').Any(t => t is "" or "." or "..")) throw F("unerlaubter Dateiname.");
                 // nicht der angegebenen Größe vertrauen: beim Auspacken zählen
-                using var s = e.Open(); var ms = new MemoryStream(); var buf = new byte[81920]; int got; var grenze = n == "spielklang.json" ? MaxPlan : MaxGesamt - summe; while ((got = s.Read(buf)) > 0) { if (ms.Length + got > grenze) throw F("zu groß."); ms.Write(buf, 0, got); }
+                using var s = e.Open(); var ms = new MemoryStream(); var buf = new byte[81920]; int got; var grenze = n == "spielklang.json" ? MaxPlan : maxGesamt - summe; while ((got = s.Read(buf)) > 0) { if (ms.Length + got > grenze) throw F("zu groß."); ms.Write(buf, 0, got); }
                 summe += ms.Length; if (!d.TryAdd(n, ms.ToArray())) throw F("doppelter Dateiname.");
             }
             if (!d.TryGetValue("spielklang.json", out var pj)) throw F("spielklang.json fehlt."); var plan = JsonNode.Parse(pj, null, new JsonDocumentOptions { MaxDepth = 16 }) as JsonObject ?? throw F("falscher Aufbau.");
             if ((string?)plan["format"] != Format) throw F("anderes Format."); if ((int?)plan["version"] != Version) throw F("andere Version.");
-            void Wav(JsonNode? o, int samples) { var p = (string?)o?["wav"] ?? throw F("Dateiangabe fehlt."); if (!d.TryGetValue(p, out var w)) throw F($"„{p}“ fehlt."); var a = AudioFile.ReadWav(w); if (a.Length != samples) throw F($"„{p}“ hat {a.Length} statt {samples} Samples."); }
+            var laenge = new Dictionary<string, int>(); // jede Datei nur einmal lesen, auch wenn tausend Einträge auf sie zeigen
+            void Wav(JsonNode? o, int samples) { var p = (string?)o?["wav"] ?? throw F("Dateiangabe fehlt."); if (!d.TryGetValue(p, out var w)) throw F($"„{p}“ fehlt."); if (!laenge.TryGetValue(p, out var n)) laenge[p] = n = AudioFile.ReadWav(w).Length; if (n != samples) throw F($"„{p}“ hat {n} statt {samples} Samples."); }
             var ids = new HashSet<string>(); foreach (var k in plan["klaenge"]!.AsArray()) { if (!ids.Add((string)k!["id"]!)) throw F("doppelte Kennung."); Wav(k["dateien"], (int)k["samples"]!); }
             foreach (var e in plan["ereignisse"]!.AsArray()) foreach (var v in e!["varianten"]!.AsArray()) if (!ids.Contains((string)v!["klang"]!)) throw F("ein Ereignis verweist auf einen fehlenden Klang.");
             foreach (var a in plan["musik"]!["abschnitte"]!.AsArray()) foreach (var s in a!["spuren"]!.AsObject()) Wav(s.Value, (int)a["samples"]!);
@@ -135,10 +138,17 @@ public static class SpielklangPaket
         var _takt := -1
         var _pos := 0.0
         var _duck := 0.0
+        var _summe := 0.0
 
         func _ready() -> void:
         	var text := FileAccess.get_file_as_string(ORDNER + "spielklang.json")
         	_plan = JSON.parse_string(text)
+        	# Gesamtpegel zu jeder Gruppe rechnen; der Master-Bus gehört deinem Spiel
+        	var stumm := false
+        	for g in _plan.gruppen:
+        		if g.id == "summe":
+        			_summe = g.pegel_db
+        			stumm = g.stumm
         	for g in _plan.gruppen:
         		if g.id == "summe":
         			continue
@@ -146,8 +156,8 @@ public static class SpielklangPaket
         			AudioServer.add_bus()
         			AudioServer.set_bus_name(AudioServer.bus_count - 1, g.id)
         		var bus := AudioServer.get_bus_index(g.id)
-        		AudioServer.set_bus_volume_db(bus, g.pegel_db)
-        		AudioServer.set_bus_mute(bus, g.stumm)
+        		AudioServer.set_bus_volume_db(bus, g.pegel_db + _summe)
+        		AudioServer.set_bus_mute(bus, g.stumm or stumm)
         	for k in _plan.klaenge:
         		_klang[k.id] = _lade(k.dateien.wav, int(k.samples) if k.schleife != null else 0)
         	for e in _plan.ereignisse:
@@ -231,7 +241,7 @@ public static class SpielklangPaket
         	_duck = lerpf(_duck, ziel, 1.0 - exp(-3.0 * delta / zeit))
         	for g in _plan.gruppen:
         		if g.id == "musik":
-        			AudioServer.set_bus_volume_db(AudioServer.get_bus_index("musik"), g.pegel_db + _duck)
+        			AudioServer.set_bus_volume_db(AudioServer.get_bus_index("musik"), g.pegel_db + _summe + _duck)
 
         func _musik_weiter() -> void:
         	var m: Dictionary = _plan.musik
@@ -241,6 +251,9 @@ public static class SpielklangPaket
         		_starte_abschnitt(_passend())
         		return
         	if _musik.is_empty():
+        		# stiller Abschnitt ohne Spuren: sofort weiter, sobald ein anderer passt
+        		if _passend().id != _abschnitt.id:
+        			_starte_abschnitt(_passend())
         		return
         	var pos := _musik[0].get_playback_position()
         	var einheit: float = m.samples_je_takt / float(_plan.abtastrate)

@@ -24,11 +24,11 @@
 - ✓ Drei spielbare Vorlagen und ein leeres Spiel
 - ✓ Sofort spielen mit Tastatur und Controller, feste Zeitschritte
 - ✓ HTML-Datei, Godot-Projekt, Bilderbogen mit JSON; PNG und Tiled einlesen
-- ◐ Ton: einfache Töne nur in der HTML-Datei
+- ✓ Ton: eigene Klänge für acht Ereignisse im Studio, in HTML und Godot, andere aus „Spiel-Sound & Musik“ (T-0824i); keine Musik im Spiel
 - ✗ Musik-Editor, Auswahlrahmen, Farbzyklen, Gespräche mit Auswahl, Spielstand speichern
 
 ## Bedienkonzept
-Fünf Ansichten in Arbeitsreihenfolge: Zeichnen, Karte, Figuren, Regeln, Spielen.
+Sechs Ansichten: Zeichnen, Karte, Figuren, Regeln, Spielen, Klänge.
 
 ## Nächste Schritte
 1. Klänge aus „Spielklang“ in Studio, HTML und Godot

@@ -215,7 +215,7 @@ public sealed class ModWerk
                 q.Bild.Herkunft = Kurz(string.Join(", ", new[] { $"Mod „{m.Name}“", e.Quelle, e.Lizenz == "" ? m.Lizenz : e.Lizenz }.Where(x => x != "")), 200); Tausche(s.Bilder, q.Bild, b => b.Id); break;
             }
             case "kachel": { var k = ModPaket.Lies<PixelKachel>(e.Inhalt); k.Id = e.Ziel; k.Z = s.Kacheln.FirstOrDefault(x => x.Id == e.Ziel)?.Z ?? s.NeuesZeichen().ToString(); Tausche(s.Kacheln, k, x => x.Id); break; }
-            case "art": { var a = ModPaket.Lies<PixelArt>(e.Inhalt); a.Id = e.Ziel; Tausche(s.Arten, a, x => x.Id); break; }
+            case "art": { var a = ModPaket.Lies<PixelArt>(e.Inhalt); a.Id = e.Ziel; a.Fremd |= m.Fremd; Tausche(s.Arten, a, x => x.Id); break; }
             case "regel": { var r = ModPaket.Lies<PixelRegel>(e.Inhalt); r.Id = e.Ziel; Tausche(s.Regeln, r, x => x.Id); break; }
             case "level":
             {
@@ -356,6 +356,7 @@ public sealed class ModWerk
             PixelSpieler x = PixelSpiel.Aus(vorher).Spieler, y = PixelSpiel.Aus(bearbeitet).Spieler;
             if ((x.Bild, x.BildLauf, x.BildSprung, x.Schuss) != (y.Bild, y.BildLauf, y.BildSprung, y.Schuss)) hin.Add("Die Spielfigur behält ihre Bilder und ihren Schuss. Ändere das Bild selbst, statt ein anderes zu wählen.");
             if (PixelSpiel.Aus(vorher).Ansicht != PixelSpiel.Aus(bearbeitet).Ansicht) hin.Add("Die Ansicht des Spiels bleibt wie im Original.");
+            if (BizJson.To(PixelSpiel.Aus(vorher).Ton).ToJsonString() != BizJson.To(PixelSpiel.Aus(bearbeitet).Ton).ToJsonString()) hin.Add("Die Klänge des Spiels bleiben wie im Original.");
         }
         else
         {

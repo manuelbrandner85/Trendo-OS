@@ -10,7 +10,7 @@ Das Klangpaket ist eine ZIP-Datei aus „Spiel-Sound & Musik“. Andere Programm
 | `klang/<id>.ogg` | nur im Paket mit OGG; Schleifen mit `LOOPSTART` und `LOOPLENGTH` |
 | `musik/<abschnitt>__<spur>.wav` | eine Spur eines Abschnitts, nahtlose Schleife |
 | `lizenzen.csv` | Lizenz, Urheber und Quelle je Klang. Muss im Spiel mitgeliefert oder im Abspann genannt werden, wenn die Lizenz das verlangt |
-| `spielklang.gd`, `spielklang_import.py`, `LIESMICH.txt` | nur in den Paketen für Godot und Unreal; in keiner Engine ausgeführt |
+| `spielklang.gd`, `spielklang_import.py`, `LIESMICH.txt` | nur in den Paketen für Godot und Unreal. `spielklang.gd` ist in Godot 4.7.2 gelaufen (T-0824i), das Unreal-Skript in keiner Engine |
 
 ## Plan
 | Feld | Bedeutung |

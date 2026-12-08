@@ -1,0 +1,18 @@
+Rot-Nachweis Ton: SpielSumme mit Ton, KI sieht fremde Namen, Übernahme ersetzt, weite Paketgrenzen, stumm ohne Wirkung
+  Fehler T-0824i TON Ton ändert den Spielverlauf nicht: gleiche Spieldaten und gleiche Summe mit, ohne und mit anderem Ton [84 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824i TON Mischer: spielt genau die gemeldeten Ereignisse, wechselt Varianten, übersteuert nicht, stumme Ereignisse bleiben still [8 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824i TON Feindliche Klangpakete: Pfade, Anzahl, Größe, Verweise, leere, überlange und kaputte Daten werden abgewiesen [2 s]
+  Fehlermeldung:
+  Fehler T-0824i TON Übernahme aus Projekt und Paket: sinnvoll vorbelegt, ersetzt nie, doppelt einlesen legt nichts doppelt an, Dauerklang und Musik bleiben draußen und werden genannt [574 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Fehler!      : Fehler:     4, erfolgreich:     4, übersprungen:     3, gesamt:    11, Dauer: 8 s - Trendo.Core.Tests.dll (net10.0)
+    T-0824i Pixel-Spiele: neues Spiel klingt sofort; Ereignis stumm oder mit anderem Klang; „Ton aus“ per Knopf und M, ohne dass das Spiel neu anfängt; Mods klingen mit [FAIL]
+      Assert.Same() Failure: Values are not the same instance
+    T-0824i KI-Sichten der sieben Studios: keine Namen und Texte aus eingelesenen Dateien; Figur bleibt über ihre Nummer ansprechbar; Rundgang gilt als private Seite [FAIL]
+      Assert.DoesNotContain() Failure: Sub-string found
+   Trendo.App.Tests  Total: 20, Errors: 0, Failed: 2, Skipped: 1, Not Run: 0, Time: 33,582s

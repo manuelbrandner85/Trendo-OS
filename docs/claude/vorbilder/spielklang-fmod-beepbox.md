@@ -24,7 +24,7 @@
 - ✓ Probelauf mit Lage-Regler und Protokoll
 - ✓ Lizenzliste, Export mit WAV, OGG und JSON-Plan
 - ✓ KI legt ein Ereignis an (Vorschau, „Ja, behalten“, ein Rückgängig-Schritt)
-- ◐ Anbindung an Godot und Unreal: Skripte liegen bei, sind aber in keiner Engine ausgeführt
+- ◐ Anbindung an Godot und Unreal: Skripte liegen bei; das für Godot ist in Godot 4.7.2 gelaufen (T-0824i), das für Unreal in keiner Engine
 - ◐ Spielwerte: eine Lage von 0 bis 100 statt beliebig vieler Parameter
 - ✗ Räumlicher Klang mit Entfernung und Richtung
 - ✗ Live-Verbindung zum laufenden Spiel

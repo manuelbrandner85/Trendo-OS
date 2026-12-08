@@ -26,7 +26,7 @@ public sealed class WinAudio : IAudioOut, IAudioFailure
     /// <summary>Gibt es auf diesem PC überhaupt eine Tonausgabe?</summary>
     public static bool Available => OperatingSystem.IsWindows() && Native.waveOutGetNumDevs() > 0;
 
-    const int Buffers = 4; const double BufferSeconds = 0.1;
+    const int Buffers = 4; double BufferSeconds { get; } = 0.1;
     readonly ConcurrentQueue<Action> _cmd = new();
     readonly AutoResetEvent _wake = new(false);
     Thread? _thread; volatile bool _stop; volatile float _vol = 0.8f;
@@ -35,6 +35,10 @@ public sealed class WinAudio : IAudioOut, IAudioFailure
     /// <summary>Vom Gerät tatsächlich abgespielte Werte je Kanal seit dem Laden (aus waveOutGetPosition) – Beleg für echte Ausgabe.</summary>
     public long DeviceSamplesPlayed => Interlocked.Read(ref _deviceSamples);
     public int Rate => _src?.Rate ?? 0;
+
+    public WinAudio() { }
+    /// <summary>T-0824i: kürzere Puffer für Spiele, damit ein Klang sofort kommt (viermal so lang wie ein Puffer dauert es höchstens).</summary>
+    public WinAudio(double pufferSekunden) => BufferSeconds = Math.Clamp(pufferSekunden, 0.01, 0.5);
 
     public void Load(string file)
     {

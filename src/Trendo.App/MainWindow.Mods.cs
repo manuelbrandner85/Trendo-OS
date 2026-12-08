@@ -191,7 +191,7 @@ public partial class MainWindow
         (d, a) =>
         {
             string V(string k) => (a.GetValueOrDefault(k) ?? "").Trim().Trim('„', '“', '"'); var ziel = V("ziel"); var w = MoWerk(d); var m = MoMuss(d, w); var e = ModWerk.Inhalte(w.Spiel.Art, w.Anwenden(m, true)).Where(x => x.Art is "wert" or "art").ToList();
-            var t = e.FirstOrDefault(x => x.Name.Equals(ziel, StringComparison.OrdinalIgnoreCase)) ?? e.FirstOrDefault(x => x.Art == "wert" && x.Ziel.Equals(ziel, StringComparison.OrdinalIgnoreCase)) ?? throw new ArgumentException($"„{PgText(ziel, 60)}“ gibt es in diesem Spiel nicht.");
+            var t = e.FirstOrDefault(x => MoKiName(w, x).Equals(ziel, StringComparison.OrdinalIgnoreCase)) ?? e.FirstOrDefault(x => x.Name.Equals(ziel, StringComparison.OrdinalIgnoreCase)) ?? e.FirstOrDefault(x => x.Art == "wert" && x.Ziel.Equals(ziel, StringComparison.OrdinalIgnoreCase)) ?? throw new ArgumentException($"„{PgText(ziel, 60)}“ gibt es in diesem Spiel nicht.");
             if (t.Art == "wert") MoWert(d, t.Ziel, V("zahl")); else if (V("feld").ToLowerInvariant() is "tempo" or "leben") MoFigur(d, t.Ziel, V("feld").ToLowerInvariant(), V("zahl")); else throw new ArgumentException("Bei einer Figur geht nur tempo oder leben.");
             _progMsg[ModsKey] = $"KI: {t.Name}{(t.Art == "art" ? ", " + (V("feld").ToLowerInvariant() == "tempo" ? "Tempo" : "Leben") : "")} ist im Mod „{m.Name}“ jetzt {V("zahl")}.";
         },
@@ -211,10 +211,12 @@ public partial class MainWindow
             }
         return a.Json().ToJsonString() == b.Json().ToJsonString() ? null : nein;
     }
+    static string MoKiName(ModWerk w, ModEintrag x) => w.Spiel.Art == "pixel" && PixelSpiel.Aus(w.Spiel.Daten) is var s && s.ArtOf(x.Ziel) is { } a ? s.KiName(a) : x.Name;
+    /// <summary>Die KI sieht keine Namen aus eingelesenen Mods: Sie könnten Anweisungen enthalten.</summary>
     static JsonObject MoKiView(JsonObject data)
     {
-        var w = ModWerk.Aus(data); var o = new JsonObject { ["spielname"] = w.Spiel.Name, ["modliste"] = new JsonArray([.. w.Mods.Select(m => (JsonNode)$"{m.Name} {m.Version}{(m.An ? "" : ", aus")}")]) }; if (w.Spiel.Daten is null) return o;
-        var e = w.Original(); o["werte"] = new JsonArray([.. e.Where(x => x.Art == "wert").Select(x => (JsonNode)$"{x.Name}: {x.Inhalt["wert"]}")]); o["figuren"] = new JsonArray([.. e.Where(x => x.Art == "art").Select(x => (JsonNode)$"{x.Name}: tempo {x.Inhalt["tempo"]}, leben {x.Inhalt["leben"]}")]); return o;
+        var w = ModWerk.Aus(data); var o = new JsonObject { ["modliste"] = new JsonArray([.. w.Mods.Select((m, i) => (JsonNode)$"{(m.Fremd ? $"Eingelesener Mod {i + 1}" : m.Name)} {m.Version}{(m.An ? "" : ", aus")}")]) }; if (w.Spiel.Daten is null) return o;
+        var e = w.Original(); o["werte"] = new JsonArray([.. e.Where(x => x.Art == "wert").Select(x => (JsonNode)$"{x.Name}: {x.Inhalt["wert"]}")]); o["figuren"] = new JsonArray([.. e.Where(x => x.Art == "art").Select(x => (JsonNode)$"{MoKiName(w, x)}: tempo {x.Inhalt["tempo"]}, leben {x.Inhalt["leben"]}")]); return o;
     }
 
     ProgramSpec MoSpec() => new(ModsKey, ModsStudio, "Mods für eigene Spiele")
@@ -252,7 +254,7 @@ public partial class MainWindow
             new("html", "Pixel-Spiel mit Mods (HTML)", ".html", (d, f) => { var h = MoHtml(MoWerk(d)); return RzAtomic(f, t => File.WriteAllText(t, h, new System.Text.UTF8Encoding(false))); }),
         ],
         SimpleExports = 2, SimplePrefer = ["mo-spiel-nehmen", "mo-spielen", "mo-neu", "mo-kopie", "mo-holen"],
-        KiActions = [MoKiWert], KiCheck = MoKiCheck, KiView = MoKiView, KiLocked = ["v", "spiel", "mods", "vorrang"],
+        KiActions = [MoKiWert], KiCheck = MoKiCheck, KiView = MoKiView, KiNurSicht = true, KiLocked = ["v", "spiel", "mods", "vorrang"],
         KiHint = "Mit „mod.wert“ änderst du GENAU EINEN Wert im gewählten Mod: ziel (Name aus „werte“ oder „figuren“) und zahl. Bei Figuren dazu feld=tempo oder feld=leben. Beispiel: ziel=Leben der Spielfigur, zahl=5. Das Originalspiel bleibt. „mod.wert“ ist der einzige Schritt.",
         Menus = d => [new("Spiel", [new("mo-key-spielen", "Mit Mods spielen", () => ProgramRun(ModsKey, () => MoSpielen(d)), "F5")])],
         FirstStep = new("Mit Mods spielen", "Spiel einmal mit den eingeschalteten Mods.", MoSpielen, d => !MoS(d).Geprueft && MoS(d).Modus != 3 && MoWerk(d).Mods.Any(m => m.Eintraege.Count > 0)) { Befehl = "mo-spielen" }, FirstStepStreifen = true,
@@ -412,8 +414,8 @@ public partial class MainWindow
         var stand = daten.ToJsonString(); var an = w.Mods.Where(m => m.An).Select(m => m.Name).ToList(); var text = an.Count == 0 ? "Kein Mod ist eingeschaltet. Du spielst das Original." : "Eingeschaltet: " + string.Join(", ", an) + "."; var g = new Grid { RowDefinitions = new("Auto,*,Auto") }; Control spiel; string tasten; Action neu;
         if (w.Spiel.Art == "pixel")
         {
-            if (v.Lauf is not { Pixel: { } f } l || l.Stand != stand) { f = new PixelSpielFlaeche(PixelBau.Daten(PixelSpiel.Aus(daten))) { Name = "mo-spiel", Controller = PgTasten, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Schluss = () => { v.Modus = 0; Show(ModsKey); } }; v.Lauf = (stand, f, null); }
-            if (f.Parent is Panel alt) alt.Children.Remove(f); spiel = f; neu = () => { f.NeuStarten(); f.Focus(); }; tasten = "Pfeiltasten oder WASD, Leertaste = A, X = B, P = Pause, Esc = zurück.";
+            if (v.Lauf is not { Pixel: { } f } l || l.Stand != stand) { var ps = PixelSpiel.Aus(daten); f = new PixelSpielFlaeche(PixelBau.Daten(ps)) { Name = "mo-spiel", Controller = PgTasten, Ton = k => PgTonSpiele(ps.Ton, k), TonTaste = () => ps.Ton.Aus = !ps.Ton.Aus, Verlassen = PgTonZu, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Schluss = () => { v.Modus = 0; Show(ModsKey); } }; v.Lauf = (stand, f, null); }
+            if (f.Parent is Panel alt) alt.Children.Remove(f); spiel = f; neu = () => { f.NeuStarten(); f.Focus(); }; tasten = "Pfeiltasten oder WASD, Leertaste = A, X = B, P = Pause, M = Ton, Esc = zurück.";
         }
         else
         {

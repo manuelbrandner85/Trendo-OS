@@ -1,6 +1,6 @@
 extends Node2D
 # Trendo Pixel-Spiel: derselbe Ablauf wie PixelLauf.cs und spiel.js (ganze Zahlen, 60 Schritte je Sekunde).
-# Tasten: Pfeile oder WASD, Leertaste = A, X = B, Enter = noch einmal. Controller: linker Stick oder Steuerkreuz, A und B.
+# Tasten: Pfeile oder WASD, Leertaste = A, X = B, M = Ton aus und an, Enter = noch einmal. Controller: linker Stick oder Steuerkreuz, A und B.
 # Vergleichslauf: godot --path . -- --band=band.txt --aus=ergebnis.txt --bild=bild.png
 
 const G := 48
@@ -21,6 +21,9 @@ var arten: Array; var regeln: Array; var kacheln: Array; var sp: Array; var ansi
 var tex: Array = []      # je Bild: [normal je Einzelbild], [gespiegelt je Einzelbild]
 var farben: Array = []
 var enter_alt := false
+var stumm := false; var m_alt := false
+var klaenge: Array = []  # je Ereignis die Varianten
+var naechste: Array = []
 
 # JSON kennt nur Kommazahlen: alles in ganze Zahlen umwandeln.
 func ganz(v: Variant) -> Variant:
@@ -49,6 +52,7 @@ func _ready() -> void:
 			var fl: Image = im.duplicate(); fl.flip_x(); m.append(ImageTexture.create_from_image(fl))
 		tex.append([n, m])
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ton_laden()
 	neues_spiel()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--band="): vergleich.call_deferred(a.substr(7)); set_physics_process(false); return
@@ -368,8 +372,33 @@ func _physics_process(_d: float) -> void:
 	var enter := Input.is_physical_key_pressed(KEY_ENTER) or Input.is_joy_button_pressed(0, JOY_BUTTON_START)
 	if enter and not enter_alt and Modus != 0: neues_spiel()
 	enter_alt = enter
+	var m := Input.is_physical_key_pressed(KEY_M)
+	if m and not m_alt: stumm = not stumm
+	m_alt = m
+	var modus := Modus; var lv := Lv
 	schritt(tasten())
+	if modus == 0: klang(Klang | (128 if Lv != lv else 0))
 	queue_redraw()
+
+# ---- Ton: hört nur zu und ändert am Ablauf nichts ----
+func ton_laden() -> void:
+	var t: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://ton.json"))
+	stumm = t.aus
+	for v: Array in t.klang:
+		var l := []
+		for b: String in v:
+			var w := AudioStreamWAV.new()
+			w.format = AudioStreamWAV.FORMAT_16_BITS; w.mix_rate = int(t.rate); w.data = Marshalls.base64_to_raw(b)
+			l.append(w)
+		klaenge.append(l); naechste.append(0)
+
+func klang(k: int) -> void:
+	if stumm: return
+	for i in klaenge.size():
+		if (k >> i) & 1 and klaenge[i].size() > 0:
+			var p := AudioStreamPlayer.new()
+			p.stream = klaenge[i][naechste[i] % klaenge[i].size()]; naechste[i] += 1
+			add_child(p); p.finished.connect(p.queue_free); p.play()
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 320, 180), farben[Lev.himmel])

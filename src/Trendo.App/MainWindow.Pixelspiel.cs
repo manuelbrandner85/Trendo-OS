@@ -13,21 +13,21 @@ using Trendo.Core.Spiele.Pixel;
 
 namespace Trendo.App;
 
-/// <summary>T-0824a (Etappe 0.9.141 „3D &amp; Spiele“): Studio „Pixel-Spiele“ (STUDIO-PIXELGAME-01) als Programm der Hülle. Fünf Ansichten: Zeichnen, Karte, Figuren, Regeln, Spielen.
+/// <summary>T-0824a (Etappe 0.9.141 „3D &amp; Spiele“): Studio „Pixel-Spiele“ (STUDIO-PIXELGAME-01) als Programm der Hülle. Sechs Ansichten: Zeichnen, Karte, Figuren, Regeln, Spielen, Klänge (MainWindow.PixelKlang.cs).
 /// Kern: <see cref="PixelSpiel"/> (Daten), <see cref="PixelLauf"/> (Ablauf), <see cref="PixelExport"/>. Vorbilder nur nach Arbeitsweise: GB Studio, Aseprite, PICO-8, TIC-80.
 /// Abgrenzung: „Spiele bauen“ (CORE-06) macht 3D- und Engine-Spiele, das Künstlerstudio malt große Bilder.</summary>
 public partial class MainWindow
 {
     public const string PixelKey = "pixelspiel-programm";
     public const string PixelStudio = "STUDIO-PIXELGAME-01";
-    public static readonly string[] PgModes = ["Zeichnen", "Karte", "Figuren", "Regeln", "Spielen"];
+    public static readonly string[] PgModes = ["Zeichnen", "Karte", "Figuren", "Regeln", "Spielen", "Klänge"];
 
     /// <summary>Was in einem Dokument gerade gewählt ist (nicht gespeichert).</summary>
     public sealed class PgSicht
     {
         public int Modus, Bild, Ebene, Level, SpielLevel; public string BildId = "", KachelId = "", ArtId = "", RegelId = "", Setze = "";
         public char Farbe = '0'; public bool SpiegelX, SpiegelY, Haut = true, Hinten, Kollision, Gespielt, Fokus; public double Zoom = 32; public Vector Rolle; public (int, int) ZeigerBild, ZeigerKarte;
-        public (string Summe, int Level, PixelSpielFlaeche Flaeche)? Lauf; public (string Summe, byte[] Band)? Weg;
+        public (string Summe, int Level, PixelSpielFlaeche Flaeche)? Lauf; public (string Summe, byte[] Band)? Weg; public PixelTon Ton = new();
         public (string Name, Pixmap? Png, byte[]? Karte, string Ordner, int W, int H, string Herkunft)? Einlesen;
     }
     readonly Dictionary<string, PgSicht> _pgSicht = []; string _pgWerkzeug = "stift"; CancellationTokenSource? _pgStop;
@@ -127,7 +127,7 @@ public partial class MainWindow
         var a = PgArt(d, s) ?? throw new InvalidOperationException("Wähl zuerst eine Figur.");
         switch (feld)
         {
-            case "name": a.Name = PgText(wert, 40); break; case "bild": a.Bild = wert; break; case "verhalten": a.Verhalten = wert; if (wert != "steht") a.Fest = false; break;
+            case "name": a.Name = PgText(wert, 40); a.Fremd = false; break; case "bild": a.Bild = wert; break; case "verhalten": a.Verhalten = wert; if (wert != "steht") a.Fest = false; break;
             case "tempo": a.Tempo = PgZahl(wert, "Tempo"); break; case "leben": a.Leben = PgZahl(wert, "Leben"); break; case "fest": a.Fest = wert == "1"; break;
             case "feuert": a.Feuert = wert; break; case "takt": a.Takt = PgZahl(wert, "Schusspause"); break; default: throw new ArgumentException("Unbekanntes Feld.");
         }
@@ -180,7 +180,7 @@ public partial class MainWindow
     /// <summary>Trendo sucht selbst einen Weg zum Ziel. Nichts gefunden heißt nicht, dass es keinen gibt – so steht es auch da.</summary>
     public async Task PgPruefen(ProgramDocument d)
     {
-        var s = PgSpiel(d); var daten = PixelBau.Daten(s); var summe = s.Summe(); using var stop = new CancellationTokenSource();
+        var s = PgSpiel(d); var daten = PixelBau.Daten(s); var summe = s.SpielSumme(); using var stop = new CancellationTokenSource();
         await GtLauf(PixelKey, "Trendo spielt dein Spiel durch. Das dauert höchstens eine Minute.", async () =>
         {
             _pgStop = stop;
@@ -252,18 +252,18 @@ public partial class MainWindow
         var a = PixelSpiel.Aus(vorher); var b = PixelSpiel.Aus(nachher); var n = b.Regeln.Count - a.Regeln.Count; b.Regeln = [.. b.Regeln.Take(a.Regeln.Count)];
         return n is 0 or 1 && a.Summe() == b.Summe() ? null : "Die KI darf nur eine Regel hinzufügen. Bilder, Karten, Figuren und vorhandene Regeln änderst du selbst.";
     }
-    /// <summary>Die KI sieht Namen und Regeln, keine Bildpunkte.</summary>
+    /// <summary>Die KI sieht Figuren und Regeln, keine Bildpunkte. Namen aus eingelesenen Dateien und Texte im Spiel bleiben draußen: Sie könnten Anweisungen enthalten.</summary>
     static JsonObject PgKiView(JsonObject data)
     {
-        var s = PixelSpiel.Aus(data);
-        return new() { ["name"] = s.Name, ["ansicht"] = PixelSpiel.Ansichten.First(a => a.Id == s.Ansicht).Name, ["figuren"] = new JsonArray([.. s.Arten.Select(a => (JsonNode)$"{a.Name} ({PixelSpiel.Verhalten.First(v => v.Id == a.Verhalten).Name})")]), ["regelsaetze"] = new JsonArray([.. s.Regeln.Select(r => (JsonNode)s.RegelText(r))]), ["levelnamen"] = new JsonArray([.. s.Level.Select(l => (JsonNode)l.Name)]) };
+        var s = PixelSpiel.Aus(data).FuerKi();
+        return new() { ["ansicht"] = PixelSpiel.Ansichten.First(a => a.Id == s.Ansicht).Name, ["figuren"] = new JsonArray([.. s.Arten.Select(a => (JsonNode)$"{a.Name} ({PixelSpiel.Verhalten.First(v => v.Id == a.Verhalten).Name})")]), ["regelsaetze"] = new JsonArray([.. s.Regeln.Select(r => (JsonNode)s.RegelText(r))]), ["level_anzahl"] = s.Level.Count };
     }
 
     ProgramSpec PgSpec() => new(PixelKey, PixelStudio, "Pixel-Spiele")
     {
         Sentence = "Figuren zeichnen, Level malen, Regeln zusammenklicken und sofort spielen. Weitergeben als eine HTML-Datei oder Godot-Projekt.",
         Folder = "Pixel-Spiele", FillHeight = true,
-        GroupLevels = new() { ["Spiel"] = 0, ["Bild"] = 0, ["Karte und Figuren"] = 0, ["Ansicht"] = 0 },
+        GroupLevels = new() { ["Spiel"] = 0, ["Bild"] = 0, ["Karte und Figuren"] = 0, ["Klang"] = 0, ["Ansicht"] = 0 },
         Templates = [.. PixelVorlagen.Alle.Select(v => new ProgramTemplate(v.Id, v.Name, v.Hinweis, () => PixelVorlagen.Neu(v.Id, BizJson.NewId("px")).Json()))],
         Tools = [.. new[] { ("stift", "✎", "B"), ("radierer", "⌫", "E"), ("fuellen", "◧", "G"), ("linie", "╱", "L"), ("rechteck", "▭", "R"), ("pipette", "⊙", "I"), ("schieben", "✥", "V") }.Select(t =>
         { var n = PixelMalen.Werkzeuge.First(w => w.Id == t.Item1).Name; return new ProgramTool("pg-w-" + t.Item1, t.Item2, n, $"{n} ({t.Item3}), gilt beim Zeichnen und auf der Karte", d => { _pgWerkzeug = t.Item1; if (PgS(d).Modus > 1) PgS(d).Modus = 0; }, () => _pgWerkzeug == t.Item1) { Shortcut = t.Item3 }; })],
@@ -297,6 +297,13 @@ public partial class MainWindow
                 new ProgramCmd("pg-figur-weg", "Figur löschen", PgArtWeg, Level: 1) { NoKi = true },
                 new ProgramCmd("pg-tiled", "Karte aus Tiled einlesen …", d => _ = PgEinlesenWaehlen(d, false), Tip: "TMX oder TMJ kommt als neues Level dazu", Level: 1) { NurPerson = true },
             ]),
+            ("Klang", [
+                new ProgramCmd("pg-v-5", "Klänge", d => PgS(d).Modus = 5, Tip: "Welcher Klang zu welchem Ereignis gehört") { NoKi = true },
+                new ProgramCmd("pg-ton", "Ton ein oder aus", PgTonSchalten, Tip: "Gilt im Studio und als Anfang in HTML und Godot", Level: 1) { NoKi = true },
+                new ProgramCmd("pg-ton-studio", "Klänge aus „Spiel-Sound & Musik“", d => _ = PgTonStudio(d), Tip: "Aus dem Klangprojekt, das dort geöffnet ist", Level: 1) { NurPerson = true },
+                new ProgramCmd("pg-ton-paket", "Klangpaket einlesen …", d => _ = PgTonWaehlen(d), Tip: "ZIP-Datei aus „Spiel-Sound & Musik“", Level: 1) { NurPerson = true },
+                new ProgramCmd("pg-ton-leeren", "Unbenutzte Klänge entfernen", PgTonAufraeumen, Level: 1) { NoKi = true },
+            ]),
             ("Ansicht", [.. PgModes.Take(4).Select((n, i) => new ProgramCmd("pg-v-" + i, n, d => PgS(d).Modus = i) { NoKi = true })]),
         ],
         MainStep = d => PgS(d).Modus == 4 ? "pg-v-1" : "pg-spielen",
@@ -311,8 +318,8 @@ public partial class MainWindow
             }) { Targets = (_, f) => [f, Path.ChangeExtension(f, ".json")] },
         ],
         SimpleExports = 2, SimplePrefer = ["pg-spielen", "pg-regel", "pg-bild", "pg-level"],
-        KiActions = [PgKiRegel], KiCheck = PgKiCheck, KiView = PgKiView,
-        KiLocked = ["v", "kennung", "name", "ansicht", "farben", "bilder", "kacheln", "arten", "regeln", "level", "spieler"],
+        KiActions = [PgKiRegel], KiCheck = PgKiCheck, KiView = PgKiView, KiNurSicht = true, // Arbeitsdatei, Speichern und Exporte trügen fremde Namen mit
+        KiLocked = ["v", "kennung", "name", "ansicht", "farben", "bilder", "kacheln", "arten", "regeln", "level", "spieler", "ton"],
         KiHint = "Mit „regel.anlegen“ fügst du GENAU EINE Regel hinzu: wenn (Auslöser) und dann (Folge), dazu figur, zahl, folge_figur, folge_zahl oder text, wenn sie gebraucht werden. "
                + "Beispiel: wenn=beruehrt, figur=Münze, dann=punkte, folge_zahl=10. Nimm nur Figuren aus „figuren“. Bilder und Karten malt die Person. „regel.anlegen“ ist der einzige Schritt.",
         Menus = d => [new("Spiel", [new("pg-key-spielen", "Spielen", () => ProgramRun(PixelKey, () => PgSpielen(d)), "F5"), new("pg-key-hier", "Ab diesem Level spielen", () => ProgramRun(PixelKey, () => PgAbHier(d)), "Umschalt+F5")])],
@@ -322,7 +329,7 @@ public partial class MainWindow
         Help = "Zeichnen: links ein Bild wählen, rechts Farbe, Ebene und Einzelbild. Linke Maustaste malt, rechte radiert. Mit der Tastatur bewegen die Pfeile den Zeiger, die Eingabetaste malt, Entf radiert. "
              + "Karte: „Vorn“ trägt und versperrt, „Hinten“ ist nur Bild. Figuren und der Startpunkt stehen in der Liste links. Regeln bestehen aus Wenn und Dann, ganz ohne Code. "
              + "Spielen: Pfeiltasten oder WASD, Leertaste ist A, X ist B, P hält an, Esc beendet. Ein Controller geht auch, gelesen werden Steuerkreuz und linker Stick. "
-             + "Im Studio und in Godot läuft das Spiel ohne Ton, die HTML-Datei hat einfache Töne. Dieselben Tasten ergeben immer denselben Verlauf, im Studio, in der HTML-Datei und in Godot.",
+             + "Klänge: Jedes Spiel klingt sofort mit eigenen Klängen. Andere holst du aus „Spiel-Sound & Musik“. Beim Spielen schaltet M den Ton aus und an, auch in der HTML-Datei und in Godot. Dieselben Tasten ergeben immer denselben Verlauf, im Studio, in der HTML-Datei und in Godot.",
     };
 
     // ---------------- Arbeitsfläche ----------------
@@ -332,9 +339,9 @@ public partial class MainWindow
         var s = PgSpiel(d); var v = PgS(d); Control inhalt;
         if (s.Problem() is { } p) inhalt = P("Dieses Spiel lässt sich nicht anzeigen: " + p + " Strg+Z nimmt die letzte Änderung zurück.", Text);
         else if (v.Einlesen is { } e) inhalt = PgEinlesenView(d, e);
-        else inhalt = v.Modus switch { 1 => PgKarteView(d, s), 2 => PgFigurenView(d, s), 3 => PgRegelnView(d, s), 4 => PgSpielView(d, s), _ => PgZeichnenView(d, s) };
+        else inhalt = v.Modus switch { 1 => PgKarteView(d, s), 2 => PgFigurenView(d, s), 3 => PgRegelnView(d, s), 4 => PgSpielView(d, s), 5 => PgKlangView(d, s), _ => PgZeichnenView(d, s) };
         var grid = GtRahmen("pg-work", PixelKey, "pg", GtAnsichten(PixelKey, "pg", PgModes, v.Modus, i => { if (i == 4) PgSpielen(d); else v.Modus = i; }), inhalt);
-        BueroFileDrop(grid, PixelKey, BueroExt(PgEndungen), "ein PNG oder eine Tiled-Karte", (doc, files) => PgEinlesen(doc, files[0]));
+        BueroFileDrop(grid, PixelKey, BueroExt([.. PgEndungen, ".zip"]), "ein PNG, eine Tiled-Karte oder ein Klangpaket", (doc, files) => { if (Path.GetExtension(files[0]).Equals(".zip", StringComparison.OrdinalIgnoreCase)) _ = PgTonPaket(doc, files[0]); else PgEinlesen(doc, files[0]); });
         return grid;
     }
 
@@ -482,24 +489,24 @@ public partial class MainWindow
 
     Control PgSpielView(ProgramDocument d, PixelSpiel s)
     {
-        var v = PgS(d); var summe = s.Summe();
+        var v = PgS(d); var summe = s.SpielSumme(); v.Ton = s.Ton;
         if (v.Lauf is not { } l || l.Summe != summe || l.Level != v.SpielLevel)
         {
-            var f = new PixelSpielFlaeche(PixelBau.Daten(s), v.SpielLevel) { Name = "pg-spiel", Controller = PgTasten, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var f = new PixelSpielFlaeche(PixelBau.Daten(s), v.SpielLevel) { Name = "pg-spiel", Controller = PgTasten, Ton = k => PgTonSpiele(v.Ton, k), TonTaste = () => ProgramRun(PixelKey, () => PgTonSchalten(d)), Verlassen = PgTonZu, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             f.Schluss = () => { v.Modus = 1; Show(PixelKey); }; v.Lauf = l = (summe, v.SpielLevel, f);
         }
         if (l.Flaeche.Parent is Panel alt) alt.Children.Remove(l.Flaeche); // dieselbe Spielfläche behalten, sonst finge das Spiel bei jeder Meldung neu an
         var kopf = new WrapPanel { Children = {
             PgWahl("pg-s-level", "Ab Level", s.Level.Select((x, i) => ($"{i}", $"{i + 1}. {x.Name}")), $"{v.SpielLevel}", w => v.SpielLevel = int.Parse(w), 170),
-            GeldBeschriftet(" ", GeldKnopf("pg-neustart", "Neu starten", () => { l.Flaeche.NeuStarten(); l.Flaeche.Focus(); })), GeldBeschriftet(" ", GeldKnopf("pg-pause", "Pause", () => { l.Flaeche.Anhalten(); l.Flaeche.Focus(); }, "Anhalten und weiterspielen (P)")) } };
+            GeldBeschriftet(" ", GeldKnopf("pg-neustart", "Neu starten", () => { l.Flaeche.NeuStarten(); l.Flaeche.Focus(); })), GeldBeschriftet(" ", GeldKnopf("pg-pause", "Pause", () => { l.Flaeche.Anhalten(); l.Flaeche.Focus(); }, "Anhalten und weiterspielen (P)")), GeldBeschriftet(" ", PgKnopf("pg-ton-knopf", s.Ton.Aus ? "Ton an" : "Ton aus", () => PgTonSchalten(d))) } };
         if (v.Weg is { } weg && weg.Summe == summe) kopf.Children.Add(GeldBeschriftet(" ", PgKnopf("pg-weg", "Gefundenen Weg ansehen", () => PgWegZeigen(d))));
         var g = new Grid { RowDefinitions = new("Auto,*,Auto") }; g.Children.Add(kopf); Grid.SetRow(l.Flaeche, 1); g.Children.Add(l.Flaeche);
-        var t = P("Pfeiltasten oder WASD, Leertaste = A, X = B, P = Pause, Esc = zurück. " + (_pgPad.Da ? "Controller verbunden." : "Controller geht auch."), Muted); Grid.SetRow(t, 2); g.Children.Add(t);
+        var t = P("Pfeiltasten oder WASD, Leertaste = A, X = B, P = Pause, M = Ton, Esc = zurück. " + (_pgPad.Da ? "Controller verbunden." : "Controller geht auch."), Muted); Grid.SetRow(t, 2); g.Children.Add(t);
         return PgKarte(g, 0);
     }
     public void PgWegZeigen(ProgramDocument d)
     {
-        var v = PgS(d); var s = PgSpiel(d); if (v.Weg is not { } w || w.Summe != s.Summe()) throw new InvalidOperationException("Das Spiel hat sich geändert. Lass es noch einmal prüfen.");
+        var v = PgS(d); var s = PgSpiel(d); if (v.Weg is not { } w || w.Summe != s.SpielSumme()) throw new InvalidOperationException("Das Spiel hat sich geändert. Lass es noch einmal prüfen.");
         PgSpielen(d); Show(PixelKey); v.Lauf!.Value.Flaeche.BandAb(w.Band);
     }
 

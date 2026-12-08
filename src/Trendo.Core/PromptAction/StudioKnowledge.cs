@@ -1750,7 +1750,7 @@ public static class StudioKnowledgeBase
             ["Spiel (eine HTML-Datei)", "Godot-Projekt (ZIP)", "Bilderbogen (PNG und JSON)"],
             [".tdoc", ".html", ".zip", ".png", ".json"],
             ["Vorlage wählen → spielen → Figuren zeichnen → Karte malen → Regeln anpassen → Ist es schaffbar? → als HTML oder Godot-Projekt weitergeben"],
-            ["Nur eigene oder frei lizenzierte Bilder, Herkunft steht in jedem Export", "Gleiche Tasten ergeben immer denselben Verlauf", "Im Studio und in Godot ohne Ton"],
+            ["Nur eigene oder frei lizenzierte Bilder, Herkunft steht in jedem Export", "Gleiche Tasten ergeben immer denselben Verlauf", "Musik und Dauerklänge laufen im Pixel-Spiel nicht mit"],
             ["CORE-06"],
             true),
         ["STUDIO-MODS-01"] = new("STUDIO-MODS-01", // T-0824a
@@ -1820,7 +1820,7 @@ public static class StudioKnowledgeBase
             ["Klangpaket (ZIP mit WAV, OGG und spielklang.json)", "Paket für Godot oder Unreal", "Einzelner Klang (WAV, OGG)", "Lizenzliste (CSV)"],
             [".tdoc", ".zip", ".wav", ".ogg", ".mid", ".csv"],
             ["Klang erzeugen → Varianten → Ereignis → Musik in Abschnitten → Mischpult → Probelauf → Klangpaket"],
-            ["Ganze Lieder macht „Trendo Musik“", "Skripte für Godot und Unreal sind in keiner Engine ausgeführt", "Aufnahmen ohne Lizenzangabe kommen in keinen Export"],
+            ["Ganze Lieder macht „Trendo Musik“", "Das Skript für Unreal ist nicht in Unreal ausgeführt", "Aufnahmen ohne Lizenzangabe kommen in keinen Export"],
             ["CORE-06", "STUDIO-MUSIK-01"],
             true),
         ["STUDIO-BOARDGAME-01"] = new("STUDIO-BOARDGAME-01", // T-0824c

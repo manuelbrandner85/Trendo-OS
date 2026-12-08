@@ -242,8 +242,14 @@ public partial class MainWindow
         return SpielKlang.Json(a).ToJsonString() == SpielKlang.Json(b).ToJsonString() ? null : "Die KI darf in „Spiel-Sound & Musik“ nur neue Klänge und Ereignisse anlegen. Vorhandenes bleibt.";
     }
 
-    /// <summary>Sicht für KI-Dienste: ohne Notiz, Dateipfade, Urheber und Quellen.</summary>
-    public static JsonObject SkKiSicht(JsonObject d) { var b = SpielKlang.Lesen(d); b.Notiz = ""; foreach (var k in b.Klaenge) k.Datei = k.Sha = k.Urheber = k.Quelle = k.Abruf = ""; return SpielKlang.Json(b); }
+    /// <summary>Sicht für KI-Dienste: ohne Notiz, Dateipfade, Urheber, Quellen und ohne Namen, die aus Dateien stammen können (Aufnahmen, Ereignisse, MIDI-Abschnitte).</summary>
+    public static JsonObject SkKiSicht(JsonObject d)
+    {
+        var b = SpielKlang.Lesen(d); b.Notiz = ""; foreach (var (k, i) in b.Klaenge.Select((k, i) => (k, i))) { k.Datei = k.Sha = k.Urheber = k.Quelle = k.Abruf = ""; if (k.Art == "datei") k.Name = $"Aufnahme {i + 1}"; }
+        foreach (var (e, i) in b.Ereignisse.Select((e, i) => (e, i))) e.Name = $"Ereignis {i + 1}" + (SpielKlang.Klang(b, e.Varianten.FirstOrDefault()?.Klang ?? "") is { Art: not "datei" } k ? ", " + KlangErzeuger.Art(k.Art).Name : "");
+        foreach (var (a, i) in b.Musik.Abschnitte.Select((a, i) => (a, i))) a.Name = $"Abschnitt {i + 1}";
+        return SpielKlang.Json(b);
+    }
 
     // ---------------- Programm ----------------
 

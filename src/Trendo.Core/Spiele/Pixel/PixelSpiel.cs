@@ -63,6 +63,8 @@ public sealed class PixelArt
     public string Feuert { get; set; } = "";
     /// <summary>Pause zwischen zwei Schüssen in Zehntelsekunden.</summary>
     public int Takt { get; set; } = 20;
+    /// <summary>Aus einem eingelesenen Mod. Den Namen bekommt die KI nicht zu sehen.</summary>
+    public bool Fremd { get; set; }
 }
 
 public sealed class PixelObjekt { public string Art { get; set; } = ""; public int X { get; set; } public int Y { get; set; } }
@@ -135,6 +137,7 @@ public sealed class PixelSpiel
     public List<PixelRegel> Regeln { get; set; } = [];
     public List<PixelLevel> Level { get; set; } = [];
     public PixelSpieler Spieler { get; set; } = new();
+    public PixelTon Ton { get; set; } = new();
 
     public static readonly (string Id, string Name)[] Ansichten = [("seite", "Von der Seite"), ("oben", "Von oben"), ("weltraum", "Weltraum, läuft von selbst")];
     public static readonly (string Id, string Name)[] KachelArten = [("frei", "Frei, nur Bild"), ("fest", "Fest, versperrt"), ("einweg", "Nur von oben fest"), ("gefahr", "Gefahr, kostet Leben")];
@@ -162,9 +165,21 @@ public sealed class PixelSpiel
     /// <summary>Prüfsumme über den ganzen Inhalt.</summary>
     public string Summe() => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Json().ToJsonString())));
 
+    /// <summary>Prüfsumme ohne Ton: Er ändert den Spielverlauf nie.</summary>
+    public string SpielSumme() { var j = Json(); j.Remove("ton"); return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(j.ToJsonString()))); }
+
     public PixelBild? BildOf(string id) => Bilder.FirstOrDefault(b => b.Id == id);
     public PixelArt? ArtOf(string id) => Arten.FirstOrDefault(a => a.Id == id);
     public string ArtName(string id) => ArtOf(id)?.Name ?? "?";
+    /// <summary>Name einer Figur, wie ihn die KI sieht.</summary>
+    public string KiName(PixelArt a) => a.Fremd ? $"Figur {Arten.IndexOf(a) + 1}" : a.Name;
+    /// <summary>Kopie ohne Namen aus eingelesenen Mods und ohne Texte im Spiel.</summary>
+    public PixelSpiel FuerKi()
+    {
+        var s = Kopie(); foreach (var a in s.Arten) a.Name = s.KiName(a);
+        foreach (var t in s.Regeln.SelectMany(r => r.Dann)) if (t.Was == "text") t.Text = "…";
+        return s;
+    }
     public char NeuesZeichen()
     {
         foreach (var c in Zeichen.AsSpan(1)) if (Kacheln.All(k => k.Z != c.ToString())) return c;
@@ -209,7 +224,7 @@ public sealed class PixelSpiel
     /// <summary>Erster Fehler in Alltagswörtern oder null. Läuft vor jedem Spielen, Speichern, Einlesen und Export – auch für fremde Dateien.</summary>
     public string? Problem()
     {
-        if (Farben is null || Bilder is null || Kacheln is null || Arten is null || Regeln is null || Level is null || Spieler is null) return "Dem Spiel fehlen Teile.";
+        if (Farben is null || Bilder is null || Kacheln is null || Arten is null || Regeln is null || Level is null || Spieler is null || Ton is null) return "Dem Spiel fehlen Teile.";
         if (V != 1) return "Dieses Spiel stammt aus einer anderen Version von Trendo.";
         if (!IdOk(Kennung)) return "Die Kennung des Spiels fehlt.";
         if (string.IsNullOrWhiteSpace(Name) || Name.Length > 60) return "Der Name des Spiels darf 1 bis 60 Zeichen haben.";
@@ -273,7 +288,7 @@ public sealed class PixelSpiel
                 if (o.X < 0 || o.X >= l.W || o.Y < 0 || o.Y >= l.H) return $"In „{l.Name}“ steht eine Figur neben der Karte.";
             }
         }
-        return null;
+        return Ton.Problem();
     }
     static bool NameFalsch(string? n) => string.IsNullOrWhiteSpace(n) || n.Length > 40;
 

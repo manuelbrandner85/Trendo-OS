@@ -226,6 +226,12 @@ public sealed class PixelSpielFlaeche : Control
     public bool Angehalten { get; private set; }
     public Action? Zuende { get; set; }
     public Action? Schluss { get; set; }
+    /// <summary>Meldet nach jedem Schritt, was klingt (Bits von <see cref="PixelTon.Ereignisse"/>). Der Ablauf hängt nie davon ab.</summary>
+    public Action<int>? Ton { get; init; }
+    /// <summary>Taste M.</summary>
+    public Action? TonTaste { get; init; }
+    /// <summary>Die Fläche ist wirklich weg, nicht nur neu eingehängt.</summary>
+    public Action? Verlassen { get; init; }
 
     public PixelSpielFlaeche(PixelDaten d, int level = 0)
     {
@@ -243,7 +249,7 @@ public sealed class PixelSpielFlaeche : Control
         base.OnAttachedToVisualTree(e); _uhr.Restart(); _rest = 0;
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(8), DispatcherPriority.Render, (_, _) => Uhr()); _timer.Start(); UiThread.Post(() => Focus(), DispatcherPriority.Input);
     }
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { base.OnDetachedFromVisualTree(e); _timer?.Stop(); _timer = null; _unten.Clear(); }
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { base.OnDetachedFromVisualTree(e); _timer?.Stop(); _timer = null; _unten.Clear(); UiThread.Post(() => { if (_timer is null) Verlassen?.Invoke(); }); }
 
     void Uhr()
     {
@@ -263,7 +269,8 @@ public sealed class PixelSpielFlaeche : Control
         for (var i = 0; i < n && Lauf.Modus == 0; i++)
         {
             if (Band is { } b && _bandPos >= b.Length) Band = null;
-            Lauf.Schritt(tasten ?? (Band is { } q ? q[_bandPos++] : Gedrueckt()));
+            var lv = Lauf.Lv; Lauf.Schritt(tasten ?? (Band is { } q ? q[_bandPos++] : Gedrueckt()));
+            if (PixelTon.Bits(Lauf.Klang, Lauf.Lv != lv) is var k && k != 0) Ton?.Invoke(k);
         }
         Zeichne(); InvalidateVisual();
         if (Lauf.Modus != 0 && !_ende) { _ende = true; Zuende?.Invoke(); }
@@ -279,6 +286,7 @@ public sealed class PixelSpielFlaeche : Control
         if (e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift)) return;
         if (e.Key == Key.Escape) { Schluss?.Invoke(); e.Handled = true; }
         else if (e.Key == Key.P) { Anhalten(); e.Handled = true; }
+        else if (e.Key == Key.M && TonTaste is not null) { TonTaste(); e.Handled = true; }
         else if (e.Key == Key.Enter) { if (Lauf.Modus != 0) NeuStarten(); e.Handled = true; }
         else if (e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.A or Key.D or Key.W or Key.S or Key.Space or Key.X) { _unten.Add(e.Key); e.Handled = true; }
     }
