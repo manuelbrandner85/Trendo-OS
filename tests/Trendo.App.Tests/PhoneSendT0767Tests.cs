@@ -398,7 +398,7 @@ public class PhoneSendT0767Tests
     }
 
     /// <summary>Kleiner DevTools-Kanal: Befehl schicken, auf die Antwort mit derselben Nummer warten, Ereignisse überspringen.</summary>
-    sealed class Cdp : IAsyncDisposable
+    internal sealed class Cdp : IAsyncDisposable
     {
         readonly ClientWebSocket _ws = new();
         int _id;

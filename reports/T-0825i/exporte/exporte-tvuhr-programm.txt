@@ -1,0 +1,12 @@
+kotlin, Person 1: Medienliste--Fernseher – Kotlin-Projekt.zip
+kotlin, Person 2: Medienliste--Fernseher (2) – Kotlin-Projekt.zip
+web, Person 1: Medienliste--Fernseher – Web-App.zip
+web, Person 2: Medienliste--Fernseher (2) – Web-App.zip
+liste, Person 1: Medienliste--Fernseher – Store-Checkliste.md
+liste, Person 2: Medienliste--Fernseher (2) – Store-Checkliste.md
+kotlin, Claude 1: von-claude-kotlin – Kotlin-Projekt.zip
+kotlin, Claude 2: von-claude-kotlin (2) – Kotlin-Projekt.zip
+web, Claude 1: von-claude-web – Web-App.zip
+web, Claude 2: von-claude-web (2) – Web-App.zip
+liste, Claude 1: von-claude-liste – Store-Checkliste.md
+liste, Claude 2: von-claude-liste (2) – Store-Checkliste.md

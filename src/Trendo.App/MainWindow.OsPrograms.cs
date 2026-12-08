@@ -142,7 +142,7 @@ public sealed partial class MainWindow
                 foreach (var it in file.Concat(help)) { it.Margin = new Thickness(0); Flatten(it); quick.Children.Add(it); }
                 band.Children.Insert(0, quick); if (band.Children.Count > 1) band.Children.Insert(1, Sep(40));
                 if (!bandOn) BandOff(ribbon);
-                return new StackPanel { Children = { menu, tabs, ribbon } };
+                return new StackPanel { Children = { new Grid { Name = "prog-head-top", ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 16, Children = { menu } }, tabs, ribbon } };
             }
             case "mac":
             {
@@ -171,7 +171,7 @@ public sealed partial class MainWindow
                 var toolRow = new Border { Padding = new Thickness(8, 4), BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Child = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = tools } };
                 if (!bandOn) BandOff(toolRow); // T-0822: Neu, Speichern und ☰ (alle Befehle) bleiben in der Kopfleiste
                 var restFile = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 }; foreach (var f in file) { Flatten(f); restFile.Children.Add(f); }
-                var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = {
+                var head = new Grid { Name = "prog-head-top", ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 10, Children = {
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center, Children = { neu ?? new Border(), restFile } },
                     Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, Children = { save ?? new Border(), main } }, 2) } };
                 return new StackPanel { Children = {

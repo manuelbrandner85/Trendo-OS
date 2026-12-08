@@ -55,7 +55,7 @@ public partial class MainWindow
     }
     static readonly FontFamily EwMono = new("Cascadia Mono, Consolas, monospace");
     /// <summary>Ausgabe oder Code zum Lesen und Kopieren.</summary>
-    static TextBox EwLesen(string name, string label, string text, double hoehe = 60, double max = 420) { var t = new TextBox { Name = name, Text = text, IsReadOnly = true, AcceptsReturn = true, FontFamily = EwMono, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.NoWrap, MinHeight = hoehe, MaxHeight = max, HorizontalAlignment = HorizontalAlignment.Stretch }; AutomationProperties.SetName(t, label); return t; }
+    static TextBox EwLesen(string name, string label, string text, double hoehe = 60, double max = 420) { if (text.Length > 100_000) text = text[..(char.IsHighSurrogate(text[99_999]) ? 99_999 : 100_000)] + "\n… Hier gekürzt."; var t = new TextBox { Name = name, Text = text, IsReadOnly = true, AcceptsReturn = true, FontFamily = EwMono, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.NoWrap, MinHeight = hoehe, MaxHeight = max, HorizontalAlignment = HorizontalAlignment.Stretch }; AutomationProperties.SetName(t, label); return t; }
 
     // ---------------- Exporte, die bauen ----------------
 

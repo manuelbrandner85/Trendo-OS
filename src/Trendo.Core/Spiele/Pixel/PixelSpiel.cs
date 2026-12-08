@@ -138,6 +138,8 @@ public sealed class PixelSpiel
     public List<PixelLevel> Level { get; set; } = [];
     public PixelSpieler Spieler { get; set; } = new();
     public PixelTon Ton { get; set; } = new();
+    /// <summary>T-0825i: Die HTML-Datei meldet Punkte an den Spiele-Server. Aus steht nicht in der Datei, alte Spiele behalten so ihre Prüfsumme.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Bestenliste { get; set; }
 
     public static readonly (string Id, string Name)[] Ansichten = [("seite", "Von der Seite"), ("oben", "Von oben"), ("weltraum", "Weltraum, läuft von selbst")];
     public static readonly (string Id, string Name)[] KachelArten = [("frei", "Frei, nur Bild"), ("fest", "Fest, versperrt"), ("einweg", "Nur von oben fest"), ("gefahr", "Gefahr, kostet Leben")];
@@ -165,8 +167,8 @@ public sealed class PixelSpiel
     /// <summary>Prüfsumme über den ganzen Inhalt.</summary>
     public string Summe() => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Json().ToJsonString())));
 
-    /// <summary>Prüfsumme ohne Ton: Er ändert den Spielverlauf nie.</summary>
-    public string SpielSumme() { var j = Json(); j.Remove("ton"); return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(j.ToJsonString()))); }
+    /// <summary>Prüfsumme ohne Ton und Bestenliste: Beide ändern den Spielverlauf nie.</summary>
+    public string SpielSumme() { var j = Json(); j.Remove("ton"); j.Remove("bestenliste"); return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(j.ToJsonString()))); }
 
     public PixelBild? BildOf(string id) => Bilder.FirstOrDefault(b => b.Id == id);
     public PixelArt? ArtOf(string id) => Arten.FirstOrDefault(a => a.Id == id);

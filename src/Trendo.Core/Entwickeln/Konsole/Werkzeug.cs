@@ -71,7 +71,10 @@ public sealed class Lauf(Stream aus, Stream fehler)
 {
     readonly Dictionary<string, List<string>> werte = new(StringComparer.Ordinal);
     public Func<string, string> Pfad = p => p;
+    /// <summary>Wird vor jeder größeren Arbeit mit der Menge in Zeichen gerufen. Wer das Programm einbettet, kann hier abbrechen.</summary>
+    public Action<double> Menge = _ => { };
 
+    static double Gross(List<string> l) => l.Sum(z => z.Length + 16.0);
     string Ort(string p) => Grenze.Leer(p) ? throw new ArgumentException("leer") : Pfad(p);
 
     public void Werte(string name, List<string> liste) => werte[name] = liste;
@@ -83,6 +86,7 @@ public sealed class Lauf(Stream aus, Stream fehler)
 
     public string Text(string vorlage)
     {
+        Menge(vorlage.Length + 16.0);
         var s = new StringBuilder();
         for (var i = 0; i < vorlage.Length; i++)
         {
@@ -90,7 +94,9 @@ public sealed class Lauf(Stream aus, Stream fehler)
             if ((c is '{' or '}') && i + 1 < vorlage.Length && vorlage[i + 1] == c) { s.Append(c); i++; continue; }
             var zu = c == '{' ? vorlage.IndexOf('}', i) : -1;
             if (zu < 0) { s.Append(c); continue; }
-            s.AppendJoin(", ", Liste(vorlage[(i + 1)..zu]));
+            var l = Liste(vorlage[(i + 1)..zu]);
+            Menge(Gross(l));
+            s.AppendJoin(", ", l);
             i = zu;
         }
         return s.ToString();
@@ -108,11 +114,16 @@ public sealed class Lauf(Stream aus, Stream fehler)
 
     public double Zahl(string name)
     {
+        Menge(Gross(Liste(name)));
         var t = string.Join(", ", Liste(name));
         return Zahlen.Lies(t) ?? throw new Ende(1, $"Fehler: „{t}“ ist keine Zahl.");
     }
     public double Anzahl(string name) => Liste(name).Count;
-    public double Laenge(string name) => Liste(name).Sum(z => (double)z.EnumerateRunes().Count());
+    public double Laenge(string name)
+    {
+        Menge(Gross(Liste(name)));
+        return Liste(name).Sum(z => (double)z.EnumerateRunes().Count());
+    }
 
     public void Setze(string ziel, string vorlage) => werte[ziel] = [Text(vorlage)];
     public void Rechne(string ziel, double wert) => werte[ziel] = [Zahlen.Form(wert)];
@@ -121,7 +132,12 @@ public sealed class Lauf(Stream aus, Stream fehler)
     {
         var p = Text(datei);
         byte[] b;
-        try { b = File.ReadAllBytes(Ort(p)); }
+        try
+        {
+            var ort = Ort(p);
+            Menge(new FileInfo(ort) is { Exists: true } f ? f.Length * 4.0 : 0);
+            b = File.ReadAllBytes(ort);
+        }
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
         {
             if (!fehltOk) throw new Ende(1, $"Fehler: Die Datei gibt es nicht: {p}");
@@ -144,6 +160,7 @@ public sealed class Lauf(Stream aus, Stream fehler)
         {
             var ziel = Ort(p);
             var neu = Ort(p + ".neu");
+            Menge(Gross(Liste(quelle)));
             File.WriteAllBytes(neu, Encoding.UTF8.GetBytes(string.Concat(Liste(quelle).Select(z => z + "\n"))));
             File.Move(neu, ziel, true);
         }
@@ -164,16 +181,20 @@ public sealed class Lauf(Stream aus, Stream fehler)
     public void Filtere(string ziel, string vorlage, bool ohne)
     {
         var t = Zahlen.Klein(Text(vorlage));
+        Menge(Gross(Liste(ziel)));
         Liste(ziel).RemoveAll(z => Zahlen.Klein(z).Contains(t, StringComparison.Ordinal) == ohne);
     }
     public void Ersetze(string ziel, string von, string nach)
     {
         string a = Text(von), b = Text(nach);
-        if (a.Length > 0) werte[ziel] = [.. Liste(ziel).Select(z => z.Replace(a, b, StringComparison.Ordinal))];
+        if (a.Length == 0) return;
+        Menge(Gross(Liste(ziel)) * Math.Max(1, (double)b.Length / a.Length));
+        werte[ziel] = [.. Liste(ziel).Select(z => z.Replace(a, b, StringComparison.Ordinal))];
     }
     public void Sortiere(string ziel, bool rueckwaerts)
     {
         var neu = Liste(ziel).ToList();
+        Menge(Gross(neu) * (2 + Math.Log2(neu.Count + 1)));
         neu.Sort((a, b) => Zahlen.Vergleich(Zahlen.Klein(a), Zahlen.Klein(b)) is var v && v != 0 ? v : Zahlen.Vergleich(a, b));
         if (rueckwaerts) neu.Reverse();
         werte[ziel] = neu;
@@ -184,7 +205,11 @@ public sealed class Lauf(Stream aus, Stream fehler)
         var n = (int)Math.Clamp(Math.Floor(anzahl), 0, l.Count);
         l.RemoveRange(n, l.Count - n);
     }
-    public void Worte(string ziel, string quelle) => werte[ziel] = [.. Liste(quelle).SelectMany(z => z.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries))];
+    public void Worte(string ziel, string quelle)
+    {
+        Menge(Gross(Liste(quelle)) * 4);
+        werte[ziel] = [.. Liste(quelle).SelectMany(z => z.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries))];
+    }
     public void Jede(string quelle, string vorlage)
     {
         var l = Liste(quelle).ToList();
@@ -198,6 +223,7 @@ public sealed class Lauf(Stream aus, Stream fehler)
 
     public bool Ist(string name, string wie, string vorlage)
     {
+        Menge(Gross(Liste(name)));
         var l = string.Join(", ", Liste(name));
         if (wie == "leer") return l.Length == 0;
         if (wie == "da") return l.Length > 0;
@@ -290,6 +316,7 @@ public sealed class Programm(string version, Befehl wurzel)
 {
     public Func<string, string> Pfad = p => Grenze.Pfad(p, Environment.GetEnvironmentVariable(Grenze.Name));
     public Func<string, string?> Umgebung = Environment.GetEnvironmentVariable;
+    public Action<double> Menge = _ => { };
 
     public int Start(string[] args, Stream aus, Stream fehler)
     {
@@ -390,7 +417,7 @@ public sealed class Programm(string version, Befehl wurzel)
             l.Add(lose[n]);
         }
 
-        var lauf = new Lauf(aus, fehler) { Pfad = Pfad };
+        var lauf = new Lauf(aus, fehler) { Pfad = Pfad, Menge = Menge };
         foreach (var t in kette.SelectMany(b => b.Teile))
         {
             var da = gegeben.GetValueOrDefault(t.Name) ?? [];

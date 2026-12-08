@@ -1,0 +1,20 @@
+setup, Person 1: Unbenannt – Setup 1.2.0.exe
+setup, Person 2: Unbenannt (2) – Setup 1.2.0.exe
+portabel, Person 1: Unbenannt – Portables Programm.zip
+portabel, Person 2: Unbenannt (2) – Portables Programm.zip
+inno, Person 1: Unbenannt – Inno-Setup-Projekt.zip
+inno, Person 2: Unbenannt (2) – Inno-Setup-Projekt.zip
+update, Person 1: Unbenannt – Update-Dateien.zip
+update, Person 2: Unbenannt (2) – Update-Dateien.zip
+summen, Person 1: Unbenannt – Prüfsummen.txt
+summen, Person 2: Unbenannt (2) – Prüfsummen.txt
+setup, Claude 1: von-claude-setup – Setup 1.2.0.exe
+setup, Claude 2: von-claude-setup (2) – Setup 1.2.0.exe
+portabel, Claude 1: von-claude-portabel – Portables Programm.zip
+portabel, Claude 2: von-claude-portabel (2) – Portables Programm.zip
+inno, Claude 1: von-claude-inno – Inno-Setup-Projekt.zip
+inno, Claude 2: von-claude-inno (2) – Inno-Setup-Projekt.zip
+update, Claude 1: von-claude-update – Update-Dateien.zip
+update, Claude 2: von-claude-update (2) – Update-Dateien.zip
+summen, Claude 1: von-claude-summen – Prüfsummen.txt
+summen, Claude 2: von-claude-summen (2) – Prüfsummen.txt

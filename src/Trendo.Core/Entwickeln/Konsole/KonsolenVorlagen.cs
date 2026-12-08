@@ -61,7 +61,7 @@ public static partial class Konsolenbuch
     }
     public static void Erwarten(KbBuch b, KbFall f)
     {
-        var o = Directory.CreateTempSubdirectory("trendo-konsole-"); try { var p = FallLauf(b, f, o.FullName, (w, x) => Task.FromResult(Sofort(b, w, x))).GetAwaiter().GetResult(); if (p.Draussen) throw new InvalidOperationException("Der Aufruf will Dateien außerhalb des Übungsordners. Das geht nicht als Testfall."); (f.Exit, f.Ausgabe, f.Fehler) = (p.Exit, p.Ausgabe, p.Fehler); } finally { o.Delete(true); }
+        var o = Directory.CreateTempSubdirectory("trendo-konsole-"); try { var v = new Vorrat(); var p = FallLauf(b, f, o.FullName, (w, x) => Task.FromResult(Sofort(b, w, x, v))).GetAwaiter().GetResult(); if (p.ZuViel) throw new InvalidOperationException("Der Aufruf bewegt zu viel Text für einen Testfall."); if (p.Draussen) throw new InvalidOperationException("Der Aufruf will Dateien außerhalb des Übungsordners. Das geht nicht als Testfall."); (f.Exit, f.Ausgabe, f.Fehler) = (p.Exit, p.Ausgabe, p.Fehler); } finally { o.Delete(true); }
     }
 }
 

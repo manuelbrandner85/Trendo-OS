@@ -205,15 +205,18 @@ public static partial class Konsolenbuch
     }
 
     /// <param name="Draussen">Das Programm wollte Dateien außerhalb des Probeordners.</param>
-    public sealed record Probe(int Exit, string Ausgabe, string Fehler, string Womit, bool ZeitUm = false, bool Draussen = false);
+    public sealed record Probe(int Exit, string Ausgabe, string Fehler, string Womit, bool ZeitUm = false, bool Draussen = false, bool ZuViel = false);
+    /// <summary>T-0825i: So viele Zeichen darf die Sofort-Probe bewegen. Mehrere Aufrufe teilen sich einen Vorrat, damit auch ein fremdes Dokument Trendo nicht lahmlegt.</summary>
+    public sealed class Vorrat { public double Rest = 20_000_000; }
     /// <summary>Sofort-Probe in Trendo: Dateien liest und schreibt sie nur im Probeordner, Umgebungsvariablen des PCs sieht sie nicht.</summary>
-    public static Probe Sofort(KbBuch b, string[] args, string ordner)
+    public static Probe Sofort(KbBuch b, string[] args, string ordner, Vorrat? vorrat = null)
     {
-        Bereit(b); var p = Bauen(b); p.Umgebung = _ => null; var wurzel = Path.TrimEndingDirectorySeparator(Path.GetFullPath(ordner)) + Path.DirectorySeparatorChar; var draussen = false;
+        var v = vorrat ?? new(); var zuViel = (v.Rest -= 10_000) < 0; const string voll = "Die Sofort-Probe hört hier auf: Der Aufruf bewegt zu viel Text."; if (zuViel) return new(1, "", voll + "\n", "Sofort-Probe", ZuViel: true);
+        Bereit(b); var p = Bauen(b); p.Umgebung = _ => null; p.Menge = n => { if ((v.Rest -= n) < 0) { zuViel = true; throw new Ende(1, voll); } }; var wurzel = Path.TrimEndingDirectorySeparator(Path.GetFullPath(ordner)) + Path.DirectorySeparatorChar; var draussen = false;
         // Dieselbe Grenze wie im gestarteten Programm. Jede Ausnahme dabei zählt als „draußen“.
         p.Pfad = f => { try { return Grenze.Pfad(f, wurzel); } catch (Exception e) { draussen = true; throw new UnauthorizedAccessException("draußen", e); } };
         using var aus = new MemoryStream(); using var err = new MemoryStream(); var c = p.Start([.. args.Select(EwText.Heil)], aus, err); if (draussen) err.Write("Die Sofort-Probe sieht nur Dateien im Probeordner.\n"u8);
-        return new(c, Encoding.UTF8.GetString(aus.ToArray()), Encoding.UTF8.GetString(err.ToArray()), "Sofort-Probe", false, draussen);
+        return new(c, Encoding.UTF8.GetString(aus.ToArray()), Encoding.UTF8.GetString(err.ToArray()), "Sofort-Probe", false, draussen, zuViel);
     }
 
     /// <summary>Zeilen eines Testfalls als Aufrufe. Der Programmname am Anfang darf fehlen.</summary>
@@ -222,9 +225,9 @@ public static partial class Konsolenbuch
     /// <summary>Führt alle Aufrufe eines Falls nacheinander aus. Die Ausgaben zählen zusammen, der Exitcode ist der letzte.</summary>
     public static async Task<Probe> FallLauf(KbBuch b, KbFall f, string ordner, Func<string[], string, Task<Probe>> lauf)
     {
-        FallOrdner(f, ordner); string a = "", e = ""; Probe? p = null; foreach (var w in Aufrufe(b, f.Aufrufe)) { var weg = p?.Draussen ?? false; p = await lauf(w, ordner).ConfigureAwait(false); p = p with { Draussen = weg || p.Draussen }; a += p.Ausgabe; e += p.Fehler; if (p.ZeitUm) break; } return p is null ? throw new InvalidOperationException($"„{f.Name}“ hat noch keinen Aufruf.") : p with { Ausgabe = a, Fehler = e };
+        FallOrdner(f, ordner); string a = "", e = ""; Probe? p = null; foreach (var w in Aufrufe(b, f.Aufrufe)) { var weg = p?.Draussen ?? false; p = await lauf(w, ordner).ConfigureAwait(false); p = p with { Draussen = weg || p.Draussen }; a += p.Ausgabe; e += p.Fehler; if (p.ZeitUm || p.ZuViel) break; } return p is null ? throw new InvalidOperationException($"„{f.Name}“ hat noch keinen Aufruf.") : p with { Ausgabe = a, Fehler = e };
     }
-    public static string? Abweichung(KbFall f, Probe p) => p.ZeitUm ? "Zeitlimit erreicht" : p.Exit != f.Exit ? $"Exitcode {p.Exit} statt {f.Exit}" : p.Ausgabe != f.Ausgabe ? "Ausgabe weicht ab" : p.Fehler != f.Fehler ? "Fehlerkanal weicht ab" : null;
+    public static string? Abweichung(KbFall f, Probe p) => p.ZeitUm ? "Zeitlimit erreicht" : p.ZuViel ? "Zu viel Text für die Sofort-Probe" : p.Exit != f.Exit ? $"Exitcode {p.Exit} statt {f.Exit}" : p.Ausgabe != f.Ausgabe ? "Ausgabe weicht ab" : p.Fehler != f.Fehler ? "Fehlerkanal weicht ab" : null;
 }
 
 /// <summary>Formel aus Zahlen, Werten, + - * / % und Klammern sowie rund, boden, wurzel, abs, min, max, anzahl und laenge. Alle Sprachen rechnen sie in derselben Reihenfolge.</summary>

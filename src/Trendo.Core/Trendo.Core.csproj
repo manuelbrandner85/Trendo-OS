@@ -27,7 +27,7 @@
     <EmbeddedResource Include="WebAssets\trendo-motion.js" />
     <EmbeddedResource Include="WebAssets\seite.js" />
     <EmbeddedResource Include="Skills\*.md" />
-    <EmbeddedResource Include="Spiele\Pixel\spiel.js;Spiele\Pixel\spiel.gd" LogicalName="Trendo.Core.Spiele.Pixel.%(Filename)%(Extension)" /><!-- T-0824a -->
+    <EmbeddedResource Include="Spiele\Pixel\spiel.js;Spiele\Pixel\bestenliste.js;Spiele\Pixel\spiel.gd" LogicalName="Trendo.Core.Spiele.Pixel.%(Filename)%(Extension)" /><!-- T-0824a -->
     <EmbeddedResource Include="Entwickeln\Konsole\Werkzeug.cs;Entwickeln\Konsole\werkzeug.py;Entwickeln\Konsole\werkzeug.rs" LogicalName="Trendo.Core.Entwickeln.%(Filename)%(Extension)" /><!-- T-0825a: Laufzeit der erzeugten Kommandozeilen-Programme, eigener Code -->
     <Compile Remove="Entwickeln\Desktop\Fensterlauf.cs" /><!-- T-0825a: braucht Avalonia, baut in Trendo.App mit -->
     <EmbeddedResource Include="Entwickeln\Desktop\Kern.cs;Entwickeln\Desktop\Fensterlauf.cs" LogicalName="Trendo.Core.Entwickeln.%(Filename)%(Extension)" /><!-- T-0825a: Laufzeit der erzeugten Desktop-Programme, eigener Code -->

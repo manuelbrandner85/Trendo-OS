@@ -1,0 +1,12 @@
+programm, Person 1: Rechner – Programm 1.0.0.exe
+programm, Person 2: Rechner (2) – Programm 1.0.0.exe
+projekt, Person 1: Rechner – C#-Projekt.zip
+projekt, Person 2: Rechner (2) – C#-Projekt.zip
+liesmich, Person 1: Rechner – Anleitung.md
+liesmich, Person 2: Rechner (2) – Anleitung.md
+programm, Claude 1: von-claude-programm – Programm 1.0.0.exe
+programm, Claude 2: von-claude-programm (2) – Programm 1.0.0.exe
+projekt, Claude 1: von-claude-projekt – C#-Projekt.zip
+projekt, Claude 2: von-claude-projekt (2) – C#-Projekt.zip
+liesmich, Claude 1: von-claude-liesmich – Anleitung.md
+liesmich, Claude 2: von-claude-liesmich (2) – Anleitung.md

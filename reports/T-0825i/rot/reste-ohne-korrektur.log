@@ -1,0 +1,54 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0825i 7: Lange Meldung im Windows-, Mac- und GNOME-Stil: neben den Menüs, in der Statusleiste oder in der Kopfleiste; nichts überdeckt sich, nichts wird höher(stil: "windows", breite: 1600) [FAIL]
+      nur 0 px
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825iResteUiTests.cs(62,0): at Trendo.App.Tests.T0825iReste_Ui.Meldung(String stil, Int32 breite)
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+    T-0825i 7: Lange Meldung im Windows-, Mac- und GNOME-Stil: neben den Menüs, in der Statusleiste oder in der Kopfleiste; nichts überdeckt sich, nichts wird höher(stil: "windows", breite: 1100) [FAIL]
+      nur 0 px
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825iResteUiTests.cs(62,0): at Trendo.App.Tests.T0825iReste_Ui.Meldung(String stil, Int32 breite)
+           at InvokeStub_T0825iReste_Ui.Meldung(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0825i 7: Lange Meldung im Windows-, Mac- und GNOME-Stil: neben den Menüs, in der Statusleiste oder in der Kopfleiste; nichts überdeckt sich, nichts wird höher(stil: "mac", breite: 1600) [FAIL]
+      nur 0 px
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825iResteUiTests.cs(62,0): at Trendo.App.Tests.T0825iReste_Ui.Meldung(String stil, Int32 breite)
+           at InvokeStub_T0825iReste_Ui.Meldung(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0825i 7: Lange Meldung im Windows-, Mac- und GNOME-Stil: neben den Menüs, in der Statusleiste oder in der Kopfleiste; nichts überdeckt sich, nichts wird höher(stil: "mac", breite: 1100) [FAIL]
+      nur 0 px
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825iResteUiTests.cs(62,0): at Trendo.App.Tests.T0825iReste_Ui.Meldung(String stil, Int32 breite)
+           at InvokeStub_T0825iReste_Ui.Meldung(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0825i 7: Lange Meldung im Windows-, Mac- und GNOME-Stil: neben den Menüs, in der Statusleiste oder in der Kopfleiste; nichts überdeckt sich, nichts wird höher(stil: "linux", breite: 1600) [FAIL]
+      nur 0 px
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825iResteUiTests.cs(62,0): at Trendo.App.Tests.T0825iReste_Ui.Meldung(String stil, Int32 breite)
+           at InvokeStub_T0825iReste_Ui.Meldung(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0825i 7: Lange Meldung im Windows-, Mac- und GNOME-Stil: neben den Menüs, in der Statusleiste oder in der Kopfleiste; nichts überdeckt sich, nichts wird höher(stil: "linux", breite: 1100) [FAIL]
+      nur 0 px
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825iResteUiTests.cs(62,0): at Trendo.App.Tests.T0825iReste_Ui.Meldung(String stil, Int32 breite)
+           at InvokeStub_T0825iReste_Ui.Meldung(Object, Span`1)
+           at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+    T-0825i 7: Läuft etwas, ist im Fenster immer genau ein „Abbrechen“ ganz zu sehen, auch klein, nicht maximiert und mit Knopfleiste; es bricht wirklich ab(breite: 1600, hoehe: 1000, fb: 820, fh: 460, leiste: True) [FAIL]
+      android-programm ((16, 8, 820, 460)): 0 zu sehen ()
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825iResteUiTests.cs(38,0): at Trendo.App.Tests.T0825iReste_Ui.Abbrechen(Int32 breite, Int32 hoehe, Int32 fb, Int32 fh, Boolean leiste)
+        --- End of stack trace from previous location ---
+    T-0825i 7: Läuft etwas, ist im Fenster immer genau ein „Abbrechen“ ganz zu sehen, auch klein, nicht maximiert und mit Knopfleiste; es bricht wirklich ab(breite: 1100, hoehe: 700, fb: 700, fh: 420, leiste: True) [FAIL]
+      android-programm ((16, 8, 700, 420)): 0 zu sehen ()
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825iResteUiTests.cs(38,0): at Trendo.App.Tests.T0825iReste_Ui.Abbrechen(Int32 breite, Int32 hoehe, Int32 fb, Int32 fh, Boolean leiste)
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '3a9e0260114f7f724922b84a630f68159c4e6d9a2c8fbbe0269b959535c18cb5')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 11, Errors: 0, Failed: 8, Skipped: 0, Not Run: 0, Time: 17,104s
+exit 1

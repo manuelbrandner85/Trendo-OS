@@ -1,0 +1,23 @@
+projekt, Person 1: Beispiel--Fang-den-Punkt – Server-Projekt.zip
+projekt, Person 2: Beispiel--Fang-den-Punkt (2) – Server-Projekt.zip
+browser, Person 1: Beispiel--Fang-den-Punkt – Anbindung für Browser.js
+browser, Person 2: Beispiel--Fang-den-Punkt (2) – Anbindung für Browser.js
+godot, Person 1: Beispiel--Fang-den-Punkt – Anbindung für Godot.gd
+godot, Person 2: Beispiel--Fang-den-Punkt (2) – Anbindung für Godot.gd
+einstellungen, Person 1: Beispiel--Fang-den-Punkt – Einstellungen.json
+einstellungen, Person 2: Beispiel--Fang-den-Punkt (2) – Einstellungen.json
+liste, Person 1: Beispiel--Fang-den-Punkt – Bestenliste.csv
+liste, Person 2: Beispiel--Fang-den-Punkt (2) – Bestenliste.csv
+bericht, Person 1: Beispiel--Fang-den-Punkt – Lasttest.md
+bericht, Person 2: Beispiel--Fang-den-Punkt (2) – Lasttest.md
+projekt, Claude 1: von-claude-projekt – Server-Projekt.zip
+projekt, Claude 2: von-claude-projekt (2) – Server-Projekt.zip
+browser, Claude 1: von-claude-browser – Anbindung für Browser.js
+browser, Claude 2: von-claude-browser (2) – Anbindung für Browser.js
+godot, Claude 1: von-claude-godot – Anbindung für Godot.gd
+godot, Claude 2: von-claude-godot (2) – Anbindung für Godot.gd
+einstellungen, Claude 1: von-claude-einstellungen – Einstellungen.json
+einstellungen, Claude 2: von-claude-einstellungen (2) – Einstellungen.json
+liste: nur die Person. Spielernamen exportiert nur die Person.
+bericht, Claude 1: von-claude-bericht – Lasttest.md
+bericht, Claude 2: von-claude-bericht (2) – Lasttest.md

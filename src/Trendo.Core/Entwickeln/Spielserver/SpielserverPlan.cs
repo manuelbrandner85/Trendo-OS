@@ -52,12 +52,18 @@ public static partial class SpielserverPlan
     public static string Godot(string adresse) => Quelle("spielserver.gd").Replace("__ADRESSE__", Js(adresse));
     /// <summary>Beispielspiel. Leere Adresse: Der Server liefert die Seite selbst aus.</summary>
     public static string Spiel(GsBuch b, string adresse = "") => Quelle("beispiel.html").Replace("__LISTE__", Js((b.Listen.FirstOrDefault(l => l.Hoeher) ?? b.Listen.FirstOrDefault())?.Id ?? "punkte")).Replace("__ADRESSE__", Js(adresse));
+    /// <summary>Dateiname ohne Endung, den der Server ausliefert. Nie „index“ und kein Gerätename von Windows.</summary>
+    public static string SeitenName(string spiel)
+    {
+        var n = Regex.Replace(Regex.Replace(Regex.Replace(spiel, @"\p{C}", " ").Normalize(), @"[^\p{L}\p{N} _-]", " "), " +", " ").Trim(' ', '-', '_'); if (n.Length > 60) n = n[..60].Trim();
+        return n.Length == 0 || Regex.IsMatch(n, @"\A(index|con|prn|aux|nul|com\d|lpt\d)\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant) ? ("Spiel " + n).Trim() : n;
+    }
     public static string Einbau(GsBuch b, string ziel)
     {
         var l = Aktiv(b)?.Id ?? "punkte"; return ziel switch
         {
             "godot" => $"# spielserver.gd als Autoload „SpielServer“ eintragen (Projekteinstellungen, Globals)\nawait SpielServer.anmelden(\"Erika Muster\")\nawait SpielServer.start(\"{l}\")          # beim Spielbeginn\nvar e := await SpielServer.melden(punkte)   # am Spielende\nprint(e.get(\"fehler\", \"Platz %s\" % e.get(\"rang\")))\nvar top := await SpielServer.bestenliste(\"{l}\", \"woche\")\nfor p in top.get(\"plaetze\", []):\n\tprint(p.rang, \" \", p.name, \" \", p.punkte)\n",
-            "pixel" => $"<!-- 1. Im Kopf der exportierten Seite aus „Pixel-Spiele“ die Zeile Content-Security-Policy ersetzen, sonst sperrt die Seite den Server: -->\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; img-src data:\">\n\n<!-- 2. Vor dem Ende von body einfügen -->\n<!-- Die Seite liegt im Ordner www des Servers: http://127.0.0.1:{b.Port}/name.html -->\n<script src=\"spielserver.js\"></script>\n<script>\nconst server = new SpielServer(location.origin);\nasync function spielBeginnt(name) {{ await server.anmelden(name); await server.start(\"{l}\"); }}\nasync function spielEndet(punkte) {{ return server.melden(punkte); }}\n</script>\n",
+            "pixel" => $"<!-- Der einfache Weg: In „Pixel-Spiele“ rechts unter „Spiel“ die Bestenliste einschalten und „Auf den Server legen“ drücken. -->\n<!-- Von Hand, wenn du die Seite selbst umbaust: -->\n<!-- 1. Im Kopf der exportierten Seite aus „Pixel-Spiele“ die Zeile Content-Security-Policy ersetzen, sonst sperrt die Seite den Server: -->\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; img-src data:\">\n\n<!-- 2. Vor dem Ende von body einfügen -->\n<!-- Die Seite liegt im Ordner www des Servers: http://127.0.0.1:{b.Port}/name.html -->\n<script src=\"spielserver.js\"></script>\n<script>\nconst server = new SpielServer(location.origin);\nasync function spielBeginnt(name) {{ await server.anmelden(name); await server.start(\"{l}\"); }}\nasync function spielEndet(punkte) {{ return server.melden(punkte); }}\n</script>\n",
             _ => $"<script src=\"spielserver.js\"></script>\n<script>\nconst server = new SpielServer(\"http://127.0.0.1:{b.Port}\");\nasync function beginn() {{\n  await server.anmelden(\"Erika Muster\");\n  await server.start(\"{l}\");               // beim Spielbeginn\n}}\nasync function ende(punkte) {{\n  const e = await server.melden(punkte);   // am Spielende\n  console.log(\"Platz\", e.rang);\n  console.table(await server.bestenliste(\"{l}\", \"woche\"));\n}}\n</script>\n",
         };
     }

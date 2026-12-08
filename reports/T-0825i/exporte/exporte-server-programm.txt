@@ -1,0 +1,24 @@
+compose, Person 1: Beispiel--App-mit-Datenbank – Compose-Datei.yaml
+compose, Person 2: Beispiel--App-mit-Datenbank (2) – Compose-Datei.yaml
+projekt, Person 1: Beispiel--App-mit-Datenbank – Projektordner.zip
+projekt, Person 2: Beispiel--App-mit-Datenbank (2) – Projektordner.zip
+dockerfile, Person 1: Beispiel--App-mit-Datenbank – Dockerfile.dockerfile
+dockerfile, Person 2: Beispiel--App-mit-Datenbank (2) – Dockerfile.dockerfile
+plan, Person 1: Beispiel--App-mit-Datenbank – Plan.svg
+plan, Person 2: Beispiel--App-mit-Datenbank (2) – Plan.svg
+plan-pdf, Person 1: Beispiel--App-mit-Datenbank – Plan.pdf
+plan-pdf, Person 2: Beispiel--App-mit-Datenbank (2) – Plan.pdf
+bericht, Person 1: Beispiel--App-mit-Datenbank – Prüfbericht.md
+bericht, Person 2: Beispiel--App-mit-Datenbank (2) – Prüfbericht.md
+compose, Claude 1: von-claude-compose – Compose-Datei.yaml
+compose, Claude 2: von-claude-compose (2) – Compose-Datei.yaml
+projekt, Claude 1: von-claude-projekt – Projektordner.zip
+projekt, Claude 2: von-claude-projekt (2) – Projektordner.zip
+dockerfile, Claude 1: von-claude-dockerfile – Dockerfile.dockerfile
+dockerfile, Claude 2: von-claude-dockerfile (2) – Dockerfile.dockerfile
+plan, Claude 1: von-claude-plan – Plan.svg
+plan, Claude 2: von-claude-plan (2) – Plan.svg
+plan-pdf, Claude 1: von-claude-plan-pdf – Plan.pdf
+plan-pdf, Claude 2: von-claude-plan-pdf (2) – Plan.pdf
+bericht, Claude 1: von-claude-bericht – Prüfbericht.md
+bericht, Claude 2: von-claude-bericht (2) – Prüfbericht.md

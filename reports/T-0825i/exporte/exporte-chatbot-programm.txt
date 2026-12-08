@@ -1,0 +1,20 @@
+seite, Person 1: Beispiel--Fahrradladen – Webseite ohne Internet.html
+seite, Person 2: Beispiel--Fahrradladen (2) – Webseite ohne Internet.html
+einbau, Person 1: Beispiel--Fahrradladen – Einbau für eigene Webseiten.js
+einbau, Person 2: Beispiel--Fahrradladen (2) – Einbau für eigene Webseiten.js
+plan, Person 1: Beispiel--Fahrradladen – Gesprächsplan.svg
+plan, Person 2: Beispiel--Fahrradladen (2) – Gesprächsplan.svg
+plan-pdf, Person 1: Beispiel--Fahrradladen – Gesprächsplan.pdf
+plan-pdf, Person 2: Beispiel--Fahrradladen (2) – Gesprächsplan.pdf
+bericht, Person 1: Beispiel--Fahrradladen – Testbericht.md
+bericht, Person 2: Beispiel--Fahrradladen (2) – Testbericht.md
+seite, Claude 1: von-claude-seite – Webseite ohne Internet.html
+seite, Claude 2: von-claude-seite (2) – Webseite ohne Internet.html
+einbau, Claude 1: von-claude-einbau – Einbau für eigene Webseiten.js
+einbau, Claude 2: von-claude-einbau (2) – Einbau für eigene Webseiten.js
+plan, Claude 1: von-claude-plan – Gesprächsplan.svg
+plan, Claude 2: von-claude-plan (2) – Gesprächsplan.svg
+plan-pdf, Claude 1: von-claude-plan-pdf – Gesprächsplan.pdf
+plan-pdf, Claude 2: von-claude-plan-pdf (2) – Gesprächsplan.pdf
+bericht, Claude 1: von-claude-bericht – Testbericht.md
+bericht, Claude 2: von-claude-bericht (2) – Testbericht.md

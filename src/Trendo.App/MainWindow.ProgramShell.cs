@@ -754,6 +754,7 @@ public partial class MainWindow
             var asCard = msg is not null && errCard is null && !spec.FillHeight && (isErr || msg.Length > 140 || msg.Contains('\n'));
             // T-0710: die Menüleiste steht in der Kopfzeile (keine zusätzliche Zeile – die Arbeitsfläche bleibt im oberen Drittel); im Windows-Stil steht sie im Kopf des Stils
             var head = ProgramHead(spec, d, docs, parts.Tabs, errCard is null && !asCard ? msg : null, isErr, OsStyle ? null : MenuBarOf(menus), parts.Next);
+            if (OsStyle) HeadNoteStil(head, parts.Top, parts.Status);
             if (errCard is not null) cards.Add(errCard); else if (asCard) cards.Add(ResultCard(msg!));
             if (parts.Notice is { } notice) cards.Add(notice); // T-0822: „… fehlt – Jetzt einrichten“ direkt über der Arbeitsfläche
             if (spec.FillHeight)
@@ -834,7 +835,9 @@ public partial class MainWindow
         // mit Knopfleiste bleibt sie in der Kopfzeile (T-0710: eine Zeile)
         var menuOwnRow = menuBar is not null && !ProgramBand;
         if (menuBar is not null && !menuOwnRow) grid.Children.Add(menuBar);
-        grid.Children.Add(Pos(name, 1)); grid.Children.Add(Pos(title, 2));
+        // T-0825i: „Abbrechen“ steht ganz links, damit es auch im schmalsten Fenster zu sehen ist
+        var stopp = DdLaeuft(key) ? DdKopfAbbrechen(key) : null;
+        grid.Children.Add(Pos(stopp is null ? name : new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { stopp, name } }, 1)); grid.Children.Add(Pos(title, 2));
         if (tabs is not null)
         {
             // der Titel steht schon im Feld daneben: bei einem einzigen Dokument bleibt nur „×“ und „＋“ sichtbar, ab zwei Dokumenten die Reiter zum Wechseln
@@ -883,18 +886,18 @@ public partial class MainWindow
             var oben = new Grid { Name = "prog-head-top", ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 16, Children = { own } };
             var rows = new StackPanel { Name = "prog-head-rows", Spacing = 2, Children = { oben, grid } };
             var meldung = grid.Children.OfType<SelectableTextBlock>().FirstOrDefault(c => c.Name == "prog-msg");
-            void FitOwn() { if (rows.Bounds.Width > 0) { MenuBarFit(own, rows.Bounds.Width - 4); if (meldung is not null) HeadNotePlace(meldung, own, oben, grid); } }
+            void FitOwn() { if (rows.Bounds.Width > 0) { MenuBarFit(own, rows.Bounds.Width - 4); if (meldung is not null && MenuBarNeed(own) is > 0 and var menus) HeadNotePlace(meldung, oben.Bounds.Width - menus - oben.ColumnSpacing - 4, oben, 1, grid); } }
             rows.SizeChanged += (_, _) => Trendo.App.UiThread.Post(FitOwn, DispatcherPriority.Background);
             grid.SizeChanged += (_, _) => Trendo.App.UiThread.Post(FitOwn, DispatcherPriority.Background);
             return new Border { Name = "prog-band", BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(2, 0, 2, 6), Child = rows };
         }
-        if (menuBar is Menu mb) MenuBarFitIn(grid, mb);
+        if (menuBar is Menu mb) MenuBarFitIn(grid, mb, stopp);
         return new Border { Name = "prog-band", BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(2, 0, 2, 6), Child = grid };
     }
 
     /// <summary>T-0710: Menüleiste und Kopfzeile bleiben eine Zeile (die Arbeitsfläche bleibt im oberen Drittel). Reicht die Breite nicht (schmales Fenster, viele Fachmenüs),
     /// stehen die hinteren Menüs unter „…“ – erreichbar mit Maus, Pfeiltasten und Alt+Buchstabe; nichts wird abgeschnitten.</summary>
-    void MenuBarFitIn(Grid grid, Menu menuBar)
+    void MenuBarFitIn(Grid grid, Menu menuBar, Button? stopp = null)
     {
         // T-0820i (Sichtprüfung): Der Hinweis in Spalte 4 („Vorlage … geöffnet.“, Fehler) bekam bei vielen Fachmenüs nur den Rest der Zeile
         // („Vorlage „Beispi…“). Die Kopfzeile bleibt eine Zeile (T-0710):
@@ -921,27 +924,38 @@ public partial class MainWindow
             MenuBarFit(menuBar, need <= rest ? avail : avail - need - grid.ColumnSpacing);
         }
         grid.SizeChanged += (_, _) => Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background);
+        if (stopp is not null) stopp.PropertyChanged += (_, e) => { if (e.Property == Visual.IsVisibleProperty) Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background); };
         if (note is not null)
             note.PropertyChanged += (_, e) => { if (e.Property == Visual.IsVisibleProperty) Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background); };
     }
 
     /// <summary>T-0825d: Meldung der Kopfzeile dorthin, wo mehr von ihr zu lesen ist: zweizeilig in den Rest der Dokumentzeile oder einzeilig neben die Menüs.
     /// Die Menüs, Knöpfe und Felder behalten ihren Platz; die Höhe des Kopfes wächst nicht.</summary>
-    void HeadNotePlace(SelectableTextBlock note, Menu menu, Grid oben, Grid zeile)
+    static void HeadNotePlace(SelectableTextBlock note, double frei, Grid oben, int spalte, Grid zeile)
     {
-        var menus = MenuBarNeed(menu); if (menus <= 0 || oben.Bounds.Width <= 0) return;
+        if (oben.Bounds.Width <= 0) return;
         var andere = zeile.Children.Where(c => Grid.GetRow(c) == 0 && c.IsVisible && Grid.GetColumn(c) != 4).ToList();
         var unten = Math.Max(0, zeile.Bounds.Width - andere.Sum(c => c.DesiredSize.Width) - zeile.ColumnSpacing * andere.Count);
-        var frei = Math.Max(0, oben.Bounds.Width - menus - oben.ColumnSpacing - 4);
         var probe = new TextBlock { Text = note.Text, FontSize = note.FontSize, FontWeight = note.FontWeight, FontFamily = note.FontFamily, TextWrapping = TextWrapping.Wrap };
         probe.Measure(Size.Infinity); var hoehe = probe.DesiredSize.Height;
         if (unten > 0) probe.Measure(new Size(unten, double.PositiveInfinity));
         var passt = unten >= 120 && probe.DesiredSize.Height <= hoehe * 2 + 1;
         Panel ziel = !passt && frei > unten * 1.6 ? oben : zeile;
+        note.MaxWidth = ziel == oben && spalte == 0 ? Math.Max(0, frei) : double.PositiveInfinity; // Mac: neben dem Text der Statusleiste
         if (ReferenceEquals(note.Parent, ziel)) return;
         (note.Parent as Panel)?.Children.Remove(note);
         note.MaxLines = ziel == oben ? 1 : 2; note.TextWrapping = ziel == oben ? TextWrapping.NoWrap : TextWrapping.Wrap;
-        ziel.Children.Add(Pos(note, ziel == oben ? 1 : 4));
+        note.HorizontalAlignment = ziel == oben && spalte == 0 ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+        ziel.Children.Add(Pos(note, ziel == oben ? spalte : 4));
+    }
+
+    /// <summary>T-0825i: In den Stilen der Systeme steht eine lange Meldung dort, wo das Original Platz hat: Windows neben den Menüs, GNOME in der Mitte der Kopfleiste, Mac in der Statusleiste unten.</summary>
+    static void HeadNoteStil(Control head, Control chrome, Control status)
+    {
+        if ((head as Border)?.Child is not Grid zeile || zeile.Children.OfType<SelectableTextBlock>().FirstOrDefault(c => c.Name == "prog-msg") is not { } note) return;
+        var oben = _style == "mac" ? (status as Border)?.Child as Grid : chrome.GetLogicalDescendants().OfType<Grid>().FirstOrDefault(g => g.Name == "prog-head-top"); if (oben is null) return;
+        void Fit() => HeadNotePlace(note, oben.Bounds.Width - oben.Children.Where(c => c != note && c.IsVisible).Sum(c => c.DesiredSize.Width) - 24, oben, _style == "mac" ? 0 : 1, zeile);
+        foreach (var g in new[] { zeile, oben }) g.SizeChanged += (_, _) => Trendo.App.UiThread.Post(Fit, DispatcherPriority.Background);
     }
 
     /// <summary>T-0825d: voller Text der Meldung beim Zeigen und per Tastatur (Tab öffnet, Esc oder Weitergehen schließt); Vorlesehilfen bekommen immer den ganzen Satz.</summary>

@@ -55,6 +55,20 @@ public static class DokuExport
         foreach (var ((s, e), i) in baum.Select((x, i) => (x, i))) { p.Need(6); var x = p.Left + e * 5; var t = s.Titel; while (t.Length > 4 && p.Wrap(t, BizPdf.F(10.5), p.Right - x - 16).Count > 1) t = t[..^2].TrimEnd('…') + "…"; p.At(t, x, p.Y, p.Right - x - 14, 10.5); p.At(start[i].ToString(System.Globalization.CultureInfo.InvariantCulture), p.Right - 12, p.Y, 12, 10.5, false, BizPdf.Grey, XStringFormats.TopRight); p.Y += 6; }
         var bilder = b.Bilder.ToDictionary(x => x.Datei, StringComparer.OrdinalIgnoreCase); foreach (var ((s, _), i) in baum.Select((x, i) => (x, i))) { p.NewPage(); start[i] = nr; var l = DokuMarkdown.Lesen(s.Text); if (!l.OfType<DkKopf>().Any(k => k.Ebene == 1)) { p.Write(s.Titel, 20, true, p.Accent); p.Y += 3; } Setzen(p, l, s.Datei, bilder, p.Left); } return p;
     }
+    /// <summary>T-0825i: Zeichen, für die im PDF nur ein leeres Kästchen stünde, zum Beispiel Emoji. Text steht in Arial, Code in Consolas.</summary>
+    public static List<string> OhneZeichen(DkBuch b)
+    {
+        var r = new List<string>(); void Pruef(string schrift, string t)
+        {
+            foreach (var z in t.EnumerateRunes()) if (z.Value > 126 && Rune.GetUnicodeCategory(z) is not (System.Globalization.UnicodeCategory.Format or System.Globalization.UnicodeCategory.Control or System.Globalization.UnicodeCategory.SpaceSeparator) && z.Value is not (>= 0xFE00 and <= 0xFE0F) && !Sys.PdfTools.HatZeichen(schrift, z.Value) && !r.Contains(z.ToString())) r.Add(z.ToString());
+        }
+        Pruef("Arial", b.Name + b.Version); foreach (var s in b.Seiten)
+        {
+            Pruef("Arial", s.Titel); if (System.Text.Ascii.IsValid(s.Text)) continue;
+            foreach (var x in DokuMarkdown.Alle(DokuMarkdown.Lesen(s.Text))) if (x is DkCode c) Pruef("Consolas", c.Text); else if (x is DkHinweis h) Pruef("Arial", h.Titel); else if (x is DkAbsatz a) foreach (var t in DokuMarkdown.Tief(DokuMarkdown.Innen(a.Text)).Where(t => t.Art is "text" or "code")) Pruef(t.Art == "code" ? "Consolas" : "Arial", t.Text); else foreach (var t in DokuMarkdown.Texte(x)) Pruef("Arial", DokuMarkdown.Nur(t));
+        }
+        return r;
+    }
     static XFont Fest(double pt) => new("Consolas", pt);
     static XFont Schnitt(double pt, bool fett, bool kursiv) => new("Arial", pt, (fett ? XFontStyleEx.Bold : 0) | (kursiv ? XFontStyleEx.Italic : 0));
     static void Setzen(BizPdf p, IEnumerable<DkBlock> l, string datei, Dictionary<string, DkBild> bilder, double x)

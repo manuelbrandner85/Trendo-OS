@@ -7,6 +7,27 @@ public static partial class PdfTools
     /// <summary>Schriften für PDFsharp einrichten (auch für andere PDF-Ersteller wie den Brief).</summary>
     public static void EnsureFonts() => Fonts.Ensure();
 
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, HashSet<int>?> Zeichen = new();
+    /// <summary>T-0825i: Kann die Schrift, die PDFsharp für diese Familie nimmt, das Zeichen zeichnen? Unbekannte Schriftdateien gelten als vollständig.</summary>
+    public static bool HatZeichen(string familie, int zeichen)
+    {
+        var l = Zeichen.GetOrAdd(familie, f =>
+        {
+            EnsureFonts(); try { return GlobalFontSettings.FontResolver is { } r && r.ResolveTypeface(f, false, false) is { } i && r.GetFont(i.FaceName) is { } b ? Cmap(b) : null; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentOutOfRangeException or InvalidOperationException) { return null; }
+        });
+        return l is null || l.Contains(zeichen);
+    }
+    /// <summary>Zeichenliste einer TrueType-Datei: Format 12, sonst Format 4.</summary>
+    static HashSet<int>? Cmap(byte[] b)
+    {
+        int W(int o) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16BigEndian(b.AsSpan(o, 2)); int L(int o) => System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(b.AsSpan(o, 4));
+        var c = Enumerable.Range(0, W(4)).Select(i => 12 + 16 * i).Where(o => b.AsSpan(o, 4).SequenceEqual("cmap"u8)).Select(o => L(o + 8)).FirstOrDefault(); if (c == 0) return null;
+        var t = Enumerable.Range(0, W(c + 2)).Select(i => c + 4 + 8 * i).Where(o => W(o) is 0 or 3).Select(o => c + L(o + 4)).Where(o => W(o) is 4 or 12).OrderByDescending(W).FirstOrDefault(); if (t == 0) return null; var r = new HashSet<int>();
+        if (W(t) == 12) { for (var g = 0; g < L(t + 12); g++) { var o = t + 16 + 12 * g; for (var z = L(o); z <= Math.Min(L(o + 4), 0x10FFFF); z++) if (L(o + 8) + z - L(o) != 0) r.Add(z); } return r; }
+        var n = W(t + 6); for (var s = 0; s < n; s += 2) { int ende = W(t + 14 + s), von = W(t + 16 + n + s), um = W(t + 16 + 2 * n + s), ab = t + 16 + 3 * n + s, weg = W(ab); for (var z = von; z <= ende && z < 0xFFFF; z++) if ((weg == 0 ? (z + um) & 0xFFFF : W(ab + weg + 2 * (z - von))) != 0) r.Add(z); } return r;
+    }
+
     /// <summary>PDFsharp braucht Schriften für Formularfelder: unter Windows die Systemschriften, unter Linux (USB/Pi) DejaVu oder Liberation aus /usr/share/fonts.</summary>
     internal static class Fonts
     {

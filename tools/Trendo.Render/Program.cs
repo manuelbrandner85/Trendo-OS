@@ -1327,6 +1327,11 @@ else if (shot == "seite")
     {
         ((Dictionary<string, string>)typeof(MainWindow).GetField("_progMsg", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(win)!)[page] = meldung; win.Show(page);
     }
+    if (Environment.GetEnvironmentVariable("TRENDO_LAUF") is { Length: > 0 } laufFenster && win.ProgramActive(page) is { } laufDoc) // T-0825i: <Breite>|<Höhe>: kleines Fenster mit Knopfleiste, während im Hintergrund gebaut wird
+    {
+        win.ProgramBand = true; if (win.Windows.Active is { Maximized: true } vollbild) win.Windows.ToggleMaximize(vollbild.Id); var wh = laufFenster.Split('|'); (win.Windows.Active!.W, win.Windows.Active.H) = (double.Parse(wh[0]), double.Parse(wh[1])); win.Windows.Activate(win.Windows.Active.Id);
+        typeof(MainWindow).GetMethod("DdArbeit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(win, [laufDoc, page, "Trendo baut die Test-App.", (Func<CancellationToken, Task<string>>)(async ct => { await Task.Delay(-1, ct); return ""; }), true]);
+    }
     foreach (var knopf in (Environment.GetEnvironmentVariable("TRENDO_KNOPF") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)) { win.GetLogicalDescendants().OfType<Button>().First(b => b.Name == knopf).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); for (var i = 0; i < 40; i++) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(25); } } // T-0824k: Knöpfe der Reihe nach drücken (Name)
     if (Environment.GetEnvironmentVariable("TRENDO_TOOLS_OPEN") == "1" && win.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "prog-tools-more") is { } more) { more.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); } // T-0801: „Einfach“ mit „Mehr Werkzeuge“ (Kopfzeile prüfen)
     if (Environment.GetEnvironmentVariable("TRENDO_RZ_MODE") is { Length: > 0 } rzMode && win.ProgramActive(Trendo.App.MainWindow.RzKey) is { } rzDoc) { win.RzSetMode(rzDoc, int.Parse(rzMode)); win.Show(page); } // T-0787: Rezepte – Ansicht 0 Rezepte, 1 Wochenplan, 2 Einkaufsliste
@@ -1357,6 +1362,7 @@ else if (shot == "seite")
     }
     if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_PIXEL_ANSICHT"), out var pixel) && win.ProgramActive(Trendo.App.MainWindow.PixelKey) is { } pgDoc) // T-0824a: Ansicht 0 … 4 von Pixel-Spiele; T-0824i: 5 = Klänge, aus dem Beispiel von „Spiel-Sound & Musik“ übernommen
     {
+        if (Environment.GetEnvironmentVariable("TRENDO_PIXEL_LISTE") == "1") win.PgBestenliste(pgDoc); // T-0825i: Bestenliste eingeschaltet
         if (pixel == 4) win.PgSpielen(pgDoc); else win.PgS(pgDoc).Modus = pixel; win.PgS(pgDoc).Kollision = Environment.GetEnvironmentVariable("TRENDO_PIXEL_KOLLISION") == "1"; win.Show(Trendo.App.MainWindow.PixelKey);
         if (pixel == 4) win.PgS(pgDoc).Lauf!.Value.Flaeche.Schritte(150, 2);
         if (pixel == 5) { win.ProgramNew(MainWindow.KlangKey, "beispiel"); var lauf = win.PgTonStudio(pgDoc); while (!lauf.IsCompleted) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } win.Show(MainWindow.PixelKey); }

@@ -110,12 +110,12 @@ public partial class MainWindow
     static string KbTestStempel(KbBuch b) => EwVertrauen.Stand("kb", Konsolenbuch.Json(b));
     public void KbTests(ProgramDocument d)
     {
-        KbZeige(d, "faelle"); var b = KbBuchVon(d); KbDa(Konsolenbuch.Fall(b)); Konsolenbuch.Bereit(b); var r = KbFaelle(b, (a, o) => Task.FromResult(Konsolenbuch.Sofort(b, a, o))).GetAwaiter().GetResult(); _kbTest[d.Id] = (KbTestStempel(b), "Sofort-Probe", r); _progMsg[KonsoleKey] = KbTestSatz("Sofort-Probe", r);
+        KbZeige(d, "faelle"); var b = KbBuchVon(d); KbDa(Konsolenbuch.Fall(b)); Konsolenbuch.Bereit(b); var v = new Konsolenbuch.Vorrat(); var r = KbFaelle(b, (a, o) => Task.FromResult(Konsolenbuch.Sofort(b, a, o, v))).GetAwaiter().GetResult(); _kbTest[d.Id] = (KbTestStempel(b), "Sofort-Probe", r); _progMsg[KonsoleKey] = KbTestSatz("Sofort-Probe", r);
     }
     /// <summary>Alle Testfälle mit wirklich gebauten Programmen, in der gewählten Sprache oder in allen, deren Werkzeug da ist.</summary>
     public Task KbTestsEcht(ProgramDocument d, bool alle)
     {
-        EwPruefeVertrauen(d); KbZeige(d, "faelle"); var b = KbBuchVon(d); KbDa(Konsolenbuch.Fall(b)); Konsolenbuch.Bereit(b); foreach (var (_, p) in KbFaelle(b, (a, o) => Task.FromResult(Konsolenbuch.Sofort(b, a, o))).GetAwaiter().GetResult().Values) KbKiDraussen(p);
+        EwPruefeVertrauen(d); KbZeige(d, "faelle"); var b = KbBuchVon(d); KbDa(Konsolenbuch.Fall(b)); Konsolenbuch.Bereit(b); var v = new Konsolenbuch.Vorrat(); foreach (var (_, p) in KbFaelle(b, (a, o) => Task.FromResult(Konsolenbuch.Sofort(b, a, o, v))).GetAwaiter().GetResult().Values) KbKiDraussen(p);
         var l = alle ? Konsolenbuch.Sprachen.Select(s => s.Id).ToArray() : [b.Sprache]; return DdArbeit(d, KonsoleKey, "Trendo baut und testet …", async ct =>
         {
             var saetze = new List<string>(); (string, string, Dictionary<string, (string?, Konsolenbuch.Probe)>)? merk = null; foreach (var sp in l)

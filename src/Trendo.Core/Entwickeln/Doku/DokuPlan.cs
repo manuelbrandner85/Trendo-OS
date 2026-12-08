@@ -86,7 +86,7 @@ public static partial class DokuPlan
     public static bool Aussen(string url) => url.Length <= 500 && Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme is "http" or "https" or "mailto" && !url.Any(c => char.IsControl(c) || c is ' ' or '"' or '<' or '>');
     public static string Weg(string von, string nach) { var a = von.Split('/')[..^1]; var b = nach.Split('/'); var n = 0; while (n < a.Length && n < b.Length - 1 && a[n] == b[n]) n++; return string.Concat(Enumerable.Repeat("../", a.Length - n)) + string.Join('/', b[n..]); }
     [GeneratedRegex(@"[^.!?]+[.!?]*")] private static partial Regex Satz();
-    /// <summary>Tote Verweise, fehlende Bilder, leere Seiten, übersprungene Überschriften, lange Sätze.</summary>
+    /// <summary>Tote Verweise, fehlende Bilder, leere Seiten, übersprungene Überschriften, lange Sätze, Zeichen ohne Bild im PDF.</summary>
     public static List<DkFund> Pruefen(DkBuch b)
     {
         var r = new List<DkFund>(); if (b.Seiten.Count == 0) return [new(true, "", "Es gibt noch keine Seite.")]; var gelesen = b.Seiten.ToDictionary(s => s.Datei, s => DokuMarkdown.Lesen(s.Text), StringComparer.OrdinalIgnoreCase); var bilder = b.Bilder.Select(x => x.Datei).ToHashSet(StringComparer.OrdinalIgnoreCase); var benutzt = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var anker = gelesen.ToDictionary(x => x.Key, x => DokuMarkdown.Alle(x.Value).OfType<DkKopf>().Select(k => k.Anker).ToHashSet(), StringComparer.OrdinalIgnoreCase);
@@ -102,7 +102,8 @@ public static partial class DokuPlan
             foreach (var t in DokuMarkdown.Alle(l).OfType<DkAbsatz>().Select(a => DokuMarkdown.Nur(a.Text))) foreach (Match m in Satz().Matches(t)) if (m.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length is > 30 and var n) F(false, $"Ein Satz hat {n} Wörter: „{Kurzform(m.Value.Trim())}“");
             if (r.Count > 2000) break;
         }
-        foreach (var x in b.Bilder.Where(x => !benutzt.Contains(x.Datei)).Take(50)) r.Add(new(false, "", $"Das Bild „{x.Datei}“ wird nirgends benutzt.")); return r;
+        foreach (var x in b.Bilder.Where(x => !benutzt.Contains(x.Datei)).Take(50)) r.Add(new(false, "", $"Das Bild „{x.Datei}“ wird nirgends benutzt."));
+        if (DokuExport.OhneZeichen(b) is { Count: > 0 } z0) r.Insert(0, new(false, "", $"Im PDF {(z0.Count == 1 ? "fehlt dieses Zeichen" : "fehlen diese Zeichen")}: {string.Join(" ", z0.Take(20))}{(z0.Count > 20 ? " und weitere" : "")}. Auf der Webseite {(z0.Count == 1 ? "ist es" : "sind sie")} da.")); return r;
     }
     static string Kurzform(string t) => t.Length > 70 ? t[..(char.IsHighSurrogate(t[68]) ? 68 : 69)] + "…" : t;
 

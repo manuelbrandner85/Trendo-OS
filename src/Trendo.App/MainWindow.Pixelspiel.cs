@@ -9,6 +9,7 @@ using SkiaSharp;
 using Trendo.Core.Business;
 using Trendo.Core.Kreativ;
 using Trendo.Core.Programs;
+using Trendo.Core.Entwickeln.Spielserver;
 using Trendo.Core.Spiele.Pixel;
 
 namespace Trendo.App;
@@ -274,6 +275,8 @@ public partial class MainWindow
                 new ProgramCmd("pg-regel-weg", "Regel löschen", PgRegelWeg, Level: 1) { NoKi = true },
                 new ProgramCmd("pg-pruefen", "Ist es schaffbar?", d => GtLetzterLauf = PgPruefen(d), Tip: "Trendo sucht selbst einen Weg zum Ziel", Level: 1) { NoKi = true },
                 new ProgramCmd("pg-godot", "In Godot spielen", PgGodot, Tip: "Startet das Spiel in dem Godot, das auf diesem PC eingerichtet ist", Level: 1) { NoKi = true }, // T-0824k: Claude darf starten, die lokale KI nicht
+                new ProgramCmd("pg-bestenliste", "Bestenliste ein oder aus", PgBestenliste, Tip: "Die HTML-Datei meldet Punkte an den Spiele-Server", Level: 1) { NoKi = true },
+                new ProgramCmd("pg-server", "Auf den Spiele-Server legen", d => PgServer(d), Tip: "Legt das Spiel in den Ordner des laufenden Servers und öffnet es im Browser", Level: 1) { NoKi = true },
                 new ProgramCmd("pg-stop", "Prüfung abbrechen", _ => PgStop(), Level: 1) { NoKi = true },
             ]),
             ("Bild", [
@@ -529,11 +532,34 @@ public partial class MainWindow
         sp.Children.Add(new WrapPanel { Children = { ja, PgKnopf("pg-ein-nein", "Abbrechen", () => v.Einlesen = null) } }); return PgKarte(sp, 0);
     }
 
+    public void PgBestenliste(ProgramDocument d)
+    {
+        var an = false; PgAendern(d, "Bestenliste geschaltet", s => an = s.Bestenliste = !s.Bestenliste);
+        _progMsg[PixelKey] = an ? "Die Bestenliste ist an. Leg das Spiel jetzt auf den Spiele-Server." : "Die Bestenliste ist aus. Die HTML-Datei geht nicht ins Netz.";
+    }
+    /// <summary>T-0825i: Legt das Spiel unter eigenem Namen in den Ordner des laufenden Servers. Ersetzt nie eine Datei; dasselbe Spiel landet nicht doppelt dort.</summary>
+    public string PgServer(ProgramDocument d)
+    {
+        EwErwachsen(); var s = PgSpiel(d); if (!s.Bestenliste) throw new InvalidOperationException("Schalte zuerst rechts unter „Spiel“ die Bestenliste ein.");
+        var offen = ProgramDocs(SpielserverKey); var g = offen.Where(x => GsServer(x) is not null).OrderByDescending(x => x == ProgramActive(SpielserverKey)).FirstOrDefault() ?? throw new InvalidOperationException("Starte zuerst im Studio „Spiele-Server & Bestenlisten“ den Server.");
+        GsDarf(g); var b = GsLies(g); var laeuft = GsServer(g)!; var listen = laeuft.Buch.Einstellungen.Listen; var l = listen.FirstOrDefault(x => x.Id == b.Aktiv && x.Hoeher) ?? listen.FirstOrDefault(x => x.Hoeher) ?? throw new InvalidOperationException("Der Server braucht eine Bestenliste, bei der mehr Punkte besser sind.");
+        var name = SpielserverPlan.SeitenName(s.Name); var www = Path.Combine(WorkFolder("Spiele-Server"), b.Kennung, "www"); Directory.CreateDirectory(www); var inhalt = new System.Text.UTF8Encoding(false).GetBytes(PixelExport.Html(s, l.Id)); string datei;
+        for (var i = 1; ; i++)
+        {
+            datei = i == 1 ? name + ".html" : $"{name} {i}.html"; var f = Path.Combine(www, datei);
+            if (File.Exists(f)) { if (new FileInfo(f).Length == inhalt.Length && File.ReadAllBytes(f).AsSpan().SequenceEqual(inhalt)) break; if (i == 999) throw new IOException("Im Ordner des Servers liegen schon zu viele Spiele mit diesem Namen."); continue; }
+            if (Directory.Exists(f)) continue; var teil = Path.Combine(www, "." + Guid.NewGuid().ToString("N") + ".teil"); try { File.WriteAllBytes(teil, inhalt); File.Move(teil, f, false); break; } finally { File.Delete(teil); }
+        }
+        var adresse = $"http://127.0.0.1:{laeuft.Port}/{Uri.EscapeDataString(datei)}"; if (!_opt.Isolated) Launch(adresse); _progMsg[PixelKey] = $"„{datei}“ liegt auf dem Server und öffnet sich im Browser. Bestenliste: {l.Name}."; return adresse;
+    }
+
     Control PgProperties(ProgramDocument d)
     {
         var s = PgSpiel(d); var l = PgLevel(d, s); var sp = new StackPanel { Spacing = 6 };
         sp.Children.Add(H("Spiel", Schrift.Zwischentitel)); sp.Children.Add(PgF("pg-e-name", "Name", s.Name, w => PgAendern(d, "Spiel umbenannt", x => x.Name = PgText(w, 60)), 220));
         sp.Children.Add(PgWahl("pg-e-ansicht", "Ansicht", PixelSpiel.Ansichten, s.Ansicht, w => PgAendern(d, "Ansicht geändert", x => x.Ansicht = w), 220));
+        sp.Children.Add(PgHaken("pg-e-bestenliste", "Bestenliste vom Spiele-Server", s.Bestenliste, _ => PgBestenliste(d)));
+        if (s.Bestenliste) { sp.Children.Add(P("Gilt für die HTML-Datei. Das Spiel meldet dann Name und Punkte an den Server.", Muted)); sp.Children.Add(new WrapPanel { Children = { PgKnopf("pg-e-server", "Auf den Server legen", () => PgServer(d)) } }); }
         sp.Children.Add(H("Level " + (PgS(d).Level + 1), Schrift.Zwischentitel)); sp.Children.Add(PgF("pg-l-name", "Name", l.Name, w => PgLevelFeld(d, "name", w), 220));
         sp.Children.Add(new WrapPanel { Children = { PgF("pg-l-w", "Breite (Felder)", $"{l.W}", w => PgLevelFeld(d, "breite", w), 100), PgF("pg-l-h", "Höhe (Felder)", $"{l.H}", w => PgLevelFeld(d, "hoehe", w), 100) } });
         sp.Children.Add(GeldBeschriftet("Hintergrundfarbe", new PixelPalette(s.Farben, l.Himmel[0]) { Name = "pg-l-himmel", HorizontalAlignment = HorizontalAlignment.Left, Gewaehlt = c => ProgramRun(PixelKey, () => PgLevelFeld(d, "himmel", c.ToString())) }));

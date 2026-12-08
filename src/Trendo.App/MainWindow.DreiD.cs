@@ -1,7 +1,10 @@
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using Avalonia.Automation;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.VisualTree;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using SkiaSharp;
@@ -86,10 +89,25 @@ public partial class MainWindow
     /// <summary>Fortschritt und „Abbrechen“ über jeder Ansicht, solange etwas läuft. Die Bildansicht zeigt beides selbst.</summary>
     void DdStreifen(Grid g, string key, string prefix, bool selbst) { if (selbst || DdFortschritt(key, prefix) is not { } x) return; x.Margin = new Avalonia.Thickness(0, 0, 0, Raster.A8); var s = new StackPanel { Children = { x } }; if (g.Children.FirstOrDefault(c => Grid.GetRow(c) == 1) is { } plan) { g.Children.Remove(plan); s.Children.Add(plan); } Grid.SetRow(s, 1); g.Children.Add(s); }
 
+    /// <summary>T-0825i: „Abbrechen“ neben dem Fortschritt. Ist es im kleinen Fenster nicht zu sehen, zeigt der Programmkopf eins.</summary>
+    readonly Dictionary<string, Button> _ddStopp = new(StringComparer.OrdinalIgnoreCase);
+    Button DdKopfAbbrechen(string key)
+    {
+        var b = GeldKnopf("prog-abbrechen", "Abbrechen", () => DdAbbrechen(key), "Beendet die Berechnung"); b.IsVisible = false; b.Margin = default; b.VerticalAlignment = VerticalAlignment.Center;
+        b.LayoutUpdated += (_, _) => { var an = DdLaeuft(key) && _ddStopp.TryGetValue(key, out var s) && !DdZuSehen(s); if (b.IsVisible != an) b.IsVisible = an; }; return b;
+    }
+    /// <summary>Liegt das Element ganz in allen Flächen, in denen es steckt?</summary>
+    static bool DdZuSehen(Control c)
+    {
+        if (!c.IsEffectivelyVisible || c.Bounds.Width <= 0) return false;
+        foreach (var a in c.GetVisualAncestors()) { if (c.TransformToVisual(a) is not { } m) return false; var r = new Rect(c.Bounds.Size).TransformToAABB(m); if (r.X < -2 || r.Y < -2 || r.Right > a.Bounds.Width + 2 || r.Bottom > a.Bounds.Height + 2) return false; }
+        return true;
+    }
+
     Control? DdFortschritt(string key, string prefix)
     {
         if (!DdLaeuft(key)) return null; var b = new ProgressBar { Name = prefix + "-fortschritt", Minimum = 0, Maximum = 100, Value = Math.Max(0, _ddStand.GetValueOrDefault(key)) * 100, IsIndeterminate = _ddStand.GetValueOrDefault(key) < 0, Width = 260, Height = 8 }; AutomationProperties.SetName(b, "Fortschritt"); _ddBalken[key] = b;
-        return new WrapPanel { Children = { b.Also(x => x.Margin = new Avalonia.Thickness(0, 0, 12, 0)), GeldKnopf(prefix + "-abbrechen", "Abbrechen", () => DdAbbrechen(key), "Beendet die Berechnung") } };
+        return new WrapPanel { Children = { b.Also(x => x.Margin = new Avalonia.Thickness(0, 0, 12, 0)), GeldKnopf(prefix + "-abbrechen", "Abbrechen", () => DdAbbrechen(key), "Beendet die Berechnung").Also(x => _ddStopp[key] = x) } };
     }
 
     /// <summary>Eigener Zwischenordner für einen Lauf.</summary>

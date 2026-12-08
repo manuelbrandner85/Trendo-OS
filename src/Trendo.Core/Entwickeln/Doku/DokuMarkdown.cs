@@ -87,7 +87,7 @@ public static partial class DokuMarkdown
     public static string Nur(string t) => Nur(Innen(t)).Replace('\v', ' ');
     public static IEnumerable<DkBlock> Alle(IEnumerable<DkBlock> l) => l.SelectMany(b => (b switch { DkListe x => Alle(x.Punkte.SelectMany(p => p)), DkHinweis x => Alle(x.Inhalt), DkZitat x => Alle(x.Inhalt), _ => [] }).Prepend(b));
     public static IEnumerable<string> Texte(DkBlock b) => b switch { DkKopf k => [k.Text], DkAbsatz a => [a.Text], DkTabelle t => t.Kopf.Concat(t.Zeilen.SelectMany(z => z)), _ => [] };
-    static IEnumerable<DkSpan> Tief(IEnumerable<DkSpan> l) => l.SelectMany(s => Tief(s.Kinder).Prepend(s));
+    internal static IEnumerable<DkSpan> Tief(IEnumerable<DkSpan> l) => l.SelectMany(s => Tief(s.Kinder).Prepend(s));
     /// <summary>Alle Verweise und Bilder einer Seite.</summary>
     public static List<DkSpan> Ziele(IEnumerable<DkBlock> l) => [.. Alle(l).SelectMany(Texte).SelectMany(t => Tief(Innen(t))).Where(s => s.Art is "link" or "bild")];
     public static string Klartext(IEnumerable<DkBlock> l) => string.Join("\n", Alle(l).SelectMany(b => b is DkCode c ? [c.Text] : b is DkHinweis h ? [h.Titel] : Texte(b).Select(Nur)));

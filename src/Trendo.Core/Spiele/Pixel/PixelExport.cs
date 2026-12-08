@@ -23,8 +23,25 @@ public static class PixelExport
         return sb.Append(s.Ton.Lizenzen()).ToString();
     }
 
+    const string Csp = "default-src 'none'; script-src 'unsafe-inline'; style-src";
+    /// <summary>Mit Bestenliste lädt die Seite spielserver.js vom eigenen Server und spricht nur mit ihm. Ohne Server läuft das Spiel trotzdem.</summary>
+    public static string Html(PixelSpiel s, string liste = "punkte")
+    {
+        var h = OhneNetz(s); if (!s.Bestenliste) return h; const string ende = "</body></html>", daten = "<script type=\"application/json\" id=\"daten\">";
+        static string Einmal(string t, string alt, string neu) { var i = t.IndexOf(alt, StringComparison.Ordinal); return i < 0 ? throw new InvalidOperationException("Die Seite des Spiels hat sich geändert.") : t[..i] + neu + t[(i + alt.Length)..]; } // nur die erste Stelle: Davor steht nichts aus dem Spiel
+        h = Einmal(h, Csp, "default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src");
+        h = Einmal(h, "</style>", """
+            #best{width:min(100%,420px);font-size:15px}#best h2{font-size:18px;margin:0 0 6px}#best label{display:block}#best input{width:100%;min-height:40px;font:inherit;padding:6px 10px;border:1px solid #c9a24b;border-radius:6px;background:#241d16;color:#f2e9d8}#best p{text-align:left;margin:8px 0}#best a{color:#f0d58a}
+            #best input:focus-visible,#best a:focus-visible{outline:3px solid #fff6e0;outline-offset:2px}#best table{width:100%;border-collapse:collapse}#best th,#best td{text-align:left;padding:5px 4px;border-bottom:1px solid #43382b;overflow-wrap:anywhere}#best th:last-child,#best td:last-child{text-align:right}#best .ich td{color:#f0d58a;font-weight:600}
+            @media (max-width:899px){html,body{height:auto;min-height:100%}body{justify-content:flex-start}}@media (min-width:900px){body{padding-right:316px}#best{position:absolute;right:16px;top:16px;width:284px;max-height:calc(100vh - 32px);overflow:auto}}
+            </style>
+            """.ReplaceLineEndings("\n"));
+        h = Einmal(h, daten, $"<section id=\"best\" data-liste=\"{WebUtility.HtmlEncode(liste)}\" aria-labelledby=\"best-titel\"><h2 id=\"best-titel\">Bestenliste</h2><label>Dein Spielername<input id=\"best-name\" maxlength=\"20\" autocomplete=\"off\"></label><p id=\"best-text\" role=\"status\"></p><table><thead><tr><th scope=\"col\">Platz</th><th scope=\"col\">Name</th><th scope=\"col\">Punkte</th></tr></thead><tbody id=\"best-liste\"></tbody></table><p><a href=\"./\">Meine Daten löschen</a> geht auf der Startseite des Servers.</p></section>\n" + daten);
+        return h[..^ende.Length] + "\n<script src=\"spielserver.js\"></script>\n<script>\n" + Quelltext("bestenliste.js") + "</script>" + ende;
+    }
+
     /// <summary>Das ganze Spiel in einer Datei, läuft ohne Internet in jedem neueren Browser.</summary>
-    public static string Html(PixelSpiel s)
+    static string OhneNetz(PixelSpiel s)
     {
         var daten = PixelBau.Daten(s).Json().ToJsonString().Replace("<", "\\u003c"); var titel = WebUtility.HtmlEncode(s.Name);
         return $$"""

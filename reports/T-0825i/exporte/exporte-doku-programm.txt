@@ -1,0 +1,20 @@
+web, Person 1: Beispiel--Notizen-App – Webseite mit Suche.zip
+web, Person 2: Beispiel--Notizen-App (2) – Webseite mit Suche.zip
+pdf, Person 1: Beispiel--Notizen-App – Handbuch.pdf
+pdf, Person 2: Beispiel--Notizen-App (2) – Handbuch.pdf
+github, Person 1: Beispiel--Notizen-App – Markdown für GitHub.zip
+github, Person 2: Beispiel--Notizen-App (2) – Markdown für GitHub.zip
+mkdocs, Person 1: Beispiel--Notizen-App – MkDocs-Ordner.zip
+mkdocs, Person 2: Beispiel--Notizen-App (2) – MkDocs-Ordner.zip
+bericht, Person 1: Beispiel--Notizen-App – Prüfbericht.md
+bericht, Person 2: Beispiel--Notizen-App (2) – Prüfbericht.md
+web, Claude 1: von-claude-web – Webseite mit Suche.zip
+web, Claude 2: von-claude-web (2) – Webseite mit Suche.zip
+pdf, Claude 1: von-claude-pdf – Handbuch.pdf
+pdf, Claude 2: von-claude-pdf (2) – Handbuch.pdf
+github, Claude 1: von-claude-github – Markdown für GitHub.zip
+github, Claude 2: von-claude-github (2) – Markdown für GitHub.zip
+mkdocs, Claude 1: von-claude-mkdocs – MkDocs-Ordner.zip
+mkdocs, Claude 2: von-claude-mkdocs (2) – MkDocs-Ordner.zip
+bericht, Claude 1: von-claude-bericht – Prüfbericht.md
+bericht, Claude 2: von-claude-bericht (2) – Prüfbericht.md

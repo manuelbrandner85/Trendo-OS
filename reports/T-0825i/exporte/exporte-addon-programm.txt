@@ -1,0 +1,12 @@
+paket, Person 1: Blender--Szenen-Helfer – Paket 1.0.0.zip
+paket, Person 2: Blender--Szenen-Helfer (2) – Paket 1.0.0.zip
+quelle, Person 1: Blender--Szenen-Helfer – Quelltext.zip
+quelle, Person 2: Blender--Szenen-Helfer (2) – Quelltext.zip
+liesmich, Person 1: Blender--Szenen-Helfer – Anleitung.md
+liesmich, Person 2: Blender--Szenen-Helfer (2) – Anleitung.md
+paket, Claude 1: von-claude-paket – Paket 1.0.0.zip
+paket, Claude 2: von-claude-paket (2) – Paket 1.0.0.zip
+quelle, Claude 1: von-claude-quelle – Quelltext.zip
+quelle, Claude 2: von-claude-quelle (2) – Quelltext.zip
+liesmich, Claude 1: von-claude-liesmich – Anleitung.md
+liesmich, Claude 2: von-claude-liesmich (2) – Anleitung.md

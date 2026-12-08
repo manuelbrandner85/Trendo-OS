@@ -137,7 +137,7 @@ public partial class MainWindow
         Status = d => { var b = IbBuchVon(d); var inv = IbInventarVon(d, b); return $"{(b.Name.Length == 0 ? "Noch kein Programm" : b.Name + " " + b.Version)}{(inv is null ? "" : $" · {inv.Dabei.Count()} Dateien · {IbGroesse(inv.Groesse)}")}{(IbGebaut(d, b) is null ? "" : " · Setup gebaut")}"; },
         Help = "Wähl den Ordner, in dem dein Programm fertig gebaut liegt. Trendo liest Name, Version und Herausgeber aus der EXE. Unter „Dateien“ lässt du weg, was niemand braucht. „Prüfen“ liest jede Datei und sucht fehlende Teile, Zugangsdaten und deinen Benutzernamen. "
              + "„Setup bauen“ erzeugt mit dem Werkzeug vpk ein Setup, das ohne Administrator nur für die angemeldete Person installiert und sich in den Windows-Einstellungen wieder entfernen lässt. Danach vergleicht Trendo jede Datei im Setup mit dem Original. Trendo installiert nichts. "
-             + "Die Kennung bleibt über alle Versionen gleich, die Versionsnummer steigt. Ohne Signatur warnt Windows beim ersten Start. Das Inno-Setup-Projekt zeigt beim Installieren den Lizenztext; im schnellen Setup liegt er als Datei dabei.",
+             + "Die Kennung bleibt über alle Versionen gleich, die Versionsnummer steigt. Ohne Signatur warnt Windows beim ersten Start. Das Inno-Setup-Projekt zeigt beim Installieren den Lizenztext. Das schnelle Setup zeigt ihn nicht an, er liegt dort als LIZENZ.txt dabei.",
     };
     static string IbGroesse(long n) => n >= 10 << 20 ? $"{n >> 20} MB" : n >= 1 << 20 ? (n / 1048576.0).ToString("0.0", CultureInfo.GetCultureInfo("de-DE")) + " MB" : $"{Math.Max(1, n >> 10)} KB";
 }

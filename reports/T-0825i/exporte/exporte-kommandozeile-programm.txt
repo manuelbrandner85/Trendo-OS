@@ -1,0 +1,28 @@
+fertig, Person 1: Umrechnen – Programm CSharp.zip
+fertig, Person 2: Umrechnen (2) – Programm CSharp.zip
+projekt-csharp, Person 1: Umrechnen – Projekt in CSharp.zip
+projekt-csharp, Person 2: Umrechnen (2) – Projekt in CSharp.zip
+projekt-python, Person 1: Umrechnen – Projekt in Python.zip
+projekt-python, Person 2: Umrechnen (2) – Projekt in Python.zip
+projekt-rust, Person 1: Umrechnen – Projekt in Rust.zip
+projekt-rust, Person 2: Umrechnen (2) – Projekt in Rust.zip
+liesmich, Person 1: Umrechnen – Anleitung.md
+liesmich, Person 2: Umrechnen (2) – Anleitung.md
+powershell, Person 1: Umrechnen – Tab-Vervollständigung PowerShell.ps1
+powershell, Person 2: Umrechnen (2) – Tab-Vervollständigung PowerShell.ps1
+bash, Person 1: Umrechnen – Tab-Vervollständigung Bash.sh
+bash, Person 2: Umrechnen (2) – Tab-Vervollständigung Bash.sh
+fertig, Claude 1: von-claude-fertig – Programm CSharp.zip
+fertig, Claude 2: von-claude-fertig (2) – Programm CSharp.zip
+projekt-csharp, Claude 1: von-claude-projekt-csharp – Projekt in CSharp.zip
+projekt-csharp, Claude 2: von-claude-projekt-csharp (2) – Projekt in CSharp.zip
+projekt-python, Claude 1: von-claude-projekt-python – Projekt in Python.zip
+projekt-python, Claude 2: von-claude-projekt-python (2) – Projekt in Python.zip
+projekt-rust, Claude 1: von-claude-projekt-rust – Projekt in Rust.zip
+projekt-rust, Claude 2: von-claude-projekt-rust (2) – Projekt in Rust.zip
+liesmich, Claude 1: von-claude-liesmich – Anleitung.md
+liesmich, Claude 2: von-claude-liesmich (2) – Anleitung.md
+powershell, Claude 1: von-claude-powershell – Tab-Vervollständigung PowerShell.ps1
+powershell, Claude 2: von-claude-powershell (2) – Tab-Vervollständigung PowerShell.ps1
+bash, Claude 1: von-claude-bash – Tab-Vervollständigung Bash.sh
+bash, Claude 2: von-claude-bash (2) – Tab-Vervollständigung Bash.sh

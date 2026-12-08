@@ -1,0 +1,16 @@
+chrome, Person 1: Wörter-austauschen – Erweiterung für Chrome.zip
+chrome, Person 2: Wörter-austauschen (2) – Erweiterung für Chrome.zip
+edge, Person 1: Wörter-austauschen – Erweiterung für Edge.zip
+edge, Person 2: Wörter-austauschen (2) – Erweiterung für Edge.zip
+firefox, Person 1: Wörter-austauschen – Erweiterung für Firefox.zip
+firefox, Person 2: Wörter-austauschen (2) – Erweiterung für Firefox.zip
+liste, Person 1: Wörter-austauschen – Store-Checkliste.md
+liste, Person 2: Wörter-austauschen (2) – Store-Checkliste.md
+chrome, Claude 1: von-claude-chrome – Erweiterung für Chrome.zip
+chrome, Claude 2: von-claude-chrome (2) – Erweiterung für Chrome.zip
+edge, Claude 1: von-claude-edge – Erweiterung für Edge.zip
+edge, Claude 2: von-claude-edge (2) – Erweiterung für Edge.zip
+firefox, Claude 1: von-claude-firefox – Erweiterung für Firefox.zip
+firefox, Claude 2: von-claude-firefox (2) – Erweiterung für Firefox.zip
+liste, Claude 1: von-claude-liste – Store-Checkliste.md
+liste, Claude 2: von-claude-liste (2) – Store-Checkliste.md
