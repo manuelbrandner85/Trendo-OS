@@ -15,10 +15,10 @@ namespace Trendo.App;
 /// Kern: <see cref="Konsolenbuch"/>, <see cref="KonsolenCode"/>, <see cref="KonsolenBau"/>.</summary>
 public partial class MainWindow
 {
-    public const string KonsoleKey = "konsole-programm";
+    public const string KonsoleKey = "kommandozeile-programm";
     public const string KonsoleStudio = "STUDIO-CLI-01";
 
-    private void InitKonsole() => RegisterProgram(FachTabs, KbSpec(), "kommandozeile", "kommandozeilen-programm", "konsole", "cli", "terminal programm", "befehle bauen", "skript mit optionen", "clap", "click", "typer", "exitcode", "tab-vervollständigung");
+    private void InitKonsole() => RegisterProgram(FachTabs, KbSpec(), "kommandozeile", "kommandozeilen-programm", "cli", "terminal programm", "befehle bauen", "skript mit optionen", "clap", "click", "typer", "exitcode", "tab-vervollständigung");
 
     // ---------------- Zustand ----------------
 

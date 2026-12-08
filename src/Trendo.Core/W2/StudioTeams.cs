@@ -437,6 +437,9 @@ public static class StudioTeams
         T("STUDIO-CLI-01", "Entwickler-Team", // T-0825a
             R("kb-entwicklerin", "Entwicklerin", "legt Befehle, Angaben und Bausteine an", "klare Namen, geprüfte Eingaben, Vorhandenes bleibt", true),
             R("kb-testerin", "Testerin", "prüft Aufrufe, Exitcodes und Testfälle", "nur Ergebnisse aus dem Lauf")),
+        T("STUDIO-INSTALLER-01", "Entwickler-Team", // T-0825a
+            R("ib-auslieferung", "Auslieferung", "schreibt Neuerungen und stellt Angaben zusammen", "kurz, für Nutzer verständlich, nichts erfunden", true),
+            R("ib-pruefung", "Prüfung", "prüft Dateien, Version und Zugangsdaten", "nur Ergebnisse aus der echten Prüfung")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

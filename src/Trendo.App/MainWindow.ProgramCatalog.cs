@@ -120,6 +120,7 @@ public partial class MainWindow
                 StackPanel { Name: "sk-work" } => "Klang-Erzeuger, Ereignisse, Musikraster nach Spiellage und Mischpult (wie FMOD Studio)", // T-0824c
                 StackPanel { Name: "bg-work" } => "Spielplan in Millimetern, Kartenvorlage mit Tabelle, Testpartie, Simulation und Druckbogen (wie nanDECK)", // T-0824c
                 StackPanel { Name: "kb-work" } => "Befehlsbaum, Angaben, Bausteine, Probelauf mit Exitcode, Testfälle und Code in drei Sprachen (wie Click, Typer, clap)", // T-0825a
+                StackPanel { Name: "ib-work" } => "Programmordner, Dateien, Installation, Prüfung und Setup in fünf Schritten (wie Inno Setup, Advanced Installer, Velopack)", // T-0825a
                 _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))

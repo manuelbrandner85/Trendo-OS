@@ -1851,6 +1851,20 @@ public static class StudioKnowledgeBase
             ["Bausteine arbeiten mit Text und Zahlen, nicht mit dem Netz", "Zugangsschlüssel nur über Umgebungsvariablen", "Programme mit Fenster gehören nach „Desktop-Programme“"],
             ["CORE-07"],
             true),
+        ["STUDIO-INSTALLER-01"] = new("STUDIO-INSTALLER-01", // T-0825a
+            "Aus einem fertigen Programmordner ein Windows-Setup machen: Hauptprogramm, Name, Version und Herausgeber aus der EXE lesen, Dateien weglassen, Symbol, Lizenztext, Startmenü und Desktop, Installation ohne Administrator, Deinstallation, Update-Dateien für Velopack, Prüfung auf fehlende Dateien, Zugangsdaten, Benutzerpfade, Version, Größe und fehlende Signatur, Setup mit vpk, Inno-Setup-Projekt und portables ZIP mit Prüfsummen.",
+            [
+                T("neuerungen", "Neuerungen schreiben", "Die KI schreibt die Liste der Änderungen", "Schreib Neuerungen: ", ["neuerungen", "änderungen", "versionshinweise"], "Was sich geändert hat"),
+                T("inno", "Inno-Setup-Skript", "Vier Angaben ergeben ein Skript für Inno Setup", "Mach ein Inno-Setup-Skript für ", ["inno", "iss", "setup-skript"]),
+            ],
+            [],
+            ["Programmordner mit EXE", "Symbol (ICO, PNG)", "Lizenztext"],
+            ["Setup (EXE)", "Portables Programm (ZIP mit Prüfsummen)", "Inno-Setup-Projekt (ZIP)", "Update-Dateien (ZIP)"],
+            [".tdoc", ".exe", ".zip", ".iss"],
+            ["Programmordner → Dateien → Installation → Prüfung → Setup"],
+            ["Signieren braucht ein eigenes Zertifikat", "Automatische Updates nur für Programme mit Velopack", "Das Setup wird gebaut und geprüft, nicht installiert"],
+            ["STUDIO-CLI-01"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

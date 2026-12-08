@@ -93,7 +93,7 @@ public partial class MainWindow
     }
 
     // ───────────── Annehmen/Ablehnen und Vorher/Nachher im Programm ─────────────
-    sealed class ProgChange { public required string DocId; public required ProgramDocument.Mark Before; public string After = ""; public bool ShowingBefore; }
+    sealed class ProgChange { public required string DocId; public required ProgramDocument.Mark Before; public string After = ""; public long AfterVon; public bool ShowingBefore; } // T-0825a: AfterVon = Herkunft von After (die von Before steckt in der Marke)
     readonly Dictionary<string, ProgChange> _claudeChanges = [];
 
     /// <summary>Vor Claudes erster Änderung an einem Studio-Dokument den Stand merken – danach entscheidest du im Programm: behalten oder verwerfen.</summary>
@@ -102,7 +102,7 @@ public partial class MainWindow
         if (_claudeChanges.TryGetValue(page, out var c) && c.DocId == doc.Id) return;
         _claudeChanges[page] = new ProgChange { DocId = doc.Id, Before = doc.Remember() };
     }
-    void ClaudeChangeAfter(string page, ProgramDocument doc) { if (_claudeChanges.TryGetValue(page, out var c)) { c.After = doc.Data.ToJsonString(); c.ShowingBefore = false; } }
+    void ClaudeChangeAfter(string page, ProgramDocument doc) { if (_claudeChanges.TryGetValue(page, out var c)) { c.After = doc.Data.ToJsonString(); c.AfterVon = doc.Herkunft; c.ShowingBefore = false; } }
 
     public bool ClaudeChangePending(string page) => _claudeChanges.ContainsKey(page);
 
@@ -129,9 +129,9 @@ public partial class MainWindow
         switch (what)
         {
             case "vorher" when !c.ShowingBefore: doc.Rollback(c.Before); c.ShowingBefore = true; _progMsg[page] = "Du siehst den Stand vor Claude – „Nachher“ zeigt Claudes Fassung."; break;
-            case "nachher" when c.ShowingBefore: doc.ReplaceData(c.After); c.ShowingBefore = false; _progMsg[page] = "Du siehst Claudes Fassung."; break;
+            case "nachher" when c.ShowingBefore: doc.ReplaceData(c.After, c.AfterVon); c.ShowingBefore = false; _progMsg[page] = "Du siehst Claudes Fassung."; break;
             case "behalten":
-                if (c.ShowingBefore) doc.ReplaceData(c.After);
+                if (c.ShowingBefore) doc.ReplaceData(c.After, c.AfterVon);
                 _claudeChanges.Remove(page); _progMsg[page] = "✓ Claudes Änderungen übernommen – Strg+Z nimmt sie trotzdem noch zurück.";
                 _core.Audit.Append(Principal.LocalOwner.Name, "claude.programm.behalten", page); break;
             case "verwerfen":

@@ -13,10 +13,10 @@ Abgrenzung: Programme mit Fenster entstehen in „Desktop-Programme“.
 | KB-05 | Hilfe, Version, Exitcodes und Vorschläge bei Tippfehlern | clap, clig.dev | umgesetzt | in allen Sprachen wortgleich | T0825a_Konsole |
 | KB-06 | Geheimes nur über Umgebungsvariablen | clig.dev | umgesetzt | Geheimes im Aufruf wird beanstandet | T0825a_Konsole |
 | KB-07 | Sofort-Probe ohne Bauen im Übungsordner | – | umgesetzt | schreibt draußen nichts, sieht keine Umgebungsvariablen | T0825a_Konsole |
-| KB-08 | Bauen und starten mit Ausgabe, Fehlerkanal, Exitcode, Zeitlimit und Abbruch | – | umgesetzt | echt gebaut; Abbruch beendet auch Unterprozesse | T0825a_Konsole, T0825aKonsole_Ui |
+| KB-08 | Bauen und starten mit Ausgabe, Fehlerkanal, Exitcode, Zeitlimit und Abbruch; startet Claude oder eine KI, gehen nur Dateien im Übungsordner | – | umgesetzt | echt gebaut; Abbruch beendet auch Unterprozesse; die Ordnergrenze gilt im gestarteten Programm | T0825a_Konsole, T0825a_Sicherheit, T0825aKonsole_Ui |
 | KB-09 | Gespeicherte Testfälle mit Eingabedateien, auch in allen Sprachen | – | umgesetzt | ein geänderter Testfall fällt auf | T0825aKonsole_Ui |
 | KB-10 | Code in C#, Python und Rust mit gleichem Verhalten | clap, Click | umgesetzt | Ausgabe, Fehlerkanal und Exitcode verglichen; cargo fmt, clippy und test; unittest | T0825a_Konsole |
 | KB-11 | Tab-Vervollständigung für PowerShell und Bash | clap | umgesetzt | in beiden Shells wirklich ausgeführt | T0825a_Konsole |
 | KB-12 | Fertiges Programm, Projekt je Sprache und Anleitung als Datei | – | umgesetzt | alle Exporte nacheinander, Programm aus dem ZIP läuft, kein Benutzerpfad | T0825aKonsole_Ui |
-| KB-13 | Fremde Projekte: Öffnen startet nichts, Bauen erst nach dem Ja der Person | – | umgesetzt | Claude kann nicht vertrauen | T0825aKonsole_Ui |
+| KB-13 | Fremde Projekte: Öffnen startet nichts, Bauen erst nach dem Ja der Person | – | umgesetzt | Claude kann nicht vertrauen; fremder Inhalt bleibt fremd nach Übernehmen, alter Version, Vorher/Nachher und KI-Vorschau | T0825aKonsole_Ui |
 | KB-14 | KI legt einen neuen Befehl an, ändert nichts Vorhandenes | – | umgesetzt | Vorschau ändert nichts, Ja ist ein Schritt; Echtlauf mit lokaler KI | T0825aKonsole_Ui |

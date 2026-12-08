@@ -440,6 +440,8 @@ public partial class MainWindow
     /// <summary>Studio-Programm anmelden: Seite, Reiter und Suchbegriffe wie bei jeder Studio-Seite.</summary>
     private void RegisterProgram(List<(string, string, string)> tabs, ProgramSpec spec, params string[] words)
     {
+        // T-0825a: Zwei Studios mit demselben Schlüssel verdrängen einander still. Das fällt so beim ersten Test auf.
+        if (Programs.TryGetValue(spec.Key, out var da) && da.Studio != spec.Studio) throw new InvalidOperationException($"„{spec.Key}“ gehört schon zu {da.Studio} und geht nicht für {spec.Studio}.");
         Programs[spec.Key] = spec;
         RegisterTab(tabs, spec.Key, spec.Title, spec.Studio, () => ProgramView(spec), words);
         if (_progAutosave is null)

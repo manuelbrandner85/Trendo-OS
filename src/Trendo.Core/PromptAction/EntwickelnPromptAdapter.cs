@@ -44,3 +44,19 @@ public sealed class KonsoleAdapter() : EntwickelnAdapter("STUDIO-CLI-01", "cli.r
         return FieldKit.Save(call, FieldKit.Slot("konsole", call.Version, name + ".py"), KonsolenCode.EineDatei(b), $"{name}.py", new QaResult(ActionId, true, "Probe in Trendo gerechnet.", null, $"{name} {string.Join(" ", args)} ergibt {(p.Exit == 0 ? p.Ausgabe : p.Fehler).Trim()}", "Konsolenbuch.Sofort"), [$"Starten: python {name}.py --help", "Befehle, Dateien, Testfälle, C# und Rust gibt es im Studio „Kommandozeilen-Programme“."]);
     }
 }
+
+/// <summary>STUDIO-INSTALLER-01: ein Inno-Setup-Skript für den Ordner „programm“ neben der Datei.</summary>
+public sealed class SetupAdapter() : EntwickelnAdapter("STUDIO-INSTALLER-01", "setup.inno", "Inno-Setup-Skript erzeugen", "T0825a_Setup.Adapter", "iss", ("name", "Wie heißt dein Programm?"), ("version", "Welche Version, zum Beispiel 1.0.0?"), ("exe", "Wie heißt die EXE, zum Beispiel notizen.exe?"), ("herausgeber", "Wer gibt das Programm heraus?"))
+{
+    protected override string? Problem(string feld, string wert) => feld switch
+    {
+        "version" => EwText.Version(wert) ? null : "Die Version braucht drei Zahlen, zum Beispiel 1.0.0.",
+        "exe" => System.Text.RegularExpressions.Regex.IsMatch(wert, @"^[\p{L}\p{Nd} _.()+-]{1,80}\.exe\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase) ? null : "Schreib nur den Dateinamen, zum Beispiel notizen.exe.",
+        _ => wert.Length is 0 or > 60 || wert.Any(char.IsControl) || wert.IndexOfAny(['<', '>', ':', '"', '/', '\\', '|', '?', '*', '{', '}']) >= 0 ? "Höchstens 60 Zeichen, ohne < > : \" / \\ | ? * { }." : null,
+    };
+    public override AdapterOutcome Produce(AdapterCall call)
+    {
+        var b = new Entwickeln.Setup.IbBuch { Name = W(call.Parameters, "name"), Version = W(call.Parameters, "version"), Haupt = W(call.Parameters, "exe"), Herausgeber = W(call.Parameters, "herausgeber") }; b.Kennung = Entwickeln.Setup.Setupbuch.KennungAus(b);
+        return FieldKit.Save(call, FieldKit.Slot("setup", call.Version, EwText.Kennung(b.Name) + ".iss"), "\ufeff" + Entwickeln.Setup.SetupBau.Inno(b, "x64"), "setup.iss", new QaResult(ActionId, true, "Angaben geprüft, Skript nicht kompiliert.", null, $"{b.Name} {b.Version}, Installation ohne Administrator", "SetupBau.Inno"), ["Leg dein Programm in den Ordner „programm“ neben das Skript und öffne es in Inno Setup.", "Ein fertiges Setup ohne Inno Setup baut das Studio „Installer bauen“."]);
+    }
+}

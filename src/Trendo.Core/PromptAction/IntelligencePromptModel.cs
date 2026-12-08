@@ -71,6 +71,7 @@ public static class PromptActions
             new SpielSchleifeAdapter(), // T-0824c
             new BrettWuerfelAdapter(), // T-0824c
             new KonsoleAdapter(), // T-0825a
+            new SetupAdapter(), // T-0825a
             ..SystemActions.Create()
         ];
 }

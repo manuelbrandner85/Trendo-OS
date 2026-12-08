@@ -56,6 +56,11 @@ public sealed class ProgramDocument
     public long Herkunft { get; private set; }
     long _herkuenfte;
     public long NeueHerkunft() => Herkunft = ++_herkuenfte;
+    /// <summary>Nummer für Inhalt unklarer Herkunft, ohne den jetzigen Inhalt umzustellen.</summary>
+    public long UnklareHerkunft() => ++_herkuenfte;
+    /// <summary>Inhalt ersetzen, der zu einem früheren Zeitpunkt gemerkt wurde: Seine Herkunft kommt mit, nicht die des Inhalts, der gerade da ist.</summary>
+    public void ReplaceData(string json, long von) { ReplaceData(json); Herkunft = von; }
+    public void Edit(string label, Action<JsonObject> change, long von) { Edit(label, change); Herkunft = von; }
     long _pushes;
     void PushUndo(string data, string label, long von) { _undo.Push((data, label, ++_pushes, von)); if (_undo.Count > MaxUndo) Trim(_undo); }
 

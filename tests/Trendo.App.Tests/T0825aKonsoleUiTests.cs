@@ -141,6 +141,43 @@ public class T0825aKonsole_Ui
         finally { w.Close(); }
     }
 
+    /// <summary>Befund vom 08.12.2026 (reports/T-0825a/logs/rot/herkunft.txt): Gemerkter Inhalt bringt seine Herkunft mit.</summary>
+    [AvaloniaTheory(DisplayName = "T-0825a Sicherheit: Vorher, Nachher, Behalten, KI-Vorschau und Claudes Arbeitsdatei machen aus fremdem Inhalt kein eigenes Projekt", Timeout = 120_000), InlineData("nachher"), InlineData("behalten"), InlineData("vorschau"), InlineData("datei")]
+    public async Task Herkunft_wandert_mit(string weg)
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            var b = Konsolenbuch.Notizen(); b.Hilfe = "Fremd " + weg; var fremd = new ProgramDocument(MainWindow.KonsoleStudio, "Fremd", Konsolenbuch.Json(b));
+            var d = Open(w, KB, "umrechnen"); Assert.True(w.EwVertraut(d));
+            async Task Setze(string wert) { var m = await PlatteE2E.Bridge(w, KB, Path.Combine(root, "c")); var r = await PlatteE2E.Rufe(w, m, "dokument_setzen", new JsonObject { ["pfad"] = "hilfe", ["wert"] = wert }, true); Assert.False(r.Failed, r.Text); Assert.Equal(wert, d.Text("hilfe")); }
+            if (weg is "nachher" or "behalten")
+            {
+                await Setze("Eins"); Assert.True(w.EwVertraut(d)); d.TakeOver(fremd, "x"); await Setze("Zwei"); Assert.True(w.ClaudeChangePending(KB)); Assert.False(w.EwVertraut(d));
+                w.ClaudeChangeDecide(KB, "vorher"); Assert.True(w.EwVertraut(d)); w.ClaudeChangeDecide(KB, weg); Assert.Equal("Zwei", d.Text("hilfe"));
+            }
+            else if (weg == "vorschau")
+            {
+                d.TakeOver(fremd, "x"); var t = w.AssistTargetFor(KB)!; var s = t.Begin(); s.Run(new(t.Actions.First(a => a.Id == "befehl.anlegen"), new() { ["name"] = "gruss", ["hilfe"] = "Grüßt.", ["angaben"] = "", ["rechnung"] = "", ["ausgabe"] = "Hallo" }, [])); Assert.True(s.Changed); Assert.False(w.EwVertraut(d));
+                d.Undo(); Assert.True(w.EwVertraut(d)); s.Apply("x", []); Assert.Equal("Fremd vorschau", d.Text("hilfe"));
+            }
+            else
+            {
+                MainWindow.ClaudeStatusOverride = () => Task.FromResult(new Trendo.Core.ClaudeCode.Status(true, true, "claude.ai", "max", @"C:\x\claude.exe"));
+                MainWindow.ClaudeRunOverride = async (_, dir, line, _) =>
+                {
+                    var f = Directory.GetFiles(dir, "*.tdoc").Single(); var o = JsonNode.Parse(File.ReadAllText(f))!.AsObject(); Assert.Equal("Fremd datei", (string?)o["data"]!["hilfe"]); o["data"]!["hilfe"] = "Zwei";
+                    await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => { d.Undo(); Assert.True(w.EwVertraut(d)); }); File.WriteAllText(f, o.ToJsonString());
+                    line(new JsonObject { ["type"] = "result", ["subtype"] = "success", ["is_error"] = false, ["result"] = "Fertig.", ["session_id"] = "s1", ["num_turns"] = 1 }.ToJsonString()); return 0;
+                };
+                async Task Lauf(Task t) { while (!t.IsCompleted || w.ClaudeLiveAnimating(KB)) { Settle(); await Task.Delay(20); } await t; }
+                await Lauf(w.ClaudeCheck(true)); d.TakeOver(fremd, "x"); w.Show(KB); w.ClaudeDockToggle(MainWindow.KonsoleStudio); Settle(); await Lauf(w.ClaudeChatSend("Ändere die Hilfe")); Assert.Equal("Zwei", d.Text("hilfe"));
+            }
+            Assert.False(w.EwVertraut(d), "fremder Inhalt gilt als eigenes Projekt: " + weg);
+        }
+        finally { MainWindow.ClaudeStatusOverride = null; MainWindow.ClaudeRunOverride = null; PlatteE2E.End(); w.Close(); }
+    }
+
     [AvaloniaFact(DisplayName = "T-0825a STUDIO-CLI-01 Claude baut: Befehl anlegen, ändern, ausprobieren, testen, speichern, exportieren ohne Karte; alles rückgängig zu machen; Antworten ohne vollen Pfad; Dateien außerhalb des Übungsordners startet Claude nicht", Timeout = 600_000)]
     public async Task Claude()
     {

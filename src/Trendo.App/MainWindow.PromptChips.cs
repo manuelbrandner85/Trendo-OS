@@ -96,6 +96,7 @@ public partial class MainWindow
         ["STUDIO-GAMEAUDIO-01"] = ["Leg Schritte auf Holz mit vier Varianten an", "Mach für mein Spiel einen Münzklang mit drei Varianten", "Leg eine knarrende Tür an, tief und langsam"], // T-0824c
         ["STUDIO-BOARDGAME-01"] = ["Mach acht Ereigniskarten für ein Wanderspiel, jede nur einmal", "Schreib zehn Schatzkarten für ein Piratenspiel, jede nur einmal", "Leg sechs Wetterkarten für mein Wegspiel an, jede zweimal"], // T-0824c
         ["STUDIO-CLI-01"] = ["Bau einen Befehl, der aus Breite und Höhe eine Fläche rechnet", "Mach einen Befehl, der Kilometer und Liter in Verbrauch umrechnet", "Leg einen Befehl an, der aus Stunden und Stundenlohn den Lohn rechnet"], // T-0825a
+        ["STUDIO-INSTALLER-01"] = ["Schreib Neuerungen: schnellerer Start, dunkle Farben und ein Fehler beim Speichern behoben", "Schreib Neuerungen zur ersten Version mit Suche, Export und Drucken", "Fass diese Änderungen für Nutzer zusammen: neue Suche, weniger Abstürze, größere Schrift"], // T-0825a
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

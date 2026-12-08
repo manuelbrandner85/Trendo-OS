@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Trendo.Core.Tests;
 
-/// <summary>T-0825a: Befunde der Sicherheitsprüfungen vom 08.12.2026. Jeder Test war vor der Korrektur rot (reports/T-0825a/logs/rot/sicherheit.txt).</summary>
+/// <summary>T-0825a: Befunde der Sicherheitsprüfungen vom 08.12.2026. Vor der Korrektur rot: siehe reports/T-0825a/logs/rot/sicherheit.txt. Die Tests zu Ordnergrenze und Hilfetext kamen mit der Korrektur dazu; der zur Ordnergrenze hat eine Gegenprobe ohne Grenze.</summary>
 public sealed class T0825a_Sicherheit : IDisposable
 {
     readonly string _root = Directory.CreateTempSubdirectory("trendo-t0825a-sicher-").FullName;
