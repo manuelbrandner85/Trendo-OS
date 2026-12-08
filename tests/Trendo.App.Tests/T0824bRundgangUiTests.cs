@@ -93,9 +93,44 @@ public partial class T0824bDreiD_Ui
         var (w, _, _) = Ui.Open(); MainWindow.AssistStepDelayMs = 0; w.InstalledModelsOverride = () => [new InstalledModel("ersatz", 1)];
         try
         {
-            await KiWeg(w, RG, "wohnung", Plan("kamerapunkt.anlegen", new JsonObject { ["raum"] = "Küche" }), "Füg bitte noch einen Kamerapunkt in der Küche hinzu", "Geheim-Rundgang-4711", d => w.RgEinstellung(d, "name", "Geheim-Rundgang-4711"));
+            await KiWeg(w, RG, "wohnung", Plan("kamerapunkt.anlegen", new JsonObject { ["raum"] = "Badezimmer" }), "Füg bitte noch einen Kamerapunkt im Badezimmer hinzu", "Geheim-Rundgang-4711", d => w.RgEinstellung(d, "name", "Geheim-Rundgang-4711"));
             var a = RgKern.Json(RgKern.Vorlage("wohnung")); var b = RgKern.Lesen(a); b.Uhr = 3; Assert.NotNull(MainWindow.RgKiCheck(a, RgKern.Json(b))); b = RgKern.Lesen(a); b.Punkte.RemoveAt(0); Assert.NotNull(MainWindow.RgKiCheck(a, RgKern.Json(b))); b = RgKern.Lesen(a); RgKern.Anfuegen(b, "X", 0, 1, 1, 0); Assert.Null(MainWindow.RgKiCheck(a, RgKern.Json(b)));
         }
         finally { MainWindow.AssistStepDelayMs = 140; w.KiBackendsOverride = null; w.InstalledModelsOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0824b ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0824B_ECHT")]
+    public async Task Real_local_ki()
+    {
+        if (Environment.GetEnvironmentVariable("TRENDO_T0824B_ECHT") is not { Length: > 0 } ordner) { Assert.Skip("Echtlauf nur mit TRENDO_T0824B_ECHT=<Ordner> (braucht Ollama mit Modell)."); return; }
+        Directory.CreateDirectory(ordner); var (w, _, _) = Ui.Open(); MainWindow.AssistStepDelayMs = 0; var log = new System.Text.StringBuilder(); void L(string s) => log.AppendLine(s);
+        async Task Lauf(string key, string titel, ProgramDocument d, string prompt, Action pruefe)
+        {
+            L(""); L("## " + titel); var vorher = d.Data.ToJsonString(); var hist = d.History.Count; var seen = w.Core.Audit.ReadAll().Count; var sw = System.Diagnostics.Stopwatch.StartNew();
+            var ph = await Ask(w, key, prompt, 900_000); L($"- Auftrag: {prompt}"); L($"- Phase nach {sw.Elapsed.TotalSeconds:F0} s: {ph} – {w.AssistLast?.Message}"); L($"- KI-Antwort (roh): `{(w.AssistLastKiAnswer ?? "").Replace("`", "'").ReplaceLineEndings(" ")}`");
+            Assert.Equal("vorschau", ph); Assert.Equal(vorher, d.Data.ToJsonString()); Tap(w, "assist-apply"); await Until(() => w.AssistLast?.Phase is "fertig" or "fehler", 60000);
+            L($"- Nach „Ja, behalten“: {w.AssistLast!.Value.Phase} – {w.ProgramMessage(key)}"); Assert.True(w.AssistLast.Value.Phase == "fertig", w.AssistLast.Value.Message); Assert.Equal(hist + 1, d.History.Count); pruefe();
+            Tap(w, "assist-undo"); var zurueck = vorher == w.ProgramActive(key)!.Data.ToJsonString(); L($"- Rückgängig: Dokument wie vorher = {zurueck}"); Assert.True(zurueck);
+            foreach (var a in w.Core.Audit.ReadAll().Skip(seen).Where(a => a.Action.StartsWith("ki.", StringComparison.Ordinal) || a.Action.StartsWith("assist.", StringComparison.Ordinal))) L($"  - Protokoll: {a.Action} {a.Detail}");
+        }
+        try
+        {
+            w.KiBackendsOverride = () => [new OllamaBackend()]; Ui.UseRealModels(w); _ = w.InstalledModels; Assert.Equal("ollama-api", w.LastModelScan?.Source);
+            if (Environment.GetEnvironmentVariable("TRENDO_ASSIST_MODELL") is { Length: > 0 } own) KiModel.Select(w.Core.DataRoot, own, w.Core.Audit);
+            L("# T-0824b ECHT: 3D-Studios mit lokaler KI"); L($"Datum: {DateTimeOffset.Now:yyyy-MM-dd HH:mm zzz}"); L($"Ollama 127.0.0.1:11434 · Modell {w.KiModelChoice.Model}. Bedienung über die Oberfläche, Fenster headless. Claude nicht beteiligt.");
+            var m = Open(w, MT, "stahl"); var nm = MaterialKern.Lesen(m.Data).Ebenen.Count;
+            await Lauf(MT, "Materialien & Texturen: schicht.anlegen", m, "Füge auf dem Stahl noch eine Schicht Rost hinzu.", () => { var p = MaterialKern.Lesen(m.Data); L($"- Ergebnis: {nm} → {p.Ebenen.Count} Schichten, oben: {p.Ebenen[^1].Art}"); Assert.Equal(nm + 1, p.Ebenen.Count); Assert.Equal("rost", p.Ebenen[^1].Art); });
+            var f = Open(w, FG, "gang");
+            await Lauf(FG, "Figuren & Animation: bewegung.anlegen", f, "Lass die Figur danach noch mit 3 Metern pro Sekunde laufen.", () => { var b = FigurPlan.Lesen(f.Data).Bewegungen[^1]; L($"- Ergebnis: {b.Art}, {b.Wert} m/s"); Assert.Equal(("laufen", 3.0), (b.Art, b.Wert)); });
+            var r = Open(w, RG, "wohnung"); var nr = MainWindow.RgProjektVon(r).Punkte.Count;
+            await Lauf(RG, "Architektur-Rundgang: kamerapunkt.anlegen", r, "Setze bitte noch einen weiteren Kamerapunkt in das Badezimmer.", () => { var p = MainWindow.RgProjektVon(r); L($"- Ergebnis: {nr} → {p.Punkte.Count} Kamerapunkte, neu: {p.Punkte[^1].Name}"); Assert.Equal(nr + 1, p.Punkte.Count); Assert.StartsWith("Bad", p.Punkte[^1].Name); });
+            L(""); L("Ergebnis: bestanden.");
+        }
+        catch (Exception ex) { L($"- Letzte KI-Antwort (roh): `{(w.AssistLastKiAnswer ?? "").Replace("`", "'").ReplaceLineEndings(" ")}`"); L(""); L("FEHLER: " + ex.Message); throw; }
+        finally
+        {
+            File.WriteAllText(Path.Combine(ordner, "echtlauf-lokale-ki.md"), log.ToString().Replace(Environment.UserName, "<user>").Replace(Environment.MachineName, "<pc>"), new System.Text.UTF8Encoding(false));
+            MainWindow.AssistStepDelayMs = 140; w.KiBackendsOverride = null; w.VramOverride = null; w.InstalledModelsOverride = null; w.Close();
+        }
     }
 }

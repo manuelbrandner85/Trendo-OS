@@ -191,7 +191,7 @@ public partial class MainWindow
     public static JsonObject MtKiView(JsonObject d)
     {
         MatProjekt p; try { p = MaterialKern.Lesen(d); } catch (InvalidDataException) { return []; }
-        var c = MaterialKern.Json(p); foreach (var k in new[] { "name", "herkunft", "bilder", "modell", "foto", "vorschau" }) c.Remove(k); foreach (var e in c["ebenen"]!.AsArray()) { e!.AsObject().Remove("id"); e["name"] = MaterialKern.Art((string)e["art"]!).Name; } return c;
+        return new() { ["cm"] = p.Cm, ["quelle"] = p.Quelle, ["ebenen"] = new JsonArray([.. p.Ebenen.Select((e, i) => (JsonNode)new JsonObject { ["nr"] = i + 1, ["art"] = e.Art, ["name"] = MaterialKern.Art(e.Art).Name, ["farbe"] = e.Farbe, ["an"] = e.An })]) };
     }
 
     ProgramSpec MtSpec() => new(MatKey, MatStudio, "Materialien & Texturen")
@@ -225,7 +225,7 @@ public partial class MainWindow
             new("blend", "Für Blender (.blend)", ".blend", (d, f) => Task.Run(() => MtBlendExport(d, f)).GetAwaiter().GetResult()) { WriteAsync = MtBlendExport }, new("bild", "Fotoreales Bild (PNG)", ".png", MtFotoExport),
         ],
         KiActions = [MtKi], KiCheck = MtKiCheck, KiView = MtKiView, KiNurSicht = true, KiLocked = ["name", "cm", "saat", "px", "quelle", "ebenen", "foto", "bilder", "reliefMm", "herkunft", "vorschau", "modell", "modellCm"],
-        KiHint = "Mit „schicht.anlegen“ fügst du GENAU EINE Schicht hinzu. art ist eine von: " + string.Join(", ", MaterialKern.Arten.Select(a => $"{a.Id} ({a.Name})")) + ". farbe ist optional und immer #RRGGBB. Das ist der einzige Schritt.",
+        KiHint = "Mit „schicht.anlegen“ fügst du GENAU EINE Schicht hinzu. art ist eine von: " + string.Join(", ", MaterialKern.Arten.Select(a => $"{a.Id} ({a.Name})")) + ". farbe ist optional und immer #RRGGBB. Das ist der einzige Schritt: kein „dokument.setzen“ davor oder danach, alle übrigen Werte setzt Trendo selbst. Vorhandenes änderst du nicht.",
         Menus = d => [new("Fotoreal", [new("mt-key-f5", "Fotoreal rechnen", () => ProgramRun(MatKey, () => _ = MtFotoreal(d)), "F5")])],
         FirstStep = new("Ziegelschicht anlegen", "Beginne mit Ziegeln, ändere sie oder wähl links eine andere Grundschicht. Ein Foto geht auch.", d => MtNeu(d, MaterialKern.IstGrund(_mtNeu) ? null : "ziegel"), d => { var p = MtProjekt(d); return p.Quelle == "ebenen" && p.Ebenen.Count == 0; }) { Befehl = "mt-neu" }, FirstStepStreifen = true,
         Workspace = MtWorkspace, DataCheck = d => MtProjekt(d), Properties = MtProperties,
