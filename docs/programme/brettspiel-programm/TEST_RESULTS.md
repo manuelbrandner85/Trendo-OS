@@ -1,10 +1,10 @@
 # Brettspiele entwerfen – Testergebnisse
 
-Studio: Brettspiele entwerfen (STUDIO-BOARDGAME-01) · Bereich: 3D & Spiele · Seite: `brettspiel-programm` · Stand: 0.9.141 (Stand 9a78799)
+Studio: Brettspiele entwerfen (STUDIO-BOARDGAME-01) · Bereich: 3D & Spiele · Seite: `brettspiel-programm` · Stand: 0.9.140 (Stand 921ab90)
 
 Lauf: `app.trx, kern.trx`
 
-Bestanden 9 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 10 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -18,3 +18,4 @@ Bestanden 9 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0824c STUDIO-BOARDGAME-01 Plan: erster Schritt, Klick setzt ein Feld, Ziehen verschiebt es, Umschalt und Klick verbindet, Pfeile wandern, Enter setzt, Entf entfernt; Rastergröße bei belegtem Plan ändert nichts | ✓ bestanden |
 | T-0824c STUDIO-BOARDGAME-01 Spielen: Partie für drei Personen mit Protokoll und Zurücknehmen, Hand bleibt verdeckt; Chancen zeigen 58,3 % für 2W6 ab 7; Simulation zeigt Streubereich und verschwindet nach Regeländerung | ✓ bestanden |
 | T-0824c Vorschläge beider Studios haben mindestens 8 Wörter und gehen damit an die KI statt in Rückfragen | ✓ bestanden |
+| T-0824i KI-Sichten der sieben Studios: keine Namen und Texte aus eingelesenen Dateien; Figur bleibt über ihre Nummer ansprechbar; Rundgang gilt als private Seite | ✓ bestanden |

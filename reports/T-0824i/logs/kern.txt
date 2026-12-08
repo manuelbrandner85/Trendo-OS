@@ -1,0 +1,21 @@
+2026-12-08 05:56:29
+9fafab8b12d368731e3540d31b7db52d5b2da15d
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824i\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:02.51]     T-0688 Beleg: „Mit Claude ändern“ mit dem echten Claude Code im Projektordner (nur mit TRENDO_CLAUDE_ECHT=1 und Abo-Anmeldung) [SKIP]
+  Übersprungen T-0688 Beleg: „Mit Claude ändern“ mit dem echten Claude Code im Projektordner (nur mit TRENDO_CLAUDE_ECHT=1 und Abo-Anmeldung) [1 ms]
+[xUnit.net 00:00:02.59]     Trendo.Core.Tests.T0823b_Mcu.Echtes_arduino_cli_uebersetzt [SKIP]
+  Übersprungen Trendo.Core.Tests.T0823b_Mcu.Echtes_arduino_cli_uebersetzt [1 ms]
+[xUnit.net 00:00:14.76]     T-0824i ECHT Godot: Export von „Materialien“ und „Figuren“ lädt ohne Fehler; Material hat alle Karten, Figur bewegt sich in Schleifen (nur mit TRENDO_T0824A_GODOT) [SKIP]
+[xUnit.net 00:00:14.76]     T-0824i ECHT Godot: Pixel-Spiel meldet dieselben Klänge, Taste für Taste (nur mit TRENDO_T0824A_GODOT) [SKIP]
+  Übersprungen T-0824i ECHT Godot: Export von „Materialien“ und „Figuren“ lädt ohne Fehler; Material hat alle Karten, Figur bewegt sich in Schleifen (nur mit TRENDO_T0824A_GODOT) [1 ms]
+  Übersprungen T-0824i ECHT Godot: Pixel-Spiel meldet dieselben Klänge, Taste für Taste (nur mit TRENDO_T0824A_GODOT) [1 ms]
+[xUnit.net 00:00:15.10]     T-0824i ECHT Godot: Skript des Klangpakets spielt Ereignisse, wechselt Musik nach Lage, stoppt Dauerklänge, rechnet den Gesamtpegel ein (nur mit TRENDO_T0824A_GODOT) [SKIP]
+  Übersprungen T-0824i ECHT Godot: Skript des Klangpakets spielt Ereignisse, wechselt Musik nach Lage, stoppt Dauerklänge, rechnet den Gesamtpegel ein (nur mit TRENDO_T0824A_GODOT) [1 ms]
+[xUnit.net 00:00:45.37]     Trendo.Core.Tests.T0824aPixelTests.Godot_Projekt_spielt_Schritt_fuer_Schritt_wie_das_Studio [SKIP]
+[xUnit.net 00:00:45.47]     Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_im_echten_Browser_wie_das_Studio [SKIP]
+  Übersprungen Trendo.Core.Tests.T0824aPixelTests.Godot_Projekt_spielt_Schritt_fuer_Schritt_wie_das_Studio [1 ms]
+  Übersprungen Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_im_echten_Browser_wie_das_Studio [1 ms]
+Ergebnisdatei: C:\Users\<user>\AppData\Local\Temp\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\trx\kern.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:  1415, übersprungen:     7, gesamt:  1422, Dauer: 1 m 59 s - Trendo.Core.Tests.dll (net10.0)

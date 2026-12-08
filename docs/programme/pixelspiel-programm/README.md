@@ -1,6 +1,6 @@
 # Pixel-Spiele – Produktionspaket
 
-Studio: Pixel-Spiele (STUDIO-PIXELGAME-01) · Bereich: 3D & Spiele · Seite: `pixelspiel-programm` · Stand: 0.9.141 (Stand 715433a)
+Studio: Pixel-Spiele (STUDIO-PIXELGAME-01) · Bereich: 3D & Spiele · Seite: `pixelspiel-programm` · Stand: 0.9.140 (Stand 921ab90)
 
 Arbeitsfläche: Sprite-Zeichner mit Ebenen, Kachelkarte, Wenn-Dann-Regeln und Spielfläche (wie GB Studio und Aseprite)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0824a/logs/endlauf.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

@@ -1,9 +1,9 @@
 # Brettspiele entwerfen – Produktionspaket
 
-Studio: Brettspiele entwerfen (STUDIO-BOARDGAME-01) · Bereich: 3D & Spiele · Seite: `brettspiel-programm` · Stand: 0.9.141 (Stand 9a78799)
+Studio: Brettspiele entwerfen (STUDIO-BOARDGAME-01) · Bereich: 3D & Spiele · Seite: `brettspiel-programm` · Stand: 0.9.140 (Stand 921ab90)
 
 Arbeitsfläche: Spielplan in Millimetern, Kartenvorlage mit Tabelle, Testpartie, Simulation und Druckbogen (wie nanDECK)  
-Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 
 ## Inhalt

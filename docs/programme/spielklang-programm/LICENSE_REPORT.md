@@ -1,6 +1,6 @@
 # Spiel-Sound & Musik – Lizenzen
 
-Studio: Spiel-Sound & Musik (STUDIO-GAMEAUDIO-01) · Bereich: 3D & Spiele · Seite: `spielklang-programm` · Stand: 0.9.141 (Stand 9a78799)
+Studio: Spiel-Sound & Musik (STUDIO-GAMEAUDIO-01) · Bereich: 3D & Spiele · Seite: `spielklang-programm` · Stand: 0.9.140 (Stand 921ab90)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 

@@ -10251,13 +10251,15 @@
       "T-0824a Mods: Knopfleiste aus → anlegen, schalten, ordnen, löschen, Arbeitskopie, übernehmen, Ansichten und Spielen über das Menü",
       "T-0824a Mods: Paket einlesen nur durch die Person, kommt ausgeschaltet, vorhandener Mod erst nach Ja ersetzt, feindliches Paket ändert nichts, PNG braucht Lizenz",
       "T-0824a Mods: eigenes Pixel-Spiel wählen, Wert und Figur ändern, Arbeitskopie umbauen, übernehmen, vergleichen, spielen, exportieren; das Original bleibt bytegleich",
-      "T-0824a Mods: Überschneidung zeigen, Gewinner wählen, ausschalten, Abhängigkeit; Name und Beschreibung bleiben beim Ansichtswechsel"
+      "T-0824a Mods: Überschneidung zeigen, Gewinner wählen, ausschalten, Abhängigkeit; Name und Beschreibung bleiben beim Ansichtswechsel",
+      "T-0824i KI-Sichten der sieben Studios: keine Namen und Texte aus eingelesenen Dateien; Figur bleibt über ihre Nummer ansprechbar; Rundgang gilt als private Seite",
+      "T-0824i Pixel-Spiele: neues Spiel klingt sofort; Ereignis stumm oder mit anderem Klang; „Ton aus“ per Knopf und M, ohne dass das Spiel neu anfängt; Mods klingen mit"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824a/logs/endlauf.txt; Lauf: 6 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.141 (Stand 715433a)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824a/logs/endlauf.txt; Lauf: 8 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.140 (Stand 921ab90)",
     "Shell": true,
-    "WarmMs": 11,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -10353,6 +10355,12 @@
         "Name": "KI fügt eine Regel hinzu (Vorschau, Ja, Rückgängig)",
         "State": "umgesetzt",
         "Test": "T0824aPixelTests, T0824aSpiele_Ui"
+      },
+      {
+        "Nr": "PG-15",
+        "Name": "Ton zu acht Ereignissen: eigene Klänge, Klänge aus „Spiel-Sound & Musik“ oder einem Klangpaket, Ton aus mit M, Lizenzliste im Export",
+        "State": "umgesetzt",
+        "Test": "T0824iTonTests, T0824aSpiele_Ui"
       }
     ],
     "FunctionCatalog": "docs/spec/kataloge/STUDIO-PIXELGAME-01_KATALOG.md",
@@ -10380,6 +10388,11 @@
       "Neue Figur (Karte und Figuren)",
       "Figur löschen (Karte und Figuren)",
       "Karte aus Tiled einlesen … (Karte und Figuren)",
+      "Klänge (Klang)",
+      "Ton ein oder aus (Klang)",
+      "Klänge aus „Spiel-Sound & Musik“ (Klang)",
+      "Klangpaket einlesen … (Klang)",
+      "Unbenutzte Klänge entfernen (Klang)",
       "Zeichnen (Ansicht)",
       "Karte (Ansicht)",
       "Figuren (Ansicht)",
@@ -10422,9 +10435,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824a/logs/endlauf.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.141 (Stand 715433a)",
+    "Version": "0.9.140 (Stand 921ab90)",
     "Shell": true,
-    "WarmMs": 10,
+    "WarmMs": 15,
     "WindowsOnly": []
   },
   {
@@ -11359,9 +11372,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824b/logs/endlauf.txt; Lauf: 6 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.141 (Stand 2b4152d)",
+    "Version": "0.9.140 (Stand 921ab90)",
     "Shell": true,
-    "WarmMs": 12,
+    "WarmMs": 14,
     "WindowsOnly": []
   },
   {
@@ -11517,9 +11530,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824b/logs/endlauf.txt; Lauf: 7 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.141 (Stand 2b4152d)",
+    "Version": "0.9.140 (Stand 921ab90)",
     "Shell": true,
-    "WarmMs": 27,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -11656,9 +11669,9 @@
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824b/logs/endlauf.txt; Lauf: 6 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.141 (Stand 2b4152d)",
+    "Version": "0.9.140 (Stand 921ab90)",
     "Shell": true,
-    "WarmMs": 13,
+    "WarmMs": 12,
     "WindowsOnly": []
   },
   {
@@ -25564,13 +25577,15 @@
       "T-0824c STUDIO-GAMEAUDIO-01 Klang: erster Schritt, Regler per Taste ist ein Rückgängig-Schritt, Würfeln ändert die Samples, Liste mit Pfeiltasten, Anhören liefert genau die gerechneten Samples; falsche Saat ändert nichts",
       "T-0824c STUDIO-GAMEAUDIO-01 Menüleiste: Knopfleiste aus → jede Klangart, Varianten, Ereignis, Musik und alle Ansichten über das Menü; goldener Hauptschritt ist der nächste Schritt",
       "T-0824c STUDIO-GAMEAUDIO-01 Musik: Klick und Ziehen im Raster, Pfeile und Enter, kürzere Takte melden verlorene Noten; Probelauf live mit Lage-Regler und Ereignis; Durchrechnen zeigt Lautheit und Protokoll",
-      "T-0824c Vorschläge beider Studios haben mindestens 8 Wörter und gehen damit an die KI statt in Rückfragen"
+      "T-0824c Vorschläge beider Studios haben mindestens 8 Wörter und gehen damit an die KI statt in Rückfragen",
+      "T-0824i KI-Sichten der sieben Studios: keine Namen und Texte aus eingelesenen Dateien; Figur bleibt über ihre Nummer ansprechbar; Rundgang gilt als private Seite",
+      "T-0824i Pixel-Spiele: Klänge aus „Spiel-Sound & Musik“ und aus der Paketdatei, ein Rückgängig-Schritt, kaputtes Paket ändert nichts, während die KI bedient geht nichts, Export trägt Ton und Lizenz"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 8 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.141 (Stand 9a78799)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.140 (Stand 921ab90)",
     "Shell": true,
-    "WarmMs": 17,
+    "WarmMs": 10,
     "WindowsOnly": []
   },
   {
@@ -25753,13 +25768,14 @@
       "T-0824c STUDIO-BOARDGAME-01 Menüleiste: Knopfleiste aus → Plan, Karten, Regelheft, Partie, Schachtel und alle Ansichten über das Menü; der goldene Hauptschritt wandert mit",
       "T-0824c STUDIO-BOARDGAME-01 Plan: erster Schritt, Klick setzt ein Feld, Ziehen verschiebt es, Umschalt und Klick verbindet, Pfeile wandern, Enter setzt, Entf entfernt; Rastergröße bei belegtem Plan ändert nichts",
       "T-0824c STUDIO-BOARDGAME-01 Spielen: Partie für drei Personen mit Protokoll und Zurücknehmen, Hand bleibt verdeckt; Chancen zeigen 58,3 % für 2W6 ab 7; Simulation zeigt Streubereich und verschwindet nach Regeländerung",
-      "T-0824c Vorschläge beider Studios haben mindestens 8 Wörter und gehen damit an die KI statt in Rückfragen"
+      "T-0824c Vorschläge beider Studios haben mindestens 8 Wörter und gehen damit an die KI statt in Rückfragen",
+      "T-0824i KI-Sichten der sieben Studios: keine Namen und Texte aus eingelesenen Dateien; Figur bleibt über ihre Nummer ansprechbar; Rundgang gilt als private Seite"
     ],
     "SourceFiles": [],
-    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
-    "Version": "0.9.141 (Stand 9a78799)",
+    "Status": "IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)",
+    "Version": "0.9.140 (Stand 921ab90)",
     "Shell": true,
-    "WarmMs": 14,
+    "WarmMs": 10,
     "WindowsOnly": []
   }
 ]

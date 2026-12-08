@@ -1,0 +1,45 @@
+2026-12-08 05:58:42
+921ab90681df7da02c992d4a064cc5267e5bdb5b
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0824i\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.34]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:01.16]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:01.20]   Starting:    Trendo.Core.Tests
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "alles-oben") [538 ms]
+  Bestanden T-0824i TON HTML-Datei: dieselben Ereignisse wie im Studio an der Ersatz-Ausgabe; „Ton aus“ und M schweigen; kein Zugriff aufs Internet [5 s]
+  Bestanden T-0824i TON Ton ändert den Spielverlauf nicht: gleiche Spieldaten und gleiche Summe mit, ohne und mit anderem Ton [94 ms]
+  Bestanden T-0824i TON Mischer: spielt genau die gemeldeten Ereignisse, wechselt Varianten, übersteuert nicht, stumme Ereignisse bleiben still [15 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "weltraum") [6 s]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "abenteuer") [1 s]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "alles") [285 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "huepfen") [1 s]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "alles-weltraum") [381 ms]
+OpenGL API 3.3.0 NVIDIA 621.40 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.40 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.40 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.40 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.40 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070
+  Bestanden T-0824i ECHT Godot: Export von „Materialien“ und „Figuren“ lädt ohne Fehler; Material hat alle Karten, Figur bewegt sich in Schleifen (nur mit TRENDO_T0824A_GODOT) [17 s]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.40 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070
+  Bestanden T-0824i ECHT Godot: Pixel-Spiel meldet dieselben Klänge, Taste für Taste (nur mit TRENDO_T0824A_GODOT) [1 s]
+  Bestanden T-0824i TON Mods lassen Klänge und Zuordnung unversehrt [127 ms]
+  Bestanden T-0824i TON Neues Spiel klingt ohne Einrichtung: acht eigene Klänge, hörbar, kurz, immer gleich; altes Spiel ohne Tondaten bleibt lesbar [19 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Godot_Projekt_spielt_Schritt_fuer_Schritt_wie_das_Studio [14 s]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_im_echten_Browser_wie_das_Studio [9 s]
+  Bestanden T-0824i ECHT Godot: Skript des Klangpakets spielt Ereignisse, wechselt Musik nach Lage, stoppt Dauerklänge, rechnet den Gesamtpegel ein (nur mit TRENDO_T0824A_GODOT) [11 s]
+  Bestanden T-0824i TON Feindliche Klangpakete: Pfade, Anzahl, Größe, Verweise, leere, überlange und kaputte Daten werden abgewiesen [6 s]
+  Bestanden T-0824i TON Übernahme aus Projekt und Paket: sinnvoll vorbelegt, ersetzt nie, doppelt einlesen legt nichts doppelt an, Dauerklang und Musik bleiben draußen und werden genannt [771 ms]
+[xUnit.net 00:00:46.07]   Finished:    Trendo.Core.Tests
+  Bestanden T-0824i TON Lizenz und Urheber stehen in HTML und Godot; ohne Lizenz kommt kein Klang ins Spiel [1 s]
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 19
+     Bestanden: 19
+ Gesamtzeit: 46,5841 Sekunden

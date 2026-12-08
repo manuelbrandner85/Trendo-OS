@@ -1,0 +1,38 @@
+2026-12-08 05:58:32
+921ab90681df7da02c992d4a064cc5267e5bdb5b
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0824c (STUDIO-GAMEAUDIO-01) ECHT: lokale KI (Ollama) legt Schritte an (nur mit TRENDO_T0824C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0824C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0823c (STUDIO-GARDEN-01, STUDIO-RENOVATE-01) ECHT: lokale KI (Ollama) legt ein Beet und einen Raum an (nur mit TRENDO_T0823C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0823C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0824a ECHT: lokale KI (Ollama) – nur mit TRENDO_T0824A_ECHT [SKIP]
+      Echtlauf nur mit TRENDO_T0824A_ECHT=<Ordner> (braucht Ollama mit Modell).
+    T-0824b ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0824B_ECHT [SKIP]
+      Echtlauf nur mit TRENDO_T0824B_ECHT=<Ordner> (braucht Ollama mit Modell).
+    T-0824c (STUDIO-BOARDGAME-01) ECHT: lokale KI (Ollama) schreibt Karten (nur mit TRENDO_T0824C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0824C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0823b ECHT: lokale KI (Ollama) in beiden Studios – nur mit TRENDO_T0823B_ECHT [SKIP]
+      Echtlauf nur mit TRENDO_T0823B_ECHT=<Ordner> (braucht Ollama mit Modell).
+    T-0823a ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0823A_ECHT [SKIP]
+      Echtlauf nur mit TRENDO_T0823A_ECHT=<Ordner> (braucht Ollama mit Modell).
+    T-0775 ECHT Technik: Claude verschiebt im Programm „Grundriss & Wohnen“ eine Wand im offenen Plan – Strg+Z nimmt es zurück (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Büro: Claude kürzt im Programm „Briefe schreiben“ den offenen Brief – Änderung im Brief, Strg+Z stellt ihn wieder her (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT KI fragen: Frage mit angehängter Textdatei geht an Claude (Abo), Antwort nennt den Inhalt der Datei (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Kreativ: „Ideen mit Claude“ in Logos & Marken färbt das offene Logo um – Vorschau, Ja, Datei, Strg+Z (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0775 ECHT Code mit KI: „Mit Claude ändern“ ändert im Projektordner eine Python-Datei, Diff, „Zurücknehmen“ stellt sie her (nur mit TRENDO_ECHT_CLAUDE) [SKIP]
+      übersprungen – Echtlauf mit Claude nur mit TRENDO_ECHT_CLAUDE=<Belegordner> (nutzt das Claude-Abo dieses PCs).
+    T-0788 ECHT: lokale KI (Ollama) – „Personen aus Text“ im offenen Stammbaum, Prüfung, GEDCOM, Rückgängig (nur mit TRENDO_T0788_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0788_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+  Finished:    Trendo.App.Tests (ID = 'b348b46cbe17200a511bbf06cb0125adec14093e8f8c78a70ee75d28e16de247')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 868, Errors: 0, Failed: 0, Skipped: 14, Not Run: 0, Time: 1458,204s
+Waiting 10 seconds for foreground threads to exit...

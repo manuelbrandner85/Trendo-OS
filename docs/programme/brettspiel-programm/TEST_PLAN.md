@@ -1,8 +1,8 @@
 # Brettspiele entwerfen – Testplan
 
-Studio: Brettspiele entwerfen (STUDIO-BOARDGAME-01) · Bereich: 3D & Spiele · Seite: `brettspiel-programm` · Stand: 0.9.141 (Stand 9a78799)
+Studio: Brettspiele entwerfen (STUDIO-BOARDGAME-01) · Bereich: 3D & Spiele · Seite: `brettspiel-programm` · Stand: 0.9.140 (Stand 921ab90)
 
-10 Tests sprechen dieses Programm an.
+11 Tests sprechen dieses Programm an.
 
 - T-0824c (STUDIO-BOARDGAME-01) ECHT: lokale KI (Ollama) schreibt Karten (nur mit TRENDO_T0824C_ECHT)
 - T-0824c STUDIO-BOARDGAME-01 Dateien: alle Exporte vom Klick bis zur Datei, PNG hat 300 dpi, kein Benutzerpfad in den Dateien; leeres Regelheft wird abgelehnt; die KI gibt nichts an den 3D-Druck
@@ -14,3 +14,4 @@ Studio: Brettspiele entwerfen (STUDIO-BOARDGAME-01) · Bereich: 3D & Spiele · S
 - T-0824c STUDIO-BOARDGAME-01 Plan: erster Schritt, Klick setzt ein Feld, Ziehen verschiebt es, Umschalt und Klick verbindet, Pfeile wandern, Enter setzt, Entf entfernt; Rastergröße bei belegtem Plan ändert nichts
 - T-0824c STUDIO-BOARDGAME-01 Spielen: Partie für drei Personen mit Protokoll und Zurücknehmen, Hand bleibt verdeckt; Chancen zeigen 58,3 % für 2W6 ab 7; Simulation zeigt Streubereich und verschwindet nach Regeländerung
 - T-0824c Vorschläge beider Studios haben mindestens 8 Wörter und gehen damit an die KI statt in Rückfragen
+- T-0824i KI-Sichten der sieben Studios: keine Namen und Texte aus eingelesenen Dateien; Figur bleibt über ihre Nummer ansprechbar; Rundgang gilt als private Seite

@@ -1,8 +1,8 @@
 # Spiel-Sound & Musik – Testplan
 
-Studio: Spiel-Sound & Musik (STUDIO-GAMEAUDIO-01) · Bereich: 3D & Spiele · Seite: `spielklang-programm` · Stand: 0.9.141 (Stand 9a78799)
+Studio: Spiel-Sound & Musik (STUDIO-GAMEAUDIO-01) · Bereich: 3D & Spiele · Seite: `spielklang-programm` · Stand: 0.9.140 (Stand 921ab90)
 
-9 Tests sprechen dieses Programm an.
+11 Tests sprechen dieses Programm an.
 
 - T-0824c (STUDIO-GAMEAUDIO-01) ECHT: lokale KI (Ollama) legt Schritte an (nur mit TRENDO_T0824C_ECHT)
 - T-0824c STUDIO-GAMEAUDIO-01 Adapter: 4 Takte bei 120 Schlägen je Minute sind 8,000 Sekunden oder 352.800 Samples; unmögliches Tempo wird abgelehnt
@@ -13,3 +13,5 @@ Studio: Spiel-Sound & Musik (STUDIO-GAMEAUDIO-01) · Bereich: 3D & Spiele · Sei
 - T-0824c STUDIO-GAMEAUDIO-01 Menüleiste: Knopfleiste aus → jede Klangart, Varianten, Ereignis, Musik und alle Ansichten über das Menü; goldener Hauptschritt ist der nächste Schritt
 - T-0824c STUDIO-GAMEAUDIO-01 Musik: Klick und Ziehen im Raster, Pfeile und Enter, kürzere Takte melden verlorene Noten; Probelauf live mit Lage-Regler und Ereignis; Durchrechnen zeigt Lautheit und Protokoll
 - T-0824c Vorschläge beider Studios haben mindestens 8 Wörter und gehen damit an die KI statt in Rückfragen
+- T-0824i KI-Sichten der sieben Studios: keine Namen und Texte aus eingelesenen Dateien; Figur bleibt über ihre Nummer ansprechbar; Rundgang gilt als private Seite
+- T-0824i Pixel-Spiele: Klänge aus „Spiel-Sound & Musik“ und aus der Paketdatei, ein Rückgängig-Schritt, kaputtes Paket ändert nichts, während die KI bedient geht nichts, Export trägt Ton und Lizenz

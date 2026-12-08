@@ -1,6 +1,6 @@
 # Pixel-Spiele – Umsetzungsstand
 
-Studio: Pixel-Spiele (STUDIO-PIXELGAME-01) · Bereich: 3D & Spiele · Seite: `pixelspiel-programm` · Stand: 0.9.141 (Stand 715433a)
+Studio: Pixel-Spiele (STUDIO-PIXELGAME-01) · Bereich: 3D & Spiele · Seite: `pixelspiel-programm` · Stand: 0.9.140 (Stand 921ab90)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 
@@ -20,5 +20,6 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | PG-12 | Bilderbogen als PNG mit JSON | Implementiert | `T0824aPixelTests, T0824aSpiele_Ui` |
 | PG-13 | PNG und Tiled-Karten einlesen, immer als neuer Teil | Implementiert | `T0824aPixelTests, T0824aSpiele_Ui` |
 | PG-14 | KI fügt eine Regel hinzu (Vorschau, Ja, Rückgängig) | Implementiert | `T0824aPixelTests, T0824aSpiele_Ui` |
+| PG-15 | Ton zu acht Ereignissen: eigene Klänge, Klänge aus „Spiel-Sound & Musik“ oder einem Klangpaket, Ton aus mit M, Lizenzliste im Export | Implementiert | `T0824iTonTests, T0824aSpiele_Ui` |
 
-0 von 14 Funktionen getestet.
+0 von 15 Funktionen getestet.

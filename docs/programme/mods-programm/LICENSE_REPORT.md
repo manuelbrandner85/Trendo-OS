@@ -1,6 +1,6 @@
 # Mods für eigene Spiele – Lizenzen
 
-Studio: Mods für eigene Spiele (STUDIO-MODS-01) · Bereich: 3D & Spiele · Seite: `mods-programm` · Stand: 0.9.141 (Stand 715433a)
+Studio: Mods für eigene Spiele (STUDIO-MODS-01) · Bereich: 3D & Spiele · Seite: `mods-programm` · Stand: 0.9.140 (Stand 921ab90)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 

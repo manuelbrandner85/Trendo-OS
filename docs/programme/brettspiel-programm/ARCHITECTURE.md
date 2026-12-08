@@ -1,6 +1,6 @@
 # Brettspiele entwerfen – Architektur
 
-Studio: Brettspiele entwerfen (STUDIO-BOARDGAME-01) · Bereich: 3D & Spiele · Seite: `brettspiel-programm` · Stand: 0.9.141 (Stand 9a78799)
+Studio: Brettspiele entwerfen (STUDIO-BOARDGAME-01) · Bereich: 3D & Spiele · Seite: `brettspiel-programm` · Stand: 0.9.140 (Stand 921ab90)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

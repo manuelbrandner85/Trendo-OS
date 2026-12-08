@@ -1,6 +1,6 @@
 # Pixel-Spiele – Funktionsmatrix
 
-Studio: Pixel-Spiele (STUDIO-PIXELGAME-01) · Bereich: 3D & Spiele · Seite: `pixelspiel-programm` · Stand: 0.9.141 (Stand 715433a)
+Studio: Pixel-Spiele (STUDIO-PIXELGAME-01) · Bereich: 3D & Spiele · Seite: `pixelspiel-programm` · Stand: 0.9.140 (Stand 921ab90)
 
 Quelle: `docs/spec/kataloge/STUDIO-PIXELGAME-01_KATALOG.md`
 
@@ -20,6 +20,7 @@ Quelle: `docs/spec/kataloge/STUDIO-PIXELGAME-01_KATALOG.md`
 | PG-12 | Bilderbogen als PNG mit JSON | Vorhanden | umgesetzt |
 | PG-13 | PNG und Tiled-Karten einlesen, immer als neuer Teil | Vorhanden | umgesetzt |
 | PG-14 | KI fügt eine Regel hinzu (Vorschau, Ja, Rückgängig) | Vorhanden | umgesetzt |
+| PG-15 | Ton zu acht Ereignissen: eigene Klänge, Klänge aus „Spiel-Sound & Musik“ oder einem Klangpaket, Ton aus mit M, Lizenzliste im Export | Vorhanden | umgesetzt |
 
 ## Werkzeuge der Oberfläche
 - Spielen (Spiel)
@@ -44,6 +45,11 @@ Quelle: `docs/spec/kataloge/STUDIO-PIXELGAME-01_KATALOG.md`
 - Neue Figur (Karte und Figuren)
 - Figur löschen (Karte und Figuren)
 - Karte aus Tiled einlesen … (Karte und Figuren)
+- Klänge (Klang)
+- Ton ein oder aus (Klang)
+- Klänge aus „Spiel-Sound & Musik“ (Klang)
+- Klangpaket einlesen … (Klang)
+- Unbenutzte Klänge entfernen (Klang)
 - Zeichnen (Ansicht)
 - Karte (Ansicht)
 - Figuren (Ansicht)

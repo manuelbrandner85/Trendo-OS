@@ -1,8 +1,8 @@
 # Pixel-Spiele – Testergebnisse
 
-Studio: Pixel-Spiele (STUDIO-PIXELGAME-01) · Bereich: 3D & Spiele · Seite: `pixelspiel-programm` · Stand: 0.9.141 (Stand 715433a)
+Studio: Pixel-Spiele (STUDIO-PIXELGAME-01) · Bereich: 3D & Spiele · Seite: `pixelspiel-programm` · Stand: 0.9.140 (Stand 921ab90)
 
-Lauf: `app-waechter.trx, kern.trx`
+Lauf: `app.trx, kern.trx`
 
 Bestanden 10 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
