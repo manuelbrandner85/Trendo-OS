@@ -57,6 +57,39 @@ public static class Grenze
     }
 }
 
+/// <summary>Textdateien: UTF-8 oder, wenn das nicht passt, Windows-1252. Beim Überschreiben bleiben Kodierung, BOM und Zeilenenden der alten Datei.</summary>
+public static class Textform
+{
+    const string Oben = "€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ";
+    static readonly UTF8Encoding Streng = new(false, true);
+
+    /// <summary>Art: utf8, bom, ansi oder utf16 (wird nicht gelesen).</summary>
+    public static (string Art, string Text) Lies(byte[] b)
+    {
+        if (b is [0xff, 0xfe, ..] or [0xfe, 0xff, ..]) return ("utf16", "");
+        try { return b is [0xef, 0xbb, 0xbf, ..] ? ("bom", Streng.GetString(b, 3, b.Length - 3)) : ("utf8", Streng.GetString(b)); }
+        catch (DecoderFallbackException) { return ("ansi", string.Concat(b.Select(x => x is >= 0x80 and < 0xa0 ? Oben[x - 0x80] : (char)x))); }
+    }
+
+    public static byte[] Schreib(byte[] alt, List<string> zeilen, string p)
+    {
+        var (art, text) = Lies(alt);
+        if (art == "utf16") throw Utf16(p);
+        var crlf = text.Split("\r\n").Length - 1;
+        var neu = string.Concat(zeilen.Select(z => z + (crlf * 2 > text.Count(c => c == '\n') ? "\r\n" : "\n")));
+        if (art != "ansi") return [.. art == "bom" ? new byte[] { 0xef, 0xbb, 0xbf } : [], .. Encoding.UTF8.GetBytes(neu)];
+        var b = new List<byte>();
+        foreach (var r in neu.EnumerateRunes())
+        {
+            var oben = r.IsBmp ? Oben.IndexOf((char)r.Value) : -1;
+            if (oben < 0 && r.Value is >= 0x80 and < 0xa0 or > 0xff) throw new Ende(1, $"Fehler: Die Datei ist in Windows-1252 gespeichert, „{r}“ passt nicht hinein. Speichere sie als UTF-8: {p}");
+            b.Add((byte)(oben < 0 ? r.Value : 0x80 + oben));
+        }
+        return [.. b];
+    }
+    public static Ende Utf16(string p) => new(1, $"Fehler: Die Datei ist in UTF-16 gespeichert. Speichere sie als UTF-8: {p}");
+}
+
 public sealed class Befehl(string name, string hilfe, Action<Lauf>? tun)
 {
     public string Name => name;
@@ -73,6 +106,8 @@ public sealed class Lauf(Stream aus, Stream fehler)
     public Func<string, string> Pfad = p => p;
     /// <summary>Wird vor jeder größeren Arbeit mit der Menge in Zeichen gerufen. Wer das Programm einbettet, kann hier abbrechen.</summary>
     public Action<double> Menge = _ => { };
+    /// <summary>Selbst geschriebene Zahlen wie 1.125. Der Punkt ist dort sicher ein Komma.</summary>
+    public HashSet<string> Eigene = new(StringComparer.Ordinal);
 
     static double Gross(List<string> l) => l.Sum(z => z.Length + 16.0);
     string Ort(string p) => Grenze.Leer(p) ? throw new ArgumentException("leer") : Pfad(p);
@@ -115,7 +150,11 @@ public sealed class Lauf(Stream aus, Stream fehler)
     public double Zahl(string name)
     {
         Menge(Gross(Liste(name)));
-        var t = string.Join(", ", Liste(name));
+        return AlsZahl(string.Join(", ", Liste(name)));
+    }
+    double AlsZahl(string t)
+    {
+        if (Zahlen.Unklar(t) && !Eigene.Contains(t)) throw new Ende(1, $"Fehler: {Zahlen.Frage(t)}");
         return Zahlen.Lies(t) ?? throw new Ende(1, $"Fehler: „{t}“ ist keine Zahl.");
     }
     public double Anzahl(string name) => Liste(name).Count;
@@ -126,7 +165,12 @@ public sealed class Lauf(Stream aus, Stream fehler)
     }
 
     public void Setze(string ziel, string vorlage) => werte[ziel] = [Text(vorlage)];
-    public void Rechne(string ziel, double wert) => werte[ziel] = [Zahlen.Form(wert)];
+    public void Rechne(string ziel, double wert)
+    {
+        var t = Zahlen.Form(wert);
+        Eigene.Add(t);
+        werte[ziel] = [t];
+    }
 
     public void Lies(string ziel, string datei, bool fehltOk)
     {
@@ -145,8 +189,8 @@ public sealed class Lauf(Stream aus, Stream fehler)
             return;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { throw new Ende(1, $"Fehler: Die Datei lässt sich nicht lesen: {p}"); }
-        var t = Encoding.UTF8.GetString(b);
-        if (t.StartsWith('\ufeff')) t = t[1..];
+        var (art, t) = Textform.Lies(b);
+        if (art == "utf16") throw Textform.Utf16(p);
         if (t.Length == 0) { werte[ziel] = []; return; }
         if (t.EndsWith('\n')) t = t[..^1];
         werte[ziel] = [.. t.Split('\n').Select(z => z.EndsWith('\r') ? z[..^1] : z)];
@@ -160,8 +204,9 @@ public sealed class Lauf(Stream aus, Stream fehler)
         {
             var ziel = Ort(p);
             var neu = Ort(p + ".neu");
-            Menge(Gross(Liste(quelle)));
-            File.WriteAllBytes(neu, Encoding.UTF8.GetBytes(string.Concat(Liste(quelle).Select(z => z + "\n"))));
+            var da = new FileInfo(ziel);
+            Menge(Gross(Liste(quelle)) + (da.Exists ? da.Length * 4.0 : 0));
+            File.WriteAllBytes(neu, Textform.Schreib(da.Exists ? File.ReadAllBytes(ziel) : [], Liste(quelle), p));
             File.Move(neu, ziel, true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { throw new Ende(1, $"Fehler: Die Datei lässt sich nicht schreiben: {p}"); }
@@ -195,7 +240,7 @@ public sealed class Lauf(Stream aus, Stream fehler)
     {
         var neu = Liste(ziel).ToList();
         Menge(Gross(neu) * (2 + Math.Log2(neu.Count + 1)));
-        neu.Sort((a, b) => Zahlen.Vergleich(Zahlen.Klein(a), Zahlen.Klein(b)) is var v && v != 0 ? v : Zahlen.Vergleich(a, b));
+        neu.Sort((a, b) => Zahlen.Vergleich(Zahlen.Grund(a), Zahlen.Grund(b)) is var g && g != 0 ? g : Zahlen.Vergleich(Zahlen.Klein(a), Zahlen.Klein(b)) is var v && v != 0 ? v : Zahlen.Vergleich(a, b));
         if (rueckwaerts) neu.Reverse();
         werte[ziel] = neu;
     }
@@ -231,8 +276,9 @@ public sealed class Lauf(Stream aus, Stream fehler)
         if (wie == "gleich") return l == r;
         if (wie == "ungleich") return l != r;
         if (wie == "enthaelt") return Zahlen.Klein(l).Contains(Zahlen.Klein(r), StringComparison.Ordinal);
-        var a = Zahlen.Lies(l) ?? throw new Ende(1, $"Fehler: „{l}“ ist keine Zahl.");
-        var b = Zahlen.Lies(r) ?? throw new Ende(1, $"Fehler: „{r}“ ist keine Zahl.");
+        double a, b;
+        if (Zahlen.Datum(l) is { } x && Zahlen.Datum(r) is { } y) (a, b) = (x, y);
+        else (a, b) = (AlsZahl(l), AlsZahl(r));
         return wie == "groesser" ? a > b : a < b;
     }
 }
@@ -240,12 +286,40 @@ public sealed class Lauf(Stream aus, Stream fehler)
 /// <summary>Zahlen und Text so, dass alle Sprachen dasselbe ausgeben: höchstens sechs Nachkommastellen, kaufmännisch gerundet.</summary>
 public static class Zahlen
 {
+    static string OhneVorzeichen(string t) => t.Length > 0 && t[0] is '+' or '-' ? t[1..] : t;
+    static bool Ziffern(string t, int von, int bis) => t.Length >= von && t.Length <= bis && t.All(char.IsAsciiDigit);
+
+    /// <summary>Tausend oder eins? „1.000“ und „12.500“ können beides heißen, „0.125“ und „1.5“ nicht.</summary>
+    public static bool Unklar(string t) => OhneVorzeichen(t).Split('.') is [var a, var b] && Ziffern(a, 1, 3) && a[0] != '0' && Ziffern(b, 3, 3);
+    public static string Frage(string t) => $"„{t}“ ist nicht eindeutig. Schreib {t.Replace(".", "")} oder {t.Replace('.', ',')}.";
+
+    /// <summary>Liest 1234,5 und 1234.5, dazu 1.234,50 und 1.234.567 mit Tausenderpunkten.</summary>
     public static double? Lies(string t)
     {
+        var teile = OhneVorzeichen(t).Split(',');
+        var gruppen = teile[0].Split('.');
+        if (teile.Length <= 2 && gruppen.Length > (teile.Length == 2 ? 1 : 2) && Ziffern(gruppen[0], 1, 3) && gruppen[0][0] != '0' && gruppen[1..].All(g => Ziffern(g, 3, 3))) t = t.Replace(".", "");
         t = t.Replace(',', '.');
-        var k = t.Length > 0 && t[0] is '+' or '-' ? t[1..] : t;
+        var k = OhneVorzeichen(t);
         if (!k.Any(char.IsAsciiDigit) || k.Length > 30 || k.Any(c => !char.IsAsciiDigit(c) && c != '.') || k.Count(c => c == '.') > 1 || k.Split('.')[0].Length > 15) return null;
         return double.Parse(t, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>31.12.2026 oder 2026-12-31 als vergleichbare Zahl.</summary>
+    public static int? Datum(string t)
+    {
+        var s = t.Split('.');
+        if (s.Length != 3)
+        {
+            s = t.Split('-');
+            Array.Reverse(s);
+            if (s.Length != 3 || s[0].Length != 2 || s[1].Length != 2) return null;
+        }
+        if (!Ziffern(s[0], 1, 2) || !Ziffern(s[1], 1, 2) || !Ziffern(s[2], 4, 4)) return null;
+        var (tag, monat, jahr) = (int.Parse(s[0], CultureInfo.InvariantCulture), int.Parse(s[1], CultureInfo.InvariantCulture), int.Parse(s[2], CultureInfo.InvariantCulture));
+        var schalt = jahr % 4 == 0 && (jahr % 100 != 0 || jahr % 400 == 0);
+        var tage = monat == 2 ? (schalt ? 29 : 28) : monat is 4 or 6 or 9 or 11 ? 30 : 31;
+        return monat is >= 1 and <= 12 && tag >= 1 && tag <= tage ? jahr * 10000 + monat * 100 + tag : null;
     }
 
     public static string Form(double x)
@@ -271,11 +345,16 @@ public static class Zahlen
     {
         var p = 1.0;
         for (var i = 0; i < stellen && i < 6; i++) p *= 10;
-        var r = Math.Floor(Math.Abs(x) * p + 0.5) / p;
+        var y = Math.Abs(x) * p;
+        if (y < 1e12) y *= 1.000000000000001; // 1.005 * 100 ist am Rechner etwas weniger als 100.5
+        var r = Math.Floor(y + 0.5) / p;
         return x < 0 ? -r : r;
     }
 
     public static string Klein(string t) => string.Concat(t.Select(c => c is >= 'A' and <= 'Z' || (c is >= 'À' and <= 'Þ' && c != '×') ? (char)(c + 32) : c));
+    static readonly string[] Grundform = "ss a a a a a a ae c e e e e i i i i d n o o o o o ÷ o u u u u y th y".Split(' ');
+    /// <summary>Zum Sortieren wie im Wörterbuch: ä wie a, ß wie ss, é wie e.</summary>
+    public static string Grund(string t) => string.Concat(Klein(t).Select(c => c is >= 'ß' and <= 'ÿ' ? Grundform[c - 'ß'] : c.ToString()));
     public static int Vergleich(string a, string b)
     {
         var x = a.EnumerateRunes().ToArray();
@@ -426,7 +505,9 @@ public sealed class Programm(string version, Befehl wurzel)
             if (da.Count == 0 && t.Umgebung.Length > 0 && Umgebung(t.Umgebung) is { Length: > 0 } u) da = [u];
             if (da.Count == 0 && t.Vorgabe.Length > 0) da = [t.Vorgabe];
             if (da.Count == 0 && t.Pflicht) throw Falsch(kette, t.Typ == "geheim" ? $"Die Umgebungsvariable {t.Umgebung} fehlt." : $"Es fehlt: {t.Wo}");
-            lauf.Werte(t.Name, [.. da.Select(w => Pruefe(kette, t, w))]);
+            var gut = da.Select(w => Pruefe(kette, t, w)).ToList();
+            if (t.Typ is "ganz" or "zahl") lauf.Eigene.UnionWith(gut);
+            lauf.Werte(t.Name, gut);
         }
         kette[^1].Tun?.Invoke(lauf);
     }
@@ -435,6 +516,7 @@ public sealed class Programm(string version, Befehl wurzel)
     {
         if (t.Typ is "ganz" or "zahl")
         {
+            if (Zahlen.Unklar(wert)) throw Falsch(kette, $"{t.Wo}: {Zahlen.Frage(wert)}");
             var z = Zahlen.Lies(wert);
             if (z is null || (t.Typ == "ganz" && z != Math.Floor(z.Value))) throw Falsch(kette, $"{t.Wo}: „{wert}“ ist keine {(t.Typ == "ganz" ? "ganze " : "")}Zahl.");
             if (z < t.Min || z > t.Max) throw Falsch(kette, $"{t.Wo}: erlaubt ist {Bereich(t)}.");

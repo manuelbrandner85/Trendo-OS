@@ -1,7 +1,7 @@
 //! Laufzeit: liest den Aufruf, prüft alle Angaben, zeigt Hilfe und startet den Befehl.
 #![allow(dead_code)]
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{Error, ErrorKind, Write};
 use std::path::PathBuf;
 
@@ -89,9 +89,43 @@ impl Befehl {
 // Zahlen und Text so, dass alle Sprachen dasselbe ausgeben:
 // höchstens sechs Nachkommastellen, kaufmännisch gerundet.
 
+fn ohne_vorzeichen(t: &str) -> &str {
+    t.strip_prefix(['+', '-']).unwrap_or(t)
+}
+
+fn ziffern(t: &str, von: usize, bis: usize) -> bool {
+    (von..=bis).contains(&t.len()) && t.bytes().all(|c| c.is_ascii_digit())
+}
+
+/// Tausend oder eins? „1.000“ und „12.500“ können beides heißen, „0.125“ und „1.5“ nicht.
+fn unklar(t: &str) -> bool {
+    match ohne_vorzeichen(t).split_once('.') {
+        Some((a, b)) => ziffern(a, 1, 3) && !a.starts_with('0') && ziffern(b, 3, 3),
+        None => false,
+    }
+}
+
+fn frage(t: &str) -> String {
+    let (a, b) = (t.replace('.', ""), t.replace('.', ","));
+    format!("„{t}“ ist nicht eindeutig. Schreib {a} oder {b}.")
+}
+
+/// Liest 1234,5 und 1234.5, dazu 1.234,50 und 1.234.567 mit Tausenderpunkten.
 pub fn lies_zahl(t: &str) -> Option<f64> {
+    let s: Vec<&str> = ohne_vorzeichen(t).split(',').collect();
+    let g: Vec<&str> = s[0].split('.').collect();
+    let gruppen = s.len() <= 2
+        && g.len() > 3 - s.len()
+        && ziffern(g[0], 1, 3)
+        && !g[0].starts_with('0')
+        && g[1..].iter().all(|x| ziffern(x, 3, 3));
+    let t = if gruppen {
+        t.replace('.', "")
+    } else {
+        t.into()
+    };
     let t = t.replace(',', ".");
-    let k = t.strip_prefix(['+', '-']).unwrap_or(&t);
+    let k = ohne_vorzeichen(&t);
     let punkte = k.chars().filter(|c| *c == '.').count();
     if !k.chars().any(|c| c.is_ascii_digit())
         || k.len() > 30
@@ -102,6 +136,35 @@ pub fn lies_zahl(t: &str) -> Option<f64> {
         return None;
     }
     t.parse().ok()
+}
+
+/// 31.12.2026 oder 2026-12-31 als vergleichbare Zahl.
+fn datum(t: &str) -> Option<u32> {
+    let mut s: Vec<&str> = t.split('.').collect();
+    if s.len() != 3 {
+        s = t.split('-').rev().collect();
+        if s.len() != 3 || s[0].len() != 2 || s[1].len() != 2 {
+            return None;
+        }
+    }
+    if !ziffern(s[0], 1, 2) || !ziffern(s[1], 1, 2) || !ziffern(s[2], 4, 4) {
+        return None;
+    }
+    let tag: u32 = s[0].parse().ok()?;
+    let monat: u32 = s[1].parse().ok()?;
+    let jahr: u32 = s[2].parse().ok()?;
+    let reste = (jahr % 4, jahr % 100, jahr % 400);
+    let schalt = matches!(reste, (_, _, 0) | (0, 1.., _));
+    let tage = match monat {
+        2 if schalt => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        1..=12 => 31,
+        _ => 0,
+    };
+    (1..=tage)
+        .contains(&tag)
+        .then_some(jahr * 10000 + monat * 100 + tag)
 }
 
 pub fn form(x: f64) -> Ergebnis<String> {
@@ -160,7 +223,11 @@ pub fn rund(x: f64, stellen: f64) -> f64 {
             p *= 10.0;
         }
     }
-    let r = (x.abs() * p + 0.5).floor() / p;
+    let mut y = x.abs() * p;
+    if y < 1e12 {
+        y *= 1.000000000000001; // 1.005 * 100 ist am Rechner etwas weniger als 100.5
+    }
+    let r = (y + 0.5).floor() / p;
     if x < 0.0 {
         -r
     } else {
@@ -176,6 +243,77 @@ fn klein(t: &str) -> String {
             _ => c,
         })
         .collect()
+}
+
+/// Zum Sortieren wie im Wörterbuch: ä wie a, ß wie ss, é wie e.
+fn grund(t: &str) -> String {
+    let form = "ss a a a a a a ae c e e e e i i i i d n o o o o o ÷ o u u u u y th y";
+    let form: Vec<&str> = form.split(' ').collect();
+    let mut s = String::new();
+    for c in klein(t).chars() {
+        match c {
+            'ß'..='ÿ' => s += form[c as usize - 0xDF],
+            _ => s.push(c),
+        }
+    }
+    s
+}
+
+// Textdateien: UTF-8 oder, wenn das nicht passt, Windows-1252.
+// Beim Überschreiben bleiben Kodierung, BOM und Zeilenenden der alten Datei.
+
+const OBEN: &str = "€\u{81}‚ƒ„…†‡ˆ‰Š‹Œ\u{8d}Ž\u{8f}\u{90}‘’“”•–—˜™š›œ\u{9d}žŸ";
+const BOM: &[u8] = b"\xef\xbb\xbf";
+
+#[derive(PartialEq)]
+enum Art {
+    Utf8,
+    Bom,
+    Ansi,
+}
+
+fn lies_text(b: &[u8], p: &str) -> Ergebnis<(Art, String)> {
+    if b.starts_with(b"\xff\xfe") || b.starts_with(b"\xfe\xff") {
+        let s = "Fehler: Die Datei ist in UTF-16 gespeichert. Speichere sie als UTF-8";
+        return ende(1, format!("{s}: {p}"));
+    }
+    let (art, r) = match b.strip_prefix(BOM) {
+        Some(r) => (Art::Bom, r),
+        None => (Art::Utf8, b),
+    };
+    if let Ok(t) = std::str::from_utf8(r) {
+        return Ok((art, t.into()));
+    }
+    let oben: Vec<char> = OBEN.chars().collect();
+    let zeichen = b.iter().map(|x| match x {
+        0x80..=0x9f => oben[usize::from(*x) - 0x80],
+        _ => char::from(*x),
+    });
+    Ok((Art::Ansi, zeichen.collect()))
+}
+
+fn schreib_text(alt: &[u8], zeilen: &[String], p: &str) -> Ergebnis<Vec<u8>> {
+    let (art, text) = lies_text(alt, p)?;
+    let crlf = text.matches("\r\n").count() * 2 > text.matches('\n').count();
+    let zu = if crlf { "\r\n" } else { "\n" };
+    let neu: String = zeilen.iter().map(|z| format!("{z}{zu}")).collect();
+    if art != Art::Ansi {
+        let vorn = if art == Art::Bom { BOM } else { b"" };
+        return Ok([vorn, neu.as_bytes()].concat());
+    }
+    let mut b = Vec::new();
+    for c in neu.chars() {
+        match (OBEN.chars().position(|o| o == c), c as u32) {
+            (Some(i), _) => b.push(0x80 + i as u8),
+            (None, n @ (0..=0x7f | 0xa0..=0xff)) => b.push(n as u8),
+            _ => {
+                let s = "Fehler: Die Datei ist in Windows-1252 gespeichert";
+                let s = format!("{s}, „{c}“ passt nicht hinein. Speichere sie als UTF-8: {p}");
+                return ende(1, s);
+            }
+        }
+    }
+    Ok(b)
 }
 
 /// Der ähnlichste Name mit höchstens zwei Tippfehlern, sonst leer.
@@ -257,6 +395,8 @@ pub struct Lauf<'a> {
     aus: &'a mut dyn Write,
     fehler: &'a mut dyn Write,
     werte: HashMap<String, Vec<String>>,
+    /// Selbst geschriebene Zahlen wie 1.125. Der Punkt ist dort sicher ein Komma.
+    eigene: HashSet<String>,
 }
 
 impl Lauf<'_> {
@@ -311,7 +451,14 @@ impl Lauf<'_> {
     }
 
     pub fn zahl(&self, name: &str) -> Ergebnis<f64> {
-        als_zahl(&self.verbunden(name))
+        self.als_zahl(&self.verbunden(name))
+    }
+
+    fn als_zahl(&self, t: &str) -> Ergebnis<f64> {
+        if unklar(t) && !self.eigene.contains(t) {
+            return ende(1, format!("Fehler: {}", frage(t)));
+        }
+        lies_zahl(t).map_or_else(|| ende(1, format!("Fehler: „{t}“ ist keine Zahl.")), Ok)
     }
 
     pub fn anzahl(&self, name: &str) -> f64 {
@@ -329,7 +476,9 @@ impl Lauf<'_> {
     }
 
     pub fn rechne(&mut self, ziel: &str, wert: f64) -> Ergebnis<()> {
-        self.werte.insert(ziel.into(), vec![form(wert)?]);
+        let t = form(wert)?;
+        self.eigene.insert(t.clone());
+        self.werte.insert(ziel.into(), vec![t]);
         Ok(())
     }
 
@@ -345,8 +494,8 @@ impl Lauf<'_> {
             }
             Err(_) => return ende(1, format!("Fehler: Die Datei lässt sich nicht lesen: {p}")),
         };
-        let t = String::from_utf8_lossy(&b);
-        let t = t.strip_prefix('\u{feff}').unwrap_or(&t);
+        let (_, t) = lies_text(&b, &p)?;
+        let t = t.as_str();
         let mut l = Vec::new();
         if !t.is_empty() {
             for z in t.strip_suffix('\n').unwrap_or(t).split('\n') {
@@ -360,14 +509,16 @@ impl Lauf<'_> {
     /// Schreibt erst eine Zwischendatei, damit bei einem Fehler die alte Datei heil bleibt.
     pub fn schreibe(&mut self, quelle: &str, datei: &str) -> Ergebnis<()> {
         let p = self.text(datei);
-
-        let inhalt: String = self
-            .liste(quelle)
-            .iter()
-            .map(|z| z.clone() + "\n")
-            .collect();
-        let geschrieben = ort(&p).and_then(|ziel| {
-            let neu = ort(&format!("{p}.neu"))?;
+        let alt = ort(&p).and_then(|ziel| match ziel.is_file() {
+            true => std::fs::read(ziel),
+            false => Ok(Vec::new()),
+        });
+        let inhalt = match &alt {
+            Ok(b) => schreib_text(b, self.liste(quelle), &p)?,
+            Err(_) => Vec::new(),
+        };
+        let geschrieben = alt.and_then(|_| {
+            let (ziel, neu) = (ort(&p)?, ort(&format!("{p}.neu"))?);
             std::fs::write(&neu, inhalt)?;
             std::fs::rename(&neu, ziel)
         });
@@ -415,7 +566,7 @@ impl Lauf<'_> {
 
     pub fn sortiere(&mut self, ziel: &str, rueckwaerts: bool) {
         let l = self.liste(ziel);
-        l.sort_by_key(|z| (klein(z), z.clone()));
+        l.sort_by_cached_key(|z| (grund(z), klein(z), z.clone()));
         if rueckwaerts {
             l.reverse();
         }
@@ -453,14 +604,19 @@ impl Lauf<'_> {
             "gleich" => l == r,
             "ungleich" => l != r,
             "enthaelt" => klein(&l).contains(&klein(&r)),
-            "groesser" => als_zahl(&l)? > als_zahl(&r)?,
-            _ => als_zahl(&l)? < als_zahl(&r)?,
+            _ => {
+                let (a, b) = match (datum(&l), datum(&r)) {
+                    (Some(a), Some(b)) => (f64::from(a), f64::from(b)),
+                    _ => (self.als_zahl(&l)?, self.als_zahl(&r)?),
+                };
+                if wie == "groesser" {
+                    a > b
+                } else {
+                    a < b
+                }
+            }
         })
     }
-}
-
-fn als_zahl(t: &str) -> Ergebnis<f64> {
-    lies_zahl(t).map_or_else(|| ende(1, format!("Fehler: „{t}“ ist keine Zahl.")), Ok)
 }
 
 fn ist_option(a: &str) -> bool {
@@ -604,6 +760,9 @@ fn pruefe(kette: &[&Befehl], t: &Teil, wert: &str) -> Ergebnis<String> {
     match t.typ.as_str() {
         "ganz" | "zahl" => {
             let art = if t.typ == "ganz" { "ganze " } else { "" };
+            if unklar(wert) {
+                return falsch(kette, format!("{wo}: {}", frage(wert)));
+            }
             let z = match lies_zahl(wert) {
                 Some(z) if t.typ == "zahl" || z == z.floor() => z,
                 _ => return falsch(kette, format!("{wo}: „{wert}“ ist keine {art}Zahl.")),
@@ -777,7 +936,7 @@ impl Programm {
             gegeben.entry(t.name.clone()).or_default().push(w);
         }
 
-        let mut werte = HashMap::new();
+        let (mut werte, mut eigene) = (HashMap::new(), HashSet::new());
         for t in kette.iter().flat_map(|b| b.teile.iter()) {
             let mut da = gegeben.remove(&t.name).unwrap_or_default();
             if t.art == "zaehler" {
@@ -802,11 +961,19 @@ impl Programm {
                 for w in &mut da {
                     *w = pruefe(&kette, t, w)?;
                 }
+                if t.typ == "ganz" || t.typ == "zahl" {
+                    eigene.extend(da.iter().cloned());
+                }
             }
             werte.insert(t.name.clone(), da);
         }
         match b.tun {
-            Some(tun) => tun(&mut Lauf { aus, fehler, werte }),
+            Some(tun) => tun(&mut Lauf {
+                aus,
+                fehler,
+                werte,
+                eigene,
+            }),
             None => Ok(()),
         }
     }

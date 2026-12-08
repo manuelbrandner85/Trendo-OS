@@ -39,14 +39,53 @@ class Befehl:
 # Zahlen und Text so, dass alle Sprachen dasselbe ausgeben:
 # höchstens sechs Nachkommastellen, kaufmännisch gerundet.
 
+def ohne_vorzeichen(t):
+    return t[1:] if t[:1] in ("+", "-") else t
+
+
+def ziffern(t, von, bis):
+    return von <= len(t) <= bis and all(c in "0123456789" for c in t)
+
+
+def unklar(t):
+    """Tausend oder eins? „1.000“ und „12.500“ können beides heißen, „0.125“ und „1.5“ nicht."""
+    g = ohne_vorzeichen(t).split(".")
+    return len(g) == 2 and ziffern(g[0], 1, 3) and g[0][0] != "0" and ziffern(g[1], 3, 3)
+
+
+def frage(t):
+    return f"„{t}“ ist nicht eindeutig. Schreib {t.replace('.', '')} oder {t.replace('.', ',')}."
+
+
 def lies_zahl(t):
+    """Liest 1234,5 und 1234.5, dazu 1.234,50 und 1.234.567 mit Tausenderpunkten."""
+    s = ohne_vorzeichen(t).split(",")
+    g = s[0].split(".")
+    if (len(s) <= 2 and len(g) > (1 if len(s) == 2 else 2) and ziffern(g[0], 1, 3) and g[0][0] != "0"
+            and all(ziffern(x, 3, 3) for x in g[1:])):
+        t = t.replace(".", "")
     t = t.replace(",", ".")
-    k = t[1:] if t[:1] in ("+", "-") else t
+    k = ohne_vorzeichen(t)
     if not any(c in "0123456789" for c in k) or len(k) > 30 or any(c not in "0123456789." for c in k):
         return None
     if k.count(".") > 1 or len(k.split(".")[0]) > 15:
         return None
     return float(t)
+
+
+def datum(t):
+    """31.12.2026 oder 2026-12-31 als vergleichbare Zahl."""
+    s = t.split(".")
+    if len(s) != 3:
+        s = t.split("-")[::-1]
+        if len(s) != 3 or len(s[0]) != 2 or len(s[1]) != 2:
+            return None
+    if not (ziffern(s[0], 1, 2) and ziffern(s[1], 1, 2) and ziffern(s[2], 4, 4)):
+        return None
+    tag, monat, jahr = int(s[0]), int(s[1]), int(s[2])
+    schalt = jahr % 4 == 0 and (jahr % 100 != 0 or jahr % 400 == 0)
+    tage = (29 if schalt else 28) if monat == 2 else 30 if monat in (4, 6, 9, 11) else 31
+    return jahr * 10000 + monat * 100 + tag if 1 <= monat <= 12 and 1 <= tag <= tage else None
 
 
 def form(x):
@@ -89,12 +128,62 @@ def rund(x, stellen):
     while i < stellen and i < 6:
         p *= 10
         i += 1
-    r = boden(abs(x) * p + 0.5) / p
+    y = abs(x) * p
+    if y < 1e12:
+        y *= 1.000000000000001  # 1.005 * 100 ist am Rechner etwas weniger als 100.5
+    r = boden(y + 0.5) / p
     return -r if x < 0 else r
 
 
 def klein(t):
     return "".join(chr(ord(c) + 32) if "A" <= c <= "Z" or ("À" <= c <= "Þ" and c != "×") else c for c in t)
+
+
+GRUNDFORM = "ss a a a a a a ae c e e e e i i i i d n o o o o o ÷ o u u u u y th y".split(" ")
+
+
+def grund(t):
+    """Zum Sortieren wie im Wörterbuch: ä wie a, ß wie ss, é wie e."""
+    return "".join(GRUNDFORM[ord(c) - 0xDF] if "ß" <= c <= "ÿ" else c for c in klein(t))
+
+
+# Textdateien: UTF-8 oder, wenn das nicht passt, Windows-1252.
+# Beim Überschreiben bleiben Kodierung, BOM und Zeilenenden der alten Datei.
+
+OBEN = "€\x81‚ƒ„…†‡ˆ‰Š‹Œ\x8dŽ\x8f\x90‘’“”•–—˜™š›œ\x9džŸ"
+
+
+def lies_text(b):
+    """Art (utf8, bom, ansi oder utf16) und Text. UTF-16 wird nicht gelesen."""
+    if b[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return "utf16", ""
+    bom = b[:3] == b"\xef\xbb\xbf"
+    try:
+        return ("bom", b[3:].decode("utf-8")) if bom else ("utf8", b.decode("utf-8"))
+    except UnicodeDecodeError:
+        return "ansi", "".join(OBEN[x - 0x80] if 0x80 <= x < 0xA0 else chr(x) for x in b)
+
+
+def utf16(p):
+    return Ende(1, f"Fehler: Die Datei ist in UTF-16 gespeichert. Speichere sie als UTF-8: {p}")
+
+
+def schreib_text(alt, zeilen, p):
+    art, text = lies_text(alt)
+    if art == "utf16":
+        raise utf16(p)
+    ende = "\r\n" if text.count("\r\n") * 2 > text.count("\n") else "\n"
+    neu = "".join(z + ende for z in zeilen)
+    if art != "ansi":
+        return (b"\xef\xbb\xbf" if art == "bom" else b"") + neu.encode("utf-8", "replace")
+    b = bytearray()
+    for c in neu:
+        oben = OBEN.find(c)
+        if oben < 0 and (0x80 <= ord(c) < 0xA0 or ord(c) > 0xFF):
+            raise Ende(1, f"Fehler: Die Datei ist in Windows-1252 gespeichert, „{c}“ passt nicht hinein. "
+                          f"Speichere sie als UTF-8: {p}")
+        b.append(ord(c) if oben < 0 else 0x80 + oben)
+    return bytes(b)
 
 
 def vorschlag(wort, namen):
@@ -150,6 +239,7 @@ class Lauf:
 
     def __init__(self, aus, fehler):
         self.aus, self.fehler, self.werte = aus, fehler, {}
+        self.eigene = set()  # selbst geschriebene Zahlen wie 1.125: Der Punkt ist dort sicher ein Komma
 
     def liste(self, name):
         return self.werte.setdefault(name, [])
@@ -189,7 +279,11 @@ class Lauf:
         raise Ende(code, t)
 
     def zahl(self, name):
-        t = ", ".join(self.liste(name))
+        return self.als_zahl(", ".join(self.liste(name)))
+
+    def als_zahl(self, t):
+        if unklar(t) and t not in self.eigene:
+            raise Ende(1, f"Fehler: {frage(t)}")
         z = lies_zahl(t)
         if z is None:
             raise Ende(1, f"Fehler: „{t}“ ist keine Zahl.")
@@ -205,21 +299,23 @@ class Lauf:
         self.werte[ziel] = [self.text(vorlage)]
 
     def rechne(self, ziel, wert):
-        self.werte[ziel] = [form(wert)]
+        t = form(wert)
+        self.eigene.add(t)
+        self.werte[ziel] = [t]
 
     def lies(self, ziel, datei, fehlt_ok):
         p = self.text(datei)
         try:
             with open(ort(p), "rb") as f:
-                t = f.read().decode("utf-8", "replace")
+                art, t = lies_text(f.read())
         except FileNotFoundError:
             if not fehlt_ok:
                 raise Ende(1, f"Fehler: Die Datei gibt es nicht: {p}") from None
-            t = ""
+            art, t = "utf8", ""
         except (OSError, ValueError):
             raise Ende(1, f"Fehler: Die Datei lässt sich nicht lesen: {p}") from None
-        if t.startswith("\ufeff"):
-            t = t[1:]
+        if art == "utf16":
+            raise utf16(p)
         if not t:
             self.werte[ziel] = []
             return
@@ -232,8 +328,13 @@ class Lauf:
         p = self.text(datei)
         try:
             ziel, neu = ort(p), ort(p + ".neu")
+            alt = b""
+            if os.path.isfile(ziel):
+                with open(ziel, "rb") as f:
+                    alt = f.read()
+            inhalt = schreib_text(alt, self.liste(quelle), p)
             with open(neu, "wb") as f:
-                f.write("".join(z + "\n" for z in self.liste(quelle)).encode("utf-8", "replace"))
+                f.write(inhalt)
             os.replace(neu, ziel)
         except (OSError, ValueError):
             raise Ende(1, f"Fehler: Die Datei lässt sich nicht schreiben: {p}") from None
@@ -258,7 +359,7 @@ class Lauf:
             self.werte[ziel] = [z.replace(a, b) for z in self.liste(ziel)]
 
     def sortiere(self, ziel, rueckwaerts):
-        neu = sorted(self.liste(ziel), key=lambda z: (klein(z), z))
+        neu = sorted(self.liste(ziel), key=lambda z: (grund(z), klein(z), z))
         self.werte[ziel] = neu[::-1] if rueckwaerts else neu
 
     def kuerze(self, ziel, anzahl):
@@ -286,11 +387,9 @@ class Lauf:
             return links != rechts
         if wie == "enthaelt":
             return klein(rechts) in klein(links)
-        a, b = lies_zahl(links), lies_zahl(rechts)
-        if a is None:
-            raise Ende(1, f"Fehler: „{links}“ ist keine Zahl.")
-        if b is None:
-            raise Ende(1, f"Fehler: „{rechts}“ ist keine Zahl.")
+        a, b = datum(links), datum(rechts)
+        if a is None or b is None:
+            a, b = self.als_zahl(links), self.als_zahl(rechts)
         return a > b if wie == "groesser" else a < b
 
 
@@ -366,6 +465,8 @@ def hilfe(kette):
 
 def pruefe(kette, t, wert):
     if t.typ in ("ganz", "zahl"):
+        if unklar(wert):
+            raise falsch(kette, f"{t.wo}: {frage(wert)}")
         z = lies_zahl(wert)
         if z is None or (t.typ == "ganz" and z != math.floor(z)):
             raise falsch(kette, f"{t.wo}: „{wert}“ ist keine {'ganze ' if t.typ == 'ganz' else ''}Zahl.")
@@ -487,5 +588,7 @@ class Programm:
             if not da and t.pflicht:
                 raise falsch(kette, f"Die Umgebungsvariable {t.umgebung} fehlt." if t.typ == "geheim" else f"Es fehlt: {t.wo}")
             lauf.werte[t.name] = [pruefe(kette, t, w) for w in da]
+            if t.typ in ("ganz", "zahl"):
+                lauf.eigene.update(lauf.werte[t.name])
         if kette[-1].tun:
             kette[-1].tun(lauf)
