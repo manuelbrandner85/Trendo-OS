@@ -88,6 +88,7 @@ public partial class MainWindow
         ["STUDIO-WOODWORK-01"] = ["Bau ein Regal, 80 cm breit, 180 cm hoch, 30 cm tief, mit 4 Böden", "Plan einen Tisch aus Buche, 140 × 80 cm, 75 cm hoch", "Füg einen Kasten 60 × 40 × 35 cm hinzu"], // T-0823b
         ["STUDIO-GARDEN-01"] = ["Leg ein Beet mit Möhren und Zwiebeln an", "Leg ein Hochbeet 1 × 2 m mit Kopfsalat und Radieschen an", "Leg ein Tomatenbeet 1,2 × 4 m an"], // T-0823c
         ["STUDIO-RENOVATE-01"] = ["Leg ein Wohnzimmer 5 × 4 m an, streichen und Boden verlegen", "Leg ein Bad 2,6 × 2 m mit Fliesen an", "Leg ein Schlafzimmer 4 × 3,5 m an, tapezieren"], // T-0823c
+        ["STUDIO-PIXELGAME-01"] = ["Wenn der Spieler die Münze berührt, gibt es 50 Punkte", "Nach 60 Sekunden ist das Spiel verloren", "Bei 300 Punkten ist das Spiel gewonnen"], // T-0824a
     };
 
     /// <summary>Chips für ein Studio (leer = keine Vorschläge hinterlegt).</summary>

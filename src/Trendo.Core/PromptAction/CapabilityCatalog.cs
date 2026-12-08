@@ -134,6 +134,7 @@ public static class CapabilityCatalog
         P("STUDIO-WOODWORK-01", "Werkstatt & Holzbau", "Technik & Fachgebiete", "Holz, Saege, Verbinden", "Stückliste für ein Möbel", "Art, Breite, Höhe, Tiefe", "Stückliste (CSV)", "Keine Statik und keine Preise. Zuschnittplan, Bohrmaße, PDF und DXF im Studio."), // T-0823b
         P("STUDIO-GARDEN-01", "Garten planen", "Technik & Fachgebiete", "Garten, GartenKatalog (USDA HGB 202), Ics, BizPdf", "Pflanzen für ein Beet berechnen", "Pflanze, Breite, Länge", "Anzahl mit Abständen und Quelle (Markdown)", "Nur die Rechnung für ein Beet. Plan, Fruchtfolge, Aufgaben und Mengen im Studio; Richtwerte, die Samentüte geht vor."), // T-0823c
         P("STUDIO-RENOVATE-01", "Renovieren & Material", "Technik & Fachgebiete", "Renovieren, FloorPlan, BizPdf", "Wandfarbe für einen Raum berechnen", "Länge, Breite, Höhe", "Bedarf mit Rechenweg und ganzen Eimern (Markdown)", "Überschlag ohne Öffnungen. Tapete, Fliesen, Boden, Kosten und Ablauf im Studio; es wird nichts bestellt, Preise trägt die Person ein."), // T-0823c
+        P("STUDIO-PIXELGAME-01", "Pixel-Spiele", "3D & Spiele", "PixelSpiel, PixelLauf, PixelExport", "Fertiges Pixel-Spiel aus einer Vorlage", "Vorlage, Titel", "Spiel (HTML)", "Veröffentlicht nichts. Zeichnen, Karten, Regeln, Godot-Projekt und Bilderbogen im Studio."), // T-0824a
     ];
 
     private static StudioProfile P(string id, string title, string area, string existing, string action, string inputs, string outputs, string blocker) =>

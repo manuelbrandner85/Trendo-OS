@@ -162,6 +162,9 @@ PROMPTS = {
     # T-0823c (Haus)
     'STUDIO-GARDEN-01': 'close view of rows of young green lettuce and leafy beet plants growing in dark soil inside a raised wooden garden bed outdoors at sunrise, one terracotta pot on the wooden edge, realistic, no tools, no fruit, no people',
     'STUDIO-RENOVATE-01': 'an open metal paint can with warm white wall paint and a wide flat paint brush resting across the rim, behind it neatly stacked square ceramic tiles and oak laminate floor planks, wooden floor of an empty room, window light, realistic, no text, no labels, no people',
+    # T-0824a (Spiele)
+    'STUDIO-PIXELGAME-01': 'a small handmade figure built from square colored wooden cubes like a pixel art adventurer, standing firmly on a dark walnut desk next to a simple unbranded black game controller and a tray of colored wooden cubes, warm lamp light, no text, no logos, no people',
+    'STUDIO-MODS-01': 'a simple unpainted wooden toy race car standing on its four wheels on a dark walnut workbench, beside it a shallow felt lined tray with neatly sorted spare wheels, a blue wooden roof part and a red wooden spoiler lying flat, small brass screwdriver lying on the bench, warm workshop lamp light, plain surfaces, no text, no labels, no logos, no bottles, no people',
 }
 
 def req(path, data=None, timeout=30):

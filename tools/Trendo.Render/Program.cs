@@ -1306,6 +1306,11 @@ else if (shot == "seite")
         if (win.ProgramActive(Trendo.App.MainWindow.HolzKey) is { } hbDoc) { win.HbSetMode(hbDoc, technik); win.Show(Trendo.App.MainWindow.HolzKey); }
         if (win.ProgramActive(Trendo.App.MainWindow.McuKey) is { } mcDoc) { if (technik == 8) { var sp = new Trendo.Core.Technik.Mcu.McuProjekt(); Trendo.Core.Technik.Mcu.Mcu.Hinzu(sp, "servo"); Trendo.Core.Technik.Mcu.Mcu.Hinzu(sp, "led-dimmbar").Pins["Signal"] = "D9"; foreach (var (k, v) in Trendo.Core.Technik.Mcu.Mcu.Json(sp)) mcDoc.Data[k] = v?.DeepClone(); } if (technik == 9) win.McPinKlick(mcDoc, Trendo.App.MainWindow.McProjekt(mcDoc).Teile[1].Pins.Values.First()); win.McSetMode(mcDoc, technik >= 8 ? 0 : technik); win.Show(Trendo.App.MainWindow.McuKey); }
     }
+    if (int.TryParse(Environment.GetEnvironmentVariable("TRENDO_PIXEL_ANSICHT"), out var pixel) && win.ProgramActive(Trendo.App.MainWindow.PixelKey) is { } pgDoc) // T-0824a: Ansicht 0 … 4 von Pixel-Spiele
+    {
+        if (pixel == 4) win.PgSpielen(pgDoc); else win.PgS(pgDoc).Modus = pixel; win.PgS(pgDoc).Kollision = Environment.GetEnvironmentVariable("TRENDO_PIXEL_KOLLISION") == "1"; win.Show(Trendo.App.MainWindow.PixelKey);
+        if (pixel == 4) win.PgS(pgDoc).Lauf!.Value.Flaeche.Schritte(150, 2);
+    }
     if (Environment.GetEnvironmentVariable("TRENDO_GT_DEMO") is { Length: > 0 } gtDemo) // T-0821b: Geräte & Verbindung – Vorschau-Karten und Ansichten zeigen (nichts wird ausgeführt)
     {
         static Task<Trendo.Core.Sys.Geraete.SysErgebnis> NurZeigen() => Task.FromResult(new Trendo.Core.Sys.Geraete.SysErgebnis(false, "Nur Vorschau."));

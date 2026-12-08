@@ -1739,6 +1739,20 @@ public static class StudioKnowledgeBase
             ["Überschlag, das Merkblatt des Produkts geht vor", "Keine Marktpreise, es wird nichts bestellt", "Strom, Gas, Heizung und tragende Teile in Fachhände", "Verlegeplan nur für rechteckige Räume, diagonal nur Überschlag"],
             ["SPEC-01", "STUDIO-GARDEN-01"],
             true),
+        ["STUDIO-PIXELGAME-01"] = new("STUDIO-PIXELGAME-01", // T-0824a
+            "Kleine Pixel-Spiele wie in GB Studio und PICO-8, aber ohne Code: Bilder zeichnen mit Ebenen, Einzelbildern, Spiegeln und Zwiebelhaut, Kachelkarten mit Kollision und Figuren, Regeln aus Wenn und Dann, sofort spielen mit Tastatur oder Controller, prüfen, ob das Spiel schaffbar ist. Vorlagen Jump ’n’ Run, Abenteuer von oben und Weltraum. Für 3D- und Engine-Spiele ist „Spiele bauen“ da.",
+            [
+                T("regel", "Regel anlegen", "Die KI fügt eine Wenn-Dann-Regel hinzu", "Füg eine Regel hinzu: ", ["regel", "wenn", "dann", "punkte", "gewonnen", "verloren"], "Wenn und Dann"),
+                T("pixelspiel", "Fertiges Spiel", "Vorlage als spielbare HTML-Datei", "Mach ein Pixel-Spiel: ", ["pixelspiel", "jump", "abenteuer", "weltraum", "retro"]),
+            ],
+            [],
+            ["Bild oder Bilderbogen (PNG)", "Karte aus Tiled (TMX, TMJ)"],
+            ["Spiel (eine HTML-Datei)", "Godot-Projekt (ZIP)", "Bilderbogen (PNG und JSON)"],
+            [".tdoc", ".html", ".zip", ".png", ".json"],
+            ["Vorlage wählen → spielen → Figuren zeichnen → Karte malen → Regeln anpassen → Ist es schaffbar? → als HTML oder Godot-Projekt weitergeben"],
+            ["Nur eigene oder frei lizenzierte Bilder, Herkunft steht in jedem Export", "Gleiche Tasten ergeben immer denselben Verlauf", "Im Studio und in Godot ohne Ton"],
+            ["CORE-06"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

@@ -1,0 +1,88 @@
+# T-0824a Pixel-Spiele: gezielter Kernlauf mit Node, echtem Edge (ohne Fenster) und echtem Godot 4.7.1 (sichtbares Fenster, eigener Prozess)
+2026-12-08
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "alles-oben") [469 ms]
+ alles-oben/zufall1: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 143 Punkte
+ alles-oben/zufall2: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: verloren, 31 Punkte
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "weltraum") [8 s]
+ weltraum/sieg: 7637 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: Ziel, 4170 Punkte
+ weltraum/niederlage: 2085 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: verloren, 0 Punkte
+ weltraum/zufall1: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 0 Punkte
+ weltraum/zufall2: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 80 Punkte
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "abenteuer") [1 s]
+ abenteuer/sieg: 1953 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: Ziel, 800 Punkte
+ abenteuer/niederlage: 3568 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: verloren, 0 Punkte
+ abenteuer/zufall1: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 0 Punkte
+ abenteuer/zufall2: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 30 Punkte
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "alles") [213 ms]
+ alles/zufall1: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: verloren, 67 Punkte
+ alles/zufall2: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 174 Punkte
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "huepfen") [1 s]
+ huepfen/sieg: 2067 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: Ziel, 690 Punkte
+ huepfen/niederlage: 389 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: verloren, 30 Punkte
+ huepfen/zufall1: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 50 Punkte
+ huepfen/zufall2: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 50 Punkte
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_Schritt_fuer_Schritt_wie_das_Studio(id: "alles-weltraum") [203 ms]
+ alles-weltraum/zufall1: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 129 Punkte
+ alles-weltraum/zufall2: 2700 Schritte und letztes Bild gleich (Node, Code aus der HTML-Datei), Ende: läuft, 151 Punkte
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Loeschen_und_Groesse_lassen_das_Spiel_gueltig [28 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Tiled_liest_gepackte_Daten_und_lehnt_Packbomben_ab(art: "", attr: "") [24 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Tiled_liest_gepackte_Daten_und_lehnt_Packbomben_ab(art: "zlib", attr: " compression=\"zlib\"") [95 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Tiled_liest_gepackte_Daten_und_lehnt_Packbomben_ab(art: "gzip", attr: " compression=\"gzip\"") [164 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Jede_Vorlage_kann_verloren_werden(id: "weltraum") [54 ms]
+ weltraum: verloren nach 34 s
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Jede_Vorlage_kann_verloren_werden(id: "huepfen") [18 ms]
+ huepfen: verloren nach 6 s
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Jede_Vorlage_kann_verloren_werden(id: "abenteuer") [33 ms]
+ abenteuer: verloren nach 59 s
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Godot_Dateien_und_Bilderbogen_sind_vollstaendig_und_immer_gleich [73 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Jede_Vorlage_wird_bis_zum_Ziel_gespielt(id: "weltraum", level: 2) [4 s]
+ weltraum: Ziel nach 127 s, 4170 Punkte, 7 Leben
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Jede_Vorlage_wird_bis_zum_Ziel_gespielt(id: "huepfen", level: 2) [663 ms]
+ huepfen: Ziel nach 34 s, 690 Punkte, 4 Leben
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Jede_Vorlage_wird_bis_zum_Ziel_gespielt(id: "abenteuer", level: 2) [899 ms]
+ abenteuer: Ziel nach 32 s, 800 Punkte, 4 Leben
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Jede_Vorlage_wird_bis_zum_Ziel_gespielt(id: "leer", level: 1) [39 ms]
+ leer: Ziel nach 4 s, 0 Punkte, 3 Leben
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Draufspringen_besiegt_seitlich_beruehren_kostet_ein_Leben [1 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Einweg_Brett_traegt_von_oben_und_laesst_von_unten_durch [< 1 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Regeltext_ist_ein_Satz_und_jede_Vorlage_ist_fehlerfrei [8 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Regel_aus_Worten_kennt_Namen_und_lehnt_Unbekanntes_ab [5 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Riesige_und_kaputte_Png_werden_vor_dem_Entpacken_abgelehnt [< 1 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Tor_bleibt_ohne_Schluessel_zu_und_geht_mit_Schluessel_auf [< 1 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_ist_eine_Datei_ohne_Netz_und_Namen_brechen_nicht_aus [5 ms]
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Drehen_Ebenen_und_Einzelbilder_bleiben_zusammen [2 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Png_wird_zerlegt_und_die_Palette_waechst_bis_zur_Grenze [2 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Gleiche_Eingaben_ergeben_denselben_Verlauf_und_Kopien_laufen_gleich_weiter [6 ms]
+OpenGL API 3.3.0 NVIDIA 621.40 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.40 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.40 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.40 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.40 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.40 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Godot_Projekt_spielt_Schritt_fuer_Schritt_wie_das_Studio [15 s]
+ huepfen/sieg: 2067 Schritte gleich (Godot), abweichende Bildpunkte im letzten Bild: 0
+ abenteuer/sieg: 1953 Schritte gleich (Godot), abweichende Bildpunkte im letzten Bild: 0
+ weltraum/sieg: 7637 Schritte gleich (Godot), abweichende Bildpunkte im letzten Bild: 0
+ alles/zufall1: 2700 Schritte gleich (Godot), abweichende Bildpunkte im letzten Bild: 0
+ alles-oben/zufall1: 2700 Schritte gleich (Godot), abweichende Bildpunkte im letzten Bild: 0
+ alles-weltraum/zufall1: 2700 Schritte gleich (Godot), abweichende Bildpunkte im letzten Bild: 0
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Werkzeuge_malen_genau_die_erwarteten_Punkte [3 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Adapter_spiel [210 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Tiled_Karte_kommt_als_neues_Level_dazu [7 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Html_Datei_spielt_im_echten_Browser_wie_das_Studio [11 s]
+ huepfen: 2067 Schritte und letztes Bild gleich (echter Browser, msedge.exe)
+ abenteuer: 1953 Schritte und letztes Bild gleich (echter Browser, msedge.exe)
+ weltraum: 7637 Schritte und letztes Bild gleich (echter Browser, msedge.exe)
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Feindliche_Tiled_Dateien_aendern_nichts [9 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Tiled_Json_aus_Trendo_selbst_laesst_sich_lesen [2 ms]
+  Bestanden Trendo.Core.Tests.T0824aPixelTests.Kaputte_Spieldaten_werden_mit_klarem_Satz_abgelehnt [10 ms]
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 36
+     Bestanden: 36
+ Gesamtzeit: 47,1820 Sekunden
