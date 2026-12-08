@@ -201,6 +201,8 @@ public static class WebsitePreview
                         if (s.Ms > 0) await Task.Delay(s.Ms, tok);
                         break;
                     case "wait": await Task.Delay(s.Ms, tok); break;
+                    case "stop": host.Dispose(); break; // T-0825b: Server aus, die Seite muss aus ihrem Offline-Speicher laufen
+                    case "install": values.Add(InstallProblem(await cdp.Call("Page.getInstallabilityErrors", new { }, tok))); break;
                     case "eval": values.Add(await Eval(s.Arg)); break;
                     case "until": values.Add(await Until(s.Arg, s.Ms) ? "true" : "false"); break;
                     case "shot":
@@ -214,6 +216,9 @@ public static class WebsitePreview
         });
         return (true, Path.GetFileName(browser), values);
     }
+
+    /// <summary>T-0825b: was den Browser am Installieren der Web-App hindert, leer = nichts.</summary>
+    static string InstallProblem(JsonDocument e) => e.RootElement.TryGetProperty("result", out var r) && r.TryGetProperty("installabilityErrors", out var l) ? string.Join(", ", l.EnumerateArray().Select(x => x.GetProperty("errorId").GetString())) : "keine Auskunft";
 
     /// <summary>Chrome ohne Fenster starten, mit dem Debug-Kanal verbinden und <paramref name="work"/> ausführen. Danach endet Chrome samt Hilfsprozessen sicher.</summary>
     static async Task RunBrowserAsync(string browser, int width, int height, int seconds, CancellationToken ct, Action<JsonElement>? onEvent, Func<Cdp, CancellationToken, Task> work)

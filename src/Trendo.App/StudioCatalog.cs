@@ -158,6 +158,8 @@ public static class StudioCatalog
         ["STUDIO-ARCHTOUR-01"] = new("Architektur-Rundgang", "Durch den eigenen Grundriss gehen, mit echtem Sonnenstand.", "3D & Spiele"), // T-0824b
         ["STUDIO-GAMEAUDIO-01"] = new("Spiel-Sound & Musik", "Geräusche und Musik für Spiele machen.", "3D & Spiele"), // T-0824c
         ["STUDIO-BOARDGAME-01"] = new("Brettspiele entwerfen", "Eigene Brett- und Kartenspiele machen.", "3D & Spiele"), // T-0824c
+        ["STUDIO-ANDROID-01"] = new("Android-Apps", "Eigene Handy-Apps bauen und ausprobieren.", "Entwickeln"), // T-0825b
+        ["STUDIO-TVWATCH-01"] = new("TV- & Uhr-Apps", "Apps für Fernseher und Uhr bauen.", "Entwickeln"), // T-0825b
     };
 
     /// <summary>Studio-Liste mit den alltagsnahen Namen (gilt dann überall: Karten, Kacheln, Startmenü, Fenstertitel).</summary>

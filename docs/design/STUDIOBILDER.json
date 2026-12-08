@@ -1185,5 +1185,32 @@
     "erzeugt": "2026-12-08",
     "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
     "sha256": "7dec0318565f11a6adda237f182b9e294dfb91535a11752363f0da9e21b74e74"
+  },
+  "STUDIO-ANDROID-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-ANDROID-01.jpg",
+    "seed": 20261208,
+    "prompt": "a plain unbranded smartphone lying flat on a dark walnut desk with a blank softly glowing screen, beside it paper sketches of simple app screens with empty rectangles drawn in pencil and a pencil lying flat, warm lamp light, no text, no letters, no logos, no people, no hands, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "f5060a7a3ced18a9f1cb4918cb6808fe2728110b368b888e27a91f3f9c44e887"
+  },
+  "STUDIO-TVWATCH-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-TVWATCH-01.jpg",
+    "seed": 20261219,
+    "prompt": "photograph taken straight from above: a plain round wristwatch with a dark blank dial and a closed brown leather strap lying on its side next to a small black television remote control lying flat on a dark oak coffee table, a folded grey wool blanket at the edge, warm lamp light, no text, no letters, no logos, no people, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "84b2c69d3496a5e979d95428e90f84da14e7a9bce910d585bba97e16c0df6809"
+  },
+  "STUDIO-BROWSEREXT-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-BROWSEREXT-01.jpg",
+    "seed": 20261219,
+    "prompt": "top view of a plain wooden jigsaw puzzle lying flat and almost complete on a dark walnut desk with one empty gap, one single brass puzzle piece lying flat next to the gap, beside it the edge of a plain black computer keyboard without markings, warm golden lamp light, no text, no letters, no logos, no people, no hands, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-08",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "07e0ff7ce874e4eaa2c8f9a34dc4d1c571f92c312c04364049271d2585750379"
   }
 }

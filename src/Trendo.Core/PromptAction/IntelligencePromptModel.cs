@@ -70,6 +70,8 @@ public static class PromptActions
             new RundgangHtmlAdapter(), // T-0824b
             new SpielSchleifeAdapter(), // T-0824c
             new BrettWuerfelAdapter(), // T-0824c
+            new AndroidCheckAdapter(), // T-0825b
+            new TvSchriftAdapter(), // T-0825b
             ..SystemActions.Create()
         ];
 }

@@ -119,6 +119,8 @@ public partial class MainWindow
                 Grid { Name: "rg-work" } => "Ich-Ansicht mit Kollision und Türen, Grundrisskarte mit Kamerapunkten, Sonnenstand nach Ort und Zeit, Bild und Video aus Blender (wie Twinmotion und Enscape)", // T-0824b
                 StackPanel { Name: "sk-work" } => "Klang-Erzeuger, Ereignisse, Musikraster nach Spiellage und Mischpult (wie FMOD Studio)", // T-0824c
                 StackPanel { Name: "bg-work" } => "Spielplan in Millimetern, Kartenvorlage mit Tabelle, Testpartie, Simulation und Druckbogen (wie nanDECK)", // T-0824c
+                Grid { Name: "an-work" } => "Bildschirme in echten Gerätegrößen, Wenn-Dann-Regeln, Daten und bedienbare App (wie Android Studio und Kodular)", // T-0825b
+                Grid { Name: "tu-work" } => "Fernseher mit Steuerkreuz und Fokusweg, runde und eckige Uhr mit Krone, Wenn-Dann-Regeln (wie Compose for TV und Wear OS)", // T-0825b
                 _ => null,
             } is { } k) kinds.Add(k);
         var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))

@@ -1,0 +1,37 @@
+:root { color-scheme: light dark; --grund: HELL_GRUND; --flaeche: HELL_FLAECHE; --text: HELL_TEXT; --leise: HELL_LEISE; --rand: HELL_RAND; --akzent: HELL_AKZENT; --auf: HELL_AUF; }
+@media (prefers-color-scheme: dark) { :root { --grund: DUNKEL_GRUND; --flaeche: DUNKEL_FLAECHE; --text: DUNKEL_TEXT; --leise: DUNKEL_LEISE; --rand: DUNKEL_RAND; --akzent: DUNKEL_AKZENT; --auf: DUNKEL_AUF; } }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--grund); color: var(--text); font: 1rem/1.4 system-ui, sans-serif; overflow-wrap: anywhere; }
+main { max-width: 42rem; margin: auto; padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); outline: 0; }
+.reihe { display: flex; gap: .5rem; align-items: center; margin-bottom: .75rem; }
+.reihe > * { flex: 1; min-width: 0; }
+h1 { font-size: 1.625rem; line-height: 1.2; white-space: pre-wrap; }
+p, label { color: var(--leise); white-space: pre-wrap; }
+.gross { font-size: 3rem; font-weight: 600; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+button, input, .zeile { font: inherit; color: var(--text); background: var(--flaeche); border: 1px solid var(--rand); border-radius: .75rem; min-height: 3rem; padding: .5rem .75rem; width: 100%; }
+button { cursor: pointer; touch-action: manipulation; }
+button.haupt { background: var(--akzent); color: var(--auf); border-color: var(--akzent); font-weight: 600; }
+:is(button, input, .zeile):focus-visible { outline: 4px solid var(--text); outline-offset: 2px; }
+label > span { display: block; margin-bottom: .25rem; }
+.schalter { display: flex; align-items: center; gap: .75rem; min-height: 3rem; color: var(--text); }
+.schalter input { width: 1.5rem; min-height: 1.5rem; accent-color: var(--akzent); flex: none; }
+.schalter span { margin: 0; }
+progress { width: 100%; height: .75rem; accent-color: var(--akzent); }
+ul { list-style: none; padding: 0; }
+li { margin-bottom: .4rem; }
+.zeile { display: flex; flex-direction: column; justify-content: center; text-align: left; padding: .5rem 1rem; }
+.zwei { color: var(--leise); font-size: .875rem; }
+.fertig .eins { color: var(--leise); text-decoration: line-through; }
+img { display: block; width: 100%; height: auto; border-radius: .75rem; }
+.voll { max-width: none; padding: 0; }
+.voll .reihe { margin: 0; }
+.dia { padding: 0; border: 0; border-radius: 0; background: #000; }
+.voll img { height: 100vh; object-fit: contain; border-radius: 0; }
+.voll .dia:focus-visible { outline-offset: -4px; outline-color: #fff; }
+#meldung { position: fixed; inset: auto 1rem 1.5rem; margin: auto; width: fit-content; max-width: 36rem; background: var(--text); color: var(--grund); padding: .75rem 1rem; border-radius: .75rem; }
+/* Fernseher: alles wächst mit der Bildbreite, 5 % Rand für Geräte, die den Rand abschneiden. */
+.tv { font-size: calc(100vw / 60); }
+.tv body { font-size: 1.5rem; }
+.tv main:not(.voll) { max-width: none; padding: 1.6875rem 3rem; }
+.tv h1 { font-size: 2.4rem; } .tv .gross { font-size: 4.5rem; } .tv .zwei { font-size: 1.3rem; }
+.tv :is(button, input, .zeile):focus { outline: .3rem solid var(--text); outline-offset: .15rem; }

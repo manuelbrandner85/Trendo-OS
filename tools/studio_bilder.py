@@ -171,6 +171,10 @@ PROMPTS = {
     'STUDIO-ARCHTOUR-01': 'a bright modern living room seen from the open doorway at eye level, oak floor, linen sofa standing on the floor, large window with low evening sun casting long warm light across the floor, calm interior photograph, no text, no logos, no people',
     'STUDIO-GAMEAUDIO-01': 'a small wooden box of foley props with gravel, a leather boot standing flat on a wooden board and a pair of coconut halves lying on a dark desk, a studio microphone on a short desk stand pointing at them, a plain game controller lying beside, realistic, no text, no logos, no people',  # T-0824c
     'STUDIO-BOARDGAME-01': 'an original wooden board game with a simple winding path of plain round spaces lying flat on a dark oak table, four turned wooden pawns standing upright on the board, one plain die resting flat on the table well away from the board, a neat stack of blank cards lying beside the board, warm side light, realistic, no text, no logos, no people',  # T-0824c
+    # T-0825b (Geräte & Browser)
+    'STUDIO-ANDROID-01': 'a plain unbranded smartphone lying flat on a dark walnut desk with a blank softly glowing screen, beside it paper sketches of simple app screens with empty rectangles drawn in pencil and a pencil lying flat, warm lamp light, no text, no letters, no logos, no people, no hands',
+    'STUDIO-TVWATCH-01': 'photograph taken straight from above: a plain round wristwatch with a dark blank dial and a closed brown leather strap lying on its side next to a small black television remote control lying flat on a dark oak coffee table, a folded grey wool blanket at the edge, warm lamp light, no text, no letters, no logos, no people',
+    'STUDIO-BROWSEREXT-01': 'top view of a plain wooden jigsaw puzzle lying flat and almost complete on a dark walnut desk with one empty gap, one single brass puzzle piece lying flat next to the gap, beside it the edge of a plain black computer keyboard without markings, warm golden lamp light, no text, no letters, no logos, no people, no hands',
 }
 
 def req(path, data=None, timeout=30):

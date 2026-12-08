@@ -434,6 +434,12 @@ public static class StudioTeams
         T("STUDIO-BOARDGAME-01", "Spiele-Team", // T-0824c
             R("bg-autorin", "Spieleautorin", "schreibt Kartentexte und achtet auf klare Regeln", "eigene Ideen, keine bekannten Spiele, Vorhandenes bleibt", true),
             R("bg-testerin", "Testerin", "prüft Chancen, Spieldauer und Lücken im Regelheft", "nur Zahlen aus der Rechnung")),
+        T("STUDIO-ANDROID-01", "App-Team", // T-0825b
+            R("an-bau", "App-Entwicklerin", "fügt Knöpfe mit einer Folge hinzu", "ein Knopf je Auftrag, nur vorhandene Werte", true),
+            R("an-store", "Store-Berater", "erklärt Rechte, Version und Veröffentlichung", "veröffentlicht nichts selbst")),
+        T("STUDIO-TVWATCH-01", "TV- und Uhr-Team", // T-0825b
+            R("tu-bau", "Geräte-Entwickler", "fügt Knöpfe mit einer Folge hinzu", "ein Knopf je Auftrag, nur vorhandene Werte", true),
+            R("tu-bedienung", "Bedien-Prüferin", "achtet auf Steuerkreuz, Schrift und kurze Wege", "spricht nur über das, was in der App steht")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);
