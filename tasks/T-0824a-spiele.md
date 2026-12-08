@@ -6,8 +6,8 @@
 **Fertig, wenn:**
 - [x] Pixel-Spiele: malen, Karte, Regeln, drei Vorlagen, spielen, HTML, Godot, PNG und JSON, Import von PNG und Tiled
 - [x] jede Spielvorlage im Test bis zum Ziel und bis zur Niederlage gespielt, HTML und Godot gegen das Studio verglichen
-- [ ] Mods: eigenes Spiel wählen, ändern, vergleichen, ordnen, Pakete, feindliche Pakete abgelehnt, Testspiel, Export
-- [ ] KI-Fachaktion je Studio mit Echtlauf der lokalen KI
-- [ ] gezielte Tests grün (Zahlen im Bericht), kein Volltest
+- [x] Mods: eigenes Spiel wählen, ändern, vergleichen, ordnen, Pakete, feindliche Pakete abgelehnt, Testspiel, Export
+- [x] KI-Fachaktion je Studio mit Echtlauf der lokalen KI
+- [x] gezielte Tests grün (Zahlen im Bericht), kein Volltest
 **Nicht tun:** fremde Spiele verändern, Code in Mod-Paketen, hochladen oder veröffentlichen, Godot mitliefern, nach main mergen
 **Am Ende:** Branch pushen, Bericht `tasks/T-0824a-spiele.bericht.md`.

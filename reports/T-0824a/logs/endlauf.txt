@@ -1,0 +1,16 @@
+T-0824a Endlauf, 08.12.2026, gezielte Läufe, kein Volltest
+
+App (T0824aSpiele_Ui und alle Wächter: T0771, T0777Stille, T0800, T0801AltRest, T0808, T0813 bis T0816, T0822, RechteKern, Claude, NoFixedUser, Studio*, DeadButton, Density, ProgramHeadDesign, ProgramCatalog, PromptBar, UebersichtEinfach)
+  Total: 512, Errors: 0, Failed: 2, Skipped: 6, Time: 1376,273s
+  Rot 1: ProgramHeadDesign_Ui.One_gold_button_per_view (Mods: goldener Hauptschritt im leeren Dokument). Danach behoben.
+  Rot 2: ProgramCatalog_Ui, der Katalog kannte die neuen Programme noch nicht. Danach erzeugt.
+
+App nach der Korrektur (T0824aSpiele_Ui, DeadButtonTests, Density_Ui, ProgramHeadDesign_Ui, UebersichtEinfach_Ui)
+  Total: 149, Errors: 0, Failed: 0, Skipped: 1, Time: 317,687s
+
+Kern (T0824a, NoFixedUser, PromptAction, QA-015, T0771, T0777, ProgramCatalog, StudioKnowledge, StudioTeams, StudioProfil, Tiled, Mixamo, Game)
+  Gesamt: 434, Bestanden: 430, Fehler: 1, Übersprungen: 3
+  Rot: T-0771 N-b, gleicher Grund wie Rot 2 (Katalog noch nicht erzeugt).
+
+Pixel-Spiele mit echtem Edge und echtem Godot 4.7.1: 36 von 36, siehe pixel-vergleichslauf.txt
+Lokale KI qwen3:14b: 1 von 1 (beide Studios), siehe echtlauf-lokale-ki.md

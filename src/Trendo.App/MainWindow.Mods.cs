@@ -225,8 +225,8 @@ public partial class MainWindow
         Ribbon =
         [
             ("Mod", [
-                new ProgramCmd("mo-spielen", "Mit Mods spielen", MoSpielen, Primary: true, Tip: "Alle eingeschalteten Mods (F5)") { NoKi = true },
-                new ProgramCmd("mo-spiel-nehmen", "Dieses Spiel nehmen", MoSpielNehmen, Tip: "Das links gewählte eigene Spiel", Level: 1) { NoKi = true },
+                new ProgramCmd("mo-spiel-nehmen", "Dieses Spiel nehmen", MoSpielNehmen, Tip: "Das links gewählte eigene Spiel", Primary: true) { NoKi = true },
+                new ProgramCmd("mo-spielen", "Mit Mods spielen", MoSpielen, Tip: "Alle eingeschalteten Mods (F5)") { NoKi = true },
                 new ProgramCmd("mo-neu", "Neuer Mod", MoNeu) { NoKi = true },
                 new ProgramCmd("mo-schalten", "Ein- oder ausschalten", MoSchalten, Level: 1) { NoKi = true },
                 new ProgramCmd("mo-hoch", "Früher laden", d => MoSchieben(d, -1), Level: 1) { NoKi = true },
@@ -251,7 +251,7 @@ public partial class MainWindow
             new("zip", "Spiel mit Mods (ZIP)", ".zip", (d, f) => { var b = MoSpielZip(MoWerk(d)); return RzAtomic(f, t => File.WriteAllBytes(t, b)); }),
             new("html", "Pixel-Spiel mit Mods (HTML)", ".html", (d, f) => { var h = MoHtml(MoWerk(d)); return RzAtomic(f, t => File.WriteAllText(t, h, new System.Text.UTF8Encoding(false))); }),
         ],
-        SimpleExports = 2, SimplePrefer = ["mo-spielen", "mo-neu", "mo-kopie", "mo-holen"],
+        SimpleExports = 2, SimplePrefer = ["mo-spiel-nehmen", "mo-spielen", "mo-neu", "mo-kopie", "mo-holen"],
         KiActions = [MoKiWert], KiCheck = MoKiCheck, KiView = MoKiView, KiLocked = ["v", "spiel", "mods", "vorrang"],
         KiHint = "Mit „mod.wert“ änderst du GENAU EINEN Wert im gewählten Mod: ziel (Name aus „werte“ oder „figuren“) und zahl. Bei Figuren dazu feld=tempo oder feld=leben. Beispiel: ziel=Leben der Spielfigur, zahl=5. Das Originalspiel bleibt. „mod.wert“ ist der einzige Schritt.",
         Menus = d => [new("Spiel", [new("mo-key-spielen", "Mit Mods spielen", () => ProgramRun(ModsKey, () => MoSpielen(d)), "F5")])],
@@ -312,7 +312,7 @@ public partial class MainWindow
                 var s = l[v.Quelle].Laden(); var e = ModWerk.Inhalte(s.Art, s.Daten!); r.Children.Add(H(s.Name, Schrift.Zwischentitel)); r.Children.Add(P("Das kann ein Mod ändern:", Text));
                 foreach (var (id, name) in ModWerk.Arten) if (e.Count(x => x.Art == id) is > 0 and var n) r.Children.Add(P($"{n} × {name}" + (id == "wert" ? ": " + string.Join(", ", e.Where(x => x.Art == id).Select(x => x.Name)) : ""), Muted));
                 if (s.Art == "spiele") r.Children.Add(P("Regeln, Texte, Töne und Animationen bleiben bei Spielen aus „Spiele bauen“ wie im Original.", Muted));
-                var ja = MoKnopf("mo-nehmen", "Dieses Spiel nehmen", () => MoSpielNehmen(d)); ja.Classes.Add("accent"); r.Children.Add(new WrapPanel { Children = { ja } });
+                var ja = MoKnopf("mo-nehmen", "Dieses Spiel nehmen", () => MoSpielNehmen(d)); ja.Classes.Add("haupt"); r.Children.Add(new WrapPanel { Children = { ja } });
             }
             catch (Exception x) when (x is ArgumentException or InvalidDataException or IOException or InvalidOperationException or UnauthorizedAccessException) { r.Children.Add(P(x.Message, K4Warn)); }
         g.Children.Add(PgKarte(PgRollen(r), 2)); return g;
@@ -433,14 +433,14 @@ public partial class MainWindow
     {
         var v = MoS(d); var alt = w.ModOf(m.Id); var sp = new StackPanel { Name = "mo-wartet", Spacing = Raster.A8, Margin = new Thickness(Raster.A8) }; sp.Children.Add(H($"„{m.Name}“ gibt es hier schon", Schrift.Zwischentitel));
         sp.Children.Add(P($"Vorhanden ist Version {alt?.Version}, im Paket steckt Version {m.Version}. Beim Ersetzen geht deine Fassung aus der Liste. Strg+Z holt sie zurück.", Text));
-        var ja = MoKnopf("mo-ersetzen", "Durch das Paket ersetzen", () => MoErsetzen(d)); ja.Classes.Add("accent"); sp.Children.Add(new WrapPanel { Children = { ja, MoKnopf("mo-behalten", "Vorhandenen behalten", () => v.Wartet = null) } }); return PgKarte(sp, 0);
+        var ja = MoKnopf("mo-ersetzen", "Durch das Paket ersetzen", () => MoErsetzen(d)); ja.Classes.Add("haupt"); sp.Children.Add(new WrapPanel { Children = { ja, MoKnopf("mo-behalten", "Vorhandenen behalten", () => v.Wartet = null) } }); return PgKarte(sp, 0);
     }
     Control MoPngView(ProgramDocument d, (string Ziel, string Name, byte[] Png, string Quelle, string Lizenz) q)
     {
         var v = MoS(d); var (b, h) = PixelImport.PngMasse(q.Png); var sp = new StackPanel { Name = "mo-einlesen", Spacing = Raster.A8, Margin = new Thickness(Raster.A8) }; sp.Children.Add(H($"Bild „{q.Name}“ in den Mod übernehmen", Schrift.Zwischentitel)); sp.Children.Add(P($"{b} × {h} Bildpunkte. Es ersetzt das gewählte Bild nur im Mod.", Text));
         TextBox T(string name, string label, string wert, Action<string> setzen) { var t = new TextBox { Name = name, Text = wert, Width = 420, MaxLength = 200, PlaceholderText = label, HorizontalAlignment = HorizontalAlignment.Left }; AutomationProperties.SetName(t, label); t.TextChanged += (_, _) => setzen(t.Text ?? ""); return t; }
         sp.Children.Add(GeldBeschriftet("Quelle", T("mo-ein-quelle", "z. B. selbst gemacht", q.Quelle, x => v.Png = v.Png is { } p ? p with { Quelle = x } : null))); sp.Children.Add(GeldBeschriftet("Lizenz", T("mo-ein-lizenz", "z. B. eigene Rechte oder CC0", q.Lizenz, x => v.Png = v.Png is { } p ? p with { Lizenz = x } : null)));
-        var ja = MoKnopf("mo-ein-ja", "Übernehmen", () => MoPngFertig(d)); ja.Classes.Add("accent"); sp.Children.Add(new WrapPanel { Children = { ja, MoKnopf("mo-ein-nein", "Abbrechen", () => v.Png = null) } }); return PgKarte(sp, 0);
+        var ja = MoKnopf("mo-ein-ja", "Übernehmen", () => MoPngFertig(d)); ja.Classes.Add("haupt"); sp.Children.Add(new WrapPanel { Children = { ja, MoKnopf("mo-ein-nein", "Abbrechen", () => v.Png = null) } }); return PgKarte(sp, 0);
     }
 }
 

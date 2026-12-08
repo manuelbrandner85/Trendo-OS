@@ -514,7 +514,7 @@ public partial class MainWindow
             sp.Children.Add(new WrapPanel { Children = { PgWahl("pg-ein-w", "Breite je Einzelbild", gr, $"{e.W}", w => v.Einlesen = v.Einlesen!.Value with { W = int.Parse(w) }), PgWahl("pg-ein-h", "Höhe je Einzelbild", gr, $"{e.H}", w => v.Einlesen = v.Einlesen!.Value with { H = int.Parse(w) }) } });
         }
         var t = new TextBox { Name = "pg-ein-herkunft", Text = e.Herkunft, Width = 420, MaxLength = 200, PlaceholderText = "z. B. selbst gezeichnet", HorizontalAlignment = HorizontalAlignment.Left }; AutomationProperties.SetName(t, "Herkunft und Lizenz"); t.TextChanged += (_, _) => { if (v.Einlesen is { } x) v.Einlesen = x with { Herkunft = t.Text ?? "" }; };
-        sp.Children.Add(GeldBeschriftet("Herkunft und Lizenz (steht später in jedem Export)", t)); var ja = PgKnopf("pg-ein-ja", "Übernehmen", () => PgEinlesenFertig(d)); ja.Classes.Add("accent");
+        sp.Children.Add(GeldBeschriftet("Herkunft und Lizenz (steht später in jedem Export)", t)); var ja = PgKnopf("pg-ein-ja", "Übernehmen", () => PgEinlesenFertig(d)); ja.Classes.Add("haupt");
         sp.Children.Add(new WrapPanel { Children = { ja, PgKnopf("pg-ein-nein", "Abbrechen", () => v.Einlesen = null) } }); return PgKarte(sp, 0);
     }
 
