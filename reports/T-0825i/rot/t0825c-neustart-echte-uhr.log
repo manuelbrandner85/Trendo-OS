@@ -1,0 +1,40 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0825c Spiele-Server: Nach dem Neustart ist alles da, ein alter Lauf zählt nicht noch einmal; Löschen entfernt auch auf der Platte [FAIL]
+      Assert.Throws() Failure: No exception was thrown
+      Expected: typeof(SpielServer.RegelException)
+      Stack Trace:
+        tests\Trendo.App.Tests\T0825cSpielserverUiTests.cs(31,0): at Trendo.App.Tests.T0825cSpielbuch_Ui.Nein(Int32 code, Action f)
+        tests\Trendo.App.Tests\T0825cSpielserverUiTests.cs(64,0): at Trendo.App.Tests.T0825cSpielbuch_Ui.Neustart()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+    T-0825a (STUDIO-DESKTOPAPP-01) ECHT: lokale KI (Ollama) legt Elemente an (nur mit TRENDO_T0825A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0825A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825a (STUDIO-INSTALLER-01) ECHT: lokale KI (Ollama) schreibt Neuerungen (nur mit TRENDO_T0825A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0825A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825a (STUDIO-CLI-01) ECHT: lokale KI (Ollama) legt einen Befehl an (nur mit TRENDO_T0825A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0825A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825b ECHT lokale KI Browser-Erweiterungen [SKIP]
+      Echtlauf nur mit TRENDO_T0825B_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825b Kotlin-Projekte aller Vorlagen für den echten Bau ablegen, genau wie der Export (TRENDO_T0825B_AUS) [SKIP]
+      Nur für den echten Bau.
+    T-0825b ECHT lokale KI TV- & Uhr-Apps [SKIP]
+      Echtlauf nur mit TRENDO_T0825B_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825b ECHT lokale KI Android-Apps [SKIP]
+      Echtlauf nur mit TRENDO_T0825B_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825c ECHT: lokale KI in „Dokumentation schreiben“ [SKIP]
+      Echtlauf nur mit TRENDO_T0825C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825a (STUDIO-ADDON-01) ECHT: lokale KI (Ollama) legt Befehle an (nur mit TRENDO_T0825A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0825A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825c ECHT: lokale KI in „Chatbots bauen“ [SKIP]
+      Echtlauf nur mit TRENDO_T0825C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825c ECHT: lokale KI in „Spiele-Server & Bestenlisten“ [SKIP]
+      Echtlauf nur mit TRENDO_T0825C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0825c ECHT: lokale KI in „Server & Container“ [SKIP]
+      Echtlauf nur mit TRENDO_T0825C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+  Finished:    Trendo.App.Tests (ID = '3a9e0260114f7f724922b84a630f68159c4e6d9a2c8fbbe0269b959535c18cb5')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 125, Errors: 0, Failed: 1, Skipped: 12, Not Run: 0, Time: 219,355s
+exit 1

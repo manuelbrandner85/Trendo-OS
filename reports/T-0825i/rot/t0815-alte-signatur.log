@@ -1,0 +1,20 @@
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Trendo.Core -> %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0825i\src\Trendo.Core\bin\Release\net10.0\Trendo.Core.dll
+  Trendo.Companion -> %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0825i\src\Trendo.Companion\bin\Release\net10.0\trendo-companion.dll
+  Trendo.CrashProbe -> %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0825i\tests\Trendo.CrashProbe\bin\Release\net10.0\Trendo.CrashProbe.dll
+  Trendo.Core.Tests -> %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0825i\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+Testlauf für "%USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0825i\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.80]     T-0815 Wächter: keine Aktion mit Plattenwirkung steht mehr als OFFEN in der Tabelle – jede hat einen Ende-zu-Ende-Test oder einen Status mit Grund [FAIL]
+  Fehler T-0815 Wächter: keine Aktion mit Plattenwirkung steht mehr als OFFEN in der Tabelle – jede hat einen Ende-zu-Ende-Test oder einen Status mit Grund [25 ms]
+  Fehlermeldung:
+   Assert.Matches() Failure: Pattern not found in value
+Regex: "async Task<McpResult\\?> BridgeControlGuard\\([^)]"···
+Value: "using System.Text.Json.Nodes;\nusing Avalonia;\nus"···
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0815Einzelaktionen.Keine_Aktion_offen() in %USERPROFILE%\AppData\Local\Temp\trendo-auftrag-T-0825i\tests\Trendo.Core.Tests\T0815EinzelaktionenTests.cs:line 37
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Fehler!      : Fehler:     1, erfolgreich:     5, übersprungen:     0, gesamt:     6, Dauer: 1 s - Trendo.Core.Tests.dll (net10.0)
