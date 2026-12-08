@@ -1,0 +1,42 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0825k G2: Punkte einer fehlenden Liste bleiben über Neustart, Verdichten und Umbenennen eines Spielers; Löschen eines Spielers nimmt sie mit [FAIL]
+      Assert.Contains() Failure: Sub-string not found
+      String:    "{"id":"51b7bfa4b66cfba6","name":"Erika 0","seit":""···
+      Not found: "70"
+        tests\Trendo.App.Tests\T0825kSpielserverUiTests.cs(38,0): at Trendo.App.Tests.T0825kSpielserver_Ui.Fehlende_Liste()
+    T-0825k G3: Ein Spieler hält höchstens fünf Räume offen, andere Spieler können weiter öffnen [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: TooManyRequests
+      Actual:   Created
+        tests\Trendo.App.Tests\T0825kSpielserverUiTests.cs(85,0): at Trendo.App.Tests.T0825kSpielserver_Ui.Raeume()
+        tests\Trendo.App.Tests\T0825kSpielserverUiTests.cs(85,0): at Trendo.App.Tests.T0825kSpielserver_Ui.Raeume()
+        --- End of stack trace from previous location ---
+    T-0825k B14: „Server stoppen“ hält die Oberfläche nicht an, auch wenn eine Anfrage hängt; der nächste Start wartet auf das Ende [FAIL]
+      Oberfläche stand 3158 ms
+        tests\Trendo.App.Tests\T0825kSpielserverUiTests.cs(103,0): at Trendo.App.Tests.T0825kSpielserver_Ui.Stopp_im_Hintergrund()
+        --- End of stack trace from previous location ---
+    T-0825k G2: Claude entfernt eine Liste und startet neu: Punkte bleiben. Neue Kennung nimmt sie mit. Löschen geht nur durch die Person [FAIL]
+      Assert.NotNull() Failure: Value is null
+        tests\Trendo.App.Tests\T0825kSpielserverUiTests.cs(53,0): at Trendo.App.Tests.T0825kSpielserver_Ui.Punkte_bleiben()
+        --- End of stack trace from previous location ---
+    T-0825k G2: Wo die Punkte liegen, ändert Claude über die Brücke nicht [FAIL]
+      listen/0/ablage: {"ok":true,"seite":"spielserver-programm","meldung":"Vorlage \u201EBeispiel: Fang den Punkt\u201C ge\u00F6ffnet.","dateibaum":null,"status":"2 Bestenlisten \u00B7 Server aus"}
+        tests\Trendo.App.Tests\T0825cServerUiTests.cs(47,0): at Trendo.App.Tests.T0825cHilfe.ClaudeGrenzen(String key, String vorlage, ValueTuple`2[] felder, String[] befehle)
+        --- End of stack trace from previous location ---
+    T-0825k B15: Eine neue Bestenliste nimmt die Punkte aller Vorlagen aus „Pixel-Spiele“ an, auch nach einem kurzen Lauf [FAIL]
+      100 je Sekunde, ab 3 s, bis 100000
+        tests\Trendo.App.Tests\T0825kSpielserverUiTests.cs(93,0): at Trendo.App.Tests.T0825kSpielserver_Ui.Vorgabe()
+    T-0825k G1: Eigene index.html bleibt, wenn Claude den Server startet; geänderte spielserver.js kommt zur Seite; das unveränderte Beispiel wird erneuert [FAIL]
+      Assert.Equal() Failure: Strings differ
+                  ↓ (pos 1)
+      Expected: "<h1>Mein Spiel</h1>"
+      Actual:   "<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta char"···
+                  ↑ (pos 1)
+        tests\Trendo.App.Tests\T0825kSpielserverUiTests.cs(72,0): at Trendo.App.Tests.T0825kSpielserver_Ui.Eigene_Dateien()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 7, Errors: 0, Failed: 7, Skipped: 0, Not Run: 0, Time: 12,171s

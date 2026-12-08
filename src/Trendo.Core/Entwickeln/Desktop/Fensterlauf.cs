@@ -114,10 +114,19 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
     readonly Dictionary<string, List<(string Id, string Taste)>> _tasten = [];
     readonly Dictionary<string, Window> _offen = [];
     readonly HashSet<string> _merken = [];
+    readonly Dictionary<string, (string Vorlage, string Text)> _suche = [];
+    readonly Dictionary<string, Textform> _form = [];
     DispatcherTimer? _uhr;
-    bool _selbst, _speichernGeht = true;
+    bool _selbst, _speichernGeht = true, _geaendert, _ungelesen;
+    /// <summary>Inhalt von daten.json, wie dieses Programm ihn zuletzt gelesen oder geschrieben hat.</summary>
+    string? _stand;
+    /// <summary>Fenster, die Regeln seit der letzten Bedienung geöffnet haben.</summary>
+    int _kette;
+    long _ketteSeit;
+    const int MaxKette = 30;
 
     public string Name => name;
+    public bool Merkt => _merken.Count > 0;
     public Dictionary<string, Flaeche> Fenster { get; } = [];
     public Dictionary<string, string> MenueText { get; } = [];
     /// <summary>Gesetzt in einer Vorschau: Meldungen gehen hierhin, es öffnen sich keine Fenster und keine Dateien.</summary>
@@ -221,13 +230,14 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
         }
     }
 
-    void Zeige(string id, string suche = "", Zeile? wahl = null)
+    /// <summary>Zeigt die Liste neu. Eine Suche bleibt dabei wirksam, bis ihr Suchfeld leer ist.</summary>
+    void Zeige(string id, Zeile? wahl = null)
     {
         var l = (ListBox)_elemente[id];
         var alle = _listen[id];
-        l.ItemsSource = suche.Trim().Length == 0 ? alle.ToList() : alle.Where(z => z.ToString()!.Contains(suche.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
+        if (_suche.TryGetValue(id, out var s) && (s.Text.Length == 0 || Fuellen(s.Vorlage).Trim().Length == 0)) { _suche.Remove(id); s = default; }
+        l.ItemsSource = s.Text is null ? alle.ToList() : alle.Where(z => z.ToString()!.Contains(s.Text, StringComparison.CurrentCultureIgnoreCase)).ToList();
         l.SelectedItem = wahl;
-        MerkenBald(id);
     }
 
     // ---------------- Regeln ----------------
@@ -246,6 +256,7 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
     {
         try
         {
+            if (ereignis != "start") _kette = 0;
             if (!_regeln.TryGetValue(id + "|" + ereignis, out var l)) return;
             foreach (var r in l.Where(r => r.Wenn()).ToList()) await r.Dann();
         }
@@ -287,20 +298,20 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
                 case "anhaengen": Setze(ziel, Wert(ziel) + text); break;
                 case "zeichenweg": var w = Wert(ziel) ?? ""; Setze(ziel, w.Length == 0 ? "" : w[..(w.Length > 1 && char.IsLowSurrogate(w[^1]) ? ^2 : ^1)]); break;
                 case "rechne": Setze(ziel, Kern.Rechne(text)); break;
-                case "leeren": if (_listen.TryGetValue(ziel, out var leer)) { leer.Clear(); Zeige(ziel); } else Setze(ziel, ""); break;
+                case "leeren": if (_listen.TryGetValue(ziel, out var leer)) { leer.Clear(); Zeige(ziel); } else Setze(ziel, ""); _form.Remove(ziel); break;
                 case "dazu":
                     if (_listen[ziel].Count >= Kern.MaxZeilen) throw new FormatException("Die Liste ist voll.");
                     var neu = new Zeile(text.ReplaceLineEndings(" "));
                     _listen[ziel].Add(neu);
-                    Zeige(ziel, "", neu);
+                    Zeige(ziel, neu);
                     break;
                 case "aendern" or "entfernen":
                     if (((ListBox)c).SelectedItem is not Zeile alt) throw new FormatException("Wähl zuerst einen Eintrag in der Liste.");
                     var i = _listen[ziel].IndexOf(alt);
                     if (tat == "entfernen") { _listen[ziel].RemoveAt(i); Zeige(ziel); }
-                    else { var z = new Zeile(text.ReplaceLineEndings(" ")); _listen[ziel][i] = z; Zeige(ziel, "", z); }
+                    else { var z = new Zeile(text.ReplaceLineEndings(" ")); _listen[ziel][i] = z; Zeige(ziel, z); }
                     break;
-                case "suchen": Zeige(ziel, text); break;
+                case "suchen": _suche[ziel] = (wert, text.Trim()); Zeige(ziel); break;
                 case "sortieren": _listen[ziel].Sort((a, b) => string.Compare(a.ToString(), b.ToString(), Kern.De, System.Globalization.CompareOptions.IgnoreCase)); Zeige(ziel); break;
                 case "weiter" or "zurueck": Blaettern(ziel, tat == "weiter" ? 1 : -1); break;
                 case "groesse": var b = (Image)c; b.Stretch = b.Stretch == Stretch.Uniform ? Stretch.None : Stretch.Uniform; break;
@@ -311,6 +322,9 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
                 case "fokus": c.Focus(); break;
                 default: throw new FormatException($"Unbekannter Schritt „{tat}“.");
             }
+            if (tat is "leeren" or "dazu" or "aendern" or "entfernen" or "sortieren") MerkenBald(ziel);
+            // Hat die Regel das Suchfeld geleert, zeigt die Liste wieder alles
+            foreach (var l in _suche.Where(s => Fuellen(s.Value.Vorlage).Trim().Length == 0).Select(s => s.Key).ToList()) Zeige(l, ((ListBox)_elemente[l]).SelectedItem as Zeile);
             return true;
         }
         finally { _selbst = false; }
@@ -368,13 +382,12 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
         if (Vorn() is not { } w || TextWahl is null) return false;
         await using var s = await TextWahl(w);
         if (s is null) return false;
-        using var r = new StreamReader(s);
-        var puffer = new char[Kern.MaxText + 1];
-        var n = await r.ReadBlockAsync(puffer);
-        if (n > Kern.MaxText) throw new FormatException("Die Datei ist zu groß.");
-        var text = new string(puffer, 0, n);
-        if (text.Contains('\0')) throw new FormatException("Das ist keine Textdatei.");
+        var puffer = new byte[4 * Kern.MaxText + 4];
+        var n = await s.ReadAtLeastAsync(puffer, puffer.Length, false);
+        var (text, form) = Textform.Lesen(puffer[..n]);
+        if (n == puffer.Length || text.Length > Kern.MaxText) throw new FormatException("Die Datei ist zu groß.");
         Setze(id, text);
+        _form[id] = form;
         return true;
     }
 
@@ -385,9 +398,11 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
         await using var s = await Ablage(w, vorschlag.Length > 0 ? vorschlag : name);
         if (s is null) return false;
         var inhalt = _listen.TryGetValue(id, out var l) ? string.Join(Environment.NewLine, l) : Wert(id) ?? "";
+        var (bytes, gleich) = _form.GetValueOrDefault(id, Textform.Neu).Schreiben(inhalt);
         if (s.CanSeek) s.SetLength(0);
-        await using var t = new StreamWriter(s);
-        await t.WriteAsync(inhalt);
+        await s.WriteAsync(bytes);
+        await s.FlushAsync();
+        if (!gleich) { _form.Remove(id); await Meldung("Der Text enthält Zeichen, die das alte Dateiformat nicht kennt. Er ist deshalb als UTF-8 gespeichert."); }
         return true;
     }
 
@@ -397,24 +412,39 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
 
     void MerkenBald(string id)
     {
-        if (Datei is null || !_merken.Contains(id)) return;
+        if (Datei is null || !_merken.Contains(id) || _liest) return;
+        _geaendert = true;
         if (_uhr is null) { _uhr = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) }; _uhr.Tick += (_, _) => _ = MerkenJetzt(); }
         _uhr.Stop();
         _uhr.Start();
     }
 
-    /// <summary>Schreibt alle gemerkten Werte in einem Zug. Bricht etwas ab, bleibt die alte Datei heil.</summary>
+    bool _liest;
+
+    /// <summary>Schreibt alle gemerkten Werte in einem Zug, aber nur nach einer eigenen Änderung. Bricht etwas ab, bleibt die alte Datei heil.
+    /// Über eine Datei, die dieses Programm nicht gelesen hat oder die inzwischen jemand anders geändert hat, schreibt es nie.</summary>
     public async Task MerkenJetzt()
     {
         _uhr?.Stop();
-        if (Datei is not { } datei || _merken.Count == 0 || !_speichernGeht) return;
+        if (Datei is not { } datei || !_geaendert || _ungelesen || !_speichernGeht) return;
         try
         {
             var o = new JsonObject();
             foreach (var id in _merken.Order()) o[id] = _listen.TryGetValue(id, out var l) ? new JsonArray([.. l.Select(z => (JsonNode?)z.ToString())]) : Wert(id);
             Directory.CreateDirectory(Path.GetDirectoryName(datei)!);
-            File.WriteAllText(datei + ".neu", o.ToJsonString());
+            var neu = o.ToJsonString();
+            if (neu == _stand) { _geaendert = false; return; }
+            if ((File.Exists(datei) ? File.ReadAllText(datei) : null) is { } da && da != _stand && da != neu)
+            {
+                var weg = Path.Combine(ordner!, $"daten-zweites-fenster-{DateTime.Now:yyyyMMdd-HHmmss}.json");
+                File.WriteAllText(weg, neu);
+                _ungelesen = true;
+                await Meldung($"Ein anderes Fenster dieses Programms hat inzwischen gespeichert. Das bleibt erhalten. Deine Eingaben von hier liegen in „{Path.GetFileName(weg)}“. Schließ dieses Fenster und starte das Programm neu.");
+                return;
+            }
+            File.WriteAllText(datei + ".neu", neu);
             File.Move(datei + ".neu", datei, true);
+            (_stand, _geaendert) = (neu, false);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -424,19 +454,37 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
         }
     }
 
-    /// <summary>Holt die gemerkten Werte zurück. Eine kaputte Datei wird zur Seite gelegt und nicht überschrieben.</summary>
+    /// <summary>Holt die gemerkten Werte zurück. Ist die Datei gesperrt, versucht es das Programm kurz weiter und speichert danach nichts. Eine kaputte Datei wird zur Seite gelegt. Die Antwort ist eine Meldung oder null.</summary>
     public string? Laden()
     {
-        if (Datei is not { } datei || !File.Exists(datei)) return null;
-        _selbst = true;
+        if (Datei is not { } datei || _merken.Count == 0) return null;
+        for (var i = 0; ; i++)
+        {
+            try { return LadenEinmal(datei); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                if (i < 10) { Thread.Sleep(100); continue; }
+                _ungelesen = true;
+                return "Deine gespeicherten Daten lassen sich gerade nicht lesen. Sie bleiben unverändert. Schließ das Programm und starte es gleich noch einmal. Was du jetzt einträgst, wird nicht gespeichert.\n\n" + e.Message;
+            }
+        }
+    }
+
+    string? LadenEinmal(string datei)
+    {
+        string inhalt;
+        try { inhalt = File.ReadAllText(datei); }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return null; }
+        _selbst = _liest = true;
         try
         {
-            var o = JsonNode.Parse(File.ReadAllText(datei))!.AsObject();
+            var o = JsonNode.Parse(inhalt)!.AsObject();
             foreach (var id in _merken)
             {
                 if (o[id] is JsonArray l && _listen.TryGetValue(id, out var liste)) { liste.Clear(); liste.AddRange(l.Take(Kern.MaxZeilen).Select(z => new Zeile(z?.ToString() ?? ""))); Zeige(id); }
                 else if (o[id] is JsonValue v && !_listen.ContainsKey(id)) Setze(id, v.ToString());
             }
+            _stand = inhalt;
             return null;
         }
         catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException or NullReferenceException)
@@ -445,15 +493,23 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
             File.Move(datei, weg, true);
             return $"Die gespeicherten Daten sind beschädigt. Sie liegen jetzt in „{Path.GetFileName(weg)}“, das Programm beginnt leer.";
         }
-        finally { _selbst = false; _uhr?.Stop(); }
+        finally { _selbst = _liest = false; }
     }
 
     // ---------------- Fenster ----------------
 
     Window? Vorn() => _offen.Values.FirstOrDefault(w => w.IsActive) ?? _offen.Values.LastOrDefault();
 
+    /// <summary>Öffnet ein Fenster. Öffnen sich Fenster ohne Zutun der Person immer wieder gegenseitig, ist nach <see cref="MaxKette"/> Schluss.</summary>
     public void Oeffnen(string id)
     {
+        if (Environment.TickCount64 - _ketteSeit > 2000) _kette = 0;
+        _ketteSeit = Environment.TickCount64;
+        if (++_kette > MaxKette)
+        {
+            if (_kette == MaxKette + 1) _ = Meldung("Hier öffnen sich Fenster immer wieder gegenseitig. Das Programm hat damit aufgehört.");
+            return;
+        }
         if (Vorschau is not null) { Vorschau("fenster", id); return; }
         Fensterbau(id).Show();
     }
@@ -567,15 +623,44 @@ public sealed class Anwendung : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime d)
         {
             var p = _bauen(_ordner);
-            string? fehler;
-            try { fehler = p.Laden(); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { fehler = "Die gespeicherten Daten lassen sich nicht lesen: " + e.Message; }
             d.ShutdownMode = ShutdownMode.OnMainWindowClose;
+            if (p.Merkt && !_selbsttest && !Sperren(_ordner))
+            {
+                d.MainWindow = SchonOffen(p.Name);
+                base.OnFrameworkInitializationCompleted();
+                return;
+            }
+            var fehler = p.Laden();
             d.MainWindow = p.Fensterbau(p.Fenster.Keys.First());
             if (fehler is not null) d.MainWindow.Opened += (_, _) => _ = p.Meldung(fehler);
             if (_selbsttest) d.MainWindow.Opened += async (_, _) => await Selbsttest(p, d);
         }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    static FileStream? _sperre;
+
+    /// <summary>Ein Programm mit gemerkten Werten läuft je Datenordner nur einmal. Die Sperre endet mit dem Programm, auch nach einem Absturz.</summary>
+    public static bool Sperren(string ordner)
+    {
+        try
+        {
+            Directory.CreateDirectory(ordner);
+            _sperre = new FileStream(Path.Combine(ordner, "offen.sperre"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+            return true;
+        }
+        catch (IOException e) when ((e.HResult & 0xFFFF) is 32 or 33 or 11 or 35) { return false; }
+        // Lässt sich der Ordner gar nicht beschreiben, meldet das später das Speichern
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.Error.WriteLine(e.Message); return true; }
+    }
+
+    static Window SchonOffen(string name)
+    {
+        var w = new Window { Title = name, SizeToContent = SizeToContent.WidthAndHeight, MaxWidth = 460, CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterScreen };
+        var ok = new Button { Content = "Gut", IsDefault = true, IsCancel = true, MinWidth = 90, HorizontalAlignment = HorizontalAlignment.Right, HorizontalContentAlignment = HorizontalAlignment.Center };
+        ok.Click += (_, _) => w.Close();
+        w.Content = new StackPanel { Margin = new Thickness(20), Spacing = 18, Children = { new TextBlock { Text = $"„{name}“ ist schon offen. Du findest es in der Taskleiste.", TextWrapping = TextWrapping.Wrap, FontSize = 14 }, ok } };
+        return w;
     }
 
     static async Task Selbsttest(Programmlauf p, IClassicDesktopStyleApplicationLifetime d)

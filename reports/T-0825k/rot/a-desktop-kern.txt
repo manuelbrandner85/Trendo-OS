@@ -1,0 +1,40 @@
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.09]     T-0825k Desktop-Programme: größer und kleiner gehen mit Datum(l: "2026-12-08", art: "gleich", r: "08.12.2026", soll: True) [FAIL]
+[xUnit.net 00:00:01.10]     T-0825k Desktop-Programme: größer und kleiner gehen mit Datum(l: "2.12.2026", art: "kleiner", r: "01.01.2027", soll: True) [FAIL]
+[xUnit.net 00:00:01.11]     T-0825k Desktop-Programme: größer und kleiner gehen mit Datum(l: "10.01.2026", art: "groesser", r: "9.1.2026", soll: True) [FAIL]
+[xUnit.net 00:00:01.11]     T-0825k Desktop-Programme: Tausenderpunkt wird richtig gelesen(formel: "1.234.567+1", soll: "1234568") [FAIL]
+[xUnit.net 00:00:01.11]     T-0825k Desktop-Programme: Tausenderpunkt wird richtig gelesen(formel: "1.234,50*2", soll: "2469") [FAIL]
+  Fehler T-0825k Desktop-Programme: größer und kleiner gehen mit Datum(l: "2026-12-08", art: "gleich", r: "08.12.2026", soll: True) [9 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Fehler T-0825k Desktop-Programme: größer und kleiner gehen mit Datum(l: "2.12.2026", art: "kleiner", r: "01.01.2027", soll: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Fehler T-0825k Desktop-Programme: größer und kleiner gehen mit Datum(l: "10.01.2026", art: "groesser", r: "9.1.2026", soll: True) [< 1 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Fehler T-0825k Desktop-Programme: Tausenderpunkt wird richtig gelesen(formel: "1.234.567+1", soll: "1234568") [< 1 ms]
+  Fehlermeldung:
+   System.FormatException : Die Rechnung ist nicht vollständig.
+  Fehler T-0825k Desktop-Programme: Tausenderpunkt wird richtig gelesen(formel: "1.234,50*2", soll: "2469") [< 1 ms]
+  Fehlermeldung:
+   System.FormatException : Die Rechnung ist nicht vollständig.
+[xUnit.net 00:00:01.16]     T-0825k Desktop-Programme: Fenster, die sich beim Aufgehen im Kreis öffnen, meldet die Prüfung [FAIL]
+[xUnit.net 00:00:01.16]     T-0825k Desktop-Programme: „1.000“ ist nicht eindeutig und wird beim Rechnen und Vergleichen nie still falsch benutzt [FAIL]
+  Fehler T-0825k Desktop-Programme: Fenster, die sich beim Aufgehen im Kreis öffnen, meldet die Prüfung [55 ms]
+  Fehlermeldung:
+   Assert.Single() Failure: The collection did not contain any matching items
+Expected:   (predicate expression)
+Collection: []
+  Fehler T-0825k Desktop-Programme: „1.000“ ist nicht eindeutig und wird beim Rechnen und Vergleichen nie still falsch benutzt [< 1 ms]
+  Fehlermeldung:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.FormatException)
+
+Fehler!      : Fehler:     7, erfolgreich:     4, übersprungen:     0, gesamt:    11, Dauer: 75 ms - Trendo.Core.Tests.dll (net10.0)

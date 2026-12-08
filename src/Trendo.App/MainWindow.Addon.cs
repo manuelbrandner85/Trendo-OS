@@ -9,7 +9,7 @@ using Trendo.Core.Programs;
 namespace Trendo.App;
 
 /// <summary>T-0825a (Etappe 0.9.142 „Entwickeln“): Studio „Plugins &amp; Add-ons bauen“ (STUDIO-ADDON-01) für Blender, Godot, VS Code und Obsidian. Kern: <see cref="Addonbuch"/>, <see cref="AddonCode"/>, <see cref="AddonProbe"/>.
-/// Ausprobiert wird in einem eigenen Fenster mit leerem Profil. Enthält das Add-on eigenen Code, startet es nur die Person: Solcher Code darf im Zielprogramm alles, was die Person darf.</summary>
+/// Ausprobiert wird in einem eigenen Fenster mit leerem Profil. Eigener Code darf im Zielprogramm alles, was die Person darf. Claude probiert darum nur Add-ons aus, die hier entstanden sind oder denen die Person vertraut; einem fremden Add-on vertraut nur die Person.</summary>
 public partial class MainWindow
 {
     public const string AddonKey = "addon-programm";

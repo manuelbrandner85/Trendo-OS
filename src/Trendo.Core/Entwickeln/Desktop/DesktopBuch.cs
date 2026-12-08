@@ -184,6 +184,15 @@ public static partial class Desktopbuch
     static string Kurz(string t) { t = t.ReplaceLineEndings(" "); return t.Length > 30 ? t[..29] + "…" : t; }
     public static string Satz(PaBuch b, PaRegel r) => $"{Ausloeser(b).FirstOrDefault(a => a.Id == r.Element).Name ?? "?"}: {string.Join(", ", r.Dann.Select(s => Tat(s.Tat).Name))}";
 
+    /// <summary>Fenster, die sich über „das Fenster aufgeht“ im Kreis öffnen. Null, wenn es keinen Kreis gibt.</summary>
+    static List<string>? Kreis(PaBuch b)
+    {
+        List<string> Nach(string id) => [.. b.Regeln.Where(r => r.Element == id && r.Ereignis == "start").SelectMany(r => r.Dann).Where(s => s.Tat == "fenster" && b.Fenster.Any(f => f.Id == s.Ziel)).Select(s => s.Ziel).Distinct()];
+        var fertig = new HashSet<string>(); var weg = new List<string>();
+        List<string>? Suche(string id) { var i = weg.IndexOf(id); if (i >= 0) return weg[i..]; if (!fertig.Add(id)) return null; weg.Add(id); foreach (var n in Nach(id)) if (Suche(n) is { } k) return k; weg.RemoveAt(weg.Count - 1); return null; }
+        return b.Fenster.Select(f => Suche(f.Id)).FirstOrDefault(k => k is not null);
+    }
+
     public static List<PaBefund> Pruefen(PaBuch b)
     {
         var l = new List<PaBefund>(); void Z(bool f, string t, string a, string w = "", string teil = "") => l.Add(new(f, t, a, w, teil));
@@ -213,6 +222,7 @@ public static partial class Desktopbuch
             foreach (var s in r.Dann) { var t = Tat(s.Tat); if (!ZielOk(b, t, s.Ziel)) R(true, $"Für „{t.Name}“ fehlt ein passendes Ziel."); if (s.Tat == "code" && !meth.Contains(s.Wert)) R(true, $"Die Methode „{s.Wert}“ steht nicht im eigenen Code."); if (s.Tat is "meldung" or "frage" or "rechne" or "dazu" && s.Wert.Trim().Length == 0) R(true, $"Bei „{t.Name}“ fehlt der Text."); }
             foreach (Match m in Verweise().Matches(string.Join(" ", r.Dann.Where(s => Tat(s.Tat).Wert.Length > 0).Select(s => s.Wert).Append(r.Links).Append(r.Rechts)))) if (m.Groups[1].Value is var n && (m.Groups[2].Success ? nm.GetValueOrDefault(n)?.Art != "liste" : n is not ("datum" or "uhrzeit") && !nm.ContainsKey(n) && b.Fenster.All(f => f.Menue.All(x => x.Id != n)))) R(false, $"{m.Value} gibt es nicht und bleibt als Text stehen.");
         }
+        if (Kreis(b) is { } kreis) Z(true, $"„{string.Join("“ und „", kreis.Select(id => b.Fenster.First(f => f.Id == id).Titel))}“ öffnen sich beim Aufgehen gegenseitig. Nimm bei einem Fenster den Schritt „Fenster öffnen“ heraus.", "regeln", "", b.Regeln.First(r => r.Element == kreis[0] && r.Ereignis == "start" && r.Dann.Any(s => s.Tat == "fenster")).Id);
         return [.. l.OrderByDescending(x => x.Fehler)];
     }
 }

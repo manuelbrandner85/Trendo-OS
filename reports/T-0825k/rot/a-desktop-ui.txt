@@ -1,0 +1,50 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0825k Desktop-Programm: Fenster, die sich beim Aufgehen abwechselnd schließen und öffnen, hören von selbst auf [FAIL]
+      Assert.InRange() Failure: Value not in range
+      Range:  (1 - 100)
+      Actual: 201
+        tests\Trendo.App.Tests\T0825kDesktopUiTests.cs(81,0): at Trendo.App.Tests.T0825kDesktop_Ui.Kette()
+    T-0825k Desktop-Programm zweimal offen: das unveränderte Fenster überschreibt nichts; ändert es etwas, bleiben beide Stände erhalten [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "erstes"
+      Actual:   "alt"
+                 ↑ (pos 0)
+        tests\Trendo.App.Tests\T0825kDesktopUiTests.cs(50,0): at Trendo.App.Tests.T0825kDesktop_Ui.Zweimal()
+    T-0825k Desktop-Programm: alte Textdatei (Windows-1252) öffnen und speichern behält Umlaute, Kodierung und Zeilenenden [FAIL]
+      Assert.Equal() Failure: Strings differ
+                   ↓ (pos 2)
+      Expected: "Grüße\r\nSüß"
+      Actual:   "Gr��e\r\nS��"
+                   ↑ (pos 2)
+        tests\Trendo.App.Tests\T0825kDesktopUiTests.cs(62,0): at Trendo.App.Tests.T0825kDesktop_Ui.Umlaute()
+        --- End of stack trace from previous location ---
+    T-0825k Desktop-Programme: Nach dem ersten Bau bleibt die Kennung beim Umbenennen; eine Änderung fragt, Claude ändert sie nicht [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "einkauf"
+      Actual:   "vorrat"
+                 ↑ (pos 0)
+        tests\Trendo.App.Tests\T0825kDesktopUiTests.cs(90,0): at Trendo.App.Tests.T0825kDesktop_Ui.Kennung()
+        --- End of stack trace from previous location ---
+    T-0825k Desktop-Programm: Nach Dazu, Ändern und Entfernen bleibt die Suche wirksam; leert eine Regel das Suchfeld, ist wieder alles da [FAIL]
+      Assert.Equal() Failure: Collections differ at index 1
+                 ↓ (pos 0)
+      Expected: "Rosine"
+      Actual:   "Milch"
+                 ↑ (pos 0)
+        tests\Trendo.App.Tests\T0825kDesktopUiTests.cs(72,0): at Trendo.App.Tests.T0825kDesktop_Ui.Suche()
+        --- End of stack trace from previous location ---
+    T-0825k Desktop-Programm: daten.json ist beim Start gesperrt → verständliche Meldung, und beim Schließen bleiben die Daten heil [FAIL]
+      Assert.Equal() Failure: Strings differ
+                          ↓ (pos 9)
+      Expected: "{"feld":"wichtig","liste":["a","b"]}"
+      Actual:   "{"feld":"neu","liste":["Brot","Milch"]}"
+                          ↑ (pos 9)
+        tests\Trendo.App.Tests\T0825kDesktopUiTests.cs(38,0): at Trendo.App.Tests.T0825kDesktop_Ui.Gesperrt()
+  Finished:    Trendo.App.Tests
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 6, Errors: 0, Failed: 6, Skipped: 0, Not Run: 0, Time: 6,917s

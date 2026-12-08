@@ -9,7 +9,7 @@ using Trendo.Core.Programs;
 namespace Trendo.App;
 
 /// <summary>T-0825a (Etappe 0.9.142 „Entwickeln“): Studio „Desktop-Programme“ (STUDIO-DESKTOPAPP-01): Fenster zeichnen, Verhalten als Wenn/Dann, Vorschau, bauen, starten. Kern: <see cref="Desktopbuch"/>, <see cref="DesktopCode"/>, <see cref="DesktopBau"/>; Laufzeit Fensterlauf.cs.
-/// Beim Bauen läuft nur der Compiler. Enthält das Programm eigenen C#-Code, startet es nur die Person: Solcher Code darf alles, was die Person darf.</summary>
+/// Beim Bauen läuft nur der Compiler. Eigener C#-Code darf alles, was die Person darf. Claude startet darum nur Programme, die hier entstanden sind oder denen die Person vertraut; einem fremden Programm vertraut nur die Person.</summary>
 public partial class MainWindow
 {
     public const string DesktopappKey = "desktopapp-programm";
@@ -27,6 +27,12 @@ public partial class MainWindow
     public static PaBuch PaBuchVon(ProgramDocument d) => Desktopbuch.Lesen(d.Data);
     static void PaTun(ProgramDocument d, string label, Action<PaBuch> f) { var b = PaBuchVon(d); f(b); if (Desktopbuch.Struktur(b) is { } p) throw new ArgumentException(p); GeldSetzen(d, label, Desktopbuch.Json(b)); }
     public void PaZeige(ProgramDocument d, string a) => PaTun(d, "Ansicht", b => b.Ansicht = a);
+    /// <summary>Ab dem ersten Bau oder Export bleibt die Kennung, damit das Programm seine gemerkten Werte wiederfindet. Das gilt auch nach Rückgängig, deshalb steht es in den Begleitdaten.</summary>
+    static bool PaKennungFest(ProgramDocument d) => d.Meta["kennungFest"].AsBool();
+    static void PaKennungHalten(ProgramDocument d) { if (!PaKennungFest(d)) d.EditMeta(m => m["kennungFest"] = true); }
+    readonly Dictionary<string, string> _paKennung = [];
+    ProgramExport PaExport(ProgramExport e) => e with { WriteAsync = async (d, f) => { var r = await e.WriteAsync!(d, f); PaKennungHalten(d); return r; } };
+    string? PaClaudeCheck(JsonObject a, JsonObject b) => ProgramActive(DesktopappKey) is { } d && PaKennungFest(d) && a["kennung"].AsText() != b["kennung"].AsText() ? "Das Programm ist schon gebaut oder exportiert. Die Kennung ändert jetzt nur die Person, sonst findet es seine gemerkten Werte nicht." : null;
     PaBau? PaErgebnis(ProgramDocument d, PaBuch b) => _paBau.TryGetValue(d.Id, out var p) && p.Fuer == PaStempel(b) ? p.B : null;
     /// <summary>Gewählte Elemente des gezeigten Fensters, das zuerst gewählte zuerst.</summary>
     List<string> PaWahl(ProgramDocument d, PaBuch b) { var da = Desktopbuch.F(b).Elemente.Select(e => e.Id).ToHashSet(); var l = _paWahl.TryGetValue(d.Id, out var w) ? w.Where(da.Contains).ToList() : []; if (b.AktivTeil.Length == 0 || !da.Contains(b.AktivTeil)) return []; return l.Contains(b.AktivTeil) ? l : [b.AktivTeil]; }
@@ -63,7 +69,7 @@ public partial class MainWindow
         {
             try
             {
-                var p = await Task.Run(() => DesktopBau.Bauen(b, Path.Combine(o, "projekt"), false, ct), ct); _paBau[d.Id] = (PaStempel(b), p with { Fehler = [.. p.Fehler.Select(x => x with { Text = EwOhnePfad(x.Text, o) })], Meldung = EwOhnePfad(p.Meldung, o) }); if (!p.Ok) { if (PaStempel(PaBuchVon(d)) == PaStempel(b)) PaZeige(d, "pruefung"); return "Das Bauen ist gescheitert. Die Stellen stehen unter „Prüfen“."; } if (nurBauen) return "Gebaut ohne Fehler.";
+                var p = await Task.Run(() => DesktopBau.Bauen(b, Path.Combine(o, "projekt"), false, ct), ct); _paBau[d.Id] = (PaStempel(b), p with { Fehler = [.. p.Fehler.Select(x => x with { Text = EwOhnePfad(x.Text, o) })], Meldung = EwOhnePfad(p.Meldung, o) }); if (!p.Ok) { if (PaStempel(PaBuchVon(d)) == PaStempel(b)) PaZeige(d, "pruefung"); return "Das Bauen ist gescheitert. Die Stellen stehen unter „Prüfen“."; } PaKennungHalten(d); if (nurBauen) return "Gebaut ohne Fehler.";
                 _progMsg[DesktopappKey] = "Dein Programm läuft. Was du darin speicherst, gilt nur für diesen Testlauf."; if (CurrentView == DesktopappKey && !_ddZu) Show(DesktopappKey); var daten = Path.Combine(o, "daten"); var r = PaStartErsatz is { } e ? await e(p.Exe, daten, ct) : await Task.Run(() => DesktopBau.Starten(p.Exe, daten, ct), ct);
                 return r.Exit == 0 ? "Dein Programm lief und wurde geschlossen." : "Dein Programm ist abgestürzt: " + (EwOhnePfad(r.Fehler, o).Split('\n').FirstOrDefault(z => z.Trim().Length > 0)?.Trim() ?? "ohne Meldung");
             }
@@ -105,8 +111,8 @@ public partial class MainWindow
             ("Ansehen", [.. Desktopbuch.Ansichten.Select(a => new ProgramCmd("pa-v-" + a.Id, a.Name, d => PaZeige(d, a.Id)) { NoKi = true })]),
         ],
         MainStep = d => { var b = PaBuchVon(d); return b.Fenster.All(f => f.Elemente.Count == 0) ? "pa-neu-knopf" : Desktopbuch.Pruefen(b).Any(x => x.Fehler) ? "pa-v-pruefung" : b.Regeln.Count == 0 ? "pa-regel" : "pa-starten"; },
-        Exports = SkEigeneNamen([EwBauExport("programm", "Fertiges Programm (EXE)", ".exe", DesktopappKey, (d, o, ct) => PaExe(PaBuchVon(d), o, ct)), EwBauExport("projekt", "C#-Projekt (ZIP)", ".zip", DesktopappKey, (d, _, _) => Task.FromResult(EwDateien.Zip(DesktopCode.Dateien(PaBuchVon(d)), PaBuchVon(d).Kennung))), EwBauExport("liesmich", "Anleitung (Markdown)", ".md", DesktopappKey, (d, _, _) => Task.FromResult(Encoding.UTF8.GetBytes(DesktopCode.Dateien(PaBuchVon(d))["README.md"])))], (d, n) => n == "programm" ? "Programm " + PaBuchVon(d).Version : null),
-        SimpleExports = 2, KiActions = [PaKiElemente], KiCheck = KiOderClaude(PaKiCheck, (_, _) => null), KiLocked = ["v", "autor"], KiDarfSichern = true,
+        Exports = SkEigeneNamen([PaExport(EwBauExport("programm", "Fertiges Programm (EXE)", ".exe", DesktopappKey, (d, o, ct) => PaExe(PaBuchVon(d), o, ct))), PaExport(EwBauExport("projekt", "C#-Projekt (ZIP)", ".zip", DesktopappKey, (d, _, _) => Task.FromResult(EwDateien.Zip(DesktopCode.Dateien(PaBuchVon(d)), PaBuchVon(d).Kennung)))), EwBauExport("liesmich", "Anleitung (Markdown)", ".md", DesktopappKey, (d, _, _) => Task.FromResult(Encoding.UTF8.GetBytes(DesktopCode.Dateien(PaBuchVon(d))["README.md"])))], (d, n) => n == "programm" ? "Programm " + PaBuchVon(d).Version : null),
+        SimpleExports = 2, KiActions = [PaKiElemente], KiCheck = KiOderClaude(PaKiCheck, PaClaudeCheck), KiLocked = ["v", "autor"], KiDarfSichern = true,
         KiHint = "In „Desktop-Programme“ legst du mit „elemente.anlegen“ Elemente in das gezeigte Fenster. Dein Plan hat immer genau einen Schritt. Arten: " + string.Join(", ", Desktopbuch.Arten.Select(a => a.Id)) + ". Beispiel: elemente „feld:Vorname|feld:Nachname|knopf:Speichern“. Der Wert von „elemente“ ist immer ein einziger Text in dieser Form, keine Liste. Nimm nie „dokument.setzen“.",
         FirstStep = new("Ersten Knopf setzen", "Zieh ein Element aus der Liste links in das Fenster. Danach legst du unter „Verhalten“ fest, was passiert.", d => ProgramRun(DesktopappKey, () => PaNeu(d, "knopf")), d => PaBuchVon(d).Fenster.All(f => f.Elemente.Count == 0)) { Befehl = "pa-neu-knopf" }, FirstStepStreifen = true,
         Workspace = PaWorkspace, DataCheck = d => PaBuchVon(d),
