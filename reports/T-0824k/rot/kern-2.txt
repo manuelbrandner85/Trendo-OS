@@ -1,0 +1,125 @@
+Basis be5562476c11bac59f4f787fed5da5c6f43c2531, neue Tests: tests/Trendo.Core.Tests/T0824kFigurTests.cs tests/Trendo.Core.Tests/T0824kTests.cs
+[xUnit.net 00:00:02.90]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "T_Metall_H.png", rolle: "hoehe") [FAIL]
+[xUnit.net 00:00:02.90]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "metal_plate_diff_1k.png", rolle: "farbe") [FAIL]
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "T_Metall_H.png", rolle: "hoehe") [1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "metal_plate_diff_1k.png", rolle: "farbe") [< 1 ms]
+   Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.91]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "rough_wood_diff_1k.png", rolle: "farbe") [FAIL]
+[xUnit.net 00:00:02.91]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Metall_ao.png", rolle: "ao") [FAIL]
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "rough_wood_diff_1k.png", rolle: "farbe") [< 1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Metall_ao.png", rolle: "ao") [< 1 ms]
+   Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.91]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Metall_farbe.png", rolle: "farbe") [FAIL]
+[xUnit.net 00:00:02.91]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "T_Ordner/Metall_normal.png", rolle: "normal") [FAIL]
+[xUnit.net 00:00:02.91]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "rough_wood_disp_1k.png", rolle: "hoehe") [FAIL]
+[xUnit.net 00:00:02.91]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Ordner/T_Metall_N.png", rolle: "normaldx") [FAIL]
+[xUnit.net 00:00:02.91]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "metal_plate_disp_1k.png", rolle: "hoehe") [FAIL]
+[xUnit.net 00:00:02.91]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Metall_hoehe.png", rolle: "hoehe") [FAIL]
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Metall_farbe.png", rolle: "farbe") [< 1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "T_Ordner/Metall_normal.png", rolle: "normal") [< 1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "rough_wood_disp_1k.png", rolle: "hoehe") [< 1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Ordner/T_Metall_N.png", rolle: "normaldx") [< 1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "metal_plate_disp_1k.png", rolle: "hoehe") [< 1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "Metall_hoehe.png", rolle: "hoehe") [< 1 ms]
+   Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:02.92]     T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "T_Metall_BC.png", rolle: "farbe") [FAIL]
+[xUnit.net 00:00:03.64]     T-0824k 1: Ohne Angabe bleibt eine eingelesene Bewegung gesperrt, „eigen“ und „andere“ geben sie frei, „mixamo“ sperrt auch die umgewandelte Kopie [FAIL]
+[xUnit.net 00:00:03.71]     T-0824k 25: Tiled liest dasselbe Kachelbild nur einmal [FAIL]
+[xUnit.net 00:00:03.72]     T-0824k 12: Stülpschachtel – Innenmaß stimmt mit Laschen, der Deckel hat Luft(d: 2) [FAIL]
+[xUnit.net 00:00:03.72]     T-0824k 12: Stülpschachtel – Innenmaß stimmt mit Laschen, der Deckel hat Luft(d: 1) [FAIL]
+[xUnit.net 00:00:03.72]     T-0824k 12: Stülpschachtel – Innenmaß stimmt mit Laschen, der Deckel hat Luft(d: 0,5) [FAIL]
+[xUnit.net 00:00:03.72]     T-0824k 9: Tiled – dieselbe Kachel im Hintergrund und im Boden: hinten frei, vorn fest(mitFest: False) [FAIL]
+[xUnit.net 00:00:03.73]     T-0824k 9: Tiled – dieselbe Kachel im Hintergrund und im Boden: hinten frei, vorn fest(mitFest: True) [FAIL]
+[xUnit.net 00:00:03.77]     T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "springen", wert: 0,59999999999999998) [FAIL]
+  Fehler T-0824k 10/11: Kartennamen – die letzte passende Wortmarke zählt, Unreal-Normalen auch mit Ordner davor(datei: "T_Metall_BC.png", rolle: "farbe") [< 1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 1: Ohne Angabe bleibt eine eingelesene Bewegung gesperrt, „eigen“ und „andere“ geben sie frei, „mixamo“ sperrt auch die umgewandelte Kopie [739 ms]
+   Assert.Contains() Failure: Sub-string not found
+  Fehler T-0824k 25: Tiled liest dasselbe Kachelbild nur einmal [73 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 12: Stülpschachtel – Innenmaß stimmt mit Laschen, der Deckel hat Luft(d: 2) [12 ms]
+   Die Laschen passen nicht zwischen die Seitenwände.
+  Fehler T-0824k 12: Stülpschachtel – Innenmaß stimmt mit Laschen, der Deckel hat Luft(d: 1) [< 1 ms]
+   Die Laschen passen nicht zwischen die Seitenwände.
+  Fehler T-0824k 12: Stülpschachtel – Innenmaß stimmt mit Laschen, der Deckel hat Luft(d: 0,5) [< 1 ms]
+   Die Laschen passen nicht zwischen die Seitenwände.
+  Fehler T-0824k 9: Tiled – dieselbe Kachel im Hintergrund und im Boden: hinten frei, vorn fest(mitFest: False) [1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 9: Tiled – dieselbe Kachel im Hintergrund und im Boden: hinten frei, vorn fest(mitFest: True) [1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "springen", wert: 0,59999999999999998) [39 ms]
+   Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:04.12]     T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "laufen", wert: 3) [FAIL]
+[xUnit.net 00:00:04.25]     T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "laufen", wert: 5) [FAIL]
+[xUnit.net 00:00:04.60]     T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "laufen", wert: 2,2000000000000002) [FAIL]
+[xUnit.net 00:00:04.73]     T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "laufen", wert: 4) [FAIL]
+[xUnit.net 00:00:04.89]     T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "laufen", wert: 4,5) [FAIL]
+[xUnit.net 00:00:04.91]     T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "springen", wert: 0,29999999999999999) [FAIL]
+[xUnit.net 00:00:04.91]     T-0824k 12: Faltschachtel – Innenmaß stimmt mit Klebe-, Staub- und Einstecklasche(d: 2) [FAIL]
+  Fehler T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "laufen", wert: 3) [164 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "laufen", wert: 5) [133 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "laufen", wert: 2,2000000000000002) [135 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "laufen", wert: 4) [133 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "laufen", wert: 4,5) [155 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 17: schnelle Bewegungen mit 60 Bildern je Sekunde; Gelenke, Rutschen und Eintauchen stimmen auch zwischen den Bildern(art: "springen", wert: 0,29999999999999999) [23 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 12: Faltschachtel – Innenmaß stimmt mit Klebe-, Staub- und Einstecklasche(d: 2) [3 ms]
+   Assert.Equal() Failure: Values are not within 6 decimal places
+[xUnit.net 00:00:04.92]     T-0824k 12: Faltschachtel – Innenmaß stimmt mit Klebe-, Staub- und Einstecklasche(d: 1) [FAIL]
+[xUnit.net 00:00:04.92]     T-0824k 12: Faltschachtel – Innenmaß stimmt mit Klebe-, Staub- und Einstecklasche(d: 0,5) [FAIL]
+[xUnit.net 00:00:05.63]     T-0824k 1: Mixamo-Bewegung aus GLB und BVH auf der Beispielfigur ist als GLB, für Unreal und für Godot gesperrt, auch im Ablauf und nach Speichern und Laden [FAIL]
+[xUnit.net 00:00:05.65]     T-0824k 16: Farbe wird linear verkleinert, Normalen bleiben danach einen lang [FAIL]
+[xUnit.net 00:00:05.65]     T-0824k 9: Tiled – der Boden liegt vorn und ist fest, Zierde bleibt frei(mitFest: True) [FAIL]
+[xUnit.net 00:00:05.66]     T-0824k 9: Tiled – der Boden liegt vorn und ist fest, Zierde bleibt frei(mitFest: False) [FAIL]
+[xUnit.net 00:00:05.83]     T-0824k 7: Netze mal Knoten werden vor dem Lesen gezählt, auch übersprungene Einträge [FAIL]
+[xUnit.net 00:00:05.88]     T-0824k 8: ein späterer Mod ersetzt neue Kacheln und Schuss-Arten eines früheren [FAIL]
+  Fehler T-0824k 12: Faltschachtel – Innenmaß stimmt mit Klebe-, Staub- und Einstecklasche(d: 1) [< 1 ms]
+   Assert.Equal() Failure: Values are not within 6 decimal places
+  Fehler T-0824k 12: Faltschachtel – Innenmaß stimmt mit Klebe-, Staub- und Einstecklasche(d: 0,5) [< 1 ms]
+   Assert.Equal() Failure: Values are not within 6 decimal places
+  Fehler T-0824k 1: Mixamo-Bewegung aus GLB und BVH auf der Beispielfigur ist als GLB, für Unreal und für Godot gesperrt, auch im Ablauf und nach Speichern und Laden [719 ms]
+   Assert.Contains() Failure: Sub-string not found
+  Fehler T-0824k 16: Farbe wird linear verkleinert, Normalen bleiben danach einen lang [16 ms]
+   Assert.InRange() Failure: Value not in range
+  Fehler T-0824k 9: Tiled – der Boden liegt vorn und ist fest, Zierde bleibt frei(mitFest: True) [1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 9: Tiled – der Boden liegt vorn und ist fest, Zierde bleibt frei(mitFest: False) [3 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 7: Netze mal Knoten werden vor dem Lesen gezählt, auch übersprungene Einträge [170 ms]
+   Assert.Throws() Failure: No exception was thrown
+  Fehler T-0824k 8: ein späterer Mod ersetzt neue Kacheln und Schuss-Arten eines früheren [45 ms]
+   System.ArgumentException : Der Mod „Aufbau“ passt so nicht zum Spiel: Dem Level „Am Waldrand“ fehlt eine Kachel, die es im Spiel nicht gibt.
+[xUnit.net 00:00:05.95]     T-0824k 14: fehlende Angaben im Brettspiel geben eine verständliche Meldung [FAIL]
+[xUnit.net 00:00:05.95]     T-0824k 9: Tiled – Hintergrund, Boden und Zierde über einem Bodenfeld(mitFest: True) [FAIL]
+[xUnit.net 00:00:05.95]     T-0824k 9: Tiled – Hintergrund, Boden und Zierde über einem Bodenfeld(mitFest: False) [FAIL]
+[xUnit.net 00:00:05.97]     T-0824k 15: eigener CSV-Export kommt unverändert zurück, Tabulator-Dateien werden richtig gelesen [FAIL]
+[xUnit.net 00:00:05.97]     T-0824k 13: ist der Wurf zu hoch, wirkt das Feld nicht noch einmal [FAIL]
+[xUnit.net 00:00:05.98]     T-0824k 21: die angebrochene letzte Runde zählt nur mit den gespielten Zügen [FAIL]
+[xUnit.net 00:00:05.98]     T-0824k 14: leere Einträge in der GLB-Datei geben eine verständliche Meldung [FAIL]
+  Fehler T-0824k 14: fehlende Angaben im Brettspiel geben eine verständliche Meldung [50 ms]
+   Assert.IsType() Failure: Value is not the exact type
+  Fehler T-0824k 9: Tiled – Hintergrund, Boden und Zierde über einem Bodenfeld(mitFest: True) [1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 9: Tiled – Hintergrund, Boden und Zierde über einem Bodenfeld(mitFest: False) [1 ms]
+   Assert.Equal() Failure: Strings differ
+  Fehler T-0824k 15: eigener CSV-Export kommt unverändert zurück, Tabulator-Dateien werden richtig gelesen [10 ms]
+   Assert.Equal() Failure: Collections differ
+  Fehler T-0824k 13: ist der Wurf zu hoch, wirkt das Feld nicht noch einmal [8 ms]
+   Assert.Equal() Failure: Values differ
+  Fehler T-0824k 21: die angebrochene letzte Runde zählt nur mit den gespielten Zügen [4 ms]
+   Assert.Equal() Failure: Values are not within 9 decimal places
+  Fehler T-0824k 14: leere Einträge in der GLB-Datei geben eine verständliche Meldung [< 1 ms]
+   Assert.IsType() Failure: Value is not the exact type
+Fehler!      : Fehler:    41, erfolgreich:    22, übersprungen:     0, gesamt:    63, Dauer: 3 s - Trendo.Core.Tests.dll (net10.0)

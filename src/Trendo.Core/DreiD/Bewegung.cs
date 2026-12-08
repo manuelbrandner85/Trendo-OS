@@ -9,13 +9,18 @@ public sealed record BewegungsArt(string Id, string Name, string Was, bool Schle
 public sealed class Ablauf
 {
     public required string Name { get; init; } public required List<Pose> Bilder { get; init; } public List<Vector3> Weg { get; init; } = []; public float Rate { get; init; } = 30; public bool Schleife { get; init; }
+    /// <summary>Rechte an eingelesenen Bewegungen: leer = frei, „mixamo“ oder „offen“ (noch nicht angegeben) sperren die einzelne Ausgabe. Jede Umrechnung nimmt die Angabe mit.</summary>
+    public string Quelle { get; init; } = "";
+    public static string QuelleAus(IEnumerable<string> q) { var l = q.ToHashSet(); return l.Contains("mixamo") ? "mixamo" : l.Contains("offen") ? "offen" : ""; }
     public float Dauer => MathF.Max(0, (Bilder.Count - 1) / Rate);
     public Pose Bei(float t, out Vector3 weg) { var x = Math.Clamp(t * Rate, 0, Bilder.Count - 1); var i = Math.Min((int)x, Math.Max(0, Bilder.Count - 2)); var j = Math.Min(i + 1, Bilder.Count - 1); weg = Weg.Count == Bilder.Count ? Vector3.Lerp(Weg[i], Weg[j], x - i) : default; return Pose.Mischen(Bilder[i], Bilder[j], x - i); }
 }
 
-public sealed record Messung(float Rutschen, float Schleifensprung, float TiefsterPunkt, float? Gleichgewicht, int UeberGrenze, string? Schlimmstes)
+public sealed record Messung(float Rutschen, float Schleifensprung, float TiefsterPunkt, float? Gleichgewicht, int UeberGrenze, string? Schlimmstes, float Zwischen = 0, float ZwischenTief = 0)
 {
-    public bool FuesseFest => Rutschen <= .01f; public bool SchleifeGlatt => Schleifensprung <= .01f;
+    /// <summary>Größtes Rutschen an den Bildern und dazwischen.</summary>
+    public float Gleiten => MathF.Max(Rutschen, Zwischen);
+    public bool FuesseFest => Gleiten <= .01f; public bool SchleifeGlatt => Schleifensprung <= .01f;
 }
 
 /// <summary>T-0824b: Bewegungen. Gehen, Laufen, Stehen, Sitzen und Springen werden für die Maße der jeweiligen Figur gerechnet, die Füße stehen dabei über Rückwärtskinematik fest auf dem Boden.</summary>
@@ -56,10 +61,10 @@ public static class Bewegungen
     /// <summary>Fuß im Gangzyklus, am Platz gerechnet: Knöchel (Z, Y), Neigung des Fußes (plus = Spitze hoch) und der Zehen.</summary>
     static (float Z, float Y, float Neig, float Zehen) Fuss(Skelett s, float ph, float stand, float weg, bool lauf)
     {
-        var m = s.M; float auf = lauf ? 6 : 18, ab = lauf ? 48 : 46; // Aufsatz- und Abdruckwinkel in Grad
+        var m = s.M; float auf = lauf ? 6 : 18, sprint = lauf ? Math.Clamp((.275f - stand) / .045f, 0, 1) : 0, ab = lauf ? 48 + 8 * sprint : 46; // Aufsatz- und Abdruckwinkel in Grad; sprint: ab 4 m/s hebt die Ferse früher ab, sonst knickt der Fuß über seine Grenze
         (float, float, float, float) Boden(float q) // q = 0 Aufsetzen … 1 Abheben
         {
-            float flach = lauf ? .12f : .14f, heb = lauf ? .2f : .34f, n = q < flach ? auf * (1 - Weich(q / flach)) : q > heb ? -ab * MathF.Pow((q - heb) / (1 - heb), lauf ? 1.5f : 1.8f) : 0; var kz = weg * ((lauf ? .4f : .43f) - q); // Auflagepunkt läuft mit fester Geschwindigkeit nach hinten
+            float flach = lauf ? .12f : .14f, heb = lauf ? .2f - .07f * sprint : .34f, n = q < flach ? auf * (1 - Weich(q / flach)) : q > heb ? -ab * MathF.Pow((q - heb) / (1 - heb), lauf ? 1.5f - .25f * sprint : 1.8f) : 0; var kz = weg * ((lauf ? .4f : .43f) - q); // Auflagepunkt läuft mit fester Geschwindigkeit nach hinten
             if (n >= 0) { var c = Vector3.Transform(new Vector3(0, m.Knoechel, -m.Ferse), X(-n)); return (kz + m.Ferse + c.Z, c.Y, n, 0); }
             var d = Vector3.Transform(new Vector3(0, m.Knoechel - m.BallenHoch, -m.Ballen), X(-n)); return (kz + m.Ballen + d.Z, m.BallenHoch + d.Y, n, n);
         }
@@ -120,10 +125,17 @@ public static class Bewegungen
     /// <summary>Misst eine Bewegung an der Figur: Rutschen der Sohlen am Boden, Sprung an der Schleifennaht, tiefster Punkt, Gleichgewicht, Gelenkgrenzen.</summary>
     public static Messung Messen(Skelett s, Ablauf a)
     {
+        var m = MessenBilder(s, a, .003f); var n = a.Bilder.Count - 1; var f = Math.Min((int)MathF.Ceiling(240 / a.Rate), n < 1 ? 1 : 20000 / n); if (f < 2) return m with { ZwischenTief = m.TiefsterPunkt };
+        // Zwischen den Bildern dreht jedes Programm die Gelenke gleichmäßig weiter. Am Boden ist dort, was höchstens 1 mm hoch ist: sonst zählte schon das Abheben als Rutschen.
+        var fein = new Ablauf { Name = a.Name, Rate = a.Rate * f, Schleife = a.Schleife, Bilder = new(n * f + 1), Weg = [] }; for (var i = 0; i <= n * f; i++) { fein.Bilder.Add(a.Bei(i / fein.Rate, out var w)); fein.Weg.Add(w); } var z = MessenBilder(s, fein, .001f);
+        return m with { Zwischen = z.Rutschen, ZwischenTief = z.TiefsterPunkt, UeberGrenze = Math.Max(m.UeberGrenze, z.UeberGrenze), Schlimmstes = m.Schlimmstes ?? z.Schlimmstes };
+    }
+    static Messung MessenBilder(Skelett s, Ablauf a, float boden)
+    {
         float rutsch = 0, tief = 9, sprung = 0; float? gl = null; var ueber = 0; string? schlimm = null; var max = 0f; Vector3[]? vor = null; var summe = new Vector2[12]; var steh = a.Weg.All(w => w.LengthSquared() < 1e-6f);
         for (var i = 0; i < a.Bilder.Count; i++)
         {
-            var st = s.Stellen(a.Bilder[i], a.Weg.Count == a.Bilder.Count ? a.Weg[i] : default); var so = s.Sohle(st, false).Concat(s.Sohle(st, true)).ToArray(); tief = MathF.Min(tief, so.Min(p => p.Y)); for (var k = 0; k < 12; k++) { if (vor is null || so[k].Y > .003f || vor[k].Y > .003f) { summe[k] = default; continue; } summe[k] += new Vector2(so[k].X - vor[k].X, so[k].Z - vor[k].Z); rutsch = MathF.Max(rutsch, summe[k].Length()); } vor = so;
+            var st = s.Stellen(a.Bilder[i], a.Weg.Count == a.Bilder.Count ? a.Weg[i] : default); var so = s.Sohle(st, false).Concat(s.Sohle(st, true)).ToArray(); tief = MathF.Min(tief, so.Min(p => p.Y)); for (var k = 0; k < 12; k++) { if (vor is null || so[k].Y > boden || vor[k].Y > boden) { summe[k] = default; continue; } summe[k] += new Vector2(so[k].X - vor[k].X, so[k].Z - vor[k].Z); rutsch = MathF.Max(rutsch, summe[k].Length()); } vor = so;
             if (steh && s.Gleichgewicht(st) is { } g) gl = MathF.Min(gl ?? 9, g); for (var r = 1; r < FigurKern.Rollen; r++) { var u = FigurKern.Ueber((Rolle)r, FigurKern.InGrad((Rolle)r, a.Bilder[i].Q[r])); if (u > 2) ueber++; if (u > 2 && u > max) { max = u; schlimm = FigurKern.Info((Rolle)r).Name; } }
         }
         if (a.Bilder.Count > 1) { var x = s.Stellen(a.Bilder[0]); var y = s.Stellen(a.Bilder[^1]); for (var i = 0; i < FigurKern.Rollen; i++) sprung = MathF.Max(sprung, (x.Rp[i] - y.Rp[i]).Length()); } return new(rutsch, sprung, tief, gl, ueber, schlimm);
@@ -139,7 +151,7 @@ public static class Bewegungen
             for (var i = 0; i < n; i++) { if (gew[i]) continue; int l = i, r = i; while (l >= 0 && !gew[l]) l--; while (r < n && !gew[r]) r++; var vl = l >= 0 ? ab[l] * (1 - Weich((i - l) / (a.Rate * .2f))) : default; var vr = r < n ? ab[r] * (1 - Weich((r - i) / (a.Rate * .2f))) : default; ab[i] = vl + vr; }
             for (var i = 0; i < n; i++) if (ab[i].LengthSquared() > 1e-10f) s.Greifen(neu[i], fu, ort[i] - weg[i] + ab[i], null, st[i].Rq[(int)fu]);
         }
-        return new() { Name = a.Name, Bilder = neu, Weg = a.Weg, Rate = a.Rate, Schleife = a.Schleife };
+        return new() { Name = a.Name, Bilder = neu, Weg = a.Weg, Rate = a.Rate, Schleife = a.Schleife, Quelle = a.Quelle };
     }
 
     /// <summary>Hängt Bewegungen aneinander und blendet weich über. Der Weg läuft ohne Sprung weiter, Schleifen wiederholen sich bis zur gewünschten Länge.</summary>
@@ -160,7 +172,7 @@ public static class Bewegungen
             var (a, sek, bl) = teile[k]; var n = Math.Max(1, (int)MathF.Round(sek * rate)); bl = k == 0 ? 0 : Math.Clamp(bl, 0, MathF.Min(sek, 2)); var alt = k > 0 ? teile[k - 1] : default; for (var i = k == 0 ? 0 : 1; i <= n; i++)
             { var t = i / rate; var (p, v) = Lies(a, ab[k] + t * schnell[k]); var (_, v0) = Lies(a, ab[k] + (t - (i == 0 ? 0 : 1 / rate)) * schnell[k]); var d = v - v0; if (t < bl) { var f = Weich(t / bl); var (q, u) = Lies(alt.A, ab[k - 1] + (alt.Sek + t) * schnell[k - 1]); var (_, u0) = Lies(alt.A, ab[k - 1] + (alt.Sek + t - 1 / rate) * schnell[k - 1]); p = Pose.Mischen(q, p, f); d = Vector3.Lerp(u - u0, d, f); } ort += d; l.Add(p); w.Add(ort); }
         }
-        var erg = new Ablauf { Name = name, Bilder = l, Weg = w, Rate = rate }; return teile.Count > 1 ? Schritte(s, erg) : erg;
+        var erg = new Ablauf { Name = name, Bilder = l, Weg = w, Rate = rate, Quelle = Ablauf.QuelleAus(teile.Select(t => t.A.Quelle)) }; return teile.Count > 1 ? Schritte(s, erg) : erg;
     }
 
     /// <summary>Übergänge ohne Gleiten: Der Punkt der Sohle, der den Boden berührt, bleibt stehen. Wird der Abstand zur Bewegung zu groß, macht der Fuß einen kleinen Schritt, nie beide zugleich.</summary>
@@ -176,10 +188,10 @@ public static class Bewegungen
             {
                 var d = q[k] - so[f][i - 1][k]; d.Y = 0; ab[f] -= d; var w = ab[f].Length(); var j = Math.Min(n - 1, i + dauer); var steht = (so[f][j][k] - q[k]).Length() < .02f; var andere = schritt[1 - f] < 0 && so[1 - f][i].Min(p => p.Y) < Unten; if (andere && (w > .14f || w > .012f && steht && (i > ruhe))) { schritt[f] = i; von[f] = ab[f]; }
             }
-            else if (ab[f].LengthSquared() > 0) { var w = ab[f].Length(); ab[f] *= MathF.Max(0, 1 - MathF.Max(.12f, .02f / w)); }
+            else if (ab[f].LengthSquared() > 0) { var w = ab[f].Length(); ab[f] *= MathF.Max(0, 1 - MathF.Max(.12f, .02f / w) * MathF.Min(1, 30 / a.Rate)); }
             if (ab[f].LengthSquared() > 1e-9f || hoch > 1e-4f) { var fu = f == 0 ? Rolle.FussL : Rolle.FussR; s.Greifen(neu[i], fu, st[i].Ort(fu) - a.Weg[i] + ab[f] + new Vector3(0, hoch, 0), null, st[i].Rq[(int)fu]); }
         }
-        return new() { Name = a.Name, Bilder = neu, Weg = a.Weg, Rate = a.Rate, Schleife = a.Schleife };
+        return new() { Name = a.Name, Bilder = neu, Weg = a.Weg, Rate = a.Rate, Schleife = a.Schleife, Quelle = a.Quelle };
     }
 
     // ---------------------------------------------------------------- Schlüsselbilder

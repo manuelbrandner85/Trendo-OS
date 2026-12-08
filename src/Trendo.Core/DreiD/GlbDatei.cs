@@ -23,6 +23,8 @@ public sealed class GlbDatei
     /// <summary>Knoten so geordnet, dass Eltern vor Kindern kommen.</summary>
     public int[] Reihe { get; } public int Dreiecke => Teile.Sum(t => t.I.Length / 3);
 
+    /// <summary>Nennt die Datei irgendwo Mixamo (Gelenke, Bewegungen, Haut, Programm)? Umbenannte Dateien erkennt das nicht.</summary>
+    public bool Mixamo => _mixamo ??= Json.ToJsonString().Contains("mixamo", StringComparison.OrdinalIgnoreCase); bool? _mixamo;
     static InvalidDataException Kaputt(string s) => new(s);
     public GlbDatei(byte[] b, long speicher = MaxSpeicher, CancellationToken ct = default)
     {

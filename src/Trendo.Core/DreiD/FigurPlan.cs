@@ -15,11 +15,14 @@ public sealed class FpBild
     public void Setzen(Pose p) { static float R(float v) => MathF.Round(v, 5); Becken = [R(p.Becken.X), R(p.Becken.Y), R(p.Becken.Z)]; Faust = [R(p.FaustL), R(p.FaustR)]; Q = []; for (var i = 0; i < p.Q.Length; i++) if (MathF.Abs(p.Q[i].W) < .9999999f) Q[((Rolle)i).ToString()] = [R(p.Q[i].X), R(p.Q[i].Y), R(p.Q[i].Z), R(p.Q[i].W)]; }
 }
 /// <summary>Art: stehen, gehen, laufen, sitzen, springen (gerechnet), schluessel (eigene Haltungen) oder datei (eingelesene Bewegung). Sitz: Höhe eines Stuhls, auf dem die eigenen Haltungen beruhen.</summary>
-public sealed class FpBewegung { public string Id { get; set; } = ""; public string Name { get; set; } = ""; public string Art { get; set; } = "stehen"; public double Wert { get; set; } public bool Schleife { get; set; } public string Datei { get; set; } = ""; public int Spur { get; set; } public double Sitz { get; set; } public List<FpBild> Bilder { get; set; } = []; }
+public sealed class FpBewegung { public string Id { get; set; } = ""; public string Name { get; set; } = ""; public string Art { get; set; } = "stehen"; public double Wert { get; set; } public bool Schleife { get; set; } public string Datei { get; set; } = ""; public int Spur { get; set; } public double Sitz { get; set; }
+    /// <summary>Woher die Bewegung stammt: leer (von Trendo gerechnet oder selbst gebaut), offen, eigen, andere oder mixamo. Umgewandelte Bewegungen behalten Angabe und Datei.</summary>
+    public string Herkunft { get; set; } = ""; public List<FpBild> Bilder { get; set; } = []; }
 public sealed class FpTeil { public string Bewegung { get; set; } = ""; public double Sek { get; set; } = 2; public double Blende { get; set; } = .4; }
 public sealed class FigurProjekt
 {
-    public string Name { get; set; } = "Neue Figur"; public string Figur { get; set; } = ""; public string FigurName { get; set; } = ""; public string Herkunft { get; set; } = ""; public double Faktor { get; set; } public Dictionary<string, string> Rollen { get; set; } = [];
+    public string Name { get; set; } = "Neue Figur"; public string Figur { get; set; } = ""; public string FigurName { get; set; } = ""; public string Herkunft { get; set; } = ""; /// <summary>„mixamo“, wenn die Originaldatei oder die Person das sagt.</summary>
+    public string FigurQuelle { get; set; } = ""; public double Faktor { get; set; } public Dictionary<string, string> Rollen { get; set; } = [];
     public List<FpBewegung> Bewegungen { get; set; } = []; public List<FpTeil> Ablauf { get; set; } = []; public bool AmPlatz { get; set; }
 }
 
@@ -42,12 +45,12 @@ public static class FigurPlan
     public static string? Problem(FigurProjekt p)
     {
         static bool In(double v, double a, double b) => double.IsFinite(v) && v >= a && v <= b; static bool Datei(string s) => s.Length == 0 || s.Length <= 80 && s == Path.GetFileName(s) && !s.Contains("..");
-        if (p.Name is null || p.Name.Trim().Length is 0 or > 60) return "Der Name braucht 1 bis 60 Zeichen."; if (p.Herkunft is null || p.Herkunft.Length > 500 || p.FigurName is null || p.FigurName.Length > 120) return "Herkunft oder Figurname ist zu lang."; if (p.Figur is null || !Datei(p.Figur)) return "Der Dateiname der Figur ist ungültig.";
+        if (p.Name is null || p.Name.Trim().Length is 0 or > 60) return "Der Name braucht 1 bis 60 Zeichen."; if (p.Herkunft is null || p.Herkunft.Length > 500 || p.FigurName is null || p.FigurName.Length > 120) return "Herkunft oder Figurname ist zu lang."; if (p.Figur is null || !Datei(p.Figur)) return "Der Dateiname der Figur ist ungültig."; if (p.FigurQuelle is not ("" or "mixamo")) return "Die Herkunft der Figur ist ungültig.";
         if (p.Faktor != 0 && !In(p.Faktor, 1e-5, 1000)) return "Der Maßstab ist ungültig."; if (p.Rollen.Count > FigurKern.Rollen || p.Rollen.Any(r => !Enum.TryParse<Rolle>(r.Key, out _) || r.Value is null || r.Value.Length > 200)) return "Die Zuordnung der Gelenke ist ungültig.";
         if (p.Bewegungen.Count > MaxBewegungen) return $"Mehr als {MaxBewegungen} Bewegungen gehen nicht."; if (p.Ablauf.Count > MaxTeile) return $"Mehr als {MaxTeile} Teile im Ablauf gehen nicht."; if (p.Bewegungen.Any(b => !DokumentIds.Gueltig(b.Id)) || p.Bewegungen.Select(b => b.Id).Distinct().Count() != p.Bewegungen.Count) return "Eine Bewegung hat eine ungültige Kennung.";
         foreach (var b in p.Bewegungen)
         {
-            if (b.Name is null || b.Name.Trim().Length is 0 or > 60) return "Jede Bewegung braucht einen Namen mit 1 bis 60 Zeichen."; if (b.Art is null || b.Art is not ("schluessel" or "datei") && Bewegungen.Arten.All(a => a.Id != b.Art)) return "Diese Art von Bewegung gibt es nicht."; if (!Datei(b.Datei) || b.Spur is < 0 or > 9999 || b.Art == "datei" && b.Datei.Length == 0) return "Die eingelesene Bewegung ist ungültig."; if (!In(b.Sitz, 0, 1.5)) return "Die Sitzhöhe ist ungültig.";
+            if (b.Name is null || b.Name.Trim().Length is 0 or > 60) return "Jede Bewegung braucht einen Namen mit 1 bis 60 Zeichen."; if (b.Art is null || b.Art is not ("schluessel" or "datei") && Bewegungen.Arten.All(a => a.Id != b.Art)) return "Diese Art von Bewegung gibt es nicht."; if (!Datei(b.Datei) || b.Spur is < 0 or > 9999 || b.Art == "datei" && b.Datei.Length == 0) return "Die eingelesene Bewegung ist ungültig."; if (b.Herkunft is not ("" or "offen" or "eigen" or "andere" or "mixamo")) return "Die Herkunft einer Bewegung ist ungültig."; if (!In(b.Sitz, 0, 1.5)) return "Die Sitzhöhe ist ungültig.";
             if (Bewegungen.Arten.FirstOrDefault(a => a.Id == b.Art) is { } art && !In(b.Wert, art.Von - 1e-6, art.Bis + 1e-6)) return $"{art.Wert} muss zwischen {art.Von:0.##} und {art.Bis:0.##} {art.Einheit} liegen.";
             if (b.Art == "schluessel" && b.Bilder.Count == 0 || b.Bilder.Count > MaxBilder) return $"Eine eigene Bewegung braucht 1 bis {MaxBilder} Schlüsselbilder."; for (var i = 0; i < b.Bilder.Count; i++)
             {
@@ -69,24 +72,37 @@ public static class FigurPlan
     /// <summary>Rechnet eine Bewegung für die Figur. <paramref name="datei"/> liefert eingelesene Dateien.</summary>
     public static Ablauf Rechnen(FpBewegung b, Skelett s, Func<string, byte[]> datei)
     {
-        Ablauf a; if (b.Art == "schluessel") return Bewegungen.AusSchluesseln(b.Name, [.. b.Bilder.Select(k => new Bewegungen.Schluessel((float)k.T, k.Haltung(), k.Kurve))], b.Schleife);
-        if (b.Art == "datei") { var (l, q) = Einlesen(datei(b.Datei), b.Datei, b.Spur); a = Anpassen(l, q, s); } else a = Bewegungen.Rechnen(b.Art, s, (float)b.Wert); return new() { Name = b.Name, Bilder = a.Bilder, Weg = a.Weg, Rate = a.Rate, Schleife = b.Schleife };
+        Ablauf a; if (b.Art == "schluessel") a = Bewegungen.AusSchluesseln(b.Name, [.. b.Bilder.Select(k => new Bewegungen.Schluessel((float)k.T, k.Haltung(), k.Kurve))], b.Schleife, b.Bilder.Any(k => Math.Abs(k.T * 30 - Math.Round(k.T * 30)) > .05) ? 60 : 30);
+        else if (b.Art == "datei") { var (l, q) = Einlesen(datei(b.Datei), b.Datei, b.Spur); a = Anpassen(l, q, s); } else a = Bewegungen.Rechnen(b.Art, s, (float)b.Wert, b.Art is "laufen" or "springen" ? 60 : 30); // schnelle Bewegungen: bei 30 Bildern taucht der Fuß dazwischen mehrere Millimeter ein
+        return new() { Name = b.Name, Bilder = a.Bilder, Weg = a.Weg, Rate = a.Rate, Schleife = b.Schleife, Quelle = Ablauf.QuelleAus([a.Quelle, b.Herkunft.Length == 0 && b.Art == "datei" ? "offen" : b.Herkunft]) };
+    }
+    /// <summary>Setzt die Herkunft für alle Bewegungen aus derselben Datei, auch umgewandelte. „Mixamo“ bleibt stehen.</summary>
+    public static void HerkunftSetzen(FigurProjekt p, FpBewegung b, string h)
+    {
+        var l = p.Bewegungen.Where(x => x == b || b.Datei.Length > 0 && x.Datei == b.Datei).ToList(); if (h != "mixamo" && l.Any(x => x.Herkunft == "mixamo")) throw new InvalidOperationException("Diese Bewegung ist als Mixamo eingetragen. Das bleibt so. Eine falsche Wahl nimmst du mit „Rückgängig“ zurück."); foreach (var x in l) x.Herkunft = h;
+    }
+    /// <summary>Sucht „mixamo“ in einer beliebigen Datei (FBX, DAE, BVH), auch in 16-Bit-Text.</summary>
+    public static bool NenntMixamo(ReadOnlySpan<byte> b)
+    {
+        var w = "mixamo"u8; for (var i = 0; ; i++) { var n = b[i..].IndexOfAny((byte)'m', (byte)'M'); if (n < 0) return false; i += n; foreach (var s in (ReadOnlySpan<int>)[1, 2]) { var k = 1; while (k < w.Length && i + k * s < b.Length && (b[i + k * s] | 32) == w[k]) k++; if (k == w.Length) return true; } }
     }
     /// <summary>Namen der Bewegungen in einer Datei (BVH: genau eine).</summary>
     public static IReadOnlyList<string> Spuren(byte[] b, string name) => name.EndsWith(".bvh", StringComparison.OrdinalIgnoreCase) ? [Einlesen(b, name, 0).A.Name] : new GlbDatei(b).Animationen is { Count: > 0 } l ? [.. l.Select((a, i) => a.Name.Length > 0 ? a.Name : $"Bewegung {i + 1}")] : throw new InvalidDataException("In der Datei ist keine Bewegung.");
-    public static (Ablauf A, Skelett S) Einlesen(byte[] b, string name, int spur)
+    static Ablauf Mit(Ablauf a, string quelle) => new() { Name = a.Name, Bilder = a.Bilder, Weg = a.Weg, Rate = a.Rate, Schleife = a.Schleife, Quelle = quelle };
+    /// <summary>Liest eine Bewegung. Nennt die Datei Mixamo, steht das in <see cref="Ablauf.Quelle"/>.</summary>
+    public static (Ablauf A, Skelett S) Einlesen(byte[] b, string name, int spur, CancellationToken ct = default)
     {
-        if (name.EndsWith(".bvh", StringComparison.OrdinalIgnoreCase)) { if (b.Length > 50 * 1024 * 1024) throw new InvalidDataException("Die BVH-Datei ist größer als 50 MB."); var a = Bvh.Lesen(Encoding.UTF8.GetString(b), "BVH-Bewegung", out var s); return (a, s); }
-        var f = new FigurDatei(b); if (!f.S.Brauchbar) throw new InvalidDataException("Der Figur in der Datei fehlen Gelenke: " + string.Join(", ", f.S.Fehlt) + "."); if (spur >= f.D.Animationen.Count) throw new InvalidDataException("In der Datei ist keine Bewegung."); return (Bewegungen.AusGlb(f.D, f.S, f.G, f.D.Animationen[spur]), f.S);
+        if (name.EndsWith(".bvh", StringComparison.OrdinalIgnoreCase)) { if (b.Length > 50 * 1024 * 1024) throw new InvalidDataException("Die BVH-Datei ist größer als 50 MB."); var a = Bvh.Lesen(Encoding.UTF8.GetString(b), "BVH-Bewegung", out var s); return (NenntMixamo(b) ? Mit(a, "mixamo") : a, s); }
+        var f = new FigurDatei(b, ct: ct); if (!f.S.Brauchbar) throw new InvalidDataException("Der Figur in der Datei fehlen Gelenke: " + string.Join(", ", f.S.Fehlt) + "."); if (spur >= f.D.Animationen.Count) throw new InvalidDataException("In der Datei ist keine Bewegung."); var g = Bewegungen.AusGlb(f.D, f.S, f.G, f.D.Animationen[spur]); return (f.Mixamo ? Mit(g, "mixamo") : g, f.S);
     }
     /// <summary>Überträgt eine Bewegung auf andere Körpermaße: Beckenweg und Vorwärtsweg wachsen mit der Beinlänge, danach werden die Füße gehalten.</summary>
     public static Ablauf Anpassen(Ablauf a, Skelett von, Skelett zu)
     {
-        var f = (zu.M.Ober + zu.M.Unter) / MathF.Max(1e-4f, von.M.Ober + von.M.Unter); var n = new Ablauf { Name = a.Name, Rate = a.Rate, Schleife = a.Schleife, Weg = [.. a.Weg.Select(w => w * f)], Bilder = [.. a.Bilder.Select(p => { var q = p.Kopie(); q.Becken *= f; return q; })] }; return Bewegungen.FuesseHalten(zu, n);
+        var f = (zu.M.Ober + zu.M.Unter) / MathF.Max(1e-4f, von.M.Ober + von.M.Unter); var n = new Ablauf { Name = a.Name, Rate = a.Rate, Schleife = a.Schleife, Quelle = a.Quelle, Weg = [.. a.Weg.Select(w => w * f)], Bilder = [.. a.Bilder.Select(p => { var q = p.Kopie(); q.Becken *= f; return q; })] }; return Bewegungen.FuesseHalten(zu, n);
     }
     public static Ablauf Gesamt(FigurProjekt p, Skelett s, Func<string, byte[]> datei)
     {
-        var c = new Dictionary<string, Ablauf>(); Ablauf A(string id) => c.TryGetValue(id, out var a) ? a : c[id] = Rechnen(p.Bewegungen.First(b => b.Id == id), s, datei); return Bewegungen.Verbinden(s, "Ablauf", [.. p.Ablauf.Select(t => (A(t.Bewegung), (float)t.Sek, (float)t.Blende))]);
+        var c = new Dictionary<string, Ablauf>(); Ablauf A(string id) => c.TryGetValue(id, out var a) ? a : c[id] = Rechnen(p.Bewegungen.First(b => b.Id == id), s, datei); var l = p.Ablauf.Select(t => (A(t.Bewegung), (float)t.Sek, (float)t.Blende)).ToList(); return Bewegungen.Verbinden(s, "Ablauf", l, l.Any(x => x.Item1.Rate > 45) ? 60 : 30);
     }
     /// <summary>Alles für den Export: jede Bewegung einzeln und der Ablauf, wenn er mindestens zwei Teile hat.</summary>
     public static List<Ablauf> Alle(FigurProjekt p, Skelett s, Func<string, byte[]> datei) { var l = p.Bewegungen.Select(b => Rechnen(b, s, datei)).ToList(); if (p.Ablauf.Count > 1) l.Add(Gesamt(p, s, datei)); return l; }
@@ -96,7 +112,7 @@ public static class FigurPlan
     /// <summary>Macht aus einer gerechneten Bewegung eigene Schlüsselbilder: so wenige, dass jede Hand und jeder Fuß auf 1 cm stimmt.</summary>
     public static List<FpBild> InSchluessel(Ablauf a, Skelett s, float genau = .01f)
     {
-        var n = a.Bilder.Count; if (n < 2) return [Bild(a.Bilder[0], 0, "k1")]; var nimm = new SortedSet<int> { 0, n - 1 }; Rolle[] end = [Rolle.HandL, Rolle.HandR, Rolle.FussL, Rolle.FussR, Rolle.Kopf]; var soll = a.Bilder.Select(p => { var t = s.Stellen(p); return end.Select(t.Ort).ToArray(); }).ToArray(); if (n > 1800) throw new InvalidOperationException("Die Bewegung ist länger als eine Minute. Kürze sie zuerst.");
+        var n = a.Bilder.Count; if (n < 2) return [Bild(a.Bilder[0], 0, "k1")]; var nimm = new SortedSet<int> { 0, n - 1 }; Rolle[] end = [Rolle.HandL, Rolle.HandR, Rolle.FussL, Rolle.FussR, Rolle.Kopf]; var soll = a.Bilder.Select(p => { var t = s.Stellen(p); return end.Select(t.Ort).ToArray(); }).ToArray(); if (a.Dauer > 60) throw new InvalidOperationException("Die Bewegung ist länger als eine Minute. Kürze sie zuerst.");
         while (nimm.Count < MaxBilder)
         {
             var l = nimm.ToList(); var k = l.Select(i => new Bewegungen.Schluessel(i / a.Rate, a.Bilder[i], "fliessend")).ToList(); var neu = new List<int>(); for (var j = 0; j + 1 < l.Count; j++) { var w = genau; var bei = -1; for (var i = l[j] + 1; i < l[j + 1]; i++) { var t = s.Stellen(Bewegungen.Zwischen(k, i / a.Rate)); for (var e = 0; e < end.Length; e++) { var d = (t.Ort(end[e]) - soll[i][e]).Length(); if (d > w) (w, bei) = (d, i); } } if (bei >= 0) neu.Add(bei); }

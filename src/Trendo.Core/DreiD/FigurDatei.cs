@@ -11,15 +11,15 @@ public sealed class FigurDatei
     public GlbDatei D { get; } public Skelett S { get; } public int[] G { get; } public bool Mixamo { get; } public float Hoehe { get; } public string Herkunft { get; } readonly Matrix4x4[] _ruhe; readonly int[] _knotenZuGelenk;
     static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
 
-    public FigurDatei(byte[] b, IReadOnlyDictionary<string, string>? zuordnung = null, float faktor = 0)
+    public FigurDatei(byte[] b, IReadOnlyDictionary<string, string>? zuordnung = null, float faktor = 0, CancellationToken ct = default)
     {
-        D = new(b); if (D.Haeute.Count == 0) throw new InvalidDataException("Die Datei hat kein Skelett. Trendo braucht eine Figur mit Gelenken und Gewichten."); var gel = D.Haeute.SelectMany(h => h.Gelenke).ToHashSet(); void Grenze() { if (gel.Count > GlbDatei.MaxGelenke) throw new InvalidDataException($"Die Figur hat mehr als {GlbDatei.MaxGelenke} Gelenke."); } Grenze();
+        D = new(b, ct: ct); if (D.Haeute.Count == 0) throw new InvalidDataException("Die Datei hat kein Skelett. Trendo braucht eine Figur mit Gelenken und Gewichten."); var gel = D.Haeute.SelectMany(h => h.Gelenke).ToHashSet(); void Grenze() { if (gel.Count > GlbDatei.MaxGelenke) throw new InvalidDataException($"Die Figur hat mehr als {GlbDatei.MaxGelenke} Gelenke."); } Grenze();
         // Eltern der Gelenke, die selbst kein Gelenk sind, gehören nur dazu, wenn sie zwischen Gelenken liegen
         foreach (var g in gel.ToList()) { var l = new List<int>(); for (var e = D.K[g].Eltern; e >= 0; e = D.K[e].Eltern) { if (gel.Contains(e)) { gel.UnionWith(l); Grenze(); break; } l.Add(e); } }
         var folge = D.Reihe.Where(gel.Contains).ToArray(); G = folge; _knotenZuGelenk = new int[D.K.Count]; Array.Fill(_knotenZuGelenk, -1); for (var i = 0; i < G.Length; i++) _knotenZuGelenk[G[i]] = i;
         _ruhe = D.Welt(); var el = G.Select(k => { for (var e = D.K[k].Eltern; e >= 0; e = D.K[e].Eltern) if (_knotenZuGelenk[e] >= 0) return _knotenZuGelenk[e]; return -1; }).ToArray(); var ru = G.Select(k => _ruhe[k].Translation).ToArray(); var rq = G.Select(k => Drehung(_ruhe[k])).ToArray(); var na = G.Select(k => D.K[k].Name).ToArray();
         var pk = Punkte(_ruhe); if (pk.Count == 0) throw new InvalidDataException("Die Datei enthält keine Figur mit Gewichten."); var vor = new Skelett(na, el, ru, rq, 1, zuordnung, pk); var h = vor.Brauchbar ? pk.Select(p => Vector3.Transform(p, vor.Basis).Y).Aggregate((Lo: float.MaxValue, Hi: float.MinValue), (a, y) => (MathF.Min(a.Lo, y), MathF.Max(a.Hi, y))) : (pk.Min(p => p.Y), pk.Max(p => p.Y)); Hoehe = h.Item2 - h.Item1;
-        S = faktor is 0 or 1 ? vor : new Skelett(na, el, ru, rq, faktor, zuordnung, pk); Mixamo = na.Any(n => n.Contains("mixamorig", StringComparison.OrdinalIgnoreCase)); Herkunft = D.Json["asset"]?["copyright"] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var c) ? (c.Length > 300 ? c[..300] : c) : "";
+        S = faktor is 0 or 1 ? vor : new Skelett(na, el, ru, rq, faktor, zuordnung, pk); Mixamo = D.Mixamo; Herkunft = D.Json["asset"]?["copyright"] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var c) ? (c.Length > 300 ? c[..300] : c) : "";
     }
 
     public static Quaternion Drehung(Matrix4x4 m)
@@ -68,10 +68,11 @@ public sealed class FigurDatei
         l.Add(("Lizenz", Mixamo ? false : Herkunft.Length > 0 ? true : null, Mixamo ? "Mixamo-Figur: Sie darf nur im fertigen Spiel weitergegeben werden. Der Export ist hier gesperrt, nutze „Spiele bauen“." : Herkunft.Length > 0 ? Herkunft : "In der Datei steht keine Lizenz. Kläre sie, bevor du die Figur weitergibst.")); return l;
     }
 
-    /// <summary>GLB mit allen Bewegungen. Vorwärtsweg liegt auf dem Wurzelgelenk, sonst auf dem Becken.</summary>
+    public const string MixamoFigur = "Mixamo-Figuren darf Trendo nicht einzeln ausgeben. Nutze sie im fertigen Spiel über „Spiele bauen“.";
+    /// <summary>GLB mit allen Bewegungen. Mixamo-Bewegungen und solche ohne Angabe der Herkunft sind gesperrt. Vorwärtsweg liegt auf dem Wurzelgelenk, sonst auf dem Becken.</summary>
     public byte[] Glb(IReadOnlyList<Ablauf> ab, bool amPlatz, bool alteBehalten = false, bool godot = false)
     {
-        if (Mixamo) throw new InvalidOperationException("Mixamo-Figuren darf Trendo nicht einzeln ausgeben. Nutze sie im fertigen Spiel über „Spiele bauen“."); if (ab.Count > 0 && !S.Brauchbar) throw new InvalidOperationException("Der Figur fehlen Gelenke: " + string.Join(", ", S.Fehlt) + ".");
+        if (Mixamo) throw new InvalidOperationException(MixamoFigur); for (var i = 0; i < ab.Count; i++) if (ab[i].Quelle.Length > 0) throw new InvalidOperationException(ab[i].Quelle == "mixamo" ? $"Bewegung {i + 1} in der Liste stammt von Mixamo. Solche Bewegungen darf Trendo nicht einzeln ausgeben. Lösch sie hier für die Ausgabe und nutze sie im fertigen Spiel über „Spiele bauen“." : $"Bewegung {i + 1} in der Liste ist eingelesen. Wähl unter „Bewegung“ zuerst, woher sie stammt."); if (ab.Count > 0 && !S.Brauchbar) throw new InvalidOperationException("Der Figur fehlen Gelenke: " + string.Join(", ", S.Fehlt) + ".");
         var neu = new List<(string, float[], List<(int, string, float[])>)>(); var namen = new HashSet<string>(); foreach (var a in ab)
         {
             var n = a.Bilder.Count; var la = new (Vector3 T, Quaternion R)[n][]; Parallel.For(0, n, i => la[i] = Lage(a.Bilder[i], amPlatz || a.Weg.Count != n ? default : a.Weg[i])); var kv = new List<(int, string, float[])>(); foreach (var k in G)
