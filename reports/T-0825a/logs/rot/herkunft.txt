@@ -1,0 +1,17 @@
+Befund vom 08.12.2026: gemerkter Inhalt ohne seine Herkunft. Lauf vor der Korrektur (vorher/nachher, behalten, Claudes Arbeitsdatei):
+    T-0825a Sicherheit: Vorher, Nachher, Behalten, KI-Vorschau und Claudes Arbeitsdatei machen aus fremdem Inhalt kein eigenes Projekt(weg: "nachher") [FAIL]
+      fremder Inhalt gilt als eigenes Projekt: nachher
+        tests\Trendo.App.Tests\T0825aKonsoleUiTests.cs(176,0): at Trendo.App.Tests.T0825aKonsole_Ui.Herkunft_wandert_mit(String weg)
+    T-0825a Sicherheit: Vorher, Nachher, Behalten, KI-Vorschau und Claudes Arbeitsdatei machen aus fremdem Inhalt kein eigenes Projekt(weg: "behalten") [FAIL]
+      fremder Inhalt gilt als eigenes Projekt: behalten
+        tests\Trendo.App.Tests\T0825aKonsoleUiTests.cs(176,0): at Trendo.App.Tests.T0825aKonsole_Ui.Herkunft_wandert_mit(String weg)
+    T-0825a Sicherheit: Vorher, Nachher, Behalten, KI-Vorschau und Claudes Arbeitsdatei machen aus fremdem Inhalt kein eigenes Projekt(weg: "datei") [FAIL]
+      fremder Inhalt gilt als eigenes Projekt: datei
+        tests\Trendo.App.Tests\T0825aKonsoleUiTests.cs(176,0): at Trendo.App.Tests.T0825aKonsole_Ui.Herkunft_wandert_mit(String weg)
+
+KI-Vorschau, nur diese Korrektur herausgenommen:
+    T-0825a Sicherheit: Vorher, Nachher, Behalten, KI-Vorschau und Claudes Arbeitsdatei machen aus fremdem Inhalt kein eigenes Projekt(weg: "vorschau") [FAIL]
+      fremder Inhalt gilt als eigenes Projekt: vorschau
+        tests\Trendo.App.Tests\T0825aKonsoleUiTests.cs(176,0): at Trendo.App.Tests.T0825aKonsole_Ui.Herkunft_wandert_mit(String weg)
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 4, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 13,301s

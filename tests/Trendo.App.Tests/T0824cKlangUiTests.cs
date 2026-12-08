@@ -70,28 +70,28 @@ static class T0824cHilfe
     }
 
     /// <summary>KI-Fachaktion mit ersetzter KI: Vorschau ändert nichts, „Ja, behalten“ ist ein Schritt, Rückgängig stellt alles her, Geheimes geht nicht an die KI.</summary>
-    internal static async Task KiLauf(MainWindow w, string key, string antwort, string prompt, Action<JsonObject> notiz, Action<ProgramDocument> check)
+    internal static async Task KiLauf(MainWindow w, string key, string antwort, string prompt, Action<JsonObject> notiz, Action<ProgramDocument> check, string vorlage = "beispiel", bool geheim = true)
     {
-        var ki = new FixedKi(_ => antwort); w.KiBackendsOverride = () => [ki]; var d = Open(w, key, "beispiel"); notiz(d.Data); w.Show(key); Settle(); var vor = d.Data.ToJsonString(); var h = d.History.Count;
+        var ki = new FixedKi(_ => antwort); w.KiBackendsOverride = () => [ki]; var d = Open(w, key, vorlage); notiz(d.Data); w.Show(key); Settle(); var vor = d.Data.ToJsonString(); var h = d.History.Count;
         var ph = await Ask(w, key, prompt); Assert.True(ph == "vorschau", ph + ": " + w.AssistLast?.Message); Assert.Equal(vor, d.Data.ToJsonString()); Assert.NotEmpty(ki.Alles); Assert.DoesNotContain(ki.Alles, t => t.Contains("GEHEIM-77"));
-        Tap(w, "assist-apply"); await Until(() => w.AssistLast?.Phase is "fertig" or "fehler"); Assert.True(w.AssistLast!.Value.Phase == "fertig", w.AssistLast.Value.Message); check(d); Assert.Contains("GEHEIM-77", d.Data.ToJsonString()); Assert.Equal(h + 1, d.History.Count);
+        Tap(w, "assist-apply"); await Until(() => w.AssistLast?.Phase is "fertig" or "fehler"); Assert.True(w.AssistLast!.Value.Phase == "fertig", w.AssistLast.Value.Message); check(d); if (geheim) Assert.Contains("GEHEIM-77", d.Data.ToJsonString()); Assert.Equal(h + 1, d.History.Count);
         Tap(w, "assist-undo"); Assert.Equal(vor, d.Data.ToJsonString());
     }
     internal static void Setze(JsonObject ziel, JsonObject neu) { ziel.Clear(); foreach (var (k, v) in neu) ziel[k] = v?.DeepClone(); }
 
     /// <summary>Echtlauf mit der lokalen KI, Rohantwort im Beleg. Nur mit TRENDO_T0824C_ECHT=&lt;Belegordner&gt;.</summary>
-    internal static async Task Echt(string key, string titel, string datei, string prompt, Func<ProgramDocument, string> check)
+    internal static async Task Echt(string key, string titel, string datei, string prompt, Func<ProgramDocument, string> check, string vorlage = "beispiel", string schalter = "TRENDO_T0824C_ECHT", string aufgabe = "T-0824c")
     {
-        if (Environment.GetEnvironmentVariable("TRENDO_T0824C_ECHT") is not { Length: > 0 } beleg) { Assert.Skip("Echtlauf nur mit TRENDO_T0824C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC)."); return; }
+        if (Environment.GetEnvironmentVariable(schalter) is not { Length: > 0 } beleg) { Assert.Skip($"Echtlauf nur mit {schalter}=<Belegordner> (braucht Ollama mit Modell auf diesem PC)."); return; }
         Directory.CreateDirectory(beleg); var (w, _, _) = Ui.Open(); MainWindow.AssistStepDelayMs = 0; var log = new StringBuilder(); void L(string s) { log.AppendLine(s); } bool? gut = null;
         try
         {
             w.KiBackendsOverride = () => [new OllamaBackend()]; Ui.UseRealModels(w); w.Intel.LocalFirstAnswerTimeout = TimeSpan.FromMinutes(8); _ = w.InstalledModels; Assert.Equal("ollama-api", w.LastModelScan?.Source);
             if (Environment.GetEnvironmentVariable("TRENDO_ASSIST_MODELL") is { Length: > 0 } own) KiModel.Select(w.Core.DataRoot, own, w.Core.Audit);
-            L($"# T-0824c ECHT: lokale KI in „{titel}“"); L(""); L($"Datum: {DateTime.Now:yyyy-MM-dd HH:mm} · Ollama 127.0.0.1:11434 · Modell: {w.KiModelChoice.Model}"); L("");
+            L($"# {aufgabe} ECHT: lokale KI in „{titel}“"); L(""); L($"Datum: {DateTime.Now:yyyy-MM-dd HH:mm} · Ollama 127.0.0.1:11434 · Modell: {w.KiModelChoice.Model}"); L("");
             for (var v = 0; v < 2 && gut is null; v++)
             {
-                var d = Open(w, key, "beispiel"); var vor = d.Data.ToJsonString(); var h = d.History.Count; var sw = System.Diagnostics.Stopwatch.StartNew(); var phase = await Ask(w, key, prompt, 400_000, true);
+                var d = Open(w, key, vorlage); var vor = d.Data.ToJsonString(); var h = d.History.Count; var sw = System.Diagnostics.Stopwatch.StartNew(); var phase = await Ask(w, key, prompt, 400_000, true);
                 L($"- Auftrag: {prompt}"); L($"- Nach {sw.Elapsed.TotalSeconds:F0} s: {phase} – {w.AssistLast?.Message}"); L($"- KI-Antwort (roh): `{(w.AssistLastKiAnswer ?? "").Replace("`", "'").ReplaceLineEndings(" ")}`"); Assert.Equal(vor, d.Data.ToJsonString());
                 if (phase != "vorschau") { L("- KEINE Vorschau"); L(""); if (phase is "fragen" or "fehler") Tap(w, "assist-close"); continue; }
                 Tap(w, "assist-apply"); await Until(() => w.AssistLast?.Phase is "fertig" or "fehler", 60000); gut = w.AssistLast!.Value.Phase == "fertig" && d.History.Count == h + 1; L($"- Nach „Ja, behalten“: {w.AssistLast.Value.Phase}. {(gut.Value ? check(d) : w.AssistLast.Value.Message)}");

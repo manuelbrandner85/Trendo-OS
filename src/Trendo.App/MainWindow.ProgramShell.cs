@@ -440,6 +440,8 @@ public partial class MainWindow
     /// <summary>Studio-Programm anmelden: Seite, Reiter und Suchbegriffe wie bei jeder Studio-Seite.</summary>
     private void RegisterProgram(List<(string, string, string)> tabs, ProgramSpec spec, params string[] words)
     {
+        // T-0825a: Zwei Studios mit demselben Schlüssel verdrängen einander still. Das fällt so beim ersten Test auf.
+        if (Programs.TryGetValue(spec.Key, out var da) && da.Studio != spec.Studio) throw new InvalidOperationException($"„{spec.Key}“ gehört schon zu {da.Studio} und geht nicht für {spec.Studio}.");
         Programs[spec.Key] = spec;
         RegisterTab(tabs, spec.Key, spec.Title, spec.Studio, () => ProgramView(spec), words);
         if (_progAutosave is null)
@@ -469,7 +471,7 @@ public partial class MainWindow
         var spec = Programs[key];
         var t = spec.Templates.FirstOrDefault(x => x.Id == templateId) ?? spec.Templates.FirstOrDefault();
         var d = new ProgramDocument(spec.Studio, t is null || t.Id == "leer" ? "Unbenannt" : t.Name, t?.Create() ?? []);
-        var l = ProgramDocs(key); l.Add(d); _progActive[key] = l.Count - 1;
+        var l = ProgramDocs(key); l.Add(d); _progActive[key] = l.Count - 1; EwNeu(d); // T-0825a: nur so entstandene Projekte gelten als eigene
         _progMsg[key] = t is null || t.Id == "leer" ? "Neues Dokument." : $"Vorlage „{t.Name}“ geöffnet.";
         return d;
     }
@@ -1710,7 +1712,7 @@ public partial class MainWindow
         // Projektdaten
         var json = new TextBox { Name = "prog-data-text", Text = d.Data.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }), AcceptsReturn = true, FontFamily = new FontFamily("Consolas, Cascadia Mono, monospace"), FontSize = 12, Width = 560, Height = 380, TextWrapping = TextWrapping.NoWrap };
         var apply = new Button { Name = "prog-data-apply", Content = "Übernehmen", Background = Accent, Foreground = OnAccent, Padding = new Thickness(12, 6) };
-        apply.Click += (_, _) => ProgramRun(key, () => { d.ReplaceData(json.Text ?? ""); _progMsg[key] = "Projektdaten übernommen – „Rückgängig“ stellt den alten Stand her."; });
+        apply.Click += (_, _) => ProgramRun(key, () => { d.ReplaceData(json.Text ?? ""); d.NeueHerkunft(); /* T-0825a: eingefügte Daten können von anderswo stammen */ _progMsg[key] = "Projektdaten übernommen – „Rückgängig“ stellt den alten Stand her."; });
 
         return [
             Tool("prog-history", $"Verlauf ({steps.Count})", "Änderungen ansehen und zu einem früheren Stand zurückspringen", new ScrollViewer { MaxHeight = 360, Width = 320, Content = hist }),

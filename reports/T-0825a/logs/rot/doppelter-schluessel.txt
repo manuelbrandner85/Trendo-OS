@@ -1,0 +1,19 @@
+Eigener Fehler im Stand d0141dbdd: „Kommandozeilen-Programme“ benutzte den Schlüssel von „Konsolenspiele portieren“ und verdrängte das Studio.
+    Konsole: Einrichten holt die feste Fassung, legt die Skills ins Projekt und meldet Fehler verständlich [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+        tests\Trendo.App.Tests\UiTests.cs(95,0): at Trendo.App.Tests.Ui.Find[T](Window w, String name)
+        tests\Trendo.App.Tests\ConsolePortUiTests.cs(53,0): at Trendo.App.Tests.ConsolePort_Ui.Install()
+    Konsole: Ohne Besitz-Bestätigung bleiben die Schritte gesperrt; danach geht der richtige Auftrag an Claude [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+        tests\Trendo.App.Tests\UiTests.cs(95,0): at Trendo.App.Tests.Ui.Find[T](Window w, String name)
+        tests\Trendo.App.Tests\ConsolePortUiTests.cs(22,0): at Trendo.App.Tests.ConsolePort_Ui.Gate_and_send()
+    Konsole T-0752: Freies Spiel – ohne PS2Recomp und CMake BLOCKIERT vor dem ersten Schritt, Start gesperrt, nichts wird aufgerufen [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+        tests\Trendo.App.Tests\UiTests.cs(95,0): at Trendo.App.Tests.Ui.Find[T](Window w, String name)
+        tests\Trendo.App.Tests\ConsolePortUiTests.cs(83,0): at Trendo.App.Tests.ConsolePort_Ui.Free_port_blocked()
+    Konsole T-0752: Freies Spiel – Klick auf Lizenz, Programm, Ordner und „Portieren starten“ bis zur Ergebnisdatei, dann Probelauf [FAIL]
+      System.InvalidOperationException : Sequence contains no matching element
+        tests\Trendo.App.Tests\UiTests.cs(95,0): at Trendo.App.Tests.Ui.Find[T](Window w, String name)
+        tests\Trendo.App.Tests\ConsolePortUiTests.cs(103,0): at Trendo.App.Tests.ConsolePort_Ui.Free_port_click_to_result()
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 4, Errors: 0, Failed: 4, Skipped: 0, Not Run: 0, Time: 3,728s

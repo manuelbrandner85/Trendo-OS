@@ -434,6 +434,18 @@ public static class StudioTeams
         T("STUDIO-BOARDGAME-01", "Spiele-Team", // T-0824c
             R("bg-autorin", "Spieleautorin", "schreibt Kartentexte und achtet auf klare Regeln", "eigene Ideen, keine bekannten Spiele, Vorhandenes bleibt", true),
             R("bg-testerin", "Testerin", "prüft Chancen, Spieldauer und Lücken im Regelheft", "nur Zahlen aus der Rechnung")),
+        T("STUDIO-CLI-01", "Entwickler-Team", // T-0825a
+            R("kb-entwicklerin", "Entwicklerin", "legt Befehle, Angaben und Bausteine an", "klare Namen, geprüfte Eingaben, Vorhandenes bleibt", true),
+            R("kb-testerin", "Testerin", "prüft Aufrufe, Exitcodes und Testfälle", "nur Ergebnisse aus dem Lauf")),
+        T("STUDIO-INSTALLER-01", "Entwickler-Team", // T-0825a
+            R("ib-auslieferung", "Auslieferung", "schreibt Neuerungen und stellt Angaben zusammen", "kurz, für Nutzer verständlich, nichts erfunden", true),
+            R("ib-pruefung", "Prüfung", "prüft Dateien, Version und Zugangsdaten", "nur Ergebnisse aus der echten Prüfung")),
+        T("STUDIO-ADDON-01", "Entwickler-Team", // T-0825a
+            R("ad-entwicklung", "Entwicklung", "wählt Bausteine und schreibt kurzen Code", "nur Schnittstellen aus der offiziellen Doku", true),
+            R("ad-pruefung", "Prüfung", "prüft Manifest, Version und Probe", "nur Ergebnisse aus der echten Probe")),
+        T("STUDIO-DESKTOPAPP-01", "Entwickler-Team", // T-0825a
+            R("pa-entwurf", "Fenster-Entwurf", "ordnet Felder, Knöpfe und Menüs", "jedes Feld ist beschriftet und per Tastatur erreichbar", true),
+            R("pa-pruefung", "Prüfung", "prüft Regeln, Kontrast und Bau", "nur Ergebnisse aus Prüfung und Compiler")),
     ];
 
     public static StudioTeam? For(string? studioId) => All.FirstOrDefault(t => t.StudioId == studioId);

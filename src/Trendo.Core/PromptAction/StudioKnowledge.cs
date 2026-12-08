@@ -1837,6 +1837,62 @@ public static class StudioKnowledgeBase
             ["Simuliert werden nur Regeln aus Bausteinen, der Rest wird genannt", "Gespielt wird an einem PC, nicht über das Netz", "Bögen mit 100 % drucken und die Linie von 100 mm nachmessen"],
             ["CORE-06"],
             true),
+        ["STUDIO-CLI-01"] = new("STUDIO-CLI-01", // T-0825a
+            "Programme für die Kommandozeile bauen: Befehle und Unterbefehle, Angaben und Optionen mit Typ, Vorgabe und Prüfung, Bausteine zum Rechnen, Ausgeben, Lesen und Schreiben von Textdateien, Hilfetext, Exitcodes und Tippfehler-Vorschläge automatisch, Probelauf mit Ausgabe, Fehlerkanal und Zeitlimit, gespeicherte Testfälle, gleiches Verhalten in C#, Python und Rust, Tab-Vervollständigung für PowerShell und Bash.",
+            [
+                T("befehl", "Befehl anlegen", "Die KI legt einen neuen Befehl an", "Bau einen Befehl, der ", ["befehl", "kommando", "unterbefehl", "cli"], "Was er rechnet oder ausgibt"),
+                T("rechenprogramm", "Rechen-Programm", "Eine Formel als Python-Datei für die Kommandozeile", "Mach ein Programm mit der Formel ", ["formel", "rechenprogramm", "python-datei"]),
+            ],
+            [],
+            ["Aufrufe und Testdateien (eingetippt)"],
+            ["Fertiges Programm (EXE oder PYZ im ZIP)", "Projekt in C#, Python oder Rust (ZIP)", "Tab-Vervollständigung (PS1, SH)", "Anleitung (Markdown)"],
+            [".tdoc", ".zip", ".md", ".ps1", ".sh"],
+            ["Befehl → Angaben → Bausteine → Probelauf → Testfälle → Programm"],
+            ["Bausteine arbeiten mit Text und Zahlen, nicht mit dem Netz", "Zugangsschlüssel nur über Umgebungsvariablen", "Programme mit Fenster gehören nach „Desktop-Programme“"],
+            ["CORE-07"],
+            true),
+        ["STUDIO-INSTALLER-01"] = new("STUDIO-INSTALLER-01", // T-0825a
+            "Aus einem fertigen Programmordner ein Windows-Setup machen: Hauptprogramm, Name, Version und Herausgeber aus der EXE lesen, Dateien weglassen, Symbol, Lizenztext, Startmenü und Desktop, Installation ohne Administrator, Deinstallation, Update-Dateien für Velopack, Prüfung auf fehlende Dateien, Zugangsdaten, Benutzerpfade, Version, Größe und fehlende Signatur, Setup mit vpk, Inno-Setup-Projekt und portables ZIP mit Prüfsummen.",
+            [
+                T("neuerungen", "Neuerungen schreiben", "Die KI schreibt die Liste der Änderungen", "Schreib Neuerungen: ", ["neuerungen", "änderungen", "versionshinweise"], "Was sich geändert hat"),
+                T("inno", "Inno-Setup-Skript", "Vier Angaben ergeben ein Skript für Inno Setup", "Mach ein Inno-Setup-Skript für ", ["inno", "iss", "setup-skript"]),
+            ],
+            [],
+            ["Programmordner mit EXE", "Symbol (ICO, PNG)", "Lizenztext"],
+            ["Setup (EXE)", "Portables Programm (ZIP mit Prüfsummen)", "Inno-Setup-Projekt (ZIP)", "Update-Dateien (ZIP)"],
+            [".tdoc", ".exe", ".zip", ".iss"],
+            ["Programmordner → Dateien → Installation → Prüfung → Setup"],
+            ["Signieren braucht ein eigenes Zertifikat", "Automatische Updates nur für Programme mit Velopack", "Das Setup wird gebaut und geprüft, nicht installiert"],
+            ["STUDIO-CLI-01"],
+            true),
+        ["STUDIO-ADDON-01"] = new("STUDIO-ADDON-01", // T-0825a
+            "Add-ons für Blender, Godot, VS Code und Obsidian bauen: Befehle aus Bausteinen oder eigenem Code, Tastenkürzel, Knöpfe in Seitenleiste, Dock, Rechtsklick-Menü oder Symbolleiste, Einstellungen mit Text, Zahl, Schalter und Auswahl, Manifest und Versionsbereich nach den Regeln des Programms prüfen, Paket in einem eigenen Fenster mit leerem Profil echt ausprobieren, Fehler mit Sprung zur Zeile, fertiges Paket als ZIP oder VSIX.",
+            [
+                T("befehle", "Befehle anlegen", "Die KI legt passende Bausteine an", "Leg Befehle an: ", ["befehl", "baustein", "add-on"], "Was das Add-on können soll"),
+                T("raster", "Raster-Skript für Godot", "Name und Rasterweite ergeben ein Editor-Skript", "Mach ein Godot-Raster-Skript namens ", ["godot", "raster", "gdscript"]),
+            ],
+            [],
+            ["Eigener Code (Python, GDScript, JavaScript)"],
+            ["Fertiges Paket (ZIP)", "Paket für VS Code (VSIX)", "Quelltext (ZIP)", "Anleitung (MD)"],
+            [".tdoc", ".zip", ".vsix", ".gd"],
+            ["Programm wählen → Befehle → Einstellungen → echt ausprobieren → Paket"],
+            ["Veröffentlicht nichts in Sammlungen oder Marktplätzen", "Obsidian wird nicht gestartet, nur die Schnittstelle nachgebildet", "Add-ons mit eigenem Code probiert nur die Person aus"],
+            ["STUDIO-CLI-01", "STUDIO-INSTALLER-01"],
+            true),
+        ["STUDIO-DESKTOPAPP-01"] = new("STUDIO-DESKTOPAPP-01", // T-0825a
+            "Windows-Programme mit Fenstern bauen: Elemente ziehen, ausrichten und verankern, Menüs, Tastenkürzel und Tab-Reihenfolge, Verhalten als Wenn und Dann oder als eigener C#-Code, Werte merken, mehrere Fenster, sofortige Vorschau, Prüfung von Kontrast, Beschriftung und Tastatur, bauen und starten mit dem .NET SDK, Fehler mit Sprung zur Zeile, Export als C#-Projekt und fertige EXE.",
+            [
+                T("elemente", "Elemente anlegen", "Die KI legt passende Felder und Knöpfe an", "Leg Elemente an: ", ["element", "feld", "knopf", "fenster"], "Was im Fenster stehen soll"),
+                T("formular", "Formular als C#-Code", "Name und Felder ergeben den Code für ein Fenster", "Mach C#-Code für ein Formular namens ", ["formular", "c#", "avalonia"]),
+            ],
+            [],
+            ["Eigener Code (C#)"],
+            ["Fertiges Programm (EXE)", "C#-Projekt (ZIP)", "Anleitung (MD)"],
+            [".tdoc", ".zip", ".exe"],
+            ["Fenster zeichnen → Verhalten → Vorschau → bauen und starten → EXE"],
+            ["Zum Bauen braucht es das .NET SDK", "Programme mit eigenem Code startet nur die Person", "Die EXE ist nicht signiert"],
+            ["STUDIO-INSTALLER-01", "STUDIO-CLI-01"],
+            true),
     };
 
     /// <summary>Wissen zu einem Studio. Ohne ausführliche Beschreibung wird es ehrlich aus dem Fachprofil abgeleitet und ist dann als nicht ausführlich markiert.</summary>

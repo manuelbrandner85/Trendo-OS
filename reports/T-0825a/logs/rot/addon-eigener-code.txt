@@ -1,0 +1,9 @@
+Rot-Nachweis: Ohne die Sperre probiert Claude ein Add-on mit eigenem Code selbst aus (Befehl im Programm, Rechte der Person).
+    T-0825a STUDIO-ADDON-01 Claude baut: Befehl anlegen, Angaben ändern, ausprobieren, speichern, exportieren ohne Karte; mit eigenem Code startet die Probe über Befehl und Knopf nur die Person; Lizenz und Autor bleiben [FAIL]
+      Assert.Single() Failure: The collection contained 2 items
+      Collection: ["godot", "godot"]
+        tests\Trendo.App.Tests\T0825aAddonUiTests.cs(89,0): at Trendo.App.Tests.T0825aAddon_Ui.Claude()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests (ID = '26a02d4ddf0335892aed53d680c0d1db65df95fc2780694c786fc436baf63aa1')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 4,753s

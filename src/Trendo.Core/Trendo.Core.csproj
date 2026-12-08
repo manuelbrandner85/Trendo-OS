@@ -28,6 +28,10 @@
     <EmbeddedResource Include="WebAssets\seite.js" />
     <EmbeddedResource Include="Skills\*.md" />
     <EmbeddedResource Include="Spiele\Pixel\spiel.js;Spiele\Pixel\spiel.gd" LogicalName="Trendo.Core.Spiele.Pixel.%(Filename)%(Extension)" /><!-- T-0824a -->
+    <EmbeddedResource Include="Entwickeln\Konsole\Werkzeug.cs;Entwickeln\Konsole\werkzeug.py;Entwickeln\Konsole\werkzeug.rs" LogicalName="Trendo.Core.Entwickeln.%(Filename)%(Extension)" /><!-- T-0825a: Laufzeit der erzeugten Kommandozeilen-Programme, eigener Code -->
+    <Compile Remove="Entwickeln\Desktop\Fensterlauf.cs" /><!-- T-0825a: braucht Avalonia, baut in Trendo.App mit -->
+    <EmbeddedResource Include="Entwickeln\Desktop\Kern.cs;Entwickeln\Desktop\Fensterlauf.cs" LogicalName="Trendo.Core.Entwickeln.%(Filename)%(Extension)" /><!-- T-0825a: Laufzeit der erzeugten Desktop-Programme, eigener Code -->
+    <EmbeddedResource Include="Entwickeln\Desktop\Dialoge.cs.txt" LogicalName="Trendo.Core.Entwickeln.Dialoge.cs" WithCulture="false" /><!-- T-0825a: Dateidialoge nur im erzeugten Programm, baut in Trendo nicht mit -->
     <EmbeddedResource Include="WebAssets\LIZENZEN.txt" />
     <EmbeddedResource Include="WebAssets\THREE-LICENSE.txt" />
     <EmbeddedResource Include="..\Trendo.App\Assets\moebel\sessel.glb;..\Trendo.App\Assets\moebel\pflanze.glb;..\Trendo.App\Assets\moebel\teppich.glb" LogicalName="Trendo.Core.Moebel.%(Filename).glb" />

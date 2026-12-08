@@ -55,7 +55,7 @@ static class FieldKit
     {
         call.Projects.WriteFile(call.ProjectId, relative, body);
         var read = call.Projects.ReadFile(call.ProjectId, relative);
-        var passed = qa.Passed && read == body;
+        var passed = qa.Passed && (read == body || "\ufeff" + read == body); // das Lesen entfernt die UTF-8-Kennung am Anfang
         var detail = passed ? qa.Detail : "Die Datei stimmt nach dem Lesen nicht.";
         var check = new QaResult(qa.CheckId, passed, detail, qa.Units, qa.Inputs, qa.ToolVersion);
         return new(true, [new ProducedFile(relative, Extension(relative), true)], [check], preview, warnings ?? [], passed ? [] : [detail], null);

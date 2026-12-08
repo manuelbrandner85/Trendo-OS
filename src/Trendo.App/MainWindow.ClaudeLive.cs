@@ -23,14 +23,15 @@ public partial class MainWindow
     string LiveTarget(string page, ProgramDocument doc) => _liveAnim.TryGetValue(page, out var a) ? a.Target : doc.Data.ToJsonString();
 
     /// <summary>Neue Daten im Programm-Dokument zeigen – mit vielen neuen Teilen nacheinander, sonst sofort.</summary>
-    void ClaudeApplyLive(ClaudeDock dock, ProgramDocument doc, JsonObject fresh)
+    /// <param name="von">T-0825a: Herkunft der Datei, aus der <paramref name="fresh"/> kommt. Das Dokument kann inzwischen einen anderen Inhalt haben.</param>
+    void ClaudeApplyLive(ClaudeDock dock, ProgramDocument doc, JsonObject fresh, long von)
     {
         var page = dock.Page; var final = fresh.ToJsonString();
         Interlocked.Increment(ref LiveSyncs);
         if (_liveAnim.Remove(page, out var running)) { running.Cts.Cancel(); } // vorige Wiedergabe springt an ihr Ende (ihr „finally“)
         ClaudeChangeBegin(page, doc);
         var steps = LiveStepDelay > 0 ? LiveReplay.Steps(doc.Data, fresh) : [];
-        if (steps.Count == 0) { doc.ReplaceData(final); ClaudeChangeAfter(page, doc); ClaudeLiveShown(page); return; }
+        if (steps.Count == 0) { doc.ReplaceData(final, von); ClaudeChangeAfter(page, doc); ClaudeLiveShown(page); return; }
         var cts = new CancellationTokenSource();
         var task = Animate();
         _liveAnim[page] = (cts, task, final);
@@ -44,7 +45,7 @@ public partial class MainWindow
                 foreach (var s in steps)
                 {
                     if (cts.IsCancellationRequested) break;
-                    doc.ReplaceData(s.ToJsonString()); Interlocked.Increment(ref LiveSteps);
+                    doc.ReplaceData(s.ToJsonString(), von); Interlocked.Increment(ref LiveSteps);
                     if (CurrentView == page) Show(page);
                     await Task.Delay(delay, cts.Token);
                 }
@@ -52,7 +53,7 @@ public partial class MainWindow
             catch (OperationCanceledException) { }
             finally
             {
-                doc.Rollback(mark); doc.ReplaceData(final); // ein einziger Rückgängig-Schritt für die ganze Änderung
+                doc.Rollback(mark); doc.ReplaceData(final, von); // ein einziger Rückgängig-Schritt für die ganze Änderung
                 ClaudeChangeAfter(page, doc);
                 if (_liveAnim.TryGetValue(page, out var cur) && cur.Cts == cts) _liveAnim.Remove(page);
                 ClaudeLiveShown(page);

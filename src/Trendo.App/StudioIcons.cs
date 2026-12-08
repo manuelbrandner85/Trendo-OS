@@ -137,6 +137,10 @@ public static class StudioIcons
         ["STUDIO-ARCHTOUR-01"] = new("home-walk-own", "F0 M12,2.5L22,11L20.7,12.5L19.5,11.5V21H14.5V14H9.5V21H4.5V11.5L3.3,12.5L2,11ZM11,15.5H13V21H11Z", "#FDE7C3", "#92400E"), // T-0824b
         ["STUDIO-GAMEAUDIO-01"] = new("game-sound", "F0 M4,9H8L13,4V20L8,15H4ZM16,8A5,5 0 0,1 16,16V14A3,3 0 0,0 16,10ZM16,4A9,9 0 0,1 16,20V18A7,7 0 0,0 16,6Z", "#FDE68A", "#B45309"), // T-0824c eigenes Symbol: Lautsprecher mit Wellen
         ["STUDIO-BOARDGAME-01"] = new("board-game", "F0 M12,3A3,3 0 0,1 14,8.2L16,14H8L10,8.2A3,3 0 0,1 12,3ZM7,16H17V18H7ZM4,19H20V21H4Z", "#FDE68A", "#92400E"), // T-0824c eigenes Symbol: Spielfigur auf Brett
+        ["STUDIO-CLI-01"] = new("cli", "F0 M3,4H21A1,1 0 0,1 22,5V19A1,1 0 0,1 21,20H3A1,1 0 0,1 2,19V5A1,1 0 0,1 3,4ZM6.4,8L5,9.4L7.6,12L5,14.6L6.4,16L10.4,12ZM11,14V16H18V14Z", "#A7F3D0", "#065F46"), // T-0825a eigenes Symbol: Eingabeaufforderung
+        ["STUDIO-INSTALLER-01"] = new("installer", "F0 M12,2L21,7V17L12,22L3,17V7ZM12,4.3L6.2,7.5L12,10.7L17.8,7.5ZM5,9.2V15.8L11,19.1V12.5ZM19,9.2L13,12.5V19.1L19,15.8Z", "#FDE68A", "#92400E"), // T-0825a eigenes Symbol: Paketkarton
+        ["STUDIO-ADDON-01"] = new("addon", "M4,8H9.5A2.8,2.8 0 1 1 13.5,8H18V12.5A2.8,2.8 0 1 1 18,16.5V21H4Z", "#C7D2FE", "#3730A3"), // T-0825a eigenes Symbol: Puzzleteil
+        ["STUDIO-DESKTOPAPP-01"] = new("desktopapp", "F0 M3,4H21V20H3ZM5,9V18H19V9ZM7,11H13V13H7ZM15,14H18V17H15Z", "#BFDBFE", "#1E40AF"), // T-0825a eigenes Symbol: Fenster mit Feld und Knopf
     };
 
     /// <summary>Bereiche der Seitenleiste (Schlüssel area-…) → Symbol.</summary>

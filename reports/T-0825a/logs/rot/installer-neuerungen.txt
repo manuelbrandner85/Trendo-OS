@@ -1,0 +1,12 @@
+Echtlauf mit der lokalen KI zeigte eine doppelte Überschrift. Test vor der Korrektur:
+    T-0825a STUDIO-INSTALLER-01 KI „neuerungen.schreiben“: Vorschau ändert nichts, Ja ist ein Schritt, Rückgängig; ältere Neuerungen bleiben; alles andere ist gesperrt; die KI sieht weder Pfad noch Symbol [FAIL]
+      Assert.Equal() Failure: Strings differ
+                                               ↓ (pos 75)
+      Expected: ···"\n- Es gibt dunkle Farben\n- Das Fenster merkt sich "···
+      Actual:   ···"\n- Es gibt dunkle Farben\n\n## Version 1.2.0\n\n- Das "···
+                                               ↑ (pos 75)
+        tests\Trendo.App.Tests\T0825aInstallerUiTests.cs(104,0): at Trendo.App.Tests.T0825aInstaller_Ui.<>c.<Ki>b__9_4(ProgramDocument d)
+        tests\Trendo.App.Tests\T0824cKlangUiTests.cs(77,0): at Trendo.App.Tests.T0824cHilfe.KiLauf(MainWindow w, String key, String antwort, String prompt, Action`1 notiz, Action`1 check, String vorlage, Boolean geheim)
+        tests\Trendo.App.Tests\T0825aInstallerUiTests.cs(104,0): at Trendo.App.Tests.T0825aInstaller_Ui.Ki()
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 7,015s

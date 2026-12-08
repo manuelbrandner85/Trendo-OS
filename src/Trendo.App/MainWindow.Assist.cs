@@ -75,6 +75,7 @@ public sealed partial class ProgramAssistTarget(ProgramSpec spec, ProgramDocumen
     {
         readonly ProgramDocument.Mark _start = doc.Remember();
         string _after = doc.Data.ToJsonString();
+        long _von = doc.Herkunft; // T-0825a: Herkunft von _after; das Dokument kann bis „Ja, behalten“ einen anderen Inhalt bekommen
         Control? _preview;
         /// <summary>T-0774: Fachaktionen, deren Datei erst bei „Ja, behalten“ entsteht.</summary>
         readonly List<ProgramKiAction> _produce = [];
@@ -104,12 +105,12 @@ public sealed partial class ProgramAssistTarget(ProgramSpec spec, ProgramDocumen
             MainWindow.AssistQuiet++;
             try
             {
-                doc.Rollback(before with { Data = _after }); // auf den bisherigen Vorschau-Stand setzen
+                doc.Rollback(before with { Data = _after, Von = _von }); // auf den bisherigen Vorschau-Stand setzen
                 if (ki is not null) { ki.Prepare(doc, step.Args); _produce.Add(ki); }
                 else if (cmd is null) doc.Edit(AssistChain.UndoPrefix + "Inhalt", d => AssistChain.ApplyEdit(d, step.Args.GetValueOrDefault("pfad") ?? "", step.Args.GetValueOrDefault("wert") ?? ""));
                 else for (var i = 0; i < step.Times; i++) cmd.Run(doc);
                 if (spec.KiCheck is { } check && check(JsonNode.Parse(_start.Data)!.AsObject(), doc.Data) is { } why) throw new InvalidOperationException(why); // T-0780: gemeinsame Prüfung jeder KI-Änderung
-                _after = doc.Data.ToJsonString();
+                _after = doc.Data.ToJsonString(); _von = doc.Herkunft;
                 _preview = null;
             }
             finally { doc.Rollback(_start); MainWindow.AssistQuiet--; }
@@ -134,7 +135,7 @@ public sealed partial class ProgramAssistTarget(ProgramSpec spec, ProgramDocumen
         {
             if (_preview is not null) return _preview;
             MainWindow.AssistQuiet++;
-            try { doc.Rollback(_start with { Data = _after }); return _preview = spec.Workspace(doc); } // Bild im Ergebnis-Stand aufbauen …
+            try { doc.Rollback(_start with { Data = _after, Von = _von }); return _preview = spec.Workspace(doc); } // Bild im Ergebnis-Stand aufbauen …
             finally { doc.Rollback(_start); MainWindow.AssistQuiet--; } // … und sofort zurück
         }
         public bool Changed => _after != _start.Data || _produce.Count > 0;
@@ -142,7 +143,7 @@ public sealed partial class ProgramAssistTarget(ProgramSpec spec, ProgramDocumen
         public void Apply(string label, IReadOnlyList<AssistStep> sideEffects)
         {
             var mark = doc.Remember();
-            Replace(JsonNode.Parse(_after)!.AsObject(), label);
+            Replace(JsonNode.Parse(_after)!.AsObject(), label, _von);
             if (_produce.Count == 0) return;
             // T-0774: die echte Fachaktion am echten Dokument (genau der Stand der Vorschau, sie ist der letzte Schritt); was sie dabei im Dokument ändert
             // (Ergebnisliste …), gehört zum selben KI-Schritt
@@ -161,12 +162,12 @@ public sealed partial class ProgramAssistTarget(ProgramSpec spec, ProgramDocumen
                 throw;
             }
             finally { MainWindow.AssistQuiet--; }
-            var final = doc.Data.ToJsonString();
+            var final = doc.Data.ToJsonString(); var von = doc.Herkunft;
             doc.Rollback(mark);
-            Replace(JsonNode.Parse(final)!.AsObject(), label); // genau EIN Rückgängig-Schritt „KI: …“
+            Replace(JsonNode.Parse(final)!.AsObject(), label, von); // genau EIN Rückgängig-Schritt „KI: …“
             produced?.Invoke(doc, doc.TopStep, files);
         }
-        void Replace(JsonObject after, string label) => doc.Edit(AssistChain.UndoPrefix + label, d => { d.Clear(); foreach (var (k, v) in after.ToList()) { after.Remove(k); d[k] = v; } });
+        void Replace(JsonObject after, string label, long von) => doc.Edit(AssistChain.UndoPrefix + label, d => { d.Clear(); foreach (var (k, v) in after.ToList()) { after.Remove(k); d[k] = v; } }, von);
     }
 }
 

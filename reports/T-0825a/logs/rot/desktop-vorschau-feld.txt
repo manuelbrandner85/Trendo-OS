@@ -1,0 +1,7 @@
+Rot-Nachweis Desktop-Programme: Vorschau eines Feldes mit dem Hinweis „Datei oder Ordner“
+Trendo macht aus solchen Feldern sonst eine Dateiauswahl. Im gezeichneten Fenster der Person zerlegte das die Vorschau.
+
+VORHER: T0825aDesktop_Ui.Verhalten [FAIL]
+System.Collections.Generic.KeyNotFoundException : The given key 'Avalonia.Controls.WrapPanel' was not present in the dictionary. (Fensterlauf.cs, Flaeche.Platz)
+
+NACHHER: T0825aDesktop_Ui.Verhalten bestanden. Gezeichnete Fenster sind mit SimpleWords.EigenesProperty gekennzeichnet, Trendo lässt darin Wörter, Symbole und Felder unverändert.

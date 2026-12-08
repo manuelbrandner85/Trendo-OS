@@ -431,7 +431,7 @@ public partial class MainWindow
         var shell = Programs.ContainsKey(dock.Page) && ProgramActive(dock.Page) is not null;
         string? workFile = null;
         if (shell && ClaudeArbeitsdateiErlaubt(dock.Page) && ProgramActive(dock.Page) is { } doc) // T-0788: nie eine .tdoc eines Programms nur mit lokaler KI (z. B. Stammbaum mit geschützten Lebenden) in Claudes Ordner; T-0821a Befund 7: auch nicht bei KiNurSicht (Rohdaten)
-            try { workFile = Regex.Replace(doc.Title, @"[\\/:*?""<>|]", "-") + ProgramDocument.Extension; var wf = Path.Combine(folder, workFile); if (!(doc.ReadOnly && doc.Path is { } own && ProgramDocument.SameFile(own, wf))) { AtomicFile.WriteAllText(wf, doc.Serialize()); _claudeWorkFiles[Path.GetFullPath(wf)] = (dock.Page, doc.Id); TrendoWrote(wf); } ClaudeDocSeen(doc, wf); } // T-0680: atomar; ein nur zum Lesen offenes Dokument (anderes Fenster) wird nicht überschrieben
+            try { workFile = Regex.Replace(doc.Title, @"[\\/:*?""<>|]", "-") + ProgramDocument.Extension; var wf = Path.Combine(folder, workFile); if (!(doc.ReadOnly && doc.Path is { } own && ProgramDocument.SameFile(own, wf))) { AtomicFile.WriteAllText(wf, doc.Serialize()); _claudeWorkFiles[Path.GetFullPath(wf)] = (dock.Page, doc.Id); _claudeWorkVon[Path.GetFullPath(wf)] = doc.Herkunft; TrendoWrote(wf); } ClaudeDocSeen(doc, wf); } // T-0680: atomar; ein nur zum Lesen offenes Dokument (anderes Fenster) wird nicht überschrieben
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { workFile = null; }
         // Brief-Studio: der offene Brief ist das Dokument (Text UND Design) – Claude arbeitet darin, Trendo übernimmt jede Änderung live ins Brief-Programm
         var letterDoc = !shell && dock.Studio == LetterStudio;
@@ -835,6 +835,8 @@ public partial class MainWindow
     /// <summary>T-0788 (2. Prüfrunde): von Trendo angelegte Arbeitsdateien in Claudes Ordnern → Programm und Dokument, aus dem sie stammen.
     /// Der Rückweg gleicht nur mit diesem Dokument ab (nie mit dem gerade aktiven), und beim Einschalten eines Schutzes lassen sich genau diese Dateien löschen.</summary>
     readonly Dictionary<string, (string Page, string DocId)> _claudeWorkFiles = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>T-0825a: Herkunft des Inhalts, den Trendo zuletzt in die Arbeitsdatei geschrieben hat (-1 = unklar).</summary>
+    readonly Dictionary<string, long> _claudeWorkVon = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>T-0788 (2. Prüfrunde): Arbeitsdateien, die Trendo für dieses Dokument in Claudes Ordner gelegt hat, löschen (nur diese – Pfad und Herkunft aus der eigenen Liste).
     /// Rückgabe: Zahl gelöschter Dateien.</summary>
@@ -1026,6 +1028,7 @@ public partial class MainWindow
             var view = Programs.TryGetValue(dock.Page, out var vs) && vs.KiView is { } kv ? kv(before) : before;
             var root = System.Text.Json.Nodes.JsonNode.Parse(doc.Serialize())!.AsObject(); root["data"] = view; // Endstand, auch wenn gerade live eingespielt wird
             AtomicFile.WriteAllText(file, root.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true })); TrendoWrote(file);
+            var voll = Path.GetFullPath(file); _claudeWorkVon[voll] = _liveAnim.ContainsKey(dock.Page) && _claudeWorkVon.GetValueOrDefault(voll, -1) != doc.Herkunft ? -1 : doc.Herkunft;
             ClaudeDocSeen(doc, file);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { restored = false; }
@@ -1067,7 +1070,9 @@ public partial class MainWindow
             var target = LiveTarget(dock.Page, doc);
             if (fresh.Data.ToJsonString() == target) return; // schon übernommen (oder wird gerade live eingespielt)
             if (ClaudeTdocRefused(dock, doc, file, target, fresh.Data)) return; // T-0780 (4. Gegenprüfung): derselbe Wächter wie Brücke und Plan
-            ClaudeApplyLive(dock, doc, fresh.Data); // live – viele neue Teile erscheinen nacheinander
+            // T-0825a: Hat das Dokument inzwischen Inhalt anderer Herkunft (Rückgängig, Sicherung übernommen), gilt Claudes Fassung als fremd
+            var von = _claudeWorkVon.GetValueOrDefault(full, -1); if (von != doc.Herkunft) von = doc.UnklareHerkunft(); _claudeWorkVon[full] = von;
+            ClaudeApplyLive(dock, doc, fresh.Data, von); // live – viele neue Teile erscheinen nacheinander
         }
         catch (InvalidDataException e) { _claudeMsg = "Claudes Änderung ließ sich nicht übernehmen: " + Trendo.Core.FriendlyError.Say(e); }
         if (!dock.Max) Show(CurrentView);

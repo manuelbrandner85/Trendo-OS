@@ -1,0 +1,33 @@
+// Dateidialoge des fertigen Programms. Vorschau und Entwurf in Trendo haben keine, deshalb stehen sie in einer eigenen Datei.
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+
+namespace Fensterlauf;
+
+public static class Dialoge
+{
+    public static void Anschliessen(Programmlauf p)
+    {
+        p.BildWahl = BildWahl;
+        p.TextWahl = TextWahl;
+        p.Ablage = Ablage;
+    }
+
+    static async Task<string?> BildWahl(Window w, string[] arten)
+    {
+        var f = await w.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Bild öffnen", FileTypeFilter = [new FilePickerFileType("Bilder") { Patterns = [.. arten.Select(e => "*" + e)] }] });
+        return f.Count == 0 ? null : f[0].TryGetLocalPath();
+    }
+
+    static async Task<Stream?> TextWahl(Window w)
+    {
+        var f = await w.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Textdatei öffnen", FileTypeFilter = [FilePickerFileTypes.TextPlain, FilePickerFileTypes.All] });
+        return f.Count == 0 ? null : await f[0].OpenReadAsync();
+    }
+
+    static async Task<Stream?> Ablage(Window w, string vorschlag)
+    {
+        var f = await w.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = "Speichern unter", SuggestedFileName = vorschlag, DefaultExtension = "txt", FileTypeChoices = [FilePickerFileTypes.TextPlain], ShowOverwritePrompt = true });
+        return f is null ? null : await f.OpenWriteAsync();
+    }
+}

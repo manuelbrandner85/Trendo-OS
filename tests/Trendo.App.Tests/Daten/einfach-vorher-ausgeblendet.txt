@@ -2703,3 +2703,36 @@ spielklang-programm (Dokument): prog-export-wav
 spielklang-programm (Dokument): prog-level-einfach
 spielklang-programm (Dokument): prog-level-erweitert
 spielklang-programm (Dokument): prog-level-profi
+# T-0825a (08.12.2026, Programme): Stufenwahl wie bei allen Programmen unter „Mehr Werkzeuge“; weitere Exporte über „Datei ▸ Exportieren“.
+addon-programm (Dokument): prog-export-liesmich
+addon-programm (Dokument): prog-export-quelle
+addon-programm (Dokument): prog-level-einfach
+addon-programm (Dokument): prog-level-erweitert
+addon-programm (Dokument): prog-level-profi
+addon-programm: prog-level-einfach
+addon-programm: prog-level-erweitert
+addon-programm: prog-level-profi
+desktopapp-programm (Dokument): prog-export-liesmich
+desktopapp-programm (Dokument): prog-level-einfach
+desktopapp-programm (Dokument): prog-level-erweitert
+desktopapp-programm (Dokument): prog-level-profi
+desktopapp-programm: prog-level-einfach
+desktopapp-programm: prog-level-erweitert
+desktopapp-programm: prog-level-profi
+installer-programm (Dokument): prog-export-summen
+installer-programm (Dokument): prog-export-update
+installer-programm (Dokument): prog-level-einfach
+installer-programm (Dokument): prog-level-erweitert
+installer-programm (Dokument): prog-level-profi
+installer-programm: prog-level-einfach
+installer-programm: prog-level-erweitert
+installer-programm: prog-level-profi
+kommandozeile-programm (Dokument): prog-export-bash
+kommandozeile-programm (Dokument): prog-export-liesmich
+kommandozeile-programm (Dokument): prog-export-powershell
+kommandozeile-programm (Dokument): prog-level-einfach
+kommandozeile-programm (Dokument): prog-level-erweitert
+kommandozeile-programm (Dokument): prog-level-profi
+kommandozeile-programm: prog-level-einfach
+kommandozeile-programm: prog-level-erweitert
+kommandozeile-programm: prog-level-profi
