@@ -236,7 +236,7 @@ public partial class MainWindow
             if (same) { d.ReadOnly = true; _progLocked[d.Id] = other; } // die Sperre ging verloren (z. B. Datenordner aufgeräumt) und ein anderes Fenster hat die Datei jetzt
             throw new IOException($"„{Path.GetFileName(to)}“ ist gerade in einem anderen Trendo-Fenster geöffnet (seit {Clock(other.Since)}). Bitte wähle einen anderen Namen – so wird dort nichts überschrieben.");
         }
-        var saveStart = DateTime.Now.AddSeconds(-2);
+        var saveStart = DateTime.Now.AddSeconds(-2); KennungMarkieren(d); // T-0825n
         try { d.Save(to, keepVersion, overwriteChanged); }
         catch (FileChangedOutsideException) { if (_progConflict.Add(d.Id)) _progConflictNew = true; throw; }
         catch { if (!same) ProgLocks.Release(to); throw; }

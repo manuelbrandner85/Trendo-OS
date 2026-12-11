@@ -42,8 +42,17 @@ public partial class MainWindow
     /// <summary>T-0825k: Plan lesen und vorher klären, ob die Kennung wirklich diesem Dokument gehört. Eine Kopie und eine fremde Datei bekommen eine eigene: Sonst träfen sie Container, Daten und Passwörter des Originals.</summary>
     SvBuch SvEigen(ProgramDocument d)
     {
-        if (KennungEigen(d, ServerKey, SvProjekte)) { _svFrage.Remove(d.Id); _svStand.Remove(d.Id); _svLog.Remove(d.Id); _progMsg[ServerKey] = "Dieser Plan ist eine Kopie. Er bekommt eigene Container, Daten und Passwörter, das Original bleibt unberührt."; }
+        if (KennungEigen(d, ServerKey, SvProjekte, out var vorher)) { if (SvProjekte.Von(vorher)?.Lauf is { Length: > 0 }) _svAlt[d.Id] = vorher; _svFrage.Remove(d.Id); _svStand.Remove(d.Id); _svLog.Remove(d.Id); _progMsg[ServerKey] = "Dieser Plan ist eine Kopie. Er bekommt eigene Container, Daten und Passwörter, das Original bleibt unberührt."; }
         return SvLies(d);
+    }
+    /// <summary>T-0825n: Alte Kennung eines Dokuments, dessen Original Dienste gestartet hat. Die laufen weiter, bis jemand sie stoppt.</summary>
+    readonly Dictionary<string, string> _svAlt = [];
+    SvBuch SvAltBuch(ProgramDocument d) { var b = SvLies(d); b.Kennung = _svAlt.TryGetValue(d.Id, out var a) ? a : throw new InvalidOperationException("Hier läuft nichts vom Original."); return b; }
+    /// <summary>Stoppt die Dienste des Originals mit dessen eigener Datei. Daten bleiben, gelöscht wird hier nichts.</summary>
+    Task SvAltStoppen(ProgramDocument d)
+    {
+        if (NurPersonSperre(ServerKey, "Dienste des Originals stoppen")) return Task.CompletedTask; EwErwachsen(); var a = SvAltBuch(d); if (ServerMotor.Wirksam(SvOrdnerVon(a)) is not { } w) { _svAlt.Remove(d.Id); _progMsg[ServerKey] = "Vom Original läuft nichts mehr."; return Task.CompletedTask; }
+        var m = SvMotor(a, w.Buch); return DdArbeit(d, ServerKey, "Docker hält die Dienste des Originals an …", async ct => { await m.Stoppen(null, ct); _svAlt.Remove(d.Id); return "Die Dienste des Originals sind angehalten. Ihre Daten bleiben."; });
     }
     static string SvSchluessel(SvBuch b, string name) => $"server-{b.Kennung}-{name}";
     static List<string> SvNamen(SvBuch b) => b.Dienste.Count == 0 ? [] : ServerGeheim.Namen(ServerCompose.Schreiben(b));
@@ -150,6 +159,7 @@ public partial class MainWindow
     Control SvWorkspace(ProgramDocument d)
     {
         EwVertraut(d); var b = SvEigen(d); var root = new FuellStapel { Fuellt = b.Ansicht is not ("liste" or "pruefung" or "dateien" or "betrieb") && b.Dienste.Count > 0, Name = "sv-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(ServerKey, "sv", ServerPlan.Ansichten, b.Ansicht, a => SvTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(ServerKey, "sv") is { } lauf) root.Children.Add(lauf);
+        if (_svAlt.TryGetValue(d.Id, out var altK)) root.Children.Add(GeldKarte(BgS(HausZeile("Die Dienste des Originals können noch laufen", K4Warn, "sv-alt", true), P($"Dieser Plan hat eine eigene Kennung bekommen, zum Beispiel durch „Speichern unter“. Die Dienste von „{SvWirk(SvAltBuch(d))}“ gehören zur anderen Datei. Entfernen und Daten löschen treffen hier nichts davon."), BgR(SvK("sv-alt-stopp", "Dienste des Originals stoppen", () => _ = SvAltStoppen(d))))));
         if (_svHinweise.TryGetValue(d.Id, out var hin) && hin.Count > 0) root.Children.Add(GeldKarte(BgS([HausZeile("Beim Einlesen", null, null, true), .. hin.Select(h => (Control)P(h)), SvK("sv-hinweis-zu", "Verstanden", () => _svHinweise.Remove(d.Id))]), "sv-hinweise"));
         try { root.Children.Add(b.Ansicht switch { "liste" => SvListe(d, b), "pruefung" => SvPruefen(d, b), "dateien" => SvDateien(d, b), "betrieb" => SvBetrieb(d, b), _ => SvPlanAnsicht(d, b) }); } catch (Exception e) when (e is InvalidOperationException or ArgumentException) { root.Children.Add(HausZeile(e.Message, K4Bad, "sv-fehler")); }
         BueroFileDrop(root, ServerKey, f => Path.GetExtension(f).ToLowerInvariant() is ".yml" or ".yaml" or ".dockerfile" || Path.GetFileName(f).StartsWith("Dockerfile", StringComparison.OrdinalIgnoreCase), "Compose-Dateien und Dockerfiles", (doc, files) => { foreach (var f in files) ProgramRun(ServerKey, () => SvEinlesen(doc, f)); }); return root;

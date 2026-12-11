@@ -163,12 +163,14 @@ public partial class MainWindow
 
     // ---------------- Spielen und prüfen ----------------
 
+    /// <summary>T-0825m/n: Godot-Ordner eines Spiels. Er hängt an Kennung und Datei, damit eine Kopie nie den Ordner des Originals überschreibt.</summary>
+    internal string PgGodotOrdner(ProgramDocument d) => Path.Combine(_core.DataRoot, "programme", "pixel-godot", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(PgSpiel(d).Kennung + "|" + (d.Path is { } pf ? Path.GetFullPath(pf).ToUpperInvariant() : d.Id))))[..16].ToLowerInvariant());
     /// <summary>Legt das Godot-Projekt im eigenen Datenordner ab und startet es sichtbar im gefundenen Godot. Geladen wird nichts.</summary>
     public void PgGodot(ProgramDocument d)
     {
         if (!DarfAusfuehrenStill("pixelspiel.godot", out _)) throw new InvalidOperationException(NurErwachseneEngine);
         if (LibGodot() is not { } exe) throw new InvalidOperationException("Godot 4 ist auf diesem PC nicht eingerichtet. Richte es unter „Programme“ ein. Spielen geht hier auch ohne Godot.");
-        var s = PgSpiel(d); var dir = Path.Combine(_core.DataRoot, "programme", "pixel-godot", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(s.Kennung + "|" + (d.Path is { } pf ? Path.GetFullPath(pf).ToUpperInvariant() : d.Id))))[..16].ToLowerInvariant());
+        var s = PgSpiel(d); var dir = PgGodotOrdner(d);
         foreach (var (name, inhalt) in PixelExport.Godot(s)) { var f = Path.Combine(dir, name); Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllBytes(f, inhalt); }
         if (!LibStart(exe, Trendo.Core.ConsolePort.GameLibrary.PlayArgs(dir), dir)) throw new InvalidOperationException("Godot ließ sich nicht starten.");
         _progMsg[PixelKey] = "Das Spiel startet in einem eigenen Godot-Fenster. Zum Weiterbauen in Godot nimm „Datei, Exportieren, Godot-Projekt“.";

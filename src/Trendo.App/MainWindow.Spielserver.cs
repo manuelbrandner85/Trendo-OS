@@ -42,7 +42,10 @@ public partial class MainWindow
         if (KennungEigen(d, SpielserverKey, GsProjekte)) _progMsg[SpielserverKey] = "Dieser Spiele-Server ist eine Kopie. Er bekommt eigene Spielerdaten, eigene Webseiten und einen eigenen Schlüssel, das Original bleibt unberührt.";
         return GsLies(d);
     }
-    public SpielServer.Server? GsServer(ProgramDocument d) => _gsLauf.TryGetValue(d.Id, out var s) ? s.Server : null;
+    /// <summary>Der Server dieses Dokuments. Hat das Dokument inzwischen eine andere Kennung (zum Beispiel nach „Speichern unter“), läuft noch der Server des Originals: Der gilt hier nicht, damit Löschen nichts vom Original trifft.</summary>
+    public SpielServer.Server? GsServer(ProgramDocument d) => _gsLauf.TryGetValue(d.Id, out var s) && s.Kennung == GsLies(d).Kennung ? s.Server : null;
+    /// <summary>T-0825n: Läuft noch der Server zur alten Kennung dieses Dokuments?</summary>
+    public bool GsAltLaeuft(ProgramDocument d) => _gsLauf.TryGetValue(d.Id, out var s) && s.Kennung != GsLies(d).Kennung;
     static Einstellungen GsEinstellungen(GsBuch b) => JsonSerializer.Deserialize<Einstellungen>(SpielserverPlan.Einstellungen(b), new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
 
     // ---------------- Bestenlisten ----------------
@@ -56,7 +59,7 @@ public partial class MainWindow
     void GsDarf(ProgramDocument d) { EwErwachsen(); if (KiActing && !EwVertraut(d)) throw new InvalidOperationException("Dieses Projekt kommt nicht von diesem PC. Den Server bedient hier nur die Person selbst."); }
     public Task GsStart(ProgramDocument d)
     {
-        GsDarf(d); var b = GsEigen(d); if (b.Listen.Count == 0) throw new InvalidOperationException("Leg zuerst eine Bestenliste an."); GsTun(d, "Ansicht", x => x.Ansicht = "server"); if (_gsLauf.ContainsKey(d.Id)) { _progMsg[SpielserverKey] = "Der Server läuft schon."; return Task.CompletedTask; }
+        GsDarf(d); var b = GsEigen(d); if (b.Listen.Count == 0) throw new InvalidOperationException("Leg zuerst eine Bestenliste an."); GsTun(d, "Ansicht", x => x.Ansicht = "server"); if (GsAltLaeuft(d)) throw new InvalidOperationException("Hier läuft noch der Server des Originals. Stopp ihn zuerst, dann startet dieser Spiele-Server mit eigenen Daten."); if (_gsLauf.ContainsKey(d.Id)) { _progMsg[SpielserverKey] = "Der Server läuft schon."; return Task.CompletedTask; }
         var name = "spielserver-" + b.Kennung; if (_core.Secrets.Get(name) is not { Length: > 0 } geheim) _core.Secrets.Set(name, geheim = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))); var basis = Path.Combine(WorkFolder("Spiele-Server"), b.Kennung); var port = _opt.Isolated ? 0 : b.Port;
         return DdArbeit(d, SpielserverKey, "Server startet …", async ct =>
         {
@@ -83,10 +86,10 @@ public partial class MainWindow
     Task GsStopp(string doc) => _gsLauf.Remove(doc, out var s) ? _gsEnde[s.Kennung] = Task.Run(async () => await s.Server.DisposeAsync()) : Task.CompletedTask;
     /// <summary>Beim Schließen von Trendo: alle zugleich, höchstens vier Sekunden. Danach endet der Server mit dem Programm.</summary>
     void GsAlleStoppen() { foreach (var k in _gsLauf.Keys.ToList()) GsStopp(k); Task.WhenAny(Task.WhenAll(_gsEnde.Values), Task.Delay(4000)).GetAwaiter().GetResult(); }
-    SpielServer.Server GsDa(ProgramDocument d) => GsServer(d) ?? throw new InvalidOperationException("Starte zuerst den Server.");
+    internal SpielServer.Server GsDa(ProgramDocument d) => GsServer(d) ?? throw new InvalidOperationException("Starte zuerst den Server.");
     public Task GsAus(ProgramDocument d)
     {
-        GsDarf(d); GsDa(d); var ende = GsStopp(d.Id); if (DdLaeuft(SpielserverKey)) { _progMsg[SpielserverKey] = "Der Server ist aus."; return ende; }
+        GsDarf(d); if (!GsAltLaeuft(d)) GsDa(d); var ende = GsStopp(d.Id); if (DdLaeuft(SpielserverKey)) { _progMsg[SpielserverKey] = "Der Server ist aus."; return ende; }
         return DdArbeit(d, SpielserverKey, "Server stoppt …", async ct => { try { await ende.WaitAsync(ct); } catch (OperationCanceledException) when (ct.IsCancellationRequested) { return "Der Server beendet sich im Hintergrund."; } return "Der Server ist aus."; });
     }
     void GsSpielen(ProgramDocument d) { GsDarf(d); var s = GsDa(d); if (!_opt.Isolated) Launch($"http://127.0.0.1:{s.Port}/"); _progMsg[SpielserverKey] = "Das Beispielspiel öffnet sich im Browser."; }
@@ -134,6 +137,7 @@ public partial class MainWindow
     Control GsWorkspace(ProgramDocument d)
     {
         EwVertraut(d); var b = GsEigen(d); var root = new FuellStapel { Dehnt = b.Ansicht is not ("schutz" or "server" or "last" or "code"), Name = "gs-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(SpielserverKey, "gs", SpielserverPlan.Ansichten, b.Ansicht, a => GsTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(SpielserverKey, "gs") is { } lauf) root.Children.Add(lauf);
+        if (GsAltLaeuft(d)) root.Children.Add(GeldKarte(BgS(HausZeile("Hier läuft noch der Server des Originals", K4Warn, "gs-alt", true), P("Dieses Dokument hat eine eigene Kennung bekommen, zum Beispiel durch „Speichern unter“. Der laufende Server gehört zur anderen Datei. Spieler und Daten löschen trifft hier nichts davon."), BgR(GeldKnopf("gs-alt-stopp", "Server des Originals stoppen", () => ProgramRun(SpielserverKey, () => _ = GsAus(d)))))));
         root.Children.Add(b.Ansicht switch { "schutz" => GsSchutz(d, b), "server" => GsBetrieb(d, b), "last" => GsLast(d), "code" => GsCode(d, b), _ => GsListen(d, b) }); return root;
     }
     Control GsListen(ProgramDocument d, GsBuch b)
