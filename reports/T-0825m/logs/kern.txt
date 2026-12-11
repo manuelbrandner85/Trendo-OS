@@ -1,0 +1,18 @@
+a5ab88c2bc129f8dbc812f22430ac106affcb703
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.41]     T-0825a STUDIO-ADDON-01 ECHT VS Code: VSIX in ein eigenes Profil installiert, Einfügen, Sortieren, Schreibweise und Zählen stimmen, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) [SKIP]
+  Übersprungen T-0825a STUDIO-ADDON-01 ECHT VS Code: VSIX in ein eigenes Profil installiert, Einfügen, Sortieren, Schreibweise und Zählen stimmen, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) [1 ms]
+[xUnit.net 00:00:01.90]     T-0825a STUDIO-DESKTOPAPP-01 ECHT: jede Vorlage als fertige EXE in einem Stück, öffnet sichtbar alle Fenster und beendet den Selbsttest gut (nur mit TRENDO_T0825A_ECHT) [SKIP]
+  Übersprungen T-0825a STUDIO-DESKTOPAPP-01 ECHT: jede Vorlage als fertige EXE in einem Stück, öffnet sichtbar alle Fenster und beendet den Selbsttest gut (nur mit TRENDO_T0825A_ECHT) [1 ms]
+[xUnit.net 00:00:02.21]     Trendo.Core.Tests.T0825bErweiterungTests.Vorlagen_ablegen [SKIP]
+  Übersprungen Trendo.Core.Tests.T0825bErweiterungTests.Vorlagen_ablegen [1 ms]
+[xUnit.net 00:00:02.42]     T-0825a STUDIO-ADDON-01 ECHT Godot: Add-on im eigenen Editorfenster eingeschaltet, Raster, Reihe, Nummern und Zählen stimmen, eigener Code läuft (nur mit TRENDO_T0825A_ECHT) [SKIP]
+  Übersprungen T-0825a STUDIO-ADDON-01 ECHT Godot: Add-on im eigenen Editorfenster eingeschaltet, Raster, Reihe, Nummern und Zählen stimmen, eigener Code läuft (nur mit TRENDO_T0825A_ECHT) [1 ms]
+[xUnit.net 00:00:02.80]     T-0825a STUDIO-ADDON-01 ECHT Blender: Paket im eigenen Fenster mit eigenem Profil installiert, Boden, Treppe, Reihe und Nummern stimmen, boshafte Namen schaden nicht, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) [SKIP]
+  Übersprungen T-0825a STUDIO-ADDON-01 ECHT Blender: Paket im eigenen Fenster mit eigenem Profil installiert, Boden, Treppe, Reihe und Nummern stimmen, boshafte Namen schaden nicht, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) [1 ms]
+[xUnit.net 00:00:02.83]     Trendo.Core.Tests.T0825bGeraeteTests.Kotlin_Projekte_ablegen [SKIP]
+  Übersprungen Trendo.Core.Tests.T0825bGeraeteTests.Kotlin_Projekte_ablegen [1 ms]
+[xUnit.net 00:00:06.97]     T-0825d 3 Messung: 2 000 Dateien (100 MB), zweiter Lauf ohne Änderung – bisher gegen „nur Geändertes“, Zeit und Platz (nur mit TRENDO_T0825D_MESSUNG) [SKIP]
+  Übersprungen T-0825d 3 Messung: 2 000 Dateien (100 MB), zweiter Lauf ohne Änderung – bisher gegen „nur Geändertes“, Zeit und Platz (nur mit TRENDO_T0825D_MESSUNG) [1 ms]
+
+Bestanden!   : Fehler:     0, erfolgreich:   331, übersprungen:     7, gesamt:   338, Dauer: 1 m 43 s - Trendo.Core.Tests.dll (net10.0)
