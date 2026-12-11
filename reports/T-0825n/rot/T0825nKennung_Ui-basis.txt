@@ -1,0 +1,81 @@
+Basis 33e2b73eeba3bda9450259f29547156b9fef70be mit tests/Trendo.App.Tests/T0825nKennungUiTests.cs aus 754f9ecd6, ohne die drei Tests für neue Funktionen (Alter_Spielserver, Alter_Server, Godot_Ordner), die auf der Basis nicht übersetzbar sind
+33e2b73eeba3bda9450259f29547156b9fef70be
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.16)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0825n: Ohne Anzeige geändert, gespeichert, dann verschoben: die Kennung bleibt(K: "spielserver-programm") [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "a594b7d9031435b3"
+      Actual:   "1b4f817ca610c52d"
+                 ↑ (pos 0)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(46,0): at Trendo.App.Tests.T0825nKennung_Ui.<>c__DisplayClass6_0.<Verschoben>b__0(MainWindow w, Func`2 F, Action zeig, Action zu)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(25,0): at Trendo.App.Tests.T0825nKennung_Ui.Mit(String K, Action`4 tun)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(42,0): at Trendo.App.Tests.T0825nKennung_Ui.Verschoben(String K)
+    T-0825n: Ohne Anzeige geändert, gespeichert, dann verschoben: die Kennung bleibt(K: "server-programm") [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "2e9454da39efa19e"
+      Actual:   "70cee0cadbacf772"
+                 ↑ (pos 0)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(46,0): at Trendo.App.Tests.T0825nKennung_Ui.<>c__DisplayClass6_0.<Verschoben>b__0(MainWindow w, Func`2 F, Action zeig, Action zu)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(25,0): at Trendo.App.Tests.T0825nKennung_Ui.Mit(String K, Action`4 tun)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(42,0): at Trendo.App.Tests.T0825nKennung_Ui.Verschoben(String K)
+    T-0825n: Ohne Anzeige geändert, gespeichert und wieder geöffnet: die Kennung bleibt(K: "spielserver-programm") [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "ae2c2c280ebb11b9"
+      Actual:   "10728e118f4c867a"
+                 ↑ (pos 0)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(36,0): at Trendo.App.Tests.T0825nKennung_Ui.<>c__DisplayClass5_0.<Ohne_Anzeige>b__0(MainWindow w, Func`2 F, Action zeig, Action zu)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(25,0): at Trendo.App.Tests.T0825nKennung_Ui.Mit(String K, Action`4 tun)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(32,0): at Trendo.App.Tests.T0825nKennung_Ui.Ohne_Anzeige(String K)
+    T-0825n: Ohne Anzeige geändert, gespeichert und wieder geöffnet: die Kennung bleibt(K: "server-programm") [FAIL]
+      Assert.Equal() Failure: Strings differ
+                  ↓ (pos 1)
+      Expected: "78b0342ab4db14df"
+      Actual:   "76032e91aae48143"
+                  ↑ (pos 1)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(36,0): at Trendo.App.Tests.T0825nKennung_Ui.<>c__DisplayClass5_0.<Ohne_Anzeige>b__0(MainWindow w, Func`2 F, Action zeig, Action zu)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(25,0): at Trendo.App.Tests.T0825nKennung_Ui.Mit(String K, Action`4 tun)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(32,0): at Trendo.App.Tests.T0825nKennung_Ui.Ohne_Anzeige(String K)
+    T-0825n Gegenprobe: Kopie, „Speichern unter“ und fremde Datei bekommen weiter eine neue Kennung(K: "spielserver-programm") [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "3840d15d59e4e765"
+      Actual:   "6c1b2d479b0e89d6"
+                 ↑ (pos 0)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(84,0): at Trendo.App.Tests.T0825nKennung_Ui.<>c__DisplayClass9_0.<Gegenprobe>b__0(MainWindow w, Func`2 F, Action zeig, Action zu)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(25,0): at Trendo.App.Tests.T0825nKennung_Ui.Mit(String K, Action`4 tun)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(79,0): at Trendo.App.Tests.T0825nKennung_Ui.Gegenprobe(String K)
+    T-0825n Gegenprobe: Kopie, „Speichern unter“ und fremde Datei bekommen weiter eine neue Kennung(K: "server-programm") [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "90286cc8cae79ccd"
+      Actual:   "afcbc1f56112d70b"
+                 ↑ (pos 0)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(84,0): at Trendo.App.Tests.T0825nKennung_Ui.<>c__DisplayClass9_0.<Gegenprobe>b__0(MainWindow w, Func`2 F, Action zeig, Action zu)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(25,0): at Trendo.App.Tests.T0825nKennung_Ui.Mit(String K, Action`4 tun)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(79,0): at Trendo.App.Tests.T0825nKennung_Ui.Gegenprobe(String K)
+    T-0825n: Nach dem Autospeichern einer Änderung ohne Anzeige bleibt die Kennung(K: "spielserver-programm") [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "5efd285a22a8c5d0"
+      Actual:   "2ddae629ad77d998"
+                 ↑ (pos 0)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(56,0): at Trendo.App.Tests.T0825nKennung_Ui.<>c__DisplayClass7_0.<Autospeichern>b__0(MainWindow w, Func`2 F, Action zeig, Action zu)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(25,0): at Trendo.App.Tests.T0825nKennung_Ui.Mit(String K, Action`4 tun)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(50,0): at Trendo.App.Tests.T0825nKennung_Ui.Autospeichern(String K)
+    T-0825n: Nach dem Autospeichern einer Änderung ohne Anzeige bleibt die Kennung(K: "server-programm") [FAIL]
+      Assert.Equal() Failure: Strings differ
+                 ↓ (pos 0)
+      Expected: "84016563ece9e8aa"
+      Actual:   "0b34d2667fcd1907"
+                 ↑ (pos 0)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(56,0): at Trendo.App.Tests.T0825nKennung_Ui.<>c__DisplayClass7_0.<Autospeichern>b__0(MainWindow w, Func`2 F, Action zeig, Action zu)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(25,0): at Trendo.App.Tests.T0825nKennung_Ui.Mit(String K, Action`4 tun)
+        tests\Trendo.App.Tests\T0825nKennungUiTests.cs(50,0): at Trendo.App.Tests.T0825nKennung_Ui.Autospeichern(String K)
+  Finished:    Trendo.App.Tests
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 10, Errors: 0, Failed: 8, Skipped: 0, Not Run: 0, Time: 15,836s

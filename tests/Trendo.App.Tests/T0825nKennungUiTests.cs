@@ -33,9 +33,9 @@ public class T0825nKennung_Ui
     {
         var a = Anlegen(w, K, F, zeig); var k = Kenn(a);
         w.Show("start"); Settle(); a.Edit("von außen", x => x["notiz"] = "geändert ohne Anzeige"); w.ProgramSave(K); Settle(); zu();
-        var b = w.ProgramOpen(K, F("a")); zeig(); Assert.Equal(k, Kenn(b)); Assert.Equal("geändert ohne Anzeige", (string?)b.Data["notiz"]);
+        var b = w.ProgramOpen(K, F("a")); zeig(); Assert.Equal(k, Kenn(b)); Assert.True(w.EwVertraut(b)); Assert.Equal("geändert ohne Anzeige", (string?)b.Data["notiz"]);
         // zweite Runde: im Studio geändert und sofort gespeichert, ohne neu zu zeichnen
-        b.Edit("im Studio", x => x["notiz"] = "zweite Änderung"); w.ProgramSave(K); zu(); var c = w.ProgramOpen(K, F("a")); zeig(); Assert.Equal(k, Kenn(c));
+        b.Edit("im Studio", x => x["notiz"] = "zweite Änderung"); w.ProgramSave(K); zu(); var c = w.ProgramOpen(K, F("a")); zeig(); Assert.Equal(k, Kenn(c)); Assert.True(w.EwVertraut(c));
     });
 
     [AvaloniaTheory(DisplayName = "T-0825n: Ohne Anzeige geändert, gespeichert, dann verschoben: die Kennung bleibt"), MemberData(nameof(Studios))]
@@ -53,7 +53,7 @@ public class T0825nKennung_Ui
         try
         {
             w.Show("start"); Settle(); a.Edit("von außen", x => x["notiz"] = "automatisch gespeichert"); Assert.True(w.ProgramAutoSave(K, a)); zu();
-            var b = w.ProgramOpen(K, F("a")); zeig(); Assert.Equal("automatisch gespeichert", (string?)b.Data["notiz"]); Assert.Equal(k, Kenn(b));
+            var b = w.ProgramOpen(K, F("a")); zeig(); Assert.Equal("automatisch gespeichert", (string?)b.Data["notiz"]); Assert.Equal(k, Kenn(b)); Assert.True(w.EwVertraut(b));
         }
         finally { w.AutoSaveDocs = vorher; }
     });
@@ -84,7 +84,7 @@ public class T0825nKennung_Ui
         var b = w.ProgramOpen(K, F("a")); zeig(); Assert.Equal(k, Kenn(b)); w.ProgramSave(K, F("unter")); zeig(); Assert.NotEqual(k, Kenn(b)); zu();
         // fremde Datei: gleiche Kennung, anderer Inhalt, mit dem Merkmal der eigenen Datei
         var j = JsonNode.Parse(File.ReadAllText(F("a")))!; j["data"]!["notiz"] = "von woanders"; File.WriteAllText(F("a"), j.ToJsonString());
-        var f = w.ProgramOpen(K, F("a")); zeig(); Assert.NotEqual(k, Kenn(f));
+        var f = w.ProgramOpen(K, F("a")); zeig(); Assert.NotEqual(k, Kenn(f)); Assert.False(w.EwVertraut(f));
     });
 
     [AvaloniaFact(DisplayName = "T-0825n: Nach „Speichern unter“ zeigt der Spiele-Server, dass noch der Server des Originals läuft; Spieler löschen trifft nichts davon, Stoppen beendet ihn", Timeout = 120_000)]

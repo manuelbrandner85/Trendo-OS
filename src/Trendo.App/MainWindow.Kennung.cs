@@ -26,7 +26,12 @@ public partial class MainWindow
     /// <summary>Merkmal über Studio, Kennung und Inhalt, mit einem Schlüssel, der nur auf diesem PC liegt. Eine fremde oder außerhalb von Trendo geänderte Datei hat kein gültiges.</summary>
     string KennungMerkmal(ProgramDocument d) => Convert.ToHexStringLower(HMACSHA256.HashData(KennungSchluessel, Encoding.UTF8.GetBytes(d.Studio + "|" + ((string?)d.Data["kennung"] ?? "") + "|" + EwStand(d))));
     /// <summary>T-0825n: Jeder Speicherweg geht über <see cref="DocSave"/> und setzt hier das Merkmal. Damit bleibt ein eigenes Dokument eigen, auch wenn es ohne Anzeige geändert und gespeichert wurde.</summary>
-    void KennungMarkieren(ProgramDocument d) { if (!KennungStudio(d.Studio)) return; var m = KennungMerkmal(d); if ((string?)d.Meta[MerkmalFeld] != m) d.Meta[MerkmalFeld] = m; }
+    void KennungMarkieren(ProgramDocument d)
+    {
+        // Ein eigenes Projekt bleibt eigen, auch wenn der gespeicherte Stand nie angezeigt wurde
+        if (_ewEigen.TryGetValue(d, out var h) && h.Contains(d.Herkunft)) EwBuch.Merken(EwStand(d));
+        if (!KennungStudio(d.Studio)) return; var m = KennungMerkmal(d); if ((string?)d.Meta[MerkmalFeld] != m) d.Meta[MerkmalFeld] = m;
+    }
     bool KennungMarkiert(ProgramDocument d) => (string?)d.Meta[MerkmalFeld] is { Length: 64 } m && CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(m), Encoding.ASCII.GetBytes(KennungMerkmal(d)));
 
     /// <summary>Klärt, ob die Kennung wirklich diesem Dokument gehört, und gibt ihm sonst eine neue. Ergebnis: true, wenn die Kennung neu ist; <paramref name="vorher"/> ist dann die alte.
