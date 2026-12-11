@@ -1,0 +1,23 @@
+31050be0caa9966ed77162f5dd2a6eec6f89d44d
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    SYS-03-P14: Seite als PDF – A4, Prüfsumme im Protokoll (nur wenn Chrome/Edge da) [SKIP]
+      Übersprungen: pdfinfo ist nicht installiert.
+    T-0821a ECHT: lokale KI (Ollama) in allen drei Studios – Aufräumen vorschlagen, Autostart erklären, Ereignis erklären; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0821A_ECHT; Systemteile bleiben Ersatz) [SKIP]
+      Echtlauf nur mit TRENDO_T0821A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0820a ECHT: lokale KI (Ollama) in allen drei Studios – Mahntext, Beleg zuordnen, Variante anlegen; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0820A_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820A_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0820b ECHT: lokale KI (Ollama) – Visitenkarten-Text, Abschnitt der Verkaufsseite und Newsletter-Text je mit Vorschau, „Ja, behalten“ und Rückgängig (nur mit TRENDO_T0820B_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820B_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0820c (STUDIO-SOCIAL-01, STUDIO-PRODUCTPHOTO-01, STUDIO-BOOKING-01) ECHT: lokale KI (Ollama) – Beitrag entwerfen, Bildtext schreiben, Termintyp anlegen in den offenen Dokumenten (nur mit TRENDO_T0820C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0820C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0821c (STUDIO-FILESYNC-01, STUDIO-BACKUP-01) ECHT: lokale KI (Ollama) – Filter vorschlagen und Sicherungsauftrag anlegen in den offenen Dokumenten (nur mit TRENDO_T0821C_ECHT) [SKIP]
+      Echtlauf nur mit TRENDO_T0821C_ECHT=<Belegordner> (braucht Ollama mit Modell auf diesem PC).
+    T-0821b ECHT: lokale KI (Ollama) in allen drei Studios und nur-lesende Abfrage des echten Systems (Bluetooth, Drucker, dieser PC) – nur mit TRENDO_T0821B_ECHT [SKIP]
+      Echtlauf nur mit TRENDO_T0821B_ECHT=<Ordner> (braucht Ollama mit Modell und Windows).
+  Finished:    Trendo.App.Tests
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 623, Errors: 0, Failed: 0, Skipped: 7, Not Run: 0, Time: 1608,596s
+Waiting 10 seconds for foreground threads to exit...

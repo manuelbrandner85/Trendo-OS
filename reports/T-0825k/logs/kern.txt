@@ -1,0 +1,26 @@
+31050be0caa9966ed77162f5dd2a6eec6f89d44d
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:01.48]     T-0821c Messung: 2 000 Dateien (100 MB) vergleichen, abgleichen, sichern (ZIP/Ordner) und prüfen – Zeiten ins Rohprotokoll (nur mit TRENDO_T0821C_LEISTUNG) [SKIP]
+[xUnit.net 00:00:01.48]     T-0781 Periodensystem: Abgleich mit PubChem (Masse ±0,02, EN ±0,05, Konfiguration) – nur mit TRENDO_PUBCHEM_CSV [SKIP]
+  Übersprungen T-0821c Messung: 2 000 Dateien (100 MB) vergleichen, abgleichen, sichern (ZIP/Ordner) und prüfen – Zeiten ins Rohprotokoll (nur mit TRENDO_T0821C_LEISTUNG) [1 ms]
+  Übersprungen T-0781 Periodensystem: Abgleich mit PubChem (Masse ±0,02, EN ±0,05, Konfiguration) – nur mit TRENDO_PUBCHEM_CSV [1 ms]
+[xUnit.net 00:00:06.53]     Trendo.Core.Tests.T0825bGeraeteTests.Kotlin_Projekte_ablegen [SKIP]
+  Übersprungen Trendo.Core.Tests.T0825bGeraeteTests.Kotlin_Projekte_ablegen [1 ms]
+[xUnit.net 00:00:06.83]     T-0825a STUDIO-DESKTOPAPP-01 ECHT: jede Vorlage als fertige EXE in einem Stück, öffnet sichtbar alle Fenster und beendet den Selbsttest gut (nur mit TRENDO_T0825A_ECHT) [SKIP]
+  Übersprungen T-0825a STUDIO-DESKTOPAPP-01 ECHT: jede Vorlage als fertige EXE in einem Stück, öffnet sichtbar alle Fenster und beendet den Selbsttest gut (nur mit TRENDO_T0825A_ECHT) [1 ms]
+[xUnit.net 00:00:08.55]     T-0825d 3 Messung: 2 000 Dateien (100 MB), zweiter Lauf ohne Änderung – bisher gegen „nur Geändertes“, Zeit und Platz (nur mit TRENDO_T0825D_MESSUNG) [SKIP]
+  Übersprungen T-0825d 3 Messung: 2 000 Dateien (100 MB), zweiter Lauf ohne Änderung – bisher gegen „nur Geändertes“, Zeit und Platz (nur mit TRENDO_T0825D_MESSUNG) [1 ms]
+[xUnit.net 00:00:13.60]     Trendo.Core.Tests.T0825bErweiterungTests.Vorlagen_ablegen [SKIP]
+  Übersprungen Trendo.Core.Tests.T0825bErweiterungTests.Vorlagen_ablegen [1 ms]
+[xUnit.net 00:00:19.00]     Trendo.Core.Tests.T0823b_Mcu.Echtes_arduino_cli_uebersetzt [SKIP]
+  Übersprungen Trendo.Core.Tests.T0823b_Mcu.Echtes_arduino_cli_uebersetzt [1 ms]
+[xUnit.net 00:00:35.60]     T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [SKIP]
+  Übersprungen T-0821a Echt (nur lesen): Autostarts und System-Protokoll dieses PCs lesen, EVTX-Kopie in einen Testordner und wieder einlesen – nur mit TRENDO_T0821A_SYSTEM=1 [1 ms]
+[xUnit.net 00:00:36.16]     T-0825a STUDIO-ADDON-01 ECHT VS Code: VSIX in ein eigenes Profil installiert, Einfügen, Sortieren, Schreibweise und Zählen stimmen, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) [SKIP]
+  Übersprungen T-0825a STUDIO-ADDON-01 ECHT VS Code: VSIX in ein eigenes Profil installiert, Einfügen, Sortieren, Schreibweise und Zählen stimmen, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) [1 ms]
+[xUnit.net 00:00:43.62]     T-0825a STUDIO-ADDON-01 ECHT Godot: Add-on im eigenen Editorfenster eingeschaltet, Raster, Reihe, Nummern und Zählen stimmen, eigener Code läuft (nur mit TRENDO_T0825A_ECHT) [SKIP]
+  Übersprungen T-0825a STUDIO-ADDON-01 ECHT Godot: Add-on im eigenen Editorfenster eingeschaltet, Raster, Reihe, Nummern und Zählen stimmen, eigener Code läuft (nur mit TRENDO_T0825A_ECHT) [1 ms]
+[xUnit.net 00:00:44.14]     T-0825a STUDIO-ADDON-01 ECHT Blender: Paket im eigenen Fenster mit eigenem Profil installiert, Boden, Treppe, Reihe und Nummern stimmen, boshafte Namen schaden nicht, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) [SKIP]
+  Übersprungen T-0825a STUDIO-ADDON-01 ECHT Blender: Paket im eigenen Fenster mit eigenem Profil installiert, Boden, Treppe, Reihe und Nummern stimmen, boshafte Namen schaden nicht, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) [1 ms]
+
+Bestanden!   : Fehler:     0, erfolgreich:  1659, übersprungen:    11, gesamt:  1670, Dauer: 2 m 2 s - Trendo.Core.Tests.dll (net10.0)
