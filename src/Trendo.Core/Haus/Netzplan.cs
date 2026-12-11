@@ -382,7 +382,7 @@ public static class Netzplan
 
     public static string Pdf(NpBuch b, string datei)
     {
-        using var p = new BizPdf("Netzplan", "Trendo OS") { Footer = "Planung, nicht am echten Netz geprüft" };
+        using var p = new BizPdf("Netzplan", "") /* T-0826a: Trendo ist nicht der Autor */ { Footer = "Planung, nicht am echten Netz geprüft" };
         p.Write(b.Titel.Length > 0 ? b.Titel : "Netzplan", 18, true); p.Y += 3;
         // Kleinste Gerätezeile („PoE“, 11 Einheiten) braucht 7 pt. Reicht Hochformat nicht, kommt die Zeichnung quer, notfalls auf mehrere Seiten.
         const double mm = 72 / 25.4, min = 7 / (11 * mm); var s = Szene(b, true); double ox = p.Left, oy = p.Y, f = Math.Min(170 / s.Width, 110 / s.Height); if (f < min) f = Math.Min(min * 1.05, Math.Min(170 / s.Width, (p.Bottom - oy) / s.Height));

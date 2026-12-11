@@ -120,7 +120,7 @@ public partial class MainWindow
         Tools = [.. ImgTools.Select(t => new ProgramTool("img-tool-" + t.Id, t.Label[..t.Label.IndexOf(' ')], t.Label[(t.Label.IndexOf(' ') + 1)..], t.Tip, _ => ImgTool = t.Id, () => ImgTool == t.Id) { Shortcut = ImgToolKeys.GetValueOrDefault(t.Id, "") })],
         Workspace = ImgWorkspace,
         Properties = ImgProperties,
-        Status = d => $"{(int)d.Number("width")} × {(int)d.Number("height")} px · {ImageDoc.Layers(d.Data).Count} Ebenen · Werkzeug: {ImgTools.First(t => t.Id == ImgTool).Label[2..]}",
+        Status = d => $"{(int)d.Number("width")} × {(int)d.Number("height")} px · {ImageDoc.Layers(d.Data).Count} Ebenen · Werkzeug: {ImgTools.First(t => t.Id == ImgTool).Label[2..]}{(ImgZoom > 0 ? $" · Zoom {ImgZoom * 100:0.#} % („Einpassen“ zeigt das ganze Bild)" : "")}",
         Help = "Mit „Foto öffnen“ ein Bild dazuholen. Ein Werkzeug wählen und auf der Fläche arbeiten. Rechts die Ebenen: anklicken, ein-/ausblenden, Deckkraft, Filter. Speichern als Projekt, Exportieren als PNG, JPG, WebP oder SVG. Werkzeug-Tasten wie in Photoshop: V Verschieben, B Pinsel, E Radierer, M Auswahl, T Text, Z Zoom.",
     }, "bildbearbeitung", "foto bearbeiten", "ebenen", "pinsel", "filter", "zuschneiden", "grafik", "collage", "plakat");
 
@@ -241,7 +241,8 @@ public partial class MainWindow
         {
             var z = ImgNextZoom(canvas.CurrentScale, zoomOut);
             ImgPan = canvas.PanFor(at, screen, z); ImgZoom = z;
-            _progMsg[BK] = $"Zoom {z * 100:0.#} % – „Einpassen“ zeigt wieder das ganze Bild.";
+            // T-0826a: der Maßstab steht in der Statuszeile, nicht als Meldung im Kopf – eine längere Meldung bekäme dort eine eigene Zeile (T-0825k),
+            // der Kopf würde höher, die Leinwand rutschte nach unten und die angeklickte Stelle bliebe nicht mehr unter der Maus
             Show(BK);
         };
         canvas.Line = (a, b) => ProgramRun(BK, () => d.Edit("Verlauf", x => ImageDoc.AddGradient(x, a.X, a.Y, b.X, b.Y, ImgColor, "#00" + ImgColor.TrimStart('#')[^6..], ImgGradRadial)));

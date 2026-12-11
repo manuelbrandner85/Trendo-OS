@@ -231,7 +231,7 @@ public static class Kalkulation
     /// <summary>PDF: je Variante das Schema, Rückwärtsrechnung (falls Marktpreis), Staffel, Deckungsbeitrag/Break-even mit Diagramm; am Ende der Vergleich.</summary>
     public static int Pdf(KalkBuch b, string path)
     {
-        using var pdf = new BizPdf("Preiskalkulation", "Trendo");
+        using var pdf = new BizPdf("Preiskalkulation", "") /* T-0826a: Trendo ist nicht der Autor */;
         pdf.Footer = Hinweis;
         pdf.Write("Preiskalkulation", 16, true); pdf.Y += 3;
         foreach (var v in b.Varianten)

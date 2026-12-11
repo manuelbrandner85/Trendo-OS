@@ -293,7 +293,7 @@ public static class Heizung
 
     public static string Pdf(HzBuch b, string datei)
     {
-        using var p = new BizPdf("Heizung & Energie", "Trendo OS") { Footer = "Überschlag, kein Nachweis nach DIN EN 12831" };
+        using var p = new BizPdf("Heizung & Energie", "") /* T-0826a: Trendo ist nicht der Autor */ { Footer = "Überschlag, kein Nachweis nach DIN EN 12831" };
         static string Z(double v, int s = 0) => HausZahl.Text(v, s);
         p.Write(b.Titel.Length > 0 ? b.Titel : "Heizung & Energie", 18, true); p.Y += 2;
         p.Write($"Baujahr {Klassen[b.Klasse]} · außen {(b.Aussen is { } a ? Z(a, 1) + " °C" : "nicht eingetragen")} · Wohnfläche {Z(b.Wohnflaeche, 1)} m²", 10, c: BizPdf.Grey); p.Y += 4;

@@ -342,7 +342,7 @@ public static class Mahnwesen
         var tag = BizJson.Datum(e.Datum) ?? DateOnly.FromDateTime(DateTime.Today);
         var fo = Forderung(f, b.Einstellungen, tag);
         var a = b.Absender;
-        using var pdf = new BizPdf($"{stufe.Name} {f.Rechnung}", a.Name.Length > 0 ? a.Name : "Trendo");
+        using var pdf = new BizPdf($"{stufe.Name} {f.Rechnung}", a.Name) /* T-0826a: Autor ist der Absender oder leer, nie Trendo */;
         pdf.Footer = string.Join(" · ", new[] { a.Name, a.Strasse, a.PlzOrt, a.Email, a.Iban.Length > 0 ? "IBAN " + a.Iban : "", a.Bank, a.SteuerNr.Length > 0 ? "St.-Nr. " + a.SteuerNr : "" }.Where(x => x.Trim().Length > 0));
         pdf.At(string.Join(" · ", new[] { a.Name, a.Strasse, a.PlzOrt }.Where(x => x.Trim().Length > 0)), 20, 45, 90, 7, false, BizPdf.Grey);
         var y = 51.0;

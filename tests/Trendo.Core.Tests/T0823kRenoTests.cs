@@ -63,6 +63,7 @@ public class T0823k_Reno
     public void Nie_schlechter_als_vorher_gleich_bei_gleicher_eingabe_und_schnell()
     {
         var z = new Random(823); double[] laengen = [60, 90, 120, 128.5, 138, 138, 180, 200, 220]; var besser = 0; Renovieren.Verlegeplan(Raum(500, 400), Renovieren.Neu("boden")); var zeiten = new List<double>();
+        var refVor = Lastmessung.Reference(false); // T-0826a: Vergleichsarbeit vor und nach den Messungen (T-0760) – im Volltest 0.9.142 lag das 95-%-Maß unter Volllast bei 57 ms
         for (var i = 0; i < 400; i++)
         {
             var a = Renovieren.Neu("boden"); a.L = laengen[z.Next(laengen.Length)]; a.Versatz = z.Next(2) == 0 ? 40 : 30; double l = z.Next(2300, 12000) / 10.0, b = z.Next(1000, 8000) / 10.0; var was = $"{l} × {b}, Diele {a.L}, Versatz {a.Versatz}";
@@ -72,7 +73,9 @@ public class T0823k_Reno
             if (v.Angaben.Any(x => x.Contains("nicht ganz einhalten")) || v.Teile.Any(q => q.B < Math.Min(40, a.L / 4) - 1e-6)) continue; // Ausnahmefall: unverändert wie vorher
             Nachgezaehlt(v, a, was); Assert.True(Renovieren.KleinsterVersatz(v) >= Math.Min(a.Versatz, a.L / 3) - 0.001, was);
         }
-        Assert.True(besser >= 40, $"nur {besser} von 400 sparsamer"); zeiten.Sort(); Assert.True(zeiten[^20] < 50, $"95 % unter {zeiten[^20]:0.0} ms, längster {zeiten[^1]:0.0} ms");
+        // Grenze 50 ms × Lastfaktor (kleinere der beiden Vergleichsmessungen / Bezugswert, 1 … 4): nur Last, die vorher UND nachher da war, verlängert sie
+        var refNach = Lastmessung.Reference(false); var faktor = Math.Clamp(Math.Min(refVor, refNach) / Lastmessung.BaseSingleMs, 1, Lastmessung.MaxFaktor);
+        Assert.True(besser >= 40, $"nur {besser} von 400 sparsamer"); zeiten.Sort(); Assert.True(zeiten[^20] < 50 * faktor, $"95 % unter {zeiten[^20]:0.0} ms, längster {zeiten[^1]:0.0} ms – Grenze 50 ms × Lastfaktor {faktor:0.00} (Vergleich {refVor:0} / {refNach:0} ms)");
     }
 
     [Fact]

@@ -85,7 +85,7 @@ public static partial class Mcu
     /// <summary>Anschlussplan als PDF: eigene Board-Zeichnung mit belegten Pins, Tabelle, Prüfergebnis und Quellen.</summary>
     public static byte[] PinPdf(McuProjekt p, string titel)
     {
-        var b = McuBoards.Von(p.Board); const double mm = 72 / 25.4; using var d = new BizPdf(titel, "Trendo OS") { Footer = "Vor dem Einschalten Verdrahtung und Datenblätter prüfen. 230 V nur durch eine Elektrofachkraft." };
+        var b = McuBoards.Von(p.Board); const double mm = 72 / 25.4; using var d = new BizPdf(titel, "") /* T-0826a: Trendo ist nicht der Autor */ { Footer = "Vor dem Einschalten Verdrahtung und Datenblätter prüfen. 230 V nur durch eine Elektrofachkraft." };
         d.Write(titel, 18, true); d.Write($"{b.Name} · {b.Volt.ToString("0.#", De)} V · von oben, USB {(b.UsbUnten ? "unten" : "oben")}", 10, c: BizPdf.Grey); d.Y += 4;
         var n = Math.Max(b.Links.Length, b.Rechts.Length); const double z = 5.2; double o = d.Y, x1 = 82, x2 = 128; var gold = XColor.FromArgb(0x8A, 0x6A, 0x12); var stift = new XPen(BizPdf.Dark, 0.4 * mm);
         d.G.DrawRoundedRectangle(stift, new XSolidBrush(XColor.FromArgb(0xF2, 0xF4, 0xF7)), x1 * mm, o * mm, (x2 - x1) * mm, (n * z + 6) * mm, 8, 8); d.G.DrawRectangle(stift, XBrushes.White, 99 * mm, (b.UsbUnten ? o + n * z + 2 : o - 2) * mm, 12 * mm, 6 * mm);

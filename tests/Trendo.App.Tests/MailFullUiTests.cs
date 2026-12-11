@@ -84,7 +84,9 @@ public class MailFull_Ui
         Assert.Equal(62, w.MailExists);
         // 3. Seitenweise: ältere nachladen
         w.Find<Button>("inbox-older").Press();
-        await Until(() => w.Inbox.Count == 62, "zweite Seite geladen");
+        // T-0826a: Inbox steht schon vor dem Abmelden vom Server auf 62; die Liste wird erst danach neu gezeichnet (MailBtn → MailRefresh).
+        // Unter Last lag dazwischen ein Moment, in dem der alte Knopf noch stand – deshalb auf beides warten; der Knopf muss weiterhin verschwinden.
+        await Until(() => w.Inbox.Count == 62 && !w.MailBusy && w.TryFind<Button>("inbox-older") is null, "zweite Seite geladen und „Ältere laden“ weg");
         Assert.Null(w.TryFind<Button>("inbox-older"));
 
         // 4. Nachricht öffnen: formatiert, aber ohne Skript; Bild aus dem Internet NICHT geladen; geöffnet = gelesen (auf dem Server)

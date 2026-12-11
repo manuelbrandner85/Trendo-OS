@@ -2801,3 +2801,11 @@ doku-programm (Dokument): prog-export-mkdocs
 doku-programm (Dokument): prog-level-einfach
 doku-programm (Dokument): prog-level-erweitert
 doku-programm (Dokument): prog-level-profi
+# T-0826a (12.12.2026, Volltest 0.9.142): Seite „Externe Programme“ – je Programm zeigt die Zeile „Starten“ (prog-run-<id>), wenn es auf dem PC gefunden wird,
+#   sonst „Einrichten“ (setup-<id>-prog-extern). Die Liste oben stammt von einem PC mit Unreal und VS Code, ohne Blender, LibreOffice und OBS; dieselbe Zeile im
+#   jeweils anderen Zustand war in „Einfach“ genauso ausgeblendet. Erreichbar wie dort über die Bedienstufe „Erweitert“.
+prog-extern: setup-unreal-prog-extern
+prog-extern: setup-vscode-prog-extern
+prog-extern: prog-run-blender
+prog-extern: prog-run-libreoffice
+prog-extern: prog-run-obs

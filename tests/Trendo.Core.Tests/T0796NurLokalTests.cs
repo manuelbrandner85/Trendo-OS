@@ -186,6 +186,12 @@ public class T0796NurLokalTests
         ("tests/Trendo.Core.Tests/W7Tests.cs", "[InlineData(\"http://0.0.0.0/\")]", "Testdaten: Adresse muss abgelehnt werden (SSRF-Schutz), kein Server"),
         ("tests/Trendo.Core.Tests/W7Tests.cs", "auch mapped IPv6, CGNAT, ULA, 0.0.0.0", "nur Testname"),
         ("tests/Trendo.Core.Tests/TwinAlarmTests.cs", "[InlineData(\"0.0.0.0\", false)]", "Testdaten: 0.0.0.0 ist als Alarm-Ziel nicht erlaubt, kein Server"),
+        // T-0826a (Volltest 0.9.142): neue Studios aus T-0823/T-0825 – Netz- und Compose-Daten, die nur gerechnet oder geprüft werden, kein Server
+        ("tests/Trendo.App.Tests/T0823kNetzUiTests.cs", "Tippe(\"np-r-netz\", \"10.0.0.0/22\")", "Testdaten: Netz 10.0.0.0/22 im Subnetz-Rechner (enthält „0.0.0.0“ nur als Teil von 10.0.0.0), kein Server"),
+        ("tests/Trendo.App.Tests/T0823kNetzUiTests.cs", "Assert.Contains(\"10.0.0.0/24\", t)", "Testdaten: erwartetes Teilnetz 10.0.0.0/24 im Subnetz-Rechner, kein Server"),
+        ("tests/Trendo.App.Tests/T0825cServerUiTests.cs", "[\"ip\"] = \"0.0.0.0\"); await Karte(\"Ports ins Netz\")", "Testdaten: ein Port auf 0.0.0.0 muss die Rückfrage „Ports ins Netz“ auslösen; der Start wird abgelehnt („Noch nicht gestartet“), es lauscht nichts"),
+        ("tests/Trendo.Core.Tests/T0823aHausTests.cs", "Assert.Equal(\"0.0.0.0/0\", IpNetz.Lesen(\"1.2.3.4/0\").ToString())", "Testdaten: Netzadresse eines /0-Präfixes im Netzrechner, kein Server"),
+        ("tests/Trendo.Core.Tests/T0825cServerSicherTests.cs", "Roh = \"\\\"0.0.0.0:80:80\\\"\"", "Testdaten: abweichende Roh-Angabe einer Compose-Datei muss abgelehnt werden; es wird nichts gestartet"),
     ];
 
     static readonly string[] Endungen = [".cs", ".py", ".js", ".mjs", ".ts", ".ps1", ".sh", ".cmd", ".bat", ".json"];

@@ -169,6 +169,11 @@ public class DesignPaket1_Ui
         try
         {
             Go(w, "lizenz");
+            // T-0826a: die Studio-Liste entsteht erst nach der PC-Prüfung im Hintergrund („Dein PC wird geprüft …“). Im parallelen Volltest dauerte sie länger
+            // als das Einschwingen – warten wie in Hardware_Ui (höchstens 30 s), die Seite zeichnet sich danach selbst neu
+            Assert.True(w.HardwareScanTask?.Wait(30000) ?? true, "PC-Prüfung nach 30 s nicht fertig");
+            for (var i = 0; i < 200 && w.LastHardware is null; i++) { Thread.Sleep(20); W2Ui.Settle(); }
+            Go(w, "lizenz");
             var all = In<Button>(w).First(b => b.Name?.StartsWith("einfach-alle", StringComparison.Ordinal) == true);
             Assert.Matches(@"^Studios auf diesem PC: alle \d+ zeigen$", (string)all.Content!);
 

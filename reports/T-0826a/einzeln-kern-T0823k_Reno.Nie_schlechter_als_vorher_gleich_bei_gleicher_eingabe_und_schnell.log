@@ -1,0 +1,14 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0826a\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0826a\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.28]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:01.00]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:01.03]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:04.31]   Finished:    Trendo.Core.Tests
+  Bestanden Trendo.Core.Tests.T0823k_Reno.Nie_schlechter_als_vorher_gleich_bei_gleicher_eingabe_und_schnell [3 s]
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 1
+     Bestanden: 1
+ Gesamtzeit: 4,7020 Sekunden

@@ -83,7 +83,7 @@ public static class DesktopCode
         d["README.md"] = $"""
             # {EwText.Markdown(b.Name)}
 
-            Desktop-Programm in C# mit Avalonia, erstellt mit Trendo. Version {b.Version}.
+            Desktop-Programm in C# mit Avalonia. Version {b.Version}.
 
             - Starten: `dotnet run`
             - Fertige EXE bauen: `dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true`

@@ -156,10 +156,13 @@ public class VideoLookTests
             using (var stream = new PreviewStream(ff, VideoLook.StreamArgs(p, 0, 640, 360), 640, 360, 30))
             {
                 var buf = new byte[640 * 360 * 4]; var frames = 0; double firstMs = -1;
-                var until = Stopwatch.StartNew();
-                while (until.ElapsedMilliseconds < 30000 && frames < 300)
+                // T-0826a: geprüft wird, dass die Wiedergabe ALLE Bilder liefert (der Durchsatz steht nur im Protokoll, Ziel 30). Bisher galt eine feste
+                // Frist von 30 s – im Volltest 0.9.142 schaffte FFmpeg unter Volllast 5 Bilder/s, also 152 Bilder, obwohl der Strom lief. Jetzt endet das
+                // Warten erst, wenn 30 s lang kein neues Bild kam (Strom hängt) oder nach 180 s insgesamt; ein abgebrochener Strom bleibt so rot.
+                var until = Stopwatch.StartNew(); var still = Stopwatch.StartNew();
+                while (still.ElapsedMilliseconds < 30000 && until.ElapsedMilliseconds < 180000 && frames < 300)
                 {
-                    if (stream.TryCopy((frames + 0.5) / 30.0, buf, 640 * 4)) { if (frames == 0) firstMs = sw.ElapsedMilliseconds; frames++; }
+                    if (stream.TryCopy((frames + 0.5) / 30.0, buf, 640 * 4)) { if (frames == 0) firstMs = sw.ElapsedMilliseconds; frames++; still.Restart(); }
                     else if (stream.Failed) break; else Thread.Sleep(1);
                 }
                 var total = sw.ElapsedMilliseconds;

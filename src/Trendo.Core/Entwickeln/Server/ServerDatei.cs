@@ -116,7 +116,7 @@ public static partial class ServerDatei
     /// <summary>Alle Dateien des Projekts. „Verwaltet“ heißt: Trendo schreibt sie bei jeder Änderung neu. Der Rest entsteht nur, wenn er fehlt.</summary>
     public static List<(string Pfad, string Text, bool Verwaltet)> Dateien(SvBuch b, string? projekt = null)
     {
-        var yaml = ServerCompose.Schreiben(b, projekt); var l = new List<(string, string, bool)> { ("compose.yaml", "# Erzeugt mit Trendo OS. Passwörter stehen nicht hier, sondern in der Umgebung oder in .env.\n" + yaml, true) }; var namen = ServerGeheim.Namen(yaml);
+        var yaml = ServerCompose.Schreiben(b, projekt); var l = new List<(string, string, bool)> { ("compose.yaml", "# Passwörter stehen nicht hier, sondern in der Umgebung oder in .env.\n" + yaml, true) }; var namen = ServerGeheim.Namen(yaml);
         l.Add((".env.example", "# Kopiere diese Datei nach .env und trag eigene Werte ein. .env nie weitergeben.\n" + string.Concat(namen.Select(n => n + "=\n")), true)); l.Add((".gitignore", ".env\n*.env\n!.env.example\n", true));
         foreach (var d in b.Dienste)
         {

@@ -362,7 +362,7 @@ public static partial class Spesen
     public static int Pdf(SpesenBuch b, string path)
     {
         var s = Summe(b);
-        using var pdf = new BizPdf("Spesenabrechnung " + b.Zeitraum, b.Person.Length > 0 ? b.Person : "Trendo");
+        using var pdf = new BizPdf("Spesenabrechnung " + b.Zeitraum, b.Person) /* T-0826a: Autor ist die Person oder leer, nie Trendo */;
         pdf.Footer = "Pauschalen: " + b.Saetze.Quelle + " Stand " + b.Saetze.Stand;
         pdf.Write("Spesenabrechnung", 16, true);
         pdf.Write(string.Join(" · ", new[] { b.Person, b.Zeitraum }.Where(x => x.Trim().Length > 0)), 10.5, false, BizPdf.Grey);

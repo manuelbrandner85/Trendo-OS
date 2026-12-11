@@ -722,7 +722,7 @@ public static class Renovieren
     public static int Pdf(RenoBuch b, string path, DateOnly heute)
     {
         if (b.Raeume.Count == 0) throw new InvalidOperationException("Leg zuerst einen Raum an.");
-        using var pdf = new BizPdf("Aufmaß und Einkaufsliste", "Trendo"); pdf.Footer = Hinweis; var k = Kosten(b);
+        using var pdf = new BizPdf("Aufmaß und Einkaufsliste", "") /* T-0826a: Trendo ist nicht der Autor */; pdf.Footer = Hinweis; var k = Kosten(b);
         void Titel(string t) { pdf.Y += 4; pdf.Need(28); pdf.Write(t, 13, true); pdf.Y += 1; }
         pdf.Write(b.Name, 16, true); var ein = Einkauf(b);
         if (ein.Count > 0)

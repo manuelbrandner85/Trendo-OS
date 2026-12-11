@@ -536,7 +536,7 @@ public static class Speicher
     /// <summary>Bericht als PDF (Belegung, größte Dateien, Duplikate, Kategorien, Plan mit Status).</summary>
     public static void Pdf(SpeicherBuch b, string ziel)
     {
-        using var pdf = new BizPdf("Speicher aufräumen – Bericht", "Trendo OS") { Footer = "Trendo OS · Speicher aufräumen · erstellt " + SysZeit.Text(DateTimeOffset.Now) };
+        using var pdf = new BizPdf("Speicher aufräumen – Bericht", "") /* T-0826a: Trendo ist nicht der Autor */ { Footer = "Trendo OS · Speicher aufräumen · erstellt " + SysZeit.Text(DateTimeOffset.Now) };
         pdf.Write("Speicher aufräumen – Bericht", 16, true);
         pdf.Write($"Ordner: {b.Ordner}", 9); pdf.Write($"Eingelesen: {SysZeit.TextOf(b.Gescannt)} · {Groesse(b.Gesamt)} in {b.Dateien:N0} Dateien" + (b.Unlesbar > 0 ? $" · {b.Unlesbar} nicht lesbar" : ""), 9);
         pdf.Y += 3;

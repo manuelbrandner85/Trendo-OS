@@ -1,0 +1,26 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0826a\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0826a\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.28]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:00.98]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:01.01]   Starting:    Trendo.Core.Tests
+FFmpeg: ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+Projekt: 1920�1080, 30 Bilder/s - a (Testbild, Look "Schwarzwei�", Titel, Schieben 1 s)  b (Fraktal, Keyframes Gr��e+Lage, Vignette) | harter Schnitt  c (Standbild); Logo 5-9 s mit bewegter Lage
+L�nge Zeitleiste: 10 s
+Export: 3380 ms  film.mp4, SHA-256 6fe4ab20865ac18e65242ecba8b9b6e143c2e50ca97bcb727b8bbcb442d42d9a (4235433 Bytes)
+t=1.000 s: Vorschau 148 ms (Zwischenspeicher 0 ms) � mittlere Abweichung VorschauExport 0.275 � Gegenprobe Nachbarbild 2.257 � Gegenprobe rohes St�ck (alte Vorschau) 108.479 � SHA-256 Vorschau 14cef738ffdf5e4a.
+t=3.500 s: Vorschau 337 ms (Zwischenspeicher 0 ms) � mittlere Abweichung VorschauExport 0.802 � Gegenprobe Nachbarbild 25.762 � Gegenprobe rohes St�ck (alte Vorschau) 105.926 � SHA-256 Vorschau 1bf05b6cacea39bc.
+t=5.200 s: Vorschau 245 ms (Zwischenspeicher 0 ms) � mittlere Abweichung VorschauExport 1.258 � Gegenprobe Nachbarbild 5.024 � Gegenprobe rohes St�ck (alte Vorschau) 111.598 � SHA-256 Vorschau ea75a394b2187209.
+t=6.600 s: Vorschau 212 ms (Zwischenspeicher 0 ms) � mittlere Abweichung VorschauExport 0.816 � Gegenprobe Nachbarbild 3.583 � Gegenprobe rohes St�ck (alte Vorschau) 105.580 � SHA-256 Vorschau fb891f9697987697.
+t=8.000 s: Vorschau 121 ms (Zwischenspeicher 0 ms) � mittlere Abweichung VorschauExport 0.203 � Gegenprobe Nachbarbild 0.371 � Gegenprobe rohes St�ck (alte Vorschau) 7.776 � SHA-256 Vorschau d99fb9d2ba316f08.
+Abbrechen nach 40 ms: Ausnahme, kein Bild und keine halbe Datei im Zwischenspeicher
+Wiedergabe mit Effekten 640�360 aus 1080p: 300 Bilder in 3039 ms = 98.7 Bilder/s (Ziel 30), erstes Bild nach 238 ms
+Schwelle: mittlere Abweichung je Farbkanal < 2.5 von 255 (H.264-Verlust im Export; ein falsches Bild oder fehlender Effekt liegt deutlich dar�ber, siehe Gegenproben)
+[xUnit.net 00:00:20.04]   Finished:    Trendo.Core.Tests
+  Bestanden Vorschau = Export mit echtem FFmpeg (1080p): Farbe, Titel, Überblendung, Keyframes, Effekt und Logo – Vorschaubild an 5 Stellen gleich dem Bild im MP4 [18 s]
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 1
+     Bestanden: 1
+ Gesamtzeit: 20,4399 Sekunden

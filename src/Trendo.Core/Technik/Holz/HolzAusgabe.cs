@@ -107,7 +107,7 @@ public static partial class Holz
     public static byte[] Pdf(HolzProjekt p, ZuschnittPlan plan)
     {
         if (p.Teile.Count == 0) throw new InvalidOperationException("Das Werkstück hat noch keine Teile.");
-        using var d = new BizPdf(p.Name, "Trendo OS") { Footer = Hinweis };
+        using var d = new BizPdf(p.Name, "") /* T-0826a: Trendo ist nicht der Autor */ { Footer = Hinweis };
         const double mm = 72 / 25.4; var stift = new XPen(BizPdf.Dark, 0.3 * mm); var hell = XColor.FromArgb(0xF3, 0xE8, 0xD2);
         d.Write(p.Name, 18, true); var (b, t, h) = Aussen(p); d.Write(b > 0 ? $"Außenmaß: Breite {Mm(b)}, Tiefe {Mm(t)}, Höhe {Mm(h)} mm" : "Teile ohne Aufbau", 10, c: BizPdf.Grey); d.Y += 4;
         var auf = Aufbau(p).Where(a => !a.Frei).ToList();

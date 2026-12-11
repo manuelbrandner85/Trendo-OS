@@ -1779,7 +1779,7 @@ public static class StudioKnowledgeBase
             [".tdoc", ".zip", ".glb", ".blend", ".png"],
             ["Grundschicht anlegen → Maße und Farben anpassen → Schmutz oder Abrieb darüber → Karten prüfen → fotoreal rechnen → für Blender, Unreal oder Godot ausgeben"],
             ["Karten aus Fotos sind geschätzt", "Eingebaute Vorschau ist eine Näherung, fotoreal rechnet Blender", "Herkunft und Lizenz eigener Bilder trägt die Person ein"],
-            ["STUDIO-12", "STUDIO-11"],
+            ["CORE-05", "CORE-06"], // T-0826a: „3D-Modelle erstellen“ und „Spiele bauen“ (vorher nicht vorhandene Kennungen STUDIO-12/STUDIO-11)
             true),
         ["STUDIO-CHARACTER-01"] = new("STUDIO-CHARACTER-01", // T-0824b
             "Figuren mit Skelett wie in Cascadeur und Mixamo: GLB laden (FBX und DAE über assimp), Skelett erkennen und prüfen, Hände und Füße ziehen mit Gelenkgrenzen und Schwerpunkt, Zeitleiste mit Schlüsselbildern und Kurven; Stehen, Gehen, Laufen, Sitzen und Springen gerechnet für die Maße der Figur; BVH und GLB-Bewegungen übertragen, überblenden, am Platz oder mit Vorwärtsweg; Ausgabe für Blender, Unreal und Godot.",
@@ -1793,7 +1793,7 @@ public static class StudioKnowledgeBase
             [".tdoc", ".glb", ".zip", ".blend", ".png"],
             ["Figur laden und prüfen → Bewegung hinzufügen → Messung ansehen → Haltung anpassen → Ablauf mit Übergängen → für Blender, Unreal oder Godot ausgeben"],
             ["Braucht ein vorhandenes menschliches Skelett, kein automatisches Rigging", "Keine Gesichter, kein Stoff, keine Haare", "Mixamo-Figuren nur im fertigen Spiel über „Spiele bauen“"],
-            ["STUDIO-11", "STUDIO-12"],
+            ["CORE-06", "CORE-05"], // T-0826a: „Spiele bauen“ und „3D-Modelle erstellen“ (vorher STUDIO-11/STUDIO-12)
             true),
         ["STUDIO-ARCHTOUR-01"] = new("STUDIO-ARCHTOUR-01", // T-0824b
             "Rundgang wie in Twinmotion, Enscape und Sweet Home 3D: Grundriss aus „Wohnung planen“ als Kopie mit Geschossen, Türen, Fenstern, Treppen und Möbeln; in Augenhöhe gehen mit Tastatur und Maus, Wände und Möbel halten auf, Türen gehen auf; Sonnenstand nach Datum, Uhrzeit, Ort und Nordrichtung, Lampen, Böden und Wandfarben; Kamerapunkte und Kamerafahrt durch Türen und über Treppen; Bild und Video aus Blender, Vorschau-Video ohne Blender, Rundgang als eine HTML-Datei ohne Internet, GLB.",
@@ -1807,7 +1807,7 @@ public static class StudioKnowledgeBase
             [".tdoc", ".html", ".png", ".zip", ".glb", ".mp4"],
             ["Grundriss übernehmen → durchgehen → Uhrzeit, Ort und Räume einstellen → Kamerapunkte merken → Fahrt ansehen → Bild, Video oder Browser-Rundgang ausgeben"],
             ["Dachschrägen als gerade Decke", "Vorschau und Browser-Rundgang mit vereinfachtem Licht", "Keine VR-Brille", "Umgebung nur Garten mit Hecke"],
-            ["SPEC-01", "STUDIO-11"],
+            ["SPEC-01", "CORE-05"], // T-0826a: „Wohnung planen“ und „3D-Modelle erstellen“ (vorher STUDIO-11)
             true),
         ["STUDIO-GAMEAUDIO-01"] = new("STUDIO-GAMEAUDIO-01", // T-0824c
             "Klang für Spiele wie mit Klang-Generator und Audio-Werkzeug: 14 Klangarten mit Reglern und fester Saat, Ereignisse mit Varianten, Zufall, Wichtigkeit und Höchstzahl, Musik in Abschnitten und Spuren, die der Spiellage taktgenau folgt, Noten- und Schlagzeugraster, Mischpult mit Absenken bei Sprache, Lautheit nach EBU R128, Aufnahmen mit Lizenzliste, Probelauf und Export als Klangpaket.",
@@ -1956,7 +1956,7 @@ public static class StudioKnowledgeBase
                 T("einstellungen", "Einstellungen erzeugen", "server.json aus Bestenlisten", "Erzeuge Einstellungen für die Bestenlisten: ", ["server.json", "spielserver", "mehrspieler"]),
             ],
             [],
-            [],
+            ["Eigenes Browserspiel (HTML im Ordner „Ordner für eigene Spiele“)"], // T-0826a: „gs-ordner“ – der Server liefert eigene HTML-Spiele unter 127.0.0.1 aus
             ["Server-Projekt (ZIP)", "Anbindung für Browser (JavaScript)", "Anbindung für Godot (GDScript)", "Einstellungen (JSON)", "Bestenliste (CSV)", "Lasttest (Markdown)"],
             [".tdoc", ".zip", ".js", ".gd", ".json", ".csv", ".md"],
             ["Bestenliste → Grenzwerte → Server starten → Beispielspiel → Lasttest → Projekt"],

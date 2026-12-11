@@ -551,7 +551,7 @@ public static class Garten
     /// <summary>PDF: Plan, Pflanzliste, Aufgaben, Mengen mit Rechenweg, Hinweise und Quellen.</summary>
     public static int Pdf(GartenBuch b, string path)
     {
-        using var pdf = new BizPdf("Gartenplan", "Trendo"); pdf.Footer = Hinweis;
+        using var pdf = new BizPdf("Gartenplan", "") /* T-0826a: Trendo ist nicht der Autor */; pdf.Footer = Hinweis;
         pdf.Write($"{b.Name} {b.Jahr}", 16, true); pdf.Y += 2;
         HausPdf.Zeichnung(pdf, Plan(b, true), 190);
         void Titel(string t) { pdf.Y += 4; pdf.Need(30); pdf.Write(t, 13, true); pdf.Y += 1; }

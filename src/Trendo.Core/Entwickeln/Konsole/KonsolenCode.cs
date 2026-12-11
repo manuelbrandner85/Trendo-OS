@@ -93,7 +93,7 @@ public static class KonsolenCode
     static string Python(KbBuch b)
     {
         var t = EwText.Python; var f = Funktionen(b); var hilf = new[] { "teile", "rest", "wurzel", "boden", "rund" }.Where(h => f.Any(x => x.B.Schritte.Any(y => y.Art is "rechne" or "entferne" or "kuerze" && KbFormel.Lesen(y.A).Code("python").Contains(h + "(", StringComparison.Ordinal)))); var namen = new[] { "Befehl", "Programm" }.Concat(b.Befehle.Any(x => x.Teile.Count > 0) ? ["Teil"] : []).Concat(hilf.Order(StringComparer.Ordinal));
-        var s = new StringBuilder($"\"\"\"{b.Name}: erzeugt mit Trendo, Python ab 3.9, ohne fremde Pakete.\"\"\"\n\nimport sys\n\nfrom werkzeug import {string.Join(", ", namen)}\n\n\n");
+        var s = new StringBuilder($"\"\"\"{b.Name}: Python ab 3.9, ohne fremde Pakete.\"\"\"\n\nimport sys\n\nfrom werkzeug import {string.Join(", ", namen)}\n\n\n");
         foreach (var (x, n) in f) { s.Append($"def {n}(l):\n"); foreach (var k in x.Schritte) { var (a, p, _) = Aufruf(k, "python", t); var z = $"l.{a}({string.Join(", ", p)})\n"; s.Append(k.Wenn.Length == 0 ? "    " + z : $"    if l.ist({t(k.WennName)}, {t(k.Wenn)}, {t(k.WennWert)}):\n        {z}"); } s.Append("\n\n"); }
         void Eins(KbBefehl x, string ein)
         {
@@ -115,7 +115,7 @@ public static class KonsolenCode
         var t = EwText.Rust; var f = Funktionen(b); var formeln = string.Concat(f.SelectMany(x => x.B.Schritte).Where(y => y.Art is "rechne" or "entferne" or "kuerze").Select(y => " " + KbFormel.Lesen(y.A).Code("rust"))); var hilf = new[] { "betrag", "boden", "rest", "rund", "teile", "wurzel" }.Where(h => System.Text.RegularExpressions.Regex.IsMatch(formeln, $@"(?<![.\w]){h}\("));
         var v = new Dictionary<string, string>(); var i = 0; foreach (var x in b.Befehle) v[x.Id] = i++ == 0 ? "wurzel" : "b" + (i - 1).ToString(CultureInfo.InvariantCulture); var mitTeil = b.Befehle.Any(x => x.Teile.Count > 0);
         var namen = hilf.Concat(["Befehl"]).Concat(f.Count > 0 ? ["Ergebnis", "Lauf"] : []).Concat(["Programm"]).Concat(mitTeil ? ["Teil"] : []).OrderBy(n => char.IsUpper(n[0]) ? 1 : 0).ThenBy(n => n, StringComparer.Ordinal).ToList(); var use = $"use werkzeug::{{{string.Join(", ", namen)}}};";
-        var s = new StringBuilder($"//! {b.Name}: erzeugt mit Trendo, ohne fremde Pakete.\n#![allow(\n    clippy::approx_constant,\n    clippy::eq_op,\n    clippy::erasing_op,\n    clippy::identity_op\n)]\n\nmod werkzeug;\n\nuse std::io::Write;\n{use}\n");
+        var s = new StringBuilder($"//! {b.Name}: ohne fremde Pakete.\n#![allow(\n    clippy::approx_constant,\n    clippy::eq_op,\n    clippy::erasing_op,\n    clippy::identity_op\n)]\n\nmod werkzeug;\n\nuse std::io::Write;\n{use}\n");
         foreach (var (x, n) in f)
         {
             /* lange Rechnungen bleiben in einer Zeile lesbar */ s.Append(x.Schritte.Any(y => y.Art is "rechne" or "entferne" or "kuerze" && KbFormel.Lesen(y.A).Code("rust").Length > 60) ? "\n#[rustfmt::skip]" : "").Append($"\nfn {n}(l: &mut Lauf) -> Ergebnis<()> {{\n"); for (var j = 0; j < x.Schritte.Count; j++) { var k = x.Schritte[j]; var (a, p, fehler) = Aufruf(k, "rust", t); var z = fehler ? "?;" : ";"; if (k.Wenn.Length == 0) { s.Append(Ruf("    ", "l." + a, p, z)); continue; } s.Append($"    if l.ist({t(k.WennName)}, {t(k.Wenn)}, {t(k.WennWert)})? {{\n").Append(Ruf("        ", "l." + a, p, z)).Append("    }\n"); } s.Append("    Ok(())\n}\n");

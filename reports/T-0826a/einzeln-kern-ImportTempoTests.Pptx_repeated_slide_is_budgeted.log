@@ -1,0 +1,14 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0826a\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0826a\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.50]   Discovering: Trendo.Core.Tests
+[xUnit.net 00:00:01.30]   Discovered:  Trendo.Core.Tests
+[xUnit.net 00:00:01.33]   Starting:    Trendo.Core.Tests
+[xUnit.net 00:00:05.27]   Finished:    Trendo.Core.Tests
+  Bestanden T-0505: PPTX – dieselbe Folie vielfach verwiesen wird über das Knotenbudget begrenzt [3 s]
+
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 1
+     Bestanden: 1
+ Gesamtzeit: 6,1716 Sekunden

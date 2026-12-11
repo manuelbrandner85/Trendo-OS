@@ -902,9 +902,10 @@ public class ImportTempoTests
                 ("ppt/presentation.xml", $"""<p:presentation xmlns:p="{PNs}" xmlns:r="{R}"><p:sldIdLst>{ids}</p:sldIdLst></p:presentation>"""),
                 ("ppt/_rels/presentation.xml.rels", RelList([Rel("r1", "slides/slide1.xml")])),
                 ("ppt/slides/slide1.xml", $"""<p:sld xmlns:p="{PNs}"><p:cSld><p:spTree/></p:cSld>{string.Concat(Enumerable.Repeat("<x/>", 20_000))}</p:sld>"""));
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            AssertBad(() => SlideFiles.ReadPptx(f));
-            Assert.True(sw.Elapsed < TimeSpan.FromSeconds(60), $"Dauer: {sw.Elapsed}");
+            // T-0826a: lastrobust wie die übrigen Zeittests (T-0760, Lastmessung) – im Volltest 0.9.142 lag die Wanduhr bei voller Auslastung bei 65 s
+            // (einzeln 5 s). Die Grenze bleibt 60 s, verlängert nur um den gemessenen Lastfaktor (höchstens 4); ein Rückschritt ohne Budget bleibt rot.
+            var m = Lastmessung.Best(1, () => AssertBad(() => SlideFiles.ReadPptx(f)), parallel: false);
+            Assert.True(m.Ms < m.Grenze(60_000), $"Dauer: {m} – Grenze 60000 ms × {m.Faktor:0.00}");
         }
         finally { Directory.Delete(d, true); }
     }

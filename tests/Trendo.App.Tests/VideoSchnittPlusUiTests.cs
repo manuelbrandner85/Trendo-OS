@@ -11,7 +11,9 @@ namespace Trendo.App.Tests;
 public class VideoSchnittPlus_Ui
 {
     static readonly byte[] Png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
-    static void Click(MainWindow w, string name) { var b = V<Button>(w, name); b.BringIntoView(); Settle(); RealClick(w, V<Button>(w, name)); }
+    // T-0826a: erst einschwingen – nach einem Neuzeichnen (z. B. Abspielen/Anhalten) steht das Menüband erst nach dem Layout-Durchlauf im Baum;
+    // eine Person kann ohnehin erst klicken, wenn die Seite gezeichnet ist
+    static void Click(MainWindow w, string name) { Settle(); var b = V<Button>(w, name); b.BringIntoView(); Settle(); RealClick(w, V<Button>(w, name)); }
 
     [AvaloniaFact(DisplayName = "Videoschnitt UI: Überblenden und Titel setzen (Länge kürzer, Titel in der Vorschau), Abspielen zeigt Bilder und Titel, Hintergrund-Export mit Fortschritt, Abbrechen")]
     public async Task Fade_title_play_export()
