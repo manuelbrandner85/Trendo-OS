@@ -35,27 +35,15 @@ public partial class MainWindow
     static void SvDienstTun(ProgramDocument d, string label, Action<SvDienst> f) => SvTun(d, label, b => f(SvDa(b)));
     static string SvKennung() => Convert.ToHexString(RandomNumberGenerator.GetBytes(8)).ToLowerInvariant();
     ServerBesitz? _svBesitz; ServerBesitz SvProjekte => _svBesitz ??= new(Path.Combine(_core.DataRoot, "entwickeln", "server-projekte.json"));
-    readonly Dictionary<string, (string Kennung, string Pfad)> _svHalter = []; readonly Dictionary<(string Dokument, string Alt), string> _svErsatz = [];
     /// <summary>Name in Docker. Er steht fest, sobald das Projekt einmal geschrieben wurde: Sonst fände „Stoppen“ nach dem Umbenennen die laufenden Dienste nicht mehr.</summary>
     string SvWirk(SvBuch b) => SvProjekte.Von(b.Kennung)?.Projekt is { Length: > 0 } p ? p : ServerPlan.Wirksam(b);
     string SvOrdnerVon(SvBuch b) => Path.Combine(WorkFolder("Server"), SvWirk(b));
     void SvSchreiben(SvBuch b) { var p = SvWirk(b); ServerMotor.Schreiben(SvOrdnerVon(b), b, p); if (SvProjekte.Von(b.Kennung)?.Projekt != p) SvProjekte.Aendern(b.Kennung, e => e.Projekt = p); }
-    static bool SvHat(string datei, string kennung) { try { return File.Exists(datei) && (string?)ProgramDocument.Load(datei, ServerStudio).Data["kennung"] == kennung; } catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException or FormatException) { return false; } }
     /// <summary>T-0825k: Plan lesen und vorher klären, ob die Kennung wirklich diesem Dokument gehört. Eine Kopie und eine fremde Datei bekommen eine eigene: Sonst träfen sie Container, Daten und Passwörter des Originals.</summary>
     SvBuch SvEigen(ProgramDocument d)
     {
-        var b = SvLies(d); var k = b.Kennung; var pfad = d.Path is { } p ? Path.GetFullPath(p) : ""; var stand = EwStand(d); var da = _svHalter.TryGetValue(d.Id, out var h) && h.Kennung == k;
-        if (!(da && h.Pfad == pfad))
-        {
-            var alt = SvProjekte.Von(k)?.Pfad; var kopie = ProgramDocs(ServerKey).Any(x => x != d && _svHalter.TryGetValue(x.Id, out var y) && y.Kennung == k) || alt is not null && (alt.Length > 0 && !(pfad.Length > 0 && ProgramDocument.SameFile(alt, pfad)) && SvHat(alt, k) || !da && !SvProjekte.Kennt(k, stand));
-            if (kopie)
-            {
-                if (!_svErsatz.TryGetValue((d.Id, k), out var neu)) _svErsatz[(d.Id, k)] = neu = SvKennung(); var eigen = EwVertraut(d); d.Track(x => x["kennung"] = neu); if (eigen) EwVertraut(d); b = SvLies(d); k = neu; stand = EwStand(d); _svFrage.Remove(d.Id); _svStand.Remove(d.Id); _svLog.Remove(d.Id);
-                _progMsg[ServerKey] = "Dieser Plan ist eine Kopie. Er bekommt eigene Container, Daten und Passwörter, das Original bleibt unberührt.";
-            }
-            _svHalter[d.Id] = (k, pfad);
-        }
-        SvProjekte.Merken(k, pfad, stand); return b;
+        if (KennungEigen(d, ServerKey, SvProjekte)) { _svFrage.Remove(d.Id); _svStand.Remove(d.Id); _svLog.Remove(d.Id); _progMsg[ServerKey] = "Dieser Plan ist eine Kopie. Er bekommt eigene Container, Daten und Passwörter, das Original bleibt unberührt."; }
+        return SvLies(d);
     }
     static string SvSchluessel(SvBuch b, string name) => $"server-{b.Kennung}-{name}";
     static List<string> SvNamen(SvBuch b) => b.Dienste.Count == 0 ? [] : ServerGeheim.Namen(ServerCompose.Schreiben(b));

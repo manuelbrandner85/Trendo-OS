@@ -436,8 +436,14 @@ public sealed class Programmlauf(string name, string akzent, string akzentSchrif
             if (neu == _stand) { _geaendert = false; return; }
             if ((File.Exists(datei) ? File.ReadAllText(datei) : null) is { } da && da != _stand && da != neu)
             {
-                var weg = Path.Combine(ordner!, $"daten-zweites-fenster-{DateTime.Now:yyyyMMdd-HHmmss}.json");
-                File.WriteAllText(weg, neu);
+                // T-0825m: freier Name auch bei zwei Fenstern in derselben Sekunde; CreateNew ersetzt nie eine vorhandene Datei
+                var zeit = DateTime.Now.ToString("yyyyMMdd-HHmmss"); var inhalt = new System.Text.UTF8Encoding(false).GetBytes(neu); string weg;
+                for (var i = 1; ; i++)
+                {
+                    weg = Path.Combine(ordner!, $"daten-zweites-fenster-{zeit}{(i == 1 ? "" : "-" + i)}.json");
+                    try { using var f = new FileStream(weg, FileMode.CreateNew, FileAccess.Write); f.Write(inhalt, 0, inhalt.Length); break; }
+                    catch (IOException) when (i < 1000 && File.Exists(weg)) { }
+                }
                 _ungelesen = true;
                 await Meldung($"Ein anderes Fenster dieses Programms hat inzwischen gespeichert. Das bleibt erhalten. Deine Eingaben von hier liegen in „{Path.GetFileName(weg)}“. Schließ dieses Fenster und starte das Programm neu.");
                 return;

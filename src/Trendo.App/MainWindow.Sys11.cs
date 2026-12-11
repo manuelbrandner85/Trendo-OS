@@ -134,14 +134,14 @@ public partial class MainWindow
             Line(Act("int-test", "Alle testen", () => Try(V, () =>
             {
                 var tests = DependencyCatalog.All.Select(c => ToolPath(c.Id) is { } p ? Software.Test(c.Id, p, c.Id == "ffmpeg" ? "-version" : "--version") : new Software.ToolTest(c.Id, false, "nicht installiert", 0)).ToList();
-                var log = Software.TestLog(tests); File.WriteAllText(Path.Combine(ProgFolder, $"integrationstest-{DateTime.Now:yyyyMMdd-HHmmss}.txt"), log);
+                var log = Software.TestLog(tests); File.WriteAllText(ExportFrei(Path.Combine(ProgFolder, $"integrationstest-{DateTime.Now:yyyyMMdd-HHmmss}.txt")), log);
                 var sizes = Software.ToolSizes([Path.Combine(_core.DataRoot, "werkzeuge"), Path.Combine(_core.DataRoot, "tools")]);
                 _progOut = log + "\n\nPlatzbedarf:\n" + string.Join("\n", sizes.Select(s => $"{s.Name,-14} {s.Bytes / 1048576.0:0.0} MB"));
                 Say($"{tests.Count(t => t.Ok)} von {tests.Count} Programmen antworten.", V);
             }) /* T-0799: nicht golden – Hauptaktion der Seite ist „Prüfen“ */), Act("selftest", "Selbsttest-Bericht", () => Try(V, () =>
             {
                 var tests = DependencyCatalog.All.Where(c => ToolPath(c.Id) is not null).Select(c => Software.Test(c.Id, ToolPath(c.Id)!, c.Id == "ffmpeg" ? "-version" : "--version"));
-                var rep = Software.SelfTestReport(_core, tests, _core.Version); var f = Path.Combine(ProgFolder, $"selbsttest-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
+                var rep = Software.SelfTestReport(_core, tests, _core.Version); var f = ExportFrei(Path.Combine(ProgFolder, $"selbsttest-{DateTime.Now:yyyyMMdd-HHmmss}.txt"));
                 File.WriteAllText(f, rep); _progOut = rep; Say("Bericht gespeichert (ohne Benutzernamen und private Pfade): " + Path.GetFileName(f), V);
             }))))));
 

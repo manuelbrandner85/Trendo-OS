@@ -1,0 +1,19 @@
+Basis ecac08fb46052a09eef7c70ad6be1ef1bb33d886 mit tests/Trendo.App.Tests/T0825mKennungUiTests.cs
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.16)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0825m: Kopie, „Speichern unter“ und fremde Datei eines Spiele-Servers bekommen eine eigene Kennung; Verschieben und Wiederöffnen behalten sie [FAIL]
+      Assert.NotEqual() Failure: Strings are equal
+      Expected: Not "bd84885abb12409c"
+      Actual:       "bd84885abb12409c"
+        tests\Trendo.App.Tests\T0825mKennungUiTests.cs(29,0): at Trendo.App.Tests.T0825mKennung_Ui.Kopie()
+    T-0825m: Eine kopierte Datei startet einen eigenen Spiele-Server mit eigenen Spielerdaten, eigenem www-Ordner, eigener index.html und eigenem Schlüssel; das Original bleibt unberührt [FAIL]
+      Assert.NotEqual() Failure: Strings are equal
+      Expected: Not "31344c655f41f80d"
+      Actual:       "31344c655f41f80d"
+        tests\Trendo.App.Tests\T0825mKennungUiTests.cs(48,0): at Trendo.App.Tests.T0825mKennung_Ui.Getrennt()
+        --- End of stack trace from previous location ---
+  Finished:    Trendo.App.Tests
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 2, Errors: 0, Failed: 2, Skipped: 0, Not Run: 0, Time: 5,165s

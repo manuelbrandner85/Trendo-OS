@@ -53,6 +53,21 @@ public class T0825kDesktop_Ui
         finally { Directory.Delete(o, true); }
     }
 
+    [AvaloniaFact(DisplayName = "T-0825m Desktop-Programm: Liegt schon eine Datei „daten-zweites-fenster“ derselben Sekunde da, bekommen die Eingaben einen freien Namen und nichts wird ersetzt")]
+    public void Zweimal_gleiche_Sekunde()
+    {
+        var o = Tmp(); try
+        {
+            var datei = Path.Combine(o, "daten.json"); File.WriteAllText(datei, "{\"feld\":\"alt\",\"liste\":[]}"); var (p, r) = (Lauf(o), Lauf(o)); Assert.Null(p.Laden()); Assert.Null(r.Laden()); var (a, c) = (p.Fensterbau("haupt"), r.Fensterbau("haupt")); a.Show(); c.Show(); Settle();
+            ((TextBox)C(a, "feld")).Text = "erstes"; Settle(); a.Close(); Settle();
+            var jetzt = DateTime.Now; var fremd = Enumerable.Range(0, 6).Select(i => Path.Combine(o, $"daten-zweites-fenster-{jetzt.AddSeconds(i):yyyyMMdd-HHmmss}.json")).ToList(); foreach (var f in fremd) File.WriteAllText(f, "fremd");
+            ((TextBox)C(c, "feld")).Text = "drittes"; Settle(); _ = r.MerkenJetzt(); Settle(); Assert.Contains("anderes Fenster", Texte(c));
+            foreach (var f in fremd) Assert.Equal("fremd", File.ReadAllText(f)); var neu = Assert.Single(Directory.GetFiles(o, "daten-zweites-fenster-*").Except(fremd)); Assert.EndsWith("-2.json", neu); Assert.Equal("drittes", JsonNode.Parse(File.ReadAllText(neu))!["feld"]!.ToString());
+            foreach (var x in c.OwnedWindows.ToList()) x.Close(); c.Close(); Settle();
+        }
+        finally { Directory.Delete(o, true); }
+    }
+
     [AvaloniaFact(DisplayName = "T-0825k Desktop-Programm: alte Textdatei (Windows-1252) öffnen und speichern behält Umlaute, Kodierung und Zeilenenden")]
     public async Task Umlaute()
     {

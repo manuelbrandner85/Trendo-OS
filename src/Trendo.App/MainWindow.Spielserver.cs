@@ -14,6 +14,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using SpielServer;
 using Trendo.Core;
+using Trendo.Core.Entwickeln.Server;
 using Trendo.Core.Entwickeln.Spielserver;
 using Trendo.Core.Programs;
 
@@ -34,6 +35,13 @@ public partial class MainWindow
     static T GsAendern<T>(ProgramDocument d, string label, Func<GsBuch, T> f) { var b = GsLies(d); var r = f(b); if (SpielserverPlan.Problem(b) is { } p) throw new ArgumentException(p); GeldSetzen(d, label, SpielserverPlan.Json(b)); return r; }
     static void GsTun(ProgramDocument d, string label, Action<GsBuch> f) => GsAendern(d, label, b => { f(b); return 0; });
     static void GsListeTun(ProgramDocument d, string label, Action<GsListe> f) => GsTun(d, label, b => f(SpielserverPlan.Aktiv(b) ?? throw new InvalidOperationException("Leg zuerst eine Bestenliste an.")));
+    ServerBesitz? _gsBesitz; ServerBesitz GsProjekte => _gsBesitz ??= new(Path.Combine(_core.DataRoot, "entwickeln", "spielserver-projekte.json"));
+    /// <summary>T-0825m: Buch lesen und vorher klären, ob die Kennung diesem Dokument gehört. An ihr hängen Spielerdaten, www-Ordner und Schlüssel. Eine Kopie bekommt eigene, das Original bleibt unberührt.</summary>
+    GsBuch GsEigen(ProgramDocument d)
+    {
+        if (KennungEigen(d, SpielserverKey, GsProjekte)) _progMsg[SpielserverKey] = "Dieser Spiele-Server ist eine Kopie. Er bekommt eigene Spielerdaten, eigene Webseiten und einen eigenen Schlüssel, das Original bleibt unberührt.";
+        return GsLies(d);
+    }
     public SpielServer.Server? GsServer(ProgramDocument d) => _gsLauf.TryGetValue(d.Id, out var s) ? s.Server : null;
     static Einstellungen GsEinstellungen(GsBuch b) => JsonSerializer.Deserialize<Einstellungen>(SpielserverPlan.Einstellungen(b), new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
 
@@ -48,7 +56,7 @@ public partial class MainWindow
     void GsDarf(ProgramDocument d) { EwErwachsen(); if (KiActing && !EwVertraut(d)) throw new InvalidOperationException("Dieses Projekt kommt nicht von diesem PC. Den Server bedient hier nur die Person selbst."); }
     public Task GsStart(ProgramDocument d)
     {
-        GsDarf(d); var b = GsLies(d); if (b.Listen.Count == 0) throw new InvalidOperationException("Leg zuerst eine Bestenliste an."); GsTun(d, "Ansicht", x => x.Ansicht = "server"); if (_gsLauf.ContainsKey(d.Id)) { _progMsg[SpielserverKey] = "Der Server läuft schon."; return Task.CompletedTask; }
+        GsDarf(d); var b = GsEigen(d); if (b.Listen.Count == 0) throw new InvalidOperationException("Leg zuerst eine Bestenliste an."); GsTun(d, "Ansicht", x => x.Ansicht = "server"); if (_gsLauf.ContainsKey(d.Id)) { _progMsg[SpielserverKey] = "Der Server läuft schon."; return Task.CompletedTask; }
         var name = "spielserver-" + b.Kennung; if (_core.Secrets.Get(name) is not { Length: > 0 } geheim) _core.Secrets.Set(name, geheim = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))); var basis = Path.Combine(WorkFolder("Spiele-Server"), b.Kennung); var port = _opt.Isolated ? 0 : b.Port;
         return DdArbeit(d, SpielserverKey, "Server startet …", async ct =>
         {
@@ -83,7 +91,7 @@ public partial class MainWindow
     }
     void GsSpielen(ProgramDocument d) { GsDarf(d); var s = GsDa(d); if (!_opt.Isolated) Launch($"http://127.0.0.1:{s.Port}/"); _progMsg[SpielserverKey] = "Das Beispielspiel öffnet sich im Browser."; }
     /// <summary>Spiele aus diesem Ordner liefert der Server selbst aus. Als Datei geöffnete Seiten lehnt er ab.</summary>
-    void GsOrdner(ProgramDocument d) { if (NurPersonSperre(SpielserverKey, "Ordner öffnen")) return; EwErwachsen(); var o = Path.Combine(WorkFolder("Spiele-Server"), GsLies(d).Kennung, "www"); Directory.CreateDirectory(o); if (!_opt.Isolated) Launch(o); _progMsg[SpielserverKey] = $"Leg dein Spiel als HTML-Datei in diesen Ordner. Du öffnest es unter 127.0.0.1:{GsServer(d)?.Port ?? GsLies(d).Port}/name.html, solange der Server läuft."; }
+    void GsOrdner(ProgramDocument d) { if (NurPersonSperre(SpielserverKey, "Ordner öffnen")) return; EwErwachsen(); var o = Path.Combine(WorkFolder("Spiele-Server"), GsEigen(d).Kennung, "www"); Directory.CreateDirectory(o); if (!_opt.Isolated) Launch(o); _progMsg[SpielserverKey] = $"Leg dein Spiel als HTML-Datei in diesen Ordner. Du öffnest es unter 127.0.0.1:{GsServer(d)?.Port ?? GsLies(d).Port}/name.html, solange der Server läuft."; }
     void GsAuskunft(ProgramDocument d, string id) { if (NurPersonSperre(SpielserverKey, "Spielerdaten sichern")) return; var f = ExportFrei(Path.Combine(WorkFolder("Spiele-Server"), $"Auskunft {id}.json")); AtomicFile.WriteAllText(f, GsDa(d).Buch.Auskunft(id).ToJsonString(new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); _progMsg[SpielserverKey] = "Die Daten dieses Spielers liegen im Ordner „Spiele-Server“."; }
 
     // ---------------- Lasttest ----------------
@@ -125,7 +133,7 @@ public partial class MainWindow
     static List<string> GsZeilen(string t) => [.. t.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct()];
     Control GsWorkspace(ProgramDocument d)
     {
-        EwVertraut(d); var b = GsLies(d); var root = new FuellStapel { Dehnt = b.Ansicht is not ("schutz" or "server" or "last" or "code"), Name = "gs-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(SpielserverKey, "gs", SpielserverPlan.Ansichten, b.Ansicht, a => GsTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(SpielserverKey, "gs") is { } lauf) root.Children.Add(lauf);
+        EwVertraut(d); var b = GsEigen(d); var root = new FuellStapel { Dehnt = b.Ansicht is not ("schutz" or "server" or "last" or "code"), Name = "gs-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(SpielserverKey, "gs", SpielserverPlan.Ansichten, b.Ansicht, a => GsTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(SpielserverKey, "gs") is { } lauf) root.Children.Add(lauf);
         root.Children.Add(b.Ansicht switch { "schutz" => GsSchutz(d, b), "server" => GsBetrieb(d, b), "last" => GsLast(d), "code" => GsCode(d, b), _ => GsListen(d, b) }); return root;
     }
     Control GsListen(ProgramDocument d, GsBuch b)

@@ -168,7 +168,7 @@ public partial class MainWindow
     {
         if (!DarfAusfuehrenStill("pixelspiel.godot", out _)) throw new InvalidOperationException(NurErwachseneEngine);
         if (LibGodot() is not { } exe) throw new InvalidOperationException("Godot 4 ist auf diesem PC nicht eingerichtet. Richte es unter „Programme“ ein. Spielen geht hier auch ohne Godot.");
-        var s = PgSpiel(d); var dir = Path.Combine(_core.DataRoot, "programme", "pixel-godot", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(s.Kennung)))[..16].ToLowerInvariant());
+        var s = PgSpiel(d); var dir = Path.Combine(_core.DataRoot, "programme", "pixel-godot", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(s.Kennung + "|" + (d.Path is { } pf ? Path.GetFullPath(pf).ToUpperInvariant() : d.Id))))[..16].ToLowerInvariant());
         foreach (var (name, inhalt) in PixelExport.Godot(s)) { var f = Path.Combine(dir, name); Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllBytes(f, inhalt); }
         if (!LibStart(exe, Trendo.Core.ConsolePort.GameLibrary.PlayArgs(dir), dir)) throw new InvalidOperationException("Godot ließ sich nicht starten.");
         _progMsg[PixelKey] = "Das Spiel startet in einem eigenen Godot-Fenster. Zum Weiterbauen in Godot nimm „Datei, Exportieren, Godot-Projekt“.";
@@ -543,7 +543,7 @@ public partial class MainWindow
         EwErwachsen(); var s = PgSpiel(d); if (!s.Bestenliste) throw new InvalidOperationException("Schalte zuerst im Menü „Spiel“ die Bestenliste ein.");
         var offen = ProgramDocs(SpielserverKey); var g = offen.Where(x => GsServer(x) is not null).OrderByDescending(x => x == ProgramActive(SpielserverKey)).FirstOrDefault() ?? throw new InvalidOperationException("Starte zuerst im Studio „Spiele-Server & Bestenlisten“ den Server.");
         GsDarf(g); var b = GsLies(g); var laeuft = GsServer(g)!; var listen = laeuft.Buch.Einstellungen.Listen; var l = listen.FirstOrDefault(x => x.Id == b.Aktiv && x.Hoeher) ?? listen.FirstOrDefault(x => x.Hoeher) ?? throw new InvalidOperationException("Der Server braucht eine Bestenliste, bei der mehr Punkte besser sind.");
-        var name = SpielserverPlan.SeitenName(s.Name); var www = Path.Combine(WorkFolder("Spiele-Server"), b.Kennung, "www"); Directory.CreateDirectory(www); var inhalt = new System.Text.UTF8Encoding(false).GetBytes(PixelExport.Html(s, l.Id)); string datei;
+        var name = SpielserverPlan.SeitenName(s.Name); var www = Path.Combine(WorkFolder("Spiele-Server"), _gsLauf[g.Id].Kennung, "www"); Directory.CreateDirectory(www); var inhalt = new System.Text.UTF8Encoding(false).GetBytes(PixelExport.Html(s, l.Id)); string datei;
         for (var i = 1; ; i++)
         {
             datei = i == 1 ? name + ".html" : $"{name} {i}.html"; var f = Path.Combine(www, datei);
