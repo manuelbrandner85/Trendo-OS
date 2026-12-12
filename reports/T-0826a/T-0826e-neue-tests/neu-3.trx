@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="facb571e-eb60-4c0c-9f3d-9e736ba821a1" name="&lt;user&gt;@&lt;pc&gt; 2026-12-12 06:39:02" runUser="&lt;pc&gt;\&lt;user&gt;" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-12T06:39:02.7866927+01:00" queuing="2026-12-12T06:39:02.7866929+01:00" start="2026-12-12T06:38:59.2847787+01:00" finish="2026-12-12T06:39:07.1908008+01:00" />
+  <TestSettings name="default" id="e128ab33-13a1-407b-a0c1-e8f49d9f26fa">
+    <Deployment runDeploymentRoot="&lt;user&gt;_&lt;pc&gt;_2026-12-12_06_39_02" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="e1474f51-0479-4938-a286-e9361fdc5687" testId="e5f06950-3a6c-ab0a-ceeb-14d4469f7e96" testName="T-0826e Kopie: Datei verschwindet zwischen Aufzählen und Kopieren – übersprungen und genannt; Sperrdatei .~lock.*# nie kopiert; leerer Ordner und Umlaute bleiben; feste Dateien gleich" computerName="&lt;pc&gt;" duration="00:00:00.0538787" startTime="2026-12-12T06:39:02.7885105+01:00" endTime="2026-12-12T06:39:02.8415370+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e1474f51-0479-4938-a286-e9361fdc5687" />
+    <UnitTestResult executionId="1424dcd8-38bb-4515-b17a-0df71d79d5a5" testId="ea2ab568-0817-f7c4-0b8f-57e46f3fb6fb" testName="T-0826e LibreOffice-Kopie: fremdes LibreOffice legt während des Kopierens Sperr- und Zwischendateien an und löscht sie wieder – die Kopie gelingt, alle festen Dateien sind gleich, keine Sperrdatei kopiert" computerName="&lt;pc&gt;" duration="00:00:06.3195810" startTime="2026-12-12T06:39:00.8251824+01:00" endTime="2026-12-12T06:39:07.1492641+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1424dcd8-38bb-4515-b17a-0df71d79d5a5" />
+    <UnitTestResult executionId="413a9b7f-ab36-4cb4-82f0-d67e16c6c149" testId="48d760f0-2caf-793f-92c1-e15f68256598" testName="T-0826e Kopie: Sperrdatei-Erkennung nur für .~lock.&lt;Name&gt;# – ähnliche Namen werden kopiert" computerName="&lt;pc&gt;" duration="00:00:00.0002490" startTime="2026-12-12T06:39:02.8419368+01:00" endTime="2026-12-12T06:39:02.8420251+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="413a9b7f-ab36-4cb4-82f0-d67e16c6c149" />
+    <UnitTestResult executionId="b3fe5408-03a7-4fe2-b23b-9b6e5a5a0171" testId="45decf35-7300-b116-fa40-dbf9558b6331" testName="T-0826e Kopie: Datei noch da, aber gesperrt – kein „verschwunden“, sondern Fehler; Teilkopie weg; der nächste Fall kopiert neu und gelingt" computerName="&lt;pc&gt;" duration="00:00:00.6892171" startTime="2026-12-12T06:39:02.8439374+01:00" endTime="2026-12-12T06:39:03.5330896+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b3fe5408-03a7-4fe2-b23b-9b6e5a5a0171" />
+    <UnitTestResult executionId="78809c3f-4d75-4d85-8920-d1d8866837e2" testId="bcd4043b-901b-07e6-27eb-19356157484d" testName="T-0826e Kopie: echter Fehler (Installationsordner fehlt) sperrt sofort alle Folgefälle – die Meldung nennt die Ursache, kein zweiter Versuch" computerName="&lt;pc&gt;" duration="00:00:00.0018450" startTime="2026-12-12T06:39:02.8422284+01:00" endTime="2026-12-12T06:39:02.8437682+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="78809c3f-4d75-4d85-8920-d1d8866837e2" />
+    <UnitTestResult executionId="3fa7e719-6dd4-4f07-8353-44fdc7b7595e" testId="580d8278-7b6a-be13-3ab2-768a427b1e9f" testName="T-0826e Kopie: bleibt die Datei gesperrt, ist nach drei Versuchen Schluss – danach sperrt der echte Fehler alle Folgefälle mit seiner Meldung" computerName="&lt;pc&gt;" duration="00:00:01.9230789" startTime="2026-12-12T06:39:00.8266897+01:00" endTime="2026-12-12T06:39:02.7556659+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3fa7e719-6dd4-4f07-8353-44fdc7b7595e" />
+    <UnitTestResult executionId="3be133de-f1b1-41f1-9ee1-2193c050746b" testId="8bf0f537-4ba4-f29b-09e4-033a330521b3" testName="T-0826e Kopie: Unterordner verschwindet während des Kopierens – übersprungen, der Rest vollständig" computerName="&lt;pc&gt;" duration="00:00:00.0313056" startTime="2026-12-12T06:39:02.7746561+01:00" endTime="2026-12-12T06:39:02.7876026+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3be133de-f1b1-41f1-9ee1-2193c050746b" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="T-0826e Kopie: echter Fehler (Installationsordner fehlt) sperrt sofort alle Folgefälle – die Meldung nennt die Ursache, kein zweiter Versuch" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826e\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="bcd4043b-901b-07e6-27eb-19356157484d">
+      <Execution id="78809c3f-4d75-4d85-8920-d1d8866837e2" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0826e_Kopie" name="Missing_source_blocks_at_once" />
+    </UnitTest>
+    <UnitTest name="T-0826e Kopie: bleibt die Datei gesperrt, ist nach drei Versuchen Schluss – danach sperrt der echte Fehler alle Folgefälle mit seiner Meldung" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826e\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="580d8278-7b6a-be13-3ab2-768a427b1e9f">
+      <Execution id="3fa7e719-6dd4-4f07-8353-44fdc7b7595e" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0826e_Kopie" name="Locked_file_three_attempts_then_blocked" />
+    </UnitTest>
+    <UnitTest name="T-0826e Kopie: Unterordner verschwindet während des Kopierens – übersprungen, der Rest vollständig" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826e\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="8bf0f537-4ba4-f29b-09e4-033a330521b3">
+      <Execution id="3be133de-f1b1-41f1-9ee1-2193c050746b" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0826e_Kopie" name="Vanishing_folder_skipped" />
+    </UnitTest>
+    <UnitTest name="T-0826e Kopie: Sperrdatei-Erkennung nur für .~lock.&lt;Name&gt;# – ähnliche Namen werden kopiert" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826e\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="48d760f0-2caf-793f-92c1-e15f68256598">
+      <Execution id="413a9b7f-ab36-4cb4-82f0-d67e16c6c149" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0826e_Kopie" name="Lock_name_rule" />
+    </UnitTest>
+    <UnitTest name="T-0826e LibreOffice-Kopie: fremdes LibreOffice legt während des Kopierens Sperr- und Zwischendateien an und löscht sie wieder – die Kopie gelingt, alle festen Dateien sind gleich, keine Sperrdatei kopiert" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826e\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="ea2ab568-0817-f7c4-0b8f-57e46f3fb6fb">
+      <Execution id="1424dcd8-38bb-4515-b17a-0df71d79d5a5" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0826e_KopieRennen" name="Copy_survives_vanishing_files" />
+    </UnitTest>
+    <UnitTest name="T-0826e Kopie: Datei noch da, aber gesperrt – kein „verschwunden“, sondern Fehler; Teilkopie weg; der nächste Fall kopiert neu und gelingt" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826e\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="45decf35-7300-b116-fa40-dbf9558b6331">
+      <Execution id="b3fe5408-03a7-4fe2-b23b-9b6e5a5a0171" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0826e_Kopie" name="Locked_file_fails_then_retry" />
+    </UnitTest>
+    <UnitTest name="T-0826e Kopie: Datei verschwindet zwischen Aufzählen und Kopieren – übersprungen und genannt; Sperrdatei .~lock.*# nie kopiert; leerer Ordner und Umlaute bleiben; feste Dateien gleich" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826e\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="e5f06950-3a6c-ab0a-ceeb-14d4469f7e96">
+      <Execution id="e1474f51-0479-4938-a286-e9361fdc5687" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0826e_Kopie" name="Vanishing_file_and_lock_skipped" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="e5f06950-3a6c-ab0a-ceeb-14d4469f7e96" executionId="e1474f51-0479-4938-a286-e9361fdc5687" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ea2ab568-0817-f7c4-0b8f-57e46f3fb6fb" executionId="1424dcd8-38bb-4515-b17a-0df71d79d5a5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="48d760f0-2caf-793f-92c1-e15f68256598" executionId="413a9b7f-ab36-4cb4-82f0-d67e16c6c149" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="45decf35-7300-b116-fa40-dbf9558b6331" executionId="b3fe5408-03a7-4fe2-b23b-9b6e5a5a0171" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bcd4043b-901b-07e6-27eb-19356157484d" executionId="78809c3f-4d75-4d85-8920-d1d8866837e2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="580d8278-7b6a-be13-3ab2-768a427b1e9f" executionId="3fa7e719-6dd4-4f07-8353-44fdc7b7595e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8bf0f537-4ba4-f29b-09e4-033a330521b3" executionId="3be133de-f1b1-41f1-9ee1-2193c050746b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Ergebnisse nicht in einer Liste" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Alle geladenen Ergebnisse" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="7" executed="7" passed="7" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)&#xD;
+[xUnit.net 00:00:00.28]   Discovering: Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:01.13]   Discovered:  Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:01.15]   Starting:    Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:07.50]   Finished:    Trendo.Core.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

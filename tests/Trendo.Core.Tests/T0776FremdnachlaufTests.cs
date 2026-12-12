@@ -606,7 +606,8 @@ public sealed class T0776_LoKopie : IDisposable
     readonly DateTime _start = System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime();
     string? _source, _copyRoot, _copy, _exe;
     Exception? _copyError;
-    bool _copyTried;
+    int _copyAttempts;
+    bool _copyErrorReal;
     string? _skipReason;
     /// <summary>Platzreserve über der Größe der Kopie (Standard 5 GB); nur für Tests änderbar.</summary>
     public long ReserveBytes { get; init; } = Reserve;
@@ -673,20 +674,31 @@ public sealed class T0776_LoKopie : IDisposable
 
     static string WorkRoot() => Environment.GetEnvironmentVariable("T0776_WORK") is { Length: > 0 } w ? w : Path.Combine(TempDir.SystemTemp, "trendo-t0776-work");
 
-    /// <summary>Programmdatei der Kopie (Konsolenfassung soffice.com, wenn vorhanden). Kopiert genau einmal.</summary>
-    public string Exe(string original)
+    /// <summary>Programmdatei der Kopie (Konsolenfassung soffice.com, wenn vorhanden). Kopiert einmal; T-0826e: Sperrdateien <c>.~lock.*#</c> bleiben
+    /// weg, Dateien, die ein fremdes LibreOffice während des Kopierens löscht, werden übersprungen (<see cref="ProgrammKopie"/>). Scheitert die Kopie
+    /// nur an einem vorübergehenden Zugriff (Datei gerade gesperrt oder kurz weg), darf der nächste Fall neu kopieren – höchstens
+    /// <see cref="MaxCopyAttempts"/> Versuche. Ein echter Fehler (Quelle fehlt, kein Zugriff, Laufwerk voll …) sperrt alle Folgefälle mit seiner Meldung.</summary>
+    public string Exe(string original) => Exe(original, null);
+
+    /// <summary>Wie <see cref="Exe(string)"/>; <paramref name="vorJederDatei"/> nur für Tests (siehe <see cref="ProgrammKopie.Kopiere"/>).</summary>
+    public string Exe(string original, Action<string>? vorJederDatei)
     {
         lock (_lock)
         {
             if (_exe is not null) return _exe;
             if (_skipReason is not null) Ueberspringen.Weil(_skipReason); // gleicher Grund in jedem Folgefall
-            if (_copyTried) throw new InvalidOperationException("Die LibreOffice-Kopie ist schon einmal gescheitert: " + _copyError?.Message, _copyError);
-            _copyTried = true;
+            if (_copyErrorReal) throw new InvalidOperationException($"Die LibreOffice-Kopie ist endgültig gescheitert ({_copyAttempts} Versuch(e)): " + _copyError?.Message, _copyError);
+            _copyAttempts++;
             var program = Path.GetDirectoryName(Path.GetFullPath(original))!;              // …\libreoffice\program
             _source = Path.GetDirectoryName(program)!;                                      // Installationsordner
             var root = WorkRoot(); Directory.CreateDirectory(root);
-            long need = Directory.EnumerateFiles(_source, "*", SearchOption.AllDirectories).Sum(f => new FileInfo(f).Length);
-            var free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(root))!).AvailableFreeSpace;
+            long need; long free;
+            try
+            {
+                need = ProgrammKopie.Groesse(_source);
+                free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(root))!).AvailableFreeSpace;
+            }
+            catch (Exception ex) { Fehlschlag(ex); throw; }
             if (free < need + ReserveBytes)
             {
                 _skipReason = $"BLOCKIERT – zu wenig freier Platz für die LibreOffice-Kopie: frei {free / 1073741824.0:0.0} GB, nötig {need / 1073741824.0:0.0} GB + {ReserveBytes / 1073741824.0:0.#} GB Reserve.";
@@ -695,21 +707,16 @@ public sealed class T0776_LoKopie : IDisposable
             _copyRoot = Path.Combine(root, "lo-kopie-" + Guid.NewGuid().ToString("N")[..6]);
             var copy = Path.Combine(_copyRoot, Path.GetFileName(_source));
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            long bytes = 0; var files = 0;
+            ProgrammKopie.Ergebnis kopiert;
             try
             {
                 Directory.CreateDirectory(_copyRoot);
                 File.WriteAllText(Path.Combine(_copyRoot, Marker), MarkerText(Environment.ProcessId, _start));
-                Directory.CreateDirectory(copy);
-                foreach (var d in Directory.EnumerateDirectories(_source, "*", SearchOption.AllDirectories)) Directory.CreateDirectory(Path.Combine(copy, Path.GetRelativePath(_source, d)));
-                foreach (var f in Directory.EnumerateFiles(_source, "*", SearchOption.AllDirectories))
-                {
-                    var to = Path.Combine(copy, Path.GetRelativePath(_source, f)); File.Copy(f, to); bytes += new FileInfo(to).Length; files++;
-                }
+                kopiert = ProgrammKopie.Kopiere(_source, copy, vorJederDatei);
             }
             catch (Exception ex)
             {
-                _copyError = ex;
+                Fehlschlag(ex);
                 try { Directory.Delete(_copyRoot, true); } catch (Exception del) when (del is IOException or UnauthorizedAccessException) { throw new IOException($"LibreOffice-Kopie gescheitert ({ex.Message}); die Teilkopie {_copyRoot} ließ sich nicht löschen: {del.Message}", ex); }
                 throw;
             }
@@ -717,10 +724,35 @@ public sealed class T0776_LoKopie : IDisposable
             _copyBefore = Snapshot(_copy);
             var exe = Path.Combine(_copy, Path.GetRelativePath(_source, original));
             _exe = Path.ChangeExtension(exe, ".com") is var c && File.Exists(c) ? c : exe;
-            Note = $"LibreOffice läuft aus einer Kopie im eigenen Temp-Ordner ({files} Dateien, {bytes / 1048576.0:0} MB, kopiert in {sw.Elapsed.TotalSeconds:0.0} s; frei vorher {free / 1073741824.0:0.0} GB). {CleanupNote}";
+            Note = $"LibreOffice läuft aus einer Kopie im eigenen Temp-Ordner ({kopiert.Text}, kopiert in {sw.Elapsed.TotalSeconds:0.0} s, Versuch {_copyAttempts}; frei vorher {free / 1073741824.0:0.0} GB). {CleanupNote}";
             return _exe;
         }
     }
+
+    /// <summary>Höchstzahl der Kopierversuche bei vorübergehenden Fehlern.</summary>
+    public const int MaxCopyAttempts = 3;
+
+    /// <summary>Fehlschlag merken. Vorübergehend (ein neuer Versuch ist sinnvoll): Datei gerade von einem anderen Prozess gesperrt
+    /// (Freigabe-/Sperrverletzung) oder eine Datei/ein Ordner kurz nicht gefunden, während der Installationsordner selbst noch da ist.
+    /// Alles andere ist echt und sperrt die Folgefälle – ebenso der letzte erlaubte Versuch.</summary>
+    void Fehlschlag(Exception ex)
+    {
+        _copyError = ex;
+        const int SharingViolation = unchecked((int)0x80070020), LockViolation = unchecked((int)0x80070021);
+        var transient = ex switch
+        {
+            FileNotFoundException or DirectoryNotFoundException => _source is not null && Directory.Exists(_source),
+            IOException io when io.GetType() == typeof(IOException) => io.HResult is SharingViolation or LockViolation,
+            _ => false,
+        };
+        _copyErrorReal = !transient || _copyAttempts >= MaxCopyAttempts;
+    }
+
+    /// <summary>Wie viele Kopierversuche es gab (für Tests und Bericht).</summary>
+    public int CopyAttempts => _copyAttempts;
+
+    /// <summary>Ordner des letzten Kopierversuchs (nach einem Fehlschlag gelöscht); nur für Tests.</summary>
+    public string? LastCopyRoot => _copyRoot;
 
     /// <summary>Beginn eines Falls: Stand des Originals festhalten und nach fremden soffice-Prozessen aus dem Original sehen.</summary>
     public void BeginCase()
@@ -919,8 +951,11 @@ public sealed class T0776_LoKopie : IDisposable
     static Dictionary<string, (long, long)> Snapshot(string dir)
     {
         var res = new Dictionary<string, (long, long)>(StringComparer.OrdinalIgnoreCase) { ["."] = (Directory.GetLastWriteTimeUtc(dir).Ticks, -1) };
-        foreach (var d in Directory.EnumerateDirectories(dir, "*", SearchOption.AllDirectories)) res[Path.GetRelativePath(dir, d)] = (Directory.GetLastWriteTimeUtc(d).Ticks, -1);
-        foreach (var f in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories)) { var i = new FileInfo(f); res[Path.GetRelativePath(dir, f)] = (i.LastWriteTimeUtc.Ticks, i.Length); }
+        // T-0826e: Werte aus der Aufzählung selbst (ohne die Datei neu zu öffnen) – ein fremdes LibreOffice im Original legt Sperrdateien an und löscht
+        // sie wieder; eine dabei verschwundene Datei fehlt dann einfach im Stand, statt FileNotFoundException zu werfen. Sperrdateien zählen nicht.
+        foreach (var e in ProgrammKopie.Eintraege(dir))
+            if (e is DirectoryInfo) res[Path.GetRelativePath(dir, e.FullName)] = (e.LastWriteTimeUtc.Ticks, -1);
+            else if (e is FileInfo f && !ProgrammKopie.IstSperrdatei(f.Name)) res[Path.GetRelativePath(dir, f.FullName)] = (f.LastWriteTimeUtc.Ticks, f.Length);
         return res;
     }
 

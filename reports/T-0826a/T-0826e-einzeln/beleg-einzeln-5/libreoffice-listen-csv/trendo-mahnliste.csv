@@ -1,0 +1,4 @@
+﻿Rechnung;Kunde;Art;Fällig;Tage überfällig;Stufe;Offen;Gebühren;Pauschale;Zinsen;Gesamt;Nächster Schritt
+"RE-2026-014";"Beispiel GmbH";Unternehmen;"06.10.2026";45;"1. Mahnung";1428,00;5,00;35,00;8,23;1476,23;"Frist der 1. Mahnung läuft bis 30.11.2026."
+"RE-2026-019";"Max Mustermann";Verbraucher;"08.11.2026";12;"Zahlungserinnerung";249,90;0,00;0,00;0,00;249,90;"Frist der Zahlungserinnerung läuft bis 27.11.2026."
+"RE-2026-022";"Muster & Partner";Unternehmen;"21.10.2026";30;"–";560,00;0,00;0,00;0,00;560,00;"Mahnsperre – wird im Mahnlauf übersprungen."

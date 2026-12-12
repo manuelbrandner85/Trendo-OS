@@ -1,0 +1,28 @@
+Kalkulation Holztisch Eiche;;
+Eingaben in Spalte B ändern – Calc/Excel rechnen das Schema neu.;;
+;;
+Posten;Prozent / Menge;Betrag
+Materialeinzelkosten;;290
++ Materialgemeinkosten;12;34,8
+= Materialkosten;;324,8
+Stunden;7,5;
+Stundenlohn;;28
+Fertigungslohn;;210
++ Fertigungsgemeinkosten;110;231
+= Herstellkosten;;765,8
++ Verwaltungsgemeinkosten;9;68,92
++ Vertriebsgemeinkosten;4;30,63
+= Selbstkosten;;865,35
++ Wagnis;2;17,31
++ Gewinn;15;129,8
+= Barverkaufspreis;;1012,46
+Kundenskonto (im Hundert);2;20,66
+= Zielverkaufspreis;;1033,12
+Kundenrabatt (im Hundert);5;54,37
+= Listenpreis netto;;1087,49
++ Umsatzsteuer;19;206,62
+= Listenpreis brutto;;1294,11
+;;
+Fixkosten;;18000
+Deckungsbeitrag je Stück (Barverkauf − Material − Lohn);;512,46
+Gewinnschwelle (Stück);;36

@@ -1,0 +1,6 @@
+﻿Art;Datum;Händler/Zweck;Kategorie;Zahlart;Brutto;Steuersatz;Netto;Vorsteuer;Notiz
+Beleg;"11.11.2026";"Hotel am Markt";"Übernachtung";"privat ausgelegt";178,00;7;166,36;11,64;""
+Beleg;"11.11.2026";"Gasthaus Linde";"Bewirtung";"privat ausgelegt";86,40;19;72,61;13,79;"Anlass: Projektbesprechung; Teilnehmer: Erika Muster, Max Mustermann"
+Beleg;"17.11.2026";"Bürobedarf Beispiel";"Büromaterial";"Firmenkonto";23,80;19;20,00;3,80;""
+Verpflegung;"10.11.2026 07:30";"Kundentermin und Messe – Musterstadt";Reisekosten;Pauschale;44,80;0;44,80;0,00;"3 Tag(e)"
+Fahrt;"10.11.2026 07:30";"Kundentermin und Messe";Fahrtkosten;Pauschale;93,60;0;93,60;0,00;"312 km × 0,30 €"

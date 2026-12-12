@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="0e6cbcc4-c437-4fed-8d1e-0f8b3e79b33f" name="&lt;user&gt;@&lt;pc&gt; 2026-12-12 06:38:00" runUser="&lt;pc&gt;\&lt;user&gt;" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-12T06:38:00.5591181+01:00" queuing="2026-12-12T06:38:00.5591183+01:00" start="2026-12-12T06:37:57.6580809+01:00" finish="2026-12-12T06:38:00.5632884+01:00" />
+  <TestSettings name="default" id="5a80cbc9-e319-45f1-bc27-4a5fb2e392e5">
+    <Deployment runDeploymentRoot="&lt;user&gt;_&lt;pc&gt;_2026-12-12_06_38_00" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="bf9646d1-b9e8-4d3e-a7b8-18c7c0a1bc2d" testId="ea2ab568-0817-f7c4-0b8f-57e46f3fb6fb" testName="T-0826e LibreOffice-Kopie: fremdes LibreOffice legt während des Kopierens Sperr- und Zwischendateien an und löscht sie wieder – die Kopie gelingt, alle festen Dateien sind gleich, keine Sperrdatei kopiert" computerName="&lt;pc&gt;" duration="00:00:01.2773622" startTime="2026-12-12T06:37:59.1998197+01:00" endTime="2026-12-12T06:38:00.4897165+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bf9646d1-b9e8-4d3e-a7b8-18c7c0a1bc2d">
+      <Output>
+        <ErrorInfo>
+          <Message>System.IO.FileNotFoundException : Could not find file 'C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-testlauf-38700-6b1cddb5\trendo-t0826e-794e0733\libreoffice\program\opencl\.~lock.cl-test-8.ods#'.</Message>
+          <StackTrace>   at System.IO.FileSystem.CopyFile(String sourceFullPath, String destFullPath, Boolean overwrite)&#xD;
+   at Trendo.Core.Tests.T0776_LoKopie.Exe(String original) in C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e-alt\tests\Trendo.Core.Tests\T0776FremdnachlaufTests.cs:line 707&#xD;
+   at Trendo.Core.Tests.T0826e_KopieRennen.Copy_survives_vanishing_files() in C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e-alt\tests\Trendo.Core.Tests\T0826eKopieRennenTests.cs:line 59&#xD;
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="T-0826e LibreOffice-Kopie: fremdes LibreOffice legt während des Kopierens Sperr- und Zwischendateien an und löscht sie wieder – die Kopie gelingt, alle festen Dateien sind gleich, keine Sperrdatei kopiert" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826e-alt\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="ea2ab568-0817-f7c4-0b8f-57e46f3fb6fb">
+      <Execution id="bf9646d1-b9e8-4d3e-a7b8-18c7c0a1bc2d" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e-alt\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0826e_KopieRennen" name="Copy_survives_vanishing_files" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="ea2ab568-0817-f7c4-0b8f-57e46f3fb6fb" executionId="bf9646d1-b9e8-4d3e-a7b8-18c7c0a1bc2d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Ergebnisse nicht in einer Liste" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Alle geladenen Ergebnisse" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="1" executed="1" passed="0" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)&#xD;
+[xUnit.net 00:00:00.27]   Discovering: Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:01.13]   Discovered:  Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:01.15]   Starting:    Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:02.47]       System.IO.FileNotFoundException : Could not find file 'C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-testlauf-38700-6b1cddb5\trendo-t0826e-794e0733\libreoffice\program\opencl\.~lock.cl-test-8.ods#'.&#xD;
+[xUnit.net 00:00:02.47]       Stack Trace:&#xD;
+[xUnit.net 00:00:02.47]            at System.IO.FileSystem.CopyFile(String sourceFullPath, String destFullPath, Boolean overwrite)&#xD;
+[xUnit.net 00:00:02.47]         C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e-alt\tests\Trendo.Core.Tests\T0776FremdnachlaufTests.cs(707,0): at Trendo.Core.Tests.T0776_LoKopie.Exe(String original)&#xD;
+[xUnit.net 00:00:02.47]         C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e-alt\tests\Trendo.Core.Tests\T0826eKopieRennenTests.cs(59,0): at Trendo.Core.Tests.T0826e_KopieRennen.Copy_survives_vanishing_files()&#xD;
+[xUnit.net 00:00:02.47]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+[xUnit.net 00:00:02.47]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)&#xD;
+[xUnit.net 00:00:02.48]   Finished:    Trendo.Core.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="&lt;pc&gt;" outcome="Error" timestamp="2026-12-12T06:38:00.4928480+01:00">
+        <Text>[xUnit.net 00:00:02.47]     T-0826e LibreOffice-Kopie: fremdes LibreOffice legt während des Kopierens Sperr- und Zwischendateien an und löscht sie wieder – die Kopie gelingt, alle festen Dateien sind gleich, keine Sperrdatei kopiert [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

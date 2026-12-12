@@ -1,0 +1,28 @@
+Serie einzeln gestartet 2026-12-12 06:47:24
+1 eigene LO-Schleife (python) PID 124796
+1 rc=0 43s 
+   LibreOffice läuft aus einer Kopie im eigenen Temp-Ordner (14749 Dateien, 883 MB, kopiert in 14,2 s, Versuch 1; frei vorher 148,0 GB). Keine alte eigene LibreOffice-Kopie vorhanden.
+   Sperrdateien des eigenen LibreOffice gesehen: 6
+   eigene soffice-Starts: 14
+2 eigene LO-Schleife (python) PID 124881
+2 rc=0 37s 
+   LibreOffice läuft aus einer Kopie im eigenen Temp-Ordner (14749 Dateien, 883 MB, kopiert in 13,6 s, Versuch 1; frei vorher 148,0 GB). Keine alte eigene LibreOffice-Kopie vorhanden.
+   Sperrdateien des eigenen LibreOffice gesehen: 5
+   eigene soffice-Starts: 13
+3 eigene LO-Schleife (python) PID 124918
+3 rc=0 42s 
+   LibreOffice läuft aus einer Kopie im eigenen Temp-Ordner (14749 Dateien, 883 MB, kopiert in 13,7 s, Versuch 1; frei vorher 148,0 GB). Keine alte eigene LibreOffice-Kopie vorhanden.
+   Sperrdateien des eigenen LibreOffice gesehen: 6
+   eigene soffice-Starts: 14
+4 eigene LO-Schleife (python) PID 125006
+4 rc=0 37s 
+   LibreOffice läuft aus einer Kopie im eigenen Temp-Ordner (14749 Dateien, 883 MB, kopiert in 13,6 s, Versuch 1; frei vorher 148,0 GB). Keine alte eigene LibreOffice-Kopie vorhanden.
+   Sperrdateien des eigenen LibreOffice gesehen: 5
+   eigene soffice-Starts: 13
+5 eigene LO-Schleife (python) PID 125046
+5 rc=0 37s 
+   LibreOffice läuft aus einer Kopie im eigenen Temp-Ordner (14749 Dateien, 883 MB, kopiert in 13,7 s, Versuch 1; frei vorher 148,0 GB). Keine alte eigene LibreOffice-Kopie vorhanden.
+   Sperrdateien des eigenen LibreOffice gesehen: 5
+   eigene soffice-Starts: 13
+Serie einzeln beendet 2026-12-12 06:50:45
+ROT: 0

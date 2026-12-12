@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="8ee63f3d-b2d0-46c6-8558-5ff7efe4f0ab" name="&lt;user&gt;@&lt;pc&gt; 2026-12-12 06:59:41" runUser="&lt;pc&gt;\&lt;user&gt;" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-12T06:59:41.5809045+01:00" queuing="2026-12-12T06:59:41.5809047+01:00" start="2026-12-12T06:58:40.7155910+01:00" finish="2026-12-12T07:00:47.4388399+01:00" />
+  <TestSettings name="default" id="91baf3a3-e3d7-4a52-a2c4-87c6156a5f58">
+    <Deployment runDeploymentRoot="&lt;user&gt;_&lt;pc&gt;_2026-12-12_06_59_41" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="78c0c2bc-30b6-4b7d-9d32-95f5bac111ff" testId="d3494c27-12f4-fa3e-a3e8-10057f683830" testName="T-0820a echt: Preise – Trendos Kalkulation (XLSX mit Formeln) öffnet in LibreOffice Calc; Calc rechnet Selbstkosten, Listenpreis und Gewinnschwelle je Variante selbst nach" computerName="&lt;pc&gt;" duration="00:00:57.3458400" startTime="2026-12-12T06:58:44.2114048+01:00" endTime="2026-12-12T06:59:41.5199614+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="78c0c2bc-30b6-4b7d-9d32-95f5bac111ff">
+      <Output>
+        <StdOut>Original: geändert. HINWEIS: Original im Trendo-Werkzeugordner hat sich während des Falls geändert, ohne dass ein fremdes soffice aus dem Original zu sehen war (eigene Prozesse liefen nur aus der Kopie). Geändert: program\opencl, share\uno_packages\cache. In der Kopie hat LibreOffice bisher 811 Einträge angelegt/geändert/entfernt: help, help\media, help\media\files, help\media\files\scalc, help\media\helpimg, help\media\helpimg\python, help\media\helpimg\sbasic, help\media\helpimg\scalc, help\media\helpimg\schart, help\media\helpimg\sdraw, help\media\helpimg\starmath, help\media\helpimg\swriter, help\media\icon-themes, help\media\icon-themes\avmedia, help\media\icon-themes\chart2, help\media\icon-themes\chart2\res, help\media\icon-themes\cmd, help\media\icon-themes\cmd\32, help\media\icon-themes\cmd\32\ar, help\media\icon-themes\cmd\32\fr.</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6d0a9136-621f-409e-b9a7-4c24539c711c" testId="5610654d-faed-f681-6c6f-8f0f097c8249" testName="T-0820a echt: Mahnliste und Belegliste (CSV) öffnen in LibreOffice Calc – Spalten, Umlaute und Beträge kommen an" computerName="&lt;pc&gt;" duration="00:00:56.2120677" startTime="2026-12-12T06:59:41.5574537+01:00" endTime="2026-12-12T07:00:37.7329644+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6d0a9136-621f-409e-b9a7-4c24539c711c">
+      <Output>
+        <StdOut>Original: geändert. HINWEIS: Original im Trendo-Werkzeugordner hat sich während des Falls geändert, ohne dass ein fremdes soffice aus dem Original zu sehen war (eigene Prozesse liefen nur aus der Kopie). Geändert: program\opencl, share\uno_packages\cache. In der Kopie hat LibreOffice bisher 811 Einträge angelegt/geändert/entfernt: help, help\media, help\media\files, help\media\files\scalc, help\media\helpimg, help\media\helpimg\python, help\media\helpimg\sbasic, help\media\helpimg\scalc, help\media\helpimg\schart, help\media\helpimg\sdraw, help\media\helpimg\starmath, help\media\helpimg\swriter, help\media\icon-themes, help\media\icon-themes\avmedia, help\media\icon-themes\chart2, help\media\icon-themes\chart2\res, help\media\icon-themes\cmd, help\media\icon-themes\cmd\32, help\media\icon-themes\cmd\32\ar, help\media\icon-themes\cmd\32\fr.&#xD;
+Original: geändert. HINWEIS: Original im Trendo-Werkzeugordner hat sich während des Falls geändert, ohne dass ein fremdes soffice aus dem Original zu sehen war (eigene Prozesse liefen nur aus der Kopie). Geändert: program\opencl, share\uno_packages\cache. In der Kopie hat LibreOffice bisher 811 Einträge angelegt/geändert/entfernt: help, help\media, help\media\files, help\media\files\scalc, help\media\helpimg, help\media\helpimg\python, help\media\helpimg\sbasic, help\media\helpimg\scalc, help\media\helpimg\schart, help\media\helpimg\sdraw, help\media\helpimg\starmath, help\media\helpimg\swriter, help\media\icon-themes, help\media\icon-themes\avmedia, help\media\icon-themes\chart2, help\media\icon-themes\chart2\res, help\media\icon-themes\cmd, help\media\icon-themes\cmd\32, help\media\icon-themes\cmd\32\ar, help\media\icon-themes\cmd\32\fr.</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="T-0820a echt: Mahnliste und Belegliste (CSV) öffnen in LibreOffice Calc – Spalten, Umlaute und Beträge kommen an" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826e\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="5610654d-faed-f681-6c6f-8f0f097c8249">
+      <Execution id="6d0a9136-621f-409e-b9a7-4c24539c711c" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0820a_Fremd" name="Listen_csv_in_LibreOffice" />
+    </UnitTest>
+    <UnitTest name="T-0820a echt: Preise – Trendos Kalkulation (XLSX mit Formeln) öffnet in LibreOffice Calc; Calc rechnet Selbstkosten, Listenpreis und Gewinnschwelle je Variante selbst nach" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826e\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="d3494c27-12f4-fa3e-a3e8-10057f683830">
+      <Execution id="78c0c2bc-30b6-4b7d-9d32-95f5bac111ff" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826e\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0820a_Fremd" name="Kalkulation_xlsx_in_LibreOffice" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="d3494c27-12f4-fa3e-a3e8-10057f683830" executionId="78c0c2bc-30b6-4b7d-9d32-95f5bac111ff" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5610654d-faed-f681-6c6f-8f0f097c8249" executionId="6d0a9136-621f-409e-b9a7-4c24539c711c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Ergebnisse nicht in einer Liste" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Alle geladenen Ergebnisse" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="2" executed="2" passed="2" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)&#xD;
+[xUnit.net 00:00:00.53]   Discovering: Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:02.22]   Discovered:  Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:02.32]   Starting:    Trendo.Core.Tests&#xD;
+[xUnit.net 00:02:05.54]   Finished:    Trendo.Core.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

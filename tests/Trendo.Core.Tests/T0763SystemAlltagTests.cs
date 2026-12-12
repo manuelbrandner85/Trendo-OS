@@ -255,8 +255,9 @@ public class T0763SystemAlltagTests
         try
         {
             var copy = Path.Combine(root, "current"); Directory.CreateDirectory(Path.Combine(root, "packages"));
-            foreach (var f in Directory.EnumerateFiles(app, "*", SearchOption.AllDirectories))
-            { var t = Path.Combine(copy, Path.GetRelativePath(app, f)); Directory.CreateDirectory(Path.GetDirectoryName(t)!); File.Copy(f, t); }
+            // T-0826e: gleiche Kopierregel wie die LibreOffice-Kopie (Sperrdateien nie, verschwundene Dateien übersprungen, sonst Abbruch);
+            // fehlt dadurch eine Paketdatei in der Kopie, meldet „Kopie vorher“ unten die Abweichung (rot).
+            var kopiert = ProgrammKopie.Kopiere(app, copy);
             File.Copy(pkg, Path.Combine(root, "packages", Path.GetFileName(pkg)));
             var before = InstallIntegrity.Check(copy);
             File.Delete(Path.Combine(copy, "Trendo.Core.dll"));
@@ -267,7 +268,7 @@ public class T0763SystemAlltagTests
             var log = $"Echte Installation (Velopack) – T-0763 ({DateTime.Now:yyyy-MM-dd HH:mm:ss})\nVersion: {ver}\nPaket: {Path.GetFileName(pkg)} ({new FileInfo(pkg).Length:N0} Bytes)\n" +
                 $"Prüfung der echten Installation (nur lesen): {r.Checked} Dateien, {r.Findings.Count} Abweichungen, {checkSecs:0.0} s – {r.Note}\n" +
                 (r.Findings.Count > 0 ? "  " + string.Join("\n  ", r.Findings.Take(20).Select(f => $"{f.File}: {f.Problem}")) + "\n" : "") +
-                $"Kopie vorher: {before.Findings.Count} Abweichungen\nKopie nach Löschen von Trendo.Core.dll und Ändern eines Bytes in {Path.GetFileName(json)}: {string.Join(", ", bad.Findings.Select(f => $"{f.File} ({f.Problem})"))}\n" +
+                $"Kopie: {kopiert.Text}\nKopie vorher: {before.Findings.Count} Abweichungen\nKopie nach Löschen von Trendo.Core.dll und Ändern eines Bytes in {Path.GetFileName(json)}: {string.Join(", ", bad.Findings.Select(f => $"{f.File} ({f.Problem})"))}\n" +
                 $"Ersetzt: {string.Join(", ", rep)}; nicht ersetzt: {failed.Count}\nKopie danach: {after.Findings.Count} Abweichungen – {after.Note}\n";
             if (Environment.GetEnvironmentVariable("TRENDO_BELEG_DIR") is { Length: > 0 } beleg) { Directory.CreateDirectory(beleg); File.WriteAllText(Path.Combine(beleg, "installation-echt.txt"), log); }
             Assert.True(before.Ok, log);

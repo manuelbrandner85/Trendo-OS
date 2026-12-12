@@ -1,0 +1,32 @@
+06:49:29 eigenes soffice #1 PID 46192
+06:49:30   PID 46192 Ende rc=0
+06:49:30 eigenes soffice #2 PID 45176
+06:49:32   PID 45176 Ende rc=0
+06:49:32 eigenes soffice #3 PID 41144
+06:49:33   PID 41144 Ende rc=0
+06:49:33 eigenes soffice #4 PID 45844
+06:49:35   PID 45844 Ende rc=0
+06:49:35 eigenes soffice #5 PID 36952
+06:49:36   PID 36952 Ende rc=0
+06:49:36 eigenes soffice #6 PID 31672
+06:49:38   PID 31672 Ende rc=0
+06:49:38 eigenes soffice #7 PID 34336
+06:49:39   PID 34336 Ende rc=0
+06:49:39 eigenes soffice #8 PID 37456
+06:49:41   PID 37456 Ende rc=0
+06:49:41 eigenes soffice #9 PID 44508
+06:49:44   Sperrdatei im Original: program\opencl\.~lock.cl-test.ods#
+06:49:46   PID 44508 Ende rc=0
+06:49:46 eigenes soffice #10 PID 45504
+06:49:50   Sperrdatei im Original: program\opencl\.~lock.cl-test.ods#
+06:49:52   PID 45504 Ende rc=0
+06:49:52 eigenes soffice #11 PID 29556
+06:49:55   Sperrdatei im Original: program\opencl\.~lock.cl-test.ods#
+06:49:57   PID 29556 Ende rc=0
+06:49:57 eigenes soffice #12 PID 44276
+06:50:00   Sperrdatei im Original: program\opencl\.~lock.cl-test.ods#
+06:50:02   PID 44276 Ende rc=0
+06:50:02 eigenes soffice #13 PID 40128
+06:50:05   Sperrdatei im Original: program\opencl\.~lock.cl-test.ods#
+06:50:07   PID 40128 Ende rc=0
+Schleife beendet nach 13 Starts

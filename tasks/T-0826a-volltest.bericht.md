@@ -182,3 +182,59 @@ Branch gepusht, kein Merge nach `main`.
 | Release-Bau | `dotnet build Trendo.sln -c Release --no-incremental`: 0 Fehler, 291 Warnungen wie vorher, keine neue in geänderten Dateien (`T-0826d-bau-release.log`). |
 
 **Offen:** Kein neuer Volltest. Rund 210 weitere feste Warteschleifen und etwa 100 feste Zeitgrenzen sind nicht umgebaut (siehe Tabelle 3); sie sind die wahrscheinlichsten Kandidaten, falls ein weiterer Volltest neue lastabhängige Fälle zeigt.
+
+## Nachtrag T-0826e: LibreOffice-Kopie scheitert an einer Sperrdatei im Original
+
+**Anlass:** Fünfter Volltest auf 438ce5b17: 9110 grün, 2 rot. Beide roten Tests sind echte Kern-Läufe aus T-0820a.
+**Kopie:** `%TEMP%\trendo-auftrag-T-0826e`, derselbe Zweig.
+
+| Test | Fehler im Volltest |
+|---|---|
+| `T0820a_Fremd.Kalkulation_xlsx_in_LibreOffice` | `FileNotFoundException …\TrendoWerkzeuge\libreoffice\App\libreoffice\program\opencl\.~lock.cl-test.ods#`, ausgelöst in `T0776_LoKopie.Exe`, Zeile 688 (Größenberechnung vor dem Kopieren). |
+| `T0820a_Fremd.Listen_csv_in_LibreOffice` | `InvalidOperationException` „Die LibreOffice-Kopie ist schon einmal gescheitert: “. Das ist eine Folge des ersten Fehlers. Die Meldung war leer, weil der Fehler vor dem `try` lag und deshalb nicht gemerkt wurde. |
+
+### Ursache (belegt)
+
+| Punkt | Inhalt |
+|---|---|
+| Wo kopiert wird | Nur im **Testhelfer** `T0776_LoKopie` (`tests/Trendo.Core.Tests/T0776FremdnachlaufTests.cs`), der Fixture aller LibreOffice-Echttests. **Das Produkt kopiert LibreOffice nicht.** `src` enthält keine Kopie des Werkzeugordners. Die Kopierstellen in `src` (`Extensions.CopyDir`, `GameRelease.CopyDir`, `FileBrowser.CopyDir`, `FreePort.RunAsync`) kopieren eigene Dateien von Trendo oder des Nutzers, keinen fremden Programmordner. |
+| Wer die Datei anlegt | LibreOffice selbst. Beim OpenCL-Selbsttest öffnet es `program\opencl\cl-test.ods` im **Programmordner** und legt dafür `.~lock.cl-test.ods#` an. Nach etwa 2 s löscht es die Datei wieder. Eigener Versuch: soffice aus dem Original mit eigenem Profil gestartet. Die Sperrdatei war nach 2,93 s zu sehen und nach dem Ende (4,9 s) wieder weg. |
+| Wer parallel lief | Laut `kern.trx` lief `SheetFunctionTests.Same_as_libreoffice` („T-0228 E4: Abgleich mit LibreOffice Calc“) von 05:53:03,3 bis 05:53:16,9. Dieser Test startet soffice direkt aus dem Original. Die Kopie scheiterte um 05:53:15,3. |
+| Ablauf | Die Kopie zählte die Sperrdatei mit auf. LibreOffice löschte sie. Danach fand `new FileInfo(f).Length` sie nicht mehr. Dasselbe Rennen bestand beim `File.Copy` und in `Snapshot` (Begin/EndCase), weil auch dort jede Datei erneut geöffnet wird. |
+
+### Änderungen (nur Tests)
+
+| Datei | Änderung |
+|---|---|
+| `tests/Trendo.Core.Tests/ProgrammKopie.cs` (neu) | Kopierregel für Programmordner. Sperrdateien `.~lock.*#` werden nie kopiert. Eine Datei, die zwischen Aufzählen und Kopieren verschwindet, wird übersprungen und genannt. „Verschwunden“ heißt: das Kopieren scheitert **und** die Quelle ist danach, auch nach bis zu 0,5 s Warten, nicht mehr da. Ein verschwundener Unterordner wird ebenso übersprungen. Dafür gibt es einen eigenen Durchlauf je Ebene, denn die rekursive .NET-Aufzählung bricht in diesem Fall mit „Zugriff verweigert“ ab (im Test nachgewiesen). Jeder andere Fehler bricht ab: Datei noch da, aber nicht lesbar; Ziel nicht schreibbar; Quelle fehlt. Größe und Zeit kommen aus den Verzeichnisdaten, ohne die Datei erneut zu öffnen. |
+| `T0776FremdnachlaufTests.cs` (`T0776_LoKopie`) | `Exe` nutzt `ProgrammKopie`. Größenberechnung und Kopie liegen beide im Fehlerpfad, so ist der gemerkte Fehler nie mehr leer. **Neuer Versuch:** Nach einem vorübergehenden Fehler kopiert der nächste Fall neu, höchstens 3 Versuche. Vorübergehend sind: Freigabe- oder Sperrverletzung, Datei oder Ordner kurz nicht gefunden, während der Installationsordner noch da ist. Ein echter Fehler sperrt alle Folgefälle mit Meldung und Anzahl der Versuche („endgültig gescheitert (n Versuch(e))“), wie bisher. Beispiele: Quelle fehlt, kein Zugriff, Laufwerk voll. Ebenso sperrt der dritte vorübergehende Fehlschlag. Die Teilkopie wird bei jedem Fehlschlag gelöscht, wie bisher. `Snapshot` übersteht verschwundene Dateien und zählt Sperrdateien nicht mit (der Stand des Originals wird nur gemeldet, nicht geprüft). `Note` nennt übersprungene Sperrdateien, verschwundene Dateien und die Nummer des Versuchs. Ein Testhaken `Exe(original, vorJederDatei)` und `CopyAttempts`/`LastCopyRoot` dienen nur den neuen Tests. |
+| `T0820aFremdTests.cs` | Beide Echttests schreiben `loKopie.Note` in ihren Beleg, wie T-0776. Erst dadurch ist sichtbar, ob eine Sperrdatei übersprungen wurde. Die Prüfungen sind unverändert. |
+| `T0763SystemAlltagTests.cs` (X-02) | Dieselbe Art Programmkopie (installiertes Trendo wird kopiert) nutzt jetzt `ProgrammKopie.Kopiere`. Fehlt dadurch eine Paketdatei in der Kopie, bleibt der Test rot, denn „Kopie vorher“ muss ohne Abweichung sein. Der Beleg nennt das Kopierergebnis. |
+
+Weitere Programmkopien gibt es nicht. Alle LibreOffice-Echttests (T0776, T0780, T0787, T0788, T0799, T0800, T0804, T0820a, T0821a) nutzen dieselbe Fixture `T0776_LoKopie` und sind damit mitbehoben.
+
+### Neue Tests
+
+| Test | Aussage | Auf 438ce5b17 |
+|---|---|---|
+| `T0826e_KopieRennen.Copy_survives_vanishing_files` | Ein zweiter Faden legt im Ersatz-Programmordner (2500 feste Dateien) laufend `.~lock.cl-test-n.ods#` und `zz-n.tmp` an und löscht sie nach etwa 1 ms wieder, wie das fremde LibreOffice. Die Kopie muss gelingen. Alle festen Dateien müssen bytegleich sein, und keine Sperrdatei darf kopiert werden. Der Test nutzt nur Schnittstellen, die es schon in 438ce5b17 gibt. | **5 von 5 rot**, geprüft in einem eigenen Arbeitsbaum auf 438ce5b17 mit nur dieser Testdatei. Viermal kam `FileNotFoundException` auf `.~lock.cl-test-n.ods#` bzw. `zz-n.tmp`, wie im Volltest. Einmal wurde eine Sperrdatei mitkopiert. |
+| `T0826e_Kopie.Vanishing_file_and_lock_skipped` | Der Haken löscht eine Datei genau zwischen Aufzählen und Kopieren. Sie wird übersprungen und in `Note` genannt. Die Sperrdatei wird nicht angefasst. Der leere Ordner, Umlaute im Pfad und alle festen Dateien bleiben erhalten. | Neue Schnittstelle |
+| `T0826e_Kopie.Vanishing_folder_skipped` | Ein Unterordner samt Inhalt verschwindet während des Kopierens. Er wird übersprungen, der Rest ist vollständig. | Neue Schnittstelle |
+| `T0826e_Kopie.Locked_file_fails_then_retry` | Eine Datei ist noch da, wird aber exklusiv gehalten. Das ergibt eine `IOException` mit Freigabeverletzung, kein „verschwunden“, und die Teilkopie wird gelöscht. Der nächste Fall kopiert neu und gelingt („Versuch 2“). | Neue Schnittstelle |
+| `T0826e_Kopie.Locked_file_three_attempts_then_blocked` | Bleibt die Datei gesperrt, ist nach 3 Versuchen Schluss. Danach sperrt der Fehler mit seiner Meldung, auch wenn die Datei wieder frei ist. | Neue Schnittstelle |
+| `T0826e_Kopie.Missing_source_blocks_at_once` | Fehlt der Installationsordner, ist das ein echter Fehler. Er sperrt sofort, die Meldung nennt den Pfad, es gibt keinen zweiten Versuch. | Neue Schnittstelle |
+| `T0826e_Kopie.Lock_name_rule` | Nur `.~lock.<Name>#` gilt als Sperrdatei. Ähnliche Namen werden kopiert. | Neue Schnittstelle |
+
+### Nachweise (`reports/T-0826a/`)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Beide T-0820a-Echttests, 5 Läufe einzeln (`T-0826e-einzeln/`) | 5 von 5 grün, je 37–43 s. Parallel startete eine eigene LibreOffice-Schleife aus dem Original mit neuem Profil je Start (13–14 Starts je Lauf, 5–6 Sperrdateien `program\opencl\.~lock.cl-test.ods#` gesehen). PIDs stehen in `T-0826e-einzeln-n-eigenes-lo.log`. Kopie: 14749 Dateien, 883 MB, 13,6–14,2 s, immer Versuch 1. In diesen Läufen lag beim Aufzählen von `opencl` zufällig keine Sperrdatei. |
+| Dieselben 5 Läufe unter Volllast (`T-0826e-volllast/`) | 5 von 5 grün, je 140–158 s. Eigener Lastprozess `vollast.py` (Python, 16 Rechenprozesse) mit PID notiert und danach per `taskkill /T` beendet (17 Prozesse). Dazu wieder die eigene LibreOffice-Schleife. **In 4 von 5 Läufen traf die Kopie genau den Volltest-Fall:** Der Beleg nennt „Sperrdateien nicht mitkopiert: `program\opencl\.~lock.cl-test.ods#`“, die Kopie dauerte 24,5–26,5 s, Versuch 1, beide Tests grün. |
+| Neue T-0826e-Tests | 5 Läufe einzeln: je 7 von 7 grün. 5 Läufe unter Volllast: je 7 von 7 grün. |
+| Kern-Wächter und betroffene Klassen | T0777KatalogBeleg, T0777Stille, NoFixedUser, RechteKern mit Fix1…14, T0796NurLokal, T0808PlattenWaechter, alle T0776-Klassen, T0763 (mit X-02, echt gelaufen, 10,6 s), T0780/T0787/T0788Fremd, T0799OfficeRest, T0800Wackler, T0804LoBeobachtung, T0820a_Fremd, T0821aFremd, T0826e: 439 erfolgreich, 0 Fehler, 0 übersprungen (`T-0826e-waechter-kern.trx`). |
+| Release-Bau | `dotnet build Trendo.sln -c Release --no-incremental`: 0 Fehler, 291 Warnungen wie vorher, keine neue in geänderten Dateien (`T-0826e-bau-release.log`). |
+
+Die eigenen soffice-Prozesse der Serien endeten alle von selbst. Ein versehentlich mit falschem Argument gestarteter eigener Versuch (soffice.exe PID 44548 mit soffice.bin 30048 und Kindprozess 34244) hing. Ich habe ihn über die selbst geprüfte Kommandozeile (eigenes Profil in der Auftragskopie) per `taskkill /T` auf genau diese PID beendet. Danach lief kein soffice mehr, und in `program\opencl` lag nur `cl-test.ods`. Fremde Office-Prozesse liefen nicht und wurden nicht angefasst.
+
+**Offen:** Kein neuer Volltest. Sieben weitere Testklassen (`SheetChartPdfTests`, `SheetExtrasTests`, `SheetFilesTests`, `SheetFunctionTests`, `SlideTests`, `T0701TabellePraesentationTests`, `TextProTests`) starten LibreOffice weiterhin direkt aus dem Original. Sie verändern damit `program\opencl` und `share\uno_packages\cache` im Werkzeugordner, wie T-0776 es schon beschrieben hat. Das Rennen ist jetzt in der Kopie abgefangen. Die Ursache im Original bleibt aber, bis diese Klassen ebenfalls die Kopie nutzen. Das wäre ein eigener Umbau.

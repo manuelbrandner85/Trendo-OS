@@ -1,0 +1,28 @@
+Serie volllast gestartet 2026-12-12 06:51:03
+1 eigene LO-Schleife (python) PID 125199
+1 rc=0 153s 
+   LibreOffice läuft aus einer Kopie im eigenen Temp-Ordner (14749 Dateien, 883 MB; Sperrdateien nicht mitkopiert: program\opencl\.~lock.cl-test.ods#, kopiert in 24,7 s, Versuch 1; frei vorher 148,0 GB). Keine alte eigene LibreOffice-Kopie vorhanden.
+   Sperrdateien des eigenen LibreOffice gesehen: 8
+   eigene soffice-Starts: 8
+2 eigene LO-Schleife (python) PID 125336
+2 rc=0 138s 
+   LibreOffice läuft aus einer Kopie im eigenen Temp-Ordner (14749 Dateien, 883 MB, kopiert in 24,6 s, Versuch 1; frei vorher 148,0 GB). Keine alte eigene LibreOffice-Kopie vorhanden.
+   Sperrdateien des eigenen LibreOffice gesehen: 7
+   eigene soffice-Starts: 7
+3 eigene LO-Schleife (python) PID 125466
+3 rc=0 154s 
+   LibreOffice läuft aus einer Kopie im eigenen Temp-Ordner (14749 Dateien, 883 MB; Sperrdateien nicht mitkopiert: program\opencl\.~lock.cl-test.ods#, kopiert in 24,5 s, Versuch 1; frei vorher 148,0 GB). Keine alte eigene LibreOffice-Kopie vorhanden.
+   Sperrdateien des eigenen LibreOffice gesehen: 8
+   eigene soffice-Starts: 8
+4 eigene LO-Schleife (python) PID 125616
+4 rc=0 140s 
+   LibreOffice läuft aus einer Kopie im eigenen Temp-Ordner (14749 Dateien, 883 MB; Sperrdateien nicht mitkopiert: program\opencl\.~lock.cl-test.ods#, kopiert in 26,5 s, Versuch 1; frei vorher 148,0 GB). Keine alte eigene LibreOffice-Kopie vorhanden.
+   Sperrdateien des eigenen LibreOffice gesehen: 7
+   eigene soffice-Starts: 7
+5 eigene LO-Schleife (python) PID 125747
+5 rc=0 158s 
+   LibreOffice läuft aus einer Kopie im eigenen Temp-Ordner (14749 Dateien, 883 MB; Sperrdateien nicht mitkopiert: program\opencl\.~lock.cl-test.ods#, kopiert in 26,5 s, Versuch 1; frei vorher 148,6 GB). Keine alte eigene LibreOffice-Kopie vorhanden.
+   Sperrdateien des eigenen LibreOffice gesehen: 9
+   eigene soffice-Starts: 9
+Serie volllast beendet 2026-12-12 07:03:39
+ROT: 0

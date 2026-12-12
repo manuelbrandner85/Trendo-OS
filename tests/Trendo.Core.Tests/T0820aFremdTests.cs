@@ -79,6 +79,7 @@ public class T0820a_Fremd(T0776_LoKopie loKopie, ITestOutputHelper output) : ICl
         var lo = loKopie.Exe(Need(NeedsFactAttribute.Tool("libreoffice"), "LibreOffice (soffice)")); loKopie.BeginCase();
         var work = Work("preise");
         using var b = new Log("libreoffice-kalkulation-xlsx");
+        b.Line(loKopie.Note); // T-0826e: wie T-0776 – Kopie mit Dateizahl, übersprungenen Sperrdateien und verschwundenen Dateien im Beleg
         var buch = Kalkulation.Lesen(Kalkulation.Beispiel());
         var x = Path.Combine(work, "Kalkulation Holztisch.xlsx"); Kalkulation.Xlsx(buch, x); b.Keep(x, "trendo-kalkulation.xlsx");
         var sheets = LoCsv(b, lo, work, x);
@@ -106,6 +107,7 @@ public class T0820a_Fremd(T0776_LoKopie loKopie, ITestOutputHelper output) : ICl
         var lo = loKopie.Exe(Need(NeedsFactAttribute.Tool("libreoffice"), "LibreOffice (soffice)")); loKopie.BeginCase();
         var work = Work("listen");
         using var b = new Log("libreoffice-listen-csv");
+        b.Line(loKopie.Note); // T-0826e: wie T-0776 – Kopie mit Dateizahl, übersprungenen Sperrdateien und verschwundenen Dateien im Beleg
         var mb = Mahnwesen.Lesen(Mahnwesen.Beispiel(Heute)); Mahnwesen.Mahnlauf(mb, Heute);
         var m = Path.Combine(work, "Mahnliste.csv"); File.WriteAllText(m, Mahnwesen.ListeCsv(mb, Heute), new UTF8Encoding(true)); b.Keep(m, "trendo-mahnliste.csv");
         var mr = Rows(Assert.Single(LoCsv(b, lo, work, m)));
