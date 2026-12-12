@@ -52,6 +52,7 @@ public static partial class ClaudeActions
         // Fotoalbum und Fotos ordnen
         new("photo-trash-yes", "ein Foto in den Papierkorb legen"),
         new("photo-dups-yes", "doppelte Fotos in den Papierkorb legen"),
+        new("fv-trash-yes", "ausgewählte Fotos der Bibliothek in den Papierkorb legen"), // T-0828b
         new("photos-undo", "das Einsortieren der Fotos zurücknehmen (entfernt Kopien bzw. verschiebt zurück)"),
         new("photos-apply-yes", "die Fotos in Ordner verschieben oder kopieren und umbenennen"),
         // Trendo Musik und Stimmen
@@ -148,6 +149,7 @@ public static partial class ClaudeActions
     [
         new("disk-trash", false, "Speicherplatz: zeigt nur „Wirklich in den Papierkorb?“, wirken tut disk-trash-yes"),
         new("photo-trash", false, "Fotoalbum: zeigt nur die Rückfrage, wirken tut photo-trash-yes"),
+        new("fv-trash", false, "Fotobibliothek: zeigt nur die Rückfrage, wirken tut fv-trash-yes"), // T-0828b
         new("reset-ask", false, "Programmpflege: zeigt nur die Rückfrage, wirken tut reset-yes"),
         new("fp-clean", false, "Freie Ports: zeigt nur die Rückfrage, wirken tut fp-clean-yes"),
         new("alltag-trash-empty", false, "Alltag › Dateien: zeigt nur die Rückfrage, wirken tut trash-yes"),

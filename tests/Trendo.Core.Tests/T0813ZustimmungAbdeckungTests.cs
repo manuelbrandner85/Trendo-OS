@@ -66,6 +66,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("alltag-trash-empty", "Alltag › Dateien", "keine – öffnet nur die Rückfrage der Seite (keine eigene Karte, T-0814; eigener Name statt „trash-empty“ des Briefe-Knopfs)", Z, T14 + "Papierkorb_leeren_umgeleitet"),
         new("photo-dups-yes", "Fotoalbum", "Papierkorb", L, T15 + "Fotoalbum_dups_yes"),
         new("photos-apply-yes", "Fotos ordnen", "verschieben/kopieren/umbenennen", L, T8 + "Photos_apply"),
+        new("fv-trash-yes", "Fotobibliothek", "Papierkorb", L, "T0828bFotos_Ui.Papierkorb_Zustimmung"),
         new("photos-undo", "Fotos ordnen", "verschieben (Rückgängig)", L, T15 + "Fotos_ordnen_undo"),
         new("ms-delete", "Trendo Musik", "Papierkorb", L, T13 + "Musik_delete"),
         new("ms-menu-*-delete", "Trendo Musik", "Papierkorb", L, T15 + "Musik_menu_delete"),
@@ -292,6 +293,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
     internal static readonly IReadOnlyDictionary<string, (string Grund, bool ZweiKlick)> ErlaubteVorfragen = new Dictionary<string, (string, bool)>
     {
         ["disk-trash"] = ("Speicherplatz: zeigt nur „Wirklich in den Papierkorb?“, wirken tut disk-trash-yes", false),
+        ["fv-trash"] = ("Fotobibliothek: zeigt nur die Rückfrage, wirken tut fv-trash-yes", false),
         ["photo-trash"] = ("Fotoalbum: zeigt nur die Rückfrage, wirken tut photo-trash-yes", false),
         ["reset-ask"] = ("Programmpflege: zeigt nur die Rückfrage, wirken tut reset-yes", false),
         ["fp-clean"] = ("Freie Ports: zeigt nur die Rückfrage, wirken tut fp-clean-yes", false),

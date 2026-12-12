@@ -22,6 +22,7 @@ public class T0814Vorfrage_Ui
     {
         ["disk-trash"] = "hier",
         ["photo-trash"] = "hier",
+        ["fv-trash"] = "T0828bFotos_Ui.Papierkorb_Zustimmung", // T-0828b: braucht eine Bibliothek mit gewähltem Foto
         ["reset-ask"] = "hier",
         ["alltag-trash-empty"] = "hier",
         ["tv-src-remove-*"] = "hier",

@@ -394,6 +394,8 @@ public class RechteKernFix13
         ["KreativStudios2.PhotosGrid:target"] = "Anzeige",
         ["KreativStudios2.PhotosWorkspace:lastLog"] = "Anzeige",
         ["KreativStudios2.PhotosWorkspace:target"] = "Anzeige",
+        ["FotoBibliothek.FvEinsortieren:lastLog"] = "Anzeige", // T-0828b
+        ["FotoBibliothek.FvEinsortieren:target"] = "Knopf „Zielordner in der Bibliothek zeigen“: nur lokale Ordner, nur lesen",
         ["KreativStudios3.VideoAiWorkspace:music"] = "Anzeige",
         ["KreativStudios3.VideoDir:dir"] = "nur eine geprüfte Kennung (32 Hex), Ordner unter Trendos ki-videos",
         ["KreativStudios3.VideoImages:VideoDir()"] = "Trendos Ordner ki-videos",

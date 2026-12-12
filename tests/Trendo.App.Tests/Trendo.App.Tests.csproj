@@ -25,5 +25,6 @@
     <Compile Include="..\Trendo.Core.Tests\DockerErsatz.cs" Link="DockerErsatz.cs" /><!-- T-0825c -->
     <Compile Include="..\Trendo.Core.Tests\MailTestServer.cs" Link="MailTestServer.cs" />
     <Compile Include="..\Trendo.Core.Tests\EchtLauf.cs" Link="EchtLauf.cs" /><!-- T-0826f: Echtläufe ohne feste Zeitgrenze -->
+    <Compile Include="..\Trendo.Core.Tests\ExifBau.cs" Link="ExifBau.cs" /><!-- T-0828b: EXIF-Blöcke für selbst erzeugte Testfotos -->
   </ItemGroup>
 </Project>

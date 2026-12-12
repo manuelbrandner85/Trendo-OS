@@ -301,6 +301,10 @@ public static class VisionKit
 
     public sealed record ExifInfo(DateTime? Taken, string Make, string Model, string Exposure, string FNumber, int? Iso, string Focal, int Orientation)
     {
+        /// <summary>T-0828b: Objektiv (EXIF LensModel), leer wenn nicht angegeben.</summary>
+        public string Lens { get; init; } = "";
+        /// <summary>T-0828b: Aufnahmeort in Grad (Süd und West negativ); null ohne vollständige, gültige GPS-Angabe.</summary>
+        public (double Lat, double Lon)? Gps { get; init; }
         public string Camera
         {
             get
@@ -357,7 +361,9 @@ public static class VisionKit
         long U32(int o) => o < 0 || o + 4 > buf.Length ? -1 : le ? (uint)(buf[o] | buf[o + 1] << 8 | buf[o + 2] << 16 | buf[o + 3] << 24) : (uint)(buf[o] << 24 | buf[o + 1] << 16 | buf[o + 2] << 8 | buf[o + 3]);
         if (U16(2) != 42) return null;
         var tags = new Dictionary<int, (int Type, long Count, int ValueAt)>();
-        void Ifd(long at, int depth)
+        // T-0828b: GPS hat einen eigenen Nummernkreis (1 = Breite N/S …) und kommt deshalb in ein eigenes Verzeichnis
+        var gps = new Dictionary<int, (int Type, long Count, int ValueAt)>();
+        void Ifd(long at, int depth, Dictionary<int, (int Type, long Count, int ValueAt)> into)
         {
             if (at < 8 || at + 2 > buf.Length || depth > 2) return;
             var n = U16((int)at); if (n <= 0 || n > 512) return;
@@ -369,11 +375,13 @@ public static class VisionKit
                 if (size == 0 || count < 0 || count > 65535) continue;
                 var valueAt = size * count <= 4 ? e + 8 : (int)Math.Min(int.MaxValue, U32(e + 8));
                 if (valueAt < 0 || valueAt + size * count > buf.Length) continue;
-                tags.TryAdd(tag, (type, count, valueAt));
-                if (tag == 0x8769 && type is 4 or 13) Ifd(U32(e + 8), depth + 1);
+                into.TryAdd(tag, (type, count, valueAt));
+                if (into != tags) continue;
+                if (tag == 0x8769 && type is 4 or 13) Ifd(U32(e + 8), depth + 1, tags);
+                if (tag == 0x8825 && type is 4 or 13) Ifd(U32(e + 8), depth + 1, gps);
             }
         }
-        Ifd(U32(4), 0);
+        Ifd(U32(4), 0, tags);
         if (tags.Count == 0) return null;
         string Ascii(int tag) => tags.TryGetValue(tag, out var v) && v.Type == 2 ? Encoding.UTF8.GetString(buf, v.ValueAt, (int)v.Count).Split('\0')[0].Trim() : "";
         (long N, long D)? Rat(int tag) => tags.TryGetValue(tag, out var v) && v.Type is 5 or 10 ? (U32(v.ValueAt), U32(v.ValueAt + 4)) : null;
@@ -382,7 +390,27 @@ public static class VisionKit
         var exp = Rat(0x829A) is { D: > 0 } e1 ? e1.N >= e1.D ? (e1.N / (double)e1.D).ToString("0.#", CultureInfo.InvariantCulture) + " s" : $"1/{Math.Round(e1.D / (double)Math.Max(1, e1.N))} s" : "";
         var fnum = Rat(0x829D) is { D: > 0 } f1 ? "f/" + (f1.N / (double)f1.D).ToString("0.#", CultureInfo.InvariantCulture) : "";
         var focal = Rat(0x920A) is { D: > 0 } f2 ? (f2.N / (double)f2.D).ToString("0.#", CultureInfo.InvariantCulture) + " mm" : "";
-        return new(Date(0x9003) ?? Date(0x9004) ?? Date(0x0132), Ascii(0x010F), Ascii(0x0110), exp, fnum, Int(0x8827), focal, Int(0x0112) ?? 1);
+        return new(Date(0x9003) ?? Date(0x9004) ?? Date(0x0132), Ascii(0x010F), Ascii(0x0110), exp, fnum, Int(0x8827), focal, Int(0x0112) ?? 1) { Lens = Ascii(0xA434), Gps = Place() };
+
+        (double, double)? Place()
+        {
+            if (Degrees(2) is not { } lat || Degrees(4) is not { } lon || lat > 90 || lon > 180) return null;
+            if (lat == 0 && lon == 0) return null; // manche Kameras schreiben 0/0, wenn sie keinen Empfang hatten
+            return (Ref(1) == 'S' ? -lat : lat, Ref(3) == 'W' ? -lon : lon);
+        }
+        double? Degrees(int tag)
+        {
+            if (!gps.TryGetValue(tag, out var v) || v.Type != 5 || v.Count != 3) return null;
+            double sum = 0, div = 1;
+            for (var i = 0; i < 3; i++, div *= 60)
+            {
+                long n = U32(v.ValueAt + i * 8), dn = U32(v.ValueAt + i * 8 + 4);
+                if (dn <= 0) { if (n == 0) continue; return null; }
+                sum += n / (double)dn / div;
+            }
+            return sum;
+        }
+        char Ref(int tag) => gps.TryGetValue(tag, out var v) && v.Type == 2 && v.Count > 0 ? (char)buf[v.ValueAt] : ' ';
     }
 
     // ---------- Pixel ----------

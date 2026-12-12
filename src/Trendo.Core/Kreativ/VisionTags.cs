@@ -148,7 +148,7 @@ public static partial class VisionTags
     {
         var p = SidecarPath(r.File);
         if (File.Exists(p) && !File.ReadAllText(p).Contains(SidecarMarker + "=\"1\"", StringComparison.Ordinal)) return false;
-        AtomicFile.WriteAllText(p, Xmp(r));
+        AtomicFile.WriteAllText(p, File.Exists(p) ? PhotoXmp.CarryOver(p, Xmp(r)) : Xmp(r)); // T-0828b: Sterne, Farbmarke und eigene Schlagwörter aus „Fotos verwalten“ bleiben
         return true;
     }
 
