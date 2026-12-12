@@ -22,6 +22,9 @@ public sealed partial class MainWindow
     private string _updateInfo = "Noch nicht geprüft";
 
     private Backup Backups => new(_core.DataRoot, Path.Combine(_core.DataRoot, "backups"), _core.Audit);
+    /// <summary>T-0826c: die geplante Sicherung beim Start (null, wenn keine fällig war). Läuft wie <see cref="StartupHeal"/> unabhängig vom Fenster weiter
+    /// und schreibt ins Datenverzeichnis und ins Protokoll – wer das Verzeichnis danach entfernen will (Tests), wartet darauf.</summary>
+    public Task? StartupBackup { get; private set; }
 
     private void InitSetup(AppOptions opt)
     {
@@ -31,7 +34,7 @@ public sealed partial class MainWindow
         for (var i = 0; i < 9; i++) { var step = i; _showMap[$"einrichtung-{i}"] = () => { _wizStep = step; return SetupWizardView(); }; }
         // Geplante Sicherung beim Start (im Hintergrund, ohne Rückfrage – betrifft nur eigene Daten)
         if (_settings.SetupDone && Backups.Due(DateTime.Now, _settings.BackupEveryHours))
-            _ = Task.Run(() => { try { Backups.Create(DateTime.Now); } catch (Exception ex) { _core.Audit.Append("app", "backup.failed", ex.GetType().Name); } });
+            StartupBackup = Task.Run(() => { try { Backups.Create(DateTime.Now); } catch (Exception ex) { _core.Audit.Append("app", "backup.failed", ex.GetType().Name); } });
         // Updates (U1–U6): siehe MainWindow.Updates.cs – startet nach dem Öffnen des Fensters
     }
 

@@ -25,7 +25,7 @@ public class T0766_Gegenpruefung3(ITestOutputHelper log)
         return [0, (byte)'a', (byte)'s', (byte)'m', 1, 0, 0, 0, .. Section(1, [1, 0x60, 0, 0]), .. Section(3, [.. fs]), .. Section(10, [.. code])];
     }
 
-    static void WaitIdle() { var end = Environment.TickCount64 + 30_000; while (ExtensionSandbox.CompilesRunning > 0 && Environment.TickCount64 < end) Thread.Sleep(50); }
+    static void WaitIdle() { var end = Environment.TickCount64 + 120_000; while (ExtensionSandbox.CompilesRunning > 0 && Environment.TickCount64 < end) Thread.Sleep(50); }
 
     [Fact(DisplayName = "T-0766 N12: verworfene Übersetzungen belegen das Kontingent bis zum Ende – höchstens 2 gleichzeitig, sonst „übersetzt noch“; höchstens 10 Befehle")]
     public void N12_compile_slots()
@@ -43,13 +43,25 @@ public class T0766_Gegenpruefung3(ITestOutputHelper log)
             Assert.False(r.Ok);
             if (r.Error == ExtensionSandbox.CompileBusy) busy++;
         }
-        // auch ein kleines Modul bekommt keinen dritten Platz, solange zwei Übersetzungen laufen
-        if (ExtensionSandbox.CompilesRunning == ExtensionSandbox.MaxParallelCompiles)
-        {
-            var small = ExtensionSandbox.Run(ExtensionModuleSample.Wasm, [], "a\n"u8.ToArray(), new(), Fast);
-            Assert.Equal(ExtensionSandbox.CompileBusy, small.Error); busy++;
-        }
         var burst = sw.Elapsed;
+        // auch ein kleines Modul bekommt keinen dritten Platz, solange zwei Übersetzungen laufen.
+        // T-0826c: Vorher nur geprüft, wenn am Ende der Serie zufällig zwei Plätze belegt waren – oft mit Übersetzungen kurz vor ihrem Ende. Das kleine Modul
+        // wartet laut Produkt bis zu 1 s auf einen Platz; wurde in dieser Sekunde eine fertig, bekam es den Platz zu Recht (Volltest 0142c rot; gemessen:
+        // das „~3 s“-Modul übersetzt hier in etwa 1,5 s; größer erlaubt das Produkt nicht). Jetzt immer geprüft: zwei frische Übersetzungen belegen beide
+        // Plätze unmittelbar vor dem kleinen Modul – die volle Übersetzungsdauer liegt dann noch vor ihnen, länger als die eine Sekunde Wartezeit.
+        WaitIdle();
+        // Zeitgrenze statt Not-Stopp: Ein 30-ms-Not-Stopp kann unter Last schon vor dem Warten auf den Platz greifen, dann wäre gar keiner belegt.
+        // Mit freiem Platz holt die Zeitgrenze ihn sicher (Wartezeit mindestens 1 ms), und die verworfene Übersetzung hält ihn bis zu ihrem Ende.
+        var pair = Stopwatch.StartNew();
+        for (var i = 0; i < ExtensionSandbox.MaxParallelCompiles; i++)
+            Assert.StartsWith("Zeitgrenze erreicht", ExtensionSandbox.Run(heavy, [], [], new(), Fast with { Time = TimeSpan.FromMilliseconds(1) }).Error);
+        Assert.Equal(ExtensionSandbox.MaxParallelCompiles, ExtensionSandbox.CompilesRunning);
+        var smallAt = pair.ElapsedMilliseconds;
+        var small = ExtensionSandbox.Run(ExtensionModuleSample.Wasm, [], "a\n"u8.ToArray(), new(), Fast);
+        var smallDone = pair.ElapsedMilliseconds;
+        WaitIdle();
+        log.WriteLine($"kleines Modul ab {smallAt} ms, Antwort nach {smallDone - smallAt} ms: {(small.Ok ? "lief" : small.Error)}; beide großen Übersetzungen fertig nach {pair.ElapsedMilliseconds} ms");
+        Assert.Equal(ExtensionSandbox.CompileBusy, small.Error); busy++;
         WaitIdle();
         Volatile.Write(ref stop, true); sampler.Join();
         log.WriteLine($"10 Not-Stopps in {burst.TotalSeconds:0.0} s, gleichzeitig höchstens {max} Übersetzungen, {busy}× „übersetzt noch“");

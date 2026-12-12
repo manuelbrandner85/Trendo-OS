@@ -129,9 +129,13 @@ public partial class T0824kTests
     {
         if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("Ersatzprogramm ist eine Windows-Befehlsdatei."); return; }
         using var t = TempDir.Create("trendo-ui-"); var marke = Path.Combine(t.Path, "fertig.txt"); var cmd = Path.Combine(t.Path, "ersatz.cmd"); var py = Path.Combine(t.Path, "leer.py"); File.WriteAllText(py, "");
-        File.WriteAllText(cmd, $"@echo off\r\necho TRENDO_FORTSCHRITT 0.1\r\nping -n 4 127.0.0.1 >nul\r\necho x> \"{marke}\"\r\necho TRENDO_OK\r\n"); using var cts = new CancellationTokenSource(); var gemeldet = 0;
+        // T-0826c: Das Ersatzprogramm schreibt die Marke erst, wenn der Test es nach dem Abbruch ausdrücklich erlaubt („weiter.txt“). Vorher lief es
+        // fest 3 s: Las Trendo unter Volllast die erste Zeile erst danach (Volltest 0142c: 7,6 s bis zum Abbruch), war es schon fertig – rot, obwohl richtig
+        // beendet. Jetzt gilt: Lebt der Prozess nach dem Abbruch noch, sieht er die Erlaubnis und schreibt die Marke – egal wie langsam der Rechner ist.
+        var weiter = Path.Combine(t.Path, "weiter.txt");
+        File.WriteAllText(cmd, $"@echo off\r\necho TRENDO_FORTSCHRITT 0.1\r\nset n=0\r\n:warten\r\nif exist \"{weiter}\" goto weiter\r\nset /a n+=1\r\nif %n% geq 120 exit /b 1\r\nping -n 2 127.0.0.1 >nul\r\ngoto warten\r\n:weiter\r\necho x> \"{marke}\"\r\necho TRENDO_OK\r\n"); using var cts = new CancellationTokenSource(); var gemeldet = 0;
         var sha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(py))); var lauf = Trendo.Core.DreiD.BlenderLauf.Starten(cmd, [], [(py, sha)], new Melder(() => { gemeldet++; if (abbruch) cts.Cancel(); else throw new InvalidOperationException("Ansicht ist zu"); }), null, cts.Token);
         if (abbruch) await Assert.ThrowsAnyAsync<OperationCanceledException>(() => lauf); else Assert.Equal("Ansicht ist zu", (await Assert.ThrowsAsync<InvalidOperationException>(() => lauf)).Message);
-        Assert.Equal(1, gemeldet); await Task.Delay(5000); Assert.False(File.Exists(marke), "Das Programm lief weiter.");
+        Assert.Equal(1, gemeldet); File.WriteAllText(weiter, "x"); await Task.Delay(5000); Assert.False(File.Exists(marke), "Das Programm lief weiter.");
     }
 }

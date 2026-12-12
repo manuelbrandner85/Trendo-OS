@@ -1,0 +1,9 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.16)
+  Discovering: Trendo.App.Tests
+  Discovered:  Trendo.App.Tests
+  Starting:    Trendo.App.Tests
+    T-0729: Ablauf im Kindprozess (Fenster, Chrome-Vorschau, LibreOffice-Export) [SKIP]
+      Läuft nur als Kindprozess von „Typischer Ablauf im Kindprozess“.
+  Finished:    Trendo.App.Tests (ID = '702df78beb7051267c50401f6ebf5b7181f0d2c831d1ab2f7635ec95a5adf6cb')
+=== TEST EXECUTION SUMMARY ===
+   Trendo.App.Tests  Total: 26, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 45,020s

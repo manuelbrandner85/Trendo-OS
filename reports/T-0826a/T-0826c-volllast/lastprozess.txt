@@ -1,0 +1,19 @@
+Lastprozess: python -I vollast.py 7200, Ausgabe: LAST 40708 16
+Beendet über notierte PID samt Kindern:
+ERFOLGREICH: Der Prozess mit PID 47076 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 31968 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 28916 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 36728 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 42728 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 41408 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 32560 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 43452 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 24040 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 35508 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 26040 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 31048 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 10236 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 27248 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 43480 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 26852 (untergeordnetem Prozess von PID 40708) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 40708 (untergeordnetem Prozess von PID 44908) wurde beendet.

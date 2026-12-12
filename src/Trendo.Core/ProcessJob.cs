@@ -27,10 +27,71 @@ public sealed class ProcessJob : IDisposable
         try { return AssignProcessToJobObject(_handle, p.Handle); } catch (Exception e) when (e is InvalidOperationException or Win32Exception) { return false; }
     }
 
+    /// <summary>T-0826c: Alle Prozesse im Job beenden und warten, bis Windows sie wirklich abgebaut hat. Ein beendeter Prozess hält seine offenen Dateien,
+    /// bis er ganz fort ist – unter Volllast brauchten die elf Chrome-Prozesse einer Vorschau dafür 9 bis 55 s (gemessen), so lange ließ sich ihr Profil
+    /// nicht löschen. true, wenn danach kein Prozess des Jobs mehr lebt; false bei Zeitüberschreitung (dann beendet spätestens <see cref="Dispose"/> den Rest).</summary>
+    public bool TerminateAndWait(TimeSpan timeout)
+    {
+        if (_handle == 0) return true;
+        var end = Stopwatch.GetTimestamp() + (long)(timeout.TotalSeconds * Stopwatch.Frequency);
+        uint Left() { var l = (end - Stopwatch.GetTimestamp()) * 1000 / Stopwatch.Frequency; return l <= 0 ? 0u : (uint)Math.Min(l, int.MaxValue); }
+        // Griffe VOR dem Beenden holen: Nur über sie lässt sich das wirkliche Ende abwarten; die Nummern allein könnten danach schon neu vergeben sein.
+        var handles = new List<nint>();
+        try
+        {
+            foreach (var id in ProcessIds())
+            {
+                var h = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, false, id);
+                if (h == 0) continue; // schon fort
+                if (IsProcessInJob(h, _handle, out var inJob) && inJob) handles.Add(h); else CloseHandle(h); // Nummer inzwischen neu vergeben
+            }
+            if (!TerminateJobObject(_handle, 1) && ActiveProcesses() > 0) return false;
+            foreach (var h in handles) if (WaitForSingleObject(h, Left()) != WAIT_OBJECT_0) return false;
+            // Was zwischen Liste und Beenden noch entstand, hat TerminateJobObject mit beendet – warten, bis der Job leer meldet
+            while (ActiveProcesses() > 0) { if (Left() == 0) return false; Thread.Sleep(20); }
+            return true;
+        }
+        finally { foreach (var h in handles) CloseHandle(h); }
+    }
+
+    List<uint> ProcessIds()
+    {
+        for (var size = 64; ; size *= 4)
+        {
+            var bytes = 8 + size * IntPtr.Size; var buf = Marshal.AllocHGlobal(bytes);
+            try
+            {
+                if (!QueryInformationJobObject(_handle, JobObjectBasicProcessIdList, buf, bytes, out _)) { if (Marshal.GetLastWin32Error() == ERROR_MORE_DATA && size < 65536) continue; return []; }
+                int assigned = Marshal.ReadInt32(buf), listed = Marshal.ReadInt32(buf, 4);
+                if (assigned > listed && size < 65536) continue;
+                var ids = new List<uint>(listed);
+                for (var i = 0; i < listed; i++) ids.Add((uint)Marshal.ReadIntPtr(buf, 8 + i * IntPtr.Size));
+                return ids;
+            }
+            finally { Marshal.FreeHGlobal(buf); }
+        }
+    }
+
+    int ActiveProcesses()
+    {
+        var info = new JOBOBJECT_BASIC_ACCOUNTING_INFORMATION();
+        return QueryInformationJobObject(_handle, JobObjectBasicAccountingInformation, ref info, Marshal.SizeOf<JOBOBJECT_BASIC_ACCOUNTING_INFORMATION>(), out _) ? (int)info.ActiveProcesses : 0;
+    }
+
     public void Dispose() { if (_handle != 0) { CloseHandle(_handle); _handle = 0; } }
 
     const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000;
     const int JobObjectExtendedLimitInformation = 9;
+    const int JobObjectBasicAccountingInformation = 1, JobObjectBasicProcessIdList = 3;
+    const uint SYNCHRONIZE = 0x00100000, PROCESS_QUERY_LIMITED_INFORMATION = 0x1000, WAIT_OBJECT_0 = 0;
+    const int ERROR_MORE_DATA = 234;
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct JOBOBJECT_BASIC_ACCOUNTING_INFORMATION
+    {
+        public long TotalUserTime, TotalKernelTime, ThisPeriodTotalUserTime, ThisPeriodTotalKernelTime;
+        public uint TotalPageFaultCount, TotalProcesses, ActiveProcesses, TotalTerminatedProcesses;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     struct JOBOBJECT_BASIC_LIMIT_INFORMATION
@@ -56,4 +117,10 @@ public sealed class ProcessJob : IDisposable
     [DllImport("kernel32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetInformationJobObject(nint job, int infoClass, ref JOBOBJECT_EXTENDED_LIMIT_INFORMATION info, uint length);
     [DllImport("kernel32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] private static extern bool AssignProcessToJobObject(nint job, nint process);
     [DllImport("kernel32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] private static extern bool CloseHandle(nint handle);
+    [DllImport("kernel32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] private static extern bool TerminateJobObject(nint job, uint exitCode);
+    [DllImport("kernel32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] private static extern bool QueryInformationJobObject(nint job, int infoClass, nint info, int length, out int returned);
+    [DllImport("kernel32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] private static extern bool QueryInformationJobObject(nint job, int infoClass, ref JOBOBJECT_BASIC_ACCOUNTING_INFORMATION info, int length, out int returned);
+    [DllImport("kernel32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsProcessInJob(nint process, nint job, [MarshalAs(UnmanagedType.Bool)] out bool result);
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern nint OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint processId);
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern uint WaitForSingleObject(nint handle, uint milliseconds);
 }

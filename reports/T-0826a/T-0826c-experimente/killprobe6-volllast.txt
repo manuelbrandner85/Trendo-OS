@@ -1,0 +1,26 @@
+0: add nach 0,3 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   NORMAL 11 Prozesse im Job, Ende abgewartet nach 27476 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+1: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   HOCH   11 Prozesse im Job, Ende abgewartet nach 12570 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+2: add nach 0,1 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   NORMAL 11 Prozesse im Job, Ende abgewartet nach 25473 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+3: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   HOCH   11 Prozesse im Job, Ende abgewartet nach 11520 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+4: add nach 0,0 ms, 8 Prozesse, außerhalb des Jobs: 0 
+   NORMAL 8 Prozesse im Job, Ende abgewartet nach 20846 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+5: add nach 0,1 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   HOCH   11 Prozesse im Job, Ende abgewartet nach 20967 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+6: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   NORMAL 11 Prozesse im Job, Ende abgewartet nach 36450 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+7: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   HOCH   11 Prozesse im Job, Ende abgewartet nach 35243 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+8: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   NORMAL 11 Prozesse im Job, Ende abgewartet nach 11249 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+9: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   HOCH   11 Prozesse im Job, Ende abgewartet nach 21025 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+10: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   NORMAL 11 Prozesse im Job, Ende abgewartet nach 37628 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+11: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   HOCH   11 Prozesse im Job, Ende abgewartet nach 25733 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+VERGLEICH normal: 27476 25473 20846 36450 11249 37628 ms | hoch: 12570 11520 20967 35243 21025 25733 ms
+ERGEBNIS n=12 laeufeMitProzessenAusserhalbJob=0 prozesseAusserhalb=0 profilBlieb=0 laengsteZusatzzeit=0,0s laengstesWarten=37628ms

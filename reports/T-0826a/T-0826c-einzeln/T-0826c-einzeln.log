@@ -1,0 +1,43 @@
+Serie einzeln gestartet 2026-12-12 04:01:14
+1 Typical_run_leaves_nothing rc=0 18s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 16,807s
+1 Customize_persisted rc=0 3s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,977s
+1 kern rc=0 14s Gesamtzahl Tests: 5      Bestanden: 5 
+   N12: kleines Modul ab 34 ms, Antwort nach 1014 ms: Trendo übersetzt noch eine andere Erweiterung – bitte gleich noch einmal versuchen.; beide großen Übersetzungen fertig nach 3131 ms
+2 Typical_run_leaves_nothing rc=0 10s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 9,445s
+2 Customize_persisted rc=0 4s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2,844s
+2 kern rc=0 13s Gesamtzahl Tests: 5      Bestanden: 5 
+   N12: kleines Modul ab 33 ms, Antwort nach 1017 ms: Trendo übersetzt noch eine andere Erweiterung – bitte gleich noch einmal versuchen.; beide großen Übersetzungen fertig nach 1663 ms
+3 Typical_run_leaves_nothing rc=0 9s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 8,799s
+3 Customize_persisted rc=0 4s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,117s
+3 kern rc=0 14s Gesamtzahl Tests: 5      Bestanden: 5 
+   N12: kleines Modul ab 21 ms, Antwort nach 1012 ms: Trendo übersetzt noch eine andere Erweiterung – bitte gleich noch einmal versuchen.; beide großen Übersetzungen fertig nach 1933 ms
+4 Typical_run_leaves_nothing rc=0 15s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 12,571s
+4 Customize_persisted rc=0 4s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,754s
+4 kern rc=0 14s Gesamtzahl Tests: 5      Bestanden: 5 
+   N12: kleines Modul ab 18 ms, Antwort nach 1015 ms: Trendo übersetzt noch eine andere Erweiterung – bitte gleich noch einmal versuchen.; beide großen Übersetzungen fertig nach 1468 ms
+5 Typical_run_leaves_nothing rc=0 11s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 9,552s
+5 Customize_persisted rc=0 4s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,252s
+5 kern rc=0 13s Gesamtzahl Tests: 5      Bestanden: 5 
+   N12: kleines Modul ab 34 ms, Antwort nach 1017 ms: Trendo übersetzt noch eine andere Erweiterung – bitte gleich noch einmal versuchen.; beide großen Übersetzungen fertig nach 1900 ms
+6 Typical_run_leaves_nothing rc=0 12s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 11,517s
+6 Customize_persisted rc=0 5s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,502s
+6 kern rc=0 13s Gesamtzahl Tests: 5      Bestanden: 5 
+   N12: kleines Modul ab 20 ms, Antwort nach 1012 ms: Trendo übersetzt noch eine andere Erweiterung – bitte gleich noch einmal versuchen.; beide großen Übersetzungen fertig nach 1598 ms
+7 Typical_run_leaves_nothing rc=0 12s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 11,384s
+7 Customize_persisted rc=0 4s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,420s
+7 kern rc=0 13s Gesamtzahl Tests: 5      Bestanden: 5 
+   N12: kleines Modul ab 18 ms, Antwort nach 1016 ms: Trendo übersetzt noch eine andere Erweiterung – bitte gleich noch einmal versuchen.; beide großen Übersetzungen fertig nach 1767 ms
+8 Typical_run_leaves_nothing rc=0 12s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 10,997s
+8 Customize_persisted rc=0 4s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,349s
+8 kern rc=0 14s Gesamtzahl Tests: 5      Bestanden: 5 
+   N12: kleines Modul ab 33 ms, Antwort nach 1004 ms: Trendo übersetzt noch eine andere Erweiterung – bitte gleich noch einmal versuchen.; beide großen Übersetzungen fertig nach 2215 ms
+9 Typical_run_leaves_nothing rc=0 10s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 9,500s
+9 Customize_persisted rc=0 4s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,194s
+9 kern rc=0 13s Gesamtzahl Tests: 5      Bestanden: 5 
+   N12: kleines Modul ab 32 ms, Antwort nach 1002 ms: Trendo übersetzt noch eine andere Erweiterung – bitte gleich noch einmal versuchen.; beide großen Übersetzungen fertig nach 1800 ms
+10 Typical_run_leaves_nothing rc=0 16s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 14,684s
+10 Customize_persisted rc=0 4s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 3,530s
+10 kern rc=0 14s Gesamtzahl Tests: 5      Bestanden: 5 
+   N12: kleines Modul ab 32 ms, Antwort nach 1016 ms: Trendo übersetzt noch eine andere Erweiterung – bitte gleich noch einmal versuchen.; beide großen Übersetzungen fertig nach 1949 ms
+Serie einzeln beendet 2026-12-12 04:06:14
+ROT: 0

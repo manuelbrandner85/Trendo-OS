@@ -1,0 +1,32 @@
+14: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Prozesse: 
+   The process cannot access the file 'Account Web Data' because it is being used by another process.
+15: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Prozesse: 
+   The process cannot access the file 'journal.baj' because it is being used by another process.
+16: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Prozesse: 
+   The process cannot access the file 'Account Web Data' because it is being used by another process.
+17: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+18: add nach 0,0 ms, 6 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Prozesse: 
+   The process cannot access the file 'Cookies' because it is being used by another process.
+19: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Prozesse: 
+   The process cannot access the file 'Cookies' because it is being used by another process.
+20: add nach 0,0 ms, 2 Prozesse, außerhalb des Jobs: 0 
+21: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Prozesse: 
+   The process cannot access the file 'journal.baj' because it is being used by another process.
+22: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Prozesse: 
+   The process cannot access the file 'journal.baj' because it is being used by another process.
+23: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Prozesse: 
+   The process cannot access the file 'Account Web Data' because it is being used by another process.
+24: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Prozesse: 
+   The process cannot access the file 'journal.baj' because it is being used by another process.
+ERGEBNIS n=25 laeufeMitProzessenAusserhalbJob=2 prozesseAusserhalb=2 profilBlieb=23
+
+[exited with code 0]

@@ -1,0 +1,31 @@
+0: add nach 0,4 ms, 8 Prozesse, außerhalb des Jobs: 0 
+   8 Prozesse im Job, Ende abgewartet nach 9223 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+1: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 23204 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+2: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 12708 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+3: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 22194 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+4: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 31686 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+5: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 15085 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+6: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 11497 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+7: add nach 0,1 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 33954 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+8: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 34139 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+9: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 33954 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+10: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 28038 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+11: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 18632 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+12: add nach 0,1 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 55151 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+13: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 21124 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+14: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   11 Prozesse im Job, Ende abgewartet nach 32632 ms, danach aktiv laut Job: 0, ein Löschversuch: gelöscht
+ERGEBNIS n=15 laeufeMitProzessenAusserhalbJob=0 prozesseAusserhalb=0 profilBlieb=0 laengsteZusatzzeit=0,0s laengstesWarten=55151ms

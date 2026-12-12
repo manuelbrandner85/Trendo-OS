@@ -1,0 +1,25 @@
+0: add nach 0,3 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Chrome-Prozesse mit Profil, Halter laut Restart Manager: 38408 chrome.exe (Top Sites), 30588 chrome.exe (Cookies)
+   löschbar nach weiteren 0,0 s: True
+1: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Chrome-Prozesse mit Profil, Halter laut Restart Manager: 42080 Google Chrome (lockfile)
+   löschbar nach weiteren 0,0 s: True
+2: add nach 0,0 ms, 2 Prozesse, außerhalb des Jobs: 0 
+3: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Chrome-Prozesse mit Profil, Halter laut Restart Manager: keiner
+   löschbar nach weiteren 0,0 s: True
+4: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Chrome-Prozesse mit Profil, Halter laut Restart Manager: keiner
+   löschbar nach weiteren 0,0 s: True
+5: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+6: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Chrome-Prozesse mit Profil, Halter laut Restart Manager: 43444 chrome.exe (Account Web Data), 28524 Google Chrome (de-DE-3-1.bdic), 5812 Google Chrome (de-DE-3-1.bdic)
+   löschbar nach weiteren 0,1 s: True
+7: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+8: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Chrome-Prozesse mit Profil, Halter laut Restart Manager: 38804 Google Chrome (de-DE-3-1.bdic), 30632 Google Chrome (de-DE-3-1.bdic), 35652 Google Chrome (de-DE-3-1.bdic), 19588 Google Chrome (de-DE-3-1.bdic)
+   löschbar nach weiteren 11,7 s: True
+9: add nach 0,0 ms, 11 Prozesse, außerhalb des Jobs: 0 
+   Profil blieb, noch 0 Chrome-Prozesse mit Profil, Halter laut Restart Manager: 38644 chrome.exe (Affiliation Database)
+   löschbar nach weiteren 0,1 s: True
+ERGEBNIS n=10 laeufeMitProzessenAusserhalbJob=0 prozesseAusserhalb=0 profilBlieb=7 laengsteZusatzzeit=11,7s

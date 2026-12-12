@@ -270,9 +270,11 @@ public static partial class WebsitePreview
             {
                 Cut(socket, http, process);
                 try { socket?.Dispose(); } catch { /* schon zu */ }
-                job.Dispose(); // beendet alle übrigen Chrome-Prozesse, danach ist das Profil frei
-                // Warten auf das Prozessende im Thread-Pool, nicht auf dem Oberflächen-Thread
-                await Task.Run(() => { try { process.WaitForExit(3000); } catch (InvalidOperationException) { } }).ConfigureAwait(false);
+                // T-0826c: alle Chrome-Prozesse beenden UND abwarten, bis Windows sie abgebaut hat – erst dann ist das Profil frei. Vorher wurde nur der
+                // Hauptprozess 3 s abgewartet; unter Volllast hielten die übrigen das Profil noch bis zu 55 s (gemessen), das Löschen unten gab nach 5 s auf.
+                // Im Thread-Pool, nicht auf dem Oberflächen-Thread.
+                await Task.Run(() => { job.TerminateAndWait(TimeSpan.FromSeconds(90)); try { process.WaitForExit(3000); } catch (InvalidOperationException) { } }).ConfigureAwait(false);
+                job.Dispose(); // was dann noch lebt, endet spätestens hier
             }
 
             async Task Run()

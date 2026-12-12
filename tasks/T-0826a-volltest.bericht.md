@@ -82,3 +82,58 @@ Branch gepusht, kein Merge nach `main`.
 | Release-Bau | `dotnet build Trendo.sln -c Release --no-incremental`: 0 Fehler, 291 Warnungen (`T-0826b-bau-release.log`). |
 
 **Offen:** Kein neuer Volltest. Die Task-Manager-Seite der App ist nur über ihre UI-Tests geprüft, nicht am echten Fenster unter Last. Warum der alte Durchlauf unter Volllast so langsam war (vermutlich `MainModule` je Prozess bei verdrängtem Faden), ist nicht einzeln gemessen. Die neue Reihenfolge liefert die Prozessorzeiten unabhängig davon aus einem Augenblick.
+
+---
+
+## Nachtrag T-0826c: vier zeitabhängige Fehler aus dem dritten Volltest
+
+**Anlass:** Dritter Volltest auf 345752ebe: 9107 grün, 4 rot, 143 übersprungen. Jeder rote Test wurde einzeln untersucht. Die Ursache ist jeweils mit einem Experiment oder einer Ablaufspur belegt, nicht durch längere Wartezeiten überdeckt.
+**Kopie:** `%TEMP%\trendo-auftrag-T-0826c`, derselbe Zweig.
+
+### 1. T-0729 `TempAufraeumen_Ui.Typical_run_leaves_nothing` (gruppe-1)
+
+| Punkt | Inhalt |
+|---|---|
+| Befund | Der Kindprozess scheiterte an `Assert.Empty(Directory.GetDirectories(run, "trendo-chrome-*"))`. xUnit hatte den Pfad gekürzt (`t0729-aa5a···`); der echte Ordner heißt `t0729-aa5a8113`. Er enthielt ein Chrome-Profil mit 19 Dateien, alle geschrieben in der ersten Sekunde nach dem Chrome-Start. Auch das spätere `TempDir.Delete` des äußeren Tests schlug fehl, und das lief erst nach dem Ende des Kindprozesses. Bei der Untersuchung hielt kein Prozess den Ordner mehr (Restart Manager), es lief auch kein Chrome mit diesem Profil. |
+| Ursache | **Fehler im Produkt (`WebsitePreview`), nur unter Last sichtbar.** Nach der Vorschau wartete Trendo nur auf den Chrome-Hauptprozess (`WaitForExit(3000)`) und versuchte dann 5 s lang, das Profil zu löschen. Die übrigen Chrome-Prozesse sind zwar beendet, Windows baut sie unter Last aber erst viel später ab. Bis dahin halten sie ihre Dateien offen (`Cookies`, `lockfile`, `.bdic`). Messung unter künstlicher Volllast: Profil blieb in 23 von 25 bzw. 7 von 10 Läufen liegen, Halter laut Restart Manager waren die beendeten Chrome-Prozesse, und bis zum Abbau vergingen 9 bis 55 s. Kein Chrome-Prozess lag außerhalb des Jobs. Das Beenden selbst ist also zuverlässig (`T-0826c-experimente/`). Ob die Prozesse höhere Priorität bekommen, ändert nichts Messbares; verworfen. |
+| Änderung Produkt | `src/Trendo.Core/ProcessJob.cs`: neu `TerminateAndWait(TimeSpan)`. Holt vor dem Beenden einen Griff auf jeden Prozess im Job und prüft mit `IsProcessInJob`, dass die Nummer nicht inzwischen neu vergeben ist. Danach folgt `TerminateJobObject`; zurück kommt die Methode erst, wenn alle diese Prozesse fort sind und der Job keinen aktiven Prozess mehr meldet. `src/Trendo.App/WebsitePreview.cs`: wartet damit (höchstens 90 s, im Thread-Pool) auf das Ende aller Chrome-Prozesse, bevor das Profil gelöscht wird. Das Löschen mit Wiederholungen bleibt als zweite Stufe. |
+| Test | unverändert; neu `tests/Trendo.Core.Tests/T0826cProcessJobTests.cs` (2 Tests): Ein Kindprozess hält eine Datei offen; nach `TerminateAndWait` ist sie ohne Wiederholung löschbar. Auf einem leeren Job kehrt die Methode sofort zurück. |
+| Aufgeräumt | `%TEMP%\t0729-aa5a8113` (der im Auftrag mit dem gekürzten Namen `t0729-aa5a` gemeinte Ordner), mit literalem Pfad. |
+
+### 2. W0b `W0b_Look.Customize_persisted` (gruppe-5)
+
+| Punkt | Inhalt |
+|---|---|
+| Befund | `Directory.Delete(root, true)` direkt nach `w2.Close()`: „audit.jsonl wird von einem anderen Prozess verwendet“. |
+| Ursache | **Das Protokoll hält die Datei nicht offen.** `AuditLog` öffnet sie für jeden Eintrag und schließt sie danach (`using`). Eine vorübergehende Ablaufspur in `AuditLog` (wieder entfernt) zeigte, wer sie öffnet. Beim Start legt jedes Fenster zwei Hintergrundläufe an, die gewollt unabhängig vom Fenster weiterlaufen: die Selbstheilung `StartupHeal` (liest und schreibt das Protokoll) und die geplante Sicherung (liest alle Daten und schreibt ins Protokoll). Unter Last lief die Selbstheilung des zweiten Fensters 0,4 bis 0,7 s vor dem Schließen; etwas mehr Last verschiebt sie hinter das Schließen und damit in das `Directory.Delete`. Die Annahme des Tests „nach `Close` berührt nichts mehr den Ordner“ stimmt also nicht. Die Tests W3 und T0763 warten deshalb schon ausdrücklich auf `StartupHeal`. |
+| Änderung Produkt | `src/Trendo.App/MainWindow.Setup.cs`: Die geplante Sicherung beim Start war ein `_ = Task.Run(...)` ohne Griff. Jetzt ist sie als `StartupBackup` lesbar, wie `StartupHeal`; das Verhalten bleibt gleich. |
+| Änderung Test | `tests/Trendo.App.Tests/UiTests.cs`: `W0b_Look.Remove(root, w, w2)` wartet auf `StartupHeal` und `StartupBackup` beider Fenster (höchstens 2 min, sonst rot) und löscht erst dann. Alle Prüfungen des Tests sind unverändert. |
+
+### 3. T-0824k `T0824kTests.Blender_endet(abbruch: True)` (kern)
+
+| Punkt | Inhalt |
+|---|---|
+| Befund | „Das Programm lief weiter.“ Die Ersatz-Befehlsdatei schrieb ihre Marke nach festen 3 s (`ping -n 4`). |
+| Ursache | **Der Test prüfte zu früh, das Produkt beendet zuverlässig.** In allen grünen Volltest-Läufen dauerte der Lauf bis zum Abbruch 0,6 bis 2,6 s, im roten 7,6 s (Testdauer 12,6 s minus 5 s Wartezeit). Trendo las die erste Zeile also erst, als die 3 s der Befehlsdatei schon vorbei waren; da war das Programm fertig und hatte die Marke geschrieben, bevor es abgebrochen werden konnte. Der genaue Produktablauf (Start, Job, erste Zeile, sofort `Kill(true)`) beendete unter Volllast 200 von 200 Läufen ohne Marke (`killprobe2`). Fremdes Blender war nicht beteiligt; das Ersatzprogramm ist eine eigene Befehlsdatei. |
+| Änderung Test | `tests/Trendo.Core.Tests/T0824kSpielTests.cs`: Die Befehlsdatei wartet jetzt auf eine Freigabedatei, die der Test erst **nach** dem Abbruch anlegt (Abfrage etwa jede Sekunde, höchstens 2 min). Lebt der Prozess nach dem Abbruch noch, sieht er die Freigabe und schreibt die Marke. Der Test ist dann rot, egal wie langsam der Rechner ist. Die Aussage ist schärfer als vorher: Vorher konnte ein spät abgebrochener Prozess unbemerkt bleiben oder ein richtig beendeter rot werden. |
+
+### 4. T-0766 N12 `T0766_Gegenpruefung3.N12_compile_slots` (kern)
+
+| Punkt | Inhalt |
+|---|---|
+| Befund | Erwartet „Trendo übersetzt noch eine andere Erweiterung …“, erhalten „“: Das kleine Modul lief. |
+| Ursache | **Kein Wettlauf im Produkt.** `CompileSlots` (Semaphore mit 2 Plätzen) wird nur im `finally` der Übersetzung freigegeben, auch bei verworfener Übersetzung; ein dritter gleichzeitiger Platz ist nicht möglich. Der Messfaden des Tests sah nie mehr als 2. Der Test prüfte aber erst `CompilesRunning == 2` und rief dann das kleine Modul auf. Das wartet laut Produkt bis zu 1 s auf einen freien Platz. Die beiden belegenden Übersetzungen stammten aus der Not-Stopp-Serie und konnten in dieser Sekunde fertig werden; dann bekommt das kleine Modul den Platz zu Recht. Gemessen braucht das größte erlaubte Modul (20 000 Funktionen, laut Fix2-Test der langsamste Fall) hier 1,5 bis 3,1 s und nicht „~3 s“. Außerdem lief die Prüfung nur, wenn zufällig zwei Plätze belegt waren. |
+| Änderung Test | `tests/Trendo.Core.Tests/ExtensionSandboxFix3Tests.cs`: Die Prüfung läuft jetzt immer. Nach der Serie belegen zwei frische Übersetzungen beide Plätze, und zwar über die Zeitgrenze (1 ms) statt über einen Not-Stopp: Ein 30-ms-Not-Stopp kann unter Last schon vor dem Warten auf den Platz greifen, dann wäre gar keiner belegt. Erst wird `CompilesRunning == 2` geprüft, dann folgt sofort das kleine Modul, und „übersetzt noch“ wird ohne Bedingung verlangt. Das Protokoll nennt Startzeit, Antwortzeit und das Ende beider Übersetzungen. `WaitIdle` wartet höchstens 120 statt 30 s; die Prüfung `CompilesRunning == 0` danach bleibt. |
+
+### Nachweise (`reports/T-0826a/`)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Einzeln, je 10 Läufe in eigenen Prozessen (`T-0826c-einzeln/`) | 10 von 10 grün für T-0729 (8,8–16,8 s), W0b (2,8–3,8 s) und Kern (je 5 von 5: Blender_endet beide Fälle, N12, beide `T0826cProcessJobTests`). N12: kleines Modul ab 18–34 ms, Antwort „übersetzt noch“ nach 1002–1017 ms, das Paar war erst nach 1468–3131 ms fertig. |
+| Volllast, je 10 Läufe (`T-0826c-volllast/`) | 10 von 10 grün in allen drei Gruppen, ROT 0. Eigener Lastprozess (Python, 16 Rechenprozesse auf 16 Kernen), nach der Serie über die notierte PID samt Kindern beendet (17 Prozesse, `lastprozess.txt`). T-0729 89,3–105,7 s, W0b 6,1–17,1 s. N12: kleines Modul ab 111–697 ms, Antwort nach 1004–1605 ms, Paar fertig nach 2966–6833 ms. Ein Lastprozess für die Experimente wurde ebenso über seine PID beendet. |
+| Ursachen-Experimente (`T-0826c-experimente/`) | Quelltexte und Ausgaben `killprobe*.cs`, `rmprobe.cs`, Übersicht in `LIESMICH.txt`. Ablaufspur W0b: `T-0826c-w0b-ablaufspur.txt`. |
+| Wächter / Umfeld Kern | `dotnet test --filter` für T0777KatalogBeleg, T0777StilleTests, NoFixedUserTests, RechteKern, RechteKernFix1…14, T0796NurLokal, alle T0766-Sandbox-Klassen, T0824kTests und T0826cProcessJobTests: 491 erfolgreich, 0 Fehler, 1 übersprungen (ECHT-Godot nur mit `TRENDO_T0824A_GODOT`) (`T-0826c-waechter-kern.trx`). |
+| Umfeld App | W0b_Look, TempAufraeumen_Ui, WebsitePreviewTests, T0718WebVeroeffentlichen_Ui/_Browser, VectorStudios_Ui, T0763SystemAlltagUi: Total 26, Failed 0, Skipped 1 (Kindprozess-Test, läuft nur als Kind) (`T-0826c-app-umfeld.trx`). X02_Ui und SYS04_Ui: Total 2, Failed 0 (`T-0826c-app-x02.trx`). |
+| Release-Bau | `dotnet build Trendo.sln -c Release --no-incremental`: 0 Fehler, 291 Warnungen wie vorher, keine davon in den geänderten Dateien (`T-0826c-bau-release.log`). |
+
+**Offen:** Kein neuer Volltest. N12 hängt weiter davon ab, dass das größte erlaubte Modul länger als etwa 1 s übersetzt. Hier waren es ohne Last mindestens 1,47 s, unter Last mindestens 2,97 s. Ein deutlich schnellerer Rechner bräuchte eine andere Anordnung, denn größere Module lässt das Produkt nicht zu. Unter künstlicher Volllast wartet die Chrome-Vorschau jetzt bis zum wirklichen Ende ihrer Prozesse (T-0729: 89–106 s statt sonst 9–17 s); unter normaler Last ist das nicht spürbar. In `UiTests.cs` löschen zwei weitere Tests (`W0b-06 Theme_switch`, Einrichtungsassistent Zeile 408) den Datenordner ebenfalls direkt; sie waren nicht rot und sind unverändert. Dieselbe Abhilfe (`Remove`) wäre dort möglich.

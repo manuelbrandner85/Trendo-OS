@@ -433,6 +433,16 @@ public class W0b_Look
         return (w, root);
     }
 
+    /// <summary>T-0826c: Datenordner erst entfernen, wenn die Hintergrundläufe der Fenster fertig sind. Selbstheilung und geplante Sicherung beim Start
+    /// laufen gewollt unabhängig vom Fenster weiter und schreiben ins Protokoll; im Volltest 0142c lief einer noch nach dem Schließen –
+    /// „audit.jsonl wird von einem anderen Prozess verwendet“. Das Protokoll selbst hält die Datei nur für einen Eintrag offen.</summary>
+    static void Remove(string root, params MainWindow[] windows)
+    {
+        foreach (var t in windows.SelectMany(w => new[] { w.StartupHeal, w.StartupBackup }).OfType<Task>())
+            Assert.True(t.Wait(TimeSpan.FromMinutes(2)), "Ein Hintergrundlauf des Fensters endet nicht.");
+        Directory.Delete(root, true);
+    }
+
     [AvaloniaFact(DisplayName = "W0b-02/04/05: Widgets ausblenden, Dock sortieren, Bewegung reduzieren, Hinweis einmalig – alles gespeichert")]
     public void Customize_persisted()
     {
@@ -456,7 +466,7 @@ public class W0b_Look
         var dock = w2.GetLogicalDescendants().OfType<Button>().Where(b => b.Name?.StartsWith("dock-") == true && b.Name != "dock-trash").Select(b => b.Name).ToList();
         Assert.Equal("dock-files", dock[0]);
         w2.Show(); Dispatcher.UIThread.RunJobs();
-        w2.Close(); Directory.Delete(root, true);
+        w2.Close(); Remove(root, w, w2);
     }
 
     [AvaloniaFact(DisplayName = "W0b-06: Design wechseln (Hell/Kontrast) baut das Fenster neu auf und speichert")]

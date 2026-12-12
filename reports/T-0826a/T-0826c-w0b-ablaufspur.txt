@@ -1,0 +1,94 @@
+T-0826c W0b: vorübergehende Ablaufspur in AuditLog (wieder entfernt), 5 Läufe unter Volllast.
+Jede Zeile: Zeit, Faden, Aufrufer. CLOSE2 = zweites Fenster geschlossen; danach 3 s beobachtet (ENDE).
+
+03:43:41.907  T8   Start (Kern/Fenster)
+03:43:42.831  T8   Start (Kern/Fenster)
+03:43:44.139  T8   ResearchDesk
+03:43:44.221  T9   SelfHealer (Hintergrund)
+03:43:44.228  T9   SelfHealer (Hintergrund)
+03:43:44.585  T9   Backup.Create (Hintergrund)
+03:43:45.045  T8   RefreshStatusBar
+03:43:47.290  T8   TrendoCore.Shutdown
+03:43:47.404  T8   Start (Kern/Fenster)
+03:43:47.764  T8   ResearchDesk
+03:43:47.826  T13  SelfHealer (Hintergrund)
+03:43:47.828  T13  SelfHealer (Hintergrund)
+03:43:47.853  T8   RefreshStatusBar
+03:43:47.995  T8   TrendoCore.Shutdown
+03:43:48.032  CLOSE2
+03:43:51.590  ENDE-BEOBACHTUNG
+03:43:57.921  T8   Start (Kern/Fenster)
+03:43:58.810  T8   Start (Kern/Fenster)
+03:44:00.199  T8   ResearchDesk
+03:44:00.279  T5   SelfHealer (Hintergrund)
+03:44:00.285  T5   SelfHealer (Hintergrund)
+03:44:00.770  T5   Backup.Create (Hintergrund)
+03:44:01.366  T8   RefreshStatusBar
+03:44:04.691  T8   TrendoCore.Shutdown
+03:44:04.775  T8   Start (Kern/Fenster)
+03:44:05.192  T8   ResearchDesk
+03:44:05.219  T12  SelfHealer (Hintergrund)
+03:44:05.220  T12  SelfHealer (Hintergrund)
+03:44:05.249  T8   RefreshStatusBar
+03:44:05.456  T8   TrendoCore.Shutdown
+03:44:05.481  CLOSE2
+03:44:09.140  ENDE-BEOBACHTUNG
+03:44:14.699  T4   Start (Kern/Fenster)
+03:44:16.616  T4   Start (Kern/Fenster)
+03:44:19.585  T4   ResearchDesk
+03:44:19.599  T8   SelfHealer (Hintergrund)
+03:44:19.605  T8   SelfHealer (Hintergrund)
+03:44:20.575  T8   Backup.Create (Hintergrund)
+03:44:21.307  T4   RefreshStatusBar
+03:44:27.550  T4   TrendoCore.Shutdown
+03:44:27.893  T4   Start (Kern/Fenster)
+03:44:28.387  T8   SelfHealer (Hintergrund)
+03:44:28.388  T4   ResearchDesk
+03:44:28.398  T8   SelfHealer (Hintergrund)
+03:44:28.682  T4   RefreshStatusBar
+03:44:29.046  T4   TrendoCore.Shutdown
+03:44:29.059  CLOSE2
+03:44:33.392  ENDE-BEOBACHTUNG
+03:44:38.764  T4   Start (Kern/Fenster)
+03:44:41.470  T4   Start (Kern/Fenster)
+03:44:44.662  T9   SelfHealer (Hintergrund)
+03:44:44.733  T4   ResearchDesk
+03:44:44.759  T9   SelfHealer (Hintergrund)
+03:44:45.764  T9   Backup.Create (Hintergrund)
+03:44:46.817  T4   RefreshStatusBar
+03:44:51.938  T4   TrendoCore.Shutdown
+03:44:52.223  T4   Start (Kern/Fenster)
+03:44:52.614  T4   ResearchDesk
+03:44:52.734  T15  SelfHealer (Hintergrund)
+03:44:52.735  T15  SelfHealer (Hintergrund)
+03:44:52.942  T4   RefreshStatusBar
+03:44:53.425  T4   TrendoCore.Shutdown
+03:44:53.499  CLOSE2
+03:44:58.715  ENDE-BEOBACHTUNG
+03:45:04.739  T4   Start (Kern/Fenster)
+03:45:06.418  T4   Start (Kern/Fenster)
+03:45:09.767  T9   SelfHealer (Hintergrund)
+03:45:09.774  T9   SelfHealer (Hintergrund)
+03:45:10.141  T4   ResearchDesk
+03:45:10.850  T9   Backup.Create (Hintergrund)
+03:45:12.044  T4   RefreshStatusBar
+03:45:17.539  T4   TrendoCore.Shutdown
+03:45:17.721  T4   Start (Kern/Fenster)
+03:45:18.526  T4   ResearchDesk
+03:45:18.573  T8   SelfHealer (Hintergrund)
+03:45:18.574  T8   SelfHealer (Hintergrund)
+03:45:18.979  T4   RefreshStatusBar
+03:45:19.359  T4   TrendoCore.Shutdown
+03:45:19.423  CLOSE2
+03:45:24.789  ENDE-BEOBACHTUNG
+
+Aufrufer (Anzahl):
+ 10 Trendo.Core.AuditLog.Append(String actor, String action, String detail) <- Trendo.Core.ResearchDesk.EndSession() <- Trendo.Core.ResearchDesk.StartSession() <- Trendo.App.MainWindow.InitSys08() <- Trendo.App.MainWindow.InitWave3()
+ 10 Trendo.Core.AuditLog.ReadAll() <- Trendo.Core.AuditLog.Check() <- Trendo.Core.AuditLog.FirstBroken() <- Trendo.Core.AuditLog.Verify() <- Trendo.Core.SelfHealer.Run(Boolean repair, DateTime now)
+ 10 Trendo.Core.AuditLog.Append(String actor, String action, String detail) <- Trendo.Core.SelfHealer.Run(Boolean repair, DateTime now) <- Trendo.App.MainWindow.<>c__DisplayClass4230_0.<InitX02>b__0()
+ 10 Trendo.Core.AuditLog.ReadAll() <- Trendo.Core.AuditLog.Check() <- Trendo.Core.AuditLog.FirstBroken() <- Trendo.Core.AuditLog.Verify() <- Trendo.App.MainWindow.RefreshStatusBar()
+ 10 Trendo.Core.AuditLog.Append(String actor, String action, String detail) <- Trendo.Core.TrendoCore.Shutdown() <- Trendo.App.MainWindow.<>c__DisplayClass569_0.<.ctor>b__9(Object _, WindowClosingEventArgs _) <- Trendo.App.Tests.W0b_Look.Customize_persisted()
+  5 Trendo.Core.AuditLog.Append(String actor, String action, String detail) <- Trendo.Core.TrendoCore..ctor(String dataRoot, ISecretStore secrets, IProcessLauncher launcher, TimeProvider time, Boolean offline) <- Trendo.App.Tests.W0b_Look.Open(UserSettings s) <- Trendo.App.Tests.W0b_Look.Customize_persisted()
+  5 Trendo.Core.AuditLog.Append(String actor, String action, String detail) <- Trendo.App.MainWindow.FirstStartDefaults() <- Trendo.App.MainWindow..ctor(TrendoCore core, AppOptions opt, IToolProbe probe) <- Trendo.App.Tests.W0b_Look.Open(UserSettings s) <- Trendo.App.Tests.W0b_Look.Customize_persisted()
+  5 Trendo.Core.AuditLog.Append(String actor, String action, String detail) <- Trendo.Core.Backup.CreateChecked(DateTime now, Int32 keep) <- Trendo.Core.Backup.Create(DateTime now, Int32 keep) <- Trendo.App.MainWindow.<InitSetup>b__10854_0()
+  5 Trendo.Core.AuditLog.Append(String actor, String action, String detail) <- Trendo.Core.TrendoCore..ctor(String dataRoot, ISecretStore secrets, IProcessLauncher launcher, TimeProvider time, Boolean offline) <- Trendo.App.Tests.W0b_Look.Customize_persisted()

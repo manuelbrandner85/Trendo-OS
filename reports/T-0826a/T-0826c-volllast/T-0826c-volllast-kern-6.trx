@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="b2775aa9-2e98-47d5-a119-78ae156ef351" name="&lt;user&gt;@&lt;pc&gt; 2026-12-12 04:20:59" runUser="&lt;pc&gt;\&lt;user&gt;" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-12T04:20:59.3838261+01:00" queuing="2026-12-12T04:20:59.3838265+01:00" start="2026-12-12T04:20:50.4624925+01:00" finish="2026-12-12T04:21:09.7303506+01:00" />
+  <TestSettings name="default" id="03c3444c-58ce-4766-923e-30e249d44575">
+    <Deployment runDeploymentRoot="&lt;user&gt;_&lt;pc&gt;_2026-12-12_04_20_59" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="305923ed-adda-4f6b-82f1-2547940027d2" testId="066492d5-0f94-a3fb-0b3c-c2b4c06484f3" testName="T-0826c: TerminateAndWait beendet den Job samt Kindprozess und kehrt erst zurück, wenn deren offene Datei frei ist" computerName="&lt;pc&gt;" duration="00:00:03.7923988" startTime="2026-12-12T04:20:55.6329685+01:00" endTime="2026-12-12T04:20:59.2754555+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="305923ed-adda-4f6b-82f1-2547940027d2" />
+    <UnitTestResult executionId="3947a569-652b-40cc-a3b0-41c9d4dea74b" testId="5df65c26-52dc-c26f-aa65-b84aa816997b" testName="T-0826c: TerminateAndWait auf einem leeren Job kehrt sofort mit true zurück" computerName="&lt;pc&gt;" duration="00:00:00.0002776" startTime="2026-12-12T04:20:59.3343846+01:00" endTime="2026-12-12T04:20:59.3350360+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3947a569-652b-40cc-a3b0-41c9d4dea74b" />
+    <UnitTestResult executionId="01bb3044-ca1c-43e8-b882-2ab5aeddef4c" testId="97aca51f-75da-89f8-7af8-2e2a4ce65cad" testName="T-0824k 3: Abbruch und ein Fehler beim Melden beenden den gestarteten Prozess samt Kindern(abbruch: True)" computerName="&lt;pc&gt;" duration="00:00:06.8214118" startTime="2026-12-12T04:21:02.5340164+01:00" endTime="2026-12-12T04:21:09.4657638+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="01bb3044-ca1c-43e8-b882-2ab5aeddef4c" />
+    <UnitTestResult executionId="aba439bb-4aaf-40eb-bc65-63b45154505a" testId="9010cdad-7cd3-9100-4f23-fe9381356040" testName="T-0824k 3: Abbruch und ein Fehler beim Melden beenden den gestarteten Prozess samt Kindern(abbruch: False)" computerName="&lt;pc&gt;" duration="00:00:06.8152017" startTime="2026-12-12T04:20:55.6349873+01:00" endTime="2026-12-12T04:21:02.5323065+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="aba439bb-4aaf-40eb-bc65-63b45154505a" />
+    <UnitTestResult executionId="e95d9a06-e775-4367-ab3e-4fd4c48b27a2" testId="a0bb1acd-2f6b-4cbf-7e8c-f2fe109d1e17" testName="T-0766 N12: verworfene Übersetzungen belegen das Kontingent bis zum Ende – höchstens 2 gleichzeitig, sonst „übersetzt noch“; höchstens 10 Befehle" computerName="&lt;pc&gt;" duration="00:00:13.6814513" startTime="2026-12-12T04:20:55.6360760+01:00" endTime="2026-12-12T04:21:09.2177826+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e95d9a06-e775-4367-ab3e-4fd4c48b27a2">
+      <Output>
+        <StdOut>kleines Modul ab 320 ms, Antwort nach 1004 ms: Trendo übersetzt noch eine andere Erweiterung – bitte gleich noch einmal versuchen.; beide großen Übersetzungen fertig nach 4351 ms&#xD;
+10 Not-Stopps in 3,8 s, gleichzeitig höchstens 2 Übersetzungen, 1× „übersetzt noch“</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="T-0766 N12: verworfene Übersetzungen belegen das Kontingent bis zum Ende – höchstens 2 gleichzeitig, sonst „übersetzt noch“; höchstens 10 Befehle" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826c\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="a0bb1acd-2f6b-4cbf-7e8c-f2fe109d1e17">
+      <Execution id="e95d9a06-e775-4367-ab3e-4fd4c48b27a2" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826c\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0766_Gegenpruefung3" name="N12_compile_slots" />
+    </UnitTest>
+    <UnitTest name="T-0826c: TerminateAndWait auf einem leeren Job kehrt sofort mit true zurück" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826c\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="5df65c26-52dc-c26f-aa65-b84aa816997b">
+      <Execution id="3947a569-652b-40cc-a3b0-41c9d4dea74b" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826c\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0826cProcessJobTests" name="TerminateAndWait_empty_job" />
+    </UnitTest>
+    <UnitTest name="T-0824k 3: Abbruch und ein Fehler beim Melden beenden den gestarteten Prozess samt Kindern(abbruch: True)" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826c\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="97aca51f-75da-89f8-7af8-2e2a4ce65cad">
+      <Execution id="01bb3044-ca1c-43e8-b882-2ab5aeddef4c" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826c\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0824kTests" name="Blender_endet" />
+    </UnitTest>
+    <UnitTest name="T-0824k 3: Abbruch und ein Fehler beim Melden beenden den gestarteten Prozess samt Kindern(abbruch: False)" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826c\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="9010cdad-7cd3-9100-4f23-fe9381356040">
+      <Execution id="aba439bb-4aaf-40eb-bc65-63b45154505a" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826c\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0824kTests" name="Blender_endet" />
+    </UnitTest>
+    <UnitTest name="T-0826c: TerminateAndWait beendet den Job samt Kindprozess und kehrt erst zurück, wenn deren offene Datei frei ist" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826c\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="066492d5-0f94-a3fb-0b3c-c2b4c06484f3">
+      <Execution id="305923ed-adda-4f6b-82f1-2547940027d2" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826c\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0826cProcessJobTests" name="TerminateAndWait_frees_files" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="066492d5-0f94-a3fb-0b3c-c2b4c06484f3" executionId="305923ed-adda-4f6b-82f1-2547940027d2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5df65c26-52dc-c26f-aa65-b84aa816997b" executionId="3947a569-652b-40cc-a3b0-41c9d4dea74b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="97aca51f-75da-89f8-7af8-2e2a4ce65cad" executionId="01bb3044-ca1c-43e8-b882-2ab5aeddef4c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9010cdad-7cd3-9100-4f23-fe9381356040" executionId="aba439bb-4aaf-40eb-bc65-63b45154505a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a0bb1acd-2f6b-4cbf-7e8c-f2fe109d1e17" executionId="e95d9a06-e775-4367-ab3e-4fd4c48b27a2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Ergebnisse nicht in einer Liste" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Alle geladenen Ergebnisse" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="5" executed="5" passed="5" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)&#xD;
+[xUnit.net 00:00:00.71]   Discovering: Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:02.98]   Discovered:  Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:03.18]   Starting:    Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:17.23]   Finished:    Trendo.Core.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

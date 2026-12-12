@@ -1,0 +1,14 @@
+T-0826c – Experimente zur Ursachenklärung (C#-Dateiprogramme, Start: dotnet run -c Release <datei>.cs -- <n> [modus])
+Künstliche Volllast: eigener Python-Lastprozess, 16 Rechenprozesse auf 16 Kernen, über die notierte PID samt Kindern beendet.
+
+killprobe.cs   Kill(true) gegen ein schon laufendes Kind (cmd -> ping): Ruhe n=100: 0 gleiche Startzeiten, 0 überlebt. Volllast n=100: 0 / 0.
+killprobe2.cs  Ablauf wie BlenderLauf (Start, Job, erste Zeile, sofort Kill(true), Job schließen; Marke nach 3 s?):
+               Volllast nojob n=100: 0 liefen weiter. Volllast job n=100: 0 liefen weiter.  -> Beenden selbst ist zuverlässig.
+killprobe3.cs  Chrome wie WebsitePreview (Start, job.Add, Kill(true), Job zu, 25 x 200 ms löschen). Volllast n=25: Profil blieb 23 von 25,
+               außerhalb des Jobs 2 Prozesse in 2 von 25 Läufen (erste 14 Zeilen der Ausgabe durch tail abgeschnitten).
+killprobe4.cs  wie 3, dazu Halter per Restart Manager: Halter sind beendete, noch nicht abgebaute Chrome-Prozesse (Cookies, lockfile, .bdic …);
+               Volllast n=10: Profil blieb 7 von 10, längste Zusatzzeit bis löschbar 11,7 s, kein Prozess außerhalb des Jobs.
+killprobe5.cs  Abhilfe: Prozesse des Jobs per Griff festhalten, TerminateJobObject, auf deren Ende warten, dann EIN Löschversuch.
+               Volllast (zusätzlich lief ein Bau) n=15: 15 von 15 gelöscht, Warten 9,2 bis 55,2 s.
+killprobe6.cs  Vergleich Priorität HOCH vor dem Beenden: normal 11–38 s, hoch 12–35 s – kein messbarer Vorteil, verworfen.
+rmprobe.cs     Restart-Manager-Abfrage (nur lesen) für den liegengebliebenen Prüfordner: kein Halter mehr (Sperre war vorübergehend).
