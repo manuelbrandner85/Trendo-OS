@@ -1,0 +1,17 @@
+ERFOLGREICH: Der Prozess mit PID 4920 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 29664 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 10164 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 28080 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 38040 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 36588 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 38796 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 30944 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 7788 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 31716 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 18056 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 27948 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 30988 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 26128 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 36524 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 9604 (untergeordnetem Prozess von PID 11904) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 11904 (untergeordnetem Prozess von PID 10168) wurde beendet.

@@ -1,0 +1,34 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0826b\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:17.96]     X-09 (T-0763, echt): Lastprobe – Prozessorlast eines ausgelasteten Prozesses weicht höchstens 5 Prozentpunkte von den Windows-Leistungsindikatoren ab [FAIL]
+  Fehler X-09 (T-0763, echt): Lastprobe – Prozessorlast eines ausgelasteten Prozesses weicht höchstens 5 Prozentpunkte von den Windows-Leistungsindikatoren ab [15 s]
+  Fehlermeldung:
+   Lastprobe T-0763 (2026-12-12 02:06:45)
+Kerne: 16
+Lastprozess: powershell (Kennung 30052), Endlosschleife auf einem Kern
+Messfenster Trendo: 4,11 s
+Trendo (TaskManager.Rows, Prozessorzeit/Zeit/Kerne): 2,50 %
+Windows-Leistungsindikator \Process(powershell)\% Processor Time / Kerne: 2,49 %
+Erwartet (ein Kern voll): 6,25 %
+Abweichung: 0,01 Prozentpunkte
+
+Zweite Last: Testprozess (Kennung 1844) mit 8 Rechenfäden
+Trendo: 35,70 %
+Windows-Leistungsindikator \Process(testhost)\% Processor Time / Kerne: 35,65 %
+Erwartet (etwa): 50,00 %
+Abweichung: 0,05 Prozentpunkte
+
+Messfenster je 4 s, Abweichung Last/Testprozess: 0,07/0,01 | 0,02/0,03 | 0,01/0,05 (gewertet: das mittlere)
+Dauer TaskManager.Measure je Messung: 99 / 95 / 95 / 92 / 92 / 93 ms
+Fenster 1: PDH 4,13 s, Deckung Trendo↔PDH 99 %/99 %, Abweichung 0,07/0,01 – gewertet
+Fenster 2: PDH 4,11 s, Deckung Trendo↔PDH 100 %/100 %, Abweichung 0,02/0,03 – gewertet
+Fenster 3: PDH 4,11 s, Deckung Trendo↔PDH 100 %/100 %, Abweichung 0,01/0,05 – gewertet
+Grenze: 5 Prozentpunkte
+Ergebnis: BESTANDEN
+
+  Stapelverfolgung:
+     at Trendo.Core.Tests.T0763SystemAlltagTests.Load_probe_against_performance_counters() in C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0826b\tests\Trendo.Core.Tests\T0763SystemAlltagTests.cs:line 233
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 15 s - Trendo.Core.Tests.dll (net10.0)

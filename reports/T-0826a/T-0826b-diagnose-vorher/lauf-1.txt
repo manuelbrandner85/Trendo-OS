@@ -1,0 +1,19 @@
+Lastprobe T-0763 (2026-12-12 01:47:15)
+Kerne: 16
+Lastprozess: powershell (Kennung 9504), Endlosschleife auf einem Kern
+Messfenster Trendo: 11,58 s
+Trendo (TaskManager.Rows, Prozessorzeit/Zeit/Kerne): 6,00 %
+Windows-Leistungsindikator \Process(powershell)\% Processor Time / Kerne: 5,94 %
+Erwartet (ein Kern voll): 6,25 %
+Abweichung: 0,06 Prozentpunkte
+
+Zweite Last: Testprozess (Kennung 33252) mit 8 Rechenfäden
+Trendo: 48,50 %
+Windows-Leistungsindikator \Process(testhost)\% Processor Time / Kerne: 48,78 %
+Erwartet (etwa): 50,00 %
+Abweichung: 0,28 Prozentpunkte
+
+Messfenster je 4 s, Abweichung Last/Testprozess: 1,09/1,26 | 0,09/0,21 | 0,06/0,28 (gewertet: das mittlere)
+Dauer TaskManager.Measure je Messung: 29446 / 115503 / 15335 / 38141 / 3098 / 7543 ms
+Grenze: 5 Prozentpunkte
+Ergebnis: BESTANDEN

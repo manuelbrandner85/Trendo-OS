@@ -9,21 +9,30 @@ namespace Trendo.Core.Sys;
 public static class TaskManager
 {
     public sealed record Proc(int Pid, string Name, double CpuPercent, long Bytes, string? Path, bool Own, DateTime? Start = null);
-    public readonly record struct Sample(int Pid, string Name, TimeSpan Cpu, long Bytes, string? Path, DateTime? Start = null);
+    /// <param name="At">T-0826b: Zeitpunkt (<see cref="Stopwatch.GetTimestamp"/>), zu dem <paramref name="Cpu"/> gelesen wurde; 0 = unbekannt.</param>
+    public readonly record struct Sample(int Pid, string Name, TimeSpan Cpu, long Bytes, string? Path, DateTime? Start = null, long At = 0);
 
     /// <summary>T-0763 Fix N5: Läuft unter dieser Kennung noch genau das Programm aus der Zeile? Gleicher Pfad, eigen, gleiche Startzeit (Kennungen werden
     /// von Windows wiederverwendet). Ohne bekannte Startzeit in der Zeile zählt nur der Pfad.</summary>
     public static bool SameProcess(Proc row, string? path, DateTime? start, IReadOnlyList<string> ownRoots) =>
         row.Own && IsOwn(path, ownRoots) && string.Equals(path, row.Path, StringComparison.OrdinalIgnoreCase) && (row.Start is null || row.Start == start);
 
-    /// <summary>Prozessorlast je Prozess aus zwei Messungen: verbrauchte Prozessorzeit / (vergangene Zeit × Kerne). Neue Prozesse zählen mit 0 %.</summary>
+    /// <summary>Prozessorlast je Prozess aus zwei Messungen: verbrauchte Prozessorzeit / (vergangene Zeit × Kerne). Neue Prozesse zählen mit 0 %.
+    /// T-0826b: Die vergangene Zeit ist je Prozess der Abstand seiner beiden Lesezeitpunkte (<see cref="Sample.At"/>); nur ohne diese gilt
+    /// <paramref name="seconds"/> für alle. Vorher teilte Trendo die Prozessorzeit jedes Prozesses durch dieselbe Zeitspanne, obwohl sie innerhalb von
+    /// <see cref="Measure"/> zu verschiedenen Zeitpunkten gelesen wurde – unter Volllast dauerte eine Messung bis zu 124 s, die Last lag dann weit daneben.</summary>
     public static IReadOnlyList<Proc> Rows(IReadOnlyList<Sample> before, IReadOnlyList<Sample> now, double seconds, int cores, IReadOnlyList<string> ownRoots)
     {
         var prev = before.GroupBy(s => s.Pid).ToDictionary(g => g.Key, g => g.First());
-        var span = Math.Max(0.001, seconds) * Math.Max(1, cores);
+        var n = Math.Max(1, cores);
         return now.Select(s =>
         {
-            var cpu = prev.TryGetValue(s.Pid, out var p) && p.Name == s.Name ? Math.Clamp((s.Cpu - p.Cpu).TotalSeconds / span * 100, 0, 100) : 0;
+            var cpu = 0.0;
+            if (prev.TryGetValue(s.Pid, out var p) && p.Name == s.Name)
+            {
+                var secs = s.At > 0 && p.At > 0 && s.At > p.At ? (s.At - p.At) / (double)Stopwatch.Frequency : seconds;
+                cpu = Math.Clamp((s.Cpu - p.Cpu).TotalSeconds / (Math.Max(0.001, secs) * n) * 100, 0, 100);
+            }
             return new Proc(s.Pid, s.Name, Math.Round(cpu, 1), s.Bytes, s.Path, IsOwn(s.Path, ownRoots), s.Start);
         }).ToList();
     }
@@ -55,21 +64,36 @@ public static class TaskManager
     }
 
     /// <summary>Alle Prozesse dieses PCs messen (Namen, Prozessorzeit, Arbeitsspeicher, Programmpfad – wenn lesbar).</summary>
+    /// <remarks>T-0826b: zwei Durchläufe. Zuerst Prozessorzeit und Arbeitsspeicher aller Prozesse, je mit eigenem Lesezeitpunkt – das geht schnell, die Werte
+    /// stammen fast aus demselben Augenblick. Erst danach Programmpfad und Startzeit (MainModule ist teuer: unter Volllast dauerte der alte, gemischte
+    /// Durchlauf bis zu 124 s, und die Prozessorzeiten lagen entsprechend weit auseinander).</remarks>
     public static IReadOnlyList<Sample> Measure()
     {
-        var list = new List<Sample>();
-        foreach (var p in Process.GetProcesses())
-            using (p)
+        var procs = Process.GetProcesses();
+        try
+        {
+            var fast = new (TimeSpan Cpu, long Bytes, long At)?[procs.Length];
+            for (var i = 0; i < procs.Length; i++)
             {
+                try { var cpu = procs[i].TotalProcessorTime; var at = Stopwatch.GetTimestamp(); fast[i] = (cpu, procs[i].WorkingSet64, at); }
+                catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException) { } // beendet oder gesperrt: keine Zeile
+            }
+            var list = new List<Sample>();
+            for (var i = 0; i < procs.Length; i++)
+            {
+                if (fast[i] is not { } f) continue;
+                var p = procs[i];
                 try
                 {
                     string? path = null; try { path = p.MainModule?.FileName; } catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException) { }
                     DateTime? start = null; try { start = p.StartTime; } catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException) { }
-                    list.Add(new Sample(p.Id, p.ProcessName, p.TotalProcessorTime, p.WorkingSet64, path, start));
+                    list.Add(new Sample(p.Id, p.ProcessName, f.Cpu, f.Bytes, path, start, f.At));
                 }
                 catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException) { }
             }
-        return list;
+            return list;
+        }
+        finally { foreach (var p in procs) p.Dispose(); }
     }
 }
 

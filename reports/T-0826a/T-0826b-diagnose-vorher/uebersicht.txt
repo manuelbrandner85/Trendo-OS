@@ -1,0 +1,19 @@
+LAST 36880 16
+Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 3 m 44 s - Trendo.Core.Tests.dll (net10.0)
+Messfenster Trendo: 11,58 s
+Trendo: 48,50 %
+Messfenster je 4 s, Abweichung Last/Testprozess: 1,09/1,26 | 0,09/0,21 | 0,06/0,28 (gewertet: das mittlere)
+Dauer TaskManager.Measure je Messung: 29446 / 115503 / 15335 / 38141 / 3098 / 7543 ms
+Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 5 m 45 s - Trendo.Core.Tests.dll (net10.0)
+Messfenster Trendo: 50,35 s
+Trendo: 37,10 %
+Messfenster je 4 s, Abweichung Last/Testprozess: 1,14/3,06 | 0,15/0,07 | 0,53/3,64 (gewertet: das mittlere)
+Dauer TaskManager.Measure je Messung: 124185 / 73538 / 68766 / 17622 / 140 / 46320 ms
+Fehler!      : Fehler:     1, erfolgreich:     0, übersprungen:     0, gesamt:     1, Dauer: 6 m 3 s - Trendo.Core.Tests.dll (net10.0)
+Messfenster Trendo: 59,39 s
+Trendo: 39,90 %
+Messfenster je 4 s, Abweichung Last/Testprozess: 1,53/6,53 | 0,04/0,17 | 0,45/5,41 (gewertet: das mittlere)
+Dauer TaskManager.Measure je Messung: 76510 / 63413 / 62556 / 73109 / 17466 / 55367 ms
+PID 36880 winpid 36880
+
+[exited with code 0]

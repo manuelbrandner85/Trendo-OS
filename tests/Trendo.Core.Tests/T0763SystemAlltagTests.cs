@@ -183,34 +183,59 @@ public class T0763SystemAlltagTests
             var busy = Enumerable.Range(0, threads).Select(_ => new Thread(() => { var x = 0L; while (!Volatile.Read(ref stop)) x++; }) { IsBackground = true }).ToList();
             busy.ForEach(t => t.Start());
             Thread.Sleep(1500);
-            // T-0768: drei Messfenster, gewertet wird das mittlere (Median) – ein einzelnes Fenster kippt, wenn parallel andere Läufe die Kerne
-            // belegen und die beiden Messungen (Trendo, PDH) nicht im selben Augenblick lesen. Die Grenze von 5 Prozentpunkten bleibt.
+            // T-0768: drei Messfenster, gewertet wird das mittlere (Median). Die Grenze von 5 Prozentpunkten bleibt.
+            // T-0826b: Im Volltest 0.9.142 (zweiter Lauf) lag die zweite Last 11–13 Punkte daneben. Ursache: Unter Volllast dauerte ein
+            // TaskManager.Measure() bis zu 124 s; die Fenster von Trendo und PDH lagen dann gegeneinander verschoben. Behoben im Produkt (Prozessorzeit
+            // je Prozess mit eigenem Lesezeitpunkt in einem schnellen ersten Durchlauf) – und hier in der Anordnung: Jetzt sind die Lesezeitpunkte beider
+            // Seiten bekannt. Ein Fenster zählt nur, wenn sich Trendos Intervall je Prozess und das PDH-Intervall zu mindestens 90 % decken; sonst
+            // vergleicht es zwei verschiedene Zeiträume einer schwankenden Last und sagt über die Rechnung nichts aus. Höchstens 8 Fenster, gewertet das
+            // mittlere der ersten drei deckungsgleichen; finden sich keine drei, ist der Test rot (nicht still bestanden).
+            // Der messende Faden läuft mit hoher Priorität, damit er unter Volllast zeitnah liest (wie ein Task-Manager); die gemessenen Lasten bleiben.
+            var dauer = new List<double>(); // Dauer jeder TaskManager.Measure()-Messung in ms
+            var fenster = new List<string>();
             var probes = new List<(double Own, double Counter, double Diff, double Own2, double Counter2, double Diff2, double Secs, string Inst, string Inst2)>();
-            for (var round = 0; round < 3; round++)
+            static long Mitte(Action a) { var v = Stopwatch.GetTimestamp(); a(); return (v + Stopwatch.GetTimestamp()) / 2; }
+            static double Deckung(long a0, long a1, long b0, long b1) => Math.Max(0, Math.Min(a1, b1) - Math.Max(a0, b0)) / (double)Math.Max(1, Math.Max(a1 - a0, b1 - b0));
+            var prio = Thread.CurrentThread.Priority; Thread.CurrentThread.Priority = ThreadPriority.Highest;
+            try
             {
-                cpu.ReadPair(); // Bezug
-                var s0 = TaskManager.Measure(); var t0 = Stopwatch.GetTimestamp();
-                Thread.Sleep(4000);
-                var pair = cpu.ReadPair();
-                var s1 = TaskManager.Measure(); var secsR = Stopwatch.GetElapsedTime(t0).TotalSeconds;
-                var rows = TaskManager.Rows(s0, s1, secsR, cores, []);
-                // PDH liefert gleichnamige Instanzen (mehrere „powershell“) ohne Nummer – Zuordnung über die Kennung aus derselben Messung
-                (string Instance, double Value) Pick(int pid) { var m = Assert.Single(pair!, x => (int)x.Second == pid); return (m.Instance, m.Value); }
-                var ownR = rows.Single(r => r.Pid == load.Id).CpuPercent; var (instR, cvalR) = Pick(load.Id);
-                var own2R = rows.Single(r => r.Pid == me).CpuPercent; var (inst2R, cval2R) = Pick(me);
-                probes.Add((ownR, cvalR / cores, Math.Abs(ownR - cvalR / cores), own2R, cval2R / cores, Math.Abs(own2R - cval2R / cores), secsR, instR, inst2R));
+                for (var round = 0; round < 8 && probes.Count < 3; round++)
+                {
+                    IReadOnlyList<(string Instance, double Value, double Second)>? pair = null;
+                    var r0 = Mitte(() => cpu.ReadPair()); // Bezug
+                    var m0 = Stopwatch.GetTimestamp(); var s0 = TaskManager.Measure(); var t0 = Stopwatch.GetTimestamp(); dauer.Add(Stopwatch.GetElapsedTime(m0, t0).TotalMilliseconds);
+                    Thread.Sleep(4000);
+                    var r1 = Mitte(() => pair = cpu.ReadPair());
+                    var m1 = Stopwatch.GetTimestamp(); var s1 = TaskManager.Measure(); var secsR = Stopwatch.GetElapsedTime(t0).TotalSeconds; dauer.Add(Stopwatch.GetElapsedTime(m1).TotalMilliseconds);
+                    var rows = TaskManager.Rows(s0, s1, secsR, cores, []);
+                    // PDH liefert gleichnamige Instanzen (mehrere „powershell“) ohne Nummer – Zuordnung über die Kennung aus derselben Messung
+                    (string Instance, double Value) Pick(int pid) { var m = Assert.Single(pair!, x => (int)x.Second == pid); return (m.Instance, m.Value); }
+                    double Deckt(int pid) => Deckung(s0.Single(x => x.Pid == pid).At, s1.Single(x => x.Pid == pid).At, r0, r1);
+                    var ownR = rows.Single(r => r.Pid == load.Id).CpuPercent; var (instR, cvalR) = Pick(load.Id);
+                    var own2R = rows.Single(r => r.Pid == me).CpuPercent; var (inst2R, cval2R) = Pick(me);
+                    var (d1, d2) = (Deckt(load.Id), Deckt(me));
+                    var ok = d1 >= 0.9 && d2 >= 0.9;
+                    fenster.Add($"Fenster {round + 1}: PDH {(r1 - r0) / (double)Stopwatch.Frequency:0.00} s, Deckung Trendo↔PDH {d1:P0}/{d2:P0}, Abweichung {Math.Abs(ownR - cvalR / cores):0.00}/{Math.Abs(own2R - cval2R / cores):0.00} – {(ok ? "gewertet" : "nicht deckungsgleich, verworfen")}");
+                    if (ok) probes.Add((ownR, cvalR / cores, Math.Abs(ownR - cvalR / cores), own2R, cval2R / cores, Math.Abs(own2R - cval2R / cores), secsR, instR, inst2R));
+                }
             }
+            finally { Thread.CurrentThread.Priority = prio; }
+            Assert.True(probes.Count == 3, $"nur {probes.Count} von 3 deckungsgleichen Messfenstern in 8 Versuchen:\n{string.Join("\n", fenster)}\nDauer TaskManager.Measure: {string.Join(" / ", dauer.Select(x => x.ToString("0")))} ms");
             Volatile.Write(ref stop, true); busy.ForEach(t => t.Join());
             var (own, counter, diff, own2, counter2, diff2, secs, inst, inst2) = probes.OrderBy(x => x.Diff + x.Diff2).ElementAt(1);
             var log = $"Lastprobe T-0763 ({DateTime.Now:yyyy-MM-dd HH:mm:ss})\nKerne: {cores}\nLastprozess: powershell (Kennung {load.Id}), Endlosschleife auf einem Kern\nMessfenster Trendo: {secs:0.00} s\n" +
                 $"Trendo (TaskManager.Rows, Prozessorzeit/Zeit/Kerne): {own:0.00} %\nWindows-Leistungsindikator \\Process({inst})\\% Processor Time / Kerne: {counter:0.00} %\nErwartet (ein Kern voll): {100.0 / cores:0.00} %\nAbweichung: {diff:0.00} Prozentpunkte\n" +
                 $"\nZweite Last: Testprozess (Kennung {me}) mit {threads} Rechenfäden\nTrendo: {own2:0.00} %\nWindows-Leistungsindikator \\Process({inst2})\\% Processor Time / Kerne: {counter2:0.00} %\nErwartet (etwa): {100.0 * threads / cores:0.00} %\nAbweichung: {diff2:0.00} Prozentpunkte\n" +
                 $"\nMessfenster je 4 s, Abweichung Last/Testprozess: " + string.Join(" | ", probes.Select(x => $"{x.Diff:0.00}/{x.Diff2:0.00}")) + " (gewertet: das mittlere)" +
+                $"\nDauer TaskManager.Measure je Messung: {string.Join(" / ", dauer.Select(x => x.ToString("0")))} ms\n{string.Join("\n", fenster)}" +
                 $"\nGrenze: 5 Prozentpunkte\nErgebnis: {(diff <= 5 && diff2 <= 5 ? "BESTANDEN" : "NICHT BESTANDEN")}\n";
             if (Environment.GetEnvironmentVariable("TRENDO_BELEG_DIR") is { Length: > 0 } beleg) { Directory.CreateDirectory(beleg); File.WriteAllText(Path.Combine(beleg, "lastprobe.txt"), log); }
-            Assert.True(own > 100.0 / cores / 2, log); // die Last ist wirklich gemessen
+            // Die Last ist wirklich gemessen. T-0826b: bezogen auf den Leistungsindikator statt auf den Sollwert – unter Volllast bekam der Lastprozess nur
+            // 40 % eines Kerns (Trendo 2,50 %, PDH 2,49 %), die alte Grenze „halber Kern“ prüfte dann die Zuteilung durch Windows, nicht Trendo.
+            // Jetzt: PDH zeigt eine echte Last (mindestens ein Zehntel Kern) und Trendo misst mindestens die Hälfte davon – meldet Trendo 0, bleibt es rot.
+            Assert.True(counter >= 100.0 / cores / 10 && own >= counter / 2, log);
             Assert.True(diff <= 5, log); Assert.True(diff2 <= 5, log);
-            Assert.True(own2 > 100.0 * threads / cores / 2, log);
+            Assert.True(counter2 >= 100.0 * threads / cores / 10 && own2 >= counter2 / 2, log);
         }
         finally { try { load.Kill(); } catch (InvalidOperationException) { } }
     }

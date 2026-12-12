@@ -1,0 +1,17 @@
+ERFOLGREICH: Der Prozess mit PID 35820 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 28312 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 35092 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 2624 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 24164 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 37100 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 39540 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 38048 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 31092 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 2028 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 27496 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 37128 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 15976 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 26824 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 33032 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 9308 (untergeordnetem Prozess von PID 38044) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 38044 (untergeordnetem Prozess von PID 2540) wurde beendet.
