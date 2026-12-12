@@ -17,6 +17,9 @@ public class VorbildAnalysenTests
         "3D", "Trendo CAD", "Trendo 3D-Druck", "Aus Fotos", "Punktwolke", "Spiele bauen", "Werkstatt", "3D-Modelle ansehen", "Grundriss & Wohnen", "Schaltung & Simulation",
         "Tragwerk & Mechanik", "Geräte überwachen", "Karten & Touren", "CNC-Werkstatt", "Messdaten & Auswertung", "Trendo Musik",
         "Lernen mit Karteikarten", "Wissen für die KI", "Recherche im Lesemodus", "KI fragen", "Abläufe (Automatisch erledigen)", "Produktion", "Webseite bauen", "Baukasten", "Künstlerstudio", "Bewerbung & Lebenslauf", "Karten & Einladungen", "Verträge-Ordner", "Präsentationen gestalten", "Dokumente scannen", "PDF-Werkstatt", "Formulare ausfüllen",
+        // T-0828d (12.12.2026): Vorbild-Analysen nachgezogen
+        "Print on Demand", "Comics & Storyboards", "Filme machen", "Fotos verwalten", "Podcast aufnehmen", "Logos & Marken", "Animation & Motion", "Videos mit KI", "Kurse erstellen", "Mathe-Helfer", "Nachhilfe mit KI", "Naturwissenschaft", "Quiz erstellen", "Stammbaum", "Zeitleisten",
+        "Bilder mit KI", "Eigene KI trainieren", "KI-Modelle vergleichen", "Recherche mit Quellen", "Tagesplaner", "Texte zusammenfassen", "Konsolenspiele portieren", "Programmieren lernen", "Referate & Hausarbeiten", "Rezepte & Ernährung", "Bücher schreiben", "Bilder erkennen", "Code mit KI", "KI-Agenten bauen",
     ];
 
     [Fact(DisplayName = "Vorbild-Analysen: jedes Arbeitsprogramm hat eine Analyse (Clean-Room) mit Funktionsliste ✓/◐/✗, Bedienkonzept und nächsten Schritten; nur echte Programmnamen")]

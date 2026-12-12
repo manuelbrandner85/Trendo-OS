@@ -100,7 +100,7 @@ public partial class MainWindow
             new("txt", "Nur Kernsätze (.txt)", ".txt", (d, f) => { File.WriteAllText(f, string.Join("\n", SumOf(d).Sentences)); return f; }),
         ],
         Workspace = SumWorkspace,
-        Status = d => { var s = SumOf(d); return $"{s.Words} Wörter · etwa {s.ReadMinutes} min Lesezeit · {s.Sentences.Count} Kernsätze"; },
+        Status = d => SumStatus(SumOf(d)),
         Help = "Text links einfügen. Rechts stehen sofort die wichtigsten Sätze in der ursprünglichen Reihenfolge. Oben wählst du die Länge. Für eine frei formulierte Fassung „Mit Claude ausführlicher“ nehmen.",
     }, "zusammenfassen", "zusammenfassung", "kurzfassung", "tldr", "protokoll kürzen", "text kürzen", "kernaussagen", "stichwörter");
 
@@ -143,6 +143,8 @@ public partial class MainWindow
         _progMsg[SumKey] = $"„{Path.GetFileName(path)}“ eingelesen: {s.Words:N0} Wörter → {s.Sentences.Count} Kernsätze. Die Datei bleibt unverändert.";
     }
 
+    static string SumStatus(SummaryKit.Summary s) => $"{s.Words} Wörter · etwa {s.ReadMinutes} min Lesezeit · {s.Sentences.Count} Kernsätze";
+
     Control SumWorkspace(ProgramDocument d)
     {
         var result = new StackPanel { Name = "sum-result", Spacing = 8 };
@@ -150,6 +152,9 @@ public partial class MainWindow
         {
             result.Children.Clear();
             var s = SummaryKit.Summarize(text, SummaryKit.CountFor(d.Text("length")));
+            // T-0828d: Die Statuszeile entstand nur beim Aufbau der Seite und zeigte nach dem Tippen weiter die alte Wortzahl – jetzt läuft sie mit
+            if (CurrentView == SumKey && ActivePageRoot is { } page)
+                foreach (var tb in Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(page).OfType<TextBlock>().Where(t => t.Name == "prog-status-text").ToList()) tb.Text = SumStatus(s);
             result.Children.Add(H("Das Wichtigste", 15));
             if (s.Sentences.Count == 0) { result.Children.Add(P("Noch kein Text. Füge links einen Text ein.", Muted, 12)); return; }
             foreach (var x in s.Sentences)

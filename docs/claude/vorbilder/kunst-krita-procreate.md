@@ -2,7 +2,7 @@
 
 - Programme: „Künstlerstudio“
 - Vorbilder: Krita (frei, GPL-3 – nur Vorbild), Procreate, Clip Studio Paint, Rebelle (kostenpflichtig; Funktionsumfang aus Handbuch, Produktseiten und Fachvergleichen)
-- Werkzeug: Funktionsumfang aus öffentlicher Doku und Bedienkonzept; kein fremder Code, keine fremden Pinsel, Grafiken oder Texte. Dateiformat ORA nach der offenen OpenRaster-Spezifikation. Anforderungen mit Prüfungen: `docs/nachbau/kuenstlerstudio/anforderungen.md`. Stand 15.11.2026.
+- Werkzeug: Funktionsumfang aus öffentlicher Doku und Bedienkonzept; kein fremder Code, keine fremden Pinsel, Grafiken oder Texte. Dateiformat ORA nach der offenen OpenRaster-Spezifikation. Anforderungen mit Prüfungen: `docs/nachbau/kuenstlerstudio/anforderungen.md`. Funktionskatalog: `docs/spec/kataloge/STUDIO-ART-01_KATALOG.md`. Stand 15.11.2026, Auswahl nachgetragen 12.12.2026.
 
 ## Funktionen eines Profi-Programms – Stand in Trendo
 ✓ vorhanden · ◐ teilweise · ✗ fehlt
@@ -25,12 +25,13 @@
 - ✓ Geführte Malkurse (5 Kurse), jeder Schritt prüft das Bild
 - ◐ Zoomen (Strg+Mausrad) und Verschieben (mittlere Taste/Leertaste); Drehen der Leinwand fehlt
 - ✗ Eigene Pinsel bauen (Pinselspitze aus Bild, Struktur), Natur-Farbmischung wie Rebelle (Nass-in-Nass)
-- ✗ Auswahlwerkzeuge und Transformieren innerhalb der Ebene, Füllwerkzeug
+- ✓ Auswahl als Rechteck oder Lasso, Inhalt verschieben und skalieren, Inhalt löschen (T-0733, Nachtrag 12.12.2026)
+- ✗ Füllwerkzeug mit Lückenschluss, Drehen innerhalb der Auswahl
 
 ## Bedienkonzept (Profi-Bauplan A1–A3)
 Bauplan erfüllt: Pinsel links als Werkzeugleiste, Optionsleiste über der Fläche (Größe, Deckkraft, Glätten, letzte Farben), große Leinwand, rechts Farbe, Palette, Ebenen, Zeichenhilfen, Referenz, Zeitraffer und Malkurs. Menüband oben: Ebene, Bild, Zeitraffer, Teilen, Ansicht.
 
 ## Nächste Schritte
 1. Leinwand drehen und spiegeln (Ansicht), Füllwerkzeug mit Lückenschluss
-2. Auswahl und Transformieren (Verschieben, Skalieren) auf der Ebene
+2. Drehen innerhalb der Auswahl
 3. Eigene Pinselspitzen und Nass-in-Nass-Farbmischung
