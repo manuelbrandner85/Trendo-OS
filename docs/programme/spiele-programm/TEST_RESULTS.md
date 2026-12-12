@@ -1,8 +1,8 @@
 # Spiele bauen – Testergebnisse
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.132 (Stand fe56875)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
 Bestanden 120 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
@@ -109,15 +109,15 @@ Bestanden 120 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0764 B: Kind – Unreal kompilieren/prüfen und „Spielen (Unreal)“ starten nichts (Build.bat, UnrealEditor-Cmd, Editor) | ✓ bestanden |
 | T-0808 Korrektur H1: MCP-Werkzeug „exportieren“ überschreibt keine vorhandene Datei – zweiter Export bekommt „name (2)“ | ✓ bestanden |
 | T-0813 K1 M2 Editor: Claude ändert den Text und drückt „Speichern“ – Karte nennt die Datei (Nein → byte-gleich, Ja → gespeichert); ohne Änderung durch Claude keine Rückfrage | ✓ bestanden |
-| T-0813 K1 S1 Grundriss „3D (OBJ)“: schreibt .obj UND .mtl – ist nur die .mtl schon da, fragt Claude und nennt sie (Nein → byte-gleich, Ja → neu) | ✓ bestanden |
-| T-0813 K1 S1 Rezepte „Kochbuch“: schreibt „Titel – Kochbuch.pdf“ – liegt diese Datei schon da, fragt Claude (Nein → byte-gleich, Ja → neu geschrieben) | ✓ bestanden |
+| T-0813 K1 S1 Grundriss „3D (OBJ)“: schreibt .obj UND .mtl – ist nur die .mtl schon da, bleibt sie byte-gleich; beide neuen Dateien heißen „(2)“ und die .obj verweist auf ihre .mtl (T-0825d) | ✓ bestanden |
+| T-0813 K1 S1 Rezepte „Kochbuch“: schreibt „Titel – Kochbuch.pdf“ – liegt diese Datei schon da, bleibt sie byte-gleich und Claude legt „Titel (2) – Kochbuch.pdf“ ohne Karte an (T-0825d) | ✓ bestanden |
 | T-0813 K1 S1 Werkzeug „exportieren“ mit Einkaufsliste: „Liste – Einkaufsliste.txt“ ist schon da – sie bleibt byte-gleich, Claude bekommt einen freien Namen | ✓ bestanden |
-| T-0813 K1 S2 Plan-Weg: Schritt 1 setzt den alten Titel, Schritt 2 exportiert – direkt vor dem Klick wird neu geprüft: die bearbeitete Exportdatei wird nur nach „Ja, machen“ überschrieben | ✓ bestanden |
-| T-0813 K2 M-a Bildstudio „Neuestes Bild (.png)“: schreibt auch „….png.json“ – liegt nur diese Begleitdatei schon da, fragt Claude und nennt sie (Nein → byte-gleich, Ja → neu) | ✓ bestanden |
-| T-0813 K2 N1 Film „Drehbuch (PDF)“: eine vorhandene „Titel.typ“ der Person neben dem PDF bleibt byte-gleich – beim ersten Export und beim Überschreiben nach „Ja“ | ✓ bestanden |
+| T-0813 K1 S2 Plan-Weg: Schritt 1 setzt den alten Titel, Schritt 2 exportiert – die bearbeitete Exportdatei bleibt byte-gleich, jeder Lauf legt ohne Karte die nächste Nummer an (T-0825d; das erneute Prüfen vor dem Klick deckt T0813Korrektur4_Ui.Plan_saveas_foreign_asks ab) | ✓ bestanden |
+| T-0813 K2 M-a Bildstudio „Neuestes Bild (.png)“: schreibt auch „….png.json“ – liegt nur diese Begleitdatei schon da, bleibt sie byte-gleich und Bild und Nachweis bekommen gemeinsam „(2)“ (T-0825d) | ✓ bestanden |
+| T-0813 K2 N1 Film „Drehbuch (PDF)“: eine vorhandene „Titel.typ“ der Person neben dem PDF bleibt byte-gleich – beim ersten Export und beim zweiten („Titel (2).pdf“, T-0825d) | ✓ bestanden |
 | T-0813 K2 N2 Editor: Claude ändert den Text, klickt „Rückgängig“, „Wiederholen“ und „Speichern“ – die Karte kommt trotzdem (Nein → byte-gleich) | ✓ bestanden |
 | T-0813 K2 N2 Editor: Claude ändert, die Person macht es ganz rückgängig → Claudes „Speichern“ ohne Karte (schreibt nur den alten Inhalt); nur teilweise zurück → Karte | ✓ bestanden |
-| T-0813 K2 Plan-Weg: ändert sich das Exportziel, während die Karte offen ist (Titel umbenannt), fragt Trendo nach „Ja“ erneut und nennt die neue Datei – „Nein“ lässt beide byte-gleich | ✓ bestanden |
+| T-0813 K2 Plan-Weg: benennt die Person das Dokument vor „Ausführen“ um, landet der Export unter freiem Namen zum neuen Titel, beide vorhandenen Dateien bleiben byte-gleich, keine Karte (T-0825d; das erneute Fragen nach „Ja“ deckt T0813Korrektur4_Ui.Plan_saveas_foreign_asks ab) | ✓ bestanden |
 | T-0813 Korrektur 1 (M1): Knöpfe, die aus eingetipptem Text einen Dateinamen bilden (Typst-Brief, DIN-Brief, SRT-Kopie), ersetzen keine frühere Datei – freier Name „…-2“ | ✓ bestanden |
 | T-0813 Prüfung Editor (keine Lücke): Pfadfelder sind schreibgeschützt – Claude kann keinen Ort eintippen; „Speichern unter“/„Speichern“ schreiben nur die eigene offene Datei, eine fremde Datei bleibt byte-gleich | ✓ bestanden |
 | T-0814 E2E Spiele: „Bei Mixamo abmelden (Sitzung löschen)“ – Nein: Anmeldeordner byte-gleich; Ja: Anmeldung weg; Karte nennt den Ordner | ✓ bestanden |

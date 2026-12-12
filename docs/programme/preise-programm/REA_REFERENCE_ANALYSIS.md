@@ -1,6 +1,6 @@
 # Preise kalkulieren – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Preise kalkulieren (STUDIO-PRICING-01) · Bereich: Business & Geld · Seite: `preise-programm` · Stand: 0.9.138
+Studio: Preise kalkulieren (STUDIO-PRICING-01) · Bereich: Business & Geld · Seite: `preise-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Analyse: [Vorbild-Analyse Preise kalkulieren: Streit V.1, Taifun, Lexware Handelskalkulation, CalcStar (Clean-Room)](../../../docs/claude/vorbilder/preise-streit-lexware.md)
 

@@ -1,9 +1,9 @@
 # 3D – Produktionspaket
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d` · Stand: 0.9.132 (Stand fe56875)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Arbeitsfläche: CAD-/3D-Zeichenfläche  
-Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 59 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Lauf: 64 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): nein – eigene Arbeitsseite
 
 ## Inhalt

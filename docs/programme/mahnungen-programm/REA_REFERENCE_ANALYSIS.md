@@ -1,6 +1,6 @@
 # Mahnungen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Mahnungen (STUDIO-DUNNING-01) · Bereich: Business & Geld · Seite: `mahnungen-programm` · Stand: 0.9.138
+Studio: Mahnungen (STUDIO-DUNNING-01) · Bereich: Business & Geld · Seite: `mahnungen-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Analyse: [Vorbild-Analyse Mahnungen: easybill, Lexware Office, sevDesk, weclapp (Clean-Room)](../../../docs/claude/vorbilder/mahnungen-easybill-lexware.md)
 

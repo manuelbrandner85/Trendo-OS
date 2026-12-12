@@ -1,10 +1,10 @@
 # Zusatzprogramme – Testergebnisse
 
-Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `components` · Stand: 0.9.132 (Stand fe56875)
+Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `components` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 31 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 32 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -39,4 +39,5 @@ Bestanden 31 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0762 B2 (UI): unsigniertes ZIP-Programm startet nach „Installieren & starten“ NICHT – Ampel Rot, Start erst nach Häkchen und eigenem Klick, danach ohne Rückfrage; geänderte Datei fragt erneut | ✓ bestanden |
 | T-0762 L1 (UI, Signatur ersetzt und künstlich verlangsamt): „Starten“ kehrt sofort zurück, Prüfung läuft im Hintergrund mit Fortschritt und „Abbrechen“; nach Erlaubnis nur Index + ausführbare Inhalte | ✓ bestanden |
 | T-0762 X-06 PC-Lauf: Suche → freies Windows-Programm (ripgrep) mit Prüfsumme holen → starten → per PID beenden → Entfernen ohne Rest; falsche Prüfsumme abgewiesen; Quellcode holen → Code-Editor → bauen → entfernen (nur mit TRENDO_PC_LAUF=1) | übersprungen |
+| T-0815 E2E Programmpflege: „Ungenutzte Grundprogramme entfernen“ – Karte nennt den Ordner; Nein: Laufzeitordner byte-gleich; Ja: genau dieser Ordner weg | ✓ bestanden |
 | Zusatzprogramme: keine Ordnerwahl mehr – „von GitHub laden“; ohne Internet bleibt ein Merker zum Nachladen beim nächsten Start | ✓ bestanden |

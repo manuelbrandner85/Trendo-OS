@@ -1,10 +1,10 @@
 # Fernzugriff – Testergebnisse
 
-Studio: Fernzugriff (STUDIO-REMOTE-01) · Bereich: System & Sicherheit · Seite: `fernzugriff-programm` · Stand: 0.9.139 (Stand 957c0ea)
+Studio: Fernzugriff (STUDIO-REMOTE-01) · Bereich: System & Sicherheit · Seite: `fernzugriff-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 14 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -21,3 +21,5 @@ Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0821b KiCheck: Bluetooth nur Art/Name/Notiz, Drucker nur neue Diagnosen, Fernzugriff nur eine neue Verbindung ohne Schlüssel – Fremdänderungen werden abgelehnt | ✓ bestanden |
 | T-0821b Rechte: Kinderprofil sieht alles, ändert aber nichts – Koppeln, Standarddrucker, Testseite, Scannen und Verbinden werden mit Satz abgelehnt (Protokoll „rbac.denied“), der Ersatz wird nie aufgerufen | ✓ bestanden |
 | T-0821b Rechte: Profilwechsel zwischen Vorschau und „Ja“ – die zweite Prüfung beim Ausführen lehnt ab, nichts wird aufgerufen | ✓ bestanden |
+| T-0821k K8 Fernzugriff: Knopfleiste aus → Menü „Verbinden …“ zeigt die Vorschau (startet nichts) → Ja startet ssh (Ersatz) | ✓ bestanden |
+| T-0821k W3: Speicher, Fernzugriff, Abgleich und Datensicherung – die KI-Sicht enthält keinen echten Benutzerordner (auch nicht über die Claude-Brücke); die Seiten sind sensibel wie Autostart und Protokolle | ✓ bestanden |

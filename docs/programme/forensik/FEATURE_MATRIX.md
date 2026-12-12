@@ -1,10 +1,11 @@
 # Sicherheits-Werkzeuge & Beweise – Funktionsmatrix
 
-Studio: System auf Gefahren prüfen (SPEC-12) · Bereich: System & Sicherheit · Seite: `forensik` · Stand: 0.9.132 (Stand fe56875)
+Studio: System auf Gefahren prüfen (SPEC-12) · Bereich: System & Sicherheit · Seite: `forensik` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude

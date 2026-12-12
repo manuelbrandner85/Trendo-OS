@@ -1,6 +1,6 @@
 # Werkstatt – Funktionsmatrix
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele` · Stand: 0.9.132 (Stand fe56875)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/CORE-06_KATALOG.md`
 
@@ -46,6 +46,7 @@ Quelle: `docs/spec/kataloge/CORE-06_KATALOG.md`
 | SP-38 | Fotoreale Open World in Unreal (Wunsch 07.11.2026 „fotorealistisch, ohne Fachwissen“): „Kompilieren und prüfen“ lädt freie Fotomaterialien und Pflanzen/Felsen von Poly Haven (CC0, offizielle API, Größenprüfung, Lizenzdatei, Zwischenspeicher im Werkzeugordner), Unreal richtet die Welt per Python ein (Wiesen-/Waldboden mit Fernmischung, Blatt-Material mit Durchleuchtung, Nanite mit Flächenerhalt, eigene Karte), das Spiel verteilt rund 126 000 Pflanzen und Felsen, Sonne und Dunst; Prüfstart ohne echte Eingaben, Controller mit Totzone | Vorhanden | umgesetzt, PC-Lauf UE 5.8 (73 Dateien geladen, Welt eingerichtet, 3/3 Tests, Startlauf ok, Bild); Figur und Spielobjekte noch Grundformen |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
@@ -60,9 +61,7 @@ Quelle: `docs/spec/kataloge/CORE-06_KATALOG.md`
 - Ton an
 - Datei wählen …
 - Speichern und Vorschau
-- game-undo
-- game-redo
 - Als ZIP weitergeben
 - Fertig
 - Anlegen und spielen
-- Leeres Unreal-Projekt anlegen
+- Epic Launcher holen

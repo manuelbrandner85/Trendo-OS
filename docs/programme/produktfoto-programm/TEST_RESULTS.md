@@ -1,8 +1,8 @@
 # Produktfotos für Shops – Testergebnisse
 
-Studio: Produktfotos für Shops (STUDIO-PRODUCTPHOTO-01) · Bereich: Business & Geld · Seite: `produktfoto-programm` · Stand: 0.9.138
+Studio: Produktfotos für Shops (STUDIO-PRODUCTPHOTO-01) · Bereich: Business & Geld · Seite: `produktfoto-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app-gruppe-1.trx, app-gruppe-2.trx, app-gruppe-3.trx, kern.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
 Bestanden 17 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 

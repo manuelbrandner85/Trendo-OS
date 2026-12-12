@@ -1,6 +1,6 @@
 # Konto, Lizenz & Vollversion – Funktionsmatrix
 
-Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `lizenz` · Stand: 0.9.132 (Stand fe56875)
+Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `lizenz` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/SYS-12_KATALOG.md`
 
@@ -33,10 +33,12 @@ Quelle: `docs/spec/kataloge/SYS-12_KATALOG.md`
 | SYS-12-P25 | Barrierefreiheits-Bericht | Vorhanden | umgesetzt, Box getestet |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
 - kie.ai
+- Mehr
 - settings-nav-settings
 - settings-nav-personen
 - settings-nav-bedien-sehen
@@ -44,7 +46,6 @@ Quelle: `docs/spec/kataloge/SYS-12_KATALOG.md`
 - settings-nav-geraete
 - settings-nav-sicherung
 - Mehr Einstellungen (22)
-- Mehr
 - Freischalten
-- Studios auf diesem PC: alle 93 zeigen
+- Studios auf diesem PC: alle 135 zeigen
 - Systemcheck ansehen

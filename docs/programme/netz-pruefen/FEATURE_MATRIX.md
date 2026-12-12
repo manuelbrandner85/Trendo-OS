@@ -1,6 +1,6 @@
 # Sicher prüfen – Funktionsmatrix
 
-Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `netz-pruefen` · Stand: 0.9.132 (Stand fe56875)
+Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `netz-pruefen` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/SYS-03_KATALOG.md`
 
@@ -33,6 +33,7 @@ Quelle: `docs/spec/kataloge/SYS-03_KATALOG.md`
 | SYS-03-P25 | Verlauf löschen anleiten | Vorhanden | umgesetzt, Box getestet |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude

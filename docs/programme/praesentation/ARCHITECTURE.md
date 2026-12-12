@@ -1,6 +1,6 @@
 # Trendo Präsentation – Architektur
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `praesentation` · Stand: 0.9.132 (Stand fe56875)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `praesentation` · Stand: 0.9.142 (Stand 51ca3f0)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.Praesentation.cs`
@@ -49,6 +49,7 @@ Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `praese
 - Tesseract OCR
 - PDFsharp (MIT)
 - Hunspell-Wörterbücher
+- Node.js (optional)
 
 ## Bausteine (Masterprompt 131 / 5)
 Eigene Arbeitsseite ohne die gemeinsame Programm-Hülle – Dokumentmodell, Rückgängig und Bedienstufen sind hier nicht einheitlich.

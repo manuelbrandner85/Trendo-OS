@@ -1,8 +1,8 @@
 # Installer bauen – Testplan
 
-Studio: Installer bauen (STUDIO-INSTALLER-01) · Bereich: Entwickeln · Seite: `installer-programm` · Stand: 0.9.142 (Stand e5a2e2d)
+Studio: Installer bauen (STUDIO-INSTALLER-01) · Bereich: Entwickeln · Seite: `installer-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-9 Tests sprechen dieses Programm an.
+14 Tests sprechen dieses Programm an.
 
 - T-0825a (STUDIO-INSTALLER-01) ECHT: lokale KI (Ollama) schreibt Neuerungen (nur mit TRENDO_T0825A_ECHT)
 - T-0825a Kinderprofil: In allen vier Studios baut, startet und exportiert ein Kind kein Programm und vertraut keinem fremden Projekt; Entwerfen geht
@@ -13,3 +13,8 @@ Studio: Installer bauen (STUDIO-INSTALLER-01) · Bereich: Entwickeln · Seite: `
 - T-0825a STUDIO-INSTALLER-01 Fremdes Setup: Öffnen liest den genannten Ordner nicht, Prüfen, Bauen und Exporte sind gesperrt, Claude kann weder vertrauen noch den Ordner setzen
 - T-0825a STUDIO-INSTALLER-01 KI „neuerungen.schreiben“: Vorschau ändert nichts, Ja ist ein Schritt, Rückgängig; ältere Neuerungen bleiben; alles andere ist gesperrt; die KI sieht weder Pfad noch Symbol
 - T-0825a STUDIO-INSTALLER-01 Menüleiste: Knopfleiste aus → Ordner, Symbol, Dateien, Prüfen und alle Ansichten über das Menü; der goldene Hauptschritt ist der nächste Schritt; keine Ansicht ist überladen
+- T-0825i 7: Der Installer sagt, dass das schnelle Setup den Lizenztext nicht anzeigt; die Dokumentation nennt fehlende PDF-Zeichen schon vor dem Export in der Statusleiste
+- T-0825i Exporte zweimal: Die Person und Claude bekommen jedes Mal eine neue Datei, keine vorhandene ändert sich
+- T-0825k B14 Installer: Der Programmordner wird im Hintergrund gelesen, „Abbrechen“ lässt die Angaben, wie sie waren, Schließen hält nicht auf
+- T-0825k B6: Im kleinen Fenster mit Knopfleiste ist die Meldung ganz zu lesen, kein Menü weicht, nichts überdeckt sich
+- T-0825k C2: Die Arbeitsfläche reicht bis zur Statuszeile unten im Fenster, in jeder Größe; die Seite selbst rollt nicht

@@ -1,6 +1,6 @@
 # Heizung & Energie – Umsetzungsstand
 
-Studio: Heizung & Energie (STUDIO-HEATING-01) · Bereich: Technik & Fachgebiete · Seite: `heizung-programm` · Stand: 0.9.140 (Stand 96e590f)
+Studio: Heizung & Energie (STUDIO-HEATING-01) · Bereich: Technik & Fachgebiete · Seite: `heizung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 

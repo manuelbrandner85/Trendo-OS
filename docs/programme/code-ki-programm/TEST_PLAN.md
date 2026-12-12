@@ -1,8 +1,8 @@
 # Code mit KI – Testplan
 
-Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.132 (Stand fe56875)
+Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-30 Tests sprechen dieses Programm an.
+31 Tests sprechen dieses Programm an.
 
 - Code mit KI: Ordner öffnen, Datei bearbeiten und speichern, Schnappschuss und Zeilen-Diff, Tests erst nach zweitem Klick, Exporte
 - T-0688 Code mit KI: ohne Claude-Anmeldung klare Meldung, keine Datei geändert, keine Sicherung offen
@@ -34,3 +34,4 @@ Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `cod
 - T-0812 Punkt 3: „Bereich markieren …“ über mehr als 800 Einträge – Claude bekommt über die Brücke die Grenze („nur die ersten 800 von …“), nichts still gekürzt; Hinweis unter dem Baum, „Alle markieren“ nennt die Grenze
 - T-0812 Punkt 4 H-a: Wechselt Claude in ein anderes Dokument, landet der gemerkte Fokus nicht im gleichnamigen Feld des neuen Dokuments – Tippen ändert es nicht; bei demselben Dokument kommt er zurück
 - T-0814 E2E Code mit KI: Änderungen von Claude zurücknehmen (eine Datei, dann alle) – Nein: Projektordner byte-gleich; Ja: genau die genannten Dateien wie vor Claude; Karte nennt Ordner und Dateien
+- T-0815 E2E Dateibaum (Code mit KI): „Beide behalten“ und „Ja, endgültig löschen“ beim Rückgängig – Karte nennt Eintrag, Ordner und neuen Namen bzw. die Datei; Nein: Projekt byte-gleich; Ja: genau das

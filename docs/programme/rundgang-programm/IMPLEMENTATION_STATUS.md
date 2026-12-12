@@ -1,6 +1,6 @@
 # Architektur-Rundgang – Umsetzungsstand
 
-Studio: Architektur-Rundgang (STUDIO-ARCHTOUR-01) · Bereich: 3D & Spiele · Seite: `rundgang-programm` · Stand: 0.9.140 (Stand 921ab90)
+Studio: Architektur-Rundgang (STUDIO-ARCHTOUR-01) · Bereich: 3D & Spiele · Seite: `rundgang-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 

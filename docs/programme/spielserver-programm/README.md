@@ -1,9 +1,9 @@
 # Spiele-Server & Bestenlisten – Produktionspaket
 
-Studio: Spiele-Server & Bestenlisten (STUDIO-GAMESERVER-01) · Bereich: Entwickeln · Seite: `spielserver-programm` · Stand: 0.9.142 (Stand f817b6a)
+Studio: Spiele-Server & Bestenlisten (STUDIO-GAMESERVER-01) · Bereich: Entwickeln · Seite: `spielserver-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Arbeitsfläche: Bestenlisten mit Grenzwerten, Schutz, laufender Server mit Spielern, Lasttest und Anbindung (wie Nakama und LootLocker)  
-Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0825c/logs/ergebnis.txt; Lauf: 1 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0825c/logs/ergebnis.txt; Lauf: 24 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 
 ## Inhalt

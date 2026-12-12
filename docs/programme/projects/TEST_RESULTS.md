@@ -1,10 +1,10 @@
 # Projekte – Testergebnisse
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `projects` · Stand: 0.9.132 (Stand fe56875)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `projects` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 19 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 28 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -27,3 +27,12 @@ Bestanden 19 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | Studio-Seiten: Überschrift ist der Name aus dem Studio-Katalog | ✓ bestanden |
 | T-0726 A7: Projekt-Notiz – Getipptes ist nach der Tipp-Pause gespeichert, ohne das Feld zu verlassen (Fenster zu → Notiz da) | ✓ bestanden |
 | T-0766 (UI): Werkstatt → bauen → ZIP → installieren (leerer Datenordner) → Rechte im eigenen Schritt → Knopf im Studio „Projekte“ → Tabelle im Projekt → Rückgängig → Rechte entziehen | ✓ bestanden |
+| T-0816 (KANN): Mac-Titelleiste – Titel passt zum Inhalt („Projekte“), „Zurück“ ohne vorige Seite ohne grauen Kasten und lesbar | ✓ bestanden |
+| T-0816c D12 Mac: „Zurück“ in der Titelzeile als schlichtes Symbol ohne Fläche – auch in „Einfach“ ohne angehängtes Wort, Name „Zurück“ | ✓ bestanden |
+| T-0816c D12 Windows: Start-Logo 24 px, Aufgabenansicht, Chevron im Infobereich, „Desktop anzeigen“ ganz rechts mit echter Funktion | ✓ bestanden |
+| T-0816c2 E1: GNOME-Uhrmenü ohne Mitteilungen zeigt „Keine Mitteilungen“ – kein „Erstes Projekt anlegen“ im Mitteilungsbereich | ✓ bestanden |
+| T-0824k 4: fertige Berechnungen holen die Person nicht auf ihre Seite zurück | ✓ bestanden |
+| T-0824k 5: Seite verlassen beendet die Aufnahme und legt sie ins Dokument, in dem sie begann; die Höchstdauer beendet sie von selbst; Schließen schaltet das Mikrofon aus | ✓ bestanden |
+| T-0824k 6: „Anhören“ endet beim Verlassen der Seite | ✓ bestanden |
+| T-0824m 1: Beim Verlassen der Seite ist das Mikrofon sofort aus und die Aufnahme liegt im Dokument, auch nach „Ton aus“, nach dem Schließen eines anderen Dokuments und nach einem Probelauf | ✓ bestanden |
+| T-0824m 2: Wechselt die Person bei offener Karte das Dokument oder die Seite, führt Claude nichts aus; angefangener Text der Person bleibt | ✓ bestanden |

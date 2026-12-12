@@ -1,6 +1,6 @@
 # Spiele-Server & Bestenlisten – Funktionsmatrix
 
-Studio: Spiele-Server & Bestenlisten (STUDIO-GAMESERVER-01) · Bereich: Entwickeln · Seite: `spielserver-programm` · Stand: 0.9.142 (Stand f817b6a)
+Studio: Spiele-Server & Bestenlisten (STUDIO-GAMESERVER-01) · Bereich: Entwickeln · Seite: `spielserver-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/STUDIO-GAMESERVER-01_KATALOG.md`
 
@@ -19,6 +19,8 @@ Quelle: `docs/spec/kataloge/STUDIO-GAMESERVER-01_KATALOG.md`
 | GS-11 | Anbindung für Browserspiele, Pixel-Spiele und Godot, dazu ein Beispielspiel | Vorhanden | umgesetzt |
 | GS-12 | Lokale KI legt Listen nach Ja an, Claude baut mit; Starten und weitere Webseiten nur die Person | Vorhanden | umgesetzt |
 | GS-13 | Freunde, Chat, Turniere, Spielsuche, Regeln auf dem Server | Noch zu entwickeln | offen |
+| GS-14 | Eigene HTML-Spiele im Ordner `www` liefert der Server selbst aus; fremde Seiten und per Doppelklick geöffnete Dateien lehnt er ab | Vorhanden | umgesetzt |
+| GS-15 | Die Datendatei bleibt begrenzt: Verdichten, Höchstzahl je Spieler und Minute, Obergrenze für alle Spielstände | Vorhanden | umgesetzt |
 
 ## Werkzeuge der Oberfläche
 - Liste: mehr ist besser (Listen)
@@ -27,6 +29,7 @@ Quelle: `docs/spec/kataloge/STUDIO-GAMESERVER-01_KATALOG.md`
 - Server starten (Server)
 - Server stoppen (Server)
 - Beispielspiel öffnen (Server)
+- Ordner für eigene Spiele (Server)
 - Lasttest (Server)
 - Bestenlisten (Ansehen)
 - Schutz (Ansehen)

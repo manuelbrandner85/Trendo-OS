@@ -1,6 +1,6 @@
 # Trendo CAD – Testplan
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `cad` · Stand: 0.9.132 (Stand fe56875)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `cad` · Stand: 0.9.142 (Stand 51ca3f0)
 
 39 Tests sprechen dieses Programm an.
 

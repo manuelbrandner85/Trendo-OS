@@ -1,6 +1,6 @@
 # 3D – Funktionsmatrix
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d` · Stand: 0.9.132 (Stand fe56875)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/CORE-05_KATALOG.md`
 
@@ -49,17 +49,17 @@ Quelle: `docs/spec/kataloge/CORE-05_KATALOG.md`
 | D3-16 | Rundlauf-Prüfung: Export wieder einlesen und vergleichen (Teile, Dreiecke, Materialien, UV, Knochen, Animationen, Formschlüssel, Maße); Verlust = Fehler, gewollte Änderung = Hinweis; Bericht neben der Datei | Vorhanden | umgesetzt |
 
 ## Werkzeuge der Oberfläche
+- Mehr
+- Ausblenden
+- Speichern
+- Los
 - KI ▾
 - Claude
 - kie.ai
 - Programme hinzufügen …
-- Mehr
-- Ausblenden
-- Speichern
 - Rückgängig
 - Wiederholen
 - Exportieren
-- Los
 - Blender einrichten
 - In Blender öffnen
 - Ordner zeigen

@@ -1,9 +1,9 @@
 # Bluetooth – Produktionspaket
 
-Studio: Bluetooth (STUDIO-BLUETOOTH-01) · Bereich: System & Sicherheit · Seite: `bluetooth-programm` · Stand: 0.9.139 (Stand 957c0ea)
+Studio: Bluetooth (STUDIO-BLUETOOTH-01) · Bereich: System & Sicherheit · Seite: `bluetooth-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Arbeitsfläche: Geräteliste mit Details, Plan-Vorschau und Fehlersuche (wie Bluetooth & Geräte in Windows)  
-Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test TESTED (Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0821i/logs/nachtrag/endlauf/ergebnis.txt; Lauf: 16 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 
 ## Inhalt

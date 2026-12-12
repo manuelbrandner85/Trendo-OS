@@ -1,6 +1,6 @@
 # Posteingang – Funktionsmatrix
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `posteingang` · Stand: 0.9.132 (Stand fe56875)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `posteingang` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/SYS-09_KATALOG.md`
 
@@ -24,6 +24,7 @@ Quelle: `docs/spec/kataloge/SYS-09_KATALOG.md`
 | AU-02 | Aufgaben verwalten | Vorhanden | umgesetzt |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude

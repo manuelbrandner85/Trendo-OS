@@ -1,6 +1,6 @@
 # Chatbots bauen – Architektur
 
-Studio: Chatbots bauen (STUDIO-CHATBOT-01) · Bereich: Entwickeln · Seite: `chatbot-programm` · Stand: 0.9.142 (Stand f817b6a)
+Studio: Chatbots bauen (STUDIO-CHATBOT-01) · Bereich: Entwickeln · Seite: `chatbot-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

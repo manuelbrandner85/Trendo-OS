@@ -1,6 +1,6 @@
 # Dokumentation schreiben – Architektur
 
-Studio: Dokumentation schreiben (STUDIO-DOCS-01) · Bereich: Entwickeln · Seite: `doku-programm` · Stand: 0.9.142 (Stand 3f8856d)
+Studio: Dokumentation schreiben (STUDIO-DOCS-01) · Bereich: Entwickeln · Seite: `doku-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

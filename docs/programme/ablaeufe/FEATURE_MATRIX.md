@@ -1,6 +1,6 @@
 # Abläufe (Automatisch erledigen) – Funktionsmatrix
 
-Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `ablaeufe` · Stand: 0.9.132 (Stand fe56875)
+Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `ablaeufe` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/SYS-05_KATALOG.md`
 
@@ -15,6 +15,7 @@ Quelle: `docs/spec/kataloge/SYS-05_KATALOG.md`
 | AL-N7 | Node-RED als freie Alternative | Vorhanden | umgesetzt, Box getestet (Einrichtung); Mitliefern im Setup offen (Sitzung A) |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
@@ -43,5 +44,3 @@ Quelle: `docs/spec/kataloge/SYS-05_KATALOG.md`
 - wf-tpl-fotos
 - wf-tpl-archiv
 - + Eigener Ablauf
-- Rückgängig
-- Wiederholen

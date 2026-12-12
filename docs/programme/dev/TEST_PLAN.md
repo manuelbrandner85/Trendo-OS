@@ -1,8 +1,8 @@
 # Webseite bauen – Testplan
 
-Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.132 (Stand fe56875)
+Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.142 (Stand 51ca3f0)
 
-72 Tests sprechen dieses Programm an.
+76 Tests sprechen dieses Programm an.
 
 - A4: Mod prüfen zeigt Beschreibung, Rechte und Lizenz; erst „Ja“ installiert; Vorlage einfügen
 - A6: Eingebauter Fehler wird gemeldet und gezielt nachgebessert; die Obergrenze gilt; Bildbewertung ist nur ein Hinweis
@@ -59,6 +59,10 @@ Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand
 - T-0814 Korrektur 1 E2E Webdesign-CMS: Eintrag und Sammlung löschen – Karte nennt Sammlung und Eintrag; erster Klick auf „Löschen“ der Sammlung ohne Karte; Nein: cms.trendo.json byte-gleich; Ja: genau der Eintrag bzw. die Sammlung weg, die anderen bleiben
 - T-0814 Korrektur 2 (L-c) E2E Webdesign-Sprache entfernen: erster Klick ohne Karte (macht nur scharf); Nein: Projekt byte-gleich; Ja: genau diese Sprache weg, die Standardsprache bleibt; Karte nennt die Sprache
 - T-0814 Korrektur 2 (M1) Laufzeitschutz: eine Vorfrage-Markierung, die nicht zur festen Liste passt, unterdrückt die Karte nie – Mutation PlatteVorfrage auf „Sprache entfernen“ und PlatteScharf auf „CMS-Eintrag löschen“: Karte da, Nein: byte-gleich
+- T-0815 E2E Webdesign: KI-Übersetzungsvorschlag „Verwerfen“ – Karte nennt Seite, Sprache und Ordner; Nein: Projekt byte-gleich; Ja: nur der Vorschlag weg, die Seite bleibt
+- T-0815 E2E Webdesign: Mod „Entfernen“ – Karte nennt Mod, Version und Ordner; Nein: Projekt byte-gleich; Ja: genau dieser Mod-Ordner weg
+- T-0815 E2E Webdesign: Supabase „Trennen“ (nur die Anbindungsdatei im Projekt, kein Netz) – Karte nennt Adresse und Datei; Nein: Projekt byte-gleich; Ja: Anbindung weg
+- T-0815 K1 E2E Verwerfen im Web Design Studio („wd-discard-…“): Karte nennt den Entwurf und die Sicherungsdatei; Nein: byte-gleich; Ja: genau diese Datei weg, die Seite bleibt
 - Teams im Claude-Chat: vor dem Lauf liegt das Studio-Team als .claude/agents/trendo-*.md im Projektordner – Claude kann die Fachrollen hinzuziehen
 - Unterlagen: nur Freigegebenes geht an Claude (als Datei im Projekt); passende Unterlagen werden vorgeschlagen – erst nach Ja
 - V1: Webseite bauen in „Einfach“ – geführter Weg offen, Fachbereiche im Klappbereich „Mehr Werkzeuge“ (weiter im Baum)

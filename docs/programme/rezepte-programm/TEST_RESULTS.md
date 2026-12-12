@@ -1,8 +1,8 @@
 # Rezepte & Ernährung – Testergebnisse
 
-Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.132 (Stand fe56875)
+Studio: Rezepte & Ernährung (STUDIO-RECIPE-01) · Bereich: Wissen & Lernen · Seite: `rezepte-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
 Bestanden 15 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
@@ -22,5 +22,5 @@ Bestanden 15 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0787 Rezepte: leeres Buch → „Erstes Rezept anlegen“ → Name, Zutaten, Schritte tippen → Tabelle mit Gramm/kcal → für 8 anzeigen und übernehmen (ein Rückgängig-Schritt) → PDF, JSON-LD, HTML, DOCX | ✓ bestanden |
 | T-0787 Wochenplan und Einkaufsliste über die Oberfläche: Rezept aus Text, auf Tage legen, Liste zusammengefasst, abhaken, eigener Eintrag, Rechtsklick „auf Freitag“, Export PDF und CSV | ✓ bestanden |
 | T-0801 P7 (Befund T-0787): in „Einfach“ nach „Mehr Werkzeuge“ passt die Kopfzeile bei 1600 px – die Stufenwahl ragt nicht rechts hinaus und ist echt klickbar | ✓ bestanden |
-| T-0813 K1 S1 Rezepte „Kochbuch“: schreibt „Titel – Kochbuch.pdf“ – liegt diese Datei schon da, fragt Claude (Nein → byte-gleich, Ja → neu geschrieben) | ✓ bestanden |
+| T-0813 K1 S1 Rezepte „Kochbuch“: schreibt „Titel – Kochbuch.pdf“ – liegt diese Datei schon da, bleibt sie byte-gleich und Claude legt „Titel (2) – Kochbuch.pdf“ ohne Karte an (T-0825d) | ✓ bestanden |
 | T-0813 K1 S1 Werkzeug „exportieren“ mit Einkaufsliste: „Liste – Einkaufsliste.txt“ ist schon da – sie bleibt byte-gleich, Claude bekommt einen freien Namen | ✓ bestanden |

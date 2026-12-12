@@ -1,8 +1,8 @@
 # Startbildschirm – Testplan
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `start` · Stand: 0.9.132 (Stand fe56875)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `start` · Stand: 0.9.142 (Stand 51ca3f0)
 
-38 Tests sprechen dieses Programm an.
+82 Tests sprechen dieses Programm an.
 
 - Apps: WhatsApp installieren → Desktop und Startmenü, öffnet als App-Fenster mit eigenem Speicher, Entfernen löscht die Anmeldung
 - CORE-01: Dateisuche begrenzt Tiefe und Anzahl
@@ -39,6 +39,50 @@ Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `
 - T-0770 M3: aktive Testquelle steht sichtbar in der Updates-Ansicht und im Protokoll
 - T-0770 M5c: ungeprüfte Version ersetzt die Sicherung der letzten guten Version nicht
 - T-0770: Sicherung der laufenden Version entsteht vor dem Laden des Updates – beim Installieren ist sie da
+- T-0816 (KANN): Mac-Titelleiste – Titel passt zum Inhalt („Projekte“), „Zurück“ ohne vorige Seite ohne grauen Kasten und lesbar
+- T-0816 (KANN): „Werkzeuge“ und „Fotos“ stehen in der Leiste mit verschiedenen Symbolen
+- T-0816 B1: Karte „Angeheftet“ rastet auf ganze Zeilen ein (Größe 130 %, 1366 × 768 und 1920 × 1080) – keine halb abgeschnittene Beschriftung, freier Platz genutzt; Gegenprobe: die Prüfung erkennt eine halbe Zeile
+- T-0816 B1: angeheftete Kacheln im Startmenü und in der Karte zeigen ganze Namen („Videos & Fotos bearbeiten“) – kein senkrechtes Abschneiden, kein „…“
+- T-0816 B2: Schrift auf Gold stimmt in der Quelle – mit abgeschaltetem Netz (CalmLook) ≥ 4,5 : 1 auf Start, Einstellungen (alle Bereiche), Projekte, Studios, Startmenü; mit Netz 0 Eingriffe
+- T-0816 B2: Zustände – Hover, gedrückt und deaktiviert: goldene Knöpfe behalten ihre Fläche, Schrift ≥ 4,5 : 1 (deaktiviert ≥ 3 : 1)
+- T-0816 B2: wird eine Fläche ohne Seitenwechsel golden (Auswahl, Akzent), wird die helle Schrift sofort dunkel – und kehrt zurück, wenn die Fläche wieder dunkel wird
+- T-0816 D13: keine Profilkarte unten links; das Profilsymbol oben öffnet die Einstellungen und nennt sich für Screenreader
+- T-0816 D13: ohne Projekte keine leere Karte – nur ein einzelner ruhiger Knopf; der Desktop-Hinweis ist kurz und erklärt sich im Hinweis
+- T-0816 D1: Prüfung erkennt eine Reihe außerhalb der Leiste (Gegenprobe: der Wächter schlägt an)
+- T-0816 D1: Startmenü öffnet über der Leiste (wie Windows 11), nicht über ihr – bei 1366 × 768 und 1920 × 1080, Größe 100 und 130 %
+- T-0816 D1: Startseite mit 10 Anheftungen (Trendo zusätzlich 5 Web-Apps), 1366 × 768 und 1920 × 1080, Größe 100 und 130 % – nichts ragt über die Leiste, Leiste nicht über den Spalten, keine Mac-Lücken, Windows-Infobereich frei
+- T-0816 D1: Überlauf – bei schmaler Fläche wandern die letzten Einträge in „Weitere (n)“, die Liste ruft dieselbe Funktion auf; Hover hebt nur leicht an, ohne zu vergrößern
+- T-0816 N2: Karte „Angeheftet“ mehrfach neu aufgebaut – ein Größenwechsel der Liste passt die linke Spalte genau einmal ein (kein Handler-Leck)
+- T-0816 N3: Eingriffe des Netzes werden nur gezählt – die Liste wächst nur, wenn ein Test sie einschaltet
+- T-0816 N5: Startmenü – die Prüfung erfasst die angehefteten Kacheln (sm-pins-scroll): ganz sichtbar sauber, halb abgeschnitten ein Befund
+- T-0816 S1/S9: Eintrag in „Weitere“ öffnet genau dieses Studio; Lösen und Fenster schließen gibt es auch dort (Untermenü), Rechtsklick-Befehle wirken
+- T-0816 S2: der Hinweis „Viele Fenster sind offen“ wandert nie in „Weitere“ und verschwindet nicht
+- T-0816 S3: zehn Fenster bei 130 % – das aktive Fenster und die offenen Fenster bleiben sichtbar, zuerst wandern Angeheftete in „Weitere“ (Trendo und Windows)
+- T-0816 S4/S5: jedes Wort in der Leiste nur einmal („Texte“, „Einstellungen“), ganze Alltagswörter, Hinweis mit vollem Namen
+- T-0816 S6: keine Blau-Reste (Einstellungs-Seitenleiste, Startmenü-Profil) und einfarbige Symbole in Karte „Angeheftet“, Startmenü und Fenstertitel
+- T-0816 S7: Mac-Dock meldet sich beim erneuten Einhängen nicht mehrfach an (ein Größenwechsel = ein Einpassen)
+- T-0816 S8: fehlt eine Leiste, meldet die Prüfung das (je Stil) – sauber heißt nicht „nichts gefunden“
+- T-0816 S9: angeheftete Studios stehen in der Leiste (pinbar-*); die Prüfung schlägt an, wenn eines fehlt (Mutationswächter)
+- T-0816 S9: heller Modus und Hoher Kontrast – Leisten sauber, Schrift auf Gold lesbar (in der Quelle, ohne Netz)
+- T-0816b D5: Hülle, Startmenü und Einstellungen nutzen nur die sechs Schriftstufen (12/13/15/18/24/32), 11 nur in Leiste und Dock
+- T-0816b D7: Startmenü höchstens 760 px breit und vollständig über der Leiste
+- T-0816b D7: „Angeheftet“ steht als Raster oben, darunter „Alle“; Profil heißt in jedem Stil gleich und ohne Personennamen
+- T-0816b D7: „Anheften“ und „Auf den Desktop“ erscheinen erst beim Überfahren – und stehen im Kontextmenü (Umschalt+F10)
+- T-0816b2 M1: Startmenü ist voll deckend (Alpha 255, keine Deckkraft unter 1) – im dunklen und im hellen Thema
+- T-0816b2 M3/N4/N10: Hover-Knöpfe im Startmenü – unsichtbar nicht antippbar und ohne Platzbedarf, beim Überfahren da, beim Verlassen wieder weg
+- T-0816b2 M3: Nach „An Start anheften“ über das Kontextmenü bleibt der Tastaturfokus auf demselben Eintrag
+- T-0816b2 N4: Startmenü – Überschrift der Liste und Bereichsauswahl heißen nicht beide „Alle“; „Angeheftet“ ohne große Lücke zu den Kacheln
+- T-0816b2 N5: ohne eingetragenen Namen zeigt der Avatar das Konto-Symbol, nie ein erfundenes „T“
+- T-0816c D3: „Schlicht“ ist Standard – auch bei alten Einstellungen ohne Eintrag; Leiste und Desktop ohne Foto-Symbole, Linien-Symbol hell auf Graphit (≥ 3 : 1)
+- T-0816c2 K2: Sprungmarken stehen fest über dem Bildlaufbereich; nach dem Sprung liegt der Fokus auf der Abschnittsüberschrift (mit Namen für Bildschirmleser)
+- T-0821i 3D-Druck: Seite nur ansehen schreibt keine Einstellungen (auch nicht verzögert); eine echte Änderung des Spulenpreises wird entprellt gespeichert
+- T-0824a Karte, Figuren, Regeln: Kacheln malen, Figur und Start setzen, Größe ändern, Figur und Regel einstellen – und das Spiel verhält sich danach so
+- T-0825k Desktop-Programme: Fenster, die sich beim Aufgehen im Kreis öffnen, meldet die Prüfung
+- T-0825n Gegenprobe: Kopie, „Speichern unter“ und fremde Datei bekommen weiter eine neue Kennung
+- T-0825n: Claude ändert und speichert über die echte Brücke von einer anderen Seite aus: die Kennung bleibt
+- T-0825n: Nach dem Autospeichern einer Änderung ohne Anzeige bleibt die Kennung
+- T-0825n: Ohne Anzeige geändert, gespeichert und wieder geöffnet: die Kennung bleibt
+- T-0825n: Ohne Anzeige geändert, gespeichert, dann verschoben: die Kennung bleibt
 - V-19: jedes Symbol der Leiste am unteren Rand trägt ein Wort
 - Viele Studiofenster: das erste bleibt, Hinweis statt stillem Schließen
 - W0B-02/03 (UI): Rechtsklick-Menü öffnet Einstellungen; Hintergrund wählen, Farbe passend zum Hintergrund

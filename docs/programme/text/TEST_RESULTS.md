@@ -1,10 +1,10 @@
 # Trendo Text – Testergebnisse
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.132 (Stand fe56875)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 127 · Fehlgeschlagen 0 · Übersprungen 3 · nicht im Lauf 1
+Bestanden 143 · Fehlgeschlagen 0 · Übersprungen 6 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -126,10 +126,28 @@ Bestanden 127 · Fehlgeschlagen 0 · Übersprungen 3 · nicht im Lauf 1
 | T-0806 Gegenprüfung S1: Claude-Plan auf einen Rechtschreibvorschlag – wandert die Schreibmarke vor „Ausführen“ auf ein anderes Wort, wird nichts ersetzt (Eintrag gehört zu Wort und Stelle) | ✓ bestanden |
 | T-0806 N1: Rechtschreibvorschläge im Rechtsklick (nur das Wort an der Stelle) und „Zum Wörterbuch hinzufügen“ – derselbe Weg wie die Prüfleiste; Claude erreicht den Vorschlag als Eintrag | ✓ bestanden |
 | T-0806 N2: Code mit KI – derselbe Dateibaum-Rechtsklick: Umbenennen der offenen Datei, Neue Datei; Claude erreicht die Einträge und legt per Plan eine Datei an | ✓ bestanden |
-| T-0808 Plan-Weg: Claude plant „🗑“ bei Meine Exporte – auch im Modus „ohne Klicks“ erst die Plan-Karte mit „⚠ ändert Dateien: …“; vor „Ausführen“ bleibt die Datei, danach liegt sie im Papierkorb | nicht im Lauf |
-| T-0813 K1 S2 Plan-Weg: Schritt 1 setzt den alten Titel, Schritt 2 exportiert – direkt vor dem Klick wird neu geprüft: die bearbeitete Exportdatei wird nur nach „Ja, machen“ überschrieben | ✓ bestanden |
-| T-0813 K2 Plan-Weg: ändert sich das Exportziel, während die Karte offen ist (Titel umbenannt), fragt Trendo nach „Ja“ erneut und nennt die neue Datei – „Nein“ lässt beide byte-gleich | ✓ bestanden |
+| T-0808 Plan-Weg: Claude plant „🗑“ bei Meine Exporte – auch im Modus „ohne Klicks“ erst die Plan-Karte mit „⚠ ändert Dateien: …“; vor „Ausführen“ bleibt die Datei, danach liegt sie im Papierkorb | ✓ bestanden |
+| T-0813 K1 S2 Plan-Weg: Schritt 1 setzt den alten Titel, Schritt 2 exportiert – die bearbeitete Exportdatei bleibt byte-gleich, jeder Lauf legt ohne Karte die nächste Nummer an (T-0825d; das erneute Prüfen vor dem Klick deckt T0813Korrektur4_Ui.Plan_saveas_foreign_asks ab) | ✓ bestanden |
+| T-0813 K2 Plan-Weg: benennt die Person das Dokument vor „Ausführen“ um, landet der Export unter freiem Namen zum neuen Titel, beide vorhandenen Dateien bleiben byte-gleich, keine Karte (T-0825d; das erneute Fragen nach „Ja“ deckt T0813Korrektur4_Ui.Plan_saveas_foreign_asks ab) | ✓ bestanden |
 | T-0813 K4 S1 Editor (Profi), Plan-Weg: die Plan-Karte nennt „andere.txt wird ersetzt“; ändert die Person danach das Ziel auf eine andere vorhandene Datei, kommt vor dem Klick die Karte – „Nein“ lässt beide byte-gleich | ✓ bestanden |
+| T-0815 K1 E2E Verwerfen der angeschlossenen Programme (LinkSlot „ed-discard-…“, Editor; alle LinkSlots teilen denselben Kartenbau) und von Office-Text („office-discard-text-…“): Karte nennt Titel und Datei; Nein: byte-gleich; Ja: genau diese Datei weg | ✓ bestanden |
+| T-0819 M1/M5: Ergebnis im Hintergrund holt die 3D-Druck-Seite nicht nach vorn; großes Modell lädt im Hintergrund, die Seite bleibt bedienbar | ✓ bestanden |
+| T-0821i Befund 1: Plan-Weg – ein [[trendo:klick]] auf einen „nur für die Person“-Befehl läuft nie ohne Klick (ClaudePlanSafe) und wird auch nach „Ausführen“ abgelehnt | ✓ bestanden |
+| T-0821i Nachtrag 3: Plan eines anderen Programms – wechselt während des Plans die Seite, endet er; der Hauptschritt der neuen Seite wird nicht geklickt | ✓ bestanden |
+| T-0821i Nachtrag 4: Knopf in der Seite („Ordner einlesen …“ in Speicher aufräumen) – Claude öffnet die Ordnerwahl nicht | ✓ bestanden |
+| T-0821i Nachtrag 4: „Geräte lesen“ (nur für die Person) – Claude erreicht es weder über den ersten Schritt noch über einen Plan noch als KI-Schritt direkt; nichts gelesen | ✓ bestanden |
+| T-0824i KI-Sichten der sieben Studios: keine Namen und Texte aus eingelesenen Dateien; Figur bleibt über ihre Nummer ansprechbar; Rundgang gilt als private Seite | ✓ bestanden |
+| T-0825a STUDIO-ADDON-01 Auftrag: aus Name und Rasterweite wird ein Godot-Skript; falsche Angaben werden abgelehnt | ✓ bestanden |
+| T-0825a STUDIO-ADDON-01 ECHT Blender: Paket im eigenen Fenster mit eigenem Profil installiert, Boden, Treppe, Reihe und Nummern stimmen, boshafte Namen schaden nicht, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) | übersprungen |
+| T-0825a STUDIO-ADDON-01 ECHT Godot: Add-on im eigenen Editorfenster eingeschaltet, Raster, Reihe, Nummern und Zählen stimmen, eigener Code läuft (nur mit TRENDO_T0825A_ECHT) | übersprungen |
+| T-0825a STUDIO-ADDON-01 ECHT VS Code: VSIX in ein eigenes Profil installiert, Einfügen, Sortieren, Schreibweise und Zählen stimmen, eigener Code meldet die Zeile (nur mit TRENDO_T0825A_ECHT) | übersprungen |
+| T-0825a STUDIO-ADDON-01 Obsidian: jeder Befehl läuft in Node gegen die nachgebaute Schnittstelle, auch mit boshaften Namen und Texten; eigener Code meldet Befehl und Zeile | ✓ bestanden |
+| T-0825a STUDIO-ADDON-01 Pakete: Aufbau je Programm, gültiges JSON und XML, boshafte Namen bleiben Text (Python, JavaScript und TOML echt gelesen) | ✓ bestanden |
+| T-0825a STUDIO-ADDON-01 Regeln: jede Vorlage ist sauber; falsche Version, Kennung, Beschreibung, Taste, Zahl, Auswahl, Webseite und doppelte Taste werden gefunden; Passwort-Einstellung warnt; Wechsel des Programms behält Passendes | ✓ bestanden |
+| T-0825b Auftrag außerhalb des Studios: 3 m und 55 Zoll ergeben 17,5 mm hohe Großbuchstaben und 20 sp | ✓ bestanden |
+| T-0825b Auftrag außerhalb des Studios: Store-Checkliste mit geprüfter Kennung | ✓ bestanden |
+| T-0825b Bauen: neues Teil bringt seinen Wert mit, Umbenennen wirkt überall, Gebrauchtes lässt sich nicht löschen, Spalten und Zeilen bleiben stimmig | ✓ bestanden |
+| T-0825b KI-Knopf: genau ein Knopf mit einer Folge; unbekannte Folge, falsches Ziel und jede andere Änderung werden abgelehnt | ✓ bestanden |
 | Text F3: 1.-Liste, Enter und Tab rückt ein (a), Tab noch einmal (i.), Umschalt+Tab zurück; ⇤/⇥-Knöpfe; Rückgängig; Tab ohne Liste ändert nichts | ✓ bestanden |
 | Text F3: „Formatierung löschen“ – erst nur das Markierte, ohne Markierung der ganze Absatz (Absatzart, Ausrichtung zurück) | ✓ bestanden |
 | Unterlagen: nur Freigegebenes geht an Claude (als Datei im Projekt); passende Unterlagen werden vorgeschlagen – erst nach Ja | ✓ bestanden |

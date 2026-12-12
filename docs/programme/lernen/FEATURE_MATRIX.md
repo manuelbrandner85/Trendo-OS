@@ -1,6 +1,6 @@
 # Lernen mit Karteikarten – Funktionsmatrix
 
-Studio: Lernen mit Karteikarten (SPEC-06) · Bereich: Wissen & Lernen · Seite: `lernen` · Stand: 0.9.132 (Stand fe56875)
+Studio: Lernen mit Karteikarten (SPEC-06) · Bereich: Wissen & Lernen · Seite: `lernen` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/w6-katalog/SPEC-06.md`
 
@@ -24,6 +24,7 @@ Quelle: `docs/w6-katalog/SPEC-06.md`
 | F16 | Prüfungsplan | Vorhanden | gebaut |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude

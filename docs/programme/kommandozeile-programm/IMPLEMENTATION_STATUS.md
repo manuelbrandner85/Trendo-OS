@@ -1,6 +1,6 @@
 # Kommandozeilen-Programme – Umsetzungsstand
 
-Studio: Kommandozeilen-Programme (STUDIO-CLI-01) · Bereich: Entwickeln · Seite: `kommandozeile-programm` · Stand: 0.9.142 (Stand e5a2e2d)
+Studio: Kommandozeilen-Programme (STUDIO-CLI-01) · Bereich: Entwickeln · Seite: `kommandozeile-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 

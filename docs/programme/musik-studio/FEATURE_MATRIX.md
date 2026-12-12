@@ -1,6 +1,6 @@
 # Trendo Musik – Funktionsmatrix
 
-Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.132 (Stand fe56875)
+Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/STUDIO-MUSIK-01_KATALOG.md`
 
@@ -32,6 +32,7 @@ Quelle: `docs/spec/kataloge/STUDIO-MUSIK-01_KATALOG.md`
 | MU-24 | Claude als Produzent: Aufbau, Text-Rhythmus, Stil, Mastering-Ziel | Vorhanden | umgesetzt |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
@@ -56,8 +57,6 @@ Quelle: `docs/spec/kataloge/STUDIO-MUSIK-01_KATALOG.md`
 - Lied in meinem Geschmack
 - Nur beschreiben
 - Mit eigenem Songtext
-- ms-input-undo
-- ms-input-redo
 - + Audio
 - + Stimme
 - + Persona
@@ -92,3 +91,4 @@ Quelle: `docs/spec/kataloge/STUDIO-MUSIK-01_KATALOG.md`
 - Aufnahme 1 von 10
 - Stimme lernen
 - Cover erzeugen
+- Karaoke aus dem Original

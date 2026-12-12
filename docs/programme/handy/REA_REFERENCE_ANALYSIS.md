@@ -1,6 +1,6 @@
 # Handy verbinden – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Handy verbinden (X-08) · Bereich: System & Sicherheit · Seite: `handy` · Stand: 0.9.132 (Stand fe56875)
+Studio: Handy verbinden (X-08) · Bereich: System & Sicherheit · Seite: `handy` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Analyse: [Vorbild-Analyse Geräte und Handy: Smartphone-Link, KDE Connect, Windows Geräte-Manager, Raspberry Pi Connect (Clean-Room)](../../../docs/claude/vorbilder/geraete-phonelink-kdeconnect.md)
 

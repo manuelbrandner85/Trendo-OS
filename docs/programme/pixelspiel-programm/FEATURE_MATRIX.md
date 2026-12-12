@@ -1,6 +1,6 @@
 # Pixel-Spiele – Funktionsmatrix
 
-Studio: Pixel-Spiele (STUDIO-PIXELGAME-01) · Bereich: 3D & Spiele · Seite: `pixelspiel-programm` · Stand: 0.9.140 (Stand 921ab90)
+Studio: Pixel-Spiele (STUDIO-PIXELGAME-01) · Bereich: 3D & Spiele · Seite: `pixelspiel-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/STUDIO-PIXELGAME-01_KATALOG.md`
 
@@ -28,6 +28,8 @@ Quelle: `docs/spec/kataloge/STUDIO-PIXELGAME-01_KATALOG.md`
 - Regel löschen (Spiel)
 - Ist es schaffbar? (Spiel)
 - In Godot spielen (Spiel)
+- Bestenliste ein oder aus (Spiel)
+- Auf den Spiele-Server legen (Spiel)
 - Prüfung abbrechen (Spiel)
 - Neues Bild (Bild)
 - Neues großes Bild (Bild)

@@ -1,10 +1,11 @@
 # Geld – Funktionsmatrix
 
-Studio: Geld & Rechnungen (SPEC-11) · Bereich: Business & Geld · Seite: `finanzen` · Stand: 0.9.132 (Stand fe56875)
+Studio: Geld & Rechnungen (SPEC-11) · Bereich: Business & Geld · Seite: `finanzen` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
@@ -13,8 +14,6 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - Rechnung für Erika Muster schreiben
 - Sparplan für 5.000 €
 - Mehr
-- ↶ Rückgängig
-- ↷ Wiederholen
 - Übersicht
 - Buchungen
 - Rechnungen

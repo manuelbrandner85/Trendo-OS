@@ -1,6 +1,6 @@
 # Figuren & Animation – Funktionsmatrix
 
-Studio: Figuren & Animation (STUDIO-CHARACTER-01) · Bereich: 3D & Spiele · Seite: `figuren-programm` · Stand: 0.9.140 (Stand 921ab90)
+Studio: Figuren & Animation (STUDIO-CHARACTER-01) · Bereich: 3D & Spiele · Seite: `figuren-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/STUDIO-CHARACTER-01_KATALOG.md`
 

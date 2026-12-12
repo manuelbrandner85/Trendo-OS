@@ -1,10 +1,11 @@
 # KI-Rollen und Teams – Funktionsmatrix
 
-Studio: KI-Team einsetzen (CORE-03) · Bereich: KI & Automatik · Seite: `ki-rollen` · Stand: 0.9.132 (Stand fe56875)
+Studio: KI-Team einsetzen (CORE-03) · Bereich: KI & Automatik · Seite: `ki-rollen` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
@@ -34,8 +35,6 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - role-designer
 - Alle 12 Einträge zeigen
 - Rolle starten
-- agent-goal-undo
-- agent-goal-redo
 - Team: Text schreiben & prüfen
 - Team: Programm bauen & prüfen
 - Team: Projekt planen

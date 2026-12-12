@@ -1,6 +1,6 @@
 # Projekte – Funktionsmatrix
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `projects` · Stand: 0.9.132 (Stand fe56875)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `projects` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 
@@ -39,6 +39,7 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 | PR-02 | Ordnername aus dem Namen (Umlaute, Nummer bei belegtem Namen), nichts außerhalb des Projekts | Vorhanden | umgesetzt |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude

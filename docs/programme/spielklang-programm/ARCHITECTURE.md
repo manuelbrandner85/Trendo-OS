@@ -1,6 +1,6 @@
 # Spiel-Sound & Musik – Architektur
 
-Studio: Spiel-Sound & Musik (STUDIO-GAMEAUDIO-01) · Bereich: 3D & Spiele · Seite: `spielklang-programm` · Stand: 0.9.140 (Stand 921ab90)
+Studio: Spiel-Sound & Musik (STUDIO-GAMEAUDIO-01) · Bereich: 3D & Spiele · Seite: `spielklang-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

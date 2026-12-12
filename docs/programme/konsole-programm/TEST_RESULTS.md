@@ -1,10 +1,10 @@
 # Konsolenspiele portieren – Testergebnisse
 
-Studio: Konsolenspiele portieren (STUDIO-CONSOLE-01) · Bereich: 3D & Spiele · Seite: `konsole-programm` · Stand: 0.9.132 (Stand fe56875)
+Studio: Konsolenspiele portieren (STUDIO-CONSOLE-01) · Bereich: 3D & Spiele · Seite: `konsole-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 13 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -20,3 +20,4 @@ Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | Konsole T-0752: Freies Spiel – ohne PS2Recomp und CMake BLOCKIERT vor dem ersten Schritt, Start gesperrt, nichts wird aufgerufen | ✓ bestanden |
 | Konsole: Einrichten holt die feste Fassung, legt die Skills ins Projekt und meldet Fehler verständlich | ✓ bestanden |
 | Konsole: Ohne Besitz-Bestätigung bleiben die Schritte gesperrt; danach geht der richtige Auftrag an Claude | ✓ bestanden |
+| T-0815 E2E Spiele: „Ja, entfernen“ alter Trendo-Dateien in PS2Recomp – Karte nennt Ordner und Datei; Nein: PS2Recomp-Ordner byte-gleich; Ja: nur Trendos eigene Datei weg | ✓ bestanden |

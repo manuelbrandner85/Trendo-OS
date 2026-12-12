@@ -1,8 +1,8 @@
 # Dateien – Testplan
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `dateien` · Stand: 0.9.132 (Stand fe56875)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `dateien` · Stand: 0.9.142 (Stand 51ca3f0)
 
-15 Tests sprechen dieses Programm an.
+23 Tests sprechen dieses Programm an.
 
 - CORE-01: Dateisuche begrenzt Tiefe und Anzahl
 - CORE-01: Desktop im Windows-, Mac- und GNOME-Stil ohne verschwommene Glasfläche über dem Hintergrund
@@ -19,3 +19,11 @@ Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `
 - T-0754 Zweitprüfung 4: Gemischte Auswahl – Rückfrage nennt, was endgültig gelöscht wird und was in den Papierkorb geht
 - T-0808 Dateien (Windows, Mac, GNOME): Claude darf ausschneiden; Einfügen (auch über die Beschriftung „Einfügen“ im „⋯“/„☰“-Menü) und In den Papierkorb nur mit Ja; ohne Ja bleibt alles; eigene Klicks wie bisher
 - T-0808 Korrektur M1/S4: Menüeintrag ohne Namen fragt immer („keine feste Kennung“); Spiegel-Eintrag im Systemmenü (OsSpiegel) eines Plattenknopfs fragt wie der Knopf – ohne Ja passiert nichts
+- T-0815 Dateien: Rechtsklick „Einfügen“ (Fläche) und „Löschen“ am Eintrag sind für Claude nicht erreichbar – keine Karte, nichts geändert; der Knopf daneben (fb-paste) fragt mit Ziel
+- T-0815 E2E Dateien (Mac-Menü „⋯“): Rückgängig, Wiederholen und „bis hier (2 Schritte)“ – Karte nennt Schritte und Dateien; Nein: byte-gleich; Ja: genau diese Schritte
+- T-0815 E2E Dateien (Windows): Rückgängig und Wiederholen – Karte nennt den Schritt und alle betroffenen Dateien; Nein: byte-gleich; Ja: genau dieser Schritt
+- T-0815 E2E Dateien: „endgültig löschen?“ (Laufwerk ohne Papierkorb, nachgebildet) – Karte nennt die Datei und „ohne Papierkorb“; Nein: byte-gleich; Ja: genau diese Datei weg
+- T-0816c D10: Dateien – Befehle in Gruppen mit Trennern, Bearbeiten-Befehle als Linien-Symbole mit Hinweis und Namen, „Neu“ und „Ansicht“ mit Wort
+- T-0816c D10: Laufwerk heißt „Lokaler Datenträger (C:)“ – ohne Pfad und ohne Abschneiden, in der Seitenleiste und auf „Dieser PC“
+- T-0816c2 K5: in Dateien („Einfach“) und im Fensterkopf liegen zwischen Wort und nächstem Symbol mindestens 6 px; in Windows, Mac und GNOME zeigen die Fensterknöpfe nur das Symbol (mit Hinweis und Namen)
+- T-0816c2 K6: „Lokaler Datenträger (C:)“ steht in der Seitenleiste einzeilig wie im Windows-Explorer

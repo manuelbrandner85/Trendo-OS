@@ -1,6 +1,6 @@
 # Plugins & Add-ons bauen – Umsetzungsstand
 
-Studio: Plugins & Add-ons bauen (STUDIO-ADDON-01) · Bereich: Entwickeln · Seite: `addon-programm` · Stand: 0.9.142 (Stand e5a2e2d)
+Studio: Plugins & Add-ons bauen (STUDIO-ADDON-01) · Bereich: Entwickeln · Seite: `addon-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 

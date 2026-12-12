@@ -1,10 +1,10 @@
 # Kommandozeilen-Programme – Testergebnisse
 
-Studio: Kommandozeilen-Programme (STUDIO-CLI-01) · Bereich: Entwickeln · Seite: `kommandozeile-programm` · Stand: 0.9.142 (Stand e5a2e2d)
+Studio: Kommandozeilen-Programme (STUDIO-CLI-01) · Bereich: Entwickeln · Seite: `kommandozeile-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `a1.trx, a2.trx, a3.trx, eigene.trx, kern.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 16 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -21,3 +21,7 @@ Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0825a STUDIO-CLI-01 Menüleiste: Knopfleiste aus → Befehle, Angaben, Bausteine, Probe, Testfälle und alle Ansichten über das Menü; der goldene Hauptschritt ist der nächste Schritt | ✓ bestanden |
 | T-0825a Sicherheit: Eigen ist nur, was in Trendo neu entstand. Fremder Inhalt bleibt fremd nach Abkoppeln, Neuladen, Übernehmen, alter Version, Einfügen und Wiederholen; Rückgängig zum eigenen Stand gilt wieder; ein fremdes Dokument mit „help“ führt beim Öffnen nichts aus | ✓ bestanden |
 | T-0825a Sicherheit: Vorher, Nachher, Behalten, KI-Vorschau und Claudes Arbeitsdatei machen aus fremdem Inhalt kein eigenes Projekt | ✓ bestanden |
+| T-0825i Exporte zweimal: Die Person und Claude bekommen jedes Mal eine neue Datei, keine vorhandene ändert sich | ✓ bestanden |
+| T-0825k C1: Gewählte Zeile in Listen mit zwei Zeilen hat in jedem Stil für beide Zeilen mindestens 4,5:1, auch mit Fokus | ✓ bestanden |
+| T-0825k C2: Die Arbeitsfläche reicht bis zur Statuszeile unten im Fenster, in jeder Größe; die Seite selbst rollt nicht | ✓ bestanden |
+| T-0825k C4: Kein Platzhalter wiederholt die Beschriftung über dem Feld | ✓ bestanden |

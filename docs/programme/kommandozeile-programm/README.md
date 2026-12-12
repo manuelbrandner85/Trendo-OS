@@ -1,9 +1,9 @@
 # Kommandozeilen-Programme – Produktionspaket
 
-Studio: Kommandozeilen-Programme (STUDIO-CLI-01) · Bereich: Entwickeln · Seite: `kommandozeile-programm` · Stand: 0.9.142 (Stand e5a2e2d)
+Studio: Kommandozeilen-Programme (STUDIO-CLI-01) · Bereich: Entwickeln · Seite: `kommandozeile-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Arbeitsfläche: Befehlsbaum, Angaben, Bausteine, Probelauf mit Exitcode, Testfälle und Code in drei Sprachen (wie Click, Typer, clap)  
-Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0825a/logs/ergebnis.txt; Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0825a/logs/ergebnis.txt; Lauf: 16 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 
 ## Inhalt

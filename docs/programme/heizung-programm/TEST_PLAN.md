@@ -1,8 +1,8 @@
 # Heizung & Energie – Testplan
 
-Studio: Heizung & Energie (STUDIO-HEATING-01) · Bereich: Technik & Fachgebiete · Seite: `heizung-programm` · Stand: 0.9.140 (Stand 96e590f)
+Studio: Heizung & Energie (STUDIO-HEATING-01) · Bereich: Technik & Fachgebiete · Seite: `heizung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-17 Tests sprechen dieses Programm an.
+22 Tests sprechen dieses Programm an.
 
 - T-0823a Claude-Weg: Claude klickt „Ja, ausführen“ über die echte Brücke – Karte nennt die Wirkung, weder „Nein“ noch „Ja“ schaltet ein Gerät; „Geräte lesen“ lehnt die Brücke ab
 - T-0823a ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0823A_ECHT
@@ -21,3 +21,8 @@ Studio: Heizung & Energie (STUDIO-HEATING-01) · Bereich: Technik & Fachgebiete 
 - T-0823a Netzplan: Router und Switch setzen → im Plan mit der Maus verbinden und verschieben → doppelte Adresse wird gemeldet → Import CSV → PDF, SVG, CSV
 - T-0823a Rechte: Kinderprofil liest und schaltet nichts im Haus (Protokoll „rbac.denied“); Heizung und Netzplan sind reine Planung ohne Systemschritt
 - T-0823a STUDIO-HEATING-01 Adapter: Raum überschlagen – Lüften von Hand 20 m² × 2,5 m × 0,5 × 0,34 × 32 K = 272 W; Quellen und Überschlag-Hinweis stehen in der Datei; -60 °C wird abgelehnt
+- T-0823i Terminbuchung: Claude sieht die Tage mit Namen und kann einen anderen Tag wählen
+- T-0823i: Auch mit Zustimmung liest und füllt Claude keine Zugangsdaten – Token der Heimautomation, WLAN-Passwort des Mikrocontrollers
+- T-0823i: Heimautomation, Heizung, Netzplan und Mikrocontroller sind private Seiten – ohne Zustimmung gibt die Claude-Brücke weder Adressen noch Gerätenamen heraus
+- T-0823i: alle sieben Technik-Studios sind Hüllen-Programme (also in T-0822 „alle Hüllen-Programme“ enthalten); ab Werk ist kein Befehl der Knopfleiste sichtbar, jeder steht im Menü
+- T-0824i Gradtage: Vorhandene Jahre stehen mit altem und neuem Wert da; „Behalten“ ändert nichts, „Ersetzen“ ist ein Rückgängig-Schritt; die KI darf nicht antworten

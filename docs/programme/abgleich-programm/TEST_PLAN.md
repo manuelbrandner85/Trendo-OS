@@ -1,8 +1,8 @@
 # Dateien synchronisieren – Testplan
 
-Studio: Dateien synchronisieren (STUDIO-FILESYNC-01) · Bereich: System & Sicherheit · Seite: `abgleich-programm` · Stand: 0.9.139
+Studio: Dateien synchronisieren (STUDIO-FILESYNC-01) · Bereich: System & Sicherheit · Seite: `abgleich-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-8 Tests sprechen dieses Programm an.
+18 Tests sprechen dieses Programm an.
 
 - T-0821c (STUDIO-FILESYNC-01, STUDIO-BACKUP-01) ECHT: lokale KI (Ollama) – Filter vorschlagen und Sicherungsauftrag anlegen in den offenen Dokumenten (nur mit TRENDO_T0821C_ECHT)
 - T-0821c E2E Claude Abgleich: „Ja, synchronisieren“ (fs-run-yes) – Karte nennt Wirkung und Ordnerpaar; Nein: beide Ordner byte-gleich; auch nach Ja auf der Karte lehnt der Knopf während des KI-Schritts ab (ki.denied); die Person selbst führt genau den Plan aus
@@ -12,3 +12,13 @@ Studio: Dateien synchronisieren (STUDIO-FILESYNC-01) · Bereich: System & Sicher
 - T-0821c STUDIO-FILESYNC-01 Abgleich Rechte: Kinderprofil darf vergleichen und den Plan sehen, „Ja, synchronisieren“ ist gesperrt; der Aufruf wird vom Rechte-Kern abgelehnt (rbac.denied), keine Datei ändert sich
 - T-0821c STUDIO-FILESYNC-01 Adapter: Abgleich-Profil (JSON) außerhalb des Studios – ohne Ordner, prüft Art und Muster, lässt sich im Studio wieder einlesen; gleicht nichts ab
 - T-0821c STUDIO-FILESYNC-01 Fremdformat: Vorschau und Protokoll als CSV – ein fremder strenger Parser (TextFieldParser) liest gleich viele Spalten je Zeile, Semikolon und Anführungszeichen im Namen bleiben erhalten, Formeln entschärft
+- T-0821k K4: Abgleich – „1 Stunde ignorieren“ bleibt beim Ordnerwählen aus (NTFS) und geht nur an, wenn eine Seite FAT/exFAT ist
+- T-0821k K8 Dateien synchronisieren: Knopfleiste aus → Menü „Vergleichen“ zeigt die Vorschau und ändert nichts
+- T-0821k W2: Abgleich – ein Ordner links ist nicht lesbar: kein Löschvorschlag rechts, sichtbarer Hinweis „nicht lesbar – übersprungen“, Ausführen lässt rechts alles stehen
+- T-0821k W3: Speicher, Fernzugriff, Abgleich und Datensicherung – die KI-Sicht enthält keinen echten Benutzerordner (auch nicht über die Claude-Brücke); die Seiten sind sensibel wie Autostart und Protokolle
+- T-0821k2 (4): Abgleich in „Einfach“ – Aktions-Knopf zeigt „nichts tun“ ohne Restzeichen, die Spalte „Warum“ bricht um statt abzuschneiden
+- T-0825d 2 (UI, Claude): verschobene Datei steht im Plan als „von … nach …“; nach dem Ja nur verschoben; „Verschieben zurücknehmen“ (fs-um-yes): Karte nennt die Wirkung, Nein und KI-Ja ändern nichts, die Person selbst bringt die Datei an den alten Ort
+- T-0825d 4: lange Meldung nutzt den freien Platz des Programmkopfs – neben den Menüs, wenn die Dokumentzeile voll ist; nichts ragt hinaus, der Kopf wird nicht höher; voller Text beim Zeigen und per Tabulator, Esc schließt
+- T-0825i 7: Lange Meldung im Windows-, Mac- und GNOME-Stil: neben den Menüs, in der Statusleiste oder in der Kopfleiste; nichts überdeckt sich, nichts wird höher
+- T-0825k B14/B12 Abgleich: „Verschieben zurücknehmen“ läuft im Hintergrund; nach Abbrechen bleibt der Rest zurücknehmbar; die Meldung warnt vor dem nächsten Abgleich
+- T-0825k B6: Im kleinen Fenster mit Knopfleiste ist die Meldung ganz zu lesen, kein Menü weicht, nichts überdeckt sich

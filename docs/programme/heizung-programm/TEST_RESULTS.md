@@ -1,10 +1,10 @@
 # Heizung & Energie – Testergebnisse
 
-Studio: Heizung & Energie (STUDIO-HEATING-01) · Bereich: Technik & Fachgebiete · Seite: `heizung-programm` · Stand: 0.9.140 (Stand 96e590f)
+Studio: Heizung & Energie (STUDIO-HEATING-01) · Bereich: Technik & Fachgebiete · Seite: `heizung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `app1.trx, app2.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 16 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 21 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -25,3 +25,8 @@ Bestanden 16 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0823a Netzplan: Router und Switch setzen → im Plan mit der Maus verbinden und verschieben → doppelte Adresse wird gemeldet → Import CSV → PDF, SVG, CSV | ✓ bestanden |
 | T-0823a Rechte: Kinderprofil liest und schaltet nichts im Haus (Protokoll „rbac.denied“); Heizung und Netzplan sind reine Planung ohne Systemschritt | ✓ bestanden |
 | T-0823a STUDIO-HEATING-01 Adapter: Raum überschlagen – Lüften von Hand 20 m² × 2,5 m × 0,5 × 0,34 × 32 K = 272 W; Quellen und Überschlag-Hinweis stehen in der Datei; -60 °C wird abgelehnt | ✓ bestanden |
+| T-0823i Terminbuchung: Claude sieht die Tage mit Namen und kann einen anderen Tag wählen | ✓ bestanden |
+| T-0823i: Auch mit Zustimmung liest und füllt Claude keine Zugangsdaten – Token der Heimautomation, WLAN-Passwort des Mikrocontrollers | ✓ bestanden |
+| T-0823i: Heimautomation, Heizung, Netzplan und Mikrocontroller sind private Seiten – ohne Zustimmung gibt die Claude-Brücke weder Adressen noch Gerätenamen heraus | ✓ bestanden |
+| T-0823i: alle sieben Technik-Studios sind Hüllen-Programme (also in T-0822 „alle Hüllen-Programme“ enthalten); ab Werk ist kein Befehl der Knopfleiste sichtbar, jeder steht im Menü | ✓ bestanden |
+| T-0824i Gradtage: Vorhandene Jahre stehen mit altem und neuem Wert da; „Behalten“ ändert nichts, „Ersetzen“ ist ein Rückgängig-Schritt; die KI darf nicht antworten | ✓ bestanden |

@@ -1,8 +1,8 @@
 # Belege & Spesen – Testplan
 
-Studio: Belege & Spesen (STUDIO-EXPENSE-01) · Bereich: Business & Geld · Seite: `spesen-programm` · Stand: 0.9.138
+Studio: Belege & Spesen (STUDIO-EXPENSE-01) · Bereich: Business & Geld · Seite: `spesen-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-16 Tests sprechen dieses Programm an.
+17 Tests sprechen dieses Programm an.
 
 - T-0820a ECHT: lokale KI (Ollama) in allen drei Studios – Mahntext, Beleg zuordnen, Variante anlegen; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0820A_ECHT)
 - T-0820a KiCheck: Mahnungen erlauben der KI nur den Text, Spesen nur Kategorie/Satz/Händler, Preise nur neue Varianten – Fremdänderungen werden abgelehnt
@@ -20,3 +20,4 @@ Studio: Belege & Spesen (STUDIO-EXPENSE-01) · Bereich: Business & Geld · Seite
 - T-0820k K5 (UI): Datei mit unpassenden Daten wird nicht still leer geöffnet und nicht überschrieben – Karte bietet eine Sicherungskopie an
 - T-0820k W4/W5 Spesen (UI): „mit Übernachtung“ abwählen ergibt 14 €; DATEV ohne Berater/Mandant gesperrt, danach privat Ausgelegtes gegen 1755
 - T-0820k W7 Katalog: Mahnungen, Belege & Spesen, Preise, Social, Produktfotos und Terminbuchung melden eine benannte Arbeitsfläche
+- T-0822: ohne Knopfleiste – Hauptschritt in der Kopfzeile löst denselben Befehl aus wie der Menüeintrag, „Jetzt einrichten“ steht als Hinweiszeile und im Menü, Verlauf und Projektdaten öffnen aus dem Menü, Claude darf die Befehle weiter bedienen

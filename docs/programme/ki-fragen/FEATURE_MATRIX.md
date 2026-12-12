@@ -1,6 +1,6 @@
 # KI fragen – Funktionsmatrix
 
-Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `ki-fragen` · Stand: 0.9.132 (Stand fe56875)
+Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `ki-fragen` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -42,7 +42,5 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - Plane mir ein Abendessen für 4 Personen
 - Fasse die Vorteile von Open Source in 3 Punkten zusammen
 - Senden
-- 📎 Datei anhängen
+- ask-attach
 - Neues Gespräch
-- ask-undo
-- ask-redo

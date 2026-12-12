@@ -1,10 +1,10 @@
 # Trendo 3D-Druck – Testergebnisse
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.132 (Stand fe56875)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 32 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 52 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -40,3 +40,23 @@ Bestanden 32 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | N24: Drucker eintragen (Zugangscode geschützt), mit nachgebautem Drucker verbinden, Status sehen; Druck nur nach Bestätigung | ✓ bestanden |
 | T-0776 echt: CAD-DXF (CORE-05) – fremde DXF in Trendo bearbeitet und als DXF geschrieben; FreeCAD 1.1 liest Ebenen, Linien, Kreise, Bogen und Polylinie mit den Trendo-Maßen | ✓ bestanden |
 | T-0776 echt: CAD-STEP (CORE-05) – FreeCAD 1.1 liest Trendos STEP als gültigen geschlossenen Körper: Volumen 6000 mm³ bzw. Winkel, Umriss und Name stimmen | ✓ bestanden |
+| T-0819 B: Kalibrierung – erst Rückfrage, dann dokumentierter Befehl „calibration“ mit Bitmaske; Testdruck auf die Platte; Maßwürfel-Ergebnis als Notiz | ✓ bestanden |
+| T-0819 H1: Stützen umschalten baut neu auf, der Tastaturfokus bleibt auf dem Schalter; Größen-Regler und Spulenpreis entprellt | ✓ bestanden |
+| T-0819 L1: Schließen beendet Verbindung, Download-Beobachter und speichert offene Einstellungen | ✓ bestanden |
+| T-0819 L2: Zertifikat zurücksetzen erst nach Ja/Nein-Rückfrage | ✓ bestanden |
+| T-0819 M1/M5: Ergebnis im Hintergrund holt die 3D-Druck-Seite nicht nach vorn; großes Modell lädt im Hintergrund, die Seite bleibt bedienbar | ✓ bestanden |
+| T-0819 M3: Abbrechen ohne Bestätigung des Druckers trägt nicht „abgebrochen“ ein | ✓ bestanden |
+| T-0819 M4: Nach den schnellen Versuchen versucht Trendo im Hintergrund weiter und verbindet wieder, sobald der Drucker zurück ist | ✓ bestanden |
+| T-0819 P10: Download aus dem eingebauten Browser – Übernahme nur mit Lizenz, landet mit Lizenz in der Bibliothek und auf der Platte; Thingiverse ohne Schlüssel sagt, was fehlt | ✓ bestanden |
+| T-0819 P1: 20 Statusmeldungen und 5 Kamerabilder bauen die Seite nicht neu – Eingabe bleibt, 3D-Ansicht bleibt dieselbe, Werte laufen mit | ✓ bestanden |
+| T-0819 P2: Freigabe von Bambu Studio erscheint im 3D-Druck-Studio (nicht auf „Projekte von GitHub“); ohne Programm klarer Hinweis | ✓ bestanden |
+| T-0819 P3: Abbruch wird erkannt, „getrennt“ angezeigt und automatisch neu verbunden; ohne Drucker bleibt „getrennt“ mit Hinweis | ✓ bestanden |
+| T-0819 P3: Befehl mit Rückmeldung – übernommen, wenn der Drucker den neuen Zustand meldet, sonst Hinweis auf den Entwicklermodus; ams_mapping beim Druckstart | ✓ bestanden |
+| T-0819 P3: Drucker nicht mehr erreichbar – nach den Versuchen steht „Getrennt“ und ein klarer Hinweis, Befehle werden nicht still verschluckt | ✓ bestanden |
+| T-0819 P3: Zertifikat zurücksetzen löscht den gemerkten Fingerabdruck, Entfernen räumt Zertifikat, Code und drucker.json auf; neue IP per Suche übernommen; Firewall-Hinweis, wenn nichts gefunden wird | ✓ bestanden |
+| T-0819 P4: Verbindung prüfen – geschlossener Port: Netz ok, Port 8883 klappt nicht mit Hinweis, Rest übersprungen; im Testmodus kein Heimnetz | ✓ bestanden |
+| T-0819 P5: Einfach zeigt höchstens 5 Regler und „Drucken“, Profi alles; Stufe bleibt gespeichert; Assistent mit Warnung „Bambu Handy geht dann nicht mehr“ | ✓ bestanden |
+| T-0819 P7: Fertig-Meldung schließt den Verlauf ab und schickt eine Windows-Meldung; Verlauf bleibt nach Neustart erhalten | ✓ bestanden |
+| T-0819 Sicherheit 1: neue Adresse automatisch nur mit gemerktem Fingerabdruck und gleichem Zertifikat – sonst nur Angebot; abgelehnte Adressen bleiben draußen | ✓ bestanden |
+| T-0819 Sicherheit 3: Adresse aus der Suche erst nach TLS-Probe mit gemerktem Fingerabdruck; FFmpeg nur an geprüfter Adresse; kein Zertifikat-Reset für Such-Adressen | ✓ bestanden |
+| T-0821i 3D-Druck: Seite nur ansehen schreibt keine Einstellungen (auch nicht verzögert); eine echte Änderung des Spulenpreises wird entprellt gespeichert | ✓ bestanden |

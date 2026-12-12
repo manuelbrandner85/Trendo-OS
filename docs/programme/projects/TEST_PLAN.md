@@ -1,8 +1,8 @@
 # Projekte – Testplan
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `projects` · Stand: 0.9.132 (Stand fe56875)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `projects` · Stand: 0.9.142 (Stand 51ca3f0)
 
-19 Tests sprechen dieses Programm an.
+28 Tests sprechen dieses Programm an.
 
 - 3D: OBJ, STL und GLB speichern, Datei öffnen, Projekt wieder öffnen
 - CORE-01: Dateisuche begrenzt Tiefe und Anzahl
@@ -23,3 +23,12 @@ Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `
 - Studio-Seiten: Überschrift ist der Name aus dem Studio-Katalog
 - T-0726 A7: Projekt-Notiz – Getipptes ist nach der Tipp-Pause gespeichert, ohne das Feld zu verlassen (Fenster zu → Notiz da)
 - T-0766 (UI): Werkstatt → bauen → ZIP → installieren (leerer Datenordner) → Rechte im eigenen Schritt → Knopf im Studio „Projekte“ → Tabelle im Projekt → Rückgängig → Rechte entziehen
+- T-0816 (KANN): Mac-Titelleiste – Titel passt zum Inhalt („Projekte“), „Zurück“ ohne vorige Seite ohne grauen Kasten und lesbar
+- T-0816c D12 Mac: „Zurück“ in der Titelzeile als schlichtes Symbol ohne Fläche – auch in „Einfach“ ohne angehängtes Wort, Name „Zurück“
+- T-0816c D12 Windows: Start-Logo 24 px, Aufgabenansicht, Chevron im Infobereich, „Desktop anzeigen“ ganz rechts mit echter Funktion
+- T-0816c2 E1: GNOME-Uhrmenü ohne Mitteilungen zeigt „Keine Mitteilungen“ – kein „Erstes Projekt anlegen“ im Mitteilungsbereich
+- T-0824k 4: fertige Berechnungen holen die Person nicht auf ihre Seite zurück
+- T-0824k 5: Seite verlassen beendet die Aufnahme und legt sie ins Dokument, in dem sie begann; die Höchstdauer beendet sie von selbst; Schließen schaltet das Mikrofon aus
+- T-0824k 6: „Anhören“ endet beim Verlassen der Seite
+- T-0824m 1: Beim Verlassen der Seite ist das Mikrofon sofort aus und die Aufnahme liegt im Dokument, auch nach „Ton aus“, nach dem Schließen eines anderen Dokuments und nach einem Probelauf
+- T-0824m 2: Wechselt die Person bei offener Karte das Dokument oder die Seite, führt Claude nichts aus; angefangener Text der Person bleibt

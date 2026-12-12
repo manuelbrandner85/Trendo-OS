@@ -1,10 +1,10 @@
 # Videoschnitt – Testergebnisse
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `schnitt` · Stand: 0.9.132 (Stand fe56875)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `schnitt` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 50 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 2
+Bestanden 52 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -34,11 +34,11 @@ Bestanden 50 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 2
 | T-0808 Korrektur H1: MCP-Werkzeug „exportieren“ überschreibt keine vorhandene Datei – zweiter Export bekommt „name (2)“ | ✓ bestanden |
 | T-0808 Korrektur M1/S4: Menüeintrag ohne Namen fragt immer („keine feste Kennung“); Spiegel-Eintrag im Systemmenü (OsSpiegel) eines Plattenknopfs fragt wie der Knopf – ohne Ja passiert nichts | ✓ bestanden |
 | T-0808 Korrektur M2: Alltag › Dateien „Viele Dateien umbenennen“ – Claude nur mit Ja; ohne Ja bleiben die Namen; eigener Klick auf „Rückgängig“ wie bisher | ✓ bestanden |
-| T-0808 Plan-Weg: Claude plant „🗑“ bei Meine Exporte – auch im Modus „ohne Klicks“ erst die Plan-Karte mit „⚠ ändert Dateien: …“; vor „Ausführen“ bleibt die Datei, danach liegt sie im Papierkorb | nicht im Lauf |
+| T-0808 Plan-Weg: Claude plant „🗑“ bei Meine Exporte – auch im Modus „ohne Klicks“ erst die Plan-Karte mit „⚠ ändert Dateien: …“; vor „Ausführen“ bleibt die Datei, danach liegt sie im Papierkorb | ✓ bestanden |
 | T-0808 Punkt 5: Zustimmungskarte im Claude-Bereich sagt in Alltagswörtern, was auf der Platte passiert („Claude möchte … – erlauben?“), Ja/Nein wie bisher | ✓ bestanden |
 | T-0808 Runde 2 (H1): Menüeintrag ohne Namen – allgemeiner Kartentext ohne „Das ändert Dateien auf deinem PC.“, Nein lässt alles stehen | ✓ bestanden |
 | T-0808 Runde 2 (H1): Trendo Musik „⋯“ – Untereinträge von Playlist/Album/Arbeitsbereich haben feste Namen (ms-menu-<n>-<menü>-<id>), kein unbenannter Eintrag | ✓ bestanden |
-| T-0808 Videoschnitt: „🗑“ bei Meine Exporte – Claude über die Brücke nur mit Ja („Claude möchte ein exportiertes Video in den Papierkorb legen – erlauben?“); ohne Ja bleibt die Datei; der eigene Klick löscht ohne Rückfrage | nicht im Lauf |
+| T-0808 Videoschnitt: „🗑“ bei Meine Exporte – Claude über die Brücke nur mit Ja („Claude möchte ein exportiertes Video in den Papierkorb legen – erlauben?“); ohne Ja bleibt die Datei; der eigene Klick löscht ohne Rückfrage | ✓ bestanden |
 | V2: Einblendungen erscheinen auf der Zeitleiste und lassen sich auf eine zweite Bildspur ziehen | ✓ bestanden |
 | V2: Tonspur hinzufügen, Musik mit der Maus auf die neue Spur ziehen, Stumm-Knopf greift, Rückgängig holt sie zurück | ✓ bestanden |
 | V3: Pfeiltaste springt um genau ein Bild der Projekt-Bildrate, Anzeige zeigt den Zeitcode, Klick im Lineal rastet ein | ✓ bestanden |

@@ -1,6 +1,6 @@
 # Netzwerk planen – Arbeitsabläufe
 
-Studio: Netzwerk planen (STUDIO-NETPLAN-01) · Bereich: Technik & Fachgebiete · Seite: `netzplan-programm` · Stand: 0.9.140 (Stand 96e590f)
+Studio: Netzwerk planen (STUDIO-NETPLAN-01) · Bereich: Technik & Fachgebiete · Seite: `netzplan-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Die Abläufe unten sind die Oberflächentests, die das Programm über den echten Eingabeweg bedienen (Klicks, Tastatur).
 

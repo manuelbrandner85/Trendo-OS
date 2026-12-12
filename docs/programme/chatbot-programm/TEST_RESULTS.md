@@ -1,10 +1,10 @@
 # Chatbots bauen – Testergebnisse
 
-Studio: Chatbots bauen (STUDIO-CHATBOT-01) · Bereich: Entwickeln · Seite: `chatbot-programm` · Stand: 0.9.142 (Stand f817b6a)
+Studio: Chatbots bauen (STUDIO-CHATBOT-01) · Bereich: Entwickeln · Seite: `chatbot-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `app.trx, kern.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 6 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 10 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -15,3 +15,7 @@ Bestanden 6 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0825c Chatbot: Testgespräch, offene Frage, Testfall, Wissen einlesen; alle Exporte entstehen | ✓ bestanden |
 | T-0825c Chatbot: Über die Menüleiste anlegen, verbinden und bearbeiten; die Tastatur bedient den Plan; falsche Eingaben ändern nichts | ✓ bestanden |
 | T-0825c ECHT: lokale KI in „Chatbots bauen“ | übersprungen |
+| T-0825i Exporte zweimal: Die Person und Claude bekommen jedes Mal eine neue Datei, keine vorhandene ändert sich | ✓ bestanden |
+| T-0825k C2: Die Arbeitsfläche reicht bis zur Statuszeile unten im Fenster, in jeder Größe; die Seite selbst rollt nicht | ✓ bestanden |
+| T-0825k C3: Beim Öffnen ist der ganze Plan zu sehen | ✓ bestanden |
+| T-0825k C4: Kein Platzhalter wiederholt die Beschriftung über dem Feld | ✓ bestanden |

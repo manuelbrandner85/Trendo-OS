@@ -1,10 +1,10 @@
 # Briefe schreiben – Testergebnisse
 
-Studio: Briefe schreiben (STUDIO-LETTER-01) · Bereich: Arbeiten & Büro · Seite: `brief` · Stand: 0.9.132 (Stand fe56875)
+Studio: Briefe schreiben (STUDIO-LETTER-01) · Bereich: Arbeiten & Büro · Seite: `brief` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 46 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 53 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -52,6 +52,13 @@ Bestanden 46 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0806 N2: Kein Ausbruch über eine Junction im Projekt – Neue Datei darin wird abgewiesen, außerhalb entsteht nichts | ✓ bestanden |
 | T-0806 N2: Löschen nie still endgültig – ohne Papierkorb fragt Trendo („Ja, endgültig löschen“), Abbrechen lässt alles stehen | ✓ bestanden |
 | T-0806 Punkt 3: Rechtsklick-Menüs im Systemstil – Windows (Ecken 8, „Löschen“, „Im Explorer zeigen“, Strg+C), Mac (Ecken 6, „In den Papierkorb legen“, „Im Finder zeigen“, ⌘C), GNOME (Ecken 12, „In den Papierkorb verschieben“, „Im Dateimanager zeigen“); Hintergrund bleibt dunkel, kein Blau | ✓ bestanden |
+| T-0815 K1 E2E Verwerfen im Brief-Assistenten („letter-discard-…“): Karte nennt den Brief und die Sicherungsdatei; Nein: Sicherung byte-gleich; Ja: genau diese Datei weg | ✓ bestanden |
+| T-0816b D6: Der Seitenname steht nur einmal (Titelleiste des aktiven Fensters) – nicht noch einmal im Inhalt (Medien, Einstellungen, Briefe, 3D) | ✓ bestanden |
+| T-0816b3 L1: KI-Felder ohne waagerechte Rollleiste (keine graue Linie durch den Platzhalter); Platzhalter passt ins Feld – als Seite und als verkleinertes Fenster | ✓ bestanden |
+| T-0816b3 L2: 3D-Studio – „KI ▾“ steht in der seiteneigenen KI-Zeile neben dem Feld, keine eigene fast leere Zeile; Claude und Programme bleiben im Menü | ✓ bestanden |
+| T-0816c D12 Mac: „Zurück“ in der Titelzeile als schlichtes Symbol ohne Fläche – auch in „Einfach“ ohne angehängtes Wort, Name „Zurück“ | ✓ bestanden |
+| T-0816c D12 Windows: Start-Logo 24 px, Aufgabenansicht, Chevron im Infobereich, „Desktop anzeigen“ ganz rechts mit echter Funktion | ✓ bestanden |
+| T-0822b: Menüeinträge aus der Knopfleiste wirken – Tabelle „Einfügen ▸ Zeile“, Editor „Format ▸ Zeilenumbruch“, Code „Neue Datei …“ im Klappfeld, Brief „Exportieren …“; Umschalter holt die Leiste zurück; Mac/GNOME behalten sie | ✓ bestanden |
 | Wie GNOME: schwarze Leiste mit Aktivitäten und Uhr in der Mitte, Übersicht mit Suche und Dash, nur Schließen-Knopf im Fenster, Dateien mit „Andere Orte“ | ✓ bestanden |
 | Wie Windows 11: Taskleiste mit Start/Suche/Uhr, Startmenü mit Angeheftet und Suche (Trendo KI), Widgets mit allen Trendo-Karten, eckige Fensterknöpfe, Datei-Explorer mit „Dieser PC“ | ✓ bestanden |
 | Wie macOS: Menüleiste mit Menüs und Uhr, Dock mit Launchpad und Papierkorb, Spotlight, Ampel-Knöpfe, ⌘W schließt, Finder mit Seitenleiste und Symbolansicht | ✓ bestanden |

@@ -1,6 +1,6 @@
 # Trendo PDF – Funktionsmatrix
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `pdf` · Stand: 0.9.132 (Stand fe56875)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `pdf` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/SYS-10_KATALOG.md`
 
@@ -33,6 +33,7 @@ Quelle: `docs/spec/kataloge/SYS-10_KATALOG.md`
 | SYS-10-P25 | Barrierefreie PDF-Hinweise | Vorhanden | umgesetzt, Box getestet |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude

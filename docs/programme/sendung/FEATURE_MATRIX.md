@@ -1,6 +1,6 @@
 # Live streamen – Funktionsmatrix
 
-Studio: Live streamen (SPEC-15) · Bereich: Kreativ & Medien · Seite: `sendung` · Stand: 0.9.132 (Stand fe56875)
+Studio: Live streamen (SPEC-15) · Bereich: Kreativ & Medien · Seite: `sendung` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/w6-katalog/SPEC-15.md`
 
@@ -28,6 +28,7 @@ Quelle: `docs/w6-katalog/SPEC-15.md`
 | F20 | Timecode | Vorhanden | gebaut |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
@@ -38,8 +39,6 @@ Quelle: `docs/w6-katalog/SPEC-15.md`
 - Ablauf
 - On-Air-Uhr
 - Studio
-- bc-undo
-- bc-redo
 - Beginn = jetzt
 - Stopp
 - Studio öffnen – Szenen, Tonmischer, Probelauf

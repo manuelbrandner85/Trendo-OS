@@ -1,6 +1,6 @@
 # Medien bearbeiten – Funktionsmatrix
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `kreativ-medien` · Stand: 0.9.132 (Stand fe56875)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `kreativ-medien` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/CORE-08_KATALOG.md`
 
@@ -48,6 +48,7 @@ Quelle: `docs/spec/kataloge/CORE-08_KATALOG.md`
 | ME-02 | Video Ausschnitt, Clips aneinanderhängen, Vorschaubilder | Vorhanden | umgesetzt |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
@@ -67,8 +68,6 @@ Quelle: `docs/spec/kataloge/CORE-08_KATALOG.md`
 - 🖼  Beispielbild.png
 - Aneinanderhängen
 - Liste leeren
-- media-undo
-- media-redo
 - Stapel starten
 - Dateien wählen …
 - Ausgabeordner …

@@ -1,6 +1,6 @@
 # Pflegen – Funktionsmatrix
 
-Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `prog-pflege` · Stand: 0.9.132 (Stand fe56875)
+Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `prog-pflege` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/SYS-11_KATALOG.md`
 
@@ -33,6 +33,7 @@ Quelle: `docs/spec/kataloge/SYS-11_KATALOG.md`
 | SYS-11-P25 | Selbsttest | Vorhanden | umgesetzt, Box getestet |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude

@@ -1,8 +1,8 @@
 # Drucker & Scanner – Testplan
 
-Studio: Drucker & Scanner (STUDIO-PRINTSCAN-01) · Bereich: System & Sicherheit · Seite: `druckscan-programm` · Stand: 0.9.139 (Stand 957c0ea)
+Studio: Drucker & Scanner (STUDIO-PRINTSCAN-01) · Bereich: System & Sicherheit · Seite: `druckscan-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-13 Tests sprechen dieses Programm an.
+14 Tests sprechen dieses Programm an.
 
 - T-0821b Bluetooth: erster Schritt liest Geräte → suchen → Lautsprecher koppeln: Vorschau ändert nichts, „Nein“ ruft nichts auf, „Ja“ koppelt (Ersatz) → Fehlersuche → CSV/JSON → Import aus Windows-CSV
 - T-0821b Claude-Weg Ende zu Ende: Claude klickt „Ja, ausführen“ und die Importe über die echte Brücke – Karte nennt die Wirkung, „Nein“ lässt alles gleich, auch nach „Ja“ wird nichts gekoppelt, gedruckt, verbunden oder importiert
@@ -17,3 +17,4 @@ Studio: Drucker & Scanner (STUDIO-PRINTSCAN-01) · Bereich: System & Sicherheit 
 - T-0821b KiCheck: Bluetooth nur Art/Name/Notiz, Drucker nur neue Diagnosen, Fernzugriff nur eine neue Verbindung ohne Schlüssel – Fremdänderungen werden abgelehnt
 - T-0821b Rechte: Kinderprofil sieht alles, ändert aber nichts – Koppeln, Standarddrucker, Testseite, Scannen und Verbinden werden mit Satz abgelehnt (Protokoll „rbac.denied“), der Ersatz wird nie aufgerufen
 - T-0821b Rechte: Profilwechsel zwischen Vorschau und „Ja“ – die zweite Prüfung beim Ausführen lehnt ab, nichts wird aufgerufen
+- T-0821k K8 Drucker & Scanner: Knopfleiste aus → Menü „Drucker lesen“ liest Drucker, Warteschlange und Scanner (Ersatz)

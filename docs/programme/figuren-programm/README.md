@@ -1,9 +1,9 @@
 # Figuren & Animation – Produktionspaket
 
-Studio: Figuren & Animation (STUDIO-CHARACTER-01) · Bereich: 3D & Spiele · Seite: `figuren-programm` · Stand: 0.9.140 (Stand 921ab90)
+Studio: Figuren & Animation (STUDIO-CHARACTER-01) · Bereich: 3D & Spiele · Seite: `figuren-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Arbeitsfläche: Bildansicht, Drehbare Figur mit Griffen, Zeitleiste mit Winkelkurven, Bewegungsliste mit Messung und Blender-Bild (wie Cascadeur)  
-Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0824b/logs/endlauf.txt; Lauf: 7 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0824b/logs/endlauf.txt; Lauf: 36 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 
 ## Inhalt

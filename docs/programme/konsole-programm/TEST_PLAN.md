@@ -1,8 +1,8 @@
 # Konsolenspiele portieren – Testplan
 
-Studio: Konsolenspiele portieren (STUDIO-CONSOLE-01) · Bereich: 3D & Spiele · Seite: `konsole-programm` · Stand: 0.9.132 (Stand fe56875)
+Studio: Konsolenspiele portieren (STUDIO-CONSOLE-01) · Bereich: 3D & Spiele · Seite: `konsole-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-12 Tests sprechen dieses Programm an.
+13 Tests sprechen dieses Programm an.
 
 - Bibliothek: Freies Spiel wird geholt, danach Spielen, Ändern und Export; Godot wird mit dem Projekt gestartet
 - Bibliothek: Godot wählen prüft die Datei, merkt sich den Ort und startet danach damit
@@ -16,3 +16,4 @@ Studio: Konsolenspiele portieren (STUDIO-CONSOLE-01) · Bereich: 3D & Spiele · 
 - Konsole T-0752: Freies Spiel – ohne PS2Recomp und CMake BLOCKIERT vor dem ersten Schritt, Start gesperrt, nichts wird aufgerufen
 - Konsole: Einrichten holt die feste Fassung, legt die Skills ins Projekt und meldet Fehler verständlich
 - Konsole: Ohne Besitz-Bestätigung bleiben die Schritte gesperrt; danach geht der richtige Auftrag an Claude
+- T-0815 E2E Spiele: „Ja, entfernen“ alter Trendo-Dateien in PS2Recomp – Karte nennt Ordner und Datei; Nein: PS2Recomp-Ordner byte-gleich; Ja: nur Trendos eigene Datei weg

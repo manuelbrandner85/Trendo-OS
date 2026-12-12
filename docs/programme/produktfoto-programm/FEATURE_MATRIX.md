@@ -1,6 +1,6 @@
 # Produktfotos für Shops – Funktionsmatrix
 
-Studio: Produktfotos für Shops (STUDIO-PRODUCTPHOTO-01) · Bereich: Business & Geld · Seite: `produktfoto-programm` · Stand: 0.9.138
+Studio: Produktfotos für Shops (STUDIO-PRODUCTPHOTO-01) · Bereich: Business & Geld · Seite: `produktfoto-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/w6-katalog/STUDIO-PRODUCTPHOTO-01.md`
 

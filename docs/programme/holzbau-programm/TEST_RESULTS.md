@@ -1,10 +1,10 @@
 # Werkstatt & Holzbau – Testergebnisse
 
-Studio: Werkstatt & Holzbau (STUDIO-WOODWORK-01) · Bereich: Technik & Fachgebiete · Seite: `holzbau-programm` · Stand: 0.9.140 (Stand e789c16)
+Studio: Werkstatt & Holzbau (STUDIO-WOODWORK-01) · Bereich: Technik & Fachgebiete · Seite: `holzbau-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `app.trx, kern.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 11 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 15 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -20,3 +20,7 @@ Bestanden 11 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0823b Mikrocontroller: erster Schritt → doppelter Pin wird rot gemeldet → anderer Pin → Sketch → Ordner, PDF, CSV, ZIP → .ino wieder einlesen | ✓ bestanden |
 | T-0823b Rechte: Kinderprofil darf nicht hochladen, mitlesen oder Pakete laden – Satz, Protokoll „rbac.denied“, kein Aufruf | ✓ bestanden |
 | T-0823b Zugangsdaten: getipptes WLAN-Passwort kommt nie in Dokument, Export, KI-Sicht oder Protokoll; nur der Übersetzer bekommt es | ✓ bestanden |
+| T-0823i Terminbuchung: Claude sieht die Tage mit Namen und kann einen anderen Tag wählen | ✓ bestanden |
+| T-0823i: Auch mit Zustimmung liest und füllt Claude keine Zugangsdaten – Token der Heimautomation, WLAN-Passwort des Mikrocontrollers | ✓ bestanden |
+| T-0823i: Heimautomation, Heizung, Netzplan und Mikrocontroller sind private Seiten – ohne Zustimmung gibt die Claude-Brücke weder Adressen noch Gerätenamen heraus | ✓ bestanden |
+| T-0823i: alle sieben Technik-Studios sind Hüllen-Programme (also in T-0822 „alle Hüllen-Programme“ enthalten); ab Werk ist kein Befehl der Knopfleiste sichtbar, jeder steht im Menü | ✓ bestanden |

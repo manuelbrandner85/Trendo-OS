@@ -1,8 +1,8 @@
 # Sicherung – Testplan
 
-Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `sicherung` · Stand: 0.9.132 (Stand fe56875)
+Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `sicherung` · Stand: 0.9.142 (Stand 51ca3f0)
 
-13 Tests sprechen dieses Programm an.
+14 Tests sprechen dieses Programm an.
 
 - CORE-11 UI: Schutz-Seite über System erreichbar, Sichern, Ordner prüfen
 - CORE-11: Ordnerprüfung findet Passwort, Schlüssel, gültige IBAN, Kartennummer – maskiert
@@ -17,3 +17,4 @@ Studio: Daten schützen (CORE-11) · Bereich: System & Sicherheit · Seite: `sic
 - T-0754 UI: Sicherung zeigt deutlich „nicht verschlüsselt“, Ordner und „Ordner öffnen“; Meldung nach dem Sichern sagt es; Ampel gelb; Studio verspricht keine Passwortverwaltung
 - T-0764 (14.): Kind – „Sicherung wiederherstellen“ ist gesperrt (Rolle und Dateien bleiben); Erwachsene stellen wieder her
 - T-0813 E2E Sicherung: „Ja, zurückholen“ einer Einzeldatei – Nein: heutige Fassung byte-gleich; Ja: Fassung aus der Sicherung; Karte nennt die Datei
+- T-0815 E2E Sicherung: „Ja, wiederherstellen“ – Karte nennt die Sicherung (Datum, Datei) und was ersetzt wird; Nein: heutige Datei byte-gleich; Ja: Stand der Sicherung

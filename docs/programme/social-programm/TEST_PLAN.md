@@ -1,6 +1,6 @@
 # Social Media planen – Testplan
 
-Studio: Social Media planen (STUDIO-SOCIAL-01) · Bereich: Business & Geld · Seite: `social-programm` · Stand: 0.9.138
+Studio: Social Media planen (STUDIO-SOCIAL-01) · Bereich: Business & Geld · Seite: `social-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 19 Tests sprechen dieses Programm an.
 

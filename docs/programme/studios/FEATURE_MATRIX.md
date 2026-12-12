@@ -1,6 +1,6 @@
 # Alle Studios – Funktionsmatrix
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `studios` · Stand: 0.9.132 (Stand fe56875)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `studios` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 
@@ -44,20 +44,18 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 - Ausblenden
 - Alle
 - Arbeiten & Büro (12)
-- Business & Geld (3)
+- Business & Geld (12)
 - Kreativ & Medien (13)
-- 3D & Spiele (4)
-- Technik & Fachgebiete (5)
+- 3D & Spiele (11)
+- Technik & Fachgebiete (12)
 - Wissen & Lernen (14)
 - KI & Automatik (12)
-- Entwickeln (2)
-- System & Sicherheit (6)
+- Entwickeln (13)
+- System & Sicherheit (14)
 - studio-card-CORE-11
 - studio-card-SYS-06
-- studio-card-CORE-07
-- studio-card-X-04
-- studio-card-X-06
-- studio-card-X-10
+- studio-card-STUDIO-FILESYNC-01
+- studio-card-STUDIO-BLUETOOTH-01
 - studio-area-tile-arbeiten
 - studio-area-tile-business
 - studio-area-tile-kreativ

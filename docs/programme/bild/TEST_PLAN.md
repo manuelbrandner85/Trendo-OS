@@ -1,8 +1,8 @@
 # Bildbearbeitung – Testplan
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `bild` · Stand: 0.9.132 (Stand fe56875)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `bild` · Stand: 0.9.142 (Stand 51ca3f0)
 
-24 Tests sprechen dieses Programm an.
+26 Tests sprechen dieses Programm an.
 
 - Bild-Dokument: Ebenen-Reihenfolge, Treffer oberste Ebene, Zuschnitt verschiebt Ebenen und Striche, Filter-Grenzen, Farbmatrix Invertieren
 - Bildbearbeitung Profi (Profi 24): Zauberstab wählt die Farbfläche, Maske daraus, Lasso umfährt, inhaltsbasiert füllen entfernt Fleck, Kurvenpunkte frei ziehen
@@ -28,3 +28,5 @@ Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seit
 - T-0798 P5: Kurs-Webseite und SCORM-Paket enthalten das SVG nur bereinigt (harmloses SVG kommt vollständig an)
 - T-0800 Korrekturrunde 2: GNOME-Hauptmenü folgt dem gesperrten Knopf – weder Menüklick noch OsRunMenu, Claude-Plan-Weg oder Brücke lösen ihn aus; entsperrt geht es wieder
 - T-0802 B1: GNOME-Hauptmenü – Knopf selbst frei, aber Elternfläche gesperrt oder ausgeblendet: Menüklick, Plan-Weg und Brücke lösen ihn nicht aus; frei geht es wieder
+- T-0822: Bedienstile ohne Knopfleiste – Windows: Menüleiste, keine Knopfzeile; Mac: Befehle in der globalen Menüleiste, keine Werkzeugzeile; GNOME: Kopfleiste mit ☰, keine Werkzeugzeile – Menüeinträge lösen dieselben Befehle aus
+- T-0822: Menüband standardmäßig unsichtbar, alle Befehle in der Menüleiste, Umschalter wirkt und wird gemerkt

@@ -1,8 +1,8 @@
 # Android-Apps – Testplan
 
-Studio: Android-Apps (STUDIO-ANDROID-01) · Bereich: Entwickeln · Seite: `android-programm` · Stand: 0.9.141 (Stand f9018ed)
+Studio: Android-Apps (STUDIO-ANDROID-01) · Bereich: Entwickeln · Seite: `android-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-15 Tests sprechen dieses Programm an.
+18 Tests sprechen dieses Programm an.
 
 - T-0825b APK mit ersetztem Gradle: erst fragen, Argumente als Liste, Datei nie überschrieben, Fehler ohne Pfad, Abbruch und Schließen beenden den Lauf, Claude baut ohne Netz
 - T-0825b Ausprobieren: Einkauf eintragen, abhaken, Erledigtes löschen; Notiz öffnen und mit Esc zurück; dunkel und 200 % Schrift
@@ -19,3 +19,6 @@ Studio: Android-Apps (STUDIO-ANDROID-01) · Bereich: Entwickeln · Seite: `andro
 - T-0825b Kotlin-Projekte aller Vorlagen für den echten Bau ablegen, genau wie der Export (TRENDO_T0825B_AUS)
 - T-0825b Projekt von der Platte ist fremd: Claude baut und prüft es nicht, auch nicht nach einer eigenen Änderung; die Person wird gefragt, gebaut wird nur der bestätigte Stand
 - T-0825b lokale KI (ersetzt): ein Knopf mit Folge, Vorschau ändert nichts, ein Rückgängig-Schritt; Bilder und Dateinamen gehen nicht an die KI
+- T-0825i 7: Läuft etwas, ist im Fenster immer genau ein „Abbrechen“ ganz zu sehen, auch klein, nicht maximiert und mit Knopfleiste; es bricht wirklich ab
+- T-0825i Exporte zweimal: Die Person und Claude bekommen jedes Mal eine neue Datei, keine vorhandene ändert sich
+- T-0825i Kinderprofil: Auch Android, TV und Uhr, Browser-Erweiterungen, Server und Spiele-Server bauen, starten und exportieren für ein Kind kein Programm; Entwerfen geht

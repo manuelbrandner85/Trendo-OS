@@ -1,9 +1,9 @@
 # TV- & Uhr-Apps – Produktionspaket
 
-Studio: TV- & Uhr-Apps (STUDIO-TVWATCH-01) · Bereich: Entwickeln · Seite: `tvuhr-programm` · Stand: 0.9.141 (Stand f9018ed)
+Studio: TV- & Uhr-Apps (STUDIO-TVWATCH-01) · Bereich: Entwickeln · Seite: `tvuhr-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Arbeitsfläche: Fernseher mit Steuerkreuz und Fokusweg, runde und eckige Uhr mit Krone, Wenn-Dann-Regeln (wie Compose for TV und Wear OS)  
-Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt)  
+Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt; Lauf: 14 bestanden · 3 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 
 ## Inhalt

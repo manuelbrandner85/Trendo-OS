@@ -1,10 +1,10 @@
 # Werkstatt – Testergebnisse
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele` · Stand: 0.9.132 (Stand fe56875)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 36 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 38 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -44,3 +44,5 @@ Bestanden 36 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0204 (UI): Anlegen → Editor; Tempo und Level ändern, speichern, als ZIP exportieren | ✓ bestanden |
 | T-0204 (UI): Unreal – vorhandenes Projekt öffnen; ohne Unreal klarer Hinweis | ✓ bestanden |
 | T-0711 Spiele-Werkstatt: Tempo und Level-Raster – Rückgängig, Notsicherung, Karte öffnet das Spiel mit dem Entwurf | ✓ bestanden |
+| T-0816b3 L1: KI-Felder ohne waagerechte Rollleiste (keine graue Linie durch den Platzhalter); Platzhalter passt ins Feld – als Seite und als verkleinertes Fenster | ✓ bestanden |
+| T-0816b3 L2: 3D-Studio – „KI ▾“ steht in der seiteneigenen KI-Zeile neben dem Feld, keine eigene fast leere Zeile; Claude und Programme bleiben im Menü | ✓ bestanden |

@@ -1,6 +1,6 @@
 # Dateien synchronisieren – Funktionsmatrix
 
-Studio: Dateien synchronisieren (STUDIO-FILESYNC-01) · Bereich: System & Sicherheit · Seite: `abgleich-programm` · Stand: 0.9.139
+Studio: Dateien synchronisieren (STUDIO-FILESYNC-01) · Bereich: System & Sicherheit · Seite: `abgleich-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/STUDIO-FILESYNC-01_KATALOG.md`
 
@@ -8,10 +8,10 @@ Quelle: `docs/spec/kataloge/STUDIO-FILESYNC-01_KATALOG.md`
 |---|---|---|---|
 | FS-01 | Ordnerpaare anlegen, benennen, wechseln, löschen; links und rechts über „Ordner …“ wählen (Umlaute, Pfade über 260 Zeichen) | Vorhanden | umgesetzt |
 | FS-02 | Vergleich nach Änderungszeit und Größe oder nach Inhalt (SHA-256) | Vorhanden | umgesetzt |
-| FS-03 | Zeitumstellung: 1 Stunde Unterschied (FAT) gleich – standardmäßig aus, automatisch an, wenn eine Seite FAT/exFAT ist (T-0821k K4); Zeiten mit Abstand zu UTC | Vorhanden | umgesetzt |
+| FS-03 | Zeitumstellung: 1 Stunde Unterschied (FAT) auf Wunsch gleich; Zeiten mit Abstand zu UTC | Vorhanden | umgesetzt |
 | FS-04 | Spiegeln: rechts wird gleich links, Überzähliges rechts entfernt | Vorhanden | umgesetzt |
 | FS-05 | Aktualisieren: nur Neues und Neueres nach rechts, rechts nichts löschen, rechts Neueres ist Konflikt | Vorhanden | umgesetzt |
-| FS-06 | Zweiseitig mit gemerktem Stand: Löschen, Änderungen je Seite, Konflikte; erster Lauf löscht nie; offene Konflikte und fehlgeschlagene Zeilen behalten den alten Stand, unter nicht lesbaren Ordnern nie Löschen (T-0821k W1/W2) | Vorhanden | umgesetzt |
+| FS-06 | Zweiseitig mit gemerktem Stand: Löschen, Änderungen je Seite, Konflikte; erster Lauf löscht nie | Vorhanden | umgesetzt |
 | FS-07 | Vorschau jeder Aktion mit Kategorien; Richtung je Zeile per Kontextmenü; nichts geändert vor „Ja, synchronisieren“ | Vorhanden | umgesetzt |
 | FS-08 | Altes in den Papierkorb; ohne Papierkorb in den Versionsordner mit Zeit und Zone im Namen | Vorhanden | umgesetzt |
 | FS-09 | Filter: Ausschlussmuster und „nur diese“; Laufwerks- und „..“-Muster abgelehnt | Vorhanden | umgesetzt |

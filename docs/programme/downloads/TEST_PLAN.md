@@ -1,8 +1,8 @@
 # Downloads & Links – Testplan
 
-Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `downloads` · Stand: 0.9.132 (Stand fe56875)
+Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `downloads` · Stand: 0.9.142 (Stand 51ca3f0)
 
-20 Tests sprechen dieses Programm an.
+21 Tests sprechen dieses Programm an.
 
 - Download-Manager: mehrere Links auf einmal, höchstens N gleichzeitig, Fortschritt, Anhalten/Fortsetzen, Prüfsumme falsch → Fehler; ohne Netz (nachgebildet)
 - SYS-03 (UI): Tabs; Prüfsumme rot/grün; Link-Warnung; Suchmaschine wirkt in Strg+K; Webnotiz in der Suche
@@ -24,3 +24,4 @@ Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `do
 - SYS-03: Dock-Symbol öffnet „Downloads & Links“; Adresse öffnet im Standard-Browser, javascript: abgelehnt; offline gesperrt
 - T-0755 SYS-03 UI: „Downloads & Links“ – echter HTTP-Download (lokaler Testserver) zeigt SHA-256, vergleicht mit der Angabe, Anhalten/Fortsetzen, Verlauf bleibt; Links sammeln und im Standard-Browser öffnen
 - T-0755 SYS-03: SHA-256 wird immer berechnet, Verlauf bleibt nach „Fertige aus der Liste nehmen“ und über Neustart; Links sammeln ohne Doppelte
+- T-0816b2 H1: gewählter Reiter und gewählte Einträge (ruhiges Gold) sind lesbar – Kontrast mindestens 4,5 : 1

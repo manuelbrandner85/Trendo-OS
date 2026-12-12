@@ -1,6 +1,6 @@
 # Sicherung & Wiederherstellen – Umsetzungsstand
 
-Studio: Sicherung & Wiederherstellen (STUDIO-BACKUP-01) · Bereich: System & Sicherheit · Seite: `datensicherung-programm` · Stand: 0.9.139
+Studio: Sicherung & Wiederherstellen (STUDIO-BACKUP-01) · Bereich: System & Sicherheit · Seite: `datensicherung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 
@@ -9,7 +9,7 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | DS-01 | Sicherungsaufträge mit Name, mehreren Quellen, Ziel und Format | Implementiert | `T0821cSichern_Ui` |
 | DS-02 | Stand als ZIP oder Ordner mit Inhaltsliste (Größe, Zeit UTC, SHA-256) | Implementiert | `T0821c_Sichern` |
 | DS-03 | Stand ohne Trendo lesbar (Explorer, tar.exe, 7-Zip) | Implementiert | `T0821c_Fremd` |
-| DS-04 | Verschlüsselung AES-256-GCM mit Passwort, das nie gespeichert wird; verschlüsselt erst, wenn „Passwort wiederholen“ übereinstimmt (T-0821k W4) | Implementiert | `T0821c_Sichern, T0821cSichern_Ui` |
+| DS-04 | Verschlüsselung AES-256-GCM mit Passwort, das nie gespeichert wird | Implementiert | `T0821c_Sichern, T0821cSichern_Ui` |
 | DS-05 | Prüfen eines Stands gegen die Inhaltsliste (verändert, fehlt) | Implementiert | `T0821c_Sichern` |
 | DS-06 | Stand öffnen, Inhalt durchsuchen, einzelne Dateien oder alles wählen | Implementiert | `T0821cSichern_Ui` |
 | DS-07 | Zurückspielen in den Originalort oder einen anderen Ordner; Vorhandenes übersprungen, „ersetzen“ legt die heutige Fassung in den Papierkorb | Implementiert | `T0821c_Sichern, T0821cSichern_Ui` |

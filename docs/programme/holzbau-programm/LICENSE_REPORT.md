@@ -1,6 +1,6 @@
 # Werkstatt & Holzbau – Lizenzen
 
-Studio: Werkstatt & Holzbau (STUDIO-WOODWORK-01) · Bereich: Technik & Fachgebiete · Seite: `holzbau-programm` · Stand: 0.9.140 (Stand e789c16)
+Studio: Werkstatt & Holzbau (STUDIO-WOODWORK-01) · Bereich: Technik & Fachgebiete · Seite: `holzbau-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 

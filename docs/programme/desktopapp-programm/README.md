@@ -1,9 +1,9 @@
 # Desktop-Programme – Produktionspaket
 
-Studio: Desktop-Programme (STUDIO-DESKTOPAPP-01) · Bereich: Entwickeln · Seite: `desktopapp-programm` · Stand: 0.9.142 (Stand e5a2e2d)
+Studio: Desktop-Programme (STUDIO-DESKTOPAPP-01) · Bereich: Entwickeln · Seite: `desktopapp-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Arbeitsfläche: Fenster-Designer mit Elementen, Eigenschaften und Hilfslinien, Verhalten als Wenn und Dann, Vorschau, Code und Prüfung (wie Visual Studio, Qt Designer, Lazarus)  
-Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0825a/logs/ergebnis.txt; Lauf: 14 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0825a/logs/ergebnis.txt; Lauf: 26 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 
 ## Inhalt

@@ -1,6 +1,6 @@
 # Speicher aufräumen – Architektur
 
-Studio: Speicher aufräumen (STUDIO-DISKCLEAN-01) · Bereich: System & Sicherheit · Seite: `speicher-programm` · Stand: 0.9.139 (Stand ca18bce)
+Studio: Speicher aufräumen (STUDIO-DISKCLEAN-01) · Bereich: System & Sicherheit · Seite: `speicher-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

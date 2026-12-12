@@ -1,6 +1,6 @@
 # Aus Fotos – Funktionsmatrix
 
-Studio: Gegenstände einscannen (SPEC-09) · Bereich: 3D & Spiele · Seite: `scan3d` · Stand: 0.9.132 (Stand fe56875)
+Studio: Gegenstände einscannen (SPEC-09) · Bereich: 3D & Spiele · Seite: `scan3d` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/w6-katalog/SPEC-09.md`
 
@@ -28,6 +28,7 @@ Quelle: `docs/w6-katalog/SPEC-09.md`
 | F20 | Zusammenführen | Vorhanden | gebaut |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude

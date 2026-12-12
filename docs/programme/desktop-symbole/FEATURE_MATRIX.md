@@ -1,6 +1,6 @@
 # Desktop-Symbole – Funktionsmatrix
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `desktop-symbole` · Stand: 0.9.132 (Stand fe56875)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `desktop-symbole` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 
@@ -39,6 +39,7 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 | PR-02 | Ordnername aus dem Namen (Umlaute, Nummer bei belegtem Namen), nichts außerhalb des Projekts | Vorhanden | umgesetzt |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
@@ -73,6 +74,11 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 - desk-toggle-STUDIO-ONLINE-BUSINESS-01
 - desk-toggle-STUDIO-POD-01
 - desk-toggle-SPEC-11
+- desk-toggle-STUDIO-DUNNING-01
+- desk-toggle-STUDIO-EXPENSE-01
+- desk-toggle-STUDIO-PRICING-01
+- desk-toggle-STUDIO-PRINT-01
+- desk-toggle-STUDIO-SALESPAGE-01
 - desk-toggle-CORE-08
 - desk-toggle-SPEC-15
 - desk-toggle-STUDIO-MUSIK-01
@@ -86,16 +92,10 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 - desk-toggle-STUDIO-CONSOLE-01
 - desk-toggle-CORE-06
 - desk-toggle-SPEC-09
-- desk-toggle-SPEC-01
-- desk-toggle-SPEC-02
-- desk-toggle-SPEC-03
-- desk-toggle-SPEC-13
-- desk-toggle-SPEC-14
-- desk-toggle-SPEC-05
-- desk-toggle-SPEC-06
-- desk-toggle-CORE-10
-- desk-toggle-SYS-08
-- desk-toggle-STUDIO-MATH-01
-- desk-toggle-STUDIO-SCIENCE-01
-- desk-toggle-STUDIO-QUIZ-01
-- desk-toggle-STUDIO-COURSE-01
+- desk-toggle-STUDIO-PIXELGAME-01
+- desk-toggle-STUDIO-MODS-01
+- desk-toggle-STUDIO-MATERIAL-01
+- desk-toggle-STUDIO-CHARACTER-01
+- desk-toggle-STUDIO-ARCHTOUR-01
+- desk-toggle-STUDIO-GAMEAUDIO-01
+- desk-toggle-STUDIO-BOARDGAME-01

@@ -1,10 +1,10 @@
 # Bluetooth – Testergebnisse
 
-Studio: Bluetooth (STUDIO-BLUETOOTH-01) · Bereich: System & Sicherheit · Seite: `bluetooth-programm` · Stand: 0.9.139 (Stand 957c0ea)
+Studio: Bluetooth (STUDIO-BLUETOOTH-01) · Bereich: System & Sicherheit · Seite: `bluetooth-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 16 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -21,3 +21,7 @@ Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0821b KiCheck: Bluetooth nur Art/Name/Notiz, Drucker nur neue Diagnosen, Fernzugriff nur eine neue Verbindung ohne Schlüssel – Fremdänderungen werden abgelehnt | ✓ bestanden |
 | T-0821b Rechte: Kinderprofil sieht alles, ändert aber nichts – Koppeln, Standarddrucker, Testseite, Scannen und Verbinden werden mit Satz abgelehnt (Protokoll „rbac.denied“), der Ersatz wird nie aufgerufen | ✓ bestanden |
 | T-0821b Rechte: Profilwechsel zwischen Vorschau und „Ja“ – die zweite Prüfung beim Ausführen lehnt ab, nichts wird aufgerufen | ✓ bestanden |
+| T-0821i Nachtrag 3: Plan eines anderen Programms – wechselt während des Plans die Seite, endet er; der Hauptschritt der neuen Seite wird nicht geklickt | ✓ bestanden |
+| T-0821i Nachtrag 4: Knopf in der Seite („Ordner einlesen …“ in Speicher aufräumen) – Claude öffnet die Ordnerwahl nicht | ✓ bestanden |
+| T-0821i Nachtrag 4: „Geräte lesen“ (nur für die Person) – Claude erreicht es weder über den ersten Schritt noch über einen Plan noch als KI-Schritt direkt; nichts gelesen | ✓ bestanden |
+| T-0821k K8 Bluetooth: Knopfleiste aus → Menü „Geräte lesen“ liest die gekoppelten Geräte (Ersatz) | ✓ bestanden |

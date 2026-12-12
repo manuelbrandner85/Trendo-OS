@@ -1,10 +1,10 @@
 # Medien – Testergebnisse
 
-Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `medien` · Stand: 0.9.132 (Stand fe56875)
+Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `medien` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 33 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 35 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -41,3 +41,5 @@ Bestanden 33 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0731 Gegenprüfung (UI): beschädigte MP3 im Musik-Player – Meldung „beschädigt … Titel ist beendet“ in der Leiste, Wiedergabe steht, Trendo läuft weiter | ✓ bestanden |
 | T-0813 E2E Fotoalbum: Foto in den Papierkorb – Nein: alle Fotos byte-gleich; Ja: genau das geöffnete Foto weg; Karte nennt den Dateinamen (Windows-Papierkorb ersetzt) | ✓ bestanden |
 | T-0814 Korrektur 1 (L2) Wächter: jeder als Vorfrage markierte Knopf auf allen Seiten – über die Brücke geklickt – zeigt keine Plattenkarte und ändert nichts im Testordner; nur Namen aus der festen Liste | ✓ bestanden |
+| T-0815 E2E Fotoalbum: doppelte Fotos „Ja, verschieben“ – Karte nennt Anzahl und Pfad der Kopie; Nein: Fotos byte-gleich, nichts im Papierkorb; Ja: nur die Kopie | ✓ bestanden |
+| T-0815 Erster Klick ohne eigene Karte (Fotoalbum): „… Kopien in den Papierkorb …“ öffnet nur die Rückfrage der Seite – keine Karte, nichts geändert; die Karte kommt erst bei „Ja, verschieben“ | ✓ bestanden |

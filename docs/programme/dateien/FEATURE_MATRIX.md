@@ -1,6 +1,6 @@
 # Dateien – Funktionsmatrix
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `dateien` · Stand: 0.9.132 (Stand fe56875)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `dateien` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 
@@ -41,6 +41,12 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 ## Werkzeuge der Oberfläche
 - fb-tab-0
 - fb-new-folder
+- fb-cut
+- fb-copy
+- fb-paste
+- fb-rename
+- fb-delete
+- fb-view
 - Ausgeblendete Elemente
 - fb-side-home
 - fb-side-desktop

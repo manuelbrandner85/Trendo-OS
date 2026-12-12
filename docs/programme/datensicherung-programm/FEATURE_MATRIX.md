@@ -1,6 +1,6 @@
 # Sicherung & Wiederherstellen – Funktionsmatrix
 
-Studio: Sicherung & Wiederherstellen (STUDIO-BACKUP-01) · Bereich: System & Sicherheit · Seite: `datensicherung-programm` · Stand: 0.9.139
+Studio: Sicherung & Wiederherstellen (STUDIO-BACKUP-01) · Bereich: System & Sicherheit · Seite: `datensicherung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/STUDIO-BACKUP-01_KATALOG.md`
 
@@ -9,7 +9,7 @@ Quelle: `docs/spec/kataloge/STUDIO-BACKUP-01_KATALOG.md`
 | DS-01 | Sicherungsaufträge mit Name, mehreren Quellen, Ziel und Format | Vorhanden | umgesetzt |
 | DS-02 | Stand als ZIP oder Ordner mit Inhaltsliste (Größe, Zeit UTC, SHA-256) | Vorhanden | umgesetzt |
 | DS-03 | Stand ohne Trendo lesbar (Explorer, tar.exe, 7-Zip) | Vorhanden | umgesetzt |
-| DS-04 | Verschlüsselung AES-256-GCM mit Passwort, das nie gespeichert wird; verschlüsselt erst, wenn „Passwort wiederholen“ übereinstimmt (T-0821k W4) | Vorhanden | umgesetzt |
+| DS-04 | Verschlüsselung AES-256-GCM mit Passwort, das nie gespeichert wird | Vorhanden | umgesetzt |
 | DS-05 | Prüfen eines Stands gegen die Inhaltsliste (verändert, fehlt) | Vorhanden | umgesetzt |
 | DS-06 | Stand öffnen, Inhalt durchsuchen, einzelne Dateien oder alles wählen | Vorhanden | umgesetzt |
 | DS-07 | Zurückspielen in den Originalort oder einen anderen Ordner; Vorhandenes übersprungen, „ersetzen“ legt die heutige Fassung in den Papierkorb | Vorhanden | umgesetzt |

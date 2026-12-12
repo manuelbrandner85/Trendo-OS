@@ -1,6 +1,6 @@
 # Fernzugriff – Architektur
 
-Studio: Fernzugriff (STUDIO-REMOTE-01) · Bereich: System & Sicherheit · Seite: `fernzugriff-programm` · Stand: 0.9.139 (Stand 957c0ea)
+Studio: Fernzugriff (STUDIO-REMOTE-01) · Bereich: System & Sicherheit · Seite: `fernzugriff-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

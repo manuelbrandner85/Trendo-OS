@@ -1,6 +1,6 @@
 # Trendo 3D-Druck – Funktionsmatrix
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.132 (Stand fe56875)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/CORE-05_KATALOG.md`
 
@@ -49,16 +49,23 @@ Quelle: `docs/spec/kataloge/CORE-05_KATALOG.md`
 | D3-16 | Rundlauf-Prüfung: Export wieder einlesen und vergleichen (Teile, Dreiecke, Materialien, UV, Knochen, Animationen, Formschlüssel, Maße); Verlust = Fehler, gewollte Änderung = Hinweis; Bericht neben der Datei | Vorhanden | umgesetzt |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
 - kie.ai
 - Programme hinzufügen …
 - Mehr
+- Einfach
+- Profi
 - Datei wählen …
 - Aus Trendo CAD
-- Bambu Studio einrichten (kostenlos, AGPL)
+- Modell suchen
+- Drucker einrichten
+- Bambu Studio einrichten (kostenlos)
 - Drucker im Netz finden
-- Einrichtung (WLAN, Nur LAN, Entwicklermodus)
+- Hilfe: WLAN, Nur LAN, Entwicklermodus
 - Speichern
 - Verbinden
+- Verbindung prüfen
+- Drucken

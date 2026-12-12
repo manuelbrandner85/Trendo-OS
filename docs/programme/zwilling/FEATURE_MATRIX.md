@@ -1,6 +1,6 @@
 # Geräte überwachen – Funktionsmatrix
 
-Studio: Geräte überwachen (SPEC-10) · Bereich: Technik & Fachgebiete · Seite: `zwilling` · Stand: 0.9.132 (Stand fe56875)
+Studio: Geräte überwachen (SPEC-10) · Bereich: Technik & Fachgebiete · Seite: `zwilling` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/w6-katalog/SPEC-10.md`
 
@@ -28,13 +28,12 @@ Quelle: `docs/w6-katalog/SPEC-10.md`
 | F20 | Energie | Vorhanden | gebaut |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
 - kie.ai
 - Mehr
-- twin-undo
-- twin-redo
 - Diesen PC jetzt messen
 - Live (alle 5 s)
 - 24 h

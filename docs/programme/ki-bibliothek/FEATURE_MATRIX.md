@@ -1,14 +1,16 @@
 # KI-Bibliothek – Funktionsmatrix
 
-Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bibliothek` · Stand: 0.9.132 (Stand fe56875)
+Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bibliothek` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
 - kie.ai
+- Mehr
 - ki-nav-ki-fragen
 - ki-nav-ki
 - ki-nav-claude-verbinden
@@ -21,7 +23,6 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - ki-nav-produktion
 - ki-nav-verbindungen
 - ki-nav-keys
-- Mehr
 - Ausblenden
 - KI-Quellen
 - KI-Bibliothek

@@ -1,6 +1,6 @@
 # Startbildschirm – Funktionsmatrix
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `start` · Stand: 0.9.132 (Stand fe56875)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `start` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 
@@ -47,7 +47,7 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 - Programmieren
 - Visualisieren
 - Mehr …
-- desk-add-hint
+- Symbol hinzufügen
 - continue-0
 - continue-1
 - continue-2

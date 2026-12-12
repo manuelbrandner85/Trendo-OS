@@ -1,10 +1,10 @@
 # Sicher prüfen – Testergebnisse
 
-Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `netz-pruefen` · Stand: 0.9.132 (Stand fe56875)
+Studio: Downloads & Links (SYS-03) · Bereich: System & Sicherheit · Seite: `netz-pruefen` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 19 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 20 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -28,3 +28,4 @@ Bestanden 19 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0755 SYS-03 UI: „Downloads & Links“ – echter HTTP-Download (lokaler Testserver) zeigt SHA-256, vergleicht mit der Angabe, Anhalten/Fortsetzen, Verlauf bleibt; Links sammeln und im Standard-Browser öffnen | ✓ bestanden |
 | T-0755 SYS-03: SHA-256 wird immer berechnet, Verlauf bleibt nach „Fertige aus der Liste nehmen“ und über Neustart; Links sammeln ohne Doppelte | ✓ bestanden |
 | T-0813 E2E Netz prüfen: „In Quarantäne“ – Nein: Datei byte-gleich am Ort; Ja: weggesperrt (nicht mehr am Ort); Karte nennt die Datei | ✓ bestanden |
+| T-0815 E2E Netz prüfen: „Zurücklegen“ aus der Quarantäne – Karte nennt Datei, Ursprungsordner und Datum; Nein: Quarantäne und Ordner byte-gleich; Ja: Datei wieder am Ort | ✓ bestanden |

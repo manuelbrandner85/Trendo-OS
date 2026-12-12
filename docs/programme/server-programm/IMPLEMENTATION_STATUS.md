@@ -1,6 +1,6 @@
 # Server & Container – Umsetzungsstand
 
-Studio: Server & Container (STUDIO-SERVER-01) · Bereich: Entwickeln · Seite: `server-programm` · Stand: 0.9.142 (Stand f817b6a)
+Studio: Server & Container (STUDIO-SERVER-01) · Bereich: Entwickeln · Seite: `server-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 
@@ -19,5 +19,7 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | SV-11 | Plan als SVG und PDF, Prüfbericht als Markdown | Implementiert | `T0825cServer_Ui` |
 | SV-12 | Lokale KI legt Dienste nach Ja an, Claude baut mit und startet eigene Pläne ohne schwere Funde; Ports ins Netz und Passwörter nur die Person | Implementiert | `T0825cServer_Ui` |
 | SV-13 | Konsole im Container, mehrere Rechner, Abbilder verwalten | Geplant | `–` |
+| SV-14 | Geprüft wird die Datei, die wirklich startet, samt Zusatzangaben; offene Netze, Zugriff auf diesen Rechner und nachgeladene Dateien werden genannt | Implementiert | `T0825cServerSicherTests` |
+| SV-15 | Docker oder Podman bekommt nur Systemwerte, hinterlegte Geheimnisse und bestätigte Werte von diesem PC | Implementiert | `T0825cServerSicherTests, T0825cServer_Ui` |
 
-0 von 13 Funktionen getestet.
+0 von 15 Funktionen getestet.

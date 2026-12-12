@@ -1,8 +1,8 @@
 # Alle Studios – Testplan
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `studios` · Stand: 0.9.132 (Stand fe56875)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `studios` · Stand: 0.9.142 (Stand 51ca3f0)
 
-19 Tests sprechen dieses Programm an.
+20 Tests sprechen dieses Programm an.
 
 - Alle Studios + Bereiche: jede Karte ist klickbar und führt aus der Liste heraus
 - Alle Studios: Bereich und Suche filtern die Karten, Alle zeigt wieder alles
@@ -23,3 +23,4 @@ Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `
 - Studio-Ordnung: Übersicht zeigt Unterteilungen und Anzahl; „Zuletzt benutzt“ erscheint nach dem Öffnen eines Studios und nicht bei der Suche
 - Symbole: jede Karte unter „Alle Studios“ und jeder Fach-Reiter zeigt sein Studio-Symbol
 - T-0107: Sparsam – keine Hintergrund-Unschärfe, keine Schatten und Effekte, keine Übergänge; Auswahl in den Einstellungen
+- T-0821k4: Übersicht bei 1600 px – Titel brechen in höchstens zwei Zeilen um, alle Kacheln bleiben gleich hoch, in der KI-Karte überdeckt „Öffnen“ den Text nicht

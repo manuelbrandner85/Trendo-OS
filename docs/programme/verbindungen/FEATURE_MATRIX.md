@@ -1,15 +1,17 @@
 # Verbindungen – Funktionsmatrix
 
-Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `verbindungen` · Stand: 0.9.132 (Stand fe56875)
+Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `verbindungen` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
 - kie.ai
 - Programme hinzufügen …
+- Mehr
 - Erkläre mir Zinseszins
 - Plane meine Woche
 - Fasse diesen Text zusammen
@@ -25,7 +27,6 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - ki-nav-ablaeufe
 - ki-nav-produktion
 - ki-nav-keys
-- Mehr
 - Modell
 - Fragen
 - Verbindungen

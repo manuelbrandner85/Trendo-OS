@@ -1,6 +1,6 @@
 # Podcast aufnehmen – Testplan
 
-Studio: Podcast aufnehmen (STUDIO-PODCAST-01) · Bereich: Kreativ & Medien · Seite: `podcast-programm` · Stand: 0.9.132 (Stand fe56875)
+Studio: Podcast aufnehmen (STUDIO-PODCAST-01) · Bereich: Kreativ & Medien · Seite: `podcast-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 11 Tests sprechen dieses Programm an.
 

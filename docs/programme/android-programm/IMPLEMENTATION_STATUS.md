@@ -1,6 +1,6 @@
 # Android-Apps – Umsetzungsstand
 
-Studio: Android-Apps (STUDIO-ANDROID-01) · Bereich: Entwickeln · Seite: `android-programm` · Stand: 0.9.141 (Stand f9018ed)
+Studio: Android-Apps (STUDIO-ANDROID-01) · Bereich: Entwickeln · Seite: `android-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 
@@ -20,4 +20,4 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | AN-12 | Eigene Bilder mit Herkunft, ohne Aufnahmeort | Implementiert | `T0825bGeraete_Ui` |
 | AN-13 | KI fügt einen Knopf hinzu; Claude baut mit | Implementiert | `T0825bGeraete_Ui` |
 
-0 von 13 Funktionen getestet (noch kein Testlauf eingelesen).
+0 von 13 Funktionen getestet.

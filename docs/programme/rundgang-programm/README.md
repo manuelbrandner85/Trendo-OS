@@ -1,9 +1,9 @@
 # Architektur-Rundgang – Produktionspaket
 
-Studio: Architektur-Rundgang (STUDIO-ARCHTOUR-01) · Bereich: 3D & Spiele · Seite: `rundgang-programm` · Stand: 0.9.140 (Stand 921ab90)
+Studio: Architektur-Rundgang (STUDIO-ARCHTOUR-01) · Bereich: 3D & Spiele · Seite: `rundgang-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Arbeitsfläche: Bildansicht, Ich-Ansicht mit Kollision und Türen, Grundrisskarte mit Kamerapunkten, Sonnenstand nach Ort und Zeit, Bild und Video aus Blender (wie Twinmotion und Enscape)  
-Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0824b/logs/endlauf.txt; Lauf: 6 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0824b/logs/endlauf.txt; Lauf: 35 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 
 ## Inhalt

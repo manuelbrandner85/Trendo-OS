@@ -1,6 +1,6 @@
 # Newsletter gestalten – Produktionspaket
 
-Studio: Newsletter gestalten (STUDIO-NEWSLETTER-01) · Bereich: Business & Geld · Seite: `newsletter-programm` · Stand: 0.9.138
+Studio: Newsletter gestalten (STUDIO-NEWSLETTER-01) · Bereich: Business & Geld · Seite: `newsletter-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Arbeitsfläche: Block-Editor für E-Mails mit Vorschau hell, dunkel und Handy (wie Beefree)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 4 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

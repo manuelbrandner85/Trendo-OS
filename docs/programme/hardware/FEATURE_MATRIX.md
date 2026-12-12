@@ -1,6 +1,6 @@
 # Hardware & Leistung – Funktionsmatrix
 
-Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `hardware` · Stand: 0.9.132 (Stand fe56875)
+Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `hardware` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/SYS-13_KATALOG.md`
 
@@ -33,10 +33,12 @@ Quelle: `docs/spec/kataloge/SYS-13_KATALOG.md`
 | SYS-13-P25 | Rückfall-Version | Vorhanden | umgesetzt, Box getestet |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
 - kie.ai
+- Mehr
 - settings-nav-settings
 - settings-nav-personen
 - settings-nav-bedien-sehen
@@ -44,4 +46,3 @@ Quelle: `docs/spec/kataloge/SYS-13_KATALOG.md`
 - settings-nav-geraete
 - settings-nav-sicherung
 - Mehr Einstellungen (22)
-- Mehr

@@ -1,6 +1,6 @@
 # Browser-Erweiterungen – Umsetzungsstand
 
-Studio: Browser-Erweiterungen (STUDIO-BROWSEREXT-01) · Bereich: Entwickeln · Seite: `erweiterung-programm` · Stand: 0.9.141 (Stand f9018ed)
+Studio: Browser-Erweiterungen (STUDIO-BROWSEREXT-01) · Bereich: Entwickeln · Seite: `erweiterung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 
@@ -18,4 +18,4 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | EW-10 | ZIP je Browser, Ordner und Store-Checkliste | Implementiert | `T0825bErweiterung_Ui` |
 | EW-11 | KI fügt einen Baustein hinzu; Claude baut mit | Implementiert | `T0825bErweiterung_Ui` |
 
-0 von 11 Funktionen getestet (noch kein Testlauf eingelesen).
+0 von 11 Funktionen getestet.

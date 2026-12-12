@@ -1,6 +1,6 @@
 # TV- & Uhr-Apps – Umsetzungsstand
 
-Studio: TV- & Uhr-Apps (STUDIO-TVWATCH-01) · Bereich: Entwickeln · Seite: `tvuhr-programm` · Stand: 0.9.141 (Stand f9018ed)
+Studio: TV- & Uhr-Apps (STUDIO-TVWATCH-01) · Bereich: Entwickeln · Seite: `tvuhr-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 
@@ -17,4 +17,4 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | TU-09 | Web-App für den TV-Browser, ohne Internet | Implementiert | `T0825bGeraete_Ui` |
 | TU-10 | KI fügt einen Knopf hinzu; Claude baut mit | Implementiert | `T0825bGeraete_Ui` |
 
-0 von 10 Funktionen getestet (noch kein Testlauf eingelesen).
+0 von 10 Funktionen getestet.

@@ -1,10 +1,11 @@
 # Wissen für die KI – Funktionsmatrix
 
-Studio: Wissen merken (CORE-10) · Bereich: Wissen & Lernen · Seite: `ki-wissen` · Stand: 0.9.132 (Stand fe56875)
+Studio: Wissen merken (CORE-10) · Bereich: Wissen & Lernen · Seite: `ki-wissen` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
@@ -18,8 +19,6 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - Ordner wählen …
 - Word/PDF einlesen einrichten (markitdown)
 - Papierkorb (0)
-- wissen-undo
-- wissen-redo
 - Verweis auf Seite
 - Überschrift
 - Fett

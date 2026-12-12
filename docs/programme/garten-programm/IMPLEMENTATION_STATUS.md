@@ -1,6 +1,6 @@
 # Garten planen – Umsetzungsstand
 
-Studio: Garten planen (STUDIO-GARDEN-01) · Bereich: Technik & Fachgebiete · Seite: `garten-programm` · Stand: 0.9.140 (Stand e789c16)
+Studio: Garten planen (STUDIO-GARDEN-01) · Bereich: Technik & Fachgebiete · Seite: `garten-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 

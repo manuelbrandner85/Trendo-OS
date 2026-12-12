@@ -1,6 +1,6 @@
 # Dateien synchronisieren – Umsetzungsstand
 
-Studio: Dateien synchronisieren (STUDIO-FILESYNC-01) · Bereich: System & Sicherheit · Seite: `abgleich-programm` · Stand: 0.9.139
+Studio: Dateien synchronisieren (STUDIO-FILESYNC-01) · Bereich: System & Sicherheit · Seite: `abgleich-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 
@@ -8,10 +8,10 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 |---|---|---|---|
 | FS-01 | Ordnerpaare anlegen, benennen, wechseln, löschen; links und rechts über „Ordner …“ wählen (Umlaute, Pfade über 260 Zeichen) | Implementiert | `T0821cSichern_Ui` |
 | FS-02 | Vergleich nach Änderungszeit und Größe oder nach Inhalt (SHA-256) | Implementiert | `T0821c_Sichern` |
-| FS-03 | Zeitumstellung: 1 Stunde Unterschied (FAT) gleich – standardmäßig aus, automatisch an, wenn eine Seite FAT/exFAT ist (T-0821k K4); Zeiten mit Abstand zu UTC | Implementiert | `T0821c_Sichern`, `T0821k_Korrektur`, `T0821kKorrektur_Ui` |
+| FS-03 | Zeitumstellung: 1 Stunde Unterschied (FAT) auf Wunsch gleich; Zeiten mit Abstand zu UTC | Implementiert | `T0821c_Sichern` |
 | FS-04 | Spiegeln: rechts wird gleich links, Überzähliges rechts entfernt | Implementiert | `T0821c_Sichern, T0821cSichern_Ui` |
 | FS-05 | Aktualisieren: nur Neues und Neueres nach rechts, rechts nichts löschen, rechts Neueres ist Konflikt | Implementiert | `T0821c_Sichern` |
-| FS-06 | Zweiseitig mit gemerktem Stand: Löschen, Änderungen je Seite, Konflikte; erster Lauf löscht nie; offene Konflikte und fehlgeschlagene Zeilen behalten den alten Stand, unter nicht lesbaren Ordnern nie Löschen (T-0821k W1/W2) | Implementiert | `T0821c_Sichern`, `T0821k_Korrektur`, `T0821kKorrektur_Ui` |
+| FS-06 | Zweiseitig mit gemerktem Stand: Löschen, Änderungen je Seite, Konflikte; erster Lauf löscht nie | Implementiert | `T0821c_Sichern` |
 | FS-07 | Vorschau jeder Aktion mit Kategorien; Richtung je Zeile per Kontextmenü; nichts geändert vor „Ja, synchronisieren“ | Implementiert | `T0821cSichern_Ui` |
 | FS-08 | Altes in den Papierkorb; ohne Papierkorb in den Versionsordner mit Zeit und Zone im Namen | Implementiert | `T0821c_Sichern` |
 | FS-09 | Filter: Ausschlussmuster und „nur diese“; Laufwerks- und „..“-Muster abgelehnt | Implementiert | `T0821c_Sichern` |

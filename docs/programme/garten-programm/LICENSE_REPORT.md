@@ -1,6 +1,6 @@
 # Garten planen – Lizenzen
 
-Studio: Garten planen (STUDIO-GARDEN-01) · Bereich: Technik & Fachgebiete · Seite: `garten-programm` · Stand: 0.9.140 (Stand e789c16)
+Studio: Garten planen (STUDIO-GARDEN-01) · Bereich: Technik & Fachgebiete · Seite: `garten-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 

@@ -1,10 +1,11 @@
 # Baukasten – Funktionsmatrix
 
-Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten` · Stand: 0.9.132 (Stand fe56875)
+Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
@@ -15,8 +16,6 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - Vorlage „Einkaufsliste“ nehmen
 - Leer anfangen
 - Zum Web-Design-Studio
-- builder-undo
-- builder-redo
 - Ausprobieren im Browser
 - Exportieren (ZIP)
 - Mehr ▾

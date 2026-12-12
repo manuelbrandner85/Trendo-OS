@@ -1,8 +1,8 @@
 # Heimautomation – Testplan
 
-Studio: Heimautomation (STUDIO-SMARTHOME-01) · Bereich: Technik & Fachgebiete · Seite: `heimautomation-programm` · Stand: 0.9.140 (Stand 96e590f)
+Studio: Heimautomation (STUDIO-SMARTHOME-01) · Bereich: Technik & Fachgebiete · Seite: `heimautomation-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-17 Tests sprechen dieses Programm an.
+21 Tests sprechen dieses Programm an.
 
 - T-0823a Claude-Weg: Claude klickt „Ja, ausführen“ über die echte Brücke – Karte nennt die Wirkung, weder „Nein“ noch „Ja“ schaltet ein Gerät; „Geräte lesen“ lehnt die Brücke ab
 - T-0823a ECHT: lokale KI (Ollama) in allen drei Studios – nur mit TRENDO_T0823A_ECHT
@@ -21,3 +21,7 @@ Studio: Heimautomation (STUDIO-SMARTHOME-01) · Bereich: Technik & Fachgebiete �
 - T-0823a Netzplan: Router und Switch setzen → im Plan mit der Maus verbinden und verschieben → doppelte Adresse wird gemeldet → Import CSV → PDF, SVG, CSV
 - T-0823a Rechte: Kinderprofil liest und schaltet nichts im Haus (Protokoll „rbac.denied“); Heizung und Netzplan sind reine Planung ohne Systemschritt
 - T-0823a STUDIO-SMARTHOME-01 Adapter: Ablauf als YAML, ausgeschaltet, schaltet nichts; Türschloss und falsche Uhrzeit werden abgelehnt
+- T-0823i Terminbuchung: Claude sieht die Tage mit Namen und kann einen anderen Tag wählen
+- T-0823i: Auch mit Zustimmung liest und füllt Claude keine Zugangsdaten – Token der Heimautomation, WLAN-Passwort des Mikrocontrollers
+- T-0823i: Heimautomation, Heizung, Netzplan und Mikrocontroller sind private Seiten – ohne Zustimmung gibt die Claude-Brücke weder Adressen noch Gerätenamen heraus
+- T-0823i: alle sieben Technik-Studios sind Hüllen-Programme (also in T-0822 „alle Hüllen-Programme“ enthalten); ab Werk ist kein Befehl der Knopfleiste sichtbar, jeder steht im Menü

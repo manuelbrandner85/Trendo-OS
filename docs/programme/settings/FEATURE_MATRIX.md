@@ -1,6 +1,6 @@
 # Einstellungen – Funktionsmatrix
 
-Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `settings` · Stand: 0.9.132 (Stand fe56875)
+Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `settings` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/SYS-12_KATALOG.md`
 
@@ -33,28 +33,31 @@ Quelle: `docs/spec/kataloge/SYS-12_KATALOG.md`
 | SYS-12-P25 | Barrierefreiheits-Bericht | Vorhanden | umgesetzt, Box getestet |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude
 - kie.ai
+- Mehr
 - settings-nav-personen
 - settings-nav-bedien-sehen
 - settings-nav-updates
 - settings-nav-geraete
 - settings-nav-sicherung
 - Mehr Einstellungen (23)
-- Mehr
-- Ausblenden
 - settings-nav-aussehen
 - settings-nav-farbe
 - settings-nav-hintergrund
 - settings-nav-bedienung
 - settings-nav-start
 - settings-nav-mehr
-- • Dunkel Premium
+- Ausblenden
+- theme-dunkel
 - Hell
 - Wie Windows (hell/dunkel)
 - Hoher Kontrast
+- symbols-schlicht
+- symbols-foto
 - style-trendo
 - style-windows
 - style-mac
@@ -67,6 +70,7 @@ Quelle: `docs/spec/kataloge/SYS-12_KATALOG.md`
 - accent-bernstein
 - accent-grün
 - Farbe passend zum Hintergrund wählen
+- wall-graphit
 - wall-gold-orbit
 - wall-orbit
 - wall-abendrot
@@ -77,19 +81,15 @@ Quelle: `docs/spec/kataloge/SYS-12_KATALOG.md`
 - Hintergrund nach Tageszeit wechseln (Morgen · Wellen · Bergsee · Polarlicht)
 - Bewegung reduzieren (keine Animationen)
 - Updates automatisch laden (Noch nicht geprüft)
-- • Normal
+- size-100
 - Groß
 - Sehr groß
-- Normal
+- density-normal
 - Kompakt
-- • Automatisch
+- power-auto
 - Volle Effekte
 - Sparsam (Raspberry Pi)
 - Weitermachen
 - Aktuelle Projekte
 - Welche KI hilft
 - Geräte und Messwerte
-- KI-Helfer bei der Arbeit
-- Studios auf dem Desktop
-- Freie Programme
-- Erdkugel mit Überblick (Dein Trendo)

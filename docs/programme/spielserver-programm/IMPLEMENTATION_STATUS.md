@@ -1,6 +1,6 @@
 # Spiele-Server & Bestenlisten – Umsetzungsstand
 
-Studio: Spiele-Server & Bestenlisten (STUDIO-GAMESERVER-01) · Bereich: Entwickeln · Seite: `spielserver-programm` · Stand: 0.9.142 (Stand f817b6a)
+Studio: Spiele-Server & Bestenlisten (STUDIO-GAMESERVER-01) · Bereich: Entwickeln · Seite: `spielserver-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 
@@ -19,5 +19,7 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | GS-11 | Anbindung für Browserspiele, Pixel-Spiele und Godot, dazu ein Beispielspiel | Implementiert | `reports/T-0825c/logs` |
 | GS-12 | Lokale KI legt Listen nach Ja an, Claude baut mit; Starten und weitere Webseiten nur die Person | Implementiert | `T0825cSpielserver_Ui` |
 | GS-13 | Freunde, Chat, Turniere, Spielsuche, Regeln auf dem Server | Geplant | `–` |
+| GS-14 | Eigene HTML-Spiele im Ordner `www` liefert der Server selbst aus; fremde Seiten und per Doppelklick geöffnete Dateien lehnt er ab | Implementiert | `T0825cSpielserver_Ui` |
+| GS-15 | Die Datendatei bleibt begrenzt: Verdichten, Höchstzahl je Spieler und Minute, Obergrenze für alle Spielstände | Implementiert | `T0825cSpielbuch_Ui` |
 
-0 von 13 Funktionen getestet.
+0 von 15 Funktionen getestet.

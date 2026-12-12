@@ -1,9 +1,9 @@
 # Renovieren & Material – Produktionspaket
 
-Studio: Renovieren & Material (STUDIO-RENOVATE-01) · Bereich: Technik & Fachgebiete · Seite: `renovieren-programm` · Stand: 0.9.140 (Stand e789c16)
+Studio: Renovieren & Material (STUDIO-RENOVATE-01) · Bereich: Technik & Fachgebiete · Seite: `renovieren-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Arbeitsfläche: Raumblatt mit Rechenweg, Verlegeplan, Einkaufsliste und Ablauf (wie ein Handwerker-Aufmaß)  
-Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0823c/logs/ergebnis.txt; Lauf: 9 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0823c/logs/ergebnis.txt; Lauf: 14 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 
 ## Inhalt

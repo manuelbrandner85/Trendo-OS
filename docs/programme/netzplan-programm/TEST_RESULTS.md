@@ -1,10 +1,10 @@
 # Netzwerk planen – Testergebnisse
 
-Studio: Netzwerk planen (STUDIO-NETPLAN-01) · Bereich: Technik & Fachgebiete · Seite: `netzplan-programm` · Stand: 0.9.140 (Stand 96e590f)
+Studio: Netzwerk planen (STUDIO-NETPLAN-01) · Bereich: Technik & Fachgebiete · Seite: `netzplan-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `app1.trx, app2.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 16 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 24 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -25,3 +25,11 @@ Bestanden 16 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0823a Netzplan: Router und Switch setzen → im Plan mit der Maus verbinden und verschieben → doppelte Adresse wird gemeldet → Import CSV → PDF, SVG, CSV | ✓ bestanden |
 | T-0823a Rechte: Kinderprofil liest und schaltet nichts im Haus (Protokoll „rbac.denied“); Heizung und Netzplan sind reine Planung ohne Systemschritt | ✓ bestanden |
 | T-0823a STUDIO-NETPLAN-01 Adapter: /24 in vier /26 mit 62 nutzbaren Adressen; kürzeres Präfix und falsches Netz werden abgelehnt | ✓ bestanden |
+| T-0823i Terminbuchung: Claude sieht die Tage mit Namen und kann einen anderen Tag wählen | ✓ bestanden |
+| T-0823i: Auch mit Zustimmung liest und füllt Claude keine Zugangsdaten – Token der Heimautomation, WLAN-Passwort des Mikrocontrollers | ✓ bestanden |
+| T-0823i: Heimautomation, Heizung, Netzplan und Mikrocontroller sind private Seiten – ohne Zustimmung gibt die Claude-Brücke weder Adressen noch Gerätenamen heraus | ✓ bestanden |
+| T-0823i: alle sieben Technik-Studios sind Hüllen-Programme (also in T-0822 „alle Hüllen-Programme“ enthalten); ab Werk ist kein Befehl der Knopfleiste sichtbar, jeder steht im Menü | ✓ bestanden |
+| T-0823k 19: Beispielplan in der Gesamtansicht – ganz zu sehen, Namen ab 12 px, Adressen ab 11 px auf dem Bildschirm | ✓ bestanden |
+| T-0823k 19: Breiter alter Plan startet lesbar mit Hinweis, „Alles zeigen“ zeigt alles; Vorleser nennt das gewählte Gerät; Ports erst beim Vergrößern | ✓ bestanden |
+| T-0823k 19: Stark verkleinert gezeichnet (Fenster-Animation) – der Plan stürzt nicht ab und bleibt lesbar | ✓ bestanden |
+| T-0823k 24: Netzrechner zählt den Router mit – 254 Geräte brauchen ein /23, die Spalte „mit Router“ zeigt 255 | ✓ bestanden |

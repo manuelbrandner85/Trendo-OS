@@ -1,6 +1,6 @@
 # Systemprotokolle – Lizenzen
 
-Studio: Systemprotokolle (STUDIO-EVENTLOG-01) · Bereich: System & Sicherheit · Seite: `ereignisse-programm` · Stand: 0.9.139 (Stand ca18bce)
+Studio: Systemprotokolle (STUDIO-EVENTLOG-01) · Bereich: System & Sicherheit · Seite: `ereignisse-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 

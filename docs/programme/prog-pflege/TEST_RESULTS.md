@@ -1,10 +1,10 @@
 # Pflegen – Testergebnisse
 
-Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `prog-pflege` · Stand: 0.9.132 (Stand fe56875)
+Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `prog-pflege` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `api.trx, app.trx, core.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 27 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 29 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -35,3 +35,5 @@ Bestanden 27 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0764 UI: Kinderprofil – „Portable Programme: Prüfen und entpacken“ entpackt nichts (Kern lehnt ab), Erwachsene schon | ✓ bestanden |
 | T-0799 P2: „Pflegen“ hat genau eine goldene Hauptaktion („Nach Updates schauen“); die anderen Knöpfe sind normal und funktionieren | ✓ bestanden |
 | T-0813 E2E Programmpflege: „Ja, zurücksetzen“ (alle Einstellungen) – Nein: Einstellungsdatei byte-gleich, keine Sicherung; Ja: zurückgesetzt mit Sicherung | ✓ bestanden |
+| T-0815 E2E Programmpflege: entferntes Programm „Wiederherstellen“ und „Ja, endgültig löschen“ der Sicherung – Karte nennt Programm, Datum, Größe und Ordner; Nein: Werkzeugordner byte-gleich; Ja: genau das | ✓ bestanden |
+| T-0815 Erster Klick ohne eigene Karte (Programmpflege): „Endgültig löschen …“ öffnet nur die Rückfrage der Seite – keine Karte, nichts geändert; die Karte kommt erst bei „Ja, endgültig löschen“ | ✓ bestanden |

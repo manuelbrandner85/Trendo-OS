@@ -1,6 +1,6 @@
 # Freie Bilder & Klänge – Funktionsmatrix
 
-Studio: Freie Bilder & Klänge finden (X-07) · Bereich: Kreativ & Medien · Seite: `assets` · Stand: 0.9.132 (Stand fe56875)
+Studio: Freie Bilder & Klänge finden (X-07) · Bereich: Kreativ & Medien · Seite: `assets` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/X-07_KATALOG.md`
 
@@ -23,6 +23,7 @@ Quelle: `docs/spec/kataloge/X-07_KATALOG.md`
 | FM-15 | Claude als Rechercheur: sucht, prüft Lizenzen, merkt, Namensnennung automatisch | Vorhanden | umgesetzt |
 
 ## Werkzeuge der Oberfläche
+- auftrag-einklappen
 - Los
 - KI ▾
 - Claude

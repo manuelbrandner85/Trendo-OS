@@ -1,6 +1,6 @@
 # Flyer & Visitenkarten – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Flyer & Visitenkarten (STUDIO-PRINT-01) · Bereich: Business & Geld · Seite: `flyer-programm` · Stand: 0.9.138
+Studio: Flyer & Visitenkarten (STUDIO-PRINT-01) · Bereich: Business & Geld · Seite: `flyer-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Analyse: [Vorbild-Analyse Druck: Affinity von Canva, InDesign, Canva-Druck, Druckerei-Designer (Clean-Room)](../../../docs/claude/vorbilder/druck-affinity-canva.md)
 

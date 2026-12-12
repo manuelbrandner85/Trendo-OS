@@ -1,6 +1,6 @@
 # Server & Container – Funktionsmatrix
 
-Studio: Server & Container (STUDIO-SERVER-01) · Bereich: Entwickeln · Seite: `server-programm` · Stand: 0.9.142 (Stand f817b6a)
+Studio: Server & Container (STUDIO-SERVER-01) · Bereich: Entwickeln · Seite: `server-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/STUDIO-SERVER-01_KATALOG.md`
 
@@ -19,6 +19,8 @@ Quelle: `docs/spec/kataloge/STUDIO-SERVER-01_KATALOG.md`
 | SV-11 | Plan als SVG und PDF, Prüfbericht als Markdown | Vorhanden | umgesetzt |
 | SV-12 | Lokale KI legt Dienste nach Ja an, Claude baut mit und startet eigene Pläne ohne schwere Funde; Ports ins Netz und Passwörter nur die Person | Vorhanden | umgesetzt |
 | SV-13 | Konsole im Container, mehrere Rechner, Abbilder verwalten | Noch zu entwickeln | offen |
+| SV-14 | Geprüft wird die Datei, die wirklich startet, samt Zusatzangaben; offene Netze, Zugriff auf diesen Rechner und nachgeladene Dateien werden genannt | Vorhanden | umgesetzt |
+| SV-15 | Docker oder Podman bekommt nur Systemwerte, hinterlegte Geheimnisse und bestätigte Werte von diesem PC | Vorhanden | umgesetzt |
 
 ## Werkzeuge der Oberfläche
 - Webserver (Dienste)

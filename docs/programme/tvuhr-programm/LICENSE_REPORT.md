@@ -1,6 +1,6 @@
 # TV- & Uhr-Apps – Lizenzen
 
-Studio: TV- & Uhr-Apps (STUDIO-TVWATCH-01) · Bereich: Entwickeln · Seite: `tvuhr-programm` · Stand: 0.9.141 (Stand f9018ed)
+Studio: TV- & Uhr-Apps (STUDIO-TVWATCH-01) · Bereich: Entwickeln · Seite: `tvuhr-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 

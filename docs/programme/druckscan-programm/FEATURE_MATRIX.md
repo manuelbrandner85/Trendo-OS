@@ -1,6 +1,6 @@
 # Drucker & Scanner – Funktionsmatrix
 
-Studio: Drucker & Scanner (STUDIO-PRINTSCAN-01) · Bereich: System & Sicherheit · Seite: `druckscan-programm` · Stand: 0.9.139 (Stand 957c0ea)
+Studio: Drucker & Scanner (STUDIO-PRINTSCAN-01) · Bereich: System & Sicherheit · Seite: `druckscan-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/STUDIO-PRINTSCAN-01_KATALOG.md`
 

@@ -1,10 +1,10 @@
 # Dokumentation schreiben – Testergebnisse
 
-Studio: Dokumentation schreiben (STUDIO-DOCS-01) · Bereich: Entwickeln · Seite: `doku-programm` · Stand: 0.9.142 (Stand 3f8856d)
+Studio: Dokumentation schreiben (STUDIO-DOCS-01) · Bereich: Entwickeln · Seite: `doku-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
-Lauf: `app.trx, kern.trx`
+Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
 
-Bestanden 8 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -17,3 +17,7 @@ Bestanden 8 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0825c Doku: Getipptes bleibt beim Seitenwechsel, beim Wechsel des Dokuments, beim Sichern und im Export; Rückgängig erscheint im Editor | ✓ bestanden |
 | T-0825c Doku: Über die Menüleiste Seiten anlegen, ordnen, Bausteine einfügen und prüfen; falsche Dateinamen ändern nichts | ✓ bestanden |
 | T-0825c ECHT: lokale KI in „Dokumentation schreiben“ | übersprungen |
+| T-0825i 7: Der Installer sagt, dass das schnelle Setup den Lizenztext nicht anzeigt; die Dokumentation nennt fehlende PDF-Zeichen schon vor dem Export in der Statusleiste | ✓ bestanden |
+| T-0825i Exporte zweimal: Die Person und Claude bekommen jedes Mal eine neue Datei, keine vorhandene ändert sich | ✓ bestanden |
+| T-0825k C2: Die Arbeitsfläche reicht bis zur Statuszeile unten im Fenster, in jeder Größe; die Seite selbst rollt nicht | ✓ bestanden |
+| T-0825k: Eine Zeitüberschreitung bei einem Muster wird zur Meldung statt zum Absturz | ✓ bestanden |

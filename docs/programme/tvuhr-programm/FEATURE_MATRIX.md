@@ -1,6 +1,6 @@
 # TV- & Uhr-Apps – Funktionsmatrix
 
-Studio: TV- & Uhr-Apps (STUDIO-TVWATCH-01) · Bereich: Entwickeln · Seite: `tvuhr-programm` · Stand: 0.9.141 (Stand f9018ed)
+Studio: TV- & Uhr-Apps (STUDIO-TVWATCH-01) · Bereich: Entwickeln · Seite: `tvuhr-programm` · Stand: 0.9.142 (Stand 51ca3f0)
 
 Quelle: `docs/spec/kataloge/STUDIO-TVWATCH-01_KATALOG.md`
 
