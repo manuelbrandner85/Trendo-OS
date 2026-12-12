@@ -9,8 +9,10 @@ namespace Trendo.App;
 
 /// <summary>T-0228 Stufe C: Tabellenraster von Trendo Tabelle. Zeichnet nur den sichtbaren Ausschnitt (schnell auch bei großen Tabellen),
 /// mit Spalten-/Zeilenköpfen, Gitter, Auswahl, Fett, Füllfarbe, Rahmen, Zahlenformaten. Bedienung wie in Calc/Excel.</summary>
-public sealed class SheetGridView : Control
+public sealed class SheetGridView : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Tabellenraster";
     public const double HeaderW = 46, HeaderH = 24, RowH = 24, CharW = 7.4;
     public SheetDoc Doc { get; set; } = new();
     public Sheet Sheet { get; set; } = new("Tabelle1");

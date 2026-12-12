@@ -508,7 +508,7 @@ public partial class MainWindow
         };
         var hero = new Border
         {
-            Name = "tv-hero", CornerRadius = new CornerRadius(16), Padding = new Thickness(20, 14), ClipToBounds = true, BoxShadow = CardShadow,
+            Name = "tv-hero", [WorkSurface.KindProperty] = "Streaming-Startseite", CornerRadius = new CornerRadius(16), Padding = new Thickness(20, 14), ClipToBounds = true, BoxShadow = CardShadow,
             Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
                 GradientStops = { new GradientStop(Color.Parse("#FF313131"), 0), new GradientStop(Color.Parse("#FF1F1F1F"), 0.55), new GradientStop(Color.Parse("#FF1B1406"), 1) } },
             BorderBrush = EdgeLit, BorderThickness = new Thickness(1),
@@ -591,7 +591,7 @@ public partial class MainWindow
 
     Control TvLive()
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("340,*"), Name = "tv-live" };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("340,*"), Name = "tv-live", [WorkSurface.KindProperty] = "Sender-Liste mit Live-Bild" };
         // Links: Gruppen, Suche, Sender als edle Karten
         var left = new StackPanel { Spacing = 8, Margin = new Thickness(0, 0, 14, 0) };
         var groups = new List<string> { "Alle", "Favoriten", "Zuletzt" };

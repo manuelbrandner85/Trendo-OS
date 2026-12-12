@@ -1032,7 +1032,7 @@ public partial class MainWindow
     Control CourseWorkspace(ProgramDocument d)
     {
         var k = CourseOf(d); var viewing = CourseViewing(d); var who = viewing ? CourseLearner(d) : null;
-        var grid = new Grid { Name = "cs-root", ColumnDefinitions = new ColumnDefinitions("250,14,*"), Margin = new Thickness(4, 0, 10, 4) };
+        var grid = new Grid { Name = "cs-root", [WorkSurface.KindProperty] = "Kurs-Editor mit Gliederung, Lektionsbausteinen und Lernansicht (wie Teachable)", ColumnDefinitions = new ColumnDefinitions("250,14,*"), Margin = new Thickness(4, 0, 10, 4) };
         var nav = new Border { Name = "cs-nav", Padding = new Thickness(10), CornerRadius = new CornerRadius(12), Background = WkCardBg, BorderBrush = WkLine, BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Top, Child = CourseOutline(d, k, viewing, who) };
         grid.Children.Add(nav);
         var main = new StackPanel { Name = viewing ? "cs-view-main" : "cs-editor", Spacing = 0, Background = Brushes.Transparent, MinHeight = 400 }; // durchgehend Ablagefläche

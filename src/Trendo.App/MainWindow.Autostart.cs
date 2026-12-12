@@ -219,7 +219,7 @@ public partial class MainWindow
     Control AsWorkspace(ProgramDocument d)
     {
         var b = AsBuch(d);
-        var root = new Grid { Name = "as-work", ColumnDefinitions = new ColumnDefinitions("3*,12,2*"), Margin = new Thickness(4, 0, 10, 4) };
+        var root = new Grid { Name = "as-work", [WorkSurface.KindProperty] = "Autostart-Liste mit Bewertung, Plan und Sicherungen (wie Autoruns)", ColumnDefinitions = new ColumnDefinitions("3*,12,2*"), Margin = new Thickness(4, 0, 10, 4) };
         var links = new StackPanel { Spacing = Raster.A8 };
         var zahlen = new WrapPanel();
         zahlen.Children.Add(GeldKennzahl("as-k-alle", "Autostarts", b.Eintraege.Count.ToString()));

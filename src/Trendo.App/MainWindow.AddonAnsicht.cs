@@ -14,7 +14,7 @@ public partial class MainWindow
 
     Control AdWorkspace(ProgramDocument d)
     {
-        var b = AdBuchVon(d); var root = new StackPanel { Name = "ad-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(AddonKey, "ad", Addonbuch.Ansichten, b.Ansicht, a => AdZeige(d, a)));
+        var b = AdBuchVon(d); var root = new StackPanel { Name = "ad-work", [WorkSurface.KindProperty] = "Programm und Angaben, Befehle aus Bausteinen, Einstellungen, Code und echte Probe (wie Yeoman, Blender Extensions)", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(AddonKey, "ad", Addonbuch.Ansichten, b.Ansicht, a => AdZeige(d, a)));
         if (EwFremd(d, AddonKey, "ad", "unter „Code“") is { } fremd) root.Children.Add(fremd); if (DdFortschritt(AddonKey, "ad") is { } fort) root.Children.Add(fort);
         try { root.Children.Add(b.Ansicht switch { "befehle" => AdBefehleSicht(d, b), "einstellungen" => AdEinstellungenSicht(d, b), "code" => AdCodeSicht(d, b), "pruefung" => AdPruefungSicht(d, b), _ => AdAngabenSicht(d, b) }); }
         catch (Exception e) when (e is InvalidOperationException or IOException or ArgumentException) { root.Children.Add(HausZeile(e.Message, K4Bad, "ad-fehler")); }

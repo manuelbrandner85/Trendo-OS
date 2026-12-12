@@ -92,7 +92,7 @@ public partial class MainWindow
             i++;
         }
         Border Pane(Control c, string name) => new() { Name = name, Child = new ScrollViewer { Content = c }, Background = TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(10), BoxShadow = CardShadow };
-        var g = new Grid { Name = "game-shelf", ColumnDefinitions = new ColumnDefinitions("260,*,320"), ColumnSpacing = 10 };
+        var g = new Grid { Name = "game-shelf", [WorkSurface.KindProperty] = "Spielesammlung (Bibliothek, gewähltes Spiel mit Einstellungen, Neu und Unreal)", ColumnDefinitions = new ColumnDefinitions("260,*,320"), ColumnSpacing = 10 };
         g.Children.Add(Pane(lib, "game-left")); g.Children.Add(Pos(Pane(center, "game-mid"), 1)); g.Children.Add(Pos(Pane(sp, "game-right"), 2));
         return FitKreativPage("Spiele-Studio", new Panel(), g);
     }

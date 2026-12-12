@@ -8,8 +8,10 @@ using Trendo.Core;
 namespace Trendo.App;
 
 /// <summary>Stoffbahn des Schnittlagebilds: Teile ziehen (1-cm-Raster), Doppelklick dreht, Überlappung/Stoffrand rot, Verbrauchslinie.</summary>
-public sealed class MarkerCanvas : Control
+public sealed class MarkerCanvas : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Schnittlage (Teile auf der Stoffbahn)";
     public IReadOnlyList<Marker.Piece> Pieces { get; set; } = [];
     public List<Marker.Placed> Layout { get; set; } = [];
     public double FabricW { get; set; } = 140;

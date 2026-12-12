@@ -13,7 +13,7 @@ public partial class MainWindow
 
     Control IbWorkspace(ProgramDocument d)
     {
-        var b = IbBuchVon(d); var root = new StackPanel { Name = "ib-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(InstallerKey, "ib", Setupbuch.Ansichten, b.Ansicht, a => IbZeige(d, a)));
+        var b = IbBuchVon(d); var root = new StackPanel { Name = "ib-work", [WorkSurface.KindProperty] = "Programmordner, Dateien, Installation, Prüfung und Setup in fünf Schritten (wie Inno Setup, Advanced Installer, Velopack)", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(InstallerKey, "ib", Setupbuch.Ansichten, b.Ansicht, a => IbZeige(d, a)));
         if (EwFremd(d, InstallerKey, "ib", "unter „Programm“") is { } fremd) root.Children.Add(fremd); if (DdFortschritt(InstallerKey, "ib") is { } fort) root.Children.Add(fort);
         try { root.Children.Add(b.Ansicht switch { "dateien" => IbDateienSicht(d, b), "installation" => IbInstallationSicht(d, b), "pruefung" => IbPruefungSicht(d, b), "bauen" => IbBauenSicht(d, b), _ => IbProgrammSicht(d, b) }); }
         catch (Exception e) when (e is InvalidOperationException or IOException or ArgumentException) { root.Children.Add(HausZeile(e.Message, K4Bad, "ib-fehler")); }

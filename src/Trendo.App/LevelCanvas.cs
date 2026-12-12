@@ -8,8 +8,10 @@ namespace Trendo.App;
 
 /// <summary>Level-Editor der Spiele-Werkstatt: Kachelraster zum Malen. Linke Maustaste malt die gewählte Kachel (auch ziehend),
 /// rechte Maustaste radiert; ein Strich ist beim Loslassen ein Schritt im Rückgängig. Start (S) gibt es nur einmal.</summary>
-public sealed class LevelCanvas : Control
+public sealed class LevelCanvas : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Level-Editor";
     public List<string> Rows { get; set; } = [];
     public char Tile { get; set; } = '#';
     public double Cell { get; set; } = 22;

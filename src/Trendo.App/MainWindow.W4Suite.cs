@@ -163,7 +163,7 @@ public partial class MainWindow
     {
         const string V = "vorhaben";
         var steps = CreationSuite.Steps(open);
-        var modes = new WrapPanel { Name = "suite-modes" };
+        var modes = new WrapPanel { Name = "suite-modes", [WorkSurface.KindProperty] = "Projektplaner (Übersicht, Liste, Tafel, Zeitplan, Dateien – wie Asana)" };
         foreach (var (m, l) in new[] { ("uebersicht", "Übersicht"), ("liste", "Liste"), ("kanban", "Tafel"), ("zeitplan", "Zeitplan"), ("dateien", "Dateien") })
         {
             var b = new Button { Name = "suite-mode-" + m, Content = l, FontSize = 12, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(14),

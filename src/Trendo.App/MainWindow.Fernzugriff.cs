@@ -343,7 +343,7 @@ public partial class MainWindow
         var b = FzBuchVon(d); var mode = FzModeOf(d);
         var kopf = GtAnsichten(FernKey, "fz", FzModes, mode, i => { _fzMode[d.Id] = i; if (i == 1 && b.EigenerPc is null) _ = FzPcLesen(d); }, i => i == 0 ? $"Verbindungen ({b.Profile.Count})" : "Dieser PC");
         Control body = mode == 1 ? FzPcView(d, b) : FzListeView(d, b);
-        var grid = GtRahmen("fz-work", FernKey, "fz", kopf, body);
+        var grid = WorkSurface.Mark(GtRahmen("fz-work", FernKey, "fz", kopf, body), "Verbindungsliste mit Gruppen und Details (wie Remote Desktop Manager)");
         BueroFileDrop(grid, FernKey, f => FzImportExt.Contains(Path.GetExtension(f).ToLowerInvariant()), ".rdp-Dateien, SSH-config oder Profil-Dateien (.json)", (doc, files) => ProgramRun(FernKey, () => { foreach (var f in files) FzImport(doc, f); }));
         return grid;
     }

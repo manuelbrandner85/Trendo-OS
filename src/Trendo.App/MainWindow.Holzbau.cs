@@ -327,7 +327,7 @@ public partial class MainWindow
     {
         var p = HbProjekt(d); var mode = HbModeOf(d);
         var kopf = GtAnsichten(HolzKey, "hb", HbModes, mode, i => HbSetMode(d, i));
-        var grid = GtRahmen("hb-work", HolzKey, "hb", kopf, mode switch { 1 => HbZuschnittView(d, p), 2 => HbVerbView(d, p), 3 => HbEinkaufView(d, p), _ => HbTeileView(d, p) });
+        var grid = WorkSurface.Mark(GtRahmen("hb-work", HolzKey, "hb", kopf, mode switch { 1 => HbZuschnittView(d, p), 2 => HbVerbView(d, p), 3 => HbEinkaufView(d, p), _ => HbTeileView(d, p) }), "3D-Möbel mit Stückliste, Zuschnittplan und Bohrmaßen (wie CutList Optimizer)");
         BueroFileDrop(grid, HolzKey, BueroExt(".csv", ".txt"), "eine Stückliste (CSV)", (doc, files) => ProgramRun(HolzKey, () => HbImport(doc, files[0])));
         return grid;
     }

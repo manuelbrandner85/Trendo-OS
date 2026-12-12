@@ -20,7 +20,7 @@ public partial class MainWindow
 
     Control TvGuide()
     {
-        var sp = new StackPanel { Spacing = 8, Name = "tv-guide" };
+        var sp = new StackPanel { Spacing = 8, Name = "tv-guide", [WorkSurface.KindProperty] = "Programmraster (TV-Zeitschiene)" };
         var now = DateTime.UtcNow; var progs = TvProgs(); var recs = Tv.Recordings;
         var from = Trendo.Core.Tv.TvGuide.Start(now, _tvGuideDay, _tvGuideHour); var to = from.AddHours(GuideHours);
         var today = now.ToLocalTime().Date; var fromHour = (from.ToLocalTime() - today.AddDays(_tvGuideDay)).TotalHours;

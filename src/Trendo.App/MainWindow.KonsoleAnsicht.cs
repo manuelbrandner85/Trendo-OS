@@ -17,7 +17,7 @@ public partial class MainWindow
 
     Control KbWorkspace(ProgramDocument d)
     {
-        var b = KbBuchVon(d); var root = new FuellStapel { Fuellt = b.Ansicht is not ("probe" or "faelle" or "code"), Name = "kb-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(KonsoleKey, "kb", Konsolenbuch.Ansichten, b.Ansicht, a => KbZeige(d, a)));
+        var b = KbBuchVon(d); var root = new FuellStapel { Fuellt = b.Ansicht is not ("probe" or "faelle" or "code"), Name = "kb-work", [WorkSurface.KindProperty] = "Befehlsbaum, Angaben, Bausteine, Probelauf mit Exitcode, Testfälle und Code in drei Sprachen (wie Click, Typer, clap)", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(KonsoleKey, "kb", Konsolenbuch.Ansichten, b.Ansicht, a => KbZeige(d, a)));
         if (EwFremd(d, KonsoleKey, "kb", "unter „Code“") is { } fremd) root.Children.Add(fremd); if (DdFortschritt(KonsoleKey, "kb") is { } fort) root.Children.Add(fort);
         try { root.Children.Add(b.Ansicht switch { "probe" => KbProbeSicht(d, b), "faelle" => KbFaelleSicht(d, b), "code" => KbCodeSicht(d, b), _ => KbBefehleSicht(d, b) }); }
         catch (Exception e) when (e is InvalidOperationException or IOException or ArgumentException) { root.Children.Add(HausZeile(e.Message, K4Bad, "kb-fehler")); }

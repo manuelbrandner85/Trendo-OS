@@ -606,7 +606,7 @@ public partial class MainWindow
         var palCol = Col(palette); var propCol = Col(props);
         foreach (var c in new Control[] { palCol, center, propCol }) Grid.SetRow(c, 1);
         Grid.SetColumnSpan(toolbar, 5);
-        var grid = new Grid { Name = "builder-designer", ColumnDefinitions = new ColumnDefinitions("200,12,*,12,280"), RowDefinitions = new RowDefinitions("Auto,*"), Children = { toolbar, palCol, Pos(center, 2), Pos(propCol, 4) } };
+        var grid = new Grid { Name = "builder-designer", [WorkSurface.KindProperty] = "App-Designer (Bausteine, Vorschau, Eigenschaften)", ColumnDefinitions = new ColumnDefinitions("200,12,*,12,280"), RowDefinitions = new RowDefinitions("Auto,*"), Children = { toolbar, palCol, Pos(center, 2), Pos(propCol, 4) } };
         grid.KeyDown += (_, e) =>
         {
             if (e.Source is TextBox) return; // im Feld bleibt Strg+Z das zeichenweise Rückgängig des Felds

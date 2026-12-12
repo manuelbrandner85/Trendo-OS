@@ -605,7 +605,7 @@ public partial class MainWindow
         var sp = new StackPanel { Spacing = 6 };
         sp.Children.Add(H($"Seiten ({pages.Count})" + (_pwSel.Count > 0 ? $" · {_pwSel.Count} gewählt" : ""), 14));
         sp.Children.Add(P("Anklicken wählt eine Seite (Strg: mehrere, Umschalt: Bereich). Seite mit der Maus an eine andere Stelle ziehen, Rechtsklick oder oben „Seiten“: drehen, löschen, verschieben. „Ausführen“ speichert die neue Reihenfolge.", Muted, 11));
-        var wrap = new WrapPanel { Name = "pw-page-grid" };
+        var wrap = new WrapPanel { Name = "pw-page-grid", [WorkSurface.KindProperty] = "Seitenübersicht mit Vorschaubildern zum Ordnen, Drehen und Löschen (wie PDF24)" }; // T-0828a
         for (var i = 0; i < Math.Min(pages.Count, 400); i++)
         {
             var idx = i; var pg = pages[i]; var on = _pwSel.Contains(i);

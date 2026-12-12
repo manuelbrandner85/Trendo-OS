@@ -391,7 +391,7 @@ public partial class MainWindow
     {
         var p = McProjekt(d); var mode = McModeOf(d); _mcAusgabe = null; var fehler = Mcu.Pruefen(p).Count(x => x.Fehler);
         var kopf = GtAnsichten(McuKey, "mc", McModes, mode, i => ProgramRun(McuKey, () => McSetMode(d, i)), i => i == 0 && fehler > 0 ? $"Pins ({fehler} Fehler)" : McModes[i]);
-        var grid = GtRahmen("mc-work", McuKey, "mc", kopf, mode switch { 1 => McCodeView(d, p), 2 => McBoardView(d, p), _ => McPinView(d, p) });
+        var grid = WorkSurface.Mark(GtRahmen("mc-work", McuKey, "mc", kopf, mode switch { 1 => McCodeView(d, p), 2 => McBoardView(d, p), _ => McPinView(d, p) }), "Board-Zeichnung mit Pinplan, Sketch-Editor und Monitor (wie Arduino IDE)");
         if (p.Code.Length > 0)
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); var h = new TextBlock { Name = "mc-export-hinweis", Text = "Vor dem Export: " + McuGeheim.ExportHinweis, Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, Raster.A8, 0, 0) };

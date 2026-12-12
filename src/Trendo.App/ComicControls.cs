@@ -128,8 +128,10 @@ public static class ComicDraw
 
 /// <summary>T-0697: Arbeitsfläche einer Comicseite. Werkzeuge: Auswahl (Bildfelder und Blasen ziehen, Ecken verformen, Dorn richten, Bildausschnitt mit Alt),
 /// Bildfeld aufziehen, Pinsel und Radierer (Mal-Kern des Künstlerstudios, Strich bleibt im Bildfeld, in dem er beginnt), Sprechblase setzen.</summary>
-public sealed class ComicPageView : Control
+public sealed class ComicPageView : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Comicseite mit Bildfeldern, Sprechblasen und Pinsel (wie Clip Studio Paint)";
     public ComicBook? Book { get; set; }
     public int PageIndex { get; set; }
     public string Tool { get; set; } = "auswahl";

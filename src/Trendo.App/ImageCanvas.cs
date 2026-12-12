@@ -8,8 +8,10 @@ namespace Trendo.App;
 
 /// <summary>Arbeitsfläche der Bildbearbeitung: zeigt das fertig gerechnete Bild eingepasst (oder gezoomt) über einem Karomuster,
 /// rechnet Mauspositionen in Leinwand-Pixel um und zeigt während des Ziehens eine Live-Vorschau (Strich, Form, Ausschnitt, Verschieben).</summary>
-public sealed class ImageCanvas : Control
+public sealed class ImageCanvas : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Bild-Arbeitsfläche (Ebenen)";
     public Bitmap? Image { get; set; }
     public int DocW { get; set; } = 800;
     public int DocH { get; set; } = 600;

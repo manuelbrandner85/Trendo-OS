@@ -322,7 +322,7 @@ public partial class MainWindow
         var mode = VsModeOf(d);
         var bar = GsModes(VsKey, "vs", VsModes, mode, m => VsSetMode(d, m));
         Control body = mode switch { 1 => VsPreview(d, 1040, "vs-preview-desktop"), 2 => VsPreview(d, 390, "vs-preview-phone"), _ => VsEditView(d) };
-        var grid = new Grid { Name = "vs-work", RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(4, 0, 10, 4) };
+        var grid = new Grid { Name = "vs-work", [WorkSurface.KindProperty] = "Abschnitts-Baukasten mit Vorschau Desktop und Handy (wie Webflow)", RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(4, 0, 10, 4) };
         grid.Children.Add(bar); Grid.SetRow(body, 1); grid.Children.Add(body);
         return grid;
     }

@@ -208,7 +208,7 @@ public partial class MainWindow
         var bar = new WrapPanel();
         bar.Children.Add(B("pdf-first", "⏮", () => PdfGo(0), "Erste Seite"));
         bar.Children.Add(B("pdf-prev", "◀", () => PdfGo(PdfPage - (_pdfDouble ? 2 : 1)), "Vorherige Seite"));
-        var pageBox = new TextBox { Name = "pdf-page", Text = (PdfPage + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), Width = 56, Margin = new Thickness(0, 0, 4, 5) };
+        var pageBox = new TextBox { Name = "pdf-page", [WorkSurface.KindProperty] = "PDF-Seite", Text = (PdfPage + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), Width = 56, Margin = new Thickness(0, 0, 4, 5) };
         pageBox.KeyDown += (_, e) => { if (e.Key == Key.Enter && int.TryParse(pageBox.Text, out var n)) { PdfGo(n - 1); Show("pdf"); } };
         bar.Children.Add(pageBox);
         bar.Children.Add(new TextBlock { Name = "pdf-pages-label", Text = $"von {PdfPages}", Foreground = Text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 5) });

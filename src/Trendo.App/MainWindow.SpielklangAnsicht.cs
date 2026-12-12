@@ -75,7 +75,7 @@ public partial class MainWindow
 
     Control SkWorkspace(ProgramDocument d)
     {
-        var b = SkBuch(d); var root = new StackPanel { Name = "sk-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(KlangKey, "sk", SkAnsichten, b.Ansicht, a => SkZeige(d, a)));
+        var b = SkBuch(d); var root = new StackPanel { Name = "sk-work", [WorkSurface.KindProperty] = "Klang-Erzeuger, Ereignisse, Musikraster nach Spiellage und Mischpult (wie FMOD Studio)", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(KlangKey, "sk", SkAnsichten, b.Ansicht, a => SkZeige(d, a)));
         if (DdFortschritt(KlangKey, "sk") is { } fort) root.Children.Add(fort); if (_skAufnahme is { } rec) root.Children.Add(GeldKarte(new StackPanel { Spacing = 6, Children = { (_skRecText = HausZeile(SkAufnahmeText(rec), K4Warn, "sk-rec", true)), GeldKnopf("sk-rec-ende", "Aufnahme beenden", () => ProgramRun(KlangKey, () => SkAufnehmen(d))) } }));
         try { root.Children.Add(b.Ansicht switch { "ereignisse" => SkEreignisse(d, b), "musik" => SkMusik(d, b), "mischpult" => SkMischpult(d, b), "probelauf" => SkProbelauf(d, b), "lizenzen" => SkLizenzen(d, b), _ => SkKlaenge(d, b) }); }
         catch (Exception e) when (e is InvalidOperationException or IOException or ArgumentException) { root.Children.Add(HausZeile(e.Message, K4Bad, "sk-fehler")); }

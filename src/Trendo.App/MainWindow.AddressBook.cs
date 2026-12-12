@@ -140,7 +140,7 @@ public partial class MainWindow
         Control right = _abGroup == "dups" ? AbDuplicates(dups) : _abSel is { } sid && all.FirstOrDefault(c => c.Id == sid) is { } sel ? (_abEdit ? AbEditor(sel) : AbCard(sel, today)) : P(all.Count == 0 ? "" : "Links einen Kontakt anklicken.", Muted, 13);
         // V-16 (T-0684): die drei Spalten füllen die Fensterhöhe (statt nach wenigen Zeilen zu enden); ohne Kontakte steht nur ein Leerzustand da,
         // der leere Kasten rechts wird nicht gezeichnet
-        var body = new Grid { Name = "ab-book", ColumnDefinitions = new ColumnDefinitions(all.Count == 0 ? "Auto,12,*" : "Auto,12,Auto,14,*"), MinHeight = 320 };
+        var body = new Grid { Name = "ab-book", [WorkSurface.KindProperty] = "Adressbuch (Gruppen, Liste, Kontaktkarte)", ColumnDefinitions = new ColumnDefinitions(all.Count == 0 ? "Auto,12,*" : "Auto,12,Auto,14,*"), MinHeight = 320 };
         FillDown(body);
         body.Children.Add(Glass2(side, 10));
         if (all.Count == 0)
@@ -160,7 +160,7 @@ public partial class MainWindow
 
     Control AbCard(Contact c, DateOnly today)
     {
-        var sp = new StackPanel { Name = "ab-card", Spacing = 10 };
+        var sp = new StackPanel { Name = "ab-card", [WorkSurface.KindProperty] = "Kontaktkarte", Spacing = 10 };
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Avatar(c, 96), new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 2, Children = {
             new TextBlock { Name = "ab-card-name", Text = c.Name, Foreground = Text, FontSize = 26, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap },
             new TextBlock { Text = c.Company, Foreground = GoldText(), FontSize = 14, IsVisible = c.Company.Length > 0 },

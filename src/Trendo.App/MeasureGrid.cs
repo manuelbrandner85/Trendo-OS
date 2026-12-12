@@ -10,8 +10,10 @@ namespace Trendo.App;
 
 /// <summary>T-0261: Datentabelle zum direkten Eintippen wie in einer Tabellenkalkulation – Pfeiltasten, Enter (nach unten), Tab (nach rechts),
 /// Tippen überschreibt, F2/Doppelklick bearbeitet, Entf leert. Kopfzeile mit Name und Einheit; Klick auf den Kopf wählt die Spalte.</summary>
-public sealed class MeasureGrid : Panel
+public sealed class MeasureGrid : Panel, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Tabellenraster";
     readonly MeasureSheet _s; readonly Action<int, int, string> _commit; readonly Action<int, int> _select;
     readonly TextBox _edit = new() { IsVisible = false, FontSize = 13, Padding = new Thickness(4, 2), BorderThickness = new Thickness(2), BorderBrush = Brush.Parse("#F5A524") };
     public int Col { get; private set; }
@@ -148,8 +150,10 @@ public sealed class MeasureGrid : Panel
 }
 
 /// <summary>Zeichnet Zeichenelemente in Bildpunkten (Diagramme aus dem Kern).</summary>
-public sealed class ShapeView(Func<double, double, List<Shape>> build, string bg = "#FFFFFF") : Control
+public sealed class ShapeView(Func<double, double, List<Shape>> build, string bg = "#FFFFFF") : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Diagramm/Zeichnung";
     public override void Render(DrawingContext ctx)
     {
         var size = Bounds.Size; if (size.Width < 20) return;

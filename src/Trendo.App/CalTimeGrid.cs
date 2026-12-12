@@ -10,8 +10,10 @@ namespace Trendo.App;
 /// <summary>Kalender-Zeitachse (Tag oder Woche) wie in Kalenderprogrammen: Stundenraster, Termine als Blöcke an ihrer Zeit (Überschneidungen nebeneinander),
 /// Linie für „jetzt“. Termin ziehen verschiebt ihn (15-Minuten-Raster, auch auf andere Tage), Unterkante ziehen ändert die Dauer,
 /// in freier Zeit ziehen legt einen neuen Termin an, Klick wählt aus. Ganztägige Termine stehen im Kopf darüber (eigene Leiste).</summary>
-public sealed class CalTimeGrid : Control
+public sealed class CalTimeGrid : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Kalender-Zeitachse";
     public DateTime FirstDay { get; set; } = DateTime.Today;
     public int Days { get; set; } = 7;
     public double HourHeight { get; set; } = 48;

@@ -231,7 +231,9 @@ public partial class MainWindow
         EwVertraut(d); var p = GappPlan(d); var v = GappS(d); Control inhalt;
         if (p.Problem() is { } x) inhalt = P("Diese App lässt sich nicht anzeigen: " + x + " Strg+Z nimmt die letzte Änderung zurück.", Text);
         else inhalt = v.Modus switch { 1 => GappRegelnView(d, g, p), 2 => GappDatenView(d, g, p), 3 => GappProbeView(d, g, p), 4 => GappFertigView(d, g, p), _ => GappSeitenView(d, g, p) };
-        var grid = GtRahmen(g.Px + "-work", g.Key, g.Px, GtAnsichten(g.Key, g.Px, GappModes, v.Modus, i => { if (i == 3) GappProbieren(d); else v.Modus = i; }), inhalt); DdStreifen(grid, g.Key, g.Px, false);
+        var grid = WorkSurface.Mark(GtRahmen(g.Px + "-work", g.Key, g.Px, GtAnsichten(g.Key, g.Px, GappModes, v.Modus, i => { if (i == 3) GappProbieren(d); else v.Modus = i; }), inhalt),
+            g.Px == "an" ? "Bildschirme in echten Gerätegrößen, Wenn-Dann-Regeln, Daten und bedienbare App (wie Android Studio und Kodular)"
+                         : "Fernseher mit Steuerkreuz und Fokusweg, runde und eckige Uhr mit Krone, Wenn-Dann-Regeln (wie Compose for TV und Wear OS)"); DdStreifen(grid, g.Key, g.Px, false);
         BueroFileDrop(grid, g.Key, BueroExt(GappBildarten), "ein Bild", (doc, files) => GappBildLesen(doc, files[0])); return grid;
     }
 

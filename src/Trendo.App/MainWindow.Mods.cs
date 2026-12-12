@@ -278,7 +278,7 @@ public partial class MainWindow
         else if (v.Png is { } q) inhalt = MoPngView(d, q);
         else inhalt = v.Modus switch { 1 => MoInhaltView(d, w), 2 => MoPruefenView(d, w), 3 => MoLaufView(d, w), _ => MoModsView(d, w) };
         Control kopf = w.Spiel.Daten is null ? new Panel() : GtAnsichten(ModsKey, "mo", MoModes, v.Modus, i => { if (i == 3) MoSpielen(d); else v.Modus = i; });
-        var grid = GtRahmen("mo-work", ModsKey, "mo", kopf, inhalt);
+        var grid = WorkSurface.Mark(GtRahmen("mo-work", ModsKey, "mo", kopf, inhalt), "Mod-Liste mit Ladereihenfolge, Vergleich mit dem Original und Testspiel (wie Mod Organizer und Vortex)");
         BueroFileDrop(grid, ModsKey, BueroExt(ModPaket.Endung, ".png"), "ein Mod-Paket oder ein PNG", (doc, files) => { if (Path.GetExtension(files[0]).Equals(".png", StringComparison.OrdinalIgnoreCase)) MoPng(doc, files[0]); else MoEinlesen(doc, files[0]); });
         return grid;
     }

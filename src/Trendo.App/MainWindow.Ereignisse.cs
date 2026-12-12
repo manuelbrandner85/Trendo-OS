@@ -209,7 +209,7 @@ public partial class MainWindow
     Control EvWorkspace(ProgramDocument d)
     {
         var b = EvBuch(d);
-        var root = new Grid { Name = "ev-work", ColumnDefinitions = new ColumnDefinitions("3*,12,2*"), Margin = new Thickness(4, 0, 10, 4) };
+        var root = new Grid { Name = "ev-work", [WorkSurface.KindProperty] = "Ereignisse nach Art gruppiert mit Filter und Detail (wie die Ereignisanzeige)", ColumnDefinitions = new ColumnDefinitions("3*,12,2*"), Margin = new Thickness(4, 0, 10, 4) };
         var links = new StackPanel { Spacing = Raster.A8 };
         links.Children.Add(EvFilterLeiste(d, b));
 

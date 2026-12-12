@@ -103,7 +103,7 @@ public partial class MainWindow
         side.Children.Add(Act("photo-reload", "Neu einlesen", () => { _photos = null; Show("medien"); }));
 
         var main = _photoView == "doppelte" ? PhotoDuplicates() : PhotoGrid();
-        return new Grid { Name = "photo-album", ColumnDefinitions = new ColumnDefinitions("Auto,14,*"), Children = { Glass2(side, 10), Pos(main, 2) } };
+        return new Grid { Name = "photo-album", [WorkSurface.KindProperty] = "Fotogalerie mit Betrachter", ColumnDefinitions = new ColumnDefinitions("Auto,14,*"), Children = { Glass2(side, 10), Pos(main, 2) } };
     }
 
     List<Photo> PhotoCurrent()

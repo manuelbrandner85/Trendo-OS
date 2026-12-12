@@ -299,7 +299,7 @@ public partial class MainWindow
         presets.Children.Add(stop);
         var timerPanel = Panel("Kurzzeitwecker", "⏱", new StackPanel { Spacing = 14, Children = { dial, presets, P("Läuft weiter, auch wenn du die Seite wechselst – am Ende meldet sich Trendo.", Muted, 11.5) } });
 
-        var desk = new Grid { Name = "tools-desk", ColumnDefinitions = new ColumnDefinitions("*,14,340,14,300"), Children = { notesPanel, Pos(calcPanel, 2), Pos(timerPanel, 4) } };
+        var desk = new Grid { Name = "tools-desk", [WorkSurface.KindProperty] = "Helfer-Arbeitsfläche (Haftnotizen, Rechner mit Tastenfeld, Wecker)", ColumnDefinitions = new ColumnDefinitions("*,14,340,14,300"), Children = { notesPanel, Pos(calcPanel, 2), Pos(timerPanel, 4) } };
         return AppsPage("Werkzeuge", desk);
     }
 

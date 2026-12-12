@@ -39,8 +39,10 @@ public sealed class ArtState
 
 /// <summary>Malfläche: zeigt das Gesamtbild, nimmt Stift (mit Druck), Maus und Berührung an, zoomt mit Strg+Mausrad, verschiebt mit mittlerer Maustaste oder Leertaste.
 /// Zeigt Raster, Spiegelachsen und Fluchtpunkte als Hilfslinien.</summary>
-public sealed class PaintCanvas : Control
+public sealed class PaintCanvas : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Malfläche mit Stift, Ebenen und Hilfslinien (wie Krita)";
     public ArtState? State { get; set; }
     /// <summary>0 = einpassen.</summary>
     public double Zoom { get; set; }

@@ -409,7 +409,7 @@ public partial class MainWindow
         }
         if (SpBusy > 0) bar.Children.Add(new TextBlock { Name = "sp-busy", Text = "Beleg wird gelesen …", Foreground = Muted, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(Raster.A8, 0) });
         var body = mode switch { 1 => SpReisenView(d, b), 2 => SpAbrechnungView(d, b), _ => SpBelegeView(d, b) };
-        var grid = new Grid { Name = "sp-work", RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(4, 0, 10, 4) };
+        var grid = new Grid { Name = "sp-work", [WorkSurface.KindProperty] = "Belege und Reisen mit Beleg-Vorschau und Abrechnung (wie Candis)", RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(4, 0, 10, 4) };
         grid.Children.Add(bar); Grid.SetRow(body, 1); grid.Children.Add(body);
         BueroFileDrop(grid, SpesenKey, BueroExt([.. SpBildExt, ".pdf"]), "Belege als Foto, Scan oder PDF", (doc, files) => _ = SpDateien(doc, files));
         return grid;

@@ -123,7 +123,7 @@ public partial class MainWindow
     {
         var b = HzBuchVon(d); var mode = _hzMode.GetValueOrDefault(d.Id);
         Control body = mode switch { 1 => HzMitFrage(d, b, HzVerbrauch(d, b)), 2 => HzHeizarten(d, b), 3 => HzMassnahmen(d, b), 4 => GeldKarte(HausRollen(new StackPanel { Spacing = Raster.A16, MaxWidth = 820, HorizontalAlignment = HorizontalAlignment.Left, Children = { HausQuellen("hz-quellen", HzTabellen.Quellen), HausText(Heizung.Hinweis, Muted) } })), _ => HzRaeume(d, b) };
-        var g = GtRahmen("hz-work", HeizungKey, "hz", GtAnsichten(HeizungKey, "hz", HzModes, mode, i => HzSetMode(d, i)), body);
+        var g = WorkSurface.Mark(GtRahmen("hz-work", HeizungKey, "hz", GtAnsichten(HeizungKey, "hz", HzModes, mode, i => HzSetMode(d, i)), body), "Raumliste mit Bauteilen und Heizlast, Verbrauch im Jahresverlauf und Vergleich (wie Heizlast-Rechner und Energiekonten)");
         BueroFileDrop(g, HeizungKey, f => Path.GetExtension(f).ToLowerInvariant() is ".csv" or ".txt", "Zählerstände oder Gradtage (CSV)", (doc, files) => ProgramRun(HeizungKey, () => { foreach (var f in files) HzImport(doc, f); }));
         return g;
     }

@@ -167,7 +167,7 @@ Dann bleibt mir nur noch eins.
         box.LostFocus += (_, _) => Commit();
         box.DetachedFromVisualTree += (_, _) => Commit();
         var page = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(6), Padding = new Thickness(26, 20), BoxShadow = BoxShadows.Parse("0 6 24 0 #66000000"), Child = new ScrollViewer { Content = preview } };
-        return new Grid { ColumnDefinitions = new ColumnDefinitions("*,14,*"), Margin = new Thickness(4, 0, 10, 4), Children = { box, Pos(page, 2) } };
+        return new Grid { Name = "film-script-work", [WorkSurface.KindProperty] = "Drehbuch-Editor mit Seitenvorschau im Fountain-Format (wie Highland)", ColumnDefinitions = new ColumnDefinitions("*,14,*"), Margin = new Thickness(4, 0, 10, 4), Children = { box, Pos(page, 2) } };
     }
 
     Control FilmFigures(ProgramDocument d)

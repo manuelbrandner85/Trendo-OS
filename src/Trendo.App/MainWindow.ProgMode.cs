@@ -70,7 +70,7 @@ public partial class MainWindow
     private Control ModeWorkspace(ProgramDocument d)
     {
         // Figur mit Maßlinien (U1)
-        var fig = new Canvas { Name = "mode-figure", Width = 220, Height = 360 };
+        var fig = new Canvas { Name = "mode-figure", [WorkSurface.KindProperty] = "Figur mit Maßen", Width = 220, Height = 360 };
         var skin = Brush.Parse(C("#3A5C8F", "#C8D6EA")); var line = Brush.Parse("#F5A524");
         fig.Children.Add(new Ellipse { Width = 46, Height = 54, Fill = skin, [Canvas.LeftProperty] = 87.0, [Canvas.TopProperty] = 6.0 });
         fig.Children.Add(new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse(d.Flag("women")

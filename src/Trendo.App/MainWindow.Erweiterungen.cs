@@ -190,7 +190,7 @@ public partial class MainWindow
     Control ErwWorkspace(ProgramDocument d)
     {
         EwVertraut(d); var p = ErwPlanVon(d); var v = ErwS(d); Control inhalt = p.Problem() is { } x ? P("Diese Erweiterung lässt sich nicht anzeigen: " + x + " Strg+Z nimmt die letzte Änderung zurück.", Text) : v.Modus switch { 1 => ErwFensterView(d, p), 2 => ErwRechteView(d, p), 3 => ErwCodeView(d, p), 4 => ErwFertigView(d, p), _ => ErwTeileView(d, p) };
-        var g = GtRahmen("ew-work", ErwKey, "ew", GtAnsichten(ErwKey, "ew", ErwModes, v.Modus, i => v.Modus = i), inhalt); DdStreifen(g, ErwKey, "ew", false); return g;
+        var g = WorkSurface.Mark(GtRahmen("ew-work", ErwKey, "ew", GtAnsichten(ErwKey, "ew", ErwModes, v.Modus, i => v.Modus = i), inhalt), "Bausteine für Webseiten, Rechte-Ampel, Testseite mit Vorher und Nachher und erzeugter Code (wie WXT und Extensionizr)"); DdStreifen(g, ErwKey, "ew", false); return g;
     }
     static Image ErwSymbol(ErwPlan p, double g) { var b = new Image { Source = new Avalonia.Media.Imaging.Bitmap(new MemoryStream(AppSymbole.Png(new AppPlan { Farbe = p.Farbe, Symbol = p.Symbol }, 96, 96, 0.66))), Width = g, Height = g }; AutomationProperties.SetName(b, "Symbol der Erweiterung"); return b; }
     static TextBlock ErwT(string t, double g = 14, IBrush? f = null, bool fett = false) => new() { Text = t, FontSize = g, Foreground = f ?? ErwTinte, TextWrapping = TextWrapping.Wrap, FontWeight = fett ? FontWeight.SemiBold : FontWeight.Normal };

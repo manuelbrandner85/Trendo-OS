@@ -305,7 +305,7 @@ public partial class MainWindow
     Control MusicPlayerBar()
     {
         var cur = _queue.Current is { } p ? TrackOf(p) ?? MusicLibrary.Read(p) : null;
-        var bar = new Grid { Name = "music-player", ColumnDefinitions = new ColumnDefinitions("300,*,Auto") }; // T-0731: rechts so breit wie nötig (Einrichten-Knopf passte nicht)
+        var bar = new Grid { Name = "music-player", [WorkSurface.KindProperty] = "Musikspieler", ColumnDefinitions = new ColumnDefinitions("300,*,Auto") }; // T-0731: rechts so breit wie nötig (Einrichten-Knopf passte nicht)
         // links: Titel
         var info = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center };
         if (cur is not null) info.Children.Add(CoverTile(cur.Path, cur.Album, 56));

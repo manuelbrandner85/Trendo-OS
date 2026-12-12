@@ -63,7 +63,7 @@ public partial class MainWindow
     /// <summary>Miniaturleiste neben der Seite: Klick springt hin, die aktuelle Seite ist hervorgehoben.</summary>
     Control PdfThumbStrip()
     {
-        var sp = new StackPanel { Name = "pdf-thumbs", Spacing = 8, Margin = new Thickness(0, 0, 8, 0) };
+        var sp = new StackPanel { Name = "pdf-thumbs", [WorkSurface.KindProperty] = "Seiten-Miniaturen (Ordnen)", Spacing = 8, Margin = new Thickness(0, 0, 8, 0) };
         for (var i = 0; i < Math.Min(PdfPages, 300); i++)
         {
             var on = i == PdfPage || _pdfDouble && i == PdfPage + 1; var idx = i;

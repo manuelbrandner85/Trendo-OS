@@ -464,7 +464,7 @@ public partial class MainWindow
     Control FsWorkspace(ProgramDocument d)
     {
         var b = FsBuch(d); var p = Abgleich.Aktives(b);
-        var root = new StackPanel { Name = "fs-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) };
+        var root = new StackPanel { Name = "fs-work", [WorkSurface.KindProperty] = "Ordnerpaar mit Vergleichsliste links – Aktion – rechts (wie FreeFileSync)", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) };
         var bar = new WrapPanel { Name = "fs-paare" };
         for (var i = 0; i < b.Paare.Count; i++)
         {

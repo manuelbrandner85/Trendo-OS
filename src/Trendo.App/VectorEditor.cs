@@ -153,8 +153,10 @@ public sealed class VectorEditorState
 /// <summary>T-0696: gemeinsamer kleiner Vektor-Editor für Logos &amp; Marken und die Animations-Bühne. Formen und Bézier-Pfade direkt auf der Fläche zeichnen,
 /// wählen, verschieben, drehen, skalieren, Punkte und Griffe ziehen; Raster und Einrasten; Tastenkürzel, Rechtsklick-Menü, SVG/Bild hineinziehen.
 /// Jede fertige Änderung geht als ein Schritt über <see cref="Commit"/> ins Programm-Dokument (Rückgängig über die Hülle).</summary>
-public sealed class VectorEditor : DockPanel
+public sealed class VectorEditor : DockPanel, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Vektor-Zeichenfläche (Formen, Raster, Hilfslinien)";
     public VDoc Doc { get; private set; }
     public VectorEditorState State { get; }
     readonly string _p;

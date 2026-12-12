@@ -6,8 +6,10 @@ using Avalonia.Media;
 namespace Trendo.App;
 
 /// <summary>Ringdiagramm (Anteile je Kategorie) mit Summe in der Mitte; ein Klick auf ein Segment meldet dessen Index, die Auswahl tritt hervor.</summary>
-public sealed class DonutChart : Control
+public sealed class DonutChart : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Diagramm";
     public List<(string Name, string Color, double Value)> Slices { get; set; } = [];
     public string Center { get; set; } = "";
     public string CenterSub { get; set; } = "";

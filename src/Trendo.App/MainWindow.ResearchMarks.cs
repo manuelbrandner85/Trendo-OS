@@ -58,7 +58,7 @@ public partial class MainWindow
     Control ResearchMarkBar(ReaderPage p)
     {
         var note = new TextBox { Name = "rs-mark-note", PlaceholderText = "Notiz zur Markierung (freiwillig)", Width = 260 };
-        var bar = new WrapPanel { Name = "rs-markbar", Children = { new TextBlock { Text = "Text auswählen, dann markieren:", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) } } };
+        var bar = new WrapPanel { Name = "rs-markbar", [WorkSurface.KindProperty] = "Lesemodus mit Markierungen", Children = { new TextBlock { Text = "Text auswählen, dann markieren:", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) } } };
         foreach (var c in ResearchDesk.Colors)
         {
             var cc = c;

@@ -14,8 +14,10 @@ namespace Trendo.App;
 /// <summary>T-0692: Das Schreibfeld von Trendo Text – ein zusammenhängendes Steuerelement über das ganze Dokument. Es zeigt die Seiten des Seitensatzes
 /// (<see cref="FlowDoc"/>, derselbe Umbruch wie im PDF), führt Cursor und Auswahl über Absatz- und Seitengrenzen, nimmt Tastatur und Maus an und ändert
 /// das Dokument nur über <see cref="TextEdit"/>. Gezeichnet werden nur die sichtbaren Seiten.</summary>
-public sealed class TextPageView : Control
+public sealed class TextPageView : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Dokumentseite (Textverarbeitung)";
     public const double Pad = 16, Gap = 18;
     /// <summary>Woher das Dokument kommt – das Schreibfeld hält keine eigene Kopie.</summary>
     public Func<TextDoc> DocSource { get; set; } = () => Fallback;

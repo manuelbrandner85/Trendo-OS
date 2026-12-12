@@ -262,7 +262,7 @@ public partial class MainWindow
         var mode = NlModeOf(d);
         var bar = GsModes(NlKey, "nl", NlModes, mode, m => NlSetMode(d, m));
         Control body = mode switch { 1 => NlPreview(d, false, false, "nl-preview-hell"), 2 => NlPreview(d, true, false, "nl-preview-dunkel"), 3 => NlPreview(d, false, true, "nl-preview-handy"), 4 => NlTextView(d), _ => NlEditView(d) };
-        var grid = new Grid { Name = "nl-work", RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(4, 0, 10, 4) };
+        var grid = new Grid { Name = "nl-work", [WorkSurface.KindProperty] = "Block-Editor für E-Mails mit Vorschau hell, dunkel und Handy (wie Beefree)", RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(4, 0, 10, 4) };
         grid.Children.Add(bar); Grid.SetRow(body, 1); grid.Children.Add(body);
         return grid;
     }

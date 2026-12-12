@@ -44,7 +44,7 @@ public partial class MainWindow
     {
         const string V = "doku-start";
         // Programme
-        var apps = new UniformGrid { Name = "doku-apps", Columns = 5 };
+        var apps = new UniformGrid { Name = "doku-apps", [WorkSurface.KindProperty] = "Office-Startseite (Programme, Vorlagen, Zuletzt benutzt – wie Microsoft 365)", Columns = 5 };
         foreach (var (key, name, sub, kind) in new[] {
                      ("text", "Trendo Text", "Briefe, Berichte, Lebenslauf", "Text"),
                      ("tabelle", "Trendo Tabelle", "Rechnen, Listen, Diagramme", "Tabelle"),

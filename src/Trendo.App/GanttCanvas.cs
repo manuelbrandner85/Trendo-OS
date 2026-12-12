@@ -9,8 +9,10 @@ namespace Trendo.App;
 
 /// <summary>Zeitplan (Gantt): Balken ziehen = verschieben, Kante ziehen = Beginn/Ende ändern, Punkt am Balkenende auf einen anderen Balken ziehen = Abhängigkeit.
 /// Wochenenden schattiert, Heute-Linie, Pfeile für Abhängigkeiten, kritischer Pfad rot umrandet, Meilensteine als Raute.</summary>
-public sealed class GanttCanvas : Control
+public sealed class GanttCanvas : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Zeitplan (Gantt)";
     public IReadOnlyList<PlanBar> Bars { get; set; } = [];
     public DateTime From { get; set; } = DateTime.Today;
     public int DaysShown { get; set; } = 30;

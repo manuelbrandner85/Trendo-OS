@@ -132,7 +132,7 @@ public partial class MainWindow
     {
         var b = HsBuchVon(d); var mode = _hsMode.GetValueOrDefault(d.Id);
         Control body = mode switch { 1 => HsAblaeufe(d, b), 2 => HsProbeView(d, b), 3 => HsVerbindung(d, b), _ => HsRaeume(d, b) };
-        var g = GtRahmen("hs-work", HeimKey, "hs", GtAnsichten(HeimKey, "hs", HsModes, mode, i => HsSetMode(d, i)), body);
+        var g = WorkSurface.Mark(GtRahmen("hs-work", HeimKey, "hs", GtAnsichten(HeimKey, "hs", HsModes, mode, i => HsSetMode(d, i)), body), "Räume als Kacheln, Abläufe aus Wenn, Und, Dann und Probetag auf der Zeitachse (wie Home Assistant)");
         BueroFileDrop(g, HeimKey, f => Path.GetExtension(f).ToLowerInvariant() is ".yaml" or ".yml", "Abläufe aus Home Assistant (YAML)", (doc, files) => ProgramRun(HeimKey, () => { foreach (var f in files) HsImport(doc, f); }));
         return g;
     }

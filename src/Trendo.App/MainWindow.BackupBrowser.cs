@@ -18,7 +18,7 @@ public partial class MainWindow
 
     Control BackupTimeline(IReadOnlyList<FileInfo> list)
     {
-        var strip = new Grid { Name = "backup-timeline", Height = 64, Margin = new Thickness(0, 4, 0, 4) };
+        var strip = new Grid { Name = "backup-timeline", [WorkSurface.KindProperty] = "Sicherungs-Zeitleiste", Height = 64, Margin = new Thickness(0, 4, 0, 4) };
         if (list.Count == 0) return strip;
         var first = list.Min(f => f.LastWriteTime); var last = list.Max(f => f.LastWriteTime); var span = Math.Max(1, (last - first).TotalMinutes);
         var line = new Border { Height = 3, Background = Brush.Parse("#334155"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0) };

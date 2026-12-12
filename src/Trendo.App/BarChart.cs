@@ -5,8 +5,10 @@ using Avalonia.Media;
 namespace Trendo.App;
 
 /// <summary>Säulendiagramm für Monatswerte (eine oder zwei Reihen), mit Verlauf, abgerundeten Säulen und Hilfslinien.</summary>
-public sealed class BarChart : Control
+public sealed class BarChart : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Diagramm";
     public string[] Labels { get; set; } = [];
     public List<(string Name, string Color, double[] Values)> Series { get; } = [];
     public IBrush Foreground { get; set; } = Brushes.Gray;
