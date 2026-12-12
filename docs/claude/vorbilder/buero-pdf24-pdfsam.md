@@ -18,7 +18,7 @@
 - ✓ Vergleichen (Text, mit Seitenangabe)
 - ◐ Schwärzen: Inhalt wird wirklich entfernt, die betroffene Seite wird dabei aber zum Bild (nicht mehr durchsuchbar)
 - ✗ PDF/A umwandeln, Office ↔ PDF in der Werkstatt (geht über „Trendo Text“), Texterkennung im Stapel (geht in „Trendo PDF“)
-- ✗ Ziehen und Ablegen von Dateien aus dem Explorer
+- ◐ Ziehen und Ablegen von Dateien aus dem Explorer (im Code, noch ohne eigenen Test – Stand 12.12.2026)
 
 ## Bedienkonzept
 Wie PDF24: links die Werkzeugleiste (ein Werkzeug je Aufgabe), in der Mitte der Kasten „Werkzeug“ mit den Einstellungen und „Ausführen“, darunter Dateiliste (▲/▼/✕), Seitenübersicht mit Vorschaubildern bzw. Schwärz-Ansicht und die Ergebnisse mit „In Trendo PDF öffnen“ und „Ordner“. Menüband: Dateien, Seiten, Ergebnis. Rechts Angaben zur Datei (Seiten, Größe, Metadaten).

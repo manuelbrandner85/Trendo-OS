@@ -2,7 +2,7 @@
 
 - Programme: „Karten & Einladungen“
 - Vorbilder: Canva, Greetings Island, Paperless Post (alle proprietär; nur Bedienkonzept aus Produktseiten, Blog und App-Store-Beschreibung)
-- Werkzeug: keine fremden Grafiken, Vorlagen oder Texte; eigene Vorlagen aus Farben, Schriften und Texten. Anforderungen mit Prüfungen: `docs/nachbau/karten/anforderungen.md`. Stand 15.11.2026.
+- Werkzeug: keine fremden Grafiken, Vorlagen oder Texte; eigene Vorlagen aus Farben, Schriften und Texten. Anforderungen mit Prüfungen: `docs/nachbau/karten/anforderungen.md`. Funktionskatalog: `docs/spec/kataloge/STUDIO-CARDS-01_KATALOG.md`. Stand 15.11.2026.
 
 ## Funktionen eines Profi-Programms – Stand in Trendo
 ✓ vorhanden · ◐ teilweise · ✗ fehlt
