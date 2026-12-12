@@ -79,7 +79,7 @@ public partial class MainWindow
         SaveSettings();
         _core.Audit.Append(Principal.LocalOwner.Name, "look.symbols", art);
         foreach (var (id, (host, icon, ersatz)) in _dockFaceHosts) host.Child = DockFaceContent(id, icon, ersatz);
-        if (CurrentView == "start" || _deskHost.Children.Count > 0) { _deskHost.Children.Clear(); _deskHost.Children.Add(SafeView("start")); }
+        RefreshDesktop(); DeRefresh();
         _ui.Post(FitDock, DispatcherPriority.Loaded);
     }
 
@@ -246,7 +246,7 @@ public partial class MainWindow
         void Open() => c.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         var extra = c.ContextMenu?.Items.OfType<MenuItem>().ToList() ?? [];
         if (extra.Count == 0) { item.Click += (_, _) => Open(); return item; }
-        var open = new MenuItem { Name = prefix + "-open-" + c.Name, Header = c.Name?.StartsWith("pinbar-", StringComparison.Ordinal) == true ? "Öffnen" : "Wechseln zu" };
+        var open = new MenuItem { Name = prefix + "-open-" + c.Name, Header = c.Name is { } cn && (cn.StartsWith("pinbar-", StringComparison.Ordinal) || cn.StartsWith("os-pin-", StringComparison.Ordinal)) ? "Öffnen" : "Wechseln zu" };
         open.Click += (_, _) => Open();
         item.Items.Add(open);
         foreach (var mi in extra)

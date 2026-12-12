@@ -331,6 +331,7 @@ public partial class MainWindow
         StackPanel stack;
         if (OsStyle) { _osDeskExtras.Children.Clear(); chips.HorizontalAlignment = HorizontalAlignment.Left; _osDeskExtras.Children.Add(chips); _osDeskExtras.Children.Add(projPanel); stack = new StackPanel { Children = { DesktopZettel(), OsDesktopIcons() } }; }
         else stack = new StackPanel { Children = { chips, DesktopZettel(), icons, ContinuePanel(), projPanel } }; // G4: Weitermachen
+        _deskStack = stack; _deskIconsPart = OsStyle ? stack.Children[^1] : icons; // T-0828c: Vorschau im Editor zeigt dieselben Teile
         var g = new Grid { Children = { new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } } };
         DesktopMenu(g);
         if (_deskCenter is not null) _shellParts.Remove(_deskCenter);

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Trendo.Core;
+using Trendo.Core.Shell;
 
 namespace Trendo.App;
 
@@ -30,23 +31,51 @@ public partial class MainWindow
 
     void InitDesktopIcons()
     {
-        _showMap["desktop-symbole"] = DesktopIconsView;
-        if (!ExtraPages.Any(p => p.Key == "desktop-symbole")) ExtraPages.Add(("Desktop-Symbole", "desktop-symbole", ["desktop", "symbol", "symbole", "verknüpfung", "kachel", "aufräumen"]));
+        _showMap["desktop-symbole"] = DesktopEditorView;
+        if (!ExtraPages.Any(p => p.Key == "desktop-symbole")) ExtraPages.Add(("Desktop-Symbole", "desktop-symbole", ["desktop", "symbol", "symbole", "verknüpfung", "kachel", "aufräumen", "desktop einrichten", "startbildschirm", "ordner", "raster", "anheften"]));
     }
 
-    public bool OnDesktop(string id) => _settings.DesktopIcons.Contains(id);
+    /// <summary>Liegt das Symbol auf dem Desktop – direkt oder in einem Ordner?</summary>
+    public bool OnDesktop(string id) => DesktopRules.On(_settings.DesktopIcons, _settings.DesktopLook, id);
 
     /// <summary>Symbol auf den Desktop legen oder wegnehmen (Studio-ID oder „page:Schlüssel“).</summary>
     public void SetOnDesktop(string id, bool on)
     {
-        if (on && !_settings.DesktopIcons.Contains(id)) _settings.DesktopIcons.Add(id);
-        if (!on) _settings.DesktopIcons.Remove(id);
-        SaveSettings();
-        if (CurrentView == "start" || _deskHost.Children.Count > 0) { _deskHost.Children.Clear(); _deskHost.Children.Add(SafeView("start")); }
+        if (on == OnDesktop(id)) return; // unverändert: kein zweites Symbol, kein leerer Rückgängig-Schritt
+        DeskChange(on ? "Hinzugefügt: " + DeskTitle(id) : "Vom Desktop genommen: " + DeskTitle(id),
+            () => { if (on) DesktopRules.Add(_settings.DesktopIcons, _settings.DesktopLook, id); else DesktopRules.Remove(_settings.DesktopIcons, _settings.DesktopLook, [id]); });
     }
+
+    /// <summary>Echten Desktop neu aufbauen – Änderungen aus Editor, Startmenü oder Handy sind sofort zu sehen.</summary>
+    void RefreshDesktop()
+    {
+        if (CurrentView != "start" && _deskHost.Children.Count == 0) return;
+        _deskHost.Children.Clear(); _deskHost.Children.Add(SafeView("start"));
+        ApplyShellAccessibility();
+        _ui.Post(() => { if (_calmShell) CalmLook.Apply(_deskHost); }, Avalonia.Threading.DispatcherPriority.Loaded);
+        // „Studio Manager“ rechts zeigt denselben Stand (gleicher Wert löst nichts aus)
+        if (_rightCol is { } rc)
+            foreach (var sw in Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(rc).OfType<ToggleSwitch>())
+                if (sw.Name?.StartsWith("mgr-", StringComparison.Ordinal) == true) sw.IsChecked = OnDesktop(sw.Name[4..]);
+    }
+
+    /// <summary>Name, der auf dem Desktop steht: der eigene Name, sonst der des Programms.</summary>
+    string DeskTitle(string id) => _settings.DesktopLook.Names.GetValueOrDefault(id) ?? DeskIconInfo(id)?.Title ?? id;
+
+    /// <summary>Ein Symbol öffnen (Programm, Systemseite, App) – derselbe Weg für Desktop und Ordner.</summary>
+    async Task OpenDeskIcon(string id)
+    {
+        if (id.StartsWith("page:", StringComparison.Ordinal)) Show(id[5..]);
+        else if (id.StartsWith("app:", StringComparison.Ordinal)) OpenWebApp(id[4..]);
+        else await OpenStudio(id, DeskIconInfo(id)?.Title ?? id);
+    }
+
+    static string DeskKey(string id) => id.Replace(':', '-');
 
     (string Title, string Sub)? DeskIconInfo(string id)
     {
+        if (DesktopRules.IsFolder(id))
+            return DesktopRules.Folder(_settings.DesktopLook, id) is { } fo ? (fo.Name, fo.Items.Count(i => DeskIconInfo(i) is not null) is var n && n == 1 ? "1 Programm" : $"{n} Programme") : null;
         if (id.StartsWith("app:", StringComparison.Ordinal))
             return WebApps.Get(id[4..]) is { } wa && WebAppInstalled(wa.Id) ? (wa.Name, "App") : null;
         if (id.StartsWith("page:", StringComparison.Ordinal))
@@ -58,6 +87,7 @@ public partial class MainWindow
     /// <summary>Aussehen eines Symbols wie auf dem Desktop: Studios als Bildkachel (Bild, Verlauf), Module mit Farbsymbol.</summary>
     Control DeskIconFace(string id, bool label, double iconSize = 30)
     {
+        if (DesktopRules.IsFolder(id)) return DeskFolderFace(id, label, iconSize);
         if (id.StartsWith("app:", StringComparison.Ordinal) && WebApps.Get(id[4..]) is { } wa)
         {
             // Original-Symbol als Glas-Kachel mittig auf dunklem Grund – der Name steht darunter frei
@@ -109,27 +139,21 @@ public partial class MainWindow
             ToolTip.SetTip(empty, how);
             return empty;
         }
-        var wrap = new WrapPanel { Name = "desk-icons" };
+        var wrap = DeskPanel("desk-icons");
         foreach (var id in ids)
         {
-            var (title, sub) = DeskIconInfo(id)!.Value;
+            var (title, sub) = (DeskTitle(id), DeskIconInfo(id)!.Value.Sub);
             var module = id.StartsWith("page:", StringComparison.Ordinal);
-            var face = new Grid { Children = { DeskIconFace(id, true, FotoSymbole ? 30 : 22) } };
-            // T-0816c (D3): auf der Graphitfläche („Schlicht“) Schrift in Seitenfarben – über Fotos bleibt sie hell (Lesbarkeit über dem Bild)
-            var photoFace = FotoSymbole || id.StartsWith("app:", StringComparison.Ordinal);
-            face.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10, 0, 6, 6), Children = {
-                new TextBlock { Text = title, Foreground = photoFace ? Brushes.White : Text, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = sub, Foreground = photoFace ? Brush.Parse("#C9D6EA") : Muted, FontSize = Schrift.Hilfe, TextTrimming = TextTrimming.CharacterEllipsis } } });
             var webApp = id.StartsWith("app:", StringComparison.Ordinal);
-            var t = new Button { Name = module ? "module-" + id[5..] : webApp ? "app-" + id[4..] : "tile-" + id, Width = 150, Height = 84, Margin = new Thickness(4), Padding = new Thickness(0),
+            var t = new Button { Name = module ? "module-" + id[5..] : webApp ? "app-" + id[4..] : "tile-" + DeskKey(id), Margin = new Thickness(4), Padding = new Thickness(0),
+                HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch, CornerRadius = new CornerRadius(10), ClipToBounds = true,
-                Background = Brushes.Transparent, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Content = face };
-            Avalonia.Automation.AutomationProperties.SetName(t, title); ToolTip.SetTip(t, sub.Length > 0 ? $"{title} – {sub}" : title);
+                Background = Brushes.Transparent, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Content = DeskTileContent(id) };
+            t.SetValue(DeskIconPanel.IconIdProperty, id); t.SetValue(DeskIconPanel.LargeProperty, _settings.DesktopLook.Large.Contains(id));
+            Avalonia.Automation.AutomationProperties.SetName(t, DesktopRules.IsFolder(id) ? $"Ordner {title}, {sub}" : title); ToolTip.SetTip(t, sub.Length > 0 ? $"{title} – {sub}" : title);
             var sid = id;
-            t.Click += async (_, _) => { if (sid.StartsWith("page:", StringComparison.Ordinal)) Show(sid[5..]); else if (sid.StartsWith("app:", StringComparison.Ordinal)) OpenWebApp(sid[4..]); else await OpenStudio(sid, title); };
-            var rm = new MenuItem { Name = "desk-remove-" + id.Replace(':', '-'), Header = "Vom Desktop entfernen" };
-            rm.Click += (_, _) => SetOnDesktop(sid, false);
-            t.ContextMenu = new ContextMenu { Items = { rm } };
+            t.Click += async (_, _) => { if (DesktopRules.IsFolder(sid)) OpenDeskFolder(sid, t); else await OpenDeskIcon(sid); };
+            t.ContextMenu = DeskIconMenu(sid);
             Hover(t); wrap.Children.Add(t);
         }
         var panel = Glass2(new StackPanel { Children = { wrap } }, 10);
@@ -137,52 +161,83 @@ public partial class MainWindow
         return panel;
     }
 
-    /// <summary>Seite „Desktop-Symbole“: alles, was auf den Desktop kann, mit Knopf zum Hinzufügen/Entfernen.</summary>
-    Control DesktopIconsView()
+    /// <summary>T-0828c: Fläche der Symbole im aktuellen Stil – mit Raster, Größe und freien Plätzen aus den Einstellungen. Gilt für Desktop und Vorschau im Editor.</summary>
+    DeskIconPanel DeskPanel(string name)
     {
-        var sp = new StackPanel { Spacing = 8 };
-        sp.Children.Add(H("Desktop-Symbole", 18));
-        sp.Children.Add(P("Lege dir die Studios und Programme auf den Desktop, die du oft brauchst. Alles andere findest du jederzeit im Startmenü.", Text, 13));
-        var search = new TextBox { Name = "desk-icon-search", Text = _deskIconQuery, PlaceholderText = "Suchen …", MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
-        search.TextChanged += (_, _) => { _deskIconQuery = search.Text ?? ""; FillDeskIconList(sp); };
-        sp.Children.Add(search);
-        FillDeskIconList(sp);
-        return sp;
+        var l = _settings.DesktopLook; var f = l.Factor(); var places = l.Places.GetValueOrDefault(_style);
+        return OsStyle
+            ? new DeskIconPanel { Name = name, Vertical = true, FromRight = _style == "mac", CellW = 94 * f, CellH = 96 * f, Lines = Math.Max(1, (int)(760 / (96 * f))), Auto = l.Auto, Snap = l.Grid, Places = places,
+                HorizontalAlignment = _style == "mac" ? HorizontalAlignment.Right : HorizontalAlignment.Left }
+            : new DeskIconPanel { Name = name, CellW = 158 * f, CellH = 92 * f, Auto = l.Auto, Snap = l.Grid, Places = places };
     }
 
-    void FillDeskIconList(StackPanel sp)
+    /// <summary>Inhalt einer Desktop-Kachel im Trendo-Stil (Bild oder Symbol, Name, Unterzeile).</summary>
+    Grid DeskTileContent(string id)
     {
-        while (sp.Children.Count > 3) sp.Children.RemoveAt(3);
-        var q = _deskIconQuery.Trim();
-        var all = SystemModules.Select(m => ("page:" + m.Key, m.Title, "Trendo"))
-            .Concat(MenuStudios().Select(s => (s.Id, s.Name, StudioCatalog.For(s.Id)?.Area ?? "Weitere")))
-            .Where(x => q.Length == 0 || x.Item2.Contains(q, StringComparison.OrdinalIgnoreCase) || x.Item3.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
-        // V2 (T-0663): in „Einfach“ jede Gruppe als Klappbereich mit Anzahl – ohne Suche sind sie zu, die Suche öffnet alle Treffer
-        var fold = ProgramLevel == Trendo.Core.Programs.UserLevel.Einfach;
-        foreach (var grp in all.GroupBy(x => x.Item3))
-        {
-            var wrap = new WrapPanel();
-            if (fold)
-            {
-                var on = grp.Count(x => OnDesktop(x.Item1));
-                sp.Children.Add(new Expander { Name = "desk-group-" + grp.Key.Replace(' ', '-').Replace("&", "und").Replace(",", ""), Header = $"{grp.Key} ({grp.Count()}{(on > 0 ? $", {on} auf dem Desktop" : "")})",
-                    IsExpanded = q.Length > 0, Content = wrap, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 0, 0, 4) });
-            }
-            else sp.Children.Add(H(grp.Key, 14));
-            foreach (var (id, title, _) in grp)
-            {
-                var on = OnDesktop(id);
-                var face = new Border { Width = 46, Height = 46, CornerRadius = new CornerRadius(12), ClipToBounds = true, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Child = DeskIconFace(id, false, 22) };
-                var b = new Button { Name = "desk-toggle-" + id.Replace(':', '-'), Width = 250, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(8, 6), HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                    Background = on ? Brush.Parse("#26C9A227") : Brushes.Transparent, CornerRadius = new CornerRadius(10),
-                    Content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = { face,
-                        Pos(new TextBlock { Text = title, Foreground = Text, FontSize = 12.5, Margin = new Thickness(10, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }, 1),
-                        Pos(new TextBlock { Text = on ? "✓ auf dem Desktop" : "＋ hinzufügen", Foreground = on ? Brush.Parse("#4ADE80") : Accent, FontSize = 11, VerticalAlignment = VerticalAlignment.Center }, 2) } } };
-                var sid = id;
-                b.Click += (_, _) => { SetOnDesktop(sid, !OnDesktop(sid)); Show("desktop-symbole"); };
-                wrap.Children.Add(b);
-            }
-            if (!fold) sp.Children.Add(wrap);
-        }
+        var l = _settings.DesktopLook; var large = l.Large.Contains(id); var k = l.Factor() * (large ? 1.8 : 1);
+        var face = new Grid { Children = { DeskIconFace(id, l.Labels, (FotoSymbole ? 30 : 22) * k) } };
+        if (!l.Labels) return face;
+        // T-0816c (D3): auf der Graphitfläche („Schlicht“) Schrift in Seitenfarben – über Fotos bleibt sie hell (Lesbarkeit über dem Bild)
+        var photoFace = !DesktopRules.IsFolder(id) && (FotoSymbole || id.StartsWith("app:", StringComparison.Ordinal));
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10, 0, 6, 6), Children = {
+            new TextBlock { Text = DeskTitle(id), Foreground = photoFace ? Brushes.White : Text, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis } } };
+        // „Klein“: nur der Name – für zwei Zeilen neben dem Symbol ist die Kachel zu niedrig
+        if (large || l.Size != "klein") text.Children.Add(new TextBlock { Text = DeskIconInfo(id)?.Sub ?? "", Foreground = photoFace ? Brush.Parse("#C9D6EA") : Muted, FontSize = Schrift.Hilfe, TextTrimming = TextTrimming.CharacterEllipsis });
+        face.Children.Add(text);
+        return face;
     }
+
+    /// <summary>Ordner-Kachel: bis zu vier kleine Symbole des Inhalts auf ruhiger Fläche.</summary>
+    Control DeskFolderFace(string id, bool label, double size)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = label ? HorizontalAlignment.Left : HorizontalAlignment.Center, VerticalAlignment = label ? VerticalAlignment.Top : VerticalAlignment.Center, Margin = label ? new Thickness(10, 8, 0, 0) : default };
+        foreach (var i in (DesktopRules.Folder(_settings.DesktopLook, id)?.Items ?? []).Where(i => DeskIconInfo(i) is not null).Take(4))
+            row.Children.Add(new Border { Width = size * 1.1, Height = size * 1.1, CornerRadius = new CornerRadius(size * 0.25), ClipToBounds = true, BorderBrush = Edge, BorderThickness = new Thickness(1), Child = DeskIconFace(i, false, size * 0.6) });
+        return new Border { Name = "desk-face-ordner", Background = GraphiteTile, Child = row };
+    }
+
+    /// <summary>Rechtsklick auf ein Symbol des Desktops.</summary>
+    ContextMenu DeskIconMenu(string id)
+    {
+        var rm = new MenuItem { Name = "desk-remove-" + DeskKey(id), Header = "Vom Desktop entfernen" }; rm.Click += (_, _) => SetOnDesktop(id, false);
+        var edit = new MenuItem { Name = "desk-edit-" + DeskKey(id), Header = "Desktop einrichten …" }; edit.Click += (_, _) => { DeskSelect(id); Show("desktop-symbole"); };
+        var menu = new ContextMenu();
+        if (DesktopRules.IsFolder(id))
+        {
+            var un = new MenuItem { Name = "desk-dissolve-" + DeskKey(id), Header = "Ordner auflösen" };
+            un.Click += (_, _) => DeskChange("Ordner aufgelöst: " + DeskTitle(id), () => DesktopRules.Dissolve(_settings.DesktopIcons, _settings.DesktopLook, id));
+            menu.Items.Add(un);
+        }
+        menu.Items.Add(rm); menu.Items.Add(edit);
+        return menu;
+    }
+
+    /// <summary>Ordner auf dem Desktop öffnen: ein Klappfeld mit den Symbolen; ein Klick startet das Programm.</summary>
+    void OpenDeskFolder(string id, Control at)
+    {
+        if (DesktopRules.Folder(_settings.DesktopLook, id) is not { } f) return;
+        var wrap = new WrapPanel { Name = "desk-folder-items", MaxWidth = 432 };
+        var fly = new Flyout { Placement = PlacementMode.Bottom, Content = new StackPanel { Name = "desk-folder-open", Spacing = 8, Children = {
+            new TextBlock { Text = f.Name, Foreground = Text, FontSize = Schrift.Zwischentitel, FontWeight = FontWeight.SemiBold, Margin = new Thickness(4, 0) }, wrap } } };
+        foreach (var i in f.Items.Where(i => DeskIconInfo(i) is not null).ToList())
+        {
+            var sid = i; var name = DeskTitle(i);
+            var b = new Button { Name = "desk-in-" + DeskKey(i), Width = 100, Height = 92, Margin = new Thickness(4), Padding = new Thickness(4), Background = Brushes.Transparent, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(8),
+                HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Top,
+                Content = new StackPanel { Spacing = 5, Children = {
+                    new Border { Width = 44, Height = 44, CornerRadius = new CornerRadius(10), ClipToBounds = true, BorderBrush = Edge, BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Center, Child = DeskIconFace(i, false, 22) },
+                    new TextBlock { Text = name, Foreground = Text, FontSize = Schrift.Hilfe, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis } } } };
+            Avalonia.Automation.AutomationProperties.SetName(b, name); ToolTip.SetTip(b, name);
+            b.Click += async (_, _) => { fly.Hide(); await OpenDeskIcon(sid); };
+            var take = new MenuItem { Name = "desk-takeout-" + DeskKey(i), Header = "Aus dem Ordner nehmen" };
+            take.Click += (_, _) => { fly.Hide(); DeskChange($"„{name}“ aus dem Ordner genommen.", () => DesktopRules.TakeOut(_settings.DesktopIcons, _settings.DesktopLook, id, sid)); };
+            b.ContextMenu = new ContextMenu { Items = { take } };
+            wrap.Children.Add(b);
+        }
+        _deskFolderFlyout = fly;
+        fly.ShowAt(at);
+    }
+    Flyout? _deskFolderFlyout;
+    /// <summary>Tests: Inhalt des zuletzt geöffneten Ordners.</summary>
+    internal Control? DeskFolderContentForTests => _deskFolderFlyout is { IsOpen: true } f ? f.Content as Control : null;
 }

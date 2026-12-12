@@ -75,6 +75,9 @@ public sealed class UserSettings
     public string Symbole { get; set; } = "schlicht";
     /// <summary>Wunsch 27.10.2026: Symbole auf dem Desktop (Studio-IDs oder „page:Seite“). Standard: leer – der Desktop ist aufgeräumt.</summary>
     public List<string> DesktopIcons { get; set; } = [];
+    /// <summary>T-0828c: Anordnung und Aussehen der Desktop-Symbole (Raster, freie Plätze, Ordner, eigene Namen, Größen). Standard = der bisherige Desktop.</summary>
+    public Shell.DesktopLook DesktopLook { get => _desktopLook; set => _desktopLook = value ?? new(); }
+    private Shell.DesktopLook _desktopLook = new();
     public List<string> RecentPages { get; set; } = [];
     /// <summary>T-0201: zuletzt gewählte Dateien je Seite (neueste zuerst).</summary>
     public Dictionary<string, List<string>> RecentFiles { get; set; } = [];
@@ -135,7 +138,7 @@ public sealed class UserSettings
 
     public static UserSettings Load(string dataRoot)
     {
-        try { if (File.Exists(PathIn(dataRoot)) && System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(PathIn(dataRoot))) is System.Text.Json.Nodes.JsonObject o) return Sys.Quality.MigrateSettings(o).Deserialize<UserSettings>() ?? new(); }
+        try { if (File.Exists(PathIn(dataRoot)) && System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(PathIn(dataRoot))) is System.Text.Json.Nodes.JsonObject o) { var s = Sys.Quality.MigrateSettings(o).Deserialize<UserSettings>() ?? new(); s.DesktopIcons ??= []; s.DesktopLook.Repair(); return s; } }
         catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException) { /* defekte Datei: Standardwerte, Datei bleibt zur Prüfung liegen */ }
         return new();
     }

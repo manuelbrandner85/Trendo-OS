@@ -35,7 +35,6 @@ public class T0828aErkenner_Ui
         "modelle-vergleichen-programm", // Ausbau V2/V3 geplant
         "quellen-programm",             // Ausbau V2/V3 geplant (Recherche mit Quellen)
         "fotos-verwalten-programm",     // Ausbau V2/V3 geplant
-        "desktop-symbole",              // Ausbau V2/V3 geplant
     };
 
     static MainWindow Fenster()

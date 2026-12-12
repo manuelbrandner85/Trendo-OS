@@ -227,41 +227,63 @@ public sealed partial class MainWindow
     /// Einfachklick wählt, Doppelklick öffnet. Windows zeigt „Dieser PC“ und „Papierkorb“ wie ab Werk.</summary>
     private Control OsDesktopIcons()
     {
-        var col = new WrapPanel { Name = "os-desktop-icons", Orientation = Orientation.Vertical, MaxHeight = 760, HorizontalAlignment = _style == "mac" ? HorizontalAlignment.Right : HorizontalAlignment.Left };
+        var col = DeskPanel("os-desktop-icons");
         Button? selected = null;
-        void Ic(string name, Control icon, string label, Func<Task> open)
+        void Ic(string name, string? id, Control content, string label, string tip, Func<Button, Task> open)
         {
-            var text = new TextBlock { Text = label, FontSize = Schrift.Hilfe, Foreground = Brushes.White, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxWidth = 84, MaxHeight = 34, TextTrimming = TextTrimming.CharacterEllipsis,
-                Effect = new DropShadowEffect { BlurRadius = 4, OffsetX = 0, OffsetY = 1, Opacity = 0.9, Color = Colors.Black } };
-            var b = new Button { Name = name, Width = 90, Height = 92, Margin = new Thickness(2), Padding = new Thickness(2, 4), Background = Brushes.Transparent, BorderThickness = new Thickness(1), BorderBrush = Brushes.Transparent,
-                CornerRadius = new CornerRadius(_style == "windows" ? 2 : 6), VerticalContentAlignment = VerticalAlignment.Top, HorizontalContentAlignment = HorizontalAlignment.Center,
-                Content = new StackPanel { Spacing = 4, Children = { new Border { HorizontalAlignment = HorizontalAlignment.Center, Child = icon }, text } } };
-            Avalonia.Automation.AutomationProperties.SetName(b, label); ToolTip.SetTip(b, label);
+            var b = new Button { Name = name, Margin = new Thickness(2), Padding = new Thickness(2, 4), Background = Brushes.Transparent, BorderThickness = new Thickness(1), BorderBrush = Brushes.Transparent,
+                HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
+                CornerRadius = new CornerRadius(_style == "windows" ? 2 : 6), VerticalContentAlignment = VerticalAlignment.Top, HorizontalContentAlignment = HorizontalAlignment.Center, Content = content };
+            b.SetValue(DeskIconPanel.IconIdProperty, id ?? name); b.SetValue(DeskIconPanel.FixedProperty, id is null); b.SetValue(DeskIconPanel.LargeProperty, id is not null && _settings.DesktopLook.Large.Contains(id));
+            Avalonia.Automation.AutomationProperties.SetName(b, label); ToolTip.SetTip(b, tip);
             b.Click += (_, _) =>
             {
                 if (selected is { } old) { old.Background = Brushes.Transparent; old.BorderBrush = Brushes.Transparent; }
                 selected = b; b.Background = Brush.Parse(_style == "windows" ? "#4DC9A227" : "#40FFFFFF"); b.BorderBrush = Brush.Parse(_style == "windows" ? "#99C9A227" : "#00FFFFFF");
             };
-            b.DoubleTapped += async (_, _) => await open();
-            b.KeyDown += async (_, e) => { if (e.Key == Key.Enter && _style != "mac") await open(); };
+            b.DoubleTapped += async (_, _) => await open(b);
+            b.KeyDown += async (_, e) => { if (e.Key == Key.Enter && _style != "mac") await open(b); };
+            if (id is not null) b.ContextMenu = DeskIconMenu(id);
             col.Children.Add(b);
         }
-        if (_style == "windows")
-        {
-            Ic("os-desk-pc", new Border { Width = 48, Height = 40, CornerRadius = new CornerRadius(3), Background = OsGrad("#4FC3F7", "#0277BD"), Child = Ico(Mdi.Monitor, 30, Brushes.White) }, "Dieser PC", () => { FilesGo(PcPlace); return Task.CompletedTask; });
-            Ic("os-desk-trash", Ico(Mdi.Delete, 44, OsGrad("#ECEFF1", "#90A4AE")), "Papierkorb", () => { if (_dockButtons.TryGetValue("trash", out var t)) t.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); return Task.CompletedTask; });
-        }
+        foreach (var (name, icon, label, open) in OsSystemIcons()) Ic(name, null, OsIconContent(icon, label, false), label, label, _ => { open(); return Task.CompletedTask; });
         foreach (var id in _settings.DesktopIcons)
         {
             if (DeskIconInfo(id) is not { } info) continue;
-            var sid = id; var title = info.Title;
-            Control icon = sid.StartsWith("page:", StringComparison.Ordinal) || sid.StartsWith("app:", StringComparison.Ordinal) ? Chip(Mdi.Apps, "#5C9DFF", "#283593", 46, 0.58)
-                : StudioIcons.For(sid) is { } si ? Chip(si.Path, si.C1, si.C2, 46, 0.58) : Chip(Mdi.Apps, "#90A4AE", "#455A64", 46, 0.58);
-            Ic("os-desk-" + sid.Replace(':', '-'), icon, title, async () => { if (sid.StartsWith("page:", StringComparison.Ordinal)) Show(sid[5..]); else if (sid.StartsWith("app:", StringComparison.Ordinal)) OpenWebApp(sid[4..]); else await OpenStudio(sid, title); });
-            var rm = new MenuItem { Header = "Vom Desktop entfernen" }; rm.Click += (_, _) => SetOnDesktop(sid, false);
-            ((Button)col.Children[^1]).ContextMenu = new ContextMenu { Items = { rm } };
+            var sid = id; var title = DeskTitle(id); var folder = DesktopRules.IsFolder(id);
+            Ic("os-desk-" + DeskKey(sid), sid, OsIconContent(OsIconGlyph(sid), title, _settings.DesktopLook.Large.Contains(sid)), folder ? $"Ordner {title}, {info.Sub}" : title, folder ? $"{title} – {info.Sub}" : title,
+                async b => { if (folder) OpenDeskFolder(sid, b); else await OpenDeskIcon(sid); });
         }
         return col;
+    }
+
+    /// <summary>Systemsymbole des Stils: Windows zeigt „Dieser PC“ und „Papierkorb“ wie ab Werk; sie stehen immer zuerst.</summary>
+    List<(string Name, Control Icon, string Label, Action Open)> OsSystemIcons()
+    {
+        if (_style != "windows") return [];
+        var f = _settings.DesktopLook.Factor();
+        return [
+            ("os-desk-pc", new Border { Width = 48 * f, Height = 40 * f, CornerRadius = new CornerRadius(3), Background = OsGrad("#4FC3F7", "#0277BD"), Child = Ico(Mdi.Monitor, 30 * f, Brushes.White) }, "Dieser PC", () => FilesGo(PcPlace)),
+            ("os-desk-trash", Ico(Mdi.Delete, 44 * f, OsGrad("#ECEFF1", "#90A4AE")), "Papierkorb", () => { if (_dockButtons.TryGetValue("trash", out var t)) t.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); })];
+    }
+
+    /// <summary>Symbolbild eines Desktop-Symbols in den Systemstilen (Ordner mit dem Ordnersymbol des Stils).</summary>
+    Control OsIconGlyph(string id)
+    {
+        var l = _settings.DesktopLook; var size = 46 * l.Factor() * (l.Large.Contains(id) ? 2.2 : 1);
+        if (DesktopRules.IsFolder(id)) return FolderIcon(size);
+        return id.StartsWith("page:", StringComparison.Ordinal) || id.StartsWith("app:", StringComparison.Ordinal) ? Chip(Mdi.Apps, "#5C9DFF", "#283593", size, 0.58)
+            : StudioIcons.For(id) is { } si ? Chip(si.Path, si.C1, si.C2, size, 0.58) : Chip(Mdi.Apps, "#90A4AE", "#455A64", size, 0.58);
+    }
+
+    /// <summary>Symbol mit Beschriftung darunter (weiß mit Schatten, höchstens zwei Zeilen) – für Desktop und Vorschau im Editor.</summary>
+    Control OsIconContent(Control icon, string label, bool large)
+    {
+        var l = _settings.DesktopLook; var width = 94 * l.Factor() * (large ? 2 : 1) - 10;
+        var box = new StackPanel { Spacing = 4, Children = { new Border { HorizontalAlignment = HorizontalAlignment.Center, Child = icon } } };
+        if (l.Labels) box.Children.Add(new TextBlock { Text = label, FontSize = Schrift.Hilfe, Foreground = Brushes.White, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxWidth = width, MaxHeight = 34, TextTrimming = TextTrimming.CharacterEllipsis,
+            Effect = new DropShadowEffect { BlurRadius = 4, OffsetX = 0, OffsetY = 1, Opacity = 0.9, Color = Colors.Black } });
+        return box;
     }
 
     /// <summary>Fenster zur Seite (zum Zeitpunkt des Klicks – die Leiste entsteht manchmal, bevor es das Fenster gibt).</summary>
@@ -448,8 +470,9 @@ public sealed partial class MainWindow
             // Gegenprüfung S3: zuerst wandern Programme ohne Fenster in „•••“, dann laufende; das Fenster, das vorne liegt, bleibt sichtbar (wie Windows 11)
             var idle = apps.Children.Where(c => !_osAppMarks.Any(kv => kv.Value.IsVisible && ReferenceEquals(c, kv.Value.Parent?.Parent))).Reverse();
             var busy = apps.Children.Where(c => _osAppMarks.Any(kv => kv.Value.IsVisible && ReferenceEquals(c, kv.Value.Parent?.Parent)) && !ReferenceEquals(c, _osActive)).Reverse();
-            var running = _osRunning.Children.Where(c => !ReferenceEquals(c, _osActive)).Reverse();
-            FitRow(center, [.. idle, .. running, .. busy], more, bar.Bounds.Width - 2 * side - 8, _osOverflow, [apps, _osRunning], [.. apps.Children, .. _osRunning.Children]);
+            static bool Pin(Control c) => c.Name?.StartsWith("os-pin-", StringComparison.Ordinal) == true; // T-0828c: Angeheftete ohne Fenster wandern als Erste
+            var running = _osRunning.Children.Where(c => !Pin(c) && !ReferenceEquals(c, _osActive)).Reverse();
+            FitRow(center, [.. _osRunning.Children.Where(Pin).Reverse(), .. idle, .. running, .. busy], more, bar.Bounds.Width - 2 * side - 8, _osOverflow, [apps, _osRunning], [.. apps.Children, .. _osRunning.Children]);
         };
         bar.SizeChanged += (_, _) => _osFit();
         Grid.SetRowSpan(bar, 2);
@@ -643,6 +666,14 @@ public sealed partial class MainWindow
         _osActive = null;
         foreach (var (_, m) in _osAppMarks) { m.IsVisible = false; if (m.Parent?.Parent is Button ob) ob.ContextMenu = null; }
         var mergedOs = new HashSet<string>(StringComparer.Ordinal);
+        // T-0828c: angeheftete Studios stehen wie im Original in Taskleiste und Dock (bisher nur im Trendo-Stil sichtbar); ein offenes erscheint nur als Fenster
+        foreach (var (pid, pname) in OsPins())
+        {
+            var b = _style == "windows" ? OsFlat("os-pin-" + pid, IconFor(pid, 22) ?? Ico(Mdi.Apps, 22, Text), pname + " – angeheftet", () => _ = ActivateOrOpenStudio(pid, pname), 40, 40)
+                : OsFlat("os-pin-" + pid, new Border { Width = 50, Height = 50, CornerRadius = new CornerRadius(11), Background = TileBg, Child = IconFor(pid, 30) ?? Ico(Mdi.Apps, 30, Text) }, pname + " – im Dock", () => _ = ActivateOrOpenStudio(pid, pname), 54, 54, 12);
+            b.Padding = new Thickness(0); b.ContextMenu = PinMenu(pid, null);
+            _osRunning.Children.Add(_style == "windows" ? b : Dot(b, false));
+        }
         foreach (var w in Windows.TaskOrder)
         {
             var id = w.Id; var on = id == active && !w.Minimized;
@@ -675,6 +706,10 @@ public sealed partial class MainWindow
         RefreshMacMenus();
         _osFit?.Invoke();
     }
+
+    /// <summary>Angeheftete Studios ohne offenes Fenster (Kennung, Name).</summary>
+    List<(string Id, string Name)> OsPins() => [.. _settings.PinnedStudios.Distinct(StringComparer.OrdinalIgnoreCase).Where(p => StudioCatalog.For(p) is not null
+        && !Windows.TaskOrder.Any(w => string.Equals(_windowStudio.GetValueOrDefault(w.Id), p, StringComparison.OrdinalIgnoreCase))).Select(p => (p, StudioCatalog.NameOf(p, p)))];
 
     // ---------- Startmenü (Windows), Launchpad/Spotlight (Mac), Übersicht (GNOME) ----------
     public void ToggleOsLauncher(string mode) { if (OsLauncherOpen && _osMode == mode) CloseOsLauncher(); else OpenOsLauncher(mode); }
@@ -883,11 +918,16 @@ public sealed partial class MainWindow
                 grid.Width = 6 * 160; FillOsGrid(grid, 160, 72, 400, true, Brushes.White);
                 var dashRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
                 foreach (var a in _dockApps.Take(9)) dashRow.Children.Add(OsAppButton(a, 60, 48, 12, true));
+                foreach (var (pid, pname) in OsPins()) // T-0828c: angeheftete Studios in der Dash wie bei GNOME
+                {
+                    var pb = OsFlat("os-pin-" + pid, new Border { Width = 48, Height = 48, CornerRadius = new CornerRadius(11), Background = Brush.Parse("#FF36363A"), Child = IconFor(pid, 28) ?? Ico(Mdi.Apps, 28, Brushes.White) }, pname + " – angeheftet", () => { CloseOsLauncher(); _ = ActivateOrOpenStudio(pid, pname); }, 60, 60, 12);
+                    pb.ContextMenu = PinMenu(pid, null); dashRow.Children.Add(pb);
+                }
                 foreach (var w in Windows.TaskOrder) { var id = w.Id; var ic = new Border { Width = 48, Height = 48, CornerRadius = new CornerRadius(11), Background = Brush.Parse("#FF36363A"), Child = IconFor(_windowStudio.TryGetValue(w.Id, out var sid) ? sid : ModuleOf(w.Page), 28) ?? Ico(Mdi.Apps, 28, Brushes.White) }; var b = OsFlat("os-task-" + id, ic, w.Title, () => { CloseOsLauncher(); TaskbarClick(id); }, 60, 60, 12); b.Padding = new Thickness(0); dashRow.Children.Add(Dot(b, true)); }
                 dashRow.Children.Add(new Border { Width = 1, Height = 44, Background = Brush.Parse("#40FFFFFF"), Margin = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center });
                 var appsBtn = OsFlat("os-show-apps", new Border { Width = 48, Height = 48, CornerRadius = new CornerRadius(24), Background = Brush.Parse("#33FFFFFF"), Child = Ico(Mdi.ViewGrid, 24, Brushes.White) }, "Anwendungen anzeigen", () => _osSearch.Focus(), 60, 60, 30);
                 dashRow.Children.Add(appsBtn);
-                var dash = new Border { Name = "os-dash", Background = Brush.Parse("#FF2E2E32"), CornerRadius = new CornerRadius(24), Padding = new Thickness(8), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 18), Child = dashRow };
+                var dash = new Border { Name = "os-dash", Background = Brush.Parse("#FF2E2E32"), CornerRadius = new CornerRadius(24), Padding = new Thickness(8), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(12, 12, 12, 18), Child = new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = dashRow } }; // viele Angeheftete: gleichmäßig kleiner statt abgeschnitten
                 var results = new ScrollViewer { Content = _osResults, Width = 680, HorizontalAlignment = HorizontalAlignment.Center };
                 var main = new ScrollViewer { Content = grid };
                 _osViews = (main, results);

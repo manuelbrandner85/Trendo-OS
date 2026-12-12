@@ -20,7 +20,7 @@
 
 ### Desktop-Symbole
 - ✓ Desktop standardmäßig aufgeräumt; Studios, Programme und Kernfunktionen legt man sich selbst ab (Rechtsklick oder Startmenü „Auf den Desktop“)
-- ✓ Seite „Desktop-Symbole“: alles, was auf den Desktop kann, mit Hinzufügen/Entfernen
+- ✓ Seite „Desktop-Symbole“: alles, was auf den Desktop kann, mit Hinzufügen/Entfernen; seit T-0828c Startbildschirm-Editor mit Vorschau, Bibliothek, Ordnern, Raster, Größen, Anheften und Rückgängig
 
 ### Ersteinrichtung
 - ✓ Wie die Windows-Ersteinrichtung: Name und Profilbild, Basispaket, Studio-Pakete, KI passend zur Hardware (RAM und Grafikkarte nur gelesen), Updates und Sicherung, Systemcheck
