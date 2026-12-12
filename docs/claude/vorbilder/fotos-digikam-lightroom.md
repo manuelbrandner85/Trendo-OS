@@ -12,16 +12,18 @@
 - ✓ Doppelte mit gleichem Inhalt erkennen und überspringen
 - ✓ Probelauf ändert nichts; Kopieren oder Verschieben erst nach zweitem Klick; Rückgängig aus dem eigenen Protokoll
 - ✓ Raster mit echten Vorschaubildern, Doppeltes markiert, Foto groß ansehen, Übergabe an die Bildbearbeitung
-- ◐ Favoriten, Alben und Monatsansicht gibt es im Fotoalbum („Medien“), nicht in diesem Programm selbst
-- ✗ Schlagwörter, Bewertung (Sterne) und Farbmarken, in die Datei geschrieben (XMP)
-- ✗ Ähnliche Fotos (nicht nur byte-gleiche) finden
-- ✗ Gesichter erkennen und Personen zuordnen (lokal)
-- ✗ Fotos auf der Karte (GPS) und Suche nach Ort, Kamera, Zeitraum
+- ✓ Bibliothek mit Ordnerbaum, Alben, Favoriten und Zeitachse; Vorschau-Raster nur für den sichtbaren Bereich, Mehrfachauswahl, Tastatur, Lupe mit Zoom (T-0828b)
+- ✓ Schlagwörter, Sterne, Ablehnen und Farbmarken in der XMP-Seitendatei neben dem Foto, nie im Foto
+- ✓ Ähnliche Fotos (nicht nur byte-gleiche) über einen Bild-Fingerabdruck, mit Vorschlag zum Behalten
+- ✓ Fotos auf der Karte (GPS), Umkreis, Filter nach Text, Sternen, Farbe, Schlagwort, Kamera und Zeitraum
+- ✗ Gesichter erkennen und Personen zuordnen (lokal) – im Projekt ist kein Gesichtsmodell vorhanden
+- ✗ Vorschau für HEIC und RAW
 
 ## Bedienkonzept
-Geführter Ablauf: Quelle wählen, Ziel wählen, Ordnung oben im Menüband (Jahr/Monat, Jahr, Jahr/Tag), Probelauf als Raster mit Vorschaubildern, Einsortieren mit Rückfrage, Rückgängig. Rechts: Einstellungen (Umbenennen, Kopieren/Verschieben, Doppelte überspringen). Export: Probelauf als Liste.
+Vier Bereiche oben: Bibliothek, Ähnliche, Karte, Einsortieren. Bibliothek: links Baum und Zeitachse, in der Mitte Filterzeile und Raster oder Lupe, rechts Bewertung, Schlagwörter, Alben, Aufnahmedaten und Aktionen. Schmale Fenster blenden erst die rechte, dann die linke Spalte aus. Tasten: 0–5 Sterne, 6–9 Farbe, X ablehnen, Enter Lupe, Pfeile, Strg+Z.
+Einsortieren bleibt der geführte Ablauf: Quelle wählen, Ziel wählen, Ordnung im Menü (Jahr/Monat, Jahr, Jahr/Tag), Probelauf als Raster, Einsortieren mit Rückfrage, Rückgängig. Export: Probelauf als Liste.
 
 ## Nächste Schritte
-1. Schlagwörter und Sterne je Foto, als XMP-Begleitdatei geschrieben
-2. Ähnliche Fotos über einen Bild-Fingerabdruck finden
-3. Suche nach Zeitraum, Kamera und Ort; Kartenansicht für Fotos mit GPS
+1. HEIC-Vorschau (Windows-Bilddekoder) und eingebettete Vorschau aus RAW-Dateien
+2. Personen lokal zuordnen, sobald ein freies Gesichtsmodell freigegeben ist
+3. Gespeicherte Filter („intelligente Alben“)

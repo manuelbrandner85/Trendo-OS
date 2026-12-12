@@ -268,14 +268,18 @@ public static class PhotoOrganizer
     }
 
     public sealed record LogItem(string From, string To, string Sha);
-    public sealed record RunLog(DateTime When, string Kind, List<LogItem> Items);
+    public sealed record RunLog(DateTime When, string Kind, List<LogItem> Items)
+    {
+        /// <summary>T-0828b: Seitendateien (Sterne, Farbmarke, Schlagwörter), die mit ihrem Foto mitgegangen sind. Fehlt in älteren Protokollen.</summary>
+        public List<LogItem>? Sidecars { get; init; }
+    }
 
     /// <summary>Kopiert oder verschiebt Datei für Datei direkt zum Ziel (ohne Zwischennamen), überschreibt nie.
     /// Das Protokoll für „Rückgängig“ entsteht auch, wenn der Lauf mittendrin abbricht (z. B. Platte voll); eine halbe Kopie wird gelöscht.</summary>
     public static string Run(Principal by, AuditLog audit, List<Move> plan, string undoDir, bool copy)
     {
         foreach (var m in plan) ChildWrite.DemandMove(by, m.From, m.To, audit, fromReadOnly: copy); // T-0764 (13. Prüfrunde): Zielordner frei getippt – Kinder nur in der Freigabe
-        var done = new List<LogItem>();
+        var done = new List<LogItem>(); var sidecars = new List<LogItem>();
         Directory.CreateDirectory(undoDir);
         var log = Path.Combine(undoDir, $"fotos-{(copy ? "kopiert" : "verschoben")}-{DateTime.Now:yyyyMMdd-HHmmss-fff}.json");
         try
@@ -292,9 +296,15 @@ public static class PhotoOrganizer
                 }
                 else File.Move(m.From, m.To, overwrite: false);
                 done.Add(new(m.From, m.To, sha));
+                // T-0828b: „foto.jpg.xmp“ geht mit, sonst verlöre das Foto Sterne und Schlagwörter; eine vorhandene am Ziel bleibt
+                string sf = PhotoXmp.SidecarPath(m.From), st = PhotoXmp.SidecarPath(m.To);
+                if (!File.Exists(sf) || File.Exists(st)) continue;
+                var ssha = J.Sha(sf);
+                if (copy) File.Copy(sf, st, overwrite: false); else File.Move(sf, st, overwrite: false);
+                sidecars.Add(new(sf, st, ssha));
             }
         }
-        finally { File.WriteAllText(log, JsonSerializer.Serialize(new RunLog(DateTime.Now, copy ? "kopieren" : "verschieben", done))); }
+        finally { File.WriteAllText(log, JsonSerializer.Serialize(new RunLog(DateTime.Now, copy ? "kopieren" : "verschieben", done) { Sidecars = sidecars })); }
         return log;
     }
 
@@ -311,6 +321,13 @@ public static class PhotoOrganizer
             if (l.Kind == "kopieren") { File.Delete(m.To); ok++; }
             else if (!File.Exists(m.From)) { Directory.CreateDirectory(Path.GetDirectoryName(m.From)!); File.Move(m.To, m.From); ok++; }
             else skip++;
+        }
+        foreach (var m in l.Sidecars ?? [])
+        {
+            if (!File.Exists(m.To)) continue;
+            // Kopie: nur unverändert löschen. Verschoben: auch mit neuen Sternen zurück zum Foto, sobald dieses wieder am alten Platz liegt
+            if (l.Kind == "kopieren") { if (!File.Exists(m.To[..^4]) && J.Sha(m.To) == m.Sha) File.Delete(m.To); }
+            else if (!File.Exists(m.From) && File.Exists(m.From[..^4])) File.Move(m.To, m.From);
         }
         File.Delete(log);
         return (ok, skip);

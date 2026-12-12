@@ -96,6 +96,9 @@ public sealed class MapCanvas : Control, IWorkSurface
     /// <summary>Mehr Punkte zeigt die Karte nicht als Griffe (aufgezeichnete Spuren haben Tausende).</summary>
     public const int MaxHandles = 400;
 
+    /// <summary>T-0828b: nur ansehen und anklicken (Fotos auf der Karte) – nichts ziehen, löschen oder neu setzen.</summary>
+    public bool ReadOnly { get; init; }
+
     public MapCanvas(MapDoc m, MapViewState s, TileCache tiles, Action<string, Action<MapDoc>> commit, Action<string?> select)
     {
         _m = m; _s = s; _tiles = tiles; _commit = commit; _select = select;
@@ -135,12 +138,13 @@ public sealed class MapCanvas : Control, IWorkSurface
     {
         base.OnPointerPressed(e); Focus(); _s.Focus = true;
         var pt = e.GetCurrentPoint(this); var p = pt.Position;
+        if (ReadOnly && pt.Properties.IsRightButtonPressed) return;
         if (pt.Properties.IsRightButtonPressed) { _drag = null; _edit = null; ContextMenu = Menu(p); return; } // T-0719: Rechtsklick-Menü an der Stelle
         if (!pt.Properties.IsLeftButtonPressed) return;
         _drag = p; _dragStart = p; _dragged = false; e.Pointer.Capture(this);
         if (e.ClickCount == 2 && _s.Tool is "route" or "flaeche" or "messen") { Finish(); _drag = null; return; }
         _edit = null; _editMoved = false;
-        if (_s.Tool is "auswahl" or "wegpunkt")
+        if (!ReadOnly && _s.Tool is "auswahl" or "wegpunkt")
         {
             _grab = default;
             if (VertexAt(p) is { } v) { _edit = ("vtx", v.Id, v.Index); var q = Pts(v.Id)![v.Index]; _grab = p - Screen(q.Lat, q.Lon); }
@@ -243,6 +247,7 @@ public sealed class MapCanvas : Control, IWorkSurface
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+        if (ReadOnly) return;
         if (e.Key == Key.Escape) { if (_s.Draft.Count > 0) _s.Draft.Clear(); else { _s.Tool = "auswahl"; _s.Selected = null; _select(null); } InvalidateVisual(); e.Handled = true; }
         else if (e.Key == Key.Enter) { Finish(); e.Handled = true; }
         else if (e.Key == Key.F2 && _s.Selected is { } ren) { _s.FocusName = true; _select(ren); e.Handled = true; }

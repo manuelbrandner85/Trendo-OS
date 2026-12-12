@@ -65,6 +65,14 @@ public sealed class PhotoAlbum(string dataRoot)
     public void Remove(string album, IEnumerable<string> paths) { var d = Load(); if (d.TryGetValue(album, out var l)) { l.RemoveAll(p => paths.Contains(p, StringComparer.OrdinalIgnoreCase)); Save(d); } }
     public bool ToggleFavorite(string path) { if (IsFavorite(path)) { Remove(Favorites, [path]); return false; } Add(Favorites, [path]); return true; }
     public void Delete(string album) { if (album == Favorites) throw new ArgumentException("Die Favoriten bleiben."); var d = Load(); if (d.Remove(album)) Save(d); }
+    /// <summary>T-0828b: Fotos sind umgezogen (Einsortieren, Rückgängig) – die Alben zeigen danach auf den neuen Ort. Gibt die Zahl der geänderten Einträge zurück.</summary>
+    public int Move(IReadOnlyDictionary<string, string> moved)
+    {
+        var d = Load(); var n = 0;
+        foreach (var l in d.Values) for (var i = 0; i < l.Count; i++) if (moved.TryGetValue(l[i], out var to)) { l[i] = to; n++; }
+        if (n > 0) Save(d);
+        return n;
+    }
     /// <summary>Gelöschte oder verschobene Dateien aus allen Alben entfernen.</summary>
     public int Forget(IEnumerable<string> paths) { var d = Load(); var n = d.Values.Sum(l => l.RemoveAll(p => paths.Contains(p, StringComparer.OrdinalIgnoreCase))); if (n > 0) Save(d); return n; }
 }

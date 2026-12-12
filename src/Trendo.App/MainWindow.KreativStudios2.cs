@@ -548,23 +548,33 @@ public partial class MainWindow
 
     private void InitPhotos() => RegisterProgram(FachTabs, new ProgramSpec(PhotosKey, "STUDIO-PHOTOS-01", "Fotos verwalten")
     {
-        Sentence = "Fotos nach Aufnahmedatum in Ordner sortieren, einheitlich benennen und Doppelte erkennen – mit Probelauf und Rückgängig.",
+        Sentence = "Alle Fotos ansehen, bewerten, mit Schlagwörtern ordnen, ähnliche finden und nach Datum einsortieren – die Originale bleiben unverändert.",
         Folder = "Fotos",
-        ScrollWorkspace = true,
-        Templates = [new("leer", "Fotos einsortieren", "Quelle und Ziel wählen", PhotosDoc)],
+        FillHeight = true, // T-0828b: Fotobibliothek in voller Höhe (Baum, Raster, Infos); das Einsortieren ist ein eigener Bereich darin
+        Templates = [new("bibliothek", "Fotobibliothek", "Ansehen, bewerten, ordnen", PhotosLibraryDoc), new("leer", "Fotos einsortieren", "Quelle und Ziel wählen", PhotosDoc)],
+        MenuNames = new() { ["Ordnung"] = "Einsortieren" },
         Ribbon =
         [
-            ("Ordnung", PhotoOrganizer.Schemes.Select((s, i) => new ProgramCmd("photos-scheme-" + s.Id, s.Label, d => { d.Set("scheme", s.Id, "Ordnung " + s.Label); _photosPlan = null; _photosAsk = false; }, Primary: i == 0)).ToList()),
+            ("Bibliothek", [
+                new ProgramCmd("photos-lib-add", "Ordner hinzufügen …", d => _ = FvOrdnerHinzufuegen(d), Tip: "Einen Ordner mit Fotos in die Bibliothek aufnehmen. Die Fotos bleiben, wo sie sind.") { NoKi = true },
+                new ProgramCmd("photos-lib-show", "Bibliothek zeigen", _ => FotosAnsicht("bibliothek"), Tip: "Alle Fotos deiner Ordner"),
+                new ProgramCmd("photos-lib-similar", "Ähnliche Fotos", _ => FotosAnsicht("aehnlich"), Tip: "Ähnliche und doppelte Fotos nebeneinander"),
+                new ProgramCmd("photos-lib-map", "Fotos auf der Karte", _ => FotosAnsicht("karte"), Tip: "Fotos mit Aufnahmeort"),
+                new ProgramCmd("photos-lib-import", "Einsortieren …", _ => FotosAnsicht("einsortieren"), Tip: "Fotos nach Aufnahmedatum in Ordner kopieren oder verschieben, mit Probelauf"),
+            ]),
+            ("Bewerten", [.. new[] { 5, 4, 3, 2, 1, 0, -1 }.Select(n => new ProgramCmd("photos-star-" + (n < 0 ? "x" : n.ToString()), n switch { -1 => "Ablehnen", 0 => "Keine Sterne", 1 => "1 Stern", _ => $"{n} Sterne" }, _ => FotosSterne(n), Tip: $"Ausgewählte Fotos bewerten (Taste {(n < 0 ? "X" : n)})", Level: 1) { NoKi = true })]),
+            ("Ordnung", PhotoOrganizer.Schemes.Select(s => new ProgramCmd("photos-scheme-" + s.Id, s.Label, d => { d.Set("scheme", s.Id, "Ordnung " + s.Label); _photosPlan = null; _photosAsk = false; })).ToList()),
             ("Fotos", [
                 new ProgramCmd("photos-album", "Im Fotoalbum ansehen", d => { _mediaTab = "fotos"; Show("medien"); }, Tip: "Alle Fotos nach Monaten, Favoriten und Alben."),
             ]),
         ],
         Exports = [new("plan", "Probelauf als Liste (.txt)", ".txt", (d, f) => { File.WriteAllText(f, string.Join("\n", (_photosPlan ?? []).Select(m => m.From + " → " + m.To))); return f; })],
-        Workspace = PhotosWorkspace,
-        Properties = PhotosProperties,
-        Status = d => _photosScan is null ? "Noch nicht durchsucht" : $"{_photosScan.Count} Fotos gefunden" + (_photosPlan is null ? "" : $" · {_photosPlan.Count} im Plan"),
-        Help = "1. Ordner mit den Fotos wählen. 2. Zielordner wählen. 3. „Probelauf“ zeigt, wohin jedes Foto käme. 4. „Einsortieren“ kopiert oder verschiebt erst nach deinem Ja. Doppelte werden übersprungen, nichts wird überschrieben. „Rückgängig“ macht den letzten Lauf rückgängig.",
-    }, "fotos verwalten", "fotos sortieren", "fotos ordnen", "bilder sortieren", "exif", "aufnahmedatum", "doppelte fotos", "fotos umbenennen", "fotosammlung");
+        Workspace = FotosArbeitsflaeche,
+        Status = d => FvStand(d) is { View: not "einsortieren" } lib ? FvFolders(d).Count == 0 ? "Noch kein Ordner in der Bibliothek" : lib.Loading ? "Fotos werden gelesen …" : $"{lib.Items?.Count ?? 0:N0} Fotos aus {FvFolders(d).Count} {(FvFolders(d).Count == 1 ? "Ordner" : "Ordnern")}"
+            : _photosScan is null ? "Noch nicht durchsucht" : $"{_photosScan.Count} Fotos gefunden" + (_photosPlan is null ? "" : $" · {_photosPlan.Count} im Plan"),
+        Help = "Bibliothek: Ordner hinzufügen, links Ordner, Album oder Monat wählen, oben filtern. 1 bis 5 vergibt Sterne, 6 bis 9 eine Farbe, X lehnt ab, Enter zeigt das Foto groß. Sterne, Farben und Schlagwörter stehen in einer Datei neben dem Foto (foto.jpg.xmp), das Foto bleibt unverändert. "
+             + "Einsortieren: 1. Ordner mit den Fotos wählen. 2. Zielordner wählen. 3. „Probelauf“ zeigt, wohin jedes Foto käme. 4. „Einsortieren“ kopiert oder verschiebt erst nach deinem Ja. Doppelte werden übersprungen, nichts wird überschrieben. „Rückgängig“ macht den letzten Lauf rückgängig.",
+    }, "fotos verwalten", "fotos sortieren", "fotos ordnen", "bilder sortieren", "exif", "aufnahmedatum", "doppelte fotos", "fotos umbenennen", "fotosammlung", "fotobibliothek", "sterne", "schlagwörter", "ähnliche fotos", "xmp", "zeitachse");
 
     /// <summary>T-0725 (Audit D7, STUDIO-PHOTOS-01: „keine Bildansicht im Programm“): Raster mit echten Vorschaubildern der gefundenen Fotos,
     /// Doppelte markiert, Ziel aus dem Probelauf unter dem Bild. Klick zeigt das Foto groß mit Aufnahmedatum, Größe und Ordner; Doppelklick oder Rechtsklick
@@ -676,6 +686,7 @@ public partial class MainWindow
             var written = log ?? Directory.EnumerateFiles(PhotosUndoDir, "fotos-*.json").OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
             if (written is not null) d.Edit("Fotos einsortiert", x => { x["lastLog"] = written; x["lastKind"] = copy ? "kopieren" : "verschieben"; });
             _photosPlan = null; _photosAsk = false; _photosScan = null;
+            FvUmgezogen(plan.Select(m => (m.From, m.To))); // T-0828b: Alben folgen den verschobenen Fotos, die Bibliothek liest neu
         }
         var n = System.Text.Json.JsonSerializer.Deserialize<PhotoOrganizer.RunLog>(File.ReadAllText(log))?.Items.Count ?? 0;
         _core.Audit.Append(Principal.LocalOwner.Name, "fotos.einsortieren", $"{n} {(copy ? "kopiert" : "verschoben")}");
@@ -690,7 +701,9 @@ public partial class MainWindow
         // nur eigene Protokolle: eine fremde Projektdatei darf auf keine andere Datei zeigen
         var inOwn = KreativSafe.LocalFile(log) && Path.GetDirectoryName(Path.GetFullPath(log))!.Equals(Path.GetFullPath(PhotosUndoDir), StringComparison.OrdinalIgnoreCase);
         if (!inOwn) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen.");
+        var back = (System.Text.Json.JsonSerializer.Deserialize<PhotoOrganizer.RunLog>(File.ReadAllText(log))?.Items ?? []).Select(i => (i.To, i.From)).ToList();
         var (ok, skip) = PhotoOrganizer.Undo(CurrentPrincipal, _core.Audit, log);
+        FvUmgezogen(back); // T-0828b
         var copy = d.Text("lastKind") == "kopieren";
         _progMsg[PhotosKey] = (copy ? $"{ok} Kopien entfernt. Die Originale sind unverändert." : $"{ok} Fotos liegen wieder am alten Platz.") + (skip > 0 ? $" {skip} wurden inzwischen geändert oder ersetzt und bleiben, wo sie sind." : "");
         d.Edit("Rückgängig", x => { x["lastLog"] = ""; x["lastKind"] = ""; });
