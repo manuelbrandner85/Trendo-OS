@@ -24,6 +24,8 @@ namespace Trendo.App.Tests;
 public class T0809DateibaumZiehen_Ui
 {
     static void Settle() { for (var i = 0; i < 6; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); } }
+    /// <summary>T-0826g: Die Konfliktfrage entsteht nach einer Hintergrund-Prüfung (Task.Run); unter Volllast dauert das länger als Settle(). Wartet höchstens 30 s.</summary>
+    static void WaitAsk(MainWindow w, string prefix, string ask) { for (var i = 0; i < 3000 && w.CodeTreeAsk(prefix) != ask; i++) { Thread.Sleep(10); Settle(); } Assert.Equal(ask, w.CodeTreeAsk(prefix)); }
     static T Get<T>(MainWindow w, string name) where T : Control => w.GetLogicalDescendants().OfType<T>().First(c => c.Name == name && c.IsEffectivelyVisible);
     static Point Center(MainWindow w, Control c) => c.TranslatePoint(new Point(Math.Min(c.Bounds.Width / 2, 40), c.Bounds.Height / 2), w) ?? throw new InvalidOperationException("nicht sichtbar: " + c.Name);
     static Button Node(MainWindow w, string prefix, string rel) =>
@@ -142,7 +144,7 @@ public class T0809DateibaumZiehen_Ui
         {
             w.CodeOpenFolder(proj); w.Show("code"); Settle();
             DropOn(w, Node(w, "ce", "src"), Inner(Path.Combine(proj, "main.py")), RawInputModifiers.Control);
-            Assert.Equal("konflikt", w.CodeTreeAsk("ce")); Assert.Contains("gibt es in „src“ schon", w.CodeTreeMessage("ce"));
+            WaitAsk(w, "ce", "konflikt"); Assert.Contains("gibt es in „src“ schon", w.CodeTreeMessage("ce"));
             Assert.Equal("ALT\n", File.ReadAllText(Path.Combine(proj, "src", "main.py")));
             Get<Button>(w, "ce-tree-conflict-both").Press(); Settle();
             Assert.Equal("print('Hallo')\n", File.ReadAllText(Path.Combine(proj, "src", "main (2).py"))); Assert.Equal("ALT\n", File.ReadAllText(Path.Combine(proj, "src", "main.py")));
@@ -182,7 +184,7 @@ public class T0809DateibaumZiehen_Ui
             Assert.Contains("2 Elemente kopiert nach „src“", w.CodeTreeMessage("ce"));
             // noch einmal: Kollision fragt
             DropOn(w, Node(w, "ce", "src"), Outer(a));
-            Assert.Equal("konflikt", w.CodeTreeAsk("ce"));
+            WaitAsk(w, "ce", "konflikt");
             Get<Button>(w, "ce-tree-conflict-both").Press(); Settle();
             Assert.True(File.Exists(Path.Combine(proj, "src", "notiz (2).txt")));
             // Rückgängig legt die Kopie in den Papierkorb, das Original von außen bleibt
@@ -343,7 +345,7 @@ public class T0809DateibaumZiehen_Ui
             Assert.False(Failed(await Call(m, "klicken", Ziel("ca-tree-copy-to"))));
             Assert.False(Failed(await Call(m, "feld_setzen", new System.Text.Json.Nodes.JsonObject { ["ziel"] = "ca-tree-name", ["wert"] = "src" })));
             yes = true; Assert.False(Failed(await Call(m, "klicken", Ziel("ca-tree-name-ok"))));
-            Assert.Equal("konflikt", w.CodeTreeAsk("ca"));
+            WaitAsk(w, "ca", "konflikt");
             yes = false; Assert.True(Failed(await Call(m, "klicken", Ziel("ca-tree-conflict-replace"))));
             Assert.Equal("ALT\n", File.ReadAllText(Path.Combine(proj, "src", "main.py")));
             Assert.False(Failed(await Call(m, "klicken", Ziel("ca-tree-conflict-cancel")))); // Abbrechen braucht keine Zustimmung
@@ -407,7 +409,7 @@ public class T0809DateibaumZiehen_Ui
             Get<TextBox>(w, "ce-tree-name").Text = "start.py"; Get<Button>(w, "ce-tree-name-ok").Press(); Settle();
             // zwei Dateien ziehen: a.txt wird verschoben, b.txt stößt auf die Kollisionsfrage
             DropOn(w, Node(w, "ce", "src"), Inner(Path.Combine(proj, "a.txt"), Path.Combine(proj, "b.txt")));
-            Assert.Equal("konflikt", w.CodeTreeAsk("ce")); Assert.True(File.Exists(Path.Combine(proj, "src", "a.txt")));
+            WaitAsk(w, "ce", "konflikt"); Assert.True(File.Exists(Path.Combine(proj, "src", "a.txt")));
             Node(w, "ce", "src").Focus(); Settle();
             w.KeyPress(Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z"); Settle();
             Assert.Null(w.CodeTreeAsk("ce"));
@@ -417,7 +419,7 @@ public class T0809DateibaumZiehen_Ui
             Assert.Equal("Umbenennen von „main.py“ in „start.py“", w.CodeTreeUndoLabel(proj));
             // neue Aktion bei offener Frage: Erledigtes wird zuerst als Schritt gespeichert
             DropOn(w, Node(w, "ce", "src"), Inner(Path.Combine(proj, "a.txt"), Path.Combine(proj, "b.txt")));
-            Assert.Equal("konflikt", w.CodeTreeAsk("ce"));
+            WaitAsk(w, "ce", "konflikt");
             m = RightClick(w, Node(w, "ce", "start.py")); Click(m, "ce-tree-new-file");
             Assert.Equal("datei", w.CodeTreeAsk("ce"));
             Assert.Equal("Verschieben von „a.txt“ nach „src“", w.CodeTreeUndoLabel(proj));
@@ -472,7 +474,7 @@ public class T0809DateibaumZiehen_Ui
         {
             w.CodeOpenFolder(proj); w.Show("code"); Settle();
             DropOn(w, Node(w, "ce", "src"), Inner(Path.Combine(proj, "a.txt"), Path.Combine(proj, "b.txt")));
-            Assert.Equal("konflikt", w.CodeTreeAsk("ce"));
+            WaitAsk(w, "ce", "konflikt");
             // F2 auf „wichtig.txt“: die Rückfrage nennt „wichtig.txt“
             Node(w, "ce", "wichtig.txt").Focus(); Settle();
             Assert.Equal(Path.Combine(proj, "wichtig.txt"), w.CodeTreeSelected("ce"));
@@ -482,11 +484,11 @@ public class T0809DateibaumZiehen_Ui
             Get<Button>(w, "ce-tree-name-cancel").Press(); Settle();
             // noch einmal mit offener Frage: Entf löscht genau „wichtig.txt“
             DropOn(w, Node(w, "ce", "src"), Inner(Path.Combine(proj, "b.txt")));
-            Assert.Equal("konflikt", w.CodeTreeAsk("ce"));
+            WaitAsk(w, "ce", "konflikt");
             File.WriteAllText(Path.Combine(proj, "c.txt"), "c");
             w.Show("code"); Settle();
             DropOn(w, Node(w, "ce", "src"), Inner(Path.Combine(proj, "c.txt"), Path.Combine(proj, "b.txt")));
-            Assert.Equal("konflikt", w.CodeTreeAsk("ce")); Assert.True(File.Exists(Path.Combine(proj, "src", "c.txt")));
+            WaitAsk(w, "ce", "konflikt"); Assert.True(File.Exists(Path.Combine(proj, "src", "c.txt")));
             Node(w, "ce", "wichtig.txt").Focus(); Settle();
             w.KeyPress(Key.Delete, RawInputModifiers.None, PhysicalKey.Delete, null); Settle();
             Assert.False(File.Exists(Path.Combine(proj, "wichtig.txt")), "gewählte Datei nicht gelöscht: " + w.CodeTreeMessage("ce"));

@@ -21,6 +21,8 @@ namespace Trendo.App.Tests;
 public class T0810Korrektur2_Ui
 {
     static void Settle() { for (var i = 0; i < 6; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); } }
+    /// <summary>T-0826g: Die Konfliktfrage entsteht nach einer Hintergrund-Prüfung (Task.Run); unter Volllast dauert das länger als Settle(). Wartet höchstens 30 s.</summary>
+    static void WaitAsk(MainWindow w, string prefix, string ask) { for (var i = 0; i < 3000 && w.CodeTreeAsk(prefix) != ask; i++) { Thread.Sleep(10); Settle(); } Assert.Equal(ask, w.CodeTreeAsk(prefix)); }
     static Point Center(MainWindow w, Control c) => c.TranslatePoint(new Point(Math.Min(c.Bounds.Width / 2, 40), c.Bounds.Height / 2), w) ?? throw new InvalidOperationException("nicht sichtbar: " + c.Name);
     static T? Find<T>(MainWindow w, string name) where T : Control => w.GetLogicalDescendants().OfType<T>().FirstOrDefault(c => c.Name == name && c.IsEffectivelyVisible);
     static Button Node(MainWindow w, string prefix, string rel) =>
@@ -109,9 +111,9 @@ public class T0810Korrektur2_Ui
             Assert.Equal("endgueltig", w.CodeTreeAsk("ce"));
             var staleYes = Find<Button>(w, "ce-tree-nuke-yes")!; // Knopf der alten Frage (z. B. noch unter dem Zeiger)
             DropOn(w, Node(w, "ce", "src"), Inner(Path.Combine(proj, "a.txt")));
-            Assert.Equal("konflikt", w.CodeTreeAsk("ce"));
+            WaitAsk(w, "ce", "konflikt");
             staleYes.Press(); Settle();
-            Assert.Equal("konflikt", w.CodeTreeAsk("ce"));
+            WaitAsk(w, "ce", "konflikt");
             Assert.True(File.Exists(Path.Combine(proj, "b.txt")) && File.Exists(Path.Combine(proj, "a.txt")));
             Assert.Equal("ALT", File.ReadAllText(Path.Combine(proj, "src", "a.txt")));
             Find<Button>(w, "ce-tree-conflict-cancel")!.Press(); Settle();
@@ -171,7 +173,7 @@ public class T0810Korrektur2_Ui
             w.CodeTreeProgressDelay = TimeSpan.Zero;
             w.CodeTreeCopyPace = _ => gate.Wait(TimeSpan.FromSeconds(20));
             DropOn(w, Node(w, "ce", "x"), Inner(Path.Combine(proj, "y", "a.txt")));
-            Assert.Equal("konflikt", w.CodeTreeAsk("ce"));
+            WaitAsk(w, "ce", "konflikt");
             Find<Button>(w, "ce-tree-conflict-replace")!.Press(); Settle();
             Assert.True(w.CodeTreeBusy("ce"));
             // beide offenen Dateien ändern (b.txt ist aktiv), dann x/a.txt

@@ -19,6 +19,8 @@ namespace Trendo.App.Tests;
 public class T0810Korrektur3_Ui
 {
     static void Settle() { for (var i = 0; i < 6; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); } }
+    /// <summary>T-0826g: Die Konfliktfrage entsteht nach einer Hintergrund-Prüfung (Task.Run); unter Volllast dauert das länger als Settle(). Wartet höchstens 30 s.</summary>
+    static void WaitAsk(MainWindow w, string prefix, string ask) { for (var i = 0; i < 3000 && w.CodeTreeAsk(prefix) != ask; i++) { Thread.Sleep(10); Settle(); } Assert.Equal(ask, w.CodeTreeAsk(prefix)); }
     static Point Center(MainWindow w, Control c) => c.TranslatePoint(new Point(Math.Min(c.Bounds.Width / 2, 40), c.Bounds.Height / 2), w) ?? throw new InvalidOperationException("nicht sichtbar: " + c.Name);
     static T? Find<T>(MainWindow w, string name) where T : Control => w.GetLogicalDescendants().OfType<T>().FirstOrDefault(c => c.Name == name && c.IsEffectivelyVisible);
     static Button Node(MainWindow w, string prefix, string rel) =>
@@ -49,7 +51,7 @@ public class T0810Korrektur3_Ui
         {
             Node(w, prefix, "y").Press(); Settle();
             DropOn(w, Node(w, prefix, "x"), Inner(Path.Combine(proj, "y", "a.txt")));
-            Assert.Equal("konflikt", w.CodeTreeAsk(prefix));
+            WaitAsk(w, prefix, "konflikt");
             Find<Button>(w, prefix + "-tree-conflict-replace")!.Press(); Settle();
             Assert.True(w.CodeTreeBusy(prefix));
             edit();
@@ -78,6 +80,7 @@ public class T0810Korrektur3_Ui
             w.Show("code"); Settle();
             Node(w, "ce", "z").Press(); Settle();
             DropOn(w, Node(w, "ce", "x"), Inner(Path.Combine(proj, "z", "a.txt")));
+            WaitAsk(w, "ce", "konflikt");
             Find<Button>(w, "ce-tree-conflict-both")!.Press(); Settle();
             Assert.Equal("DRITT", File.ReadAllText(Path.Combine(proj, "x", "a (3).txt")));
             // weiter schreiben und speichern: nur die eigene Rettung wird geschrieben

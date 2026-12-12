@@ -22,6 +22,8 @@ namespace Trendo.App.Tests;
 public class T0810Korrektur1_Ui
 {
     static void Settle() { for (var i = 0; i < 6; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); } }
+    /// <summary>T-0826g: Die Konfliktfrage entsteht nach einer Hintergrund-Prüfung (Task.Run); unter Volllast dauert das länger als Settle(). Wartet höchstens 30 s.</summary>
+    static void WaitAsk(MainWindow w, string prefix, string ask) { for (var i = 0; i < 3000 && w.CodeTreeAsk(prefix) != ask; i++) { Thread.Sleep(10); Settle(); } Assert.Equal(ask, w.CodeTreeAsk(prefix)); }
     static Point Center(MainWindow w, Control c) => c.TranslatePoint(new Point(Math.Min(c.Bounds.Width / 2, 40), c.Bounds.Height / 2), w) ?? throw new InvalidOperationException("nicht sichtbar: " + c.Name);
     static T? Find<T>(MainWindow w, string name) where T : Control => w.GetLogicalDescendants().OfType<T>().FirstOrDefault(c => c.Name == name && c.IsEffectivelyVisible);
     static Button Node(MainWindow w, string prefix, string rel) =>
@@ -145,7 +147,7 @@ public class T0810Korrektur1_Ui
             Assert.DoesNotContain("eine Datei", asks[^1]);
             // Ablegen von drei gleichnamigen: die Person hakt „Für alle übernehmen“ an, Claude soll „Ersetzen“ drücken
             DropOn(w, Node(w, "ca", "src"), Inner(Path.Combine(proj, "a.txt"), Path.Combine(proj, "b.txt"), Path.Combine(proj, "main.py")));
-            Assert.Equal("konflikt", w.CodeTreeAsk("ca"));
+            WaitAsk(w, "ca", "konflikt");
             ClickAt(w, Find<CheckBox>(w, "ca-tree-conflict-all")!);
             Assert.True(Failed(await Call(m, "klicken", Ziel("ca-tree-conflict-replace"))));
             Assert.Contains("3 gleichnamige Einträge im Projekt ersetzen", asks[^1]); Assert.Contains("„main.py“", asks[^1]);
