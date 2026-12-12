@@ -377,7 +377,8 @@ public partial class MainWindow
     /// (geprüft im Code: Text <c>TextShortcut</c>, Tabelle/Präsentation <c>Command</c>, Geld <c>KeyDown</c>, CAD <c>CadWireInput</c>, 3D <c>Studio3DViewport</c>, Code-Editor).</summary>
     public static readonly IReadOnlyList<string> ExternalMenuPages = ["text", "tabelle", "praesentation", "finanzen", "brief", "posteingang", "cad", "3d", "code",
         // T-0711: über ProgramLink angeschlossen (Rückgängig/Wiederholen der Hülle) – „Bearbeiten“ entsteht aus ihren Knöpfen, sobald der Editor offen ist
-        "editor", "post", "pdf", "musik-studio", "spiele", "recherche", "ki-wissen", "ki-vorlagen", "ki-skills", "nachbau"];
+        "editor", "post", "pdf", "musik-studio", "spiele", "recherche", "ki-wissen", "ki-vorlagen", "ki-skills", "nachbau",
+        "desktop-symbole"]; // T-0828c
 
     /// <summary>Menüleiste der Seite, die gerade gebaut wird – <see cref="PresentPage"/> setzt sie in die Titelleiste ihres Fensters.</summary>
     Menu? _titleMenu;
@@ -472,6 +473,7 @@ public partial class MainWindow
             // T-0715 (Hülle E3): Live streamen und Medien bearbeiten – „Datei“ ruft die vorhandenen Knöpfe, „Bearbeiten“ kommt unten aus ihrem ProgramLink
             "sendung" => [new(ProgramMenu.Datei, [B("bc-export", "Ablaufplan als CSV"), B("bc-chapters", "YouTube-Kapitel"), B("bc-cards", "Moderationskarten")])],
             "kreativ-medien" => [new(ProgramMenu.Datei, [B("media-cut", "Ausschnitt speichern"), B("img-save", "Bild speichern"), B("media-concat", "Clips aneinanderhängen"), MenuCmd.Separator, B("media-folder", "Medienordner öffnen")])],
+            "desktop-symbole" => DeskEditorMenus(), // T-0828c
             _ => [],
         };
         // T-0711: über ProgramLink angeschlossene Programme (Editor, E-Mail, PDF ordnen, Musik, Spiele, Recherche, Wissen, KI-Vorlagen, Skills, Nachbau) –

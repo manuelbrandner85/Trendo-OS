@@ -441,7 +441,7 @@ public sealed partial class MainWindow
             using var f = File.Create(dest); s.CopyTo(f);
         }
         // B3: passende Studios auf Desktop (und als Vorschlag aufs Handy)
-        foreach (var id in Interests.StudiosFor(_settings.Interests)) if (!_settings.DesktopIcons.Contains(id)) _settings.DesktopIcons.Add(id);
+        foreach (var id in Interests.StudiosFor(_settings.Interests)) if (!OnDesktop(id)) _settings.DesktopIcons.Add(id);
         // B8: Lesezeichen aus Edge/Chrome, Windows-Ordner in der Suche
         if (_wizBookmarks && !_opt.Isolated)
             foreach (var f in BrowserImport.BookmarkFiles(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)))

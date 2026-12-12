@@ -24,7 +24,7 @@ public partial class MainWindow
     public static readonly IReadOnlySet<string> SimpleTextPages = new HashSet<string>
     {
         "components", "apps", "downloads", "hinzufuegen", "fortschritt", "lizenz", "hardware", "handy", "ki-skills", "studios", "ki-bibliothek",
-        "ki-quellen", "ki-rollen", "desktop-symbole", "dev", "appcenter", "prog-pflege", "updates", "systemcheck", "einrichtung", "keys",
+        "ki-quellen", "ki-rollen", "dev", "appcenter", "prog-pflege", "updates", "systemcheck", "einrichtung", "keys",
     };
 
     bool SimpleLevel => ProgramLevel == UserLevel.Einfach;

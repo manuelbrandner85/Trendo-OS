@@ -48,6 +48,15 @@ Funktionen nach den Vorbildern (Windows-11-Datei-Explorer, macOS Finder, GNOME �
 | DS-02 | Seite schaltet jedes Symbol hin und zurück, kein doppeltes Symbol | Windows | umgesetzt | DesktopIconsUiTests |
 | DS-03 | Unbekannte oder nicht installierte Einträge erscheinen nicht | – | umgesetzt | DesktopIconsUiTests |
 | DS-04 | Studio und Kernfunktion gleichzeitig, Reihenfolge bleibt, Klick öffnet | Windows | umgesetzt | DesktopIconsUiTests |
+| DS-05 | Startbildschirm-Editor: maßstäbliche Vorschau des Trendo-Desktops im aktuellen Stil mit Hintergrund, Leisten und denselben Plätzen wie auf dem echten Desktop | Windows, iPadOS, GNOME | umgesetzt | T0828cDesktopUiTests |
+| DS-06 | Programmbibliothek mit Suche und Kategorien; Programme auf den Desktop ziehen oder mit „+“ dazulegen | iPadOS | umgesetzt | T0828cDesktopUiTests |
+| DS-07 | Symbole ziehen und anordnen: automatisch (lückenlos) oder frei, mit oder ohne Raster; freie Plätze je Stil getrennt | Windows | umgesetzt | T0828cDesktopUiTests, T0828cDesktopRulesTests |
+| DS-08 | Mehrfachauswahl mit Strg, Umschalt und Auswahlrahmen | Windows | umgesetzt | T0828cDesktopUiTests |
+| DS-09 | Ordner: aufeinanderziehen, hineinlegen, herausnehmen, umbenennen, auflösen; auf dem Desktop klappt der Ordner auf | iPadOS | umgesetzt | T0828cDesktopUiTests, T0828cDesktopRulesTests |
+| DS-10 | Name auf dem Desktop, doppelte Größe, Symbolgröße gesamt, Beschriftung an/aus | Windows, iPadOS | umgesetzt | T0828cDesktopUiTests |
+| DS-11 | Studios an Taskleiste, Dock oder Dash anheften (ziehen oder schalten); angeheftete Studios stehen jetzt in allen vier Stilen in der Leiste | Windows, macOS, GNOME | umgesetzt | T0828cDesktopUiTests |
+| DS-12 | Rückgängig und Wiederholen (100 Schritte, nur in der laufenden Sitzung), Zurück auf Werk mit Rückfrage | Windows | umgesetzt | T0828cDesktopUiTests |
+| DS-13 | Ganz mit der Tastatur bedienbar; Symbole mit Namen und Auswahlzustand für Screenreader | Windows | umgesetzt | T0828cDesktopUiTests |
 
 ## Ersteinrichtung
 
