@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Trendo.App;
@@ -40,7 +41,11 @@ public class VideoLipSync_Ui
             lag = 0; w.Show("schnitt"); Settle();
             w.Find<TextBox>("ve-lip-audio").Text = wav; w.Find<TextBox>("ve-lip-video").Text = face;
             var b = w.Find<Button>("ve-lip-run"); b.BringIntoView(); Settle(); b.Press();
-            for (var i = 0; i < 300 && VideoEdit.Clips(d.Data).Count == 0; i++) { await Task.Delay(20); Settle(); }
+            // T-0826d: auf das Ende des Laufs warten statt fest ~6 s – die Vergleichsvorschau rendert echtes FFmpeg danach noch (Volltest 0142d unter Last: rot)
+            var run = Assert.IsType<Task<bool>>(w.EditLipTask, exactMatch: false);
+            var until = Stopwatch.StartNew();
+            while (!run.IsCompleted) { Assert.True(until.Elapsed < TimeSpan.FromMinutes(5), "Lippensynchron endet nicht."); await Task.Delay(20); Settle(); }
+            Assert.True(await run, w.ProgramMessage("schnitt"));
             Assert.True(w.EditLipVideoLast!.Ok, w.EditLipVideoLast.Text);
             var c = Assert.Single(VideoEdit.Clips(d.Data)); Assert.StartsWith("Lippensynchron", c.Title); Assert.True(c.HasAudio); Assert.True(File.Exists(c.File));
             Assert.Contains("Duration: 00:00:03.2", Cli.Run(ff, ["-hide_banner", "-i", c.File], root, 30000).Err);

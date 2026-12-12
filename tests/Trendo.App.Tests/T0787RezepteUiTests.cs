@@ -173,7 +173,7 @@ public class T0787Rezepte_Ui
             var vorher = Hash(f);
             w.PickOverride = _ => Task.FromResult<string[]?>([f]);
             Tap(w, "prog-cmd-rz-import"); Settle();
-            for (var i = 0; i < 500 && (MainWindow.RzRezepte(d).Count == 0 || w.RzImportBusy > 0); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } // Einlesen läuft im Hintergrund
+            for (var t0826d = System.Diagnostics.Stopwatch.StartNew(); ((MainWindow.RzRezepte(d).Count == 0 || w.RzImportBusy > 0)) && t0826d.Elapsed < TimeSpan.FromSeconds(60);) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } // Einlesen läuft im Hintergrund // T-0826d: Obergrenze als Zeit (60 s) statt fester Durchläufe – unter Last dauerte ein Durchlauf länger
             var r = Assert.Single(MainWindow.RzRezepte(d));
             Assert.Equal("Linsensuppe", r.Name); Assert.Equal(6, r.Portionen); Assert.Equal("Teller", r.PortionWort); Assert.Equal(45, r.Garzeit);
             Assert.Equal(["Vorbereiten: Gemüse würfeln.", "Alles 45 Minuten kochen."], r.Schritte);
@@ -191,7 +191,7 @@ public class T0787Rezepte_Ui
             // kaputte Datei: verständliche Meldung, nichts angelegt
             var bad = Path.Combine(root, "kaputt.json"); File.WriteAllText(bad, "{ kein json");
             w.PickOverride = _ => Task.FromResult<string[]?>([bad]);
-            Tap(w, "prog-cmd-rz-import"); for (var i = 0; i < 500 && (w.RzImportBusy > 0 || !w.ProgramMessage(K).Contains("JSON")); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
+            Tap(w, "prog-cmd-rz-import"); for (var t0826d = System.Diagnostics.Stopwatch.StartNew(); ((w.RzImportBusy > 0 || !w.ProgramMessage(K).Contains("JSON"))) && t0826d.Elapsed < TimeSpan.FromSeconds(60);) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } // T-0826d: Obergrenze als Zeit (60 s) statt fester Durchläufe – unter Last dauerte ein Durchlauf länger
             Assert.Single(MainWindow.RzRezepte(d)); Assert.Contains("JSON", w.ProgramMessage(K));
             // Einfach: Grundbefehle direkt sichtbar, eine goldene Hauptaktion
             w.ProgramSetLevel(UserLevel.Einfach); w.Show(K); Settle();

@@ -165,7 +165,7 @@ public class TvStudioUiTests
         w.Show("tv"); Pump();
         w.Find<Button>("tv-start-sources").Press();
         w.Find<Button>("tv-src-file").Press();
-        for (var i = 0; i < 50 && w.Tv.Sources.Count == 0; i++) { await Task.Delay(20); Pump(); }
+        for (var t0826d = System.Diagnostics.Stopwatch.StartNew(); (w.Tv.Sources.Count == 0) && t0826d.Elapsed < TimeSpan.FromSeconds(60);) { await Task.Delay(20); Pump(); } // T-0826d: Obergrenze als Zeit (60 s) statt fester Durchläufe – unter Last dauerte ein Durchlauf länger
         Assert.Single(w.Tv.Sources);
         Assert.Equal("datei", w.Tv.Sources[0].Kind);
         // Programmführer nachladen (EPG-Adresse setzen)

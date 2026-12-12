@@ -1,0 +1,23 @@
+Lauf einzeln (serie) gestartet 2026-12-12 05:27:31
+1 lipsync rc=0 15s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 10,159s
+1 a2 rc=0 5s Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 375 ms - Trendo.Core.Tests.dll (net10.0)
+2 lipsync rc=0 9s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 7,571s
+2 a2 rc=0 3s Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 194 ms - Trendo.Core.Tests.dll (net10.0)
+3 lipsync rc=0 7s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 6,338s
+3 a2 rc=0 3s Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 200 ms - Trendo.Core.Tests.dll (net10.0)
+4 lipsync rc=0 7s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 6,701s
+4 a2 rc=0 3s Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 190 ms - Trendo.Core.Tests.dll (net10.0)
+5 lipsync rc=0 7s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 6,392s
+5 a2 rc=0 3s Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 191 ms - Trendo.Core.Tests.dll (net10.0)
+6 lipsync rc=0 7s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 6,398s
+6 a2 rc=0 3s Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 193 ms - Trendo.Core.Tests.dll (net10.0)
+7 lipsync rc=0 7s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 6,636s
+7 a2 rc=0 3s Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 203 ms - Trendo.Core.Tests.dll (net10.0)
+8 lipsync rc=0 8s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 7,086s
+8 a2 rc=0 3s Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 189 ms - Trendo.Core.Tests.dll (net10.0)
+9 lipsync rc=0 7s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 6,354s
+9 a2 rc=0 2s Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 192 ms - Trendo.Core.Tests.dll (net10.0)
+10 lipsync rc=0 7s Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 6,532s
+10 a2 rc=0 3s Bestanden!   : Fehler:     0, erfolgreich:     1, übersprungen:     0, gesamt:     1, Dauer: 196 ms - Trendo.Core.Tests.dll (net10.0)
+Lauf einzeln beendet 2026-12-12 05:29:24
+ROT: 0

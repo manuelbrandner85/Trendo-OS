@@ -24,7 +24,7 @@ public class CORE11_Ui
         var d = Path.Combine(root, "pr"); Directory.CreateDirectory(d); File.WriteAllText(Path.Combine(d, "a.txt"), "password=geheimnis");
         w.Find<TextBox>("sec-folder").Text = d;
         w.Find<Button>("sec-scan").Press();
-        for (var i = 0; i < 50 && w.LastPrivacy.Count == 0; i++) { Thread.Sleep(20); W2Ui.Settle(); }
+        for (var t0826d = System.Diagnostics.Stopwatch.StartNew(); (w.LastPrivacy.Count == 0) && t0826d.Elapsed < TimeSpan.FromSeconds(60);) { Thread.Sleep(20); W2Ui.Settle(); } // T-0826d: Obergrenze als Zeit (60 s) statt fester Durchläufe – unter Last dauerte ein Durchlauf länger
         Assert.Single(w.LastPrivacy);
         Assert.Contains("1 Fundstelle", w.Find<TextBlock>("sec-msg").Text);
     }

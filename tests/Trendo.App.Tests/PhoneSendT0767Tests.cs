@@ -201,7 +201,7 @@ public class PhoneSendT0767Tests
         Assert.NotNull(w.TryFind<Border>("phone-device-" + dev.Id));
         Assert.NotNull(w.TryFind<Border>("phone-device-" + dev.Id)!.ContextMenu);
         w.Find<Button>("phone-send-" + dev.Id).Press();
-        for (var i = 0; i < 200 && !w.PhoneRun.Entries.Any(e => e.Step == PhoneRunLog.Steps.Provided); i++) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); await Task.Delay(20); }
+        for (var t0826d = System.Diagnostics.Stopwatch.StartNew(); (!w.PhoneRun.Entries.Any(e => e.Step == PhoneRunLog.Steps.Provided)) && t0826d.Elapsed < TimeSpan.FromSeconds(60);) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); await Task.Delay(20); } // T-0826d: Obergrenze als Zeit (60 s) statt fester Durchläufe – unter Last dauerte ein Durchlauf länger
         var offered = Assert.Single(PhoneTransfer.Visible(w.PhoneOutbox, dev.Id, DateTime.UtcNow), x => x.Personal);
         Assert.Equal(PhoneTransfer.Sha256File(src), PhoneTransfer.Sha256File(offered.File.FullName));
         for (var i = 0; i < 200 && w.TryFind<TextBlock>("phone-cable-status")?.Text?.Contains("geprüft") != false; i++) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); await Task.Delay(20); }

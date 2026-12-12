@@ -1,0 +1,5 @@
+Lauf klassen-volllast (klassen) gestartet 2026-12-12 05:39:42
+app rc=0 Trendo.App.Tests  Total: 48, Errors: 0, Failed: 0, Skipped: 2, Not Run: 0, Time: 110,321s
+kern rc=0 Bestanden!   : Fehler:     0, erfolgreich:    17, übersprungen:     0, gesamt:    17, Dauer: 1 m 6 s - Trendo.Core.Tests.dll (net10.0)
+Lauf klassen-volllast beendet 2026-12-12 05:42:51
+ROT: 0

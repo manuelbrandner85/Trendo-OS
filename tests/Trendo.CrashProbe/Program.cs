@@ -26,7 +26,11 @@ if (mode is "sperre" or "sperre-entwurf")
 {
     using var locks = new ProgramLocks(mode == "sperre" ? Path.Combine(dir, "sperren") : Path.Combine(dir, "programme", "sperren"));
     var other = locks.Acquire(mode == "sperre" ? file : File.ReadAllText(Path.Combine(dir, "ziel.txt")).Trim());
-    File.WriteAllText(Path.Combine(dir, "sperre-" + Environment.ProcessId + ".txt"), other is null ? "gesperrt" : "besetzt " + other.Pid);
+    // T-0826d: erst vollständig schreiben, dann umbenennen – sonst sieht der Test die Datei, solange sie noch zum Schreiben offen ist
+    // (Volltest 0142d: „sperre-….txt wird von einem anderen Prozess verwendet“). Die Endung .tmp passt nicht auf „sperre-*.txt“.
+    var note = Path.Combine(dir, "sperre-" + Environment.ProcessId + ".txt");
+    File.WriteAllText(note + ".tmp", other is null ? "gesperrt" : "besetzt " + other.Pid);
+    File.Move(note + ".tmp", note);
     Thread.Sleep(Timeout.Infinite);
     return 0;
 }

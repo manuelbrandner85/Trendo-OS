@@ -137,3 +137,48 @@ Branch gepusht, kein Merge nach `main`.
 | Release-Bau | `dotnet build Trendo.sln -c Release --no-incremental`: 0 Fehler, 291 Warnungen wie vorher, keine davon in den geänderten Dateien (`T-0826c-bau-release.log`). |
 
 **Offen:** Kein neuer Volltest. N12 hängt weiter davon ab, dass das größte erlaubte Modul länger als etwa 1 s übersetzt. Hier waren es ohne Last mindestens 1,47 s, unter Last mindestens 2,97 s. Ein deutlich schnellerer Rechner bräuchte eine andere Anordnung, denn größere Module lässt das Produkt nicht zu. Unter künstlicher Volllast wartet die Chrome-Vorschau jetzt bis zum wirklichen Ende ihrer Prozesse (T-0729: 89–106 s statt sonst 9–17 s); unter normaler Last ist das nicht spürbar. In `UiTests.cs` löschen zwei weitere Tests (`W0b-06 Theme_switch`, Einrichtungsassistent Zeile 408) den Datenordner ebenfalls direkt; sie waren nicht rot und sind unverändert. Dieselbe Abhilfe (`Remove`) wäre dort möglich.
+
+---
+
+## Nachtrag T-0826d: zwei Fehler aus dem vierten Volltest, Durchsicht nach denselben Mustern
+
+**Anlass:** Vierter Volltest auf 4df2ccd14: 9110 grün, 2 rot, 144 übersprungen. Alle Tests aus T-0826a bis c waren grün.
+**Kopie:** `%TEMP%\trendo-auftrag-T-0826d`, derselbe Zweig.
+
+### 1. S3-09 `VideoLipSync_Ui.Lipsync_track` (gruppe-4)
+
+| Punkt | Inhalt |
+|---|---|
+| Befund | `Assert.Single()` auf die Clips der Zeitleiste fand keinen Clip. Der Test dauerte 70,1 s. |
+| Ursache | **Der Test wartete eine feste Zeit, das Produkt arbeitet richtig.** Der Knopf „Mundbilder erzeugen und prüfen“ startete `EditLipSync` ohne Griff (`_ = …`). Der Test wartete danach 300 × 20 ms, also etwa 6 s, darauf, dass ein Clip erscheint. `EditLipSync` setzt das Prüfergebnis (`EditLipVideoLast`, im Test grün) aber **vor** der Vergleichsvorschau. Für die Vorschau laufen danach noch mehrere echte FFmpeg-Aufrufe (Mundbilder und Video), erst dann kommt der Clip in die Zeitleiste. Dauer in den Volltests 1 bis 3: 5,6 / 4,2 / 16,1 s, im vierten 70,1 s. Unter Last reichten die 6 s für das Rendern nicht. |
+| Änderung Produkt | `src/Trendo.App/MainWindow.VideoLipSync.cs`: Der über den Knopf gestartete Lauf ist als `EditLipTask` lesbar, wie `HardwareScanTask` (T-0826a). Das Verhalten bleibt gleich. |
+| Änderung Test | `tests/Trendo.App.Tests/VideoLipSyncUiTests.cs`: Der Test wartet auf das Ende von `EditLipTask` (höchstens 5 min, sonst rot) und verlangt zusätzlich, dass der Lauf `true` meldet. Alle Prüfungen danach (genau ein Clip, Titel, Ton, Dauer 3,2 s, JSON, Moho, Rückgängig) sind unverändert. |
+
+### 2. T-0726 A2 `T0726Offen.Code_drafts_locked_across_processes` (kern)
+
+| Punkt | Inhalt |
+|---|---|
+| Befund | `IOException`: `…\daten\sperre-42116.txt` ist von einem anderen Prozess belegt, beim `File.ReadAllText` im Test. |
+| Ursache | **Kein Fehler in Trendos Sperrlogik.** `sperre-<pid>.txt` ist nicht Trendos Sperre; Trendos Sperren liegen unter `programme/sperren`. Die Datei ist die Meldedatei des Test-Hilfsprogramms `Trendo.CrashProbe`, das darin „gesperrt“ bzw. „besetzt“ meldet. Das Hilfsprogramm schrieb sie mit `File.WriteAllText`: Die Datei entsteht dabei zuerst und ist danach zum Schreiben geöffnet (Freigabe nur Lesen). Der Test wartete nur darauf, dass die Datei *existiert*, und las sie in dieser Lücke. Ein Lesen, das andere Schreiber nicht zulässt, scheitert dann an der offenen Schreibverbindung. Unter Last ist die Lücke lang genug. Der Test las also zu früh. Dazu kam eine feste Wartezeit (300 × 50 ms) für den Start des Hilfsprogramms über `dotnet`. |
+| Änderung Test-Hilfsprogramm | `tests/Trendo.CrashProbe/Program.cs`: Die Meldung wird vollständig als `sperre-<pid>.txt.tmp` geschrieben und dann mit `File.Move` umbenannt. Sie erscheint also erst fertig. Das gilt auch für `ProgramCrashTests.Lock_survives_until_process_dies`, der dieselbe Meldung liest. |
+| Änderung Test | `tests/Trendo.Core.Tests/T0726OffenTests.cs`: Der Test wartet, bis die Meldung da ist. Er ist sofort rot, wenn das Hilfsprogramm endet, und spätestens nach 2 min; vorher wartete er fest 15 s. Die Prüfungen sind unverändert. |
+
+### 3. Durchsicht nach denselben Mustern (14 Stellen geändert)
+
+| Muster | Geändert | Bewusst gelassen |
+|---|---|---|
+| Fester Warteschleifen-Zähler, dann `Assert.Single`/`Empty`, oder ein Hintergrundlauf ohne Griff | VideoLipSync (siehe 1, Griff `EditLipTask`). T0726 A2 (siehe 2). Bei zehn Stellen wird die Obergrenze als Zeit (60 s) statt als Zahl von Durchläufen gemessen; die Schleife endet weiter, sobald die Bedingung erfüllt ist, die Prüfung danach bleibt gleich: `BambuProUiTests:29` (vorher 0,4 s), `TvStudioUiTests:168` (1 s), `W3UiTests:27` (1 s), `ModernUiTests:264` (2 s), `T0820aGeldUiTests:350` (2 s), `PhoneSendT0767Tests:204` (4 s), `T0787RezepteUiTests:176, 194` (je 10 s, warten auf das Besetzt-Kennzeichen), `T0820aGeldUiTests:289, 341` (je 10 s). | Etwa 210 weitere feste Warteschleifen ohne `Single`/`Empty` direkt danach. Die meisten haben großzügige Budgets oder warten auf ein Besetzt-Kennzeichen; ohne Befund wird nicht pauschal umgebaut. |
+| `Directory.Delete` direkt nach `Close` oder einem Kindprozess | `UiTests.cs`: `W0b-06 Theme_switch` und `W0_SetupWizard.Wizard_flow` nutzen jetzt wie W0b-02 `W0b_Look.Remove`, das auf Selbstheilung und Startsicherung wartet. | `ChatAttachT0734`, `T0821k2Nachrunde`, `T0825d`, `T0825a`, `ScanCoverage`: Dort wird ein eigener Testordner gelöscht, nicht der Datenordner des Fensters. Die Hintergrundläufe schreiben dort nicht hinein. |
+| Feste Zeitgrenzen ohne `Lastmessung` | – | Etwa 100 Prüfungen der Art „Oberfläche frei / Abbruch schnell“ (z. B. `T0762GitHubNachbau:400` < 300 ms, `T0781Runde2` < 1,5 s, `ReferenzStudioSpiele:65` < 1,5 s). Hier *ist* die Zeit die Aussage. `Lastmessung` gibt es nur im Kern-Testprojekt, ein Umbau müsste Fall für Fall begründet werden. Keine davon war in vier Volltests rot. |
+
+### Nachweise (`reports/T-0826a/`)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Die zwei roten Tests einzeln, je 10 Läufe in eigenen Prozessen (`T-0826d-einzeln/`) | Lipsync 10 von 10 grün (6,3–10,2 s), T-0726 A2 10 von 10 grün (189–375 ms). |
+| Volllast, je 10 Läufe (`T-0826d-volllast/`) | Lipsync 10 von 10 grün (39,8–42,0 s; die alte feste Wartezeit von etwa 6 s hätte nie gereicht), T-0726 A2 10 von 10 grün (405–571 ms). Eigener Lastprozess (Python, 16 Rechenprozesse), über die notierte PID 17888 samt Kindern beendet (17 Prozesse, `lastprozess.txt`). |
+| Mitgeänderte Klassen, je einmal einzeln und unter Last | App: VideoLipSync_Ui, BambuPro_Ui, TvStudioUiTests, CORE11_Ui, Modern_Ui, T0820aGeld_Ui, PhoneSendT0767Tests, T0787Rezepte_Ui, W0b_Look, W0_SetupWizard: einzeln und unter Last je Total 48, Failed 0, Skipped 2. Übersprungen sind die Echtläufe T-0820a und T-0787, die nur mit eigener Umgebungsvariable und Ollama starten. Kern: T0726Offen und ProgramCrashTests je 17 von 17 grün (`*-klassen.trx`). |
+| Kern-Wächter | T0777KatalogBeleg, T0777StilleTests, NoFixedUserTests, RechteKern mit Fix1…14, T0796NurLokal, T0726Offen, ProgramCrashTests, T0826cProcessJobTests: 398 erfolgreich, 0 Fehler (`T-0826d-waechter-kern.trx`). |
+| Release-Bau | `dotnet build Trendo.sln -c Release --no-incremental`: 0 Fehler, 291 Warnungen wie vorher, keine neue in geänderten Dateien (`T-0826d-bau-release.log`). |
+
+**Offen:** Kein neuer Volltest. Rund 210 weitere feste Warteschleifen und etwa 100 feste Zeitgrenzen sind nicht umgebaut (siehe Tabelle 3); sie sind die wahrscheinlichsten Kandidaten, falls ein weiterer Volltest neue lastabhängige Fälle zeigt.

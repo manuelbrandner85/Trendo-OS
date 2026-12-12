@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="6419639b-c664-4b86-8682-c8828bef9dd8" name="&lt;user&gt;@&lt;pc&gt; 2026-12-12 05:33:36" runUser="&lt;pc&gt;\&lt;user&gt;" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-12T05:33:36.9181129+01:00" queuing="2026-12-12T05:33:36.9181134+01:00" start="2026-12-12T05:33:32.9309116+01:00" finish="2026-12-12T05:33:36.9226204+01:00" />
+  <TestSettings name="default" id="672b16a2-3ce2-43b2-9490-fe7651563101">
+    <Deployment runDeploymentRoot="&lt;user&gt;_&lt;pc&gt;_2026-12-12_05_33_36" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="47e95d08-15ee-494c-a5ff-3c0b6c6d7dc7" testId="04c1b324-11ce-d690-513c-022928eec05e" testName="T-0726 A2 (zweiter Prozess): Entwurf eines laufenden anderen Prozesses wird nicht angeboten, nach dessen Ende schon" computerName="&lt;pc&gt;" duration="00:00:00.4751827" startTime="2026-12-12T05:33:36.2639661+01:00" endTime="2026-12-12T05:33:36.7095374+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="47e95d08-15ee-494c-a5ff-3c0b6c6d7dc7" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="T-0726 A2 (zweiter Prozess): Entwurf eines laufenden anderen Prozesses wird nicht angeboten, nach dessen Ende schon" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="04c1b324-11ce-d690-513c-022928eec05e">
+      <Execution id="47e95d08-15ee-494c-a5ff-3c0b6c6d7dc7" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726Offen" name="Code_drafts_locked_across_processes" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="04c1b324-11ce-d690-513c-022928eec05e" executionId="47e95d08-15ee-494c-a5ff-3c0b6c6d7dc7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Ergebnisse nicht in einer Liste" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Alle geladenen Ergebnisse" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="1" executed="1" passed="1" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)&#xD;
+[xUnit.net 00:00:00.48]   Discovering: Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:02.22]   Discovered:  Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:02.27]   Starting:    Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:02.85]   Finished:    Trendo.Core.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="122dd907-a566-4999-a86e-95ea10b2e3fa" name="&lt;user&gt;@&lt;pc&gt; 2026-12-12 05:30:09" runUser="&lt;pc&gt;\&lt;user&gt;" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-12T05:30:09.1221210+01:00" queuing="2026-12-12T05:30:09.1221212+01:00" start="2026-12-12T05:30:07.2566185+01:00" finish="2026-12-12T05:30:41.8790675+01:00" />
+  <TestSettings name="default" id="087ea02c-fa65-4625-9879-68ad7e2ba1d7">
+    <Deployment runDeploymentRoot="&lt;user&gt;_&lt;pc&gt;_2026-12-12_05_30_09" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="8041e7ed-2f79-4d65-9376-460e4aff46ce" testId="66e488be-4d54-01a9-dfb4-bcc7ceba6867" testName="T-0726 A6: Zustimmung zu Kartenkacheln – fehlt/unlesbar = nein, Erteilen speichert die Freigabe-Id atomar, Zurücknehmen löscht" computerName="&lt;pc&gt;" duration="00:00:00.0198554" startTime="2026-12-12T05:30:09.4193106+01:00" endTime="2026-12-12T05:30:09.4373188+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8041e7ed-2f79-4d65-9376-460e4aff46ce" />
+    <UnitTestResult executionId="6aba0fa1-9429-4ea2-a211-638d2ae0239c" testId="be770d3d-2b5c-abaa-bb06-591740869712" testName="T-0726 A1: Fach.Save aus zwei Fenstern gleichzeitig – kein Fehler, Datei immer vollständig lesbar, keine liegengebliebene Zwischendatei" computerName="&lt;pc&gt;" duration="00:00:04.1100739" startTime="2026-12-12T05:30:09.3332444+01:00" endTime="2026-12-12T05:30:13.4428669+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6aba0fa1-9429-4ea2-a211-638d2ae0239c">
+      <Output>
+        <StdOut>zwei Schreiber, 1725 Lesungen, kein Fehler</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d1fb2b21-39dc-4422-9dbe-4d3766b45b68" testId="04c1b324-11ce-d690-513c-022928eec05e" testName="T-0726 A2 (zweiter Prozess): Entwurf eines laufenden anderen Prozesses wird nicht angeboten, nach dessen Ende schon" computerName="&lt;pc&gt;" duration="00:00:00.1599027" startTime="2026-12-12T05:30:08.9636897+01:00" endTime="2026-12-12T05:30:09.1130165+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d1fb2b21-39dc-4422-9dbe-4d3766b45b68" />
+    <UnitTestResult executionId="9b5ba3c7-426e-4275-a4ef-6c1b5c55a09c" testId="b1aa8081-f80a-620d-fc5a-fe133e938c4d" testName="T-0726 A2: Code-Entwürfe mit Fenstersperre – zweites Fenster überschreibt/löscht den Entwurf nicht und bietet ihn nicht an; nach Absturz wird er angeboten und übernommen" computerName="&lt;pc&gt;" duration="00:00:00.0377411" startTime="2026-12-12T05:30:09.3254643+01:00" endTime="2026-12-12T05:30:09.3630579+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9b5ba3c7-426e-4275-a4ef-6c1b5c55a09c" />
+    <UnitTestResult executionId="54a94d20-72c3-4492-b859-5d7a76360598" testId="80368eed-96c5-6478-6421-52755099e5d7" testName="T-0726 A4: offen.json – zwei Trendo-Fenster (eigene Freigabe-Tore, gleicher Datenordner) legen je eine fortsetzbare Anfrage an; nach dem Neustart sind beide da" computerName="&lt;pc&gt;" duration="00:00:00.7097502" startTime="2026-12-12T05:30:14.1454320+01:00" endTime="2026-12-12T05:30:14.8551309+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="54a94d20-72c3-4492-b859-5d7a76360598" />
+    <UnitTestResult executionId="b94b832e-d5b8-40cd-8463-e57c48d17593" testId="56847988-4e7b-eb20-0bb4-6b57fa2f6a58" testName="T-0726 A8 (echtes FFmpeg): Vorschaubilder sind gültige PNG, keine Zwischendateien, zweiter Aufruf verwendet sie wieder" computerName="&lt;pc&gt;" duration="00:00:00.5090298" startTime="2026-12-12T05:30:08.8186242+01:00" endTime="2026-12-12T05:30:09.3327079+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b94b832e-d5b8-40cd-8463-e57c48d17593">
+      <Output>
+        <StdOut>echtes FFmpeg (C:\Users\&lt;user&gt;\AppData\Local\TrendoWerkzeuge\ffmpeg\bin\ffmpeg.exe): 4 gültige PNG</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="251c6dfb-e0a2-43f5-9c79-0f715948c580" testId="d11c4d4e-abb0-92bb-f2e7-62e5f427db4a" testName="T-0680 Absturz beim Speichern: 24-mal hart beendet – Datei, Versionen und „Zuletzt“ sind jedes Mal gültig, kein fertig gemeldeter Stand fehlt" computerName="&lt;pc&gt;" duration="00:00:20.6303279" startTime="2026-12-12T05:30:21.2021119+01:00" endTime="2026-12-12T05:30:41.8322014+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="251c6dfb-e0a2-43f5-9c79-0f715948c580">
+      <Output>
+        <StdOut>Liegengebliebene Zwischendateien nach 24 Abbrüchen: 7 (werden beim nächsten Schreiben nach 2 Minuten entfernt).&#xD;
+24 Abbrüche beim Speichern: 18 mitten in einem Speichervorgang (davon 0-mal war der neue Stand schon da, 18-mal galt noch der alte), größter Verlust 1 laufender Schritt.&#xD;
+54 Speichervorgänge, Dauer im Mittel 77,4 ms, längste 117 ms (Dokument 3309 KB, je Vorgang Version + Dokument + „Zuletzt“, jeweils bis auf den Datenträger).</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="10f5cfe0-3a58-481a-a06f-cd3bfbc788bb" testId="0cd2b2ee-91eb-d767-4be8-0155f161c418" testName="T-0726 A4: schreibgeschützte Sperrdatei der Ablage – Trendo startet trotzdem (Neustart-Schutz fällt nur aus, im Protokoll)" computerName="&lt;pc&gt;" duration="00:00:00.0404341" startTime="2026-12-12T05:30:09.2411162+01:00" endTime="2026-12-12T05:30:09.2813952+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="10f5cfe0-3a58-481a-a06f-cd3bfbc788bb" />
+    <UnitTestResult executionId="4baf62db-d822-4a93-a9a5-baa0b8ee89f3" testId="bdd3a131-abc7-1abe-8a26-38dce81e9ab3" testName="T-0680 Absturz beim Sichern: 20-mal hart beendet – Notsicherung neben der Datei und im Sicherungsordner sind jedes Mal lesbar, Wiederherstellen bringt den Stand zurück" computerName="&lt;pc&gt;" duration="00:00:11.4316967" startTime="2026-12-12T05:30:09.7703174+01:00" endTime="2026-12-12T05:30:21.2017526+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4baf62db-d822-4a93-a9a5-baa0b8ee89f3">
+      <Output>
+        <StdOut>20 Abbrüche beim Sichern: 18 mitten in einem Schreibvorgang, größter Verlust 1 laufender Schritt.</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ecf13970-c0a2-4bce-b2c5-8090e9606977" testId="b006412a-e7f3-0f02-7e7f-4bf68bfcfe3b" testName="T-0726 A3: alte Protokolle ohne Schlüssel bleiben gültig und lesbar; ab der Schlüssel-Anlage wird signiert; ohne dauerhaften Tresor wie bisher (nur Hash-Kette)" computerName="&lt;pc&gt;" duration="00:00:00.0618418" startTime="2026-12-12T05:30:09.1791478+01:00" endTime="2026-12-12T05:30:09.2408639+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ecf13970-c0a2-4bce-b2c5-8090e9606977" />
+    <UnitTestResult executionId="8dec9904-f207-441a-af86-0ebbfc81255c" testId="545beaff-3a5c-a57a-e67a-bcb469a71085" testName="T-0726 A3: Prüfprotokoll mit Schlüssel – ohne Schlüssel angehängter Eintrag (korrekte Hash-Kette) wird erkannt; Neustart mit demselben Tresor prüft weiter" computerName="&lt;pc&gt;" duration="00:00:00.0657999" startTime="2026-12-12T05:30:09.1138964+01:00" endTime="2026-12-12T05:30:09.1789005+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8dec9904-f207-441a-af86-0ebbfc81255c" />
+    <UnitTestResult executionId="15d8647c-86f5-40c1-b53c-b157c720dd5b" testId="3251af57-b13f-4b9d-d891-98eabbe6a5a1" testName="T-0680 Sperre: solange der andere Prozess läuft, bekommt man die Datei nicht; nach seinem harten Ende wird die verwaiste Sperre übernommen" computerName="&lt;pc&gt;" duration="00:00:00.9464795" startTime="2026-12-12T05:30:08.8200892+01:00" endTime="2026-12-12T05:30:09.7700260+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="15d8647c-86f5-40c1-b53c-b157c720dd5b" />
+    <UnitTestResult executionId="7ed1334e-4e52-4329-b267-bef291e70048" testId="f6aab306-fdbc-8b6b-00aa-bc10fac23f09" testName="T-0726 A5: GitHub-Upload – Ziel bindet Repo, Sichtbarkeit und Dateien; .git, .trendo, node_modules, .env, *.key nicht in der Liste; Änderung → anderes Ziel" computerName="&lt;pc&gt;" duration="00:00:00.0542109" startTime="2026-12-12T05:30:09.3807606+01:00" endTime="2026-12-12T05:30:09.4173730+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7ed1334e-4e52-4329-b267-bef291e70048" />
+    <UnitTestResult executionId="52da1e36-0b8e-40ca-93de-25dd21876b77" testId="c94dc4c4-b4db-68f6-8d5c-c3cde34aea88" testName="T-0726 A3: Freigabe-Tor übernimmt nach dem Neustart nur signiert angefragte Anfragen – eine ohne Schlüssel eingeschleuste Anfrage (Protokoll + offen.json) nie" computerName="&lt;pc&gt;" duration="00:00:00.1262235" startTime="2026-12-12T05:30:08.8201247+01:00" endTime="2026-12-12T05:30:08.9525048+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="52da1e36-0b8e-40ca-93de-25dd21876b77" />
+    <UnitTestResult executionId="c39eafe2-0ad9-4d58-89bf-78900320c709" testId="e239d3b8-8006-8e0c-370d-07c9e7cf8d71" testName="T-0726 A3: ganze Kette neu berechnet (Eintrag in der Mitte geändert) → erkannt; fremde Schlüsselkennung → erkannt" computerName="&lt;pc&gt;" duration="00:00:00.0436805" startTime="2026-12-12T05:30:09.2815674+01:00" endTime="2026-12-12T05:30:09.3252145+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c39eafe2-0ad9-4d58-89bf-78900320c709" />
+    <UnitTestResult executionId="479cc0c9-0255-47a1-8045-6368432e98e4" testId="137b5bd0-7d87-f17f-1a92-8ef5275c7265" testName="T-0726 A7: gelöschte Lernkarte samt Lernstand an alter Stelle zurück; doppeltes Zurückholen legt nichts doppelt an" computerName="&lt;pc&gt;" duration="00:00:00.0523463" startTime="2026-12-12T05:30:09.4375499+01:00" endTime="2026-12-12T05:30:09.4897993+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="479cc0c9-0255-47a1-8045-6368432e98e4" />
+    <UnitTestResult executionId="2576a976-8dc7-45b6-ae90-e7dede5fded2" testId="c5a55717-d1ef-5410-1a9d-b996c369d271" testName="T-0726 A8: abgebrochenes FFmpeg hinterlässt kein halbes Vorschaubild – kein Bild in der Zeitleiste, beim nächsten Mal neu erzeugt (nicht ewig kaputt)" computerName="&lt;pc&gt;" duration="00:00:00.7022146" startTime="2026-12-12T05:30:13.4435266+01:00" endTime="2026-12-12T05:30:14.1452805+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2576a976-8dc7-45b6-ae90-e7dede5fded2" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="T-0680 Sperre: solange der andere Prozess läuft, bekommt man die Datei nicht; nach seinem harten Ende wird die verwaiste Sperre übernommen" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="3251af57-b13f-4b9d-d891-98eabbe6a5a1">
+      <Execution id="15d8647c-86f5-40c1-b53c-b157c720dd5b" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.ProgramCrashTests" name="Lock_survives_until_process_dies" />
+    </UnitTest>
+    <UnitTest name="T-0726 A2 (zweiter Prozess): Entwurf eines laufenden anderen Prozesses wird nicht angeboten, nach dessen Ende schon" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="04c1b324-11ce-d690-513c-022928eec05e">
+      <Execution id="d1fb2b21-39dc-4422-9dbe-4d3766b45b68" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726Offen" name="Code_drafts_locked_across_processes" />
+    </UnitTest>
+    <UnitTest name="T-0726 A8 (echtes FFmpeg): Vorschaubilder sind gültige PNG, keine Zwischendateien, zweiter Aufruf verwendet sie wieder" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="56847988-4e7b-eb20-0bb4-6b57fa2f6a58">
+      <Execution id="b94b832e-d5b8-40cd-8463-e57c48d17593" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726OffenRot" name="Frames_real_ffmpeg" />
+    </UnitTest>
+    <UnitTest name="T-0726 A4: schreibgeschützte Sperrdatei der Ablage – Trendo startet trotzdem (Neustart-Schutz fällt nur aus, im Protokoll)" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="0cd2b2ee-91eb-d767-4be8-0155f161c418">
+      <Execution id="10f5cfe0-3a58-481a-a06f-cd3bfbc788bb" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726Offen" name="Gate_starts_with_readonly_lock" />
+    </UnitTest>
+    <UnitTest name="T-0726 A4: offen.json – zwei Trendo-Fenster (eigene Freigabe-Tore, gleicher Datenordner) legen je eine fortsetzbare Anfrage an; nach dem Neustart sind beide da" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="80368eed-96c5-6478-6421-52755099e5d7">
+      <Execution id="54a94d20-72c3-4492-b859-5d7a76360598" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726OffenRot" name="Offen_json_two_processes" />
+    </UnitTest>
+    <UnitTest name="T-0726 A3: Prüfprotokoll mit Schlüssel – ohne Schlüssel angehängter Eintrag (korrekte Hash-Kette) wird erkannt; Neustart mit demselben Tresor prüft weiter" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="545beaff-3a5c-a57a-e67a-bcb469a71085">
+      <Execution id="8dec9904-f207-441a-af86-0ebbfc81255c" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726Offen" name="Audit_hmac_detects_forged_append" />
+    </UnitTest>
+    <UnitTest name="T-0726 A5: GitHub-Upload – Ziel bindet Repo, Sichtbarkeit und Dateien; .git, .trendo, node_modules, .env, *.key nicht in der Liste; Änderung → anderes Ziel" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="f6aab306-fdbc-8b6b-00aa-bc10fac23f09">
+      <Execution id="7ed1334e-4e52-4329-b267-bef291e70048" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726Offen" name="GitHub_upload_description" />
+    </UnitTest>
+    <UnitTest name="T-0726 A8: abgebrochenes FFmpeg hinterlässt kein halbes Vorschaubild – kein Bild in der Zeitleiste, beim nächsten Mal neu erzeugt (nicht ewig kaputt)" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="c5a55717-d1ef-5410-1a9d-b996c369d271">
+      <Execution id="2576a976-8dc7-45b6-ae90-e7dede5fded2" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726OffenRot" name="Frames_atomic_when_ffmpeg_dies" />
+    </UnitTest>
+    <UnitTest name="T-0726 A3: Freigabe-Tor übernimmt nach dem Neustart nur signiert angefragte Anfragen – eine ohne Schlüssel eingeschleuste Anfrage (Protokoll + offen.json) nie" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="c94dc4c4-b4db-68f6-8d5c-c3cde34aea88">
+      <Execution id="52da1e36-0b8e-40ca-93de-25dd21876b77" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726Offen" name="Gate_rejects_restore_from_forged_log" />
+    </UnitTest>
+    <UnitTest name="T-0680 Absturz beim Speichern: 24-mal hart beendet – Datei, Versionen und „Zuletzt“ sind jedes Mal gültig, kein fertig gemeldeter Stand fehlt" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="d11c4d4e-abb0-92bb-f2e7-62e5f427db4a">
+      <Execution id="251c6dfb-e0a2-43f5-9c79-0f715948c580" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.ProgramCrashTests" name="Kill_while_saving" />
+    </UnitTest>
+    <UnitTest name="T-0726 A3: ganze Kette neu berechnet (Eintrag in der Mitte geändert) → erkannt; fremde Schlüsselkennung → erkannt" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="e239d3b8-8006-8e0c-370d-07c9e7cf8d71">
+      <Execution id="c39eafe2-0ad9-4d58-89bf-78900320c709" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726Offen" name="Audit_hmac_detects_rewritten_chain" />
+    </UnitTest>
+    <UnitTest name="T-0726 A6: Zustimmung zu Kartenkacheln – fehlt/unlesbar = nein, Erteilen speichert die Freigabe-Id atomar, Zurücknehmen löscht" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="66e488be-4d54-01a9-dfb4-bcc7ceba6867">
+      <Execution id="8041e7ed-2f79-4d65-9376-460e4aff46ce" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726Offen" name="Tile_consent_store" />
+    </UnitTest>
+    <UnitTest name="T-0726 A3: alte Protokolle ohne Schlüssel bleiben gültig und lesbar; ab der Schlüssel-Anlage wird signiert; ohne dauerhaften Tresor wie bisher (nur Hash-Kette)" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="b006412a-e7f3-0f02-7e7f-4bf68bfcfe3b">
+      <Execution id="ecf13970-c0a2-4bce-b2c5-8090e9606977" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726Offen" name="Audit_old_logs_stay_valid" />
+    </UnitTest>
+    <UnitTest name="T-0726 A1: Fach.Save aus zwei Fenstern gleichzeitig – kein Fehler, Datei immer vollständig lesbar, keine liegengebliebene Zwischendatei" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="be770d3d-2b5c-abaa-bb06-591740869712">
+      <Execution id="6aba0fa1-9429-4ea2-a211-638d2ae0239c" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726OffenRot" name="Fach_save_two_windows" />
+    </UnitTest>
+    <UnitTest name="T-0726 A7: gelöschte Lernkarte samt Lernstand an alter Stelle zurück; doppeltes Zurückholen legt nichts doppelt an" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="137b5bd0-7d87-f17f-1a92-8ef5275c7265">
+      <Execution id="479cc0c9-0255-47a1-8045-6368432e98e4" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726Offen" name="Learn_remove_restore" />
+    </UnitTest>
+    <UnitTest name="T-0726 A2: Code-Entwürfe mit Fenstersperre – zweites Fenster überschreibt/löscht den Entwurf nicht und bietet ihn nicht an; nach Absturz wird er angeboten und übernommen" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="b1aa8081-f80a-620d-fc5a-fe133e938c4d">
+      <Execution id="9b5ba3c7-426e-4275-a4ef-6c1b5c55a09c" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0726Offen" name="Code_drafts_locked_per_window" />
+    </UnitTest>
+    <UnitTest name="T-0680 Absturz beim Sichern: 20-mal hart beendet – Notsicherung neben der Datei und im Sicherungsordner sind jedes Mal lesbar, Wiederherstellen bringt den Stand zurück" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826d\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="bdd3a131-abc7-1abe-8a26-38dce81e9ab3">
+      <Execution id="4baf62db-d822-4a93-a9a5-baa0b8ee89f3" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826d\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.ProgramCrashTests" name="Kill_while_autosaving" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="66e488be-4d54-01a9-dfb4-bcc7ceba6867" executionId="8041e7ed-2f79-4d65-9376-460e4aff46ce" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="be770d3d-2b5c-abaa-bb06-591740869712" executionId="6aba0fa1-9429-4ea2-a211-638d2ae0239c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="04c1b324-11ce-d690-513c-022928eec05e" executionId="d1fb2b21-39dc-4422-9dbe-4d3766b45b68" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b1aa8081-f80a-620d-fc5a-fe133e938c4d" executionId="9b5ba3c7-426e-4275-a4ef-6c1b5c55a09c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="80368eed-96c5-6478-6421-52755099e5d7" executionId="54a94d20-72c3-4492-b859-5d7a76360598" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="56847988-4e7b-eb20-0bb4-6b57fa2f6a58" executionId="b94b832e-d5b8-40cd-8463-e57c48d17593" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d11c4d4e-abb0-92bb-f2e7-62e5f427db4a" executionId="251c6dfb-e0a2-43f5-9c79-0f715948c580" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0cd2b2ee-91eb-d767-4be8-0155f161c418" executionId="10f5cfe0-3a58-481a-a06f-cd3bfbc788bb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bdd3a131-abc7-1abe-8a26-38dce81e9ab3" executionId="4baf62db-d822-4a93-a9a5-baa0b8ee89f3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b006412a-e7f3-0f02-7e7f-4bf68bfcfe3b" executionId="ecf13970-c0a2-4bce-b2c5-8090e9606977" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="545beaff-3a5c-a57a-e67a-bcb469a71085" executionId="8dec9904-f207-441a-af86-0ebbfc81255c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3251af57-b13f-4b9d-d891-98eabbe6a5a1" executionId="15d8647c-86f5-40c1-b53c-b157c720dd5b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f6aab306-fdbc-8b6b-00aa-bc10fac23f09" executionId="7ed1334e-4e52-4329-b267-bef291e70048" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c94dc4c4-b4db-68f6-8d5c-c3cde34aea88" executionId="52da1e36-0b8e-40ca-93de-25dd21876b77" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e239d3b8-8006-8e0c-370d-07c9e7cf8d71" executionId="c39eafe2-0ad9-4d58-89bf-78900320c709" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="137b5bd0-7d87-f17f-1a92-8ef5275c7265" executionId="479cc0c9-0255-47a1-8045-6368432e98e4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c5a55717-d1ef-5410-1a9d-b996c369d271" executionId="2576a976-8dc7-45b6-ae90-e7dede5fded2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Ergebnisse nicht in einer Liste" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Alle geladenen Ergebnisse" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="17" executed="17" passed="17" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)&#xD;
+[xUnit.net 00:00:00.29]   Discovering: Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:01.14]   Discovered:  Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:01.17]   Starting:    Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:34.21]   Finished:    Trendo.Core.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

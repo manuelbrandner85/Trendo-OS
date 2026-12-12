@@ -405,7 +405,7 @@ public class W0_SetupWizard
         Assert.False(w.Find<Grid>("wiz-fullscreen").IsVisible); Assert.False(w.SetupFullscreen); // „Los geht's“ führt wirklich hinaus
         Assert.Equal("start", w.CurrentView);
         Assert.Single(new Backup(root, Path.Combine(root, "backups"), core.Audit).List());
-        w.Close(); Directory.Delete(root, true);
+        w.Close(); W0b_Look.Remove(root, w); // T-0826d: Selbstheilung und Sicherung laufen nach dem Schließen weiter (siehe W0b_Look.Remove)
     }
 }
 
@@ -436,7 +436,7 @@ public class W0b_Look
     /// <summary>T-0826c: Datenordner erst entfernen, wenn die Hintergrundläufe der Fenster fertig sind. Selbstheilung und geplante Sicherung beim Start
     /// laufen gewollt unabhängig vom Fenster weiter und schreiben ins Protokoll; im Volltest 0142c lief einer noch nach dem Schließen –
     /// „audit.jsonl wird von einem anderen Prozess verwendet“. Das Protokoll selbst hält die Datei nur für einen Eintrag offen.</summary>
-    static void Remove(string root, params MainWindow[] windows)
+    internal static void Remove(string root, params MainWindow[] windows)
     {
         foreach (var t in windows.SelectMany(w => new[] { w.StartupHeal, w.StartupBackup }).OfType<Task>())
             Assert.True(t.Wait(TimeSpan.FromMinutes(2)), "Ein Hintergrundlauf des Fensters endet nicht.");
@@ -477,7 +477,7 @@ public class W0b_Look
         Assert.Equal("kontrast", UserSettings.Load(root).Theme);
         w.Find<Button>("accent-grün").Press(); // altes Fenster noch im Baum? -> neues Fenster liest gespeicherte Werte
         Assert.Equal("#22C55E", UserSettings.Load(root).Accent);
-        Directory.Delete(root, true);
+        Remove(root, w); // T-0826d: wie W0b-02, erst nach den Hintergrundläufen des Fensters
     }
 }
 

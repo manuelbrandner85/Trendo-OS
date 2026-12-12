@@ -21,6 +21,8 @@ public partial class MainWindow
     public string? EditLipFolder { get; private set; }
     string _veLipAudio = "", _veLipText = "", _veLipVideo = "";
     bool _veLipBusy;
+    /// <summary>T-0826d: der zuletzt über den Knopf gestartete Lauf (Mundbilder, Prüfung, Vergleichsvorschau). Wer auf das Ergebnis wartet (Tests), wartet hierauf statt auf eine feste Zeit.</summary>
+    public Task<bool>? EditLipTask { get; private set; }
 
     public async Task<bool> EditLipSync(ProgramDocument d, string audio, string text, string? video = null)
     {
@@ -103,7 +105,7 @@ public partial class MainWindow
         var text = Box("ve-lip-text", _veLipText, "Gesprochener Text (ohne Whisper nötig)", v => _veLipText = v); text.AcceptsReturn = true; text.TextWrapping = TextWrapping.Wrap; text.MinHeight = 40;
         sp.Children.Add(text);
         sp.Children.Add(Box("ve-lip-video", _veLipVideo, "Optional: Video mit Gesicht zum Vergleichen", v => _veLipVideo = v));
-        var go = Act("ve-lip-run", _veLipBusy ? "Mundbilder entstehen …" : "Mundbilder erzeugen und prüfen", () => { if (!_veLipBusy) _ = EditLipSync(d, _veLipAudio, _veLipText, _veLipVideo); });
+        var go = Act("ve-lip-run", _veLipBusy ? "Mundbilder entstehen …" : "Mundbilder erzeugen und prüfen", () => { if (!_veLipBusy) EditLipTask = EditLipSync(d, _veLipAudio, _veLipText, _veLipVideo); });
         go.IsEnabled = !_veLipBusy; sp.Children.Add(go);
         foreach (var r in new[] { EditLipLast, EditLipVideoLast }.OfType<LipSync.SyncResult>())
             sp.Children.Add(P((r.Ok ? "✓ " : "✗ ") + r.Text, r.Ok ? Text : Brush.Parse("#F87171"), 11));

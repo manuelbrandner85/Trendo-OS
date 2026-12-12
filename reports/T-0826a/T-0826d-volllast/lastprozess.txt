@@ -1,0 +1,19 @@
+Lastprozess: python -I vollast.py 7200, Ausgabe: LAST 17888 16
+Beendet über notierte PID samt Kindern:
+ERFOLGREICH: Der Prozess mit PID 41756 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 29000 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 44116 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 40492 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 37416 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 31756 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 42760 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 28168 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 46616 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 5816 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 37828 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 44884 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 44708 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 41284 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 29040 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 9448 (untergeordnetem Prozess von PID 17888) wurde beendet.
+ERFOLGREICH: Der Prozess mit PID 17888 (untergeordnetem Prozess von PID 24612) wurde beendet.

@@ -221,7 +221,9 @@ public class T0726Offen
             using var p = System.Diagnostics.Process.Start(ProgramCrashTests.Probe("sperre-entwurf", data))!; // zweites „Fenster“ in einem eigenen Prozess hält den Entwurf
             try
             {
-                for (var i = 0; i < 300 && !Directory.GetFiles(data, "sperre-*.txt").Any(); i++) Thread.Sleep(50);
+                // T-0826d: bis die Meldung da ist (das Hilfsprogramm schreibt sie vollständig und benennt sie dann um) – statt fest 15 s; lebt es nicht mehr, sofort rot
+                var bis = System.Diagnostics.Stopwatch.StartNew();
+                while (!Directory.GetFiles(data, "sperre-*.txt").Any()) { Assert.False(p.HasExited, "Hilfsprogramm beendet"); Assert.True(bis.Elapsed < TimeSpan.FromMinutes(2), "Hilfsprogramm meldet keine Sperre"); Thread.Sleep(50); }
                 Assert.Equal("gesperrt", File.ReadAllText(Directory.GetFiles(data, "sperre-*.txt").Single()));
                 Assert.Empty(CodeDrafts.All(data, here)); // läuft noch: nicht anbieten
                 CodeDrafts.Delete(data, file, here); Assert.NotNull(CodeDrafts.Load(data, file)); // und nicht löschen

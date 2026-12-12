@@ -261,7 +261,7 @@ public class Modern_Ui
             w.Show("musik-studio"); Pump();
             w.Find<TextBox>("auftrag-prompt").Text = "Mach ein Sommerlied";
             w.Find<Button>("auftrag-pruefen").Press();
-            for (var i = 0; i < 100 && calls.Count == 0; i++) { Pump(); await Task.Delay(20); }
+            for (var t0826d = System.Diagnostics.Stopwatch.StartNew(); (calls.Count == 0) && t0826d.Elapsed < TimeSpan.FromSeconds(60);) { Pump(); await Task.Delay(20); } // T-0826d: Obergrenze als Zeit (60 s) statt fester Durchläufe – unter Last dauerte ein Durchlauf länger
             Assert.Single(calls);
             var sys = calls[0][calls[0].ToList().IndexOf("--append-system-prompt") + 1];
             Assert.Contains("Mach ein Sommerlied", string.Join(" ", calls[0]));

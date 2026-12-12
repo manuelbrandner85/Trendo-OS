@@ -286,7 +286,7 @@ public class T0820aGeld_Ui
             var bon = Kassenbon(root); var h = Hash(bon);
             w.PickOverride = _ => Task.FromResult<string[]?>([bon]);
             Tap(w, "prog-first-step");
-            for (var i = 0; i < 500 && (MainWindow.SpBuch(d).Belege.Count == 0 || w.SpBusy > 0); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
+            for (var t0826d = System.Diagnostics.Stopwatch.StartNew(); ((MainWindow.SpBuch(d).Belege.Count == 0 || w.SpBusy > 0)) && t0826d.Elapsed < TimeSpan.FromSeconds(60);) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } // T-0826d: Obergrenze als Zeit (60 s) statt fester Durchläufe – unter Last dauerte ein Durchlauf länger
             var x = Assert.Single(MainWindow.SpBuch(d).Belege);
             Assert.Equal(58.47m, x.Brutto); Assert.Equal("2026-11-05", x.Datum); Assert.Equal(19m, x.Satz); Assert.Equal("Tankstelle Beispiel", x.Haendler); Assert.Equal("Fahrtkosten", x.Kategorie);
             Assert.Contains("Text aus dem PDF", w.ProgramMessage(SK));
@@ -338,7 +338,7 @@ public class T0820aGeld_Ui
             var d = Open(w, SK);
             w.PickOverride = _ => Task.FromResult<string[]?>([foto]);
             Tap(w, "prog-cmd-sp-datei");
-            for (var i = 0; i < 500 && (MainWindow.SpBuch(d).Belege.Count == 0 || w.SpBusy > 0); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
+            for (var t0826d = System.Diagnostics.Stopwatch.StartNew(); ((MainWindow.SpBuch(d).Belege.Count == 0 || w.SpBusy > 0)) && t0826d.Elapsed < TimeSpan.FromSeconds(60);) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } // T-0826d: Obergrenze als Zeit (60 s) statt fester Durchläufe – unter Last dauerte ein Durchlauf länger
             var x = Assert.Single(MainWindow.SpBuch(d).Belege);
             Assert.Equal("hand", x.Quelle); Assert.Equal(0m, x.Brutto); Assert.True(w.SpBelegDatei(x) is { } xd && File.Exists(xd));
             Assert.Contains("Tesseract", w.ProgramMessage(SK)); Assert.Contains("von Hand", w.ProgramMessage(SK));
@@ -347,7 +347,7 @@ public class T0820aGeld_Ui
             var txt = Path.Combine(root, "notiz.txt"); File.WriteAllText(txt, "x");
             w.PickOverride = _ => Task.FromResult<string[]?>([txt]);
             Tap(w, "prog-cmd-sp-datei");
-            for (var i = 0; i < 100 && !w.ProgramMessage(SK).Contains("Foto"); i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
+            for (var t0826d = System.Diagnostics.Stopwatch.StartNew(); (!w.ProgramMessage(SK).Contains("Foto")) && t0826d.Elapsed < TimeSpan.FromSeconds(60);) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); } // T-0826d: Obergrenze als Zeit (60 s) statt fester Durchläufe – unter Last dauerte ein Durchlauf länger
             Assert.Single(MainWindow.SpBuch(d).Belege); Assert.Contains("Foto", w.ProgramMessage(SK));
         }
         finally { w.PickOverride = null; MainWindow.SpesenWerkzeugOverride = null; MainWindow.GeldHeute = null; w.Close(); }

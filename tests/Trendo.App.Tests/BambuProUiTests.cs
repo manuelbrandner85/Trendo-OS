@@ -26,7 +26,7 @@ public class BambuPro_Ui
             w.Show("3d-druck"); Pump();
             // B1: finden und übernehmen
             w.DiscoverOverride = () => Task.FromResult(new List<BambuFound> { new("127.0.0.1", Serial, "C12", "Werkstatt", "lan", false) });
-            w.Find<Button>("print-find").Press(); for (var i = 0; i < 20 && w.PrintersFound.Count == 0; i++) { Pump(); await Task.Delay(20, ct); }
+            w.Find<Button>("print-find").Press(); for (var t0826d = System.Diagnostics.Stopwatch.StartNew(); (w.PrintersFound.Count == 0) && t0826d.Elapsed < TimeSpan.FromSeconds(60);) { Pump(); await Task.Delay(20, ct); } // T-0826d: Obergrenze als Zeit (60 s) statt fester Durchläufe – unter Last dauerte ein Durchlauf länger
             Assert.Single(w.PrintersFound); w.Show("3d-druck"); Pump();
             w.Find<Button>("print-found-0").Press(); Pump();
             Assert.Equal(("Werkstatt", "127.0.0.1", Serial), (w.Printer!.Name, w.Printer.Ip, w.Printer.Serial));
