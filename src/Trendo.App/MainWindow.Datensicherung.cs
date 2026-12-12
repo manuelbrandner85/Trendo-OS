@@ -504,7 +504,7 @@ public partial class MainWindow
     Control SbWorkspace(ProgramDocument d)
     {
         var b = SbBuch(d); var a = Sicherung.Aktiver(b);
-        var root = new StackPanel { Name = "sb-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) };
+        var root = new StackPanel { Name = "sb-work", [WorkSurface.KindProperty] = "Sicherungsaufträge mit Ständen, Prüfen und Zurückspielen (wie Duplicati)", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) };
         var bar = new WrapPanel { Name = "sb-auftraege" };
         for (var i = 0; i < b.Auftraege.Count; i++)
         {

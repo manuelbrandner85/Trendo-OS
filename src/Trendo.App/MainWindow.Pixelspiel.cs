@@ -344,7 +344,7 @@ public partial class MainWindow
         if (s.Problem() is { } p) inhalt = P("Dieses Spiel lässt sich nicht anzeigen: " + p + " Strg+Z nimmt die letzte Änderung zurück.", Text);
         else if (v.Einlesen is { } e) inhalt = PgEinlesenView(d, e);
         else inhalt = v.Modus switch { 1 => PgKarteView(d, s), 2 => PgFigurenView(d, s), 3 => PgRegelnView(d, s), 4 => PgSpielView(d, s), 5 => PgKlangView(d, s), _ => PgZeichnenView(d, s) };
-        var grid = GtRahmen("pg-work", PixelKey, "pg", GtAnsichten(PixelKey, "pg", PgModes, v.Modus, i => { if (i == 4) PgSpielen(d); else v.Modus = i; }), inhalt);
+        var grid = WorkSurface.Mark(GtRahmen("pg-work", PixelKey, "pg", GtAnsichten(PixelKey, "pg", PgModes, v.Modus, i => { if (i == 4) PgSpielen(d); else v.Modus = i; }), inhalt), "Sprite-Zeichner mit Ebenen, Kachelkarte, Wenn-Dann-Regeln und Spielfläche (wie GB Studio und Aseprite)");
         BueroFileDrop(grid, PixelKey, BueroExt([.. PgEndungen, ".zip"]), "ein PNG, eine Tiled-Karte oder ein Klangpaket", (doc, files) => { if (Path.GetExtension(files[0]).Equals(".zip", StringComparison.OrdinalIgnoreCase)) _ = PgTonPaket(doc, files[0]); else PgEinlesen(doc, files[0]); });
         return grid;
     }

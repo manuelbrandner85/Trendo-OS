@@ -412,7 +412,7 @@ public partial class MainWindow
     // ---------- Arbeitsfläche ----------
     Control PodcWorkspace(ProgramDocument d)
     {
-        var sp = new StackPanel { Name = "podc-workspace", Spacing = 12, Margin = new Thickness(4, 0, 10, 4), Focusable = true };
+        var sp = new StackPanel { Name = "podc-workspace", [WorkSurface.KindProperty] = "Mehrspur-Aufnahme mit Wellenformen, Schnitt und Kapiteln (wie Audacity und Descript)", Spacing = 12, Margin = new Thickness(4, 0, 10, 4), Focusable = true };
         var tracks = PodcastEdit.Tracks(d.Data);
         var mix = PodcMix(d); var total = mix?.Seconds ?? 0;
         if (PodcSel.B > total || PodcSel.A > total) PodcSel = (0, 0);

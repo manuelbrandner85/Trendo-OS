@@ -358,7 +358,7 @@ public partial class MainWindow
     Control PhotoWorkspace(ProgramDocument d)
     {
         var s = PhotoOf(d); var sel = PhotoSelected(d); var v = Produktfoto.Wirksam(s.Einstellung);
-        var grid = new Grid { Name = "pf-work", ColumnDefinitions = new ColumnDefinitions("240,12,*"), Margin = new Thickness(Raster.A4, 0, Raster.A8, Raster.A4) };
+        var grid = new Grid { Name = "pf-work", [WorkSurface.KindProperty] = "Foto-Stapel mit Vorher-Nachher-Vergleich", ColumnDefinitions = new ColumnDefinitions("240,12,*"), Margin = new Thickness(Raster.A4, 0, Raster.A8, Raster.A4) };
 
         // Stapel
         var list = new StackPanel { Name = "pf-list", Spacing = Raster.A4, Children = { H($"Stapel ({s.Bilder.Count})", Schrift.Text) } };

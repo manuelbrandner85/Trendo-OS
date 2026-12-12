@@ -191,7 +191,7 @@ public partial class MainWindow
 
     Control ReWorkspace(ProgramDocument d)
     {
-        var b = ReBuch(d); var root = new StackPanel { Name = "re-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) };
+        var b = ReBuch(d); var root = new StackPanel { Name = "re-work", [WorkSurface.KindProperty] = "Raumblatt mit Rechenweg, Verlegeplan, Einkaufsliste und Ablauf (wie ein Handwerker-Aufmaß)", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) };
         root.Children.Add(HausTabs(RenoKey, "re", ReAnsichten, b.Ansicht, a => ReZeige(d, a)));
         Control Inhalt()
         {

@@ -125,7 +125,7 @@ public partial class MainWindow
     {
         var first = new DateTime(CalDay.Year, CalDay.Month, 1); var start = Monday(first);
         var occ = Cal.Occurrences(start, start.AddDays(42));
-        var g = new Grid { Name = "cal-month", ColumnDefinitions = new ColumnDefinitions("*,*,*,*,*,*,*"), RowDefinitions = new RowDefinitions("Auto,*,*,*,*,*,*") };
+        var g = new Grid { Name = "cal-month", [WorkSurface.KindProperty] = "Monatskalender", ColumnDefinitions = new ColumnDefinitions("*,*,*,*,*,*,*"), RowDefinitions = new RowDefinitions("Auto,*,*,*,*,*,*") };
         var days = new[] { "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So" };
         // V-21 (T-0709): Kalender mit Tageslinien – Wochentag steht über der Tageszahl (links bündig), jede Zelle hat sichtbare Linien wie in jedem Kalenderprogramm
         var line = Brush.Parse("#33FFFFFF");
@@ -356,7 +356,7 @@ public partial class MainWindow
         if (TodoListFilter.Length > 0) todos = todos.Where(t => t.List == TodoListFilter).ToList();
         if (_pimMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "todo-msg", Text = _pimMsg, Foreground = Muted, FontSize = 13 });
 
-        var board = new Grid { Name = "todo-board", ColumnDefinitions = new ColumnDefinitions("*,10,*,10,*") };
+        var board = new Grid { Name = "todo-board", [WorkSurface.KindProperty] = "Aufgabentafel", ColumnDefinitions = new ColumnDefinitions("*,10,*,10,*") };
         var idx = 0;
         for (var stage = 0; stage < 3; stage++)
         {

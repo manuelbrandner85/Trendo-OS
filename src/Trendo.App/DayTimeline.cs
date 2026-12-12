@@ -27,8 +27,10 @@ public sealed class TimelineBlock
 /// <summary>T-0719 (Audit D4 Tagesplaner): Zeitleiste eines Tages zum Anfassen wie in einem Kalenderprogramm – Block ziehen verschiebt,
 /// an der Unterkante ziehen ändert die Dauer (Raster 5 Minuten), Doppelklick ins Leere legt eine Aufgabe an, Doppelklick auf einen Block benennt ihn um,
 /// Rechtsklick öffnet ein Menü, Entf löscht, Pfeil hoch/runter verschiebt um 5 Minuten. Erst beim Loslassen wird das Dokument geändert (ein Rückgängig-Schritt).</summary>
-public sealed class DayTimeline : Panel
+public sealed class DayTimeline : Panel, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Tages-Zeitleiste mit Blöcken zum Ziehen (wie ein Kalenderprogramm)";
     public const int Snap = 5;
     public const double Gutter = 54;
     public double PxPerMin { get; init; } = 1.2;

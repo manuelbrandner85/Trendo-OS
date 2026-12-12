@@ -160,7 +160,7 @@ public partial class MainWindow
         right.Children.Add(H("Notizen", 13)); right.Children.Add(LinkBar(noteLink)); right.Children.Add(note); right.Children.Add(new WrapPanel { Children = { MSp(save), MSp(end) } });
         right.Children.Add(ResearchKeepToggle());
 
-        var browser = new Grid { Name = "rs-browser", ColumnDefinitions = new ColumnDefinitions("250,12,*,12,330"), Children = {
+        var browser = new Grid { Name = "rs-browser", [WorkSurface.KindProperty] = "Lese-Browser (Quellen, Lesebereich, Zitate)", ColumnDefinitions = new ColumnDefinitions("250,12,*,12,330"), Children = {
             Card(new ScrollViewer { Content = left }),
             Pos(new Border { Background = Brush.Parse("#0B1424"), CornerRadius = new CornerRadius(12), MinHeight = 460, Child = center }, 2),
             Pos(Card(new ScrollViewer { Content = right }), 4) } };

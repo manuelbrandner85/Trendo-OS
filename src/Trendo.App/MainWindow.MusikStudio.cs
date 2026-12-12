@@ -425,7 +425,7 @@ public partial class MainWindow
                     Background = new RadialGradientBrush { GradientStops = { new GradientStop(Color.Parse("#40D4AF37"), 0), new GradientStop(Color.Parse("#00D4AF37"), 1) } },
                     Child = WithCenter(TrendoIcons.Icon(_msFav || _msSearch.Length > 0 ? "suche" : "musik", 44, Accent)) },
                 new TextBlock { Name = "ms-empty", Text = _msFav || _msSearch.Length > 0 || _msFilter != "alle" || _msColl is not null || _msWs is not null ? "Nichts gefunden." : "Noch keine Lieder – links beschreiben und „Erstellen“.", Foreground = Muted, FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center } } });
-        if (_msGridView) { sp.Children.Add(MsSongGrid(songs)); sp.Children.Add(MsPager(total, pages)); return MsCard("ms-library", new ScrollViewer { Content = sp }); }
+        if (_msGridView) { sp.Children.Add(MsSongGrid(songs)); sp.Children.Add(MsPager(total, pages)); return WorkSurface.Mark(MsCard("ms-library", new ScrollViewer { Content = sp }), "Liederliste mit Player und Lied-Ansicht (wie Suno)"); }
         var i = 0;
         foreach (var s in songs)
         {
@@ -462,7 +462,7 @@ public partial class MainWindow
             sp.Children.Add(item);
         }
         sp.Children.Add(MsPager(total, pages));
-        return MsCard("ms-library", new ScrollViewer { Content = sp });
+        return WorkSurface.Mark(MsCard("ms-library", new ScrollViewer { Content = sp }), "Liederliste mit Player und Lied-Ansicht (wie Suno)");
     }
 
     /// <summary>Stil als kleine Schlagwörter (die ersten drei), der Rest als Text – wie die Tags bei Suno.</summary>

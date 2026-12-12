@@ -10,8 +10,10 @@ namespace Trendo.App;
 
 /// <summary>N23: 3D-Ansicht von Trendo CAD – schattierte Flächen mit Kanten, Boden-Raster und Achsen. Ziehen dreht, Mausrad zoomt,
 /// Doppelklick setzt die Ansicht zurück. Zeichnet mit dem Maleralgorithmus (hinten zuerst), ohne Grafikkarte.</summary>
-public sealed class CadView : Control
+public sealed class CadView : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "CAD-/3D-Zeichenfläche";
     public IReadOnlyList<(string Color, Solid Solid, bool Selected)> Parts { get; set; } = [];
     public double Yaw { get; set; } = -35;
     public double Pitch { get; set; } = 28;

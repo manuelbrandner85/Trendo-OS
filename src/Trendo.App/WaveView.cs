@@ -6,8 +6,10 @@ using Avalonia.Media;
 namespace Trendo.App;
 
 /// <summary>Wellenform mit Zeitlineal, Auswahl (Ziehen) und Abspielmarke – Arbeitsfläche des Audio-Editors.</summary>
-public sealed class WaveView : Control
+public sealed class WaveView : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Wellenform-Editor (Auswahl, Schnitt, Effekte – wie Audacity)";
     public (float Min, float Max)[] Peaks { get; set; } = [];
     public double Seconds { get; set; }
     public double SelA { get; set; }

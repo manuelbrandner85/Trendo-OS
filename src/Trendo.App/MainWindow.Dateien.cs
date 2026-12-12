@@ -645,7 +645,7 @@ public partial class MainWindow
         var status = new TextBlock { Name = "fb-status", Text = FilesMessage.Length > 0 ? count + "   ·   " + FilesMessage : count, FontSize = 11.5, Foreground = Muted, Margin = new Thickness(12, 4), VerticalAlignment = VerticalAlignment.Center };
 
         // Anordnung je System
-        var sideBox = new Border { Name = "fb-sidebar", Width = _style switch { "linux" => 220, "mac" => 200, _ => double.NaN }, MinWidth = _style is "linux" or "mac" ? 0 : 220, MaxWidth = 320, // T-0816c2 (K6): Windows/Trendo – so breit wie der längste Eintrag (220–320 px), „Lokaler Datenträger (C:)“ einzeilig wie im Explorer
+        var sideBox = new Border { Name = "fb-sidebar", [WorkSurface.KindProperty] = "Dateimanager (Seitenleiste, Ordner, Laufwerke, Registerkarten – wie Explorer, Finder, Dateien)", Width = _style switch { "linux" => 220, "mac" => 200, _ => double.NaN }, MinWidth = _style is "linux" or "mac" ? 0 : 220, MaxWidth = 320, // T-0816c2 (K6): Windows/Trendo – so breit wie der längste Eintrag (220–320 px), „Lokaler Datenträger (C:)“ einzeilig wie im Explorer
             Padding = new Thickness(6), Child = new ScrollViewer { Content = side },
             Background = Brush.Parse(_style switch { "mac" => light ? "#E6E8E8EA" : "#E62A2A2C", "linux" => light ? "#FFEBEBED" : "#FF2E2E32", "windows" => light ? "#FFF3F3F3" : "#FF202020", _ => "#00000000" }) };
         Control top;

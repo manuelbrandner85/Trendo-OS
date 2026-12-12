@@ -88,7 +88,7 @@ public partial class MainWindow
     Button DkK(string n, string label, Action a, string? tip = null) => GeldKnopf(n, label, () => ProgramRun(DokuKey, a), tip);
     Control DkWorkspace(ProgramDocument d)
     {
-        var b = DkLies(d); var root = new FuellStapel { Dehnt = b.Ansicht is not ("pruefung" or "versionen" or "bilder"), Name = "dk-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(DokuKey, "dk", DokuPlan.Ansichten, b.Ansicht, a => DkTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(DokuKey, "dk") is { } lauf) root.Children.Add(lauf); root.Children.Add(b.Ansicht switch { "pruefung" => DkPruefung(d, b), "versionen" => DkVersionen(d, b), "bilder" => DkAussehen(d, b), _ => DkSchreiben(d, b) }); return root;
+        var b = DkLies(d); var root = new FuellStapel { Dehnt = b.Ansicht is not ("pruefung" or "versionen" or "bilder"), Name = "dk-work", [WorkSurface.KindProperty] = "Seitenbaum, Markdown-Editor und Vorschau nebeneinander, dazu Prüfung, Versionen und Bilder (wie MkDocs Material und GitBook)", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(DokuKey, "dk", DokuPlan.Ansichten, b.Ansicht, a => DkTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(DokuKey, "dk") is { } lauf) root.Children.Add(lauf); root.Children.Add(b.Ansicht switch { "pruefung" => DkPruefung(d, b), "versionen" => DkVersionen(d, b), "bilder" => DkAussehen(d, b), _ => DkSchreiben(d, b) }); return root;
     }
     Control DkSchreiben(ProgramDocument d, DkBuch b)
     {

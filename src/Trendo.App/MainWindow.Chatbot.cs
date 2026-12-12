@@ -76,7 +76,7 @@ public partial class MainWindow
     Button CbK(string n, string label, Action a, string? tip = null) => GeldKnopf(n, label, () => ProgramRun(ChatbotKey, a), tip);
     Control CbWorkspace(ProgramDocument d)
     {
-        var b = CbLies(d); var root = new FuellStapel { Fuellt = b.Ansicht is not ("wissen" or "gespraech" or "faelle" or "offen" or "aussehen") && b.Schritte.Count > 0, Name = "cb-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(ChatbotKey, "cb", ChatbotPlan.Ansichten, b.Ansicht, a => CbTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(ChatbotKey, "cb") is { } lauf) root.Children.Add(lauf);
+        var b = CbLies(d); var root = new FuellStapel { Fuellt = b.Ansicht is not ("wissen" or "gespraech" or "faelle" or "offen" or "aussehen") && b.Schritte.Count > 0, Name = "cb-work", [WorkSurface.KindProperty] = "Gesprächsplan mit Verbindungen, Wissenstexte, Testgespräch, Testfälle und offene Fragen (wie Voiceflow und Typebot)", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(ChatbotKey, "cb", ChatbotPlan.Ansichten, b.Ansicht, a => CbTun(d, "Ansicht", x => x.Ansicht = a))); if (DdFortschritt(ChatbotKey, "cb") is { } lauf) root.Children.Add(lauf);
         root.Children.Add(b.Ansicht switch { "wissen" => CbWissen(d, b), "gespraech" => CbChat(d), "faelle" => CbFallListe(d, b), "offen" => CbOffen(d, b), "aussehen" => CbAussehen(d, b), _ => CbAblauf(d, b) }); return root;
     }
     Control CbAblauf(ProgramDocument d, CbBuch b)

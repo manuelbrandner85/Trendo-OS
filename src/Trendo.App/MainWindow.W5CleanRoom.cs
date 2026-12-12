@@ -112,7 +112,7 @@ public partial class MainWindow
             right = P("Das Tagebuch erscheint, sobald ein Projekt offen ist.", Muted, 12);
         }
         if (LinkRecoveryCard(CleanLink) is { } ccard) left.Children.Insert(0, ccard); // T-0711: nicht gespeicherte Beschreibung
-        var grid = new Grid { Name = "clean-workspace", ColumnDefinitions = new ColumnDefinitions("280,14,*,14,300"), Children = { Card(new ScrollViewer { Content = left }), Pos(center, 2), Pos(Card(right), 4) } };
+        var grid = new Grid { Name = "clean-workspace", [WorkSurface.KindProperty] = "Nachbau-Projekt (Projekte, drei Schritte, Tagebuch)", ColumnDefinitions = new ColumnDefinitions("280,14,*,14,300"), Children = { Card(new ScrollViewer { Content = left }), Pos(center, 2), Pos(Card(right), 4) } };
         return BusinessPage("Sauberer Nachbau", grid);
     }
 

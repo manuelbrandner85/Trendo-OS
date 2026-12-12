@@ -155,7 +155,7 @@ public partial class MainWindow
         right.Children.Add(H("Tipp", 13));
         right.Children.Add(P("Viele Dateien gleich umwandeln: oben in der Mitte „Mehrere Dateien auf einmal“ – oder Dateien auf die Werkbank ziehen. Mehrere Clips aneinanderhängen: links in der Clipliste sammeln. Für richtigen Schnitt mit Zeitleiste gibt es den Videoschnitt, für Ton „Audio bearbeiten“.", Muted, 11.5));
         Border Pane(Control c, string name) => new() { Name = name, Child = new ScrollViewer { Content = c }, Background = TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(10), BoxShadow = CardShadow };
-        var g = new Grid { Name = "media-workbench", ColumnDefinitions = new ColumnDefinitions("270,*,250"), ColumnSpacing = 10 };
+        var g = new Grid { Name = "media-workbench", [WorkSurface.KindProperty] = "Medien-Werkbank (Dateien, Werkzeuge, Ergebnis)", ColumnDefinitions = new ColumnDefinitions("270,*,250"), ColumnSpacing = 10 };
         g.Children.Add(Pane(left, "media-left")); g.Children.Add(Pos(Pane(center, "media-mid"), 1)); g.Children.Add(Pos(Pane(right, "media-right"), 2));
         MediaWireDrop(g, batchOnly: false); // T-0732: Dateien aus dem Explorer auf die Werkbank – eine wird gewählt, mehrere kommen in den Stapel
         return FitKreativPage("Medien-Studio", new Panel(), g);

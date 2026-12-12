@@ -90,7 +90,7 @@ public partial class MainWindow
             face.Children.Add(new Border { Height = 1, Background = Edge, Margin = new Thickness(0, 4) });
             face.Children.Add(new TextBlock { Name = "learn-back", Text = back, Foreground = Brush.Parse("#7FD3FF"), FontSize = 24, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center });
         }
-        return new Border { Name = "learn-card", MinHeight = 260, CornerRadius = new CornerRadius(18), Padding = new Thickness(28), BoxShadow = CardShadow,
+        return new Border { Name = "learn-card", [WorkSurface.KindProperty] = "Lernkarte", MinHeight = 260, CornerRadius = new CornerRadius(18), Padding = new Thickness(28), BoxShadow = CardShadow,
             Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.Parse("#FF3F3F3F"), 0), new GradientStop(Color.Parse("#FF2D2D2D"), 1) } },
             BorderBrush = Brush.Parse("#557FD3FF"), BorderThickness = new Thickness(1), Child = face };
     }

@@ -11,8 +11,10 @@ namespace Trendo.App;
 /// <summary>T-0788: Arbeitsfläche des Studios „Stammbaum“. Zeichnet dieselben Bausteine wie SVG, PNG und PDF (<see cref="FamilyKit.Ancestors"/>, <see cref="FamilyKit.Descendants"/>).
 /// Mausrad = vergrößern/verkleinern um die Mausstelle, Ziehen = verschieben, Klick auf eine Person = wählen, Doppelklick = zur Mitte des Baums machen,
 /// Klick auf „+ Vater“/„+ Mutter“ = Elternteil anlegen. Tasten: + / − zoomen, 0 = einpassen, Pfeile verschieben, Entf löscht die gewählte Person.</summary>
-public sealed class FamilyTreeCanvas : Control
+public sealed class FamilyTreeCanvas : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Stammbaum-Zeichenfläche (Vorfahren, Nachkommen, Zoom – wie Ahnenblatt)";
     public Scene Scene { get; set; } = new(600, 200, 0, 0, [], []);
     public string? Selected { get; set; }
     /// <summary>Punkt der Szene, der beim Einpassen in die Mitte kommt (Person in der Mitte des Baums).</summary>

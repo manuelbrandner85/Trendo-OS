@@ -27,8 +27,10 @@ public sealed class PlanViewState
 /// Auswahl verschiebt Möbel, Türen, Fenster, Wände (mit angeschlossenen Ecken) und Raumecken; Wand zeichnet Wandzüge mit Fang und Längeneingabe;
 /// Raum zieht ein Rechteck auf oder erkennt per Doppelklick die umschlossene Fläche; Tür/Fenster setzen in die nächste Wand; Möbel aus dem Katalog.
 /// Mausrad zoomt am Zeiger, mittlere/rechte Maustaste oder Leertaste + Ziehen verschiebt.</summary>
-public sealed class FloorPlanView : Control
+public sealed class FloorPlanView : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Grundriss-Zeichenfläche";
     readonly FloorPlan _plan;
     readonly PlanViewState _s;
     readonly Action<string, Action<FloorPlan>> _commit;

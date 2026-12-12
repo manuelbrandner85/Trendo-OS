@@ -50,29 +50,60 @@ public partial class MainWindow
         return list.OrderBy(e => Array.IndexOf(StudioCatalog.Areas, e.Area)).ThenBy(e => e.StudioName, StringComparer.CurrentCulture).ThenBy(e => e.Name, StringComparer.CurrentCulture).ToList();
     }
 
-    /// <summary>Arbeitsfläche und Werkzeuge einer geöffneten Seite aus den tatsächlich angezeigten Bedienelementen (für den Katalog-Generator).</summary>
+    /// <summary>T-0828a: Arten der Arbeitsflächen, die sich bei der letzten <see cref="ProgramCatalogInspect"/> selbst gemeldet haben
+    /// (<see cref="IWorkSurface"/> oder <see cref="WorkSurface.KindProperty"/>) – der Rest kam aus der alten Liste.</summary>
+    public IReadOnlyList<string> ProgramCatalogSelfReported { get; private set; } = [];
+
+    /// <summary>Arbeitsfläche und Werkzeuge einer geöffneten Seite aus den tatsächlich angezeigten Bedienelementen (für den Katalog-Generator).
+    /// T-0828a: geprüft wird in der Stufe „Professionell“ (sonst fehlen Flächen, die „Einfach“ ausblendet); zuerst zählt die Selbstmeldung der Fläche,
+    /// die alte Liste (<see cref="ProgramCatalogLegacyKind"/>) bleibt als Rückfall.</summary>
     public (List<string> Ui, List<string> Tools) ProgramCatalogInspect(string key)
+    {
+        var level = ProgramLevel;
+        if (level != Trendo.Core.Programs.UserLevel.Profi) ProgramSetLevel(Trendo.Core.Programs.UserLevel.Profi);
+        try { return ProgramCatalogInspectCore(key); }
+        finally { if (level != Trendo.Core.Programs.UserLevel.Profi) ProgramSetLevel(level); }
+    }
+
+    (List<string> Ui, List<string> Tools) ProgramCatalogInspectCore(string key)
     {
         var spec = Programs.GetValueOrDefault(key); var made = false;
         if (spec is not null && ProgramActive(key) is null) { ProgramNew(key, (spec.Templates.FirstOrDefault(t => t.Id.Contains("beispiel")) ?? spec.Templates.FirstOrDefault(t => t.Id != "leer"))?.Id); made = true; } // Arbeitsfläche mit Inhalt zeigen
         switch (key) { case "text": TextNew(); break; case "tabelle": SheetNew(); break; case "praesentation": DeckNew(); break; } // Office: mit leerem Dokument statt Startseite
-        Show(key);
-        // Seiten mit „Beispiel laden“: einmal laden, damit die Arbeitsfläche mit Inhalt erscheint (nur im Katalog-Generator, eigener Datenordner)
-        if ((ActivePageRoot ?? this).GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.IsVisible && b.Name is { } n && (n.EndsWith("-demo") || n.EndsWith("-sample"))) is { } demo)
-        { demo.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Show(key); }
-        // Seiten, die im Hintergrund laden (z. B. Fotos): kurz warten, bis „… wird geladen“ verschwunden ist
-        for (var w = 0; w < 30 && (ActivePageRoot ?? this).GetLogicalDescendants().OfType<Control>().Any(c => c.IsVisible && c.Name is { } n && n.EndsWith("-loading")); w++)
-        { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(50); Show(key); }
-        var page = ActivePageRoot ?? this;
-        var all = page.GetLogicalDescendants().OfType<Control>().Where(c => c.IsVisible).ToList();
-        var kinds = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var c in all)
-            if (c switch
+        var cleanup = ProgramCatalogSample(key); // T-0828a: Flächen, die nur mangels Daten fehlen, mit Beispieldaten im eigenen Datenordner zeigen
+        try
+        {
+            Show(key);
+            // Seiten mit „Beispiel laden“: einmal laden, damit die Arbeitsfläche mit Inhalt erscheint (nur im Katalog-Generator, eigener Datenordner)
+            if ((ActivePageRoot ?? this).GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.IsVisible && b.Name is { } n && (n.EndsWith("-demo") || n.EndsWith("-sample"))) is { } demo)
+            { demo.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Show(key); }
+            // Seiten, die im Hintergrund laden (z. B. Fotos): kurz warten, bis „… wird geladen“ verschwunden ist
+            for (var w = 0; w < 30 && (ActivePageRoot ?? this).GetLogicalDescendants().OfType<Control>().Any(c => c.IsVisible && c.Name is { } n && n.EndsWith("-loading")); w++)
+            { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(50); Show(key); }
+            UpdateLayout(); Avalonia.Threading.Dispatcher.UIThread.RunJobs(); // T-0828a: Texteditor-Regel misst die tatsächliche Höhe nach dem Anordnen
+            var page = ActivePageRoot ?? this;
+            var all = page.GetLogicalDescendants().OfType<Control>().Where(c => c.IsVisible).ToList();
+            var kinds = new SortedSet<string>(StringComparer.Ordinal); var self = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (var c in all)
+                if (WorkSurface.KindOf(c) is { } sk) { kinds.Add(sk); self.Add(sk); }
+                else if (ProgramCatalogLegacyKind(c) is { } k) kinds.Add(k);
+            ProgramCatalogSelfReported = [.. self];
+            var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))
+                .Select(LabelOf).Where(l => l is { Length: > 1 } && l.Any(char.IsLetter)).Select(l => l!.Trim()).Distinct().Take(60).ToList();
+            if (made) ProgramClose(key, _progActive.GetValueOrDefault(key));
+            return (kinds.ToList(), tools);
+        }
+        finally { cleanup?.Invoke(); }
+    }
+
+    /// <summary>Alte Erkennung (Rückfall, T-0828a): feste Liste von Klassen und Namen. Neue Flächen melden sich selbst über <see cref="IWorkSurface"/>
+    /// oder <see cref="WorkSurface.KindProperty"/>; die Einträge hier bleiben, damit nichts verloren geht, das noch nicht umgestellt ist.</summary>
+    public static string? ProgramCatalogLegacyKind(Control c) => c switch
             {
                 CadView => "CAD-/3D-Zeichenfläche", MeshView => "3D-Ansicht", FloorPlanView => "Grundriss-Zeichenfläche", CircuitCanvas => "Schaltplan-Zeichenfläche", PcbCanvas => "Platinen-Zeichenfläche",
                 FrameCanvas => "Tragwerks-Zeichenfläche", MapCanvas => "Karte", PointCloudView => "Punktwolken-Ansicht", CncPathView => "Werkzeugbahn-Ansicht",
                 SheetGridView or MeasureGrid => "Tabellenraster", CalTimeGrid => "Kalender-Zeitachse", EditTimeline => "Video-Zeitleiste", ShapeView => "Diagramm/Zeichnung", Border { Name: "learn-card" } => "Lernkarte", StackPanel { Name: "wf-flow" } => "Ablaufplan", LevelCanvas => "Level-Editor", ImageCanvas => "Bild-Arbeitsfläche (Ebenen)", Control { Name: "print-3d" } => "Druckplatte (3D) mit Schichten", Control { Name: "text-paper" } => "Dokumentseite (Textverarbeitung)", Control { Name: "pdf-page" } => "PDF-Seite", Grid { Name: "cal-month" } => "Monatskalender", Grid { Name: "todo-board" } => "Aufgabentafel", SlideView => "Folienansicht", GraphView or BarChart => "Diagramm", Avalonia.Controls.Image => "Bildansicht",
-                TextBox { AcceptsReturn: true } t when Math.Max(t.MinHeight, double.IsNaN(t.Height) ? 0 : t.Height) >= 100 => "Texteditor",
+                TextBox { AcceptsReturn: true } t when t.Bounds.Height >= 100 => "Texteditor", // T-0828a: tatsächliche Höhe nach dem Anordnen statt MinHeight/Height
                 // Arbeitsflächen der Umbau-Runden 3–6 (Masterprompt 131) – vorher als „keine Arbeitsfläche“ gemeldet
                 GanttCanvas => "Zeitplan (Gantt)", DonutChart => "Diagramm", Control { Name: "tv-guide" } => "Programmraster (TV-Zeitschiene)", Control { Name: "photo-album" } => "Fotogalerie mit Betrachter",
                 Control { Name: "pdf-thumbs" } => "Seiten-Miniaturen (Ordnen)", Control { Name: "kasse-cart" } => "Kasse mit Warenkorb", Control { Name: "rs-markbar" } => "Lesemodus mit Markierungen",
@@ -131,11 +162,37 @@ public partial class MainWindow
                 StackPanel { Name: "cb-work" } => "Gesprächsplan mit Verbindungen, Wissenstexte, Testgespräch, Testfälle und offene Fragen (wie Voiceflow und Typebot)", // T-0825c
                 StackPanel { Name: "dk-work" } => "Seitenbaum, Markdown-Editor und Vorschau nebeneinander, dazu Prüfung, Versionen und Bilder (wie MkDocs Material und GitBook)", // T-0825c
                 _ => null,
-            } is { } k) kinds.Add(k);
-        var tools = all.OfType<Button>().Where(b => b.Name is { Length: > 0 } n && !n.StartsWith("prog-tab") && !n.StartsWith("dock") && !n.StartsWith("win-") && !n.StartsWith("toast"))
-            .Select(LabelOf).Where(l => l is { Length: > 1 } && l.Any(char.IsLetter)).Select(l => l!.Trim()).Distinct().Take(60).ToList();
-        if (made) ProgramClose(key, _progActive.GetValueOrDefault(key));
-        return (kinds.ToList(), tools);
+            };
+
+    /// <summary>T-0828a: Beispieldaten für Flächen, die ohne Daten bewusst ausgeblendet sind (Aufgabentafel, Posteingang ohne Konto, Seitenübersicht der
+    /// PDF-Werkstatt ohne Datei). Nur in einem eigenen Datenordner (Katalog-Lauf, Tests) – nie in den echten Daten einer Person. Gibt das Aufräumen zurück.</summary>
+    Action? ProgramCatalogSample(string key)
+    {
+        if (!_opt.Isolated) return null;
+        switch (key)
+        {
+            case "aufgaben" when Cal.Todos().Count == 0:
+            {
+                string[] ids = ["katalog-beispiel-1", "katalog-beispiel-2", "katalog-beispiel-3"];
+                Cal.AddTodo(new Trendo.Core.Sys.TodoItem(ids[0], "Angebot für den Gartenverein schreiben", DateTime.Today.AddDays(2), Priority: 1));
+                Cal.AddTodo(new Trendo.Core.Sys.TodoItem(ids[1], "Rechnung an Erika Muster prüfen", Working: true));
+                Cal.AddTodo(new Trendo.Core.Sys.TodoItem(ids[2], "Fotos vom Sommerfest sichern", Done: true));
+                return () => { foreach (var id in ids) Cal.DeleteTodo(id); };
+            }
+            case "posteingang" when MailAccountCfg is null && Inbox.Count == 0:
+                Inbox = [new Trendo.Core.MailHeader(2, "Erika Muster <erika@example.org>", "Chorprobe am Donnerstag", DateTimeOffset.Now.AddHours(-2), false),
+                         new Trendo.Core.MailHeader(1, "Gartenverein <info@example.org>", "Einladung zum Sommerfest", DateTimeOffset.Now.AddDays(-1), true)];
+                return () => Inbox = [];
+            case PwKey when ProgramActive(PwKey) is { } d && PwFiles(d).Count == 0:
+            {
+                var dir = Path.Combine(_core.DataRoot, "katalog-beispiel"); Directory.CreateDirectory(dir);
+                var file = Path.Combine(dir, "Beispiel mit drei Seiten.pdf");
+                using (var pdf = new PdfSharp.Pdf.PdfDocument()) { pdf.AddPage(); pdf.AddPage(); pdf.AddPage(); pdf.Save(file); }
+                PwAddFiles(d, [file]);
+                return () => { try { File.Delete(file); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } };
+            }
+        }
+        return null;
     }
 
     const int CatPage = 24;

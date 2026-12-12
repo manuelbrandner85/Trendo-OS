@@ -29,8 +29,10 @@ public sealed class FrameViewState
 
 /// <summary>T-0258: Zeichenfläche des Programms „Tragwerk & Mechanik“ – Stäbe zeichnen (Fang am 10-cm-Raster und an Knoten, 15°-Winkel, Länge tippen),
 /// Lager und Lasten per Klick, Gelenke an Stabenden, Knoten ziehen; Ergebnisse (Momente, Querkraft, Normalkraft, Biegelinie, Reaktionen) sofort.</summary>
-public sealed class FrameCanvas : Control
+public sealed class FrameCanvas : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Tragwerks-Zeichenfläche";
     readonly FrameModel _m; readonly FrameResult? _r; readonly string? _error;
     readonly FrameViewState _s; readonly Action<string, Action<FrameModel>> _commit; readonly Action<string?> _select;
     FrameModel? _work; (double X, double Y) _mouse, _snap; bool _snapped, _moved; (double X, double Y)? _press; Point? _panFrom; string _typed = "";

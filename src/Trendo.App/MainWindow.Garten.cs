@@ -265,7 +265,7 @@ public partial class MainWindow
 
     Control GaWorkspace(ProgramDocument d)
     {
-        var b = GaBuch(d); var root = new Grid { Name = "ga-work", RowDefinitions = new RowDefinitions("Auto,*") };
+        var b = GaBuch(d); var root = new Grid { Name = "ga-work", [WorkSurface.KindProperty] = "Maßstäblicher Gartenplan zum Ziehen mit Pflanzenliste, Fruchtfolge und Aufgaben (wie GrowVeg)", RowDefinitions = new RowDefinitions("Auto,*") };
         var kopf = new WrapPanel { Name = "ga-kopf" };
         kopf.Children.Add(new Border { Margin = new Thickness(0, 16, Raster.A12, 0), Child = HausTabs(GartenKey, "ga", GaAnsichten, b.Ansicht, a => GaZeige(d, a)) });
         var jahr = new StackPanel { Orientation = Orientation.Horizontal, Children = {

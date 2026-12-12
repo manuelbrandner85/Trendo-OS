@@ -108,7 +108,7 @@ public partial class MainWindow
         PodSelected.RemoveWhere(id => items.All(i => i.Id != id));
 
         var board = PodCanvas(items, bw, bh, Brushes.White);
-        board.Name = "pod-board"; board.Focusable = false;
+        board.Name = "pod-board"; board.Focusable = false; WorkSurface.SetKind(board, "Gestaltungsfläche mit Druckbereich, Ebenen und Hilfslinien (wie der Printful-Designer)"); // T-0828a
         var world = new Canvas { Name = "pod-world", RenderTransformOrigin = RelativePoint.TopLeft, RenderTransform = new MatrixTransform(new Matrix(PodZoom, 0, 0, PodZoom, _podPan.X, _podPan.Y)), Children = { board } };
         _podBoard = board;
         var overlay = new Canvas { IsHitTestVisible = false };

@@ -8,8 +8,10 @@ namespace Trendo.App;
 
 /// <summary>T-0264: 3D-Ansicht einer Punktwolke – linke Maustaste dreht, rechte/mittlere verschiebt, Mausrad zoomt;
 /// im Messmodus wählt ein Klick den nächstgelegenen Punkt. Farben aus dem Scan oder nach Höhe. Höchstens 120 000 Punkte werden gezeichnet.</summary>
-public sealed class PointCloudView : Control
+public sealed class PointCloudView : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Punktwolken-Ansicht";
     const int MaxDraw = 120_000;
     public PointCloud? Cloud { get; set; }
     public double Yaw { get; set; } = -35;

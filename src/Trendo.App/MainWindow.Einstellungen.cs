@@ -149,7 +149,7 @@ public partial class MainWindow
                         new TextBlock { Text = def.Title, FontSize = Schrift.Abschnitt, FontWeight = FontWeight.SemiBold, Foreground = Text, VerticalAlignment = VerticalAlignment.Center } } },
                     search } }, Avalonia.Controls.Dock.Top),
                 new ScrollViewer { Content = nav } } } };
-        var grid = new Grid { Name = n + "-shell", ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+        var grid = new Grid { Name = n + "-shell", [WorkSurface.KindProperty] = n switch { "settings" => "Einstellungen-App (Bereiche, Suche, Seite – wie Windows 11)", "ki" => "KI-Zentrale (Bereiche, Suche, Seite – wie LM Studio)", _ => null }, ColumnDefinitions = new ColumnDefinitions("Auto,*") };
         grid.Children.Add(side);
         grid.Children.Add(Pos(page, 1));
         return grid;

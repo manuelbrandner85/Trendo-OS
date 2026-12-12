@@ -8,8 +8,10 @@ namespace Trendo.App;
 
 /// <summary>T-0269/T-0281: 3D-Ansicht eines Dreiecksnetzes (glTF/GLB, OBJ, STL; Z oben, Zentimeter) – Licht wie in <see cref="Shading"/>, weicher Bodenschatten,
 /// Studio-Boden mit Raster (1 m, 25 cm oder 2,5 cm je nach Größe), wahlweise Drahtgitter. Ziehen dreht, Mausrad zoomt, Doppelklick setzt zurück. Maleralgorithmus ohne Grafikkarte, höchstens 60 000 Dreiecke.</summary>
-public sealed class MeshView : Control
+public sealed class MeshView : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "3D-Ansicht";
     const int MaxTris = 60_000;
     public Mesh? Model { get; set; }
     public double Yaw { get; set; } = -35;

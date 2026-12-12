@@ -219,7 +219,7 @@ public partial class MainWindow
             else detail.Children.Add(new Border { Background = Brush.Parse("#0B1424"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10), Child = new SelectableTextBlock { Name = "ext-text", Text = Exts.EntryText(x), Foreground = Text, TextWrapping = TextWrapping.Wrap } });
             right = new ScrollViewer { Content = detail };
         }
-        var grid = new Grid { Name = "ext-manager", ColumnDefinitions = new ColumnDefinitions("340,14,*"), Children = { Card(new ScrollViewer { Content = left }), Pos(Card(right), 2) } };
+        var grid = new Grid { Name = "ext-manager", [WorkSurface.KindProperty] = "Erweiterungen (Liste, Detailseite – wie VS Code)", ColumnDefinitions = new ColumnDefinitions("340,14,*"), Children = { Card(new ScrollViewer { Content = left }), Pos(Card(right), 2) } };
         return BusinessPage("Erweiterungen", grid);
     }
 }

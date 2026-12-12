@@ -14,8 +14,10 @@ namespace Trendo.App;
 /// <summary>T-0780: Arbeitsfläche des Studios „Zeitleisten“. Zeichnet dieselben Bausteine wie SVG, PNG und PDF (<see cref="TimelineKit.Layout"/>).
 /// Mausrad = vergrößern/verkleinern um die Mausstelle, Ziehen auf freier Fläche = verschieben, Eintrag anklicken = wählen, Eintrag ziehen = in der Zeit verschieben,
 /// Doppelklick auf freie Fläche = neues Ereignis an dieser Stelle. Tasten: + / − vergrößern, ← / → verschieben, Entf löscht den gewählten Eintrag.</summary>
-public sealed class TimelineCanvas : Control
+public sealed class TimelineCanvas : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Zeitleiste zum Ziehen und Zoomen (wie Preceden)";
     public Timeline Data { get; set; } = new();
     public double From { get; set; } = 1900;
     public double To { get; set; } = 2030;

@@ -617,6 +617,8 @@ if (Environment.GetEnvironmentVariable("TRENDO_KATALOG") is { Length: > 0 } repo
         return names.ToList();
     }
     var entries = new List<Trendo.Core.Programs.ProgramEntry>();
+    // T-0828a: Katalog in der Stufe „Professionell“ prüfen – „Einfach“ (Standard neuer Nutzer) blendet Flächen wie die Bereiche von „Spiele bauen“ aus
+    win.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Profi);
     var runtimeEntries = win.ProgramCatalogRuntime().ToList();
     // T-0771: veraltete Programmnamen in den Vorbild-Analysen sofort melden (0.9.110 fiel das erst im Volltest auf) – vor dem langen Durchlauf und am Ende noch einmal
     var staleNames = Trendo.Core.Programs.ProgramCatalog.StaleAnalysisNames(repo, runtimeEntries.Select(x => x.Name));

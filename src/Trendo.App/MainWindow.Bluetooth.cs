@@ -255,7 +255,7 @@ public partial class MainWindow
         var kopf = GtAnsichten(BluetoothKey, "bt", BtModes, mode, i => { if (i == 1) ProgramRun(BluetoothKey, () => BtFehlersucheStarten(d)); else _btMode[d.Id] = i; },
             i => i == 0 ? $"Geräte ({b.Geraete.Count})" : b.Fehlersuche.Any(x => x.Stand == "problem") ? "Fehlersuche · Problem gefunden" : "Fehlersuche");
         Control body = mode == 1 ? BtHilfeView(d, b) : BtGeraeteView(d, b);
-        var grid = GtRahmen("bt-work", BluetoothKey, "bt", kopf, body);
+        var grid = WorkSurface.Mark(GtRahmen("bt-work", BluetoothKey, "bt", kopf, body), "Geräteliste mit Details, Plan-Vorschau und Fehlersuche (wie Bluetooth & Geräte in Windows)");
         BueroFileDrop(grid, BluetoothKey, BueroExt(".csv", ".txt"), "eine Geräteliste (CSV)", (doc, files) => ProgramRun(BluetoothKey, () => BtImport(doc, files[0])));
         return grid;
     }

@@ -152,7 +152,7 @@ public partial class MainWindow
         if (Poly.TryCreate([new Vec3(0, 0, 0), new Vec3(plate.W, 0, 0), new Vec3(plate.W, plate.D, 0), new Vec3(0, plate.D, 0)]) is { } pp) plateSolid.Polys.Add(pp);
         if (_prMesh is not { } m || _prReport is not { } r)
         {
-            var empty = new CadView { Name = "print-3d", Parts = [("#3A3F47", plateSolid, false)], Frame = (new Vec3(plate.W / 2, plate.D / 2, 20), 300) };
+            var empty = new CadView { Name = "print-3d", [WorkSurface.KindProperty] = "Druckplatte (3D) mit Schichten", Parts = [("#3A3F47", plateSolid, false)], Frame = (new Vec3(plate.W / 2, plate.D / 2, 20), 300) };
             return new Grid { Children = { empty, new Border { Name = "print-empty", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Background = Brush.Parse("#CC0B1424"), CornerRadius = new CornerRadius(12), Padding = new Thickness(18, 12),
                 Child = new StackPanel { Spacing = 6, Children = { new TextBlock { Name = "print-empty-title", Text = PrintLoading ? $"{Path.GetFileName(PrintFile)} wird geladen …" : PrintFile is { } pf ? $"{Path.GetFileName(pf)}: keine Vorschau{(_prPreviewErr is null ? " für dieses Format" : "")}" : "Leere Druckplatte · " + plate.Name, Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center },
                     P(PrintLoading ? "Große Modelle lädt Trendo im Hintergrund – du kannst inzwischen weiterarbeiten." : PrintFile is not null && _prPreviewErr is { } perr ? perr : PrintFile is not null ? "STEP und ähnliche Formate zeigt Trendo hier nicht – „Drucken“ bereitet sie trotzdem vor. Für die Vorschau: STL, 3MF, OBJ oder GLB." : "Oben „Datei wählen …“ (STL, 3MF, OBJ, GLB) oder „Aus Trendo CAD“ – das Modell erscheint hier auf der Platte.", Muted, 12) } } } } };
@@ -160,7 +160,7 @@ public partial class MainWindow
         var shown = m.Triangles > 30000 ? Trendo.Core.Arch.Plan3D.Simplify(m, Math.Max(r.SizeX, Math.Max(r.SizeY, r.SizeZ)) / 120) : m;
         var solid = new Solid { Smooth = true };
         for (var t = 0; t + 2 < shown.I.Count; t += 3) if (Poly.TryCreate([shown.V[shown.I[t]], shown.V[shown.I[t + 1]], shown.V[shown.I[t + 2]]]) is { } p) solid.Polys.Add(p);
-        return new CadView { Name = "print-3d", Parts = [("#3A3F47", plateSolid, false), ("#F59E0B", solid, false)], Frame = (new Vec3(plate.W / 2, plate.D / 2, r.SizeZ / 2), Math.Max(180, Math.Max(r.SizeX, r.SizeY) * 1.6)) };
+        return new CadView { Name = "print-3d", [WorkSurface.KindProperty] = "Druckplatte (3D) mit Schichten", Parts = [("#3A3F47", plateSolid, false), ("#F59E0B", solid, false)], Frame = (new Vec3(plate.W / 2, plate.D / 2, r.SizeZ / 2), Math.Max(180, Math.Max(r.SizeX, r.SizeY) * 1.6)) };
     }
 
     /// <summary>Schichtansicht und Beschriftung für <see cref="_prLayer"/> zeichnen.</summary>

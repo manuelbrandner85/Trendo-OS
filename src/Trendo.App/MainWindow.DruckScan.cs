@@ -344,7 +344,7 @@ public partial class MainWindow
         var kopf = GtAnsichten(DruckScanKey, "ds", DsModes, mode, i => _dsMode[d.Id] = i,
             i => i switch { 0 => $"Drucker ({b.Drucker.Count})", 1 => $"Scannen ({b.Seiten.Count})", _ => befunde.Count > 0 ? $"Fehlersuche · {befunde.Count}" : "Fehlersuche" });
         Control body = mode switch { 1 => DsScanView(d, b), 2 => DsHilfeView(d, b, befunde), _ => DsDruckerView(d, b) };
-        var grid = GtRahmen("ds-work", DruckScanKey, "ds", kopf, body);
+        var grid = WorkSurface.Mark(GtRahmen("ds-work", DruckScanKey, "ds", kopf, body), "Drucker mit Warteschlange, Scannen zu PDF und Fehlersuche (wie Drucker & Scanner)");
         BueroFileDrop(grid, DruckScanKey, BueroExt(DsBildExt), "Bilder als Seiten (PNG, JPG, TIFF)", (doc, files) => ProgramRun(DruckScanKey, () => DsBilderHinzu(doc, files)));
         return grid;
     }

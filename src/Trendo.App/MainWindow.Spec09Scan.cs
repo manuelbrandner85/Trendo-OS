@@ -125,7 +125,7 @@ public partial class MainWindow
         result.Children.Add(Act("scan-open", "Im 3D-Studio öffnen", OpenScanInStudio));
 
         Border Col(Control c) => new() { CornerRadius = new CornerRadius(14), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Padding = new Thickness(12), VerticalAlignment = VerticalAlignment.Top, Child = c };
-        return new Grid { Name = "scan-workbench", ColumnDefinitions = new ColumnDefinitions("*,12,*,12,*"), Children = { Col(photos), Pos(Col(calc), 2), Pos(Col(result), 4) } };
+        return new Grid { Name = "scan-workbench", [WorkSurface.KindProperty] = "Fotoscan (Fotos, Rechnung, 3D-Ergebnis – wie Meshroom)", ColumnDefinitions = new ColumnDefinitions("*,12,*,12,*"), Children = { Col(photos), Pos(Col(calc), 2), Pos(Col(result), 4) } };
     }
 
     /// <summary>Modell speichern (OBJ, STL oder GLB) im Ordner „Scan“; vorhandene Dateien bleiben (Nummer dahinter).</summary>

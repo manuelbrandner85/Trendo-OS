@@ -42,7 +42,7 @@ public partial class MainWindow
     /// <summary>SYS-02 U1: Werkzeugkasten – alle kleinen Programme als große Kacheln.</summary>
     private Control AlltagStartView()
     {
-        var grid = new UniformGrid { Name = "alltag-apps", Columns = 4 };
+        var grid = new UniformGrid { Name = "alltag-apps", [WorkSurface.KindProperty] = "Programm-Startseite (Kacheln der kleinen Helfer)", Columns = 4 };
         foreach (var (key, name, sub, icon, c1, c2) in new[] {
                      ("notizbuch", "Notizbuch", "Abschnitte, Seiten, Schlagworte", IcoBook, "#C7A6FF", "#7C4DFF"),
                      ("editor", "Editor", "Textdateien mit jeder Kodierung", Mdi.FileDocumentEdit, "#9FD3FF", "#2F86F6"),

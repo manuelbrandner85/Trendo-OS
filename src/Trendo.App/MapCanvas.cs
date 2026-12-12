@@ -85,8 +85,10 @@ public sealed class MapViewState
 
 /// <summary>T-0260: Karte des Programms „Karten & Touren“ – Mausrad zoomt, Ziehen verschiebt; Route Punkt für Punkt, Wegpunkt, Strecke messen, Fläche messen;
 /// Spuren, Wegpunkte und Flächen anklicken und bearbeiten. Maßstab und Namensnennung immer sichtbar.</summary>
-public sealed class MapCanvas : Control
+public sealed class MapCanvas : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Karte";
     readonly MapDoc _m; readonly MapViewState _s; readonly TileCache _tiles; readonly Action<string, Action<MapDoc>> _commit; readonly Action<string?> _select;
     Point? _drag; Point _dragStart; bool _dragged; (double Lat, double Lon) _mouse; bool _over;
     // T-0719: direkte Bearbeitung – Wegpunkt ziehen ("wpt"), Punkt einer Route/Fläche ziehen ("vtx"), neuen Punkt aus der Mitte ziehen ("ins")

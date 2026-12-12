@@ -120,7 +120,7 @@ public partial class MainWindow
     {
         var b = NpBuchVon(d); var mode = _npMode.GetValueOrDefault(d.Id);
         Control body = mode switch { 1 => NpAdressen(d, b), 2 => NpRechner(d), 3 => NpPruefung(d, b), 4 => NpMaterialView(d, b), _ => NpPlan(d, b) };
-        var g = GtRahmen("np-work", NetzplanKey, "np", GtAnsichten(NetzplanKey, "np", NpModes, mode, i => NpSetMode(d, i)), body);
+        var g = WorkSurface.Mark(GtRahmen("np-work", NetzplanKey, "np", GtAnsichten(NetzplanKey, "np", NpModes, mode, i => NpSetMode(d, i)), body), "Zeichenfläche mit Geräten, Ports und Kabeln, Adressplan und Prüfung (wie draw.io und NetBox)");
         BueroFileDrop(g, NetzplanKey, f => Path.GetExtension(f).ToLowerInvariant() is ".csv" or ".txt", "Geräteliste (CSV)", (doc, files) => ProgramRun(NetzplanKey, () => { foreach (var f in files) NpImport(doc, f); }));
         return g;
     }

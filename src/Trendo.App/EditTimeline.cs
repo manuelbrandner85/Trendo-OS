@@ -11,8 +11,10 @@ namespace Trendo.App;
 /// <summary>Zeitleiste des Videoschnitts: Zeitlineal, Bildspur (Stücke lückenlos mit Vorschaubildern), Musikspur (frei platziert), Abspielkopf.
 /// Ziehen im Lineal oder auf leerer Fläche bewegt den Abspielkopf; Stück ziehen ordnet um (Bildspur) bzw. verschiebt (Musik);
 /// Kanten ziehen kürzt; Klick wählt aus.</summary>
-public sealed class EditTimeline : Control
+public sealed class EditTimeline : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Video-Zeitleiste";
     public IReadOnlyList<EditClip> Clips { get; set; } = [];
     public IReadOnlyList<EditClip> Music { get; set; } = [];
     public IReadOnlyDictionary<string, IReadOnlyList<Bitmap>> Thumbs { get; set; } = new Dictionary<string, IReadOnlyList<Bitmap>>();

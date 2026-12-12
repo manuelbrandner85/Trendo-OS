@@ -10,8 +10,10 @@ namespace Trendo.App;
 
 /// <summary>T-0229: zeichnet eine Folie (16:9, mittig eingepasst). Im Bearbeiten-Modus: Objekt anklicken, verschieben, Größe am Griff ändern,
 /// Doppelklick bearbeitet den Text, Pfeiltasten schieben, Entf löscht. In der Vorführung blendet <see cref="Revealed"/> Animationen schrittweise ein.</summary>
-public sealed class SlideView : Control
+public sealed class SlideView : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Folienansicht";
     public SlideDoc Doc { get; set; } = SlideDoc.Empty();
     public Slide Slide { get; set; } = new();
     public bool Editable { get; set; }

@@ -250,7 +250,7 @@ public partial class MainWindow
         }
         else right.Children.Add(P("Tippe ein Bild oder einen Klang an – hier siehst du Urheber, Lizenz und Format.", Muted, 11.5));
         var rightCard = new Border { CornerRadius = new CornerRadius(14), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Padding = new Thickness(12), VerticalAlignment = VerticalAlignment.Top, Child = right };
-        var split = new Grid { Name = "mb-window", ColumnDefinitions = new ColumnDefinitions("*,12,300"), Children = { left, Pos(rightCard, 2) } };
+        var split = new Grid { Name = "mb-window", [WorkSurface.KindProperty] = "Medien-Browser (Themen/Raster, Vorschau mit Lizenz)", ColumnDefinitions = new ColumnDefinitions("*,12,300"), Children = { left, Pos(rightCard, 2) } };
         return new StackPanel { Spacing = 8, Children = { bar, split, P("Quellen: Wikimedia Commons und Openverse (Flickr, Freesound, Jamendo …) – nur freie Lizenzen, nicht-kommerzielle und „keine Bearbeitung“ fallen heraus. Gesucht wird erst, wenn du „Suchen“ antippst.", Muted, 10.5) } };
     }
 

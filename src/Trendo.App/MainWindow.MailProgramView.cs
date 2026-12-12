@@ -265,7 +265,7 @@ public partial class MainWindow
             var paths = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().Where(File.Exists).ToList() ?? [];
             if (paths.Count > 0) { MailAttach(paths); e.Handled = true; }
         });
-        var grid = new Grid { Name = "inbox-columns", ColumnDefinitions = new ColumnDefinitions("215,8,380,8,*"), Children = { Card(folders) } };
+        var grid = new Grid { Name = "inbox-columns", [WorkSurface.KindProperty] = "Posteingang (Ordner, Liste, Lesebereich)", ColumnDefinitions = new ColumnDefinitions("215,8,380,8,*"), Children = { Card(folders) } };
         if (composing) { Grid.SetColumn(readCard, 2); Grid.SetColumnSpan(readCard, 3); grid.Children.Add(readCard); }
         else { grid.Children.Add(Pos(Card(new ScrollViewer { Content = listBox, MaxHeight = 640 }), 2)); grid.Children.Add(Pos(readCard, 4)); }
         sp.Children.Add(grid);

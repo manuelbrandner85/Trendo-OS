@@ -332,7 +332,7 @@ public partial class MainWindow
     Control SocialWorkspace(ProgramDocument d)
     {
         var s = SocialOf(d); var tag = SocialTag(s); var heute = DateOnly.FromDateTime(SocialNow);
-        var root = new StackPanel { Name = "soc-work", Spacing = Raster.A12, Margin = new Thickness(Raster.A4, 0, Raster.A8, Raster.A4) };
+        var root = new StackPanel { Name = "soc-work", [WorkSurface.KindProperty] = "Redaktionsplan (Woche/Monat, Beiträge, Ideen – wie Buffer)", Spacing = Raster.A12, Margin = new Thickness(Raster.A4, 0, Raster.A8, Raster.A4) };
 
         // Kopfzeile: Zeitraum und Ansicht
         var monat = s.Ansicht == "monat";

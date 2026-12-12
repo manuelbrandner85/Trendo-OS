@@ -387,7 +387,7 @@ public partial class MainWindow
         left.Children.Add(MnNeuFormular(d));
 
         var right = sel is null ? (Control)P("Wähle links einen Posten.", Muted) : MnDetail(d, b, sel, heute);
-        var grid = new Grid { Name = "mn-work", RowDefinitions = new RowDefinitions("Auto,*"), ColumnDefinitions = new ColumnDefinitions("320,12,*"), Margin = new Thickness(4, 0, 10, 4) };
+        var grid = new Grid { Name = "mn-work", [WorkSurface.KindProperty] = "Mahnliste mit Mahnstufen und Brief-Vorschau (wie lexoffice)", RowDefinitions = new RowDefinitions("Auto,*"), ColumnDefinitions = new ColumnDefinitions("320,12,*"), Margin = new Thickness(4, 0, 10, 4) };
         Grid.SetColumnSpan(kopf, 3); grid.Children.Add(kopf);
         var lc = GeldKarte(new ScrollViewer { Content = left, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto }, "mn-liste-karte");
         Grid.SetRow(lc, 1); grid.Children.Add(lc);

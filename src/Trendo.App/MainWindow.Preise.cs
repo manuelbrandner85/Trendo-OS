@@ -234,7 +234,7 @@ public partial class MainWindow
     Control PrWorkspace(ProgramDocument d)
     {
         var b = PrBuch(d); var v = Kalkulation.Aktive(b);
-        var root = new StackPanel { Name = "pr-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) };
+        var root = new StackPanel { Name = "pr-work", [WorkSurface.KindProperty] = "Preis-Rechner mit Varianten und Aufschlüsselung", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) };
         // Variantenleiste
         var bar = new WrapPanel { Name = "pr-varianten" };
         for (var i = 0; i < b.Varianten.Count; i++)

@@ -89,7 +89,7 @@ public partial class MainWindow
         if (d.Text("browser") is "plattform" or "jump" or "breakout") sections.Insert(sections.IndexOf("Level") + 1, "Assets"); // freie Assets (G1–G3)
         if ((_gameSection is "Level" or "Test" or "Assets") && !sections.Contains(_gameSection)) _gameSection = "Übersicht";
         sections.Insert(1, "Ideen");
-        var bar = new WrapPanel { Name = "game-sections" };
+        var bar = new WrapPanel { Name = "game-sections", [WorkSurface.KindProperty] = "Spieleprojekt (Übersicht, Spielbibel, Figuren, Welt, Missionen, Level, Bauen)" };
         foreach (var s in sections)
         {
             var on = s == _gameSection; var ss = s;

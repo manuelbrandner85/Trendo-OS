@@ -229,7 +229,7 @@ public partial class MainWindow
     Control MtWorkspace(ProgramDocument d)
     {
         var p = MtProjekt(d); var m = MtModeOf(d); var kopf = GtAnsichten(MatKey, "mt", MtModes, m, i => MtSetMode(d, i));
-        var grid = GtRahmen("mt-work", MatKey, "mt", kopf, m switch { 1 => MtFotoView(d, p), 2 => MtKartenView(d, p), 3 => MtRealView(d, p), _ => MtSchichtView(d, p) });
+        var grid = WorkSurface.Mark(GtRahmen("mt-work", MatKey, "mt", kopf, m switch { 1 => MtFotoView(d, p), 2 => MtKartenView(d, p), 3 => MtRealView(d, p), _ => MtSchichtView(d, p) }), "Schichten mit Kugelvorschau, Foto mit vier Ecken, Kartenübersicht mit Prüfung und Blender-Bild (wie Substance Designer)");
         BueroFileDrop(grid, MatKey, BueroExt([.. MtBildEnd, .. MtModellEnd]), "ein Foto, einen Kartensatz oder ein Modell", (doc, f) => ProgramRun(MatKey, () => { if (MtModellEnd.Contains(Path.GetExtension(f[0]).ToLowerInvariant())) MtModellLaden(doc, f[0]); else if (f.Count > 1) MtKartenLaden(doc, f); else MtFotoLaden(doc, f[0]); }));
         DdStreifen(grid, MatKey, "mt", m == 3);
         return grid;

@@ -111,7 +111,7 @@ public partial class MainWindow
         var left = new StackPanel { Spacing = 8, Children = { find, new ScrollViewer { Content = tiles, MaxHeight = 520 } } };
 
         // Rechts: Warenkorb und Bezahlen
-        var cart = new StackPanel { Name = "kasse-cart", Spacing = 4 };
+        var cart = new StackPanel { Name = "kasse-cart", [WorkSurface.KindProperty] = "Kasse mit Warenkorb", Spacing = 4 };
         var total = 0m;
         for (var i = 0; i < _cart.Count; i++)
         {

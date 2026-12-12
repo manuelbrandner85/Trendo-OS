@@ -8,8 +8,10 @@ namespace Trendo.App;
 
 /// <summary>T-0277: Platinen-Ansicht – grüne Platine mit Lötstopplack, goldene Durchkontaktierungen, Bestückungsdruck, Leiterbahnen
 /// (Oberseite kupferrot, Unterseite blau), Luftlinien gestrichelt. Bauteil mit der Maus ziehen (Raster 1,27 mm), R dreht um 90°.</summary>
-public sealed class PcbCanvas : Control
+public sealed class PcbCanvas : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Platinen-Zeichenfläche";
     public Circuit? Model { get; set; }
     public string? Selected { get; set; }
     public Action<string, double, double>? Moved;

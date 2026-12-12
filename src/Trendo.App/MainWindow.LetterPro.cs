@@ -443,7 +443,7 @@ public partial class MainWindow
     /// echtem Seitenumbruch und Folgeseiten („Seite n von N“). U2: Klick auf einen Teil springt ins passende Feld. Serienbrief: Brief für Brief ansehen.</summary>
     private Control LetterPreview(LetterDraft d)
     {
-        var pagesHost = new StackPanel { Name = "letter-pages", Spacing = 10 };
+        var pagesHost = new StackPanel { Name = "letter-pages", [WorkSurface.KindProperty] = "Briefseite nach DIN 5008", Spacing = 10 };
         var serialBar = new StackPanel { Spacing = 6 };
         void Sync()
         {

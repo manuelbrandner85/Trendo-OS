@@ -288,7 +288,7 @@ public partial class MainWindow
     Control DcWorkspace(ProgramDocument d)
     {
         var b = DcBuch(d); var orte = DcOrte();
-        var root = new StackPanel { Name = "dc-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) };
+        var root = new StackPanel { Name = "dc-work", [WorkSurface.KindProperty] = "Belegung als Kacheln mit Listen und Aufräum-Plan (wie WinDirStat)", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) };
 
         // Kopf: Laufwerke, Kennzahlen
         var kopf = new WrapPanel { Name = "dc-kopf" };

@@ -300,7 +300,7 @@ public partial class MainWindow
     {
         BookingRefreshHtml(d);
         var s = BookingOf(d); var week = BookingWeek(s); var now = BookingNow; var typ = BookingType(s);
-        var root = new StackPanel { Name = "bk-work", Spacing = Raster.A12, Margin = new Thickness(Raster.A4, 0, Raster.A8, Raster.A4) };
+        var root = new StackPanel { Name = "bk-work", [WorkSurface.KindProperty] = "Wochenkalender mit freien Zeiten und Buchungsseite (wie Calendly)", Spacing = Raster.A12, Margin = new Thickness(Raster.A4, 0, Raster.A8, Raster.A4) };
 
         // Kopf: Typ und Woche
         var types = s.Typen.Where(t => t.Aktiv).Select(t => (t.Id, $"{t.Name} ({t.Dauer} min)")).ToList();

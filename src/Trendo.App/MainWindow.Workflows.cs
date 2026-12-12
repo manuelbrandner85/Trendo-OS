@@ -427,7 +427,7 @@ public partial class MainWindow
 
     Control WfFlow(Workflow w)
     {
-        var flow = new StackPanel { Name = "wf-flow", Spacing = 0, HorizontalAlignment = HorizontalAlignment.Center, Width = 420 };
+        var flow = new StackPanel { Name = "wf-flow", [WorkSurface.KindProperty] = "Ablaufplan", Spacing = 0, HorizontalAlignment = HorizontalAlignment.Center, Width = 420 };
         var probe = _wfProbeId == w.Id ? _wfProbe : null; var probing = _wfProbing && _wfProbeId == w.Id;
         (string? Text, string Color) Badge(int i)
         {

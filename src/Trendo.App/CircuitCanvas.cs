@@ -26,8 +26,10 @@ public sealed class CircuitViewState
 
 /// <summary>T-0259: Zeichenfläche des Programms „Schaltung & Simulation“ – Bauteile durch Ziehen zwischen Rasterpunkten setzen (Klick = Standardlänge),
 /// Schalter per Klick umlegen, Bauteile verschieben, R dreht; Leitungen nach Spannung gefärbt, Strompunkte laufen mit, Oszilloskop für die Auswahl.</summary>
-public sealed class CircuitCanvas : Control
+public sealed class CircuitCanvas : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Schaltplan-Zeichenfläche";
     readonly Circuit _c; readonly Func<SimState?> _state; readonly string? _problem;
     readonly CircuitViewState _s; readonly Action<string, Action<Circuit>> _commit; readonly Action<string?> _select;
     (int X, int Y) _grid; (double X, double Y) _mouse; (int X, int Y)? _press; Point? _panFrom; Circuit? _work; int _handle = -1; bool _moved;

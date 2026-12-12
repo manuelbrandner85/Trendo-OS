@@ -5,8 +5,10 @@ using Avalonia.Media;
 namespace Trendo.App;
 
 /// <summary>N11: Funktionsgraph mit Achsen, Gitter und mehreren Kurven (Lücken bei NaN).</summary>
-public sealed class GraphView : Control
+public sealed class GraphView : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Diagramm";
     public static readonly string[] Palette = ["#2F86F6", "#E5484D", "#30A46C", "#F76B15", "#8E4EC6"];
     public List<(string Label, List<(double X, double Y)> Points)> Series { get; } = [];
     public IBrush Background { get; set; } = Brushes.White;

@@ -27,7 +27,7 @@ public partial class MainWindow
 
     Control BgWorkspace(ProgramDocument d)
     {
-        var b = BgBuch(d); var root = new StackPanel { Name = "bg-work", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(BrettKey, "bg", Brettspiel.Ansichten, b.Ansicht, a => BgZeige(d, a)));
+        var b = BgBuch(d); var root = new StackPanel { Name = "bg-work", [WorkSurface.KindProperty] = "Spielplan in Millimetern, Kartenvorlage mit Tabelle, Testpartie, Simulation und Druckbogen (wie nanDECK)", Spacing = Raster.A12, Margin = new Thickness(4, 0, 10, 4) }; root.Children.Add(HausTabs(BrettKey, "bg", Brettspiel.Ansichten, b.Ansicht, a => BgZeige(d, a)));
         try { root.Children.Add(b.Ansicht switch { "karten" => BgKarten(d, b), "regeln" => BgRegeln(d, b), "chancen" => BgChancen(d, b), "partie" => BgPartie(d, b), "simulation" => BgSimulation(d, b), "druck" => BgDruck(d, b), "schachtel" => BgSchachtel(d, b), "teile" => BgTeile(d, b), _ => BgPlan(d, b) }); }
         catch (Exception e) when (e is InvalidOperationException or ArgumentException) { root.Children.Add(HausZeile(e.Message, K4Bad, "bg-fehler")); }
         BueroFileDrop(root, BrettKey, f => Path.GetExtension(f).ToLowerInvariant() is ".csv" or ".svg", "Kartentabellen (CSV) und Symbole (SVG)", (doc, files) => { foreach (var f in files) ProgramRun(BrettKey, () => BgEinlesen(doc, f)); }); return root;

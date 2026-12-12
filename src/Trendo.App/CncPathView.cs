@@ -8,8 +8,10 @@ namespace Trendo.App;
 
 /// <summary>T-0266: Werkzeugweg-Vorschau – von oben oder schräg (ziehen dreht, Mausrad zoomt). Gefahrene Wege leuchten, Eilgänge gestrichelt grau,
 /// der Fräser steht an der Simulationsstelle. Der Arbeitsraum der Maschine ist als Rahmen eingezeichnet.</summary>
-public sealed class CncPathView : Control
+public sealed class CncPathView : Control, IWorkSurface
 {
+    /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
+    public string WorkSurfaceKind => "Werkzeugbahn-Ansicht";
     public IReadOnlyList<CncSeg> Segs { get; set; } = [];
     public int Pos { get; set; } = -1; // -1 = alles gefahren
     public bool Iso { get; set; }
