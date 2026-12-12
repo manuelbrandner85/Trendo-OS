@@ -1,0 +1,15 @@
+Testlauf für "C:\Users\<user>\AppData\Local\Temp\trendo-auftrag-T-0826f\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:01:46.82]     T-0804: Lastspitze nur VOR der Messung vergrößert den Faktor nicht (kleinere der beiden Vergleichsarbeiten zählt)(parallel: False) [SKIP]
+  Übersprungen T-0804: Lastspitze nur VOR der Messung vergrößert den Faktor nicht (kleinere der beiden Vergleichsarbeiten zählt)(parallel: False) [1 ms]
+[xUnit.net 00:01:52.03]     T-0804: Lastspitze nur VOR der Messung vergrößert den Faktor nicht (kleinere der beiden Vergleichsarbeiten zählt)(parallel: True) [SKIP]
+  Übersprungen T-0804: Lastspitze nur VOR der Messung vergrößert den Faktor nicht (kleinere der beiden Vergleichsarbeiten zählt)(parallel: True) [1 ms]
+[xUnit.net 00:03:55.14]     T-0804: unbelastet ist der Lastfaktor über 10 Läufe immer ≤ 1,05 (einfädig und parallel)(parallel: True) [SKIP]
+  Übersprungen T-0804: unbelastet ist der Lastfaktor über 10 Läufe immer ≤ 1,05 (einfädig und parallel)(parallel: True) [1 ms]
+[xUnit.net 00:04:01.38]     T-0804: unbelastet ist der Lastfaktor über 10 Läufe immer ≤ 1,05 (einfädig und parallel)(parallel: False) [SKIP]
+  Übersprungen T-0804: unbelastet ist der Lastfaktor über 10 Läufe immer ≤ 1,05 (einfädig und parallel)(parallel: False) [1 ms]
+[xUnit.net 00:04:15.35]     T-0804: Fremdlast anderer Prozesse wird gemessen, eigene Threads nicht; Best misst bei gestörter Messung nach [SKIP]
+  Übersprungen T-0804: Fremdlast anderer Prozesse wird gemessen, eigene Threads nicht; Best misst bei gestörter Messung nach [1 ms]
+Ergebnisdatei: C:\Users\<user>\AppData\Local\Temp\claude\c33ac71a1508dd33\61f33b34-8214-4ef6-96fd-dfc769da634a\scratchpad\pk0826f\trx\klassen-last-kern.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:   323, übersprungen:     5, gesamt:   328, Dauer: 4 m 19 s - Trendo.Core.Tests.dll (net10.0)

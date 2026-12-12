@@ -63,16 +63,18 @@ public class TvCommandsTests
             for (var i = 0; i < 40_000; i++) sb.Append($"#EXTINF:-1 group-title=\"DE • NETFLIX FILME\",Film {i}\nhttps://tv.example/movie/u/p/{i}.mkv\n");
             for (var s = 0; s < 3_000; s++) for (var e = 1; e <= 20; e++) sb.Append($"#EXTINF:-1 group-title=\"TR • DISNEY PLUS DIZILER\",Serie {s} S01 E{e:00}\nhttps://tv.example/series/u/p/{s}-{e}.mkv\n");
             lib.StorePlaylist(src.Id, sb.ToString());
-            var sw = Stopwatch.StartNew();
-            Assert.Equal(20_000, lib.Channels().Count);
-            Assert.Equal(40_000, lib.Vod().Count);
-            Assert.Equal(3_000, lib.Series().Count);
-            Assert.Equal(20, lib.Episodes($"{src.Id}:s-serie 42").Count);
-            for (var i = 0; i < 50; i++) _ = lib.Favorites; // Zustand aus dem Zwischenspeicher
-            Assert.True(sw.Elapsed < TimeSpan.FromSeconds(20), $"zu langsam: {sw.Elapsed}");
-            sw.Restart();
-            _ = lib.Channels(); _ = lib.Series();
-            Assert.True(sw.Elapsed < TimeSpan.FromSeconds(2), $"zweites Lesen zu langsam: {sw.Elapsed}");
+            // T-0826f: gemessene Rechenzeit, Grenzen 20 s und 2 s wie bisher × Lastfaktor (Volltest: ganzer Test 3,1–3,6 s)
+            var erst = Lastmessung.Measure(() =>
+            {
+                Assert.Equal(20_000, lib.Channels().Count);
+                Assert.Equal(40_000, lib.Vod().Count);
+                Assert.Equal(3_000, lib.Series().Count);
+                Assert.Equal(20, lib.Episodes($"{src.Id}:s-serie 42").Count);
+                for (var i = 0; i < 50; i++) _ = lib.Favorites; // Zustand aus dem Zwischenspeicher
+            }, parallel: false);
+            Lastmessung.Below("erstes Lesen der großen Liste", erst, 20_000);
+            var zweit = Lastmessung.Measure(() => { _ = lib.Channels(); _ = lib.Series(); }, parallel: false);
+            Lastmessung.Below("zweites Lesen aus dem Zwischenspeicher", zweit, 2_000);
             lib.ToggleFavorite($"{src.Id}:1");
             Assert.Contains($"{src.Id}:1", lib.Favorites); // Zwischenspeicher sieht Änderungen sofort
         }

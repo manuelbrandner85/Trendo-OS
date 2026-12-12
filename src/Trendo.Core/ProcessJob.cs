@@ -78,6 +78,19 @@ public sealed class ProcessJob : IDisposable
         return QueryInformationJobObject(_handle, JobObjectBasicAccountingInformation, ref info, Marshal.SizeOf<JOBOBJECT_BASIC_ACCOUNTING_INFORMATION>(), out _) ? (int)info.ActiveProcesses : 0;
     }
 
+    /// <summary>T-0826f: Rechenzeit aller Prozesse, die je im Job waren (Benutzer- plus Kernelzeit, auch schon beendete Unterprozesse).
+    /// Damit sieht ein Aufrufer, ob ein Programm samt seinen Hilfsprozessen noch arbeitet. Auf anderen Systemen immer 0.</summary>
+    public TimeSpan CpuTime
+    {
+        get
+        {
+            if (_handle == 0) return TimeSpan.Zero;
+            var info = new JOBOBJECT_BASIC_ACCOUNTING_INFORMATION();
+            return QueryInformationJobObject(_handle, JobObjectBasicAccountingInformation, ref info, Marshal.SizeOf<JOBOBJECT_BASIC_ACCOUNTING_INFORMATION>(), out _)
+                ? TimeSpan.FromTicks(info.TotalUserTime + info.TotalKernelTime) : TimeSpan.Zero;
+        }
+    }
+
     public void Dispose() { if (_handle != 0) { CloseHandle(_handle); _handle = 0; } }
 
     const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000;

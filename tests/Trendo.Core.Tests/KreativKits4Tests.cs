@@ -403,9 +403,11 @@ public class KreativKits4Tests
         for (var i = 0; i < 40_000; i++) sb.Append("@article{k").Append(i).Append(", title = {offen\n");
         sb.Append("\n@book{gut, title = {Ein gutes Buch}, author = {Muster, Erika}, year = {2024}}\n");
         Assert.True(sb.Length < CiteKit.MaxBibChars);
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-        var (src, warn) = CiteKit.ParseBibTex(sb.ToString());
-        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(10), $"Import dauerte {sw.Elapsed.TotalSeconds:0.0} s");
+        // T-0826f: gemessene Rechenzeit, Grenze 10 s wie bisher × Lastfaktor
+        var text = sb.ToString(); (List<CiteKit.Source> src, List<string> warn) r = ([], []);
+        var m = Lastmessung.Measure(() => r = CiteKit.ParseBibTex(text), parallel: false);
+        Lastmessung.Below("BibTeX mit 40 000 offenen Klammern", m, 10_000);
+        var (src, warn) = r;
         Assert.Contains(src, s => s.Title == "Ein gutes Buch");
         Assert.NotEmpty(warn);
         var langerKommentar = "@comment{" + new string('a', CiteKit.MaxBibSpan + 10) + "\n@misc{x, title = {Nach dem Kommentar}}";

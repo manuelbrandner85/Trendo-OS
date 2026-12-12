@@ -1,0 +1,6 @@
+T-0826f: eigene verwaiste $I-Vermerke aus Proben und Serie (vor der Produktkorrektur), vor dem Löschen Originalpfad gelesen
+$I0O8HLW.txt Original: C:\Users\<user>\AppData\Local\Temp\trendo-t0826f-pk3-9644f5\w10\baum.txt | $R fehlt | entfernt
+$IEY1OMN.txt Original: C:\Users\<user>\AppData\Local\Temp\trendo-t0826f-pk3-9644f5\w251\baum.txt | $R fehlt | entfernt
+$IGUEY1Y.txt Original: C:\Users\<user>\AppData\Local\Temp\trendo-t0826f-pk-b2b2c4\probe-12.txt | $R fehlt | entfernt
+$I2PRO43.txt Original: C:\Users\<user>\AppData\Local\Temp\trendo-testlauf-38596-6b1cf17a\trendo-t0806-413915c7\trendo-t0806-baum.txt | $R fehlt | entfernt
+Nicht angefasst: $IAYAXTB.txt (+ $R) aus Volltest 6 (Beleg), alle fremden Einträge.

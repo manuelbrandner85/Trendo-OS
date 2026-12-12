@@ -1,0 +1,3 @@
+kern: Bestanden!   : Fehler:     0, erfolgreich:   328, übersprungen:     0, gesamt:   328, Dauer: 2 m 8 s - Trendo.Core.Tests.dll (net10.0)
+app:    Trendo.App.Tests  Total: 21, Errors: 0, Failed: 0, Skipped: 3, Not Run: 0, Time: 35,052s
+KLASSEN-FERTIG einzeln

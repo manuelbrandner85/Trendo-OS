@@ -132,7 +132,11 @@ public class T0806CodeTreeOpsTests
             Assert.NotNull(t); Assert.True(File.Exists(t), "Im Papierkorb nicht gefunden: " + t); Assert.StartsWith("$R", Path.GetFileName(t));
             Assert.Equal("Inhalt bleibt", File.ReadAllText(t!));
             // eigene Testdatei wieder aus dem Papierkorb entfernen
-            File.Delete(t!); var info = Path.Combine(Path.GetDirectoryName(t)!, "$I" + Path.GetFileName(t)[2..]); if (File.Exists(info)) File.Delete(info);
+            // T-0826f: Den frischen Vermerk $I hält ein anderer Prozess unter Last kurz offen – Aufräumen fasst bis zu 5 s nach (Volllast-Lauf: „wird verwendet“)
+            var info = Path.Combine(Path.GetDirectoryName(t)!, "$I" + Path.GetFileName(t)[2..]);
+            foreach (var x in new[] { t!, info })
+                for (var sw = System.Diagnostics.Stopwatch.StartNew(); ; Thread.Sleep(50))
+                    try { if (File.Exists(x)) File.Delete(x); break; } catch (IOException) when (sw.ElapsedMilliseconds < 5000) { }
         }
         finally { Directory.Delete(root, true); }
     }

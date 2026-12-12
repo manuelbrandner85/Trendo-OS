@@ -134,16 +134,16 @@ public class T0787_GegenpruefungNeu
         var sb = new StringBuilder(21_000_000);
         sb.Append("<html><head>");
         while (sb.Length < 10_000_000) sb.Append("<script type=\"application/ld+json\">{\"a\":");
-        var sw = Stopwatch.StartNew();
-        var (got, notes) = RezeptKit.Import(sb.ToString());
-        Assert.Empty(got); Assert.Contains(notes, n => n.Contains("nicht geschlossen"));
         // gültiges JSON-LD, aber Name und Schritte aus 5 MB „<“
         var flut = new string('<', 5_000_000);
         var json = new JsonObject { ["@context"] = "https://schema.org", ["@type"] = "Recipe", ["name"] = flut, ["recipeIngredient"] = new JsonArray("1 Ei", flut), ["recipeInstructions"] = flut }.ToJsonString();
-        var (g2, _) = RezeptKit.Import(json);
-        sw.Stop();
-        Assert.Single(g2);
-        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(20), $"brauchte {sw.Elapsed.TotalSeconds:0.0} s");
+        var html = sb.ToString();
+        // T-0826f: gemessen wird wie bisher nur das Einlesen beider Seiten; Grenze 20 s wie bisher × Lastfaktor
+        (List<Rezept> got, List<string> notes, int g2) r = ([], [], 0);
+        var m = Lastmessung.Measure(() => { var (a, n) = RezeptKit.Import(html); var (b, _) = RezeptKit.Import(json); r = (a, n, b.Count); }, parallel: false);
+        Assert.Empty(r.got); Assert.Contains(r.notes, n => n.Contains("nicht geschlossen"));
+        Assert.Equal(1, r.g2);
+        Lastmessung.Below("20-MB-Rezeptseite und 5-MB-„<“-Flut", m, 20_000);
     }
 
     [Fact(DisplayName = "T-0787 G4/G7: Hinweis bei Mehrdeutigem und Unlesbarem (Tausenderpunkt, „1e5“, Menge außerhalb der Grenze); AusText meldet unlesbare Portionen")]

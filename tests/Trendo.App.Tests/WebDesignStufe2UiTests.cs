@@ -4,6 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Trendo.App;
 using Trendo.Core;
+using Trendo.Core.Tests;
 using Xunit;
 
 namespace Trendo.App.Tests;
@@ -215,8 +216,9 @@ public class WebDesignStufe2_Browser
         try
         {
             var module = new Uri(Path.Combine(Repo(), "tools", "webdesign-editor", "src", "ansichten.js")).AbsoluteUri;
-            var r = Cli.Run(node, ["--input-type=module", "-e", $"import {{ anpassungenCss }} from '{module}'; import {{ readFileSync }} from 'node:fs'; const d = JSON.parse(readFileSync(process.argv[1], 'utf8')); process.stdout.write(anpassungenCss(d, 'media') + '\\u0001' + anpassungenCss(d, 'container'));", file], timeoutMs: 30_000);
-            Assert.True(r.Ok, r.Err);
+            // T-0826f: statt fester Zeitgrenze – Abbruch nur, wenn das Programm 90 s lang weder rechnet noch ausgibt, Obergrenze 10 min
+            var r = EchtLauf.Run(node, ["--input-type=module", "-e", $"import {{ anpassungenCss }} from '{module}'; import {{ readFileSync }} from 'node:fs'; const d = JSON.parse(readFileSync(process.argv[1], 'utf8')); process.stdout.write(anpassungenCss(d, 'media') + '\\u0001' + anpassungenCss(d, 'container'));", file]);
+            Assert.True(r.Ok, r.Text);
             var doc = JsonNode.Parse(extra.Json!)!.AsObject();
             Assert.Equal(WebDesignViews.Css(doc) + "\u0001" + WebDesignViews.Css(doc, container: true), r.Out);
             Assert.Contains("@media (max-width: 360px)", r.Out);
@@ -247,8 +249,9 @@ public class WebDesignStufe2_Browser
             Assert.True(File.Exists(Path.Combine(outDir!, "bilder", "a.png"))); Assert.True(File.Exists(Path.Combine(outDir!, "bilder", "held.png")));
             Assert.Contains("lucide-react", File.ReadAllText(Path.Combine(outDir!, "assets", "LIZENZEN.txt"))); // Lizenzhinweis reist mit
             var page = Path.Combine(d, "seite.json"); File.WriteAllText(page, WebDesignStates.Read(d));
-            var run = Cli.Run(node, [Path.Combine(Repo(), "tools", "webdesign-editor", "pruefe-teil2.mjs"), chrome, editor, page, outDir!, axe], timeoutMs: 180_000);
-            Assert.True(run.Ok, run.Out + run.Err);
+            // T-0826f: statt fester Zeitgrenze – Abbruch nur, wenn das Programm 90 s lang weder rechnet noch ausgibt, Obergrenze 10 min
+            var run = EchtLauf.Run(node, [Path.Combine(Repo(), "tools", "webdesign-editor", "pruefe-teil2.mjs"), chrome, editor, page, outDir!, axe]);
+            Assert.True(run.Ok, run.Text);
             Assert.Contains("\"problems\":[]", run.Out);
         }
         finally { try { Directory.Delete(d, true); } catch (IOException) { } }
@@ -286,8 +289,9 @@ public class WebDesignStufe2_Browser
         var points = """[{"eigenschaft":"y","zeit":0.5,"wert":-10},{"eigenschaft":"y","zeit":2,"wert":30},{"eigenschaft":"deckkraft","zeit":1,"wert":0.4},{"eigenschaft":"y","zeit":1,"wert":0}]""";
         var times = new[] { 0.0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3 };
         var module = new Uri(Path.Combine(Repo(), "tools", "webdesign-editor", "src", "bewegung.js")).AbsoluteUri;
-        var r = Cli.Run(node, ["--input-type=module", "-e", $"import {{ wertZurZeit }} from '{module}'; const p = {points}; const out = []; for (const e of ['x','y','skalierung','drehung','deckkraft']) for (const t of [{string.Join(",", times.Select(t => t.ToString(System.Globalization.CultureInfo.InvariantCulture)))}]) out.push(wertZurZeit(p, e, t)); process.stdout.write(JSON.stringify(out));"], timeoutMs: 30_000);
-        Assert.True(r.Ok, r.Err);
+        // T-0826f: statt fester Zeitgrenze – Abbruch nur, wenn das Programm 90 s lang weder rechnet noch ausgibt, Obergrenze 10 min
+        var r = EchtLauf.Run(node, ["--input-type=module", "-e", $"import {{ wertZurZeit }} from '{module}'; const p = {points}; const out = []; for (const e of ['x','y','skalierung','drehung','deckkraft']) for (const t of [{string.Join(",", times.Select(t => t.ToString(System.Globalization.CultureInfo.InvariantCulture)))}]) out.push(wertZurZeit(p, e, t)); process.stdout.write(JSON.stringify(out));"]);
+        Assert.True(r.Ok, r.Text);
         var js = JsonNode.Parse(r.Out)!.AsArray().Select(x => x!.GetValue<double>()).ToList();
         var arr = JsonNode.Parse(points)!.AsArray();
         var cs = new[] { "x", "y", "skalierung", "drehung", "deckkraft" }.SelectMany(e => times.Select(t => WebDesignMotion.ValueAt(arr, e, t))).ToList();
@@ -307,8 +311,9 @@ public class WebDesignStufe2_Browser
             Assert.Null(WebDesignStates.Write(d, r.Json!)); // wie in der App: Gestaltungswerte gehen ins Projekt
             var (outDir, err) = WebDesign.Export(d, editor); Assert.Null(err);
             var page = Path.Combine(d, "seite.json"); File.WriteAllText(page, WebDesignStates.Read(d));
-            var run = Cli.Run(node, [Path.Combine(Repo(), "tools", "webdesign-editor", "pruefe-gestaltung.mjs"), chrome, editor, page, outDir!], timeoutMs: 120_000);
-            Assert.True(run.Ok, run.Out + run.Err);
+            // T-0826f: statt fester Zeitgrenze – Abbruch nur, wenn das Programm 90 s lang weder rechnet noch ausgibt, Obergrenze 10 min
+            var run = EchtLauf.Run(node, [Path.Combine(Repo(), "tools", "webdesign-editor", "pruefe-gestaltung.mjs"), chrome, editor, page, outDir!]);
+            Assert.True(run.Ok, run.Text);
             Assert.Contains("\"problems\":[]", run.Out);
         }
         finally { try { Directory.Delete(d, true); } catch (IOException) { } }

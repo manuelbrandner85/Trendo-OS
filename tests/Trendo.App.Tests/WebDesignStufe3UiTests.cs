@@ -4,6 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Trendo.App;
 using Trendo.Core;
+using Trendo.Core.Tests;
 using Xunit;
 
 namespace Trendo.App.Tests;
@@ -135,8 +136,9 @@ public class WebDesignStufe3_Browser
             Assert.DoesNotContain("<div id=\"root\"></div>", File.ReadAllText(Path.Combine(outDir, "en", "rezepte", "brot.html")));
             Assert.DoesNotContain("Inhalt steht nicht im HTML", w.WebDesignNote);
             Assert.DoesNotContain("fehlt", w.WebDesignNote);
-            var run = Cli.Run(node, [Path.Combine(Repo(), "tools", "webdesign-editor", "pruefe-stufe3.mjs"), chrome, outDir, AxeFile() ?? ""], timeoutMs: 180_000);
-            Assert.True(run.Ok, run.Out + run.Err);
+            // T-0826f: statt fester 180 s – Abbruch nur, wenn Node und Chrome 90 s lang nichts mehr tun, Obergrenze 10 min (ruhig etwa 7 s)
+            var run = EchtLauf.Run(node, [Path.Combine(Repo(), "tools", "webdesign-editor", "pruefe-stufe3.mjs"), chrome, outDir, AxeFile() ?? ""]);
+            Assert.True(run.Ok, run.Text);
         }
         finally { MainWindow.WebDesignEditorDirOverride = null; }
     }

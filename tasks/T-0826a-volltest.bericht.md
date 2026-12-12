@@ -238,3 +238,104 @@ Weitere Programmkopien gibt es nicht. Alle LibreOffice-Echttests (T0776, T0780, 
 Die eigenen soffice-Prozesse der Serien endeten alle von selbst. Ein versehentlich mit falschem Argument gestarteter eigener Versuch (soffice.exe PID 44548 mit soffice.bin 30048 und Kindprozess 34244) hing. Ich habe ihn über die selbst geprüfte Kommandozeile (eigenes Profil in der Auftragskopie) per `taskkill /T` auf genau diese PID beendet. Danach lief kein soffice mehr, und in `program\opencl` lag nur `cl-test.ods`. Fremde Office-Prozesse liefen nicht und wurden nicht angefasst.
 
 **Offen:** Kein neuer Volltest. Sieben weitere Testklassen (`SheetChartPdfTests`, `SheetExtrasTests`, `SheetFilesTests`, `SheetFunctionTests`, `SlideTests`, `T0701TabellePraesentationTests`, `TextProTests`) starten LibreOffice weiterhin direkt aus dem Original. Sie verändern damit `program\opencl` und `share\uno_packages\cache` im Werkzeugordner, wie T-0776 es schon beschrieben hat. Das Rennen ist jetzt in der Kopie abgefangen. Die Ursache im Original bleibt aber, bis diese Klassen ebenfalls die Kopie nutzen. Das wäre ein eigener Umbau.
+
+## Nachtrag T-0826f: drei Fehler aus dem sechsten Volltest, Durchsicht fester Zeitgrenzen
+
+**Volltest 6 auf 58ca45391:** 9116 grün, 3 rot, 144 übersprungen. Alle drei waren in den Volltests 1 bis 5 grün. Laufordner nur gelesen.
+
+### Ergebnis je Test
+
+| # | Test | Ursache (belegt) | Einordnung | Änderung |
+|---|---|---|---|---|
+| 1 | gruppe-5 `WebDesignStufe3_Browser.Real_browser_stufe3` („W3, W2, Z5, W4 in echtem Chrome …“) | Lief 3:14 min und endete mit „Zeitüberschreitung“: `Cli.Run(node, …, timeoutMs: 180_000)` hat eine feste Frist von 180 s. Ohne Last dauert der Test 7–10 s (Volltest 5: 7,2 s). In meiner Lastserie brauchte er 106–219 s, zweimal über 180 s (219 s und 188 s). Das Programm arbeitete also noch und hing nicht. | Testgrenze | Neuer Helfer `EchtLauf`, beschrieben unter „Neue Bausteine“. Abgebrochen wird erst nach 90 s ohne jede Arbeit (weder Rechenzeit noch Ausgabe) oder an der Obergrenze von 10 min. `pruefe-stufe3.mjs` schreibt Fortschrittszeilen nach stderr, damit ein Abbruch zeigt, wo es hing. Schließt Chrome die Verbindung, enden alle offenen Anfragen sofort mit Meldung. Vorher wartete das Skript in diesem Fall ewig. Die Prüfungen selbst sind unverändert. |
+| 2 | kern `T0809CodeTreeZiehen.Echter_Papierkorb_zurueckholen` (T-0809 Punkt 3) | **Fehler im Produkt.** Windows hatte die ersetzte Datei in den Papierkorb gelegt. Im Papierkorb der Person liegt `$IAYAXTB.txt` mit `$R`, gelöscht um 07:21:05,799 (Teststart 07:21:05,528), Originalpfad `…\trendo-t0809-echt-8eb8e1a1\src\trendo-t0809-baum.txt`. `FileBrowser.FindInWindowsRecycleBin` las den Papierkorb aber nur ein einziges Mal und lieferte null. Für Trendo galt die Datei damit als „endgültig gelöscht“, und Rückgängig wäre verloren gewesen. Die Ursache: Ein anderer Prozess (Shell, Suche oder Virenschutz) hält einen frisch angelegten `$I`-Vermerk unter Last kurz offen. Belegt durch zwei Beobachtungen. Erstens scheiterte meine Probe beim Löschen eines frischen `$I` mit „wird von einem anderen Prozess verwendet“. Zweitens scheiterte in Lauf 10 meiner Lastserie T-0806 N2 beim Aufräumen mit `IOException` auf `$I2PRO43.txt`. Der Test sah also nicht zu früh nach: Das Element lag schon im Papierkorb, wurde aber nicht gefunden. | Produkt | `FindInWindowsRecycleBin`: Ist das Element am alten Platz weg und noch nicht gefunden, sieht Trendo bis zu 3 s lang alle 50 ms erneut nach. Liegt es noch am alten Platz, wurde nichts gelöscht, und das Ergebnis ist sofort null. Im Normalfall trifft schon die erste Suche, es gibt also keine Wartezeit. Die volle Wartezeit fällt nur an, wenn Windows trotz bestandener Vorprüfung (`TrashProblem`) endgültig gelöscht hat. Laufwerke ohne Papierkorb, „sofort löschen“ und zu große Elemente lehnt die Vorprüfung schon vor dem Löschen ab. `Restore`: Das Löschen des `$I`-Vermerks nach dem Zurücklegen versucht es jetzt 2 s lang erneut. Vorher blieb dabei ein verwaister Eintrag im Papierkorb liegen. Das Zurücklegen selbst war schon geschehen. |
+| 3 | kern `T0823kMcuTests.Erkennung_bleibt_schnell_und_stuerzt_nie_ab` | 32,6 s gegen die feste Grenze 30 s (Volltest 5: 23,95 s). Ohne Last braucht derselbe Teil 2,4–2,5 s, unter meiner Volllast 5,0–6,0 s (Lastfaktor 1,42–1,54). Der Volltest belastet also mehr als zehnfach. Gemessen wird reine Rechenzeit. | Testgrenze | Die 20 Grenzfälle mit je 400 000 Zeichen laufen über `Lastmessung.Measure` und `Lastmessung.Below` mit derselben Grenze von 30 s × Lastfaktor (höchstens × 4). Die 20 000 Zufallseingaben danach sind unverändert. Eine eigene Messung je Grenzfall bei 100 000, 200 000 und 400 000 Zeichen (`T-0826f-mcu-wachstum.txt`) zeigt lineares Wachstum, also keinen versteckten Produktfehler. Der teuerste Fall ist `netze[]={{` mit 746 ms bei 400 000 Zeichen. |
+
+### Zusätzlich gefunden: axe-Prüfung im Teil2-Test lief mitten in das Einblenden der Seite
+
+Der Teil2-Test („W5, Z1, W4, Z2 in echtem Chrome“, `pruefe-teil2.mjs`) läuft auf dem Volltest-PC nicht, weil axe-core dort fehlt. Um meine Änderung an diesem Test zu belegen, habe ich axe-core vorübergehend eingerichtet. Ohne Last war er grün, unter Volllast **4 von 5 rot**: „Editor-Vorschau: axe ohne schweren Befund – nav: color-contrast:5“.
+
+| Schritt | Beleg (`T-0826f-diag-axe-nav.txt`) |
+|---|---|
+| Befund | Die erste axe-Prüfung der Navigation findet Text `#a6a6a7` auf `#f8f8f8` (Kontrast 2,29) und den Knopf `#ffffff` auf `#cba7ac`. Die Endfarben sind `#1d1d1f` und `#7a1f2b`. Die ganze Navigation ist also teilweise durchsichtig. Eine zweite axe-Prüfung kurz danach findet nichts. |
+| Ursache | Beim Befund hat `MAIN.t-page` die Deckkraft 0,67, und auf ihr läuft eine Einblend-Animation (Web Animations API). Die Seite blendet nach dem Laden ein, axe lief etwa 1,4 s nach dem Laden. Die Wartestelle davor fragte nur `element.getAnimations()` ab, also die Bewegungen der Navigation selbst, nicht die eines Vorfahren. Außerdem gab sie nach 4 s auf. Es scrollte nichts, das DOM blieb unverändert, und die Schrift war geladen. |
+| Einordnung | Das Testskript prüfte zu früh. Am Produkt ändert sich nichts: Im Ruhezustand ist der Kontrast in Ordnung, das zeigen die zweite Prüfung und alle Einzelläufe. |
+| Änderung | `pruefe-teil2.mjs`: axe läuft erst, wenn keine endliche Bewegung mehr läuft: am Baustein, in ihm oder an einem Vorfahren (`document.getAnimations()`, nur Ziele, die den Baustein enthalten oder in ihm liegen). Endlose Bewegungen zählen nicht. Gewartet wird bis zu 20 s in Schritten statt 4 s. Die axe-Prüfung selbst ist unverändert. `pruefe-stufe3.mjs` bekommt dieselbe Ruhe-Bedingung vor seiner axe-Prüfung der Sammlung, denn auch dort läuft axe kurz nach dem Laden. |
+| Nachweis | Teil2 unter Volllast: vorher 1 von 5 grün, nachher **5 von 5 grün** (56,7–125,3 s). Einzeln 5 von 5 grün (11,9–12,5 s). Stufe 3 mit axe: unter Volllast 3 von 3 grün (120,0–151,6 s), einzeln 5 von 5 grün (8,5–8,7 s). Danach habe ich den axe-Ordner `%TEMP%\trendo-axe` wieder gelöscht. |
+
+### Neue Bausteine
+
+| Datei | Inhalt |
+|---|---|
+| `src/Trendo.Core/ProcessJob.cs` | Neue Eigenschaft `CpuTime`: die Rechenzeit aller Prozesse im Job (Benutzer- und Kernelzeit, `JobObjectBasicAccountingInformation`), auch die der Kindprozesse wie der Chrome-Hilfsprozesse. Sonst unverändert. |
+| `tests/Trendo.Core.Tests/EchtLauf.cs` (neu, auch in App.Tests eingebunden) | `EchtLauf.Run(exe, args, cwd, idle = 90 s, max = 10 min)` startet das Programm in einem eigenen `ProcessJob` und liest stdout und stderr mit. Einmal je Sekunde gilt als Arbeit: die Rechenzeit des Jobs ist um mindestens 50 ms gestiegen, oder es kam neue Ausgabe. Abgebrochen wird nur, wenn 90 s lang keine Arbeit kam („… das Programm hängt“), oder an der Obergrenze („… obwohl das Programm noch arbeitete“). Am Ende werden immer alle Prozesse des Jobs beendet. `Text` nennt Exitcode, Dauer, Rechenzeit, Abbruchgrund und die Ausgabe. |
+| `tests/Trendo.Core.Tests/Lastmessung.cs` | Neue Überladung `Below(name, messung, grenze)` ohne Protokoll, für Klassen ohne `ITestOutputHelper`. Messwert, Faktor und Grenze stehen dann in der Fehlermeldung. |
+
+### Neue Tests
+
+| Test | Aussage | Auf 58ca45391 |
+|---|---|---|
+| `T0826f_Papierkorb.Found_although_info_file_is_held` | Ein zweiter Faden öffnet den frischen `$I`-Vermerk der Testdatei exklusiv und hält ihn 800 ms, wie es der fremde Prozess unter Last tut. Die Testdatei trägt eine eigene Endung, nur ihr Vermerk ist betroffen. Danach muss `Trash` die Lage im Papierkorb finden (`$R…`). Der Inhalt muss stimmen, `Restore` muss zurücklegen, und der `$I` muss danach weg sein. Fremde Einträge werden nie angefasst. Der Test räumt nur Einträge mit der eigenen Endung weg. | **5 von 5 rot** mit „Assert.NotNull() Failure: Value is null“, wie im Volltest. Danach blieb kein Eintrag zurück. |
+| `T0826f_EchtLauf.Idle_process_is_stopped` | Ein Programm, das nichts mehr tut, wird nach der Ruhezeit beendet: rot, mit „keine Arbeit“. | neu |
+| `T0826f_EchtLauf.Working_process_is_not_stopped` | Ein Programm, das länger rechnet als die Ruhezeit, läuft bis zum Ende und gilt als erfolgreich. Seine Arbeit ist als Rechenzeit sichtbar. | neu |
+| `T0826f_EchtLauf.Max_limit_applies` | Ein Programm in einer Endlosschleife beendet die Obergrenze: rot, mit „Obergrenze“. | neu |
+| `T0826f_EchtLauf.Children_are_cleaned_up` | Ein Kindprozess, den das Programm zurücklässt (wie Chrome-Hilfsprozesse), läuft danach nicht mehr. | neu |
+
+### Durchsicht: feste Zeitgrenzen (21 Stellen umgestellt, die wahrscheinlichsten zuerst)
+
+Ausgewählt nach Abstand zur Grenze im Volltest 5 und 6 (Dauern aus `kern.trx` und `testzeiten-app.tsv`). Die Grenzwerte sind überall unverändert. Nur fällt jetzt die Last heraus (Kern) bzw. zählt die Arbeit statt der Uhr (Chrome und Node).
+
+| # | Stelle | Vorher | Jetzt | Warum diese |
+|---|---|---|---|---|
+| 1 | `T0823kMcuTests.Erkennung_bleibt_schnell…` | < 30 s Wanduhr | `Lastmessung`, 30 s × Faktor | Volltest-Fehler 3 |
+| 2 | `T0824iResteTests.Listen_grenzen` (MCU, lange Listen) | < 60 s Wanduhr | `Lastmessung`, 60 s × Faktor | **Volltest 6: 58,0 s gegen 60 s**, der nächste Kandidat (ohne Last etwa 3 s) |
+| 3 | `ImportTempoTests.Ooxml_unterminated_tags` | < 60 s | `Lastmessung`, 60 s × Faktor | ohne Last 10,1 s |
+| 4 | `ImportTempoTests.Glb_node_graph_limit` | < 30 s | `Lastmessung`, 30 s × Faktor | 4,9–6,7 s |
+| 5 | `T0787_GegenpruefungNeu.Import_20mb_boesartig` | < 20 s | `Lastmessung`, 20 s × Faktor | 3,8–4,4 s. Gemessen werden wie bisher die beiden `RezeptKit.Import`-Aufrufe. Neu liegt der Bau der Testeingabe (5-MB-JSON) außerhalb der Messung, weil er kein Produktcode ist. Die Prüfungen sind dieselben. |
+| 6, 7 | `TvCommandsTests.Big_playlist` (erstes Lesen, zweites Lesen aus dem Zwischenspeicher) | < 20 s und < 2 s | je `Lastmessung` mit 20 s bzw. 2 s × Faktor | ganzer Test 3,1–3,6 s, das zweite Lesen ist knapp |
+| 8 | `BambuVerbindenTests.Dreimf_bauteil_bombe` | < 10 s | `Lastmessung`, 10 s × Faktor | 2,6–5,4 s |
+| 9 | `KreativKits4Tests.BibTex_offene_Klammern_schnell` | < 10 s | `Lastmessung`, 10 s × Faktor | Rechenzeit |
+| 10 | `T0823b_Holz.Messung_grosser_plan` | < 8 s | `Lastmessung`, 8 s × Faktor | Rechenzeit |
+| 11 | `T0825cDokuTests.Riesig` | < 20 s | `Lastmessung`, 20 s × Faktor | Rechenzeit |
+| 12 | `WebDesignStufe3_Browser` (`pruefe-stufe3.mjs`) | 180 s fest | `EchtLauf` | Volltest-Fehler 1 |
+| 13 | `WebDesignStufe3Qa_Browser` (`pruefe-daten.mjs`) | 180 s | `EchtLauf` | gleiche Bauart (Chrome) |
+| 14 | `WebDesignStufe3Teil2_Browser` (`pruefe-skizze.mjs`) | 120 s | `EchtLauf` | Chrome |
+| 15 | `WebDesignStufe2_Browser` (`pruefe-teil2.mjs`) | 180 s | `EchtLauf`, dazu die Ruhe-Bedingung vor axe | Chrome, axe-core |
+| 16 | `WebDesignStufe2_Browser` (`pruefe-gestaltung.mjs`) | 120 s | `EchtLauf` | Chrome |
+| 17, 18 | `WebDesignStufe2_Browser` (zwei `node -e`-Aufrufe: `anpassungenCss`, `wertZurZeit`) | je 30 s | `EchtLauf` | Node-Start unter Last |
+| 19 | `WebDesignKi_Browser` (`pruefe-auswahl.mjs`) | 90 s | `EchtLauf` | Chrome |
+| 20 | `WebDesignZ3` (`pruefe-kern.mjs`) | 60 s | `EchtLauf` | Node |
+| 21 | `WebDesignZ3` (`pruefe-3d.mjs`, Software-Grafik) | 240 s | `EchtLauf` | Chrome mit 3D-Inhalt |
+
+Dazu ein Aufräumfehler aus meiner Lastserie: `T0806CodeTreeOpsTests` (N2) löscht Datei und `$I`-Vermerk beim Aufräumen jetzt 5 s lang mit erneutem Versuch. Das ist derselbe kurz gehaltene Vermerk wie bei Fehler 2. Die Prüfungen sind unverändert.
+
+**Bewusst nicht umgestellt:**
+
+- Grenzen, die einen Abbruch oder eine Frist messen und keine Rechenzeit: `ExtensionSandbox*`, `ProgramCrashTests`, `T0726Offen`, `T0755`, `T0782*`, `TempDirTests`, `T0826cProcessJob`, `AgentRunTests`, `BlenderLinkTests`, `PhoneTransferTests`, `T0681Cli`, `T0762`, `CncCamTempo.Cancel_quickly`, `T0798LernenRest.Zeitgrenze_greift`, `T0825kPruef`.
+- Rechenzeit-Grenzen mit großem Abstand im Volltest, wegen der Obergrenze von etwa 20 Stellen zurückgestellt: `ImportTempoTests` (6 weitere, 0,1–2,3 s gegen 30 s), `CncCamTempoTests` (1,2–1,5 s gegen 4/20 s), `DxfElementeT0760`, `DxfWohnungFraesenFix6`, `T0748GerberKiCad`, `T0772Verketten`, `T0781*`, `T0788Gegenpruefung`, `T0798LernenRest.K1` (< 50 ms), `T0803MatheRest`, `T0824aPixel`, `Sys02`, `ShopEditTests`, `Runde11`.
+- Node-Spielläufe im Kern (`GameCombat`, `GameInventory`, `GameMenus`, `Gameplay`, `GamePro`, `GameRules`, `GameSaves`, `GameVehicle`, je `Cli.Run` mit 30 s): 0,3–2,1 s im Volltest 6.
+- `WebDesignZ3` PC-Lauf mit Grafikkarte (300 s): läuft nur mit `TRENDO_PC_LAUF=1`.
+
+### Nachweise (`reports/T-0826a/T-0826f-*`)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Die drei Volltest-Tests, 5 Läufe einzeln (`T-0826f-serie-einzeln.txt`) | Kern: 5 von 5 grün (T0809, MCU, neuer Papierkorb-Test), MCU 2405–2545 ms. Chrome: 5 von 5 grün, je 8,3–8,5 s. |
+| Dieselben 5 Läufe unter Volllast (`T-0826f-serie-last.txt`) | Eigener Lastprozess `vollast.py` (16 Rechenprozesse), PID 16752 notiert und danach per `taskkill /T` beendet (17 Prozesse). Kern: 5 von 5 grün, MCU 4982–5955 ms bei Lastfaktor 1,42–1,54. Chrome: 5 von 5 grün mit 124,6 / 106,5 / **219,3** / 139,9 / 179,0 s. Lauf 3 wäre an der alten Frist von 180 s gescheitert. |
+| Chrome mit der endgültigen Skriptfassung (`T-0826f-chrome-*.txt`) | Zwischen den Serien habe ich die Frist von 120 s je CDP-Anfrage wieder entfernt, die ich vorübergehend eingebaut hatte (sie wäre selbst eine feste Grenze). Danach 5 Läufe einzeln, alle grün, je 8,3–10,0 s. 5 Läufe unter Volllast (PID 37768, danach beendet, 17 Prozesse), alle grün, mit 158,8 / **188,3** / 122,0 / 128,0 / 147,8 s. |
+| Mitgeänderte Klassen einzeln (`T-0826f-klassen-einzeln.txt`) | Kern: 328 erfolgreich, 0 Fehler, 0 übersprungen. App (sechs Browser-Klassen): 21, davon 0 Fehler und 3 übersprungen (zwei PC-Läufe ohne `TRENDO_PC_LAUF`, dazu der Teil2-Test ohne axe-core). |
+| Mitgeänderte Klassen unter Volllast (`T-0826f-klassen-last.txt`, PID 16752) | Kern: 323 erfolgreich, 0 Fehler, 5 übersprungen. Übersprungen haben sich die Selbsttests der Lastmessung (T-0804), die unter Fremdlast absichtlich überspringen; einzeln liefen sie grün. App: 21, 0 Fehler, 3 übersprungen wie einzeln, 388,7 s. |
+| Teil2-Test mit axe-core (`T-0826f-axe-*.trx`) | Der Test „W5, Z1, W4, Z2 in echtem Chrome“ (`pruefe-teil2.mjs`) lief auch im Volltest 6 nicht („NotExecuted“), weil axe-core in `%TEMP%\trendo-axe` fehlt. Damit meine Änderung dort trotzdem belegt ist, habe ich axe-core 4.14.0 vorübergehend genau dort eingerichtet, die sechs Klassen laufen lassen und den Ordner danach wieder gelöscht. Einzeln: 21, 0 Fehler, 2 übersprungen (nur die PC-Läufe). Unter Volllast mit der alten Teil2-Fassung: 1 Fehler (siehe „Zusätzlich gefunden“). Mit den endgültigen Skripten unter Volllast (PID 4048, danach beendet, 17 Prozesse): 21, 0 Fehler, 2 übersprungen, 368,1 s. Einzeln: 21, 0 Fehler, 2 übersprungen, 35,4 s. |
+| Kern-Wächter mit allen geänderten Kern-Klassen (`T-0826f-waechter-kern.trx`) | T0777KatalogBeleg, T0777Stille, NoFixedUser, RechteKern mit Fix1…14, T0796NurLokal, T0808PlattenWaechter, dazu T0809, T0754, T0806, T0810, Lastmessung, T0826c und alle umgestellten Klassen: 711 erfolgreich, 0 Fehler, 0 übersprungen. App-Browserklassen danach: 21, 0 Fehler. |
+| Release-Bau (`T-0826f-bau-release.log`) | `dotnet build Trendo.sln -c Release --no-incremental`: 0 Fehler, 291 Warnungen wie vorher. Der erste Bau zeigte 301. Die 10 neuen Warnungen aus meinen Änderungen (Plattformhinweis CA1416 in `FileBrowser` und im neuen Test, Null-Hinweise in zwei Tests) habe ich behoben. |
+| Altcode-Nachweis (`T-0826f-altcode-papierkorb-*.trx`) | Der neue Papierkorb-Test auf dem Produktstand 58ca45391: 5 von 5 rot. |
+
+**Papierkorb der Person:** Meine Proben und Serien hinterließen vor der Produktkorrektur vier verwaiste `$I`-Vermerke ohne `$R` (`$I0O8HLW.txt`, `$IEY1OMN.txt`, `$IGUEY1Y.txt`, `$I2PRO43.txt`). Bei jedem habe ich vor dem Löschen den Originalpfad gelesen: alle lagen in meinen eigenen Probeordnern bzw. im Testlauf meiner Serie. Nur diese vier habe ich gelöscht (`T-0826f-papierkorb-aufraeumen.txt`). Der Eintrag aus dem Volltest (`$IAYAXTB.txt` mit `$R`) bleibt als Beleg liegen und kann über den Windows-Papierkorb geleert werden. Fremde Einträge habe ich nicht angefasst. Pfade in Belegen enthalten statt der Benutzerkennung `<sid>`.
+
+**Offen:**
+
+- Kein neuer Volltest.
+- Die Volltest-Last ist stärker als meine künstliche Volllast. Der MCU-Teil wurde dort mehr als zehnmal langsamer, bei mir nur 1,5-mal. `Lastmessung` begrenzt den Faktor auf × 4. Fällt die Last im Volltest noch stärker aus, kann eine `Lastmessung`-Grenze weiterhin knapp werden. Das wäre dann eine Frage an `Lastmessung.MaxFaktor`, keine an den einzelnen Test.
+- `EchtLauf` erkennt Arbeit an Rechenzeit und Ausgabe. Ein Programm, das unter Last nur auf die Festplatte wartet und dabei 90 s lang weder rechnet noch ausgibt, würde als hängend gemeldet. Mit der Fortschrittsmeldung kann man das einordnen.
+- Die zurückgestellten Rechenzeit-Grenzen oben lassen sich mit demselben Muster umstellen, wenn sie in einem Volltest auffallen.
+- Auf dem Volltest-PC fehlt axe-core in `%TEMP%\trendo-axe`. Deshalb laufen dort der Teil2-Test und die axe-Teile von Stufe 3 nicht („NotExecuted“ im Volltest 6). Soll das mitgeprüft werden, muss axe-core 4.14.0 dort eingerichtet werden (`npm install axe-core@4.14.0 --prefix %TEMP%\trendo-axe`). Ich habe das nicht dauerhaft gemacht.

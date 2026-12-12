@@ -66,7 +66,8 @@ public class T0824iResteTests
     [Fact(DisplayName = "T-0824i Zugangsdaten: Lange und kaputte Listen bleiben schnell und brechen nicht ab")]
     public void Listen_grenzen()
     {
-        var u = Stopwatch.StartNew(); foreach (var x in new[] { "netze={", "netze[]={{", "struct a{", "struct netz{wlan x[]={{\"a\",", "netze.push_back({", "wlan={(\"a\"," }) McuGeheim.Saeubern(string.Concat(Enumerable.Repeat(x, 400_000 / x.Length))); Assert.True(u.Elapsed < TimeSpan.FromSeconds(60), $"{u.Elapsed}");
+        // T-0826f: gemessene Rechenzeit, Grenze 60 s wie bisher × Lastfaktor (Volltest 6: 58,0 s unter Last, ruhig etwa 3 s)
+        var u = Lastmessung.Measure(() => { foreach (var x in new[] { "netze={", "netze[]={{", "struct a{", "struct netz{wlan x[]={{\"a\",", "netze.push_back({", "wlan={(\"a\"," }) McuGeheim.Saeubern(string.Concat(Enumerable.Repeat(x, 400_000 / x.Length))); }, parallel: false); Lastmessung.Below("lange und kaputte Listen", u, 60_000);
         string[] w = ["struct ", "netze", "wlan ", "E ", "{", "}", "[", "]", "(", ")", "<", ">", "=", ",", ";", "\"a\"", "\"b", ":", ".", "ssid ", "typedef ", "push_back", "\n"]; var r = new Random(824);
         for (var i = 0; i < 20_000; i++) McuGeheim.Saeubern(string.Concat(Enumerable.Range(0, r.Next(1, 30)).Select(_ => w[r.Next(w.Length)])));
     }

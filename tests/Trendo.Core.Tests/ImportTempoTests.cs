@@ -1058,9 +1058,9 @@ public class ImportTempoTests
         {
             var f = Path.Combine(d, "a.xlsx");
             ZipTo(f, ("xl/worksheets/sheet1.xml", string.Concat(Enumerable.Repeat("<row ", 1_800_000))));
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            AssertBad(() => Trendo.Core.Sys.Ooxml.ReadXlsx(f));
-            Assert.True(sw.Elapsed < TimeSpan.FromSeconds(60), $"Dauer: {sw.Elapsed}");
+            // T-0826f: gemessene Rechenzeit, Grenze 60 s wie bisher × Lastfaktor (ruhig etwa 10 s)
+            var m = Lastmessung.Measure(() => AssertBad(() => Trendo.Core.Sys.Ooxml.ReadXlsx(f)), parallel: false);
+            Lastmessung.Below("1,8 Mio. offene Marken", m, 60_000);
         }
         finally { Directory.Delete(d, true); }
     }
@@ -1188,9 +1188,9 @@ public class ImportTempoTests
         {
             var nodes = string.Join(',', Enumerable.Range(1, 60).Select(i => "{\"children\":[" + i + "," + i + "]}"));
             var f = Glb(d, "{" + TriangleAccessors + ",\"nodes\":[" + nodes + ",{\"mesh\":0}],\"scenes\":[{\"nodes\":[0]}]}", OneTriangle());
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            Assert.Throws<InvalidOperationException>(() => Mesh3D.ReadMeshFile(f));
-            Assert.True(sw.Elapsed < TimeSpan.FromSeconds(30), $"Dauer: {sw.Elapsed}");
+            // T-0826f: gemessene Rechenzeit, Grenze 30 s wie bisher × Lastfaktor (ruhig 5–7 s im Volltest)
+            var m = Lastmessung.Measure(() => Assert.Throws<InvalidOperationException>(() => Mesh3D.ReadMeshFile(f)), parallel: false);
+            Lastmessung.Below("GLB-Knotengraph mit doppelten Kindern", m, 30_000);
         }
         finally { Directory.Delete(d, true); }
     }

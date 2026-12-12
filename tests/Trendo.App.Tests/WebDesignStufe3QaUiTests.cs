@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Trendo.App;
 using Trendo.Core;
+using Trendo.Core.Tests;
 using Xunit;
 
 namespace Trendo.App.Tests;
@@ -110,8 +111,9 @@ public class WebDesignStufe3Qa_Browser
             Assert.Null(WebDesign.Save(d, """{"root":{"props":{"title":"Gästebuch","description":"Schreib uns"}},"content":[{"type":"Anmeldung","props":{"id":"an","titel":"Anmelden"}},{"type":"Datenliste","props":{"id":"dl","titel":"Einträge","tabelle":"gaeste","felder":[{"name":"name","beschriftung":"Name","art":"text","pflicht":"ja"},{"name":"nachricht","beschriftung":"Nachricht","art":"langtext","pflicht":"ja"}],"knopf":"Speichern","nurAngemeldet":"ja","liste":"alle"}}],"zones":{}}"""));
             Assert.Null(WebDesignData.SetSupabase(d, "https://meinprojekt.supabase.co", Anon()));
             var r = Trendo.Core.WebDesignExport.ExportSite(d, Editor()); Assert.Null(r.Error);
-            var run = Cli.Run(node, [Path.Combine(WebDesignKi_Ui.Repo(), "tools", "webdesign-editor", "pruefe-daten.mjs"), chrome, r.Dir!], timeoutMs: 180_000);
-            Assert.True(run.Ok, run.Out + run.Err);
+            // T-0826f: statt fester Zeitgrenze – Abbruch nur, wenn das Programm 90 s lang weder rechnet noch ausgibt, Obergrenze 10 min
+            var run = EchtLauf.Run(node, [Path.Combine(WebDesignKi_Ui.Repo(), "tools", "webdesign-editor", "pruefe-daten.mjs"), chrome, r.Dir!]);
+            Assert.True(run.Ok, run.Text);
         }
         finally { Directory.Delete(d, true); }
     }

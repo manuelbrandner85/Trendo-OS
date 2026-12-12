@@ -1,0 +1,11 @@
+einzeln teil2 1:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 11,932s
+einzeln teil2 2:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 12,479s
+einzeln teil2 3:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 12,443s
+einzeln teil2 4:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 12,445s
+einzeln teil2 5:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 12,479s
+einzeln stufe3+axe 1:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 8,520s
+einzeln stufe3+axe 2:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 8,702s
+einzeln stufe3+axe 3:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 8,484s
+einzeln stufe3+axe 4:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 8,564s
+einzeln stufe3+axe 5:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 8,704s
+AXESERIE-FERTIG einzeln

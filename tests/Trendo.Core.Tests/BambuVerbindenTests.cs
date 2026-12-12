@@ -130,10 +130,11 @@ public class BambuVerbindenTests
         try
         {
             Assert.True(new FileInfo(f).Length < 10_000);
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            var e = Assert.Throws<InvalidOperationException>(() => PrintPrep.Read3mf(f));
-            Assert.Contains("zu oft", e.Message); Assert.Contains("100", e.Message);
-            Assert.True(sw.ElapsedMilliseconds < 10_000, $"dauerte {sw.ElapsedMilliseconds} ms");
+            // T-0826f: gemessene Rechenzeit, Grenze 10 s wie bisher × Lastfaktor (Volltest: 2,6–5,4 s)
+            InvalidOperationException? e = null;
+            var m = Lastmessung.Measure(() => e = Assert.Throws<InvalidOperationException>(() => PrintPrep.Read3mf(f)), parallel: false);
+            Assert.Contains("zu oft", e!.Message); Assert.Contains("100", e.Message);
+            Lastmessung.Below("3MF-Bauteil-Bombe", m, 10_000);
         }
         finally { File.Delete(f); }
     }

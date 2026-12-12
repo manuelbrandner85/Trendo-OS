@@ -1,0 +1,23 @@
+<TestRun id="f88ec856-07e6-4820-869e-5de9938ae798" name="&lt;user&gt;@&lt;pc&gt; 2026-12-12T07:50:45.8687310+00:00" runUser="&lt;user&gt;" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-12T07:50:45.8687310+00:00" queuing="2026-12-12T07:50:45.8687310+00:00" start="2026-12-12T07:50:45.8687310+00:00" finish="2026-12-12T08:50:53.9915914+01:00" />
+  <TestSettings name="default" id="6c4d5628-128d-4c3b-a1a4-ab366a4594ad" />
+  <Results>
+    <UnitTestResult testName="W3, W2, Z5, W4 in echtem Chrome: Inhalt vorgerendert im HTML, Export ohne Befund, Liste, Links je Sprache, Bilder im Unterordner, Übergang (übersprungen ohne Chrome/Node)" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="202bc51d-3c75-4c33-be85-3159e7e7ee57" executionId="202bc51d-3c75-4c33-be85-3159e7e7ee57" computerName="&lt;pc&gt;" duration="00:00:08.0875573" startTime="2026-12-12T07:50:45.8687310+00:00" endTime="2026-12-12T07:50:53.9661542+00:00" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="W3, W2, Z5, W4 in echtem Chrome: Inhalt vorgerendert im HTML, Export ohne Befund, Liste, Links je Sprache, Bilder im Unterordner, Übergang (übersprungen ohne Chrome/Node)" id="202bc51d-3c75-4c33-be85-3159e7e7ee57" storage="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826f\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll">
+      <Execution id="202bc51d-3c75-4c33-be85-3159e7e7ee57" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826f\tests\Trendo.App.Tests\bin\Release\net10.0\Trendo.App.Tests.dll" className="Trendo.App.Tests.WebDesignStufe3_Browser" name="Real_browser_stufe3" adapterTypeName="executor://f88ec856-07e6-4820-869e-5de9938ae798/xunit.v3/3.2.2" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="202bc51d-3c75-4c33-be85-3159e7e7ee57" executionId="202bc51d-3c75-4c33-be85-3159e7e7ee57" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="1" executed="1" passed="1" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+  </ResultSummary>
+</TestRun>

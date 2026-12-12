@@ -4,6 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Trendo.App;
 using Trendo.Core;
+using Trendo.Core.Tests;
 using Xunit;
 
 namespace Trendo.App.Tests;
@@ -397,8 +398,9 @@ public class WebDesignKi_Browser
         File.WriteAllText(file, plan.Json!);
         try
         {
-            var r = Cli.Run(node, [Path.Combine(Repo(), "tools", "webdesign-editor", "pruefe-auswahl.mjs"), chrome, Path.Combine(Repo(), "src", "Trendo.App", "Assets", "webdesign"), file], timeoutMs: 90_000);
-            Assert.True(r.Ok, r.Out + r.Err);
+            // T-0826f: statt fester Zeitgrenze – Abbruch nur, wenn das Programm 90 s lang weder rechnet noch ausgibt, Obergrenze 10 min
+            var r = EchtLauf.Run(node, [Path.Combine(Repo(), "tools", "webdesign-editor", "pruefe-auswahl.mjs"), chrome, Path.Combine(Repo(), "src", "Trendo.App", "Assets", "webdesign"), file]);
+            Assert.True(r.Ok, r.Text);
             Assert.Contains("\"problems\":[]", r.Out);
         }
         finally { File.Delete(file); }

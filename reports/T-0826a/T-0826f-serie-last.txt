@@ -1,0 +1,11 @@
+last kern 1: Bestanden!   : Fehler:     0, erfolgreich:     3, übersprungen:     0, gesamt:     3, Dauer: 5 s - Trendo.Core.Tests.dll (net10.0)
+last chrome 1:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 124,638s
+last kern 2: Bestanden!   : Fehler:     0, erfolgreich:     3, übersprungen:     0, gesamt:     3, Dauer: 5 s - Trendo.Core.Tests.dll (net10.0)
+last chrome 2:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 106,467s
+last kern 3: Bestanden!   : Fehler:     0, erfolgreich:     3, übersprungen:     0, gesamt:     3, Dauer: 5 s - Trendo.Core.Tests.dll (net10.0)
+last chrome 3:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 219,304s
+last kern 4: Bestanden!   : Fehler:     0, erfolgreich:     3, übersprungen:     0, gesamt:     3, Dauer: 6 s - Trendo.Core.Tests.dll (net10.0)
+last chrome 4:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 139,928s
+last kern 5: Bestanden!   : Fehler:     0, erfolgreich:     3, übersprungen:     0, gesamt:     3, Dauer: 6 s - Trendo.Core.Tests.dll (net10.0)
+last chrome 5:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 178,951s
+SERIE-FERTIG last

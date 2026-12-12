@@ -24,5 +24,6 @@
     <!-- T-0689: derselbe echte lokale Mailserver wie in den Kern-Tests -->
     <Compile Include="..\Trendo.Core.Tests\DockerErsatz.cs" Link="DockerErsatz.cs" /><!-- T-0825c -->
     <Compile Include="..\Trendo.Core.Tests\MailTestServer.cs" Link="MailTestServer.cs" />
+    <Compile Include="..\Trendo.Core.Tests\EchtLauf.cs" Link="EchtLauf.cs" /><!-- T-0826f: Echtläufe ohne feste Zeitgrenze -->
   </ItemGroup>
 </Project>

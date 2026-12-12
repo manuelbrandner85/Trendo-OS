@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Trendo.App;
 using Trendo.Core;
+using Trendo.Core.Tests;
 using Xunit;
 
 namespace Trendo.App.Tests;
@@ -205,8 +206,9 @@ public class WebDesignStufe3Teil2_Browser
     public void Real_editor_sketch_and_html_block()
     {
         if (WebsitePreview.FindBrowser() is not { } chrome || Cli.Find("node") is not { } node) { Assert.Skip("Übersprungen – Chrome/Edge oder Node.js fehlt auf diesem PC."); return; }
-        var run = Cli.Run(node, [Path.Combine(WebDesignKi_Ui.Repo(), "tools", "webdesign-editor", "pruefe-skizze.mjs"), chrome, Editor()], timeoutMs: 120_000);
-        Assert.True(run.Ok, run.Out + run.Err);
+        // T-0826f: statt fester Zeitgrenze – Abbruch nur, wenn das Programm 90 s lang weder rechnet noch ausgibt, Obergrenze 10 min
+        var run = EchtLauf.Run(node, [Path.Combine(WebDesignKi_Ui.Repo(), "tools", "webdesign-editor", "pruefe-skizze.mjs"), chrome, Editor()]);
+        Assert.True(run.Ok, run.Text);
     }
 
     [Fact(DisplayName = "K6 in echtem Chrome mit GrapesJS: Seite → Code → Seite ist gleich; fremde Seite: Skript und Ereignisse weg, Text vollständig (übersprungen ohne Chrome/Edge)")]

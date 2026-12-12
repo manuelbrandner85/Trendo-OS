@@ -44,6 +44,9 @@ try {
   const call = (method, params = {}) => new Promise((r) => { const n = ++id; waiting.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
   const run = async (expression) => { const r = await call("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? "Skriptfehler"); return r.result?.result?.value; };
   const until = async (expression, ms = 20000) => { for (let i = 0; i < ms / 50; i++) { if (await run(expression).catch(() => false)) return true; await sleep(50); } return false; };
+  // T-0826f: Ruhe für axe heißt: keine endliche Bewegung mehr am Baustein, in ihm oder an einem Vorfahren. Die Seite blendet nach dem Laden ein
+  // (MAIN.t-page, Deckkraft 0,67 gemessen); unter Last lief axe mitten darin und fand blasse Farben (Kontrast 2,29 statt Endfarbe). Endlose Bewegungen zählen nicht.
+  const ruhig = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; return document.getAnimations().every(a => { const t = a.effect?.target; return a.playState !== "running" || !t || !(t.contains(e) || e.contains(t)) || a.effect.getComputedTiming().iterations === Infinity; }); })()`;
   const key = async (name, code) => { await call("Input.dispatchKeyEvent", { type: "keyDown", key: name, code: name, windowsVirtualKeyCode: code, text: name === "Enter" ? "\r" : "" }); await call("Input.dispatchKeyEvent", { type: "keyUp", key: name, code: name, windowsVirtualKeyCode: code }); };
   const page = readFileSync(pageFile, "utf8");
   let script = "window.__m=[];window.invokeCSharpAction=(x)=>window.__m.push(JSON.parse(x));";
@@ -86,7 +89,7 @@ try {
       for (const b of ["nav", "hero", "preise", "fragen", "galerie", "formular", "fuss"]) {
         // erst ganz zeigen und Bewegungen enden lassen: geprüft wird der ruhende Zustand
         await run(`document.querySelector('[data-b="${b}"]').scrollIntoView({block:"end"})`);
-        await until(`document.querySelector('[data-b="${b}"]').getAnimations().every(a=>a.playState!=="running")`, 4000); await sleep(150);
+        await until(ruhig(`[data-b="${b}"]`)); await sleep(150);
         const v = await run(`axe.run(document.querySelector('[data-b="${b}"]'), { resultTypes: ['violations'] }).then(r => r.violations.filter(x => x.impact === 'critical' || x.impact === 'serious').map(x => x.id + ':' + x.nodes.length))`);
         check(`${wo}: axe ohne schweren Befund – ${b}`, Array.isArray(v) && v.length === 0, v);
       }

@@ -125,4 +125,8 @@ public static class Lastmessung
         log.WriteLine($"{name}: {m}, Grenze {limit} ms × {m.Faktor:0.00} = {m.Grenze(limit):0} ms");
         Assert.True(m.Ms < m.Grenze(limit), $"{name}: {m} – Grenze {limit} ms × {m.Faktor:0.00}");
     }
+
+    /// <summary>T-0826f: wie oben, für Testklassen ohne Protokoll – Messwert, Faktor und Grenze stehen in der Meldung, wenn es scheitert.</summary>
+    public static void Below(string name, Messung m, long limit) =>
+        Assert.True(m.Ms < m.Grenze(limit), $"{name}: {m} – Grenze {limit} ms × {m.Faktor:0.00} = {m.Grenze(limit):0} ms");
 }

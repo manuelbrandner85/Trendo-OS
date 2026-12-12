@@ -1,0 +1,6 @@
+einzeln chrome(endgültig) 1:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 9,005s
+einzeln chrome(endgültig) 2:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 9,983s
+einzeln chrome(endgültig) 3:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 8,345s
+einzeln chrome(endgültig) 4:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 8,270s
+einzeln chrome(endgültig) 5:    Trendo.App.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 8,332s
+CHROME-FERTIG einzeln

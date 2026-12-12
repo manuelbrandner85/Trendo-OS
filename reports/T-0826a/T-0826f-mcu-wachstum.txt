@@ -1,0 +1,25 @@
+T-0826f: McuGeheim.Saeubern – Zeit je Grenzfall bei wachsender Länge (ohne Last, Release, eigener Messlauf mcu.cs)
+(                              100k:    34 ms 200k:    14 ms 400k:    30 ms
+[                              100k:     6 ms 200k:    14 ms 400k:    31 ms
+WiFi.begin(                    100k:   273 ms 200k:   136 ms 400k:   240 ms
+pass=                          100k:    91 ms 200k:   179 ms 400k:   359 ms
+pass[                          100k:    26 ms 200k:    49 ms 400k:    86 ms
+"                              100k:     7 ms 200k:    10 ms 400k:    18 ms
+//                             100k:    28 ms 200k:    33 ms 400k:    72 ms
+/*                             100k:     9 ms 200k:    21 ms 400k:    38 ms
+a://                           100k:    38 ms 200k:    61 ms 400k:   123 ms
+R"(                            100k:     4 ms 200k:     5 ms 400k:    11 ms
+'                              100k:    20 ms 200k:     4 ms 400k:     8 ms
+\                              100k:     0 ms 200k:     0 ms 400k:     0 ms
+pass(                          100k:    16 ms 200k:    21 ms 400k:    43 ms
+&key=                          100k:     6 ms 200k:    11 ms 400k:    23 ms
+#define pass                   100k:    36 ms 200k:    82 ms 400k:   149 ms
+x ==                           100k:     4 ms 200k:     9 ms 400k:    16 ms
+pass"a"                        100k:    10 ms 200k:    22 ms 400k:    37 ms
+token                          100k:     9 ms 200k:     9 ms 400k:    31 ms
+(pass)                         100k:    11 ms 200k:    13 ms 400k:    32 ms
+"pass":                        100k:     3 ms 200k:     6 ms 400k:    13 ms
+netze[]={{                     100k:   161 ms 200k:   346 ms 400k:   768 ms
+struct a{                      100k:   114 ms 200k:   232 ms 400k:   463 ms
+netze.push_back({              100k:    37 ms 200k:    93 ms 400k:   171 ms
+wlan={("a",                    100k:   124 ms 200k:   251 ms 400k:   487 ms

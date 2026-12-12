@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Avalonia.Headless.XUnit;
 using Trendo.App;
 using Trendo.Core;
+using Trendo.Core.Tests;
 using Xunit;
 
 namespace Trendo.App.Tests;
@@ -187,8 +188,9 @@ public class WebDesignZ3
     public void Splat_framing_math()
     {
         if (Cli.Find("node") is not { } node) { Assert.Skip("Übersprungen – Node.js fehlt auf diesem PC."); return; }
-        var run = Cli.Run(node, [Path.Combine(WebDesignKi_Ui.Repo(), "tools", "webdesign-editor", "pruefe-kern.mjs")], timeoutMs: 60_000);
-        Assert.True(run.Ok, run.Out + run.Err);
+        // T-0826f: statt fester Zeitgrenze – Abbruch nur, wenn das Programm 90 s lang weder rechnet noch ausgibt, Obergrenze 10 min
+        var run = EchtLauf.Run(node, [Path.Combine(WebDesignKi_Ui.Repo(), "tools", "webdesign-editor", "pruefe-kern.mjs")]);
+        Assert.True(run.Ok, run.Text);
     }
 
     [AvaloniaFact(DisplayName = "K7 (QA 13): eigenes Supabase-Projekt in der Oberfläche verbinden; geheimer Schlüssel wird abgelehnt; SQL ohne Leseregel")]
@@ -214,8 +216,9 @@ public class WebDesignZ3
             Assert.Null(WebDesign.Save(d, Page("medien/modell/wuerfel.glb", "modell")));
             Assert.Null(WebDesignSite.Create(d, "splat", "Splat")); Assert.Null(WebDesign.Save(d, Page("medien/splat/kugel.splat", "splat")));
             var r = Trendo.Core.WebDesignExport.ExportSite(d, Editor()); Assert.Null(r.Error);
-            var run = Cli.Run(node, [Path.Combine(WebDesignKi_Ui.Repo(), "tools", "webdesign-editor", "pruefe-3d.mjs"), chrome, r.Dir!, "", "software"], timeoutMs: 240_000);
-            Assert.True(run.Ok, run.Out + run.Err);
+            // T-0826f: statt fester Zeitgrenze – Abbruch nur, wenn das Programm 90 s lang weder rechnet noch ausgibt, Obergrenze 10 min
+            var run = EchtLauf.Run(node, [Path.Combine(WebDesignKi_Ui.Repo(), "tools", "webdesign-editor", "pruefe-3d.mjs"), chrome, r.Dir!, "", "software"]);
+            Assert.True(run.Ok, run.Text);
         }
         finally { Directory.Delete(d, true); }
     }

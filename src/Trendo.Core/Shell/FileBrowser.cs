@@ -421,8 +421,23 @@ public sealed class FileBrowser
 
     /// <summary>T-0754: Wo liegt ein gerade gelöschtes Element im Windows-Papierkorb? Liest die $I-Vermerke im Papierkorb-Ordner der Person
     /// auf dem Laufwerk der Datei (<c>X:\$Recycle.Bin\&lt;SID&gt;</c>) und liefert die passende $R-Datei – null, wenn es dort nicht liegt
-    /// (Laufwerk ohne Papierkorb, zu groß, Papierkorb geleert).</summary>
-    public static string? FindInWindowsRecycleBin(string originalPath, DateTime deletedAfter)
+    /// (Laufwerk ohne Papierkorb, zu groß, Papierkorb geleert).
+    /// T-0826f: Ein anderer Prozess (Shell, Suche, Virenschutz) hält einen frisch angelegten Vermerk unter Last kurz offen; einmal lesen übersprang
+    /// ihn, und das Element galt als „nicht im Papierkorb“ – Rückgängig ging verloren, obwohl es dort lag. Ist das Element am alten Platz weg,
+    /// sieht Trendo deshalb bis zu <paramref name="wait"/> (Standard 3 s) wiederholt nach. Liegt es noch am alten Platz, wurde nichts gelöscht: sofort null.</summary>
+    public static string? FindInWindowsRecycleBin(string originalPath, DateTime deletedAfter, TimeSpan? wait = null)
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        var limit = wait ?? TimeSpan.FromSeconds(3); var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            if (FindInWindowsRecycleBinOnce(originalPath, deletedAfter) is { } hit) return hit;
+            if (File.Exists(originalPath) || Directory.Exists(originalPath) || sw.Elapsed >= limit) return null;
+            Thread.Sleep(50);
+        }
+    }
+
+    static string? FindInWindowsRecycleBinOnce(string originalPath, DateTime deletedAfter)
     {
         if (!OperatingSystem.IsWindows()) return null;
         try
@@ -454,7 +469,12 @@ public sealed class FileBrowser
         var name = System.IO.Path.GetFileName(trashPath); var dir = System.IO.Path.GetDirectoryName(trashPath)!;
         string? info = name.StartsWith("$R", StringComparison.Ordinal) ? System.IO.Path.Combine(dir, "$I" + name[2..])
             : System.IO.Path.GetFileName(dir) == "files" ? System.IO.Path.Combine(System.IO.Path.GetDirectoryName(dir)!, "info", name + ".trashinfo") : null;
-        if (info is not null) try { File.Delete(info); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        // T-0826f: Den frischen Vermerk hält ein anderer Prozess unter Last kurz offen (Löschen scheitert mit „wird verwendet“). Bis zu 2 s nachfassen,
+        // sonst bliebe ein verwaister Eintrag im Papierkorb liegen; das Zurücklegen selbst ist schon geschehen und bleibt gültig.
+        if (info is not null)
+            for (var sw = System.Diagnostics.Stopwatch.StartNew(); ; Thread.Sleep(50))
+                try { File.Delete(info); break; }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { if (sw.ElapsedMilliseconds > 2000) break; }
     }
 
     static string Unique(string dir, string name)

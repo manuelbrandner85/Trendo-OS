@@ -104,8 +104,9 @@ public class T0823b_Holz(ITestOutputHelper log)
     public void Messung_grosser_plan()
     {
         var z = new Random(1); var p = Leer(3.2, 10); for (var k = 0; k < 120; k++) p.Teile.Add(T("t" + k, z.Next(100, 900), z.Next(80, 600), 5)); p.Lager.Add(L(2800, 2070, 0, 60)); // 600 Stücke = Höchstmenge
-        var sw = Stopwatch.StartNew(); var r = Gut(p); log.WriteLine($"600 Stücke: {sw.ElapsedMilliseconds} ms, {r.Tafeln.Count} Tafeln, Nutzung {r.Nutzung:P1}");
-        Assert.True(sw.ElapsedMilliseconds < 8000, $"{sw.ElapsedMilliseconds} ms"); Assert.True(r.Nutzung > 0.7);
+        // T-0826f: gemessene Rechenzeit, Grenze 8 s wie bisher × Lastfaktor
+        ZuschnittPlan? r = null; var m = Lastmessung.Measure(() => r = Gut(p), parallel: false); log.WriteLine($"600 Stücke: {r!.Tafeln.Count} Tafeln, Nutzung {r.Nutzung:P1}");
+        Lastmessung.Below(log, "Zuschnittplan 600 Stücke", m, 8000); Assert.True(r.Nutzung > 0.7);
     }
 
     [Fact]

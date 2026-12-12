@@ -1,0 +1,50 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="ac5265e6-641a-4e4c-99af-d2e0e1e47d6c" name="&lt;user&gt;@&lt;pc&gt; 2026-12-12 08:25:48" runUser="&lt;pc&gt;\&lt;user&gt;" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-12T08:25:48.3655179+01:00" queuing="2026-12-12T08:25:48.3655180+01:00" start="2026-12-12T08:25:43.8334043+01:00" finish="2026-12-12T08:25:52.6157695+01:00" />
+  <TestSettings name="default" id="dc32459b-1a5a-4adf-8a1f-c2558a766223">
+    <Deployment runDeploymentRoot="&lt;user&gt;_&lt;pc&gt;_2026-12-12_08_25_48" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="dc356e35-db26-44a5-92c5-0d7f9b804e74" testId="370b390c-effe-46bf-e4b4-73322c75cfee" testName="T-0826f echter Papierkorb: ein anderer Prozess hält den frischen $I-Vermerk kurz offen – Trendo findet das gelöschte Element trotzdem, Rückgängig bleibt möglich" computerName="&lt;pc&gt;" duration="00:00:01.0837489" startTime="2026-12-12T08:25:46.8167478+01:00" endTime="2026-12-12T08:25:47.8709282+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="dc356e35-db26-44a5-92c5-0d7f9b804e74" />
+    <UnitTestResult executionId="7dde5fa6-4dee-4f32-bb20-33b3f165b3aa" testId="0f199cfd-1b5b-1a69-babc-d785fc786182" testName="Trendo.Core.Tests.T0823kMcuTests.Erkennung_bleibt_schnell_und_stuerzt_nie_ab" computerName="&lt;pc&gt;" duration="00:00:05.6421468" startTime="2026-12-12T08:25:46.8149396+01:00" endTime="2026-12-12T08:25:52.4295199+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7dde5fa6-4dee-4f32-bb20-33b3f165b3aa">
+      <Output>
+        <StdOut>20 Grenzfälle à 400 000 Zeichen: 4982 ms (Lastfaktor 1,49, Vergleich 93 / 82 ms, Fremdlast während 93 %, GC-Pausen während 143 ms, allokiert 3262 MB, Gen2-Läufe 7), Grenze 30000 ms × 1,49 = 44641 ms</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="f62e9ca6-b0f3-43d5-86c8-f8b4364e83a9" testId="1d4527f4-7bec-7fdc-3827-6fe9cad9beda" testName="T-0809 Punkt 3: echter Windows-Papierkorb – Löschen und Ersetzen im Baum, Rückgängig holt beides aus dem Papierkorb zurück" computerName="&lt;pc&gt;" duration="00:00:00.5244442" startTime="2026-12-12T08:25:46.8175989+01:00" endTime="2026-12-12T08:25:47.3145770+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f62e9ca6-b0f3-43d5-86c8-f8b4364e83a9" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="T-0826f echter Papierkorb: ein anderer Prozess hält den frischen $I-Vermerk kurz offen – Trendo findet das gelöschte Element trotzdem, Rückgängig bleibt möglich" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826f\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="370b390c-effe-46bf-e4b4-73322c75cfee">
+      <Execution id="dc356e35-db26-44a5-92c5-0d7f9b804e74" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826f\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0826f_Papierkorb" name="Found_although_info_file_is_held" />
+    </UnitTest>
+    <UnitTest name="T-0809 Punkt 3: echter Windows-Papierkorb – Löschen und Ersetzen im Baum, Rückgängig holt beides aus dem Papierkorb zurück" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826f\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="1d4527f4-7bec-7fdc-3827-6fe9cad9beda">
+      <Execution id="f62e9ca6-b0f3-43d5-86c8-f8b4364e83a9" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826f\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0809CodeTreeZiehen" name="Echter_Papierkorb_zurueckholen" />
+    </UnitTest>
+    <UnitTest name="Trendo.Core.Tests.T0823kMcuTests.Erkennung_bleibt_schnell_und_stuerzt_nie_ab" storage="c:\users\&lt;user&gt;\appdata\local\temp\trendo-auftrag-t-0826f\tests\trendo.core.tests\bin\release\net10.0\trendo.core.tests.dll" id="0f199cfd-1b5b-1a69-babc-d785fc786182">
+      <Execution id="7dde5fa6-4dee-4f32-bb20-33b3f165b3aa" />
+      <TestMethod codeBase="C:\Users\&lt;user&gt;\AppData\Local\Temp\trendo-auftrag-T-0826f\tests\Trendo.Core.Tests\bin\Release\net10.0\Trendo.Core.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Trendo.Core.Tests.T0823kMcuTests" name="Erkennung_bleibt_schnell_und_stuerzt_nie_ab" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="370b390c-effe-46bf-e4b4-73322c75cfee" executionId="dc356e35-db26-44a5-92c5-0d7f9b804e74" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0f199cfd-1b5b-1a69-babc-d785fc786182" executionId="7dde5fa6-4dee-4f32-bb20-33b3f165b3aa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1d4527f4-7bec-7fdc-3827-6fe9cad9beda" executionId="f62e9ca6-b0f3-43d5-86c8-f8b4364e83a9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Ergebnisse nicht in einer Liste" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Alle geladenen Ergebnisse" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="3" executed="3" passed="3" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.01] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)&#xD;
+[xUnit.net 00:00:00.48]   Discovering: Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:01.88]   Discovered:  Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:01.98]   Starting:    Trendo.Core.Tests&#xD;
+[xUnit.net 00:00:07.66]   Finished:    Trendo.Core.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

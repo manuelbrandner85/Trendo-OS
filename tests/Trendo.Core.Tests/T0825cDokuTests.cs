@@ -42,7 +42,8 @@ public class T0825cDokuTests
     [Fact(DisplayName = "T-0825c Doku: Tief verschachtelte und riesige Texte werden in Sekunden gelesen")]
     public void Riesig()
     {
-        var uhr = System.Diagnostics.Stopwatch.StartNew(); foreach (var t in new[] { new string('>', 100_000), string.Concat(Enumerable.Range(0, 2000).Select(i => new string(' ', Math.Min(i * 2, 400)) + "- x\n")), string.Concat(Enumerable.Repeat("[", 60_000)), string.Concat(Enumerable.Repeat("**a", 30_000)), string.Concat(Enumerable.Repeat("`a", 30_000)), string.Concat(Enumerable.Repeat("_a ", 30_000)), new string('|', 50_000) + "\n|-|", string.Concat(Enumerable.Repeat("!!! note\n    ", 5000)), new string('#', 50_000), string.Concat(Enumerable.Repeat("<!--", 30_000)) }) H(t); Assert.True(uhr.Elapsed < TimeSpan.FromSeconds(20), uhr.Elapsed.ToString());
+        // T-0826f: gemessene Rechenzeit, Grenze 20 s wie bisher × Lastfaktor
+        var uhr = Lastmessung.Measure(() => { foreach (var t in new[] { new string('>', 100_000), string.Concat(Enumerable.Range(0, 2000).Select(i => new string(' ', Math.Min(i * 2, 400)) + "- x\n")), string.Concat(Enumerable.Repeat("[", 60_000)), string.Concat(Enumerable.Repeat("**a", 30_000)), string.Concat(Enumerable.Repeat("`a", 30_000)), string.Concat(Enumerable.Repeat("_a ", 30_000)), new string('|', 50_000) + "\n|-|", string.Concat(Enumerable.Repeat("!!! note\n    ", 5000)), new string('#', 50_000), string.Concat(Enumerable.Repeat("<!--", 30_000)) }) H(t); }, parallel: false); Lastmessung.Below("tief verschachtelte und riesige Texte", uhr, 20_000);
     }
 
     [Fact(DisplayName = "T-0825c Doku: Die Prüfung findet tote Verweise, fehlende Bilder, leere Seiten, übersprungene Überschriften und lange Sätze")]
