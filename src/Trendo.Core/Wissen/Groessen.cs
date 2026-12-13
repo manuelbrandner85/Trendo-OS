@@ -210,7 +210,8 @@ public static class Einheiten
     public static Groesse Rechne(string ausdruck, bool nurEinheit = false)
     {
         if (ausdruck.Length > MaxEingabe) throw new FormatException($"Die Eingabe ist zu lang (höchstens {MaxEingabe} Zeichen).");
-        var map = new Dictionary<string, Groesse>(StringComparer.Ordinal);
+        using var grenze = Rechenzeit.Grenze(Rechenzeit.Standard); // gilt für jeden Aufrufer, auch ohne Oberfläche
+        var map = new Dictionary<string, Groesse>(StringComparer.Ordinal); var winkel = new Dictionary<string, Term>(StringComparer.Ordinal); // T-0829c6: 90° ist genau π/2
         var unbekannt = new List<string>();
         var text = Wort.Replace(ausdruck.Replace("°C", "°C").Trim(), m =>
         {
@@ -219,7 +220,7 @@ public static class Einheiten
             if (Finde(w) is not { } u) { unbekannt.Add(w); return w; }
             if (u.Verschiebung != 0) throw new ArgumentException($"Mit {u.Symbol} lässt sich nicht rechnen (der Nullpunkt ist verschoben) – rechne in K oder nimm „Umrechnen“.");
             var key = "U_" + map.Count;
-            map[key] = new Groesse(u.Faktor, u.Dim);
+            map[key] = new Groesse(u.Faktor, u.Dim); if (u.Symbol == "°") winkel[key] = Term.Mal(Term.N(new Bruch(1, 180)), Konst.Pi); else if (u.Symbol == "rad") winkel[key] = Term.Eins;
             return key;
         });
         if (unbekannt.Count > 0) throw new ArgumentException($"Unbekannte Einheit: {string.Join(", ", unbekannt.Distinct())}. Bekannt sind z. B. m, km, s, min, h, kg, g, N, J, kWh, W, Pa, bar, V, A, Ω, mol, K, l.");
@@ -228,24 +229,27 @@ public static class Einheiten
         const string U = @"U_\d+(?:\^-?\d+|[²³])?";
         text = Regex.Replace(text, $@"(\d[\d.,]*(?:[eE]-?\d+)?)\s*({U}(?:[/·*]{U})*)", m => $"({m.Groups[1].Value}*({m.Groups[2].Value}))");
         var t = TermLeser.Lies(text);
-        return Werte(t, map);
+        return Werte(t, map, winkel);
     }
 
     /// <summary>Term mit Größen auswerten – mit Dimensionsprüfung bei + und −, Funktionen nur für Zahlen ohne Einheit.</summary>
-    public static Groesse Werte(Term t, IReadOnlyDictionary<string, Groesse> werte) => t switch
+    /// <param name="winkel">Winkeleinheiten in <paramref name="t"/> als genauer Term (° = π/180), damit tan(90°) und 1/cos(90°) nicht als riesige Zahl durchgehen.</param>
+    public static Groesse Werte(Term t, IReadOnlyDictionary<string, Groesse> werte, IReadOnlyDictionary<string, Term>? winkel = null) => t switch
     {
         Zahl z => Groesse.Zahl(z.Wert.AlsDouble()),
         Konst k => Groesse.Zahl(k.Wert),
         Var v => werte.TryGetValue(v.Name, out var g) ? g : throw new ArgumentException($"Für „{v.Name}“ fehlt ein Wert."),
-        Summe s => s.Glieder.Select(x => Werte(x, werte)).Aggregate((a, b) => a + b),
-        Produkt p => p.Faktoren.Select(x => Werte(x, werte)).Aggregate((a, b) => a * b),
-        Potenz w when w.Exponent is Zahl e => Werte(w.Basis, werte).Hoch(e.Wert),
-        Potenz w when w.Basis is Konst { Name: "e" } => Expo(Werte(w.Exponent, werte)),
-        Potenz w => Ohne(Werte(w.Basis, werte), "hoch") is var b && Ohne(Werte(w.Exponent, werte), "hoch") is var ex ? Groesse.Zahl(Math.Pow(b.Wert, ex.Wert)) : default,
-        Fkt f => Fn(f.Name, Werte(f.Argument, werte)),
+        Summe s => s.Glieder.Select(x => Werte(x, werte, winkel)).Aggregate((a, b) => a + b),
+        Produkt p => p.Faktoren.Select(x => Werte(x, werte, winkel)).Aggregate((a, b) => a * b),
+        Potenz w when w.Exponent is Zahl e => Werte(w.Basis, werte, winkel) is var basis && basis.Wert == 0 && e.Wert.Vorzeichen < 0 && Winkelfunktion(w.Basis) ? throw new ArgumentException("Das ist nicht definiert: Der Nenner ist 0, und durch 0 kann man nicht teilen.") : basis.Hoch(e.Wert),
+        Potenz w when w.Basis is Konst { Name: "e" } => Expo(Werte(w.Exponent, werte, winkel)),
+        Potenz w => Ohne(Werte(w.Basis, werte, winkel), "hoch") is var b && Ohne(Werte(w.Exponent, werte, winkel), "hoch") is var ex ? Groesse.Zahl(Math.Pow(b.Wert, ex.Wert)) : default,
+        Fkt f when Werte(f.Argument, werte, winkel) is var a => a.Dim.IstEins && a.Unsicherheit == 0 && PiVielfache.Winkel(f.Name, f.Argument, a.Wert, winkel) is (true, var genau)
+            ? Groesse.Zahl((genau ?? throw new ArgumentException("Der Tangens ist hier nicht definiert: Bei 90° (π/2) und jedem weiteren halben Umlauf ist der Kosinus 0.")).AlsDouble()) : Fn(f.Name, a),
         _ => throw new ArgumentException("Unbekannter Ausdruck."),
     };
 
+    static bool Winkelfunktion(Term t) => t switch { Fkt { Name: "sin" or "cos" or "tan" } => true, Summe s => s.Glieder.Any(Winkelfunktion), Produkt p => p.Faktoren.Any(Winkelfunktion), Potenz w => Winkelfunktion(w.Basis), _ => false };
     static Groesse Ohne(Groesse g, string was) => g.Dim.IstEins ? g : throw new ArgumentException($"Bei „{was}“ darf keine Einheit stehen ({g.Dim.SiText()}).");
     static Groesse Expo(Groesse g) { Ohne(g, "e hoch"); var v = Math.Exp(g.Wert); return new Groesse(v, Dimension.Eins, v * g.Unsicherheit); }
 
@@ -270,6 +274,7 @@ public static class Einheiten
         var e = (eingabe ?? "").Trim();
         if (e.Length > MaxEingabe) throw new FormatException($"Die Eingabe ist zu lang (höchstens {MaxEingabe} Zeichen).");
         if (e.Length == 0) throw new FormatException("Bitte eine Rechnung mit Einheiten eingeben, z. B. 100 km/h in m/s.");
+        using var grenze = Rechenzeit.Grenze(Rechenzeit.Standard);
         string? ziel = null;
         var pos = e.LastIndexOf(" in ", StringComparison.Ordinal);
         if (pos > 0) { ziel = e[(pos + 4)..].Trim(); e = e[..pos].Trim(); }

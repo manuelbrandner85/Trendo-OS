@@ -226,21 +226,25 @@ public static class TermLeser
 
         Term Produkt()
         {
-            var f = new List<Term> { Vorzeichen() }; var durch = -1; // Beginn eines „: 4“, hinter dem noch „/5“ folgen kann
+            var f = new List<Term> { Vorzeichen() }; var offen = false; var durch = -1; // Beginn eines „: 4“, hinter dem noch „/5“ folgen kann
             while (true)
             {
                 var c = Sieh();
-                if (c is '*') { i++; durch = -1; f.Add(Vorzeichen()); }
+                if (c is '*') { i++; offen = false; durch = -1; f.Add(Vorzeichen()); }
                 else if (c is '/' or ':')
                 {
-                    var ab = ++i; var nenner = Vorzeichen();
+                    offen = false; var ab = ++i; var nenner = Vorzeichen();
                     if (c == '/' && durch >= 0) { var (n1, n2) = (s[durch..(ab - 1)].Trim(), s[ab..i].Trim()); Hinweis($"„: {n1}/{n2}“ wurde der Reihe nach gelesen: erst durch {n1}, dann durch {n2} teilen. Gemeint war durch den Bruch {n1}/{n2}? Dann mit Klammern schreiben: : ({n1}/{n2})."); }
                     durch = c == ':' && nenner is Zahl ? ab : -1;
                     // „3/4“ aus zwei ganzen Zahlen bleibt als Bruch zusammen (für das Bruchrechnen: kein Teilen-Schritt, aber Kürzen)
                     if (f[^1] is Zahl { Wert.IstGanz: true } zz && nenner is Zahl { Wert.IstGanz: true } nz && c == '/') f[^1] = new Produkt([zz, new Potenz(nz, Term.MinusEins)]);
                     else f.Add(new Potenz(nenner, Term.MinusEins));
                 }
-                else if (char.IsLetterOrDigit(c) || c is '(' or '√' or 'π') { durch = -1; f.Add(Hoch()); } // Malzeichen darf fehlen (kein Vorzeichen: „2 -3“ bleibt eine Differenz)
+                else if (char.IsLetterOrDigit(c) || c is '(' or '√' or 'π' || c == '|' && !_imBetrag)
+                {
+                    if (c == '|' && offen) throw new FormatException("Die Betragsstriche sind nicht eindeutig: |a|b|c| kann |a|·b·|c| oder |a·|b|·c| heißen. Bitte Malpunkte oder Klammern setzen.");
+                    offen |= c != '|' && f[^1] is Fkt { Name: "abs" }; durch = -1; f.Add(Hoch());
+                } // Malzeichen darf fehlen (kein Vorzeichen: „2 -3“ bleibt eine Differenz)
                 else break;
             }
             return f.Count == 1 ? f[0] : new Produkt(f);
@@ -286,6 +290,10 @@ public static class TermLeser
             return new Zahl(new Bruch(f, 1));
         }
 
+        /// <summary>T-0829c4: „3|x|“ ist 3·|x|. Nur außerhalb eines offenen Betrags ist „|“ sicher ein neuer Anfang; innerhalb schließt es, in einer Klammer beginnt die Zählung neu.</summary>
+        bool _imBetrag;
+        Term Innen(bool betrag) { var alt = _imBetrag; _imBetrag = betrag; var t = Ausdruck(); _imBetrag = alt; return t; }
+
         Term Atom() => Tiefer(AtomInnen);
 
         Term AtomInnen()
@@ -323,13 +331,13 @@ public static class TermLeser
             }
             if (c == '(')
             {
-                i++; var t = Ausdruck();
+                i++; var t = Innen(false);
                 if (Sieh() != ')') throw new FormatException("Eine Klammer „(“ wird nicht geschlossen.");
                 i++; return t;
             }
             if (c == '|')
             {
-                i++; var t = Ausdruck();
+                i++; var t = Innen(true);
                 if (Sieh() != '|') throw new FormatException("Der Betrag „|…|“ wird nicht geschlossen.");
                 i++; return new Fkt("abs", t);
             }

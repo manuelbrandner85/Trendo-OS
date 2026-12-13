@@ -38,6 +38,15 @@ public sealed record ChartData(IReadOnlyList<string> Labels, IReadOnlyList<(stri
     public double Max => Series.Count == 0 ? 0 : Series.SelectMany(x => x.Values).DefaultIfEmpty(0).Max();
     public double Min => Series.Count == 0 ? 0 : Math.Min(0, Series.SelectMany(x => x.Values).DefaultIfEmpty(0).Min());
 
+    /// <summary>T-0829c4: Achse mit Teilstrichen für Diagramm und PDF. Gezählt wird ganzzahlig – bei −10¹⁷ ändert „+ Schritt“ den Wert nicht mehr, die Schleife lief endlos.</summary>
+    public (double Min, double Max, IReadOnlyList<double> Striche) Achse()
+    {
+        double min = Min, max = Math.Max(Max, min + 1e-9); if (max - min < 1e-9 * Math.Abs(min)) max = 0; // lauter gleiche große negative Werte: Achse bis 0
+        if (!double.IsFinite((max - min) * 2)) { var m = Math.Max(max, -min); return (min < 0 ? -m : 0, m, min < 0 ? [-m, -m / 2, 0, m / 2, m] : [0, m / 2, m]); }
+        var step = NiceStep(max - min); double a = Math.Floor(min / step), b = Math.Ceiling(max / step);
+        return (a * step, b * step, [.. Enumerable.Range(0, (int)Math.Clamp(b - a, 0, 50) + 1).Select(k => (a + k) * step)]);
+    }
+
     /// <summary>Achsenbeschriftung deutsch: 2.500 · 0,5</summary>
     public static string AxisLabel(double v) => Math.Round(v, 6).ToString("#,##0.######", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
 
@@ -177,9 +186,9 @@ public static class SheetPdf
             }
             return;
         }
-        double min = d.Min, max = Math.Max(d.Max, min + 1e-9); var step = ChartData.NiceStep(max - min); max = Math.Ceiling(max / step) * step; min = Math.Floor(min / step) * step;
-        double Y(double v) => plot.Bottom - (v - min) / (max - min) * plot.Height;
-        for (var v = min; v <= max + step / 2; v += step)
+        var (min, max, striche) = d.Achse();
+        double Y(double v) => plot.Bottom - (v / 2 - min / 2) / (max / 2 - min / 2) * plot.Height; // halbiert: die Spanne selbst kann überlaufen
+        foreach (var v in striche)
         {
             g.DrawLine(new XPen(XColors.Gainsboro, 0.4), plot.Left, Y(v), plot.Right, Y(v));
             g.DrawString(ChartData.AxisLabel(v), small, XBrushes.DimGray, new XRect(area.X, Y(v) - 5, 36, 10), XStringFormats.CenterRight);
