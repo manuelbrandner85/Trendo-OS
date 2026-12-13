@@ -19,7 +19,7 @@ public static partial class Nachhilfe
     /// <summary>Eine Übung: Frage, erlaubte Antworten (erste = Musterlösung), Lösungsweg, Hinweise in Stufen.</summary>
     public sealed record Item(string Frage, IReadOnlyList<string> Antworten, string Erklaerung, IReadOnlyList<string> Hinweise, string Art = "text", string? Einheit = null);
 
-    public static readonly IReadOnlyList<Fach> Faecher = [new("mathe", "Mathe"), new("deutsch", "Deutsch"), new("englisch", "Englisch")];
+    public static readonly IReadOnlyList<Fach> Faecher = [new("mathe", "Mathe"), new("deutsch", "Deutsch"), new("englisch", "Englisch"), new("sachkunde", "Sachkunde"), new("erdkunde", "Erdkunde"), new("physik", "Physik"), new("chemie", "Chemie")];
     public const int RundeLaenge = 5;
     /// <summary>Beherrschungsstufen wie bei Khan Academy (Arbeitsweise), eigene Namen.</summary>
     public static readonly string[] Stufen = ["neu", "versucht", "vertraut", "sicher", "gemeistert"];
@@ -101,6 +101,7 @@ public static partial class Nachhilfe
             new("Was heißt „Pausenhof“ auf Englisch?", ["schoolyard", "playground", "school yard"], "Pausenhof: schoolyard (oft auch playground).", ["Es steckt „school“ darin.", "school + yard"]),
             new("Was heißt „Stundenplan“ auf Englisch?", ["timetable", "schedule"], "Stundenplan: timetable.", ["Zeit = time.", "time + table"]),
         ]),
+        .. WeitereThemen(), // T-0829d (NH-11)
     ];
 
     public static Thema? ThemaById(string? id) => Themen.FirstOrDefault(t => t.Id == id);
@@ -125,8 +126,10 @@ public static partial class Nachhilfe
     public static List<(string Id, Item Item, string Herkunft)> Eigene(ProgramDocument d, string thema) =>
         [.. d.List("eigene").OfType<JsonObject>().Where(o => o["thema"].AsText() == thema).Select(o => (o["id"].AsText() ?? "", ItemOf(o), o["herkunft"].AsText() ?? "eigen"))];
 
-    static Item ItemOf(JsonObject o) => new(o["frage"].AsText() ?? "", [.. (o["antworten"] as JsonArray ?? []).Select(x => x.AsText() ?? "").Where(x => x.Length > 0)],
-        o["erklaerung"].AsText() ?? "", [.. (o["hinweise"] as JsonArray ?? []).Select(x => x.AsText() ?? "").Where(x => x.Length > 0)], o["art"].AsText() ?? "text", o["einheit"].AsText() is { Length: > 0 } eh ? eh : null);
+    /// <summary>Texte aus dem Dokument, begrenzt: ein verändertes Dokument mit riesigen Texten soll die Prüfung nicht aufhalten.</summary>
+    static string Kurz(JsonNode? n) => n.AsText() is { } s ? s.Length > 5000 ? s[..5000] : s : "";
+    static Item ItemOf(JsonObject o) => new(Kurz(o["frage"]), [.. (o["antworten"] as JsonArray ?? []).Take(50).Select(Kurz).Where(x => x.Length > 0)],
+        Kurz(o["erklaerung"]), [.. (o["hinweise"] as JsonArray ?? []).Take(20).Select(Kurz).Where(x => x.Length > 0)], o["art"].AsText() ?? "text", o["einheit"].AsText() is { Length: > 0 } eh ? eh : null);
 
     static JsonObject Json(Item i, string thema, string quelle) => new()
     {
@@ -140,13 +143,13 @@ public static partial class Nachhilfe
         if (Faecher.All(f => f.Id != fach)) throw new ArgumentException("Dieses Fach gibt es hier nicht: " + fach);
         klasse = Math.Clamp(klasse, 1, 13);
         var first = Pfad(fach, klasse).FirstOrDefault() ?? throw new InvalidOperationException($"Für {Faecher.First(f => f.Id == fach).Name} in Klasse {klasse} gibt es noch keine Themen.");
-        d.Edit($"Fach {Faecher.First(f => f.Id == fach).Name}, Klasse {klasse}", x => { x["fach"] = fach; x["klasse"] = klasse; x["thema"] = first.Id; x["uebung"] = null; });
+        d.Edit($"Fach {Faecher.First(f => f.Id == fach).Name}, Klasse {klasse}", x => { x["fach"] = fach; x["klasse"] = klasse; x["thema"] = first.Id; x["uebung"] = null; if (x["einstufung"] is not null) x["einstufung"] = null; });
     }
 
     public static void ThemaWaehlen(ProgramDocument d, string thema)
     {
         var t = ThemaById(thema) ?? throw new ArgumentException("Dieses Thema gibt es nicht.");
-        d.Edit("Thema " + t.Titel, x => { x["thema"] = t.Id; x["fach"] = t.Fach; x["uebung"] = null; });
+        d.Edit("Thema " + t.Titel, x => { x["thema"] = t.Id; x["fach"] = t.Fach; x["uebung"] = null; if (x["einstufung"] is not null) x["einstufung"] = null; });
     }
 
     /// <summary>Nächste Übung im aktuellen Thema: zuerst offene eigene/KI-Übungen, sonst erzeugt (Mathe) oder aus der festen Liste (zuletzt falsch beantwortete zuerst).</summary>
@@ -158,7 +161,10 @@ public static partial class Nachhilfe
         var geloestEigene = d.List("verlauf").OfType<JsonObject>().Where(v => v["richtig"].AsBool()).Select(v => v["frage"].AsText()).ToHashSet();
         Item item; string quelle;
         if (Eigene(d, t.Id).FirstOrDefault(e => !geloestEigene.Contains(e.Item.Frage)) is { Id.Length: > 0 } eigen) { item = eigen.Item; quelle = eigen.Herkunft; }
-        else if (t.Generator is { } g) { item = g(rng); quelle = "erzeugt"; }
+        else if (t.Generator is { } g) {
+            var vorher = Uebung(d)?["frage"].AsText(); item = g(rng); quelle = "erzeugt";
+            for (var i = 0; i < 20 && item.Frage == vorher; i++) item = g(rng); // nie zweimal hintereinander dieselbe Aufgabe
+        }
         else
         {
             var list = t.Items!; var verlauf = d.List("verlauf").OfType<JsonObject>().ToList();
@@ -168,7 +174,7 @@ public static partial class Nachhilfe
             quelle = "pfad";
         }
         var u = Json(item, t.Id, quelle);
-        d.Edit("Neue Übung", x => { x["uebung"] = u; x["zaehler"] = zaehler + 1; });
+        d.Edit("Neue Übung", x => { x["uebung"] = u; x["zaehler"] = zaehler + 1; if (x["einstufung"] is not null) x["einstufung"] = null; });
         return u;
     }
 
@@ -200,6 +206,7 @@ public static partial class Nachhilfe
                 ue["geloest"] = true;
                 if (gesehen) ue["loesungGezeigt"] = true;
                 Werten(x, ue["thema"].AsText()!, ue["frage"].AsText()!, eingabe, echt == 1 && !gesehen, tag, falsch: gesehen);
+                NochmalMerken(x, ue, echt == 1 && !gesehen);
             }
         });
         if (p.Richtig && gesehen) return p with { Rueckmeldung = "Richtig – zählt aber nicht als gelöst, weil du den Lösungsweg schon gesehen hattest." };
@@ -229,9 +236,9 @@ public static partial class Nachhilfe
             var meta = MetaFor(d, u, true);
             d.EditMeta(_ => meta["gesehen"] = true);
             var tag = (heute ?? DateTime.Today).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            d.Edit("Lösungsweg gezeigt", x => { var ue = (JsonObject)x["uebung"]!; ue["loesungGezeigt"] = true; Werten(x, ue["thema"].AsText()!, ue["frage"].AsText()!, "", false, tag, falsch: true); });
+            d.Edit("Lösungsweg gezeigt", x => { var ue = (JsonObject)x["uebung"]!; ue["loesungGezeigt"] = true; Werten(x, ue["thema"].AsText()!, ue["frage"].AsText()!, "", false, tag, falsch: true); NochmalMerken(x, ue, false); });
         }
-        return $"Lösung: {item.Antworten[0]}{(item.Einheit is { } e ? " " + e : "")}\n{item.Erklaerung}";
+        return $"Lösung: {Musterloesung(item)}\n{item.Erklaerung}";
     }
 
     /// <summary>Ergebnis einer Übung in Verlauf und Thema eintragen; nach <see cref="RundeLaenge"/> Übungen wird die Runde gewertet (FSRS, Beherrschung).</summary>
@@ -242,7 +249,7 @@ public static partial class Nachhilfe
         verlauf.Add(new JsonObject { ["datum"] = tag, ["thema"] = thema, ["frage"] = frage, ["eingabe"] = eingabe, ["richtig"] = richtig, ["ersterVersuch"] = ersterVersuch });
         while (verlauf.Count > 300) verlauf.RemoveAt(0);
         var themen = (JsonObject)(x["themen"] ??= new JsonObject());
-        var st = (JsonObject)(themen[thema] ??= new JsonObject { ["richtig"] = 0, ["falsch"] = 0, ["runden"] = new JsonArray(), ["runde"] = new JsonObject { ["richtig"] = 0, ["gesamt"] = 0 } });
+        var st = (JsonObject)(themen[thema] ??= NeuerStand());
         st[richtig ? "richtig" : "falsch"] = (int)ProgramDocument.ToNumber(st[richtig ? "richtig" : "falsch"]) + 1;
         var runde = (JsonObject)(st["runde"] ??= new JsonObject { ["richtig"] = 0, ["gesamt"] = 0 });
         // Gelöst erst nach mehreren Versuchen zählt halb – wie „schwer“
@@ -250,6 +257,8 @@ public static partial class Nachhilfe
         runde["gesamt"] = (int)ProgramDocument.ToNumber(runde["gesamt"]) + 1;
         if ((int)ProgramDocument.ToNumber(runde["gesamt"]) >= RundeLaenge) RundeAbschliessen(st, tag);
     }
+
+    static JsonObject NeuerStand() => new JsonObject { ["richtig"] = 0, ["falsch"] = 0, ["runden"] = new JsonArray(), ["runde"] = new JsonObject { ["richtig"] = 0, ["gesamt"] = 0 } };
 
     /// <summary>Runde werten: Anteil → Bewertung → FSRS-Schritt (Stabilität, Schwierigkeit, nächster Termin); Beherrschungsstufe neu bestimmen.</summary>
     static void RundeAbschliessen(JsonObject st, string tag)
@@ -388,16 +397,16 @@ public static partial class Nachhilfe
     /// <summary>Eigene Übungen als CSV (Semikolon, UTF-8 mit BOM – öffnet in LibreOffice Calc und Excel): Thema;Frage;Antwort;Erklärung;Hinweis 1;Hinweis 2.</summary>
     public static string CsvExport(ProgramDocument d)
     {
-        static string Q(string s) => s.Contains(';') || s.Contains('"') || s.Contains('\n') ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
         var sb = new StringBuilder("Thema;Frage;Antwort;Erklärung;Hinweis 1;Hinweis 2\r\n");
         foreach (var o in d.List("eigene").OfType<JsonObject>())
         {
             var i = ItemOf(o);
-            sb.Append(string.Join(";", new[] { ThemaById(o["thema"].AsText())?.Titel ?? "", i.Frage, string.Join("|", i.Antworten), i.Erklaerung, i.Hinweise.ElementAtOrDefault(0) ?? "", i.Hinweise.ElementAtOrDefault(1) ?? "" }.Select(Q))).Append("\r\n");
+            sb.Append(string.Join(";", new[] { ThemaById(o["thema"].AsText())?.Titel ?? "", i.Frage, string.Join("|", i.Antworten), i.Erklaerung, i.Hinweise.ElementAtOrDefault(0) ?? "", i.Hinweise.ElementAtOrDefault(1) ?? "" }.Select(s => Business.ExportZelle.Csv(s.ReplaceLineEndings(" "))))).Append("\r\n");
         }
         return sb.ToString();
     }
 
+    const int MaxEinlesen = 1000;
     static List<string> CsvFields(string line, char sep)
     {
         var res = new List<string>(); var sb = new StringBuilder(); var q = false;
@@ -422,7 +431,9 @@ public static partial class Nachhilfe
         var skipped = new List<string>(); var rows = new List<JsonObject>();
         for (var i = start; i < lines.Count; i++)
         {
-            var f = CsvFields(lines[i].TrimStart('﻿'), sep);
+            if (rows.Count >= MaxEinlesen) { skipped.Add($"ab Zeile {i + 1}: höchstens {MaxEinlesen} Übungen auf einmal"); break; }
+            if (lines[i].Length > 5000) { skipped.Add($"Zeile {i + 1}: länger als 5000 Zeichen"); continue; }
+            var f = CsvFields(lines[i].TrimStart('﻿'), sep).ConvertAll(Business.ExportZelle.Zurueck);
             if (f.Count < 3) { skipped.Add($"Zeile {i + 1}: zu wenige Spalten"); continue; }
             var thema = f[0].Trim() is { Length: > 0 } th ? Themen.FirstOrDefault(t => t.Id == th || string.Equals(t.Titel, th, StringComparison.OrdinalIgnoreCase))?.Id : d.Text("thema");
             if (thema is null) { skipped.Add($"Zeile {i + 1}: Thema „{f[0]}“ unbekannt"); continue; }
@@ -456,7 +467,7 @@ public static partial class Nachhilfe
         doc.Blocks.Add(new Office.Para("Aufgaben", Office.ParaStyle.Heading1));
         for (var i = 0; i < items.Count; i++) { doc.Blocks.Add(new Office.Para($"{i + 1}. {items[i].Frage}")); doc.Blocks.Add(new Office.Para("Antwort: ______________________________")); }
         doc.Blocks.Add(new Office.Para("Lösungen", Office.ParaStyle.Heading1));
-        for (var i = 0; i < items.Count; i++) doc.Blocks.Add(new Office.Para($"{i + 1}. {items[i].Antworten[0]} – {items[i].Erklaerung}"));
+        for (var i = 0; i < items.Count; i++) doc.Blocks.Add(new Office.Para($"{i + 1}. {Musterloesung(items[i])} – {items[i].Erklaerung}"));
         return doc;
     }
 }

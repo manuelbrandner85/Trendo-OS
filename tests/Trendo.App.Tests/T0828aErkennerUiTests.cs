@@ -25,9 +25,7 @@ public class T0828aErkenner_Ui
     {
         "vertraege-programm",           // Ausbau V2/V3 geplant
         "mathe-helfer-programm",        // Ausbau V2/V3 geplant
-        "nachhilfe-programm",           // Ausbau V2/V3 geplant
         "naturwissenschaft-programm",   // Ausbau V2/V3 geplant
-        "quiz-programm",                // Ausbau V2/V3 geplant
         "bild-ki-programm",             // Ausbau V2/V3 geplant
         "quellen-programm",             // Ausbau V2/V3 geplant (Recherche mit Quellen)
     };
