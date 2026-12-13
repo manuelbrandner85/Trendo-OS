@@ -26,7 +26,7 @@ public static class BildEinsatz
     {
         var ext = Path.GetExtension(datei).ToLowerInvariant();
         return (c.EncodedFormat == SKEncodedImageFormat.Jpeg && ext is ".jpg" or ".jpeg" || c.EncodedFormat == SKEncodedImageFormat.Png && ext == ".png") && c.EncodedOrigin is SKEncodedOrigin.TopLeft or SKEncodedOrigin.Default && Math.Max(c.Info.Width, c.Info.Height) <= kante * 3 / 2
-            && Trendo.Core.Buero.CvSatz.BildMass(datei).W > 0; // und das PDF muss es lesen können (nicht jede PNG-Spielart geht)
+            && Trendo.Core.Buero.CvSatz.BildMassGewaehlt(datei).W > 0; // und das PDF muss es lesen können (nicht jede PNG-Spielart geht)
     }
 
     /// <summary>Dauert das Vorbereiten spürbar? Dann gehört es in den Hintergrund.</summary>
@@ -36,15 +36,29 @@ public static class BildEinsatz
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
     }
 
-    /// <summary>Prüfen und vorbereiten. Ergebnis: das Original, wenn es so gedruckt werden kann, sonst eine Kopie unter <paramref name="ordner"/>\Bilder (gleicher Name, gleicher Inhalt = gleiche Kopie).</summary>
+    /// <summary>T-0829a2: Liegt die Datei im Netz oder hinter einer Verknüpfung, würde Trendo sie aus dem Dokument heraus nicht mehr öffnen (<see cref="Trendo.Core.Buero.Dokumentdatei"/>).</summary>
+    public static bool Woanders(string datei) => Trendo.Core.Buero.Dokumentdatei.Grund(datei, null, out _) is not null;
+
+    /// <summary>Selbst ausgewählte Datei von woanders: unveränderte Kopie unter <paramref name="ordner"/>\Bilder bzw. \Anlagen. Was schon auf diesem PC liegt, bleibt, wo es ist.</summary>
+    public static string AufDiesemPc(string datei, string ordner)
+    {
+        if (!Woanders(datei)) return datei;
+        var ziel = Path.Combine(ordner, Path.GetExtension(datei).Equals(".pdf", StringComparison.OrdinalIgnoreCase) ? "Anlagen" : "Bilder", Kennung(datei, 0), Path.GetFileName(datei)); if (File.Exists(ziel)) return ziel;
+        Directory.CreateDirectory(Path.GetDirectoryName(ziel)!); Trendo.Core.AtomicFile.WriteAllBytes(ziel, File.ReadAllBytes(datei)); return ziel;
+    }
+    static string Kennung(string datei, int kante)
+    {
+        var fi = new FileInfo(datei);
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{fi.FullName.ToLowerInvariant()}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}|{kante}")))[..10].ToLowerInvariant();
+    }
+
+    /// <summary>Prüfen und vorbereiten. Ergebnis: das Original, wenn es so gedruckt werden kann und auf diesem PC liegt, sonst eine Kopie unter <paramref name="ordner"/>\Bilder (gleicher Name, gleicher Inhalt = gleiche Kopie).</summary>
     public static string Vorbereiten(string datei, string ordner, int kante)
     {
         using var c = Oeffnen(datei);
-        if (Passt(c, datei, kante)) { using var _ = Lesen(c, datei, 64); return datei; } // klein lesen genügt, um Abgeschnittenes zu erkennen
-        var fi = new FileInfo(datei);
-        var kennung = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{fi.FullName.ToLowerInvariant()}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}|{kante}")))[..10].ToLowerInvariant();
+        if (Passt(c, datei, kante)) { using var _ = Lesen(c, datei, 64); return AufDiesemPc(datei, ordner); } // klein lesen genügt, um Abgeschnittenes zu erkennen
         using var bild = Aufrecht(c, datei, kante); var durchsichtig = bild.AlphaType != SKAlphaType.Opaque;
-        var ziel = Path.Combine(ordner, "Bilder", kennung, Path.GetFileNameWithoutExtension(datei) + (durchsichtig ? ".png" : ".jpg")); if (File.Exists(ziel)) return ziel;
+        var ziel = Path.Combine(ordner, "Bilder", Kennung(datei, kante), Path.GetFileNameWithoutExtension(datei) + (durchsichtig ? ".png" : ".jpg")); if (File.Exists(ziel)) return ziel;
         Directory.CreateDirectory(Path.GetDirectoryName(ziel)!); Trendo.Core.AtomicFile.WriteAllBytes(ziel, Packen(bild, durchsichtig)); return ziel;
     }
 
@@ -92,16 +106,24 @@ public static class BildEinsatz
 
 public partial class MainWindow
 {
+    /// <summary>Ordner für Kopien: der Arbeitsordner des Programms. Hat die Person ihn selbst ins Netz gelegt, stattdessen der Datenordner auf diesem PC – sonst wäre die Kopie gleich wieder „woanders“.</summary>
+    string BildOrdner(string key)
+    {
+        var o = WorkFolder(Programs[key].Folder);
+        return BildEinsatz.Woanders(o) ? Path.Combine(_core.DataRoot, "projekte", Programs[key].Folder) : o;
+    }
+
     /// <summary>Bilder einfügen: kleine sofort, große erst im Hintergrund auf Druckgröße bringen (die Oberfläche bleibt bedienbar). Fehler erscheinen wie bei jedem Befehl als Meldung.</summary>
     /// <returns>Fertig, wenn eingefügt ist (oder eine Meldung steht).</returns>
     async Task BilderEinfuegen(string key, ProgramDocument d, IReadOnlyList<string> dateien, int kante, Action<List<string>> einfuegen)
     {
-        var ordner = WorkFolder(Programs[key].Folder);
+        var ordner = BildOrdner(key);
         bool IstBild(string f) => Path.GetExtension(f).ToLowerInvariant() is not (".pdf" or ".svg" or ".csv" or ".txt");
-        if (!dateien.Any(f => IstBild(f) && BildEinsatz.Schwer(f))) { ProgramRun(key, () => einfuegen([.. dateien.Select(f => IstBild(f) ? BildEinsatz.Vorbereiten(f, ordner, kante) : f)])); return; }
-        _progMsg[key] = "Das Bild wird für den Druck vorbereitet …"; if (CurrentView == key) Show(key);
+        string Fertig(string f) => IstBild(f) ? BildEinsatz.Vorbereiten(f, ordner, kante) : Path.GetExtension(f).Equals(".pdf", StringComparison.OrdinalIgnoreCase) ? BildEinsatz.AufDiesemPc(f, ordner) : f;
+        if (!dateien.Any(f => BildEinsatz.Woanders(f) || IstBild(f) && BildEinsatz.Schwer(f))) { ProgramRun(key, () => einfuegen([.. dateien.Select(Fertig)])); return; }
+        _progMsg[key] = "Die Datei wird vorbereitet …"; if (CurrentView == key) Show(key);
         List<string>? fertig = null; Exception? fehler = null;
-        try { fertig = await Task.Run(() => dateien.Select(f => IstBild(f) ? BildEinsatz.Vorbereiten(f, ordner, kante) : f).ToList()); }
+        try { fertig = await Task.Run(() => dateien.Select(Fertig).ToList()); }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException) { fehler = e; }
         if (!ProgramDocs(key).Contains(d)) return; // inzwischen geschlossen
         ProgramRun(key, () => { if (fehler is not null) throw new InvalidDataException(fehler.Message, fehler); einfuegen(fertig!); });

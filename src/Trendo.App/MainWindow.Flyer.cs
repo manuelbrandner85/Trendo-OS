@@ -246,7 +246,7 @@ public partial class MainWindow
         var cut = DruckKit.Schnitt(d.Data); var safe = DruckKit.Sicherheit(d.Data);
         var st = VecState(d);
         if (st.Grid != 10 && st.Grid != 20 && st.Grid != 50) st.Grid = 10;
-        var ed = VecEditor(FlyKey, d, v, (nv, label) => FlySave(d, seite, nv, label), prefix: "fly-vec",
+        var ed = VecEditor(FlyKey, d, v, (nv, label) => FlySave(d, seite, nv, label), prefix: "fly-vec", aktuell: () => DruckKit.Seite(d.Data, seite),
             guides: [(new Rect(cut.X, cut.Y, cut.W, cut.H), "#DC2626", false), (new Rect(safe.X, safe.Y, safe.W, safe.H), "#16A34A", true)]);
 
         var bar = new WrapPanel { Name = "fly-sides", Margin = new Thickness(0, 0, 0, 6) };
