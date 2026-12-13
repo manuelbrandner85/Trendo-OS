@@ -77,7 +77,7 @@ public partial class T0781Wissen_Ui
 
     static string Exportiere(MainWindow w, string key, string name)
     {
-        RealClick(w, w.Find<Button>("prog-export-" + name)); Settle();
+        w.Find<Button>("prog-export-" + name).BringIntoView(); Settle(); RealClick(w, w.Find<Button>("prog-export-" + name)); Settle(); // eine hohe Knopfleiste rollt
         Assert.Contains("Exportiert:", w.ProgramMessage(key));
         var file = w.ProgramMessage(key)["Exportiert: ".Length..].Trim();
         Assert.True(File.Exists(file) && new FileInfo(file).Length > 100, name + ": " + file);

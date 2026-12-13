@@ -22,8 +22,6 @@ public class T0828aErkenner_Ui
     /// Arbeitsfläche. Ausbau V2/V3 geplant – bis dahin bleiben sie ehrlich rot und werden hier NICHT als erkannt gefälscht.</summary>
     public static readonly HashSet<string> Ausnahmen = new(StringComparer.OrdinalIgnoreCase)
     {
-        "mathe-helfer-programm",        // Ausbau V2/V3 geplant
-        "naturwissenschaft-programm",   // Ausbau V2/V3 geplant
         "bild-ki-programm",             // Ausbau V2/V3 geplant
         "quellen-programm",             // Ausbau V2/V3 geplant (Recherche mit Quellen)
     };
