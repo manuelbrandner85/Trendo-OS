@@ -385,31 +385,33 @@ public sealed partial class GraphWelt
     /// <summary>Term in eine schnelle Funktion übersetzen (gleiche Regeln wie <see cref="Auswertung.Wert"/>); nicht definierte Stellen ergeben NaN.</summary>
     public static Func<double, double> Uebersetze(Term t)
     {
-        var f = U(t);
+        var f = U(t, new Messung.Uebersetzer(true));
         return x => { var y = f(x); return double.IsFinite(y) ? y : double.NaN; };
     }
 
-    static Func<double, double> U(Term t)
+    static Func<double, double> U(Term t, Messung.Uebersetzer mess)
     {
+        Func<double, double> V(Term teil) => U(teil, mess);
         if (!t.Enthaelt("x")) { var c = Auswertung.Wert(t); return _ => c; }
         switch (t)
         {
             case Var: return x => x;
-            case Summe s: { var g = s.Glieder.Select(U).ToArray(); return x => { var r = 0.0; foreach (var h in g) r += h(x); return r; }; }
+            case Summe s: { var g = s.Glieder.Select(V).ToArray(); return x => { var r = 0.0; foreach (var h in g) r += h(x); return r; }; }
             case Produkt p:
                 {
-                    var g = p.Faktoren.Select(U).ToArray(); Func<double, Messwert>? genau = null;
+                    var k = 0; var fest = 1.0; var festRand = false; for (; k < p.Faktoren.Count && !p.Faktoren[k].Enthaelt("x"); k++) { var v = V(p.Faktoren[k])(0); festRand |= Math.Abs(v) is > 1e300 or < 1e-300; fest *= v; }
+                    var g = p.Faktoren.Skip(k).Select(V).ToArray(); Func<double, Messwert>? genau = null;
                     return x =>
                     {
-                        var r = 1.0; var rand = false; foreach (var h in g) { var v = h(x); rand |= Math.Abs(v) is > 1e300 or < 1e-300; r *= v; }
+                        var r = fest; var rand = festRand; foreach (var h in g) { var v = h(x); rand |= Math.Abs(v) is > 1e300 or < 1e-300; r *= v; }
                         // T-0829c4: ∞·0 heißt hier meist nur, dass die Faktoren einzeln zu groß und zu klein sind (Ableitung von tanh): mit getrennter Größenordnung nachrechnen
-                        if (!rand) return r; var m = (genau ??= Messung.Uebersetze(p))(x); return !m.Definiert ? r : Math.Abs(m.W) <= Messung.Winzig ? 0 : m.W;
+                        if (!rand) return r; Rechenzeit.Pruefe(); var m = (genau ??= mess.Von(p))(x); return !m.Definiert ? r : Math.Abs(m.W) <= Messung.Winzig ? 0 : m.W;
                     };
                 }
             case Potenz w:
                 {
-                    var b = U(w.Basis);
-                    if (w.Exponent.Enthaelt("x")) { var e = U(w.Exponent); return x => { double v = b(x), h = e(x); return v == 0 && h == 0 ? double.NaN : Auswertung.Hoch(v, h); }; }
+                    var b = V(w.Basis);
+                    if (w.Exponent.Enthaelt("x")) { var e = V(w.Exponent); return x => { double v = b(x), h = e(x); return v == 0 && h == 0 ? double.NaN : Auswertung.Hoch(v, h); }; }
                     var ev = Auswertung.Wert(w.Exponent);
                     if (Auswertung.Exakt(w.Exponent) is { IstGanz: false } q && q.N % 2 == 1) // ungerade Wurzel: auch aus negativen Zahlen
                     {
@@ -422,7 +424,7 @@ public sealed partial class GraphWelt
                 }
             case Fkt f:
                 {
-                    var a = U(f.Argument);
+                    var a = V(f.Argument);
                     return f.Name switch
                     {
                         "sin" => x => Math.Sin(a(x)), "cos" => x => Math.Cos(a(x)), "tan" => x => Math.Tan(a(x)), "asin" => x => Math.Asin(a(x)), "acos" => x => Math.Acos(a(x)),

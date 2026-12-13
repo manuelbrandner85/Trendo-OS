@@ -25,42 +25,117 @@ public static class Messung
     static Messwert Fertig(double w, double e, double d) => double.IsFinite(w) ? new(w, e, d) : Gross(w);
     static Wertart Schlechter(in Messwert a, in Messwert b) => a.Art == Wertart.Undefiniert || b.Art == Wertart.Undefiniert ? Wertart.Undefiniert : a.Art == Wertart.Unklar || b.Art == Wertart.Unklar ? Wertart.Unklar : a.Art == Wertart.Gross || b.Art == Wertart.Gross ? Wertart.Gross : Wertart.Definiert;
 
-    public static Func<double, Messwert> Uebersetze(Term t) => M(t);
+    public static Func<double, Messwert> Uebersetze(Term t) => new Uebersetzer(false).Von(t);
 
-    static Func<double, Messwert> M(Term t)
+    /// <summary>T-0829c4 (Sicherheit): Übersetzer für einen ganzen Term. Jeder Teilterm wird nur einmal übersetzt und je Stelle nur einmal ausgewertet – auch wenn mehrere Stufen mit getrennter
+    /// Größenordnung nachrechnen. Vorher verdoppelte sich die Arbeit mit jeder Stufe von 10⁻²⁰⁰·sin(…), und die Zeitgrenze kam innerhalb einer Auswertung nie an die Reihe.</summary>
+    /// <param name="merkt">false = gewöhnliche Auswertung ohne Merkzettel; erst wo Faktoren überlaufen oder verschwinden, übernimmt die zweite, merkende Fassung.</param>
+    internal sealed class Uebersetzer(bool merkt)
     {
-        var f = Innen(t); if (t is Zahl or Konst or Var || t.Enthaelt("x")) return f;
-        var fest = f(0); return _ => fest; // ohne x nur einmal rechnen
-    }
+        readonly Dictionary<Term, Func<double, Messwert>> _m = new(ReferenceEqualityComparer.Instance); readonly Dictionary<Term, Func<double, Skala>> _s = new(ReferenceEqualityComparer.Instance); readonly Dictionary<Term, bool> _mitProdukt = new(ReferenceEqualityComparer.Instance);
 
-    static Func<double, Messwert> Innen(Term t)
-    {
-        switch (t)
+        public Func<double, Messwert> Von(Term t) { lock (_m) return M(t); }
+
+        Func<double, Messwert> M(Term t)
         {
-            case Zahl z: { var v = z.Wert.AlsDouble(); var m = Fertig(v, z.Wert.IstGanz && Math.Abs(v) < 9e15 ? 0 : Math.Abs(v) * U, 0); return _ => m; }
-            case Konst k: { var m = new Messwert(k.Wert, Math.Abs(k.Wert) * U, 0); return _ => m; }
-            case Var v: return v.Name == "x" ? x => new(x, Math.Abs(x) * U, 1) : throw new ArgumentException($"Für „{v.Name}“ fehlt ein Wert.");
-            case Summe s: { var g = s.Glieder.Select(M).ToArray(); return x => { var r = new Messwert(0, 0, 0); foreach (var h in g) { r = Plus(r, h(x)); if (r.Art >= Wertart.Undefiniert) return r; } return r; }; }
-            case Produkt p: { 
-                    var g = p.Faktoren.Select(M).ToArray(); Func<double, Skala>? genau = null;
-                    return x =>
+            if (_m.TryGetValue(t, out var fertig)) return fertig;
+            var f = Innen(t); if (t is not (Zahl or Konst or Var) && !t.Enthaelt("x")) { var fest = f(0); f = _ => fest; } // ohne x nur einmal rechnen
+            else if (merkt && t is Produkt or Fkt && Verschachtelt(t)) f = Merke(f);
+            return _m[t] = f;
+        }
+
+        /// <summary>Steckt im Inneren ein Produkt? Nur dann kann sich das Nachrechnen über die Stufen vervielfachen; „2x“ und „sin(x)“ bleiben ohne Merkzettel.</summary>
+        bool Verschachtelt(Term t) => t switch { Summe s => s.Glieder.Any(MitProdukt), Produkt p => p.Faktoren.Any(MitProdukt), Potenz w => MitProdukt(w.Basis) || MitProdukt(w.Exponent), Fkt f => MitProdukt(f.Argument), _ => false };
+        bool MitProdukt(Term t) => _mitProdukt.TryGetValue(t, out var b) ? b : _mitProdukt[t] = t is Produkt || Verschachtelt(t);
+
+        Uebersetzer? _zweite;
+        sealed record Zettel<T>(long X, T Wert);
+
+        /// <summary>Merkt sich die letzte Stelle samt Ergebnis. Der Zettel wird als Ganzes ausgetauscht, darum darf aus mehreren Threads gleichzeitig gerechnet werden.</summary>
+        static Func<double, T> Merke<T>(Func<double, T> f)
+        {
+            Zettel<T>? zettel = null;
+            return x =>
+            {
+                if (Volatile.Read(ref zettel) is { } z && z.X == BitConverter.DoubleToInt64Bits(x)) return z.Wert;
+                var w = f(x); Volatile.Write(ref zettel, new(BitConverter.DoubleToInt64Bits(x), w)); return w;
+            };
+        }
+
+        Func<double, Messwert> Innen(Term t)
+        {
+            switch (t)
+            {
+                case Zahl z: { var v = z.Wert.AlsDouble(); var m = Fertig(v, z.Wert.IstGanz && Math.Abs(v) < 9e15 ? 0 : Math.Abs(v) * U, 0); return _ => m; }
+                case Konst k: { var m = new Messwert(k.Wert, Math.Abs(k.Wert) * U, 0); return _ => m; }
+                case Var v: return v.Name == "x" ? x => new(x, Math.Abs(x) * U, 1) : throw new ArgumentException($"Für „{v.Name}“ fehlt ein Wert.");
+                case Summe s: { var g = s.Glieder.Select(M).ToArray(); return x => { var r = new Messwert(0, 0, 0); foreach (var h in g) { r = Plus(r, h(x)); if (r.Art >= Wertart.Undefiniert) return r; } return r; }; }
+                case Produkt p:
                     {
-                        var r = new Messwert(1, 0, 0); var rand = false;
-                        foreach (var h in g) { var m = h(x); rand |= m.Art == Wertart.Gross || Math.Abs(m.W) is > 1e140 or > 0 and < 1e-140; r = Mal(r, m); if (r.Art == Wertart.Undefiniert) return r; }
-                        return rand && Zurueck((genau ??= Sk(p))(x)) is { } s ? s : r;
-                    };
-                }
-            case Potenz w:
-                {
-                    var b = M(w.Basis);
-                    if (w.Exponent.Enthaelt("x")) { var e = M(w.Exponent); return x => HochVariabel(b(x), e(x)); }
-                    var ev = Auswertung.Wert(w.Exponent); if (double.IsNaN(ev)) return _ => Undef;
-                    var q = Auswertung.Exakt(w.Exponent); var ganz = q is { IstGanz: true }; var ungeradeWurzel = q is { IstGanz: false } r && r.N % 2 == 1; var gerade = q is { } z && z.Z % 2 == 0;
-                    var genau = ev is 2 or -1 ? 3 * U : ganz && Math.Abs(ev) <= 8 ? 12 * U : 80 * U;
-                    return x => HochFest(b(x), ev, ganz, ungeradeWurzel, gerade, genau);
-                }
-            case Fkt f: { var a = M(f.Argument); var n = f.Name; return x => Funktion(n, a(x)); }
-            default: return _ => Undef;
+                        // feste Faktoren am Anfang (2·x, −x) nur einmal rechnen
+                        var fest = new Messwert(1, 0, 0); var festRand = false; var k = 0; for (; k < p.Faktoren.Count && !p.Faktoren[k].Enthaelt("x"); k++) { var m = M(p.Faktoren[k])(0); festRand |= AmRand(m); fest = Mal(fest, m); }
+                        if (fest.Art == Wertart.Undefiniert) return _ => Undef;
+                        var g = p.Faktoren.Skip(k).Select(M).ToArray(); Func<double, Skala>? genau = null; Func<double, Messwert>? zweite = null;
+                        return x =>
+                        {
+                            var r = fest; var rand = festRand;
+                            foreach (var h in g) { var m = h(x); rand |= AmRand(m); r = Mal(r, m); if (r.Art == Wertart.Undefiniert) return r; }
+                            if (!rand) return r; if (!merkt) return (zweite ??= Zweite(p))(x);
+                            Rechenzeit.Pruefe(); return Zurueck((genau ??= Skalen(p))(x)) ?? r;
+                        };
+                    }
+                case Potenz w:
+                    {
+                        var b = M(w.Basis);
+                        if (w.Exponent.Enthaelt("x")) { var e = M(w.Exponent); return x => HochVariabel(b(x), e(x)); }
+                        var ev = Auswertung.Wert(w.Exponent); if (double.IsNaN(ev)) return _ => Undef;
+                        var q = Auswertung.Exakt(w.Exponent); var ganz = q is { IstGanz: true }; var ungeradeWurzel = q is { IstGanz: false } r && r.N % 2 == 1; var gerade = q is { } z && z.Z % 2 == 0;
+                        var genau = ev is 2 or -1 ? 3 * U : ganz && Math.Abs(ev) <= 8 ? 12 * U : 80 * U;
+                        return x => HochFest(b(x), ev, ganz, ungeradeWurzel, gerade, genau);
+                    }
+                case Fkt f: { var a = M(f.Argument); var n = f.Name; return x => Funktion(n, a(x)); }
+                default: return _ => Undef;
+            }
+        }
+
+        /// <summary>So groß oder klein, dass das Produkt überlaufen oder verschwinden kann. Bei „zu groß“ ist der Wert ∞ oder NaN, beides fällt hier mit hinein.</summary>
+        static bool AmRand(in Messwert m) { var a = Math.Abs(m.W); return !(a < 1e140) || a < 1e-140 && a > 0; }
+
+        /// <summary>Übersetzt erst beim ersten Bedarf, also womöglich aus mehreren Threads zugleich.</summary>
+        Func<double, Skala> Skalen(Term t) { lock (_m) return Sk(t); }
+        Func<double, Messwert> Zweite(Term t) { lock (_m) return (_zweite ??= new(true)).Von(t); }
+
+        Func<double, Skala> Sk(Term t)
+        {
+            if (_s.TryGetValue(t, out var fertig)) return fertig; var f = SkInnen(t); return _s[t] = t is Produkt && Verschachtelt(t) ? Merke(f) : f;
+        }
+
+        Func<double, Skala> SkInnen(Term t)
+        {
+            switch (t)
+            {
+                case Produkt p: { var g = p.Faktoren.Select(Sk).ToArray(); return x => { var r = new Skala(0, new(1, 0, 0)); foreach (var h in g) { var m = h(x); r = Norm(r.S + m.S, Mal(r.M, m.M)); if (!r.M.Definiert) return r; } return r; }; }
+                case Summe s:
+                    {
+                        var g = s.Glieder.Select(Sk).ToArray();
+                        return x =>
+                        {
+                            var m = new Skala[g.Length]; var hoch = double.NegativeInfinity; for (var i = 0; i < g.Length; i++) { m[i] = g[i](x); if (!m[i].M.Definiert) return m[i]; if (m[i].M.W != 0 || m[i].M.E != 0 || m[i].M.D != 0) hoch = Math.Max(hoch, m[i].S); }
+                            var r = new Messwert(0, 0, 0); if (double.IsNegativeInfinity(hoch)) return new(0, r); foreach (var h in m) r = Plus(r, Mit(h.M, Math.Min(0, h.S - hoch))); return Norm(hoch, r);
+                        };
+                    }
+                case Potenz { Exponent: var h } w when !h.Enthaelt("x") && Auswertung.Wert(h) is var ev && double.IsFinite(ev):
+                    {
+                        var b = Sk(w.Basis); var q = Auswertung.Exakt(h); var ganz = q is { IstGanz: true }; var ungerade = q is { IstGanz: false } r && r.N % 2 == 1; var gerade = q is { } z && z.Z % 2 == 0;
+                        return x => { var m = b(x); return Norm(m.S * ev, HochFest(m.M, ev, ganz, ungerade, gerade, 80 * U)); };
+                    }
+                case Potenz w when !w.Basis.Enthaelt("x") && Auswertung.Wert(w.Basis) is > 0 and < double.PositiveInfinity and var basis:
+                    {
+                        var e = M(w.Exponent); var l = Math.Log(basis);
+                        return x => { var m = e(x); if (!m.Definiert) return new(0, m); var el = Math.Abs(l) * m.E + U * (8 + 2 * Math.Abs(m.W * l)); return new(m.W * l, new(1, el < 0.5 ? el * 1.4 : Math.Exp(el), m.D * l)); };
+                    }
+                default: { var f = M(t); return x => Norm(0, f(x)); }
+            }
         }
     }
 
@@ -82,34 +157,6 @@ public static class Messung
         if (!s.M.Definiert || double.IsNaN(s.S)) return null; if (s.M.W == 0) return Mit(s.M, s.S) is var n && double.IsFinite(n.E) ? n : null;
         var k = s.S + Math.Log(Math.Abs(s.M.W)); if (k > 709.7) return Gross(Math.Sign(s.M.W) * double.PositiveInfinity);
         var m = Mit(s.M, s.S); return k < -744 || m.W == 0 ? new(Math.Sign(s.M.W) * Winzig, s.M.Zeichen != 0 ? 0 : Winzig, 0) : m;
-    }
-
-    static Func<double, Skala> Sk(Term t)
-    {
-        switch (t)
-        {
-            case Produkt p: { var g = p.Faktoren.Select(Sk).ToArray(); return x => { var r = new Skala(0, new(1, 0, 0)); foreach (var h in g) { var m = h(x); r = Norm(r.S + m.S, Mal(r.M, m.M)); if (!r.M.Definiert) return r; } return r; }; }
-            case Summe s:
-                {
-                    var g = s.Glieder.Select(Sk).ToArray();
-                    return x =>
-                    {
-                        var m = new Skala[g.Length]; var hoch = double.NegativeInfinity; for (var i = 0; i < g.Length; i++) { m[i] = g[i](x); if (!m[i].M.Definiert) return m[i]; if (m[i].M.W != 0 || m[i].M.E != 0 || m[i].M.D != 0) hoch = Math.Max(hoch, m[i].S); }
-                        var r = new Messwert(0, 0, 0); if (double.IsNegativeInfinity(hoch)) return new(0, r); foreach (var h in m) r = Plus(r, Mit(h.M, Math.Min(0, h.S - hoch))); return Norm(hoch, r);
-                    };
-                }
-            case Potenz { Exponent: var h } w when !h.Enthaelt("x") && Auswertung.Wert(h) is var ev && double.IsFinite(ev):
-                {
-                    var b = Sk(w.Basis); var q = Auswertung.Exakt(h); var ganz = q is { IstGanz: true }; var ungerade = q is { IstGanz: false } r && r.N % 2 == 1; var gerade = q is { } z && z.Z % 2 == 0;
-                    return x => { var m = b(x); return Norm(m.S * ev, HochFest(m.M, ev, ganz, ungerade, gerade, 80 * U)); };
-                }
-            case Potenz w when !w.Basis.Enthaelt("x") && Auswertung.Wert(w.Basis) is > 0 and < double.PositiveInfinity and var basis:
-                {
-                    var e = M(w.Exponent); var l = Math.Log(basis);
-                    return x => { var m = e(x); if (!m.Definiert) return new(0, m); var el = Math.Abs(l) * m.E + U * (8 + 2 * Math.Abs(m.W * l)); return new(m.W * l, new(1, el < 0.5 ? el * 1.4 : Math.Exp(el), m.D * l)); };
-                }
-            default: { var f = M(t); return x => Norm(0, f(x)); }
-        }
     }
 
     internal static Messwert Plus(in Messwert a, in Messwert b)

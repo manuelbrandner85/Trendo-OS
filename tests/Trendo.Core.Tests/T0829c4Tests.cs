@@ -73,6 +73,49 @@ public class T0829c4Tests
         Assert.False(double.IsFinite(Welt("1/x*x")["f"].F!(0))); Assert.False(double.IsFinite(Welt("x^2/x")["f"].F!(0))); Assert.Equal(Math.Exp(5), Welt("e^(2x)/e^(2x-5)")["f"].F!(900), 6);
     }
 
+    // ---------- Sicherheit: Nachrechnen mit getrennter Größenordnung ----------
+    static string Stufen(string vor, string nach, int n) => string.Concat(Enumerable.Repeat(vor, n)) + "x" + string.Concat(Enumerable.Repeat(nach, n));
+
+    [Theory(DisplayName = "T-0829c4 (Sicherheit) Tief geschachtelte winzige und riesige Faktoren: der Aufwand wächst nicht mit jeder Stufe aufs Doppelte")]
+    [InlineData("10^(-200)*sin(", ")", 40)] [InlineData("10^(-200)*sin(", ")", 200)] [InlineData("10^(-200)*(1+", ")", 200)] [InlineData("sin(10^(-200)*", ")^2", 200)] [InlineData("10^(-200)*e^(", ")", 40)] [InlineData("10^200*atan(", ")", 45)] [InlineData("10^(-200)*abs(", ")", 60)] [InlineData("10^(-200)*x^(", ")", 45)]
+    public void Geschachtelt(string vor, string nach, int n)
+    {
+        while (n > 5) { try { TermLeser.Lies(Stufen(vor, nach, n)); break; } catch (FormatException) { n--; } } // tiefste erlaubte Schachtelung
+        Assert.True(n >= 30, $"nur {n} Stufen erlaubt"); var t = TermLeser.Lies(Stufen(vor, nach, n)); Exception? fehler = null;
+        var faden = new Thread(() => { try { var f = GraphWelt.Uebersetze(t); var m = Messung.Uebersetze(t); foreach (var x in new[] { 0.7, 1, -2.3, 40 }) { f(x); m(x); } } catch (Exception e) { fehler = e; } }, 16 << 20) { IsBackground = true };
+        faden.Start(); Assert.True(faden.Join(1000), $"{n} Stufen: über 1 s für vier Stellen"); Assert.Null(fehler);
+    }
+
+    [Fact(DisplayName = "T-0829c4 (Sicherheit) Die ganze Untersuchung solcher Funktionen endet mit Antwort oder Meldung an der Zeitgrenze, auch über eine Kette von Funktionen")]
+    public void GeschachteltGanz()
+    {
+        var kette = new List<GraphObjekt> { new("a", "funktion", Stufen("10^(-200)*sin(", ")", 40)) }; kette.Add(new("b", "funktion", "10^(-200)*a(a(x))")); kette.Add(new("c", "funktion", "a'(x)")); Exception? fehler = null; var zeit = new List<string>();
+        var faden = new Thread(() =>
+        {
+            try
+            {
+                var w = new GraphWelt(kette);
+                foreach (var n in new[] { "a", "b", "c" })
+                {
+                    var uhr = System.Diagnostics.Stopwatch.StartNew(); if (w[n].Fehler is null) try { using var grenze = Rechenzeit.Grenze(TimeSpan.FromMilliseconds(700)); FunktionsAnalyse.Voll(w[n].Term!, -10, 10); } catch (OperationCanceledException) { }
+                    if (uhr.ElapsedMilliseconds > 1500) zeit.Add($"{n}: {uhr.ElapsedMilliseconds} ms");
+                }
+            }
+            catch (Exception e) { fehler = e; }
+        }, 16 << 20) { IsBackground = true };
+        faden.Start(); Assert.True(faden.Join(8000), "hängt"); Assert.Null(fehler); Assert.Empty(zeit);
+    }
+
+    [Fact(DisplayName = "T-0829c4 (Sicherheit) Gleichzeitiges Auswerten aus mehreren Threads liefert dieselben Werte wie nacheinander")]
+    public void Gleichzeitig()
+    {
+        foreach (var t in new[] { Welt("tanh(x^2)")["g"].Term!, TermLeser.Lies(Stufen("10^(-200)*e^(3*", ")", 6)), TermLeser.Lies("10^(-180)*sin(10^(-180)*x*e^(2x))*e^(x^2)") })
+        {
+            var xs = Enumerable.Range(0, 4000).Select(i => -30 + i * 0.015).ToArray(); var einzeln = xs.Select(x => Messung.Uebersetze(t)(x)).ToArray(); var f = Messung.Uebersetze(t); var g = GraphWelt.Uebersetze(t); var erwartet = xs.Select(x => GraphWelt.Uebersetze(t)(x)).ToArray();
+            Parallel.For(0, 8 * xs.Length, k => { var i = k * 7919 % xs.Length; Assert.Equal(einzeln[i], f(xs[i])); Assert.Equal(erwartet[i], g(xs[i])); });
+        }
+    }
+
     // ---------- 5 ----------
     [Theory(DisplayName = "T-0829c4 (5) Rechnung ohne Variable und ohne gewählte Art zeigt den Wert")]
     [InlineData("sinh(1)", "1,1752011936")] [InlineData("cosh(2)", "3,7621956911")] [InlineData("tanh(1)", "0,761594156")] [InlineData("sin(1)", "0,8414709848")] [InlineData("e^2", "7,3890560989")] [InlineData("sin(0)", "0")] [InlineData("1/2+1/3", "5/6")]
