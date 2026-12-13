@@ -171,7 +171,7 @@ public partial class MainWindow
     {
         var sp = new StackPanel { Name = "train-batch", Spacing = 6 };
         sp.Children.Add(H("Auf Dateien anwenden", 14));
-        sp.Children.Add(P("Die KI ordnet jede Zeile einer CSV-Datei oder jede Textdatei eines Ordners ein. Du kannst Dateien auch hierher ziehen.", Muted, 11));
+        sp.Children.Add(P("Die KI ordnet jede Zeile einer CSV-Datei oder jede Textdatei eines Ordners ein. Du kannst Dateien auch hierher ziehen.", T29Muted, 11));
         var csvBtn = new Button { Name = "train-apply-csv-big", Content = "CSV-Datei einordnen …", Padding = new Thickness(12, 5), IsEnabled = !_trBusy };
         csvBtn.Click += (_, _) => _ = TrainPickCsv(d);
         ToolTip.SetTip(csvBtn, "Jede Zeile bekommt eine Kategorie und eine Sicherheit (Strg+E).");
@@ -182,7 +182,7 @@ public partial class MainWindow
         if (_trBusy)
         {
             _trBar = new ProgressBar { Name = "train-batch-progress", Minimum = 0, Maximum = 1, Height = 8, Margin = new Thickness(0, 4, 0, 0) };
-            _trBarText = new TextBlock { Name = "train-batch-progress-text", Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+            _trBarText = new TextBlock { Name = "train-batch-progress-text", Foreground = T29Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
             var stop = new Button { Name = "train-batch-cancel", Content = "Abbrechen", Padding = new Thickness(10, 3), Margin = new Thickness(8, 0, 0, 0) };
             stop.Click += (_, _) => TrainBatchCancel();
             TrainProgressRefresh();
@@ -201,17 +201,17 @@ public partial class MainWindow
             {
                 var all = int.TryParse(d.Text("batchTotal"), out var tt) ? tt : 0;
                 var t = $"⚠ Nur die ersten {ClassifierBatch.MaxItems.ToString("N0", De)} von {all.ToString("N0", De)} {(csvKind ? "Zeilen" : "Dateien")} sind eingeordnet – mehr geht in einem Lauf nicht. Teile die Datei auf, um den Rest einzuordnen.";
-                var tb = P(t, StatusBrush(t), 11); tb.Name = "train-batch-truncated"; sp.Children.Add(tb);
+                var tb = P(t, T29Status(t), 11); tb.Name = "train-batch-truncated"; sp.Children.Add(tb);
             }
             if (d.Text("batchModel") is { Length: > 0 } bm && TrainModel(d) is not null && bm != TrainModelHash(d))
             {
                 const string t = "⚠ Mit einem älteren Modell erstellt – seitdem wurde neu trainiert oder ein anderes Modell geladen. Noch einmal einordnen, um das aktuelle Modell zu nutzen.";
-                var tb = P(t, StatusBrush(t), 11); tb.Name = "train-batch-oldmodel"; sp.Children.Add(tb);
+                var tb = P(t, T29Status(t), 11); tb.Name = "train-batch-oldmodel"; sp.Children.Add(tb);
             }
             if (legacy.Length == 0 && TrainBatchFile(d) is { } bf && !File.Exists(bf))
             {
                 const string t = "⚠ Die Datei mit allen Vorhersagen fehlt auf diesem Rechner – hier steht nur die Vorschau. Bitte noch einmal einordnen.";
-                var tb = P(t, StatusBrush(t), 11); tb.Name = "train-batch-missing"; sp.Children.Add(tb);
+                var tb = P(t, T29Status(t), 11); tb.Name = "train-batch-missing"; sp.Children.Add(tb);
             }
             if (csvKind && d.Text("batchHeader").Length > 0)
             {
@@ -232,13 +232,13 @@ public partial class MainWindow
                     for (var c = 0; c < 3; c++)
                     {
                         var v = show[c] >= 0 && show[c] < rows[r].Count ? rows[r][show[c]] : "";
-                        var tb = new TextBlock { Text = v.ReplaceLineEndings(" "), FontSize = 11.5, Foreground = r == 0 ? Muted : c == 1 ? Accent : Text, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 8, 1),
+                        var tb = new TextBlock { Text = v.ReplaceLineEndings(" "), FontSize = 11.5, Foreground = r == 0 ? T29Muted : c == 1 ? T29Gold : Text, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 8, 1),
                             FontWeight = r == 0 ? FontWeight.SemiBold : FontWeight.Normal };
                         Grid.SetRow(tb, r); Grid.SetColumn(tb, c); g.Children.Add(tb);
                     }
                 }
                 sp.Children.Add(g);
-                if (total > rows.Count - 1) sp.Children.Add(P($"… und {(total - (rows.Count - 1)).ToString("N0", De)} weitere – alle stehen in der gespeicherten Datei.", Muted, 11));
+                if (total > rows.Count - 1) sp.Children.Add(P($"… und {(total - (rows.Count - 1)).ToString("N0", De)} weitere – alle stehen in der gespeicherten Datei.", T29Muted, 11));
             }
             var save = new Button { Name = "train-batch-save", Content = "Vorhersagen speichern …", Padding = new Thickness(12, 5), Margin = new Thickness(0, 4, 0, 0), IsEnabled = !_trBusy };
             save.Click += (_, _) => _ = TrainSaveBatch(d);
@@ -286,12 +286,13 @@ public partial class MainWindow
     [
         new("Modell",
         [
-            new("train-key-run", "Trainieren", () => ProgramRun(TrainKey, () => TrainRun(d)), "F5"),
+            new("train-key-run", "Trainieren", () => ProgramRun(TrainKey, () => TrainStart(d)), "F5", () => _tsCts is null),
             MenuCmd.Separator,
             new("train-key-csv", "CSV-Datei einordnen …", () => _ = TrainPickCsv(d), "Strg+E", () => !_trBusy && TrainModel(d) is not null),
             new("train-key-folder", "Ordner einordnen …", () => _ = TrainPickFolder(d), "Strg+Umschalt+E", () => !_trBusy && TrainModel(d) is not null),
             new("train-key-save", "Vorhersagen speichern …", () => _ = TrainSaveBatch(d), "", () => TrainHasBatch(d)),
             new("train-key-cancel", "Einordnen abbrechen", TrainBatchCancel, "", () => _trBusy),
+            new("train-key-stop", "Training abbrechen", TrainStop, "", () => _tsCts is not null),
         ]),
     ];
 }

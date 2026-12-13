@@ -225,6 +225,7 @@ public class KreativStudios3_Ui
             Assert.True(t1.Result);
             Assert.Equal((1, 1), (a.Calls, b.Calls));
             Assert.Contains("2 von 3 Antworten", w.ProgramMessage(K));
+            d.Set("starsOn", true, "Sterne"); // T-0829b: Sterne sind eine zuschaltbare Zusatzwertung
             w.Show(K); Settle();
             var heads = Enumerable.Range(0, 3).Select(p => w.Find<TextBlock>($"models-head-0-{p}").Text!).ToList();
             Assert.All(heads, h => Assert.DoesNotContain("Quelle", h)); // verdeckt
@@ -241,6 +242,7 @@ public class KreativStudios3_Ui
             Tap(w, "models-reveal-0");
             Assert.Contains("Quelle A · a1", w.Find<TextBlock>($"models-head-0-{posA}").Text);
             Assert.False(w.Find<Button>($"models-star-0-{posA}-1").IsEnabled);
+            w.ModelsShow("rang"); Settle(); // T-0829b: Tabellen stehen im Bereich „Rangliste“
             var table = w.Find<Grid>("models-table").Children.OfType<TextBlock>().Select(t => t.Text).ToList();
             Assert.Equal("Quelle A · a1", table[6]); // erste Zeile nach den Spaltenköpfen: beste Quelle
             Assert.Contains("| Quelle A · a1 | 1 | 5,0 | 1 |", File.ReadAllText(Export(w, K, "md", root)));
@@ -282,8 +284,7 @@ public class KreativStudios3_Ui
             Assert.Equal(31, File.ReadAllLines(csv).Length);
 
             // Beispiel ändern: alte Prüfung gilt nicht mehr
-            w.Find<TextBox>("train-label-0").Text = "Termin"; w.Find<TextBox>("train-label-0").Focus(); Settle();
-            w.Find<TextBox>("train-text-1").Focus(); Settle();
+            w.ProgramRun(K, () => w.TrainMove(d, [0], "Termin")); Settle(); // T-0829b: Kategorie wechseln = in die andere Karte verschieben
             Assert.Equal("Termin", d.List("examples")[0]!["label"]!.ToString());
             Assert.Contains(w.Find<StackPanel>("train-result").Children.OfType<TextBlock>(), t => t.Text!.Contains("seit dem Training geändert"));
             Assert.Throws<InvalidOperationException>(() => Export(w, K, "md", root));
@@ -293,7 +294,7 @@ public class KreativStudios3_Ui
             var d2 = w.ProgramActive(K)!;
             w.PickOverride = _ => Task.FromResult<string[]?>([csv]);
             RealClick(w, w.Find<Button>("prog-cmd-train-import")); WaitFor(() => d2.List("examples").Count > 2);
-            Assert.Equal(32, d2.List("examples").Count); // zwei leere Zeilen der Vorlage + 30
+            Assert.Equal(30, d2.List("examples").Count); // T-0829b: die leere Vorlage hat zwei leere Kategorien statt zwei leerer Zeilen
             w.PickOverride = _ => Task.FromResult<string[]?>([model]);
             w.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Profi); w.Show(K); Settle();
             RealClick(w, w.Find<Button>("prog-cmd-train-load")); WaitFor(() => d2.Text("model").Length > 0);

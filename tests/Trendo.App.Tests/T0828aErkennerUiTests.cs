@@ -29,8 +29,6 @@ public class T0828aErkenner_Ui
         "naturwissenschaft-programm",   // Ausbau V2/V3 geplant
         "quiz-programm",                // Ausbau V2/V3 geplant
         "bild-ki-programm",             // Ausbau V2/V3 geplant
-        "ki-trainieren-programm",       // Ausbau V2/V3 geplant
-        "modelle-vergleichen-programm", // Ausbau V2/V3 geplant
         "quellen-programm",             // Ausbau V2/V3 geplant (Recherche mit Quellen)
     };
 

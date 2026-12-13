@@ -14,15 +14,15 @@
 - ✓ Modell als JSON speichern und wieder laden
 - ✓ Stapel: CSV oder ganzen Ordner einordnen, mit Fortschritt und Abbrechen; Vorhersagen als CSV (Formeln entschärft)
 - ✗ Bilder, Töne oder Körperhaltungen klassifizieren (Teachable Machine)
-- ✗ Vortrainiertes Sprachmodell feinjustieren (AutoTrain/Model Maker), Kennzahl F1
-- ✗ Kreuzvalidierung und Einstellen der Lernparameter in der Oberfläche
+- ✗ Vortrainiertes Sprachmodell feinjustieren (AutoTrain/Model Maker)
+- ✓ Kennzahl F1 je Kategorie
+- ✓ Kreuzvalidierung und Einstellen der Lernparameter in der Oberfläche
 - ✗ Export in ein verbreitetes Modellformat (z. B. ONNX oder TFLite) zur Nutzung außerhalb von Trendo
-- ✗ Nachlernen aus Fehlern: falsch eingeordnete Texte mit einem Klick als neues Beispiel übernehmen
+- ✓ Nachlernen aus Fehlern: falsch eingeordnete Texte mit einem Klick als neues Beispiel übernehmen
 
 ## Bedienkonzept
-Links die Beispieltabelle (Text | Kategorie) mit „Beispiel hinzufügen“, rechts nach dem Training die Auswertung mit Verwechslungstabelle und das Ausprobierfeld. Menüband: Training, Modell, Anwenden (CSV/Ordner einordnen, Vorhersagen speichern). Rechts Prüfanteil, Startwert und eine kurze Erklärung, wie die KI lernt.
+Drei Spalten von links nach rechts: Kategorien als Karten mit ihren Beispielen (tippen, einfügen, ziehen, Dateien ablegen) → Training mit Fortschritt, Abbrechen und aufklappbaren Einstellungen → Ausprobieren mit Balken je Kategorie und der Güte auf zurückgehaltenen Beispielen. Schmal stehen die Spalten untereinander.
 
 ## Nächste Schritte
-1. Fehlerliste der Prüfung mit „Als Beispiel übernehmen“; F1 je Kategorie
-2. Kreuzvalidierung (k-fach) und Glättung als Einstellung
-3. Export in ein offenes Format; Bilder als zweite Datenart (mit lokalem Merkmalsmodell)
+1. Export in ein offenes Format
+2. Bilder als zweite Datenart (mit lokalem Merkmalsmodell)
