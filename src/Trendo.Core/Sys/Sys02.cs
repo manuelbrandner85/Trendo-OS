@@ -160,11 +160,14 @@ public static class Renamer
         foreach (var m in moves) ChildWrite.DemandMove(by, m.From, m.To, audit);
         var targets = moves.Select(m => m.To).ToHashSet(StringComparer.OrdinalIgnoreCase); var sources = moves.Select(m => m.From).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var t in targets) if (File.Exists(t) && !sources.Contains(t)) throw new IOException("Gibt es schon: " + Path.GetFileName(t));
-        var tmp = moves.Select(m => (m, T: m.From + ".trendo-" + Guid.NewGuid().ToString("N")[..8])).ToList();
-        foreach (var (m, t) in tmp) { Directory.CreateDirectory(Path.GetDirectoryName(t)!); File.Move(m.From, t); }
-        foreach (var (m, t) in tmp) { Directory.CreateDirectory(Path.GetDirectoryName(m.To)!); File.Move(t, m.To); }
-        Directory.CreateDirectory(undoDir);
-        var u = Path.Combine(undoDir, $"rueckgaengig-{DateTime.Now:yyyyMMdd-HHmmssfff}.json"); J.Save(u, moves); return u;
+        Aufraeumen(by, audit, undoDir);
+        var u = Path.Combine(undoDir, $"rueckgaengig-{DateTime.Now:yyyyMMdd-HHmmssfff}.json"); J.Save(u, moves);
+        Umbenennung.Ausfuehren(moves, undoDir, u, zurueck: false); return u; // T-0830c: ganz oder gar nicht
+    }
+    /// <summary>T-0830c: Wurde ein Umbenennen unterbrochen (Absturz, Stromausfall), alle Dateien an ihren alten Platz zurückbringen. Liefert die Zahl der Dateien.</summary>
+    public static int Aufraeumen(Principal by, AuditLog audit, string undoDir)
+    {
+        var n = Umbenennung.Aufraeumen(undoDir, (von, nach) => ChildWrite.DemandMove(by, von, nach, audit)); if (n > 0) audit.Append("app", "files.rename.zurueckgesetzt", $"{n} Dateien"); return n;
     }
     /// <summary>T-0815: Was „Rückgängig“ mit dieser Datei zurücknehmen würde (Vorher → Nachher wie beim Ausführen) – nur lesen, z. B. für die Zustimmungskarte.</summary>
     public static IReadOnlyList<Move> Pending(string undoFile) => J.Load<Move>(undoFile);
@@ -173,10 +176,9 @@ public static class Renamer
         var back = MitAngaben([.. J.Load<Move>(undoFile).Where(m => !Seitendatei(m.To) || File.Exists(m.To)).Select(m => new Move(m.To, m.From))]); // T-0830: inzwischen gelöschte Bewertung hält nichts auf, eine neue kommt mit
         foreach (var m in back) ChildWrite.DemandMove(by, m.From, m.To, audit); // T-0764 (13. Prüfrunde): auch zurück nur in der Freigabe
         foreach (var m in back) if (!File.Exists(m.From)) throw new IOException("Datei fehlt inzwischen: " + Path.GetFileName(m.From));
-        var tmp = back.Select(m => (m, T: m.From + ".trendo-" + Guid.NewGuid().ToString("N")[..8])).ToList();
-        foreach (var (m, t) in tmp) File.Move(m.From, t);
-        foreach (var (m, t) in tmp) { Directory.CreateDirectory(Path.GetDirectoryName(m.To)!); File.Move(t, m.To); }
-        File.Delete(undoFile);
+        var weg = back.Select(m => m.From).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var m in back) if (File.Exists(m.To) && !weg.Contains(m.To)) throw new IOException($"„{Path.GetFileName(m.To)}“ gibt es dort inzwischen schon wieder. Es wurde nichts zurückgesetzt.");
+        Umbenennung.Ausfuehren(back, Path.GetDirectoryName(Path.GetFullPath(undoFile))!, undoFile, zurueck: true); // T-0830c: ganz oder gar nicht
     }
 }
 

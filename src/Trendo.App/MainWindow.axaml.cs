@@ -169,6 +169,7 @@ public sealed partial class MainWindow : Window
         InitClaudeOperate(); // Claude kennt und bedient jedes Programm, Rechtsklick „✳ Claude fragen“
         if (!opt.Isolated) InitClaudeStages(); // nach der Abo-Pause macht Claude weiter (Etappen)
         if (!opt.Isolated) _ = Task.Run(() => Trendo.Core.Sys.Sichern.Sicherung.ZwischendateienAufraeumen(DateTimeOffset.UtcNow)); // T-0821k2: verwaiste eigene Zwischendateien (älter als 1 Tag) nach einem Absturz
+        _ = Task.Run(UmbenennungAufraeumen); // T-0830c: unterbrochenes Umbenennen zurücksetzen
         var scaler = new LayoutTransformControl { Child = root };
         Content = scaler;
         void DoRescale()
@@ -335,6 +336,15 @@ public sealed partial class MainWindow : Window
             WindowReveal.Force(this);
         }
         Activate();
+    }
+
+    /// <summary>T-0830c: Ist Trendo mitten im Umbenennen abgestürzt, liegen Dateien unter Zwischennamen. Beim nächsten Start bekommen sie ihre alten Namen wieder.</summary>
+    internal void UmbenennungAufraeumen()
+    {
+        int n;
+        try { n = Trendo.Core.Sys.Renamer.Aufraeumen(CurrentPrincipal, _core.Audit, PhotosUndoDir); }
+        catch (Exception e) { _core.Audit.Append("app", "files.rename.zuruecksetzen.fehler", e.Message); return; }
+        if (n > 0) _ui.Post(() => Toast(n == 1 ? "Das Umbenennen war unterbrochen. Eine Datei hat ihren alten Namen wieder." : $"Das Umbenennen war unterbrochen. {n} Dateien haben ihre alten Namen wieder."));
     }
 
     private async void OnOpened(object? s, EventArgs e)
