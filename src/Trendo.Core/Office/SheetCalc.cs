@@ -236,8 +236,10 @@ public sealed partial class SheetCalc(SheetDoc doc)
 
         static double RoundTo(double x, int digits, MidpointRounding m)
         {
-            if (digits >= 0) return Math.Round(x, Math.Min(digits, 15), m);
-            var f = Math.Pow(10, -digits); return Math.Round(x / f, m) * f;
+            if (digits is >= 0 and <= 15) return Math.Round(x, digits, m);
+            // T-0829c5: Math.Round kann höchstens 15 Stellen – RUNDEN(1,23E-18; 20) wurde still zu 0
+            if (digits > 15) { var g = Math.Pow(10, digits); return x == 0 || Math.Abs(x) * g >= 1L << 53 ? x : Math.Round(x * g, m) / g; }
+            var f = Math.Pow(10, -(double)digits); return double.IsInfinity(f) ? 0 : Math.Round(x / f, m) * f;
         }
 
         static double RoundDir(double x, int digits, bool up)
@@ -358,12 +360,13 @@ public static class SheetFormat
 
     static string SafeDate(double x, string fmt) { try { return FromSerial(x).ToString(fmt, De); } catch (ArgumentOutOfRangeException) { return "###"; } }
 
-    /// <summary>„Standard“: bis zu 10 gültige Stellen, ohne überflüssige Nullen; sehr große/kleine Zahlen wissenschaftlich.</summary>
+    /// <summary>„Standard“: bis zu 10 gültige Stellen, ohne überflüssige Nullen; sehr große und sehr kleine Zahlen wissenschaftlich.
+    /// T-0829c5: unter 0,0001 wissenschaftlich wie in anderen Tabellenprogrammen (1E-07) – vorher verlangte 10⁻⁷ mehr als 15 Rundungsstellen und brach Anzeige und PDF ab.</summary>
     public static string General(double x)
     {
         if (x == 0) return "0";
         var a = Math.Abs(x);
-        if (a >= 1e11 || a < 1e-9) return x.ToString("0.#####E+00", De);
+        if (a >= 1e11 || a < 1e-4) return x.ToString("0.#####E+00", De);
         return Math.Round(x, Math.Max(0, 10 - (int)Math.Floor(Math.Log10(a)) - 1)).ToString("0.##########", De);
     }
 }

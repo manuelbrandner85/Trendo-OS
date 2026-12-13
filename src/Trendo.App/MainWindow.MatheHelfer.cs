@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Trendo.Core;
 using Trendo.Core.Programs;
@@ -84,7 +85,7 @@ public partial class MainWindow
                + "Gib NUR die Aufgabe an, nie das Ergebnis: Lösen, Rechnen und die Probe übernimmt der Rechenkern des Programms. Eine Gleichung wie „x = 5“ ist schon ein Ergebnis und wird abgelehnt. "
                + "Beispiel für „Ein Rechteck ist 3 cm länger als breit und hat 40 cm² Fläche“: {\"steps\":[{\"action\":\"mathe.rechnung\",\"args\":{\"art\":\"gleichung\",\"eingabe\":\"x*(x+3) = 40\"}}]}",
         Workspace = MhWorkspace,
-        Status = d => { var n = d.List("rechnungen").Count; var ob = d.List("objekte").Count; if (n == 0) return ob == 0 ? "Noch keine Rechnung" : $"{ob} Objekt(e) auf der Graphfläche"; var l = Enumerable.Range(0, n).Select(i => MhLoesungOderSpaeter(d, i)).ToList(); var offen = l.Count(x => x is null); var fehl = l.Count(x => x is { } v && (v.L is { ProbeOk: false } || v.Fehler is not null)); return (ob > 0 ? $"{ob} Objekt(e) · " : "") + $"{n} Rechnung(en) · " + (offen > 0 ? $"{offen} rechnet noch" : fehl == 0 ? "alle Proben bestanden" : $"{fehl} ohne bestandene Probe"); },
+        Status = d => { var n = d.List("rechnungen").Count; var ob = d.List("objekte").Count; if (n == 0) return ob == 0 ? "Noch keine Rechnung" : $"{ob} Objekt(e) auf der Graphfläche"; var l = Enumerable.Range(0, n).Select(i => MhLoesungOderSpaeter(d, i)).ToList(); var offen = l.Count(x => x is null); var ohne = l.Count(x => x?.L is { OhneWert: true }); var fehl = l.Count(x => x is { } v && (v.L is { ProbeOk: false, OhneWert: false } || v.Fehler is not null)); return (ob > 0 ? $"{ob} Objekt(e) · " : "") + $"{n} Rechnung(en) · " + (offen > 0 ? $"{offen} rechnet noch" : fehl == 0 ? ohne > 0 ? $"{ohne} ohne Zahlenwert" : "alle Proben bestanden" : $"{fehl} ohne bestandene Probe"); },
         Help = "Alles beginnt in der Eingabezeile. Enter zeichnet Festlegungen wie f(x) = x² − 4, a = 2, A = (1; 2), Kreis(A; 3) oder Strecke(A; B) und rechnet alles andere: 3x + 7 = 22, 3/4 + 5/6, [1 2; 3 4]^-1. "
              + "Auf der Graphfläche verschiebst du den Ausschnitt durch Ziehen, das Mausrad zoomt zum Mauszeiger (mit Umschalt nur waagerecht, mit Strg nur senkrecht). Punkte lassen sich ziehen. Klick auf eine Kurve zeigt Nullstellen, Extrema, Polstellen und Schnittpunkte. "
              + "Tastatur auf der Graphfläche: Pfeile verschieben, + und − zoomen, Pos1 zurück zum Start, Entf löscht das gewählte Objekt. "
@@ -184,8 +185,8 @@ public partial class MainWindow
         catch (Exception ex) when (ex is not OutOfMemoryException) { res = (null, FriendlyError.Say(ex)); }
         try
         {
-            _mhLaeuft.Remove(key); MhMerken(key, res);
-            if (CurrentView == MatheKey) Show(MatheKey);
+            _mhLaeuft.Remove(key); MhMerken(key, res); if (CurrentView != MatheKey) return;
+            if (ProgramActive(MatheKey) is { } d && _mhPlotDoc == d.Id && _mhListeHost is { } s && TopLevel.GetTopLevel(s) is not null) MhFokusBehalten(() => MhErgebnisse(d)); else MhFokusBehalten(() => Show(MatheKey));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { _progMsg[MatheKey] = "Anzeige nach dem Rechnen fehlgeschlagen: " + FriendlyError.Say(ex); }
     }
@@ -235,13 +236,13 @@ public partial class MainWindow
             if (_mhNeueste.GetValueOrDefault(fassung) != gen)          // dieselbe Aufgabe wurde inzwischen neu abgeschickt: diese Fassung ist veraltet
             {
                 Melde(MatheKey, d, $"Ältere Rechnung verworfen: „{(text.Length > 30 ? text[..30] + "…" : text)}“ wurde inzwischen neu abgeschickt – es gilt die neuere Fassung.");
-                if (CurrentView == MatheKey) Show(MatheKey);
+                if (CurrentView == MatheKey) MhFokusBehalten(() => Show(MatheKey));
                 return;
             }
             _mhNeueste.Remove(fassung);
             try { MhUebernehmen(d, e, text, res); }
             catch (ArgumentException ex) { Melde(MatheKey, d, ex.Message); }
-            if (CurrentView == MatheKey) Show(MatheKey);
+            if (CurrentView == MatheKey) MhFokusBehalten(() => Show(MatheKey));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { Melde(MatheKey, d, "Das Ergebnis ließ sich nicht übernehmen: " + FriendlyError.Say(ex)); }
         finally { _mhSpaet--; }
@@ -257,7 +258,7 @@ public partial class MainWindow
         d.Edit("Rechnen: " + (text.Length > 30 ? text[..30] + "…" : text), x => { ((JsonArray)(x["rechnungen"] ??= new JsonArray())).Add(e); if (!neuGetippt) x["eingabe"] = ""; });
         if (!neuGetippt) _mhTyped.Remove(d.Id);
         _mhSel[d.Id] = d.List("rechnungen").Count - 1; _mhObj.Remove(d.Id);
-        Melde(MatheKey, d, $"{MatheKern.ArtName(l.Art)}: {l.Ergebnis}" + (l.ProbeOk ? " – Probe bestanden." : l.Unsicher ? " – Achtung: Probe unsicher (gelb)." : " – Achtung: Probe nicht bestanden."));
+        Melde(MatheKey, d, $"{MatheKern.ArtName(l.Art)}: {l.Ergebnis}" + (l.ProbeOk ? " – Probe bestanden." : l.OhneWert ? "." : l.Unsicher ? " – Achtung: Probe unsicher (gelb)." : " – Achtung: Probe nicht bestanden."));
     }
 
     (Loesung? L, string? Fehler) MhPruefen(JsonObject e) => MhRechneSicher(MhAuftrag(e));
@@ -480,6 +481,24 @@ public partial class MainWindow
         if (_mhPlotDoc != d.Id || CurrentView != MatheKey) return; if (_mhListeHost is { } l) l.Content = MhRechnungen(d); if (_mhDetailHost is { } r && MhGewaehlt(d) is null && MhAuswahl(d) is >= 0 and var i) r.Content = MhDetail(d, i);
     }, Avalonia.Threading.DispatcherPriority.Background);
 
+    /// <summary>T-0829c5: Was im Hintergrund fertig wurde, erneuert nur Liste, Rechenweg und Statuszeile. Die ganze Seite neu aufzubauen kostete beim Öffnen mehrere hundert Millisekunden und nahm dem Eingabefeld den Fokus.</summary>
+    void MhErgebnisse(ProgramDocument d)
+    {
+        if (_mhListeHost is { } l) Neu(l, MhRechnungen(d));
+        if (_mhDetailHost is { } r && MhGewaehlt(d) is null && MhAuswahl(d) is >= 0 and var i) Neu(r, MhDetail(d, i));
+        if (ActivePageRoot is { } seite) foreach (var st in seite.GetLogicalDescendants().OfType<TextBlock>().Where(t => t.Name == "prog-status-text").ToList()) st.Text = Programs[MatheKey].Status?.Invoke(d) ?? "";
+        void Neu(ContentControl host, Control inhalt) { host.Content = inhalt; SimpleWords.PlainTexts(inhalt); SimplifyView(MatheKey, inhalt); ApplyAccessibility(inhalt); _ui.Post(() => CalmLook.Apply(inhalt)); } // wie beim Seitenaufbau (AfterShow)
+    }
+
+    /// <summary>T-0829c5: Fokus, Cursor und Auswahl überstehen das Erneuern. Wird das Feld selbst ersetzt, bekommt sein Nachfolger gleichen Namens alles zurück – sofort, damit kein Tastendruck dazwischen verloren geht.</summary>
+    void MhFokusBehalten(Action erneuern)
+    {
+        var c = FocusManager?.GetFocusedElement() as Control; var t = c as TextBox; var (cursor, von, bis) = (t?.CaretIndex ?? 0, t?.SelectionStart ?? 0, t?.SelectionEnd ?? 0); var ziel = _mhFokus;
+        erneuern(); if (c?.Name is not { Length: > 0 } name || ziel is not null || c.IsFocused || CurrentView != MatheKey) return;
+        UpdateLayout(); if (ActivePageRoot?.GetLogicalDescendants().OfType<Control>().FirstOrDefault(x => x.Name == name && x.GetType() == c.GetType()) is not { } neu || !neu.Focus(NavigationMethod.Unspecified)) return;
+        if (neu is not TextBox f) return; var n = f.Text?.Length ?? 0; f.CaretIndex = Math.Min(cursor, n); f.SelectionStart = Math.Min(von, n); f.SelectionEnd = Math.Min(bis, n);
+    }
+
     /// <summary>T-0829c: sehr lange Texte nur gekürzt anzeigen (im Dokument bleiben sie vollständig) – sonst hielte allein das Zeichnen die Oberfläche an.</summary>
     static string MhKurz(string s) => s.Length <= 300 ? s : s[..300] + " …";
 
@@ -603,30 +622,39 @@ public partial class MainWindow
     }
 
     /// <summary>T-0829c4: kurzer Versuch direkt; lange Terme (Ableitung von cot(cot(cot(cot(x))))) hielten das Fenster Sekunden an – sie rechnet der Hintergrund, null = kommt noch.</summary>
-    List<List<(double X, double Y)>?>? MhKurvenOderSpaeter(string graph, double a, double b)
+    List<List<(double X, double Y)>?>? MhKurvenOderSpaeter(string graph, double a, double b, Action fertig)
     {
         var schluessel = (graph, a, b); if (_mhKurven.TryGetValue(schluessel, out var c)) return c;
         var key = FormattableString.Invariant($"graph {a:R} {b:R} {graph}"); if (_mhLaeuft.Contains(key)) return null;
-        try { return Merken(MhKurven(graph, a, b, 80)); } catch (OperationCanceledException) { }
+        if (graph.Length <= 400) try { return Merken(MhKurven(graph, a, b, 80)); } catch (OperationCanceledException) { } // T-0829c5: bei langen Termen wäre der Versuch nur verlorene Zeit
         _mhLaeuft.Add(key); _ = Spaeter(); return null;
 
         List<List<(double X, double Y)>?> Merken(List<List<(double X, double Y)>?> k) { if (_mhKurven.Count > 100) _mhKurven.Clear(); return _mhKurven[schluessel] = k; }
         async Task Spaeter()
         {
-            List<List<(double X, double Y)>?> res = [];
+            List<List<(double X, double Y)>?> res = []; string? meldung = null;
             try { res = await Task.Run(() => MhKurven(graph, a, b, 15_000)); } catch (OperationCanceledException) { }
-            catch (Exception ex) when (ex is not OutOfMemoryException) { _progMsg[MatheKey] = "Der Graph ließ sich nicht berechnen: " + FriendlyError.Say(ex); }
-            try { _mhLaeuft.Remove(key); Merken(res); if (CurrentView == MatheKey) Show(MatheKey); }
-            catch (Exception ex) when (ex is not OutOfMemoryException) { _progMsg[MatheKey] = "Anzeige nach dem Rechnen fehlgeschlagen: " + FriendlyError.Say(ex); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { _progMsg[MatheKey] = meldung = "Der Graph ließ sich nicht berechnen: " + FriendlyError.Say(ex); }
+            try { _mhLaeuft.Remove(key); Merken(res); if (meldung is not null && CurrentView == MatheKey) MhFokusBehalten(() => Show(MatheKey)); else fertig(); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { _progMsg[MatheKey] = "Anzeige nach dem Rechnen fehlgeschlagen: " + FriendlyError.Say(ex); if (CurrentView == MatheKey) MhFokusBehalten(() => Show(MatheKey)); }
         }
     }
 
+    /// <summary>T-0829c5: Platz für den kleinen Graphen; kommt er später, tauscht nur er seinen Inhalt – Fokus, Cursor und Auswahl im Eingabefeld bleiben unberührt.</summary>
+    ContentControl? _mhGraphHost;
     Control MhGraph(ProgramDocument d, Loesung l)
+    {
+        var host = _mhGraphHost = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch }; host.Tag = (d, l); host.Content = MhGraphInhalt(d, l);
+        return host;
+    }
+    void MhGraphFertig(string graph) { if (_mhGraphHost is { Tag: (ProgramDocument d, Loesung l) } h && l.Graph == graph) { var neu = MhGraphInhalt(d, l); h.Content = neu; ApplyAccessibility(neu); } }
+
+    Control MhGraphInhalt(ProgramDocument d, Loesung l)
     {
         double a = -10, b = 10;
         try { a = Calc.Eval(d.Text("graphVon", "-10")); b = Calc.Eval(d.Text("graphBis", "10")); } catch (Exception e) when (e is FormatException or DivideByZeroException or OverflowException) { }
         if (!(b > a) || !double.IsFinite(b - a)) (a, b) = (-10, 10);
-        if (MhKurvenOderSpaeter(l.Graph, a, b) is not { } kurven) return new TextBlock { Name = "mh-graph-rechnet", Text = "Der Graph wird berechnet …", Foreground = Muted, FontSize = 12 };
+        if (MhKurvenOderSpaeter(l.Graph, a, b, () => MhGraphFertig(l.Graph)) is not { } kurven) return new TextBlock { Name = "mh-graph-rechnet", Text = "Der Graph wird berechnet …", Foreground = Muted, FontSize = 12 };
         if (kurven.Count == 0) return new TextBlock { Name = "mh-graph-fehlt", Text = "Der Graph dieser Rechnung ist zu aufwendig zum Zeichnen.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap };
         var gv = new GraphView { Name = "mh-graph", Height = 190, Background = Brush.Parse(C("#15171B", "#FFFFFF")), Foreground = Text, Farben = ThemeIsLight ? ["#8A6A00", "#0B7A6F"] : ["#D4A017", "#2BB3A3"] };
         var legende = new WrapPanel();

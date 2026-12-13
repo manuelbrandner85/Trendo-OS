@@ -30,7 +30,7 @@ public sealed class MatheLoesungAdapter : IStudioActionAdapter
     {
         var l = MatheKern.Rechne(Auftrag(call.Parameters));
         var md = Rechenblatt.Markdown("Lösungsweg", [BlattEintrag.Aus(l)]);
-        var qa = new QaResult(ActionId, l.ProbeOk, l.ProbeOk ? "Probe bestanden." : "Probe NICHT bestanden.", null, l.Eingabe, "MatheKern");
+        var qa = new QaResult(ActionId, l.ProbeOk, l.ProbeOk ? "Probe bestanden." : l.OhneWert ? "Keine Probe möglich: " + l.Ergebnis + "." : "Probe NICHT bestanden.", null, l.Eingabe, "MatheKern");
         return FieldKit.Save(call, FieldKit.Slot("mathe", call.Version, "loesungsweg.md"), md, l.Ergebnis, qa);
     }
     public AdapterOutcome SideEffect(AdapterCall call) => FieldKit.Blocked("Es gibt hier keine Wirkung nach außen.");

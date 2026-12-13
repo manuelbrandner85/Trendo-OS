@@ -27,6 +27,8 @@ public sealed record Loesung(MatheArt Art, string Eingabe, string Aufgabe, IRead
     public bool ProbeOk => Proben.Count > 0 && Proben.All(p => p.Ok && !p.Unsicher);
     /// <summary>Mindestens eine Probe ist unsicher (gelb) und keine ist fehlgeschlagen.</summary>
     public bool Unsicher => Proben.Any(p => p.Unsicher) && !Proben.Any(p => !p.Ok && !p.Unsicher);
+    /// <summary>T-0829c5: Die Aufgabe hat keinen Zahlenwert, den eine Probe vergleichen könnte – ln(0) ist nicht definiert, e^1000 zu groß für eine Dezimalzahl.</summary>
+    public bool OhneWert { get; init; }
 }
 
 /// <summary>Eigener, geprüfter Rechenkern des Mathe-Helfers: Terme vereinfachen, ausmultiplizieren und faktorisieren, lineare und quadratische Gleichungen
@@ -252,6 +254,8 @@ public static partial class MatheKern
                 schritte.Add(new Schritt("Hinweis: " + text, A(t)));
             }
         }
+        if (poly is null && !t.Variablen().Any() && OhneZahlenwert(t, ergebnis) is { } ohne)
+            return new Loesung(art, eingabe, (ausmultiplizieren ? "Multipliziere aus: " : "Vereinfache: ") + A(t), [.. schritte, new Schritt(ohne.Grund, ohne.Formel)], ohne.Ergebnis, ohne.Latex, [Probe.Gelb(ohne.Probe)], "", "x") { OhneWert = true };
         if (schritte.Count == 0) schritte.Add(new Schritt("Der Term lässt sich nicht weiter vereinfachen.", A(t)));
         // T-0781 (Gegenprüfung): Wer kürzt, verliert Definitionslücken – x/x = 1 gilt nur für x ≠ 0
         var luecken = NennerNull(t).Where(l => !NennerNull(ergebnis).Contains(l)).ToList();
@@ -260,6 +264,26 @@ public static partial class MatheKern
         var vars = ergebnis.Variablen().ToList();
         return new Loesung(art, eingabe, (ausmultiplizieren ? "Multipliziere aus: " : "Vereinfache: ") + A(t), schritte, A(ergebnis) + Naeherung(ergebnis), TermText.Latex(ergebnis), proben,
             vars.Count == 1 ? TermText.Eingabe(t) + ";" + TermText.Eingabe(ergebnis) : "", vars.FirstOrDefault() ?? "x");
+    }
+
+    /// <summary>T-0829c5: ln(0), ln(−1) und asin(2) sind nicht definiert, e^1000 ist zu groß für eine Dezimalzahl – beides ist keine durchgefallene Probe. null = es gibt einen Wert (oder es bleibt offen).</summary>
+    static (string Ergebnis, string Latex, string Grund, string Formel, string Probe)? OhneZahlenwert(Term t, Term ergebnis)
+    {
+        static bool Undefiniert(Term x) => double.IsNaN(Auswertung.Wert(x)) && Messung.Uebersetze(x)(0).Art == Wertart.Undefiniert;
+        if ((Undefiniert(t) ? t : Undefiniert(ergebnis) ? ergebnis : null) is { } kern) // ln(1 − 1) steht erst ausgerechnet sicher als ln(0) da
+        {
+            // die innerste Stelle, an der es keinen Wert gibt
+            while ((kern switch { Summe s => s.Glieder, Produkt p => p.Faktoren, Potenz w => [w.Basis, w.Exponent], Fkt f => (IReadOnlyList<Term>)[f.Argument], _ => [] }).FirstOrDefault(Undefiniert) is { } k) kern = k;
+            var grund = kern switch
+            {
+                Fkt { Name: "ln" or "log" } => "Den Logarithmus gibt es nur von Zahlen größer als 0.",
+                Fkt { Name: "asin" or "acos" } => "Arkussinus und Arkuskosinus gibt es nur von Zahlen zwischen −1 und 1.",
+                _ => "Dafür gibt es keinen reellen Wert.",
+            };
+            return ("nicht definiert", "\\text{nicht definiert}", grund, A(kern) + " ist nicht definiert", $"Keine Probe möglich: {A(kern)} ist nicht definiert.");
+        }
+        if (!double.IsInfinity(Auswertung.Wert(ergebnis)) || Messung.Uebersetze(ergebnis)(0).Art != Wertart.Gross) return null;
+        return (A(ergebnis) + " (zu groß für eine Dezimalzahl)", TermText.Latex(ergebnis), "Der Betrag ist größer als jede Zahl, die der Mathe-Helfer als Dezimalzahl darstellen kann (etwa 1,8·10³⁰⁸). Der Term selbst ist genau.", A(ergebnis), "Keine Probe möglich: Der Wert ist zu groß für eine Dezimalzahl.");
     }
 
     /// <summary>T-0829c4: ohne Variable ist der Zahlenwert gefragt – sinh(1) = e/2 − 1/(2·e) ≈ 1,175201.</summary>

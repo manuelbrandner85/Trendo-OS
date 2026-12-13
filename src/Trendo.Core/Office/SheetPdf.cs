@@ -41,14 +41,15 @@ public sealed record ChartData(IReadOnlyList<string> Labels, IReadOnlyList<(stri
     /// <summary>T-0829c4: Achse mit Teilstrichen für Diagramm und PDF. Gezählt wird ganzzahlig – bei −10¹⁷ ändert „+ Schritt“ den Wert nicht mehr, die Schleife lief endlos.</summary>
     public (double Min, double Max, IReadOnlyList<double> Striche) Achse()
     {
-        double min = Min, max = Math.Max(Max, min + 1e-9); if (max - min < 1e-9 * Math.Abs(min)) max = 0; // lauter gleiche große negative Werte: Achse bis 0
+        double min = Min, max = Max; if (max - min < 1e-9 * Math.Abs(min)) max = 0; // lauter gleiche negative Werte: Achse bis 0
+        if (max - min < 1e-300) (min, max) = (0, 1); // T-0829c5: nur Nullen (vorher lag die Achse immer bei mindestens 10⁻⁹, kleinere Werte blieben unsichtbar)
         if (!double.IsFinite((max - min) * 2)) { var m = Math.Max(max, -min); return (min < 0 ? -m : 0, m, min < 0 ? [-m, -m / 2, 0, m / 2, m] : [0, m / 2, m]); }
         var step = NiceStep(max - min); double a = Math.Floor(min / step), b = Math.Ceiling(max / step);
         return (a * step, b * step, [.. Enumerable.Range(0, (int)Math.Clamp(b - a, 0, 50) + 1).Select(k => (a + k) * step)]);
     }
 
-    /// <summary>Achsenbeschriftung deutsch: 2.500 · 0,5</summary>
-    public static string AxisLabel(double v) => Math.Round(v, 6).ToString("#,##0.######", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
+    /// <summary>Achsenbeschriftung deutsch: 2.500 · 0,5; sehr kleine und sehr große Werte wie in der Zelle (1E-07).</summary>
+    public static string AxisLabel(double v) => v != 0 && Math.Abs(v) is < 1e-4 or >= 1e11 ? SheetFormat.General(v) : Math.Round(v, 6).ToString("#,##0.######", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
 
     /// <summary>Gut lesbare Achsenschritte (1, 2, 5 × 10ⁿ).</summary>
     public static double NiceStep(double span, int ticks = 5)
