@@ -91,6 +91,6 @@ public class CiteFormatsTests
         Assert.Throws<InvalidDataException>(() => CiteKit.FromCrossref(Encoding.UTF8.GetBytes("Resource not found."), url, DateTimeOffset.Now, "q2"));
         Assert.Throws<InvalidDataException>(() => CiteKit.FromCrossref(Encoding.UTF8.GetBytes("{\"message\":{\"type\":\"book\"}}"), url, DateTimeOffset.Now, "q3"));
         var book = CiteKit.FromCrossref(Encoding.UTF8.GetBytes("{\"message\":{\"type\":\"book\",\"title\":[\"Ein Buch\"],\"subtitle\":[\"Mit Untertitel\"],\"publisher\":\"Verlag\",\"publisher-location\":\"Musterstadt\",\"editor\":[{\"given\":\"Erika\",\"family\":\"Muster\"}],\"issued\":{\"date-parts\":[[2020]]}}}"), url, DateTimeOffset.Now, "q4");
-        Assert.Equal(("buch", "Ein Buch: Mit Untertitel", "Verlag", "Musterstadt", "Muster, Erika"), (book.Kind, book.Title, book.Publisher, book.Place, book.Authors));
+        Assert.Equal(("buch", "Ein Buch: Mit Untertitel", "Verlag", "Musterstadt", "Muster, Erika", ""), (book.Kind, book.Title, book.Publisher, book.Place, book.Editors, book.Authors)); // T-0829f: Herausgeberin bleibt Herausgeberin
     }
 }

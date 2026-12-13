@@ -266,7 +266,7 @@ public class KreativKits4Tests
         Assert.Equal("Muster, E. (2023) „Boden und Klima“, *Zeitschrift für Gartenbau*, 12(3), S. 45–67. doi: 10.1234/zfg.2023.45.", CiteKit.Format(Article, "harvard"));
         Assert.Equal("MUSTER, Erika, 2023. Boden und Klima. *Zeitschrift für Gartenbau*. 12(3), S. 45–67. DOI: 10.1234/zfg.2023.45.", CiteKit.Format(Article, "din"));
 
-        Assert.Equal("Umweltbundesamt (2025). *Wasser sparen im Garten*. umweltbundesamt.de. Abgerufen am 3. November 2026, von https://www.umweltbundesamt.de/wasser", CiteKit.Format(Web, "apa"));
+        Assert.Equal("Umweltbundesamt. (2025). *Wasser sparen im Garten*. umweltbundesamt.de. Abgerufen am 3. November 2026, von https://www.umweltbundesamt.de/wasser", CiteKit.Format(Web, "apa"));
         Assert.Equal("Umweltbundesamt (2025) *Wasser sparen im Garten*. Verfügbar unter: https://www.umweltbundesamt.de/wasser (Zugriff: 3. November 2026).", CiteKit.Format(Web, "harvard"));
         Assert.Equal("Umweltbundesamt, 2025. *Wasser sparen im Garten* [online]. umweltbundesamt.de. [Zugriff am: 3. November 2026]. Verfügbar unter: https://www.umweltbundesamt.de/wasser", CiteKit.Format(Web, "din"));
 
@@ -326,10 +326,9 @@ public class KreativKits4Tests
             S("8", "Ganz anders", "2020"),
         };
         var g = CiteKit.Duplicates(list);
-        Assert.Equal(3, g.Count);
+        Assert.Equal(2, g.Count); // T-0829f2: gleicher Titel allein (5, 6, 7) reicht nicht, und ein Eintrag ohne Jahr verbindet keine zwei verschiedenen
         Assert.Equal(["1", "2"], g[0].Select(s => s.Id));
         Assert.Equal(["3", "4"], g[1].Select(s => s.Id));
-        Assert.Equal(["5", "6", "7"], g[2].Select(s => s.Id)); // 6 ohne Jahr verbindet 5 und 7
         Assert.Empty(CiteKit.Duplicates([S("a", "Titel A", "2020"), S("b", "Titel A", "2021")]));
         Assert.Equal("example.org/a?b=2&c=1", CiteKit.NormUrl("HTTPS://WWW.Example.org/a/?c=1&b=2&fbclid=x"));
     }

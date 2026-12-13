@@ -45,7 +45,7 @@ public class RechercheQuellen_Ui
             Assert.Equal(("artikel", "Deep learning", "2015", "Nature", "436–444"), (s.Kind, s.Title, s.Year, s.Journal, s.Pages));
             Assert.StartsWith("Crossref · https://api.crossref.org/works/", s.Origin);
             Assert.StartsWith("✓ Angaben aus Crossref übernommen", w.ProgramMessage(K));
-            Assert.Contains(Texts(w.Find<StackPanel>("cite-list")), t => t.StartsWith("Herkunft: Crossref"));
+            Assert.StartsWith("Herkunft: Crossref", w.Find<TextBlock>("cite-origin").Text);
             Assert.Equal("✓ Vollständig für diesen Stil.", w.Find<TextBlock>("cite-missing").Text);
             // dieselbe DOI noch einmal: keine zweite Quelle
             await w.CiteFromDoiAsync(d, "10.1038/nature14539"); Assert.Single(MainWindow.CiteSources(d));
@@ -58,12 +58,14 @@ public class RechercheQuellen_Ui
             var d2 = w.ProgramNew(K, "leer"); w.Show(K); Settle();
             Assert.Equal(1, w.CiteImportFile(d2, ris));
             var back = MainWindow.CiteSources(d2).Single();
-            Assert.Equal((s.Kind, s.Authors, s.Title, s.Year, s.Journal, s.Volume, s.Issue, s.Pages, s.Doi, s.Origin), (back.Kind, back.Authors, back.Title, back.Year, back.Journal, back.Volume, back.Issue, back.Pages, back.Doi, back.Origin));
+            Assert.Equal((s.Kind, s.Authors, s.Title, s.Year, s.Journal, s.Volume, s.Issue, s.Pages, s.Doi), (back.Kind, back.Authors, back.Title, back.Year, back.Journal, back.Volume, back.Issue, back.Pages, back.Doi));
+            Assert.StartsWith("Datei „quellen.ris“ · eingelesen am ", back.Origin); Assert.EndsWith(" + " + s.Origin, back.Origin); // T-0829f: Was eine Datei über ihre Herkunft sagt, steht als Angabe dieser Datei da
             Assert.Contains("aus RIS eingelesen", w.ProgramMessage(K));
 
             // Rückgängig nimmt die DOI-Quelle wieder weg (ein Schritt)
             Assert.True(d.Undo()); if (MainWindow.CiteSources(d).Count > 0) Assert.True(d.Undo()); // zweiter Abruf derselben DOI ist ein eigener Schritt
             Assert.Empty(MainWindow.CiteSources(d));
+            w.ProgramClose(K, w.ProgramDocs(K).ToList().IndexOf(d2)); w.Show(K); Settle(); Assert.Same(d, w.ProgramActive(K)); // T-0829f: die Meldung steht beim Dokument, zu dem sie gehört
             // Fehler sagen, was los ist – ohne neue Quelle
             w.CiteFetchOverride = _ => throw new HttpRequestException("nicht gefunden", null, System.Net.HttpStatusCode.NotFound);
             Assert.Null(await w.CiteFromDoiAsync(d, "10.1234/gibtsnicht")); Assert.Equal("Crossref kennt diese DOI nicht. Bitte prüfen.", w.ProgramMessage(K));
