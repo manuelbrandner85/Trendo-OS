@@ -42,16 +42,29 @@ public class T0829c2_Ui
     [InlineData("|x-2,3|/(x-2,3)", 2.3), InlineData("atan(1/(x-2,37))", 2.37), InlineData("3/(1+e^(1/(x-1,23)))", 1.23)]
     public void Sprung_ohne_Linie(string f, double x0) => Mit((w, _) =>
     {
-        var d = Oeffne(w); Enter(w, "f(x) = " + f); Settle(); Assert.Contains("Sprungstelle", w.Find<TextBlock>("mh-ablesen").Text!); if (!Bilder) return;
+        var d = Oeffne(w); Enter(w, "f(x) = " + f); Settle(); var abgelesen = w.Find<TextBlock>("mh-ablesen").Text!; if (!Bilder) { Assert.Contains("Sprungstelle", abgelesen); return; }
         var p = Plot(w); p.SetzeBlick(new PlotBlick(x0 - 5, x0 + 5, 0, 1)); Warte(w); var von = p.TranslatePoint(p.Pixel(x0 - 0.06, 0.5), w)!.Value; var bis = p.TranslatePoint(p.Pixel(x0 + 0.06, 0.2), w)!.Value; var farbe = p.Objekte.Single().Farbe;
-        Assert.Equal(0, Treffer(w, new Rect(von, bis), farbe)); // zwischen den beiden Ästen ist nichts in Kurvenfarbe
+        Assert.Equal(0, Treffer(w, new Rect(von, bis), farbe)); Assert.Contains("Sprungstelle", abgelesen); // zwischen den beiden Ästen ist nichts in Kurvenfarbe
+        Assert.True(Treffer(w, new Rect(p.TranslatePoint(new Point(2, 2), w)!.Value, p.TranslatePoint(new Point(p.Bounds.Width - 2, p.Bounds.Height - 2), w)!.Value), farbe) > 200); // Gegenkontrolle: die Kurve selbst wird erkannt
     });
     static int Treffer(MainWindow w, Rect r, Color c)
     {
         using var bild = w.CaptureRenderedFrame()!; using var fb = new WriteableBitmap(bild.PixelSize, bild.Dpi, PixelFormat.Bgra8888, AlphaFormat.Premul); using var l = fb.Lock(); bild.CopyPixels(new PixelRect(bild.PixelSize), l.Address, l.RowBytes * bild.PixelSize.Height, l.RowBytes);
-        var n = 0; var b = new byte[4]; for (var y = (int)r.Y; y <= (int)r.Bottom; y++) for (var x = (int)r.X; x <= (int)r.Right; x++) { System.Runtime.InteropServices.Marshal.Copy(l.Address + y * l.RowBytes + x * 4, b, 0, 4); if (Math.Abs(b[2] - c.R) + Math.Abs(b[1] - c.G) + Math.Abs(b[0] - c.B) < 90) n++; }
+        var n = 0; var b = new byte[4]; for (var y = (int)r.Y; y <= (int)r.Bottom; y++) for (var x = (int)r.X; x <= (int)r.Right; x++) { System.Runtime.InteropServices.Marshal.Copy(l.Address + y * l.RowBytes + x * 4, b, 0, 4); var (rot, blau) = bild.Format == PixelFormat.Rgba8888 ? (b[0], b[2]) : (b[2], b[0]); if (Math.Abs(rot - c.R) + Math.Abs(b[1] - c.G) + Math.Abs(blau - c.B) < 90) n++; }
         return n;
     }
+
+    [AvaloniaFact(DisplayName = "T-0829c2 (2): Gekrümmte Kurven sind rund, nicht eckig – die Linie liegt überall auf der Funktion (braucht echtes Zeichnen)")]
+    public void Kurve_ist_rund() => Mit((w, _) =>
+    {
+        Oeffne(w); Enter(w, "f(x) = atan(1/(x-2,37))"); Klick(w, "mh-objekt-zu"); if (!Bilder) return; // die Abtastung selbst prüft T0829c2Rechner_Ui
+        var p = Plot(w); var farbe = p.Objekte.Single().Farbe; for (var i = 0; i < 4; i++) p.Zoom(1.25, p.Pixel(2.37, 0)); Warte(w);
+        var daneben = new List<string>(); for (var x = p.Blick.X0 + 0.2; x < p.Blick.X1 - 0.2; x += 0.05)
+        {
+            if (Math.Abs(x - 2.37) < 0.2) continue; var soll = p.TranslatePoint(p.Pixel(x, Math.Atan(1 / (x - 2.37))), w)!.Value; if (Treffer(w, new Rect(soll.X - 0.5, soll.Y - 0.5, 1, 1), farbe) == 0) daneben.Add($"x = {x:0.00}");
+        }
+        Assert.True(daneben.Count == 0, string.Join("; ", daneben));
+    });
 
     // ---------- 3: Wert an einer Stelle ----------
     [AvaloniaTheory(DisplayName = "T-0829c2 (3): „Wert an einer Stelle“ sagt „nicht definiert“, wo die Funktion nicht definiert ist")]
@@ -170,6 +183,15 @@ public class T0829c2_Ui
         d.Edit("Vorbereiten", x => { x["modus"] = "einheiten"; x["einEingabe"] = "1.000 g in kg"; }); w.Show(N); Settle(); Klick(w, "nw-ein-lesart-knopf"); Assert.Equal("1000 g in kg", d.Text("einEingabe")); Assert.Contains("1 kg", w.Find<TextBlock>("nw-ein-live-wert").Text!);
         d.Edit("Vorbereiten", x => { x["modus"] = "physik"; x["phWerte"] = "h = 1.000 m"; }); w.Show(N); Settle(); Klick(w, "nw-ph-lesart-knopf"); Assert.Equal("h = 1000 m", d.Text("phWerte"));
         d.Edit("Vorbereiten", x => x["eintraege"] = new JsonArray(new JsonObject { ["art"] = "einheiten", ["eingabe"] = "1.000 g in kg" })); w.Show(N); Settle(); Klick(w, "nw-heft-lesart-knopf"); Assert.Equal("1000 g in kg", (string?)d.List("eintraege")[0]!["eingabe"]);
+    });
+
+    // ---------- 10: Vorhergesagtes ist gekennzeichnet ----------
+    [AvaloniaFact(DisplayName = "T-0829c2 (10): Vorhergesagte Werte tragen im Periodensystem einen Stern mit Erklärung, gemessene nicht")]
+    public void Vorhergesagt_mit_Stern() => Mit((w, _) =>
+    {
+        Oeffne(w, N); string Feld(string s) => w.GetVisualDescendants().OfType<ElementZelle>().First(z => z.Element.Symbol == s).Unten; void Nach(string l) { w.Find<ComboBox>("nw-faerben").SelectedItem = l; Settle(); }
+        Nach("Elektronegativität"); Assert.EndsWith("*", Feld("Am")); Assert.EndsWith("*", Feld("No")); Assert.Equal("1,83", Feld("Fe")); Assert.Contains(w.GetVisualDescendants().OfType<TextBlock>(), t => t.Text?.Contains("* vorhergesagt oder geschätzt") == true);
+        Nach("Ionisierungsenergie (erste)"); Assert.EndsWith("*", Feld("Fm")); Assert.EndsWith("*", Feld("Md")); Assert.DoesNotContain("*", Feld("Es")); Nach("Atommasse"); Assert.EndsWith("*", Feld("Tc")); Assert.DoesNotContain("*", Feld("U"));
     });
 
     // ---------- Datenverlust bei langen Texten ----------

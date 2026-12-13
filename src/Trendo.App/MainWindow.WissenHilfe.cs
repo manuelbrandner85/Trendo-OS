@@ -82,6 +82,6 @@ public partial class MainWindow
     }
 
     // ---------- Beschädigte Einträge ----------
-    const string EintragDefekt = "Beschädigter Eintrag: In der Datei steht hier nichts Lesbares. Er bleibt unverändert gespeichert, bis du ihn löschst.";
+    const string EintragDefekt = "In der Datei steht hier nichts Lesbares. Er bleibt unverändert gespeichert, bis du ihn löschst.";
     static bool Defekt(JsonNode? n) => n is not JsonObject;
 }

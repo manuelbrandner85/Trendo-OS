@@ -54,6 +54,24 @@ static class PlotRechner
         s = FunktionsAnalyse.Schnitt(Probe(a.Term, von, bis), Probe(c.Term, von, bis), out _); Schnitte.Lege(k, s); return s;
     }
 
+    /// <summary>Punkte weglassen, ohne dass man es sieht: Jeder weggelassene Punkt liegt höchstens <paramref name="grenze"/> Pixel neben der gezeichneten Linie.</summary>
+    public static List<Avalonia.Point> Ausduennen(IReadOnlyList<Avalonia.Point> p, double grenze = 0.1)
+    {
+        if (p.Count < 3) return [.. p];
+        var r = new List<Avalonia.Point> { p[0] }; var a = 0;
+        for (var i = 2; i < p.Count; i++)
+        {
+            var d = p[i] - p[a]; var lg = Math.Sqrt(d.X * d.X + d.Y * d.Y); var gut = i - a <= 64;
+            for (var k = a + 1; k < i && gut; k++)
+            {
+                var e = p[k] - p[a]; var laengs = lg < 1e-9 ? -1 : (e.X * d.X + e.Y * d.Y) / lg; // auch nichts über die Enden hinaus verlieren (Spitzen)
+                gut = laengs >= 0 && laengs <= lg && Math.Abs(d.X * e.Y - d.Y * e.X) / lg <= grenze;
+            }
+            if (!gut) { a = i - 1; r.Add(p[a]); }
+        }
+        r.Add(p[^1]); return r;
+    }
+
     /// <summary>Linie mit <paramref name="n"/> Abschnitten. Mit <paramref name="untersuchen"/> wird an jeder trennenden Stelle links beendet und rechts neu begonnen – dort entsteht keine Verbindungslinie.</summary>
     public static Kurvenbild Bild(Kurvenauftrag a, PlotBlick b, int n, bool untersuchen = true)
     {

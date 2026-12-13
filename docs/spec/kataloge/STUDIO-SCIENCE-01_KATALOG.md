@@ -7,7 +7,7 @@ Funktionen nach den Vorbildern Ptable und RSC-Periodensystem (nur Funktionen, Cl
 |---|---|---|---|---|---|
 | NW-01 | Periodensystem mit 118 Elementen, Daten nach IUPAC/CIAAW | Ptable, RSC | umgesetzt | lückenlos, Stichproben, CIAAW 2024 | NaturKernTests |
 | NW-02 | Steckbrief per Klick, Suche oder Pfeiltasten ins Periodensystem, mit Schmelz- und Siedepunkt, Dichte, Radius, Ionisierungsenergie | Ptable | umgesetzt | Klick zeigt Steckbrief; Fehlendes heißt „unbekannt“ | T0781Wissen_Ui, T0829cNatur_Ui |
-| NW-03 | Färben nach Art, Gruppe, Block, Elektronegativität, Atommasse und weiteren Messwerten | Ptable Eigenschaften | umgesetzt | alle elf Färbungen hell und dunkel, Kontrast ≥ 4,5:1 | T0829cNatur_Ui |
+| NW-03 | Färben nach Art, Gruppe, Block, Elektronegativität, Atommasse und weiteren Messwerten | Ptable Eigenschaften | umgesetzt | alle elf Färbungen hell und dunkel, Schrift in den Feldern ≥ 4,5:1; vorhergesagte und geschätzte Werte mit Stern und Erklärung | T0829cNatur_Ui, T0829c2_Ui |
 | NW-04 | Molmasse aus Summenformel mit Anteilen | – | umgesetzt | Summe der Anteile 100 %; Fehler verständlich | NaturKernTests |
 | NW-05 | Reaktionsgleichungen ausgleichen mit Probe | – | umgesetzt | kleinste ganze Zahlen; Unmögliches abgelehnt | NaturKernTests |
 | NW-06 | Physik-Formeln umstellen, Dimensionsprüfung, Messunsicherheit | – | umgesetzt | jede Umstellung mit Zufallswerten gegengerechnet | NaturKernTests, T0781GegenprobeTests |

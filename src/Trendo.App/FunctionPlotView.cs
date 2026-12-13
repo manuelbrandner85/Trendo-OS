@@ -329,16 +329,11 @@ public sealed class FunctionPlotView : Control, IWorkSurface
         double y0 = Y0, y1 = Y1, sp = y1 - y0; var geo = new StreamGeometry(); Point? beschr = null;
         using (var c = geo.Open())
         {
-            var offen = false; double letzt = double.NaN; Point an = default, wart = default, vor = default; var wartet = false;
-            void Ende() { if (!offen) return; if (wartet) c.LineTo(wart); c.EndFigure(false); offen = wartet = false; }
-            void Strich(Point p)
+            var offen = false; double letzt = double.NaN; Point vor = default; var zug = new List<Point>();
+            void Ende()
             {
-                if (wartet)
-                {
-                    var d = p - an; var lg = Math.Sqrt(d.X * d.X + d.Y * d.Y); var ab = lg < 1e-9 ? double.MaxValue : Math.Abs(d.X * (wart.Y - an.Y) - d.Y * (wart.X - an.X)) / lg;
-                    if (ab > 0.05 || lg > 24 || (wart.Y - an.Y) * (p.Y - wart.Y) < 0) { c.LineTo(wart); an = wart; }
-                }
-                wart = p; wartet = true;
+                if (!offen) return; offen = false; var l = PlotRechner.Ausduennen(zug); zug.Clear();
+                c.BeginFigure(l[0], false); if (l.Count == 1) c.LineTo(l[0]); else for (var k = 1; k < l.Count; k++) c.LineTo(l[k]); c.EndFigure(false);
             }
             for (var i = 0; i < bild.Xs.Length; i++)
             {
@@ -347,7 +342,7 @@ public sealed class FunctionPlotView : Control, IWorkSurface
                 if (bild.U is null && double.IsFinite(letzt) && Math.Abs(y - letzt) > sp / 3) { Ende(); letzt = double.NaN; } // nicht untersucht: keine Verbindung über einen möglichen Sprung behaupten
                 var weit = y > y1 + sp * 2 || y < y0 - sp * 2; var p = Pixel(x, Math.Clamp(y, y0 - sp * 2, y1 + sp * 2));
                 if (weit && (!double.IsFinite(letzt) || letzt > y1 + sp * 2 || letzt < y0 - sp * 2)) { Ende(); letzt = y; vor = p; continue; }
-                if (!offen) { offen = true; wartet = false; if (double.IsFinite(letzt)) { c.BeginFigure(vor, false); an = vor; Strich(p); } else { c.BeginFigure(p, false); an = p; } } else Strich(p); // von weit außerhalb kommend: ab dort zeichnen
+                if (!offen) { offen = true; if (double.IsFinite(letzt)) zug.Add(vor); } zug.Add(p); // von weit außerhalb kommend: ab dort zeichnen
                 letzt = y;
                 if (p.Y > 24 && p.Y < Ho - 24 && p.X > W * 0.12 && p.X < W * (0.93 - 0.05 * (nr % 4))) beschr = p;
             }

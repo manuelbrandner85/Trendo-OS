@@ -1,6 +1,6 @@
 # T-0829c – „Mathe-Helfer“ und „Naturwissenschaft“ als echte Arbeitsflächen
 
-Stand 13.12.2026, Zweig `claude/T-0829c-mathe-natur`, Ausgangspunkt main 4411c278.
+Stand 13.12.2026, Zweig `claude/T-0829c-mathe-natur`, Ausgangspunkt main 4411c278. Nach der Abnahme geändert: siehe `T-0829c2-fix.bericht.md`, dessen Aussagen gelten.
 Nur Bedienkonzepte übernommen (Grafikrechner, interaktives Periodensystem), kein fremder Code, keine fremden Symbole oder Texte, keine neuen Pakete.
 
 ## Was neu ist

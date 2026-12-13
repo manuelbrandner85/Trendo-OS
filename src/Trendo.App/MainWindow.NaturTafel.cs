@@ -20,13 +20,13 @@ namespace Trendo.App;
 public partial class MainWindow
 {
     /// <summary>Wonach das Periodensystem gefärbt werden kann. <c>Wert</c> ist null bei Einteilungen (Art, Gruppe, Block, Zustand).</summary>
-    sealed record NwFaerbung(string Id, string Label, string Einheit, Func<Element, double?>? Wert = null, string Format = "0.##");
+    sealed record NwFaerbung(string Id, string Label, string Einheit, Func<Element, double?>? Wert = null, string Format = "0.##", Func<Element, bool>? Vorhergesagt = null);
 
     static readonly NwFaerbung[] NwFaerbungen =
     [
         new("kategorie", "Art", ""), new("gruppe", "Gruppe", ""), new("block", "Block (s, p, d, f)", ""), new("zustand", "Aggregatzustand", ""),
-        new("en", "Elektronegativität", "", e => e.En, "0.00"), new("masse", "Atommasse", "g/mol", e => e.Masse, "0.#"),
-        new("radius", "Atomradius (kovalent)", "pm", e => ElementDaten.Werte(e.Z).Radius, "0"), new("ionisierung", "Ionisierungsenergie (erste)", "eV", e => ElementDaten.Werte(e.Z).Ionisierung, "0.00"),
+        new("en", "Elektronegativität", "", e => e.En, "0.00", e => e.EnVorhergesagt), new("masse", "Atommasse", "g/mol", e => e.Masse, "0.#", e => e.MasseGeschaetzt),
+        new("radius", "Atomradius (kovalent)", "pm", e => ElementDaten.Werte(e.Z).Radius, "0"), new("ionisierung", "Ionisierungsenergie (erste)", "eV", e => ElementDaten.Werte(e.Z).Ionisierung, "0.00", e => ElementDaten.IonisierungVorhergesagt(e.Z)),
         new("schmelz", "Schmelzpunkt", "°C", e => ElementDaten.Werte(e.Z).Schmelz - 273.15, "0"), new("siede", "Siedepunkt", "°C", e => ElementDaten.Werte(e.Z).Siede - 273.15, "0"),
         new("dichte", "Dichte", "g/cm³", e => ElementDaten.Werte(e.Z).Dichte, "0.##"),
     ];
@@ -63,7 +63,7 @@ public partial class MainWindow
     {
         var f = NwFaerbungVon(d); var kelvin = NwKelvin(d); var werte = f.Wert is { } w ? Elemente.Alle.Select(w).OfType<double>().ToList() : []; double min = werte.DefaultIfEmpty(0).Min(), max = werte.DefaultIfEmpty(1).Max();
         foreach (var z in _nwZellen.Values)
-            if (f.Wert is { } wert) { if (wert(z.Element) is { } v) z.Setze(NwSkala((v - min) / (max - min)), v.ToString(f.Format, NwDe)); else z.Setze(NwUnbekannt, "unbekannt"); }
+            if (f.Wert is { } wert) { if (wert(z.Element) is { } v) z.Setze(NwSkala((v - min) / (max - min)), v.ToString(f.Format, NwDe) + (f.Vorhergesagt?.Invoke(z.Element) == true ? "*" : "")); else z.Setze(NwUnbekannt, "unbekannt"); }
             else { var k = NwKlasseVon(f.Id, z.Element, kelvin); z.Setze(NwKlasse(f.Id, k), z.Element.Name); }
         if (_nwLegende is { } l) l.Content = NwLegende(f, min, max);
     }
@@ -83,7 +83,9 @@ public partial class MainWindow
         TextBlock Z(double v) => new() { Text = v.ToString(f.Format, NwDe) + (f.Einheit.Length > 0 ? " " + f.Einheit : ""), FontSize = 11.5, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 4) };
         wrap.Children.Add(Z(min));
         wrap.Children.Add(stufen);
-        wrap.Children.Add(Z(max)); Chip("unbekannt", NwUnbekannt); return wrap;
+        wrap.Children.Add(Z(max)); Chip("unbekannt", NwUnbekannt);
+        if (f.Vorhergesagt is not null) wrap.Children.Add(new TextBlock { Name = "nw-legende-stern", Text = f.Id == "masse" ? "* Massenzahl des langlebigsten bekannten Isotops" : "* vorhergesagt oder geschätzt", FontSize = 11.5, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 4) });
+        return wrap;
     }
 
     // ---------- Seite ----------

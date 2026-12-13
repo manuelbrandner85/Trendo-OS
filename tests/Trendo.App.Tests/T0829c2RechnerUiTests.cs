@@ -36,6 +36,17 @@ public class T0829c2Rechner_Ui
         Assert.Empty(durch); Assert.Contains(Enumerable.Range(0, b.Xs.Length), i => b.Xs[i] < x0 && double.IsFinite(b.Ys[i])); Assert.Contains(Enumerable.Range(0, b.Xs.Length), i => b.Xs[i] > x0 && double.IsFinite(b.Ys[i]));
     }
 
+    [Fact(DisplayName = "T-0829c2 (2): Ausdünnen der Linie – kein Punkt liegt mehr als 0,1 Pixel neben der gezeichneten Linie, Gerades wird trotzdem kurz")]
+    public void Ausduennen_bleibt_genau()
+    {
+        foreach (var f in new Func<double, double>[] { x => 100 * Math.Atan(1 / (x / 40 + 0.01)), x => x * x / 300, x => 200 * Math.Sin(x / 3), x => x % 50 < 1 ? 300 : 0 })
+        {
+            var p = Enumerable.Range(0, 1600).Select(i => new Avalonia.Point(i / 2.0, f(i / 2.0))).ToList(); var r = PlotRechner.Ausduennen(p); var k = 0; Assert.Equal(p[0], r[0]); Assert.Equal(p[^1], r[^1]);
+            foreach (var q in p) { while (r[k + 1].X < q.X) k++; var d = r[k + 1] - r[k]; Assert.True(Math.Abs(d.X * (q.Y - r[k].Y) - d.Y * (q.X - r[k].X)) / Math.Sqrt(d.X * d.X + d.Y * d.Y) <= 0.1001, $"{q}"); }
+        }
+        Assert.InRange(PlotRechner.Ausduennen([.. Enumerable.Range(0, 1600).Select(i => new Avalonia.Point(i / 2.0, i * 0.3))]).Count, 2, 30);
+    }
+
     [AvaloniaFact(DisplayName = "T-0829c2 (5): Reicht die gemeinsame Zeit nicht, steht das auf der Graphfläche und in der Liste – alle Kurven bleiben da")]
     public void Zeitgrenze_wird_gemeldet() => Mit((w, _) =>
     {
