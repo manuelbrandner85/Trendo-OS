@@ -29,10 +29,14 @@ public static class ModelArena
         return r with { Vote = vote, Revealed = true };
     }
 
+    /// <summary>T-0829b2: Setzt die Runde wirklich das Gespräch der Runde davor fort? Eine Nachfrage behält immer Modelle und Reihenfolge. Frühere Fassungen legten Nachfragen zu einem älteren
+    /// Gespräch ans Ende; passt beides nicht zur Runde davor, gehört die Nachfrage nicht zu ihr (die gespeicherten Daten bleiben unverändert). Beschädigte Runden trennen nicht.</summary>
+    static bool Joined(ModelCompare.Round before, ModelCompare.Round r) => r.Follow && (before.Answers.Count == 0 || r.Answers.Count == 0 || before.Order.SequenceEqual(r.Order) && before.Answers.Select(a => a.Source).SequenceEqual(r.Answers.Select(a => a.Source)));
+
     /// <summary>Anfang des Gesprächs, zu dem die Runde gehört.</summary>
-    public static int Start(IReadOnlyList<ModelCompare.Round> rounds, int index) { while (index > 0 && rounds[index].Follow) index--; return index; }
+    public static int Start(IReadOnlyList<ModelCompare.Round> rounds, int index) { while (index > 0 && Joined(rounds[index - 1], rounds[index])) index--; return index; }
     /// <summary>Letzte Runde des Gesprächs, zu dem die Runde gehört.</summary>
-    public static int End(IReadOnlyList<ModelCompare.Round> rounds, int index) { while (index + 1 < rounds.Count && rounds[index + 1].Follow) index++; return index; }
+    public static int End(IReadOnlyList<ModelCompare.Round> rounds, int index) { while (index + 1 < rounds.Count && Joined(rounds[index], rounds[index + 1])) index++; return index; }
 
     /// <summary>Bisheriger Verlauf für eine Quelle: nur Fragen, auf die genau diese Quelle geantwortet hat, mit ihrer eigenen Antwort.</summary>
     public static IReadOnlyList<(string Question, string Answer)> History(IReadOnlyList<ModelCompare.Round> rounds, int last, string source) =>
@@ -111,7 +115,7 @@ public static class ModelArena
         }
         return names.Select((s, i) =>
         {
-            var sec = rs.SelectMany(r => r.Answers).Where(a => a.Ok && a.Source == s).Select(a => a.Seconds).ToList();
+            var sec = rs.Where(r => r.Revealed).SelectMany(r => r.Answers).Where(a => a.Ok && a.Source == s).Select(a => a.Seconds).ToList();
             return new Rank(s, (int)Math.Round(1000 + 400 * Math.Log10(g[i])), w[i] + t[i] + l[i], w[i], t[i], l[i], bad.Count(b => b == s), sec.Count == 0 ? 0 : Math.Round(sec.Average(), 2));
         }).OrderByDescending(r => r.Points).ThenByDescending(r => r.Duels).ThenBy(r => r.Source, StringComparer.CurrentCulture).ToList();
     }

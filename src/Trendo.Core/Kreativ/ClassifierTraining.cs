@@ -47,7 +47,7 @@ public static class ClassifierTraining
     }
 
     /// <summary>k-fache Kreuzprüfung: Jede Kategorie wird gemischt und reihum auf die Durchgänge verteilt; jedes Beispiel wird genau einmal geprüft und nie von dem Modell, das es gelernt hat.
-    /// Kategorien mit nur einem Beispiel lernen immer mit und werden nicht geprüft.</summary>
+    /// Kategorien mit nur einem Beispiel lernen immer mit und werden nicht geprüft; gleiche Texte bleiben zusammen (T-0829b2).</summary>
     static CrossResult Cross(IReadOnlyList<TextClassifier.Example> examples, Settings s, Action tick)
     {
         var fold = Assign(examples, s.Folds, s.Seed);
@@ -63,14 +63,20 @@ public static class ClassifierTraining
         return new(result);
     }
 
-    /// <summary>Durchgang je Beispiel (−1 = wird nicht geprüft: ohne Kategorie oder einziges Beispiel seiner Kategorie).</summary>
+    /// <summary>Durchgang je Beispiel (−1 = wird nicht geprüft: ohne Kategorie, einziger Text seiner Kategorie oder derselbe Text in mehreren Kategorien).</summary>
     public static IReadOnlyList<int> Assign(IReadOnlyList<TextClassifier.Example> examples, int folds, int seed)
     {
-        var a = Enumerable.Repeat(-1, examples.Count).ToArray(); var start = 0;
-        foreach (var g in examples.Select((e, i) => (Label: e.Label.Trim(), i)).Where(x => x.Label.Length > 0).GroupBy(x => x.Label, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
+        var a = Enumerable.Repeat(-1, examples.Count).ToArray(); var size = new int[folds];
+        foreach (var (_, _, groups) in TextClassifier.Grouped(examples))
         {
-            var idx = g.Select(x => x.i).ToList(); if (idx.Count < 2) continue;
-            foreach (var p in ModelCompare.Shuffle(idx.Count, seed)) a[idx[p]] = start++ % folds;
+            if (groups.Count < 2) continue;
+            foreach (var p in ModelCompare.Shuffle(groups.Count, seed))
+            {
+                if (groups[p].Mixed) continue;
+                var f = Array.IndexOf(size, size.Min()); // reihum; mehrfach vorhandene Texte füllen ihren Durchgang schneller
+                foreach (var i in groups[p].Items) a[i] = f;
+                size[f] += groups[p].Items.Count;
+            }
         }
         return a;
     }
@@ -102,6 +108,19 @@ public static class TrainingClasses
         if (n.Length > MaxName) throw new ArgumentException($"Der Name ist zu lang – höchstens {MaxName} Zeichen.");
         if (existing.Any(e => e != current && string.Equals(e, n, StringComparison.CurrentCultureIgnoreCase))) throw new ArgumentException($"Die Kategorie „{n}“ gibt es schon. Verschieb die Beispiele dorthin oder nimm einen anderen Namen.");
         return n;
+    }
+
+    /// <param name="New">Neue Beispiele. <paramref name="Doubles"/>: weggelassen, weil derselbe Text schon in derselben Kategorie steht. <paramref name="Mixed"/>: übernommen, steht aber auch in einer anderen Kategorie.</param>
+    public sealed record Merged(IReadOnlyList<TextClassifier.Example> New, int Doubles, int Mixed);
+
+    /// <summary>T-0829b2: Einlesen ohne Doppelte – verglichen wird mit dem Bestand und innerhalb der neuen Beispiele (<see cref="TextClassifier.Key"/>).</summary>
+    public static Merged Merge(IEnumerable<TextClassifier.Example> have, IEnumerable<TextClassifier.Example> add)
+    {
+        var seen = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal); var fresh = new List<TextClassifier.Example>(); int twice = 0, mixed = 0;
+        foreach (var e in have) At(e).Add(e.Label.Trim());
+        foreach (var e in add) { var s = At(e); if (!s.Add(e.Label.Trim())) { twice++; continue; } if (s.Count(l => l.Length > 0) > 1) mixed++; fresh.Add(e); }
+        return new(fresh, twice, mixed);
+        HashSet<string> At(TextClassifier.Example e) { var k = TextClassifier.Key(e.Text); return seen.TryGetValue(k, out var s) ? s : seen[k] = new(StringComparer.Ordinal); }
     }
 
     /// <summary>Nächster freier Name „Kategorie 1“, „Kategorie 2“ …</summary>

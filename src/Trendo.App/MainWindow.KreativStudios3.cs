@@ -842,7 +842,7 @@ public partial class MainWindow
     /// <summary>Fragt jede eingerichtete Quelle nach ihren Modellen. Nicht erreichbare Quellen werden genannt, nichts stürzt ab.</summary>
     public async Task ModelsFind()
     {
-        if (_modelsBusy) return;
+        if (_modelsBusy) { if (_modelsRunDoc is not null && ProgramActive(ModelsKey) is { } now) { _progMsg[ModelsKey] = ArenaBusyText(now); ModelsRedraw(); } return; }
         var found = new List<(string, string, bool)>(); var missing = new List<string>();
         _modelsBusy = true; _arenaSourcesOpen = true; _progMsg[ModelsKey] = "KI-Quellen werden gesucht …"; ModelsRedraw();
         try
@@ -856,7 +856,8 @@ public partial class MainWindow
                     if (models.Count == 0) { missing.Add($"{b.Name}: kein Modell geladen"); continue; }
                     foreach (var m in models.Take(12)) found.Add(($"{b.Name}|{m}", $"{b.Name} · {m}", b is IRemoteKiBackend));
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException) { missing.Add($"{b.Name}: {KreativSafe.Cut(Trendo.Core.FriendlyError.Say(ex), 120)}"); }
+                catch (OperationCanceledException) { missing.Add($"{b.Name}: hat nicht rechtzeitig geantwortet"); } // hier bricht niemand ab
+                catch (Exception ex) { missing.Add($"{b.Name}: {KreativSafe.Cut(Trendo.Core.FriendlyError.Say(ex), 120)}"); }
             }
         }
         finally { _modelsBusy = false; }
@@ -951,35 +952,25 @@ public partial class MainWindow
     static List<TextClassifier.Example> TrainExamples(ProgramDocument d) =>
         d.List("examples").Select(n => n as JsonObject ?? new JsonObject()).Select(o => new TextClassifier.Example(KreativSafe.Cut(Js(o["text"]), 5000), KreativSafe.Cut(Js(o["label"]).Trim(), 80))).ToList();
 
-    static string TrainHash(ProgramDocument d) => Sha256Text(string.Join("\n", TrainExamples(d).Select(e => e.Text + "\t" + e.Label)) + "|" + d.Text("share") + "|" + d.Text("seed")
-        + (TrainAlpha(d) == 1 ? "" : "|glättung " + TrainAlpha(d).ToString(CultureInfo.InvariantCulture)) + (d.Flag("keepFill") ? "|füllwörter" : "")); // T-0829b: nur wenn nicht Standard – alte Dokumente behalten ihre Prüfung
-
     static double TrainShare(ProgramDocument d) => double.TryParse(d.Text("share").Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var s) ? Math.Clamp(s, 0, 50) / 100 : 0.2;
     static int TrainSeed(ProgramDocument d) => int.TryParse(d.Text("seed"), out var s) ? s : 42;
 
-    static TextClassifier? TrainModel(ProgramDocument d)
+    /// <summary>Gelesenes Modell je Eintrag im Dokument: Das Zerlegen kostet bei großen Modellen spürbar Zeit und passiert nur einmal.</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<JsonNode, Tuple<TextClassifier?>> TrainModels = [];
+    static TextClassifier? TrainModel(ProgramDocument d) => d.Data["model"] is { } node ? TrainModels.GetValue(node, n =>
     {
-        var json = d.Text("model"); if (json.Length == 0) return null;
-        try { return TextClassifier.FromJson(json); }
-        catch (Exception e) when (e is InvalidDataException or OverflowException or ArgumentException or InvalidOperationException or KeyNotFoundException) { return null; }
-    }
+        var json = Js(n); if (json.Length == 0) return new(null);
+        try { return new(TextClassifier.FromJson(json)); }
+        catch (Exception e) when (e is InvalidDataException or OverflowException or ArgumentException or InvalidOperationException or KeyNotFoundException) { return new(null); }
+    }).Item1 : null;
 
     /// <summary>Auswertung des gespeicherten Modells mit derselben festen Prüfmenge – nur, wenn die Beispiele seit dem Training gleich geblieben sind.</summary>
-    static (TextClassifier.Evaluation Eval, int Train)? TrainEval(ProgramDocument d) => TrainChecked(d) is { Eval: { } e } c ? (e, c.Train) : null;
+    static (TextClassifier.Evaluation Eval, int Train)? TrainEval(ProgramDocument d) => TrainFactsNow(d).Checked is { Eval: { } e } c ? (e, c.Train) : null;
 
     async Task TrainImport(ProgramDocument d)
     {
         if (await PickMediaFile("train-csv", "Beispiele (CSV)", ["*.csv", "*.txt"]) is not { } f) return;
-        ProgramRun(TrainKey, () => TrainImportFile(d, f));
-    }
-
-    void TrainImportFile(ProgramDocument d, string f)
-    {
-        if (!KreativSafe.LocalFile(f, 20L * 1024 * 1024)) throw new ArgumentException("Bitte eine CSV-Datei auf diesem Rechner (höchstens 20 MB).");
-        var ex = TextClassifier.FromCsv(File.ReadAllText(f));
-        if (ex.Count == 0) throw new InvalidDataException("In der Datei stehen keine Beispiele. Erwartet: erste Spalte Text, zweite Spalte Kategorie.");
-        d.Edit("CSV importiert", x => { if (x["examples"] is not JsonArray a) x["examples"] = a = []; foreach (var e in ex) a.Add(new JsonObject { ["text"] = e.Text, ["label"] = e.Label }); });
-        _progMsg[TrainKey] = $"{ex.Count} Beispiele importiert. Jetzt „Trainieren“.";
+        ProgramRun(TrainKey, () => TrainDropExamples(d, f));
     }
 
     async Task TrainLoad(ProgramDocument d)
@@ -995,6 +986,9 @@ public partial class MainWindow
             _progMsg[TrainKey] = $"Modell geladen: {m.Labels.Count} Kategorien ({string.Join(", ", m.Labels.Take(8))}). Ausprobieren geht sofort.";
         });
     }
+
+    /// <summary>Zelle im Beispiel-Export: immer in Anführungszeichen; Formelzeichen am Anfang sind entschärft und kommen beim Einlesen wieder genauso zurück.</summary>
+    static string TrainCell(string s) => KreativSafe.CsvRoundTrip(s) is var c && c.StartsWith('"') ? c : $"\"{c.Replace("\"", "\"\"")}\"";
 
     private void InitTrain() => RegisterProgram(FachTabs, new ProgramSpec(TrainKey, "STUDIO-TRAIN-01", "Eigene KI trainieren")
     {
@@ -1031,10 +1025,10 @@ public partial class MainWindow
             new("json", "Modell (.json)", ".json", (d, f) => { File.WriteAllText(f, TrainModel(d)?.ToJson() ?? throw new InvalidOperationException("Noch nicht trainiert.")); return f; }),
             new("md", "Auswertung (.md)", ".md", (d, f) => { var e = TrainEval(d) ?? throw new InvalidOperationException("Erst trainieren (mit Prüfanteil)."); File.WriteAllText(f, TextClassifier.Report(e.Eval, e.Train, TextClassifier.Warnings(TrainExamples(d)), d.Title) + (TrainCross(d) is { } cv ? "\n" + TrainCrossText(cv) + "\n" : "")); return f; }),
             new("pred", "Vorhersagen (.csv)", ".csv", (d, f) => TrainWriteBatch(d, f)), // T-0740
-            new("csv", "Beispiele (.csv)", ".csv", (d, f) => { File.WriteAllText(f, "text;kategorie\n" + string.Join("\n", TrainExamples(d).Where(e => e.Text.Length > 0 || e.Label.Length > 0).Select(e => $"\"{e.Text.Replace("\"", "\"\"")}\";\"{e.Label.Replace("\"", "\"\"")}\"")) + "\n", new System.Text.UTF8Encoding(true)); return f; }),
+            new("csv", "Beispiele (.csv)", ".csv", (d, f) => { File.WriteAllText(f, "text;kategorie\n" + string.Join("\n", TrainAll(d).Select(e => $"{TrainCell(e.Text)};{TrainCell(e.Label)}")) + "\n", new System.Text.UTF8Encoding(true)); return f; }),
         ],
         Workspace = TrainWorkspace,
-        Status = d => { var ex = TrainExamples(d); var e = TrainEval(d); return $"{ex.Count(x => x.Label.Length > 0)} Beispiele · {TrainClasses(d, ex).Count} Kategorien · " + (e is { } v ? $"Genauigkeit {(v.Eval.Accuracy * 100).ToString("0.#", De)} %" : TrainModel(d) is not null ? "Modell da" : "noch nicht trainiert"); },
+        Status = d => { var now = TrainNow(d); var f = TrainFactsSoon(d); return $"{now.Ex.Count(x => x.Label.Length > 0)} Beispiele · {now.Classes.Count} Kategorien · " + (f is null ? "wird geprüft …" : f.Checked?.Eval is { } v ? $"Genauigkeit {(v.Accuracy * 100).ToString("0.#", De)} %" : TrainModel(d) is not null ? "Modell da" : "noch nicht trainiert"); },
         Help = "1. Leg links je Kategorie eine Karte an (z. B. Rechnung, Termin, Werbung) und gib Beispiele ein: tippen und Eingabetaste, Dateien auf die Karte ziehen oder eine CSV importieren. Beispiele lassen sich in eine andere Kategorie ziehen; F2 bearbeitet, Entf entfernt. 2. „Trainieren“ lernt mit einem Teil der Beispiele und prüft mit dem Rest. 3. Rechts gibst du einen neuen Text ein und siehst je Kategorie, wie sicher die KI ist. Lag sie falsch, übernimmt „Richtig ist …“ den Text als Beispiel. Darunter stehen Genauigkeit, Verwechslungen und die falsch erkannten Beispiele. Gut wird es ab etwa 20 Beispielen je Kategorie. „CSV-Datei einordnen“ und „Ordner einordnen“ wenden die fertige KI auf viele Texte an, „Vorhersagen speichern“ legt die Tabelle als CSV ab. Alles bleibt auf deinem Rechner.",
     }, "ki trainieren", "eigene ki", "textklassifikator", "klassifizieren", "maschinelles lernen", "machine learning", "naive bayes", "kategorien lernen", "texte sortieren", "modell trainieren");
 }
