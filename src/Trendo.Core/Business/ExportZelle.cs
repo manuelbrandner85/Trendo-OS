@@ -22,11 +22,11 @@ public static class ExportZelle
     }
 
     /// <summary>Freitext für eine Exportzelle: gefährlicher Anfang → Apostroph davor, sonst unverändert.</summary>
-    public static string Text(string? s) => Gefaehrlich(s) ? "'" + s : s ?? "";
+    public static string Text(string? s) => Gefaehrlich(s?.TrimStart('\'')) ? "'" + s : s ?? ""; // auch „'=…“ bekommt eins dazu, sonst ginge beim Einlesen das eigene verloren
 
     /// <summary>T-0820i: Gegenstück zu <see cref="Text"/> für das Wiedereinlesen eigener Exporte – ein Apostroph, das nur zum Entschärfen davorsteht
     /// (danach folgt ein Text, den <see cref="Gefaehrlich"/> erkennt), fällt weg. Andere Texte bleiben unverändert.</summary>
-    public static string Zurueck(string? s) => s is { Length: > 1 } && s[0] == '\'' &&Gefaehrlich(s[1..]) ? s[1..] : s ?? "";
+    public static string Zurueck(string? s) => s is { Length: > 1 } && s[0] == '\'' && Gefaehrlich(s.TrimStart('\'')) ? s[1..] : s ?? "";
 
     /// <summary>Freitext als CSV-Feld (in Anführungszeichen, wie <see cref="BizJson.Csv"/>), vorher entschärft.</summary>
     public static string Csv(string? s) => BizJson.Csv(Text(s));

@@ -125,7 +125,7 @@ public static class VectorKit
     public static double EstimateTextWidth(VShape s) => Math.Max(10, s.Text.Split('\n').Max(l => l.Length) * s.FontSize * (s.Bold ? 0.6 : 0.55));
     public static string[] Lines(VShape s)
     {
-        var text = (s.Shown.Length > 0 ? s.Shown : s.Text ?? "").Replace("\r", "");
+        var text = Schriftsatz.Setzbar((s.Shown.Length > 0 ? s.Shown : s.Text ?? "").Replace("\r", "")); // T-0829a2
         return s.Wrap ? WrapLines(s, text) : text.Split('\n');
     }
 
@@ -878,7 +878,7 @@ public static class VectorKit
                     var font = FontOf(s);
                     var lines = Lines(s);
                     for (var i = 0; i < lines.Length; i++)
-                        if (Schriftsatz.Stuecke(lines[i], font.FontFamily.Name).Any(t => t.Familie != font.FontFamily.Name)) // T-0829a2: Emoji, Japanisch … mit Ersatzschrift
+                        if (Schriftsatz.Stuecke(lines[i], font.FontFamily.Name) is var st && (st.Count > 1 || st[0].Familie != font.FontFamily.Name || st[0].Text != lines[i])) // T-0829a2: Emoji, Japanisch … mit Ersatzschrift
                             Schriftsatz.Zeichne(g, lines[i], font, brush ?? XBrushes.Black, s.Anchor == "middle" ? s.W / 2 : s.Anchor == "end" ? s.W : 0, s.FontSize * (TextBase + i * LineOf(s)), s.Anchor == "middle" ? 0.5 : s.Anchor == "end" ? 1 : 0);
                         else g.DrawString(lines[i], font, brush ?? XBrushes.Black, s.Anchor == "middle" ? s.W / 2 : s.Anchor == "end" ? s.W : 0, s.FontSize * (TextBase + i * LineOf(s)), s.Anchor == "middle" ? XStringFormats.BaseLineCenter : s.Anchor == "end" ? XStringFormats.BaseLineRight : XStringFormats.BaseLineLeft);
                     break;

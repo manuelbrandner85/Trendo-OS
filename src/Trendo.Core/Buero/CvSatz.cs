@@ -94,10 +94,10 @@ public static class SatzPdf
                     case "text" when t.Text.Length > 0: Sys.Schriftsatz.Zeichne(g, t.Text, Font(t.Schrift, t.Pt, t.Fett, t.Kursiv), new XSolidBrush(Farbe(t.Farbe, t.Deckung)), t.X * Mm, t.Basis * Mm); break;
                     case "flaeche": g.DrawRectangle(new XSolidBrush(Farbe(t.Farbe, t.Deckung)), t.X * Mm, t.Y * Mm, t.W * Mm, t.H * Mm); break;
                     case "linie": g.DrawLine(new XPen(Farbe(t.Farbe, t.Deckung), t.Dicke * Mm), t.X * Mm, t.Y * Mm, (t.X + t.W) * Mm, (t.Y + t.H) * Mm); break;
-                    case "bild":
+                    case "bild" when Dokumentdatei.Bild(t.Datei) is { } datei:
                         try
                         {
-                            using var img = XImage.FromFile(t.Datei);
+                            using var img = XImage.FromFile(datei);
                             var k = Math.Max(t.W / img.PixelWidth, t.H / img.PixelHeight); double w = img.PixelWidth * k, h = img.PixelHeight * k;
                             var st = g.Save(); g.IntersectClip(new XRect(t.X * Mm, t.Y * Mm, t.W * Mm, t.H * Mm));
                             g.DrawImage(img, (t.X - (w - t.W) / 2) * Mm, (t.Y - (h - t.H) / 2) * Mm, w * Mm, h * Mm); g.Restore(st);
@@ -221,7 +221,7 @@ public static class CvSatz
         /// <summary>Umbruch über mehrere Angaben hinweg: Text aus Stücken mit Feldbezug; je Zeile die Stücke mit Abstand vom Zeilenanfang.</summary>
         public List<List<(string T, string Feld, double X, double W)>> Brechen(IReadOnlyList<(string T, string Feld)> stuecke, XFont f, double breite)
         {
-            var s = string.Concat(stuecke.Select(x => x.T)); var wer = stuecke.SelectMany(x => Enumerable.Repeat(x.Feld, x.T.Length)).ToArray();
+            stuecke = [.. stuecke.Select(x => (Sys.Schriftsatz.Setzbar(x.T), x.Feld))]; var s = string.Concat(stuecke.Select(x => x.T)); var wer = stuecke.SelectMany(x => Enumerable.Repeat(x.Feld, x.T.Length)).ToArray();
             var zeilen = new List<(int A, int B)>(); var p0 = 0;
             while (p0 <= s.Length)
             {
@@ -289,15 +289,22 @@ public static class CvSatz
         foreach (var (t, f) in teile) { if (t.Trim().Length == 0) continue; if (l.Count > 0) l.Add((trenner, "")); l.Add((t.Trim(), f)); }
         return l;
     }
-    static double Seitenverhaeltnis(string datei) => BildMass(datei) is { W: > 0 } m ? m.H / (double)m.W : 0;
+    /// <summary>Höhe zu Breite des Fotos; 0 = kein Foto auf der Seite. Wird der Pfad nicht geöffnet, bleibt der Platz frei: dort steht auf der Arbeitsfläche, warum (im PDF nie).</summary>
+    static double Seitenverhaeltnis(string datei) => string.IsNullOrWhiteSpace(datei) ? 0 : Dokumentdatei.BildGrund(datei) is not null ? 4 / 3.0 : BildMass(datei) is { W: > 0 } m ? m.H / (double)m.W : 0;
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime Zeit, int W, int H)> Masse = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>T-0829a2: Pixelmaße eines Bildes, wie das PDF es liest; (0, 0) = fehlt oder nicht lesbar. Je Datei und Änderungszeit gemerkt, sonst würde jedes Neuzeichnen das ganze Foto lesen.</summary>
-    public static (int W, int H) BildMass(string datei)
+    public static (int W, int H) BildMass(string? pfad)
+    {
+        return Dokumentdatei.Bild(pfad) is { } datei ? BildMassGewaehlt(datei) : (0, 0);
+    }
+
+    /// <summary>Wie <see cref="BildMass"/> ohne Prüfung des Orts – nur für eine Datei, die die Person gerade selbst ausgewählt hat, nie für einen Pfad aus einem Dokument.</summary>
+    public static (int W, int H) BildMassGewaehlt(string datei)
     {
         try
         {
-            if (datei.Length == 0 || !File.Exists(datei)) return (0, 0);
+            if (!File.Exists(datei)) return (0, 0);
             var zeit = File.GetLastWriteTimeUtc(datei); if (Masse.TryGetValue(datei, out var m) && m.Zeit == zeit) return (m.W, m.H);
             if (Masse.Count > 200) Masse.Clear();
             try { using var img = XImage.FromFile(datei); m = (zeit, img.PixelWidth, img.PixelHeight); }
@@ -320,7 +327,7 @@ public static class CvSatz
         var sichtbar = CvTeile.Sichtbar(cv).ToList();
 
         // Kopf
-        double fotoW = 0; var foto = p.Foto.Length > 0 && File.Exists(p.Foto) ? Seitenverhaeltnis(p.Foto) : 0;
+        double fotoW = 0; var foto = Seitenverhaeltnis(p.Foto);
         if (foto > 0)
         {
             if (modern) s.S.Teile.Add(new SatzTeil("bild", 14, 14, 36, Math.Min(46, 36 * foto)) { Datei = p.Foto, Feld = "person.foto" });
@@ -445,7 +452,7 @@ public static class CvSatz
         T([("Bewerbung", "")], 30, true, s.Akzent, 70);
         T([("als ", ""), (st.Position.Trim().Length > 0 ? st.Position.Trim() : "[Stelle]", "job.position")], 18, false, Dunkel, 86);
         if (st.Firma.Trim().Length > 0) T([("bei ", ""), (st.Firma.Trim(), "job.firma")], 14, false, Grau, Math.Max(97, s.Y + 2));
-        var foto = p.Foto.Length > 0 && File.Exists(p.Foto) ? Seitenverhaeltnis(p.Foto) : 0;
+        var foto = Seitenverhaeltnis(p.Foto);
         if (foto > 0) s.S.Teile.Add(new SatzTeil("bild", 25, 118, 50, Math.Min(65, 50 * foto)) { Datei = p.Foto, Feld = "person.foto" });
         var y = 200.0; T([(p.Name.Trim(), "person.name")], 14, true, Dunkel, y); y += 7;
         foreach (var (t, f) in new[] { (p.Strasse, "strasse"), (p.Ort, "ort"), (p.Telefon, "telefon"), (p.Email, "email") }) if (t.Trim().Length > 0) { T([(t.Trim(), "person." + f)], 10.5, false, Grau, y); y += 5.2; }
@@ -454,10 +461,13 @@ public static class CvSatz
         return satz;
     }
 
+    /// <summary>Das Anschreiben der Akte; ist noch keins geschrieben, der Entwurf.</summary>
+    public static Satz Brief(BewerbungsAkte a, DateTime? datum = null) => Brief(a.Cv, a.Stelle, a.Anschreiben.Trim().Length > 0 ? a.Anschreiben : Anschreiben.Entwurf(a.Cv, a.Stelle), datum ?? DateTime.Today, a.EigeneAnrede);
+
     /// <summary>Das Anschreiben, gesetzt vom Brief-Kern (gleicher Code wie sein PDF), mit Feldbezug zu Person, Stelle und Brieftext.</summary>
-    public static Satz Brief(Lebenslauf cv, CvStelle st, string text, DateTime datum)
+    public static Satz Brief(Lebenslauf cv, CvStelle st, string text, DateTime datum, string? eigeneAnrede = null)
     {
-        var d = Anschreiben.AlsBrief(cv, st, text, datum); var satz = LetterPdf.Setzen(d); var p = cv.Person;
+        var d = Anschreiben.AlsBrief(cv, st, text, datum, eigeneAnrede); var satz = LetterPdf.Setzen(d); var p = cv.Person;
         var absender = new List<string>(); if (p.Name.Trim().Length > 0) absender.Add("person.name"); if (p.Strasse.Trim().Length > 0) absender.Add("person.strasse"); if (p.Ort.Trim().Length > 0) absender.Add("person.ort");
         var empf = new List<string>(); if (st.Firma.Trim().Length > 0) empf.Add("job.firma"); if (st.Ansprechpartner.Trim().Length > 0) empf.Add("job.kontakt"); if (st.Anschrift.Trim().Length > 0) empf.AddRange(Enumerable.Repeat("job.anschrift", st.Anschrift.Trim().Replace("\r", "").Split('\n').Length));
         foreach (var s in satz.Seiten)
@@ -515,7 +525,7 @@ public static class CvFeld
 
     /// <summary>Anrede und Text des Anschreibens; steht noch keins da, gilt der Entwurf.</summary>
     public static (string Anrede, string Text) BriefTeile(BewerbungsAkte a)
-    { var d = Anschreiben.AlsBrief(a.Cv, a.Stelle, a.Anschreiben.Trim().Length > 0 ? a.Anschreiben : Anschreiben.Entwurf(a.Cv, a.Stelle), DateTime.Today); return (d.Salutation, d.Body); }
+    { var d = Anschreiben.AlsBrief(a.Cv, a.Stelle, a.Anschreiben.Trim().Length > 0 ? a.Anschreiben : Anschreiben.Entwurf(a.Cv, a.Stelle), DateTime.Today, a.EigeneAnrede); return (d.Salutation, d.Body); }
 
     /// <summary>Name für Anzeige und Vorlesen, ob mehrzeilig, aktueller Wert; null = Feld gibt es nicht (mehr).</summary>
     public static (string Name, bool Mehrzeilig, string Wert)? Lies(BewerbungsAkte a, string feld)
@@ -554,7 +564,9 @@ public static class CvFeld
             case "unterschrift": a.Cv.Unterschrift = wert; break;
             case "abschnitt": CvTeile.Aendern(a.Cv, t[1], x => { x.Titel = ""; if (wert.Trim() != CvTeile.Titel(a.Cv, x)) x.Titel = wert.Trim(); }); break;
             case "frei": CvTeile.Aendern(a.Cv, t[1], x => x.Text = wert); break;
-            case "brief": var (an, tx) = BriefTeile(a); a.Anschreiben = t[1] == "anrede" ? Anschreiben.AlsAnrede(wert) + "\n\n" + tx : an + "\n\n" + wert.Trim(); break;
+            case "brief":
+                var (an, tx) = BriefTeile(a); if (t[1] == "anrede") { an = Anschreiben.AlsAnrede(wert); a.EigeneAnrede = an.Length == 0 || Anschreiben.AnredeVon(an) is not null ? null : an; } else tx = wert.Trim();
+                a.Anschreiben = an + "\n\n" + tx; break;
         }
         return true;
     }

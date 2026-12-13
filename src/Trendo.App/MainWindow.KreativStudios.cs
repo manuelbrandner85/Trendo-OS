@@ -46,6 +46,7 @@ public partial class MainWindow
         t.TextChanged += (_, _) => { live?.Invoke(t.Text ?? ""); timer.Stop(); if ((t.Text ?? "") != shown) timer.Start(); };
         t.LostFocus += (_, _) => Commit();
         t.DetachedFromVisualTree += (_, _) => Commit();
+        OffeneEingaben.Anmelden(t, _ => Commit()); // T-0829a2
         return t;
     }
 
@@ -281,7 +282,7 @@ public partial class MainWindow
     Control LogoWorkspace(ProgramDocument d)
     {
         var v = LogoVec(d);
-        var ed = VecEditor(LogoKey, d, v, (nv, label) => LogoSave(d, nv, label));
+        var ed = VecEditor(LogoKey, d, v, (nv, label) => LogoSave(d, nv, label), aktuell: () => LogoVec(d));
         Border Stage(string label, string bg, string name) => new()
         {
             Name = name, CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8), Background = Brush.Parse(bg), Margin = new Thickness(0, 0, 10, 0),
@@ -317,6 +318,7 @@ public partial class MainWindow
             t.TextChanged += (_, _) => { timer.Stop(); if ((t.Text ?? "") != shown) timer.Start(); };
             t.LostFocus += (_, _) => { timer.Stop(); if (Commit()) Trendo.App.UiThread.Post(() => Show(LogoKey)); };
             t.DetachedFromVisualTree += (_, _) => { timer.Stop(); Commit(); };
+            OffeneEingaben.Anmelden(t, _ => { timer.Stop(); Commit(); }); // T-0829a2
             sp.Children.Add(t);
         }
         Txt("name", "Name der Marke");
