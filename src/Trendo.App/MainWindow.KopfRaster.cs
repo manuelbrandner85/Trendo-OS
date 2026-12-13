@@ -21,7 +21,8 @@ public partial class MainWindow
         Control? In(int spalte) => zeile.Children.FirstOrDefault(c => Grid.GetRow(c) == haupt && Grid.GetColumn(c) == spalte);
         var titel = In(2) as TextBox; var tat = In(5); var stufe = In(6); if (titel is null || tat is null || stufe is null) return;
         var schritt = (tat as Panel)?.Children.OfType<Button>().FirstOrDefault(b => b.Name == "prog-next"); if (schritt is not null) TextBlock.SetTextTrimming(schritt, TextTrimming.CharacterEllipsis);
-        var tipp = schritt is null ? null : ToolTip.GetTip(schritt); double titelMin = titel.MinWidth, titelMax = titel.MaxWidth, titelVoll = 0, schrittVoll = 0; bool titelKurz = false, schrittKurz = false; double alle = 0;
+        var tipp = schritt is null ? null : ToolTip.GetTip(schritt); double titelMin = titel.MinWidth, titelMax = titel.MaxWidth, titelVoll = 0, schrittVoll = 0; bool titelKurz = false, schrittKurz = false; double alle = 0, menuMin = 0;
+        void MenuPlatz(double frei) { if (menu is not null) menu.MaxWidth = Grid.GetRow(menu) < haupt ? double.PositiveInfinity : menuMin + Math.Max(0, frei); } // sonst drückt die noch ungekürzte Leiste die Zeile auseinander, und lange Reiter brechen erst nach dem Zeichnen um
         var zusatz = zeile.RowDefinitions.Count; zeile.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); zeile.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); // leer 0 px hoch
         if (reiter is not null) zeile.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         static double Breit(Control c) { if (!c.IsVisible) return 0; c.Measure(Size.Infinity); return c.DesiredSize.Width; }
@@ -47,7 +48,7 @@ public partial class MainWindow
                 if (rest + min <= tk + sk) oben = false; // alles in eine Zeile, notfalls mit gekürztem Namen
                 else if (rest <= tk + sk) oben = true; // zwei Zeilen: Menüs oben, der Rest darunter
                 else { min = Math.Max(min, alle / 3); oben = fest + min + t > w; } // Knöpfe müssen ohnehin nach unten: hat mindestens ein Drittel der Menüs neben dem Namen Platz, bleibt es bei zwei Zeilen
-                if (!oben) fest += min;
+                if (!oben) fest += min; menuMin = min;
                 Grid.SetRow(menu, oben ? 0 : haupt); Grid.SetColumnSpan(menu, oben ? zeile.ColumnDefinitions.Count : 1); menu.HorizontalAlignment = oben ? HorizontalAlignment.Left : HorizontalAlignment.Stretch; menu.Margin = oben ? new Thickness(0, 0, 0, 2) : default;
             }
             var r = reiter is null ? 0 : Breit(reiter);
@@ -61,10 +62,10 @@ public partial class MainWindow
             if (fehlt > tk + sk) // zwei oder drei Zeilen
             {
                 if (reiter is not null && fest + r + t <= w) Reiter(false); // Hauptschritt und Stufe stehen unten: oben ist wieder Platz
-                var oben = fest + t - w; Titel(oben > 0.5 ? Math.Max(Kurz, t - rand - oben) : null); Schritt(s > w - 2 ? Math.Max(SchrittKurz, w - 2) : null);
+                var oben = fest + t - w; MenuPlatz(-oben); Titel(oben > 0.5 ? Math.Max(Kurz, t - rand - oben) : null); Schritt(s > w - 2 ? Math.Max(SchrittKurz, w - 2) : null);
                 Platz(tat, zusatz, w - 2); Platz(stufe, stand + s + st + 14 <= w ? zusatz : zusatz + 1, w - 2); stufe.HorizontalAlignment = Grid.GetRow(stufe) == zusatz ? HorizontalAlignment.Right : HorizontalAlignment.Left; tat.HorizontalAlignment = HorizontalAlignment.Left; return;
             }
-            Titel(fehlt > 0.5 ? t - rand - Math.Min(tk, fehlt) : null); Schritt(fehlt - tk > 0.5 ? s - (fehlt - tk) : null);
+            MenuPlatz(-fehlt); Titel(fehlt > 0.5 ? t - rand - Math.Min(tk, fehlt) : null); Schritt(fehlt - tk > 0.5 ? s - (fehlt - tk) : null);
             Platz(tat, haupt, 0); Platz(stufe, haupt, 0); tat.HorizontalAlignment = stufe.HorizontalAlignment = HorizontalAlignment.Stretch;
         };
     }
