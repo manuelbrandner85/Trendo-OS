@@ -8,6 +8,21 @@ namespace Trendo.Core.Wissen;
 /// Minus ist „·(−1)“, Teilen ist „·(…)^(−1)“, Wurzel ist „^(1/2)“, e^u ist eine Potenz der Konstanten e.</summary>
 public abstract class Term
 {
+    /// <summary>T-0829c: höchste Verschachtelung eines gelesenen oder eingesetzten Ausdrucks. Alle Regeln laufen rekursiv über den Baum – ein zu tiefer Baum würde das Programm beenden.</summary>
+    public const int MaxTiefe = 200;
+
+    /// <summary>T-0829c3 (Sicherheit): höchste Größe eines gelesenen Ausdrucks und höchste Größe eines Zwischenergebnisses beim Ableiten und Vereinfachen. sinh, cosh und cot
+    /// brauchen ihr Argument doppelt – ineinander geschachtelt wächst der Baum sonst auf das Zwei- bis Vierfache je Stufe, und jeder Durchlauf friert ein. <see cref="Groesse"/> kostet nichts.</summary>
+    public const int MaxGroesse = 4000, MaxArbeit = 40_000;
+    internal static Term Begrenzt(Term t, int grenze = MaxGroesse) => t.Groesse <= grenze ? t : throw new FormatException("Der Ausdruck ist zu groß – bitte einfacher verschachteln.");
+
+    protected Term(params IEnumerable<Term> teile)
+    {
+        long g = 1; var t = 0;
+        foreach (var k in teile) { g += k.Groesse; t = Math.Max(t, k.Tiefe); }
+        Groesse = (int)Math.Min(g, int.MaxValue); Tiefe = t + 1;
+    }
+
     /// <summary>Eindeutige Schreibweise für Vergleiche (gleiche Terme = gleicher Schlüssel).</summary>
     public abstract string Schluessel { get; }
     public override string ToString() => TermText.Anzeige(this);
@@ -63,14 +78,20 @@ public abstract class Term
         _ => this,
     };
 
-    /// <summary>Anzahl Knoten (Schutz gegen ausufernde Ausdrücke).</summary>
-    public int Groesse => this switch
+    /// <summary>Anzahl Knoten (Schutz gegen ausufernde Ausdrücke), beim Aufbau gezählt.</summary>
+    public int Groesse { get; }
+    /// <summary>Verschachtelungstiefe, beim Aufbau gezählt (ein Blatt hat die Tiefe 1).</summary>
+    public int Tiefe { get; }
+
+    /// <summary>Wie oft kommt die Variable vor?</summary>
+    public long Anzahl(string v) => this switch
     {
-        Summe s => 1 + s.Glieder.Sum(t => t.Groesse),
-        Produkt p => 1 + p.Faktoren.Sum(t => t.Groesse),
-        Potenz w => 1 + w.Basis.Groesse + w.Exponent.Groesse,
-        Fkt f => 1 + f.Argument.Groesse,
-        _ => 1,
+        Var x => x.Name == v ? 1 : 0,
+        Summe s => s.Glieder.Sum(t => t.Anzahl(v)),
+        Produkt p => p.Faktoren.Sum(t => t.Anzahl(v)),
+        Potenz w => w.Basis.Anzahl(v) + w.Exponent.Anzahl(v),
+        Fkt f => f.Argument.Anzahl(v),
+        _ => 0,
     };
 }
 
@@ -95,19 +116,19 @@ public sealed class Var(string name) : Term
     public override string Schluessel => Name;
 }
 
-public sealed class Summe(IReadOnlyList<Term> glieder) : Term
+public sealed class Summe(IReadOnlyList<Term> glieder) : Term(glieder)
 {
     public IReadOnlyList<Term> Glieder { get; } = glieder;
     public override string Schluessel => "(+ " + string.Join(" ", Glieder.Select(g => g.Schluessel)) + ")";
 }
 
-public sealed class Produkt(IReadOnlyList<Term> faktoren) : Term
+public sealed class Produkt(IReadOnlyList<Term> faktoren) : Term(faktoren)
 {
     public IReadOnlyList<Term> Faktoren { get; } = faktoren;
     public override string Schluessel => "(* " + string.Join(" ", Faktoren.Select(g => g.Schluessel)) + ")";
 }
 
-public sealed class Potenz(Term basis, Term exponent) : Term
+public sealed class Potenz(Term basis, Term exponent) : Term(basis, exponent)
 {
     public Term Basis { get; } = basis;
     public Term Exponent { get; } = exponent;
@@ -115,7 +136,7 @@ public sealed class Potenz(Term basis, Term exponent) : Term
 }
 
 /// <summary>Funktion: sin, cos, tan, asin, acos, atan, ln, log (Zehnerlogarithmus), abs.</summary>
-public sealed class Fkt(string name, Term argument) : Term
+public sealed class Fkt(string name, Term argument) : Term(argument)
 {
     public string Name { get; } = name;
     public Term Argument { get; } = argument;
@@ -131,13 +152,33 @@ public static class TermLeser
     {
         ["sin"] = "sin", ["cos"] = "cos", ["tan"] = "tan", ["asin"] = "asin", ["arcsin"] = "asin", ["acos"] = "acos", ["arccos"] = "acos", ["atan"] = "atan", ["arctan"] = "atan",
         ["ln"] = "ln", ["log"] = "log", ["lg"] = "log", ["abs"] = "abs", ["betrag"] = "abs", ["exp"] = "exp", ["sqrt"] = "sqrt", ["wurzel"] = "sqrt",
+        ["sinh"] = "sinh", ["cosh"] = "cosh", ["tanh"] = "tanh", ["cot"] = "cot",
     };
+
+    /// <summary>Alle Wörter, die der Leser als Rechenfunktion versteht.</summary>
+    public static IReadOnlyCollection<string> Rechenwoerter => Funktionen.Keys;
+
+    // T-0829c3: Was der Rechenkern nicht kann, wird beim Namen genannt – sonst würde „floor(x)“ als f·l·o·o·r·(x) gelesen und ein Regler „f“ vorgeschlagen
+    static readonly HashSet<string> Unbekannt = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "floor", "ceil", "ceiling", "round", "runden", "abrunden", "aufrunden", "trunc", "frac", "int", "gauss", "gauß", "sign", "sgn", "signum", "max", "min", "mod", "sec", "csc", "cosec", "coth", "sech", "csch", "arccot", "acot",
+        "asinh", "acosh", "atanh", "arsinh", "arcosh", "artanh", "arcsinh", "arccosh", "arctanh", "gamma", "erf", "cbrt", "root", "heaviside",
+    };
+    static readonly HashSet<string> Stueckweise = new(StringComparer.OrdinalIgnoreCase) { "stückweise", "stueckweise", "piecewise", "wenn", "falls", "sonst", "für" };
+    const string StueckSatz = "Stückweise festgelegte Funktionen (mit „für“, „wenn“, < oder >) und Ungleichungen werden hier nicht unterstützt. Zeichne jedes Stück als eigene Funktion.";
+
+    /// <summary>Wirft eine verständliche Meldung, wenn an dieser Stelle eine Funktion steht, die der Rechenkern nicht kennt.</summary>
+    internal static void Pruefe(string text, int ab, int bis)
+    {
+        var wort = text[ab..bis]; if (Stueckweise.Contains(wort)) throw new FormatException(StueckSatz); var j = bis; while (j < text.Length && text[j] == ' ') j++; if (j >= text.Length || text[j] is not ('(' or '[' or '|')) return;
+        if (Unbekannt.Contains(wort)) throw new FormatException($"Die Funktion „{wort}“ wird nicht unterstützt. Möglich sind √, ln, log, exp, abs, sin, cos, tan, cot, asin, acos, atan, sinh, cosh und tanh.");
+    }
 
     /// <summary>T-0781 (2. Prüfrunde): Hinweise zu mehrdeutigen Eingaben (z. B. „2e+3“ als Zehnerpotenz gelesen), gesammelt seit <see cref="HinweiseLeeren"/> (je Thread).</summary>
     [ThreadStatic] static List<string>? _hinweise;
     public static IReadOnlyList<string> Hinweise => _hinweise ?? [];
     public static void HinweiseLeeren() => _hinweise = [];
-    static void Hinweis(string h) { _hinweise ??= []; if (!_hinweise.Contains(h)) _hinweise.Add(h); }
+    internal static void Hinweis(string h) { _hinweise ??= []; if (!_hinweise.Contains(h)) _hinweise.Add(h); }
 
     public static Term Lies(string text)
     {
@@ -146,7 +187,8 @@ public static class TermLeser
         var p = new Leser(Normal(text));
         var t = p.Ausdruck();
         p.Ende();
-        return t;
+        Term.Begrenzt(t); // vor jedem Durchlauf durch den Baum
+        return t.Tiefe <= Term.MaxTiefe ? t : throw new FormatException("Der Ausdruck ist zu tief verschachtelt.");
     }
 
     static string Normal(string s) => s.Replace('−', '-').Replace('–', '-').Replace('×', '*').Replace('·', '*').Replace('⋅', '*').Replace('÷', '/').Replace(' ', ' ')
@@ -155,19 +197,21 @@ public static class TermLeser
     sealed class Leser(string s)
     {
         int i;
-        int tiefe;
+        int tiefe, kette;
+        // T-0829c: jede Rekursion läuft über Vorzeichen() oder Atom() – auch Ketten ohne Klammern („-----…“, „√√√…“, „2^2^2^…“)
+        T Tiefer<T>(Func<T> f) { if (++kette > 250 || !System.Runtime.CompilerServices.RuntimeHelpers.TryEnsureSufficientExecutionStack()) throw new FormatException("Zu viele verschachtelte Vorzeichen, Wurzeln oder Hochzahlen."); var r = f(); kette--; return r; }
         void Leer() { while (i < s.Length && char.IsWhiteSpace(s[i])) i++; }
         char Sieh() { Leer(); return i < s.Length ? s[i] : '\0'; }
 
         public void Ende()
         {
             Leer();
-            if (i < s.Length) throw new FormatException(s[i] == ')' ? "Eine schließende Klammer „)“ ist zu viel." : $"Unerwartetes Zeichen „{s[i]}“ an Stelle {i + 1}.");
+            if (i < s.Length) throw new FormatException(s[i] == ')' ? "Eine schließende Klammer „)“ ist zu viel." : s[i] is '<' or '>' or '≤' or '≥' ? StueckSatz : $"Unerwartetes Zeichen „{s[i]}“ an Stelle {i + 1}.");
         }
 
         public Term Ausdruck()
         {
-            if (++tiefe > 200) throw new FormatException("Zu viele verschachtelte Klammern.");
+            if (++tiefe > 100) throw new FormatException("Zu viele verschachtelte Klammern.");
             var glieder = new List<Term> { Produkt() };
             while (true)
             {
@@ -182,25 +226,29 @@ public static class TermLeser
 
         Term Produkt()
         {
-            var f = new List<Term> { Vorzeichen() };
+            var f = new List<Term> { Vorzeichen() }; var durch = -1; // Beginn eines „: 4“, hinter dem noch „/5“ folgen kann
             while (true)
             {
                 var c = Sieh();
-                if (c is '*') { i++; f.Add(Vorzeichen()); }
+                if (c is '*') { i++; durch = -1; f.Add(Vorzeichen()); }
                 else if (c is '/' or ':')
                 {
-                    i++; var nenner = Vorzeichen();
+                    var ab = ++i; var nenner = Vorzeichen();
+                    if (c == '/' && durch >= 0) { var (n1, n2) = (s[durch..(ab - 1)].Trim(), s[ab..i].Trim()); Hinweis($"„: {n1}/{n2}“ wurde der Reihe nach gelesen: erst durch {n1}, dann durch {n2} teilen. Gemeint war durch den Bruch {n1}/{n2}? Dann mit Klammern schreiben: : ({n1}/{n2})."); }
+                    durch = c == ':' && nenner is Zahl ? ab : -1;
                     // „3/4“ aus zwei ganzen Zahlen bleibt als Bruch zusammen (für das Bruchrechnen: kein Teilen-Schritt, aber Kürzen)
                     if (f[^1] is Zahl { Wert.IstGanz: true } zz && nenner is Zahl { Wert.IstGanz: true } nz && c == '/') f[^1] = new Produkt([zz, new Potenz(nz, Term.MinusEins)]);
                     else f.Add(new Potenz(nenner, Term.MinusEins));
                 }
-                else if (char.IsLetterOrDigit(c) || c is '(' or '√' or 'π') f.Add(Hoch()); // Malzeichen darf fehlen (kein Vorzeichen: „2 -3“ bleibt eine Differenz)
+                else if (char.IsLetterOrDigit(c) || c is '(' or '√' or 'π') { durch = -1; f.Add(Hoch()); } // Malzeichen darf fehlen (kein Vorzeichen: „2 -3“ bleibt eine Differenz)
                 else break;
             }
             return f.Count == 1 ? f[0] : new Produkt(f);
         }
 
-        Term Vorzeichen()
+        Term Vorzeichen() => Tiefer(VorzeichenInnen);
+
+        Term VorzeichenInnen()
         {
             var c = Sieh();
             if (c == '-') { i++; return Term.Minus(Vorzeichen()); }
@@ -220,7 +268,11 @@ public static class TermLeser
             while (i < s.Length)
             {
                 var c = s[i];
-                if (c is '²' or '³' or '⁴') { i++; t = new Potenz(t, new Zahl(c == '²' ? 2 : c == '³' ? 3 : 4)); }
+                if ("⁰¹²³⁴⁵⁶⁷⁸⁹".IndexOf(c) >= 0) // T-0829c2: mehrere Hochziffern sind eine Zahl: „x²⁰“ ist x hoch 20
+                {
+                    var h = 0; for (int k; i < s.Length && (k = "⁰¹²³⁴⁵⁶⁷⁸⁹".IndexOf(s[i])) >= 0; i++) h = h <= 100_000 ? h * 10 + k : throw new FormatException("Die Hochzahl ist zu groß.");
+                    t = new Potenz(t, new Zahl(h));
+                }
                 else if (c == '!') { i++; t = Fakultaet(t); }
                 else break;
             }
@@ -234,7 +286,9 @@ public static class TermLeser
             return new Zahl(new Bruch(f, 1));
         }
 
-        Term Atom()
+        Term Atom() => Tiefer(AtomInnen);
+
+        Term AtomInnen()
         {
             var c = Sieh();
             if (c == '\0') throw new FormatException("Die Rechnung hört mitten drin auf – es fehlt noch etwas.");
@@ -291,7 +345,7 @@ public static class TermLeser
             {
                 var st = i;
                 while (i < s.Length && char.IsLetter(s[i])) i++;
-                var wort = s[st..i];
+                var wort = s[st..i]; Pruefe(s, st, i);
                 // Name mit Index: m_1, E_kin – eine Variable
                 if (i < s.Length && s[i] == '_' && wort.Length == 1 || i < s.Length && s[i] == '_' && wort.Length > 1 && !Funktionen.ContainsKey(wort))
                 {
@@ -318,12 +372,18 @@ public static class TermLeser
             if (Sieh() is '(' or '|') arg = Atom();
             else if (Sieh() is var c && (char.IsLetterOrDigit(c) || c is 'π')) arg = Nach(Atom()); // „sin x“, „ln 2“
             else throw new FormatException($"Nach „{wort}“ fehlt der Wert in Klammern, z. B. {wort}(x).");
-            return fn switch
+            Term.Begrenzt(arg);
+            return Term.Begrenzt(fn switch
             {
                 "sqrt" => new Potenz(arg, new Zahl(new Bruch(1, 2))),
                 "exp" => new Potenz(Konst.E, arg),
+                // Auf die Grundfunktionen zurückgeführt: Ableitung, Integral, Polstellen und Ausgabe stimmen damit ohne eigene Regeln
+                "sinh" => Term.Plus(Term.Mal(Term.N(new Bruch(1, 2)), new Potenz(Konst.E, arg)), Term.Mal(Term.N(new Bruch(-1, 2)), new Potenz(Konst.E, Term.Minus(arg)))),
+                "cosh" => Term.Mal(Term.N(new Bruch(1, 2)), Term.Plus(new Potenz(Konst.E, arg), new Potenz(Konst.E, Term.Minus(arg)))),
+                "tanh" => Term.Plus(Term.Eins, Term.Mal(Term.N(-2), new Potenz(Term.Plus(new Potenz(Konst.E, Term.Mal(Term.N(2), arg)), Term.Eins), Term.MinusEins))),
+                "cot" => Term.Durch(new Fkt("cos", arg), new Fkt("sin", arg)),
                 _ => new Fkt(fn, arg),
-            };
+            });
         }
     }
 }
@@ -422,12 +482,20 @@ public static class TermText
         var o = sb.ToString();
         if (unten.Count > 0)
         {
-            var u = unten.Count == 1 ? A(unten[0], PAtom) : "(" + AProdukt(unten) + ")";
-            if (unten.Count == 1 && Rang(unten[0]) < PAtom && !u.StartsWith('(')) u = "(" + u + ")";
-            if (oben.Count > 0 && Rang(oben.Count == 1 && koeff == Bruch.Eins ? oben[0] : new Produkt(oben)) < PProdukt) o = "(" + o + ")";
+            var u = unten.Count == 1 ? A(unten[0], PAtom) : AProdukt(unten);
+            if ((unten.Count > 1 || Rang(unten[0]) < PAtom) && !Umklammert(u)) u = "(" + u + ")";
+            if (oben.Count > 0 && Rang(oben.Count == 1 && koeff == Bruch.Eins ? oben[0] : new Produkt(oben)) < PProdukt && !Umklammert(o)) o = "(" + o + ")";
             o = o + "/" + u;
         }
         return (neg ? "−" : "") + o;
+    }
+
+    /// <summary>Steht schon ein zusammengehöriges Klammerpaar um alles? „(a + b)“ ja, „(a)·(b)“ nein.</summary>
+    static bool Umklammert(string s)
+    {
+        if (!s.StartsWith('(')) return false; var tiefe = 0;
+        for (var k = 0; k < s.Length; k++) { if (s[k] == '(') tiefe++; else if (s[k] == ')' && --tiefe == 0) return k == s.Length - 1; }
+        return false;
     }
 
     static string APotenz(Potenz w)

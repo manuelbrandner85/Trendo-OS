@@ -22,7 +22,7 @@ public sealed class GraphView : Control, IWorkSurface
         var ys = Series.SelectMany(s => s.Points).Select(p => p.Y).Where(double.IsFinite).Order().ToList();
         if (ys.Count == 0) return (-1, 1);
         double lo = ys[(int)(ys.Count * 0.02)], hi = ys[(int)Math.Min(ys.Count - 1, ys.Count * 0.98)];
-        if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+        var gross = Math.Max(Math.Abs(lo), Math.Abs(hi)); if (hi - lo < Math.Max(1e-9, gross * 1e-11)) { var um = Math.Max(1, gross * 1e-3); lo -= um; hi += um; }
         var pad = (hi - lo) * 0.08; return (lo - pad, hi + pad);
     }
 
@@ -39,7 +39,7 @@ public sealed class GraphView : Control, IWorkSurface
         foreach (var (a, c, vertical) in new[] { (x0, x1, true), (y0, y1, false) })
         {
             var step = Nice((c - a) / 8);
-            for (var v = Math.Ceiling(a / step) * step; v <= c; v += step)
+            foreach (var v in Gitter(a, c, step))
             {
                 var p = vertical ? P(v, y0) : P(x0, v);
                 if (vertical) g.DrawLine(grid, new Point(p.X, 10), new Point(p.X, 10 + H)); else g.DrawLine(grid, new Point(m, p.Y), new Point(m + W, p.Y));
@@ -65,6 +65,14 @@ public sealed class GraphView : Control, IWorkSurface
                 }
                 g.DrawGeometry(null, pen, geo);
             }
+    }
+
+    /// <summary>T-0829c3 (Sicherheit): Vielfache von <paramref name="schritt"/> zwischen <paramref name="von"/> und <paramref name="bis"/>. Gezählt wird ganzzahlig mit fester Obergrenze:
+    /// ab 2^53 ändert „+ 1“ eine Kommazahl nicht mehr, eine Schleife darüber käme nie ans Ende.</summary>
+    public static IEnumerable<double> Gitter(double von, double bis, double schritt)
+    {
+        var start = Math.Ceiling(von / schritt); if (!(schritt > 0) || !double.IsFinite(start)) yield break;
+        for (var k = 0; k < 400; k++) { var v = (start + k) * schritt; if (!(v <= bis)) yield break; yield return v; }
     }
 
     static double Nice(double raw)

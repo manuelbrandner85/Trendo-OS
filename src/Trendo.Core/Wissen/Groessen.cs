@@ -169,6 +169,8 @@ public static class Einheiten
     /// <summary>Passende SI-Einheit für die Anzeige („N“ statt „kg·m/s²“).</summary>
     public static string SiEinheit(Dimension d) => Benannt.FirstOrDefault(b => b.D == d) is { Name: not null } b ? b.Si : d.SiText();
 
+    const int MaxEingabe = 1000; // T-0829c: vor den Suchmustern und dem Leser prüfen
+
     static readonly Regex Wort = new(@"(?<![\p{L}_])(°[CF]?|[\p{L}µΩ]+)(?![\p{L}_])", RegexOptions.Compiled);
 
     /// <summary>Einheitenausdruck („kg·m/s²“, „km/h“, „J/(mol·K)“) als Größe 1·Einheit.</summary>
@@ -207,6 +209,7 @@ public static class Einheiten
     /// <summary>Rechnung mit Einheiten: „3 km / 20 min“, „9,81 m/s² · 2 s“, „12 V · 0,5 A“. Bekannte Einheiten werden zu Größen, Zahlen bleiben Zahlen.</summary>
     public static Groesse Rechne(string ausdruck, bool nurEinheit = false)
     {
+        if (ausdruck.Length > MaxEingabe) throw new FormatException($"Die Eingabe ist zu lang (höchstens {MaxEingabe} Zeichen).");
         var map = new Dictionary<string, Groesse>(StringComparer.Ordinal);
         var unbekannt = new List<string>();
         var text = Wort.Replace(ausdruck.Replace("°C", "°C").Trim(), m =>
@@ -265,6 +268,7 @@ public static class Einheiten
     public static (Groesse Ergebnis, string Einheit, string Text, IReadOnlyList<Schritt> Schritte, IReadOnlyList<Probe> Proben) Ausrechnen(string eingabe)
     {
         var e = (eingabe ?? "").Trim();
+        if (e.Length > MaxEingabe) throw new FormatException($"Die Eingabe ist zu lang (höchstens {MaxEingabe} Zeichen).");
         if (e.Length == 0) throw new FormatException("Bitte eine Rechnung mit Einheiten eingeben, z. B. 100 km/h in m/s.");
         string? ziel = null;
         var pos = e.LastIndexOf(" in ", StringComparison.Ordinal);

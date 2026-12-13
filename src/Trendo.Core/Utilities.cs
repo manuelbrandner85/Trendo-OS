@@ -54,7 +54,8 @@ public static class Calc
     public static double Eval(string expr, bool degrees, double? x)
     {
         var s = expr.Replace(" ", "").Replace("×", "*").Replace("÷", "/").Replace("−", "-").Replace("√", "sqrt").Replace("π", "pi").Replace(',', '.').ToLowerInvariant();
-        var i = 0; var v = Sum(); if (i != s.Length) throw new FormatException($"Unerwartetes Zeichen „{s[i]}“");
+        if (s.Length > 5000) throw new FormatException("Die Rechnung ist zu lang (höchstens 5000 Zeichen)");
+        var tiefe = 0; var i = 0; var v = Sum(); if (i != s.Length) throw new FormatException($"Unerwartetes Zeichen „{s[i]}“");
         return v;
         double Sum() { var a = Prod(); while (i < s.Length && s[i] is '+' or '-') { var o = s[i++]; var b = Prod(); a = o == '+' ? a + b : a - b; } return a; }
         double Prod()
@@ -68,8 +69,10 @@ public static class Calc
             }
             return a;
         }
-        double Pow() { var a = Unary(); if (i < s.Length && s[i] == '^') { i++; a = Math.Pow(a, Pow()); } return a; }
-        double Unary() { if (i < s.Length && s[i] == '-') { i++; return -Pow(); } if (i < s.Length && s[i] == '+') { i++; return Pow(); } return Post(Atom()); }
+        double Pow() { var a = Unary(); if (i < s.Length && s[i] == '^') { i++; if (++tiefe > 300) throw new FormatException("Zu viele verschachtelte Hochzahlen"); a = Math.Pow(a, Pow()); tiefe--; } return a; }
+        // T-0829c: jede Verschachtelung (Klammern, Vorzeichen, Hochzahlen, Funktionen) läuft über Unary und wird gezählt
+        double Unary() { if (++tiefe > 300) throw new FormatException("Zu viele verschachtelte Klammern oder Vorzeichen"); var r = UnaryInnen(); tiefe--; return r; }
+        double UnaryInnen() { if (i < s.Length && s[i] == '-') { i++; return -Pow(); } if (i < s.Length && s[i] == '+') { i++; return Pow(); } return Post(Atom()); }
         double Post(double a)
         {
             while (i < s.Length && s[i] is '%' or '!')
@@ -118,8 +121,14 @@ public static class Calc
     {
         if (!(to > from)) throw new ArgumentException("Der Bereich muss von klein nach groß gehen.");
         Eval(expr, degrees, from + (to - from) / 3); // Fehler im Ausdruck sofort melden
+        return Plot(xv => { try { var y = Eval(expr, degrees, xv); return double.IsFinite(y) ? y : double.NaN; } catch (Exception e) when (e is FormatException or DivideByZeroException) { return double.NaN; } }, from, to, n);
+    }
+
+    /// <summary>T-0829c: dieselbe Abtastung für eine schon übersetzte Funktion (Mathe-Helfer); nicht definierte Stellen liefert <paramref name="F"/> als NaN.</summary>
+    public static List<(double X, double Y)> Plot(Func<double, double> F, double from, double to, int n = 400)
+    {
+        if (!(to > from)) throw new ArgumentException("Der Bereich muss von klein nach groß gehen.");
         var res = new List<(double, double)>(n + 2);
-        double F(double xv) { try { var y = Eval(expr, degrees, xv); return double.IsFinite(y) ? y : double.NaN; } catch (Exception e) when (e is FormatException or DivideByZeroException) { return double.NaN; } }
         double xAlt = double.NaN, yAlt = double.NaN;
         for (var k = 0; k <= n; k++)
         {
