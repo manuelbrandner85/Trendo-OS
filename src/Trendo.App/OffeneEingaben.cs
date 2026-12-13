@@ -50,6 +50,12 @@ public static class OffeneEingaben
     public static bool AlsMeldung(Exception ex) => ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or KeyNotFoundException
         or OverflowException or System.Text.Json.JsonException or System.Text.RegularExpressions.RegexMatchTimeoutException; // T-0820k (K6): zu große Zahl, kaputte JSON-Datei → Meldung statt Absturz
 
+    // T-0830: Was stand im Feld, als der Cursor hineinkam? Nur wer etwas geändert hat, wird beim Wechsel oder Sichern überhaupt angefasst.
+    static readonly ConditionalWeakTable<TextBox, string> Anfang = [];
+    static readonly bool Merkt = Merke();
+    static bool Merke() { InputElement.GotFocusEvent.AddClassHandler<TextBox>((t, _) => Anfang.AddOrUpdate(t, t.Text ?? "")); return true; }
+    internal static bool Getippt(TextBox t) => Merkt && t.PasswordChar == default && !t.IsReadOnly && Anfang.TryGetValue(t, out var a) && a != (t.Text ?? "");
+
     /// <summary>Ist der Fokus nur kurz in einem Menü? Dann bleibt das Feld offen; der gewählte Befehl übernimmt selbst.</summary>
     public static bool FokusImMenue(Control feld) => TopLevel.GetTopLevel(feld)?.FocusManager?.GetFocusedElement() is ContextMenu or MenuItem or MenuFlyoutPresenter;
 }
@@ -98,6 +104,58 @@ public partial class MainWindow
         try { fm.Focus(null); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { return (m, e); }
         if (m is not null && t.IsAttachedToVisualTree() && !t.IsFocused) { t.Focus(); t.SelectionStart = m.Von; t.SelectionEnd = m.Bis; if (m.Von == m.Bis) t.CaretIndex = m.Cursor; }
         return default;
+    }
+
+    // ---------- T-0830: alles, was ein Feld ausblendet oder ersetzt (Fenster minimieren, wechseln, schließen, andere Seite) ----------
+    int _zeigt; bool _taste; long _letzteTaste;
+
+    /// <summary>Der Cursor steht in einem Feld mit Getipptem, das sich nicht selbst angemeldet hat: Cursor kurz herausnehmen – das Feld übernimmt dann wie bei einem Klick daneben. Gilt für jede Seite, nicht nur für Programme der Hülle.</summary>
+    (EingabeStand? Feld, Exception? Fehler) GetipptesUebernehmen(bool zurueck)
+    {
+        if (_eingabeLauf > 0 || _eingabeAus || FocusManager is not { } fm || fm.GetFocusedElement() is not TextBox t || !OffeneEingaben.Getippt(t) || OffeneEingaben.Kennt(this, t) || !t.IsEffectivelyVisible) return default;
+        var m = EingabeMerken(t); _eingabeLauf++;
+        try { fm.Focus(null); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { return (m, e); } finally { _eingabeLauf--; }
+        if (zurueck && t.IsAttachedToVisualTree() && !t.IsFocused) { t.Focus(); if (m is not null) { t.SelectionStart = m.Von; t.SelectionEnd = m.Bis; if (m.Von == m.Bis) t.CaretIndex = m.Cursor; } }
+        return default;
+    }
+
+    /// <summary>Gleich verschwindet das vordere Fenster oder seine Seite: alles Getippte übernehmen und die Seite noch einmal zeichnen, solange sie vorn ist. Was nicht passt, bleibt im Feld stehen.</summary>
+    (EingabeStand? Feld, Exception? Fehler) EingabenVorWechsel(bool zeichnen = true)
+    {
+        if (_zeigt > 0 || _fensterBau || _eingabeLauf > 0 || _eingabeAus || _abloesen) return default;
+        var erst = EingabenLauf(true, false); var dann = GetipptesUebernehmen(false);
+        if (zeichnen && _befehl == 0 && _eingabeNeu is { } key) { _eingabeNeu = null; if (key == CurrentView) { _zeigt++; try { Zeigen(key, System.Diagnostics.Stopwatch.StartNew()); } finally { _zeigt--; } } }
+        return erst.Fehler is not null ? erst : dann;
+    }
+
+    /// <summary>Ein Feld übernimmt gerade, oder die Fenster werden neu geordnet: jetzt nicht neu zeichnen, sondern danach. Ein inzwischen minimiertes Fenster bleibt unten.</summary>
+    bool ZeigenSpaeter(string key)
+    {
+        if (_eingabeLauf > 0 && key == CurrentView) { _eingabeNeu = key; return true; }
+        if (!_fensterBau) return false;
+        _ui.Post(() => { if (Windows.Stack.FirstOrDefault(w => w.Page == key) is not { Minimized: true }) Show(key); });
+        return true;
+    }
+
+    /// <summary>Vor dem Zeichnen einer Seite: Getipptes der bisherigen Seite übernehmen. Zeichnet sich dieselbe Seite von selbst neu (etwas wurde im Hintergrund fertig), kommt der Cursor danach zurück.
+    /// Drückt die Person gerade eine Taste in diesem Feld, hat das Feld selbst schon reagiert.</summary>
+    EingabeStand? EingabeVorZeigen(string key)
+    {
+        if (_zeigt > 0 || _eingabeLauf > 0 || FocusManager?.GetFocusedElement() is not TextBox t) return null;
+        if (key != CurrentView) { if (!_enter) EingabenVorWechsel(); return null; }
+        if (_taste || Environment.TickCount64 - _letzteTaste < 300 || _befehl > 0 || _abloesen || !OffeneEingaben.Getippt(t) || OffeneEingaben.Kennt(this, t)) return null;
+        var m = EingabeMerken(t); EingabenVorWechsel(false); _eingabeNeu = null; return m;
+    }
+    bool _enter;
+
+    /// <summary>Programmfenster schließen: Getipptes übernehmen. Passt eine Angabe nicht, kommt einmal die Rückfrage; noch einmal Schließen schließt ohne sie.</summary>
+    bool EingabeHaeltFenster(string id)
+    {
+        if (Windows.Active is not { } a || a.Id != id) { EingabenVorWechsel(); return false; }
+        var key = CurrentView; var (feld, fehler) = EingabenVorWechsel(false); _eingabeNeu = null;
+        if (fehler is null || !Programs.ContainsKey(key) || _eingabeFrage.TryGetValue(key, out var f) && f.Was == "programmfenster") { _eingabeFrage.Remove(key); return false; }
+        _eingabeFrage[key] = ("programmfenster", Trendo.Core.FriendlyError.From(fehler).Sentence, () => EingabeOhne(() => CloseWindow(id)), feld); Show(key); EingabeZurueck(feld, true);
+        return true;
     }
 
     /// <summary>Offene Eingaben dieses Fensters übernehmen – vor Speichern, Export, Rückgängig, Schließen … (<see cref="OffeneEingaben"/>). Passt eine nicht, wirft das den Fehler: der Befehl darf dann nicht laufen.</summary>
@@ -179,7 +237,7 @@ public partial class MainWindow
     {
         if (!_eingabeFrage.TryGetValue(key, out var f)) return null;
         Button K(string name, string text, Action tun, bool haupt) { var b = new Button { Name = name, Content = text, Focusable = false, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 4) }; if (haupt) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => tun(); return b; }
-        return karte("prog-eingabe", $"{f.Satz} Wenn du jetzt schließt, geht diese eine Angabe verloren; alles andere wird gesichert. {(f.Was == "fenster" ? "Noch einmal Schließen" : "Noch einmal Strg+W")} schließt trotzdem.",
+        return karte("prog-eingabe", $"{f.Satz} Wenn du jetzt schließt, geht diese eine Angabe verloren; alles andere wird gesichert. {(f.Was is "fenster" or "programmfenster" ? "Noch einmal Schließen" : "Noch einmal Strg+W")} schließt trotzdem.",
             [K("prog-eingabe-bleiben", "Angabe verbessern", () => { _eingabeFrage.Remove(key); var m = f.Feld is { } x ? EingabeMerken(ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == x.Feld.Name)) : null; OffeneEingaben.Verwerfen(this); Show(key); EingabeZurueck(m is null ? null : m with { Fokus = true }, true); }, true),
              K("prog-eingabe-zu", "Trotzdem schließen", f.Weiter, false)]);
     }
@@ -207,6 +265,9 @@ public partial class MainWindow
     bool _zeigerUnten; Action? _nachKlick;
     void InitEingaben()
     {
+        AddHandler(KeyDownEvent, (_, e) => { _taste = true; _enter = e.Key == Key.Enter; _letzteTaste = Environment.TickCount64; _ui.Post(() => _taste = _enter = false, Avalonia.Threading.DispatcherPriority.Send); }, RoutingStrategies.Tunnel, true);
+        AddHandler(KeyDownEvent, (_, _) => _taste = _enter = false, RoutingStrategies.Bubble, true);
+        AddHandler(TextInputEvent, (_, _) => _letzteTaste = Environment.TickCount64, RoutingStrategies.Tunnel, true);
         AddHandler(PointerPressedEvent, (_, _) => _zeigerUnten = true, RoutingStrategies.Tunnel, true);
         AddHandler(PointerReleasedEvent, (_, _) =>
         {

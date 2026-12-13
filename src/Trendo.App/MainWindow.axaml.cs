@@ -253,6 +253,14 @@ public sealed partial class MainWindow : Window
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
         if (PhoneTakes(key)) { PresentPhone(key); return; } // vom Handy ausgelöst: auf der Handy-Fläche öffnen, nicht am PC
+        if (ZeigenSpaeter(key)) return; // T-0830
+        var feld = EingabeVorZeigen(key);
+        try { _zeigt++; Zeigen(key, sw); } finally { _zeigt--; }
+        EingabeZurueck(feld, false);
+    }
+
+    void Zeigen(string key, System.Diagnostics.Stopwatch sw)
+    {
         CurrentView = key; PlaceToasts(); // T-0820k (K9)
         double T() { var t = sw.Elapsed.TotalMilliseconds; sw.Restart(); return t; } // Teilzeiten für den Leistungswächter (D1)
         MarkTab(key); MarkSide(key); StartupTrace.Took("page.tabs", T());

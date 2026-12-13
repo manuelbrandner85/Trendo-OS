@@ -644,7 +644,7 @@ public partial class MainWindow
     {
         EingabenFuersSichern(); _progSaveSoon?.Stop();
         var n = 0;
-        foreach (var (key, l) in _progDocs) foreach (var d in l.ToList())
+        foreach (var (key, l) in _progDocs.ToList()) foreach (var d in l.ToList())
             if (ProgramAutoSave(key, d)) n++;
             else if (d.Dirty) try { DocBackup(d); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // T-0680: nicht gespeichert (aus, Rückfrage offen, Fehler) – dann wenigstens sichern
         if (_progConflictNew) { _progConflictNew = false; if (Programs.ContainsKey(CurrentView)) Show(CurrentView); return n; } // die Rückfrage „von außen geändert“ zeigen
@@ -681,7 +681,7 @@ public partial class MainWindow
     public void ProgramAutosaveAll()
     {
         EingabenFuersSichern();
-        foreach (var (key, l) in _progDocs) foreach (var d in l.ToList()) try { McSichern(d); DkSichern(d); if (!ProgramAutoSave(key, d)) DocBackup(d); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        foreach (var (key, l) in _progDocs.ToList()) foreach (var d in l.ToList()) try { McSichern(d); DkSichern(d); if (!ProgramAutoSave(key, d)) DocBackup(d); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         LinksAutosave(); // T-0708: angeschlossene Programme außerhalb der Hülle (Briefe …); T-0714: auch Text, Tabelle, Präsentation, CAD, 3D – eine Notsicherung
     }
 

@@ -158,7 +158,7 @@ public partial class MainWindow
     /// <summary>Takt der Hülle: jedes angeschlossene Programm übernimmt Getipptes als Schritt und sichert, was ungespeichert und etwas wert ist.</summary>
     void SlotsAutosave()
     {
-        foreach (var s in _slots.Values)
+        foreach (var s in _slots.Values.ToList())
             try { LinkCommit(s, "Text geschrieben"); s.Link.Autosave(ProgBackup, s.Worth()); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }

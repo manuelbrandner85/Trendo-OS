@@ -40,7 +40,7 @@ public partial class MainWindow
 
     private void EnsureWindowLayer()
     {
-        if (_windowsReady) return; _windowsReady = true;
+        if (_windowsReady) return; _windowsReady = true; Windows.Vorher = () => EingabenVorWechsel();
         // Klick oder Taste außerhalb eines Fensters (Startmenü, Dock, Taskleiste, Startseite): das nächste Ziel öffnet in seinem eigenen Fenster.
         // Tunnel: läuft vor dem Handler des Fensterrahmens, der die Merkung für Klicks im Fenster wieder setzt.
         AddHandler(PointerPressedEvent, (_, _) => _navWindow = null, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -314,6 +314,7 @@ public partial class MainWindow
     public void FocusWindow(string id) { if (Windows.Get(id) is null || Windows.Active?.Id == id) return; Windows.Activate(id); AfterWindowChange(); }
     public void CloseWindow(string id)
     {
+        if (EingabeHaeltFenster(id)) return; // T-0830: Text aus dem offenen Feld geht nicht verloren
         Windows.Close(id); ClaudeDockWindowClosed(id);
         _windowStudio.Remove(id);
         if (_frames.Remove(id, out var f)) { DetachFrame(f.Frame); _framePage.Remove(id); }
@@ -353,8 +354,17 @@ public partial class MainWindow
 
     private void RenderWindows()
     {
+        if (_fensterBau) return; // T-0830: läuft schon
+        _fensterBau = true;
+        try { FensterZeichnen(); } finally { _fensterBau = false; }
+    }
+
+    /// <summary>T-0830: Ausblenden nimmt einem Feld den Cursor; was daraufhin geschieht, darf weder die Fenster in dieser Schleife ändern noch das gerade minimierte wieder öffnen. <see cref="Show"/> wartet so lange.</summary>
+    bool _fensterBau;
+    void FensterZeichnen()
+    {
         var active = Windows.Active;
-        foreach (var (bid, bb) in _backButtons)
+        foreach (var (bid, bb) in _backButtons.ToList())
             if (Windows.Get(bid) is { } bw)
             {
                 bb.IsEnabled = bw.CanGoBack;
@@ -369,7 +379,7 @@ public partial class MainWindow
         var z = 0;
         // Prüfung 04.11.2026: liegt das oberste Fenster maximiert vorn, sind alle anderen verdeckt – nicht mitberechnen und nicht zeichnen
         var coveredBy = Windows.Stack.LastOrDefault(w => !w.Minimized) is { Maximized: true } top ? top.Id : null;
-        foreach (var w in Windows.Stack)
+        foreach (var w in Windows.Stack.ToList())
         {
             var f = _frames[w.Id].Frame; f.ZIndex = ++z; f.IsVisible = !w.Minimized && (coveredBy is null || w.Id == coveredBy);
             var on = active?.Id == w.Id;
@@ -396,7 +406,7 @@ public partial class MainWindow
 
     private void LayoutWindows()
     {
-        foreach (var w in Windows.Stack)
+        foreach (var w in Windows.Stack.ToList())
         {
             if (!_frames.TryGetValue(w.Id, out var fr)) continue;
             if (_titleBars.TryGetValue(w.Id, out var tb)) { var uni = UnifiedTitle(w); tb.IsVisible = !uni; fr.Body.Margin = uni ? new Thickness(0) : new Thickness(6, 4, 6, 6); }
