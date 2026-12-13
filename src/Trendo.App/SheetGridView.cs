@@ -208,7 +208,7 @@ public sealed class SheetGridView : Control, IWorkSurface
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift); var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift); var ctrl = Tasten.Strg(e.KeyModifiers);
         var (r, c) = Active;
         // T-0701: aus einer verbundenen Zelle heraus springt man über den ganzen Bereich
         var m = shift ? null : Sheet.MergeAt(r, c);
