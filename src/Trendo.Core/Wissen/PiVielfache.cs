@@ -16,17 +16,28 @@ public static class PiVielfache
 
     /// <summary>Exakter Wert von sin, cos oder tan. <c>Bekannt</c>: an dieser Stelle entschieden; <c>Wert</c> null heißt dann „nicht definiert“.</summary>
     public static (bool Bekannt, Bruch? Wert) Winkel(string funktion, Term argument, IReadOnlyDictionary<string, Bruch>? werte = null, IReadOnlyDictionary<string, Term>? ersatz = null)
+        => funktion is "sin" or "cos" or "tan" ? Winkel(funktion, Von(argument, werte, ersatz)) : (false, null);
+
+    static (bool Bekannt, Bruch? Wert) Winkel(string funktion, Bruch? pi)
     {
-        if (funktion is not ("sin" or "cos" or "tan") || Von(argument, werte, ersatz) is not { } k || k * 12 is not { IstGanz: true } m) return (false, null);
+        if (funktion is not ("sin" or "cos" or "tan") || pi is not { } k || k * 12 is not { IstGanz: true } m) return (false, null);
         var z = (int)(((m.Z % 24) + 24) % 24); // Zwölftel von π, eine Umdrehung = 24
         if (funktion != "tan") return Sinus(funktion == "sin" ? z : (z + 6) % 24) is { } s ? (true, s) : (false, null);
         return (z % 12) switch { 0 => (true, Bruch.Null), 3 => (true, Bruch.Eins), 9 => (true, Bruch.MinusEins), 6 => (true, null), _ => (false, null) };
     }
 
     /// <summary>Wie <see cref="Winkel"/>, aber nur, wenn der schon gerechnete Zahlenwert des Arguments überhaupt neben einem Vielfachen von π/12 liegt. Das spart bei Kurven die Arbeit; entschieden wird trotzdem exakt.</summary>
-    internal static (bool Bekannt, Bruch? Wert) Winkel(string funktion, Term argument, double wert)
+    internal static (bool Bekannt, Bruch? Wert) Winkel(string funktion, Term argument, double wert, IReadOnlyDictionary<string, Term>? ersatz = null)
     {
-        var r = wert * (12 / Math.PI); return Math.Abs(r - Math.Round(r)) <= 1e-9 + Math.Abs(r) * 1e-14 ? Winkel(funktion, argument) : (false, null);
+        var r = wert * (12 / Math.PI); return Math.Abs(r - Math.Round(r)) <= 1e-9 + Math.Abs(r) * 1e-14 ? Winkel(funktion, ersatz is null ? Gemerkt(argument) : Von(argument, null, ersatz)) : (false, null);
+    }
+
+    /// <summary>Beim Absuchen einer Gleichung wird derselbe feste Winkel zehntausendfach gebraucht: einmal exakt lesen genügt. Terme ändern sich nie; der Merker hält sie nicht fest.</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Term, object> Merker = [];
+    static Bruch? Gemerkt(Term t)
+    {
+        if (Merker.TryGetValue(t, out var alt)) return alt as Bruch?;
+        var k = Von(t); Merker.AddOrUpdate(t, k is { } b ? b : Merker); return k;
     }
 
     static Bruch? Sinus(int z) => z switch { 0 or 12 => Bruch.Null, 2 or 10 => new Bruch(1, 2), 6 => Bruch.Eins, 14 or 22 => new Bruch(-1, 2), 18 => Bruch.MinusEins, _ => null };
