@@ -12,16 +12,14 @@
 - ✓ Dauer und Tempo (Wörter je Sekunde) je Antwort; Ergebnistabelle mit Schnitt und Siegen über alle Fragen
 - ✓ Fragenreihe aus CSV oder TXT an alle Modelle, Fehler je Frage sichtbar, Abbrechen und Fortsetzen
 - ✓ Berichte als Markdown und CSV (Formeln entschärft)
-- ◐ Gemeinsame Anweisung an alle Modelle (Feld vorhanden, ohne eigenen Test)
-- ✗ Rangliste nach Elo-Art aus vielen Paarvergleichen
-- ✗ Gesprächsverlauf über mehrere Runden nebeneinander (Side-by-Side-Chat)
-- ✗ Einstellungen je Modell (Temperatur, Antwortlänge) und Vergleich mit einer Musterantwort
-- ✗ Bilder als Teil der Frage (Vergleich bildverstehender Modelle)
+- ✓ Gemeinsame Anweisung an alle Modelle
+- ✓ Abstimmung je Frage (A besser, B besser, gleich gut, beide schlecht) und Rangliste nach Elo-Art
+- ✓ Gesprächsverlauf über mehrere Runden nebeneinander (Side-by-Side-Chat)
+- ◐ Einstellungen je Modell (Temperatur, Antwortlänge); der Vergleich mit einer Musterantwort fehlt
+- ✓ Bilder als Teil der Frage (Vergleich bildverstehender Modelle)
 
 ## Bedienkonzept
-Oben Quellenwahl mit „Quellen suchen“, darunter Frage und „Frage stellen“, dann die Antworten nebeneinander als verdeckte Karten mit Sternen und „Aufdecken“, unten die wachsende Ergebnistabelle. Menüband: Vergleich, Fragenreihe, KI-Quellen. Rechts die gemeinsame Anweisung und der Startwert fürs Mischen.
+Links Bereiche (Vergleichen, Rangliste, Fragenreihe, Einstellungen) und der Verlauf. In der Mitte das Gespräch: Frage, darunter die Antworten nebeneinander, die laufend eintreffen. Unten das Eingabefeld mit „Blind“/„Offen“, „Nachfrage“ und „Frage stellen“, darüber nach den Antworten die Abstimmung. Oben eine Zeile mit den gewählten Modellen.
 
 ## Nächste Schritte
-1. Test für die gemeinsame Anweisung; Musterantwort je Frage der Fragenreihe mit Treffer-Anzeige
-2. Paarvergleich-Modus mit Rangliste (Elo-Art) über alle bisherigen Runden
-3. Mehrrunden-Gespräch nebeneinander; Temperatur und Länge je Modell
+1. Musterantwort je Frage der Fragenreihe mit Treffer-Anzeige

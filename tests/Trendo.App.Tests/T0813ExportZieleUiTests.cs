@@ -88,6 +88,7 @@ public class T0813ExportZiele_Ui
         ["nachhilfe-programm/csv"] = (_, d, _) => d.Data["eigene"] = new JsonArray(new JsonObject { ["thema"] = "Mathe", ["frage"] = "2 + 2?", ["antworten"] = new JsonArray((JsonNode)"4"), ["art"] = "text" }),
         ["pdf-werkstatt-programm/pdf"] = PdfWerkstatt, ["pdf-werkstatt-programm/vergleich"] = PdfWerkstatt,
         ["pod-programm/png"] = (w, d, _) => w.PodAdd(d, "rect"),
+        ["modelle-vergleichen-programm/rang-csv"] = (_, d, _) => d.Data["rounds"] = JsonNode.Parse("""[{"q":"F?","revealed":true,"answers":[{"source":"A · a","text":"eins","sec":1,"ok":true},{"source":"B · b","text":"zwei","sec":1,"ok":true}],"order":[0,1],"stars":[0,0],"vote":0}]"""),
         ["ki-trainieren-programm/pred"] = (_, d, _) => d.Data["batch"] = "text;kategorie;sicherheit\nRechnung über 20 Euro;Geld;0,9",
         ["ki-trainieren-programm/json"] = (_, d, _) => d.Data["model"] = TextClassifier.Train([new("Rechnung über 20 Euro", "Geld"), new("Treffen am Montag", "Termin")]).ToJson(),
         // T-0820i: Produktfotos exportieren den verarbeiteten Stapel – ohne Foto im Stapel gibt es nichts zu speichern
