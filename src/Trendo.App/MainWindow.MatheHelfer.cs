@@ -84,7 +84,7 @@ public partial class MainWindow
                + "Gib NUR die Aufgabe an, nie das Ergebnis: Lösen, Rechnen und die Probe übernimmt der Rechenkern des Programms. Eine Gleichung wie „x = 5“ ist schon ein Ergebnis und wird abgelehnt. "
                + "Beispiel für „Ein Rechteck ist 3 cm länger als breit und hat 40 cm² Fläche“: {\"steps\":[{\"action\":\"mathe.rechnung\",\"args\":{\"art\":\"gleichung\",\"eingabe\":\"x*(x+3) = 40\"}}]}",
         Workspace = MhWorkspace,
-        Status = d => { var n = d.List("rechnungen").Count; var ob = d.List("objekte").Count; if (n == 0) return ob == 0 ? "Noch keine Rechnung" : $"{ob} Objekt(e) auf der Graphfläche"; var l = Enumerable.Range(0, n).Select(i => MhLoesungOderSpaeter(d, i)).ToList(); var offen = l.Count(x => x is null); var fehl = l.Count(x => x is { } v && (v.L is { ProbeOk: false } || v.Fehler is not null)); return (ob > 0 ? $"{ob} Objekt(e) · " : "") + $"{n} Rechnung(en) · " + (offen > 0 ? $"{offen} rechnet noch" : fehl == 0 ? "alle Proben bestanden" : $"{fehl} ohne bestandene Probe"); },
+        Status = d => { var n = d.List("rechnungen").Count; var ob = d.List("objekte").Count; if (n == 0) return ob == 0 ? "Noch keine Rechnung" : $"{ob} Objekt(e) auf der Graphfläche"; var l = Enumerable.Range(0, n).Select(i => MhLoesungOderSpaeter(d, i)).ToList(); var offen = l.Count(x => x is null); var ohne = l.Count(x => x?.L is { OhneWert: true }); var fehl = l.Count(x => x is { } v && (v.L is { ProbeOk: false, OhneWert: false } || v.Fehler is not null)); return (ob > 0 ? $"{ob} Objekt(e) · " : "") + $"{n} Rechnung(en) · " + (offen > 0 ? $"{offen} rechnet noch" : fehl == 0 ? ohne > 0 ? $"{ohne} ohne Zahlenwert" : "alle Proben bestanden" : $"{fehl} ohne bestandene Probe"); },
         Help = "Alles beginnt in der Eingabezeile. Enter zeichnet Festlegungen wie f(x) = x² − 4, a = 2, A = (1; 2), Kreis(A; 3) oder Strecke(A; B) und rechnet alles andere: 3x + 7 = 22, 3/4 + 5/6, [1 2; 3 4]^-1. "
              + "Auf der Graphfläche verschiebst du den Ausschnitt durch Ziehen, das Mausrad zoomt zum Mauszeiger (mit Umschalt nur waagerecht, mit Strg nur senkrecht). Punkte lassen sich ziehen. Klick auf eine Kurve zeigt Nullstellen, Extrema, Polstellen und Schnittpunkte. "
              + "Tastatur auf der Graphfläche: Pfeile verschieben, + und − zoomen, Pos1 zurück zum Start, Entf löscht das gewählte Objekt. "
@@ -257,7 +257,7 @@ public partial class MainWindow
         d.Edit("Rechnen: " + (text.Length > 30 ? text[..30] + "…" : text), x => { ((JsonArray)(x["rechnungen"] ??= new JsonArray())).Add(e); if (!neuGetippt) x["eingabe"] = ""; });
         if (!neuGetippt) _mhTyped.Remove(d.Id);
         _mhSel[d.Id] = d.List("rechnungen").Count - 1; _mhObj.Remove(d.Id);
-        Melde(MatheKey, d, $"{MatheKern.ArtName(l.Art)}: {l.Ergebnis}" + (l.ProbeOk ? " – Probe bestanden." : l.Unsicher ? " – Achtung: Probe unsicher (gelb)." : " – Achtung: Probe nicht bestanden."));
+        Melde(MatheKey, d, $"{MatheKern.ArtName(l.Art)}: {l.Ergebnis}" + (l.ProbeOk ? " – Probe bestanden." : l.OhneWert ? "." : l.Unsicher ? " – Achtung: Probe unsicher (gelb)." : " – Achtung: Probe nicht bestanden."));
     }
 
     (Loesung? L, string? Fehler) MhPruefen(JsonObject e) => MhRechneSicher(MhAuftrag(e));
