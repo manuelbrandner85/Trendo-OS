@@ -9,7 +9,7 @@ Zweig `claude/T-0830-haertung` ab `claude/T-0829-etappe1b` (013af2d4, 0.9.146). 
 | 1 | Absturz „Collection was modified“ beim Minimieren | behoben | Getipptes wird übernommen, bevor ein Fenster verschwindet. Das Neuzeichnen wartet, bis die Fenster stehen. Gleichartige Schleifen laufen über Kopien. | `T0830Absturz` (vorher 4 von 4 rot) |
 | 2 | Pfad im Dokument öffnet einen anderen Rechner | behoben | Siehe „Pfade“. | `T0830_Fremdpfad`, `T0830Pfad_Ui` |
 | 3 | Getipptes geht verloren, solange der Cursor im Feld steht | behoben | Siehe „Offene Eingaben“. | `T0830Textverlust_Ui`, `T0830Felder_Ui` |
-| 4 | Ungültiges wird still verworfen | behoben, außer Quiz, Kurse, Verträge | Siehe „Ungültige Eingaben“. | `T0830Textverlust_Ui.Ungueltig`, `T0830Felder_Ui` |
+| 4 | Ungültiges wird still verworfen | behoben, außer Verträge (Quiz und Kurse seit T-0830b) | Siehe „Ungültige Eingaben“. | `T0830Textverlust_Ui.Ungueltig`, `T0830Felder_Ui` |
 | 5 | Brief mit Arabisch oder Hebräisch ergibt ein falsches PDF | behoben | Es entsteht kein PDF. Trendo nennt den Grund und speichert die Word-Datei. Ein älteres PDF wird nicht zum Senden angeboten. | `Brief_von_rechts`, `T0830Rest_Ui.Brief` |
 | 6 | Fotos und ihre `.xmp` werden getrennt | behoben | Rückgängig überspringt gesperrte Kopien, lässt Foto und Seitendatei zusammen und kann wiederholt werden. „Medien“ und „Fotos ordnen“ nehmen die Seitendatei mit, „Umbenennen“ auch. Braucht ein anderes Foto sie noch (RAW neben JPG), bleibt sie liegen. | `Rueckgaengig_*`, `Ordnen_mit_seitendatei`, `T0830Rest_Ui.Medien` |
 | 7 | Verknüpfungen umgehen das Kinderprofil unter Linux | behoben | `ChildWrite` und `ProtectedFolders` prüfen das echte Ziel. Lässt es sich nicht feststellen (Kreis), ist der Ort gesperrt. „Bilder erkennen“ und die Doppelte-Suche folgen keiner Verknüpfung. | `Zielpfad`, `Kind_linux`, `Doppelte`, `T0830Rest_Ui.Erkennen` |
@@ -74,7 +74,7 @@ Umgestellt: Flyer (Beschnitt, Sicherheitsabstand), Film, POD, Spiele, Mode, Näh
 
 Eine gemeldete Angabe hält die Arbeit nicht auf: Wer in ein anderes Feld klickt, behält dort den Cursor, und andere Befehle laufen nach der Meldung. Speichern und Export weisen sie weiter ab.
 
-Offen sind 10 Felder auf dem Stand von 0.9.147: Quiz (`quiz-pass`, `quiz-q-…-pts`, `quiz-q-time`), Kurse (`cs-lek-min`, `cs-pass`) und Verträge (`con-f-frist`, `con-f-kosten`, `con-f-laufzeit`, `con-f-verl`, `con-lead`). Diese Dateien gehörten zu anderen Aufträgen. Der Test nennt die drei Programme in `NochStill`; nach der Umstellung dort streichen.
+Offen sind 5 Felder in Verträge (`con-f-frist`, `con-f-kosten`, `con-f-laufzeit`, `con-f-verl`, `con-lead`). Das Programm wird in T-0829e2 umgebaut. Der Test nennt es in `NochStill`; nach der Umstellung dort streichen.
 
 ## Weitere Hinweise
 
@@ -94,10 +94,25 @@ Kein Volltest. Kein Ton, kein Netz, kein echter Papierkorb.
 | Oberfläche: Hülle, Fenster, Film, POD, Spiele, Nähen, CNC, Architektur, Punktwolke, CAD, Notizen, Projektmappe, Kasse, Studios, vor dem Einmischen | 425 bestanden, 1 übersprungen |
 | Oberfläche: Briefe, Fotos, Dateien, Rechte, Tabelle, Präsentation, Baukasten, Tagesplaner, Messen, Gestalten, vor dem Einmischen | 525 Tests: 515 bestanden, 6 übersprungen, 4 rot |
 
-- Die 4 roten im letzten Lauf hatten eine Ursache in dieser Arbeit: Eine falsche Angabe hielt danach jeden Befehl auf. Das ist behoben, die vier Tests sind grün. Der ganze Block lief danach nicht noch einmal, nur die Teile T-0829, T-0820a und T-0830.
-- Von den 4 roten nach dem Einmischen waren 3 der Test für ungültige Eingaben, der dort absichtlich auch Quiz, Kurse und Verträge prüfte. Ohne diese drei ist er grün.
-- Der vierte, `T0829a2Bilder_Ui.Drehung`, konnte beim Aufräumen einmal seine eigene Testdatei nicht löschen, weil sie kurz gesperrt war. In den anderen drei Läufen war er grün. Die Ursache der Sperre ist nicht geklärt.
+- Die 4 roten im letzten Lauf hatten eine Ursache in dieser Arbeit: Eine falsche Angabe hielt danach jeden Befehl auf. Das ist behoben, die vier Tests sind grün. Die Wiederholung des ganzen Blocks steht im „Nachtrag T-0830b“.
+- Von den 4 roten nach dem Einmischen waren 3 der Test für ungültige Eingaben, der dort absichtlich auch Quiz, Kurse und Verträge prüfte. Quiz und Kurse sind seit T-0830b umgestellt.
+- Der vierte, `T0829a2Bilder_Ui.Drehung`, konnte beim Aufräumen einmal seine eigene Testdatei nicht löschen, weil sie kurz gesperrt war. In den anderen drei Läufen war er grün. Ursache: siehe „Nachtrag T-0830b“.
 - Übersprungen sind Tests, die Werkzeuge brauchen, die hier fehlen (zum Beispiel typst und das Wörterbuch).
+
+## Nachtrag T-0830b
+
+**Quiz und Kurse.** Punkte, Zeit der Frage, „Bestanden ab“, die Zahlen der Schätzfrage, Dauer der Lektion und „Quiz bestanden ab“ melden Ungültiges mit dem Feldnamen. Der Text bleibt stehen, Speichern und Export warten. Beim Tippen bleibt es im Quiz wie bisher beim roten Rand. Kommazahlen bei ganzen Werten (Sekunden, Prozent, Minuten) wurden im Quiz still abgeschnitten; sie werden jetzt ebenfalls gemeldet.
+
+**Gesperrte Bilddatei.** Ja, Trendo hielt Bilder unter Umständen fest. Gibt man Skia einen Dateipfad, öffnet es die Datei mit einem vererbbaren Griff. Startet Trendo im selben Augenblick ein Hilfsprogramm, erbt es diesen Griff, und das Foto bleibt gesperrt, bis das Hilfsprogramm endet. Nachgestellt: gesperrt über die ganze Laufzeit des Hilfsprogramms, danach frei. Ohne Hilfsprogramm war in 8.800 Durchläufen keine Datei gesperrt. Dass genau das den einmaligen Fehlschlag von `Drehung` ausgelöst hat, ist wahrscheinlich, aber nicht beobachtet.
+Alle 19 Stellen öffnen Bilder jetzt über `SkBild`. Tests (`T0830bBilddatei_Ui`): sofort löschbar auf acht Ladewegen mit heilen, gedrehten und kaputten Bildern; ein Hilfsprogramm hält nichts fest; kein Programm gibt Skia noch einen Pfad. Die beiden letzten waren vorher rot.
+
+**Aufgefallen, nicht geändert.** Die Ansicht in „Punktwolke“ berechnet für jeden gezeichneten Punkt die Abmessungen der ganzen Wolke neu (`PointCloudView.Frame`). Bei großen Scans friert sie ein; der Test über alle Programme braucht deshalb für einen Teil 6 bis 9 Minuten.
+
+| Lauf (Oberfläche) | Ergebnis |
+|---|---|
+| Quiz, Kurse, T-0829d, alle Programme: Textverlust und Ungültiges, Bilddatei | 127 bestanden, 1 übersprungen |
+| Briefe, Fotos, Tabelle, Präsentation und Nachbarn, vollständig wiederholt | 528 Tests: 522 bestanden, 6 übersprungen, 0 rot |
+| Programme mit geänderten Bildstellen | 186 Tests: 180 bestanden, 6 übersprungen, 0 rot |
 
 ## ENTWICKLUNGSBERICHT
 
@@ -107,5 +122,5 @@ Kein Volltest. Kein Ton, kein Netz, kein echter Papierkorb.
 - Rust-Komponenten: keine
 - Grund der Sprachwahl: Korrekturen in vorhandenem C#; eine zweite Sprache brächte hier nichts.
 - Durchgeführte Tests: siehe oben
-- Gemessene Verbesserungen: verlorene Eingaben 142 von 297 auf 0; still verworfene Zahlen 44 von 149 auf 10, alle in Quiz, Kurse und Verträge
-- Offene Probleme: die drei genannten Programme; Dateien, die fremde Programme selbst nachladen; Linux-Teil nicht auf einem Linux-Gerät geprüft
+- Gemessene Verbesserungen: verlorene Eingaben 142 von 297 auf 0; still verworfene Zahlen 44 von 149 auf 5, alle in Verträge
+- Offene Probleme: Zahlenfelder in Verträge; Dateien, die fremde Programme selbst nachladen; Linux-Teil nicht auf einem Linux-Gerät geprüft
