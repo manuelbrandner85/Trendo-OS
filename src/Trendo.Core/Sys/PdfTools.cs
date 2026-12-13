@@ -273,50 +273,19 @@ public static partial class PdfTools
         using var d = OpenImport(path);
         var list = new List<Field>();
         if (d.AcroForm is null) return list;
-        void Walk(PdfAcroField.PdfAcroFieldCollection fields)
-        {
-            for (var i = 0; i < fields.Count; i++)
-            {
-                var f = fields[i];
-                if (f.HasKids) { Walk(f.Fields); continue; }
-                list.Add(f switch
-                {
-                    PdfTextField t => new Field(f.Name, "Text", t.Text ?? ""),
-                    PdfCheckBoxField c => new Field(f.Name, "Ankreuzfeld", c.Checked ? "ja" : "nein"),
-                    PdfComboBoxField or PdfListBoxField => new Field(f.Name, "Auswahl", f.Value?.ToString()?.Trim('(', ')') ?? ""),
-                    _ => new Field(f.Name, f.GetType().Name.Replace("Pdf", "").Replace("Field", ""), f.Value?.ToString() ?? ""),
-                });
-            }
-        }
-        Walk(d.AcroForm.Fields);
+        foreach (var (f, name) in PdfFormular.Felder(d)) list.Add(new(name, PdfFormular.KindOf(f) is var k && k == "Liste" ? "Auswahl" : k, PdfFormular.Wert(f))); // T-0829e4: volle Namen
         return list;
     }
 
-    /// <summary>Formular ausfüllen und als neue Datei speichern. Ankreuzfelder: „ja“/„nein“. Unbekannte Feldnamen werden gemeldet.</summary>
+    /// <summary>Formular ausfüllen und als neue Datei speichern. Ankreuzfelder: „ja“/„nein“. Unbekannte und mehrdeutige kurze Feldnamen werden gemeldet.</summary>
     public static List<string> Fill(string input, string output, IReadOnlyDictionary<string, string> values, AuditLog? audit = null)
     {
-        var unknown = new List<string>(values.Keys);
+        var unknown = new List<string>();
         EditCopy(input, output, d =>
         {
             if (d.AcroForm is null) throw new InvalidOperationException("Diese PDF hat kein Formular.");
-            void Walk(PdfAcroField.PdfAcroFieldCollection fields)
-            {
-                for (var i = 0; i < fields.Count; i++)
-                {
-                    var f = fields[i];
-                    if (f.HasKids) { Walk(f.Fields); continue; }
-                    if (!values.TryGetValue(f.Name, out var v)) continue;
-                    unknown.Remove(f.Name);
-                    if (f.ReadOnly) continue;
-                    switch (f)
-                    {
-                        case PdfTextField t: t.Text = v; break;
-                        case PdfCheckBoxField c: c.Checked = v.Trim().ToLowerInvariant() is "ja" or "x" or "1" or "true"; break;
-                        default: f.Value = new PdfString(v); break;
-                    }
-                }
-            }
-            Walk(d.AcroForm.Fields);
+            var felder = PdfFormular.Felder(d).ToList(); var werte = PdfFormular.Zuordnen(felder.Select(f => f.Name), values, unknown);
+            foreach (var (f, name) in felder) if (werte.TryGetValue(name, out var v) && !f.ReadOnly && v != PdfFormular.Wert(f)) PdfFormular.Set(f, v, name); // Unverändertes bleibt, wie es ist
             d.AcroForm.Elements["/NeedAppearances"] = new PdfBoolean(true); // Anzeigeprogramme zeichnen die neuen Werte
         });
         audit?.Append("app", "pdf.fill", $"{values.Count - unknown.Count} Felder → {Path.GetFileName(output)}");

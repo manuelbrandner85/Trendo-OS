@@ -172,17 +172,26 @@ public partial class MainWindow
     Control? ConBriefFrage(ProgramDocument d)
     {
         if (_conBriefFrage is not { } q || q.D != d) return null; if (ConSelected(d)?.Id != q.Id) { _conBriefFrage = null; return null; }
+        return BriefFrage(ConKey, "con", "die Kündigung", () => ConToLetter(d, true), () => _conBriefFrage = null);
+    }
+
+    /// <summary>Liegt in „Briefe schreiben“ ein nicht gespeicherter Entwurf, der nicht unverändert die letzte Übergabe (<paramref name="letzte"/>) ist?</summary>
+    bool BriefOffen(string? letzte) => !_letterSaved && LetterWorth(Letter) && LetterState().ToJsonString() != letzte;
+
+    /// <summary>T-0829e4: dieselbe Rückfrage für alle Programme, die einen Brief übergeben (Verträge, Bewerbung).</summary>
+    Border BriefFrage(string key, string vor, string was, Action ersetzen, Action behalten)
+    {
         var betreff = Letter.Subject.Trim(); if (betreff.Length > 80) betreff = betreff[..80] + " …";
-        var ja = KrBtn("con-letter-ja", "Entwurf ersetzen", () => { if (!NurPersonSperre(ConKey, "Entwurf ersetzen")) ConToLetter(d, true); }, true, ConKey); var nein = KrBtn("con-letter-nein", "Entwurf behalten", () => { _conBriefFrage = null; _progMsg[ConKey] = "Der Entwurf bleibt, wie er ist."; }, key: ConKey);
+        var ja = KrBtn(vor + "-letter-ja", "Entwurf ersetzen", () => { if (!NurPersonSperre(key, "Entwurf ersetzen")) ersetzen(); }, true, key); var nein = KrBtn(vor + "-letter-nein", "Entwurf behalten", () => { behalten(); _progMsg[key] = "Der Entwurf bleibt, wie er ist."; }, key: key);
         ja.Margin = nein.Margin = new Thickness(0, 6, 6, 0);
-        return new Border { Name = "con-letter-frage", BorderBrush = BueroWarn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8), Margin = new Thickness(0, 0, 0, 8), Child = new StackPanel { Children = {
-            new TextBlock { Foreground = Text, FontSize = 13, TextWrapping = TextWrapping.Wrap, Text = $"In „Briefe schreiben“ liegt ein Entwurf, der noch nicht gespeichert ist{(betreff.Length > 0 ? $": „{betreff}“" : "")}. Soll die Kündigung ihn ersetzen?" }, new WrapPanel { Children = { ja, nein } } } } };
+        return new Border { Name = vor + "-letter-frage", BorderBrush = BueroWarn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8), Margin = new Thickness(0, 0, 0, 8), Child = new StackPanel { Children = {
+            new TextBlock { Foreground = Text, FontSize = 13, TextWrapping = TextWrapping.Wrap, Text = $"In „Briefe schreiben“ liegt ein Entwurf, der noch nicht gespeichert ist{(betreff.Length > 0 ? $": „{betreff}“" : "")}. Soll {was} ihn ersetzen?" }, new WrapPanel { Children = { ja, nein } } } } };
     }
 
     void ConToLetter(ProgramDocument d, bool ersetzen)
     {
         var v = ConSelected(d)!; var draft = ConLetterDraft(d); _conBriefFrage = null;
-        if (!ersetzen && !_letterSaved && LetterWorth(Letter) && LetterState().ToJsonString() != _conBrief)
+        if (!ersetzen && BriefOffen(_conBrief))
         {
             _conBriefFrage = (d, v.Id); _progMsg[ConKey] = "In „Briefe schreiben“ liegt noch ein Entwurf. Soll die Kündigung ihn ersetzen?"; return;
         }

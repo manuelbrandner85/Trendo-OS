@@ -57,6 +57,7 @@ public partial class MainWindow
         }
         DockPanel.SetDock(tabs, Avalonia.Controls.Dock.Top);
         var root = new DockPanel { Name = "cv-work", Margin = new Thickness(2, 0, 2, 2), Background = Brushes.Transparent, Children = { tabs, inhalt } };
+        if (_cvBriefFrage == d) { var frage = BriefFrage(CvKey, "cv", "das Anschreiben", () => CvToLetter(d, true), () => _cvBriefFrage = null); DockPanel.SetDock(frage, Avalonia.Controls.Dock.Top); root.Children.Insert(0, frage); }
         // T-0705: Zeugnisse und Zertifikate (PDF, Bild) auf die Arbeitsfläche ziehen = Anlage der Mappe; im Lebenslauf ein Foto = Bewerbungsfoto
         BueroFileDrop(root, CvKey, BueroExt([.. Mappe.AnlageEndungen, ".json"]), "Anlagen als PDF, PNG oder JPG, Lebenslauf als JSON Resume", (dd, files) =>
         {

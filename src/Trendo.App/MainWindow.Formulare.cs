@@ -99,8 +99,12 @@ public partial class MainWindow
     public FormProfile FoProfile() => FormProfile.Load(_core.Secrets);
     public void FoSaveProfile(FormProfile p) { p.Save(_core.Secrets); _core.Audit.Append(Principal.LocalOwner.Name, "forms.profile", $"{p.Values.Count} Angaben"); } // nie die Werte
 
-    static Dictionary<string, string> FoValues(ProgramDocument d) =>
-        (d.Data["values"] as JsonObject)?.Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value.AsText() ?? "", StringComparer.Ordinal) ?? [];
+    Dictionary<string, string> FoValues(ProgramDocument d)
+    {
+        var roh = (d.Data["values"] as JsonObject)?.Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value.AsText() ?? "", StringComparer.Ordinal) ?? []; if (roh.Count == 0) return roh;
+        // T-0829e4: ältere Dokumente kennen nur den letzten Teil des Feldnamens – eindeutige zuordnen, den Rest behalten (wird beim Speichern als unbekannt gemeldet)
+        var rest = new List<string>(); var voll = PdfFormular.Zuordnen(FoFieldsSafe(d).Select(f => f.Name), roh, rest); foreach (var k in rest) voll[k] = roh[k]; return voll;
+    }
 
     /// <summary>Felder der geöffneten PDF (zwischengespeichert, bis sich die Datei ändert).</summary>
     public List<FormField> FoFields(ProgramDocument d)
@@ -143,7 +147,8 @@ public partial class MainWindow
 
     public void FoSetValue(ProgramDocument d, string name, string value)
     {
-        var f = FoFields(d).FirstOrDefault(x => x.Name == name) ?? throw new ArgumentException($"Das Feld „{name}“ gibt es nicht.");
+        var felder = FoFields(d); name = PdfFormular.Zuordnen(felder.Select(x => x.Name), new Dictionary<string, string> { [name] = value }).Keys.FirstOrDefault() ?? name;
+        var f = felder.FirstOrDefault(x => x.Name == name) ?? throw new ArgumentException(felder.Any(x => x.Name.EndsWith("." + name, StringComparison.Ordinal)) ? $"„{name}“ gibt es mehrfach – bitte den vollen Feldnamen nennen: {string.Join(", ", felder.Where(x => x.Name.EndsWith("." + name, StringComparison.Ordinal)).Select(x => x.Name))}." : $"Das Feld „{name}“ gibt es nicht.");
         if (f.ReadOnly) throw new InvalidOperationException($"Das Feld „{name}“ ist schreibgeschützt.");
         if (f.Kind is "Auswahl" or "Liste" or "Optionsfeld" && value.Length > 0 && !f.Options.Contains(value)) throw new ArgumentException($"„{value}“ gibt es im Feld „{name}“ nicht.");
         if (FoValues(d).TryGetValue(name, out var old) && old == value) return;

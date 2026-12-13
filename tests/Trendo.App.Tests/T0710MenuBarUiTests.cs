@@ -226,7 +226,8 @@ public class T0710_MenuBar_Ui(ITestOutputHelper log)
                     var gold = Color.Parse("#C9A227");
                     foreach (var tc in bar.GetLogicalDescendants().OfType<MenuItem>().Prepend<Avalonia.Controls.Primitives.TemplatedControl>(bar))
                         if (tc.Background is ISolidColorBrush { } b && b.Color == gold || tc.Foreground is ISolidColorBrush { } f && f.Color == gold) bad.Add($"{key}/{level}: {tc.Name} golden");
-                    names[(key, level)] = bar.GetLogicalDescendants().OfType<MenuItem>().Select(m => m.Name!).ToHashSet();
+                    // Die Stellvertreter unter „…“ tragen keinen Namen und hängen von der Breite der Schrift ab; die Einträge selbst stehen immer in der Leiste
+                    names[(key, level)] = bar.GetLogicalDescendants().OfType<MenuItem>().Where(m => m.Name is { Length: > 0 }).Select(m => m.Name!).ToHashSet();
                     w.ProgramClose(key, 0);
                 }
             }
@@ -248,6 +249,9 @@ public class T0710_MenuBar_Ui(ITestOutputHelper log)
             d.Edit("Menütest", x => x["menue-eng"] = 1);
             w.Show("bild"); Settle(); w.UpdateLayout(); Settle();
             var more = Bar(w).Items.OfType<MenuItem>().First(m => m.Name == "menubar-mehr");
+            // Mit der Ersatzschrift steht „Bearbeiten“ bei 1100 px schon unter „…“. Mit echter Schrift sind die Menüs halb so breit und es bleibt selbst im kleinsten Fenster (960 px) sichtbar –
+            // dann werden die Menüs so breit gemacht, wie es eine große Schrift täte (hier vierfach), und das Fenster noch etwas schmaler.
+            if (Top(w, "Bearbeiten").IsVisible) { foreach (var m in Bar(w).Items.OfType<MenuItem>()) m.FontSize *= 4; Settle(); w.Width = 1000; Settle(); w.UpdateLayout(); Settle(); }
             Assert.True(more.IsVisible, "bei 1100 px erwartet: „…“ sichtbar");
             Assert.False(Top(w, "Bearbeiten").IsVisible);
             AltLetter(w, Key.B, PhysicalKey.B);

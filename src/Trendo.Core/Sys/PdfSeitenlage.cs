@@ -16,17 +16,24 @@ public static partial class PdfTools
         return a1 - a0 > 1 && b1 - b0 > 1 ? (a0, b0, a1, b1) : (x0, y0, x1, y1);
     }
 
-    static int Drehung(PdfPage p) => ((int)Math.Round(p.Elements.GetInteger("/Rotate") / 90.0) % 4 + 4) % 4 * 90;
+    internal static int Drehung(PdfPage p) => ((int)Math.Round(p.Elements.GetInteger("/Rotate") / 90.0) % 4 + 4) % 4 * 90;
 
     /// <summary>Von der angezeigten Seite (Punkte, Ursprung links unten) in Seitenkoordinaten (Matrix wie beim PDF-Befehl cm) und die angezeigte Größe.</summary>
-    static ((double A, double B, double C, double D, double E, double F) M, double W, double H) Lage(PdfPage p)
+    internal static ((double A, double B, double C, double D, double E, double F) M, double W, double H) Lage(PdfPage p)
     {
         var (x0, y0, x1, y1) = Ausschnitt(p); double w = x1 - x0, h = y1 - y0;
         return Drehung(p) switch { 90 => ((0, 1, -1, 0, x1, y0), h, w), 180 => ((-1, 0, 0, -1, x1, y1), w, h), 270 => ((0, -1, 1, 0, x0, y1), h, w), _ => ((1, 0, 0, 1, x0, y0), w, h) };
     }
 
     /// <summary>Punkt der angezeigten Seite (Ursprung links unten) in Seitenkoordinaten.</summary>
-    static (double X, double Y) Punkt(PdfPage p, double x, double y) { var m = Lage(p).M; return (m.A * x + m.C * y + m.E, m.B * x + m.D * y + m.F); }
+    internal static (double X, double Y) Punkt(PdfPage p, double x, double y) { var m = Lage(p).M; return (m.A * x + m.C * y + m.E, m.B * x + m.D * y + m.F); }
+
+    /// <summary>T-0829e4: Rechteck in Seitenkoordinaten (zwei Ecken) auf der angezeigten Seite, Punkte von links oben – Umkehrung von <see cref="Punkt"/>.</summary>
+    internal static (double X, double YTop, double W, double H) Angezeigt(PdfPage p, double x1, double y1, double x2, double y2)
+    {
+        var (m, _, hoch) = Lage(p); (double X, double Y) U(double x, double y) => (m.A * (x - m.E) + m.B * (y - m.F), m.C * (x - m.E) + m.D * (y - m.F));
+        var (a, b) = (U(x1, y1), U(x2, y2)); return (Math.Min(a.X, b.X), hoch - Math.Max(a.Y, b.Y), Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
+    }
 
     /// <summary>Zeichnen in Punkten von links oben der angezeigten Seite; <paramref name="zeichnen"/> bekommt deren Breite und Höhe.</summary>
     internal static void AufSeite(PdfPage p, Action<XGraphics, double, double> zeichnen)
