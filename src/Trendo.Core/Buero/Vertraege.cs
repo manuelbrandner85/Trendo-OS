@@ -370,7 +370,7 @@ public static class Vertraege
     public static string Csv(IEnumerable<Vertrag> list, DateTime heute)
     {
         static string Q(string s) => ExportZelle.Csv(s);
-        var sb = new StringBuilder("Name;Anbieter;Kategorie;Kundennummer;Beginn;Kosten;Intervall;Pro Monat;Nächstes Ende;Kündigen bis;Ampel\r\n");
+        var sb = new StringBuilder("Name;Anbieter;Kategorie;Kundennummer;Beginn;Kosten;Intervall;Pro Monat;Nächstes Ende;Kündigung beim Anbieter bis;Ampel\r\n");
         foreach (var v in list)
         {
             var s = Stand(v, heute);

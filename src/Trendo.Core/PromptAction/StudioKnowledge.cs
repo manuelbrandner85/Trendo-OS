@@ -1181,7 +1181,7 @@ public static class StudioKnowledgeBase
         ["STUDIO-CONTRACTS-01"] = new("STUDIO-CONTRACTS-01",
             "Verträge im Griff: Anbieter, Laufzeit, Kündigungsfrist und Kosten – mit Fristen-Ampel, Erinnerung als Kalenderdatei und Kündigungsschreiben als Brief-Entwurf.",
             [
-                T("frist", "Kündigungsfrist", "Spätestens kündigen bis", "Bis wann kann ich kündigen: ", ["frist", "kündig", "laufzeit", "bis wann"], "Vertrag"),
+                T("frist", "Kündigungsfrist", "Bis wann die Kündigung beim Anbieter sein muss", "Bis wann kann ich kündigen: ", ["frist", "kündig", "laufzeit", "bis wann"], "Vertrag"),
                 T("kosten", "Kosten", "Pro Monat, Jahr, Kategorie", "Was kosten meine Verträge?", ["kosten", "monat", "jahr", "sparen"], "Verträge"),
                 T("erinnerung", "Erinnerung", "Kalenderdatei", "Erinnere mich an die Fristen", ["erinner", "kalender", "ics"], "Verträge"),
                 T("kuendigung", "Kündigungsschreiben", "Brief-Entwurf", "Schreib die Kündigung für ", ["kündigung", "kündigen", "brief"], "Vertrag"),

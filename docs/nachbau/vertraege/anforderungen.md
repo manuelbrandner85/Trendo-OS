@@ -17,7 +17,7 @@ Wiederverwendet: Kalenderdatei über `Trendo.Core.Sys.Ics.Export` (Kalender „E
 | ID | Funktion | Erwartetes Verhalten | Prüfung | Quelle | Stufe |
 |---|---|---|---|---|---|
 | CON-01 | Vertrag erfassen | Name, Anbieter, Anschrift, Kategorie, Kundennummer, Beginn, Mindestlaufzeit, Verlängerung, Frist (Tage/Wochen/Monate), zum Monatsende, Kosten + Zahlweise, Dokumente, Notiz | UI `Contracts` | Volders | 1 |
-| CON-02 | Spätestens kündigen bis | rückwärts vom Vertragsende: Monate über den Folgetag (30.06./3 M → 31.03.; 28.02./1 M → 31.01.; 31.12./1 M → 30.11.; Schaltjahr), Wochen und Tage genau | Core `Contracts_deadline` | BGB-Fristrechnung (Praxis) | 1 |
+| CON-02 | Spätestens kündigen bis | rückwärts vom Vertragsende: Monate über den Folgetag (30.06./3 M → 31.03.; 28.02./1 M → 31.01.; 31.12./1 M → 30.11.; Schaltjahr), Wochen und Tage genau; der Termin gilt für den Zugang beim Anbieter und wird so benannt | Core `Contracts_deadline` | BGB-Fristrechnung (Praxis) | 1 |
 | CON-03 | Nächstes Ende | Mindestlaufzeit endet am Tag vor dem Jahrestag; verpasst → nächste Verlängerung; unbefristet zum Monatsende oder taggenau; „endet von selbst“; ungültiger Beginn meldet sich | Core `Contracts_end` | Vertragspraxis | 1 |
 | CON-04 | Fristen-Ampel | rot ≤ 14 Tage, gelb ≤ 60, grün mehr, grau gekündigt/abgelaufen; Liste sortiert nach Dringlichkeit | Core `Contracts_ampel_costs`, UI `Contracts` | Aboalarm | 1 |
 | CON-05 | Kosten | pro Monat/Jahr (Quartal, Halbjahr, Jahr umgerechnet, einmalig zählt nicht), nach Kategorie, gekündigte zählen ab Ende nicht, „gespart“ | Core `Contracts_ampel_costs`, UI Kennzahlen | Finanzguru | 1 |

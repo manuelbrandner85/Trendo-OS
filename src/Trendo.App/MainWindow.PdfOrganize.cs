@@ -126,9 +126,9 @@ public partial class MainWindow
         var target = WorkingCopy(); var tmp = Path.Combine(Path.GetTempPath(), $"trendo-pdf-{Guid.NewGuid():N}.pdf");
         try
         {
-            var n = PdfTools.Rearrange(_pdfOrg, tmp, _pdfPassword, PdfPath, _core.Audit);
+            var v = new List<string>(); var n = PdfTools.Rearrange(_pdfOrg, tmp, _pdfPassword, PdfPath, _core.Audit, v); var nachsatz = PdfNachsatz(v, _pdfOrg.Where(o => o.File == PdfPath).Select(o => o.Page).Distinct().Count() < _pdfSizes.Count);
             AtomicFile.WriteAllBytes(target, File.ReadAllBytes(tmp)); _pdfOrg = null; _pdfOrgSel.Clear(); LinkSaved(PdfLink); // T-0711: atomar; gespeichert – Notsicherung weg
-            OpenPdf(target, null); PdfSay($"Neue Seitenfolge ({n} Seiten) gespeichert in {Path.GetFileName(target)} – das Original ist unverändert.");
+            OpenPdf(target, null); PdfSay($"Neue Seitenfolge ({n} Seiten) gespeichert in {Path.GetFileName(target)} – das Original ist unverändert.{nachsatz}");
             return target;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or PdfSharp.Pdf.IO.PdfReaderException) { PdfSay("Nicht gespeichert: " + Trendo.Core.FriendlyError.Say(ex)); return null; }

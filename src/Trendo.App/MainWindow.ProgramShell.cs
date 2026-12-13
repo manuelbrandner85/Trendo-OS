@@ -846,7 +846,7 @@ public partial class MainWindow
         var saveNow = new Button { Name = "prog-save-now", Content = "Speichern", FontSize = 12, Padding = new Thickness(9, 2), VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, Foreground = Text, BorderBrush = Accent, BorderThickness = new Thickness(1) };
         ToolTip.SetTip(saveNow, "Jetzt speichern (Strg+S)");
         saveNow.Click += (_, _) => ProgramRun(key, () => ProgramSave(key));
-        var save = new StackPanel { Name = "prog-save-state", Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, Children = { state, saveNow } };
+        var save = new WrapPanel { Name = "prog-save-state", ItemSpacing = 6, LineSpacing = 2, VerticalAlignment = VerticalAlignment.Center, Children = { state, saveNow } };
         PaintSaveState(save, key, d);
 
         var help = new Button { Name = "btn-help", Content = "?", Width = 26, Height = 26, Padding = new Thickness(0), CornerRadius = new CornerRadius(13), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
@@ -892,7 +892,7 @@ public partial class MainWindow
             }
         }
         // T-0822: ohne Knopfleiste steht der Hauptschritt des Programms hier – vor dem Speicherstand, in derselben Zeile
-        grid.Children.Add(Pos(next is null ? save : new StackPanel { Name = "prog-head-actions", Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center, Children = { next, save } }, 5));
+        grid.Children.Add(Pos(next is null ? save : new WrapPanel { Name = "prog-head-actions", ItemSpacing = 10, LineSpacing = 4, VerticalAlignment = VerticalAlignment.Center, Children = { next, save } }, 5));
         if (IsSimple && _simpleToolsOpen.Contains(key))
         {
             // T-0801 (Befund T-0787): in „Einfach“ nach „Mehr Werkzeuge“ war die eine Zeile voll – „Professionell“ ragte bei 1600 px rechts aus dem Fenster
@@ -904,6 +904,7 @@ public partial class MainWindow
             grid.Children.Add(stufe);
         }
         else grid.Children.Add(Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { LevelArea(key), help } }, 6));
+        if (menuBar is null || menuOwnRow) HeadEng(grid);
         if (menuOwnRow && menuBar is Menu own)
         {
             own.HorizontalAlignment = HorizontalAlignment.Left; own.Margin = new Thickness(0, 0, 0, 2);
@@ -918,6 +919,40 @@ public partial class MainWindow
         }
         if (menuBar is Menu mb) MenuBarFitIn(grid, mb, stopp);
         return new Border { Name = "prog-band", BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(2, 0, 2, 6), Child = grid };
+    }
+
+    /// <summary>T-0829e2: Reicht die Breite nicht, stehen Hauptschritt, Speicherstand mit „Speichern“, Stufe und „?“ in einer eigenen, umbrechenden Zeile unter dem Namen –
+    /// vorher ragten sie in schmalen Fenstern rechts hinaus. Wird das Fenster wieder breit genug, steht alles wie gewohnt in einer Zeile.</summary>
+    static void HeadEng(Grid zeile)
+    {
+        WrapPanel? unten = null; var voll = 0d; var plaetze = new List<(Control C, int Spalte)>(); var titel = zeile.Children.OfType<TextBox>().FirstOrDefault(c => c.Name == "prog-title"); var titelMin = titel?.MinWidth ?? 0; var titelMax = titel?.MaxWidth ?? 0; var titelVoll = double.NaN;
+        void Fit()
+        {
+            var w = zeile.Bounds.Width; if (w <= 0) return;
+            if (unten is null)
+            {
+                var da = zeile.Children.Where(c => Grid.GetRow(c) == 0 && c.IsVisible && Grid.GetColumn(c) != 4).ToList(); voll = da.Sum(c => c.DesiredSize.Width) + zeile.ColumnSpacing * Math.Max(0, zeile.ColumnDefinitions.Count - 1);
+                if (titel is not null && !double.IsNaN(titelVoll)) voll += titelVoll - titel.DesiredSize.Width; // ungekürzt
+                if (voll <= w + 0.5) { if (titel is not null && !double.IsNaN(titelVoll)) { titel.MinWidth = titelMin; titel.MaxWidth = titelMax; titelVoll = double.NaN; } return; }
+                if (titel is not null) // erst das Namensfeld kürzen, das spart die zweite Zeile
+                {
+                    if (double.IsNaN(titelVoll)) titelVoll = titel.DesiredSize.Width;
+                    var rest = titelVoll - titel.Margin.Left - titel.Margin.Right - (voll - w); if (rest >= Math.Min(titelMin, 110)) { titel.MinWidth = Math.Min(titelMin, rest); titel.MaxWidth = rest; return; }
+                    titel.MinWidth = titelMin; titel.MaxWidth = titelMax; titelVoll = double.NaN;
+                }
+                unten = new WrapPanel { Name = "prog-head-eng", HorizontalAlignment = HorizontalAlignment.Left, ItemSpacing = 10, LineSpacing = 4, Margin = new Thickness(2, 6, 0, 0) };
+                foreach (var c in da.Where(c => Grid.GetColumn(c) >= 5).OrderBy(Grid.GetColumn)) { plaetze.Add((c, Grid.GetColumn(c))); zeile.Children.Remove(c); unten.Children.Add(c); }
+                zeile.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); Grid.SetRow(unten, zeile.RowDefinitions.Count - 1); Grid.SetColumnSpan(unten, zeile.ColumnDefinitions.Count); zeile.Children.Add(unten);
+                if (titel is not null) titel.MinWidth = Math.Min(titelMin, 110);
+            }
+            else if (w >= voll + 1)
+            {
+                unten.Children.Clear(); zeile.Children.Remove(unten); zeile.RowDefinitions.RemoveAt(zeile.RowDefinitions.Count - 1); unten = null;
+                foreach (var (c, s) in plaetze) zeile.Children.Add(Pos(c, s)); plaetze.Clear(); if (titel is not null) titel.MinWidth = titelMin;
+            }
+            if (unten is not null) unten.MaxWidth = w; // über mehrere automatische Spalten gemessen hätte die Zeile sonst keine Grenze und bräche nie um
+        }
+        zeile.SizeChanged += (_, _) => Trendo.App.UiThread.Post(Fit, DispatcherPriority.Background);
     }
 
     /// <summary>T-0710: Menüleiste und Kopfzeile bleiben eine Zeile (die Arbeitsfläche bleibt im oberen Drittel). Reicht die Breite nicht (schmales Fenster, viele Fachmenüs),

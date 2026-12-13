@@ -407,7 +407,12 @@ public static partial class PdfTools
     /// <see cref="SchreibenGeprueft"/>, dass wirklich nichts übrig ist; sonst gibt es keine Datei.
     /// Seiten ohne Balken bleiben unverändert (Text bleibt dort suchbar). <paramref name="render"/> liefert das PNG einer Seite (0-basiert, dpi).
     /// Gibt die Zahl der geschwärzten Seiten zurück.</summary>
-    public static int Redact(string input, string output, IReadOnlyList<RedactBox> boxes, Func<int, int, byte[]> render, int dpi = 150, string? password = null, AuditLog? audit = null, List<string>? verlust = null)
+    /// <remarks>Diese Fassung zeichnet immer aus der Originaldatei. Wer die PDF wirklich zeichnet, nimmt die andere: Sie nennt die Datei, aus der versteckte Anmerkungen schon entfernt sind.</remarks>
+    public static int Redact(string input, string output, IReadOnlyList<RedactBox> boxes, Func<int, int, byte[]> render, int dpi = 150, string? password = null, AuditLog? audit = null, List<string>? verlust = null) =>
+        Redact(input, output, boxes, (_, seite, d) => render(seite, d), dpi, password, audit, verlust);
+
+    /// <param name="render">Zeichnet aus der genannten Datei eine Seite (0-basiert) in der genannten Auflösung als PNG. Die Datei ist die Eingabe oder eine Zwischendatei ohne die Anmerkungen ausgeblendeter Ebenen.</param>
+    public static int Redact(string input, string output, IReadOnlyList<RedactBox> boxes, Func<string, int, int, byte[]> render, int dpi = 150, string? password = null, AuditLog? audit = null, List<string>? verlust = null)
     {
         if (boxes.Count == 0) throw new ArgumentException("Bitte zuerst Bereiche zum Schwärzen markieren.");
         if (boxes.Any(b => b.W <= 0 || b.H <= 0)) throw new ArgumentException("Ein Balken hat keine Fläche.");
@@ -415,14 +420,14 @@ public static partial class PdfTools
         using var src = OpenImport(input, password);
         if (boxes.Any(b => b.Page < 0 || b.Page >= src.PageCount)) throw new ArgumentException("Ein Balken liegt auf einer Seite, die es nicht gibt.");
         using var target = new PdfDocument(); var um = new PdfUebernahme(target, schwaerzen: true); um.Quelldatei(src);
-        var pages = boxes.Select(b => b.Page).ToHashSet(); var tmp = new List<string>(); var alsBild = new HashSet<int>(pages); // dazu Seiten mit ausgeblendeten Ebenen
+        var pages = boxes.Select(b => b.Page).ToHashSet(); var tmp = new List<string>(); string? zeichnen = null; var alsBild = new HashSet<int>(pages); // dazu Seiten mit ausgeblendeten Ebenen
         try
         {
             for (var i = 0; i < src.PageCount; i++)
             {
                 if (!pages.Contains(i)) { if (!um.Verstecktes(src, i)) { um.Seite(src, i); continue; } alsBild.Add(i); }
                 // Das Bild zeigt genau das, was die Person beim Ziehen gesehen hat – darum gilt seine Größe, nicht die der Seitenangaben
-                var px = PngCodec.Decode(render(i, dpi));
+                var px = PngCodec.Decode(render(zeichnen ??= Zeichenvorlage(input, password, tmp), i, dpi));
                 double s = dpi / 72.0, pw = px.W / s, ph = px.H / s;
                 foreach (var b in boxes.Where(b => b.Page == i))
                 {
@@ -447,6 +452,14 @@ public static partial class PdfTools
         finally { foreach (var f in tmp) try { File.Delete(f); } catch (IOException) { } }
         audit?.Append("app", "pdf.redact", $"{pages.Count} Seiten {Path.GetFileName(output)}");
         return pages.Count;
+    }
+
+    /// <summary>Die Eingabe selbst oder, wenn darin Anmerkungen auf ausgeblendeten Ebenen liegen, eine Zwischendatei ohne sie (steht dann in <paramref name="tmp"/>).</summary>
+    static string Zeichenvorlage(string input, string? password, List<string> tmp)
+    {
+        using (var d = OpenImport(input, password)) if (!PdfUebernahme.OhneVersteckte(d)) return input;
+        using var n = OpenModify(input, password); PdfUebernahme.OhneVersteckte(n);
+        var f = Path.Combine(Path.GetTempPath(), $"trendo-schwaerzen-{Guid.NewGuid():N}.pdf"); tmp.Add(f); n.Save(f); return f;
     }
 
     // ---------- Vergleichen ----------

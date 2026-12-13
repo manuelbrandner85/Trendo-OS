@@ -20,7 +20,7 @@ namespace Trendo.App.Tests;
 
 /// <summary>T-0829e: ältere Tests der PDF-Werkstatt klicken „Ausführen“ und prüfen sofort danach. Deshalb wartet die Oberfläche in Tests bis zu 20 Sekunden auf das Ergebnis;
 /// die Hintergrund-Tests hier stellen die Wartezeit je Fenster auf 0 und warten auf den Zustand.</summary>
-static class T0829ePwGeduld { [ModuleInitializer] internal static void Setzen() => MainWindow.PwGeduldStandard = TimeSpan.FromSeconds(20); }
+static class T0829ePwGeduld { [ModuleInitializer] internal static void Setzen() => MainWindow.PwGeduldStandard = PdfView.Geduld = TimeSpan.FromSeconds(20); }
 
 /// <summary>T-0829e: PDF-Werkstatt als Arbeitsfläche wie PDF24/PDFsam – echte Maus und Tastatur, ohne Knopfleiste (Auslieferungszustand).</summary>
 public class T0829ePdfWerkstatt_Ui

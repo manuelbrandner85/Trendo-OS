@@ -56,6 +56,9 @@ public partial class MainWindow
         ["mt-b-foto"] = "mt-foto", ["mt-b-karten"] = "mt-karten", ["fg-b-figur"] = "fg-figur", ["fg-b-motion"] = "fg-motion", ["rg-b-plan"] = "rg-plan", ["rg-b-datei"] = "rg-datei", // T-0824b
     };
 
+    /// <summary>T-0829e2: Zugriff auf eine Datei im Netz erlauben (Verträge, PDF-Werkstatt) und einen offenen Briefentwurf ersetzen – entscheidet nur die Person.</summary>
+    static bool FreigabeKnopf(string id) => id == "con-letter-ja" || id.StartsWith("pw-file-frei-", StringComparison.Ordinal) || id.StartsWith("con-doc-", StringComparison.Ordinal) && id.EndsWith("-frei", StringComparison.Ordinal);
+
     static string? SeitenKnopfBefehl(string name) =>
         SeitenKnoepfe.TryGetValue(name, out var b) ? b : name.StartsWith("sb-stand-pruefen-", StringComparison.Ordinal) ? "sb-pruefen" : null;
 
@@ -83,6 +86,7 @@ public partial class MainWindow
     {
         if (page is null || !Programs.TryGetValue(page, out var spec)) return null;
         if (BefehlsKennung(c, name) is not { Length: > 0 } id) return null;
+        if (FreigabeKnopf(id)) return "Diesen Knopf drückt nur die Person selbst – Claude führt das nicht aus. Es wurde nichts geändert."; // T-0829e2 (B4)
         if (id.StartsWith("prog-cmd-", StringComparison.Ordinal))
         {
             var cmdName = id["prog-cmd-".Length..];

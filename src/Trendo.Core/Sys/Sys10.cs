@@ -223,20 +223,20 @@ public static class Pdf
     public static bool IsA4((double W, double H)? b) => b is { } x && Math.Abs(Math.Min(x.W, x.H) - 595.3) < 3 && Math.Abs(Math.Max(x.W, x.H) - 841.9) < 3;
 
     /// <summary>Selbst nachgebaut (04.11.2026, statt qpdf): PDFs in dieser Reihenfolge zusammenfügen – Seiten werden unverändert übernommen.</summary>
-    public static void Merge(IList<string> inputs, string output)
+    public static void Merge(IList<string> inputs, string output, List<string>? verlust = null)
     {
         if (inputs.Count < 2) throw new ArgumentException("Bitte mindestens zwei PDF-Dateien.");
         foreach (var f in inputs) if (!File.Exists(f)) throw new ArgumentException("Datei nicht gefunden: " + Path.GetFileName(f));
-        PdfTools.Merge([.. inputs], output);
+        PdfTools.Merge([.. inputs], output, verlust: verlust);
     }
 
     /// <summary>Selbst nachgebaut (statt qpdf): Seiten <paramref name="from"/> bis <paramref name="to"/> als neue PDF.</summary>
-    public static void Extract(string input, int from, int to, string output)
+    public static void Extract(string input, int from, int to, string output, List<string>? verlust = null)
     {
         if (from < 1 || to < from) throw new ArgumentException("Seitenbereich bitte wie 2-5.");
         var n = PdfTools.Read(input) is { NeedsPassword: false } i ? i.Pages : int.MaxValue; // geschützt: SelectPages meldet das Passwort
         if (to > n) throw new ArgumentException($"Das PDF hat nur {n} Seiten.");
-        PdfTools.SelectPages(input, string.Create(CultureInfo.InvariantCulture, $"{from}-{to}"), output);
+        PdfTools.SelectPages(input, string.Create(CultureInfo.InvariantCulture, $"{from}-{to}"), output, verlust: verlust);
     }
 
     public static (string Exe, List<string> Args) MergeCmd(string? qpdf, string? pdfunite, IList<string> inputs, string output) =>

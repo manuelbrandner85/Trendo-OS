@@ -149,6 +149,12 @@ public partial class MainWindow
         finally { try { File.Delete(tmp); } catch (IOException) { } }
     }
 
+    /// <summary>T-0829e2 (B3): was beim Neuzusammenstellen nicht mitkam – und dass Anlagen trotz fehlender Seiten noch drinstecken.</summary>
+    string PdfNachsatz(List<string> verlust, bool seitenFehlen = false, string? datei = null)
+    {
+        string? anlagen = null; if (seitenFehlen) try { anlagen = PdfBestand.Lesen(datei ?? PdfPath!, datei is null ? _pdfPassword : null).AnlagenHinweis(new(true, false)); } catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException or PdfSharp.Pdf.IO.PdfReaderException) { }
+        return PwVerlustSatz("Nicht übernommen", verlust, anlagen is null ? [] : [anlagen]) is { Length: > 0 } s ? " " + s : "";
+    }
     private void PdfTool(Func<string> run)
     {
         try { PdfSay(run()); }
@@ -314,16 +320,16 @@ public partial class MainWindow
         merge.Click += async (_, _) =>
         {
             if (await PickPdf("pdf-merge", true) is not { Length: > 0 } more) return;
-            PdfTool(() => { var o = Beside(PdfPath!, "-zusammen"); var n = PdfTools.Merge([PdfPath!, .. more], o, _core.Audit); return $"Zusammengefügt: {Path.GetFileName(o)} ({n} Seiten)"; });
+            PdfTool(() => { var v = new List<string>(); var o = Beside(PdfPath!, "-zusammen"); var n = PdfTools.Merge([PdfPath!, .. more], o, _core.Audit, v); return $"Zusammengefügt: {Path.GetFileName(o)} ({n} Seiten).{PdfNachsatz(v)}"; });
         };
         tools.Children.Add(merge);
         var spec = new TextBox { Name = "pdf-select-spec", PlaceholderText = "Seiten, z. B. 1-3,5,8-z", Width = 150 };
         var selGo = new Button { Name = "pdf-select-go", Content = "Als neue PDF" };
-        selGo.Click += (_, _) => PdfTool(() => { var o = Beside(PdfPath!, "-seiten"); var n = PdfTools.SelectPages(PdfPath!, spec.Text ?? "", o, _core.Audit); return $"{n} Seiten gespeichert: {Path.GetFileName(o)}"; });
+        selGo.Click += (_, _) => PdfTool(() => { var v = new List<string>(); var o = Beside(PdfPath!, "-seiten"); var n = PdfTools.SelectPages(PdfPath!, spec.Text ?? "", o, _core.Audit, v); return $"{n} Seiten gespeichert: {Path.GetFileName(o)}.{PdfNachsatz(v, n < _pdfSizes.Count)}"; });
         tools.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { spec, selGo } });
         var every = new TextBox { Name = "pdf-split-n", Text = "1", Width = 50 };
         var split = new Button { Name = "pdf-split-go", Content = "Teilen (Seiten je Datei)" };
-        split.Click += (_, _) => PdfTool(() => { var dir = Beside(PdfPath!, "-teile", ""); var n = int.TryParse(every.Text, out var x) ? x : 1; var files = PdfTools.Split(PdfPath!, dir, n, _core.Audit); return $"{files.Count} Dateien im Ordner {Path.GetFileName(dir)}"; });
+        split.Click += (_, _) => PdfTool(() => { var v = new List<string>(); var dir = Beside(PdfPath!, "-teile", ""); var n = int.TryParse(every.Text, out var x) ? x : 1; var files = PdfTools.Split(PdfPath!, dir, n, _core.Audit, verlust: v); return $"{files.Count} Dateien im Ordner {Path.GetFileName(dir)}.{PdfNachsatz(v, files.Count > 1)}"; });
         tools.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { every, split } });
         var rotSpec = new TextBox { Name = "pdf-rot-spec", PlaceholderText = "Seiten (leer = alle)", Width = 120 };
         var rotRow = new WrapPanel { Children = { rotSpec } };

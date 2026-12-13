@@ -24,7 +24,7 @@ public partial class MainWindow
     public static VertragsOrdner ConOf(ProgramDocument d) => VertragsOrdner.FromJson(d.Data["ordner"]);
     public void ConChange(ProgramDocument d, string label, Action<VertragsOrdner> change)
     {
-        var o = ConOf(d); change(o); var j = o.ToJson();
+        var o = VertragsOrdner.Streng(d.Data["ordner"]); change(o); var j = o.ToJson(); // T-0829e2 (W6): nie auf unlesbaren Daten weiterschreiben
         d.Edit(label, x => x["ordner"] = j);
     }
     static JsonObject ConDoc(VertragsOrdner o) => new() { ["ordner"] = o.ToJson(), ["sel"] = o.Vertraege.FirstOrDefault()?.Id ?? "", ["filter"] = "" };
@@ -35,6 +35,7 @@ public partial class MainWindow
         Sentence = "Alle Verträge an einem Ort – wann du spätestens kündigen musst, was sie im Monat und Jahr kosten, Erinnerung im Kalender und Kündigung als Brief-Entwurf.",
         Folder = "Verträge",
         FillHeight = true, BandAnteil = 0.14,
+        DataCheck = d => VertragsOrdner.DatenPruefen(d.Data), KiCheck = ConKiCheck,
         GroupLevels = new() { ["Vertrag"] = 0, ["Fristen"] = 0, ["Kündigen"] = 0 },
         Templates =
         [
@@ -75,8 +76,15 @@ public partial class MainWindow
             return $"{o.Vertraege.Count} Verträge · {ConEuro(k.Monat)} im Monat · {ConEuro(k.Jahr)} im Jahr" + (red > 0 ? $" · {red} jetzt kündigen" : "");
         },
         Help = "Links alle Verträge mit Ampel: rot = höchstens 14 Tage bis zum letzten Kündigungstag, gelb = bis 60 Tage, grün = noch Zeit. In der Mitte Zeitstrahl oder Kalender und die Kosten je Monat, rechts der gewählte Vertrag mit Beginn, Mindestdauer, Verlängerung, Kündigungsfrist, Dokumenten und Kündigungsschreiben. "
-             + "Die Frist wird rückwärts vom Vertragsende gerechnet (Ende 30.06., 3 Monate → bis 31.03.). Zahltage sind aus Beginn und Zahlweise gerechnet, mit deinem Konto ist nichts verbunden. „Erinnerungen“ legt eine Kalenderdatei an, „Kündigung schreiben“ öffnet den Brief-Entwurf. Trendo kündigt und versendet nichts – keine Rechtsberatung.",
+             + "Die Frist wird rückwärts vom Vertragsende gerechnet (Ende 30.06., 3 Monate → bis 31.03.). Bis zu diesem Tag muss die Kündigung beim Anbieter angekommen sein, also rechtzeitig vorher abschicken. Zahltage sind aus Beginn und Zahlweise gerechnet, mit deinem Konto ist nichts verbunden. „Erinnerungen“ legt eine Kalenderdatei an, „Kündigung schreiben“ öffnet den Brief-Entwurf. Trendo kündigt und versendet nichts – keine Rechtsberatung.",
     }, "verträge", "vertrag", "kündigen", "kündigung", "kündigungsfrist", "abo", "abos", "laufzeit", "fixkosten", "versicherung", "handyvertrag", "vertragsverwaltung");
+
+    /// <summary>T-0829e2 (B4): Dokumentpfade trägt nur die Person ein; und ein KI-Schritt darf den Ordner nie unlesbar machen.</summary>
+    string? ConKiCheck(JsonObject vorher, JsonObject nachher)
+    {
+        try { return PfadKiCheck(VertragsOrdner.FromJson(vorher["ordner"]).Vertraege.SelectMany(v => v.Dokumente), VertragsOrdner.Streng(nachher["ordner"]).Vertraege.SelectMany(v => v.Dokumente)); }
+        catch (Trendo.Core.Business.BizDatenException e) { return e.Message; }
+    }
 
     // ---------- Befehle ----------
 
@@ -127,6 +135,7 @@ public partial class MainWindow
                 Directory.CreateDirectory(dir); var z = ExportFrei(Path.Combine(dir, Path.GetFileName(file)));
                 using var t = AtomicFile.Zwischen(z); File.Copy(file, t.Path, false); File.Move(t.Path, z, false); return z;
             });
+            _pfadTrendo.Add(ziel);
             if (!ProgramDocs(ConKey).Contains(d)) return; // geschlossen, während kopiert wurde: die Kopie bleibt liegen, der Vertrag behält das Original
             EingabenUebernehmen(true);
             if (ConOf(d).Vertraege.FirstOrDefault(x => x.Id == id)?.Dokumente.Contains(file) != true) { Melden($"Kopiert nach {ziel} – der Vertrag zeigt nicht mehr auf dieses Dokument."); return; }
@@ -155,10 +164,31 @@ public partial class MainWindow
     }
 
     /// <summary>Kündigung als Entwurf an „Briefe schreiben“ übergeben (dessen Kern und Oberfläche) – dort prüfen, unterschreiben, selbst abschicken.</summary>
-    public void ConToLetter(ProgramDocument d)
+    /// <remarks>T-0829e2: Ein offener, nicht gespeicherter Entwurf wird nie ohne Rückfrage ersetzt. Ohne Frage geht es nur bei leerem Brief oder wenn dort noch unverändert die letzte Übergabe von hier steht.</remarks>
+    public void ConToLetter(ProgramDocument d) => ConToLetter(d, false);
+    string? _conBrief; (ProgramDocument D, string Id)? _conBriefFrage;
+
+    /// <summary>Rückfrage über der Arbeitsfläche: offenen Briefentwurf ersetzen oder behalten.</summary>
+    Control? ConBriefFrage(ProgramDocument d)
     {
-        var v = ConSelected(d)!; var draft = ConLetterDraft(d);
+        if (_conBriefFrage is not { } q || q.D != d) return null; if (ConSelected(d)?.Id != q.Id) { _conBriefFrage = null; return null; }
+        var betreff = Letter.Subject.Trim(); if (betreff.Length > 80) betreff = betreff[..80] + " …";
+        var ja = KrBtn("con-letter-ja", "Entwurf ersetzen", () => { if (!NurPersonSperre(ConKey, "Entwurf ersetzen")) ConToLetter(d, true); }, true, ConKey); var nein = KrBtn("con-letter-nein", "Entwurf behalten", () => { _conBriefFrage = null; _progMsg[ConKey] = "Der Entwurf bleibt, wie er ist."; }, key: ConKey);
+        ja.Margin = nein.Margin = new Thickness(0, 6, 6, 0);
+        return new Border { Name = "con-letter-frage", BorderBrush = BueroWarn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8), Margin = new Thickness(0, 0, 0, 8), Child = new StackPanel { Children = {
+            new TextBlock { Foreground = Text, FontSize = 13, TextWrapping = TextWrapping.Wrap, Text = $"In „Briefe schreiben“ liegt ein Entwurf, der noch nicht gespeichert ist{(betreff.Length > 0 ? $": „{betreff}“" : "")}. Soll die Kündigung ihn ersetzen?" }, new WrapPanel { Children = { ja, nein } } } } };
+    }
+
+    void ConToLetter(ProgramDocument d, bool ersetzen)
+    {
+        var v = ConSelected(d)!; var draft = ConLetterDraft(d); _conBriefFrage = null;
+        if (!ersetzen && !_letterSaved && LetterWorth(Letter) && LetterState().ToJsonString() != _conBrief)
+        {
+            _conBriefFrage = (d, v.Id); _progMsg[ConKey] = "In „Briefe schreiben“ liegt noch ein Entwurf. Soll die Kündigung ihn ersetzen?"; return;
+        }
+        LetterCommit("Text geschrieben"); // der bisherige Brief bleibt über Rückgängig erreichbar
         _letter = draft; _letterGallery = false; _letterSaved = false; _letterStep = 3;
+        LetterCommit("Kündigung übernommen"); _conBrief = LetterState().ToJsonString();
         _letterMsg = $"Kündigung „{v.Name}“ aus dem Verträge-Ordner übernommen – Anschrift prüfen, unterschreiben, selbst abschicken (am besten per Einschreiben). Trendo versendet nichts.";
         _progMsg[ConKey] = "Kündigung an „Briefe schreiben“ übergeben.";
         Trendo.App.UiThread.Post(() => Show("brief")); // nach dem Neuzeichnen des Programms (ProgramRun) wechseln

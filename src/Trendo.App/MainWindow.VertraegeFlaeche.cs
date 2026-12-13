@@ -61,6 +61,7 @@ public partial class MainWindow
         body.SizeChanged += (_, e) => Anordnen(e.NewSize.Width); Anordnen(1200);
         DockPanel.SetDock(_conKpiHost, Avalonia.Controls.Dock.Top); DockPanel.SetDock(reiter, Avalonia.Controls.Dock.Top);
         var root = new DockPanel { Name = "con-work", Background = Brushes.Transparent, Children = { _conKpiHost, reiter, body } };
+        if (ConBriefFrage(d) is { } frage) { DockPanel.SetDock(frage, Avalonia.Controls.Dock.Top); root.Children.Insert(0, frage); }
         // T-0705: auf die freie Fläche gezogen hängt das Dokument am gewählten Vertrag (ohne Vertrag: neuer Vertrag mit dem Dokument)
         BueroFileDrop(root, ConKey, BueroExt(ConDocExt), "PDFs oder Fotos (PNG, JPG)", (dd, files) => { if (ConSelected(dd) is null) ConAdd(dd); PfadErlauben(files); foreach (var f in files) ConAttach(dd, f); });
         return WorkSurface.Mark(root, "Vertragsmanager mit Fristenzeitstrahl, Kalender und Kosten (wie Finanzguru)");
@@ -134,7 +135,7 @@ public partial class MainWindow
         return sp;
     }
 
-    static string ConKurz(VertragsStand s) => s.KuendigenBis is { } b ? $"kündigen bis {Vertraege.Text(b)} ({(s.TageBis == 0 ? "heute" : s.TageBis == 1 ? "morgen" : $"in {s.TageBis} Tagen")})" : s.Text;
+    static string ConKurz(VertragsStand s) => s.KuendigenBis is { } b ? $"Kündigung muss bis {Vertraege.Text(b)} beim Anbieter sein ({(s.TageBis == 0 ? "heute" : s.TageBis == 1 ? "morgen" : $"in {s.TageBis} Tagen")})" : s.Text;
     static string ConKappen(string t, int n = 120) => t.Length > n ? t[..n] + "…" : t;
 
     Button ConZeile(ProgramDocument d, Vertrag v, VertragsStand s, int n, bool an)
@@ -278,7 +279,7 @@ public partial class MainWindow
         static StackPanel F(string label, string wert, string name) => new() { Children = { new TextBlock { Text = label, Foreground = Muted, FontSize = 11 }, new TextBlock { Name = name, Text = wert, Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis } } };
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,*"), RowDefinitions = new RowDefinitions("Auto,6,Auto") };
         void Add(Control c, int col, int row) { Grid.SetColumn(c, col); Grid.SetRow(c, row); g.Children.Add(c); }
-        Add(F("Kündigen bis", s.KuendigenBis is { } b ? Vertraege.Text(b) : "–", "con-fakt-bis"), 0, 0); Add(F(v.GekuendigtZum.Length > 0 ? "Gekündigt zum" : "Nächstes Ende", s.Ende is { } e ? Vertraege.Text(e) : "–", "con-fakt-ende"), 2, 0);
+        Add(F("Kündigung beim Anbieter bis", s.KuendigenBis is { } b ? Vertraege.Text(b) : "–", "con-fakt-bis"), 0, 0); Add(F(v.GekuendigtZum.Length > 0 ? "Gekündigt zum" : "Nächstes Ende", s.Ende is { } e ? Vertraege.Text(e) : "–", "con-fakt-ende"), 2, 0);
         Add(F("Im Monat", ConEuro(Vertraege.ProMonat(v)), "con-fakt-monat"), 0, 2); Add(F("Im Jahr", ConEuro(Vertraege.ProJahr(v)), "con-fakt-jahr"), 2, 2);
         if (Vertraege.Verpasst(v, ConNow) is not { } p) return g;
         return new StackPanel { Spacing = 8, Children = { g, new TextBlock { Name = "con-verpasst", Foreground = BueroWarn, FontSize = 12, TextWrapping = TextWrapping.Wrap, Text = $"Die Frist für das Ende am {Vertraege.Text(p.Ende)} ist seit dem {Vertraege.Text(p.Bis)} verstrichen. Der Vertrag verlängert sich bis {Vertraege.Text(p.NeuesEnde)}." } } };
@@ -340,7 +341,7 @@ public partial class MainWindow
         {
             var ff = f; var n = di++; var frei = PfadFrei(f); var da = frei && File.Exists(f); var drin = f.StartsWith(ordner, StringComparison.OrdinalIgnoreCase);
             var knoepfe = new WrapPanel { Children = { KrBtn($"con-doc-{n}-open", "Öffnen", () => { PfadPruefen(ff); if (!File.Exists(ff)) throw new FileNotFoundException("Die Datei gibt es nicht mehr.", ff); if (!ConDocExt.Contains(Path.GetExtension(ff), StringComparer.OrdinalIgnoreCase)) throw new InvalidOperationException("Trendo öffnet hier nur PDFs und Fotos. Diese Datei bitte selbst im Explorer öffnen, wenn du ihr vertraust."); Launch(ff); }, key: ConKey) } };
-            if (!frei && PfadImNetz(ff)) knoepfe.Children.Add(KrBtn($"con-doc-{n}-frei", "Zugriff erlauben", () => PfadErlauben([ff]), key: ConKey).Also(b => ToolTip.SetTip(b, PfadGrund(ff))));
+            if (!frei && PfadImNetz(ff)) knoepfe.Children.Add(KrBtn($"con-doc-{n}-frei", "Zugriff erlauben", () => PfadFreigeben(ConKey, ff), key: ConKey).Also(b => ToolTip.SetTip(b, PfadGrund(ff))));
             if (da && !drin) knoepfe.Children.Add(KrBtn($"con-doc-{n}-copy", "In den Ordner kopieren", () => _ = ConDocKopieren(d, id, ff), key: ConKey).Also(b => ToolTip.SetTip(b, "Legt eine Kopie in deinen Verträge-Ordner. Das Original bleibt, wo es ist.")));
             knoepfe.Children.Add(KrBtn($"con-doc-{n}-del", "Entfernen", () => Set("Dokument entfernt", x => x.Dokumente.Remove(ff)), key: ConKey).Also(b => ToolTip.SetTip(b, "Nimmt das Dokument aus dem Vertrag. Die Datei selbst bleibt.")));
             foreach (var b in knoepfe.Children.OfType<Button>()) { b.Padding = new Thickness(8, 3); b.FontSize = 11.5; b.Margin = new Thickness(0, 2, 4, 0); }

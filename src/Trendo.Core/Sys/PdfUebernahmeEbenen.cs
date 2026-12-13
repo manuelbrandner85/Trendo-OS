@@ -56,8 +56,30 @@ sealed partial class PdfUebernahme
     /// <summary>Benutzt die Seite (0-basiert) etwas auf einer ausgeblendeten Ebene? Beim Schwärzen wird sie dann als Bild übernommen: gezeigt wird, was zu sehen war, der Rest entfällt.</summary>
     public bool Verstecktes(PdfDocument src, int i) => src.Internals.Catalog.Elements.ContainsKey("/OCProperties") && Von(src).Verstecktes(i);
 
+    /// <summary>T-0829e2: PDFium zeichnet Anmerkungen auch dann, wenn ihre Ebene ausgeblendet ist. Vor dem Zeichnen einer Seite, die beim Schwärzen zum Bild wird, kommen sie deshalb
+    /// aus <paramref name="d"/> heraus. Ist nicht eindeutig, ob eine Verknüpfung von Ebenen etwas versteckt, gilt die Anmerkung als versteckt. false = es gab keine.</summary>
+    public static bool OhneVersteckte(PdfDocument d)
+    {
+        if (!d.Internals.Catalog.Elements.ContainsKey("/OCProperties")) return false;
+        var q = new Quelle(d, false); var weg = false;
+        foreach (var p in d.Pages.Cast<PdfPage>())
+        {
+            if (Wert(p.Elements["/Annots"]) is not PdfArray l) continue; var bleibt = new PdfArray(d); var alle = l.Elements.Count;
+            foreach (var a in l.Elements) if (Wert(a) is not PdfDictionary x || !q.AnmerkungAus(x)) bleibt.Elements.Add(a);
+            if (bleibt.Elements.Count == alle) continue; weg = true; p.Elements["/Annots"] = bleibt;
+        }
+        return weg;
+    }
+
     sealed partial class Quelle
     {
+        public bool AnmerkungAus(PdfDictionary a)
+        {
+            if (Aus(a.Elements["/OC"])) return true;
+            return Wert((Wert(a.Elements["/AP"]) as PdfDictionary)?.Elements["/N"]) is PdfDictionary n && (Aus(n.Elements["/OC"]) || n.Stream is null && Wert(a.Elements["/AS"]) is PdfName z && Wert(n.Elements[z.Value]) is PdfDictionary f && Aus(f.Elements["/OC"]));
+            bool Aus(PdfItem? oc) => Wert(oc) is PdfDictionary d && (EbeneAus(d) || d.Elements.GetName("/Type") == "/OCMD" && (d.Elements.ContainsKey("/VE") || d.Elements.GetName("/P") is "/AnyOff" or "/AllOff"));
+        }
+
         public bool Verstecktes(int i)
         {
             Vorbereiten(i); var gesehen = new HashSet<PdfObject>(ReferenceEqualityComparer.Instance); var st = new Stack<PdfItem?>(); foreach (var k in new[] { "/Resources", "/Contents", "/Annots" }) st.Push(_d.Pages[i].Elements[k]);

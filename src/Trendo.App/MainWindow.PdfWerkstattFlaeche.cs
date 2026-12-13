@@ -111,7 +111,7 @@ public partial class MainWindow
             var k = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Top, Children = {
                 Mini($"pw-file-up-{i}", "▲", "Nach oben", () => PwMoveFile(d, idx, -1), i > 0), Mini($"pw-file-down-{i}", "▼", "Nach unten", () => PwMoveFile(d, idx, 1), i < files.Count - 1),
                 Mini($"pw-file-del-{i}", "✕", "Aus der Liste nehmen, die Datei bleibt", () => PwDateiWeg(d, idx)) } };
-            if (info?.Zustand == "netz" && PfadImNetz(f)) text.Children.Add(PwKnopf($"pw-file-frei-{i}", "Zugriff erlauben", "Zugriff auf diese Datei im Netz erlauben", () => { PfadErlauben([f]); if (!PwPages(d).Any(p => p.Datei == idx) && PwFiles(d).All(PfadFrei)) PwResetPages(d); }).Also(b => b.Margin = new Thickness(0, 3, 0, 0)));
+            if (info?.Zustand == "netz" && PfadImNetz(f)) text.Children.Add(PwKnopf($"pw-file-frei-{i}", "Zugriff erlauben", "Zugriff auf diese Datei im Netz erlauben", () => { if (!PfadFreigeben(PwKey, f)) return; if (!PwPages(d).Any(p => p.Datei == idx) && PwFiles(d).All(PfadFrei)) PwResetPages(d); }).Also(b => b.Margin = new Thickness(0, 3, 0, 0)));
             var row = new Border { Name = $"pw-file-{i}", Padding = new Thickness(8, 6), CornerRadius = new CornerRadius(8), Background = Brushes.Transparent, Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,6,Auto"), Children = { text, Pos(k, 2) } } };
             ToolTip.SetTip(text, f); BueroReorder(fl, row, i, PwKey, (von, nach) => PwDateiNach(d, von, nach)); fl.Children.Add(row);
         }
@@ -377,11 +377,14 @@ public partial class MainWindow
     }
 
     // ───────────── rechts: Einstellungen und Ausführen ─────────────
+    Border? _pwVerlustHost;
+    void PwVerlustZeigen(ProgramDocument d) { if (_pwVerlustHost is { } h) (h.Child, h.IsVisible) = PwVorherSatz(d) is { Length: > 0 } t ? (new TextBlock { Name = "pw-verlust", Text = t, Foreground = BueroWarn, FontSize = 12, TextWrapping = TextWrapping.Wrap }, true) : (null, false); }
+
     Control PwLaufLeiste(ProgramDocument d)
     {
         var st = PwSt(d); var sp = new StackPanel { Name = "pw-run-box", Spacing = 6 };
         var run = new Button { Name = "pw-run-now", Content = "Ausführen", Padding = new Thickness(18, 8), FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, IsEnabled = st.Lauf is null && PwFiles(d).Count > 0 }; run.Classes.Add("accent");
-        run.Click += (_, _) => ProgramRun(PwKey, () => PwStart(d)); sp.Children.Add(run); _pwStandText = null;
+        run.Click += (_, _) => ProgramRun(PwKey, () => PwStart(d)); _pwVerlustHost = new Border(); PwVerlustZeigen(d); sp.Children.Add(_pwVerlustHost); sp.Children.Add(run); _pwStandText = null;
         if (st.Lauf is { } l)
         {
             _pwStandText = new TextBlock { Name = "pw-stand", Text = l.Stand + " …", Tag = l, Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap }; AutomationProperties.SetLiveSetting(_pwStandText, AutomationLiveSetting.Polite);
@@ -476,6 +479,7 @@ public partial class MainWindow
         sp.Children.Add(new WrapPanel { Children = { H("Schwärzen", 14), PwKnopf("pw-redact-prev", "◀", "Vorige Seite", () => d.Data["redactPage"] = page - 1, page > 0).Also(b => b.Margin = new Thickness(10, 0, 6, 0)), new TextBlock { Text = $"Seite {page + 1} von {count}", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center },
             PwKnopf("pw-redact-next", "▶", "Nächste Seite", () => d.Data["redactPage"] = page + 1, page < count - 1).Also(b => b.Margin = new Thickness(6, 0, 10, 0)), new TextBlock { Text = $"{boxes.Count} Balken", Foreground = Text, VerticalAlignment = VerticalAlignment.Center } } });
         sp.Children.Add(P("Mit gedrückter Maustaste einen Rahmen über die Stelle ziehen. Beim Ausführen wird jede Seite mit Balken zum Bild – der Text darunter ist danach wirklich entfernt (nicht nur überdeckt).", Muted, 11).Also(t => { t.MaxWidth = 560; t.HorizontalAlignment = HorizontalAlignment.Left; }));
+        sp.Children.Add(P(PdfBestand.SchwaerzHinweis + " Ausgefüllte Felder bleiben als fester Inhalt sichtbar, wenn die PDF ihr Aussehen enthält, sonst fehlen sie im Ergebnis.", Muted, 11).Also(t => { t.Name = "pw-redact-hinweis"; t.MaxWidth = 560; t.HorizontalAlignment = HorizontalAlignment.Left; }));
         var canvas = new Canvas { Name = "pw-redact-canvas", Width = pw * scale, Height = ph * scale, Background = Brushes.White, Cursor = new Cursor(StandardCursorType.Cross), ClipToBounds = true };
         var img = new Image { Width = pw * scale, Height = ph * scale, Stretch = Stretch.Fill, IsHitTestVisible = false }; canvas.Children.Add(img); PwBilder.Holen(img, file, info.Stand, page, 0, (int)(pw * scale * 1.5), (int)(ph * scale * 1.5), _ => { });
         for (var bi = 0; bi < boxes.Count; bi++)

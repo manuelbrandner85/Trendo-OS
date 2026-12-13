@@ -16,6 +16,13 @@ public partial class MainWindow
     internal static bool PfadImNetz(string? pfad) => pfad is { Length: > 2 } && pfad[0] is ('\\' or '/') && pfad[1] is ('\\' or '/') && pfad[2] is not ('?' or '.');
     /// <summary>Von der Person selbst gewählt oder freigegeben (gilt nur für diese Sitzung).</summary>
     internal void PfadErlauben(IEnumerable<string> pfade) { foreach (var p in pfade) { _pfadErlaubt.Add(p); if (Path.IsPathFullyQualified(p)) _pfadErlaubt.Add(Path.GetFullPath(p)); } }
+    /// <summary>Dateien, die Trendo in dieser Sitzung selbst geschrieben hat (Ergebnisse, Kopien). Sie dürfen auch in einem Claude-Schritt neu im Dokument stehen.</summary>
+    readonly HashSet<string> _pfadTrendo = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>T-0829e2 (B4): Knopf „Zugriff erlauben“ – nur die Person. Auch hier gesperrt, nicht nur am Knopf.</summary>
+    internal bool PfadFreigeben(string page, string pfad) { if (NurPersonSperre(page, "Zugriff erlauben")) return false; PfadErlauben([pfad]); return true; }
+    /// <summary>T-0829e2 (B4): Nach einem KI-Schritt dürfen nur Pfade im Dokument stehen, die schon da waren, die die Person gewählt oder die Trendo selbst geschrieben hat. Sonst der Grund.</summary>
+    internal string? PfadKiCheck(IEnumerable<string> vorher, IEnumerable<string> nachher) =>
+        nachher.Except(vorher).Any(p => !_pfadErlaubt.Contains(p) && !_pfadTrendo.Contains(p)) ? "Dateien und ihre Pfade trägt nur die Person selbst ein, über die Dateiauswahl oder durch Hineinziehen. Es wurde nichts geändert." : null;
     internal void PfadPruefen(string? pfad) { if (!PfadFrei(pfad)) throw new InvalidOperationException(PfadGrund(pfad)); }
 
     static string PfadGrund(string? pfad)
