@@ -40,6 +40,34 @@ public static class Verknuepfung
     /// <summary>Nicht folgen?</summary>
     public static bool Ist(string path) => Lesen(path) != Art.Daten;
 
+    /// <summary>Wirklicher Ort unter Linux wie bei <c>realpath</c>: jeder Teil wird aufgelöst, auch Verknüpfungen in den Zielen. Scheitert das (fehlt, kein Zugriff,
+    /// Kreis, mehr als 40 Verknüpfungen), kommt <c>null</c>; wer damit etwas freigibt, muss dann ablehnen. Für Ordner, aus denen gelöscht wird: Den Eintrag selbst
+    /// nicht verfolgen, denn gelöscht wird die Verknüpfung (<paramref name="letztenTeil"/> = false).</summary>
+    /// <param name="link">Liefert das Ziel einer Verknüpfung, sonst <c>null</c>; Tests setzen eine eigene Tabelle ein.</param>
+    public static string? Realpath(string path, bool letztenTeil = true, Func<string, string?>? link = null)
+    {
+        if (!path.StartsWith('/')) return null;
+        link ??= static p => File.GetAttributes(p).HasFlag(FileAttributes.ReparsePoint) ? new FileInfo(p).LinkTarget ?? throw new IOException("Verknüpfung nicht lesbar") : null; // GetAttributes wirft, wenn der Eintrag fehlt
+        var teile = path.Split('/', StringSplitOptions.RemoveEmptyEntries).ToList(); string? name = null;
+        if (!letztenTeil) { if (teile.Count == 0 || teile[^1] is "." or "..") return null; name = teile[^1]; teile.RemoveAt(teile.Count - 1); }
+        var offen = new Stack<string>(Enumerable.Reverse(teile)); var fertig = new List<string>(); var schritte = 0;
+        try
+        {
+            while (offen.TryPop(out var teil))
+            {
+                if (teil == ".") continue;
+                if (teil == "..") { if (fertig.Count > 0) fertig.RemoveAt(fertig.Count - 1); continue; } // fertig ist schon aufgelöst, „..“ zählt also vom Ziel aus
+                if (link("/" + string.Join('/', fertig.Append(teil))) is not { } ziel) { fertig.Add(teil); continue; }
+                if (ziel.Length == 0 || ++schritte > 40) return null;
+                if (ziel[0] == '/') fertig.Clear();
+                foreach (var z in ziel.Split('/', StringSplitOptions.RemoveEmptyEntries).Reverse()) offen.Push(z);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return null; }
+        if (name is not null) fertig.Add(name);
+        return "/" + string.Join('/', fertig);
+    }
+
     static readonly AsyncLocal<Func<string, uint?>?> s_test = new();
     internal static bool ImTest => s_test.Value is not null;
     /// <summary>NUR FÜR TESTS: Reparse-Tag je Pfad vorgeben (null = echt lesen); symbolische Verknüpfungen anzulegen verlangt unter Windows Sonderrechte.</summary>

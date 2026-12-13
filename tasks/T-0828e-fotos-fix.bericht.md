@@ -27,6 +27,7 @@
 3. **Kinderprofil.** `RecycleBin.Move` verlangt jetzt Person und Protokoll und prüft selbst; kein Aufrufer kann die Prüfung vergessen. Sie gilt für Medien, Fotos verwalten, Speicherkarte, Videoschnitt und den Abgleich, auch wenn Claude den Knopf drückt.
    **Ausnahme:** Lied, Brief und Claude-Chat, wenn der Eintrag wirklich im Datenordner des Profils liegt. Der Ordner liegt in %APPDATA% und damit außerhalb der Freigabe; ohne Ausnahme könnte ein Kind sein eigenes Lied nicht löschen.
    **Schon vorher geschützt:** Dateimanager (`WriteGuard`), Dateibaum im Code-Editor (`UserFile`), „Speicher aufräumen“ (nur Erwachsene).
+4. **Linux: verlinkter Ordner im Datenordner.** Die Ausnahme für eigene Einträge verglich dort nur den Pfadtext; über einen Link im eigenen Ordner ließ sich Fremdes löschen. `Verknuepfung.Realpath` löst jetzt jeden Teil auf (höchstens 40 Verknüpfungen), die zu löschende Verknüpfung selbst nicht. Scheitert das, greift `ChildWrite.Demand`. Die zwei vorhandenen Auflösungen (`RealPath` im Code-Baum, `FinalPath` im Claude-Chat) liefern bei Fehlern den unaufgelösten Pfad und lösen Verknüpfungen in Zielpfaden nicht ganz auf, deshalb wurden sie nicht benutzt.
 
 **Nebenbei gefunden und behoben:** Die Seite „Medien“ zeigte ihre Meldungen nie an, auch nicht „im Papierkorb“. Beim Löschen eines Claude-Chats verschwand der Chat, bevor der Ordner im Papierkorb lag.
 
@@ -34,13 +35,16 @@
 
 - **Kern, gezielt:** 794 bestanden, 0 Fehler, 3 übersprungen (Messungen und Echtläufe, die einen Schalter brauchen).
 - **Oberfläche, gezielt:** 369 bestanden, 0 Fehler, 5 übersprungen (Echtläufe mit KI-Modellen oder echtem System), 19 Minuten. Darin Fotos, Fotoalbum, Speicherkarte, Dateimanager, Dateibaum, Plattenaktionen, Zustimmung, Rechte, alle T-0828-Tests.
-- **Gegenproben mit Altverhalten:** Kern 9 rot, Oberfläche 11 von 15 rot, Kinderprofil 2 rot, Verknüpfungen 6 rot; danach zurückgesetzt.
+- **Gegenproben mit Altverhalten:** Kern 9 rot, Oberfläche 11 von 15 rot, Kinderprofil 2 rot, Verknüpfungen 6 rot, Linux-Auflösung 11 von 19 rot; danach zurückgesetzt.
 - **Release-Build `Trendo.App`:** 0 Fehler, 85 Warnungen. In den geänderten Dateien steht nur eine, sie betrifft eine alte, nicht geänderte Zeile. Einen Vergleichslauf des Ausgangsstands gab es nicht.
+- **Nach Zusatz 4 (Linux) erneut:** Kern T-0828 101 bestanden; Oberfläche nur die vier Kinderprofil-Tests, 3 bestanden, 1 übersprungen. Die großen Runden und der Release-Build oben liefen davor.
+- **Linux:** Die Auflösung ist unter Windows mit nachgebildeten Verknüpfungen geprüft. Der Test mit echten Verknüpfungen ist hier übersprungen und lief noch nie, denn auf diesem PC gibt es kein Linux.
 - **Kein Volltest** (laut Auftrag).
 - **Ersetzt im Test:** Papierkorb, Laufwerksarten und das Reparse-Tag symbolischer Verknüpfungen (sie anzulegen verlangt Sonderrechte). Junctions sind echt. Ein echtes Netzlaufwerk, ein USB-Stick und echte OneDrive-Platzhalter wurden nicht geprüft.
 
 ## Offen
 
+- **Linux, Kinderprofil allgemein:** `ChildWrite` und `ProtectedFolders` lösen Verknüpfungen nur unter Windows auf. Liegt unter Linux in einem freigegebenen Ordner (etwa Bilder) ein Link nach draußen, gilt das Ziel als freigegeben, auch beim Schreiben. Das bestand schon vorher und ist hier nicht geändert.
 - Die Ablehnung ohne Papierkorb ist bei Videoschnitt, Briefen und Claude-Chat nicht einzeln getestet; sie nutzen denselben geprüften Helfer.
 - „Bilder erkennen“ und die Suche nach doppelten Dateien in der Speicherkarte listen Ordner selbst auf; die neue Verknüpfungsregel gilt dort noch nicht.
 - Zwischen Prüfung und Öffnen könnte ein anderes Programm eine Datei gegen eine Verknüpfung tauschen; das fängt Trendo nicht ab.

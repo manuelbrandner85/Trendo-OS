@@ -113,6 +113,7 @@ public class T0828eFotosFix_Ui
     [Fact(DisplayName = "T-0828e Papierkorb zentral: Kind löscht Eigenes im Datenordner von Trendo und in der Freigabe, sonst nichts – auch nicht über eine Verknüpfung dorthin")]
     public void Kind_Eigenes()
     {
+        if (!OperatingSystem.IsWindows()) { Assert.Skip("Übersprungen – legt eine Junction an, nur unter Windows; für Linux gilt Kinderprofil_Linux."); return; }
         var dir = Path.Combine(Path.GetTempPath(), "trendo-t0828e-" + Guid.NewGuid().ToString("N")[..8]); string N(string r) { var f = Path.Combine(dir, r); Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllText(f, "x"); return f; }
         var kind = Principal.ForProfile(true); var weg = new List<string>(); var eigen = Path.Combine(dir, "daten"); var lied = N(Path.Combine("daten", "lied.mp3")); var fremd = N(Path.Combine("fremd", "x.mp3")); var frei = N(Path.Combine("frei", "y.mp3"));
         using var p = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{Path.Combine(eigen, "link")}\" \"{Path.Combine(dir, "fremd")}\"") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true })!; p.WaitForExit(10000);
@@ -188,6 +189,21 @@ public class T0828eFotosFix_Ui
         var d = t.W.ProgramActive("fotos-verwalten-programm")!; d.Edit("Stick", x => ((System.Text.Json.Nodes.JsonArray)x["folders"]!).Add(stick)); t.W.Show("fotos-verwalten-programm"); t.Da(); Assert.Equal(13, t.R.Count);
         Directory.Delete(stick, true); t.Tap("fv-reload"); t.Da(); Assert.Equal(12, t.R.Count); Assert.Contains("Nicht erreichbar: „" + stick, t.Text("fv-problems-text"));
         t.Tap("fv-missing-remove-0"); t.Da(); Assert.Null(t.W.TryFind<Border>("fv-problems")); Assert.Equal(12, t.R.Count); Assert.Single(d.List("folders"));
+    }
+
+    [Fact(DisplayName = "T-0828e Linux, echte Verknüpfungen: Ein Kind löscht über einen verlinkten Ordner nichts Fremdes; die Verknüpfung selbst und eigene Lieder gehen")]
+    public void Kinderprofil_Linux()
+    {
+        if (!OperatingSystem.IsLinux()) { Assert.Skip("Übersprungen – nur unter Linux prüfbar (echte symbolische Verknüpfungen)."); return; }
+        var dir = Path.Combine(Path.GetTempPath(), "trendo-t0828e-linux-" + Guid.NewGuid().ToString("N")); var eigen = Path.Combine(dir, "eigen"); var fremd = Path.Combine(dir, "fremd"); Directory.CreateDirectory(eigen); Directory.CreateDirectory(fremd);
+        try
+        {
+            File.WriteAllText(Path.Combine(fremd, "x.mp3"), "x"); var lied = Path.Combine(eigen, "lied.mp3"); File.WriteAllText(lied, "x"); var link = Path.Combine(eigen, "link"); Directory.CreateSymbolicLink(link, fremd); Directory.CreateSymbolicLink(Path.Combine(dir, "heim"), eigen);
+            var kind = Principal.ForProfile(true); var weg = new List<string>(); void Lösche(string p, string own) => RecycleBin.Move(p, kind, Protokoll, weg.Add, own: own);
+            Assert.Throws<UnauthorizedAccessException>(() => Lösche(Path.Combine(link, "x.mp3"), eigen)); Assert.Empty(weg);
+            Lösche(lied, eigen); Lösche(link, eigen); Lösche(Path.Combine(dir, "heim", "lied.mp3"), Path.Combine(dir, "heim")); Assert.Equal([lied, link, Path.Combine(dir, "heim", "lied.mp3")], weg);
+        }
+        finally { Directory.Delete(dir, true); }
     }
 
     [AvaloniaFact(DisplayName = "T-0828e Verknüpfter Ordner im Fotoordner: Fotobibliothek und Medien lassen ihn aus und sagen, wie man ihn dazunimmt")]

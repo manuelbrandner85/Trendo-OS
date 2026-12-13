@@ -195,6 +195,25 @@ public partial class T0828eFotosFixTests : IDisposable
     [InlineData(Cloud, Verknuepfung.Art.Daten), InlineData(0x9000101Au, Verknuepfung.Art.Daten), InlineData(0x9000601Au, Verknuepfung.Art.Daten), InlineData(0x9000F01Au, Verknuepfung.Art.Daten), InlineData(0xA000001Du, Verknuepfung.Art.Unklar), InlineData(0x8000001Bu, Verknuepfung.Art.Unklar), InlineData(0x9001001Au, Verknuepfung.Art.Unklar)]
     public void Tags(uint tag, Verknuepfung.Art art) => Assert.Equal(art, Verknuepfung.Deuten(tag));
 
+    [Theory(DisplayName = "T-0828e Linux-Pfade: Verknüpfungen in jedem Teil und in den Zielen werden aufgelöst; was sich nicht auflösen lässt, bleibt ohne Ergebnis")]
+    [InlineData("/d/eigen/lied.mp3", "/d/eigen/lied.mp3"), InlineData("/d/eigen/raus/x.mp3", "/fremd/x.mp3"), InlineData("/d/eigen/rel/x.mp3", "/d/andere/x.mp3"), InlineData("/d/eigen/kette/tief/x", "/fremd/tief/x")]
+    [InlineData("/d/eigen/hoch/x", "/x"), InlineData("/heim/eigen/lied.mp3", "/d/eigen/lied.mp3"), InlineData("/d/eigen/./a//b/", "/d/eigen/a/b")]
+    [InlineData("/d/eigen/raus", "/d/eigen/raus", false), InlineData("/d/eigen/raus/rausaus", "/fremd/rausaus", false)] // der Eintrag selbst wird nicht verfolgt
+    [InlineData("/d/eigen/raus", "/fremd"), InlineData("/d/eigen/kreis/x", null), InlineData("/d/eigen/kreis", "/d/eigen/kreis", false), InlineData("/d/eigen/zu/x", null), InlineData("/d/fehlt/x", null), InlineData("eigen/x", null), InlineData("/", null, false), InlineData("/d/..", null, false)]
+    public void Linux_aufloesen(string pfad, string? echt, bool letzter = true)
+    {
+        // ERSETZT: das Linux-Dateisystem. „hoch“ zeigt über eine zweite Verknüpfung nach oben: „..“ zählt ab deren Ziel (/fremd), nicht ab dem Namen
+        var links = new Dictionary<string, string> { ["/d/eigen/raus"] = "/fremd", ["/fremd/rausaus"] = "/ganz/woanders", ["/d/eigen/rel"] = "../andere", ["/d/eigen/kette"] = "raus", ["/d/eigen/hoch"] = "raus/..", ["/heim"] = "/d", ["/d/eigen/kreis"] = "kreis" };
+        Assert.Equal(echt, Verknuepfung.Realpath(pfad, letzter, p => p == "/d/eigen/zu" ? throw new UnauthorizedAccessException() : p == "/d/fehlt" ? throw new FileNotFoundException() : links.GetValueOrDefault(p)));
+    }
+
+    [Fact(DisplayName = "T-0828e Linux-Pfade: 40 Verknüpfungen hintereinander gehen, 41 nicht")]
+    public void Linux_Grenze()
+    {
+        static string? Link(string p) => p.StartsWith("/l", StringComparison.Ordinal) && int.Parse(p[2..]) is > 0 and var n ? $"/l{n - 1}" : null;
+        Assert.Equal("/l0", Verknuepfung.Realpath("/l40", link: Link)); Assert.Null(Verknuepfung.Realpath("/l41", link: Link));
+    }
+
     /// <summary>ERSETZT: das Reparse-Tag (symbolische Verknüpfungen anzulegen verlangt Sonderrechte).</summary>
     static IDisposable AlsTag(uint tag, params string[] dateien) => Verknuepfung.Testweise(p => dateien.Contains(p, StringComparer.OrdinalIgnoreCase) ? tag : null);
 
