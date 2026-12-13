@@ -1,6 +1,6 @@
 # T-0829d (V2) – „Nachhilfe“ als Übungsplatz, „Quiz“ als Editor
 
-Stand: Ausgangspunkt `main` (Version 0.9.145), Zweig `claude/T-0829d-nachhilfe-quiz`. „Kurse“ liegt in derselben Datei wie „Quiz“ und ist unverändert.
+Stand: Ausgangspunkt `main` (Version 0.9.145), Zweig `claude/T-0829d-nachhilfe-quiz`, eingemischt ist `claude/T-0829a2-fix` (1116a7c8) mit dem zentralen Weg für offene Eingaben. „Kurse“ liegt in derselben Datei wie „Quiz“ und ist unverändert.
 
 ## Was neu ist
 
@@ -25,9 +25,17 @@ Stand: Ausgangspunkt `main` (Version 0.9.145), Zweig `claude/T-0829d-nachhilfe-q
 
 ### Offene Eingaben
 
-Beide Programme übernehmen Text beim Tippen. `MainWindow.ProgramShell.cs` ist nicht geändert.
+Alle Textfelder beider Arbeitsflächen sind bei `OffeneEingaben` angemeldet. Tippen und zentraler Weg rufen je Feld dieselbe Funktion, einen zweiten Weg gibt es nicht. `MainWindow.ProgramShell.cs` ist nur durch das Einmischen geändert.
 - Quiz: Text steht sofort im Dokument. Eine Schreibsitzung ist ein Rückgängig-Schritt.
 - Nachhilfe: Angefangener Text steht in den Begleitdaten des Dokuments. Er wird mitgespeichert, ist aber kein Rückgängig-Schritt.
+
+### Grenzen für fremde und veränderte Dateien
+
+- Quiz: höchstens 500 Fragen beim Einlesen, der Rest wird genannt. Zeilen über 5000 Zeichen werden ausgelassen und genannt. Dateien bleiben bei höchstens 2 MB.
+- Ein verändertes Quiz mit mehr als 500 Fragen oder 50 Antworten öffnet sich. Die Leiste zeigt die ersten 500 Fragen und nennt die übrigen. „Prüfen“ meldet zu viele Antworten.
+- Bilder im Quiz mit mehr als 8 Millionen Bildpunkten oder kaputten Daten werden nicht entpackt. PDF nennt sie statt abzubrechen.
+- Nachhilfe: höchstens 1000 Übungen je Datei, Zeilen über 5000 Zeichen werden ausgelassen und genannt.
+- Die CSV der eigenen Übungen läuft über `ExportZelle.Csv`. Beim Einlesen kommt derselbe Text zurück. Zeilenumbrüche in einer Übung werden dabei zu Leerzeichen.
 
 ## Im Datenmodell ergänzt
 
@@ -73,13 +81,23 @@ Weggefallen: keine.
 
 ## Tests
 
-@@TESTS@@
+Alle Läufe nach dem Einmischen, kein Volltest:
+
+| Lauf | Ergebnis |
+|---|---|
+| Kern: T-0829 (a, a2, b, d), T-0779, T-0782, T-0798, Vorbilder, Kataloge, keine festen Namen, CSV-Export | 208 bestanden, 1 übersprungen, 0 rot |
+| Oberfläche: T-0829 (a, a2, b, d), T-0779, T-0782, Lernen, Export, Design, Übersicht, Systemstile | 342 bestanden, 3 übersprungen, 0 rot |
+| davon T-0829d | 50 bestanden |
+| Erkenner für Formularseiten (T-0828a), ohne Ausnahme für beide Programme | 5 bestanden |
+| T-0779 FREMD, einzeln eingeschaltet: Chrome spielt HTML-Quiz und Kurs, 7-Zip, pdftotext, qpdf | bestanden |
+
+Übersprungen sind Tests, die eine Umgebungsvariable brauchen: Belegdateien zu T-0782, T-0779 FREMD (oben einzeln gelaufen) und zwei Läufe mit echter lokaler KI. Die echte KI ist damit nicht neu geprüft.
 
 Im Browser geprüft (Handybreite 375 Punkte): Live-Seite und HTML-Datei mit allen acht Fragearten durchgespielt, keine Fehler in der Konsole. Dabei gefunden und behoben: „1 Punkte“, Punkt statt Komma, fehlender Zahlenbereich am Schieberegler der Live-Seite.
 
 Bilder angesehen: beide Programme leer und mit Inhalt, in Trendo dunkel und hell, Windows, Mac und GNOME, bei 1600 × 1000 und 1280 × 800.
 
-@@ZEIT@@
+Öffnungszeit, gemessen vor dem Einmischen mit je acht Wechseln im Testfenster auf ausgelastetem Rechner: Quiz 76 bis 161 ms (Mitte rund 95), Nachhilfe 103 bis 162 ms (Mitte rund 125). Einzelne Wechsel liegen also über 150 ms. Im echten Fenster ist nicht gemessen.
 
 ## Grenzen
 

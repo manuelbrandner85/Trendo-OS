@@ -126,8 +126,10 @@ public static partial class Nachhilfe
     public static List<(string Id, Item Item, string Herkunft)> Eigene(ProgramDocument d, string thema) =>
         [.. d.List("eigene").OfType<JsonObject>().Where(o => o["thema"].AsText() == thema).Select(o => (o["id"].AsText() ?? "", ItemOf(o), o["herkunft"].AsText() ?? "eigen"))];
 
-    static Item ItemOf(JsonObject o) => new(o["frage"].AsText() ?? "", [.. (o["antworten"] as JsonArray ?? []).Select(x => x.AsText() ?? "").Where(x => x.Length > 0)],
-        o["erklaerung"].AsText() ?? "", [.. (o["hinweise"] as JsonArray ?? []).Select(x => x.AsText() ?? "").Where(x => x.Length > 0)], o["art"].AsText() ?? "text", o["einheit"].AsText() is { Length: > 0 } eh ? eh : null);
+    /// <summary>Texte aus dem Dokument, begrenzt: ein verändertes Dokument mit riesigen Texten soll die Prüfung nicht aufhalten.</summary>
+    static string Kurz(JsonNode? n) => n.AsText() is { } s ? s.Length > 5000 ? s[..5000] : s : "";
+    static Item ItemOf(JsonObject o) => new(Kurz(o["frage"]), [.. (o["antworten"] as JsonArray ?? []).Take(50).Select(Kurz).Where(x => x.Length > 0)],
+        Kurz(o["erklaerung"]), [.. (o["hinweise"] as JsonArray ?? []).Take(20).Select(Kurz).Where(x => x.Length > 0)], o["art"].AsText() ?? "text", o["einheit"].AsText() is { Length: > 0 } eh ? eh : null);
 
     static JsonObject Json(Item i, string thema, string quelle) => new()
     {

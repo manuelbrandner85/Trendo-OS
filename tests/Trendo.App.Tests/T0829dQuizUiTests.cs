@@ -224,6 +224,29 @@ public class T0829dQuiz_Ui
         finally { Zu(w, root); }
     }
 
+    [AvaloniaFact(DisplayName = "T-0829d Quiz: Einlesen endet bei 500 Fragen mit Hinweis; ein verändertes Quiz mit 600 Fragen, 80 Antworten und kaputtem Bild öffnet sich und sagt, was nicht passt")]
+    public void Grenzen()
+    {
+        var (w, root) = Fenster();
+        try
+        {
+            var d = Leer(w); MainWindow.QuizOf(d).Fragen.Clear(); w.QuizChange(d, "leer", q => q.Fragen.Clear());
+            Einlesen(w, d, string.Concat(Enumerable.Range(0, 520).Select(i => $"? Frage {i}\n+ ja\n- nein\n\n")));
+            Assert.Equal(500, MainWindow.QuizOf(d).Fragen.Count); w.Show(Q); Settle(); Assert.Contains(w.GetVisualDescendants().OfType<TextBlock>(), t => t.Text?.Contains("höchstens 500 Fragen") == true);
+            w.QuizChange(d, "verändert", q =>
+            {
+                for (var i = 0; i < 100; i++) q.Fragen.Add(new QuizFrage { Typ = "auswahl", Text = "Mehr " + i, Antworten = [new() { Text = "a", Richtig = true }, new() { Text = "b" }] });
+                for (var i = 2; i < 80; i++) q.Fragen[0].Antworten.Add(new() { Text = "Antwort " + i });
+                q.Bilder = new() { ["b1"] = "data:image/png;base64,AAAAAAAAAAAAAAAAAAAAAAAAA" }; q.Fragen[0].Bild = "b1"; // Länge passt nicht zu Base64
+            });
+            d.Data["sel"] = 0; w.Show(Q); Settle();
+            Assert.NotNull(Wenn<Control>(w, "quiz-q-0-text")); Assert.Contains("100", w.Find<TextBlock>("quiz-leiste-rest").Text);
+            Assert.Contains(QuizKit.Pruefen(MainWindow.QuizOf(d)), b => b.Fehler && b.Text.StartsWith("Zu viele Antworten"));
+            QuizPdf.Write(MainWindow.QuizOf(d), Path.Combine(root, "q.pdf"));
+        }
+        finally { Zu(w, root); }
+    }
+
     [AvaloniaFact(DisplayName = "T-0829d Quiz: Spielen aus demselben Dokument – Reihenfolge, Schieberegler und Umfrage mit echten Klicks, Auswertung ohne Punkte für die Umfrage")]
     public void Spielen_neue_Arten()
     {

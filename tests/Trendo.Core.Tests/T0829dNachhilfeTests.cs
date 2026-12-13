@@ -209,6 +209,7 @@ public class T0829d_Nachhilfe
         var csv = Nachhilfe.CsvExport(d); Assert.Contains("\"'=1+1", csv); Assert.DoesNotContain(";\"=", csv); Assert.DoesNotContain(";\"@", csv);
         var z = Doc(); Assert.Equal(1, Nachhilfe.CsvImport(z, csv).Uebernommen);
         Assert.Equal(Nachhilfe.Eigene(d, "m-prozent")[0].Item.Frage, Nachhilfe.Eigene(z, "m-prozent")[0].Item.Frage); Assert.Equal(Nachhilfe.Eigene(d, "m-prozent")[0].Item.Erklaerung, Nachhilfe.Eigene(z, "m-prozent")[0].Item.Erklaerung);
+        z.Data["eigene"]![0]!["frage"] = new string('1', 2_000_000); Assert.Equal(5000, Nachhilfe.Eigene(z, "m-prozent")[0].Item.Frage.Length); // verändertes Dokument
         var viel = string.Concat(Enumerable.Range(0, 1500).Select(i => $"Prozent berechnen;Aufgabe {i};{i}\n")) ; var (n, aus) = Nachhilfe.CsvImport(Doc(), "Prozent berechnen;" + new string('x', 6000) + ";1\n" + viel);
         Assert.Equal(1000, n); Assert.Contains(aus, a => a.Contains("länger als 5000")); Assert.Contains(aus, a => a.Contains("höchstens 1000"));
     }
