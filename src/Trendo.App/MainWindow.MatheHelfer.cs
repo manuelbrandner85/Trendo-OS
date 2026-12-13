@@ -582,19 +582,59 @@ public partial class MainWindow
         return new StackPanel { Spacing = 2, Children = { b, t } };
     }
 
+    static IEnumerable<string> MhGraphTerme(string graph) => graph.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(2);
+
+    /// <summary>T-0829c4: Kurven zum Rechenweg, zwischengespeichert nach Text und Bereich. Leere Liste = auch mit voller Zeitgrenze nicht fertig geworden.</summary>
+    readonly Dictionary<(string Graph, double Von, double Bis), List<List<(double X, double Y)>?>> _mhKurven = [];
+
+    static List<List<(double X, double Y)>?> MhKurven(string graph, double a, double b, int ms)
+    {
+        using var zeit = Rechenzeit.Grenze(TimeSpan.FromMilliseconds(ms)); var res = new List<List<(double X, double Y)>?>();
+        foreach (var f in MhGraphTerme(graph))
+        {
+            try
+            {
+                Calc.Eval(f, false, a + (b - a) / 3); // Fehler im Ausdruck sofort melden
+                res.Add(Calc.Plot(x => { Rechenzeit.Pruefe(); try { return Calc.Eval(f, false, x) is var y && double.IsFinite(y) ? y : double.NaN; } catch (Exception e) when (e is FormatException or DivideByZeroException) { return double.NaN; } }, a, b, 500));
+            }
+            catch (Exception e) when (e is FormatException or DivideByZeroException or OverflowException) { res.Add(null); }
+        }
+        return res;
+    }
+
+    /// <summary>T-0829c4: kurzer Versuch direkt; lange Terme (Ableitung von cot(cot(cot(cot(x))))) hielten das Fenster Sekunden an – sie rechnet der Hintergrund, null = kommt noch.</summary>
+    List<List<(double X, double Y)>?>? MhKurvenOderSpaeter(string graph, double a, double b)
+    {
+        var schluessel = (graph, a, b); if (_mhKurven.TryGetValue(schluessel, out var c)) return c;
+        var key = FormattableString.Invariant($"graph {a:R} {b:R} {graph}"); if (_mhLaeuft.Contains(key)) return null;
+        try { return Merken(MhKurven(graph, a, b, 80)); } catch (OperationCanceledException) { }
+        _mhLaeuft.Add(key); _ = Spaeter(); return null;
+
+        List<List<(double X, double Y)>?> Merken(List<List<(double X, double Y)>?> k) { if (_mhKurven.Count > 100) _mhKurven.Clear(); return _mhKurven[schluessel] = k; }
+        async Task Spaeter()
+        {
+            List<List<(double X, double Y)>?> res = [];
+            try { res = await Task.Run(() => MhKurven(graph, a, b, 15_000)); } catch (OperationCanceledException) { }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { _progMsg[MatheKey] = "Der Graph ließ sich nicht berechnen: " + FriendlyError.Say(ex); }
+            try { _mhLaeuft.Remove(key); Merken(res); if (CurrentView == MatheKey) Show(MatheKey); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { _progMsg[MatheKey] = "Anzeige nach dem Rechnen fehlgeschlagen: " + FriendlyError.Say(ex); }
+        }
+    }
+
     Control MhGraph(ProgramDocument d, Loesung l)
     {
         double a = -10, b = 10;
         try { a = Calc.Eval(d.Text("graphVon", "-10")); b = Calc.Eval(d.Text("graphBis", "10")); } catch (Exception e) when (e is FormatException or DivideByZeroException or OverflowException) { }
         if (!(b > a) || !double.IsFinite(b - a)) (a, b) = (-10, 10);
+        if (MhKurvenOderSpaeter(l.Graph, a, b) is not { } kurven) return new TextBlock { Name = "mh-graph-rechnet", Text = "Der Graph wird berechnet …", Foreground = Muted, FontSize = 12 };
+        if (kurven.Count == 0) return new TextBlock { Name = "mh-graph-fehlt", Text = "Der Graph dieser Rechnung ist zu aufwendig zum Zeichnen.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap };
         var gv = new GraphView { Name = "mh-graph", Height = 190, Background = Brush.Parse(C("#15171B", "#FFFFFF")), Foreground = Text, Farben = ThemeIsLight ? ["#8A6A00", "#0B7A6F"] : ["#D4A017", "#2BB3A3"] };
         var legende = new WrapPanel();
         var namen = l.Art switch { MatheArt.Ableiten => new[] { "f(x)", "f'(x)" }, MatheArt.Integrieren => ["f(x)", "F(x)"], MatheArt.Gleichung => ["linke Seite", "rechte Seite"], _ => ["vorher", "nachher"] };
-        var k = 0;
-        foreach (var f in l.Graph.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(2))
+        int k = 0, i = 0;
+        foreach (var _ in MhGraphTerme(l.Graph))
         {
-            List<(double X, double Y)> pts;
-            try { pts = Calc.Plot(f, a, b, 500, false); } catch (Exception e) when (e is FormatException or DivideByZeroException or OverflowException) { continue; }
+            if (kurven[i++] is not { } pts) continue;
             gv.Series.Add((namen[Math.Min(k, namen.Length - 1)], pts));
             legende.Children.Add(new TextBlock { Text = "— " + namen[Math.Min(k, namen.Length - 1)], Foreground = Brush.Parse(gv.Farben[k % gv.Farben.Length]), FontSize = 12, Margin = new Thickness(0, 0, 14, 0) });
             k++;

@@ -33,8 +33,16 @@ public partial class MainWindow
             .Where(f => !recent.Any(r => string.Equals(r.FullName, f.FullName, StringComparison.OrdinalIgnoreCase))).ToList();
         var left = new StackPanel { Name = "pdf-start-files", Spacing = 2 };
         left.Children.Add(H("Zuletzt geöffnet", 14));
-        if (recent.Count == 0) left.Children.Add(P("Noch keine – geöffnete PDFs erscheinen hier.", Muted, 11.5));
+        if (recent.Count == 0 && PdfRecentNetz().Count == 0) left.Children.Add(P("Noch keine – geöffnete PDFs erscheinen hier.", Muted, 11.5));
         for (var i = 0; i < recent.Count; i++) left.Children.Add(FileRow($"pdf-recent-{i}", recent[i]));
+        // T-0829e: Dateien auf Netzlaufwerken nur mit Namen – angesprochen werden sie erst, wenn du sie anklickst
+        var netz = PdfRecentNetz();
+        for (var i = 0; i < netz.Count; i++)
+        {
+            var pfad = netz[i]; var b = new Button { Name = $"pdf-recent-netz-{i}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 5), Background = Brushes.Transparent, BorderThickness = new Thickness(0),
+                Content = new StackPanel { Children = { new TextBlock { Text = Path.GetFileName(pfad), Foreground = Text, FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis }, new TextBlock { Text = "liegt im Netz – Klick öffnet sie", Foreground = Muted, FontSize = 11 } } } };
+            ToolTip.SetTip(b, pfad); b.Click += (_, _) => Open(pfad); Hover(b); left.Children.Add(b);
+        }
         left.Children.Add(new Border { Height = 10 });
         left.Children.Add(H("PDFs auf diesem PC", 14));
         if (found.Count == 0) left.Children.Add(P("Keine in Dokumente, Downloads oder Projekte gefunden.", Muted, 11.5));

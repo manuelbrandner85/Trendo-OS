@@ -556,7 +556,7 @@ public static class Mappe
     public static List<string> Inhalt(BewerbungsAkte a) => ["Anschreiben", "Lebenslauf", .. a.Anlagen.Where(f => f.Trim().Length > 0).Select(f => Path.GetFileNameWithoutExtension(f))];
 
     /// <summary>Mappe zusammenstellen. <paramref name="anschreibenPdf"/> und <paramref name="lebenslaufPdf"/> sind fertige PDFs; Anlagen PDF oder Bild. Gibt die Seitenzahl zurück.</summary>
-    public static int Erstellen(BewerbungsAkte a, string anschreibenPdf, string lebenslaufPdf, string output, string workDir)
+    public static int Erstellen(BewerbungsAkte a, string anschreibenPdf, string lebenslaufPdf, string output, string workDir, List<string>? verlust = null)
     {
         Directory.CreateDirectory(workDir);
         var anlagen = a.Anlagen.Where(f => f.Trim().Length > 0).Select(Freigegeben).ToList();
@@ -572,7 +572,7 @@ public static class Mappe
             if (Path.GetExtension(f).Equals(".pdf", StringComparison.OrdinalIgnoreCase)) parts.Add(f);
             else { var pg = Path.Combine(workDir, $"anlage-{i:00}.pdf"); BildSeite(f, pg); parts.Add(pg); }
         }
-        return Sys.PdfTools.Merge(parts, output);
+        return Sys.PdfTools.Merge(parts, output, verlust: verlust);
     }
 }
 

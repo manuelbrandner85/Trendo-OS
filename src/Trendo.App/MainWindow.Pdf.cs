@@ -60,14 +60,17 @@ public partial class MainWindow
 
     /// <summary>PDF öffnen (auch per Test). Mit Passwortschutz erscheint zuerst die Passwortabfrage.</summary>
     /// <summary>Zuletzt geöffnete PDFs (für die Startseite) – nur Pfade, im eigenen Datenordner.</summary>
-    public List<string> PdfRecent()
+    public List<string> PdfRecent() => [.. PdfRecentRoh().Where(p => PfadLokal(p) && File.Exists(p))];
+    /// <summary>T-0829e: zuletzt geöffnete PDFs auf Netzlaufwerken – nur die Namen, ohne sie anzusprechen; geöffnet werden sie erst auf Klick.</summary>
+    public List<string> PdfRecentNetz() => [.. PdfRecentRoh().Where(p => PfadImNetz(p))];
+    List<string> PdfRecentRoh()
     {
-        try { var f = Path.Combine(_core.DataRoot, "pdf-zuletzt.json"); return File.Exists(f) ? (System.Text.Json.JsonSerializer.Deserialize<List<string>>(File.ReadAllText(f)) ?? []).Where(File.Exists).ToList() : []; }
+        try { var f = Path.Combine(_core.DataRoot, "pdf-zuletzt.json"); return File.Exists(f) ? [.. (System.Text.Json.JsonSerializer.Deserialize<List<string?>>(File.ReadAllText(f)) ?? []).OfType<string>()] : []; }
         catch (System.Text.Json.JsonException) { return []; }
     }
     void PdfRemember(string path)
     {
-        var l = PdfRecent(); l.RemoveAll(x => string.Equals(x, path, StringComparison.OrdinalIgnoreCase)); l.Insert(0, path);
+        var l = PdfRecentRoh(); l.RemoveAll(x => string.Equals(x, path, StringComparison.OrdinalIgnoreCase)); l.Insert(0, path);
         try { File.WriteAllText(Path.Combine(_core.DataRoot, "pdf-zuletzt.json"), System.Text.Json.JsonSerializer.Serialize(l.Take(12))); } catch (IOException) { }
     }
 
@@ -82,11 +85,27 @@ public partial class MainWindow
         if (_pdfLocked) { PdfPages = 0; _pdfSizes = []; PdfSay(password is null ? "Diese PDF ist mit einem Passwort geschützt." : "Das Passwort stimmt nicht."); }
         else
         {
-            PdfPages = PdfView.PageCount(path, password); _pdfSizes = PdfView.Sizes(path, password);
+            try { _pdfSizes = PdfView.Sizes(path, password); PdfPages = _pdfSizes.Count; _pdfWartet = false; }
+            catch (PdfBesetztException e) { PdfPages = 0; _pdfSizes = []; _pdfWartet = true; PdfNachzeichnen(); PdfSay($"{Path.GetFileName(path)}: {e.Message}"); return; } // kommt das Ergebnis noch, öffnet PdfNachgereicht die Datei
+            catch (PDFtoImage.Exceptions.PdfException) { PdfPath = null; PdfPages = 0; _pdfSizes = []; PdfSay($"„{Path.GetFileName(path)}“ ist keine lesbare PDF-Datei."); return; }
             PdfSay($"{Path.GetFileName(path)} · {PdfPages} {(PdfPages == 1 ? "Seite" : "Seiten")}{(info.Encrypted ? " · geschützt" : "")}");
         }
         _core.Audit.Append(Principal.LocalOwner.Name, "pdf.open", Path.GetFileName(path));
     }
+
+    bool _pdfWartet; string? _pdfNach; bool _pdfHoert;
+    /// <summary>T-0829e2 (W2): Auf dieser Seite fehlt noch etwas, das PDFium im Hintergrund liest – neu zeichnen, sobald es da ist.</summary>
+    void PdfNachzeichnen()
+    {
+        _pdfNach = _pdfWartet ? "pdf" : CurrentView; if (_pdfHoert) return; _pdfHoert = true;
+        PdfView.Nachgereicht += PdfNachgereicht; Closed += (_, _) => PdfView.Nachgereicht -= PdfNachgereicht;
+    }
+    void PdfNachgereicht() => _ui.Post(() =>
+    {
+        if (_ddZu || _pdfNach is not { } seite) return; _pdfNach = null;
+        if (_pdfWartet && PdfPath is { } p) { _pdfWartet = false; OpenPdf(p, _pdfPassword); }
+        if (CurrentView == seite) Show(seite);
+    });
 
     public void PdfGo(int page) { if (PdfPages == 0) return; PdfPage = Math.Clamp(page, 0, PdfPages - 1); }
 
@@ -130,6 +149,12 @@ public partial class MainWindow
         finally { try { File.Delete(tmp); } catch (IOException) { } }
     }
 
+    /// <summary>T-0829e2 (B3): was beim Neuzusammenstellen nicht mitkam – und dass Anlagen trotz fehlender Seiten noch drinstecken.</summary>
+    string PdfNachsatz(List<string> verlust, bool seitenFehlen = false, string? datei = null)
+    {
+        string? anlagen = null; if (seitenFehlen) try { anlagen = PdfBestand.Lesen(datei ?? PdfPath!, datei is null ? _pdfPassword : null).AnlagenHinweis(new(true, false)); } catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException or PdfSharp.Pdf.IO.PdfReaderException) { }
+        return PwVerlustSatz("Nicht übernommen", verlust, anlagen is null ? [] : [anlagen]) is { Length: > 0 } s ? " " + s : "";
+    }
     private void PdfTool(Func<string> run)
     {
         try { PdfSay(run()); }
@@ -196,6 +221,11 @@ public partial class MainWindow
             Grid.SetRow(start, 1); Grid.SetRowSpan(start, 2); Grid.SetColumnSpan(start, 2); root.Children.Add(start);
             return root;
         }
+        if (_pdfWartet)
+        {
+            var warten = P(_pdfMsg, null, 13); warten.Name = "pdf-wartet"; warten.Margin = new Thickness(0, 12, 0, 0); warten.HorizontalAlignment = HorizontalAlignment.Left; warten.VerticalAlignment = VerticalAlignment.Top;
+            Grid.SetRow(warten, 2); Grid.SetColumnSpan(warten, 2); root.Children.Add(warten); return root;
+        }
         if (_pdfLocked)
         {
             var pw = new TextBox { Name = "pdf-unlock-pw", PasswordChar = '•', Width = 220, PlaceholderText = "Passwort" };
@@ -237,7 +267,7 @@ public partial class MainWindow
         {
             if (e.Key != Key.Enter) return;
             _pdfQuery = search.Text ?? "";
-            _pdfHits = PdfView.Search(PdfPath!, _pdfQuery, _pdfPassword);
+            try { _pdfHits = PdfView.Search(PdfPath!, _pdfQuery, _pdfPassword); } catch (InvalidOperationException ex) { _pdfHits = []; PdfSay("Suche: " + ex.Message); Show("pdf"); return; }
             PdfSay(_pdfHits.Count == 0 ? $"„{_pdfQuery}“ nicht gefunden." : $"„{_pdfQuery}“: {_pdfHits.Count} Treffer");
             if (_pdfHits.Count > 0) PdfGo(_pdfHits[0].Page);
             Show("pdf");
@@ -250,7 +280,7 @@ public partial class MainWindow
             hits.Children.Add(B("pdf-hit-" + i, $"S. {h.Page + 1}: {h.Snippet}", () => PdfGo(h.Page)));
         }
         if (_pdfHits.Count > 0) side.Children.Add(new ScrollViewer { MaxHeight = 160, Content = hits });
-        var marks = PdfView.Bookmarks(PdfPath!, _pdfPassword);
+        List<PdfView.Bookmark> marks; try { marks = PdfView.Bookmarks(PdfPath!, _pdfPassword); } catch (InvalidOperationException ex) { marks = []; if (ex is PdfBesetztException) PdfNachzeichnen(); }
         if (marks.Count > 0)
         {
             var bm = new StackPanel { Spacing = 1 };
@@ -264,7 +294,7 @@ public partial class MainWindow
         }
         side.Children.Add(B("pdf-copy-text", "Text der Seite kopieren", () =>
         {
-            var t = PdfView.Text(PdfPath!, PdfPage, _pdfPassword);
+            string t; try { t = PdfView.Text(PdfPath!, PdfPage, _pdfPassword); } catch (InvalidOperationException ex) { PdfSay(ex.Message); return; }
             if (Clipboard is { } cb) _ = cb.SetTextAsync(t);
             PdfSay(t.Length == 0 ? "Diese Seite hat keinen Text (vielleicht ein Scan – dann hilft „Texterkennung“ darunter)." : $"{t.Length} Zeichen kopiert.");
         }));
@@ -290,16 +320,16 @@ public partial class MainWindow
         merge.Click += async (_, _) =>
         {
             if (await PickPdf("pdf-merge", true) is not { Length: > 0 } more) return;
-            PdfTool(() => { var o = Beside(PdfPath!, "-zusammen"); var n = PdfTools.Merge([PdfPath!, .. more], o, _core.Audit); return $"Zusammengefügt: {Path.GetFileName(o)} ({n} Seiten)"; });
+            PdfTool(() => { var v = new List<string>(); var o = Beside(PdfPath!, "-zusammen"); var n = PdfTools.Merge([PdfPath!, .. more], o, _core.Audit, v); return $"Zusammengefügt: {Path.GetFileName(o)} ({n} Seiten).{PdfNachsatz(v)}"; });
         };
         tools.Children.Add(merge);
         var spec = new TextBox { Name = "pdf-select-spec", PlaceholderText = "Seiten, z. B. 1-3,5,8-z", Width = 150 };
         var selGo = new Button { Name = "pdf-select-go", Content = "Als neue PDF" };
-        selGo.Click += (_, _) => PdfTool(() => { var o = Beside(PdfPath!, "-seiten"); var n = PdfTools.SelectPages(PdfPath!, spec.Text ?? "", o, _core.Audit); return $"{n} Seiten gespeichert: {Path.GetFileName(o)}"; });
+        selGo.Click += (_, _) => PdfTool(() => { var v = new List<string>(); var o = Beside(PdfPath!, "-seiten"); var n = PdfTools.SelectPages(PdfPath!, spec.Text ?? "", o, _core.Audit, v); return $"{n} Seiten gespeichert: {Path.GetFileName(o)}.{PdfNachsatz(v, n < _pdfSizes.Count)}"; });
         tools.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { spec, selGo } });
         var every = new TextBox { Name = "pdf-split-n", Text = "1", Width = 50 };
         var split = new Button { Name = "pdf-split-go", Content = "Teilen (Seiten je Datei)" };
-        split.Click += (_, _) => PdfTool(() => { var dir = Beside(PdfPath!, "-teile", ""); var n = int.TryParse(every.Text, out var x) ? x : 1; var files = PdfTools.Split(PdfPath!, dir, n, _core.Audit); return $"{files.Count} Dateien im Ordner {Path.GetFileName(dir)}"; });
+        split.Click += (_, _) => PdfTool(() => { var v = new List<string>(); var dir = Beside(PdfPath!, "-teile", ""); var n = int.TryParse(every.Text, out var x) ? x : 1; var files = PdfTools.Split(PdfPath!, dir, n, _core.Audit, verlust: v); return $"{files.Count} Dateien im Ordner {Path.GetFileName(dir)}.{PdfNachsatz(v, files.Count > 1)}"; });
         tools.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { every, split } });
         var rotSpec = new TextBox { Name = "pdf-rot-spec", PlaceholderText = "Seiten (leer = alle)", Width = 120 };
         var rotRow = new WrapPanel { Children = { rotSpec } };
@@ -370,7 +400,8 @@ public partial class MainWindow
             var index = PdfPage + k;
             Avalonia.Media.Imaging.Bitmap bmp; int pw, ph;
             try { bmp = PdfView.Render(PdfPath!, index, dpi, _pdfRot, _pdfPassword, out pw, out ph); }
-            catch (Exception ex) when (ex is InvalidOperationException or IOException or DllNotFoundException) { pagesRow.Children.Add(P("Seite lässt sich nicht zeichnen: " + Trendo.Core.FriendlyError.Say(ex), Text)); continue; }
+            catch (PdfBesetztException ex) { PdfNachzeichnen(); pagesRow.Children.Add(P(ex.Message, Text).Also(t => { t.Name = "pdf-seite-wartet"; t.MaxWidth = 520; })); continue; }
+            catch (Exception ex) when (ex is InvalidOperationException or IOException or DllNotFoundException or PDFtoImage.Exceptions.PdfException) { pagesRow.Children.Add(P("Seite lässt sich nicht zeichnen: " + Trendo.Core.FriendlyError.Say(ex), Text)); continue; }
             var img = new Image { Name = "pdf-image-" + k, Source = bmp, Width = pw, Height = ph, Stretch = Stretch.Fill }; // 1 Bildpunkt = 1 Einheit, passt zur Umrechnung in PDF-Punkte
             var canvas = new Canvas { Width = pw, Height = ph, Background = Brushes.Transparent, Cursor = _pdfMode is null ? Cursor.Default : new Cursor(StandardCursorType.Cross) };
             var rect = new Rectangle { Stroke = Accent, StrokeThickness = 1.5, Fill = Brush.Parse("#33C9A227"), IsVisible = false };

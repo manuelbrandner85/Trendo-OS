@@ -437,8 +437,8 @@ public class T0774KiDokument_Ui
             File.WriteAllText(bad, "kaputt");
             string? foreign = null;
             watch = new FileSystemWatcher(root) { IncludeSubdirectories = true, Filter = "*-wasserzeichen*.pdf", EnableRaisingEvents = true };
-            void Dazwischen(object _, FileSystemEventArgs e) { if (foreign is null && !e.FullPath.Contains(".rueckgaengig")) { var f = Path.Combine(Path.GetDirectoryName(e.FullPath)!, "fremd-gleichzeitig.pdf"); try { File.WriteAllText(f, "fremd"); foreign = f; } catch (IOException) { } } }
-            watch.Created += Dazwischen; watch.Renamed += Dazwischen; // T-0832: Ergebnisse entstehen als Zwischendatei und werden umbenannt
+            void Fremd(object _, FileSystemEventArgs e) { if (foreign is null && !e.FullPath.Contains(".rueckgaengig")) { var f = Path.Combine(Path.GetDirectoryName(e.FullPath)!, "fremd-gleichzeitig.pdf"); try { File.WriteAllText(f, "fremd"); foreign = f; } catch (IOException) { } } } // T-0829e: Ergebnisse erscheinen jetzt fertig per Umbenennen
+            watch.Created += Fremd; watch.Renamed += Fremd;
             Tap(w, "assist-apply");
             await Until(() => w.AssistLast?.Phase is "fertig" or "fehler", 60000);
             Assert.Equal("fehler", w.AssistLast!.Value.Phase);

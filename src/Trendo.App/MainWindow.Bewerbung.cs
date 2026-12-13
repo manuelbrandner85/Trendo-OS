@@ -282,7 +282,7 @@ public partial class MainWindow
     }
 
     /// <summary>Mappe in einen eigenen Arbeitsordner unter %TEMP%\trendo-…, der danach wieder gelöscht wird.</summary>
-    static string CvMappe(BewerbungsAkte a, string output)
+    static string CvMappe(BewerbungsAkte a, string output, List<string>? verlust = null)
     {
         var work = Path.Combine(Path.GetTempPath(), "trendo-mappe-" + Guid.NewGuid().ToString("N")[..8]);
         CvFinding.NurDruckbar([.. CvCheck.Run(a.Cv, DateTime.Today), .. CvCheck.Brief(a)]); Directory.CreateDirectory(work);
@@ -290,7 +290,7 @@ public partial class MainWindow
         {
             var letter = Path.Combine(work, "01-anschreiben.pdf"); LetterPdf.Write(CvLetterDraftOf(a), letter);
             var cv = Path.Combine(work, "02-lebenslauf.pdf"); CvPdf.Write(a.Cv, cv);
-            Mappe.Erstellen(a, letter, cv, output, work);
+            Mappe.Erstellen(a, letter, cv, output, work, verlust);
             return output;
         }
         finally { try { Directory.Delete(work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
@@ -302,9 +302,9 @@ public partial class MainWindow
         var stem = DevStudio.SafeName("Bewerbung " + (a.Stelle.Firma.Trim().Length > 0 ? a.Stelle.Firma.Trim() : a.Cv.Person.Name.Trim()));
         var dir = WorkFolder("Bewerbungen"); var f = Path.Combine(dir, stem + ".pdf");
         for (var n = 2; File.Exists(f); n++) f = Path.Combine(dir, $"{stem} ({n}).pdf");
-        CvMappe(a, f);
+        var verlust = new List<string>(); CvMappe(a, f, verlust);
         var pages = Trendo.Core.Sys.PdfTools.Read(f).Pages;
-        _progMsg[CvKey] = $"Bewerbungsmappe fertig ({pages} Seiten): {f}";
+        _progMsg[CvKey] = $"Bewerbungsmappe fertig ({pages} Seiten): {f}{(verlust.Count > 0 ? $" – Nicht übernommen: {string.Join("; ", verlust)}." : "")}";
         NotifyFileResult(_progMsg[CvKey]);
         return f;
     }

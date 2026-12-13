@@ -34,6 +34,11 @@ Wiederverwendet (kein zweites PDF-System): `PdfTools` aus „Trendo PDF“ (Merg
 | PW-13 | KI-Auftrag | Adapter `pdf.auftrag`: Seitenangaben werden aufgelöst, Schritte im Studio, keine Nebenwirkung | Core `PdfWerkstattTests.Adapter` | – | 1 |
 | PW-14 | KI im offenen Programm (T-0774) | Auftragszeile → KI-Plan „pdf.seiten_heraus“ (Seiten wie „1-3“) oder „pdf.ausfuehren“ (Werkzeug) → Vorschau ohne Datei, falsche Seiten schon dort gemeldet → „Ja, behalten“ → neue PDF unter „Ergebnisse“, ein Rückgängig-Schritt, Rückgängig legt die PDF beiseite, Wiederholen holt sie zurück | UI `T0774KiDokument_Ui.Pdf_pages_out_into_open_program`, `Pdf_bad_pages_stop_in_preview`, Echtlauf `Real_local_ki` (`reports/T-0774/`) | Acrobat-KI-Assistent (nur Vorbild) | 1 |
 
+## Arbeitsfläche seit T-0829e
+Links Dateien und Ergebnisse, in der Mitte das Seitenraster (ohne Datei: Startseite mit Ablagefläche und Werkzeugen), rechts Einstellungen, „Ausführen“ und große Vorschau. In schmalen Fenstern wechseln die Bereiche über Reiter.
+Was im Raster steht, gilt für jedes Werkzeug außer „Vergleichen“. Vorschauen und Läufe arbeiten im Hintergrund; gezeichnet wird nur der sichtbare Ausschnitt.
+Dateien auf anderen Rechnern im Netz spricht Trendo erst an, wenn die Person sie selbst wählt oder freigibt.
+
 ## Grenzen (ehrlich)
 - Schwärzen macht die betroffene Seite zum Bild: dort ist kein Text mehr auswählbar oder durchsuchbar (◐ gegenüber Acrobat, das nur den Text unter dem Balken entfernt).
 - Komprimieren verändert nur Bilder mit 8 Bit RGB/Grau (Flate ohne Vorhersage-Filter, JPEG); CMYK-, 16-Bit- und Maskenbilder bleiben unverändert.

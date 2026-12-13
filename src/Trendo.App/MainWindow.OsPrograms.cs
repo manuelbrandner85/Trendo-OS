@@ -174,9 +174,13 @@ public sealed partial class MainWindow
                 var toolRow = new Border { Padding = new Thickness(8, 4), BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Child = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = tools } };
                 if (!bandOn) BandOff(toolRow); // T-0822: Neu, Speichern und ☰ (alle Befehle) bleiben in der Kopfleiste
                 var restFile = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 }; foreach (var f in file) { Flatten(f); restFile.Children.Add(f); }
+                var links = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalAlignment = VerticalAlignment.Center, Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center, Children = { neu ?? new Border(), restFile } } };
                 var head = new Grid { Name = "prog-head-top", ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 10, Children = {
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center, Children = { neu ?? new Border(), restFile } },
+                    links,
                     Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, Children = { save ?? new Border(), main } }, 2) } };
+                // T-0829e2: in schmalen Fenstern rollen die Dateiknöpfe links (sie stehen auch unter ☰) – „Speichern“ und ☰ bleiben immer ganz sichtbar
+                void Platz() { if (head.Bounds.Width > 0) links.MaxWidth = Math.Max(0, head.Bounds.Width - head.Children[1].DesiredSize.Width - 2 * head.ColumnSpacing); }
+                head.SizeChanged += (_, _) => Platz(); head.Children[1].SizeChanged += (_, _) => Platz(); // ☰ bekommt je nach Stufe noch ein Wort dazu
                 return new StackPanel { Children = {
                     new Border { Name = "prog-headerbar", Height = 46, Padding = new Thickness(8, 0), Background = Brush.Parse(light ? "#FFEBEBED" : "#FF2E2E32"), Child = head },
                     tabs,

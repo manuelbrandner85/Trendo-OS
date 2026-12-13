@@ -186,8 +186,11 @@ public static class FunktionsAnalyse
         {
             x = Glattziehen(m, x); var tol = 1e-9 * Math.Max(1, Math.Abs(x));
             if (Dazwischen(krit, x - tol, x + tol)) return; for (var k = gefunden.Count - 1; k >= 0 && k >= gefunden.Count - 4; k--) if (Math.Abs(gefunden[k] - x) <= tol) return;
+            if (Steil(x)) { unsicher(x); return; }
             gefunden.Add(x); dazu(x); if (Verschwommen(x)) gitter.Merke(Flach(x));
         }
+        // T-0829c4: direkt neben einer Polstelle ist der Fehler so groß wie der Wert – ohne Vorzeichen, aber keine Nullstelle: ein Stück daneben ist der Betrag viel kleiner
+        bool Steil(double x) { var w = 1e-6 * Math.Max(Math.Abs(x), 1e-3); var y = Math.Abs(m(x).W); return m(x - w) is { Definiert: true } l && m(x + w) is { Definiert: true } r && y > 1e3 * Math.Max(Math.Abs(l.W) + l.E, Math.Abs(r.W) + r.E); }
         static string Flach(double x) => $"Nicht alles untersucht: Um x ≈ {GraphWelt.Rund(x)} ist die Kurve so flach, dass die Rechengenauigkeit nicht reicht. Dort können mehrere Stellen dicht beieinanderliegen.";
         // Auch ein Stück daneben noch ohne sicheres Vorzeichen: ausmultiplizierte Terme mit mehreren fast gleichen Nullstellen
         bool Verschwommen(double x) { var w = 2e-3 * Math.Max(1, Math.Abs(x) / 10); return w < gitter.Weite && m(x - w) is { Definiert: true, Zeichen: 0 } && m(x + w) is { Definiert: true, Zeichen: 0 }; }
@@ -235,7 +238,8 @@ public static class FunktionsAnalyse
             if (gut && Math.Abs(n - x) <= 1e-16 * Math.Abs(x)) break; schritte++; x = gut ? n : mitte;
         }
         var (ma, mb, mx) = (m(a), m(b), m(x)); var best = Math.Abs(ma.W) <= Math.Abs(mb.W) ? (a, ma) : (b, mb); if (Math.Abs(mx.W) <= Math.Abs(best.Item2.W)) best = (x, mx);
-        return best.Item2.Definiert && (Math.Abs(best.Item2.W) <= 16 * best.Item2.E + 1e-300 || b - a < 1e-30 && Math.Abs(best.Item2.W) <= 1e-9 * anfang) ? best.Item1 : null; // ein Sprung behält bis zuletzt einen großen Rest
+        return best.Item2.Definiert && Math.Abs(best.Item2.W) <= 1e3 * anfang && ( // an einer Polstelle wachsen Wert und Fehler gemeinsam
+            Math.Abs(best.Item2.W) <= 16 * best.Item2.E + 1e-300 || b - a < 1e-30 && Math.Abs(best.Item2.W) <= 1e-9 * anfang) ? best.Item1 : null; // ein Sprung behält bis zuletzt einen großen Rest
     }
 
     /// <summary>Letzte definierte Stelle zwischen a und b (genau eine der beiden ist definiert).</summary>
@@ -374,7 +378,21 @@ public static class FunktionsAnalyse
                 var (li, re) = (Steigt(links, -1), Steigt(rechts, 1));
                 if (li != 1 || re != 1) { if (steigung && li != 0 && re != 0) Merke($"Nicht alles untersucht: Bei x ≈ {GraphWelt.Rund(x)} verläuft die Kurve über ein Stück waagerecht oder fast waagerecht. Ein einzelner Hoch- oder Tiefpunkt lässt sich dort nicht bestimmen."); return; }
                 if (M(x + (b - a) * 5e-7) is { Definiert: true } neben && Math.Abs(neben.W - y.W) > 0.05 * Math.Max(Math.Abs(ms[links].W - y.W), Math.Abs(ms[rechts].W - y.W)) + neben.E + y.E) return; // Sprung
+                if (!Wendet(x, Math.Min(x - a, b - x))) return;
                 Extrema.Add(new(art, x, Wert(y))); if (y.Zeichen == 0) Beruehrt.Add(x); else dazu.Add((x, y));
+
+                // T-0829c4: dicht an der Stelle muss die Steigung links fallend und rechts steigend sein (beim Hochpunkt umgekehrt). Liegen unerkannte Polstellen im Abschnitt, zeigt sie auf beiden Seiten in dieselbe Richtung.
+                bool Wendet(double x, double weit)
+                {
+                    if (!(weit > 0)) weit = b - a; var falsch = 0; var mitte = M(x);
+                    for (var h = weit * 1e-4; h < weit; h *= 4)
+                    {
+                        Messwert l = M(x - h), r = M(x + h); if (!l.Definiert || !r.Definiert) return false; if (!double.IsFinite(l.D) || !double.IsFinite(r.D) || Math.Abs(l.D) < 1e-290 || Math.Abs(r.D) < 1e-290) continue;
+                        if (s * l.D < 0 && s * r.D > 0) return true; if (Math.Abs(l.W - mitte.W) <= l.E + mitte.E || Math.Abs(r.W - mitte.W) <= r.E + mitte.E) continue; // nur Rundungsrauschen (dicht beieinander liegende Nullstellen): sagt nichts aus
+                        if (++falsch == 2) return false;
+                    }
+                    return true;
+                }
 
                 // 1: steigt sicher an; 2: steigt an, aber erst hinter einem Stück, in dem die Steigung null ist oder hin und her springt; 0: steigt nicht
                 int Steigt(int k, int dir)

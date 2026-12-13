@@ -868,7 +868,7 @@ public partial class MainWindow
         var saveNow = new Button { Name = "prog-save-now", Content = "Speichern", FontSize = 12, Padding = new Thickness(9, 2), VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, Foreground = Text, BorderBrush = Accent, BorderThickness = new Thickness(1) };
         ToolTip.SetTip(saveNow, "Jetzt speichern (Strg+S)");
         saveNow.Click += (_, _) => ProgramRun(key, () => ProgramSave(key));
-        var save = new StackPanel { Name = "prog-save-state", Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, Children = { state, saveNow } };
+        var save = new WrapPanel { Name = "prog-save-state", ItemSpacing = 6, LineSpacing = 2, VerticalAlignment = VerticalAlignment.Center, Children = { state, saveNow } };
         PaintSaveState(save, key, d);
 
         var help = new Button { Name = "btn-help", Content = "?", Width = 26, Height = 26, Padding = new Thickness(0), CornerRadius = new CornerRadius(13), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
@@ -877,7 +877,7 @@ public partial class MainWindow
         help.Click += (_, _) => { if (_hintHost.Children.Count > 0) { _hintHost.Children.Clear(); return; } ShowHelp(key, force: true); };
 
         // T-0710: Spalte 0 = Menüleiste (Datei · Bearbeiten · …), dann Name, Titel, Reiter, Hinweis, Speicherstand, Stufe/Hilfe – eine Zeile
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*,Auto,Auto"), ColumnSpacing = 10, RowDefinitions = new RowDefinitions("Auto") };
+        var grid = new KopfRaster { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*,Auto,Auto"), ColumnSpacing = 10, RowDefinitions = new RowDefinitions("Auto") };
         // T-0822: ohne Knopfleiste steht die Menüleiste wie in Windows-Programmen in einer eigenen Zeile über voller Breite – alle Menüs sichtbar, nichts unter „…“;
         // mit Knopfleiste bleibt sie in der Kopfzeile (T-0710: eine Zeile)
         var menuOwnRow = menuBar is not null && !ProgramBand;
@@ -915,7 +915,7 @@ public partial class MainWindow
             }
         }
         // T-0822: ohne Knopfleiste steht der Hauptschritt des Programms hier – vor dem Speicherstand, in derselben Zeile
-        grid.Children.Add(Pos(next is null ? save : new StackPanel { Name = "prog-head-actions", Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center, Children = { next, save } }, 5));
+        grid.Children.Add(Pos(next is null ? save : new WrapPanel { Name = "prog-head-actions", ItemSpacing = 10, LineSpacing = 4, VerticalAlignment = VerticalAlignment.Center, Children = { next, save } }, 5));
         if (IsSimple && _simpleToolsOpen.Contains(key))
         {
             // T-0801 (Befund T-0787): in „Einfach“ nach „Mehr Werkzeuge“ war die eine Zeile voll – „Professionell“ ragte bei 1600 px rechts aus dem Fenster
@@ -927,6 +927,7 @@ public partial class MainWindow
             grid.Children.Add(stufe);
         }
         else grid.Children.Add(Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { LevelArea(key), help } }, 6));
+        if (menuBar is null || menuOwnRow) HeadEng(grid);
         if (menuOwnRow && menuBar is Menu own)
         {
             own.HorizontalAlignment = HorizontalAlignment.Left; own.Margin = new Thickness(0, 0, 0, 2);

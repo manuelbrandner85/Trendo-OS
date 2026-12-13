@@ -171,8 +171,9 @@ public class ProgramCrashTests(ITestOutputHelper output)
             string Wait(Process p)
             {
                 var note = Path.Combine(dir, $"sperre-{p.Id}.txt"); var sw = Stopwatch.StartNew();
-                while (!File.Exists(note) || new FileInfo(note).Length == 0) { Assert.False(p.HasExited, "Hilfsprogramm beendet"); Assert.True(sw.Elapsed < TimeSpan.FromSeconds(30)); Thread.Sleep(10); }
-                return File.ReadAllText(note);
+                string Lies() { try { using var fs = new FileStream(note, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete); using var r = new StreamReader(fs); return r.ReadToEnd(); } catch (IOException) { return ""; } } // der andere Prozess schreibt vielleicht noch
+                string t; while ((t = Lies()) is not "gesperrt") { Assert.False(p.HasExited, "Hilfsprogramm beendet"); Assert.True(sw.Elapsed < TimeSpan.FromSeconds(30)); Thread.Sleep(10); }
+                return t;
             }
             for (var round = 0; round < 3; round++)
             {

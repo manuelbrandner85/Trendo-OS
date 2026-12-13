@@ -31,17 +31,53 @@ public static class PdfOeffner
     /// ein – eine präparierte Datei hätte so Trendo beendet (T-0832). Hier sind nur echte Bilder erlaubt.</summary>
     public static PdfSharp.Drawing.XImage Bild(string path)
     {
-        using (var f = File.OpenRead(path)) NurBild(f, Path.GetFileName(path));
-        return PdfSharp.Drawing.XImage.FromFile(path);
+        byte[]? ohne; using (var f = File.OpenRead(path)) ohne = NurBild(f, Path.GetFileName(path));
+        return ohne is null ? PdfSharp.Drawing.XImage.FromFile(path) : PdfSharp.Drawing.XImage.FromStream(new MemoryStream(ohne, 0, ohne.Length, false, true));
     }
 
     /// <inheritdoc cref="Bild(string)"/>
-    public static PdfSharp.Drawing.XImage Bild(Stream stream) { var p = stream.Position; NurBild(stream, "Bild"); stream.Position = p; return PdfSharp.Drawing.XImage.FromStream(stream); }
+    public static PdfSharp.Drawing.XImage Bild(Stream stream) { var p = stream.Position; var ohne = NurBild(stream, "Bild"); stream.Position = p; return PdfSharp.Drawing.XImage.FromStream(ohne is null ? stream : new MemoryStream(ohne, 0, ohne.Length, false, true)); }
 
-    static void NurBild(Stream s, string name)
+    /// <summary>null = unbedenklich. Ein echtes Foto darf „%PDF“ in einem Kommentar tragen: dann kommt es ohne diese Begleitangaben zurück.</summary>
+    static byte[]? NurBild(Stream s, string name)
     {
-        var kopf = new byte[2048]; var n = s.ReadAtLeast(kopf, kopf.Length, false);
-        if (kopf.AsSpan(0, n).IndexOf("%PDF"u8) >= 0) throw new PdfNichtLesbarException($"„{name}“ ist kein Bild, sondern eine PDF-Datei.");
+        var anfang = s.Position; var kopf = new byte[2048]; var n = s.ReadAtLeast(kopf, kopf.Length, false);
+        if (kopf.AsSpan(0, n).IndexOf("%PDF"u8) < 0) return null;
+        var png = kopf.AsSpan(0, n).StartsWith((ReadOnlySpan<byte>)[0x89, (byte)'P', (byte)'N', (byte)'G', 13, 10, 26, 10]);
+        if ((png || kopf[0] == 0xFF && kopf[1] == 0xD8) && s.Length - anfang <= 512 << 20)
+        {
+            s.Position = anfang; var b = new byte[s.Length - anfang]; s.ReadExactly(b);
+            if ((png ? PngOhneText(b) : JpegOhneText(b)) is { } r && r.AsSpan(0, Math.Min(2048, r.Length)).IndexOf("%PDF"u8) < 0) return r;
+        }
+        throw new PdfNichtLesbarException($"„{name}“ ist kein Bild, sondern eine PDF-Datei.");
+    }
+
+    /// <summary>JPEG ohne Kommentare und Begleitangaben (EXIF, XMP …); Farbprofil und Farbangaben bleiben.</summary>
+    static byte[]? JpegOhneText(byte[] b)
+    {
+        using var o = new MemoryStream(); o.Write(b, 0, 2);
+        for (var i = 2; i + 4 <= b.Length;)
+        {
+            if (b[i] != 0xFF) return null; var art = b[i + 1]; if (art == 0xFF) { i++; continue; }
+            if (art == 0xDA) { o.Write(b, i, b.Length - i); return o.ToArray(); }
+            var l = 2 + (b[i + 2] << 8 | b[i + 3]); if (i + l > b.Length) return null;
+            if (art is not (0xE1 or (>= 0xE3 and <= 0xED) or 0xEF or 0xFE)) o.Write(b, i, l);
+            i += l;
+        }
+        return null;
+    }
+
+    /// <summary>PNG ohne Textblöcke.</summary>
+    static byte[]? PngOhneText(byte[] b)
+    {
+        using var o = new MemoryStream(); o.Write(b, 0, 8);
+        for (var i = 8; i + 12 <= b.Length;)
+        {
+            var l = 12L + System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(b.AsSpan(i)); if (i + l > b.Length) return null;
+            if (System.Text.Encoding.ASCII.GetString(b, i + 4, 4) is not ("tEXt" or "iTXt" or "zTXt" or "eXIf")) o.Write(b, i, (int)l);
+            i += (int)l;
+        }
+        return o.ToArray();
     }
 
     /// <summary>Öffnen aus dem Speicher. Falsches oder fehlendes Passwort: <see cref="PdfReaderException"/> wie bisher; alles andere: <see cref="PdfNichtLesbarException"/>.</summary>
@@ -57,6 +93,7 @@ public static class PdfOeffner
             var t = new Thread(() => { try { d = D(); } catch (Exception e) { f = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e); } }, 256 << 20) { IsBackground = true, Name = "PDF lesen" };
             t.Start(); t.Join(); f?.Throw(); return d!;
         }
+        var offen = false;
         try
         {
             // „Import“ lässt den Seitenbaum unberührt – so kann das Modell geprüft werden, bevor PDFsharp ihn (rekursiv) einebnet
@@ -67,9 +104,15 @@ public static class PdfOeffner
                 if (mode == PdfDocumentOpenMode.Import) { _ = d.PageCount; d.Tag = name; var r = d; d = null; return r; }
             }
             finally { d?.Dispose(); }
-            return Lesen(mode);
+            offen = true; return Lesen(mode);
         }
-        catch (PdfReaderException e) when (IstPasswort(e)) { throw; }
+        // T-0829e2 (W4): genau sagen, welches Passwort fehlt – das Öffnen-Passwort erlaubt nur das Lesen
+        catch (PdfReaderException e) when (IstPasswort(e))
+        {
+            throw new PdfReaderException(offen
+                ? $"„{name}“ lässt sich {(password is null ? "ohne Passwort" : "mit diesem Passwort")} nur lesen. Zum Ändern und zum Entfernen des Schutzes ist das Besitzer-Passwort nötig (auch Rechte- oder Master-Passwort genannt). Es kann anders lauten als das Passwort zum Öffnen."
+                : password is null ? $"„{name}“ ist mit einem Passwort geschützt." : $"Das Passwort für „{name}“ stimmt nicht.", e);
+        }
         catch (PdfNichtLesbarException) { throw; }
         catch (Exception e) when (e is not OutOfMemoryException) { throw new PdfNichtLesbarException($"„{name}“ ist beschädigt oder keine gültige PDF-Datei.", e); }
     }

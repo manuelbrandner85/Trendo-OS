@@ -59,15 +59,15 @@ public partial class MainWindow
             {
                 var files = (mi.Text ?? "").Split('\n').Select(l => l.Trim().Trim('"')).Where(l => l.Length > 0).ToList();
                 if (files.Count < 2) throw new ArgumentException("Bitte mindestens zwei PDF-Dateien.");
-                var o = Path.Combine(DokuOut, $"zusammengefuegt-{DateTime.Now:yyyyMMdd-HHmmss}.pdf"); Pdf.Merge(files, o); // selbst, ohne qpdf
+                var o = Path.Combine(DokuOut, $"zusammengefuegt-{DateTime.Now:yyyyMMdd-HHmmss}.pdf"); var verlust = new List<string>(); Pdf.Merge(files, o, verlust); // selbst, ohne qpdf
                 if (!File.Exists(o)) throw new InvalidOperationException("Zusammenfügen hat nicht geklappt.");
-                Say($"Fertig: {Path.GetFileName(o)} mit {Pdf.Pages(o)} Seiten (Summe der Einzelteile: {files.Sum(Pdf.Pages)}).", V);
+                Say($"Fertig: {Path.GetFileName(o)} mit {Pdf.Pages(o)} Seiten (Summe der Einzelteile: {files.Sum(Pdf.Pages)}).{PdfNachsatz(verlust)}", V);
             }), true)),
             Line(si, sr, Act("pdf-split", "Seiten herausholen", () => Try(V, () =>
             {
                 var (a, b) = Pdf.ParseRange(Clean(sr)); var f = Clean(si); var n = Pdf.Pages(f); if (b > n) throw new ArgumentException($"Das PDF hat nur {n} Seiten.");
-                var o = Path.Combine(DokuOut, $"{Path.GetFileNameWithoutExtension(f)}-seiten-{a}-{b}.pdf"); Pdf.Extract(f, a, b, o); // selbst, ohne qpdf
-                Say(File.Exists(o) ? $"Fertig: {Path.GetFileName(o)} ({Pdf.Pages(o)} Seiten)." : $"Fertig: einzelne Seiten als {Path.GetFileNameWithoutExtension(o)}-N.pdf.", V);
+                var o = Path.Combine(DokuOut, $"{Path.GetFileNameWithoutExtension(f)}-seiten-{a}-{b}.pdf"); var verlust = new List<string>(); Pdf.Extract(f, a, b, o, verlust); // selbst, ohne qpdf
+                Say(File.Exists(o) ? $"Fertig: {Path.GetFileName(o)} ({Pdf.Pages(o)} Seiten).{PdfNachsatz(verlust, b - a + 1 < n, f)}" : $"Fertig: einzelne Seiten als {Path.GetFileNameWithoutExtension(o)}-N.pdf.", V);
             }))))));
 
         var tf = Field("pdf-text-file", "PDF oder Bild (Scan)"); var tout = new SelectableTextBlock { Name = "pdf-text", Foreground = Text, TextWrapping = TextWrapping.Wrap, MaxHeight = 220 };
