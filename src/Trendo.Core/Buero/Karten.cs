@@ -307,7 +307,7 @@ public static class KartenKit
     static int Breite(byte[] bytes)
     {
         var k = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)); if (Breiten.TryGetValue(k, out var w)) return w;
-        using var ms = new MemoryStream(bytes); using var img = XImage.FromStream(ms); if (Breiten.Count > 500) Breiten.Clear(); return Breiten[k] = img.PixelWidth;
+        using var ms = new MemoryStream(bytes); using var img = Sys.PdfOeffner.Bild(ms); if (Breiten.Count > 500) Breiten.Clear(); return Breiten[k] = img.PixelWidth;
     }
 
     public static List<CvFinding> Pruefen(Karte k)
@@ -684,7 +684,7 @@ public static class KartenPdf
     {
         try
         {
-            using var img = XImage.FromFile(datei);
+            using var img = Sys.PdfOeffner.Bild(datei);
             var (a, b) = KartenKit.Bildlage(k, page, img.PixelWidth, img.PixelHeight);
             XRect R((double X, double Y, double W, double H) r) => new((x0 + r.X / 10) * Mm, (y0 + r.Y / 10) * Mm, r.W / 10 * Mm, r.H / 10 * Mm);
             var state = g.Save();

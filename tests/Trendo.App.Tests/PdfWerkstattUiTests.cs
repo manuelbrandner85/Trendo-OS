@@ -35,9 +35,9 @@ public class PdfWerkstatt_Ui
 
     static string Hash(string f) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f)));
     static void Tap(MainWindow w, string name) { var b = w.Find<Button>(name); b.BringIntoView(); Settle(); b.Press(); Settle(); }
-    static void Click(MainWindow w, string name) { var c = V<Control>(w, name); c.BringIntoView(); Settle(); RealClick(w, V<Control>(w, name)); Settle(); }
+    internal static void Click(MainWindow w, string name) { var c = V<Control>(w, name); c.BringIntoView(); Settle(); RealClick(w, V<Control>(w, name)); Settle(); }
 
-    static ProgramDocument Open(MainWindow w, string tpl, params string[] files)
+    internal static ProgramDocument Open(MainWindow w, string tpl, params string[] files)
     {
         w.Width = 1600; w.Height = 1100;
         w.ProgramSetLevel(UserLevel.Profi);

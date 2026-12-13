@@ -60,10 +60,11 @@ public static partial class PdfTools
         var stem = Path.GetFileNameWithoutExtension(input); var files = new List<string>();
         for (var k = 0; k < lists.Count; k++)
         {
-            using var t = new PdfDocument();
-            foreach (var i in lists[k]) t.AddPage(src.Pages[i]);
+            using var t = new PdfDocument(); var um = new PdfUebernahme(t);
+            foreach (var i in lists[k]) um.Seite(src, i);
+            um.Verknuepfen();
             var f = Free(Path.Combine(outDir, $"{stem}-teil{k + 1}.pdf"));
-            Guard(f, input); created?.Invoke(f); Save(t, f); files.Add(f);
+            Guard(f, input); created?.Invoke(f); SchreibenGeprueft(t, f, []); files.Add(f);
         }
         audit?.Append("app", "pdf.split.ranges", $"{Path.GetFileName(input)} → {files.Count} Dateien");
         return files;
@@ -98,7 +99,7 @@ public static partial class PdfTools
             page.Width = XUnit.FromPoint(pw); page.Height = XUnit.FromPoint(ph);
             var s = Math.Min((pw - 2 * m) / iw, (ph - 2 * m) / ih); var w = iw * s; var h = ih * s;
             using var g = XGraphics.FromPdfPage(page);
-            using var img = XImage.FromFile(f);
+            using var img = Sys.PdfOeffner.Bild(f);
             g.DrawImage(img, (pw - w) / 2, (ph - h) / 2, w, h);
         }
         var n = d.PageCount; Save(d, output);
@@ -276,10 +277,9 @@ public static partial class PdfTools
     {
         Guard(output, input);
         var before = new FileInfo(input).Length; int images = 0, recoded = 0;
-        File.Copy(input, output, true);
         try
         {
-            using (var d = OpenModify(output))
+            using (var d = OpenModify(input))
             {
                 var maxPage = d.Pages.Cast<PdfPage>().Select(p => Math.Max(p.Width.Point, p.Height.Point)).DefaultIfEmpty(842).Max();
                 var maxPx = (int)Math.Ceiling(maxPage / 72.0 * level.Dpi);
@@ -404,6 +404,8 @@ public static partial class PdfTools
 
     /// <summary>Schwärzen, bei dem der Inhalt wirklich verschwindet: Jede Seite mit Balken wird als Bild (<paramref name="dpi"/>) gezeichnet, die Balken
     /// werden in das Bild gebrannt, und die Seite wird durch dieses Bild ersetzt – Text, Bilder und Anmerkungen darunter sind danach nicht mehr in der Datei.
+    /// Lage der Balken und Größe der neuen Seite richten sich nach dem Bild, also nach dem sichtbaren Ausschnitt (CropBox, Drehung) – T-0832. Vor dem Ablegen prüft
+    /// <see cref="SchreibenGeprueft"/>, dass wirklich nichts übrig ist; sonst gibt es keine Datei.
     /// Seiten ohne Balken bleiben unverändert (Text bleibt dort suchbar). <paramref name="render"/> liefert das PNG einer Seite (0-basiert, dpi).
     /// Gibt die Zahl der geschwärzten Seiten zurück.</summary>
     public static int Redact(string input, string output, IReadOnlyList<RedactBox> boxes, Func<int, int, byte[]> render, int dpi = 150, string? password = null, AuditLog? audit = null)
@@ -413,22 +415,20 @@ public static partial class PdfTools
         Guard(output, input);
         using var src = OpenImport(input, password);
         if (boxes.Any(b => b.Page < 0 || b.Page >= src.PageCount)) throw new ArgumentException("Ein Balken liegt auf einer Seite, die es nicht gibt.");
-        using var target = new PdfDocument();
+        using var target = new PdfDocument(); var um = new PdfUebernahme(target);
         var pages = boxes.Select(b => b.Page).ToHashSet(); var tmp = new List<string>();
         try
         {
             for (var i = 0; i < src.PageCount; i++)
             {
-                if (!pages.Contains(i)) { target.AddPage(src.Pages[i]); continue; }
-                var sp = src.Pages[i];
-                var rot = ((sp.Rotate % 360) + 360) % 360;
-                double pw = rot is 90 or 270 ? sp.Height.Point : sp.Width.Point, ph = rot is 90 or 270 ? sp.Width.Point : sp.Height.Point;
+                if (!pages.Contains(i)) { um.Seite(src, i); continue; }
+                // Das Bild zeigt genau das, was die Person beim Ziehen gesehen hat – darum gilt seine Größe, nicht die der Seitenangaben
                 var px = PngCodec.Decode(render(i, dpi));
-                var sx = px.W / pw; var sy = px.H / ph;
+                double s = dpi / 72.0, pw = px.W / s, ph = px.H / s;
                 foreach (var b in boxes.Where(b => b.Page == i))
                 {
-                    int x0 = Math.Clamp((int)Math.Floor(b.X * sx), 0, px.W), x1 = Math.Clamp((int)Math.Ceiling((b.X + b.W) * sx), 0, px.W);
-                    int y0 = Math.Clamp((int)Math.Floor(b.YTop * sy), 0, px.H), y1 = Math.Clamp((int)Math.Ceiling((b.YTop + b.H) * sy), 0, px.H);
+                    int x0 = Math.Clamp((int)Math.Floor(b.X * s), 0, px.W), x1 = Math.Clamp((int)Math.Ceiling((b.X + b.W) * s), 0, px.W);
+                    int y0 = Math.Clamp((int)Math.Floor(b.YTop * s), 0, px.H), y1 = Math.Clamp((int)Math.Ceiling((b.YTop + b.H) * s), 0, px.H);
                     for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) { var k = (y * px.W + x) * 4; px.Px[k] = 0; px.Px[k + 1] = 0; px.Px[k + 2] = 0; px.Px[k + 3] = 255; }
                 }
                 // Hintergrund weiß, damit durchsichtige Stellen nicht schwarz werden
@@ -437,10 +437,12 @@ public static partial class PdfTools
                 File.WriteAllBytes(f, PngCodec.Encode(px, fast: false));
                 var np = target.AddPage(); np.Width = XUnit.FromPoint(pw); np.Height = XUnit.FromPoint(ph);
                 using var g = XGraphics.FromPdfPage(np);
-                using var img = XImage.FromFile(f);
+                using var img = Sys.PdfOeffner.Bild(f);
                 g.DrawImage(img, 0, 0, pw, ph);
+                if (PdfUebernahme.Wert(src.Pages[i].Elements["/UserUnit"]) is PdfReal or PdfInteger) np.Elements["/UserUnit"] = PdfUebernahme.Wert(src.Pages[i].Elements["/UserUnit"])!.Clone();
             }
-            Save(target, output);
+            um.Verknuepfen();
+            SchreibenGeprueft(target, output, pages, PdfUebernahme.NurDort(src, pages));
         }
         finally { foreach (var f in tmp) try { File.Delete(f); } catch (IOException) { } }
         audit?.Append("app", "pdf.redact", $"{pages.Count} Seiten {Path.GetFileName(output)}");

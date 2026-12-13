@@ -46,7 +46,7 @@ public static class SlidePdf
             switch (shp.Kind)
             {
                 case ShapeKind.Bild when shp.Image is { Length: > 0 }:
-                    try { using var ms = new MemoryStream(shp.Image); using var img = XImage.FromStream(ms); g.DrawImage(img, r); }
+                    try { using var ms = new MemoryStream(shp.Image); using var img = Sys.PdfOeffner.Bild(ms); g.DrawImage(img, r); }
                     catch (Exception e) when (e is InvalidOperationException or ArgumentException or NotSupportedException) { g.DrawRectangle(XPens.LightGray, r); }
                     break;
                 case ShapeKind.Tabelle when shp.Table is { Count: > 0 } t:

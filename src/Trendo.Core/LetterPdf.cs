@@ -116,7 +116,7 @@ public static class LetterPdf
         if (sig is not null)
         {
             var tmp = Path.Combine(Path.GetTempPath(), "trendo-sig-" + Guid.NewGuid().ToString("N") + (sig[0] == 0x89 ? ".png" : ".jpg"));
-            try { File.WriteAllBytes(tmp, sig); using var img = XImage.FromFile(tmp); g.DrawImage(img, 25 * Mm, (y + 1) * Mm, 45 * Mm, sigH * Mm); }
+            try { File.WriteAllBytes(tmp, sig); using var img = Sys.PdfOeffner.Bild(tmp); g.DrawImage(img, 25 * Mm, (y + 1) * Mm, 45 * Mm, sigH * Mm); }
             catch (Exception e) when (e is InvalidOperationException or ArgumentException or IOException) { }
             finally { try { File.Delete(tmp); } catch (IOException) { } }
             y += sigH + 1;
@@ -169,7 +169,7 @@ public static class LetterPdf
                 double pw = formA ? 19 : 26, ph = formA ? 24 : 33, px = formA ? 178 : 170, py = 4;
                 try
                 {
-                    using var img = XImage.FromFile(d.Photo);
+                    using var img = Sys.PdfOeffner.Bild(d.Photo);
                     var scale = Math.Max(pw / img.PixelWidth, ph / img.PixelHeight);
                     var (iw, ih) = (img.PixelWidth * scale, img.PixelHeight * scale);
                     var st = g0.Save(); g0.IntersectClip(new XRect(px * Mm, py * Mm, pw * Mm, ph * Mm));

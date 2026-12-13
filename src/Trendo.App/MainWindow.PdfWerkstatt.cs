@@ -345,7 +345,7 @@ public partial class MainWindow
                     var boxes = PwBoxes(d); var src = pdfs[0];
                     var o = PwOut(Path.GetFileNameWithoutExtension(src), "-geschwaerzt");
                     var n = PdfTools.Redact(src, o, boxes, (page, dpi) => { using var bmp = PdfView.RenderSk(src, page, dpi); using var data = bmp.Encode(SKEncodedImageFormat.Png, 100); return data.ToArray(); }, 150, audit: _core.Audit);
-                    outs.Add((o, $"{n} Seite(n) geschwärzt – dort ist der Inhalt jetzt nur noch Bild, der Text darunter ist entfernt"));
+                    outs.Add((o, $"{n} Seite(n) geschwärzt – dort ist der Inhalt jetzt nur noch Bild, der Text darunter ist entfernt (im Ergebnis nachgeprüft)"));
                 }
                 break;
             case "vergleichen":
@@ -559,7 +559,7 @@ public partial class MainWindow
                 else { var r = PdfTools.Read(f); info = r.NeedsPassword ? "geschützt (Passwort nötig)" : $"{r.Pages} Seiten"; }
                 info += " · " + Kb(new FileInfo(f).Length);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfSharp.Pdf.IO.PdfReaderException or InvalidOperationException) { info = "nicht lesbar"; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfSharp.Pdf.IO.PdfReaderException or InvalidOperationException) { info = ex is PdfNichtLesbarException ? "beschädigt – wird nicht verarbeitet" : "nicht lesbar"; }
             Button Mini(string name, string label, string tip, Action a) { var b = new Button { Name = name, Content = label, Padding = new Thickness(7, 1), FontSize = 11 }; ToolTip.SetTip(b, tip); b.Click += (_, _) => ProgramRun(PwKey, a); return b; }
             var letter = tool == "vergleichen" && i < 2 ? (i == 0 ? "A  " : "B  ") : $"{i + 1}.  ";
             fl.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = {

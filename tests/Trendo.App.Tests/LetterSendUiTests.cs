@@ -37,7 +37,7 @@ public class LetterSendUiTests
             Assert.Contains("Noch nicht fertig – Absender: Dein Name fehlt.", w.Find<TextBlock>("letter-msg").Text);
             Assert.Equal(2, w.LetterStep); // zum Absender gesprungen
             Fill(w); await Pump();
-            w.Find<Button>("letter-pdf").Press(); await Pump();
+            w.Find<Button>("letter-pdf").Press(); await Pump(); for (var i = 0; i < 100 && w.LetterPdfFile is null; i++) await Pump(); // auf das Ergebnis warten statt auf die Uhr
             var pdf = w.LetterPdfFile!;
             Assert.True(File.Exists(pdf), w.Find<TextBlock>("letter-msg").Text);
             Assert.StartsWith("%PDF", Encoding.ASCII.GetString(File.ReadAllBytes(pdf), 0, 4));

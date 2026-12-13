@@ -61,7 +61,7 @@ public static class TextPdf
                         g.DrawString(a.Text, FlowMeasure.Font(a.Font), new XSolidBrush(C(a.Color)), new XRect(a.X, a.Y, a.W, 12), a.Align switch { 1 => XStringFormats.TopCenter, 2 => XStringFormats.TopRight, _ => XStringFormats.TopLeft });
                         break;
                     case FlowImage im:
-                        try { using var ms = new MemoryStream(im.Pic.Data); using var img = XImage.FromStream(ms); g.DrawImage(img, im.X, im.Y, im.W, im.H); }
+                        try { using var ms = new MemoryStream(im.Pic.Data); using var img = Sys.PdfOeffner.Bild(ms); g.DrawImage(img, im.X, im.Y, im.W, im.H); }
                         catch (Exception e) when (e is InvalidOperationException or ArgumentException or NotSupportedException) { g.DrawString("[Bild konnte nicht gezeichnet werden]", FlowMeasure.Font(new FlowFont("Arial", 9, false, false)), XBrushes.Gray, im.X, im.Y + 10); }
                         break;
                     case FlowLink l: page.AddWebLink(new PdfRectangle(new XRect(l.X, flow.PageH - l.Y - 2, l.W, l.H + 3)), l.Url); break;

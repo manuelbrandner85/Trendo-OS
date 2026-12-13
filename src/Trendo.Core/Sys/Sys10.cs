@@ -226,25 +226,17 @@ public static class Pdf
     public static void Merge(IList<string> inputs, string output)
     {
         if (inputs.Count < 2) throw new ArgumentException("Bitte mindestens zwei PDF-Dateien.");
-        using var o = new PdfSharp.Pdf.PdfDocument();
-        foreach (var f in inputs)
-        {
-            if (!File.Exists(f)) throw new ArgumentException("Datei nicht gefunden: " + Path.GetFileName(f));
-            using var src = PdfSharp.Pdf.IO.PdfReader.Open(f, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
-            foreach (var page in src.Pages) o.AddPage(page);
-        }
-        o.Save(output);
+        foreach (var f in inputs) if (!File.Exists(f)) throw new ArgumentException("Datei nicht gefunden: " + Path.GetFileName(f));
+        PdfTools.Merge([.. inputs], output);
     }
 
     /// <summary>Selbst nachgebaut (statt qpdf): Seiten <paramref name="from"/> bis <paramref name="to"/> als neue PDF.</summary>
     public static void Extract(string input, int from, int to, string output)
     {
         if (from < 1 || to < from) throw new ArgumentException("Seitenbereich bitte wie 2-5.");
-        using var src = PdfSharp.Pdf.IO.PdfReader.Open(input, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
-        if (to > src.PageCount) throw new ArgumentException($"Das PDF hat nur {src.PageCount} Seiten.");
-        using var o = new PdfSharp.Pdf.PdfDocument();
-        for (var i = from - 1; i < to; i++) o.AddPage(src.Pages[i]);
-        o.Save(output);
+        var n = PdfTools.Read(input) is { NeedsPassword: false } i ? i.Pages : int.MaxValue; // geschützt: SelectPages meldet das Passwort
+        if (to > n) throw new ArgumentException($"Das PDF hat nur {n} Seiten.");
+        PdfTools.SelectPages(input, string.Create(CultureInfo.InvariantCulture, $"{from}-{to}"), output);
     }
 
     public static (string Exe, List<string> Args) MergeCmd(string? qpdf, string? pdfunite, IList<string> inputs, string output) =>
@@ -303,6 +295,7 @@ public static class PdfForm
     }
     public static string Fill(string file, Dictionary<string, string> values)
     {
+        if (PdfOeffner.Verschluesselt(file)) throw new InvalidOperationException($"„{Path.GetFileName(file)}“ ist mit einem Passwort geschützt – bitte erst in der PDF-Werkstatt entsperren.");
         var bytes = File.ReadAllBytes(file); var s = Encoding.Latin1.GetString(bytes);
         if (!Regex.IsMatch(s, @"\bxref\s")) throw new InvalidOperationException("Dieses PDF nutzt eine moderne Struktur, die Trendo nicht ausfüllen kann. Bitte im PDF-Programm ausfüllen.");
         var objs = Objects(s); var startxref = Regex.Matches(s, @"startxref\s+(\d+)").Last().Groups[1].Value;

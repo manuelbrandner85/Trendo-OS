@@ -712,7 +712,7 @@ public static partial class TimelineKit
                         break;
                     }
                     case PImage im:
-                        try { using var ms = new MemoryStream(im.Data); var xi = PdfSharp.Drawing.XImage.FromStream(ms); g.DrawImage(xi, im.X, im.Y, im.W, im.H); }
+                        try { using var ms = new MemoryStream(im.Data); var xi = Sys.PdfOeffner.Bild(ms); g.DrawImage(xi, im.X, im.Y, im.W, im.H); }
                         catch (Exception e) when (e is not OutOfMemoryException) { } // T-0780 (M2): kaputtes Bild – PDF ohne dieses Bild
                         break;
                 }
