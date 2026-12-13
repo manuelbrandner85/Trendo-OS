@@ -76,9 +76,11 @@ public partial class MainWindow
 
     public void OpenPdf(string path, string? password = null)
     {
+        PdfTools.Info info;
+        try { info = PdfTools.Read(path, password); } // T-0832: erst prüfen – eine beschädigte oder präparierte Datei wird gemeldet und nie zur offenen PDF
+        catch (PdfNichtLesbarException e) { PdfPath = null; PdfPages = 0; _pdfSizes = []; _pdfLocked = false; PdfSay(e.Message); return; }
         PdfRemember(path);
         PdfPath = path; _pdfPassword = password; PdfPage = 0; _pdfHits = []; _pdfQuery = ""; _pdfMode = null;
-        var info = PdfTools.Read(path, password);
         _pdfLocked = info.NeedsPassword;
         if (_pdfLocked) { PdfPages = 0; _pdfSizes = []; PdfSay(password is null ? "Diese PDF ist mit einem Passwort geschützt." : "Das Passwort stimmt nicht."); }
         else

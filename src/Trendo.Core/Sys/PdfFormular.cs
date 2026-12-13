@@ -102,7 +102,7 @@ public static class PdfFormular
     /// <summary>Alle ausfüllbaren Felder mit Lage und Pflicht-Angabe. Ohne Formular: leere Liste.</summary>
     public static List<FormField> Fields(string path, string? password = null)
     {
-        using var d = password is null ? PdfReader.Open(path, PdfDocumentOpenMode.Import) : PdfReader.Open(path, password, PdfDocumentOpenMode.Import);
+        using var d = PdfOeffner.Open(path, PdfDocumentOpenMode.Import, password);
         var list = new List<FormField>();
         if (!HasForm(d)) return list;
         foreach (var f in Terminal(d.AcroForm.Fields))
@@ -144,10 +144,9 @@ public static class PdfFormular
         var unknown = values.Keys.Where(k => fields.All(f => f.Name != k)).ToList();
         var filled = 0; var ov = overlays ?? [];
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
-        File.Copy(input, output, true);
         try
         {
-            using (var d = PdfReader.Open(output, PdfDocumentOpenMode.Modify))
+            using (var d = PdfOeffner.Open(input, PdfDocumentOpenMode.Modify))
             {
                 if (HasForm(d))
                 {
@@ -165,7 +164,7 @@ public static class PdfFormular
             }
             // PDFsharp zeichnet das Aussehen der Textfelder erst beim Speichern – darum erst danach glätten
             if (flatten)
-                using (var d = PdfReader.Open(output, PdfDocumentOpenMode.Modify))
+                using (var d = PdfOeffner.Open(output, PdfDocumentOpenMode.Modify))
                 {
                     if (HasForm(d)) { FlattenForm(d); d.Save(output); }
                 }
@@ -304,7 +303,7 @@ public static class PdfFormular
                 if (o.Image is null || !File.Exists(o.Image)) throw new ArgumentException("Das Bild der Unterschrift fehlt.");
                 var (iw, ih) = XrPlus.ImageSize(File.ReadAllBytes(o.Image));
                 if (iw <= 0 || ih <= 0) throw new ArgumentException("Bitte ein PNG- oder JPG-Bild.");
-                using (var img = XImage.FromFile(o.Image)) g.DrawImage(img, o.X, o.YTop, o.W, o.W * ih / iw);
+                using (var img = Sys.PdfOeffner.Bild(o.Image)) g.DrawImage(img, o.X, o.YTop, o.W, o.W * ih / iw);
                 break;
             default: throw new ArgumentException("Unbekannte Art: " + o.Kind);
         }
@@ -321,10 +320,9 @@ public static class PdfFormular
         if (string.Equals(Path.GetFullPath(input), Path.GetFullPath(output), StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Das Ergebnis braucht einen neuen Dateinamen – die Vorlage wird nie überschrieben.");
         var existing = Fields(input).Select(f => f.Name).ToHashSet();
         if (specs.FirstOrDefault(s => existing.Contains(s.Name)) is { } dup) throw new ArgumentException($"Das Feld „{dup.Name}“ gibt es schon.");
-        File.Copy(input, output, true);
         try
         {
-            using var d = PdfReader.Open(output, PdfDocumentOpenMode.Modify);
+            using var d = PdfOeffner.Open(input, PdfDocumentOpenMode.Modify);
             var cat = d.Internals.Catalog;
             PdfDictionary form;
             if (cat.Elements.GetObject("/AcroForm") is PdfDictionary f0) form = f0;

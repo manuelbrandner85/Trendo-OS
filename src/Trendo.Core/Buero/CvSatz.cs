@@ -97,7 +97,7 @@ public static class SatzPdf
                     case "bild" when Dokumentdatei.Bild(t.Datei) is { } datei:
                         try
                         {
-                            using var img = XImage.FromFile(datei);
+                            using var img = Sys.PdfOeffner.Bild(datei);
                             var k = Math.Max(t.W / img.PixelWidth, t.H / img.PixelHeight); double w = img.PixelWidth * k, h = img.PixelHeight * k;
                             var st = g.Save(); g.IntersectClip(new XRect(t.X * Mm, t.Y * Mm, t.W * Mm, t.H * Mm));
                             g.DrawImage(img, (t.X - (w - t.W) / 2) * Mm, (t.Y - (h - t.H) / 2) * Mm, w * Mm, h * Mm); g.Restore(st);
@@ -307,7 +307,7 @@ public static class CvSatz
             if (!File.Exists(datei)) return (0, 0);
             var zeit = File.GetLastWriteTimeUtc(datei); if (Masse.TryGetValue(datei, out var m) && m.Zeit == zeit) return (m.W, m.H);
             if (Masse.Count > 200) Masse.Clear();
-            try { using var img = XImage.FromFile(datei); m = (zeit, img.PixelWidth, img.PixelHeight); }
+            try { using var img = Sys.PdfOeffner.Bild(datei); m = (zeit, img.PixelWidth, img.PixelHeight); }
             catch (Exception e) when (e is InvalidOperationException or ArgumentException or NotSupportedException or IndexOutOfRangeException) { m = (zeit, 0, 0); }
             Masse[datei] = m; return (m.W, m.H);
         }

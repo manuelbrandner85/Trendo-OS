@@ -223,7 +223,7 @@ public static class GameDocument
                 try
                 {
                     if (!IsLocalImage(file)) throw new ArgumentException("Kein lokales Bild.");
-                    using var img = XImage.FromFile(file);
+                    using var img = Sys.PdfOeffner.Bild(file);
                     var w = Math.Min(MaxImage, img.PixelWidth * 25.4 / 96); var h = w * img.PixelHeight / img.PixelWidth;
                     if (h > MaxImageHeight) { w *= MaxImageHeight / h; h = MaxImageHeight; }
                     y += 2;

@@ -885,7 +885,7 @@ public static class VectorKit
                 }
                 case "image":
                     if (DataUri(s.Image) is { } bytes)
-                        try { using var ms = new MemoryStream(bytes); using var im = XImage.FromStream(ms); g.DrawImage(im, 0, 0, s.W, s.H); }
+                        try { using var ms = new MemoryStream(bytes); using var im = Sys.PdfOeffner.Bild(ms); g.DrawImage(im, 0, 0, s.W, s.H); }
                         catch (Exception e) when (e is InvalidOperationException or ArgumentException or NotSupportedException) { throw new InvalidDataException($"Das Bild{(s.Name.Length > 0 ? $" „{s.Name}“" : "")} lässt sich nicht drucken (kaputt oder kein JPG/PNG). Bitte löschen und neu einsetzen.", e); }
                     break;
                 default:

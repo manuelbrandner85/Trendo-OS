@@ -106,7 +106,7 @@ public static partial class ZugferdPdf
     /// <summary>Eingebettete Rechnungsdaten aus einem ZUGFeRD-/Factur-X-PDF holen (auch aus fremden PDFs: factur-x.xml, zugferd-invoice.xml, xrechnung.xml). null = kein Anhang.</summary>
     public static byte[]? Extract(string pdfPath)
     {
-        using var doc = PdfReader.Open(pdfPath, PdfDocumentOpenMode.Import);
+        using var doc = Sys.PdfOeffner.Open(pdfPath, PdfDocumentOpenMode.Import);
         PdfDictionary? best = null; var rank = 99;
         foreach (var spec in doc.Internals.GetAllObjects().OfType<PdfDictionary>().Where(o => o.Elements.ContainsKey("/EF")))
         {
@@ -121,7 +121,7 @@ public static partial class ZugferdPdf
     /// <summary>XMP-Metadaten der zuletzt gültigen Fassung als Text (für die Kontrolle nach dem Schreiben).</summary>
     public static string Metadata(string pdfPath)
     {
-        using var doc = PdfReader.Open(pdfPath, PdfDocumentOpenMode.Import);
+        using var doc = Sys.PdfOeffner.Open(pdfPath, PdfDocumentOpenMode.Import);
         var md = doc.Internals.Catalog.Elements.GetDictionary("/Metadata");
         return md?.Stream is null ? "" : Encoding.UTF8.GetString(md.Stream.UnfilteredValue);
     }

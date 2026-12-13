@@ -276,7 +276,7 @@ public static class DocScan
             else { var land = p.W > p.H; pw = land ? 842 : 595; ph = land ? 595 : 842; }
             page.Width = XUnit.FromPoint(pw); page.Height = XUnit.FromPoint(ph);
             using var g = XGraphics.FromPdfPage(page);
-            using var ms = new MemoryStream(PngCodec.Encode(p, fast: false)); using var img = XImage.FromStream(ms);
+            using var ms = new MemoryStream(PngCodec.Encode(p, fast: false)); using var img = Sys.PdfOeffner.Bild(ms);
             var k = Math.Min(pw / p.W, ph / p.H); double iw = p.W * k, ih = p.H * k;
             g.DrawImage(img, (pw - iw) / 2, (ph - ih) / 2, iw, ih);
         }

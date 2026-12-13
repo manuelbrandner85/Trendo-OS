@@ -17,7 +17,7 @@ Abgrenzung: „Trendo PDF“ (SYS-10) liest, kommentiert und füllt einzelne PDF
 | PW-08 | Passwort setzen (AES-256) und mit bekanntem Passwort entfernen | Acrobat „Schützen“ | umgesetzt | falsches Passwort meldet sich verständlich | PdfWerkstattTests, PdfWerkstatt_Ui |
 | PW-09 | Vergleichen zweier PDFs (Text, mit Seitenangabe) | Acrobat „Dateien vergleichen“ | umgesetzt | Unterschiede mit Seite A/B, TXT-Bericht | PdfWerkstattTests, PdfWerkstatt_Ui |
 | PW-10 | Stapel: ein Werkzeug auf alle Dateien der Liste; Original bleibt unverändert | PDF24 | umgesetzt | 2 Dateien → 2 Ergebnisse, SHA-256 des Originals gleich | PdfWerkstatt_Ui |
-| PW-11 | Schwärzen: Inhalt unter dem Balken wird wirklich entfernt | Acrobat „Schwärzen“ | teilweise | Text ist weg, aber die ganze Seite wird zum Bild (nicht mehr durchsuchbar) | PdfWerkstattTests, PdfWerkstatt_Ui |
+| PW-11 | Schwärzen: Inhalt unter dem Balken wird wirklich entfernt | Acrobat „Schwärzen“ | teilweise | Text ist weg, aber die ganze Seite wird zum Bild (nicht mehr durchsuchbar) | PdfWerkstattTests, PdfWerkstatt_Ui, T0832PdfKernTests, T0832PdfSchwaerzen_Ui |
 | PW-12 | Dateien aus dem Explorer ziehen und ablegen | PDF24 | umgesetzt | Ablegen auf der Startseite fügt die PDF hinzu und zeigt ihre Seiten | T0829ePdfWerkstatt_Ui, BueroAusbau_Ui |
 | PW-13 | PDF/A umwandeln (Langzeitarchiv) | PDF24, Acrobat | offen | – | – |
 | PW-14 | Texterkennung (OCR) als Stapel-Werkzeug | PDF24, Stirling-PDF | offen | – (einzeln nur in „Trendo PDF“) | – |
