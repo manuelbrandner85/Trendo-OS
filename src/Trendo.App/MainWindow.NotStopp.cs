@@ -18,7 +18,7 @@ public partial class MainWindow
 
     private Button HaltButton()
     {
-        var b = new Button { Name = "nav-notstopp", Padding = new Thickness(10, 5), CornerRadius = new CornerRadius(9), VerticalAlignment = VerticalAlignment.Center, Foreground = Brushes.White };
+        var b = new Button { Name = "nav-notstopp", Padding = new Thickness(10, 5), CornerRadius = new CornerRadius(9), VerticalAlignment = VerticalAlignment.Center, Foreground = Brushes.White }.BehaeltFarbe();
         b.Click += async (_, _) => { if (_core.Approvals.Halted) ResumeAll(); else await HaltAll("Not-Stopp-Knopf"); };
         _haltButton = b;
         MarkHalt();

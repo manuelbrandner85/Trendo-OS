@@ -60,19 +60,21 @@ public static class KreativSafe
     /// Projektdateien können von anderen stammen; ein Netzwerkpfad würde beim bloßen Öffnen eine Verbindung aufbauen.</summary>
     public static bool LocalFile(string? path, long maxBytes = long.MaxValue)
     {
-        if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path)) return false;
-        if (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal)) return false;
+        if (!LocalPath(path)) return false;
         try { var f = new FileInfo(path); return f.Exists && f.Length <= maxBytes; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return false; }
     }
 
     /// <summary>Vollständiger lokaler Pfad, keine Netzwerkfreigabe (\\rechner oder //rechner); muss nicht existieren.</summary>
-    public static bool LocalPath(string? path) =>
-        !string.IsNullOrWhiteSpace(path) && Path.IsPathFullyQualified(path) && !path.StartsWith(@"\\", StringComparison.Ordinal) && !path.StartsWith("//", StringComparison.Ordinal);
+    public static bool LocalPath([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] string? path) =>
+        !string.IsNullOrWhiteSpace(path) && Path.IsPathFullyQualified(path) && !Network(path);
+
+    /// <summary>T-0829f: Windows nimmt Schräg- und Rückwärtsstrich gleich – auch „/\rechner“, „\/rechner“ und „\??\UNC\rechner“ führen ins Netz.</summary>
+    static bool Network(string p) => p.Length > 1 && (p[0] is '\\' or '/') && (p[1] is '\\' or '/') || p.StartsWith(@"\??", StringComparison.Ordinal);
 
     /// <summary>Wie <see cref="LocalFile"/>, für Ordner: vollständig, lokal, vorhanden.</summary>
     public static bool LocalDir(string? path) =>
-        !string.IsNullOrWhiteSpace(path) && Path.IsPathFullyQualified(path) && !path.StartsWith(@"\\", StringComparison.Ordinal) && !path.StartsWith("//", StringComparison.Ordinal) && Directory.Exists(path);
+        LocalPath(path) && Directory.Exists(path);
 }
 
 /// <summary>Texte zusammenfassen ohne Internet: wichtigste Sätze nach Worthäufigkeit, in der ursprünglichen Reihenfolge. Claude kann es danach ausführlicher.</summary>

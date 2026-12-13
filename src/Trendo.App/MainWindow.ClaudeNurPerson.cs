@@ -54,6 +54,7 @@ public partial class MainWindow
         ["hs-v-lesen"] = "hs-lesen", ["hs-g-ein"] = "hs-lesen", ["hs-g-aus"] = "hs-lesen", // T-0823a: Geräte lesen und schalten
         ["mc-b-suchen"] = "mc-suchen", ["mc-b-einrichten"] = "mc-einrichten", // T-0823b
         ["mt-b-foto"] = "mt-foto", ["mt-b-karten"] = "mt-karten", ["fg-b-figur"] = "fg-figur", ["fg-b-motion"] = "fg-motion", ["rg-b-plan"] = "rg-plan", ["rg-b-datei"] = "rg-datei", // T-0824b
+        ["cite-doi-get"] = "cite-doi", ["cite-doi-fill"] = "cite-doi", ["cite-open"] = "cite-read", ["cite-empty-file"] = "cite-import", ["cite-new-file"] = "cite-import", ["cite-claude-now"] = "cite-claude", // T-0829f
     };
 
     /// <summary>T-0829e2: Zugriff auf eine Datei im Netz erlauben (Verträge, PDF-Werkstatt) und einen offenen Briefentwurf ersetzen – entscheidet nur die Person.</summary>
